@@ -14,10 +14,10 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 | `neck` | Neck mount: bridge box, fixed spoke, key | CH-351..399 | Bench, then the crane |
 | `dock` | Core dock; power from it to the waist, cockpit, shoulders, neck and backpack | CH-151..199 | On the lift, up, from behind, inside the finished skeleton |
 | `sockets` | Shoulder sockets, both sides | CH-801..849 | Bench, then the crane |
-| `hull` | Cockpit floor, wheels and their drive, cage, walls, roof | CH-401..599 | On the track in front of the lift |
+| `hull`: `wheels`, `floor`, `cage` | Cockpit floor, wheels and their drive, cage, walls, roof | CH-401..599 | On the track in front of the lift |
 | `seat` | Pilot's seat and harness | CH-701..749 | Bench |
-| `controls` | The two sticks with their linkages; the pedals | CH-751..799 | Bench |
-| `door` | Cockpit's inner door, hinge, latch, seal; the three screens and their mounts | CH-601..699 | Bench, then the cockpit |
+| `controls`: `sticks`, `pedals` | The two sticks with their linkages; the pedals | CH-751..799 | Bench |
+| `door`, `screens` | Cockpit's inner door, hinge, latch, seal; the three screens and their mounts | CH-601..699 | Bench, then the cockpit |
 | `intake` | Intake cartridge behind and with each ochre grille | CH-851..879 | Bench |
 | `hatch` | Sternum hatch, hinge, opener, catch | CH-881..899 | Bench |
 | `armour` | Chest front, top with collar, back plates | CH-901..949 | Stand beside the lift |
@@ -81,5 +81,7 @@ bore Ø0.12 right through to the underside. The head bolts on with four M24 at |
 **Top, back plates, belly, covers:** "Settled here" on the direction page and the same names in chest_checks.py.
 
 ## The files
+
+[whole.py](whole.py) puts all of them together: counts, the default order (`whole.csv`), the ready-made list, hardware, and with `fit` every piece against every other sub-assembly.
 
 `python3 design/torso/chest/parts/NAME.py draw` checks one; [kit.py](kit.py) explains how to write it. Each piece is solid shapes with holes, its way in, what holds it and what it does; the kit builds the thing in order and moves every piece along its way in against what is already there.

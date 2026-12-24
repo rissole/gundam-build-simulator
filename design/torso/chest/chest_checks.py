@@ -353,14 +353,21 @@ def counts():
 
 # What each action waits for, checked in this order, and what the player is told while it is still to do. A flag set to 0 undoes it.
 WAITS = {
-    ("down", 1): ("Send the chest down first.", ("hooked", 0), ("belly bottom", 0), ("panel", 0), ("on", 0), ("under", 0)),
-    ("sockets", 1): ("Slide in both shoulder sockets first.", ("down", 1)),
+    ("base", 1): ("Build the base on the lift first.", ("up", 1)),
+    ("mounts", 1): ("Bolt down all four rubber mounts first.", ("base", 1), ("up", 1)),
+    ("skeleton", 1): ("Finish the skeleton first.", ("mounts", 1), ("down", 1)),
+    ("neck", 1): ("Bolt on the neck mount first.", ("skeleton", 1), ("down", 1)),
+    ("dock", 1): ("Build the core dock first.", ("neck", 1), ("up", 1)),
+    ("down", 1): ("Send the chest down first.", ("mounts", 1), ("hooked", 0), ("belly bottom", 0), ("panel", 0), ("on", 0), ("under", 0)),
+    ("sockets", 1): ("Slide in both shoulder sockets first.", ("dock", 1), ("down", 1)),
     ("socket bolts", 1): ("Bolt the shoulder sockets first.", ("sockets", 1)),
     ("backs", 1): ("Hook on both back plates first.", ("socket bolts", 1)),
-    ("seat", 1): ("Fit the pilot's seat first.",),
-    ("sticks", 1): ("Fit both sticks first.",),
-    ("pedals", 1): ("Fit the pedals first.",),
-    ("in", 1): ("Ride the cockpit in first.", ("down", 1), ("seat", 1), ("sticks", 1), ("pedals", 1)),
+    ("cage", 1): ("Finish the cockpit's cage first.",),       # wheels and floor come before it, in whole.py
+    ("inner door", 1): ("Hang the cockpit door first.", ("cage", 1)),
+    ("seat", 1): ("Fit the pilot's seat first.", ("cage", 1)),
+    ("sticks", 1): ("Fit both sticks first.", ("cage", 1)),
+    ("pedals", 1): ("Fit the pedals first.", ("cage", 1)),
+    ("in", 1): ("Ride the cockpit in first.", ("dock", 1), ("down", 1), ("inner door", 1), ("seat", 1), ("sticks", 1), ("pedals", 1)),
     ("side screens", 1): ("Fit both side screens first.", ("in", 1)),
     ("main screen", 1): ("Fit the main screen first.", ("in", 1)),
     ("door", 1): ("Shut the cockpit door first.", ("side screens", 1), ("main screen", 1), ("inside", 0)),
@@ -393,6 +400,7 @@ WAITS = {
     ("belly middle", 0): ("Take the middle belly plate off first.", ("belly top", 0)),
     ("belly bottom", 0): ("Take the bottom belly plate off first.", ("belly middle", 0))}
 FREE = [("on", 1), ("under", 1), ("inside", 1), ("hatchway", 1), ("part way", 1), ("air", 1)]      # where the player walks, letting go of the pendant half way, lifting the hooked chest: never refused in words
+FIRST_UP = (("neck", 1), ("on", 0), ("under", 0))      # what "up" waits for until the core dock is in: the bare skeleton rises once so the dock can go in from behind
 PLACES = {"on", "under", "inside", "hatchway"}
 UPPER = ("sockets", "socket bolts", "backs", "in", "side screens", "main screen", "door", "ties", "front", "front bolts", "grilles", "hatch", "top", "top bolts")
 LOW = ("panel", "belly bottom", "belly middle", "belly top")
@@ -402,7 +410,7 @@ def refusals():
     print("\nWhat stops a mistake")
     met = lambda w, s: (w[0] in s) == bool(w[1])
     def told(a, s):
-        for w in WAITS[a][1:]:
+        for w in FIRST_UP if a == ("up", 1) and "dock" not in s else WAITS[a][1:]:
             if not met(w, s): return told(w, s) or w
     def can(a, s):
         if "landed" in s and a[0] in ("down", "up", "part way", "on", "under", "hooked", "air", *LOW): return False    # the pendant goes dead with the floor plate up; low parts come off only at the lift
@@ -421,6 +429,7 @@ def refusals():
         if a[1]: n.add(a[0])
         else: n.discard(a[0])
         return frozenset(n-{"part way"})
+    # at the start the lift is empty and up
     start = frozenset({"up", "leaves"}); seen, todo, tries, longest, bad = {start}, [start], 0, 0, set()
     while todo:
         s = todo.pop()
@@ -431,7 +440,9 @@ def refusals():
             if "hooked" in s and any(u not in s for u in (*UPPER, *LOW, "covers", "up")): bad.add("crane on an unfinished chest")
             if any(u in s for u in UPPER) and any(u not in s for u in UPPER) and "down" not in s: bad.add("lift moved with the upper chest half built")
             if "top" in s and "backs" not in s: bad.add("top on before the back plates")
-            if "in" in s and not {"seat", "sticks", "pedals"} <= s: bad.add("ridden in without the seat, sticks or pedals")
+            if "in" in s and not {"cage", "inner door", "seat", "sticks", "pedals"} <= s: bad.add("ridden in without the seat, sticks, pedals or door")
+            if "dock" not in s and any(u in s for u in UPPER): bad.add("something on the skeleton before the core dock, which needs the lift up")
+            if "down" in s and "mounts" not in s: bad.add("lift down with no deck over the pit")
         if {"door", "inside"} <= s or {"hatch", "hatchway"} <= s: bad.add("somebody shut in")
         if ("air" in s or "landed" in s) and "up" not in s: bad.add("an open pit after the chest has left")
         if "belly down" in s and "bolts" not in s or "bolts" in s and not {"landed", "covers"} <= s: bad.add("waist steps out of order")
