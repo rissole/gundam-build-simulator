@@ -477,6 +477,16 @@
    "fitted_node": "LG-521__004.body",
    "fitted_in": "left_leg"
   },
+  "LG-H12050__001": {
+   "source": "knee-left",
+   "node": "H-12050__001",
+   "frame": "source"
+  },
+  "LG-H12050__002": {
+   "source": "knee-left",
+   "node": "H-12050__002",
+   "frame": "source"
+  },
   "LG-H24100__001": {
    "source": "knee-left",
    "node": "LG-H24100__002",
@@ -515,6 +525,16 @@
   "LG-H24100__A004": {
    "source": "spar-left",
    "node": "LG-H24100__008",
+   "frame": "source"
+  },
+  "LG-W12__001": {
+   "source": "knee-left",
+   "node": "W-12__001",
+   "frame": "source"
+  },
+  "LG-W12__002": {
+   "source": "knee-left",
+   "node": "W-12__002",
    "frame": "source"
   },
   "LG-W24__001": {
@@ -956,6 +976,18 @@
    "frame": "source",
    "mirror": true
   },
+  "R-LG-H12050__001": {
+   "source": "knee-left",
+   "node": "H-12050__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-H12050__002": {
+   "source": "knee-left",
+   "node": "H-12050__002",
+   "frame": "source",
+   "mirror": true
+  },
   "R-LG-H24100__001": {
    "source": "knee-left",
    "node": "LG-H24100__002",
@@ -977,6 +1009,18 @@
   "R-LG-H24100__004": {
    "source": "knee-left",
    "node": "LG-H24100__003",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-W12__001": {
+   "source": "knee-left",
+   "node": "W-12__001",
+   "frame": "source",
+   "mirror": true
+  },
+  "R-LG-W12__002": {
+   "source": "knee-left",
+   "node": "W-12__002",
    "frame": "source",
    "mirror": true
   },
@@ -2351,12 +2395,6 @@
    "W-24__058": "new part",
    "W-24__059": "new part",
    "W-24__060": "new part"
-  },
-  "knee-left": {
-   "H-12050__001": "game uses the older leg part LG-H12050__001, 0.10 m away",
-   "H-12050__002": "game uses the older leg part LG-H12050__001, 0.10 m away",
-   "W-12__001": "game uses the older leg part LG-W12__001, 0.10 m away",
-   "W-12__002": "game uses the older leg part LG-W12__001, 0.10 m away"
   }
  }
 }
