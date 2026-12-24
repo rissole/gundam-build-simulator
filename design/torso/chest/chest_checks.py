@@ -21,7 +21,7 @@ BRACKET = [(1.04, 1.41, y0, y1, 14.76, 14.90) for y0, y1 in ((.56, .74), (-.74, 
 POST, POST_R, HOLE_R, TOP_Z = (1.15, .65), .08, .10, 15.43                                    # posts end level with the top
 LUG = [(1.41, 1.49, y0, y1, 14.85, 15.12) for y0, y1 in ((.66, .84), (-.84, -.66))]           # the top bolts to these
 SKIRT = (1.50, 1.56, -.95, .86, 14.96, 15.20)                                                 # the top's side edge
-SLAB, NECK_CUT = (1.58, -1.00, 1.10, 15.20, 15.36), (.50, -.97, .50)                          # the top's plate, and what is cut out of it round the neck
+SLAB, NECK_CUT = (1.58, -1.00, 1.10, 15.20, 15.36), (.50, .50)                                # the top's plate, and the notch in it for the neck: half width, front edge; open at the back
 HOOKS = [(x, x+.14, .89, 1.16, 15.12, 15.18) for x in (.80, 1.42)]                            # of the chest front, over the rail
 HOOK_LIP = [(b[0], b[1], .89, .94, 15.02, 15.12) for b in HOOKS]                              # hangs down behind the rail
 LEGS = [(1.02, 1.18, .89, 1.11, 11.38, 12.45), (1.02, 1.18, -.82, -.60, 11.38, 12.45)]        # lower ribs, outside the waist-bolt windows
@@ -100,10 +100,11 @@ ROOT_BOLTS = [(1.53, 1.70, -1.17, -1.10, 14.23, 14.57)]
 SOLID = [b for b in FRAME if b not in LEGS and b[4:] not in ((14.85, 15.40), (12.70, 14.65))]+[(.76, 1.00, -1.36, -1.10, 12.70, 14.65)]+RIBS+POSTS+NECK+PAD_BOX+MOUNT+[CHEST_TRACK, (*T.DOCK,), (1.41, 1.58, .96, 1.12, 14.85, 15.12)]
 SOCKETS = [T.ROOT, T.TONGUE, (1.99, 2.93, -.48, .48, 13.95, 14.85), (1.99, 2.99, -.48, .48, 13.50, 13.95)]
 BACKS = slices(lambda z: (1.04, along(BACK_EDGE, z), back_y(z), back_y(z)+.10), 12.60, BACK_PLATE[5], 40)+[BACK_HOOK, BACK_CATCH]
+WHEELS = [(x0, x1, y-WHEEL_R, y+WHEEL_R, WHEEL_AXLE-DROP-WHEEL_R, WHEEL_AXLE-DROP+WHEEL_R) for x0, x1, y in TRACK.values()]
 POD = [(0, .70, -.55, 1.00, 12.55, 14.75), (.70, .92, -.40, .82, 12.50, 12.60), (0, .50, 1.01, 1.06, 12.97, 14.42)]
 TIES = slices(lambda z: (1.15-.51*(z-12.60)/2.44-.08, 1.15-.51*(z-12.60)/2.44+.08, 1.05, 1.12), 12.50, 15.12, 20)
-FRONT = [(.62, 2.40, 1.12, 2.30, 12.55, 14.80), (.62, 2.05, 1.12, 2.0, 14.80, 15.33), (0, .60, 1.12, 2.0, 12.82, 12.90), (.56, .60, 1.12, 2.0, 12.86, 14.54), (0, .60, 1.12, 2.11, 14.50, 14.65), *HOOKS, *HOOK_LIP]
-TOP = [(NECK_CUT[0], SLAB[0], *SLAB[1:]), (0, NECK_CUT[0], SLAB[1], NECK_CUT[1], *SLAB[3:]), (0, NECK_CUT[0], NECK_CUT[2], SLAB[2], *SLAB[3:]), SKIRT, (.80, 1.12, -.85, .95, 15.36, 15.44), (0, .80, -.85, -.70, 15.36, 15.44), (0, .80, .70, .95, 15.36, 15.44),
+FRONT = [(.62, 2.40, 1.12, 2.30, 12.55, 14.80), *slices(lambda z: (.62, 2.40-.35*(z-14.80)/.53, 1.12, 2.0), 14.80, 15.33, 8), (0, .60, 1.12, 2.0, 12.82, 12.90), (.56, .60, 1.12, 2.0, 12.86, 14.54), (0, .60, 1.12, 2.11, 14.50, 14.65), *HOOKS, *HOOK_LIP]
+TOP = [(NECK_CUT[0], SLAB[0], *SLAB[1:]), (0, NECK_CUT[0], NECK_CUT[1], SLAB[2], *SLAB[3:]), SKIRT, (.80, 1.12, -.85, .95, 15.36, 15.44), (0, .80, -.85, -.70, 15.36, 15.44), (0, .80, .70, .95, 15.36, 15.44),
        (0, .59, 1.14, 2.10, 14.67, 14.80), (0, .59, 1.14, 1.90, 14.80, 15.06), (0, .59, 1.14, 1.55, 15.06, 15.33)]     # its posts' holes are checked on their own
 COVERS = slices(lambda z: (along([(b, a) for a, b in COVER[:4]], z)-COVER_T, along([(b, a) for a, b in COVER[:4]], z), *COVER_Y), 11.45, 13.22, 30)
 UNDERS = slices(lambda z: (0, .86+.24*(z-UNDER[0][2])/.31, UNDER[0][1]+.60*(z-UNDER[0][2])/.31, UNDER[0][1]+.60*(z-UNDER[0][2])/.31+UNDER[2]), UNDER[0][2], UNDER[1][2], 6)
@@ -134,7 +135,7 @@ def ways_in():
     at = at+SOCKETS+ROOT_BOLTS; way_in("3 back plates, straight down 0.75 m", BACKS, [(0, 0, .75), (0, 0, 0)], [b for b in at if b not in T.BEAM_PARTS]+SLOTTED)
     ok("  their hooks end behind the lifting posts and brackets", min(b[2] for b in BRACKET+POSTS)-BACK_HOOK[3], .02)
     ok("4 seat through the front opening on its back, sideways", .96-.52, .10); ok("  and in height", 1.40-.72, .10); ok("6 side screens through the front opening on edge", 1.40-1.15, .10)
-    at = at+BACKS; way_in("5 cockpit, rolling in 3.60 m and down 0.05", POD, [(0, RIDE, DROP), (0, 0, DROP), (0, 0, 0)], at)
+    at = at+BACKS; way_in("5 cockpit, rolling in 3.60 m and down 0.05", POD, [(0, RIDE, DROP), (0, 0, DROP), (0, 0, 0)], at); way_in("  its wheels, on the track and into their dips", WHEELS, [(0, RIDE, DROP), (0, 0, DROP), (0, 0, 0)], [b for b in at if b != CHEST_TRACK])
     at = at+POD; way_in("8 chest front, back 0.30 m and down 0.15", FRONT, [(0, .30, .15), (0, 0, .15), (0, 0, 0)], at+TIES)
     ok("  its hooks pass over the rail first", HOOK_LIP[0][4]+.15-RAIL[5], .04); ok("  behind the rail", RAIL[2]-HOOK_LIP[0][3], .02); ok("  in front of the lugs and lifting posts", min(HOOK_LIP[0][2]-max(l[3] for l in LUG), HOOK_LIP[0][2]-POST[1]-POST_R), .04)
     at = at+FRONT; way_in("11 top, straight down 1 m", TOP, [(0, 0, 1), (0, 0, 0)], [b for b in at if b not in POSTS])
@@ -191,7 +192,6 @@ def ride():
     print("\nThe cockpit's way in")
     fixed = LEGS+BRACKET+MOUNT+DECK+[LEDGE, (*T.DOCK,), CHEST_TRACK, (0, 1.58, *RAIL[2:]), (0, 1.32, -1.10, -.82, 12.70, 12.95)]+RIBS
     body, ears = (0, .70, -.55, 1.00, 12.55, 14.75), (.70, .92, -.40, .82, 12.50, 12.60); worst = (9, "")
-    wheel = {k: (x0, x1, y-WHEEL_R, y+WHEEL_R, WHEEL_AXLE-DROP-WHEEL_R, WHEEL_AXLE-DROP+WHEEL_R) for k, (x0, x1, y) in TRACK.items()}
     for i in range(int(RIDE*50)+1):
         out = i*.02; up = DROP if i else 0
         for n, b in (("body", body), ("ears", ears)):
@@ -222,7 +222,7 @@ def settled():
     ok("posts stand on their brackets", min(1.41-(POST[0]+POST_R), POST[0]-POST_R-1.04), .02); ok("brackets clear of the cockpit's way in", BRACKET[0][0]-.98, .05)
     ok("ties clear of the hatch opening at its top", TIE[1][0]+(15.04-14.50)*(1.15-.64)/2.44-.05-.56, .05)
     print("\nSide covers")
-    for z, x in ((12.40, 1.52),): ok("covers would still pass the floor opening, if the lift went down with them on", OPENING[0]-x, .05)
+    ok("covers would still pass the floor opening, if the lift went down with them on", OPENING[0]-along([(b, a) for a, b in COVER], FLOOR_DOWN), .05)
     ok("covers clear of the service plugs below", 11.45-11.25, .10); ok("covers under the moving pauldron", T.BAY_FLOOR[5]-13.25, 0)
     ok("covers over the frame's rear corners, seen from in front", 1.32-COVER[0][0], 0)
     print("\nBack")
@@ -363,12 +363,12 @@ WAITS = {
     ("in", 1): ("Ride the cockpit in first.", ("down", 1), ("seat", 1), ("sticks", 1), ("pedals", 1)),
     ("side screens", 1): ("Fit both side screens first.", ("in", 1)),
     ("main screen", 1): ("Fit the main screen first.", ("in", 1)),
-    ("door", 1): ("Shut the cockpit door first.", ("side screens", 1), ("main screen", 1)),
+    ("door", 1): ("Shut the cockpit door first.", ("side screens", 1), ("main screen", 1), ("inside", 0)),
     ("ties", 1): ("Bolt the front ties first.", ("in", 1)),
     ("front", 1): ("Hook on the chest front first.", ("ties", 1), ("door", 1)),
     ("front bolts", 1): ("Tighten the bolts in both intakes first.", ("front", 1)),
     ("grilles", 1): ("Press in both intake grilles first.", ("front bolts", 1)),
-    ("hatch", 1): ("Hang the hatch and pull it shut first.", ("front bolts", 1)),
+    ("hatch", 1): ("Hang the hatch and pull it shut first.", ("front bolts", 1), ("hatchway", 0)),
     ("top", 1): ("Lower the top on first.", ("backs", 1), ("hatch", 1)),
     ("top bolts", 1): ("Bolt the top down first.", ("top", 1)),
     ("up", 1): ("Bring the chest up first.", ("grilles", 1), ("top bolts", 1), ("on", 0), ("under", 0)),
@@ -385,12 +385,15 @@ WAITS = {
     ("belly down", 1): ("", ("bolts", 1)),
     ("leaves", 0): ("Open the upper leaves first.",), ("leaves", 1): ("Close the upper leaves first.",),
     ("on", 0): ("Step off the lift.",), ("under", 0): ("Step out from under the chest.",),
-    ("hooked", 0): ("Unhook the crane first.",),
+    ("inside", 0): ("Climb out of the cockpit first.",), ("hatchway", 0): ("Step out of the hatchway first.",),
+    ("air", 0): ("Set the chest down first.",),            # back onto the lift
+    ("hooked", 0): ("Unhook the crane first.", ("air", 0)),
     ("panel", 0): ("Take the under-chest panel off first.", ("hooked", 0)),
     ("belly top", 0): ("Take the top belly plate off first.", ("hooked", 0)),
     ("belly middle", 0): ("Take the middle belly plate off first.", ("belly top", 0)),
     ("belly bottom", 0): ("Take the bottom belly plate off first.", ("belly middle", 0))}
-FREE = [("on", 1), ("under", 1), ("part way", 1)]          # where the player walks, and letting go of the pendant half way: never refused in words
+FREE = [("on", 1), ("under", 1), ("inside", 1), ("hatchway", 1), ("part way", 1), ("air", 1)]      # where the player walks, letting go of the pendant half way, lifting the hooked chest: never refused in words
+PLACES = {"on", "under", "inside", "hatchway"}
 UPPER = ("sockets", "socket bolts", "backs", "in", "side screens", "main screen", "door", "ties", "front", "front bolts", "grilles", "hatch", "top", "top bolts")
 LOW = ("panel", "belly bottom", "belly middle", "belly top")
 
@@ -402,16 +405,19 @@ def refusals():
         for w in WAITS[a][1:]:
             if not met(w, s): return told(w, s) or w
     def can(a, s):
-        if "landed" in s and a[0] in ("down", "up", "part way", "on", "under", "hooked", *LOW): return False    # the chest has left the lift
+        if "landed" in s and a[0] in ("down", "up", "part way", "on", "under", "hooked", "air", *LOW): return False    # the pendant goes dead with the floor plate up; low parts come off only at the lift
+        if a == ("inside", 1): return "in" in s and "door" not in s and a[0] not in s       # the way into the cockpit is open
+        if a == ("hatchway", 1): return "front" in s and "hatch" not in s and a[0] not in s
+        if a == ("air", 1): return "hooked" in s and a[0] not in s
         if a == ("held", 0): return "held" in s
         if a == ("part way", 1): return any(not met(d, s) and told(d, s) is None for d in (("down", 1), ("up", 1)))
         return not met(a, s)
     def act(a, s):
         n = set(s)
         if a[0] in ("down", "up", "part way"): n -= {"down", "up"}
-        if a[0] in ("on", "under", "in"): n -= {"on", "under"}
-        if a == ("in", 1): n.add("on")                      # the pilot is on the lift
-        if a == ("landed", 1): n -= {"hooked"}; n.add("held")
+        if a[0] in PLACES or a[0] == "in": n -= PLACES
+        if a == ("in", 1): n.add("inside")                  # the pilot rode in
+        if a == ("landed", 1): n -= {"hooked", "air"}; n.add("held")
         if a[1]: n.add(a[0])
         else: n.discard(a[0])
         return frozenset(n-{"part way"})
@@ -425,11 +431,15 @@ def refusals():
             if "hooked" in s and any(u not in s for u in (*UPPER, *LOW, "covers", "up")): bad.add("crane on an unfinished chest")
             if any(u in s for u in UPPER) and any(u not in s for u in UPPER) and "down" not in s: bad.add("lift moved with the upper chest half built")
             if "top" in s and "backs" not in s: bad.add("top on before the back plates")
+            if "in" in s and not {"seat", "sticks", "pedals"} <= s: bad.add("ridden in without the seat, sticks or pedals")
+        if {"door", "inside"} <= s or {"hatch", "hatchway"} <= s: bad.add("somebody shut in")
+        if ("air" in s or "landed" in s) and "up" not in s: bad.add("an open pit after the chest has left")
+        if "belly down" in s and "bolts" not in s or "bolts" in s and not {"landed", "covers"} <= s: bad.add("waist steps out of order")
         for a in [*WAITS, *FREE]:
             if not can(a, s): continue
             first = told(a, s) if a in WAITS else None
             if first is None:
-                if a[0] in ("down", "up", "part way") and {"on", "under"} & s: bad.add("lift moved with somebody on or under it")
+                if a[0] in ("down", "up", "part way") and (PLACES | {"hooked"}) & s: bad.add("lift moved with somebody on, in or under it, or with the crane on")
                 n = act(a, s)
                 if n not in seen: seen.add(n); todo.append(n)
                 continue

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the chest direction pictures from chest_checks.py's sizes (Pillow only).
 
-    python3 design/torso/chest/chest_pictures.py [apart|build|lift|waist|choices ...]
+    python3 design/torso/chest/chest_pictures.py [apart|build|lift|waist|ride ...]
 
 Shapes are plain blocks: size, place and order, never surface detail. Solids and z-buffer come from ../images/ch01_guides.py.
 """
@@ -67,7 +67,7 @@ def tunnel(d=(0, 0, 0)):
     """The way in, part of the chest front."""
     fs = both(box(.56, .60, 1.12, 2.0, 12.86, 14.54, GD))+box(-.60, .60, 1.12, 2.0, 12.82, 12.90, GD)+box(-.60, .60, 1.12, 2.0, 14.50, 14.56, GD)
     return move(fs+tube((-.40, 2.06, 14.60), (1, 0, 0), [(0, .05), (.80, .05)], GM), d)
-def tie_bolts(): return both([f for x, z in ((1.15, 12.60), (.64, 15.04)) for f in tube((x, 1.12, z), (0, 1, 0), [(0, .045), (.03, .045)], YEL, 8)])
+def tie_bolts(): return both([f for x, z in ((1.15, 12.60), (.64, 15.04)) for f in tube((x, 1.12, z), (0, 1, 0), [(0, .045), (.004, .045)], YEL, 8)])
 FY = lambda x, z: 2.22-.20*(x-.62)+.05*(z-14.2)
 def fronts(d=(0, 0, 0), grille=True, bolts=False):
     f = [(.68, 13.10), (1.98, 13.22), (2.30, 14.62), (1.98, 14.78), (.68, 14.78)]; o = [(.62, 12.60), (1.60, 12.60), (2.05, 13.10), (2.40, 14.80), (2.05, 15.33), (.62, 15.33)]
@@ -88,7 +88,7 @@ def intake(d=(0, 0, 0)):
     return move(fs, d)
 def hatch(deg=0, d=(0, 0, 0)): return move(pitch(move(G.hatch(), (0, .64, 0)), 2.12, 14.60, deg), d)
 def top(d=(0, 0, 0)):
-    fs = loft([[(-1.58, y0, z), (1.58, y0, z), (1.58, y1, z), (-1.58, y1, z)] for _, y0, y1, *zs in (K.SLAB,) for z in zs], GD)+both(box(*K.SKIRT, GD))
+    (x, y0, y1, *zs), (n, m) = K.SLAB, K.NECK_CUT; fs = loft([[(-x, y0, z), (-n, y0, z), (-n, m, z), (n, m, z), (n, y0, z), (x, y0, z), (x, y1, z), (-x, y1, z)] for z in zs], GD)+both(box(*K.SKIRT, GD))
     fs += loft([[(-x, y0, z), (x, y0, z), (x, y1, z), (-x, y1, z)] for x, y0, y1, z in ((1.58, -1.0, 1.10, 15.36), (1.12, -.85, .95, 15.44))], GD)
     fs += move(G.collar(), (0, 0, .001))+loft([[(-.59, 1.14, z), (.59, 1.14, z), (.59, y, z), (-.59, y, z)] for z, y in ((14.67, 2.10), (14.80, 1.90), (15.33, 1.18))], IV)
     return move(fs+both([f for y in (-.65, .65) for f in tube((1.15, y, 15.36), (0, 0, 1), [(0, .10), (.071, .10)], HOLE, 16)+(tube((1.15, y, 15.36), (0, 0, 1), [(0, .08), (.076, .08)], RAM, 16) if not any(d) else [])]), d)
@@ -279,29 +279,12 @@ def waist_panel(k):
 def waist():
     im = cards([("waist_panel", (k,)) for k in range(3)]); page("chest-waist.jpg", 1536, 536, [((8+k*510, 8), c) for k, c in enumerate(im)])
 
-def choice(k):
-    w, h = 756, 500; p = Panel(w, h); grey = (80, 86, 93)
-    if k == 0:
-        v = G.View(34, 16, 74, (360, 400), (0, .8, D)); hnd = (3.05, 3.15, D+1.25); p.draw(floor(D)+frame()+sockets()+backs()+pod(screens=True, door=0)+ties()+fronts(grille=False)+person(2.8, 3.3, D, 0, hnd)+pendant(hnd, D)+person(-1.0, 3.2, D, 170), v)
-        t, s = "1A  It sinks into the floor (recommended)", "You work at its shoulders with your feet on the ground, then it rises"
-    if k == 1:
-        z = 10.0; lie = lambda fs: [([(x, q-11.3+.2-1.6, y+1.80+z) for x, y, q in f[0]], *f[1:]) for f in fs]
-        v = G.View(38, 20, 62, (400, 390), (0, .5, z)); fs = lie(frame()+sockets()+backs()+pod(screens=True, door=0)+ties()+fronts(grille=False))
-        deck = both(box(3.25, 4.35, -1.6, 3.0, z+1.45, z+1.55, GD)+[f for y in (-1.4, 2.8) for f in box(3.4, 3.5, y, y+.1, z, z+1.45, GD)+box(4.1, 4.2, y, y+.1, z, z+1.45, GD)]+[f for i in range(6) for f in box(3.3, 4.3, 3.0+i*.26, 3.26+i*.26, z+1.25-i*.22, z+1.3-i*.22, GD)])
-        p.draw(soft(floor(z, hole=False))+fs+deck+box(-1.1, 1.1, -1.72, -1.46, z+.2, z+2.6, YEL)+box(-.9, .9, -1.5, 2.2, z, z+.28, YEL)+person(3.75, 1.2, z+1.55, 90), v)
-        q = [v((0, -1.6-3.9*math.cos(math.radians(a))*-1, z+.9+4.2*math.sin(math.radians(a)))) for a in range(18, 72, 6)]; p.d.line([c[:2] for c in q[:-1]], fill=RED, width=10); p.arrow(q[-3], q[-1])
-        t, s = "1B  It lies on its back, then stands up", "Each layer drops in from above; the front is 4 m up, so it needs decks both sides"
-    if k == 2:
-        o = (0, .10, .05); e = (0, -.24+.10, 14.23); v = Eye(e, (.42, 1.55, 13.42), 262, (378, 268)); room = pod(o)
-        fs = frame()+sockets()+floor(D, 30, -3, 40, False)+track(D)+[f for x in range(-12, 13, 4) for f in box(x-1.0, x+1.0, 22, 26, D, D+2.8, (150, 148, 143))]+box(4.2, 7.0, 13, 15, D, D+2.0, (128, 134, 138))+box(-9, -7.2, 11, 15, D, D+3.4, (140, 143, 146))+room+pedals(o)+sticks(o)+soft(move(both(box(.05, .18, .05, .52, 12.98, 13.13, MAN)+beam((.30, .02, 13.40), (.40, .30, 13.42), .04, .045, MAN)), o))
-        p.im.paste((206, 212, 216), (0, 0, w*G.SS, h*G.SS)); p.draw(v.clip(fs), v); t, s = "2A  Ride it in, from the pilot's seat (recommended)", "The hall slides away and the ribs close in; you feel it drop onto its mounts"
-    if k == 3:
-        o = (0, 1.6, .05); v = G.View(50, 18, 64, (330, 370), (0, 1.4, D)); c = (1.75, 3.1)
-        p.draw(floor(D)+track(D)+frame()+sockets()+backs()+pod(o)+seat(o)+sticks(o)+box(c[0]-.09, c[0]+.09, c[1]-.09, c[1]+.09, D, D+.95, GD)+tube((c[0]+.10, c[1], D+.95), (1, 0, 0), [(-.24, .13), (.02, .13)], YEL, 14)+box(c[0]+.12, c[0]+.16, c[1]-.03, c[1]+.36, D+.93, D+.99, YEL)+person(c[0]+.35, c[1]-.75, D, 180, (c[0]+.2, c[1]+.30, D+.97)), v)
-        p.arrow(v((-1.5, 3.4, 12.45)), v((-1.5, 1.9, 12.45))); t, s = "2B  Wind it in from beside, with a crank", "You see the whole thing go in, but from outside"
-    p.d.rectangle([0, 0, w*G.SS, 66*G.SS], fill=(255, 255, 255)); p.say(14, 12, t, 20, bold=True); p.say(14, 39, s, 15, grey); return p
-def choices():
-    im = cards([("choice", (k,)) for k in range(4)]); page("chest-choices.jpg", 1536, 1024, [((8+k % 2*764, 8+k//2*508), c) for k, c in enumerate(im)])
+def ride():
+    """The pilot's view, 0.10 m before the cockpit is home."""
+    w, h = 1000, 540; p = Panel(w, h); o = (0, .10, .05); e = (0, -.24+.10, 14.23); v = Eye(e, (.30, 1.55, 13.42), 330, (500, 262)); room = pod(o)
+    fs = frame()+sockets()+floor(D, 30, -3, 40, False)+track(D)+[f for x in range(-12, 13, 4) for f in box(x-1.0, x+1.0, 22, 26, D, D+2.8, (150, 148, 143))]+box(4.2, 7.0, 13, 15, D, D+2.0, (128, 134, 138))+box(-9, -7.2, 11, 15, D, D+3.4, (140, 143, 146))+room+pedals(o)+sticks(o)
+    fs += soft(move(both(box(.05, .18, .05, .52, 12.98, 13.13, MAN)+beam((.30, .02, 13.40), (.40, .30, 13.42), .04, .045, MAN)), o))
+    p.im.paste((206, 212, 216), (0, 0, w*G.SS, h*G.SS)); p.draw(v.clip(fs), v); p.im.resize((w, h), Image.LANCZOS).save(os.path.join(HERE, "chest-ride.jpg"), quality=90)
 
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ["apart", "build", "lift", "waist", "choices"]: {"apart": explode, "build": build, "lift": lift, "waist": waist, "choices": choices}[n]()
+    for n in sys.argv[1:] or ["apart", "build", "lift", "waist", "ride"]: {"apart": explode, "build": build, "lift": lift, "waist": waist, "ride": ride}[n]()

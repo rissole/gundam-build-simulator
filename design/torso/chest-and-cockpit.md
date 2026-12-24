@@ -15,7 +15,7 @@ frame. The structural frame, cockpit, dock, shoulders and waist joint below are 
 14.0 and 16.4 in this page come from an older gantry plan; the built gantry uses
 [ropes](upper-body-interfaces.md#what-the-workshop-and-gantry-must-allow).
 
-**Proposed, waiting for the user's yes:** [how the chest is built](chest/direction.md). Until then the older build below stands. If accepted, it changes this page:
+**Approved (user, 2026-12-25):** [how the chest is built](chest/direction.md). Where the older build below differs, that page wins; the game still has the older one. It changes this page:
 
 - A lift in the workshop floor replaces the heavy module rig; the cockpit rolls in on its own wheels, not a dolly.
 - The cockpit latches onto its mounts without bolts. Each tie end takes one bolt: four in all, not eight.
