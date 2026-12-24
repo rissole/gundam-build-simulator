@@ -22,12 +22,11 @@ const RigPanel = preload("res://scripts/leg_rig_panel.gd")
 const DEPTH := .001
 ## Control -> the pieces it is mounted on: the lift chain's bracket bolted to its
 ## bevel box, the gate boxes let into their blocks (the lever's tail swings
-## inside), the drive bar's post bolted to the step's crosshead, hoses in their
-## ports, the dock buttons' posts standing on the floor through the base plates,
+## inside), the drive bar's post bolted to the step's crosshead, the clamp
+## handles' hoses in the beam's couplings, the dock buttons' posts standing on the floor through the base plates,
 ## with the conduit clipped to the post and entering the button's seat from below.
 const MOUNTS := [["lift","chain_box"],["walkway_l","GalleryL_lever_block"],["walkway_r","GalleryR_lever_block"],
-	["cart","step_head"],
-	["clamps_left","clamp_hose0_w_1"],["clamps_left","clamp_hose1_w_1"],["clamps_right","clamp_hose0_e_1"],["clamps_right","clamp_hose1_e_1"],
+	["cart","step_head"],["clamps_left","coupling"],["clamps_right","coupling"],
 	["tower_left","tower_grout"],["tower_left","tower_base"],["tower_left","tower_conduit_0"],["tower_left","tower_conduit_band"],
 	["tower_right","tower_grout"],["tower_right","tower_base"],["tower_right","tower_conduit_0"],["tower_right","tower_conduit_band"]]
 const TRIANGLES := 40000
@@ -235,7 +234,7 @@ func follows(when: String) -> void:
 		if absf((solid.affine_inverse()*end).y-pieces.TailstockArm_1.shape.shape.size.y/2)>.001:off.append("fork tip")
 	if not off.is_empty():expect(false,when+": the drawing left its solids: "+", ".join(off))
 
-## The lift chain's bevel box, the clamp levers' seats and the walkway levers' blocks end
+## The lift chain's bevel box and the walkway levers' blocks end
 ## where the handles' valve blocks begin.
 func seats() -> void:
 	var kit=rail.kit
@@ -243,8 +242,6 @@ func seats() -> void:
 	var box: Array=groups.filter(func(g):return str(g.node.name)=="Portal")[0].pieces.filter(func(p):return p.id=="chain_box")
 	var face: AABB=box[0].xf*AABB(-box[0].size/2,box[0].size)
 	expect(absf(wheel.z-kit.OWN.chain.CHAIN_OUT-face.end.z)<.002 and wheel.x>face.position.x and wheel.x<face.end.x and wheel.y>face.position.y and wheel.y<face.end.y,"the lift chain's bracket meets its bevel box %s %s"%[wheel,face])
-	for lane in ["left","right"]:
-		expect(absf(kit.parts["clamps_"+lane].wedge.position.y-RigPanel.CLAMP_SEAT)<.002,"the %s leg clamps' seat meets its valve block"%lane)
 	for id in ["walkway_l","walkway_r"]:
 		var under: AABB=kit.parts[id].under;var seat: Array=RigPanel.WALKWAY_SEAT[-1 if id=="walkway_l" else 1]
 		expect(absf(under.position.y-seat[2])<.002 and Vector2(under.get_center().x-seat[0],under.get_center().z-seat[1]).length()<.002,id+"'s block stands under its gate box "+str(under))

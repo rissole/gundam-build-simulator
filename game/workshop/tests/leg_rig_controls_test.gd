@@ -338,7 +338,12 @@ func run() -> void:
 	pins.locked=true;ring.call(true)
 	expect(rail.kit_error("tower_left",0)=="Release the leg clamps first." and rail.kit_error("cart",-1)=="Release the leg clamps first.","refitted instead, button and cart both name the clamps: %s / %s"%[rail.kit_error("tower_left",0),rail.kit_error("cart",-1)])
 	expect(rail.kit_error("tower_left",0)=="Release the leg clamps first.","retained, it waits for the clamps: "+rail.kit_error("tower_left",0))
+	game.manual_control_guidance={"machine":rail,"objective":{"command":"clamps:release"}};rail._refresh()
+	var folded=rail.objective_target()
+	expect(folded is Dictionary and folded.member=="CradleStrut_L_shin" and rail.ghost.visible,"the release row shows the clamp arm folded away")
 	clamps();expect(rail.release==5 and not rail.engaged,"RELEASE at the dock leaves the holder empty")
+	expect(holder.cradle.pieces.CradleStrut_L_shin.visual.global_transform.origin.distance_to(folded.pose.origin)<.01,"the clamp arm folds to its ghost")
+	game.manual_control_guidance={"machine":null,"objective":{}};rail._refresh()
 	expect(rail.kit_way("tower_left")==-1 and rail.kit_verb("tower_left")=="Lower","released, it lowers the empty tower")
 	# The empty tower started back up and let go can always go down again.
 	jog("rise-");expect(rail.kit_verb("tower_left")=="Raise","lowered, the empty tower can go back up to its leg")
@@ -367,7 +372,7 @@ func run() -> void:
 	stroke("in");carrier.bolted=true;stroke("open");carrier.bolted=false
 	expect(rail.tailstock_state()=="lowered" and not rail.tail_latched,"OPEN leaves the pallet on the foot rig, the fork open and low")
 	expect(rail.action_error("next_leg")=="Raise the foot clamp lift first.","open and low, the next leg waits for the foot clamp lift, not another pull: "+rail.action_error("next_leg"))
-	expect(rail.kit_error("clamps_right",1)=="Raise the foot clamp lift first.","the right leg clamps lever at the empty station names that step, not \"Use the left leg clamps.\": "+rail.kit_error("clamps_right",1))
+	expect(rail.kit_error("clamps_right",1)=="Raise the foot clamp lift first.","the right leg clamps handle at the empty station names that step, not \"Use the left leg clamps.\": "+rail.kit_error("clamps_right",1))
 	jog("carriage+")
 	expect(rail.tailstock_state()=="open","the foot clamp lift raises the open fork")
 	# Revision 3.3: the rig draws whichever pallet the foot rig has, lift lugs

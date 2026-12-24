@@ -101,6 +101,7 @@ B4 budget in brackets where the language gives one.
 | `palm_button` | 0.34 × 0.19 × 0.34 | 1,000 | Centre of the housing's underside; the cap's axis is +Y and the operator stands on +Z. A yellow ring round a black cap in a slate housing | `Cap` at (0, 0.10, 0): `position.y` 0 to −0.025, pressed. Rest: 0 | `Hand` (0, 0.072, 0) in `Cap` |
 | `lift_buttons` | 0.23 × 0.13 × 0.46 | 1,416 | Centre of the housing's underside; the caps' axis is +Y, Up is the far cap (−Z) and the operator stands on +Z. Two caps in one housing, one `Lamp` for the lift | `CapUp`, `CapDown`: `position.y` 0 to −0.025, pressed | `HandUp`, `HandDown`, one in each cap |
 | `ride_bar` | 0.51 × 0.97 × 0.16 | 1,124 | Underside of the post's base flange (0.18 × 0.13). A post with a brake head and a cross bar; the rider stands on +Z | `Bar` at (0, 0.755, 0): `rotation.x`, positive tips it toward the rider; the game tips it 0.35 rad with the brake off. Rest: 0 | `Hand` (0, 0.115, 0.07) in `Bar` |
+| `throw_handle` | 0.26 × 0.71 × 0.26 | 1,484 | Top of the bracket's plate, on a downward face: it hangs. Two-handed over-centre handle; open it hangs along −Y, closed it stands out along +Z. The valve is on −Z, its hoses running up past the plate; the lamp looks down | `Handle` at (0, −0.35, 0): `rotation.x` 0 (open) to −90° (closed). `Spring` at (0, −0.115, 0) and `Rod`, at the crank pin 0.06 from the pivot (45° up and out when open), both reach along −Y from their pins and point at each other; the spring is shortest half way. Rest: open | `Hand` (0, −0.33, 0) in `Handle` |
 
 Notch angles for the selectors:
 - `selector_table`: **γ = −25°, +8.33°, +25°**. From the stand, left to right,
@@ -229,6 +230,7 @@ its hand to the spec's own point, and something solid under every base.
   | hand wheel | `hand_wheel`; `Wheel` (with `Shaft` at the kit's depth) | the flange on the machine's face, 0.155 m behind the rim or, with the spec's `standoff`, as close as 0.06 (hip stands: 0.07); a plain steel rod stands for the screw |
   | toggle | `toggle_clamp` with `Handle`, `Link`, `Plunger` posed from the table above | the base on the machine's block |
   | ride (`rig_ride_bar.gd`) | `ride_bar`; `Bar`, `Lamp` | the flange on the machine's own step (the leg cart's crosshead) |
+  | throw (`rig_throw_handle.gd`) | `throw_handle`; `Handle`, `Spring`, `Rod`, `Lamp` | the plate on the end of the member it works (a strongback's beam) |
   | press (`rig_palm_button.gd`) | `palm_button`; `Cap`, `Lamp` | raked on the slate wedge and column the raked jog levers use |
   | run (`rig_run_button.gd`) | `lift_buttons`; `CapUp`, `CapDown`, `Lamp` | the plate on the foot rig's own post |
   | grab | `grab_handle`, its bar along the path or square to it and fitted to the face (`across`, `span`: the leg rig's fork arm); `brace_slide`'s `Handle` on a leg brace; `lock_pin`'s `Pin` on the hip's plugs and lock pins; `t_bar` on the hip keel drawer's pull arm; `status_lamp` where the handle has a lamp | the member it moves |
@@ -263,7 +265,7 @@ language.md B5 now records them.
 
 ## Open items
 
-- **Triangles: 35.3k for all 36 GLBs.** Most controls are over the language's
+- **Triangles: 36.8k for all 37 GLBs.** Most controls are over the language's
   budgets:
 
   | GLB | Tris | Budget | Over |
@@ -273,6 +275,7 @@ language.md B5 now records them.
   | `toggle_clamp` | 1,260 | 900 | 40% |
   | `jog_lever` and its variants | 1,152 | 900 | 28% |
   | `ride_bar` | 1,124 | 900 | 25% |
+  | `throw_handle` | 1,484 | 900 | 65% |
   | `palm_button` | 1,000 | 900 | 11% |
   | `lift_buttons` (two buttons) | 1,416 | 900 | 57% |
   | `tip_ring` | 972 | 900 | 8% |

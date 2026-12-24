@@ -518,7 +518,6 @@ func _cart() -> void:
 		kit.tube("cart_motor_cowl_"+s,Vector3(side*(m0-.36),.19,dz),Vector3(side*(m0-.44),.19,dz),.104,"frame","cart_motor_"+s,14)
 		for z: float in [dz-.08,dz+.08]:kit.bolt(Vector3(side*(m0-.03),.30,z),Vector3.UP,1.1)
 		_cradles(side,member)
-		_clamp_arm(side,foot,top)
 	# The cross member at the hip end ties the sides; the foot end stays open
 	# for the foot rig.
 	var c: Array = b.cross
@@ -569,22 +568,6 @@ func _cradles(side: int, member: String) -> void:
 		for gz: float in [z.x+.04,z.y-.04]:
 			kit.gusset(seat+"_gusset",Vector3(side*float(b.member[1]),float(b.y[1]),gz),Vector3(side,0,0),Vector3.DOWN,x1b+wall-float(b.member[1])-.01,.15,.022,"moving",seat)
 			kit.gusset(seat+"_gusset",Vector3(side*float(b.member[0]),float(b.y[1]),gz),Vector3(-side,0,0),Vector3.DOWN,float(b.member[0])-x0b+wall-.01,.13,.022,"moving",seat)
-
-## The clamp levers' cantilever off the cart's foot end: an end plate, an arm
-## with a knee under it and the seat its valve block bolts to.
-func _clamp_arm(side: int, foot: float, top: float) -> void:
-	var s := _tag(side);var x: float = side*RigPanel.CLAMP_POST.x;var pz: float = RigPanel.CLAMP_POST.z
-	var plate := "clamp_plate_"+s;var arm := "clamp_arm_"+s
-	kit.span(plate,Vector3(x-.13,.10,foot-.022),Vector3(x+.13,top,foot),"frame","cart_arm_s_"+s)
-	for dx: float in [-.10,.10]:
-		for y: float in [.14,.26,.36]:kit.bolt(Vector3(x+dx,y,foot-.022),Vector3.FORWARD,1.2)
-	kit.span(arm,Vector3(x-.06,top-.10,pz-.03),Vector3(x+.06,top,foot-.022),"frame",plate)
-	kit.gusset("clamp_knee_"+s,Vector3(x,top-.10,foot-.022),Vector3.FORWARD,Vector3.DOWN,.42,.19,.03,"frame",arm)
-	kit.span("clamp_seat_"+s,Vector3(x-.085,top,pz-.02),Vector3(x+.085,RigPanel.CLAMP_SEAT,pz+.165),"foundation",arm)
-	kit.span("clamp_gland_"+s,Vector3(x-side*.06-.03,top-.09,foot-.30),Vector3(x-side*.06+.03,top-.01,foot-.20),"foundation",arm)
-	for k in 2:
-		var hx := x-side*.074;var y := top-.035-k*.032
-		kit.polyline("clamp_hose%d_%s"%[k,s],[Vector3(hx,y,foot-.30),Vector3(hx,y,pz+.24),Vector3(x-side*.045,top+.075+k*.026,pz+.156)],.010,"pad","clamp_gland_"+s)
 
 # Pose -----------------------------------------------------------------------
 ## Follow the solids: `records` as leg_cradle.gd geometry() makes them.

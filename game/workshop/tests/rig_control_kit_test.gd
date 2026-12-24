@@ -83,7 +83,7 @@ class Dummy extends WorkshopEquipment:
 			"sel":return "That notch is locked." if d>0 and d-1==locked_notch else ""
 			"slide":return "Line up the bore first." if d>0 and misaligned else ""
 			"wheel":return "The wheel is locked." if refuse_wheel and d!=0 else ""
-			"clamp":return "The clamp is locked." if refuse_clamp else ""
+			"clamp","latch":return "The clamp is locked." if refuse_clamp else ""
 		return ""
 	func kit_at_end(id: String, d: int) -> bool:
 		if id=="chain":return load>=1.0 if d>0 else load<=0.0
@@ -103,7 +103,7 @@ class Dummy extends WorkshopEquipment:
 			"sel":return notch
 			"slide":return g
 			"wheel":return w
-			"clamp":return 1.0 if closed else 0.0
+			"clamp","latch":return 1.0 if closed else 0.0
 		return 0.0
 	func kit_goal(id: String, value: float) -> void:
 		if id=="slide":g_goal = clampf(value,0,1)
@@ -204,6 +204,10 @@ func run() -> void:
 		"detent":{"mount":machine,"at":Vector3(3.57,1.62,-1.13)},"keep":func():return [Vector3(4,1.9,-3),Vector3(4,.4,-3)],"stand":Vector3(3.2,.05,-.1)})
 	kit.add({"id":"chain","type":"chain","label":"Chain","mount":machine,"at":Vector3(6,2.1,-1),"side":-1.0,"drop":1.44,"hands":[.36,1.26],
 		"per_unit":2.6,"hauls":1,"lamp":Vector3(6.4,1.5,-1.3),"lamp_normal":Vector3.BACK,"stand":Vector3(5.8,.05,-.2)})
+	# Hung overhead, as under a standing beam: open it hangs down, closed it
+	# points back at the player.
+	kit.add({"id":"latch","type":"throw","label":"Latch","mount":machine,"at":Vector3(8,2.25,-1),"basis":Basis(Vector3.BACK,Vector3.DOWN,Vector3.RIGHT),
+		"radius":.16,"lamp":true,"stand":Vector3(8,.05,-.1)})
 	driver = PlayerDriver.new(game)
 	await frames(2)
 	await jog_lever()
@@ -211,6 +215,7 @@ func run() -> void:
 	await grab_handle()
 	await wheel()
 	await toggle()
+	await throw_handle()
 	await ring()
 	await chain()
 	var before: Dictionary = machine.capture();machine.apply(before)
@@ -485,6 +490,62 @@ func toggle() -> void:
 	expect(not machine.closed and kit.live.clamp.p<=.036 and cue("clamp","clack")>=1 and game.hud.messages.count("The clamp is locked.")==1,"toggle: locked while held, it moves 3° and clacks, saying why once")
 	await release()
 	machine.refuse_clamp = false
+
+# ------------------------------------------------------------- throw handle
+## Mouse motion of `px` down the screen over 12 frames, then `rest` more.
+func heave(px: float, rest: int = 30) -> void:
+	for step in 12:
+		var event := InputEventMouseMotion.new();event.relative = Vector2(0,px/12)
+		game.automation.send(event);await frames(1)
+	await frames(rest)
+
+func throw_handle() -> void:
+	machine.closed = true
+	await frames(30)
+	var live: Dictionary = kit.live.latch
+	expect(live.p==1.0,"throw: at rest it stands where its machine says")
+	if not await aim("latch"):return
+	expect(game.target.verb=="Open","throw: shut, the prompt offers Open")
+	var high: float = knob("latch").y;var view: Basis = game.camera.global_basis
+	await press();await heave(120)
+	var part: float = live.p
+	expect(machine.closed and part<.9 and part>.5 and knob("latch").y<high-.02,"throw: pulled down short of its centre it only strains (%.2f)"%part)
+	expect(game.camera.global_basis.is_equal_approx(view),"throw: the view holds while the mouse pulls")
+	expect(game.hud.grip.x>0,"throw: the grip shows on the bar")
+	await release();await frames(20)
+	expect(machine.closed and live.p==1.0 and cue("latch","clunk")>=1 and cue("latch","kick")==0,"throw: let go, the spring takes it back")
+	expect(game.hud.grip.x<0,"throw: the grip is gone")
+	# Over the centre it goes by itself: snap, then a kick as it lands.
+	if not await aim("latch"):return
+	await press();await heave(320,60)
+	expect(not machine.closed and live.p==0.0 and cue("latch","snap")==1 and cue("latch","kick")==1,"throw: over centre it snaps open and kicks its stop once")
+	expect(high-knob("latch").y>.3,"throw: open, the bar hangs down")
+	# Still in hand it does nothing more, either way.
+	await heave(-320)
+	expect(not machine.closed and live.p==0.0,"throw: one throw a press")
+	await release()
+	if not await aim("latch"):return
+	expect(game.target.verb=="Close","throw: open, the prompt offers Close")
+	# The wrong way: against its stop.
+	await press();await heave(200)
+	expect(live.p==0.0,"throw: pulled against its stop it stays")
+	# From there the other way takes it over again.
+	await heave(-320,60)
+	expect(machine.closed and live.p==1.0,"throw: pushed up it closes")
+	await release()
+	# Refused: a few degrees of play, a clack, one reason.
+	machine.refuse_clamp = true
+	if not await aim("latch",Vector3.INF,true):return
+	machine.refuse_clamp = false
+	if not await aim("latch"):return
+	await press()
+	machine.refuse_clamp = true
+	var said: int = game.hud.messages.count("The clamp is locked.")
+	await heave(320)
+	expect(machine.closed and live.p>=.95 and cue("latch","clack")>=1 and game.hud.messages.count("The clamp is locked.")==said+1,"throw: locked while held, it moves a few degrees and clacks, saying why once (%.2f)"%live.p)
+	await release()
+	machine.refuse_clamp = false;machine.closed = false
+	await frames(30)
 
 # -------------------------------------------------------------------- ring
 ## Mouse motion of `degrees` of the ring's arc over 12 frames, then `settle` more.

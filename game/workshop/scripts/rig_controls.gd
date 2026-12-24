@@ -4,7 +4,7 @@ extends Node3D
 ## handles as data; the kit builds them on their posts or mechanisms, offers
 ## them as hold-E controls and turns the player's hand into machine requests.
 ##
-## Ten types, chosen from the motion:
+## Eleven types, chosen from the motion:
 ## - "jog": spring-centred valve lever for powered travel (hold-to-run);
 ## - "selector": gated lever between named notches; the machine drives there
 ##   after you let go;
@@ -16,7 +16,9 @@ extends Node3D
 ## - "ride": the drive bar of a machine you ride, W and S (rig_ride_bar.gd);
 ## - "press": a big hold-to-run palm button (rig_palm_button.gd);
 ## - "run": one of a pair of palm buttons, one way each: a press runs the
-##   machine to its next stop, a press of either stops it (rig_run_button.gd).
+##   machine to its next stop, a press of either stops it (rig_run_button.gd);
+## - "throw": a two-handed sprung handle on the end of what it works
+##   (rig_throw_handle.gd).
 ##
 ## The jog, selector, grab and toggle are hand-follow: your hand is a point in
 ## front of your eye at the distance you grabbed from; looking and stepping
@@ -58,10 +60,10 @@ extends Node3D
 ##   kit_verb(id) -> String                 optional: the prompt verb, "" for the kit's
 ##   kit_rate(id, rate)                    jog/ring/chain: -1..1, 0 stops
 ##   kit_status(id) -> String              jog/chain: "stop" once it reached a stop
-##   kit_value(id) -> float                wheel/grab position, toggle 0/1, selector notch,
+##   kit_value(id) -> float                wheel/grab position, toggle/throw 0/1, selector notch,
 ##                                         ring degrees, chain travel
 ##   kit_goal(id, value)                   wheel/grab: chase this position
-##   kit_set(id, closed) -> String         toggle: over-centre snap or break
+##   kit_set(id, closed) -> String         toggle/throw: over-centre snap or break
 ##   kit_select(id, notch) -> String       selector: drive to a notch (-1 halts);
 ##                                         its kit_error direction is notch+1
 ##   kit_lamp(id) -> int                   1 green, -1 red (held up), 0 dark
@@ -77,7 +79,8 @@ const RigKit = preload("res://scripts/rig_kit.gd")
 const RigShape = preload("res://scripts/rig_kit_shape.gd")
 ## Types that keep their own script: each builds, ticks and poses its handle.
 const OWN := {"ring":preload("res://scripts/rig_ring.gd"),"chain":preload("res://scripts/rig_chain.gd"),
-	"ride":preload("res://scripts/rig_ride_bar.gd"),"press":preload("res://scripts/rig_palm_button.gd"),"run":preload("res://scripts/rig_run_button.gd")}
+	"ride":preload("res://scripts/rig_ride_bar.gd"),"press":preload("res://scripts/rig_palm_button.gd"),"run":preload("res://scripts/rig_run_button.gd"),
+	"throw":preload("res://scripts/rig_throw_handle.gd")}
 ## The kit models' own measures (models/rig-kit/NOTES.md), metres and degrees;
 ## pivots and hand points are read from the models' own nodes.
 ## Jog lever: the valve block's back plate (corners, and its top edge above
@@ -177,7 +180,8 @@ func mat(color: Color, emissive: bool = false) -> Material:
 ## [Vector3], weight, lock, form ("pin", "tbar", "brace"), out (which way the
 ## handle stands off its face, default +y), inset (how far that face is
 ## behind the path), guide, quiet_end (0 or 1: no end thud there; the machine
-## sounds its own seat)}; ring, chain, ride, press and run: see their scripts.
+## sounds its own seat)}; ring, chain, ride, press, run and throw: see their
+## scripts.
 func add(spec: Dictionary) -> void:
 	var id: String = spec.id
 	spec = spec.duplicate()

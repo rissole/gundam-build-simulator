@@ -81,6 +81,8 @@ func drawn(member: String) -> Node3D:
 	match member:
 		"CradleBeam_L":return _nodes.beam_L
 		"CradleBeam_R":return _nodes.beam_R
+		"CradleStrut_L_shin":return _nodes.strut_L_shin
+		"CradleStrut_R_shin":return _nodes.strut_R_shin
 		"HeadstockCup":return _nodes.cup
 	return null
 
@@ -178,7 +180,10 @@ func _beam() -> Dictionary:
 		_s("beam_end_foot",u,Vector2(y.x,y.x+.02),z,"moving","beam");_s("beam_end_hip",u,Vector2(y.y-.02,y.y),z,"moving","beam")
 		for end: float in [y.x,y.y]:
 			for du: float in [.06,.2,.34]:
-				for dz: float in [.05,.35]:bolt(Vector3(-(u.x+du),end,z.x+dz),Vector3(0,-1 if end==y.x else 1,0),1.6)
+				for dz: float in [.05,.35]:
+					# The clamp handle's bracket is bolted there.
+					if end==y.x and dz==.05 and du==.2:continue
+					bolt(Vector3(-(u.x+du),end,z.x+dz),Vector3(0,-1 if end==y.x else 1,0),1.6)
 		for k in h.bogie.cradles.size():
 			var c: Array = h.bogie.cradles[k]
 			_s("beam_doubler_%d"%k,u,Vector2(float(c[0])+.005,float(c[1])+(.05 if k==0 else .04)),z,"moving","beam")
@@ -224,7 +229,7 @@ static func _frame(back: Vector3) -> Basis:
 	return Basis(x,back.cross(x).normalized(),back)
 
 ## The valve block near the foot end, its hose pair along the beam to each fold
-## cylinder, and the couplings where the cart's clamp lever plugs in.
+## cylinder, and the couplings of the clamp handle hung below them.
 func _valves(foot: float, front: float, stations: Array) -> void:
 	var u := 2.13;var y := foot+.17
 	var up := Basis(Vector3.RIGHT,Vector3.FORWARD,Vector3.UP)

@@ -28,14 +28,15 @@ const RISE_SPEED = .144
 const LIFT_SPEED = .375
 const ROLL_SPEED = 20.0
 const TABLE_SPEED = .8
-const RELEASE_SPEED = .6
+## Clamp linkage steps a second: 2 s end to end, pins .4, noses .8, struts .8.
+const RELEASE_SPEED = 2.5
 const CARRIAGE_SPEED = 1.3
 const QUILL_SPEED = .3
 const HEAD_SPEED = .25
 const GALLERY_SPEED = .35
 const LEVER_GATE_HEIGHT = .64
 const LEVER_DETENT_DEPTH = -.115
-const HOLDS = ["travel+","travel-","rise+","rise-","lift+","lift-","roll+","roll-","carriage+","carriage-","linkage+","linkage-"]
+const HOLDS = ["travel+","travel-","rise+","rise-","lift+","lift-","roll+","roll-","carriage+","carriage-"]
 const DRAGS = ["lever","gallery_l","gallery_r"]
 ## The leg cart slows over its last metres to a stop, never below this share of
 ## its speed.
@@ -53,9 +54,8 @@ const MANUAL_COMMANDS = ["headstock:grip","headstock:park","support:under","supp
 	"carriage:lower","carriage:raise","clamps:grab_right"]
 ## The kit handles (leg_rig_panel.gd) and the rail actions each one runs: a jog
 ## lever's or chain's [positive, negative], the cart's [W, S], a dock button's
-## [up, down]; a selector or grab handle its own.
-const KIT = {"lift":["carriage+","carriage-"],"cart":["travel+","travel-"],"tower_left":["rise+","rise-"],"tower_right":["rise+","rise-"],
-	"clamps_left":["linkage-","linkage+"],"clamps_right":["linkage-","linkage+"]}
+## [up, down]; a selector, a grab handle or a clamp handle its own.
+const KIT = {"lift":["carriage+","carriage-"],"cart":["travel+","travel-"],"tower_left":["rise+","rise-"],"tower_right":["rise+","rise-"]}
 ## A rider is swept this far above the step they stand on.
 const RIDER_LIFT = .02
 ## Exact mechanical stops only.
@@ -169,8 +169,6 @@ func _tower_error(action: String) -> String:
 func set_jog(action: String) -> void:
 	action=_base(action)
 	if action==jog:return
-	# A clamp lever let go stops the linkage where it is.
-	if jog.begins_with("linkage"):service_goal=-1.0
 	jog=action;jog_done=false;blocked_reason="";motion_obstruction={};jog_rate=1.0
 	if not action.is_empty():load_geometry.invalidate();quill_goal=-1.0
 	_sync_moving();_refresh()
@@ -343,14 +341,14 @@ func control_action(action: String) -> String:
 		"lever":return "kit:table"
 		"gallery_l":return "kit:walkway_l"
 		"gallery_r":return "kit:walkway_r"
-		"clamps","linkage+","linkage-":return "kit:clamps_"+lane
+		"clamps":return "kit:clamps_"+lane
 		"next_leg":return "kit:clamps_"+("right" if lane=="left" else "left")
 	return action
 
 
 # ------------------------------------------------------------------ hand controls (rig_controls.gd)
-## The tower and clamp levers belong to one lane each; the other lane's lever
-## names the one to use. The right clamps lever's grab, with the left leg
+## The tower buttons and clamp handles belong to one lane each; the other
+## lane's names the one to use. Closing the right clamps, with the left leg
 ## released at home, first makes the right leg active (NEXT LEG is cut).
 func _lane_of(id: String) -> String:
 	if id.ends_with("_left"):return "left"
@@ -383,6 +381,11 @@ func kit_error(id: String, direction: int) -> String:
 			if why.is_empty():why=_ready_error("next_leg")
 			if not why.is_empty():return why
 		return "Use the "+lane+" leg clamps."
+	if id.begins_with("clamps_"):
+		if kit_at_end(id,direction):return "Release the leg clamps instead." if direction>0 else "Close the leg clamps instead."
+		# Back at the table with the left leg on its hip, the right one is next.
+		if lane=="left" and _mounted() and on_table():return "Use the right leg clamps."
+		return action_error("clamps")
 	match id:
 		"clamp":return _clamp_kit_error(direction)
 		"table":
@@ -442,6 +445,7 @@ func kit_aboard(id: String) -> bool:
 	return id!="cart" or _step_piece(EquipmentRegistry.rider_floor(game))==LegCradle.STEP
 
 func kit_verb(id: String) -> String:
+	if id.begins_with("clamps_"):return "Release" if kit_value(id)>=.5 else "Close"
 	if not id.begins_with("tower_") or _lane_of(id)!=lane:return ""
 	if kit_way(id)<0:return "Lower"
 	return "Seat" if _carrying() and rise_m>=_short_rise()-EPS else "Raise"
@@ -454,8 +458,7 @@ func _directions(id: String) -> Array:
 ## The reason an end stop gives (only clacks: the kit shows no toast there).
 func _end_reason(action: String) -> String:
 	return {"carriage+":"Lower the foot clamp lift instead.","carriage-":"Raise the foot clamp lift instead.","travel+":"Drive the leg cart to the table instead.",
-		"travel-":"Drive the leg cart to the bay instead.",
-		"linkage-":"Release the leg clamps instead.","linkage+":"Close the leg clamps instead."}.get(action,"")
+		"travel-":"Drive the leg cart to the bay instead."}.get(action,"")
 
 func kit_at_end(id: String, direction: int) -> bool:
 	match id:
@@ -465,9 +468,7 @@ func kit_at_end(id: String, direction: int) -> bool:
 			return tail_quill<=EPS
 		"lift":return tail_carriage>=1-EPS if direction>0 else tail_carriage<=EPS
 		"cart":return absf(travel_z-(float(spec.bay_z) if direction>0 else float(spec.home_z)))<=EPS and jog!=KIT.cart[0 if direction>0 else 1]
-		"clamps_left","clamps_right":
-			if _lane_of(id)!=lane:return false
-			return absf(release-(0.0 if direction>0 else 5.0))<=EPS
+		"clamps_left","clamps_right":return _lane_of(id)==lane and (direction>0)==(kit_value(id)>=.5)
 	return false
 
 ## The foot clamp's fork, worked by its handle: in (+) onto the pallet's pins,
@@ -498,12 +499,17 @@ func kit_rate(id: String, rate: float) -> void:
 		if jog in KIT[id]:set_jog("")
 		return
 	var direction: int=1 if rate>0 else -1
-	# The other strongback's grab first makes its leg the active one.
-	if _switches(id,direction) and request("next_leg")!="":return
 	if _lane_of(id)!="" and _lane_of(id)!=lane:return
 	var action: String=KIT[id][0 if direction>0 else 1]
 	if jog!=action:set_jog(action)
 	jog_rate=absf(rate)
+
+## A clamp handle went over centre: its clamps run to that end by themselves.
+## Closing the other leg's first makes that leg the active one.
+func kit_set(id: String, closed: bool) -> String:
+	var error: String=kit_error(id,1 if closed else -1)
+	if error.is_empty() and _switches(id,1 if closed else -1):error=request("next_leg")
+	return request("clamps") if error.is_empty() else error
 
 func kit_status(id: String) -> String:return "stop" if KIT.has(id) and jog in KIT[id] and (lane==_lane_of(id) or _lane_of(id).is_empty()) and jog_settled() else ""
 
@@ -513,6 +519,8 @@ func kit_value(id: String) -> float:
 		"lift":return tail_carriage
 		"cart":return travel_z-float(spec.home_z)
 		"tower_left","tower_right":return 1.0 if _lane_of(id)==lane and engaged and _mounted() else 0.0
+		# Closed (1) or open: what was asked for, not how far the clamps have got.
+		"clamps_left","clamps_right":return 1.0 if _lane_of(id)==lane and (service_goal if service_goal>=0 else release)<2.5 else 0.0
 		"table":
 			var x: float=table_goal if table_goal>=0 else index_x
 			var best: int=0
@@ -566,6 +574,7 @@ func kit_lamp(id: String) -> int:
 			return 1 if absf(rise_m-float(spec.dock_rise))<=EPS or (_carrying() and absf(rise_m-_short_rise())<=EPS) else 0
 		"clamps_left","clamps_right":
 			if _lane_of(id)!=lane:return 1
+			if service_goal>=0:return 0 if blocked_reason.is_empty() else -1
 			return 1 if release<=EPS or release>=5-EPS else 0
 	return 0
 
@@ -591,8 +600,8 @@ func command_label(action: String, _task: String = "") -> String:
 	return {"headstock:grip":"close it","headstock:park":"open it","support:under":"push it in","support:away":"pull it back","support:open":"open it",
 		"carriage:lower":"haul it down with S","carriage:raise":"run it up with W",
 		"lift:up":"raise it","lift:down":"lower it","roll:180":"roll to 180","roll:0":"roll to 0",
-		"table:hip":"move it to the "+_detent_label(_lane_x()),"travel:bay":"ride it to the bay","rise":"raise it","clamps:release":"release",
-		"lower":"lower it","travel:home":"ride it to the table","table:build":"move it to the "+_detent_label(float(spec.station_x)),"clamps:grab":"grab","clamps:grab_right":"close them",
+		"table:hip":"move it to the "+_detent_label(_lane_x()),"travel:bay":"ride it to the bay","rise":"raise it","clamps:release":"pull the handle down",
+		"lower":"lower it","travel:home":"ride it to the table","table:build":"move it to the "+_detent_label(float(spec.station_x)),"clamps:grab":"pull the handle down","clamps:grab_right":"pull the handle down",
 		"next_leg":"right","table:park":"push it to the "+_detent_label(_parking_x())}.get(action,"")
 func manual_subject(objective: Dictionary) -> String:
 	var command: String=objective.get("command","")
@@ -657,7 +666,7 @@ func action_effect(action: String) -> Dictionary:
 	var keys: Array = []
 	match action:
 		"lever":keys = ["at_hip","at_station","parked","home","on_table"]
-		"clamps","linkage+","linkage-":keys = ["engaged","clamps","home"]
+		"clamps":keys = ["engaged","clamps","home"]
 		"tailstock","carriage+","carriage-":keys = ["tailstock"]
 		"headstock":keys = ["headstock"]
 		"gallery_l","gallery_r":keys = [action]
@@ -784,7 +793,7 @@ func action_error(action: String) -> String:
 			if engaged and _mounted() and retention_state()!="none":return "Remove hip retention first."
 		"rise+":
 			if engaged and _mounted():return "Lower the tower instead."
-		"clamps","linkage+","linkage-":return _clamp_error()
+		"clamps":return _clamp_error()
 		"carriage+","carriage-":
 			if tail_latched or tail_quill>EPS:return "Open the foot clamp first."
 			if action=="carriage-":
@@ -809,7 +818,9 @@ func _clamp_error() -> String:
 		if not _at_dock():return "Raise the tower fully first."
 		if engaged and release==0:return "" if retention_state()=="complete" else "Fit the hip retention and lock pins first."
 		return ""
-	if not at_station():return "Release only at the build station or the docked leg."
+	if not at_station():
+		if _loaded():return "Dock the leg in the hip first."
+		return "Move the table to the build station first." if on_table() else "Drive the leg cart back onto the table first."
 	if _loaded():
 		if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
 		# The hip clamp is parked (no rear work): a carried leg is released only at the hip.
@@ -961,14 +972,6 @@ func _jog_tick(delta: float) -> void:
 	if jog=="rise-" and engaged and _mounted():
 		var unseat=_unseat()
 		if not unseat.is_empty():blocked_reason=unseat;_refresh();return
-	# The clamp levers drive the linkage through its own contact-aware tick.
-	if jog.begins_with("linkage"):
-		var linkage_goal: float=5.0 if jog=="linkage+" else 0.0
-		if absf(release-linkage_goal)<=EPS:jog_done=true;service_goal=-1.0;_refresh();return
-		service_goal=linkage_goal
-		_service_tick(delta*jog_rate)
-		if service_goal<0:jog_done=true
-		_refresh();return
 	var plan=_jog_plan(jog)
 	if plan.is_empty():jog_done=true;_refresh();return
 	if jog.begins_with("rise"):tower_run=1 if jog=="rise+" else -1
@@ -998,6 +1001,10 @@ func _unseat() -> String:
 	game.refresh_assembly_collision(receiver);game.refresh_assembly_collision(active_assembly)
 	return ""
 
+## What each phase of the linkage ends with, by where it stops: pins out, noses
+## back, struts folded; and back.
+const CLAMP_SOUNDS = {5.0:{1.0:"clunk",3.0:"clunk",5.0:"thud"},0.0:{3.0:"thud",1.0:"clang",0.0:"clunk"}}
+
 ## The clamp linkage: pins, noses and struts. Contact rules change at each
 ## integer, so each boundary is reached first.
 func _service_tick(delta: float) -> void:
@@ -1010,6 +1017,7 @@ func _service_tick(delta: float) -> void:
 	blocked_reason=motion_error(before,ahead,true)
 	if not blocked_reason.is_empty():_refresh();return
 	release=next.release;_pose()
+	if release==phase_goal and kit!=null and CLAMP_SOUNDS[service_goal].has(release):kit._play("clamps_"+lane,CLAMP_SOUNDS[service_goal][release],-6)
 	if is_equal_approx(release,service_goal):
 		release=service_goal;service_goal=-1.0
 		# Released at the dock, the hip carries the leg; the strongback stays.
@@ -1203,6 +1211,11 @@ func objective_target() -> Variant:
 		"gallery_l:stow","gallery_l:low","gallery_l:high","gallery_r:stow","gallery_r:low","gallery_r:high":
 			var side: String=command.get_slice(":",0)
 			state[side]=float(GALLERY_STOPS.find(command.get_slice(":",1)));member=("GalleryL" if side=="gallery_l" else "GalleryR")+"_Deck"
+		# The clamps: the arm nearest the handle, swung out to the leg or folded away.
+		"clamps:release","clamps:grab","clamps:grab_right":
+			if command=="clamps:grab_right":state.lane="right"
+			state.release=5.0 if command=="clamps:release" else 0.0
+			member="CradleStrut_%s_shin"%("L" if state.lane=="left" else "R")
 	# The empty holder's moves show its strongback beam at the next stop.
 	var empty: Dictionary={"lower":{"tilt_deg":0.0,"rise_m":0.0},"travel:home":{"travel_z":float(spec.home_z),"tilt_deg":0.0,"rise_m":0.0},
 		"travel:bay":{"travel_z":float(spec.bay_z)},"table:build":{"index_x":float(spec.station_x)},"table:hip":{"index_x":_lane_x()},"table:park":{"index_x":_parking_x()}}

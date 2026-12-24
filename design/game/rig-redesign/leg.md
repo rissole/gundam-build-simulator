@@ -16,7 +16,7 @@ the gearmotor, the lever's shelf and its conduits are gone. The tables below sti
 - **Presses in the demo: 34 → 36.** Taps go from 10 to 0, and hands-on presses from 4 to 36. The count rises by 2 because the carriage drop that the foot clamp tap hid now has its own lever (+3), while NEXT LEG goes (−1).
 - **v2's foot-support feel comes back on the foot clamp.** Grab the black handle on the fork arm and push the fork onto the pallet. It follows your hand at today's 0.3 m/s, clicks at HOLD and latches at the end, as v2's support did. The carriage's 3.25 m drop goes on a jog lever beside it on the portal leg.
 - **The braces become slides.** Grab the handle on the brace and slide it along the joint until its pin snaps home.
-- **NEXT LEG goes.** Each strongback gets its own clamp lever on its own side of the cart, and GRABbing with the right one makes the right leg active.
+- **NEXT LEG goes.** Each strongback gets its own clamp control, and GRABbing with the right one makes the right leg active.
 - **The look matches the gantry and the mobile platform.** Structure is slate and stands on base plates. The parts a handle moves are yellow, every grip and every robot pad is black, rails are ochre, and each mechanism has one green/red lamp. All of today's floating defects go: 8 floating pieces, 3 floating clusters, and 4 signs and grips with no mount. The estimate is about 95k of the 150k triangle budget.
 - **Needs your yes:** parking the turnover and hip clamp controls (unused in the demo), hiding the heavy module rig's UP/STOP/DOWN, and retiring the approved key captions. **Decide:** NEXT LEG, whether to split the foot clamp, and 32° stairs. **Propose:** toggle clamps on the gantry hooks.
 
@@ -26,7 +26,7 @@ the gearmotor, the lever's shelf and its conduits are gone. The tables below sti
 | --- | --- | --- |
 | Transfer table (LEFT HIP · BUILD/RIGHT HIP · PARK) | as is | ③ selector lever |
 | Leg cart (bogie) on the lane rails, table ↔ bay | as is | ⑤ jog lever |
-| Strongbacks L/R: beam, trunnion, struts, heads, noses; clamp linkage (pins, noses, fold) | as is | ⑦ one jog lever per strongback |
+| Strongbacks L/R: beam, trunnion, struts, heads, noses; clamp linkage (pins, noses, fold) | as is | ⑦ one clamp handle per strongback |
 | Foot clamp (tailstock): portal, spindle carriage (lowered / parked high), fork arm slides (OPEN / HOLD / ENGAGED), latch | as is | ① grab handle (arms) + ② jog lever (carriage) |
 | Turnover: lift (headstock pedestal + tailstock carriage), roll (at the tailstock) | as is | parked, no control (needs yes) |
 | Hip clamp (headstock): cross-track carriage, cup | as is | parked, no control (needs yes) |
@@ -50,7 +50,7 @@ The kit types and feel come from language A1–A3. "Presses" counts the demo's m
 | ④ | Walkway L/R | **Selector** on a block bolted to the deck's edge beam, **moved** from the hip end to just past the stair head | On the deck, at the stair head | The leaf slides in or out. You ride the deck up | Walkway lever · Move | 2 → 2 | Moving it saves a 10 m deck walk on every stow before TO BAY |
 | ⑤ | Leg cart | **Jog lever** on a post bolted to the table's hip-end edge (where the LEG CART box stands) | Floor just past the table's hip end, facing the bay | The cart drives 13 m to the bay in 9.5 s with the lever latched, or back | Leg cart · Move | 4 → 4 | The TO BAY and TO TABLE keys become one lever: push toward the bay |
 | ⑥ | Bay tower L/R | **Jog lever** on a post on the tower's base plate | On the base plate, facing the tower | The leg stands up, rises 1.2 m and seats (about 17 s, latched). The lever kicks back at the seat | Tower · Move | 4 → 4 | The RISE and LOWER keys become one lever: up = rise |
-| ⑦ | Clamp linkage, one per strongback | **Jog lever** per strongback, on a post on a bracket at the cart's foot end beside that beam (it rides the cart) | Floor at the cart's foot end (station), or beside the cart (bay) | Pins draw, noses retract and struts fold in 8 s, or the reverse | Left leg clamps / Right leg clamps · Move | 3 + NEXT LEG 1 → 3 | **NEXT LEG is cut:** the right lever's GRAB makes the right leg active. This also fixes today's switch post, which stands inside the beam |
+| ⑦ | Clamp linkage, one per strongback | **Sprung handle** per strongback, hung under its beam's foot end at the back ([as built](controls.md#clamp-handle-leg-clamps); a jog lever on the cart until 2026-12-24) | Floor past the beam's foot end (station), or behind the standing beam (bay) | Pins draw, noses retract and struts fold in 2 s, or the reverse | Left leg clamps / Right leg clamps · Release, Close | 3 + NEXT LEG 1 → 3 | **NEXT LEG is cut:** closing the right one makes the right leg active. This also fixes today's switch post, which stands inside the beam |
 | ⑧ | Joint braces ×12 | **Grab handle**, light slide: a black pull handle on the sliding shoe. It snaps home over the last 5 cm | Walkways (knee, beam flange); floor at the foot end (ankle) | The brace telescopes along the joint, 0.7–1.3 m, and its lock pin pops in | Outer / Inner ankle brace (knee, beam flange) · Push / Pull | 12 taps → 12 grabs | The "BRACE" keys and "outboard/inboard handle" go |
 | – | Turnover lift + roll (4 keys) | **Parked:** no console. Code, commands and tests stay | — | — | — | 0 → 0 | **Needs yes.** Unused in the demo. When rear work returns: two jog levers on a console at the portal's left leg |
 | – | Hip clamp | **Parked:** no control. Its handle is modelled stowed and pinned | — | — | — | 0 → 0 | **Needs yes.** Unused in the demo. Later: a jog lever for the track and a grab handle on the cup arm |
@@ -196,8 +196,8 @@ Attach the robot style sheet, `mobile-platform/lowered.png`, `concepts/t1-style-
 | Foot clamp lift · Move | ② prompt | **New** |
 | Foot clamp lift: lower it / raise it | Manual rows | **New** |
 | Table lever · Move; Walkway lever · Move; Leg cart · Move; Tower · Move | ③ ④ ⑤ ⑥ prompts | Names approved; verb new |
-| Left leg clamps / Right leg clamps · Move | ⑦ prompts | **New** (from the approved "Leg clamps") |
-| Left leg clamps: release; Right leg clamps: grab (approved hints kept) | Manual rows | **New** wording |
+| Left leg clamps / Right leg clamps · Release, Close | ⑦ prompts | **New** (from the approved "Leg clamps") |
+| Left / Right leg clamps: pull the handle down (approved hints kept) | Manual rows | **New** wording |
 | Outer / Inner ankle brace, knee brace, beam flange brace · Push / Pull | ⑧ prompts | **New** (from the approved labels; drops "· outboard handle") |
 | Outer ankle brace: slide it home (6 rows per leg) | Manual rows | **New** (replaces "…: Engage brace — use the handle beside the joint") |
 | Use the left leg clamps. / Use the right leg clamps. | ⑦ refusal | **New** (same pattern as the approved "Use the left tower.") |

@@ -20,7 +20,7 @@ rules stay in [language.md](language.md).
 **Dropped:** heave-over arm, foot pump, tow grip, weigh beam, kick latch, ride board on the foot rig. Don't bring them back under
 other names. **Change:** tip bar (the foot rig's turn).
 
-Still without an agreed control: the foot rig's lift, drive and turn, the leg clamps, and the
+Still without an agreed control: the foot rig's lift, drive and turn, and the
 Foot cradle's tip-up clamp beams. The hip socket stands keep their hand wheels.
 
 ### Round two answers (2026-12-24)
@@ -67,7 +67,8 @@ changes or different mechanisms should have a different input, unless it's overl
 - **Dock towers:** a separate Down button was suggested to fit the rule. Not answered; the dock
   button stays as it is until the user has played it.
 - **Leg clamp handle:** hangs from the lower end of the holder's upright, behind it. Its height was
-  calculated, not yet measured in the game: about 2.1 m docked, 0.7 m lying at the leg rig.
+  calculated: about 2.1 m docked, 0.7 m lying at the leg rig. Built and measured: see
+  [Clamp handle](#clamp-handle-leg-clamps).
 - **Not mentioned, so not agreed:** the clatter bar on the shin cable clamps, and the ram on
   both knees.
 
@@ -128,7 +129,8 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
   and post keep 0.50 m from the coarse leg envelope; the bar's grips come within about 0.28 m of
   the calf's. The bar's grip is at 1.17 m. 13.15 m in 7.5 s. The right walkway must be stowed on
   both lanes, because the rider passes under it; on the left lane that is a second walkway. No
-  side rail (the mock-up had one): it would stand where you work the right leg clamps lever.
+  side rail (the mock-up had one): it would stand where you worked the right leg clamps lever (now a
+  handle on the beam itself).
 
 ### Dock button: bay towers
 
@@ -164,6 +166,28 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
   the foot clamp's arm when the rig rises to the pallet and clears the floor when it tips low.
 - **Refusals** name a control only while that control can move, else what it waits for itself
   (`foot_carrier.gd` `_first`; `foot_rig_refusals_test`).
+
+### Clamp handle: leg clamps
+
+- One two-handed sprung handle per strongback, hung under the foot end of its beam, at the back.
+  It travels with the beam: the same handle at the leg rig and in the bay. The levers and their
+  posts on the cart go.
+- Hold E and pull the mouse down. The spring stiffens to the middle of the throw, then takes the
+  handle over with a kick, and the clamps run by themselves. Let go before the middle and it
+  springs back. Releasing in the bay and closing at the leg rig are both a pull down; the other
+  way is a push up.
+- **As built 2026-12-24** (`scripts/rig_throw_handle.gd`, kit type `throw`): pivot at x 2.13, y 0.85,
+  z 1.55 in the holder's frame, bar 0.33 m out and 0.26 m wide. Lying: pivot 0.80 m up, bar
+  0.47 m closed and 0.80 m open. Docked: 2.25 m, 2.25 m and 1.92 m.
+- Tightest gaps: 0.04 m to the cart's cradle walls as the beam tilts past them (about 60° and
+  78°), 0.08 m to the ride step's arm at rest, about 0.2 m to the walkway stairs, 0.4 m to
+  the floor. Nothing of the foot rig comes nearer than about 0.28 m.
+- Stands: at the leg rig 0.85 m past the beam's foot end; in the bay 1.35 m behind the pivot and
+  0.6 m toward the leg, where both clamps are in view during the release.
+- **The mouse pulls; the view doesn't follow the bar.** At the leg rig the bar swings almost
+  along the player's line of sight, so a handle that follows the look has nothing to follow.
+- Clamps: pins 0.4 s, noses 0.8 s, arms 0.8 s, 2 s in all (8.3 before), each ending in its own
+  sound. Throwing the handle back on the way turns them round.
 
 ### Ram: knee axle
 

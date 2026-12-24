@@ -52,6 +52,8 @@ ROUTINE = (
     'foot_rig_refusals_test',  # Both feet, the whole cycle: no refusal of the foot rig names a control that is refused itself.
     'leg_ride_dock_test',  # The leg cart ridden to the bay and back, and the dock button's two holds and lowering, by real input (left leg).
     'leg_ride_dock_right_test',  # The same with the right leg.
+    'leg_clamp_handle_test',  # The leg clamps' sprung handle by real input: refusals, a short pull, release and grab at the hip, and the grab at the table that starts the right leg.
+    'leg_clamp_handle_right_test',  # The same at the right leg's hip.
     'leg_holder_look_test',  # The drawn strongbacks, bay towers, hip clamp and braces pass through nothing in any state, both hands (rig look pass).
     'leg_station_look_test',  # The leg rig's drawn station clears the leg, foot rig, strongbacks and itself in every state; its budget (rig look).
     'leg_station_look_right_test',  # The same with the right leg on the rig.
@@ -185,6 +187,8 @@ STAGED = {
     'foot_rig_refusals_test': 'foot_drives',
     'leg_ride_dock_test': 'left_leg_dock',
     'leg_ride_dock_right_test': 'right_leg_dock',
+    'leg_clamp_handle_test': 'left_leg_dock',
+    'leg_clamp_handle_right_test': 'right_leg_dock',
     'leg_dock_cue_test': 'left_leg_dock',
     'leg_holder_look_test': 'left_leg_dock',
     'leg_station_look_test': 'left_leg_dock',

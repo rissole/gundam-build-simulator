@@ -10,14 +10,13 @@ extends RefCounted
 ##                end; you ride the step (W and S)
 ##   tower_left/right ⑥ Tower: one dock button on a post on each tower's base
 ##                plate, held; it knows the only way left
-##   clamps_left/right ⑦ Left / Right leg clamps: jog lever per strongback,
-##                on a bracket at the cart's foot end
+##   clamps_left/right ⑦ Left / Right leg clamps: a two-handed sprung handle
+##                under the foot end of each strongback's beam, at its back
 ## The turnover and the hip clamp are parked (decision B4-B7): their code and
 ## commands stay, with no control. Mounts that ride a mechanism (the fork's
-## carriage, a walkway deck, the cart) are posed in sync().
+## carriage, a walkway deck, the cart, a strongback) are posed in sync().
 const RigKit = preload("res://scripts/rig_kit.gd")
 const LANE_SIDE = {"left":-1.0,"right":1.0}
-const RAKE = 30.0
 ## Positions relative to the table (index_x) or the cart (travel_z).
 ## The ride step at the cart's foot-end east corner, about the lane's centre
 ## and the trunnion (leg_cradle.gd's solids, leg_station_look.gd's drawing):
@@ -28,7 +27,15 @@ const RAKE = 30.0
 ## standing foot.
 const RIDE = {"x":[1.23,1.83],"z":[-5.44,-4.49],"y":[.08,.10],"ramp":{"s":.143,"e":.25},"toe":.025,"head":{"x":[1.50,1.95],"y":[.10,.30],"z":[-4.49,-4.35]},
 	"arm":{"x":[1.83,1.95],"y":[.24,.36],"z":[-4.49,-2.6]},"post":Vector3(1.535,.30,-4.42),"stand":-5.05}
-const CLAMP_POST = Vector3(2.1,0,-4.15)
+## The clamp handles' pivot in the holder's frame (x outward): under the beam's
+## foot end, over the couplings of its valve block and a little to its leg
+## side, so the bar clears the ride step's arm and passes between the cart's
+## cradle walls as the beam tilts. Lying, the pivot is 0.80 m up; docked, 2.25.
+const CLAMP_HANDLE = Vector3(2.13,.85,1.55)
+## Where a person works it, from the pivot: outward, and out from the foot end
+## of a lying beam or from the back of a standing one. Docked, that is far
+## enough in to see both clamps past the beam.
+const CLAMP_STAND = {"lying":Vector2(.1,.85),"docked":Vector2(-.6,1.35)}
 const WALKWAY_LEVER = Vector3(2.27,0,12.32)
 const TABLE_POST = Vector3(16.95,0,7.0)
 ## Each tower's dock button: its post outward from its lane and in from the
@@ -41,9 +48,8 @@ const TOWER_RAKE = .5
 ## The underside of the seat its housing stands on: the conduit's upper end.
 const TOWER_SEAT = .86
 ## Where the valve blocks sit on what carries them, which leg_station_look.gd
-## draws: the height of the clamp levers' arms; per walkway side the block's x
-## and z from the lever, and its height off the deck.
-const CLAMP_SEAT = .4528
+## draws: per walkway side the block's x and z from the lever, and its height
+## off the deck.
 const WALKWAY_SEAT = {-1:[-.033,0.0,.548],1:[.033,0.0,.548]}
 ## The lift's line shaft over the crosshead's top, and its chain's drop: the
 ## loop turns back 0.55 m over the floor.
@@ -108,20 +114,20 @@ static func build(rail) -> void:
 		var housing: float=RigKit.at("palm_button","Cap").origin.y
 		kit.add({"id":"tower_"+lane,"type":"press","label":"Tower","mount":rail,"at":Vector3(x,TOWER_TOP,float(towers.base_z[0])+TOWER_POST+cap.z*housing),
 			"basis":Basis(cap.cross(down),cap,down),"post":true,"radius":.16,"stand":Vector3(x,.05,float(towers.base_z[0])-.4),"lamp":true})
-	# ⑦ One jog lever per strongback, raked toward you at the cart's foot end
-	# (it rides the cart): up grabs, down releases and folds.
+	# ⑦ One sprung handle per strongback, hung from its beam. Open it points
+	# along the beam, away from it; closed it stands out behind. So releasing a
+	# docked leg and closing on one lying at the table are both a pull down.
 	for lane in ["left","right"]:
-		var clamp_post=_mount(rail,"LegClampsMount_"+lane)
-		rail.set_meta("clamps_"+lane,clamp_post)
-		var root=Vector3(0,.66,0)
-		kit.add({"id":"clamps_"+lane,"type":"jog","label":lane.capitalize()+" leg clamps","mount":clamp_post,"at":root,"basis":_raked(Vector3(0,0,-1)),"length":.42,
-			"stand_offset":Vector3(0,0,-.85),"lamp":true})
+		var beam=_mount(rail,"LegClampsMount_"+lane)
+		rail.set_meta("clamps_"+lane,beam)
+		kit.add({"id":"clamps_"+lane,"type":"throw","label":lane.capitalize()+" leg clamps","mount":beam,
+			"at":Vector3(LANE_SIDE[lane]*CLAMP_HANDLE.x,CLAMP_HANDLE.y,CLAMP_HANDLE.z),"basis":Basis(Vector3(0,0,1),Vector3(0,-1,0),Vector3(1,0,0)),
+			"radius":.16,"stand_fn":clamp_stand.bind(rail,lane),"lamp":true})
 	# LEG CART (approved name) stencilled on the cart's right side member,
 	# facing the table lever's side of the hangar; it rides the cart.
-	var cart_side: Node3D=rail.get_meta("clamps_right")
-	var stencil=Label3D.new();stencil.name="LegCartStencil";cart_side.add_child(stencil)
+	var stencil=Label3D.new();stencil.name="LegCartStencil";ride_mount.add_child(stencil)
 	stencil.text="LEG CART";stencil.font_size=40;stencil.pixel_size=.004;stencil.outline_size=0
-	stencil.modulate=Color("c8cec4");stencil.position=Vector3(.156,.22,3.15);stencil.rotation.y=PI/2
+	stencil.modulate=Color("c8cec4");stencil.position=Vector3(2.256,.22,-1.0)-Vector3(RIDE.post.x,RIDE.y[1],RIDE.post.z);stencil.rotation.y=PI/2
 	sync(rail)
 
 ## The lift's chain wheel, on the end of a shaft square to the line shaft
@@ -130,13 +136,18 @@ static func lift_wheel(spec: Dictionary) -> Vector3:
 	var t: Dictionary=spec.tailstock
 	return Vector3(float(spec.station_x)-float(t.legs[1])-.02,float(t.top)+LINE_SHAFT,float(t.z[1])+.12)
 
-## A jog lever's frame whose shaft rakes `toward` the operator by RAKE above
-## level: +x (the positive throw) points up, so the knob rises on a push.
-static func _raked(toward: Vector3) -> Basis:
-	var r: float=deg_to_rad(RAKE)
-	var shaft: Vector3=toward*cos(r)+Vector3.UP*sin(r)
-	var up: Vector3=Vector3.UP*cos(r)-toward*sin(r)
-	return Basis(up,shaft,up.cross(shaft))
+## A strongback's frame (the holder's axes: y along the beam from the sole, z
+## toward its back), read from its beam's solid.
+static func strongback(rail, lane: String) -> Transform3D:
+	var beam: Array=rail.spec.holder.beam
+	var middle:=Vector3(LANE_SIDE[lane]*(float(beam[0][0])+float(beam[0][1])),float(beam[1][0])+float(beam[1][1]),float(beam[2][0])+float(beam[2][1]))/2
+	return rail.layout.cradle.pieces["CradleBeam_"+("L" if lane=="left" else "R")].body.global_transform*Transform3D(Basis.IDENTITY,-middle)
+
+static func clamp_stand(rail, lane: String) -> Vector3:
+	var frame:=strongback(rail,lane);var docked: bool=frame.basis.y.y>.7
+	var from: Vector2=CLAMP_STAND.docked if docked else CLAMP_STAND.lying
+	var pivot: Vector3=frame*Vector3(LANE_SIDE[lane]*(CLAMP_HANDLE.x+from.x),CLAMP_HANDLE.y,CLAMP_HANDLE.z)
+	return Vector3(pivot.x,.05,pivot.z+(from.y if docked else -from.y))
 
 static func _mount(rail, name: String) -> Node3D:
 	var node=Node3D.new();node.name=name;rail.add_child(node)
@@ -162,4 +173,4 @@ static func sync(rail) -> void:
 		(rail.get_meta(side) as Node3D).global_position=Vector3(rail.index_x+s*WALKWAY_LEVER.x,deck,WALKWAY_LEVER.z)
 	for lane in ["left","right"]:
 		if not rail.has_meta("clamps_"+lane):continue
-		(rail.get_meta("clamps_"+lane) as Node3D).global_position=Vector3(rail.index_x+LANE_SIDE[lane]*CLAMP_POST.x,0,rail.travel_z+CLAMP_POST.z)
+		(rail.get_meta("clamps_"+lane) as Node3D).global_transform=strongback(rail,lane)

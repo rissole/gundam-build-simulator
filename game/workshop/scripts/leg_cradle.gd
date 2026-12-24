@@ -26,6 +26,7 @@ const UNDRAWN = ["collision","collision_contact"]
 const HolderLook = preload("res://scripts/leg_holder_look.gd")
 const StationLook = preload("res://scripts/leg_station_look.gd")
 const RIDE = preload("res://scripts/leg_rig_panel.gd").RIDE
+const CLAMP_HANDLE = preload("res://scripts/leg_rig_panel.gd").CLAMP_HANDLE
 ## The leg cart's ride step: its deck's member; its ramps' names start with it.
 const STEP = "CradleBogie_step"
 ## The station's drawn structure (foot clamp, table, walkways, leg cart): its
@@ -232,6 +233,10 @@ func _strongback(add: Callable, hand_name: String, frame: Transform3D, hand: flo
 	var h: Dictionary = spec.holder
 	var beam := _span(hand,h.beam[0][0],h.beam[0][1])
 	add.call("CradleBeam_"+hand_name,frame,Vector3(beam.x,h.beam[1][0],h.beam[2][0]),Vector3(beam.y,h.beam[1][1],h.beam[2][1]),"collision")
+	# The clamp handle's bracket under the foot end (leg_rig_panel.gd), clear of
+	# the handle's own swing; its valve is no more solid than the beam's own.
+	var pivot_at: Vector3 = CLAMP_HANDLE;var stem := _span(hand,pivot_at.x-.05,pivot_at.x+.05)
+	add.call("CradleBeam_"+hand_name+"_stem",frame,Vector3(stem.x,pivot_at.y+.075,h.beam[2][0]),Vector3(stem.y,h.beam[1][0],pivot_at.z+.08),"collision")
 	var t: Array = h.trunnion.box
 	var tx := _span(hand,t[0][0],t[0][1])
 	add.call("CradleTrunnion_"+hand_name,frame,Vector3(tx.x,t[1][0],t[2][0]),Vector3(tx.y,t[1][1],t[2][1]),"collision")

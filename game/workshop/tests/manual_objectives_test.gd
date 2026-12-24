@@ -397,7 +397,7 @@ func run() -> void:
 	expect(str(cylinders[1].objectives[2].command)=="lock:right_hip_1","right cylinder lock, got "+str(cylinders[1].objectives[2].command))
 	var release_text: Array[String] = []
 	for objective in releases[0].objectives:release_text.append(Objectives.text(game,"pelvis",objective))
-	expect(release_text==["Left leg clamps: release — after hip retention and both lock pins","Tower: lower it","Leg cart: ride it to the table","Table lever: move it to the middle detent (RIGHT HIP · BUILD)","Right leg clamps: close them"],"release text names every physical control, got "+str(release_text))
+	expect(release_text==["Left leg clamps: pull the handle down — after hip retention and both lock pins","Tower: lower it","Leg cart: ride it to the table","Table lever: move it to the middle detent (RIGHT HIP · BUILD)","Right leg clamps: pull the handle down"],"release text names every physical control, got "+str(release_text))
 	# Foot T06 has its own page on the left leg, after the release.
 	var recovery: Dictionary = {}
 	for step in definitions.left_leg.manual:

@@ -412,6 +412,11 @@ sight from the post; the old console's stand fails the same measure. They also s
 ring's whole turn, with the foot, empty and with the pallet. `foot_rig_refusals` has the
 stage runner work both feet through the cycle and checks that no foot rig refusal names a
 control that is refused itself.
+`leg_clamp_handle` and `leg_clamp_handle_right` throw the leg clamps' sprung handle by
+mouse pulls: refusals, a short pull that springs back, release, grab and release again at
+the hip, (left) a throw back while the clamps run, and closing the right clamps at the
+table. They check that the view, the player and the thrown handle hold still and that both
+clamps are in sight. The table, cart and tower moves between are supplied.
 `leg_rig_input` (kit `rig_input_section.gd`) works every leg rig and foot rig
 control through desktop input across the left leg, from the `left_leg_build`
 staged save to the right leg's start (the diagnostic `leg_rig_input_right` does

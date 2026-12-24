@@ -9,8 +9,8 @@ extends "res://tests/kit/rig_input_section.gd"
 ## the foot rig off and send it home (whole runs: foot_rig_*_input_test);
 ## mid-build refusals; after the supplied fork, beam and hip cylinders, the
 ## dock page (fork handle back, table selector, walkway selector, leg cart
-## ride, dock button), the release page (left clamps lever, tower, cart, table,
-## then the right clamps lever, whose grab makes the right leg active) and
+## ride, dock button), the release page (left clamps handle, tower, cart, table,
+## then the right clamps handle, whose grab makes the right leg active) and
 ## "Recover the sole pallet" (fork in; raise, drive, tip, raise, drive; fork
 ## open; clamp lift raised; tip, drive, lower), ending at the right leg's start.
 ## Each control must start its motion from the input; its end is supplied,
@@ -173,9 +173,8 @@ func run() -> void:
 
 	# Release page: left clamps down, tower down, leg cart back, table to BUILD,
 	# then the right clamps lever up: it makes the right leg active and grabs.
-	if not await lever(rail,"clamps_left","release: left leg clamps down",-1.0,"release"):finish("LEG_RIG_INPUT");return
-	await step_off()
-	await supply(rail,{"clamps":1.0,"engaged":false})
+	if not await clamps("clamps_left","release: left leg clamps","Release"):finish("LEG_RIG_INPUT");return
+	expect(rail.release==5 and not rail.engaged,"released, the hip carries the leg")
 	if not await press_and_hold("tower_left","release: tower down","Lower","rise_m"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"rise_m":0.0,"tilt_deg":0.0})
@@ -186,10 +185,8 @@ func run() -> void:
 	await step_off()
 	await supply(rail,{"index_x":float(rail.spec.station_x)})
 	expect(rail.at_home(),"the empty rig is home")
-	if not await lever(rail,"clamps_right","release: right leg clamps up",1.0,"release"):finish("LEG_RIG_INPUT");return
+	if not await clamps("clamps_right","release: right leg clamps","Close"):finish("LEG_RIG_INPUT");return
 	expect(rail.active_assembly=="right_leg" and rail.lane=="right","the right clamps' grab makes the right leg active")
-	await step_off()
-	await supply(rail,{"clamps":0.0})
 	expect(rail.release==0 and rail.hand()==1,"the right strongback grips")
 
 	# Foot T06: foot clamp in; raise, drive and tip in low; raise to the pallet

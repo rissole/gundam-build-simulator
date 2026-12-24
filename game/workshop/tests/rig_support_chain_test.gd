@@ -42,7 +42,7 @@ const REQUIRED := {"foot_jig":["head_grout","head_base","head_column","head_guss
 	"leg_base_w","leg_base_e","leg_web_w","leg_flange_s_e","leg_gusset_w","leg_rail_e","leg_stop_w","screw_foot_w","lead_screw_w","lead_screw_e","head_cap_w","head_beam",
 	"head_haunch_e","chain_box","line_shaft_w","bevel_box_e","shaft_block_w","chain_anchor","chain_loop","carriage_beam","carriage_nut_w","carriage_shoe_e",
 	"spindle_ring","face_plate","sleeve_web_w","slide_w","slide_cheek_e","latch_bolt_w","slot0","slot1_stop","lane_left_w","lane_right_e_stop","table_duct",
-	"table_base","table_edge_s","table_rail_w","cart_wheel_s_w","cart_axle_n_e","cart_member_w","cart_cross","cart_motor_e","cart_seat0_w","cart_seat1_e_liner","clamp_arm_w","clamp_seat_e",
+	"table_base","table_edge_s","table_rail_w","cart_wheel_s_w","cart_axle_n_e","cart_member_w","cart_cross","cart_motor_e","cart_seat0_w","cart_seat1_e_liner",
 	"GalleryL_girder","GalleryR_ram_head0","GalleryL_ram0_sleeve","GalleryR_ram1_stage1","GalleryL_ram1_stage2","GalleryR_leaf0","GalleryL_edge0_rail","GalleryL_lever_block","GalleryR_stair_stringer1","GalleryL_endbar","GalleryR_headbar"],
 	"hip_rig":["bed_plate_l","bed_leg_f_l","bed_brace_r","bed_channel_l","bed_bracket_r","slide_rail_l","slide_middle_r","carriage_rail_l","carriage_beam_r","carriage_plate","keel_saddle_l","pull_arm","drawer_stop_l","drawer_buffer_r","drawer_band_l",
 	"well_floor","well_rim","stand_plate_l","stand_sill_r","stand_leg_l","stand_cap_r","bearing_l","gearbox","wheel_plate","stop_plate","stop_buffer","trunnion_l","cradle_arm_r","cradle_ring_3","cradle_post_90","cradle_pad_270","cradle_horn_30","stop_dog",

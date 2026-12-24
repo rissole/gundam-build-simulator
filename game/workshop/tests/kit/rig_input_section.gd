@@ -221,6 +221,37 @@ func turn(machine: Node, id: String, turns: float, steps: int = 32) -> void:
 	var rim: float=game.camera.unproject_position(handle_frame(machine,id)*Vector3(0,.17,0)).distance_to(hub)
 	await driver.circle(turns,maxf(at.length(),rim*.6),steps,at.angle())
 
+## A clamp handle in hand pulled down by the mouse (`px` negative: pushed up),
+## over `steps` frames. `each` runs after every frame.
+func heave(px: float, steps: int = 24, settle: int = 0, each: Callable = Callable()) -> void:
+	for step in steps+settle:
+		if step<steps:
+			var event:=InputEventMouseMotion.new()
+			event.relative=Vector2(0,px/steps)
+			game.automation.send(event)
+		await frames(1)
+		if each.is_valid():each.call()
+
+## A strongback's clamps by their handle: E on it (`verb`), a pull `way` (1 down,
+## -1 up) past its centre, and E let go. The clamps must be running by themselves
+## then; `finish`: the clamps' end state, supplied, else they run out on frames.
+func clamps(id: String, label: String, verb: String, way: int = 1, finish: Dictionary = {}) -> bool:
+	if not await take(rail,id,label,verb):return false
+	await heave(way*420.0,24,20)
+	var over: bool=rail.kit.grab.get("spent",false)
+	await let_go();await frames(6)
+	var running: bool=rail.moving and rail.service_goal==(5.0 if verb=="Release" else 0.0)
+	expect(over and running,label+": over centre, the clamps run by themselves (over %s, release %.2f) %s"%[over,rail.release,rail.blocked_reason])
+	if not over or not running:return false
+	if not finish.is_empty():
+		await step_off();await supply(rail,finish)
+		return true
+	for tick in 240:
+		if not rail.moving:break
+		await frames(1)
+	expect(not rail.moving and rail.release==(5.0 if verb=="Release" else 0.0),label+": they finish (release %.2f) %s"%[rail.release,rail.blocked_reason])
+	return not rail.moving
+
 ## The roll ring in hand pulled `degrees` of its arc (negative: pushed up) by the
 ## mouse, over `steps` frames, then `settle` more. `each` runs after every frame.
 func pull(degrees: float, steps: int = 24, settle: int = 60, each: Callable = Callable()) -> void:

@@ -15,13 +15,14 @@ static func wav(samples: PackedFloat32Array, loop: bool = false) -> AudioStreamW
 		stream.loop_begin = 0;stream.loop_end = samples.size()
 	return stream
 
-## One cached stream by name: clang, clunk, snap, tick, clack, thud, scrape, hiss, hum.
+## One cached stream by name: clang, clunk, snap, kick, tick, clack, thud, scrape, hiss, hum.
 static func stream(name: String) -> AudioStreamWAV:
 	if not _cache.has(name):
 		match name:
 			"clang":_cache[name] = _clang()
 			"clunk":_cache[name] = _clunk()
 			"snap":_cache[name] = _snap()
+			"kick":_cache[name] = _kick()
 			"tick":_cache[name] = _tick()
 			"clack":_cache[name] = _clack()
 			"thud":_cache[name] = _thud()
@@ -47,6 +48,11 @@ static func _clunk() -> AudioStreamWAV:
 ## A toggle clamp going over centre: a sharp click with a metal tail.
 static func _snap() -> AudioStreamWAV:
 	return wav(_shape(.22,func(t):return (sin(TAU*1650*t)*.6+sin(TAU*2870*t)*.35+sin(TAU*160*t)*exp(-t*25)*.8)*exp(-t*38)*minf(1,t*2500)*.4))
+
+## A sprung handle hitting its stop: a deep blow, the bar's ring and the
+## spring still quivering.
+static func _kick() -> AudioStreamWAV:
+	return wav(_shape(.6,func(t):return (sin(TAU*(48+85*exp(-t*45))*t)*exp(-t*13)*1.1+(sin(TAU*330*t)*.5+sin(TAU*871*t)*.35)*exp(-t*22)+sin(TAU*(118*t+.5*sin(TAU*23*t)))*exp(-t*7)*.22)*minf(1,t*1500)*.55))
 
 ## A handwheel's ratchet pawl: a tiny dry tick.
 static func _tick() -> AudioStreamWAV:

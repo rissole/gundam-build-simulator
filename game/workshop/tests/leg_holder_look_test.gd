@@ -58,9 +58,10 @@ func run() -> void:
 			at.merge(LYING,true);at.merge(state[1],true)
 			at.lane=lane;at.index_x=float(rail.spec.lanes[lane]) if at.travel_z!=LYING.travel_z else float(rail.spec.station_x)
 			cradle.apply_geometry(cradle.geometry(rail.snapshot_pose(at)))
+			Look.RigPanel.sync(rail)
 			await frames(1)
 			var title: String=lane+" "+str(state[0])
-			var groups: Array=drawn_groups()
+			var groups: Array=drawn_groups()+clamp_handles()
 			for group in groups:seen+=group.size()
 			for hit in crossing(groups,drawn_groups(station_nodes())):fails.crossing.append(title+": "+hit)
 			for hit in into_solids(groups):fails.solid.append(title+": "+hit)
@@ -104,6 +105,23 @@ func drawn_groups(nodes: Array=[]) -> Array:
 			group.append(box)
 			if node is MultiMeshInstance3D:out.append([box])
 		if not node is MultiMeshInstance3D and not group.is_empty():out.append(group)
+	return out
+
+## Each strongback's clamp handle: its bracket, and its bar all the way round
+## (it is thrown in whichever state its machine is in).
+func clamp_handles() -> Array:
+	var out: Array=[]
+	for lane in ["left","right"]:
+		var own=rail.kit.own["clamps_"+lane];var root: Transform3D=rail.kit.parts["clamps_"+lane].root.global_transform
+		var swing: Array=[]
+		for sample in own.swept():swing.append_array(sample)
+		for parts in [own.bracket(),swing]:
+			var group: Array=[]
+			for part in parts:
+				var box:=obb(root*part[2],part[1])
+				box.id="handle_%s_%s"%[lane,str(part[0]).to_lower()];box.hollow=false;box.xf=root*part[2];box.size=part[1]
+				group.append(box)
+			out.append(group)
 	return out
 
 static func fits(a: String, b: String) -> bool:

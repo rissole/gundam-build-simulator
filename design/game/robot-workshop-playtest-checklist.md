@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 8 open (collar order fixed; roll ring, hand chains, ride board and dock button built, to judge in play)
+- [Playtest 2026-12-24 (rig looks)](#playtest-2026-12-24-rig-looks): 9 open (collar order fixed; roll ring, hand chains, ride board, dock button and leg clamp handles built, to judge in play)
 - [Hip rig look — 2026-12-23](#hip-rig-look--2026-12-23): 8 open (1 changed string; 1 question; look to judge)
 - [Leg holding equipment look — 2026-12-23](#leg-holding-equipment-look--2026-12-23): 7 open (no text changes; look to judge)
 - [Handle kit models — 2026-12-23](#handle-kit-models--2026-12-23): 11 open (look and feel to judge; no text changes; 2 questions)
@@ -218,6 +218,24 @@ anything is built), then swap them in, then the full leg build.
     rear clamps first." while the Foot cradle holds the foot, "Stow the empty pallet first." with
     pallet #1 aboard. New: "Tip the foot rig upright first." with the foot clamp open and the pallet on
     the rig. An empty rig on its way home answers with the way home ("Drive the foot rig home.").
+- [ ] **Leg clamp handles, to judge in play (2026-12-24, branch).** The clamp levers and their
+  posts on the cart are gone; each strongback has a two-handed sprung handle under its beam's
+  foot end. Checked by real-input tests on both lanes; not played.
+  - [ ] Does the pull feel heavy, and does the snap kick? About 250 px of mouse to the middle,
+    at least 0.6 s; then the spring takes it.
+  - [ ] Docked, the closed bar is 2.25 m up: a reach overhead. Easy to find and aim at?
+  - [ ] At the leg rig the closed bar is only 0.47 m off the floor, and you look down at it while
+    the clamps close above. Do you see and hear them close in time?
+  - [ ] Two seconds for the clamps: can you still tell pins, noses and arms apart?
+  - [ ] Pushing up (closing a docked leg again) is never asked for by the manual. Is it clear
+    from the bar hanging down?
+  - Text, old → new. Prompts: "Left leg clamps · Move", "Right leg clamps · Move" → "Release" or
+    "Close". Manual: "Left leg clamps: release" and "Right leg clamps: release" → "pull the handle
+    down"; "Right leg clamps: close them" → "pull the handle down". Refusals: "Release only at the
+    build station or the docked leg." → "Dock the leg in the hip first.", "Drive the leg cart back
+    onto the table first." or "Move the table to the build station first."; on the left clamps back
+    at the table, "Raise the tower fully first." → "Use the right leg clamps."
+  - New ghost: the clamp arm by the shin, folded away (release) or swung in (close).
 - [ ] **Leg armour pops on when the leg docks.** The user assumes there is a task to finish the
   leg properly. The armour is a visual-only attachment shown on docking. The build is
   designed ([leg build design](../legs/build-design.md), 34 armour steps in

@@ -12,9 +12,9 @@ extends "res://tests/kit/harness.gd"
 ## 4. the handle with its post, seat and lamp is at most 1,500 triangles
 ##    (1,900 on a floor post with its hose pair and duct; 2,000 for a hand
 ##    chain's wheel, post, lamp and reach) and 4 draw calls (a toggle clamp's
-##    linkage takes 5, a chain's turning wheel too); a chain's far links are one
-##    MultiMesh of at most 3,200 triangles; a pair of buttons counts with the
-##    box they share;
+##    linkage takes 5, a chain's turning wheel and a throw handle's spring too);
+##    a chain's far links are one MultiMesh of at most 3,200 triangles; a pair
+##    of buttons counts with the box they share;
 ## 5. nothing in it is a placeholder primitive: every mesh is a kit model's or
 ##    a kit shape's;
 ## 6. something solid is under every post's foot and every seat's or gate
@@ -66,7 +66,7 @@ func run() -> void:
 				if holder.is_ancestor_of(record.root):pieces.clear()
 				_meshes(holder,pieces)
 			var total:=_count(pieces)
-			var draws: int=TOGGLE_DRAWS if kind in ["toggle","chain"] else DRAWS
+			var draws: int=TOGGLE_DRAWS if kind in ["toggle","chain","throw"] else DRAWS
 			var limit: int=CHAINED if kind=="chain" else (HOSED if spec.get("hoses",false) else TRIANGLES)
 			if kind=="chain":
 				var links: MultiMesh=kit.own[id].chain.multimesh
@@ -100,6 +100,9 @@ func _aim(kit, id: String, label: String, aim: Vector3, moving: Array) -> void:
 	if kind=="chain":
 		var at: Vector3=pivot.affine_inverse()*aim
 		expect(absf(at.x-float(spec.side)*kit.OWN.chain.RADIUS)<=.001 and absf(at.z)<=.001 and -at.y>=float(spec.hands[0]) and -at.y<=float(spec.hands[1]),label+": aimed at the hauling strand, in reach (%s)"%at)
+	if kind=="throw":
+		var own: Vector3=pivot*(Basis(Vector3.BACK,-deg_to_rad(kit.OWN.throw.THROW*float(kit.machine.kit_value(id))))*Vector3(0,kit.own[id].length,0))
+		expect(aim.distance_to(own)<=.001,label+": aimed at the middle of its bar, on the stop its machine asks for (%.4f m off)"%aim.distance_to(own))
 	if kind in ["jog","selector","toggle"]:
 		var angle:=0.0
 		match kind:

@@ -919,6 +919,70 @@ def ride_bar():
     obj("Hand", None, (0, gy, gz), bar)
 
 
+# Throw handle: hung under a beam's end, its pivot THROW_DROP below the face
+# it bolts to. Open it hangs along the beam (-Y), closed it stands out behind
+# (+Z). THROW_CRANK is the crank pin's circle and THROW_SPRING the spring's
+# upper pin over the pivot: the pin passes under it half way, where the spring
+# is shortest, so it holds the handle home at both ends.
+THROW_DROP, THROW_LEN = .35, .33
+THROW_CRANK, THROW_SPRING = .06, .235
+
+
+def throw_handle():
+    """Two-handed over-centre handle: a slate bracket with a compression
+    spring between its cheeks, a yellow bell crank with a black grip for each
+    hand, and the valve it works on the side away from the operator. Its pilot
+    lamp is under the valve, seen from below and from the foot end."""
+    P = -THROW_DROP
+    p = Part()
+    p.span("deep_slate", (-.08, -.016, -.09), (.08, 0, .09))
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.bolt((sx*.066, -.016, sz*.066), (0, -1, 0), .010, .007)
+    cheek = hull_circles([(-.055, -.02, .012), (.055, -.02, .012), (-.066, P+.035, .02),
+                          (.066, P+.035, .02), (0, P, .045)], 8)
+    for s in (-1, 1):
+        p.prism("slate", cheek, 'x', .034 if s > 0 else -.046, .046 if s > 0 else -.034)
+    pin_x(p, 0, P, .05, .013)
+    pin_x(p, 0, P+THROW_SPRING, .05, .009)
+    for s in (-1, 1):
+        p.lathe("steel", (-.04, P+.035, s*.068), (1, 0, 0), [(0, .0105), (.08, .0105)], 8)
+    # The valve on the cheeks' far edge, its hose pair up to the beam's couplings.
+    p.span("slate", (-.046, -.15, -.085), (.046, -.07, -.05))
+    p.span("graphite", (-.062, -.165, -.165), (.062, -.062, -.08))
+    for s in (-1, 1):
+        p.hexa("steel", (s*.045, -.063, -.14), (0, 1, 0), .017, .012)
+        p.rod("rubber", (s*.045, -.053, -.14), (s*.045, -.016, -.14), .011, 8)
+    lamp = V(0, -.165, -.125)
+    p.lens(lamp, (0, -1, 0), .0118)
+    root = obj("ThrowHandle", p)
+    obj("Lamp", lens_part(lamp, (0, -1, 0), .0118), parent=root)
+    # The bell crank, open: the arm hangs down, the crank pin stands up and out.
+    k = THROW_CRANK*sin(radians(45))
+    q = Part()
+    plate = hull_circles([(0, 0, .030), (k, k, .015), (0, -.12, .019)], 10)
+    for s in (-1, 1):
+        q.prism("yellow", plate, 'x', .013 if s > 0 else -.024, .024 if s > 0 else -.013)
+    q.lathe("yellow", (-.032, 0, 0), (1, 0, 0), [(0, .024), (.064, .024)], 12)
+    pin_x(q, k, k, .027, .007, head=False)
+    q.lathe("yellow", (0, -.085, 0), (0, -1, 0), [(0, .0135), (.02, .019), (THROW_LEN-.085, .016)], 12)
+    q.lathe("yellow", (-.036, -THROW_LEN, 0), (1, 0, 0), [(0, .021), (.006, .025), (.066, .025), (.072, .021)], 14)
+    for s in (-1, 1):
+        q.lathe("rubber", (s*.032, -THROW_LEN, 0), (s, 0, 0),
+                [(0, .0185), (.082, .0185), (.084, .024), (.092, .024), (.098, .019)], 12)
+    handle = obj("Handle", q, (0, P, 0), root)
+    obj("Hand", None, (0, -THROW_LEN, 0), handle)
+    # Both reach along -Y from their pins; the game turns and slides them.
+    b = Part()
+    b.lathe("yellow", (-.012, 0, 0), (1, 0, 0), [(0, .017), (.024, .017)], 10)
+    b.lathe("graphite", (0, -.012, 0), (0, -1, 0), [(0, .014), (.012, .023), (.10, .023), (.104, .018)], 12)
+    obj("Spring", b, (0, P+THROW_SPRING, 0), root)
+    r = Part()
+    r.lathe("yellow", (-.012, 0, 0), (1, 0, 0), [(0, .015), (.024, .015)], 10)
+    r.lathe("steel", (0, .010, 0), (0, 1, 0), [(0, .010), (.105, .010)], 8)
+    obj("Rod", r, (0, P+k, k), root)
+
+
 # -------------------------------------------------------------------- mounts
 
 def control_post():
@@ -1710,6 +1774,7 @@ PARTS = [
     ("palm_button", palm_button),
     ("lift_buttons", lift_buttons),
     ("ride_bar", ride_bar),
+    ("throw_handle", throw_handle),
     ("control_post", control_post),
     ("console_pedestal", console_pedestal),
     ("cylinder", cylinder),
