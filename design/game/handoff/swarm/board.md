@@ -8,7 +8,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [L1](L1.md) leg rig names the missing part | Integration | reviewed: one fix wanted (name the open page's part); a worker is on it | `6aa1d5f2` | |
 | L1b rest of the calf: A13–A23 | Integration | next | | L2 (hip clamp); a place to see A21–A23 |
 | [F1](F1.md) upper-body interfaces | Build Sequence | accepted, on `swarm/merge-1` | `17e2b77b` | |
-| [F2](F2.md) chest concept sheets | Look | four sheets made; being judged | `897368bd` | |
+| [F2](F2.md) chest concept sheets | Look | waist options kept; three sheets rerunning from scale guides, then a fresh Look lead judges them | `1effcc92` | |
 | [F3](F3.md) space for torso, arms, pauldrons | Workshop | accepted, on `swarm/merge-1` | see branch | |
 | [F5](F5.md) where the rest of the parts go | Workshop | running | | the user picks an option |
 | [M1](M1.md) leg model repairs | Modelling | in review | `649c6786` | |
@@ -24,7 +24,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- |
 | Blender (1) | M1 |
 | Godot (2; the user playing counts as one) | L2 (one at a time) |
-| Astra (1) | free |
+| Astra (1) | F2 image rerun, sandbox on |
 
 ## Rulings
 
@@ -42,6 +42,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   to its models folder, reviewed before main.
 - **L1's fix** is made on `swarm/L1`; L2 merges it before its last push. At merge, add L1's old → new text to the
   playtest checklist and remove "Finish the leg first." from its line 2883.
+- **Chest front ties** bolt at the top to a fixed rail above the cockpit opening (Z 14.88–15.04), and the collar is one
+  ring. Used on the sheets; Build Sequence confirms the rail in the chest breakdown.
 - **Core (P2, P1):** use F3 at `6c2a0d58`, not earlier commits. The rig's jaws are accepted equipment: parking
   them clear while the core is built is the user's choice.
 
@@ -62,7 +64,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 during the build; where the parts go (F5).
 **Chest direction page (later):** back vents. The user chose vents running down to the hip; the approved chest is too
 narrow below Z 12.60. A (recommended): stop there, as in the approved turnaround. B: angle them inward, where they
-vanish behind the backpack and cross the frame. Also the abdomen's end (A or B).
+vanish behind the backpack and cross the frame. Also the abdomen's end: A stops
+on the upper waist band (recommended; more dark waist than the approved picture), B adds a plate to the finished hip over
+the yaw-lock window. And is the slimmer 2.85 m side view acceptable (the picture draws about 3.8 m)?
 **Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
 than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
 recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
