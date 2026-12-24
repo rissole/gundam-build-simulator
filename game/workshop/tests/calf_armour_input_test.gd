@@ -1,7 +1,7 @@
 extends "res://tests/leg_armour_input_test.gd"
 ## The left calf's side stays, inner shell and inner hatch on the live game, by
 ## real aim, clicks and E, in the manual's order: both stays taken from their
-## floor bays and bolted on, the shell ridden in from its stand and screwed on
+## end bays and bolted on, the shell ridden in off the shelving and screwed on
 ## (with a save and load while only half its screws are in), then the hatch and
 ## its hinge pin. Each connection from a place that really sees it, on the leg
 ## rig's table or walkways. What waits for what, and what the fitted shell then
@@ -42,7 +42,7 @@ func calf() -> void:
 	# The shell waits for the latches behind it, then holds them shut.
 	expect(asks("inner_shell")=="ride_call","the manual asks for the crane: "+asks("inner_shell"))
 	var error: String=latches.request("clamp_2")
-	expect(error.is_empty() and game.equipment.slot_state_error(LEG,"inner_shell")=="Close every harness clamp latch on the shin first.","an open latch keeps the shell off: "+error+game.equipment.slot_state_error(LEG,"inner_shell"))
+	expect(error.is_empty() and game.equipment.slot_state_error(LEG,"inner_shell")=="Close every harness clamp latch first.","an open latch keeps the shell off: "+error+game.equipment.slot_state_error(LEG,"inner_shell"))
 	error=latches.request("clamp_2")
 	expect(error.is_empty() and crane._ready_error("inner_shell").is_empty(),"latched again, the shell may come: "+error+crane._ready_error("inner_shell"))
 	if not await ride_route("inner_shell",13.0):return
@@ -88,8 +88,8 @@ func take_from_bin(kind: String) -> bool:
 ## Turned to the open floor in front of its place, the player walks off with the part.
 func walked_off(sid: String) -> bool:
 	var bin: Node3D=game.bins[CALF[sid][0]];var from: Vector3=game.player.global_position
-	# Out of the parts hall by its aisle; off a floor bay, straight ahead.
-	var way: Vector3=bin.global_basis.z if bin.get_meta("section")=="plate_stand" else Vector3.BACK
+	# Out of the parts hall by its aisle, or straight ahead from an end bay.
+	var way:=Vector3.BACK
 	driver.look(game.camera.global_position+way*5);await frames(30)
 	driver.key(KEY_W);await frames(75);driver.key(KEY_W,false);await frames(4)
 	var gone: float=(game.player.global_position-from).dot(way)

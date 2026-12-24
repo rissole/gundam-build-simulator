@@ -93,7 +93,9 @@ func _source_racks() -> void:
 		var frame = authored_pose(spec.source_pose)
 		for contact in spec.rack_contacts:
 			var top: Vector3 = frame*AssemblyRuntime.vec(contact)
-			box(self,"CraneRack_"+task,Vector3(top.x,top.y/2,top.z),Vector3(.20,top.y,spec.get("rack_post",.22)),steel)
+			# From the floor, or the top of the shelving it stands on.
+			var base: float = spec.get("rack_base",0.0)
+			box(self,"CraneRack_"+task,Vector3(top.x,(base+top.y)/2,top.z),Vector3(.20,top.y-base,spec.get("rack_post",.22)),steel)
 			rack_hardware.append(get_child(get_child_count()-1).get_rid())
 		for tie in spec.get("rack_ties",[]):
 			box(self,"CraneRack_"+task+"_tie",AssemblyRuntime.vec(tie.center),AssemblyRuntime.vec(tie.size),steel)

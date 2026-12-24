@@ -14297,7 +14297,7 @@
        "shut": 4
       }
      },
-     "state_refusal": "Close every harness clamp latch on the shin first."
+     "state_refusal": "Close every harness clamp latch first."
     },
     "inner_shell/washer_1": {
      "accepts": "lg-w36",
@@ -15340,7 +15340,7 @@
     },
     {
      "title": "Deliver the Inner calf shell",
-     "goal": "Crane LG-415-L from its stand onto the inner calf stay.",
+     "goal": "Crane LG-415-L from the top of the shelves onto the inner calf stay.",
      "slots": [
       "inner_shell"
      ],
@@ -28803,9 +28803,9 @@
    "slot": "inner_shell",
    "support": "inner_shell_stand",
    "stock_position": [
-    -10.1,
-    1.05,
-    13.2
+    -4.0,
+    2.9,
+    -2.75
    ],
    "delivery_support": "crane_rigging"
   }
@@ -28866,9 +28866,9 @@
    "slot": "inner_shell",
    "milestone": "inner_shell_secured",
    "position": [
-    -10.1,
-    1.05,
-    13.2
+    -4.0,
+    2.9,
+    -2.75
    ],
    "seat": [
     0.6303,
@@ -28906,7 +28906,8 @@
     0,
     0
    ],
-   "offset": 3.15
+   "offset": 3.15,
+   "on": "divider_2"
   },
   {
    "task": "outer_cheek",
@@ -29391,10 +29392,20 @@
    0
   ]
  },
- "stand_bays": [
-  "LG-482-L",
-  "LG-483-L"
- ],
+ "end_bays": {
+  "divider_1": [
+   [
+    "LG-482-L",
+    1.22
+   ]
+  ],
+  "divider_2": [
+   [
+    "LG-483-L",
+    1.22
+   ]
+  ]
+ },
  "docked_pages": 7,
  "waits_on": {
   "outer_stay": [

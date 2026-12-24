@@ -5,8 +5,10 @@ const INK = Color("172c35")
 const YAW = {"east":PI/2, "west":-PI/2, "south":0.0, "north":PI}
 ## Compact cabinet drawer centres (the foot kit's cabinets in the hall).
 const COMPACT_CENTRES = [.3,.6,.9,1.2,1.5,1.8]
-## A bay on the plate stands' floor frame, for parts taller than a shelf: its deck.
+## A bay on the mouth end of the shelving, for a part taller than a shelf: its
+## deck's height and depth.
 const BAY_DECK = .16
+const BAY_DEPTH = .44
 var hall: Dictionary
 var by_family := {}
 var colours := {}
@@ -50,8 +52,7 @@ func setup() -> void:
 	if not rotations.is_empty():
 		hall = hall.duplicate();hall.rotations = hall.rotations.merged(rotations)
 	for column in game.leg_content.get("hip_kit_columns",[]):_column(column)
-	colours.plate_stand = colours.limbs_torso
-	for column in hall.stand_columns:_column(column)
+	for column in hall.end_bays:_column(column)
 	_fasteners(hall.fasteners)
 	# The orientation room's rack stands apart, so it can hide with the room.
 	var room: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.orientation
@@ -112,7 +113,7 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 	frame.position = Vector3((column.x0+column.x1)/2,column.get("y",0.0),(column.z0+column.z1)/2)
 	frame.rotation.y = YAW[column.facing]
 	parent.add_child(frame)
-	var width: float = column.x1-column.x0 if column.face=="back" else column.z1-column.z0
+	var width: float = column.x1-column.x0 if column.face in ["back","end"] else column.z1-column.z0
 	var drawer: bool = column.type in ["d","c"]
 	var levels: Array = hall.shelves
 	match column.type:
@@ -146,15 +147,14 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 			continue
 		_bin(frame,column.families[i],column.section,Vector3(0,levels[i],0),width,column.type)
 
-## The open frame of a floor bay: a plinth, and two posts with the rail its part
+## An open end bay: a plinth, and the rail on the shelving's end that its part
 ## stands against.
 func _bay(frame: Node3D, width: float) -> void:
 	var body := StaticBody3D.new()
-	body.name = "PlateBay"
+	body.name = "EndBay"
 	body.collision_layer = PhysicsLayers.WORLD
 	frame.add_child(body)
-	for piece in [[Vector3(0,(BAY_DECK-.04)/2,.01),Vector3(width-.005,BAY_DECK-.04,.5)],[Vector3(0,1.4,-.222),Vector3(width-.1,.08,.04)],
-			[Vector3(-(width-.1)/2,.72,-.24),Vector3(.06,1.44,.06)],[Vector3((width-.1)/2,.72,-.24),Vector3(.06,1.44,.06)]]:
+	for piece in [[Vector3(0,(BAY_DECK-.04)/2,0),Vector3(width-.005,BAY_DECK-.04,BAY_DEPTH)],[Vector3(0,1.4,-.213),Vector3(width-.1,.08,.024)]]:
 		game.box(frame,piece[0],piece[1],steel)
 		_collision(body,piece[0],piece[1])
 
@@ -194,9 +194,11 @@ func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: f
 		game.box(bin,Vector3(0,-.09 if compact else -.155,.285),Vector3(.12 if compact else .21,.025 if compact else .033,.03),dark)
 	else:
 		shelf_kinds.append(kind)
-		var size := Vector3(width-.005,.04,.56)
-		_collision(bin,Vector3(0,-.02,.01),size)
-		game.box(bin,Vector3(0,-.02,.01),size,steel)
+		var bay := column_type=="F"
+		var size := Vector3(width-.005,.04,BAY_DEPTH if bay else .56)
+		var deck := Vector3(0,-.02,0 if bay else .01)
+		_collision(bin,deck,size)
+		game.box(bin,deck,size,steel)
 		var prop := _display(bin,kind,family)
 		if column_type=="P":
 			_panel_rail(bin,prop,size.x)
@@ -207,7 +209,7 @@ func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: f
 			bin.set_meta("stands",part.end.y)
 			_collision(bin,part.get_center(),part.size)
 			bin.get_child(-1).name = "Standing"
-	_label(bin,kind,family,width,drawer,colours[section],compact)
+	_label(bin,kind,family,width,drawer,colours[section],compact,.274 if drawer else BAY_DEPTH/2+.004 if column_type=="F" else .294)
 
 func _display(bin: Node3D, kind: String, family: String) -> MeshInstance3D:
 	var prop: MeshInstance3D = game._mesh(game.type_sources[kind])
@@ -239,11 +241,10 @@ func _panel_rail(bin: Node3D, prop: MeshInstance3D, width: float) -> void:
 	rail.name = "PanelRail"
 	rail.basis = prop.basis
 
-func _label(bin: Node3D, kind: String, family: String, width: float, drawer: bool, accent: Material, compact: bool = false) -> void:
+func _label(bin: Node3D, kind: String, family: String, width: float, drawer: bool, accent: Material, compact: bool, z: float) -> void:
 	var y := (.02 if compact else .055) if drawer else -.067
 	var height := (.17 if compact else .295) if drawer else .13
 	var w := minf(width-.06,.74)
-	var z := .274 if drawer else .294
 	game.box(bin,Vector3(0,y,z),Vector3(w,height,.008),face)
 	game.box(bin,Vector3(-w/2+.012,y,z+.005),Vector3(.024,height,.002),accent)
 	var icon := Sprite3D.new()

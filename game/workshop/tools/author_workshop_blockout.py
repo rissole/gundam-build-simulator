@@ -108,10 +108,7 @@ COL = 0.8               # one storage column
 SIDE = 9*COL            # an aisle side holds nine columns
 MOUTH_Z = round(WALL_Z+UNIT+SIDE, 6)  # front of all aisle shelving
 
-# Bays on the thigh plate stands' floor frame for parts too tall for the hall's
-# shelving: a row across the frame's south end, open floor in front, clear of
-# the crane plates' lifts and of the head stores.
-PLATE_BAYS = dict(x0=-9.0, z0=10.9, width=1.3)
+END_BAY = .45           # an end bay's depth: from the shelving's mouth to the hall's edge
 
 # The one parts hall (user decision 2026-12-22): every stocked part, sorted by
 # family in build order. Aisle 1 (the foot) stands nearest the Foot Bay's jig,
@@ -192,12 +189,18 @@ def _fill(faces, modules):
     return out
 
 
-def stand_columns(armour):
-    """The tall bays on the plate stands' floor frame, one part each."""
-    x0, z0, w = PLATE_BAYS["x0"], PLATE_BAYS["z0"], PLATE_BAYS["width"]
-    return [dict(section="plate_stand", face="back", type="F", families=[family], label=None,
-                 x0=r(x0+i*w), x1=r(x0+(i+1)*w), z0=z0, z1=r(z0+UNIT), facing="south")
-            for i, family in enumerate(armour["stand_bays"])]
+def end_bays(armour, units):
+    """Bays on the mouth ends of the shelving for parts too tall for a shelf, one
+    part each, facing the open floor in front of the hall (like the fasteners)."""
+    out = []
+    for uid, bays in armour["end_bays"].items():
+        unit = next(u for u in units if u["id"] == uid)
+        x = (unit["x0"]+unit["x1"]-sum(w for _, w in bays))/2
+        for family, w in bays:
+            out.append(dict(section="limbs_torso", face="end", type="F", families=[family], label=None,
+                            x0=r(x), x1=r(x+w), z0=MOUTH_Z, z1=r(MOUTH_Z+END_BAY), facing="south"))
+            x += w
+    return out
 
 
 def parts_hall():
@@ -262,7 +265,7 @@ def parts_hall():
         for f in fams:
             if f and (t == "L" or f in rotations):out["rotations"].setdefault(f, rotations.get(f, [0, 0, 0]))
     out["rotations"].update(armour["kit_rotations"])
-    out["stand_columns"] = stand_columns(armour)
+    out["end_bays"] = end_bays(armour, out["units"])
     out["rotations"].update(wiring["kit_rotations"])
     for column in out["columns"]:
         if column["type"] == "P":
@@ -302,7 +305,7 @@ def parts_hall():
     out["starts"] = [dict(build=b["id"], x=b["home"][0], z=b["home"][2]) for b in builds]
     out["stands"] = [dict(id=side+"_pauldron_store", x=x, z=z, w=1.2, d=1.3)
                      for side, (x,z) in STORES.items()]
-    families = [f for col in out["columns"]+out["stand_columns"] for f in col["families"] if f]+FASTENERS
+    families = [f for col in out["columns"]+out["end_bays"] for f in col["families"] if f]+FASTENERS
     assert len(set(families)) == len(families), "Duplicate parts hall family"
     assert all(f in out["rotations"] for col in out["columns"] if col["type"]=="L"
                for f in col["families"] if f), "Missing large-part storage rotation"
@@ -1748,27 +1751,29 @@ def armour_tasks(layout, data, park):
             # The seat in the leg lying front up at the rig: leg x, y, z -> world x, z, -y.
             # The platform hangs beyond the hip end of the leg, clear of its walkways.
             seat = [r(LIMB_X+x), r(LYING_Y-z), r(data["rail"]["home_z"]-5.1+y)]
-            travel, out = 6.2, spec["approach_out"]
-            task.update(up_y=6.88, source_pose=pose(source,[90,0,0]), receiver_pose=pose(seat,[90,0,0]), approach=dict(axis=[-1,0,0],distance=out),
+            # Off the shelving the way in crosses the foot clamp's portal (6.4 m tall):
+            # the platform, below the load, passes over it.
+            travel, out = 7.1 if "on" in spec else 6.2, spec["approach_out"]
+            task.update(up_y=r(travel+.68), source_pose=pose(source,[90,0,0]), receiver_pose=pose(seat,[90,0,0]), approach=dict(axis=[-1,0,0],distance=out),
                 **plan(source,seat,lift=[up(r(travel-source[1]))],approach=[[out,r(travel-seat[1]),0],[out,0,0],[0,0,0]]))
             ride.update(lamp_offsets=[[.35,-.2,-1.0],[.35,-.2,1.0]])
             if "side" in spec:
                 task.update(sign=False,rig_clearance=spec["clearance"])
                 ride.update(side=spec["side"],offset=spec["offset"])
+            if "on" in spec:task["rack_base"] = _on_shelving(layout["workshop"]["parts_hall"],spec)
         layout["crane"]["tasks"][key] = task
         layout["crane"]["ride"]["routes"][key] = ride
         layout["crane"]["places"][spec["support"]] = dict(title=spec["place"],supports=[spec["support"]])
         if key in group:group.remove(key)
         group.insert(group.index(after)+1,key)
         after = key
-    _plate_stand_frame(layout["crane"]["tasks"],stand_columns(armour))
+    _plate_stand_frame(layout["crane"]["tasks"])
 
 
-def _plate_stand_frame(tasks, bays):
-    """The plates' posts stand on one low floor frame, so they are one stand: a
-    rail under the hanging leg's plates with cross rails to the inner thigh
-    plate's nearest post and to the tall bays, and one under the calf shell with
-    a cross rail to the inner thigh plate's other post."""
+def _plate_stand_frame(tasks):
+    """The thigh plates' posts stand on one low floor frame, so the four are one
+    stand: a rail under the hanging leg's plates and a cross rail to the inner
+    plate's nearest post."""
     posts = lambda key: [[tasks[key]["source_pose"]["position"][k]+at[k] for k in (0,2)] for at in tasks[key]["rack_contacts"]]
     upright = [p for key in ("outer_cheek","rear_inner_plate","rear_outer_plate") for p in posts(key)]
     # The inner plate lies turned, its leg y along the hall's z.
@@ -1780,16 +1785,17 @@ def _plate_stand_frame(tasks, bays):
     y, w = FRAME["height"], FRAME["width"]
     tasks["outer_cheek"]["rack_ties"] = [
         dict(center=[r(x), r(y/2), r((front+back)/2)], size=[w, y, r(back-front)]),
-        dict(center=[r((x+near[0])/2), r(y/2), r((near[1]+front)/2)], size=[r(x-near[0]), y, w]),
-        dict(center=[r(x), r(y/2), r((back+bays[0]["z0"])/2)], size=[w, y, r(bays[0]["z0"]-back)])]
-    # Lying: its contacts' leg y runs along the hall's z.
-    lying = tasks["inner_shell"]; at = lying["source_pose"]["position"]
-    shell = [[at[0]+c[0], at[2]+c[1]] for c in lying["rack_contacts"]]
-    far = max(inner, key=lambda p: p[1])
-    x, back = shell[0][0], max(p[1] for p in shell)
-    lying["rack_ties"] = [
-        dict(center=[r(x), r(y/2), r((far[1]+back)/2)], size=[w, y, r(back-far[1])]),
-        dict(center=[r((x+far[0])/2), r(y/2), r(far[1])], size=[r(far[0]-x), y, w])]
+        dict(center=[r((x+near[0])/2), r(y/2), r((near[1]+front)/2)], size=[r(x-near[0]), y, w])]
+
+
+def _on_shelving(hall, spec):
+    """The top a crane load's posts stand on: they and the load stay over its own
+    shelving unit, clear of the aisles beside it."""
+    unit = next(u for u in hall["units"] if u["id"] == spec["on"])
+    x, y, z = spec["position"]
+    for cx, cy, cz in spec["contacts"]:  # lying: the leg's y runs along the hall's z, its z down
+        assert unit["x0"]+.1 <= x+cx <= unit["x1"]-.1 and unit["z0"]+.1 <= z+cy <= unit["z1"]-.1 and y-cz > hall["height"], (spec["task"], "post off the shelving")
+    return hall["height"]
 
 
 def _unit(v):
