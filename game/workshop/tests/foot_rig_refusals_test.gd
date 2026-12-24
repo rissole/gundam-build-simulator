@@ -26,12 +26,12 @@ const NAMED=[["Raise the foot rig","foot_carrier","up",1],["Lower the foot rig",
 	["Close the leg clamps","leg_rail","clamps_LANE",1],["Release the leg clamps","leg_rail","clamps_LANE",-1],["Release the empty leg clamps","leg_rail","clamps_LANE",-1],
 	["Seat the leg in the hip","leg_rail","tower_LANE",1],["Lower the leg on the tower","leg_rail","tower_LANE",-1],
 	["Raise the tower","leg_rail","tower_LANE",1],["Lower the tower","leg_rail","tower_LANE",-1],
-	["Move the table to the build station","leg_rail","table",2],["Move the table to the left-hip","leg_rail","table",1],["Move the table to the right-hip","leg_rail","table",3],
+	["Move the table to the build station","leg_rail","table",2],["Move the table to the left-hip","leg_rail","table",3],["Move the table to the right-hip","leg_rail","table",2],
 	["Drive the leg cart back","leg_rail","cart",-1],["Drive the leg cart to the bay","leg_rail","cart",1],
 	["Pull back the foot clamp","leg_rail","clamp",-1],
 	["Close the hip","leg_rail","hip",1],["Open the hip clamp","leg_rail","hip",-1],
 	["Raise the leg","leg_rail","lift",1],["Lower the leg with the foot clamp lift","leg_rail","lift",-1],
-	["Roll the leg rear up","leg_rail","roll",1],["Roll the leg front up","leg_rail","roll",-1]]
+	["Raise the walkways to HIGH","leg_rail","walkway_l",3],["Roll the leg rear up","leg_rail","roll",1],["Roll the leg front up","leg_rail","roll",-1]]
 ## Refusals that name the work itself, by hand or by the crane.
 const WORK=["Pin both ankle drives first.","Fit all six sole pads first.","Finish the foot first.","Bolt the shin flange first.","Remove the leg's later parts first.",
 	"Set the load down and stow the connectors first.","Detach the crane first.","Stow the empty pallet first.","Crane the prepared foot onto the foot rig first.",
@@ -39,7 +39,7 @@ const WORK=["Pin both ankle drives first.","Fit all six sole pads first.","Finis
 	"Return the leg to the build station first.","Take the leg off the station first.","Leave the pallet on the foot clamp.",
 	"Dock the foot first.","Bring a leg to the build station first."]
 ## The crane's lines about the foot rig, and the cradle's: judged only where they name a control.
-const CRANE=["pallet off","right foot on","left leg part on","right leg part on","outer calf shell on","inner calf shell on"]
+const CRANE=["pallet off","right foot on","left leg part on","right leg part on","outer calf shell on","inner calf shell on","engine cradle on"]
 const CRADLE="cradle "
 var seen: Dictionary={}
 ## What each fault says -> where it was first heard.
@@ -102,6 +102,7 @@ func judge(at: String) -> void:
 		said[name]=rail.kit_error(control[0],control[1])
 		if said[name].ends_with(" instead."):_fault("%s says \"%s\", another control's end stop"%[name,said[name]],at)
 	said["outer calf shell on"]=rail.receiving_error("LG-410-L__001");said["inner calf shell on"]=rail.receiving_error("LG-415-L__001")
+	said["engine cradle on"]=rail.receiving_error(CRADLE_LOAD)
 	said["left leg part on"]=rail.receiving_error("LG-100__001");said["right leg part on"]=rail.receiving_error("R-LG-100__001")
 	for who in said:
 		var reason: String=said[who]
@@ -124,6 +125,10 @@ func _named(reason: String) -> Array:
 	if reason.begins_with("Close the hip and foot clamps"):rows.append(["","leg_rail","clamp",1])
 	if " and pull back the foot clamp" in reason:rows.append(["","leg_rail","clamp",-1])
 	var named: Array=rows.map(func(n):return [game.equipment.get_equipment(n[1]),str(n[2]).replace("LANE",rail.lane),n[3]])
+	if reason=="Raise the walkways to HIGH first.":
+		named=[]
+		for side in ["l","r"]:
+			if rail.get("gallery_"+side)<2.0:named.append([rail,"walkway_"+side,3])
 	if reason=="Lower the walkways from HIGH first.":
 		for side in ["l","r"]:
 			if rail.get("gallery_"+side)==2.0:named.append([rail,"walkway_"+side,2])
@@ -140,6 +145,10 @@ func _goes(who: String, reason: String, control: Array, at: String) -> bool:
 # ------------------------------------------------------------------ the turnover
 ## Each control's move, run once on each leg -> what it changed in the rig.
 var made: Dictionary={}
+## Crane loads whose own line is followed from every state of the left leg's turnover: one that
+## wants the leg lying on its hip and foot clamps, and the one that wants it rear up.
+const CRADLE_LOAD="LG-440__001"
+const LOADS=["LG-410-L__001",CRADLE_LOAD]
 var followed: int=0
 
 func _rig() -> Dictionary:
@@ -185,14 +194,16 @@ func _work(control: Array) -> String:
 	return error
 
 ## Does what `control` says it waits for, then the next, until it goes itself.
+## A crane load is a `control` of its own: ["load", its part, 0].
 func _follow(rig: Dictionary, control: Array, at: String) -> void:
 	_put(rig)
-	var who: String="%s %+d"%[control[1],control[2]]
+	var load: bool=control[0] is String
+	var who: String="%s %+d"%[control[1],control[2]] if not load else str(control[1])+"'s crane trip"
 	var path: Array=[]
 	while path.size()<12:
-		var reason: String=control[0].kit_error(control[1],control[2])
+		var reason: String=control[0].kit_error(control[1],control[2]) if not load else rail.receiving_error(control[1])
 		if reason.is_empty():
-			var stuck: String=_work(control)
+			var stuck: String=_work(control) if not load else ("" if load_waits(control[1]) else "the leg isn't as it needs it")
 			if not stuck.is_empty():_fault("%s goes, but %s"%[who,stuck],at)
 			if not path.is_empty():followed+=1
 			return
@@ -207,6 +218,12 @@ func _follow(rig: Dictionary, control: Array, at: String) -> void:
 			var stuck: String=_work(next)
 			if not stuck.is_empty():_fault("%s says \"%s\", but %s"%[who,reason,stuck],at);return
 	_fault("%s never goes: %s"%[who," > ".join(path)],at)
+
+## Whether the leg stands as a crane load needs it, read from the rig itself.
+func load_waits(uid: String) -> bool:
+	if not rail._heads_gripping() or rail.release!=5:return false
+	if uid==CRADLE_LOAD:return rail.roll_deg==180 and is_equal_approx(rail.roll_height_m,rail._lift_max()) and rail.gallery_l==2 and rail.gallery_r==2
+	return rail.roll_deg==0 and rail.roll_height_m==0
 
 ## Every state the built leg passes through on its way rear up and back, its
 ## controls let go part way too. The leg cart and the towers belong to the dock.
@@ -248,6 +265,8 @@ func turnover(side: String) -> void:
 			for way in [1,2,3]:
 				if not is_equal_approx(rail.kit_value(id),way-1):controls.append([rail,id,way])
 		for fixture in own:controls.append([braces,fixture.kit_id,-1 if fixture.locked else 1])
+		for way in [1,-1]:controls.append([rail,"cart",way])
+		if side=="left":controls.append_array(LOADS.map(func(uid):return ["load",uid,0]))
 		for control in controls:_follow(states[state],control,at)
 	_put(home);stages.observer=self
 

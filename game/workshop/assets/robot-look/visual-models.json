@@ -11,6 +11,11 @@
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
    "status": "accepted (r8)"
   },
+  "cradle-left": {
+   "path": "res://assets/robot-look/cradle-left.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "3D-03 brief 2; the bolts still fixed to the cradle wait for the user's choice"
+  },
   "calf-armour-left": {
    "path": "res://assets/robot-look/calf-armour-left.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
@@ -322,6 +327,26 @@
    "node": "H-24090__024",
    "frame": "source"
   },
+  "H-36140__A001": {
+   "source": "cradle-left",
+   "node": "H-36140__002",
+   "frame": "source"
+  },
+  "H-36140__A002": {
+   "source": "cradle-left",
+   "node": "H-36140__004",
+   "frame": "source"
+  },
+  "H-36140__A003": {
+   "source": "cradle-left",
+   "node": "H-36140__006",
+   "frame": "source"
+  },
+  "H-36140__A004": {
+   "source": "cradle-left",
+   "node": "H-36140__008",
+   "frame": "source"
+  },
   "LG-100__001": {
    "source": "shin-left",
    "node": "LG-100-L__001",
@@ -478,6 +503,21 @@
    "source": "calf-armour-left",
    "node": "LG-415-L__001",
    "frame": "source"
+  },
+  "LG-440__001": {
+   "source": "cradle-left",
+   "node": "LG-440__001",
+   "frame": "source",
+   "with": [
+    "H-36140__001",
+    "H-36140__003",
+    "H-36140__005",
+    "H-36140__007",
+    "W-36__037",
+    "W-36__039",
+    "W-36__041",
+    "W-36__043"
+   ]
   },
   "LG-460-A__001": {
    "source": "calf-armour-left",
@@ -2135,41 +2175,61 @@
    "frame": "source"
   },
   "W-36__A017": {
-   "source": "calf-armour-left",
-   "node": "W-36__030",
+   "source": "cradle-left",
+   "node": "W-36__038",
    "frame": "source"
   },
   "W-36__A018": {
-   "source": "calf-armour-left",
-   "node": "W-36__029",
+   "source": "cradle-left",
+   "node": "W-36__040",
    "frame": "source"
   },
   "W-36__A019": {
-   "source": "calf-armour-left",
-   "node": "W-36__032",
+   "source": "cradle-left",
+   "node": "W-36__042",
    "frame": "source"
   },
   "W-36__A020": {
-   "source": "calf-armour-left",
-   "node": "W-36__031",
+   "source": "cradle-left",
+   "node": "W-36__044",
    "frame": "source"
   },
   "W-36__A021": {
    "source": "calf-armour-left",
-   "node": "W-36__028",
+   "node": "W-36__030",
    "frame": "source"
   },
   "W-36__A022": {
    "source": "calf-armour-left",
-   "node": "W-36__027",
+   "node": "W-36__029",
    "frame": "source"
   },
   "W-36__A023": {
    "source": "calf-armour-left",
-   "node": "W-36__026",
+   "node": "W-36__032",
    "frame": "source"
   },
   "W-36__A024": {
+   "source": "calf-armour-left",
+   "node": "W-36__031",
+   "frame": "source"
+  },
+  "W-36__A025": {
+   "source": "calf-armour-left",
+   "node": "W-36__028",
+   "frame": "source"
+  },
+  "W-36__A026": {
+   "source": "calf-armour-left",
+   "node": "W-36__027",
+   "frame": "source"
+  },
+  "W-36__A027": {
+   "source": "calf-armour-left",
+   "node": "W-36__026",
+   "frame": "source"
+  },
+  "W-36__A028": {
    "source": "calf-armour-left",
    "node": "W-36__025",
    "frame": "source"
@@ -2293,6 +2353,72 @@
   {
    "id": "calf-armour-right",
    "source": "calf-armour-left",
+   "assembly": "right_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "shin",
+   "mirror": true
+  },
+  {
+   "id": "cradle-left",
+   "source": "cradle-left",
+   "assembly": "left_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "shin",
+   "nodes": [
+    "H-12040__009",
+    "H-12040__010",
+    "H-12040__011",
+    "H-12040__012",
+    "H-24090__029",
+    "H-24090__030",
+    "H-24090__031",
+    "H-24090__032",
+    "LG-441__001",
+    "LG-441__002",
+    "LG-442__001",
+    "LG-444__001",
+    "LG-444__002",
+    "LG-H24100__011",
+    "LG-H24100__012",
+    "LG-H24100__013",
+    "LG-H24100__014",
+    "LG-H24100__015",
+    "LG-H24100__016",
+    "LG-H24100__017",
+    "LG-H24100__018",
+    "LG-H24100__019",
+    "LG-H24100__020",
+    "LG-H24100__021",
+    "LG-H24100__022",
+    "W-12__013",
+    "W-12__014",
+    "W-12__015",
+    "W-12__016",
+    "W-24__061",
+    "W-24__062",
+    "W-24__063",
+    "W-24__064",
+    "W-24__065",
+    "W-24__066",
+    "W-24__067",
+    "W-24__068",
+    "W-24__069",
+    "W-24__070",
+    "W-24__071",
+    "W-24__072",
+    "W-24__073",
+    "W-24__074",
+    "W-24__075",
+    "W-24__076"
+   ]
+  },
+  {
+   "id": "cradle-right",
+   "source": "cradle-left",
    "assembly": "right_leg",
    "milestone": "structural_ready",
    "parent_assembly": "pelvis",

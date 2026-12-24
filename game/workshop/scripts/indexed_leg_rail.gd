@@ -220,9 +220,18 @@ func lower_next() -> String:
 func _gallery_error(side: String, stop: int) -> String:
 	# The leaf cuts line up with the struts only with the bogie home on the table.
 	if side==_strongback_gallery() and stop!=0 and not on_table():return _station_first()
-	if stop==2 and (absf(roll_deg-180)>EPS or roll_height_m<_lift_max()-EPS):
-		return _raise_first() if roll_height_m<_lift_max()-EPS else _first("Roll the leg rear up first.","roll",1)
-	return ""
+	return _rear_up_next() if stop==2 else ""
+
+## What still stands between the leg at the build station and rear up, raised: the
+## next control that can go. Empty once it is there.
+func _rear_up_next() -> String:
+	if roll_height_m<_lift_max()-EPS:return _raise_first()
+	return _first("Roll the leg rear up first.","roll",1) if absf(roll_deg-180)>EPS else ""
+
+## A slot fitted only with the leg rear up asks for the roll: the same way there.
+func gate_refusal(reason: String) -> String:
+	if reason!="Roll the leg rear up first.":return reason
+	return "Wait for the leg rig to stop." if moving else _rear_up_next()
 
 ## What a walkway waits for before the leg can be raised for it: a leg at the build
 ## station with its beam on, held at both ends, then whatever the lift waits for.
@@ -896,7 +905,8 @@ func action_error(action: String) -> String:
 			if release!=5:return "Release the empty leg clamps first."
 			return ""
 	for need in _needs(action):
-		if not need.ok:return need.refusal
+		# The leg cart waits for the table; the table waits for a leg still raised or rolled.
+		if not need.ok:return need.refusal if need.label!="TABLE AT HIP" else _first(need.refusal,"table",3 if lane=="left" else 2)
 	return ""
 
 func _clamp_error() -> String:
@@ -1390,6 +1400,7 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 		return "" if on_table() or active_assembly!=leg else "Drive the leg rig out from under the leg first."
 	if not on_table() or moving or (not engaged and active_assembly==leg):return "Bring the leg rig home first."
 	if not at_station():return _station_first()
+	if _load_task(uid).get("leg_pose","")=="rear_up":return _rear_up_receiving(leg)
 	if not lower_next().is_empty():return lower_next()
 	if active_assembly!=leg:return _first("Close the "+leg.replace("_"," ")+" clamps first.","clamps_"+leg.trim_suffix("_leg"),1)
 	# The outer calf shell goes on where a leg clamp's nose stands: the hip and foot
@@ -1398,6 +1409,14 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 	var on_heads: bool=release==5 and _heads_gripping()
 	if clamps=="open":return "" if on_heads else _first("Release the leg clamps first.","clamps_"+lane,-1)
 	return "" if release==0 or clamps=="either" and on_heads else _first("Close the leg clamps first.","clamps_"+lane,1)
+
+## A load for the leg's rear lands on it raised and rolled rear up, with both walkways
+## HIGH before the crane comes: once the load is down, the rig holds still until it is
+## bolted, and only the HIGH walkways reach its bolts.
+func _rear_up_receiving(leg: String) -> String:
+	if active_assembly!=leg:return _first("Close the "+leg.replace("_"," ")+" clamps first.","clamps_"+leg.trim_suffix("_leg"),1)
+	if not _rear_up_next().is_empty():return _rear_up_next()
+	return "" if minf(gallery_l,gallery_r)>=2-EPS else _first("Raise the walkways to HIGH first.","walkway_l" if gallery_l<2-EPS else "walkway_r",3)
 
 ## Whether a crane load goes on its leg at the gantry, off the rig.
 func _hung_plate(uid: String) -> bool:

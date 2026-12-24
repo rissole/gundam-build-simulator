@@ -10,7 +10,7 @@ extends "res://tests/kit/harness.gd"
 const Content=preload("res://scripts/workshop_content.gd")
 const Models=preload("res://scripts/visual_models.gd")
 const OWNER="left_leg"
-const SOURCES=["thigh-armour-left","knee-left","spar-left","shin-left","calf-armour-left"]
+const SOURCES=["thigh-armour-left","knee-left","spar-left","shin-left","calf-armour-left","cradle-left"]
 ## Plate -> the path back out from its seat, as straight legs. The stays come
 ## in level from their side by hand; the plate lands beside the leg (task
 ## inner_cheek's approach) after coming down from above. The rear stays go on
@@ -21,6 +21,8 @@ const PATHS={"outer_stay":[Vector3(-.6,0,0)],"inner_stay":[Vector3(.6,0,0)],"inn
 	"collar_1":[Vector3(.5,0,0)],"collar_2":[Vector3(-.5,0,0)],"outer_lug":[Vector3(-.5,0,0)],"inner_lug":[Vector3(.5,0,0)],
 	"outer_stop":[Vector3(-.5,0,0)],"inner_stop":[Vector3(.5,0,0)],
 	# The shell comes down beside the leg like the thigh plate; the hinge pin slides in along the leg from the knee.
+	# Straight down onto the leg's rear, turned up.
+	"engine_cradle":[Vector3(0,0,2.6)],
 	"outer_calf_stay":[Vector3(-.5,0,0)],"inner_calf_stay":[Vector3(.5,0,0)],"inner_shell":[Vector3(.6,0,0),Vector3(0,0,-2.0)],
 	"inner_hatch":[Vector3(.4,0,0)],"inner_hatch_pin":[Vector3(0,1.1,0)],
 	"outer_shell":[Vector3(-.6,0,0),Vector3(0,0,-2.0)],"outer_hatch":[Vector3(-.4,0,0)],"outer_hatch_pin":[Vector3(0,1.1,0)],
@@ -78,6 +80,9 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 	expect(range(1,5).all(func(n):return needs("inner_calf_stay").has("clamp_%d/bolt_1"%n)),"the inner calf stay waits for the harness clamps it covers")
 	expect(needs("inner_shell").has("inner_calf_stay/bolt_1") and needs("inner_shell").has("inner_calf_stay/bolt_2") and added.inner_shell.requires_state=={"machine":"shin_latches","state":{"shut":4.0}},"the inner calf shell waits for its stay's bolts and the latches behind it")
 	expect(needs("outer_shell").has("outer_calf_stay/bolt_1") and needs("outer_shell").has("outer_calf_stay/bolt_2") and not needs("outer_shell").has("inner_shell"),"the outer calf shell waits for its own stay's bolts, not for the inner side")
+	for shell in ["inner_shell","outer_shell"]:expect(range(1,5).all(func(n):return needs(shell).has("engine_cradle/bolt_%d"%n)),"the %s covers the engine cradle's bolts, so it waits for them"%shell)
+	var rear: Array=added.keys().filter(func(sid):return added[sid].get("fitting_only",false))
+	expect(rear.size()==8 and rear.all(func(sid):return sid.begins_with("engine_cradle/") and added[sid].requires_state=={"machine":"leg_rail","state":{"lifted":true,"roll":180.0}}),"only the cradle's bolts and washers are fitted rear up: "+str(rear))
 	expect(range(1,5).all(func(n):return needs("outer_hatch").has("outer_shell/bolt_%d"%n)) and needs("outer_hatch_pin").has("outer_hatch"),"and its hatch for its screws")
 	expect(range(1,5).all(func(n):return needs("inner_hatch").has("inner_shell/bolt_%d"%n)) and needs("inner_hatch_pin").has("inner_hatch"),"the hatch hangs on the fastened shell, then takes its pin")
 	for n in [1,2]:
@@ -105,7 +110,7 @@ func models(added: Dictionary) -> void:
 		var shown: Dictionary=registry.instances.get(added[sid].pose_source,{})
 		expect(shown.get("source","") in SOURCES and not shown.get("node","") in left,sid+" is drawn by its own part, not the left leg's attachment")
 		expect(shown.get("node","") in right,sid+"'s model still shows on the right leg, not built yet")
-	for source in ["shin-left","calf-armour-left"]:
+	for source in ["shin-left","calf-armour-left","cradle-left"]:
 		for side in [OWNER,"right_leg"]:whole(source,side)
 	expect(registry.instances["LG-513__001"].source=="shin-socket","the left leg's shin socket is drawn as its own part")
 

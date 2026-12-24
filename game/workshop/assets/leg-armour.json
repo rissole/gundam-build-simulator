@@ -6927,6 +6927,497 @@
    ],
    "catalogue_image": "res://assets/part-images/lg-461.svg"
   },
+  "lg-440": {
+   "family": "LG-440",
+   "variant": "armour",
+   "title": "LG-440 · Engine cradle",
+   "short_title": "Engine cradle",
+   "carry_class": "equipment",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      -0.5329,
+      -1.08,
+      0.1848
+     ],
+     "size": [
+      0.2057,
+      0.0877,
+      0.4735
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.42,
+      -1.0761,
+      0.063
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.23
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.42,
+      -1.0761,
+      0.063
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.23
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.5329,
+      -1.08,
+      0.1848
+     ],
+     "size": [
+      0.2057,
+      0.0877,
+      0.4735
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.5326,
+      -0.8361,
+      0.1848
+     ],
+     "size": [
+      0.2052,
+      0.4,
+      0.4735
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.3,
+      -0.8361,
+      0.063
+     ],
+     "size": [
+      0.26,
+      0.4,
+      0.23
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      -0.8025,
+      0.0214
+     ],
+     "size": [
+      0.34,
+      0.1744,
+      0.129
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.3,
+      -0.8361,
+      0.063
+     ],
+     "size": [
+      0.26,
+      0.4,
+      0.23
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.5326,
+      -0.8361,
+      0.1848
+     ],
+     "size": [
+      0.2052,
+      0.4,
+      0.4735
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.542,
+      -0.4561,
+      -0.0545
+     ],
+     "size": [
+      0.224,
+      0.36,
+      0.715
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.3,
+      -0.4561,
+      -0.1189
+     ],
+     "size": [
+      0.26,
+      0.36,
+      0.6051
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.3,
+      -0.4561,
+      -0.1189
+     ],
+     "size": [
+      0.26,
+      0.36,
+      0.6051
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.542,
+      -0.4561,
+      -0.0545
+     ],
+     "size": [
+      0.224,
+      0.36,
+      0.715
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.501,
+      -0.2061,
+      -0.0265
+     ],
+     "size": [
+      0.142,
+      0.14,
+      0.409
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.3,
+      -0.2061,
+      -0.0996
+     ],
+     "size": [
+      0.26,
+      0.14,
+      0.6259
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      -0.171,
+      0.1571
+     ],
+     "size": [
+      0.34,
+      0.0698,
+      0.1126
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.3,
+      -0.2061,
+      -0.0996
+     ],
+     "size": [
+      0.26,
+      0.14,
+      0.6259
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.501,
+      -0.2061,
+      -0.0265
+     ],
+     "size": [
+      0.142,
+      0.14,
+      0.409
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.542,
+      0.0339,
+      0.106
+     ],
+     "size": [
+      0.224,
+      0.34,
+      0.394
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.3,
+      0.0339,
+      0.0889
+     ],
+     "size": [
+      0.26,
+      0.34,
+      0.2817
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      0.0339,
+      0.1119
+     ],
+     "size": [
+      0.34,
+      0.34,
+      0.2357
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.3,
+      0.0339,
+      0.0889
+     ],
+     "size": [
+      0.26,
+      0.34,
+      0.2817
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.542,
+      0.0339,
+      0.106
+     ],
+     "size": [
+      0.224,
+      0.34,
+      0.394
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.501,
+      0.3589,
+      -0.0265
+     ],
+     "size": [
+      0.142,
+      0.31,
+      0.409
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.3,
+      0.3589,
+      0.063
+     ],
+     "size": [
+      0.26,
+      0.31,
+      0.23
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      0.3193,
+      0.0649
+     ],
+     "size": [
+      0.34,
+      0.2309,
+      0.2161
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.3,
+      0.3589,
+      0.063
+     ],
+     "size": [
+      0.26,
+      0.31,
+      0.23
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.501,
+      0.3589,
+      -0.0265
+     ],
+     "size": [
+      0.142,
+      0.31,
+      0.409
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.501,
+      0.6939,
+      -0.117
+     ],
+     "size": [
+      0.142,
+      0.36,
+      0.59
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.3,
+      0.6939,
+      -0.1189
+     ],
+     "size": [
+      0.26,
+      0.36,
+      0.6051
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.3,
+      0.6939,
+      -0.1189
+     ],
+     "size": [
+      0.26,
+      0.36,
+      0.6051
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.501,
+      0.6939,
+      -0.117
+     ],
+     "size": [
+      0.142,
+      0.36,
+      0.59
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.5329,
+      0.9878,
+      0.1848
+     ],
+     "size": [
+      0.2057,
+      0.2277,
+      0.4735
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.3,
+      0.9961,
+      -0.0914
+     ],
+     "size": [
+      0.26,
+      0.2443,
+      0.6422
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      1.034,
+      0.1234
+     ],
+     "size": [
+      0.34,
+      0.1798,
+      0.2127
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.3,
+      0.9961,
+      -0.0914
+     ],
+     "size": [
+      0.26,
+      0.2443,
+      0.6422
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.5329,
+      0.9878,
+      0.1848
+     ],
+     "size": [
+      0.2057,
+      0.2277,
+      0.4735
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-440.svg"
+  },
   "h-24090": {
    "family": "H-24090",
    "variant": "armour",
@@ -7079,6 +7570,15 @@
       "inner_guard/bolt_1",
       "inner_guard/washer_2",
       "inner_guard/bolt_2",
+      "engine_cradle",
+      "engine_cradle/washer_1",
+      "engine_cradle/bolt_1",
+      "engine_cradle/washer_2",
+      "engine_cradle/bolt_2",
+      "engine_cradle/washer_3",
+      "engine_cradle/bolt_3",
+      "engine_cradle/washer_4",
+      "engine_cradle/bolt_4",
       "outer_calf_stay",
       "inner_calf_stay",
       "outer_calf_stay/washer_1",
@@ -7223,6 +7723,17 @@
       "inner_cheek/bolt_3",
       "inner_cheek/washer_4",
       "inner_cheek/bolt_4"
+     ],
+     "engine_cradle_secured": [
+      "engine_cradle",
+      "engine_cradle/washer_1",
+      "engine_cradle/bolt_1",
+      "engine_cradle/washer_2",
+      "engine_cradle/bolt_2",
+      "engine_cradle/washer_3",
+      "engine_cradle/bolt_3",
+      "engine_cradle/washer_4",
+      "engine_cradle/bolt_4"
      ],
      "inner_shell_secured": [
       "inner_shell",
@@ -14853,6 +15364,216 @@
       0.0
      ]
     },
+    "engine_cradle": {
+     "accepts": "lg-440",
+     "pose_source": "LG-440__001",
+     "requires": [
+      "spar",
+      "fork/bolt_1",
+      "fork/bolt_2",
+      "fork/bolt_3",
+      "fork/bolt_4"
+     ],
+     "label": "LG-440 · Engine cradle",
+     "merge_group": "calf_internal",
+     "support_required": true,
+     "source_supports": [
+      "crane_rigging"
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "engine_cradle/washer_1": {
+     "accepts": "lg-w36",
+     "pose_source": "W-36__A017",
+     "requires": [
+      "engine_cradle"
+     ],
+     "merge_group": "calf_internal",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M36 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.003
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "engine_cradle/bolt_1": {
+     "accepts": "h-36140",
+     "pose_source": "H-36140__A001",
+     "requires": [
+      "engine_cradle/washer_1"
+     ],
+     "merge_group": "calf_internal",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "H-36140 · M36 × 140 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.018
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "engine_cradle/washer_2": {
+     "accepts": "lg-w36",
+     "pose_source": "W-36__A018",
+     "requires": [
+      "engine_cradle"
+     ],
+     "merge_group": "calf_internal",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M36 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.003
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "engine_cradle/bolt_2": {
+     "accepts": "h-36140",
+     "pose_source": "H-36140__A002",
+     "requires": [
+      "engine_cradle/washer_2"
+     ],
+     "merge_group": "calf_internal",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "H-36140 · M36 × 140 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.018
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "engine_cradle/washer_3": {
+     "accepts": "lg-w36",
+     "pose_source": "W-36__A019",
+     "requires": [
+      "engine_cradle"
+     ],
+     "merge_group": "calf_internal",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M36 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.003
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "engine_cradle/bolt_3": {
+     "accepts": "h-36140",
+     "pose_source": "H-36140__A003",
+     "requires": [
+      "engine_cradle/washer_3"
+     ],
+     "merge_group": "calf_internal",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "H-36140 · M36 × 140 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.018
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "engine_cradle/washer_4": {
+     "accepts": "lg-w36",
+     "pose_source": "W-36__A020",
+     "requires": [
+      "engine_cradle"
+     ],
+     "merge_group": "calf_internal",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M36 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.003
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "engine_cradle/bolt_4": {
+     "accepts": "h-36140",
+     "pose_source": "H-36140__A004",
+     "requires": [
+      "engine_cradle/washer_4"
+     ],
+     "merge_group": "calf_internal",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "H-36140 · M36 × 140 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.018
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
     "outer_calf_stay": {
      "accepts": "lg-482-l",
      "pose_source": "LG-482-L__001",
@@ -15002,7 +15723,11 @@
      "pose_source": "LG-415-L__001",
      "requires": [
       "inner_calf_stay/bolt_1",
-      "inner_calf_stay/bolt_2"
+      "inner_calf_stay/bolt_2",
+      "engine_cradle/bolt_1",
+      "engine_cradle/bolt_2",
+      "engine_cradle/bolt_3",
+      "engine_cradle/bolt_4"
      ],
      "label": "LG-415-L · Inner calf shell",
      "merge_group": "calf_armour_shell",
@@ -15021,7 +15746,7 @@
     },
     "inner_shell/washer_1": {
      "accepts": "lg-w36",
-     "pose_source": "W-36__A017",
+     "pose_source": "W-36__A021",
      "requires": [
       "inner_shell"
      ],
@@ -15051,7 +15776,7 @@
     },
     "inner_shell/washer_2": {
      "accepts": "lg-w36",
-     "pose_source": "W-36__A018",
+     "pose_source": "W-36__A022",
      "requires": [
       "inner_shell"
      ],
@@ -15081,7 +15806,7 @@
     },
     "inner_shell/washer_3": {
      "accepts": "lg-w36",
-     "pose_source": "W-36__A019",
+     "pose_source": "W-36__A023",
      "requires": [
       "inner_shell"
      ],
@@ -15111,7 +15836,7 @@
     },
     "inner_shell/washer_4": {
      "accepts": "lg-w36",
-     "pose_source": "W-36__A020",
+     "pose_source": "W-36__A024",
      "requires": [
       "inner_shell"
      ],
@@ -15191,7 +15916,11 @@
      "pose_source": "LG-410-L__001",
      "requires": [
       "outer_calf_stay/bolt_1",
-      "outer_calf_stay/bolt_2"
+      "outer_calf_stay/bolt_2",
+      "engine_cradle/bolt_1",
+      "engine_cradle/bolt_2",
+      "engine_cradle/bolt_3",
+      "engine_cradle/bolt_4"
      ],
      "label": "LG-410-L · Outer calf shell",
      "merge_group": "calf_armour_shell",
@@ -15203,7 +15932,7 @@
     },
     "outer_shell/washer_1": {
      "accepts": "lg-w36",
-     "pose_source": "W-36__A021",
+     "pose_source": "W-36__A025",
      "requires": [
       "outer_shell"
      ],
@@ -15233,7 +15962,7 @@
     },
     "outer_shell/washer_2": {
      "accepts": "lg-w36",
-     "pose_source": "W-36__A022",
+     "pose_source": "W-36__A026",
      "requires": [
       "outer_shell"
      ],
@@ -15263,7 +15992,7 @@
     },
     "outer_shell/washer_3": {
      "accepts": "lg-w36",
-     "pose_source": "W-36__A023",
+     "pose_source": "W-36__A027",
      "requires": [
       "outer_shell"
      ],
@@ -15293,7 +16022,7 @@
     },
     "outer_shell/washer_4": {
      "accepts": "lg-w36",
-     "pose_source": "W-36__A024",
+     "pose_source": "W-36__A028",
      "requires": [
       "outer_shell"
      ],
@@ -16166,6 +16895,339 @@
      "step_id": "A11"
     },
     {
+     "title": "Deliver the Engine cradle",
+     "goal": "Raise the leg, roll it rear up, then crane LG-440 from the top of the shelves down onto the shin.",
+     "slots": [
+      "engine_cradle"
+     ],
+     "objectives": [
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "headstock:grip",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "clamps:release",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "lift:up",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "roll:180",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_l:high",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_r:high",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_call",
+       "task": "engine_cradle",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_pickup",
+       "task": "engine_cradle",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_engage",
+       "task": "engine_cradle",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_carry",
+       "task": "engine_cradle",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "seat",
+       "slot": "engine_cradle",
+       "task": "engine_cradle",
+       "via": {
+        "machine": "service_crane",
+        "command": "ride_seat"
+       },
+       "requires_state": {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "arrived"
+       },
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_release",
+       "task": "engine_cradle",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "released"
+       }
+      }
+     ],
+     "view": "components",
+     "context_sources": [
+      "LG-100__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Deliver the Engine cradle",
+       "sources": [
+        "LG-440__001"
+       ],
+       "context": [
+        "LG-100__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "step_id": "C01",
+     "machine_scope": {
+      "service_crane": {
+       "task": "engine_cradle"
+      }
+     },
+     "completed_by": {
+      "all": [
+       {
+        "owner": "left_leg",
+        "slot": "engine_cradle"
+       },
+       {
+        "machine": "service_crane",
+        "task": "engine_cradle",
+        "phase": "released"
+       }
+      ]
+     }
+    },
+    {
+     "title": "Fasten the Engine cradle",
+     "goal": "Fit a washer and a bolt in each hole from the walkways, then turn the leg front up.",
+     "slots": [
+      "engine_cradle/washer_1",
+      "engine_cradle/bolt_1",
+      "engine_cradle/washer_2",
+      "engine_cradle/bolt_2",
+      "engine_cradle/washer_3",
+      "engine_cradle/bolt_3",
+      "engine_cradle/washer_4",
+      "engine_cradle/bolt_4"
+     ],
+     "objectives": [
+      {
+       "op": "fit",
+       "slots": [
+        "engine_cradle/washer_1",
+        "engine_cradle/bolt_1",
+        "engine_cradle/washer_2",
+        "engine_cradle/bolt_2",
+        "engine_cradle/washer_3",
+        "engine_cradle/bolt_3",
+        "engine_cradle/washer_4",
+        "engine_cradle/bolt_4"
+       ]
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_l:low",
+       "completed_by": {
+        "any": [
+         {
+          "owner": "left_leg",
+          "slot": "inner_shell"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_shell"
+         },
+         {
+          "machine": "leg_rail",
+          "state": {
+           "roll": 0
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_r:low",
+       "completed_by": {
+        "any": [
+         {
+          "owner": "left_leg",
+          "slot": "inner_shell"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_shell"
+         },
+         {
+          "machine": "leg_rail",
+          "state": {
+           "roll": 0
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "roll:0",
+       "completed_by": {
+        "any": [
+         {
+          "owner": "left_leg",
+          "slot": "inner_shell"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_shell"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "lift:down",
+       "completed_by": {
+        "any": [
+         {
+          "owner": "left_leg",
+          "slot": "inner_shell"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_shell"
+         }
+        ]
+       }
+      }
+     ],
+     "view": "components",
+     "context_sources": [
+      "LG-440__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Fasten the Engine cradle",
+       "sources": [
+        "W-36__A017",
+        "H-36140__A001",
+        "W-36__A018",
+        "H-36140__A002",
+        "W-36__A019",
+        "H-36140__A003",
+        "W-36__A020",
+        "H-36140__A004"
+       ],
+       "context": [
+        "LG-440__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "step_id": "C02"
+    },
+    {
      "title": "Calf stays",
      "goal": "Bolt a stay to each side of the shin.",
      "slots": [
@@ -16405,13 +17467,13 @@
       {
        "title": "Fasten the Inner calf shell",
        "sources": [
-        "W-36__A017",
+        "W-36__A021",
         "S-36140__A017",
-        "W-36__A018",
+        "W-36__A022",
         "S-36140__A018",
-        "W-36__A019",
+        "W-36__A023",
         "S-36140__A019",
-        "W-36__A020",
+        "W-36__A024",
         "S-36140__A020"
        ],
        "context": [
@@ -16686,13 +17748,13 @@
       {
        "title": "Fasten the Outer calf shell",
        "sources": [
-        "W-36__A021",
+        "W-36__A025",
         "S-36140__A021",
-        "W-36__A022",
+        "W-36__A026",
         "S-36140__A022",
-        "W-36__A023",
+        "W-36__A027",
         "S-36140__A023",
-        "W-36__A024",
+        "W-36__A028",
         "S-36140__A024"
        ],
        "context": [
@@ -18583,6 +19645,69 @@
    "location": "bin"
   },
   {
+   "instance_id": "LG-440__001",
+   "source_id": "LG-440__001",
+   "part_id": "LG-440",
+   "kind": "lg-440",
+   "location": "support:engine_cradle_stand"
+  },
+  {
+   "instance_id": "W-36__A017",
+   "source_id": "W-36__A017",
+   "part_id": "W-36",
+   "kind": "lg-w36",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-36140__A001",
+   "source_id": "H-36140__A001",
+   "part_id": "H-36140",
+   "kind": "h-36140",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-36__A018",
+   "source_id": "W-36__A018",
+   "part_id": "W-36",
+   "kind": "lg-w36",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-36140__A002",
+   "source_id": "H-36140__A002",
+   "part_id": "H-36140",
+   "kind": "h-36140",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-36__A019",
+   "source_id": "W-36__A019",
+   "part_id": "W-36",
+   "kind": "lg-w36",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-36140__A003",
+   "source_id": "H-36140__A003",
+   "part_id": "H-36140",
+   "kind": "h-36140",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-36__A020",
+   "source_id": "W-36__A020",
+   "part_id": "W-36",
+   "kind": "lg-w36",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-36140__A004",
+   "source_id": "H-36140__A004",
+   "part_id": "H-36140",
+   "kind": "h-36140",
+   "location": "bin"
+  },
+  {
    "instance_id": "LG-482-L__001",
    "source_id": "LG-482-L__001",
    "part_id": "LG-482-L",
@@ -18660,8 +19785,8 @@
    "location": "support:inner_shell_stand"
   },
   {
-   "instance_id": "W-36__A017",
-   "source_id": "W-36__A017",
+   "instance_id": "W-36__A021",
+   "source_id": "W-36__A021",
    "part_id": "W-36",
    "kind": "lg-w36",
    "location": "bin"
@@ -18674,8 +19799,8 @@
    "location": "bin"
   },
   {
-   "instance_id": "W-36__A018",
-   "source_id": "W-36__A018",
+   "instance_id": "W-36__A022",
+   "source_id": "W-36__A022",
    "part_id": "W-36",
    "kind": "lg-w36",
    "location": "bin"
@@ -18688,8 +19813,8 @@
    "location": "bin"
   },
   {
-   "instance_id": "W-36__A019",
-   "source_id": "W-36__A019",
+   "instance_id": "W-36__A023",
+   "source_id": "W-36__A023",
    "part_id": "W-36",
    "kind": "lg-w36",
    "location": "bin"
@@ -18702,8 +19827,8 @@
    "location": "bin"
   },
   {
-   "instance_id": "W-36__A020",
-   "source_id": "W-36__A020",
+   "instance_id": "W-36__A024",
+   "source_id": "W-36__A024",
    "part_id": "W-36",
    "kind": "lg-w36",
    "location": "bin"
@@ -18751,8 +19876,8 @@
    "location": "support:outer_shell_stand"
   },
   {
-   "instance_id": "W-36__A021",
-   "source_id": "W-36__A021",
+   "instance_id": "W-36__A025",
+   "source_id": "W-36__A025",
    "part_id": "W-36",
    "kind": "lg-w36",
    "location": "bin"
@@ -18765,8 +19890,8 @@
    "location": "bin"
   },
   {
-   "instance_id": "W-36__A022",
-   "source_id": "W-36__A022",
+   "instance_id": "W-36__A026",
+   "source_id": "W-36__A026",
    "part_id": "W-36",
    "kind": "lg-w36",
    "location": "bin"
@@ -18779,8 +19904,8 @@
    "location": "bin"
   },
   {
-   "instance_id": "W-36__A023",
-   "source_id": "W-36__A023",
+   "instance_id": "W-36__A027",
+   "source_id": "W-36__A027",
    "part_id": "W-36",
    "kind": "lg-w36",
    "location": "bin"
@@ -18793,8 +19918,8 @@
    "location": "bin"
   },
   {
-   "instance_id": "W-36__A024",
-   "source_id": "W-36__A024",
+   "instance_id": "W-36__A028",
+   "source_id": "W-36__A028",
    "part_id": "W-36",
    "kind": "lg-w36",
    "location": "bin"
@@ -28030,6 +29155,766 @@
     }
    ]
   },
+  "LG-440__001": {
+   "family": "LG-440",
+   "position": [
+    0.0,
+    3.3361,
+    0.772
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      -0.5329,
+      -1.08,
+      0.1848
+     ],
+     "size": [
+      0.2057,
+      0.0877,
+      0.4735
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.42,
+      -1.0761,
+      0.063
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.23
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.42,
+      -1.0761,
+      0.063
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.23
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.5329,
+      -1.08,
+      0.1848
+     ],
+     "size": [
+      0.2057,
+      0.0877,
+      0.4735
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.5326,
+      -0.8361,
+      0.1848
+     ],
+     "size": [
+      0.2052,
+      0.4,
+      0.4735
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.3,
+      -0.8361,
+      0.063
+     ],
+     "size": [
+      0.26,
+      0.4,
+      0.23
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      -0.8025,
+      0.0214
+     ],
+     "size": [
+      0.34,
+      0.1744,
+      0.129
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.3,
+      -0.8361,
+      0.063
+     ],
+     "size": [
+      0.26,
+      0.4,
+      0.23
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.5326,
+      -0.8361,
+      0.1848
+     ],
+     "size": [
+      0.2052,
+      0.4,
+      0.4735
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.542,
+      -0.4561,
+      -0.0545
+     ],
+     "size": [
+      0.224,
+      0.36,
+      0.715
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.3,
+      -0.4561,
+      -0.1189
+     ],
+     "size": [
+      0.26,
+      0.36,
+      0.6051
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.3,
+      -0.4561,
+      -0.1189
+     ],
+     "size": [
+      0.26,
+      0.36,
+      0.6051
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.542,
+      -0.4561,
+      -0.0545
+     ],
+     "size": [
+      0.224,
+      0.36,
+      0.715
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.501,
+      -0.2061,
+      -0.0265
+     ],
+     "size": [
+      0.142,
+      0.14,
+      0.409
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.3,
+      -0.2061,
+      -0.0996
+     ],
+     "size": [
+      0.26,
+      0.14,
+      0.6259
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      -0.171,
+      0.1571
+     ],
+     "size": [
+      0.34,
+      0.0698,
+      0.1126
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.3,
+      -0.2061,
+      -0.0996
+     ],
+     "size": [
+      0.26,
+      0.14,
+      0.6259
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.501,
+      -0.2061,
+      -0.0265
+     ],
+     "size": [
+      0.142,
+      0.14,
+      0.409
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.542,
+      0.0339,
+      0.106
+     ],
+     "size": [
+      0.224,
+      0.34,
+      0.394
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.3,
+      0.0339,
+      0.0889
+     ],
+     "size": [
+      0.26,
+      0.34,
+      0.2817
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      0.0339,
+      0.1119
+     ],
+     "size": [
+      0.34,
+      0.34,
+      0.2357
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.3,
+      0.0339,
+      0.0889
+     ],
+     "size": [
+      0.26,
+      0.34,
+      0.2817
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.542,
+      0.0339,
+      0.106
+     ],
+     "size": [
+      0.224,
+      0.34,
+      0.394
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.501,
+      0.3589,
+      -0.0265
+     ],
+     "size": [
+      0.142,
+      0.31,
+      0.409
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.3,
+      0.3589,
+      0.063
+     ],
+     "size": [
+      0.26,
+      0.31,
+      0.23
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      0.3193,
+      0.0649
+     ],
+     "size": [
+      0.34,
+      0.2309,
+      0.2161
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.3,
+      0.3589,
+      0.063
+     ],
+     "size": [
+      0.26,
+      0.31,
+      0.23
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.501,
+      0.3589,
+      -0.0265
+     ],
+     "size": [
+      0.142,
+      0.31,
+      0.409
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.501,
+      0.6939,
+      -0.117
+     ],
+     "size": [
+      0.142,
+      0.36,
+      0.59
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.3,
+      0.6939,
+      -0.1189
+     ],
+     "size": [
+      0.26,
+      0.36,
+      0.6051
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.3,
+      0.6939,
+      -0.1189
+     ],
+     "size": [
+      0.26,
+      0.36,
+      0.6051
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.501,
+      0.6939,
+      -0.117
+     ],
+     "size": [
+      0.142,
+      0.36,
+      0.59
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.5329,
+      0.9878,
+      0.1848
+     ],
+     "size": [
+      0.2057,
+      0.2277,
+      0.4735
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.3,
+      0.9961,
+      -0.0914
+     ],
+     "size": [
+      0.26,
+      0.2443,
+      0.6422
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      1.034,
+      0.1234
+     ],
+     "size": [
+      0.34,
+      0.1798,
+      0.2127
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.3,
+      0.9961,
+      -0.0914
+     ],
+     "size": [
+      0.26,
+      0.2443,
+      0.6422
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.5329,
+      0.9878,
+      0.1848
+     ],
+     "size": [
+      0.2057,
+      0.2277,
+      0.4735
+     ]
+    }
+   ]
+  },
+  "W-36__A017": {
+   "family": "W-36",
+   "position": [
+    -0.24,
+    2.976,
+    0.433
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.033,
+     "inner": 0.019,
+     "length": 0.006,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-36140__A001": {
+   "family": "H-36140",
+   "position": [
+    -0.24,
+    2.976,
+    0.436
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.07
+     ],
+     "outer": 0.018,
+     "inner": 0,
+     "length": 0.14,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.018
+     ],
+     "outer": 0.026999999999999996,
+     "inner": 0,
+     "length": 0.036,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-36__A018": {
+   "family": "W-36",
+   "position": [
+    -0.24,
+    4.126,
+    0.433
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.033,
+     "inner": 0.019,
+     "length": 0.006,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-36140__A002": {
+   "family": "H-36140",
+   "position": [
+    -0.24,
+    4.126,
+    0.436
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.07
+     ],
+     "outer": 0.018,
+     "inner": 0,
+     "length": 0.14,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.018
+     ],
+     "outer": 0.026999999999999996,
+     "inner": 0,
+     "length": 0.036,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-36__A019": {
+   "family": "W-36",
+   "position": [
+    0.24,
+    2.976,
+    0.433
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.033,
+     "inner": 0.019,
+     "length": 0.006,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-36140__A003": {
+   "family": "H-36140",
+   "position": [
+    0.24,
+    2.976,
+    0.436
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.07
+     ],
+     "outer": 0.018,
+     "inner": 0,
+     "length": 0.14,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.018
+     ],
+     "outer": 0.026999999999999996,
+     "inner": 0,
+     "length": 0.036,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-36__A020": {
+   "family": "W-36",
+   "position": [
+    0.24,
+    4.126,
+    0.433
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.033,
+     "inner": 0.019,
+     "length": 0.006,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-36140__A004": {
+   "family": "H-36140",
+   "position": [
+    0.24,
+    4.126,
+    0.436
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.07
+     ],
+     "outer": 0.018,
+     "inner": 0,
+     "length": 0.14,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.018
+     ],
+     "outer": 0.026999999999999996,
+     "inner": 0,
+     "length": 0.036,
+     "axis": "z"
+    }
+   ]
+  },
   "LG-482-L__001": {
    "family": "LG-482-L",
    "position": [
@@ -29522,7 +31407,7 @@
     }
    ]
   },
-  "W-36__A017": {
+  "W-36__A021": {
    "family": "W-36",
    "position": [
     0.8253,
@@ -29588,7 +31473,7 @@
     }
    ]
   },
-  "W-36__A018": {
+  "W-36__A022": {
    "family": "W-36",
    "position": [
     0.8253,
@@ -29654,7 +31539,7 @@
     }
    ]
   },
-  "W-36__A019": {
+  "W-36__A023": {
    "family": "W-36",
    "position": [
     0.8766,
@@ -29720,7 +31605,7 @@
     }
    ]
   },
-  "W-36__A020": {
+  "W-36__A024": {
    "family": "W-36",
    "position": [
     0.8766,
@@ -30599,7 +32484,7 @@
     }
    ]
   },
-  "W-36__A021": {
+  "W-36__A025": {
    "family": "W-36",
    "position": [
     -0.8766,
@@ -30665,7 +32550,7 @@
     }
    ]
   },
-  "W-36__A022": {
+  "W-36__A026": {
    "family": "W-36",
    "position": [
     -0.8766,
@@ -30731,7 +32616,7 @@
     }
    ]
   },
-  "W-36__A023": {
+  "W-36__A027": {
    "family": "W-36",
    "position": [
     -0.8253,
@@ -30797,7 +32682,7 @@
     }
    ]
   },
-  "W-36__A024": {
+  "W-36__A028": {
    "family": "W-36",
    "position": [
     -0.8253,
@@ -31064,6 +32949,18 @@
    ]
   }
  },
+ "drawn_with": {
+  "LG-440__001": [
+   "H-36140__001",
+   "H-36140__003",
+   "H-36140__005",
+   "H-36140__007",
+   "W-36__037",
+   "W-36__039",
+   "W-36__041",
+   "W-36__043"
+  ]
+ },
  "supports": {
   "thigh_plate_stand": {
    "parts": [
@@ -31097,6 +32994,14 @@
     "LG-220-L__001"
    ]
   },
+  "engine_cradle_stand": {
+   "parts": [
+    "lg-440"
+   ],
+   "item_ids": [
+    "LG-440__001"
+   ]
+  },
   "inner_shell_stand": {
    "parts": [
     "lg-415-l"
@@ -31117,6 +33022,7 @@
  "crane_rigging": {
   "parts": [
    "lg-215-l",
+   "lg-440",
    "lg-415-l",
    "lg-410-l",
    "lg-210-l",
@@ -31125,6 +33031,7 @@
   ],
   "item_ids": [
    "LG-215-L__001",
+   "LG-440__001",
    "LG-415-L__001",
    "LG-410-L__001",
    "LG-210-L__001",
@@ -31174,6 +33081,17 @@
     -7.83,
     1.43,
     8.99
+   ],
+   "delivery_support": "crane_rigging"
+  },
+  "LG-440__001": {
+   "owner": "left_leg",
+   "slot": "engine_cradle",
+   "support": "engine_cradle_stand",
+   "stock_position": [
+    -8.05,
+    2.82,
+    -6.0
    ],
    "delivery_support": "crane_rigging"
   },
@@ -31245,6 +33163,70 @@
     ]
    ],
    "approach_out": 0.35
+  },
+  {
+   "task": "engine_cradle",
+   "title": "Engine cradle",
+   "place": "Engine cradle stand",
+   "support": "engine_cradle_stand",
+   "load_uid": "LG-440__001",
+   "owner": "left_leg",
+   "slot": "engine_cradle",
+   "milestone": "engine_cradle_secured",
+   "position": [
+    -8.05,
+    2.82,
+    -6.0
+   ],
+   "seat": [
+    0.0,
+    3.3361,
+    0.772
+   ],
+   "points": {
+    "cradle_outer": [
+     -0.49,
+     0.0039,
+     0.178
+    ],
+    "cradle_inner": [
+     0.49,
+     0.0039,
+     0.178
+    ]
+   },
+   "contacts": [
+    [
+     -0.235,
+     -0.4561,
+     -0.421
+    ],
+    [
+     -0.235,
+     0.6939,
+     -0.421
+    ],
+    [
+     0.235,
+     -0.4561,
+     -0.421
+    ],
+    [
+     0.235,
+     0.6939,
+     -0.421
+    ]
+   ],
+   "clearance": 1.4,
+   "side": [
+    -1,
+    0,
+    0
+   ],
+   "offset": 4.15,
+   "on": "divider_1",
+   "leg_pose": "rear_up",
+   "travel": 7.7
   },
   {
    "task": "inner_shell",
@@ -31664,6 +33646,17 @@
    "inner_cheek/washer_4",
    "inner_cheek/bolt_4"
   ],
+  "engine_cradle": [
+   "engine_cradle",
+   "engine_cradle/washer_1",
+   "engine_cradle/bolt_1",
+   "engine_cradle/washer_2",
+   "engine_cradle/bolt_2",
+   "engine_cradle/washer_3",
+   "engine_cradle/bolt_3",
+   "engine_cradle/washer_4",
+   "engine_cradle/bolt_4"
+  ],
   "inner_shell": [
    "inner_shell",
    "inner_shell/washer_1",
@@ -31939,6 +33932,7 @@
   "collar_2": [],
   "outer_lug": [],
   "inner_lug": [],
+  "engine_cradle": [],
   "outer_calf_stay": [],
   "inner_calf_stay": [],
   "inner_shell": [

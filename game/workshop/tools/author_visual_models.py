@@ -61,6 +61,7 @@ LEG_SPACE = "left leg-local metres, Godot X robot right, Y up, -Z forward (the l
 SOURCES = {
     "thigh-armour-left": ("models/leg-3d02/output/leg-3d02-thigh-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r13)"}),
     "knee-left": ("models/leg-3d02/output/leg-3d02-knee.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r8)"}),
+    "cradle-left": ("models/leg-3d03/output/cradle-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 2; the bolts still fixed to the cradle wait for the user's choice"}),
     "calf-armour-left": ("models/leg-3d02/output/leg-3d02-calf-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r3)"}),
     "shin-left": ("models/leg-3d03/output/shin-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 round 3; the calf stays wait for the calf plates' build"}),
     "shin-socket": ("models/leg-3d03/output/shin-socket.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b"}),
@@ -83,7 +84,7 @@ SOURCES = {
                                                                        "offset": [0, -9.2, 0], "frame_offsets": {"hip_socket_l": [1.1, -9.2, 0], "hip_socket_r": [-1.1, -9.2, 0], "hip_keel": [0, -9.35, 0.1]}}),
 }
 ORDER = ["hip-cylinder", "hip-armour-front",
-         "hip-armour-rear", "hip-frame", "shin-socket", "shin-services-parked", "shin-services", "shin-left", "spar-left", "knee-left", "thigh-armour-left", "calf-armour-left"]
+         "hip-armour-rear", "hip-frame", "shin-socket", "shin-services-parked", "shin-services", "shin-left", "spar-left", "knee-left", "thigh-armour-left", "calf-armour-left", "cradle-left"]
 # Game part numbers that differ from a model's instance id, mapped by hand:
 # model instance -> game source.
 SAME_PART = {"LG-100-L__001": "LG-100__001", "LG-110-L__001": "LG-110__001", "LG-120-L__001": "LG-120__001", "LG-512__001_parked": "LG-512__001"}
@@ -93,6 +94,8 @@ DRAWN_WITH = {"LG-100-L__001": ["LG-513__001"],
               "LG-120-L__001": ["LG-240-L__001", "LG-242-L__001", "LG-244-L__001", "LG-125__001", "LG-125__002",
                                 *("LG-H24100__%03d" % n for n in range(5, 11)), *("H-24070__%03d" % n for n in range(21, 25)),
                                 *("W-24__%03d" % n for n in range(77, 87))]}
+# Bolts the player doesn't fit, drawn with their part (author_leg_armour.py `fitted`).
+DRAWN_WITH.update(json.loads((PROJECT / "assets" / "leg-armour.json").read_text()).get("drawn_with", {}))
 # Hip child assemblies with their own source frame (render_frame in the GLBs).
 HIP_FRAMES = {"hip_socket_l", "hip_socket_r", "hip_keel", "hip_yaw", "hip_lean", "hip_cylinder"}
 TRUST_IDS = {"hip-cylinder"}
@@ -115,12 +118,12 @@ LEG_ATTACHMENT = {"assembly": "left_leg", "milestone": "structural_ready", "pare
 MIRROR_ASSEMBLIES = {"left_leg": "right_leg"}
 # The front guards (PV-500/501 with PV-503 pins) are craned on after both legs
 # dock (HG-*, no game stage yet): shown on the pelvis from then, visual-only.
-ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "calf-armour-left": LEG_ATTACHMENT, "shin-left": LEG_ATTACHMENT,
+ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "calf-armour-left": LEG_ATTACHMENT, "shin-left": LEG_ATTACHMENT, "cradle-left": LEG_ATTACHMENT,
           "hip-armour-front": {"assembly": "pelvis", "milestone": "right_leg_secured", "frame": "source"}}
 ATTACHMENT_IDS = {"hip-armour-front": "hip-front-guards"}
 # Each attachment follows the leg slot its parts move with: armour by source,
 # knee parts by their motion_group.
-FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "shin-left": "shin", "hip-armour-front": "frame"}
+FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "shin-left": "shin", "cradle-left": "shin", "hip-armour-front": "frame"}
 SLOT_BY_MOTION = {"thigh": "spar", "shin": "shin"}
 OWNER_OF_WIRING = "left_leg"
 HARDWARE = re.compile(r"^(LG-|PV-)?[HWS]-?\d")
@@ -448,7 +451,7 @@ def build(bounds):
             for base, row in rows[sid].items():
                 if row["status"] == "mapped" and row["source"] in fitted:
                     owner = rows[sid].get(row["owner"]) if HARDWARE.match(row["part_id"]) else None
-                    built[FIXED_SLOT.get(sid) or SLOT_BY_MOTION[(owner or row)["motion"]]].append(base)
+                    built[FIXED_SLOT.get(sid) or SLOT_BY_MOTION[(owner or row)["motion"]]] += [base, *joined[base]]
             slots = sorted(set(groups) | set(built))
             for slot in slots:
                 nodes = groups[slot]

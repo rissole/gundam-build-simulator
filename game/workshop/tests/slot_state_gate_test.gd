@@ -68,6 +68,7 @@ func definitions() -> Dictionary:
 		"plate":{"family":"PLATE","title":"Plate","carry_class":"hand"},
 		"pin":{"family":"PIN","title":"Pin","carry_class":"pocket"},
 		"tab":{"family":"TAB","title":"Tab","carry_class":"pocket"},
+		"bolt":{"family":"BOLT","title":"Bolt","carry_class":"pocket"},
 		"cover":{"family":"COVER","title":"Cover","carry_class":"hand"},
 		"module":{"family":"MODULE","title":"Module","carry_class":"two_hand"}},
 		"assemblies":{
@@ -75,6 +76,7 @@ func definitions() -> Dictionary:
 				"root":{"accepts":"base"},
 				"plate":{"accepts":"plate","label":"Top plate","requires_state":LOCKED,"state_refusal":"Engage the lock first."},
 				"pin":{"accepts":"pin","requires":["plate"]},
+				"bolt":{"accepts":"bolt","label":"Rear bolt","requires_state":LOCKED,"state_refusal":"Engage the lock first.","fitting_only":true},
 				"cover":{"accepts":"cover","label":"LG-200 cover","requires_state":{"owner":"side","slot":"tab"},"state_refusal":"Fit the side tab first."},
 				"module":{"assembly":"module","milestone":"ready","requires_state":{"all":[LOCKED,{"owner":"frame","slot":"plate"}]},"state_refusal":"Fit the plate first."}},
 				"milestones":{"done":["root","plate","pin"]}},
@@ -85,7 +87,7 @@ func scenario() -> Dictionary:
 	return {"version":1,"parts":[
 		{"instance_id":"base_1","kind":"base"},{"instance_id":"base_2","kind":"base"},
 		{"instance_id":"plate_1","kind":"plate"},{"instance_id":"pin_1","kind":"pin"},
-		{"instance_id":"tab_1","kind":"tab"},{"instance_id":"cover_1","kind":"cover"},
+		{"instance_id":"tab_1","kind":"tab"},{"instance_id":"bolt_1","kind":"bolt"},{"instance_id":"cover_1","kind":"cover"},
 		{"instance_id":"module_1","kind":"module"}],
 		"builds":[{"id":"module","definition":"module","base":"module_1","location":"station:prep"}],
 		"parents":[{"id":"frame","definition":"frame","base":"base_1"},{"id":"side","definition":"side","base":"base_2"}]}
@@ -117,6 +119,16 @@ func run() -> void:
 	expect(not Objectives.proves(game,LOCKED,{"test_lock":{"lock":null}}),"a may-change (null) state never proves a gate")
 	var read := Objectives.machines({"all":[LOCKED,{"any":[{"machine":"other","state":{"x":1}},{"owner":"frame","slot":"plate"}]}]})
 	expect(read.size() == 2 and read[0] == "test_lock" and read[1] == "other","a condition lists the machines it reads")
+
+	# Fitting only (the engine cradle's bolts go in with the leg rear up, and stay in when it turns
+	# back): the same refusal at an empty slot, no hold once it is filled.
+	lock.locked = false
+	expect(game.equipment.slot_state_error("frame","bolt") == "Engage the lock first.","a fitting-only gate refuses like any other")
+	lock.locked = true
+	expect(game.model.transfer("bolt","bin","pocket","bolt_1") and game.equipment.slot_state_error("frame","bolt").is_empty() and game.model.install("frame","bolt","bolt_1").ok,"and takes its bolt while it is open")
+	expect(game.equipment.control_error(lock,"toggle").is_empty() and game.equipment.hold_error(lock,"toggle").is_empty(),"the filled fitting-only slot leaves its machine free")
+	lock.locked = false
+	expect(game.equipment.state_gate_errors().is_empty(),"and is no contradiction once the machine has moved on")
 
 	# Crane: the gate refuses offering and seating an empty slot only.
 	var crane = ServiceCrane.new();crane.game = game
@@ -190,6 +202,9 @@ func run() -> void:
 	bad.assemblies.frame.slots.plate.requires_state = {"all":[LOCKED,{"machine":"test_lock","task":"t","phase":"arrived"}]}
 	expect(Objectives.errors(bad,machines).any(func(e):return e.contains("machine states only")),"a gate on machine-specific evidence is rejected")
 	bad = definitions()
+	bad.assemblies.frame.slots.pin.fitting_only = true
+	expect(AssemblyModel.new().configure(bad,scenario()).any(func(e):return e.contains("Fitting-only")),"a fitting-only slot without a gate is rejected")
+	bad.assemblies.frame.slots.pin.erase("fitting_only")
 	bad.assemblies.frame.slots.plate.erase("state_refusal")
 	expect(Objectives.errors(bad,machines).any(func(e):return e.contains("state_refusal")),"a gate without a refusal is rejected")
 	bad.assemblies.frame.slots.plate.state_refusal = "Please make sure the lock is fully engaged first."
