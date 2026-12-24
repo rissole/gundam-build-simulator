@@ -2,7 +2,7 @@
 
 **Status:** 2026-12-25. The user approved the parts design ("the parts design is good") and asked for a new seal: "a round, hinged
 pressure door (or pressure hatch), with a central-lever, multi-point latch". On seeing the door they asked for two changes: "Remove the pad on the core door, make
-the lever chunkier more industrial." Both are in here. The new lever and what lifts the core instead haven't been shown to them yet. No part numbers yet.
+the lever chunkier more industrial." Both are in here. The new lever and what lifts the core instead haven't been shown to them yet. The parts are settled in the [breakdown](breakdown.md), the rig in its [packet](../../game/rig-redesign/core.md); where they differ from this page, they rule.
 
 **In short:** you build the core like an open cupboard. The far side goes on first and your side stays open, so you see everything
 until the end. **The moment:** you push the glowing heart in through the coils, three of them snatching it from your hands with a
@@ -54,8 +54,8 @@ guides use the lower two and the upper two are free. The yoke belongs to the cra
 
 - **The fingers carry the weight** under the notches' upper sides, and fill the notches' whole depth so the yoke can't tip. The crane's magnet on its back pulls it against the ring.
 - **It goes on from behind.** The crane comes down 0.14 m behind the ring and slides forward, and leaves the same way: its own last move, no new control.
-- **Balance:** the rear line hangs at X 0, Y −1.245, Z 12.50 (was Y −1.16, Z 12.17), level with the front one, and carries 27% of the weight (was 29%).
-- **In the dock:** its fingers stay inside the ring's own outline, and the rest stays behind Y −1.16 and under Z 12.55, clear of the chest's frame and the service faces.
+- **Balance:** the rear line hangs at X 0, Y −1.245, Z 12.50 (was Y −1.16, Z 12.17), level with the front one, and carries about 46% of the weight (10 kN at most).
+- **In the dock:** its fingers stay inside the ring's own outline, and the rest stays behind Y −1.16 and under Z 12.59, clear of the chest's frame and the service faces.
   The top dock bolt shows under its arch.
 - **On the core:** it touches only the rear ring, so the lid's seams carry nothing new.
 
@@ -160,7 +160,7 @@ In the dock, rails of two widths and a keyed nose refuse a rolled core. The back
 2. **The door** (part packet, a robot part): plate, hinge barrels, windows and rubber rings, with the lever, boss and disc as one moving node and each of the eight bolts as another.
    The library gets the three new control types, not a model: the lever, and the grab bars on door and heart, stay on the robot.
 
-3. **The crane's yoke** (rig packet): arch, two fingers and a magnet seat, matched to the front pads' bridge. Simple enough to model without Astra.
+3. **The crane's yoke** (rig packet): arch, two fingers and a magnet seat, matched to the front pads' bridge. In the same model brief as the clamps.
 
 Reused as they are: `lift_buttons`, `control_post` and `cylinder`, and `t_bar` for the clamp bar's grip.
 
@@ -184,11 +184,9 @@ The user has seen [images/door.jpg](images/door.jpg); it needs drawing again wit
   ([open list](images/README.md#still-to-settle-in-the-core-breakdown), items 3, 5, 6 and 7; the door settles 1, 2 and 4).
 - **Storage:** the door is 0.80 × 0.80 × 0.25 and fits no free shelf place. It needs its own, best standing on the floor near the rig. Everything else fits as before:
   2 large, 3 medium and 6 small types.
-- **Clamps:** aside, the arms stand 0.05 m off the shell. Aim for 0.10.
 - **Rig saddles** appear once the chest is on the gantry, so this build doesn't use the INSERT button 3.4 m away.
 
 - **Crane:** the yoke needs a place with the front bridge, and the crane's rear pickup moves to (0, +0.545, +1.245) from the core's middle.
-- **The top quarter of the ring** now carries the rear's share of the weight through its two joints. Size them for it.
 
 ## Checks
 
@@ -203,5 +201,5 @@ The user has seen [images/door.jpg](images/door.jpg); it needs drawing again wit
 - All 25 bolts, plugs, slots and hinges are in reach and in plain sight standing, each with the parts that are there at its step.
 - The rear end gets a little lighter: 0.031 m³ of metal leaves the ring and 0.019 m³ comes back as the door.
 
-**Not proven:** how any of it feels; strength, above all the hinge, the slotted disc and the ring's floor; real clamp shapes; walked stands; the clamps' swing against the crane's
-lines; the core's real balance; the yoke's strength, and the crane sliding both its ends on together; how the dock bolts are reached from the rope; the heart tipping while half in (the coils are meant to hold it).
+**Not proven:** how any of it feels; strength, above all the hinge, the slotted disc and the ring's floor; real clamp shapes; walked stands; the crane's
+move as the game runs it. The [breakdown](breakdown.md#what-the-sums-say) has since settled by sums: hinge, ring under the yoke, balance, both crane ends sliding on together, and the dock bolts from the rear ropes.

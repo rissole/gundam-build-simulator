@@ -1,0 +1,16 @@
+part_id,name,subassembly,category,qty,handed,finish,visibility,status,source
+PC-100,Bottom shell,shell,part,1,no,off-white,visible,settled 2026-12-25,breakdown.md#shell
+PC-110,Side panel,shell,part,2,no,off-white,visible,settled 2026-12-25 (near and far; one is turned end for end),breakdown.md#shell
+PC-112,Lid,shell,part,1,no,off-white,visible,settled 2026-12-25,breakdown.md#shell
+PC-115,Nose cover,shell,part,1,no,off-white,visible,settled 2026-12-25,breakdown.md#shell
+PC-120,Rear ring quarter,ring,part,4,no,gunmetal,visible,settled 2026-12-25 (each carries one captive dock bolt),breakdown.md#rear-ring
+PC-130,Coil,coils,part,4,no,copper,visible until closed,settled 2026-12-25,breakdown.md#coils-and-leads
+PC-131,Coil lead,coils,part,4,no,dark rubber,visible until closed,settled 2026-12-25,breakdown.md#coils-and-leads
+PC-140,Heart front end,heart,part,1,no,gunmetal,visible until closed,settled 2026-12-25,breakdown.md#heart
+PC-141,Heart cell,heart,part,1,no,amber glass in dark metal,visible until closed,settled 2026-12-25,breakdown.md#heart
+PC-142,Heart rear end,heart,part,1,no,gunmetal,through the door's windows,settled 2026-12-25,breakdown.md#heart
+PC-150,Pressure door,door,part,1,no,gunmetal,visible,settled 2026-12-25 (lever and eight latch bolts move),breakdown.md#pressure-door
+PC-160,Front lifting pad,lifting,part,2,no,ochre,visible,settled 2026-12-25,breakdown.md#lifting-pads
+PC-H16X30,M16 x 30 low-head bolt,hardware,bolt,11,no,dark steel,covered,settled 2026-12-25 (rear ring 8; far panel 3),breakdown.md#bolts
+PC-H12X40,M12 x 40 bolt,hardware,bolt,7,no,dark steel,visible,settled 2026-12-25 (near panel 3; lifting pads 4),breakdown.md#bolts
+PC-H16-CAPTIVE,M16 captive dock bolt,hardware,captive,4,no,dark steel,visible,as in the game; heads now recessed,breakdown.md#rear-ring

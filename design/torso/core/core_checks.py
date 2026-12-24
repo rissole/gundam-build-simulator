@@ -285,13 +285,13 @@ WAITS = {
     ("home", 0): ("", ("shut", 0)),                        # not refused in words: the shut door hides the heart's bar
     ("in", 0): ("", ("home", 0))}
 
-def refusals():
+def refusals(WAITS=WAITS):
     """Walk every state the player can reach; follow what each refusal says until the action goes through."""
     met = lambda w, s: (w[0] in s) == bool(w[1]); do = lambda a: ("down", 1) if a == ("pressed", 1) else a
     def told(a, s):
         for w in WAITS[a][1:]:
             if not met(w, s): return told(do(w), s) or do(w)
-    def act(a, s): return frozenset(s | {a[0]} | ({"pressed"} if a == ("down", 1) else set())) if a[1] else s-{a[0]}
+    def act(a, s): return frozenset(s | {a[0]} | ({"pressed"} if a == ("down", 1) else set())) if a[1] else s-{a[0]}-({"pressed"} if a == ("lid", 0) else set())
     seen = {frozenset()}; todo = list(seen); tries = longest = 0; bad = set()
     while todo:
         s = todo.pop()
@@ -301,7 +301,7 @@ def refusals():
             if first is None:
                 n = act(a, s)
                 if n not in seen: seen.add(n); todo.append(n)
-            elif a not in (("home", 0), ("in", 0)):
+            elif WAITS[a][0] or a not in (("home", 0), ("in", 0)):
                 tries += 1; t, steps = s, 0
                 while first and steps < 40:
                     if not WAITS[first][0] or met(first, t) or not all(met(w, t) for w in WAITS[first][1:]): bad.add((a, first)); break
@@ -317,7 +317,7 @@ def yoke_checks():
     print("CRANE YOKE  hooked on: %s; slid in 0.14 m from behind: %s; pulled up it takes hold of the ring after %s mm; dropped straight down it would hit the %s" % (hit() or "clear", next((h for h in way if h), "clear"), up, next((h for k in range(20, 0, -1) for h in [hit(k/100)] if h), "nothing")))
     f = [q for q in p if q[2] < YOKE[5]]; a = [q for q in p if q[2] >= YOKE[5]]
     print("  in front of the ring's back it stays inside radius %.3f (ring %.2f); behind it, Z up to %.2f (chest opening to 12.55, limit 12.60) and Y %.2f..%.2f (chest frame ends at -1.12)" % (max(math.hypot(q[0]-AX, q[1]-AY) for q in f), RF, 11.95+max(q[1] for q in a)-AY, 13-max(q[2] for q in a), 13-min(q[2] for q in a)))
-    y = 13-(YOKE[6]+MAGNET[2])/2; print("  its line hangs at X 0, Y %.3f, Z %.2f (was -1.16, 12.17; the front one is at +0.15, 12.53); it carries %.0f%% of the core's weight (was 29%%); %.0f mm from the magnet to the top dock bolt's middle" % (y, 11.95+MAGNET[0], 100*.38/(.15-y), 1000*(MAGNET[0]-MAGNET[1]-.445)))
+    y = 13-(YOKE[6]+MAGNET[2])/2; print("  its line hangs at X 0, Y %.3f, Z %.2f (was -1.16, 12.17; the front one is at +0.15, 12.53); it carries %.0f%% of the core's weight (was 29%%); %.0f mm from the magnet to the top dock bolt's middle" % (y, 11.95+MAGNET[0], 100*.65/(.15-y), 1000*(MAGNET[0]-MAGNET[1]-.445)))
     print("  to the dock's service faces %.0f mm; to the lid's rear edge %.0f mm; lifted straight up with the core past the clamps, aside: %s" % (1000*(min(math.hypot(max(.45-abs(q[0]-AX), 0), max(q[1]-AY-.28, 0)) for q in a)), 1000*(YOKE[4]-Z1), next(("HITS "+b[0] for k in range(61) for q in p for b in rig_aside if in_box((q[0], q[1]+k*.02, q[2]), b)), "clear")))
 
 def main():
@@ -335,7 +335,7 @@ def main():
     parts = [("bottom shell with nose", "large", (Z1-12.35, s(R, BOTTOM), .15+.447)), ("panel x3, nested", "large", (Z1-Z0, s(R, PANEL/2), stack)),
              ("coil x4, two boxes of two", "medium", (.60, .60, 2*COIL[2])), ("rear ring quarter x4, stacked", "medium", (s(RF, 45), RF-BORE*math.cos(math.radians(45)), 4*(Z2-Z1))),
              ("heart cell", "medium", (.78, .36, .36)), ("heart back end", "small", (.36, .36, .28)), ("heart contact end", "small", (.36, .36, .24)),
-             ("lead x4", "small", (.34, .08, .08)), ("nose cover", "small", (2*math.sqrt(LIP**2-.15**2), .15, .03)),
+             ("lead x4", "small", (.34, .08, .08)), ("nose cover", "small", (.40, .15, .03)),
              ("front lifting pad x2", "small", (.20, PAD_W, .05)), ("bolt x18", "small", (.06, .03, .03))]
     print("SHELVES")
     for name, size, d in parts:
@@ -374,7 +374,7 @@ def main():
     rims = (158, 202, 248, 292); print("  rear ring bolts that meet a shell rim already there: %d of %d; the other 4 join the quarters" % (sum(bottom()(polar(.36, a, Z1-.015)) or far()(polar(.36, a, Z1-.015)) for a in rims), len(rims)))
     rows += [("rear ring bolt %d deg" % a, polar(r, a, SEAT+.01), (0, 0, 1), [bottom(), far(), rear()]) for r, g in ((.36, rims), (.33, (45, 135, 225, 315))) for a in g]
     rows += [("lead plug on coil z %.2f" % z, polar(.335, 45, z), out(45), base) for z in COILS]
-    rows.append(("nose cover slot", (AX+.2, AY+.17, Z0-.015), (.5, .6, -.6), base))
+    rows.append(("nose cover slot", (AX+.18, AY+.17, Z0-.015), (.5, .6, -.6), base))
     rows += [("door hinge, %s" % n, (HX+.05, AY+s*.09, HZ+.03), (.7, 0, .7), base) for n, s in (("upper", 1), ("lower", -1))]
     rows += [("near panel bolt z %.2f" % z, polar(R+.01, -25, z), out(-25), shut[:-1]) for z in (12.70, 13.23, 13.76)]
     rows += [("front pad bolt %s into the %s" % (("east", "west")[w], "lid" if k > 0 else "panel"), polar(PAD_R+.01, 180-SEAM_TOP-k if w else SEAM_TOP+k, z), out(180-SEAM_TOP-k if w else SEAM_TOP+k), shut) for w in (0, 1) for z, k in ((12.79, 4.5), (12.91, -4.5))]
