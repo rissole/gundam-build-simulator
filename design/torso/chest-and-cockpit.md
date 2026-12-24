@@ -15,9 +15,12 @@ frame. The structural frame, cockpit, dock, shoulders and waist joint below are 
 14.0 and 16.4 in this page come from an older gantry plan; the built gantry uses
 [ropes](upper-body-interfaces.md#what-the-workshop-and-gantry-must-allow).
 
-**Proposed, waiting for the user's yes:** [how the chest is built](chest/direction.md). If accepted it changes this page: a lift in the
-workshop floor replaces the heavy module rig, the cockpit latches onto its mounts without bolts, each tie end takes one bolt, and the
-armour is fitted before the chest flies instead of on the robot.
+**Proposed, waiting for the user's yes:** [how the chest is built](chest/direction.md). Until then the older build below stands. If accepted, it changes this page:
+
+- A lift in the workshop floor replaces the heavy module rig; the cockpit rolls in on its own wheels, not a dolly.
+- The cockpit latches onto its mounts without bolts. Each tie end takes one bolt: four in all, not eight.
+- The armour is fitted before the chest flies, so the prepared chest is 5.98 × 3.80 × 4.32 m.
+- Four posts through the top replace the side lifting shoes and their handles.
 
 ## Confirmed design
 
@@ -73,7 +76,7 @@ The capsule's enclosure datum is `(0, +0.225, 13.65)`. Start 2.40 m forward and 
 
 Four replaceable isolation cartridges sit on the side-frame receiving ledges at `(±0.82, −0.30, 12.57)` and `(±0.82, +0.70, 12.57)`. Each has a nominal 0.16 × 0.16 plan envelope and captured upper/lower stops. Capsule ears extend X±0.70..0.92 in the Z12.50..12.72 band. Hard guide shoes carry insertion loads; lower the capsule the final 0.05 m onto the isolators before fitting its four downward M20 retaining bolts with 4 mm washers. Captive threaded inner sleeves belong to the isolators. Reserve bolt/head targets at the four cartridge centres near Z12.72 and R0.07 vertical tool cylinders to Z13.05, accessible from the open side bays. Keep these cylinders and the capsule's side ledges outside its main X±0.70 body. The cartridges' captive stops provide handling retention; detailed dynamic ratings remain engineering work.
 
-The two removable front ties occupy Y+1.05..+1.12, running from `(±1.15, *, 12.45)` up to the front rail at `(±0.64, *, 15.04)`. The rail is Y+0.96..+1.12, Z14.96..15.12, which clears the front lifting shoes. They lie forward of the installed capsule front Y+1.00 and outside the central hatch opening. Each end uses two forward-access M24 bolts; eight tie bolts in total enter along −Y from the exposed Y+1.12 face. Reserve a 0.20 m forward tool withdrawal space. Refit and retain both ties after capsule mounting; they complete frame triangulation for transport. Do not replace them with a central bar across the pilot opening.
+The two removable front ties occupy Y+1.05..+1.12, running from `(±1.15, *, 12.45)` up to the front rail at `(±0.64, *, 15.04)`. The rail is Y+0.96..+1.12, Z14.96..15.12, 0.11 over the cockpit's way in. They lie forward of the installed capsule front Y+1.00 and outside the central hatch opening. Each end uses two forward-access M24 bolts; eight tie bolts in total enter along −Y from the exposed Y+1.12 face. Reserve a 0.20 m forward tool withdrawal space. Refit and retain both ties after capsule mounting; they complete frame triangulation for transport. Do not replace them with a central bar across the pilot opening.
 
 Capsule service connectors face outward on each side near `(±0.70, +0.20, 13.10)`. Flexible service loops remain in X±(0.72..0.98), Y−0.10..+0.45, Z12.85..13.35, with isolation slack and disconnects reachable through side covers. Keep them clear of isolation tools, lower waist bolt pockets, core rails and front ties. Disconnect these services, reacquire dolly support, remove the front armor/ties and release the four mount bolts before withdrawing a capsule. Capsule removal is not intended through the pilot hatch or while suspended from the chest crane rig.
 
@@ -102,7 +105,7 @@ The chest carries a **backpack frame**: two upright rails X±(0.76..1.00), Y−1
 - Nothing on the chest reaches behind Y−1.20 below Z12.60. The former latch roots there are gone, and the waist windows stay clear.
 - Nothing joins the rails behind Y−1.12 inside |X|0.70: the core's lifting line rises there.
 - The prepared chest ends at the pad faces, Y−1.46.
-- No back vents (user, 2026-12-25). Two plain back plates stay each side of the backpack, |X| 1.04..2.40, Y−1.50..−1.40, Z12.60..15.20; they stop short of the pads. The middle, between the rails, stays open for the core and is covered with the backpack. Rear lower closures follow waist retention and core installation; upper rear closures follow backpack services and support.
+- No back vents (user, 2026-12-25). Two plain back plates stay each side of the backpack, |X| 1.04..2.40, Z12.60..15.20, on the settled side view (Y−1.50, leaning forward above Z14.50); they stop short of the pads and don't cover the core's way in, so they can go on before it. The middle, between the rails, stays open for the core and is covered with the backpack. Lower rear closures and the middle cover follow waist retention, the core and the backpack's services.
 
 The settled shoulder root tongues sit against the front of the crossmember beam's rear half-lap as specified above. On each side, four rear-inserted M24 root bolts enter along +Y from the Y−1.12 face at |X|1.57/1.66 crossed with Z14.27/14.53. Reserve 0.30 m of rear tool/insertion space, through Y−1.42, with frame and services absent from those axes. The torso also supplies the shoulder's fixed descending spine/C-bridge within each side |X|1.81..2.67, Y−0.53..+0.51, Z13.50..14.46; its bore and work ports must remain clear for arm entry and ring fastening. Drives and their moving lugs are completed at the arm/gantry stages specified by that owner. The [shoulder specification](../arms/shoulder-and-upper-arm.md) governs socket entry, ring retention, actuation/services and hardware allocation; keep those work faces open until the connection is complete and pauldrons are fitted. The structural side frame ends at |X|1.70: the shoulder bay outboard of it stays empty for the pauldron's travel, except for the root, bracket, drives and arm harness.
 
