@@ -132,6 +132,7 @@ func run() -> void:
 	commands["orientation"] = preload("res://scripts/orientation_room.gd").MANUAL_COMMANDS
 	commands["foot_jig"] = preload("res://scripts/foot_jig.gd").MANUAL_COMMANDS
 	commands["joint_restraints"] = preload("res://scripts/passive_joint_restraints.gd").command_ids(layout.restraints)
+	commands["knee_ram"] = preload("res://scripts/knee_ram.gd").command_ids()
 	var shoulder_commands = preload("res://scripts/shoulder_support.gd").MANUAL_COMMANDS
 	commands["left_shoulder"] = shoulder_commands
 	commands["right_shoulder"] = shoulder_commands
