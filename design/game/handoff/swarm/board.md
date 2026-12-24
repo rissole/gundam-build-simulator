@@ -31,4 +31,6 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 - **`models/`:** M1 only. L1 reads the committed GLBs. M1 leaves the calf stays unchanged and
   touches nothing in `game/`; its new GLBs enter the game with L3, L4 and L6a.
 - **Document-only branches aren't pushed** for tests; they queue behind the game branches.
-- **Astra sandbox off** is approved for leg models only. Not yet asked for torso, arms, head.
+- **Astra sandbox off** is approved for all models (user, 2026-12-24): legs, core, torso, arms, head.
+  Limits as told to the user: the coordinator launches, one job at a time, own worktree, writes only
+  to its models folder, reviewed before main.
