@@ -113,7 +113,6 @@ var jog_rate: float = 1.0
 ## since loading), and whether the seated leg is being taken off its hip.
 var tower_run: int = 0
 var taking_off := false
-var _was_retained := false
 var ghost: Node3D
 var load_geometry = Sweep.RigidGeometry.new()
 
@@ -407,9 +406,11 @@ func kit_error(id: String, direction: int) -> String:
 ## released, or is being taken off. 0 while the seated leg's own work is next.
 func kit_way(id: String) -> int:
 	if _lane_of(id)!=lane:return 0
-	if engaged and _mounted():return -1 if taking_off and retention_state()=="none" else 0
+	if engaged and _mounted():return -1 if taking_off else 0
 	if tilt_deg<=EPS and rise_m<=EPS:return 1
 	if _at_dock():return -1
+	# Let go part way, an empty tower can always go back down.
+	if not _carrying() and (jog.is_empty() or jog_done):return -1
 	if tower_run!=0:return tower_run
 	return 1 if _carrying() else -1
 
@@ -424,7 +425,6 @@ func _tower_kit_error(id: String, direction: int) -> String:
 
 ## What a leg seated in its hip still waits for before its tower may move.
 func _seated_next() -> String:
-	if taking_off:return "Remove hip retention first."
 	return "Release the leg clamps first." if retention_state()=="complete" else "Fit the hip retention and lock pins first."
 
 ## What the tower must do before the leg cart can leave it.
@@ -1014,7 +1014,7 @@ func _service_tick(delta: float) -> void:
 		release=service_goal;service_goal=-1.0
 		# Released at the dock, the hip carries the leg; the strongback stays.
 		if release==5 and _mounted():engaged=false;taking_off=false
-		elif release==0 and not engaged and _mounted() and _at_dock():engaged=true;taking_off=true
+		elif release==0 and not engaged and _mounted() and _at_dock():engaged=true
 		_sync_moving();_pose()
 	_refresh();changed.emit()
 
@@ -1249,10 +1249,8 @@ func _refresh() -> void:
 
 func _model_changed() -> void:
 	load_geometry.invalidate()
-	# The last retention part off a docked leg the clamps hold: it is coming off.
-	var retained: bool=engaged and _mounted() and retention_state()!="none"
-	if _was_retained and not retained and engaged and _mounted():taking_off=true
-	_was_retained=retained
+	# Hip work fitted again: the leg is staying after all.
+	if taking_off and retention_state()!="none":taking_off=false
 	_refresh()
 
 ## Explicit articulation of the carried leg (braces) invalidates cached copies.
@@ -1396,5 +1394,5 @@ func apply(data: Dictionary) -> void:
 	headstock=state.headstock;tail_carriage=state.tail_carriage;tail_quill=state.tail_quill;tail_latched=state.latched
 	gallery_l=state.gallery_l;gallery_r=state.gallery_r
 	jog="";jog_done=false;drag={};table_goal=-1.0;service_goal=-1.0;head_goal=-1.0;tail_plan=[];tail_stroke="";gallery_goal={};quill_goal=-1.0;jog_rate=1.0
-	tower_run=0;taking_off=false;_was_retained=false
+	tower_run=0;taking_off=false
 	blocked_reason="";_sync_moving();_pose()

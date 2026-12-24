@@ -297,6 +297,14 @@ func run() -> void:
 		if parent=="pelvis" and installs.parent!="pelvis":installs.count+=1
 		installs.parent=parent)
 	expect(rail.kit_way("tower_left")==1 and rail.kit_verb("tower_left")=="Raise" and rail.kit_way("tower_right")==0,"the left dock button raises the leg; the right one waits")
+	# The mobile platform over the lane: the button cannot send the leg back.
+	var platform=WorkshopEquipment.new();platform.equipment_id="mobile_platform";game.add_child(platform)
+	var parked=StaticBody3D.new();parked.collision_layer=PhysicsLayers.WORLD;platform.add_child(parked)
+	var parked_shape=CollisionShape3D.new();parked_shape.shape=BoxShape3D.new();parked_shape.shape.size=Vector3(6,.5,3);parked.add_child(parked_shape)
+	parked.global_position=Vector3(spec.lanes.left,5,float(spec.bay_z)-1.5);await frames(2)
+	hold("rise+_left",300)
+	expect(rail.blocked_reason=="Move the mobile platform clear." and rail.tilt_deg<90,"the mobile platform in the tower's way is named, with the step that frees it: %s at %.1f"%[rail.blocked_reason,rail.tilt_deg])
+	rail.set_jog("");platform.free();await frames(2);jog("rise-")
 	rail.set_jog("rise+_left")
 	var tilt_first=true;var samples=0
 	for step in range(800):
@@ -315,12 +323,30 @@ func run() -> void:
 	expect(installs.count==1 and game.model.assemblies.left_leg.parent=="pelvis","the second hold installs exactly once")
 	expect(rail.kit_way("tower_left")==0 and rail.kit_error("tower_left",0)=="Fit the hip retention and lock pins first.","seated, the dock button waits for the retention: "+rail.kit_error("tower_left",0))
 	refusal("clamps","hip retention","RELEASE needs complete retention")
-	game.model.items.ring1.owner="pelvis";game.model.items.ring1.slot="ring";game.model.set_item_location("ring1","installed");game.model.assemblies.pelvis.slots.ring="ring1"
-	game.model.assemblies.pelvis.history.append({"slot":"ring"})
-	pins.locked=true
+	var where: String=game.model.items.ring1.location
+	var ring=func(on: bool) -> void:
+		game.model.items.ring1.owner="pelvis" if on else "";game.model.items.ring1.slot="ring" if on else ""
+		game.model.set_item_location("ring1","installed" if on else where);game.model.assemblies.pelvis.slots.ring="ring1" if on else ""
+		if on:game.model.assemblies.pelvis.history.append({"slot":"ring"})
+		else:game.model.assemblies.pelvis.history.pop_back()
+		game.model.changed.emit();rail._model_changed()
+	# A retention part fitted and taken back leaves the leg seated: only Z on
+	# the leg itself starts it down.
+	ring.call(true);ring.call(false)
+	expect(rail.retention_state()=="none" and rail.kit_way("tower_left")==0 and rail.kit_verb("tower_left")!="Lower" and rail.kit_error("tower_left",0)=="Fit the hip retention and lock pins first.","a ring fitted and taken back does not offer to lower the leg: %d %s"%[rail.kit_way("tower_left"),rail.kit_error("tower_left",0)])
+	expect(rail.undo("pelvis").handled and rail.kit_way("tower_left")==-1 and rail.kit_verb("tower_left")=="Lower","Z on the leg does")
+	pins.locked=true;ring.call(true)
+	expect(rail.kit_error("tower_left",0)=="Release the leg clamps first." and rail.kit_error("cart",-1)=="Release the leg clamps first.","refitted instead, button and cart both name the clamps: %s / %s"%[rail.kit_error("tower_left",0),rail.kit_error("cart",-1)])
 	expect(rail.kit_error("tower_left",0)=="Release the leg clamps first.","retained, it waits for the clamps: "+rail.kit_error("tower_left",0))
 	clamps();expect(rail.release==5 and not rail.engaged,"RELEASE at the dock leaves the holder empty")
 	expect(rail.kit_way("tower_left")==-1 and rail.kit_verb("tower_left")=="Lower","released, it lowers the empty tower")
+	# The empty tower started back up and let go can always go down again.
+	jog("rise-");expect(rail.kit_verb("tower_left")=="Raise","lowered, the empty tower can go back up to its leg")
+	rail.set_jog("rise+");tick(3)
+	expect(rail.tilt_deg>0 and rail.kit_verb("tower_left")=="Raise","in hand, going up, the button still says Raise")
+	rail.set_jog("")
+	expect(rail.kit_error("cart",-1)=="Lower the tower first." and rail.kit_way("tower_left")==-1 and rail.kit_verb("tower_left")=="Lower","let go part way, the button offers the way down that the cart asks for: %d %s"%[rail.kit_way("tower_left"),rail.kit_error("cart",-1)])
+	jog("rise-");jog("rise+")
 	access.opened=false
 	# The empty holder's moves still show a target: its strongback at the stop.
 	for command in ["lower","travel:home","table:build"]:

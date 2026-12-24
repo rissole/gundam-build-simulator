@@ -166,7 +166,7 @@ step (`RIDE` in the panel script: stand on it, hold E on the bar, W and S drive 
 2 m/s; both the right walkway and that lane's own must be stowed, and the rider is
 swept with the cart); one held **dock button** on each **bay tower** (up to 0.10 m
 short of the hip, a second press seats the leg; the same button lowers the empty
-tower, or the leg once Z or the last retention part off marks it as coming off);
+tower, or the leg once Z on it marks it as coming off);
 and the **leg clamps** levers. The empty holder only moves released (struts folded). The foot rig's **Next**
 runs to the seat and **Back** to dispatch in one tap (**Stop** halts either). At
 the seat, **Back** withdraws it from the pallet and carries on home (foot T05);

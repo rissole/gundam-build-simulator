@@ -398,10 +398,10 @@ manual-objective ghosts, lower-front queries and occupancy, and v3 at-rest saves
 are covered. The save fixture observes every registry motion transition, including
 an interrupted table trip after a newly completed support stroke; v1/v2 snapshots
 are rejected. `rail_endpoint` checks exact, single-install RISE arrival at 60 Hz.
-`leg_ride_dock` and `leg_ride_dock_right` ride the leg cart the whole lane each way
-and dock the leg by desktop input with nothing supplied between a control's start and
-its end: refusals, a stop, stepping off, saves loaded on the step, the button's two
-holds, lowering, and (left) taking the leg off again.
+`leg_ride_dock` and `leg_ride_dock_right` ride the leg cart out the whole lane and
+dock the leg by desktop input: refusals, boarding at a run, a stop, stepping off, saves
+loaded on the step, the button's two holds, lowering, and (left) taking the leg off
+again. The middles of the long tower strokes and of the ride home are supplied.
 `leg_rig_input` (kit `rig_input_section.gd`) works every leg rig and foot rig
 control through desktop input across the left leg, from the `left_leg_build`
 staged save to the right leg's start (the diagnostic `leg_rig_input_right` does

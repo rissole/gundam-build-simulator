@@ -163,7 +163,9 @@ anything is built), then swap them in, then the full leg build.
     lever: set it to …" → "Left walkway lever: …" / "Right walkway lever: …". New refusals:
     "Step onto the leg cart first."; "Stow the right walkway first." on the left lane too;
     "Seat the leg in the hip first."; "Lower the tower first."; "Release the leg clamps
-    first."; "Lower the tower to take off the left leg." (Z on a seated leg). Cut: "Lower the
+    first."; "Lower the tower to take off the left leg." (Z on a seated leg). When the mobile
+    platform stops a tower: "The leg rail hits the mobile platform. Send it back." → "Move the
+    mobile platform clear." Cut: "Lower the
     tower instead.", "Raise the tower instead.".
   - The left leg's docking page has one more row, "Right walkway lever: set it to STOW". It
     shows only if that walkway is out.

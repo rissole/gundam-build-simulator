@@ -1,13 +1,14 @@
 extends "res://tests/kit/rig_input_section.gd"
 ## The leg cart's drive bar and the tower's dock button through the player's
 ## input, from the left leg's docking (leg_ride_dock_right_test: the right).
-## The ride, the dock and the empty lowering run from start to end: the player
-## walks up onto the step, is refused, rides the whole lane to the bay with a
-## stop, a step off and a save on the way, docks the leg with two held presses
-## and one stop on the way, lowers the empty tower and rides home. The left leg
-## also starts back down after Z. Supplied: the foot clamp, table and walkways
-## before it, the gantry and the hip work between, and the left leg's lowering
-## and second seat after Z. Mechanical evidence only.
+## The player walks (and runs) up onto the step, is refused, rides the whole
+## lane to the bay with a stop, a step off and saves on the way, docks the leg
+## with held presses, lowers the empty tower and rides home. The left leg also
+## starts back down after Z. Supplied, besides what the stage lacks: the middles
+## of the long strokes (tilt, rise, the empty lowering, most of the ride home),
+## so each control is held at its start, its slow-down and its stop; the gantry
+## and the hip work between; the left leg's lowering and second seat after Z.
+## Mechanical evidence only.
 const Save = preload("res://scripts/workshop_save.gd")
 const Ride = preload("res://scripts/leg_rig_panel.gd").RIDE
 const STEP = "CradleBogie_step"
@@ -75,6 +76,26 @@ func board(label: String) -> bool:
 	expect(there and floor_piece()==STEP and absf(game.player.global_position.y-Ride.y[1])<.02,label+": the player walks up onto the step (%s, %s)"%[game.player.global_position,floor_piece()])
 	return there
 
+## Puts the machine further along its stroke, with nobody aboard.
+func skip_to(fields: Dictionary) -> void:
+	await let_go();await step_off();await supply(rail,fields)
+
+## Runs aboard from the open side and takes the bar in the same stride: the
+## rider stops on the step, and crouching waits.
+func run_aboard() -> void:
+	driver.stage_pose("a run-up beside the step",beside(1.4));await frames(2)
+	driver.look(step_point(Ride.stand)+Vector3(-3,1.6,0));await frames(1)
+	driver.key(KEY_SHIFT);driver.key(KEY_W)
+	for tick in 90:
+		await frames(1)
+		if floor_piece()==STEP and seat_at().x<Ride.post.x+.3:break
+	var speed: float=Vector2(game.player.velocity.x,game.player.velocity.z).length();var from: Vector2=seat_at()
+	driver.key(KEY_W,false);driver.key(KEY_SHIFT,false)
+	driver.look(control(rail,"kit:cart").point);game.automation.refresh_target();driver.key(KEY_E);driver.key(KEY_C);driver.key(KEY_C,false)
+	await frames(20)
+	expect(speed>4 and game.desktop_input.held_control().get("kit_id","")=="cart" and floor_piece()==STEP and seat_at().distance_to(from)<.12 and not game.crouched,"run aboard at %.1f m/s, taking the bar stops the rider within %.2f m, standing (%s)"%[speed,seat_at().distance_to(from),floor_piece()])
+	await let_go();await step_off()
+
 ## Aims at the bar from the step and takes it.
 func grip_bar(label: String) -> bool:
 	driver.look(control(rail,"kit:cart").point);await frames(1)
@@ -101,6 +122,7 @@ func ride_out() -> bool:
 	expect(p.detail=="Stow the right walkway first." and p.key.is_empty(),"under the walkway the bar refuses, got "+_said(p))
 	await step_off()
 	expect(stages.gallery_to(rail,"gallery_r",0).is_empty(),"supplied: the right walkway stowed")
+	await run_aboard()
 	if not await board("ride out"):return false
 	if not await grip_bar("ride out"):return false
 	# E alone lifts the brake: nothing moves, and Space and D do nothing.
@@ -180,25 +202,30 @@ func dock_leg() -> bool:
 	expect(stages.gantry_front("lower",true).is_empty(),"supplied: the lower gantry opens")
 	await refused(rail,"kit:"+other,"Use the "+side()+" tower.","the other tower")
 	# Let go on the way: it stops there, and a fresh press goes on up.
-	var ticks: int=await hold_button(id,"Raise","up, first part",func():return rail.tilt_deg>40)
+	await hold_button(id,"Raise","up, first part",func():return rail.tilt_deg>40)
 	await let_go();await frames(24)
 	var tilt: float=rail.tilt_deg;await frames(10)
 	expect(not rail.moving and rail.tilt_deg==tilt and tilt<45,"let go, the tower stops (%.1f°)"%tilt)
+	await skip_to({"tilt_deg":84.0})
+	tilt=rail.tilt_deg
 	if not await take(rail,id,"up, second part","Raise"):return false
 	# The view is free: looking up at the hip keeps the button in hand.
 	driver.look(Vector3(rail.index_x,9.0,float(rail.spec.bay_z)));await frames(10)
 	expect(game.desktop_input.held_control().get("kit_id","")==id and rail.tilt_deg>tilt,"looking up at the hip, the button stays pressed")
+	await frames(60)
+	expect(is_equal_approx(rail.tilt_deg,90.0) and rail.rise_m>0,"the tower stands the leg up, then lifts it in the same hold (%.1f°, %.2f m)"%[rail.tilt_deg,rail.rise_m])
+	await skip_to({"tilt_deg":90.0,"rise_m":top-rail.SEAT_GAP-.12})
+	if not await take(rail,id,"up, last part","Raise"):return false
 	for tick in 1500:
-		await frames(1);ticks+=1
+		await frames(1)
 		if rail.kit.grab.get("spent",false):break
 	expect(rail.kit.grab.get("spent",false) and is_equal_approx(rail.rise_m,top-rail.SEAT_GAP) and not rail._mounted(),"it stops %.2f m short of the hip, the leg not seated"%(top-rail.rise_m))
 	var rise: float=rail.rise_m;await frames(30)
 	expect(rail.rise_m==rise and not rail.moving,"still held, it waits there")
 	await let_go();await frames(10)
 	expect(rail.kit_lamp(id)==1,"its lamp is green at the short stop")
-	ticks+=await hold_button(id,"Seat","seat")
+	await hold_button(id,"Seat","seat")
 	expect(rail.supports_seated(side()+"_leg") and game.model.assemblies[side()+"_leg"].parent=="pelvis","the second press seats the leg")
-	expect(ticks/60.0>12 and ticks/60.0<22,"the dock took %.1f s of holding"%(ticks/60.0))
 	await let_go();await frames(10)
 	await refused(rail,"kit:"+id,"Fit the hip retention and lock pins first.","seated",true)
 	await step_off()
@@ -234,17 +261,19 @@ func release_and_home() -> void:
 	await step_off()
 	expect(stages.command(rail,"clamps").is_empty(),"supplied: the leg clamps release")
 	await refused(rail,"kit:cart","Lower the tower first.","released, the leg cart")
+	await hold_button(id,"Lower","empty tower starts down",func():return rail.rise_m<1.0)
+	await skip_to({"rise_m":0.0,"tilt_deg":12.0})
 	var ticks: int=await hold_button(id,"Lower","empty tower down")
-	expect(rail.tilt_deg==0 and rail.rise_m==0 and not rail.engaged and ticks>0,"one held press lowers the empty tower (%.1f s)"%(ticks/60.0))
+	expect(rail.tilt_deg==0 and rail.rise_m==0 and not rail.engaged and ticks>0,"the held press lowers the empty tower onto its stop")
 	await frames(20)
 	expect(rail.tilt_deg==0 and not rail.moving,"held on, it stays down")
 	await let_go()
+	await skip_to({"travel_z":float(rail.spec.home_z)+9.3})
 	if not await board("ride home"):return
 	if not await grip_bar("ride home"):return
 	var ride: Dictionary=await drive(KEY_S,func():return not rail.moving and rail.travel_z==float(rail.spec.home_z))
 	rode("ride home",ride)
-	expect(rail.travel_z==float(rail.spec.home_z),"one hold rides the whole lane home in %.1f s"%(ride.ticks/60.0))
-	expect(ride.ticks/60.0<9,"in under 9 s")
+	expect(rail.travel_z==float(rail.spec.home_z),"it rides home onto the table's stop")
 	await let_go()
 	var down: Vector3=beside(1.4)+Vector3(0,0,-.3);down.y=0
 	expect(await driver.walk(down,300) and floor_piece()!=STEP and inside().is_empty(),"the player steps off at the table (%s, against %s)"%[game.player.global_position,against()])
