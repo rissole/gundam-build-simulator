@@ -18,7 +18,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | P1 power core: concept sheets | Look | accepted with listed errors; on the user's page | `87ef52ff` | the user |
 | P2 power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
-| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | plan done (`L3-plan.md`); slice 1 running with the four bolts every option keeps. The cradle's eight bolts can't be seen properly from the walkways: roll 120 shows all eight face-on, and `swarm/L3m` is measuring what that really costs, and side bolts, before the user is asked. Nothing merges before their answer | `a8d8f3f9` | the user: cradle bolts |
+| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | plan done (`L3-plan.md`); slice 1 running with the four bolts every option keeps. [Bolting measured](L3-bolts.md): walkways LOW, stop at roll 78, all eight bolts from the right walkway, a landing catch on the model. Asked the user on the artifact "Engine cradle bolts" (one yes/no, 2026-12-25). Nothing merges before their answer | `a8d8f3f9` | the user: cradle bolts |
 | L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs the storage choice |
 
 ## Slots on this Mac
