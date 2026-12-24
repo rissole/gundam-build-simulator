@@ -12,7 +12,7 @@ rules stay in [language.md](language.md).
 | Lifting or lowering a load | Hand chain | **Accepted** |
 | Driving a machine along the floor | Ride board | **Built** (2026-12-24) for the leg cart |
 | Raising a leg into the hip | Dock button | **Built** (2026-12-24), held all the way |
-| Driving an axle home | Ram | **Built** (2026-12-24) for both knee axles; reuse on the arm joints |
+| Driving an axle home | Ram | **Built** (2026-12-24) for both knee axles. Played and not liked: not weighty, controls unintuitive. Stays for now, rework in a later pass; don't reuse it on the arm joints until then |
 | Letting go of something sprung | Kick latch | **Dropped** in round two |
 | Throwing a row of latches | Clatter bar | Kit control built (2026-12-24); waits for the shin cable clamps |
 | Sliding the table between lanes | Selector lever | Unchanged |
@@ -199,6 +199,8 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
   sound. Throwing the handle back on the way turns them round.
 
 ### Ram: knee axle
+
+- **Needs a later pass (user, 2026-12-24):** "doesnt feel weighty, and the controls are unintuitive".
 
 - Swinging ram on a frame. Hold E to take the bar, hold S to draw it back, release S to swing.
   Three swings seat the axle, each ringing higher. Its nose is soft bronze.

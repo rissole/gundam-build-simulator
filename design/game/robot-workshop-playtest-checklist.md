@@ -190,6 +190,12 @@ No wording changed. Checked headlessly; not seen in play.
 
 ## Knee ram — 2026-12-24
 
+**Played 2026-12-24: the user doesn't like the ram.** It stays as it is for now;
+rework it in a later pass, not before the rest of the leg is in.
+
+- [ ] It doesn't feel weighty.
+- [ ] The controls are unintuitive (hold E to take the bar, hold S to draw back, let go of S to swing).
+
 Not played by a person yet. To judge in play:
 
 - [ ] Does the ram feel heavy, and do three swings feel right? Is a weak swing plainly weaker?
