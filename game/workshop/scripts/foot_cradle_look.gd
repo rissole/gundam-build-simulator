@@ -2,13 +2,13 @@ extends "res://scripts/rig_builder.gd"
 ## The Foot cradle's structure and look (design/game/rig-redesign/foot.md,
 ## "Foot jig" table; language Part B): the roll head column on its base plate,
 ## the head carriage on guide rails with the slewing ring, the yoke with its
-## hinge tube and horns, the clamp beams that tip up about that tube on two
-## rams, their haunch and rail, the rear jaw bars, the toe carriage, the lead
-## screw, the core prop, the pit plate with its nosing and the kit table.
-## Drawn from the foot_jig layout data with rig_builder.gd, one mesh per
+## hinge tube and horns, the clamp beams that spring up about that tube on two
+## spring struts, their haunch and rail, the rear jaw bars, the toe carriage,
+## the lead screw, the core prop, the pit plate with its nosing and the kit
+## table. Drawn from the foot_jig layout data with rig_builder.gd, one mesh per
 ## group that moves as one (the fixed frame, the ring's rotor with the yoke,
 ## the beam frame, each rear jaw bar, the toe carriage, the core prop, each
-## ram's barrel and rod). Every piece
+## strut's body, rod and coil). Every piece
 ## names what carries it, so rig_support_chain_test walks each chain to the
 ## floor, and records its box, so foot_rig_test reads every piece of the roll
 ## frame against the foot and the sole pallet. Standard fittings (the slewing
@@ -22,18 +22,25 @@ const HOSE := .0125
 const PROP_LEAD := .08
 ## Hazard stripes this long on a band's edge are 100 mm wide (language B2).
 const BAND := .1414
-## The hinge tube the clamp beams tip about, and each ram's two pins from its
-## line (up, toward the heel): the barrel's base pin on the beam's tail and
-## the rod's eye on the yoke's horn. The tail swings from behind the hinge to
-## under it, 38 degrees short of the line through the horn pin, so the ram
-## pushes all the way up. The kit cylinder is slimmed and stretched to that
-## travel (bore, bore, length): 0.715 m between pins down, 0.972 m up.
+## The hinge tube the clamp beams tip about, and each spring strut's two pins
+## from its line (up, toward the heel): the body's base pin on the beam's tail
+## and the rod's eye on the yoke's horn. The tail swings from behind the hinge
+## to under it, 38 degrees short of the line through the horn pin, so the
+## spring pushes all the way up: 0.715 m between pins down, 0.972 m up. The
+## base pin sits in the kit cylinder's clevis, slimmed (bore, bore, length).
 const HINGE_TUBE := .042
 ## How far up the horn plate its bracing fin reaches from the hinge tube.
 const HORN_BRACE := .55
 const RAM_TAIL := Vector2(.085,-.17)
 const RAM_HORN := Vector2(.80,-.15)
 const RAM_SCALE := Vector3(.72,.72,1.076)
+## A spring strut along its line, metres from the base pin (`low` seat, body
+## `body` long) and from the rod's eye (`high` seat, rod `rod` long): a damper
+## 42 mm across inside a coil of 16 mm bar, 86 mm over all, so it stands
+## inside the kit cylinder's place beside the horn plate. The coil is drawn
+## `free` long, eight working turns, and squeezed or stretched between the
+## seats: 0.50 m with the beams down, 0.76 m up.
+const STRUT := {"low":.10,"high":.09,"plate":.012,"body":.47,"rod":.60,"free":.63,"radius":.035,"wire":.008,"turns":8.0}
 
 # Shared dimensions (world unless noted; "local" is the beam frame, whose
 # origin is the roll pivot).
@@ -69,7 +76,7 @@ func build(jig: Node3D) -> void:
 	_yoke(jig)
 	finish()
 	_beam_frame(jig)
-	_rams(jig)
+	_struts(jig)
 	_jaw_bars(jig)
 	_toe_carriage(jig)
 	_prop(jig)
@@ -219,12 +226,12 @@ func _kit_table() -> void:
 ## What rolls with the rotor but does not tip: a tapered web bolted to the hub
 ## plate with a cap plate, and through its foot the hinge tube the clamp beams
 ## turn on (a wing gusset each side). At each end of the tube a horn plate
-## stands up to the pin of that side's ram, a gusset at its foot; inside each
-## beam a stop arm reaches back over the beam's tail, a rubber pad under it:
-## the beams bear up on those pads when they are down. The rams' lines come
-## through the ring's bore to a union on the hub and down the web into the
-## tube.
-## The west horn and ram stand 1.10 m out, outside the toe clamp's open
+## stands up to the pin of that side's spring strut, a gusset at its foot;
+## inside each beam a stop arm reaches back over the beam's tail, a rubber pad
+## under it: the beams bear up on those pads when they are down. The struts'
+## dampers draw the beams back down: their lines come through the ring's bore
+## to a union on the hub and down the web into the tube.
+## The west horn and strut stand 1.10 m out, outside the toe clamp's open
 ## handle, which swings past them when the beams tip. The east ones stand at
 ## 0.94 m: in a roll that end swings under the axis, 73 mm over the floor.
 func _yoke(jig: Node3D) -> void:
@@ -247,12 +254,12 @@ func _yoke(jig: Node3D) -> void:
 		var name := "w" if side < 0 else "e"
 		var ram_x: float = ram_w if side < 0 else ram_e
 		prism("yoke_wing_"+name,PackedVector2Array([Vector2(side*.25,-.205),Vector2(side*.52,h.y+.04),Vector2(side*.43,h.y-.05)]),Transform3D(Basis.IDENTITY,Vector3(0,0,h.z)),.016,"moving","yoke_web")
-		# The horn: a 30 mm plate outside the ram, from a boss round the tube up to the pin.
+		# The horn: a 30 mm plate outside the strut, from a boss round the tube up to the pin.
 		prism("horn_"+name,PackedVector2Array([Vector2(h.z-.07,h.y-.03),Vector2(h.z+.03,h.y-.06),Vector2(h.z+.07,h.y+.02),Vector2(horn_pin.z+.055,horn_pin.y+.03),
 			Vector2(horn_pin.z,horn_pin.y+.06),Vector2(horn_pin.z-.055,horn_pin.y+.02),Vector2(horn_pin.z-.05,horn_pin.y-.04)]),
 			Transform3D(across,Vector3(side*(ram_x+.0625),0,0)),.025,"moving","hinge_tube")
 		# The plate stands 0.9 m off the tube: a fin braces its inner face to
-		# the tube, in the one strip the ram and the tipping frame leave free.
+		# the tube, in the one strip the strut and the tipping frame leave free.
 		gusset("horn_gusset_"+name,Vector3(side*(ram_x+.05),h.y+HINGE_TUBE-.004,h.z),Vector3(-side,0,0),Vector3.UP,.10,HORN_BRACE,.012,"moving","hinge_tube")
 		tube("horn_boss_"+name,Vector3(side*(ram_x+.05),horn_pin.y,horn_pin.z),Vector3(side*(ram_x+.02),horn_pin.y,horn_pin.z),.035,"moving","horn_"+name,10)
 		tube("horn_pin_"+name,Vector3(side*(ram_x+.085),horn_pin.y,horn_pin.z),Vector3(side*(ram_x-.04),horn_pin.y,horn_pin.z),.016,"metal","horn_"+name,10)
@@ -260,38 +267,62 @@ func _yoke(jig: Node3D) -> void:
 		prism("tail_stop_"+name,PackedVector2Array([Vector2(h.z-.24,beam_top+.01),Vector2(h.z-.16,beam_top+.01),Vector2(h.z+.03,h.y-.02),Vector2(h.z+.03,h.y+.02),
 			Vector2(h.z,h.y+.045),Vector2(h.z-.24,beam_top+.09)]),Transform3D(across,Vector3(side*float(b.x),0,0)),.02,"moving","hinge_tube")
 		block_span("tail_pad_"+name,Vector3(side*(float(b.x)-.03),beam_top,h.z-.24),Vector3(side*(float(b.x)+.03),beam_top+.01,h.z-.16),"pad","tail_stop_"+name)
-	# The rams' lines: a union on the hub's centre, where the roll only twists
-	# them, then down the web's face into the hinge tube, which feeds both
-	# rams' swivel collars. They lie 15 mm behind the clamp rods' arc.
+	# The dampers' lines: a union on the hub's centre, where the roll only
+	# twists them, then down the web's face into the hinge tube, which feeds
+	# both struts' swivel collars. They lie 15 mm behind the clamp rods' arc.
 	tube("beams_union",Vector3(0,0,r+.03),Vector3(0,0,r+.085),.04,"metal","yoke_hub",12)
 	for k in 2:
 		var x: float = -.02+.04*k
 		polyline("beams_line%d"%k,[Vector3(x,-.03,r+.045),Vector3(x,-.16,r+.045),Vector3(x,-.16,r+.13+HOSE),Vector3(x,h.y+.03,r+.13+HOSE)],HOSE,"pad","hinge_tube",2)
 
-## The two rams that tip the beams (rig kit cylinder): each barrel pivots on
-## its base pin on the beam's tail and its rod's eye stays on the yoke's horn
-## pin (foot_jig._pose aims them): two draw calls a side.
-func _rams(jig: Node3D) -> void:
+## The two spring struts that throw the beams up, drawn to the rig kit's
+## measures and paint: a slim damper whose body pivots on the kit clevis on
+## the beam's tail and whose rod's eye stays on the yoke's horn pin, and
+## round it a coil spring between two seats, squeezed while the beams are
+## latched down (foot_jig._pose aims each strut and fits its coil): three
+## draw calls a side.
+func _struts(jig: Node3D) -> void:
 	var h: Vector3 = jig.hinge()
+	var low: float = float(STRUT.low)+float(STRUT.plate);var high: float = float(STRUT.high)+float(STRUT.plate)
+	var seat_r: float = float(STRUT.radius)+float(STRUT.wire)+.003
 	for side: int in [-1,1]:
 		var name := "w" if side < 0 else "e"
 		var ram_x: float = float(spec.beams.ram_x[0 if side < 0 else 1])
-		var root := Node3D.new();root.name = "ClampBeamRam";jig.beams.add_child(root,true)
-		# A ram swings and stretches as the beams tip, so a rigid copy of the
+		var root := Node3D.new();root.name = "ClampBeamStrut";jig.beams.add_child(root,true)
+		# A strut swings and stretches as the beams tip, so a rigid copy of the
 		# beams would stand it out of place: no ghost, outline or pickup surface
 		# (the marker's three readers) takes it.
 		root.set_meta("visual_only",true)
-		# The kit's rod points along -z: turned round, toward the heel.
+		# Its line runs along -z: turned round, toward the heel.
 		root.transform = Transform3D(Basis(Vector3.UP,PI),Vector3(side*ram_x,h.y+RAM_TAIL.x,h.z+RAM_TAIL.y))
 		var aim := Node3D.new();aim.name = "Aim";root.add_child(aim)
-		var barrel := moving_part(aim,"cylinder","Barrel","ram_barrel_"+name,"ram_base_"+name);barrel.scale = RAM_SCALE
-		var rod := moving_part(aim,"cylinder","Rod","ram_rod_"+name,"ram_barrel_"+name);rod.scale = RAM_SCALE
-		jig.rams.append({"aim":aim,"rod":rod,"horn":Vector3(side*ram_x,h.y+RAM_HORN.x,h.z+RAM_HORN.y)})
+		begin(aim,"ClampBeamStrutBody")
+		tube("strut_eye_"+name,Vector3(-.016,0,0),Vector3(.016,0,0),.022,"frame","ram_base_"+name,10)
+		tube("strut_body_"+name,Vector3(0,0,-.015),Vector3(0,0,-float(STRUT.body)),.021,"frame","strut_eye_"+name,12)
+		tube("strut_gland_"+name,Vector3(0,0,-float(STRUT.body)+.03),Vector3(0,0,-float(STRUT.body)-.004),.026,"grip","strut_body_"+name,12)
+		tube("strut_seat_"+name,Vector3(0,0,-float(STRUT.low)),Vector3(0,0,-low),seat_r,"metal","strut_body_"+name,16)
+		finish()
+		var rod := Node3D.new();rod.name = "Rod";aim.add_child(rod)
+		begin(rod,"ClampBeamStrutRod")
+		tube("strut_rod_eye_"+name,Vector3(-.016,0,0),Vector3(.016,0,0),.026,"frame","horn_pin_"+name,10)
+		tube("strut_rod_"+name,Vector3(0,0,.02),Vector3(0,0,float(STRUT.rod)),.011,"chrome","strut_rod_eye_"+name,10)
+		tube("strut_cap_"+name,Vector3(0,0,float(STRUT.high)),Vector3(0,0,high),seat_r,"metal","strut_rod_"+name,16)
+		finish()
+		# The coil stands on the body's seat and reaches the rod's.
+		var coil := MeshInstance3D.new();coil.name = "Coil"
+		coil.mesh = painted(coil_mesh(float(STRUT.free),float(STRUT.radius),float(STRUT.wire),float(STRUT.turns)),"screw")
+		coil.position = Vector3(0,0,-low)
+		coil.set_meta("platform_kit_mesh",true)
+		var across: float = 2*(float(STRUT.radius)+float(STRUT.wire))
+		coil.set_meta("platform_kit_pieces",[{"id":"strut_coil_"+name,"xf":Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(0,0,-float(STRUT.free)/2)),
+			"size":Vector3(across,float(STRUT.free),across),"carried_by":"strut_seat_"+name,"role":"screw","round":true}])
+		aim.add_child(coil)
+		jig.struts.append({"aim":aim,"rod":rod,"coil":coil,"horn":Vector3(side*ram_x,h.y+RAM_HORN.x,h.z+RAM_HORN.y),"seat":low+high,"free":float(STRUT.free)})
 
 # Beam frame -----------------------------------------------------------------
 ## Everything that tips with the beams about the yoke's hinge tube: the cross
 ## member on its hinge lugs, both beams with their haunches and rails, the
-## rams' tail shelves, the STOW stops, the rear jaws' slide plates, the
+## struts' tail shelves, the STOW stops, the rear jaws' slide plates, the
 ## handwheel's gearbox and the lead screw's bearing block, the rear clamp
 ## toggle's bracket, and the rear clamps' linkage: a torque shaft under each
 ## beam and the rods across the cross member through a bell crank.
@@ -319,9 +350,9 @@ func _beam_frame(jig: Node3D) -> void:
 		var name := "w" if side < 0 else "e"
 		for k in 2:
 			prism("hinge_lug_%s%d"%[name,k],lug,Transform3D(Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT),Vector3(side*[.55,.66][k],0,0)),.02,"moving","hinge_tube")
-		# The ram's barrel pivots on a clevis (kit) on a shelf off the beam's
+		# The strut's body pivots on a clevis (kit) on a shelf off the beam's
 		# tail, a web plate under it; a swivel collar on the hinge tube feeds
-		# it through a hose loop that turns with the beams.
+		# its damper through a hose loop that turns with the beams.
 		var ram_x: float = float(b.ram_x[0 if side < 0 else 1])
 		var tail := Vector3(side*ram_x,h.y+RAM_TAIL.x,h.z+RAM_TAIL.y)
 		var seat := tail.y-.10*RAM_SCALE.y

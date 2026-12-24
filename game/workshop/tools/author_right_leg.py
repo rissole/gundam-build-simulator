@@ -102,12 +102,6 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
     # foot's delivery in the right-leg construction chapter.
     from author_sole_pallets import empty_pallet_page
     right_leg["manual"].append(empty_pallet_page())
-    # Both feet have left the Foot cradle once the foot rig is home: its clamp
-    # beams come down for good, out of the crane's way to the arms.
-    for page in right_leg["manual"]:
-        if page["title"]=="Clamp the foot":
-            page["goal"]+=" Then lower the clamp beams."
-            page["objectives"].append(dict(op="operate",machine="foot_jig",command="beams:down"))
     right_foot=reflect_recipe(base["foot"],"Right foot · prepared")
     right_pad=reflect_recipe(base["heel_pad"],"Right heel pad · prepared")
     right_pitch=reflect_recipe(base["pitch_actuator"],"Right pitch actuator · prepared")

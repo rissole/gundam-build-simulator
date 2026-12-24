@@ -245,18 +245,19 @@ func source_error(uid: String = "") -> String:
 	return _crane_beams_error()
 
 ## The crane lands a foot on the foot rig, and lifts a pallet off it, between
-## the Foot cradle's clamp beams: only while they stand up out of the way.
+## the Foot cradle's clamp beams: only while they stand up out of the way. They
+## spring up by themselves, so the reason is the cradle's: what holds them, or
+## the step they wait for.
 func _crane_beams_error() -> String:
 	var jig=game.equipment.get_equipment("foot_jig")
-	return "" if jig==null or jig.beams_stop()=="up" else "Raise the clamp beams first."
+	return "" if jig==null else jig.beams_error(true)
 
 ## A pallet, and the foot on it, is wider than the gap between the clamp
 ## beams: it comes home from the leg rig, and passes between HANDOVER and
 ## TRAVEL, only while they stand up. The bare sole support fits between them.
 func _beams_error() -> String:
 	var jig=game.equipment.get_equipment("foot_jig")
-	if jig==null or jig.beams_stop()=="up":return ""
-	return "Raise the clamp beams first." if carrying() or holds_pallet() else ""
+	return "" if jig==null or not (carrying() or holds_pallet()) else jig.beams_error(true)
 
 ## A crane still attached to the foot it set down holds the carrier at dispatch.
 func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
@@ -568,6 +569,7 @@ func jog_error(action: String) -> String:
 		"lift-":
 			if seat:return _first("Back the foot rig off the pallet first.","drive-") if withdrawal<.5-EPS else ""
 			if path>1+EPS:return _first("Drive the foot rig home first.","drive-")
+			if path>EPS:return _beams_error()
 			if path<=EPS and withdrawal<=EPS and park<1-EPS and carrying():return _end_reason(action)
 		"drive+":
 			if seat:
@@ -585,6 +587,8 @@ func jog_error(action: String) -> String:
 				return _first("Tip the foot rig upright first.","turn-") if withdrawal<=EPS else _clamp_in()
 			if path<1-EPS:return _first("Raise the foot rig first.","lift+")
 			if path>2+EPS:return "Tip the foot upright first."
+			# Home at travel height its load would hang in the clamp beams' way up.
+			if path>1+EPS:return _beams_error()
 		"turn+":
 			if path<2-EPS:return _first("Drive the foot rig to the leg rig first.","drive+")
 			if not seat:return _travel_error()

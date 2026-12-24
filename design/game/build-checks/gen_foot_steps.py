@@ -228,16 +228,14 @@ S = "S10 armour"
 s("R01", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="P04;P05;P06;P07;P08;P09;P10",
   notes="SOLE SUPPORT (B5 sole cradle, parked in the rig base with pallet #1's highest point, its twist-lock heads, at most 0.10 m above the floor) jogs up on RAISE carrying the pallet to HANDOVER. It turns green with all six pads in the pallet's seat pockets (sole datum 0.55 m) and the twist locks shut: each seat's two heads enter that pad's underside slots, and the sole support turns the pallet's two lock shafts and the heads turn 90° and draw down.")
 s("R02", S, "rig", "rig", "engage", tool=SW, access="-", prereq="R01;D07",
-  notes="REAR CLAMPS handle -> open: the jaws open. The foot now sits on the sole support: cradle-to-rig handover.")
-s("R03", S, "rig", "rig", "engage", tool=JOG, access="-", prereq="R02",
-  notes="CLAMP BEAMS lever on the roll head -> UP (lamp): the empty clamp beams tip up on end about the hinge on the roll head's yoke, clearing the shells' approaches and the foot's way up to travel. They come down again once the right foot has left for the leg rig.")
+  notes="REAR CLAMPS handle -> open: the jaws open and let the clamp beams go; they spring up on end about the hinge on the roll head's yoke, clearing the shells' approaches and the foot's way up to travel. The foot now sits on the sole support: cradle-to-rig handover. The beams draw back down by themselves once the right foot is on its leg.")
 def shell(sid, pid, label, access, prereq, group, note):
     s(sid, S, "rig", "armour", "bolt", f"{pid}×1;FA-405×4", bw("S-12050", "W-12", 4), H12, access, prereq, group,
       notes=f"{label}: {note} Two tabs engage; four collars, then washers and captive screws (S-12050), through the shell lands. {{uses: Armor captive bolts×4}}")
 shell("A01", "FA-402", "Heel cover", "-Y", "R02", "heel-cover", "slides forward onto the rear frame (rig's rear roll head stands >=1.2 m behind the heel).")
 shell("A02", "FA-401-L", "Upper plate", "+Z", "R02;E02;E03;E04;E05", "upper-plate",
       "lowers around the adapter through its rear-open notch and closes over the box and harnesses. Must precede both guards.")
-shell("A03", "FA-400", "Toe cap", "+Z", "R03;D08", "toe-cap", "lowers onto the forefoot.")
+shell("A03", "FA-400", "Toe cap", "+Z", "R02;D08", "toe-cap", "lowers onto the forefoot.")
 shell("A04", "FA-403-L", "Inner guard", "+X", "A02;K06", "inner-guard", "moves in sideways onto the cradle receiver arms, above the plate skirt.")
 shell("A05", "FA-404-L", "Outer guard", "-X", "A02;D02", "outer-guard", "moves in sideways from the outer aisle, above the plate skirt.")
 

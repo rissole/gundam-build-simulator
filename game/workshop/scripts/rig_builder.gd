@@ -165,6 +165,52 @@ static func screw_mesh(length: float, radius: float, lead: float, per_turn := 8)
 	surface.index();surface.generate_tangents()
 	return surface.commit()
 
+## A coil spring along -z from the origin, `length` long as drawn: `turns`
+## working coils of round bar (`wire`: its radius) at `radius`, and a closed
+## turn at each end to stand on its seats. Scale it along z to squeeze or
+## stretch it between them.
+static func coil_mesh(length: float, radius: float, wire: float, turns: float, around := 12, sides := 6) -> ArrayMesh:
+	var surface := SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var total := turns+2.0;var closed := 2*wire
+	var steps := int(total*around)
+	var rings: Array = []
+	for k in steps+1:
+		var t := float(k)/around
+		var along: float = closed*t if t < 1 else (length-closed*(total-t) if t > total-1 else closed+(length-2*closed)*(t-1)/turns)
+		var out := Vector3(cos(TAU*t),sin(TAU*t),0)
+		var ring: Array = []
+		for j in sides:
+			var n := out*cos(TAU*j/sides)+Vector3.BACK*sin(TAU*j/sides)
+			ring.append([out*radius+Vector3(0,0,-along)+n*wire,n])
+		rings.append(ring)
+	var half := Vector2(wire*PI/sides,TAU*radius/around/2)
+	for k in steps:
+		for j in sides:
+			var quad: Array = [rings[k][j],rings[k+1][j],rings[k+1][(j+1)%sides],rings[k][(j+1)%sides]]
+			for tri: Array in [[quad[0],quad[1],quad[2]],[quad[0],quad[2],quad[3]]]:
+				var face: Vector3 = (tri[1][0]-tri[0][0]).cross(tri[2][0]-tri[0][0])
+				if face.dot(tri[0][1]+tri[1][1]+tri[2][1]) > 0:tri.reverse()
+				for v: Array in tri:
+					surface.set_normal(v[1]);surface.set_color(Color(1,1,1,1))
+					surface.set_uv(Vector2(0,0));surface.set_uv2(half)
+					surface.add_vertex(v[0])
+	# The bar's cut ends.
+	for end: Array in [[rings[0],-1.0],[rings[steps],1.0]]:
+		var ring: Array = end[0]
+		var centre := Vector3.ZERO
+		for v: Array in ring:centre += v[0]/sides
+		# The bar runs round the coil's axis: its end faces along the turn.
+		var facing: Vector3 = Vector3(-centre.y,centre.x,0).normalized()*float(end[1])
+		for j in sides:
+			var tri: Array = [centre,ring[j][0],ring[(j+1)%sides][0]]
+			if (tri[1]-tri[0]).cross(tri[2]-tri[0]).dot(facing) > 0:tri.reverse()
+			for p: Vector3 in tri:
+				surface.set_normal(facing);surface.set_color(Color(1,1,1,0))
+				surface.set_uv(Vector2(0,0));surface.set_uv2(Vector2(wire,wire))
+				surface.add_vertex(p)
+	surface.index();surface.generate_tangents()
+	return surface.commit()
+
 ## The turn of a screw_mesh() standing upright in a nut at height `y`: a
 ## right-hand thread, whose crests climb with the nut.
 static func screw_turn(y: float, lead: float) -> Basis:

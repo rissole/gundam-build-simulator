@@ -1322,11 +1322,10 @@ def foot_jig(data):
     STOW_CLEARANCE off the FA-02 toe cap, which reaches 0.26 m further forward
     than FA-01's.
 
-    The clamp beams tip up on end about a hinge on the head's yoke (rig
-    redesign foot.md, B3): `hinge` is its line (world y, z), `tip_speed` the
-    degrees a second, `ram_x` each ram's plane out from the centreline (west,
-    east) and `horn` the box of each yoke horn with its ram (world y0, y1, z0,
-    z1). `ring` is the slewing ring on the head's heel-side face: its radius
+    The clamp beams spring up on end about a hinge on the head's yoke (rig
+    redesign foot.md, B3): `hinge` is its line (world y, z), `ram_x` each
+    spring strut's plane out from the centreline (west, east) and `horn` the
+    box of each yoke horn with its strut (world y0, y1, z0, z1). `ring` is the slewing ring on the head's heel-side face: its radius
     and depth, and its drive on top (half width, world y0, y1, and z0, z1
     ahead of the face)."""
     dz=FOOT_DZ
@@ -1379,7 +1378,7 @@ def foot_jig(data):
                    # The hinge stands 0.18 m over the beams' centreline, 0.35 m in from
                    # their root; 90 degrees in 8 s. The west ram passes outside the toe
                    # clamp's handle; the east one stays in, clear of the floor in a roll.
-                   hinge=[r(axis_y-.29),r(head["center"][2]+.6)],tip_speed=11.25,ram_x=[1.10,.94],
+                   hinge=[r(axis_y-.29),r(head["center"][2]+.6)],ram_x=[1.10,.94],
                    horn=[r(axis_y-.34),r(axis_y+.57),r(head["center"][2]+.36),r(head["center"][2]+.66)]),
         ring=dict(radius=.47,depth=.24,drive=[.075,r(axis_y+.39),r(axis_y+.54),.156,.54]),
         rear_jaws=dict(x=rear_jaw_x,y=rear_jaw_y,z=rear_jaw_z,size=jaw_size),
@@ -1390,7 +1389,7 @@ def foot_jig(data):
         sweep=dict(half_width=1.25,z=[r(2.9+dz),r(8.3+dz)],height=2.4),
         panel=[r(LIMB_X+2.3),0,r(5.6+dz)],
         # A walkway each side (layout limits): 0.755 m off the west clamp beam
-        # cylinder's horn, 0.905 m off the cradle rack.
+        # strut's horn, 0.905 m off the cradle rack.
         kit_table=dict(center=[r(LIMB_X-2.43),.4,r(5.5+dz)],size=[1.0,.8,3.2]),
         # Rig-base pit: room for the parked sole support and sole pallet #1
         # (|x| 1.10 for its lug pins, 3.5 m long under the foot), 1.8 m deep.

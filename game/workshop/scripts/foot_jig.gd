@@ -2,7 +2,12 @@ extends CraneParticipant
 ## The Foot cradle: the foot rig's build fixture (FA-02 frame-up foot,
 ## design/legs/foot-and-ankle/build-design.md). A roll head beyond the toe
 ## carries two clamp beams with the rear jaws and a toe carriage; a core prop
-## rises through the frame centre. One hand control per mechanism, beside it
+## rises through the frame centre. The clamp beams hang from a hinge on the
+## head's yoke, held down against two spring struts by the rear clamps'
+## linkage: opening the rear clamps over the raised sole support lets them go,
+## and they spring up on end (drawbridge), clear of the foot on the foot rig.
+## Their dampers draw them back down once the last foot is on its leg. One hand
+## control per mechanism, beside it
 ## (rig control kit, rig_controls.gd): the roll ring, whose pins ride the
 ## turning yoke and are hauled round one after another; a hand chain on its post
 ## that raises and lowers the core prop's screw jack; the toe carriage's
@@ -22,19 +27,28 @@ const Codec = preload("res://scripts/pose_codec.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
 const Look = preload("res://scripts/foot_cradle_look.gd")
-const SAVE_SHAPE = 2
+const Names = preload("res://scripts/player_names.gd")
+const SAVE_SHAPE = 1
 ## Hand controls and the actions (automation's and the manual's) each one works.
-const KIT = {"roll":["roll+","roll-"],"prop":["prop+","prop-"],"carriage":["carriage+","carriage-"],"clamps":["clamps"],"toe":["toe"],"beams":["beams+","beams-"]}
+const KIT = {"roll":["roll+","roll-"],"prop":["prop+","prop-"],"carriage":["carriage+","carriage-"],"clamps":["clamps"],"toe":["toe"]}
 ## Metres the toe carriage moves per turn of its handwheel, and its top speed under the wheel.
 const WHEEL_UNITS = .1
 const WHEEL_SPEED = 1.0
 ## How far the rear jaw bars and the toe jaws open, metres (foot design H5, H4).
 const REAR_OPEN = .06
 const TOE_OPEN = .05
-const HOLDS = ["roll+","roll-","prop+","prop-","carriage+","carriage-","beams+","beams-"]
+const HOLDS = ["roll+","roll-","prop+","prop-","carriage+","carriage-"]
 const TAPS = ["clamps","toe"]
-const MANUAL_COMMANDS = ["carriage:load","clamps:close","toe:close","roll:90","roll:0","prop:prep","prop:load","prop:pin_line","prop:retract","carriage:joined","toe:open","carriage:stow","clamps:open","beams:up","beams:down"]
+const MANUAL_COMMANDS = ["carriage:load","clamps:close","toe:close","roll:90","roll:0","prop:prep","prop:load","prop:pin_line","prop:retract","carriage:joined","toe:open","carriage:stow","clamps:open"]
 const EPS = .0005
+## The released clamp beams on their spring struts, degrees and seconds: thrown
+## up at `kick` a second squared to `top` a second; from `cushion` on the
+## dampers bleed that off to `land` at the up stop, where the frame dips back
+## `bounce` over `settle` seconds, then a quarter of that once more.
+const SPRING = {"kick":320.0,"top":80.0,"cushion":50.0,"land":14.0,"bounce":2.5,"settle":.45}
+## The dampers draw them back down at `speed`, easing over the last `cushion`
+## degrees to `land` on the latch.
+const DRAW = {"gain":40.0,"speed":20.0,"cushion":8.0,"land":5.0}
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const EquipmentMotion = preload("res://scripts/equipment_motion.gd")
 const FOOT = "foot"
@@ -50,8 +64,18 @@ var roll_deg := 0.0
 var prop_y := 0.0
 ## Toe carriage offset toward the toe from JOINED, metres.
 var carriage := .3
-## The clamp beams' tip about their hinge, degrees: 0 down (working), 90 up on end.
+## The clamp beams' tip about their hinge, degrees: 0 down (latched, working),
+## 90 up on end. Never saved: where they belong follows from the rear clamps
+## and the feet (beams_goal), and a load stands them there.
 var beams_deg := 0.0
+## Their speed now, degrees a second, and the seconds into their bounce on the
+## up stop (< 0: none).
+var beams_rate := 0.0
+var beams_bounce := -1.0
+## What holds them short of where they belong: one thing to do, naming the
+## obstacle; "" while they are free.
+var beams_held := ""
+var _loaded := false
 ## Transient input and motion; never saved.
 var jog := ""
 var jog_done := false
@@ -81,9 +105,10 @@ var carriage_station: Node3D
 var ghost: Node3D
 var placement_rules: Dictionary = {}
 var solids: Array[StaticBody3D] = []
-## The two rams that tip the beams, as the look built them ({aim, rod, horn}):
-## the barrel pivots on the beam's tail, its rod's eye stays on the yoke's horn pin.
-var rams: Array[Dictionary] = []
+## The two spring struts that throw the beams up, as the look built them
+## ({aim, rod, coil, horn, seat, free}): the body pivots on the beam's tail,
+## the rod's eye stays on the yoke's horn pin, the coil fills what is between.
+var struts: Array[Dictionary] = []
 
 func save_version() -> int:return SAVE_SHAPE
 
@@ -96,7 +121,8 @@ func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 	_build()
 	ghost = RigTarget.new(game.runtime);game.add_child(ghost)
 	game.model.changed.connect(_model_changed)
-	_pose()
+	_stand_beams()
+	_loaded = true
 
 # ------------------------------------------------------------------ geometry
 ## The mechanism's frames and solids. The cradle's collision is these shapes
@@ -230,12 +256,6 @@ func _hand_controls() -> void:
 	kit.add({"id":"clamps","type":"toggle","label":"Rear clamps","mount":beams,"at":rear,"basis":toward,
 		"open":0.0,"closed":110.0,"length":.3,"lamp":true,
 		"stand":Vector3(axis.x-1.55,.05,rear.z+float(head.center[2]))})
-	# The clamp beams lever sticks out of the roll head's east face toward you,
-	# its valve block on a shelf off the face: knob up, beams up. From its
-	# stand you watch the beams rise on your left, clear of their arc.
-	var tip := beams_lever()
-	kit.add({"id":"beams","type":"jog","label":"Clamp beams","mount":self,"at":tip,"basis":Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD),
-		"length":.4,"lamp":true,"stand":Vector3(tip.x+.9,.05,tip.z)})
 
 # ------------------------------------------------------------------ frames
 func roll_transform(degrees: float = roll_deg) -> Transform3D:
@@ -294,10 +314,10 @@ func _stop_name(value: float, stops: Dictionary, tolerance: float) -> String:
 func prop_stop() -> String:return _stop_name(prop_y,spec.prop.stops,EPS)
 func carriage_stop() -> String:return _stop_name(carriage,spec.carriage.offsets,EPS)
 func roll_stop() -> String:return "0" if roll_deg<=EPS else ("90" if roll_deg>=90-EPS else "between")
-func beams_stop() -> String:return "down" if beams_deg<=EPS else ("up" if beams_deg>=90-EPS else "between")
+func beams_stop() -> String:return "down" if beams_deg<=EPS else ("up" if beams_deg>=90-EPS and beams_bounce<0 else "between")
 
 func manual_state() -> Dictionary:
-	return {"rear_clamps_closed":rear_clamps_closed,"toe_clamp_closed":toe_clamp_closed,"roll":roll_stop(),"prop":prop_stop(),"carriage":carriage_stop(),"beams":beams_stop(),
+	return {"rear_clamps_closed":rear_clamps_closed,"toe_clamp_closed":toe_clamp_closed,"roll":roll_stop(),"prop":prop_stop(),"carriage":carriage_stop(),
 		"ring_loaded":ring_on_prop() or ring_seated(),"forefoot_loaded":forefoot_on_carriage() or forefoot_joined(),"ring_seated":ring_seated(),"forefoot_joined":forefoot_joined()}
 
 func manual_commands() -> Array:return MANUAL_COMMANDS
@@ -305,8 +325,7 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 	return {"carriage:load":{"forefoot_loaded":true},"clamps:close":{"rear_clamps_closed":true},"toe:close":{"toe_clamp_closed":true},
 		"roll:90":{"roll":"90"},"roll:0":{"roll":"0"},"prop:prep":{"prop":"prep"},"prop:load":{"ring_loaded":true},"prop:pin_line":{"ring_seated":true},
 		"prop:retract":{"prop":"retracted"},"carriage:joined":{"forefoot_joined":true},"toe:open":{"toe_clamp_closed":false},
-		"carriage:stow":{"carriage":"stow"},"clamps:open":{"rear_clamps_closed":false},
-		"beams:up":{"beams":"up"},"beams:down":{"beams":"down"}}.get(str(objective.get("command","")),{})
+		"carriage:stow":{"carriage":"stow"},"clamps:open":{"rear_clamps_closed":false}}.get(str(objective.get("command","")),{})
 ## What each control may change of manual_state(), for slot state gates.
 func action_effect(action: String) -> Dictionary:
 	if action.begins_with("kit:"):return action_effect(KIT.get(action.trim_prefix("kit:"),[""])[0])
@@ -316,7 +335,6 @@ func action_effect(action: String) -> Dictionary:
 		"roll+","roll-":return {"roll":null}
 		"prop+","prop-":return {"prop":null,"ring_seated":null}
 		"carriage+","carriage-":return {"carriage":null,"forefoot_joined":null}
-		"beams+","beams-":return {"beams":null}
 	return {}
 func command_label(action: String, _task: String = "") -> String:
 	return {"carriage:load":"set FA-104-A in the toe jaws","clamps:close":"close","toe:close":"close","roll:90":"pull the pins down","roll:0":"push the pins up",
@@ -336,7 +354,7 @@ func manual_control_actions(objective: Dictionary) -> Array:
 	return [] if id.is_empty() else ["kit:"+id]
 ## The cue waits until the handle can go the way the objective needs.
 const COMMAND_DIRECTION = {"roll:90":1,"roll:0":-1,"prop:prep":1,"prop:pin_line":-1,"prop:retract":-1,"carriage:joined":-1,"carriage:stow":1,
-	"clamps:close":1,"clamps:open":-1,"toe:close":1,"toe:open":-1,"beams:up":1,"beams:down":-1}
+	"clamps:close":1,"clamps:open":-1,"toe:close":1,"toe:open":-1}
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var id := _command_control(objective)
 	var result: Array[Dictionary] = []
@@ -357,11 +375,11 @@ func set_jog(action: String) -> void:
 	refresh_ghost()
 
 func _sync_moving() -> void:
-	moving = not jog.is_empty() or (carriage_goal>=0 and absf(carriage_goal-carriage)>EPS)
+	moving = not jog.is_empty() or (carriage_goal>=0 and absf(carriage_goal-carriage)>EPS) or beams_bounce>=0 or absf(beams_deg-beams_goal())>EPS
 
 # ------------------------------------------------------------------ hand controls (rig_controls.gd)
 ## The interlock for one handle's direction (+1 roll over / prop up / carriage
-## toward STOW / clamp closing / beams up); 0: refused only if every way is.
+## toward STOW / clamp closing); 0: refused only if every way is.
 func kit_error(id: String, direction: int) -> String:
 	if direction==0:
 		var reasons: Array = []
@@ -387,7 +405,6 @@ func kit_at_end(id: String, direction: int) -> bool:
 		"roll":return roll_stop()==("90" if direction>0 else "0")
 		"prop":return prop_stop()==("prep" if direction>0 else "retracted")
 		"carriage":return carriage>=float(spec.carriage.offsets.stow)-EPS if direction>0 else carriage<=EPS
-		"beams":return beams_stop()==("up" if direction>0 else "down")
 	return false
 
 func _kit_closed(id: String) -> bool:return rear_clamps_closed if id=="clamps" else toe_clamp_closed
@@ -431,12 +448,13 @@ func kit_pose(id: String, shut: float) -> void:
 
 func kit_lamp(id: String) -> int:
 	if not blocked_reason.is_empty() and blocked_by==id:return -1
+	# The rear clamps let the beams go: held up, their lamp says so.
+	if id=="clamps" and not beams_held.is_empty():return -1
 	match id:
 		"clamps","toe":return 1 if _kit_closed(id) else 0
 		"roll":return 1 if roll_stop()!="between" and not jog in KIT.roll else 0
 		"prop":return 1 if prop_stop()!="between" and not jog in KIT.prop else 0
 		"carriage":return 1 if carriage_stop()!="between" and not moving else 0
-		"beams":return 1 if beams_stop()!="between" and not jog in KIT.beams else 0
 	return 0
 
 func jog_settled() -> bool:return not jog.is_empty() and jog_done and blocked_reason.is_empty()
@@ -465,7 +483,7 @@ func gate_refusal(reason: String) -> String:
 const REFUSAL_CONTROLS = {"Retract the core prop first.":"prop","Raise the core prop to PREP.":"prop",
 	"Roll the foot upright first.":"roll","Roll the foot upright.":"roll","Roll the foot onto its side.":"roll",
 	"Close the rear clamps first.":"clamps","Open the rear clamps first.":"clamps","Close the toe clamp first.":"toe","Open the toe clamp first.":"toe",
-	"Bring the carriage to a stop.":"carriage","Bring the carriage to the forefoot.":"carriage"}
+	"Bring the carriage to a stop.":"carriage","Bring the carriage to the forefoot.":"carriage","Stow the toe carriage first.":"carriage"}
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if REFUSAL_CONTROLS.has(reason) and kit != null:
@@ -477,7 +495,6 @@ func action_error(action: String) -> String:
 	if game.paused:return "Resume first."
 	if action.begins_with("kit:") and KIT.has(action.trim_prefix("kit:")):return kit_error(action.trim_prefix("kit:"),0)
 	if not (action in HOLDS or action in TAPS):return "Unknown foot cradle control."
-	if action.begins_with("beams"):return _beams_error(action)
 	var away := _beams_away(action)
 	if not away.is_empty():return away
 	match action:
@@ -487,6 +504,8 @@ func action_error(action: String) -> String:
 				if _rear_rails() and not sole_at_handover():return _carrier()._first("Raise the foot rig first.","lift+")
 				if toe_clamp_closed and forefoot_joined():return _first("Open the toe clamp first.","toe")
 				if not roll_stop()=="0":return _first("Roll the foot upright first.","roll-")
+				# Let go, the beams spring up at once: the toe carriage rides them, stowed against the yoke.
+				if _rear_rails() and carriage_stop()!="stow":return _first("Stow the toe carriage first.","carriage+")
 				return ""
 			if not foot_on_jig():return "The foot is on the sole support. Use the foot rig."
 			if not sole_parked():return _carrier()._first("Lower the foot rig first.","lift-")
@@ -549,40 +568,32 @@ func action_error(action: String) -> String:
 func _beams_away(action: String) -> String:
 	if beams_stop()=="down" or action.begins_with("prop"):return ""
 	if not action.begins_with("carriage") and not foot_on_jig() and foot_between_beams():return "The foot is on the sole support. Use the foot rig."
-	return "Lower the clamp beams first."
+	return beams_error(false)
 
-## The clamp beams tip up once the foot has left the cradle for the sole
-## support, started or not (a foot still on the cradle is built on the beams:
-## raised, nothing could be fitted and nothing would let them down), upright
-## and open, with the toe carriage stowed against the yoke. They come down
-## again once no foot stands on the foot rig between them.
-func _beams_error(action: String) -> String:
-	if action=="beams+":
-		if beams_stop()=="up":return "Lower the clamp beams instead."
-		if foot_on_jig() or forefoot_on_carriage():return _hand_over_step()
-		if not _crane_error().is_empty():return _crane_error()
-		if roll_stop()!="0":return "Roll the foot upright first."
-		if toe_clamp_closed:return "Open the toe clamp first."
-		if carriage_stop()!="stow":return "Stow the toe carriage first."
-		return ""
-	if beams_stop()=="down":return "Raise the clamp beams instead."
-	if not _crane_error().is_empty():return _crane_error()
-	# Beams off DOWN round a foot on the cradle cannot come about in play;
-	# were it loaded so, the lever still lays them back down.
-	if foot_on_jig():return ""
-	if foot_between_beams():return "Take the foot to the leg rig first."
-	# A pallet raised on the foot rig hangs in the beams' way down, until it
-	# has driven off to the leg rig.
+## Where the clamp beams belong, degrees: up on end from the moment the rear
+## clamps let the foot go to the sole support, and down again once every foot
+## is on its leg. Until the first hand-over they lie latched under the foot.
+func beams_goal() -> float:
+	return 90.0 if not rear_clamps_closed and not foot_on_jig() and not _feet_fitted() else 0.0
+
+## Every foot that comes to the foot rig is on its leg: nothing more passes
+## between the beams.
+func _feet_fitted() -> bool:
 	var carrier = _carrier()
-	if carrier!=null and carrier.holds_pallet() and carrier.path>EPS and carrier.path<2-EPS:
-		return "Lower the foot rig first." if carrier.path<=1+EPS else "Drive the foot rig home first."
-	return ""
+	if carrier==null:return false
+	for id: String in carrier.spec.assignments:
+		if game.model.assemblies.has(id) and game.model.assemblies[id].parent!=str(carrier.spec.assignments[id]):return false
+	return true
 
-## The foot leaves the cradle for the sole support in three steps: the next one.
-func _hand_over_step() -> String:
-	if not game.model.milestone(FOOT,"sole_complete"):return "Fit all six sole pads first."
-	if not sole_at_handover():return "Raise the sole support first."
-	return "Open the rear clamps first."
+## Why the clamp beams are not up (`up`) or down where something needs them:
+## what holds them, a wait while they swing, or the step they wait for. ""
+## when they are there.
+func beams_error(up: bool) -> String:
+	if beams_stop()==("up" if up else "down"):return ""
+	if not beams_held.is_empty():return beams_held
+	if (beams_goal()>0.0)==up:return "Wait for the clamp beams to stop."
+	if up:return _first("Open the rear clamps first.","clamps") if foot_on_jig() else "Wait for the clamp beams to stop."
+	return "Take the foot to the leg rig first." if foot_between_beams() else "Fit both feet to their legs first."
 
 ## The crane is down over the foot rig, or on its way down or back up: its
 ## spreader and hook platform hang where the beams tip. Raised there with a
@@ -593,6 +604,65 @@ func _crane_error() -> String:
 	if crane==null or crane.station=="park" or str(crane.config.spec.get(crane.station+"_equipment","")) not in [equipment_id,"foot_carrier"]:return ""
 	if not crane.raised or crane.motion in ["up","down"]:return "Raise the crane first."
 	return "" if game.model.support_occupant(str(crane.support)).is_empty() else "Move the crane away first."
+
+## What the beams' sweep met, as one thing to do: they have no control to send
+## back, so the obstacle is what moves.
+func _beams_obstacle(hit: Dictionary) -> String:
+	if str(hit.get("kind",""))=="player":return "Step away from the clamp beams."
+	var named: String = Names.inline(Names.obstacle(game.model,hit.get("collider")))
+	if named.is_empty() and str(hit.get("kind",""))=="structure":return "Clear the way for the clamp beams."
+	return "Move the %s away from the clamp beams." % (named if not named.is_empty() else "part")
+
+## The speed the struts give the beams at this angle on the way to `goal`.
+func _beams_speed(goal: float) -> float:
+	if goal>beams_deg:return lerpf(float(SPRING.top),float(SPRING.land),clampf((beams_deg-float(SPRING.cushion))/(90.0-float(SPRING.cushion)),0.0,1.0))
+	return lerpf(float(DRAW.land),float(DRAW.speed),clampf(beams_deg/float(DRAW.cushion),0.0,1.0))
+
+## How far the frame stands back off its up stop `time` seconds after it
+## landed there: one dip, then a quarter of it; < 0 once it has settled.
+func _bounce_dip(time: float) -> float:
+	var first: float = SPRING.settle
+	if time<first:return float(SPRING.bounce)*sin(PI*time/first)
+	var second := first*.55
+	if time<first+second:return float(SPRING.bounce)*.25*sin(PI*(time-first)/second)
+	return -1.0
+
+## The beams go where they belong by themselves, through the same guarded
+## sweep as every jog: a person, a part or a machine in their way holds them
+## where they are, with the one thing to do (the registry toasts it once, and
+## whatever waits for the beams gives it as its refusal); they carry on once
+## it is clear.
+func _beams_tick(delta: float) -> void:
+	_loaded = false
+	var goal := beams_goal()
+	if beams_bounce>=0.0 and goal>0.0:
+		beams_bounce += delta
+		var dip := _bounce_dip(beams_bounce)
+		beams_deg = 90.0-maxf(dip,0.0)
+		if dip<0.0:beams_bounce = -1.0
+		_sync_moving();_pose();changed.emit();return
+	beams_bounce = -1.0
+	if absf(beams_deg-goal)<=EPS:
+		if beams_deg!=goal or not beams_held.is_empty() or beams_rate!=0.0:
+			beams_deg = goal;beams_rate = 0.0;beams_held = ""
+			_sync_moving();_pose();changed.emit()
+		return
+	var held := _crane_error()
+	if held.is_empty():
+		var up := goal>beams_deg
+		beams_rate = minf(beams_rate+float(SPRING.kick if up else DRAW.gain)*delta,_beams_speed(goal))
+		var next: float = move_toward(beams_deg,goal,beams_rate*delta)
+		var ahead: float = move_toward(beams_deg,goal,maxf(absf(next-beams_deg),_lookahead("beams_deg")))
+		var hit: Dictionary = motion_error("beams_deg",beams_deg,ahead)
+		if hit.is_empty():
+			beams_deg = next;beams_held = ""
+			if is_equal_approx(next,goal):
+				beams_deg = goal;beams_rate = 0.0
+				if up:beams_bounce = 0.0
+			_sync_moving();_pose();changed.emit();return
+		held = _beams_obstacle(hit)
+	beams_rate = 0.0
+	if held!=beams_held:beams_held = held;_sync_moving();refresh_ghost();changed.emit()
 
 ## The foot stands where the beams come down: in the clamps, or on the foot
 ## rig short of the leg rig (it leaves the beams' arc on the drive there).
@@ -610,12 +680,17 @@ func request(action: String) -> String:
 	match action:
 		"clamps":
 			rear_clamps_closed = not rear_clamps_closed
+			# Nothing has moved yet: a save while the beams swing keeps the
+			# handle where it now is (the registry saves a moving machine's last rest).
+			game.equipment.record_rest(self)
 			if not rear_clamps_closed and foot_on_jig() and _rear_rails():
 				var transfer: String = _carrier().take_from("foot_jig")
-				if not transfer.is_empty():rear_clamps_closed = true;return transfer
-				_sync_moving()
-		"toe":toe_clamp_closed = not toe_clamp_closed
-	_pose();changed.emit()
+				if not transfer.is_empty():
+					rear_clamps_closed = true;game.equipment.record_rest(self);return transfer
+		"toe":
+			toe_clamp_closed = not toe_clamp_closed
+			game.equipment.record_rest(self)
+	_sync_moving();_pose();changed.emit()
 	return ""
 
 func _jog_plan(action: String) -> Array:
@@ -634,8 +709,6 @@ func _jog_plan(action: String) -> Array:
 			# Out toward STOW the carriage runs straight there, as its wheel does.
 			if action=="carriage+":return ["carriage",float(spec.carriage.offsets.stow),float(spec.carriage.speed)]
 			return ["carriage",_next_stop(carriage,stops,action.ends_with("+")),float(spec.carriage.speed)]
-		"beams+":return ["beams_deg",90.0,float(spec.beams.tip_speed)]
-		"beams-":return ["beams_deg",0.0,float(spec.beams.tip_speed)]
 	return []
 
 func _next_stop(value: float, stops: Array, up: bool) -> float:
@@ -649,6 +722,14 @@ func _next_stop(value: float, stops: Array, up: bool) -> float:
 
 func physics(delta: float) -> void:
 	if game.paused:return
+	_beams_tick(delta)
+	_jog_tick(delta)
+	# The beams have no control of their own: what holds them is the cradle's
+	# hold whenever no jog has one.
+	if blocked_reason.is_empty() or blocked_by=="beams":
+		blocked_reason = beams_held;blocked_by = "" if beams_held.is_empty() else "beams"
+
+func _jog_tick(delta: float) -> void:
 	if jog.is_empty():
 		if carriage_goal>=0:_wheel_tick(delta)
 		return
@@ -791,19 +872,35 @@ func _model_changed() -> void:
 	for pair in [[RING,"foot_prop"],[FOREFOOT,"foot_carriage"]]:
 		if _location(pair[0])=="station:"+pair[1]:game.model.station_to_support(pair[0],pair[1],pair[1])
 	if is_instance_valid(ghost):ghost.invalidate()
+	# A load is all in place once the restored model reports: the beams stand
+	# where they belong then, with the crane as it was saved.
+	if _loaded:
+		_loaded = false;_stand_beams()
+	_sync_moving()
 	refresh_ghost()
+
+## The beams at rest where they belong, as a load or a stage start leaves
+## them: nothing saves them. Beams that were on their way down wait up while a
+## crane stands down in their way, and draw down once it has gone. (A player
+## saved under them is put back at the spawn, as with any machine: workshop_save.)
+func _stand_beams() -> void:
+	beams_deg = beams_goal();beams_rate = 0.0;beams_bounce = -1.0;beams_held = ""
+	if beams_deg==0.0 and not rear_clamps_closed and not foot_on_jig() and not _crane_error().is_empty():beams_deg = 90.0
+	_sync_moving();_pose()
 
 func _pose() -> void:
 	roll_pivot.transform = Transform3D(Basis(Vector3.BACK,-deg_to_rad(roll_deg)),roll_pivot.position)
 	var c: Dictionary = spec.carriage
 	carriage_node.position = Vector3(0,0,float(c.z_joined)-carriage-float(spec.head.center[2]))
 	beams.transform = tip_transform()
-	# Each ram's barrel aims its rod at the horn pin and takes up the length.
-	for ram: Dictionary in rams:
-		var aim: Node3D = ram.aim
-		var reach: Vector3 = (aim.get_parent() as Node3D).transform.affine_inverse()*(beams.transform.affine_inverse()*(ram.horn as Vector3))
+	# Each strut's body aims its rod at the horn pin and takes up the length;
+	# its coil fills what is left between the two spring seats.
+	for strut: Dictionary in struts:
+		var aim: Node3D = strut.aim
+		var reach: Vector3 = (aim.get_parent() as Node3D).transform.affine_inverse()*(beams.transform.affine_inverse()*(strut.horn as Vector3))
 		aim.rotation.x = atan2(reach.y,-reach.z)
-		(ram.rod as Node3D).position.z = -reach.length()
+		(strut.rod as Node3D).position.z = -reach.length()
+		(strut.coil as Node3D).scale.z = (reach.length()-float(strut.seat))/float(strut.free)
 	prop_node.position = Vector3(axis.x,prop_y,float(spec.prop.z))
 	prop_station.global_transform = ring_pose()
 	carriage_station.global_transform = forefoot_pose()
@@ -839,16 +936,16 @@ func placement_error(owner: String, sid: String) -> String:
 	# out of the way; once the foot has left for the leg rig the beams are no
 	# longer beside it.
 	if owner==FOOT and placement_rules.get(owner+"/"+sid,"")=="armour":
-		return "Raise the clamp beams first." if beams_stop()!="up" and foot_between_beams() else ""
+		return beams_error(true) if not foot_on_jig() and foot_between_beams() else ""
 	if not foot_on_jig() or owner not in [FOOT,RING,FOREFOOT]:return ""
 	if owner==RING:return "" if prop_stop()=="prep" or not ring_on_prop() else _raise_prop()
-	var underside: bool = placement_rules.has(owner+"/"+sid)
+	var underside: bool = placement_rules.get(owner+"/"+sid,"")=="underside"
 	if underside and roll_stop()!="90":return _first("Roll the foot onto its side.","roll+")
 	if not underside and roll_stop()!="0":return _first("Roll the foot upright.","roll-")
 	return ""
 
 func busy_reason(subject: String) -> String:
-	if subject in ["foot_transfer","crane",FOOT] and moving:return "Wait for the foot cradle to stop."
+	if subject in ["foot_transfer","crane",FOOT] and moving:return beams_held if not beams_held.is_empty() else "Wait for the foot cradle to stop."
 	return ""
 
 ## The ring and forefoot, once joined, stay joined: no player action undoes
@@ -871,18 +968,15 @@ func receiving_error(_uid: String = "", _destination: String = "") -> String:
 func seat_holds(_uid: String = "") -> bool:return true
 ## The right arm's trip to the arm rig passes over the cradle, lower than the
 ## raised beams stand.
-func crossing_error(_uid: String = "") -> String:return "" if beams_stop()=="down" else "Lower the clamp beams first."
+func crossing_error(_uid: String = "") -> String:return beams_error(false)
 func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
 	var data: Dictionary = capture() if state.is_empty() else state
 	if not is_zero_approx(float(data.roll_deg)):return ["Attached crane requires the foot cradle upright."]
 	return []
 
 # ------------------------------------------------------------------ manual target
-## The beams' ghost stands tall over the cradle, away from their lever on the
-## roll head: the marker points at the lever until the player finds it.
-func manual_target(objective: Dictionary) -> Variant:
-	var bounds: Variant = preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost) if is_instance_valid(ghost) and ghost.visible else null
-	return manual_target_after_control(objective,bounds) if str(objective.get("command","")).begins_with("beams:") else bounds
+func manual_target(_objective: Dictionary) -> Variant:
+	return preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost) if is_instance_valid(ghost) and ghost.visible else null
 
 func objective_target() -> Array:
 	var guide = game.get("manual_control_guidance")
@@ -896,8 +990,6 @@ func objective_target() -> Array:
 		"prop:prep":return [prop_node,_prop_pose(float(spec.prop.stops.prep)),prop_stop()=="prep"]
 		"prop:retract":return [prop_node,_prop_pose(float(spec.prop.stops.retracted)),prop_stop()=="retracted"]
 		"carriage:stow":return [carriage_node,_carriage_pose(float(spec.carriage.offsets.stow)),carriage_stop()=="stow"]
-		"beams:up":return [beams,roll_pivot.global_transform*tip_transform(90.0),beams_stop()=="up"]
-		"beams:down":return [beams,roll_pivot.global_transform*tip_transform(0.0),beams_stop()=="down"]
 	return []
 
 func _prop_pose(height: float) -> Transform3D:return global_transform*Transform3D(Basis.IDENTITY,Vector3(axis.x,height,float(spec.prop.z)))
@@ -918,13 +1010,12 @@ func status_text() -> String:
 
 # ------------------------------------------------------------------ save
 func capture() -> Dictionary:
-	return {"version":SAVE_SHAPE,"rear_clamps_closed":rear_clamps_closed,"toe_clamp_closed":toe_clamp_closed,"roll_deg":roll_deg,"prop_y":prop_y,"carriage":carriage,"beams_deg":beams_deg}
+	return {"version":SAVE_SHAPE,"rear_clamps_closed":rear_clamps_closed,"toe_clamp_closed":toe_clamp_closed,"roll_deg":roll_deg,"prop_y":prop_y,"carriage":carriage}
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	if not Codec.same_keys(data,capture().keys()) or not Codec.number(data.version) or data.version!=SAVE_SHAPE:return ["Invalid foot cradle state."]
 	if not data.rear_clamps_closed is bool or not data.toe_clamp_closed is bool:return ["Invalid foot cradle switches."]
 	if not Codec.number(data.roll_deg,90) or data.roll_deg<0:return ["Invalid foot cradle roll."]
-	if not Codec.number(data.beams_deg,90) or data.beams_deg<0:return ["Invalid foot cradle clamp beams."]
 	if not Codec.number(data.prop_y,3) or not Codec.number(data.carriage,2):return ["Invalid foot cradle stops."]
 	# Saves are at rest: every jog stops at a stop.
 	var model: AssemblyModel = game.model if candidate==null else candidate
@@ -933,6 +1024,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 
 func apply(data: Dictionary) -> void:
 	rear_clamps_closed = data.rear_clamps_closed;toe_clamp_closed = data.toe_clamp_closed
-	roll_deg = data.roll_deg;prop_y = data.prop_y;carriage = data.carriage;beams_deg = data.beams_deg
+	roll_deg = data.roll_deg;prop_y = data.prop_y;carriage = data.carriage
 	jog = "";jog_done = false;moving = false;blocked_reason = "";blocked_by = "";jog_rate = 1.0;carriage_goal = -1.0
-	_pose()
+	_stand_beams()
+	_loaded = true
