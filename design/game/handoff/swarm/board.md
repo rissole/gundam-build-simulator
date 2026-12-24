@@ -23,7 +23,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
 | [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | on main (batch 6). Left: 0.25 m in `shoulder-and-upper-arm.md` 338, 694-695 and `workshop-reorganise-plan.md` 95 | `33871ddd` | |
-| [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 1: machine places and crane routes kept; storage sent back ([W1b](W1b.md)): 1,027 columns and 12 m racks from bad packing | on `swarm/W1` | |
+| [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 2 ([W1b](W1b.md)) done: 100 columns of 162, all on foot, no bigger room; in review | on `swarm/W1` | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
 | [P3](P3.md) core with a hinged pressure door | Build Sequence, Modelling | exporter, geometry and text fixes done, not yet reviewed (P4's reviewer covers them). **No Astra run yet:** P4 splits the parts first | `d293e15a` | |
@@ -42,7 +42,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- |
 | Blender (1) | free |
 | Godot (2; the user playing counts as one) | L3, F6b (one each) |
-| Astra (1) | W1 |
+| Astra (1) | free; next the core models once P4's briefs say launch |
 
 ## Rulings
 
