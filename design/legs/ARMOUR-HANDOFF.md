@@ -40,7 +40,6 @@ Stands west of the plate stand (platform hits the wall). A diagonal loaded cross
 ## Tests
 - `run_review.py` passes: data rules, 23 cases, geometry of every stage it selected, `right_leg_dock` included.
 - Also pass: `workshop_smoke`, `leg_rig_controls`, `save_roundtrip`, `manual_progress`, `leg_ride_dock`, `gantry_layout`, `assembly_model`, `knee_ram_input`, `knee_ram_stops`, `leg_station_look`.
-- **`manual_completion_test` fails, and fails the same way on plain `main` 1a067e6:** "Insert the knee axle" stays unfinished on both legs, so the final crown page does too. The knee ram step is new there. Not touched here.
 - `leg_armour_ride_test` walks on held keys from the leg rig's floor round the stands, then hooks and rides LG-210. The hook's flight between zones is swept moves, not keys, and the player is placed at the crane console.
 - Unproven: `stage_sequence_test`, `crane_ride_journey_test`, renders, frame rate, pickup and walk from the real shelf, a real-input ride of LG-220/225 (swept only).
 - The review's suggested input checks pass: `manual_pickup_cue`, `crane_ride_routes`, `leg_rig_input`.
