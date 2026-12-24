@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Left knee armour — 2026-12-24](#left-knee-armour--2026-12-24): 9 open (bearing covers, guards and kneecap bracket fitted by hand; stops and shield still appear)
 - [Left leg armour — 2026-12-24](#left-leg-armour--2026-12-24): 13 open (eight thigh parts fitted by hand and crane, five of them at the gantry; the rest still appears at docking)
 - [Crane controls beside you — 2026-12-24](#crane-controls-beside-you--2026-12-24): 5 open (moved to the right-hand rail; view and feel to judge; 2 refusals reworded)
 - [Playtest 2026-12-24 (cut off from the crane)](#playtest-2026-12-24-cut-off-from-the-crane): 6 open (softlock fixed; the teleport to judge in play; 2 questions)
@@ -194,6 +195,48 @@ Text, old → new:
   hands as the ram comes over)
 - [ ] After the last swing S does nothing until you let it go. Does that feel right?
 
+## Left knee armour — 2026-12-24
+
+After the inner thigh plate, the leg rig build has three more pages, all by hand:
+a cover on each end of the knee axle, a guard round each cover, and the kneecap
+bracket. The leg can't dock until they are on. Checked headlessly with real aim
+and clicks (pickup and walking supplied); not seen in play.
+
+- [ ] Covers (four small M12 screws each) and guards (two M24 each): can you see
+  and reach every hole from the table?
+- [ ] Two covers look the same and either fits either side. Clear?
+- [ ] The kneecap bracket's bolts face up. The manual raises both walkways to LOW;
+  the knee braces stay home. The two bolts nearer the foot show standing, the
+  two nearer the knee only crouched, and nothing says so. Findable?
+- [ ] Pulling a beam flange brace back while the bracket is on is refused.
+- [ ] **Still appears when the leg is finished:** the kneecap shield LG-300. No
+  place at the leg rig or the gantry sees its screws.
+- [ ] Knee stops LG-155, new on "Retain the knee axle": one each side after the
+  axle cap, two M24 bolts each, then the knee braces. Can you see and reach all
+  four bolts from the walkways and the table?
+- [ ] The knee stops sit on the shin's horns, but the stand-in knee fork is 0.14 m
+  behind them, so their bolts end in air until the detailed fork is in. Too odd to
+  fit by hand before then?
+- [ ] The knee braces' sliding pads are smaller and snap in at the very end, to
+  pass the stops. The handles, strokes and locks are as before.
+- [ ] Found on the way, not new: as the knee ram lifts away it passes through the
+  thin rods of the outer beam flange brace for a moment.
+- [ ] The knee cylinders aren't in the game; they will go in before the guards.
+- [ ] Where to find them: the limbs aisle's mouth, after the thigh stays; the knee
+  stops above the knee axle, by the other knee parts.
+- [ ] Shoulder stock moved from the limbs aisle to the head aisle, behind the
+  pauldrons, to make room. Easy to find?
+
+Text, new: pages "Knee bearing covers" (Bolt a cover over each end of the knee
+axle.), "Knee guards" (Bolt a guard round each bearing cover.), "Kneecap bracket"
+(Bolt the bracket to the front of the shin.); parts LG-330 Knee bearing cover,
+LG-320-L Outer knee guard, LG-325-L Inner knee guard, LG-310 Kneecap bracket;
+LG-155 Knee stop; refusals "Slide both beam flange braces home.", "Remove the
+kneecap bracket first.", "Bolt on both knee stops first." (knee brace). Goal
+"Cap the axle, slide both knee braces home, then release the magnets." → "Cap the
+axle, bolt on both knee stops, slide both knee braces home, then release the
+magnets." (left leg). Aisle sign "Pauldrons & head" → "Shoulders & head".
+
 ## Left leg armour — 2026-12-24
 
 From the playtest: "when leg docking, the leg armor just popped on instantly. i
@@ -211,7 +254,8 @@ yet played by a person.
 - [ ] **Still appears at docking**, and what each waits for:
   - LG-200 thigh front: a lower front standing place at the gantry, or a split plate.
   - LG-260-A/B front outriggers: the beam's brace, which must stay locked while the leg moves, runs through them.
-  - Knee and calf plates (LG-3xx, LG-4xx): not looked at yet; the calf stays and the shroud's cradle have no model.
+  - Knee: see [Left knee armour](#left-knee-armour--2026-12-24).
+  - Calf plates (LG-4xx): not looked at yet; the calf stays and the shroud's cradle have no model.
   - The whole right leg: waits until the left is settled.
 - [ ] The lower bolts of the rear stays can be reached from few places on the
   rear deck, most easily crouched. Is that findable?

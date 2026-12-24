@@ -9271,8 +9271,8 @@
         {
           "id": "head",
           "n": 6,
-          "title": "Pauldrons & head",
-          "codes": "PD · HD",
+          "title": "Shoulders & head",
+          "codes": "SH · PD · HD",
           "colour": "#9c86cc",
           "width": 2.85,
           "x0": -11.5,
@@ -9285,7 +9285,7 @@
           "id": "limbs_torso",
           "n": 5,
           "title": "Limbs & torso",
-          "codes": "LG · CH · BP · SH",
+          "codes": "LG · CH · BP",
           "colour": "#6fb39d",
           "width": 2.85,
           "x0": -7.45,
@@ -10321,9 +10321,10 @@
         {
           "section": "limbs_torso",
           "face": "east",
-          "type": "P",
+          "type": "L",
           "families": [
-            "LG-512"
+            "LG-330",
+            "LG-320-L"
           ],
           "label": null,
           "x0": -4.6,
@@ -10331,6 +10332,35 @@
           "z0": -6.65,
           "z1": -5.05,
           "facing": "west"
+        },
+        {
+          "section": "limbs_torso",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "LG-310",
+            "LG-325-L"
+          ],
+          "label": null,
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -8.25,
+          "z1": -6.65,
+          "facing": "west"
+        },
+        {
+          "section": "limbs_torso",
+          "face": "back",
+          "type": "P",
+          "families": [
+            "LG-512"
+          ],
+          "label": null,
+          "x0": -6.3,
+          "x1": -4.7,
+          "z0": -8.85,
+          "z1": -8.25,
+          "facing": "south"
         },
         {
           "section": "limbs_torso",
@@ -10371,13 +10401,28 @@
           "type": "L",
           "families": [
             "LG-140",
-            "LG-513"
+            "LG-155"
           ],
           "label": null,
           "x0": -8.05,
           "x1": -7.45,
           "z0": -4.25,
           "z1": -2.65,
+          "facing": "east"
+        },
+        {
+          "section": "limbs_torso",
+          "face": "west",
+          "type": "L",
+          "families": [
+            "LG-513",
+            null
+          ],
+          "label": null,
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -5.85,
+          "z1": -4.25,
           "facing": "east"
         },
         {
@@ -10392,8 +10437,8 @@
           "label": "Chest",
           "x0": -8.05,
           "x1": -7.45,
-          "z0": -5.05,
-          "z1": -4.25,
+          "z0": -6.65,
+          "z1": -5.85,
           "facing": "east"
         },
         {
@@ -10408,8 +10453,8 @@
           "label": "Backpack",
           "x0": -8.05,
           "x1": -7.45,
-          "z0": -5.85,
-          "z1": -5.05,
+          "z0": -7.45,
+          "z1": -6.65,
           "facing": "east"
         },
         {
@@ -10423,84 +10468,9 @@
           "label": null,
           "x0": -8.05,
           "x1": -7.45,
-          "z0": -6.65,
-          "z1": -5.85,
-          "facing": "east"
-        },
-        {
-          "section": "limbs_torso",
-          "face": "west",
-          "type": "L",
-          "families": [
-            "SH-120",
-            "SH-130"
-          ],
-          "label": "Shoulders",
-          "x0": -8.05,
-          "x1": -7.45,
-          "z0": -8.25,
-          "z1": -6.65,
-          "facing": "east"
-        },
-        {
-          "section": "limbs_torso",
-          "face": "back",
-          "type": "L",
-          "families": [
-            "SH-100-A",
-            "SH-100-B"
-          ],
-          "label": null,
-          "x0": -7.35,
-          "x1": -5.75,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
-        },
-        {
-          "section": "limbs_torso",
-          "face": "back",
-          "type": "s",
-          "families": [
-            "SH-110-L",
-            "SH-110-R"
-          ],
-          "label": null,
-          "x0": -5.75,
-          "x1": -4.95,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
-        },
-        {
-          "section": "limbs_torso",
-          "face": "east",
-          "type": "d",
-          "families": [
-            "SH-H24240",
-            "SH-P40",
-            "SH-K40"
-          ],
-          "label": null,
-          "x0": -4.6,
-          "x1": -4.0,
           "z0": -8.25,
           "z1": -7.45,
-          "facing": "west"
-        },
-        {
-          "section": "limbs_torso",
-          "face": "east",
-          "type": "d",
-          "families": [
-            "SH-W24"
-          ],
-          "label": null,
-          "x0": -4.6,
-          "x1": -4.0,
-          "z0": -7.45,
-          "z1": -6.65,
-          "facing": "west"
+          "facing": "east"
         },
         {
           "section": "head",
@@ -10545,6 +10515,81 @@
           "z0": -5.05,
           "z1": -3.45,
           "facing": "west"
+        },
+        {
+          "section": "head",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "SH-120",
+            "SH-130"
+          ],
+          "label": "Shoulders",
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -6.65,
+          "z1": -5.05,
+          "facing": "west"
+        },
+        {
+          "section": "head",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "SH-100-A",
+            "SH-100-B"
+          ],
+          "label": null,
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -8.25,
+          "z1": -6.65,
+          "facing": "west"
+        },
+        {
+          "section": "head",
+          "face": "back",
+          "type": "s",
+          "families": [
+            "SH-110-L",
+            "SH-110-R"
+          ],
+          "label": null,
+          "x0": -9.55,
+          "x1": -8.75,
+          "z0": -8.85,
+          "z1": -8.25,
+          "facing": "south"
+        },
+        {
+          "section": "head",
+          "face": "back",
+          "type": "d",
+          "families": [
+            "SH-H24240",
+            "SH-P40",
+            "SH-K40"
+          ],
+          "label": null,
+          "x0": -10.35,
+          "x1": -9.55,
+          "z0": -8.85,
+          "z1": -8.25,
+          "facing": "south"
+        },
+        {
+          "section": "head",
+          "face": "back",
+          "type": "d",
+          "families": [
+            "SH-W24"
+          ],
+          "label": null,
+          "x0": -11.15,
+          "x1": -10.35,
+          "z0": -8.85,
+          "z1": -8.25,
+          "facing": "south"
         },
         {
           "section": "head",
@@ -10973,6 +11018,31 @@
           0,
           0,
           90
+        ],
+        "LG-330": [
+          0,
+          90,
+          0
+        ],
+        "LG-320-L": [
+          0,
+          90,
+          0
+        ],
+        "LG-325-L": [
+          0,
+          -90,
+          0
+        ],
+        "LG-310": [
+          90,
+          0,
+          90
+        ],
+        "LG-155": [
+          0,
+          0,
+          0
         ],
         "LG-513": [
           0,

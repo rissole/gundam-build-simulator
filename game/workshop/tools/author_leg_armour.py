@@ -23,7 +23,7 @@ import glb_io
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 PATH = ASSETS / "leg-armour.json"
 CHAPTERS = ASSETS / "manual-chapters.json"
-MODEL = ASSETS / "robot-look" / "thigh-armour-left.glb"
+MODELS = [ASSETS / "robot-look" / (name + ".glb") for name in ("thigh-armour-left", "knee-left")]
 OWNER = "left_leg"
 # Where each page goes: at the end of the leg's build, or in the docking chapter
 # once the leg rig has let go and the hip's side plates are on (after the last
@@ -41,22 +41,41 @@ KINDS = {
     "LG-210-L": ("Outer thigh plate", "equipment"),
     "LG-225-L": ("Inner rear thigh plate", "equipment"),
     "LG-220-L": ("Outer rear thigh plate", "equipment"),
+    "LG-330": ("Knee bearing cover", "two_hand"),
+    "LG-320-L": ("Outer knee guard", "two_hand"),
+    "LG-325-L": ("Inner knee guard", "two_hand"),
+    "LG-310": ("Kneecap bracket", "two_hand"),
+    "LG-155": ("Knee stop", "hand"),
     "H-24090": ("M24 × 90 bolt", "pocket"),
     "S-36140": ("M36 × 140 captive screw", "pocket"),
 }
-# Already in the game: the washers, and the hip's captive screw, which gets its
+# Already in the game: the washers, the actuators' M12 screw, and the hip's captive screw, which gets its
 # first bin here (the hip's own come on their panels).
-SHARED = {"W-24": "washer", "W-36": "lg-w36", "S-24090": "s-24090"}
-WASHER = {"H-24090": "W-24", "S-24090": "W-24", "S-36140": "W-36"}
+SHARED = {"W-24": "washer", "W-36": "lg-w36", "S-24090": "s-24090", "W-12": "w-12", "H-12040": "h-12040",
+          "H-24070": "h-24070"}
+WASHER = {"H-24090": "W-24", "H-24070": "W-24", "S-24090": "W-24", "S-36140": "W-36", "H-12040": "W-12"}
 # Bolt and washer sizes: shank, length / outer, bore, thickness.
-BOLTS = {"H-24090": (.024, .09), "S-36140": (.036, .14), "S-24090": (.024, .09)}
-WASHERS = {"W-24": (.022, .013, .004), "W-36": (.033, .019, .006)}
+BOLTS = {"H-24090": (.024, .09), "H-24070": (.024, .07), "S-36140": (.036, .14), "S-24090": (.024, .09), "H-12040": (.012, .04)}
+WASHERS = {"W-24": (.022, .013, .004), "W-36": (.033, .019, .006), "W-12": (.012, .0065, .003)}
 # `cells`: the plan grid (along the leg, then front to back) whose cells each
 # become one collision box as thick as the model there; openings stay open.
+# `across`: the grid runs across the leg instead, for the plates on its front.
+# `node`: the model node, for the second of two alike, and `turned` how it is
+# turned from the first (degrees), so either one fits either side.
+# `state`: machine state it needs and keeps, with the refusal.
 # `docked`: fitted at the gantry, on the hanging leg. The leg rig holds the leg's
 # rear and its outer side, and nothing in it holds the leg with the clamps open.
+# `page`: the leg page it is fitted on, instead of one of its own; it belongs
+# to that page's joint, so it goes on before the joint's braces.
 # `waits_on`: design steps whose parts are not in the game yet. Turn each into
 # `requires` when its parts arrive; nothing reads it until then.
+CYLINDERS = ["A00", "K06", "K07", "K09", "K10"]
+COVER = ([4.792, 4.90, 5.0, 5.2, 5.30, 5.408], [-.308, -.20, -.10, .10, .20, .308])
+GUARD = ([4.701, 4.80, 4.90, 5.0, 5.2, 5.30, 5.41, 5.56], [-.389, -.30, -.10, .10, .30, .45, .611])
+CAP = ["cap/screw_1", "cap/screw_2"]
+STOP = ([5.379, 5.457, 5.578], [-.413, -.269])
+KNEE_PAGE = dict(title="Retain the knee axle", milestone="fork_secured", before="joint_restraints",
+                 goal="Cap the axle, bolt on both knee stops, slide both knee braces home, then release the magnets.")
 PLATES = {
     "outer_stay": dict(part="LG-265-L", bolts=["H-24090"], requires=["spar", *FLANGE], group="thigh_armour_brackets",
                        cells=([6.618, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.064, .28, .40, .579]), step="A03", waits_on=["K07"]),
@@ -78,6 +97,22 @@ PLATES = {
     "rear_outer_plate": dict(part="LG-220-L", bolts=["S-36140"], requires=["rear_outer_stay/bolt_1", "rear_outer_stay/bolt_2", *(f"outer_cheek/bolt_{n}" for n in range(1, 9))],
                              group="thigh_armour_shell", docked=True,
                              cells=([6.046, 6.3, 6.65, 7.0, 7.4, 7.8, 8.1, 8.3, 8.506], [.649, .72, .80, .88, .987]), step="A30", waits_on=["V09", "V03", "V04", "V07"]),
+    # The knee. Not here, so still attached: the kneecap shield LG-300, whose
+    # screws no standing place at the rig or the gantry sees.
+    # The guards cover the knee cylinders' upper ends: those go in first.
+    "outer_cover": dict(part="LG-330", bolts=["H-12040"], requires=["spar", *FLANGE], group="knee_guards", cells=COVER, step="A09", waits_on=[]),
+    "inner_cover": dict(part="LG-330", node="LG-330__002", turned=[0, 180, 0], bolts=["H-12040"], requires=["spar", *FLANGE], group="knee_guards", cells=COVER, step="A10", waits_on=[]),
+    "outer_guard": dict(part="LG-320-L", bolts=["S-24090"], requires=[f"outer_cover/bolt_{n}" for n in range(1, 5)], group="knee_guards", cells=GUARD, step="A11", waits_on=CYLINDERS),
+    "inner_guard": dict(part="LG-325-L", bolts=["S-24090"], requires=[f"inner_cover/bolt_{n}" for n in range(1, 5)], group="knee_guards", cells=GUARD, step="A12", waits_on=CYLINDERS),
+    # The bracket stands where the beam braces' shoes slide back to, so it waits
+    # for them to be home and then holds them there.
+    "kneecap_bracket": dict(part="LG-310", bolts=["H-24090"], requires=["spar", *FLANGE], group="shin_frame", across=True,
+                            cells=([4.499, 4.62, 4.80, 4.95, 5.05, 5.27, 5.45, 5.611], [-.257, -.206, -.147, -.05, .05, .147, .206, .257]), step="A24", waits_on=[],
+                            state=(dict(machine="joint_restraints", state={f"{OWNER}:beam:{side}": True for side in ("outboard", "inboard")}), "Slide both beam flange braces home.")),
+    # The extension stops: an L each, its plate on the fork's cheek, its foot
+    # under the beam brace's fixed arm.
+    "outer_stop": dict(part="LG-155", bolts=["H-24070"], requires=CAP, group="thigh_frame", cells=STOP, step="S16", waits_on=[], page=KNEE_PAGE),
+    "inner_stop": dict(part="LG-155", node="LG-155__002", turned=[0, 180, 0], bolts=["H-24070"], requires=CAP, group="thigh_frame", cells=STOP, step="S16", waits_on=[], page=KNEE_PAGE),
 }
 # The crane plates' stands in the module stores, one island behind the right
 # pauldron's (layout_limits.json), each plate turned as it hangs or lies on the
@@ -109,9 +144,12 @@ STANDS = dict(
 # members' crane corridor (workshop_zones.py CORRIDORS).
 FOOT = .2
 # The hall kit, fixed slots (organisation strategy rule 4).
-HALL = [("d", ["H-24090", "S-36140", "S-24090"]), ("L", ["LG-265-L", "LG-266-L"]), ("L", ["LG-270-L", "LG-271-L"])]
+HALL = [("d", ["H-24090", "S-36140", "S-24090"]), ("L", ["LG-265-L", "LG-266-L"]), ("L", ["LG-270-L", "LG-271-L"]),
+        # Lower deck, then the taller guard above it.
+        ("L", ["LG-330", "LG-320-L"]), ("L", ["LG-310", "LG-325-L"])]
 # Length along the shelf, the thin way out into the aisle.
-KIT_ROTATIONS = {"LG-265-L": [0, 0, 90], "LG-266-L": [-90, 180, 90], "LG-270-L": [0, 0, 90], "LG-271-L": [0, 0, 90]}
+KIT_ROTATIONS = {"LG-265-L": [0, 0, 90], "LG-266-L": [-90, 180, 90], "LG-270-L": [0, 0, 90], "LG-271-L": [0, 0, 90],
+                 "LG-330": [0, 90, 0], "LG-320-L": [0, 90, 0], "LG-325-L": [0, -90, 0], "LG-310": [90, 0, 90], "LG-155": [0, 0, 0]}
 
 
 def r(v):
@@ -133,9 +171,19 @@ def _matrix(node):
     return [[rot[i][j] * s[j] for j in range(3)] for i in range(3)], node.get("translation", [0, 0, 0])
 
 
-def model():
+def models():
+    """Every armour model's nodes together: the leg's node names are unique."""
+    out = {}
+    for path in MODELS:
+        nodes = model(path)
+        assert not out.keys() & nodes.keys(), path
+        out.update(nodes)
+    return out
+
+
+def model(path):
     """{node name: (triangles, extras)} in the leg's source space."""
-    data, binary = glb_io.read(MODEL)
+    data, binary = glb_io.read(path)
     out = {}
 
     def accessor(index):
@@ -183,18 +231,19 @@ def _clip(polygon, axis, limit, below):
     return out
 
 
-def boxes(triangles, cells, origin):
-    """One box per grid cell the model passes through, as deep as it is there."""
+def boxes(triangles, cells, origin, side=2):
+    """One box per grid cell the model passes through, as deep as it is there.
+    The grid runs along the leg (Y) and along `side`."""
     out = []
     for y0, y1 in zip(cells[0], cells[0][1:]):
         for z0, z1 in zip(cells[1], cells[1][1:]):
             lo, hi = [9.0] * 3, [-9.0] * 3
             for triangle in triangles:
                 if (max(p[1] for p in triangle) <= y0 or min(p[1] for p in triangle) >= y1
-                        or max(p[2] for p in triangle) <= z0 or min(p[2] for p in triangle) >= z1):
+                        or max(p[side] for p in triangle) <= z0 or min(p[side] for p in triangle) >= z1):
                     continue
                 polygon = triangle
-                for axis, limit, below in ((1, y0, False), (1, y1, True), (2, z0, False), (2, z1, True)):
+                for axis, limit, below in ((1, y0, False), (1, y1, True), (side, z0, False), (side, z1, True)):
                     polygon = _clip(polygon, axis, limit, below) if polygon else polygon
                 for p in polygon:
                     lo = [min(lo[k], p[k]) for k in range(3)]
@@ -225,15 +274,17 @@ def tube(center, outer, inner, length, axis):
 
 
 def document():
-    nodes = model()
+    nodes = models()
     # A docked plate waits for the hip to carry the leg, and holds its pins in.
     robot = json.loads((ASSETS / "robot-definitions.json").read_text())
     hung = dict(all=[dict(owner="pelvis", slot=s) for s in robot["assemblies"]["pelvis"]["milestones"][OWNER + "_secured"]])
     parts = {key_of(f): dict(family=f, variant="armour", title=f"{f} · {t}", short_title=t, carry_class=c) for f, (t, c) in KINDS.items()}
     titles = {f: f"{f} · {t}" for f, (t, _) in KINDS.items()}
+    actuator = json.loads((ASSETS / "pitch-actuator-definitions.json").read_text())["parts"]
+    titles.update({f: actuator[SHARED[f]]["title"] for f in ("H-12040", "H-24070")})
     titles["S-24090"] = json.loads((ASSETS / "hip-workshop.json").read_text())["parts"]["s-24090"]["title"]
     items, sources, slots, uids, counters = [], {}, {}, {}, {}
-    supports, cranes, crane_parts = {}, [], {}
+    supports, cranes, crane_parts, twins = {}, [], {}, {}
 
     def stock(uid, family, location):
         items.append(dict(instance_id=uid, source_id=uid, part_id=family, kind=key_of(family), location=location))
@@ -247,14 +298,16 @@ def document():
 
     for sid, plate in PLATES.items():
         part = plate["part"]
-        node = part + "__001"
+        node = plate.get("node", part + "__001")
         triangles, extras = nodes[node]
         assert extras["merge_group"] == plate["group"], (node, extras["merge_group"])
         points = [p for t in triangles for p in t]
         origin = [r((min(p[k] for p in points) + max(p[k] for p in points)) / 2) for k in range(3)]
-        solids = boxes(triangles, plate["cells"], origin)
+        # A part's own frame is the first one's; its turned twin shares the boxes.
+        solids = boxes(triangles, plate["cells"], origin, 0 if plate.get("across") else 2) if "node" not in plate else twins[part]
+        twins[part] = solids
         parts[key_of(part)]["collision_shapes"] = [dict(type="box", position=c, size=s) for c, s in solids]
-        sources[node] = dict(family=part, position=origin, rotation_degrees=[0, 0, 0],
+        sources[node] = dict(family=part, position=origin, rotation_degrees=plate.get("turned", [0, 0, 0]),
                              primitives=[dict(shape="box", center=c, size=s) for c, s in solids])
         crane = STANDS.get(sid)
         stock(node, part, "support:" + crane["support"] if crane else "bin")
@@ -263,6 +316,8 @@ def document():
             slots[sid].update(support_required=True, source_supports=["crane_rigging"], undo_requires_support="crane_rigging")
         else:
             slots[sid]["undo_to"] = "hands"
+        if "state" in plate:
+            slots[sid].update(requires_state=plate["state"][0], state_refusal=plate["state"][1])
         uids[sid] = node
         # The plate's own bolts, each family front to back along the leg.
         seats = []
@@ -284,7 +339,7 @@ def document():
             uids[bolt] = hardware(family, [seat[i] + along(thick)[i] for i in range(3)],
                                   [tube(along(-length / 2), shank / 2, 0, length, name), tube(along(shank / 2), shank * .75, 0, shank, name)])
             slots[washer] = dict(accepts=key_of(WASHER[family]), pose_source=uids[washer], requires=[sid], merge_group=plate["group"],
-                                 label=("M24" if WASHER[family] == "W-24" else "M36") + " washer", target_offset=[r(v) for v in along(thick / 2)])
+                                 label="M%s washer" % WASHER[family][2:], target_offset=[r(v) for v in along(thick / 2)])
             slots[bolt] = dict(accepts=key_of(family), pose_source=uids[bolt], requires=[washer], merge_group=plate["group"],
                                label=titles[family], target_offset=[r(v) for v in along(shank / 2)])
 
@@ -340,6 +395,14 @@ def document():
             page("Fasten the " + name, "Fit a washer and a captive screw in each hole.", fasteners(sid), [dict(op="fit", slots=fasteners(sid))], [uids[sid]], step_id=step_id(1)),
         ]
 
+    def by_hand(title, goal, plates, step, context, facing_up=False):
+        """Plates carried in together, then their washers and screws. Bolts that
+        face up are seen from the leg rig's LOW walkways, past the braces."""
+        small = [s for sid in plates for s in fasteners(sid)]
+        done = dict(all=[dict(owner=OWNER, slot=s) for s in plates + small])
+        before = [dict(op="operate", machine="leg_rail", command=f"gallery_{side}:low", hide_when_met=True, completed_by=done) for side in "lr"] if facing_up else []
+        return page(title, goal, plates + small, before + [dict(op="fit", slots=plates), dict(op="fit", slots=small)], [uids.get(c, c) for c in context], step_id=step)
+
     stays, bolts = ["outer_stay", "inner_stay"], fasteners("outer_stay") + fasteners("inner_stay")
     beam = ["LG-120__001"]
     rear = ["rear_outer_stay", "rear_inner_stay"]
@@ -347,6 +410,10 @@ def document():
     pages = [
         page("Thigh stays", "Bolt a stay to each side of the upper-leg beam.", stays + bolts, [dict(op="fit", slots=stays), dict(op="fit", slots=bolts)], beam, step_id="A03"),
         *delivery("inner_cheek", "Crane LG-215-L from its stand onto the inner stay.", "A07", ["inner_stay"]),
+        # Each knee page stands alone, so later pages can go between them.
+        by_hand("Knee bearing covers", "Bolt a cover over each end of the knee axle.", ["outer_cover", "inner_cover"], "A09", ["LG-110__001"]),
+        by_hand("Knee guards", "Bolt a guard round each bearing cover.", ["outer_guard", "inner_guard"], "A11", ["LG-110__001", "outer_cover", "inner_cover"]),
+        by_hand("Kneecap bracket", "Bolt the bracket to the front of the shin.", ["kneecap_bracket"], "A24", ["LG-100__001"], facing_up=True),
     ]
     docked_pages = [
         page("Rear thigh stays", "Bolt a stay to each side of the beam's back.", rear + rear_bolts, [dict(op="fit", slots=rear), dict(op="fit", slots=rear_bolts)], beam, step_id="A01"),
@@ -361,12 +428,22 @@ def document():
     docked = [s for s in slots if slots[s].get("access_policy") == "mounted"]
     milestones["structural_ready"] += [s for s in slots if s not in docked]
     milestones["gantry_armour"] = docked
+    stops = [sid for sid, plate in PLATES.items() if plate.get("page") == KNEE_PAGE]
+    small = [s for sid in stops for s in fasteners(sid)]
+    milestones[KNEE_PAGE["milestone"]] += stops + small
+    index, knee_page = next((i, p) for i, p in enumerate(runtime_pages()) if p["title"] == KNEE_PAGE["title"])
+    knee_page = json.loads(json.dumps(knee_page))
+    knee_page["goal"] = KNEE_PAGE["goal"]
+    knee_page["slots"] += stops + small
+    knee_page["diagram_views"][0]["sources"] += [uids[s] for s in stops + small]
+    at = next(i for i, o in enumerate(knee_page["objectives"]) if o.get("machine") == KNEE_PAGE["before"])
+    knee_page["objectives"][at:at] = [dict(op="fit", slots=stops), dict(op="fit", slots=small)]
     for sid in STANDS:
         milestones[sid + "_secured"] = [sid] + fasteners(sid)
     return dict(
         version=1, about="Generated by tools/author_leg_armour.py",
         parts=parts,
-        assembly_patches={OWNER: dict(set=dict(milestones=milestones, render_groups=True), add_slots=slots, manual_append=pages + docked_pages)},
+        assembly_patches={OWNER: dict(set=dict(milestones=milestones, render_groups=True), add_slots=slots, manual_replace={str(index): knee_page}, manual_append=pages + docked_pages)},
         items=items, sources=sources,
         supports=supports,
         crane_rigging=dict(parts=[key_of(PLATES[sid]["part"]) for sid in STANDS], item_ids=[uids[sid] for sid in STANDS]),
@@ -379,7 +456,7 @@ def document():
 
 
 def runtime_pages():
-    """How many manual pages the left leg has before this overlay."""
+    """The left leg's manual pages before this overlay."""
     import review_rules
     problems = []
     source = review_rules.Source(None)
@@ -388,14 +465,14 @@ def runtime_pages():
     for rel in (review_rules.res(config["definitions"]), "assets/leg-prototype-definitions.json", "assets/robot-definitions.json", "assets/foot-build-definitions.json", "assets/leg-wiring.json"):
         review_rules.apply_definitions(data, source.json(rel), problems)
     assert not problems, problems
-    return len(data["assemblies"][OWNER]["manual"])
+    return data["assemblies"][OWNER]["manual"]
 
 
 def chapters(count, docked):
     """manual-chapters.json (hand-formatted) with this overlay's pages: the last
     `docked` of them in the docking chapter, the rest at the end of the build."""
     lines = CHAPTERS.read_text().split("\n")
-    base = runtime_pages()
+    base = len(runtime_pages())
     pages = [[OWNER, base + n] for n in range(count)]
 
     def rewrite(chapter, change):

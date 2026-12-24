@@ -627,19 +627,21 @@ func _nose_pieces(kind: String) -> Array:
 ## What the leg's parts leave open differs per joint:
 ## - ankle: the shoe's arm runs outside the foot's side armour;
 ## - knee and beam: the shoe crosses the knee axle or the hip flange on its way,
-##   so its pad rides back on a plunger and comes in over the last 5 cm;
+##   so its pad rides back on a plunger and comes in over its last few cm;
+## - the knee's pad comes in over the foot of the knee stop LG-155 and inside its
+##   bolts: only once it is above the foot, in the last 12 mm;
 ## - knee and beam share the knee's top end: each draws its own half of it, and
-##   the beam's two thin rods straddle the knee's shoe.
+##   the beam's two thin rods straddle the knee's shoe. Its fixed bar and arm
+##   pass 2 mm over the knee stops LG-155.
 ## Per joint: the slate half's and the shoe's y spans from their stops (cross
 ## bar, sleeve or block, pad), the rods' z, radius and far end, the plunger's
-## contact z, pad x, and stroke where the bar stands close behind it.
+## contact z, pad x and depth, its stroke, and the shoe's travel it takes.
 const BRACES := {
 	"ankle":{"fixed":[-.055,.055],"sleeve":[-.06,.12],"fixed_pad":[-.12,.12],"shoe":[-.055,.055],"block":[-.06,.06],"grip":.062,"rods":[0.0],"rod":.018,"reach":1.55},
 	"knee":{"fixed":[-.06,.045],"sleeve":[-.14,.045],"fixed_pad":[-.12,.12],"shoe":[-.06,-.005],"block":[-.11,-.005],"grip":.032,"rods":[0.0],"rod":.018,"reach":-1.22,
-		"contact":-.13,"pad":[.37,.50],"span":[-.12,-.01]},
-	"beam":{"fixed":[.005,.06],"sleeve":[.005,.06],"fixed_pad":[.005,.12],"shoe":[.005,.06],"block":[.005,.12],"grip":.062,"rods":[-.045,.045],"rod":.0115,"reach":-.76,
-		"contact":-.293,"pad":[.18,.30],"span":[-.045,.12],"plunge":.09,"lip":false}}
-const PLUNGE := .27
+		"contact":-.13,"pad":[.365,.438],"span":[-.09,-.01],"deep":.045,"plunge":.285,"arrive":.012},
+	"beam":{"fixed":[.019,.06],"sleeve":[.005,.06],"fixed_pad":[.005,.12],"shoe":[.005,.06],"block":[.005,.12],"grip":.062,"rods":[-.045,.045],"rod":.0115,"reach":-.76,
+		"contact":-.293,"pad":[.18,.30],"span":[-.045,.12],"deep":.055,"plunge":.09,"arrive":.05}}
 const BRACE_Z := -.5
 static var _brace_cache: Dictionary = {}
 
@@ -679,7 +681,8 @@ static func pose_brace(fixture: Dictionary) -> void:
 
 ## How far a shoe at height `y` holds its sprung pad back.
 static func plunge(spec: Dictionary, y: float) -> float:
-	return BRACES[spec.key].get("plunge",PLUNGE)*(1-smoothstep(0,1,1-clampf(absf(float(spec.moving_y)-y)/.05,0,1)))
+	var b: Dictionary = BRACES[spec.key]
+	return b.get("plunge",0.0)*(1-smoothstep(0,1,1-clampf(absf(float(spec.moving_y)-y)/b.get("arrive",.05),0,1)))
 
 ## The joint's link and contact numbers from the layout's pieces.
 static func _brace_place(spec: Dictionary, at_y: float) -> Dictionary:
@@ -743,6 +746,5 @@ func _brace_plunger(key: String, s: float) -> void:
 	var x: float = (float(b.pad[0])+float(b.pad[1]))/2;var y: float = (float(b.shoe[0])+float(b.shoe[1]))/2
 	tube("plunger",at.call(x,y,z-.05),at.call(x,y,BRACE_Z-.06),.014,"chrome","plunger_bush",10)
 	tube("plunger_knob",at.call(x,y,BRACE_Z-.06),at.call(x,y,BRACE_Z-.075),.022,"grip","plunger",10)
-	span("plunger_plate",at.call(b.pad[0],b.span[0],z-.055),at.call(float(b.pad[1])+.016,b.span[1],z-.038),"metal","plunger")
-	span("plunger_pad",at.call(b.pad[0],b.span[0],z-.04),at.call(b.pad[1],b.span[1],z),"pad","plunger_plate")
-	if b.get("lip",true):span("plunger_lip",at.call(float(b.pad[1])+.002,b.span[0],z-.04),at.call(float(b.pad[1])+.016,b.span[1],z+.06),"pad","plunger_plate")
+	span("plunger_plate",at.call(b.pad[0],b.span[0],z-b.deep),at.call(float(b.pad[1])+.016,b.span[1],z-b.deep+.017),"metal","plunger")
+	span("plunger_pad",at.call(b.pad[0],b.span[0],z-b.deep+.015),at.call(b.pad[1],b.span[1],z),"pad","plunger_plate")

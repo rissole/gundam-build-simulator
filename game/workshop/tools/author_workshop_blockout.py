@@ -109,8 +109,8 @@ MOUTH_Z = round(WALL_Z+UNIT+SIDE, 6)  # front of all aisle shelving
 # family in build order. Aisle 1 (the foot) stands nearest the Foot Bay's jig,
 # the hip aisles nearest the heavy-module rig. West -> east; n is build order.
 SECTIONS = [
-    dict(id="head", n=6, title="Pauldrons & head", codes="PD · HD", colour="#9c86cc", width=2.85),
-    dict(id="limbs_torso", n=5, title="Limbs & torso", codes="LG · CH · BP · SH", colour="#6fb39d", width=2.85),
+    dict(id="head", n=6, title="Shoulders & head", codes="SH · PD · HD", colour="#9c86cc", width=2.85),
+    dict(id="limbs_torso", n=5, title="Limbs & torso", codes="LG · CH · BP", colour="#6fb39d", width=2.85),
     dict(id="hip_2", n=4, title="Hip", codes="PV", colour="#5f9bd1", width=2.85),
     dict(id="hip_1", n=3, title="Hip", codes="PV", colour="#5f9bd1", width=2.85),
     dict(id="foot_2", n=2, title="Foot", codes="FA", colour="#e0a85a", width=2.85),
@@ -138,16 +138,16 @@ HALL_STOCK = {
           ("s",["FA-510-A","FA-511-A","FA-512-A"],"Pitch actuator"),("s",["FA-514-A","FA-516-A","FA-517-A"],None),("s",["FA-518-A","FA-519-A","FA-521-A"],None),
           ("d",["FA-515-A","FA-520-A","FA-522-A"],None),("d",["FA-523-A","FA-524-B","FA-524-A"],None)],
  "hip": [("L",["PV-120",None],None),("L",["PV-130",None],None),("s",["PV-P60220"],None),("d",["PV-H12060","PV-H24140"],None)],
- "limbs_torso": [("c",["LG-H24100","H-36090","W-36","LG-521"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140","LG-513"],None),
-                 ("d",["CH-100","CH-H36160","CH-W36"],"Chest"),("d",["BP-100","BP-K40","BP-K60"],"Backpack"),("d",["BP-P40","BP-P60"],None),
-                 ("L",["SH-120","SH-130"],"Shoulders"),("L",["SH-100-A","SH-100-B"],None),("s",["SH-110-L","SH-110-R"],None),
-                 ("d",["SH-H24240","SH-P40","SH-K40"],None),("d",["SH-W24"],None)],
+ "limbs_torso": [("c",["LG-H24100","H-36090","W-36","LG-521"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140","LG-155"],None),("L",["LG-513",None],None),
+                 ("d",["CH-100","CH-H36160","CH-W36"],"Chest"),("d",["BP-100","BP-K40","BP-K60"],"Backpack"),("d",["BP-P40","BP-P60"],None)],
  "head": [("P",["HD-110"],"Head shells"),("P",["HD-100"],None),("L",["HD-120",None],"Sensors"),
           ("d",["HD-130","HD-140","HD-M24160"],"Head hardware"),("d",["HD-M10080","HD-M10160","HD-M12100"],None),("d",["HD-M12160","HD-W24"],None)],
 }
-# Pauldron stock opens the head aisle: they go on just before the head, and the
-# limbs aisle's mouth holds the leg armour kit (leg-armour.json hall_modules).
-PAULDRON_STOCK = [("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons"),("P",["PD-100-A"],None),("L",["PD-100-B",None],None)]
+# Pauldron and shoulder stock opens the head aisle: they go on before the head,
+# and the limbs aisle's mouth holds the leg armour kit (leg-armour.json hall_modules).
+PAULDRON_STOCK = [("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons"),("P",["PD-100-A"],None),("L",["PD-100-B",None],None),
+                  ("L",["SH-120","SH-130"],"Shoulders"),("L",["SH-100-A","SH-100-B"],None),("s",["SH-110-L","SH-110-R"],None),
+                  ("d",["SH-H24240","SH-P40","SH-K40"],None),("d",["SH-W24"],None)]
 FASTENERS = ["W-12","W-24","H-12030","H-12050"]
 
 

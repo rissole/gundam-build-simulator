@@ -5,7 +5,7 @@ const Mirror = preload("res://scripts/mirrored_sources.gd")
 ## One parts hall (reorganise 2026-12-22): six aisles in build order from the
 ## Foot Bay end, each at least this wide; a family's aisles by its prefix.
 const WIDTH = 2.85
-const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_torso"],"CH":["limbs_torso"],"BP":["limbs_torso"],"SH":["limbs_torso"],"PD":["head"],"HD":["head"]}
+const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_torso"],"CH":["limbs_torso"],"BP":["limbs_torso"],"SH":["head"],"PD":["head"],"HD":["head"]}
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass

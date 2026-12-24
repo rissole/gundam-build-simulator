@@ -110,10 +110,11 @@ func fork_hardware() -> void:
 		fill_tracked()
 	var row: Dictionary=await tracked_row()
 	if row.get("title","")=="Retain the knee axle" and str(row.objective.get("op",""))=="fit":
-		await hardware_cued("the knee axle cap screws")
-		fill_tracked()
+		for what in ["the knee axle cap screws","the knee stops","the knee stop bolts"]:
+			await hardware_cued(what)
+			fill_tracked()
 		row=await tracked_row()
-	expect(row.get("title","")=="Retain the knee axle" and str(row.objective.get("machine",""))=="joint_restraints","after the cap and its screws the knee brace rows are tracked, got "+str(row.get("objective",{})))
+	expect(row.get("title","")=="Retain the knee axle" and str(row.objective.get("machine",""))=="joint_restraints","after the cap, its screws and the knee stops the knee brace rows are tracked, got "+str(row.get("objective",{})))
 
 ## The tracked row's hardware: its bins glow (the pickup cue).
 func hardware_cued(what: String) -> void:

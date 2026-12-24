@@ -38,9 +38,8 @@ HALL = [("P", ["LG-512"])]
 
 def model(name):
     """{instance: (triangles, extras, pieces)} of a GLB, split parts whole."""
-    armour.MODEL = LOOK / (name + ".glb")
     parts = {}
-    for node, (triangles, extras) in armour.model().items():
+    for node, (triangles, extras) in armour.model(LOOK / (name + ".glb")).items():
         base, _, piece = node.partition(".")
         entry = parts.setdefault(base, dict(triangles=[], extras={}))
         entry["triangles"] += triangles

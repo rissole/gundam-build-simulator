@@ -1,16 +1,20 @@
 # Left leg armour: handoff
 
-Branch `worktree-agent-ab95657c42832031e`, rebased on `main` 6930550 (knee ram). Not merged.
+Thigh: on `main`. Knee: branch `worktree-agent-a03c131b4dc5208d6`, not merged.
 
-**Next:** the front thigh plate LG-200, the last thigh pair LG-260-A/B (waits for the user's answer below), then the knee and calf plates.
+**Next:** the kneecap shield LG-300 (see Measured), the front thigh plate LG-200, the last thigh pair LG-260-A/B (waits for the user's answer below), then the calf plates.
 
-**Plate stands:** the four share one low floor frame (0.12 m high), so they count as one obstacle with the right pauldron's stand. Layout: 89 islands and 30 narrow gaps, exactly the limits; any new free-standing stand goes over. `author_workshop_blockout.py` `_plate_stand_frame` makes the frame from the posts (`rack_ties` on `outer_cheek`). The stands themselves didn't move: at x −7.93 instead of −7.83 the inner plate's spreader can't come down.
+**Plate stands:** the four share one low floor frame (0.12 m high), so they count as one obstacle with the right pauldron's stand. Layout: 89 islands and 29 narrow gaps, exactly the limits; any new free-standing stand goes over. `author_workshop_blockout.py` `_plate_stand_frame` makes the frame from the posts (`rack_ties` on `outer_cheek`). The stands themselves didn't move: at x −7.93 instead of −7.83 the inner plate's spreader can't come down.
 
 ## Fitted by the player
 | Plate | Where | How |
 |---|---|---|
 | LG-265-L, LG-266-L stays | leg rig | hand, 2 bolts each |
 | LG-215-L inner | leg rig | ridden crane, 4 screws |
+| LG-155 ×2 knee stops | leg rig, page "Retain the knee axle": after the axle cap, before the knee braces | hand, 2 M24 each |
+| LG-330 ×2 bearing covers | leg rig table | hand, 4 M12 each |
+| LG-320-L, LG-325-L knee guards | leg rig table | hand, 2 M24 screws each |
+| LG-310 kneecap bracket | leg rig, walkways LOW, all braces home | hand, 4 M24; bolts 2 and 4 crouched |
 | LG-270-L, LG-271-L rear stays | gantry rear deck | hand, 2 bolts each; lower bolts easiest crouched |
 | LG-210-L outer | gantry | ridden crane, 8 screws (4 M36, 4 M24) |
 | LG-225-L, LG-220-L rear | gantry | ridden crane, M36 screws |
@@ -18,7 +22,8 @@ Branch `worktree-agent-ab95657c42832031e`, rebased on `main` 6930550 (knee ram).
 ## Still pops on at docking
 - LG-200: needs a lower front standing place at the gantry, or a split plate.
 - LG-260-A/B: need the beam-brace decision below.
-- Knee and calf (LG-3xx, LG-4xx): not measured. LG-310 crosses the knee brace. Calf stays A13/A14/A21 and the shroud's cradle and hangers have no model; skip what hangs on LG-480/482/483.
+- Knee: LG-300 (below).
+- Calf (LG-4xx): not measured. Calf stays A13/A14/A21 and the shroud's cradle and hangers have no model; skip what hangs on LG-480/482/483.
 - Whole right leg: waits until the left is settled.
 
 ## Measured
@@ -27,6 +32,13 @@ Branch `worktree-agent-ab95657c42832031e`, rebased on `main` 6930550 (knee ram).
 - LG-260: the player can stow the beam brace once the flange is bolted, and it then clears. But the rig won't travel or rise unless every brace is locked, and the locked brace hits LG-260. At the gantry the lower bolts are out of reach.
 - LG-200: 0.99 m deep against a slot of about 0.5 m at the gantry; its path hits PV-505, PV-502 and the cylinders, and six lower screws can't be reached. At the rig it covers hip and lower cylinder pins needed for docking.
 
+- LG-155: the beam brace's drawn fixed bar and arm start at Y 5.579 (were 5.565), 2 mm over the stop; their solids at 5.58, 3 mm over it. The contact pad is unchanged. Its shoe parks at 5.66 (was 5.62).
+- LG-155 and the knee brace: its drawn sliding pad went through the stop and its bolts over the last 17% of the stroke. It is now smaller (73 × 80 mm, was 130 × 110, no lip), rides 15 mm further back and comes in over the last 12 mm. Drawing only: solids, handle, stroke, lock and refusals are the same.
+- LG-155 has nothing behind it yet: the game's knee fork LG-110 is still the blockout, whose arm stops at Z ±0.13. The stops are made for the detailed fork's cheek (Z −0.41, in `knee-left.glb`, not used), so they rest on the shin's horns and their bolts end in air, as they did when they popped on. With that fork the knee brace's pad (Z −0.13) needs a new seat.
+- LG-300 stays attached: no gantry or rig place sees its screws. Rig: from a LOW walkway the eye is at 3.11 m; the upper screws show from 3.31 m, the lower ones from 3.76 m; HIGH walkways need the leg rolled to 180. Gantry, with the front thigh armour drawn: 5 places in reach on the 7.0 m deck and 5 on the 3.0 m deck, none sees them standing; one crouched place sees one screw. The aim check ignores the leg's own body, so the game would let it be screwed on unseen from the floor: not used.
+- LG-310: clear of both knee braces. The beam braces' shoes, slid back, are drawn 5 mm clear of it since they park at 5.66, but their solids still meet it, so its slot needs them home (`requires_state`) and they then can't be pulled back. With every brace home and the walkways LOW, bolts 1 and 3 show standing, 2 and 4 crouched. The game says nothing about crouching, as at the rear stays' lower bolts.
+- Knee ram: its beam passes through the thin rods of the parked outer beam brace for a moment as it hoists away, on both legs. On `main` too; not touched.
+
 ## Decisions
 - Needs the user's yes: waive only the beam brace in the travel interlock once an outrigger is fitted (changes an accepted rule). Not built.
 - Hip pins can't be undone while a gantry plate is on. Landed crane plates can't be undone, like every crane load.
@@ -34,18 +46,22 @@ Branch `worktree-agent-ab95657c42832031e`, rebased on `main` 6930550 (knee ram).
 - Saves work within this version only. Loading older saves was dropped on the lead's instruction.
 - `build-design.md` puts LG-210/220/225/270/271 at the gantry. `build-steps.csv` still has them at the rig: it is generated on another branch.
 
+- Knee cylinders (K06, K07, K09, K10) go in before the guards: put their pages before "Knee guards" (`pages` in `author_leg_armour.py`) and turn the guards' `waits_on` into `requires`.
+- Shoulder stock moved to the head aisle so the knee kit fits beside the stays. No new stand.
+
+- The stops belong to `fork_secured` (`KNEE_PAGE` in `author_leg_armour.py`, which replaces that page of the left leg only): the crane holds the fork and the knee braces stay back until all four bolts are in, and the braces go back before a bolt comes out.
+- LG-155 is stored on the empty deck above the knee axle LG-140, beside the other knee parts.
+
 ## Dead ends
 Stands west of the plate stand (platform hits the wall). A diagonal loaded crossing (hits the work lift): follow the lane at z 13. Path sweeps by collision box against a plate's own mates (false hits): `leg_armour_test` uses triangles.
 
 ## Tests
-- `run_review.py` passes: data rules, 23 cases, geometry of every stage it selected, `right_leg_dock` included.
-- Also pass: `workshop_smoke`, `leg_rig_controls`, `save_roundtrip`, `manual_progress`, `leg_ride_dock`, `gantry_layout`, `assembly_model`, `knee_ram_input`, `knee_ram_stops`, `leg_station_look`.
-- `leg_armour_ride_test` walks on held keys from the leg rig's floor round the stands, then hooks and rides LG-210. The hook's flight between zones is swept moves, not keys, and the player is placed at the crane console.
-- Unproven: `stage_sequence_test`, `crane_ride_journey_test`, renders, frame rate, pickup and walk from the real shelf, a real-input ride of LG-220/225 (swept only).
-- The review's suggested input checks pass: `manual_pickup_cue`, `crane_ride_routes`, `leg_rig_input`.
+- `leg_armour_test` (order, paths, models), `leg_armour_input_test` (stops, stays, inner plate and knee pieces by real aim, crouching with C; knee bolts only from places that really see them; the drawn knee and beam braces past the stops along their strokes), `leg_armour_gantry_test`, `leg_armour_ride_test`.
+- On the knee branch `run_review.py`, every author `--check`, and the leg, manual, hall, gantry, crane-ride and smoke cases pass.
+- Unproven: `stage_sequence_test`, renders, frame rate, pickup and walk from the real shelf, a real-input ride of LG-220/225 (swept only).
 
 ## Read
-- `game/workshop/tools/author_leg_armour.py` 1-115 (`PLATES`, `STANDS`), 227-415
+- `game/workshop/tools/author_leg_armour.py`: `PLATES`, `STANDS`, `document()`
 - `game/workshop/tools/author_workshop_blockout.py` `armour_tasks` and `_plate_stand_frame`; `workshop_zones.py`, the `thigh_plate_stand` lines
 - `game/workshop/scripts/build_stages.gd` 557-640; `indexed_leg_rail.gd` 435-450, 1299-1365; `leg_rig_interlocks.gd` 30-45; `passive_joint_restraints.gd` 250-265
 - `game/workshop/tests/kit/gantry_plates.gd`, `kit/stage_recipes.gd` 1-50, `leg_armour_gantry_test.gd`, `leg_armour_ride_test.gd`

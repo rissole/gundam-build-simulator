@@ -269,9 +269,9 @@ func recover(t: Dictionary) -> void:
 	expect(owned(model) == 898,"Local left-leg recovery preserves both feet's 871 identities and three built cartridges: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(),"Full structural reverse preserves physical inventory ownership")
 
-## The left leg's armour washers, in the shared M24 stock.
-func washers() -> int:
-	return armour().items.filter(func(item): return item.kind == "washer").size()
+## The left leg's armour washers, in the shared M24 (or M12) stock.
+func washers(kind := "washer") -> int:
+	return armour().items.filter(func(item): return item.kind == kind).size()
 
 func armour() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json"))
@@ -286,7 +286,7 @@ func run() -> void:
 			coverage(t)
 			for kind in ["washer", "w-12", "h-12050"]:
 				# The hip's 32 captive washers wait on their armour panels, not in the drawer.
-				var total: int = {"washer":204+washers(), "w-12":212+28, "h-12050":36}[kind]
+				var total: int = {"washer":204+washers(), "w-12":212+28+washers("w-12"), "h-12050":36}[kind]
 				expect(t.model.count_at(kind, "bin") == total, "Canonical drawer retains every physical copy: " + kind)
 				var pocket: Dictionary = t.model.stock_pocket(kind)
 				expect(pocket.ok and pocket.taken == mini(total,AssemblyModel.STACK_LIMIT) and t.model.pocket_size(pocket.index) == mini(total,AssemblyModel.STACK_LIMIT), "One drawer supplies one shared pocket stack: " + kind)

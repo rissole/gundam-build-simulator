@@ -10,13 +10,15 @@ extends "res://tests/kit/harness.gd"
 const Content=preload("res://scripts/workshop_content.gd")
 const Models=preload("res://scripts/visual_models.gd")
 const OWNER="left_leg"
-const SOURCE="thigh-armour-left"
+const SOURCES=["thigh-armour-left","knee-left"]
 ## Plate -> the path back out from its seat, as straight legs. The stays come
 ## in level from their side by hand; the plate lands beside the leg (task
 ## inner_cheek's approach) after coming down from above. The rear stays go on
 ## from behind the hanging leg (leg_armour_gantry_test has their surroundings).
 const PATHS={"outer_stay":[Vector3(-.6,0,0)],"inner_stay":[Vector3(.6,0,0)],"inner_cheek":[Vector3(.35,0,0),Vector3(0,0,-2.0)],
 	"rear_outer_stay":[Vector3(0,0,.5)],"rear_inner_stay":[Vector3(0,0,.5)],
+	"outer_cover":[Vector3(-.5,0,0)],"inner_cover":[Vector3(.5,0,0)],"outer_guard":[Vector3(-.5,0,0)],"inner_guard":[Vector3(.5,0,0)],"kneecap_bracket":[Vector3(0,0,-.6)],
+	"outer_stop":[Vector3(-.5,0,0)],"inner_stop":[Vector3(.5,0,0)],
 	"outer_cheek":[Vector3(-.5,0,0),Vector3(0,3.0,0)],"rear_inner_plate":[Vector3(0,0,.5),Vector3(0,3.0,0)],"rear_outer_plate":[Vector3(0,0,.5),Vector3(.5,0,0),Vector3(0,3.0,0)]}
 ## A plate rests on its stay: its last few millimetres are contact.
 const REST=.006
@@ -33,7 +35,7 @@ func _initialize() -> void:
 	var definition: Dictionary=loaded.data.assemblies[OWNER]
 	var armour: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Content.LEG_ARMOUR))
 	registry=JSON.parse_string(FileAccess.get_file_as_string("res://assets/robot-look/visual-models.json"))
-	nodes=Models.source_nodes(registry,SOURCE)
+	for source in SOURCES:nodes.merge(Models.source_nodes(registry,source))
 	slots=definition.slots
 	var added: Dictionary=armour.assembly_patches[OWNER].add_slots
 	order(loaded,definition,added)
@@ -63,7 +65,8 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 	expect(errors.is_empty(),"the armoured workshop configures: "+str(errors))
 	expect(PATHS.keys().all(func(sid):return added.has(sid)) and added.keys().all(func(sid):return sid.get_slice("/",0) in PATHS),"every armour plate has a path here: "+str(added.keys()))
 	for sid in PATHS:
-		expect(needs(sid).has("spar") and needs(sid).has("fork/bolt_4"),sid+" waits for the bolted upper-leg beam")
+		if sid.ends_with("_stop"):expect(needs(sid).has("cap/screw_1") and needs(sid).has("cap/screw_2") and not needs(sid).has("spar"),sid+" waits for the axle's cap, not for the beam")
+		else:expect(needs(sid).has("spar") and needs(sid).has("fork/bolt_4"),sid+" waits for the bolted upper-leg beam")
 		for other in added:
 			if not other.begins_with(sid+"/"):continue
 			expect(needs(other).has(sid) and (not other.contains("/bolt_") or needs(other).has(other.replace("bolt_","washer_"))),other+" goes in after its plate, and a washer before its bolt")
@@ -80,13 +83,13 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 func models(added: Dictionary) -> void:
 	var left: Array=[];var right: Array=[]
 	for entry in registry.attachments:
-		if entry.source!=SOURCE:continue
+		if not entry.source in SOURCES:continue
 		var names: Array=entry.get("nodes",nodes.keys())
 		if entry.assembly==OWNER:left+=names
 		else:right+=names
 	for sid in added:
 		var shown: Dictionary=registry.instances.get(added[sid].pose_source,{})
-		expect(shown.get("source","")==SOURCE and not shown.get("node","") in left,sid+" is drawn by its own part, not the left leg's attachment")
+		expect(shown.get("source","") in SOURCES and not shown.get("node","") in left,sid+" is drawn by its own part, not the left leg's attachment")
 		expect(shown.get("node","") in right,sid+"'s model still shows on the right leg, not built yet")
 
 ## A mesh as {vertices in leg space, triangle tree, pose}.

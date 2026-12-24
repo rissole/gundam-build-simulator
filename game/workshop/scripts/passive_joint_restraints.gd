@@ -204,7 +204,7 @@ func _brace_error(action: String, hand: bool) -> String:
 		if not _supported(fixture.owner):return "Return the "+fixture.owner.replace("_"," ")+" to the build station first."
 		if rail!=null and rail.tailstock_state()=="hold":return "Push the foot clamp in first."
 	if not _supported(fixture.owner):return "Return the leg rig to build height first."
-	if action.begins_with("engage:") and not game.model.milestone(fixture.owner,fixture.spec.milestone):return FASTEN.get(str(fixture.spec.key),"Fasten the joint first.")
+	if action.begins_with("engage:") and not game.model.milestone(fixture.owner,fixture.spec.milestone):return _fasten_error(fixture)
 	var crane = game.equipment.get_equipment("service_crane")
 	if crane!=null and crane.moving:return "Stop the crane before operating a brace."
 	# The upper yoke contacts the beam at Y6.10; a bare fork stops at Y5.92.
@@ -213,6 +213,13 @@ func _brace_error(action: String, hand: bool) -> String:
 		var supported: bool=crane!=null and crane.has_method("attached_count") and crane.load_owner==fixture.owner and crane.slot=="fork" and crane.station=="receiver" and not crane.raised and crane.motion.is_empty() and crane.attached_count()==crane.required_ends
 		if not supported:return "Reattach both magnetic connectors first."
 	return game.hands.error(equipment_id)
+
+## The joint's hardware still missing; the left knee's stops go on after its cap.
+func _fasten_error(fixture: Dictionary) -> String:
+	var slots: Dictionary=game.model.assemblies[fixture.owner].slots
+	var missing: Array=game.runtime.definition(fixture.owner).milestones[fixture.spec.milestone].filter(func(sid):return str(slots[sid]).is_empty())
+	if missing.all(func(sid):return sid.get_slice("/",0).ends_with("_stop")):return "Bolt on both knee stops first."
+	return FASTEN.get(str(fixture.spec.key),"Fasten the joint first.")
 
 func request(action: String) -> String:
 	var error = action_error(action)
