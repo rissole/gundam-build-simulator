@@ -72,14 +72,14 @@ def lead():
     return [dict(page=9 if t[0] in ("PC-316", "PC-315", "PC-317", "PC-318") else 10, part=t[0], add=t[1], cut=t[2], way=t[3]) for t in P+[x for y in PLUGS for x in plug(y)]]
 TIP, SEAT, ROUND, UC = -144, -140, 13.5, 316.5                       # the tongue's tip, free; the near panel's rear rim; its bend's outer radius and middle
 def tongue():
-    """Eye under the pin's collar, strip back at r 306, a step out to r 329, a round bend back inwards. The bend is cut in 1 mm slices."""
-    add = [D(305.5, 307.5, -S, 45, 0, 17), B(45, 305.5, 307.5, -9, 9, -78, -S, 400), B(45, 305.5, 330, -9, 9, -78, -76, 400), B(45, 328, 330, -9, 9, TIP+ROUND, -76, 400), B(45, 303, 305, -9, 9, TIP+ROUND, -124, 400)]
+    """Eye under the pin's collar, strip back at r 306, a step out to r 329, a round bend back inwards; 12 mm aside, clear of the bolt pocket in the near rim. The bend is cut in 1 mm slices."""
+    add = [D(305.5, 307.5, -S, 45, 0, 17), B(45, 305.5, 307.5, -21, -3, -78, -S, 400), B(45, 305.5, 330, -21, -3, -78, -76, 400), B(45, 328, 330, -21, -3, TIP+ROUND, -76, 400), B(45, 303, 305, -21, -3, TIP+ROUND, -124, 400)]
     for k in range(27):
         y0, y1 = TIP+ROUND-(k+1)/2, TIP+ROUND-k/2; m = (2*k+1)/4; o = math.sqrt(ROUND**2-m*m); i = math.sqrt(max(0, (ROUND-2)**2-m*m))
-        add += [B(45, UC-o, UC-i, -9, 9, y0, y1, 400), B(45, UC+i, UC+o, -9, 9, y0, y1, 400)]
+        add += [B(45, UC-o, UC-i, -21, -3, y0, y1, 400), B(45, UC+i, UC+o, -21, -3, y0, y1, 400)]
     return add, [D(305, 308, -S, 45, 0, 12.2)]
 def cap():
-    a, c = body(-60, -10, (-S,), False); c += [D(305, 307.5, -S, 45, 0, 17.3), B(45, 300, 307.5, -9.3, 9.3, -61, -S, 400)]
+    a, c = body(-60, -10, (-S,), False); c += [D(305, 307.5, -S, 45, 0, 17.3), B(45, 300, 307.5, -21.3, -2.7, -61, -S, 400)]
     return [dict(page=11, part=p, add=a, cut=c, way=w) for p, a, c, w in [("PC-321", a, c, None), ("PC-322", *tongue(), far(45, -80))]+plug(-S)]
 def spring():
     """Push (N) and stress (MPa) for 4 mm at the tip: hard spring copper, 120 GPa, bending only, pushed along the line through the bend's middle."""
@@ -142,7 +142,7 @@ def main():
     say(math.hypot(359, 35) < 390 and math.hypot(360, 35) < 361.8, "lid seam at 46.8 deg: lead's corner r %.1f, lid's inside r 390, catch hook r 361.7 or more" % math.hypot(346, 35)); say(320+10-310 == 20 and 10+10 == 20, "20 mm between leads, and from the last lead to the cap"); say(190-180 == 10, "heart passes with 10 mm all round")
     print("earth tongue (coil 4, installed; near panel slides in along -X)"); T = [p for p in E if p["part"] == "PC-322"][0]; q4 = [tuple(x) for x in skin(T, 260)]; Y4 = MIDDLES[3]
     world = lambda q: (K.AX+q[0]/1000, K.AY+q[2]/1000, 13-(q[1]+Y4)/1000); back = [x for x in q4 if x[1] < -60]; rr = [math.hypot(x[0], x[2]) for x in back]
-    say(min(x[1] for x in q4) >= TIP-.01 and min(rr) >= 303 and max(rr) < 330.2, "tip free at Y %.3f, r %.0f..%.0f behind the cap" % ((min(x[1] for x in q4)+Y4)/1000, min(rr), max(rr)))
+    say(min(x[1] for x in q4) >= TIP-.01 and min(rr) >= 303 and max(rr) < 331, "tip free at Y %.3f, r %.0f..%.0f behind the cap" % ((min(x[1] for x in q4)+Y4)/1000, min(rr), max(rr)))
     near = K.shell(-39.6, 46.8); first = None; deep = set()
     for d in [*range(300, 60, -6), *range(60, -1, -2)]:
         h = [x for x in q4 if near((world(x)[0]-d/1000, *world(x)[1:]))]

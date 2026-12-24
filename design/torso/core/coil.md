@@ -78,7 +78,7 @@ Winding time: 24 s for the first coil, 8 s for each of the others. Undo takes a 
 - 190 + 8 + 3 + 45 + 9 + 45 = 300; 6 + 12 × 9 + 6 = 120. Copper fills 66% (65 was planned).
 - No overlaps, lead and cap plugged in. Straight ways in for all rigid pieces; ring, sleeve and straps spring.
 - The dog enters the notch on the 15° lean; pins go in and out along 45°, past the far panel. 20 mm between leads. Lid and hooks clear.
-- **Tongue:** r 303..330 behind the cap, 26 mm from the ring. The near rim, sliding in, meets only the round of its tip; the whole width bears, its edge 0.1° inside the seam. About 460 N to press, 480 MPa. The lid drops past it.
+- **Tongue:** r 303..330 behind the cap, 26 mm from the ring. The near rim, sliding in, meets only the round of its tip; it runs 12 mm off the socket's middle, so the whole width bears beside the rim's bolt pocket and 15 mm from the lid. About 460 N to press, 480 MPa. The lid drops past it.
 - Each cheek has a broad leg at 270° for the cradle's side rubbers; the bottom rubbers at 250 and 290° touch copper.
 
 ## Bought ready-made

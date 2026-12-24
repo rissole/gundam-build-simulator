@@ -56,6 +56,7 @@ def bar_block(u, w, d):
     return (rim(u, w, d, True) or 345 <= u and hyp(u, w) <= 350 and 80 < abs(w) < 100 and 20 < d < 60 and not holes(u, w, d, True)) and not (abs(w) < 80 and hyp(u, w) > 345)
 def hinge_block(u, w, d):
     y = abs(w)
+    if 115 < y < 165 and hyp(u, w) > 393: return False      # eased, or it passes the ring's rear edge by half a millimetre
     if not rim(u, w, d, True) or y < 45 and d > 40 and hyp(u, w) > 388 or 45 < y < 122 and d > 35 and u > 366: return False
     h = min(hyp(y-64.5, d-57.5), hyp(y-102.5, d-57.5)); return h > 13 if u < 350 else h > 6
 def grab_bar(u, w, d):

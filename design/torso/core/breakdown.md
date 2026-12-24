@@ -2,7 +2,7 @@
 
 2026-12-25, packets P3 and P4. For Modelling, Game Integration and Workshop. It joins the sub-assemblies of [the approved design](direction.md) into one build.
 Each has its own document, with every piece, joint and page: **[shell, ring and front contact](shell.md), [coils and leads](coil.md), [heart](heart.md), [pressure door](door.md)**. What they agreed on is in the [interfaces](interfaces.md).
-The parts table is [core-components.csv](core-components.csv), joined from the four `rows-*.csv` by [join_parts.py](join_parts.py); change the rows, then run it with `--write`. [breakdown_checks.py](breakdown_checks.py) checks the whole (10 s).
+The parts table is [core-components.csv](core-components.csv), joined from the four `rows-*.csv` by [join_parts.py](join_parts.py); change the rows, then run it with `--write`. [breakdown_checks.py](breakdown_checks.py) checks the whole (10 s), and [fit_together.py](fit_together.py) the real pieces of each sub-assembly against the others' (30 s).
 
 **Axes:** metres, installed on the robot, origin on the core's axis at robot (0, 0, 11.95): X right, Y forward, Z up. Angles are seen
 from behind, anticlockwise from +X. "Near" is +X, the player's side on the rig. On the rig, x = 3.25 + X, height = 1.30 + Z and z = 13 − Y.

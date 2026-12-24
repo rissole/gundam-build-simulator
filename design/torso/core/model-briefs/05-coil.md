@@ -43,7 +43,7 @@ Rear is -y. "Both ends" means mirrored in y. Counts are for this file.
 | PC-319 Wedge rod | 3 | Chrome | Same lines: foot u 282..291, tapering from 17.8 dia down to 15 at the top; stem 10 dia to u 352 |
 | PC-320 Lock knob | 3 | Grey | Same lines: disc 43 dia, u 336..347, fine edge knurl; grip bar 10 wide, 40 long along Y, u 347..359, ends rounded; bore 10 dia from below to u 352; two cam feet below, down to the ramps' tops |
 | PC-321 Cap body | 1 | Rubber | At 45: u 300.5..346, v +-35, y -60..-10; below, a bore 34.4 dia to u 305.5, then 24 dia to u 327, and a groove for 322; well and ramps as the jacket's, at y -35 |
-| PC-322 Earth tongue | 1 | Copper | At 45, strip 18 wide (v +-9), 2 thick. Eye 34 dia, hole 24.4, u 305.5..307.5 at y -35; back at that height to y -78; step out to u 330; back at u 328..330 to y -130.5; half-round bend, outer radius 13.5 round u 316.5, tip at y -144; end u 303..305, forward to y -124. Corners rounded 3 |
+| PC-322 Earth tongue | 1 | Copper | At 45, strip 18 wide (v -21..-3), 2 thick. Eye 34 dia round v 0, hole 24.4, u 305.5..307.5 at y -35; back at that height to y -78; step out to u 330; back at u 328..330 to y -130.5; half-round bend, outer radius 13.5 round u 316.5, tip at y -144; end u 303..305, forward to y -124. Corners rounded 3 |
 
 Everything stands locked and plugged in: grip bars along Y. Unlocking turns a knob 90 deg about its line and lowers knob and rod 3.
 
@@ -58,7 +58,7 @@ Everything stands locked and plugged in: grip bars along Y. Unlocking turns a kn
 ## Checks (one script; it prints PASS or the failing pair)
 
 1. Every size above within 0.5 mm, from the mesh. Counts as the table: 31 pieces. Closed solids, except the turns' hidden faces.
-2. Coil pieces inside r 190..300 and y +-60. Lead and cap, pins and rods excepted: u 300..360, v +-35, y 10..310 and -60..-10; the tongue alone runs back to y -144, r 303..330.5.
+2. Coil pieces inside r 190..300 and y +-60. Lead and cap, pins and rods excepted: u 300..360, v +-35, y 10..310 and -60..-10; the tongue alone runs back to y -144, r 303..331.
 3. Nothing overlaps; faces that touch are fine. The pins in their sockets don't touch the walls (0.4 clear).
 4. Ways in, 5 mm steps: terminals and cover straight out along 45 deg, 80; shoe down, 60; front cheek +y and rear cheek -y, 100; the whole lead along 45 deg, 60.
 5. The two sockets' bores: 26 dia, 22 deep, at y -35 and +35. Notch at 270 deg: 26 wide, 44 long, floor at 288.

@@ -63,7 +63,7 @@ Same shape means same number, everywhere in the core. Parts with different numbe
 
 - **Four alike,** each from its coil's forward socket (Y c + 0.035) to the rear socket of the next thing ahead (Y c + 0.285): two plugs 0.250 apart. Envelope r 0.300..0.360, ±0.035 across, Y c + 0.010..c + 0.310, plugs' pins excepted. They go in and out along 45°, towards the player.
   This moves the settled lead 30 to 60 mm forward: it used to end in the air.
-- **The front one** ends in the front contact's own socket, Y +0.385, mouth r 0.300 at 45°. **The rearmost coil's rear socket** (Y −0.895) takes an earth cap, same envelope across, 0.05 long. Its sprung copper tongue runs back along 45° at r 0.303..0.330 and is pressed 4 mm by the near panel's rear rim (Y −1.00): the coils have a way back to the robot only with that panel on.
+- **The front one** ends in the front contact's own socket, Y +0.385, mouth r 0.300 at 45°. **The rearmost coil's rear socket** (Y −0.895) takes an earth cap, same envelope across, 0.05 long. Its sprung copper tongue runs back along 45° at r 0.303..0.331, 12 mm off the socket's middle, and is pressed 4 mm by the near panel's rear rim (Y −1.00): the coils have a way back to the robot only with that panel on.
 
 ## Front contact (PC-170, part of `shell.md`)
 
