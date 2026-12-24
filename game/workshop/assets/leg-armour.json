@@ -17312,26 +17312,6 @@
       },
       {
        "op": "operate",
-       "machine": "leg_rail",
-       "command": "gallery_l:high",
-       "completed_by": {
-        "machine": "service_crane",
-        "task": "engine_cradle",
-        "phase": "released"
-       }
-      },
-      {
-       "op": "operate",
-       "machine": "leg_rail",
-       "command": "gallery_r:high",
-       "completed_by": {
-        "machine": "service_crane",
-        "task": "engine_cradle",
-        "phase": "released"
-       }
-      },
-      {
-       "op": "operate",
        "machine": "service_crane",
        "command": "ride_call",
        "task": "engine_cradle",
@@ -17454,7 +17434,7 @@
     },
     {
      "title": "Fasten the Engine cradle",
-     "goal": "Fit a washer and a bolt in each hole from the walkways.",
+     "goal": "Ride each walkway up and bolt down its side of the cradle.",
      "slots": [
       "engine_cradle/washer_1",
       "engine_cradle/bolt_1",
@@ -17467,17 +17447,118 @@
      ],
      "objectives": [
       {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_l:high",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_4"
+         }
+        ]
+       }
+      },
+      {
        "op": "fit",
        "slots": [
-        "engine_cradle/washer_1",
-        "engine_cradle/bolt_1",
-        "engine_cradle/washer_2",
-        "engine_cradle/bolt_2",
         "engine_cradle/washer_3",
         "engine_cradle/bolt_3",
         "engine_cradle/washer_4",
         "engine_cradle/bolt_4"
        ]
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_l:low",
+       "requires_state": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_4"
+         }
+        ]
+       },
+       "completed_by": {
+        "any": [
+         {
+          "owner": "pelvis",
+          "slot": "left_leg"
+         },
+         {
+          "machine": "leg_rail",
+          "state": {
+           "roll": 0
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_r:high",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_2"
+         }
+        ]
+       }
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "engine_cradle/washer_1",
+        "engine_cradle/bolt_1",
+        "engine_cradle/washer_2",
+        "engine_cradle/bolt_2"
+       ]
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_r:low",
+       "requires_state": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "engine_cradle/bolt_2"
+         }
+        ]
+       },
+       "completed_by": {
+        "any": [
+         {
+          "owner": "pelvis",
+          "slot": "left_leg"
+         },
+         {
+          "machine": "leg_rail",
+          "state": {
+           "roll": 0
+          }
+         }
+        ]
+       }
       }
      ],
      "view": "components",
@@ -17533,6 +17614,202 @@
      ],
      "objectives": [
       {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "headstock:grip",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/bolt_2"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "clamps:release",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/bolt_2"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "lift:up",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/bolt_2"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "roll:180",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/bolt_2"
+         }
+        ]
+       }
+      },
+      {
        "op": "fit",
        "slots": [
         "outer_front_stay",
@@ -17555,81 +17832,107 @@
       {
        "op": "operate",
        "machine": "leg_rail",
-       "command": "gallery_l:low",
-       "completed_by": {
-        "any": [
-         {
-          "owner": "left_leg",
-          "slot": "inner_shell"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "outer_shell"
-         },
-         {
-          "machine": "leg_rail",
-          "state": {
-           "roll": 0
-          }
-         }
-        ]
-       }
-      },
-      {
-       "op": "operate",
-       "machine": "leg_rail",
-       "command": "gallery_r:low",
-       "completed_by": {
-        "any": [
-         {
-          "owner": "left_leg",
-          "slot": "inner_shell"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "outer_shell"
-         },
-         {
-          "machine": "leg_rail",
-          "state": {
-           "roll": 0
-          }
-         }
-        ]
-       }
-      },
-      {
-       "op": "operate",
-       "machine": "leg_rail",
        "command": "roll:0",
-       "completed_by": {
-        "any": [
+       "requires_state": {
+        "all": [
          {
           "owner": "left_leg",
-          "slot": "inner_shell"
+          "slot": "outer_front_stay"
          },
          {
           "owner": "left_leg",
-          "slot": "outer_shell"
+          "slot": "inner_front_stay"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/bolt_2"
          }
         ]
+       },
+       "completed_by": {
+        "owner": "pelvis",
+        "slot": "left_leg"
        }
       },
       {
        "op": "operate",
        "machine": "leg_rail",
        "command": "lift:down",
-       "completed_by": {
-        "any": [
+       "requires_state": {
+        "all": [
          {
           "owner": "left_leg",
-          "slot": "inner_shell"
+          "slot": "outer_front_stay"
          },
          {
           "owner": "left_leg",
-          "slot": "outer_shell"
+          "slot": "inner_front_stay"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay/bolt_2"
          }
         ]
+       },
+       "completed_by": {
+        "owner": "pelvis",
+        "slot": "left_leg"
        }
       }
      ],

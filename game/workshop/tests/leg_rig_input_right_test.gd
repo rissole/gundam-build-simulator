@@ -52,7 +52,7 @@ func run() -> void:
 	if not await tap(rail,"tailstock","right dock: foot clamp","Pull back"):finish("LEG_RIG_INPUT_RIGHT");return
 	await refused(rail,"kit:cart","Stow the right walkway first.","right dock: the leg cart before stowing")
 	if not await drag("gallery_r",-UP,0.0,"right dock: right walkway lever to STOW"):finish("LEG_RIG_INPUT_RIGHT");return
-	if not await ride(1,"right dock: leg cart to the bay"):finish("LEG_RIG_INPUT_RIGHT");return
+	if not await drive_cart(1,"right dock: leg cart to the bay"):finish("LEG_RIG_INPUT_RIGHT");return
 	await step_off()
 	await supply(rail,{"travel_z":float(rail.spec.bay_z)})
 	expect(stages.gantry_front("lower",true).is_empty(),"supplied: the lower gantry opens")

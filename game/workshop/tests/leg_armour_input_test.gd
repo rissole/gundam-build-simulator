@@ -22,7 +22,6 @@ var trees: Dictionary={}
 var faces: Dictionary={}
 const STAND:=1.59
 const CROUCH:=.89
-var driver: RefCounted
 ## Connections fitted crouched, for want of a standing place that sees them.
 var crouched: Array[String]=[]
 
@@ -33,12 +32,12 @@ func shown() -> Array:
 	return game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.get_slice("/",0) in ["outer_stay","inner_stay","inner_cheek"]+KNEE.keys()+HIP.keys() and filled(sid))
 
 ## What is drawn round the knee, or in `near`, for a real line of sight: aiming at a
-## connection forgives the leg's own body.
+## connection forgives the leg's own body. The manual's ghosts and marker aren't things in the way.
 func drawn(near: AABB = AABB(Vector3(-2.6,3.5,-1.8),Vector3(5.2,3.2,4.2))) -> Array:
 	var out: Array=[]
 	var region: AABB=game.runtime.node(LEG).global_transform*near
 	for m in game.find_children("*","MeshInstance3D",true,false):
-		if m.mesh==null or not m.is_visible_in_tree() or m.layers==0 or (m.mesh is ArrayMesh and m.mesh.get_surface_count()==0) or game.player.is_ancestor_of(m):continue
+		if m.mesh==null or not m.is_visible_in_tree() or m.layers==0 or (m.mesh is ArrayMesh and m.mesh.get_surface_count()==0) or game.player.is_ancestor_of(m) or game.manual_placement_guidance.is_ancestor_of(m) or game.manual_cue_marker.is_ancestor_of(m):continue
 		var box: AABB=m.global_transform*m.mesh.get_aabb()
 		if not box.intersects(region):continue
 		if not trees.has(m.mesh):trees[m.mesh]=m.mesh.generate_triangle_mesh()
@@ -344,7 +343,7 @@ func undo(sid: String, works: bool = true) -> bool:
 
 ## E on a latch, from the first place beside the clamp that can aim at it; the
 ## lever swings rather than jumping.
-func press(id: String, shut: bool, turns: int = 16) -> bool:
+func latch(id: String, shut: bool, turns: int = 16) -> bool:
 	var latches=game.equipment.get_equipment("shin_latches")
 	var said:={};var stood:=0;var tried:=0
 	for feet in places(id,turns):

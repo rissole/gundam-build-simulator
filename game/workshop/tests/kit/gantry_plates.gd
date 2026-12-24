@@ -3,7 +3,6 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## somewhere on the decks within reach, aim, click. Shared by
 ## leg_armour_gantry_test and leg_armour_ride_test.
 const LEG="left_leg"
-var driver: RefCounted
 
 func filled(sid: String) -> bool:return not str(game.model.assemblies[LEG].slots[sid]).is_empty()
 

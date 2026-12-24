@@ -327,6 +327,8 @@ func controls() -> Array[Dictionary]:
 	for entry in result:
 		# The foot clamp's next stroke: in while open or at HOLD, out once in.
 		if entry.action=="kit:clamp":entry.verb="Pull" if _foot_gripping() else "Push"
+		# The leg lies behind the ring's pins: aimed at, a pin beats a hole for the bolts in hand.
+		if entry.action=="kit:roll":entry["on_work"]=true
 	return result
 
 ## The handle a manual row uses, and the way it must go (decision A6: a cued
@@ -871,7 +873,13 @@ func _ready_error(action: String) -> String:
 	if action==jog or drag.get("kind","")==action:return ""
 	var retarget: bool=(action=="clamps" and service_goal>=0) or (action=="lever" and table_goal>=0) or (action=="tailstock" and quill_goal>=0) or (action=="headstock" and head_goal>=0)
 	if moving and not retarget:return "Wait for the leg rig to stop."
-	return game.equipment.busy_reason("rail",equipment_id)
+	return game.equipment.busy_reason("rail","service_crane" if action in ["gallery_l","gallery_r"] and _rear_load_waits() else equipment_id)
+
+## A load let go on the leg's rear and not bolted yet. It holds the leg still, but not the
+## walkways: its holes are reached only from a HIGH one, and the player gets up there only
+## by riding it.
+func _rear_load_waits() -> bool:
+	return _crane().tasks.values().any(func(task):return task.get("leg_pose","")=="rear_up" and not str(game.model.assemblies[task.owner].slots[task.slot]).is_empty() and not game.model.milestone(task.owner,task.secured.milestone)) and _crane().attached_count()==0
 
 func action_error(action: String) -> String:
 	if action.begins_with("kit:"):return kit_error(action.trim_prefix("kit:"),0) if kit!=null and kit.specs.has(action.trim_prefix("kit:")) else "Unknown leg rig control."
@@ -1410,13 +1418,10 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 	if clamps=="open":return "" if on_heads else _first("Release the leg clamps first.","clamps_"+lane,-1)
 	return "" if release==0 or clamps=="either" and on_heads else _first("Close the leg clamps first.","clamps_"+lane,1)
 
-## A load for the leg's rear lands on it raised and rolled rear up, with both walkways
-## HIGH before the crane comes: once the load is down, the rig holds still until it is
-## bolted, and only the HIGH walkways reach its bolts.
+## A load for the leg's rear lands on it raised and rolled rear up.
 func _rear_up_receiving(leg: String) -> String:
 	if active_assembly!=leg:return _first("Close the "+leg.replace("_"," ")+" clamps first.","clamps_"+leg.trim_suffix("_leg"),1)
-	if not _rear_up_next().is_empty():return _rear_up_next()
-	return "" if minf(gallery_l,gallery_r)>=2-EPS else _first("Raise the walkways to HIGH first.","walkway_l" if gallery_l<2-EPS else "walkway_r",3)
+	return _rear_up_next()
 
 ## Whether a crane load goes on its leg at the gantry, off the rig.
 func _hung_plate(uid: String) -> bool:

@@ -32,7 +32,7 @@ const NAMED=[["Raise the foot rig","foot_carrier","up",1],["Lower the foot rig",
 	["Pull back the foot clamp","leg_rail","clamp",-1],
 	["Close the hip","leg_rail","hip",1],["Open the hip clamp","leg_rail","hip",-1],
 	["Raise the leg","leg_rail","lift",1],["Lower the leg with the foot clamp lift","leg_rail","lift",-1],
-	["Raise the walkways to HIGH","leg_rail","walkway_l",3],["Roll the leg rear up","leg_rail","roll",1],["Roll the leg front up","leg_rail","roll",-1]]
+	["Roll the leg rear up","leg_rail","roll",1],["Roll the leg front up","leg_rail","roll",-1]]
 ## Refusals that name the work itself, by hand or by the crane.
 const WORK=["Pin both ankle drives first.","Fit all six sole pads first.","Finish the foot first.","Bolt the shin flange first.","Remove the leg's later parts first.",
 	"Set the load down and stow the connectors first.","Detach the crane first.","Stow the empty pallet first.","Crane the prepared foot onto the foot rig first.",
@@ -133,10 +133,6 @@ func _named(reason: String) -> Array:
 	if reason.begins_with("Close the hip and foot clamps"):rows.append(["","leg_rail","clamp",1])
 	if " and pull back the foot clamp" in reason:rows.append(["","leg_rail","clamp",-1])
 	var named: Array=rows.map(func(n):return [game.equipment.get_equipment(n[1]),str(n[2]).replace("LANE",rail.lane),n[3]])
-	if reason=="Raise the walkways to HIGH first.":
-		named=[]
-		for side in ["l","r"]:
-			if rail.get("gallery_"+side)<2.0:named.append([rail,"walkway_"+side,3])
 	if reason=="Lower the walkways from HIGH first.":
 		for side in ["l","r"]:
 			if rail.get("gallery_"+side)==2.0:named.append([rail,"walkway_"+side,2])
@@ -230,7 +226,7 @@ func _follow(rig: Dictionary, control: Array, at: String) -> void:
 ## Whether the leg stands as a crane load needs it, read from the rig itself.
 func load_waits(uid: String) -> bool:
 	if not rail._heads_gripping() or rail.release!=5:return false
-	if uid==CRADLE_LOAD:return rail.roll_deg==180 and is_equal_approx(rail.roll_height_m,rail._lift_max()) and rail.gallery_l==2 and rail.gallery_r==2
+	if uid==CRADLE_LOAD:return rail.roll_deg==180 and is_equal_approx(rail.roll_height_m,rail._lift_max())
 	return rail.roll_deg==0 and rail.roll_height_m==0
 
 ## Every state the built leg passes through on its way rear up and back, its
