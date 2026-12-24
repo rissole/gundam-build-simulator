@@ -78,7 +78,8 @@ close the 0.30 m gap at its sides with its own cheeks (|X| 0.76..1.20).
 | Head lower edge | Head | Z15.68 outside the collar opening; chin Z15.76 | Only the shells' feet drop to Z15.52, inside X±0.72, Y±0.62 | 0.06 over the collar | Was Z15.52 everywhere, which hit the collar. **The head is fixed: it has no turn to clear** |
 | **4. Backpack frame** | Chest | Two rails \|X\| 0.76..1.00, Y−1.36..−1.10, Z12.70..14.65 | Four flat pads, faces at Y−1.46: Z12.72..12.98 and Z14.15..14.60. Nothing ties the rails together behind Y−1.12 below \|X\| 0.70 | 0.06 to the rear lifting shoes, 0.25 to the waist-bolt windows | New. The backpack's own brackets bolt to the pads with the backpack, so they no longer travel on the chest |
 | Backpack front plane | Backpack | Y−1.50 | [Backpack room](#backpack-room) | 0.33 to the moving pauldrons | Was Y−1.20. The hinge line of today's small backpack moves with it: Y−1.50, Z14.10 |
-| Rear vent strips | Chest | \|X\| 1.36..1.64, Z13.95 down to 12.60, surface Y−1.50 | Short and straight | See the backpack room | Settled (user, 2026-12-25): they end at Z12.60 |
+| Back plates | Chest | Two plain plates, \|X\| 1.04..2.40, Y−1.50..−1.40, Z12.60..15.20 | One each side of the backpack; no vents (user, 2026-12-25) | 0.04 to the pads | The middle stays open for the core; its cover comes with the backpack |
+| Front rail and ties | Chest | Rail Y+0.96..+1.12, Z14.96..15.12. Ties Y+1.05..+1.12, bolted at (±1.15, 12.60) and (±0.64, 15.04) | Flush with the frame front | 0.02 over the front lifting shoes, 0.11 over the cockpit's way in | Settled in the [chest build](chest/direction.md#settled-here) |
 | **5. Core dock** | — | [Above](#core-dock-settled-first-the-core-is-the-pilot) | — | — | No |
 | **6. Pauldron mount** | Arm | **No hinge: bolted to the arm, turning about the ball centre** | Four M20 at `C + t·u + 0.38e ± 0.11f`, t 0.60 and 0.75 | — | The user chose a rigid pauldron and rejected a hinged one (2026-10-20) |
 | Pauldron shell | Arm | \|X\| 1.95..3.62, Y±0.95, Z13.30..15.50 | Half depth 0.82 at the inner rim, 0.95 at \|X\| 3.10; open inboard and below; wall 0.06 | 0.95 to the helmet | Front and rear faces can now be whole: the straight root needs no cut-outs |
@@ -96,7 +97,7 @@ At rest the pauldron stands 0.37 m from the chest deck and 0.22 m from each wing
 - The gunmetal lower frame standing out to |X| 1.32 at the rear corners below Z12.0. It has to
   pass outside the rear waist bolts, so it can't follow the taper.
 - Three belly plates, all on the chest, ending on the upper waist band at Z10.90.
-- Short, straight vents ending at Z12.60.
+- Plain back plates each side of the backpack; no vents.
 
 ## Backpack room
 
@@ -117,7 +118,6 @@ as built. Both sides alike.
 - **Behind the head** (|X| under 0.95, above Z15.20): only a piece that goes on after the head.
 - **Core door:** the part in front of it (|X| 0.75, Z11.25..12.65) swings or lifts away on its own.
   Anything above its hinge line can't swing with it: it would turn into the head.
-- **Vents:** between Z12.50 and 14.05, over |X| 1.30..1.70, stand 0.30 m off the chest or leave them bare.
 - **Holding on:** four pads on the backpack frame (row 4). Wide pieces hang from the middle, not from the armour.
 - **One crane load:** up to 3.1 m tall, or it can't pass over the neck. Taller pieces come in two, or travel beside the chest.
 
@@ -128,14 +128,14 @@ World = (13 + X, 1.4 + Z, 26 − Y). Until now this list assumed decks at 11.2, 
 
 | Item | Before | After | Needed for |
 | --- | --- | --- | --- |
-| Front ropes, Z24.75 | Hang 0.40 inside the finished chest front | 1.05 inside. Keep all eight: hip, leg and neck work use them. **Add a second line at Z23.05 or further forward**, outside the closed leaves, near X11.9 and 14.1 and X10.8 and 15.2 | Pectorals, hatch, belly plates, the pilot |
+| Front ropes, Z24.75 | Hang 0.40 inside the finished chest front | 1.05 inside. Keep all eight: hip, leg and neck work use them. **Add a second line at Z23.05**, outside the closed leaves, at X11.9 and 14.1 | Front waist bolts, belly plates, the pilot |
 | Rear ropes, Z28.30 | 0.10 behind the backpack | 1.20 inside the backpack room. **Give the four booms a second stop at Z29.86**, 0.44 from the walkway edge, and pull them back to Z30.30 while a load comes down | Today's stop: waist bolts, core. Second stop: backpack |
 | Upper leaves and 8.4 m level | — | Not moved. The open hatch is 3.9 m below the leaves | Hip and leg builds stay as they are |
-| Front armour delivery | No route | The boxes' middle is at about Z24.3, under the closed upper leaves (Z23.4..24.6), so the crane cable needs them **open**, and the front ropes need them **closed**. Each box must hang on its own hooks on the frame front, so the crane can leave, the leaves close, and the player bolts it from the new rope line. The hatch and belly plates need the same or a route from below | Pectorals, hatch, belly plates |
+| Front armour delivery | No route | The crane needs the upper leaves (Z23.4..24.6) **open**, the front ropes need them **closed**. [Proposed](chest/direction.md#onto-the-robot): fit all of it before the chest flies, so none is delivered here. From the new rope line a plate hides its own box's bolts | Pectorals, hatch, belly plates |
 | Prepared chest | 5.98 × 2.55 × 4.28 | 5.98 × **2.66** × 4.28: 0.11 more at the back. Same pads, seat and lifting points | Chest stand to Z28.96; heavy module rig to Z14.46; gantry to Z27.46 |
 | Chest route | — | Same path and width; sweep it again 0.11 deeper | |
 | Core route | — | No change. Rear plates go on after the core | |
-| Backpack route | Ends at Z27.20 | Ends at **Z27.50**; loads up to 6 m wide and 3.1 m tall. **Move the ride platform, now 3.05 m behind the load:** with loads over about 1.9 m tall the rider meets the rear walkway's floor (world Y20.4) | Every backpack piece |
+| Backpack route | Ends at Z27.20 | Ends at **Z27.50**; loads up to 6 m wide and 3.1 m tall. **Move the ride platform, now 3.05 m behind the load:** with loads over about 1.9 m tall the rider meets the rear walkway's floor (world Y20.4). Free place: beside the load on the robot's left, X7.4..9.8, Z26..30.3 | Every backpack piece |
 | Heavy module rig, backpack | One 2.4 m box | Hold each large piece of the chosen backpack | After BP1 |
 | Ride platforms for the head baseplate, top and crown | Hang 3.3 to 3.8 m behind the head | That is between the towers, with about 0.20 m each side: move them in front | Head |
 | Storage | Flat plates; 7.0 m² for the backpack | Two pectoral boxes, about 1.8 × 1.1 × 2.4 m each, the backpack frame, and a much larger backpack, all there from the start | Chest and backpack builds |
