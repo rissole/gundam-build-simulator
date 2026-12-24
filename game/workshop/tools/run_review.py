@@ -280,6 +280,9 @@ def select_cases(changed: list[str]) -> tuple[list[str], list[str], dict[str, st
 # the cases staged at the stages geometry chose, and the startup smoke; the
 # rest are listed for --broad.
 CAP = 15
+# Quick suites that walk every manual page with their own list of machines: a
+# changed manual, or a machine new to it, always runs them, above the cap.
+MANUALS = ("manual_completion_test", "manual_objectives_test", "manual_walk_test")
 
 
 def touched_names(changed: list[str], base: str, head: str | None) -> set[str]:
@@ -331,6 +334,8 @@ def narrow(direct: list[str], changed: list[str], stages: dict, words: set[str])
         if must in godot and must not in keep:
             keep = keep[:CAP - 1] if len(keep) >= CAP else keep
             keep.insert(0, must)
+    if any(Path(p).name in DEFINITIONS for p in changed):
+        keep += [n for n in MANUALS if n in godot and n not in keep]
     kept = [n for n in direct if n in keep or cases[n].kind == "python"]
     return kept, [n for n in godot if n not in keep]
 
