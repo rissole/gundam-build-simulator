@@ -1,0 +1,88 @@
+# Workshop tests on GitHub's runners, so several branches can be tested at once.
+# Runs on every push to main and swarm/** branches. By hand (named diagnostics):
+#   gh workflow run tests.yml --ref swarm/<packet> -f diagnostics="stage_sequence_test"
+# There is no pull_request trigger, so forks can't start it.
+name: Workshop tests
+
+on:
+  push:
+    branches: [main, 'swarm/**']
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Routine case names, space separated (empty = all)
+        default: ''
+      diagnostics:
+        description: Diagnostic case names, space separated, run instead of the routine cases
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  routine:
+    if: ${{ !inputs.diagnostics }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/godot
+      - name: Routine tests, part ${{ matrix.part }} of 5
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          python3 game/workshop/tools/run_regressions.py --shard ${{ matrix.part }}/5 ${ONLY:+--only $ONLY}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: logs-routine-${{ matrix.part }}
+          path: game/workshop/verification/regressions-*/
+          retention-days: 7
+
+  review:
+    if: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: ./.github/actions/godot
+      - name: Text rules and geometry (the routine job has the regressions)
+        run: python3 game/workshop/tools/run_review.py origin/main...HEAD --no-regressions
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-review
+          path: game/workshop/verification/
+          retention-days: 7
+
+  diagnostics:
+    if: ${{ inputs.diagnostics }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/godot
+      - name: Named diagnostics
+        env:
+          NAMES: ${{ inputs.diagnostics }}
+        run: python3 game/workshop/tools/run_diagnostics.py --only $NAMES
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: logs-diagnostics
+          path: game/workshop/verification/diagnostics-*/
+          retention-days: 7

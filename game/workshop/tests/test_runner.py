@@ -101,6 +101,16 @@ class RunnerTests(unittest.TestCase):
             self.assertFalse(report['inputs_unchanged'])
             self.assertFalse(report['passed'])
 
+    def test_shards_cover_every_case_once(self):
+        available = runner.cases()
+        names = list(available)
+        parts = [runner.shard_of(names, available, f'{index}/5') for index in range(1, 6)]
+        self.assertEqual(sorted(name for part in parts for name in part), sorted(names))
+        self.assertLessEqual(max(map(len, parts)) - min(map(len, parts)), 1)
+        for bad in ('0/5', '6/5', '5', 'a/b'):
+            with self.assertRaises(ValueError):
+                runner.shard_of(names, available, bad)
+
     def test_lean_meshes_except_full_mesh_cases(self):
         from test_inventory import FULL_MESHES
         routine = runner.cases()

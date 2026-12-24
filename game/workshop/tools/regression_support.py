@@ -389,11 +389,21 @@ class RuntimeBudget:
         return False
 
 
+def shard_of(chosen: list[str], available: dict[str, Case], shard: str) -> list[str]:
+    """Part INDEX/COUNT of the cases, dealt out in turn, staged ones first since
+    they are the long ones. Every case lands in exactly one part."""
+    index, count = (int(part) for part in shard.split("/"))
+    if not 1 <= index <= count:
+        raise ValueError(shard)
+    return sorted(chosen, key=lambda name: not available[name].stage)[index - 1::count]
+
+
 def main(diagnostic: bool = False) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--only", nargs="+", help="Case names from --list")
     parser.add_argument("--jobs", type=int, default=1 if diagnostic else 4, help="Independent cases to run at once")
+    parser.add_argument("--shard", metavar="INDEX/COUNT", help="Run one part of the chosen cases, e.g. 2/5 (GitHub Actions runs the parts side by side)")
     parser.add_argument("--timeout", type=float,
                         help="Override every case's timeout in seconds (default 180)")
     args = parser.parse_args()
@@ -414,6 +424,14 @@ def main(diagnostic: bool = False) -> int:
     unknown = set(chosen) - available.keys()
     if unknown:
         parser.error("Unknown cases: " + ", ".join(sorted(unknown)))
+    if args.shard:
+        try:
+            chosen = shard_of(chosen, available, args.shard)
+        except ValueError:
+            parser.error("--shard needs INDEX/COUNT, e.g. 2/5")
+        if not chosen:
+            print(f"REGRESSIONS none in part {args.shard}")
+            return 0
     if any(available[name].kind != "python" for name in chosen) and not (PROJECT / ".godot/imported").is_dir():
         parser.error("Assets need importing before verification. Run ./play.command --headless --editor --import --quit separately; import time is not test time.")
     if any(available[name].kind != "python" for name in chosen):
