@@ -19,7 +19,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | F5 where the rest of the parts go | Workshop | closed: the user rejected refilling. Counts reused by F6 | `d44b95c0` | |
 | [F6](F6.md) room for the whole robot from the start | Workshop | [design](F6-storage.md) on main: the hall goes 12.8 m deeper through its back wall. Slice 1 reviewed as sound; fixes to the later armour rows not rechecked: review them again with slices 3 and 4, on T1's and BP1's sizes | `d2c94b42` | |
-| [F6b](F6b.md) aisles 1 and 5 go deep | Workshop | built, tests green; a fresh lead does the review's four fixes (LG-512 snags on headers, a test for it, generator ready for six deep aisles, empty runs) and the light count. New text for the checklist: headers "Leg drives", "Legs" | `a48ff3c5` | merges after L3; L4 then starts |
+| [F6b](F6b.md) aisles 1 and 5 go deep | Workshop | on main; full stage check green; two items to play (checklist) | `7062da78` | |
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | ready; starts after F6b merges, since it edits the same generators | | F6b |
@@ -123,7 +123,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## For the user
 
-**With the user:** the engine cradle to play (checklist). Next pages: how the boosters are built (BP2), then the chest frame and cockpit builds (CH2).
+**With the user:** the engine cradle and the deep aisles to play (checklist). Next pages: how the boosters are built (BP2), then the chest frame and cockpit builds (CH2).
 **Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
 than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
 recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
