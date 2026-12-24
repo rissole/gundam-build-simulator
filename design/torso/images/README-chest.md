@@ -1,8 +1,7 @@
 # CH-01 chest concept sheets
 
-2026-12-24 · **Look packet, not yet approved.** Waist options is usable. Assembled, armour and
-structure are being redrawn ([task file](../../game/handoff/swarm/F2-image-rerun.md)); until then
-use their guide pages, never the pictures.
+2026-12-24 · **Look packet, ready for the user, not yet approved.** All four sheets are usable with
+the errors listed below. Where a sheet and its guide differ, the guide is right.
 
 Order of authority: [upper-body interfaces](../upper-body-interfaces.md) and
 [chest specification](../chest-and-cockpit.md) for numbers, the guide pages for shape and place, the
@@ -11,14 +10,15 @@ overall look.
 
 | Sheet | State | Rules |
 | --- | --- | --- |
-| [Assembled](ch01-assembled.jpg) · [guide](ch01-guide-assembled.jpg) | Redraw | Plate surfaces, intakes, hatch pulls, colour balance |
-| [Armour](ch01-armour.jpg) · [guide](ch01-guide-armour.jpg) | Redraw | Which plates exist and how they split |
-| [Structure](ch01-structure.jpg) · [guide](ch01-guide-structure.jpg) | Redraw | How the frame is rendered; members and joints come from the specification |
-| [Waist options](ch01-waist-options.jpg) | Keep, with the errors below | The abdomen choice only |
-| [Side comparison](ch01-side-comparison.jpg) | Remake after the redraw | Chest depth, for the user |
+| [Assembled](ch01-assembled.jpg) · [guide](ch01-guide-assembled.jpg) | Use | Plate surfaces, intakes, hatch pulls, colour balance |
+| [Armour](ch01-armour.jpg) · [guide](ch01-guide-armour.jpg) | Use | Which plates exist and how they split |
+| [Structure](ch01-structure.jpg) · [guide](ch01-guide-structure.jpg) | Use, two labels corrected | How the frame is rendered; members and joints come from the specification |
+| [Waist options](ch01-waist-options.jpg) | Use | The abdomen choice only |
+| [Side comparison](ch01-side-comparison.jpg) | Use | Chest depth, for the user |
+| [Back vents](ch01-vent-options.jpg) | Use | The vent choice only |
 
 `python3 design/torso/images/ch01_guides.py` redraws the guides from the settled numbers (Pillow
-only, about 30 s).
+only, about 30 s); add `side` or `vents` for those two pictures.
 
 ## True proportions
 
@@ -71,7 +71,57 @@ turnaround README said the opposite and is corrected. The cockpit, core and hatc
 **Recommended: A.** It leaves the finished hip and its lock window alone. The price is a darker
 waist than the approved picture. The last segment must stop at Z10.90, because the chest leans.
 
+## Back vent choice
+
+![A and B](ch01-vent-options.jpg)
+
+The user chose vents that run down to the hip (2026-10-20). The silhouette approved later is too
+narrow below Z12.60 to carry them straight down.
+
+| | A: stop at Z12.60 | B: turn inward and follow the taper |
+| --- | --- | --- |
+| Look | A 1.35 m slot on each side of the backpack | 2.10 m shows; below Z12.60 about 60% is behind the backpack, all of it by Z11.85 |
+| Cost | Gives up the run to the hip | A tail on each rear side plate, over the frame's rear posts and the backpack latch roots, which would have to move or break the slot |
+
+**Recommended: A.** The approved turnaround has no long strips on its back, and B's extra length
+barely shows.
+
+## Rulings
+
+- **Front rail:** the front ties bolt to a fixed rail across the front above the cockpit opening,
+  Z14.88..15.04. The chest breakdown confirms the place and moves the ties' upper ends up to it; the
+  specification stops them at Z14.65.
+- **Collar:** one ring. Its dark deck stays on the body.
+
 ## Known drawing errors
+
+Measured against the guides on 2026-12-24. The plates agree within 2% in FRONT, SIDE and BACK, and the
+cups reach 0.1 m too far out. All labels, dimensions and counts match, except the inset ties below.
+
+**Assembled**
+- SIDE draws a thick border round the shoulder bay, leaving 1.6 m. The bay is 2.19 m, open at the top.
+- The cup is 1.12 m across in SIDE; it is 0.96 m.
+- The abdomen segments are three blocks with dark gaps; each laps over the one below.
+- The intake frames are about 15% too wide.
+- BACK: the vents end at Z12.78, not 12.60, and the lower band has a window that belongs only on the front.
+- The gap between the waist bands is 0.08 to 0.11 m; it is 0.16 m at the front.
+- The dashed pauldron outline is missing in SIDE and stops at the body in FRONT.
+
+**Armour**
+- The pectorals' lower facet, 0.50 m high, is drawn as a narrow bevel. Take the plate from the
+  assembled sheet and guide.
+- The intake frames are 15 to 25% too wide, and their openings match them.
+- The dark body only shows where plates go. Its panels and bolts are invented.
+
+**Structure**
+- The front rail is half as deep again as it should be (0.24 against 0.16 m) and hides the shoulder
+  crossmember behind it. The run's crossmember label pointed at the rail, so that label now says FRONT
+  RAIL and the crossmember is labelled in the inset. Only those labels were edited.
+- The inset shows three diagonals. There are two ties; take them from the main view.
+- The waist band is a fifth too wide, its side windows are missing, and the flange overhangs it. The
+  flange is narrower than the band, and the spine stands on its own feet outside it.
+- The four bolts on each shoulder root's face are invented; the root bolts go in from behind.
+- The dashed cockpit box is faint on the left.
 
 **Waist options**
 - The gap between the bands is drawn about 0.03 m high; it is 0.16 m at the front.
@@ -79,20 +129,3 @@ waist than the approved picture. The last segment must stop at Z10.90, because t
 - The yaw-lock window in the lower band is missing. B's plate would cover it.
 - The segments are drawn edge to edge; each laps over the one below.
 - In B the second segment stops at the top of the upper band; it should cover it to Z10.90.
-
-**First run of the other three, and why they are redrawn**
-- All: the shoulder socket is a round porthole facing sideways or forward. It opens downward.
-- Assembled: the hero wraps the socket in an off-white shell with an ochre corner, so it reads as
-  shoulder armour fixed to the chest. The collar is a strip 3.5 m wide instead of a 2.1 m ring.
-  The chest is about a tenth too short for its width, BACK is about a sixth narrower than FRONT, and
-  the vent strips sit 0.5 to 0.8 m too high.
-- Armour: pectorals overlap the body, an intake overlaps its plate, arrows point inward, the body is a
-  solid lump, and the collar is in two halves.
-- Structure: no cockpit outline, the front ties are missing from the inset, the shoulder roots don't
-  come straight out, and the ties run to the neck bridge.
-
-## For Build Sequence
-
-- **Front ties:** the specification ends them at (±0.64, Z14.65) but names nothing for them to bolt
-  to. The guide shows a rail across the front above the capsule opening, at Z14.88..15.04.
-- The guide's collar is one ring and its dark deck stays on the body. The part split is open.

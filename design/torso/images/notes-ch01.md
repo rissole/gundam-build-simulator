@@ -2,6 +2,8 @@
 
 Built-in image_gen. All selected sheets are 1536 × 1024 JPEGs at quality 92.
 Full-size visual checks against each sheet’s guide. Pixel measurements are approximate.
+This is the image run's own record. The verdict and the errors that count are in
+[README-chest](README-chest.md); two structure labels were corrected after the run.
 
 ## Assembled v1
 Inputs were ch01-guide-assembled, first-run ch01-assembled, three-quarter-v3 and style-sheet-v3.

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """True-proportion guide pages for the CH-01 chest sheets (Pillow only, no Blender).
 
-    python3 design/torso/images/ch01_guides.py [assembled|armour|structure|side ...]
+    python3 design/torso/images/ch01_guides.py [assembled|armour|structure|side|vents ...]
 
 `side` compares the approved turnaround with the chest sheet; remeasure its numbers when the sheet changes.
+`vents` draws the two back-vent choices.
 
 Shapes are plain blocks built from ../upper-body-interfaces.md and ../chest-and-cockpit.md.
 They fix size, place and count, never surface detail. Robot axes, metres: X right, Y forward, Z up.
@@ -172,9 +173,16 @@ def rear_centre():
     return slab([(-.60, 12.60), (.60, 12.60), (.60, 15.35), (-.60, 15.35)], -1.09, -1.18, IV)
 
 
-def rear_side():
+VENT_LOW = [(1.36, 12.60), (1.10, 12.30), (.78, 11.50), (1.06, 11.50), (1.38, 12.30), (1.64, 12.60)]   # choice B, inside the taper
+
+
+def rear_side(low=False):
     p = [(.62, 12.45), (1.60, 12.45), (2.05, 13.10), (2.40, 14.80), (2.30, 15.20), (2.05, 15.35), (.62, 15.35)]
     fs = slab(p, -1.09, -1.18, IV)
+    if low:                                                  # a tail on the plate carries the vent over the frame post
+        fs += slab([(.62, 11.40), (1.12, 11.40), (1.44, 12.30), (1.60, 12.45), (.62, 12.45)], -1.09, -1.18, IV)
+        a, b, c, d, e, f = [(x, -1.185, z) for x, z in VENT_LOW]
+        fs += [([a, b, e, f], HOLE), ([b, c, d, e], HOLE)]
     return fs + [([(x, -1.185, z) for x, z in ((1.36, 12.60), (1.64, 12.60), (1.64, 13.95), (1.36, 13.95))], HOLE)]
 
 
@@ -186,8 +194,8 @@ def backpack():
     return fs + tube((-.90, -1.20, 14.14), (1, 0, 0), [(0, .07), (1.80, .07)], GM)
 
 
-def assembled(pack=True):
-    fs = bands() + core() + collar() + both(pectoral() + intake() + socket() + root() + rear_side())
+def assembled(pack=True, low=False):
+    fs = bands() + core() + collar() + both(pectoral() + intake() + socket() + root() + rear_side(low))
     fs += hatch() + collar_plate() + under_panel() + rear_centre()
     return fs + segment(0) + segment(1) + segment(2) + (backpack() if pack else [])
 
@@ -422,7 +430,8 @@ def page_structure():
     g.dim((p[0], 165), (q[0], 165), "4900", p[1], q[1])
     g.label((36, 330 - 90), "SHOULDER\nSOCKET ×2", [pt(v, 2.6, .3, 14.3)])
     g.label((250, 190), "NECK BRIDGE", [pt(v, .3, .48, 15.1)])
-    g.label((770, 215), "SHOULDER\nCROSSMEMBER", [pt(v, -.85, -.65, 14.4)])
+    g.label((770, 215), "FRONT\nRAIL", [pt(v, -.15, 1.11, 14.96)])
+    g.label((975, 250), "SHOULDER\nCROSSMEMBER", [pt(r, -1.2, -1.10, 14.4)])
     g.label((40, 760), "SIDE\nFRAME ×2", [pt(v, 1.32, 1.1, 13.0)])
     g.label((790, 600), "FRONT\nTIE ×2", [pt(v, -.95, 1.2, 13.3)])
     g.label((800, 730), "COCKPIT\nSPACE", [pt(v, -.70, 1.0, 13.0)])
@@ -434,6 +443,41 @@ def page_structure():
     g.save("ch01-guide-structure.jpg")
 
 
+def page_vents():
+    """Back view, two ways to end the rear vents."""
+    g = Page("BACK VENTS", "CH-01 | TWO CHOICES")
+    for low, cx, name, note in ((False, 395, "A", "SHORT VENT\n1350"), (True, 1141, "B", "LONG VENT\n2100 SHOWING")):
+        v = View(180, 0, 120, (cx, 510))
+        g.draw(assembled(low=low), v)
+        g.label((cx - 360, 640), note, [pt(v, -1.50, -1.2, 12.70)])
+        g.text((cx, 930), name, 44, anchor="ma")
+        if low:
+            edge = [(1.20, 12.415), *VENT_LOW[1:4], (1.20, 11.85)]
+            for m in (1, -1):
+                g.dash([v((m * x, -2.1, z)) for x, z in edge], 4)
+    g.text((36, 975), "DIMENSIONS IN mm", 18)
+    g.save("ch01-vent-options.jpg")
+
+
+def clean(im, upright):
+    """Fill blue leaders from the nearest clean pixel up or down, or sideways in the `upright` columns."""
+    px = im.load()
+    blue = {(x + a, y + b) for x in range(im.width) for y in range(im.height) if px[x, y][2] - px[x, y][0] > 12
+            for a in (-1, 0, 1) for b in (-1, 0, 1)}
+    fill = {}
+    for x, y in blue:
+        side = any(a <= x <= b for a, b in upright)
+        for n in range(1, 40):
+            q = [(x + k * n, y) if side else (x, y + k * n) for k in (-1, 1)]
+            q = [c for c in q if c not in blue and 0 <= c[0] < im.width and 0 <= c[1] < im.height]
+            if q:
+                fill[x, y] = px[q[0]]
+                break
+    for (x, y), c in fill.items():
+        if 0 <= x < im.width and 0 <= y < im.height:
+            px[x, y] = c
+
+
 def page_side():
     """Turnaround and sheet side views at one scale. Boxes and pixels per metre are measured by hand."""
     M = 110                                             # page pixels per metre
@@ -441,14 +485,15 @@ def page_side():
     d = ImageDraw.Draw(im)
     for src, crop, ppm, top, back, front, left, name, size, blank in (
             (HERE / "../../visual-design/turnaround/turnaround-v3.jpg", (612, 128, 890, 424), 53.4, 148, 667, 871, 60, "APPROVED PICTURE", "3.8 m", ()),
-            (HERE / "ch01-assembled.jpg", (816, 566, 1068, 918), 72.9, 571, 857, 1063, 740, "CHEST SHEET", "2.85 m",
-             ((816, 566, 848, 662), (816, 660, 843, 670), (816, 820, 826, 880),
-              (826, 850, 883, 866), (1032, 566, 1046, 600), (1038, 598, 1042, 611)))):   # stray labels
+            (HERE / "ch01-assembled.jpg", (828, 568, 1096, 926), 65.9, 577, 899, 1088, 740, "CHEST SHEET", "2.85 m",
+             ((828, 568, 920, 587), (912, 568, 1040, 576), (828, 568, 898, 664), (828, 858, 920, 926)))):   # stray labels
         k = M / ppm
         part = Image.open(src).convert("RGB")
         for b in blank:
             part.paste("white", b)
         part = part.crop(crop)
+        if blank:
+            clean(part, ((66, 72), (252, 260)))
         at = (left, round(130 - (top - crop[1]) * k))
         im.paste(part.resize((round(part.width * k), round(part.height * k)), Image.LANCZOS), at)
         x0, x1 = [left + (x - crop[0]) * k for x in (back, front)]
