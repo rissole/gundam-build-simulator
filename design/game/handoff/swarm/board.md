@@ -5,14 +5,14 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Packet | Owner | State | Commit | Blocked on |
 | --- | --- | --- | --- | --- |
-| [L1](L1.md) calf stays, shells, hatches, front plate | Integration | running | | |
-| [F1](F1.md) upper-body interfaces | Build Sequence | running | | |
-| [F2](F2.md) chest concept sheets | Look | image run going; then turn 2 | `bb010e5a` | |
-| [F3](F3.md) space for torso, arms, pauldrons | Workshop | core's place done; rest running | `17fddffa` | |
-| [M1](M1.md) leg model repairs | Modelling | running | | |
+| [L1](L1.md) calf stays, shells, hatches, front plate | Integration | first agent handing over; a fresh one follows | `6aa1d5f2` | |
+| [F1](F1.md) upper-body interfaces | Build Sequence | in review | `e1ab8c4a` | |
+| [F2](F2.md) chest concept sheets | Look | four sheets made; being judged | `897368bd` | |
+| [F3](F3.md) space for torso, arms, pauldrons | Workshop | in review | `25a6c124` | |
+| [M1](M1.md) leg model repairs | Modelling | in review | `54ed0708` | |
 | F4 which torso, arm and head stages survive | Integration | next | | F1 |
-| P1 power core: sheet | Look | next | | F2 |
-| P2 power core: build, control, dock | Build Sequence | next | | F1 |
+| P1 power core: sheet | Look | next | | P2 |
+| [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | running | | |
 | L2 turning the leg over | Integration | next | | L1 merged |
 | L3–L9 | Integration | waiting | | order in the plan |
 
@@ -22,7 +22,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- |
 | Blender (1) | M1 |
 | Godot (2; the user playing counts as one) | L1 (one at a time) |
-| Astra (1) | F2 image run, sandbox on |
+| Astra (1) | free |
 
 ## Rulings
 
