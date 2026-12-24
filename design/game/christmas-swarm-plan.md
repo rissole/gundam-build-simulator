@@ -164,7 +164,7 @@ pilot, `--days N` gives turns, average context and spend per role for adjusting 
 - No other session is writing to the repo.
 - The coordinator is a fresh session, started from the
   [one-page handoff](handoff/swarm/coordinator-handoff.md).
-- The test workflow is green on `main`.
+- The test workflow is green on `main` (it was at `c0138da1`, with `stage_sequence_test`).
 - Done 2026-12-24: [leg lessons](#what-the-leg-taught-us), the Astra quota, agent definitions.
 
 ### The leg lane

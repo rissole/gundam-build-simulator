@@ -9,7 +9,7 @@ and [checklist](../../robot-workshop-playtest-checklist.md) don't say. Delete it
 - Nothing is running or unmerged from that session. No question to the user is open.
 - Before the thigh merge: full suite 142 of 143, `stage_sequence_test` and `run_review.py` passed.
   The one failure was a save file shared between knee ram tests, fixed in `d21c5741`. After the
-  merge only the import and 6 named cases were run.
+  merge the full routine suite and `stage_sequence_test` passed on GitHub at `c0138da1`.
 - **Seen by the user:** the knee ram. **Not known to be seen or played:** the detailed fork and
   beam, shin wiring, knee armour and neck collar. All passed tests only.
 
