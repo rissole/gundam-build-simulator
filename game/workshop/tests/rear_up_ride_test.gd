@@ -167,7 +167,7 @@ func walked_fit(sid: String, enough: int = 10, settle_ticks: int = 3) -> bool:
 	expect(not stands.is_empty() and stands.size()>=enough,"%s shows from this floor: %d of %d places in reach, standing"%[sid,stands.size(),within.size()])
 	stands.sort_custom(func(a,b):return a.distance_to(here)<b.distance_to(here))
 	for feet in stands.slice(0,5):
-		await driver.walk(feet,240,.05,2)
+		game.set_process(false);await driver.walk(feet,240,.05,2);game.set_process(true)
 		driver.look(game.components.slot_point(LEG,sid));await frames(settle_ticks)
 		if game.target.get("sid","")!=sid:continue
 		driver.click();await frames(2)
