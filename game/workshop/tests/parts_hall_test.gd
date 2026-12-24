@@ -485,6 +485,18 @@ func run() -> void:
 		collect_from_shelf(family,family+"__001")
 		expect(not game.bins[game.storage.by_family[family]].get_node("Standing").disabled,family+" back in its bay is solid")
 	collect_from_shelf("LG-460-B","LG-460-B__001")
+	collect_from_shelf("LG-461","LG-461__002")
+	# Moved for them: the knee stop to a drawer, the bearing cover to a top shelf. Two of each.
+	for family in ["LG-155","LG-330"]:
+		var bin: Node3D = game.bins[game.storage.by_family[family]]
+		var point: Vector3 = bin.global_transform*Vector3(0,0,.27)
+		game.automation.place_player(Vector3(point.x,.01,point.z)+bin.global_basis.z*1.25)
+		game.automation.look_at_point(point)
+		game._update_target()
+		PlayerDriver.new(game).tap(KEY_E)
+		var part: WorkshopPart = game.components.held_body
+		expect(is_instance_valid(part) and part.uid.begins_with(family),"E takes "+family+" from its place: "+str(game.model.held_item()))
+		if is_instance_valid(part):game.components.drop(true)
 	collect_and_hang()
 	finished_builds()
 	controls()

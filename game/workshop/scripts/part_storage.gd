@@ -153,8 +153,8 @@ func _bay(frame: Node3D, width: float) -> void:
 	body.name = "PlateBay"
 	body.collision_layer = PhysicsLayers.WORLD
 	frame.add_child(body)
-	for piece in [[Vector3(0,(BAY_DECK-.04)/2,.01),Vector3(width-.005,BAY_DECK-.04,.5)],[Vector3(0,1.4,-.26),Vector3(width-.1,.08,.04)],
-			[Vector3(-(width-.1)/2,.72,-.26),Vector3(.06,1.44,.06)],[Vector3((width-.1)/2,.72,-.26),Vector3(.06,1.44,.06)]]:
+	for piece in [[Vector3(0,(BAY_DECK-.04)/2,.01),Vector3(width-.005,BAY_DECK-.04,.5)],[Vector3(0,1.4,-.222),Vector3(width-.1,.08,.04)],
+			[Vector3(-(width-.1)/2,.72,-.24),Vector3(.06,1.44,.06)],[Vector3((width-.1)/2,.72,-.24),Vector3(.06,1.44,.06)]]:
 		game.box(frame,piece[0],piece[1],steel)
 		_collision(body,piece[0],piece[1])
 
