@@ -46,8 +46,8 @@ func outer_shell() -> bool:
 	if not await wheel(1,"outer shell: hip clamp closed"):return false
 	await refused(rail,"kit:lift","Release the leg clamps first.","outer shell: the chain, with the leg clamps closed")
 	if not await clamps("clamps_left","outer shell: leg clamps open","Release",-1):return false
-	expect(rail.receiving_error("LG-410-L__001").is_empty() and rail.receiving_error("LG-415-L__001").is_empty(),"the crane may bring either calf shell")
-	expect(["LG-120__001","LG-215-L__001"].all(func(uid):return rail.receiving_error(uid)=="Close the leg clamps first."),"and nothing else of the leg")
+	expect(rail.receiving_error("LG-410-L__001").is_empty() and rail.receiving_error("LG-415-L__001").is_empty() and rail.receiving_error("LG-215-L__001").is_empty(),"the crane may bring either calf shell, or the inner thigh plate")
+	expect(rail.receiving_error("LG-120__001")=="Close the leg clamps first.","and nothing else of the leg")
 	if not await select(rail,"walkway_l",1,"outer shell: left walkway to LOW"):return false
 	await step_off();await supply(rail,{"gallery_l":"low"})
 	if not supply_member("left_leg","outer_shell",false):return false
