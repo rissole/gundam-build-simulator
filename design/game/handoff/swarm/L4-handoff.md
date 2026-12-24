@@ -1,6 +1,6 @@
-# L4 handoff: slice 1 is in, slice 2 next
+# L4 handoff: slice 1 is done, slice 2 next
 
-Slice 1 is built on `swarm/L4`, not merged. Start with [L4-plan.md](L4-plan.md) (measurements) and the ruling in [L4.md](L4.md). Where they differ, this page is newer.
+Slice 1 is finished on `swarm/L4` and ready to merge. Start with [L4-plan.md](L4-plan.md) (measurements) and the ruling in [L4.md](L4.md). Where they differ, this page is newer.
 
 ## What is in
 - **Pages of Left-leg construction** (35, was 33): 18 Upper knee brackets; 19 Deliver the Engine cradle; 20 and 21 Cradle and knee bracket, inner then outer side; 22 Front calf stays; 23 Thigh stays;
@@ -13,7 +13,10 @@ Slice 1 is built on `swarm/L4`, not merged. Start with [L4-plan.md](L4-plan.md) 
 - **Order rules** the geometry test asked for: calf stays and knee guards wait for that side's lower bracket bolts, rear thigh stays for the upper ones, and the thigh stays for both, so the trip comes before the inner plate. The lower brackets wait only for the seated cradle, so a
   bracket carried up can go on before the bolts.
 
-- **Aim** (`targeting.gd`): a ready control on the work (roll ring pin, harness latch) beats an aimed hole that can't take the part yet. With a washer in hand, a missing stay's hole took the ring's last haul.
+- **Aim** (`targeting.gd`): a ready control on the work (only the roll ring's pin and the harness latches) beats a hole that can't take the part yet, but only when the aim is nearer to it than to any hole. `connection_discovery_test` has both sides.
+- **Stage runner** (`build_stages.gd` `_leg_build`): after a rear-up trip it fits only the rear-up slots (`fitting_only`), turns the leg front up, then fits the rest. A new slot fitted rear up needs `fitting_only`.
+- **Geometry review:** stands ride a walkway that has moved, and a page whose objectives raise one is judged from up there. The 5 findings are gone with no known-findings entry. Parts made too big on purpose (lower bracket, kneecap bracket) still fail it.
+- **Rear thigh stays:** `leg_armour_gantry_test` skips the upper brackets' coarse boxes only while the stay is under 2 cm off its seat; `leg_armour_test` clears the real triangles along the same way in.
 
 ## Slice 2: what to know
 - List a cylinder part in `hall_bays` (`HALL_BAYS` in `author_leg_armour.py`, or the new author's JSON) and it gets the place aisle 1 keeps for it.
@@ -28,14 +31,11 @@ Slice 1 is built on `swarm/L4`, not merged. Start with [L4-plan.md](L4-plan.md) 
 ## For Modelling (detail the cylinder could gain)
 Piston seals and wear ring on LG-343; rod seal and O-ring in the gland LG-342; a check valve, spring and plug in LG-349, with its two port plugs loose; sensor plug and lead; grease nipples on the eyes.
 
-## First, before slice 2: three things stop the merge
-1. **Conflicts with main** in `rear_up_ride_test.gd` and `rear_up_return_test.gd` (T2's faster trips, 991ab3a6). Keep both: T2's `pace=4` and `walked()`, and the bracket steps here.
-2. **The geometry review job is red, 5 findings, from where the snapshot stands and leaves the leg,** not from the parts:
-   - The two lower brackets are tried rear up but only from the floor and the LOW walkways; the page uses HIGH, where the reviewer had 15 of 16 places accepted for each.
-   - After the front stays the snapshot leaves the leg rear up, so the kneecap bracket (10 of 32) and the pages from the thigh stays on are judged in the wrong pose. Two walkway ram-arm "deck" findings come with it.
-   - Fix `tools/geometry_snapshot.gd` or its staging: walkways HIGH for those two pages, leg front up after the front stays.
-3. **Two cases run at the 180 s limit.** On c627a85e `leg_armour_input_test` and `rear_up_ride_test` timed out with no check failed; on 4e9d9fc4 they passed in 173 s and 123 s. The first grew by the
-   cradle trip it now supplies: make it faster, don't raise the limit. T2's pace on main should shorten the second.
+## Test times
+`leg_armour_input_test` supplies the cradle's trip (the leg set in each pose), since `rear_up_ride_test` and `rear_up_return_test` work it by hand. `rest()` keeps the aim and cues off in frames with nothing to aim at; use it in new input tests.
+On GitHub (ceed3279): `leg_armour_input_test` 86 s (was 173 s, then over the 180 s limit), `rear_up_ride_test` 64 s (was 123 s, then over the limit), `rear_up_return_test` 68 s (was 105 s).
+Still near the limit, and not touched here: `foot_rig_refusals_test` 170 s, `leg_turnover_input_test` 168 s, `calf_armour_input_test` 153 s.
+A click that fits a part takes about 0.27 s of game time beside a nearly finished leg. Worth a look by whoever next does performance.
 
 ## Not proven
 Look and feel (no renders). Minutes. How the brackets sit on their shelves. The leg's `stage_sequence_test`.

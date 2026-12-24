@@ -153,6 +153,10 @@ once per change of inputs (`--no-refresh` skips it).
   `components.access` (the real `SolidHandling` approach) decide. Fails: no
   stand accepts, a green ghost the click refuses, or under half accepted
   (warns under 90%, and when the part has no clear carry pose at any stand). It reports the refused stands and their refusals.
+  A place on a deck that has moved since the grid was made is judged where the
+  deck is now. A page that asks for a leg rig walkway HIGH has it raised, and is
+  judged from places up on it: no place there fails, and a stand off it counts
+  only for a green ghost the click refuses.
 - **reach**: every seat of the judged pages, every control the stage operates
   (just before it does) and every kit handle the machine allows now has a
   walkable stand within `REACH` that passes `targeting.can_see` with the
