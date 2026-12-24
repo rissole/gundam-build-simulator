@@ -1,0 +1,45 @@
+Original 18-metre industrial robot, our own design. White 1536×1024 landscape page, thin navy frame
+with registration crosses, bold dark title at top left over a small tracked subtitle, navy technical
+capitals, thin blue leaders ending in a dot on the named part. Crisp industrial-design render, soft
+studio light. Satin warm off-white #D2C8BC plates, gunmetal #4C4C4B frame, safety ochre #D4861D on
+about a tenth of the surface, a few tiny plain bars of red #C2332A. Flat faceted plates, chamfered
+edges, few deep panel lines, hex bolts in recessed wells grouped at corners, light edge wear. No
+known robot or character design, no logo or emblem, no paired horizontal chest slots, no blue or
+yellow panels, no scenery. Print only the text listed, each once, spelled exactly.
+
+Millimetres; heights are above the ground. Match image 4.
+- Chest: 4800 wide at its widest (height 14800), 2850 from rear plates to front face, 4320 from
+  chest seat (11300) to collar top (15620). From the front slightly wider than tall; from the side
+  its depth is only 0.6 of its width.
+- Two pectoral plates, one large angular piece each: the dominant mass, widest and furthest forward
+  from 13100 to 15350, front almost upright. Below 13100 a short facet tucks back and in to 12600;
+  then the dark frame narrows fast to 2100 at the seat.
+- Between them one opaque gunmetal sternum hatch, 1250 wide, 12800 to 14700, hinged on its TOP edge,
+  a recessed ochre pull at top and bottom. No window.
+- One intake per pectoral, upper outer half: leaning four-sided ochre frame 800 wide × 1150 tall,
+  exactly three upright gunmetal louvres.
+- Low gunmetal collar, 15350 to 15620, around the head opening; one off-white centre plate below it,
+  above the hatch.
+- Three off-white abdomen segments, 12100 down to 10900, 1900 wide at the top to 1300 at the bottom,
+  each lapping over the one below, dark gaps at both sides.
+- Two separate gunmetal waist bands, 2200 wide × 1600 deep: 10860–11250 and 10400–10700. Nothing
+  crosses the dark gap between them.
+- Each side: an open dark shoulder bay 1900 front to back, between the pectoral's side return and the
+  rear plate, holding one round socket 960 across, open downward and outward. Socket centres 4900
+  apart at height 14400.
+- Back: three off-white plates side by side, centre 1200 wide, one long upright vent slot in each
+  side plate. Closed off-white backpack 2400 wide × 2800 tall, 11300 to 14100, reaching 1000 behind
+  the rear plates, hinged along its top, two round bronze-lined nozzles low down.
+
+Title "CHEST", subtitle "CH-01 | CONCEPT REFERENCE". Left: large low front three-quarter hero like
+image 2, seen from the robot's right, with the empty right shoulder bay and socket visible. Right:
+FRONT, SIDE (front faces page right) and BACK, all three at one scale, never overlapping. Every view
+runs from the collar to the lower waist band. Backpack fitted, visible in SIDE and BACK. No head,
+arms or hips drawn solid. In FRONT, SIDE and BACK only, show the neighbours as thin dashed light-blue
+outlines with no fill: the lower head sitting down in the collar so no neck shows, and the boxy
+shoulder armour over each socket, 13300 to 15500, 7240 across both.
+Captions "ASSEMBLED", "FRONT", "SIDE", "BACK". Dimensions: "4800" across the widest chest in FRONT;
+"2850" from rear plate to front face in SIDE, without the backpack. Height leaders beside SIDE:
+"COLLAR 15620", "SHOULDER 14400" at the socket centre, "CHEST SEAT 11300" at the top of the upper
+waist band. Labels: "PECTORAL PLATE", "CHEST INTAKE", "STERNUM HATCH", "COLLAR", "ABDOMEN SEGMENTS",
+"SHOULDER SOCKET", "BACKPACK", "WAIST BANDS". Footer "DIMENSIONS IN mm".
