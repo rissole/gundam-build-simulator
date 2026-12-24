@@ -58,7 +58,8 @@
 <path class="dimension" d="M-8.8 682H708.8"/><path d="M-8.8 657V689M708.8 657V689" stroke="#3c5266"/>
 <text class="dim" x="239" y="705">prepared width 5.98 (settled socket / ring bounds)</text>
 <!-- side section -->
-<path class="reserved" d="M806 150H1148V636H806Z" fill-opacity=".2"/>
+<path class="reserved" d="M1082.0 624.0L1118.0 528.0L1202.0 480.0L1211.6 420.0L1226.0 312.0L1226.0 252.0L1200.8 234.0L1175.6 216.0L1082.0 150.0L830.0 150.0L786.8 216.0L770.0 234.0L770.0 252.0L770.0 312.0L770.0 420.0L770.0 480.0L812.0 528.0L830.0 624.0Z" fill-opacity=".2"/>
+<rect class="frame" x="774.8" y="234.0" width="43.2" height="234"/>
 <rect class="frame" x="818" y="438" width="33.6" height="198"/>
 <rect class="frame" x="818" y="210" width="33.6" height="228"/>
 <rect class="frame" x="818" y="237.6" width="54" height="52.8"/>
@@ -89,24 +90,24 @@
 <text class="small" x="1130" y="232">capsule insertion sweep to Y+3.50</text>
 <!-- front ties and hatch canopy -->
 <path d="M1076 234V498" stroke="#657b8e" stroke-width="8"/>
-<path d="M1147 240H1351" stroke="#3d596d" stroke-width="7"/>
-<path class="guide" d="M1148 449A209 209 0 0 0 1351 240"/>
-<text class="small" x="1120" y="273">opaque hatch at 90°</text><text class="small" x="1109" y="292">reserve through Z14.70</text>
-<path class="dimension" d="M806 682H1148"/><path d="M806 651V689M1148 651V689" stroke="#3c5266"/>
-<text class="dim" x="871" y="705">armor depth 2.85</text>
+<path d="M1204.4 228.0H1413.2" stroke="#3d596d" stroke-width="7"/>
+<path class="guide" d="M1209.2 448.8A209 209 0 0 0 1413.2 228.0"/>
+<text class="small" x="1120" y="273">opaque hatch, open</text><text class="small" x="1109" y="292">reserve through Z14.85</text>
+<path class="dimension" d="M770 682H1226"/><path d="M770 480V689M1226 276V689" stroke="#3c5266" stroke-width=".7"/>
+<text class="dim" x="871" y="705">armor depth 3.80</text>
 <text class="small" x="750" y="728">Core path is behind the lower portal; capsule occupies the upper/front volume.</text>
 <!-- source plan and concise contract: scale16px/m, bay X-2.25..8.75 Z6..18 -->
 <rect class="note" x="36" y="755" width="650" height="280" rx="8"/>
 <text class="head" x="54" y="783">Source station / 11 × 12 m bulky bay</text>
 <rect x="59" y="807" width="176" height="192" fill="#fff" stroke="#718493"/>
-<rect x="103.16" y="899.8" width="87.68" height="40.8" fill="#d5e0e8" stroke="#344c60"/>
+<rect x="103.16" y="899.8" width="87.68" height="42.6" fill="#d5e0e8" stroke="#344c60"/>
 <rect x="131.32" y="863" width="31.36" height="65.6" fill="#dceaf6" fill-opacity=".7" stroke="#2c6b9a" stroke-dasharray="4 3"/>
 <rect x="103.16" y="875.69" width="87.68" height="90.51" fill="none" stroke="#ab742c" stroke-dasharray="4 3"/>
 <rect x="60.6" y="899.8" width="38.4" height="32" fill="none" stroke="#746090" stroke-dasharray="4 3"/>
 <path class="path" d="M147 850V895"/>
 <text class="small" x="64" y="824">front</text><text class="small" x="64" y="988">rear</text>
 <text class="small" x="252" y="817">Source C world (3.25,0.85,13.00)</text>
-<text class="small" x="252" y="841">Prepared 5.98 W × 2.55 D × 4.28 H</text>
+<text class="small" x="252" y="841">Prepared 5.98 W × 2.66 D × 4.28 H</text>
 <text class="small" x="252" y="865">2.51 m each side; top world Y5.13.</text>
 <text class="small" x="252" y="889">One mobile platform: 2.40 × 2.00 footprint.</text>
 <text class="small" x="252" y="913">Bare-frame pivot (3.25,1.30,14.60), tilt60°.</text>
@@ -120,7 +121,7 @@
 <text x="727" y="840">4M36 × 160 + 6mm washers at X±0.84 / Y±0.58, downward.</text>
 <text x="727" y="867">Four tool cylinders R0.09, Z11.40–12.45; no armor over pockets.</text>
 <text x="727" y="894">Four shoes: contacts(±1.15,±0.65,14.85); visible side handles.</text>
-<text x="727" y="921">Gantry opening ≥6.30 m; prepared rear roots reach Y−1.35.</text>
+<text x="727" y="921">Gantry opening ≥6.30 m; prepared backpack frame reaches Y−1.46.</text>
 <text x="727" y="948">Core/dock: backpack-and-power.md; receiver/locks: hip assembly specification.</text>
 <text class="small" x="727" y="980">Minimum selected bounds: dock→capsule 0.10; rear beam/neck→capsule 0.10;</text>
 <text class="small" x="727" y="1001">waist tool→capsule 0.05; insertion-ear total width clearance 0.12 m.</text>

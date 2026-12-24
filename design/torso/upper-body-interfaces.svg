@@ -1,76 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1580 820" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 880" role="img">
 <title>Upper-body interfaces, metres</title>
-<style>text{font:15px Arial,sans-serif;fill:#223}polygon,circle{stroke:#445;stroke-width:1.5}.armour{fill:#eee8dc;fill-opacity:.75}.pauldron{fill:#ded6c6;fill-opacity:.55}.frame{fill:#8b9198}.root{fill:#6d8fb5}.ball{fill:#c9d7e6}.capsule{fill:#cfe3f0}.hatch{fill:#5a5f66;fill-opacity:.6}.core{fill:#e8a94c}polygon.hidden{fill:none;stroke-dasharray:6 4}.sweep,.lead,.dim{fill:none;stroke:#b0502c;stroke-width:1.3}.lead{stroke:#99a;stroke-dasharray:3 3}.sweep{stroke-dasharray:6 4}.h{font-size:19px;font-weight:700}</style>
-<rect width="1580" height="820" fill="#fff"/>
-<polygon class="armour" points="535,755 575,665 635,585 670,415 635,360 535,333 325,333 225,360 190,415 225,585 285,665 325,755"/>
-<polygon class="pauldron" points="625,540 625,345 740,355 792,400 792,550 740,565"/>
-<polygon class="pauldron" points="235,540 235,345 120,355 68,400 68,550 120,565"/>
-<polygon class="armour" points="330,327 530,327 530,187 330,187"/>
-<polygon class="armour" points="338,187 370,155 490,155 522,187"/>
-<polygon class="frame" points="510,353 535,353 535,333 510,333"/>
-<polygon class="frame" points="350,353 325,353 325,333 350,333"/>
-<polygon class="frame" points="358,355 502,355 502,343 358,343"/>
-<polygon class="frame" points="382,410 478,410 478,355 382,355"/>
-<polygon class="frame" points="260,477 600,477 600,433 260,433"/>
-<polygon class="root" points="583,485 640,485 640,423 583,423"/>
-<polygon class="root" points="277,485 220,485 220,423 277,423"/>
-<circle class="root" cx="675" cy="455" r="43"/><circle class="ball" cx="675" cy="455" r="34"/>
-<circle class="root" cx="185" cy="455" r="43"/><circle class="ball" cx="185" cy="455" r="34"/>
-<polygon class="hidden" points="310,765 550,765 550,485 310,485"/>
-<polygon class="hatch" points="370,609 490,609 490,439 370,439"/>
-<polygon class="hidden" points="374,605 486,605 486,445 374,445"/>
-<circle class="core" cx="430" cy="700" r="47"/>
-<polygon class="hidden" points="374,752 486,752 486,650 374,650"/>
-<polyline class="dim" points="68,120 792,120"/>
-<text class="" x="430" y="114" text-anchor="middle">pauldrons 7.24</text>
-<polyline class="dim" points="185,593 675,593"/>
-<text class="" x="430" y="587" text-anchor="middle"></text>
-<text class="" x="190" y="613" text-anchor="start">shoulder centres 4.90</text>
-<polyline class="lead" points="185,455 185,593"/>
-<polyline class="lead" points="675,455 675,593"/>
-<polyline class="dim" points="190,415 670,415"/>
-<text class="" x="430" y="409" text-anchor="middle"></text>
-<text class="" x="530" y="409" text-anchor="middle">chest 4.80</text>
-<polyline class="dim" points="530,275 625,275"/>
-<text class="" x="578" y="269" text-anchor="middle">.95</text>
-<text class="" x="430" y="535" text-anchor="middle">hatch 1.20 x 1.70</text>
-<text class="" x="430" y="705" text-anchor="middle">core</text>
-<text class="" x="305" y="759" text-anchor="end">backpack 2.40 behind</text>
-<text class="" x="650" y="759" text-anchor="start">chest seat Z11.30</text>
-<polyline class="lead" points="535,765 820,765"/>
-<text class="" x="545" y="323" text-anchor="start">collar top 15.62</text>
-<polygon class="armour" points="1285,755 1305,665 1345,585 1355,415 1345,360 1280,333 1110,333 1090,360 1075,415 1070,585 1070,665 1090,755"/>
-<polygon class="armour" points="1100,327 1100,187 1120,155 1242,155 1260,187 1280,203 1280,319 1248,327"/>
-<polygon class="capsule" points="1135,640 1290,640 1290,420 1135,420"/>
-<polygon class="frame" points="1080,477 1125,477 1125,433 1080,433"/>
-<polygon class="frame" points="1095,410 1238,410 1238,355 1095,355"/>
-<polygon class="frame" points="1128,355 1252,355 1252,343 1128,343"/>
-<polygon class="pauldron" points="970,765 1070,765 1070,485 970,485"/>
-<polygon class="hidden" points="1074,752 1262,752 1262,650 1074,650"/>
-<polygon class="core" points="1087,742 1247,742 1247,658 1087,658"/>
-<polygon class="core" points="1074,747 1087,747 1087,653 1074,653"/>
-<polygon class="hatch" points="1345,609 1355,609 1355,439 1345,439"/>
-<polygon class="hatch" points="1354,440 1524,440 1524,430 1354,430"/>
-<polygon class="hidden" points="1295,454 1440,454 1440,449 1295,449"/>
-<polyline class="sweep" points="1350,609 1373,608 1395,603 1417,596 1437,586 1456,573 1473,558 1488,541 1501,522 1511,502 1518,480 1523,458 1524,435"/>
-<polygon class="hidden" points="1095,565 1285,565 1285,345 1095,345"/>
-<text class="" x="1190" y="553" text-anchor="middle">pauldron 1.90 deep</text>
-<text class="" x="1212" y="500" text-anchor="middle">cockpit</text>
-<text class="" x="1165" y="705" text-anchor="middle">core axis Z11.95</text>
-<text class="" x="1018" y="625" text-anchor="middle">backpack</text>
-<text class="" x="1365" y="420" text-anchor="start">open hatch to Y+3.34</text>
-<text class="" x="1365" y="535" text-anchor="start">hinge Y+1.60, Z14.60</text>
-<polyline class="lead" points="1350,435 1365,520"/>
-<text class="" x="1055" y="473" text-anchor="end">backpack hinge Y-1.20, Z14.10</text>
-<polyline class="dim" points="1070,790 1355,790"/>
-<text class="" x="1212" y="784" text-anchor="middle">chest depth 2.85</text>
-<polyline class="lead" points="1070,665 1070,790"/>
-<polyline class="lead" points="1355,415 1355,790"/>
-<polyline class="dim" points="1302,580 1355,580"/>
-<text class="" x="1328" y="574" text-anchor="middle"></text>
-<text class="" x="1365" y="585" text-anchor="start">armour stands .53 off the frame</text>
-<polyline class="dim" points="880,700 965,700"/>
-<text class="" x="880" y="692" text-anchor="start">core in</text>
+<style>text{font:15px Arial,sans-serif;fill:#223}polygon,circle{stroke:#445;stroke-width:1.5}.armour{fill:#eee8dc;fill-opacity:.75}.pauldron{fill:#ded6c6;fill-opacity:.55}.frame{fill:#8b9198}.root{fill:#6d8fb5}.ball{fill:#c9d7e6}.capsule{fill:#cfe3f0}.hatch{fill:#5a5f66;fill-opacity:.6}.room{fill:#9cc79c;fill-opacity:.22;stroke:#4d8a4d;stroke-dasharray:8 4}.lip{fill:#9cc79c;fill-opacity:.45;stroke:#4d8a4d}.door{fill:#f3d6a4}circle.pic{fill:#1565d8;stroke:none}.core{fill:#e8a94c}polygon.hidden{fill:none;stroke-dasharray:6 4}.sweep,.lead,.dim{fill:none;stroke:#b0502c;stroke-width:1.3}.lead{stroke:#99a;stroke-dasharray:3 3}.sweep{stroke-dasharray:6 4}.h{font-size:19px;font-weight:700}</style>
+<rect width="1660" height="880" fill="#fff"/>
+<polygon class="armour" points="535,765 570,685 598,645 635,595 654,505 664,455 667,440 670,425 635,370 535,343 325,343 225,370 190,425 193,440 196,455 206,505 225,595 262,645 290,685 325,765"/>
+<polygon class="pauldron" points="625,550 625,355 740,365 792,410 792,560 740,575"/>
+<polygon class="pauldron" points="235,550 235,355 120,365 68,410 68,560 120,575"/>
+<polygon class="armour" points="330,337 530,337 530,197 330,197"/>
+<polygon class="armour" points="338,197 370,165 490,165 522,197"/>
+<polygon class="frame" points="510,363 535,363 535,343 510,343"/>
+<polygon class="frame" points="350,363 325,363 325,343 350,343"/>
+<polygon class="frame" points="358,365 502,365 502,353 358,353"/>
+<polygon class="frame" points="382,420 478,420 478,365 382,365"/>
+<polygon class="frame" points="260,487 600,487 600,443 260,443"/>
+<polygon class="root" points="583,495 640,495 640,433 583,433"/>
+<polygon class="root" points="277,495 220,495 220,433 277,433"/>
+<circle class="root" cx="675" cy="465" r="43"/><circle class="ball" cx="675" cy="465" r="34"/>
+<circle class="root" cx="185" cy="465" r="43"/><circle class="ball" cx="185" cy="465" r="34"/>
+<polygon class="room" points="205,775 655,775 655,635 205,635"/>
+<polygon class="room" points="70,635 790,635 790,385 70,385"/>
+<polygon class="room" points="525,385 790,385 790,105 525,105"/>
+<polygon class="room" points="335,385 70,385 70,105 335,105"/>
+<polygon class="room" points="205,865 655,865 655,775 205,775"/>
+<polygon class="lip" points="560,330 610,330 610,205 560,205"/>
+<polygon class="lip" points="300,330 250,330 250,205 300,205"/>
+<polygon class="hatch" points="370,619 490,619 490,451 370,451"/>
+<polygon class="hidden" points="374,615 486,615 486,455 374,455"/>
+<circle class="core" cx="430" cy="710" r="47"/>
+<polygon class="hidden" points="374,762 486,762 486,660 374,660"/>
+<polyline class="dim" points="68,130 792,130"/>
+<text class="" x="430" y="124" text-anchor="middle">pauldrons 7.24</text>
+<polyline class="dim" points="185,603 675,603"/>
+<text class="" x="430" y="597" text-anchor="middle"></text>
+<text class="" x="190" y="623" text-anchor="start">shoulder centres 4.90</text>
+<polyline class="lead" points="185,465 185,603"/>
+<polyline class="lead" points="675,465 675,603"/>
+<polyline class="dim" points="190,425 670,425"/>
+<text class="" x="430" y="419" text-anchor="middle"></text>
+<text class="" x="530" y="419" text-anchor="middle">chest 4.80</text>
+<polyline class="dim" points="530,285 625,285"/>
+<text class="" x="578" y="279" text-anchor="middle">.95</text>
+<text class="" x="430" y="545" text-anchor="middle">hatch 1.20 x 1.68</text>
+<text class="" x="430" y="715" text-anchor="middle">core</text>
+<text class="" x="200" y="670" text-anchor="end">backpack room</text>
+<text class="" x="200" y="690" text-anchor="end">behind (green)</text>
+<text class="" x="665" y="769" text-anchor="start">chest seat Z11.30</text>
+<polyline class="lead" points="535,775 800,775"/>
+<text class="" x="545" y="333" text-anchor="start">collar top 15.62</text>
+<polygon class="armour" points="1350,765 1380,685 1450,645 1458,595 1470,505 1470,455 1449,440 1428,425 1350,370 1330,343 1160,343 1140,370 1104,425 1090,440 1090,455 1090,505 1090,595 1090,645 1125,685 1140,765"/>
+<polygon class="armour" points="1150,337 1150,197 1170,165 1292,165 1310,197 1330,213 1330,329 1298,337"/>
+<polygon class="capsule" points="1185,650 1340,650 1340,430 1185,430"/>
+<polygon class="frame" points="1130,487 1175,487 1175,443 1130,443"/>
+<polygon class="frame" points="1145,420 1288,420 1288,365 1145,365"/>
+<polygon class="frame" points="1178,365 1302,365 1302,353 1178,353"/>
+<polygon class="room" points="890,775 1090,775 1090,635 890,635"/>
+<polygon class="room" points="890,635 1090,635 1090,385 890,385"/>
+<polygon class="room" points="890,385 1090,385 1090,105 890,105"/>
+<polygon class="room" points="890,865 1055,865 1055,775 890,775"/>
+<polygon class="lip" points="1090,330 1180,330 1180,205 1090,205"/>
+<polygon class="frame" points="1094,635 1130,635 1130,440 1094,440"/>
+<polygon class="hidden" points="1124,762 1312,762 1312,660 1124,660"/>
+<polygon class="core" points="1137,752 1297,752 1297,668 1137,668"/>
+<polygon class="core" points="1124,757 1137,757 1137,663 1124,663"/>
+<polygon class="door" points="1094,757 1124,757 1124,663 1094,663"/>
+<polygon class="capsule" points="1345,615 1440,615 1440,455 1345,455"/>
+<polygon class="hatch" points="1464,451 1470,485 1454,619 1442,619 1454,451"/>
+<polygon class="hatch" points="1457,433 1491,424 1625,431 1626,443 1458,443"/>
+<polygon class="hidden" points="1345,464 1345,459 1490,459 1490,464"/>
+<polyline class="sweep" points="1454,619 1457,619 1460,619 1463,619 1466,618 1469,618 1472,618 1475,617 1478,617 1481,617 1484,616 1487,615 1490,615 1493,614 1496,613 1499,613 1502,612 1505,611 1508,610 1511,609 1513,608 1516,607 1519,606 1522,604 1525,603 1527,602 1530,601 1533,599 1535,598 1538,596 1541,595 1543,593 1546,592 1548,590 1551,588 1553,586 1556,585 1558,583 1561,581 1563,579 1565,577 1568,575 1570,573 1572,571 1574,569 1576,567 1579,564 1581,562 1583,560 1585,558 1587,555 1588,553 1590,551 1592,548 1594,546 1596,543 1597,541 1599,538 1601,536 1602,533 1604,530 1605,528 1607,525 1608,522 1609,519 1611,517 1612,514 1613,511 1614,508 1615,505 1616,503 1617,500 1618,497 1619,494 1620,491 1621,488 1621,485 1622,482 1623,479 1623,476 1624,473 1624,470 1625,467 1625,464 1625,461 1626,458 1626,455 1626,452 1626,449 1626,446 1626,443 1626,440 1626,437 1626,434 1625,431"/>
+<circle class="pic" cx="1098" cy="505" r="4"/>
+<circle class="pic" cx="1096" cy="465" r="4"/>
+<circle class="pic" cx="1096" cy="445" r="4"/>
+<circle class="pic" cx="1107" cy="425" r="4"/>
+<circle class="pic" cx="1115" cy="405" r="4"/>
+<circle class="pic" cx="1130" cy="385" r="4"/>
+<circle class="pic" cx="1452" cy="645" r="4"/>
+<circle class="pic" cx="1459" cy="605" r="4"/>
+<circle class="pic" cx="1467" cy="565" r="4"/>
+<circle class="pic" cx="1480" cy="505" r="4"/>
+<circle class="pic" cx="1472" cy="465" r="4"/>
+<circle class="pic" cx="1450" cy="445" r="4"/>
+<circle class="pic" cx="1429" cy="425" r="4"/>
+<circle class="pic" cx="1407" cy="405" r="4"/>
+<circle class="pic" cx="1373" cy="385" r="4"/>
+<polygon class="hidden" points="1145,575 1335,575 1335,355 1145,355"/>
+<text class="" x="1240" y="563" text-anchor="middle">pauldron 1.90 deep</text>
+<text class="" x="1262" y="510" text-anchor="middle">cockpit</text>
+<text class="" x="1393" y="540" text-anchor="middle">way in</text>
+<text class="" x="1215" y="715" text-anchor="middle">core axis Z11.95</text>
+<text class="" x="990" y="515" text-anchor="middle">backpack room</text>
+<text class="" x="990" y="245" text-anchor="middle">beside the head</text>
+<text class="" x="990" y="265" text-anchor="middle">only, |X| over 0.95</text>
+<text class="" x="895" y="710" text-anchor="start">core door room to Y-1.46</text>
+<polyline class="lead" points="1065,707 1108,710"/>
+<text class="" x="1485" y="419" text-anchor="start">open hatch to Y+3.9</text>
+<text class="" x="1485" y="545" text-anchor="start">blue dots: the</text>
+<text class="" x="1485" y="565" text-anchor="start">approved picture</text>
+<polyline class="dim" points="1090,820 1470,820"/>
+<text class="" x="1280" y="814" text-anchor="middle">chest depth 3.80</text>
+<polyline class="lead" points="1090,645 1090,820"/>
+<polyline class="lead" points="1470,475 1470,820"/>
+<text class="" x="1090" y="843" text-anchor="middle">Y-1.50</text>
+<text class="" x="1470" y="843" text-anchor="middle">Y+2.30</text>
+<text class="" x="1240" y="843" text-anchor="middle">Y0</text>
+<polyline class="lead" points="1240,465 1240,830"/>
 <text class="h" x="40" y="45" text-anchor="start">Front</text>
-<text class="h" x="880" y="45" text-anchor="start">Side (front of robot to the right)</text>
+<text class="h" x="890" y="45" text-anchor="start">Side (front of robot to the right)</text>
 </svg>

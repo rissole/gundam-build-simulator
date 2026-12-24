@@ -130,7 +130,7 @@ rear once the root is seated and establish position separately from bolt clampin
 All eight root bolts are installed during chest preparation. The roots stay 0.83 m
 from the X±0.70 capsule, do not enter the neck bridge X±0.48, and leave the rear
 worker flanks outside the backpack sweep. The sockets make the prepared chest
-5.98 m wide, rounded 6.00 for workshop planning; depth stays Y−1.35..+1.20. A
+5.98 m wide, rounded 6.00 for workshop planning; depth stays Y−1.46..+1.20. A
 6.30 m clear loading opening leaves 0.15 m each side of the rounded load.
 
 ### Shoulder drives, stops, restraint and services
@@ -202,7 +202,7 @@ the confirmed upper-arm envelope; detailed sections/strength remain source work.
 The fixed descending hardware, including eyes and the pin-port root, stays
 within right-side X1.81..2.67,Y−0.53..+0.51,Z13.50..14.46. Existing cup/ring
 and roots still set the prepared chest's outer bounds; no growth beyond
-X±2.99,Y−1.35..+1.20,Z11.30..15.58 is required. The drive capsules in reference
+X±2.99,Y−1.46..+1.20,Z11.30..15.58 is required. The drive capsules in reference
 pose are approximately X2.12..3.08,Y±0.51,Z12.82..13.82; their lower portion
 is within the upper-arm region, below the pauldron. A deliberately conservative
 full 20°-cone drive bound is X1.93..3.64,Y±0.89,Z12.80..13.82. These moving
