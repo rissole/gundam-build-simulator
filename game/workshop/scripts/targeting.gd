@@ -128,12 +128,13 @@ func update_target() -> void:
 		for entry in scored:
 			if entry.candidate.type == "component" and not (precise_snap and entry.candidate.get("discovery_only",false)):scored[chosen].score = minf(scored[chosen].score,entry.score)
 	# A small control on the work itself, aimed at, beats a connection the aim
-	# misses: a harness latch still answers with bolts for elsewhere in the hand.
+	# misses or the hand holds nothing for: a harness latch still answers with
+	# bolts for elsewhere in the hand, and behind the calf stay still to be fitted.
 	var control_aimed := scored.any(func(entry):return entry.candidate.get("on_work",false))
 	for i in scored.size():
 		var entry: Dictionary = scored[i]
 		var candidate: Dictionary = entry.candidate
-		if control_aimed and candidate.type in ["component","mount"] and candidate.get("discovery_only",false):continue
+		if control_aimed and candidate.type in ["component","mount"] and (candidate.get("discovery_only",false) or not candidate.get("compatible",true)):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
 		# Connection feedback and whole-assembly pickup describe the same object.

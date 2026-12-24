@@ -4894,6 +4894,1343 @@
    ],
    "catalogue_image": "res://assets/part-images/lg-242-l.svg"
   },
+  "lg-482-l": {
+   "family": "LG-482-L",
+   "variant": "armour",
+   "title": "LG-482-L · Outer calf stay",
+   "short_title": "Outer calf stay",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      -0.0742,
+      -0.8693,
+      -0.2479
+     ],
+     "size": [
+      0.148,
+      0.12,
+      0.2246
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0502,
+      -0.8693,
+      -0.0981
+     ],
+     "size": [
+      0.1,
+      0.12,
+      0.075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0452,
+      -0.8693,
+      -0.0131
+     ],
+     "size": [
+      0.11,
+      0.12,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0727,
+      -0.8693,
+      0.3192
+     ],
+     "size": [
+      0.151,
+      0.12,
+      0.5696
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0502,
+      -0.7946,
+      -0.2351
+     ],
+     "size": [
+      0.084,
+      0.0294,
+      0.199
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0667,
+      -0.4728,
+      -0.0981
+     ],
+     "size": [
+      0.117,
+      0.673,
+      0.075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0632,
+      -0.4728,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.673,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0632,
+      -0.4728,
+      0.3074
+     ],
+     "size": [
+      0.132,
+      0.673,
+      0.546
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1052,
+      -0.0963,
+      -0.4824
+     ],
+     "size": [
+      0.11,
+      0.08,
+      0.2435
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0977,
+      -0.0963,
+      -0.2481
+     ],
+     "size": [
+      0.095,
+      0.068,
+      0.225
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0977,
+      -0.0963,
+      -0.0981
+     ],
+     "size": [
+      0.095,
+      0.08,
+      0.075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0677,
+      -0.0963,
+      -0.0131
+     ],
+     "size": [
+      0.155,
+      0.08,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0937,
+      -0.0303,
+      -0.0876
+     ],
+     "size": [
+      0.063,
+      0.0519,
+      0.054
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0632,
+      -0.0063,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.1,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0654,
+      0.2037,
+      -0.2256
+     ],
+     "size": [
+      0.2688,
+      0.32,
+      0.18
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0483,
+      0.2037,
+      -0.0981
+     ],
+     "size": [
+      0.291,
+      0.308,
+      0.075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0632,
+      0.2037,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.32,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0378,
+      0.5387,
+      -0.2226
+     ],
+     "size": [
+      0.312,
+      0.35,
+      0.174
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0702,
+      0.6599,
+      -0.0981
+     ],
+     "size": [
+      0.11,
+      0.1076,
+      0.075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0632,
+      0.5387,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.35,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1002,
+      0.7537,
+      -0.4824
+     ],
+     "size": [
+      0.1,
+      0.08,
+      0.2435
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1,
+      0.8215,
+      -0.2481
+     ],
+     "size": [
+      0.1995,
+      0.2156,
+      0.225
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0827,
+      0.7887,
+      -0.0981
+     ],
+     "size": [
+      0.165,
+      0.15,
+      0.075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0777,
+      0.7887,
+      -0.0131
+     ],
+     "size": [
+      0.175,
+      0.15,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0985,
+      0.8215,
+      0.3192
+     ],
+     "size": [
+      0.2025,
+      0.2156,
+      0.5696
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-482-l.svg"
+  },
+  "lg-483-l": {
+   "family": "LG-483-L",
+   "variant": "armour",
+   "title": "LG-483-L · Inner calf stay",
+   "short_title": "Inner calf stay",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      0.0742,
+      -0.8693,
+      -0.2479
+     ],
+     "size": [
+      0.148,
+      0.12,
+      0.2246
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0502,
+      -0.8693,
+      -0.0981
+     ],
+     "size": [
+      0.1,
+      0.12,
+      0.075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0452,
+      -0.8693,
+      -0.0131
+     ],
+     "size": [
+      0.11,
+      0.12,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0727,
+      -0.8693,
+      0.3192
+     ],
+     "size": [
+      0.151,
+      0.12,
+      0.5696
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0502,
+      -0.7946,
+      -0.2351
+     ],
+     "size": [
+      0.084,
+      0.0294,
+      0.199
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0667,
+      -0.4728,
+      -0.0981
+     ],
+     "size": [
+      0.117,
+      0.673,
+      0.075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0632,
+      -0.4728,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.673,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0632,
+      -0.4728,
+      0.3074
+     ],
+     "size": [
+      0.132,
+      0.673,
+      0.546
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1052,
+      -0.0963,
+      -0.4824
+     ],
+     "size": [
+      0.11,
+      0.08,
+      0.2435
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0977,
+      -0.0963,
+      -0.2481
+     ],
+     "size": [
+      0.095,
+      0.068,
+      0.225
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0977,
+      -0.0963,
+      -0.0981
+     ],
+     "size": [
+      0.095,
+      0.08,
+      0.075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0677,
+      -0.0963,
+      -0.0131
+     ],
+     "size": [
+      0.155,
+      0.08,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0937,
+      -0.0303,
+      -0.0876
+     ],
+     "size": [
+      0.063,
+      0.0519,
+      0.054
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0632,
+      -0.0063,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.1,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0654,
+      0.2037,
+      -0.2256
+     ],
+     "size": [
+      0.2688,
+      0.32,
+      0.18
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0483,
+      0.2037,
+      -0.0981
+     ],
+     "size": [
+      0.291,
+      0.308,
+      0.075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0632,
+      0.2037,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.32,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0378,
+      0.5387,
+      -0.2226
+     ],
+     "size": [
+      0.312,
+      0.35,
+      0.174
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0702,
+      0.6599,
+      -0.0981
+     ],
+     "size": [
+      0.11,
+      0.1076,
+      0.075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0632,
+      0.5387,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.35,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1002,
+      0.7537,
+      -0.4824
+     ],
+     "size": [
+      0.1,
+      0.08,
+      0.2435
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1,
+      0.8215,
+      -0.2481
+     ],
+     "size": [
+      0.1995,
+      0.2156,
+      0.225
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0827,
+      0.7887,
+      -0.0981
+     ],
+     "size": [
+      0.165,
+      0.15,
+      0.075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0777,
+      0.7887,
+      -0.0131
+     ],
+     "size": [
+      0.175,
+      0.15,
+      0.095
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0985,
+      0.8215,
+      0.3192
+     ],
+     "size": [
+      0.2025,
+      0.2156,
+      0.5696
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-483-l.svg"
+  },
+  "lg-415-l": {
+   "family": "LG-415-L",
+   "variant": "armour",
+   "title": "LG-415-L · Inner calf shell",
+   "short_title": "Inner calf shell",
+   "carry_class": "equipment",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      -0.208,
+      -1.3455,
+      -0.6339
+     ],
+     "size": [
+      0.3269,
+      0.25,
+      0.1186
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1562,
+      -1.3455,
+      -0.4246
+     ],
+     "size": [
+      0.2714,
+      0.25,
+      0.3
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1481,
+      -1.3455,
+      -0.1706
+     ],
+     "size": [
+      0.255,
+      0.25,
+      0.208
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.19,
+      -1.3455,
+      0.1044
+     ],
+     "size": [
+      0.3389,
+      0.25,
+      0.342
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1463,
+      -1.2967,
+      0.3704
+     ],
+     "size": [
+      0.2515,
+      0.1525,
+      0.19
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0262,
+      -1.0955,
+      -0.6506
+     ],
+     "size": [
+      0.275,
+      0.25,
+      0.152
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0298,
+      -1.0955,
+      -0.4246
+     ],
+     "size": [
+      0.2128,
+      0.25,
+      0.3
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0418,
+      -1.0955,
+      -0.1706
+     ],
+     "size": [
+      0.1888,
+      0.25,
+      0.208
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0418,
+      -1.0955,
+      0.1044
+     ],
+     "size": [
+      0.1888,
+      0.25,
+      0.342
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0002,
+      -1.0955,
+      0.4434
+     ],
+     "size": [
+      0.2727,
+      0.25,
+      0.336
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0527,
+      -1.0369,
+      0.6689
+     ],
+     "size": [
+      0.1669,
+      0.1329,
+      0.115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.094,
+      -0.8205,
+      -0.6506
+     ],
+     "size": [
+      0.2217,
+      0.3,
+      0.152
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1553,
+      -0.8205,
+      -0.4246
+     ],
+     "size": [
+      0.152,
+      0.3,
+      0.3
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1531,
+      -0.8205,
+      -0.1706
+     ],
+     "size": [
+      0.1563,
+      0.3,
+      0.208
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1531,
+      -0.8205,
+      0.1044
+     ],
+     "size": [
+      0.1563,
+      0.3,
+      0.342
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1678,
+      -0.8205,
+      0.4434
+     ],
+     "size": [
+      0.1271,
+      0.3,
+      0.336
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1448,
+      -0.8205,
+      0.6424
+     ],
+     "size": [
+      0.1731,
+      0.3,
+      0.062
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1744,
+      -0.442,
+      -0.6506
+     ],
+     "size": [
+      0.1995,
+      0.457,
+      0.152
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2344,
+      -0.442,
+      -0.4246
+     ],
+     "size": [
+      0.1327,
+      0.457,
+      0.3
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2376,
+      -0.442,
+      -0.1706
+     ],
+     "size": [
+      0.1423,
+      0.457,
+      0.208
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2376,
+      -0.442,
+      0.1044
+     ],
+     "size": [
+      0.1423,
+      0.457,
+      0.342
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2384,
+      -0.442,
+      0.4434
+     ],
+     "size": [
+      0.1407,
+      0.457,
+      0.336
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.227,
+      -0.442,
+      0.6424
+     ],
+     "size": [
+      0.1474,
+      0.457,
+      0.062
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2079,
+      0.3165,
+      -0.6506
+     ],
+     "size": [
+      0.1325,
+      1.06,
+      0.152
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2714,
+      0.3165,
+      -0.4246
+     ],
+     "size": [
+      0.0585,
+      1.06,
+      0.3
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2747,
+      0.3165,
+      -0.1706
+     ],
+     "size": [
+      0.068,
+      1.06,
+      0.208
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2746,
+      0.3165,
+      0.1044
+     ],
+     "size": [
+      0.0678,
+      1.06,
+      0.342
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.3061,
+      0.3165,
+      0.4434
+     ],
+     "size": [
+      0.1307,
+      1.06,
+      0.336
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2912,
+      0.3165,
+      0.6424
+     ],
+     "size": [
+      0.1369,
+      1.06,
+      0.062
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1868,
+      1.013,
+      -0.6506
+     ],
+     "size": [
+      0.1747,
+      0.333,
+      0.152
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2487,
+      1.013,
+      -0.4246
+     ],
+     "size": [
+      0.1041,
+      0.333,
+      0.3
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2481,
+      1.013,
+      -0.1706
+     ],
+     "size": [
+      0.1212,
+      0.333,
+      0.208
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2481,
+      1.013,
+      0.1044
+     ],
+     "size": [
+      0.1212,
+      0.333,
+      0.342
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2907,
+      1.013,
+      0.4434
+     ],
+     "size": [
+      0.1614,
+      0.333,
+      0.336
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2616,
+      1.013,
+      0.6424
+     ],
+     "size": [
+      0.1962,
+      0.333,
+      0.062
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1578,
+      1.2537,
+      -0.6506
+     ],
+     "size": [
+      0.1416,
+      0.1484,
+      0.152
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2135,
+      1.3111,
+      -0.4246
+     ],
+     "size": [
+      0.0714,
+      0.2633,
+      0.3
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2249,
+      1.3212,
+      -0.1706
+     ],
+     "size": [
+      0.0457,
+      0.2834,
+      0.208
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2241,
+      1.325,
+      0.1044
+     ],
+     "size": [
+      0.0442,
+      0.291,
+      0.342
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2228,
+      1.305,
+      0.4434
+     ],
+     "size": [
+      0.0417,
+      0.251,
+      0.336
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1991,
+      1.2213,
+      0.6424
+     ],
+     "size": [
+      0.0859,
+      0.0836,
+      0.062
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-415-l.svg"
+  },
+  "lg-460-b": {
+   "family": "LG-460-B",
+   "variant": "armour",
+   "title": "LG-460-B · Inner calf hatch",
+   "short_title": "Inner calf hatch",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      -0.0265,
+      -0.4335,
+      -0.1679
+     ],
+     "size": [
+      0.0498,
+      0.193,
+      0.342
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0265,
+      -0.4335,
+      0.1281
+     ],
+     "size": [
+      0.0498,
+      0.193,
+      0.25
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.019,
+      -0.012,
+      -0.1679
+     ],
+     "size": [
+      0.0649,
+      0.65,
+      0.342
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      -0.012,
+      0.171
+     ],
+     "size": [
+      0.1027,
+      0.65,
+      0.3357
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0265,
+      0.4215,
+      -0.1679
+     ],
+     "size": [
+      0.0498,
+      0.217,
+      0.342
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      0.4215,
+      0.171
+     ],
+     "size": [
+      0.1027,
+      0.217,
+      0.3357
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-460-b.svg"
+  },
+  "lg-461": {
+   "family": "LG-461",
+   "variant": "armour",
+   "title": "LG-461 · Hatch hinge pin",
+   "short_title": "Hatch hinge pin",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      -0.257,
+      -0.03
+     ],
+     "size": [
+      0.0238,
+      0.522,
+      0.0237
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      0.261,
+      0.0
+     ],
+     "size": [
+      0.043,
+      0.514,
+      0.098
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-461.svg"
+  },
   "h-24090": {
    "family": "H-24090",
    "variant": "armour",
@@ -5046,6 +6383,29 @@
       "inner_guard/bolt_1",
       "inner_guard/washer_2",
       "inner_guard/bolt_2",
+      "outer_calf_stay",
+      "inner_calf_stay",
+      "outer_calf_stay/washer_1",
+      "outer_calf_stay/bolt_1",
+      "outer_calf_stay/washer_2",
+      "outer_calf_stay/bolt_2",
+      "inner_calf_stay/washer_1",
+      "inner_calf_stay/bolt_1",
+      "inner_calf_stay/washer_2",
+      "inner_calf_stay/bolt_2",
+      "inner_shell",
+      "inner_shell/washer_1",
+      "inner_shell/bolt_1",
+      "inner_shell/washer_2",
+      "inner_shell/bolt_2",
+      "inner_shell/washer_3",
+      "inner_shell/bolt_3",
+      "inner_shell/washer_4",
+      "inner_shell/bolt_4",
+      "inner_hatch",
+      "inner_hatch_pin",
+      "inner_hatch_pin/washer_1",
+      "inner_hatch_pin/bolt_1",
       "kneecap_bracket",
       "kneecap_bracket/washer_1",
       "kneecap_bracket/bolt_1",
@@ -5154,6 +6514,17 @@
       "inner_cheek/bolt_3",
       "inner_cheek/washer_4",
       "inner_cheek/bolt_4"
+     ],
+     "inner_shell_secured": [
+      "inner_shell",
+      "inner_shell/washer_1",
+      "inner_shell/bolt_1",
+      "inner_shell/washer_2",
+      "inner_shell/bolt_2",
+      "inner_shell/washer_3",
+      "inner_shell/bolt_3",
+      "inner_shell/washer_4",
+      "inner_shell/bolt_4"
      ],
      "outer_cheek_secured": [
       "outer_cheek",
@@ -12761,6 +14132,339 @@
       0.0,
       0.0
      ]
+    },
+    "outer_calf_stay": {
+     "accepts": "lg-482-l",
+     "pose_source": "LG-482-L__001",
+     "requires": [
+      "spar",
+      "fork/bolt_1",
+      "fork/bolt_2",
+      "fork/bolt_3",
+      "fork/bolt_4"
+     ],
+     "label": "LG-482-L · Outer calf stay",
+     "merge_group": "shin_frame",
+     "undo_to": "hands"
+    },
+    "outer_calf_stay/washer_1": {
+     "accepts": "washer",
+     "pose_source": "W-24__A033",
+     "requires": [
+      "outer_calf_stay"
+     ],
+     "merge_group": "shin_frame",
+     "label": "M24 washer",
+     "target_offset": [
+      -0.002,
+      0.0,
+      0.0
+     ]
+    },
+    "outer_calf_stay/bolt_1": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A013",
+     "requires": [
+      "outer_calf_stay/washer_1"
+     ],
+     "merge_group": "shin_frame",
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      -0.012,
+      0.0,
+      0.0
+     ]
+    },
+    "outer_calf_stay/washer_2": {
+     "accepts": "washer",
+     "pose_source": "W-24__A034",
+     "requires": [
+      "outer_calf_stay"
+     ],
+     "merge_group": "shin_frame",
+     "label": "M24 washer",
+     "target_offset": [
+      -0.002,
+      0.0,
+      0.0
+     ]
+    },
+    "outer_calf_stay/bolt_2": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A014",
+     "requires": [
+      "outer_calf_stay/washer_2"
+     ],
+     "merge_group": "shin_frame",
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      -0.012,
+      0.0,
+      0.0
+     ]
+    },
+    "inner_calf_stay": {
+     "accepts": "lg-483-l",
+     "pose_source": "LG-483-L__001",
+     "requires": [
+      "spar",
+      "fork/bolt_1",
+      "fork/bolt_2",
+      "fork/bolt_3",
+      "fork/bolt_4",
+      "clamp_1/bolt_1",
+      "clamp_2/bolt_1",
+      "clamp_3/bolt_1",
+      "clamp_4/bolt_1"
+     ],
+     "label": "LG-483-L · Inner calf stay",
+     "merge_group": "shin_frame",
+     "undo_to": "hands"
+    },
+    "inner_calf_stay/washer_1": {
+     "accepts": "washer",
+     "pose_source": "W-24__A035",
+     "requires": [
+      "inner_calf_stay"
+     ],
+     "merge_group": "shin_frame",
+     "label": "M24 washer",
+     "target_offset": [
+      0.002,
+      0.0,
+      0.0
+     ]
+    },
+    "inner_calf_stay/bolt_1": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A015",
+     "requires": [
+      "inner_calf_stay/washer_1"
+     ],
+     "merge_group": "shin_frame",
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.012,
+      0.0,
+      0.0
+     ]
+    },
+    "inner_calf_stay/washer_2": {
+     "accepts": "washer",
+     "pose_source": "W-24__A036",
+     "requires": [
+      "inner_calf_stay"
+     ],
+     "merge_group": "shin_frame",
+     "label": "M24 washer",
+     "target_offset": [
+      0.002,
+      0.0,
+      0.0
+     ]
+    },
+    "inner_calf_stay/bolt_2": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A016",
+     "requires": [
+      "inner_calf_stay/washer_2"
+     ],
+     "merge_group": "shin_frame",
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.012,
+      0.0,
+      0.0
+     ]
+    },
+    "inner_shell": {
+     "accepts": "lg-415-l",
+     "pose_source": "LG-415-L__001",
+     "requires": [
+      "inner_calf_stay/bolt_1",
+      "inner_calf_stay/bolt_2"
+     ],
+     "label": "LG-415-L · Inner calf shell",
+     "merge_group": "calf_armour_shell",
+     "support_required": true,
+     "source_supports": [
+      "crane_rigging"
+     ],
+     "undo_requires_support": "crane_rigging",
+     "requires_state": {
+      "machine": "shin_latches",
+      "state": {
+       "shut": 4
+      }
+     },
+     "state_refusal": "Close every harness clamp latch on the shin first."
+    },
+    "inner_shell/washer_1": {
+     "accepts": "lg-w36",
+     "pose_source": "W-36__A017",
+     "requires": [
+      "inner_shell"
+     ],
+     "merge_group": "calf_armour_shell",
+     "label": "M36 washer",
+     "target_offset": [
+      0.003,
+      0.0,
+      0.0
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "inner_shell/bolt_1": {
+     "accepts": "s-36140",
+     "pose_source": "S-36140__A017",
+     "requires": [
+      "inner_shell/washer_1"
+     ],
+     "merge_group": "calf_armour_shell",
+     "label": "S-36140 · M36 × 140 captive screw",
+     "target_offset": [
+      0.018,
+      0.0,
+      0.0
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "inner_shell/washer_2": {
+     "accepts": "lg-w36",
+     "pose_source": "W-36__A018",
+     "requires": [
+      "inner_shell"
+     ],
+     "merge_group": "calf_armour_shell",
+     "label": "M36 washer",
+     "target_offset": [
+      0.003,
+      0.0,
+      0.0
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "inner_shell/bolt_2": {
+     "accepts": "s-36140",
+     "pose_source": "S-36140__A018",
+     "requires": [
+      "inner_shell/washer_2"
+     ],
+     "merge_group": "calf_armour_shell",
+     "label": "S-36140 · M36 × 140 captive screw",
+     "target_offset": [
+      0.018,
+      0.0,
+      0.0
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "inner_shell/washer_3": {
+     "accepts": "lg-w36",
+     "pose_source": "W-36__A019",
+     "requires": [
+      "inner_shell"
+     ],
+     "merge_group": "calf_armour_shell",
+     "label": "M36 washer",
+     "target_offset": [
+      0.003,
+      0.0,
+      0.0
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "inner_shell/bolt_3": {
+     "accepts": "s-36140",
+     "pose_source": "S-36140__A019",
+     "requires": [
+      "inner_shell/washer_3"
+     ],
+     "merge_group": "calf_armour_shell",
+     "label": "S-36140 · M36 × 140 captive screw",
+     "target_offset": [
+      0.018,
+      0.0,
+      0.0
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "inner_shell/washer_4": {
+     "accepts": "lg-w36",
+     "pose_source": "W-36__A020",
+     "requires": [
+      "inner_shell"
+     ],
+     "merge_group": "calf_armour_shell",
+     "label": "M36 washer",
+     "target_offset": [
+      0.003,
+      0.0,
+      0.0
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "inner_shell/bolt_4": {
+     "accepts": "s-36140",
+     "pose_source": "S-36140__A020",
+     "requires": [
+      "inner_shell/washer_4"
+     ],
+     "merge_group": "calf_armour_shell",
+     "label": "S-36140 · M36 × 140 captive screw",
+     "target_offset": [
+      0.018,
+      0.0,
+      0.0
+     ],
+     "undo_requires_support": "crane_rigging"
+    },
+    "inner_hatch": {
+     "accepts": "lg-460-b",
+     "pose_source": "LG-460-B__001",
+     "requires": [
+      "inner_shell/bolt_1",
+      "inner_shell/bolt_2",
+      "inner_shell/bolt_3",
+      "inner_shell/bolt_4"
+     ],
+     "label": "LG-460-B · Inner calf hatch",
+     "undo_to": "hands"
+    },
+    "inner_hatch_pin": {
+     "accepts": "lg-461",
+     "pose_source": "LG-461__002",
+     "requires": [
+      "inner_hatch"
+     ],
+     "label": "LG-461 · Hatch hinge pin",
+     "undo_to": "hands"
+    },
+    "inner_hatch_pin/washer_1": {
+     "accepts": "w-12",
+     "pose_source": "W-12__A009",
+     "requires": [
+      "inner_hatch_pin"
+     ],
+     "label": "M12 washer",
+     "target_offset": [
+      0.0,
+      0.0015,
+      0.0
+     ]
+    },
+    "inner_hatch_pin/bolt_1": {
+     "accepts": "h-12030",
+     "pose_source": "H-12030__A001",
+     "requires": [
+      "inner_hatch_pin/washer_1"
+     ],
+     "label": "H-12030 · M12 × 30 screw",
+     "target_offset": [
+      0.0,
+      0.006,
+      0.0
+     ]
     }
    },
    "manual_replace": {
@@ -13558,6 +15262,331 @@
       }
      ],
      "step_id": "A11"
+    },
+    {
+     "title": "Calf stays",
+     "goal": "Bolt a stay to each side of the shin.",
+     "slots": [
+      "outer_calf_stay",
+      "inner_calf_stay",
+      "outer_calf_stay/washer_1",
+      "outer_calf_stay/bolt_1",
+      "outer_calf_stay/washer_2",
+      "outer_calf_stay/bolt_2",
+      "inner_calf_stay/washer_1",
+      "inner_calf_stay/bolt_1",
+      "inner_calf_stay/washer_2",
+      "inner_calf_stay/bolt_2"
+     ],
+     "objectives": [
+      {
+       "op": "fit",
+       "slots": [
+        "outer_calf_stay",
+        "inner_calf_stay"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "outer_calf_stay/washer_1",
+        "outer_calf_stay/bolt_1",
+        "outer_calf_stay/washer_2",
+        "outer_calf_stay/bolt_2",
+        "inner_calf_stay/washer_1",
+        "inner_calf_stay/bolt_1",
+        "inner_calf_stay/washer_2",
+        "inner_calf_stay/bolt_2"
+       ]
+      }
+     ],
+     "view": "components",
+     "context_sources": [
+      "LG-100__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Calf stays",
+       "sources": [
+        "LG-482-L__001",
+        "LG-483-L__001",
+        "W-24__A033",
+        "H-24090__A013",
+        "W-24__A034",
+        "H-24090__A014",
+        "W-24__A035",
+        "H-24090__A015",
+        "W-24__A036",
+        "H-24090__A016"
+       ],
+       "context": [
+        "LG-100__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "step_id": "A13"
+    },
+    {
+     "title": "Deliver the Inner calf shell",
+     "goal": "Crane LG-415-L from its stand onto the inner calf stay.",
+     "slots": [
+      "inner_shell"
+     ],
+     "objectives": [
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_call",
+       "task": "inner_shell",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "inner_shell",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_pickup",
+       "task": "inner_shell",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "inner_shell",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_engage",
+       "task": "inner_shell",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "inner_shell",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_carry",
+       "task": "inner_shell",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "inner_shell",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "seat",
+       "slot": "inner_shell",
+       "task": "inner_shell",
+       "via": {
+        "machine": "service_crane",
+        "command": "ride_seat"
+       },
+       "requires_state": {
+        "machine": "service_crane",
+        "task": "inner_shell",
+        "phase": "arrived"
+       },
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "inner_shell",
+        "phase": "released"
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "service_crane",
+       "command": "ride_release",
+       "task": "inner_shell",
+       "completed_by": {
+        "machine": "service_crane",
+        "task": "inner_shell",
+        "phase": "released"
+       }
+      }
+     ],
+     "view": "components",
+     "context_sources": [
+      "LG-483-L__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Deliver the Inner calf shell",
+       "sources": [
+        "LG-415-L__001"
+       ],
+       "context": [
+        "LG-483-L__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "step_id": "A17",
+     "machine_scope": {
+      "service_crane": {
+       "task": "inner_shell"
+      }
+     },
+     "completed_by": {
+      "all": [
+       {
+        "owner": "left_leg",
+        "slot": "inner_shell"
+       },
+       {
+        "machine": "service_crane",
+        "task": "inner_shell",
+        "phase": "released"
+       }
+      ]
+     }
+    },
+    {
+     "title": "Fasten the Inner calf shell",
+     "goal": "Fit a washer and a captive screw in each hole.",
+     "slots": [
+      "inner_shell/washer_1",
+      "inner_shell/bolt_1",
+      "inner_shell/washer_2",
+      "inner_shell/bolt_2",
+      "inner_shell/washer_3",
+      "inner_shell/bolt_3",
+      "inner_shell/washer_4",
+      "inner_shell/bolt_4"
+     ],
+     "objectives": [
+      {
+       "op": "fit",
+       "slots": [
+        "inner_shell/washer_1",
+        "inner_shell/bolt_1",
+        "inner_shell/washer_2",
+        "inner_shell/bolt_2",
+        "inner_shell/washer_3",
+        "inner_shell/bolt_3",
+        "inner_shell/washer_4",
+        "inner_shell/bolt_4"
+       ]
+      }
+     ],
+     "view": "components",
+     "context_sources": [
+      "LG-415-L__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Fasten the Inner calf shell",
+       "sources": [
+        "W-36__A017",
+        "S-36140__A017",
+        "W-36__A018",
+        "S-36140__A018",
+        "W-36__A019",
+        "S-36140__A019",
+        "W-36__A020",
+        "S-36140__A020"
+       ],
+       "context": [
+        "LG-415-L__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "step_id": "A18"
+    },
+    {
+     "title": "Inner calf hatch",
+     "goal": "Hang the hatch on the inner shell and pin its hinge.",
+     "slots": [
+      "inner_hatch",
+      "inner_hatch_pin",
+      "inner_hatch_pin/washer_1",
+      "inner_hatch_pin/bolt_1"
+     ],
+     "objectives": [
+      {
+       "op": "fit",
+       "slots": [
+        "inner_hatch",
+        "inner_hatch_pin"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "inner_hatch_pin/washer_1",
+        "inner_hatch_pin/bolt_1"
+       ]
+      }
+     ],
+     "view": "components",
+     "context_sources": [
+      "LG-415-L__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Inner calf hatch",
+       "sources": [
+        "LG-460-B__001",
+        "LG-461__002",
+        "W-12__A009",
+        "H-12030__A001"
+       ],
+       "context": [
+        "LG-415-L__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "step_id": "A20"
     },
     {
      "title": "Kneecap bracket",
@@ -15350,6 +17379,167 @@
    "source_id": "LG-H24100__A004",
    "part_id": "LG-H24100",
    "kind": "lg-m24-100",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-482-L__001",
+   "source_id": "LG-482-L__001",
+   "part_id": "LG-482-L",
+   "kind": "lg-482-l",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A033",
+   "source_id": "W-24__A033",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A013",
+   "source_id": "H-24090__A013",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A034",
+   "source_id": "W-24__A034",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A014",
+   "source_id": "H-24090__A014",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-483-L__001",
+   "source_id": "LG-483-L__001",
+   "part_id": "LG-483-L",
+   "kind": "lg-483-l",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A035",
+   "source_id": "W-24__A035",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A015",
+   "source_id": "H-24090__A015",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A036",
+   "source_id": "W-24__A036",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A016",
+   "source_id": "H-24090__A016",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-415-L__001",
+   "source_id": "LG-415-L__001",
+   "part_id": "LG-415-L",
+   "kind": "lg-415-l",
+   "location": "support:inner_shell_stand"
+  },
+  {
+   "instance_id": "W-36__A017",
+   "source_id": "W-36__A017",
+   "part_id": "W-36",
+   "kind": "lg-w36",
+   "location": "bin"
+  },
+  {
+   "instance_id": "S-36140__A017",
+   "source_id": "S-36140__A017",
+   "part_id": "S-36140",
+   "kind": "s-36140",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-36__A018",
+   "source_id": "W-36__A018",
+   "part_id": "W-36",
+   "kind": "lg-w36",
+   "location": "bin"
+  },
+  {
+   "instance_id": "S-36140__A018",
+   "source_id": "S-36140__A018",
+   "part_id": "S-36140",
+   "kind": "s-36140",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-36__A019",
+   "source_id": "W-36__A019",
+   "part_id": "W-36",
+   "kind": "lg-w36",
+   "location": "bin"
+  },
+  {
+   "instance_id": "S-36140__A019",
+   "source_id": "S-36140__A019",
+   "part_id": "S-36140",
+   "kind": "s-36140",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-36__A020",
+   "source_id": "W-36__A020",
+   "part_id": "W-36",
+   "kind": "lg-w36",
+   "location": "bin"
+  },
+  {
+   "instance_id": "S-36140__A020",
+   "source_id": "S-36140__A020",
+   "part_id": "S-36140",
+   "kind": "s-36140",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-460-B__001",
+   "source_id": "LG-460-B__001",
+   "part_id": "LG-460-B",
+   "kind": "lg-460-b",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-461__002",
+   "source_id": "LG-461__002",
+   "part_id": "LG-461",
+   "kind": "lg-461",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-12__A009",
+   "source_id": "W-12__A009",
+   "part_id": "W-12",
+   "kind": "w-12",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-12030__A001",
+   "source_id": "H-12030__A001",
+   "part_id": "H-12030",
+   "kind": "h-12030",
    "location": "bin"
   }
  ],
@@ -24547,6 +26737,1962 @@
      "axis": "x"
     }
    ]
+  },
+  "LG-482-L__001": {
+   "family": "LG-482-L",
+   "position": [
+    -0.6498,
+    3.2963,
+    0.2656
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      -0.0742,
+      -0.8693,
+      -0.2479
+     ],
+     "size": [
+      0.148,
+      0.12,
+      0.2246
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0502,
+      -0.8693,
+      -0.0981
+     ],
+     "size": [
+      0.1,
+      0.12,
+      0.075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0452,
+      -0.8693,
+      -0.0131
+     ],
+     "size": [
+      0.11,
+      0.12,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0727,
+      -0.8693,
+      0.3192
+     ],
+     "size": [
+      0.151,
+      0.12,
+      0.5696
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0502,
+      -0.7946,
+      -0.2351
+     ],
+     "size": [
+      0.084,
+      0.0294,
+      0.199
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0667,
+      -0.4728,
+      -0.0981
+     ],
+     "size": [
+      0.117,
+      0.673,
+      0.075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0632,
+      -0.4728,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.673,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0632,
+      -0.4728,
+      0.3074
+     ],
+     "size": [
+      0.132,
+      0.673,
+      0.546
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1052,
+      -0.0963,
+      -0.4824
+     ],
+     "size": [
+      0.11,
+      0.08,
+      0.2435
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0977,
+      -0.0963,
+      -0.2481
+     ],
+     "size": [
+      0.095,
+      0.068,
+      0.225
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0977,
+      -0.0963,
+      -0.0981
+     ],
+     "size": [
+      0.095,
+      0.08,
+      0.075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0677,
+      -0.0963,
+      -0.0131
+     ],
+     "size": [
+      0.155,
+      0.08,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0937,
+      -0.0303,
+      -0.0876
+     ],
+     "size": [
+      0.063,
+      0.0519,
+      0.054
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0632,
+      -0.0063,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.1,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0654,
+      0.2037,
+      -0.2256
+     ],
+     "size": [
+      0.2688,
+      0.32,
+      0.18
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0483,
+      0.2037,
+      -0.0981
+     ],
+     "size": [
+      0.291,
+      0.308,
+      0.075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0632,
+      0.2037,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.32,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0378,
+      0.5387,
+      -0.2226
+     ],
+     "size": [
+      0.312,
+      0.35,
+      0.174
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0702,
+      0.6599,
+      -0.0981
+     ],
+     "size": [
+      0.11,
+      0.1076,
+      0.075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0632,
+      0.5387,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.35,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1002,
+      0.7537,
+      -0.4824
+     ],
+     "size": [
+      0.1,
+      0.08,
+      0.2435
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1,
+      0.8215,
+      -0.2481
+     ],
+     "size": [
+      0.1995,
+      0.2156,
+      0.225
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0827,
+      0.7887,
+      -0.0981
+     ],
+     "size": [
+      0.165,
+      0.15,
+      0.075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0777,
+      0.7887,
+      -0.0131
+     ],
+     "size": [
+      0.175,
+      0.15,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0985,
+      0.8215,
+      0.3192
+     ],
+     "size": [
+      0.2025,
+      0.2156,
+      0.5696
+     ]
+    }
+   ]
+  },
+  "W-24__A033": {
+   "family": "W-24",
+   "position": [
+    -0.498,
+    3.413,
+    0.04
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "x"
+    }
+   ]
+  },
+  "H-24090__A013": {
+   "family": "H-24090",
+   "position": [
+    -0.5,
+    3.413,
+    0.04
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.045,
+      0.0,
+      0.0
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "x"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      -0.012,
+      0.0,
+      0.0
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "x"
+    }
+   ]
+  },
+  "W-24__A034": {
+   "family": "W-24",
+   "position": [
+    -0.498,
+    3.587,
+    0.04
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "x"
+    }
+   ]
+  },
+  "H-24090__A014": {
+   "family": "H-24090",
+   "position": [
+    -0.5,
+    3.587,
+    0.04
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.045,
+      0.0,
+      0.0
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "x"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      -0.012,
+      0.0,
+      0.0
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "x"
+    }
+   ]
+  },
+  "LG-483-L__001": {
+   "family": "LG-483-L",
+   "position": [
+    0.6498,
+    3.2963,
+    0.2656
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      0.0742,
+      -0.8693,
+      -0.2479
+     ],
+     "size": [
+      0.148,
+      0.12,
+      0.2246
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0502,
+      -0.8693,
+      -0.0981
+     ],
+     "size": [
+      0.1,
+      0.12,
+      0.075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0452,
+      -0.8693,
+      -0.0131
+     ],
+     "size": [
+      0.11,
+      0.12,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0727,
+      -0.8693,
+      0.3192
+     ],
+     "size": [
+      0.151,
+      0.12,
+      0.5696
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0502,
+      -0.7946,
+      -0.2351
+     ],
+     "size": [
+      0.084,
+      0.0294,
+      0.199
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0667,
+      -0.4728,
+      -0.0981
+     ],
+     "size": [
+      0.117,
+      0.673,
+      0.075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0632,
+      -0.4728,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.673,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0632,
+      -0.4728,
+      0.3074
+     ],
+     "size": [
+      0.132,
+      0.673,
+      0.546
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1052,
+      -0.0963,
+      -0.4824
+     ],
+     "size": [
+      0.11,
+      0.08,
+      0.2435
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0977,
+      -0.0963,
+      -0.2481
+     ],
+     "size": [
+      0.095,
+      0.068,
+      0.225
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0977,
+      -0.0963,
+      -0.0981
+     ],
+     "size": [
+      0.095,
+      0.08,
+      0.075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0677,
+      -0.0963,
+      -0.0131
+     ],
+     "size": [
+      0.155,
+      0.08,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0937,
+      -0.0303,
+      -0.0876
+     ],
+     "size": [
+      0.063,
+      0.0519,
+      0.054
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0632,
+      -0.0063,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.1,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0654,
+      0.2037,
+      -0.2256
+     ],
+     "size": [
+      0.2688,
+      0.32,
+      0.18
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0483,
+      0.2037,
+      -0.0981
+     ],
+     "size": [
+      0.291,
+      0.308,
+      0.075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0632,
+      0.2037,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.32,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0378,
+      0.5387,
+      -0.2226
+     ],
+     "size": [
+      0.312,
+      0.35,
+      0.174
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0702,
+      0.6599,
+      -0.0981
+     ],
+     "size": [
+      0.11,
+      0.1076,
+      0.075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0632,
+      0.5387,
+      -0.0131
+     ],
+     "size": [
+      0.146,
+      0.35,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1002,
+      0.7537,
+      -0.4824
+     ],
+     "size": [
+      0.1,
+      0.08,
+      0.2435
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1,
+      0.8215,
+      -0.2481
+     ],
+     "size": [
+      0.1995,
+      0.2156,
+      0.225
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0827,
+      0.7887,
+      -0.0981
+     ],
+     "size": [
+      0.165,
+      0.15,
+      0.075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0777,
+      0.7887,
+      -0.0131
+     ],
+     "size": [
+      0.175,
+      0.15,
+      0.095
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0985,
+      0.8215,
+      0.3192
+     ],
+     "size": [
+      0.2025,
+      0.2156,
+      0.5696
+     ]
+    }
+   ]
+  },
+  "W-24__A035": {
+   "family": "W-24",
+   "position": [
+    0.498,
+    3.413,
+    0.04
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "x"
+    }
+   ]
+  },
+  "H-24090__A015": {
+   "family": "H-24090",
+   "position": [
+    0.5,
+    3.413,
+    0.04
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      -0.045,
+      0.0,
+      0.0
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "x"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.012,
+      0.0,
+      0.0
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "x"
+    }
+   ]
+  },
+  "W-24__A036": {
+   "family": "W-24",
+   "position": [
+    0.498,
+    3.587,
+    0.04
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "x"
+    }
+   ]
+  },
+  "H-24090__A016": {
+   "family": "H-24090",
+   "position": [
+    0.5,
+    3.587,
+    0.04
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      -0.045,
+      0.0,
+      0.0
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "x"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.012,
+      0.0,
+      0.0
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "x"
+    }
+   ]
+  },
+  "LG-415-L__001": {
+   "family": "LG-415-L",
+   "position": [
+    0.6303,
+    3.1205,
+    0.3746
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      -0.208,
+      -1.3455,
+      -0.6339
+     ],
+     "size": [
+      0.3269,
+      0.25,
+      0.1186
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1562,
+      -1.3455,
+      -0.4246
+     ],
+     "size": [
+      0.2714,
+      0.25,
+      0.3
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1481,
+      -1.3455,
+      -0.1706
+     ],
+     "size": [
+      0.255,
+      0.25,
+      0.208
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.19,
+      -1.3455,
+      0.1044
+     ],
+     "size": [
+      0.3389,
+      0.25,
+      0.342
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1463,
+      -1.2967,
+      0.3704
+     ],
+     "size": [
+      0.2515,
+      0.1525,
+      0.19
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0262,
+      -1.0955,
+      -0.6506
+     ],
+     "size": [
+      0.275,
+      0.25,
+      0.152
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0298,
+      -1.0955,
+      -0.4246
+     ],
+     "size": [
+      0.2128,
+      0.25,
+      0.3
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0418,
+      -1.0955,
+      -0.1706
+     ],
+     "size": [
+      0.1888,
+      0.25,
+      0.208
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0418,
+      -1.0955,
+      0.1044
+     ],
+     "size": [
+      0.1888,
+      0.25,
+      0.342
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0002,
+      -1.0955,
+      0.4434
+     ],
+     "size": [
+      0.2727,
+      0.25,
+      0.336
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0527,
+      -1.0369,
+      0.6689
+     ],
+     "size": [
+      0.1669,
+      0.1329,
+      0.115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.094,
+      -0.8205,
+      -0.6506
+     ],
+     "size": [
+      0.2217,
+      0.3,
+      0.152
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1553,
+      -0.8205,
+      -0.4246
+     ],
+     "size": [
+      0.152,
+      0.3,
+      0.3
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1531,
+      -0.8205,
+      -0.1706
+     ],
+     "size": [
+      0.1563,
+      0.3,
+      0.208
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1531,
+      -0.8205,
+      0.1044
+     ],
+     "size": [
+      0.1563,
+      0.3,
+      0.342
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1678,
+      -0.8205,
+      0.4434
+     ],
+     "size": [
+      0.1271,
+      0.3,
+      0.336
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1448,
+      -0.8205,
+      0.6424
+     ],
+     "size": [
+      0.1731,
+      0.3,
+      0.062
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1744,
+      -0.442,
+      -0.6506
+     ],
+     "size": [
+      0.1995,
+      0.457,
+      0.152
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2344,
+      -0.442,
+      -0.4246
+     ],
+     "size": [
+      0.1327,
+      0.457,
+      0.3
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2376,
+      -0.442,
+      -0.1706
+     ],
+     "size": [
+      0.1423,
+      0.457,
+      0.208
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2376,
+      -0.442,
+      0.1044
+     ],
+     "size": [
+      0.1423,
+      0.457,
+      0.342
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2384,
+      -0.442,
+      0.4434
+     ],
+     "size": [
+      0.1407,
+      0.457,
+      0.336
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.227,
+      -0.442,
+      0.6424
+     ],
+     "size": [
+      0.1474,
+      0.457,
+      0.062
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2079,
+      0.3165,
+      -0.6506
+     ],
+     "size": [
+      0.1325,
+      1.06,
+      0.152
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2714,
+      0.3165,
+      -0.4246
+     ],
+     "size": [
+      0.0585,
+      1.06,
+      0.3
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2747,
+      0.3165,
+      -0.1706
+     ],
+     "size": [
+      0.068,
+      1.06,
+      0.208
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2746,
+      0.3165,
+      0.1044
+     ],
+     "size": [
+      0.0678,
+      1.06,
+      0.342
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.3061,
+      0.3165,
+      0.4434
+     ],
+     "size": [
+      0.1307,
+      1.06,
+      0.336
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2912,
+      0.3165,
+      0.6424
+     ],
+     "size": [
+      0.1369,
+      1.06,
+      0.062
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1868,
+      1.013,
+      -0.6506
+     ],
+     "size": [
+      0.1747,
+      0.333,
+      0.152
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2487,
+      1.013,
+      -0.4246
+     ],
+     "size": [
+      0.1041,
+      0.333,
+      0.3
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2481,
+      1.013,
+      -0.1706
+     ],
+     "size": [
+      0.1212,
+      0.333,
+      0.208
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2481,
+      1.013,
+      0.1044
+     ],
+     "size": [
+      0.1212,
+      0.333,
+      0.342
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2907,
+      1.013,
+      0.4434
+     ],
+     "size": [
+      0.1614,
+      0.333,
+      0.336
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2616,
+      1.013,
+      0.6424
+     ],
+     "size": [
+      0.1962,
+      0.333,
+      0.062
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1578,
+      1.2537,
+      -0.6506
+     ],
+     "size": [
+      0.1416,
+      0.1484,
+      0.152
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2135,
+      1.3111,
+      -0.4246
+     ],
+     "size": [
+      0.0714,
+      0.2633,
+      0.3
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2249,
+      1.3212,
+      -0.1706
+     ],
+     "size": [
+      0.0457,
+      0.2834,
+      0.208
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2241,
+      1.325,
+      0.1044
+     ],
+     "size": [
+      0.0442,
+      0.291,
+      0.342
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2228,
+      1.305,
+      0.4434
+     ],
+     "size": [
+      0.0417,
+      0.251,
+      0.336
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1991,
+      1.2213,
+      0.6424
+     ],
+     "size": [
+      0.0859,
+      0.0836,
+      0.062
+     ]
+    }
+   ]
+  },
+  "W-36__A017": {
+   "family": "W-36",
+   "position": [
+    0.8253,
+    2.427,
+    -0.035
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.033,
+     "inner": 0.019,
+     "length": 0.006,
+     "axis": "x"
+    }
+   ]
+  },
+  "S-36140__A017": {
+   "family": "S-36140",
+   "position": [
+    0.8283,
+    2.427,
+    -0.035
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      -0.07,
+      0.0,
+      0.0
+     ],
+     "outer": 0.018,
+     "inner": 0,
+     "length": 0.14,
+     "axis": "x"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.018,
+      0.0,
+      0.0
+     ],
+     "outer": 0.026999999999999996,
+     "inner": 0,
+     "length": 0.036,
+     "axis": "x"
+    }
+   ]
+  },
+  "W-36__A018": {
+   "family": "W-36",
+   "position": [
+    0.8253,
+    2.427,
+    0.81
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.033,
+     "inner": 0.019,
+     "length": 0.006,
+     "axis": "x"
+    }
+   ]
+  },
+  "S-36140__A018": {
+   "family": "S-36140",
+   "position": [
+    0.8283,
+    2.427,
+    0.81
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      -0.07,
+      0.0,
+      0.0
+     ],
+     "outer": 0.018,
+     "inner": 0,
+     "length": 0.14,
+     "axis": "x"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.018,
+      0.0,
+      0.0
+     ],
+     "outer": 0.026999999999999996,
+     "inner": 0,
+     "length": 0.036,
+     "axis": "x"
+    }
+   ]
+  },
+  "W-36__A019": {
+   "family": "W-36",
+   "position": [
+    0.8766,
+    4.166,
+    -0.035
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.033,
+     "inner": 0.019,
+     "length": 0.006,
+     "axis": "x"
+    }
+   ]
+  },
+  "S-36140__A019": {
+   "family": "S-36140",
+   "position": [
+    0.8796,
+    4.166,
+    -0.035
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      -0.07,
+      0.0,
+      0.0
+     ],
+     "outer": 0.018,
+     "inner": 0,
+     "length": 0.14,
+     "axis": "x"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.018,
+      0.0,
+      0.0
+     ],
+     "outer": 0.026999999999999996,
+     "inner": 0,
+     "length": 0.036,
+     "axis": "x"
+    }
+   ]
+  },
+  "W-36__A020": {
+   "family": "W-36",
+   "position": [
+    0.8766,
+    4.166,
+    0.81
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.033,
+     "inner": 0.019,
+     "length": 0.006,
+     "axis": "x"
+    }
+   ]
+  },
+  "S-36140__A020": {
+   "family": "S-36140",
+   "position": [
+    0.8796,
+    4.166,
+    0.81
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      -0.07,
+      0.0,
+      0.0
+     ],
+     "outer": 0.018,
+     "inner": 0,
+     "length": 0.14,
+     "axis": "x"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.018,
+      0.0,
+      0.0
+     ],
+     "outer": 0.026999999999999996,
+     "inner": 0,
+     "length": 0.036,
+     "axis": "x"
+    }
+   ]
+  },
+  "LG-460-B__001": {
+   "family": "LG-460-B",
+   "position": [
+    0.9494,
+    3.437,
+    0.6469
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      -0.0265,
+      -0.4335,
+      -0.1679
+     ],
+     "size": [
+      0.0498,
+      0.193,
+      0.342
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0265,
+      -0.4335,
+      0.1281
+     ],
+     "size": [
+      0.0498,
+      0.193,
+      0.25
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.019,
+      -0.012,
+      -0.1679
+     ],
+     "size": [
+      0.0649,
+      0.65,
+      0.342
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      -0.012,
+      0.171
+     ],
+     "size": [
+      0.1027,
+      0.65,
+      0.3357
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0265,
+      0.4215,
+      -0.1679
+     ],
+     "size": [
+      0.0498,
+      0.217,
+      0.342
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      0.4215,
+      0.171
+     ],
+     "size": [
+      0.1027,
+      0.217,
+      0.3357
+     ]
+    }
+   ]
+  },
+  "LG-461__002": {
+   "family": "LG-461",
+   "position": [
+    0.97,
+    3.496,
+    0.985
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      -0.257,
+      -0.03
+     ],
+     "size": [
+      0.0238,
+      0.522,
+      0.0237
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      0.261,
+      0.0
+     ],
+     "size": [
+      0.043,
+      0.514,
+      0.098
+     ]
+    }
+   ]
+  },
+  "W-12__A009": {
+   "family": "W-12",
+   "position": [
+    0.97,
+    4.0155,
+    1.017
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.012,
+     "inner": 0.0065,
+     "length": 0.003,
+     "axis": "y"
+    }
+   ]
+  },
+  "H-12030__A001": {
+   "family": "H-12030",
+   "position": [
+    0.97,
+    4.017,
+    1.017
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      -0.015,
+      0.0
+     ],
+     "outer": 0.006,
+     "inner": 0,
+     "length": 0.03,
+     "axis": "y"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.006,
+      0.0
+     ],
+     "outer": 0.009000000000000001,
+     "inner": 0,
+     "length": 0.012,
+     "axis": "y"
+    }
+   ]
   }
  },
  "supports": {
@@ -24581,17 +28727,27 @@
    "item_ids": [
     "LG-220-L__001"
    ]
+  },
+  "inner_shell_stand": {
+   "parts": [
+    "lg-415-l"
+   ],
+   "item_ids": [
+    "LG-415-L__001"
+   ]
   }
  },
  "crane_rigging": {
   "parts": [
    "lg-215-l",
+   "lg-415-l",
    "lg-210-l",
    "lg-225-l",
    "lg-220-l"
   ],
   "item_ids": [
    "LG-215-L__001",
+   "LG-415-L__001",
    "LG-210-L__001",
    "LG-225-L__001",
    "LG-220-L__001"
@@ -24641,6 +28797,17 @@
     8.99
    ],
    "delivery_support": "crane_rigging"
+  },
+  "LG-415-L__001": {
+   "owner": "left_leg",
+   "slot": "inner_shell",
+   "support": "inner_shell_stand",
+   "stock_position": [
+    -10.1,
+    1.05,
+    13.2
+   ],
+   "delivery_support": "crane_rigging"
   }
  },
  "cranes": [
@@ -24688,6 +28855,58 @@
     ]
    ],
    "approach_out": 0.35
+  },
+  {
+   "task": "inner_shell",
+   "title": "Inner calf shell",
+   "place": "Inner calf shell stand",
+   "support": "inner_shell_stand",
+   "load_uid": "LG-415-L__001",
+   "owner": "left_leg",
+   "slot": "inner_shell",
+   "milestone": "inner_shell_secured",
+   "position": [
+    -10.1,
+    1.05,
+    13.2
+   ],
+   "seat": [
+    0.6303,
+    3.1205,
+    0.3746
+   ],
+   "points": {
+    "shell_near": [
+     0.1797,
+     -0.5205,
+     -0.7266
+    ],
+    "shell_far": [
+     0.1797,
+     0.5795,
+     -0.7266
+    ]
+   },
+   "contacts": [
+    [
+     0.2697,
+     -0.5205,
+     0.6734
+    ],
+    [
+     0.2697,
+     1.0795,
+     0.6734
+    ]
+   ],
+   "approach_out": 0.6,
+   "clearance": 0.6,
+   "side": [
+    1,
+    0,
+    0
+   ],
+   "offset": 3.15
   },
   {
    "task": "outer_cheek",
@@ -24999,6 +29218,17 @@
    "inner_cheek/washer_4",
    "inner_cheek/bolt_4"
   ],
+  "inner_shell": [
+   "inner_shell",
+   "inner_shell/washer_1",
+   "inner_shell/bolt_1",
+   "inner_shell/washer_2",
+   "inner_shell/bolt_2",
+   "inner_shell/washer_3",
+   "inner_shell/bolt_3",
+   "inner_shell/washer_4",
+   "inner_shell/bolt_4"
+  ],
   "outer_cheek": [
    "outer_cheek",
    "outer_cheek/washer_1",
@@ -25067,7 +29297,7 @@
   [
    "L",
    [
-    "LG-330",
+    "LG-461",
     "LG-320-L"
    ]
   ],
@@ -25103,7 +29333,7 @@
   "LG-330": [
    0,
    90,
-   0
+   -35
   ],
   "LG-320-L": [
    0,
@@ -25139,8 +29369,32 @@
    0,
    0,
    0
+  ],
+  "LG-460-B": [
+   -90,
+   -90,
+   0
+  ],
+  "LG-461": [
+   0,
+   0,
+   90
+  ],
+  "LG-482-L": [
+   0,
+   90,
+   0
+  ],
+  "LG-483-L": [
+   0,
+   -90,
+   0
   ]
  },
+ "stand_bays": [
+  "LG-482-L",
+  "LG-483-L"
+ ],
  "docked_pages": 7,
  "waits_on": {
   "outer_stay": [
@@ -25206,6 +29460,15 @@
   "collar_1": [],
   "collar_2": [],
   "outer_lug": [],
-  "inner_lug": []
+  "inner_lug": [],
+  "outer_calf_stay": [],
+  "inner_calf_stay": [],
+  "inner_shell": [
+   "K09",
+   "E03",
+   "E06"
+  ],
+  "inner_hatch": [],
+  "inner_hatch_pin": []
  }
 }

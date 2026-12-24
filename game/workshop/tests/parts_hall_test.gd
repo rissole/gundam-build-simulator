@@ -92,7 +92,7 @@ func sections_of(family: String) -> Array:
 
 ## The hall or cart column that holds a family.
 func column_of(family: String) -> Dictionary:
-	for column in hall.columns+game.leg_content.get("hip_kit_columns",[]):
+	for column in hall.columns+hall.stand_columns+game.leg_content.get("hip_kit_columns",[]):
 		if family in column.families:return column
 	return {}
 
@@ -110,7 +110,8 @@ func stock() -> void:
 		if not node.has_meta("bin_kind"):continue
 		var kind: String = node.get_meta("bin_kind")
 		var part: Dictionary = game.model.definitions.parts[kind]
-		var allowed: Array = ["hip_kit"] if kit.has(part.family) else sections_of(part.family)
+		var bay: Array = hall.stand_columns.filter(func(c):return part.family in c.families)
+		var allowed: Array = ["hip_kit"] if kit.has(part.family) else ["plate_stand"] if not bay.is_empty() else sections_of(part.family)
 		var section: String = node.get_meta("section")
 		# Compact cabinets keep small hand parts in drawers too; elsewhere a
 		# drawer holds exactly the pocket parts.
@@ -124,6 +125,10 @@ func stock() -> void:
 			var cart: Dictionary = kit[part.family]
 			var at: Vector3 = node.global_position
 			if at.x<cart.x0-.05 or at.x>cart.x1+.05 or at.z<cart.z0-.05 or at.z>cart.z1+.05:errors.append(kind+" outside its kit column")
+		elif section=="plate_stand":
+			# Too tall for a shelf: upright in its bay on the plate stands' frame.
+			var stands_at: AABB = node.global_transform*node.get_node("ShelfPart").transform*node.get_node("ShelfPart").mesh.get_aabb()
+			if stands_at.position.x<bay[0].x0 or stands_at.end.x>bay[0].x1 or stands_at.position.z<bay[0].z0 or stands_at.end.z>bay[0].z1 or absf(stands_at.position.y-.16)>.002:errors.append(kind+" outside its bay "+str(stands_at))
 		elif section=="fasteners":
 			if not node.global_basis.z.is_equal_approx(Vector3.BACK) or absf(aim.z-(hall.fasteners.z1-.03))>.001:errors.append(kind)
 		else:
@@ -475,6 +480,11 @@ func run() -> void:
 	recover_motor()
 	collect_from_shelf("FA-510-A","FA-510__001")
 	collect_from_shelf("HD-110","HD-MASK__001")
+	# The calf's stays from their floor bays, solid only while they stand there; the hatch from its shelf.
+	for family in ["LG-482-L","LG-483-L"]:
+		collect_from_shelf(family,family+"__001")
+		expect(not game.bins[game.storage.by_family[family]].get_node("Standing").disabled,family+" back in its bay is solid")
+	collect_from_shelf("LG-460-B","LG-460-B__001")
 	collect_and_hang()
 	finished_builds()
 	controls()

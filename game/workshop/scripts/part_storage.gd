@@ -5,6 +5,8 @@ const INK = Color("172c35")
 const YAW = {"east":PI/2, "west":-PI/2, "south":0.0, "north":PI}
 ## Compact cabinet drawer centres (the foot kit's cabinets in the hall).
 const COMPACT_CENTRES = [.3,.6,.9,1.2,1.5,1.8]
+## A bay on the plate stands' floor frame, for parts taller than a shelf: its deck.
+const BAY_DECK = .16
 var hall: Dictionary
 var by_family := {}
 var colours := {}
@@ -48,6 +50,8 @@ func setup() -> void:
 	if not rotations.is_empty():
 		hall = hall.duplicate();hall.rotations = hall.rotations.merged(rotations)
 	for column in game.leg_content.get("hip_kit_columns",[]):_column(column)
+	colours.plate_stand = colours.limbs_torso
+	for column in hall.stand_columns:_column(column)
 	_fasteners(hall.fasteners)
 	# The orientation room's rack stands apart, so it can hide with the room.
 	var room: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.orientation
@@ -116,6 +120,11 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 		"c":levels = COMPACT_CENTRES
 		"L":levels = hall.decks
 		"P":levels = [hall.decks[0]]
+		"F":levels = [BAY_DECK]
+	if column.type=="F":
+		_bay(frame,width)
+		_bin(frame,column.families[0],column.section,Vector3(0,BAY_DECK,0),width,"F")
+		return
 	# Thin sheet sides give a standard shelf 795 mm clear for the braces.
 	var sheet := .018 if drawer else .0025
 	for side in [-1,1]:
@@ -136,6 +145,18 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 			game.box(frame,Vector3(0,levels[i]-.02,0),Vector3(width-.036,.04,.58),steel)
 			continue
 		_bin(frame,column.families[i],column.section,Vector3(0,levels[i],0),width,column.type)
+
+## The open frame of a floor bay: a plinth, and two posts with the rail its part
+## stands against.
+func _bay(frame: Node3D, width: float) -> void:
+	var body := StaticBody3D.new()
+	body.name = "PlateBay"
+	body.collision_layer = PhysicsLayers.WORLD
+	frame.add_child(body)
+	for piece in [[Vector3(0,(BAY_DECK-.04)/2,.01),Vector3(width-.005,BAY_DECK-.04,.5)],[Vector3(0,1.4,-.26),Vector3(width-.1,.08,.04)],
+			[Vector3(-(width-.1)/2,.72,-.26),Vector3(.06,1.44,.06)],[Vector3((width-.1)/2,.72,-.26),Vector3(.06,1.44,.06)]]:
+		game.box(frame,piece[0],piece[1],steel)
+		_collision(body,piece[0],piece[1])
 
 func _fasteners(cap: Dictionary) -> void:
 	var width: float = (cap.x1-cap.x0)/2
@@ -180,6 +201,12 @@ func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: f
 		if column_type=="P":
 			_panel_rail(bin,prop,size.x)
 			bin.set_meta("stands",(prop.transform*prop.mesh.get_aabb()).end.y)
+		elif column_type=="F":
+			# Solid while it stands there; nothing else closes an open bay.
+			var part := prop.transform*prop.mesh.get_aabb()
+			bin.set_meta("stands",part.end.y)
+			_collision(bin,part.get_center(),part.size)
+			bin.get_child(-1).name = "Standing"
 	_label(bin,kind,family,width,drawer,colours[section],compact)
 
 func _display(bin: Node3D, kind: String, family: String) -> MeshInstance3D:
@@ -188,7 +215,7 @@ func _display(bin: Node3D, kind: String, family: String) -> MeshInstance3D:
 	prop.rotation_degrees = AssemblyRuntime.vec(hall.rotations.get(family,[0,0,0]))
 	var bounds := prop.transform*prop.mesh.get_aabb()
 	# Use actual contact points for diagonal harnesses and leaning panels.
-	if not is_zero_approx(fmod(prop.rotation_degrees.x,90.0)):
+	if not (is_zero_approx(fmod(prop.rotation_degrees.x,90.0)) and is_zero_approx(fmod(prop.rotation_degrees.z,90.0))):
 		bounds = AABB()
 		var first := true
 		for surface in prop.mesh.get_surface_count():
@@ -247,3 +274,5 @@ func refresh() -> void:
 		stock_counts[kind] = count
 		var prop = game.bins[kind].get_node_or_null("ShelfPart")
 		if prop:prop.visible = count>0
+		var standing: CollisionShape3D = game.bins[kind].get_node_or_null("Standing")
+		if standing:standing.disabled = count==0

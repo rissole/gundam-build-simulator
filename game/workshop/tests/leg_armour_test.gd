@@ -10,7 +10,7 @@ extends "res://tests/kit/harness.gd"
 const Content=preload("res://scripts/workshop_content.gd")
 const Models=preload("res://scripts/visual_models.gd")
 const OWNER="left_leg"
-const SOURCES=["thigh-armour-left","knee-left","spar-left"]
+const SOURCES=["thigh-armour-left","knee-left","spar-left","shin-left","calf-armour-left"]
 ## Plate -> the path back out from its seat, as straight legs. The stays come
 ## in level from their side by hand; the plate lands beside the leg (task
 ## inner_cheek's approach) after coming down from above. The rear stays go on
@@ -20,6 +20,9 @@ const PATHS={"outer_stay":[Vector3(-.6,0,0)],"inner_stay":[Vector3(.6,0,0)],"inn
 	"outer_cover":[Vector3(-.5,0,0)],"inner_cover":[Vector3(.5,0,0)],"outer_guard":[Vector3(-.5,0,0)],"inner_guard":[Vector3(.5,0,0)],"kneecap_bracket":[Vector3(0,0,-.6)],
 	"collar_1":[Vector3(.5,0,0)],"collar_2":[Vector3(-.5,0,0)],"outer_lug":[Vector3(-.5,0,0)],"inner_lug":[Vector3(.5,0,0)],
 	"outer_stop":[Vector3(-.5,0,0)],"inner_stop":[Vector3(.5,0,0)],
+	# The shell comes down beside the leg like the thigh plate; the hinge pin slides in along the leg from the knee.
+	"outer_calf_stay":[Vector3(-.5,0,0)],"inner_calf_stay":[Vector3(.5,0,0)],"inner_shell":[Vector3(.6,0,0),Vector3(0,0,-2.0)],
+	"inner_hatch":[Vector3(.4,0,0)],"inner_hatch_pin":[Vector3(0,1.1,0)],
 	"outer_cheek":[Vector3(-.5,0,0),Vector3(0,3.0,0)],"rear_inner_plate":[Vector3(0,0,.5),Vector3(0,3.0,0)],"rear_outer_plate":[Vector3(0,0,.5),Vector3(.5,0,0),Vector3(0,3.0,0)]}
 ## A plate rests on its stay: its last few millimetres are contact.
 const REST=.006
@@ -70,6 +73,9 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 			if not other.begins_with(sid+"/"):continue
 			expect(needs(other).has(sid) and (not other.contains("/bolt_") or needs(other).has(other.replace("bolt_","washer_"))),other+" goes in after its plate, and a washer before its bolt")
 	expect(needs("inner_cheek").has("inner_stay/bolt_1") and needs("inner_cheek").has("inner_stay/bolt_2"),"the inner plate waits for its stay's bolts")
+	expect(range(1,5).all(func(n):return needs("inner_calf_stay").has("clamp_%d/bolt_1"%n)),"the inner calf stay waits for the harness clamps it covers")
+	expect(needs("inner_shell").has("inner_calf_stay/bolt_1") and needs("inner_shell").has("inner_calf_stay/bolt_2") and added.inner_shell.requires_state=={"machine":"shin_latches","state":{"shut":4.0}},"the inner calf shell waits for its stay's bolts and the latches behind it")
+	expect(range(1,5).all(func(n):return needs("inner_hatch").has("inner_shell/bolt_%d"%n)) and needs("inner_hatch_pin").has("inner_hatch"),"the hatch hangs on the fastened shell, then takes its pin")
 	for n in [1,2]:
 		expect(needs("collar_%d/washer_1"%n).has("collar_1") and needs("collar_%d/washer_1"%n).has("collar_2"),"the collar's bolts wait for both halves")
 		expect(needs("outer_stay").has("outer_lug/bolt_%d"%n) and needs("inner_stay").has("inner_lug/bolt_%d"%n),"a stay waits for the lug bolts it covers")
@@ -95,13 +101,31 @@ func models(added: Dictionary) -> void:
 		var shown: Dictionary=registry.instances.get(added[sid].pose_source,{})
 		expect(shown.get("source","") in SOURCES and not shown.get("node","") in left,sid+" is drawn by its own part, not the left leg's attachment")
 		expect(shown.get("node","") in right,sid+"'s model still shows on the right leg, not built yet")
+	for source in ["shin-left","calf-armour-left"]:
+		for side in [OWNER,"right_leg"]:whole(source,side)
+	expect(registry.instances["LG-513__001"].source=="shin-socket","the left leg's shin socket is drawn as its own part")
+
+## Every node of a shin or calf model is drawn exactly once on a docked leg: by a
+## part of its own, or by the set that appears at docking.
+func whole(source: String, side: String) -> void:
+	var times:={}
+	for name in Models.source_nodes(registry,source):times[name]=0
+	var drawn: Array=[]
+	for entry in registry.attachments:
+		if entry.source==source and entry.assembly==side:drawn+=entry.get("nodes",times.keys())
+	for uid in registry.instances:
+		var entry: Dictionary=registry.instances[uid]
+		if entry.source==source and uid.begins_with("R-")==(side=="right_leg"):drawn+=[entry.node]+entry.get("with",[])
+	for name in drawn:times[name]=int(times.get(name,0))+1
+	var wrong: Array=times.keys().filter(func(name):return times[name]!=(0 if name=="LG-513__001" and side==OWNER else 1))
+	expect(not times.is_empty() and wrong.is_empty(),"%s on the %s: each of %d nodes drawn once: %s"%[source,side,times.size(),str(wrong.map(func(name):return [name,times[name]]))])
 
 ## A mesh as {vertices in leg space, triangle tree, pose}.
 func shape(id: String, mesh: Mesh, pose: Transform3D) -> Dictionary:
 	if not trees.has(id):
 		var seen: Dictionary={}
 		for vertex in mesh.get_faces():seen[pose*vertex]=true
-		trees[id]={"points":seen.keys(),"tree":mesh.generate_triangle_mesh(),"into":pose.affine_inverse()}
+		trees[id]={"points":seen.keys(),"tree":mesh.generate_triangle_mesh(),"into":pose.affine_inverse(),"box":(pose*mesh.get_aabb()).grow(.001)}
 	return trees[id]
 
 func plate(sid: String) -> Dictionary:
@@ -112,6 +136,8 @@ func plate(sid: String) -> Dictionary:
 ## `still`: every corner of each against the other's triangles.
 func crosses(moving: Dictionary, still: Dictionary, a: Vector3, b: Vector3) -> int:
 	var hits:=0
+	var box: AABB=moving.box
+	if not AABB(box.position+a,box.size).merge(AABB(box.position+b,box.size)).intersects(still.box):return 0
 	for point in moving.points:
 		if not still.tree.intersect_segment(still.into*(point+a),still.into*(point+b)).is_empty():hits+=1
 	for point in still.points:
@@ -121,7 +147,7 @@ func crosses(moving: Dictionary, still: Dictionary, a: Vector3, b: Vector3) -> i
 func path(sid: String) -> void:
 	var moving:=plate(sid)
 	var still: Dictionary={}
-	for uid in ["LG-110__001","LG-120__001"]:
+	for uid in ["LG-110__001","LG-120__001","LG-100__001","LG-513__001","LG-512__001","LG-521__001","LG-521__002","LG-521__003","LG-521__004"]:
 		var entry: Dictionary=registry.instances[uid]
 		var model:=Models.model_node(registry,entry.source,entry.node,entry.get("with",[]))
 		still[uid]=shape(uid,model.mesh,model.transform)

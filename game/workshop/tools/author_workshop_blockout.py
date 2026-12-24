@@ -108,6 +108,11 @@ COL = 0.8               # one storage column
 SIDE = 9*COL            # an aisle side holds nine columns
 MOUTH_Z = round(WALL_Z+UNIT+SIDE, 6)  # front of all aisle shelving
 
+# Bays on the thigh plate stands' floor frame for parts too tall for the hall's
+# shelving: a row across the frame's south end, open floor in front, clear of
+# the crane plates' lifts and of the head stores.
+PLATE_BAYS = dict(x0=-9.0, z0=10.9, width=1.3)
+
 # The one parts hall (user decision 2026-12-22): every stocked part, sorted by
 # family in build order. Aisle 1 (the foot) stands nearest the Foot Bay's jig,
 # the hip aisles nearest the heavy-module rig. West -> east; n is build order.
@@ -141,7 +146,7 @@ HALL_STOCK = {
           ("s",["FA-510-A","FA-511-A","FA-512-A"],"Pitch actuator"),("s",["FA-514-A","FA-516-A","FA-517-A"],None),("s",["FA-518-A","FA-519-A","FA-521-A"],None),
           ("d",["FA-515-A","FA-520-A","FA-522-A"],None),("d",["FA-523-A","FA-524-B","FA-524-A"],None)],
  "hip": [("L",["PV-120",None],None),("L",["PV-130",None],None),("s",["PV-P60220"],None),("d",["PV-H12060","PV-H24140"],None)],
- "limbs_torso": [("c",["LG-H24100","H-36090","W-36","LG-521"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140","LG-155"],None),("s",["LG-513","LG-125"],None),("s",["LG-240-L","LG-242-L"],None),
+ "limbs_torso": [("c",["LG-H24100","H-36090","W-36","LG-521","LG-155"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140","LG-460-B"],None),("s",["LG-513","LG-125","LG-330"],None),("s",["LG-240-L","LG-242-L"],None),
                  ("d",["CH-100","CH-H36160","CH-W36"],"Chest"),("d",["BP-100","BP-K40","BP-K60"],"Backpack"),("d",["BP-P40","BP-P60"],None)],
  "head": [("P",["HD-110"],"Head shells"),("P",["HD-100"],None),("L",["HD-120",None],"Sensors"),
           ("d",["HD-130","HD-140","HD-M24160"],"Head hardware"),("d",["HD-M10080","HD-M10160","HD-M12100"],None),("d",["HD-M12160","HD-W24"],None)],
@@ -185,6 +190,14 @@ def _fill(faces, modules):
         out.append((i, pos, pos+w, dict(section=a["id"], face=face, type=module, families=list(families), label=label, **place(pos, w))))
         pos += w
     return out
+
+
+def stand_columns(armour):
+    """The tall bays on the plate stands' floor frame, one part each."""
+    x0, z0, w = PLATE_BAYS["x0"], PLATE_BAYS["z0"], PLATE_BAYS["width"]
+    return [dict(section="plate_stand", face="back", type="F", families=[family], label=None,
+                 x0=r(x0+i*w), x1=r(x0+(i+1)*w), z0=z0, z1=r(z0+UNIT), facing="south")
+            for i, family in enumerate(armour["stand_bays"])]
 
 
 def parts_hall():
@@ -249,6 +262,7 @@ def parts_hall():
         for f in fams:
             if f and (t == "L" or f in rotations):out["rotations"].setdefault(f, rotations.get(f, [0, 0, 0]))
     out["rotations"].update(armour["kit_rotations"])
+    out["stand_columns"] = stand_columns(armour)
     out["rotations"].update(wiring["kit_rotations"])
     for column in out["columns"]:
         if column["type"] == "P":
@@ -288,7 +302,7 @@ def parts_hall():
     out["starts"] = [dict(build=b["id"], x=b["home"][0], z=b["home"][2]) for b in builds]
     out["stands"] = [dict(id=side+"_pauldron_store", x=x, z=z, w=1.2, d=1.3)
                      for side, (x,z) in STORES.items()]
-    families = [f for col in out["columns"] for f in col["families"] if f]+FASTENERS
+    families = [f for col in out["columns"]+out["stand_columns"] for f in col["families"] if f]+FASTENERS
     assert len(set(families)) == len(families), "Duplicate parts hall family"
     assert all(f in out["rotations"] for col in out["columns"] if col["type"]=="L"
                for f in col["families"] if f), "Missing large-part storage rotation"
@@ -1711,7 +1725,8 @@ def armour_tasks(layout, data, park):
     from crane_routes import plan, up
     group = [step for step in layout["crane"]["order"] if isinstance(step,list)][0]
     after = "spar"
-    for spec in json.loads((ASSETS / "leg-armour.json").read_text())["cranes"]:
+    armour = json.loads((ASSETS / "leg-armour.json").read_text())
+    for spec in armour["cranes"]:
         key, source = spec["task"], spec["position"]
         task = dict(support="crane_rigging", source_support=spec["support"], load_uid=spec["load_uid"], owner=spec["owner"], slot=spec["slot"], title=spec["title"],
             secured=dict(milestone=spec["milestone"]), console_position=data["crane"]["console"], park_position=list(park), overhead_y=23.0,
@@ -1737,18 +1752,23 @@ def armour_tasks(layout, data, park):
             task.update(up_y=6.88, source_pose=pose(source,[90,0,0]), receiver_pose=pose(seat,[90,0,0]), approach=dict(axis=[-1,0,0],distance=out),
                 **plan(source,seat,lift=[up(r(travel-source[1]))],approach=[[out,r(travel-seat[1]),0],[out,0,0],[0,0,0]]))
             ride.update(lamp_offsets=[[.35,-.2,-1.0],[.35,-.2,1.0]])
+            if "side" in spec:
+                task.update(sign=False,rig_clearance=spec["clearance"])
+                ride.update(side=spec["side"],offset=spec["offset"])
         layout["crane"]["tasks"][key] = task
         layout["crane"]["ride"]["routes"][key] = ride
         layout["crane"]["places"][spec["support"]] = dict(title=spec["place"],supports=[spec["support"]])
-        if key not in group:group.insert(group.index(after)+1,key)
+        if key in group:group.remove(key)
+        group.insert(group.index(after)+1,key)
         after = key
-    _plate_stand_frame(layout["crane"]["tasks"])
+    _plate_stand_frame(layout["crane"]["tasks"],stand_columns(armour))
 
 
-def _plate_stand_frame(tasks):
-    """The thigh plates' posts stand on one low floor frame, so the four are one
-    stand: a rail under the hanging leg's plates and a cross rail to the inner
-    plate's nearest post."""
+def _plate_stand_frame(tasks, bays):
+    """The plates' posts stand on one low floor frame, so they are one stand: a
+    rail under the hanging leg's plates with cross rails to the inner thigh
+    plate's nearest post and to the tall bays, and one under the calf shell with
+    a cross rail to the inner thigh plate's other post."""
     posts = lambda key: [[tasks[key]["source_pose"]["position"][k]+at[k] for k in (0,2)] for at in tasks[key]["rack_contacts"]]
     upright = [p for key in ("outer_cheek","rear_inner_plate","rear_outer_plate") for p in posts(key)]
     # The inner plate lies turned, its leg y along the hall's z.
@@ -1760,7 +1780,16 @@ def _plate_stand_frame(tasks):
     y, w = FRAME["height"], FRAME["width"]
     tasks["outer_cheek"]["rack_ties"] = [
         dict(center=[r(x), r(y/2), r((front+back)/2)], size=[w, y, r(back-front)]),
-        dict(center=[r((x+near[0])/2), r(y/2), r((near[1]+front)/2)], size=[r(x-near[0]), y, w])]
+        dict(center=[r((x+near[0])/2), r(y/2), r((near[1]+front)/2)], size=[r(x-near[0]), y, w]),
+        dict(center=[r(x), r(y/2), r((back+bays[0]["z0"])/2)], size=[w, y, r(bays[0]["z0"]-back)])]
+    # Lying: its contacts' leg y runs along the hall's z.
+    lying = tasks["inner_shell"]; at = lying["source_pose"]["position"]
+    shell = [[at[0]+c[0], at[2]+c[1]] for c in lying["rack_contacts"]]
+    far = max(inner, key=lambda p: p[1])
+    x, back = shell[0][0], max(p[1] for p in shell)
+    lying["rack_ties"] = [
+        dict(center=[r(x), r(y/2), r((far[1]+back)/2)], size=[w, y, r(back-far[1])]),
+        dict(center=[r((x+far[0])/2), r(y/2), r(far[1])], size=[r(far[0]-x), y, w])]
 
 
 def _unit(v):

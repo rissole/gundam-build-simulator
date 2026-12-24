@@ -311,6 +311,14 @@ def units(layout, hip):
     if plate:  # upright on its posts, lying along z (leg-armour.json)
         at = plate["source_pose"]["position"]
         unit("thigh_plate_stand", "stores").add(rect(at[0], at[2], .5, 2.76), 1.7)
+    shell = layout["crane"]["tasks"].get("inner_shell")
+    if shell:  # lying on its posts, on the same frame
+        at = shell["source_pose"]["position"]
+        unit("thigh_plate_stand", "stores").add(rect(at[0], at[2], .75, 2.95), 1.7)
+        for tie in shell["rack_ties"]:
+            unit("thigh_plate_stand", "stores").add(rect(tie["center"][0], tie["center"][2], tie["size"][0], tie["size"][2]), .12)
+    for bay in hall["stand_columns"]:
+        unit("thigh_plate_stand", "stores").add((bay["x0"], bay["x1"], bay["z0"], bay["z1"]), 2.1)
     for key, w, d in (("outer_cheek", .56, 1.13), ("rear_inner_plate", .58, .34), ("rear_outer_plate", .64, .34)):
         plate = layout["crane"]["tasks"].get(key)
         if plate:  # upright beside it, for the hanging leg

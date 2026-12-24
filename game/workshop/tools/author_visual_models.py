@@ -115,12 +115,12 @@ LEG_ATTACHMENT = {"assembly": "left_leg", "milestone": "structural_ready", "pare
 MIRROR_ASSEMBLIES = {"left_leg": "right_leg"}
 # The front guards (PV-500/501 with PV-503 pins) are craned on after both legs
 # dock (HG-*, no game stage yet): shown on the pelvis from then, visual-only.
-ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "calf-armour-left": LEG_ATTACHMENT,
+ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "calf-armour-left": LEG_ATTACHMENT, "shin-left": LEG_ATTACHMENT,
           "hip-armour-front": {"assembly": "pelvis", "milestone": "right_leg_secured", "frame": "source"}}
 ATTACHMENT_IDS = {"hip-armour-front": "hip-front-guards"}
 # Each attachment follows the leg slot its parts move with: armour by source,
 # knee parts by their motion_group.
-FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "hip-armour-front": "frame"}
+FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "shin-left": "shin", "hip-armour-front": "frame"}
 SLOT_BY_MOTION = {"thigh": "spar", "shin": "shin"}
 OWNER_OF_WIRING = "left_leg"
 HARDWARE = re.compile(r"^(LG-|PV-)?[HWS]-?\d")
@@ -320,7 +320,8 @@ def classify(bounds):
             if best and best[3]:
                 used[home].add(best[1])
                 row.update(status="mapped", source=best[1], d=round(best[2], 3), family=sorted(families[best[1]])[0])
-            elif best and not (HARDWARE.match(pid) and best[2] > 0.5):
+            # The nearest game part may be this model's other one of two alike.
+            elif best and not (best[2] > 0.5 if HARDWARE.match(pid) else best[1] != wanted and best[1] in whole_parts(bounds["models"][sid])):
                 row.update(status="older", near=best[1], d=round(best[2], 3), tol=round(tolerance(bounds["game"][best[1]]), 3))
             else:
                 renamed = None
@@ -429,7 +430,7 @@ def build(bounds):
                   for base, row in rows[sid].items() if row["status"] == "mapped"}
         drawn = {b for ids in joined.values() for b in ids}
         if sid in ATTACH:
-            attached = {b for b, r in rows[sid].items() if r["status"] == "new" and not HARDWARE.match(r["part_id"])}
+            attached = {b for b, r in rows[sid].items() if r["status"] == "new" and not HARDWARE.match(r["part_id"]) and b not in drawn}
             for base, row in rows[sid].items():
                 if row["status"] not in ("mapped", "mapped-local") and HARDWARE.match(row["part_id"]):
                     if row["owner"] in attached:
