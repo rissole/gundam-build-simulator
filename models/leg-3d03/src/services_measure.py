@@ -36,7 +36,7 @@ for col,count in [('block',20),('channel',42),('crossover',11)]:
   seat=(xyz(washer)@d).min()*d[a]
   errors.append(abs(seat-p[a]))
   measure(o['owner'],o.name+' hole, seat '+str(round(seat,3)),p,a,13 if o.name.startswith('H-24') else 7)
-measure('LG-250-L__001','front',(-80,690,8300),1,35)
+measure('LG-250-L__001','front',(-80,690,8230),1,35)
 for n in ('501a','501b','503a','503b','510'):
  measure('LG-250-L__001',n+' socket',split(n)[0][-1],1,17)
 for n in ('501a','501b','502o1','502o2','502i1','502i2'):

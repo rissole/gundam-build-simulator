@@ -1,0 +1,24 @@
+Repaint the first image, a plain block drawing of a page, as a finished industrial-design concept
+sheet, 1536×1024. The first image fixes the page: keep the position, size, angle, outline and number
+of every solid, every view, every label, leader, dimension and dashed line. The blocks are
+placeholders for surface only: give them real plate thickness, chamfered edges, a few deep panel
+lines, hex bolts in recessed wells grouped at corners, and light edge wear. Never move an outline,
+add a view, add a piece or fill an open gap.
+
+Original 18-metre industrial robot, our own design. White page, thin navy frame with small
+registration crosses, bold dark title over a small tracked subtitle, navy technical capitals, thin
+blue leaders ending in a dot on the named part. Crisp render, soft studio light. Satin warm
+off-white #D2C8BC plates, gunmetal #4C4C4B frame, safety ochre #D4861D on about a tenth of the
+surface, a few tiny plain bars of red #C2332A. No known robot or character design, no logo or
+emblem, no paired horizontal chest slots, no blue or yellow panels, no scenery. Print only the text
+in the first image, each once, spelled exactly.
+
+The same chest with its armour taken off and set out in white space. The second image shows the
+finished plates: each loose piece must be that plate, seen at the angle the first image gives. Left:
+the bare dark chest body with its open shoulder bays, two downward-opening cups and an empty dark
+hatch opening; show it as layered gunmetal structure, with no off-white left on it. Above it, the
+collar ring as one piece. Middle: two mirrored pectoral plates with an EMPTY four-sided opening each,
+the two ochre intake frames with three upright louvres below them, the collar plate, the gunmetal
+hatch with its hinge along the TOP edge and an ochre pull at top and bottom, the dark under-chest
+panel, three abdomen segments. Right: three rear plates seen from behind, a long dark vent slot low
+in each side plate. No piece touches or overlaps another or the body.

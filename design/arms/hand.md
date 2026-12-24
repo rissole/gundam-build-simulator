@@ -51,7 +51,7 @@ Restrain the wrist independently before lifting the connected arm. These
 temporary supports are shared workshop equipment, not new robot inventory.
 
 With both arms at locked 15° splay, the complete hand allowance reaches
-|X|4.418, world X8.582..17.418, leaving 0.382 m to the selected elevator shaft
+|X|4.668, world X8.332..17.668, leaving 0.132 m to the selected elevator shaft
 boxes. Those shafts now lie behind the arms at worldZ27.4..30.6,
 with shelves/guards inside their reservations; see the
 [coordinated access plan](../game/final-assembly-plan.md#shared-elevator-access-to-hips-and-shoulders).

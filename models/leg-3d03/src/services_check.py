@@ -44,7 +44,7 @@ if 'pull' in sys.argv:
   d=np.array(o['withdrawal']);d=d/np.linalg.norm(d)
   s=skins[o];at=np.zeros(3)
   # LG-255's tail hangs behind the block's pipes: off the port, up past them, then away.
-  for v,far in [(d,25),((0,0,1),260),(d,limit)] if o['part_id']=='LG-255' else [(d,limit)]:
+  for v,far in [(d,25),((0,0,1),330),(d,limit)] if o['part_id']=='LG-255' else [(d,limit)]:
    for t in range(5,far+1,5):
     test('pull',o.name,s.xyz+(at+np.array(v)*t)*.001,s.faces,fixed,(*(at+np.array(v)*t).round().tolist(),))
    at=at+np.array(v)*far

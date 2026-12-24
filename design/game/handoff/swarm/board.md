@@ -5,24 +5,26 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Packet | Owner | State | Commit | Blocked on |
 | --- | --- | --- | --- | --- |
-| [L1](L1.md) leg rig names the missing part | Integration | done, CI green, in review | `6aa1d5f2` | |
+| L1 leg rig names the missing part | Integration | **on main** (batch 1) | `9a8e15c3` | |
 | L1b rest of the calf: A13–A23 | Integration | next | | L2 (hip clamp); a place to see A21–A23 |
-| [F1](F1.md) upper-body interfaces | Build Sequence | in review | `e1ab8c4a` | |
-| [F2](F2.md) chest concept sheets | Look | four sheets made; being judged | `897368bd` | |
-| [F3](F3.md) space for torso, arms, pauldrons | Workshop | in review | `25a6c124` | |
-| [M1](M1.md) leg model repairs | Modelling | in review | `649c6786` | |
-| F4 which torso, arm and head stages survive | Integration | next | | F1 |
-| P1 power core: sheet | Look | next | | P2 |
-| [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | running | | |
-| [L2](L2.md) turning the leg over | Integration | running | | |
-| L3–L9 | Integration | waiting | | L1b, then the plan's order |
+| F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
+| [F2](F2.md) chest concept sheets | Look | sheets accepted with listed errors; in review | `a4eaccd0` | |
+| F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
+| [F5](F5.md) where the rest of the parts go | Workshop | done, recommends B (refill); last text fixes not rechecked | `d44b95c0` | the user picks an option; L4 is the first packet that needs it |
+| [M1](M1.md) leg model repairs | Modelling | accepted, tests green, on `swarm/merge-2` | `7ccc05a0` | |
+| [F4](F4.md) which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
+| S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
+| [P1](P1.md) power core: concept sheets | Look | guides being drawn, then the image run | | |
+| [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
+| [L2](L2.md) turning the leg over | Integration | done by the first agent; tests running, then review and the calf measurements | `c635a07c` | |
+| L3–L9 | Integration | waiting | | L1b, then the plan's order; L4 onwards needs the storage choice |
 
 ## Slots on this Mac
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (1) | M1 |
-| Godot (2; the user playing counts as one) | L2 (one at a time) |
+| Blender (1) | free |
+| Godot (2; the user playing counts as one) | L2, M1 (one each) |
 | Astra (1) | free |
 
 ## Rulings
@@ -39,3 +41,45 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 - **Astra sandbox off** is approved for all models (user, 2026-12-24): legs, core, torso, arms, head.
   Limits as told to the user: the coordinator launches, one job at a time, own worktree, writes only
   to its models folder, reviewed before main.
+- **L1's fix** is made on `swarm/L1`; L2 merges it before its last push. At merge, add L1's old → new text to the
+  playtest checklist and remove "Finish the leg first." from its line 2883.
+- **Chest front ties** bolt at the top to a fixed rail above the cockpit opening (Z 14.88–15.04), and the collar is one
+  ring. Used on the sheets; Build Sequence confirms the rail in the chest breakdown.
+- **M1 review follow-ups:** before L6a, H05's U-loop lift is 0.33 m, not 0.26 (`build-checks/gen_leg_steps.py:267`,
+  `build-steps.csv:37`). With the next leg packet: `robot-look/README.md:125,174-175` is out of date, and the manual draws the
+  knee cap as a 200 × 320 plate where the model is a Ø300 disc (`author_leg_prototype.py:375,379`; try 300 × 300).
+- **Core build in the game (F4):** when the prepared core's stand goes, add a gate so the backpack waits for the docked core;
+  today only the waiting core in the crane order holds it back. The core can't start a new game on the rig, because the hip
+  is there. The nose keeps a round solid, or it may jam in the dock. First slice: the nose alone, by hand, with everything
+  else unchanged; then the whole core.
+- **M1's leftovers:** `cradle-left.glb` enters with L3 (ring bolts are now LG-H24100__011…022), `service-block.glb` with
+  L6a, where LG-255 must lift 0.33 m as it goes on (was 0.26). Refresh the spar in `thruster.blend` before any rebuild.
+- **Core (P2, P1):** use F3 at `6c2a0d58`, not earlier commits. The rig's jaws are accepted equipment: parking
+  them clear while the core is built is the user's choice.
+
+## Next for the coordinator
+
+1. Batch 1 is on main (tests and stage sequence green). Batch 2: F4, M1, then L2 and F2 as they are accepted. Keep the local
+   branches `swarm/L1`, `swarm/F1` and `swarm/F3` until L2, F2, P2 and F5 are done: they read them.
+2. F2: if a sheet needs redoing, launch the image run (sandbox on), then a fresh Look lead judges it.
+3. P1: run its images (sandbox on), have a fresh Look lead judge them, then publish the core's direction page.
+4. Before the chest build: S1, and a Workshop packet applies F1's list "What the workshop and gantry must
+   allow" (chest 5.98 m wide, opening 6.30) and the pauldron stand move from F3; `final-assembly-plan.md` is still old.
+5. L2 done: write L1b from `L1-handoff.md` and L2's measurements of A21–A23.
+
+## For the user
+
+**Core direction page (checkpoint 1), at most three questions:** the core's build and look, yes or no (say that Down and the
+lock ring each do two things, and that pushing the heart in uses the braces' grab handle; ask if that is the "tow grip" they
+dropped); clamps A turn aside (recommended, changes accepted equipment) or B only rise. The core staying still is my pick, listed; where the parts go (F5: `F5-storage.md` and its three SVGs on `swarm/F5`). For storage, say plainly
+that B drops the user's 22 December rule "everything present from the start", changes the aisle signs, and stops a part being
+taken off once its aisle has changed (a leg stays on once the chest is on). Tell them too that L1b and L3 add a third shelf
+level to three large bays in aisle 5, whatever they choose.
+**Chest direction page (later):** back vents. The user chose vents running down to the hip; the approved chest is too
+narrow below Z 12.60. A (recommended): stop there, as in the approved turnaround. B: angle them inward, where they
+vanish behind the backpack and cross the frame. Also the abdomen's end: A stops
+on the upper waist band (recommended; more dark waist than the approved picture), B adds a plate to the finished hip over
+the yaw-lock window. And is the slimmer 2.85 m side view acceptable (the picture draws about 3.8 m)?
+**Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
+than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
+recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.

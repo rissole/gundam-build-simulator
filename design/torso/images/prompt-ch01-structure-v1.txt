@@ -1,0 +1,30 @@
+Repaint the first image, a plain block drawing of a page, as a finished industrial-design concept
+sheet, 1536×1024. The first image fixes the page: keep the position, size, angle, outline and number
+of every solid, every view, every label, leader, dimension and dashed line. The blocks are
+placeholders for surface only: give them real plate thickness, chamfered edges, a few deep panel
+lines, hex bolts in recessed wells grouped at corners, and light edge wear. Never move an outline,
+add a view, add a piece or fill an open gap.
+
+Original 18-metre industrial robot, our own design. White page, thin navy frame with small
+registration crosses, bold dark title over a small tracked subtitle, navy technical capitals, thin
+blue leaders ending in a dot on the named part. Crisp render, soft studio light. Satin warm
+off-white #D2C8BC plates, gunmetal #4C4C4B frame, safety ochre #D4861D on about a tenth of the
+surface, a few tiny plain bars of red #C2332A. No known robot or character design, no logo or
+emblem, no paired horizontal chest slots, no blue or yellow panels, no scenery. Print only the text
+in the first image, each once, spelled exactly.
+
+The bare chest frame, no armour, no off-white, no ochre. Render it like the second image: gunmetal
+box sections, bolted joints, open white space between members. Left, the frame from the front
+three-quarter; right, in the framed inset, the SAME frame from behind. Members, all in both views:
+- Rear spine: two upright lower posts on low feet, one header across them, one thick central column
+  from the header up. The square portal under the header is empty: no post, no brace.
+- Two open side frames that lean outward as they rise, each a front post and a rear post joined by
+  rails at the top, middle and bottom.
+- One straight shoulder crossmember behind, with four bolts at each end where it meets a short
+  square block that runs straight OUT sideways to a cup: round dome on top, thick ring below,
+  opening facing the floor and tilted slightly outward. Never a tube facing forward.
+- One rail across the front at the very top. Two slim diagonal ties hang from it, wide apart at the
+  bottom and closer at the top. Nothing else crosses the front.
+- A box-shaped neck bridge above the column with a low round flange and a short stud.
+- A flat flange on one chamfered waist band.
+Keep the dashed blue box that marks the cockpit space, complete, drawn over the frame.

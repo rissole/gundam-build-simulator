@@ -90,9 +90,27 @@ def raise_seats(source,collection):
  print('Raised ring',len(o.data.loop_triangles))
  return o
 
+def change_bolts():
+ # The raised seats take the leg's own M24 x 100 bolt, 35 mm further out (audit F22).
+ for i in range(12):
+  for name,new in (('H-24070__%03d'%(9+i),'LG-H24100__%03d'%(11+i)),('W-24__%03d'%(61+i),None)):
+   o=b.objects[name]
+   d=Vector(o['axis'])*.035
+   o.location+=d;o['seat']=list(Vector(o['seat'])+d)
+   if new:
+    assert new not in b.objects
+    o.data=b.objects['LG-H24100__001'].data
+    o.name=o['instance_id']=new
+    o['part_id']='LG-H24100';o['part_name']='M24x100 bolt (engine retaining rings)'
+
 if __name__=='__main__':
- # In-memory update only. Re-running uses the existing raised mesh.
- obj=b.objects['LG-441__001']
- raised=raise_seats(obj.data,obj.users_collection[0])
- for i in (1,2):b.objects['LG-441__%03d'%i].data=raised.data
- b.objects.remove(raised,do_unlink=True)
+ # On cradle.blend: raises both rings, changes their bolts and saves. A second run does nothing.
+ if 'H-24070__009' not in b.objects:print('already raised');sys.exit(0)
+ obj=b.objects['LG-441__001'];was=obj.data
+ raised=raise_seats(was,obj.users_collection[0])
+ mesh=raised.data;b.objects.remove(raised,do_unlink=True)
+ for i in (1,2):b.objects['LG-441__%03d'%i].data=mesh
+ b.meshes.remove(was);mesh.name='LG-441__001'
+ change_bolts()
+ bpy.context.preferences.filepaths.save_version=0
+ bpy.ops.wm.save_mainfile(compress=True);print('SAVED')

@@ -2,7 +2,7 @@ extends "res://tests/kit/model_fit.gd"
 ## The upper-leg beam's model (robot-look/spar-left.glb, mirrored for the right
 ## leg) against what holds it, read from the layout without booting the
 ## workshop: the beam flange braces, the storage racks, the crane's magnets, its
-## flange bolts, and the three hip cylinders in the docked hip.
+## flange bolts, and the hip stop cage and three hip cylinders in the docked hip.
 const ORIGIN := Vector3(0,5.94,0)
 ## The leg's hip ball in the pelvis's frame is its centre: leg-local (0, 9.2, 0).
 const BALL := 9.2
@@ -16,6 +16,7 @@ func run() -> void:
 	var content: Dictionary = preload("res://scripts/workshop_content.gd").load_workshop().content
 	preload("res://scripts/leg_source_geometry.gd").add_sources(loaded,content)
 	for n in range(1,4):preload("res://scripts/mirrored_sources.gd").ensure(loaded,"R-PV-200__%03d"%n,"PV-200__%03d"%n)
+	for n in range(1,3):preload("res://scripts/mirrored_sources.gd").ensure(loaded,"R-PV-130__%03d"%n,"PV-130__%03d"%n)
 	for owner in ["left_leg","right_leg"]:against(owner)
 	var passed: bool = checks.all(func(check):return check.passed)
 	print("SPAR_FIT ","PASS " if passed else "FAIL ",checks.size()," checks")
@@ -40,6 +41,7 @@ func against(owner: String) -> void:
 	if not right:
 		hip_end(faces)
 		for uid in HIP_END:faces += triangles(Models.part_entry(Models.registry(),uid,""))
+	stop_cage(faces,owner,right)
 	cylinders(faces,owner,right)
 
 ## The left leg's collar halves and lugs, where the player bolts them: each is
@@ -65,6 +67,15 @@ func hip_end(beam: Array) -> void:
 			var shank := AABB(Vector3(minf(tip,head),middle.y-.0085,middle.z-.0085),Vector3(absf(head-tip)-.002,.017,.017))
 			expect(not enters(own,shank),"%s bolt %d passes its own hole"%[sid,n])
 			expect(not enters(others,shank),"%s bolt %d runs into an open hole behind it"%[sid,n])
+
+## The docked hip stop cage's two halves against the beam, service arm included:
+## neither cuts it.
+func stop_cage(faces: Array, owner: String, right: bool) -> void:
+	var to_leg := Transform3D(Basis.IDENTITY,Vector3(-HIP_X if right else HIP_X,BALL,0))
+	for n in range(1,3):
+		var half: Dictionary = loaded[("R-" if right else "")+"PV-130__%03d"%n]
+		var count := cuts(faces,to_leg*half.transform,half.mesh)
+		expect(count==0,"%s: stop-cage half %d clears the beam (%d)"%[owner,n,count])
 
 ## Each docked hip cylinder's pieces, in the pose its slot gives them, against
 ## the beam: none cuts it.

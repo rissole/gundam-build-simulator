@@ -144,19 +144,19 @@ def save():
 def tube(P,r,m=1,**kw):return raw(*sweep(P,r,**kw),m)
 def collar(p,d,prof,m=1,n=16):return raw(*sleeve(p,d,prof,n),m)
 # Recessed backbone and three tiered dry-break castings.
-pts=[(x,532,z) for x in (-205,45) for z in (8125,8395)]
-parts=[drill(box(-230,70,490.5,532,8100,8420,10,bev=4),1,pts,13),
- box(-172,12,525,640,8110,8410,8,steel=4,bev=4)]
+pts=[(x,532,z) for x in (-205,45) for z in (8055,8325)]
+parts=[drill(box(-230,70,490.5,532,8030,8350,10,bev=4),1,pts,13),
+ box(-172,12,525,640,8040,8340,8,steel=4,bev=4)]
 for x in (-230,70):
- cut(parts[0],box(x-30,x+30,480,545,8165,8355,bev=9))
-for z,Z,y in [(8100,8182,672),(8188,8240,681),(8246,8420,690)]:
+ cut(parts[0],box(x-30,x+30,480,545,8095,8285,bev=9))
+for z,Z,y in [(8030,8112,672),(8118,8170,681),(8176,8350,690)]:
  q=box(-177,17,531,y,z,Z,14,bev=8)
- if y==690:cut(q,cyl(1,8300,-80,35,658,700,32))
+ if y==690:cut(q,cyl(1,8230,-80,35,658,700,32))
  parts.append(q)
  for x in (-153,-7):
   for h in ([z+22,Z-22] if y==690 else [(z+Z)/2]):
    parts.extend([cyl(1,h,x,10,y-2,y+1,10,steel=4),cyl(1,h,x,7,y,y+4,6,steel=1,bev=1)])
-parts.append(cut(cyl(1,8300,-80,44,682,690,32,steel=1,bev=2),cyl(1,8300,-80,35,670,700,32)))
+parts.append(cut(cyl(1,8230,-80,44,682,690,32,steel=1,bev=2),cyl(1,8230,-80,35,670,700,32)))
 lines=['501a','501b','503a','503b','510']
 sockets=[]
 for n in lines:

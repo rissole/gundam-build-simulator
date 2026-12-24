@@ -88,7 +88,7 @@ One closed solid, at most 32,000 triangles. Lands and ball `K.Steel`, rest `K.Fr
 | Rear bracket lands | Faces Y -0.4045, \|X\| 0.375-0.455, Z 6.625-6.885. Holes at X ±0.416, Z 6.668 and 6.842 |
 | Carrier saddles | X ±0.235 with Y -0.095…+0.135, and Y -0.172 with X -0.150…+0.090; all Z 7.250-7.600. One shear key each, 20 mm proud, Z 7.395-7.455: Y -0.060…+0.100, or X -0.110…+0.050 on the rear saddle |
 | Carrier holes | Ø0.0245 × 0.060. -X saddle: Y +0.035, Z 7.310 and 7.540. +X saddle: Y -0.045, same Z. Rear saddle: X +0.050, same Z |
-| Service arm | Plate X -0.230…+0.070, Y 0.440-0.490, Z 8.100-8.420, front face the land; no part of the arm beyond X +0.085. Four holes at X -0.205 and +0.045, Z 8.125 and 8.395. A sloped bracket, 0.24 wide, Z 8.000-8.300, joins it to the upper box |
+| Service arm | Plate X -0.230…+0.070, Y 0.440-0.490, Z 8.030-8.350, front face the land; no part of the arm beyond X +0.085. Four holes at X -0.205 and +0.045, Z 8.055 and 8.325. A sloped bracket, 0.24 wide, Z 8.000-8.230, joins it to the upper box |
 | Knee cylinder lands | Blank flat faces, no holes: X ±0.420, Y -0.300…-0.050, and Y -0.360, \|X\| 0.130-0.420; both Z 6.24-6.58 |
 | M12 lands (Ø0.040 or larger) | Rear face Y -0.360: (±0.110, 6.790), (±0.110, 6.990), (±0.060, 6.180), (±0.060, 6.660), (±0.060, 7.120), (+0.170, 7.130), (+0.290, 7.130) in X, Z. Upper box, face X +0.300: Y -0.020 and +0.080, Z 7.900. Lower box, face X +0.420: Y +0.110 and +0.230, Z 7.050. Upper box front, face Y +0.160: X +0.150 and +0.210, Z 7.750 and 8.050 |
 
