@@ -1,0 +1,7 @@
+Edit image 1. Only adjust the four engine bells and their mounting band in REAR and BACK to match image 2, the exact scale guide. Everything else is finished and must remain in place.
+
+REAR, large left panel: project all four bells farther out of their sockets toward the LEFT of the sheet. Move their mouths left by about a third of a bell width and enlarge each mouth slightly to match the guide. The far left rim must reach x=138, in front of the far shoulder, and the rightmost rim ends at x=443. Keep the rising diagonal of the row and the low angle. Deep ribbed gunmetal barrels, thick bronze inner lips, one dim amber ember deep inside each. Keep exactly four bells.
+
+BACK, upper middle panel: restore the shallow V of image 2. Extend the two middle bells downward so their bottom rims are a full 10 pixels lower than the two outer rims. Outer rims end at y=426, inner rims at y=436. Keep four equal diameters, side by side, each pointing back and down. Show one gunmetal strap over each pair on the off-white engine block, as in image 2. Keep the single slotted belly plate where it is.
+
+Keep all four wing shapes, ochre tips, round capped hinges, hatch, the corrected broad rear hip armour and dark waist, poses, crops, colours and finished realistic materials of image 1. Preserve the entire SIDE, FRONT and SILHOUETTE panels, all borders and all lettering. No new text. Keep the full 1536×1024 sheet.
