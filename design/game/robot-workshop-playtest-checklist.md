@@ -99,6 +99,19 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Findings](#findings): 0 open
 
 
+## Deep parts-hall aisles — 2026-12-25
+
+Swarm packet F6b. Aisles 1 and 5 run deeper, with empty bays ready for the knee cylinders, engines and other parts to come. The aisle signs hang
+higher so the shin harness passes under them.
+
+Both items: **Load** "Left-foot frame" (`./play.command -- --stage=foot`). They show as soon as the stage loads; there is no manual step to reach.
+
+- [ ] **Go to** the back half of aisle 5, take the shin harness (LG-512, first bay on the right) and carry it out. **Judge:** does it pass cleanly
+  under both signs, and are they easy to read that high?
+- [ ] **Go to** the end wall of aisle 1. **Judge:** do the empty bays look like shelving waiting for parts, and is it as bright as the front half?
+
+New text: aisle headers "Leg drives" and "Legs". The wall lettering "01 / PARTS + WORKBENCHES" keeps its words and hangs higher.
+
 ## Engine cradle and front stays — 2026-12-25
 
 Swarm packet L3. The left leg's engine cradle now comes in by crane with its heat shield on and takes four bolts, and both front calf stays

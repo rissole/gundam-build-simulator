@@ -3,6 +3,8 @@
 - tools/workshop_zones.py on the generated layout: zones, aisles, the boarding
   strip, crane corridors, flow and narrow gaps between units, against its
   shrinking KNOWN list.
+- Deep aisles: with every aisle deep, the generator leaves no wall in a
+  neighbour's shelving and no piece without a width.
 - Fixed bin slots: the foot and hip kit tables are append-only, so a family
   that leaves or joins a kit never moves another bin.
 """
@@ -28,6 +30,61 @@ class LayoutCheck(unittest.TestCase):
         with self.assertRaises(AssertionError) as caught:
             workshop_zones.audit(layout, hip_data, quiet=True)
         self.assertIn("NEW  in aisle hall_front: heavy_module_rig", str(caught.exception))
+
+
+class DeepAisles(unittest.TestCase):
+    """The parts hall with every combination that matters: today's, and all six deep."""
+
+    def every_aisle(self):
+        deep = dict(blockout.DEEP_AISLES)
+        for section in blockout.SECTIONS:
+            deep.setdefault(section["id"], dict(id=section["id"] + "_deep", title="Room", codes="", colour="#808080", west=[], east=[]))
+        return deep
+
+    def build(self, deep):
+        before = blockout.DEEP_AISLES
+        blockout.DEEP_AISLES = deep
+        try:
+            return blockout.contract()
+        finally:
+            blockout.DEEP_AISLES = before
+
+    def check(self, data):
+        hall = data["parts_hall"]
+        solids = [s for s in data["solids"] if s["id"].startswith(("wall_", "floor", "roof"))]
+        for s in solids:
+            self.assertGreater(min(s["size"]), 0, s["id"])
+        self.assertEqual(len({s["id"] for s in solids}), len(solids))
+        walls = [s for s in solids if s["id"].startswith("wall_") and s["position"][1] - s["size"][1] / 2 < 2]
+        for unit in hall["units"]:
+            for s in walls:
+                (x, _, z), (w, _, d) = s["position"], s["size"]
+                over = (min(x + w / 2, unit["x1"]) - max(x - w / 2, unit["x0"]), min(z + d / 2, unit["z1"]) - max(z - d / 2, unit["z0"]))
+                self.assertFalse(min(over) > 1e-3, (s["id"], "stands in", unit["id"], over))
+        # Each deep aisle is shelved along both sides and across its end.
+        for room in hall["deep"]:
+            front = next(s for s in hall["sections"] if s["id"] == room["aisle"])
+            for x0 in (room["x0"], front["x1"]):
+                run = sum(c["z1"] - c["z0"] for c in hall["columns"] if c["x0"] == x0 and c["z1"] <= front["z0"] and c["face"] != "back")
+                self.assertAlmostEqual(run, blockout.DEEP_LENGTH, 3, (room["aisle"], x0))
+            end = [c for c in hall["columns"] if c["z0"] == room["z0"] and front["x0"] < c["x0"] < front["x1"]]
+            self.assertAlmostEqual(sum(c["x1"] - c["x0"] for c in end), 2.4, 3, room["aisle"])
+
+    def test_today(self):
+        self.check(self.build(blockout.DEEP_AISLES))
+
+    def test_every_aisle_deep(self):
+        data = self.build(self.every_aisle())
+        self.check(data)
+        rooms = sorted(data["parts_hall"]["deep"], key=lambda r: r["x0"])
+        self.assertEqual([r["walls"] for r in rooms], [["west"], [], [], [], [], ["east"]])
+        stocked = lambda d: {f: (c["x0"], c["z0"]) for c in d["parts_hall"]["columns"] for f in c["families"] if f}
+        today, then = stocked(self.build(blockout.DEEP_AISLES)), stocked(data)
+        self.assertEqual(set(today), set(then))
+        moved = {f for f in today if today[f] != then[f]}
+        # Only what stood on the four old end walls moves.
+        walls = {f for c in self.build(blockout.DEEP_AISLES)["parts_hall"]["columns"] if c["face"] == "back" for f in c["families"] if f}
+        self.assertEqual(moved, walls)
 
 
 def slots_of(modules):

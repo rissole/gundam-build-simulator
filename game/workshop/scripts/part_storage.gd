@@ -20,6 +20,8 @@ var images: Dictionary = {}
 var drawer_kinds: Array[String] = []
 var shelf_kinds: Array[String] = []
 var stock_counts: Dictionary = {}
+## Boxes of the bays with nothing in them yet: [section, material] -> transforms.
+var empty: Dictionary = {}
 
 func _init(workshop: Node) -> void:
 	game = workshop
@@ -61,6 +63,7 @@ func setup() -> void:
 	rack.name = "OrientationRack"
 	game.add_child(rack)
 	for column in room.columns:_column(column,rack)
+	_draw_empty()
 	refresh()
 
 func _unit(unit: Dictionary) -> void:
@@ -70,13 +73,12 @@ func _unit(unit: Dictionary) -> void:
 	# individual bin contacts so sightlines terminate on the selected bin.
 	var spine := size
 	var at := center
-	if unit.id.ends_with("_back"):
+	if unit.get("spine","")=="z0":
 		spine.z = .025
 		at.z = unit.z0+.0125
 	else:
 		spine.x = .025
-		if unit.id=="outer_west":at.x = unit.x0+.0125
-		if unit.id=="outer_east":at.x = unit.x1-.0125
+		if unit.has("spine"):at.x = unit[unit.spine]+(.0125 if unit.spine=="x0" else -.0125)
 	game.box(self,at,spine,dark)
 	for y in [.07,size.y-.025]:
 		game.box(self,Vector3(center.x,y,center.z),Vector3(size.x,.05 if y>1 else .14,size.z),steel)
@@ -84,7 +86,9 @@ func _unit(unit: Dictionary) -> void:
 	body.name = unit.id
 	body.collision_layer = PhysicsLayers.WORLD
 	add_child(body)
-	_collision(body,center,size-Vector3(.064,0,.064))
+	# Shelving that goes on from another unit leaves no slot between them.
+	var joint := .064 if unit.has("joins") else 0.0
+	_collision(body,center+Vector3(0,0,joint/2),size-Vector3(.064,0,.064-joint))
 
 func _collision(body: StaticBody3D, at: Vector3, size: Vector3) -> void:
 	var col := CollisionShape3D.new()
@@ -97,15 +101,17 @@ func _collision(body: StaticBody3D, at: Vector3, size: Vector3) -> void:
 func _aisle(section: Dictionary) -> void:
 	var accent: Material = game.material(Color(section.colour))
 	colours[section.id] = accent
-	var z: float = section.z1-.04
+	# A deep half's sign hangs on its opening's lintel; the others stand on posts.
+	var face_z: float = section.get("sign_z",section.z1)
+	var z := face_z-.04
 	var bottom: float = hall.header[0]
 	var top: float = hall.header[1]
-	for x in [section.x0-.04,section.x1+.04]:
+	for x in [] if section.has("sign_z") else [section.x0-.04,section.x1+.04]:
 		game.box(self,Vector3(x,(bottom+hall.height)/2,z),Vector3(.06,bottom-hall.height,.06),dark)
 	game.box(self,Vector3(section.cx,(top+bottom)/2,z),Vector3(section.width+.16,top-bottom,.08),accent,true)
 	var title := "%d  %s" % [section.n,section.title.to_upper()]
-	game.sign_text(self,title,Vector3(section.cx,bottom+.33,section.z1+.003),70,INK,.0031)
-	game.sign_text(self,section.codes,Vector3(section.cx,bottom+.115,section.z1+.003),42,INK,.0028)
+	game.sign_text(self,title,Vector3(section.cx,bottom+.33,face_z+.003),70,INK,.0031)
+	game.sign_text(self,section.codes,Vector3(section.cx,bottom+.115,face_z+.003),42,INK,.0028)
 	game.box(self,Vector3(section.cx,.004,(section.z0+section.z1)/2),Vector3(hall.strip_width,.008,section.z1-section.z0),accent)
 
 func _column(column: Dictionary, parent: Node3D = self) -> void:
@@ -119,9 +125,13 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 	match column.type:
 		"d":levels = hall.drawer_centres
 		"c":levels = COMPACT_CENTRES
-		"L":levels = hall.decks
+		"L","X":levels = hall.decks
 		"P":levels = [hall.decks[0]]
 		"F":levels = [BAY_DECK]
+	if column.families.all(func(family):return family==null):
+		_empty_bay(column,frame.transform,width,levels)
+		frame.free()
+		return
 	if column.type=="F":
 		_bay(frame,width)
 		_bin(frame,column.families[0],column.section,Vector3(0,BAY_DECK,0),width,"F")
@@ -146,6 +156,40 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 			game.box(frame,Vector3(0,levels[i]-.02,0),Vector3(width-.036,.04,.58),steel)
 			continue
 		_bin(frame,column.families[i],column.section,Vector3(0,levels[i],0),width,column.type)
+
+## A bay with nothing in it yet is still shelving: its sides and decks, or a
+## cabinet's closed drawers with no label. Its unit's body is the solid.
+func _empty_bay(column: Dictionary, frame: Transform3D, width: float, levels: Array) -> void:
+	var cabinet: bool = column.type in ["d","c"]
+	var sheet := .018 if cabinet else .0025
+	var add := func(at: Vector3, size: Vector3, finish: Material) -> void:
+		empty.get_or_add([column.section,finish],[]).append(frame*Transform3D(Basis.from_scale(size),at))
+	for side in [-1,1]:add.call(Vector3(side*(width-sheet)/2,1.095,0),Vector3(sheet,1.91,.6),steel)
+	if not cabinet:
+		for level in levels:add.call(Vector3(0,level-.02,0),Vector3(width-.036,.04,.58),steel)
+		return
+	var across := 2 if column.type=="c" else 1
+	for level in levels:
+		for i in across:
+			var at := Vector3((i-(across-1)/2.0)*width/across,level,0)
+			add.call(at,Vector3(width/across-.045,.26 if across==2 else .46,.54),face)
+			add.call(at+Vector3(0,-.09 if across==2 else -.155,.285),Vector3(.12 if across==2 else .21,.03,.03),dark)
+
+## One mesh for each aisle and colour, however many bays stand empty.
+func _draw_empty() -> void:
+	for key in empty:
+		var mesh := MultiMesh.new()
+		mesh.transform_format = MultiMesh.TRANSFORM_3D
+		mesh.mesh = BoxMesh.new()
+		mesh.instance_count = empty[key].size()
+		for i in empty[key].size():mesh.set_instance_transform(i,empty[key][i])
+		var node := MultiMeshInstance3D.new()
+		node.name = "EmptyBays"
+		node.multimesh = mesh
+		node.material_override = key[1]
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.set_meta("section",key[0])
+		add_child(node,true)
 
 ## An open end bay: a plinth, and the rail on the shelving's end that its part
 ## stands against.

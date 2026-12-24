@@ -6,8 +6,11 @@ extends RefCounted
 ## Method (fixed 2026-12-22; record any change with a new baseline):
 ## - Obstacles are the plan rectangles of every enabled collision shape of a
 ##   physics body (not areas, not the player) in the walk band, WALK_LO to
-##   WALK_HI above the floor, clipped to the hangar's interior. Rectangles are
-##   exact shape bounds: no raster, so no resolution to argue about.
+##   WALK_HI above the floor, clipped to the hangar's interior: the main hall
+##   and each deep aisle behind the parts hall. Rectangles are exact shape
+##   bounds: no raster, so no resolution to argue about. The wall is all that
+##   is outside, so the old wall still counts between and beside the deep
+##   aisles.
 ## - An island is a group of obstacles joined where they are under CLOSED
 ##   apart; one body's shapes are always one island.
 ## - A narrow gap is a pair of neighbouring islands (or an island and the
@@ -31,6 +34,7 @@ const BASELINE_PATH := "res://tests/layout_limits.json"
 static func obstacles(game: Node) -> Array:
 	var out: Array = []
 	var owners: Dictionary = {}
+	var floors: Array = rooms()
 	if game.get("equipment") != null:
 		for eq in game.equipment.all():owners[eq] = str(eq.equipment_id)
 	var stack: Array = [game]
@@ -43,10 +47,28 @@ static func obstacles(game: Node) -> Array:
 		var box := _aabb(node)
 		if not (box.end.y > WALK_LO and box.position.y < WALK_HI):continue
 		if box.size.x > 30 or box.size.z > 30:continue
-		var x0: float = maxf(box.position.x,X0);var x1: float = minf(box.end.x,X1)
-		var z0: float = maxf(box.position.z,Z0);var z1: float = minf(box.end.z,Z1)
-		if x1-x0 <= 1e-4 or z1-z0 <= 1e-4:continue
-		out.append({"rect":[x0,x1,z0,z1],"body":body.get_instance_id(),"name":_name(game,body,owners)})
+		for room in floors:
+			var x0: float = maxf(box.position.x,room[0]);var x1: float = minf(box.end.x,room[1])
+			var z0: float = maxf(box.position.z,room[2]);var z1: float = minf(box.end.z,room[3])
+			if x1-x0 <= 1e-4 or z1-z0 <= 1e-4:continue
+			out.append({"rect":[x0,x1,z0,z1],"body":body.get_instance_id(),"name":_name(game,body,owners)})
+	return out
+
+## The hangar's floor as rectangles: the main hall, then the deep aisles.
+static func rooms() -> Array:
+	var out: Array = [[X0,X1,Z0,Z1]]
+	for room in preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall.deep:out.append([room.x0,room.x1,room.z0,room.z1])
+	return out
+
+## What lies outside the rooms, as rectangles.
+static func walls_of(floors: Array) -> Array:
+	var far := 100.0
+	var out: Array = [[X0-far,X0,-far,Z1+far],[X1,X1+far,-far,Z1+far],[X0,X1,Z1,Z1+far]]
+	var deep: Array = floors.slice(1);deep.sort()
+	var x := X0
+	for room in deep:
+		out.append([x,room[0],-far,Z0]);out.append([room[0],room[1],-far,room[2]]);x = room[1]
+	out.append([x,X1,-far,Z0])
 	return out
 
 static func _aabb(shape_node: CollisionShape3D) -> AABB:
@@ -82,8 +104,8 @@ static func gap(a: Array, b: Array) -> float:
 	var dz: float = maxf(maxf(b[2]-a[3],a[2]-b[3]),0.0)
 	return sqrt(dx*dx+dz*dz)
 
-static func _wall(a: Array) -> float:
-	return minf(minf(a[0]-X0,X1-a[1]),minf(a[2]-Z0,Z1-a[3]))
+static func _wall(a: Array, walls: Array) -> float:
+	return walls.reduce(func(best,wall):return minf(best,gap(a,wall)),INF)
 
 ## {islands, gaps: [{a, b, d, at}], counts} for the given obstacles.
 static func measure(rects: Array) -> Dictionary:
@@ -132,11 +154,12 @@ static func measure(rects: Array) -> Dictionary:
 		for p in [[a,b],[b,a]]:
 			if not near_d.has(p[0]):near_d[p[0]] = {}
 			near_d[p[0]][p[1]] = minf(near_d[p[0]].get(p[1],INF),entry[0])
+	var outside: Array = walls_of(rooms())
 	var walls: Dictionary = {}
 	for root in members:
 		var best: Array = [INF,-1]
 		for i in members[root]:
-			var d: float = _wall(rects[i].rect)
+			var d: float = _wall(rects[i].rect,outside)
 			if d < best[0]:best = [d,i]
 		if best[0] < WALKWAY:walls[root] = best
 	var gaps: Array = []

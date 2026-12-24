@@ -59,10 +59,11 @@ func build() -> void:
 
 func _hangar_wayfinding() -> void:
 	# Wall-mounted zone lettering establishes scale and orientation without
-	# another layer of objects in the working aisles. The north sign sits beside
-	# the hangar door, above the cable tray.
+	# another layer of objects in the working aisles. Both sit above the cable
+	# tray: the north one beside the hangar door, the south one clear of the
+	# parts hall's aisle signs.
 	var ink = Color("b9c5c7")
-	game.sign_text(game,"01   /   PARTS + WORKBENCHES",Vector3(-3,3.8,-8.82),72,ink,.006)
+	game.sign_text(game,"01   /   PARTS + WORKBENCHES",Vector3(-3,6.0,-8.82),72,ink,.006)
 	var rear = game.sign_text(game,"02   /   FINAL ASSEMBLY",Vector3(-5.8,6.0,38.82),90,ink,.006)
 	rear.rotation.y = PI
 

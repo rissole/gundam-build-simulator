@@ -39,8 +39,8 @@ up and by the workbenches. Measurements before the redesign follow.
    fitting* and *Main input harness* on its west wall and *Pitch actuator* on its back and east walls. Within a
    column, parts are sorted by part number.
 6. **Wayfinding:**
-   - A header in the section's colour over each aisle mouth (2.4–2.9 m, under the 3.2 m
-     stock height limit): number, name and part prefixes.
+   - A header in the section's colour over each aisle mouth (3.4–3.9 m since F6b, above the 3.2 m
+     stock height limit, so a carried part passes under): number, name and part prefixes.
    - A coloured floor strip in each aisle.
    - A coloured edge on every drawer and shelf label.
    - The back-wall sign becomes "01 / PARTS + WORKBENCHES".

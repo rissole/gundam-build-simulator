@@ -8,7 +8,7 @@ backpack covers them**. They haven't seen how it is built. Every rig after the l
 **Goal:** checkpoint 1's build half: a direction the user can judge from a few pictures, in the form of the core's `design/torso/core/direction.md`, which they liked ("the parts design is good").
 
 1. **The build in order,** 10 to 16 steps from bare frame to chest on the hip with its armour: what is built at the module rig, what on the workbench, what at the gantry. Hand-built, big satisfying parts,
-   no hidden identical-part traps, few loose bolts. Rough count of parts, bolts and minutes.
+   no hidden identical-part traps, full detail ([build detail](../../build-detail.md)). Rough count of parts, bolts and minutes.
 2. **One moment** in it that is worth looking forward to, as construction, not a show. Candidates to weigh, not orders: the cockpit capsule going in, the pectoral boxes swinging shut,
    the hatch's first opening, the chest landing on the waist.
 3. **The rig:** what holds the chest, how it turns or tilts so every fastener is in sight and reach, its mechanism and look. Weigh reusing the module rig against a new one.
