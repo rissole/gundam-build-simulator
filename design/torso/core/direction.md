@@ -33,19 +33,21 @@ coils, three of them grabbing it with a thump in turn, then haul its lock ring r
 No levers. New to the rig: one small post with Down and Up buttons, at its nose-end corner beside you, like the foot rig's lift.
 
 Two controls do two things, on purpose. The lock ring pushes, then turns, because it is one handle on one load. Down turns the
-clamps over and squeezes in a single stroke. If either feels wrong in rough play, it gets its own control.
+clamps over and squeezes in a single stroke, and Up undoes both. That bends your rule of one input for one mechanism. If either feels wrong in rough play, it gets its own control.
 
 ![Into the robot](core-install.svg)
 
 ## What stops a mistake
 
-- **Too early:** the bottom shell goes on the rig only once the chest is locked on the gantry. Until then:
+- **Too early:** the bottom shell goes on the rig only once the chest is bolted to the waist. Until then:
   "Bolt the chest to the waist first."
 - **Lead forgotten:** the nose cover won't slide down until all four are plugged in.
+- **Nose cover forgotten:** the lid won't go on until it is in.
 - **Heart not locked:** the ring turns only when the heart is fully in. Fully round, its pins drop flat by themselves; only then
   does the rear lifting pad fit, and it stops the ring turning back.
-- **Lid not shut:** Down waits for the lid. The front lifting pads can't cross the seams until it is pressed home.
-- **So the crane has nothing to hold until the core is closed and locked,** and it waits until the clamps are aside.
+- **Lid not shut:** Down waits for the lid. The front lifting pads can't cross the seams until it is pressed home. Pressing Up early does no
+  harm: the catches hold the lid.
+- **So the crane has nothing to hold until the core is closed and locked,** and it waits until the clamps are aside (up, in choice 1B).
 - **In the dock:** rails of two widths and a keyed nose refuse a rolled core. The dock holds it once seated; the backpack
   waits for all four bolts and the connection.
 
@@ -76,7 +78,8 @@ a crane landing closes them.
   They lap and bolt to each other, and to rims inside the bottom shell and far panel.
 - **Heart:** Ø0.36 × 1.30. A glowing cell (0.78) between two metal ends. Six yellow pins fold out to Ø0.80 for pushing and
   turning, then fold flat in its dished back; nothing passes the rear ring's face by more than the 0.02 pad.
-- **Coils:** four copper rings, Ø0.60 outside, Ø0.38 inside, 0.12 thick, 0.32 apart, in slots in the bottom shell; the lid and near panel hold them down. Leads run along your shoulder of them.
+- **Coils:** four copper rings, Ø0.60 outside, Ø0.38 inside, 0.12 thick, 0.32 apart, in slots in the bottom shell. The slots have
+  side walls, so the push can't slide a coil; ribs inside the lid and near panel reach in 9 cm to hold them down, clear of the leads. Leads run along your shoulder of them.
 - **On the rig** the open side, coils and heart are the picture. **Docked,** only the rear ring, its four bolts and the heart's
   back show, until the backpack covers them.
 
