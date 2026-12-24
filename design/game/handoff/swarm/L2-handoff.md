@@ -11,7 +11,7 @@ rig, foot clamp in, braces on, leg clamps closed: the turnover can start at once
 
 | Control | Place | Note |
 | --- | --- | --- |
-| Hip clamp wheel | rim (17.25, 1.2, 21.17), stand (17.6, 21.9) | Four turns, clockwise closes. Moved 0.3 m south: the old place was in the assembly aisle. Let go half way, the clamp stays; it saves at the nearer end, like the foot clamp |
+| Hip clamp wheel | rim (17.25, 1.2, 21.17), stand (17.6, 21.9) | Four turns, clockwise closes. Moved 0.3 m toward the rig: the old place was in the assembly aisle. Let go half way, the clamp stays; it saves at the nearer end, like the foot clamp |
 | Foot clamp lift chain | unchanged | Held at both ends, W raises and S lowers the leg (5.3 s, 3.5 m of chain a metre). Otherwise it moves the foot clamp as before; W is up in both |
 | Leg roll ring | hip clamp column, axis 1.30 m up | Stand on its **left**, 1.15 m back, not the right: there the near pins come down as the leg goes rear up. Three of its arcs make a whole ring (`arcs` in `rig_ring.gd`), so a pin is always at hand height |
 
