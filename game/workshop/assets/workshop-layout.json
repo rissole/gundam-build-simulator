@@ -9843,6 +9843,34 @@
           "z0": -8.25,
           "z1": -1.05,
           "cx": 10.175
+        },
+        {
+          "id": "leg_drives",
+          "n": 1,
+          "title": "Leg drives",
+          "codes": "LG",
+          "colour": "#6fb39d",
+          "width": 2.85,
+          "x0": 8.75,
+          "x1": 11.6,
+          "z0": -21.05,
+          "z1": -8.25,
+          "cx": 10.175,
+          "sign_z": -8.63
+        },
+        {
+          "id": "legs",
+          "n": 5,
+          "title": "Legs",
+          "codes": "LG",
+          "colour": "#6fb39d",
+          "width": 2.85,
+          "x0": -7.45,
+          "x1": -4.6,
+          "z0": -21.05,
+          "z1": -8.25,
+          "cx": -6.025,
+          "sign_z": -8.63
         }
       ],
       "units": [
@@ -9851,14 +9879,16 @@
           "x0": -12.1,
           "x1": -11.5,
           "z0": -8.85,
-          "z1": -1.05
+          "z1": -1.05,
+          "spine": "x0"
         },
         {
           "id": "head_back",
           "x0": -11.5,
           "x1": -8.65,
           "z0": -8.85,
-          "z1": -8.25
+          "z1": -8.25,
+          "spine": "z0"
         },
         {
           "id": "divider_1",
@@ -9866,13 +9896,6 @@
           "x1": -7.45,
           "z0": -8.85,
           "z1": -1.05
-        },
-        {
-          "id": "limbs_torso_back",
-          "x0": -7.45,
-          "x1": -4.6,
-          "z0": -8.85,
-          "z1": -8.25
         },
         {
           "id": "divider_2",
@@ -9886,7 +9909,8 @@
           "x0": -3.4,
           "x1": -0.55,
           "z0": -8.85,
-          "z1": -8.25
+          "z1": -8.25,
+          "spine": "z0"
         },
         {
           "id": "divider_3",
@@ -9900,7 +9924,8 @@
           "x0": 0.65,
           "x1": 3.5,
           "z0": -8.85,
-          "z1": -8.25
+          "z1": -8.25,
+          "spine": "z0"
         },
         {
           "id": "divider_4",
@@ -9914,7 +9939,8 @@
           "x0": 4.7,
           "x1": 7.55,
           "z0": -8.85,
-          "z1": -8.25
+          "z1": -8.25,
+          "spine": "z0"
         },
         {
           "id": "divider_5",
@@ -9924,18 +9950,64 @@
           "z1": -1.05
         },
         {
-          "id": "foot_1_back",
-          "x0": 8.75,
-          "x1": 11.6,
-          "z0": -8.85,
-          "z1": -8.25
-        },
-        {
           "id": "outer_east",
           "x0": 11.6,
           "x1": 12.2,
           "z0": -8.85,
-          "z1": -1.05
+          "z1": -1.05,
+          "spine": "x1"
+        },
+        {
+          "id": "leg_drives_west",
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -21.65,
+          "z1": -8.85,
+          "spine": "x0",
+          "joins": "z1"
+        },
+        {
+          "id": "leg_drives_east",
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -21.65,
+          "z1": -8.85,
+          "spine": "x1",
+          "joins": "z1"
+        },
+        {
+          "id": "leg_drives_back",
+          "x0": 8.75,
+          "x1": 11.6,
+          "z0": -21.65,
+          "z1": -21.05,
+          "spine": "z0"
+        },
+        {
+          "id": "legs_west",
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -21.65,
+          "z1": -8.85,
+          "spine": "x0",
+          "joins": "z1"
+        },
+        {
+          "id": "legs_east",
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -21.65,
+          "z1": -8.85,
+          "spine": "x1",
+          "joins": "z1"
+        },
+        {
+          "id": "legs_back",
+          "x0": -7.45,
+          "x1": -4.6,
+          "z0": -21.65,
+          "z1": -21.05,
+          "spine": "z0"
         }
       ],
       "columns": [
@@ -10001,18 +10073,18 @@
         },
         {
           "section": "foot_1",
-          "face": "back",
+          "face": "east",
           "type": "L",
           "families": [
             "FA-105",
             "FA-401-L"
           ],
           "label": null,
-          "x0": 9.9,
-          "x1": 11.5,
-          "z0": -8.85,
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -9.85,
           "z1": -8.25,
-          "facing": "south"
+          "facing": "west"
         },
         {
           "section": "foot_1",
@@ -10848,17 +10920,17 @@
         },
         {
           "section": "limbs_torso",
-          "face": "back",
+          "face": "east",
           "type": "P",
           "families": [
             "LG-512"
           ],
           "label": null,
-          "x0": -6.3,
-          "x1": -4.7,
-          "z0": -8.85,
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -9.85,
           "z1": -8.25,
-          "facing": "south"
+          "facing": "west"
         },
         {
           "section": "limbs_torso",
@@ -11195,6 +11267,561 @@
           "z0": -8.25,
           "z1": -7.45,
           "facing": "east"
+        },
+        {
+          "section": "leg_drives",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -9.85,
+          "z1": -8.25,
+          "facing": "east"
+        },
+        {
+          "section": "leg_drives",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -11.45,
+          "z1": -9.85,
+          "facing": "east"
+        },
+        {
+          "section": "leg_drives",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -13.05,
+          "z1": -11.45,
+          "facing": "east"
+        },
+        {
+          "section": "leg_drives",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -13.85,
+          "z1": -13.05,
+          "facing": "east"
+        },
+        {
+          "section": "leg_drives",
+          "face": "west",
+          "type": "c",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -14.65,
+          "z1": -13.85,
+          "facing": "east"
+        },
+        {
+          "section": "leg_drives",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -16.25,
+          "z1": -14.65,
+          "facing": "east"
+        },
+        {
+          "section": "leg_drives",
+          "face": "west",
+          "type": "P",
+          "label": null,
+          "families": [
+            null
+          ],
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -17.85,
+          "z1": -16.25,
+          "facing": "east"
+        },
+        {
+          "section": "leg_drives",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -18.65,
+          "z1": -17.85,
+          "facing": "east"
+        },
+        {
+          "section": "leg_drives",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -20.25,
+          "z1": -18.65,
+          "facing": "east"
+        },
+        {
+          "section": "leg_drives",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -21.05,
+          "z1": -20.25,
+          "facing": "east"
+        },
+        {
+          "section": "leg_drives",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -11.45,
+          "z1": -9.85,
+          "facing": "west"
+        },
+        {
+          "section": "leg_drives",
+          "face": "east",
+          "type": "c",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -12.25,
+          "z1": -11.45,
+          "facing": "west"
+        },
+        {
+          "section": "leg_drives",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -13.85,
+          "z1": -12.25,
+          "facing": "west"
+        },
+        {
+          "section": "leg_drives",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -15.45,
+          "z1": -13.85,
+          "facing": "west"
+        },
+        {
+          "section": "leg_drives",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -17.05,
+          "z1": -15.45,
+          "facing": "west"
+        },
+        {
+          "section": "leg_drives",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -18.65,
+          "z1": -17.05,
+          "facing": "west"
+        },
+        {
+          "section": "leg_drives",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -20.25,
+          "z1": -18.65,
+          "facing": "west"
+        },
+        {
+          "section": "leg_drives",
+          "face": "east",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -21.05,
+          "z1": -20.25,
+          "facing": "west"
+        },
+        {
+          "section": "leg_drives",
+          "face": "back",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 8.975,
+          "x1": 10.575,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south"
+        },
+        {
+          "section": "leg_drives",
+          "face": "back",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": 10.575,
+          "x1": 11.375,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south"
+        },
+        {
+          "section": "legs",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -9.85,
+          "z1": -8.25,
+          "facing": "east"
+        },
+        {
+          "section": "legs",
+          "face": "west",
+          "type": "X",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -12.25,
+          "z1": -9.85,
+          "facing": "east"
+        },
+        {
+          "section": "legs",
+          "face": "west",
+          "type": "X",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -14.65,
+          "z1": -12.25,
+          "facing": "east"
+        },
+        {
+          "section": "legs",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -16.25,
+          "z1": -14.65,
+          "facing": "east"
+        },
+        {
+          "section": "legs",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -17.85,
+          "z1": -16.25,
+          "facing": "east"
+        },
+        {
+          "section": "legs",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -19.45,
+          "z1": -17.85,
+          "facing": "east"
+        },
+        {
+          "section": "legs",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -21.05,
+          "z1": -19.45,
+          "facing": "east"
+        },
+        {
+          "section": "legs",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -11.45,
+          "z1": -9.85,
+          "facing": "west"
+        },
+        {
+          "section": "legs",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -13.05,
+          "z1": -11.45,
+          "facing": "west"
+        },
+        {
+          "section": "legs",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -14.65,
+          "z1": -13.05,
+          "facing": "west"
+        },
+        {
+          "section": "legs",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -16.25,
+          "z1": -14.65,
+          "facing": "west"
+        },
+        {
+          "section": "legs",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -17.85,
+          "z1": -16.25,
+          "facing": "west"
+        },
+        {
+          "section": "legs",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -19.45,
+          "z1": -17.85,
+          "facing": "west"
+        },
+        {
+          "section": "legs",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -21.05,
+          "z1": -19.45,
+          "facing": "west"
+        },
+        {
+          "section": "legs",
+          "face": "back",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -7.225,
+          "x1": -5.625,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south"
+        },
+        {
+          "section": "legs",
+          "face": "back",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": -5.625,
+          "x1": -4.825,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south"
         }
       ],
       "panel_lean_degrees": 9,
@@ -11214,8 +11841,8 @@
         1.15
       ],
       "header": [
-        2.4,
-        2.9
+        3.4,
+        3.9
       ],
       "strip_width": 0.12,
       "rotations": {
@@ -11636,6 +12263,32 @@
         "z0": -8.85,
         "z1": -1.05
       },
+      "deep": [
+        {
+          "aisle": "foot_1",
+          "x0": 8.15,
+          "x1": 12.2,
+          "z0": -21.65,
+          "z1": -8.85,
+          "roof": 3.4,
+          "walls": [
+            "west",
+            "east"
+          ]
+        },
+        {
+          "aisle": "limbs_torso",
+          "x0": -8.05,
+          "x1": -4.0,
+          "z0": -21.65,
+          "z1": -8.85,
+          "roof": 3.4,
+          "walls": [
+            "west",
+            "east"
+          ]
+        }
+      ],
       "end_bays": [
         {
           "section": "limbs_torso",
@@ -13956,22 +14609,6 @@
         "solid": true
       },
       {
-        "id": "wall_z-9",
-        "parent": "",
-        "position": [
-          6,
-          12.5,
-          -9
-        ],
-        "size": [
-          39.7,
-          25,
-          0.3
-        ],
-        "material": "wall",
-        "solid": true
-      },
-      {
         "id": "wall_z39",
         "parent": "",
         "position": [
@@ -13985,6 +14622,246 @@
           0.3
         ],
         "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_z-9",
+        "parent": "",
+        "position": [
+          -10.95,
+          12.5,
+          -9.0
+        ],
+        "size": [
+          5.799999999999999,
+          25,
+          0.3000000000000007
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_z-9_1",
+        "parent": "",
+        "position": [
+          2.075,
+          12.5,
+          -9.0
+        ],
+        "size": [
+          12.15,
+          25,
+          0.3000000000000007
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_z-9_2",
+        "parent": "",
+        "position": [
+          19.025,
+          12.5,
+          -9.0
+        ],
+        "size": [
+          13.650000000000002,
+          25,
+          0.3000000000000007
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_z-9_over_limbs_torso",
+        "parent": "",
+        "position": [
+          -6.025,
+          14.2,
+          -9.0
+        ],
+        "size": [
+          4.050000000000001,
+          21.6,
+          0.29799999999999827
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "floor_limbs_torso",
+        "parent": "",
+        "position": [
+          -6.025,
+          -0.15,
+          -15.475
+        ],
+        "size": [
+          4.650000000000001,
+          0.3,
+          12.95
+        ],
+        "material": "floor",
+        "solid": true
+      },
+      {
+        "id": "wall_limbs_torso_west",
+        "parent": "",
+        "position": [
+          -8.200000000000001,
+          1.8,
+          -15.55
+        ],
+        "size": [
+          0.3000000000000007,
+          3.6,
+          12.799999999999999
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_limbs_torso_east",
+        "parent": "",
+        "position": [
+          -3.85,
+          1.8,
+          -15.55
+        ],
+        "size": [
+          0.2999999999999998,
+          3.6,
+          12.799999999999999
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_limbs_torso_back",
+        "parent": "",
+        "position": [
+          -6.025,
+          1.8,
+          -21.799999999999997
+        ],
+        "size": [
+          4.050000000000001,
+          3.6,
+          0.3000000000000007
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "roof_limbs_torso",
+        "parent": "",
+        "position": [
+          -6.025,
+          3.5,
+          -15.399999999999999
+        ],
+        "size": [
+          4.050000000000001,
+          0.20000000000000018,
+          12.499999999999998
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "wall_z-9_over_foot_1",
+        "parent": "",
+        "position": [
+          10.175,
+          14.2,
+          -9.0
+        ],
+        "size": [
+          4.049999999999999,
+          21.6,
+          0.29799999999999827
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "floor_foot_1",
+        "parent": "",
+        "position": [
+          10.175,
+          -0.15,
+          -15.475
+        ],
+        "size": [
+          4.6499999999999995,
+          0.3,
+          12.95
+        ],
+        "material": "floor",
+        "solid": true
+      },
+      {
+        "id": "wall_foot_1_west",
+        "parent": "",
+        "position": [
+          8.0,
+          1.8,
+          -15.55
+        ],
+        "size": [
+          0.2999999999999998,
+          3.6,
+          12.799999999999999
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_foot_1_east",
+        "parent": "",
+        "position": [
+          12.35,
+          1.8,
+          -15.55
+        ],
+        "size": [
+          0.3000000000000007,
+          3.6,
+          12.799999999999999
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_foot_1_back",
+        "parent": "",
+        "position": [
+          10.175,
+          1.8,
+          -21.799999999999997
+        ],
+        "size": [
+          4.049999999999999,
+          3.6,
+          0.3000000000000007
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "roof_foot_1",
+        "parent": "",
+        "position": [
+          10.175,
+          3.5,
+          -15.399999999999999
+        ],
+        "size": [
+          4.049999999999999,
+          0.20000000000000018,
+          12.499999999999998
+        ],
+        "material": "dark",
         "solid": true
       },
       {
