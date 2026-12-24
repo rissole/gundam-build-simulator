@@ -47,7 +47,7 @@ func run() -> void:
 	# its machine's refusal is read here.
 	expect(rail.action_error("kit:clamp")==waiting,"fresh rig: the foot clamp refuses with \""+waiting+"\", got "+rail.action_error("kit:clamp"))
 	await refused(rail,"kit:tower_right","Use the left tower.","fresh rig: the right tower")
-	await refused(rail,"kit:clamps_right","Use the left leg clamps.","fresh rig: the right leg clamps")
+	await refused(rail,"kit:clamps_right",waiting,"fresh rig: the right leg clamps wait for what the left ones do")
 	# The foot rig at HANDOVER with the foot: one control per mechanism, and a
 	# button for each way of the lift.
 	await refused(carrier,"kit:drive","Raise the foot rig first.","foot rig at dispatch: drive")
@@ -118,7 +118,7 @@ func run() -> void:
 	# Mid-build: the rig's controls name what is really missing.
 	await refused(rail,"kit:clamp","Finish the leg first.","mid-build: the foot clamp")
 	await refused(rail,"kit:table","Finish the leg first.","mid-build: the table lever")
-	await refused(rail,"kit:clamps_left","Dock the leg in the hip first.","mid-build: the left leg clamps release only at the hip")
+	await refused(rail,"kit:clamps_left","Finish the leg first.","mid-build: the left leg clamps release only at the hip")
 
 	# Supplied: the knee fork, the upper-leg beam and the left hip cylinders.
 	for task in ["fork","spar"]:

@@ -410,8 +410,8 @@ obstacle and walking off. In all of them at least 60% of
 the load's box (rays against collision shapes, the part above the floor) stays in
 sight from the post; the old console's stand fails the same measure. They also sweep the
 ring's whole turn, with the foot, empty and with the pallet. `foot_rig_refusals` has the
-stage runner work both feet through the cycle and checks that no foot rig refusal names a
-control that is refused itself.
+stage runner work both feet through the cycle and checks that no refusal of the foot rig
+or the leg clamp handles names a control that is refused itself.
 `leg_clamp_handle` and `leg_clamp_handle_right` throw the leg clamps' sprung handle by
 mouse pulls: refusals, a short pull that springs back, release, grab and release again at
 the hip, (left) a throw back while the clamps run, and closing the right clamps at the

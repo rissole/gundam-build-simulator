@@ -188,6 +188,8 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
   along the player's line of sight, so a handle that follows the look has nothing to follow. From
   the snap the mouse looks and the feet walk again, E still down, so the player can turn to the
   clamps; the last of the pull is ignored for 0.2 s so the view doesn't dip.
+- **Refusals** keep to the foot rig's rule: a control is named only while it can move
+  (`indexed_leg_rail.gd` `_first`; `foot_rig_refusals_test`).
 - Clamps: pins 0.4 s, noses 0.8 s, arms 0.8 s, 2 s in all (8.3 before), each ending in its own
   sound. Throwing the handle back on the way turns them round.
 

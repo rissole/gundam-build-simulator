@@ -16,10 +16,10 @@ const ACTIONS = {
 	"lift-":["at_build","heads_gripping","neutral_roll"],
 	"roll+":["at_build","heads_gripping","raised","galleries_not_high","braced"],
 	"roll-":["at_build","heads_gripping","raised","galleries_not_high","braced"],
-	# An unbuilt leg never indexes (the tailstock holds its pallet from S03 to
-	# D01): after the braces, "complete" names that before the heads do.
+	# An unbuilt leg never leaves the station (the tailstock holds its pallet from
+	# S03 to D01): after the braces, "complete" names that before the heads do.
 	"lever":{"when":"loaded","yes":["on","turnover","braced","complete","heads_parked","foot_rig_clear","clamps_closed"],"no":["on","turnover","heads_parked","empty_released"]},
-	"travel+":{"when":"loaded","yes":["at_hip","flat","heads_parked","strongback_stow","ride_stow","clamps_closed","braced","complete"],"no":["at_hip","flat","heads_parked","strongback_stow","ride_stow","empty_released"]},
+	"travel+":{"when":"loaded","yes":["at_hip","flat","braced","complete","heads_parked","strongback_stow","ride_stow","clamps_closed"],"no":["at_hip","flat","heads_parked","strongback_stow","ride_stow","empty_released"]},
 	"travel-":{"when":"loaded","yes":["at_hip","flat","heads_parked","strongback_stow","ride_stow","clamps_closed","braced"],"no":["at_hip","flat","strongback_stow","ride_stow","empty_released"]},
 	"rise+":{"when":"loaded","yes":["bay","at_hip","front","hip","complete","braced","clamps_closed"],"no":["bay","at_hip","front","empty_released"]},
 	"rise-":{"when":"engaged","yes":["front","braced"],"no":["empty_released"]},

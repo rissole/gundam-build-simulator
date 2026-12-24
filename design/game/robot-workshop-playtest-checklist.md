@@ -218,7 +218,7 @@ anything is built), then swap them in, then the full leg build.
     rear clamps first." while the Foot cradle holds the foot, "Stow the empty pallet first." with
     pallet #1 aboard. New: "Tip the foot rig upright first." with the foot clamp open and the pallet on
     the rig. An empty rig on its way home answers with the way home ("Drive the foot rig home.").
-- [ ] **Leg clamp handles, to judge in play (2026-12-24, branch).** The clamp levers and their
+- [ ] **Leg clamp handles, to judge in play (2026-12-24).** The clamp levers and their
   posts on the cart are gone; each strongback has a two-handed sprung handle under its beam's
   foot end. Checked by real-input tests on both lanes; not played.
   - [ ] Does the pull feel heavy, and does the snap kick? About 250 px of mouse to the middle,
@@ -239,6 +239,15 @@ anything is built), then swap them in, then the full leg build.
     leg rig with its clamps open: "Return the leg rig to the build station, unrolled." → "Close the
     leg clamps first."; the right leg's trip before its clamps have closed: "Bring the leg rig home
     first." → "Close the right leg clamps first."
+  - **No goose chase:** a clamp handle's refusal, and the crane's about the clamps, names a control
+    only while that one can move; otherwise it gives what that control waits for, as on the foot
+    rig. Old → new on the handles: "Dock the leg in the hip first." → "Finish the leg first." on an
+    unbuilt leg and "Pull back the foot clamp first." on a built one, until docking can start;
+    "Raise the tower fully first." → "Open the lower gantry first." with the gantry closed; "Use the
+    left leg clamps." → the left ones' own reason while they are refused too (and the same for the
+    right); with the table still at the left hip, both handles named each other → "Move the table to
+    the build station first." The leg cart now names an unfinished leg before the foot clamp, as the
+    table does. `foot_rig_refusals_test` checks it over both legs' whole cycle.
   - New ghost: the clamp arm by the shin, folded away (release) or swung in (close).
 - [ ] **Leg armour pops on when the leg docks.** The user assumes there is a task to finish the
   leg properly. The armour is a visual-only attachment shown on docking. The build is

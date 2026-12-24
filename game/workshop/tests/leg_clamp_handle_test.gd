@@ -54,6 +54,8 @@ func watch_clamps(lane: String, way: int, label: String) -> void:
 ## A whole throw by hand: held short it springs back, then past the centre.
 func whole_throw(lane: String, verb: String, way: int, label: String) -> void:
 	var id: String="clamps_"+lane;var done: float=5.0 if verb=="Release" else 0.0;var was: float=5.0-done
+	# Back at rest after a refused pull just before.
+	await frames(20)
 	if not await take(rail,id,label,verb):return
 	var from: Vector3=bar(lane);var pull: Basis=game.camera.global_basis;var feet: Vector3=game.player.global_position
 	await heave(way*130.0,12,24)
@@ -128,7 +130,7 @@ func run() -> void:
 	if not await begin(side()+"_leg_dock"):finish(tag());return
 	var id: String="clamps_"+side()
 	placed(side(),.47,.80,"at the leg rig")
-	await refused(rail,"kit:"+id,"Dock the leg in the hip first.","at the leg rig, holding the leg",true)
+	await refused(rail,"kit:"+id,"Pull back the foot clamp first.","at the leg rig, holding the leg",true)
 	await step_off()
 	var error: String=stages.tail_stroke(rail,"away")
 	if error.is_empty():error=stages.index_to(rail,rail.spec.lanes[side()])
@@ -161,7 +163,7 @@ func run() -> void:
 	error=stages.jog(rail,"rise-")
 	expect(error.is_empty(),"supplied: the empty tower down: "+error)
 	placed(side(),.47,.80,"lowered in the bay")
-	await refused(rail,"kit:"+id,"Raise the tower fully first.","lowered in the bay",true)
+	await refused(rail,"kit:"+id,"Open the lower gantry first.","lowered in the bay",true)
 	await step_off()
 	error=stages.jog(rail,"travel-")
 	if error.is_empty():error=stages.index_to(rail,rail.spec.station_x)

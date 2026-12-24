@@ -49,7 +49,7 @@ ROUTINE = (
     'foot_rig_dock_input_test',  # Every foot rig run at its own speed by real input: the foot from its cradle to the leg, a lift stopped by a press, an obstacle and walking off.
     'foot_rig_home_input_test',  # The same: off the seated foot and home.
     'foot_rig_pallet_input_test',  # The same: the empty pallet fetched home.
-    'foot_rig_refusals_test',  # Both feet, the whole cycle: no refusal of the foot rig names a control that is refused itself.
+    'foot_rig_refusals_test',  # Both feet, the whole cycle: no refusal of the foot rig or the leg clamp handles names a control that is refused itself.
     'leg_ride_dock_test',  # The leg cart ridden to the bay and back, and the dock button's two holds and lowering, by real input (left leg).
     'leg_ride_dock_right_test',  # The same with the right leg.
     'leg_clamp_handle_test',  # The leg clamps' sprung handle by real input: refusals, a short pull, release and grab at the hip, and the grab at the table that starts the right leg.

@@ -358,6 +358,25 @@ func _lane_of(id: String) -> String:
 func _switches(id: String, direction: int) -> bool:
 	return id.begins_with("clamps_") and direction>0 and _lane_of(id)!=lane and _ready_error("next_leg").is_empty() and action_error("next_leg").is_empty()
 
+## What closing the next leg's clamps still waits for at the build station.
+func _next_leg_error() -> String:
+	var why: String=action_error("next_leg")
+	return why if not why.is_empty() else _ready_error("next_leg")
+
+## A refusal that sends the player to another handle names it only while that one
+## can go; otherwise it is what that one waits for itself (foot_carrier.gd `_first`).
+func _first(reason: String, id: String, direction: int) -> String:
+	var own: String=kit_error(id,direction)
+	return reason if own.is_empty() else own
+
+## A carried leg is let go only in its hip: the docking, or what the next machine
+## on the way there waits for.
+func _dock_first() -> String:
+	var next: Array=["table",3 if lane=="left" else 2]
+	if absf(travel_z-float(spec.bay_z))<=EPS:next=["tower_"+lane,1]
+	elif absf(index_x-_lane_x())<=EPS:next=["cart",1]
+	return _first("Dock the leg in the hip first.",next[0],next[1])
+
 func kit_error(id: String, direction: int) -> String:
 	if id.begins_with("tower_"):return _tower_kit_error(id,direction)
 	if direction==0:
@@ -377,14 +396,16 @@ func kit_error(id: String, direction: int) -> String:
 		# leg's clamps are the next step: say what still stands in their way.
 		# The fresh rig's empty left holder is still the left build's.
 		if id.begins_with("clamps_") and at_station() and not _carrying():
-			var why: String=action_error("next_leg")
-			if why.is_empty():why=_ready_error("next_leg")
+			var why: String=_next_leg_error()
 			if not why.is_empty():return why
-		return "Use the "+lane+" leg clamps."
+		return _first("Use the "+lane+" leg clamps.","clamps_"+lane,0)
 	if id.begins_with("clamps_"):
 		if kit_at_end(id,direction):return "Release the leg clamps instead." if direction>0 else "Close the leg clamps instead."
 		# Back at the table with the left leg on its hip, the right one is next.
-		if lane=="left" and _mounted() and on_table():return "Use the right leg clamps."
+		if lane=="left" and _mounted() and on_table():
+			if not at_station():return _first("Move the table to the build station first.","table",2)
+			var why: String=_next_leg_error()
+			return why if not why.is_empty() else "Use the right leg clamps."
 		return action_error("clamps")
 	match id:
 		"clamp":return _clamp_kit_error(direction)
@@ -815,16 +836,16 @@ func action_error(action: String) -> String:
 func _clamp_error() -> String:
 	if service_goal>=0:return ""
 	if _mounted():
-		if not _at_dock():return "Raise the tower fully first."
+		if not _at_dock():return _first("Raise the tower fully first.","tower_"+lane,1)
 		if engaged and release==0:return "" if retention_state()=="complete" else "Fit the hip retention and lock pins first."
 		return ""
 	if not at_station():
-		if _loaded():return "Dock the leg in the hip first."
-		return "Move the table to the build station first." if on_table() else "Drive the leg cart back onto the table first."
+		if _loaded():return _dock_first()
+		return _first("Move the table to the build station first.","table",2) if on_table() else _first("Drive the leg cart back onto the table first.","cart",-1)
 	if _loaded():
 		if roll_deg!=0 or roll_height_m!=0:return "Lower the turnover first."
 		# The hip clamp is parked (no rear work): a carried leg is released only at the hip.
-		if not _heads_gripping():return "Dock the leg in the hip first." if headstock<=EPS else gripping_refusal()
+		if not _heads_gripping():return _dock_first() if headstock<=EPS else gripping_refusal()
 	return ""
 
 func request(action: String) -> String:
@@ -1285,8 +1306,8 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 	var leg := _crane_owner(uid)
 	if not on_table() or moving or (not engaged and active_assembly==leg):return "Bring the leg rig home first."
 	if not at_station() or roll_deg!=0 or roll_height_m!=0:return "Return the leg rig to the build station, unrolled."
-	if active_assembly!=leg:return "Close the "+leg.replace("_"," ")+" clamps first."
-	return "" if release==0 else "Close the leg clamps first."
+	if active_assembly!=leg:return _first("Close the "+leg.replace("_"," ")+" clamps first.","clamps_"+leg.trim_suffix("_leg"),1)
+	return "" if release==0 else _first("Close the leg clamps first.","clamps_"+lane,1)
 
 ## The leg a crane load is built into, from the crane task carrying it.
 func _crane_owner(uid: String) -> String:
