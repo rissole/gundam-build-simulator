@@ -60,8 +60,8 @@ LG-513,Shin electrical socket (foot input bulkhead),shin-frame,electrical,1,no,g
 H-12030,M12x30 bolt (shin socket),shin-frame,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#connection-to-the-foot
 W-12,M12 washer (shin socket),shin-frame,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#connection-to-the-foot
 LG-440,Thruster cradle,thruster-cradle,structure,1,no,gunmetal,hidden,modelled (LG-01-3D-01),shin-and-calf.md#shin-and-calf-structure
-H-36140,M36x140 bolt (cradle to shin),thruster-cradle,hardware,8,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-structure
-W-36,M36 washer (cradle to shin),thruster-cradle,hardware,8,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-structure
+H-36140,M36x140 bolt (cradle to shin),thruster-cradle,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-structure
+W-36,M36 washer (cradle to shin),thruster-cradle,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-structure
 LG-441,Engine retaining ring,thruster-cradle,structure,2,no,gunmetal,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
 LG-H24100,M24x100 bolt (engine retaining rings),thruster-cradle,hardware,12,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
 W-24,M24 washer (engine retaining rings),thruster-cradle,hardware,12,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
