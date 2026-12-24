@@ -26,7 +26,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [P3](P3.md) core with a hinged pressure door | Build Sequence | breakdown, rig packet and two model briefs written; being rechecked by rebuilding from the briefs. Then Astra: core A (ring, door), core B, rig | `e5e8894c` | recheck |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
-| L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs F6's first build slice |
+| [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | packet written; turn 1 (measured plan) starts now on main | | |
+| L5–L9 | Integration | waiting | | L4, then the plan's order |
 
 ## Slots on this Mac
 
