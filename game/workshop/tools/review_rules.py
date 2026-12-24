@@ -426,7 +426,7 @@ push put raise reach read rebuild re-engage release remove reopen replace reset 
 roll rotate run save seat secure see select send set settle shift slide slot spin stack stand start stay steer step stop store
 stow swap swing switch take tap tighten tilt tip try turn twist unbolt unclamp undo unhook unlatch unlock unload unpin use wait
 walk watch wear wire work
-apply cap clip couple dismount empty fill hinge jog land mark mind nest unclip unfasten unscrew refit retighten route
+apply cap clip couple dismount empty fill hinge jog land mark mind nest unclip unfasten unscrew refit retighten route teleport
 screw sleeve snap thread tie transfer unplug unstack wind
 complete isolate join reacquire reattach recover retain suspend
 """.split())
