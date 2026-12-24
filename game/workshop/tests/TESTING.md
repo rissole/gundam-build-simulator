@@ -40,6 +40,7 @@ in five parts side by side (`run_regressions.py --shard 1/5` … `5/5`), and on 
 git push -u origin swarm/<packet>
 game/workshop/tools/ci_result.sh          # in the background: waits, prints result and failures
 gh workflow run tests.yml --ref swarm/<packet> -f diagnostics="stage_sequence_test"   # by name only
+game/workshop/tools/ci_result.sh <run>    # that run's result; the command above prints its link
 gh run download <run> --dir <scratch>     # a failed part's logs, kept 3 days
 ```
 
