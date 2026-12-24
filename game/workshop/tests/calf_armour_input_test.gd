@@ -1,14 +1,16 @@
 extends "res://tests/leg_armour_input_test.gd"
-## The left calf's side stays, inner shell and inner hatch on the live game, by
+## The left calf's side stays, shells and hatches on the live game, by
 ## real aim, clicks and E, in the manual's order: both stays taken from their
 ## end bays and bolted on, the shell ridden in off the shelving and screwed on
 ## (with a save and load while only half its screws are in), then the hatch and
-## its hinge pin. Each connection from a place that really sees it, on the leg
+## its hinge pin; then the outer shell and hatch, with the leg held by its ends
+## (the rig's own controls by hand: leg_rig_input_test). Each connection from a place that really sees it, on the leg
 ## rig's table or walkways. What waits for what, and what the fitted shell then
 ## holds shut. Travel between the hall and the leg is placed.
 const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
 const CALF={"outer_calf_stay":["lg-482-l","washer","h-24090",2],"inner_calf_stay":["lg-483-l","washer","h-24090",2],
-	"inner_shell":["lg-415-l","lg-w36","s-36140",4],"inner_hatch":["lg-460-b"],"inner_hatch_pin":["lg-461","w-12","h-12030",1]}
+	"inner_shell":["lg-415-l","lg-w36","s-36140",4],"inner_hatch":["lg-460-b"],"inner_hatch_pin":["lg-461","w-12","h-12030",1],
+	"outer_shell":["lg-410-l","lg-w36","s-36140",4],"outer_hatch":["lg-460-a"],"outer_hatch_pin":["lg-461","w-12","h-12030",1]}
 const HATCH=["inner_hatch","inner_hatch_pin","inner_hatch_pin/washer_1","inner_hatch_pin/bolt_1"]
 ## Round the lying calf, in the leg's own frame.
 const NEAR:=AABB(Vector3(-2.6,.8,-2.6),Vector3(5.2,4.6,5.2))
@@ -55,7 +57,7 @@ func calf() -> void:
 	scene=await looked(NEAR)
 	expect(asks("inner_shell/bolt_1")=="fit","the next page asks for the screws")
 	if not in_sight("inner_shell",scene) or not await bolt("inner_shell",scene,1,2):return
-	await saved_and_loaded()
+	await saved_and_loaded("inner_shell")
 	if not await bolt("inner_shell",scene,3):return
 	expect(crane.secured(),"four washers and four screws secure the shell")
 
@@ -66,7 +68,7 @@ func calf() -> void:
 	scene=await looked(NEAR)
 	expect(side_way("inner_hatch",.3).is_empty(),"the hatch comes in from its side past the rig as drawn: "+str(side_way("inner_hatch",.3)))
 	if not in_sight("inner_hatch_pin",scene) or not await bolt("inner_hatch_pin",scene):return
-	expect(asks("inner_hatch")=="done" and rail_refuses("Fit the kneecap bracket first."),"the hatch's page is done; only the kneecap bracket is missing")
+	expect(asks("inner_hatch")=="done" and rail_refuses("Seat the outer calf shell with the crane."),"the hatch's page is done; the outer shell is next")
 	expect(crouched.is_empty(),"everything on the calf goes on standing: "+str(crouched))
 
 	# Undo takes the pin and hatch off into the hands, and they go on again.
@@ -74,7 +76,47 @@ func calf() -> void:
 		if not await undo(sid):return
 	expect(game.model.held_item()=="LG-461__002","the hinge pin comes off into the hands: "+game.model.held_item())
 	if not await fit("inner_hatch_pin",30) or not await bolt("inner_hatch_pin"):return
+	if not await outer():return
 	drawn_once()
+
+## The outer shell and hatch: the hip and foot clamps hold the leg while the crane
+## brings the shell to where a leg clamp's nose stood, and the clamps come back.
+func outer() -> bool:
+	expect(asks("outer_shell")=="headstock:grip" and crane.next_route()=="outer_shell","the manual asks for the hip clamp: "+asks("outer_shell"))
+	expect(crane._ready_error("outer_shell")=="Close the hip clamp first.","and so does the crane: "+crane._ready_error("outer_shell"))
+	var error: String=stages.head_stroke(rail,"grip")
+	expect(error.is_empty() and asks("outer_shell")=="clamps:release" and crane._ready_error("outer_shell")=="Release the leg clamps first.","then for the leg clamps: "+error+asks("outer_shell")+crane._ready_error("outer_shell"))
+	var row:={"command":"clamps:release"}
+	expect(rail.command_label("clamps:release")=="push the handle up" and rail.manual_hint(row).is_empty(),"whose handle goes up on a lying leg")
+	error=stages.command(rail,"clamps")
+	expect(error.is_empty() and asks("outer_shell")=="gallery_l:low" and crane._ready_error("outer_shell").is_empty(),"then for the walkway; the crane may come: "+error+asks("outer_shell")+crane._ready_error("outer_shell"))
+	error=stages.gallery_to(rail,"gallery_l",1)
+	expect(error.is_empty() and asks("outer_shell")=="ride_call","then for the crane: "+error+asks("outer_shell"))
+	if not await ride_route("outer_shell"):return false
+	expect(filled("outer_shell") and not crane.secured(),"the stay holds the shell before its screws")
+	expect(rail.kit_error("clamps_left",1).to_lower()=="secure the outer calf shell before moving the rig.","the leg clamps wait for its screws: "+rail.kit_error("clamps_left",1))
+	var scene: Array=await looked(NEAR)
+	expect(side_way("outer_shell",.6).is_empty(),"the shell comes in from its side past the rig as drawn: "+str(side_way("outer_shell",.6)))
+	if not in_sight("outer_shell",scene) or not await bolt("outer_shell",scene,1,2):return false
+	await saved_and_loaded("outer_shell")
+	if not await bolt("outer_shell",scene,3):return false
+	expect(crane.secured(),"four washers and four screws secure the shell")
+	expect(asks("outer_hatch")=="fit","the manual asks for the hatch")
+	for sid in ["outer_hatch","outer_hatch_pin"]:
+		if not await take_from_bin(CALF[sid][0]) or not await walked_off(sid) or not await fit(sid,30):return false
+	scene=await looked(NEAR)
+	expect(side_way("outer_hatch",.3).is_empty(),"the hatch comes in from its side past the rig as drawn: "+str(side_way("outer_hatch",.3)))
+	if not in_sight("outer_hatch_pin",scene) or not await bolt("outer_hatch_pin",scene):return false
+	expect(asks("outer_hatch")=="clamps:grab" and rail.kit_error("hip",-1)=="Close the leg clamps first.","then the leg goes back to its clamps: "+asks("outer_hatch")+rail.kit_error("hip",-1))
+	error=stages.command(rail,"clamps")
+	expect(error.is_empty() and asks("outer_hatch")=="headstock:park","and the hip clamp opens last: "+error+asks("outer_hatch"))
+	# The noses stand in the shell's window; closed before the hatch, they leave its way in clear too.
+	await looked(NEAR)
+	expect(side_way("outer_shell",.01).is_empty() and side_way("outer_hatch",.3).is_empty(),"the closed clamps clear the shell and the hatch's way in: %s %s"%[str(side_way("outer_shell",.01)),str(side_way("outer_hatch",.3))])
+	error=stages.head_stroke(rail,"park")
+	expect(error.is_empty() and asks("outer_hatch")=="done" and rail.can_construct() and rail_refuses("Fit the kneecap bracket first."),"the page is done; only the kneecap bracket is missing: "+error)
+	expect(crouched.is_empty(),"everything on the outer side goes on standing: "+str(crouched))
+	return true
 
 ## E at the part's shelf or bay, from the aisle in front of it.
 func take_from_bin(kind: String) -> bool:
@@ -126,7 +168,7 @@ func side_way(sid: String, reach: float) -> Array:
 	var moved:=MeshInstance3D.new();moved.mesh=part.mesh;moved.visible=false;game.add_child(moved)
 	var box: AABB=part.global_transform*part.mesh.get_aabb()
 	var near: AABB=box.merge(Transform3D(Basis.IDENTITY,out)*box).grow(.02)
-	var still: Array=game.find_children("*","MeshInstance3D",true,false).filter(func(m):return m.mesh!=null and m!=moved and m.is_visible_in_tree() and m.layers!=0 and m.mesh.get_surface_count()>0 and not leg.is_ancestor_of(m) and not game.player.is_ancestor_of(m) and not ride.is_ancestor_of(m) and not game.manual_placement_guidance.is_ancestor_of(m) and near.intersects(m.global_transform*m.mesh.get_aabb()))
+	var still: Array=game.find_children("*","MeshInstance3D",true,false).filter(func(m):return m.mesh!=null and m!=moved and m.is_visible_in_tree() and m.layers!=0 and m.mesh.get_surface_count()>0 and not leg.is_ancestor_of(m) and not game.player.is_ancestor_of(m) and not ride.is_ancestor_of(m) and not game.manual_placement_guidance.is_ancestor_of(m) and not game.manual_cue_marker.is_ancestor_of(m) and near.intersects(m.global_transform*m.mesh.get_aabb()))
 	for step in 11:
 		moved.global_transform=Transform3D(part.global_transform.basis,part.global_transform.origin+out*step/10.0)
 		for m in still:
@@ -134,8 +176,8 @@ func side_way(sid: String, reach: float) -> Array:
 	moved.free()
 	return met
 
-## Half screwed on, the shell saves and loads through the game's own save file.
-func saved_and_loaded() -> void:
+## Half screwed on, a shell saves and loads through the game's own save file.
+func saved_and_loaded(shell: String) -> void:
 	await frames(8)
 	game.save.path=PATH
 	var error: String=game.save.save_now()
@@ -146,7 +188,7 @@ func saved_and_loaded() -> void:
 	var differences: Array=Roundtrip.differences(before,Roundtrip.state(loaded))
 	expect(loaded.restored_save and differences.is_empty() and loaded.model.integrity_errors().is_empty(),"and loads as it was: "+"; ".join(differences))
 	var slots: Dictionary=loaded.model.assemblies[LEG].slots
-	expect(not str(slots["inner_shell/bolt_2"]).is_empty() and str(slots["inner_shell/bolt_3"]).is_empty() and str(slots.inner_hatch).is_empty(),"two screws in, two to go")
+	expect(not str(slots[shell+"/bolt_2"]).is_empty() and str(slots[shell+"/bolt_3"]).is_empty() and str(slots[shell.replace("shell","hatch")]).is_empty(),"two screws in, two to go")
 	loaded.get_parent().free();await frames(2)
 
 ## Each calf part is drawn once on the leg, by its own part.
@@ -156,7 +198,7 @@ func drawn_once() -> void:
 		var sid: String=str(m.get_meta("slot_id",""))
 		if on_calf(sid) and m.mesh!=null:on[sid]=int(on.get(sid,0))+1
 	var wanted: Array=game.model.definitions.assemblies[LEG].slots.keys().filter(on_calf)
-	expect(wanted.size()==23 and wanted.all(func(sid):return on.get(sid,0)==1),"all %d calf connections are drawn once: %s"%[wanted.size(),str(on.values())])
+	expect(wanted.size()==36 and wanted.all(func(sid):return on.get(sid,0)==1),"all %d calf connections are drawn once: %s"%[wanted.size(),str(on.values())])
 
 ## Supplied: everything on the leg before the calf's pages, the harness latched
 ## and every brace home, and none of the calf or the kneecap bracket.

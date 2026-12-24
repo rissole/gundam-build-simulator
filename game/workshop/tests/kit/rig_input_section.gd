@@ -442,8 +442,9 @@ func drag_refused(action: String, shift: Vector3, reason: String, label: String)
 	expect(not rail.moving and rail.capture()==before and rail.blocked_reason==reason,label+": the lever springs back with \""+reason+"\", got \""+rail.blocked_reason+"\"")
 
 ## Supplied construction of one structural member as stage setup does it:
-## crane trip, its fasteners, its braces, the crane parked.
-func supply_member(owner: String, task: String) -> bool:
+## crane trip, its fasteners, its braces, the crane parked. `regrip`: a leg held by
+## its ends for the trip goes back to its leg clamps.
+func supply_member(owner: String, task: String, regrip: bool = true) -> bool:
 	var error: String=stages._transfer(task)
 	if error.is_empty():
 		stages._fill(owner,stages.hand_slots(owner))
@@ -454,6 +455,7 @@ func supply_member(owner: String, task: String) -> bool:
 			if fixture.owner!=owner or fixture.spec.milestone!=member+"_secured":continue
 			if error.is_empty():error=stages.command(braces,"engage:"+fixture.id)
 	if error.is_empty():error=stages._park()
+	if error.is_empty() and regrip:error=stages.back_to_clamps(rail)
 	expect(error.is_empty(),"supplied "+task+" for "+owner+": "+error)
 	return error.is_empty()
 

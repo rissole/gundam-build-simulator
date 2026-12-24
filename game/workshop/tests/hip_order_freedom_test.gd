@@ -116,7 +116,7 @@ func routes(game: Node, hip: Gate, foot: Gate) -> void:
 ## still waits its turn in crane.order, even when its receiver would accept.
 func order_gate(game: Node, crane: Node, hip: Gate, foot: Gate) -> void:
 	var order: Array=Layout.layout().crane.order
-	expect(order[0] is Array and order[0]==HIP_TRIPS+["pelvis","foot_cradle","shin","fork","spar","inner_cheek","inner_shell","outer_cheek","rear_inner_plate","rear_outer_plate"] and order.slice(1).all(func(step):return step is String),"one group (hip rig trips, hip and first leg), then single steps")
+	expect(order[0] is Array and order[0]==HIP_TRIPS+["pelvis","foot_cradle","shin","fork","spar","inner_cheek","inner_shell","outer_shell","outer_cheek","rear_inner_plate","rear_outer_plate"] and order.slice(1).all(func(step):return step is String),"one group (hip rig trips, hip and first leg), then single steps")
 	expect(game.model.transfer_supported_assembly("pelvis","bulky_fixture","crane_rigging").is_empty() and game.model.transfer_supported_assembly("pelvis","crane_rigging","pelvis_gantry").is_empty(),"the hip is on the gantry")
 	hip.also=["core","head_baseplate"];var carrier:=gate(game,"foot_carrier","");carrier.also=["right_foot"]
 	var cassette:=gate(game,"arm_cassette","arm_cassette")

@@ -301,7 +301,7 @@ func collect_from_shelf(family: String, uid: String) -> void:
 	var driver := PlayerDriver.new(game)
 	driver.tap(KEY_E)
 	var part: WorkshopPart = game.components.held_body
-	expect(is_instance_valid(part) and part.uid==uid and not bin.get_node("ShelfPart").visible,"Collect "+family+" and hide its last copy")
+	expect(is_instance_valid(part) and part.uid==uid and not bin.get_node("ShelfPart").visible,"Collect "+family+" and hide its last copy: %s, target %s"%[str(game.model.held_item()),str(game.target)])
 	if not is_instance_valid(part):return
 	var box := bin.global_transform.affine_inverse()*part.global_transform*SolidHandling.bounds(part)
 	expect(box.position.z>.3,"Carried geometry starts on the aisle side")
@@ -480,14 +480,14 @@ func run() -> void:
 	recover_motor()
 	collect_from_shelf("FA-510-A","FA-510__001")
 	collect_from_shelf("HD-110","HD-MASK__001")
-	# The calf's stays from their end bays, solid only while they stand there; the hatch from its shelf.
-	for family in ["LG-482-L","LG-483-L"]:
+	# The calf's stays and outer hatch from their end bays, solid only while they stand there; the inner hatch from its shelf.
+	for family in ["LG-482-L","LG-483-L","LG-460-A"]:
+		await frames(1) # The last one put back is gone from the physics.
 		collect_from_shelf(family,family+"__001")
 		expect(not game.bins[game.storage.by_family[family]].get_node("Standing").disabled,family+" back in its bay is solid")
 	collect_from_shelf("LG-460-B","LG-460-B__001")
-	collect_from_shelf("LG-461","LG-461__002")
-	# Moved for them: the knee stop to a drawer, the bearing cover to a top shelf. Two of each.
-	for family in ["LG-155","LG-330"]:
+	# Two of each: the hinge pins, and what moved for them, the knee stop to a drawer and the bearing cover to a top shelf.
+	for family in ["LG-461","LG-155","LG-330"]:
 		var bin: Node3D = game.bins[game.storage.by_family[family]]
 		var point: Vector3 = bin.global_transform*Vector3(0,0,.27)
 		game.automation.place_player(Vector3(point.x,.01,point.z)+bin.global_basis.z*1.25)

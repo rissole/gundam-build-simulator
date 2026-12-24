@@ -23,6 +23,7 @@ const PATHS={"outer_stay":[Vector3(-.6,0,0)],"inner_stay":[Vector3(.6,0,0)],"inn
 	# The shell comes down beside the leg like the thigh plate; the hinge pin slides in along the leg from the knee.
 	"outer_calf_stay":[Vector3(-.5,0,0)],"inner_calf_stay":[Vector3(.5,0,0)],"inner_shell":[Vector3(.6,0,0),Vector3(0,0,-2.0)],
 	"inner_hatch":[Vector3(.4,0,0)],"inner_hatch_pin":[Vector3(0,1.1,0)],
+	"outer_shell":[Vector3(-.6,0,0),Vector3(0,0,-2.0)],"outer_hatch":[Vector3(-.4,0,0)],"outer_hatch_pin":[Vector3(0,1.1,0)],
 	"outer_cheek":[Vector3(-.5,0,0),Vector3(0,3.0,0)],"rear_inner_plate":[Vector3(0,0,.5),Vector3(0,3.0,0)],"rear_outer_plate":[Vector3(0,0,.5),Vector3(.5,0,0),Vector3(0,3.0,0)]}
 ## A plate rests on its stay: its last few millimetres are contact.
 const REST=.006
@@ -46,6 +47,7 @@ func _initialize() -> void:
 	models(added)
 	for sid in PATHS:path(sid)
 	for sid in PATHS:covers(sid,added)
+	noses()
 	# The check sees a clash: pushed on past its seat, the plate meets its stay.
 	expect(crosses(plate("inner_cheek"),plate("inner_stay"),Vector3.ZERO,Vector3(-.3,0,0))>0,"a plate pushed through its stay is caught")
 	var failed: int=checks.filter(func(check):return not check.passed).size()
@@ -75,6 +77,8 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 	expect(needs("inner_cheek").has("inner_stay/bolt_1") and needs("inner_cheek").has("inner_stay/bolt_2"),"the inner plate waits for its stay's bolts")
 	expect(range(1,5).all(func(n):return needs("inner_calf_stay").has("clamp_%d/bolt_1"%n)),"the inner calf stay waits for the harness clamps it covers")
 	expect(needs("inner_shell").has("inner_calf_stay/bolt_1") and needs("inner_shell").has("inner_calf_stay/bolt_2") and added.inner_shell.requires_state=={"machine":"shin_latches","state":{"shut":4.0}},"the inner calf shell waits for its stay's bolts and the latches behind it")
+	expect(needs("outer_shell").has("outer_calf_stay/bolt_1") and needs("outer_shell").has("outer_calf_stay/bolt_2") and not needs("outer_shell").has("inner_shell"),"the outer calf shell waits for its own stay's bolts, not for the inner side")
+	expect(range(1,5).all(func(n):return needs("outer_hatch").has("outer_shell/bolt_%d"%n)) and needs("outer_hatch_pin").has("outer_hatch"),"and its hatch for its screws")
 	expect(range(1,5).all(func(n):return needs("inner_hatch").has("inner_shell/bolt_%d"%n)) and needs("inner_hatch_pin").has("inner_hatch"),"the hatch hangs on the fastened shell, then takes its pin")
 	for n in [1,2]:
 		expect(needs("collar_%d/washer_1"%n).has("collar_1") and needs("collar_%d/washer_1"%n).has("collar_2"),"the collar's bolts wait for both halves")
@@ -160,6 +164,19 @@ func path(sid: String) -> void:
 			var hits:=crosses(moving,still[name],from,at+leg)
 			expect(hits==0,"%s's path %s clears %s (%d corners cross)"%[sid,str(leg),name,hits])
 		at+=leg;first=false
+
+## The leg clamps' noses go back in through the outer shell's window.
+func noses() -> void:
+	var layout: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://assets/workshop-layout.json"))
+	var holder: Dictionary=layout.workshop.rail.holder
+	for n in holder.noses.size():
+		var box:=BoxMesh.new();var at: Dictionary=holder.noses[n]
+		box.size=Vector3(holder.nose_x[1]-holder.nose_x[0],at.y[1]-at.y[0],at.z[1]-at.z[0])
+		var nose:=shape("nose_%d"%n,box,Transform3D(Basis.IDENTITY,Vector3(-(holder.nose_x[0]+holder.nose_x[1])/2,(at.y[0]+at.y[1])/2,(at.z[0]+at.z[1])/2)))
+		for sid in ["outer_shell","outer_hatch","outer_hatch_pin","outer_calf_stay"]:
+			var hits:=crosses(nose,plate(sid),Vector3(holder.nose_x[0]-holder.retracted_x[0],0,0),Vector3.ZERO)
+			expect(hits==0,"leg clamp nose %d closes past %s (%d corners cross)"%[n,sid,hits])
+	expect(crosses(trees.nose_0,plate("outer_shell"),Vector3(-.9,0,.3),Vector3(0,0,.3))>0,"and a nose beside the window is caught")
 
 ## No armour bolt that may still be missing when this plate goes on ends up
 ## behind it: the driver's line out from the head stays open.

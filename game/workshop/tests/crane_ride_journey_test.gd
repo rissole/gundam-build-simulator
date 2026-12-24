@@ -141,7 +141,8 @@ func leg_build(side: String) -> String:
 	if error.is_empty():error=stages.dock_foot(equipment("foot_carrier"))
 	if not error.is_empty():return error
 	for member in stages.leg_trips(side):
-		error=await trip(member if side=="left" else "right_"+member)
+		if crane.tasks[member].get("leg_clamps","")=="open":error=stages.hold_by_ends(equipment("leg_rail"))
+		if error.is_empty():error=await trip(member if side=="left" else "right_"+member)
 		if not error.is_empty():return error
 		stages._fill(owner,stages.hand_slots(owner))
 		stages._shut_latches(owner)
@@ -151,6 +152,10 @@ func leg_build(side: String) -> String:
 			if fixture.owner==owner and fixture.spec.milestone==member+"_secured":
 				error=stages.command(braces,"engage:"+fixture.id)
 				if not error.is_empty():return error
+		if equipment("leg_rail").release!=0:
+			error=park()
+			if error.is_empty():error=stages.back_to_clamps(equipment("leg_rail"))
+			if not error.is_empty():return error
 	return park()
 
 func chest() -> String:

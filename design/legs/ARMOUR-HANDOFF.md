@@ -23,12 +23,14 @@ Thigh: on `main`. Knee: branch `worktree-agent-a03c131b4dc5208d6`, not merged.
 | LG-482-L, LG-483-L calf stays | leg rig table | hand, 2 M24 each; the inner one after the harness clamps it covers |
 | LG-415-L inner calf shell | leg rig table | ridden crane, 4 M36 screws; needs all four harness latches shut and then holds them |
 | LG-460-B inner calf hatch, LG-461 hinge pin | leg rig table | hand, one M12 screw in the pin |
+| LG-410-L outer calf shell | leg rig table | ridden crane, 4 M36 screws; the hip and foot clamps hold the leg with its leg clamps open |
+| LG-460-A outer calf hatch, LG-461 hinge pin | leg rig table | hand, one M12 screw in the pin; then the leg clamps close and the hip clamp opens |
 
 ## Still pops on at docking
 - LG-200: needs a lower front standing place at the gantry, or a split plate.
 - LG-260-A/B: need the beam-brace decision below.
 - Knee: LG-300 (below).
-- Calf: outer shell and hatch (LG-410-L, LG-460-A, LG-461), front stays LG-480, front plate LG-400, grab rails LG-470, rear LG-420 and LG-430. Where each goes on: [L1b-access](../game/handoff/swarm/L1b-access.md).
+- Calf: front stays LG-480, front plate LG-400, grab rails LG-470, rear LG-420 and LG-430. Where each goes on: [L1b-access](../game/handoff/swarm/L1b-access.md).
 - Whole right leg: waits until the left is settled.
 
 ## Measured

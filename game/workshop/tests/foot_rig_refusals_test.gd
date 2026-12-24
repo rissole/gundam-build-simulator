@@ -24,6 +24,7 @@ const NAMED=[["Raise the foot rig","foot_carrier","up",1],["Lower the foot rig",
 	["Use the left leg clamps","leg_rail","clamps_left",0],["Use the right leg clamps","leg_rail","clamps_right",0],
 	["Close the left leg clamps","leg_rail","clamps_left",1],["Close the right leg clamps","leg_rail","clamps_right",1],
 	["Close the leg clamps","leg_rail","clamps_LANE",1],["Release the leg clamps","leg_rail","clamps_LANE",-1],["Release the empty leg clamps","leg_rail","clamps_LANE",-1],
+	["Seat the leg in the hip","leg_rail","tower_LANE",1],["Lower the leg on the tower","leg_rail","tower_LANE",-1],
 	["Raise the tower","leg_rail","tower_LANE",1],["Lower the tower","leg_rail","tower_LANE",-1],
 	["Move the table to the build station","leg_rail","table",2],["Move the table to the left-hip","leg_rail","table",1],["Move the table to the right-hip","leg_rail","table",3],
 	["Drive the leg cart back","leg_rail","cart",-1],["Drive the leg cart to the bay","leg_rail","cart",1],
@@ -35,9 +36,10 @@ const NAMED=[["Raise the foot rig","foot_carrier","up",1],["Lower the foot rig",
 const WORK=["Pin both ankle drives first.","Fit all six sole pads first.","Finish the foot first.","Bolt the shin flange first.","Remove the leg's later parts first.",
 	"Set the load down and stow the connectors first.","Detach the crane first.","Stow the empty pallet first.","Crane the prepared foot onto the foot rig first.",
 	"Seat the foot on the leg rig first.","Dock the leg in the hip first.","Open the lower gantry first.","Fit the hip retention and lock pins first.",
-	"Return the leg to the build station first.","Take the leg off the station first.","Leave the pallet on the foot clamp."]
+	"Return the leg to the build station first.","Take the leg off the station first.","Leave the pallet on the foot clamp.",
+	"Dock the foot first.","Bring a leg to the build station first."]
 ## The crane's lines about the foot rig, and the cradle's: judged only where they name a control.
-const CRANE=["pallet off","right foot on","left leg part on","right leg part on"]
+const CRANE=["pallet off","right foot on","left leg part on","right leg part on","outer calf shell on","inner calf shell on"]
 const CRADLE="cradle "
 var seen: Dictionary={}
 ## What each fault says -> where it was first heard.
@@ -93,6 +95,13 @@ func judge(at: String) -> void:
 	for control in [["cart",1],["cart",-1],["table",1],["table",2],["table",3],["tower_left",0],["tower_right",0]]:
 		var reason: String=rail.kit_error(control[0],control[1])
 		if "leg clamps" in reason:said["%s %d"%control]=reason
+	# The leg rig's turnover controls, from the first part to the dock: never an end stop's line.
+	for control in [["lift",1],["lift",-1],["walkway_l",3],["walkway_r",3]]+([["roll",1],["hip",1]] if rail._leg_at_station() else []):
+		if rail.kit_at_end(control[0],control[1]):continue
+		var name: String="rig %s %+d"%control
+		said[name]=rail.kit_error(control[0],control[1])
+		if said[name].ends_with(" instead."):_fault("%s says \"%s\", another control's end stop"%[name,said[name]],at)
+	said["outer calf shell on"]=rail.receiving_error("LG-410-L__001");said["inner calf shell on"]=rail.receiving_error("LG-415-L__001")
 	said["left leg part on"]=rail.receiving_error("LG-100__001");said["right leg part on"]=rail.receiving_error("R-LG-100__001")
 	for who in said:
 		var reason: String=said[who]
@@ -103,7 +112,7 @@ func judge(at: String) -> void:
 		var named: Array=_named(reason)
 		if named.is_empty():
 			# The leg rig names the part an unfinished leg waits for.
-			if reason==game.model.finish_first(rail.active_assembly,"structural_ready"):continue
+			if reason==game.model.finish_first(rail.active_assembly,"structural_ready") or reason==rail._beam_first():continue
 			if reason not in WORK and who not in CRANE and not who.begins_with(CRADLE):_fault("%s says \"%s\", which this test does not know"%[who,reason],at)
 			continue
 		for control in named:_goes(who,reason,control,at)

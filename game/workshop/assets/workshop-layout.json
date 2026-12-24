@@ -28,6 +28,7 @@
         "spar",
         "inner_cheek",
         "inner_shell",
+        "outer_shell",
         "outer_cheek",
         "rear_inner_plate",
         "rear_outer_plate"
@@ -1503,6 +1504,40 @@
               1.0
             ]
           ]
+        },
+        "outer_shell": {
+          "side": [
+            -1,
+            0,
+            0
+          ],
+          "offset": 3.15,
+          "deck_y": -1.72,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.35,
+              -0.2,
+              -1.0
+            ],
+            [
+              -0.35,
+              -0.2,
+              1.0
+            ]
+          ]
         }
       }
     },
@@ -1705,6 +1740,12 @@
         "title": "Inner calf shell stand",
         "supports": [
           "inner_shell_stand"
+        ]
+      },
+      "outer_shell_stand": {
+        "title": "Outer calf shell stand",
+        "supports": [
+          "outer_shell_stand"
         ]
       }
     },
@@ -7692,6 +7733,122 @@
         ],
         "sign": false,
         "rig_clearance": 0.6,
+        "leg_clamps": "either",
+        "rack_base": 2.1
+      },
+      "outer_shell": {
+        "support": "crane_rigging",
+        "source_support": "outer_shell_stand",
+        "load_uid": "LG-410-L__001",
+        "owner": "left_leg",
+        "slot": "outer_shell",
+        "title": "Outer calf shell",
+        "secured": {
+          "milestone": "outer_shell_secured"
+        },
+        "console_position": [
+          7.8,
+          0,
+          22.8
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "shell_near": [
+            -0.1797,
+            -0.5205,
+            -0.7266
+          ],
+          "shell_far": [
+            -0.1797,
+            0.5795,
+            -0.7266
+          ]
+        },
+        "rack_contacts": [
+          [
+            -0.2697,
+            -0.5205,
+            0.6734
+          ],
+          [
+            -0.2697,
+            1.0795,
+            0.6734
+          ]
+        ],
+        "receiver_equipment": "leg_rail",
+        "up_y": 6.88,
+        "source_pose": {
+          "position": [
+            -8.05,
+            2.9,
+            -2.75
+          ],
+          "rotation_degrees": [
+            90,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            13.4697,
+            1.9754,
+            12.5205
+          ],
+          "rotation_degrees": [
+            90,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "distance": 0.6
+        },
+        "route_positions": [
+          [
+            -8.05,
+            2.9,
+            -2.75
+          ],
+          [
+            -8.05,
+            7.1,
+            -2.75
+          ],
+          [
+            12.8697,
+            7.1,
+            12.5205
+          ],
+          [
+            12.8697,
+            1.9754,
+            12.5205
+          ],
+          [
+            13.4697,
+            1.9754,
+            12.5205
+          ]
+        ],
+        "sign": false,
+        "rig_clearance": 0.6,
+        "leg_clamps": "open",
         "rack_base": 2.1
       }
     }
@@ -11256,6 +11413,11 @@
           -90,
           0
         ],
+        "LG-460-A": [
+          0,
+          90,
+          0
+        ],
         "LG-461": [
           0,
           0,
@@ -11328,6 +11490,20 @@
           "label": null,
           "x0": -4.61,
           "x1": -3.39,
+          "z0": -1.05,
+          "z1": -0.6,
+          "facing": "south"
+        },
+        {
+          "section": "limbs_torso",
+          "face": "end",
+          "type": "F",
+          "families": [
+            "LG-460-A"
+          ],
+          "label": null,
+          "x0": -0.33,
+          "x1": 0.43,
           "z0": -1.05,
           "z1": -0.6,
           "facing": "south"

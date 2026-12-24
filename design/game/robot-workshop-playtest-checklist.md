@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Left calf by hand — 2026-12-25](#left-calf-by-hand--2026-12-25): 4 open (side stays, both side shells and hatches fitted by hand; new storage to judge)
 - [Turning the leg over by hand — 2026-12-25](#turning-the-leg-over-by-hand--2026-12-25): 3 open (hip clamp hand wheel, lift chain and roll ring; refusals reworded)
 - [Leg rig names the missing part — 2026-12-24](#leg-rig-names-the-missing-part--2026-12-24): 1 open (1 refusal reworded)
 - [The hip end by hand — 2026-12-24](#the-hip-end-by-hand--2026-12-24): 6 open (neck collar and two front hip lugs bolted on at the leg rig)
@@ -96,6 +97,43 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## Left calf by hand — 2026-12-25
+
+Swarm packet L1b. The left calf's side stays, both side shells and both hatches are now fitted at the leg rig, instead of
+appearing at docking. The front stays and front plate still appear there: the stays' bolts show only from under the
+leg turned rear up, and the braces are in the plate's way.
+
+All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 22 steps come first.
+
+- [ ] **Load** the stage above. **Go to** the parts hall as soon as it loads, by the legs aisle. **Judge:** do the two calf shells
+  look right lying on top of the shelves? The floor has room for only one of them clear of the head parts.
+- [ ] **Load** the same. **Go to** STEP 23 OF 30, "Calf stays". **Judge:** is carrying the tall stays from the shelf ends comfortable?
+- [ ] **Load** the same. **Go to** STEP 27 OF 30, "Deliver the Outer calf shell". **Judge:** is it clear from the page how to hand the leg
+  from its leg clamps to the hip and foot clamps?
+- [ ] **Load** the same. **Go to** STEP 29 OF 30, "Outer calf hatch". **Judge:** is it clear how to give the leg back to its clamps?
+
+New text:
+- Parts and places: "Outer calf stay", "Inner calf stay", "Inner calf shell", "Inner calf hatch", "Outer calf shell", "Outer calf hatch",
+  "Hatch hinge pin", "Inner calf shell stand", "Outer calf shell stand"
+- Goals: "Bolt a stay to each side of the shin."; "Crane LG-415-L from the top of the shelves onto the inner calf stay."; "Fit a washer and
+  a captive screw in each hole."; "Hang the hatch on the inner shell and pin its hinge."; "Hold the leg by its hip and foot clamps, then
+  crane LG-410-L onto the outer calf stay."; "Hang the hatch and pin its hinge, then give the leg back to its clamps."
+- Refusals: "Fit the outer calf stay first."; "Carry on with the build: the inner calf shell can't come off."
+
+Text, old → new:
+- "Close every harness clamp latch on the shin first." → "Close every harness clamp latch first."
+- Leg clamps page row: "pull the handle down", hint "after hip retention and both lock pins" → "push the handle up", no hint
+- On a part-built leg, "Fit the upper-leg beam first." and "Raise the leg and roll it rear up first." → the part that really comes next,
+  e.g. "Seat the detachable knee fork with the crane."
+- Walkway HIGH, left leg docked and rig home → "Close the right leg clamps first."
+- Docking, chain "Open the foot clamp first." and foot clamp "Push the foot clamp in first." → "Return the leg to the build station first."
+- Leg clamps on a part-built leg with its beam on → "Close the hip clamp first."
+- Crane to a moved or raised leg, "Return the leg rig to the build station, unrolled." → "Move the table to the build station first." or
+  the next lowering step
+
+Known: with the stays on, harness latches 3 and 4 are fiddly to aim at. Flying the crane along the lane towards the outer
+shell can hit the stairs; the ride says "Send it back", but raising it is what helps.
 
 ## Turning the leg over by hand — 2026-12-25
 
@@ -212,8 +250,8 @@ changed. Checked headlessly; not seen in play.
   side webs?
 - [ ] Right leg: plug the main input harness into the socket on the beam's inner
   face, still a stand-in there.
-- [ ] The calf plates still appear at docking without their stays, which wait for
-  the armour build.
+- [x] The calf plates appeared at docking without their stays: superseded 2026-12-25, see
+  [Left calf by hand](#left-calf-by-hand--2026-12-25).
 
 ## The real upper-leg beam — 2026-12-24
 

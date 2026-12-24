@@ -196,8 +196,9 @@ func run() -> void:
 	expect(rail.tap_stroke()=="in" and rail.action_error("tailstock")=="Dock the foot first.","the tailstock tap would push in, and its prompt says why it can't")
 	var tail_entry: Dictionary=rail.controls().filter(func(c):return c.action=="kit:clamp")[0]
 	expect(tail_entry.label=="Foot clamp" and tail_entry.verb=="Push","the fork's handle reads as the foot clamp, pushed in next: "+str([tail_entry.label,tail_entry.get("verb","")]))
-	expect(rail.stroke_headstock("grip")=="Fit the upper-leg beam first.","the empty hand at the station: the headstock waits for a leg with its beam")
-	expect(rail.throw_gallery("gallery_l",2).contains("rear up first"),"HIGH needs the leg rolled to 180 and raised")
+	# The empty hand waits for the next part towards the beam (this model's beam waits for nothing).
+	expect(rail.stroke_headstock("grip")=="Fit the spar first.","the empty rig's hip clamp waits for the beam: "+rail.stroke_headstock("grip"))
+	expect(rail.throw_gallery("gallery_l",2)=="Fit the spar first.","and so does HIGH: "+rail.throw_gallery("gallery_l",2))
 	expect(rail.request("next_leg").contains("Release") or not rail.action_error("next_leg").is_empty(),"NEXT LEG needs the empty clamps released")
 
 	# A leg with structure on the holder (the foot seated on the pallet, the

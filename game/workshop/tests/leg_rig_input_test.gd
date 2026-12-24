@@ -38,6 +38,37 @@ func seat_page_rows() -> Dictionary:
 	game.manual_progress.unpin()
 	return {"status":status,"panel":panel,"browser":listed}
 
+## Outer calf shell: the hip clamp's wheel, the leg clamps' handle and the left
+## walkway's lever before its trip, then the clamps back and the hip clamp open.
+func outer_shell() -> bool:
+	await refused(rail,"kit:clamps_left","Close the hip clamp first.","outer shell: the leg clamps wait for the hip clamp")
+	expect(rail.receiving_error("LG-410-L__001")=="Close the hip clamp first.","outer shell: the crane asks for the hip clamp too: "+rail.receiving_error("LG-410-L__001"))
+	if not await wheel(1,"outer shell: hip clamp closed"):return false
+	await refused(rail,"kit:lift","Release the leg clamps first.","outer shell: the chain, with the leg clamps closed")
+	if not await clamps("clamps_left","outer shell: leg clamps open","Release",-1):return false
+	expect(rail.receiving_error("LG-410-L__001").is_empty() and rail.receiving_error("LG-415-L__001").is_empty(),"the crane may bring either calf shell")
+	expect(["LG-120__001","LG-215-L__001"].all(func(uid):return rail.receiving_error(uid)=="Close the leg clamps first."),"and nothing else of the leg")
+	if not await select(rail,"walkway_l",1,"outer shell: left walkway to LOW"):return false
+	await step_off();await supply(rail,{"gallery_l":"low"})
+	if not supply_member("left_leg","outer_shell",false):return false
+	await refused(rail,"kit:hip","Close the leg clamps first.","outer shell on: the hip clamp holds the leg while its clamps are open")
+	if not await clamps("clamps_left","outer shell on: leg clamps closed","Close"):return false
+	if not await wheel(-1,"outer shell on: hip clamp open"):return false
+	await step_off();await supply(rail,{"gallery_l":"stow"})
+	return rail.can_construct()
+
+## The hip clamp's wheel turned all the way from the floor beside it.
+func wheel(way: int, label: String) -> bool:
+	if not await take(rail,"hip",label,"Turn"):return false
+	await turn(rail,"hip",5.5*way,48)
+	await let_go()
+	for tick in 240:
+		if not rail.moving:break
+		await frames(1)
+	var there: bool=not rail.moving and rail.headstock==(1.0 if way>0 else 0.0)
+	expect(there,"%s: five turns and a half take it all the way (%.2f) %s"%[label,rail.headstock,rail.blocked_reason])
+	return there
+
 func run() -> void:
 	if not await begin("left_leg_build"):finish("LEG_RIG_INPUT");return
 	var waiting: String="Seat the foot on the leg rig first."
@@ -95,7 +126,8 @@ func run() -> void:
 	if not await slide(rail,"clamp",1.0,"T05: foot clamp in","Push"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"tailstock":"engaged"})
-	await refused(rail,"kit:lift","Fit the upper-leg beam first.","T05: with the shin on, the chain waits to raise the whole leg")
+	await refused(rail,"kit:lift","Seat the detachable knee fork with the crane.","T05: with the shin on, the chain waits to raise the whole leg")
+	expect(rail.kit_error("walkway_l",3)=="Seat the detachable knee fork with the crane." and rail.kit_error("hip",1)=="Seat the detachable knee fork with the crane.","T05: HIGH and the hip clamp wait for the same part")
 	await refused(carrier,"kit:down","Back the foot rig off the pallet first.","T05: down before backing off")
 	# Back off the pallet (drive), lower under the clamp, tip upright, drive
 	# home and lower at dispatch.
@@ -123,6 +155,7 @@ func run() -> void:
 	# Supplied: the knee fork, the upper-leg beam and the left hip cylinders.
 	for task in ["fork","spar","inner_cheek","inner_shell"]:
 		if not supply_member("left_leg",task):finish("LEG_RIG_INPUT");return
+	if not await outer_shell():finish("LEG_RIG_INPUT");return
 	var cylinders: String=stages.complete("hip_cylinders_a")
 	expect(cylinders.is_empty() and game.model.milestone("left_leg","structural_ready"),"supplied: the leg is built and the left cylinders made: "+cylinders)
 
