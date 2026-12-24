@@ -1,11 +1,12 @@
-# Christmas swarm plan: torso, arms and head
+# Christmas swarm plan: the rest of the legs, torso, arms and head
 
-Structure agreed with the user, 2026-12-24. **Not started.** It opens when the current
-foot, leg and waist work is finished and the user says go. Delete this file when the
+Structure agreed with the user, 2026-12-24. **Not started.** It opens when the left thigh's
+hip end (H01–H03) is merged. The user decided on 2026-12-24 that the swarm finishes the
+legs, rather than waiting for them. Delete this file when the
 swarm ends and its lasting facts are in the permanent documents.
 
-**Goal:** complete the Gundam. The torso, both arms and the head get the same treatment
-as the foot, legs and hip: approved look, full part breakdown, real Blender models, a
+**Goal:** complete the Gundam. Finish both [legs](#the-leg-lane). The torso, both arms and
+the head get the same treatment as the foot, legs and hip: approved look, full part breakdown, real Blender models, a
 hands-on build and a tidy workshop.
 
 ## Who does what
@@ -82,10 +83,10 @@ A handoff is a **commit hash and a file path**, never a chat summary. Packets li
 
 - **Claude tokens.** Most of the spend is agents rereading their own history. See
   [Token rules](#token-rules).
-- **Astra.** The user is buying more (2026-12-24). The Plus account alone gives at most about
-  24 runs a week at the 25% budget, one job at a time. At launch, the coordinator measures the
-  new quota, sets the weekly run count and how many jobs may run at once, and updates
-  [ways of working](astra-ways-of-working.md). It orders one queue for Look and Modelling.
+- **Astra.** Measured on the $100 plan (2026-12-24): about nine leg runs used 1% of the weekly
+  window, so this Mac is the limit, not the quota. Start with one job at a time and at most 40
+  runs a week. Torso and arm runs may be bigger: read `codex_run_stats.py --quota` after the
+  first three and set the count again. The coordinator orders one queue for Look and Modelling.
   Parallel jobs must edit different `.blend` files. No run starts with an open interface
   question.
 - **This Mac.** It has 16 GB of memory and 8 cores, so with more Astra it is likely the next
@@ -134,10 +135,62 @@ pilot, `--days N` gives turns, average context and spend per role for adjusting 
 
 ### 0. Entry gate
 
-- Leg and hip are modelled, playable and accepted by the user, and all branches are merged.
+- The hip end (H01–H03) is reviewed and merged, and no other branch is open.
 - No other session is writing to the repo.
-- The coordinator adds what the leg taught us (pacing, controls, run costs) to this plan.
-- The new Astra quota is in place and measured.
+- Done 2026-12-24: [leg lessons](#what-the-leg-taught-us), the Astra quota, agent definitions.
+
+### The leg lane
+
+Runs beside the foundations and the pilot. Every left-leg model is accepted, so Integration
+leads it, with Workshop for placement and no new Astra work planned. Steps:
+[build-steps.csv](../legs/build-steps.csv); reasons: [build slices](../legs/build-slices.md);
+model notes: [handoff](../legs/model-briefs/HANDOFF.md).
+
+| # | Packet | Steps |
+| --- | --- | --- |
+| L1 | Calf stays, shells, hatches and front shin plate; kneecap shield if its screws can be seen | A13–A23, A25 |
+| L2 | Turning the leg over: hand chain lift, then roll ring | T01–T04 |
+| L3 | Engine cradle | C01–C03, C05 |
+| L4 | Knee cylinders: bench build, then fitted | B01–B07, K01–K10 |
+| L5 | Engines: bench build, then fitted | B08–B13, E01, E02, E04, E05 |
+| L6 | Service block, pipes and wiring | H04, H05, C04, V01–V13, E03, E06 |
+| L7 | Inner-rear lug carrier, shroud, bridge panel, grab rails | H08, A26–A29 |
+| L8 | Front thigh plate and the LG-260 brackets | H06, H07, D04, D05 |
+| L9 | Right leg, mirrored | All |
+
+L8 needs one check first: with the outer LG-260 bracket on, the outer front hip pin has 205 mm
+of room and needs 218 mm to come out (row H06). If the pin can't go in at docking, the bracket
+can't go on at the rig.
+
+L1, L2 and L8 don't wait for each other. Split any packet that won't fit one agent. L9 waits
+until the user has played the finished left leg. Don't build bench units (L4, L5) before the
+turnover works, or the player makes parts that can't be fitted.
+
+**Approved by the user, 2026-12-24:**
+- The foot clamp's hand chain may lift the whole leg, so the roll ring can turn it over.
+- The leg rig may move with the **beam brace** stowed once either LG-260 bracket is on. Every
+  other brace must still be locked.
+
+**Knee ram:** played and not liked ("doesnt feel weighty, and the controls are unintuitive").
+It stays until a later pass; don't reuse it.
+
+### What the leg taught us
+
+- **Sight first.** Before building a step, check that every bolt can be seen and reached from a
+  floor the player really stands on, standing and crouched. Tests once passed from the tops of
+  clamps.
+- **Clearance in every state.** Check machines parked, moving and locked. The ram's nose,
+  brace shoes and rack neighbours only clashed once real shapes replaced plain ones.
+- **Real shapes early.** Plain stand-ins hid gaps of up to 0.16 m. Put a member's real model in
+  before fitting parts to it.
+- **Both sides.** The right leg copies the left's look, so moving a part to hand-built on the
+  left can remove it from the right.
+- **Shared generated files.** Regenerate them after a rebase; never hand-merge. The
+  `restraints` in `workshop-layout.json` are kept by hand and get lost.
+- **Combining branches costs more than building them.** Two branches on the same generator go
+  one after the other.
+- **Rough play before finish.** The ram passed every test and review and still felt wrong.
+- **Packet size.** Four to eight small parts is about one agent. Bigger ones ran to 170–305k.
 
 ### 1. Shared foundations
 

@@ -9,7 +9,7 @@ rules stay in [language.md](language.md).
 | Motion | Control | Status |
 | --- | --- | --- |
 | Turning a load | Roll ring | **Accepted** ("i love roll ring") |
-| Lifting or lowering a load | Hand chain | **Accepted** |
+| Lifting or lowering a load | Hand chain | **Accepted**; may also lift the whole leg before it is rolled over (user, 2026-12-24) |
 | Driving a machine along the floor | Ride board | **Built** (2026-12-24) for the leg cart |
 | Raising a leg into the hip | Dock button | **Built** (2026-12-24), held all the way |
 | Driving an axle home | Ram | **Built** (2026-12-24) for both knee axles. Played and not liked: not weighty, controls unintuitive. Stays for now, rework in a later pass; don't reuse it on the arm joints until then |
