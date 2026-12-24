@@ -110,10 +110,11 @@ the user reports frame rate in the next playtest.
 Playtests can run from the [web build](../../game/workshop/README.md#web-build), published by
 the manual "Deploy web build" action.
 
-0. **In progress (2026-12-24):** building the [accepted controls](rig-redesign/controls.md) into the Foot cradle and
-   leg rig, and moving the hip supports clear of the finished hip. Being designed for the user's
-   review: controls for the foot rig, leg clamps and clamp beams, and the breakdown set pieces
-   (axle press, frozen core, self-fitted head). After that, the full leg build.
+0. **In progress (2026-12-24), foot, leg and waist only:** building the [accepted controls](rig-redesign/controls.md)
+   into the Foot cradle and leg rig, and moving the hip supports clear of the finished hip. Then controls
+   for the foot rig, leg clamps and clamp beams, then the full leg build with the knee ram. The user
+   parked the later ideas (axle press breakdown, frozen core, core priming, self-fitted head): they
+   are [noted](rig-redesign/controls.md#set-pieces-are-construction-steps), not to be worked on.
 1. The user playtests the robot workshop with the [playtest checklist](robot-workshop-playtest-checklist.md), from the foot build
    in the hangar onward; record results there. Start with the "Open now" index.
 2. Full playthrough on why the crane and rigs feel "not great"

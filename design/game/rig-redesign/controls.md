@@ -80,7 +80,7 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
 - Swinging ram on a frame. Hold E to take the bar, hold S to draw it back, release S to swing.
   Three swings seat the axle, each ringing higher. Its nose is soft bronze.
 - It enters from outboard at leg height 5.10 with 1.20 m clear in front. **Its frame has not
-  been measured on the leg rig.** How it arrives is part of the breakdown idea below.
+  been measured on the leg rig.** Build it as a plain hand ram; the breakdown idea below is parked, and so is reusing it on the arms.
 
 ### Faster machines
 
@@ -97,7 +97,9 @@ lame/forced game moments with no outcome."
 **Rule:** a set piece must build something. The robot is further along afterwards, and the
 step could not be skipped.
 
-Directions from the user, not designed yet:
+**Parked (user, 2026-12-24):** "i dont think these later ideas are important right now. just note
+them down, and focus on the foot-leg-waist assembly." Don't design or build these until the user
+brings them back:
 
 1. **The axle press breaks.** A machine you crane or drive into place normally drives the
    axle. It breaks, so you finish by hand with the ram.
