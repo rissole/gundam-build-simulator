@@ -10,11 +10,13 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | C1 crane names the part to fit first | Integration | written: `git revert 27bb3b49` brings it back. Blocked: touching `service_crane.gd` makes the review job check 15 stages, over its 20-minute limit, and the chest and backpack stages fail its reach checks on main too | `1a30b475` | those two stages fixed, or gone with F4 |
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | F2 chest concept sheets | Look | user: "Chest 1B", 3.8 m deep; belly plates A and vents A stand. Side views of the sheets are out of date | `f86154c5` | T1 |
-| [T1](T1.md) chest at 3.8 m deep: shared numbers | Build Sequence | running on `swarm/T1` | | |
-| [BP1](BP1.md) heroic backpack, three directions | Look | turn 1 (prompts and guides) running on `swarm/BP1` | | then image runs, then the user picks |
+| [T1](T1.md) chest at 3.8 m deep: shared numbers | Build Sequence | done: Y -1.50..+2.30, frame, cockpit, dock, shoulders and waist joint unmoved; fixes being rechecked. Look's three pages, `final-assembly-plan.md` and the mannequin still say 2.85 m | `6a9ba3b4` | |
+| [CH1](CH1.md) how the chest is built, rig and controls | Build Sequence | running on `swarm/CH1` | | then the user's page |
+| [BP1](BP1.md) heroic backpack: tall boosters, folding wings, one big engine | Look | guides and tasks done; three image runs going, one at a time; then a fresh Look lead judges, then the user's page | `3ce13756` | |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | F5 where the rest of the parts go | Workshop | closed: the user rejected refilling. Counts reused by F6 | `d44b95c0` | |
-| [F6](F6.md) room for the whole robot from the start | Workshop | slice 1 (design) running on `swarm/F6` | | |
+| [F6](F6.md) room for the whole robot from the start | Workshop | [design](F6-storage.md) on main: the hall goes 12.8 m deeper through its back wall. Slice 1 reviewed as sound; fixes to the later armour rows not rechecked: review them again with slices 3 and 4, on T1's and BP1's sizes | `d2c94b42` | |
+| [F6b](F6b.md) aisles 1 and 5 go deep | Workshop | running on `swarm/F6b`, started from `swarm/L3` | | merges after L3; L4 then starts |
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | T1; before chest, arms or pauldrons are built |
@@ -22,7 +24,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
 | [P3](P3.md) core with a hinged pressure door | Build Sequence | turn 1 running on `swarm/P3` | | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
-| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | user: "whatever's simplest", so four bolts as built. Slice 2 running on `swarm/L3`; then one review and `stage_sequence_test` | `31651cc8` | |
+| [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | slice 2 built, tests green; in review; a fresh lead adds the turns by hand to `rear_up_ride_test`. After merge, Build Sequence updates `build-steps.csv` and `leg-components-detailed.csv` (four bolts, shield on the cradle, stays rear up) | `2f683334` | |
 | L4–L9 | Integration | waiting | | L3, then the plan's order; L4 onwards needs F6's first build slice |
 
 ## Slots on this Mac
@@ -31,7 +33,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- |
 | Blender (1) | L3 (cradle bolts) |
 | Godot (2; the user playing counts as one) | L3, F6 (one each) |
-| Astra (1) | free |
+| Astra (1) | BP1 image runs, sandbox on |
 
 ## Rulings
 
