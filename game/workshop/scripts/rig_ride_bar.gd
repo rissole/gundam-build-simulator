@@ -20,6 +20,7 @@ const BRAKE = .3
 ## Its speed while something holds the machine up, so it moves off gently.
 const CREEP = .15
 const JOINT = 1.1
+const POST_HEAD = .07
 
 var kit: Node3D
 var id: String
@@ -94,7 +95,9 @@ func pose(delta: float) -> void:
 	if now != joint and joint != INF and absf(lv.rate) > 0:kit._play(id,"tick",2)
 	joint = now
 
-## Review: the bar's box, tipped through its range, in its root's frame.
+## Review: the bar's box, tipped through its range, in its root's frame. Its
+## foot, up to POST_HEAD, straddles the head of its own post.
 func swept() -> Array:
 	var bar: AABB = RigKit.mesh(MODEL,"Bar").get_aabb()
+	bar.size.y = bar.end.y-POST_HEAD;bar.position.y = POST_HEAD
 	return range(5).map(func(k):return [["Bar",bar.size,Transform3D(Basis(Vector3.RIGHT,TIP*k/4.0),Vector3.ZERO)*Transform3D(Basis.IDENTITY,bar.get_center())]])
