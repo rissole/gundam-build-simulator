@@ -1,6 +1,6 @@
 # L4 handoff: slice 1 is in, slice 2 next
 
-Slice 1 on `swarm/L4`. Start with [L4-plan.md](L4-plan.md) (measurements) and the ruling in [L4.md](L4.md). Where they differ, this page is newer.
+Slice 1 is built on `swarm/L4`, not merged. Start with [L4-plan.md](L4-plan.md) (measurements) and the ruling in [L4.md](L4.md). Where they differ, this page is newer.
 
 ## What is in
 - **Pages of Left-leg construction** (35, was 33): 18 Upper knee brackets; 19 Deliver the Engine cradle; 20 and 21 Cradle and knee bracket, inner then outer side; 22 Front calf stays; 23 Thigh stays;
@@ -28,9 +28,12 @@ Slice 1 on `swarm/L4`. Start with [L4-plan.md](L4-plan.md) (measurements) and th
 ## For Modelling (detail the cylinder could gain)
 Piston seals and wear ring on LG-343; rod seal and O-ring in the gland LG-342; a check valve, spring and plug in LG-349, with its two port plugs loose; sensor plug and lead; grease nipples on the eyes.
 
-## Open: the geometry review job is red
-`geometry_review.py` tries the two lower brackets with the leg front up, on the floor under it, where a knee brace is in the way (8 and 4 of 18 stands accepted). They go on rear up only, and the
-game refuses them front up ("Roll the leg rear up first."); by hand from the HIGH walkways they fit (`rear_up_ride_test`). The tool doesn't know a slot's `requires_state`: either pose the leg rear up for such slots, or skip them.
+## First, before slice 2: two things stop the merge
+1. **Conflicts with main** in `rear_up_ride_test.gd` and `rear_up_return_test.gd` (T2's faster trips, 991ab3a6). Keep both: T2's `pace=4` and `walked()`, and the bracket steps here.
+2. **The geometry review job is red, 5 findings, from where the snapshot stands and leaves the leg,** not from the parts:
+   - The two lower brackets are tried rear up but only from the floor and the LOW walkways; the page uses HIGH, where the reviewer had 15 of 16 places accepted for each.
+   - After the front stays the snapshot leaves the leg rear up, so the kneecap bracket (10 of 32) and the pages from the thigh stays on are judged in the wrong pose. Two walkway ram-arm "deck" findings come with it.
+   - Fix `tools/geometry_snapshot.gd` or its staging: walkways HIGH for those two pages, leg front up after the front stays.
 
 ## Not proven
 Look and feel (no renders). Minutes. How the brackets sit on their shelves. The leg's `stage_sequence_test`.
