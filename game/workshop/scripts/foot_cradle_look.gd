@@ -103,8 +103,8 @@ func _roll_head(jig: Node3D) -> void:
 ## The pit under the cradle: a slotted floor plate in four panels inside a
 ## 50 mm yellow nosing, striped bands on the floor at both ends, the core
 ## prop's coaming, well and screw jack, and its drive from the chain's post:
-## the shaft down the post's side, a bevel box at its foot and the cover over
-## the shaft that runs on to the pit's edge.
+## the shaft down the post's side, a bevel box at its foot and, over the shaft
+## that runs on to the pit's edge under the floor, a flat cover plate you walk on.
 ## The foot rig (foot_rig_look.gd) shares the pit: its lift deck lies 4 mm
 ## over the plate, its guides, wheel flanges and chain tray cross the south
 ## edge through gaps in the nosing, and its cradle and sole pallet #1 rise
@@ -158,9 +158,7 @@ func _pit(jig: Node3D) -> void:
 	var shaft := _shaft(jig)
 	span("prop_shaft_box",Vector3(shaft.x-.05,0,shaft.z-.07),Vector3(shaft.x+.07,.17,shaft.z+.07),"foundation","floor")
 	for z: float in [-.045,.045]:bolt(Vector3(shaft.x+.05,.17,shaft.z+z),Vector3.UP)
-	var edge := x1+.06
-	prism("prop_shaft_cover",PackedVector2Array([Vector2(shaft.z-.12,0),Vector2(shaft.z+.12,0),Vector2(shaft.z+.055,.085),Vector2(shaft.z-.055,.085)]),
-		Transform3D(Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT),Vector3((edge+shaft.x-.05)/2,0,0)),shaft.x-.05-edge,"deck","floor")
+	span("prop_shaft_cover",Vector3(x1+.06,.003,shaft.z-.09),Vector3(shaft.x-.05,.014,shaft.z+.09),"deck","floor")
 
 ## The foot of the prop's drive shaft, on the chain post's side toward the prop's
 ## line, no nearer the rolling foot than the post is (world).

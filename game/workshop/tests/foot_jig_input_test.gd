@@ -54,10 +54,15 @@ func roll_by_hand(way: float, label: String, stop: String) -> void:
 			expect(not jig.moving and jig.roll_deg==held and jig.roll_stop()=="between",tag+": let go, the foot holds at %.1f degrees"%held)
 		else:
 			expect(int(jig.kit.cues("roll").get("clunk",0))>=1 or int(jig.kit.cues("roll").get("thud",0))>=1,tag+": it lands on its stop")
+			for px in [1.0,3.0]:
+				await nudge(-way*px)
+				expect(jig.roll_stop()==stop and not jig.moving and jig.kit.parts.roll.lamp_state==1,tag+": %d px of mouse back, still held, leaves it on its stop, lamp green (%.2f)"%[px,jig.roll_deg])
 			await pull(way*10.0,6,4)
 			expect(jig.roll_stop()==stop and int(jig.kit.cues("roll").get("clack",0))==clacks+1,tag+": pulled on past the stop, it clacks once")
-			await let_go();await frames(4)
-			expect(not jig.moving and jig.kit.parts.roll.lamp_state==1,tag+": the lamp is green at the stop")
+			await nudge(-way*20.0);await let_go();await frames(20)
+			expect(jig.roll_stop()==stop and not jig.moving and jig.kit.parts.roll.lamp_state==1,tag+": let go with the hand a little back, it stays, lamp green (%.2f)"%jig.roll_deg)
+			for work in ([jig.placement_error("foot","FA-107__001")] if stop=="90" else [jig.kit_error("prop",1),jig.kit_error("toe",0),jig.kit_error("clamps",0)]):
+				expect(not str(work).begins_with("Roll the foot"),tag+": the work there does not ask for the roll again (%s)"%work)
 	expect(jig.roll_stop()==stop and hauls<=5 and quickest<=20.5,label+": %d hauls reach %s degrees at up to %.1f a second, %d marks or more in the frame"%[hauls,stop,quickest,least])
 
 func run() -> void:

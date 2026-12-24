@@ -132,9 +132,12 @@ anything is built), then swap them in, then the full leg build.
 - [ ] **Roll ring and hand chains, to judge in play (2026-12-24).** Built at the foot cradle (Foot
   roll, Core prop) and the leg rig (Foot clamp lift).
   - [ ] Roll the foot over and back by the ring: does the hand feel tied to the foot, and does
-    the view stop where you want it? One haul is 34° for 170 px of mouse.
+    the view stop where you want it? One haul is 34° for 170 px of mouse. Within 3° of a stop it
+    runs home and stays there; it takes a 3° pull (15 px) to leave one.
+  - [ ] Near upright, the far pin rises while you pull down, since it sits past the top of the
+    ring. Is that confusing, or does it read as one ring turning?
   - [ ] Run the core prop up to PREP and down: is S to haul and W to run back clear from the
-    step panel's row?
+    step panel's row? W or S still down from walking up hauls nothing until you press it again.
   - [ ] Lower the foot clamp lift: 3.25 m takes about 3.5 s of hauling. Too long, or right?
   - [ ] The rigs lost their motors to match: the cradle's roll motor and the motor on top of the
     leg rig's portal. Does either look bare?

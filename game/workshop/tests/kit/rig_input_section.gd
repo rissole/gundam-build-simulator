@@ -232,6 +232,12 @@ func pull(degrees: float, steps: int = 24, settle: int = 60, each: Callable = Ca
 		await frames(1)
 		if each.is_valid():each.call()
 
+## A hand that is not quite still: one mouse event of `px` down the screen.
+func nudge(px: float) -> void:
+	var event:=InputEventMouseMotion.new()
+	event.relative=Vector2(0,px)
+	game.automation.send(event);await frames(20)
+
 ## A hand chain in hand hauled (S) or run back (W) for `ticks` frames, then the
 ## key let go: E still holds the chain.
 func haul(code: Key, ticks: int = 30) -> void:

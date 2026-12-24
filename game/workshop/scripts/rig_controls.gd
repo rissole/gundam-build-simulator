@@ -14,12 +14,36 @@ extends Node3D
 ## - "ring": hand pins on a turning yoke, hauled round pin by pin (rig_ring.gd);
 ## - "chain": a hand chain hauled with S and run back with W (rig_chain.gd).
 ##
-## Every type but the wheel, the ring and the chain is hand-follow: your hand is a point in front of
-## your eye at the distance you grabbed from; looking and stepping move it and
-## the handle chases the nearest point on its path at its weight's speed. The
-## kit owns no motion and no `moving` flag: machines move through their own
-## guarded sweeps, and handles are posed from machine state at rest, so save
-## shapes do not change. Machine interface (only what its handle types use):
+## The jog, selector, grab and toggle are hand-follow: your hand is a point in
+## front of your eye at the distance you grabbed from; looking and stepping
+## move it and the handle chases the nearest point on its path at its weight's
+## speed. The kit owns no motion and no `moving` flag: machines move through
+## their own guarded sweeps, and handles are posed from machine state at rest,
+## so save shapes do not change.
+##
+## A type with its own script (OWN) needs only its line there; the kit makes
+## one instance per control (`own`) and calls:
+##   _init(kit, spec, record)   builds it under record.root (fixed) and
+##                              record.grip (what moves, outlined when cued);
+##                              sets record.hand (the node your hand is on)
+##                              and record.lamp (its status lens)
+##   grip_point() -> Vector3    where you aim and grip, world
+##   verb() -> String           the prompt verb
+##   entry() -> Dictionary      extra keys for its control entry: "stands" true
+##                              and W, A, S, D and jump are the control's while
+##                              it is held (desktop_input.standing()); "input"
+##                              "spin" and "drag_target" the kit, and the mouse
+##                              goes to drag() instead of the view
+##   begin(), release()         E takes hold, and lets go
+##   tick(delta)                each tick it is held: asks the machine to move
+##   pose(delta)                every physics tick, held or not: draws it from
+##                              the machine's state
+##   drag(motion)               only with "input" "spin"
+##   swept() -> Array           for the geometry review (tools/geometry_snapshot.gd):
+##                              what it passes through over its range
+## tick() is not called again once grab.spent is set (E still down).
+##
+## Machine interface (only what its handle types use):
 ##   kit_error(id, direction) -> String    interlock refusal; direction 0 = any
 ##   kit_at_end(id, direction) -> bool     an end stop (clack, no toast)
 ##   kit_verb(id) -> String                 optional: the prompt verb, "" for the kit's
@@ -615,7 +639,8 @@ func _begin(id: String) -> void:
 			grab["cursor"] = game.camera.unproject_position(point)
 			if game.get("hud")!=null and game.hud.has_method("show_grip"):game.hud.show_grip(grab.cursor)
 		"selector":machine.kit_select(id,-1)
-		"ring","chain":own[id].begin()
+		_:
+			if own.has(id):own[id].begin()
 
 func _release() -> void:
 	var id := held_id()
@@ -631,7 +656,8 @@ func _release() -> void:
 			machine.kit_goal(id,lv.target)
 			if game.get("hud")!=null and game.hud.has_method("show_grip"):game.hud.show_grip(Vector2(-1,-1))
 		"grab":machine.kit_goal(id,float(machine.kit_value(id)))
-		"ring","chain":own[id].release()
+		_:
+			if own.has(id):own[id].release()
 	grab = {}
 
 ## A refused direction: the handle clacks against its lock and the reason
@@ -925,7 +951,7 @@ func _pose_held(id: String) -> void:
 				var spinner: Vector3 = record.grip.global_transform*Vector3(0,WHEEL_RIM,WHEEL_SPINNER)
 				game.hud.show_grip(game.camera.unproject_position(spinner))
 		"grab":record.arm.position = _path_point(id,float(machine.kit_value(id)))
-		"ring","chain":own[id].pose(get_physics_process_delta_time())
+		_:own[id].pose(get_physics_process_delta_time())
 
 ## A toggle's handle and the clamp arms it drives (the machine's kit_pose),
 ## posed only when its throw changed.
@@ -962,7 +988,7 @@ func _ease_rest(id: String, delta: float) -> void:
 			_wheel_pose(id)
 			record.arm.basis = Basis(Vector3.BACK,-lv.angle)
 		"grab":record.arm.position = _path_point(id,float(machine.kit_value(id)))
-		"ring","chain":own[id].pose(delta)
+		_:own[id].pose(delta)
 
 ## A selector's lever leans out of its notch into the slot (the record's
 ## `lift`, toward the operator) while held or on its way, and seats back

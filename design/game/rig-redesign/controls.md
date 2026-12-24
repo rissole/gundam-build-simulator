@@ -49,11 +49,13 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
 - Speed about 20°/s at most (11.25 before). The Foot roll lever goes.
 - **Built 2026-12-24** (`scripts/rig_ring.gd`): ring at z 2.01 (on the yoke's hub plate), stand
   (15.4, 1.0), 20°/s, called Foot roll. The motor went; the slewing ring keeps its brake box.
+  Within 3° of a stop the foot runs home onto it and stays, held or let go; a 3° pull leaves it.
 
 ### Hand chain: core prop and foot clamp lift
 
 - Two strands at least 0.25 m apart. Hold E on the chain; S hauls hand over hand, W runs it
-  back; the mouse looks freely. Letting go holds the load.
+  back; the mouse looks freely. Letting go holds the load. A key already down when E takes hold
+  does nothing until it is pressed again.
 - **Core prop:** stand (17.1, 5.3); post 0.35 m to one side of the prop's line, chain at about
   x 16.35, so the ring stays in view. It needs a visible shaft and screw jack. Hard stop at the
   pin line. The Core prop lever goes.

@@ -31,7 +31,13 @@ func run() -> void:
 		await let_go();await frames(20)
 		expect(part_way<float(stops.prep) and jig.prop_stop()=="between" and game.model.assemblies.ring.parent!="foot" and absf(jig.prop_y-part_way)<.02,"K04: let go part way, the ring hangs where it is (%.3f m)"%jig.prop_y)
 		driver.key(KEY_W,false);await step_off()
+		# Walked up to with W still down, the chain waits for a fresh press.
+		var hung: float=jig.prop_y
+		driver.key(KEY_W)
 		if await take(jig,"prop","K04 core prop, on down","Haul"):
+			await frames(20)
+			expect(jig.prop_y==hung and not jig.moving,"K04: W already down when E takes hold runs nothing (%.3f m)"%jig.prop_y)
+			driver.key(KEY_W,false);await frames(2)
 			await haul(KEY_W,150)
 			expect(jig.prop_stop()=="pin_line" and is_equal_approx(jig.prop_y,float(stops.pin_line)) and not jig.moving,"K04: W still down, the prop stops hard at the pin line (%.4f m)"%jig.prop_y)
 			expect(game.model.assemblies.ring.parent=="foot" and int(jig.kit.cues("prop").get("clunk",0))>clunks and int(jig.kit.cues("prop").get("thud",0))==thuds+1,"K04: the ring seats in the cheeks with one thud and a clunk (parent %s, clunks %d to %d, thuds %d to %d)"%[game.model.assemblies.ring.parent,clunks,int(jig.kit.cues("prop").get("clunk",0)),thuds,int(jig.kit.cues("prop").get("thud",0))])

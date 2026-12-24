@@ -403,7 +403,8 @@ the foot rig's drawn pieces, at each toe carriage stop. What differs from the ta
 - **Blockout boxes:** the kit table's and the pit's blockout pieces are `"hidden"` in the layout
   (the table's still collides).
 - **Prop drive:** the look draws the shaft down the side of the chain's post (it turns with the
-  chain), the bevel box at its foot and the cover over the shaft from there to the pit nosing.
+  chain), the bevel box at its foot and a flat cover plate in the floor from there to the pit
+  nosing, 14 mm high so you walk over it.
   The post, its head box and the chain wheel are the handle kit's.
 - **Jaw and pad faces are whole black blocks** in yellow holders (the jaws keep their exact
   layout size, which the clearance tests read).

@@ -48,6 +48,8 @@ var speed := 0.0
 var hauled := 0.0
 var key := 0
 var spent := 0
+## The keys already down when the hands took hold, until each is let go.
+var stale: Array = []
 var posed := INF
 var last := 0.0
 
@@ -142,6 +144,8 @@ func grip_point() -> Vector3:
 
 func begin() -> void:
 	held = true;speed = 0.0;hauled = PULL*.35;key = 0;spent = 0
+	# A key you walked up with does not haul until it is pressed again.
+	stale = [KEY_S,KEY_W].filter(_pressed)
 	kit._play(id,"tick")
 
 func release() -> void:
@@ -154,9 +158,12 @@ func _pressed(code: Key) -> bool:
 	var player = kit.game.get("player_controller")
 	return player != null and player.movement_pressed(code)
 
+func _fresh(code: Key) -> bool:return _pressed(code) and not code in stale
+
 func tick(delta: float) -> void:
 	var machine: Node = kit.machine
-	var now := int(_pressed(KEY_S))-int(_pressed(KEY_W))
+	stale = stale.filter(_pressed)
+	var now := int(_fresh(KEY_S))-int(_fresh(KEY_W))
 	# A fresh press may meet a stop, or say why it is refused, again.
 	if now != key:key = now;spent = 0;kit.grab.told = false
 	# Before anything asks about the way on from the stop, whose interlock is

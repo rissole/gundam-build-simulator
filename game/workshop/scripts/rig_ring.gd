@@ -2,7 +2,8 @@ extends RefCounted
 ## The kit's "ring" (rig_controls.gd; rig redesign controls.md, Roll ring): an
 ## arc of hand pins on a turning yoke. Hold E on a pin and pull the mouse: the
 ## load turns with your hand, up to one HAUL either way; let go, the detent
-## holds it, and you catch the next pin. The view follows by a third of the
+## holds it, and you catch the next pin. Within PLAY of a stop the load runs
+## home onto it and stays, held or let go. The view follows by a third of the
 ## pull and stops before the load leaves the frame.
 ## The spec's `mount` is the turning part itself, `at` the back of its hub on
 ## the axis and `basis` faces the operator (+z), so the ring rides the machine.
@@ -21,8 +22,9 @@ const HAUL := 34.0
 ## load and the frame's edge.
 const FOLLOW := 1.0/3.0
 const MARGIN := 4.0
-## How hard the load chases the hand (per second), and the play a locked ring
-## takes up before it clacks.
+## How hard the load chases the hand (per second), and the ring's play
+## (degrees): what a locked ring takes up before it clacks, and how close to a
+## stop the load settles onto it.
 const GAIN := 9.0
 const PLAY := 3.0
 const TICK := 10.0
@@ -36,6 +38,8 @@ var from := 0.0
 var pull := 0.0
 var last := 0.0
 var bumped := false
+## The stop the load runs on to after the hand let go; NAN when none.
+var home := NAN
 
 func _init(owner: Node3D, control_spec: Dictionary, control: Dictionary) -> void:
 	kit = owner;spec = control_spec;record = control;id = str(spec.id)
@@ -73,11 +77,14 @@ func _nearest() -> int:
 	return best
 
 func begin() -> void:
-	pin = _nearest();from = kit.machine.kit_value(id);pull = 0.0;last = from;bumped = false
+	pin = _nearest();from = kit.machine.kit_value(id);pull = 0.0;last = from;bumped = false;home = NAN
 	kit._play(id,"tick")
 
 func release() -> void:
-	if pin >= 0 and absf(last-from) > .5:kit._play(id,"clunk",-8)
+	var value: float = kit.machine.kit_value(id)
+	home = _stop_at(value)
+	if value == home:home = NAN
+	if pin >= 0 and is_nan(home) and absf(last-from) > .5:kit._play(id,"clunk",-8)
 	pin = -1;pull = 0.0
 	kit.machine.kit_rate(id,0.0)
 	_show_grip(Vector2(-1,-1))
@@ -111,27 +118,44 @@ func _follow_view(pixels: float) -> void:
 	else:after = minf(after,maxf(high,before))
 	camera.rotation.x = after
 
+## The stop within the ring's play of `degrees`; NAN when none is.
+func _stop_at(degrees: float) -> float:
+	for stop in spec.range:
+		if absf(degrees-float(stop)) < PLAY:return float(stop)
+	return NAN
+
 func tick(_delta: float) -> void:
 	var machine: Node = kit.machine
 	var value: float = machine.kit_value(id)
-	var limits: Array = spec.range
-	var goal := clampf(from+pull,float(limits[0]),float(limits[1]))
+	var hand := from+pull
+	var goal := clampf(hand,float(spec.range[0]),float(spec.range[1]))
+	var past := hand-goal
+	var stop := _stop_at(goal)
+	if not is_nan(stop):goal = stop
 	# At its stop, a pull through the ring's play clacks, once until it runs back.
-	if goal != from+pull:
-		if value == goal and not bumped and absf(from+pull-goal) >= PLAY-.01:bumped = true;kit._play(id,"clack")
-	elif absf(goal-value) < PLAY/2:bumped = false
-	# At an end it goes all the way to its stop.
-	var ended := goal in [float(limits[0]),float(limits[1])]
-	var direction := int(signf(goal-value)) if absf(goal-value) > (0.0 if ended else .05) else 0
+	if absf(hand-value) < PLAY/2:bumped = false
+	elif value == goal and not bumped and absf(past) >= PLAY-.01:bumped = true;kit._play(id,"clack")
+	var direction := int(signf(goal-value)) if absf(goal-value) > (.05 if is_nan(stop) else 0.0) else 0
 	if direction != 0:
 		var refusal: String = machine.kit_error(id,direction)
 		if not refusal.is_empty():
-			if absf(goal-value) >= PLAY and not bumped:bumped = true;kit._refuse(id,direction,refusal)
+			if absf(hand-value) >= PLAY-.01 and not bumped:bumped = true;kit._refuse(id,direction,refusal)
 			pull = clampf(pull,value-from-PLAY,value-from+PLAY)
-			machine.kit_rate(id,0.0);return
-	# It runs home against its stop instead of easing up to it.
+			direction = 0
+	_run(value,goal,direction,not is_nan(stop))
+
+## Turns the load toward `goal`; onto a stop it runs home instead of easing up to it.
+func _run(value: float, goal: float, direction: int, ended: bool) -> void:
 	var reach := goal+(direction*2.0 if ended else 0.0)
-	machine.kit_rate(id,clampf((reach-value)*GAIN/float(spec.speed),-1.0,1.0) if direction != 0 else 0.0)
+	kit.machine.kit_rate(id,clampf((reach-value)*GAIN/float(spec.speed),-1.0,1.0) if direction != 0 else 0.0)
+
+## Let go within the ring's play of a stop, the load runs on to it, unless
+## something holds it up.
+func _settle(value: float) -> void:
+	var direction := int(signf(home-value))
+	if direction == 0 or absf(home-value) >= PLAY or kit.machine.kit_lamp(id) < 0 or not str(kit.machine.kit_error(id,direction)).is_empty():
+		home = NAN;direction = 0
+	_run(value,home,direction,true)
 
 ## Every physics tick: the detent's clicks follow the load, whoever turns it;
 ## the grip ring stays on the pin in hand.
@@ -139,11 +163,12 @@ func pose(_delta: float) -> void:
 	var value: float = kit.machine.kit_value(id)
 	if value != last:
 		if floori(value/TICK) != floori(last/TICK):kit._play(id,"tick")
-		if value in [float(spec.range[0]),float(spec.range[1])] and pin >= 0:
+		if value in [float(spec.range[0]),float(spec.range[1])] and (pin >= 0 or not is_nan(home)):
 			kit._play(id,"thud");kit._play(id,"clunk",-4)
 			# The hand arrives with it: what it pulls on is the stop.
 			pull = value-from
 		last = value
+	if pin < 0 and not is_nan(home):_settle(value)
 	if pin >= 0:
 		var camera: Camera3D = kit.game.camera
 		var at := _pin(pin)

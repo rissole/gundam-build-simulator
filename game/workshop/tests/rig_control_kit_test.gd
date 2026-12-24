@@ -494,6 +494,11 @@ func pull(degrees: float, rest: int = 100) -> void:
 		game.automation.send(event);await frames(1)
 	await frames(rest)
 
+## Mouse motion of `px` down the screen in one event, then 20 frames.
+func nudge(px: float) -> void:
+	var event := InputEventMouseMotion.new();event.relative = Vector2(0,px)
+	game.automation.send(event);await frames(20)
+
 func ring() -> void:
 	if not await aim("ring"):return
 	expect(game.target.verb=="Haul","ring: the prompt offers Haul")
@@ -530,6 +535,33 @@ func ring() -> void:
 	expect(machine.turned<60,"ring: the free way still turns (%.2f)"%machine.turned)
 	await release()
 	machine.way_locked.ring = 0
+	# Both stops: a hand that is not quite still leaves it there, and let go
+	# just short of one it runs home, unless it is held up.
+	for way in [1,-1]:
+		var stop: float = 90.0 if way>0 else 0.0;var tag := "ring, stop at %d: "%stop
+		machine.turned = stop-way*10.0;await frames(2)
+		if not await aim("ring"):return
+		await press();await pull(way*20.0)
+		for px in [1.0,3.0,10.0]:
+			await nudge(-way*px)
+			expect(machine.turned==stop and machine.turning==0,tag+"%d px back, still held, it stays (%.3f)"%[px,machine.turned])
+		await release();await frames(20)
+		expect(machine.turned==stop and machine.turning==0,tag+"let go after that, it stays (%.3f)"%machine.turned)
+		for locked in [false,true]:
+			machine.turned = stop-way*10.0;await frames(2)
+			if not await aim("ring"):return
+			var landed: int = cue("ring","thud")
+			await press();await pull(way*20.0,0)
+			for k in 60:
+				if absf(machine.turned-stop)<2.5:break
+				await frames(1)
+			if locked:machine.way_locked.ring = way
+			await release()
+			var short: float = absf(machine.turned-stop)
+			await frames(20)
+			if locked:expect(short>0 and absf(machine.turned-stop)>0 and machine.turning==0,tag+"let go %.2f short and held up, it rests there (%.2f)"%[short,machine.turned])
+			else:expect(short>0 and machine.turned==stop and machine.turning==0 and cue("ring","thud")==landed+1,tag+"let go %.2f short, it runs home (%.3f)"%[short,machine.turned])
+			machine.way_locked.ring = 0
 
 # ------------------------------------------------------------------- chain
 func haul(code: Key, ticks: int) -> void:
@@ -574,3 +606,17 @@ func chain() -> void:
 	expect(machine.load<.5,"chain: the free way still runs (%.3f)"%machine.load)
 	await release()
 	machine.way_locked.chain = 0
+	# Walked up to with W down: that press never hauls; S does, and W again once
+	# it was let go.
+	machine.load = .5;await frames(2)
+	if not await aim("chain"):return
+	driver.key(KEY_W);await press();await frames(20)
+	expect(machine.load==.5 and machine.hauling==0 and game.desktop_input.standing(),"chain: W already down when E takes hold runs nothing (%.3f)"%machine.load)
+	await haul(KEY_S,20);await frames(30)
+	var lifted: float = machine.load
+	await frames(10)
+	expect(lifted>.5 and machine.load==lifted and machine.hauling==0,"chain: S hauls past that W, and its release does not wake it (%.3f, %.3f)"%[lifted,machine.load])
+	driver.key(KEY_W,false);await frames(2)
+	await haul(KEY_W,20)
+	expect(machine.load<lifted,"chain: W pressed again runs it back (%.3f)"%machine.load)
+	await release()
