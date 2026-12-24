@@ -80,6 +80,21 @@ A handoff is a **commit hash and a file path**, never a chat summary. Packets li
 - **Merging:** the coordinator merges in batches and runs `stage_sequence_test` once per
   batch, [on GitHub](#tests-on-github). Expensive diagnostics still need the user's request.
 
+### Old rigs are open to change
+
+User, 2026-12-25: "rigs after the leg/waist need to be unmarked accepted (or marked as OK to
+change), the point of this swarm is to update all the old stuff."
+
+- **Open:** every rig, stand, store and control used only after the legs and waist: for the
+  core, chest, backpack, arms, pauldrons and head. Redesign, move, replace or remove them
+  without a separate yes. Any earlier "accepted" on them no longer counts.
+- **Still accepted:** the foot, leg and hip rigs and their controls, and the gantry.
+- **Shared, the heavy module rig:** what it does for later sections is open, including its jaws
+  and inserts. The hip build on it must keep working and feeling the same.
+- The new design still goes on the section's direction page, and the user still plays it rough.
+  Don't keep an old rig only because it exists: each section's rig packet says keep, change or
+  replace, and why.
+
 ### Tests on GitHub
 
 The user chose this on 2026-12-24 so testing no longer queues on this Mac. Pushing a
@@ -307,8 +322,8 @@ next section's direction.
 - **At most three questions at a time,** all on the digest or checkpoint page. Each has
   pictures if it is about look or layout, a recommendation, and what happens if the user
   doesn't answer.
-- **Interrupt only** when work would contradict something the user decided, replace an accepted
-  machine or control, move a workshop zone, or when every department is blocked.
+- **Interrupt only** when work would contradict something the user decided, replace a
+  [still accepted](#old-rigs-are-open-to-change) machine or control, move a workshop zone, or when every department is blocked.
 
 ### If the user doesn't answer
 

@@ -55,7 +55,7 @@ clamps over and squeezes in a single stroke, and Up undoes both. That bends your
 
 ![The two choices](core-choices.svg)
 
-**1. The rig's clamps** (accepted equipment, so this needs your yes). Today they rise 0.25 m and hang over the core, and only
+**1. The rig's clamps** (open to change; the hip build on this rig must keep working and feeling the same). Today they rise 0.25 m and hang over the core, and only
 a crane landing closes them.
 - **A, recommended: they rise, then turn a quarter aside,** like the gantry's hold-down hooks. The core is clear above, and
   Down becomes a hydraulic show. The finished core lifts out past them. Closed, they sit exactly where they do now. Cost: both

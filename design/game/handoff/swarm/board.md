@@ -73,8 +73,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   else unchanged; then the whole core.
 - **M1's leftovers:** `cradle-left.glb` enters with L3 (ring bolts are now LG-H24100__011…022), `service-block.glb` with
   L6a, where LG-255 must lift 0.33 m as it goes on (was 0.26). Refresh the spar in `thruster.blend` before any rebuild.
-- **Core (P2, P1):** use F3 at `6c2a0d58`, not earlier commits. The rig's jaws are accepted equipment: parking
-  them clear while the core is built is the user's choice.
+- **Core (P2, P1):** use F3 at `6c2a0d58`, not earlier commits. The rig's jaws are open to change
+  ([user, 2026-12-25](../../christmas-swarm-plan.md#old-rigs-are-open-to-change)), but the hip build on that rig must keep
+  working and feeling the same. Clamps A or B is still a question on the core page.
 
 ## Next for the coordinator
 
@@ -90,7 +91,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 **Core direction page (checkpoint 1), at most three questions:** the core's build and look, yes or no (say that Down and the
 lock ring each do two things, and that pushing the heart in uses the braces' grab handle; ask if that is the "tow grip" they
-dropped); clamps A turn aside (recommended, changes accepted equipment) or B only rise. The core staying still is my pick, listed; where the parts go (F5: `F5-storage.md` and its three SVGs on `swarm/F5`). For storage, say plainly
+dropped); clamps A turn aside (recommended; rebuilds both arms, no separate yes needed since 2026-12-25) or B only rise. The core staying still is my pick, listed; where the parts go (F5: `F5-storage.md` and its three SVGs on `swarm/F5`). For storage, say plainly
 that B drops the user's 22 December rule "everything present from the start", changes the aisle signs, and stops a part being
 taken off once its aisle has changed (a leg stays on once the chest is on). Tell them too that L1b and L3 add a third shelf
 level to three large bays in aisle 5, whatever they choose.

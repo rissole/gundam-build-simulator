@@ -451,4 +451,5 @@ Per the [strategy review](workshop-organisation-strategy.md), these stay put:
   hangar shell.
 
 Everything else on this list can move. Redesigning an accepted mechanism
-still needs the user's yes.
+still needs the user's yes, except rigs used only after the legs and waist
+([open since 2026-12-25](christmas-swarm-plan.md#old-rigs-are-open-to-change)).
