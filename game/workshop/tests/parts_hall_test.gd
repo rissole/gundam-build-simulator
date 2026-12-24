@@ -480,8 +480,8 @@ func run() -> void:
 	recover_motor()
 	collect_from_shelf("FA-510-A","FA-510__001")
 	collect_from_shelf("HD-110","HD-MASK__001")
-	# The calf's stays from their end bays, solid only while they stand there; the hatch from its shelf.
-	for family in ["LG-482-L","LG-483-L"]:
+	# The calf's stays and outer hatch from their end bays, solid only while they stand there; the inner hatch from its shelf.
+	for family in ["LG-482-L","LG-483-L","LG-460-A"]:
 		collect_from_shelf(family,family+"__001")
 		expect(not game.bins[game.storage.by_family[family]].get_node("Standing").disabled,family+" back in its bay is solid")
 	collect_from_shelf("LG-460-B","LG-460-B__001")

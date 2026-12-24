@@ -117,6 +117,11 @@
    "node": "H-12030__002",
    "frame": "source"
   },
+  "H-12030__A002": {
+   "source": "calf-armour-left",
+   "node": "H-12030__001",
+   "frame": "source"
+  },
   "H-12030__S001": {
    "source": "shin-socket",
    "node": "H-12030__034",
@@ -464,14 +469,29 @@
    "node": "LG-330__002",
    "frame": "source"
   },
+  "LG-410-L__001": {
+   "source": "calf-armour-left",
+   "node": "LG-410-L__001",
+   "frame": "source"
+  },
   "LG-415-L__001": {
    "source": "calf-armour-left",
    "node": "LG-415-L__001",
    "frame": "source"
   },
+  "LG-460-A__001": {
+   "source": "calf-armour-left",
+   "node": "LG-460-A__001",
+   "frame": "source"
+  },
   "LG-460-B__001": {
    "source": "calf-armour-left",
    "node": "LG-460-B__001",
+   "frame": "source"
+  },
+  "LG-461__001": {
+   "source": "calf-armour-left",
+   "node": "LG-461__001",
    "frame": "source"
   },
   "LG-461__002": {
@@ -1484,6 +1504,26 @@
    "node": "S-36140__031",
    "frame": "source"
   },
+  "S-36140__A021": {
+   "source": "calf-armour-left",
+   "node": "S-36140__028",
+   "frame": "source"
+  },
+  "S-36140__A022": {
+   "source": "calf-armour-left",
+   "node": "S-36140__027",
+   "frame": "source"
+  },
+  "S-36140__A023": {
+   "source": "calf-armour-left",
+   "node": "S-36140__026",
+   "frame": "source"
+  },
+  "S-36140__A024": {
+   "source": "calf-armour-left",
+   "node": "S-36140__025",
+   "frame": "source"
+  },
   "W-12__A001": {
    "source": "knee-left",
    "node": "W-12__006",
@@ -1527,6 +1567,11 @@
   "W-12__A009": {
    "source": "calf-armour-left",
    "node": "W-12__012",
+   "frame": "source"
+  },
+  "W-12__A010": {
+   "source": "calf-armour-left",
+   "node": "W-12__011",
    "frame": "source"
   },
   "W-12__S001": {
@@ -2109,6 +2154,26 @@
    "node": "W-36__031",
    "frame": "source"
   },
+  "W-36__A021": {
+   "source": "calf-armour-left",
+   "node": "W-36__028",
+   "frame": "source"
+  },
+  "W-36__A022": {
+   "source": "calf-armour-left",
+   "node": "W-36__027",
+   "frame": "source"
+  },
+  "W-36__A023": {
+   "source": "calf-armour-left",
+   "node": "W-36__026",
+   "frame": "source"
+  },
+  "W-36__A024": {
+   "source": "calf-armour-left",
+   "node": "W-36__025",
+   "frame": "source"
+  },
   "W-36__H017": {
    "source": "hip-frame",
    "node": "W-36__018",
@@ -2186,17 +2251,13 @@
    "frame": "source",
    "slot": "shin",
    "nodes": [
-    "H-12030__001",
     "H-24070__005",
     "H-24070__006",
     "H-24070__007",
     "H-24070__008",
     "LG-400__001",
-    "LG-410-L__001",
     "LG-420__001",
     "LG-430__001",
-    "LG-460-A__001",
-    "LG-461__001",
     "LG-470__001",
     "LG-470__002",
     "S-24090__017",
@@ -2207,15 +2268,10 @@
     "S-36140__022",
     "S-36140__023",
     "S-36140__024",
-    "S-36140__025",
-    "S-36140__026",
-    "S-36140__027",
-    "S-36140__028",
     "S-36140__033",
     "S-36140__034",
     "S-36140__035",
     "S-36140__036",
-    "W-12__011",
     "W-24__045",
     "W-24__046",
     "W-24__047",
@@ -2228,10 +2284,6 @@
     "W-36__022",
     "W-36__023",
     "W-36__024",
-    "W-36__025",
-    "W-36__026",
-    "W-36__027",
-    "W-36__028",
     "W-36__033",
     "W-36__034",
     "W-36__035",

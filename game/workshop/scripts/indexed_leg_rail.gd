@@ -219,11 +219,26 @@ func lower_next() -> String:
 
 func _gallery_error(side: String, stop: int) -> String:
 	# The leaf cuts line up with the struts only with the bogie home on the table.
-	if side==_strongback_gallery() and stop!=0 and not on_table():return "Drive the leg cart back onto the table first."
+	if side==_strongback_gallery() and stop!=0 and not on_table():return _station_first()
 	if stop==2 and (absf(roll_deg-180)>EPS or roll_height_m<_lift_max()-EPS):
-		if not _leg_at_station() or _foot_only():return "Raise the leg and roll it rear up first."
-		return _first("Raise the leg and roll it rear up first.","lift",1) if roll_height_m<_lift_max()-EPS else _first("Roll the leg rear up first.","roll",1)
+		return _raise_first() if roll_height_m<_lift_max()-EPS else _first("Roll the leg rear up first.","roll",1)
 	return ""
+
+## What a walkway waits for before the leg can be raised for it: a leg at the build
+## station with its beam on, held at both ends, then whatever the lift waits for.
+func _raise_first() -> String:
+	if not at_station():return _station_first()
+	if _mounted():return _first("Close the right leg clamps first.","clamps_right",1) if lane=="left" else "Bring a leg to the build station first."
+	if not _spar_fitted():return _beam_first()
+	if _hip_gripping() and not _foot_gripping():return _first("Push the foot clamp in first.","clamp",1)
+	return gripping_refusal() if not _heads_gripping() else _first("Raise the leg and roll it rear up first.","lift",1)
+
+## The next part on the way to the upper-leg beam, which the hip clamp grips.
+func _beam_first() -> String:
+	return game.model.fit_first(game.model.slot_definition(active_assembly,game.model.next_connection(active_assembly,"spar")))
+
+func _station_first() -> String:
+	return _first("Move the table to the build station first.","table",2) if on_table() else _first("Drive the leg cart back onto the table first.","cart",-1)
 
 ## Tailstock strokes: in, away, open. Each runs to its end. The tap runs
 ## tap_stroke(); stages and tests may name the stroke. OPEN stops with the
@@ -267,7 +282,8 @@ func _tail_error(kind: String) -> String:
 			if _leg_at_station() and release!=0:return _close_next()
 			return ""
 		"open":
-			if not engaged_now:return "Push the foot clamp in first."
+			# Carried to its hip, the leg keeps the clamp back: say what pushing it in waits for.
+			if not engaged_now:return "Push the foot clamp in first." if _tail_error("in").is_empty() else _tail_error("in")
 			if not _carrier_bolted():return "Drive the foot rig onto the pallet first."
 			if _leg_at_station() and not _foot_only():return "Take the leg off the station first."
 			return ""
@@ -286,9 +302,9 @@ func _head_error(kind: String) -> String:
 	if kind=="grip":
 		if headstock>=1-EPS:return "Open the hip clamp instead."
 		# The empty hand at the station waits for a leg with its beam.
-		if not _leg_at_station():return "Fit the upper-leg beam first." if at_station() and not _mounted() else "Bring a leg to the build station first."
+		if not _leg_at_station():return _beam_first() if at_station() and not _mounted() else "Bring a leg to the build station first."
 		if not lower_next().is_empty():return lower_next()
-		if not _spar_fitted():return "Fit the upper-leg beam first."
+		if not _spar_fitted():return _beam_first()
 		return ""
 	if headstock<=EPS:return "Close the hip clamp first."
 	if _leg_at_station() and release!=0:return _close_next()
@@ -667,7 +683,7 @@ func command_label(action: String, _task: String = "") -> String:
 	return {"headstock:grip":"turn the wheel clockwise","headstock:park":"turn the wheel back","support:under":"push it in","support:away":"pull it back","support:open":"open it",
 		"carriage:lower":"haul it down with S","carriage:raise":"run it up with W",
 		"lift:up":"run it up with W","lift:down":"haul it down with S","roll:180":"roll it rear up","roll:0":"roll it front up",
-		"table:hip":"move it to the "+_detent_label(_lane_x()),"travel:bay":"ride it to the bay","rise":"raise it","clamps:release":"pull the handle down",
+		"table:hip":"move it to the "+_detent_label(_lane_x()),"travel:bay":"ride it to the bay","rise":"raise it","clamps:release":"pull the handle down" if _mounted() else "push the handle up",
 		"lower":"lower it","travel:home":"ride it to the table","table:build":"move it to the "+_detent_label(float(spec.station_x)),"clamps:grab":"pull the handle down","clamps:grab_right":"pull the handle down",
 		"next_leg":"right","table:park":"push it to the "+_detent_label(_parking_x())}.get(action,"")
 func manual_subject(objective: Dictionary) -> String:
@@ -683,7 +699,7 @@ func manual_subject(objective: Dictionary) -> String:
 	if command=="next_leg":return "Next leg"
 	return {"table:hip":"Table lever","table:build":"Table lever","table:park":"Table lever"}.get(command,"Leg cart")
 func manual_hint(objective: Dictionary) -> String:
-	return {"clamps:release":"after hip retention and both lock pins"}.get(str(objective.get("command","")),"")
+	return "after hip retention and both lock pins" if objective.get("command","")=="clamps:release" and _mounted() else ""
 ## Arrival evidence from coordinates and model ownership only.
 func manual_state() -> Dictionary:
 	var load: Dictionary=game.model.assemblies.get(active_assembly,{})
@@ -790,7 +806,7 @@ func _foot_gripping() -> bool:
 	return tail_latched and absf(tail_quill-float(spec.tailstock.quill.engaged))<=EPS and tail_carriage<=EPS
 ## Gripping/parked refusals name only the clamp still in the wrong state.
 func gripping_refusal() -> String:
-	if not _hip_gripping() and _leg_at_station() and not _spar_fitted():return "Fit the upper-leg beam first."
+	if not _hip_gripping() and _leg_at_station() and not _spar_fitted():return _beam_first()
 	if not _hip_gripping() and not _foot_gripping():return "Close the hip and foot clamps first."
 	return "Close the hip clamp first." if not _hip_gripping() else "Push the foot clamp in first."
 func parked_refusal() -> String:
@@ -866,7 +882,7 @@ func action_error(action: String) -> String:
 		"carriage+","carriage-":
 			# Under a leg built past its foot the fork stays, and the chain raises both.
 			if tail_latched and _leg_at_station() and not _foot_only() and not _heads_gripping():return gripping_refusal()
-			if tail_latched or tail_quill>EPS:return "Open the foot clamp first."
+			if tail_latched or tail_quill>EPS:return _first("Open the foot clamp first.","clamp",-1)
 			if action=="carriage-":
 				if not _leg_at_station():return "Dock the foot first."
 				if not lower_next().is_empty():return lower_next()
@@ -890,12 +906,11 @@ func _clamp_error() -> String:
 		if engaged and release==0:return "" if retention_state()=="complete" else "Fit the hip retention and lock pins first."
 		return ""
 	if not at_station():
-		if _loaded():return _dock_first()
-		return _first("Move the table to the build station first.","table",2) if on_table() else _first("Drive the leg cart back onto the table first.","cart",-1)
+		return _dock_first() if _loaded() else _station_first()
 	if _loaded():
 		if not lower_next().is_empty():return lower_next()
-		# With the hip clamp parked, a carried leg is released only at the hip.
-		if not _heads_gripping():return _dock_first() if headstock<=EPS else gripping_refusal()
+		# A built leg is let go at its hip; one still being built, once both ends are held.
+		if not _heads_gripping():return _dock_first() if headstock<=EPS and game.model.milestone(active_assembly,"structural_ready") else gripping_refusal()
 	return ""
 
 func request(action: String) -> String:
@@ -1374,21 +1389,27 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 		if game.model.assemblies[leg].parent!=receiver:return "Dock the %s first."%leg.replace("_"," ")
 		return "" if on_table() or active_assembly!=leg else "Drive the leg rig out from under the leg first."
 	if not on_table() or moving or (not engaged and active_assembly==leg):return "Bring the leg rig home first."
-	if not at_station() or roll_deg!=0 or roll_height_m!=0:return "Return the leg rig to the build station, unrolled."
+	if not at_station():return _station_first()
+	if not lower_next().is_empty():return lower_next()
 	if active_assembly!=leg:return _first("Close the "+leg.replace("_"," ")+" clamps first.","clamps_"+leg.trim_suffix("_leg"),1)
-	return "" if release==0 else _first("Close the leg clamps first.","clamps_"+lane,1)
+	# The outer calf shell goes on where a leg clamp's nose stands: the hip and foot
+	# clamps hold the leg meanwhile. The inner one goes on either way.
+	var clamps: String=_load_task(uid).get("leg_clamps","closed")
+	var on_heads: bool=release==5 and _heads_gripping()
+	if clamps=="open":return "" if on_heads else _first("Release the leg clamps first.","clamps_"+lane,-1)
+	return "" if release==0 or clamps=="either" and on_heads else _first("Close the leg clamps first.","clamps_"+lane,1)
 
 ## Whether a crane load goes on its leg at the gantry, off the rig.
 func _hung_plate(uid: String) -> bool:
-	for task in _crane().tasks.values():
-		if str(task.get("load_uid",""))==uid and not str(task.get("slot","")).is_empty():return game.model.slot_definition(task.owner,task.slot).get("access_policy","")=="mounted"
-	return false
+	var task: Dictionary=_load_task(uid)
+	return not str(task.get("slot","")).is_empty() and game.model.slot_definition(task.owner,task.slot).get("access_policy","")=="mounted"
 
-## The leg a crane load is built into, from the crane task carrying it.
-func _crane_owner(uid: String) -> String:
+## The crane task carrying a load, and the leg it is built into.
+func _load_task(uid: String) -> Dictionary:
 	for task in _crane().tasks.values():
-		if task.load_uid==uid:return task.owner
-	return ""
+		if str(task.get("load_uid",""))==uid:return task
+	return {}
+func _crane_owner(uid: String) -> String:return str(_load_task(uid).get("owner",""))
 
 ## A crane attached to an installed member holds the engaged rig home.
 func validate_crane(crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:

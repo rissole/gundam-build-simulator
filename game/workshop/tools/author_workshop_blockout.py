@@ -1755,12 +1755,14 @@ def armour_tasks(layout, data, park):
             # the platform, below the load, passes over it. `up_y` is where the crane
             # parks: any higher and its platform hangs in the lower gantry's swing.
             travel, out = 7.1 if "on" in spec else 6.2, spec["approach_out"]
-            task.update(up_y=6.88, source_pose=pose(source,[90,0,0]), receiver_pose=pose(seat,[90,0,0]), approach=dict(axis=[-1,0,0],distance=out),
+            task.update(up_y=6.88, source_pose=pose(source,[90,0,0]), receiver_pose=pose(seat,[90,0,0]), approach=dict(axis=[-1 if out > 0 else 1,0,0],distance=abs(out)),
                 **plan(source,seat,lift=[up(r(travel-source[1]))],approach=[[out,r(travel-seat[1]),0],[out,0,0],[0,0,0]]))
-            ride.update(lamp_offsets=[[.35,-.2,-1.0],[.35,-.2,1.0]])
+            hand = 1 if out > 0 else -1
+            ride.update(lamp_offsets=[[.35*hand,-.2,-1.0],[.35*hand,-.2,1.0]])
             if "side" in spec:
                 task.update(sign=False,rig_clearance=spec["clearance"])
                 ride.update(side=spec["side"],offset=spec["offset"])
+            if "clamps" in spec:task["leg_clamps"] = spec["clamps"]
             if "on" in spec:task["rack_base"] = _on_shelving(layout["workshop"]["parts_hall"],spec)
         layout["crane"]["tasks"][key] = task
         layout["crane"]["ride"]["routes"][key] = ride
