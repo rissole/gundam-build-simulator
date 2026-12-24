@@ -122,33 +122,30 @@ DENSER = 102/120                                                # F3: third deck
 
 
 def staging_shelf():
-    """Columns option C keeps once the crane ride platforms have their landing places."""
-    x0, x1, z0, z1 = SHELF
-    bays = [(z0+.8*i, z0+.8*(i+1)) for i in range(9)]
-    return 2*sum(all(not (x0 < q[1] and q[0] < x1 and a < q[3] and q[2] < b) for q in platforms().values()) for a, b in bays)
+    """Columns option C keeps, face by face, once the crane ride platforms have their landing places."""
+    x0, x1, z0, _ = SHELF; mid = (x0+x1)/2
+    clear = lambda a, b, z: not any(a < q[1] and q[0] < b and z < q[3]-1e-6 and q[2] < z+.8-1e-6 for q in platforms().values())
+    return sum(clear(a, b, z0+.8*i) for a, b in ((x0, mid), (mid, x1)) for i in range(9))
 
 
 def room():
     n, use = need(), f3.hall_use()
-    today = sum(u["free"] for u in use.values())+13             # 13: F3's third decks on today's bays
-    ends = column_ends()
-    foot_hip = [(c, e) for c, e in ends if c["section"][:3] in ("foo", "hip")]
-    early = sum(width(c) for c, e in foot_hip if e <= ORDER.index("hip_armour")); both = sum(width(c) for c, e in foot_hip)
-    limbs = 17; legs = round(DENSER*(n["left_leg"]+n["right_leg"]))
-    print("ROOM  columns, running total in the order the sections get built; need after third decks (F3), +-30%")
-    print("  section     need  today+decks    A    B    C as drawn / clear of the crane")
+    free = sum(u["free"] for u in use.values()); today = free+13          # 13: F3's third level on today's bays
+    out = sum(REPLACED.values()); legs = round(DENSER*(n["left_leg"]+n["right_leg"]))
+    # B, legs: today's free columns, the 24 whose stock goes to the second round, and 4 for the five large places in aisle 5 (now).
+    # B, later: all 126 columns again, beside the legs' own; the need is net of the 24, so the room is too.
+    b_legs, b_later = free+out+4, 126-out+legs
+    c = today+staging_shelf()
+    print("ROOM  columns, running total in the order the sections get built; need with a third level (F3) and +30%")
+    print("  section     need  +30%  today    A    B    C, whose shelf keeps", staging_shelf(), "of 18 columns")
     total = 0
     for s in n:
-        total += n[s]-REPLACED.get(s, 0); t = round(DENSER*total)
-        a = today+63 if s == "head" else today
-        b = today+early if s in ("left_leg", "right_leg") else today+both+limbs+legs
-        print(f"  {s:10} {t:4}  {today:11} {a:5} {b:4} {today+18:6} / {today+staging_shelf()}")
-    print("B  each pair of aisles (42 columns): stock on it after the change, today's density / third decks / third decks +30%")
+        total += n[s]-REPLACED.get(s, 0); t = round(DENSER*total); early = s in ("left_leg", "right_leg")
+        print(f"  {s:10} {t:4} {round(1.3*DENSER*total):5} {today:6} {today+63 if s == 'head' else today:4} {b_legs if early else b_later:4} {c:4}")
+    print("B  each pair of aisles (42 columns): stock on it after the change, today's density / third level / third level +30%")
     for name, parts in (("1-2 after the foot", ("core", "chest")), ("3-4 after the hip and docking", ("left_arm", "right_arm")), ("5-6 after both legs", ("backpack", "head"))):
         k = sum(n[p] for p in parts); print(f"  {name:30} {'+'.join(parts):20} {k:3} / {k*DENSER:.0f} / {k*DENSER*1.3:.0f}")
-    k = n["left_leg"]+n["right_leg"]
-    print(f"  5-6 before that: today's leg stock 17 + the rest of both legs {k*DENSER:.0f} = {17+k*DENSER:.0f}, less 4 for five large places found in aisle 5 (now)")
-    print(f"  shelves today's shoulder, head, chest and backpack stock must leave first: {sum(REPLACED.values())} columns; aisles 1-2 empty at least {sum(width(c) for c, e in ends if c['section'][:4]=='foot' and e<=ORDER.index('left_foot_sole'))} when the foot is done")
+    print(f"  5-6 before that: today's 17 leg columns + {legs} new - 4 = {17+legs-4} in 42; +30%: {17+round(legs*1.3)-4}; free in aisles 1-4: {free-1}")
 
 
 # ------------------------------------------------------------ what fits now
@@ -271,7 +268,8 @@ def svg():
     legs = 17+t("left_leg", "right_leg")-4; spill = max(0, legs-42)
     start = {**today, 4: (u("hip_2", COL["hip"])+[COL["legs"]]*spill, ["Hip"]), 5: ([COL["legs"]]*21, ["Legs"]), 6: ([COL["legs"]]*min(21, legs-21), ["Legs"])}
     pair = lambda k, colour: ([colour]*min(21, k), [colour]*max(0, k-21))
-    ch, ar, bh = pair(t("core", "chest"), COL["chest"]), pair(t("left_arm", "right_arm"), COL["arms"]), pair(t("backpack", "head"), COL["backhead"])
+    ch, ar = pair(t("core", "chest"), COL["chest"]), pair(t("left_arm", "right_arm"), COL["arms"])
+    bh = [COL["backhead"]]*t("backpack"), [COL["old"]]*t("head")
     after = {1: (ch[0], ["Chest", "and core"]), 2: (ch[1], ["Chest"]), 3: (ar[0], ["Arms"]), 4: (ar[1], ["Arms"]), 5: (bh[0], ["Backpack"]), 6: (bh[1], ["Head"])}
     o = []; strip(o, 40, start, "B. Refill: no new shelves. At the start", staging); strip(o, 335, after, "The same shelves once both legs hang (white: room to spare)", staging); save("F5-B.svg", o, 600)
 
