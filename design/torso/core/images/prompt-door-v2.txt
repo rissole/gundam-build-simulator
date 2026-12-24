@@ -1,6 +1,7 @@
-Edit the first image, the finished PRESSURE DOOR sheet, in place at 1536×1024. The second image is the original geometry guide. Make just two local hardware corrections to the right-hand views.
+Edit the first image, the finished 1536×1024 PRESSURE DOOR sheet. The second image is its geometry guide. Make only these small hardware corrections in the two right-hand panels. Preserve the whole OPEN panel exactly.
 
-1. DOCKED, lower right: restore the missing pair of hinge barrels on the LEFT side of the door at nine o'clock. Copy the two short gunmetal knuckles and vertical hinge pin from SHUT directly above, seen straight on, exactly where shown in the guide. They bridge the dark seam just INBOARD of the left hex bolt, one above and one below its height, between the two left steel rods. Keep that left hex bolt visible.
-2. SHUT, upper right: seat a dark hexagonal bolt head inside each of the four existing black circular sockets on the outer ring at 12, 3, 6 and 9 o'clock, just like DOCKED. Keep the existing two hinge barrels on the left.
+In SHUT and DOCKED make the two left hinge joints clear. Keep the two existing short rectangular hinge leaves at nine o'clock, one just above and one just below the left dock bolt. At the outer end of each leaf show a short vertical cylindrical gunmetal hinge barrel with a pin and a fine joint seam, as in OPEN. Two barrels per door. Keep the outline and the gap between them.
 
-Keep the rest of the first image unchanged, especially the entire OPEN panel, door outlines, all eight steel rods and eight guides per closed view, windows, four o'clock lever, pad, all four DOCKED hex bolts, materials, light, framing, every letter and leader. Do not add other parts or text.
+In SHUT fill the empty circular recesses on the thick outer ring at twelve, three and six o'clock with the same dark hexagonal bolt heads as in DOCKED. Make the left head at nine o'clock between the hinges match, too. Four dark dock bolt heads total on the SHUT ring. Keep all four DOCKED heads exactly as they are.
+
+Keep everything else exactly as in the first image, including the eight radial sliding bolts, eight square guides, eight matching amber windows, bare upper face, big steel hex nut, thick hollowed ochre lever and ribbed grip at four o'clock, materials, lighting, framing, page layout, all lettering and leader lines. No extra hardware.

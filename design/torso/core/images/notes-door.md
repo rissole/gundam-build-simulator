@@ -1,7 +1,8 @@
-# Pressure door
-Selected v2 after one correction with the built-in image generator.
-- PASS — SHUT and DOCKED each show eight sliding bolts, eight guides, one lever near four o’clock, two left hinge barrels, four dock bolts and one top pad.
-- PASS — OPEN shows the inner door face hinged at left, a deep round well and one ochre bar across amber glass. No pins or curved light slots in the ring.
-- PASS — Only the heart emits light. The off-white shell, copper coils and machined gunmetal match the approved sheets.
-- PASS — All thirteen labels and captions match the guide.
-Remaining limitation — As in the guide, the top pad partly covers the upper window and the lever overlaps the lower-right bolt.
+Chosen version 2 after one correction with the built-in image_gen tool.
+- PASS — SHUT and DOCKED each show eight sliding bolts and guides, one lever at four o’clock, two left hinge barrels and four dock bolts.
+- PASS — Both faces are clear of pads and lugs. Eight matching amber windows surround each disc.
+- PASS — The lever has a large boss, steel hex nut, thick recessed arm and ribbed grip.
+- PASS — OPEN shows the inner face hinged on the left, a deep round well and one bar across the amber glass. No pins or curved light slots in the ring.
+- PASS — Only the heart emits light. The off-white shell, copper coils and gunmetal match the references.
+- PASS — All labels and view captions match the guide.
+No remaining faults found. As in the guide, the lever partly hides the lower-right bolt, guide and window in both closed views.
