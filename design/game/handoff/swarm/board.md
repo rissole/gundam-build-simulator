@@ -5,18 +5,18 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Packet | Owner | State | Commit | Blocked on |
 | --- | --- | --- | --- | --- |
-| [L1](L1.md) leg rig names the missing part | Integration | accepted, on `swarm/merge-1`, tests running on GitHub | `7e1fa880` | |
+| L1 leg rig names the missing part | Integration | **on main** (batch 1) | `9a8e15c3` | |
 | L1b rest of the calf: A13–A23 | Integration | next | | L2 (hip clamp); a place to see A21–A23 |
-| [F1](F1.md) upper-body interfaces | Build Sequence | accepted, on `swarm/merge-1` | `17e2b77b` | |
+| F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | [F2](F2.md) chest concept sheets | Look | redrawn from scale guides; last check and review | `f358ebef` | |
-| [F3](F3.md) space for torso, arms, pauldrons | Workshop | accepted, on `swarm/merge-1` | see branch | |
-| [F5](F5.md) where the rest of the parts go | Workshop | running | | the user picks an option |
+| F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
+| [F5](F5.md) where the rest of the parts go | Workshop | fixes being rechecked | `0748e9ff` | the user picks an option |
 | [M1](M1.md) leg model repairs | Modelling | models accepted; a worker is putting them in the game (GLBs, arm solids, axle cap screws) | `480c681d` | |
 | [F4](F4.md) which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
 | P1 power core: sheet | Look | next | | P2 |
-| [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | running | | |
-| [L2](L2.md) turning the leg over | Integration | running | | |
+| [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | in review | `3fff3566` | |
+| [L2](L2.md) turning the leg over | Integration | controls work, saves included; first agent handing over, then review and the calf measurements | `edcfb425` | |
 | L3–L9 | Integration | waiting | | L1b, then the plan's order; shelves (F5) |
 
 ## Slots on this Mac
@@ -56,10 +56,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Next for the coordinator
 
-1. Batch 1 is `swarm/merge-1` (worktree `merge-1`): F1, F3 and L1 are on it and it is
-   testing. M1 goes in batch 2 unless accepted first. Run `stage_sequence_test` on it by
-   name, move main when both are green, then remove those worktrees and branches. F3's and F1's documents
-   go to main; their packets are deleted.
+1. Batch 1 is on main (tests and stage sequence green). Batch 2: F4, M1, then L2 and F2 as they are accepted. Keep the local
+   branches `swarm/L1`, `swarm/F1` and `swarm/F3` until L2, F2, P2 and F5 are done: they read them.
 2. F2: if a sheet needs redoing, launch the image run (sandbox on), then a fresh Look lead judges it.
 3. P2 done: write P1 (core sheet, Look), run its images, then publish the core's direction page.
 4. Before the chest build: S1, and a Workshop packet applies F1's list "What the workshop and gantry must
