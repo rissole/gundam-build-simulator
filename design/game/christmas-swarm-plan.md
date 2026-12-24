@@ -70,6 +70,9 @@ A handoff is a **commit hash and a file path**, never a chat summary. Packets li
 | **Placement** | Position and zone, walkway and crane clearances, before and after plan |
 | **Branch report** | `run_review.py` summary, screenshots, player text old → new, the reviewer's verdict |
 
+- **Detail:** the mecha is built from a single nut and bolt wherever possible, with the pitch actuator as
+  the example ([build detail](build-detail.md)). No lead bundles hardware or trims parts to save steps.
+  Build Sequence may create `swarm-subassembly-builder` agents, up to four at once (user, 2026-12-25).
 - **Rigs:** sub-assemblies go on the normal workbench, with no dedicated fixtures. Vary the
   control between steps ([controls](rig-redesign/controls.md)).
 - **Board:** `design/game/handoff/swarm/board.md` in the main checkout, written only by the

@@ -35,6 +35,8 @@ ROUTINE = (
     'leg_save_test',  # The left leg part-built, finished on the rig and docked through the game's own save and load.
     'shin_wiring_input_test',  # The shin's socket, harness, clamps and latches by real aim, clicks and E; refusals, undo and the clamp's drawn latch.
     'calf_armour_input_test',  # The left calf's side stays, inner shell and inner hatch by real input, a half-fastened save, and what holds what.
+    'rear_up_ride_test',  # The engine cradle's trip by hand: the left leg turned rear up, the ride, both walkways climbed and ridden HIGH, its bolts, saves on the hook and half bolted.
+    'rear_up_return_test',  # The way back by hand: both front stays from under the leg, then the leg rolled front up and lowered.
     'leg_armour_input_test',  # One thigh stay by hand and the inner plate by crane, by real input; part-built save.
     'leg_aim_visibility_right_test',  # The same for the right leg on the prepared right foot.
     'hip_cylinder_aim_visibility_test',  # Barrels carried onto the workbenches' long holds by the player; cartridge aims visible and in reach (playtest, 2026-12-22).
@@ -210,6 +212,8 @@ STAGED = {
     'shin_wiring_input_test': 'left_leg_build',
     'leg_armour_input_test': 'left_leg_build',
     'calf_armour_input_test': 'left_leg_build',
+    'rear_up_ride_test': 'left_leg_build',
+    'rear_up_return_test': 'left_leg_build',
     'leg_save_test': 'left_leg_build',
     'leg_armour_gantry_test': 'left_leg_hung',
     'leg_armour_ride_test': 'left_leg_hung',

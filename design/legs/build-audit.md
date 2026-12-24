@@ -6,7 +6,7 @@ played. Audited 2026-12-24 against main at af9653d, from the accepted GLBs in
 Armour comes first because it is being built now; the other stages follow. The
 [turnover](turnover.md) and the [build slices](build-slices.md) have their own pages.
 
-**Totals, 115 steps:** 14 play today (S01 and S13 with stand-in models); 29 have their
+**Totals, 114 steps:** 14 play today (S01 and S13 with stand-in models); 29 have their
 models and need only game work; 4 are on the armour builder's branch; 59 need a model first; 5 need rig work (T01–T04,
 A00); 3 are rig motions that already work (D01–D03).
 
@@ -38,7 +38,7 @@ attachment. *Nothing* = no geometry anywhere.
 | --- | --- | --- |
 | A13, A14 | LG-482-L, LG-483-L; H-24090 ×4, W-24 ×4 | A15, A17: nothing holds the side shells |
 | A21 | LG-480 ×2; H-24090 ×4, W-24 ×4 | A22: nothing holds the front plate |
-| C01, C02, C05 | LG-440, LG-444 ×2; H-36140 ×8, W-36 ×8, H-24090 ×4, W-24 ×4 | A26: nothing holds the shroud |
+| C01, C02, C05 | LG-440, LG-442 (on the cradle), LG-444 ×2; H-36140 ×4, W-36 ×4, H-12040 ×4, W-12 ×4, H-24090 ×4, W-24 ×4 | A26: nothing holds the shroud |
 
 The first [model brief](model-briefs/README.md) covers A13, A14 and A21; the
 second covers the cradle.

@@ -153,7 +153,7 @@ func run() -> void:
 	await refused(rail,"kit:clamps_left","Seat the detachable knee fork with the crane.","mid-build: the left leg clamps release only at the hip")
 
 	# Supplied: the knee fork, the upper-leg beam and the left hip cylinders.
-	for task in ["fork","spar","inner_cheek","inner_shell"]:
+	for task in ["fork","spar","inner_cheek","engine_cradle","inner_shell"]:
 		if not supply_member("left_leg",task):finish("LEG_RIG_INPUT");return
 	if not await outer_shell():finish("LEG_RIG_INPUT");return
 	var cylinders: String=stages.complete("hip_cylinders_a")
@@ -184,7 +184,7 @@ func run() -> void:
 	if not await select(rail,"walkway_l",0,"dock: left walkway lever back to STOW"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"gallery_l":"stow"})
-	if not await ride(1,"dock: leg cart to the bay"):finish("LEG_RIG_INPUT");return
+	if not await drive_cart(1,"dock: leg cart to the bay"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"travel_z":float(rail.spec.bay_z)})
 	await refused(rail,"kit:tower_left","Open the lower gantry first.","at the bay: the tower with the lower gantry shut")
@@ -211,7 +211,7 @@ func run() -> void:
 	if not await press_and_hold("tower_left","release: tower down","Lower","rise_m"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"rise_m":0.0,"tilt_deg":0.0})
-	if not await ride(-1,"release: leg cart to the table"):finish("LEG_RIG_INPUT");return
+	if not await drive_cart(-1,"release: leg cart to the table"):finish("LEG_RIG_INPUT");return
 	await step_off()
 	await supply(rail,{"travel_z":float(rail.spec.home_z)})
 	if not await select(rail,"table",1,"release: table lever to BUILD"):finish("LEG_RIG_INPUT");return

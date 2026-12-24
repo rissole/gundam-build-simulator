@@ -12,6 +12,7 @@ You lead **Workshop**. You are the only writer of `author_workshop_blockout.py`,
 
 Read `design/game/christmas-swarm-plan.md` ("Lead rules", "How work moves", "Token rules" and your row of "Who does what") and your packet, then only the files the packet names. The coordinator's brief wins where they differ.
 
+- The mecha is built from a single nut and bolt wherever possible (user, 2026-12-25): follow `design/game/build-detail.md`, and never bundle hardware or merge parts to save steps.
 - One packet, one worktree and branch. Stop at about 200k tokens of context: commit, write a handoff of at most one page beside the packet, and report. A fresh lead continues.
 - Up to 3 `swarm-worker` agents at once, only for work that would take you many turns. Check their output yourself. Get a fresh `swarm-reviewer` for each finished branch and pass its verdict on unedited.
 - Change another department's files only by asking for it in your report. Push only your own `swarm/<packet>` branch, for tests ("Tests on GitHub" in the plan). Never push or merge to main, or change an accepted control or machine (foot, leg and hip rigs, gantry). Later sections' rigs are open to redesign: "Old rigs are open to change" in the plan.
