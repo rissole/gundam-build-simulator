@@ -12,7 +12,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [F3](F3.md) space for torso, arms, pauldrons | Workshop | accepted, on `swarm/merge-1` | see branch | |
 | [F5](F5.md) where the rest of the parts go | Workshop | running | | the user picks an option |
 | [M1](M1.md) leg model repairs | Modelling | models accepted; a worker is putting them in the game (GLBs, arm solids, axle cap screws) | `480c681d` | |
-| [F4](F4.md) which torso, arm and head stages survive | Integration | running | | |
+| [F4](F4.md) which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
+| S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
 | P1 power core: sheet | Look | next | | P2 |
 | [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | running | | |
 | [L2](L2.md) turning the leg over | Integration | running | | |
@@ -44,6 +45,10 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   playtest checklist and remove "Finish the leg first." from its line 2883.
 - **Chest front ties** bolt at the top to a fixed rail above the cockpit opening (Z 14.88–15.04), and the collar is one
   ring. Used on the sheets; Build Sequence confirms the rail in the chest breakdown.
+- **Core build in the game (F4):** when the prepared core's stand goes, add a gate so the backpack waits for the docked core;
+  today only the waiting core in the crane order holds it back. The core can't start a new game on the rig, because the hip
+  is there. The nose keeps a round solid, or it may jam in the dock. First slice: the nose alone, by hand, with everything
+  else unchanged; then the whole core.
 - **M1's leftovers:** `cradle-left.glb` enters with L3 (ring bolts are now LG-H24100__011…022), `service-block.glb` with
   L6a, where LG-255 must lift 0.33 m as it goes on (was 0.26). Refresh the spar in `thruster.blend` before any rebuild.
 - **Core (P2, P1):** use F3 at `6c2a0d58`, not earlier commits. The rig's jaws are accepted equipment: parking
@@ -57,7 +62,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
    go to main; their packets are deleted.
 2. F2: if a sheet needs redoing, launch the image run (sandbox on), then a fresh Look lead judges it.
 3. P2 done: write P1 (core sheet, Look), run its images, then publish the core's direction page.
-4. F4 running. Before the chest build, a Workshop packet applies F1's list "What the workshop and gantry must
+4. Before the chest build: S1, and a Workshop packet applies F1's list "What the workshop and gantry must
    allow" (chest 5.98 m wide, opening 6.30) and the pauldron stand move from F3; `final-assembly-plan.md` is still old.
 5. L2 done: write L1b from `L1-handoff.md` and L2's measurements of A21–A23.
 
