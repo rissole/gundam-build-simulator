@@ -10,7 +10,7 @@ overall look.
 
 | Sheet | State | Rules |
 | --- | --- | --- |
-| [Assembled](ch01-assembled.jpg) · [guide](ch01-guide-assembled.jpg) | Use | Plate surfaces, intakes, hatch pulls, colour balance |
+| [Assembled](ch01-assembled.jpg) · [guide](ch01-guide-assembled.jpg) | Use | Plate surfaces, intakes, hatch pulls, where the ochre goes |
 | [Armour](ch01-armour.jpg) · [guide](ch01-guide-armour.jpg) | Use | Which plates exist and how they split |
 | [Structure](ch01-structure.jpg) · [guide](ch01-guide-structure.jpg) | Use, two labels corrected | How the frame is rendered; members and joints come from the specification |
 | [Waist options](ch01-waist-options.jpg) | Use | The abdomen choice only |
@@ -29,7 +29,7 @@ Metres; X right, Y forward, Z up.
 | Chest | 4.80 wide at Z14.80, 2.85 deep (Y−1.20..+1.65), 4.32 high (Z11.30..15.62) |
 | Pectoral plates | From \|X\| 0.62 to 2.40; main face Z13.10..15.35, lower facet tucks in to Z12.60 |
 | Sternum hatch | 1.20 × 1.70, Z12.86..14.56, hinged along the top edge, opens 90° up |
-| Intakes | One per pectoral, 0.80 × 1.15, ochre four-sided frame, three upright louvres |
+| Intakes | One per pectoral, 0.82 × 1.20, ochre four-sided frame, three upright louvres |
 | Shoulder bay | Open from Y−1.09 to +1.10, above Z13.25, outside \|X\| 1.70 |
 | Shoulder socket | Ball centre (±2.45, 0, 14.40); a cup opening down, tilted 15° out, on a short straight root from the chest side |
 | Collar | Separate ring 2.10 × 1.70, top Z15.62; a dark deck slopes down to the plate tops |
@@ -81,24 +81,29 @@ narrow below Z12.60 to carry them straight down.
 | | A: stop at Z12.60 | B: turn inward and follow the taper |
 | --- | --- | --- |
 | Look | A 1.35 m slot on each side of the backpack | 2.10 m shows; below Z12.60 about 60% is behind the backpack, all of it by Z11.85 |
-| Cost | Gives up the run to the hip | A tail on each rear side plate, over the frame's rear posts and the backpack latch roots, which would have to move or break the slot |
+| Cost | Gives up the run to the hip | A tail on each rear side plate, over the frame's rear posts, the rear waist-bolt windows and the backpack latch roots. Those would move, or the tail needs gaps |
 
-**Recommended: A.** The approved turnaround has no long strips on its back, and B's extra length
-barely shows.
+**Recommended: A.** The approved turnaround has no long strips on its back. B shows
+0.75 m more, but narrowing behind the backpack, and it covers bolts the player has to reach.
 
 ## Rulings
 
 - **Front rail:** the front ties bolt to a fixed rail across the front above the cockpit opening,
   Z14.88..15.04. The chest breakdown confirms the place and moves the ties' upper ends up to it; the
-  specification stops them at Z14.65.
+  specification stops them at Z14.65. It also has to settle two clashes: the rail overlaps the front
+  lifting-shoe space by 0.06 m in height, and the guide draws the ties at Y1.12..1.20 where the
+  specification has 1.05..1.12.
 - **Collar:** one ring. Its dark deck stays on the body.
 
 ## Known drawing errors
 
 Measured against the guides on 2026-12-24. The plates agree within 2% in FRONT, SIDE and BACK, and the
-cups reach 0.1 m too far out. All labels, dimensions and counts match, except the inset ties below.
+cups reach 0.1 m too far out. Labels, dimensions and counts match, except where listed.
+
+**Every off-white plate** is tanner than approved. The palette value, #D2C8BC, rules.
 
 **Assembled**
+- The upper WAIST BANDS leader ends on the third abdomen segment. It means the dark band behind it.
 - SIDE draws a thick border round the shoulder bay, leaving 1.6 m. The bay is 2.19 m, open at the top.
 - The cup is 1.12 m across in SIDE; it is 0.96 m.
 - The abdomen segments are three blocks with dark gaps; each laps over the one below.
@@ -118,12 +123,16 @@ cups reach 0.1 m too far out. All labels, dimensions and counts match, except th
   crossmember behind it. The run's crossmember label pointed at the rail, so that label now says FRONT
   RAIL and the crossmember is labelled in the inset. Only those labels were edited.
 - The inset shows three diagonals. There are two ties; take them from the main view.
-- The waist band is a fifth too wide, its side windows are missing, and the flange overhangs it. The
+- The waist band is 15 to 20% too wide, its side windows are missing, and the flange overhangs it. The
   flange is narrower than the band, and the spine stands on its own feet outside it.
 - The four bolts on each shoulder root's face are invented; the root bolts go in from behind.
+- The 4900 dimension runs between the cup centres. The right one is hidden, so it looks like the rail's
+  width; the rail is 3.34 m.
 - The dashed cockpit box is faint on the left.
 
 **Waist options**
+- The segments are drawn 17 to 28% too narrow: 1.6 m at the top and 0.9 m at the bottom, against 1.90 and
+  1.30. Both options will show less dark waist than the picture.
 - The gap between the bands is drawn about 0.03 m high; it is 0.16 m at the front.
 - The lower band is drawn taller than the upper one; it is shorter (0.30 against 0.39).
 - The yaw-lock window in the lower band is missing. B's plate would cover it.

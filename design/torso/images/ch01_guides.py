@@ -366,7 +366,7 @@ def page_assembled():
     g.label((36, 790), "PECTORAL\nPLATE", [pt(hero, 1.5, 1.6, 13.3)])
     g.label((618, 585), "STERNUM\nHATCH", [pt(hero, -.2, 1.65, 13.4)])
     g.label((590, 710), "ABDOMEN\nSEGMENTS", [pt(hero, -.4, 1.05, z) for z in (11.9, 11.5, 11.1)])
-    g.label((590, 805), "WAIST\nBANDS", [pt(hero, -.8, .8, z) for z in (11.05, 10.55)])
+    g.label((590, 805), "WAIST\nBANDS", [pt(hero, -.95, .8, z) for z in (11.05, 10.55)])
     g.label((1462, 905), "BACKPACK", [pt(bv, -.7, -2, 12.6)], anchor="ma")
     g.text((36, 975), "DIMENSIONS IN mm", 18)
     g.save("ch01-guide-assembled.jpg")
@@ -460,22 +460,24 @@ def page_vents():
 
 
 def clean(im, upright):
-    """Fill blue leaders from the nearest clean pixel up or down, or sideways in the `upright` columns."""
+    """Fill blue leaders from the clean pixels up and down, or sideways in the `upright` columns."""
     px = im.load()
     blue = {(x + a, y + b) for x in range(im.width) for y in range(im.height) if px[x, y][2] - px[x, y][0] > 12
-            for a in (-1, 0, 1) for b in (-1, 0, 1)}
+            for a in (-1, 0, 1) for b in (-1, 0, 1) if 0 <= x + a < im.width and 0 <= y + b < im.height}
     fill = {}
     for x, y in blue:
-        side = any(a <= x <= b for a, b in upright)
-        for n in range(1, 40):
-            q = [(x + k * n, y) if side else (x, y + k * n) for k in (-1, 1)]
-            q = [c for c in q if c not in blue and 0 <= c[0] < im.width and 0 <= c[1] < im.height]
-            if q:
-                fill[x, y] = px[q[0]]
-                break
+        dx, dy = (1, 0) if any(a <= x <= b for a, b in upright) else (0, 1)
+        ends = []
+        for k in (-1, 1):
+            n = next((n for n in range(1, 40) if (x + k * n * dx, y + k * n * dy) not in blue), 40)
+            q = (x + k * n * dx, y + k * n * dy)
+            if 0 <= q[0] < im.width and 0 <= q[1] < im.height:
+                ends.append((n, px[q]))
+        (n, p), (m, q) = min(ends), max(ends)
+        same = max(abs(a - b) for a, b in zip(p, q)) < 60       # blend within a surface, keep the edge between two
+        fill[x, y] = tuple(round((a * m + b * n) / (n + m)) for a, b in zip(p, q)) if same else p
     for (x, y), c in fill.items():
-        if 0 <= x < im.width and 0 <= y < im.height:
-            px[x, y] = c
+        px[x, y] = c
 
 
 def page_side():
@@ -494,6 +496,11 @@ def page_side():
         part = part.crop(crop)
         if blank:
             clean(part, ((66, 72), (252, 260)))
+            px = part.load()
+            for y in range(2, 19):                          # the label dot hid the collar's rear corner: mirror the front one
+                for x in range(91, 109):
+                    px[x, y] = px[303 - x, y]
+            ImageDraw.Draw(part).line((40, 289, 70, 289), fill=(40, 36, 32))   # backpack foot, under a leader
         at = (left, round(130 - (top - crop[1]) * k))
         im.paste(part.resize((round(part.width * k), round(part.height * k)), Image.LANCZOS), at)
         x0, x1 = [left + (x - crop[0]) * k for x in (back, front)]
