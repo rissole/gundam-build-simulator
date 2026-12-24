@@ -188,13 +188,16 @@ the" Outer thigh plate, Inner rear thigh plate and Outer rear thigh plate (Crane
 LG-210-L / LG-225-L / LG-220-L from its stand onto the outer / inner rear / outer
 rear stay.); the same names for the parts, plus LG-270-L and LG-271-L rear stays;
 places "Outer thigh plate stand", "Inner rear plate stand", "Outer rear plate
-stand"; refusals "Dock the left leg and fit its hip pins first.", "Drive the leg
+stand"; refusals "Finish docking the left leg first.", "Drive the leg
 rig out from under the leg first.", "Remove the ‹part› first." Old → new: aisle "Head" (HD) →
 "Pauldrons & head" (PD · HD); "Limbs & torso" loses the PD code.
 - Refusals, old → new: "Remove the outer rear thigh plate first." (raising the leg
   tower, or pulling a hip pin, once a crane plate is on) → "Carry on with the build:
   the outer rear thigh plate can't come off." The same line replaces "Reacquire an
   authorized support before removing this component.", naming the part.
+- Refusal on the parts that go on at the gantry, old → new: "Dock the left leg and
+  fit its hip pins first." → "Finish docking the left leg first." (six-word limit;
+  docking also includes the hip ring, stop cage and cylinders).
 
 ## Crane controls beside you — 2026-12-24
 

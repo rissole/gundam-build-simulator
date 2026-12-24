@@ -292,7 +292,7 @@ def document():
             for other in slots:
                 if other.split("/")[0] == sid:
                     # Its own draw group: the plates bolted at the rig are finished long before.
-                    slots[other].update(access_policy="mounted", merge_group=plate["group"] + "_docked", requires_state=json.loads(json.dumps(hung)), state_refusal="Dock the left leg and fit its hip pins first.")
+                    slots[other].update(access_policy="mounted", merge_group=plate["group"] + "_docked", requires_state=json.loads(json.dumps(hung)), state_refusal="Finish docking the left leg first.")
         if crane:  # like the leg's other crane members, unbolted only with the crane on it
             for other in slots:
                 if other.startswith(sid + "/"):

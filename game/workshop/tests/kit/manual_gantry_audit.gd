@@ -5,7 +5,9 @@ const Objectives=preload("res://scripts/manual_objectives.gd")
 const Progress=preload("res://scripts/manual_progress.gd")
 const Fronts=preload("res://tests/kit/manual_fronts.gd")
 const Layout=preload("res://scripts/hangar_layout.gd")
-const CROSSINGS=["pelvis","chest","core","backpack","left_arm","right_arm","left_pauldron","right_pauldron","head_baseplate","head_left","head_right","head_top","head_crown"]
+## Every load whose lane passes the upper leaves: the robot's modules, and the thigh
+## plates that go on the docked left leg at the gantry.
+const CROSSINGS=["outer_cheek","rear_inner_plate","rear_outer_plate","pelvis","chest","core","backpack","left_arm","right_arm","left_pauldron","right_pauldron","head_baseplate","head_left","head_right","head_top","head_crown"]
 class Crane extends "res://scripts/service_crane.gd":
 	func _refresh() -> void:pass
 	func _guide() -> CraneParticipant:return null # No live receiver motion in a manual fixture.
@@ -128,8 +130,10 @@ static func sequence(h, game, crane, front, owner: String, authored: Dictionary,
 		if o.get("machine",o.get("via",{}).get("machine","")) in ["service_crane","workshop_access"]:page.objectives.append(o.duplicate(true))
 	var delivery=page.objectives.any(func(o):return o.get("command") in ["pickup","ride_pickup"])
 	var spec: Dictionary=crane.tasks[task]
-	var load: Dictionary=game.model.assemblies[spec.load_uid]
-	load.parent="";load.parent_slot="";load.location="support:"+str(spec.source_support if delivery else spec.get("receiver_support","crane_rigging"))
+	# A load is an assembly, or a single part (the thigh plates).
+	var load: Dictionary=crane._record(game.model,spec.load_uid)
+	if game.model.assemblies.has(spec.load_uid):load.parent="";load.parent_slot=""
+	load.location="support:"+str(spec.source_support if delivery else spec.get("receiver_support","crane_rigging"))
 	if not str(spec.slot).is_empty():game.model.assemblies[spec.owner].slots[spec.slot]="" if delivery else spec.load_uid
 	crane.station="park" if delivery else "receiver";crane.raised=delivery;crane.motion=""
 	connectors(crane,not delivery)
