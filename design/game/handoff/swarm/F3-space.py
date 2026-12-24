@@ -235,7 +235,7 @@ def arm(state, side):
 
 
 # Proposed stand centres for the larger pauldrons (section 2).
-PAULDRON_AFTER = dict(left=(-5.5, 5.7), right=(-8.8, 6.2))
+PAULDRON_AFTER = dict(left=(-4.55, 5.55), right=(-10.35, 7.35))      # from stands()
 
 
 def solids(skip):
@@ -354,9 +354,14 @@ def needs():
     print(f"  total {total}, less {replaced} replaced prototype columns = {total-replaced}; free now {free}")
     share = 2*sum(use[a]["large"] for a in ("hip_1", "hip_2"))/hip      # large bays' share of the hip's columns
     net = total-replaced
-    thin = round(net*(1-share/3))
-    print(f"  a third deck: {bays} more large parts on today's {bays} bays = {bays} columns; the new stock then needs {thin}, not {net} ({100*share:.0f}% of it large)")
-    for n in (0, 2, 3): print(f"  third decks and {n} new aisles of {AISLE_COLUMNS}: room for {free+bays+n*AISLE_COLUMNS} against {thin}")
+    # A third deck 1.95 m up leaves 0.76 m over the second. 16 of today's 32 bays keep a taller part
+    # there on purpose (sizes from the GLBs; 7 of the other 16 are half empty or have no model), so
+    # at most half take one: 2.5 large parts a bay on average, for today's bays and the new stock.
+    third = bays//2
+    thin = round(net*(1-share*.2))
+    gain = round(third*2/2.5)
+    print(f"  third deck on {third} of {bays} bays: {third} more large parts, worth {gain} columns; the new stock then needs {thin}, not {net} ({100*share:.0f}% of it large); +-30%: {thin*.7:.0f}..{thin*1.3:.0f}")
+    for n in (0, 2, 3): print(f"  third decks and {n} new aisles of {AISLE_COLUMNS}: room for {free+gain+n*AISLE_COLUMNS} against {thin}")
     return total-replaced
 
 
@@ -401,7 +406,7 @@ def svg():
     for n, q in enumerate(HALL["sections"]): text(q["cx"], -1.3, str(q["n"]), "#444", "middle")
     b = PAULDRON["after"][0]
     for x, z in PAULDRON_AFTER.values(): box((x+b[0], x+b[1], z+b[4], z+b[5]), "#bfe5c6", "#1e6b34", w=2)
-    text(-11.2, 7.7, "pauldrons, new size and place", "#1e6b34")
+    text(-11.2, 4.3, "pauldrons, new size and place", "#1e6b34")
     for n in range(3):
         a = 12.8+n*4.05; box((a, a+2.85, -8.25, -1.05), "none", "#2458c5", "8 5", 3); text(a+1.4, -4.6, "aisle %d" % (7+n), "#2458c5", "middle")
     c = W["chest_storage"]["position"]
@@ -412,8 +417,72 @@ def svg():
     (HERE / "F3-space.svg").write_text("\n".join(o)+"\n")
 
 
+# ---------------------------------------- pauldron stands with their platforms
+def stand_gaps(left, right, state="after"):
+    """Smallest gap to: other equipment, each other, spawn square, and for the ride platforms
+    (1.5 m square, hung outboard of each load) the other pauldron and the other equipment."""
+    b = PAULDRON[state][0]
+    load = {k: (x+b[0], x+b[1], z+b[4], z+b[5]) for k, (x, z) in (("left", left), ("right", right))}
+    T, R = LAYOUT["crane"]["tasks"], LAYOUT["crane"]["ride"]["routes"]
+    deck = {}
+    for k, (x, z) in (("left", left), ("right", right)):
+        pts = T[k+"_pauldron"]["magnetic_points"].values()
+        c = x+sum(q[0] for q in pts)/2+R[k+"_pauldron"]["side"][0]*R[k+"_pauldron"]["offset"]
+        deck[k] = (c-.75, c+.75, z-.75, z+.75)
+    others = [q for uid, u in UNITS.items() if uid != "pauldron_stores" for q in u.rects]
+    others.append(tuple(W["orientation"]["balcony"]["deck"]))
+    near = lambda a: min(zones.gap(a, q) for q in others)
+    spawn = zones.KEEP_CLEAR["hangar_spawn"]
+    return dict(equipment=min(near(q) for q in load.values()), each_other=zones.gap(*load.values()), spawn=min(zones.gap(q, spawn) for q in load.values()),
+                platform_to_load=min(zones.gap(deck["left"], load["right"]), zones.gap(deck["right"], load["left"])), platform_to_equipment=min(near(q) for q in deck.values()))
+
+
+def stands():
+    today = [(s["x"], s["z"]) for s in HALL["stands"]]
+    fmt = lambda g: ", ".join(f"{k} {v:.2f}" for k, v in g.items())
+    print("PAULDRON STANDS with ride platforms")
+    print("  today:       ", fmt(stand_gaps(*today, "before")))
+    print("  bigger only: ", fmt(stand_gaps(*today)))
+    x0, x1, z0, z1 = zones.ZONES["stores"]["rects"][0]
+    spots = [(round(x0+.85+.2*i, 2), round(z0+.95+.2*j, 2)) for i in range(33) for j in range(64)]
+    spots = [q for q in spots+today if q[0]+.835 <= x1 and q[1]+.95 <= z1]
+    far, good = (99, 99), {}
+    for k in (0, 1):          # first each stand on its own, then the pairs, nearest to today's places first
+        single = []
+        for q in spots:
+            g = stand_gaps(*((q, far) if k == 0 else (far, q)))
+            if g["equipment"] >= .75 and g["spawn"] > 0 and g["platform_to_equipment"] >= .20: single.append((math.dist(q, today[k]), q))
+        good[k] = sorted(single)
+    best_move = None
+    for m, a in good[0]:
+        for n, b in good[1]:
+            if best_move and m+n >= best_move[0]: break
+            g = stand_gaps(a, b)
+            if g["each_other"] >= .75 and g["platform_to_load"] >= .40: best_move = (m+n, a, b, g)
+    print("  smallest move that clears:", best_move and (best_move[1], best_move[2], fmt(best_move[3])))
+
+
+def big_parts():
+    """Leg parts too big for a shelf: floor lying flat and standing on edge with 0.75 m to walk past."""
+    sizes = glb_sizes()
+    fams = [f for c, _ in leg_remaining(sizes).values() for f in c.get("floor", [])]
+    flat = sum(sizes[f][0][0]*sizes[f][0][1] for f in fams)
+    edge = sum(sizes[f][0][0]*sizes[f][0][2] for f in fams)
+    print("BIG PARTS  leg: %d parts, %.0f m2 lying flat, %.0f m2 standing on edge" % (len(fams), flat, edge))
+    # Estimate for the rest: the same share of each envelope's outer surface as the leg's (1.5 x 1.5 x 8.2 m).
+    skin = lambda a, b, c: 2*(a*b+b*c+a*c)
+    rate = edge/skin(1.5, 1.5, 8.2)
+    est = dict(chest=skin(4.80, 2.85, 4.32), backpack=skin(2.4, 1.0, 2.8), arms=2*(skin(1.25, 1.25, 5.5)+skin(1.67, 1.90, 2.20)), head=skin(2, 1.8, 2))
+    est = {k: rate*v for k, v in est.items()}
+    est["right leg"] = edge
+    print("  estimate on edge:", ", ".join(f"{k} {v:.0f}" for k, v in est.items()), "; all with the left leg %.0f m2" % (edge+sum(est.values())))
+    for z in ("stores", "assembly_stores", "structural_stock", "staging"):
+        area = sum((q[1]-q[0])*(q[3]-q[2]) for q in zones.ZONES[z]["rects"])
+        print("  zone %-17s %4.0f m2" % (z, area))
+
+
 if __name__ == "__main__":
     todo = sys.argv[1:] or ["all"]
-    for name in ("core", "hall", "routes", "frees", "svg"):
+    for name in ("core", "hall", "routes", "stands", "frees", "big_parts", "svg"):
         if (name in todo or "all" in todo) and name in globals():
             globals()[name]()
