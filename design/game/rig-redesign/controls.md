@@ -36,7 +36,12 @@ rig. I'm not super happy with these leg controls."
 - **Kick latch:** dropped. A control must stand close to what it moves and take little floor.
 - **Leg clamps:** the handle goes behind the leg rig, attached to its upright part, not on a
   post of its own. Which upright, and its reach at the station and in the bay: not measured.
-- **Leg controls as a set are not approved.** Agree a revised set before building any of it.
+- **The leg cart's ride board stays:** "The leg cart ride felt ok because you move with it, while the
+  foot ride you moved forward but the epic part is the hydralic rising, so it didnt feel related,
+  and riding vertically doesnt make sense". "Not super happy" covers only the points above.
+- **Rule:** what the player does must match the motion that matters. Ride only what travels along
+  the floor, and never vertically. Where the show is a hydraulic rise, press a button and watch.
+- Show the revised foot rig, clamp beams and leg clamp handle before building them.
 - **Not mentioned, so not agreed:** the foot rig's ring segment, the clatter bar on the shin
   cable clamps, and the ram on both knees.
 
