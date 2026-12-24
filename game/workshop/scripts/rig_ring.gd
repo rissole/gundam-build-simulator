@@ -51,7 +51,8 @@ var home := NAN
 func _init(owner: Node3D, control_spec: Dictionary, control: Dictionary) -> void:
 	kit = owner;spec = control_spec;record = control;id = str(spec.id)
 	model = str(spec.get("model","roll_ring"))
-	RigKit.add(record.root,model,MODELS[model].body).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	# Under the grip with its pins: a cue lights the whole ring.
+	RigKit.add(record.grip,model,MODELS[model].body).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	RigKit.add(record.grip,model,"Pins")
 	var hand := Node3D.new();hand.name = "Hand";record.grip.add_child(hand)
 	hand.transform = RigKit.at(model,HANDS[1]);record["hand"] = hand

@@ -54,6 +54,12 @@ func manual_control_actions(objective: Dictionary) -> Array:
 ## control while it is shown.
 func manual_target(_objective: Dictionary) -> Variant:return null
 
+## Shows this machine's ghost target for the tracked objective, or none when it
+## is another machine's. The guidance (manual_control_guidance.gd) calls it on
+## every machine each time it picks the objective, so no machine has to be built
+## after it to follow it.
+func refresh_ghost() -> void:pass
+
 ## A machine whose ghost stands far from its control (a rig driven from a
 ## lever or console) shows the ghost only once the player has found a cued
 ## control: until then manual_target returns null and the marker points at the

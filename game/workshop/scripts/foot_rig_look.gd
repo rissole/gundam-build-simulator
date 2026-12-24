@@ -527,6 +527,22 @@ func ride_table(table_x: float) -> void:
 ## Follow the mechanism: `frame` is the support's frame (the cradle's
 ## transform), `sink` how far the pit lift is down.
 func pose(frame: Transform3D, sink: float) -> void:
+	var at := places(frame,sink)
+	var axis: Vector3 = frame*bearing
+	cradle_look.position = frame.basis.inverse()*Vector3(0,at.lifted,0)
+	deck.position = at.deck;bogie.position = at.bogie;out = at.out
+	for k in stages.size():stages[k].position = at.stages[k]
+	# The tilt cylinder aims its rod at the crank pin and takes up the length.
+	var tilt := _tilt_reach(frame,at.lifted,tilt_root.global_position)
+	tilt_barrel.rotation.x = tilt.x
+	tilt_rod.position.z = tilt.y
+	_pose_chain(axis.z+float(CHAIN.tow),sink)
+
+## Where the moving groups stand with the cradle at `frame`: {deck, bogie,
+## stages, lifted: how far the drawn cradle rides above the solids, out: how
+## many mast stages are fully out}. Moves nothing: the manual's ghost asks for
+## the rig at its next stop.
+func places(frame: Transform3D, sink: float) -> Dictionary:
 	var axis: Vector3 = frame*bearing
 	# The drawn trunnion's height over the rails' floor. The mechanism holds the
 	# support lower than the structure can follow at home (withdrawn low at
@@ -538,19 +554,33 @@ func pose(frame: Transform3D, sink: float) -> void:
 		_turned = frame.basis;_deepest = 0.0
 		for corner in cradle_reach:_deepest = maxf(_deepest,-(frame.basis*corner).y)
 	var height: float = maxf(maxf(axis.y+sink,axis_low),float(PLATE.top)+_deepest)
-	var lifted: float = height-(axis.y+sink)
-	cradle_look.position = frame.basis.inverse()*Vector3(0,lifted,0)
-	deck.position = Vector3(0,-sink,0)
-	bogie.position = Vector3(axis.x,-sink,axis.z)
 	var rise: float = height-axis_low
-	out = 0
+	var result := {"lifted":height-(axis.y+sink),"deck":Vector3(0,-sink,0),"bogie":Vector3(axis.x,-sink,axis.z),"stages":[],"out":0}
 	for k in stages.size():
 		var stop: float = stroke*float(STAGES[k].share)
-		if k < stages.size()-1 and rise > stop-.002:out += 1
-		stages[k].position = Vector3(axis.x,-sink+float(STAGES[k].top)+(rise if k == stages.size()-1 else minf(rise,stop)),axis.z)
-	# The tilt cylinder aims its rod at the crank pin and takes up the length.
-	var reach: Vector3 = frame*crank+Vector3(0,lifted,0)-tilt_root.global_position
-	var scale: float = TILT.scale
-	tilt_barrel.rotation.x = atan2(reach.y,-reach.z)
-	tilt_rod.position.z = -clampf(Vector2(reach.y,reach.z).length()/scale,.66,.91)
-	_pose_chain(axis.z+float(CHAIN.tow),sink)
+		if k < stages.size()-1 and rise > stop-.002:result.out += 1
+		result.stages.append(Vector3(axis.x,-sink+float(STAGES[k].top)+(rise if k == stages.size()-1 else minf(rise,stop)),axis.z))
+	return result
+
+## How the tilt cylinder reaches the crank pin from its root at `root`: its
+## barrel's turn, and its rod's place along the barrel.
+func _tilt_reach(frame: Transform3D, lifted: float, root: Vector3) -> Vector2:
+	var reach: Vector3 = frame*crank+Vector3(0,lifted,0)-root
+	return Vector2(atan2(reach.y,-reach.z),-clampf(Vector2(reach.y,reach.z).length()/float(TILT.scale),.66,.91))
+
+## The whole rig as it will stand with its cradle at `frame`, out of its pit, for
+## rig_target.gd show_parts: the cradle with its ring, the bogie, the mast and
+## the tilt cylinder. It rolls about a metre in a tip too, so no row ghosts the
+## cradle without it. `with_deck` adds the pit's lift deck.
+func ghost_parts(frame: Transform3D, with_deck: bool) -> Array:
+	var at := places(frame,0.0)
+	var world: Transform3D = rig.global_transform
+	var parts: Array = [{"node":cradle_look,"pose":Transform3D(Basis.IDENTITY,Vector3(0,at.lifted,0))*frame},{"node":bogie,"pose":world.translated_local(at.bogie)}]
+	for k in stages.size():parts.append({"node":stages[k],"pose":world.translated_local(at.stages[k]),"without":tilt_root})
+	var root: Transform3D = parts[-1].pose*tilt_root.transform
+	var tilt := _tilt_reach(frame,at.lifted,root.origin)
+	var barrel: Transform3D = root*Transform3D(Basis(Vector3.RIGHT,tilt.x),tilt_barrel.position)
+	parts.append({"node":tilt_barrel,"pose":barrel,"without":tilt_rod})
+	parts.append({"node":tilt_rod,"pose":barrel*Transform3D(tilt_rod.basis,Vector3(tilt_rod.position.x,tilt_rod.position.y,tilt.y))})
+	if with_deck:parts.append({"node":deck,"pose":world.translated_local(at.deck)})
+	return parts

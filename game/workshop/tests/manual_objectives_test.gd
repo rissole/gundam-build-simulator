@@ -392,6 +392,8 @@ func run() -> void:
 	for step in definitions.pelvis.manual:
 		if str(step.title)=="Mount hip cylinder 1":cylinders.append(step)
 		if str(step.title)=="Release the leg rig":releases.append(step)
+	var fitted := Objectives.text(game,"pelvis",cylinders[0].objectives[0])
+	expect(fitted=="Fit the hip cylinder","a build's fit row names it, got "+fitted)
 	var cylinder_text := Objectives.text(game,"pelvis",cylinders[0].objectives[2])
 	expect(cylinder_text=="Hip cylinder 1: Insert lock pin","cylinder lock text, got "+cylinder_text)
 	expect(str(cylinders[1].objectives[2].command)=="lock:right_hip_1","right cylinder lock, got "+str(cylinders[1].objectives[2].command))

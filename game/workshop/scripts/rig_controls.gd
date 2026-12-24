@@ -228,15 +228,16 @@ func _floor(spec: Dictionary) -> float:
 	return (spec.mount as Node3D).global_position.y if spec.get("stand_on_mount",false) else 0.0
 
 ## A kit lever drawn to the machine's own length: the model's `Lever` (ball
-## and shaft) under `parent`, stretched along the shaft to end in the knob;
-## its `Knob`, the part you hold and the only part a cue lights, under the
-## grip at the spec's `length` from the pivot.
-func _lever(spec: Dictionary, record: Dictionary, model: String, parent: Node3D) -> void:
+## and shaft) stretched along the shaft to end in the knob, and its `Knob`, the
+## part you hold, at the spec's `length` from the pivot. Both are under the
+## grip: a cue lights the whole lever, as a 5 cm knob alone was lost on a post
+## (playtest 2026-12-24).
+func _lever(spec: Dictionary, record: Dictionary, model: String) -> void:
 	var length: float = spec.length
 	var hand: float = (RigKit.at(model,"Lever").affine_inverse()*RigKit.at(model,"Hand")).origin.y
 	var top: float = RigKit.mesh(model,"Lever").get_aabb().end.y
-	RigKit.add(parent,model,"Lever",Transform3D(Basis.from_scale(Vector3(1,(length-(hand-top))/top,1)),Vector3.ZERO))
 	record.grip.position = Vector3(0,length,0)
+	RigKit.add(record.grip,model,"Lever",Transform3D(Basis.from_scale(Vector3(1,(length-(hand-top))/top,1)),Vector3(0,-length,0)))
 	_mark_hand(record,RigKit.add(record.grip,model,"Knob"),model,"Knob")
 
 ## Marks where the kit model's `Hand` falls on `part` (its node `node`, just
@@ -288,7 +289,7 @@ func _build_jog(spec: Dictionary, record: Dictionary) -> void:
 	fixed.mesh(RigKit.mesh(model,node),face)
 	fixed.commit(holder,node)
 	_lens(spec,record,root,model,"Lamp",face)
-	_lever(spec,record,"jog_lever_top",record.arm)
+	_lever(spec,record,"jog_lever_top")
 
 ## A gated selector (kit selector_3way, or selector_table with `gate`
 ## "table"): the gate box stands upright, its raked gate toward the operator
@@ -320,7 +321,7 @@ func _build_selector(spec: Dictionary, record: Dictionary) -> void:
 	record.arm.remove_child(record.grip);seat.add_child(record.grip)
 	record["seat"] = seat
 	record["lift"] = rad_to_deg(atan2(pivot.basis.y.z,pivot.basis.y.y))*(-1.0 if away else 1.0)
-	_lever(spec,record,model,seat)
+	_lever(spec,record,model)
 
 ## An over-centre push clamp (kit toggle_clamp): base and cheeks, the yellow
 ## handle, and the link and plunger it drives. The root is the handle's

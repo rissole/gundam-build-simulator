@@ -37,7 +37,10 @@ static func text(game, owner: String, objective: Dictionary) -> String:
 	var op := str(objective.get("op",""))
 	if op == "fit":
 		var kinds: Array = []
-		for sid in objective.get("slots",[]):
+		var slots: Array = objective.get("slots",[])
+		# A build carried to its slot (a hip cylinder), not a part.
+		if slots.size() == 1 and game.model.slot_definition(owner,str(slots[0])).has("assembly"):return "Fit the "+str(_seat_label(game,owner,{"slot":slots[0]}).label)
+		for sid in slots:
 			kinds.append(str(game.model.slot_definition(owner,str(sid)).get("accepts","")))
 		return fit_text(game.model.definitions.parts,kinds,str(objective.get("where","")))
 	if op == "seat":

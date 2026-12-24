@@ -81,12 +81,6 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	ghost=RigTarget.new(game.runtime);game.add_child(ghost)
 	game.model.changed.connect(sync)
 	sync()
-	_follow_guidance.call_deferred()
-
-## The manual guidance is built after equipment; a new objective re-aims the ghost.
-func _follow_guidance() -> void:
-	var guide=game.get("manual_control_guidance")
-	if guide is Object and guide.has_signal("objective_changed"):guide.objective_changed.connect(_refresh_ghost);_refresh_ghost()
 
 func _v(values: Array) -> Vector3:return AssemblyRuntime.vec(values)
 
@@ -282,7 +276,7 @@ func sync() -> void:
 	for stand in cradles:Look.turn(cradles[stand],stands[stand])
 	_sync_plugs()
 	_sync_captive()
-	_refresh_ghost()
+	refresh_ghost()
 
 ## Each plug rides its coupling's slot, upright in the hip's frame.
 func _sync_plugs() -> void:
@@ -778,7 +772,7 @@ func objective_target() -> Dictionary:
 			return {"node":kit.parts[kit_id].grip,"key":"plug:"+arg,"pose":kit.parts[kit_id].root.global_transform,"ready":coupled[arg]}
 	return {}
 
-func _refresh_ghost() -> void:
+func refresh_ghost() -> void:
 	if not is_instance_valid(ghost):return
 	var target: Dictionary=objective_target()
 	if target.is_empty():ghost.clear();return

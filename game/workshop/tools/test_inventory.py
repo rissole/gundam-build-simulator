@@ -50,6 +50,9 @@ ROUTINE = (
     'foot_rig_home_input_test',  # The same: off the seated foot and home.
     'foot_rig_pallet_input_test',  # The same: the empty pallet fetched home.
     'foot_rig_refusals_test',  # Both feet, the whole cycle: no refusal of the foot rig or the leg clamp handles names a control that is refused itself.
+    'foot_rig_ghost_test',  # Launched as a player launches: the ghost is all the foot rig moves in each row of the left leg's steps, and none is left on another machine's (playtest 2026-12-24).
+    'foot_rig_ghost_right_test',  # The same: the right leg's steps.
+    'foot_rig_ghost_cradle_test',  # The same: the foot rig raised under the finished foot.
     'leg_ride_dock_test',  # The leg cart ridden to the bay and back, and the dock button's two holds and lowering, by real input (left leg).
     'leg_ride_dock_right_test',  # The same with the right leg.
     'leg_clamp_handle_test',  # The leg clamps' sprung handle by real input: refusals, a short pull, release and grab at the hip, and the grab at the table that starts the right leg.
@@ -185,6 +188,9 @@ STAGED = {
     'foot_rig_home_input_test': 'left_leg_build',
     'foot_rig_pallet_input_test': 'right_leg_build',
     'foot_rig_refusals_test': 'foot_drives',
+    'foot_rig_ghost_test': 'left_leg_build',
+    'foot_rig_ghost_right_test': 'right_leg_build',
+    'foot_rig_ghost_cradle_test': 'foot_sole',
     'leg_ride_dock_test': 'left_leg_dock',
     'leg_ride_dock_right_test': 'right_leg_dock',
     'leg_clamp_handle_test': 'left_leg_dock',

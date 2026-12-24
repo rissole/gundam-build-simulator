@@ -218,6 +218,22 @@ anything is built), then swap them in, then the full leg build.
     rear clamps first." while the Foot cradle holds the foot, "Stow the empty pallet first." with
     pallet #1 aboard. New: "Tip the foot rig upright first." with the foot clamp open and the pallet on
     the rig. An empty rig on its way home answers with the way home ("Drive the foot rig home.").
+  - **Highlight, played 2026-12-24 (user):** "highlight is odd: just a small aprt of the foot rig"
+    and "highlight seems to get stuck on even when ive moved on to the crane step". Both fixed,
+    checked by `foot_rig_ghost_test` and its right-leg and cradle parts; not played again.
+    - Small part: the ghost was the cradle alone. It is now the whole rig at the stop the row runs
+      it to: bogie, mast at its height, cradle and ring, with the foot or pallet it brings. A tip
+      shows it all too, as the rig also rolls about a metre.
+    - Stuck: in a real launch no machine heard that the manual had moved on, so a ghost changed
+      only when its machine moved: the foot rig's came late and stayed after its last run. The
+      Foot cradle, leg rig, hip rig and hip locks had the same fault. The manual now tells every
+      machine itself.
+    - The cued control is lit whole on every rig: a lever's shaft as well as its 5 cm knob, a
+      ring's arc as well as its pins. This replaces "only the knob glows".
+    - [ ] Does the ghost read as the rig arriving, and is it too much with the foot aboard?
+    - [ ] Is the whole Foot roll ring glowing amber too strong?
+    - New text: the first row of the six "Mount hip cylinder" steps was blank in the step panel; it
+      says "Fit the hip cylinder".
 - [ ] **Leg clamp handles, to judge in play (2026-12-24).** The clamp levers and their
   posts on the cart are gone; each strongback has a two-handed sprung handle under its beam's
   foot end. Checked by real-input tests on both lanes; not played.

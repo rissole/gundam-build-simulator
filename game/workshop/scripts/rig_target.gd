@@ -75,6 +75,27 @@ func show_node(node: Node3D, key: String, target: Transform3D) -> void:
 	if global_transform != target:global_transform = target
 	visible = get_child_count() > 0
 
+## Several parts of a machine at once, each at its own target: a rig at its next
+## stop with what it carries. `parts` is [{node, pose}], where each node will
+## stand (`without`: a node under it left out, moving on its own); `key` names
+## the list, and a new one copies the parts again.
+func show_parts(parts: Array, key: String) -> void:
+	if key != assembly_id or _dirty:
+		for child in get_children():child.free()
+		assembly_id = key
+		for part in parts:
+			var holder := Node3D.new();add_child(holder)
+			_copy_meshes(part.node,part.node.global_transform.affine_inverse(),holder,part.get("without"))
+		_dirty = false
+		_revision += 1
+	if global_transform != Transform3D.IDENTITY:global_transform = Transform3D.IDENTITY
+	for i in parts.size():
+		var holder: Node3D = get_child(i)
+		if holder.transform == parts[i].pose:continue
+		holder.transform = parts[i].pose
+		_revision += 1
+	visible = not parts.is_empty()
+
 ## ManualCueMarker.bounds_of(self), reused while this ghost's pose, copies and
 ## their mesh resources are unchanged (a payload ghost has ~1,000 copies).
 func bounds() -> Variant:
@@ -88,10 +109,10 @@ func bounds() -> Variant:
 func _mesh_changed() -> void:
 	_revision += 1
 
-func _copy_meshes(node: Node, inverse: Transform3D) -> void:
+func _copy_meshes(node: Node, inverse: Transform3D, into: Node3D = self, without: Node = null) -> void:
 	# Visual-only models (visual_models.gd) stay out of the ghost.
 	if node.has_meta("assembly_render_proxy") or node.has_meta("pickup_outline") or node.has_meta("visual_only"):return
-	if node is Node3D and not node.is_visible_in_tree():return
+	if node == without or node is Node3D and not node.is_visible_in_tree():return
 	if node is MeshInstance3D and node.mesh != null:
 		var copy = MeshInstance3D.new()
 		copy.mesh = node.mesh
@@ -99,9 +120,9 @@ func _copy_meshes(node: Node, inverse: Transform3D) -> void:
 		if not node.mesh.changed.is_connected(_mesh_changed):node.mesh.changed.connect(_mesh_changed)
 		copy.material_override = material
 		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(copy)
+		into.add_child(copy)
 		copy.transform = inverse*node.global_transform
-	for child in node.get_children():_copy_meshes(child,inverse)
+	for child in node.get_children():_copy_meshes(child,inverse,into,without)
 
 ## Deltas are target minus current, in the supplied display unit. Each record is
 ## {label, delta, tolerance, unit?}; order is the caller's panel axis order.

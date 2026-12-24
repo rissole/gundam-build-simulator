@@ -3,7 +3,8 @@ extends "res://tests/kit/harness.gd"
 ## spec puts the hand (rig_kit.gd, rig_controls.gd). In the foot stage, for
 ## each handle of each machine:
 ## 1. the part you hold is drawn under its grip, so the cue glow and the held
-##    outline show it; on a jog lever or selector that is the knob alone;
+##    outline show it: a lever's knob and its whole shaft, a ring's pins and
+##    its arc, never a small part alone (playtest 2026-12-24);
 ## 2. the aim point is the spec's own: a lever's hand `length` from its pivot
 ##    `at` on the spec's arc, a wheel's rim at 0.7 of its radius, a pin on its
 ##    path, the roll ring's pins on its circle, a hand chain's strand; and the kit model's `Hand` is within 5 mm of it (a pin's ring
@@ -30,7 +31,9 @@ const TOGGLE_DRAWS := 5
 const CHAINED := 2000
 const CHAIN_LINKS := 3200
 const HAND := .005
-const KNOB := .08
+## The least a cue lights of a lever, as a share of its length, and of a ring.
+const LIT := .9
+const RING_LIT := .8
 var game: Node
 ## The furthest a lever's hand is from the spec's own point, and a model's hand from the aim point.
 var worst := {"own":0.0,"hand":0.0}
@@ -118,12 +121,13 @@ func _aim(kit, id: String, label: String, aim: Vector3, moving: Array) -> void:
 		where+=(record.root as Node3D).global_basis*((spec.path[1] as Vector3)-(spec.path[0] as Vector3)).normalized()*kit.PIN_OUT
 	if hand!=null:worst.hand=maxf(worst.hand,hand.global_position.distance_to(where))
 	expect(hand!=null and hand.global_position.distance_to(where)<=HAND,label+": the model's hand is on the aim point (%.4f m off)"%(hand.global_position.distance_to(where) if hand!=null else -1.0))
-	if kind in ["jog","selector"]:
+	if kind in ["jog","selector","ring"]:
 		var reach:=0.0
 		for mesh in moving:
 			var box: AABB=mesh.global_transform*mesh.mesh.get_aabb()
 			for corner in 8:reach=maxf(reach,box.get_endpoint(corner).distance_to(aim))
-		expect(reach<=KNOB,label+": only its knob glows (the lit part reaches %.3f m from the aim point)"%reach)
+		var least: float=RING_LIT if kind=="ring" else float(spec.length)*LIT
+		expect(reach>=least,label+": the whole %s glows (the lit part reaches %.2f m from the hand)"%["ring" if kind=="ring" else "lever",reach])
 
 ## Something solid under every base, in each state of its mount.
 func _carried() -> void:

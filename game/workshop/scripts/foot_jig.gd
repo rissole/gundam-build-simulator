@@ -93,11 +93,6 @@ func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 	ghost = RigTarget.new(game.runtime);game.add_child(ghost)
 	game.model.changed.connect(_model_changed)
 	_pose()
-	_follow_guidance.call_deferred()
-
-func _follow_guidance() -> void:
-	var guide = game.get("manual_control_guidance")
-	if guide is Object and guide.has_signal("objective_changed"):guide.objective_changed.connect(_refresh);_refresh()
 
 # ------------------------------------------------------------------ geometry
 ## The mechanism's frames and solids. The cradle's collision is these boxes
@@ -308,7 +303,7 @@ func set_jog(action: String) -> void:
 	jog = action;jog_done = false;blocked_reason = "";blocked_by = "";motion_obstruction = {};jog_rate = 1.0
 	if not jog.is_empty():carriage_goal = -1.0
 	_sync_moving()
-	_refresh()
+	refresh_ghost()
 
 func _sync_moving() -> void:
 	moving = not jog.is_empty() or fold!=_fold_goal() or (carriage_goal>=0 and absf(carriage_goal-carriage)>EPS)
@@ -524,7 +519,7 @@ func physics(delta: float) -> void:
 		set(landing[0],landing[1]);jog_done = true;blocked_reason = ""
 		_arrived(landing[0]);_pose();changed.emit();return
 	blocked_reason = action_error(jog);blocked_by = _mechanism(jog)
-	if not blocked_reason.is_empty():_refresh();return
+	if not blocked_reason.is_empty():refresh_ghost();return
 	var plan := _jog_plan(jog)
 	if plan.is_empty():jog_done = true;return
 	var current: float = get(plan[0])
@@ -533,7 +528,7 @@ func physics(delta: float) -> void:
 	# parts, builds and structure pause it; it resumes once they are cleared.
 	var ahead: float = move_toward(current,plan[1],maxf(absf(next-current),_lookahead(plan[0])))
 	var hit: Dictionary = motion_error(plan[0],current,ahead)
-	if not hit.is_empty():blocked_reason = str(hit.error);_refresh();return
+	if not hit.is_empty():blocked_reason = str(hit.error);refresh_ghost();return
 	set(plan[0],next)
 	if is_equal_approx(next,plan[1]):
 		set(plan[0],plan[1]);jog_done = true
@@ -554,11 +549,11 @@ func _wheel_tick(delta: float) -> void:
 		_sync_moving();return
 	motion_obstruction = {}
 	blocked_reason = action_error("carriage+" if direction>0 else "carriage-");blocked_by = "carriage"
-	if not blocked_reason.is_empty():_sync_moving();_refresh();return
+	if not blocked_reason.is_empty():_sync_moving();refresh_ghost();return
 	var next: float = move_toward(carriage,carriage_goal,WHEEL_SPEED*delta)
 	var ahead: float = move_toward(carriage,carriage_goal,maxf(absf(next-carriage),_lookahead("carriage")))
 	var hit: Dictionary = motion_error("carriage",carriage,ahead)
-	if not hit.is_empty():blocked_reason = str(hit.error);_refresh();return
+	if not hit.is_empty():blocked_reason = str(hit.error);refresh_ghost();return
 	blocked_by = ""
 	var was := carriage_stop()
 	carriage = next
@@ -637,7 +632,7 @@ func _model_changed() -> void:
 	for pair in [[RING,"foot_prop"],[FOREFOOT,"foot_carriage"]]:
 		if _location(pair[0])=="station:"+pair[1]:game.model.station_to_support(pair[0],pair[1],pair[1])
 	if is_instance_valid(ghost):ghost.invalidate()
-	_refresh()
+	refresh_ghost()
 
 func _fold_goal() -> float:return 0.0 if rear_clamps_closed or foot_on_jig() else 1.0
 
@@ -662,7 +657,7 @@ func _pose() -> void:
 	if lead_screw!=null:lead_screw.rotation.z = TAU*carriage/WHEEL_UNITS
 	# The shaft turns with the chain's wheel.
 	if prop_shaft!=null:prop_shaft.rotation.y = kit.OWN.chain.turned(prop_y*float(kit.specs.prop.per_unit))
-	_refresh()
+	refresh_ghost()
 
 func _place(id: String, pose: Transform3D, station: Node3D) -> void:
 	var body: Node3D = game.runtime.node(id)
@@ -734,7 +729,7 @@ func _prop_pose(height: float) -> Transform3D:return global_transform*Transform3
 func _carriage_pose(offset: float) -> Transform3D:
 	return carriage_node.global_transform*Transform3D(Basis.IDENTITY,Vector3(0,0,carriage-offset))
 
-func _refresh() -> void:
+func refresh_ghost() -> void:
 	if not is_instance_valid(ghost):return
 	var target: Array = objective_target()
 	if target.is_empty():ghost.clear();return

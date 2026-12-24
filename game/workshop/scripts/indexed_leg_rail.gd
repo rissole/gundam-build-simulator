@@ -125,13 +125,6 @@ func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 	ghost=RigTarget.new(game.runtime);game.add_child(ghost)
 	game.model.changed.connect(_model_changed)
 	_pose()
-	_follow_guidance.call_deferred()
-
-## The manual guidance is built after equipment. A new objective re-aims the
-## ghost at once, before any control moves.
-func _follow_guidance() -> void:
-	var guide=game.get("manual_control_guidance")
-	if guide is Object and guide.has_signal("objective_changed"):guide.objective_changed.connect(_refresh);_refresh()
 
 ## Physical controls, each beside its mechanism (layout `rail.controls`).
 func build_controls() -> void:
@@ -1264,6 +1257,7 @@ func objective_target() -> Variant:
 	if not command.begins_with("lift") and not command.begins_with("roll"):state.roll_deg=0.0;state.roll_height_m=0.0
 	return snapshot_pose(state).frame
 
+func refresh_ghost() -> void:_refresh()
 func _refresh() -> void:
 	if parked() and not moving:game.zones.release("limb_station",equipment_id)
 	else:game.zones.claim("limb_station",equipment_id)

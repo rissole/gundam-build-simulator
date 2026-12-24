@@ -9,8 +9,6 @@ extends Node3D
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 const MAX_CONTROLS = 8
-## Emitted when the tracked objective changes, so a machine's ghost can follow it.
-signal objective_changed
 var game: Node
 var objective: Dictionary = {}
 var machine: Node
@@ -53,10 +51,12 @@ func setup(workshop: Node) -> void:
 	game.manual_progress.updated.connect(refresh)
 	refresh()
 
+## Picks the tracked objective and has every machine show or drop its ghost for
+## it. A player launch builds the machines frames before this, a test in the same
+## call; asking them from here holds in both, and for one registered later.
 func refresh() -> void:
-	var previous: Array = [objective,machine]
 	_select()
-	if [objective,machine]!=previous:objective_changed.emit()
+	for equipment in game.equipment.all():equipment.refresh_ghost()
 
 func _select() -> void:
 	clear()

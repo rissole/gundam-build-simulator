@@ -88,12 +88,6 @@ func setup(workshop: Node3D, geometry: Node3D) -> void:
 	game.model.changed.connect(_sync_keys)
 	_sync_keys()
 	_pose()
-	_follow_guidance.call_deferred()
-
-## The manual guidance is built after equipment; a new objective re-aims the ghost.
-func _follow_guidance() -> void:
-	var guide=game.get("manual_control_guidance")
-	if guide is Object and guide.has_signal("objective_changed"):guide.objective_changed.connect(_refresh_ghost);_refresh_ghost()
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
@@ -493,7 +487,7 @@ func _sync_locks() -> void:
 		lock_roots[key].visible=locks[key] or lock_fitted(key)
 		# A pin's place matches its lock unless a hand holds it part-way.
 		if not lock_roots[key].visible or (locks[key] and float(lock_p[key])>snap) or (not locks[key] and float(lock_p[key])<=snap):lock_p[key]=0.0 if locks[key] else 1.0
-	_refresh_ghost()
+	refresh_ghost()
 
 func physics(delta: float) -> void:
 	if game.paused:return
@@ -646,7 +640,7 @@ func manual_target(objective: Dictionary) -> Variant:
 	if not str(objective.get("command","")).begins_with("lock:"):return null
 	return manual_target_after_control(objective,Marker.bounds_of(ghost))
 
-func _refresh_ghost() -> void:
+func refresh_ghost() -> void:
 	if not is_instance_valid(ghost):return
 	var guide=game.get("manual_control_guidance")
 	var command: String=str(guide.objective.get("command","")) if guide!=null and guide.get("machine")==self else ""

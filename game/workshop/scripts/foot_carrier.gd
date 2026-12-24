@@ -23,6 +23,7 @@ const EquipmentMotion = preload("res://scripts/equipment_motion.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const SolePallets = preload("res://scripts/sole_pallets.gd")
+const RigTarget = preload("res://scripts/rig_target.gd")
 const PlayerNames = preload("res://scripts/player_names.gd")
 const Look = preload("res://scripts/foot_rig_look.gd")
 const RigSounds = preload("res://scripts/rig_sounds.gd")
@@ -107,7 +108,7 @@ var jog_auto := false
 var departed := {}
 ## Drop that takes the withdrawn support's top below 1.0 m at the seat.
 var lower_m := 0.0
-var ghost: Node3D
+var ghost: RigTarget
 ## The rig's drawn structure (foot_rig_look.gd), posed from the solids.
 var look: RefCounted
 ## The control post's solid.
@@ -141,9 +142,8 @@ func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 	game.model.changed.connect(_load_changed)
 	game.zones.changed.connect(func(_zone):_sync_zone())
 	lower_m = maxf(0.0,_seat_top()-.95)
-	ghost = preload("res://scripts/rig_target.gd").new(game.runtime);game.add_child(ghost)
+	ghost = RigTarget.new(game.runtime);game.add_child(ghost)
 	_pose()
-	_follow_guidance.call_deferred()
 
 ## The post's middle on the floor (world).
 func post_at() -> Vector3:return AssemblyRuntime.vec(spec.controls.post)
@@ -183,10 +183,6 @@ func _hand_controls() -> void:
 	for voice in ["pump","valve","one"]:
 		var player := AudioStreamPlayer3D.new();player.unit_size = 6;player.max_distance = 40;look.bogie.add_child(player);voices[voice] = player
 	voices.pump.stream = RigSounds.stream("hum");voices.pump.volume_db = -80
-
-func _follow_guidance() -> void:
-	var guide = game.get("manual_control_guidance")
-	if guide is Object and guide.has_signal("objective_changed"):guide.objective_changed.connect(func():_pose());_pose()
 
 ## Highest point of the support at the seat after the 0.45 m back-off.
 func _seat_top() -> float:
@@ -288,7 +284,7 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 ## The controls stand away from the rig's ghost: the marker points at the cued
 ## one until the player finds it.
 func manual_target(objective: Dictionary) -> Variant:
-	return manual_target_after_control(objective,preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost))
+	return manual_target_after_control(objective,ghost.bounds())
 
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:return str(LABELS.get(action,""))
@@ -789,30 +785,42 @@ func _pose() -> void:
 		body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 	var rail=_rail()
 	if rail!=null and rail.has_method("sync_pallet"):rail.sync_pallet()
-	_ghost()
+	refresh_ghost()
 
-## The current objective's target, green once the support is there: the
-## support at the stop the row runs it to.
-func _ghost() -> void:
+## The current objective's target, green once the rig is there: the rig at the
+## stop the row runs it to, with the foot or pallet it brings.
+func refresh_ghost() -> void:
 	if not is_instance_valid(ghost):return
 	var guide = game.get("manual_control_guidance")
-	var objective: Dictionary = guide.objective if guide is Object and guide.get("machine")==self else {}
-	var command: String = str(objective.get("command",objective.get("via",{}).get("command","")))
-	var target: Variant = null
+	var command: String = _command(guide.objective) if guide is Object and guide.get("machine")==self else ""
+	# Route position and withdrawal at the stop.
+	var stop: Array = []
 	match command:
-		"lift:sole","lift:handover":target = support_frame(0.0,0.0,0)
-		"lift:travel":target = support_frame(1.0,withdrawal,0)
-		"drive:rig","turn:upright":target = support_frame(2.0,withdrawal,0)
-		"turn:seat","drive:in":target = support_frame(last_phase,0.0,0)
-		"turn:under":target = support_frame(last_phase,withdrawal,0)
-		"drive:back_off","lift:pallet":target = support_frame(last_phase,.5,0)
-		"lift:low":target = support_frame(last_phase,1.0,0)
-		"drive:home":target = support_frame(1.0,withdrawal,0)
-		"lift:home":target = support_frame(0.0,withdrawal,0)
-	if target is Transform3D:
-		ghost.show_node(cradle,"sole_support",target)
-		preload("res://scripts/rig_target.gd").show_ready(ghost.material,cradle.global_transform.is_equal_approx(target))
-	else:ghost.clear()
+		"lift:sole","lift:handover":stop = [0.0,0.0]
+		"lift:travel","drive:home":stop = [1.0,withdrawal]
+		"drive:rig","turn:upright":stop = [2.0,withdrawal]
+		"turn:seat","drive:in":stop = [last_phase,0.0]
+		"turn:under":stop = [last_phase,withdrawal]
+		"drive:back_off","lift:pallet":stop = [last_phase,.5]
+		"lift:low":stop = [last_phase,1.0]
+		"lift:home":stop = [0.0,withdrawal]
+	if stop.is_empty():ghost.clear();return
+	var target: Transform3D = support_frame(stop[0],stop[1],0)
+	var load_parts: Array = _load_parts(stop[0],target)
+	var parts: Array = look.ghost_parts(target,command=="lift:sole")+load_parts
+	ghost.show_parts(parts,"%s:%s"%[command,load_parts.map(func(part):return part.node.name)])
+	RigTarget.show_ready(ghost.material,cradle.global_transform.is_equal_approx(target))
+
+## What the rig brings along, at the stop: the foot on it, and the pallet unless
+## the leg rig's foot clamp holds that.
+func _load_parts(route: float, support: Transform3D) -> Array:
+	var parts: Array = []
+	if carrying():parts.append({"node":game.runtime.node(assembly_id),"pose":pose_at(route)})
+	if _rig_pallet()!=0 and not _fork_holds():
+		# The pallet is one mesh on its first member (sole_pallets.gd).
+		var record: Dictionary = layout.cradle.pallet_records(_pallet_on(support))[0]
+		parts.append({"node":layout.cradle.pieces[record.id].visual,"pose":record.pose*Transform3D(Basis.from_scale(record.size),Vector3.ZERO)})
+	return parts
 
 func physics(delta: float) -> void:
 	if game.paused:return

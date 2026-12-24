@@ -412,6 +412,14 @@ sight from the post; the old console's stand fails the same measure. They also s
 ring's whole turn, with the foot, empty and with the pallet. `foot_rig_refusals` has the
 stage runner work both feet through the cycle and checks that no refusal of the foot rig
 or the leg clamp handles names a control that is refused itself.
+`foot_rig_ghost`, `foot_rig_ghost_right` and `foot_rig_ghost_cradle` have the runner work
+every foot rig row of the manual after a player's launch (`launch_fixture`: the world built a
+step a frame behind the loading bar, not in one call as `boot_fixture` does). The ghost is
+every mesh the row moves, where it then stops, and is there before anything moves; the lit
+control is the whole lever, ring or button; and on another machine's row, a page turned to
+by hand or a finished page, no foot rig ghost, outline or marker is left. They hold every
+machine's ghost to its own rows. A test of what machines connect while they are built starts
+with `launch_fixture`: the one-call boot hid this fault.
 `leg_clamp_handle` and `leg_clamp_handle_right` throw the leg clamps' sprung handle by
 mouse pulls: refusals, a short pull that springs back, release, grab and release again at
 the hip, (left) a throw back while the clamps run, and closing the right clamps at the

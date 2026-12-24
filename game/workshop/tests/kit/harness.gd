@@ -86,6 +86,33 @@ func boot_fixture(stage: String, settle_frames: int = 8, options: Dictionary = {
 	if folder.is_empty() or options.has("save_path"):return null
 	return await boot_save(folder.path_join(stage+".json"),stage,settle_frames,options)
 
+## The same as a player's launch: the loading bar builds the world a step a
+## frame, where boot_fixture builds it in one call. Whatever a machine connects
+## while it is built must hold in both (playtest 2026-12-24: no machine's ghost
+## followed the manual in a real launch, and every test passed). Starts as the
+## stage picker's Continue does, so the picker stays shut.
+func launch_fixture(stage: String) -> Node:
+	var Workshop = load("res://scripts/workshop.gd")
+	Workshop.menu_start = ""
+	var launched: Node = await boot_fixture(stage,8,{"automated_test":false})
+	if launched == null:
+		launched = instantiate_workshop(self,{"automated_test":false})
+		await _until_started(launched);await frames(8)
+		launched.set_paused(false)
+		var error: String = await preload("res://scripts/build_stages.gd").new(launched).run_to(stage)
+		if not error.is_empty():push_error("Stage "+stage+": "+error)
+	Workshop.menu_start = null
+	launched.automated_test = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	return launched
+
+## A launch behind the loading bar takes frames; an automated boot none.
+func _until_started(workshop: Node) -> void:
+	for tick in 600:
+		if workshop.started:return
+		await process_frame
+	push_error("The workshop never started.")
+
 ## A workshop restored from the save at `source`, checked to be in state `stage`.
 func boot_save(source: String, stage: String, settle_frames: int = 8, options: Dictionary = {}) -> Node:
 	if not FileAccess.file_exists(source):return null
@@ -96,6 +123,7 @@ func boot_save(source: String, stage: String, settle_frames: int = 8, options: D
 	var with_save: Dictionary = options.duplicate()
 	with_save["save_path"] = copy
 	var workshop = instantiate_workshop(self,with_save)
+	await _until_started(workshop)
 	await frames(settle_frames)
 	workshop.set_paused(false)
 	Save.delete(copy)
