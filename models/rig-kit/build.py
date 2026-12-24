@@ -1090,6 +1090,55 @@ def ram_davit():
     obj("Arm", q, parent=root)
 
 
+# The clatter bar: a steel bar on two brackets, a sliding grip, and a sprung
+# latch per clamp under it. The origin is on the brackets' back face, midway.
+CLATTER_BAR = (0, .105)     # the bar's axis: height and distance off the face
+CLATTER_HALF = .72
+CLATTER_LATCHES = (-.45, -.15, .15, .45)
+CLATTER_PIVOT = (-.075, .066)
+CLATTER_GRIP = -.62         # where the grip starts
+
+
+def clatter_bar():
+    p = Part()
+    y, z = CLATTER_BAR
+    p.span("slate", (-.70, -.115, 0), (.70, -.040, .014), .003)
+    for s in (-1, 1):
+        a, b = sorted((s*.692, s*.716))
+        p.span("deep_slate", (a, -.115, 0), (b, .034, .012))
+        p.prism("yellow", [(0, -.045), (0, .030), (z-.012, y+.024), (z+.022, y+.024), (z+.022, y-.024), (z-.012, y-.024)], 'x', a, b)
+        p.bolt((s*.66, -.060, .014), (0, 0, 1), .009, .006)
+        p.bolt((s*.66, -.096, .014), (0, 0, 1), .009, .006)
+        p.lathe("rubber", (s*.692, y, z), (-s, 0, 0), [(0, .022), (.018, .022)], 12)
+    p.rod("steel", (-CLATTER_HALF, y, z), (CLATTER_HALF, y, z), .012, 12)
+    py, pz = CLATTER_PIVOT
+    for x in CLATTER_LATCHES:
+        # A latch's two cheeks, and the rest its arm lands on.
+        p.span("deep_slate", (x-.018, py-.022, .012), (x+.018, py-.016, .096))
+        for a in (pz-.026, pz+.018):
+            p.span("deep_slate", (x-.018, py-.018, a), (x+.018, py+.014, a+.008))
+        p.span("graphite", (x+.070, py-.022, .012), (x+.094, py-.011, .080))
+    p.span("slate", (.575, -.106, .012), (.625, -.050, .030))
+    root = obj("ClatterBar", p)
+    lamp = V(.60, -.078, .031)
+    obj("Lamp", lens_part(lamp, V(0, 0, 1), .0118), parent=root)
+    # One latch, standing open, at the first pivot; the game draws the row.
+    q = Part()
+    q.lathe("steel", (0, 0, -.029), (0, 0, 1), [(0, .011), (.058, .011)], 8)
+    q.prism("yellow", [(-.012, -.010), (.012, -.010), (.008, .098), (-.008, .098)], 'z', -.011, .011)
+    q.lathe("graphite", (0, .096, -.013), (0, 0, 1), [(0, .013), (.026, .013)], 8)
+    obj("Latch", q, (CLATTER_LATCHES[0], py, pz), root)
+    # The grip: a bronze shoe on the bar, its finger under it, a rubber handle out.
+    g = Part()
+    g.lathe("bronze", (-.040, 0, 0), (1, 0, 0), [(0, .020), (.006, .024), (.074, .024), (.080, .020)], 14)
+    g.span("steel", (-.010, -.058, pz-z-.010), (.010, -.010, pz-z+.012))
+    g.span("steel", (-.010, -.022, pz-z), (.010, -.010, 0))
+    g.lathe("yellow", (0, 0, .020), (0, 0, 1), [(0, .017), (.030, .014)], 12)
+    g.lathe("rubber", (0, 0, .048), (0, 0, 1), [(0, .0185), (.006, .0205), (.104, .0205), (.112, .015)], 14)
+    grip = obj("Grip", g, (CLATTER_GRIP, y, z), root)
+    obj("Hand", None, (0, 0, .105), grip)
+
+
 # -------------------------------------------------------------------- mounts
 
 def control_post():
@@ -1883,6 +1932,7 @@ PARTS = [
     ("ride_bar", ride_bar),
     ("throw_handle", throw_handle),
     ("swing_ram", swing_ram),
+    ("clatter_bar", clatter_bar),
     ("ram_davit", ram_davit),
     ("control_post", control_post),
     ("console_pedestal", console_pedestal),

@@ -92,6 +92,28 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Findings](#findings): 0 open
 
 
+## Knee ram — 2026-12-24
+
+Not played by a person yet. To judge in play:
+
+- [ ] Does the ram feel heavy, and do three swings feel right? Is a weak swing plainly weaker?
+- [ ] Can you see the axle go in with each blow, on both legs?
+- [ ] Does the ram coming over by itself read as "now use this"?
+- [ ] Does the rising ring sound good?
+
+Found on the way: the right knee axle was refused from its walkway ("hits the knee brace") because it
+is held back to front there. A held part may now be turned round in your hands before it goes in.
+
+Text, old → new:
+
+- "Slide the knee axle through the fork and bearings." → "Slide the knee axle into the knee from the
+  walkway, then swing the ram until the axle is home."
+- "Carry the knee axle lengthwise with both hands from the marked axle aisle." (left) and "Insert the
+  knee axle from the outward axle aisle." (right) → "Hold S to draw the ram back. Let go of S to swing."
+- New prompt: "Knee ram · Swing" (Hold E; the key reads S once held).
+- New refusals: "Drive the knee axle home first." (axle cap, leg rig); "Wait for the knee ram to fold
+  away."; "Let the knee ram land first." (Z during a blow); "Step back from the knee ram."
+
 ## Crane controls beside you — 2026-12-24
 
 User: "i also dont like that the crane controls are behind you.. should be to the side

@@ -433,6 +433,9 @@ control is the whole lever, ring or button; and on another machine's row, a page
 by hand or a finished page, no foot rig ghost, outline or marker is left. They hold every
 machine's ghost to its own rows. A test of what machines connect while they are built starts
 with `launch_fixture`: the one-call boot hid this fault.
+`knee_ram_input` and `knee_ram_input_right` click the knee axle in from the walkway and swing it home
+by keys, reading the view, reach, drive, pitch and the cap's gate. `knee_ram_stops` lets go, pauses,
+stands behind the bar, reloads and undoes. They start at the recipes `left_knee_axle` and `right_knee_axle`.
 `leg_clamp_handle` and `leg_clamp_handle_right` throw the leg clamps' sprung handle by
 mouse pulls: refusals, a short pull that springs back, release, grab and release again at
 the hip, (left) a throw back while the clamps run, and closing the right clamps at the

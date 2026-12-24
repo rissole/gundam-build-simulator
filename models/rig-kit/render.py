@@ -189,6 +189,7 @@ def frame_tile(objs, text, view=(1.0, .75, 1.35), fov=30, pad=1.12):
 
 
 TILES = [
+    ("swing_ram", "swing_ram"), ("clatter_bar", "clatter_bar"),
     ("grab_handle", "grab_handle"), ("lock_pin", "lock_pin"), ("brace_slide", "brace_slide"),
     ("jog_lever", "jog_lever"), ("jog_lever_console", "jog_lever_console"),
     ("selector_table", "selector_table"), ("selector_3way", "selector_3way"),

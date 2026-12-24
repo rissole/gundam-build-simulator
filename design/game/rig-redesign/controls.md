@@ -12,9 +12,9 @@ rules stay in [language.md](language.md).
 | Lifting or lowering a load | Hand chain | **Accepted** |
 | Driving a machine along the floor | Ride board | **Built** (2026-12-24) for the leg cart |
 | Raising a leg into the hip | Dock button | **Built** (2026-12-24), held all the way |
-| Driving an axle home | Ram | **Accepted** ("i love … ram"); reuse on the arm joints |
+| Driving an axle home | Ram | **Built** (2026-12-24) for both knee axles; reuse on the arm joints |
 | Letting go of something sprung | Kick latch | **Dropped** in round two |
-| Throwing a row of latches | Clatter bar | Wanted; needs a home |
+| Throwing a row of latches | Clatter bar | Kit control built (2026-12-24); waits for the shin cable clamps |
 | Sliding the table between lanes | Selector lever | Unchanged |
 
 **Dropped:** heave-over arm, foot pump, tow grip, weigh beam, kick latch, ride board on the foot rig. Don't bring them back under
@@ -202,8 +202,35 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
 
 - Swinging ram on a frame. Hold E to take the bar, hold S to draw it back, release S to swing.
   Three swings seat the axle, each ringing higher. Its nose is soft bronze.
-- It enters from outboard at leg height 5.10 with 1.20 m clear in front. **Its frame has not
-  been measured on the leg rig.** Build it as a plain hand ram; the breakdown idea below is parked, and so is reusing it on the arms.
+- A plain hand ram; the breakdown idea below is parked, and so is reusing it on the arms.
+- **Built 2026-12-24** (`scripts/knee_ram.gd`, kit type `ram` in `rig_ram.gd`). One per walkway: a
+  davit clamped to the deck's outer edge at world z 14.5, 3.04 m out from the leg's centre line,
+  where the railing's middle post stands. Folded, its arm lies back over the walkway, the bar 1.8 m above the deck.
+- **The step:** the axle goes in by hand and stands 0.30 m out. The ram swings over and comes down
+  by itself (2.4 s). The axle home, or taken out with Z, it folds away the same way.
+- **A swing:** the whole draw is 0.45 m in 1.1 s; let go, it lands 0.6 s later at 1.2 m/s and drives the
+  axle 0.10 m in 0.15 s. The drive follows the blow's energy, so a half draw does about a quarter.
+  It never drives past the seat.
+- **Let go:** of E while it is drawn, and it is eased back without a blow; of E once it swings, and
+  the blow lands. Pause counts as letting go. Somebody behind the bar stops the draw. Only how far the axle is
+  in is saved; the ram comes back hanging still. The cap, the leg rig and the crane wait for the axle.
+- **View:** from the stand (2.45 m out, z 14.08) at least 70% of the axle's free end is in sight at
+  rest and drawn, and every point the bar passes is in reach.
+- **Tightest gaps:** folded, 0.09 m from the mast to the ride platform's rail (left arm's trip),
+  0.30 m on the right; out, 0.33 m from the arm to the crane's hook block.
+
+### Clatter bar: a row of latches
+
+- **Built 2026-12-24** as a kit control only (`scripts/rig_clatter_bar.gd`, kit type `clatter`); no
+  machine or step uses it. Hold E on the grip and pull the mouse along the bar: it strains at each of four
+  latches, each goes over with its own, higher snap, and the grip jumps on. Stop part-way and the latches
+  already over stay over. Its machine opens them again.
+- 1.44 m long, latches 0.30 m apart, 1.24 m of travel.
+- **Where it goes (V13):** along the bare shin with the leg rolled rear up, on its inner side: bar at
+  world z 12.6–13.0, y 3.8, its face 0.80 m from the centre line. It is worked from that side's walkway at HIGH
+  (deck 3.2), about 1.9 m from the eye. Nearest neighbours are the knee braces, 0.56 m away.
+- **Still open:** the four clamps' own places aren't drawn, so 0.30 m apart is a guess. Turning the
+  leg and the walkway's HIGH stop are parked. The bar must leave before the engines are craned in.
 
 ### Faster machines
 

@@ -84,7 +84,8 @@ const RigShape = preload("res://scripts/rig_kit_shape.gd")
 ## Types that keep their own script: each builds, ticks and poses its handle.
 const OWN := {"ring":preload("res://scripts/rig_ring.gd"),"chain":preload("res://scripts/rig_chain.gd"),
 	"ride":preload("res://scripts/rig_ride_bar.gd"),"press":preload("res://scripts/rig_palm_button.gd"),"run":preload("res://scripts/rig_run_button.gd"),
-	"throw":preload("res://scripts/rig_throw_handle.gd"),"ram":preload("res://scripts/rig_ram.gd")}
+	"throw":preload("res://scripts/rig_throw_handle.gd"),"ram":preload("res://scripts/rig_ram.gd"),
+	"clatter":preload("res://scripts/rig_clatter_bar.gd")}
 ## The kit models' own measures (models/rig-kit/NOTES.md), metres and degrees;
 ## pivots and hand points are read from the models' own nodes.
 ## Jog lever: the valve block's back plate (corners, and its top edge above

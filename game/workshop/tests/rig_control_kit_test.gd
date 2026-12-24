@@ -72,8 +72,21 @@ class Dummy extends WorkshopEquipment:
 	var load := 0.0
 	var hauling := 0.0
 	var way_locked := {"ring":0,"chain":0}
+	## The row's latches over, and the ram's work: how far it is in, and why not.
+	var row := 0
+	var row_locked := -1
+	var driven := 0.0
+	var ram_locked := ""
+	var ram_way := ""
+	var blows: Array = []
+	func kit_gap(_id: String) -> float:return .04
+	func kit_way(_id: String, _from: float, _to: float) -> String:return ram_way
+	func kit_strike(_id: String, power: float) -> bool:
+		blows.append(power);driven += .1*power;return power>.05
 	func kit_error(id: String, d: int) -> String:
 		match id:
+			"row":return "The row is locked." if row_locked==row else ""
+			"ram":return ram_locked
 			"ring","chain":return "The %s is locked."%id if d!=0 and way_locked[id]==d else ""
 			"jog":
 				if d==0:return "" if kit_error(id,1).is_empty() or kit_error(id,-1).is_empty() else kit_error(id,1)
@@ -101,6 +114,7 @@ class Dummy extends WorkshopEquipment:
 			"ring":return turned
 			"chain":return load
 			"sel":return notch
+			"row":return row
 			"slide":return g
 			"wheel":return w
 			"clamp","latch":return 1.0 if closed else 0.0
@@ -108,7 +122,8 @@ class Dummy extends WorkshopEquipment:
 	func kit_goal(id: String, value: float) -> void:
 		if id=="slide":g_goal = clampf(value,0,1)
 		elif id=="wheel":w_goal = value
-	func kit_set(_id: String, close: bool) -> String:
+	func kit_set(id: String, close: bool) -> String:
+		if id=="row":row += 1;return ""
 		if refuse_clamp:return "The clamp is locked."
 		closed = close;return ""
 	func kit_select(_id: String, n: int) -> String:notch_goal = n;return ""
@@ -208,6 +223,8 @@ func run() -> void:
 	# points back at the player.
 	kit.add({"id":"latch","type":"throw","label":"Latch","mount":machine,"at":Vector3(8,2.25,-1),"basis":Basis(Vector3.BACK,Vector3.DOWN,Vector3.RIGHT),
 		"radius":.16,"lamp":true,"stand":Vector3(8,.05,-.1)})
+	kit.add({"id":"row","type":"clatter","label":"Row","mount":machine,"at":Vector3(11,1.1,-1),"radius":.14,"lamp":true,"stand":Vector3(11,.05,-.1)})
+	kit.add({"id":"ram","type":"ram","label":"Ram","mount":machine,"at":Vector3(14,2.4,-1.6),"radius":.16,"lamp":true,"stand":Vector3(14.42,.05,-.45)})
 	driver = PlayerDriver.new(game)
 	await frames(2)
 	await jog_lever()
@@ -218,6 +235,8 @@ func run() -> void:
 	await throw_handle()
 	await ring()
 	await chain()
+	await clatter()
+	await ram()
 	var before: Dictionary = machine.capture();machine.apply(before)
 	expect(machine.capture()==before and not machine.moving,"the dummy's state round-trips and nothing moves at rest")
 	var failed := checks.filter(func(c):return not c.passed).size()
@@ -548,6 +567,91 @@ func throw_handle() -> void:
 	await release()
 	machine.refuse_clamp = false;machine.closed = false
 	await frames(30)
+
+# ------------------------------------------------------------- clatter bar
+func along(px: float, rest: int = 0) -> void:
+	for step in 12:
+		var event := InputEventMouseMotion.new();event.relative = Vector2(px/12,0)
+		game.automation.send(event);await frames(1)
+	await frames(rest)
+
+func clatter() -> void:
+	var bar = kit.own.row
+	var tris := 0;var draws := 0
+	for node in kit.parts.row.root.find_children("*","GeometryInstance3D",true,false):
+		draws += 1
+		tris += node.multimesh.mesh.get_faces().size()/3*node.multimesh.instance_count if node is MultiMeshInstance3D else node.mesh.get_faces().size()/3
+	expect(tris<=1500 and draws<=4,"clatter: %d triangles in %d draws"%[tris,draws])
+	if not await aim("row"):return
+	expect(game.target.verb=="Pull","clatter: the prompt offers Pull")
+	for end in [bar.start,bar.start+Vector3(bar.TRAVEL,0,.105)]:
+		expect(game.camera.global_position.distance_to(kit.parts.row.root.global_transform*end)<2.35,"clatter: both ends of the bar are in reach from one stand")
+	var view: Basis = game.camera.global_basis
+	await press();await along(-200,10)
+	expect(machine.row==0 and bar.x==0.0,"clatter: pulled the wrong way it stays")
+	# Up to the first latch: it strains, and stays up.
+	await along(75,6);await frames(8)
+	expect(machine.row==0 and bar.x>.1,"clatter: a short pull stops short of the first latch (%.2f m)"%bar.x)
+	await along(60,20)
+	expect(machine.row==1 and cue("row","snap")==1 and bar.over[0]==1.0,"clatter: past it, that latch alone snaps over (%d, %s)"%[machine.row,bar.over])
+	await release();await frames(40)
+	expect(is_equal_approx(bar.x,bar.rest(1)) and machine.row==1,"clatter: let go, it rests at the next latch and the first stays over")
+	# The rest in one pull, each with its own snap.
+	if not await aim("row"):return
+	await press()
+	var at: Array = [];var ticks := 0
+	while machine.row<4 and ticks<240:
+		var was: int = machine.row
+		await along(60);ticks += 12
+		if machine.row!=was:at.append(ticks)
+	expect(machine.row==4 and cue("row","snap")==4,"clatter: one pull throws the rest, a snap each (%d snaps, %s)"%[cue("row","snap"),at])
+	print("CLATTER three latches in %.2f s"%(ticks/60.0))
+	await frames(20)
+	expect(is_equal_approx(bar.x,bar.TRAVEL) and game.hud.grip.x<0,"clatter: the grip runs to its stop and the hand is off it")
+	view = game.camera.global_basis;await along(200)
+	expect(game.camera.global_basis.z.angle_to(view.z)>.2,"clatter: from the last snap the view is free, E still down")
+	await release()
+	# The machine opens them: up they go, and the grip comes back.
+	machine.row = 0;await frames(90)
+	expect(bar.x==0.0 and Array(bar.over).all(func(p):return p==0.0),"clatter: opened again, the latches stand up and the grip runs back")
+	# Refused at the second latch: one reason, the first stays over.
+	machine.row_locked = 1
+	if not await aim("row"):return
+	await press();var said: int = game.hud.messages.count("The row is locked.")
+	for k in 12:await along(60)
+	expect(machine.row==1 and game.hud.messages.count("The row is locked.")==said+1,"clatter: held at a latch it says why once")
+	await release();machine.row_locked = -1;machine.row = 2
+	kit.own.row.pose(0.0)
+	expect(is_equal_approx(bar.x,bar.rest(2)) and bar.over[1]==1.0 and bar.over[2]==0.0,"clatter: loaded, it stands as its machine says")
+	machine.row = 0;await frames(60)
+
+# -------------------------------------------------------------------- ram
+func ram() -> void:
+	var bar = kit.own.ram
+	if not await aim("ram"):return
+	expect(game.target.verb=="Swing","ram: the prompt offers Swing")
+	await press();await frames(10)
+	expect(bar.x==0.0,"ram: E alone moves nothing")
+	driver.key(KEY_S);await frames(24)
+	var feet: Vector3 = game.player.global_position
+	driver.key(KEY_S,false);await frames(120)
+	var weak: float = machine.blows[0] if not machine.blows.is_empty() else -1.0
+	expect(machine.blows.size()==1 and weak<.5,"ram: a short draw lands one weak blow (%s)"%[machine.blows])
+	expect(game.player.global_position.distance_to(feet)<.01,"ram: S draws, the feet stand")
+	driver.key(KEY_S);await frames(110)
+	expect(bar.x==-bar.DRAW,"ram: drawn right back it stays there")
+	var low: float = kit.grip_point("ram").y
+	driver.key(KEY_S,false);await frames(150)
+	expect(machine.blows.size()==2 and machine.blows[1]>.95 and low>kit.grip_point("ram").y+.05,"ram: a whole swing lands full, down its arc (%s)"%[machine.blows])
+	driver.key(KEY_S);await frames(40);await release();driver.key(KEY_S,false);await frames(150)
+	expect(machine.blows.size()==2 and bar.still(),"ram: let go of E while drawn, it eases back without a blow")
+	machine.ram_locked = "The ram is locked."
+	if not await aim("ram",Vector3.INF,true):return
+	machine.ram_locked = "";machine.ram_way = "Step back from the ram."
+	if not await aim("ram"):return
+	await press();driver.key(KEY_S);await frames(30)
+	expect(bar.x>-.05 and game.hud.messages.count("Step back from the ram.")==1,"ram: with something in its way it stops and says why once")
+	driver.key(KEY_S,false);await release();machine.ram_way = "";await frames(60)
 
 # -------------------------------------------------------------------- ring
 ## Mouse motion of `degrees` of the ring's arc over 12 frames, then `settle` more.

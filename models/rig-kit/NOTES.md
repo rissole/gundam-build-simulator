@@ -102,6 +102,9 @@ B4 budget in brackets where the language gives one.
 | `lift_buttons` | 0.23 × 0.13 × 0.46 | 1,416 | Centre of the housing's underside; the caps' axis is +Y, Up is the far cap (−Z) and the operator stands on +Z. Two caps in one housing, one `Lamp` for the lift | `CapUp`, `CapDown`: `position.y` 0 to −0.025, pressed | `HandUp`, `HandDown`, one in each cap |
 | `ride_bar` | 0.51 × 0.97 × 0.16 | 1,124 | Underside of the post's base flange (0.18 × 0.13). A post with a brake head and a cross bar; the rider stands on +Z | `Bar` at (0, 0.755, 0): `rotation.x`, positive tips it toward the rider; the game tips it 0.35 rad with the brake off. Rest: 0 | `Hand` (0, 0.115, 0.07) in `Bar` |
 | `throw_handle` | 0.26 × 0.71 × 0.26 | 1,484 | Top of the bracket's plate, on a downward face: it hangs. Two-handed over-centre handle; open it hangs along −Y, closed it stands out along +Z. The valve is on −Z, its hoses running up past the plate; the lamp looks down | `Handle` at (0, −0.35, 0): `rotation.x` 0 (open) to −90° (closed). `Spring` at (0, −0.115, 0) and `Rod`, at the crank pin 0.06 from the pivot (45° up and out when open), both reach along −Y from their pins and point at each other; the spring is shortest half way. Rest: open | `Hand` (0, −0.33, 0) in `Handle` |
+| `swing_ram` | 0.34 × 1.65 × 0.70 | 1,444 | The slings' top pins; the bar strikes along −Z and the operator stands on +Z. The trolley runs on an arm 0.10 wide, its underside 0.10 above the pins | `Slings` and `Ram` (at (0, −1.30, 0)): the game leans and hoists them together | `Hand` (0, 0.135, 0.262) in `Ram` |
+| `ram_davit` | arm 2.37 | see manifest | The deck's surface on the mast's axis; +Z outboard, clamped to the edge beam's face at z −0.04. The arm reaches along −Z | `Arm`: `rotation.y`. Rest: 0, over the work | – |
+| `clatter_bar` | 1.44 × 0.15 × 0.27 | 1,000 with one latch | The brackets' back face, midway; pulled along +X | `Grip` at (−0.62, 0, 0.105): `position.x` to +0.62. `Latch` at (−0.45, −0.075, 0.066), three more 0.30 apart: `rotation.z` 0 (up) to −90° (over) | `Hand` (0, 0, 0.105) in `Grip` |
 
 Notch angles for the selectors:
 - `selector_table`: **γ = −25°, +8.33°, +25°**. From the stand, left to right,
@@ -231,6 +234,8 @@ its hand to the spec's own point, and something solid under every base.
   | toggle | `toggle_clamp` with `Handle`, `Link`, `Plunger` posed from the table above | the base on the machine's block |
   | ride (`rig_ride_bar.gd`) | `ride_bar`; `Bar`, `Lamp` | the flange on the machine's own step (the leg cart's crosshead) |
   | throw (`rig_throw_handle.gd`) | `throw_handle`; `Handle`, `Spring`, `Rod`, `Lamp` | the plate on the end of the member it works (a strongback's beam) |
+  | ram (`rig_ram.gd`) | `swing_ram`; `Trolley`, `Slings`, `Ram`, `Lamp`, under `ram_davit` (`Mast`, `Arm`) | the trolley on the davit's arm; the davit on a walkway's outer edge beam |
+  | clatter (`rig_clatter_bar.gd`) | `clatter_bar`; `Latch` (a MultiMesh of four), `Grip`, `Lamp` | the brackets' back faces; not on a machine yet |
   | press (`rig_palm_button.gd`) | `palm_button`; `Cap`, `Lamp` | raked on the slate wedge and column the raked jog levers use |
   | run (`rig_run_button.gd`) | `lift_buttons`; `CapUp`, `CapDown`, `Lamp` | the plate on the foot rig's own post |
   | grab | `grab_handle`, its bar along the path or square to it and fitted to the face (`across`, `span`: the leg rig's fork arm); `brace_slide`'s `Handle` on a leg brace; `lock_pin`'s `Pin` on the hip's plugs and lock pins; `t_bar` on the hip keel drawer's pull arm; `status_lamp` where the handle has a lamp | the member it moves |
@@ -276,6 +281,8 @@ language.md B5 now records them.
   | `jog_lever` and its variants | 1,152 | 900 | 28% |
   | `ride_bar` | 1,124 | 900 | 25% |
   | `throw_handle` | 1,484 | 900 | 65% |
+  | `swing_ram` | 1,444 | 900 | 60% |
+  | `clatter_bar` (four latches) | under 1,500 | 900 | up to 67% |
   | `palm_button` | 1,000 | 900 | 11% |
   | `lift_buttons` (two buttons) | 1,416 | 900 | 57% |
   | `tip_ring` | 972 | 900 | 8% |
