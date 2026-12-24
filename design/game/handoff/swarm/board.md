@@ -16,7 +16,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
 | [P1](P1.md) power core: concept sheets | Look | accepted with listed errors; on the user's page | `87ef52ff` | the user |
 | [P2](P2.md) power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
-| [L2](L2.md) turning the leg over | Integration | refusals fixed, tests green; being rechecked; on `swarm/merge-2` | `a394415c` | |
+| [L2](L2.md) turning the leg over | Integration | accepted, on `swarm/merge-2`; four small refusals go to L1b slice 2 | `a394415c` | |
 | L3–L9 | Integration | waiting | | L1b, then the plan's order; L4 onwards needs the storage choice |
 
 ## Slots on this Mac
