@@ -344,6 +344,7 @@ func turn_rear_up(rail: Node) -> String:
 		if error.is_empty():error=gallery_to(rail,side,2)
 	return error
 func turn_front_up(rail: Node) -> String:
+	if rail.roll_height_m<=rail.EPS:return ""
 	var error: String=""
 	for side in ["gallery_l","gallery_r"]:
 		if error.is_empty():error=gallery_to(rail,side,0)

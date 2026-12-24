@@ -455,6 +455,7 @@ func supply_member(owner: String, task: String, regrip: bool = true) -> bool:
 			if fixture.owner!=owner or fixture.spec.milestone!=member+"_secured":continue
 			if error.is_empty():error=stages.command(braces,"engage:"+fixture.id)
 	if error.is_empty():error=stages._park()
+	if error.is_empty():error=stages.turn_front_up(rail)
 	if error.is_empty() and regrip:error=stages.back_to_clamps(rail)
 	expect(error.is_empty(),"supplied "+task+" for "+owner+": "+error)
 	return error.is_empty()
