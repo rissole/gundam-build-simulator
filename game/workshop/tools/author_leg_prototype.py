@@ -947,8 +947,9 @@ def robot_documents(check=False):
         robot=dict(staged_slots={"left_leg": [], "pelvis": []}, playable_slots={"left_leg": list(leg_slots), "pelvis": list(pelvis_slots)}, controlled_mount_slots=["left_leg.foot", "pelvis.left_leg"], security_slots=security))
     trial_parts = {"lg-knee-axle": deepcopy(parts["lg-knee-axle"])}
     trial_parts["lg-knee-axle"]["handling"] = dict(rotation_degrees=[90, 90, 0])
-    # Exposed frame crossmembers provide the measured transport contacts. They
-    # belong to the structural frames, not to drives, armor or extra inventory.
+    # The transport contacts are the frames' own faces, not drives, armor or
+    # extra inventory. The leg holder's upper nose presses on the fork's lug
+    # (`fork_solids`): keep that face if the lug changes.
     trial["sources"] = {}
     for uid in ("PV-110__001", "PV-110__002"):
         descriptor = deepcopy(sources[uid])
