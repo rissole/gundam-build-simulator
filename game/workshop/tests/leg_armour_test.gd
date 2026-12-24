@@ -56,11 +56,14 @@ func _initialize() -> void:
 	print("LEG_ARMOUR ","PASS " if failed==0 else "FAIL ",checks.size()," checks, %.1f s"%[(Time.get_ticks_msec()-started)/1000.0])
 	quit(1 if failed else 0)
 
+var needed: Dictionary={}
 func needs(sid: String) -> Dictionary:
+	if needed.has(sid):return needed[sid]
 	var found: Dictionary={}
 	for id in slots[sid].get("requires",[]):
 		found[id]=true
 		found.merge(needs(id))
+	needed[sid]=found
 	return found
 
 ## Fits the armour in every order the model allows, refusing each part until

@@ -26,8 +26,17 @@ func trip() -> void:
 	expect(crane._ready_error(CRADLE)=="Close the hip clamp first.","the crane asks for the hip clamp first: "+crane._ready_error(CRADLE))
 	expect(HOLES.all(func(sid):return game.equipment.slot_state_error(LEG,sid)=="Close the hip clamp first."),"and so do the cradle's holes: "+game.equipment.slot_state_error(LEG,HOLES[0]))
 	expect(crane._ready_error("inner_shell").begins_with("Fit the LG-440 · Engine cradle before"),"the calf shell waits for the cradle: "+crane._ready_error("inner_shell"))
-	var error: String=stages.turn_rear_up(rail)
-	expect(error.is_empty() and crane._ready_error(CRADLE).is_empty(),"rear up with the walkways HIGH the crane may come: "+error+crane._ready_error(CRADLE))
+	# The page's rows in turn; the crane names the same control, or the next that goes.
+	var error: String=""
+	for step in [["headstock:grip",func():return stages.head_stroke(rail,"grip"),"Release the leg clamps first."],["clamps:release",func():return stages.command(rail,"clamps"),"Raise the leg and roll it rear up first."],
+			["lift:up",func():return stages.jog(rail,"lift+"),"Roll the leg rear up first."],["roll:180",func():return stages.jog(rail,"roll+"),"Raise the walkways to HIGH first."],
+			["gallery_l:high",func():return stages.gallery_to(rail,"gallery_l",2),"Raise the walkways to HIGH first."],["gallery_r:high",func():return stages.gallery_to(rail,"gallery_r",2),""]]:
+		expect(asks(CRADLE)==step[0],"the page asks for %s: %s"%[step[0],asks(CRADLE)])
+		error=step[1].call()
+		expect(error.is_empty() and crane._ready_error(CRADLE)==step[2],"after %s the crane says \"%s\": %s%s"%[step[0],step[2],error,crane._ready_error(CRADLE)])
+		var hole: String=game.equipment.slot_state_error(LEG,HOLES[0]);var turned: bool=step[0].begins_with("roll") or step[0].begins_with("gallery")
+		expect(hole==("" if turned else step[2]),"and the holes \"%s\""%hole)
+	expect(asks(CRADLE)=="ride_call","then for the crane: "+asks(CRADLE))
 	error=stages.gallery_to(rail,"gallery_r",1)
 	expect(error.is_empty() and crane._ready_error(CRADLE)=="Raise the walkways to HIGH first.","one walkway left LOW holds it: "+error+crane._ready_error(CRADLE))
 	stages.gallery_to(rail,"gallery_r",2)
@@ -52,8 +61,14 @@ func trip() -> void:
 	expect(latches.action_error("clamp_2")=="Lower the walkways from HIGH first.","a harness latch waits for the leg to come down: "+latches.action_error("clamp_2"))
 
 	# The filled holes let the leg turn back, and stay filled.
-	error=stages.turn_front_up(rail)
-	expect(error.is_empty() and rail.roll_deg==0 and rail.roll_height_m==0,"the leg goes back front up with the cradle on: "+error)
+	for step in [["gallery_l:low",func():return stages.gallery_to(rail,"gallery_l",1)],["gallery_r:low",func():return stages.gallery_to(rail,"gallery_r",1)],
+			["roll:0",func():return stages.jog(rail,"roll-")],["lift:down",func():return stages.jog(rail,"lift-")]]:
+		expect(asks(HOLES[1])==step[0],"the page asks for %s: %s"%[step[0],asks(HOLES[1])])
+		error=step[1].call()
+		expect(error.is_empty(),"the leg goes back front up with the cradle on, %s: %s"%[step[0],error])
+	expect(asks(HOLES[1])=="done" and rail.roll_deg==0 and rail.roll_height_m==0,"and the page is done: "+asks(HOLES[1]))
+	stages.gallery_to(rail,"gallery_r",0)
+	expect(asks(HOLES[1])=="done","a walkway stowed later doesn't ask for it again: "+asks(HOLES[1]))
 	expect(game.equipment.state_gate_errors().is_empty() and crane.secured(),"and the bolts are no contradiction there")
 	refuses_undo("front up")
 	expect(crane.next_route()=="inner_shell" and asks("outer_calf_stay")=="fit","the calf is next: "+crane.next_route())
