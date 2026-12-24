@@ -21,16 +21,15 @@ Coordinates are **leg-local metres**, ground origin beneath the ankle, +X inner,
 +Y forward, +Z up. The workshop interface below predates the silhouette revision;
 its transport bound and Z6.300 flange reference are not the model's final geometry.
 
-- Cylinder eyes are (±0.460,−0.460,6.400) on the thigh and
-  (±0.440,−0.500,4.300) on the shin. Neutral span is 2.100476; retracted length
-  1.650, extension 0.450476 and usable kit stroke 1.208. These do not prove knee travel.
+- Cylinder eyes (2026-12-24, [brief 4](model-briefs/04-knee-cylinders.md)) are
+  (±0.460,−0.560,6.550) on the thigh and (±0.460,−0.380,4.780) on the shin. The span is
+  1.779 straight and 1.176 at 75° of bend. Eye pins are LG-P95280 with keepers LG-K95.
 - Axle Ø0.200 spans X±0.500 at Z5.100 and enters from outboard −X. Bearings
   are OD0.298/ID0.204 × 0.120 at X±0.210; spacers are 0.075 long at X±0.3175.
 - Fork transport bearing faces are X±0.800, Y−0.110…+0.170,
   Z5.980…6.220; backing remains below Z6.300. Spar/fork flanges meet at Z5.920.
   Revised thigh armor requires openings and a later workshop-fit revision.
-- Knee eye pins/keepers still lack inventory allocation. Guard returns remain
-  within absolute X0.670; no wider knee interface has been selected.
+- Guard returns remain within absolute X0.670; no wider knee interface has been selected.
 
 ## Confirmed design
 

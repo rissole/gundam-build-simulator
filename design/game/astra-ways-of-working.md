@@ -8,6 +8,19 @@ method.
 
 ## How the quota is spent
 
+**Measured on the $100 plan (2026-12-24):** one weekly window and no 5 h window. Seven
+leg runs took 3–10 min each, 0.5–1.4M input tokens (95 % cached) and 4–14k output. The
+Plus figures below no longer set the budget; the method still keeps runs short.
+
+Lessons from those runs:
+
+- Don't write "stopping point" in a brief: the engine run stopped there. Say "save, then go
+  straight on".
+- Give each brief a Form section, or parts come back as plain boxes.
+- Reuse `skin()` from `models/leg-3d03/src/knee_build.py`: sharp edges before the weighted
+  normals, and no edge wear on the long facets of round parts.
+- After a rebuild, check that the `.blend` changed before trusting its checks.
+
 - **Cost model (Plus 5 h window, fitted on 7 runs, within ±3 points):**
   window % ≈ 2.4 × cached input (M) + 37 × uncached input (M) + 0.25 × output (k).
   Every tool call replays the whole context, so cached input = steps × mean

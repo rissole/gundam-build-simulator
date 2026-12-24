@@ -113,6 +113,9 @@ for asm, sub in unit.items():
     for r in comp:
         if r["subassembly"] == sub and r["category"] != "assembly":
             per[r["part_id"]] += int(r["qty_per_leg"])
+    # The retaining ring goes on before the bell and travels with the engine,
+    # but it is cradle hardware, so its CSV row stays in thruster-cradle.
+    if asm == "LG-450": per["LG-441"] = need["LG-441"]
     per_unit[asm] = Counter({k: v // assembly[asm] for k, v in per.items()})
 groups = defaultdict(list)
 for s in steps:
@@ -146,11 +149,11 @@ for sid, covered in COVERS.items():
 # ---- merge groups: members by installing step; marker at or after the last member
 MEMBERS = {
     "knee_cylinder_barrel": ["B01", "B02", "B03", "B06", "B07"], "knee_cylinder_rod": ["B03", "B04", "B05"],
-    "thruster_unit": ["B09", "B10", "B11", "B12", "B13"],
+    "thruster_unit": ["B08", "B10", "B11", "B12", "B13"],
     "shin_frame": ["S01", "S02", "S05", "S07", "K01", "K02", "K06", "K09", "A13", "A14", "A21", "A24"],
     "thigh_frame": ["S08", "S09", "S10", "S11", "S13", "S14", "S16", "H01", "H02", "H03", "H08", "K03", "K04", "K07", "K10"],
     "thigh_services": ["H04", "H05", "V01", "V02", "V05", "V06", "V08", "V09"],
-    "calf_internal": ["C01", "C02", "C03", "C04", "C05", "V11", "V13", "E02", "E03", "E05", "E06"],
+    "calf_internal": ["B09", "C01", "C02", "C03", "C04", "C05", "V11", "V13", "E02", "E03", "E05", "E06"],
     "thigh_armour_brackets": ["H06", "H07", "A01", "A02", "A03", "A04"],
     "knee_guards": ["A09", "A10", "A11", "A12"],
     "calf_armour_shell": ["A15", "A16", "A17", "A18", "A22", "A23", "A25", "A26", "A27", "A28", "A29"],

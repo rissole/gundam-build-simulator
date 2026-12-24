@@ -49,7 +49,7 @@ H-24070,M24x70 bolt (upper knee cylinder brackets),knee-drive,hardware,8,no,stee
 W-24,M24 washer (upper knee cylinder brackets),knee-drive,hardware,8,no,steel,hidden,provisional 2026-12-20,knee.md#knee-refinement
 H-24070,M24x70 bolt (lower knee cylinder brackets),knee-drive,hardware,8,no,steel,hidden,provisional 2026-12-20,knee.md#knee-refinement
 W-24,M24 washer (lower knee cylinder brackets),knee-drive,hardware,8,no,steel,hidden,provisional 2026-12-20,knee.md#knee-refinement
-LG-P95400,Knee cylinder eye pin 95x400,knee-drive,joint,4,no,steel,gap,provisional 2026-12-20,knee.md#model-settled-working-values--2026-11-01
+LG-P95280,Knee cylinder eye pin 95x280,knee-drive,joint,4,no,steel,gap,provisional 2026-12-20,knee.md#model-settled-working-values--2026-11-01
 LG-K95,Knee cylinder eye-pin keeper,knee-drive,joint,4,no,steel,gap,provisional 2026-12-20,knee.md#model-settled-working-values--2026-11-01
 H-12030,M12x30 bolt (knee eye-pin keepers),knee-drive,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#model-settled-working-values--2026-11-01
 W-12,M12 washer (knee eye-pin keepers),knee-drive,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#model-settled-working-values--2026-11-01
@@ -63,7 +63,7 @@ LG-440,Thruster cradle,thruster-cradle,structure,1,no,gunmetal,hidden,modelled (
 H-36140,M36x140 bolt (cradle to shin),thruster-cradle,hardware,8,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-structure
 W-36,M36 washer (cradle to shin),thruster-cradle,hardware,8,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#shin-and-calf-structure
 LG-441,Engine retaining ring,thruster-cradle,structure,2,no,gunmetal,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
-H-24070,M24x70 bolt (engine retaining rings),thruster-cradle,hardware,12,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
+LG-H24100,M24x100 bolt (engine retaining rings),thruster-cradle,hardware,12,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
 W-24,M24 washer (engine retaining rings),thruster-cradle,hardware,12,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
 LG-442,Thruster bay heat shield,thruster-cradle,structure,1,no,gunmetal,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
 H-12040,M12x40 bolt (heat shield),thruster-cradle,hardware,4,no,steel,hidden,provisional 2026-12-20,shin-and-calf.md#calf-thrusters
@@ -74,15 +74,16 @@ W-24,M24 washer (shroud hangers),thruster-cradle,hardware,4,no,steel,hidden,prov
 LG-450,Calf thruster unit (prepared assembly of LG-451 to LG-455; not a separate object),thruster-unit,assembly,2,no,gunmetal with bronze nozzle lining,exposed,modelled (LG-01-3D-01),shin-and-calf.md#calf-thrusters
 LG-451,Engine body with injector head,thruster-unit,thruster,2,no,gunmetal,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
 LG-452,Bell nozzle with bronze lining,thruster-unit,thruster,2,no,gunmetal with bronze lining,exposed,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
-LG-453,Nozzle V-band clamp,thruster-unit,thruster,2,no,steel,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+LG-453,Nozzle V-band clamp half,thruster-unit,thruster,4,no,steel,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
 LG-454,Propellant valve and igniter block,thruster-unit,thruster,2,no,gunmetal,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
-LG-455,Nozzle collar band,thruster-unit,thruster,4,no,steel,exposed,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#shin-and-calf
+LG-455-A,Front nozzle collar band half,thruster-unit,thruster,4,no,steel,exposed,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#shin-and-calf
+LG-455-B,Rear nozzle collar band half,thruster-unit,thruster,4,no,steel,exposed,provisional 2026-12-20,../../models/leg-lg01/MODELING_NOTES.md#shin-and-calf
 H-12040,M12x40 bolt (V-band clamps),thruster-unit,hardware,4,no,steel,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
 W-12,M12 washer (V-band clamps),thruster-unit,hardware,4,no,steel,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
 H-12040,M12x40 bolt (valve and igniter blocks),thruster-unit,hardware,8,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
 W-12,M12 washer (valve and igniter blocks),thruster-unit,hardware,8,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
-H-12030,M12x30 bolt (collar bands),thruster-unit,hardware,4,no,steel,exposed,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
-W-12,M12 washer (collar bands),thruster-unit,hardware,4,no,steel,exposed,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+H-12030,M12x30 bolt (collar bands),thruster-unit,hardware,8,no,steel,exposed,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
+W-12,M12 washer (collar bands),thruster-unit,hardware,8,no,steel,exposed,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
 LG-250-L,"Leg service block (power/data, hydraulic and propellant dry-breaks)",services,service,1,yes,gunmetal,hidden,modelled (LG-01-3D-01); position provisional pending spar run,thigh-and-hip.md#services-armor-gaps-and-preparation-boundary
 H-24070,M24x70 bolt (service block),services,hardware,4,no,steel,hidden,provisional 2026-12-20,thigh-and-hip.md#services-armor-gaps-and-preparation-boundary
 W-24,M24 washer (service block),services,hardware,4,no,steel,hidden,provisional 2026-12-20,thigh-and-hip.md#services-armor-gaps-and-preparation-boundary

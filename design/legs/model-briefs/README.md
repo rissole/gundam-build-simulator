@@ -8,15 +8,15 @@ is in the [build audit](../build-audit.md).
 | # | Parts | Geometry today | Unlocks | Brief |
 | --- | --- | --- | --- | --- |
 | 1 | Shin LG-100-L; calf stays LG-482-L, LG-483-L, LG-480 ×2 | Shin: old LG-01 beam. Stays: nothing | A13–A18, A21–A25: side shells, front plate, kneecap | [Ready to run](01-shin-and-calf-stays.md) |
-| 2 | Cradle LG-440, hanger rails LG-444 ×2, rings LG-441 ×2, heat shield LG-442 | Cradle: LG-01. Rest: nothing | C01–C05, A26–A29: shroud and bridge panel | [Ready for review](02-thruster-cradle.md) |
-| 3 | Spar LG-120-L, collar LG-125 ×2, carriers LG-240-L, LG-242-L, LG-244-L | LG-01, except LG-125: nothing | H01–H03, H08, S13; the thigh brackets then touch the spar | [Ready for review](03-spar.md) |
-| 4 | Knee cylinder pieces LG-341…344 and LG-347…354, brackets LG-345-A/-B and LG-346-A/-B, pins LG-P95400 ×4, keepers LG-K95 ×4 | Whole cylinder and brackets: LG-01. Pieces and pins: nothing | Bench cylinder steps, K01–K10, A00 | To write; fix the eye positions first |
-| 5 | Thruster pieces LG-451…455 (two units) | Whole engine: LG-01. Pieces: nothing | Bench thruster steps, E01–E06 | To write |
-| 6 | Services: LG-250-L, LG-255, LG-256 ×2, LG-230, LG-500…506, LG-510…513, LG-520 ×3, LG-521 ×4 | LG-250, LG-255 and LG-230: LG-01, in the wrong place. Rest: nothing | S05, H04, H05, C04, V01–V13 | To write |
+| 2 | Cradle LG-440, hanger rails LG-444 ×2, rings LG-441 ×2, heat shield LG-442 | Cradle: LG-01. Rest: nothing | C01–C05, A26–A29: shroud and bridge panel | [Ready to run](02-thruster-cradle.md) |
+| 3 | Spar LG-120-L, collar LG-125 ×2, carriers LG-240-L, LG-242-L, LG-244-L | LG-01, except LG-125: nothing | H01–H03, H08, S13; the thigh brackets then touch the spar | [Ready to run](03-spar.md) |
+| 4 | Knee cylinder pieces LG-341…344 and LG-347…354, brackets LG-345-A/-B and LG-346-A/-B, pins LG-P95280 ×4, keepers LG-K95 ×4 | Whole cylinder and brackets: LG-01. Pieces and pins: nothing | Bench cylinder steps, K01–K10, A00 | [Ready to run](04-knee-cylinders.md) |
+| 5 | Thruster pieces LG-451…455-B (two units); rings LG-441 ×2 with raised bolt seats | Whole engine: LG-01. Pieces: nothing | Bench thruster steps, E01–E06 | [Ready to run](05-thrusters.md) |
+| 6 | Services: LG-250-L, LG-255, LG-256 ×2, LG-230, LG-500…506, LG-510…513, LG-520 ×3, LG-521 ×4 | LG-250, LG-255 and LG-230: LG-01, in the wrong place. Rest: nothing | S05, H04, H05, C04, V01–V13, E03, E06 | To write |
 
 The right leg mirrors the left models, so it needs part numbers but no new run.
-Briefs 1–3 also drill the shin, cradle and spar for brief 6. The knee cylinder
-brackets' holes wait for brief 4, which settles where the cylinders go.
+Briefs 1–3 also drill the shin, cradle and spar for brief 6. Brief 4 drills
+the knee cylinder brackets' holes in the shin and spar, with a script that later runs on their own files; brief 5 raises the ring bolt seats the same way.
 Briefs 2 and 3 don't depend on each other; brief 2 uses the finished shin.
 
 **Where the shin socket LG-513 goes.** No design document gives a position, so it
