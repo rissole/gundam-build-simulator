@@ -79,7 +79,7 @@ def bottom(v, d=(0, 0, 0)):
 def panel(v, a0, a1, d=(0, 0, 0)): v.ring(K.RI, K.R, K.Z0, K.Z1, SHELL, a0, a1, d); [v.ring(K.LIP, K.RI, z, z+.03, SHELL, a0, a1, d) for z in (K.Z0, K.Z1-.03)]
 def quarters(v, d=(0, 0, 0), apart=0, bolts=True):
     """The rear ring: a floor with the heart's bore and a wall round the door's well, with hinge pockets and bolt sockets cut in it."""
-    P, S = [math.degrees(math.asin(k/.435)) for k in K.BARREL[:2]], (19.9, 25.1); plain = v.arc > 12
+    P, S = [math.degrees(math.asin(k/.435)) for k in K.BARREL[:2]], (21.4, 23.6); plain = v.arc > 12
     for a in (0, 90, 180, 270):
         c, n = math.cos(math.radians(a)), math.sin(math.radians(a)); o = (d[0]+apart*c, d[1]+apart*n, d[2])
         v.ring(K.BORE, K.WELL, K.Z1, K.SEAT, METAL, a-45, a+45, o)
@@ -88,6 +88,7 @@ def quarters(v, d=(0, 0, 0), apart=0, bolts=True):
             cut = lambda r0, r1, b0, b1, top: v.ring(r0, r1, K.Z1, top, METAL, *sorted((a+s*b0, a+s*b1)), o, lines=False)
             cut(K.WELL, K.RF, P[0], P[1], K.HZ-K.BARREL[2]-.003); cut(K.WELL, K.RF, P[1], S[0], K.Z2)
             cut(K.WELL, K.TIP, *S, K.LZ-K.LR); cut(K.TIP, K.RF, *S, K.Z2); cut(K.WELL, K.RF, S[1], 38, K.Z2); cut(K.WELL, .42, 38, 45, K.Z2)
+            v.ring(K.WELL-.002, K.WELL, K.LZ-K.LR, K.LZ+K.LR, PAD, a+s*22.5-2.6, a+s*22.5+2.6, o, lines=False)     # the mouth of a bolt's socket
         if not plain: v.ring(K.WELL, K.RF, K.Z1, K.Z2, METAL, a-P[0], a+P[0], o, lines=False)
         arc = lambda r, b0, b1, z: [(AX+o[0]+r*math.cos(math.radians(b0+(b1-b0)*i/20)), AY+o[1]+r*math.sin(math.radians(b0+(b1-b0)*i/20)), z+o[2]) for i in range(21)]
         for z in (K.Z1, K.Z2):
@@ -110,19 +111,26 @@ def rod(v, a, b, r, colour, n=10):
     P = [[tuple(o[i]+r*(math.cos(t)*e[i]+math.sin(t)*g[i]) for i in range(3)) for t in (2*math.pi*k/n for k in range(n+1))] for o in (a, b)]
     for i in range(n): v.face([P[0][i], P[0][i+1], P[1][i+1], P[1][i]], colour)
     v.face(P[1][:-1], colour); v.face(P[0][:-1][::-1], colour); v.edge(P[0]); v.edge(P[1])
+def slot():
+    """One slot of the cam disc: degrees along it and radius, for a bolt whose pin starts at 0."""
+    return [(u, K.CAM[1]-K.bolt(K.UP-K.SHUT-u)) for u in [7.5*i for i in range(16)]]
 def door(v, deg=0, lever=K.UP, home=False, d=(0, 0, 0), glow=None, pad=False):
     """The pressure door, `deg` open, its lever at an angle, its latch bolts home or back."""
     F, E = v.face, v.edge; put = lambda q: tuple(a+b for a, b in zip(K.swing(q, deg), d))
     v.face = lambda pts, colour, lit=False: F([put(q) for q in pts], colour, lit)
     v.edge = lambda pts, *k: E([put(q) for q in pts], *k)
     at = lambda r, a, z: (AX+r*math.cos(math.radians(a)), AY+r*math.sin(math.radians(a)), z); box = getattr(v, "cube", v.box); block = lambda r, a, z, h, c: box(at(r, a, z), h, c, math.radians(a))
-    n = math.degrees(math.asin(K.NOTCH[1]/.37)); v.ring(0, K.NOTCH[0], K.SEAT, K.PAN, METAL); v.ring(K.NOTCH[0], K.DOOR, K.SEAT, K.PAN, METAL, n, 360-n, lines=False); v.ring(.24, .27, K.SEAT-.006, K.SEAT, PAD)                       # plate, and the rubber on its inner face
+    n = math.degrees(math.asin(K.NOTCH[1]/.37)); v.ring(0, K.NOTCH[0], K.SEAT, K.PAN, METAL); v.ring(K.NOTCH[0], K.DOOR, K.SEAT, K.PAN, METAL, n, 360-n, lines=False); v.ring(.24, .27, K.SEAT-.006, K.SEAT, PAD); v.ring(*K.BUFFER[:2], K.SEAT-K.BUFFER[2], K.SEAT, PAD)     # plate, its seal and the ring that presses the heart
     for k in range(8):
         a = K.LATCH[k]
         for a0, a1 in ((a+3.2, a+41.8),) if k < 7 else ((a+3.2, 360-n), (360+n, a+41.8)): v.ring(K.RIM, K.DOOR, K.PAN, K.Z2, METAL, a0, a1)
         for z in (K.SEAT-.003, K.PAN): v.ring(*K.PORT[:2], z, z+.003, glow or GLASS, a+22.5-K.PORT[2], a+22.5+K.PORT[2], glow=bool(glow))
-        tip = K.TIP-(0 if home else K.bolt(K.UP-K.SHUT)); inner = tip-K.TIP+K.CRANK+K.LINK
-        rod(v, at(inner, a, K.LZ), at(tip, a, K.LZ), K.LR, STEEL); block((inner+.045)/2, a, K.LZ, ((inner-.045)/2, .007, .006), STEEL); block(.31, a, K.LZ+.002, (.022, .032, .022), LEAD)
+        back = 0 if home else K.bolt(K.UP-K.SHUT); tip, inner, pin = K.TIP-back, K.BODY_IN-back, K.CAM[1]-back
+        rod(v, at(inner, a, K.LZ), at(tip, a, K.LZ), K.LR, STEEL); block((inner+pin)/2, a, K.PAN+.008, ((inner-pin)/2+.006, K.TANG/2, .006), STEEL); rod(v, at(pin, a, 14.094), at(pin, a, 14.114), .004, STEEL, 6); block(.31, a, K.LZ+.002, (.022, .032, .022), LEAD)
+    v.ring(0, K.CAM[2], 14.096, 14.110, METAL)                                                                # the cam disc and its eight slots, which turn with the lever
+    for k in K.LATCH if v.arc < 12 else ():
+        q = [at(r+w, k+u-(K.UP-lever), 14.1106) for w in (-K.WIDE/2, K.WIDE/2) for u, r in slot()]; m = len(q)//2
+        for i in range(m-1): v.face([q[i], q[m+i], q[m+i+1], q[i+1]], PAD)
     rod(v, at(0, 0, K.PAN), at(0, 0, K.LEVER[2]-.01), K.HUB, METAL, 20); rod(v, at(0, 0, K.LEVER[2]-.01), at(0, 0, K.BACK), .045, LEAD, 16)
     z = (K.LEVER[2]+K.LEVER[3])/2; block(.16, lever, z, (.12, .016, .012), MOVE); rod(v, at(.27, lever, z), at(K.LEVER[0], lever, z), K.LEVER[1], MOVE, 10)
     rod(v, (AX+K.GRAB[0], AY-K.NOTCH[1], K.GRAB[1]), (AX+K.GRAB[0], AY+K.NOTCH[1], K.GRAB[1]), .014, MOVE, 8)     # grab bar in the free edge
@@ -186,7 +194,7 @@ def build():
         if i > 5: panel(v, L, T); v.ring(K.RI, K.R, K.Z0, K.Z1, SHELL, T, 180-T, (0, K.PROUD if i == 6 else 0, 0))
         curve = lambda q: '<path d="M%s" stroke="%s" stroke-width="5"/>' % ("L".join("%.1f %.1f" % k for k in q[:-1]), RED)+arrow(q[-3], q[-1])
         if i == 1: top = arrow(v.p((AX-.55, 2.25, 15.0)), v.p((AX-.55, 1.80, 14.75)))
-        if i == 3: top = person(v, 4.65, 14.0, (AX+.1, AY, R-.05))+arrow(v.p((3.9, .62, 15.1)), v.p((3.9, .62, 14.2)))
+        if i == 3: top = person(v, 4.85, 14.9, (AX+.1, AY, R-.05))+arrow(v.p((3.9, .62, 15.1)), v.p((3.9, .62, 14.2)))
         if i == 4: top = curve([v.p(K.swing((AX+DR, .72, W), t)) for t in range(88, 20, -8)])+person(v, 3.95, 15.2, K.swing((AX+.38, AY, W), 55))
         if i == 5: top = curve([v.p((AX+.56*math.cos(math.radians(a)), AY+.56*math.sin(math.radians(a)), W)) for a in range(84, -26, -8)])
         if i == 6: top = curve([v.p((2.70+.55*math.sin(math.radians(a)), 2.36, 12.65-.29-.55*math.cos(math.radians(a)))) for a in range(0, 91, 10)])+person(v, 4.55, 12.15, (AX+.02, 1.80, 12.36))
@@ -200,41 +208,44 @@ DR = K.DOOR
 def pressure_door():
     """The door to scale: from behind with the lever up and shut, and two plans from above."""
     o = ""; k = 480; card = lambda x, y, w, h: '<rect x="%d" y="%d" width="%d" height="%d" rx="8" fill="#fff"/>' % (x, y, w, h); edge = 'stroke="#4a4d50" stroke-width="1.2"'
-    for i, (lever, home, name, note) in enumerate(((K.UP, False, "Lever up: bolts back", "It lies across the crane's place on the pad"), (K.SHUT, True, "Lever down: bolts home", "All eight, 37 mm into the ring"))):
+    for i, (lever, home, name, note) in enumerate(((K.UP, False, "Lever up: bolts back", "It lies across the crane's place on the pad"), (K.SHUT, True, "Lever down: bolts home", "Each shows through a slot in the ring"))):
         cx, cy = 260+i*500, 318; P = lambda r, a: "%.1f %.1f" % (cx+k*r*math.cos(math.radians(a)), cy-k*r*math.sin(math.radians(a))); o += card(cx-244, 14, 488, 566)+text(cx-228, 44, name, 20, bold=True)+text(cx-228, 68, note, 16, colour="#50565d")
         circle = lambda r, c, x=0, y=0, e=edge: '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" %s/>' % (cx+k*x, cy-k*y, k*r, c, e)
         sector = lambda r0, r1, a0, a1, c: '<path d="M%sA%.1f %.1f 0 0 0 %sL%sA%.1f %.1f 0 0 1 %sZ" fill="%s" %s/>' % (P(r1, a0), k*r1, k*r1, P(r1, a1), P(r0, a1), k*r0, k*r0, P(r0, a0), c, edge)
         bar = lambda r0, r1, w, a, c: '<path d="M%sL%s" stroke="#4a4d50" stroke-width="%.1f"/><path d="M%sL%s" stroke="%s" stroke-width="%.1f"/>' % (P(r0, a), P(r1, a), 2*w*k+2.4, P(r0+.002, a), P(r1-.002, a), c, 2*w*k)
         for q in (0, 90, 180, 270):
             o += sector(K.WELL, K.RF, q-38, q+38, METAL)+sector(K.WELL, .42, q+38, q+52, METAL)
-            for s in (-1, 1): o += sector(K.WELL, K.RF, *sorted(q+s*math.degrees(math.asin(b/.435)) for b in K.BARREL[:2]), "#6d757c")+sector(K.WELL, K.TIP, q+s*22.5-2.6, q+s*22.5+2.6, "#4d545a")
+            for s in (-1, 1): o += sector(K.WELL, K.RF, *sorted(q+s*math.degrees(math.asin(b/.435)) for b in K.BARREL[:2]), "#6d757c")+sector(K.WELL, K.TIP, q+s*22.5-1.1, q+s*22.5+1.1, "#4d545a")
             o += circle(.02, PAD, .445*math.cos(math.radians(q)), .445*math.sin(math.radians(q)))
-        o += circle(K.DOOR, "#7c858d")+circle(K.RIM, "#9aa3aa"); tip = K.TIP-(0 if home else K.bolt(K.UP-K.SHUT)); inner = tip-K.TIP+K.CRANK+K.LINK
+        o += circle(K.DOOR, "#7c858d")+circle(K.RIM, "#9aa3aa"); back = 0 if home else K.bolt(K.UP-K.SHUT); tip, inner, pin = K.TIP-back, K.BODY_IN-back, K.CAM[1]-back
         for a in K.LATCH: o += bar(K.RIM-.004, K.DOOR+.001, K.LR+.004, a, "#9aa3aa")+sector(*K.PORT[:2], a+22.5-K.PORT[2], a+22.5+K.PORT[2], GLOW)
-        for a in K.LATCH: o += bar(.04, inner+.01, .006, a, STEEL)+bar(inner, tip, K.LR, a, STEEL)+bar(.29, .33, .032, a, LEAD)
+        for a in K.LATCH: o += bar(pin-.006, inner+.01, K.TANG/2, a, STEEL)+bar(inner, min(tip, K.WELL), K.LR, a, STEEL)+bar(.29, .33, .032, a, LEAD)+(bar(K.WELL, K.TIP, K.SLOT, a, STEEL) if home else "")
+        o += circle(K.CAM[2], METAL)
+        for a in K.LATCH:
+            o += '<path d="M%s" stroke="#3b3f45" stroke-width="%.1f" stroke-linecap="round" stroke-linejoin="round"/>' % ("L".join(P(r, a+u-(K.UP-lever)) for u, r in slot()), K.WIDE*k)+'<circle cx="%s" cy="%s" r="%.1f" fill="#fff"/>' % (*P(pin, a).split(), .0042*k)
         o += "".join('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" %s/>' % (cx+k*(K.HX-AX-w), cy-k*(s*.0835)-k*h, k*(w+t), 2*k*h, c, edge) for s in (-1, 1) for w, t, h, c in ((0, .09, .03, METAL), (.025, .025, .0385, STEEL)))
         for x, w, h, c in ((K.NOTCH[0], .054, K.NOTCH[1], "#5d656c"), (K.GRAB[0]-.014, .028, K.NOTCH[1], MOVE)): o += '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" %s/>' % (cx+k*x, cy-k*h, k*w, 2*k*h, c, edge)
         w, y0, y1 = K.REAR_PAD[:3]; o += '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" %s/>' % (cx-k*w, cy-k*y1, 2*k*w, k*(y1-y0), PAD if home else "none", edge if home else 'stroke="#22262b" stroke-dasharray="6 5"')
-        o += bar(0, .29, .016, lever, MOVE)+bar(.27, K.LEVER[0], .02, lever, MOVE)+circle(K.HUB, METAL)+circle(.045, LEAD)
+        o += bar(0, .29, .016, lever, MOVE)+bar(.27, K.LEVER[0], .02, lever, MOVE)+circle(.045, LEAD)
         if home: q = [(cx+k*.50*math.cos(math.radians(a)), cy-k*.50*math.sin(math.radians(a))) for a in range(84, -25, -6)]; o += '<path d="M%s" stroke="%s" stroke-width="5"/>' % ("L".join("%.1f %.1f" % t for t in q[:-1]), RED)+arrow(q[-3], q[-1])
         tag = lambda x, y, s, tx, ty, anchor="start": '<path d="M%.1f %.1fL%.1f %.1f" stroke="%s" stroke-width="1.3"/><circle cx="%.1f" cy="%.1f" r="3.5" fill="%s"/>' % (cx+k*x, cy-k*y, tx, ty-6, INK, cx+k*x, cy-k*y, INK)+text(tx+(5 if anchor == "start" else -5), ty, s, 17, anchor)
-        if not home: o += tag(-.42, -.085, "hinge", cx-205, 570)+tag(-.08, -.08, "windows", cx-70, 570)+tag(.37, -.05, "grab bar", cx+158, 570)
+        if not home: o += tag(-.42, -.085, "hinge", cx-205, 570)+tag(-.092, -.092, "windows", cx-70, 570)+tag(.37, -.05, "grab bar", cx+158, 570)
         else: o += tag(.155, -.375, "latch bolt", cx+110, 570)+tag(-.05, .26, "rear pad", cx-150, 104, "end")+tag(0, -.445, "dock bolt", cx-70, 570, "end")
     # plan section through the axis, looking down: robot rear is to the right
     x0, y0, k = 1036, 318, 480; X = lambda z: x0+k*(z-13.88); Y = lambda x: y0+k*x; box = lambda z0, z1, a, b, c, e=edge: '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" %s/>' % (X(z0), Y(min(a, b)), k*(z1-z0), k*abs(b-a), c, e)
-    o += card(1016, 14, 370, 566)+text(1032, 44, "Shut, seen from above", 20, bold=True)+text(1032, 68, "Cut through the middle", 16, colour="#50565d")
+    o += card(1016, 14, 418, 566)+text(1032, 44, "Shut, seen from above", 20, bold=True)+text(1032, 68, "Cut through the middle", 16, colour="#50565d")
     for s in (-1, 1):
         o += box(13.88, K.Z1, s*K.RI, s*K.R, SHELL)+box(K.Z1, K.SEAT, s*K.BORE, s*K.RF, METAL)+box(K.SEAT, K.Z2, s*K.WELL, s*K.RF, METAL)+box(13.88, K.HEART_IN, s*K.DISH[0], s*K.HEART[0], METAL)
         o += box(K.SEAT, K.PAN, s*K.PORT[1], s*K.DOOR, "#7c858d")+box(K.SEAT, K.PAN, 0, s*K.PORT[0], "#7c858d")+box(K.SEAT+.004, K.PAN-.004, s*K.PORT[0], s*K.PORT[1], GLOW)+box(K.PAN, K.Z2, s*K.RIM, s*K.DOOR, "#7c858d")
-        o += box(K.LZ-K.LR, K.LZ+K.LR, s*.14, s*K.TIP, STEEL)+box(K.SEAT-.005, K.SEAT, s*.24, s*.27, PAD)
+        o += box(K.LZ-K.LR, K.LZ+K.LR, s*K.BODY_IN, s*K.TIP, STEEL)+box(K.PAN+.002, K.PAN+.014, s*K.CAM[1], s*K.BODY_IN, STEEL)+box(14.096, 14.110, 0, s*K.CAM[2], METAL)+box(K.SEAT-K.BUFFER[2], K.SEAT, s*K.BUFFER[0], s*K.BUFFER[1], PAD)+box(K.SEAT-.005, K.SEAT, s*.24, s*.27, PAD)
     o += box(13.88, K.HEART_IN-K.DISH[1], -K.DISH[0], K.DISH[0], GLOW)+box(K.HEART_IN-.033, K.HEART_IN-.007, -K.DISH[0], K.DISH[0], MOVE)+box(K.PAN, K.LEVER[2]-.01, -K.HUB, K.HUB, METAL)+box(K.LEVER[2], K.LEVER[3], 0, K.LEVER[0], MOVE)+box(K.LEVER[2]-.01, K.BACK, -.045, .045, LEAD)
     o += '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" %s/>' % (X(K.HZ), Y(K.HX-AX), k*K.BARREL[2], STEEL, edge)
     line = lambda z, c, dash: '<path d="M%.1f %.1fV%.1f" stroke="%s" stroke-width="2" stroke-dasharray="%s"/>' % (X(z), Y(-.50), Y(.505), c, dash)
-    o += line(K.Z2, "#50565d", "3 4")+line(K.BACK, "#50565d", "3 4")+line(K.BACK+K.CLEAR, RED, "9 5")
+    o += line(K.Z2, "#50565d", "3 4")+line(K.BACK, "#50565d", "3 4")+line(K.PACK, RED, "9 5")
     dim = lambda a, b, y, s, dx: '<path d="M%.1f %.1fH%.1f" stroke="%s" stroke-width="2"/>' % (X(a), y, X(b), INK)+text(X(b)+dx, y+6, s, 17, bold=True)
-    o += dim(K.Z2, K.BACK, Y(-.46), "0.10 lever", 26)+dim(K.Z2, K.BACK+K.CLEAR, Y(.47), "0.14 kept clear", 8)+text(X(K.BACK+K.CLEAR)+8, Y(-.20), "backpack", 17, colour=RED)+text(X(K.BACK+K.CLEAR)+8, Y(-.20)+20, "starts here", 17, colour=RED)
+    o += dim(K.Z2, K.BACK, Y(-.46), "0.10", 8)+dim(K.BACK, K.PACK, Y(.47), "", 0)+text(X((K.BACK+K.PACK)/2), Y(.47)-9, "0.26 free", 17, "middle", bold=True)+text(X(K.PACK)+8, Y(-.20), "backpack", 17, colour=RED)
     # plan of the floor
-    o += card(16, 594, 1370, 440)+text(32, 624, "Standing at the core, seen from above", 20, bold=True); k = 138; X = lambda z: 600+k*(z-13.2); Y = lambda x: 652+k*(x-2.15)
+    o += card(16, 594, 1418, 440)+text(32, 624, "Standing at the core, seen from above", 20, bold=True); k = 130; X = lambda z: 640+k*(z-13.2); Y = lambda x: 634+k*(x-2.15)
     fl = lambda z0, z1, a, b, c, e=edge: '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" %s/>' % (X(z0), Y(a), k*(z1-z0), k*(b-a), c, e)
     for n, c, h, _ in K.rig("aside"):
         if "bulky_foot" in n or "crossbeam" in n: o += fl(c[2]-h[2], c[2]+h[2], c[0]-h[0], c[0]+h[0], "#d5dade")
@@ -247,16 +258,16 @@ def pressure_door():
     o += quad(K.OPEN, 'fill="#7c858d" '+edge)+quad(0, 'stroke="%s" stroke-width="2" stroke-dasharray="6 4"' % INK); q = [(X(p[2]), Y(p[0])) for p in (c(AX+DR, K.Z2, t) for t in range(96, 2, -5))]
     o += '<path d="M%s" stroke="%s" stroke-width="4"/>' % ("L".join("%.1f %.1f" % t for t in q[:-1]), RED)+arrow(q[-3], q[-1])
     man = lambda x, z, n, t, dx, dy: '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#39566e"/>' % (X(z), Y(x), k*.24)+text(X(z), Y(x)+6, n, 17, "middle", "#fff", True)+text(X(z)+dx, Y(x)+dy, t, 17)
-    o += man(4.65, 14.0, "6", "push the heart", 50, 8)+man(3.75, 15.05, "7–8", "swing the door, throw the lever", 50, 8)+man(4.55, 12.15, "11–12", "clamps over, then Down", -225, 8)
+    o += man(4.85, 14.9, "6", "push the heart", 50, 8)+man(3.75, 15.05, "7–8", "swing the door, throw the lever", 50, 8)+man(4.55, 12.15, "11–12", "clamps over, then Down", -225, 8)
     o += fl(12.15, 12.25, 4.10, 4.20, RIG)+text(X(15.05), Y(2.72), "door, open 100°", 17)
-    save("core-door.svg", 1402, 1050, o)
+    save("core-door.svg", 1450, 1050, o)
 
 def install():
     o = ""
     for i, (name, note, t) in enumerate([("16  Ride it to the robot's back", "You ride beside it, as today", 1.75), ("17  Hold C: it slides in", "The front hook lets go once the rails hold", .55), ("18–19  Four bolts, then connect", "The backpack waits until all five are done", 0)]):
         X = 20+i*427; k = 92; px = lambda y: X+(300 if i == 0 else 262)+k*y; pz = lambda z: 330-k*(z-11.95); r = lambda y0, y1, z0, z1, c, e="": '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" %s/>' % (px(y0), pz(z1), k*(y1-y0), k*(z1-z0), c, e)
         edge = 'stroke="#4a4d50"'; o += '<rect x="%d" y="14" width="418" height="452" rx="8" fill="#fff"/>' % (X-6)+text(X+8, 44, name, 19, bold=True)+text(X+8, 68, note, 16, colour="#50565d")
-        o += r(-1.2, 1.12, 12.62, 14.3, "#d9dde0", edge)+r(-.55, 1.0, 12.68, 14.2, "#c3ccd2", edge)+text(px(.22), pz(13.4), "cockpit", 16, "middle", "#50565d")+r(-1.2, 1.12, 10.95, 11.30, "#d9dde0", edge)
+        o += r(-1.5, -1.2, 12.62, 14.3, "none", 'stroke="#8b939a" stroke-width="2" stroke-dasharray="6 5"')+r(-1.2, 1.12, 12.62, 14.3, "#d9dde0", edge)+r(-.55, 1.0, 12.68, 14.2, "#c3ccd2", edge)+text(px(.22), pz(13.4), "cockpit", 16, "middle", "#50565d")+r(-1.2, 1.12, 10.95, 11.30, "#d9dde0", edge)
         o += r(-1.10, .55, 11.40, 11.47, RIG, edge)+r(-1.03, -.95, 12.40, 12.50, RIG, edge)+r(-1.03, -.95, 11.40, 11.52, RIG, edge)+r(.58, .72, 11.72, 11.84, RIG, edge)+r(.58, .72, 12.06, 12.18, RIG, edge)
         d = -t; o += r(-1.03+d, .57+d, 11.53, 12.37, SHELL, edge)+r(-1.14+d, -1.03+d, 11.48, 12.42, METAL, edge)+r(.57+d, .65+d, 11.86, 12.04, METAL, edge)+r(-1.20+d, -1.14+d, 11.90, 12.00, METAL, edge)+r(-1.24+d, -1.20+d, 11.78, 11.98, MOVE, edge)
         top = 13.55 if i == 0 else 13.35; a, b = (-1.16+d, .15+d)
@@ -264,6 +275,7 @@ def install():
         if i < 2: o += r(a-.03, (b if i == 0 else a+.2)+.03, top, top+.14, MOVE, edge)+"".join('<path d="M%.1f %.1fV%.1f" stroke="%s" stroke-width="3"/>' % (px(y), pz(top), pz(z), INK) for y, z in (((a, 12.2), (b, 12.42)) if i == 0 else ((a, 12.2),)))+'<path d="M%.1f %.1fV84" stroke="%s" stroke-width="4"/>' % (px((a+b)/2 if i == 0 else a+.05), pz(top+.14), INK)
         if i < 2: o += arrow((px(.0+d), pz(11.12)), (px(.75+d), pz(11.12)))
         if i == 2:
+            o += text(px(-1.56), pz(13.55), "back plates,", 16, "end", "#50565d")+text(px(-1.56), pz(13.55)+19, "fitted later", 16, "end", "#50565d")
             for z in (12.395, 11.95, 11.505): o += '<circle cx="%.1f" cy="%.1f" r="6" fill="%s"/>' % (px(-1.17), pz(z), RED)
             o += '<circle cx="%.1f" cy="%.1f" r="9" stroke="%s" stroke-width="4"/>' % (px(-1.17), pz(12.18), "#2f8f4e")
     save("core-install.svg", 1300, 480, o)

@@ -26,11 +26,14 @@ PAN, RIM = 14.08, .35                                      # floor of the door's
 HX, HZ, OPEN = AX-.42, 14.12, 100                          # hinge line (upright, far side); how far it opens
 BARREL = (.045, .122, .025)                                # two hinge barrels, above and below the west dock bolt: from, to, radius
 LATCH = tuple(22.5+45*k for k in range(8)); LZ, LR = 14.10, .018      # eight latch bolts: angles, depth, radius
-CRANK, LINK, TIP = .033, .10, .437                         # hub pin circle, link, bolt tips when home
+TIP, BODY_IN, SLOT = .437, .21, .008                       # bolts home: tip, inner end of the thick part; half width of the slot that shows them home
+CAM = (.045, .095, .106, 12.5)                             # slotted disc on the hub: the bolts' pins ride from, to; its radius; last degrees of plain arc
+SNAP, WIDE, TANG = 45, .0085, .014                         # the lever is snatched from here on; slot width in the disc; width of a bolt's thin inner end
 LEVER = (.40, .02, 14.19, 14.23); UP, SHUT = 90, -22.5     # tip, half width, from, to; hand angle open and shut
-HUB, BACK, CLEAR = .06, 14.24, .04                         # hub radius; rearmost point of the core; air wanted behind it
-PORT = (.085, .145, 12)                                    # eight windows round the hub: from, to, half angle
+HUB, BACK, ROOM, PACK = .035, 14.24, 14.46, 14.50          # hub radius; rearmost point of the core; as far as T1 lets it reach; the closed backpack
+PORT = (.110, .150, 15)                                    # eight windows round the hub: from, to, half angle
 NOTCH, GRAB = (.345, .08), (.375, 14.10)                    # cut through the door's free edge: from radius, half height; the grab bar across it
+BUFFER = (.155, .178, .010)                                # rubber ring on the door's inner face that presses the heart home: from, to, how proud
 REAR_PAD = (.08, .155, .335, 14.12, 14.16)                 # half width, bottom, top (from the axis), seat, face
 PAD_W, PAD_R = .11, .455                                   # front lifting pads: width across the seam, outer radius
 PROUD = .06                                                # the lid rests this high until pressed
@@ -98,12 +101,23 @@ def rear():
         x, y = q[0]-AX, q[1]-AY; r, a = math.hypot(x, y), math.degrees(math.atan2(y, x)) % 90; a = min(a, 90-a); side = r*math.sin(math.radians(a))
         if r > .42 and a > 38: return False                                                                   # the diagonal notches
         if BARREL[0]-.002 < side < BARREL[1]+.002 and q[2] > HZ-BARREL[2]-.003: return False                  # hinge pockets, the same pair in every quarter
-        return not (abs(r*math.sin(math.radians(a-22.5))) < LR+.001 and r < TIP+.002 and q[2] > LZ-LR-.001)     # sockets, open at the back
+        w = abs(r*math.sin(math.radians(a-22.5)))                                                             # bolt sockets: round holes with ring behind them, and a narrow slot to see in
+        return not (r < TIP+.002 and (math.hypot(w, q[2]-LZ) < LR+.001 or w < SLOT and q[2] > LZ))
     return inside
 
 def bolt(turn):
     """How far the latch bolts stand back from home with the lever `turn` degrees short of shut."""
-    t = math.radians(turn); return CRANK+LINK-CRANK*math.cos(t)-math.sqrt(LINK**2-(CRANK*math.sin(t))**2)
+    return max(0, turn-CAM[3])/(UP-SHUT-CAM[3])*(CAM[1]-CAM[0])
+
+def bolt_points(home, back=0):
+    """Points on the latch bolts' outer ends, thrown or drawn, with the whole shut door pulled `back` towards the rear."""
+    shift = 0 if home else bolt(UP-SHUT); out = []
+    for a in LATCH:
+        c, n = math.cos(math.radians(a)), math.sin(math.radians(a))
+        for r in (.37, .41, .42, TIP):
+            for t in range(0, 360, 20):
+                w, h = LR*math.cos(math.radians(t)), LR*math.sin(math.radians(t)); out.append((AX+(r-shift)*c-w*n, AY+(r-shift)*n+w*c, LZ+h+back))
+    return out
 
 def swing(q, deg):
     """Where a point of the shut door goes with the door `deg` open: its free edge comes back towards you."""
@@ -117,7 +131,7 @@ def door(deg=0, lever=UP):
         if q[2] < SEAT-.1: return False
         x, y, z = q[0]-HX, q[1]-AY, q[2]-HZ; x, z = HX-AX+x*co+z*si, HZ-x*si+z*co; r = math.hypot(x, y)              # back onto the shut door
         if r > NOTCH[0] and x > 0 and abs(y) < NOTCH[1]: return False
-        if r < DOOR and SEAT < z < PAN or r < HUB and PAN <= z < BACK: return True
+        if r < DOOR and SEAT < z < PAN or r < (CAM[2] if z < 14.11 else HUB if z < LEVER[2]-.01 else .045) and PAN <= z < BACK: return True
         if abs(y*c-x*n) < LEVER[1] and 0 < x*c+y*n < LEVER[0] and LEVER[2] < z < LEVER[3]: return True
         a = (math.degrees(math.atan2(y, x))-22.5) % 45; a = min(a, 45-a)
         return RIM < r < DOOR and PAN <= z < Z2 and r*math.sin(math.radians(a)) > LR+.002
@@ -186,41 +200,42 @@ def panel_points(a0, a1):
 
 def door_checks(aside, far_panel, heart):
     """Does the door swing, stop on a proud heart, latch, clear the dock bolts and backpack, and show the glow?"""
-    ring, skin = rear(), door_points(); bad = lambda t, solids: next((n for q in skin for n, s in solids if s(swing(q, t))), None)
+    ring, skin = rear(), door_points()+bolt_points(False)+[polar(.31, a+s*6, LZ+.024) for a in LATCH for s in (-1, 1)]; bad = lambda t, solids: next((n for q in skin for n, s in solids if s(swing(q, t))), None)
     print("DOOR  %.0f mm across in a %.0f mm well, %.0f mm thick; metal left inside the dock bolts' seats %.0f mm; %.0f%% of the core's back" % (2000*DOOR, 2000*WELL, 1000*(Z2-SEAT), 1000*(.445-.024-WELL), 100*(DOOR/RF)**2))
     H = [("ring", ring), ("heart", heart()), ("far panel", far_panel)]; stuck = [(t, n) for t in range(0, OPEN+1) for n in [bad(t, H)] if n]
     post = [b[0] for t in range(0, OPEN+1, 5) for q in skin for b in aside if in_box(swing(q, t), b)]
     print("  swings 0..%d deg with the heart home: %s; rig and clamps: %s" % (OPEN, "clear" if not stuck else stuck[:3], "clear" if not post else post[0]))
     for out in (.32, .04, .015):
         t = next((t/4 for t in range(4*OPEN, -1, -1) if bad(t/4, [("heart", heart(HEART_IN+out))])), None); print("  heart %3.0f mm short of home: the door stops on it %s" % (1000*out, "NEVER" if t is None else "%.0f deg open" % t))
-    turn = UP-SHUT; print("  latch: lever turns %.1f deg; bolts slide %.0f mm, tips from r %.3f (door edge %.3f) to %.3f: %.0f mm into the ring, %.0f mm of ring beyond" % (turn, 1000*bolt(turn), TIP-bolt(turn), DOOR, TIP, 1000*(TIP-WELL), 1000*(RF-TIP)))
+    held = lambda home: next(("caught after %d mm" % d for d in range(80) if any(ring(q) for q in bolt_points(home, d/1000))), "free")
+    print("  pull the shut door straight back: bolts home, %s; bolts drawn, %s; ring left behind each bolt %.0f mm" % (held(True), held(False), 1000*(Z2-LZ-LR)))
+    path = lambda k: [(r*math.cos(math.radians(45*k+u)), r*math.sin(math.radians(45*k+u))) for u in [v/2 for v in range(int(2*(UP-SHUT))+1)] for r in [CAM[1]-bolt(UP-SHUT-u)]]
+    print("  cam disc: %.1f mm of metal between neighbouring slots, %.1f mm from slot to hub; %.0f mm between the bolts' inner ends when drawn" % (
+        1000*(min(math.dist(p, q) for p in path(0) for q in path(1))-WIDE), 1000*(CAM[0]-WIDE/2-HUB), 1000*(2*CAM[0]*math.sin(math.radians(22.5))-TANG)))
+    print("  the heart stops %.0f mm short of the door's plate, and the rubber ring stands %.0f mm proud: pressed %.0f mm" % (1000*(SEAT-HEART_IN), 1000*BUFFER[2], 1000*(BUFFER[2]-SEAT+HEART_IN)))
+    turn = UP-SHUT; print("  the bolts reach the ring %.0f deg into the pull; the last %d deg are snatched and drive them %.0f mm; the slots end in plain arcs %.1f deg long, so the bolts can't turn the disc back" % (next(v/10 for v in range(1200) if TIP-bolt(turn-v/10) >= WELL), SNAP, 1000*bolt(SNAP), CAM[3]))
+    print("  latch: lever turns %.1f deg; bolts slide %.0f mm, tips from r %.3f (door edge %.3f) to %.3f: %.0f mm into the ring, %.0f mm of ring beyond" % (turn, 1000*bolt(turn), TIP-bolt(turn), DOOR, TIP, 1000*(TIP-WELL), 1000*(RF-TIP)))
     print("  bolts still in the ring with the lever part-way back: "+", ".join("%d deg %.0f mm" % (a, 1000*max(0, TIP-bolt(a)-WELL)) for a in (15, 45, 75, 90)))
     gap = min(math.degrees(abs((a-b+180) % 360-180)*math.pi/180) for a in LATCH for b in (0, 45, 90, 135, 180, 225, 270, 315))
     print("  every bolt is %.1f deg from a dock bolt or ring joint; hinge pockets to bolt sockets %.0f mm; hinge out to r %.3f of %.2f" % (gap, 1000*(WELL*math.sin(math.radians(22.5))-LR*math.cos(math.radians(22.5))-BARREL[1]), math.hypot(AX-HX+BARREL[2], BARREL[1]), RF))
     c = lambda a: min(math.hypot(x-.445*math.cos(math.radians(b)), y-.445*math.sin(math.radians(b))) for b in (0, 90, 180, 270) for r in [.01*k for k in range(41)] for w in (-LEVER[1], LEVER[1]) for x, y in [(r*math.cos(math.radians(a))-w*math.sin(math.radians(a)), r*math.sin(math.radians(a))+w*math.cos(math.radians(a)))])
-    print("  a dock bolt's middle is %.0f mm from the shut lever, %.0f mm from the door, %.0f mm from a hinge barrel" % (1000*c(SHUT), 1000*(.445-DOOR), 1000*BARREL[0]))
+    print("  a dock bolt's seat (24 mm radius) is %.0f mm from the shut lever, %.0f mm from the door, %.0f mm from a hinge barrel" % (1000*c(SHUT)-24, 1000*(.445-DOOR)-24, 1000*BARREL[0]-24))
+    eyes = [(AX+.2*i, AY+.2*j, 14.95+.2*k) for i in range(-8, 9) for j in range(-6, 7) for k in range(7)]; pad = lambda q: abs(q[0]-AX) < REAR_PAD[0] and REAR_PAD[1] < q[1]-AY < REAR_PAD[2] and REAR_PAD[3] < q[2] < REAR_PAD[4]; shares = []
+    for a in (0, 90, 180, 270):
+        p = polar(.445, a, Z2+.005); e = [e for e in eyes if math.dist(e, p) < REACH]; shares.append(100*sum(free(p, q, [door(0, SHUT), pad], []) for q in e)/len(e))
+    print("  dock bolts E, N, W, S past the shut lever, hub and pad: seen from %s of the eye places within reach behind the core" % ", ".join("%.0f%%" % v for v in shares))
+    wide = [swing(q, t) for t in range(0, OPEN+1, 5) for q in skin]; face = [q for q in wide if abs(abs(q[0]-AX)-.50) < .05 and abs(q[1]-AY-.23) < .05 and q[2] < 14.19]
+    print("  docked, it swings within X %+.2f..%+.2f (chest opening +-0.72) and back to Y %.2f; the dock's two service faces: %s" % (min(q[0] for q in wide)-AX, max(q[0] for q in wide)-AX, 13-max(q[2] for q in wide), "HIT" if face else "clear"))
     over = lambda a: any(abs(x) < REAR_PAD[0] and .15 < y < .29 for k in range(41) for w in (-LEVER[1], 0, LEVER[1]) for x, y in [(.01*k*math.cos(math.radians(a))-w*math.sin(math.radians(a)), .01*k*math.sin(math.radians(a))+w*math.cos(math.radians(a)))])
     print("  the crane's magnet place on the rear pad: %s by the lever when it is up, %s when it is shut" % tuple("covered" if over(a) else "clear" for a in (UP, SHUT)))
-    print("BEHIND THE RING (robot Y)  ring face %.2f; bolts and door %.2f; lifting pad %.2f; lever and hub %.2f. The core needs %.2f m, and %.2f with air: nothing forward of Y %.2f over X +-%.2f, Z %.2f..%.2f" % (
-        13-Z2, 13-Z2, 13-REAR_PAD[4], 13-BACK, BACK-Z2, BACK-Z2+CLEAR, 13-BACK-CLEAR, RF+.03, 11.95-RF-.02, 11.95+RF+.02))
-    print("  fingers behind the lever %.0f mm; the backpack in the game today: %s" % (1000*(LEVER[2]-Z2), backpack()))
+    print("BEHIND THE RING (robot Y)  ring and door %.2f; lifting pad %.2f; lever and hub %.2f, so %.2f m in all; door room ends %.2f; closed backpack %.2f, %.2f m behind the lever; fingers behind the lever %.0f mm" % (
+        13-Z2, 13-REAR_PAD[4], 13-BACK, BACK-Z2, 13-ROOM, 13-PACK, PACK-BACK, 1000*(LEVER[2]-Z2)))
     glow = lambda eye: sum(math.hypot(*(eye[m]+(p[m]-eye[m])*(HEART_IN-DISH[1]-eye[2])/(p[2]-eye[2])-(AX, AY)[m] for m in (0, 1))) < DISH[0] for p in ports)/len(ports)
     ports = [polar(PORT[0]+(PORT[1]-PORT[0])*i/4, 45*k+PORT[2]*j/3, SEAT) for k in range(8) for i in range(5) for j in range(-3, 4)]
     print("  glow: windows clear of the shut lever %.0f%%; of their area, the heart's glass fills %.0f%% from straight behind, %.0f%% from 0.5 m aside at 1.5 m; the rest shows the lit wall of its end" % (
         100*sum(not door(0, SHUT)((p[0], p[1], LEVER[2]+.01)) for p in ports)/len(ports), 100*glow((AX, AY, BACK+1.5)), 100*glow((AX+.5, AY+.2, BACK+1.5))))
     v = math.pi*(WELL**2-BORE**2)*(Z2-SEAT); d = math.pi*(DOOR**2*(PAN-SEAT)+(DOOR**2-RIM**2)*(Z2-PAN)*.8+HUB**2*(BACK-PAN))+8*math.pi*LR**2*.31+.0008
     print("  metal: %.3f m3 out of the ring, %.3f m3 back as the door" % (v, d))
-
-def backpack():
-    """The nearest closed-backpack part straight behind the rear ring, from the game's own sources (nozzles left out: they are behind the shell's front)."""
-    S, near_ = json.load(open(os.path.join(ROOT, "game/workshop/assets/robot-content.json")))["sources"], []
-    for k, v in S.items():
-        for p in v["primitives"] if k.startswith("BP-") else ():
-            if p["shape"] != "box": continue
-            c, h = [a+b for a, b in zip(v["position"], p["center"])], [a/2 for a in p["size"]]
-            z = (14.10-c[2]-h[2], 14.10-c[2]+h[2])                                                             # closed: open-pose depth becomes height below the hinge
-            if abs(c[0])-h[0] < RF+.03 and z[0] < 12.44 and z[1] > 11.46: near_.append((-1.20-c[1]+h[1], k, z))
-    return "; ".join("%s from Y %.2f, Z %.2f..%.2f" % (k, y, *z) for y, k, z in sorted(near_, reverse=True)[:2])
 
 def main():
     aside, up, down = rig("aside"), rig("up"), rig("down")
@@ -230,6 +245,7 @@ def main():
     for name, ours, wanted in (("body back", 13-Z1, -1.03), ("body front", 13-Z0, .57), ("body dia", 2*R, .84), ("flange back", 13-Z2, -1.14), ("flange dia", 2*RF, .94), ("nose tip", 13-12.35, .65), ("rear pad", 13-REAR_PAD[4], -1.16)):
         print("  %s%-12s %+.2f (table %+.2f)" % (ok(abs(ours-wanted) < .0005), name, ours, wanted))
     print("  %sfront pads span %.1f..%.1f deg at radius %.3f (ring cut away 35..55 deg to 0.495)" % (ok(SEAM_TOP-w > 35 and SEAM_TOP+w < 55 and PAD_R < .495), SEAM_TOP-w, SEAM_TOP+w, PAD_R))
+    print("  %srearmost point, the lever %+.2f (was -1.16; T1 allows %.2f)" % (ok(BACK <= ROOM), 13-BACK, 13-ROOM))
     print("  %srails to radius 0.447 (ring cut away to 0.477); shell %.3f in a 0.425 ring" % (ok(R < .425), R))
     s = lambda r, a: 2*r*math.sin(math.radians(a))
     one = R-LIP*math.cos(math.radians(PANEL/2)); stack = one+2*(R-LIP+.005)
@@ -243,7 +259,8 @@ def main():
         fit = all(a <= b+1e-6 for a, b in zip(sorted(d), sorted(SHELF[size])))
         print("  %s%-30s %-6s %.2f x %.2f x %.2f" % (ok(fit), name, size, *d))
     print("  types: %d large, %d medium, %d small (budget 2, 3, 12)" % tuple(sum(p[1] == k for p in parts) for k in SHELF))
-    print("  NO door                           none   %.2f x %.2f x %.2f: too big for a medium place, and both large decks are taken. It needs its own" % (2*DOOR, 2*DOOR, BACK-SEAT))
+    d, t = 2*DOOR, BACK-SEAT; leans = lambda s: d <= s[0] and any(d*math.cos(k)+t*math.sin(k) <= s[1] and d*math.sin(k)+t*math.cos(k) <= s[2] for k in [math.radians(v/4) for v in range(361)])
+    print("  door %.2f x %.2f x %.2f, flat or leaning at any angle: medium %s, large %s (large types already used: %d of 2)" % (d, d, t, *("fits" if leans(SHELF[k]) else "NO" for k in ("medium", "large")), sum(p[1] == "large" for p in parts)))
     pads = [b for b in up if "pad" in b[0] and "saddle" in b[0]]
     print("RIG  pads at z", sorted({round(b[1][2], 2) for b in pads}), "| bottom shell, with both rails, covers z %.2f..%.2f" % (Z0, Z1))
     jaw = lambda s: [b for b in s if "jaw_core" in b[0] and not b[0].endswith(("bar", "grip"))]; head = [b for b in up if b[0].endswith("contact") and "jaw" in b[0]]; low = min(b[1][1]-b[2][1] for b in head)
@@ -284,12 +301,13 @@ def main():
         f = look(p, n, solids, down if name.startswith("front pad") else aside, spots); st = sum(k[1] == "standing" for k in f); bad += not st
         g = f if name.startswith("front pad") else look(p, n, solids, up, spots); old += not any(k[1] == "standing" for k in g)
         print("  %s%-36s %4d / %4d   %.2f m" % (ok(st), name, st, len(f)-st, min(f)[0] if f else 9))
+    print("  each with the parts that are there at its step; the ring's bolts go in before the door hangs, their heads flush in its floor")
     print("  %d targets: %d not seen standing with the clamps aside, %d with them only raised" % (len(rows), bad, old))
     share = lambda eye, pts, solids, boxes: 100*sum(free(p, eye, solids, boxes) for p in pts)/len(pts)
     print("MOMENTS")
     pts = lambda back: [polar(HEART[0]+.01, a, z) for a in (0, 25, 50) for z in [back-HEART[1]+.05*k for k in range(1, 26)] if z < Z1]
-    eye = (4.65, EYE, 14.00); bar = lambda back: (AX, AY, back-.02)
-    for left in STOPS: print("  push, %.2f m to go: from (%.2f, %.2f) %.0f%% of the heart's near side inside the core in view; grab bar %.2f m from the eye" % (left, eye[0], eye[2], share(eye, pts(HEART_IN+left), base, aside), math.dist(eye, bar(HEART_IN+left))))
+    eye = (4.85, EYE, 14.90); bar = lambda back: (AX, AY, back-.02)
+    for left in STOPS: print("  push, %.2f m to go: from (%.2f, %.2f) %.0f%% of the heart's near side inside the core in view; grab bar %.2f m from the eye, %.2f m ahead of you" % (left, eye[0], eye[2], share(eye, pts(HEART_IN+left), base, aside), math.dist(eye, bar(HEART_IN+left)), eye[2]-bar(HEART_IN+left)[2]))
     eye = (3.75, EYE, 15.05); grab = lambda t: swing((AX+GRAB[0], AY, GRAB[1]), t)
     print("  swing: from (3.75, 15.05) the door's grab bar is %.2f m away open, %.2f half way, %.2f shut; in view %d of 3; you stand %.2f m outside its sweep" % (*(math.dist(eye, grab(t)) for t in (OPEN, OPEN/2, 0)), sum(free(grab(t), eye, [heart(), rear(), door(t)], aside) for t in (OPEN, OPEN/2, 0)), math.dist((eye[0], eye[2]), (HX, HZ))-(AX+DOOR-HX)-BODY))
     hand = lambda a: polar(.34, a, LEVER[3]); seen = [polar(r, a, LZ+LR+.005) for a in LATCH for r in (.18, .25, .32, .38)]

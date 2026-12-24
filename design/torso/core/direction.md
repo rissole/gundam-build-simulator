@@ -19,32 +19,32 @@ thump, swing a thick round door shut on it, and throw one lever that drives eigh
   be: 21 mm of ring is left inside the four dock bolts.
 - **Hinged on the far side,** by two barrels either side of the west dock bolt. It opens 100° towards you and stands clear of the
   heart, the clamps and your view.
-- **One lever in the middle** turns 112°, from straight up to four o'clock. Eight steel bolts slide out from the hub together, 50 mm
-  each and 37 mm into the ring. Nothing covers them, so you see all eight move from where you stand. Shut, the hub is on dead centre, so the bolts can't push it back.
-- **It is the heart's only lock.** The quarter turn and the six pins go. The heart rests in the coils and the door presses it home. One
-  mechanism replaces two, there is one closing moment, and nothing is left to foul the ring.
-- **The glow still shows.** The heart's back end is hollow, with amber glass at the bottom. Eight windows round the hub look straight
-  onto it, so the later priming scene can bring it up. The shut lever covers none of them.
+- **One lever in the middle** turns 112°, from straight up to four o'clock. It turns a slotted disc, and the disc's eight curved slots push eight
+  steel bolts outwards together, like a vault's. Each slides 50 mm and goes 37 mm into its own hole in the ring, with 22 mm of ring behind it. You see all
+  eight slide from where you stand, and a narrow slot in the ring shows each one home. The slots end in a plain arc, so the bolts can't turn the lever back.
+- **It is the heart's only lock.** The quarter turn and the six pins go. The coils hold the heart while the door is open, and a rubber ring
+  inside the door presses it home. One mechanism replaces two, there is one closing moment, and nothing is left to foul the ring.
+- **The glow still shows.** The heart's back end is hollow, with amber glass at the bottom. Eight windows round the disc look straight
+  onto it, so the later priming scene can bring it up.
 
 ### What the door changes in the approved parts
 
 | Part | Change |
 | --- | --- |
-| Rear ring | Still four identical quarters. A well 80 mm deep leaves a 30 mm floor round the heart's bore. Every quarter has the same two hinge pockets and two bolt sockets. The light slots go; the door's windows do their job |
+| Rear ring | Still four identical quarters. A well 80 mm deep leaves a 30 mm floor round the heart's bore. Every quarter has the same two hinge pockets and two bolt holes. The light slots go; the door's windows do their job |
+| The ring's eight loose bolts | Same places seen from behind, but their heads now lie flush in the well's floor. The shut door covers them |
 | Heart | Same size and cell. The lock ring's pins and turn go. Its back end is hollow, with a grab bar across it. It sits 45 mm further in |
-| Rear lifting pad | Same place for the crane. It bolts to the shut door instead of the ring, and is 0.16 × 0.18 × 0.04 |
+| Rear lifting pad and its two bolts | Same place for the crane. It bolts to the shut door instead of the ring, and is 0.16 × 0.18 × 0.04 |
 
-Coils, leads, nose cover, shell, panels, front pads and all 24 bolts are unchanged.
+Coils, leads, nose cover, shell, panels and front pads don't change. Loose bolts are still 20.
 
 ### Room behind the ring
 
-**The core needs 0.14 m kept clear behind the rear ring's face: 0.10 for the lever and hub, 0.04 of air.** In robot terms, no backpack
-part may come forward of Y −1.28 over X ±0.50, Z 11.46 to 12.44. The lever stands 50 mm off the ring so a hand fits behind it.
+**The door and lever need 0.10 m behind the rear ring's face,** so the core now ends at Y −1.24 (was −1.16). T1 lets it reach Y −1.46 and starts the
+closed backpack at Y −1.50, so 0.26 m stays free. The design keeps the shorter lever: it already stands 50 mm off the ring, which is enough for a hand,
+and a longer one would only hang out further.
 
-- The core's rear limit moves from Y −1.16 to −1.24. Every other dock number stays: ring, guides, nose, bolts, services and lifting
-  points. With no backpack on, today's dock takes it as it is.
-- The backpack in the game today already leaves this room (its nearest part is at Y −1.30, below Z 11.50). Its written envelope, which starts at Y −1.20,
-  does not. T1 settles the shared numbers.
+Every other dock number stays: ring, guides, nose, bolts, services and lifting points. With no backpack on, today's dock takes it as it is.
 
 ## The build
 
@@ -83,32 +83,39 @@ let go of, and one long pull.
 
 ### Three new controls
 
-They join the tool library (`scripts/rig_controls.gd`), because nothing in it fits these motions.
+Their types join the tool library (`scripts/rig_controls.gd`). The nearest thing in it is the leg clamps' `throw` handle, but past its middle the machine finishes
+alone. This lever moves the bolts with your hand, round a centre that faces you.
 
 | | Lean | Heavy door | Door lever |
 | --- | --- | --- | --- |
 | **You do** | Hold E on the heart's grab bar and hold W to put your weight on it; S draws it back. Your feet stay put and the mouse looks around | Hold E on the grab bar and shove with the mouse, then let go | Hold E on the lever and haul it round with the mouse, in one pull |
-| **It feels** | It crawls up to each coil, then the coil snatches it away from you: 0.20, 0.32 and 0.32 m, three thumps, about 5 s in all | Slow to start, then it carries on by itself, up to 60° a second. Air slows the last 10° and it shuts with a deep, soft thud | Light until the bolts reach the ring at 25°, then stiffer as they draw the door in. The last 15° is snatched from you: eight bolts, one boom |
-| **Let go** | The last coil holds it where it is | It coasts, or stops where it runs out of swing | Before the snap, it springs back up |
-| **You stand** | Beside the open side, at (4.65, 14.00). About half of the heart's length inside the core is in view all the way | Behind the core, at (3.75, 15.05), 0.23 m outside the swing | The same spot. The grip starts at 1.64 m and ends at 1.17 m, 0.96 m from your eye |
+| **It feels** | It crawls up to each coil, then the coil snatches it away from you: 0.20, 0.32 and 0.32 m, three thumps, about 5 s in all | Slow to start, then it carries on by itself, up to 60° a second. Air slows the last 10° and it shuts with a deep, soft thud | Light for the first 26°, until the bolts reach the ring, then stiffer. The last 45° is snatched from you and slams the bolts their last 16 mm: one boom |
+| **Let go** | The last coil holds it where it is | It coasts, or stops where it runs out of swing | Before the snatch, it springs back up |
+| **You stand** | Beside the heart's back end, at (4.85, 14.90). The bar starts level with you and ends 0.87 m ahead | Behind the core, at (3.75, 15.05), 0.23 m outside the swing | The same spot. The grip starts at 1.64 m and ends at 1.17 m, 0.96 m from your eye |
 
-The push is not the dropped tow grip: you don't walk, and you pull no machine.
+**The push is a real push, and that costs some view.** From there you see about a quarter of the heart's length inside the core. Standing 0.9 m further forward shows half of it, but then
+the heart comes towards you and the push becomes a pull. It isn't the dropped tow grip either way: you don't walk, and you pull no machine.
 
 ## What stops a mistake
 
-| If you try to | It says |
-| --- | --- |
-| Lay the bottom shell before the chest is bolted on | "Bolt the chest to the waist first." |
-| Slide the nose cover down with a lead out, or lay the lid without the cover | Names the lead or the nose cover to fit |
-| Offer up the heart with no door on, or with the door shut | "Hang the door first." / "Swing the door open first." |
-| Shut the door on a heart that isn't home. It also stops on it: 52° open with one coil to go | "Push the heart home first." |
-| Throw the lever with the door open | "Swing the door shut first." |
-| Fit the rear pad, or hook on the crane, with the lever up. The lever lies across the crane's place on the pad | "Throw the door lever first." |
-| Open a latched door | "Pull the door lever up first." |
-| Press Down with the clamps aside | "Swing the clamps over the lid first." |
-| Swing the clamps while they press | "Press Up to raise the clamps first." |
-| Hook on the crane with the clamps over the core | "Swing the clamps aside first." |
+**One rule: name the first thing you can do now.** A control is named only while it can move, as on the foot rig.
 
+| What waits | It names the first of these still to do |
+| --- | --- |
+| Laying the bottom shell | "Bolt the chest to the waist first." |
+| Sliding the nose cover down; laying the lid | The lead still out / the nose cover |
+| Offering up the heart | "Hang the door first." |
+| Shutting the door | "Put the heart in first." → "Push the heart home first." The door also stops on the heart itself, 52° open with one coil to go |
+| The door lever | As the door → "Swing the door shut first." |
+| Fitting the rear pad | As the lever → "Throw the door lever first." The lever, up, lies across the crane's place on the pad |
+| The clamp bar, over the core | "Lay the lid on first." |
+| Down | As the bar → "Swing the clamps over the lid first." |
+| The clamp bar, back aside | "Press Up to raise the clamps first." |
+| Hooking on the crane | As the rear pad → the pad still missing → "Press Up to raise the clamps first." → "Swing the clamps aside first." |
+| Opening the latched door | "Pull the door lever up first." |
+| Pulling the lever up with the crane on | "Unhook the crane first." |
+
+The door can't shut without a heart, so the player never meets an empty latched door.
 The front lifting pads can't cross the seams until the lid is home, so the crane has nothing to hold on an open core.
 In the dock, rails of two widths and a keyed nose refuse a rolled core. The backpack waits for all four bolts and the connection.
 
@@ -120,13 +127,13 @@ In the dock, rails of two widths and a keyed nose refuse a rolled core. The back
 - **The hip build is untouched.** The core's clamps and saddles are their own set on this rig; the hip has its own.
 - **The core never rolls,** so the rig needs no roll ring.
 
-**Models the rig and controls need** (for Astra; the briefs come with the rig packet)
+**Models still to make** (Astra; the briefs come with the packets)
 
-1. **Core clamps:** two posts with their cylinders, two turning arms with rubber heads, the joining bar and its hanging grip.
-2. **Door latch:** hub, lever, eight links, bolts and guides, with the lever and each bolt as its own moving node. It joins the library
-   as `door_lever`, sized here for the core's door. The door's plate, hinge and windows are a robot part and come with the part packet.
+1. **Core clamps** (rig packet): two posts with their cylinders, two turning arms with rubber heads, the joining bar and its hanging grip.
+2. **The door** (part packet, a robot part): plate, hinge barrels, windows and rubber rings, with the lever and disc as one moving node and each of the eight bolts as another.
+   The library gets the three new control types, not a model: the lever, and the grab bars on door and heart, stay on the robot.
 
-Reused as they are: `lift_buttons`, `control_post`, `cylinder`, and `t_bar` or `grab_handle` for the hand bars.
+Reused as they are: `lift_buttons`, `control_post` and `cylinder`, and `t_bar` for the clamp bar's grip.
 
 ## For Look
 
@@ -135,16 +142,16 @@ The next picture is the pressure door. Its guide is to scale: [guide-door.jpg](g
 ![Guide for the pressure door's concept picture](guide-door.jpg)
 
 - **The [approved sheets](images/README.md) still rule everything but the rear end.** Ignore their pins, dished lock ring, ring slots and DOCKED view.
-- **Door:** gunmetal, like the ring. Steel bolts, links and hinge barrels. Ochre only on the lever, the grab bars and the pads.
-- **Docked, it must read at once** as a pressure door: hinge on the left, eight bolts, hub, lever at four o'clock, a ring of amber behind them.
+- **Door:** gunmetal, like the ring. Steel bolts and hinge barrels. Ochre only on the lever, the grab bars and the pads.
+- **Docked, it must read at once** as a pressure door: hinge on the left, eight bolts, slotted disc, lever at four o'clock, a ring of amber behind them.
 - **Outside, otherwise as approved:** a plain drum Ø0.84 × 1.60 m, nose plug Ø0.18 × 0.08, rear ring Ø0.94 × 0.11. The dock leaves 5 mm round the drum, so detail is
   cut in, never raised.
 
-**Left possible:** the heart goes in alone, in one step, so it can later come out of the freezer. The door also opens while the core is docked, if the backpack is open.
+**Left possible:** the heart goes in alone, in one step, so it can later come out of the freezer. The door also opens while the core is docked, once the backpack is out of its way.
 
 ## What the next packets need
 
-- **Part breakdown:** the wedge on each bolt's nose, the sprung hinge pins, the windows' glass, the coil slots, the panels' three fixings and the nose cover's outline
+- **Part breakdown:** the shape of each bolt's nose, the sprung hinge pins, the windows' glass, the coil slots, the panels' three fixings and the nose cover's outline
   ([open list](images/README.md#still-to-settle-in-the-core-breakdown), items 3, 5, 6 and 7; the door settles 1, 2 and 4).
 - **Storage:** the door is 0.80 × 0.80 × 0.20 and fits no free shelf place. It needs its own, best standing on the floor near the rig. Everything else fits as before:
   2 large, 3 medium and 7 small types.
@@ -155,10 +162,13 @@ The next picture is the pressure door. Its guide is to scale: [guide-door.jpg](g
 
 [core_checks.py](core_checks.py) (sizes, door, sight lines; about 30 s) and [core_pictures.py](core_pictures.py) (these drawings).
 
-- Outside sizes equal the dock table, apart from the new rear limit. The door swings clear of the ring, heart, far panel, rig and clamps through all 100°.
-- Shut, each latch bolt is 22° from the nearest dock bolt or ring joint, and every dock bolt keeps at least 45 mm to the door, hinge and lever.
-- All 27 bolts, plugs, slots and hinges are in reach and in plain sight standing, with the door in place.
-- The rear end gets a little lighter: 0.031 m³ of metal leaves the ring and 0.020 m³ comes back as the door.
+- Outside sizes equal the dock table, apart from the new rear limit. The door swings clear of the ring, heart, far panel, rig and clamps through all 100°, and of the dock's
+  service faces once docked.
+- Pulled straight back, the latched door is caught after 2 mm; with the bolts drawn it is free. The disc keeps 7 mm of metal between its slots.
+- Shut, each latch bolt is 22° from the nearest dock bolt or ring joint, and each dock bolt's seat is at least 21 mm from the door, hinge and lever.
+  From behind, the lever, hub and pad hide a dock bolt from at most 1% of the places in reach. The rope's real stands aren't in this check.
+- All 27 bolts, plugs, slots and hinges are in reach and in plain sight standing, each with the parts that are there at its step.
+- The rear end gets a little lighter: 0.031 m³ of metal leaves the ring and 0.019 m³ comes back as the door.
 
-**Not proven:** how any of it feels; strength, above all the hinge and the ring's floor; real clamp shapes; walked stands; the clamps' swing against the crane's
-lines; the crane's carry and balance with the door on; how the captive bolts are reached from the rope; the heart tipping while half in (the coils are meant to hold it).
+**Not proven:** how any of it feels; strength, above all the hinge, the slotted disc and the ring's floor; real clamp shapes; walked stands; the clamps' swing against the crane's
+lines; the crane's carry, balance and hook with the door on; how the dock bolts are reached from the rope; the heart tipping while half in (the coils are meant to hold it).

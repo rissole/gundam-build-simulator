@@ -66,7 +66,7 @@ def main():
     say((904, 146), "HINGE", [p(-.425, .08, K.Z2)])
     say((904, 465), "BOLTS ×8", [p(.37 * math.cos(math.radians(202.5)), .37 * math.sin(math.radians(202.5)), K.LZ + K.LR)])
     p = view(g, DOCKED, "DOCKED", (1192, 748), 345, (K.AX, K.AY, K.Z2), 78, 8, 0, K.SHUT, True, True)
-    say((904, 581), "WINDOWS ×8", [p(-.081, .081, K.PAN)])
+    say((904, 581), "WINDOWS ×8", [p(-.092, .092, K.PAN)])
     say((1480, 581), "PAD", [p(.03, .28, K.REAR_PAD[4])], "ra")
     say((1480, 900), "DOCK BOLTS ×4", [p(0, -.445, K.Z2 + .006)], "ra")
     g.save("guide-door.jpg")
