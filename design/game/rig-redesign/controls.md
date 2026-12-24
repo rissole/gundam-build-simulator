@@ -41,7 +41,24 @@ rig. I'm not super happy with these leg controls."
   and riding vertically doesnt make sense". "Not super happy" covers only the points above.
 - **Rule:** what the player does must match the motion that matters. Ride only what travels along
   the floor, and never vertically. Where the show is a hydraulic rise, press a button and watch.
-- Show the revised foot rig, clamp beams and leg clamp handle before building them.
+
+### Round three answers (2026-12-24)
+
+One button that lifted, drove and tipped the foot rig was too much: "the single button does too
+much now. theres 3 things that operate from that one button. the up and down can be buttons, the
+back and forward can be something else, and the tipping can be a roll bar. in general, direction
+changes or different mechanisms should have a different input, unless it's overly complex."
+
+- **Rule: one input for one mechanism, and a separate input for each direction,** unless that gets
+  overly complex. A control never sets off a second mechanism. Hand controls that follow the hand
+  (ring, chain, lever, wheel, ride bar) already have both directions in the hand's own motion;
+  buttons need one for each.
+- **Foot rig lift:** two buttons, Up and Down. Press once and it runs; press either to stop.
+- **Foot rig drive:** one push-pull lever, forward and back. It is the only lever on the rig.
+- **Foot rig tip:** a 60° piece of the roll ring on the rig's own cradle.
+- In every foot rig sequence the control then changes from one move to the next.
+- **Leg clamp handle:** hangs from the lower end of the holder's upright, behind it. Its height was
+  calculated, not yet measured in the game: about 2.1 m docked, 0.7 m lying at the leg rig.
 - **Not mentioned, so not agreed:** the foot rig's ring segment, the clatter bar on the shin
   cable clamps, and the ram on both knees.
 
