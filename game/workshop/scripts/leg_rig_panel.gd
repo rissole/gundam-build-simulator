@@ -58,9 +58,11 @@ const WALKWAY_SEAT = {-1:[-.033,0.0,.548],1:[.033,0.0,.548]}
 const LINE_SHAFT = .14
 const LIFT_DROP = 5.85
 ## The roll ring on the hip clamp's column: its axis's height, and the back of
-## the ring from the column's middle (leg_holder_look.gd draws the hub plate
+## the ring from the column's middle (leg_holder_look.gd draws the bearing
 ## behind it and the fixed spindle through it, whose arm carries the detent).
-const ROLL_HUB = Vector3(0,1.45,.46)
+## Its top passes under the clamp's ram, drawn back when the clamp is parked,
+## and its bottom over the carriage.
+const ROLL_HUB = Vector3(0,1.30,.46)
 const ROLL_DETENT = Vector3(-.43,.47,.13)
 
 static func build(rail) -> void:

@@ -1,0 +1,39 @@
+# L2 handoff: the turnover works by hand; the calf is not measured
+
+Branch `swarm/L2`. **Done:** the player closes the hip clamp, opens the leg clamps, raises the left leg,
+rolls it rear up, sets the walkways HIGH, and brings it all back, by real input
+(`leg_turnover_input_test`). **Not started:** the calf measurements ("Also measure" in `L2.md`).
+
+**Reach it quickly:** `./play.command -- --stage=left_leg_dock` ("Left-leg docking"). The leg lies built at the
+rig, foot clamp in, braces on, leg clamps closed: the turnover can start at once.
+
+## As built, and where it differs from `design/legs/turnover.md`
+
+| Control | Place | Note |
+| --- | --- | --- |
+| Hip clamp wheel | rim (17.25, 1.2, 21.17), stand (17.6, 21.9) | Four turns, clockwise closes. Moved 0.3 m south: the old place was in the assembly aisle. Let go half way, the clamp stays; it saves at the nearer end, like the foot clamp |
+| Foot clamp lift chain | unchanged | Held at both ends, W raises and S lowers the leg (5.3 s, 3.5 m of chain a metre). Otherwise it moves the foot clamp as before; W is up in both |
+| Leg roll ring | hip clamp column, axis 1.30 m up | Stand on its **left**, 1.15 m back, not the right: there the near pins come down as the leg goes rear up. A second arc opposite (`arcs` in `rig_ring.gd`) keeps pins at hand height through 180° |
+
+Leg in the frame with a hand on the control: chain 96%; ring 83–88% going over; the way back is in the test's
+`TURNOVER` lines. The hip clamp's cup shows from 60% of the way until the leg's ball hides it; before that its column
+hides it. On LOW walkways nobody in 22 tried places stops the roll or is touched.
+
+## Not proven
+
+- Feel, look and wording in play. Whether pushing the ring up over the top reads as natural on the way back.
+- The right leg: shared code, same controls, not run.
+- With the hip clamp open the chain still says "Open the foot clamp first.", its present job. When the manual
+  teaches the turnover (L3), decide whether it should ask for the hip clamp instead. The same holds for the leg clamps' handle.
+- The manual rows and cues are ready (`headstock:grip`, `lift:up`, `roll:180`, `gallery_l:high` and back), but no page uses them.
+- `supports_construction` in `indexed_leg_rail.gd` still allows building only at roll 0, lowered: rear work (L3) needs that opened.
+
+## Next: the calf measurements
+
+- Start from the stage above. States by script, as `stages` in the tests does: (a) `stages.head_stroke(rail,"grip")`, then
+  `rail.request("clamps")` and settle; (b) `stages.jog(rail,"lift+")`; walkways `stages.gallery_to(rail,side,1)`; (c) `stages.jog(rail,"roll+")`.
+- HIGH at roll 0 is refused by `_gallery_error` ("Raise the leg and roll it rear up first.") and by `validate`. The reason in
+  geometry was not measured.
+- L1's probe does sight and reach: `/private/tmp/claude-501/s/676055554323/scratchpad/L1/probe.gd` (`sight()`, `path()`),
+  `calf.json`, `dump.py`. Places named `AnimatableBody3D` are the leg itself, not floors. Its `path()` answers the crane's way in.
+- `/private/tmp/claude-501/s/676055554323/scratchpad/L2/run.sh NAME...` runs cases and prints failures. Assets are imported.

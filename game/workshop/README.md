@@ -181,9 +181,11 @@ Revision 3.3 (`scripts/indexed_leg_rail.gd`, geometry in `scripts/leg_cradle.gd`
 interlocks in `scripts/leg_rig_interlocks.gd`, controls in `scripts/leg_rig_panel.gd`).
 Controls: tap E on the tailstock grip on the portal (players see **Foot clamp**;
 each tap runs its one valid stroke: IN, the arm slides onto the sole pallet's lug
-pins; then AWAY, or OPEN once the foot rig is bolted to the pallet) and on the
-headstock grip (**Hip clamp**: grip the hip ball, then park); the
-**turnover box** (RAISE, LOWER, ROLL 180, ROLL 0); a lever on each gallery
+pins; then AWAY, or OPEN once the foot rig is bolted to the pallet);
+the headstock (**Hip clamp**: a hand wheel on a post behind its track closes it
+on the hip ball and opens it); with both clamps holding the leg and the leg clamps
+open, the **foot clamp lift**'s chain raises and lowers the leg (W up, S down) and the
+**Leg roll** ring on the hip clamp's column turns it rear up and back; a lever on each gallery
 deck (**Walkway lever**: STOW, LOW, HIGH; hold E on the knob and look along its
 gate, as with the stick); the **transfer table lever**; the **leg cart**'s ride
 step (`RIDE` in the panel script: stand on it, hold E on the bar, W and S drive at

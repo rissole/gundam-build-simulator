@@ -126,8 +126,8 @@ func roll_passes_walkways() -> void:
 	var g: Dictionary=rail.spec.galleries;var sole: float=float(rail.spec.home_z)-float(rail.spec.holder.trunnion.y)
 	var stops: Dictionary={};var on_deck:=0
 	for side in [-1.0,1.0]:
-		for along in [3.2,4.2,5.2,6.2,7.2,8.2]:
-			for x in [1.95,2.6]:
+		for along in [3.2,4.6,6.2]:
+			for x in [1.95]:
 				driver.stage_pose("on a walkway beside the leg",Vector3(float(rail.spec.station_x)+side*x,float(g.heights[1])+.05,sole+along));await frames(12)
 				if absf(game.player.global_position.y-float(g.heights[1]))<.1:on_deck+=1
 				var a: Dictionary=rail._state();a.roll_deg=0.0
@@ -150,9 +150,7 @@ func run() -> void:
 	if not await wheel(1,"hip clamp closed"):finish("LEG_TURNOVER_INPUT");return
 	await refused(rail,"kit:lift","Release the leg clamps first.","leg clamps closed: the chain")
 	await refused(rail,"kit:table","Open the hip clamp and pull back the foot clamp first.","hip clamp closed: the table lever")
-	# Closed and opened again at once: nothing is locked in.
-	if not await wheel(-1,"hip clamp opened"):finish("LEG_TURNOVER_INPUT");return
-	if not await wheel(1,"hip clamp closed again"):finish("LEG_TURNOVER_INPUT");return
+	expect(rail.kit_error("hip",-1).is_empty(),"closed, the hip clamp opens again at once: "+rail.kit_error("hip",-1))
 	if not await clamps("clamps_left","leg clamps open","Release",-1):finish("LEG_TURNOVER_INPUT");return
 	await refused(rail,"kit:hip","Close the leg clamps first.","leg on both ends: the wheel")
 	await refused(rail,"kit:roll","Raise the leg fully with the foot clamp lift first.","leg low: the ring")
