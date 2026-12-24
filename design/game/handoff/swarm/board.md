@@ -11,7 +11,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F1 [upper-body interfaces](../../../torso/upper-body-interfaces.md) | Build Sequence | **on main** (batch 1) | `9a8e15c3` | |
 | F2 chest concept sheets | Look | user: "Chest 1B", 3.8 m deep; belly plates A and vents A stand. Side views of the sheets are out of date | `f86154c5` | T1 |
 | [T1](T1.md) chest at 3.8 m deep: shared numbers | Build Sequence | running on `swarm/T1` | | |
-| [BP1](BP1.md) heroic backpack, three directions | Look | turn 1 (prompts and guides) running on `swarm/BP1` | | then image runs, then the user picks |
+| [BP1](BP1.md) heroic backpack: tall boosters, folding wings, one big engine | Look | guides and tasks done; three image runs going, one at a time; then a fresh Look lead judges, then the user's page | `3ce13756` | |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | F5 where the rest of the parts go | Workshop | closed: the user rejected refilling. Counts reused by F6 | `d44b95c0` | |
 | [F6](F6.md) room for the whole robot from the start | Workshop | [design](F6-storage.md) on main: the hall goes 12.8 m deeper through its back wall. Slice 1 reviewed as sound; fixes to the later armour rows not rechecked: review them again with slices 3 and 4, on T1's and BP1's sizes | `d2c94b42` | |
@@ -32,7 +32,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- |
 | Blender (1) | L3 (cradle bolts) |
 | Godot (2; the user playing counts as one) | L3, F6 (one each) |
-| Astra (1) | free |
+| Astra (1) | BP1 image runs, sandbox on |
 
 ## Rulings
 
