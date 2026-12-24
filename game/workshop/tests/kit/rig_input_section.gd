@@ -447,6 +447,7 @@ func supply_member(owner: String, task: String) -> bool:
 	var error: String=stages._transfer(task)
 	if error.is_empty():
 		stages._fill(owner,stages.hand_slots(owner))
+		stages._shut_latches(owner)
 		var braces=game.equipment.get_equipment("joint_restraints")
 		var member: String=task.trim_prefix("right_")
 		for fixture in braces.fixtures:

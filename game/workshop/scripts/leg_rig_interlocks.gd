@@ -36,6 +36,8 @@ static func conditions(rail) -> Dictionary:
 	var loaded: bool=rail._loaded()
 	var braces=game.equipment.get_equipment("joint_restraints")
 	var brace_error: String=braces.required_error(rail.active_assembly) if braces!=null and loaded else ""
+	var latches=game.equipment.get_equipment("shin_latches")
+	var latch_error: String=latches.open_error(rail.active_assembly) if latches!=null else ""
 	var access=game.equipment.get_equipment("workshop_access")
 	# The lower front lets the leg through as soon as it starts to open.
 	var front_open: bool=access==null or access.front_opened("lower")
@@ -61,7 +63,7 @@ static func conditions(rail) -> Dictionary:
 	result.bay=need("LEG CART AT BAY",absf(rail.travel_z-float(spec.bay_z))<=rail.EPS,"Drive the leg cart to the bay first.")
 	result.front=need("LOWER GANTRY OPEN",front_open,"Open the lower gantry first.")
 	result.hip=need("HIP GANTRY SECURED",gantry==null or gantry.gantry_secured(),"Secure the hip assembly on the gantry first.")
-	result.complete=need("LEG COMPLETE",game.model.milestone(rail.active_assembly,"structural_ready"),"Finish the leg first.")
+	result.complete=need("LEG COMPLETE",game.model.milestone(rail.active_assembly,"structural_ready") and latch_error.is_empty(),latch_error if game.model.milestone(rail.active_assembly,"structural_ready") else "Finish the leg first.")
 	result.neutral_roll=need("ROLL 0",rail.roll_deg==0,"Roll back to 0 first.")
 	result.raised=need("TURNOVER RAISED",rail.roll_height_m>=rail._lift_max()-rail.EPS,"Raise the turnover fully first.")
 	return result

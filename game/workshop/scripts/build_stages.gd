@@ -140,6 +140,7 @@ func stage_errors(stage: String) -> Array[String]:
 				else:_need(errors,model.assemblies[build].location.begins_with("station:") and model.milestone(build,"ready"),"Build "+named+" on a workbench.")
 			var foot="foot" if owner=="left_leg" else "right_foot"
 			_need(errors,model.milestone(owner,"structural_ready"),"Complete "+owner+" structural construction.")
+			_need(errors,_equipment("shin_latches").open_error(owner).is_empty(),"Shut "+owner+"'s harness clamp latches.")
 			_need(errors,_equipment("joint_restraints").required_error(owner).is_empty(),"Engage every transport brace on "+owner+".")
 			_need(errors,model.assemblies[foot].parent==owner,"Mount the prepared foot on "+owner+".")
 			_need(errors,rail.active_assembly==owner and rail.can_construct(),"Return the active "+owner+" leg rig to its construction pose.")
@@ -560,6 +561,15 @@ func hand_slots(owner: String, docked: bool = false) -> Array:
 	var slots: Dictionary=game.runtime.definition(owner).slots
 	return slots.keys().filter(func(sid):return not slots[sid].get("support_required",false) and (slots[sid].get("access_policy","")=="mounted")==docked)
 
+func _shut_latches(owner: String) -> String:
+	var latches=_equipment("shin_latches")
+	for id in latches.specs:
+		if latches.specs[id].owner!=owner or latches.shut[id] or not latches.bolted(id):continue
+		_observe(latches,id)
+		var error: String=latches.request(id)
+		if not error.is_empty():return id+": "+error
+	return ""
+
 func _leg_build(side: String) -> String:
 	var owner=side+"_leg";var crane=_equipment("service_crane")
 	# The left foot was built on the foot rig; only the right foot rides the
@@ -579,6 +589,8 @@ func _leg_build(side: String) -> String:
 		error=_transfer(task if side=="left" else "right_"+task)
 		if not error.is_empty():return error
 		_fill(owner,hand_slots(owner))
+		error=_shut_latches(owner)
+		if not error.is_empty():return error
 		if not crane.secured():return owner+" "+task+": Supplied structural fastening did not secure the load."
 		var braces=_equipment("joint_restraints")
 		for fixture in braces.fixtures:

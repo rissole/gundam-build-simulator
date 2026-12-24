@@ -157,7 +157,7 @@ func panel_racks() -> void:
 	for family in ["PD-100-A","PD-100-B","HD-110","HD-100","HD-120"]:
 		var column: Dictionary = column_of(family)
 		locations[family] = Vector3((column.x0+column.x1)/2,.35,(column.z0+column.z1)/2)
-	expect(game.storage.find_children("PanelRail","MeshInstance3D",true,false).size()==3,"Three single-panel racks")
+	expect(game.storage.find_children("PanelRail","MeshInstance3D",true,false).size()==4,"Three single-panel racks, and the shin harness stood against a fourth")
 	for family in locations:
 		var bin: Node3D = game.bins[game.storage.by_family[family]]
 		var rail: MeshInstance3D = bin.get_node_or_null("PanelRail")

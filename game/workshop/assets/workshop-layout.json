@@ -10320,12 +10320,27 @@
         },
         {
           "section": "limbs_torso",
+          "face": "east",
+          "type": "P",
+          "families": [
+            "LG-512"
+          ],
+          "label": null,
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -6.65,
+          "z1": -5.05,
+          "facing": "west"
+        },
+        {
+          "section": "limbs_torso",
           "face": "west",
-          "type": "d",
+          "type": "c",
           "families": [
             "LG-H24100",
             "H-36090",
-            "W-36"
+            "W-36",
+            "LG-521"
           ],
           "label": "Legs",
           "x0": -8.05,
@@ -10356,7 +10371,7 @@
           "type": "L",
           "families": [
             "LG-140",
-            null
+            "LG-513"
           ],
           "label": null,
           "x0": -8.05,
@@ -10958,6 +10973,16 @@
           0,
           0,
           90
+        ],
+        "LG-513": [
+          0,
+          90,
+          0
+        ],
+        "LG-512": [
+          0,
+          180,
+          0
         ],
         "PD-100-A": [
           9,

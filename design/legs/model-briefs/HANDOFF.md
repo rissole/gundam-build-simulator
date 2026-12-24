@@ -1,7 +1,7 @@
 # Leg models: notes for building them into the game
 
 All briefs (1–6b) are modelled and accepted, in `models/leg-3d03/`. The shin and spar are in
-the game. Delete a note once its part is in the game, and this file when none are left.
+the game, and the left shin's socket, parked harness and clamps (`../SHIN-WIRING-HANDOFF.md`). Delete a note once its part is in the game, and this file when none are left.
 
 - **Pickup points:** engine and knee cylinder pieces have their origins on the assembly's axis, up to
   0.7 m outside the piece. Hold and turn each piece about its bounds' centre.
@@ -13,8 +13,6 @@ the game. Delete a note once its part is in the game, and this file when none ar
 - **LG-512:** the parked twin shows all three branches in a hank until V12. The lower igniter branch
   has no waiting shape: hide it from V12 until E06.
 - **LG-506-A (E03)** needs three moves, **LG-255 (H05)** three. Each is one guided motion for the player.
-- **Shin socket:** drop the stand-in LG-513 from the shin when `shin-socket.glb` goes in.
-- **Clatter bar:** not used on the shin clamps; its spacing doesn't fit. Each clamp has its own latch.
 - **Scripts still to run on their own models:** `src/raise_ring_bolts.py` on `cradle.blend`;
   `src/drill_knee_holes.py` on `shin.blend` and `spar.blend`.
 - **Spar:** its front service arm stands up to 2 cm inside the hip ring PV-130. Lower the arm with its solid.

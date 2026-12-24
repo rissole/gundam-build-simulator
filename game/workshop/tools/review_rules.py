@@ -159,6 +159,9 @@ def compose(source: Source) -> Content:
     for kind in hip.get("retire_kinds", []):
         data["parts"].pop(kind, None)
     apply_definitions(data, hip, problems)
+    wiring = source.json("assets/leg-wiring.json")
+    if wiring:  # absent on revisions before the shin's wiring
+        apply_definitions(data, wiring, problems)
     armour = source.json("assets/leg-armour.json")
     if armour:  # absent on revisions before the leg armour
         apply_definitions(data, armour, problems)

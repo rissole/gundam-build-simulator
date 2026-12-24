@@ -138,7 +138,7 @@ HALL_STOCK = {
           ("s",["FA-510-A","FA-511-A","FA-512-A"],"Pitch actuator"),("s",["FA-514-A","FA-516-A","FA-517-A"],None),("s",["FA-518-A","FA-519-A","FA-521-A"],None),
           ("d",["FA-515-A","FA-520-A","FA-522-A"],None),("d",["FA-523-A","FA-524-B","FA-524-A"],None)],
  "hip": [("L",["PV-120",None],None),("L",["PV-130",None],None),("s",["PV-P60220"],None),("d",["PV-H12060","PV-H24140"],None)],
- "limbs_torso": [("d",["LG-H24100","H-36090","W-36"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140",None],None),
+ "limbs_torso": [("c",["LG-H24100","H-36090","W-36","LG-521"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140","LG-513"],None),
                  ("d",["CH-100","CH-H36160","CH-W36"],"Chest"),("d",["BP-100","BP-K40","BP-K60"],"Backpack"),("d",["BP-P40","BP-P60"],None),
                  ("L",["SH-120","SH-130"],"Shoulders"),("L",["SH-100-A","SH-100-B"],None),("s",["SH-110-L","SH-110-R"],None),
                  ("d",["SH-H24240","SH-P40","SH-K40"],None),("d",["SH-W24"],None)],
@@ -219,10 +219,11 @@ def parts_hall():
     foot = [k["family"] for k in json.loads((ASSETS / "foot-build-content.json").read_text())["kit"]]
     hip = json.loads((ASSETS / "hip-workshop.json").read_text())
     armour = json.loads((ASSETS / "leg-armour.json").read_text())
+    wiring = json.loads((ASSETS / "leg-wiring.json").read_text())
     kits = {"foot": [(t, fams, "Foot kit" if i == 0 else None) for i, (t, fams) in enumerate(kit_modules(foot))],
             # The aisle header already names the hip; no kit label.
             "hip": [(t, fams, None) for t, fams in hip.get("hall_modules", [])],
-            "limbs_torso": [(t, fams, "Leg armour" if i == 0 else None) for i, (t, fams) in enumerate(armour["hall_modules"])],
+            "limbs_torso": [(t, fams, "Leg armour" if i == 0 else None) for i, (t, fams) in enumerate(armour["hall_modules"] + wiring["hall_modules"])],
             "head": PAULDRON_STOCK}
     for group, ids in GROUPS:
         run = [aisles[i] for i in ids]
@@ -245,10 +246,11 @@ def parts_hall():
         for f in fams:
             if f and (t == "L" or f in rotations):out["rotations"].setdefault(f, rotations.get(f, [0, 0, 0]))
     out["rotations"].update(armour["kit_rotations"])
+    out["rotations"].update(wiring["kit_rotations"])
     for column in out["columns"]:
         if column["type"] == "P":
             # Panel fronts face source -Z. Turn them toward the aisle and lean back.
-            out["rotations"][column["families"][0]] = [out["panel_lean_degrees"],180,0]
+            out["rotations"][column["families"][0]] = wiring.get("rack_rotations", {}).get(column["families"][0], [out["panel_lean_degrees"],180,0])
     # Fasteners end cap on the mouth of the divider between the foot and hip aisles, facing south.
     west, east = (aisles[i] for i in FASTENER_DIVIDER)
     d1 = next(u for u in out["units"] if u["x0"] == east["x1"] and u["x1"] == west["x0"])

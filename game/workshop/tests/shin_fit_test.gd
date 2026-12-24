@@ -38,5 +38,10 @@ func against(owner: String) -> void:
 			expect(not enters(faces,AABB(Vector3(x-.012,1.37,z-.012),Vector3(.024,.6,.024))),"%s: the ankle bolt at %.2f, %.2f passes the flange"%[owner,x,z])
 			expect(not enters(faces,AABB(Vector3(x-.04,1.412,z-.06),Vector3(.08,.638,.12))),"%s: its socket has room"%owner)
 	# The foot's hose plug enters the electrical socket from the front.
+	# The left shin's socket is a part of its own (author_leg_wiring.py); the
+	# right shin still draws a stand-in. The real one has contacts deep in its bore.
 	var plug := Vector3(sign_x*.343,1.41,0)
-	expect(not enters(faces,AABB(plug+Vector3(-.011,-.011,-.10),Vector3(.022,.022,.13))) and enters(faces,AABB(plug+Vector3(-.03,-.03,.005),Vector3(.06,.06,.02))),"%s: the electrical socket is open to the hose plug"%owner)
+	if not right:
+		expect(not enters(faces,AABB(plug-Vector3.ONE*.06,Vector3.ONE*.12)),"%s: no socket is drawn on the shin until it is fitted"%owner)
+		faces = triangles(Models.part_entry(Models.registry(),"LG-513__001",""))
+	expect(not enters(faces,AABB(plug+Vector3(-.011,-.011,-.10),Vector3(.022,.022,.13 if right else .122))) and enters(faces,AABB(plug+Vector3(-.03,-.03,.005),Vector3(.06,.06,.02))),"%s: the electrical socket is open to the hose plug"%owner)

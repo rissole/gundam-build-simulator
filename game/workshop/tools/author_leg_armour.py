@@ -10,7 +10,7 @@ Everything is measured from the accepted model: PLATES names the GLB node, and
 the node's triangles give its collision boxes, its fasteners their seats (glTF
 extras `seat` and `axis`, design axes X, Y forward, Z up -> Godot [X, Z, -Y]).
 
-Run after author_hip_build.py; author_workshop_blockout.py then reads the hall
+Run after author_hip_build.py and author_leg_wiring.py; author_workshop_blockout.py then reads the hall
 kit and the crane plate's stand from here.
 """
 import argparse
@@ -354,8 +354,8 @@ def document():
         *delivery("rear_inner_plate", "Crane LG-225-L from its stand onto the inner rear stay.", "A32", ["rear_inner_stay"]),
         *delivery("rear_outer_plate", "Crane LG-220-L from its stand onto the outer rear stay.", "A30", ["rear_outer_stay"]),
     ]
-    prototype = json.loads((ASSETS / "leg-prototype-definitions.json").read_text())
-    milestones = robot["assembly_patches"][OWNER].get("set", {}).get("milestones") or prototype["assemblies"][OWNER]["milestones"]
+    # The shin's wiring (author_leg_wiring.py) goes on before the armour.
+    milestones = json.loads((ASSETS / "leg-wiring.json").read_text())["assembly_patches"][OWNER]["set"]["milestones"]
     milestones = json.loads(json.dumps(milestones))
     # The leg docks without the plates that go on at the gantry.
     docked = [s for s in slots if slots[s].get("access_policy") == "mounted"]
@@ -385,7 +385,7 @@ def runtime_pages():
     source = review_rules.Source(None)
     config = source.json("assets/pitch-workshop.json")
     data = source.json("assets/assembly-definitions.json")
-    for rel in (review_rules.res(config["definitions"]), "assets/leg-prototype-definitions.json", "assets/robot-definitions.json", "assets/foot-build-definitions.json"):
+    for rel in (review_rules.res(config["definitions"]), "assets/leg-prototype-definitions.json", "assets/robot-definitions.json", "assets/foot-build-definitions.json", "assets/leg-wiring.json"):
         review_rules.apply_definitions(data, source.json(rel), problems)
     assert not problems, problems
     return len(data["assemblies"][OWNER]["manual"])

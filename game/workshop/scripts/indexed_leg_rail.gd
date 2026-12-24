@@ -250,6 +250,7 @@ func _tail_error(kind: String) -> String:
 			# It holds the pallet under the leg from S03 until the leg is
 			# built (D01); `hold` on an unbuilt leg is not a valid state.
 			if _leg_at_station() and not game.model.milestone(active_assembly,"structural_ready"):return "Finish the leg first."
+			if _leg_at_station() and not _latch_error().is_empty():return _latch_error()
 			if _carrier_bolted():return "Back the foot rig off first."
 			if _leg_at_station() and release!=0:return "Close the leg clamps first."
 			return ""
@@ -1184,6 +1185,10 @@ func _pose() -> void:
 func _rams_out() -> Array:
 	var rams=game.equipment.get_equipment("knee_ram") if game.get("equipment")!=null else null
 	return rams.out_states() if rams!=null else [false,false]
+
+func _latch_error() -> String:
+	var latches=game.equipment.get_equipment("shin_latches") if game.get("equipment")!=null else null
+	return latches.open_error(active_assembly) if latches!=null else ""
 
 func sync_rams() -> void:
 	layout.cradle.apply_geometry(layout.cradle.geometry(snapshot_pose(_state())))

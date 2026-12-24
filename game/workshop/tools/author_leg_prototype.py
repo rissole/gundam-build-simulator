@@ -813,7 +813,7 @@ def robot_documents(check=False):
         dict(op="operate", machine="foot_carrier", command="turn:upright"),
         dict(op="operate", machine="foot_carrier", command="drive:home"),
         dict(op="operate", machine="foot_carrier", command="lift:home")])
-    page(pages, "Connect the shin disconnect", "", ["main_input"], ["FA-604__001", "LG-100__001"], goal="Plug the shin harness into the foot socket and the shin.", objectives=[dict(op="fit", slots=["main_input"])], note=dict(at=0, text="Reach the harness from the side away from the part rigs."))
+    page(pages, "Connect the shin disconnect", "", ["main_input"], ["FA-604__001", "LG-100__001"], goal="Plug the main input harness into the foot socket and the shin socket.", objectives=[dict(op="fit", slots=["main_input"])], note=dict(at=0, text="Reach the harness from the side away from the part rigs."))
     page(pages, "Seat bearings and thrust spacers", "", bearings + thrust, ["LG-100__001"], goal="Fit both knee bearings, then a thrust spacer at each end of the knee boss.", objectives=[dict(op="fit", slots=list(bearings)), dict(op="fit", slots=list(thrust))], note=dict(at=0, text="Keep the marked knee axle aisle clear."))
     delivery("Deliver the knee fork", "fork", "LG-110", "shin knee boss and thrust spacers")
     page(pages, "Insert the knee axle", "", ["axle"], ["LG-110__001"], goal="Slide the knee axle into the knee from the walkway, then swing the ram until the axle is home.", objectives=[dict(op="fit", slots=["axle"]), dict(op="operate", machine="knee_ram", command="drive:left_leg")], note=dict(at=1, text="Hold S to draw the ram back. Let go of S to swing."))

@@ -102,7 +102,8 @@ static func _knee_axle(game: Node, side: String) -> String:
 	error = stages.dock_foot(carrier)
 	if error.is_empty():error = stages._transfer(task+"shin")
 	if not error.is_empty():return error
-	stages._fill(leg,game.runtime.definition(leg).slots.keys().filter(func(sid):return sid not in ["shin","fork","spar"]))
+	# The shin's harness and clamps go on after the upper-leg beam.
+	stages._fill(leg,game.runtime.definition(leg).slots.keys().filter(func(sid):return sid not in ["shin","fork","spar","harness"] and not sid.begins_with("clamp_")))
 	for fixture in braces.fixtures:
 		if fixture.owner == leg and fixture.spec.milestone == "shin_secured" and error.is_empty():error = stages.command(braces,"engage:"+fixture.id)
 	if error.is_empty():error = stages._park()

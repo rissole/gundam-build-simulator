@@ -104,6 +104,7 @@ func ride_shin() -> bool:
 func bolt_shin() -> void:
 	var owner="left_leg"
 	stages._fill(owner,stages.hand_slots(owner))
+	stages._shut_latches(owner)
 	expect(crane.secured(),"bolts fitted after the release secure the shin")
 	var braces=game.equipment.get_equipment("joint_restraints")
 	for fixture in braces.fixtures:

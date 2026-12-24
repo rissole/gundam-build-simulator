@@ -28862,7 +28862,7 @@
         },
         {
           "title": "Connect the shin disconnect",
-          "goal": "Plug the shin harness into the foot socket and the shin.",
+          "goal": "Plug the main input harness into the foot socket and the shin socket.",
           "slots": [
             "main_input"
           ],
@@ -34144,7 +34144,7 @@
           },
           {
             "title": "Connect the shin disconnect",
-            "goal": "Plug the shin harness into the foot socket and the shin.",
+            "goal": "Plug the main input harness into the foot socket and the shin socket.",
             "slots": [
               "main_input"
             ],

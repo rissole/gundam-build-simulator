@@ -55,7 +55,7 @@ static func errors(data: Dictionary) -> Array[String]:
 			if not data.get("sources",{}).has(entry.get("source","")):found.append("Unknown model source for "+key);continue
 			if not ["source","local"].has(entry.get("frame","source")):found.append("Unknown model frame for "+key)
 			if entry.get("mirror",false) and not str(key).begins_with("R-"):found.append("Mirrored model needs an R- source: "+key)
-			for node in [entry.get("node","")]+entry.get("with",[]):
+			for node in [entry.get("node","")]+entry.get("with",[])+([entry.fitted_node] if entry.has("fitted_node") else []):
 				if model_node(data,entry.source,node).is_empty():found.append("Missing model node for "+key+": "+str(node))
 	for entry in data.get("attachments",[]):
 		if not data.get("sources",{}).has(entry.get("source","")):found.append("Unknown attachment source: "+str(entry.get("id","")));continue
@@ -231,6 +231,8 @@ static func apply_part(visual: MeshInstance3D, source_uid: String, part_id: Stri
 	var source_id: String = entry.get("source","")
 	var lod: String = installed_source(data,source_id) if installed else ""
 	var node := model_node(data,lod,entry.get("node","")) if not lod.is_empty() else {}
+	# A fitted part whose moving piece a machine draws shows the rest alone.
+	if installed and entry.has("fitted_node"):lod = source_id;node = model_node(data,source_id,entry.fitted_node)
 	if node.is_empty():node = model_node(data,source_id,entry.get("node",""),entry.get("with",[]))
 	else:source_id = lod
 	if node.is_empty():return false
@@ -269,7 +271,7 @@ static func installed_in(data: Dictionary, source_id: String) -> String:
 ## source), or "" when it has no variant.
 static func variant_assembly(data: Dictionary, source_uid: String, part_id: String) -> String:
 	var entry := part_entry(data,source_uid,part_id)
-	return "" if entry.is_empty() else installed_in(data,entry.get("source",""))
+	return "" if entry.is_empty() else str(entry.get("fitted_in",installed_in(data,entry.get("source",""))))
 
 static func _tag(visual: MeshInstance3D, node: Dictionary, source_id: String) -> void:
 	var info: Dictionary = node.extras

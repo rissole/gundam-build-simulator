@@ -33,6 +33,7 @@ ROUTINE = (
     'leg_armour_gantry_test',  # The plates fitted on the hanging leg: undo in play, way in, and real aim and clicks from the deck.
     'leg_armour_ride_test',  # The outer thigh plate ridden in to the hanging leg and screwed on from the decks.
     'leg_save_test',  # The left leg part-built, finished on the rig and docked through the game's own save and load.
+    'shin_wiring_input_test',  # The shin's socket, harness, clamps and latches by real aim, clicks and E; refusals, undo and the clamp's drawn latch.
     'leg_armour_input_test',  # One thigh stay by hand and the inner plate by crane, by real input; part-built save.
     'leg_aim_visibility_right_test',  # The same for the right leg on the prepared right foot.
     'hip_cylinder_aim_visibility_test',  # Barrels carried onto the workbenches' long holds by the player; cartridge aims visible and in reach (playtest, 2026-12-22).
@@ -203,6 +204,7 @@ STAGED = {
     'foot_aim_visibility_test': 'foot',
     'leg_aim_visibility_test': 'left_leg_build',
     'leg_aim_visibility_right_test': 'right_leg_build',
+    'shin_wiring_input_test': 'left_leg_build',
     'leg_armour_input_test': 'left_leg_build',
     'leg_save_test': 'left_leg_build',
     'leg_armour_gantry_test': 'left_leg_hung',

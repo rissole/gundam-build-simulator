@@ -144,6 +144,7 @@ func leg_build(side: String) -> String:
 		error=await trip(member if side=="left" else "right_"+member)
 		if not error.is_empty():return error
 		stages._fill(owner,stages.hand_slots(owner))
+		stages._shut_latches(owner)
 		if not crane.secured():return owner+" "+member+": bolts fitted after the release did not secure it."
 		var braces=equipment("joint_restraints")
 		for fixture in braces.fixtures:

@@ -8,6 +8,7 @@ var crane
 var rail
 var foot
 var pins
+var latches
 var braces
 
 func _initialize() -> void:call_deferred("run")
@@ -46,6 +47,9 @@ func run() -> void:
 	pins=machine(preload("res://scripts/captive_controls.gd"),"captive_controls")
 	pins.specs=game.leg_content.equipment.captive_controls
 	for id in pins.specs:pins.locked[id]=false
+	latches=machine(preload("res://scripts/shin_latches.gd"),"shin_latches")
+	latches.specs=game.leg_content.equipment.shin_latches
+	for id in latches.specs:latches.shut[id]=false
 	var supports=machine(preload("res://scripts/module_supports.gd"),"module_supports")
 	supports.locks={"yaw":true,"lean":true};supports.jaws.resize(4);supports.jaws.fill(0.0);supports.jaw_goals.resize(4);supports.jaw_goals.fill(0.0)
 	braces=machine(preload("res://scripts/passive_joint_restraints.gd"),"joint_restraints")
@@ -199,6 +203,7 @@ func run() -> void:
 		ram.rams[leg].driven=KneeRam.PROUD
 		expect(evaluate(leg,axle).current==-1,"the "+leg+" knee axle driven home completes its page")
 	for id in pins.locked:pins.locked[id]=true
+	for id in latches.shut:latches.shut[id]=true
 	game.model.assemblies.arm_cassette.location="support:cassette_station"
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"

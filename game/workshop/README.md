@@ -240,7 +240,8 @@ The foot and hip kits keep fixed bin slots (`FOOT_KIT_SLOTS`, `HIP_KIT_SLOTS`):
 append-only, so a new family never moves another bin. The blockout shelves the
 hip rig's kit from `hip-workshop.json` `hall_modules`, written by
 `author_hip_build.py`, so a hip kit change needs a second blockout pass. The left
-leg's armour works the same way: `assets/leg-armour.json`, written by
+shin's wiring (`author_leg_wiring.py`, latches in `scripts/shin_latches.gd`) works the
+same way and is written before the armour. The leg's armour, `assets/leg-armour.json`, written by
 `tools/author_leg_armour.py` (after the hip author, before a blockout pass),
 adds its parts, slots, pages, hall kit and crane plate to the left leg only. A
 plate is one row of `PLATES`: its GLB node gives the collision boxes and the

@@ -63,6 +63,9 @@ SOURCES = {
     "knee-left": ("models/leg-3d02/output/leg-3d02-knee.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r8)"}),
     "calf-armour-left": ("models/leg-3d02/output/leg-3d02-calf-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r3)"}),
     "shin-left": ("models/leg-3d03/output/shin-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 round 3; the calf stays wait for the calf plates' build"}),
+    "shin-socket": ("models/leg-3d03/output/shin-socket.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b"}),
+    "shin-services-parked": ("models/leg-3d03/output/shin-services-parked.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b; the harness as first fitted, its branches in a hank"}),
+    "shin-services": ("models/leg-3d03/output/shin-services.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b; only the clamps are used until the branches connect"}),
     "spar-left": ("models/leg-3d03/output/spar-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 3; its hip lugs and neck collar are drawn on it until their own steps"}),
     "hip-cylinder": ("models/hip-pv01/output/hip-pv01-cylinder.glb", "hip", {"space": "PV-200 cartridge-local metres (the hip_cylinder source space)", "status": "accepted",
                                                                             "installed": {"source": "hip-cylinder-lod1", "in": "pelvis"}}),
@@ -80,10 +83,10 @@ SOURCES = {
                                                                        "offset": [0, -9.2, 0], "frame_offsets": {"hip_socket_l": [1.1, -9.2, 0], "hip_socket_r": [-1.1, -9.2, 0], "hip_keel": [0, -9.35, 0.1]}}),
 }
 ORDER = ["hip-cylinder", "hip-armour-front",
-         "hip-armour-rear", "hip-frame", "shin-left", "spar-left", "knee-left", "thigh-armour-left", "calf-armour-left"]
+         "hip-armour-rear", "hip-frame", "shin-socket", "shin-services-parked", "shin-services", "shin-left", "spar-left", "knee-left", "thigh-armour-left", "calf-armour-left"]
 # Game part numbers that differ from a model's instance id, mapped by hand:
 # model instance -> game source.
-SAME_PART = {"LG-100-L__001": "LG-100__001", "LG-120-L__001": "LG-120__001"}
+SAME_PART = {"LG-100-L__001": "LG-100__001", "LG-120-L__001": "LG-120__001", "LG-512__001_parked": "LG-512__001"}
 # Model instances drawn as one with a mapped part until the game has them as
 # parts of their own (then the pairing takes them and these entries go).
 DRAWN_WITH = {"LG-100-L__001": ["LG-513__001"],
@@ -119,8 +122,9 @@ ATTACHMENT_IDS = {"hip-armour-front": "hip-front-guards"}
 # knee parts by their motion_group.
 FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "hip-armour-front": "frame"}
 SLOT_BY_MOTION = {"thigh": "spar", "shin": "shin"}
+OWNER_OF_WIRING = "left_leg"
 HARDWARE = re.compile(r"^(LG-|PV-)?[HWS]-?\d")
-CONTENT_SPACES = [("hip-workshop.json", "hip"), ("leg-prototype-content.json", "leg"), ("leg-armour.json", "leg"), ("robot-content.json", "robot")]
+CONTENT_SPACES = [("hip-workshop.json", "hip"), ("leg-prototype-content.json", "leg"), ("leg-armour.json", "leg"), ("leg-wiring.json", "leg"), ("robot-content.json", "robot")]
 
 
 def normal(family):
@@ -463,6 +467,17 @@ def build(bounds):
                 unmapped.setdefault(sid, {})[base] = reason(sid, base, row, rows[sid])
     mirrors, refused = mirrored(bounds, instances)
     instances.update(mirrors)
+    # The left shin's socket is a part (author_leg_wiring.py); the right shin still draws the stand-in.
+    wired = json.loads((PROJECT / "assets" / "leg-wiring.json").read_text())
+    for uid in [uid for uid, entry in instances.items() if "with" in entry and not entry.get("mirror")]:
+        entry = instances[uid] = dict(instances[uid])
+        entry["with"] = [node for node in entry["with"] if node not in wired["sources"]]
+        if not entry["with"]:
+            entry.pop("with")
+    # A fitted clamp shows its body alone: shin_latches.gd draws the latch, which moves.
+    for latch in wired["latches"].values():
+        uid = latch["node"].split(".")[0]
+        instances[uid].update(fitted_node=uid + ".body", fitted_in=OWNER_OF_WIRING)
     for entry in list(attachments):
         if entry["assembly"] in MIRROR_ASSEMBLIES:
             twin = dict(entry, id=mirror_id(entry["id"]), assembly=MIRROR_ASSEMBLIES[entry["assembly"]], mirror=True)

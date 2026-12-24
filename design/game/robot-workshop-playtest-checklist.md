@@ -93,6 +93,38 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Findings](#findings): 0 open
 
 
+## The shin's wiring by hand — 2026-12-24
+
+The left shin's socket LG-513, harness LG-512 and four clamps LG-521 are now
+parts the player fits at the leg rig. Checked headlessly; not seen in play.
+
+- [ ] Bolt the shin socket on before the foot's plug: is it clear where it goes?
+- [ ] Collect the shin harness, 2.5 m long, from its upright rack: is it awkward
+  to carry to the rig and to aim at the socket?
+- [ ] Bolt the four clamps on. The upper two are high on the shin: which walkway
+  height did you use?
+- [ ] Aim at each clamp's latch and press E: is the swing visible, and is the
+  latch easy to hit beside its bolt?
+- [ ] Undo a clamp with its latch shut, then open the latch and undo again.
+- [ ] The harness's strapped bundle stays on the docked leg until its branches
+  connect in later steps. Does it look deliberate?
+- [ ] A clamp off the leg shows its latch shut; bolted on, it starts open.
+- [ ] The leg's hardware drawers became a compact cabinet, in the same place, to
+  make room for the clamps.
+
+New text:
+
+- Pages: "Shin socket" / "Bolt the shin socket to the inner side of the shin.";
+  "Shin harness" / "Plug the shin harness into the back of the shin socket.";
+  "Harness clamps" / "Bolt four clamps over the shin harness, then snap their
+  latches shut."
+- "Plug the shin harness into the foot socket and the shin." → "Plug the main
+  input harness into the foot socket and the shin socket." (both legs)
+- Objective: "Snap the latches shut". Prompt: "Harness clamp latch: Close" / "Open".
+- Refusals: "Bolt the harness clamp down first."; "Open the harness clamp's latch
+  first."; "Close every harness clamp latch on the shin first."; "Return the leg rig
+  to its build station first."
+
 ## The real shin — 2026-12-24
 
 The detailed shin beam (Leg 3D-03) replaces the thin placeholder on both legs: on
@@ -104,8 +136,8 @@ changed. Checked headlessly; not seen in play.
   beam. The handles, strokes and locks are as before.
 - [ ] Fit the ankle flange bolts: can you see and reach all four past the beam's
   side webs?
-- [ ] Plug the shin harness into the socket on the beam's inner face. The socket
-  is a stand-in until its own model.
+- [ ] Right leg: plug the main input harness into the socket on the beam's inner
+  face, still a stand-in there.
 - [ ] The calf plates still appear at docking without their stays, which wait for
   the armour build.
 

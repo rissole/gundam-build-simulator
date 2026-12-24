@@ -21,6 +21,21 @@
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
    "status": "3D-03 round 3; the calf stays wait for the calf plates' build"
   },
+  "shin-socket": {
+   "path": "res://assets/robot-look/shin-socket.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "3D-03 brief 6b"
+  },
+  "shin-services-parked": {
+   "path": "res://assets/robot-look/shin-services-parked.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "3D-03 brief 6b; the harness as first fitted, its branches in a hank"
+  },
+  "shin-services": {
+   "path": "res://assets/robot-look/shin-services.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "3D-03 brief 6b; only the clamps are used until the branches connect"
+  },
   "spar-left": {
    "path": "res://assets/robot-look/spar-left.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
@@ -97,6 +112,46 @@
  },
  "parts": {},
  "instances": {
+  "H-12030__S001": {
+   "source": "shin-socket",
+   "node": "H-12030__034",
+   "frame": "source"
+  },
+  "H-12030__S002": {
+   "source": "shin-socket",
+   "node": "H-12030__033",
+   "frame": "source"
+  },
+  "H-12030__S003": {
+   "source": "shin-socket",
+   "node": "H-12030__036",
+   "frame": "source"
+  },
+  "H-12030__S004": {
+   "source": "shin-socket",
+   "node": "H-12030__035",
+   "frame": "source"
+  },
+  "H-12030__S005": {
+   "source": "shin-services",
+   "node": "H-12030__037",
+   "frame": "source"
+  },
+  "H-12030__S006": {
+   "source": "shin-services",
+   "node": "H-12030__038",
+   "frame": "source"
+  },
+  "H-12030__S007": {
+   "source": "shin-services",
+   "node": "H-12030__039",
+   "frame": "source"
+  },
+  "H-12030__S008": {
+   "source": "shin-services",
+   "node": "H-12030__040",
+   "frame": "source"
+  },
   "H-24090__A001": {
    "source": "thigh-armour-left",
    "node": "H-24090__009",
@@ -140,10 +195,7 @@
   "LG-100__001": {
    "source": "shin-left",
    "node": "LG-100-L__001",
-   "frame": "source",
-   "with": [
-    "LG-513__001"
-   ]
+   "frame": "source"
   },
   "LG-120__001": {
    "source": "spar-left",
@@ -246,6 +298,44 @@
    "source": "thigh-armour-left",
    "node": "LG-271-L__001",
    "frame": "source"
+  },
+  "LG-512__001": {
+   "source": "shin-services-parked",
+   "node": "LG-512__001_parked",
+   "frame": "source"
+  },
+  "LG-513__001": {
+   "source": "shin-socket",
+   "node": "LG-513__001",
+   "frame": "source"
+  },
+  "LG-521__001": {
+   "source": "shin-services",
+   "node": "LG-521__001",
+   "frame": "source",
+   "fitted_node": "LG-521__001.body",
+   "fitted_in": "left_leg"
+  },
+  "LG-521__002": {
+   "source": "shin-services",
+   "node": "LG-521__002",
+   "frame": "source",
+   "fitted_node": "LG-521__002.body",
+   "fitted_in": "left_leg"
+  },
+  "LG-521__003": {
+   "source": "shin-services",
+   "node": "LG-521__003",
+   "frame": "source",
+   "fitted_node": "LG-521__003.body",
+   "fitted_in": "left_leg"
+  },
+  "LG-521__004": {
+   "source": "shin-services",
+   "node": "LG-521__004",
+   "frame": "source",
+   "fitted_node": "LG-521__004.body",
+   "fitted_in": "left_leg"
   },
   "LG-H24100__001": {
    "source": "knee-left",
@@ -1094,6 +1184,46 @@
    "node": "S-36140__015",
    "frame": "source"
   },
+  "W-12__S001": {
+   "source": "shin-socket",
+   "node": "W-12__086",
+   "frame": "source"
+  },
+  "W-12__S002": {
+   "source": "shin-socket",
+   "node": "W-12__085",
+   "frame": "source"
+  },
+  "W-12__S003": {
+   "source": "shin-socket",
+   "node": "W-12__088",
+   "frame": "source"
+  },
+  "W-12__S004": {
+   "source": "shin-socket",
+   "node": "W-12__087",
+   "frame": "source"
+  },
+  "W-12__S005": {
+   "source": "shin-services",
+   "node": "W-12__089",
+   "frame": "source"
+  },
+  "W-12__S006": {
+   "source": "shin-services",
+   "node": "W-12__090",
+   "frame": "source"
+  },
+  "W-12__S007": {
+   "source": "shin-services",
+   "node": "W-12__091",
+   "frame": "source"
+  },
+  "W-12__S008": {
+   "source": "shin-services",
+   "node": "W-12__092",
+   "frame": "source"
+  },
   "W-24__A001": {
    "source": "thigh-armour-left",
    "node": "W-24__017",
@@ -1923,6 +2053,14 @@
    "W-36__014": "game hole layout differs: nearest game item W-36__H013 is 0.06 m away",
    "W-36__015": "game hole layout differs: nearest game item W-36__H016 is 0.11 m away",
    "W-36__016": "game hole layout differs: nearest game item W-36__H016 is 0.11 m away"
+  },
+  "shin-services-parked": {
+   "LG-506-B__001_parked": "new part"
+  },
+  "shin-services": {
+   "LG-506-A__001": "new part",
+   "LG-506-B__001": "new part",
+   "LG-512__001": "new part"
   },
   "shin-left": {
    "H-24090__021": "new part",

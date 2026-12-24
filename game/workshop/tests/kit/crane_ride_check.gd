@@ -161,6 +161,7 @@ func engage(label: String) -> bool:
 ## A leg member's bolts, then its braces, as the leg build does after its seat.
 func secure_member(owner: String, task: String) -> bool:
 	stages._fill(owner,stages.hand_slots(owner))
+	stages._shut_latches(owner)
 	expect(crane.secured(),owner+" "+task+": the supplied bolts secure it")
 	var braces=game.equipment.get_equipment("joint_restraints")
 	for fixture in braces.fixtures:
