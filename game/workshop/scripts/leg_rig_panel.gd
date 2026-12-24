@@ -135,12 +135,15 @@ static func build(rail) -> void:
 	var wheel_at: Vector3=AssemblyRuntime.vec(spec.headstock.wheel.at)
 	var facing:=Basis(Vector3.UP,deg_to_rad(float(spec.headstock.wheel.yaw)))
 	kit.add({"id":"hip","type":"wheel","label":"Hip clamp","mount":rail,"at":wheel_at,"basis":facing,"post":true,"radius":.2,
-		"units_per_turn":.25,"clockwise":1.0,"range":[0.0,1.0],"settle":[0.0,1.0],"lamp":true,"stand":Vector3(wheel_at.x,.05,wheel_at.z)+facing.z*.63})
+		"units_per_turn":.25,"clockwise":1.0,"range":[0.0,1.0],"settle":[0.0,1.0],"lamp":true,"stand":Vector3(wheel_at.x,.05,wheel_at.z)+facing.z*.85})
 	# ⑨ The ring turns with the leg on the clamp's column, facing the bay: the
-	# axis is the leg's, so hand and leg go round the same way.
+	# axis is the leg's, so hand and leg go round the same way. Worked from its
+	# left, where the near pins come down as the leg goes rear up, and far enough
+	# back to see the leg past them. A second arc opposite keeps pins in reach
+	# all the way round.
 	var column:=_mount(rail,"HipClampMount");var ring:=_mount(rail,"LegRollMount")
-	kit.add({"id":"roll","type":"ring","label":"Leg roll","mount":ring,"at":Vector3.ZERO,"radius":.1,"speed":float(rail.ROLL_SPEED),"range":[0.0,180.0],
-		"detent":{"mount":column,"at":ROLL_HUB+ROLL_DETENT},"keep":leg_marks.bind(rail),"lamp":true,"stand_offset":Vector3(.85,0,.58)})
+	kit.add({"id":"roll","type":"ring","label":"Leg roll","mount":ring,"at":Vector3.ZERO,"radius":.1,"speed":float(rail.ROLL_SPEED),"range":[0.0,180.0],"arcs":[0.0,180.0],
+		"detent":{"mount":column,"at":ROLL_HUB+ROLL_DETENT},"keep":leg_marks.bind(rail),"lamp":true,"stand_offset":Vector3(-.75,0,1.15)})
 	# LEG CART (approved name) stencilled on the cart's right side member,
 	# facing the table lever's side of the hangar; it rides the cart.
 	var stencil=Label3D.new();stencil.name="LegCartStencil";ride_mount.add_child(stencil)
