@@ -59,9 +59,7 @@ func ends_clear(keys: Array, world: String, known: Dictionary = {}) -> void:
 
 func hold_key(code: int, until: Callable, limit: int = 900) -> bool:
 	game.scripted_controls[code]=true
-	for tick in limit:
-		if until.call():break
-		await frames(1)
+	await travel(limit,until)
 	game.scripted_controls[code]=false;await frames(2)
 	return until.call()
 

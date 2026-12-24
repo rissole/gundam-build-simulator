@@ -11,6 +11,11 @@ extends "res://tests/kit/stage_section.gd"
 ## that is player evidence, and completion is the stage sequence's to prove.
 ## Stands are staging poses, not walked routes.
 var driver
+## How many ticks' travel a machine makes in one while a case only waits for it
+## (`travel`): 1 runs it out as played. The machine's own guard still sweeps every
+## step, in samples of its own length. Hands and walks stay at 1, and
+## leg_turnover_input_test works the same strokes at 1.
+var pace := 1
 
 func begin(stage: String) -> bool:
 	if not await start(stage):return false
@@ -84,6 +89,20 @@ func press(machine: Node, action: String, label: String, verb: String = "") -> b
 	driver.tap(KEY_E)
 	await frames(1)
 	return true
+
+## Waits out `ticks` of a machine's travel, or less once `until` holds, at `pace`.
+## `each` runs after every frame. Returns the ticks waited. Above 1 the aim, prompts and
+## cues rest too: nothing reads them until the machine is there.
+func travel(ticks: int, until: Callable = Callable(), each: Callable = Callable()) -> int:
+	var waited := 0
+	if pace>1:Engine.time_scale=pace;game.set_process(false)
+	while waited<ticks and not (until.is_valid() and until.call()):
+		await frames(1);waited+=pace
+		if each.is_valid():each.call(waited)
+	if pace>1:Engine.time_scale=1;game.set_process(true)
+	return waited
+
+func at_rest() -> bool:return not rail.moving
 
 ## Supplied finishes tick the machine without frames, so nobody rides it:
 ## the player steps off the rig first.
@@ -246,9 +265,7 @@ func clamps(id: String, label: String, verb: String, way: int = 1, finish: Dicti
 	if not finish.is_empty():
 		await step_off();await supply(rail,finish)
 		return true
-	for tick in 240:
-		if not rail.moving:break
-		await frames(1)
+	await travel(240,at_rest)
 	expect(not rail.moving and rail.release==(5.0 if verb=="Release" else 0.0),label+": they finish (release %.2f) %s"%[rail.release,rail.blocked_reason])
 	return not rail.moving
 
@@ -460,7 +477,7 @@ func whole_wheel(way: int, label: String) -> bool:
 	if not await take(rail,"hip",label,"Turn"):return false
 	var before: float=rail.headstock;var least:=1.0
 	for k in 12:
-		await turn(rail,"hip",way*.5,24);await frames(20)
+		await turn(rail,"hip",way*.5,24);await travel(20)
 		var cup: Node3D=rail.layout.cradle.pieces.HeadstockCup.body
 		var own: Array[RID]=[game.player.get_rid(),cup.get_rid()]
 		for id in ["left_leg"]+game.runtime.descendants("left_leg"):preload("res://scripts/motion_sweep.gd").collect_rids(game.runtime.node(id),own)
@@ -483,10 +500,10 @@ func whole_chain(way: int, label: String) -> bool:
 	driver.key(KEY_W if way>0 else KEY_S)
 	# The mouse is free: the player looks at the leg while the hands haul.
 	driver.look(game.runtime.node("left_leg").global_transform*Vector3(0,3.5,0))
-	var ticks:=0;var least:=1.0
-	while rail.roll_height_m!=goal and ticks<900:
-		await frames(1);ticks+=1
-		if ticks%30==0:least=minf(least,leg_in_sight())
+	var seen: Array[float]=[1.0]
+	var ticks: int=await travel(900,func():return rail.roll_height_m==goal,func(at: int):
+		if at%30<pace:seen.append(leg_in_sight()))
+	var least: float=seen.min()
 	driver.key(KEY_W if way>0 else KEY_S,false);await let_go();await frames(6)
 	expect(rail.roll_height_m==goal and not rail.moving and rail.kit.parts.lift.lamp_state==1,label+": the leg reaches its stop, lamp green (%.3f) %s"%[rail.roll_height_m,rail.blocked_reason])
 	expect(least>=.6,label+": %d%% of the leg or more stays in sight"%roundi(least*100))
@@ -515,7 +532,7 @@ func whole_roll(way: int, label: String) -> bool:
 		hauls+=1
 		var from: float=rail.roll_deg
 		if not await catch_pin(way,"%s, haul %d"%[label,hauls]):return false
-		await pull(way*34.0,20,100)
+		await pull(way*34.0,maxi(5,20/pace),0);await travel(100)
 		var share:=leg_in_sight();least=minf(least,share)
 		print("TURNOVER ",label," haul ",hauls," at ",snappedf(rail.roll_deg,.1)," in sight ",snappedf(share,.01)," pitch ",snappedf(rad_to_deg(game.camera.rotation.x),1))
 		await let_go();await frames(6)
@@ -529,9 +546,7 @@ func walkways(notch: int, label: String) -> bool:
 		var field: String="gallery_"+side
 		if rail.get(field)==float(notch):continue
 		if not await select(rail,"walkway_"+side,notch,label+" "+side):return false
-		for tick in 600:
-			if not rail.moving:break
-			await frames(1)
+		await travel(600,at_rest)
 		expect(rail.get(field)==float(notch),label+" "+side+": the walkway gets there (%.2f) %s"%[rail.get(field),rail.blocked_reason])
 	return rail.gallery_l==float(notch) and rail.gallery_r==float(notch)
 
