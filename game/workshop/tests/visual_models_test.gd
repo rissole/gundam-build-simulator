@@ -377,7 +377,9 @@ func mirrored_models(data: Dictionary) -> void:
 		expect(pin.get_meta("visual_model","").begins_with("hip-cylinder-lod1:") and vertices(pin.mesh) <= vertices(full) and pin.mesh.get_aabb().is_equal_approx(flip*lod_node.mesh.get_aabb()),"the mirrored installed pin is the LOD1 pin reflected")
 
 	# A mirrored attachment: reflected pieces, then its own merged meshes.
-	var shin_l: Dictionary = Models.attachments(data,"left_leg").filter(func(entry):return entry.id == "calf-armour-left")[0]
+	# The left one whole: its parts fitted by hand have left it, the right leg's haven't.
+	var shin_l: Dictionary = Models.attachments(data,"left_leg").filter(func(entry):return entry.id == "calf-armour-left")[0].duplicate()
+	shin_l.erase("nodes")
 	var shin_r: Dictionary = Models.attachments(data,"right_leg").filter(func(entry):return entry.id == "calf-armour-right")[0]
 	var built := [Models.build_attachment(data,shin_l),Models.build_attachment(data,shin_r)]
 	for container in built:root.add_child(container)
