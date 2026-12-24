@@ -70,7 +70,14 @@ def done(o):
  m=bmesh.new();m.from_mesh(d)
  bad=sum(not e.is_contiguous for e in m.edges);m.free()
  print(o.name,'tris',sum(len(f.vertices)-2 for f in d.polygons),'bad edges',bad,'shells',len(list(solids(o))))
- finish(d)
+ for f in d.polygons:f.use_smooth=True
+ d.set_sharp_from_angle(angle=radians(32))
+ mod=o.modifiers.new('Face weighting','WEIGHTED_NORMAL')
+ mod.keep_sharp=True
+ if d.users>1:o.data=d.copy()
+ apply(o,mod)
+ if d.users:d.user_remap(o.data)
+ finish(o.data)
 def save():
  bpy.context.preferences.filepaths.save_version=0
  bpy.ops.wm.save_as_mainfile(filepath=str(D/'shin.blend'))
@@ -88,6 +95,37 @@ def measure(o,holes,lands):
   faces=[p for p in o.data.polygons if abs(p.normal[a])>.9999 and abs(p.center[a]*1000-t)<.48]
   f=min(faces,key=lambda p:hypot(p.center[i]*1000-u,p.center[j]*1000-v))
   print('XYZ'[a],'land mm',round(f.center[a]*1000,3),'near',u,v)
+def pocket(a,start,end,u,U,z,Z):
+ # Stepped cutter with a flared mouth and a chamfer at the floor.
+ def ring(t,d):
+  l,r,b,h=u-d,U+d,z-d,Z+d
+  c=24+d*(2-sqrt(2))
+  return [(t,x,y) if a==0 else (x,t,y) for x,y in
+          [(l+c,b),(r-c,b),(r,b+c),(r,h-c),(r-c,h),(l+c,h),(l,h-c),(l,b+c)]]
+ sign=copysign(1,end-start)
+ return loft([ring(start,-9),ring(start+9*sign,0),ring(end-9*sign,0),
+              ring(end,9),ring(end+20*sign,9)])
+
+def brace(o):
+ # Clip triangles against the four planes bounding the grip in YZ.
+ vs=[v.co*1000 for v in o.data.vertices]
+ extent=[0,0]
+ for tri in o.data.loop_triangles:
+  poly=[vs[i] for i in tri.vertices]
+  for a,t,s in [(2,1660,1),(2,1970,-1),(1,-540,1),(1,110,-1)]:
+   out=[]
+   for i,q in enumerate(poly):
+    p=poly[i-1]
+    if ((p[a]-t)*s>=0)!=((q[a]-t)*s>=0):
+     out.append(p.lerp(q,(t-p[a])/(q[a]-p[a])))
+    if (q[a]-t)*s>=0:out.append(q)
+   poly=out
+  for p in poly:
+   k=int(p.x>0);extent[k]=max(extent[k],abs(p.x))
+ gap=round(150-max(extent),4)
+ print('Brace gap mm',gap,'side extents mm',extent)
+ assert gap>=0 and min(extent)>149.999
+
 def beam():
  global C
  C=init()
@@ -95,10 +133,19 @@ def beam():
  def section(x,y,z,c):
   return [(u,v,z) for u,v in [(x-c,y),(-x+c,y),(-x,y-c),(-x,c-y),(c-x,-y),(x-c,-y),(x,c-y),(x,y-c)]]
  o=loft([section(*q) for q in [(150,100,1400,10),(150,100,2100,10),(192.5,100,2180,18),(320,310,2420,45),(320,310,4680,45),(240,150,4920,25)]])
+ # Break the flare transitions without rounding the magnet or receiver.
+ m=bmesh.new();m.from_mesh(o.data)
+ edges=[e for e in m.edges if all(abs(v.co.z-2.420)<1e-5 for v in e.verts)]
+ bmesh.ops.bevel(m,geom=edges,offset=.009,segments=2,affect='EDGES')
+ m.to_mesh(o.data);m.free()
  add=lambda p:op(o,p)
  cut=lambda p:op(o,p,True)
  add(box(-270,270,-220,220,1380,1410,6))
  cut(box(-91,91,-51,51,1370,1410))
+ for side in (-1,1):
+  add(mirror(prism(1,-80,80,[(125,1990),(150,1990),(320,2420),(125,2440)],8),side))
+ add(prism(1,-80,80,[(-252,1405),(-125,1405),(-125,1640),(-150,1640)],8))
+ add(prism(0,-130,40,[(-90,1410),(-100,1410),(-200,1490),(-200,2110),(-145,2190),(-90,2190)],8))
  holes=[];lands=[(2,1380,0,0),(0,150,-19,1535),(1,326,0,4634)]
  def drill(a,t,end,u,v,r,n=32):
   h=t+copysign(4,t-end);cut(cyl(a,min(h,end),max(h,end),u,v,r,n));holes.append((a,t,u,v,r))
@@ -121,24 +168,34 @@ def beam():
   else:add(mesh(v,f))
  for (s,z),rim in rims.items():
   cut(prism(1,268,340,rim));holes.append((1,326,s*163,z,13))
+ add(box(-150,150,294,325,2460,4420,12))
+ for x in (-108,108):
+  for z in (2510,2870,3230,3590,3950,4370):
+   add(cyl(1,319,336,x,z,18,24,2))
+   cut(cyl(1,329,340,x,z,8,6))
  for s in (-1,1):
   put=lambda p:add(mirror(p,s))
   for y in [-150,150]:drill(2,1410,1370,s*200,y,19)
   put(box(665,795,-170,170,2660,2940,12));put(box(790,800,-140,140,2690,2910,3))
-  put(box(290,450,209,350,3040,3410,9))
-  put(box(305,450,-140,60,3330,3670,9))
-  put(box(303,450,-320,-60,4100,4460,10))
+  put(prism(1,-117,117,[(300,2650),(430,2710),(430,2890),(300,2950)],9))
+  put(loft([[(x,y,z) for x,z in [(l,b),(r,b),(r,h),(l,h)]]
+            for y,l,r,b,h in [(209,250,315,2940,3510),(304,290,450,3040,3410),
+                              (350,290,450,3040,3410)]],9))
+  put(prism(1,-140,60,[(305,3230),(320,3230),(406,3330),(450,3330),
+                        (450,3670),(406,3670),(320,3770),(305,3770)],9))
+  put(prism(1,-320,-60,[(294,3960),(320,3960),(405,4100),(450,4100),
+                         (450,4460),(405,4460),(320,4500),(294,4500)],10))
   lands.extend([(0,s*800,0,2800),(1,350,s*370,3225),(0,s*450,-40,3500),(0,s*450,-190,4280)])
   for z in [2700,3850]:
    put(box(160,330,-350,-268,z,z+360,8));lands.append((1,-350,s*240,z+180))
    for h in [z+76,z+276]:drill(1,-350,-290,s*240,h,18.25)
   for x,z in [(364.8,3138),(373.2,3312)]:drill(1,350,300,s*x,z,12.25)
   for z in [3413,3587]:drill(0,s*450,s*400,-40,z,12.25)
-  for z,Z in [(3040,3260),(3740,4030),(4190,4590)]:
-   cut(mirror(box(255,345,79,235,z,Z,25),s))
-  for z,Z in [(2450,2960),(3050,3540),(3630,4400)]:
-   cut(mirror(box(32,208,238,345,z,Z,26),s))
- for z,Z in [(2470,3160),(3240,3800),(3880,4400)]:cut(box(-110,110,-340,-230,z,Z,30))
+  for z,Z in [(3020,3200),(3810,4440)]:
+   cut(mirror(pocket(0,255,320,96,225,z,Z),s))
+  for z,Z in [(2510,2890),(3560,4340)]:
+   cut(mirror(pocket(1,250,310,180,253,z,Z),s))
+ for z,Z in [(2500,3210),(3310,4390)]:cut(pocket(1,-230,-310,-110,110,z,Z))
  drill(0,-800,-735,0,2800,50,48)
  for z in (3000,3800):
   add(cyl(0,290,450,-260,z,30));drill(0,450,425,-260,z,6.25);lands.append((0,450,-260,z))
@@ -150,6 +207,7 @@ def beam():
  # Split flush machined patches from the surrounding frame skin.
  for p in o.data.polygons:
   x,y,z=p.center*1000
+  if y>325.1 and abs(x)<149 and z<4420:p.material_index=1
   if abs(x-150)<.01 and -69<=y<=31 and 1480<=z<=1590 and all(1479.9<=o.data.vertices[i].co.z*1000<=1590.1 for i in p.vertices):p.material_index=1
   if abs(y+100)<.01 and any(all(hypot(o.data.vertices[i].co.x*1000-100,o.data.vertices[i].co.z*1000-h)<30.1 for i in p.vertices) for h in (1640,1980)):p.material_index=1
   if any(abs(p.normal[a])>.999 and abs(p.center[a]*1000-t)<.05 for a,t,_,_ in lands if abs(t)!=150 and t!=-100):p.material_index=1
@@ -160,5 +218,6 @@ def beam():
    hit,pt,_,_=o.ray_cast(V((x,400,z))*.001,V((0,-1,0)))
    assert hit and abs(pt.y-.1)<.00001,(x,z,pt)
  print("Magnet strip flat Y 100 mm")
+ brace(o)
  save()
 if __name__=='__main__':beam()
