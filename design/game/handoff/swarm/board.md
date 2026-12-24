@@ -12,7 +12,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | F5 where the rest of the parts go | Workshop | done, recommends B (refill); last text fixes not rechecked | `d44b95c0` | the user picks an option; L4 is the first packet that needs it |
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
-| F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` on `swarm/F4`; batch 2 | `dfa6d8b6` | |
+| F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
 | S1 shoulder centre 2.20 → 2.45 in five generators, one change | Integration | waiting | | before chest, arms or pauldrons are built |
 | P1 power core: concept sheets | Look | accepted with listed errors; on the user's page | `87ef52ff` | the user |
 | P2 power core: build and controls, for checkpoint 1 | Build Sequence | accepted for the user's page; not modelled: coil ribs and slot walls are the breakdown's to settle | `swarm/P2` | the user |
