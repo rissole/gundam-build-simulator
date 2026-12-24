@@ -88,7 +88,7 @@ slightly rougher and darker.
 From the agent's review and inspection:
 
 - **The chest's 3.8 m depth here is right** (user, 2026-12-25: "Chest 1B"). The CH-01 sheets and older documents
-  drew it 2.85 m. See the [side views together](../../torso/images/ch01-side-comparison.jpg).
+  drew it 2.85 m. Its width and height are right too. See the [side views together](../../torso/images/ch01-side-comparison.jpg).
 - **The backpack and back vents here are out of date** (user, 2026-12-25). The tall boosters replace them:
   [sheet](../../torso/backpack/images/backpack-boosters.jpg). The chest has no back vents.
 - Small seams, bolt counts, stencil positions and grab rails differ between

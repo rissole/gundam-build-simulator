@@ -39,7 +39,7 @@ From [proportions.md](../proportions.md) and the component specifications:
   10.50, hip balls 9.20, knees 5.10, ankles 1.00. Use the mannequin turnaround
   as the proportion guide; image generators drift, so review against the
   annotated sheet.
-- **Masses (approved silhouette):** pauldrons reaching **outward**, not up,
+- **Masses (approved silhouette; chest depth from the approved turnaround):** pauldrons reaching **outward**, not up,
   7.24 m across, tops near chin level and level with the chest top; a dominant
   upper chest 4.80 m wide and 3.80 m deep, projecting forward (front Y +2.30) and rising into a
   collar so no neck shows; a narrow 2.20 m waist; 3.60 m hip armor with front

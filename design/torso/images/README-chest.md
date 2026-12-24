@@ -2,7 +2,7 @@
 
 2026-12-25 · **Settled by the user, with changes:** the chest is **3.8 m deep** ("Chest 1B") and the back vents are
 gone ("drop vents"). Three belly plates stay on the chest: recommended, and the user raised no objection. The sheets
-still show 2.85 m, vents and the old backpack: never take those from them. Otherwise they are usable with the errors
+**and their guides** still show 2.85 m, vents and the old backpack: never take those from either. Otherwise they are usable with the errors
 listed below. Where a sheet and its guide differ, the guide is right.
 
 Order of authority: [upper-body interfaces](../upper-body-interfaces.md) and
@@ -19,7 +19,7 @@ overall look.
 | [Side comparison](ch01-side-comparison.jpg) | Settled | The approved picture's 3.8 m won |
 | [Back vents](ch01-vent-options.jpg) | Out | The vents are dropped |
 
-`python3 design/torso/images/ch01_guides.py` redraws the guides from the settled numbers (Pillow
+`python3 design/torso/images/ch01_guides.py` redraws the guides, which are out of date for depth, vents and backpack (Pillow
 only, about 30 s); add `side` or `vents` for those two pictures.
 
 ## True proportions
@@ -35,7 +35,7 @@ Metres; X right, Y forward, Z up.
 | Shoulder bay | Open from Y−1.09 to +1.10, above Z13.25, outside \|X\| 1.70 |
 | Shoulder socket | Ball centre (±2.45, 0, 14.40); a cup opening down, tilted 15° out, on a short straight root from the chest side |
 | Collar | Separate ring 2.10 × 1.70, top Z15.62; a dark deck slopes down to the plate tops |
-| Rear plates | Centre 1.20 wide; side plates out to \|X\| 2.40, upright, up to Z15.20; their depth comes from the interfaces |
+| Rear plates | Centre 1.20 wide; side plates out to \|X\| 2.40, rear face at Y−1.50 up to Z14.50, then leaning forward to −1.36 at Z14.80 ([depths](../upper-body-interfaces.md)) |
 | Lower frame | Rear corner posts out to \|X\| 1.32 below Z12.0, proud of the taper |
 | Abdomen (option A) | Three lapping segments, Z12.10..10.90, 1.90 wide narrowing to 1.30 |
 | Waist bands | 2.20 × 1.60; upper Z10.86..11.25, lower Z10.40..10.70 at the front |
