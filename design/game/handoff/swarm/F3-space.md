@@ -5,7 +5,7 @@ anything not read from the layout, a part list or a model.
 
 **Answer:** the core fits now. The chest, arms and pauldrons clear the crane routes and gantry with small moves. **The
 shelves don't fit a full breakdown:** about 120 more columns are needed (estimate, ±30%) and 12 are free. Every
-measure below together gives room for 88 against 102. Growing the hall moves a zone, so it needs the user.
+measure below together gives room for 88 against 102 (71 to 133 with the ±30%, so only the low end fits). Growing the hall moves a zone, so it needs the user.
 
 ![Workshop from above](F3-space.svg)
 
@@ -34,8 +34,10 @@ The big parts fit only on edge, in plate stands: module and assembly stores are 
 | Aisle 9 | 88 | **Yes** |
 
 - **Staging is full today.** Aisles 7 and 8 stand where the cassette, right foot store and pallet rest are. The cassette's
-  only other place (x 21.3–23.3) is the right arm store's. So they must wait until the right foot and arms are built by hand.
-- **The leg lane runs out first.** L1's four large parts take the third decks in aisle 5; L3 onwards has no place. Until
+  only other place (x 21.3–23.3) is the right arm store's. So they must wait until the right foot and arms are built by hand. The pallet
+  rest has no new place yet: the crane sets the foot rig's empty pallet there, so option "grow east" must find one.
+- **The leg lane runs out first.** Of L1's four large parts, three can take third decks in aisle 5 (two of its five large bays hold parts too tall for
+  one); the fourth has no place yet, and mustn't take the core's back column; L3 onwards has no place. Until
   staging clears, one double-sided shelf fits there (18 columns, 1.5 m walkways). It moves no zone, but adds an island and splits the
   Limbs aisle, which the user dislikes.
 - To close the last gap: fewer part types, or more parts on stands. Count again when the chest's part list exists.
