@@ -108,6 +108,14 @@ func _performing_entries() -> Array:
 			if performs.get("machine","") == id and actions.has(action) and machine.action_error(action).is_empty():result.append(equipment.cue_entry(entry))
 	return result
 
+## The controls the objective asks for now. Refused where it stands, the machine
+## cues what its refusal asks for instead.
+func asked_entries() -> Array:
+	if objective.is_empty() or not is_instance_valid(machine):return []
+	var asked: Array = machine.manual_control_entries(objective)
+	asked.append_array(_performing_entries())
+	return asked if not asked.is_empty() else game.equipment.refusal_controls(machine.manual_refusal(objective))
+
 func clear() -> void:
 	visible_controls.clear()
 	marked = null
@@ -151,12 +159,7 @@ func update() -> void:
 	var found := false
 	var held: Dictionary = game.desktop_input.held_control()
 	var entries: Array = _lit_entries(held) if lit_left > 0.0 else []
-	if is_instance_valid(machine):
-		var asked: Array = machine.manual_control_entries(objective)
-		asked.append_array(_performing_entries())
-		# Refused where it stands, the machine cues what its refusal asks for.
-		if asked.is_empty():asked = game.equipment.refusal_controls(machine.manual_refusal(objective))
-		entries.append_array(asked)
+	entries.append_array(asked_entries())
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null and not objective.is_empty():entries.append_array(rope.access_control_entries(objective,objective_owner,machine))
 	# Every destination faces away on a stand's work: its TURN dial is the control
