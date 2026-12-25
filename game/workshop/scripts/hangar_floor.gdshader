@@ -53,8 +53,10 @@ void fragment() {
 		float away = max(length(to), 0.1);
 		float front = dot(to, way) / away;
 		float side = (to.x * way.y - to.y * way.x) / away;
+		// They all run to the player's own feet: within two metres they spread out and fade.
 		float width = 0.018 + 0.38 / away;
-		light += step(0.0, front) * exp(-side * side / (width * width)) * smoothstep(4.0, 12.0, away) * smear(down, (lamp_height + tall) / away);
+		float spread = length(vec2(width, 0.4 / (run * run)));
+		light += step(0.0, front) * exp(-side * side / (spread * spread)) * width / spread * smoothstep(4.0, 12.0, away) * smear(down, (lamp_height + tall) / away);
 	}
 	// The windows run along both long walls: find the pane this line of sight mirrors.
 	float wall = way.x > 0.0 ? 25.85 : -13.85;

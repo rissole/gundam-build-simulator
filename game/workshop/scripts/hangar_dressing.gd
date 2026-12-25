@@ -18,7 +18,7 @@ const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 ## The hall's own colours, all of them here; `ink` is the wall lettering's.
 ## Equipment keeps the kit's palette (platform_kit.gd ROLES).
 const PAINT = {"wall":"12407f","plinth":"3c4753","floor":"303e53","joint":"1c232a","roof":"102c56",
-	"frame":"465b73","girt":"163a70","door":"10335f","leaf":"2a3c50","duct":"a3adb6","ink":"c4cfd8"}
+	"frame":"465b73","girt":"163a70","door":"10335f","leaf":"2a3c50","duct":"a3adb6","ink":"c4cfd8","line":"9c701d"}
 const AMBIENT = .52
 const KEY = .34
 ## Compatibility adds a shadowed light to the finished picture, past the screen's
@@ -151,7 +151,9 @@ func _materials() -> void:
 	for key in slab:mats.slab.set_shader_parameter(key,slab[key])
 	mats.joint = _mat(PAINT.joint,.95)
 	mats.epoxy = Surfaces.concrete(_mat(PAINT.floor,.40),5.0)
-	mats.line = _mat("f8a407",.55)
+	mats.line = ShaderMaterial.new();mats.line.shader = preload("res://scripts/hangar_line.gdshader")
+	mats.line.set_shader_parameter("paint",Color(PAINT.line));mats.line.set_shader_parameter("floor_paint",Color(PAINT.floor))
+	mats.line.set_shader_parameter("wear_map",Surfaces.maps().roughness)
 	mats.wall = ShaderMaterial.new();mats.wall.shader = preload("res://scripts/hangar_wall.gdshader")
 	mats.wall.set_shader_parameter("paint",Color(PAINT.wall));mats.wall.set_shader_parameter("plinth",Color(PAINT.plinth))
 	mats.wall.set_shader_parameter("grain_map",Surfaces.maps().coat)
@@ -290,8 +292,8 @@ func _cladding(wall: String, a0: float, a1: float) -> Array:
 	if at < a1:result.append([at,a1,0.0,25.0])
 	return result
 
-## The dado's spans: a wall's runs, broken where an opening starts at the floor.
-func _dado_runs(wall: String) -> Array:
+## The kerb's spans: a wall's runs, broken where an opening starts at the floor.
+func _kerb_runs(wall: String) -> Array:
 	var result: Array = []
 	for run in _runs(wall,.08):
 		var at: float = run[0]
@@ -360,7 +362,8 @@ func _floor(bays: Array) -> void:
 			node.position = Vector3(-12+ix*4,-.04,-7+iz*4);node.layers = Shell.LAYER
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;root.add_child(node,true)
 	# A painted yellow border round each work bay, 3 mm proud: under the 4 mm
-	# cassette pads. The parts hall's own aisles need none.
+	# cassette pads. The parts hall's own aisles need none. It is on the floor's layer:
+	# the window light, meant for equipment, made it outshine the manual's amber.
 	var lines: Array = []
 	for bay in bays+[["gantry"]+GANTRY_PAD]:
 		if bay[0] == "stock":continue
@@ -368,11 +371,12 @@ func _floor(bays: Array) -> void:
 		for x in [bay[1]+LINE/2,bay[2]-LINE/2]:lines.append(_scaled(Vector3(x,.0015,middle.z),Vector3(LINE,.003,bay[4]-bay[3])))
 		for z in [bay[3]+LINE/2,bay[4]-LINE/2]:lines.append(_scaled(Vector3(middle.x,.0015,z),Vector3(bay[2]-bay[1]-LINE*2,.003,LINE)))
 	_multi(BoxMesh.new(),lines,mats.line)
+	var border: MultiMeshInstance3D = root.get_child(-1);border.name = "BayLines";border.layers = Shell.LAYER
 
 func _walls() -> void:
 	for wall in WALLS:
-		# Flat panels to 3.2 m, 80 mm proud, with the plinth at their foot. Sheet above.
-		for run in _dado_runs(wall):_wall_box(wall,run[0],run[1],0,3.2,-.08,.16,mats.wall)
+		# A slate kerb, 80 mm proud. The ribbed sheet stands on it, all the way up.
+		for run in _kerb_runs(wall):_wall_box(wall,run[0],run[1],0,Shell.KERB,-.08,.16,mats.wall)
 		for run in _tray_runs(wall):_wall_box(wall,run[0],run[1],4.55,4.65,0,.35,mats.tray)
 
 func _services() -> void:

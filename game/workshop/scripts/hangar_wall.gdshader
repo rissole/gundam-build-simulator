@@ -2,16 +2,15 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://scripts/hangar_light.gdshaderinc"
 
-// Coil-coated steel sheet, and the flat panels below it. The mesh gives the ribs
+// Coil-coated steel sheet down to the kerb, and the deep aisles' flat panels. The mesh gives the ribs
 // their outline up close; this rounds them, with a lit side, a dark side and a glint
 // down each crown. The shading is averaged over a pixel's width, so ribs stay crisp
 // without shimmer until one is about two pixels wide, and only then fade to one blue.
 // Little of the hall's fill reaches a wall: dark until a lamp or the sun lands on it.
 uniform vec4 paint : source_color;
 uniform vec4 plinth : source_color;
-uniform float plinth_height = 1.0;
+uniform float plinth_height = 0.5;
 uniform float sheet = 1.2;
-uniform float dado = 3.2;
 uniform sampler2D grain_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 // The sheet of hangar_shell.gd: rib to rib, how deep, and where a crown's middle is.
 const float RIB = 0.4;
@@ -47,10 +46,10 @@ void fragment() {
 	float pixel = reach * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
 	float pixel_along = pixel / max(abs(dot(look / reach, inward)), 0.02);
 
-	bool flat_panel = place.y < dado || ribbed < 0.5;
+	bool flat_panel = ribbed < 0.5;
 	float wide = flat_panel ? 2.4 : sheet;
 	float tall = flat_panel ? 10.0 : 6.4;
-	vec2 cell = vec2(floor(along / wide), floor((place.y - dado) / tall));
+	vec2 cell = vec2(floor(along / wide), floor((place.y - plinth_height) / tall));
 	float tone = fract(sin(dot(cell, vec2(12.98, 78.23)) + abs(inward.x) * 3.0) * 43758.5);
 	float broad = smoothstep(0.86, 0.98, texture(grain_map, vec2(along * 0.33, place.y * 0.018)).r);
 	vec3 color = to_light(paint.rgb) * mix(0.90, 1.10, tone) * mix(0.86, 1.08, broad);
@@ -84,7 +83,7 @@ void fragment() {
 		color *= 1.0 + (whole * 0.6 + part * 0.4 - 0.5) * 0.7 * seen;
 	}
 	color *= 1.0 - 0.45 * line(along, wide, 0.02, pixel_along);
-	color *= 1.0 - 0.5 * line(place.y - dado, tall, 0.04, pixel);
+	color *= 1.0 - 0.5 * line(place.y - plinth_height, tall, 0.04, pixel);
 	float screws = line(along + 0.095, RIB, 0.035, pixel_along) * line(place.y, 4.0, 0.035, pixel);
 	color = mix(color, vec3(0.12, 0.17, 0.24), screws * 0.7);
 	// Dirt thickens toward the floor.

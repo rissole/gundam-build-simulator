@@ -2,7 +2,8 @@ extends "res://tests/kit/harness.gd"
 ## The hall's wall steel (hangar_shell.gd: columns, bracing, duct, pipes, door)
 ## stands clear of the equipment, the walkways and every crane trip.
 ## 1. No equipment solid, and nothing drawn, is inside it.
-## 2. No crane load, sling or hook meets it on any trip, sampled along the route.
+## 2. No crane load, sling or hook meets it on any trip, nor does the platform a trip is
+##    ridden on, with its rider: the game's own sweep and shapes, a pose every STEP.
 ## 3. Neither lift meets it with a rider, over its whole travel, nor does the leg rig
 ##    and its leg: along the lanes, rolled out, stood up, heads and galleries out.
 ## 4. Every deck beside it keeps headroom.
@@ -12,6 +13,10 @@ const STRIP := 1.2 # Nothing of the wall steel stands further out, metres.
 ## The building itself: what the steel dresses or is bolted to.
 const BUILDING := ["floor","wall_","roof","truss","crane_column","crane_base","crane_runway"]
 const HEADROOM := 1.9
+const STEP := .1 # Metres between two poses of a crane trip, turning counted at the load's edge.
+## The deck on this trip hangs outside the east wall at the pickup, whatever the steel.
+const THROUGH_WALL := ["right_arm_store"]
+const STEEL := 1 << 19 # A layer of its own, so a trip's sweep meets the wall steel and nothing else.
 const Sweep = preload("res://scripts/motion_sweep.gd")
 var game: Node
 var steel: StaticBody3D
@@ -23,7 +28,7 @@ func stages() -> Array:return ["foot"]
 func run() -> void:
 	for stage in stages():
 		game = await boot_workshop(stage)
-		steel = game.get_node("HangarDressing/HangarSteel")
+		steel = game.get_node("HangarDressing/HangarSteel");steel.collision_layer |= STEEL
 		await frames(4)
 		var building := building_nodes()
 		solids(stage,building);drawn(stage,building);trips(stage);machines(stage);headroom(stage,building)
@@ -115,24 +120,45 @@ func machines(stage: String) -> void:
 func trips(stage: String) -> void:
 	var crane = game.equipment.get_equipment("service_crane")
 	var keep: String = crane.task
-	var met: Dictionary = {};var flown := 0
+	var met: Dictionary = {};var outside: Dictionary = {};var flown := 0;var ridden := 0;var poses := 0
 	for key in crane.tasks:
 		crane._select_route(key)
 		if crane.load_body == null:continue
 		flown += 1
 		var geometry = crane.load_geometry()
-		var load_shapes: Array = geometry.shapes if geometry.proxy.is_empty() else geometry.proxy
-		var last: float = crane.route.size()-1
-		for i in int(last*8)+1:
-			var frame: Transform3D = crane.load_pose(minf(i/8.0,last))
-			var moving: Array = load_shapes.map(func(entry):return [entry.shape,frame*entry.transform])
-			var adapter = crane._adapter()
-			var sling: Array = adapter.rig_solids(frame,0) if adapter != null else (crane.rig_solids(frame) if crane.config.spec.has("spreader_points") else [])
-			moving.append_array(sling.map(func(entry):return [entry.shape,entry.world]))
-			for entry in moving:
-				if meets(entry[0],entry[1]):met["%s at %s"%[key,str(frame.origin.snappedf(.1))]] = true
+		var adapter = crane._adapter()
+		var solids: Array = geometry.shapes.duplicate()
+		if adapter != null:solids.append_array(adapter.transport_shapes())
+		var groups: Array = [{"shapes":solids,"error":"the load"}]
+		if adapter != null:groups.append({"shapes_at":func(frame: Transform3D,_p: float) -> Array:return adapter.rig_solids(frame,0),"error":"the sling"})
+		elif crane.config.spec.has("spreader_points"):groups.append({"shapes_at":func(frame: Transform3D,_p: float) -> Array:return crane.rig_solids(frame),"error":"the sling"})
+		if crane.ride != null and crane.ride.ridden(key):
+			ridden += 1
+			var data: Dictionary = crane.ride.spec.routes[key]
+			var hung := func(frame: Transform3D) -> Transform3D:return crane.ride._deck_transform(crane._load_beam(frame),data)
+			var hall := AABB(Vector3(-13.85,-1,-8.85),Vector3(39.7,30,47.7)).grow(-crane.ride.DECK_HALF)
+			if range(crane.route.size()).any(func(at):
+				var deck: Vector3 = hung.call(crane.load_pose(at))*crane.ride._deck_local(data)
+				return not hall.has_point(Vector3(deck.x,12,deck.z))):outside[key] = true
+			else:groups.append({"shapes":platform(crane.ride,data),"frame":hung,"error":"the platform"})
+		for leg in crane.route.size()-1:
+			var from: Transform3D = crane.load_pose(leg);var to: Transform3D = crane.load_pose(leg+1)
+			var samples := Sweep.steps(from,to,float(crane.config.spec.get("sweep_radius",4)),STEP);poses += samples
+			var hit := Sweep.sweep(root.get_world_3d().direct_space_state,groups,samples,func(weight: float) -> Transform3D:return from.interpolate_with(to,weight),STEEL,[] as Array[RID])
+			if not hit.is_empty():met["%s: %s at %s"%[key,hit.error,str(from.interpolate_with(to,float(hit.index)/samples).origin.snappedf(.1))]] = true
 	crane._select_route(keep);crane._refresh()
-	expect(flown > 0 and met.is_empty(),"%s: none of %d crane trips meets the wall steel %s"%[stage,flown,str(met.keys().slice(0,8))])
+	expect(outside.keys().all(func(key):return key in THROUGH_WALL),"%s: no other ridden trip hangs its deck in a wall %s"%[stage,str(outside.keys())])
+	expect(flown > 0 and ridden > 0 and met.is_empty(),"%s: none of %d crane trips, %d of them ridden, meets the wall steel at %d poses %s"%[stage,flown,ridden,poses,str(met.keys().slice(0,8))])
+
+## The platform as one trip hangs it, and a rider standing in the middle of its deck.
+func platform(ride: Node3D, data: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var deck: Vector3 = ride._deck_local(data)
+	for shape in ride.body.get_children():
+		if shape is CollisionShape3D:out.append({"shape":shape.shape,"transform":Transform3D(shape.transform.basis,ride._shape_at(shape,deck))})
+	var person := CapsuleShape3D.new();person.radius = .3;person.height = 1.75
+	out.append({"shape":person,"transform":Transform3D(Basis.IDENTITY,deck+Vector3.UP*(.05+person.height/2))})
+	return out
 
 ## Standing room on every deck beside the steel: nothing of it hangs in the
 ## HEADROOM above a floor a player can stand on. Shelf tops are not floors.

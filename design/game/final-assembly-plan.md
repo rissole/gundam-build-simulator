@@ -829,8 +829,8 @@ Godot references: [renderer capabilities](https://docs.godotengine.org/en/stable
 
 ### Implemented scope and evidence
 
-Replaced on 2026-12-25 by the approved pictures' light (V4a): no spots, haze, SSR, glow or
-probe. `hangar_dressing.gd` says what is there now.
+Replaced on 2026-12-26 by the blue steel hall (V4a): the browser's 32 spots at most, no haze; Forward+
+adds SSAO, SSR, a little glow and one probe of the bare hall. `hangar_dressing.gd` says what is there now.
 
 The spike enables Forward+ on desktop, SSAO, 48-step SSR, low-density volumetric
 fog and restrained glow. Two shadowed warm roof spots supplement the existing

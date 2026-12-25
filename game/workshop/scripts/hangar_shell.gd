@@ -11,12 +11,17 @@ extends RefCounted
 const LAYER := 1 << 18
 const RIB := .4 # One rib to the next, along the sheet.
 const RIB_DEPTH := .08
+const KERB := .5 # The wall's foot, below the sheet.
 const WINDOW := [-8.0,38.0,17.4,21.2] # Along the long walls, and up.
 const FRAMES := [-7.0,1.0,10.0,19.0,28.3,37.0]
 const CRANE_FRAMES := [-7.0,1.0,19.0,37.0] # Where the layout's crane columns stand.
 const TRUSSES := [-6.0,2.0,10.0,18.0,26.0,34.0]
 const PURLIN := 2.2
 const LANDING_HEAD := 6.8 # Clear of a head, rails and lamps on the orientation stair's landing.
+## Bolt heads are drawn within this many metres, where one is some four pixels wide or more.
+## They come in blocks of this size, so what is out of view or far off costs nothing.
+const BOLT_SEEN := 16.0
+const BOLT_BLOCK := Vector3(13.5,12.5,16.2)
 var hall: RefCounted # hangar_dressing.gd
 var boxes: Dictionary = {}
 var rods: Dictionary = {}
@@ -39,12 +44,20 @@ func build() -> void:
 	_services()
 	for key in boxes:_publish(boxes[key],BoxMesh.new(),key)
 	var cylinder := CylinderMesh.new();cylinder.top_radius = .5;cylinder.bottom_radius = .5;cylinder.height = 1;cylinder.radial_segments = 12;cylinder.rings = 0
-	for key in rods:_publish(rods[key],cylinder,key)
+	var head: CylinderMesh = cylinder.duplicate();head.radial_segments = 6;head.cap_top = false # The end against the steel.
+	for key in rods:
+		var node := _publish(rods[key],head if key.begins_with("bolt") else cylinder,key)
+		if not key.begins_with("bolt"):continue
+		# The range is measured from the middle of the block.
+		var block := AABB(rods[key][0].origin,Vector3.ZERO)
+		for place in rods[key]:block = block.expand(place.origin)
+		node.visibility_range_end = BOLT_SEEN+block.size.length()/2
 
-func _publish(transforms: Array, mesh: Mesh, key: String) -> void:
+func _publish(transforms: Array, mesh: Mesh, key: String) -> MultiMeshInstance3D:
 	hall._multi(mesh,transforms,hall.mats[key.get_slice(":",0)])
 	var node: MultiMeshInstance3D = hall.root.get_child(-1)
 	node.name = "Shell"+key.replace(":","");node.layers = LAYER
+	return node
 
 func box(key: String, at: Vector3, size: Vector3, basis: Basis = Basis.IDENTITY) -> void:
 	if not boxes.has(key):boxes[key] = []
@@ -68,9 +81,10 @@ func beam(key: String, from: Vector3, to: Vector3, up: Vector3, depth: float, wi
 		bar(key,from+off,to+off,Vector2(width,flange),up)
 	bar(key,from,to,Vector2(web,depth-flange*2),up)
 
-## A bolt head on a face looking along `normal`.
+## A six-sided bolt head on a face looking along `normal`.
 func bolt(at: Vector3, normal: Vector3, radius: float = .035) -> void:
-	rod("bolt",at,at+normal*radius*.9,radius)
+	var block := Vector3i(((at-Vector3(-14.5,0,-9.2))/BOLT_BLOCK).floor())
+	rod("bolt:%d%d%d"%[block.x,block.y,block.z],at,at+normal*radius*.9,radius)
 
 func wall_box(key: String, wall: String, along: float, y: float, depth: float, size: Vector3) -> void:
 	box(key+":"+wall,hall._wall_at(wall,along,y,depth),hall._wall_size(wall,size.x,size.y,size.z))
@@ -127,10 +141,8 @@ func _girts(wall: String, rows: Array) -> void:
 		for y in rows:
 			wall_box("girt",wall,middle,y,.1,Vector3(length,.02,.2))
 			wall_box("girt",wall,middle,y+.06,.19,Vector3(length,.13,.02))
-	# The dado's cap: a channel where flat panels end and the sheet begins.
-	for run in hall._dado_runs(wall):
-		wall_box("frame",wall,(run[0]+run[1])/2,3.25,.07,Vector3(run[1]-run[0],.1,.14))
-		wall_box("frame",wall,(run[0]+run[1])/2,.06,.06,Vector3(run[1]-run[0],.12,.12))
+	# A steel angle caps the kerb, where the sheet comes down to it.
+	for run in hall._kerb_runs(wall):wall_box("frame",wall,(run[0]+run[1])/2,KERB+.02,.05,Vector3(run[1]-run[0],.05,.1))
 
 func _window(wall: String) -> void:
 	var middle: float = (WINDOW[0]+WINDOW[1])/2;var length: float = WINDOW[1]-WINDOW[0]
@@ -304,6 +316,9 @@ func _door() -> void:
 		for edge in [15.65,17.15]:box("leaf",Vector3(middle,edge,z-.12),Vector3(3.7,.12,.05))
 	box("amber",Vector3(13,21.95,38.24),Vector3(.6,.3,.1))
 
+func _plate(wall: String, along: float, y: float, length: float, height: float) -> void:
+	wall_box("frame",wall,along,y,.04,Vector3(length,height,.08))
+
 ## West, a supply duct through the laced columns with a drop in each bay; east, pipes
 ## through the webs. Conduit climbs from every board to the tray and on to the roof.
 func _services() -> void:
@@ -321,7 +336,11 @@ func _services() -> void:
 	for pipe in [[14.2,.07,"duct"],[14.5,.09,"pipe"],[14.85,.07,"duct"]]:
 		rod(pipe[2],hall._wall_at("E",-8.8,pipe[0],.3),hall._wall_at("E",38.8,pipe[0],.3),pipe[1])
 	_solid("E",-8.8,38.8,14.1,14.95,.2,.42)
+	# What hangs at eye level hangs on flat steel over the ribs: the case at the foot of
+	# the orientation stair, the boards, the fire points.
+	_plate("W",17.14,1.3,.86,1.06)
 	for item in hall.BOARDS:
+		_plate(item[0],item[1],1.6,1.4,2.0);_plate(item[0],item[1]+1.6,1.25,.56,.86)
 		for k in 4:
 			var along: float = item[1]-.3+k*.18
 			rod("conduit",hall._wall_at(item[0],along,2.5,.14),hall._wall_at(item[0],along,4.55 if k else 16.3,.14 if k else .24),.03)
