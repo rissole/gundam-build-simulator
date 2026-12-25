@@ -146,7 +146,7 @@ func _hall_sky() -> Sky:
 
 func _materials() -> void:
 	mats.slab = ShaderMaterial.new();mats.slab.shader = preload("res://scripts/hangar_floor.gdshader")
-	var slab := {"paint":Color(PAINT.floor),"lamp":WARM,"sky":Color("b4d6f4"),"grain_map":Surfaces.maps().albedo,
+	var slab := {"paint":Color(PAINT.floor),"lamp":Color("fff0da"),"sky":Color("b4d6f4"),"grain_map":Surfaces.maps().albedo,
 		"cloud_map":Surfaces.maps().roughness,"lamps":LAMPS,"lamp_height":LAMP_HEIGHT}
 	for key in slab:mats.slab.set_shader_parameter(key,slab[key])
 	mats.joint = _mat(PAINT.joint,.95)

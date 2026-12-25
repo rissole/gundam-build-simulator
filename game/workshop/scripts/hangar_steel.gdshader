@@ -29,7 +29,7 @@ void fragment() {
 	// The lamps hang below the roof's steel and light none of it.
 	float fill = mix(1.0, 0.55, smoothstep(15.0, 23.0, place.y));
 	ALBEDO = to_shown(color * fill);
-	EMISSION = over(ALBEDO, color * hall_light(place, normalize(facing)) * 0.45);
+	EMISSION = over(ALBEDO, color * hall_light(place, normalize(facing)) * 0.45, 1.0);
 	METALLIC = metal * (1.0 - dust) * fill;
 	SPECULAR = 0.35 * fill;
 	ROUGHNESS = clamp(gloss + 0.1 + dust, 0.3, 0.95);

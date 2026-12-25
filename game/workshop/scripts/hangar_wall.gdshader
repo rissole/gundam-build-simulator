@@ -94,7 +94,7 @@ void fragment() {
 	float fill = 0.56 * mix(1.0, 0.45, smoothstep(15.0, 23.0, place.y));
 	vec3 light = hall_light(place, normal);
 	ALBEDO = to_shown(color * fill);
-	EMISSION = over(ALBEDO, color * light + vec3(0.35, 0.68, 1.0) * glint * (light * 0.14 + 0.05 * fill));
+	EMISSION = over(ALBEDO, color * light + vec3(0.35, 0.68, 1.0) * glint * (light * 0.18 + 0.05 * fill), 0.6);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normal, 0.0)).xyz);
 	METALLIC = 0.0;
 	SPECULAR = 0.12;

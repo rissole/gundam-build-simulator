@@ -10,14 +10,17 @@ yet; ignore its gantry, crane and robot parts). The version the user has seen is
 on the floor, no hard sun patches over the work bays (the amber cue stays clear there); one line only in `workshop_world.gd`; don't touch
 storage, signs, rigs or `manual_placement_guidance.gd`. At most one headless Godot on the Mac; pictures and sweeps on GitHub.
 
-## Written since `c49ccc16`: no picture of it has been looked at yet
-1. **Ribs** (`hangar_wall.gdshader`): the mesh faces straight in and the shader rounds the ribs. They lie down 14 to 26 m away and their shading
-   fades by pixel width (`seen`). Non-metal, rougher coat, screws fade sooner, bolts darker.
-2. **Wall lamps and sun are paint now** (`hangar_light.gdshaderinc`, read by wall and steel): soft rakes and slanting shafts on the east and
-   north walls. No `WindowSun`, no shadow map, no wall spots. This is meant to end the broken window-bar patches and the hard round tops.
-3. **Floor** (`hangar_floor.gdshader`): a long soft streak under each high-bay and a cool band from the windows. Tune `streak`, `window`.
-4. **Lamps**: spun shades 1.7 m wide with a pale bowl (`SHADE`, `BOWL`).
-5. **Black parts**: two weak shadowless `WindowLight`s on equipment only (`WINDOWS`). Unproven, also that the browser honours their mask.
+## How it is made
+1. **Walls** (`hangar_wall.gdshader`): the shader rounds the ribs and averages them over a pixel's width, so they stay readable until a rib is
+   two pixels wide (`seen`), then fade. `fill` is how much of the hall's general light a wall gets (low: unlit walls are dark), `glint` the line
+   down each crown. The mesh's own ribs lie down 14 to 26 m away.
+2. **Wall lamps and sun are paint** (`hangar_light.gdshaderinc`): soft rakes and slanting shafts. No shadow map, no wall spots.
+3. **Two renderers, one look:** the browser's renderer hands a shader its colours as painted and adds light to them as shown, so the same sum
+   comes out with twice the contrast. Hall shaders work in light and use `to_light`, `to_shown` and `over`. Do the same in any new one.
+4. **Haze:** the volumetric fog was the grey. It is off, and stays off.
+5. **Roof:** steel gets less light above 15 m (`fill` in `hangar_steel.gdshader`); the deck is matt and dark.
+6. **Lamps** hang on stems, rims at 23.5 m: the crane's bridge tops out at 23.3 m. `LAMPS` holds their grid, and the floor shader reads it.
+7. **Floor** (`hangar_floor.gdshader`): the dark smudges were patches of gloss from the wear map. The polish is even now. Tune `streak`, `window`.
 
 ## Why test runs 51783493375 and 51784988063 failed
 - `deep_aisles_input_test`: 40 spotlights, the browser draws 32. Fixed: 32 now. Passes on the Mac.
@@ -33,12 +36,9 @@ floor at (-13.4, 0, 19), is drawn through the west column's foot. Move it in `mo
 that column's plate clear of it. The headroom check now skips shelf tops; that edit has not been run.
 
 ## Next
-1. Round 4 pictures were drawn from `eae51a4c`, before the bracing moved: runs **51787324015** and **51787318159**, one normal, one browser
-   (each picture's JSON says which). `gh run download <run> -n pictures --dir <scratch>/V4a/<name>`; kept 3 days. Judge ribs, floor, lamps, wall
-   light, black parts. `hall-ceiling` against `hall-ceiling-step`, and `spawn` against `spawn-step`, are 5 to 7 cm apart: compare for shimmer.
-2. Tune, then `<scratch>/V4a/round.sh NAME "places" "browser places"` draws both. Then `Panel B`, and
-   `gh workflow run tests.yml --ref swarm/V4a -f diagnostics="hangar_shell_stages_test"`.
-3. Close pictures of `held-amber`, `held-green`, a green pilot, slate rigs, signs and lettering on the ribs.
-4. Draw calls and triangles beside main (leave out `--alone`). Frame time is not measured; say so.
-5. Remove the two `-step` places, merge main once merge-10 is in, get a green run, make before and after pictures, report. The coordinator
-   launches the reviewer.
+1. **Wall steel is solid now, and three routine cases fail for it** (run 51787664898): `hangar_shell_clear_test` (expected: `Panel B`, above),
+   `crane_ride_clearance_test` and `rear_up_ride_test` (probably the solids; not looked into). Settle these first.
+2. `gh workflow run tests.yml --ref swarm/V4a -f diagnostics="hangar_shell_stages_test"`: every stage, never run.
+3. Remove the two `-step` places, merge main once merge-10 is in, get a green run, report. The coordinator launches the reviewer.
+4. Frame time is not measured. Pictures: `look_shots.py photograph --out DIR --only PLACES` (`--alone` leaves out main, `--browser` draws the
+   browser's renderer).

@@ -9,7 +9,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform vec4 paint : source_color;
 uniform vec4 lamp : source_color;
 uniform vec4 sky : source_color;
-uniform float streak = 0.32;
+uniform float streak = 0.3;
 uniform float window = 0.05;
 uniform sampler2D grain_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cloud_map : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -53,7 +53,7 @@ void fragment() {
 		float away = max(length(to), 0.1);
 		float front = dot(to, way) / away;
 		float side = (to.x * way.y - to.y * way.x) / away;
-		float width = 0.022 + 0.45 / away;
+		float width = 0.018 + 0.38 / away;
 		light += step(0.0, front) * exp(-side * side / (width * width)) * smoothstep(4.0, 12.0, away) * smear(down, (lamp_height + tall) / away);
 	}
 	// The windows run along both long walls: find the pane this line of sight mirrors.
@@ -65,7 +65,7 @@ void fragment() {
 
 	ALBEDO = color;
 	vec3 mirrored = (to_light(lamp.rgb) * light * streak + to_light(sky.rgb) * glass * window) * mix(0.82, 1.08, fine);
-	EMISSION = up > 0.5 ? over(color, mirrored) : vec3(0.0);
+	EMISSION = up > 0.5 ? over(color, mirrored, 1.07) : vec3(0.0);
 	SPECULAR = 0.5;
 	ROUGHNESS = 0.28 + 0.04 * wear;
 }
