@@ -1732,7 +1732,7 @@ def right_foot_ride(ride, receiver):
     lands, between the cradle rack and the kit table; at the staging area it
     hangs on the clear floor between the arm cassette and the store and rest
     (reorganise 2026-12-22; the benches now stand east of the jig)."""
-    ride.update(side=[-1,0,0],offset=RIGHT_FOOT_DECK)
+    ride.update(side=[-1,0,0],offset=RIGHT_FOOT_DECK,lamp_offsets=[[.83,-.8625,.72],[.83,-.8625,1.18]])
     deck=receiver[0]-RIGHT_FOOT_DECK
     table=LIMB_X-2.35-.5
     assert deck+.8<=table-.2, ("right foot ride platform on the kit table", deck)
@@ -1763,6 +1763,13 @@ def leg_member_rides(rides, tasks, data):
     for key in ("shin","right_shin"):
         rides[key].update(side=[r(math.cos(turn)),0,r(math.sin(turn))],offset=5.15)
     rides["fork"].update(side=[0,0,1],offset=3.7)
+    # Receiver lamps outboard of the fork's cheeks, which came down through them.
+    for key in ("fork","right_fork"):
+        y,z=rides[key]["lamp_offsets"][1][1:]
+        rides[key]["lamp_offsets"]=[[-.93,y,z],[.93,y,z]]
+    # The hook block hangs high enough for the platform's arm to pass over the
+    # raised knee ram on the hip side's walkway (F10, 2026-12-26).
+    for key in ("spar","right_spar"):rides[key]["hook_above"]=1.2
     galleries=data["rail"]["galleries"]
     for key,ride in rides.items():
         if key not in ("shin","fork","spar","right_shin","right_fork","right_spar"):continue
@@ -1987,7 +1994,8 @@ def armour_tasks(layout, data, park):
             task.update(up_y=6.88, source_pose=pose(source,[90,0,0]), receiver_pose=pose(seat,[90,0,0]), approach=dict(axis=[-1 if out > 0 else 1,0,0],distance=abs(out)),
                 **plan(source,seat,lift=[up(r(travel-source[1]))],approach=[[out,r(travel-seat[1]),0],[out,0,0],[0,0,0]]))
             hand = 1 if out > 0 else -1
-            ride.update(lamp_offsets=[[.35*hand,-.2,-1.0],[.35*hand,-.2,1.0]])
+            # Off the plate's two ends: beside it, the plate came in through them.
+            ride.update(lamp_offsets=[[.35*hand,-.2,-1.6],[.35*hand,-.2,1.6]])
             if "side" in spec:
                 task.update(sign=False,rig_clearance=spec["clearance"])
                 ride.update(side=spec["side"],offset=spec["offset"])
@@ -2321,6 +2329,8 @@ def module_store_rides(rides):
     for key in ["core_store", "backpack_store"]:rides[key].update(side=[1,0,0])
     for key in ["head_top_to_fixture", "head_crown_to_fixture"]:rides[key].update(side=[-1,0,0],offset=5.25)
     for key in ["backpack", "head_baseplate", "head_top", "head_crown"]:rides[key].update(side=[0,0,1])
+    # Clear of the rope exit's floor: farther out the rider's head came through it.
+    rides["head_top"]["offset"]=3.3
 
 
 def shell_audit(data):

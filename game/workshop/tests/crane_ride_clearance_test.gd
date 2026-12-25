@@ -35,17 +35,25 @@ const KNOWN_HIP := ["core pickup","core_store seat","backpack_store seat","head_
 ## (crane_ride_arm_store_test).
 const OWN_STAGE := ["right_shin","right_arm_store"]
 
-## Trips whose way down meets something in this world, found 2026-12-26 and not
-## yet judged one by one: a load meeting the rig it lands in farther than 30 cm
-## from its seat, equipment that is elsewhere by then, or a real fault. Judge
-## each in its own stage; the list only shrinks.
-## Judged so far: cassette, clear where it flies (crane_ride_arm_store_test); here
-## the leg cart still stands on its landing.
-const WAY_OPEN := [
-	"shin","fork","spar","right_shin","right_fork","right_spar",
-	"right_foot","chest_store","core_store","backpack_store","cassette","left_arm",
-	"right_arm","head_baseplate_to_fixture","head_left_to_fixture","head_right_to_fixture","head_top","head_top_to_fixture",
-	"outer_shell"]
+## Trips whose way down meets something in this world -> why it may, judged
+## 2026-12-26 in the stage that makes the trip, drawn triangles against drawn
+## triangles. The list only shrinks.
+## Real: the load comes down through the heavy module rig's open jaws. The rig
+## has to change for it (playtest checklist, "Loads through the heavy module
+## rig's jaws").
+const JAWS := "a real clash: the heavy module rig's jaws open straight up, into the load's way"
+## The load's collision blocks touch the leg cart by under 10 mm.
+const GRAZE := "its blocks graze the leg cart; what is drawn is clear"
+const WAY_OPEN := {
+	"shin":GRAZE,"fork":GRAZE,"right_shin":GRAZE,"right_fork":GRAZE,
+	"outer_shell":"its blocks touch the leg cart, and the ankle brace at the seat; what is drawn is clear",
+	"right_foot":"the Foot cradle's toe carriage stands in the way here; clear where it flies",
+	"cassette":"the leg cart stands on its landing here; clear where it flies (crane_ride_arm_store_test)",
+	"left_arm":"the gantry stands in the way here; clear where it flies",
+	"right_arm":"the gantry stands in the way here; clear where it flies",
+	"chest_store":JAWS,"core_store":JAWS,"backpack_store":JAWS,"head_baseplate_to_fixture":JAWS,
+	"head_left_to_fixture":JAWS,"head_right_to_fixture":JAWS,"head_top_to_fixture":JAWS,
+}
 
 func run() -> void:
 	if not await start("foot"):finish_as("CRANE_RIDE_CLEARANCE");return
@@ -53,7 +61,7 @@ func run() -> void:
 	var known: Dictionary=KNOWN.duplicate()
 	for end in KNOWN_HIP:known[end]=HIP_GALLERIES
 	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key not in OWN_STAGE),"foot",known)
-	ways_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key!="right_arm_store"),"foot",WAY_OPEN)
+	ways_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key!="right_arm_store"),"foot",WAY_OPEN.keys())
 	for key in ["foot_cradle","right_foot","empty_pallet"]:expect(ride.ridden(key),key+" is ridden")
 	if fill_to_cradle():await ride_route("foot_cradle",NAN,Vector3(-2.0,0,0))
 	finish_as("CRANE_RIDE_CLEARANCE")

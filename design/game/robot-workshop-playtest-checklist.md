@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Crane loads coming down — 2026-12-26](#crane-loads-coming-down--2026-12-26): 5 open (defects: the heavy module rig's jaws, a brace shoe, the leg rig's portal; 2 to play: calf shells and lamps, thigh spar)
 - [Chest service plugs — 2026-12-25](#chest-service-plugs--2026-12-25): 1 open (both plugs moved to the hip's sides, where a rear rope reaches them; no new text)
 - [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
@@ -107,6 +108,47 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## Crane loads coming down — 2026-12-26
+
+Each ridden trip's last two legs, flown with held C, checked in the stage that makes it: the drawn triangles of the load,
+spreader and platform against the drawn triangles of what stands. Depth is the shortest move that parts the two. "Seen" is the
+share of the contact a rider sees from the platform's best spot. No text changed.
+
+Defects (each needs a rig or stand changed, so nothing was changed):
+
+- [ ] **Loads through the heavy module rig's jaws.** The jaws for the chest, core, backpack and head pieces open 250 mm
+  straight up (`bulky_fixture.jaw_travel`), into the load's way. They are fully open for the whole descent and close once the load is
+  seated. No route can miss them. The hip's jaws draw back 500 mm instead (`hip_jaw_travel`); the others need the same.
+
+  | Stage | Page | Jaws and load meet, m above the seat | Depth | Seen |
+  |---|---|---|---|---|
+  | Chest delivery | Bring the chest to the heavy module rig | 0.41 to the seat | 200 mm | up to 73 % |
+  | Core delivery | Bring the core to the heavy module rig | 1.18 to 0.26 | 300 mm (arms; pads 50 mm) | pads 70 %, arms hidden |
+  | Backpack delivery | Bring the backpack to the heavy module rig | 1.05 to the seat | 75 mm | up to 46 % |
+  | Head fitting | Bring the head baseplate to the heavy module rig | 0.36 to the seat | 75 mm | 50 % |
+  | Head fitting | Bring the left wraparound side to the heavy module rig | 0.34 to the seat | 75 mm | hidden |
+  | Head fitting | Bring the right wraparound side to the heavy module rig | 0.34 to the seat | 75 mm | up to 73 % |
+  | Head fitting | Bring the structural head top to the heavy module rig | 0.34 to the seat | 75 mm | up to 56 % |
+
+  Closed on the seated load, the jaws still stand in it: chest up to 200 mm, backpack 75, head top 50, head sides 30. Seated, these
+  also overlap: the backpack and the rig's two rear pads, 75 mm (one 44 % seen); the hip rig's keel drawer, left under the rig, with the
+  chest 100 mm and the core 75 mm (hidden) and with the head baseplate 300 mm (up to 22 % seen).
+- [ ] **Inner thigh plate.** "Left-leg construction", page "Deliver the Inner thigh plate": over the last 80 mm and seated, the
+  crane's spreader stands 150 mm in the shoe of the inboard beam brace; 25 % seen.
+- [ ] **Right arm over the leg rig.** "Right-arm delivery", page "Bring the right arm onto the arm rig": at 7 m the hanging arm's
+  lower end passes up to 150 mm through the top of the leg rig's portal, 6.7 to 10.4 m before its seat; 13 % seen. Its collision blocks
+  miss it, so held C does not stop. Carrying the arm 140 mm higher clears it; not tried.
+
+Fixed by moving the platform, the way in or the landing lamps; please look:
+
+- [ ] Calf shells and knee fork. The shells came down through the ankle braces' handles (50 mm) and, like the fork and the inner thigh
+  plate, through their own landing lamps (75 to 200 mm). The shells now come down 0.1 m farther out and the lamps stand clear. Load
+  "Left-leg construction" (`./play.command -- --stage=left_leg_build`), pages "Deliver the knee fork" and "Deliver the Outer calf
+  shell": do the lamps still show you where the part goes?
+- [ ] Thigh spar. The platform's overhead arm passed through the raised knee ram (150 to 200 mm, a metre from the rider); the hook block
+  now hangs 0.47 m higher. Same stage, page "Join the thigh spar": does the hook look right that high over the spar? On the head top's
+  trip to the robot the platform hangs 0.3 m nearer, because the rider's head came up through the rope exit's floor.
 
 ## Chest service plugs — 2026-12-25
 
