@@ -22,6 +22,12 @@ const WATTS_TO_ENERGY = 1.0/(4.0*PI*PI)
 const WALLS = {"W":["x",-13.85,1.0],"E":["x",25.85,-1.0],"S":["z",-8.85,1.0],"N":["z",38.85,-1.0]}
 const DOOR = Vector2(2.25,23.75)
 const GANTRY_PAD = [3.5,22.5,24.0,37.5]
+## The crane's landing, painted on the floor (design/game/workshop-look/kit.md):
+## it holds both places where the empty crane's platform waits to be boarded.
+## Banded on the side away from the teleporter.
+const CRANE_LANDING = [7.46,10.36,19.21,21.61]
+const PAINT_LINE = .1
+const PAINT_BAND = .25
 var game: Node
 var root: Node3D
 var mats: Dictionary = {}
@@ -117,6 +123,7 @@ func _materials() -> void:
 	mats.door = _triplanar(_mat("4c5c62",.55,.25),null,_rib_texture(true),1.0)
 	mats.frame = _mat("2d3335",.6,.3)
 	mats.hazard = _triplanar(_mat("ffffff",.6),hazard_texture(),null,1.0/.4)
+	mats.paint = _mat(HAZARD_YELLOW,.6)
 	mats.panel = _mat("8e9694",.5,.2)
 	mats.status = _mat("22ff66",.4,0,"38e070",2.0)
 	mats.amber = _mat("ffaa33",.4,0,"ffb040",4.0)
@@ -163,12 +170,13 @@ func _rib_texture(horizontal: bool) -> ImageTexture:
 
 ## The hangar's one hazard pattern: yellow and black bands at 45 degrees, two
 ## bands to the tile. Equipment that paints its own bands reads it from here.
+const HAZARD_YELLOW = "c9a640"
 static var _hazard_bands: ImageTexture
 static func hazard_texture() -> ImageTexture:
 	if _hazard_bands != null:return _hazard_bands
 	var image = Image.create_empty(32,32,false,Image.FORMAT_RGB8)
 	for y in 32:
-		for x in 32:image.set_pixel(x,y,Color("c9a640") if (x+y)%32 < 16 else Color("222526"))
+		for x in 32:image.set_pixel(x,y,Color(HAZARD_YELLOW) if (x+y)%32 < 16 else Color("222526"))
 	image.generate_mipmaps()
 	_hazard_bands = ImageTexture.create_from_image(image)
 	return _hazard_bands
@@ -313,6 +321,18 @@ func _floor(bays: Array) -> void:
 	# them clear of the 4 mm cassette pads and the 12 mm corner marks.
 	for bay in bays+[["gantry"]+GANTRY_PAD]:
 		_box(Vector3((bay[1]+bay[2])/2,.0015,(bay[3]+bay[4])/2),Vector3(bay[2]-bay[1],.003,bay[4]-bay[3]),mats.epoxy)
+
+	_crane_landing()
+
+func _crane_landing() -> void:
+	var x0: float = CRANE_LANDING[0];var x1: float = CRANE_LANDING[1];var z0: float = CRANE_LANDING[2];var z1: float = CRANE_LANDING[3]
+	_paint(x0,x1,z0,z0+PAINT_BAND,mats.hazard)
+	_paint(x0,x1,z1-PAINT_LINE,z1,mats.paint)
+	for x in [x0,x1-PAINT_LINE]:_paint(x,x+PAINT_LINE,z0+PAINT_BAND,z1-PAINT_LINE,mats.paint)
+
+## Paint on the floor, 6 mm up: over the bay pads' 3 mm.
+func _paint(x0: float, x1: float, z0: float, z1: float, mat: Material) -> void:
+	_box(Vector3((x0+x1)/2,.003,(z0+z1)/2),Vector3(x1-x0,.006,z1-z0),mat)
 
 func _walls() -> void:
 	for wall in WALLS:
