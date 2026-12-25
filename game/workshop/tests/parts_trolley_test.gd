@@ -109,7 +109,7 @@ func lamps() -> void:
 
 func saves() -> void:
 	expect(put(uids_kind(0)) and put(uids_kind(1)),"two parts on it")
-	trolley._stand(Transform3D(Basis(Vector3.UP,.7),Vector3(8.15,0,1.6)))
+	trolley._stand(Transform3D(Basis(Vector3.UP,.7),Vector3(8.15,0,5.6)))
 	expect(trolley._depth(trolley.global_transform,trolley._ignored())==0.0,"stood in the open")
 	var before: Dictionary=trolley.capture()
 	var data: Dictionary=JSON.parse_string(JSON.stringify(game.save.snapshot(),"",false,true))
