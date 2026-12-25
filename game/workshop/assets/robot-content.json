@@ -2655,9 +2655,9 @@
       "label": "Prepared left pauldron carrier",
       "location": "support:left_pauldron_store",
       "home": [
-        -5.5,
+        -0.9,
         1.45,
-        5.5
+        31.45
       ]
     },
     {
@@ -2666,9 +2666,9 @@
       "label": "Prepared right pauldron carrier",
       "location": "support:right_pauldron_store",
       "home": [
-        -8.8,
+        -1.3,
         1.45,
-        7.3
+        29.35
       ]
     },
     {
@@ -2677,9 +2677,9 @@
       "label": "Head baseplate",
       "location": "support:head_baseplate_store",
       "home": [
-        -4.6,
+        1.25,
         0.6,
-        13.73
+        31.45
       ]
     },
     {
@@ -2688,9 +2688,9 @@
       "label": "Left wraparound side",
       "location": "support:head_left_store",
       "home": [
-        -4.6,
+        -0.7,
         0.73,
-        11.29
+        33.5
       ]
     },
     {
@@ -2699,9 +2699,9 @@
       "label": "Right wraparound side",
       "location": "support:head_right_store",
       "home": [
-        -4.58,
+        -0.68,
         0.73,
-        11.29
+        33.5
       ]
     },
     {
@@ -2710,9 +2710,9 @@
       "label": "Structural head top",
       "location": "support:head_top_store",
       "home": [
-        -4.6,
+        2,
         -0.71,
-        9.05
+        33.6
       ]
     },
     {
@@ -2721,9 +2721,9 @@
       "label": "Decorative head crown",
       "location": "support:head_crown_store",
       "home": [
-        -4.6,
+        1.3,
         -0.95,
-        15.79
+        36.3
       ]
     },
     {

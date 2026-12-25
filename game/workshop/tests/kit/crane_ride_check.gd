@@ -244,7 +244,9 @@ func fly_legs(legs: Array, label: String) -> bool:
 ## crosses along that z (the transfer lane), as a rider steers a long
 ## member's spreader round the gantry's lift guides. The load crosses at least
 ## at `cross_y`, and along the lane too, for a landing among the gantry's decks.
-func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, cross_y: float = 0.0) -> bool:
+## `by`: floor points (x, z) the load goes round by on its way from its stand,
+## then along the last one's z to its landing; the empty hook comes the same way back.
+func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, cross_y: float = 0.0, by: Array[Vector2] = []) -> bool:
 	var label: String=key+" ride: "
 	expect(crane.next_route()==key,label+"it is the next pickup: "+crane.next_route())
 	var error: String=await teleport_to_crane()
@@ -257,6 +259,7 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	var legs: Array=[[Vector3(ride.hook.x,CRUISE,ride.hook.z),"the rise"]]
 	if not is_nan(via_z):
 		legs+=[[Vector3(ride.hook.x,CRUISE,via_z),"the turn into the lane"],[Vector3(pickup.x,CRUISE,via_z),"the crossing along the lane"]]
+	for n in range(by.size()-1,-1,-1):legs.append([Vector3(by[n].x,CRUISE,by[n].y),"the way round to the stand"])
 	legs+=[[Vector3(pickup.x,CRUISE,pickup.z),"the crossing to the pickup"],[Vector3(pickup.x,pickup.y+.5,pickup.z),"the descent to the pickup zone"]]
 	if not await fly_legs(legs,label):return false
 	await board()
@@ -272,6 +275,8 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	var high: float=maxf(maxf(land.y,at.y),cross_y)
 	legs=[[Vector3(at.x,high,at.z),"the loaded rise"]]
 	if cross_y>0.0 and not is_nan(via_z):legs+=[[Vector3(at.x,high,via_z),"the loaded turn into the lane"],[Vector3(land.x,high,via_z),"the loaded crossing along the lane"]]
+	for point in by:legs.append([Vector3(point.x,high,point.y),"the loaded way round"])
+	if not by.is_empty():legs.append([Vector3(land.x,high,by.back().y),"the loaded crossing along the lane"])
 	legs+=[[Vector3(land.x,high,land.z),"the loaded crossing"],[land,"the loaded descent to the landing"]]
 	if not await fly_legs(legs,label):return false
 	await board()
