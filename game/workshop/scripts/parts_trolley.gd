@@ -78,7 +78,7 @@ var _voices: Dictionary = {}
 var _airborne := 0.0
 var _feet := Vector3.ZERO
 var _rolled := 0.0
-var _wheels_round := 0.0
+var _turned_off := 0.0
 var _dirty := true
 var _settle := true
 
@@ -546,7 +546,7 @@ func _roll(delta: float) -> void:
 		var off := _pushed_off(from.translated_local(Vector3(go,0,0)),ignored)
 		if off != Vector2.ZERO and -off.x*signf(go) < STEEP:
 			for way in [[1.0,1.0],[1.0,0.0],[0.0,1.0]]:
-				if _try(from,go*GLIDE_PACE,absf(go)*GLIDE*signf(off.y)*way[0],GLIDE_TURN*delta*_wheels_round*way[1],ignored,stuck):return
+				if _try(from,go*GLIDE_PACE,absf(go)*GLIDE*signf(off.y)*way[0],GLIDE_TURN*delta*_turned_off*way[1],ignored,stuck):return
 		for side in [-1.0,1.0]:
 			if grip != 0 and _depth(from.translated_local(Vector3(signf(go)*CAUGHT*1.5,0,side*CAUGHT)),ignored)==0.0 and _try(from,0.0,side*ASIDE*delta,0.0,ignored,stuck):speed = move_toward(speed,0.0,absf(speed)*.2);return
 	if not is_zero_approx(spin) and _try(from,0.0,0.0,spin*delta,ignored,stuck):_bump();return
@@ -554,7 +554,7 @@ func _roll(delta: float) -> void:
 	_bump();spin = 0.0
 
 ## Which way what it would meet at `pose` stands off it, in its own frame (along, aside),
-## and in `_wheels_round` which way that turns it.
+## and in `_turned_off` which way that turns it.
 func _pushed_off(pose: Transform3D, ignored: Array[RID]) -> Vector2:
 	var way := Vector3.ZERO
 	var torque := 0.0
@@ -563,7 +563,7 @@ func _pushed_off(pose: Transform3D, ignored: Array[RID]) -> Vector2:
 		for i in range(0,pairs.size(),2):
 			var push: Vector3 = (pairs[i+1]-pairs[i])*Vector3(1,0,1)
 			way += push;torque += (pairs[i]-pose.origin).cross(push).y
-	_wheels_round = signf(torque)
+	_turned_off = signf(torque)
 	var flat := pose.basis.inverse()*way
 	return Vector2(flat.x,flat.z).normalized()
 
