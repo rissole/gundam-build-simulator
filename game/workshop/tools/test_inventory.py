@@ -65,6 +65,7 @@ ROUTINE = (
     'coil_second_input_test',  # With a coil finished, the last coil winds at three turns a second and its outer layer page ticks.
     'rack_coil_input_test',  # The waiting rack by real input, coils: bare tubes lift bare, one clicked back bare, a finished coil swapped for by E and clicked back.
     'rack_lead_input_test',  # The same for the leads and earth cap.
+    'core_clamps_input_test',  # The core's lid clamps by real input: INSERT, the grip, Down and Up, every refusal, and what the backpack and the crane wait for.
     'core_storage_test',  # The power core's shelves and waiting rack: every part taken by real input, each finished piece on and off its place (W3b).
     'hip_build_content_test',
     'hip_build_drive_test',
@@ -231,6 +232,7 @@ DIAGNOSTIC = (
 # it (tests/kit/stage_fixtures.gd, made once per run) instead of each staging
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
+    'core_clamps_input_test': 'core',
     'core_build_content_test': 'core_coils',
     'coil_winder_input_test': 'core_coils',
     'coil_winding_input_test': 'core_coils',

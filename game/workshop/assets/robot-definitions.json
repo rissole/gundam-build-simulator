@@ -24961,10 +24961,12 @@
       ],
       "slots": {},
       "supplied_milestones": [
-        "prepared"
+        "prepared",
+        "built"
       ],
       "milestones": {
-        "prepared": []
+        "prepared": [],
+        "built": []
       },
       "manual": [
         {

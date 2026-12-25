@@ -65,7 +65,7 @@ def extend(trial, chest, layout, diagram):
         bolts.append(dict(source=uid,position=[x,y,1.16]))
     chest["context_sources"]+=dock
     core=dict(title="Prepared power core",carry_class="equipment",bounds=[.94,.94,1.81],work_locations=["support","parent"],interaction="components",
-        context_sources=context,slots={},supplied_milestones=["prepared"],milestones={"prepared":[]},manual=[dict(title="Prepared core cartridge",view="overview",slots=[],
+        context_sources=context,slots={},supplied_milestones=["prepared","built"],milestones={"prepared":[],"built":[]},manual=[dict(title="Prepared core cartridge",view="overview",slots=[],
         body="Supplied with its keyed rails and captive bolts. The chest manual covers mounting it.")])
     trial["parents"].append(dict(id="core",definition="core",label=core["title"],location="support:core_store",home=layout["workshop"]["core_storage"]["position"]))
     for name in ["core_store","core_guide"]:trial["supports"][name]=dict(assemblies=["core"],assembly_ids=["core"])

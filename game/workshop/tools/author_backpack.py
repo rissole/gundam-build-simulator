@@ -173,7 +173,8 @@ def extend(trial, chest, layout, kinds, diagram):
     # The seated backpack covers the chest's rear work area, which an unsecured
     # core keeps open (author_core.py).
     trial["equipment"]["backpack_hinge"]=dict(uid="backpack",owner="chest",slot="backpack",seat=[0,2.8,1.2],
-        requires=[dict(milestone="pelvis:chest_secured",error="Retain the chest on the gantry with both waist lock pins in first.")],
+        requires=[dict(milestone="pelvis:chest_secured",error="Retain the chest on the gantry with both waist lock pins in first."),
+            dict(milestone="chest:core_seated",error="Crane the power core into the chest first.")],
         clear_zones=[dict(zone="chest_rear_work",error="Finish core retention and connection before covering its rear work area.")],
         claims=[dict(zone="chest_rear_work",**{"while":"active"})],
         hinge_slots=hinge,strut_slots=struts,service_slots=services,

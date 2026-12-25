@@ -3694,6 +3694,10 @@
         {
           "milestone": "pelvis:chest_secured",
           "error": "Retain the chest on the gantry with both waist lock pins in first."
+        },
+        {
+          "milestone": "chest:core_seated",
+          "error": "Crane the power core into the chest first."
         }
       ],
       "clear_zones": [

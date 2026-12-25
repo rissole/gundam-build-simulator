@@ -14,6 +14,7 @@ const EQUIPMENT = {
 	"joint_restraints":"joint brace","workshop_access":"gantry","mobile_platform":"mobile platform",
 	"rope_access":"rope rig","work_stands":"workbench stand","hip_rig":"hip rig","sole_pallets":"sole pallet","knee_ram":"knee ram","shin_latches":"harness clamp","parts_trolley":"parts trolley",
 	"coil_winder":"coil winder",
+	"core_clamps":"lid clamps",
 }
 ## Scenery by the first word its id contains; order matters ("gantry_jaw" is gantry).
 const SCENERY = [

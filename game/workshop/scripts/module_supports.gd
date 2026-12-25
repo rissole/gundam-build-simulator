@@ -30,6 +30,10 @@ const LOCK_HOME={"yaw":Vector3(0,.06,0),"lean":Vector3.ZERO}
 const LOCK_OUT={"yaw":Vector3.UP,"lean":Vector3.RIGHT}
 ## The chest trips and the chest inserts wait for both legs (2026-12-20).
 const LEGS_FIRST="Secure both legs at the hip first."
+## The core's inserts wait for the chest on the waist, the backpack's inserts and
+## trip for the core in the chest, and a core lifts only once it is built.
+const CHEST_FIRST="Bolt the chest to the waist first."
+const CORE_UNBUILT="Finish the power core first."
 ## Hook stroke: 0 closed (pin in, hook on the horn top) → 1 open. The pin
 ## sits 0.05 m in a keeper lug and withdraws 0.07 m, 0.02 m clear of it.
 const HOOK_LIFT=.10
@@ -96,7 +100,7 @@ func controls() -> Array[Dictionary]:
 		if entry.get("cycle_templates",false) and not _legs_docked():continue
 		var current=entry.duplicate();current.point=current.node.global_position
 		if current.get("cycle_templates",false):
-			var next: String=spec.templates.keys()[(spec.templates.keys().find(template)+1)%spec.templates.size()]
+			var next: String=next_template()
 			current.action="template:"+next
 			current.label=manual_subject({"command":current.action})+": "+command_label(current.action)+" (now: "+template_label(template)+")"
 		result.append(current)
@@ -110,6 +114,39 @@ func controls() -> Array[Dictionary]:
 		var pin: Dictionary=kit.entry_for("lock_"+key)
 		if not pin.is_empty():result.append(pin)
 	return result
+
+## What a module's inserts, and its trip to the rig, wait for on the robot.
+func order_error(identity: String) -> String:
+	match identity:
+		"chest":return "" if legs_secured() else LEGS_FIRST
+		"core":return "" if game.model.milestone("pelvis","chest_secured") else CHEST_FIRST
+		"backpack":
+			if game.model.assemblies.core.parent!="chest":return "Crane the power core into the chest first."
+			var dock=game.equipment.get_equipment("core_guide")
+			if dock==null or dock.secured():return ""
+			return "Connect the power core first." if dock.retained() else "Fasten the power core's four bolts first."
+	return ""
+
+## The inserts INSERT offers: a chest or core taken off again comes first, then the
+## next module still to go through the rig. One that waits stays offered, and
+## its prompt says what for.
+func next_template() -> String:
+	var names: Array=spec.templates.keys();var at: int=names.find(template)
+	for name in ["chest","core"]:
+		if names.find(name)<at and not _delivered(name):return name
+	for step in range(1,names.size()):
+		var name: String=names[(at+step)%names.size()]
+		if not _delivered(name):return name
+	return names[(at+1)%names.size()]
+
+## Whether a module is done with the rig: on the robot, and bolted where a later
+## module waits for that.
+func _delivered(identity: String) -> bool:
+	match identity:
+		"pelvis":return _location()=="support:"+spec.receiver_support
+		"chest":return game.model.milestone("pelvis","chest_secured")
+		"core":return order_error("backpack").is_empty()
+	return game.model.assemblies[identity].parent!=""
 
 func _legs_docked() -> bool:
 	return ["left_leg","right_leg"].all(func(leg):return game.model.assemblies.has(leg) and game.model.assemblies[leg].parent=="pelvis")
@@ -280,14 +317,14 @@ func legs_secured() -> bool:
 ## Starting a chest trip waits for both legs; a chest already lifted, or being
 ## returned, is not held up (the crane asks this only before a pickup).
 func start_error(assembly: String) -> String:
-	return LEGS_FIRST if assembly=="chest" and not legs_secured() else ""
+	return order_error(assembly) if assembly in ["chest","backpack"] else ""
 
 func receiving_error(assembly: String="pelvis", destination: String="pelvis_gantry") -> String:
 	if destination=="bulky_fixture":
 		if template!=assembly or moving or height!=0:return "Fit matching inserts on the lowered, stopped empty heavy module rig."
 		var occupant=game.model.support_occupant("bulky_fixture")
 		if not occupant.is_empty() and occupant!=assembly:return game.model.occupied_error("bulky_fixture")
-		return ""
+		return clamps_error(assembly)
 	if assembly=="chest":
 		return "" if support_secured() else "Secure the hip assembly and waist lock pins first."
 	if assembly!="pelvis":return "Seat only the hip on the gantry bearings."
@@ -301,7 +338,13 @@ func source_error(assembly: String="pelvis") -> String:
 	if moving or height!=0:return "Lower and stop the heavy module rig at its pickup stop."
 	if assembly=="pelvis" and not rig_built():return "Finish the hip on the rig first."
 	if assembly=="pelvis" and not waist_ready():return "Insert both waist lock pins first."
-	return ""
+	if assembly=="core" and not game.model.milestone("core","built"):return CORE_UNBUILT
+	return clamps_error(assembly)
+
+## The core's lid clamps stand raised and aside before the crane comes down here.
+func clamps_error(assembly: String) -> String:
+	var clamps=game.equipment.get_equipment("core_clamps") if assembly=="core" else null
+	return clamps.crane_error() if clamps!=null else ""
 
 ## Asked as the crane is about to lift off the rig, before anything moves: the
 ## hip's jaws draw back first, toward where a person parks the mobile platform to
@@ -343,7 +386,8 @@ func action_error(action: String) -> String:
 	if action.begins_with("template:"):
 		var selected=action.get_slice(":",1)
 		if not spec.templates.has(selected):return "Unknown rig insert set."
-		if selected=="chest" and not legs_secured():return LEGS_FIRST
+		var order: String=order_error(selected)
+		if not order.is_empty():return order
 		if moving or height!=0 or not game.model.support_occupant("bulky_fixture").is_empty():return "Empty, lower and stop the heavy module rig before exchanging inserts."
 		var crane=game.equipment.get_equipment("service_crane")
 		if crane.attached_count()>0 or not crane.motion.is_empty():return "Park the empty crane before exchanging inserts."

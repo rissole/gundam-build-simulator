@@ -971,11 +971,7 @@ def contract():
                 key=parent+f"_saddle_{x}_{z}";group(key,parent=parent,at=[0,1.3,z],rotation=[0,0,135 if x<0 else -135])
                 box(key+"_pad",[0,.467,0],[.065,.04,.16],"yellow",key)
             if parent=="core_store":box(parent+f"_leg_{x}",[x,.295,.2],[.18,.59,1.35],"dark",parent)
-    for z in [-.35,.75]:
-        key=f"bulky_jaw_core_{z}";group(key,parent="bulky_insert_core",at=[0,1.77,z])
-        box(key+"_contact",[0,0,0],[.12,.10,.15],"yellow",key)
-        box(key+"_arm",[-.28,0,0],[.56,.10,.10],parent=key)
-        box(key+"_back",[-.55,-.48,0],[.10,.96,.10],parent=key)
+    # The lid clamps over the core are models (scripts/core_clamps.gd).
 
     group("bulky_insert_backpack",parent="bulky_frame",enabled=False)
     group("backpack_store",at=[STORAGE["backpack"][0],0,STORAGE["backpack"][1]])
