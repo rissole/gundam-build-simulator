@@ -196,6 +196,7 @@ ROUTINE = (
     'service_block_input_test',  # The leg's service block, clips and service loop carried up the walkways and bolted on by hand, front up.
     'chest_services_input_test',  # Both chest service plugs from their drawer to the hip's side from the rear ropes, by keys and mouse; the manual goes on.
     'manifold_input_test',  # The feed manifold and the inner lower knee bracket ridden up to HIGH and bolted on by hand, the leg rear up.
+    'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
 )
 
 DIAGNOSTIC = (
@@ -349,6 +350,7 @@ STAGED = {
     'rig_support_chain_test': 'foot',
     'rig_handle_models_test': 'foot',
     'manual_order_test': 'foot',
+    'empty_stands_test': 'complete',
 }
 
 

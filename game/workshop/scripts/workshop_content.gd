@@ -159,8 +159,6 @@ static func _apply_hip(data: Dictionary, content: Dictionary) -> void:
 		var rigging: Dictionary = content.supports.crane_rigging
 		rigging[field] = rigging.get(field,[])+hip.crane_rigging[field]
 	content.builds = content.get("builds",[])+hip.builds
-	content.hip_kit_columns = hip.kit_columns
-	content.hip_kit_rotations = hip.kit_rotations
 	content.equipment.hip_rig = hip.equipment
 	content.equipment.parts.merge(hip.crane_parts,true)
 

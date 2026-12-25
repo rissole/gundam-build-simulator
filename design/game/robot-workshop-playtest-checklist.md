@@ -13,6 +13,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Service block and manifolds — 2026-12-25](#service-block-and-manifolds--2026-12-25): 4 open (block, loop and both manifolds bolted on by hand; two more walkway rides; new text)
 - [Knee cylinders — 2026-12-25](#knee-cylinders--2026-12-25): 5 open (both built from 49 pieces on a workbench, then pinned into the leg; new text)
+- [Stray parts go home — 2026-12-25](#stray-parts-go-home--2026-12-25): 4 open (the hip cylinders' parts at aisle 3's mouth, empty stands go down; 1 refusal reworded)
 - [Hardware bank and aisle 3 — 2026-12-25](#hardware-bank-and-aisle-3--2026-12-25): 2 open (shared fasteners in one bank of three drawer sizes; no new text)
 - [Engine cradle and front stays — 2026-12-25](#engine-cradle-and-front-stays--2026-12-25): 6 open (turned over in the build; walkways carry you to the bolts; front stays from under the leg)
 - [Left calf by hand — 2026-12-25](#left-calf-by-hand--2026-12-25): 4 open (side stays, both side shells and hatches fitted by hand; new storage to judge)
@@ -237,7 +238,7 @@ approved look, lighting and fidelity wise." To be settled before new parts and r
 - [ ] The font.
 - [ ] Floating signs.
 - [ ] Small item drawers.
-- [ ] A random set of PV parts along a wall.
+- [ ] A random set of PV parts along a wall. Moved in V4p, to judge in play: [Stray parts go home](#stray-parts-go-home--2026-12-25).
 - [ ] The crane console.
 - [ ] Workshop and gantry against the approved look: light and fidelity.
 
@@ -291,6 +292,28 @@ All four: **Load** "Left-foot frame" (`./play.command -- --stage=foot`). They sh
 
 New text: signs "Power core" and "Core shell"; aisle 2's front "FA · PC" (was "FA"); "waiting rack" in collision messages; "Put the …
 on a workbench." (can't be reached yet). Six core screws are PC-F8016, F12025, H8020, H16030, D12025 and H16.
+
+## Stray parts go home — 2026-12-25
+
+The user, twice: "there are still a random set of PV parts along a wall." ([packet V4p](handoff/swarm/V0-look.md)). The shelf and the barrel
+block by the workbenches are gone. The hip cylinders' parts stand together at aisle 3's mouth, the six barrels upright in a row. One trolley trip
+takes the parts for three cylinders; the barrels go by hand. The thigh display by the west wall is gone. PV-505 and PV-520 moved to bays in aisle 4
+that fit them; the outer calf hatch and the front calf stays moved from aisle 3's end to aisle 5. The waist's four 2.2 m plates
+stuck out through aisle 4's end panel; they lie in longer bays now, with the moving bands over the ring halves. The posts a crane load stood on
+sink into the floor once it has left, its title board too. The STRUCTURAL STOCK sign goes with the last of the six leg racks.
+
+- [ ] **Load** "Hip cylinders, left" (`./play.command -- --stage=hip_cylinders_a`). **Go to** STEP 1 OF 27, "Rod" (shows as soon as the stage loads).
+  **Judge:** do you walk straight to the right shelf?
+- [ ] **Load** the same. **Go to** STEP 3 OF 27, "Rod eye". **Judge:** is the walk from bench to shelf fine, with the trolley or without?
+- [ ] **Load** "Left-leg construction" (`./play.command -- --stage=left_leg_build`). **Go to** STEP 50 OF 63, "Front calf stays". **Judge:** are the two
+  stays easy to find in aisle 5?
+- [ ] **Load** "Robot structure complete" (`./play.command -- --stage=complete`). **Go to** nothing: it shows as soon as the stage loads.
+  **Judge:** does the floor look clear of leftovers?
+
+Text (old → new):
+- Refusal when the stage can't start: "Put the first hip cylinder's bare barrel back on its rack." → "… back on its shelf." (the second to sixth the
+  same). The old wording was approved on 2026-12-23; the rack no longer exists.
+- Gone with their objects: the obstacle names "barrel rack" and "thigh model".
 
 ## Hardware bank and aisle 3 — 2026-12-25
 
@@ -2013,7 +2036,7 @@ clamp bar). Save shape: the hip rig's state lost the jig fields (version 2), so 
 discarded. Not reviewed by eye: nobody has looked at a cartridge hanging over a bench or at the rack.
 
 - [ ] Hang a barrel on a bench: does aiming between the two stands read as the place for it, and does the cartridge look held, 0.8 m over the pads?
-- [ ] Build a cartridge's nine pages on the bench. The parts come from the cart against the east wall (2–5 m away).
+- [ ] Build a cartridge's nine pages on the bench. The parts now come from aisle 3's mouth (19 to 25 m away), one trolley trip for three cylinders.
 - [ ] Carry the finished cartridges to the hip at each dock. From the benches to a lift is about 26 m, against 5.5 m from the jig: about 90 s more walking over the six (56 s sprinting). Accepted for now (coordinator, 2026-12-23); judge it in play.
 - [ ] TURN and TILT on either stand's pod turn the cartridge. Both pods' dials follow it.
 - [x] **Approved (user, 2026-12-23):** index pin page goal "Set the jig to neutral, then drop the index pin into the rail." → "Drop the index pin into the rail."
@@ -3605,6 +3628,9 @@ user accepted round 7 for now; both fixes ride with the knee run
 ([review page](https://claude.ai/artifact/DWt7gpFPeH2kCn3mf9NxpC)). Checked:
 routine suite; every surface gets the kit shader. Not yet seen rendering.
 
+The stand by the west wall is gone (V4p, 2026-12-25): the same thigh is on the docked left leg, so judge it there.
+**Load** "Right-leg construction" (`./play.command -- --stage=right_leg_build`). **Go to** nothing: the docked left leg shows as soon as the stage loads. **Judge:**
+
 - [ ] The thigh renders with paint, wear and grime, in the desktop game and the web build.
 - [ ] It reads like the approved concept (LG-01 sheets, turnaround) under hangar light.
 - [ ] The plates read as removable armour on a real frame (seams, mounting, bolts).
@@ -3612,7 +3638,7 @@ routine suite; every surface gets the kit shader. Not yet seen rendering.
 ## Robot parts kit review — 2026-12-20
 
 The shared parts kit v2 ([look demo](look-demo-plan.md) step 0a) was shown on a
-temporary board on the hangar's west wall until the thigh display replaced it
+temporary board on the hangar's west wall until the thigh display (itself gone since 2026-12-25) replaced it
 (2026-12-20); the board GLB is `models/kit/output/kit-board.glb`. Boards to compare with:
 [style match](../../models/kit/output/board-style-match.jpg),
 [mechanical](../../models/kit/output/board-mechanical.jpg). Checked: routine
