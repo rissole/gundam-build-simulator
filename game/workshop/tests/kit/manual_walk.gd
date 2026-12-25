@@ -23,7 +23,7 @@ func walk(stage: String, from: int = 1, to: int = 9999) -> void:
 		var number:=_number(at)
 		looking=number>=from and number<=to
 		var was:=_key()
-		var error: String=_do(at)
+		var error: String=await _do(at)
 		sync()
 		if _key()==was:
 			fault(at,"worked","the manual does not go on: "+(error if not error.is_empty() else "the work changed nothing"))
@@ -64,7 +64,7 @@ func _do(at: Dictionary) -> String:
 	if machine.is_empty() or objective.get("op","")=="fit":return _by_hand(at)
 	probe("opens")
 	_leads_away(at,machine,command)
-	return operate(owner,objective,machine,command)
+	return await operate(owner,objective,machine,command)
 
 ## A walkway lever lit before the part that goes on from it is in hand: the player
 ## rides up and must come down again for it (coordinator, 2026-12-25).
@@ -128,7 +128,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 	var m: Node=stages._equipment(id)
 	var verb:=command.get_slice(":",0);var arg:=command.trim_prefix(verb+":")
 	match id:
-		"service_crane":return _ride(m,command)
+		"service_crane":return await _ride(m,command)
 		"foot_jig":
 			if verb in ["clamps","toe"]:return stages.command(m,verb)
 			return stages.jog(m,verb+("+" if int(m.COMMAND_DIRECTION[command])>0 else "-"))
@@ -176,10 +176,10 @@ func _leg_rail(rail: Node, verb: String, arg: String) -> String:
 		"lower":return stages.jog(rail,"rise-")
 	return "no way to work leg_rail "+verb
 
-## A ridden trip with the ride's own console, captures, magnets and glides. Only the
-## open flight between them is skipped: the crane ride cases fly it.
+## A ridden trip with the ride's own console and magnets, and its glides on the player's held
+## keys. Only the open flight between them is skipped: the crane ride cases fly it.
 func _ride(crane: Node, command: String) -> String:
-	var ride=crane.ride
+	var ride: Node3D=crane.ride
 	var error:=""
 	match command:
 		"ride_call":
@@ -188,35 +188,52 @@ func _ride(crane: Node, command: String) -> String:
 			return ride.request("teleport")
 		"ride_pickup":
 			ride.hook=ride._pickup_beam().origin+Vector3.UP*.3
-			_aboard(ride)
-			return _held(crane,-1.0,func():return ride.docked())
+			await _aboard(ride)
+			return await _held(crane,KEY_C,func():return ride.docked())
 		"ride_engage":
 			error=ride.engage_error()
 			if error.is_empty():ride._attach()
 			return error
 		"ride_carry":
-			error=_held(crane,1.0,func():return ride.phase=="fly")
+			error=await _held(crane,KEY_SPACE,func():return ride.phase=="fly")
 			if not error.is_empty():return error
 			ride.load_frame.origin=crane.route[crane.route.size()-3].origin
-			crane._refresh();_aboard(ride)
+			crane._refresh();await _aboard(ride)
 			return ""
-		"ride_land","ride_seat":return _held(crane,-1.0,func():return crane.station=="receiver" and not crane.raised and crane.motion.is_empty())
+		"ride_land","ride_seat":return await _held(crane,KEY_C,func():return crane.station=="receiver" and not crane.raised and crane.motion.is_empty())
 		"ride_release":
 			error=ride.release_error()
 			if not error.is_empty():return error
 			ride._release()
-			return _held(crane,1.0,func():return ride.phase=="fly")
+			return await _held(crane,KEY_SPACE,func():return ride.phase=="fly")
 	return "no way to ride "+command
 
-## The rider stands on the deck where the skipped flight ends: the sweeps carry them.
+## The rider stands on the deck where the skipped flight ends.
 func _aboard(ride: Node3D) -> void:
 	ride.velocity=Vector3.ZERO;ride._pose()
+	await _ticks(2)
 	game.player.global_position=ride._deck_world()+Vector3(0,.05,0);game.player.velocity=Vector3.ZERO
+	await _ticks(2)
 
-## Space (1) or C (-1) held at the platform's controls until `done`.
-func _held(crane: Node, way: float, done: Callable) -> String:
-	for tick in 4000:
-		if done.call():return ""
-		stages._access_physics()
-		crane.ride.drive(Vector3(0,way,0),.05);crane.physics(.05)
-	return "held %s does not finish: %s %s"%["Space" if way>0 else "C",crane.ride.blocked_reason,crane.blocked_reason]
+## A key held at the platform's open controls until `done`, on the game's own ticks, four
+## times as fast and with the aim and cues resting.
+func _held(crane: Node, key: int, done: Callable) -> String:
+	var ride: Node3D=crane.ride
+	var cap: Vector3=ride.operate_cap.global_position
+	_eye(game.player.global_position+Vector3.UP*EYE,cap)
+	var error: String=ride.controls_ui.open()
+	if not error.is_empty():return "the platform's controls do not open: "+error
+	game.scripted_controls[key]=true
+	Engine.time_scale=4;game.set_process(false)
+	var finished:=false
+	for tick in 1500:
+		finished=done.call()
+		if finished or not ride.controls_ui.is_open:break
+		await game.get_tree().physics_frame
+	Engine.time_scale=1;game.set_process(true)
+	game.scripted_controls[key]=false
+	ride.controls_ui.shut()
+	return "" if finished else "held %s does not finish: %s %s"%["Space" if key==KEY_SPACE else "C",ride.blocked_reason,crane.blocked_reason]
+
+func _ticks(count: int) -> void:
+	for tick in count:await game.get_tree().physics_frame
