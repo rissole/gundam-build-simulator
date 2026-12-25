@@ -309,6 +309,26 @@ def touched_names(changed: list[str], base: str, head: str | None) -> set[str]:
     return words
 
 
+def page_walks(content: review_rules.Content) -> dict[tuple[str, int], list[str]]:
+    """(definition, page index) -> the cue walks (CUE_WALKS) that look at the
+    page. A walk's from:to counts its stage's pages in the manual's order."""
+    from test_inventory import CUE_WALKS
+    steps: dict[str, list[tuple[str, int]]] = {}
+    for chapter in content.chapters:
+        order = steps.setdefault(review_rules.chapter_stage(chapter["id"]), [])
+        for step in chapter.get("steps", []):
+            if isinstance(step, list) and len(step) == 2 and tuple(step) not in order:
+                order.append(tuple(step))
+    result: dict[tuple[str, int], list[str]] = {}
+    for name, walk in CUE_WALKS.items():
+        stage, first, last = (walk.split(":") + ["1", "9999"])[:3] if ":" in walk else (walk, "1", "9999")
+        for owner, index in steps.get(stage, [])[int(first) - 1:int(last)]:
+            found = result.setdefault((content.instances.get(owner, owner), int(index)), [])
+            if name not in found:
+                found.append(name)
+    return result
+
+
 def narrow(direct: list[str], changed: list[str], stages: dict, words: set[str]) -> tuple[list[str], list[str]]:
     """(cases to run, cases left for --broad) when more than CAP Godot cases
     read the diff: changed suites, suites naming a touched file, class or
@@ -692,6 +712,13 @@ def main(argv=None) -> int:
     narrowed: list[str] = []
     if not args.broad:
         direct, narrowed = narrow(direct, changed, stages, touched_names(changed, base, None if on_head else head))
+    # A changed page's own walk always runs, whatever the cap; the affected
+    # stages' other walks are named when they don't.
+    from test_inventory import CUE_WALKS
+    walks = page_walks(head_content)
+    needed = list(dict.fromkeys(name for page in pages for name in walks.get(page, [])))
+    direct += [name for name in needed if name not in direct]
+    broad, narrowed = [n for n in broad if n not in needed], [n for n in narrowed if n not in needed]
     names = direct + broad + narrowed if args.broad else direct
     if args.no_regressions:
         b = {"status": "SKIP", "note": "--no-regressions", "selected": names}
@@ -701,6 +728,12 @@ def main(argv=None) -> int:
         b["selected"] = names
     b["broad"] = [] if args.broad else broad
     b["narrowed"] = narrowed
+    b["walks_left"] = [] if args.broad else [n for n in broad + narrowed if CUE_WALKS.get(n, "").split(":")[0] in stages]
+    failed_names = {item["name"] for item in b.get("failed", [])}
+    b["pages"] = [{"page": review_rules.page_id(aid, index, head_content.definitions["assemblies"][aid]["manual"][index]),
+                   "title": head_content.definitions["assemblies"][aid]["manual"][index].get("title", ""),
+                   "walks": {n: "not run" if b["status"] == "SKIP" else "FAIL" if n in failed_names else "pass"
+                             for n in walks.get((aid, index), [])}} for aid, index in pages]
     from test_inventory import DIAGNOSTIC
     b["unread"] = [rel for rel in unread if Path(rel).stem not in DIAGNOSTIC]
     b["diagnostics"] = [Path(rel).stem for rel in unread if Path(rel).stem in DIAGNOSTIC]
@@ -771,6 +804,17 @@ def summary(report: dict, why_case: dict, off_head: bool, dirty: list[str]) -> N
               + ("; " + "; ".join(b["notes"]) if b.get("notes") else ""))
     if b.get("narrowed"):
         print(f"      not run: {len(b['narrowed'])} more cases read a shared file; `--broad` runs them")
+    if b.get("walks_left"):
+        print("      not run, read GitHub's: " + ", ".join(b["walks_left"]))
+    if b.get("pages"):
+        print(f"      changed pages, by the walk that looks for each page's lit target ({len(b['pages'])}):")
+        # The failed and unwalked first, so the cut never hides one.
+        ranked = sorted(b["pages"], key=lambda row: bool(row["walks"]) and set(row["walks"].values()) == {"pass"})
+        for row in ranked[:12]:
+            print(f"        {row['page']} {row['title']}: "
+                  + (", ".join(f"{n} {v}" for n, v in row["walks"].items()) or "NO WALK"))
+        if len(ranked) > 12:
+            print(f"        ... {len(ranked) - 12} more in review.json")
     if b.get("broad"):
         print(f"      not run: {len(b['broad'])} cases that read the diff only through the workshop boot"
               " (the author's routine run covers them; --broad runs them)")

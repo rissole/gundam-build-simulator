@@ -41,6 +41,12 @@ func run() -> void:
 	expect(game.model.install_supported("chest","core","core","core_guide").ok,"stage actual seated core behind the backpack")
 	game.runtime.mount("chest","core","core");game.refresh_assembly_collision("chest");game.refresh_assembly_collision("pelvis")
 	await frames(3)
+	# The page opens the upper gantry before the pack crosses it.
+	var opened: String=preload("res://scripts/build_stages.gd").new(game).gantry_front("upper",true)
+	expect(opened.is_empty(),"the upper gantry opens for the crossing: "+opened);await frames(3)
+	# With no load a running crane takes the next open trip's rig, another
+	# build's: hold it still, on the pack's.
+	game.set_physics_process(false);crane._select_route("backpack_store")
 	ignored=game.leg_layout.blockout.rids_for_groups(["crane_bridge","bulky_fixture"]);Sweep.collect_rids(body,ignored)
 	var groups=[{"shapes":load_shapes(false),"margin":.0001,"error":"Pack body hits {collider}"},
 		{"shapes_at":func(frame: Transform3D,_p: float)->Array:return crane.rig_solids(frame),"margin":.001,"error":"Pack rig hits {collider}"}]
@@ -73,6 +79,7 @@ func run() -> void:
 	crane.config.spec.rig_min_height=min_height
 	var services=await service_self_error(pivot)
 	expect(services.is_empty(),"protected service routes clear their own rotating cover and retained front crossmember: "+services)
+	expect(crane.task=="backpack_store","the crane kept the pack's own rig for every sweep: "+crane.task)
 	var passed=checks.all(func(check):return check.passed)
 	write_evidence("res://verification/backpack-preflight.json",{"scope":"actual source and full-rig preflight against existing route; staged torso; no installation gameplay or access acceptance","checks":checks})
 	print("BACKPACK_PREFLIGHT ","PASS " if passed else "FAIL ",checks.size()," checks")

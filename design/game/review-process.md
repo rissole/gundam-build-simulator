@@ -15,9 +15,13 @@ foot STEP 3 shipped with nothing lit). The rules are section 1 of [the reviewer'
 fetch glows, where it goes glows and turns green, the control glows and shows its target, through every state of the step. The review
 includes the table of objectives; a missing cue is must-fix, always. No table, no verdict.
 
-`run_review.py`'s page rule only reads the data: it passed foot STEP 3 because the command existed, though no control or place lit for it. It
-is no proof of a cue. The check that walks every page and asks the live guidance what is lit is being built (packet F10); until it is on main,
-probe each step.
+The proof is the cue walk: a routine case per stage (`cue_<stage>`) goes through every page in the manual's order and fails when nothing is
+lit, the lit thing can't be reached or refuses, or a save loaded there lights something else ([how it works](../../game/workshop/tests/TESTING.md#cue-walks)).
+`run_review.py` runs the walks of the changed pages, lists each page with its walk's result, and names an affected stage's walks it left to
+GitHub: read those there. "NO WALK" beside a page is must-fix. The page rule in part (a) only reads the data and proves no cue.
+
+The walk doesn't judge whether the cue is easy to see, and it skips the free flight of a ridden crane trip: a new or moved trip also needs a
+`crane_ride_*` case that flies it.
 
 ## Pictures for anything that changes how the game looks
 

@@ -77,11 +77,36 @@ without Godot (the routine `test_review_rules` runs the same rules against
 generators the diff touches; (b) the routine cases whose res://, class_name or
 import closure, or staged-save fixture, reads a changed file, through
 `run_regressions.py --only` (a test-kit `load()` inside one function, such as
-the harness's workshop boot, counts only for suites that call it); (c)
+the harness's workshop boot, counts only for suites that call it), at most 15
+Godot cases without `--broad`, plus the walks of every changed page, which the
+cap never drops: the summary lists each page with its walk's result, and names
+the affected stages' walks that were not run; (c)
 `tools/geometry_review.py` per affected stage ("Geometry review (tier 2)" below); (d) a
 list, never run, of one targeted real-input check per changed page or machine.
 Shared player-text extraction lives in `tools/player_text.py`
 (`test_player_text_axes` uses it too).
+
+## Cue walks
+
+`cue_<stage>` cases walk a stage's manual pages from its staged save, with the
+live guidance (`tests/kit/manual_walk.gd`, `tests/kit/cue_walk.gd`), and print a
+`CUE` line an objective. A fault: nothing lit, a lit control or place no stand
+reaches and sees, a press refused where the player stands, a page never reached,
+or another cue after a save and load. A page whose parts can be taken in another
+order is tried that way too. `CUE_WALKS` in `tools/test_inventory.py` maps each
+case to `stage[:from:to]`, counted in the manual's order; split a stage when its
+walk nears 180 s on GitHub. `runner_contracts` fails if a stage has no walk.
+
+```sh
+./play.command --headless --fixed-fps 60 --script tests/kit/cue_walk_run.gd -- --walk=left_leg_build:13:24
+```
+
+- The open flight of a ridden crane trip is skipped (its boarding, glides and
+  magnets are real): the `crane_ride_*` cases fly the trips.
+- Moving the crane needs three physics ticks before anything sweeps against it.
+- Teleporting the player with a two-hand part strands the part.
+- A place refused from every stand: print the stand's id and position first. It
+  may be in a room the player can't enter.
 
 ## Staged-save fixtures
 
@@ -129,9 +154,10 @@ checks. Don't treat them as regressions:
 - **Crane can't rise at the 20.6 m walkway (real game bug):** stage preparation for
   `head_sensors` stops with "service_crane up: Motion did not settle … wing left
   20.6 floorSolid", so `--stage=complete`, `stage_sequence_test` and
-  `save_roundtrip_stages_test` fail. `core_delivery_test`, `backpack_delivery_test`
-  and `backpack_preflight_test` fail on the related "Open the upper gantry" resume
-  and "Pack rig hits RopeGate" route checks.
+  `save_roundtrip_stages_test` fail. `core_delivery_test` and `backpack_delivery_test`
+  fail on the related "Open the upper gantry" resume. (`backpack_preflight_test`
+  passes since 2026-12-26: it left the upper gantry shut, and swept another
+  build's rig once the idle crane had moved on to its next trip.)
 - **Stale manual expectations:** `pauldron_delivery_test` and `head_crane_test`
   expect page/supply lists from before the 2026-10-25 manual redesign.
 
