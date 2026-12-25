@@ -102,7 +102,7 @@ Grain also drives Bump height with distance .0011 m and strength .22 (.025 for C
 
 ### Glass, leather and motor green
 
-[The sheet](output/finishes-chest.jpg), by [src/finishes.py](src/finishes.py). `material(name)` in [src/skin.py](src/skin.py) makes all four; [the chest's part numbers](../../design/visual-design/chest-finishes.md) say what wears which.
+[The sheet](output/finishes-chest.jpg), by [src/finishes.py](src/finishes.py), in the boards' light with their front fill and one more strip, for the glass to mirror. `material(name)` in [src/skin.py](src/skin.py) makes all four; [the chest's part numbers](../../design/visual-design/chest-finishes.md) say what wears which.
 
 - **K.Glass** is see-through, so each one is drawn on top of all that lies behind it. Use it for a few small whole parts with something solid behind them. Never paint it on some faces of a closed part: back faces aren't drawn, so you'd look right through the part.
 - **K.BlueGlass** is dark display glass and **not** see-through. The cockpit's panes fill most of the pilot's view, where see-through glass would shade every pixel twice. A lit picture goes on the pane itself: behind 80% dark glass only a fifth of its light would come through. It has no dust or grain, in the game by a plain picture in place of surface.png.
