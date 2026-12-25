@@ -59,7 +59,7 @@ func lay_part(at: Vector3) -> WorkshopPart:
 		var part: WorkshopPart = game.loose[uid]
 		var box: AABB = SolidHandling.bounds(part)
 		if box.size.y > .02 and box.size.y < .055 and maxf(box.size.x,box.size.z) < .35:
-			game.model.items[uid].location = "loose"
+			game.model.set_item_location(uid,"loose")
 			part.global_position = at-box.get_center()+Vector3.UP*(box.size.y/2+.003)
 			game.model.changed.emit()
 			return part
