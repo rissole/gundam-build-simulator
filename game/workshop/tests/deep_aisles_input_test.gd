@@ -1,12 +1,13 @@
 extends "res://tests/kit/stage_section.gd"
-## The parts hall's deep aisles on foot (F6b): from the hall's front through
-## each opening, a two-handed part taken from its new place, carried on to the
-## end wall, turned round there and carried back out, with the walls, the
-## shelving and the carried part all solid; and nothing leaves the new rooms.
+## The parts hall's deep aisles on foot (F6b): in through each opening, a
+## two-handed part taken from its new place, carried on to the end wall, turned
+## round there and carried back out, with the walls, the shelving and the carried
+## part all solid; and nothing leaves the new rooms. The longest part goes all the
+## way from and to the hall's front, the others only through the opening.
 ## The part must stay in the hands the whole way: one that catches on a header
 ## falls behind its carry target, then jumps back to it. LG-512 is the longest
 ## hand part, carried upright.
-const TRIPS := {"foot_1":"FA-105","limbs_torso":"LG-512"}
+const TRIPS := {"foot_1":"FA-105","hip_1":"PV-102-R","limbs_torso":"LG-512"}
 const LONGEST := "LG-512"
 ## Eyes on the sign over the way out, radians up.
 const UP := .4
@@ -85,7 +86,7 @@ func carry(family: String, way: String, point: Vector3, up: float) -> void:
 
 func trip(hall: Dictionary, room: Dictionary, family: String) -> void:
 	var x: float=(room.x0+room.x1)/2
-	var front:=Vector3(x,.01,hall.hall.z1+.9);var end:=Vector3(x,.01,room.z0+hall.columns[0].x1-hall.columns[0].x0+1.8)
+	var front:=Vector3(x,.01,hall.hall.z1+.9 if family==LONGEST else room.z1+2.0);var end:=Vector3(x,.01,room.z0+hall.columns[0].x1-hall.columns[0].x0+1.8)
 	var kind: String=game.storage.by_family[family]
 	var bin: Node3D=game.bins[kind];var point: Vector3=bin.global_transform*Vector3(0,.13,.27)
 	expect(point.z<room.z1 and point.z>room.z0,family+" has its place in the new half")
@@ -97,13 +98,13 @@ func trip(hall: Dictionary, room: Dictionary, family: String) -> void:
 	expect(held(kind) and game.model.count_at(kind,"bin")==stocked-1,"E takes "+family+" from its shelf: "+str(game.target))
 	if game.model.held_item().is_empty():return
 	await carry(family,"on to the end wall",end,0.0)
-	await carry(family,"back out to the hall's front",front,UP)
+	await carry(family,"back out",front,UP)
 	if family==LONGEST:
 		await carry(family,"in again from the front",Vector3(x,0,room.z1-1.5),UP)
 		await carry(family,"out again, looking level",front,0.0)
 	expect(held(kind),family+" is still in the hands")
 	driver.tap(KEY_Q);await frames(4)
-	expect(game.model.held_item().is_empty(),"Q puts "+family+" down in front of the hall")
+	expect(game.model.held_item().is_empty(),"Q puts "+family+" down outside")
 	# Solid all round: walking on at the end wall and at each side leaves the player inside.
 	for way in [Vector3.FORWARD,Vector3.LEFT,Vector3.RIGHT]:
 		driver.stage_pose("at the end of "+room.aisle,end);driver.look(game.camera.global_position+way*5)

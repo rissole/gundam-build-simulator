@@ -24,18 +24,18 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
 | [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | on main (batch 6). Left: 0.25 m in `shoulder-and-upper-arm.md` 338, 694-695 and `workshop-reorganise-plan.md` 95 | `33871ddd` | |
 | [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 2 reviewed: machines accept with fixes (beds stand on the leg members' places), storage once more. Round 3 written ([W1c](W1c.md)), waits for BP3's lists | on `swarm/W1` | BP3 |
-| [W2](W2.md) aisle 3 deep, with a shared hardware bank | Workshop | running | | |
+| [W2](W2.md) aisle 3 deep, with a shared hardware bank | Workshop | slice 1 on main, stage check green (run 51703476785). `robot_workshop_test`, `pitch_build_test` and `pockets_workshop_test` were edited but not run | `6596f883` | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
 | [P3](P3.md) core with a hinged pressure door | Build Sequence, Modelling | on main | `224e0c83` | |
 | [P4](P4.md) the core from single pieces: latch, heart, coils | Build Sequence, with builders | on main: 770 pieces, 154 part numbers, 87 pages; reviewer "Merge", "Launch all nine". User, 2026-12-25: "Core springs A", the latch's springs stay in sight | `224e0c83` | |
-| M2 the core's nine models | **Astra**, Modelling accepts | 02-core-rig and 04-heart made, being checked; 08-heart-works, 01-door running, then 03-latch | `swarm/M2` | |
+| M2 the core's nine models | **Astra**, Modelling accepts | 02, 04-heart, 08-heart-works accepted; door, latch, coil too; shell, nose catches, ring made, being accepted. K1, the knee cylinder's inner parts, made and accepted (`swarm/K1`, goes in with L4) | `swarm/M2` | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
 | T2 the rear-up trip tests in half the time | Integration | on main (80 s and 61 s on GitHub) | `9e9f8582` | |
 | T3 `stage_fixtures` (145 to 167 s) and `leg_turnover_input_test` (129 s) near the 180 s limit | Integration | not started; keep one case working the strokes at real speed | | T2 |
 | F7 working out the aim costs about 14 to 16 ms a frame on the walkway deck beside the leg (busy Mac), nearly a whole 60 FPS frame | Integration | not started; measure on a quiet Mac first | | F6b |
-| [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | slice 1 (four brackets, 36 pieces, by hand) on main, stage check green (run 51694588651). Slice 2 (bench cylinders) running on the same branch | `bd8af581` | |
+| [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | slice 1 (four brackets, 36 pieces, by hand) on main, stage check green (run 51694588651). Slices 2 and 3 (bench cylinders, 49 pieces each, then pinned in) running together on the same branch | `bd8af581` | |
 | L5–L9 | Integration | waiting | | L4, then the plan's order |
 
 ## Slots on this Mac
@@ -132,3 +132,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 **Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
 than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
 recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
+
+## Before swarm/M2 reaches GitHub
+Its history holds `.blend` files with the maker's folder path inside. Never push that branch. Clean every `.blend` with
+`models/tools/blend_clean.py`, then bring the final files to main as one squashed commit (`git merge --squash`).
+Nineteen older `.blend` files on main carry the same path; cleaning them, and whether to rewrite history, is the user's call.

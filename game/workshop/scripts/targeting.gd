@@ -65,7 +65,7 @@ func update_target() -> void:
 				candidates.append({"type":"mount","owner":owner,"build":held,"mount":sid,"point":game.mount_point(sid,owner,held),"radius":0.30})
 
 	for kind in game.bins:
-		var point: Vector3 = game.bins[kind].global_transform*Vector3(0,_bin_height(game.bins[kind]),0.27)
+		var point: Vector3 = _bin_point(game.bins[kind])
 		if game.camera.global_position.distance_squared_to(point) <= game.SNAP_DISCOVERY_RANGE*game.SNAP_DISCOVERY_RANGE:
 			candidates.append({"type":"bin","kind":kind,"point":point,"radius":0.35})
 	for uid in game.loose:
@@ -97,6 +97,7 @@ func update_target() -> void:
 			if game.camera.global_position.distance_to(candidate.point) > game.SNAP_DISCOVERY_RANGE:continue
 			score = aim_score(candidate.point,candidate.radius)
 			if score == INF and candidate.type == "component":score = aim_score(candidate.point,candidate.radius+minf(0.02,candidate.radius*0.25))
+			if candidate.type == "bin" and score != INF and _drawer_hidden(game.bins[candidate.kind],candidate.point):continue
 		var connection = candidate.type in ["component","mount"]
 		var connection_visible = true
 		if candidate.type == "component" and score != INF:
@@ -147,6 +148,7 @@ func update_target() -> void:
 			if control_aimed and candidate.type == "component" and not snap_candidate_valid(candidate,_valid_memo):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
+		if candidate.type == "bin" and game.bins[candidate.kind].has_meta("front") and _control_before(scored,candidate.point):continue
 		# Connection feedback and whole-assembly pickup describe the same object.
 		# With a part selected, a nearby connection owns that object's focus instead
 		# of trading places with its center as the geometric scores fluctuate.
@@ -202,6 +204,37 @@ static func connection_rank(aimed: bool, ready: bool, cued: bool, meant: bool) -
 	if aimed and cued:return 1
 	if meant:return 2
 	return 3 if aimed else 4
+
+## Where a bin is aimed at. A hardware bank's drawer: wherever on its own front the
+## player looks, since the next one's middle can be nearer than a board's height.
+func _bin_point(bin: Node3D) -> Vector3:
+	if not bin.has_meta("front"):return bin.global_transform*Vector3(0,_bin_height(bin),0.27)
+	var half: Vector2 = bin.get_meta("front")/2
+	var to_bin: Transform3D = bin.global_transform.affine_inverse()
+	var eye: Vector3 = to_bin*game.camera.global_position
+	var way: Vector3 = to_bin.basis*-game.camera.global_basis.z
+	var at := Vector3(0,0,.27)
+	if way.z < -.01 and eye.z > .27:
+		at = eye+way*(.27-eye.z)/way.z
+		at = Vector3(clampf(at.x,-half.x,half.x),clampf(at.y,-half.y,half.y),.27)
+	return bin.global_transform*at
+
+## Whether something stands before a hardware bank's drawer, or before the spot on
+## the bank the player looks at. A drawer is aimed at exactly, so one behind or
+## beside a build would outrank the build the player means.
+func _drawer_hidden(bin: Node3D, point: Vector3) -> bool:
+	if not bin.has_meta("front"):return false
+	if not can_see(point,[bin]):return true
+	var gaze: Variant = Plane(bin.global_basis.z,point).intersects_ray(game.camera.global_position,-game.camera.global_basis.z)
+	return gaze != null and not can_see(gaze,[bin])
+
+## Whether a control aimed at stands nearer than a bank's drawer: the drawer, aimed
+## at exactly, would otherwise take every look past the control's middle.
+func _control_before(scored: Array[Dictionary], point: Vector3) -> bool:
+	var eye: Vector3 = game.camera.global_position
+	return scored.any(func(entry):
+		var control: Dictionary = entry.candidate
+		return control.type == "equipment" and eye.distance_to(control.point) < eye.distance_to(point) and can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false)))
 
 ## How high up a bin is aimed at: its board, or on a rack whose part stands on
 ## the floor deck, wherever along the part the player looks.

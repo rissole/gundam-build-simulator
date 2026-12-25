@@ -142,7 +142,7 @@ func pages_by_input(cue: Node3D, build: String) -> void:
 		var bin: Node3D=game.bins.get(kind)
 		expect(bin!=null,build+" "+sid+": the "+kind+" bin stands on the kit cart")
 		if bin==null:return
-		var front: Vector3=bin.global_transform*Vector3(0,.13,.27)
+		var front: Vector3=game.storage.aim_point(bin)
 		var feet: Vector3=front+bin.global_basis.z*1.25;feet.y=.025
 		await driver.stage_aim("at the "+kind+" bin on the cylinder kit cart",front,feet)
 		driver.tap(KEY_E)
