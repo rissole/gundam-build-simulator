@@ -25,6 +25,7 @@ Use the cue check named in `design/game/review-process.md`; if it can't reach a 
 
 ## 2. Then the rest
 
+- **Look, with pictures of the running game** (user, 2026-12-25: drawers, signs and crane console "still look ugly", the hall "doesn't look much like the approved look"). Anything that changes how something looks is judged from pictures of the running game beside the approved ones named in `design/game/handoff/swarm/V0-look.md`, never from code, numbers or the author's words. No pictures: say "look not reviewed" and don't write "merge". Floating lettering, bare boxes, flat colours, the default font and things standing loose are must-fix.
 - Bolts that can't be seen or reached, parts that cross in any machine state, tests loosened to pass, refusals that send the player to something itself refused, the same control in neighbouring steps, and changes to accepted controls (foot, leg and hip rigs, gantry; later sections' rigs are open to redesign).
 - Detail: pieces bundled, trimmed or arriving ready-made without a stated reason (`design/game/build-detail.md`).
 - Design and model packets: do the same from the plan. Which step has no obvious target, which control repeats, which part can't get in?
