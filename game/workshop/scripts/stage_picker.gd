@@ -6,6 +6,9 @@ extends Control
 const Stages = preload("res://scripts/build_stages.gd")
 const Diagram = preload("res://scripts/stage_diagram.gd")
 const Save = preload("res://scripts/workshop_save.gd")
+const Style = preload("res://scripts/screen_style.gd")
+## Wide enough for the longest stage title beside its number and "current".
+const LIST_WIDTH = 392.0
 var hud: CanvasLayer
 ## Opened on load (Esc plays what is loaded) rather than from the pause menu (Esc goes back).
 var on_launch: bool = false
@@ -38,7 +41,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim = ColorRect.new()
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.02,0.05,0.08,0.78)
+	dim.color = Style.colour("shade")
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
 	var center = CenterContainer.new()
@@ -46,7 +49,7 @@ func _ready() -> void:
 	add_child(center)
 	var card = PanelContainer.new()
 	card.custom_minimum_size = Vector2(1120,690)
-	card.add_theme_stylebox_override("panel",hud.style(Color("101b23"),Color("a6bac344"),22))
+	card.theme_type_variation = &"CardPanel"
 	center.add_child(card)
 	var layout = VBoxContainer.new()
 	layout.add_theme_constant_override("separation",16)
@@ -54,14 +57,14 @@ func _ready() -> void:
 	var heading = VBoxContainer.new()
 	heading.add_theme_constant_override("separation",4)
 	layout.add_child(heading)
-	heading_title = hud.label("",27)
+	heading_title = hud.label("",&"Title")
 	heading.add_child(heading_title)
 	var split = HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation",18)
 	layout.add_child(split)
 	list_scroll = ScrollContainer.new()
-	list_scroll.custom_minimum_size.x = 330
+	list_scroll.custom_minimum_size.x = LIST_WIDTH
 	list_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	split.add_child(list_scroll)
@@ -70,7 +73,7 @@ func _ready() -> void:
 	list.add_theme_constant_override("separation",2)
 	list_scroll.add_child(list)
 	var divider = ColorRect.new()
-	divider.color = Color("a6bac333")
+	divider.color = Style.colour("border")
 	divider.custom_minimum_size = Vector2(1,0)
 	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	split.add_child(divider)
@@ -78,9 +81,9 @@ func _ready() -> void:
 	var footer = HBoxContainer.new()
 	footer.alignment = BoxContainer.ALIGNMENT_CENTER
 	footer.add_theme_constant_override("separation",18)
-	footer.add_child(hud.hint_row(["↑","↓"],"Choose",12))
-	footer.add_child(hud.hint_row(["Enter"],"Start",12))
-	escape_hint = hud.hint_row(["Esc"],"Back",12)
+	footer.add_child(hud.hint_row(["↑","↓"],"Choose"))
+	footer.add_child(hud.hint_row(["Enter"],"Start"))
+	escape_hint = hud.hint_row(["Esc"],"Back")
 	footer.add_child(escape_hint)
 	layout.add_child(footer)
 	focus_mode = Control.FOCUS_ALL
@@ -90,10 +93,10 @@ func _make_preview() -> Control:
 	var preview = VBoxContainer.new()
 	preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview.add_theme_constant_override("separation",6)
-	preview_title = hud.label("",26)
+	preview_title = hud.label("",&"Title")
 	preview_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	preview.add_child(preview_title)
-	preview_meta = hud.label("",12,hud.tone)
+	preview_meta = hud.label("",&"Section")
 	preview.add_child(preview_meta)
 	var body = HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -103,7 +106,7 @@ func _make_preview() -> Control:
 	diagram_column.add_theme_constant_override("separation",8)
 	body.add_child(diagram_column)
 	var frame = PanelContainer.new()
-	frame.add_theme_stylebox_override("panel",hud.style(Color("0c161d"),Color("a6bac344"),12))
+	frame.theme_type_variation = &"FramePanel"
 	diagram_column.add_child(frame)
 	diagram = Diagram.new()
 	diagram.custom_minimum_size = Vector2(200,280)
@@ -118,23 +121,21 @@ func _make_preview() -> Control:
 		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		legend.add_child(swatch)
-		legend.add_child(hud.label(key[1],12,hud.muted))
+		legend.add_child(hud.label(key[1],&"Small","secondary"))
 	diagram_column.add_child(legend)
 	sections = VBoxContainer.new()
 	sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sections.add_theme_constant_override("separation",6)
 	body.add_child(sections)
 	do_text = _section("YOU'LL DO")
-	plain_text = hud.label("",15,Color("e0e7e7"))
+	plain_text = hud.label("")
 	plain_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	plain_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sections.add_child(plain_text)
 	note_row = HBoxContainer.new()
-	note_row.add_theme_constant_override("separation",6)
-	var warning = hud.label("⚠",14,Color("e8b46b"))
-	warning.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
-	note_row.add_child(warning)
-	note_label = hud.label("",13,Color("ffd2a0"))
+	note_row.add_theme_constant_override("separation",7)
+	note_row.add_child(Style.warning_sign(&"Body"))
+	note_label = hud.label("",&"Body","amber")
 	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note_row.add_child(note_label)
@@ -147,15 +148,15 @@ func _make_preview() -> Control:
 	push_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.add_child(push_right)
 	start_button = hud.button("",true)
-	start_button.custom_minimum_size.x = 230
+	start_button.custom_minimum_size.x = 260
 	start_button.pressed.connect(activate)
 	bottom.add_child(start_button)
 	return preview
 
 func _section(title: String) -> Label:
-	var heading = hud.label(title,12,hud.tone)
+	var heading = hud.label(title,&"Section")
 	sections.add_child(heading)
-	var text = hud.label("",15,Color("e0e7e7"))
+	var text = hud.label("")
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sections.add_child(text)
@@ -205,7 +206,7 @@ func select(index: int) -> void:
 	if index < 0 or index >= rows.size():return
 	selected = index
 	confirming = false
-	for i in rows.size():rows[i].panel.add_theme_stylebox_override("panel",_row_style(i == selected))
+	for i in rows.size():rows[i].panel.theme_type_variation = &"RowSelected" if i == selected else &"RowPanel"
 	list_scroll.ensure_control_visible.call_deferred(rows[selected].panel)
 	_show_preview()
 
@@ -253,7 +254,7 @@ func _build_rows() -> void:
 		_add_row("stage",str(stage.id),str(stage.title),i+1,stage.id == game.start_stage)
 
 func _add_label(text: String) -> void:
-	var label = hud.label(text,12,hud.tone)
+	var label = hud.label(text,&"Section")
 	var space = MarginContainer.new()
 	space.add_theme_constant_override("margin_top",0 if list.get_child_count() == 0 else 12)
 	space.add_theme_constant_override("margin_bottom",4)
@@ -270,14 +271,25 @@ func _add_row(kind: String, id: String, title: String, number: int, current: boo
 	line.add_theme_constant_override("separation",8)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(line)
-	var badge = hud.label("%02d"%number if number > 0 else "↺",13,hud.muted)
-	badge.custom_minimum_size.x = 24
-	line.add_child(badge)
-	var name = hud.label(title,15)
+	if number > 0:
+		var badge = hud.label("%02d"%number,&"Small","secondary")
+		badge.custom_minimum_size.x = 24
+		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		line.add_child(badge)
+	else:
+		var saved = CenterContainer.new()
+		saved.custom_minimum_size.x = 24
+		saved.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		saved.add_child(Style.icon_rect("refresh",15,"secondary"))
+		line.add_child(saved)
+	var name = hud.label(title)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	line.add_child(name)
-	if current:line.add_child(hud.label("current",12,hud.tone))
+	if current:
+		var here = hud.label("current",&"Small","amber")
+		here.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		line.add_child(here)
 	var index: int = rows.size()
 	rows.append({"kind":kind,"id":id,"title":title,"panel":row})
 	row.gui_input.connect(_row_input.bind(index))
@@ -288,13 +300,6 @@ func _row_input(event: InputEvent, index: int) -> void:
 	rows[index].panel.accept_event()
 	if index != selected:select(index)
 	if event.double_click:activate()
-
-func _row_style(chosen: bool) -> StyleBoxFlat:
-	var box: StyleBoxFlat = hud.style(Color("1b343c") if chosen else Color("101b2300"),hud.tone if chosen else Color("a6bac300"),8)
-	if chosen:
-		box.set_border_width_all(0)
-		box.border_width_left = 3
-	return box
 
 func _show_preview() -> void:
 	var row: Dictionary = rows[selected]
@@ -309,14 +314,14 @@ func _show_preview() -> void:
 			var number: int = Stages.ALL.find(row.id)+1
 			preview_meta.text = "STAGE %d OF %d · %s"%[number,Stages.ALL.size(),Stages.group_title(stage.group).to_upper()]
 			do_text.text = stage.you_do
-			start_button.text = "Start here    →"
+			start_button.text = "Start here"
 		"loaded":
 			preview_meta.text = "YOUR SAVED BUILD" if game.restored_save else "FROM THE BEGINNING"
 			if saving and not Save.notice.is_empty():plain = Save.notice
-			start_button.text = ("Continue" if game.restored_save else "Start building")+"    →"
+			start_button.text = "Continue" if game.restored_save else "Start building"
 		"saved":
 			preview_meta.text = "YOUR SAVED BUILD"
-			start_button.text = "Load saved workshop    →"
+			start_button.text = "Load saved workshop"
 	var fresh: bool = row.kind == "loaded" and not game.restored_save
 	diagram_column.visible = row.kind == "stage" or fresh
 	diagram.show_stage(row.id if row.kind == "stage" else Stages.ALL[0])
@@ -328,3 +333,5 @@ func _show_preview() -> void:
 	if confirming:
 		note_label.text = "Unsaved changes will be lost."
 		start_button.text = "Discard changes and "+("start here" if row.kind == "stage" else "load")
+	# The arrow goes on; a start that discards asks without one.
+	hud.forward(start_button,not confirming)

@@ -4,7 +4,7 @@ extends "res://tests/kit/rig_input_section.gd"
 ## still selected, the H-24060 holes said "Roll the foot onto its side." Aim and
 ## click say which part to pick, its card is marked, and the cradle's refusals
 ## name what can be done now and light the control they name.
-const Marker = preload("res://scripts/manual_cue_marker.gd")
+const Style = preload("res://scripts/screen_style.gd")
 var jig: Node
 
 func shown() -> String:return game.hud.target_label.text if game.hud.target_panel.visible else ""
@@ -14,7 +14,7 @@ func card(kind: String) -> StyleBoxFlat:
 		if slot.kind==kind:return slot.card.get_theme_stylebox("panel")
 	return null
 func pointed(kind: String) -> bool:return game.hud.action_slots.any(func(slot):return slot.kind==kind and slot.pointer.visible)
-func marked(kind: String) -> bool:return card(kind).border_color.is_equal_approx(Marker.AMBER) and pointed(kind)
+func marked(kind: String) -> bool:return card(kind).border_color.is_equal_approx(Style.colour("amber")) and pointed(kind)
 
 ## Every clear place around a connection from which it is seen within reach
 ## (`hidden`: seen or not).

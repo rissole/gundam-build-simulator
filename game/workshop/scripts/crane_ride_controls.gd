@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Style = preload("res://scripts/screen_style.gd")
 ## Riding the crane hook: W/S/A/D move the bridge and trolley relative to where
 ## the rider looks, Space/C raise and lower and the mouse looks freely. A drive
 ## mode: aim, prompts and manual cues stay live, and E operates the aimed
@@ -18,9 +19,13 @@ func setup(controller: Node3D) -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	panel.offset_left = -270;panel.offset_right = 270;panel.offset_top = -76;panel.offset_bottom = -24
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	reason = Label.new();panel.add_child(reason);reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var row = HBoxContainer.new();panel.add_child(row);row.add_theme_constant_override("separation",8)
+	row.add_child(Style.warning_sign(&"Body"))
+	reason = Label.new();row.add_child(reason);reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	reason.add_theme_font_size_override("font_size",18)
+	reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reason.add_theme_color_override("font_color",Style.colour("amber"))
 	panel.hide()
 
 func open() -> String:

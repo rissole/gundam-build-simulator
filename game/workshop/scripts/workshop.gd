@@ -147,17 +147,7 @@ func _update_render_scale() -> void:
 	var display_scale := DisplayServer.screen_get_scale(window.current_screen)
 	window.scaling_3d_scale = 1.0 / maxf(display_scale, 1.0)
 
-## Browsers offer no system font fallback, so the default font's missing arrows
-## and symbols (↑ → ✓ ↻ ⚠ ▸) would render as boxes. Desktop keeps its system fonts.
-func _add_web_glyph_fallback() -> void:
-	if not OS.has_feature("web"):return
-	var base: Font = ThemeDB.fallback_font
-	var fallbacks: Array[Font] = base.fallbacks
-	fallbacks.append(load("res://assets/fonts/DejaVuSansMono.woff2"))
-	base.fallbacks = fallbacks
-
 func _ready() -> void:
-	_add_web_glyph_fallback()
 	_update_render_scale()
 	get_window().dpi_changed.connect(_update_render_scale)
 	# Player launches show a loading bar and yield a frame per step; automated

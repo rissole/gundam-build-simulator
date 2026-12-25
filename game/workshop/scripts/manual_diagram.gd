@@ -1,4 +1,5 @@
 extends TextureRect
+const Style = preload("res://scripts/screen_style.gd")
 ## Reusable instruction view: geometry and poses come from authored slots.
 ## The step's parts keep their own materials so a drawing matches the shelf;
 ## every other part is faint translucent context. Neutral white light and a grey
@@ -124,14 +125,11 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 			var column = VBoxContainer.new()
 			column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			panels.add_child(column)
-			var label = Label.new()
-			label.text = view.title
-			label.add_theme_font_size_override("font_size",12)
-			label.add_theme_color_override("font_color",Color("e0e7e7"))
-			label.add_theme_color_override("font_shadow_color",Color("050b10b3"))
-			label.add_theme_constant_override("shadow_offset_y",1)
+			# A figure's title may write an arrow ("FA-514-A → FA-513-A"): drawn.
+			var label = Style.rich(&"SmallRich")
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			column.add_child(label)
+			Style.write(label,str(view.title))
 			var panel = get_script().new()
 			panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			column.add_child(panel)

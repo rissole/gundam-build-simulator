@@ -42,7 +42,7 @@ func platform() -> void:
 	expect(cart.drive_controls.is_open,"E at Operate takes the mobile platform: "+game.hud.target_label.text)
 	var from: Vector3=cart.global_position
 	await hold_until(KEY_W,func():return not cart.blocked_reason.is_empty())
-	expect(cart.blocked_reason==CLEAR and cart.drive_controls.hint.text.begins_with(CLEAR) and cart.global_position.distance_to(from)>.5 and untouched(ahead),"the mobile platform stops short of it after %.2f m: %s"%[cart.global_position.distance_to(from),cart.blocked_reason])
+	expect(cart.blocked_reason==CLEAR and cart.drive_controls.reason.text==CLEAR and cart.drive_controls.reason_row.visible and cart.global_position.distance_to(from)>.5 and untouched(ahead),"the mobile platform stops short of it after %.2f m: %s"%[cart.global_position.distance_to(from),cart.blocked_reason])
 	await frames(20)
 	expect(untouched(ahead),"and held on, it still doesn't touch it")
 	await park(ahead+Vector3(-3.5,0,0))

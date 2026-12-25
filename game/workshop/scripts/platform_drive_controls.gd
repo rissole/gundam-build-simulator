@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Style = preload("res://scripts/screen_style.gd")
 ## One onboard operating mode: vehicle steering, free look and held height keys.
 ## A drive mode like the crane ride: aim, prompts and cues stay live and E
 ## operates an aimed control; E at nothing usable, E at Operate, Q or Esc leaves.
@@ -7,7 +8,10 @@ var platform: Node3D
 var world_interactive := true
 var is_open = false
 var panel: PanelContainer
-var hint: Label
+## The keys, their arrows drawn; above them `reason` while the platform waits.
+var hint: RichTextLabel
+var reason: Label
+var reason_row: HBoxContainer
 
 func setup(controller: Node3D) -> void:
 	platform = controller;layer = 40
@@ -15,8 +19,16 @@ func setup(controller: Node3D) -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	panel.offset_left = -270;panel.offset_right = 270;panel.offset_top = -100;panel.offset_bottom = -24
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint = Label.new();panel.add_child(hint);hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size",18)
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var column = VBoxContainer.new();panel.add_child(column);column.add_theme_constant_override("separation",6)
+	reason_row = HBoxContainer.new();column.add_child(reason_row);reason_row.add_theme_constant_override("separation",8)
+	reason_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	reason_row.add_child(Style.warning_sign(&"Body"))
+	reason = Label.new();reason_row.add_child(reason)
+	reason.add_theme_color_override("font_color",Style.colour("amber"))
+	reason_row.hide()
+	hint = Style.rich();column.add_child(hint);hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.hide()
 
 func open() -> String:
@@ -54,8 +66,11 @@ func physics(delta: float) -> void:
 	_refresh()
 
 func _refresh() -> void:
-	hint.text = "W/S drive · A/D steer · Space ↑ · C ↓\nMouse to look · Release keys to brake · E leave"
-	if not platform.blocked_reason.is_empty():hint.text = platform.blocked_reason+"\nW/S drive · A/D steer · Space ↑ · C ↓ · E leave"
+	var keys := "W/S drive · A/D steer · Space ↑ · C ↓\nMouse to look · Release keys to brake · E leave"
+	if not platform.blocked_reason.is_empty():keys = "W/S drive · A/D steer · Space ↑ · C ↓ · E leave"
+	Style.write(hint,keys)
+	reason.text = platform.blocked_reason
+	reason_row.visible = not reason.text.is_empty()
 
 func handle_modal_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:

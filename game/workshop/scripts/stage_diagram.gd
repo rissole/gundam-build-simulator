@@ -2,6 +2,7 @@ extends Control
 ## Stage picker preview: a schematic front view of the robot. Modules finished by
 ## earlier stages are filled, this stage's are highlighted and later ones are outlines.
 const Stages = preload("res://scripts/build_stages.gd")
+const Style = preload("res://scripts/screen_style.gd")
 ## Robot's own sides: its left is on the viewer's right. Rects in a 100 × 140 frame
 ## (L/R labels sit under the feet), drawn in this order: the backpack first, so it
 ## peeks out behind the shoulders.
@@ -21,9 +22,10 @@ const SHAPES = [
 	["left_foot",Rect2(51,117,16,10)],
 ]
 const FRAME = Vector2(100,140)
-const DONE = Color("80dfbd")
-const ACTIVE = Color("e8b46b")
-const LATER = Color("a6bac3")
+## Done (green), this stage (amber: the thing to do) and later (outlines).
+static var DONE: Color = Style.colour("ready")
+static var ACTIVE: Color = Style.colour("amber")
+static var LATER: Color = Style.colour("dim")
 ## Module id → "done", "active" or "later".
 var states: Dictionary = {}
 
@@ -53,12 +55,13 @@ func _draw() -> void:
 		var rect: Rect2 = shape[1]
 		var area := Rect2(origin+rect.position*scale_by,rect.size*scale_by)
 		draw_style_box(_box(str(states.get(shape[0],"later"))),area)
-	var font: Font = get_theme_default_font()
+	var font: Font = Style.font(&"Small")
+	var px: int = Style.font_size(&"Small")
 	for side in [["R",Rect2(33,117,16,10)],["L",Rect2(51,117,16,10)]]:
 		var under: Rect2 = side[1]
-		var width: float = font.get_string_size(side[0],HORIZONTAL_ALIGNMENT_LEFT,-1,11).x
-		var at: Vector2 = origin+Vector2(under.get_center().x,under.end.y)*scale_by+Vector2(-width*0.5,13)
-		draw_string(font,at,side[0],HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color(LATER,0.8))
+		var width: float = font.get_string_size(side[0],HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+		var at: Vector2 = origin+Vector2(under.get_center().x,under.end.y)*scale_by+Vector2(-width*0.5,15)
+		draw_string(font,at,side[0],HORIZONTAL_ALIGNMENT_LEFT,-1,px,Style.colour("secondary"))
 
 func _box(state: String) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()

@@ -6,8 +6,8 @@ extends RefCounted
 ## the download and engine start; elsewhere the bar is drawn here.
 ## Steps yield one frame each so the bar can redraw: never used by automated runs.
 
+const Style = preload("res://scripts/screen_style.gd")
 const TIMES_PATH = "user://loading-times.json"
-const BACKGROUND = Color(0.10,0.13,0.16)
 ## The logo without its wedge; the wedge is drawn here as the bar.
 const LOGO = "res://assets/branding/mecha-war-corp-base.svg"
 const LOGO_SIZE = Vector2(1358,360)
@@ -112,7 +112,7 @@ func _make_layer() -> void:
 	layer.layer = 129
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	var cover = ColorRect.new()
-	cover.color = BACKGROUND
+	cover.color = Color(Style.colour("panel"),1.0)
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	cover.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.add_child(cover)
@@ -159,8 +159,7 @@ func _make_layer() -> void:
 	var quote = Label.new()
 	quote.text = QUOTE
 	quote.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	quote.add_theme_font_size_override("font_size",17)
-	quote.add_theme_color_override("font_color",Color("8a9a9b"))
+	quote.add_theme_color_override("font_color",Style.colour("secondary"))
 	column.add_child(quote)
 	game.add_child(layer)
 

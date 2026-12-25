@@ -4,6 +4,7 @@ const Diagram = preload("res://scripts/manual_diagram.gd")
 ## Pixels between a story page's paragraphs (15 px text: about 0.9 of a line).
 const STORY_GAP = 16
 const Objectives = preload("res://scripts/manual_objectives.gd")
+const Style = preload("res://scripts/screen_style.gd")
 var hud: CanvasLayer
 var card: PanelContainer
 var chapters_scroll: ScrollContainer
@@ -25,8 +26,6 @@ var _visible: Array = []
 var _selected: Dictionary = {}
 var _selected_panel: Control
 var _restore_scroll: int = 0
-var _lock_texture: Texture2D
-var _italic: Font
 
 func _init(owner_hud: CanvasLayer) -> void:
 	hud = owner_hud
@@ -36,7 +35,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim = ColorRect.new()
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.02,0.05,0.08,0.72)
+	dim.color = Style.colour("shade")
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
 	var margin = MarginContainer.new()
@@ -46,7 +45,7 @@ func _ready() -> void:
 	card = PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel",hud.style(Color("101b23"),Color("a6bac344"),20))
+	card.theme_type_variation = &"CardPanel"
 	margin.add_child(card)
 	var layout = VBoxContainer.new()
 	layout.add_theme_constant_override("separation",14)
@@ -56,7 +55,7 @@ func _ready() -> void:
 	var heading = HBoxContainer.new()
 	heading.add_theme_constant_override("separation",12)
 	layout.add_child(heading)
-	var title = hud.label("Manual",27)
+	var title = hud.label("Manual",&"Title")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
 	var close_button = hud.shortcut_button("Close","Esc")
@@ -75,7 +74,7 @@ func _ready() -> void:
 	navigation.size_flags_stretch_ratio = 2.0
 	navigation.add_theme_constant_override("separation",8)
 	split.add_child(navigation)
-	navigation.add_child(hud.label("CHAPTERS",12,hud.tone))
+	navigation.add_child(hud.label("CHAPTERS",&"Section"))
 	chapters_scroll = ScrollContainer.new()
 	chapters_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	chapters_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -86,7 +85,7 @@ func _ready() -> void:
 	chapter_list.add_theme_constant_override("separation",4)
 	chapters_scroll.add_child(chapter_list)
 	var divider = ColorRect.new()
-	divider.color = Color("a6bac333")
+	divider.color = Style.colour("border")
 	divider.custom_minimum_size = Vector2(1,0)
 	divider.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -97,16 +96,14 @@ func _ready() -> void:
 	detail.size_flags_stretch_ratio = 3.0
 	detail.add_theme_constant_override("separation",8)
 	split.add_child(detail)
-	detail_title = hud.label("",26)
+	detail_title = hud.label("",&"Title")
 	detail_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(detail_title)
-	detail_goal = hud.label("",15,hud.muted)
+	# The goal is set apart from the rows by its secondary colour.
+	detail_goal = hud.label("",&"Body","secondary")
 	detail_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_italic = SystemFont.new()
-	_italic.font_italic = true
-	detail_goal.add_theme_font_override("font",_italic)
 	detail.add_child(detail_goal)
-	detail_heading = hud.label("",12,hud.tone)
+	detail_heading = hud.label("",&"Section")
 	detail.add_child(detail_heading)
 	var detail_scroll = ScrollContainer.new()
 	detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -119,11 +116,9 @@ func _ready() -> void:
 	detail_box.add_theme_constant_override("separation",4)
 	detail_scroll.add_child(detail_box)
 	note_row = HBoxContainer.new()
-	note_row.add_theme_constant_override("separation",6)
-	var warning = hud.label("⚠",14,Color("e8b46b"))
-	warning.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
-	note_row.add_child(warning)
-	note_label = hud.label("",13,Color("ffd2a0"))
+	note_row.add_theme_constant_override("separation",7)
+	note_row.add_child(Style.warning_sign(&"Small"))
+	note_label = hud.label("",&"Small","amber")
 	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note_row.add_child(note_label)
@@ -135,16 +130,14 @@ func _ready() -> void:
 	track_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	track_row.add_child(track_spacer)
 	track_button = hud.button("Track this step",true)
-	track_button.custom_minimum_size = Vector2(168,36)
-	track_button.add_theme_stylebox_override("disabled",hud.style(Color("17283280"),Color("a6bac338"),11))
-	track_button.add_theme_color_override("font_disabled_color",hud.muted)
+	track_button.custom_minimum_size = Vector2(180,40)
 	track_button.pressed.connect(track_selected)
 	track_row.add_child(track_button)
 	detail.add_child(track_row)
 	var frame = PanelContainer.new()
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	frame.custom_minimum_size.y = 200
-	frame.add_theme_stylebox_override("panel",hud.style(Color("0c161d"),Color("a6bac344"),8))
+	frame.theme_type_variation = &"FramePanel"
 	detail.add_child(frame)
 	diagram_frame = frame
 	detail_diagram = Diagram.new()
@@ -269,7 +262,7 @@ func _rebuild() -> void:
 		if not chapter is Dictionary:continue
 		if chapter.has("story"):
 			var story_id := str(chapter.id)
-			_add_chapter(story_id,str(chapter.title),null,bool(_expanded.get(story_id,false)))
+			_add_chapter(story_id,str(chapter.title),[],bool(_expanded.get(story_id,false)))
 			if bool(_expanded.get(story_id,false)):
 				for index in chapter.story.size():_add_story(story_id,index,chapter.story[index])
 			continue
@@ -282,7 +275,7 @@ func _rebuild() -> void:
 	var reference: Array = progress.reference_steps()
 	if not reference.is_empty():
 		var open: bool = bool(_expanded.get("reference",false))
-		_add_chapter("reference",progress.reference_title(),null,open)
+		_add_chapter("reference",progress.reference_title(),[],open)
 		if open:
 			for step in reference:_add_step(step,true)
 	_restyle()
@@ -292,37 +285,35 @@ func _rebuild_keep_scroll() -> void:
 	_rebuild()
 	chapters_scroll.scroll_vertical = scroll
 
-func _chapter_pill(chapter: Dictionary):
+## ["lock"] or the chapter's done count, and whether every step of it is done.
+func _chapter_pill(chapter: Dictionary) -> Array:
 	var progress = hud.game.manual_progress
 	var counts: Vector2i = progress.chapter_progress(chapter)
 	var steps: Array = chapter.get("steps",[]) if chapter.get("steps") is Array else []
 	var first_locked := false
 	if not steps.is_empty() and steps[0] is Dictionary:
 		first_locked = progress.status(str(steps[0].get("owner","")),int(steps[0].get("page",-1))) == "locked"
-	if counts.y > 0 and counts.x == counts.y:return "%d/%d ✓"%[counts.x,counts.y]
-	if first_locked and counts.x == 0:return "lock"
-	return "%d/%d"%[counts.x,counts.y]
+	var done: bool = counts.y > 0 and counts.x == counts.y
+	if not done and first_locked and counts.x == 0:return ["lock",false]
+	return ["%d/%d"%[counts.x,counts.y],done]
 
-func _add_chapter(id: String, title: String, pill, open: bool) -> void:
+func _add_chapter(id: String, title: String, pill: Array, open: bool) -> void:
 	var row = PanelContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	row.add_theme_stylebox_override("panel",hud.style(Color("101b2300"),Color("a6bac300"),8))
+	row.theme_type_variation = &"RowPanel"
 	var line = HBoxContainer.new()
 	line.add_theme_constant_override("separation",8)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(line)
-	var chevron = hud.label("▾" if open else "▸",14,hud.tone)
-	line.add_child(chevron)
-	var name = hud.label(title,16)
-	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(name)
-	if pill != null:line.add_child(_pill(str(pill)))
+	line.add_child(Style.beside(Style.icon_rect("chevron-down" if open else "chevron-right",14,"secondary"),&"Strong"))
+	line.add_child(_wrapped(title,&"Strong"))
+	if not pill.is_empty():line.add_child(_pill(pill[0],pill[1]))
 	row.gui_input.connect(_chapter_clicked.bind(id,row))
 	chapter_list.add_child(row)
 
-func _add_step(step: Dictionary, reference: bool) -> void:
-	var data := {"owner":str(step.get("owner","")),"page":int(step.get("page",-1)),"reference":reference,"title":str(step.get("title","")),"definition":step.get("definition",{})}
+## A list row under a chapter: indent, guide line, then the row panel.
+func _list_line(row: PanelContainer) -> HBoxContainer:
 	var line = HBoxContainer.new()
 	line.add_theme_constant_override("separation",8)
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -331,14 +322,26 @@ func _add_step(step: Dictionary, reference: bool) -> void:
 	indent.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(indent)
 	var guide = ColorRect.new()
-	guide.color = Color("80dfbd55")
+	guide.color = Style.colour("border")
 	guide.custom_minimum_size = Vector2(2,0)
 	guide.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(guide)
-	var row = PanelContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	row.theme_type_variation = &"RowPanel"
+	line.add_child(row)
+	return line
+
+func _wrapped(text: String, role: StringName, tint: String = "") -> Label:
+	var node = hud.label(text,role,tint)
+	node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return node
+
+func _add_step(step: Dictionary, reference: bool) -> void:
+	var data := {"owner":str(step.get("owner","")),"page":int(step.get("page",-1)),"reference":reference,"title":str(step.get("title","")),"definition":step.get("definition",{})}
+	var row = PanelContainer.new()
 	var content = HBoxContainer.new()
 	content.add_theme_constant_override("separation",8)
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -349,53 +352,38 @@ func _add_step(step: Dictionary, reference: bool) -> void:
 		var words = VBoxContainer.new()
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		words.add_child(hud.label(data.title,14))
-		words.add_child(hud.label(_status_word(state),12,hud.muted))
+		words.add_child(_wrapped(data.title,&"Body"))
+		words.add_child(hud.label(_status_word(state),&"Small","secondary"))
 		content.add_child(words)
 		if _is_tracked(data):
-			var here = hud.label("▸ You are here",12,hud.tone)
-			here.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			var here = HBoxContainer.new()
+			here.add_theme_constant_override("separation",4)
+			here.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			here.add_child(Style.icon_rect("chevron-right",13,"amber"))
+			var here_words = hud.label("You are here",&"Small","amber")
+			here_words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			here.add_child(here_words)
 			content.add_child(here)
 	else:
-		var name = hud.label(data.title,14)
-		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		content.add_child(name)
+		content.add_child(_wrapped(data.title,&"Body"))
 	var index := _visible.size()
 	data.panel = row
 	_visible.append(data)
 	row.gui_input.connect(_step_clicked.bind(index,row))
-	line.add_child(row)
-	chapter_list.add_child(line)
+	chapter_list.add_child(_list_line(row))
 
 ## A story page row: read, never tracked, so no status circle.
 func _add_story(chapter_id: String, index: int, page: Dictionary) -> void:
 	var data := {"story":true,"chapter":chapter_id,"page":index,"owner":"","title":str(page.get("title","")),"definition":page}
-	var line = HBoxContainer.new()
-	line.add_theme_constant_override("separation",8)
-	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var indent = Control.new()
-	indent.custom_minimum_size = Vector2(14,0)
-	indent.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.add_child(indent)
-	var guide = ColorRect.new()
-	guide.color = Color("80dfbd55")
-	guide.custom_minimum_size = Vector2(2,0)
-	guide.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.add_child(guide)
 	var row = PanelContainer.new()
-	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var title = hud.label(data.title,14)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var title = _wrapped(data.title,&"Body")
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(title)
 	var row_index := _visible.size()
 	data.panel = row
 	_visible.append(data)
 	row.gui_input.connect(_step_clicked.bind(row_index,row))
-	line.add_child(row)
-	chapter_list.add_child(line)
+	chapter_list.add_child(_list_line(row))
 
 func _chapter_clicked(event: InputEvent, id: String, row: Control) -> void:
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):return
@@ -418,19 +406,14 @@ func _restyle() -> void:
 		var panel: PanelContainer = row.panel
 		var tracked := _is_tracked(row)
 		var selected := _same(row,_selected)
-		panel.add_theme_stylebox_override("panel",_step_style(selected,tracked))
+		panel.theme_type_variation = _step_style(selected,tracked)
 		if selected:_selected_panel = panel
 	_show_selected_panel.call_deferred()
 
-func _step_style(selected: bool, tracked: bool) -> StyleBoxFlat:
-	var bg := Color("101b2300")
-	var border := Color("a6bac300")
-	if selected:bg = Color("1b343c")
-	if tracked:bg = Color("14342f") if selected else Color("102824")
-	var box: StyleBoxFlat = hud.style(bg,border if not tracked else hud.tone,8)
-	if tracked:box.border_width_left = 3
-	elif selected:box.border_color = Color("a6bac344")
-	return box
+## The tracked step keeps its amber edge; the selected row is raised.
+func _step_style(selected: bool, tracked: bool) -> StringName:
+	if tracked:return &"RowTracked" if selected else &"RowHere"
+	return &"RowSelected" if selected else &"RowPanel"
 
 func _show_detail() -> void:
 	for child in detail_box.get_children():
@@ -465,7 +448,7 @@ func _show_detail() -> void:
 	if not live:current = -1
 	if objectives.is_empty():
 		detail_heading.visible = false
-		var body = hud.label(str(definition.get("body","")),14,Color("e0e7e7"))
+		var body = hud.label(str(definition.get("body","")))
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.custom_minimum_size.x = 360
 		body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -486,22 +469,25 @@ func _show_detail() -> void:
 			var word := "Done" if ticked else ("In progress" if i == current else "Pending")
 			var row = PanelContainer.new()
 			row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_theme_stylebox_override("panel",hud.style(Color("14342f") if kind == "current" else Color("101b2300"),hud.tone if kind == "current" else Color("a6bac300"),6))
+			row.theme_type_variation = &"RowChosen" if kind == "current" else &"RowPanel"
 			var line = HBoxContainer.new()
 			line.add_theme_constant_override("separation",8)
 			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(line)
+			var tint: String = "dim" if ticked else ("text" if kind == "current" else "secondary")
 			# Numbered as shown: a hidden objective leaves no gap.
-			var number = hud.label("%d."%(indices.find(i)+1),14,hud.muted if ticked else Color("e0e7e7"))
-			number.custom_minimum_size.x = 22
+			var number = hud.label("%d."%(indices.find(i)+1),&"Body",tint)
+			number.custom_minimum_size.x = 24
+			number.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 			line.add_child(number)
-			line.add_child(_circle(kind))
-			var text = hud.label(Objectives.text(hud.game,owner,objective),14,hud.muted if ticked else (hud.tone if kind == "current" else Color("e0e7e7")))
-			text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			line.add_child(Style.beside(_circle(kind),&"Body"))
+			var text = _wrapped(Objectives.text(hud.game,owner,objective),&"Body",tint)
 			text.custom_minimum_size.x = 180
-			text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			line.add_child(text)
-			var status = hud.label(word,13,hud.tone if kind == "current" else hud.muted)
+			var status = hud.label(word,&"Small","amber" if kind == "current" else ("dim" if ticked else "secondary"))
+			status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			status.custom_minimum_size.y = Style.line(&"Body")
+			status.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 			line.add_child(status)
 			detail_box.add_child(row)
 	var procedure: Dictionary=hud.game.manual_progress.procedure(owner,at)
@@ -531,7 +517,7 @@ func _show_story(page: Dictionary) -> void:
 	# Prose reads in paragraphs: about a line between them (step rows keep 4 px).
 	detail_box.add_theme_constant_override("separation",STORY_GAP)
 	for text in page.get("paragraphs",[]):
-		var paragraph = hud.label(hud.game.manual_progress.story_text(str(text)),15,Color("e0e7e7"))
+		var paragraph = hud.label(hud.game.manual_progress.story_text(str(text)))
 		paragraph.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		paragraph.custom_minimum_size.x = 360
 		paragraph.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -551,92 +537,35 @@ func _status_word(state: String) -> String:
 		"locked":return "Locked"
 		_:return ""
 
-func _pill(text: String) -> Control:
+func _pill(text: String, done: bool) -> Control:
 	var pill = PanelContainer.new()
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var locked := text == "lock"
-	var surface: StyleBoxFlat = hud.style(Color("14302c") if not locked else Color("1c2c33"),Color("80dfbd66") if not locked else Color("a6bac355"),6)
-	surface.set_corner_radius_all(10)
-	surface.content_margin_top = 1
-	surface.content_margin_bottom = 1
-	pill.add_theme_stylebox_override("panel",surface)
-	if locked:
-		var icon = _lock_icon()
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pill.add_child(icon)
-	else:pill.add_child(hud.label(text,12,hud.tone))
+	pill.theme_type_variation = &"PillPanel"
+	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var line = HBoxContainer.new()
+	line.add_theme_constant_override("separation",4)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill.add_child(line)
+	if text == "lock":
+		line.add_child(Style.beside(Style.icon_rect("lock",13,"secondary"),&"Small"))
+	else:
+		line.add_child(hud.label(text,&"Small","secondary"))
+		if done:line.add_child(Style.icon_rect("tick",13,"ready"))
 	return pill
 
+## A step's or objective's state: ticked, the one in hand (amber), locked, or not yet.
 func _circle(kind: String) -> Control:
 	var holder = CenterContainer.new()
 	holder.custom_minimum_size = Vector2(18,18)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box = PanelContainer.new()
-	box.custom_minimum_size = Vector2(16,16)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var surface = StyleBoxFlat.new()
-	surface.set_corner_radius_all(8)
-	surface.set_border_width_all(1)
+	var marks: Array = []
 	match kind:
-		"done":
-			surface.bg_color = hud.muted
-			surface.border_color = hud.muted
-		"current","in_progress":
-			surface.bg_color = Color(0,0,0,0)
-			surface.border_color = hud.tone
-			surface.set_border_width_all(2)
-		"locked":
-			surface.bg_color = Color("24343c")
-			surface.border_color = hud.muted
-		_:
-			surface.bg_color = Color(0,0,0,0)
-			surface.border_color = hud.muted
-	box.add_theme_stylebox_override("panel",surface)
-	holder.add_child(box)
-	if kind == "done":
-		var mark = hud.label("✓",10,Color("14232c"))
-		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		mark.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
-		box.add_child(mark)
-	elif kind == "current" or kind == "in_progress":
-		var center = CenterContainer.new()
-		center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		box.add_child(center)
-		var dot = PanelContainer.new()
-		dot.custom_minimum_size = Vector2(6,6)
-		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var dot_style = StyleBoxFlat.new()
-		dot_style.bg_color = hud.tone
-		dot_style.set_corner_radius_all(3)
-		dot.add_theme_stylebox_override("panel",dot_style)
-		center.add_child(dot)
-	elif kind == "locked":
-		var center = CenterContainer.new()
-		center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		box.add_child(center)
-		var icon = _lock_icon()
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		center.add_child(icon)
+		"done":marks = [Style.dot(16,"dim"),Style.icon_rect("tick",12,"ink")]
+		"current","in_progress":marks = [Style.dot(16,"","amber"),Style.dot(6,"amber")]
+		"locked":marks = [Style.dot(18,"inset"),Style.icon_rect("lock",13,"secondary")]
+		_:marks = [Style.dot(14,"","secondary")]
+	for mark in marks:holder.add_child(mark)
 	return holder
-
-func _lock_icon() -> TextureRect:
-	var rect = TextureRect.new()
-	rect.custom_minimum_size = Vector2(12,12)
-	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if _lock_texture == null:
-		var image = Image.new()
-		var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect x="3.2" y="7.2" width="9.6" height="6.4" rx="1" fill="none" stroke="#a8b9be" stroke-width="1.4"/><path d="M5.4 7.2V5.1a2.6 2.6 0 0 1 5.2 0v2.1" fill="none" stroke="#a8b9be" stroke-width="1.4"/></svg>'
-		if image.load_svg_from_string(svg) == OK:_lock_texture = ImageTexture.create_from_image(image)
-	if _lock_texture != null:rect.texture = _lock_texture
-	return rect
-
 
 ## Deferred, so the list can be rebuilt first: scroll only to a row that is still there.
 func _show_selected_panel() -> void:
