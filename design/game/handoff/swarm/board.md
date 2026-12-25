@@ -45,7 +45,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | T3 `stage_fixtures` (145 to 167 s) and `leg_turnover_input_test` (129 s) near the 180 s limit | Integration | not started; keep one case working the strokes at real speed | | T2 |
 | F7 working out the aim costs about 14 to 16 ms a frame on the walkway deck beside the leg (busy Mac), nearly a whole 60 FPS frame | Integration | not started; measure on a quiet Mac first | | F6b |
 | [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | all three slices on main: four brackets, two cylinders of 49 pieces, pinned in; left leg 59 steps; `manual_order_test` walks the whole manual. Stage check green (run 51730386992) | `abcacb5d` | |
-| L5–L9 | Integration | waiting | | L4, then the plan's order |
+| L5a the leg's engines from single pieces | Build Sequence | design running; Astra models next, then L5 in the game | `swarm/L5a` | |
+| L6a service block, U-loop, manifold | Integration | running | `swarm/L6` | |
+| L5, L6b–L9 | Integration | waiting | | the two above, then the plan's order |
 
 ## Slots on this Mac
 
