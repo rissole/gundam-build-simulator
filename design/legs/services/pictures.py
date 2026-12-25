@@ -45,23 +45,25 @@ def cut():
     m = section("Knee manifold, down the middle", "Relief valve above, shock damper below", [manifolds.KNEE], (-440, -355, 6745, 7100), lambda y, z: (0, y, z), ["LG-752", "LG-753", "W-20", "LG-756", "LG-754", "LG-755", "OR-040", "LG-750"], .4)
     f = section("Feed manifold, down the middle", "One flame trap for fuel, one for oxidiser", [manifolds.FEED], (-965, -695, 4455, 4585), lambda y, z: (0, y, z), ["LG-766", "LG-767", "R-16", "G-10002", "OR-016", "LG-765"], .4)
     c = math.sqrt(.5); L_ = lambda z, r: (r*c, r*c, z)
-    n = section("Service loop, the end that plugs into the block", "Four hollow probes push the block's four valves open", loop.SUBS[:1], (-45, 130, -45, 45), L_, sorted({kit.short(p.pn) for p in loop.SUBS[0].pieces if p.label and p.pn.startswith("LG-7") and any(q.lo[2] < .1 for q in p.placed)}), .35)
-    e = section("Service loop, the end the hip opens", "The same four valves again, under a cap", loop.SUBS[:1], (1320, 1455, -45, 45), L_, sorted({kit.short(p.pn) for p in loop.SUBS[0].pieces if p.label and p.pn.startswith("LG-7") and any(q.hi[2] > 1.36 for q in p.placed)}), .35)
+    n = section("Service loop, the end that plugs into the block", "Four hollow probes push the block's four valves open", [loop.LOOP], (-45, 130, -45, 45), L_, sorted({kit.short(p.pn) for p in loop.LOOP.pieces if p.label and p.pn.startswith("LG-7") and any(q.lo[2] < .1 for q in p.placed)}), .35)
+    e = section("Service loop, the end the hip opens", "The same four valves again, under a cap", [loop.END, loop.LOOP], (1320, 1455, -45, 45), L_, sorted({kit.short(p.pn) for t in (loop.END, loop.LOOP) for p in t.pieces if p.label and p.pn.startswith("LG-7") and any(q.hi[2] > 1.36 for q in p.placed)}), .35)
     sheet([[b, m], [s, f], [n, e]], os.path.join(HERE, "services-cutaway.jpg"))
 UNITS = [("Service block", [block.SUB]), ("Service loop", loop.SUBS), ("Knee manifold", [manifolds.KNEE]), ("Feed manifold", [manifolds.FEED]), ("Knee hoses", hoses.SUBS), ("Thigh harness", harness.SUBS)]
 def shot(sub, apart, size, only=None, names=True, title=" ", view=None): f = os.path.join(TMP, "p.jpg"); kit.draw(sub, f, apart, only=only, names=names, size=size, title=title, view=view); im = Image.open(f); im.load(); return im
 def apart():
     ims = [shot(s, 1, (1500, 1150), title=s.title) for _, ss in UNITS for s in ss]; sheet([ims[i:i+2] for i in range(0, len(ims), 2)], os.path.join(HERE, "services-apart.jpg"), 2200)
+HIDE = {"b3": ["b1"], "b4": ["b1"], "b5": ["b1", "b3", "b4"], "b6": ["b1", "b3", "b4"]}      # each module is made up by itself; they meet on page 7
 def pages():
+    """Every page: what it adds in its colours and drawn apart, what is there already in grey."""
     every = [(u, s, p) for u, ss in UNITS for s in ss for p in s.pages]; w, h, cols = 400, 330, 6; S = Image.new("RGB", (cols*w, math.ceil(len(every)/cols)*(h+66)), PAPER); d = ImageDraw.Draw(S); count = {}
     for n, (u, s, pg) in enumerate(every):
         ids = [p.id for p in s.pages]; ps = []; count[u] = count.get(u, 0)+1
         for p in s.pieces:
             j = ids.index(p.page)
-            if j > ids.index(pg.id): continue
-            if j < ids.index(pg.id) and pg.kind != "test": p = copy.copy(p); p.mat = "ghost"; p.placed = [copy.copy(z) for z in p.placed]; [setattr(z, "piece", p) for z in p.placed]
+            if j > ids.index(pg.id) or p.page in HIDE.get(pg.id, ()): continue
+            if j < ids.index(pg.id) and pg.kind != "test": p = copy.copy(p); p.mat = "ghost"; p.apart = (0, 0, 0); p.placed = [copy.copy(z) for z in p.placed]; [setattr(z, "piece", p) for z in p.placed]
             ps.append(p)
-        t = copy.copy(s); t.pieces = ps; im = shot(t, 0, (w, h+40), names=False).crop((0, 40, w, h+40)); x, y = n % cols*w, n//cols*(h+66); S.paste(im, (x, y+62)); d.text((x+12, y+8), f"{u} {count[u]}: {pg.title}", INK, font(21)); d.text((x+12, y+36), pg.control, GREY, font(18, False))
+        t = copy.copy(s); t.pieces = ps; lying = s is loop.LOOP; im = shot(t, .8, (h, w+40) if lying else (w, h+40), names=False); im = im.crop((0, 40, *im.size)); im = im.rotate(90, expand=True) if lying else im; x, y = n % cols*w, n//cols*(h+66); S.paste(im, (x, y+62)); d.text((x+12, y+8), f"{u} {count[u]}: {pg.title}", INK, font(21)); d.text((x+12, y+36), pg.control, GREY, font(18, False))
     S.save(os.path.join(HERE, "services-pages.jpg"), quality=84)
 if __name__ == "__main__":
     for f in (cut, apart, pages):
