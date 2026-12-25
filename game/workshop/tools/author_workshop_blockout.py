@@ -586,7 +586,7 @@ def core_rack():
     """The power core's waiting rack (core_storage.py): 23 places for its finished sub-assemblies."""
     rack = core_storage.RACK
     return dict(position=[rack["at"][0], 0, rack["at"][1]], size=[rack["size"][0], rack["height"], rack["size"][1]], facing="east",
-                places=[{k: p[k] for k in ("name", "build", "position", "size", "home_rotation_degrees")} for p in core_storage.rack_places()])
+                places=[{k: p[k] for k in ("name", "build", "position", "size", "rest", "home", "home_rotation_degrees")} for p in core_storage.rack_places()])
 
 
 def leg_holder_rail():
@@ -950,6 +950,9 @@ def contract():
     for n, place in enumerate(rack["places"], 1):
         px, py, pz = place["position"]
         box(f"core_rack_pad_{n}", [px, r(py-.002), pz], [r(depth-.12), .004, place["size"][2]], "yellow", solid=False)
+        if place["rest"] > .01:   # a block under a round piece, two under a long one
+            for i, dz in enumerate([-.4, .4] if place["size"][2] > 1 else [0]):
+                box(f"core_rack_block_{n}_{i}", [px, r(py+place["rest"]/2), r(pz+dz)], [.2, place["rest"], .1], "dark", solid=False)
 
     group("bulky_insert_core",parent="bulky_frame",enabled=False)
     group("core_store",at=[STORAGE["core"][0],0,STORAGE["core"][1]])

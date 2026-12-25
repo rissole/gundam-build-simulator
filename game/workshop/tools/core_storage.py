@@ -166,8 +166,8 @@ RACK = dict(at=(8.38, 5.75), size=(.65, 3.6), height=2.05, bay=1.8)
 # the sub-assemblies that wait there, left to right.
 WAIT = {
     "heart": ((1.32, .37, .36), 0, .15, .06, ["core_heart"]),
-    "near panel": ((1.61, .30, .58), 0, .62, .06, ["core_panel_near"]),
-    "far panel": ((1.61, .30, .58), 0, 1.02, .06, ["core_panel_far"]),
+    "near panel": ((1.61, .30, .58), 0, .70, .06, ["core_panel_near"]),
+    "far panel": ((1.61, .30, .58), 0, 1.06, .06, ["core_panel_far"]),
     "lid": ((1.61, .30, .58), 0, 1.42, .06, ["core_lid"]),
     "door": ((.83, .87, .25), 1, .15, .05, ["core_door"]),
     "coil": ((.13, .62, .61), 1, .15, .98, ["core_coil_1", "core_coil_2", "core_coil_3", "core_coil_4"]),
@@ -214,8 +214,11 @@ def corners(model):
     return out
 
 
-def finished_box(build):
-    """A finished sub-assembly's box in its own frame, its first piece's, from the models: (low, high) metres."""
+def finished_box(build, solid=None):
+    """A finished sub-assembly's box in its own frame, its first piece's: (low, high) metres.
+
+    From the models; with `solid`, a basis to turn it by, the box of the game's collision
+    boxes instead, which stand proud of round pieces fitted at an angle."""
     builds = {b["id"]: b for b in data()["builds"]}
     sources = data()["sources"]
     pieces, look = [], [build]
@@ -228,9 +231,15 @@ def finished_box(build):
     for uid in pieces:
         source = sources[uid]
         basis = turned(source["quaternion"])
-        for p in corners(source["model"])[source["node"]]:
+        points = corners(source["model"])[source["node"]]
+        if solid:
+            shape = data()["parts"].get(source["family"].lower(), {}).get("collision_shapes", [None])[0]
+            points = [[shape["position"][i]+shape["size"][i]*((n >> i & 1)-.5) for i in range(3)] for n in range(8)] if shape else []
+        for p in points:
             p = [source["position"][i]+sum(basis[i][k]*p[k] for k in range(3))-root["position"][i] for i in range(3)]
             p = [sum(frame[k][i]*p[k] for k in range(3)) for i in range(3)]
+            if solid:
+                p = [sum(solid[i][k]*p[k] for k in range(3)) for i in range(3)]
             low, high = [min(a, b) for a, b in zip(low, p)], [max(a, b) for a, b in zip(high, p)]
     return low, high
 
@@ -241,7 +250,7 @@ def rack_places():
 
     `position` is the middle of the place's floor and `size` its room (x, y, z). `home` and
     `home_rotation_degrees` put the finished piece's first part where the whole piece stands on
-    that floor; `finished` is the finished piece's own size there.
+    that floor, `rest` above it on a block; `finished` is the finished piece's own size there.
     """
     from workshop_zones import euler_basis
     (rx, rz), out = RACK["at"], []
@@ -258,8 +267,10 @@ def rack_places():
             over, angles, dims = best
             basis = euler_basis(angles)
             centre = [sum(basis[r][k]*(low[k]+high[k])/2 for k in range(3)) for r in range(3)]
-            home = [rx-centre[0], y+dims[1]/2-centre[1], middle-centre[2]]
-            out.append(dict(name=name+(f" {i+1}" if len(builds) > 1 else ""), build=build, position=[rx, y, round(middle, 4)], size=[d, h, w],
+            # The game stands it on its collision boxes: a block fills the gap under the round ones.
+            rest = max(0, centre[1]-dims[1]/2-finished_box(build, basis)[0][1])
+            home = [rx-centre[0], y+rest+dims[1]/2-centre[1], middle-centre[2]]
+            out.append(dict(name=name+(f" {i+1}" if len(builds) > 1 else ""), build=build, position=[rx, y, round(middle, 4)], size=[d, h, w], rest=round(rest, 4),
                             home=[round(v, 4) for v in home], home_rotation_degrees=angles, finished=[round(v, 4) for v in dims], over=round(over, 4)))
     return out
 

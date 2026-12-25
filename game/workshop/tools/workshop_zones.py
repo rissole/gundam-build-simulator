@@ -104,7 +104,9 @@ def _spawn():
 SX, SZ = _spawn()
 KEEP_CLEAR = {
     "hangar_spawn": (SX - 1.0, SX + 1.0, SZ - 1.0, SZ + 1.0),
-    # The parts trolley's parking, by the benches and by the core's rig.
+    # The parts trolley (1.30 x 0.70): its home in front of the hall, where no end bay may stand,
+    # and its parking by the benches and by the core's rig.
+    "trolley_home": (7.35, 8.95, -1.05, -.05),
     "trolley_benches": (19.6, 21.6, 6.7, 7.7), "trolley_rig": (5.6, 7.6, 15.58, 16.58),
 }
 

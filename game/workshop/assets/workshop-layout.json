@@ -14772,6 +14772,12 @@
             0.37,
             1.32
           ],
+          "rest": 0.0659,
+          "home": [
+            8.38,
+            0.3959,
+            7.34
+          ],
           "home_rotation_degrees": [
             0,
             0,
@@ -14783,13 +14789,19 @@
           "build": "core_panel_near",
           "position": [
             8.38,
-            0.62,
+            0.7,
             6.685
           ],
           "size": [
             0.58,
             0.3,
             1.61
+          ],
+          "rest": 0,
+          "home": [
+            8.38,
+            0.7765,
+            6.685
           ],
           "home_rotation_degrees": [
             0,
@@ -14802,13 +14814,19 @@
           "build": "core_panel_far",
           "position": [
             8.38,
-            1.02,
+            1.06,
             6.685
           ],
           "size": [
             0.58,
             0.3,
             1.61
+          ],
+          "rest": 0,
+          "home": [
+            8.38,
+            1.1365,
+            6.685
           ],
           "home_rotation_degrees": [
             0,
@@ -14829,6 +14847,12 @@
             0.3,
             1.61
           ],
+          "rest": 0.0,
+          "home": [
+            8.38,
+            1.5535,
+            6.685
+          ],
           "home_rotation_degrees": [
             0,
             0,
@@ -14847,6 +14871,12 @@
             0.25,
             0.87,
             0.83
+          ],
+          "rest": 0.0028,
+          "home": [
+            8.291,
+            0.5648,
+            5.285
           ],
           "home_rotation_degrees": [
             0,
@@ -14867,6 +14897,12 @@
             0.62,
             0.13
           ],
+          "rest": 0.0164,
+          "home": [
+            8.38,
+            0.4664,
+            4.705
+          ],
           "home_rotation_degrees": [
             0,
             0,
@@ -14885,6 +14921,12 @@
             0.61,
             0.62,
             0.13
+          ],
+          "rest": 0.0164,
+          "home": [
+            8.38,
+            0.4664,
+            4.545
           ],
           "home_rotation_degrees": [
             0,
@@ -14905,6 +14947,12 @@
             0.62,
             0.13
           ],
+          "rest": 0.0164,
+          "home": [
+            8.38,
+            0.4664,
+            4.385
+          ],
           "home_rotation_degrees": [
             0,
             0,
@@ -14923,6 +14971,12 @@
             0.61,
             0.62,
             0.13
+          ],
+          "rest": 0.0164,
+          "home": [
+            8.38,
+            0.4664,
+            4.225
           ],
           "home_rotation_degrees": [
             0,
@@ -14943,6 +14997,12 @@
             0.36,
             0.14
           ],
+          "rest": 0.0,
+          "home": [
+            8.38,
+            1.274,
+            5.64
+          ],
           "home_rotation_degrees": [
             0,
             0,
@@ -14961,6 +15021,12 @@
             0.65,
             0.36,
             0.14
+          ],
+          "rest": 0.0,
+          "home": [
+            8.38,
+            1.274,
+            5.47
           ],
           "home_rotation_degrees": [
             0,
@@ -14981,6 +15047,12 @@
             0.36,
             0.14
           ],
+          "rest": 0.0,
+          "home": [
+            8.38,
+            1.274,
+            5.3
+          ],
           "home_rotation_degrees": [
             0,
             0,
@@ -14999,6 +15071,12 @@
             0.65,
             0.36,
             0.14
+          ],
+          "rest": 0.0,
+          "home": [
+            8.38,
+            1.274,
+            5.13
           ],
           "home_rotation_degrees": [
             0,
@@ -15019,6 +15097,12 @@
             0.26,
             0.39
           ],
+          "rest": 0.0,
+          "home": [
+            8.1419,
+            1.24,
+            4.7769
+          ],
           "home_rotation_degrees": [
             -90,
             0,
@@ -15037,6 +15121,12 @@
             0.15,
             0.16,
             0.41
+          ],
+          "rest": 0,
+          "home": [
+            8.38,
+            1.1765,
+            4.345
           ],
           "home_rotation_degrees": [
             0,
@@ -15057,6 +15147,12 @@
             0.25,
             0.61
           ],
+          "rest": 0,
+          "home": [
+            8.38,
+            1.651,
+            5.395
+          ],
           "home_rotation_degrees": [
             -90,
             0,
@@ -15075,6 +15171,12 @@
             0.32,
             0.1,
             0.1
+          ],
+          "rest": 0.0,
+          "home": [
+            8.38,
+            1.5901,
+            4.981
           ],
           "home_rotation_degrees": [
             0,
@@ -15095,6 +15197,12 @@
             0.1,
             0.1
           ],
+          "rest": 0.0,
+          "home": [
+            8.38,
+            1.5901,
+            4.851
+          ],
           "home_rotation_degrees": [
             0,
             -90,
@@ -15113,6 +15221,12 @@
             0.32,
             0.1,
             0.1
+          ],
+          "rest": 0.0,
+          "home": [
+            8.38,
+            1.5901,
+            4.721
           ],
           "home_rotation_degrees": [
             0,
@@ -15133,6 +15247,12 @@
             0.1,
             0.1
           ],
+          "rest": 0.0,
+          "home": [
+            8.38,
+            1.5901,
+            4.591
+          ],
           "home_rotation_degrees": [
             0,
             -90,
@@ -15151,6 +15271,12 @@
             0.14,
             0.1,
             0.1
+          ],
+          "rest": 0.0,
+          "home": [
+            8.422,
+            1.5901,
+            4.461
           ],
           "home_rotation_degrees": [
             0,
@@ -15171,6 +15297,12 @@
             0.1,
             0.12
           ],
+          "rest": 0,
+          "home": [
+            8.38,
+            1.5693,
+            4.29
+          ],
           "home_rotation_degrees": [
             0,
             -90,
@@ -15189,6 +15321,12 @@
             0.21,
             0.1,
             0.12
+          ],
+          "rest": 0,
+          "home": [
+            8.38,
+            1.5693,
+            4.14
           ],
           "home_rotation_degrees": [
             0,
@@ -20247,11 +20385,11 @@
         "solid": true
       },
       {
-        "id": "core_rack_deck_0_0.62",
+        "id": "core_rack_deck_0_0.7",
         "parent": "",
         "position": [
           8.38,
-          0.6,
+          0.68,
           6.65
         ],
         "size": [
@@ -20263,11 +20401,11 @@
         "solid": true
       },
       {
-        "id": "core_rack_deck_0_1.02",
+        "id": "core_rack_deck_0_1.06",
         "parent": "",
         "position": [
           8.38,
-          1.0,
+          1.04,
           6.65
         ],
         "size": [
@@ -20391,11 +20529,43 @@
         "solid": false
       },
       {
+        "id": "core_rack_block_1_0",
+        "parent": "",
+        "position": [
+          8.38,
+          0.18295,
+          6.43
+        ],
+        "size": [
+          0.2,
+          0.0659,
+          0.1
+        ],
+        "material": "dark",
+        "solid": false
+      },
+      {
+        "id": "core_rack_block_1_1",
+        "parent": "",
+        "position": [
+          8.38,
+          0.18295,
+          7.23
+        ],
+        "size": [
+          0.2,
+          0.0659,
+          0.1
+        ],
+        "material": "dark",
+        "solid": false
+      },
+      {
         "id": "core_rack_pad_2",
         "parent": "",
         "position": [
           8.38,
-          0.618,
+          0.698,
           6.685
         ],
         "size": [
@@ -20411,7 +20581,7 @@
         "parent": "",
         "position": [
           8.38,
-          1.018,
+          1.058,
           6.685
         ],
         "size": [
@@ -20471,6 +20641,22 @@
         "solid": false
       },
       {
+        "id": "core_rack_block_6_0",
+        "parent": "",
+        "position": [
+          8.38,
+          0.1582,
+          4.705
+        ],
+        "size": [
+          0.2,
+          0.0164,
+          0.1
+        ],
+        "material": "dark",
+        "solid": false
+      },
+      {
         "id": "core_rack_pad_7",
         "parent": "",
         "position": [
@@ -20484,6 +20670,22 @@
           0.13
         ],
         "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_block_7_0",
+        "parent": "",
+        "position": [
+          8.38,
+          0.1582,
+          4.545
+        ],
+        "size": [
+          0.2,
+          0.0164,
+          0.1
+        ],
+        "material": "dark",
         "solid": false
       },
       {
@@ -20503,6 +20705,22 @@
         "solid": false
       },
       {
+        "id": "core_rack_block_8_0",
+        "parent": "",
+        "position": [
+          8.38,
+          0.1582,
+          4.385
+        ],
+        "size": [
+          0.2,
+          0.0164,
+          0.1
+        ],
+        "material": "dark",
+        "solid": false
+      },
+      {
         "id": "core_rack_pad_9",
         "parent": "",
         "position": [
@@ -20516,6 +20734,22 @@
           0.13
         ],
         "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_block_9_0",
+        "parent": "",
+        "position": [
+          8.38,
+          0.1582,
+          4.225
+        ],
+        "size": [
+          0.2,
+          0.0164,
+          0.1
+        ],
+        "material": "dark",
         "solid": false
       },
       {
