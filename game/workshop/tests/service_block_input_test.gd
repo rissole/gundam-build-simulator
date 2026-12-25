@@ -77,3 +77,7 @@ func bolted(sid: String, holes: Array, washer: String, bolt: String) -> bool:
 			game.model.stock_pocket(part[1]);driver.select_kind(part[1]);await frames(2)
 			if not await walked_fit("%s/%s_%d"%[sid,part[0],n]):return false
 	return true
+
+## What the running guidance is showing: its lit shelves and its lit controls.
+func lights() -> Dictionary:
+	return {"shelves":game.manual_placement_guidance.sources.map(func(found):return str(found.get("bin",found.keys()[0]))),"levers":game.manual_control_guidance.asked_entries().map(func(entry):return entry.controller.equipment_id+" "+entry.action)}

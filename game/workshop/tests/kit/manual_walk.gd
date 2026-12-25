@@ -239,6 +239,15 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			else:
 				for lock in m.locked.get(owner,[]):m._set_lock(owner,lock.name,1.0)
 			return ""
+		"line_couplings":
+			# An end at a time: the ones still to join stay lit.
+			var ends: Array=m.manual_control_actions(objective)
+			for end in ends:
+				var error: String=m.request(end)
+				if not error.is_empty():return end+": "+error
+				sync()
+				if end!=ends.back():probe("one in")
+			return ""
 		"core_guide":return stages._commands(m,["bolt:0","bolt:1","bolt:2","bolt:3"]) if command=="secure_bolts" else stages.command(m,command)
 		"backpack_hinge":
 			# What the page lights, in its order: a ridden pack asks nothing of the crane.

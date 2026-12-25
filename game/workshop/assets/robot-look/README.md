@@ -128,7 +128,7 @@ the right leg.
 | `cradle-left` (3D-03 brief 2) | 9 (LG-440 with its heat shield, and its hardware) | 0 | 36 | 54 | 0 |
 | `knee-drive-left` + `knee-cylinder` (3D-03 brief 4) | 101 (brackets, both cylinders from the first one's models, pins and hardware) | 0 | 0 | 150 | 0 |
 | `service-block` (3D-03 brief 6a) | 20 (LG-250-L, LG-255, LG-256 ×2 and their hardware) | 0 | 0 | 20 | 0 |
-| `thigh-channel`, `knee-crossover` (3D-03 brief 6a) | 18 (LG-500, LG-505 and their hardware) | 0 | 0 | 18 | 35 |
+| `thigh-channel`, `knee-crossover` (3D-03 brief 6a) | 23 (LG-500, LG-505 and their hardware; LG-501-L, 502-A, 502-B, 503-L, 510) | 0 | 0 | 23 | 30 |
 
 The hip build (`tools/author_hip_build.py`) uses the PV-01 armour layout since
 2026-12-22: brackets, hinges, caps, plates, skirts and both bands at the models'
@@ -174,8 +174,8 @@ Per instance in `visual-models.json` → `unmapped`. By part number:
   0.15 m (another bolt circle), PV-H36120 ×16 and W-36 ×16 at 0.05–0.18 m (12
   bolts would match but not their washers), PV-H24080 ×32 and W-24 ×32 at
   0.07–0.5 m or with no game fastener near (outriggers, pedestal, baseplate).
-- **thigh-channel**, **knee-crossover**: the thigh's pipes, hoses, harness, clamps and
-  cable guard, and the two crossovers, until each one's step is built (`LATER` in the script).
+- **thigh-channel**, **knee-crossover**: the clamps and cable guard, and the two crossovers,
+  until each one's step is built (`LATER` in the script).
 
 Known issues of what is mapped:
 

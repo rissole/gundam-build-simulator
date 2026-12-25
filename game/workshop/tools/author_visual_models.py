@@ -71,8 +71,8 @@ SOURCES = {
     "shin-services": ("models/leg-3d03/output/shin-services.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b; only the clamps are used until the branches connect"}),
     "spar-left": ("models/leg-3d03/output/spar-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 3; the third hip lug is drawn on it until its own step, and on the right leg every lug and the neck collar"}),
     "service-block": ("models/leg-3d03/output/service-block.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; the loop parked in its clips"}),
-    "thigh-channel": ("models/leg-3d03/output/thigh-channel.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; only the knee manifold is used until the pipes are built"}),
-    "knee-crossover": ("models/leg-3d03/output/knee-crossover.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; only the feed manifold is used until the hoses are built"}),
+    "thigh-channel": ("models/leg-3d03/output/thigh-channel.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; the clamp blocks and cable guard wait for their build"}),
+    "knee-crossover": ("models/leg-3d03/output/knee-crossover.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; only the feed manifold is used until the crossovers are built"}),
     "hip-cylinder": ("models/hip-pv01/output/hip-pv01-cylinder.glb", "hip", {"space": "PV-200 cartridge-local metres (the hip_cylinder source space)", "status": "accepted",
                                                                             "installed": {"source": "hip-cylinder-lod1", "in": "pelvis"}}),
     "hip-cylinder-lod1": ("models/hip-pv01/output/hip-pv01-cylinder-lod1.glb", "hip", {"space": "as hip-cylinder (authored LOD1)", "status": "accepted"}),
@@ -505,6 +505,11 @@ def build(bounds):
     for latch in wired["latches"].values():
         uid = latch["node"].split(".")[0]
         instances[uid].update(fitted_node=uid + ".body", fitted_in=OWNER_OF_WIRING)
+    # A fitted run shows without its loose ends: line_couplings.gd draws those.
+    cuts = collections.defaultdict(dict)
+    for key, end in json.loads((PROJECT / "assets" / "leg-armour.json").read_text())["couplings"].items():
+        cuts[end["model"]].setdefault(end["part"], {})[key] = end["box"]
+        instances[end["part"]].update(fitted_node=end["part"] + ".body", fitted_in=OWNER_OF_WIRING)
     for entry in attachments + right_only:
         if entry["assembly"] in MIRROR_ASSEMBLIES:
             twin = dict(entry, id=mirror_id(entry["id"]), assembly=MIRROR_ASSEMBLIES[entry["assembly"]], mirror=True)
@@ -515,7 +520,7 @@ def build(bounds):
             attachments.append(twin)
     sources = {}
     for sid, (_, _, fields) in SOURCES.items():
-        sources[sid] = {"path": "res://assets/robot-look/%s.glb" % sid, **fields}
+        sources[sid] = {"path": "res://assets/robot-look/%s.glb" % sid, **fields, **({"cuts": cuts[sid]} if sid in cuts else {})}
     order = {"thigh-armour-left": 0}
     attachments.sort(key=lambda e: (order.get(e["id"], 1), e["id"]))
     registry = {"version": 1, "sources": sources, "parts": {}, "instances": dict(sorted(instances.items())),

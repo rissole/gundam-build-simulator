@@ -410,6 +410,118 @@ func mirrored_models(data: Dictionary) -> void:
 	bad.instances = {"LG-130__001":{"source":"knee-left","node":"LG-130__001","frame":"source","mirror":true}}
 	expect(Models.errors(bad).has("Mirrored model needs an R- source: LG-130__001"),"validation refuses a mirrored entry on a left-hand source")
 	for item in [left,right,pin]:item.free()
+	loose_ends(data)
+
+## The ends the player joins by hand (line_couplings.gd): each comes out of its model as whole closed
+## shells, every triangle drawn once, and pulled back it is still round its own pipe, hose or cable.
+func loose_ends(data: Dictionary) -> void:
+	var ends: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json")).couplings
+	var left_over := {};var started := Time.get_ticks_usec()
+	for id in ends:
+		var spec: Dictionary = ends[id];var end: Dictionary = Models.model_node(data,spec.model,spec.node);var body: Dictionary = Models.model_node(data,spec.model,spec.part+".body")
+		if not left_over.has(spec.part):left_over[spec.part] = Models.model_node(data,spec.model,spec.part).mesh.get_faces().size()-body.mesh.get_faces().size()
+		var faces: PackedVector3Array = end.mesh.get_faces();left_over[spec.part] -= faces.size()
+		var edges := {}
+		for n in range(0,faces.size(),3):
+			for k in 3:
+				var a := faces[n+k].snapped(Vector3.ONE*.00005);var b := faces[n+(k+1)%3].snapped(Vector3.ONE*.00005)
+				if a!=b:edges[[minf(a.x,b.x),maxf(a.x,b.x),a+b]] = int(edges.get([minf(a.x,b.x),maxf(a.x,b.x),a+b],0))+1
+		expect(faces.size()>=90 and edges.values().all(func(n):return n%2==0),"%s comes out whole and closed: %d triangles, %d open edges"%[id,faces.size()/3,edges.values().filter(func(n):return n%2==1).size()])
+		var axis := Vector3(spec.axis[0],spec.axis[1],spec.axis[2]);var box: AABB = end.transform*end.mesh.get_aabb()
+		# In centimetres: rounding loses short lines against triangles this small.
+		var tree := TriangleMesh.new();tree.create_from_faces(Transform3D(Basis.from_scale(Vector3.ONE*100),Vector3.ZERO)*body.transform*body.mesh.get_faces())
+		var across := axis.cross(Vector3.UP if absf(axis.y)<.5 else Vector3.RIGHT)
+		var back := Vector3(spec.back[0],spec.back[1],spec.back[2])
+		var round := func(share: float, n: int) -> bool:
+			var at: Vector3 = (box.get_center()+back*share+axis*box.size.dot(axis.abs())*n/9.0)*100
+			return [across,axis.cross(across)].any(func(way):return not tree.intersect_segment(at+way*1.3,at-way*1.3).is_empty() or not tree.intersect_segment(at-way*1.3,at+way*1.3).is_empty())
+		expect(range(-4,5).any(func(n):return round.call(0.0,n)) and range(-4,1).all(func(n):return round.call(1.0,n)),"%s has its own pipe, hose or cable through it, home and pulled back"%id)
+	expect(left_over.values().all(func(n):return n==0),"every triangle of a run is in its body or one of its ends: "+str(left_over))
+	loose_ends_clear(data,ends)
+	print("LOOSE_ENDS %d ends in %.0f ms"%[ends.size(),(Time.get_ticks_usec()-started)/1000.0])
+
+## Undone, and half way back, no end stands in a part, hose or cable it doesn't touch when home; and a
+## nut or collar has its own hose no further out through its side than when home, to half a millimetre.
+func loose_ends_clear(data: Dictionary, ends: Dictionary) -> void:
+	var others := {}
+	for source in ["thigh-channel","service-block","knee-cylinder","knee-crossover"]:
+		var bodies: Dictionary = data.sources[source].get("cuts",{});var parts := {}
+		# A part may be there only as its pieces.
+		for id in Models.source_nodes(data,source):parts[id.get_basename()] = true
+		for id in parts:
+			var record: Dictionary = Models.model_node(data,source,id+".body" if bodies.has(id) else id)
+			var shells := closed_shells(record.transform*record.mesh.get_faces())
+			for n in shells.size():others["%s %s shell %d"%[source,id,n]] = shells[n]
+	var count := others.size()
+	for id in ends:
+		var record: Dictionary = Models.model_node(data,ends[id].model,ends[id].node);others[id] = record.transform*record.mesh.get_faces()
+	expect(count>40,"%d closed shells to keep clear of"%count)
+	var boxes := {}
+	for name in others:boxes[name] = box_round(others[name])
+	for id in ends:
+		var spec: Dictionary = ends[id];var back := Vector3(spec.back[0],spec.back[1],spec.back[2]);var home: PackedVector3Array = others[id]
+		var swept: AABB = boxes[id].merge(AABB(boxes[id].position+back,boxes[id].size));var hit: Array = [];var own: Array = []
+		for name in others:
+			if name==id or not swept.intersects(boxes[name]):continue
+			if crossed(home,Vector3.ZERO,others[name]):own.append(name)
+			elif crossed(home,back,others[name]) or crossed(home,back/2,others[name]):hit.append(name)
+		expect(hit.is_empty(),"%s undone is clear of its neighbours: %s"%[id,str(hit)])
+		if not spec.kind in ["nut","ring"]:continue
+		expect(own.size()==1,"%s has one hose or cable of its own: %s"%[id,str(own)])
+		if own.is_empty():continue
+		var axis := Vector3(spec.axis[0],spec.axis[1],spec.axis[2]);var out: Array = [Vector3.ZERO,back].map(func(by):return own.map(func(name):return beyond(home,by,axis,others[name])).max())
+		expect(out[1]<=maxf(out[0],0.0)+.0005,"%s undone is still round its own hose: %.1f mm out through its side, %.1f mm when home"%[id,out[1]*1000,out[0]*1000])
+
+func box_round(points: PackedVector3Array) -> AABB:
+	var box := AABB(points[0],Vector3.ZERO)
+	for point in points:box = box.expand(point)
+	return box
+
+func closed_shells(faces: PackedVector3Array) -> Array:
+	var places := {};var parent := PackedInt32Array();var corner := PackedInt32Array()
+	for point in faces:
+		var at := point.snapped(Vector3.ONE*.00005)
+		if not places.has(at):places[at] = parent.size();parent.append(parent.size())
+		corner.append(places[at])
+	for n in range(0,corner.size(),3):
+		for k in 2:
+			var a := Models._root(parent,corner[n]);var b := Models._root(parent,corner[n+k+1])
+			if a!=b:parent[a] = b
+	var shells := {}
+	for n in range(0,corner.size(),3):
+		var root := Models._root(parent,corner[n])
+		if not shells.has(root):shells[root] = []
+		shells[root].append_array([faces[n],faces[n+1],faces[n+2]])
+	return shells.values().map(func(points):return PackedVector3Array(points))
+
+## Whether any triangle of `end`, moved `by`, crosses one of `other`: an edge of either through the other.
+## In centimetres about the end, as rounding loses edges this short.
+func crossed(end: PackedVector3Array, by: Vector3, other: PackedVector3Array) -> bool:
+	var at := Transform3D(Basis.from_scale(Vector3.ONE*100),-end[0]*100);var mine: PackedVector3Array = at*(Transform3D(Basis.IDENTITY,by)*end);var box := box_round(mine);var near: Array = []
+	var theirs: PackedVector3Array = at*other
+	for n in range(0,theirs.size(),3):
+		var tri := AABB(theirs[n],Vector3.ZERO).expand(theirs[n+1]).expand(theirs[n+2])
+		if tri.intersects(box):near.append([n,tri])
+	for m in range(0,mine.size(),3):
+		var tri := AABB(mine[m],Vector3.ZERO).expand(mine[m+1]).expand(mine[m+2])
+		for entry in near:
+			if not tri.grow(.0001).intersects(entry[1].grow(.0001)):continue
+			var n: int = entry[0]
+			for k in 3:
+				if Geometry3D.segment_intersects_triangle(mine[m+k],mine[m+(k+1)%3],theirs[n],theirs[n+1],theirs[n+2])!=null or Geometry3D.segment_intersects_triangle(theirs[n+k],theirs[n+(k+1)%3],mine[m],mine[m+1],mine[m+2])!=null:return true
+	return false
+
+## How far `hose` stands out of a round `end` moved `by`, past its rim, between its two faces.
+func beyond(end: PackedVector3Array, by: Vector3, axis: Vector3, hose: PackedVector3Array) -> float:
+	var box := box_round(end);var middle := box.get_center()+by;var half := box.size.dot(axis.abs())/2
+	var rim := 0.0;var out := 0.0
+	for point in end:rim = maxf(rim,(point-box.get_center()).slide(axis).length())
+	for n in range(0,hose.size(),3):
+		for k in 3:
+			var a := hose[n+k]-middle;var b := hose[n+(k+1)%3]-middle;var u := a.dot(axis);var v := b.dot(axis)
+			if maxf(u,v)<-half or minf(u,v)>half:continue
+			for s in ([0.0,1.0] if is_equal_approx(u,v) else [clampf((-half-u)/(v-u),0,1),clampf((half-u)/(v-u),0,1)]):out = maxf(out,a.lerp(b,s).slide(axis).length())
+	return out-rim
 
 func finish() -> void:
 	print("VISUAL_MODELS ","PASS " if checks.all(func(c):return c.passed) else "FAIL ",checks.size()," checks")

@@ -576,7 +576,7 @@ func supply_member(owner: String, task: String, regrip: bool = true) -> bool:
 	expect(error.is_empty(),"supplied "+task+" for "+owner+": "+error)
 	return error.is_empty()
 
-## Supplied: the engine cradle, the knee brackets and the front stays, and the leg as the manual
+## Supplied: the engine cradle, the knee brackets, the thigh's pipes and hoses and the front stays, and the leg as the manual
 ## leaves it: front up again, held by its ends, its own clamps open, both walkways LOW. The trip
 ## itself is worked by hand in rear_up_ride_test and rear_up_return_test, so the leg is set in
 ## each pose rather than moved there.
@@ -587,7 +587,11 @@ func cradle_trip(owner: String = "left_leg") -> bool:
 	var on: Array=game.model.definitions.assemblies[owner].slots.keys().filter(func(sid):return sid.begins_with("engine_cradle") or sid.contains("_front_stay") or sid.contains("er_bracket") or sid.contains("_manifold"))
 	stages._fill(owner,on)
 	if error.is_empty():error=stages._knee_cylinders()
+	on+=stages.THIGH_RUNS
+	stages._fill(owner,on)
+	if error.is_empty():error=stages._join_couplings(owner)
 	await supply(rail,{"roll_height_m":0.0,"roll_deg":0.0,"gallery_l":"low","gallery_r":"low"})
+	if error.is_empty():error=stages._join_couplings(owner)
 	driver.stage_pose("floor",Vector3(8,.1,6));await frames(4)
 	var off: Array=on.filter(func(sid):return str(game.model.assemblies[owner].slots[sid]).is_empty())
 	expect(error.is_empty() and off.is_empty() and rail.roll_deg==0,"supplied: the engine cradle's trip: "+error+str(off))

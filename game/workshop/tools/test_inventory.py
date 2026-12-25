@@ -203,8 +203,12 @@ ROUTINE = (
     'walkway_fetch_input_test',  # The left leg's pages up on a walkway light the part's shelf first, and the lever once it is in hand; the lever thrown with it held (2026-12-25).
     'foot_rig_crane_input_test',  # The foot rig stopped by the crane on the right leg's dock: its refusal lights the crane console, whose E clears it (2026-12-26).
     'coil_strap_tilt_input_test',  # A coil strap's seat under the winding from every place along the bench: it asks for the tilt, lights the wheel and then fits (2026-12-26).
-    'manifold_input_test',  # The feed manifold and the inner lower knee bracket ridden up to HIGH and bolted on by hand, the leg rear up.
     'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
+    'manifold_input_test',  # The feed manifold, the outer hoses and the inner lower knee bracket ridden up to HIGH and fitted by hand, the leg rear up.
+    'thigh_lines_input_test',  # The thigh pipes and harness carried up to LOW and pushed in by hand, the harness off and on again.
+    'line_couplings_input_test',  # The inner hoses' ride: their drawer lit before the lever up the stair, pipe and hose nuts wound on with the mouse.
+    'coupling_undo_input_test',  # A hose nut half wound saved and reloaded; undo names the nut; one loosened and tightened again.
+    'hose_ends_input_test',  # Hose ends and sensor leads pushed on from the floor under the knee, the leg front up.
 )
 
 DIAGNOSTIC = (
@@ -309,6 +313,10 @@ STAGED = {
     'adapter_stand_input_test': 'actuator',
     'keel_manifold_input_test': 'hip_frame',
     'manifold_input_test': 'left_leg_build',
+    'thigh_lines_input_test': 'left_leg_build',
+    'line_couplings_input_test': 'left_leg_build',
+    'coupling_undo_input_test': 'left_leg_build',
+    'hose_ends_input_test': 'left_leg_build',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
     'leg_rig_dock_input_test': 'left_leg_dock',
@@ -394,7 +402,9 @@ CUE_WALKS = {
     'cue_pelvis': 'pelvis',
     'cue_left_leg_build_1': 'left_leg_build:1:24',
     'cue_left_leg_build_2': 'left_leg_build:25:44',
-    'cue_left_leg_build_3': 'left_leg_build:45:9999',
+    'cue_left_leg_build_3': 'left_leg_build:45:54',
+    'cue_left_leg_build_4': 'left_leg_build:55:61',
+    'cue_left_leg_build_5': 'left_leg_build:62:9999',
     'cue_hip_cylinders_a': 'hip_cylinders_a',
     'cue_left_leg_dock': 'left_leg_dock',
     'cue_right_leg_build': 'right_leg_build',
