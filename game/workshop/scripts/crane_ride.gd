@@ -52,8 +52,12 @@ const STANDING_HEIGHTS = [.02,.25,.5,.75,1.0]
 ## away is not beside them.
 const STEP_HEIGHT = .5
 const STEP_REACH = 2.5
-## The waiting platform, rails and all, lies within this of the teleporter.
+## The waiting platform, rails and all, stands within the first of the
+## teleporter. A hook, which hangs above HANGS, is beside it only within the
+## second: the shin's, 4.2 m off, is by the Heavy Module Bay.
 const BESIDE_CONSOLE = 4.4
+const HOOK_BESIDE_CONSOLE = 3.9
+const HANGS = 1.0
 const NOT_ABOARD = "Teleport to the crane at the crane console first."
 var crane: Node3D
 var game: Node3D
@@ -628,11 +632,11 @@ func _leg_on_the_way(collider: Object) -> String:
 	return "Drive the leg cart back onto the table first."
 
 ## Where a trip's platform or hook would stand, as the player knows it. The hook
-## comes down up to 5 m from the teleporter.
+## comes down up to 8 m from the teleporter.
 func _place_at(at: Vector3) -> String:
 	var spot := Vector2(at.x,at.z)
 	var console: Vector3 = crane.config.console_position
-	if spot.distance_to(Vector2(console.x,console.z)) <= BESIDE_CONSOLE:return "crane console"
+	if spot.distance_to(Vector2(console.x,console.z)) <= (HOOK_BESIDE_CONSOLE if at.y > HANGS else BESIDE_CONSOLE):return "crane console"
 	var workshop: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop
 	if _off(spot,workshop.rail.corridor) < _off(spot,workshop.bays.bulky.bounds):return "leg cart's rails"
 	return "floor by the Heavy Module Bay"

@@ -1,6 +1,6 @@
 extends "res://tests/kit/crane_ride_section.gd"
 ## What the crane console says when something stands where the crane would
-## appear (review, 2026-12-24). The hook comes down up to 5 m from the console,
+## appear (review, 2026-12-24). The hook comes down up to 8 m from the console,
 ## so the refusal names the place it needs, and a leg on its way to the gantry
 ## is told to finish it. Mechanical: the leg cart and the obstacles are placed.
 
