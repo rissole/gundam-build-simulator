@@ -5,13 +5,10 @@ extends SceneTree
 ## The launch, stage preparation, camera, light and quality settings are the player's own.
 ## A place is where a player's feet stand, so every picture is a view the game can give.
 ## A place with an eye and a fov instead matches a painted view exactly.
-## "take" fetches a part from its shelf with E first and keeps it in the hands: the manual's
-## cue then shows where it goes. "cue" holds the pulsing glows halfway, so pictures compare.
+## "first" lists what the player does before the picture: stand, look, press E.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
 const LoadingScreen = preload("res://scripts/loading_screen.gd")
-const PlayerDriver = preload("res://tests/kit/player_driver.gd")
-const CueMarker = preload("res://scripts/manual_cue_marker.gd")
 const SIZE = Vector2i(1600,900)
 ## Frames after which a view counts as settled: volumetric fog blends over about ten.
 const SETTLE_FRAMES = 14
@@ -20,7 +17,7 @@ const MAX_FRAMES = 60
 var game: Node
 var out := ""
 var check := false
-var rows: Array = []
+var taken := 0
 var eye_height := 0.0
 var field_of_view := 0.0
 var loading: RefCounted
@@ -73,15 +70,11 @@ func run() -> void:
 	await settle_stock()
 	print("LOOK_READY ",stage," ",int((Time.get_ticks_msec()-started)/1000.0)," s")
 	root.disable_3d = false
-	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(),true)
-	for place in places:await take(place,stage)
-	var file := FileAccess.open(out.path_join("shots-"+stage+"-"+str(wanted[0])+".json"),FileAccess.WRITE) if not out.is_empty() else null
-	if file != null:
-		file.store_string(JSON.stringify({"stage":stage,"renderer":RenderingServer.get_current_rendering_method(),
-			"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),
-			"engine":Engine.get_version_info().string,"shots":rows},"\t"))
-		file.close()
-	print("LOOK_OK ",rows.size())
+	# Places that put a part in the hands go last: nothing puts it back.
+	for place in places.filter(func(at):return not at.has("first"))+places.filter(func(at):return at.has("first")):
+		await take(place,stage)
+	if taken != places.size():fail("Only %d of %d places were done." % [taken,places.size()]);return
+	print("LOOK_OK ",taken)
 	quit(0)
 
 var _stage_done := false
@@ -103,9 +96,11 @@ func take(place: Dictionary, stage: String) -> void:
 	var began := Time.get_ticks_msec()
 	var player: CharacterBody3D = game.player
 	var feet := feet_of(place)
-	if game.paused:game.set_paused(false)
 	game.set_process(true);game.set_physics_process(true)
-	if place.has("take"):await fetch(place.take)
+	if game.paused:game.set_paused(false)
+	if place.has("first") and not game.hands.occupied():
+		for act in place.first:
+			if not await perform(act):fail("Nothing to press E on before "+place.id);return
 	if feet != Vector3.INF:
 		player.global_position = feet
 		player.velocity = Vector3.ZERO
@@ -114,8 +109,10 @@ func take(place: Dictionary, stage: String) -> void:
 	game.player_controller.update_crouch(place.get("crouch",false),1.0)
 	aim(place)
 	await physics_frame;await physics_frame
+	# Walking sets the eye's height every tick; a painted view has its own.
+	if place.has("eye"):game.set_physics_process(false)
 	aim(place)
-	var row := {"id":place.id,"title":place.title,"stage":stage,"standing":standing(place),"meets":meets()}
+	var row := {"stage":stage,"standing":standing(place),"meets":meets(),"held":game.hands.occupant()}
 	game.hud.visible = place.has("hud")
 	match str(place.get("hud","")):
 		"manual":game.hud.browser.open_browser()
@@ -126,10 +123,10 @@ func take(place: Dictionary, stage: String) -> void:
 			loading = LoadingScreen.new(game,"look-shots",["a","b"],{})
 			loading.mark("b")
 	if check:
-		rows.append(row)
+		taken += 1
 		if place.has("hud"):
 			await process_frame;await process_frame
-		print("CHECK\t",place.id,"\t",row.standing,"\t",row.meets,"\t",shows() if place.has("hud") else "")
+		print("CHECK\t",place.id,"\t",row.standing,"\t",row.meets,"\t",row.held,"\t",shows() if place.has("hud") else "")
 		close_panels(place)
 		return
 	var compiled := -1
@@ -139,7 +136,6 @@ func take(place: Dictionary, stage: String) -> void:
 	while steady < SETTLE_FRAMES and frames < MAX_FRAMES:
 		if feet != Vector3.INF:player.global_position = Vector3(feet.x,player.global_position.y,feet.z)
 		aim(place)
-		if place.has("cue"):hold_pulse()
 		if steady == SETTLE_FRAMES-1 and not place.has("hud"):
 			# The aim outline is the crosshair's; the manual's own glows stay.
 			game.set_process(false)
@@ -161,7 +157,13 @@ func take(place: Dictionary, stage: String) -> void:
 	row.frames = frames
 	row.eye = [snappedf(game.camera.global_position.x,.01),snappedf(game.camera.global_position.y,.01),snappedf(game.camera.global_position.z,.01)]
 	row.seconds = snappedf((Time.get_ticks_msec()-began)/1000.0,.1)
-	rows.append(row)
+	row.place = place
+	row.drawn_by = "%s, %s (%s) on %s" % [Engine.get_version_info().string,RenderingServer.get_current_rendering_method(),
+		RenderingServer.get_current_rendering_driver_name(),RenderingServer.get_video_adapter_name()]
+	var file := FileAccess.open(out.path_join(place.id+".json"),FileAccess.WRITE)
+	if file == null:fail("Cannot write in "+out);return
+	file.store_string(JSON.stringify(row,"\t"));file.close()
+	taken += 1
 	print("SHOT\t",place.id,"\t",row.seconds," s\t",frames," frames\t",row.view.draws," draws\t",row.view.triangles," tris\t",row.standing)
 	close_panels(place)
 
@@ -196,25 +198,17 @@ func shows() -> String:
 	if hud.pause_panel.visible:return "pause menu"
 	return "prompt: "+hud.target_label.text.replace("\n"," | ") if hud.target_panel.visible else "no prompt"
 
-func fetch(family: String) -> void:
-	var driver := PlayerDriver.new(game)
-	var bin: Node3D = game.bins[game.storage.by_family[family]]
-	var stand: Vector3 = bin.global_transform*Vector3(0,0,1.3)
-	game.camera.fov = field_of_view
-	driver.stage_pose("at the shelf of "+family,Vector3(stand.x,.01,stand.z));await physics_frame;await physics_frame
-	driver.look(bin.global_transform*Vector3(0,.13,.27));await driver.frames(4)
-	driver.tap(KEY_E);await driver.frames(20)
-	print("FETCH\t",family,"\t",game.model.held_item(),"\t",bin.global_position)
-
-func hold_pulse() -> void:
-	for mesh in game.find_children("*","MeshInstance3D",true,false):
-		var glow: Material = mesh.material_override
-		if not glow is ShaderMaterial or glow.shader != CueMarker.GLOW or glow.has_meta("held"):continue
-		glow.set_meta("held",true)
-		var levels: Array = ["dim_alpha","bright_alpha"].map(func(name):
-			var level = glow.get_shader_parameter(name)
-			return level if level != null else RenderingServer.shader_get_parameter_default(CueMarker.GLOW.get_rid(),name))
-		for name in ["dim_alpha","bright_alpha"]:glow.set_shader_parameter(name,(levels[0]+levels[1])/2)
+## One of a place's "first" acts, through the aim and E the player uses.
+func perform(act: Dictionary) -> bool:
+	game.automation.place_player(point(act.feet)+Vector3.UP*.03)
+	aim({})
+	for tick in 4:await physics_frame
+	game.automation.look_at_point(point(act.look))
+	await process_frame
+	if game.automation.refresh_target().is_empty() or not game.automation.access_error().is_empty():return false
+	game.interact()
+	for tick in 40:await physics_frame
+	return true
 
 ## Where the player stands for this place; INF leaves them where the stage put them.
 func feet_of(place: Dictionary) -> Vector3:

@@ -1,65 +1,102 @@
 # Pictures of the running game from named places (game/workshop/tools/look_places.json).
-# By hand, for any branch that has this file:
-#   gh workflow run look.yml --ref swarm/<packet>                      every place, beside main's
-#   gh workflow run look.yml --ref swarm/<packet> -f only="spawn foot-rig"
-# Then: gh run download <run> -n pictures --dir <scratch>
+# Started by: python3 game/workshop/tools/look_shots.py photograph --out <folder>
 # The game's own Forward+ renderer and quality settings, drawn by the processor (Mesa lavapipe).
+# Main's pictures are kept and reused until main moves. To draw them ahead of the branches:
+#   gh workflow run look.yml --ref main
 # Pictures show only the game and are kept 3 days: the repository is public.
 name: Look pictures
+run-name: Look pictures ${{ inputs.tag }}
 
 on:
-  push:
-    branches: [swarm/V1, swarm/V4a]
-    paths: ['.github/workflows/look.yml', 'game/workshop/**']
   workflow_dispatch:
     inputs:
       only:
         description: Place ids, space separated (empty = all)
+        default: ''
+      alone:
+        description: Leave out main's pictures
+        type: boolean
+        default: false
+      mac:
+        description: Also draw six places on a Mac's Metal, to check the software renderer
+        type: boolean
+        default: false
+      tag:
+        description: Any word, to find this run by its name
         default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: look-${{ github.ref }}
+  group: look-${{ github.ref }}-${{ inputs.only }}
   cancel-in-progress: true
 
 env:
   GODOT_VERSION: 4.7.2
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+      main: ${{ steps.main.outputs.commit }}
+      main_drawn: ${{ steps.plan.outputs.main_drawn }}
+      kept: ${{ steps.main.outputs.kept }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: game/workshop/tools
+      - id: main
+        run: |
+          commit=$(git ls-remote origin refs/heads/main | cut -f1)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "kept=look-main-$commit-${{ hashFiles('game/workshop/tools/look_shots.gd') }}-" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: before
+          key: ${{ steps.main.outputs.kept }}${{ github.run_id }}
+          restore-keys: ${{ steps.main.outputs.kept }}
+      - id: plan
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          python3 game/workshop/tools/look_shots.py plan --have before --only "$ONLY" \
+            ${{ inputs.alone && '--alone' || '' }} ${{ github.ref == 'refs/heads/main' && '--main' || '' }} | tee -a "$GITHUB_OUTPUT"
+
   shoot:
+    needs: plan
+    if: needs.plan.outputs.jobs != '[]'
+    name: ${{ matrix.version }} ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJSON(github.event_name == 'push' && '["branch", "web"]' || '["branch", "main"]') }}
-        part: [1, 2, 3, 4, 5]
+        include: ${{ fromJSON(needs.plan.outputs.jobs) }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.version == 'main' && 'main' || github.sha }}
-      # main's game is photographed by the branch's tool, from the branch's places.
+          ref: ${{ matrix.version == 'main' && needs.plan.outputs.main || github.sha }}
+      # Main's game is photographed by this branch's tool, from this branch's places.
       - if: matrix.version == 'main'
         env:
           SHA: ${{ github.sha }}
         run: |
           git fetch -q --depth 1 origin "$SHA"
-          git checkout -q FETCH_HEAD -- game/workshop/tools/look_shots.gd game/workshop/tools/look_shots.py game/workshop/tools/look_places.json
+          git checkout -q FETCH_HEAD -- .github/actions game/workshop/tools/look_shots.gd game/workshop/tools/look_shots.py game/workshop/tools/look_places.json
       - uses: ./.github/actions/godot
       - name: Software Vulkan and a virtual screen
         run: |
           sudo apt-get update -qq
           sudo apt-get install -yqq xvfb mesa-vulkan-drivers libvulkan1 >/dev/null
-          ls /usr/share/vulkan/icd.d/
-      - name: Pictures, part ${{ matrix.part }} of 5
+      - name: Pictures
         env:
-          ONLY: ${{ inputs.only || (matrix.version == 'web' && 'hall-front foot-rig gantry-floor drawers-1m5 orientation-room' || 'spawn hall-front hall-nw hall-se hall-ceiling gantry-floor aisle-foot-1 shelf-foot-1 drawers-1m5 crane-console-2m foot-rig foot-rig-front cue-shelf cue-foot-rig cue-foot-rig-far cue-foot-control cue-gantry orientation-room') }}
+          PLACES: ${{ matrix.places }}
         run: |
           export VK_ICD_FILENAMES="$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)"
-          xvfb-run -a -s "-screen 0 1600x900x24" python3 game/workshop/tools/look_shots.py shoot \
-            --out shots --shard ${{ matrix.part }}/5 ${{ matrix.version == 'web' && '--renderer web' || '' }} ${ONLY:+--only $ONLY}
+          xvfb-run -a -s "-screen 0 1600x900x24" python3 game/workshop/tools/look_shots.py shoot --out shots --places "$PLACES"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -68,35 +105,66 @@ jobs:
           retention-days: 1
 
   sheets:
-    needs: shoot
-    if: always()
+    needs: [plan, shoot]
+    if: ${{ always() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: game/workshop/tools
+      - uses: actions/cache/restore@v4
+        with:
+          path: before
+          key: ${{ needs.plan.outputs.kept }}${{ github.run_id }}
+          restore-keys: ${{ needs.plan.outputs.kept }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-main-*
+          path: before
+          merge-multiple: true
       - uses: actions/download-artifact@v4
         with:
           pattern: part-branch-*
           path: pictures
           merge-multiple: true
-      - uses: actions/download-artifact@v4
-        if: github.event_name != 'push'
+      - uses: actions/cache/save@v4
+        if: needs.plan.outputs.main_drawn == 'true'
         with:
-          pattern: part-main-*
           path: before
-          merge-multiple: true
-      - run: |
+          key: ${{ needs.plan.outputs.kept }}${{ github.run_id }}
+      - env:
+          BESIDE: ${{ !inputs.alone && github.ref != 'refs/heads/main' }}
+        run: |
           pip install -q pillow
-          python3 game/workshop/tools/look_shots.py sheets --shots pictures $([ -d before ] && echo --before before)
+          [ "$GITHUB_REF" = refs/heads/main ] && { mkdir -p pictures; cp before/* pictures/; }
+          python3 game/workshop/tools/look_shots.py sheets --shots pictures $([ "$BESIDE" = true ] && echo --before before)
           cat pictures/index.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: pictures
-          path: |
-            pictures/*.png
-            pictures/*.jpg
-            pictures/index.md
-            pictures/log-*.txt
+          path: pictures/
+          retention-days: 3
+
+  # Artifact "mac": what the software renderer changes, after a renderer, light or Godot change.
+  mac:
+    if: inputs.mac
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p ~/godot-engine
+          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
+          unzip -q /tmp/godot.zip -d ~/godot-engine
+          echo "GODOT_BIN=$HOME/godot-engine/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+          system_profiler SPDisplaysDataType
+      - run: |
+          "$GODOT_BIN" --headless --path game/workshop --editor --import > /tmp/import.log 2>&1 || { tail -40 /tmp/import.log; exit 1; }
+          python3 game/workshop/tools/look_shots.py shoot --out shots --places "spawn-hud hall-nw foot-rig-front crane-console-2m wall-pv-shelves drawers-close"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac
+          path: shots/
           retention-days: 3

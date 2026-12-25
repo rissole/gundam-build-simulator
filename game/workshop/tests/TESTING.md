@@ -49,6 +49,23 @@ A test that fails only there is still a failure: Linux and a slower machine have
 exposed one timing bug that the Mac hid. Times there don't count against the 60 s warning.
 Free limits and what to push: [swarm plan](../../../design/game/christmas-swarm-plan.md#tests-on-github).
 
+## Look pictures
+
+`tools/look_shots.py photograph --out DIR` draws the running game on GitHub from the places in `tools/look_places.json` and downloads the
+pictures ([how to use them](../../../design/game/review-process.md#pictures-for-anything-that-changes-how-the-game-looks)). It launches a
+stage the way a player does, stands the player there, waits until no shader has compiled for 14 frames (volumetric fog blends over about
+ten), and saves 1600x900.
+
+- **Same as the game:** Forward+, the project's quality settings, fog, shadows, contact shading, glow, antialiasing, the player's camera.
+- **Drawn by the processor** (Mesa lavapipe on Vulkan), so it says nothing about frame time. Draw calls and triangles do carry over.
+- **Wider than the game's 1440x900:** the picture shows more at the sides, never less.
+- Yellow cones, arrows and parts are the manual's cues. They pulse, so their strength differs between two pictures of the same thing.
+- A place is `feet` (where the player stands) and `look`. `hud` shows the screen: `play`, `manual`, `paused` or `stages`. `first` lists what
+  the player does before, such as taking a part. `eye` and `fov` match a painted view exactly.
+- Main's pictures are kept until main moves. After a merge that changes the look, `gh workflow run look.yml --ref main` draws them once
+  for every branch; without it, each branch draws main's itself.
+- `gh workflow run look.yml --ref <branch> -f mac=true` also draws six places on a GitHub Mac (artifact `mac`).
+
 ## Branch review: run_review.py
 
 `python3 game/workshop/tools/run_review.py [RANGE]` (default `main...HEAD`) is
