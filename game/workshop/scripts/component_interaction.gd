@@ -216,6 +216,8 @@ func wrong_part(owner: String, sid: String, uid: String) -> Dictionary:
 	var model = game.model
 	var next: String = model.next_connection(owner,sid)
 	var spec: Dictionary = model.slot_definition(owner,next)
+	# The outer winding comes from the winder, not the hands: its reason is the winder's.
+	if spec.get("wound",false):return {}
 	var selected: String = model.items[uid].kind if model.items.has(uid) else ""
 	var by_hand: bool = not spec.has("assembly") and not spec.get("support_required",false)
 	var carry: String = model.definitions.parts[spec.accepts].carry_class if by_hand else ""
@@ -460,7 +462,8 @@ func update_service_view() -> void:
 		for mesh in body.get_children():
 			if not mesh is MeshInstance3D or not mesh.has_meta("slot_id"):continue
 			var slot: Dictionary = d.slots[mesh.get_meta("slot_id")]
-			mesh.visible = not (closed and slot.get("enclosed",false))
+			# A part-wound layer shows its turns instead (coil_winder.gd).
+			mesh.visible = not (closed and slot.get("enclosed",false)) and not mesh.get_meta("wound_hidden",false)
 		if body.has_meta("assembly_render_group"):
 			body.get_meta("assembly_render_group").refresh()
 

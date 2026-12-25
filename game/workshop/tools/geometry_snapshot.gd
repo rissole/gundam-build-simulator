@@ -703,6 +703,8 @@ func _judge(owner: String, sid: String) -> void:
 	if not child_target.is_empty() and str(slots.get(child_target,"")).is_empty():return
 	var page := str(page_of.get(owner+"|"+sid,""))
 	if not page in seen_pages:seen_pages.append(page)
+	# The winder fits it: no hand carries it there or reaches for it.
+	if spec.get("wound",false):return
 	var kind := str(spec.accepts)
 	var definition: Dictionary = game.model.definitions.parts.get(kind,{})
 	var carried: bool = str(definition.get("carry_class","")) != "pocket"
