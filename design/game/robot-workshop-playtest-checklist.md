@@ -2,6 +2,14 @@
 
 Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
+
+## Workshop look, played by the user 2026-12-26
+
+- [ ] "the workshop blue is still too bright, it looks like something from a carnival": darker, greyer steel; with Astra.
+- [ ] "the elevators on the gantry still look like scripted block models": real models for both lifts; with Astra.
+- [ ] "there are still these awful 4 diagonal rectangular prisms on the back of the gantry": the stepped braces behind both columns go; with Astra.
+- [ ] "the roller door the robot would theoretically exit the gantry from is gone too": it was replaced by four panelled leaves when the hall turned blue; the roller door comes back; with Astra.
+
 ## Open now (as of 2026-12-18)
 
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
