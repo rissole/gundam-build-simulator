@@ -25,9 +25,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | on main (batch 6). Left: 0.25 m in `shoulder-and-upper-arm.md` 338, 694-695 and `workshop-reorganise-plan.md` 95 | `33871ddd` | |
 | [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 3 reviewed: machines and storage accept with fixes, slice 1 (the core's place) back for a small redo, now W3. Hall growth can come in stages; the rest of the fixes wait for the chest's and backpack's final lists | `ea2fc650` | |
 | W3 the core's place in the game | Workshop | on main: 23 columns, screw drawers, all 770 pieces in stock, waiting rack (23 places, `waiting_rack.gd`). Switch for builds: `CORE_STOCK` in `core_storage.py`. Reviewed "merge"; stage check green (run 51724408017). Next packet: clamps, yoke, bridge, crane trip, order gates, putting a piece on the rack | `7e74b2c4` | |
-| TR1 a parts trolley | Workshop, Integration | on main; Astra's model done on `swarm/M6` (`0eb1322c`), goes into the game after F8 merges | `swarm/B1` | |
+| TR1 a parts trolley | Workshop, Integration | on main, with Astra's model (F9) | `swarm/B1` | |
 | F8 undo to the trolley, room for it, struts by input, faster loading and bolts, tests split | Integration | on main; stage check green (run 51747711888). The arm rig's own tests are diagnostics and weren't run after its rails were shortened | `75b32d80` | |
-| F9 Astra's trolley in the game, "Invalid child assembly", last slow tests | Integration | running | `swarm/F9` | |
+| F9 Astra's trolley in the game, "Invalid child assembly", last slow tests | Integration | on main; stage check green (run 51754887488). Next slowest tests: `rear_up_ride_test` 89 s, `foot_rig_refusals_test` 80 s | `467a2229` | |
 | LK1 glass, screen glass, leather, motor green | Look | on main; list in `design/visual-design/chest-finishes.md` | `1dadcf18` | |
 | [W2](W2.md) aisle 3 deep, with a shared hardware bank | Workshop | slice 1 on main, stage check green (run 51703476785). `robot_workshop_test`, `pitch_build_test` and `pockets_workshop_test` were edited but not run | `6596f883` | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
@@ -43,7 +43,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | CH3 one number, one shape | Build Sequence | on main: 3,850 pieces, 916 part numbers, 486 pages; `whole.py fit` passes | `1b984263` | |
 | CH4 the core frame ("Core frame A"), arm motors, checks, numbers | Build Sequence | on main (squashed; never push `swarm/CH1`, its history has home paths; start new chest work from main): 21 sub-assemblies, 4,056 pieces, 973 part numbers, 509 pages. Core frame 210 pieces, 23 pages. Four must-fix findings fixed, fixes not re-reviewed. Open: crane with 259 kg more, hand room at the long clamp nut and sill wedge, `design/game/workshop-upper-body/plan.py` has old numbers and no core frame | `357b7102` | |
 | A1 left arm's direction: how it's built, ranges for the robot fitting its own head | Build Sequence | running | `swarm/A1` | |
-| A2 left arm's concept sheets | Look, Astra draws | running; user's yes needed before any part breakdown | `swarm/A2` | A1's numbers |
+| A2 left arm's concept sheets | Look, Astra draws | v1 sheets drawn, shapes drifted; round 2 (separate pictures over measured guides) queued on Astra (`54895b2f`); user's yes needed before any part breakdown | `swarm/A2` | A1's numbers |
 | W4 homes for the final chest, booster and leg engine lists; hall growth in slices | Workshop | running | `swarm/W4` | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |

@@ -203,10 +203,15 @@ All four: **Load** "Left-foot frame" (`./play.command -- --stage=foot`).
 - [ ] **Go to** the same step, fit the rail off the trolley, then press Z. **Judge:** is it clear that the rail went back to the trolley?
 - [ ] **Load** "Left-leg docking" (`./play.command -- --stage=left_leg_dock`). **Go to** STEP 3 OF 21, "Fasten retaining half 1". **Judge:** do bolts go in without a hitch?
 - [ ] **Load** "Backpack delivery" (`./play.command -- --stage=backpack`). **Go to** STEP 4 OF 6, "Attach the backpack struts". **Judge:** can you find and work the struts from the ropes? Skip it if the tall boosters come first.
+- [ ] **Load** "Left-foot frame". **Go to** STEP 1 OF 18, "Outer rear rail", as it loads; push the trolley, then pull it back. **Judge:** do the casters look right as they swing round?
+- [ ] **Go to** the same step, put the rail on the side rack. **Judge:** does it look odd that the empty arms vanish where a part takes their place?
+- [ ] **Load** "Left-foot hinge, drives and wiring" (`./play.command -- --stage=foot_drives`). **Go to** STEP 2 OF 34, "Lever clevis"; skip it, wind the forefoot on, press Z.
+  **Judge:** is it clear why Z refuses?
+- [ ] **Load** "Hip frame" (`./play.command -- --stage=hip_frame`), as it loads. **Judge:** do the gallery corners still flicker?
 
 New text: "Parts trolley" (Place, Push); "Carry the … by hand."; "Put the … on the top deck / lower deck / side rack."; "Take a (long) part off
 the parts trolley first."; "Step back from the parts trolley."; "Pull the parts trolley clear of the … first."; "Move the parts trolley clear.";
-"The parts trolley blocks the foot rig. Move the parts trolley clear."; "Move the parts trolley away from the crane console."
+"The parts trolley blocks the foot rig. Move the parts trolley clear."; "Move the parts trolley away from the crane console."; "Leave the forefoot sleeve bushing on." (Z, before the lever clevis is on).
 
 ## The power core's shelves — 2026-12-25
 
