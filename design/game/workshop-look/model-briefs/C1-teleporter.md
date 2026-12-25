@@ -35,15 +35,15 @@ The game lights each lamp node by itself.
 - Treads: 37 cast steel pieces on that glass, `deck`, tops at y 0.120, edges broken 3 mm: a disc of radius 0.074, then rings of 8 (0.09 to 0.21), 12 (0.226 to 0.342) and 16 (0.358 to 0.474), staggered like brickwork. The gaps, 14 to 18 wide, are where the light comes up. Each tread is held by one flush six-sided screw, `steel`, its top at most y 0.122.
 
 **Posts at −72°, −24°, 24° and 72° on radius 0.53.**
-- Foot: a cast block 0.13 wide, 0.12 deep, up to y 0.18, over the frame, with a flange 15 thick on the floor and two anchors with washer, nut and stud. One step in its outline.
-- `Lamp_Posts`: a glass tube, radius 0.030, y 0.18 to 1.07.
-- Cage: four steel bars, radius 5, on radius 0.042 round the tube, between a turned socket below and one above; a thin steel ring at a quarter and at three quarters. In the middle a copper winding 0.12 high, radius up to 0.050, between two dark collars.
+- Foot: a cast block 0.14 wide, 0.13 deep, from the floor through the frame up to y 0.18, one step in its outline. Beside it, 0.10 to each side on radius 0.542, an anchor with washer, nut and stud on the frame's lower flange, at y 0.032. The windings stop 14° short of each post's middle, so the nuts stand free.
+- `Lamp_Posts`: a glass tube, radius 0.040, y 0.18 to 1.07.
+- Cage: four steel bars, radius 5, on radius 0.055 round the tube, between a turned socket below and one above; a thin steel ring at a quarter and at three quarters. In the middle a copper winding 0.12 high, radius up to 0.065, seven turns, each a real ridge at least 4 deep, between two dark collars.
 
-**Rail, waist-high.** `steel` tube, radius 0.028, its middle on radius 0.53 at y 1.120, from −78° to 78°, ends closed with a low dome. On each post a split clamp, `gunmetal`, at most 20 thick over the rail, two bolts through its ears.
+**Rail, waist-high.** `steel` tube, radius 0.034, stout as in the painting, its middle on radius 0.53 at y 1.120, from −78° to 78°, ends closed with a low dome. On each post a split clamp, `gunmetal`, at most 20 thick over the rail, two bolts through its ears.
 
 **Button, on the middle of the rail.** Its axis runs through the rail and looks 40° up at the player's face. Distances along that axis count from `Button`'s origin, positive toward the player:
-- Housing: a turned drum, radius 0.13, `gunmetal`. Its front half, from −0.05 on, is a ring round the button; behind −0.05 it is solid and tapers to a split clamp round the rail with four bolts. On its front flange eight bolts. It may reach back to z −0.66.
-- Guard: a `steel` ring, inner radius 0.105, whose front stands at 0.028 to 0.032, so 6 to 10 before the button: a hip can't press it. A dark `graphite` lip between guard and housing.
+- Housing: a turned drum, radius 0.13, `gunmetal`, with a front flange, radius 0.142, whose face stands at 0.015. From −0.05 forward it is a ring round the button; behind that it is solid and tapers to a split clamp round the rail with four bolts. On the flange eight bolts, heads of radius 0.008, on radius 0.130. It may reach back to z −0.66.
+- Guard: a `steel` ring, radius 0.105 to 0.116, 32 sides or more inside and out as the well behind it, whose front stands at 0.028 to 0.032, so 6 to 10 before the button: a hip can't press it. A narrow dark `graphite` lip between guard and flange.
 - `Button`: radius 0.100, one thick piece of amber glass, from −0.030 to 0.022, face slightly domed, with a low raised ring at radius 0.075 where the palm lies. Behind it a stem, radius 0.03, down to −0.055 into the housing. The well stays free for its travel.
 
 **Cables.** Two hoses, radius 10, `rubber`, from the housing's back down the outside of the post at −24°, three steel clips, into a gland on that post's foot. At the back of the pad (0°) a gland box in the frame; from z −0.56 two larger hoses, radius 12, part of `Duct`, bend down into the duct.
@@ -67,7 +67,7 @@ The hall is dark blue: walls lightness 11 to 28 (CIE L), painted floor 41, slate
 - Grooves under 2 mm can't be seen. Hexagon heads have 6 sides, small rounds 8 to 12, rail and tubes 12 to 16, the pad's rings 48. Only truly round faces are smooth.
 - Solids may overlap, must be closed, and must touch another. Faces of two paints never lie in one plane where both show: leave 0.5 mm.
 
-**Triangles:** at most 12,000, of them 1,500 in `Duct`. There is one in the hall, so spend them: about 2,500 each on treads and rim, 3,000 on posts, 1,200 each on rail with clamps and on housing with button.
+**Triangles:** at most 16,000, of them 1,500 in `Duct`. There is one in the hall, so spend them: about 2,500 each on treads and rim, 4,500 on posts, 1,200 each on rail with clamps and on housing with button, 1,500 on frame, glass and hoses.
 
 ## Script
 

@@ -112,7 +112,7 @@ A leaning head can cradle a shape only if its slope is under 30°: Integration t
 
 | Asset | Where | Replaces | Triangles | Made by |
 | --- | --- | --- | --- | --- |
-| **The crane teleporter:** a pad to stand on, waist-high rail, one large lit button; no words. Picked by the user on 2026-12-25, a combination of A and C | (7.4, 23.6), turned 195°: [why there](model-briefs/C1-notes.md) | Three plain boxes and two boards | at most 12,000, one of a kind | Astra [C1](model-briefs/C1-teleporter.md) |
+| **The crane teleporter:** a pad to stand on, waist-high rail, one large lit button; no words. Picked by the user on 2026-12-25, a combination of A and C | (7.4, 23.6), turned 195°: [why there](model-briefs/C1-notes.md) | Three plain boxes and two boards | at most 16,000, one of a kind | Astra [C1](model-briefs/C1-teleporter.md) |
 | Landing spot 2.9 × 2.4 (the floor duct is part of C1) | (9.40, 20.72), 34 of 44 trips; (8.42, 20.10), the other 10 | Nothing links console and crane | 300 | Script |
 | Girder 37.8 m with end trucks; trolley with drum; hook block, spreader, magnets | Today's places; about 0.5 m is free above the bridge | Single boxes, square cables | 7,500 | Astra |
 | Columns with feet, brackets, runway beams | 8 and 2 | Boxes on plain blocks | 900 a column | Script |

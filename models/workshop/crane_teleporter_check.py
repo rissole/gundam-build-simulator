@@ -16,7 +16,7 @@ HOUSING = (.150, .950, -.660)            # the button's housing may reach furthe
 TREAD, WALK = .120, .47                 # the walking face, and the radius it is measured to
 GLASS = .112                            # the lit floor between the treads: no higher
 LIT = (.15, .35)                        # its share of the walking face
-RAIL = (.530, 1.120, .028, 78)          # the rail: radius and height of its middle, half its thickness, how far it goes to each side
+RAIL = (.530, 1.120, .034, 78)          # the rail: radius and height of its middle, half its thickness, how far it goes to each side
 POSTS = (-72, -24, 24, 72)              # degrees from the button, to the player's right
 AXIS = (0, sin(radians(40)), cos(radians(40)))            # the way the button faces
 SEAT = (0, 1.176, -.462)                # Button's origin on that axis
@@ -24,7 +24,7 @@ LENS = (.101, -.030, .022)              # the button's radius, and how far it re
 TRAVEL = .014                           # how far it goes in
 STEM = .045                             # what of it lies deeper is no thicker than this
 DUCT = (.130, .035, -.800, -2.640, .268)   # half its width, its height past the third number, and its cut end: z = -2.640 + .268 x
-MOST, MOST_DUCT = 12000, 1500
+MOST, MOST_DUCT = 16000, 1500
 BODY = {"gunmetal", "steel", "copper", "graphite", "rubber", "deck"}
 NODES = {"CraneTeleporter": BODY, "Button": {"glow"}, "Lamp_Floor": {"glow"}, "Lamp_Posts": {"glow"}, "Lamp_Rim": {"glow"},
          "Duct": {"gunmetal", "steel", "rubber"}, "Hand": None}
