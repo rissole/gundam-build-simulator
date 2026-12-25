@@ -8,7 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Crane teleporter — 2026-12-26](#crane-teleporter--2026-12-26): 4 open (the pad, rail and large button in place of the crane console; 2 questions; "console" is "teleporter" in 6 lines)
-- [Crane loads coming down — 2026-12-26](#crane-loads-coming-down--2026-12-26): 6 open (defects: the heavy module rig's jaws, a brace shoe, loads flown by hand through the leg rig, the arm rig's lifting points hidden; 2 to play: calf shells and lamps, thigh spar)
+- [Crane loads coming down — 2026-12-26](#crane-loads-coming-down--2026-12-26): 8 open (defects: the heavy module rig's jaws, a brace shoe, loads flown by hand through the leg rig, the arm rig's lifting points hidden, the chest and the head baseplate stopped at their ghosts' height; 2 to play: calf shells and lamps, thigh spar)
 - [Chest service plugs — 2026-12-25](#chest-service-plugs--2026-12-25): 1 open (both plugs moved to the hip's sides, where a rear rope reaches them; no new text)
 - [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
@@ -141,7 +141,8 @@ Changed text (old → new), object in play if any is wrong:
 Each ridden trip's last two legs, flown with held C, checked in the stage that makes it: the drawn triangles of the load,
 spreader and platform against the drawn triangles of what stands. Depth is the shortest move that parts the two. "Seen" is the
 share of the contact a rider sees from the platform's best spot. New text, for a load flown down onto the floor: "Raise the arm rig off
-the floor." (any load's name).
+the floor." (any load's name as the manual has it: "head baseplate", not "prepared head baseplate"). Where the platform reaches the
+floor before the load, as under the left shin: "Raise the crane platform off the floor." (new; it stopped without a word).
 
 Defects (each needs a rig or stand changed, so nothing was changed):
 
@@ -176,6 +177,14 @@ Defects (each needs a rig or stand changed, so nothing was changed):
 - [ ] **The arm rig's lifting points are hidden at its pickup.** Load "Left-arm delivery" (`./play.command -- --stage=left_arm`), go to
   LEFT-ARM DELIVERY · STEP 1 OF 8, "Bring the arm rig to the Limb Bay", and ride the empty hook to the parked arm rig: a parts shelf and
   the arm rig itself stand between the rider and the four lifting points. Not looked into yet.
+- [ ] **The chest stops short of the robot at its ghost's height.** Load "Chest delivery" (`./play.command -- --stage=chest`), go to
+  CHEST DELIVERY · STEP 2 OF 4, "Seat the prepared chest", and fly the lifted chest across level with its ghost or just under it. It
+  stops at z 24.6, 1.4 m short, with "Move the component out of the travel area.", which names nothing the player can move. Risen
+  0.3 m above the ghost it goes on and lands. The text should say to raise the chest. Not looked into yet.
+- [ ] **The head baseplate hits the open upper gantry at its ghost's height.** Load "Head fitting" (`./play.command -- --stage=head`), go
+  to HEAD FITTING · STEP 2 OF 13, "Head baseplate: deliver", and raise the lifted baseplate at its rig to its ghost's height, then fly
+  it across. The gantry's open left wing stops it at x 4.1 with "The crane hits the gantry. Send it back."; 0.3 m higher it stops too.
+  Crossing at 8 m, then rising in front of the robot, works; nothing says so. Not looked into yet.
 
 Fixed by moving the platform, the way in or the landing lamps; please look:
 

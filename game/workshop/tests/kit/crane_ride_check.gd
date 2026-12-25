@@ -192,6 +192,25 @@ func hold_key(code: int, until: Callable, limit: int = 900) -> bool:
 	game.scripted_controls[code]=false;await frames(2)
 	return until.call()
 
+## What the panel says with `keys` held, each change once, in order.
+func heard(keys: Array, ticks: int) -> Array:
+	var said:=[]
+	for key in keys:game.scripted_controls[key]=true
+	for i in ticks:
+		await frames(1)
+		if said.is_empty() or said.back()!=ride.blocked_reason:said.append(ride.blocked_reason)
+	for key in keys:game.scripted_controls[key]=false
+	await frames(2);return said
+
+## On the floor, held C with a push at `obstacle` tells the floor's reason, then
+## the obstacle's, and stays with that: they took turns (2026-12-26).
+func steady_on_floor(key: int, obstacle: String, floor_told: String, label: String) -> void:
+	var plain: String="The crane hits the %s. Send it back."%obstacle
+	var said: Array=await heard([KEY_C,key],240)
+	var told: Array=said.filter(func(text):return text!="")
+	if told.front()==floor_told:told.pop_front()
+	expect(told in [[plain],[plain,"Raise the crane over the %s."%obstacle]] and said.back()!="",label+"on the floor and pushed at the "+obstacle+", it is told once: "+str(said))
+
 func keep_aboard() -> void:
 	game.player.global_position=ride._deck_world()+Vector3(0,.05,0);game.player.velocity=Vector3.ZERO
 

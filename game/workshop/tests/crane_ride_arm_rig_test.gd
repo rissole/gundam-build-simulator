@@ -20,6 +20,9 @@ func stops_at_floor(from: Transform3D) -> void:
 		var low:=INF
 		for entry in crane.load_geometry().shapes:low=minf(low,(ride.load_frame*entry.transform*(MotionSweep.local_bounds(entry.shape) as AABB)).position.y)
 		expect(ride.phase=="fly" and low>=0.0 and low<.02 and ride._deck_world().y>0.0 and told>40,"held C at "+str(at)+" stops the arm rig on the floor and says so: its feet at %.3f, "%low+ride.phase+", told "+str(told)+" ticks "+ride.blocked_reason)
+		if at.x==6:
+			game.player.rotation.y=0
+			await steady_on_floor(KEY_A,"parts shelf","Raise the arm rig off the floor.","the arm rig: ")
 		ride.load_frame.origin.y=.3;crane._refresh();await board()
 		await hold_key(KEY_SPACE,func():return ride.load_frame.origin.y>.5,90)
 		expect(ride.load_frame.origin.y>.5 and ride.blocked_reason.is_empty(),"held Space lifts it off again: "+ride.blocked_reason)
