@@ -1365,6 +1365,38 @@
    "title": "Orientation room start",
    "stage": "orientation",
    "hud": "play"
+  },
+  {
+   "id": "hall-ceiling-step",
+   "title": "Floor, light and ceiling",
+   "stage": "foot",
+   "feet": [
+    -0.85,
+    0,
+    24.65
+   ],
+   "look": [
+    13.05,
+    9,
+    3.05
+   ]
+  },
+  {
+   "id": "spawn-step",
+   "title": "Where a stage starts",
+   "stage": "foot",
+   "look": [
+    -5.93,
+    1.65,
+    -6
+   ],
+   "eye": [
+    -5.93,
+    1.65,
+    3.4
+   ],
+   "fov": 75,
+   "painted": true
   }
  ]
 }

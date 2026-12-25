@@ -24,6 +24,10 @@ on:
       mac_places:
         description: Place ids to draw on the Mac alone, for stages too heavy for the software renderer (core_coils)
         default: ''
+      browser:
+        description: Draw with the browser build's renderer (Compatibility) instead
+        type: boolean
+        default: false
       tag:
         description: Any word, to find this run by its name
         default: ''
@@ -32,7 +36,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: look-${{ github.ref }}-${{ inputs.only }}-${{ inputs.mac_places }}
+  group: look-${{ github.ref }}-${{ inputs.only }}-${{ inputs.mac_places }}-${{ inputs.browser }}
   cancel-in-progress: true
 
 env:
@@ -55,7 +59,7 @@ jobs:
         run: |
           commit=$(git ls-remote origin refs/heads/main | cut -f1)
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
-          echo "kept=look-main-$commit-${{ hashFiles('game/workshop/tools/look_shots.gd') }}-" >> "$GITHUB_OUTPUT"
+          echo "kept=look-main-${{ inputs.browser && 'browser-' || '' }}$commit-${{ hashFiles('game/workshop/tools/look_shots.gd') }}-" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         with:
           path: before
@@ -98,6 +102,7 @@ jobs:
       - name: Pictures
         env:
           PLACES: ${{ matrix.places }}
+          LOOK_BROWSER: ${{ inputs.browser && '1' || '' }}
         run: |
           export VK_ICD_FILENAMES="$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)"
           xvfb-run -a -s "-screen 0 1600x900x24" python3 game/workshop/tools/look_shots.py shoot --out shots --places "$PLACES"
