@@ -17,6 +17,10 @@ from glb_io import read  # noqa: E402
 DESIGN = ROOT / "design" / "torso" / "core"
 # In the design's words but in no parts table: raw stock the winding steps draw.
 NAMED_GAPS = {"copper strip and its reel"}
+# breakdown.md, "Taking it apart again": each of these comes off only once those are off.
+COMES_OFF_AFTER = {"panel_near": ["lid"], "nose_cover": ["panel_near"], "lead_1": ["nose_cover"], "contact": ["coil_1", "coil_4"], "coil_1": ["heart", "lead_1"],
+                   "door": ["heart"], "hinge_quarter": ["door", "contact"], "quarter_top": ["door", "contact"], "panel_far": ["hinge_quarter"],
+                   "PC-203__001": ["coil_1", "panel_far"], "lid": ["pad_near", "pad_far"]}
 
 
 class CoreParts(unittest.TestCase):
@@ -44,6 +48,18 @@ class CoreParts(unittest.TestCase):
 
     def test_every_screw_lies_in_its_holes(self):
         self.assertEqual(core_hole_check.centred(), [])
+
+    def test_order_matches_taking_it_apart(self):
+        slots = self.data["assemblies"]["power_core"]["slots"]
+
+        def under(slot):
+            found, look = set(), [slot]
+            while look:
+                new = set(slots[look.pop()]["requires"]) - found
+                found |= new; look += new
+            return found
+        for piece, above in COMES_OFF_AFTER.items():
+            for later in above: self.assertIn(piece, under(later), f"{later} must wait for {piece}")
 
     def test_nothing_but_place_waits_for_the_layout(self):
         self.assertEqual(set(self.data["place"]), {"rig", "benches", "storage"})

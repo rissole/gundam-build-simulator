@@ -438,7 +438,7 @@ def author():
     rows = list(csv.DictReader((DESIGN / "core-components.csv").read_text().splitlines()))
     have = Counter(p["part"] for p in pieces.values())
     assert have == Counter({r["part_id"]: int(r["qty"]) for r in rows}), "Pieces differ from core-components.csv"
-    names = {r["part_id"]: r["name"] for r in rows}; finish = {r["part_id"]: r["finish"] for r in rows}
+    names = {r["part_id"]: re.sub(r"(?<=\d) x (?=\d)", " \u00d7 ", r["name"]) for r in rows}; finish = {r["part_id"]: r["finish"] for r in rows}
     groups = group_pieces(pieces); definitions, builds, worst = {}, [], (0, "")
     for name, (title, copies, pages) in BUILD.items():
         assert len(groups[name]) == copies, (name, [c["label"] for c in groups[name]])
