@@ -375,7 +375,8 @@ func _fitted_column(column: Dictionary, frame: Node3D, width: float) -> void:
 			else:
 				var cut := Transform3D(Basis.from_scale(Vector3((clear_span-.005)/(span-.005),1,1)),Vector3.ZERO)
 				_fit(section,"deck_%d"%roundi(span*100),deck*cut)
-			if level>.8:
+			# The light sits under a deck's front lip; open arms have none to carry it.
+			if level>.8 and not arms:
 				for i in roundi(span/.8):
 					_fit(section,"strip",deck.translated_local(Vector3((.4+.8*i-span/2)*clear_span/span,-.064,.276)))
 			if tall:_fit(section,"divider_166",deck)

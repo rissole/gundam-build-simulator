@@ -11,6 +11,7 @@ func run() -> void:
 	await frames(2)
 	drawer_proof()
 	distant_colours()
+	shelf_lights()
 	drawn_stock()
 	card_aim()
 	shelf_aim()
@@ -97,6 +98,18 @@ func distant_colours() -> void:
 		# Bolt heads and rims are left out in the distance; they reach .074.
 		if count==0 or sum/count>.08:off[item.model] = snappedf(sum/maxi(1,count),.001)
 	expect(compared.size()>=8 and off.is_empty(),"Distant storage keeps the near colours: %d compared, off %s"%[compared.size(),off])
+
+## A light bar sits under a deck. On the arm racks it once hung in the open.
+func shelf_lights() -> void:
+	var decks := []
+	var lights := []
+	for item in game.storage.fitting_batches:
+		if item.model.begins_with("deck_"):
+			for pose in item.poses:decks.append(pose*item.full.get_aabb())
+		elif item.model=="strip":
+			for pose in item.poses:lights.append(pose*item.full.get_aabb())
+	var loose := lights.filter(func(light): return not decks.any(func(deck): return deck.grow(.01).intersects(light)))
+	expect(lights.size()>20 and loose.is_empty(),"Every shelf light is carried by a deck: %d lights, loose %s"%[lights.size(),loose.map(func(box):return box.get_center())])
 
 func _paint_at(mesh: Mesh, from: Vector3) -> Variant:
 	if not triangles.has(mesh):triangles[mesh] = mesh.generate_triangle_mesh()
