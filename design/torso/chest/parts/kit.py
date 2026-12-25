@@ -88,7 +88,7 @@ class Piece:
     way: offsets it passes on its way in, ending where it sits, e.g. [(0,0,.2)]. joint: how it is held for good; holds: what holds it until then; job: what it does.
     carry: pocket, hand, two-hand, trolley, hoist or crane; whatever weighs over 60 kg is listed in HEAVY, which wins. mat: a colour of COL. made: its material in words. ready: why it comes ready-made, for a sealed thing the size of a fist."""
     def __init__(s, pn, name, page, add, job, joint, holds, way=(), cut=(), at=((0, 0, 0),), mirror="", carry="hand", tool="hand", mat="frame", made="steel", ready="", apart=None, label=True, hands=False, alike=None):
-        s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, HEAVY.get(short(pn), carry), tool, mat, made, ready, label; s.hands, s.was, s.alike, s.share = hands, pn, alike, 1      # share: .5 for one piece to every two units
+        s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, heavy(pn) or carry, tool, mat, made, ready, label; s.hands, s.was, s.alike, s.share = hands, pn, alike, 1      # share: .5 for one piece to every two units
         m = re.fullmatch(r"(H|C|L|W|N|D|R|P)-(\d\d)(\d{3})?", short(pn))     # shared hardware has one name everywhere; a cone-nosed drift pin isn't a dowel
         if m and not name.startswith("Drift"): d, n = int(m[2]), int(m[3] or 0); s.name = {"H": f"M{d} × {n} screw", "C": f"M{d} × {n} socket screw", "L": f"M{d} × {n} low screw", "W": f"M{d} washer", "N": f"M{d} nut", "D": f"Ø{d} × {n} pin", "R": f"Spring ring Ø{d}", "P": f"Ø{d} × {n} split pin"}[m[1]]
         if not s.ready and pn.startswith("CH-") and re.search(r"(cable|lead|wire|loom)s?$", name, re.I) and max(max(a.hi[i] for a in s.add)-min(a.lo[i] for a in s.add) for i in range(3)) > FIST: s.ready = "Lead: a cable with its plugs on, coiled to the size of a fist"
@@ -220,9 +220,10 @@ HEAVY = {f"CH-{n}": way for way, ns in {
     "trolley": "104 105 106 134 136 137 129 133 135 138 153 203 212 214 233 236 243 244 261 272 281 282 351 352 361 364 365 802 803 812 813 919-A 922 927 932-B 938 992",
     "hoist": "107 120 111 201 204 222 224 251 354 355 363 367 901 902-C 903 905 908 917 919-B 919-C 919-E 929 930 931 933-D",
     "crane": "202 206 211 932-A"}.items() for n in ns.split()}
-DENSITY = (("aluminium", 2700), ("rubber", 1200), ("bronze", 8800), ("paper", 150))
+def heavy(pn): return HEAVY.get(short(pn)) or HEAVY.get(re.sub(r"-[RL]$", "", short(pn)))      # CH-908 stands for CH-908-R and CH-908-L too
+DENSITY = (("foam core", 500), ("foam", 300), ("leather", 300), ("aluminium", 2700), ("rubber", 1200), ("bronze", 8800), ("paper", 150))      # the first that fits: a panel of two 1.5 mm skins on foam, a pad of foam in leather, both rounded up
 def kg(p):
-    """A piece's weight from its volume, on a grid of at most 90000 points; what isn't aluminium, rubber, bronze or paper counts as steel, and what is hollow but drawn solid as solid."""
+    """A piece's weight from its volume, on a grid of at most 90000 points; what isn't in DENSITY counts as steel, and what is hollow but drawn solid as solid."""
     q = p.placed[0]; n = [max(4, min(160, math.ceil((h-l)/.0025))) for l, h in zip(q.lo, q.hi)]; d = [(h-l)/k for l, h, k in zip(q.lo, q.hi, n)]
     while n[0]*n[1]*n[2] > 90000: i = max(range(3), key=lambda k: n[k]); n[i] = max(4, n[i]//2); d[i] = (q.hi[i]-q.lo[i])/n[i]
     c = sum(q.depth((q.lo[0]+(i+.5)*d[0], q.lo[1]+(j+.5)*d[1], q.lo[2]+(k+.5)*d[2])) > 0 for i in range(n[0]) for j in range(n[1]) for k in range(n[2])); return c*d[0]*d[1]*d[2]*density(p)

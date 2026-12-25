@@ -51,7 +51,7 @@ Over 60 kg nobody lifts a part by hand. `HEAVY` in [kit.py](kit.py) names the wa
 | **Floor hoist** | 400 kg | 107, 111, 120, 201, 204, 222, 224, 251, 354, 355, 363, 367, 901, 902-C, 903, 905, 908, 917, 919-B, 919-C, 919-E, 929, 930, 931, 933-D | Hook on, pump the handle, push it over, let it down with the valve |
 | **Crane** | | 101, 102, 127, 131, 132, 152, 202, 205, 206, 211, 221, 227, 231, 241, 356, 805, 811, 841, 932-A | From above, with the pendant |
 
-- **Wrong weights:** the armour plates and the collar's castings counted as steel. They are aluminium, like the core frame's: 913 weighs 56 kg, not 163, so 892-B, 892-C, 909..915, 939..941, 993 and 994 stay in the hands. The intake's filter (879-H) is folded paper, 2 kg, not 91.
+- **Wrong weights:** the armour plates and the collar's castings counted as steel. They are aluminium, like the core frame's: 913 weighs 56 kg, not 163, so 892-B, 892-C, 909..915, 939..941, 993 and 994 stay in the hands. The intake's filter (879-H) is folded paper, 2 kg, not 91. The cockpit's outer panels are two thin skins on foam and its pads are foam in leather: CH-552 weighs 13 kg, CH-574 7 kg, not 71 and 171.
 - **The floor hoist is new:** a wheeled stand with a hook arm and a hand pump, one for lift, stands and bench. Reach 1.0 m, hook up to 2.2 m, floor 1.3 × 0.9. The armour already asked for "a small hoist"; this is it. Not modelled, no place in the hall yet.
 
 ## Interfaces
