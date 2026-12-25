@@ -53,15 +53,15 @@ func _settled(at: Dictionary) -> void:
 		await _ticks(1);sync()
 
 ## A refusal the work ran into that lights its own way out is followed, as a player would,
-## and the objective tried once more.
+## and the objective tried once more. The live guide is shown the whole text, as the toast does it.
 func _asides(at: Dictionary, error: String) -> bool:
-	var reason:=""
-	for said in error.split(". "):
-		if not game.equipment.refusal_controls(said.trim_suffix(".")+".").is_empty():reason=said.trim_suffix(".")+"."
-	if reason.is_empty():return false
+	var reason:=error.get_slice(": ",error.get_slice_count(": ")-1).trim_prefix("The jog did not reach its stop. ")
 	_let_go(at.objective)
+	guide.lit_left=0.0
+	guide.heed(reason)
+	if guide.lit_left<=0.0:return false
 	var crane: Node=stages._equipment("service_crane")
-	for entry in game.equipment.refusal_controls(reason):
+	for entry in guide._lit_entries({}):
 		if entry.controller!=crane:continue
 		row(at).aside=reason
 		var gone: String=await _ride(crane,"ride_call")

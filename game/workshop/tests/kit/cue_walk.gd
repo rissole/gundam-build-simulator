@@ -10,9 +10,8 @@ extends RefCounted
 ##   green    from some floor the player fits on, within reach and in sight, the
 ##            place turns ready with the part in hand, or asks for the stand's turn;
 ##   control  machine work glows a visible control the machine accepts now.
-## It looks again after the first and the middle piece, after Z, and after the
-## machines are saved and loaded. Supplied progress between looks, never player
-## evidence: nobody walks here and no press is made.
+## It looks again after the first and the middle piece and after Z. Supplied progress
+## between looks, never player evidence: nobody walks here and no press is made.
 const Staging=preload("res://scripts/supplied_progress.gd")
 const EYE:=1.62
 const CROUCH:=.7
