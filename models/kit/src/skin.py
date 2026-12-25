@@ -14,7 +14,7 @@ K.Copper, K.CoreGlow and K.CoreGlass come from here too, the same in every file.
 The surface picture is one size, 0.5 m a repeat, so on a part the size of a thumb its grain read as
 hammer marks and its chips as blisters. fine=True keeps the picture in step with the part: one whose
 second longest side is under FULL wears it, and its edge and corner widths, as if it were that big. A long
-slim part, a rail of 40 mm and 1.6 m, still has the edges of a big one: they wear up to a width that goes by its length. The
+slim part, a rail of 40 mm and 1.6 m, keeps the edges and dark corners of a big one (LONG). The
 height of the relief shrinks with the square of that share, or a small turned part would only be a rough
 casting in miniature; the square is COLOR_0's alpha, 1 on everything else, read here and in the game
 (robot_kit_finish.gdshader). chips=False keeps bright chips off what can't lose paint: red rubber, foam.
@@ -23,25 +23,20 @@ import math
 
 JOIN, SHARP = .30, .53      # rad: one face below JOIN; shaded as an edge from SHARP
 BROKEN = .0075              # m: widest broken edge that wears
-LONG = .4                   # m: with fine=True a part this long wears them up to BROKEN, a shorter one in proportion, however slim it is
+LONG = .4                   # m: with fine=True a part this long has the edges and corners of a big one, a shorter one in proportion, however slim it is
 NOT_AN_EDGE = 1.35          # rad: past this a face is a side, not a broken edge
 FULL = .18                  # m: from this second longest side up, the surface picture at its own size
 
-# colour in sRGB hex, metallic, roughness, emission strength, viewport alpha, and the finish of kit.blend
-# whose dust, grain and chips it wears (none: plain)
+# colour in sRGB hex, metallic, roughness, emission strength, viewport alpha
 EXTRA = {
     'K.Copper': ('aa6840', 1, .38, 0, 1),       # copper right through: never flecked
     'K.CoreGlow': ('f59a0a', 0, .6, .6, 1),     # the frosted arc tube: opaque, lights up
     'K.CoreGlass': ('f59a0a', 0, .25, 0, .35),  # clear amber glass
-    'K.Glass': ('cfdad8', 0, .12, 0, .2),       # clear glass: whole parts only, with something behind them
-    'K.BlueGlass': ('12303f', 0, .08, 0, 1),    # dark display glass: clean, and not see-through
-    'K.Leather': ('4a3024', 0, .6, 0, 1, 'K.Rubber'),       # brown padding: never flecked
-    'K.MotorGreen': ('3a5e4b', .08, .45, 0, 1, 'K.Grey'),   # paint of small electric things
 }
 
 
-def masks(co, faces, cavity=0.0, widest=BROKEN):
-    """Per face, per corner (wear, cavity, grime). co: points in metres; faces: index lists; widest: broken edge that wears, m."""
+def masks(co, faces, cavity=0.0):
+    """Per face, per corner (wear, cavity, grime). co: points in metres; faces: index lists."""
     sub = lambda a, b: (a[0]-b[0], a[1]-b[1], a[2]-b[2])
     dot = lambda a, b: a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
     cross = lambda a, b: (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
@@ -102,7 +97,7 @@ def masks(co, faces, cavity=0.0, widest=BROKEN):
     out = []
     for i, f in enumerate(faces):
         g = find(i)
-        edge = around.get(g, 0) > 0 and 2*whole[g]/around[g] < widest and broken.get(g, 0) > .7*around[g]
+        edge = around.get(g, 0) > 0 and 2*whole[g]/around[g] < BROKEN and broken.get(g, 0) > .7*around[g]
         wear = 1.0 if edge else .08
         row = []
         for v in f:
@@ -190,9 +185,9 @@ def skin(o, cavity=0.0, fine=False, chips=True):
             uv.uv = uv.uv/a
         for k in m.materials:
             relief(k)
-    points = [tuple(v.co/a) for v in m.vertices] if a < 1 else [tuple(v.co) for v in m.vertices]
-    long = a*max(max(c)-min(c) for c in zip(*points))
-    rows = masks(points, [list(p.vertices) for p in m.polygons], cavity, BROKEN*max(1, min(1, long/LONG)/a) if fine else BROKEN)
+    long = max(max(c)-min(c) for c in zip(*(v.co for v in m.vertices)))
+    b = max(a, min(1, long/LONG)) if a < 1 else 1               # the share its edges and corners go by
+    rows = masks([tuple(v.co/b) for v in m.vertices] if b < 1 else [tuple(v.co) for v in m.vertices], [list(p.vertices) for p in m.polygons], cavity)
     layer = m.color_attributes['COLOR_0'].data
     for p, row in zip(m.polygons, rows):
         for i, mask in zip(p.loop_indices, row):
@@ -201,38 +196,11 @@ def skin(o, cavity=0.0, fine=False, chips=True):
     m.normals_split_custom_set(normals)
 
 
-def like(name, source, rgb, metal, rough):
-    """A finish of kit.blend under a new name, with its own colour, metallic and roughness."""
-    import os
-    import bpy
-    m = bpy.data.materials.get(name)
-    if not m:
-        first = bpy.data.materials.get(source)
-        if first:
-            m = first.copy()
-        else:
-            kit = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'kit.blend')
-            with bpy.data.libraries.load(os.path.normpath(kit)) as (_, wanted):
-                wanted.materials = [source]
-            m = wanted.materials[0]
-        m.name = name
-        m.asset_clear()
-    node = m.node_tree.nodes
-    node['Mix (Legacy)'].inputs['Color1'].default_value = (*rgb, 1)
-    node['Math.006'].inputs[2].default_value = metal
-    grain = node['Math.007'].inputs
-    grain[2].default_value = rough-grain[1].default_value/2
-    m.diffuse_color, m.metallic, m.roughness = (*rgb, 1), metal, rough
-    return m
-
-
 def material(name):
-    """One of EXTRA, made once and the same in every file."""
+    """K.Copper, K.CoreGlow or K.CoreGlass, made once and the same in every file."""
     import bpy
-    hexa, metal, rough, glow, alpha, *source = EXTRA[name]
+    hexa, metal, rough, glow, alpha = EXTRA[name]
     rgb = tuple(((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(hexa))
-    if source:
-        return like(name, source[0], rgb, metal, rough)
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True
     tree = m.node_tree
