@@ -33,6 +33,9 @@ const LAMP_COLOURS = {"green":Color("3dff7a"),"amber":Color("ffb020"),"off":Colo
 const DECK_HALF = .75
 ## Lowest deck top: resting on the hangar floor.
 const DECK_REST = .035
+## A flown load stops this far over the floor, clear of the sweep's own margin, so
+## the floor's one refusal is ours for every load.
+const FLOOR_GAP = .005
 ## Where the console stands the player, out from the hook and along the deck:
 ## back from the load and across from the controls, which then hide nothing
 ## under the hook; else clear of whatever lies there, then on top of it.
@@ -710,9 +713,14 @@ func drive(input: Vector3, delta: float) -> void:
 	if from.origin.y+step.y < floor_y:step.y = floor_y-from.origin.y;velocity.y = 0
 	var ceiling: float = _ceiling()
 	if from.origin.y+step.y > ceiling:step.y = ceiling-from.origin.y;velocity.y = 0
+	var landed := _floor_error(step)
+	if not landed.is_empty():
+		step.y = minf(0,FLOOR_GAP-_load_low());velocity.y = 0
+		if step.y > -.0001:step.y = 0
 	var error := _move(step)
 	if not error.is_empty():
 		blocked_reason = error;velocity = Vector3.ZERO
+	elif not landed.is_empty():blocked_reason = landed
 
 ## The highest the hook goes.
 func _ceiling() -> float:return float(crane.config.spec.get("overhead_y",23))-1.2
@@ -729,13 +737,38 @@ func _move(step: Vector3) -> String:
 func _blocked(step: Vector3) -> String:
 	var from: Transform3D = crane._beam_pose()
 	var to := from.translated(step)
-	var error := ""
+	var error := _floor_error(step)
+	if not error.is_empty():return error
 	if crane._crane_owned():
 		var next := load_frame.translated(step)
 		error = crane._sweep(load_frame,next)
 		if error.is_empty():error = _upper_error(crane._load_beam(next),true,next)
 	else:error = _upper_error(to,false)
 	return _platform_sweep(from,to) if error.is_empty() else error
+
+## The arm rig stands with its feet on the floor, so its sweep drops the floor for
+## a step that ends at it: only this holds a load up there away from its receiver.
+func _floor_error(step: Vector3) -> String:
+	if step.y >= 0 or not crane._crane_owned() or _load_low()+step.y >= FLOOR_GAP-.0002:return ""
+	return "Raise the %s off the floor." % Names.inline(crane._load_title(crane.task))
+
+## The lowest solid of the carried load, with what its rig carries, in the world;
+## INF for a load without solids. Measured once per shape of the load and turn.
+var _low := {"key":[],"y":INF}
+func _load_low() -> float:
+	var solids: Array[Dictionary] = crane.load_geometry().shapes.duplicate()
+	var adapter = crane._adapter()
+	if adapter != null:solids.append_array(adapter.transport_shapes())
+	var key := [crane.uid,crane.load_body.get_meta("collision_revision",-1),solids.size(),load_frame.basis]
+	if _low.key != key:_low = {"key":key,"y":_lowest(solids,Transform3D(load_frame.basis,Vector3.ZERO))}
+	return load_frame.origin.y+_low.y
+
+static func _lowest(solids: Array[Dictionary], frame: Transform3D) -> float:
+	var low := INF
+	for entry in solids:
+		var bounds = Sweep.local_bounds(entry.shape)
+		if bounds != null:low = minf(low,(frame*entry.transform*(bounds as AABB)).position.y)
+	return low
 
 ## Stopped on its way across by something the crane can fly over: say so. Judged
 ## once per obstacle, one short sweep a tick (OVER_SLICE): with a long load a tall
@@ -776,10 +809,7 @@ func _over_sweeps(obstacle: Node3D, way: Vector3) -> Variant:
 		if bounds != null:top = maxf(top,(entry.transform*(bounds as AABB)).end.y)
 	var beam: Transform3D = crane._beam_pose()
 	var low: float = minf(bounds_at(beam).position.y,beam.origin.y+crane.rig_bar.position.y-crane.rig_size.y/2)
-	if crane._crane_owned():
-		for entry in crane.load_geometry().shapes:
-			var bounds = Sweep.local_bounds(entry.shape)
-			if bounds != null:low = minf(low,(load_frame*entry.transform*(bounds as AABB)).position.y)
+	if crane._crane_owned():low = minf(low,_load_low())
 	var rise := top-low+.1
 	if rise <= 0 or beam.origin.y+rise > _ceiling():return false
 	var sweeps: Array = []
