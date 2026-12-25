@@ -102,7 +102,7 @@ func controls() -> Array[Dictionary]:
 	# Strut handles, locks, latch levers and service covers sit against or in
 	# the pack's own shell and frame, as gantry jaws and cassette clamps do:
 	# only other bodies obstruct.
-	var own={"allowed":[game.runtime.node(spec.uid)],"allow_body_hit":true}
+	var own={"allowed":[game.runtime.node(spec.uid)],"allow_body_hit":true,"on_work":true}
 	for n in range(2):
 		var uid="BP-STRUT-A__%03d"%(n+1);var handle=source_nodes[uid]
 		result.append(control_entry(handle,"strut:"+str(n),"Backpack strut: "+("Retract" if struts[n]==1 else "Extend"),.07,own.merged({"point":handle.global_position})))

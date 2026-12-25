@@ -42,6 +42,7 @@ class Receiver extends CraneParticipant:
 
 class NullComponents extends RefCounted:
 	func sync(_owner: String) -> void:pass
+	func sync_all(_owners: Array) -> Dictionary:return {}
 	func place_at_home(_owner: String) -> void:pass
 
 class ModelRuntime extends RefCounted:

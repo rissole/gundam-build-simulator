@@ -841,7 +841,7 @@ def contract():
         sign=dict(text=bay_sign,position=[x0+.9,1.12,z0+.1],width=1.6)
         if key == "arm_parking":
             # On the open strip east of the cassette, facing the staging walkway.
-            sign.update(position=[r(ARM_PARKING_X+1.6),1.12,r(z1-.2)],width=1.2)
+            sign.update(position=[r(ARM_PARKING_X+1.6),1.12,r(z1-.9)],width=1.2)
         if key == "foot":
             # The cradle rack fills the bay's north-west corner, so the sign
             # stands just off the rack's west face, facing west (yaw degrees).
@@ -1019,7 +1019,9 @@ def contract():
             data["solids"][-1]["visual_offset"] = [side*.0075,0,0]
             box(key+"_foot",[-side*.51,0,0],[.14,.08,.12],"yellow",key)
             box(key+"_post",[side*.82,.93,t],[.10,.34,.12],parent="arm_cassette")
-    for x in [-.9,.9]:box(f"arm_cassette_rail_{x}",[x,.75,4.05],[.2,.2,9],parent="arm_cassette")
+    # Centred under the crane's hook, midway between the lifting pads: 0.4 m past the
+    # fingers, so the parts trolley gets by between the parked rig and the foot cradle.
+    for x in [-.9,.9]:box(f"arm_cassette_rail_{x}",[x,.75,3.7],[.2,.2,8.3],parent="arm_cassette")
     for x in [-.9,.9]:
         for t in [1.35,6.05]:box(f"arm_cassette_lift_{x}_{t}",[x,.87,t],[.18,.04,.18],"yellow","arm_cassette")
     # The second prepared arm waits on passive structural rests. Its own

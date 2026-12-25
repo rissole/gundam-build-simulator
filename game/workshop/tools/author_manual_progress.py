@@ -112,8 +112,11 @@ def bind(recipes, chapters):
                     released = transport(task, "released")
                     if "service_crane" in machines:
                         assert proofs.pop() == released
-                    proofs.append(dict(any=[released, dict(all=[mounted(owner, sid) for sid in services])]))
-                    proofs.append(dict(any=[state("backpack_hinge", struts=2, locks=2), latched]))
+                    connected = dict(all=[mounted(owner, sid) for sid in services])
+                    proofs.append(dict(any=[released, connected]))
+                    # The services go on only once the struts are locked, and
+                    # closing the backpack starts by unlocking them again.
+                    proofs.append(dict(any=[state("backpack_hinge", struts=2, locks=2), connected, latched]))
                 else:
                     proofs.append(state("backpack_hinge", closed=True, latches=2, covers=2, locks=0))
                     for objective in objectives:

@@ -7,6 +7,8 @@ const Audit = preload("res://tests/geometry_surface_audit.gd")
 const Lift = preload("res://scripts/work_access_lift.gd")
 const Platform = preload("res://scripts/mobile_work_platform.gd")
 const Access = preload("res://scripts/workshop_access.gd")
+## Each mesh's triangles, kept from one pose to the next while it stands still.
+var kept := {}
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -50,8 +52,8 @@ func run() -> void:
 	platform.height = spec.mobile_platform.heights[-1]
 	platform._pose()
 	poses.append(inspect_pose("open_raised", meshes))
-	# Prove an added duplicate of a real asset is found even while existing
-	# defects keep the content assertions red. Use the same collection path.
+	# An added duplicate of a real asset is found among the whole scene's meshes,
+	# collected and read the same way, however many others are kept from before.
 	# A box the blockout still draws (the Foot cradle draws its own kit table).
 	var original: MeshInstance3D = world.pieces.crane_trolley.visual
 	var duplicate := MeshInstance3D.new()
@@ -62,8 +64,10 @@ func run() -> void:
 	var injected: Array[MeshInstance3D] = []
 	collect(game, injected)
 	expect(injected.has(duplicate), "Production mesh collection includes an injected duplicate")
-	var detected := Audit.inspect([original, duplicate])
-	expect(detected.size() == 1, "Duplicating the authored crane trolley produces a coplanar finding")
+	var detected := Audit.inspect(injected, 0.00025, 0.000001, kept)
+	var pair := [str(original.get_path()), str(duplicate.get_path())]
+	expect(detected.size() > poses[1].findings.size() and detected.any(func(finding): return finding.path_a in pair and finding.path_b in pair),
+		"Among all %d meshes, the duplicated crane trolley is found: %d findings" % [injected.size(), detected.size()])
 	duplicate.free()
 	var elapsed := Time.get_ticks_msec() - started
 	expect(elapsed < 5000, "Two authored surface poses complete within 5 seconds (actual %d ms)" % elapsed)
@@ -76,7 +80,7 @@ func run() -> void:
 	quit(0 if passed else 1)
 
 func inspect_pose(label: String, meshes: Array[MeshInstance3D]) -> Dictionary:
-	var findings := Audit.inspect(meshes)
+	var findings := Audit.inspect(meshes, 0.00025, 0.000001, kept)
 	var repaired_joints := findings.filter(func(finding):
 		var paths: String = finding.path_a + " " + finding.path_b
 		return "arm_cassette" in paths or "rope_davit_arm" in paths or "rope_boom_arm" in paths)

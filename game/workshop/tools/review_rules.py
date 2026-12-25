@@ -18,7 +18,8 @@ Rules:
   only shrinks: a new hit fails, and an entry no longer hit fails (drop it).
 - zones: tools/workshop_zones.py's layout check (its KNOWN list ratchets).
 - ratchets (with --base): tests/layout_limits.json, the equipment clearance
-  ratchet, the text exceptions and workshop_zones.KNOWN may not grow.
+  ratchet, the known geometry findings, the text exceptions and
+  workshop_zones.KNOWN may not grow.
 
 Rewording a flagged string needs the user's approval: these rules find
 strings, they never rewrite them.
@@ -583,6 +584,10 @@ def _leaves(node) -> int:
     return 1
 
 
+# Stages whose geometry findings are listed in tests/geometry_review_known.json.
+GEOMETRY_KNOWN_STAGES = ("backpack",)
+
+
 def check_ratchets(base: Source, head: Source) -> list[Finding]:
     """Known-issue lists only shrink: none may grow between base and head."""
     found: list[Finding] = []
@@ -597,6 +602,12 @@ def check_ratchets(base: Source, head: Source) -> list[Finding]:
     if old is not None and new is not None and _leaves(new) > _leaves(old):
         found.append(Finding("ratchets", "tests/equipment_clearance_deferred.json", "entries",
                              f"{_leaves(old)} -> {_leaves(new)}", "the clearance ratchet grew"))
+    old, new = (source.json("tests/geometry_review_known.json") or {} for source in (base, head))
+    for stage in sorted(new.keys() - {"about"}):
+        # A stage's list starts once, by naming it here; from then on it only shrinks.
+        added = new[stage].keys() - old.get(stage, new[stage] if stage in GEOMETRY_KNOWN_STAGES else {}).keys()
+        for key in sorted(added):
+            found.append(Finding("ratchets", "tests/geometry_review_known.json", stage, key, "new known geometry finding"))
     # A ratchet file new in this range has no baseline to grow from.
     before = {exception_key(e) for e in load_exceptions(base)}
     for entry in load_exceptions(head) if base.text("tests/player_text_exceptions.json") is not None else []:

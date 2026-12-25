@@ -40,3 +40,23 @@ static func boot_isolated(tree: SceneTree, path: String) -> Node:
 	for tick in range(8):await tree.physics_frame
 	workshop.set_paused(false)
 	return workshop
+
+## Builds whose solids aren't what their parts make from nothing: one missing, left
+## over or out of place. Every build is made again to compare (workshop.gd
+## refresh_assembly_collision keeps solids it finds unchanged).
+static func stale_solids(game: Node) -> Array:
+	var stale: Array = []
+	for id in game.model.assemblies:
+		if game.model.top_level(id) != id or not game.runtime.nodes.has(id):continue
+		var body: CollisionObject3D = game.runtime.node(id)
+		var was: Array = _solids(body)
+		body.remove_meta("solids_made")
+		game.refresh_assembly_collision(id)
+		var now: Array = _solids(body)
+		if was.size() != now.size() or not range(was.size()).all(func(i):return was[i][0] == now[i][0] and was[i][1] == now[i][1] and was[i][2].is_equal_approx(now[i][2])):stale.append("%s: %d solids, %d made afresh"%[id,was.size(),now.size()])
+		for member in game.runtime.descendants(id):
+			if member != id and not _solids(game.runtime.node(member)).is_empty():stale.append(member+" carries solids of its own in "+id)
+	return stale
+
+static func _solids(body: Node) -> Array:
+	return body.get_children().filter(func(col):return col is CollisionShape3D and (body is WorkshopPart or col.has_meta("assembly_collision"))).map(func(col):return [str(col.get_meta("physical_uid","")),col.shape.get_debug_mesh().get_aabb(),col.transform])

@@ -184,6 +184,15 @@ class Ratchets(unittest.TestCase):
             self.assertIn(expected, found)
         self.assertEqual(rules.check_ratchets(base, base), [])
 
+    def test_known_geometry_findings_may_not_grow(self):
+        known = lambda stages: self.Fake({"tests/geometry_review_known.json": {"about": "x", **stages},
+                                          "tests/player_text_exceptions.json": {"exceptions": []}})
+        grown = lambda base, head: [f.text for f in rules.check_ratchets(known(base), known(head))]
+        self.assertEqual(grown({}, {"backpack": {"reach|a": "why"}}), [])  # the one list allowed to start
+        self.assertEqual(grown({}, {"foot": {"reach|a": "why"}}), ["reach|a"])
+        self.assertEqual(grown({"backpack": {"reach|a": "why"}}, {"backpack": {"reach|a": "why", "reach|b": "why"}}), ["reach|b"])
+        self.assertEqual(grown({"backpack": {"reach|a": "why", "reach|b": "why"}}, {"backpack": {"reach|a": "why"}}), [])
+
 
 class RunReviewPlan(unittest.TestCase):
     """run_review.py's selection: which routine cases and stages a diff reaches."""

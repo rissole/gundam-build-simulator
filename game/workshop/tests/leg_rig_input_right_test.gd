@@ -31,7 +31,7 @@ func run() -> void:
 		await pull(12.0,8,60)
 		await let_go();await frames(4)
 	expect(game.model.assemblies.right_foot.parent=="right_leg" and carrier.bolted_at_seat(),"arriving turned seats the right foot, pallet #2 bolted under it")
-	if not supply_member("right_leg","right_shin"):finish("LEG_RIG_INPUT_RIGHT");return
+	if not await supply_member("right_leg","right_shin"):finish("LEG_RIG_INPUT_RIGHT");return
 	if not await tap(rail,"tailstock","right T05: foot clamp","Push in"):finish("LEG_RIG_INPUT_RIGHT");return
 	for step in [["drive","withdrawal",.5,"right T05: back off"],["lift","withdrawal",1.0,"right T05: lower"],["turn","path",2.0,"right T05: tip upright"],
 			["drive","path",1.0,"right T05: drive home"],["lift","path",0.0,"right T05: lower at dispatch"]]:
@@ -46,7 +46,7 @@ func run() -> void:
 	await refused(rail,"tailstock","Seat the detachable knee fork with the crane.","right mid-build: the foot clamp")
 	await refused(carrier,"kit:up","Leave the pallet on the foot clamp.","right mid-build: foot rig lift")
 	for task in ["right_fork","right_spar"]:
-		if not supply_member("right_leg",task):finish("LEG_RIG_INPUT_RIGHT");return
+		if not await supply_member("right_leg",task):finish("LEG_RIG_INPUT_RIGHT");return
 	expect(game.model.milestone("right_leg","structural_ready"),"supplied: the right leg is built")
 	# Right dock: the right lane is the build notch, so the table stays put.
 	if not await tap(rail,"tailstock","right dock: foot clamp","Pull back"):finish("LEG_RIG_INPUT_RIGHT");return

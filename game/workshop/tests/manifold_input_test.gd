@@ -13,7 +13,7 @@ func run() -> void:
 func manifolds() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game);pace=4
-	if not dock(carrier) or not supplied(["shin","fork","spar"]):return
+	if not dock(carrier) or not await supplied(["shin","fork","spar"]):return
 	expect(asks("feed_manifold")=="headstock:grip" and not game.equipment.slot_state_error(LEG,"feed_manifold").is_empty(),"front up, its page starts at the leg rig and the manifold doesn't go on: "+game.equipment.slot_state_error(LEG,"feed_manifold"))
 	stages._fill(LEG,stages._slots(LEG,SERVICES))
 	var error: String=stages._transfer(CRADLE)

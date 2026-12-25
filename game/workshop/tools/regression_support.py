@@ -408,7 +408,7 @@ def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: 
                 still.append(job)
                 continue
             finished[job.name] = result
-            print(("PASS " if result["passed"] else "FAIL ") + job.name + " " + "; ".join(result["summaries"]), flush=True)
+            print(("PASS " if result["passed"] else "FAIL ") + f"{job.name} {result['seconds']:.1f}s " + "; ".join(result["summaries"]), flush=True)
             if not result["passed"]:
                 print("  " + result["log"], flush=True)
             publish()
@@ -429,13 +429,38 @@ class RuntimeBudget:
         return False
 
 
-def shard_of(chosen: list[str], available: dict[str, Case], shard: str) -> list[str]:
-    """Part INDEX/COUNT of the cases, dealt out in turn, staged ones first since
-    they are the long ones. Every case lands in exactly one part."""
+def case_seconds() -> dict[str, float]:
+    """Each case's and setup job's seconds on GitHub (tools/ci_seconds.py writes them)."""
+    path = PROJECT / "tests" / "case_seconds.json"
+    return json.loads(path.read_text()) if path.is_file() else {}
+
+
+def shard_of(chosen: list[str], available: dict[str, Case], shard: str, seconds: dict[str, float] | None = None) -> list[str]:
+    """Part INDEX/COUNT of the cases: the longest first, each to the part that
+    then has the least to do, counting the staged saves it must make for it.
+    Every case lands in exactly one part."""
     index, count = (int(part) for part in shard.split("/"))
     if not 1 <= index <= count:
         raise ValueError(shard)
-    return sorted(chosen, key=lambda name: not available[name].stage)[index - 1::count]
+    seconds = case_seconds() if seconds is None else seconds
+    order, bases = stage_order(), recipe_bases()
+    weigh = lambda name: seconds.get(name, 40.0 if name not in available or available[name].stage else 5.0)
+
+    def setups(stage: str) -> set[str]:
+        if not stage:
+            return set()
+        jobs = {FIXTURE_JOB} | ({FIXTURE_JOB + "_" + stage} if stage in bases else set())
+        late = order.index(bases.get(stage, stage)) > order.index(FIXTURE_HANDOVER)
+        return jobs | ({FIXTURE_JOB + "_late"} if late else set())
+
+    parts: list[tuple[list[str], set[str]]] = [([], set()) for _ in range(count)]
+    load = lambda names, jobs: sum(map(weigh, names)) + sum(map(weigh, jobs))
+    for name in sorted(chosen, key=lambda name: (-weigh(name), name)):
+        needs = setups(available[name].stage)
+        names, jobs = min(parts, key=lambda part: load(part[0] + [name], part[1] | needs))
+        names.append(name)
+        jobs |= needs
+    return parts[index - 1][0]
 
 
 def main(diagnostic: bool = False) -> int:

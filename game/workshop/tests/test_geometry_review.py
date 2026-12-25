@@ -226,7 +226,12 @@ class Known(unittest.TestCase):
                 fixed = review.check_placement(snapshot(seats=[seat(samples(59, 60))]))
                 stale = review.apply_known("foot", fixed, full=True)
                 self.assertTrue(any("no longer found" in f["message"] for f in levels(stale, "fail")))
-                self.assertFalse(levels(review.apply_known("foot", review.check_placement(snapshot(seats=[seat(samples(59, 60))])), full=False), "fail"))
+                # On some pages only, what they judge still counts; the rest stays quiet.
+                judged = review.apply_known("foot", review.check_placement(snapshot(seats=[seat(samples(59, 60))])), full=False)
+                self.assertTrue(any("no longer found" in f["message"] for f in levels(judged, "fail")))
+                self.assertFalse(levels(review.apply_known("foot", [], full=False), "fail"))
+                # Another stage's same finding is not excused.
+                self.assertTrue(levels(review.apply_known("actuator", copy.deepcopy(failing), full=False), "fail"))
             finally:
                 review.KNOWN_PATH = saved
 
