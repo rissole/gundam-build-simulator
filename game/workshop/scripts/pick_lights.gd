@@ -114,9 +114,9 @@ func needed() -> Dictionary:
 				if first and trolley.room_for(kind).is_empty():return result
 				first = false
 				if long:
-					var notch: int = trolley.free_notch(kind,rack)
-					if notch < 0:return result
-					rack.append({"at":"rack","cell":[notch,0],"kind":kind})
+					var hole: int = trolley.free_hole(kind,rack)
+					if hole < 0:return result
+					rack.append({"at":"rack","cell":[hole,0],"kind":kind})
 				elif already%trolley.stack_limit(kind,"top")==0:
 					room -= lies.cells.x*lies.cells.y
 					if room < 0:return result

@@ -13,12 +13,14 @@ const DECK_Z := -.10
 const DECKS := {"top":{"y":.86,"room":.95},"low":{"y":.30,"room":.52}}
 const CELL := .05
 const CELLS := Vector2i(24,12)
-## The rack: a long part lies on two arms at the lowest free notch.
+## The rack: a long part lies on its own two arms, pinned at the lowest free hole.
 const LONG := 1.2
 const RACK_Z := .25
 const RACK_ROOM := Vector3(3.0,1.0,.45)
+const RACK_LOW := .20
 const RACK_TOP := 1.26
-const NOTCHES := [.20,.42,.64,.86]
+const HOLE := .02
+const LONG_PARTS := 4
 const FIT := .005
 const BAR_Y := 1.02
 ## Metres the pusher stands behind the bar, and walks at (player_controller.gd).
@@ -35,7 +37,7 @@ const ROLL_ON := .25
 const FLOOR_STEP := .03
 const NEAR := 4.0
 
-## One entry per place: {"at": "top"|"low"|"rack", "cell": [x, z] or [notch, 0], "kind", "uids"}.
+## One entry per place: {"at": "top"|"low"|"rack", "cell": [x, z] or [hole, 0], "kind", "uids"}.
 var cargo: Array = []
 var revision := 0
 var body: AnimatableBody3D
@@ -51,6 +53,7 @@ var _solids: Dictionary = {}
 var _attitudes: Dictionary = {}
 var _rotations: Dictionary = {}
 var _looks: Dictionary = {}
+var _arms: Array[Node3D] = []
 var _ghost: MeshInstance3D
 var _fits_colour: StandardMaterial3D
 var _full_colour: StandardMaterial3D
@@ -97,10 +100,11 @@ func _draw() -> void:
 			var wheel := MeshInstance3D.new();var tyre := CylinderMesh.new()
 			tyre.top_radius = .06;tyre.bottom_radius = .06;tyre.height = .04;tyre.material = dark
 			wheel.mesh = tyre;wheel.rotation.x = PI/2;wheel.position = Vector3(x*.93,.06,z*.95);body.add_child(wheel)
-	# The rack's two uprights with an arm at each notch.
-	for x in [-.45,.45]:
-		game.box(body,Vector3(x,.54,RACK_Z-.02),Vector3(.05,.72,.04),dark)
-		for y in NOTCHES:game.box(body,Vector3(x,y-.015,RACK_Z+.09),Vector3(.05,.03,.20),grey)
+	# The rack's two uprights, and the arms each long part lies on.
+	for x in [-.45,.45]:game.box(body,Vector3(x,.70,RACK_Z-.02),Vector3(.05,1.04,.04),dark)
+	for i in LONG_PARTS:
+		var pair := Node3D.new();body.add_child(pair);_arms.append(pair)
+		for x in [-.45,.45]:game.box(pair,Vector3(x,-.01,RACK_Z+.09),Vector3(.05,.02,.20),grey)
 	for end in [-1,1]:
 		for z in [DECK_Z-.24,DECK_Z+.24]:game.box(body,Vector3(end*(HALF.x-.025),(BAR_Y+DECKS.top.y)/2,z),Vector3(.03,BAR_Y-DECKS.top.y,.03),dark)
 		var bar: MeshInstance3D = game.box(body,Vector3(end*(HALF.x-.025),BAR_Y,DECK_Z),Vector3(.04,.04,.52),game.material(Color("bc9447"),.3))
@@ -190,22 +194,22 @@ func _nearest_open(at: String, cell: Vector2i, cells: Vector2i, reach: int) -> V
 			if away < least and _open(at,Vector2i(x,z),cells):least = away;best = Vector2i(x,z)
 	return best
 
-## The lowest notch free for a long kind beside the rack parts among `on`, or -1.
-func free_notch(kind: String, on: Array = cargo) -> int:
+## The lowest hole free for a long kind beside the rack parts among `on`, or -1.
+func free_hole(kind: String, on: Array = cargo) -> int:
 	var lies := attitude(kind,"rack")
 	if lies.is_empty():return -1
-	for i in NOTCHES.size():
-		var low: float = NOTCHES[i]
-		var high: float = low+lies.size.y
-		if high > RACK_TOP:break
-		if not on.any(func(entry):return entry.at=="rack" and NOTCHES[entry.cell[0]] < high-FIT and NOTCHES[entry.cell[0]]+attitude(entry.kind,"rack").size.y > low+FIT):return i
+	var others: Array = on.filter(func(entry):return entry.at=="rack")
+	if others.size() >= LONG_PARTS:return -1
+	for i in floori((RACK_TOP-RACK_LOW-lies.size.y+FIT)/HOLE)+1:
+		var low := RACK_LOW+i*HOLE
+		if not others.any(func(entry):return RACK_LOW+entry.cell[0]*HOLE < low+lies.size.y+HOLE and RACK_LOW+entry.cell[0]*HOLE+attitude(entry.kind,"rack").size.y+HOLE > low+FIT):return i
 	return -1
 
 ## Any place for one more of a kind: [at, cell], or [] when the trolley is full for it.
 func room_for(kind: String) -> Array:
 	if is_long(kind):
-		var notch := free_notch(kind)
-		return [] if notch < 0 else ["rack",[notch,0]]
+		var hole := free_hole(kind)
+		return [] if hole < 0 else ["rack",[hole,0]]
 	for at in ["low","top"]:
 		var limit := stack_limit(kind,at)
 		for entry in cargo:
@@ -222,7 +226,7 @@ func room_for(kind: String) -> Array:
 func _middle(entry: Dictionary, index: int) -> Vector3:
 	var lies := attitude(entry.kind,entry.at)
 	var size: Vector3 = lies.size
-	if entry.at=="rack":return Vector3(0,NOTCHES[entry.cell[0]]+size.y/2,RACK_Z+size.z/2)
+	if entry.at=="rack":return Vector3(0,RACK_LOW+entry.cell[0]*HOLE+size.y/2,RACK_Z+size.z/2)
 	return Vector3(-CELLS.x*CELL/2+(entry.cell[0]+lies.cells.x/2.0)*CELL,DECKS[entry.at].y+size.y*(index+.5),DECK_Z-CELLS.y*CELL/2+(entry.cell[1]+lies.cells.y/2.0)*CELL)
 
 func _pose(entry: Dictionary, index: int, uid: String) -> Transform3D:
@@ -287,6 +291,8 @@ func _load_box(at: String, more: Variant = null) -> Variant:
 	return box
 
 func _solidify() -> void:
+	var long: Array = cargo.filter(func(entry):return entry.at=="rack")
+	for i in _arms.size():_arms[i].position.y = RACK_LOW+(long[i].cell[0]*HOLE if i < long.size() else i*.24)
 	for at in ["top","rack"]:
 		var box: Variant = _load_box(at)
 		_solids[at].disabled = box == null
@@ -368,7 +374,7 @@ func _aim_entry() -> Dictionary:
 
 ## Where a kind would go for a view that meets `deck` at `point`: {"at", "cell", "lies"}.
 func _place(kind: String, deck: String, point: Vector3) -> Dictionary:
-	if is_long(kind) or (deck=="rack" and room_for(kind).is_empty()):return {"at":"rack","cell":[free_notch(kind),0]}
+	if is_long(kind) or (deck=="rack" and room_for(kind).is_empty()):return {"at":"rack","cell":[free_hole(kind),0]}
 	if deck=="rack":deck = "top"
 	var lies := attitude(kind,deck)
 	if lies.is_empty():return {"at":deck,"cell":[-1,-1]}
@@ -655,7 +661,7 @@ func apply(data: Dictionary) -> void:
 		if not game.type_sources.has(kind) or attitude(kind,entry.at).is_empty():continue
 		var cell := [int(entry.cell[0]),int(entry.cell[1])]
 		if entry.at=="rack":
-			if cell[0] < 0 or cell[0] >= NOTCHES.size():continue
+			if cell[0] < 0 or cell[0]*HOLE > RACK_TOP-RACK_LOW:continue
 		elif not _open(entry.at,Vector2i(cell[0],cell[1]),attitude(kind,entry.at).cells):continue
 		cargo.append({"at":entry.at,"cell":cell,"kind":kind,"uids":entry.uids.slice(0,stack_limit(kind,entry.at))})
 	_reconcile();_sync();_settle = true

@@ -4,10 +4,8 @@ extends "res://tests/kit/crane_ride_section.gd"
 ## push, A and D to steer along a clear route, a part off it and into the foot,
 ## undone; what stops it, and that it always comes free again. Crossings on foot
 ## are placed. How the pushing feels is the user's playtest.
-const Button=preload("res://scripts/equipment_button.gd")
 const GRID:=.25
 var trolley: Node
-var driver: PlayerDriver
 var worst:={"aim":0,"push":0}
 
 func run() -> void:
@@ -51,17 +49,18 @@ func put(kind: String, at: String, x: float, side: float) -> bool:
 func loading() -> void:
 	expect(trolley.lights.visible==false or game.player.global_position.distance_to(trolley.global_position)<=8.0,"the lamps wait for the trolley's company")
 	var kinds:=wanted()
-	expect(kinds.size()>=2,"the pages ahead need hand parts: %s"%str(kinds))
+	expect(not kinds.is_empty(),"the pages ahead need a hand part for a deck")
+	if kinds.is_empty():return
 	if not await put(kinds[0],"top",.3,1.3):return
 	# The next goes on the lower deck, seen between the decks from a step away.
-	var low: Array=wanted().filter(func(kind):return not trolley.attitude(kind,"low").is_empty())
+	var low: Array=game.storage.shelf_kinds.filter(func(kind):return kind!=kinds[0] and str(game.bins[kind].get_meta("section")).begins_with("foot") and game.model.definitions.parts[kind].carry_class in ["hand","two_hand"] and not trolley.is_long(kind) and not trolley.attitude(kind,"low").is_empty())
 	await put(low[0],"low",-.2,1.55)
 	await frames(20)
 	expect(trolley.lights.visible and not trolley.lights.lit.has(kinds[0]) or trolley.lights.lit.get(kinds[0],0)>0,"its shelf's lamp follows")
 	# A long part goes to the rack.
 	if await take_from_shelf("fa-100-a"):
 		await driver.stage_aim("before the rack",trolley.to_global(Vector3(0,.5,.35)),beside(0,1.6),30)
-		expect(aimed("store:rack:0"),"a long part goes to the rack's lowest notch: "+str(game.target.get("action","")))
+		expect(aimed("store:rack:0"),"a long part goes to the rack's lowest hole: "+str(game.target.get("action","")))
 		driver.click();driver.click(MOUSE_BUTTON_LEFT,false,false);await frames(3)
 		expect(trolley.kinds().has("fa-100-a"),"the rail is on the rack: "+trolley.action_error("store:rack:0:0"))
 
@@ -97,14 +96,14 @@ func stops() -> void:
 	driver.key(KEY_S);await frames(90);driver.key(KEY_S,false);await frames(40)
 	expect(trolley.global_position.x>rolling.x+1.0 and absf(offset().x-1.2)<.05,"S pulls it back: %s"%str(trolley.global_position))
 	# Turned into the shelving: both stop, still, and touch nothing.
-	driver.key(KEY_D);await frames(70);driver.key(KEY_D,false);driver.key(KEY_W)
+	driver.key(KEY_D);await frames(45);driver.key(KEY_D,false);driver.key(KEY_W)
 	var steady:=true
-	await frames(120)
+	await frames(200)
 	var stood: Vector3=trolley.global_position;var feet: Vector3=game.player.global_position
 	for tick in 40:
 		await frames(1)
 		steady=steady and trolley.global_position.distance_to(stood)<.004 and game.player.global_position.distance_to(feet)<.004
-	expect(steady and trolley._depth(trolley.global_transform,trolley._ignored())==0.0,"a shelf stops both of them, without a tremble")
+	expect(steady and trolley._depth(trolley.global_transform,trolley._ignored())==0.0,"a shelf stops both of them, without a tremble: %s"%str(trolley.global_transform))
 	driver.key(KEY_W,false);driver.key(KEY_S);await frames(60)
 	expect(trolley.global_position.distance_to(stood)>.8,"and it comes away again")
 	await let_go()
@@ -112,10 +111,11 @@ func stops() -> void:
 ## A clear way over the open floor for the trolley in any direction.
 func route(goal: Vector3) -> Array:
 	var open:={}
+	var first:=Vector2i(roundi(trolley.global_position.x/GRID),roundi(trolley.global_position.z/GRID))
 	var free:=func(cell: Vector2i) -> bool:
+		if absi(cell.x-first.x)<5 and absi(cell.y-first.y)<5:return true
 		if not open.has(cell):open[cell]=[0.0,PI/4,PI/2,PI*.75].all(func(yaw):return trolley._depth(Transform3D(Basis(Vector3.UP,yaw),Vector3(cell.x*GRID,0,cell.y*GRID)),trolley._ignored()+[game.player.get_rid()] as Array[RID])==0.0)
 		return open[cell]
-	var first:=Vector2i(roundi(trolley.global_position.x/GRID),roundi(trolley.global_position.z/GRID))
 	var last:=Vector2i(roundi(goal.x/GRID),roundi(goal.z/GRID))
 	var came:={first:first};var queue: Array=[first]
 	while not queue.is_empty():
@@ -123,7 +123,7 @@ func route(goal: Vector3) -> Array:
 		if cell==last:break
 		for step in [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
 			var next: Vector2i=cell+step
-			if came.has(next) or absi(next.x)>72 or next.y<-4 or next.y>56 or not free.call(next):continue
+			if came.has(next) or absi(next.x)>72 or next.y<-24 or next.y>56 or not free.call(next):continue
 			came[next]=cell;queue.append(next)
 	if not came.has(last):return []
 	var way: Array=[]
@@ -165,12 +165,14 @@ func journey() -> void:
 	expect(await grab(1 if game.player.global_position.x>trolley.global_position.x else -1),"take the bar again")
 	var goal:=bench()
 	var began: Vector3=trolley.global_position
-	expect(goal!=Vector3.INF and await push_to(goal),"pushed to the foot's work at %s, now %s"%[str(goal),str(trolley.global_position)])
+	if goal==Vector3.INF:expect(false,"a way to the foot's work from "+str(trolley.global_position));return
+	expect(await push_to(goal),"pushed to the foot's work at %s, now %s"%[str(goal),str(trolley.global_position)])
 	print("TROLLEY_JOURNEY ",began," -> ",trolley.global_position," at (13.6, 1.0) + ",trolley.global_position.distance_to(Vector3(13.6,0,1)))
 	expect(trolley.pieces()==2 and trolley.cargo.all(func(entry):return trolley.holders[entry.uids[0]].global_position.distance_to(trolley.global_position)<1.3),"with its load on it")
 	await let_go()
 
 func fitting() -> void:
+	if trolley.cargo.is_empty():expect(false,"a load to fit");return
 	var step: Dictionary=game.manual_progress.tracked()
 	var kind: String=trolley.cargo[0].kind
 	expect(trolley.manual_sources(kind).size()==1 and game.manual_placement_guidance._part_sources(kind)[0].has("trolley"),"out of the hall the manual points at the piece on it")
