@@ -10,6 +10,12 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 - [ ] "there are still these awful 4 diagonal rectangular prisms on the back of the gantry": the stepped braces behind both columns go; with Astra.
 - [ ] "the roller door the robot would theoretically exit the gantry from is gone too": it was replaced by four panelled leaves when the hall turned blue; the roller door comes back; with Astra.
 
+From the review of aisles 1, 3 and 4 (batch 22), small, not fixed:
+
+- [ ] FA-102 (1.35 m) and PV-511 (0.78 m) are wider than the gap between their shelf posts (1.27 and 0.75 m): pulled straight out they cross a post.
+- [ ] FA-401-L cuts through the gate post beside it (before the new shelving too).
+- [ ] PV-102-R gives no E from one spot, (2.3, -6.75), where the old shelf did; 28 other spots work.
+
 ## Open now (as of 2026-12-18)
 
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
