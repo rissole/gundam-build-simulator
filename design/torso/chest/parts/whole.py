@@ -245,7 +245,7 @@ def tips(S):
     return bad
 def alone(n):
     """One sub-assembly's own check: its pieces against each other, their ways in, its room and its moving parts."""
-    turn = kit._turn(); return [f"{n}: {b}" for b in kit.check(importlib.import_module(n).SUB, quiet=True)]
+    return [f"{n}: {b}" for b in kit.check(importlib.import_module(n).SUB, quiet=True)]
 def main():
     S = subs(); own, hard, ready, md = set(), collections.Counter(), [], []; bad = []; tot = collections.Counter()
     print(f"{'':10} pieces numbers pages minutes  states")
@@ -268,8 +268,12 @@ def main():
         with open(os.path.join(HERE, "whole.csv"), "w", newline="", encoding="utf-8") as f: w = csv.writer(f, lineterminator="\n"); w.writerow(("sub_assembly", "page", "title", "control", "where", "pieces", "seconds")); w.writerows(rows)
         print(f"\nIn the default order: {len(rows)} pages and steps, {sum(r[6] for r in rows)/3600:.1f} hours before walking")
         c = collections.Counter(r[3].split(",")[0].split(":")[0] for r in rows); print("Controls: "+", ".join(f"{k} {v}" for k, v in c.most_common()))
+    home = {kit.short(p.pn) for s in S.values() for p in s.pieces if (m := re.match(r"CH-(\d{3})", p.pn)) and s.numbers[0] <= int(m[1]) <= s.numbers[1]}
+    bad += [f"{p.pn} in {n} is outside its numbers and no other sub-assembly has it" for n, s in S.items() for p in s.pieces if p.pn.startswith("CH-") and kit.short(p.pn) not in home]
     if "fit" in sys.argv:
-        with multiprocessing.Pool(2) as pool: own_ = sum(pool.map(alone, S, chunksize=1), [])
+        import shapes
+        pairs, twins = shapes.look(S); bad += [f"{k} {name} is {what}" for k, name, what, _ in pairs]+[f"{a} {x} and {b} {y} are the same shape" for a, x, b, y in twins]; print(f"\nOne number, one shape: {len(pairs)} numbers with two shapes, {len(twins)} shapes with two numbers")
+        own_ = sum(map(alone, S), [])
         bad += own_; print(f"\nEach sub-assembly by itself: {len(S)} checked, {len(own_)} wrong"); t = supports(S)+tips(S)+clips(S)+pins(S); bad += t; print(f"\nSupports, plugs, screw tips, clips and pins: {len(t)} wrong"); h = fit(S); print(f"\nAgainst each other: {len(h)} overlaps nobody planned")
         for (a, b), (v, m, bn, n, qn) in sorted(h.items(), key=lambda t: -t[1][0]): print(f"   {v*1000:4.0f} mm or more: {a} / {b}   ({m} {bn} / {n} {qn})")
         bad += ["overlaps between sub-assemblies"]*bool(h)

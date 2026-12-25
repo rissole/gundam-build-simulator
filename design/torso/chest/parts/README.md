@@ -28,10 +28,11 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 
 ## Rules for everyone
 
-- **Hardware numbers are shared:** `H-ddlll` cap screw (H-12040 is M12 × 40), `W-dd` washer, `N-dd` nut, `D-ddlll` dowel or pin, `R-dd` spring ring for a shaft or bore, `OR-ddd` round seal, `P-ddlll` split pin, `G-01` grease nipple.
+- **Hardware numbers are shared:** `H-ddlll` cap screw (H-12040 is M12 × 40), `L-ddlll` the same with a low head, where a full one has no room, `W-dd` washer, `N-dd` nut, `D-ddlll` dowel or pin, `R-dd` spring ring for a shaft or bore, `OR-ddd` round seal, `P-ddlll` split pin, `G-01` grease nipple.
   Use these thread sizes only: M6, M8, M10, M12, M16, M20, M24, M36. The same screw used in two places is one number: write `H-10025@hinge` for the second place.
+  Their sizes are tables in `kit.py`, and the check refuses one drawn differently.
 - **Fasteners:** each has its own piece and hole. A screw with a washer is two pieces. Yellow is only for what the player works or a screw head they look for.
-- **Left and right:** a mirrored piece that truly differs is `-L` and `-R`, and looks it. Design to avoid that.
+- **One number, one shape:** a different shape is a different number with its own place on the shelf, and one shape never has two. First make a piece fit both sides, by turning it round. If it can't, `hands=True` gives the right one `-R` and its mirror image `-L`. [shapes.py](shapes.py) compares every copy and `whole.py fit` runs it.
 - **Seconds:** `kit.py` works them out; don't invent others. Long bench work is broken by a test, a first movement or a carry.
 - **Controls:** name what the hands do. Neighbouring pages differ, the kit checks it. Tools the player has: hands, torque wrench, mallet. A new tool needs a reason; so does a fixture. No levers.
 - **No gate that can't be obeyed.** Each page waits for what it names, and its `tell` line says what to do: "Fit the drive wheels first." Verb first, name the thing, no "it", no jargon the player hasn't seen, no axis words.

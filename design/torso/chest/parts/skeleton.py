@@ -13,16 +13,18 @@ def bore(p, d, n, dia): return rod(tuple(p[i]-.001*d[i] for i in range(3)), d, n
 def drilled(s, *holes): return Shape(s.lo, s.hi, lambda p: min(s.depth(p), *(-h.depth(p) for h in holes)), s.faces)
 def flipx(s): return Shape((-s.hi[0], s.lo[1], s.lo[2]), (-s.lo[0], s.hi[1], s.hi[2]), lambda p: s.depth((-p[0], p[1], p[2])),
                            [("soft", [(-x, y, z) for x, y, z in f[1]]) if f[0] == "soft" else [(-x, y, z) for x, y, z in f] for f in s.faces])
-WASH = {10: 0, 12: .0025, 16: .003, 20: .003, 24: .004, 36: .004}
+WASH = {10: 0, **{d: w[2]/1000 for d, w in kit.WASHER.items() if d > 10}}
 def screw(p, d, dia, n, wash=False):
     """Cap screw whose head sits on face point p (on a washer if wash) and whose shank runs n along d."""
     m = dia/1000; w = WASH[dia] if wash else 0; q = tuple(p[i]-w*d[i] for i in range(3)); return [rod(q, neg(d), m, m*.75, m=12), rod(q, d, n, m/2, m=12)]
-def washer(p, d, dia): return [rod(p, neg(d), WASH[dia], dia*.00095, dia/2000+.0003, m=16)]
+def washer(p, d, dia): r, b, t = kit.WASHER[dia]; return [rod(p, neg(d), t/1000, r/1000, b/1000, m=16)]
 def cbore(p, d, dia, deep=.06): return rod(p, neg(d), deep, dia*.00075+.001)
 CORNERS = lambda q: setattr(q, "placed", [Placed(q, (0, 0, 0), (1, 1, 1)), Placed(q, (0, 0, 0), (-1, 1, 1)), Placed(q, (0, .29, 0), (1, -1, 1)), Placed(q, (0, .29, 0), (-1, -1, 1))]) or q   # front pair and rear pair: Y+1.00 and -0.71
+TURNED = lambda q: setattr(q, "placed", [Placed(q, (0, 0, 0)), Placed(q, (0, 2.0, 0), (-1, -1, 1)), Placed(q, (0, -1.71, 0)), Placed(q, (0, .29, 0), (-1, -1, 1))]) or q      # the same four places, but turned round, never mirrored: one part for all
+HEADER = lambda q: setattr(q, "placed", [Placed(q, (0, 0, 0)), Placed(q, (0, -1.92, 0), (-1, -1, 1))]) or q       # the header's left half is its right half turned round
 P, bolts = [], []
-def add(*a, corners=False, **k):
-    q = Piece(*a, **k); P.append(CORNERS(q) if corners else q); return q
+def add(*a, corners=False, turned=False, **k):
+    q = Piece(*a, **k); P.append(CORNERS(q) if corners else TURNED(q) if turned else q); return q
 def bolt(where, page, pts, d, dia, n, job, wash=False, corners=False, mirror="x", way=.12, apart=.28, holds="its thread, turned in by hand"):
     """Screws at face points pts, each driven along d; corners: at all four ribs."""
     w = [tuple(-(n/1000+.03)*v for v in d)] if way else []; out = tuple(-apart*v for v in d)
@@ -53,20 +55,20 @@ bolt("header", "header", [(x, -.96, 12.73) for x in (1.13, 1.27)], neg(Z), 24, 1
 bolt("rib", "header", [(x, -.845, z) for x, z in HD], Y, 16, 50, "ties the header to the rear rib's foot, from inside the trough", way=0, holds="its thread, turned in by hand through the open top")
 # ---- 3, 4 lower ribs and knees ----
 add("CH-203", "Lower rib channel", "lower", [lean(12.98, 13.45, -.13, -.10), lean(12.98, 13.45, -.13, .11, .89, .915), lean(12.98, 13.45, -.13, .11, 1.085, 1.11)], "carries the load between foot and knee; open on its outer side", "sleeves over the foot's spigot; one cross pin", "the spigot, 0.14 deep",
-    way=[(.25*.3391, 0, .25)], cut=[bore((cx(13.05), .89, 13.05), Y, .22, 30), *[bore((p[0], .89, p[2]), Y, .22, 16) for p in KN], *[rod((cx(z)+.111, y, z), neg(X), .05, .005, m=10) for z, y in ((13.03, .9025), (13.40, 1.0975))]], corners=True, carry="two-hand", apart=(.10, 0, -.17))
+    way=[(.25*.3391, 0, .25)], cut=[bore((cx(13.05), .89, 13.05), Y, .22, 30), *[bore((p[0], .89, p[2]), Y, .22, 16) for p in KN], *[rod((cx(z)+.111, y, z), neg(X), .05, .005, m=10) for z, y in ((13.03, .9025), (13.40, 1.0975))]], turned=True, carry="two-hand", apart=(.10, 0, -.17))
 add("D-30220", "Cross pin", "lower", [rod((cx(13.05), 1.11, 13.05), neg(Y), .22, .015)], "stops the channel lifting off", "driven right through, flush both sides", "its own tight fit", way=[(0, .25, 0)], tool="mallet", mat="yellow", corners=True, apart=(.10, .32, -.17))
 add("CH-204", "Rib knee", "knees", [lean(13.31, 13.45, -.10, .10, .915, 1.085), lean(13.45, 13.60, -.13, .13), box(1.41, 1.67, .89, 1.11, 13.60, 13.72), box(1.44, 1.64, .92, 1.08, 13.72, 13.83), box(1.455, 1.625, .935, 1.065, 13.83, 13.86)], "the bend: turns the leaning rib upright", "spigot down into the channel, two screws; spigot up for the next piece", "its spigot in the channel",
-    way=[(.2*.3391, 0, .2)], cut=[*[bore((p[0], .915, p[2]), Y, .05, 16) for p in KN], bore((1.54, .89, 13.79), Y, .22, 30)], corners=True, carry="two-hand", made="cast steel", mat="dark", apart=(.12, 0, .12))
+    way=[(.2*.3391, 0, .2)], cut=[*[bore((p[0], .915, p[2]), Y, .05, 16) for p in KN], bore((1.54, .89, 13.79), Y, .22, 30)], corners=True, hands=True, carry="two-hand", made="cast steel", mat="dark", apart=(.12, 0, .12))
 bolt("knee", "knees", KN, Y, 16, 50, "clamps the knee in the channel", corners=True, apart=.25)
 # ---- 5 rear forks, 9 front posts ----
 STRAP = [(1.47, -.60, z) for z in (14.30, 14.50, 14.68)]
 add("CH-205", "Rear rib fork", "forks", [box(1.41, 1.67, -.82, -.60, 13.72, 14.10), box(1.41, 1.53, -.82, -.60, 14.10, 14.18), box(1.41, 1.53, -.65, -.60, 14.18, 14.74)], "the seat the shoulder beam drops into; cut back so the shoulder fits beside it", "sleeves over the knee's spigot; one cross pin", "the spigot; the crane until the pin is in",
-    way=[(0, 0, .3)], cut=[box(1.44, 1.64, -.79, -.63, 13.71, 13.87), bore((1.54, -.82, 13.79), Y, .22, 30), *[bore(p, neg(Y), .05, 20) for p in STRAP]], mirror="x", carry="crane", apart=(.14, 0, .28))
+    way=[(0, 0, .3)], cut=[box(1.44, 1.64, -.79, -.63, 13.71, 13.87), bore((1.54, -.82, 13.79), Y, .22, 30), *[bore(p, neg(Y), .05, 20) for p in STRAP]], mirror="x", hands=True, carry="crane", apart=(.14, 0, .28))
 add("D-30220@fork", "Cross pin", "forks", [rod((1.54, -.82, 13.79), Y, .22, .015)], "stops the fork lifting off", "driven right through, flush", "its own tight fit", way=[(0, -.25, 0)], tool="mallet", mat="yellow", mirror="x", apart=(.14, -.32, .28))
 HB = [(1.41, y, 14.67) for y in (.96, 1.04)]; FB = [(1.55, 1.11, 13.85), (1.60, 1.11, 14.30)]      # FB: threads for the chest front's two bolts a side
-add("CH-206", "Front rib post", "front", [box(1.41, 1.67, .89, 1.11, 13.72, 14.74)], "the straight upper half of a front rib: a square tube; two threads in its front wall take the chest front's bolts", "sleeves over the knee's spigot; one cross pin", "the spigot, 0.14 deep", way=[(0, 0, .3)], cut=[box(1.44, 1.64, .92, 1.08, 13.71, 14.75), bore((1.54, .89, 13.79), Y, .22, 30), *[bore(p, X, .03, 16) for p in HB], *[bore(p, neg(Y), .03, 24) for p in FB]], mirror="x", carry="two-hand", apart=(.14, 0, .30))
+add("CH-206", "Front rib post", "front", [box(1.41, 1.67, .89, 1.11, 13.72, 14.74)], "the straight upper half of a front rib: a square tube; two threads in its front wall take the chest front's bolts", "sleeves over the knee's spigot; one cross pin", "the spigot, 0.14 deep", way=[(0, 0, .3)], cut=[box(1.44, 1.64, .92, 1.08, 13.71, 14.75), bore((1.54, .89, 13.79), Y, .22, 30), *[bore(p, X, .03, 16) for p in HB], *[bore(p, neg(Y), .03, 24) for p in FB]], mirror="x", hands=True, carry="two-hand", apart=(.14, 0, .30))
 add("D-30220@post", "Cross pin", "front", [rod((1.54, 1.11, 13.79), neg(Y), .22, .015)], "stops the post lifting off", "driven right through, flush", "its own tight fit", way=[(0, .25, 0)], tool="mallet", mat="yellow", mirror="x", apart=(.14, .32, .30))
-add("CH-207", "Rib head", "front", [box(1.44, 1.64, .92, 1.08, 14.60, 14.74), box(1.435, 1.645, .915, 1.085, 14.74, 14.81)], "plugs the post and stands up to locate the band and the rail's riser", "drops into the tube; two screws from the cockpit side", "its shoulder on the tube", way=[(0, 0, .2)], cut=[box(1.47, 1.55, 1.00, 1.08, 14.755, 14.82), bore((1.435, 1.04, 14.785), X, .21, 20), *[bore((1.44, p[1], p[2]), X, .05, 16) for p in HB]], mirror="x", mat="dark", apart=(.14, 0, .46))
+add("CH-207", "Rib head", "front", [box(1.44, 1.64, .92, 1.08, 14.60, 14.74), box(1.435, 1.645, .915, 1.085, 14.74, 14.81)], "plugs the post and stands up to locate the band and the rail's riser", "drops into the tube; two screws from the cockpit side", "its shoulder on the tube", way=[(0, 0, .2)], cut=[box(1.47, 1.55, 1.00, 1.08, 14.755, 14.82), bore((1.435, 1.04, 14.785), X, .21, 20), *[bore((1.44, p[1], p[2]), X, .05, 16) for p in HB]], mirror="x", hands=True, mat="dark", apart=(.14, 0, .46))
 bolt("head", "front", HB, X, 16, 50, "holds the rib head in the post", apart=.3)
 # ---- 6 spine foot, 8 column ----
 WIRE = lambda z0, z1: box(-.06, .06, -1.02, -.90, z0, z1)
@@ -107,7 +109,7 @@ P[-1].apart = (0, -.42, .12)
 # ---- 11..14 wedges, caps, back plate ----
 add("CH-225", "Wedge", "wedges", [prism([(-1.05, 14.21), (-.82, 14.21), (-.82, 14.232), (-1.05, 14.257)], "x", .136, .164)], "pulls the beam hard down on the column", "driven through a tongue's slot; friction, then the back plate shuts it in", "its thin end in the slot", way=[(0, -.3, 0)], tool="mallet", mirror="x", mat="yellow", apart=(0, -.55, 0))
 add("CH-226", "Rib cap", "caps", [box(1.41, 1.53, -.82, -.65, 14.62, 14.74), box(1.53, 1.67, -.82, -.60, 14.72, 14.74), box(1.435, 1.645, -.795, -.60, 14.74, 14.81), box(1.53, 1.645, -.60, -.56, 14.72, 14.74)], "shuts the fork over the beam and carries the back end of the band", "one screw through the fork's strap", "its weight on the beam", way=[(0, 0, .2)],
-    cut=[box(1.43, 1.65, -.71, -.59, 14.77, 14.82), bore((1.47, -.65, 14.68), neg(Y), .07, 20), bore((1.435, -.77, 14.785), X, .21, 20), *[bore((1.59, y, 14.72), Z, .09, 16) for y in (-.685, -.615)], *[rod((1.59, y, 14.719), Z, .021, .0165) for y in (-.685, -.615)]], mirror="x", mat="dark", apart=(.14, 0, .48))
+    cut=[box(1.43, 1.65, -.71, -.59, 14.77, 14.82), bore((1.47, -.65, 14.68), neg(Y), .07, 20), bore((1.435, -.77, 14.785), X, .21, 20), *[bore((1.59, y, 14.72), Z, .09, 16) for y in (-.685, -.615)], *[rod((1.59, y, 14.719), Z, .021, .0165) for y in (-.685, -.615)]], mirror="x", hands=True, mat="dark", apart=(.14, 0, .48))
 bolt("strap", "caps", STRAP, neg(Y), 20, 120, "clamps fork, beam and cap together", apart=.4)
 add("CH-227", "Beam back plate", "back", [box(0, 1.70, -1.10, -1.06, 14.18, 14.62)], "closes the beam into a box; the backpack rails and the shoulder bolts pull on it; the same plate either side, turned over", "six screws into webs and shoulder block", "the crane's sling, until two of its screws are in", way=[(0, -.3, 0)], mirror="x", carry="crane",
     cut=[*[bore((x, -1.10, z), Y, .04, 26) for x, z in ROOT], *[bore((x, -1.10, z), Y, .04, 12) for x, z in BP], *[cbore((x, -1.087, z), Y, 12) for x, z in BP], *[bore((x, -1.10, 14.40), Y, .04, 20) for x in (.82, .94)]], apart=(.12, -.75, .30))
@@ -147,19 +149,19 @@ r = add("CH-251", "Front rail half", "railbuild", [box(.15, 1.58, .96, 1.12, 14.
 def over(s): return Shape((s.lo[0], s.lo[1], 30.08-s.hi[2]), (s.hi[0], s.hi[1], 30.08-s.lo[2]), lambda p: s.depth((p[0], p[1], 30.08-p[2])), [("soft", [(x, y, 30.08-z) for x, y, z in f[1]]) if f[0] == "soft" else [(x, y, 30.08-z) for x, y, z in f] for f in s.faces])
 r.apart = (.12, .10, 1.0); r2 = copy.copy(r); r2.add, r2.cut = [over(a) for a in r.add], [over(a) for a in r.cut]; r.placed = [Placed(r, (0, 0, 0)), Placed(r2, (0, 0, 0), (-1, 1, 1))]      # the second is the same bar turned over; its shapes are turned, not its place, so it still moves up and down the right way
 bolt("lap", "railbuild", [(.09, 1.04, 14.98)], Z, 16, 120, "clamps the half lap"); P[-1].apart = (0, .10, .65)
-add("CH-252", "Rail riser", "railbuild", [box(1.41, 1.58, .96, 1.12, 14.85, 14.96), box(1.47, 1.55, 1.00, 1.08, 14.757, 14.85)], "lifts the rail clear of the cockpit; its tongue goes down into the band", "two screws up into the rail", "the first screw", way=[(0, 0, -.15)], cut=[*[bore((x, y, 14.85), Z, .11, 16) for x, y in RS], *[cbore((x, y, 14.89), Z, 16, .05) for x, y in RS], bore((1.47, 1.04, 14.785), X, .08, 20)], mirror="x", mat="dark", apart=(.14, .10, .82))
+add("CH-252", "Rail riser", "railbuild", [box(1.41, 1.58, .96, 1.12, 14.85, 14.96), box(1.47, 1.55, 1.00, 1.08, 14.757, 14.85)], "lifts the rail clear of the cockpit; its tongue goes down into the band", "two screws up into the rail", "the first screw", way=[(0, 0, -.15)], cut=[*[bore((x, y, 14.85), Z, .11, 16) for x, y in RS], *[cbore((x, y, 14.89), Z, 16, .05) for x, y in RS], bore((1.47, 1.04, 14.785), X, .08, 20)], mirror="x", hands=True, mat="dark", apart=(.14, .10, .82))
 P[-1].way = [(0, 0, 0)]
 bolt("riser", "railbuild", [(x, y, 14.89) for x, y in RS], Z, 16, 120, "holds a riser to the rail, head sunk in its foot", way=0); P[-1].apart = (.14, .10, .60)
 add("D-20260@rail", "Band pin", "railland", [rod((1.41, 1.04, 14.785), X, .26, .01)], "one pin through band, rib head and riser", "driven across, flush both sides", "its own tight fit", way=[(-.3, 0, 0)], mirror="x", tool="mallet", mat="yellow", apart=(-.20, .10, .72))
 # ---- 23 lifting posts ----
 add("CH-261", "Lifting post", "posts", [rod((1.15, .65, 14.90), Z, .53, .08), rod((1.15, .65, 14.90), neg(Z), .20, .018)], "the crane lands on it", "its stem screws down through the bracket; a nut underneath", "its thread, turned in by hand", way=[(0, 0, .3)], cut=[bore((1.15-.018, .65, 14.715), X, .036, 6)], mirror="xy", mat="steel", carry="two-hand", apart=(-.28, 0, 1.15))
-add("W-36", "M36 washer", "posts", [rod((1.15, .65, 14.76), neg(Z), .004, .034, .018)], "spreads the nut's load", "clamped by the nut", "the nut", way=[(0, 0, -.1)], mirror="xy", mat="steel", carry="pocket", apart=(-.28, 0, .68))
-add("CH-262", "Slotted nut", "posts", [rod((1.15, .65, 14.756), neg(Z), .029, .0275, .018, m=6)], "stops the post unscrewing or pulling out", "M36 thread", "its thread", way=[(0, 0, -.1)], mirror="xy", tool="torque wrench", mat="yellow", carry="pocket", apart=(-.28, 0, .60))
+add("W-36", "M36 washer", "posts", washer((1.15, .65, 14.76), Z, 36), "spreads the nut's load", "clamped by the nut", "the nut", way=[(0, 0, -.1)], mirror="xy", mat="steel", carry="pocket", apart=(-.28, 0, .68))
+add("CH-262", "Slotted nut", "posts", [rod((1.15, .65, 14.754), neg(Z), .029, .0275, .018, m=6)], "stops the post unscrewing or pulling out", "M36 thread", "its thread", way=[(0, 0, -.1)], mirror="xy", tool="torque wrench", mat="yellow", carry="pocket", apart=(-.28, 0, .60))
 add("P-06070", "Split pin", "posts", [rod((1.115, .65, 14.715), X, .07, .003, m=8)], "the nut can't come loose under a hanging chest", "pushed through nut slot and stem, ends bent back", "its spring", way=[(-.12, 0, 0)], mirror="xy", mat="steel", carry="pocket", apart=(-.36, 0, .52))
 # ---- 24..26 covers ----
 CV = [(cx(z)+.12, y, z) for z, y in ((13.03, .9025), (13.40, 1.0975))]
-q = add("CH-271", "Rib cover", "ribcovers", [lean(12.98, 13.45, .11, .13)], "closes a lower rib into a box", "two screws, corner to corner, heads sunk", "the first screw", way=[(.2, 0, 0)], cut=[a for p in CV for a in (bore((p[0]+.02, p[1], p[2]), neg(X), .05, 10), cbore(p, neg(X), 10, .03))], corners=True, apart=(.38, 0, -.17))
-for i, p in enumerate(CV): add(f"H-10040@rib{i+1}", "M10 × 40 screw", "ribcovers", screw(p, neg(X), 10, .04), "holds a rib cover", "M10 thread", "its thread", way=[(.1, 0, 0)], corners=True, tool="torque wrench", mat="yellow", carry="pocket", apart=(.55, 0, -.17))
+q = add("CH-271", "Rib cover", "ribcovers", [lean(12.98, 13.45, .11, .13)], "closes a lower rib into a box", "two screws, corner to corner, heads sunk", "the first screw", way=[(.2, 0, 0)], cut=[a for p in CV for a in (bore((p[0]+.02, p[1], p[2]), neg(X), .05, 10), cbore(p, neg(X), 10, .03))], turned=True, apart=(.38, 0, -.17))
+for i, p in enumerate(CV): add(f"H-10040@rib{i+1}", "M10 × 40 screw", "ribcovers", screw(p, neg(X), 10, .04), "holds a rib cover", "M10 thread", "its thread", way=[(.1, 0, 0)], turned=True, tool="torque wrench", mat="yellow", carry="pocket", apart=(.55, 0, -.17))
 CP = [(0, -1.10, z) for z in (13.435, 13.815)]
 q = add("CH-272", "Column plate", "lids", [box(-.13, .13, -1.10, -1.075, 12.95, 14.18)], "closes the column, one in front and one behind", "two screws into the rungs", "the first screw", way=[(0, -.2, 0)], cut=[bore(p, Y, .025, 10) for p in CP], carry="two-hand", apart=(0, -.75, 0))
 q.placed = [Placed(q, (0, 0, 0)), Placed(q, (0, -1.92, 0), (1, -1, 1))]
@@ -167,13 +169,15 @@ for i, p in enumerate(CP):
     q = add(f"H-10040@plate{i+1}", "M10 × 40 screw", "lids", screw(p, Y, 10, .04), "holds a column plate", "M10 thread", "its thread", way=[(0, -.1, 0)], tool="torque wrench", mat="yellow", carry="pocket", apart=(0, -.95, 0)); q.placed = [Placed(q, (0, 0, 0)), Placed(q, (0, -1.92, 0), (1, -1, 1))]
 LD = [(.45, -1.0875, 12.94), (1.15, -.8325, 12.94)]
 add("CH-273", "Header lid", "lids", [box(.25, 1.32, -1.10, -.82, 12.93, 12.95)], "closes the header over its bolts and cables", "two screws, corner to corner, heads sunk", "its weight", way=[(.03, 0, .2), (.03, 0, 0)], cut=[a for p in LD for a in (bore((p[0], p[1], 12.95), neg(Z), .03, 10), cbore(p, neg(Z), 10, .03))], mirror="x", apart=(.30, -.35, .05))
-next(p for p in P if p.pn == "CH-202").cut += [rod((x, y, 12.895), Z, .04, .005, m=10) for x, y, _ in LD]
-bolt("lid", "lids", LD, neg(Z), 10, 40, "holds a header lid"); P[-1].apart = (.30, -.35, .20)
+for p in P:
+    if p.pn in ("CH-202", "CH-273"): HEADER(p)
+    if p.pn == "CH-202": p.cut += [rod((x, y, 12.895), Z, .04, .005, m=10) for x, y, _ in LD]
+bolt("lid", "lids", LD, neg(Z), 10, 40, "holds a header lid"); HEADER(P[-1]); P[-1].apart = (.30, -.35, .20)
 # ---- 27, 28 front ties ----
 def flat(t0, t1): return bar(T(t0), T(t1), .12, .07, Y)
 def flush(t): p = T(t); return [bore((p[0], 1.05, p[2]), Y, .07, 24), cbore((p[0], 1.094, p[2]), neg(Y), 24, .03)]
 add("CH-281", "Lower tie bar", "tiebuild", [flat(-.05, 1.10), rod(T(1.10), U, .12, .018)], "lower half of a front tie; its stud has an ordinary thread", "screws into the turnbuckle", "the bench", cut=flush(0), mirror="x", apart=(.05, .45, -.15))
-add("N-36", "M36 nut", "tiebuild", [rod(T(1.101), U, .027, .0275, .018, m=6)], "jams against the turnbuckle so it stays put", "M36 thread", "its thread", mirror="x", tool="torque wrench", mat="steel", carry="pocket", apart=(.03, .45, -.04))
+add("N-36", "M36 nut", "tiebuild", [rod(T(1.101), U, .029, .031, .0181, m=6)], "jams against the turnbuckle so it stays put", "M36 thread", "its thread", mirror="x", tool="torque wrench", mat="steel", carry="pocket", apart=(.03, .45, -.04))
 add("CH-283", "Turnbuckle", "tiebuild", [rod(T(1.13), U, .23, .035, .018)], "turning it pulls both bars together and squares the frame; a window shows both threads", "right-hand thread below, left-hand above", "the two studs", cut=[bar(T(1.19), T(1.30), .10, .022, Y)], mirror="x", mat="yellow", apart=(0, .45, .10))
 add("CH-284", "Left-hand lock nut", "tiebuild", [rod(T(1.361), U, .027, .0275, .018, m=6)], "the same at the upper end; a groove round it marks the left-hand thread", "M36 left-hand thread", "its thread", mirror="x", tool="torque wrench", mat="copper", carry="pocket", apart=(-.03, .45, .23))
 add("CH-282", "Upper tie bar", "tiebuild", [flat(1.39, TOP+.05), rod(T(1.27), U, .12, .018)], "upper half; its stud has a left-hand thread, marked by a groove", "screws into the turnbuckle", "the bench", cut=flush(TOP), mirror="x", apart=(-.05, .45, .35))

@@ -10,7 +10,7 @@ from kit import Page, Piece, box, bar, rod
 Y, ZA, ZL, ZM = -.40, 12.44, 12.5205, 12.599                    # drive: axle, layshaft and motor heights
 F, PX = .90, .07                                               # front wheel's Y; how much further out its tyre sits
 def X(x0, x1, z, r, r0=0, y=Y, m=20): return rod((x0, y, z), (1, 0, 0), x1-x0, r, r0, m=m)
-def screw(p, d, n, dia, h=None): return [rod(p, d, n, dia/2, m=10), rod(p, tuple(-a for a in d), h or dia, dia*.8, m=12)]
+def screw(p, d, n, dia, h=None): return [rod(p, d, n, dia/2, m=10), rod(p, tuple(-a for a in d), h or dia, dia*.75, m=12)]
 def polar(z, r, n, a0=0, y=Y): return [(y+r*math.cos(a0+2*math.pi*i/n), z+r*math.sin(a0+2*math.pi*i/n)) for i in range(n)]
 def gear(x0, x1, z, r, teeth, y=Y):
     out = [X(x0, x1, z, r-.002, y=y, m=32)]
@@ -21,7 +21,7 @@ def gear(x0, x1, z, r, teeth, y=Y):
 two = lambda f, *k: [f(s) for s in (-1, 1)]
 AX, AY = (1, 0, 0), (0, 1, 0)
 IN, OUT = lambda d: (-d, 0, 0), lambda d: (d, 0, 0)              # towards the middle of the cockpit, and away from it
-ring_at, motor_at, brake_at = polar(ZA, .054, 6), polar(ZM, .026, 4, math.pi/4), polar(ZM, .0295, 3, math.pi/2)
+ring_at, motor_at, brake_at = polar(ZA, .054, 6), polar(ZM, .026, 4, math.pi/4), polar(ZM, .0295, 3)
 cover_at = [(Y+s*.037, z) for s in (-1, 1) for z in (12.424, 12.629)]
 ARM = .111                                                      # the arms, the ledge bolts and the bracket screws: this far each side of the middle
 M = dict(mirror="x")
@@ -46,12 +46,16 @@ pieces = [
           "Carries all three shafts; half of the drive's bracket", "Bolts to the motor bracket; its wings rest on the cockpit floor's ledges", "Lies on the bench on its outer face, bores up",
           cut=[X(.640, .679, ZA, .021), X(.67, .69, ZA, .0145)]+[X(*a, z, r) for z in (ZL, ZM) for *a, r in ((.640, .679, .012), (.67, .69, .0105))]+[X(.66, .69, z, .003, y=y) for y, z in cover_at]+two(lambda s: X(.64, .69, 12.6125, .005, y=Y+s*ARM)),
           way=[IN(-.25)], carry="two-hand", made="cast iron", apart=OUT(.30), **M),
-    Piece("CH-402", "Axle bearing 20×42", "w1", [X(.667, .679, ZA, .021, .010)], "Lets the axle turn under the cockpit's weight", "Pressed in the housing", "Tight in its bore", way=[IN(.12)], at=((0, 0, 0), (-.015, 0, 0)), mat="steel", made="bearing steel",
+    Piece("CH-402", "Axle bearing 20×42", "w1", [X(.667, .679, ZA, .021, .010)], "Lets the axle turn under the cockpit's weight", "Pressed in the housing", "Tight in its bore", way=[IN(.12)], at=((0, 0, 0),), mat="steel", made="bearing steel",
           ready="Sealed bearing, 42 mm", apart=OUT(.215), carry="pocket", **M),
     Piece("CH-403", "Axle spacer", "w1", [X(.664, .667, ZA, .0135, .010)], "Keeps the two axle bearings apart", "Trapped between the bearings", "Sits on the bearing below", way=[IN(.12)], mat="brass", made="brass", carry="pocket", apart=OUT(.237), **M),
-    Piece("CH-404", "Shaft bearing 12×24", "w1", [X(.673, .679, z, .012, .006) for z in (ZL,)], "Carries a gear shaft", "Pressed in the housing", "Tight in its bore", way=[IN(.12)], at=((0, 0, 0), (-.024, 0, 0), (0, 0, ZM-ZL), (-.024, 0, ZM-ZL)), mat="steel", made="bearing steel",
+    Piece("CH-402@near", "Axle bearing 20×42", "w1", [X(.667, .679, ZA, .021, .010)], "Lets the axle turn under the cockpit's weight", "Pressed in the housing", "Tight in its bore", way=[IN(.12)], at=((-.015, 0, 0),), mat="steel", made="bearing steel",
+          ready="Sealed bearing, 42 mm", apart=OUT(.215), carry="pocket", **M),
+    Piece("CH-404", "Shaft bearing 12×24", "w1", [X(.673, .679, z, .012, .006) for z in (ZL,)], "Carries a gear shaft", "Pressed in the housing", "Tight in its bore", way=[IN(.12)], at=((0, 0, 0), (0, 0, ZM-ZL)), mat="steel", made="bearing steel",
           ready="Sealed bearing, 24 mm", apart=OUT(.20), carry="pocket", **M),
     Piece("CH-405", "Shaft spacer", "w1", [X(.655, .673, ZL, .009, .006)], "Keeps a pair of shaft bearings apart", "Trapped between the bearings", "Sits on the bearing below", way=[IN(.12)], at=((0, 0, 0), (0, 0, ZM-ZL)), mat="brass", made="brass", carry="pocket", apart=OUT(.215), **M),
+    Piece("CH-404@near", "Shaft bearing 12×24", "w1", [X(.673, .679, z, .012, .006) for z in (ZL,)], "Carries a gear shaft", "Pressed in the housing", "Tight in its bore", way=[IN(.12)], at=((-.024, 0, 0), (-.024, 0, ZM-ZL)), mat="steel", made="bearing steel",
+          ready="Sealed bearing, 24 mm", apart=OUT(.20), carry="pocket", **M),
     Piece("CH-406", "Axle seal", "w1", [X(.648, .652, ZA, .021, .0135)], "Keeps floor dirt out of the bearings", "Pressed in on top of the bearings", "Tight in its bore", way=[IN(.12)], mat="rubber", made="rubber", carry="pocket", apart=OUT(.165), **M),
 
     Piece("CH-407", "Big gear", "w2", gear(.633, .645, ZL, .064, 26)+[X(.645, .6485, ZL, .009)], "First step down from the motor", "Spline on the layshaft", "Lies on the housing", cut=[X(.62, .66, ZL, .0075)], way=[IN(.12)], mat="brass", made="bronze", apart=OUT(.115), **M),
@@ -72,7 +76,7 @@ pieces = [
 
     Piece("CH-416", "Tab washer", "w6", [X(.679, .6815, ZA, .013, .008)], "Its tab locks the axle nut", "Under the axle nut", "Sits on the bearing", way=[OUT(.10)], mat="steel", carry="pocket", apart=OUT(.335), **M),
     Piece("CH-417", "Axle nut", "w6", [X(.6815, .6915, ZA, .014, .008, m=8)], "Holds wheel, axle and bearings together", "Thread M16 on the axle", "Its thread", way=[OUT(.10)], mat="yellow", tool="torque wrench", carry="pocket", apart=OUT(.36), **M),
-    Piece("R-12", "Spring ring Ø12", "w6", [X(.6792, .6805, ZL, .0095, .006)], "Stops a gear shaft sliding out", "Snaps in the shaft's groove", "Its own spring", way=[OUT(.10)], at=((0, 0, 0), (0, 0, ZM-ZL)), mat="steel", made="spring steel", carry="pocket", apart=OUT(.345), **M),
+    Piece("R-12", "Spring ring Ø12", "w6", [X(.6792, .6805, ZL, .0095, .0057)], "Stops a gear shaft sliding out", "Snaps in the shaft's groove", "Its own spring", way=[OUT(.10)], at=((0, 0, 0), (0, 0, ZM-ZL)), mat="steel", made="spring steel", carry="pocket", apart=OUT(.345), **M),
 
     Piece("CH-418", "Motor bracket", "w8", [box(.540, .556, Y-.045, Y+.045, 12.558, 12.642), box(.516, .556, Y-.125, Y+.125, 12.60, 12.625)]+two(lambda s: box(.540, .648, min(Y+s*.097, Y+s*.125), max(Y+s*.097, Y+s*.125), 12.60, 12.625)), "Holds the motor over the wheel; the other half of the drive's bracket", "Two long screws through the housing's wings", "Two hooks over the housing's wings",
           cut=[X(.53, .57, ZM, .018), box(.51, .541, Y-.045, Y+.045, 12.55, 12.65)]+[X(.53, .57, z, .003, y=y) for y, z in motor_at]+two(lambda s: X(.60, .66, 12.6125, .005, y=Y+s*ARM))+[rod((x, Y+s*ARM, 12.59), (0, 0, 1), .05, .005) for x in (.528, .598) for s in (-1, 1)],
@@ -82,7 +86,7 @@ pieces = [
     Piece("CH-420", "Rubber star", "w8", [X(.577, .583, ZM, .0155, m=6)], "Takes the jolts between motor and gears", "Trapped between the coupling halves", "Sits in the outer coupling half", way=[(0, 0, .10)], mat="red", made="rubber", carry="pocket", apart=(-.05, 0, .28), **M),
     Piece("CH-421", "Motor", "w8", [X(.465, .540, ZM, .035, m=28), X(.456, .577, ZM, .006), box(.480, .506, Y+.03, Y+.052, ZM-.013, ZM+.013)], "Drives one wheel", "Four screws to the motor bracket", "Its shaft in the coupling", cut=[X(.53, .55, z, .003, y=y) for y, z in motor_at]+[X(.46, .477, z, .003, y=y) for y, z in brake_at],
           way=[IN(.20)], mat="dark", made="steel and copper", ready="Sealed electric motor, 75 mm, with a shaft at both ends", apart=(-.27, 0, .17), **M),
-    Piece("H-06016@motor", "Screw M6×16", "w8", screw((.556, *motor_at[0]), (-1, 0, 0), .026, .006), "Holds the motor", "Threads in the motor", "Its thread", way=[OUT(.027)], at=[(0, y-motor_at[0][0], z-motor_at[0][1]) for y, z in motor_at], mat="yellow", tool="torque wrench", carry="pocket", apart=(-.01, 0, .28), **M),
+    Piece("H-06025@motor", "Screw M6×25", "w8", screw((.556, *motor_at[0]), (-1, 0, 0), .025, .006), "Holds the motor", "Threads in the motor", "Its thread", way=[OUT(.027)], at=[(0, y-motor_at[0][0], z-motor_at[0][1]) for y, z in motor_at], mat="yellow", tool="torque wrench", carry="pocket", apart=(-.01, 0, .28), **M),
 
     Piece("CH-422", "Brake disc", "w9", [X(.457, .463, ZM, .025)], "Turns with the motor until it is pinched", "Square hole on the motor's tail shaft", "Its fit on the shaft", cut=[X(.44, .47, ZM, .006)], way=[IN(.12)], mat="copper", made="brake lining", carry="pocket", apart=(-.31, 0, .17), **M),
     Piece("CH-423", "Brake plate", "w9", [X(.450, .456, ZM, .0345)], "Pinches the disc against the motor", "Slides on the three brake screws", "Lies on the disc", cut=[X(.44, .46, z, .0032, y=y) for y, z in brake_at], way=[IN(.12)], mat="steel", carry="pocket", apart=(-.335, 0, .17), **M),
@@ -105,8 +109,8 @@ pieces = [
     Piece("CH-434", "Stub axle", "w12", [X(.636, .642, ZA, .017, y=F), X(.642, .647, ZA, .0155, y=F), X(.647, .6835, ZA, .0125, y=F), X(.598, .636, ZA, .010, y=F), X(.576, .598, ZA, .010, y=F)], "Stands still while the wheel turns on it", "Thread M20 and nut through the wheel bracket", "Its fit in the bearings", way=[IN(.15)], mat="steel", made="hardened steel", apart=IN(.05), **M),
     Piece("CH-435", "Wheel bracket", "w12", [box(.575, .636, F-.045, F+.045, 12.412, 12.55), box(.590, .620, F-.08, F+.08, 12.55, 12.566), box(.575, .630, F-.08, F+.08, 12.566, 12.596)], "Carries the wheel under the cockpit's front corner", "Its T-shaped top slides into the corner, two pins lock it", "The axle nut",
           cut=[X(.57, .598, ZA, .022, y=F), X(.59, .64, ZA, .010, y=F)]+two(lambda s: rod((.605, F+s*.06, 12.54), (0, 0, 1), .08, .008)), way=[IN(.20)], made="cast iron", apart=IN(.19), **M),
-    Piece("W-20", "Washer M20", "w12", [X(.595, .598, ZA, .0185, .010, F)], "Spreads the nut's load", "Under the nut", "Sits in the pocket", way=[IN(.10)], mat="steel", carry="pocket", apart=IN(.27), **M),
-    Piece("N-20", "Nut M20", "w12", [X(.579, .595, ZA, .0173, .010, F, 6)], "Holds the stub axle in the bracket", "Thread M20", "Its thread", way=[IN(.10)], mat="yellow", tool="torque wrench", carry="pocket", apart=IN(.31), **M),
+    Piece("W-20", "Washer M20", "w12", [X(.595, .598, ZA, .0185, .0103, F)], "Spreads the nut's load", "Under the nut", "Sits in the pocket", way=[IN(.10)], mat="steel", carry="pocket", apart=IN(.27), **M),
+    Piece("N-20", "Nut M20", "w12", [X(.579, .595, ZA, .017, .0103, F, 6)], "Holds the stub axle in the bracket", "Thread M20", "Its thread", way=[IN(.10)], mat="yellow", tool="torque wrench", carry="pocket", apart=IN(.31), **M),
     Piece("R-25", "Spring ring Ø25", "w12", [X(.6812, .6826, ZA, .017, .0125, F)], "Stops the wheel running off its axle", "Snaps in the axle's groove", "Its own spring", way=[OUT(.10)], mat="steel", made="spring steel", carry="pocket", apart=OUT(.19), **M),
     Piece("CH-436", "Wheel cap", "w12", [X(.6835, .6885, ZA, .0235, y=F)], "Closes the wheel; full of grease", "Pressed in the wheel", "Tight in its bore", cut=[X(.68, .70, ZA, .003, y=F)], way=[OUT(.10)], mat="cockpit", made="sheet steel", tool="mallet", carry="pocket", apart=OUT(.23), **M),
     Piece("G-01", "Grease nipple", "w12", [X(.684, .6885, ZA, .003, y=F), X(.6885, .6945, ZA, .0045, y=F)], "Grease goes in here", "Thread M6 in the cap", "Its thread", way=[OUT(.10)], mat="brass", made="brass", carry="pocket", apart=OUT(.27), **M),

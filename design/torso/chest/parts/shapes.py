@@ -22,8 +22,13 @@ class Solid:
         s.rods = [a.rod for a in piece.add if hasattr(a, "rod")]; s.corners = [v for a in piece.add if not hasattr(a, "rod") for f in a.faces for v in _poly(f)]
         for a in [*piece.add, *piece.cut]:
             ns = [_unit(a.rod[1])] if hasattr(a, "rod") else [_normal(f) for f in a.faces if f[0] != "soft"]
-            for n in ns:
+            for n in [*ns, *getattr(a, "dirs", ())]:       # a solid drawn by hand may say which way it points
                 if n and not any(abs(_dot(n, d)) > .99995 for d in dirs): dirs.append(n)
+        if len(dirs) == 1:                    # everything lies along one axis: the way from one bore to another is a direction too
+            ax = [a.rod for a in [*piece.add, *piece.cut] if hasattr(a, "rod")]
+            for (o, _, _, _), (q, _, _, _) in itertools.combinations(ax, 2):
+                g = [y-x for x, y in zip(o, q)]; t = _dot(g, dirs[0]); g = [x-t*y for x, y in zip(g, dirs[0])]
+                if math.sqrt(_dot(g, g)) > .0005 and not any(abs(_dot(_unit(g), d)) > .99995 for d in dirs[1:]): dirs.append(_unit(g))
         fl = lambda v: tuple(x*y for x, y in zip(v, flip)); s.dirs = [fl(d) for d in dirs]; s.rods = [(fl(o), fl(d), n, r) for o, d, n, r in s.rods]; s.corners = [fl(v) for v in s.corners]
         for a in [*piece.add, *piece.cut]:
             fs = [(f, _normal(f)) for f in a.faces]; fs = [f for f in fs if f[1]]
@@ -79,8 +84,10 @@ def look(subs):
         if all(soft(p) for _, p in ps): continue
         forms = []
         for n, p in ps:
-            for hand in sorted({q.flip[0]*q.flip[1]*q.flip[2] for q in p.placed}, reverse=True):
-                S = Solid(p, (hand, 1, 1)); k = sum(q.flip[0]*q.flip[1]*q.flip[2] == hand for q in p.placed); hit = next((f for f in forms if same(S, f[0])), None)
+            kinds = {}
+            for q in p.placed: kinds.setdefault((id(q.piece), q.flip[0]*q.flip[1]*q.flip[2]), []).append(q)      # a place may show the piece drawn anew, turned
+            for (_, hand), qs in sorted(kinds.items(), key=lambda t: -t[0][1]):
+                S = Solid(qs[0].piece, (hand, 1, 1)); k = len(qs); hit = next((f for f in forms if same(S, f[0])), None)
                 if hit: hit[1].append((n, p.pn, k))
                 else: forms.append([S, [(n, p.pn, k)], hand])
         reps[pn] = (forms[0][0], ps[0][1])

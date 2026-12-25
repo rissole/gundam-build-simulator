@@ -42,7 +42,7 @@ def sort():
             if p.ready: (leads.add(k[3:]) if p.ready.startswith("Lead") else sealed.setdefault(k[3:], (n, p.name)))
     runs, used, bad = [], {}, []; bearing = lambda name: re.search(r"[Bb]earing|[Bb]all$", name)
     for f, what, ids in RUNS:
-        ids = [k for k, (n, name) in sealed.items() if n in ids[7:].split() and not bearing(name)] if ids.startswith("sealed:") else ids.split()
+        ids = [k for k, (n, name) in sealed.items() if n in ids[7:].split() and not bearing(name) and not k.endswith("-L")] if ids.startswith("sealed:") else [k if k in own else k+"-R" for k in ids.split()]      # of a mirrored pair the right one is modelled
         bad += [f"{f}: CH-{k} doesn't exist" for k in ids if k not in own]+[f"CH-{k} is in {used[k]} and {f}" for k in ids if k in used]; used.update({k: f for k in ids}); runs.append((f, what, ids))
     hard |= {k for k, (n, name) in sealed.items() if bearing(name)}; rest = [k for k in own if k not in used and k not in hard]; fam = collections.OrderedDict((t[0], []) for t in FAMILY)
     for k in rest: fam[next(t[0] for t in FAMILY if k in leads and t[0].startswith("Cables") or t[2](k, own[k][0], own[k][1], own))].append(k)

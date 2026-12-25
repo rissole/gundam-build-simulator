@@ -111,6 +111,7 @@ RING = {10: (8.5, 4.5, 1), 12: (9.5, 5.7, 1.3), 20: (13, 9.3, 1.4)}
 def standard(p):
     """What is wrong with a shared screw, washer, nut, pin or ring as drawn, or nothing."""
     m = re.fullmatch(r"(H|L|W|N|D|R)-(\d\d)(\d{3})?", short(p.pn))
+    if p.name.startswith("Drift"): return ""                  # its cone nose is what the number stands for
     if not m or not all(hasattr(a, "rod") for a in p.add): return "is drawn as something else than rods" if m else ""
     d, n = int(m[2]), int(m[3] or 0); got = sorted((round(a.rod[3]*1000, 2), round(a.bore*1000, 2), round(a.rod[2]*1000, 2)) for a in p.add)
     t = {"W": WASHER, "N": NUT, "R": RING}.get(m[1]); want = {"H": [(d/2, 0, n), (.75*d, 0, d)], "L": [(d/2, 0, n), (.8*d, 0, .7*d)], "D": [(d/2, 0, n)]}.get(m[1]) or [t.get(d)]
@@ -176,7 +177,7 @@ def check(sub, quiet=False, pick=()):
     for p in sub.pieces:
         if p.pn in seen: bad.append(f"{p.pn} is listed twice; use `at` for more of the same, or another number")
         seen[p.pn] = p; m = re.fullmatch(r"CH-(\d{3})(-[A-Z0-9]+)?(@.+)?", p.pn)
-        if m and not lo <= int(m[1]) <= hi: bad.append(f"{p.pn} is outside CH-{lo}..{hi}")
+        if m and not m[3] and not lo <= int(m[1]) <= hi: bad.append(f"{p.pn} is outside CH-{lo}..{hi}")
         if not m and not re.fullmatch(r"(H|L|W|N|D|R|OR|P|G)-\d+(@.+)?", p.pn): bad.append(f"{p.pn} isn't a part number")
         if standard(p): bad.append(f"{p.pn} {p.name} {standard(p)}")
         if p.page not in ids: bad.append(f"{p.pn} is on no page")
@@ -255,18 +256,14 @@ def draw(sub, path, apart=1.0, only=None, view=None, size=(1536, 1150), title=No
             for i in range(len(ys)-2, -1, -1): ys[i] = min(ys[i], ys[i+1]-step)
             for (at, t), yy in zip(col, ys): g.name(at, 236 if side == 0 else w-236, yy, t, anchor="ra" if side == 0 else "la")
     g.im.resize((w, h), Image.LANCZOS).save(path, quality=88)
-def _turn():
-    """At most two of these run at once on one machine."""
+def _turn(quick):
+    """On one machine at most one long run and one quick one (pick, shapes.py) at once; the rest wait."""
     import fcntl, tempfile, time
-    while True:
-        for i in (0, 1):
-            f = open(os.path.join(tempfile.gettempdir(), f"chest-kit-{i}.lock"), "w")
-            try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); return f
-            except OSError: f.close()
-        time.sleep(.5)
+    f = open(os.path.join(tempfile.gettempdir(), f"chest-kit-{int(quick)}.lock"), "w"); fcntl.flock(f, fcntl.LOCK_EX); return f
+if os.path.dirname(os.path.abspath(sys.argv[0])) == HERE and __import__("multiprocessing").parent_process() is None: TURN = _turn("pick" in sys.argv or "fit" not in sys.argv and os.path.basename(sys.argv[0]) in ("shapes.py", "whole.py", "model_runs.py"))      # taken before the file's own checks begin
 def main(sub, more=()):
     """more: what else the sub-assembly's own file found wrong."""
     if "pick" in sys.argv: sys.exit(bool(check(sub, pick=sys.argv[sys.argv.index("pick")+1:])))
-    turn = _turn(); bad = [*check(sub), *more]; table(sub)
+    bad = [*check(sub), *more]; table(sub)
     if "draw" in sys.argv: draw(sub, os.path.join(HERE, sub.name+"-apart.jpg")); draw(sub, os.path.join(HERE, sub.name+"-together.jpg"), 0, names=False, size=(1100, 900))
     sys.exit(bool(bad))
