@@ -474,6 +474,9 @@ func station_accepts(station: String, build: String) -> bool:
 	var node: Node3D = stations.get(station)
 	# A stand in the part of the workshop that is shut away can't be walked to.
 	if node == null or not node.is_visible_in_tree():return false
+	# A build made on one machine only (the core shell) goes on no bench.
+	var only := str(runtime.definition(build).get("only_station",""))
+	if not only.is_empty() and only != station:return false
 	if node.has_meta("bench_span") and bool(node.get_meta("bench_span")) != bool(runtime.definition(build).get("bench_span",false)):return false
 	return not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds")
 

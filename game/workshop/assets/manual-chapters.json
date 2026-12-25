@@ -50,6 +50,8 @@
      "steps": [["pelvis", 13], ["pelvis", 14], ["pelvis", 15], ["pelvis", 16], ["pelvis", 17], ["pelvis", 18], ["pelvis", 19], ["pelvis", 20], ["pelvis", 21], ["pelvis", 22], ["pelvis", 23], ["pelvis", 58], ["pelvis", 59]]},
     {"id": "chest", "title": "Chest delivery", "after": ["right_leg_dock"],
      "steps": [["pelvis", 25], ["pelvis", 26], ["pelvis", 27], ["pelvis", 28]]},
+    {"id": "core_shell", "title": "Power core shell", "after": ["chest"],
+     "steps": [["power_core", 0], ["power_core", 1], ["power_core", 2]]},
     {"id": "core_coils", "title": "Power core coils", "after": ["chest"],
      "steps": [["core_coil_1", 0], ["core_coil_1", 1], ["core_coil_1", 2], ["core_coil_1", 3], ["core_coil_1", 4], ["core_coil_1", 5], ["core_coil_1", 6], ["core_coil_1", 7], ["core_lead_1", 0], ["core_lead_1", 1], ["core_cap", 0], ["core_coil_2", 0], ["core_coil_3", 0], ["core_coil_4", 0], ["core_coil_2", 1], ["core_coil_3", 1], ["core_coil_4", 1], ["core_coil_2", 2], ["core_coil_3", 2], ["core_coil_4", 2], ["core_coil_2", 3], ["core_coil_3", 3], ["core_coil_4", 3], ["core_coil_2", 4], ["core_coil_3", 4], ["core_coil_4", 4], ["core_coil_2", 5], ["core_coil_3", 5], ["core_coil_4", 5], ["core_coil_2", 6], ["core_coil_3", 6], ["core_coil_4", 6], ["core_coil_2", 7], ["core_coil_3", 7], ["core_coil_4", 7], ["core_lead_2", 0], ["core_lead_3", 0], ["core_lead_4", 0], ["core_lead_2", 1], ["core_lead_3", 1], ["core_lead_4", 1]]},
     {"id": "core", "title": "Core delivery", "after": ["chest"],

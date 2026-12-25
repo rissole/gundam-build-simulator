@@ -326,6 +326,8 @@ func receiving_error(assembly: String="pelvis", destination: String="pelvis_gant
 		if template!=assembly or moving or height!=0:return "Fit matching inserts on the lowered, stopped empty heavy module rig."
 		var occupant=game.model.support_occupant("bulky_fixture")
 		if not occupant.is_empty() and occupant!=assembly:return game.model.occupied_error("bulky_fixture")
+		var shell: Node=game.equipment.get_equipment("core_saddles") if assembly=="core" else null
+		if shell!=null and shell.lies_loose():return shell.RAIL_FIRST
 		return clamps_error(assembly)
 	if assembly=="chest":
 		return "" if support_secured() else "Secure the hip assembly and waist lock pins first."
@@ -390,6 +392,8 @@ func action_error(action: String) -> String:
 		if not spec.templates.has(selected):return "Unknown rig insert set."
 		var order: String=order_error(selected)
 		if not order.is_empty():return order
+		var shell: Node=game.equipment.get_equipment("core_saddles")
+		if shell!=null and selected!="core" and shell.on_rig():return shell.OFF_FIRST
 		if moving or height!=0 or not game.model.support_occupant("bulky_fixture").is_empty():return "Empty, lower and stop the heavy module rig before exchanging inserts."
 		var crane=game.equipment.get_equipment("service_crane")
 		if crane.attached_count()>0 or not crane.motion.is_empty():return "Park the empty crane before exchanging inserts."
@@ -427,6 +431,8 @@ func action_error(action: String) -> String:
 			if gantry_work_fitted():return "Remove the parts fitted on the gantry first."
 		return game.hands.error(equipment_id)
 	if action not in ["advance","return"]:return "Unknown heavy module rig command."
+	var shell: Node=game.equipment.get_equipment("core_saddles")
+	if shell!=null and shell.on_rig():return shell.OFF_FIRST
 	if moving:return "Stop the rig before changing direction."
 	if jaws!=jaw_goals:return "Resume the stopped hook at its handle."
 	if source_release!=0 and not game.model.support_occupant("bulky_fixture").is_empty():return "Close the rig clamps before adjusting the occupied rig."

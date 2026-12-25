@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""The power core's buildable pieces: the four coils, four leads and the earth cap.
+"""The power core's buildable pieces: the shell's first pages, four coils, four leads and the earth cap.
 
 Reads assets/power-core/core-parts.json and writes
 assets/power-core/core-build.json (only the kinds, items, sources, definitions,
-manual pages and builds of PLAYABLE; scripts/workshop_content.gd
-`_apply_core` loads it) and the `core_coils` chapter of manual-chapters.json.
+manual pages, supports and builds of PLAYABLE; scripts/workshop_content.gd
+`_apply_core` loads it) and the `core_shell` and `core_coils` chapters of manual-chapters.json.
 --check asserts both files are as written. Design: design/torso/core/coil.md.
 """
 import argparse
@@ -22,7 +22,12 @@ PARTS = ASSETS / "power-core" / "core-parts.json"
 OUT = ASSETS / "power-core" / "core-build.json"
 CHAPTERS = ASSETS / "manual-chapters.json"
 
-PLAYABLE = ("core_coil", "core_lead", "core_cap")
+PLAYABLE = ("power_core", "core_coil", "core_lead", "core_cap")
+# The core itself, built on the heavy module rig (scripts/core_saddles.gd): the pages
+# that can be played so far. Its first rail lies on the hall's shelf like any part.
+SHELL, SHELL_ROOT, SHELL_PAGES = "power_core", "PC-201__001", 3
+SADDLES, SPARE_STAND = "core_saddles", "core_shell_stand"
+LAYOUT = ASSETS / "workshop-layout.json"
 PART_IDS = {"core_coil": "PC-130", "core_lead": "PC-131"}
 # Wound by the winder, so a layer is one part that is undone back into stock.
 # The outer one is never in the hand: the winder's first turn takes it. Its slot
@@ -51,9 +56,9 @@ PIN_ROLL = 45
 PIN_KINDS = ("pc-315", "pc-322")
 # Build -> label. The finished ones' homes are their places on the waiting rack and
 # the loose parts' shelves are the hall's: core_storage.py says where, nothing here does.
-LABELS = {**{"core_coil_%d" % n: "Coil %d" % n for n in range(1, 5)},
+LABELS = {SHELL: "Core shell", **{"core_coil_%d" % n: "Coil %d" % n for n in range(1, 5)},
           **{"core_lead_%d" % n: "Lead %d" % n for n in range(1, 5)}, "core_cap": "Earth cap"}
-# On a stand: a coil stands on its axis, rear end up; a lead or the cap is held
+# On a stand (the shell only ever lies on its saddles): a coil stands on its axis, rear end up; a lead or the cap is held
 # upside down, its pins' inner ends up and its long side along the bench.
 HOLD = {"core_coil": [0, 0, 0], "core_lead": [0, 90, -45], "core_cap": [0, 90, -45]}
 
@@ -68,8 +73,12 @@ FRONT = [.6, .5, -1]
 REAR = [.6, .5, 1]
 PINS = [.35, -1.06, .7]
 PINS_UP = [-.71, -.71, 0]
+ABOVE = [.7, .8, 1]
 # (definition, page title) -> (goal, view direction, view up).
 PAGES = {
+    (SHELL, "Keel rails"): ("Set the narrow keel rail, then the wide keel rail, on the heavy module rig.", ABOVE, [0, 1, 0]),
+    (SHELL, "Bottom skin"): ("Lay the bottom skin over both keel rails and bolt it down.", ABOVE, [0, 1, 0]),
+    (SHELL, "End rims"): ("Stand a bottom rim at each end of the bottom skin and fasten both rims with the rim cramps.", ABOVE, [0, 1, 0]),
     ("core_coil", "Core tube"): ("Slide the rear cheek onto the core tube, then spring a cheek ring into the tube's groove.", REAR, [0, 1, 0]),
     ("core_coil", "Start bar"): ("Tilt the front end up, then fit the start bar, core sleeve, front cheek and second cheek ring.", FRONT, [0, 1, 0]),
     ("core_coil", "Inner layer"): ("Clip the inner winding onto the start bar, then hold TURN until twelve turns are on.", FRONT, [0, 1, 0]),
@@ -149,6 +158,11 @@ def manual(owner, definition):
                 objectives = [dict(work, slots=wanted)]
             else:
                 objectives.append(work)
+        if (owner, title) == (SHELL, "Keel rails"):
+            # Proved for good by the rail that follows: the inserts change again later.
+            done = {"owner": SHELL, "slot": wanted[0]}
+            objectives[:0] = [{"op": "operate", "machine": "module_supports", "command": "template:core", "completed_by": done},
+                              {"op": "operate", "machine": SADDLES, "command": "load", "completed_by": done}]
         pages.append({"title": title, "goal": goal, "slots": wanted, "view": "components",
                       "objectives": objectives,
                       "diagram_views": [{"title": title, "sources": sources, "context": context, "offsets": {},
@@ -157,14 +171,37 @@ def manual(owner, definition):
     return pages
 
 
+def shell(core):
+    """The core's definition cut to its playable pages, the narrow keel rail its first piece."""
+    whole = core["assemblies"][SHELL]
+    pages = whole["pages"][:SHELL_PAGES]
+    slots = {sid: whole["slots"][sid] for page in pages for sid in page["slots"]}
+    # Everything stands on the first rail, so it is the last piece undone.
+    slots["PC-202__001"] = dict(slots["PC-202__001"], requires=[SHELL_ROOT])
+    made = {key: value for key, value in whole.items() if key != "carry_class"}
+    return dict(made, pages=pages, slots=slots, root_slot=SHELL_ROOT, frame_source=SHELL_ROOT, milestones={"ready": list(slots)},
+                work_locations=["station", "support"], only_station=SADDLES)
+
+
+def shelf_home(core):
+    """About where the bare rail lies: in its own place in the hall. The game stands it
+    exactly as the shelf shows it (`home_shelf`)."""
+    hall = json.loads(LAYOUT.read_text())["workshop"]["parts_hall"]
+    column = next(c for c in hall["columns"] if "PC-201" in c.get("families", []))
+    middle = lambda axis: round((column[axis + "0"] + column[axis + "1"]) / 2, 4)  # noqa: E731
+    return {"home": [middle("x"), 1.15, middle("z")], "home_rotation_degrees": hall["rotations"]["PC-201"]}
+
+
 def document():
     core = json.loads(PARTS.read_text())
+    core["assemblies"][SHELL] = shell(core)
     items = {item["instance_id"]: item for item in core["items"]}
     builds = {build["id"]: build for build in core["builds"] if build["definition"] in PLAYABLE}
     assert sorted(builds) == sorted(LABELS)
 
-    used = [uid for owner in LABELS for uid in builds[owner]["seats"].values()]
-    assert len(used) == len(set(used)) == 117
+    played = {owner: core["assemblies"][builds[owner]["definition"]]["slots"] for owner in LABELS}
+    used = [uid for owner in LABELS for sid, uid in builds[owner]["seats"].items() if sid in played[owner]]
+    assert len(used) == len(set(used)) == 146
     records, sources = [], {}
     for uid in used:
         item = dict(items[uid], location="bin")
@@ -177,7 +214,8 @@ def document():
 
     kinds = {}
     for kind in sorted({item["kind"] for item in records}):
-        kinds[kind] = dict(core["parts"][kind])
+        if kind not in core["shared_kinds"]:  # those are the workshop's own
+            kinds[kind] = dict(core["parts"][kind])
     for item in records:
         kind, record = item["kind"], sources[item["source_id"]]
         if PIN_KINDS[0] <= kind <= PIN_KINDS[1]:
@@ -191,7 +229,7 @@ def document():
         slots = {}
         for sid, slot in definition["slots"].items():
             kind = slot["accepts"]
-            made = dict(slot, label=core["parts"][kind]["title"])
+            made = dict(slot) if kind in core["shared_kinds"] else dict(slot, label=core["parts"][kind]["title"])
             if made["pose_source"] == WOUND_OF:
                 made["pose_source"] = WOUND_SOURCE
             if sid in AIM:
@@ -203,7 +241,7 @@ def document():
             if kind in LOCK_KINDS:
                 made["render"] = "separate"
             elif sid != definition["root_slot"]:
-                made["merge_group"] = "coil" if owner == "core_coil" else "body"
+                made["merge_group"] = {"core_coil": "coil", SHELL: "shell"}.get(owner, "body")
             slots[sid] = made
             source = made["pose_source"]
             assert source in sources and items.get(source, {}).get("kind") != "pc-307", (owner, sid)
@@ -212,7 +250,8 @@ def document():
             made["part_id"] = PART_IDS[owner]
         made["slots"] = slots
         made["manual"] = manual(owner, dict(definition, slots=slots))
-        made["station_hold"] = {"rotation_degrees": HOLD[owner], "position": [0, 0, 0]}
+        if owner in HOLD:
+            made["station_hold"] = {"rotation_degrees": HOLD[owner], "position": [0, 0, 0]}
         made["render_groups"] = True
         if owner == "core_coil":
             made["handling"] = {"distance": .9}
@@ -220,11 +259,14 @@ def document():
 
     made_builds = []
     for owner, label in LABELS.items():
-        build, home = builds[owner], CORE_STOCK["homes"][owner]
-        made_builds.append({"id": owner, "definition": build["definition"], "label": label, "base": build["base"],
-                            "home": home["home"], "home_rotation_degrees": home["home_rotation_degrees"]})
+        build = builds[owner]
+        home = dict(shelf_home(core), base=SHELL_ROOT) if owner == SHELL else CORE_STOCK["homes"][owner]
+        made_builds.append({"id": owner, "definition": build["definition"], "label": label, "base": home.get("base") or build["base"],
+                            "home": home["home"], "home_rotation_degrees": home["home_rotation_degrees"],
+                            **({"home_shelf": True} if owner == SHELL else {})})
     return {"version": 1, "about": "Generated by tools/author_core_build.py from core-parts.json.",
             "parts": kinds, "assemblies": assemblies, "items": records, "sources": sources,
+            "supports": {name: {"assemblies": [SHELL], "assembly_ids": [SHELL]} for name in (SADDLES, SPARE_STAND)},
             "builds": made_builds}
 
 
@@ -269,13 +311,15 @@ def steps(doc):
 
 def chapters(doc):
     lines = CHAPTERS.read_text().split("\n")
-    for at, line in enumerate(lines):
-        if line.lstrip().startswith('{"id": "core_coils"'):
-            del lines[at:at + 2]
-            break
+    for chapter in ("core_shell", "core_coils"):
+        for at, line in enumerate(lines):
+            if line.lstrip().startswith('{"id": "%s"' % chapter):
+                del lines[at:at + 2]
+                break
     at = next(i for i, line in enumerate(lines) if line.lstrip().startswith('{"id": "core",'))
-    lines[at:at] = ['    {"id": "core_coils", "title": "Power core coils", "after": ["chest"],',
-                    '     "steps": ' + json.dumps(steps(doc)) + "},"]
+    shell_steps = [[SHELL, i] for i in range(len(doc["assemblies"][SHELL]["manual"]))]
+    lines[at:at] = [text for chapter, name, order in (("core_shell", "Power core shell", shell_steps), ("core_coils", "Power core coils", steps(doc)))
+                    for text in ('    {"id": "%s", "title": "%s", "after": ["chest"],' % (chapter, name), '     "steps": ' + json.dumps(order) + "},")]
     return "\n".join(lines)
 
 

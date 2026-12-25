@@ -513,11 +513,18 @@ func place_at_home(owner: String) -> void:
 	body.global_transform = home_pose(owner)
 	body.linear_velocity = Vector3.ZERO
 	body.angular_velocity = Vector3.ZERO
+	# Leaning on its shelf like the stock beside it, it stays as put.
+	if game.builds[owner].get("home_shelf",false):body.stand_still(body.global_transform)
 
 ## Where a build stands when it is put back: on the waiting rack, or where its bare
 ## piece first lay.
 func home_pose(owner: String) -> Transform3D:
 	if Rack.has(owner):return Rack.pose(game,owner)
+	# A first piece with a place in the parts hall stands as that shelf shows it.
+	if game.builds[owner].get("home_shelf",false):
+		var kind: String = game.runtime.definition(owner).slots[game.runtime.definition(owner).root_slot].accepts
+		var shown: Node3D = game.bins[kind].get_node("ShelfPart")
+		return shown.global_transform*game.runtime.local_slot_pose(owner,String(game.runtime.definition(owner).root_slot)).affine_inverse()
 	# Homes locate the starting piece, which may be offset from the
 	# assembly frame. A recovered build can also have parts below it.
 	var root := String(definition(owner).root_slot)
