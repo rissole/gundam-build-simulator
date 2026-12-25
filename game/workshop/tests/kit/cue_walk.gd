@@ -30,6 +30,8 @@ var _busy:=false
 ## Every hole of a page, or only the first and last of each part in an objective.
 var every:=OS.has_environment("GUNDAM_CUE_EVERY")
 var clock: Dictionary={}
+## Parts tried out of the manual's order (_other_order()).
+var others:=0
 ## False while pages outside a split case are only worked (manual_walk.gd).
 var looking:=true
 func _t(name: String, from: int) -> void:clock[name]=int(clock.get(name,0))+Time.get_ticks_usec()-from
@@ -192,11 +194,32 @@ func probe(state: String) -> void:
 	if not load.is_empty():
 		if game.station_error(load.station,load.build).is_empty():carry_build(load.build,func():return _green(at,state,func(target):return target.get("station","")==load.station,game.stations[load.station].global_position),at,state)
 		return
+	if state=="opens":_other_order(at,slots)
 	for sid in slots:
 		var spec: Dictionary=game.model.slot_definition(owner,sid)
 		if not spec.has("assembly") or not _open(owner,sid) or not _ready(owner,sid):continue
 		for found in place._build_sources({spec.assembly:str(spec.get("milestone",""))}).slice(0,1):
 			carry_build(found.build,func():return _green(at,state,func(target):return target.get("mount","")==sid and target.get("owner","")==owner,game.mount_point(sid,owner,found.build)),at,state)
+
+## The page's other hand parts, each taken before the lit one: its place glows if it can go
+## in now; if it cannot, something still does.
+func _other_order(at: Dictionary, slots: Array) -> void:
+	var owner: String=str(at.step.owner)
+	var seen: Dictionary={}
+	for sid in slots:seen[str(game.model.slot_definition(owner,str(sid)).get("accepts",""))]=true
+	for entry in place.batch_slots(at.step):
+		var spec: Dictionary=game.model.slot_definition(owner,entry.sid)
+		var kind: String=str(spec.get("accepts",""))
+		if spec.has("assembly") or seen.has(kind) or place._carry(kind)!="hand" or not _open(owner,entry.sid) or game.model.count_at(kind,"bin")<1:continue
+		seen[kind]=true
+		others+=1
+		game.model.set_block_signals(true);game.components.collect(kind);game.model.set_block_signals(false)
+		var shelves: Array=place.pickup_sources().filter(func(found):return found.has("build") or not found.has("bin") or place._carry(found.bin)=="hand")
+		var places: Array=place.placements()
+		var goes: bool=_ready(owner,entry.sid) and game.components.placement_error(owner,entry.sid,game.model.held_item()).is_empty()
+		if goes and not (shelves.is_empty() and places.any(func(goal):return goal.get("sid","")==entry.sid)):fault(at,"taken first","holding %s, its place %s is not lit"%[kind,entry.sid])
+		elif not goes and place.pickup_sources().is_empty() and places.is_empty():fault(at,"taken first","holding %s, which cannot go in yet, nothing is lit"%kind)
+		put_back()
 
 ## Everything lit now: shelves and things to fetch, places, and visible controls.
 func lit() -> Array:

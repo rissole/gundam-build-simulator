@@ -31,10 +31,17 @@ Branch `swarm/F10`, worktree `.claude/worktrees/F10`. Testable outcome: every ma
 15. `motion_sweep.gd` `_report()` names the crane for every rig's sweep; `turn_request()` records its own stand. Checked with a real sweep against the hanging crane, not by a press on the core, backpack or arm rig.
 16. The save-and-load look is in (`_saved()` in `manual_walk.gd`). Walked with it, clean: foot, core, left_leg_dock, left_leg_build from page 25. The other stages have their first check on GitHub.
 
+**Eighth lead, 2026-12-26**
+17. `0c917ec3` `Names.movable()` and `model_of()`: a shared sweep names a loose build or a part on its stand; the crane only for itself and what hangs on it. `foot_rig_crane_input_test`.
+18. `14b601d0` The next launch puts the player where they saved: `_machines_arrive()` in `workshop_save.gd`. Real in a launch, mid-hall and where the parts trolley starts; the crane platform was only the walk's reused workshop. `save_player_place_test`.
+19. `95d38b3a` A build with no room at its home has a place on the floor before it (`_room_before_home()`, `home_full()`), for the merged tree's shelf, which a finished hip cylinder is too tall for. `cylinder_bench_room_input_test`, also passed on a scratch copy of `a66edd3a` with these scripts.
+20. A page's later hand part taken first lights its place (`_taken_early()`); every walk tries them (`_other_order()` in `cue_walk.gd`, so `cue_<stage>` is the check). 34 pages have more than one kind of hand part open at once.
+
 **Next, in order**
-1. Read the run of this branch's tip: the stages above that were not walked here, and their time (a case stops at 180 s; the left-leg ones are split for it).
-2. Proof on `810b4d78`, not done: scratch copy in the scratchpad's `f10/old810`, now with the new walk. `--walk=foot` there fails at F03 as it should ("the work changed nothing"), but with a script error beside it (`machine_load()` missing in the old guidance), so it proves nothing until that call is guarded in the copy's `tests/kit`. K02 not reached.
-3. Changed-pages table in `run_review.py` (its `CAP` can drop a changed stage's walk); `review-process.md` "Direction first", `tests/TESTING.md`; `tools/ci_seconds.py <run>` rewrites `tests/case_seconds.json` (not committed); report.
+1. Read the run of this branch's tip.
+2. Proof on `810b4d78`, not done: scratch copy in the scratchpad's `f10/old810`. `--walk=foot` there fails at F03 as it should, but with a script error beside it (`machine_load()` missing in the old guidance): guard that call in the copy's `tests/kit`. K02 and the save look's failure there not reached.
+3. Whether diagnostic `backpack_preflight_test`'s `spreader_points` script error is a real fault: not looked at.
+4. Changed-pages table in `run_review.py` (its `CAP` can drop a changed stage's walk); `review-process.md` "Direction first", `tests/TESTING.md`; `tools/ci_seconds.py <run>` rewrites `tests/case_seconds.json`; report.
 
 **To run:** in `/private/tmp/claude-501/s/864061506470/scratchpad/f10/`: `case <log> <stage[:from:to]>` walks a stage and prints only faults, `t <log> <test.gd>` runs one case. Staged saves are in `fx` beside them, made at `f18d110e`. A place refused from every stand: print the stand's id and position first (the coil's was in the locked room).
 

@@ -4515,6 +4515,14 @@ is named as the part it is, not as the crane:
   `cylinder_bench_room_input_test`.
 - New text, only when you stand on that spot: "Step back to put the hip cylinder down."
 
+## Parts taken in another order — 2026-12-26 (F10)
+
+- [x] **Fault:** where a page lists two hand parts, only the first one's place could glow.
+  With the second taken first, nothing did (left foot STEP C03, the forward-limit stop).
+  Now its own place glows if it can go in; if not, the first part's shelf does.
+- Text, at a shelf with full hands: "Set down the carried component first" →
+  "Set down the pitch forward-limit stop first." (the part or build in the hands).
+
 ## Pockets not saved — 2026-10-31
 
 - [x] **Finding:** "Saving doesn't remember your pockets." Pockets had been

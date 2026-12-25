@@ -17,5 +17,5 @@ func walk(part: PackedStringArray) -> void:
 	await walk_.walk(part[0],int(part[1]) if part.size()>1 else 1,int(part[2]) if part.size()>2 else 9999)
 	for line in walk_.table():print(line)
 	for line in walk_.faults:expect(false,line)
-	expect(walk_.rows.size()>0 and walk_.saves>0,"%s: %d pages, %d objectives looked at, %d saves loaded in %d ms"%[part[0],walk_._steps().size(),walk_.rows.size(),walk_.saves,Time.get_ticks_msec()-began])
+	expect(walk_.rows.size()>0 and walk_.saves>0,"%s: %d pages, %d objectives looked at, %d saves loaded, %d parts taken first in %d ms"%[part[0],walk_._steps().size(),walk_.rows.size(),walk_.saves,walk_.others,Time.get_ticks_msec()-began])
 	walk_.close();game.free();game=null

@@ -439,7 +439,7 @@ func present_target(access_error: String) -> void:
 				action_key = "E"
 				action_label = "Take" if pocket else "Carry"
 				usable = true
-			elif count > 0:detail = "Set down the carried component first"
+			elif count > 0:detail = "Set down the %s first." % _in_hands()
 		"assembly":
 			pickup_target = true
 			caption = game.build_label(game.target.build)
@@ -449,7 +449,7 @@ func present_target(access_error: String) -> void:
 				action_key = "E"
 				action_label = "Carry"
 				usable = true
-			else:detail = "Set down the carried component first"
+			else:detail = "Set down the %s first." % _in_hands()
 		"loose":
 			pickup_target = true
 			caption = game.components.title(game.model.items[game.target.uid].kind)
@@ -457,7 +457,7 @@ func present_target(access_error: String) -> void:
 				action_key = "E"
 				action_label = "Carry"
 				usable = true
-			else:detail = "Set down the carried component first"
+			else:detail = "Set down the %s first." % _in_hands()
 		"prep":
 			caption = Names.obstacle(game.model,game.stations[game.target.station]) if _machine_place() else "Workbench stand"
 			usable = true
@@ -742,3 +742,8 @@ func show_assembly_ghost(owner: String = "") -> void:
 
 func update_markers() -> void:
 	game.components.update_markers()
+
+## The part or build in the hands, by name.
+func _in_hands() -> String:
+	var uid: String = game.model.held_item()
+	return Names.inline(Names.part(game.model,game.model.items[uid].kind) if not uid.is_empty() else Names.assembly(game.model,game.held_build()))

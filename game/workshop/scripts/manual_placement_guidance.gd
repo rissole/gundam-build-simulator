@@ -172,6 +172,7 @@ func placements() -> Array[Dictionary]:
 	var slots := objective_slots(step)
 	if not held_build.is_empty():
 		result = _destinations(owner,slots,held_build,true)
+		if result.is_empty():result = _taken_early(step)
 		# One with a place on the waiting rack is shown it there (coil_winder.gd).
 		var winder = game.equipment.get_equipment("coil_winder") if result.is_empty() and moves(held_build) else null
 		if winder!=null and winder.carried()!=held_build:
@@ -180,6 +181,7 @@ func placements() -> Array[Dictionary]:
 		return result
 	var uid: String = game.components.selected_uid(game.selected_kind)
 	if not uid.is_empty():result = _destinations(owner,slots,uid,false)
+	if result.is_empty():result = _taken_early(step)
 	# A part the objective takes, waiting in another pocket, counts as in hand:
 	# the one that goes in next, which the action bar marks (next_pocket()).
 	if result.is_empty():
@@ -274,6 +276,15 @@ func _destinations(owner: String, slots: Array, what: String, build: bool) -> Ar
 			result.append({"owner":owner,"sid":sid})
 		if result.size()==MAX_COMPONENTS:break
 	return result
+
+## Where what is in the hands goes when it is for a later one of the page's hand objectives,
+## taken before the lit one, and could go in now (2026-12-26: with foot
+## STEP C03's second part first in the hands its place stayed dark, and the lit shelf refused).
+func _taken_early(step: Dictionary) -> Array[Dictionary]:
+	var held_build: String = game.held_build()
+	var held: String = held_build if not held_build.is_empty() else game.model.held_item()
+	if held.is_empty() or objective_slots(step).is_empty():return []
+	return _destinations(str(step.owner),batch_slots(step).map(func(entry):return entry.sid),held,not held_build.is_empty())
 
 ## The connections one trip fetches parts for: the current objective's, then
 ## those of the hand-fitting objectives straight after it, up to the page's next
@@ -400,7 +411,7 @@ func pickup_sources() -> Array[Dictionary]:
 		if slot.has("assembly"):hand_builds[what] = str(slot.get("milestone",""))
 		else:hand_kinds[what] = true
 	var eye: Vector3 = game.camera.global_position
-	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _holds(hand_wanted):
+	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _holds(hand_wanted) and _taken_early(step).is_empty():
 		var candidates: Array[Dictionary] = []
 		for kind in hand_kinds:candidates.append_array(_part_sources(kind))
 		candidates.append_array(_build_sources(hand_builds))
