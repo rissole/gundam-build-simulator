@@ -245,7 +245,10 @@ func _destinations(owner: String, slots: Array, what: String, build: bool) -> Ar
 ## those of the hand-fitting objectives straight after it, up to the page's next
 ## machine objective still to do (operate, connect, detach, or a seat through a
 ## machine). Each entry is {"sid","objective"} (the objective's index). Empty
-## while the current objective is machine work: its control cues guide it.
+## while the current objective is machine work: its control cues guide it. But
+## where that work takes the player up (equipment.gd manual_climbs()), what goes on
+## from up there is fetched first (2026-12-25: the feed manifold's page lit the
+## walkway's lever, up the stair, before the shelf on the floor).
 func batch_slots(step: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var page: Dictionary = step.definition
@@ -257,6 +260,7 @@ func batch_slots(step: Dictionary) -> Array[Dictionary]:
 	var ticked: Array = evaluation.get("ticked",[]) if evaluation.get("ticked") is Array else []
 	var objectives: Array = page.get("objectives",[])
 	if index<0:return result
+	while index<objectives.size() and (_climbs(objectives[index]) or (index<ticked.size() and bool(ticked[index]))):index += 1
 	for i in range(index,objectives.size()):
 		var objective: Dictionary = objectives[i]
 		var op := str(objective.get("op",""))
@@ -266,6 +270,22 @@ func batch_slots(step: Dictionary) -> Array[Dictionary]:
 		# A machine state already right (an open clamp) is no step between.
 		elif not (i<ticked.size() and bool(ticked[i])):break
 	return result
+
+func _climbs(objective: Dictionary) -> bool:
+	if objective.get("op","")!="operate" or game.get("equipment") == null:return false
+	var machine = game.equipment.get_equipment(str(objective.get("machine","")))
+	return machine != null and machine.manual_climbs(objective)
+
+## Whether the current objective takes the player up and its trip isn't all in hand
+## yet: the shelves glow, and its control waits.
+func fetching_first() -> bool:
+	var step: Dictionary = game.manual_progress.tracked()
+	return not step.is_empty() and _climbs(current_objective(step)) and not pickup_sources().is_empty()
+
+## The objective of the tracked step the player is on now, by the light: while its
+## parts come first, the one they are for (the manual panel marks its row).
+func leading_objective(current: int) -> int:
+	return int(batch_slots(game.manual_progress.tracked())[0].objective) if fetching_first() else current
 
 ## Every place the trip for batch_slots() still fetches from, in trip order
 ## (the hand part first, as it goes in first, then the pocket kinds in the order

@@ -56,6 +56,12 @@ func manual_control_actions(objective: Dictionary) -> Array:
 ## readies the machine (manual_placement_guidance.gd machine_load()).
 func manual_load(_objective: Dictionary) -> Dictionary:return {}
 
+## Whether the player goes up with this objective: its control is up a stair or on
+## what moves. What goes on from there is then fetched first: the guidance lights
+## its shelves, and the control once the trip's parts are in hand
+## (manual_placement_guidance.gd batch_slots()).
+func manual_climbs(_objective: Dictionary) -> bool:return false
+
 ## Why nothing here can serve the objective yet ("" when something can): the
 ## place of its manual_load refuses, or every control for it does. The control
 ## that reason names is cued instead (refusal_controls()).
