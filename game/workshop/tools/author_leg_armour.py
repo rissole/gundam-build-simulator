@@ -136,7 +136,9 @@ PLATES = {
                             cells=([6.629, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.405, .50, .62, .828]), step="A01", waits_on=["V09"]),
     "rear_inner_stay": dict(part="LG-271-L", bolts=["H-24090"], requires=["spar", *FLANGE, *BRACKET_ON("inner_upper")], group="thigh_armour_brackets", docked=True,
                             cells=([6.629, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.405, .50, .62, .828]), step="A02", waits_on=["V09"]),
-    "inner_cheek": dict(part="LG-215-L", bolts=["S-36140"], requires=["collar_1/bolt_1", "collar_1/bolt_2", "collar_2/bolt_1", "collar_2/bolt_2", "inner_stay/bolt_1", "inner_stay/bolt_2", "service_loop"], group="thigh_armour_shell",
+    "inner_cheek": dict(part="LG-215-L", bolts=["S-36140"], requires=["collar_1/bolt_1", "collar_1/bolt_2", "collar_2/bolt_1", "collar_2/bolt_2", "inner_stay/bolt_1", "inner_stay/bolt_2", "service_loop",
+                                  # Behind the plate these two show from nowhere on the inner walkway.
+                                  "knee_manifold/bolt_3", "knee_manifold/bolt_4"], group="thigh_armour_shell",
                         cells=([5.751, 6.0, 6.3, 6.65, 7.0, 7.4, 7.8, 8.1, 8.3, 8.506], [-.227, -.10, .15, .45, .70, .889]), step="A07",
                         waits_on=["A00", "V02", "V05", "V06", "V03", "V04", "V07"]),
     "outer_cheek": dict(part="LG-210-L", bolts=["S-36140", "S-24090"], requires=["outer_stay/bolt_1", "outer_stay/bolt_2"], group="thigh_armour_shell", docked=True,

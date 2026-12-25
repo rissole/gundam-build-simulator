@@ -735,9 +735,9 @@ func _placement(owner: String, sid: String, spec: Dictionary, passing: Array) ->
 	# too, for what they show, but aren't the page's own.
 	var at_seat := Vector3(game.components.slot_point(owner,sid))
 	var own := passing.filter(func(stand):return page_deck.is_empty() or str(body_nodes[cbody[stand[4]]].name).begins_with(page_deck))
-	if not page_deck.is_empty():own.append_array(_closer(owner,sid,at_seat,own))
 	# A walkway lies on one side of the seat: as many places as another part has all round.
-	var picked := _spread(at_seat,own,BEARINGS if page_deck.is_empty() else BEARINGS*4)
+	var nearer: Array = [] if page_deck.is_empty() else _closer(owner,sid,at_seat,own)
+	var picked := _spread(at_seat,own+nearer,BEARINGS if page_deck.is_empty() else BEARINGS*4)
 	var beside: Array = _spread(at_seat,passing.filter(func(stand):return not stand in own)) if own.size() < passing.size() else []
 	if picked.is_empty() and beside.is_empty():return {"samples":[],"candidates":0,"deck":page_deck}
 	var keep_player: Transform3D = game.player.global_transform
@@ -766,7 +766,7 @@ func _placement(owner: String, sid: String, spec: Dictionary, passing: Array) ->
 	game.target = {}
 	game.player.global_transform = keep_player
 	game.camera.rotation.x = keep_pitch
-	return {"samples":samples,"candidates":own.size(),"deck":page_deck,"ms":(Time.get_ticks_usec()-t0)/1000.0,"seat":seat}
+	return {"samples":samples,"candidates":own.size()+nearer.size(),"deck":page_deck,"ms":(Time.get_ticks_usec()-t0)/1000.0,"seat":seat}
 
 ## The walk grid's places are CELL apart, and a person stands between them too. With none on the
 ## walkway in reach standing, the steps from its nearest ones towards the seat: on the same deck,

@@ -92,6 +92,7 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 			expect(needs(other).has(sid) and (not other.contains("/bolt_") or needs(other).has(other.replace("bolt_","washer_"))),other+" goes in after its plate, and a washer before its bolt")
 	expect(needs("inner_cheek").has("inner_stay/bolt_1") and needs("inner_cheek").has("inner_stay/bolt_2"),"the inner plate waits for its stay's bolts")
 	expect(needs("inner_cheek").has("service_loop") and range(1,5).all(func(n):return needs("service_loop").has("service_block/bolt_%d"%n)),"and for the service loop behind it, which waits for the bolted service block")
+	expect(needs("inner_cheek").has("knee_manifold/bolt_3") and needs("inner_cheek").has("knee_manifold/bolt_4"),"and for the knee manifold's inner bolts, which it hides")
 	expect([1,2].all(func(n):return needs("service_loop").has("upper_clip/bolt_%d"%n) and needs("service_loop").has("lower_clip/bolt_%d"%n)),"the service loop covers its clips' bolts, so it waits for them")
 	expect(range(1,5).all(func(n):return needs("feed_manifold").has("engine_cradle/bolt_%d"%n)),"the feed manifold waits for the bolted engine cradle")
 	expect(range(1,5).all(func(n):return needs("inner_calf_stay").has("clamp_%d/bolt_1"%n)),"the inner calf stay waits for the harness clamps it covers")
@@ -127,7 +128,7 @@ func models(added: Dictionary) -> void:
 		var shown: Dictionary=registry.instances.get(added[sid].pose_source,{})
 		expect(shown.get("source","") in SOURCES and not shown.get("node","") in left,sid+" is drawn by its own part, not the left leg's attachment")
 		expect(shown.get("node","") in right,sid+"'s model still shows on the right leg, not built yet")
-	for source in ["shin-left","calf-armour-left","cradle-left","knee-drive-left","knee-cylinder"]:
+	for source in ["shin-left","calf-armour-left","cradle-left","knee-drive-left","knee-cylinder","service-block"]:
 		for side in [OWNER,"right_leg"]:whole(source,side)
 	expect(registry.instances["LG-513__001"].source=="shin-socket","the left leg's shin socket is drawn as its own part")
 

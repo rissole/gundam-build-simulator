@@ -35,4 +35,5 @@ All four arrive as one lump each. To meet [build detail](../../build-detail.md):
 It needs new models, with the outside shape, holes and ports unchanged, so nothing on the leg moves.
 
 ## Not proven
+With the left leg docked and the hip at rest, the block and loop clear everything outside the leg by at least 10 mm each way (a one-off check on the real triangles). Not over the hip's travel.
 Look and feel (nothing rendered or played); minutes; the whole trip from shelf to walkway as one unbroken walk; the loop coupled to the hip (HL-17); `stage_sequence_test`.

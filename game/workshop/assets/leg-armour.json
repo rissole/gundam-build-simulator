@@ -10829,7 +10829,9 @@
       "collar_2/bolt_2",
       "inner_stay/bolt_1",
       "inner_stay/bolt_2",
-      "service_loop"
+      "service_loop",
+      "knee_manifold/bolt_3",
+      "knee_manifold/bolt_4"
      ],
      "label": "LG-215-L · Inner thigh plate",
      "merge_group": "thigh_armour_shell",
