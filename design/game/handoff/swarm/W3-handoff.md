@@ -25,4 +25,4 @@ L4 edits the storage generators too: merge main first, keep edits local.
 
 ## Not proven
 
-Anything in the game. Drawer room is taken from front sizes less the sheet. The reel (Ø480 × 100) is the design's figure, not a model. Ropes clear the chest's rear beam by only 0.055 m until the yoke has slid back: watch it when the ride is built. Putting a finished piece down on the rack is a new action for Integration.
+Anything in the game, and no reviewer has seen this version. Bay fit ignores which face of a plate shows, so set each shelf's rotation by eye against the 80 mm rule. Sizes of finished pieces on the waiting rack come from the design's envelopes, not from the models. Walks are straight runs, not walked. Drawer room is taken from front sizes less the sheet. The reel (Ø480 × 100) is the design's figure, not a model. Ropes clear the chest's rear beam by only 0.055 m until the yoke has slid back: watch it when the ride is built. Putting a finished piece down on the rack is a new action for Integration.

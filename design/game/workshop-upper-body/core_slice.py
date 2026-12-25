@@ -100,7 +100,7 @@ def drawer_fits(size, n, room):
 
 
 def bay_fits(size, n, room):
-    """n copies, 30 mm round the lot and 10 mm between them, the way round that shows its broad face."""
+    """n copies, 30 mm round the lot and 10 mm between them, any way round: which face shows is not checked."""
     for p in set(permutations(size)):
         for a in range(1, n+1):
             for b in range(1, math.ceil(n/a)+1):
