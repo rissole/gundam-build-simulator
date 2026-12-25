@@ -235,7 +235,7 @@ Shoulder socket,ringhalf,Ring halves,push in,bench,4,134
 Shoulder socket,ringkeys,Joint keys,torque wrench,bench,8,46
 Shoulder socket,ringlip,Dust lips,press,bench,2,16
 Shoulder socket,trial,Ring on trial,"crane, then bolts",bench,9,141
-Shoulder socket,hang,Ring on its peg,"crane, then snap",bench,1,81
+Shoulder socket,hang,Ring on its peg,"hoist, then snap",bench,1,81
 Shoulder socket,shoe,Spine shoe,torque wrench,bench,5,42
 Shoulder socket,spine,Spine,mallet,bench,2,27
 Shoulder socket,foot,Spine foot,slide,bench,2,27
@@ -324,7 +324,7 @@ Shoulder socket,ringhalf,Ring halves,push in,bench,4,134
 Shoulder socket,ringkeys,Joint keys,torque wrench,bench,8,46
 Shoulder socket,ringlip,Dust lips,press,bench,2,16
 Shoulder socket,trial,Ring on trial,"crane, then bolts",bench,9,141
-Shoulder socket,hang,Ring on its peg,"crane, then snap",bench,1,81
+Shoulder socket,hang,Ring on its peg,"hoist, then snap",bench,1,81
 Shoulder socket,shoe,Spine shoe,torque wrench,bench,5,42
 Shoulder socket,spine,Spine,mallet,bench,2,27
 Shoulder socket,foot,Spine foot,slide,bench,2,27

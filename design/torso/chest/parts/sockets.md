@@ -44,7 +44,7 @@ Pieces and checks: [sockets.py](sockets.py) (add `more` for turning, the ring's 
 | 19 | Joint keys | Wrench | 2 keys, 6 M8 | A slot | One yellow key each |
 | 20 | Dust lips | Press | 2 lips, one in each half | Their spring | |
 | 21 | **Ring on trial** | Crane, then bolts | A seal in the rim; the two halves, 318 kg each, one after the other; 4 M24, 4 washers | The crane, until each half sits in the rim; then the key | Hook the crane to the ball's eye and lift: the whole socket, over 2 t, comes too. Back on the bench the ball still turns |
-| 22 | Ring on its peg | Crane, then snap | Both halves, a spring ring | The crane, then the peg | The crane hangs one half behind the other. Ball out, bolts back in their holes |
+| 22 | Ring on its peg | Hoist, then snap | Both halves, 318 kg each, a spring ring | The floor hoist, then the peg | Pump, push over, let down: one half hangs behind the other. Ball out, bolts back in their holes |
 | 23 | Spine shoe | Wrench | Shoe, 4 M16 | First screw | It leans as the arm will |
 | 24 | Spine | Mallet | Tube, pin | The stub | |
 | 25 | Spine foot | Slide | Foot, pin | The tube | It points at the cup |
@@ -112,7 +112,7 @@ Cup, rim and liner; two-piece ring, four bolts, four washers; root; bridge with 
 
 - Strength of anything, above all the C-bridge beside the inner fork and the peg under two ring halves.
 - Weights, and where the crane's hooks balance it. By hand estimate: the test ball weighs about 20 kg, and its rod, 30 mm thick, carries the socket's 2 to 2.5 t.
-- How the crane holds a ring half: a strap round its middle is meant, not drawn or tried. The arm's build takes both halves off the peg again, by crane or hoist too.
+- How the crane holds a ring half: a strap round its middle is meant, not drawn or tried. Neither is the floor hoist's reach to the peg. The arm's build takes both halves off the peg again, by crane or hoist too.
 - The big spring ring is checked in its groove, not while it is squeezed past the rim's edge.
 - The flexible cables' way in; only their final place is checked.
 - Whether you can see the four screws up through the rim without turning the work.

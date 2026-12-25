@@ -240,7 +240,7 @@ PAGES = [
  Page("ringkeys", "Joint keys", BOLTS, "bench", "Screw the joint keys into both ring halves first.", "Each half gets one yellow key and keeps one empty slot."),
  Page("ringlip", "Dust lips", "press", "bench", "Press the dust lips into both ring halves first.", "A black lip at the small end of each half.", waits=["ringkeys"]),
  Page("trial", "Ring on trial", "crane, then bolts", "bench", "Try the ring round the test ball first.", "A black cord round the rim. The crane lowers one half after the other round the ball, key meets slot, four bolts pull them home. Then hook the crane to the ball and lift: the whole socket comes with it. Set down again, the ball still turns.", waits=["ringlip", "inside", "ball"], extra=90),
- Page("hang", "Ring on its peg", "crane, then snap", "bench", "Hang both ring halves on the peg first.", "Bolts out, then the crane hangs one half behind the other on the peg; a spring ring snaps on the end. Ball out, bolts back in their own holes.", waits=["trial", "peg"], extra=70),
+ Page("hang", "Ring on its peg", "hoist, then snap", "bench", "Hang both ring halves on the peg first.", "Bolts out, then the floor hoist hangs one half behind the other on the peg; a spring ring snaps on the end. Ball out, bolts back in their own holes.", waits=["trial", "peg"], extra=70),
  Page("shoe", "Spine shoe", BOLTS, "bench", "Screw the spine shoe to the root first.", "A block with a stub, leaning like the arm will.", waits=["lid"]),
  Page("spine", "Spine", "mallet", "bench", "Pin the spine to its shoe first.", "A tube goes up over the stub; one pin."),
  Page("foot", "Spine foot", "slide", "bench", "Push the spine foot in and pin it first.", "The post gets a foot that points at the cup."),
