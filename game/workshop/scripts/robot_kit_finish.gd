@@ -5,6 +5,7 @@ extends RefCounted
 ## alone. One ShaderMaterial per kit material is shared by every mesh.
 
 const SHADER = preload("res://scripts/robot_kit_finish.gdshader")
+const GLASS_SHADER = preload("res://scripts/robot_kit_glass.gdshader")
 const SURFACE = preload("res://assets/robot-kit/surface.png")
 ## name: [base sRGB, metal, roughness, wear gain]
 const FINISHES = {
@@ -18,7 +19,14 @@ const FINISHES = {
 	"K.Rubber": ["202024", .02, .59, 0.0],
 	"K.Gap": ["111116", .18, .68, 0.0],
 	"K.Grey": ["777674", .08, .48, .8],
+	"K.Copper": ["aa6840", 1.0, .38, 0.0],
+	"K.CoreGlass": ["f59a0a", 0.0, .25, 0.0],
+	"K.CoreGlow": ["f59a0a", 0.0, .6, 0.0],
 }
+## Glass: its opacity. The models export it solid (design/torso/core/for-the-game.md).
+const CLEAR = {"K.CoreGlass": .35}
+## Light a finish gives off by itself, as a share of its base colour.
+const GLOW = {"K.CoreGlow": .6}
 const PAINTS = ["K.Ivory", "K.Ochre", "K.Red"]
 
 static var _materials: Dictionary = {}
@@ -29,15 +37,20 @@ static func material(kit_name: String) -> ShaderMaterial:
 	var spec: Array = FINISHES[kit_name]
 	var made := ShaderMaterial.new()
 	made.resource_name = kit_name
-	made.shader = SHADER
+	made.shader = GLASS_SHADER if CLEAR.has(kit_name) else SHADER
 	made.set_shader_parameter("base", Color(spec[0]))
 	made.set_shader_parameter("metal", spec[1])
 	made.set_shader_parameter("rough", spec[2])
+	if CLEAR.has(kit_name):
+		made.set_shader_parameter("opacity", CLEAR[kit_name])
+		_materials[kit_name] = made
+		return made
 	made.set_shader_parameter("wear_gain", spec[3])
 	made.set_shader_parameter("paint", PAINTS.has(kit_name))
 	made.set_shader_parameter("bronze", kit_name == "K.Bronze")
 	made.set_shader_parameter("bump_strength", .025 if kit_name == "K.Chrome" else .22)
 	made.set_shader_parameter("surface", SURFACE)
+	made.set_shader_parameter("glow", GLOW.get(kit_name, 0.0))
 	_materials[kit_name] = made
 	return made
 

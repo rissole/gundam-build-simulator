@@ -54,6 +54,7 @@ ROUTINE = (
     'foot_jig_input_test',  # The foot jig's hand controls by real input, foot_drives to the hand-off (tactile controls pilot).
     'foot_prop_input_test',  # The core prop's hand chain by real input over its whole travel: PREP, then the hard stop at the pin line (K01-K04).
     'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
+    'core_parts_test',
     'hip_build_content_test',
     'hip_build_drive_test',
     'hip_order_freedom_test',
@@ -134,6 +135,7 @@ ROUTINE = (
     'targeting_candidates_test',
     'wrong_part_refusal_test',  # Every page's pocket parts clicked with each lookalike: the refusal names the right part (playtest 2026-12-24).
     'wrong_part_input_test',  # The wrong screw at a highlighted hole on the live game: prompt, click, card mark, lit control.
+    'test_core_parts',
     'test_foot_sources',  # FA-02 identity contract, part frames and placeholders (fa02-identity-switch-plan.md §8).
     'test_play_command',
     'test_progress_video',

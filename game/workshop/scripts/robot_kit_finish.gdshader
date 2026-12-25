@@ -12,6 +12,7 @@ uniform float wear_gain = 1.0;
 uniform bool paint = true;   // Ivory, Ochre, Red: chips show primer
 uniform bool bronze = false;
 uniform float bump_strength = 0.22;
+uniform float glow = 0.0;    // light of its own, as a share of the base colour
 uniform sampler2D surface : filter_linear_mipmap_anisotropic, repeat_enable;
 
 vec3 to_linear(vec3 c) {
@@ -32,6 +33,7 @@ void fragment() {
 	ALBEDO = clamp(albedo, 0.0, 1.0);
 	METALLIC = clamp(metal + (low_metal ? 0.68 : 0.0) * chip, 0.0, 1.0);
 	ROUGHNESS = clamp(rough + (grain - 0.5) * (paint ? 0.22 : 0.15) + 0.18 * dirt, 0.04, 1.0);
+	EMISSION = base.rgb * glow;
 	// Small grain relief from screen derivatives of the filtered height
 	// (Blender: Bump distance 1.1 mm, strength .22; .025 on chrome).
 	float height = grain * 0.0011;
