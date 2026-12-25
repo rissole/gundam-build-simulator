@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""The thumb: a base in the palm's side that sweeps it, a yoke that folds it across the palm, two segments. Page: thumb.md. Run: see kit.py.
+
+Drawn with every joint at 0: straight down beside the first finger. Its drives, tip and pins are the finger's own parts, made by finger.py about 0 and set in place by `put`.
+Sweep: about f through (t 6.00, e -0.04), from down towards the palm's open side. Fold: across the palm, towards -f. Tip: back towards the fingers."""
+import math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kit, finger as fg
+from kit import box, prism, rod, hexa, Piece, Page, Sub, Placed, turned, meet
+from finger import disc, S, H, F, RR, TINE, EAR, WS, MOT, SEAT, lay, after, STILL
+
+X0, Y0, B0, T0 = -.04, .73, .41, 6.00                                 # sweep axis (e, t), middle of the thumb (f), middle of the sweep drive (f)
+D, L1 = .24, .46                                                      # sweep axis to fold pin, fold pin to tip pin
+RANGE = {"sweep": 80, "fold": 45, "tip": 80}
+TB = (((0, 0, -1), (0, 1, 0), (1, 0, 0)), (X0, B0, -T0))              # the finger's axes set down in the base (the drive lies towards the back of the hand)
+TF = (((0, -1, 0), (1, 0, 0), (0, 0, 1)), (X0, Y0, -T0-D))            # in the first segment, a quarter turn round
+TT = (((-1, 0, 0), (0, -1, 0), (0, 0, 1)), (X0, Y0, -T0-D-L1))        # in the tip, half a turn round
+ZERO = dict(F0=0, x0=0, z=0)
+low = lambda sh: lay(sh, (0, 0, 0), 0)                                # finger axes (h, f, s) to a laid shape about 0
+at = lambda sh: kit._put(sh, (((1, 0, 0), (0, 1, 0), (0, 0, -1)), (X0, 0, -T0)))      # thumb axes: x from the sweep axis, f as it is, s down from it
+
+def put(ps, T):
+    """The finger's pieces, made about 0, set in another place: a turn and a shift, never a mirror."""
+    R, o = T; Rt = tuple(zip(*R))
+    for p in ps:
+        p.add, p.cut = kit._put(p.add, T), kit._put(p.cut, T) if p.cut else []; p.way = [kit._mv(R, w) for w in p.way]; p.apart = kit._mv(R, p.apart); new = []
+        for q in p.placed:
+            Q = kit._mm(kit._mm(R, q.rot), Rt); Q = kit.I3 if all(abs(Q[i][j]-(i == j)) < 1e-9 for i in range(3) for j in range(3)) else Q; new.append(Placed(p, tuple(a+b-c for a, b, c in zip(kit._mv(R, q.off), o, kit._mv(Q, o))), Q))
+        p.placed = new
+    return ps
+def made(f, T, *a, shift=(0, 0, 0), **k):
+    P = []; f(P, *a, **{**ZERO, **k}); put(P, T)
+    for p in P: p.apart = tuple(u+v for u, v in zip(p.apart, shift))
+    return P
+def screw(pn, name, pg, o, d, n, r, hr, hh, job, spots=((0, 0, 0),), app=(0, 0, 0)):
+    """A cap screw with the underside of its head at o, pointing along d; o, d and spots in thumb axes."""
+    back = tuple(-v for v in d); z = lambda v, k=1: (v[0]*k, v[1]*k, -v[2]*k)
+    return Piece(pn, name, pg, at([rod(o, d, n, r, m=10), rod(o, back, hh, hr, m=12)]), job, name.split("×")[0].split()[1]+" thread", "its thread, turned in by hand", at=[z(s) for s in spots], way=[z(back, n+.02)], tool="torque wrench", mat="yellow", carry="pocket", apart=app or z(back, .1))
+
+HEX = .0276
+FOUR = [(x, y) for x in (-.165, .215) for y in (-.105, .105)]          # four M12 in the palm: (x, s) from the sweep axis
+def build():
+    P = []; W = []
+    for i, T, sh in ((1, TB, (.16, -.30, .10)), (2, TF, (0, 0, 0)), (3, TT, (0, 0, -.10))): W += made(fg.works, T, i, 0, shift=sh, pg=("drives", "drives", "worms"))
+    P += W
+    bush = dict(tool="mallet", mat="brass", made="bronze", carry="pocket")
+    low2 = lambda sh, T: kit._put(low(sh), T)
+    C3 = made(fg.sides, TT, 3, "AR-553", "Side cheek, tip", 3, None, 0, ("cheeks", "sides")); P += C3[:2]
+    # quadrants, and the knuckle at the far end of the first segment
+    e = D+L1; kn = [box(-.1035, .1035, Y0-.132, Y0+.132, e-.165, e-.1195)]
+    for v in (1, -1): y = sorted((Y0+v*TINE[0], Y0+v*TINE[1])); kn += [box(-RR, RR, *y, e-.13, e), rod((0, y[0], e), F, TINE[1]-TINE[0], RR, m=28)]
+    Q = made(fg.quad, TT, 3, "cheeks", 0, w=(0, 0, -.2)); P.append(Q[0])
+    P.append(Piece("AR-595", "Knuckle", "cheeks", at(kn), "Ties the first segment's far end and carries the tip's pin", "four screws through the cheeks", "a hand", mat="dark", made="steel", carry="hand",
+        cut=low2(SEAT, TT)+at([rod((0, .5, e), F, .5, .0162), rod((0, Y0+.1240, e), F, .05, .0265), rod((0, Y0-.1240-.05, e), F, .05, .0265)]+[rod((v*.06, Y0+k*.050, e-.143), (v, 0, 0), .06, .0041) for v in (1, -1) for k in (1, -1)]), way=[(0, 0, .25)], apart=(0, 0, 0)))
+    P += Q[1:]; P += made(fg.grommet, TT, 3, "cheeks", 0, app=(0, 0, 0), shift=(.20, 0, 0))
+    # cheeks: the thumb's own on the first segment, the finger's on the tip
+    e0, e1 = EAR; t0, t1 = TINE; a, c = fg.cheek(3, None); a += [box(-.10, .10, t0, t1, .19, L1-.121)]
+    c += [g for k in (1, -1) for g in (rod((k*.050, .1240, L1-.143), F, .05, .0070), rod((k*.050, .10, L1-.143), F, .05, .0041), rod((k*.080, .1080, .220), F, .05, .0050))]
+    def two(ps, d): P.append(ps); ps.placed.append(Placed(ps, (0, 0, 0), fg.OVER))
+    G = []; keep, P = P, G
+    two(Piece("AR-596", "Thumb cheek", "cheeks", low(a), "One side of the first segment; both sides are the same piece", "screws from both sides", "its pockets on the plates' tongues", cut=low(c), way=[(0, .2, 0)], mat="dark", made="aluminium", apart=(0, .22, 0)), 0)
+    two(Piece("AR-554@2", "Ear bush", "cheeks", low([disc(0, .0220, .0700, .0995), disc(0, .0300, .0992, .1032)]), "The thumb folds on it", "press fit", "its tight fit", cut=low([disc(0, .0162, 0, .2)]), way=[(0, .1, 0)], apart=(0, .32, 0), **bush), 0)
+    def m8(tg, h, s, y, app): two(Piece(f"H-08050@2{tg}", "Screw M8×50", "sides", low([rod((h, y, s), fg.neg(F), .050, .004, m=10), rod((h, y, s), F, .008, .006, m=12)]), "Holds cheek and plate, or cheek and knuckle", "M8 thread", "its thread, turned in by hand", way=[(0, .10, 0)], tool="torque wrench", mat="yellow", carry="pocket", apart=(0, app, 0)), 0)
+    for tg, h, s, y in (("n", .068, .178, .0962), ("u", -.068, .178, .0962), ("f", .050, L1-.143, .1240), ("g", -.050, L1-.143, .1240)): m8(tg, h, s, y, .36)
+    P = keep; P += put(G, TF); P += C3[2:]
+    # the base: the drive stands still and its wheel turns
+    f, r = B0+EAR[0], B0-EAR[0]; slots = lambda s: [box(.1495, .1905, *sorted((B0+s*.06, B0+s*.0805)), *sorted((-k*.0601, -k*.0759))) for k in (1, -1)]
+    sideholes = lambda s: [g for k in (1, -1) for g in (rod((.178, B0+s*.0962, k*.068), (0, s, 0), .05, .0070), rod((.178, B0+s*.06, k*.068), (0, s, 0), .05, .0041))]
+    wheel = kit._put(low([fg.quadrant()]), turned((0, 0, 0), F, -90))
+    P += put([Piece("AR-591", "Sweep wheel", "base", wheel+low([disc(0, .030, -.0640, .0300)]), "Turns with the thumb; the worm drives it and holds it", "six flats on the yoke's shaft", "a hand", cut=[hexa((0, -.07, 0), F, .11, HEX+.0004, up=(1, 0, 0))], way=[(0, 0, .07)], mat="brass", made="bronze", carry="pocket", apart=(0, 0, .12))], TB)
+    P.append(Piece("AR-592", "Base flange", "base", at([box(-.19, .24, f, f+.0295, -.13, .13)]), "Closes the drive and bolts to the palm's side", "two slots over the drive plates, two screws, later four M12", "its slots on the plates' tongues",
+        cut=at([rod((0, .4, 0), F, .2, .0220)]+slots(1)+sideholes(1)+[rod((x, .4, y), F, .2, .0066) for x, y in FOUR]), way=[(0, .20, 0)], mat="dark", apart=(0, .10, 0)))
+    P += put([Piece("AR-554@0", "Ear bush", "base", low([disc(0, .0220, .0700, .0995), disc(0, .0300, .0992, .1032)]), "The yoke's shaft turns in it", "press fit", "its tight fit", cut=low([disc(0, .0162, 0, .2)]), way=[(0, .1, 0)], apart=(0, .20, 0), **bush)], TB)
+    P.append(Piece("AR-593", "Rear wall", "base", at([box(-.05, .195, r-.0295, r, -.085, .085)]), "The drive's other side, with the shaft's second bush", "two slots over the drive plates, two screws", "its slots on the plates' tongues",
+        cut=at([rod((0, .25, 0), F, .2, .0140), rod((0, .28, 0), F, r-.0160-.28, .0300), rod((MOT, .25, -.024), F, .2, .0110)]+slots(-1)+sideholes(-1)), way=[(0, -.2, 0)], mat="dark", made="aluminium", apart=(.16, -.46, .10)))
+    P.append(Piece("AR-542@0", "Worm bush", "base", at([rod((0, r-.0150, 0), F, .0170, .0140, .0101), rod((0, r, 0), F, .0039, .0190, .0101)]), "The shaft's far end turns in it", "press fit", "its tight fit", way=[(0, -.2, 0)], apart=(0, -.26, 0), **bush))
+    P.append(screw("H-08050@0", "Screw M8×50", "base", (.178, B0+.0962, .068), (0, -1, 0), .050, .004, .006, .008, "Holds the wall to the drive plate", ((0, 0, 0), (0, 0, -.136)), (0, .22, 0)))
+    q = screw("H-08050@w", "Screw M8×50", "base", (.178, B0-.0962, .068), (0, 1, 0), .050, .004, .006, .008, "Holds the wall to the drive plate", ((0, 0, 0), (0, 0, -.136)), (.16, -.56, .10)); P.append(q)
+    # the yoke: shaft, table, two tines and the seat of the fold quadrant
+    y0, y1, wall = .5400, Y0+.085, D-.1195
+    yoke = [rod((0, .5135, 0), F, .0270, .105, m=32), rod((0, .4405, 0), F, .0740, .0160), hexa((0, .3440, 0), F, .0980, HEX, up=(0, 0, 1)), rod((0, r-.0230, 0), F, .0300, .0100)]
+    yoke += [box(-.132, .132, y0, y1, -.100, -.075), box(-.132, .132, y0, y1, D-.155, wall), box(-.132, -.100, y0, y1, -.08, D-.15), box(.100, .132, y0, y1, -.08, D-.15)]
+    for v in (1, -1): x = sorted((v*TINE[0], v*TINE[1])); yoke += [box(*x, Y0-RR, Y0+RR, D-.13, D), rod((x[0], Y0, D), H, TINE[1]-TINE[0], RR, m=28)]
+    cut = low2(SEAT, TF)+at([rod((0, .30, 0), F, .30, .0066), rod((0, r-.0170, 0), F, .0016, .02, .0092), rod((-.2, Y0, D), H, .4, .0162), rod((.1240, Y0, D), H, .05, .0265), rod((-.17, Y0, D), H, .0460, .0265)]+[rod((k*.116, y1-.030, -.02), F, .05, .0050) for k in (1, -1)])
+    Q = made(fg.quad, TF, 2, "yoke", 0, shift=(0, .32, 0), w=(0, 0, -.13)); P.append(Q[0])
+    P.append(Piece("AR-594", "Yoke", "yoke", at(yoke), "Turns in the base and carries the fold pin", "shaft in two bushes, a spring ring behind", "its shaft in the bush", cut=cut, way=[(0, .25, 0)], mat="dark", apart=(0, .32, 0)))
+    P += Q[1:]+made(fg.grommet, TF, 2, "yoke", 0, app=(0, 0, 0), shift=(-.22, .32, 0))
+    P.append(Piece("R-20", "Spring ring Ø20", "yoke", at([rod((0, r-.0168, 0), F, .0012, .0160, .0094)]), "Keeps the yoke in", "snaps in its groove", "its groove", way=[(0, -.06, 0)], made="spring steel", carry="pocket", apart=(0, -.50, 0)))
+    P += made(fg.hinge, TF, 2, "hinges", 0); P += made(fg.hinge, TT, 3, "hinges", 0)
+    pts = [(0, .245, 0), (0, .60, 0), (-.045, Y0+.024, .055), (-.045, Y0+.024, D+.215), (-.024, Y0-.045, e-.175), (-.024, Y0-.045, e+MOT+.014)]
+    lead = kit.pipe(pts, .0060, m=10)+kit.pipe([(0, .292, 0), (MOT, .292, -.024), (MOT, B0-.026, -.024)], .0050, m=8)+[rod((-.045, Y0+.024, D+MOT-.014), S, .028, .0095, m=10), rod((-.024, Y0-.045, e+MOT-.014), S, .028, .0095, m=10)]
+    P.append(Piece("AR-597", "Thumb lead", "hinges", at(lead), "Feeds three motors and brings back three counts", "a sleeve clips on each motor's socket", "two rubber rings", mat="ochre", made="copper in rubber", apart=(-.42, .10, 0)))
+    # shoes, pads, plates
+    k10 = [g for h in (1, -1) for g in (rod((.09, Y0+h*.080, D+.220), H, .3, .0053), rod((.140, Y0+h*.080, D+.220), H, .2, .0095))]
+    P.append(Piece("AR-598", "Thumb shoe", "covers", at([prism([(.132, D+.165), (.150, D+.180), (.150, D+.262), (.132, D+.277)], "y", Y0-.125, Y0+.125)]), "Carries the rubber", "two screws into the cheek", "two screws, started by hand", mat="dark", made="aluminium",
+        cut=at(k10+[rod((.134, Y0+v*.045, D+.220), H, .03, .0076) for v in (1, -1)]), way=[(.15, 0, 0)], apart=(.34, 0, 0)))
+    TP = (TT[0], (X0, Y0, -T0-D)); pads = made(fg.pad, TP, 2, "covers", (.190,), .150, (-.44, 0, 0), 0); P += pads
+    m10 = lambda tg, x, d, ap, job: screw(f"H-10030@{tg}", "Screw M10×30", "covers", (x, Y0+.080, D+.220), (d, 0, 0), .030, .005, .0075, .010, job, ((0, 0, 0), (0, -.160, 0)), ap)
+    P.insert(-1, m10("s", .140, -1, (.40, 0, .0), "Holds the thumb shoe"))
+    d, sp = fg.PADS[3]; P += made(fg.outer, TT, 3, "AR-562", "Fingertip", "covers", fg.TIP, fg.studs(d, sp)+fg.HOLLOW[3], -1, .111, "The thumb's flat end, with its rubber", "dark", (-.16, 0, .10), 0); P += made(fg.pad, TT, 3, "covers", sp, d, (-.30, 0, .10), 0)
+    P += made(fg.outer, TT, 3, "AR-565", "Tip cover", "covers", *fg.COVER, 1, .121, "Closes the last drive", "dark", (.26, 0, .06), 0)
+    a, b = D+.105, e-.100; q = [(-.132, .165), (-.150, .145), (-.150, -.145), (-.132, -.165)]; pr = lambda pts, s0, s1: prism([(x, Y0+y) for x, y in pts], "z", -s1, -s0)
+    shell = kit._put([pr(q, a, b)]+[pr([(-.133, v*.147), (-.133, v*.165), (.110, v*.165), (.128, v*.152), (.128, v*.147)], a, b) for v in (1, -1)], (kit.I3, (X0, 0, -T0)))
+    back = [g for h in (1, -1) for g in (rod((-.09, Y0+h*.080, D+.220), (-1, 0, 0), .3, .0053), rod((-.140, Y0+h*.080, D+.220), (-1, 0, 0), .2, .0095))]
+    P.append(Piece("AR-599", "Thumb plate", "covers", shell, "The thumb's armour, over the works from three sides", "two screws into the cheek", "two screws, started by hand", cut=at(back), way=[(-.30, 0, 0)], mat="ivory", made="aluminium", apart=(-.34, 0, 0)))
+    P.append(m10("p", -.140, 1, (-.46, 0, 0), "Holds the thumb plate"))
+    cap = prism([(-.132, y1), (-.132, y1+.015), (-.105, y1+.045), (.105, y1+.045), (.132, y1+.015), (.132, y1)], "z", -T0-.112, -T0+.100); cap = kit._put([cap], (kit.I3, (X0, 0, 0)))
+    P.append(Piece("AR-600", "Yoke cap", "covers", cap, "Closes the yoke over its lead", "two screws into the yoke", "sits on the yoke, two screws started by hand", cut=at([g for k in (1, -1) for g in (rod((k*.116, y1-.01, -.02), F, .1, .0053), rod((k*.116, y1+.010, -.02), F, .1, .0095))]), way=[(0, .2, 0)], mat="ivory", made="aluminium", apart=(0, .46, 0)))
+    P.append(screw("H-10030@y", "Screw M10×30", "covers", (.116, y1+.010, -.02), (0, -1, 0), .030, .005, .0075, .010, "Holds the yoke cap", ((0, 0, 0), (-.232, 0, 0)), (0, .56, 0)))
+    P.append(Piece("AR-566", "Finger plug", "palm", at([rod((0, .235, 0), F, .045, .0140, .0062)]), "The thumb's one connection", "clamped on the lead's end by its cap", "its tight fit", way=[(0, -.08, 0)], mat="green", made="plastic, sealed contacts", carry="pocket", ready="five contacts cast in plastic", apart=(0, -.58, 0)))
+    P.append(screw("C-12050", "Screw M12×50", "palm", (*[FOUR[0][0]], f+.0295, FOUR[0][1]), (0, -1, 0), .050, .006, .009, .012, "Holds the thumb on the palm", [(x-FOUR[0][0], 0, y-FOUR[0][1]) for x, y in FOUR], (0, .20, 0)))
+    return P
+pg = [Page("drives", "Three drives", "press and quarter turn", "bench", "Press the bushes and sensors into the drive plates first.", "The finger's drive, three times: bush and sensor pressed in, motor turned fast"),
+      Page("worms", "Worms and gears", "push and snap", "bench", "Put the worms and gears in first.", "Spin the brass gear with a finger: the worm turns under it"),
+      Page("cheeks", "Side cheeks and knuckle", "slide on", "bench", "Close the cheeks over the drives first.", "Tip first, then the knuckle, then the first segment's cheeks, a quarter turn round"),
+      Page("sides", "Side screws", "torque", "bench", "Tighten the side screws first.", "Two stiff boxes", extra=8),
+      Page("base", "Sweep base", "clap together", "bench", "Close the sweep base over its drive first.", "Two walls clap on the third drive, and between them the gold wheel in the worm's teeth"),
+      Page("yoke", "Yoke", "push through and snap", "bench", "Push the yoke through the sweep base first.", "Its shaft goes through wall, wheel and wall, and a ring snaps on behind; its tines take the first segment"),
+      Page("hinges", "Hinge pins and lead", "pin and pull through", "bench", "Push the hinge pins in first.", "Two pins at right angles; the lead goes down the middle of the shaft, so sweeping only twists it", extra=10),
+      Page("sweep", "First sweep", "wind", "bench", "Sweep the thumb with the crank first.", "Crank on the hexagon: the base stands still, the whole thumb walks round and stays where it is left", kind="test", extra=25),
+      Page("covers", "Shoes and plates", "bolts and snap", "bench", "Fit the shoes and plates first.", "Rubber on the inside, light plates on the outside"),
+      Page("palm", "On the palm", "plug and bolts", "palm", "Bolt the thumb to the palm's side.", "The drive disappears into the palm; pointing straight down, the thumb leaves all four screws free", extra=12)]
+fits = fg.usual((1, 2, 3))+[(a, b, "press") for a, b in (("AR-554@0", "AR-592"), ("AR-542@0", "AR-593"))]+[("AR-545@1", "AR-591", "teeth, checked by `mesh`")]
+fits += [("AR-597", k, "soft") for k in ("AR-549@2", "AR-549@3", "AR-544@1", "AR-544@2", "AR-544@3")]+[("AR-566", "AR-597", "clamped")]
+def segment(key):
+    """0 the base, 1 the yoke, 2 the first segment, 3 the tip."""
+    a, _, b = key.partition("@")
+    if a in ("AR-594", "AR-591", "AR-600", "R-20") or key == "H-10030@y": return 1
+    if a in ("AR-595", "AR-596", "AR-598", "AR-599") or key in ("H-10030@s", "H-10030@p"): return 2
+    if a in ("AR-562", "AR-565", "AR-553"): return 3
+    if not b or not b[0].isdigit(): return 0
+    n = int(b[0]); return 0 if n < 2 else n-(a in ("AR-548", "AR-549", "AR-556", "R-32", "H-10030"))
+def joint(i, deg): return turned((X0, 0, -T0), (0, 1, 0), deg) if i == 0 else turned((X0, Y0, -T0-D), (1, 0, 0), -deg) if i == 1 else turned((X0, 0, -T0-D-L1), (0, 1, 0), -deg)
+def pose(bends):
+    T = [STILL]
+    for i, b in enumerate(bends): T.append(after(T[-1], joint(i, b)))
+    return T
+def sub():
+    P = build(); K = [p.pn for p in P if p.pn not in ("AR-597", "AR-566")]
+    mv = [(f"{n}, 0 to {RANGE[n]} degrees", [k for k in K if segment(k) > i], lambda q, i=i, n=n: joint(i, RANGE[n]*q), ["AR-597"]) for i, n in enumerate(RANGE)]
+    return Sub("thumb", "Thumb", (541, 619), (-.36, .34, .22, .9001, -7.02, -5.85), pg, P, fits=fits, moves=mv, view=(-50, 14))
+SUB = sub()
+SOLID = ("AR-592", "AR-594", "AR-595", "AR-596", "AR-553", "AR-598", "AR-599", "AR-600", "AR-562", "AR-565", "AR-559", "AR-591", "AR-593")
+def body(bends): T = pose(bends); return [(segment(q.key), q.moved(T[segment(q.key)])) for p in SUB.pieces if p.pn.split("@")[0] in SOLID for q in p.placed]
+ROD = kit._Wall(box(-.265, -.215, .925, .975, -7.6, -5.3), "the tie bar's front holder")
+def more():
+    bad = []; top = (0, None); R = RANGE
+    for a in range(0, R["sweep"]+1, 10):
+        for b in range(0, R["fold"]+1, 9):
+            for c in range(0, R["tip"]+1, 20):
+                T = pose((a, b, c)); m = max((max(kit._mv(T[segment(q.key)][0], v)[1]+T[segment(q.key)][1][1] for v in fg.corners(q)), q.key) for p in SUB.pieces if p.pn not in ("AR-597",) for q in p.placed); top = max(top, (*m, (a, b, c)), key=lambda t: t[0])
+    print(f"  Over the whole range nothing stands further forward than f {top[0]:.3f} ({top[1]} at {top[2]}); the tie bar's holder starts at 0.925.")
+    if top[0] > .9001: bad.append(f"the thumb reaches f {top[0]:.3f}")
+    for s in [(a, b, c) for a in (0, 40, 80) for b in (0, 15, 30, 45) for c in (0, 40, 80)]:
+        B = body(s); hit = [t for i in range(4) for j in range(i+1, 4) for t in fg.touch([x for x in B if x[0] == i], [x for x in B if x[0] == j])]
+        if hit: bad.append(f"thumb at {s}: {hit[:3]}")
+    by = {p.pn: p for p in SUB.pieces}; w, q = by["AR-545@1"].placed[0], by["AR-591"].placed[0]; worst = least = None
+    for b in range(0, 81, 8):                                         # the sweep's worm in its wheel
+        def deep(err):
+            W = w.moved(turned((X0+WS, B0, -T0), (0, 0, 1), (err-b)*fg.NQ)); g = q.moved(joint(0, b)); m = 0
+            for u in range(-14, 15):
+                for v in range(-2, 3):
+                    for r in range(6): p = (X0+fg.RQ-.0045+r*.0016, B0+v*.0045, -T0+u*.0012); m = max(m, min(W.depth(p), g.depth(p)))
+            return m
+        worst = max(worst or 0, deep(0)); x = min(deep(1.5), deep(-1.5)); least = x if least is None else min(least, x)
+    print(f"  Sweep worm and wheel, every 8 degrees: at most {worst*1000:.2f} mm into each other; 1.5 degrees off they meet by {least*1000:.2f} mm.")
+    if worst > .0006 or least < .0002: bad.append("sweep worm and wheel don't mesh")
+    return bad
+if __name__ == "__main__":
+    bad = more() if not kit.ONLY else []
+    if bad: print(*("  FAIL "+b for b in bad), sep="\n"); kit.check(SUB); sys.exit(1)
+    kit.main(SUB)

@@ -13,7 +13,9 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 | `skeleton` | Ribs, spine, shoulder beam, backpack rails, bands, front rail, lifting posts, lugs, front ties | CH-201..299 | On the lift, down |
 | `neck` | Neck mount: bridge box, fixed spoke, key | CH-351..399 | Bench, then the crane |
 | `dock` | Core dock; power from it to the waist, cockpit, shoulders, chest front, neck and backpack | CH-151..199 | On the lift, up, from behind, inside the finished skeleton |
-| `sockets` | Shoulder sockets, both sides | CH-801..849 | Bench, then the crane |
+| `hubmotor` | Motor and brake in the middle of each turning joint | CH-480..499 | Bench |
+| `turn` | Shoulders' turning joints: ball ring, planet gears, stops, tongue | CH-801..803, 807..810, 815..820, 827..828 | Bench |
+| `sockets` | Shoulder sockets, both sides, built on the turning joints | CH-804..806, 811..814, 821..826, 829..849 | Bench, then the crane |
 | `hull`: `wheels`, `floor`, `cage` | Cockpit floor, wheels and their drive, cage, walls, roof | CH-401..599 | On the track in front of the lift |
 | `seat` | Pilot's seat and harness | CH-700..749 | Bench |
 | `controls`: `sticks`, `pedals` | The two sticks with their linkages; the pedals | CH-751..799 | Bench |

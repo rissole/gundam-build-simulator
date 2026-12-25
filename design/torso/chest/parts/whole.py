@@ -13,7 +13,7 @@ PEND = "pendant"
 ORDER = [("base", "first..spinenut"), ("mounts", "base..stud", 1), ("base", "brackets..railbolts"), ("mounts", "base..stud", 3), ("base", "bearers..seals"), ("neck", "nest..window"), ("mounts", "carry..deck"),
          ("skeleton", "feet..caps"), ("wheels", "w1..w12"), ("skeleton", "front..lids"), ("neck", "carry..land"), ("dock", "neck..coil"),
          ("Bring the skeleton up", PEND, "lift", 15), ("dock", "shoes..service"), ("floor", "f1..f2"), ("floor", "f4..f4"), ("floor", "f3..f3"), ("floor", "f5..f14"), ("coreframe", "p1..p5"), ("dock", "box..power"), ("coreframe", "c1..l6"), ("Send it down again", PEND, "lift", 15),
-         ("sockets", "rim..power", 1), ("screens", "s-frame..s-test", 1), ("cage", "c1..c15"), ("sockets", "rim..power", 1), ("backs", "b1..m1"),
+         ("hubmotor", "m1..m10", 1), ("turn", "inner..planets", 1), ("hubmotor", "m11..m11", 1), ("turn", "brake..close", 1), ("sockets", "rim..power", 1), ("screens", "s-frame..s-test", 1), ("cage", "c1..c15"), ("hubmotor", "m1..m10", 1), ("turn", "inner..planets", 1), ("hubmotor", "m11..m11", 1), ("turn", "brake..close", 1), ("sockets", "rim..power", 1), ("backs", "b1..m1"),
          ("pedals", "piston..heel"), ("sticks", "bearing..grip", 1), ("seat", "blocks..tug"), ("screens", "s-frame..s-test", 1), ("seat", "reelon..feet"), ("door", "piston..charge"), ("seat", "drop..bolt"),
          ("sticks", "second..second"), ("sticks", "bearing..grip", 1), ("sticks", "rail..live"), ("door", "posts..throw"), ("screens", "s-frame..s-test", 1), ("door", "cover..shut"), ("screens", "s-frame..s-test", 1), ("screens", "m-frame..m-glass", 1),
          ("Ride the cockpit in", "pilot's sticks", "cockpit", 20), ("Plug in the cockpit's two cables", "plug", "lift down", 20), ("screens", "s-lower..s-upper"), ("screens", "m-hang..m-hang"), ("Shut the cockpit door", "swing down", "lift down", 6), ("skeleton", "tiebuild..ties"),
@@ -21,7 +21,7 @@ ORDER = [("base", "first..spinenut"), ("mounts", "base..stud", 1), ("base", "bra
          ("Bring the chest up", PEND, "lift", 15), ("Try the intakes and the hatch", "push", "lift up", 30), ("belly", "hang..chang"), ("belly", "covers..htop"), ("Fly the chest to the waist", "crane", "waist", 120), ("Four waist bolts", "torque wrench", "waist", 64), ("Two service plugs", "plug", "waist", 20), ("coreframe", "m1..m1"), ("belly", "down..down")]
 # What a page or chest step waits for outside its own sub-assembly, as on the direction page. "sub.page" or a step's title.
 CROSS = {"skeleton.feet": ["mounts.deck", "base.seals"], "neck.carry": ["skeleton.lids"], "dock.neck": ["neck.land"], "Bring the skeleton up": ["dock.coil"], "dock.shoes": ["Bring the skeleton up"], "coreframe.l1": ["dock.power"], "coreframe.m1": ["Four waist bolts"], "Send it down again": ["base.seals"],
-         "sockets.side": ["coreframe.l6"], "backs.m1": ["sockets.bolt"], "floor.f1": ["wheels.w12"], "cage.c1": ["floor.f14"], "pedals.carry": ["cage.c15"], "seat.carry": ["cage.c15"], "sticks.rail": ["cage.c15"], "door.plates": ["cage.c15"],
+         "sockets.side": ["coreframe.l6"], "hubmotor.m11": ["turn.planets"], "turn.brake": ["hubmotor.m11"], "sockets.box": ["turn.close"], "backs.m1": ["sockets.bolt"], "floor.f1": ["wheels.w12"], "cage.c1": ["floor.f14"], "pedals.carry": ["cage.c15"], "seat.carry": ["cage.c15"], "sticks.rail": ["cage.c15"], "door.plates": ["cage.c15"],
          "Ride the cockpit in": ["coreframe.l6", "door.shut", "seat.bolt", "sticks.live", "pedals.heel"], "Plug in the cockpit's two cables": ["Ride the cockpit in"], "screens.s-lower": ["Ride the cockpit in"], "screens.m-hang": ["Ride the cockpit in"],
          "Shut the cockpit door": ["screens.m-hang", "screens.s-upper"], "skeleton.ties": ["Ride the cockpit in"], "front.m1": ["Plug in the cockpit's two cables", "Shut the cockpit door", "skeleton.ties"], "Press the intakes in": ["front.m2", "intake.seal"],
          "hatch.hang": ["front.m2"], "top.m1": ["backs.m1", "hatch.shut"], "Bring the chest up": ["Press the intakes in", "top.m2"], "Try the intakes and the hatch": ["Bring the chest up"], "belly.hang": ["Bring the chest up"], "belly.covers": ["Bring the chest up"],
@@ -33,6 +33,7 @@ def times(n, sub, page): return REPEAT[n](page) if n in REPEAT else sub.units
 SAYS = {"base": ("Base", "Waist flange, feet, legs, track and deck, from an empty lift", "Lift, up"), "mounts": ("Rubber mounts", "Four; each catches and holds a corner of the cockpit", "Bench"),
         "skeleton": ("Skeleton", "Ribs, spine, shoulder beam, rails, front ties", "Lift, down"), "neck": ("Neck mount", "The fixed seat of the head", "Bench"), "dock": ("Core dock and power", "The core's cradle, breakers and cables", "Lift, up"),
         "coreframe": ("Core frame", "Gunmetal frame, ivory side plates and sill round the core's door; two corner covers", "Stand, then lift, up"),
+        "hubmotor": ("Shoulder hub motors", "Motor and brake in the middle of each turning joint", "Bench"), "turn": ("Shoulders' turning joints", "Ball ring, planet gears, stops and tongue: the whole arm turns on them", "Bench"),
         "sockets": ("Shoulder sockets", "The bearings the arms hang from", "Bench"), "wheels": ("Cockpit wheels", "Two geared drives with brakes, two plain wheels", "Bench"), "floor": ("Cockpit floor", "Frame, battery, cables; drops onto its wheels", "Track"),
         "cage": ("Cockpit cage", "Posts, roof, wiring, panels, padding", "Track"), "seat": ("Pilot's seat", "Slide, crash struts, harness, belt reel", "Bench"), "sticks": ("Pilot's sticks", "Two; they drive the ride", "Bench"), "pedals": ("Pedals", "Two on one shaft, with dampers", "Bench"),
         "door": ("Cockpit door", "Hinges, gas springs, latch, seal", "Bench"), "screens": ("Screens", "Four side panels and the main screen", "Bench"), "intake": ("Intakes", "Ochre grille, vanes, filter, fan", "Bench"), "hatch": ("Hatch", "Armoured door, opener, catch", "Bench"),
@@ -61,7 +62,7 @@ def merged(ready):
         if SAYS[n][0] not in q[1]: q[1].append(SAYS[n][0])
     return [f"| {a} | {', '.join(b)} | {c} | {d} | {e} |" for a, b, c, d, e in g.values()]
 def subs():
-    names = ("base", "mounts", "skeleton", "neck", "dock", "coreframe", "sockets", "wheels", "floor", "cage", "seat", "sticks", "pedals", "door", "screens", "intake", "hatch", "front", "top", "backs", "belly")
+    names = ("base", "mounts", "skeleton", "neck", "dock", "coreframe", "hubmotor", "turn", "sockets", "wheels", "floor", "cage", "seat", "sticks", "pedals", "door", "screens", "intake", "hatch", "front", "top", "backs", "belly")
     got = {n: getattr(importlib.import_module(n), "SUB", None) for n in names if os.path.exists(os.path.join(HERE, n+".py"))}; return {n: v for n, v in got.items() if v}
 def walk(sub):
     """Every order the pages allow: each refusal names a page that can be done now, or leads to one that can."""
@@ -92,7 +93,7 @@ def outside(S, done, me, share=1):
     for w in CROSS.get(me, []):
         if "." not in w: ok = done[w]
         else:
-            n, g = w.split("."); k = next(p for p in S[n].pages if p.id == g); ok = done[n, g] >= times(n, S[n], k)
+            n, g = w.split("."); k = next(p for p in S[n].pages if p.id == g); ok = done[n, g] >= share*times(n, S[n], k)
         if not ok: bad.append(f"{me} comes before {w}")
     return bad
 def in_order(S):
@@ -141,6 +142,7 @@ def fit(S):
 # What a finished unit rests on before its last bolts: (sub-assembly, pages not done yet, which way it bears, its neighbours, how far a stop may be off).
 RESTS = [("top", ("m2",), (0, 0, -1), ("skeleton",), .004), ("front", ("m2",), (0, 0, -1), ("skeleton",), .024), ("backs", (), (0, 0, -1), ("skeleton", "base"), .010), ("intake", (), (0, -1, 0), ("front",), .012)]
 CRANED = [("neck", "carry", "land", (0, 0, -1), ("skeleton",)), ("sockets", "side", "bolt", (-1, 0, 0), ("skeleton",))]      # their weight hangs out past their seat, so the crane holds them from the first page to the last one named; the seat only stops them
+WITH = {"sockets": ("turn", "hubmotor")}      # what is already built into it, and hangs on the crane too
 REACH = [("CH-906-D", "CH-198-E", 2, .010), ("CH-879-E", "CH-906-B", 1, -.002), ("CH-897", "CH-919-J", 0, -.002)]      # plugs: how far one must reach into the other along an axis; -.002: they meet end to end
 def centre(ps):
     """Mass centre of these pieces, from 300 points in each."""
@@ -179,7 +181,7 @@ def supports(S):
         for side, mine in ([("right ", [q for q in ps if q.lo[0]+q.hi[0] > 0]), ("left ", [q for q in ps if q.lo[0]+q.hi[0] < 0])] if n == "backs" else [("", ps)]): bad += [f"{side}{n} {b}" for b in topples(mine, got(on), way, far)]      # the back plates are two separate things
     for n, a, z, way, on in CRANED:
         ids = [g.id for g in S[n].pages]; stay = S[n].pages[ids.index(a):ids.index(z)+1]
-        if not bears([q for p in S[n].pieces if p.page not in ids[ids.index(a):] for q in p.placed], got(on), [.004*v for v in way]): bad.append(f"nothing stops {n} on its way {way}")
+        if not bears([q for p in S[n].pieces if p.page not in ids[ids.index(a):] for q in p.placed]+got(WITH.get(n, ())), got(on), [.004*v for v in way]): bad.append(f"nothing stops {n} on its way {way}")
         if "crane" not in stay[0].control or any("crane" in g.control for g in stay[1:]) or "crane" not in stay[-1].see: bad.append(f"{n}: the crane has to hold it from {a} to {z}, and page {z} has to say when it lets go")
         if any(o[0] == n and a in ids[ids.index((x := o[1].split(".."))[0]):ids.index(x[1])+1] and ids.index(x[1]) < ids.index(z) for o in ORDER): bad.append(f"{n}: something else comes between {a} and {z}")
     find = lambda k: [q for s in S.values() for p in s.pieces if kit.short(p.pn) == k for q in p.placed]
@@ -278,7 +280,7 @@ def main():
         import shapes
         pairs, twins = shapes.look(S); bad += [f"{k} {name} is {what}" for k, name, what, _ in pairs]+[f"{a} {x} and {b} {y} are the same shape" for a, x, b, y in twins]; print(f"\nOne number, one shape: {len(pairs)} numbers with two shapes or a wrong side, {len(twins)} shapes with two numbers")
         import joints
-        bad += joints.holes(S); bad += [f"sockets, turning: {b}" for b in importlib.import_module("sockets").more()]
+        bad += joints.holes(S); bad += [f"{n}, turning: {b}" for n in ("turn", "sockets") for b in importlib.import_module(n).more()]
         own_ = sum(map(alone, S), [])
         bad += own_; print(f"\nEach sub-assembly by itself: {len(S)} checked, {len(own_)} wrong"); t = supports(S)+tips(S)+clips(S)+pins(S); bad += t; print(f"\nSupports, plugs, screw tips, clips and pins: {len(t)} wrong"); h = fit(S); print(f"\nAgainst each other: {len(h)} overlaps nobody planned")
         for (a, b), (v, m, bn, n, qn) in sorted(h.items(), key=lambda t: -t[1][0]): print(f"   {v*1000:4.0f} mm or more: {a} / {b}   ({m} {bn} / {n} {qn})")
