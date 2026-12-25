@@ -185,6 +185,19 @@ that meets the rack hits the "waiting rack". Not yet reachable: "Put the … on 
 
 Question: aisle 2's front still says "Foot" although the core's door parts stand there too. Is "FA · PC" under it enough?
 
+## How the workshop looks — player finding, 2026-12-25
+
+The user, playing: "we need the workshop designer to come up with better set of assets to work with. the font, floating signs, small item drawers, still
+look ugly. there are still a random set of PV parts along a wall. crane console is still a joke. the workshop and gantry doesnt look much like the
+approved look, lighting and fidelity wise." To be settled before new parts and rigs are added ([packet V0](handoff/swarm/V0-look.md)).
+
+- [ ] The font.
+- [ ] Floating signs.
+- [ ] Small item drawers.
+- [ ] A random set of PV parts along a wall.
+- [ ] The crane console.
+- [ ] Workshop and gantry against the approved look: light and fidelity.
+
 ## Steps with nothing lit — player finding, 2026-12-25
 
 - [ ] **User, playing "Left-foot frame" STEP 3 OF 18, "Outer forefoot rail":** "set fa-104-a in the toe jaws, doesnt even have a yellow glow... this is
