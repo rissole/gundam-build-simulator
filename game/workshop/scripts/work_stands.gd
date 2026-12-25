@@ -11,61 +11,41 @@ var stands := {}
 var spans := {}
 var span_of := {}
 var entries: Array[Dictionary] = []
-var brass: Material
+const Finish = preload("res://scripts/control_finish.gd")
 var dark: Material
-var blue: Material
-var mark: Material
 
 func setup(workshop: Node) -> void:
 	game = workshop
 	equipment_id = "work_stands"
 	click_operates = false
-	brass = game.material(Color("dc9a48"),.48)
 	dark = game.material(Color("233940"))
-	blue = game.material(Color("4abfff"),0,true)
-	mark = game.material(INK)
 	for bench in preload("res://scripts/workshop_world.gd").benches():
 		for spec in bench.stations:_stand(spec,bench.top)
 		if bench.has("span"):
 			spans[bench.span.id] = {"stands":bench.stations.map(func(spec):return spec.id),"turn":0.0,"tilt":0.0}
 			for spec in bench.stations:span_of[spec.id] = bench.span.id
 
-func _disc(at: Vector3, radius: float, height: float, mat: Material) -> MeshInstance3D:
+func _part(parent: Node3D, kind: String, at: Vector3) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
-	var disc := CylinderMesh.new()
-	disc.top_radius = radius
-	disc.bottom_radius = radius
-	disc.height = height
-	disc.radial_segments = 24
-	disc.rings = 1
-	node.mesh = disc
-	node.material_override = mat
+	node.mesh = Finish.mesh(kind)
 	node.position = at
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
+	parent.add_child(node)
 	return node
-
-func _indicator(node: Node3D, at: Vector3, size: Vector3) -> void:
-	var tick: MeshInstance3D = game.box(node,at,size,mark)
-	tick.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _stand(spec: Dictionary, top: float) -> void:
 	var pad: MeshInstance3D = game.box(self,Vector3(spec.x,top+.025,spec.z),Vector3(.50,.05,.32),dark,true)
-	for side in [-1,1]:
-		game.box(pad,Vector3(0,.026,side*.147),Vector3(.486,.002,.012),blue)
-		game.box(pad,Vector3(side*.237,.026,0),Vector3(.012,.002,.282),blue)
-
+	_part(pad,"table",Vector3.UP*.026)
 	var pod: Dictionary = spec.pod
 	var z: float = (pod.z0+pod.z1)/2
 	var height: float = pod.top-top
-	game.box(self,Vector3(spec.x,top+height/2,z),Vector3(pod.x1-pod.x0,height,pod.z1-pod.z0),dark,true)
-	var dial := _disc(Vector3(pod.turn,pod.top+.012,z),.046,.024,brass)
-	_indicator(dial,Vector3(0,.013,.025),Vector3(.008,.003,.035))
-	var wheel := _disc(Vector3(pod.tilt,pod.top+.024,z),.046,.034,brass)
+	var size := Vector3(pod.x1-pod.x0,height,pod.z1-pod.z0)
+	var housing: MeshInstance3D = game.box(self,Vector3(spec.x,top+height/2,z),size,dark,true)
+	housing.mesh = Finish.mesh("pod",size)
+	housing.material_override = null
+	var dial := _part(self,"turn",Vector3(pod.turn,pod.top+.012,z))
+	var wheel := _part(self,"tilt",Vector3(pod.tilt,pod.top+.024,z))
 	wheel.rotation.z = PI/2
-	_indicator(wheel,Vector3(.032,0,0),Vector3(.03,.037,.008))
-	# A second tick remains visible as the first passes under the rim.
-	_indicator(wheel,Vector3(-.032,0,0),Vector3(.03,.037,.008))
 	for axis in ["turn","tilt"]:
 		var control := dial if axis=="turn" else wheel
 		var action: String = axis+":"+spec.id

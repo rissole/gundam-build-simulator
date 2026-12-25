@@ -23,6 +23,15 @@ func run() -> void:
 	if not await start("foot"):finish();return
 	bind();driver=PlayerDriver.new(game)
 	in_front()
+	# All three faces stay on the original inclined frame and point
+	# at the same operating spots, including during deck reconfiguration.
+	var face: Node3D = ride.platform.get_node("ControlPanel")
+	expect(face.position.is_equal_approx(Vector3(-.14,1,-.54)) and is_equal_approx(face.rotation.x,deg_to_rad(-35)),"Original inclined bridge console")
+	for pair in [[ride.operate_cap,Vector3(-.14,0,.065)],[ride.upper_cap,Vector3(.16,0,.046)],[ride.magnets_cap,Vector3(-.41,0,.046)]]:
+		expect(pair[0].position.is_equal_approx(pair[1]) and pair[0].get_parent()==face and pair[0].mesh.get_surface_count()==1,
+			"Single finished cap on the original centre "+str(pair[1]))
+	var hook: MeshInstance3D = ride.root.get_node("HookBlock")
+	expect(hook.mesh.get_surface_count()==1 and AABB(Vector3(-.301,-.501,-.301),Vector3(.602,.502,.602)).encloses(hook.mesh.get_aabb()),"Sheave stays in the hook block")
 	for key in crane.tasks.keys():
 		if ride.ridden(key):clear_view(key)
 	crane.station="park";crane._select_route(ride.trip());ride._configure_route();crane._refresh();await frames(3)
@@ -98,6 +107,9 @@ func clear_view(key: String) -> void:
 	spot=ride.arrival_spot(key)
 	crane._select_route(key);crane.station="source";ride._configure_route()
 	var data: Dictionary=ride.route()
+	var frame_bounds := AABB(-crane.rig_size/2,crane.rig_size).grow(.0001)
+	for bar in crane.rig_bar.get_children():
+		expect(frame_bounds.encloses(bar.transform*bar.mesh.get_aabb()),key+" spreader keeps "+str(bar.name)+" within its sweep")
 	expect(is_same(data,ride.spec.routes[key]),key+" is judged by its own ride data")
 	var points:=surface()
 	expect(points.size()>10,key+" has a load to look at: "+str(points.size()))

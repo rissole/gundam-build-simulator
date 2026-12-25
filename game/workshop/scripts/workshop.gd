@@ -213,6 +213,7 @@ func _build_equipment_and_builds() -> void:
 	equipment_factory.build(EQUIPMENT.filter(func(id):return id != "foot_jig"))
 	gantry_dressing = preload("res://scripts/gantry_dressing.gd").new()
 	gantry_dressing.build(leg_layout.blockout,[equipment.get_equipment("left_lift"),equipment.get_equipment("right_lift")])
+	gantry_dressing.collect_detail(self)
 	# The parked crane hangs the rig of the first load that can go now, before
 	# the save baseline, so a fresh workshop starts with nothing unsaved.
 	equipment.get_equipment("service_crane").ride._match_rig()
@@ -406,6 +407,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	if not started:return
+	gantry_dressing.update_detail(camera.global_position)
 	# A drive mode keeps aim, prompts and cues; menus and panels block them.
 	if desktop_input.world_blocked():
 		manual_control_guidance.clear()
