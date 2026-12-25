@@ -9,6 +9,9 @@ const Codec = preload("res://scripts/pose_codec.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const RigKit = preload("res://scripts/rig_kit.gd")
 const RigShape = preload("res://scripts/rig_kit_shape.gd")
+const RigTarget = preload("res://scripts/rig_target.gd")
+const Marker = preload("res://scripts/manual_cue_marker.gd")
+const Names = preload("res://scripts/player_names.gd")
 const MODEL := "core_clamps"
 const CORE := "core"
 ## Metres the clamps rise, how fast, and how far the arms turn aside.
@@ -38,6 +41,9 @@ const RAISE_FIRST := "Press Up to raise the clamps first."
 const OVER_FIRST := "Swing the clamps over the lid first."
 const ASIDE_FIRST := "Swing the clamps aside first."
 const CRANE_FIRST := "Raise the crane off the power core first."
+const CORE_FIRST := "Set the power core on the heavy module rig first."
+## The manual's one row for them, while they stand over the core and the crane waits.
+const CLEAR := "clear"
 
 ## The heavy module rig these stand on.
 var supports: Node3D
@@ -56,6 +62,8 @@ var bar_mount: Node3D
 ## Every solid that moves: {"body","shapes": [{"shape","at"}]}, posed by _frames().
 var solids: Array[Dictionary] = []
 var own_rids: Array[RID] = []
+## The joining bar where the manual's row wants it: raised, then aside.
+var ghost: Node3D
 
 func setup(workshop: Node3D, heavy_rig: Node3D) -> void:
 	game = workshop;equipment_id = "core_clamps";supports = heavy_rig
@@ -71,6 +79,7 @@ func setup(workshop: Node3D, heavy_rig: Node3D) -> void:
 	kit = RigControls.new();add_child(kit);kit.setup(game,self)
 	_buttons()
 	_bar()
+	ghost = RigTarget.new(game.runtime);game.add_child(ghost)
 	_stand(false)
 	sync()
 	_pose()
@@ -174,7 +183,26 @@ func _way_error(to_lift: float, to_swing: float) -> String:
 	if collider is Node and platform != null and platform.is_ancestor_of(collider):return "Move the mobile platform away from the clamps."
 	return "Clear the parts away from the clamps."
 
+## What stands where the clamps and their button post come up, before the core's
+## inserts are fitted: a machine left there would be shut in by them.
+func place_error() -> String:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.collision_mask = PhysicsLayers.ALL;query.exclude = own_rids
+	for solid in solids:
+		for box in solid.boxes:
+			query.shape = BoxShape3D.new();query.shape.size = box[0]
+			query.transform = solid.mount.global_transform*Transform3D(Basis.IDENTITY,box[1])
+			for hit in get_world_3d().direct_space_state.intersect_shape(query):
+				for machine in game.equipment.all():
+					if machine not in [self,supports] and machine.is_ancestor_of(hit.collider):return _away(machine)
+	return ""
+
+func _away(machine: Node) -> String:
+	return "Move the %s away from the heavy module rig first." % Names.EQUIPMENT.get(machine.equipment_id,"machine")
+
 # --------------------------------------------------------------------- state
+func core_here() -> bool:return game.model.support_occupant("bulky_fixture") == CORE
+
 func clear() -> bool:return not fitted or (lift >= 1.0 and swing >= 1.0)
 
 ## Why the crane may not bring the core to the rig, or take it off: the first
@@ -213,6 +241,7 @@ func _pose() -> void:
 	for solid in solids:
 		var body: AnimatableBody3D = solid.body
 		body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
+	refresh_ghost()
 
 func physics(delta: float) -> void:
 	if game.paused:return
@@ -235,7 +264,37 @@ func controls() -> Array[Dictionary]:
 ## The control a refusal names glows while it is fresh.
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	var named: Dictionary = {RAISE_FIRST:"kit:up",OVER_FIRST:"kit:bar",ASIDE_FIRST:"kit:bar"}
-	return controls().filter(func(entry):return named.has(reason) and entry.action == named[reason])
+	if named.has(reason):return _entry(named[reason])
+	var platform: Node = game.equipment.get_equipment("mobile_platform")
+	if platform == null or reason != _away(platform):return []
+	return platform.controls().filter(func(entry):return entry.action == "operate")
+
+func _entry(action: String) -> Array[Dictionary]:
+	return controls().filter(func(entry):return entry.action == action)
+
+# -------------------------------------------------------------------- manual
+func manual_commands() -> Array:return [CLEAR]
+func command_label(action: String, _task: String = "") -> String:
+	return "Raise the clamps and swing them aside" if action == CLEAR else ""
+func manual_subject(_objective: Dictionary) -> String:return "Lid clamps"
+func manual_state() -> Dictionary:return {CLEAR:clear()}
+func manual_effect(objective: Dictionary) -> Dictionary:return {CLEAR:true} if objective.get("command","") == CLEAR else {}
+
+## Up until they rise, then the bar: pressed again on the way, Up would stop them.
+func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	if objective.get("command","") != CLEAR or clear() or game.paused:return []
+	return _entry("kit:up" if lift < 1.0 and rate <= 0.0 else "kit:bar")
+
+func manual_target(objective: Dictionary) -> Variant:
+	return manual_target_after_control(objective,Marker.bounds_of(ghost)) if ghost.visible else null
+
+func refresh_ghost() -> void:
+	if not is_instance_valid(ghost) or not kit.parts.has("bar"):return
+	var guide: Variant = game.get("manual_control_guidance")
+	if not is_instance_valid(guide) or guide.machine != self or guide.objective.get("command","") != CLEAR or clear():ghost.clear();return
+	var hand: Vector3 = RigKit.at(MODEL,"Hand").origin
+	ghost.show_node(kit.parts.bar.grip,"bar",rig.global_transform*Transform3D(Basis.IDENTITY,Vector3(0,RISE,0)+hand+_aside(swing if lift < 1.0 else 1.0)))
+	RigTarget.show_ready(ghost.material,false)
 
 func action_error(action: String) -> String:
 	if game.paused:return "Resume before working the clamps."
@@ -255,6 +314,7 @@ func kit_error(id: String, direction: int) -> String:
 	if not fitted:return "Fit the core's inserts first."
 	if id != "bar" and direction == 0 and _running():return ""
 	if _crane_over():return CRANE_FIRST
+	if not core_here() and clear():return CORE_FIRST
 	match id:
 		"bar":
 			if lift < 1.0:return RAISE_FIRST
@@ -308,14 +368,15 @@ func kit_sweep_exclusions(_id: String) -> Array[RID]:
 # ---------------------------------------------------------------------- save
 func capture() -> Dictionary:return {"version":1,"lift":lift,"swing":swing}
 
-func validate(data: Variant, _candidate: AssemblyModel = null, world: Dictionary = {}) -> Array[String]:
+func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary = {}) -> Array[String]:
 	if not Codec.same_keys(data,capture().keys()) or data.version != 1:return ["Invalid lid clamp state."]
 	for key in ["lift","swing"]:
 		if not Codec.number(data[key],1) or data[key] < 0:return ["Invalid lid clamp travel."]
 	if data.lift < 1 and data.swing > 0:return ["Lid clamps are down beside the core."]
 	if world.has("equipment"):
+		var model: AssemblyModel = game.model if candidate == null else candidate
 		var parked: bool = data.lift == 1 and data.swing == 1
-		if world.equipment.module_supports.template != CORE and not parked:return ["Lid clamps need the core's inserts."]
+		if not parked and (world.equipment.module_supports.template != CORE or model.support_occupant("bulky_fixture") != CORE):return ["Lid clamps need the power core on its rig."]
 	return []
 
 func apply(data: Dictionary) -> void:

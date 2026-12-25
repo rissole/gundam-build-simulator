@@ -207,7 +207,7 @@ func manual_commands() -> Array:
 	if spec is Dictionary and spec.has("templates"):result.append_array(template_commands(spec.templates.keys()))
 	return result
 func command_label(action: String, _task: String="") -> String:
-	if action.begins_with("template:"):return "Fit "+template_label(action.get_slice(":",1))+" contact inserts"
+	if action.begins_with("template:"):return "Press INSERT to fit the "+template_label(action.get_slice(":",1))+" supports"
 	if action.begins_with("lock:"):return "push it in"
 	match action:
 		"insert_pins":return "Insert both lock pins"
@@ -394,6 +394,9 @@ func action_error(action: String) -> String:
 		if moving or height!=0 or not game.model.support_occupant("bulky_fixture").is_empty():return "Empty, lower and stop the heavy module rig before exchanging inserts."
 		var crane=game.equipment.get_equipment("service_crane")
 		if crane.attached_count()>0 or not crane.motion.is_empty():return "Park the empty crane before exchanging inserts."
+		var clamps=game.equipment.get_equipment("core_clamps") if selected=="core" and template!=selected else null
+		var place: String=clamps.place_error() if clamps!=null else ""
+		if not place.is_empty():return place
 		return game.hands.error(equipment_id)
 	if action=="stop":return ""  # a stop with nothing moving does nothing
 	if action.begins_with("lock:"):

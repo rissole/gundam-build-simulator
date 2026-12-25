@@ -95,10 +95,11 @@ def extend(trial, chest, layout, diagram):
         objectives=[operate(rig, "template:core")] + crane_to("core_store") + park()),
         dict(title="Deliver and guide the core", view="components", slots=["core"],
         goal="Crane the core into the chest's rear dock.",
-        objectives=crane_to("core") + [operate(guide, "next:capture"),
+        # Hidden unless the clamps were left over the core: then they come first.
+        objectives=[dict(operate("core_clamps", "clear"), hide_when_met=True)] + crane_to("core") + [operate(guide, "next:capture"),
             dict(op="detach", machine=crane, point="core_front"),
             dict(op="seat", slot="core", via=dict(machine=guide, command="next:seat"))],
-        note=dict(at=7, text="Use an exit-side rope from the right lift's ROPE ACCESS stop."),
+        note=dict(at=8, text="Use an exit-side rope from the right lift's ROPE ACCESS stop."),
         diagram_views=[diagram("Core and captured guides", context, dock, offsets={uid: [0, .65, 0] for uid in context})]),
         dict(title="Retain and connect the core", view="components", slots=[],
         goal="Bolt the core in and connect it.",

@@ -330,12 +330,30 @@ func _update_ghost() -> void:
 	var loaded: bool = crane.attached_count() > 0
 	# Green: lowering here will act. On the way to the seat it is the cyan
 	# "move here" target again, so holding C on is clearly still needed.
-	var ready := (in_landing_zone() and not seating()) if loaded else in_pickup_zone()
+	var ready: bool = (in_landing_zone() and not seating()) if loaded else in_pickup_zone()
+	if not ready:_asked_tick = -ASK_TICKS
+	elif phase == "fly":ready = _capture_error().is_empty()
 	if ready != ghost_ready:
 		ghost_ready = ready
 		RigTarget.show_ready(ghost_material,ready);RigTarget.show_ready(load_ghost.material,ready)
 	if loaded and crane.assembly_payload:load_ghost.show_target(crane.uid,target_load())
 	else:load_ghost.clear()
+
+## Why holding C in the zone would be refused, asked a few times a second: it
+## can take a machine's own sweep.
+const ASK_TICKS := 10
+var _asked_tick := -ASK_TICKS
+var _asked := ""
+func _capture_error() -> String:
+	var tick := Engine.get_physics_frames()
+	if tick-_asked_tick >= ASK_TICKS:
+		_asked_tick = tick
+		_asked = _landing_error() if crane._crane_owned() else _pickup_error()
+	return _asked
+
+func _landing_error() -> String:
+	var error: String = crane._receiver_error()
+	return error if not error.is_empty() else crane._placement_error()
 
 ## Copy the platform, hook and spreader meshes once per route and spreader size.
 func _build_ghost() -> void:
@@ -666,6 +684,9 @@ func physics(delta: float) -> void:
 	if controls_ui.is_open:controls_ui.physics(delta)
 	elif phase == "fly" and not velocity.is_zero_approx():drive(Vector3.ZERO,delta)
 	elif not held_motion.is_empty():crane.moving = false
+	# A refusal on the platform's panel lights the control it names, as a prompt's does.
+	var guide: Variant = game.get("manual_control_guidance")
+	if controls_ui.is_open and not blocked_reason.is_empty() and is_instance_valid(guide):guide.heed(blocked_reason)
 	_pose()
 
 ## Held input from the platform controls: x/z in the world, y up/down, each -1..1.
@@ -783,8 +804,7 @@ func _try_capture() -> bool:
 	if r.is_empty():return false
 	if crane._crane_owned():
 		if not in_landing_zone():return false
-		var error: String = crane._receiver_error()
-		if error.is_empty():error = crane._placement_error()
+		var error := _landing_error()
 		if not error.is_empty():blocked_reason = error;velocity = Vector3.ZERO;return true
 		glide_from = load_frame;glide_to = crane.route[crane.route.size()-3]
 		weight = 0;phase = "approach";velocity = Vector3.ZERO

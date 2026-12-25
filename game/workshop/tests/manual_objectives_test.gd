@@ -226,7 +226,7 @@ func run() -> void:
 	var bring := page_named(definitions.pelvis.manual,"Bring the chest to the heavy module rig")
 	var bring_fit := Objectives.text(game,"pelvis",bring.objectives[0])
 	var bring_move := Objectives.text(game,"pelvis",bring.objectives[1])
-	expect(bring_fit == "Heavy module rig: Fit chest contact inserts","chest rig objective, got "+bring_fit)
+	expect(bring_fit == "Heavy module rig: Press INSERT to fit the chest supports","chest rig objective, got "+bring_fit)
 	expect(bring_move == "Crane console: Teleport to crane","chest pickup objective, got "+bring_move)
 	var guided := page_named(definitions.chest.manual,"Deliver and guide the core")
 	# The rider drives the core into its dock with held C; nobody unhooks by hand.
@@ -241,7 +241,7 @@ func run() -> void:
 	var bolt_page := {"objectives":[{"op":"operate","machine":"core_guide","command":"secure_bolts"}]}
 	var bolt_text := Objectives.text(game,"chest",bolt_page.objectives[0])
 	var bolt_state := Objectives.evaluate(game,"chest",bolt_page)
-	expect(bolt_text == "Core: Secure captive flange bolts" and bolt_state.counts[0] == "0/4","core bolts, got "+bolt_text+" "+str(bolt_state.counts))
+	expect(bolt_text == "Core: Fasten the four bolts" and bolt_state.counts[0] == "0/4","core bolts, got "+bolt_text+" "+str(bolt_state.counts))
 	var closed := page_named(definitions.chest.manual,"Close and latch the backpack")
 	# The hinge drives itself once the ridden pack is landed (user, 2026-12-19).
 	expect(closed.objectives.size() == 4 and str(closed.objectives[1].get("command","")) == "close" and not closed.objectives.any(func(o):return str(o.get("machine","")) == "service_crane"),"backpack closes on its own hinge drive, got "+str(closed.objectives.size()))
@@ -464,7 +464,7 @@ func run() -> void:
 	expect(release_line=="Left pauldron: Release elbow / wrist restraints","pauldron release, got "+release_line)
 	var head_rig := page_named(definitions.chest.manual,"Bring the head baseplate to the heavy module rig")
 	var insert_line := Objectives.text(game,"chest",head_rig.objectives[0])
-	expect(insert_line=="Heavy module rig: Fit head baseplate contact inserts","head inserts, got "+insert_line)
+	expect(insert_line=="Heavy module rig: Press INSERT to fit the head baseplate supports","head inserts, got "+insert_line)
 	var crown := page_named(definitions.chest.manual,"Decorative head crown: retain")
 	expect(not crown.objectives.any(func(o):return o.get("machine","")=="service_crane"),"crown retention follows the released crane, got "+str(crown.objectives))
 	var prose: Array[String] = []

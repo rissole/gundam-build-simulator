@@ -20428,6 +20428,12 @@
           "objectives": [
             {
               "op": "operate",
+              "machine": "core_clamps",
+              "command": "clear",
+              "hide_when_met": true
+            },
+            {
+              "op": "operate",
               "machine": "service_crane",
               "command": "ride_call",
               "task": "core",

@@ -78,12 +78,10 @@ func insert() -> void:
 	driver.stage_aim("in front of INSERT",insert_entry().point,Vector3(-1.05,.05,12.0));await frames(4)
 	driver.tap(KEY_E);await frames(6)
 	expect(supports.template=="core","E fits them")
-	await reloaded()
 
-## Saved with the clamps left part-way, the workshop loads as it was and still lights the page.
+## Saved with the clamps left part-way over the core, the workshop loads as it was and still lights them.
 func reloaded() -> void:
 	sampling=false
-	lid.swing=.4;lid._pose();await frames(4)
 	game.save.path=PATH
 	var error: String=game.save.save_now()
 	expect(error.is_empty(),"the clamps save part-way: "+error)
@@ -94,17 +92,33 @@ func reloaded() -> void:
 	await frames(4)
 	var cue=loaded.manual_control_guidance;cue.refresh()
 	expect(is_instance_valid(cue.machine) and not cue.machine.manual_control_entries(cue.objective).is_empty(),"after loading, the page's control is still lit: "+str(cue.objective.get("command","")))
+	expect(cue.machine==loaded.equipment.get_equipment("core_clamps"),"and that is the clamps")
 	loaded.get_parent().free();DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
-	lid.swing=1.0;lid._pose();await frames(4);sampling=true
+	sampling=true
 
-## The clamps left over the rig: the crane's refusal lights what to work.
+## The clamps left over the core on its rig: the page cues them before the crane.
+## A rider who goes anyway sees no green, and held C is refused with what to work lit.
 func clamps_in_the_way() -> void:
-	lid.swing=.4;lid._pose()
-	expect(crane._ready_error("core")==lid.ASIDE_FIRST,"left over the core the clamps hold the crane")
-	expect(lid.refusal_controls(crane._ready_error("core")).size()==1,"and that refusal lights their grip")
-	lid.swing=1.0;lid.lift=.5;lid._pose()
-	expect(lid.refusal_controls(crane._ready_error("core")).size()==1,"down, it lights Up")
-	lid.lift=1.0;lid._pose();await frames(2)
+	var cue=game.manual_control_guidance
+	for at in [[.5,0.0,"kit:up"],[1.0,.4,"kit:bar"]]:
+		lid.lift=at[0];lid.swing=at[1];lid._pose()
+		driver.stage_pose("by the lid clamps",lid.STAND);driver.look(lid.kit.grip_point(str(at[2]).trim_prefix("kit:")));await frames(6)
+		var cued: Array=cue.machine.manual_control_entries(cue.objective).map(func(entry):return entry.action) if is_instance_valid(cue.machine) else []
+		expect(cue.machine==lid and cued==[at[2]] and lid.ghost.visible,"the page asks for the clamps, by %s: %s"%[at[2],cued])
+	await reloaded()
+	expect((await teleport_to_crane()).is_empty(),"the console still takes a rider up")
+	await board();ride.request("operate")
+	ride.hook=ride._pickup_beam().origin+Vector3.UP*.4;ride._pose();ride.velocity=Vector3.ZERO
+	await board();await frames(4)
+	expect(ride.in_pickup_zone() and ride.ghost.visible and not ride.ghost_ready,"over the clamped core the target isn't green")
+	await hold_key(KEY_C,func():return not ride.blocked_reason.is_empty(),60)
+	game.scripted_controls[KEY_C]=true;await frames(3)
+	expect(ride.blocked_reason==lid.ASIDE_FIRST and not ride.docked(),"held C is refused: "+ride.blocked_reason)
+	expect(cue.lit_reason==lid.ASIDE_FIRST and cue.lit_left>0.0 and (cue.marked==lid._entry("kit:bar")[0].node or cue.visible_controls.has(lid._entry("kit:bar")[0].node)),"and the clamps' grip is what lights: "+cue.lit_reason)
+	game.scripted_controls[KEY_C]=false
+	lid.swing=1.0;lid._pose();await board();await frames(14)
+	expect(ride.ghost_ready,"with the clamps aside it turns green")
+	ride.controls_ui.shut();await frames(2)
 
 ## The flights between are placed, not steered: only their ends are the page's.
 func fly_legs(legs: Array, _label: String) -> bool:

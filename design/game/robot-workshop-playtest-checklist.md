@@ -109,16 +109,20 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 The core's inserts now bring two lid clamps to the heavy module rig. Up and Down
 raise and press them; you swing them over the core and aside by the grip on the
-bar that joins them, walking it round. They come raised and aside, and no manual
-step needs them until the core's lid is built by hand. The crane lifts the core's
-rear with a yoke that slides into the rear ring from behind. INSERT glows on the
-pages that ask for it. Old saves don't load.
+bar that joins them, walking it round. They come raised and aside and stay there
+until the core stands on the rig. The manual asks for them only when they were left
+over the core and the crane waits: the button or the grip glows, with a ghost of
+the bar where it goes. The crane lifts the core's rear with a yoke that slides into
+the rear ring from behind. INSERT glows on the pages that ask for it, and refuses
+while a platform stands where the button post comes up. On every crane trip the
+target is green only when holding C will act, and a refusal lights the control it
+names. Old saves don't load.
 
 All items: **Load** "Core delivery" (`./play.command -- --stage=core`).
 
-- [ ] **Go to** Core delivery, STEP 1 OF 3, "Bring the core to the heavy module rig"; press INSERT, then go round to the two buttons by the rig. Hold E on the grip and walk it over the rig and back. **Judge:** does the bar feel like something heavy you haul round?
-- [ ] **Go to** the same place, with the clamps over the rig; press Down, then Up. **Judge:** is the press worth watching from there?
-- [ ] **Go to** the same place, right after pressing INSERT. **Judge:** can you find the grip and the two buttons without being told?
+- [ ] **Go to** Core delivery, STEP 1 OF 3, "Bring the core to the heavy module rig"; press INSERT and crane the core onto the rig, then go round to the two buttons beside it. Hold E on the grip and walk it over the core and back. **Judge:** does the bar feel like something heavy you haul round?
+- [ ] **Go to** the same place, with the clamps over the core; press Down, then Up. **Judge:** is the press worth watching from there?
+- [ ] **Go to** Core delivery, STEP 2 OF 3, with the clamps left over the core. **Judge:** do the glow and the ghost of the bar tell you what to do?
 - [ ] **Go to** Core delivery, STEP 2 OF 3, "Deliver and guide the core"; watch the rear of the core as the crane takes hold. **Judge:** does the yoke read as hooking the ring?
 
 New text, to object to in play:
@@ -127,6 +131,9 @@ New text, to object to in play:
 - "Press Up to raise the clamps first.", "Swing the clamps over the lid first.", "Swing the clamps aside first.", "Raise the crane off the power core first."
 - "Step back from the clamps.", "Move the mobile platform away from the clamps.", "Clear the parts away from the clamps.", "Stay by the clamps while they move.", "Press Up to raise the clamps.", "Swing the clamps with their bar."
 - At INSERT and the crane: "Bolt the chest to the waist first.", "Crane the power core into the chest first.", "Fasten the power core's four bolts first.", "Connect the power core first.", "Finish the power core first."
+- "Set the power core on the heavy module rig first.", "Move the mobile platform away from the heavy module rig first."
+- Manual, only while the clamps are in the way: "Lid clamps: Raise the clamps and swing them aside".
+- Reworded, old → new: "Fit chest contact inserts" → "Press INSERT to fit the chest supports" (every set); "Secure captive flange bolts" → "Fasten the four bolts"; "Connect rear interlock" → "Connect the rear plug"; "Core: Secure / Release captive flange bolt" → "Core: Fasten / Loosen bolt"; "Core: Isolate rear interlock" → "Core: Disconnect rear plug"; and six core guide refusals in the same words.
 
 ## Power core coils — 2026-12-25
 
