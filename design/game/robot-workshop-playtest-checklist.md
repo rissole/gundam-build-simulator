@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Crane teleporter — 2026-12-26](#crane-teleporter--2026-12-26): 4 open (the pad, rail and large button in place of the crane console; 2 questions; "console" is "teleporter" in 6 lines)
 - [Crane loads coming down — 2026-12-26](#crane-loads-coming-down--2026-12-26): 8 open (defects: the heavy module rig's jaws, a brace shoe, loads flown by hand through the leg rig, the arm rig's lifting points hidden, the chest and the head baseplate stopped at their ghosts' height; 2 to play: calf shells and lamps, thigh spar)
 - [Chest service plugs — 2026-12-25](#chest-service-plugs--2026-12-25): 1 open (both plugs moved to the hip's sides, where a rear rope reaches them; no new text)
 - [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
@@ -108,6 +109,32 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## Crane teleporter — 2026-12-26
+
+"do a combo of A and C. a pad you stand on, with a waist-high rail and large operation button" (user, 2026-12-25,
+[picture](workshop-look/paintings/crane-teleporter-final.jpg)). It stands where the crane console stood, 0.9 m nearer the gantry, with the
+crane's landing painted on the floor in front. Real keys and mouse are tested and pictures of the running game inspected; not played.
+
+- [ ] Load "Hip assembly delivery" (`./play.command -- --stage=pelvis`), go to HIP ASSEMBLY DELIVERY · STEP 1 OF 1, "Deliver the
+  prepared hip assembly", and step onto the pad. The button is at your waist, 50° below eye level: do you look down and find it without
+  being told?
+- [ ] Load "Left-foot frame" (`./play.command -- --stage=foot`) on load: walk toward the gantry until you see
+  the teleporter by its tower. Its lamps burn low and orange; the next step glows yellow and pulses. Do you ever take the teleporter for
+  the next step?
+- [ ] Same stage: from the pad the button is bright, and dark when something stands where the crane would land. Is that enough to tell
+  you it won't work before you press?
+- [ ] Same stage: does the painted landing in front of the pad say where the crane will come down?
+
+Changed text (old → new), object in play if any is wrong:
+
+- "Crane console" → "Crane teleporter": the prompt's name, and the manual's "Crane teleporter: Teleport to crane".
+- "Teleport to the crane at the crane console first." → "Teleport to the crane at the crane teleporter first."
+- "Move within reach of the crane console." → "Move within reach of the crane teleporter."
+- "Move to see the crane console." → "Move to see the crane teleporter."
+- "Move the ‹name› away from the crane console." → "Move the ‹name› away from the crane teleporter."
+- "Clear the space at the crane console." → "Clear the space at the crane teleporter."
+- Removed: the SERVICE CRANE sign and the live status board over it. No new text.
 
 ## Crane loads coming down — 2026-12-26
 
@@ -303,7 +330,7 @@ approved look, lighting and fidelity wise." To be settled before new parts and r
 - [ ] Floating signs.
 - [ ] Small item drawers.
 - [ ] A random set of PV parts along a wall. Moved in V4p, to judge in play: [Stray parts go home](#stray-parts-go-home--2026-12-25).
-- [ ] The crane console.
+- [ ] The crane console. Replaced by a teleporter, to judge in play: [Crane teleporter](#crane-teleporter--2026-12-26).
 - [ ] Workshop and gantry against the approved look: light and fidelity.
 
 ### The blue steel hall (V4a) — 2026-12-26

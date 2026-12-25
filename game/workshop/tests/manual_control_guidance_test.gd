@@ -134,7 +134,7 @@ func mappings(node: Node3D) -> void:
 	var captive=preload("res://scripts/captive_controls.gd").new();game.add_child(captive)
 	captive.specs={"left_hip_1":{},"right_hip_1":{}};captive.locked={"left_hip_1":false,"right_hip_1":true}
 	expect(captive.manual_control_actions({"command":"lock:left_hip_1"})==["left_hip_1"] and captive.manual_control_actions({"command":"lock:right_hip_1"}).is_empty(),"Cylinder mapping respects individual and mirrored lock state")
-	var crane=Crane.new();game.add_child(crane);crane.game=game;crane.equipment_id="service_crane";crane.console_node=node
+	var crane=Crane.new();game.add_child(crane);crane.game=game;crane.equipment_id="service_crane";crane.console_node=node;crane.console_hand=node
 	game.equipment.register(crane)
 	expect(selected(crane,"ride_call")==["ride:teleport"] and selected(crane,"up").is_empty(),"The console is cued to go to the crane; movement commands have no cue")
 	for action in ["pick:a","pick:b","attach:front","detach:c","detach:d"]:crane.entries.append(entry(crane,action,node))

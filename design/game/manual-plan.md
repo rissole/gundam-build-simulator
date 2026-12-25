@@ -289,8 +289,8 @@ is in the linked finding; visibility/reach and player acceptance remain separate
    the right arm onto the arm rig, and releasing the leg rig. Machines with the
    manual API: crane, foot rig, heavy module rig, leg rig, hip cylinder lock pins,
    core guide, backpack, shoulders, guided receivers.
-   - Rules learnt: commands a guided machine adds to the crane console are
-     "Crane console: <verb phrase>" (e.g. "Take backpack weight"); a parked, empty
+   - Rules learnt: commands a guided machine adds to the crane teleporter are
+     "Crane teleporter: <verb phrase>" (e.g. "Take backpack weight"); a parked, empty
      crane cannot return to an installed load, so a step that needs the crane again
      ends with `detach` and a note instead of parking; a single connector can be
      released with `detach` + `point`; an `operate` objective may list the slots its

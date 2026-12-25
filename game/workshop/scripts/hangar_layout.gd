@@ -80,7 +80,7 @@ func crane_contract(task: String = "") -> Dictionary:
 	if spec.get("payload","")=="assembly":
 		for id in blockout.pieces:
 			if id.begins_with(spec.load_uid+"_store_"):exclusions.append(blockout.pieces[id].body.get_rid())
-	return {"spec":spec,"source_pose":source_frame,"receiver_pose":receiver,"route":route,"excluded":exclusions,"console_position":AssemblyRuntime.vec(spec.console_position),"support":spec.support,"source_support":spec.source_support,"uid":spec.load_uid,"route_profile":layout().version}
+	return {"spec":spec,"source_pose":source_frame,"receiver_pose":receiver,"route":route,"excluded":exclusions,"console_position":AssemblyRuntime.vec(spec.console_position),"console_yaw":float(layout().workshop.crane.console_yaw),"support":spec.support,"source_support":spec.source_support,"uid":spec.load_uid,"route_profile":layout().version}
 
 func set_crane_anchor(point: Vector3) -> void:
 	if not is_instance_valid(crane_bridge):return

@@ -1,6 +1,6 @@
 extends "res://tests/kit/crane_ride_check.gd"
 ## Fetching the right arm from its store (chest page "Bring the right arm onto
-## the arm rig"), ridden end to end in its own stage: the crane console is the
+## the arm rig"), ridden end to end in its own stage: the crane teleporter is the
 ## only way to it. The deck hung outside the east wall there, so the ride was
 ## always refused at the wall (2026-12-26).
 
