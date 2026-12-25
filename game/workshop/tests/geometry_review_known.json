@@ -1,7 +1,4 @@
 {
   "about": "Findings of tools/geometry_review.py accepted for now: stage -> finding key -> reason. Only shrinks: a run that judges a listed finding and finds it gone fails until it is removed here, and tools/review_rules.py refuses a new entry or stage.",
-  "backpack": {
-    "reach|chest|backpack/strut_pin_1": "No floor reaches it: the player works it from the rear ropes (backpack_struts_input_test). Goes with this backpack when the tall boosters replace it.",
-    "reach|chest|backpack/strut_pin_2": "No floor reaches it: the player works it from the rear ropes (backpack_struts_input_test). Goes with this backpack when the tall boosters replace it."
-  }
+  "backpack": {}
 }
