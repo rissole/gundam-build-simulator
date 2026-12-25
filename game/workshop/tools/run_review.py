@@ -67,7 +67,7 @@ DEMO_FIRST, DEMO_END = "foot", "chest"
 MACHINE_STAGES = {"joint_restraints": ("left_leg_dock", "right_leg_dock")}
 CANARY = "foot"
 DEFINITIONS = {"assembly-definitions.json", "pitch-actuator-definitions.json", "leg-prototype-definitions.json",
-               "robot-definitions.json", "foot-build-definitions.json", "leg-armour.json", "leg-wiring.json", "knee-cylinders.json"}
+               "robot-definitions.json", "foot-build-definitions.json", "leg-armour.json", "leg-wiring.json", "knee-cylinders.json", "core-build.json"}
 
 
 def git(*args: str) -> str:
@@ -376,7 +376,8 @@ def run_regressions(names: list[str], log: Path) -> dict:
 # (a) Generated data stays byte-identical to its generator (README order).
 
 GENERATORS = ("author_foot_sources", "author_workshop_blockout", "author_pitch_actuator", "author_leg_prototype",
-              "author_foot_build", "author_hip_build", "author_orientation", "author_visual_models")
+              "author_foot_build", "author_hip_build", "author_orientation", "author_visual_models",
+              "author_core_build")
 
 
 def code_strings(path: Path) -> str:
@@ -607,7 +608,7 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
     fits = not machine and any(o.get("op") in ("fit", "seat") for o in objectives)
     stage = stages[0] if stages else ""
     if machines & RIG_MACHINES and stage == "left_leg_build":
-        return ROUTINE + "leg_rig_input_test  (every leg and foot rig control by desktop input)"
+        return ROUTINE + "leg_rig_input_test leg_rig_dock_input_test  (every leg and foot rig control by desktop input)"
     if machines & RIG_MACHINES and stage == "right_leg_build":
         return "leg_rig_input_right_test is a diagnostic (the user's request only); else by hand from --stage=right_leg_build"
     if not machine and "FA-100__001" in page.get("slots", []):

@@ -202,6 +202,7 @@ func _load_content() -> void:
 func _build_world_steps() -> Array:
 	return [["world",world.build],["foot",world.load_foot],
 		["leg sources",func():preload("res://scripts/leg_source_geometry.gd").add_sources(source,leg_content)],
+		["core sources",func():preload("res://scripts/core_parts.gd").add_sources(source,leg_content.get("core_sources",{}))],
 		["mirrored sources",func():
 			preload("res://scripts/mirrored_sources.gd").add(source,leg_content.get("mirror_sources",{}))
 			for record in leg_content.parts:
@@ -712,7 +713,10 @@ func deposit() -> void:
 	model.clear_pocket()
 
 func undo_build() -> void:
-	var owner: String = str(target.owner) if target.has("owner") and model.assemblies.has(str(target.owner)) else str(target.build) if target.has("build") and model.assemblies.has(str(target.build)) else hud.manual_id
+	# A control on a build, or on its stand, names it in "undoes" (coil_winder.gd, work_stands.gd).
+	var owner: String = hud.manual_id
+	for key in ["undoes","build","owner"]:
+		if model.assemblies.has(str(target.get(key,""))):owner = str(target[key])
 	var assisted: Dictionary = equipment.undo(owner)
 	# The undone part moving is the confirmation; a step nothing can undo is
 	# silent (user, 2026-12-23, S14: no status line on Z).

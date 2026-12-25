@@ -1,13 +1,14 @@
 extends "res://tests/kit/rig_input_section.gd"
 ## The leg cart's drive bar and the tower's dock button through the player's
 ## input, from the left leg's docking (leg_ride_dock_right_test: the right).
-## The player walks (and runs) up onto the step, is refused, rides the whole
-## lane to the bay with a stop, a step off and saves on the way, docks the leg
-## with held presses, lowers the empty tower and rides home. The left leg also
-## starts back down after Z. Supplied, besides what the stage lacks: the middles
-## of the long strokes (tilt, rise, the empty lowering, most of the ride home),
-## so each control is held at its start, its slow-down and its stop; the gantry
-## and the hip work between; the left leg's lowering and second seat after Z.
+## leg_ride_out_test: the player walks (and runs) up onto the step, is refused,
+## rides the whole lane to the bay with a stop, a step off and saves on the way,
+## and walks to the tower. Here, from the bay: docks the leg with held presses,
+## lowers the empty tower and rides home. The left leg also starts back down
+## after Z. Supplied, besides what the stage lacks: the middles of the long
+## strokes (tilt, rise, the empty lowering, most of the ride home), so each
+## control is held at its start, its slow-down and its stop; the gantry and the
+## hip work between; the left leg's lowering and second seat after Z.
 ## Mechanical evidence only.
 const Save = preload("res://scripts/workshop_save.gd")
 const Ride = preload("res://scripts/leg_rig_panel.gd").RIDE
@@ -284,13 +285,19 @@ func release_and_home() -> void:
 		var error: String=stages.index_to(rail,x)
 		expect(error.is_empty(),"the table takes the cart and its step to %.1f: %s"%[x,error])
 
-func run() -> void:
-	if not await begin(side()+"_leg_dock"):finish(tag());return
+## The table at this leg's hip lane, both walkways stowed, the foot clamp back.
+func at_lane() -> bool:
+	if not await begin(side()+"_leg_dock"):return false
 	var error: String=stages.tail_stroke(rail,"away")
 	if error.is_empty():error=stages.index_to(rail,rail.spec.lanes[side()])
 	if error.is_empty():error=stages.gallery_to(rail,"gallery_l" if side()=="left" else "gallery_r",0)
 	expect(error.is_empty(),"supplied: the foot clamp back, the table at the hip, the walkway stowed: "+error)
-	if await ride_out() and await dock_leg():
+	return error.is_empty()
+
+func run() -> void:
+	if not await at_lane():finish(tag());return
+	await supply(rail,{"travel_z":float(rail.spec.bay_z)})
+	if await dock_leg():
 		if side()=="left":await take_off()
 		await release_and_home()
 	finish(tag())

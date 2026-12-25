@@ -58,8 +58,10 @@ func builds() -> void:
 	var game: Dictionary = Content.load_workshop()
 	var data: Dictionary = {"version":1,"parts":core.parts.duplicate(),"assemblies":core.assemblies}
 	expect(core.shared_kinds.all(func(kind):return game.data.parts.has(kind)),"the shared screws and washer are the game's own")
+	# The coils, leads and cap are built (core-build.json); nothing else is yet.
+	var playable: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/power-core/core-build.json"))
 	# They stand on the hall's shelves (core_storage_test), so the game has each kind and piece, once, as the core's.
-	expect(core.parts.keys().all(func(kind):return game.data.parts[kind].title == core.parts[kind].title) and core.assemblies.keys().all(func(id):return not game.data.assemblies.has(id)),"no kind or definition clashes with the game's")
+	expect(core.parts.keys().all(func(kind):return game.data.parts[kind].title == core.parts[kind].title) and core.assemblies.keys().all(func(id):return playable.assemblies.has(id) or not game.data.assemblies.has(id)),"no kind or definition clashes with the game's")
 	var stock := {}
 	for part in game.scenario.parts:stock[part.instance_id] = stock.get(part.instance_id,[])+[part.kind]
 	expect(core.items.all(func(item):return stock.get(item.instance_id) == [item.kind] and not game.content.sources.has(item.instance_id)),"no piece clashes with the game's stock")

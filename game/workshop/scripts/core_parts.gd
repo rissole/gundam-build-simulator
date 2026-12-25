@@ -8,6 +8,10 @@ extends RefCounted
 const PARTS = "res://assets/power-core/core-parts.json"
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
+const Finish = preload("res://scripts/robot_kit_finish.gd")
+## A build's own source ids for a core-parts.json piece (core-build.json
+## "sources"): the wound inner layer, whose own id there is a reel's stock item.
+const ALIASES = {"PC-307__wound":"PC-307__001"}
 
 static var _data = null
 static var _models: Dictionary = {}
@@ -18,9 +22,12 @@ static func data() -> Dictionary:
 	if _data == null:_data = JSON.parse_string(FileAccess.get_file_as_string(PARTS))
 	return _data
 
+## A source's record in core-parts.json.
+static func source_record(uid: String) -> Dictionary:return data().sources[ALIASES.get(uid,uid)]
+
 ## A piece's finished pose in the core's frame.
 static func seat(uid: String) -> Transform3D:
-	var record: Dictionary = data().sources[uid]
+	var record: Dictionary = source_record(uid)
 	var q: Array = record.quaternion
 	var p: Array = record.position
 	return Transform3D(Basis(Quaternion(q[0],q[1],q[2],q[3])),Vector3(p[0],p[1],p[2]))
@@ -47,13 +54,13 @@ static func _collect(node: Node, pose: Transform3D, into: Array) -> void:
 
 ## The finished meshes of a piece, in its own frame: one, or a winding's turns.
 static func pieces(uid: String) -> Array:
-	var record: Dictionary = data().sources[uid]
+	var record: Dictionary = source_record(uid)
 	return model(record.model)[record.node].pieces.map(func(piece):
 		return {"name":piece.name,"mesh":VisualModels.finished_mesh(piece.mesh,piece.offset)})
 
 ## The whole piece as one mesh: what the hand, the bench and the core draw.
 static func mesh(uid: String) -> Mesh:
-	var record: Dictionary = data().sources[uid]
+	var record: Dictionary = source_record(uid)
 	var key: String = record.model+"/"+record.node
 	if not _wholes.has(key):
 		var parts := pieces(uid)
@@ -73,6 +80,36 @@ static func load_sources() -> Dictionary:
 	var out := {}
 	for uid in data().sources:out[uid] = {"mesh":mesh(uid),"transform":seat(uid),"family":data().sources[uid].family}
 	return out
+
+## A full reel of copper strip, along Z: plain cylinders {material, radius, z0, z1}
+## (core-build.json), one surface for each.
+static func reel_mesh(discs: Array) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for disc in discs:
+		var cylinder := CylinderMesh.new()
+		cylinder.top_radius = disc.radius
+		cylinder.bottom_radius = disc.radius
+		cylinder.height = disc.z1-disc.z0
+		cylinder.radial_segments = 48
+		cylinder.rings = 0
+		var tool := SurfaceTool.new()
+		tool.append_from(cylinder,0,Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(0,0,(disc.z0+disc.z1)/2)))
+		tool.set_material(Finish.material(disc.material))
+		tool.commit(out)
+	return out
+
+## The playable pieces' sources (core-build.json "sources", `records`) into the
+## workshop's own, as LegSourceGeometry.add_sources does the leg's.
+static func add_sources(destination: Dictionary, records: Dictionary) -> void:
+	for uid in records:
+		var record: Dictionary = records[uid]
+		var made: Mesh = reel_mesh(record.reel) if record.has("reel") else mesh(uid)
+		var size: Vector3 = made.get_aabb().size
+		var q: Array = record.quaternion
+		var p: Array = record.position
+		destination[uid] = {"mesh":made,"family":record.family,
+			"transform":Transform3D(Basis(Quaternion(q[0],q[1],q[2],q[3])),Vector3(p[0],p[1],p[2])),
+			"small":maxf(size.x,maxf(size.y,size.z)) < LegSourceGeometry.SMALL_SIZE}
 
 ## The core's pieces as the workshop's sources, and what each kind's shelf shows.
 ## A record or shelf something else already fills stays.

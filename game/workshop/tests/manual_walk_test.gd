@@ -38,6 +38,15 @@ func sync_crane(crane: WalkMachine) -> void:
 	var attached := int(crane.state.get("attached",0))
 	for i in real.END_IDS.size():real.endpoints[real.END_IDS[i]] = {"state":"attached" if i < attached else "stowed","point":""}
 
+## The winder proves its pages from its own turns and locks, not from walked
+## state: leave them as a full hold or the last knob drag does (`supplied`).
+func work_winder(walker: WalkMachine, owner: String, objective: Dictionary) -> void:
+	var winder = walker.real
+	var layer := str(objective.get("completed_by",{}).get("winding",""))
+	var slots: Array = [winder.coils[owner][layer]] if not layer.is_empty() else winder.locked[owner].map(func(lock):return lock.knob)
+	for sid in slots:winder.supplied(owner,sid)
+	walker.state.merge(winder.manual_state(),true)
+
 func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	var op := str(objective.get("op",""))
 	for sid in Objectives._objective_slots(objective):fill(owner,str(sid))
@@ -50,6 +59,7 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	if not Objectives.MACHINE_OPS.has(op) and op != "seat":return
 	var walker: WalkMachine = game.equipment.get_equipment(machine_id)
 	walker.state.merge(walker.manual_effect(effect_objective),true)
+	if machine_id == "coil_winder":work_winder(walker,owner,effect_objective)
 	if walker != crane:return
 	sync_crane(crane)
 	# Lowering or landing a rigged load at its receiver sets it on that support.
@@ -82,6 +92,8 @@ func run() -> void:
 	machine(preload("res://scripts/backpack_hinge.gd"),"backpack_hinge")
 	machine(preload("res://scripts/hip_rig.gd"),"hip_rig").real.spec = game.leg_content.equipment.hip_rig
 	for side in ["left","right"]:machine(preload("res://scripts/shoulder_support.gd"),side+"_shoulder")
+	var winder := machine(preload("res://scripts/coil_winder.gd"),"coil_winder")
+	for build in game.model.assemblies:winder.real._read_definition(build,game.runtime.definition(build).get("slots",{}))
 	for id in game.leg_content.equipment.receivers:
 		machine(preload("res://scripts/staged_receiver.gd"),str(id)).real.spec = game.leg_content.equipment.receivers[id]
 	var progress = Progress.new(game)
