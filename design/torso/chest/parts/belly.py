@@ -126,7 +126,7 @@ page("ties", "Cross ties", "bolt", "bench", "Bolt both cross ties to the rails f
 tie = add("CH-967", "Cross tie", [slab(-1.01, 1.01, .145, .165, TZ[0], TZ[0]+.05)], "Joins the rails and carries everything else", "a screw into each channel", "lies across the rails", way=[(0, -.25, 0)], at=[(0, 0, 0), up(TZ[1]-TZ[0])], carry="two-hand", mat="frame", apart=(0, -.75, .1))
 bolt("H-08025@tie", at(.650, TZ[0]+.025, .165), N, .0265, .004, [], "Holds a tie to a rail", ats=[(0, 0, 0), up(TZ[1]-TZ[0])]).apart = (0, -.95, .1)
 tie.cut += [rod(at(s*.650, TZ[0]+.025, .1655), N, .03, .0044) for s in (1, -1)]; fixed.cut += [rod(at(.650, z+.025, .1655), N, .030, .0044) for z in TZ]
-page("straps", "Straps", "screw", "bench", "Screw on the straps first.", "Each slide grows an arm, one reaching past the other", waits=["ties"])
+page("straps", "Straps", "screw", "bench", "Screw the joining arms onto the slides first.", "Each slide grows an arm, one reaching past the other", waits=["ties"])
 cx = lambda k, z: w_(k)(z)-RIBC
 s2 = add("CH-968-A", "Bottom strap", [slab(.588, .715, .087, D0, 11.835, 11.975)], "Joins the bottom plate to the inner slide", "two sunk screws", "hand, then a screw", way=[(-.3, 0, 0)], mirror="x", mat="steel", apart=(.02, .02, -.62))
 s1 = add("CH-968-B", "Middle strap", [slab(.603, .885, .087, D0, 12.035, 12.175)], "Joins the middle plate to the middle slide, round the outside of the bottom plate", "two sunk screws", "hand, then a screw", way=[(.45, 0, 0)], mirror="x", mat="steel", apart=(.62, .0, -.3))
@@ -221,10 +221,18 @@ page("covers", "Side covers on", "push", "lift up", "Fit both side covers first.
 page("panel", "Panel on", "quarter turn", "lift up", "Fit the under-chest panel first.", "Pegs go in, quarter turn, quarter turn; the chest front has a chin", waits=["jaw", "pan", "covers"], kind="carry", extra=25)
 for n, w in (("bottom", "panel"), ("middle", "hbottom"), ("top", "hmiddle")):
     page("h"+n, f"Hang the {n} plate", {"bottom": "hang", "middle": "push", "top": "hang"}[n], "lift up", f"Fit the {n} belly plate first.", "On, down, click. All three feet are level" if n == "top" else "On, down, click", waits=[w, "p"+n]+(["bar", "covers"] if n == "bottom" else []), kind="carry", extra=20)
-page("down", "Pull the belly down", "pull", "at the waist", "Tighten all four waist bolts first.", "Clack: the catch lets go. Clack: the middle plate comes along. Clack: home and locked", waits=["htop"], kind="move", extra=10)
+page("down", "Pull the belly down", "pull", "at the waist", "Pull the belly plates down first.", "Clack: the catch lets go. Clack: the middle plate comes along. Clack: home and locked", waits=["htop"], kind="move", extra=10)
 
 FIT = [("CH-954@middle", "CH-951-A", "pressed in"), ("CH-979-A", "CH-966", "the hump gives"), ("CH-977-F", "CH-978-E", "split nose squeezed by rubber"), ("CH-978-E", "CH-978-F", "split nose"), ("CH-970-C", "CH-970-B", "wound on the drum"), ("CH-977-F@hook", "CH-977-E", "rubber"), ("CH-977-F@hook", "CH-977-D", "pressed in"), ("CH-977-D", "CH-977-E", "bench only: the peg passes through a clear hole, checked when the panel goes on")]+[("CH-979-A", "CH-966@2", "the hump gives")]
 NUM = (951, 979); ROOM = (-2.03, 2.03, -.81, 2.01, 11.44, 13.26)
+kit.ways(P, {'H-06016@s2': 'from the front, while the plates still lie on their own part of the bench', 'H-06016@s1': 'from the front, while the plates still lie on their own part of the bench', 'H-12050@hook': [(0, 0.094, -0.035)]})
+def after(a, b):                                               # G holds the pages in order: put page a after page b
+    p = next(g for g in G if g.id == a); G.remove(p); G.insert(next(i for i, g in enumerate(G) if g.id == b)+1, p)
+for g in G:
+    if g.id == "hook": g.waits = ["ties"]
+    if g.id == "parms": g.waits = ["hook", "cpins"]
+after("hook", "lift")
+FIT = [*FIT, ("CH-977-C", "CH-977-B", "tongues pressed into tight notches")]
 SUB = Sub("belly", "Belly, under-chest panel and side covers", NUM, ROOM, G, P, fits=FIT, view=(35, 16))
 
 # --- the hanging, the pull and the neighbours -----------------------------------------------------------------------------------------------------------

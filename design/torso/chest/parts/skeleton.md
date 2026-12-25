@@ -27,7 +27,7 @@ You stand on the chest's own deck, level with the floor, unless the page says ot
 | 5 | Rear forks | Crane | Two forks; a cross pin each | The crane, then the knee's spigot | Taller than you, an open step at the back |
 | 6 | Spine foot | Bolts | One hollow block across the header's joint | The trough round it | The gap closes |
 | 7 | Shoulder beam (floor stands) | Slide | Channel, end blocks with long pins, webs, neck pad | Snug fits | A long open box fills up |
-| 8 | Spine column | Bolts | Two rungs; the head, in from behind and up into place; two sides | One hand until the first screw | A ladder with two tongues |
+| 8 | Spine column | Bolts | The right side; two rungs and the head, screwed onto it; then the left side | One hand until the first screw | A ladder with two tongues |
 | 9 | The beam comes over | Crane | The beam, straight down | Forks and column take it | 3.4 m of steel lands round you |
 | 10 | Wedges | Mallet | Two, through the tongues, from behind | Friction | The last gap closes |
 | 11 | Rib caps | Bolts | Two caps; M20 through strap, beam and cap | Their weight | The rear half stands by itself |

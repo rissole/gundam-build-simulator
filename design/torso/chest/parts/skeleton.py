@@ -75,11 +75,22 @@ add("CH-211", "Spine foot", "foot", [box(-.25, .25, -1.075, -.845, 12.73, 12.95)
 bolt("splice", "foot", [(x, -1.10, z) for x, z in SF], Y, 16, 50, "clamps a header half to the spine foot", True)
 bolt("splice2", "foot", [(x, -.82, z) for x, z in SF], neg(Y), 16, 50, "the same from in front", True)
 CS = [(.25, y, z) for z in (13.02, 14.11) for y in (-1.045, -.875)]+[(.25, -.96, z) for z in (13.435, 13.815)]
-add("CH-213", "Column rung", "column", [box(-.225, .225, -1.075, -.845, 13.42, 13.45)], "keeps the sides apart and guides the cables through its ring", "one screw through each side", "one hand, until its first screw", way=[(0, 0, .2)], cut=[rod((0, -.96, 13.41), Z, .05, .06), *[bore((s*.225, -.96, 13.435), (-s, 0, 0), .06, 16) for s in (1, -1)], *[bore((0, y, 13.435), d, .05, 10) for y, d in ((-1.075, Y), (-.845, neg(Y)))]], at=[(0, 0, 0), (0, 0, .38)], mat="dark", apart=(0, -.35, 0))
-add("CH-214", "Column head", "column", [box(-.225, .225, -1.075, -.845, 14.04, 14.18)]+[box(*sorted((s*.11, s*.19)), -1.00, -.88, 14.18, 14.32) for s in (1, -1)], "carries the shoulder beam; its two tongues go up into it", "four screws through the sides", "the two sides round it", way=[(0, -.35, -.20), (0, 0, -.20)],
+def halves():
+    """The spine goes up one side at a time: right side, rungs, head and their screws, then the left side and its screws."""
+    side, screw_ = [next(p for p in P if p.pn == k) for k in ("CH-212", "H-16050@column")]; new = []
+    for p in (side, screw_):
+        q = copy.copy(p); q.pn += "l" if "@" in p.pn else "@l"; k = len(p.placed)//2; mine = [r for r in p.placed if r.flip[0] < 0]; p.placed = [r for r in p.placed if r.flip[0] > 0]
+        for r in mine: r.piece, r.key = q, q.pn
+        q.placed = mine; q.label = False; new.append(q)
+    side.holds = "the spine foot, and its first screw"; between = [p for p in P if p.pn in ("CH-213", "CH-214")]
+    for p in (side, screw_, *between): P.remove(p)
+    P.extend([side, *between, screw_, *new])
+add("CH-213", "Column rung", "column", [box(-.225, .225, -1.075, -.845, 13.42, 13.45)], "keeps the sides apart and guides the cables through its ring", "one screw through each side", "one hand, until its first screw into the right side", way=[(-.5, 0, 0)], cut=[rod((0, -.96, 13.41), Z, .05, .06), *[bore((s*.225, -.96, 13.435), (-s, 0, 0), .06, 16) for s in (1, -1)], *[bore((0, y, 13.435), d, .05, 10) for y, d in ((-1.075, Y), (-.845, neg(Y)))]], at=[(0, 0, 0), (0, 0, .38)], mat="dark", apart=(0, -.35, 0))
+add("CH-214", "Column head", "column", [box(-.225, .225, -1.075, -.845, 14.04, 14.18)]+[box(*sorted((s*.11, s*.19)), -1.00, -.88, 14.18, 14.32) for s in (1, -1)], "carries the shoulder beam; its two tongues go up into it", "four screws through the sides", "one hand, until its first screw into the right side", way=[(-.5, 0, -.20), (0, 0, -.20)],
     cut=[WIRE(14.03, 14.19), *[box(*sorted((s*.135, s*.165)), -1.01, -.87, 14.21, 14.256) for s in (1, -1)], *[bore((s*.225, y, 14.11), (-s, 0, 0), .06, 16) for s in (1, -1) for y in (-1.045, -.875)]], mat="dark", made="cast steel", apart=(0, -.35, .15))
 add("CH-212", "Column side", "column", [box(.225, .25, -1.10, -.82, 12.95, 14.18), box(.13, .25, -1.10, -1.075, 12.95, 14.18), box(.13, .25, -.845, -.82, 12.95, 14.18)], "one of the two uprights of the spine", "clasps the spine foot, the rungs and the column head; six screws", "the spine foot between them", way=[(.2, 0, 0)], cut=[bore(p, neg(X), .025, 16) for p in CS], mirror="x", carry="two-hand", apart=(.22, -.35, .0))
 bolt("column", "column", CS, neg(X), 16, 50, "clamps the sides to what stands between them", apart=.45)
+halves()
 # ---- 7 shoulder beam ----
 BP = [(x, z) for x in (.60, .88, 1.42) for z in (14.28, 14.52)]; ROOT = [(x, z) for x in (1.57, 1.66) for z in (14.27, 14.53)]; NB = [(s*x, -.90) for s in (1, -1) for x in (.16, .38)]; NS = [(s*.27, y) for s in (1, -1) for y in (-.97, -.86)]
 add("CH-221", "Beam channel", "beam", [box(-1.53, 1.53, -.68, -.65, 14.18, 14.62), box(-1.53, 1.53, -1.06, -.68, 14.59, 14.62), box(-1.53, 1.53, -1.06, -.68, 14.18, 14.21)], "the backbone between the shoulders, in one length so nothing is joined in the middle; open at the back until the works are in",
@@ -162,10 +173,10 @@ bolt("lid", "lids", LD, neg(Z), 10, 40, "holds a header lid"); P[-1].apart = (.3
 def flat(t0, t1): return bar(T(t0), T(t1), .12, .07, Y)
 def flush(t): p = T(t); return [bore((p[0], 1.05, p[2]), Y, .07, 24), cbore((p[0], 1.094, p[2]), neg(Y), 24, .03)]
 add("CH-281", "Lower tie bar", "tiebuild", [flat(-.05, 1.10), rod(T(1.10), U, .12, .018)], "lower half of a front tie; its stud has an ordinary thread", "screws into the turnbuckle", "the bench", cut=flush(0), mirror="x", apart=(.05, .45, -.15))
-add("CH-282", "Upper tie bar", "tiebuild", [flat(1.39, TOP+.05), rod(T(1.27), U, .12, .018)], "upper half; its stud has a left-hand thread, marked by a groove", "screws into the turnbuckle", "the bench", cut=flush(TOP), mirror="x", apart=(-.05, .45, .35))
-add("CH-283", "Turnbuckle", "tiebuild", [rod(T(1.13), U, .23, .035, .018)], "turning it pulls both bars together and squares the frame; a window shows both threads", "right-hand thread below, left-hand above", "the two studs", cut=[bar(T(1.19), T(1.30), .10, .022, Y)], mirror="x", mat="yellow", apart=(0, .45, .10))
 add("N-36", "M36 nut", "tiebuild", [rod(T(1.101), U, .027, .0275, .018, m=6)], "jams against the turnbuckle so it stays put", "M36 thread", "its thread", mirror="x", tool="torque wrench", mat="steel", carry="pocket", apart=(.03, .45, -.04))
+add("CH-283", "Turnbuckle", "tiebuild", [rod(T(1.13), U, .23, .035, .018)], "turning it pulls both bars together and squares the frame; a window shows both threads", "right-hand thread below, left-hand above", "the two studs", cut=[bar(T(1.19), T(1.30), .10, .022, Y)], mirror="x", mat="yellow", apart=(0, .45, .10))
 add("CH-284", "Left-hand lock nut", "tiebuild", [rod(T(1.361), U, .027, .0275, .018, m=6)], "the same at the upper end; a groove round it marks the left-hand thread", "M36 left-hand thread", "its thread", mirror="x", tool="torque wrench", mat="copper", carry="pocket", apart=(-.03, .45, .23))
+add("CH-282", "Upper tie bar", "tiebuild", [flat(1.39, TOP+.05), rod(T(1.27), U, .12, .018)], "upper half; its stud has a left-hand thread, marked by a groove", "screws into the turnbuckle", "the bench", cut=flush(TOP), mirror="x", apart=(-.05, .45, .35))
 bolt("tie", "ties", [(T(t)[0], 1.094, T(t)[2]) for t in (0, TOP)], neg(Y), 24, 100, "holds a tie's end, head sunk level with the tie", apart=.75)
 
 BOLT = "bolts"
@@ -177,7 +188,7 @@ PAGES = [
  Page("forks", "Rear forks", "crane", "lift down", "Pin the rear forks on first.", "The rear ribs are taller than you, each with an open step at the back."),
  Page("foot", "Spine foot", BOLT, "lift down", "Bolt the spine foot in first.", "One block closes the gap in the header. You can see through it, both ways and up."),
  Page("beam", "Shoulder beam", "slide", "floor", "Build the shoulder beam first.", "On two stands: a long open box, webs and solid ends going in one by one.", waits=[]),
- Page("column", "Spine column", BOLT, "lift down", "Bolt the spine column up first.", "A ladder grows from the header and ends in two tongues.", waits=["foot"]),
+ Page("column", "Spine column", BOLT, "lift down", "Bolt the spine column up first.", "The right side first, then rungs and head screwed onto it; the left side shuts the ladder. It ends in two tongues.", waits=["foot"]),
  Page("land", "The beam comes over", "crane", "lift down", "Lower the shoulder beam on first.", "3.4 m of beam comes down over you; three seats take it at once.", waits=["beam", "column", "forks"], kind="move", extra=70),
  Page("wedges", "Wedges", "mallet", "lift down", "Drive the two wedges in first.", "Through the beam's open back: each blow closes the last gap on the column."),
  Page("caps", "Rib caps", BOLT, "lift down", "Bolt the rib caps on first.", "The forks shut over the beam. The back half stands by itself."),
@@ -210,6 +221,7 @@ fixed.append(box(-.56, .56, -1.10, .72, 12.45, 12.47))
 R = (lambda n: [p for p in P if p.pn == n][0])
 for p in P:                                            # holes for the shoulder sockets' two locating pins, driven in from behind
     if p.pn in ("CH-222", "CH-227"): p.cut += [bore((1.615, -1.10, z), Y, .30, 40) for z in (14.34, 14.46)]
+kit.ways(P, {**{k: [tuple(.2*a for a in U)] for k in ("N-36", "CH-283", "CH-284", "CH-282")}, 'H-16050@rib': [(0, -0.1, 0)], 'H-12100@pad': [(0, 0, -0.15)], 'H-12040@lug': [(0, 0, -0.08)], 'CH-252': [(0, 0, -0.1)], 'H-16120@riser': [(0, 0, -0.15)]})
 SUB = Sub("skeleton", "Skeleton", (201, 299), (-1.72, 1.72, -1.48, 1.14, 12.44, 15.44), PAGES, P, fixed=fixed, view=(215, 22),
     moves=[("Beam lands", mine("beam"), lambda t: (0, 0, .5*(1-t)), later("land")), ("Bands on", mine("bands"), lambda t: (0, 0, .4*(1-t)), later("bandpins") | set(mine("bandpins"))), ("Rail on", mine("railbuild"), lambda t: (0, 0, .4*(1-t)), later("railland") | set(mine("railland")))])
 

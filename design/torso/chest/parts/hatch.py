@@ -170,11 +170,11 @@ PAGES = [G("hooks", "One shaft, five hubs", "slide and pin", "Pin the hooks, arm
     G("try-catch", "Try the catch", "pull", "Pull the handle and try the hooks first.", "Handle out: both hooks and the inside lever rise. Let go: clack", kind="test", extra=10),
     G("opener-in", "Opener into the frame", "torque wrench", "Bolt the opener into the frame first.", "The roller sits in its notch along the top edge", ["armour-bolts", "pinion"]),
     G("lamp", "Switch and lamp", "plug", "Fit the switch, lamp and wires first.", "Press the button: green", ["opener-in", "try-catch"]),
-    G("back", "Back plate", "bolts, all round", "Bolt on the back plate first.", "Only hooks, lever and button come through"),
+    G("back", "Back plate", "bolts, all round", "Bolt on the hatch's back plate first.", "Only hooks, lever and button come through"),
     G("seal", "Seal and red knob", "press", "Press in the seal and screw on the red knob first.", "A black line all round"),
     G("gear", "The fixed gear", "tap in", "Fit the hinge gear to the chest front first.", "A yellow gear that can't turn", [], where="lift down"),
     G("hang", "Hang the hatch", "crane", "Hang the hatch and push in both hinge pins first.", "Unhook: it stays level", ["seal", "gear"], where="lift down", extra=60),
-    G("shut", "Pull it shut", "pull down", "Pull the hatch shut first.", "It comes down slowly. Click, clack, green light", kind="test", where="lift down", extra=12)]
+    G("shut", "Pull it shut", "pull down", "Pull the hatch shut first.", "It comes down slowly. Click, clack. Its lamp stays dark until the chest has power", kind="test", where="lift down", extra=12)]
 order = [g.id for g in PAGES]; P.sort(key=lambda p: order.index(p.page))
 # --- the chest front as boxes: rim of the way in, lugs, strikers, its roller, the plates beside it and the top above --------------
 STR = [R((s*.30-.03, 1.670, -.0185), X1, .06, .008) for s in (1, -1)]; LEG = [B(*sorted((s*a, s*b)), 1.662, 1.704, -.0265, -.0105) for s in (1, -1) for a, b in ((.265, .2715), (.3285, .335))]

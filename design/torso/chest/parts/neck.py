@@ -27,9 +27,9 @@ screw("carrier", "nest", CR, neg(X), 12, 50, "holds the carrier", "x", apart=.55
 FS = [(.36, y, 15.315) for y in (-.10, .10)]; SC = lambda y, z: (.467, y, z)
 add("CH-354", "Top plate", "flange", [box(-.455, .455, -.925, .455, 15.315, 15.34)], "the box's lid; the flange sits on it", "screws through the side plates", "its weight on the webs", way=[(0, 0, .3)], carry="two-hand", apart=(0, 0, .28),
     cut=[rod((0, 0, 15.30), Z, .05, .2005), *[bore((s*.36, y, 15.315), Z, .03, 16) for s in (1, -1) for y in (-.10, .10)], *[bore((0, y, 15.315), Z, .03, 20) for y in (-.36, .36)], *[bore((s*.455, y, 15.3275), (-s, 0, 0), .04, 12) for s in (1, -1) for y in (-.60, .20)]])
+add("D-20060", "Dowel", "flange", [rod((0, .36, 15.315), Z, .06, .01)], "sets the flange square, so the head faces forward", "a tight fit in plate and flange", "its own tight fit", mirror="y", tool="mallet", mat="yellow", carry="pocket", apart=(0, 0, .38))
 add("CH-355", "Flange", "flange", [rod((0, 0, 15.34), Z, .06, .44, m=40)], "the seat the head stands on, with the four M24 threads for the head", "two dowels set its place; four screws from inside the box", "the dowels", way=[(0, 0, .3)], carry="two-hand", made="forged steel", apart=(0, 0, .50),
     cut=[rod((0, 0, 15.34), Z, .0601, .20, r2=.22), *[bore((a*.27, b*.27, 15.34), Z, .06, 24) for a in (1, -1) for b in (1, -1)], *[bore((s*.36, y, 15.34), Z, .036, 16) for s in (1, -1) for y in (-.10, .10)], *[bore((0, y, 15.34), Z, .035, 20) for y in (-.36, .36)], box(-.015, .015, -.24, -.19, 15.37, 15.41)])
-add("D-20060", "Dowel", "flange", [rod((0, .36, 15.315), Z, .06, .01)], "sets the flange square, so the head faces forward", "a tight fit in plate and flange", "its own tight fit", mirror="y", tool="mallet", mat="yellow", carry="pocket", apart=(0, 0, .38))
 screw("flange", "flangebolts", FS, Z, 16, 60, "pulls the flange down on the top plate", "x", apart=(0, 0, .12))
 add("CH-356", "Spoke", "spoke", [rod((0, 0, 14.915), Z, .085, .15, m=32), rod((0, 0, 15.00), Z, .34, .20, m=32), rod((0, 0, 15.34), Z, .06, .20, r2=.22, m=32), rod((0, 0, 15.40), Z, .18, .16, m=32)], "the neck itself: a cone that seats in the flange, and the round pilot the head slides down over; the cables run through it",
     "its cone in the flange; a ring nut pulls it down", "the cone", way=[(0, 0, .6)], cut=[rod((0, 0, 14.90), Z, .70, .06), box(-.015, .015, -.24, -.19, 15.37, 15.41), box(-.04, .04, .14, .17, 15.42, 15.59), *[bore((0, .14, z), neg(Y), .04, 8) for z in (15.46, 15.52)], box(-.0601, .0601, -.07, .07, 14.90, 14.9155)], carry="crane", made="forged steel", mat="steel", apart=(0, 0, 1.10))
@@ -91,6 +91,7 @@ PAGES = [
 beam = [box(-1.53, 1.53, -1.10, -.821, 14.18, 14.62), box(-1.53, 1.53, -.779, -.65, 14.18, 14.62), box(-1.53, 1.53, -.821, -.779, 14.18, 14.60)]
 def holed(b): return kit.Shape(b.lo, b.hi, lambda p, d=b.depth: min(d(p), *(-bore((x, y, 14.53), Z, .10, 24).depth(p) for x, y in NB)), b.faces)
 FIXED = [holed(beam[0]), *beam[1:], *[box(*sorted((s*1.04, s*1.41)), *y, 14.76, 14.90) for s in (1, -1) for y in ((.56, .74), (-.74, -.56))], box(-1.58, 1.58, .96, 1.12, 14.96, 15.12), box(-.98, .98, -.55, 1.0, 12.5, 14.85)]
+kit.ways(P, {'D-20060': [(0, 0, 0.1)], 'H-06020@tray': [(0, 0, 0.08)], 'OR-400': [(0, 0, -0.1)], 'CH-371': [(0, 0, -0.1)], 'H-10020@strapside': [(-0.08, 0, 0)], 'H-10020@strapfoot': [(0, 0, 0.08)]})
 SUB = Sub("neck", "Neck mount", (351, 399), (-.482, .482, -.98, .482, 14.56, 15.585), PAGES, P, fits=[("CH-372", "CH-356", "a rubber bush pressed into a groove"), ("OR-400", "CH-371", "a squeezed seal"), ("OR-400", "CH-363", "a squeezed seal"), ("OR-280", "CH-365", "a squeezed seal"), ("OR-280", "CH-373", "a squeezed seal")],
           fixed=FIXED, mount=[(0, 0, .6)], view=(215, 18))
 def pictures():

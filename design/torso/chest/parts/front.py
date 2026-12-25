@@ -165,7 +165,7 @@ for k, pn, name, page, group, z, apart in SKINS:
     for i, c in enumerate(CAMS[k]):
         n += 1; add(f"CH-918-A@{n}", "Cam", page, cam(c), "A quarter turn pulls the armour's lug tight on the frame", "Quarter turn", "Pushed through lug and frame", [tuple(-.10*v for v in c[2])], carry="pocket", mat="yellow", label=n == 1, apart=tuple(a*.55-.16*v for a, v in zip(apart, c[2])))
 add("CH-918-B", "Seam strap", "r11", [cell((.79, 1.24, 1.8, 2.4, 13.95, 14.05), deep(FACE[0], T), thin(FACE[0], T+.010))], "Bridges the seam from behind and keeps both face plates level", "Four screws into the armour, none through it", "By hand", [(0, -.3, 0)], [rod(onface(x, BELT+dz, T+.012), neg(fn), .025, .0042) for x, dz in STRAPS], mat="steel", apart=(0, .62, 0))
-p0 = onface(STRAPS[0][0], BELT+STRAPS[0][1], T+.010); add("H-08020", "Screw", "r11", screw(p0, neg(fn), .020, 8), "Holds the seam strap", "Thread in the armour", "Thread", [(0, -.2, 0)], at=[tuple(a-b for a, b in zip(onface(x, BELT+dz, T+.010), p0)) for x, dz in STRAPS], carry="pocket", tool="torque wrench", mat="steel", apart=(0, .48, 0))
+p0 = onface(STRAPS[0][0], BELT+STRAPS[0][1], T+.010); add("H-08020", "Screw", "r11", screw(p0, neg(fn), .020, 8), "Holds the seam strap", "Thread in the armour", "Thread", [tuple(.06*a for a in fn)], at=[tuple(a-b for a, b in zip(onface(x, BELT+dz, T+.010), p0)) for x, dz in STRAPS], carry="pocket", tool="torque wrench", mat="steel", apart=(0, .48, 0))
 add("CH-918-C", "Edge trim", "r12", [cell((1.9, 2.5, 1.12, 1.1345, 13.14, 14.76), side, thin(side, T))], "Soft edge between armour and frame", "Pressed on", "Its own grip", [(0, -.2, 0)], mat="rubber", made="rubber", apart=(.75, -.35, 0))
 
 # --- the tunnel, between the two halves ---
@@ -224,6 +224,9 @@ PAGES = [
  Page("m2", "Bolts behind the intakes", W, "lift down", "Tighten the bolts in both intakes first.", "Your arm goes in up to the shoulder", extra=10)]
 OWN = [p.pn for p in P if p.pn.startswith("CH-") and not 901 <= int(p.pn[3:6]) <= 919 and kit.short(p.pn) not in ("CH-195", "CH-199-A", "CH-199-B", "CH-199-C")]; assert not OWN, OWN
 NUM, ROOM = (195, 919), (-2.41, 2.41, .885, 2.36, 12.58, 15.34)
+for p in P:                                                    # up to 1.4 x 1.0 m: the stand's clamps hold a plate while its cams are turned
+    if kit.short(p.pn).split("-")[1] in ("908", "909", "910", "911", "912", "915", "916"): p.holds = "Two clamps of the stand, until its cams are turned"
+kit.ways(P, {'CH-906-J': 'springs over the edge of its hole, squeezed', 'CH-906-J@1': 'springs over the edge of its hole, squeezed'})
 SUB = Sub("front", "Chest front", NUM, ROOM, PAGES, P, fits=[("CH-906-H", b, "its free end still hangs loose when they go on; atrest() checks them in place") for b in ("CH-915-L", "CH-916-L", "CH-919-B")], view=(150, 18))
 def hung(sub, way, names, leave=()):
     """Move the finished thing along its way in against the real pieces of its neighbours, those of `names` that exist."""

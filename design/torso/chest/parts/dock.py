@@ -277,6 +277,7 @@ fits = [("CH-160", "CH-157", "pushed in"), ("CH-177", "R-12", "ring in its groov
 LATER = [(b, c) for b in ("CH-189", "CH-183", "H-10025@post", "CH-196") for c in ("CH-190", "CH-191", "CH-192", "CH-193", "CH-194")]
 fits += [(b, c, "the cable's end still hangs at the rear when the box goes on; motion() checks them at rest") for b, c in LATER]
 fits += [("CH-193-C", c, "its teeth bite through the rubber") for c in ("CH-193", "CH-193-F")]
+kit.ways(P, {'R-120': 'opened and slipped round the two cables, then along the sleeve', 'CH-195@coil': [(-0.08, 0, 0)]})
 SUB = Sub("dock", "Core dock and its power", (151, 199), (-1.70, 1.70, -1.16, .96, 11.10, 15.07), PAGES, P, fits=fits, fixed=WALLS, view=(215, 22))
 
 # --- what moves: the core in, the shutter round -----------------------------------------------------------------------------------------------

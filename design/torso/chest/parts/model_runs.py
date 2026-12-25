@@ -27,9 +27,9 @@ RUNS = [
  ("chest_belly", "Belly, panel and cover skins; catch, spring drum, hooks", "951-A 951-B 951-C 977-A 978-A 978-B 977-G 971 972 973-A 973-D 973-E 970-B 974-A 964"),
 ]
 FAMILY = [("Mirrored lefts", "The right one, mirrored", lambda k, n, q, every: k.endswith("-L") and k[:-1]+"R" in every),
-          ("Cables, straps, wires", "Swept along a line: section, line, ends", lambda k, n, q, every: re.search(r"length$|[Ss]trap$|belt$|[Ww]ires?$|^Pull strap|[Ll]ead", n)),
-          ("Springs", "Coil: wire, diameter, turns, ends", lambda k, n, q, every: re.search(r"[Ss]prings?$", n)),
-          ("Toothed", "Gears, pinions, racks: teeth, size, bore", lambda k, n, q, every: re.search(r"[Gg]ear|[Pp]inion|Rack|Tooth ring|sector", n)),
+          ("Cables, straps, wires", "Swept along a line: section, line, ends", lambda k, n, q, every: re.search(r" length$|^(Web|Leg|Lap|Shoulder|Pull|Battery) strap$|belt$|[Ww]ires?$|\b[Ll]ead$", n)),
+          ("Springs", "Coil: wire, diameter, turns, ends", lambda k, n, q, every: re.search(r"[Ss]prings?$", n) and k != "979-A"),
+          ("Toothed", "Gears, pinions, racks: teeth, size, bore", lambda k, n, q, every: re.search(r"[Gg]ear|[Pp]inion|Rack|Tooth ring|sector", n) and not re.search(r"key$|case$|hood$", n)),
           ("Round", "Turned: outline, bore, keyway, cross holes", lambda k, n, q, every: all(isinstance(f[0], str) for a in q.add for f in a.faces[:1])),
           ("Flat and straight", "Plates, bars, channels, strips: the solids and holes of the kit with a bevel", lambda k, n, q, every: True)]
 def sort():

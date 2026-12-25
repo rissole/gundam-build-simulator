@@ -41,7 +41,7 @@ def rod(o, d, n, r, r0=0, r2=None, m=20):
     if r0:
         x, y = ring(0, r0), ring(n, r0); fs += [("soft", [u[i], u[(i+1) % m], v[(i+1) % m], v[i]]) for u, v in ((a, x), (b, y), (x, y)) for i in range(m)]
     else: fs += [a, b]
-    return _hull(a+b, depth, fs)
+    out = _hull(a+b, depth, fs); out.rod = (tuple(o), d, n, r); return out
 def ball(c, r, r0=0, half=None, n=12):
     """Ball or shell; half=(nx,ny,nz) keeps only the half on that side of the centre."""
     h = _unit(half) if half else None
@@ -128,6 +128,17 @@ def _steps(way):
     for a, b in zip(way, way[1:]):
         n = max(1, min(30, math.ceil(math.dist(a, b)/.012)))
         for i in range(n): yield [p+(q-p)*i/n for p, q in zip(a, b)]
+        if b is way[-1]:                                       # the last 12 mm in 3 mm steps: small clips and lips are met just before home
+            m = math.dist(a, b)
+            for d in (.009, .006, .003):
+                if d < m/n: yield [q+(p-q)*d/m for p, q in zip(a, b)]
+def ways(pieces, table):
+    """Give pieces their way in by part number: offsets as in Piece, or in words why a straight one can't show it (a part that goes in turned)."""
+    for p in pieces:
+        w = table.get(p.pn)
+        if isinstance(w, str): p.turned = w
+        elif w: p.way = [tuple(o) for o in w]+[(0, 0, 0)]
+def laid(piece): return bool(getattr(piece, "turned", "")) or piece.ready.startswith("Lead") or piece.name.endswith(" length") or short(piece.pn).startswith("CH-199-")      # soft cables and their ends, made up in the hand: checked at rest only
 def seconds(piece): return {"pocket": 5, "hand": 9, "two-hand": 16, "crane": 55}[piece.carry]*len(piece.placed)
 def minutes(sub): return (sum(map(seconds, sub.pieces))+sum(6+p.extra for p in sub.pages))/60
 def check(sub, quiet=False):
@@ -149,12 +160,15 @@ def check(sub, quiet=False):
     every = [q for p in sub.pieces for q in p.placed]
     for q in every:
         if any(q.lo[i] < sub.room[2*i]-TOL or q.hi[i] > sub.room[2*i+1]+TOL for i in range(3)): bad.append(f"{q.key} {q.piece.name} leaves its room: {[round(v, 3) for v in q.lo+q.hi]}")
-    down, walls = [], [_Wall(w, f"neighbour {i+1}") for i, w in enumerate(sub.fixed)]; clash = set()
+    by = {p.id: p for p in sub.pages}; down, walls = [], [_Wall(w, f"neighbour {i+1}") for i, w in enumerate(sub.fixed)]; clash = set()
     for page in sub.pages:                                       # build it in order: each piece along its way in, then at rest
         for q in [q for p in sub.on(page) for q in p.placed]:
             way = [tuple(o[i]*q.flip[i] for i in range(3)) for o in q.piece.way]
+            off = not page.where.startswith("lift"); there = [b for b in down if not (off and by[b.piece.page].where != page.where)]      # what is built off the lift goes together clear of what already stands elsewhere; at rest it is checked against that too
+            near = [b for b in there if all(q.lo[i]-.001 < b.hi[i] and b.lo[i]-.001 < q.hi[i] for i in range(3))]
+            if len(way) == 1 and near and not laid(q.piece): bad.append(f"{q.key} {q.piece.name} has no way in, but goes against {near[0].key}")
             for o in [*_steps(way), (0, 0, 0)]:
-                for b in down+(walls if page.where != "bench" else []):
+                for b in (there if any(o) else down)+(walls if page.where != "bench" else []):
                     if frozenset((q.key, b.key)) in fits or (q.key, b.key) in clash: continue
                     v = meet(q, b, o, 250 if any(o) else 700)
                     if v: clash.add((q.key, b.key)); bad.append(f"{q.key} {q.piece.name} {'on its way in' if any(o) else 'in place'} cuts {v*1000:.0f} mm or more into {b.key}{' '+b.piece.name if hasattr(b, 'piece') else ''} at {[round(x, 3) for x in o]}")
@@ -163,7 +177,7 @@ def check(sub, quiet=False):
         for o in [*_steps([*map(tuple, sub.mount), (0, 0, 0)]), (0, 0, 0)]:
             for q in every:
                 for b in walls:
-                    if (q.key, b.key) in clash: continue
+                    if (q.key, b.key) in clash or frozenset((q.key, b.key)) in fits: continue
                     v = meet(q, b, o, 250)
                     if v: clash.add((q.key, b.key)); bad.append(f"{q.key} {q.piece.name} meets {b.key} by {v*1000:.0f} mm or more, {[round(x, 3) for x in o]} from its place")
     for mv in sub.moves:

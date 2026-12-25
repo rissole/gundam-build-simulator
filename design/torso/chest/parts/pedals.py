@@ -94,6 +94,7 @@ SEAT = box(-.29, .29, -.42, .44, 12.67, 14.45); STICKS = [box(*sorted((s*.32, s*
 FIXED = [FLOORBOX, SEAT, *STICKS, box(-.60, .60, .92, 1.0, 12.67, 13.00), box(.48, .60, .92, 1.0, 13.0, 14.40), box(-.60, -.48, .92, 1.0, 13.0, 14.40), box(-.6, .6, .92, 1.0, 14.40, 14.55)]
 FITS = [("CH-788", "CH-771", "gears"), ("OR-020", "CH-789", "squeezed seal"), ("OR-008", "CH-790", "squeezed seal"), ("CH-791", "OR-020", "squeezed seal"), ("OR-008", "CH-792", "squeezed seal")]
 next(p for p in P if p.pn == "CH-781").cut.append(kit.box(-.021, .021, .50, .542, 12.60, 12.80))     # the floor socket stands in this notch
+kit.ways(P, {'CH-781': [(0, 0, -0.1)], 'CH-786': [(0, 0, 0.1)], 'CH-787': [(-0.06, 0, 0)], 'CH-787@2': [(0.06, 0, 0)], 'CH-788': "pressed on the pedal's hub before the pedal goes between its brackets"})
 SUB = Sub("pedals", "Pedals (both)", (771, 799), (-.29, .29, .52, .90, 12.65, 13.02), PAGES, P, fits=FITS, fixed=FIXED, mount=[], view=(-150, 30))
 every = [q for p in P for q in p.placed]; C0 = (at(0, PY, 0)[1], at(0, 0, PZ)[2])
 TURNS, SLIDES = {"CH-786", "CH-787", "CH-787@2", "CH-788", "CH-796"}, {"CH-790", "CH-791", "OR-020", "CH-794", "N-08", "D-08030"}

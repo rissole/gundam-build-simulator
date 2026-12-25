@@ -254,6 +254,7 @@ import skeleton                                              # the real pieces t
 FIXED = [q for p in skeleton.P for q in p.placed if q.hi[0] > 1.05 and q.hi[2] > 13.2]
 of = lambda *pages: {p.pn for p in P if p.page in pages}; CUP, ROOT = of("rim", "petals", "crown"), of("tongue", "box", "boxbolts")
 LATE = of("locate", "bolt")
+kit.ways(P, {'N-10': 'spun on along its screw'})
 SUB = Sub("sockets", "Shoulder socket", (801, 849), (1.40, 2.99, -1.135, .73, 13.40, 14.865), PAGES, P, view=(35, 14), units=2, fixed=FIXED,
     fits=[("CH-825", "CH-811", "a rubber edge squeezed into the rim"), ("R-732", "CH-811", "a split spring ring: squeezed small to pass the rim's edge, then it springs out into the groove; `more` checks that it sits free there")],
     # the way in from the side, 0.8 m in two halves so the steps are 20 mm; the pins and bolts from behind aren't in yet

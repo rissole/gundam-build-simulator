@@ -260,6 +260,7 @@ SOCK = rod(cy(1.20), Y, .149, .026)
 FIXED = frontskin()+[box(1.36, 2.18, 1.12, 1.20, 13.4, 14.8), rod((1.55, 1.20, 13.85), Y, .024, .018), rod((1.60, 1.20, 14.30), Y, .024, .018), SOCK]
 for p in list(P):
     if p.pn.startswith("CH-859"): FITS += [(p.pn, f"neighbour {i}", "the nose springs in as it passes the skin's edge") for i in (1, 2, 3, 4)]
+FITS = [*FITS, *[(f"CH-859@{k}", "neighbour 2", "a sprung nose: the opening's edge pushes it back as the intake goes in, and it jumps out behind") for k in range(4)]]
 SUB = kit.Sub("intake", "Intake (one of two)", (851, 879), (1.359, 2.181, 1.349, 2.13, 13.499, 14.701), PAGES, P, fits=FITS, fixed=FIXED, mount=[(0, .75, 0)], view=(35, 20), units=2)
 def turning():
     every = [q for p in P for q in p.placed]; ok = {frozenset(f[:2]) for f in FITS if not f[2].startswith("turned aside")}; bad = set(); base = lambda q: q.key.split("@")[0]

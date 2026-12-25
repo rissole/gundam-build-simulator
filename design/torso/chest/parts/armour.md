@@ -41,7 +41,7 @@ Two halves and a tunnel, on three rolling stands. The tunnel can be built at any
 | Rail hooks | torque wrench | 2 hooks, 2 bronze shoes, 4 bolts | |
 | **Intake lead** | drop in, clip up | Sleeve, copper pin and plug, one on the other in the hook's hole; steel strip over them; lead, 2 clips, plug, rubber bung | The strip snaps shut. Same plug as in the dock |
 | Chin | slide | Slips under both webs; 2 cams | |
-| Lower side | quarter turn | Corner and side plate, held by hand; 4 cams | |
+| Lower side | quarter turn | Corner and side plate, held by the stand's clamps; 4 cams | |
 | Lower face | hang | Cheek strip; face plate drops onto its pin; 4 cams | Half of the intake's hole |
 | Upper side | quarter turn | 1 plate, 2 cams | |
 | Upper face | hang | Cheek strip, face plate, 4 cams | The hole is whole |
@@ -72,6 +72,7 @@ Two halves and a tunnel, on three rolling stands. The tunnel can be built at any
 | Beams | lay out | 2 neck beams, front beam, 2 rear bars, 4 port plates | A ladder with a gap for the neck |
 | Side beams | torque wrench | 2 beams, 16 screws | You can lift it by one corner |
 | Port rings | mallet | 4 steel rings | One for each lifting post |
+| Feet | screw in by hand | 4 round feet with a thread, up to the stop | The top will stand on the frame's lugs by itself, before its side bolts |
 | Side edges | torque wrench | 2 long skirts, 8 screws | |
 | Rubber, ring, spacers | lay in | 2 strips, clamp ring in halves, 4 spacers | |
 | Roof | lower over | 4 folded plates | Four plates become one roof |
@@ -99,13 +100,13 @@ The collar stays the approved eight-sided shape, so its segments are straight, n
 | --- | --- | --- | --- |
 | Frame | lay out | 3 posts, 4 ribs | A ladder with one bent side |
 | Frame screws | torque wrench | 7 | |
-| Hook arm | lift on, wrench | Arm, 2 bolts | The arm that carries it all |
-| Catch and crown | torque wrench | Bronze tooth, leaning plate, 4 bolts | |
 | Rubber | press on | Strip, 3 damping sheets | Knock: tock, not bong |
+| Hook arm | lift on, wrench | Arm, 2 bolts | The arm that carries it all |
+| Foot | screw in by hand | Arm with its own thread, rubber foot | It leans on the chest's leg |
+| Catch and crown | torque wrench | Bronze tooth, leaning plate, 4 bolts | |
 | Skins | lay on | 3 plates, held by the stand's clamps | |
 | Skin screws | torque wrench | 13, from inside | The joints close |
-| Foot | screw in by hand | Arm with its own thread, rubber foot | It leans on the chest's leg |
-| **Left plate**, 3 pages | | The same bars turned over, its own skins | A pair |
+| **Left plate**, 5 pages | wrench, press, wrench, by hand, wrench | The same bars turned over, its own skins | A pair |
 | Hook on the pair | crane | Two bronze teeth fall into the beam | |
 
 ## What stops a mistake
@@ -130,7 +131,7 @@ The **intake's sockets** (52 mm) and the **hatch's socket** (28 mm): sealed conn
 
 ## Checked
 
-Every piece's way in. The finished front, top and back plates move onto the real pieces of base, skeleton, neck and cage or sockets without touching. In place they are clear of dock, door, intake and hatch too.
+Every piece's way in, except the leads and their ends, which are laid by hand, and the two web clips, which spring into place: those are checked where they sit. Without its last bolts each finished part rests on its neighbour, and every screw has material round its tip. The finished front, top and back plates move onto the real pieces of base, skeleton, neck and cage or sockets without touching. In place they are clear of dock, door, intake and hatch too.
 The front also drops onto the dock's real front sockets: clear in place and 3 mm off, and the check fails when a socket stands 20 mm off. The intake presses in and the top comes down past the leads without touching.
 
 ## Not proven

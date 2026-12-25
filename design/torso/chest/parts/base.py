@@ -196,6 +196,7 @@ LAYER |= {"gauge": .10, "rails2": .12, "bearers": .30, "strips": .75, "stripbolt
 for p in P: p.apart = (p.apart[0], p.apart[1], p.apart[2]+LAYER.get(p.page, 0))
 LIFT = [box(*sorted((a*.72, a*1.0)), *sorted((b*.44, b*.72)), 11.20, 11.30) for a in (1, -1) for b in (1, -1)]+[box(*sorted((a*.881, a*.959)), *sorted((b*.191, b*.309)), 11.20, 11.42) for a in (1, -1) for b in (1, -1)]
 ROOM = (-1.36, 1.36, -1.12, 1.27, 11.29, 12.78)
+kit.ways(P, {'CH-117': "goes up into the rail's slot crosswise, then a quarter turn"})
 SUB = Sub("base", "Chest base", (101, 149), ROOM, PAGES, P, fits=[("CH-140", "CH-101", "squeezed rubber"), ("CH-140", "CH-133", "squeezed rubber")]+[("CH-139", n, "squeezed rubber") for n in ("CH-122", "CH-123", "CH-136", "CH-137", "CH-139")], fixed=LIFT, view=(40, 22))
 
 def keep_clear():

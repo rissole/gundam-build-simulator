@@ -11,7 +11,7 @@ Pieces and pages: [hatch.py](hatch.py), [hatch.csv](hatch.csv). Rules and room: 
 - **Opener.** A motor sits in the dark roller along the top edge. Three rounds of planet gears make it about 100 times slower and stronger. A clutch passes the turn to a pinion, which climbs round a fixed gear on the chest and takes the hatch with it.
 - **Clutch.** Bronze and steel plates squeezed by a spring. Pull hard and they slip, so you can shut the hatch by hand; and it can't slam, because they drag all the way down.
 - **Catch.** Two hooks on one shaft, held down by springs. Each hook has two teeth. The far tooth catches 40 mm early, so the hatch can't fly open; the near one holds it home. Pull the ochre handle and both let go. From inside, the red lever does the same.
-- **Lamp.** A button meets the sill when the hatch is home. A small green lamp in the lower recess lights.
+- **Lamp.** A button meets the sill when the hatch is home. A small green lamp in the lower recess lights, once the chest has power: on the bench from the test lead, and on the lift when the round gauge is pushed in again after the chest comes up.
 
 **Why gears and not a screw jack or a strut?** The hatch hangs straight down when shut and level when open, so a spring strong enough to hold it open would be far too strong to pull against when shut. A jack would stand in the way in, where the inner door swings. The roller was already part of the look, so the opener lives there. It also makes a build unlike the inner door, which has gas springs, racks and sliding bolts.
 
@@ -37,8 +37,8 @@ Every page's `tell` line is in hatch.py. Catch, opener and frame are three separ
 | Twelve wedges | mallet | wedge | Twelve wedges | A tap | Each blow shuts a joint |
 | Rubber sheet | lay on | glue spots | Sheet | Its weight | Knock: no ring |
 | Three armour plates | crane | | Three plates | Their weight | Suddenly it is a hatch |
-| Ochre recesses | press in | press | Two recesses | Their rims | The first colour |
 | Bolts from behind | torque wrench | bolt | Twelve M10 | Threads | Not one hole in the face |
+| Ochre recesses | press in | press | Two recesses | Their rims | The first colour |
 | **Works into the frame** | | | | | |
 | Catch into the frame | bolts, long wrench | bolt | Four M12 | The recess | Arms come up through slots |
 | Two bars | hold and screw | bolt | Two bars, two feet, four long screws | Your hand | One turns, one stays |
@@ -50,7 +50,7 @@ Every page's `tell` line is in hatch.py. Catch, opener and frame are three separ
 | **On the chest** | | | | | |
 | The fixed gear | tap in | press | Gear, two pins | The pins | A yellow gear that can't turn |
 | Hang the hatch | crane | pin, spring ring | Hatch (level), two hinge pins, rings, plug | The crane | Unhook: it stays level |
-| **Pull it shut** (test) | pull down | | | | Slowly down. Click, clack, green |
+| **Pull it shut** (test) | pull down | | | | Slowly down. Click, clack; the lamp stays dark until there is power |
 
 ## What stops a mistake
 

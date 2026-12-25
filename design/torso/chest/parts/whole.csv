@@ -580,15 +580,16 @@ Hatch,shut,Pull it shut,pull down,lift down,0,18
 "Belly, under-chest panel and side covers",straps,Straps,screw,bench,12,82
 "Belly, under-chest panel and side covers",studs,Top arms and studs,screw in,bench,16,94
 "Belly, under-chest panel and side covers",lift,Lift springs,press,bench,14,115
+"Belly, under-chest panel and side covers",hook,Floor hooks,bolt,bench,4,48
 "Belly, under-chest panel and side covers",catch,Catch bolts,drop in,bench,8,54
 "Belly, under-chest panel and side covers",shaft,Catch shaft,slide,bench,8,70
 "Belly, under-chest panel and side covers",cpins,Shaft pins,tap in,bench,7,51
-"Belly, under-chest panel and side covers",hook,Floor hooks,bolt,bench,4,48
 "Belly, under-chest panel and side covers",parms,Panel arms,screw,bench,10,64
 "Belly, under-chest panel and side covers",pull0,First pull,pull,bench,0,51
 Chest top,f1,Beams,lay out,stand,9,108
 Chest top,f2,Side beams,torque wrench,stand,18,118
 Chest top,f3,Port rings,mallet,stand,4,42
+Chest top,f6,Feet,screw in by hand,stand,4,26
 Chest top,f4,Side edges,torque wrench,stand,10,78
 Chest top,f5,"Rubber, ring, spacers",lay in,stand,8,68
 Chest top,r1,Roof,lower over,stand,4,70
@@ -611,6 +612,7 @@ Chest top,m2,Side bolts,torque wrench,lift down,8,46
 "Belly, under-chest panel and side covers",cribs,Cover ribs,screw in,bench,10,108
 "Belly, under-chest panel and side covers",cover,Cover sheets,screw,bench,20,150
 The chest,,Bring the chest up,pendant,lift,0,15
+The chest,,Try the intakes and the hatch,push,lift up,0,30
 "Belly, under-chest panel and side covers",hang,Hang the rails,crane,lift up,0,66
 "Belly, under-chest panel and side covers",jaw,Floor jaws,bolt,lift up,4,34
 "Belly, under-chest panel and side covers",chang,Cover hangers,quarter turn,lift up,16,146

@@ -28,14 +28,14 @@ Every page's `tell` line is in intake.py. The whole thing grows upwards from the
 | The other ends | push on | pin, bolt | Three bushes, upper rail | The vanes' pins | It looks like the intake already |
 | **Box** | | | | | |
 | A box round them | slide | groove | Four walls | A groove | The mouth gets a throat |
-| Spring catches | wind in | spring, thread | Nose, spring, cap, four times | Their holes | Press a nose: it jumps back |
 | Vane motor | bolts, long wrench | bolt | Bracket, motor, four screws | Your hand | A small motor in the corner |
 | One bar for all | pin | pin, split pin | The same arm again, link bar, four pins | Pin heads | Four arms on one bar |
 | **Work the vanes** (test) | push and pull | | | | All open and shut together |
 | Fan plate and filter runs | bolts, small wrench | bolt | Plate, two runs, four screws | Your hand | A round hole and two tracks |
-| Pull it together | nuts, torque wrench | rod and nut | Four rods, washers, nuts | Threads in the frame | The box goes stiff |
+| Spring catches | wind in | spring, thread | Nose, spring, cap, four times | Their holes | Press a nose: it jumps back |
 | Duct ring | bolts, all round | bolt | Ring, six screws | Its weight | A short round tunnel |
 | Rubber mounts | squeeze in | snap | Four rubbers | Their waists | Four black dots |
+| Pull it together | nuts, torque wrench | rod and nut | Four rods, washers, nuts | Threads in the frame | The box goes stiff |
 | **Fan motor** | | | | | |
 | Six coils | push on | tight fit | Iron core, six coils | The teeth | A copper flower |
 | Motor case | mallet | press | Case, bearing | The core | Copper disappears |
@@ -91,3 +91,4 @@ Every page's `tell` line is in intake.py. The whole thing grows upwards from the
 - The noses' spring force: firm enough to hold, light enough to pull. The snap itself is allowed for, not simulated.
 - Vanes shut leave gaps of 5 to 25 mm at their ends: a shutter, not a seal.
 - Air flow, magnet pull, how the plug lines up, strength.
+- **A little play:** the intake can move out 6 to 9 mm before its four noses catch; the rubber seal has to take that up.
