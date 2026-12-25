@@ -4,7 +4,7 @@ extends RefCounted
 const RigKit = preload("res://scripts/rig_kit.gd")
 const LINE := .10
 const BAND := .20
-const LIFT := .0035
+const LIFT := .005
 
 ## A machine's parking place, `half` its half size: a yellow border with a hazard
 ## band across both ends and an arrow beyond the end the machine's front faces (-Z).

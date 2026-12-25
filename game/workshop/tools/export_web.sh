@@ -16,4 +16,6 @@ fi
 mkdir -p "$root/builds/web"
 "$godot" --headless --path "$project" --editor --import
 "$godot" --headless --path "$project" --export-release Web "$root/builds/web/index.html"
+# web/shell.html's face: whichever font the screens' role file names.
+cp "$project/$(sed -n 's|.*path="res://\([^"]*\.ttf\)".*|\1|p' "$project/assets/fonts/screen.tres")" "$root/builds/web/screen-font.ttf"
 ls -lh "$root/builds/web"

@@ -55,6 +55,8 @@ jobs:
           mkdir -p builds/web
           ~/godot/godot --headless --path game/workshop --editor --import
           ~/godot/godot --headless --path game/workshop --export-release Web "$PWD/builds/web/index.html"
+          # web/shell.html's face: whichever font the screens' role file names.
+          cp "game/workshop/$(sed -n 's|.*path="res://\([^"]*\.ttf\)".*|\1|p' game/workshop/assets/fonts/screen.tres)" builds/web/screen-font.ttf
           touch builds/web/.nojekyll
           ls -lh builds/web
           test -s builds/web/index.pck && test -s builds/web/index.wasm

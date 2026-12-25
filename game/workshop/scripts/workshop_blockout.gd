@@ -32,9 +32,10 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 			shape.shape = box;body.add_child(shape);piece.body = body;piece.shape = shape
 		pieces[entry.id] = piece
 	_index_pieces()
-	# A bay's name is painted on its floor, read from the walkway beside it.
+	# A bay's name is painted on its floor, read from the walkway beside it, over
+	# the 4 mm its paint and pads lie proud.
 	for entry in spec.signs:
-		Lettering.stencil(self,entry.text,AssemblyRuntime.vec(entry.position),entry.capitals,Lettering.ON_PALE,Lettering.on_floor(entry.yaw),{"left":0,"center":1,"right":2}[entry.align]).name = "BayName"
+		Lettering.stencil(self,entry.text,AssemblyRuntime.vec(entry.position)+Vector3(0,.0045,0),entry.capitals,Lettering.ON_PALE,Lettering.on_floor(entry.yaw),{"left":0,"center":1,"right":2}[entry.align]).name = "BayName"
 	for id in spec.groups:
 		if not spec.groups[id].get("enabled",true):enable_group(id,false)
 	publish()

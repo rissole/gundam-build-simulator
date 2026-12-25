@@ -111,4 +111,4 @@ func _rack_plate(spec: Dictionary, frame: Transform3D) -> void:
 	var number := source.trim_prefix("R-")
 	var sided := number+("-R" if source.begins_with("R-") else "-L")
 	if game.model.definitions.parts.values().any(func(part):return part.family==sided):number = sided
-	Lettering.plate(self,number,Vector3(post.x,maxf(post.y-.14,post.y*.6),post.z+spec.get("rack_post",.22)/2),Vector2(.19,.075))
+	Lettering.plate(self,number,Vector3(post.x,post.y*.7,post.z+spec.get("rack_post",.22)/2),Vector2(.19,.075))

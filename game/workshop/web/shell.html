@@ -5,6 +5,14 @@
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>$GODOT_PROJECT_NAME</title>
 		<style>
+/* The screens' own face: the export copies the font named in
+   assets/fonts/screen.tres beside the page, so no system font is needed.
+   Colours are assets/screen-theme.tres's panel and text. */
+@font-face {
+	font-family: 'workshop-screen';
+	src: url('screen-font.ttf') format('truetype');
+}
+
 html, body, #canvas {
 	margin: 0;
 	padding: 0;
@@ -12,8 +20,8 @@ html, body, #canvas {
 }
 
 body {
-	color: #d5e2df;
-	background-color: #1a2129;
+	color: #f2f1ea;
+	background-color: #263238;
 	overflow: hidden;
 	touch-action: none;
 }
@@ -31,7 +39,7 @@ body {
 #loading {
 	position: absolute;
 	inset: 0;
-	background-color: #1a2129;
+	background-color: #263238;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -56,17 +64,16 @@ body {
 
 #loading-quote {
 	margin: 1.75rem 0 0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	font-family: 'workshop-screen', sans-serif;
 	font-size: 1.05rem;
-	font-style: italic;
-	color: #8a9a9b;
+	color: #aeb9bb;
 }
 
 #loading-notice {
 	display: none;
 	max-width: 32rem;
 	margin: 1.5rem 2rem 0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	font-family: 'workshop-screen', sans-serif;
 	line-height: 1.3;
 	text-align: center;
 }
