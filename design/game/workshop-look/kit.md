@@ -2,7 +2,7 @@
 
 One set of assets for the whole hall, in the approved look. Every asset replaces something, and what it replaces goes in the same slice.
 
-**Third version, 2026-12-25:** the user has seen the [paintings](paintings/). **Lettering is approved as painted. The hall stays blue, not pale:** "i like the overall blue vibe of the workshop rather than that white". Nothing was said against the forms, storage, signs and gantry; the crane control is still open. Storage is sized and checked as block-outs, and a fresh reviewer's findings are in. Numbers marked **m** are measured; every other "after" figure is an estimate.
+**Third version, 2026-12-25:** the user has seen the [paintings](paintings/). **Lettering is approved as painted. The hall stays blue, not pale:** "i like the overall blue vibe of the workshop rather than that white". Nothing was said against the forms, storage, signs and gantry. **The crane control gets a total redesign,** all three painted ones are out: "it teleports you to the crane so it should look more sci-fi with glows similar to the core". Storage is sized and checked as block-outs, and a fresh reviewer's findings are in. Numbers marked **m** are measured; every other "after" figure is an estimate.
 
 Light, floor, wall colours, colour mapping and shadows belong to packet V4a. The PV shelf and the stray pieces belong to V4p. The plain grey stand-in parts (waist bearing, pauldrons, head, yaw parts) get the robot's own finish and broken edges from Integration, V4g; this kit gives them the stand that cradles them. It assumes all three.
 
@@ -112,7 +112,7 @@ A leaning head can cradle a shape only if its slope is under 30°: Integration t
 
 | Asset | Where | Replaces | Triangles | Made by |
 | --- | --- | --- | --- | --- |
-| **Boarding point,** at most 1.2 × 1.2, turned to the rigs, aim point near 1.1 m | (7.8, 22.8) | Three plain boxes and two boards | about 4,000 with its button | Astra. **Still open:** the user picks from the painting. Recommended: B, the cabinet with a working model of the crane: it shows what the press belongs to. [Brief](model-briefs/C1-crane.md) |
+| **A teleporter to the crane,** science fiction, glowing like the power core; shape open. At most 1.2 × 1.2, turned to the rigs, no words | (7.8, 22.8) | Three plain boxes and two boards | open; one of a kind, so up to 5,000 is no matter | Astra C1. The user picks from new paintings, then the brief is written |
 | Landing spot 2.9 × 2.4 and floor duct to the gantry's foot | (9.40, 20.72), 34 of 44 trips; (8.42, 20.10), the other 10 | Nothing links console and crane | 300 | Script |
 | Girder 37.8 m with end trucks; trolley with drum; hook block, spreader, magnets | Today's places; about 0.5 m is free above the bridge | Single boxes, square cables | 7,500 | Astra |
 | Columns with feet, brackets, runway beams | 8 and 2 | Boxes on plain blocks | 900 a column | Script |
@@ -165,7 +165,7 @@ Each slice removes what it replaces and leaves the hall playable. Pictures befor
 | --- | --- | --- | --- |
 | 0 | V4a light and floor, V4p strays, V4g finish on the grey stand-in parts | Running | none |
 | 1 | **Lettering:** typefaces, screen theme, plates, signs, stencils. Every board in the air goes | Named first by the user, in every view | Script |
-| 2 | **Crane boarding point,** landing spot and duct; **storage in aisle 2** beside it, its lean rails and tall bays' bars included | One model, and the user calls today's a joke. Aisle 2 proves the glowing drawer | Astra C1, after the user's pick; S1, S2's bars |
+| 2 | **Teleporter to the crane,** landing spot and duct; **storage in aisle 2** beside it, its lean rails and tall bays' bars included | One model, and the user calls today's a joke. Aisle 2 proves the glowing drawer | Astra C1, after the user's pick from the new paintings; S1, S2's bars |
 | 3 | **Gantry rails and deck edges.** Its pictures show those two of V0's gantry line; feet and thin poles are slice 6's | Thin rails and bare slabs are the worst of it, and `rail_run` exists | Script |
 | 4 | **The rest of the storage,** cards, bank, waiting rack | Largest surface at arm's length; new part numbers wait for it | S1, S2 |
 | 5 | **Controls and crane:** lift keys, rope posts, bench stands, girder, trolley, hook block | V0's order | Astra C2 |
