@@ -134,8 +134,8 @@ Nothing hangs from them yet. Left-leg construction now has 35 steps, was 33.
 
 All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 17 steps come first.
 
-- [ ] **Load** the stage above. **Go to** STEP 18 OF 35, "Upper knee brackets". **Judge:** is bolting both brackets on from the floor comfortable?
-- [ ] **Load** the same. **Go to** STEP 20 OF 35, "Cradle and knee bracket, inner side". **Judge:** is carrying the bracket up on the walkway and
+- [ ] **Load** the stage above. **Go to** STEP 18 OF 59, "Upper knee brackets". **Judge:** is bolting both brackets on from the floor comfortable?
+- [ ] **Load** the same. **Go to** STEP 20 OF 59, "Cradle and knee bracket, inner side". **Judge:** is carrying the bracket up on the walkway and
   fitting it there clear without help?
 
 New text:
@@ -149,12 +149,12 @@ go on from the floor under the leg. The leg is turned rear up for this and back 
 
 All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 18 steps come first.
 
-- [ ] **Load** the stage above. **Go to** STEP 19 OF 35, "Deliver the Engine cradle". **Judge:** is turning the leg over a good moment now that it has a purpose?
-- [ ] **Load** the same. **Go to** STEP 20 OF 35, "Cradle and knee bracket, inner side". **Judge:** is it clear that the walkway carries you up to the bolts?
+- [ ] **Load** the stage above. **Go to** STEP 19 OF 59, "Deliver the Engine cradle". **Judge:** is turning the leg over a good moment now that it has a purpose?
+- [ ] **Load** the same. **Go to** STEP 20 OF 59, "Cradle and knee bracket, inner side". **Judge:** is it clear that the walkway carries you up to the bolts?
 - [ ] **Load** the same. **Go to** the same step. **Judge:** can you find the two bolts at the foot end? The cradle hides them from most places,
   though the click works from anywhere in reach.
 - [ ] **Load** the same. **Go to** the same step, one walkway at HIGH. **Judge:** can you crawl off its stair end when crouched? By sum the gap is 1 cm too tall.
-- [ ] **Load** the same. **Go to** STEP 22 OF 35, "Front calf stays". **Judge:** is bolting from under the leg comfortable?
+- [ ] **Load** the same. **Go to** STEP 46 OF 59, "Front calf stays". **Judge:** is bolting from under the leg comfortable?
 - [ ] **Load** "Left-leg docking" (`./play.command -- --stage=left_leg_dock`). **Go to** the leg as it docks. **Judge:** do the engine rings and hanger rails
   that now appear there look right? Nobody has looked at them; on the right leg the whole cradle appears.
 
@@ -174,10 +174,10 @@ All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 18 
 
 - [ ] **Load** the stage above. **Go to** the parts hall as soon as it loads, by the legs aisle. **Judge:** do the two calf shells
   look right lying on top of the shelves? The floor has room for only one of them clear of the head parts.
-- [ ] **Load** the same. **Go to** STEP 28 OF 35, "Calf stays". **Judge:** is carrying the tall stays from the shelf ends comfortable?
-- [ ] **Load** the same. **Go to** STEP 32 OF 35, "Deliver the Outer calf shell". **Judge:** is it clear from the page how to hand the leg
+- [ ] **Load** the same. **Go to** STEP 52 OF 59, "Calf stays". **Judge:** is carrying the tall stays from the shelf ends comfortable?
+- [ ] **Load** the same. **Go to** STEP 56 OF 59, "Deliver the Outer calf shell". **Judge:** is it clear from the page how to hand the leg
   from its leg clamps to the hip and foot clamps?
-- [ ] **Load** the same. **Go to** STEP 34 OF 35, "Outer calf hatch". **Judge:** is it clear how to give the leg back to its clamps?
+- [ ] **Load** the same. **Go to** STEP 58 OF 59, "Outer calf hatch". **Judge:** is it clear how to give the leg back to its clamps?
 
 New text:
 - Parts and places: "Outer calf stay", "Inner calf stay", "Inner calf shell", "Inner calf hatch", "Outer calf shell", "Outer calf hatch",
