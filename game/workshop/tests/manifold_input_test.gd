@@ -28,9 +28,11 @@ func manifolds() -> void:
 	if not error.is_empty():return
 
 	if not await pocketed("lg-502-a") or not await ridden("feed_manifold","lg-505","r"):return
-	if not await bolted("feed_manifold",[1,2],"w-12","h-12040"):return
-	driver.select_kind("lg-502-a");await frames(2)
-	if not await seated("outer_hoses"):return
+	# The hoses before the manifold's bolts, picked in the bar: their place glows too, and the bolts still show past them.
+	driver.select_kind("lg-502-a");await frames(4)
+	var lit: Array=game.manual_placement_guidance.placements().map(func(goal):return goal.get("sid",""))
+	expect(lit==["outer_hoses"],"the manifold on and the hoses picked, their place glows: %s"%[lit])
+	if not await seated("outer_hoses") or not await bolted("feed_manifold",[1,2],"w-12","h-12040"):return
 	expect(asks("feed_manifold")=="outer_nuts","the hoses on, the page asks for their nuts: "+asks("feed_manifold"))
 	if not await worked("outer_nut_1") or not await worked("outer_nut_2") or not await down("feed_manifold","r"):return
 	expect(asks("feed_manifold")=="done" and asks("outer_lower_bracket")=="done","its page is done, and the first ride's stays so: "+asks("outer_lower_bracket"))

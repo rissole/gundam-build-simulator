@@ -11,15 +11,16 @@ func ends() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game);pace=4
 	if not dock(carrier) or not await supplied(["shin","fork","spar"]) or not knee_done():return
-	stages._fill(LEG,["propellant_pipes","hydraulic_pipes","thigh_harness","inner_hoses"]+stages._slots(LEG,["outer_front_stay","inner_front_stay"]))
+	# The inner hoses last, so undo is about them.
+	stages._fill(LEG,["propellant_pipes","hydraulic_pipes","thigh_harness"]);stages._fill(LEG,stages._slots(LEG,["outer_front_stay","inner_front_stay"]));stages._fill(LEG,["inner_hoses"])
 	var error: String=stages._join_couplings(LEG)
 	var lines:=couplings()
 	expect(error.is_empty() and lines.open_error(LEG)=="Push on the outer hose end first.","supplied rear up: every nut and the collar, no end or lead: %s, %s"%[error,lines.open_error(LEG)])
-	# Undo with the inner hoses fitted last: it names an end that can come off as the leg lies, or what the rig has to do first.
+	# Undo names an end that can come off as the leg lies, or what the rig has to do first.
 	lines.made.inner_end_1=true
-	expect(undo_says("inner_hoses")=="Loosen the inner hose nut first.","rear up, undo names the nut: "+undo_says("inner_hoses"))
+	expect(undo_says()=="Loosen the inner hose nut first.","rear up, undo names the nut: "+undo_says())
 	for id in ["inner_nut_1","inner_nut_2"]:lines.made[id]=false
-	expect(undo_says("inner_hoses")==rail.lower_next() and not rail.lower_next().is_empty(),"rear up, a hose end still on waits for the leg front up: "+undo_says("inner_hoses"))
+	expect(undo_says()==rail.lower_next() and not rail.lower_next().is_empty(),"rear up, a hose end still on waits for the leg front up: "+undo_says())
 	for id in ["inner_nut_1","inner_nut_2"]:lines.made[id]=true
 	lines.made.inner_end_1=false
 	if error.is_empty():error=stages.turn_front_up(rail)
@@ -36,17 +37,12 @@ func ends() -> void:
 	expect(page_asks("Hose ends and sensor leads")=="done" and game.equipment.slot_state_error(LEG,"inner_cheek").is_empty(),"all on, the page is done and the plate no longer waits for them: "+game.equipment.slot_state_error(LEG,"inner_cheek"))
 	if not await worked("inner_end_2",false) or not await worked("inner_end_2"):return
 	expect(lines.action_error("inner_nut_1")=="Close the hip clamp first.","the nuts wait for the leg rear up, from the first thing that takes: "+lines.action_error("inner_nut_1"))
-	expect(undo_says("inner_hoses")=="Pull off the inner hose end first.","front up, undo names the hose end: "+undo_says("inner_hoses"))
+	expect(undo_says()=="Pull off the inner hose end first.","front up, undo names the hose end: "+undo_says())
 	lines.made.inner_nut_1=false
 	expect(game.equipment.slot_state_error(LEG,"inner_cheek")=="Close the hip clamp first.","front up with a nut loose, the inner plate asks for the way back to it: "+game.equipment.slot_state_error(LEG,"inner_cheek"))
 	lines.made.inner_nut_1=true
 
-func undo_says(slot: String) -> String:
-	var history: Array=game.model.assemblies[LEG].history
-	history.append({"slot":slot})
-	var said: String=couplings().undo(LEG).error
-	history.pop_back()
-	return said
+func undo_says() -> String:return str(game.equipment.undo(LEG).error)
 
 func page_asks(title: String) -> String:
 	var page: Dictionary=game.model.definitions.assemblies[LEG].manual.filter(func(each):return each.title==title)[0]

@@ -643,14 +643,15 @@ def document():
         """`part` carried up on one walkway to HIGH, bolted on there with `small`, and down again. Only the
         walkway's own lever takes the player there and back. It is asked down again only while the leg
         is rear up, as the roll waits for both, and until a later page has used it (`done_with`)."""
-        # `runs`: hoses fitted on the same ride, and the couplings worked up there after and before them.
+        # `runs`: hoses fitted on the same ride, in one `fit` with the bolts as they go on in either order,
+        # and the couplings worked up there after and before them.
         hoses, ends, first = runs or ((), (), ())
         ends_made = [dict(machine="line_couplings", state={g: JOINED[g]}) for g in [*first, *ends]]
         fitted = dict(all=[dict(owner=OWNER, slot=s) for s in [part, *small, *hoses]] + ends_made)
         joined = lambda groups: [dict(op="operate", machine="line_couplings", command=g) for g in groups]
         operate = lambda command, **extra: dict(op="operate", machine="leg_rail", command=command, **extra)
         return page(title, goal, [part, *small, *hoses],
-                    [operate(c, completed_by=fitted) for c in (*rear_up, f"gallery_{side}:high")] + joined(first) + [dict(op="fit", slots=[part])] + [dict(op="fit", slots=list(g)) for g in (small, hoses) if g] + joined(ends) + [
+                    [operate(c, completed_by=fitted) for c in (*rear_up, f"gallery_{side}:high")] + joined(first) + [dict(op="fit", slots=[part])] + ([dict(op="fit", slots=[*small, *hoses])] if small or hoses else []) + joined(ends) + [
                      operate(f"gallery_{side}:low", requires_state=fitted, completed_by=dict(any=[seated, dict(machine="leg_rail", state=dict(roll=0)), *(dict(owner=OWNER, slot=s) for s in done_with)]))],
                     [uids.get(context, context)], step_id=step)
 
@@ -672,11 +673,12 @@ def document():
     ]
     # The runs, both cylinders in. The pipes and the harness go in from the inner walkway at LOW, beside the
     # service block's own pipes; the inner hoses and the pipes' nuts are one ride.
+    # `parts` in one `fit`: both shelves glow, so either may be in the hands first (2026-12-26).
     def runs_page(title, goal, parts, step, ends=()):
         done = dict(all=[dict(owner=OWNER, slot=s) for s in parts] + [dict(machine="line_couplings", state={g: JOINED[g]}) for g in ends])
         operate = lambda command, **extra: dict(op="operate", machine="leg_rail", command=command, completed_by=done, **extra)
         return page(title, goal, list(parts), [operate(c) for c in rear_up] + [operate("gallery_l:low", hide_when_met=True)]
-                    + [dict(op="fit", slots=[s]) for s in parts] + [dict(op="operate", machine="line_couplings", command=g) for g in ends], [uids["service_block"], uids["knee_manifold"]], step_id=step)
+                    + [dict(op="fit", slots=list(parts))] + [dict(op="operate", machine="line_couplings", command=g) for g in ends], [uids["service_block"], uids["knee_manifold"]], step_id=step)
     runs = [
         runs_page("Thigh pipes", "Push both pipe pairs into the service block's pipes from the inner walkway.", ["propellant_pipes", "hydraulic_pipes"], "V02"),
         runs_page("Thigh harness", "Plug the harness into the service block and turn its collar.", ["thigh_harness"], "V06", ["harness_ring"]),
