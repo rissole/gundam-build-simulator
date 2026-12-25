@@ -3,48 +3,61 @@ extends RefCounted
 ## Uses rendered triangles rather than box extents; contact on opposite faces and
 ## triangle edges is allowed. Different surfaces inside one node are not compared.
 
-static func inspect(meshes: Array[MeshInstance3D], plane_tolerance: float = 0.00025, min_overlap_area: float = 0.000001) -> Array[Dictionary]:
+## `kept` carries each mesh's triangles from one call to the next: only a mesh
+## that moved or changed since is read again.
+static func inspect(meshes: Array[MeshInstance3D], plane_tolerance: float = 0.00025, min_overlap_area: float = 0.000001,
+		kept: Dictionary = {}) -> Array[Dictionary]:
 	assert(plane_tolerance >= 0.0 and min_overlap_area >= 0.0)
+	# Boxes decide only which triangles are worth comparing, so they are a hair too big.
+	var reach := plane_tolerance + 0.00001
 	var geometry: Array[Dictionary] = []
 	var occluders: Array[Dictionary] = []
 	for instance in meshes:
 		if not is_instance_valid(instance) or instance.mesh == null or not _visible(instance):
 			continue
-		var data := _extract(instance)
-		if not data.triangles.is_empty():
-			geometry.append(data)
-			if instance.mesh is BoxMesh and _opaque_box(instance):
-				var pose: Transform3D = data.pose
-				if absf(pose.basis.determinant()) > 1e-12:
-					occluders.append({"instance": instance, "inverse": pose.affine_inverse(),
-						"half_size": instance.mesh.size.abs() * 0.5})
+		var data := _placed(instance, kept)
+		geometry.append(data)
+		if instance.mesh is BoxMesh and _opaque_box(instance):
+			var pose: Transform3D = data.pose
+			if absf(pose.basis.determinant()) > 1e-12:
+				occluders.append({"instance": instance, "inverse": pose.affine_inverse(),
+					"half_size": instance.mesh.size.abs() * 0.5})
 	# Sweep the widest world axis so distant meshes never reach triangle tests.
-	var lower := Vector3(INF, INF, INF)
-	var upper := Vector3(-INF, -INF, -INF)
-	for data in geometry:
-		lower = lower.min(data.lower)
-		upper = upper.max(data.upper)
-	var axis := (upper - lower).max_axis_index() if not geometry.is_empty() else 0
-	geometry.sort_custom(func(a, b): return a.lower[axis] < b.lower[axis])
+	var whole := AABB()
+	for i in range(geometry.size()):
+		whole = geometry[i].box if i == 0 else whole.merge(geometry[i].box)
+	var axis := whole.size.max_axis_index()
+	geometry.sort_custom(func(a, b): return a.box.position[axis] < b.box.position[axis])
 	var findings: Array[Dictionary] = []
 	for i in range(geometry.size()):
 		var a: Dictionary = geometry[i]
+		var a_box: AABB = a.box.grow(reach)
 		for j in range(i + 1, geometry.size()):
 			var b: Dictionary = geometry[j]
-			if b.lower[axis] > a.upper[axis] + plane_tolerance:
+			if b.box.position[axis] > a_box.end[axis]:
 				break
-			if a.instance == b.instance or not _bounds_overlap(a, b, plane_tolerance):
+			if a.instance == b.instance or not a_box.intersects(b.box):
 				continue
+			_read(a)
+			_read(b)
 			var evidence: Dictionary = {}
 			var total_area := 0.0
 			var pair_count := 0
+			var shared: AABB = a_box.intersection(b.box.grow(reach))
 			for group in a.groups:
-				if not _bounds_overlap(group,b,plane_tolerance):
+				if not shared.intersects(group.box):
 					continue
-				var nearby = _nearby_triangles(group,b,plane_tolerance)
+				var nearby := _nearby_triangles(shared.intersection(group.box.grow(reach)), b)
+				if nearby.is_empty():
+					continue
 				for ta in group.triangles:
+					var ta_box: AABB = ta.box
+					if not shared.intersects(ta_box):
+						continue
+					ta_box = ta_box.grow(reach)
+					var normal: Vector3 = ta.normal
 					for tb in nearby:
-						if ta.normal.dot(tb.normal) < 0.9999 or not _bounds_overlap(ta, tb, plane_tolerance):
+						if normal.dot(tb.normal) < 0.9999 or not ta_box.intersects(tb.box):
 							continue
 						var depth := _plane_separation(ta, tb)
 						if depth > plane_tolerance:
@@ -80,63 +93,78 @@ static func _groups(triangles: Array[Dictionary]) -> Array[Dictionary]:
 	const BATCH = 24
 	for i in range(0,triangles.size(),BATCH):
 		var batch = triangles.slice(i,i+BATCH)
-		var lower: Vector3 = batch[0].lower
-		var upper: Vector3 = batch[0].upper
+		var box: AABB = batch[0].box
 		for triangle in batch:
-			lower = lower.min(triangle.lower)
-			upper = upper.max(triangle.upper)
-		result.append({"triangles":batch,"lower":lower,"upper":upper})
+			box = box.merge(triangle.box)
+		result.append({"triangles":batch,"box":box})
 	return result
 
-static func _nearby_triangles(group: Dictionary, other: Dictionary, tolerance: float) -> Array:
-	if other.groups.size() == 1:
-		return other.triangles
-	var result = []
+static func _nearby_triangles(within: AABB, other: Dictionary) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
 	for candidate in other.groups:
-		if _bounds_overlap(group,candidate,tolerance):
+		if within.intersects(candidate.box):
 			for triangle in candidate.triangles:
-				if _bounds_overlap(group,triangle,tolerance):
+				if within.intersects(triangle.box):
 					result.append(triangle)
 	return result
 
-static func _extract(instance: MeshInstance3D) -> Dictionary:
+## The mesh where it stands, its triangles still unread (`_read`).
+static func _placed(instance: MeshInstance3D, kept: Dictionary) -> Dictionary:
 	# Reading global_transform outside a scene tree emits an engine error.
 	var pose := instance.global_transform if instance.is_inside_tree() else _detached_transform(instance)
+	var mesh: Mesh = instance.mesh
+	# A box mesh can be resized where it stands, so its size counts too.
+	var shape := [mesh, mesh.get_aabb(), mesh.get_surface_count()]
+	var last: Dictionary = kept.get(instance, {})
+	if not last.is_empty() and last.pose == pose and last.shape == shape:
+		return last
+	var data := {"instance": instance, "mesh": mesh, "shape": shape, "pose": pose, "box": (pose * mesh.get_aabb()).grow(0.001), "groups": null,
+		"path": str(instance.get_path()) if instance.is_inside_tree() else str(instance.name), "position": pose.origin}
+	# A mesh may state a box of its own for culling, which its triangles can leave.
+	if mesh.get("custom_aabb") is AABB and mesh.get("custom_aabb") != AABB():
+		_read(data)
+		data.box = data.groups[0].box if not data.groups.is_empty() else AABB(pose.origin, Vector3.ZERO)
+		for group in data.groups:
+			data.box = data.box.merge(group.box)
+	kept[instance] = data
+	return data
+
+static func _read(data: Dictionary) -> void:
+	if data.groups != null:
+		return
+	var pose: Transform3D = data.pose
+	var mesh: Mesh = data.mesh
 	var triangles: Array[Dictionary] = []
-	var lower := Vector3(INF, INF, INF)
-	var upper := Vector3(-INF, -INF, -INF)
 	var orientation := -1.0 if pose.basis.determinant() >= 0.0 else 1.0
-	for surface in range(instance.mesh.get_surface_count()):
+	for surface in range(mesh.get_surface_count()):
 		var primitive := Mesh.PRIMITIVE_TRIANGLES
-		if instance.mesh is ArrayMesh:
-			primitive = instance.mesh.surface_get_primitive_type(surface)
+		if mesh is ArrayMesh:
+			primitive = mesh.surface_get_primitive_type(surface)
 		if primitive != Mesh.PRIMITIVE_TRIANGLES and primitive != Mesh.PRIMITIVE_TRIANGLE_STRIP:
 			continue
-		var arrays := instance.mesh.surface_get_arrays(surface)
+		var arrays := mesh.surface_get_arrays(surface)
 		if arrays.is_empty() or arrays[Mesh.ARRAY_VERTEX] == null:
 			continue
-		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var vertices: PackedVector3Array = pose * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
-		var count := indices.size() if not indices.is_empty() else vertices.size()
+		var indexed := not indices.is_empty()
+		var count := indices.size() if indexed else vertices.size()
 		var step := 3 if primitive == Mesh.PRIMITIVE_TRIANGLES else 1
 		for start in range(0, count - 2, step):
-			var points := PackedVector3Array()
-			for offset in range(3):
-				var slot: int = start + offset
-				if primitive == Mesh.PRIMITIVE_TRIANGLE_STRIP and start % 2 == 1 and offset < 2:
-					slot = start + 1 - offset
-				points.append(pose * vertices[indices[slot] if not indices.is_empty() else slot])
-			var cross := (points[1] - points[0]).cross(points[2] - points[0])
+			var first := start
+			var second := start + 1
+			if step == 1 and start % 2 == 1:
+				first = start + 1
+				second = start
+			var p0 := vertices[indices[first] if indexed else first]
+			var p1 := vertices[indices[second] if indexed else second]
+			var p2 := vertices[indices[start + 2] if indexed else start + 2]
+			var cross := (p1 - p0).cross(p2 - p0)
 			if cross.length_squared() <= 1e-20:
 				continue
-			var bounds := {"lower": points[0].min(points[1]).min(points[2]), "upper": points[0].max(points[1]).max(points[2])}
-			lower = lower.min(bounds.lower)
-			upper = upper.max(bounds.upper)
-			triangles.append({"vertices": points, "normal": cross.normalized() * orientation,
-				"surface": surface, "triangle": start / step,
-				"lower": bounds.lower, "upper": bounds.upper})
-	return {"instance": instance, "pose": pose, "path": str(instance.get_path()) if instance.is_inside_tree() else str(instance.name),
-		"position": pose.origin, "triangles": triangles, "groups": _groups(triangles), "lower": lower, "upper": upper}
+			triangles.append({"vertices": PackedVector3Array([p0, p1, p2]), "normal": cross.normalized() * orientation,
+				"surface": surface, "triangle": start / step, "box": AABB(p0, Vector3.ZERO).expand(p1).expand(p2)})
+	data.groups = _groups(triangles)
 
 static func _visible(instance: MeshInstance3D) -> bool:
 	if instance.is_inside_tree():
@@ -188,11 +216,6 @@ static func _detached_transform(node: Node3D) -> Transform3D:
 		node = parent
 		parent = parent.get_parent()
 	return pose
-
-static func _bounds_overlap(a: Dictionary, b: Dictionary, tolerance: float) -> bool:
-	return (a.lower.x <= b.upper.x + tolerance and b.lower.x <= a.upper.x + tolerance
-		and a.lower.y <= b.upper.y + tolerance and b.lower.y <= a.upper.y + tolerance
-		and a.lower.z <= b.upper.z + tolerance and b.lower.z <= a.upper.z + tolerance)
 
 static func _plane_separation(a: Dictionary, b: Dictionary) -> float:
 	var distance := 0.0

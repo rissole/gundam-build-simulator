@@ -162,6 +162,7 @@ ROUTINE = (
     # These five go one to each part: the longer three to its lightest parts, the shortest to its heaviest.
     'foot_rig_refusals_dock_test',  # foot_rig_refusals_test's second half: the left leg's dock, the right leg built, turned over and docked.
     'knee_cylinder_fit_test',  # Both finished knee cylinders carried up the walkways and pinned into the leg by hand; unpinned, they hold the leg still.
+    'backpack_struts_input_test',  # "Attach the backpack struts" from the rear ropes by keys and mouse; stands for the page's nine known reach findings.
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
@@ -253,6 +254,7 @@ STAGED = {
     'foot_rig_refusals_dock_test': 'left_leg_dock',
     'calf_armour_outer_input_test': 'left_leg_build',
     'foot_rig_ghost_test': 'left_leg_build',
+    'backpack_struts_input_test': 'backpack',
     'foot_rig_ghost_right_test': 'right_leg_build',
     'foot_rig_ghost_cradle_test': 'foot_sole',
     'leg_ride_dock_test': 'left_leg_dock',
