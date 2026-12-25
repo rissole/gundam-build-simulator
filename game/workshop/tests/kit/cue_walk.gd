@@ -16,7 +16,7 @@ extends RefCounted
 const Staging=preload("res://scripts/supplied_progress.gd")
 const EYE:=1.62
 ## Refusals that only say the player isn't at the control yet: the cue leads them there.
-const NOT_THERE_YET:=["Move within reach of the crane console.","Step onto the crane platform first.","Move within reach of the platform control."]
+const NOT_THERE_YET:=["Move within reach of the crane console.","Step onto the crane platform first."]
 const CROUCH:=.7
 const RADII:=[1.2,1.7,.8,2.1]
 const BEARINGS:=12
