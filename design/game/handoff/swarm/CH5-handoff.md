@@ -11,6 +11,8 @@ Branches `swarm/CH5` (this one) and `swarm/A3` (paused at `d6675628`, clean). De
 
 **Checks, on this commit's data:** `whole.py fit`: 21 sub-assemblies checked, 0 wrong; weights 0 wrong; supports, plugs, screw tips, clips and pins 0 wrong; 0 overlaps nobody planned; "All checks pass." `coreframe.py tests`, the leg engine and `model_runs.py` exit 0. The chest without A3: 4,058 pieces, 978 part numbers, 509 pages, 644 minutes.
 
+**On GitHub:** run 51789256424 on `d17a0ea3` is green: review and all five routine parts; diagnostics skipped. The commit after it only adds this line and isn't pushed.
+
 **After the review** ("merge after fixes"; the recheck is still to come):
 
 - **Finished units over 60 kg.** `units` in `whole.py` weighs whatever is moved without the crane. Side cover, 106 kg: crane. Intake, 154 kg: the crane sets it on an empty rolling stand of the front (new chest step "Stand the intakes on the front's stands"), then it is pushed off the forks. `sling` in `whole.py` tries the cover's straps against the chest; with A3 on top it tries them past the new shoulder by itself.
