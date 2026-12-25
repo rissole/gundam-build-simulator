@@ -125,6 +125,21 @@ func drawn_stock() -> void:
 			if prop.layers==0 and (distance>0 or _sees_stock(eye,prop)):missed.append([kind,eye])
 	expect(visited.size()==10,"Checked closed backs and open sides throughout the parts hall")
 	expect(seen.size()==targets.size() and missed.is_empty(),"Visible stock around closed backs and end bays: seen %s, missing %s"%[seen.keys(),missed])
+	# Whoever stands in front of a shelf sees what lies on it, in every aisle.
+	var gone := []
+	var faced := 0
+	for bin in game.bins.values():
+		var prop: MeshInstance3D = bin.get_node_or_null("ShelfPart")
+		if prop==null:continue
+		for distance in [.8,1.2,1.6]:
+			for side in [-1.0,0.0,1.0]:
+				var eye: Vector3 = bin.global_transform*Vector3(side,0,.3+distance)
+				eye.y = 1.64
+				game.camera.global_position = eye
+				hall_node._cull_stock()
+				faced += 1
+				if prop.layers==0:gone.append([bin.get_meta("section"),prop.get_parent().name,eye.snappedf(.01)])
+	expect(faced>1000 and gone.is_empty(),"Every shelf part is drawn from in front of it: %d of %d looks miss it, first %s"%[gone.size(),faced,gone.slice(0,3)])
 	game.camera.transform = original
 	scenery.clear()
 	triangles.clear()
