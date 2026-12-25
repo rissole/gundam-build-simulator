@@ -1,12 +1,12 @@
 page,title,control,where,part_no,name,count,size_mm,material,job,joint,held_until_then_by,tool,carry,ready_made_because,only_in
-frame,The ochre frame,lay out,bench,CH-851-A-R,"Ochre frame, bottom",1,620x243x163,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,right
-frame,The ochre frame,lay out,bench,CH-851-A-L,"Ochre frame, bottom",1,620x243x163,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,left
-frame,The ochre frame,lay out,bench,CH-851-B-R,"Ochre frame, outer",1,1060x304x77,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,right
-frame,The ochre frame,lay out,bench,CH-851-B-L,"Ochre frame, outer",1,1060x304x77,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,left
-frame,The ochre frame,lay out,bench,CH-851-C-R,"Ochre frame, top",1,720x282x182,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,right
-frame,The ochre frame,lay out,bench,CH-851-C-L,"Ochre frame, top",1,720x282x182,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,left
-frame,The ochre frame,lay out,bench,CH-851-D-R,"Ochre frame, inner",1,1040x216x97,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,right
-frame,The ochre frame,lay out,bench,CH-851-D-L,"Ochre frame, inner",1,1040x216x97,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,left
+frame,The ochre frame,lay out,bench,CH-981-R,"Ochre frame, bottom",1,620x243x163,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,right
+frame,The ochre frame,lay out,bench,CH-981-L,"Ochre frame, bottom",1,620x243x163,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,left
+frame,The ochre frame,lay out,bench,CH-982-R,"Ochre frame, outer",1,1060x304x77,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,right
+frame,The ochre frame,lay out,bench,CH-982-L,"Ochre frame, outer",1,1060x304x77,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,left
+frame,The ochre frame,lay out,bench,CH-983-R,"Ochre frame, top",1,720x282x182,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,right
+frame,The ochre frame,lay out,bench,CH-983-L,"Ochre frame, top",1,720x282x182,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,left
+frame,The ochre frame,lay out,bench,CH-984-R,"Ochre frame, inner",1,1040x216x97,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,right
+frame,The ochre frame,lay out,bench,CH-984-L,"Ochre frame, inner",1,1040x216x97,"aluminium, painted",The edge the world sees; its dark inner lip carries everything else,corner key,"The felt on the bench, face down",hand,two-hand,,left
 frame-keys,Corner keys,"bolts, small wrench",bench,CH-852,Corner key,1,72x63x31,steel,A bone shape across each corner: it can't pull out sideways,key,Its pocket,hand,pocket,,
 frame-keys,Corner keys,"bolts, small wrench",bench,H-06012,M6 × 12 screw,1,19x11x9,steel,Holds it down,bolt,Sunk in the key,torque wrench,pocket,,
 frame-keys,Corner keys,"bolts, small wrench",bench,H-06012,M6 × 12 screw,1,19x11x9,steel,Holds it down,bolt,Sunk in the key,torque wrench,pocket,,
@@ -21,8 +21,8 @@ frame-keys,Corner keys,"bolts, small wrench",bench,H-06012,M6 × 12 screw,1,19x1
 frame-keys,Corner keys,"bolts, small wrench",bench,H-06012,M6 × 12 screw,1,19x11x9,steel,Holds it down,bolt,Sunk in the key,torque wrench,pocket,,
 strap,Pull strap,screw in,bench,CH-853,Pull strap,1,84x49x38,webbing on a steel foot,Tucked in behind the frame: a hard tug here brings the whole intake out again,screw,Your thumb,hand,pocket,,
 strap,Pull strap,screw in,bench,H-06030,M6 × 30 screw,1,37x15x11,steel,Holds it down,bolt,"Its thread, started by hand",torque wrench,pocket,,
-vane-rail,Three round feet,"mallet, then two screws",bench,CH-854-A-R,Lower vane rail,1,328x97x95,steel,Three round feet for the vanes to turn on,bolt,It lies on the frame's lip,hand,hand,,right
-vane-rail,Three round feet,"mallet, then two screws",bench,CH-854-A-L,Lower vane rail,1,328x97x95,steel,Three round feet for the vanes to turn on,bolt,It lies on the frame's lip,hand,hand,,left
+vane-rail,Three round feet,"mallet, then two screws",bench,CH-985-R,Lower vane rail,1,328x97x95,steel,Three round feet for the vanes to turn on,bolt,It lies on the frame's lip,hand,hand,,right
+vane-rail,Three round feet,"mallet, then two screws",bench,CH-985-L,Lower vane rail,1,328x97x95,steel,Three round feet for the vanes to turn on,bolt,It lies on the frame's lip,hand,hand,,left
 vane-rail,Three round feet,"mallet, then two screws",bench,CH-855,Vane bush,1,18x16x14,bronze,"A slippery sleeve, so a vane turns at a touch",press,A tight hole,mallet,pocket,,
 vane-rail,Three round feet,"mallet, then two screws",bench,CH-855,Vane bush,1,18x16x14,bronze,"A slippery sleeve, so a vane turns at a touch",press,A tight hole,mallet,pocket,,
 vane-rail,Three round feet,"mallet, then two screws",bench,CH-855,Vane bush,1,18x16x14,bronze,"A slippery sleeve, so a vane turns at a touch",press,A tight hole,mallet,pocket,,
@@ -37,22 +37,22 @@ vanes,Three vanes,stand up,bench,CH-858,Vane,1,787x213x65,steel,Opens and shuts 
 vane-top,The other ends,push on,bench,CH-855,Vane bush,1,18x16x14,bronze,"A slippery sleeve, so a vane turns at a touch",press,A tight hole,mallet,pocket,,
 vane-top,The other ends,push on,bench,CH-855,Vane bush,1,18x16x14,bronze,"A slippery sleeve, so a vane turns at a touch",press,A tight hole,mallet,pocket,,
 vane-top,The other ends,push on,bench,CH-855,Vane bush,1,18x16x14,bronze,"A slippery sleeve, so a vane turns at a touch",press,A tight hole,mallet,pocket,,
-vane-top,The other ends,push on,bench,CH-854-B-R,Upper vane rail,1,330x109x96,steel,Holds the vanes' other ends,bolt,The three pins,hand,hand,,right
-vane-top,The other ends,push on,bench,CH-854-B-L,Upper vane rail,1,330x109x96,steel,Holds the vanes' other ends,bolt,The three pins,hand,hand,,left
+vane-top,The other ends,push on,bench,CH-986-R,Upper vane rail,1,330x109x96,steel,Holds the vanes' other ends,bolt,The three pins,hand,hand,,right
+vane-top,The other ends,push on,bench,CH-986-L,Upper vane rail,1,330x109x96,steel,Holds the vanes' other ends,bolt,The three pins,hand,hand,,left
 vane-top,The other ends,push on,bench,H-06050,M6 × 50 screw,1,56x18x10,steel,Holds it down,bolt,"Its thread, started by hand",torque wrench,pocket,,
 vane-top,The other ends,push on,bench,H-06050,M6 × 50 screw,1,56x18x10,steel,Holds it down,bolt,"Its thread, started by hand",torque wrench,pocket,,
-walls,A box round them,slide,bench,CH-856-A-R,"Box wall, bottom",1,434x309x102,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,right
-walls,A box round them,slide,bench,CH-856-A-L,"Box wall, bottom",1,434x309x102,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,left
-walls,A box round them,slide,bench,CH-856-B-R,"Box wall, outer",1,853x239x162,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,right
-walls,A box round them,slide,bench,CH-856-B-L,"Box wall, outer",1,853x239x162,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,left
-walls,A box round them,slide,bench,CH-856-C-R,"Box wall, top",1,503x332x141,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,right
-walls,A box round them,slide,bench,CH-856-C-L,"Box wall, top",1,503x332x141,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,left
-walls,A box round them,slide,bench,CH-856-D-R,"Box wall, inner",1,814x332x93,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,right
-walls,A box round them,slide,bench,CH-856-D-L,"Box wall, inner",1,814x332x93,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,left
+walls,A box round them,slide,bench,CH-987-R,"Box wall, bottom",1,434x309x102,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,right
+walls,A box round them,slide,bench,CH-987-L,"Box wall, bottom",1,434x309x102,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,left
+walls,A box round them,slide,bench,CH-988-R,"Box wall, outer",1,853x239x162,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,right
+walls,A box round them,slide,bench,CH-988-L,"Box wall, outer",1,853x239x162,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,left
+walls,A box round them,slide,bench,CH-989-R,"Box wall, top",1,503x332x141,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,right
+walls,A box round them,slide,bench,CH-989-L,"Box wall, top",1,503x332x141,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,left
+walls,A box round them,slide,bench,CH-990-R,"Box wall, inner",1,814x332x93,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,right
+walls,A box round them,slide,bench,CH-990-L,"Box wall, inner",1,814x332x93,"sheet steel, 4 mm",Keeps the air going through the filter,"groove, then tie rods",A groove in the frame's lip,hand,two-hand,,left
 vane-motor,Vane motor,"bolts, long wrench",bench,CH-862-R,Motor bracket,1,97x95x60,steel,Holds the vane motor off the wall,bolt,Your hand,hand,pocket,,right
 vane-motor,Vane motor,"bolts, long wrench",bench,CH-862-L,Motor bracket,1,97x95x60,steel,Holds the vane motor off the wall,bolt,Your hand,hand,pocket,,left
-vane-motor,Vane motor,"bolts, long wrench",bench,H-06050,M6 × 50 screw,1,56x19x15,steel,Holds it down,bolt,"Sunk in the bracket, its thread started by hand",torque wrench,pocket,,
-vane-motor,Vane motor,"bolts, long wrench",bench,H-06050,M6 × 50 screw,1,56x19x15,steel,Holds it down,bolt,"Sunk in the bracket, its thread started by hand",torque wrench,pocket,,
+vane-motor,Vane motor,"bolts, long wrench",bench,H-06060,M6 × 60 screw,1,66x21x17,steel,Holds it down,bolt,"Sunk in the bracket, its thread started by hand",torque wrench,pocket,,
+vane-motor,Vane motor,"bolts, long wrench",bench,H-06060,M6 × 60 screw,1,66x21x17,steel,Holds it down,bolt,"Sunk in the bracket, its thread started by hand",torque wrench,pocket,,
 vane-motor,Vane motor,"bolts, long wrench",bench,CH-863,Vane motor,1,69x52x40,steel,Turns all three vanes at once,bolt,Its bracket,hand,pocket,A sealed gear motor the size of a matchbox; the fan's big motor is the one you build,
 vane-motor,Vane motor,"bolts, long wrench",bench,H-06050,M6 × 50 screw,1,56x19x15,steel,Holds it down,bolt,"Its thread, started by hand",torque wrench,pocket,,
 vane-motor,Vane motor,"bolts, long wrench",bench,H-06050,M6 × 50 screw,1,56x19x15,steel,Holds it down,bolt,"Its thread, started by hand",torque wrench,pocket,,
@@ -156,10 +156,10 @@ arms,Hang the fan,"bolts, small wrench",bench,H-06030,M6 × 30 screw,1,36x9x9,st
 try-fan,Spin it,spin,bench,,,,,,,,,,,,
 guard,Fan guard,quarter turn,bench,CH-879-B,Fan guard,1,380x380x4,steel wire,Keeps cables and fingers out of the blades,quarter turn,Four hooks behind the arms,hand,hand,,
 wiring,Pipe and plug,plug,bench,CH-879-C,Cable pipe,1,340x32x32,steel,"Carries the wires to the back, where the chest's socket waits",thread,Its thread in the plate,hand,hand,,
-wiring,Pipe and plug,plug,bench,CH-879-D,Wires,1,526x498x280,wire,"One lead to the fan, one to the vane motor",plug,The pipe,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist",
+wiring,Pipe and plug,plug,bench,CH-879-D,Wires,1,526x498x279,wire,"One lead to the fan, one to the vane motor",plug,The pipe,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist",
 wiring,Pipe and plug,plug,bench,CH-879-E,Plug,1,40x40x34,steel,Finds the chest's socket by itself when the intake is pressed in,quarter turn,The pipe's end,hand,pocket,"A sealed connector, 40 mm across",
-drawer,Filter drawer,slide,bench,CH-879-F-R,Filter drawer,1,865x539x63,aluminium,"Slides out of the top, so the filter can be cleaned",slide,"The bench; at last, the chest's own edge over it",hand,two-hand,,right
-drawer,Filter drawer,slide,bench,CH-879-F-L,Filter drawer,1,865x539x63,aluminium,"Slides out of the top, so the filter can be cleaned",slide,"The bench; at last, the chest's own edge over it",hand,two-hand,,left
+drawer,Filter drawer,slide,bench,CH-873-R,Filter drawer,1,865x539x63,aluminium,"Slides out of the top, so the filter can be cleaned",slide,"The bench; at last, the chest's own edge over it",hand,two-hand,,right
+drawer,Filter drawer,slide,bench,CH-873-L,Filter drawer,1,865x539x63,aluminium,"Slides out of the top, so the filter can be cleaned",slide,"The bench; at last, the chest's own edge over it",hand,two-hand,,left
 drawer,Filter drawer,slide,bench,CH-879-G,Stone mesh,1,811x501x4,woven wire,Stops stones and birds,slide,The drawer's edge,hand,hand,,
 drawer,Filter drawer,slide,bench,CH-879-H,Filter,1,811x501x43,folded paper,Folded paper: stops dust,slide,The drawer,hand,hand,,
 drawer,Filter drawer,slide,bench,CH-879-J,Wire spring,1,811x501x4,spring wire,Springs into the drawer and holds the filter down,spring wire,It pushes outwards,hand,pocket,,
