@@ -100,8 +100,8 @@ def apart():
     dz = lambda fs, z, x=0, y=0: K.move(fs, (x, y, z))
     fs = dz(bone(), 0)+dz(motors(), .1, 1.5)+dz(rollring(), -.1)+dz(upper(), -.2, -1.7)+dz(rams(), -.2, 1.4)+dz(knuckle(), -.6)+dz(forebone(), -1.0)+dz(shells(), -1.0, -2.1)+dz(wrist(), -1.6)+dz(hand(True), -7.7)+dz(pauldron(), .3, -3.0)
     v = V(28, 6, 82, (500, 150), (0, 0, 0))
-    N = [((0, .3, .1), 30, 90, "Arm bone and ball", "150", "la"), ((1.55, .3, -1.0), 30, 210, "Three shoulder motors", "3 x 75", "la"), ((.40, .2, -1.75), 30, 320, "Roll ring", "90", "la"), ((1.68, -.3, -2.4), 30, 400, "Two elbow rams", "2 x 45, and a hand pump", "la"), ((.5, .2, -3.6), 30, 500, "Geared elbow", "110", "la"), ((.2, .5, -5.4), 30, 600, "Forearm frame, valve tray", "180", "la"), ((.3, .2, -6.9), 30, 720, "Wrist: ball, ring, two rams", "140", "la"), ((.1, .4, -8.6), 30, 830, "Hand: palm, 4 fingers, thumb", "120 + 4 x 85 + 75", "la"),
-         ((-4.0, .9, -.2), 850, 60, "Pauldron", "frame, panels: 170", "la"), ((-2.1, .6, -2.4), 850, 390, "Upper arm shells", "100", "la"), ((-2.7, .8, -5.2), 850, 600, "Forearm shells", "160", "la")]
+    N = [((0, .3, .1), 290, 90, "Arm bone and ball", "150", "ra"), ((1.55, .3, -1.0), 290, 210, "Three shoulder motors", "3 x 75", "ra"), ((.40, .2, -1.75), 290, 320, "Roll ring", "90", "ra"), ((1.68, -.3, -2.4), 290, 400, "Two elbow rams", "2 x 45, and a hand pump", "ra"), ((.5, .2, -3.6), 290, 500, "Geared elbow", "110", "ra"), ((.2, .5, -5.4), 290, 600, "Forearm frame, valve tray", "180", "ra"), ((.3, .2, -6.9), 290, 720, "Wrist: ball, ring, two rams", "140", "ra"), ((.1, .4, -8.6), 290, 830, "Hand: palm, 4 fingers, thumb", "120 + 4 x 85 + 75", "ra"),
+         ((-1.6, .95, 0), 850, 60, "Pauldron", "frame, panels: 170", "la"), ((-2.1, .6, -2.4), 850, 390, "Upper arm shells", "100", "la"), ((-2.7, .8, -5.2), 850, 600, "Forearm shells", "160", "la")]
     c = card(1080, 960, fs, v, "What the arm is made of, and about how many pieces", N); K.HERE = HERE; K.page("arm-apart.jpg", 1100, 980, [((10, 10), c)])
 def man(x, y, f=0, h=None): return K.person(x, y, 0, f, h)
 def mast(zb, y=-1.5):
