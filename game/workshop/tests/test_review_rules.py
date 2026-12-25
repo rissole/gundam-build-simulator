@@ -279,6 +279,26 @@ class RunReviewPlan(unittest.TestCase):
         self.assertEqual([f["name"] for f in result["failed"]], ["foot"])
         self.assertIn("--pages foot:0", result["failed"][0]["repro"])
 
+    def test_a_walk_passes_only_when_the_runner_reported_it(self):
+        saved = self.review.TOOLS
+        with tempfile.TemporaryDirectory() as folder:
+            self.review.TOOLS = Path(folder)
+            try:
+                runner = Path(folder) / "run_regressions.py"
+                runner.write_text("raise SystemExit('no such display')\n")
+                crashed = self.review.run_regressions(["a_walk"], Path(folder) / "log")
+                cases = [{"name": "a_walk", "passed": True}, {"name": "b_walk", "passed": False}]
+                (Path(folder) / "results.json").write_text(json.dumps({"cases": cases}))
+                runner.write_text(f"print('REGRESSION_OUTPUT', {folder!r})\nraise SystemExit(1)\n")
+                partial = self.review.run_regressions(["a_walk", "b_walk", "c_walk"], Path(folder) / "log")
+            finally:
+                self.review.TOOLS = saved
+        self.assertEqual(crashed["status"], "FAIL")
+        self.assertEqual(self.review.walk_result("a_walk", crashed), "not run")
+        self.assertEqual([self.review.walk_result(n, partial) for n in ("a_walk", "b_walk", "c_walk")],
+                         ["pass", "FAIL", "not run"])
+        self.assertEqual(self.review.walk_result("a_walk", {"status": "SKIP"}), "not run")
+
 
 class GeneratedText(unittest.TestCase):
     """A generator's --check gives the same answer on macOS and Linux."""

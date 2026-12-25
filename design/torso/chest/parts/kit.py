@@ -86,11 +86,11 @@ class Piece:
     hands=True: mirrored copies are another shape, so they get a number of their own: CH-110 becomes CH-110-R (as drawn) and CH-110-L. First try to make the piece its own mirror image. `fits`, `moves` and the drawings may go on saying CH-110 for both.
     alike: only where the second unit is the first one's mirror image (Sub, second="mirror"): that unit has this very piece all the same, laid the other way about. Seen in a mirror it sits as drawn here but flipped at X = alike, and the check tries it there too.
     way: offsets it passes on its way in, ending where it sits, e.g. [(0,0,.2)]. joint: how it is held for good; holds: what holds it until then; job: what it does.
-    carry: pocket, hand, two-hand or crane. mat: a colour of COL. made: its material in words. ready: why it comes ready-made, for a sealed thing the size of a fist."""
+    carry: pocket, hand, two-hand, trolley, hoist or crane; what weighs over 25 kg and doesn't say so itself, and all over 60 kg, is listed in HEAVY, which wins. mat: a colour of COL. made: its material in words. ready: why it comes ready-made, for a sealed thing the size of a fist."""
     def __init__(s, pn, name, page, add, job, joint, holds, way=(), cut=(), at=((0, 0, 0),), mirror="", carry="hand", tool="hand", mat="frame", made="steel", ready="", apart=None, label=True, hands=False, alike=None):
-        s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, carry, tool, mat, made, ready, label; s.hands, s.was, s.alike, s.share = hands, pn, alike, 1      # share: .5 for one piece to every two units
-        m = re.fullmatch(r"(H|L|W|N|D|R|P)-(\d\d)(\d{3})?", short(pn))     # shared hardware has one name everywhere; a cone-nosed drift pin isn't a dowel
-        if m and not name.startswith("Drift"): d, n = int(m[2]), int(m[3] or 0); s.name = {"H": f"M{d} × {n} screw", "L": f"M{d} × {n} low screw", "W": f"M{d} washer", "N": f"M{d} nut", "D": f"Ø{d} × {n} pin", "R": f"Spring ring Ø{d}", "P": f"Ø{d} × {n} split pin"}[m[1]]
+        s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, heavy(pn) or carry, tool, mat, made, ready, label; s.hands, s.was, s.alike, s.share = hands, pn, alike, 1      # share: .5 for one piece to every two units
+        m = re.fullmatch(r"(H|C|L|W|N|D|R|P)-(\d\d)(\d{3})?", short(pn))     # shared hardware has one name everywhere; a cone-nosed drift pin isn't a dowel
+        if m and not name.startswith("Drift"): d, n = int(m[2]), int(m[3] or 0); s.name = {"H": f"M{d} × {n} screw", "C": f"M{d} × {n} socket screw", "L": f"M{d} × {n} low screw", "W": f"M{d} washer", "N": f"M{d} nut", "D": f"Ø{d} × {n} pin", "R": f"Spring ring Ø{d}", "P": f"Ø{d} × {n} split pin"}[m[1]]
         if not s.ready and pn.startswith("CH-") and re.search(r"(cable|lead|wire|loom)s?$", name, re.I) and max(max(a.hi[i] for a in s.add)-min(a.lo[i] for a in s.add) for i in range(3)) > FIST: s.ready = "Lead: a cable with its plugs on, coiled to the size of a fist"
         s.way = [tuple(w) for w in way]+[(0, 0, 0)]; s.apart = tuple(apart) if apart else s.way[0]
         flips = [(1, 1, 1)]
@@ -128,19 +128,30 @@ def across(sub):
 WASHER = {6: (6, 3.2, 1.6), 8: (8, 4.2, 1.6), 10: (10, 5.2, 2), 12: (12, 6.2, 2.5), 16: (15, 8.3, 3), 20: (18.5, 10.3, 3), 24: (22, 12.3, 4), 36: (33, 18.1, 6)}
 NUT = {6: (5.8, 3.1, 5), 8: (7.5, 4.1, 6.5), 10: (9.5, 5.1, 8), 12: (11, 6.1, 10), 16: (13.5, 8.3, 13), 20: (17, 10.3, 16), 24: (20.5, 12.2, 19), 36: (31, 18.1, 29)}
 RING = {10: (8.5, 4.5, 1), 12: (9.5, 5.7, 1.3), 20: (13, 9.3, 1.4)}
+HEX_LISTS = ("legs/foot-and-ankle/hardware.csv", "legs/leg-components-detailed.csv", "torso/hip-components.csv", "torso/core/core-components.csv"); _hexes = set()
+def hexes():
+    """The H- numbers the rest of the robot uses for its hex bolts, from its own lists. The chest's screws have a socket head: they may not take one of these."""
+    if not _hexes:
+        for f in HEX_LISTS:
+            with open(os.path.join(HERE, "../../..", f), encoding="utf-8") as h: _hexes.update(re.findall(r"\bH-\d{5}\b", h.read()))
+    return _hexes
+def screwno(d, n):
+    """The number of an M d × n screw with a socket head: H-, or C- where H- is a hex bolt elsewhere."""
+    k = f"{d:02d}{n:03d}"; return ("C-" if f"H-{k}" in hexes() else "H-")+k
 def standard(p):
     """What is wrong with a shared screw, washer, nut, pin or ring as drawn, or nothing."""
-    m = re.fullmatch(r"(H|L|W|N|D|R)-(\d\d)(\d{3})?", short(p.pn))
+    m = re.fullmatch(r"(H|C|L|W|N|D|R)-(\d\d)(\d{3})?", short(p.pn))
     if p.name.startswith("Drift"): return ""                  # its cone nose is what the number stands for
     if not m or not all(hasattr(a, "rod") for a in p.add): return "is drawn as something else than rods" if m else ""
     d, n = int(m[2]), int(m[3] or 0); got = sorted((round(a.rod[3]*1000, 2), round(a.bore*1000, 2), round(a.rod[2]*1000, 2)) for a in p.add)
-    t = {"W": WASHER, "N": NUT, "R": RING}.get(m[1]); want = {"H": [(d/2, 0, n), (.75*d, 0, d)], "L": [(d/2, 0, n), (.8*d, 0, .7*d)], "D": [(d/2, 0, n)]}.get(m[1]) or [t.get(d)]
+    t = {"W": WASHER, "N": NUT, "R": RING}.get(m[1]); want = {"H": [(d/2, 0, n), (.75*d, 0, d)], "C": [(d/2, 0, n), (.75*d, 0, d)], "L": [(d/2, 0, n), (.8*d, 0, .7*d)], "D": [(d/2, 0, n)]}.get(m[1]) or [t.get(d)]
     if want == [None]: return "" if len({z for z in got}) == 1 else "is no plain ring"
     return "" if len(got) == len(want) and all(abs(x-y) < .06 for a, b in zip(got, sorted(want)) for x, y in zip(a, b)) else f"is drawn {got}, the shared one is {sorted(want)} (radius, bore, length in mm)"
 class Page:
-    """control: what the player's hands do (bolts, press, screw in, slide, hang, crane, turn, snap, mallet, wind, plug ...). where: bench, lift up, lift down, floor.
-    waits: page ids that must be finished first (default: the page before). tell: the refusal that names this page. kind: build, test, carry, move. extra: seconds beyond handling the pieces."""
-    def __init__(s, id, title, control, where, tell, see, waits=None, kind="build", extra=0): s.id, s.title, s.control, s.where, s.tell, s.see, s.waits, s.kind, s.extra = id, title, control, where, tell, see, waits, kind, extra
+    """control: what the player's hands do (bolts, press, screw in, slide, hang, crane, turn, snap, mallet, wind, plug ...). where: bench, socket stand, lift up, lift down, floor.
+    waits: page ids that must be finished first (default: the page before). tell: the refusal that names this page. kind: build, test, carry, move. extra: seconds beyond handling the pieces.
+    up: which way of the drawing points up from this page on; without it the work lies as it did. whole.py wants a machine named wherever more than 60 kg are turned."""
+    def __init__(s, id, title, control, where, tell, see, waits=None, kind="build", extra=0, up=None): s.id, s.title, s.control, s.where, s.tell, s.see, s.waits, s.kind, s.extra, s.up = id, title, control, where, tell, see, waits, kind, extra, up
 class Sub:
     """fits: pairs of part numbers meant to overlap, with why (a press fit, a squeezed seal) ; how deep, where that is more than 1.5 mm, is in squeezes.csv. fixed: neighbours as Shapes. mount: the way the finished thing goes in, checked against fixed.
     moves: (name, part numbers that move, function of 0..1 giving an offset) checked against everything else in the sub-assembly, unless its fourth item names part numbers to leave out.
@@ -203,7 +214,25 @@ def ways(pieces, table):
         if isinstance(w, str): p.turned = w
         elif w: p.way = [tuple(o) for o in w]+[(0, 0, 0)]
 def laid(piece): return bool(getattr(piece, "turned", "")) or piece.ready.startswith("Lead") or piece.name.endswith(" length") or short(piece.pn).startswith("CH-199-")      # soft cables and their ends, made up in the hand: checked at rest only
-def seconds(piece): return {"pocket": 5, "hand": 9, "two-hand": 16, "crane": 55}[piece.carry]*len(piece.placed)
+def seconds(piece): return {"pocket": 5, "hand": 9, "two-hand": 16, "trolley": 22, "hoist": 40, "crane": 55}[piece.carry]*len(piece.placed)
+# --- weight: over 25 kg takes both hands, over 60 kg nobody lifts it. Trolley: it lies at the height of the work and is slid or tipped across. Hoist: the wheeled floor hoist, pumped by hand. Crane: from above, with the pendant. ---
+ONE_HAND, BY_HAND, ON_TROLLEY, ON_HOIST = 25, 60, 125, 400
+HEAVY = {f"CH-{n}": way for way, ns in {
+    "two-hand": "171 207 226 235 242 252 273 821 842 902-A 907 919-H 923 924 927 993 994",
+    "trolley": "104 105 106 134 136 137 129 133 135 138 153 203 212 214 233 236 243 244 261 272 281 282 351 361 364 365 803 919-A 922 932-B 938 992",
+    "hoist": "802 812 813 816 107 120 111 201 204 222 224 251 352 353 354 355 363 367 901 902-C 903 905 908 917 919-B 919-C 919-E 929 930 931 933-D",
+    "crane": "202 206 211 932-A"}.items() for n in ns.split()}
+def heavy(pn): return HEAVY.get(short(pn)) or HEAVY.get(re.sub(r"-[RL]$", "", short(pn)))      # CH-908 stands for CH-908-R and CH-908-L too
+DENSITY = (("foam core", 500), ("foam", 300), ("leather", 300), ("aluminium section", 1100), ("aluminium", 2700), ("sandwich", 1500), ("circuit", 2000), ("rubber", 1200), ("bronze", 8800), ("paper", 150), ("copper in a plastic", 4000), ("copper", 8900), ("glass", 2500), ("plastic", 1200), ("nylon", 1150), ("woven wire", 4000))      # the first that fits: a panel of two 1.5 mm skins on foam, a pad of foam in leather, a hollow section drawn solid, all rounded up
+def kg(p, cells=90000):
+    """A piece's weight from its volume, on a grid of at most 90000 points, or 400000 where that says 50 to 70 kg, near the 60 a person may lift; what isn't in DENSITY counts as steel, and what is hollow but drawn solid as solid."""
+    q = p.placed[0]; n = [max(4, min(160 if cells == 90000 else 600, math.ceil((h-l)/.0025))) for l, h in zip(q.lo, q.hi)]; d = [(h-l)/k for l, h, k in zip(q.lo, q.hi, n)]
+    while n[0]*n[1]*n[2] > cells: i = max(range(3), key=lambda k: n[k]); n[i] = max(4, n[i]//2 if cells == 90000 else n[i]*9//10); d[i] = (q.hi[i]-q.lo[i])/n[i]
+    c = sum(q.depth((q.lo[0]+(i+.5)*d[0], q.lo[1]+(j+.5)*d[1], q.lo[2]+(k+.5)*d[2])) > 0 for i in range(n[0]) for j in range(n[1]) for k in range(n[2])); m = c*d[0]*d[1]*d[2]*density(p); return kg(p, 400000) if cells == 90000 and BY_HAND-10 < m < BY_HAND+10 else m
+def density(p): return next((d for w, d in DENSITY if w in p.made), 7850)
+def on_trolley(size):
+    """Fits the parts trolley (parts_trolley.gd): a deck 1.20 × 0.60 with 0.95 above it, flat or on edge, or the side rack, 3.0 long, 1.0 high, 0.45 deep."""
+    a, b, c = sorted(size, reverse=True); return a <= 1.205 and (b <= .605 or b <= .955 and c <= .605) or 1.205 < a <= 3.0 and b <= 1.0 and c <= .45
 def minutes(sub): return (sum(map(seconds, sub.pieces))+sum(6+p.extra for p in sub.pages))/60
 def check(sub, quiet=False, pick=()):
     """pick: part numbers; then only what touches one of them is tried, which is quick."""
@@ -221,11 +250,13 @@ def check(sub, quiet=False, pick=()):
         if p.pn in seen: bad.append(f"{p.pn} is listed twice; use `at` for more of the same, or another number")
         seen[p.pn] = p; m = re.fullmatch(r"CH-(\d{3})(-[A-Z])?(@.+)?", p.pn)
         if m and not m[3] and not within(sub.numbers, m[1]): bad.append(f"{p.pn} is outside its numbers {sub.numbers}")
-        if not m and not re.fullmatch(r"(H|L|W|N|D|R|OR|P|G)-\d+(@.+)?", p.pn) or not GAME.search(short(p.pn)): bad.append(f"{p.pn} isn't a part number the game accepts: letters, three digits, at most one letter behind them")
+        if not m and not re.fullmatch(r"(H|C|L|W|N|D|R|OR|P|G)-\d+(@.+)?", p.pn) or not GAME.search(short(p.pn)): bad.append(f"{p.pn} isn't a part number the game accepts: letters, three digits, at most one letter behind them")
         if standard(p): bad.append(f"{p.pn} {p.name} {standard(p)}")
+        if short(p.pn) in hexes(): bad.append(f"{p.pn} is a hex bolt in the foot, legs, hip or core, and a hexagon won't go into this socket screw's round pocket: call it {short(p.pn).replace('H-', 'C-')}")
+        if p.tool in ("trolley", "hoist", "crane") and p.tool != p.carry: bad.append(f"{p.pn} {p.name} is set by {p.tool} but comes by {p.carry}")
         if p.page not in ids: bad.append(f"{p.pn} is on no page")
         if p.ready and p.size[0] > FIST and not p.ready.startswith("Lead"): bad.append(f"{p.pn} {p.name} is ready-made but {p.size[0]:.2f} m long")
-        if p.carry in ("two-hand", "crane") and p.size[0] > .3 and re.search(r"\b(hands?|hold)\b", p.holds) and "thread" not in p.holds: bad.append(f"{p.pn} {p.name} is held by hand while it is fixed, {p.size[0]:.2f} m long")
+        if p.carry not in ("pocket", "hand") and p.size[0] > .3 and re.search(r"\b(hands?|hold)\b", p.holds) and "thread" not in p.holds: bad.append(f"{p.pn} {p.name} is held by hand while it is fixed, {p.size[0]:.2f} m long")
         if not (p.joint and p.holds and p.job): bad.append(f"{p.pn} has no joint, holder or job")
     for i, p in enumerate(sub.pages):
         if p.kind == "build" and not sub.on(p): bad.append(f"page {p.id} fits nothing")
@@ -243,7 +274,7 @@ def check(sub, quiet=False, pick=()):
             near = [b for b in there if all(q.lo[i]-.001 < b.hi[i] and b.lo[i]-.001 < q.hi[i] for i in range(3))]
             if len(way) == 1 and near and not laid(q.piece): bad.append(f"{q.key} {q.piece.name} has no way in, but goes against {near[0].key}")
             for o in [*_steps(way), (0, 0, 0)]:
-                for b in (there if any(o) else down)+(walls if page.where != "bench" else []):
+                for b in (there if any(o) else down)+(walls if page.where not in ("bench", "socket stand") else []):
                     if (q.key, b.key) in clash or planned(q, b, o) or not chosen(q.key, b.key): continue
                     v = meet(q, b, o, 250 if any(o) else 700)
                     if v: clash.add((q.key, b.key)); bad.append(f"{q.key} {q.piece.name} {'on its way in' if any(o) else 'in place'} cuts {v*1000:.0f} mm or more into {b.key}{' '+b.piece.name if hasattr(b, 'piece') else ''} at {[round(x, 3) for x in o]}")

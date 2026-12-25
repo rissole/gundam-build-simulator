@@ -35,12 +35,23 @@ const KNOWN_HIP := ["core pickup","core_store seat","backpack_store seat","head_
 ## (crane_ride_arm_store_test).
 const OWN_STAGE := ["right_shin","right_arm_store"]
 
+## Trips whose way down meets something in this world, found 2026-12-26 and not
+## yet judged one by one: a load meeting the rig it lands in farther than 30 cm
+## from its seat, equipment that is elsewhere by then, or a real fault. Judge
+## each in its own stage; the list only shrinks.
+const WAY_OPEN := [
+	"shin","fork","spar","right_shin","right_fork","right_spar",
+	"right_foot","chest_store","core_store","backpack_store","cassette","left_arm",
+	"right_arm","head_baseplate_to_fixture","head_left_to_fixture","head_right_to_fixture","head_top","head_top_to_fixture",
+	"outer_shell"]
+
 func run() -> void:
 	if not await start("foot"):finish_as("CRANE_RIDE_CLEARANCE");return
 	bind()
 	var known: Dictionary=KNOWN.duplicate()
 	for end in KNOWN_HIP:known[end]=HIP_GALLERIES
 	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key not in OWN_STAGE),"foot",known)
+	ways_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key!="right_arm_store"),"foot",WAY_OPEN)
 	for key in ["foot_cradle","right_foot","empty_pallet"]:expect(ride.ridden(key),key+" is ridden")
 	if fill_to_cradle():await ride_route("foot_cradle",NAN,Vector3(-2.0,0,0))
 	finish_as("CRANE_RIDE_CLEARANCE")

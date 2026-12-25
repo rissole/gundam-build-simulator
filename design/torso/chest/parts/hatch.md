@@ -17,7 +17,7 @@ Pieces and pages: [hatch.py](hatch.py), [hatch.csv](hatch.csv). Rules and room: 
 
 ## The build
 
-Every page's `tell` line is in hatch.py. Catch, opener and frame are three separate jobs, in any order.
+From "Bolts from behind" on, the hatch, 267 kg by then, lies on its face across the neck's two trestles: the crane turns it over by the two straps that hold the plates. The bars and the handle are reached from below, between the trestles. On its way to the chest the crane turns it back. Every page's `tell` line is in hatch.py. Catch, opener and frame are three separate jobs, in any order.
 
 | Page | Control | Joint | What goes on | Held by | What you see |
 | --- | --- | --- | --- | --- | --- |
@@ -36,11 +36,11 @@ Every page's `tell` line is in hatch.py. Catch, opener and frame are three separ
 | Two posts, six ribs | push together | tongue | Six ribs, two posts | The tongues | A ladder |
 | Twelve wedges | mallet | wedge | Twelve wedges | A tap | Each blow shuts a joint |
 | Rubber sheet | lay on | glue spots | Sheet | Its weight | Knock: no ring |
-| Three armour plates | crane | | Three plates | Their weight | Suddenly it is a hatch |
-| Bolts from behind | torque wrench | bolt | Twelve M10 | Threads | Not one hole in the face |
+| Three armour plates | set down, then strap | | Three plates, about 20 kg each | Two straps round all of it | Suddenly it is a hatch |
 | Ochre recesses | press in | press | Two recesses | Their rims | The first colour |
+| Bolts from behind | crane, then wrench | bolt | Twelve M10; then the straps come off | Threads | Not one hole in the face |
 | **Works into the frame** | | | | | |
-| Catch into the frame | bolts, long wrench | bolt | Four M12 | The recess | Arms come up through slots |
+| Catch into the frame | bolts, long wrench | bolt | Four M12 | The recess | Arms go down through slots |
 | Two bars | hold and screw | bolt | Two bars, two feet, four long screws | Your hand | One turns, one stays |
 | **Try the catch** (test) | pull | | | | Let go: clack |
 | Opener into the frame | torque wrench | bolt | Four M12 | The notch | The roller sits along the top |
@@ -78,7 +78,7 @@ Every page's `tell` line is in hatch.py. Catch, opener and frame are three separ
 | Socket | In the tunnel's left wall at (−0.56, Y+2.015, Z14.36), Ø28, facing in |
 | Free | \|X\| 0.44..0.53 in front of Y+2.06, Z14.54..14.66, for the gear and the arms. Your own roller (Y+2.06, Z14.60, radius 0.05) must stay inside \|X\| 0.40 |
 
-**Workshop:** a stand that turns the frame over; the crane, by the upper bar.
+**Workshop:** the neck's two trestles, free by then, with the crane over them; two straps. No stand that turns. To the chest the crane takes it by the upper bar.
 **Modelling:** the catch spring's two straight legs lie in one plane through the shaft, one in the hook's hub, one in the shaft block; the back plate has a shallow trough behind the roller. Real teeth on ring, planets, pinion and hinge gear. Moving groups: the catch shaft with its hubs and lower bar; the hatch; the opener's insides, only while open to view.
 
 ## Checked
@@ -90,6 +90,10 @@ Every page's `tell` line is in hatch.py. Catch, opener and frame are three separ
 
 ## Not proven
 
-- Weight (guessed at 90 kg) and the motor: about 4 Nm at its shaft to lift that. The drive is on one side only; the frame must be stiff enough.
+- **The opener is too weak for the real weight.** It was sized for a guessed 90 kg; by its parts the hatch weighs about 370, its middle 0.82 m from the hinge. Held level that is about 3000 Nm, four times as much (hand sums, not simulated):
+  - Motor: about 17 Nm at its shaft, not 4.
+  - Pinion: about 55 kN on teeth 27 mm wide, on one side only. Too much for steel teeth this small.
+  - Clutch: about 1000 Nm through six plates 68 mm across needs a spring of some 60 kN, over 20 MPa on the plates. It can't hold the hatch level, and "pull 20 kg at the edge" is then only a tenth of what it holds, less than friction varies.
+  - What still works: the way it swings, the catch, the crane that hangs it. **Open for a redesign** (shapes change, so not done here): a lighter hatch (its frame, 190 kg of steel, in aluminium: about 245 kg in all, still too much alone), the weight balanced by springs or gas struts, or a drive on both sides with a brake instead of the clutch.
 - Clutch grip: it must hold the hatch level yet slip at a pull of about 20 kg at the edge. Real friction may need a brake.
 - The snap over the strikers is allowed for by shape, not simulated. Strength, seal squeeze, how the handle feels.

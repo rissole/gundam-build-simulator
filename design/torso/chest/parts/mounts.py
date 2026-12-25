@@ -44,7 +44,7 @@ add("CH-314", "Guide cone", "cone", [B(-78, 78, -62, 62, 90, 100)], "Its funnel 
     cut=[R(0, 0, 89.9, 10.2, 17, r2=26)]+[R(x, y, 89, 12, 12.5) for x, y in SEAT]+[c for o in COVER for c in hole(*o, DN, 16, 6)])
 add("H-06016@cone", "M6 × 16 screw", "cone", screw(*COVER[0], DN, 16, 6), "Holds the guide cone", "thread in the body", "thread", at=[(x*.124, y*.1, 0) for x in (0, 1) for y in (0, 1)], way=[(0, 0, 50)], tool="torque wrench", mat="yellow", apart=(0, 0, 340), label=False)
 add("W-12", "M12 washer", "deck", [R(0, 55, 10, 2.5, 12, 6.2)], "Spreads the screw's load", "under the screw", "on the screw", twin=True, way=[(0, 0, 140)], mat="steel", apart=(0, 90, 60))
-add("H-12030", "M12 × 30 screw", "deck", screw(0, 55, 12.5, DN, 30, 12), "Holds the mount on the deck", "thread in the deck", "thread", twin=True, way=[(0, 0, 140)], tool="torque wrench", mat="yellow", apart=(0, 90, 100))
+add("C-12030", "M12 × 30 screw", "deck", screw(0, 55, 12.5, DN, 30, 12), "Holds the mount on the deck", "thread in the deck", "thread", twin=True, way=[(0, 0, 140)], tool="torque wrench", mat="yellow", apart=(0, 90, 100))
 
 PAGES = [
  Page("base", "Base", "tap in", "bench", "Tap both pins into the mount base first.", "A plate with a stub in the middle and two pins", waits=[]),

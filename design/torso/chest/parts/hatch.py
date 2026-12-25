@@ -104,7 +104,7 @@ def plate(s0, s1, top=False, bot=False):
 PAN = lambda s0, d=0: B(-.226-d, .226+d, s0+.031-d, s0+.119+d, 0, .3)
 add("CH-891-A", "Rubber sheet", "rubber", [B(-.495, .495, .145, 1.635, .1320, .1378)], "Keeps the armour from ringing when something hits it", "glue spots", "Its own weight", [UP(.2)], cut=[PAN(.15, .001), PAN(1.47, .001)], mat="rubber", carry="two-hand", made="rubber")
 for c, n, a in (("A", "top", (.04, .5985, True)), ("B", "middle", (.6000, 1.1590)), ("C", "bottom", (1.1605, 1.74, False, True))):
-    add(f"CH-892-{c}", f"Armour, {n}", "armour", plate(*a), "What the world sees", "bolt", "Its own weight", [UP(.2)], mat="dark", carry="crane" if 0 else "two-hand", made="armour plate, 12 mm",
+    add(f"CH-892-{c}", f"Armour, {n}", "armour", plate(*a), "What the world sees", "bolt", "Its own weight, then two straps", [UP(.2)], mat="dark", carry="crane" if 0 else "two-hand", made="aluminium armour plate, 12 mm",
         cut=([ox(-.4515, .4515, .0545), *[B(*sorted((s*.4405, s*.5305)), 0, .118, 0, .2) for s in (1, -1)], PAN(.15, .0005)] if c == "A" else [PAN(1.47, .0005)] if c == "C" else []))
 AP = [f"CH-892-{c}" for c in "ABC"]
 screw("H-10075", "armour-bolts", [(x, s, .072) for s in RIBS for x in (-.40, .40)], 10, IN, .075, [f"CH-890-A@{k}" for k in range(6)]+["CH-891-A"]+AP, job="Pulls armour, rubber and rib together from inside")
@@ -168,10 +168,10 @@ PAGES = [G("hooks", "One shaft, five hubs", "slide and pin", "Pin the hooks, arm
     G("frame", "Two posts, six ribs", "push together", "Push the two posts onto the ribs first.", "A ladder", []),
     G("wedges", "Twelve wedges", "mallet", "Drive in the wedges first.", "Each blow pulls a joint shut"),
     G("rubber", "Rubber sheet", "lay on", "Lay the rubber sheet on the frame first.", "Knock on it: no ring"),
-    G("armour", "Three armour plates", "crane", "Lay the three armour plates on first.", "Suddenly it is a hatch", extra=110),
-    G("armour-bolts", "Bolts from behind", "torque wrench", "Tighten the armour bolts first.", "Turn the stand over: twelve holes in the ribs, not one in the face"),
-    G("recess", "Ochre recesses", "press in", "Press in the two ochre recesses first.", "The first colour", ["armour"]),
-    G("catch-in", "Catch into the frame", "bolts, long wrench", "Bolt the catch shaft into the frame first.", "The handle arms come up through their slots", ["recess", "armour-bolts", "hooks-ends"]),
+    G("armour", "Three armour plates", "set down, then strap", "Strap the three armour plates on first.", "Suddenly it is a hatch. Two straps round all of it hold the loose plates", extra=30),
+    G("recess", "Ochre recesses", "press in", "Press in the two ochre recesses first.", "The first colour"),
+    G("armour-bolts", "Bolts from behind", "crane, then wrench", "Tighten the armour bolts first.", "The crane takes both straps, turns the hatch over and lays it on its face across two trestles: twelve holes in the ribs, not one in the face. After the last bolt the straps come off", extra=80),
+    G("catch-in", "Catch into the frame", "bolts, long wrench", "Bolt the catch shaft into the frame first.", "The handle arms go down through their slots", ["recess", "armour-bolts", "hooks-ends"]),
     G("handles", "Two bars", "hold and screw", "Screw on both handle bars first.", "One turns, one stays"),
     G("try-catch", "Try the catch", "pull", "Pull the handle and try the hooks first.", "Handle out: both hooks and the inside lever rise. Let go: clack", kind="test", extra=10),
     G("opener-in", "Opener into the frame", "torque wrench", "Bolt the opener into the frame first.", "The roller sits in its notch along the top edge", ["armour-bolts", "pinion"]),

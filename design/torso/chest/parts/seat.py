@@ -184,9 +184,9 @@ add("CH-736", "Headrest pad", "posts", [box(-.120, .120, -.303, -.268, HR-.003, 
 add("CH-749-A", "Suit socket", "suit", [box(-.245, -.205, .262, .298, ZC-.034, ZC-.006), rod((-.225, .298, ZC-.024), AY, .014, .0095)], "The pilot's suit plugs in here", "one screw up into the pan tube", "its half-round seat under the tube", cut=[rod((-XF, .2, ZC), AY, .15, T), rod((-XF, .28, ZC-.04), UP, .04, .003)], way=[(0, 0, -.06)], mat="brass", carry="pocket", made="sealed connector", ready="a sealed connector, bought tested", apart=(-.12, .20, -.16))
 add("H-06025@suit", "M6 × 25 screw", "suit", screw((-XF, .28, ZC-.034), UP, .025, .006), "Holds the suit socket", "thread in the pan tube", "its thread", way=[(0, 0, -.05)], apart=(-.12, .20, -.22), **S)
 add("CH-749-B", "Suit lead", "suit", tube([(-.238, .262, ZC-.028), (-.238, .10, ZC-.034), (-.264, .04, ZC-.060), (-.264, .04, ZC-.08)], .004)+[rod((-.264, .04, ZC-.125), UP, .05, .010)], "Power, air sensor and voice for the suit", "plugs into the socket's back", "its plug", way=[(-.0, -.06, -.0)], mat="copper", made="braided cable with a plug", apart=(-.20, .06, -.10))
-add("H-12040", "M12 × 40 screw", "bolt", screw((X, -.28, F+.0085), DOWN, .040, .012), "Holds the seat to the cockpit", "thread in the cockpit's floor", "its thread", way=[(0, 0, .04)], at=((0, 0, 0), (0, .54, 0)), apart=(0, 0, -.18), **S, **M)
+add("C-12040", "M12 × 40 screw", "bolt", screw((X, -.28, F+.0085), DOWN, .040, .012), "Holds the seat to the cockpit", "thread in the cockpit's floor", "its thread", way=[(0, 0, .04)], at=((0, 0, 0), (0, .54, 0)), apart=(0, 0, -.18), **S, **M)
 add("W-12", "M12 washer", "bolt", [rod((X, -.28, F+.006), UP, .0025, .012, .0062)], "Under a floor screw's head", "under the screw", "lies in the rail", way=[(0, 0, .04)], at=((0, 0, 0), (0, .54, 0)), mat="steel", carry="pocket", apart=(0, 0, -.21), **M)
-P.sort(key=lambda p: p.pn == "H-12040")                        # washers before their screws
+P.sort(key=lambda p: p.pn == "C-12040")                        # washers before their screws
 order = {"W-10": "H-10035", "W-10@low": "H-10035@low"}
 for w_, h in order.items():
     i, j = [next(k for k, p in enumerate(P) if p.pn == n) for n in (w_, h)]
@@ -235,7 +235,7 @@ def slabs():                                                    # the cockpit's 
     f = [box(xs[i], xs[i+1], ys[j], ys[j+1], F-.05, F) for i in range(5) for j in range(5) if not (i % 2 and j % 2)]
     return f+[box(-.70, .70, .92, 1.0, 12.55, 13.0), box(-.70, .70, .92, 1.0, 14.40, 14.75), box(-.70, -.48, .92, 1.0, 13.0, 14.4), box(.48, .70, .92, 1.0, 13.0, 14.4), box(-.70, -.58, -.55, .92, 12.55, 14.63), box(.58, .70, -.55, .92, 12.55, 14.63), box(-.7, .7, -.55, -.43, 12.55, 14.75), box(-.7, .7, -.43, .92, 14.63, 14.75)]
 FIX = slabs(); GO = .37; MOUNT = [(0, 1.6-.2*i, GO) for i in range(9)]
-STILL = {"CH-701", "CH-703", "CH-703@front", "H-06025@rear", "H-06025@front", "H-12040", "W-12"}                                 # stays on the floor when the slide moves
+STILL = {"CH-701", "CH-703", "CH-703@front", "H-06025@rear", "H-06025@front", "C-12040", "W-12"}                                 # stays on the floor when the slide moves
 BASE = STILL | {"CH-702", "CH-703@slide", "CH-703@slide2", "H-06025@slide", "CH-704", "CH-705", "CH-706", "CH-707", "H-08025", "P-03020", "CH-708", "D-08040", "CH-709", "H-06025@head", "CH-710", "CH-711", "CH-714", "H-10035@low", "W-10@low"}
 ALL = {p.pn for p in P}; BUCKET = ALL-BASE; HEAD = {"CH-731", "CH-732", "CH-736"}; NOFLOOR = {f"neighbour {i+1}" for i in range(len(FIX))}
 SUB = Sub("seat", "Pilot's seat", (700, 749), (-.29, .29, -.42, .44, F-.05, 14.45), G, P, fits=[("CH-729", "CH-723", "the belt is wound on, which a straight way in can't show; turning() checks it at rest"), ("CH-734", "CH-738", "the soft lap strap is held aside while the pad goes in; turning() checks both at rest")], fixed=FIX, mount=MOUNT, moves=[
@@ -278,7 +278,7 @@ def turning():
             if not fine(q, plate, back): bad.append(f"{n} is not held by the plate")
     print(f"  Pawl {math.degrees(FREE-HELD):.0f} degrees from clear to caught: {'catches a tooth' if ok1 else 'NEVER CATCHES'}. Pull bar lifts the pins {lift*1000:.0f} mm. Tongues go in, are held within 2 mm, and let go with the button pressed.")
     tool = [("floor screw front", (X, .26), .15), ("floor screw rear", (X, -.28), .30)]
-    for n, (x, y), h in tool: hit(f"wrench over the {n}, slide {'back' if y > 0 else 'forward'}", Placed(Piece("H-12040", "wrench", "bolt", [rod((x, y, F+.0215), UP, h, .011)], "x", "x", "x"), (0, 0, 0)), [q for k, l in by.items() if k not in STILL for q in l], (0, .04 if y > 0 else -.04, 0))
+    for n, (x, y), h in tool: hit(f"wrench over the {n}, slide {'back' if y > 0 else 'forward'}", Placed(Piece("C-12040", "wrench", "bolt", [rod((x, y, F+.0215), UP, h, .011)], "x", "x", "x"), (0, 0, 0)), [q for k, l in by.items() if k not in STILL for q in l], (0, .04 if y > 0 else -.04, 0))
     if not ok1: bad.append("the pawl never meets a tooth")
     print(*(f"  FAIL {x}" for x in sorted(set(bad))), sep="\n") if bad else print("  All turning checks pass."); return bad
 def pictures():

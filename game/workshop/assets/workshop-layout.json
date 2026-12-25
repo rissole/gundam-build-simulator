@@ -4363,17 +4363,17 @@
           ],
           [
             23.4,
-            4.8,
+            7.0,
             -7.3
           ],
           [
             14.1,
-            4.8,
+            7.0,
             -8.35
           ],
           [
             14.1,
-            4.8,
+            7.0,
             9.9
           ],
           [
@@ -4420,8 +4420,7 @@
           "distance": 1.13
         },
         "receiver_support": "arm_cassette",
-        "receiver_contact": true,
-        "crossing_equipment": "foot_jig"
+        "receiver_contact": true
       },
       "left_pauldron": {
         "title": "Left pauldron",

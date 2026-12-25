@@ -13,7 +13,9 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 | `skeleton` | Ribs, spine, shoulder beam, backpack rails, bands, front rail, lifting posts, lugs, front ties | CH-201..299 | On the lift, down |
 | `neck` | Neck mount: bridge box, fixed spoke, key | CH-351..399 | Bench, then the crane |
 | `dock` | Core dock; power from it to the waist, cockpit, shoulders, chest front, neck and backpack | CH-151..199 | On the lift, up, from behind, inside the finished skeleton |
-| `sockets` | Shoulder sockets, both sides | CH-801..849 | Bench, then the crane |
+| `hubmotor` | Motor and brake in the middle of each turning joint | CH-480..499 | Bench |
+| `turn` | Shoulders' turning joints: ball ring, planet gears, stops, tongue | CH-801..803, 807..810, 815..820, 827..828 | Bench |
+| `sockets` | Shoulder sockets, both sides, built on the turning joints | CH-804..806, 811..814, 821..826, 829..849 | Bench, then the crane |
 | `hull`: `wheels`, `floor`, `cage` | Cockpit floor, wheels and their drive, cage, walls, roof | CH-401..599 | On the track in front of the lift |
 | `seat` | Pilot's seat and harness | CH-700..749 | Bench |
 | `controls`: `sticks`, `pedals` | The two sticks with their linkages; the pedals | CH-751..799 | Bench |
@@ -29,7 +31,7 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 
 ## Rules for everyone
 
-- **Hardware numbers are shared:** `H-ddlll` cap screw (H-12040 is M12 × 40), `L-ddlll` the same with a low head, where a full one has no room, `W-dd` washer, `N-dd` nut, `D-ddlll` dowel or pin, `R-dd` spring ring for a shaft or bore, `OR-ddd` round seal, `P-ddlll` split pin, `G-01` grease nipple.
+- **Hardware numbers are shared:** `H-ddlll` cap screw with a socket head (H-10040 is M10 × 40), `C-ddlll` the same where the rest of the robot has that H- number for a **hex bolt** (H-12030, H-12040, H-12050: here C-12030, C-12040, C-12050; `kit.screwno` picks the letter and `kit.check` refuses the wrong one), `L-ddlll` the same with a low head, where a full one has no room, `W-dd` washer, `N-dd` nut, `D-ddlll` dowel or pin, `R-dd` spring ring for a shaft or bore, `OR-ddd` round seal, `P-ddlll` split pin, `G-01` grease nipple.
   Use these thread sizes only: M6, M8, M10, M12, M16, M20, M24, M36. The same screw used in two places is one number: write `H-10025@hinge` for the second place.
   Their sizes are tables in `kit.py`, and the check refuses one drawn differently.
 - **The game's rule for a number:** letters, digits, at most one letter behind them: `CH-774-A` or `CH-110-R`, never `CH-851-A-R` or `CH-779-1`. A right and left pair needs a number of its own. The check refuses the rest.
@@ -40,6 +42,41 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 - **Controls:** name what the hands do. Neighbouring pages differ, the kit checks it. Tools the player has: hands, torque wrench, mallet. A new tool needs a reason; so does a fixture. No levers.
 - **No gate that can't be obeyed.** Each page waits for what it names, and its `tell` line says what to do: "Fit the drive wheels first." Verb first, name the thing, no "it", no jargon the player hasn't seen, no axis words.
 - **What the player sees matters:** covers go on last, moving parts move by hand once before they close.
+
+## How the heavy parts come
+
+Over 25 kg a part takes both hands; over 60 kg nobody lifts a part or a finished unit by hand. `HEAVY` in [kit.py](kit.py) names the way for each number, the parts lists follow it, and `whole.py fit` weighs every part and refuses a wrong way, or more than six in a row by crane or by hoist. It weighs finished units too. `goes` in [whole.py](whole.py) reads off the pages where each thing was built and where it goes on, whatever the page is called: a thing over 60 kg is refused unless that page's own control names the crane or the hoist, or it rolls there on its stand or wheels (`WHEELED`). The shoulder socket's two ring halves, 318 kg each, go on trial by crane and to their peg by hoist ([how](sockets.md)); its turning joint, 565 kg, stays on the socket stand, and the crane brings the cup to it.
+
+**Nobody turns over more than 60 kg by hand either.** `turnovers` in whole.py (`whole.py turns`, one minute) follows each separate thing off the chest from page to page. A page may name which way of the drawing lies up (`up`). It refuses, unless the control has the crane, the hoist or the socket stand's hand wheel at work (unhooking the crane or locking the wheel isn't): another way up than before, words that say it is turned, tipped, rolled or flipped over, and pieces of 15 kg or more from two opposite sides when no page names the way it lies. It doesn't see whether a thing would stay put in the way a page names.
+
+| Way | Up to | Parts (CH-) | You |
+| --- | --- | --- | --- |
+| **Parts trolley** | 125 kg, and it has to fit: deck 1.20 × 0.60 with 0.95 above it, flat or on edge, or the side rack, 3.0 × 1.0 × 0.45 | 104, 105, 106, 129, 133, 134, 135, 136, 137, 138, 153, 203, 212, 214, 233, 236, 243, 244, 261, 272, 281, 282, 351, 361, 364, 365, 803, 919-A, 922, 932-B, 938, 992 | Wheel it alongside; the part lies at the height of the work and is slid or tipped across. **Still to be built:** today's [trolley](../../../game/parts-trolley.md) is loaded and emptied by hand, a part at a time. Loading without lifting and sliding across are new, and nobody has checked the reach from it to the work at the raised lift |
+| **Floor hoist** | 400 kg | 107, 111, 120, 201, 204, 222, 224, 251, 352, 353, 354, 355, 363, 367, 802, 812, 813, 816, 901, 902-C, 903, 905, 908, 917, 919-B, 919-C, 919-E, 929, 930, 931, 933-D | Hook on, pump the handle, push it over, let it down with the valve |
+| **Crane** | | 101, 102, 127, 131, 132, 152, 202, 205, 206, 211, 221, 227, 231, 241, 356, 805, 811, 841, 932-A | From above, with the pendant |
+
+- **Finished units over 60 kg:** a side cover (106 kg) comes by crane. Two straps, 50 mm wide, hook under its rolled top edge at |X| 1.77, Y+0.85 and −0.66, and hang from the belly rails' 2.0 m sling bar at Z15.50. They pass in front of and behind the shoulder; `whole.py fit` tries them against everything on the chest with 20 mm of air. You push the cover home, let the crane down 60 mm and the hooks drop free.
+  An intake (about 150 kg) can't hang in: armour stands over its mouth. The crane lifts it from the bench by two straps round its box onto the forks of the front's left or right rolling stand, empty by then, forks 1.10 m above the floor. You roll it to the chest and push it off the forks into its hole.
+  A front tie (158 kg) comes by crane on one strap round its turnbuckle, see [skeleton.md](skeleton.md). The neck stands on the boosters' trestles at the bench; the crane pulls its foot, 94 kg, up under it in two straps ([how](neck.md)). `trestles` in whole.py checks that its centre stays between them. `sling` tries the tie and its strap too. The top's nose, 91 kg, is no longer finished first: its back plate goes on, 38 kg, then the rest piece by piece.
+- **Close to the limit, by hand:** a side screen panel and the pilot's seat, 59 kg each.
+- **Rough weights:** glass, plastic, nylon and copper no longer count as steel, and an aluminium section, drawn solid but hollow, counts as 40% full.
+- **Wrong weights:** the armour plates and the collar's castings counted as steel. They are aluminium, like the core frame's: 913 weighs 56 kg, not 163, so 892-B, 892-C, 909..915, 939..941, 993 and 994 stay in the hands. The intake's filter (879-H) is folded paper, 2 kg, not 91. The cockpit's outer panels are two thin skins on foam and its pads are foam in leather: CH-552 weighs 13 kg, CH-574 7 kg, not 71 and 171.
+- **The floor hoist is new:** a wheeled stand with a hook arm and a hand pump, one for lift, stands and bench. Reach 1.0 m, hook up to 2.2 m, floor 1.3 × 0.9. The armour already asked for "a small hoist"; this is it.
+
+## Equipment without a model
+
+What the chest's pages use and nobody has modelled. Metres: width × depth × height. **For the Workshop:** the socket stand turns wider than its place in the hall's plan.
+
+| What | Size | Moves | Used for | Place in the hall |
+| --- | --- | --- | --- | --- |
+| **Socket stand** | 1.6 × 2.8 × 2.4 standing. **While it turns it needs 2.2 of free width:** the cup and bridge reach 1.07 to either side of the turning line, and that line runs from back to front, 1.10 above the floor. The lowest point stays 0.65 up, the ring halves 0.17 | Arm on one pedestal, half a turn by hand wheel; fork with four clamps, two to each long edge of the web's tail, gripping between Y−0.73 and −0.43 ([why](turn.md#the-build)), folds away; four M24 that go in from behind | Turning joints and shoulder sockets, one after the other; up to 1.8 t turning, 2.6 t at the end | Planned, but only 1.6 wide |
+| **Floor hoist** | 1.3 × 0.9, hook up to 2.2, reach 1.0; 400 kg | Wheels, hand pump, valve | 31 part numbers; frame of a back plate, ring halves | None |
+| **Trestles**, two | Beams 0.10 wide, tops 1.0 up; the boosters' pair, 1.0 × 1.8 together. **Four shoes** clip on for the neck's first pages: two cheeks 0.12 high, 28 mm apart, open at both ends, a knob in the outer one | – | Neck, the shoulders' cups, then their ring halves, the hatch from its bolts on | At the booster stand; all three need the crane over them |
+| **Timbers**, one pair | 0.10 × 0.10 × 1.2 each, a proposal; across the two trestles, 0.54 apart from middle to middle; two halves of 0.96 × 0.48 lie flat on them, back to back | – | The shoulder's ring halves | On the trestles |
+| **Front's rolling stands**, three | Forks 1.10 up; each half of the front is 1.8 wide and 2.7 high | Wheels, clamps | Chest front; the outer two then carry the intakes | None |
+| **Slings** | 2.0 bar with two flat hooks; straps 40 and 50 mm; swivel eyes M20, the front one rated 2.5 t; M24 eyes for the neck's flange, two M12 for its spoke carrier | – | Side covers, ties, neck, hatch, sockets | None |
+| **Test ball** | Ø0.68 with a 30 mm rod right through and an eye | – | Socket on trial | None |
+
 
 ## Interfaces
 
