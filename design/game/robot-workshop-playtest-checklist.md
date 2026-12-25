@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 9 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Service block and manifolds — 2026-12-25](#service-block-and-manifolds--2026-12-25): 4 open (block, loop and both manifolds bolted on by hand; two more walkway rides; new text)
 - [Knee cylinders — 2026-12-25](#knee-cylinders--2026-12-25): 5 open (both built from 49 pieces on a workbench, then pinned into the leg; new text)
@@ -102,6 +103,64 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## Power core coils — 2026-12-25
+
+The four coils, four leads and earth cap build on the workbenches, from
+the core shelves in aisle 2 and the waiting rack. The winder winds each coil on
+a stand, with its reel on the bench's other stand. Every bare tube and jacket
+lifts bare. Once one coil or lead is built, lifting a bare one shows a finished
+one in its empty place, to swap for (E); parts lying on the floor or the parts
+trolley go into it when the shelves are short. A finished coil, lead or cap in
+your hands has a green ghost in its place; click to set it down. A bare or
+part-built one goes back the same way when you aim at its place, unless the swap
+is offered there.
+
+All items: **Load** "Power core coils" (`./play.command -- --stage=core_coils`).
+
+- [ ] **Go to** the waiting rack between the workbenches and the hip rig, as soon as the stage loads. **Judge:** are the bare tubes and jackets on the rack easy to find and take?
+- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer". **Judge:** does holding TURN feel like winding something heavy?
+- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer". **Judge:** is it clear where the strip comes from once you clip it on?
+- [ ] **Go to** Power core coils, STEP 5 OF 41, "Outer layer". **Judge:** is it clear the outer layer is wound with empty hands, not fetched?
+- [ ] **Go to** Power core coils, STEP 9 OF 41, "Lead bar". **Judge:** does the lead held upside down on the stand read as something you drop parts into?
+- [ ] **Go to** Power core coils, STEP 10 OF 41, "Quarter-turn locks". **Judge:** does dragging a knob home feel like a lock shutting?
+- [ ] **Go to** Power core coils, STEP 8 OF 41, "Straps"; finish coil 1, then lift another bare tube off the waiting rack and look back at its place. **Judge:** does the finished coil standing there read as a swap for the tube in your hands?
+- [ ] **Go to** Power core coils, STEP 8 OF 41, "Straps"; lift the finished coil off its stand and take it to the rack. **Judge:** can you see the green ghost well enough with the coil in front of you?
+- [ ] **Go to** Power core coils, STEP 18 OF 41, "Inner layer". **Judge:** is three turns a second the right speed for the later coils?
+
+New player text (object to any in play):
+
+- Stage and chapter "Power core coils"; stage line "Build the four coils, four leads and the earth cap on the workbenches."
+- Build names "Coil 1" to "Coil 4", "Lead 1" to "Lead 4", "Earth cap"; part names are those of core-parts.json.
+- Stage start refusals "Put the bare first core tube back on the waiting rack." and
+  "Clear a workbench stand for the first core tube." (likewise for each coil, lead and the cap).
+- Manual step goals:
+  - "Core tube" (new): "Slide the rear cheek onto the core tube, then spring a cheek ring into the tube's groove."
+  - "Start bar" (new): "Tilt the front end up, then fit the start bar, core sleeve, front cheek and second cheek ring."
+  - "Inner layer": "Clip the inner winding onto the start bar." → "Clip the inner winding onto the start bar, then hold TURN until twelve turns are on."
+  - "Layer sleeve" (new): "Spring the layer sleeve open and close it round the inner winding."
+  - "Outer layer": "Fit the outer winding over the layer sleeve." → "Hold TURN until twelve turns of the outer layer are on."
+  - "Terminals" (new): "Push the short and long terminals into the trough, then screw both terminals down."
+  - "Cover and shoe" (new): "Snap on the terminal cover, then press the notch shoe into the notch."
+  - "Straps" (new): "Hook the three coil straps over the rim and click each strap down."
+  - "Lead bar" (new): "Drop the lead bar and lead base into the lead jacket, then screw in both lead pins."
+  - "Quarter-turn locks": "Push a wedge rod up through each lead pin, then spin a lock knob onto each rod." → "Push a wedge rod up through each lead pin, spin a lock knob onto each rod, then drag each knob a quarter turn to lock."
+  - "Earth cap": "Lay the earth tongue in the cap body, pin the tongue down with the lead pin, then fit the wedge rod and lock knob." → "Lay the earth tongue in the cap body, pin the tongue down, fit the wedge rod and lock knob, then drag the knob a quarter turn to lock."
+- Winder lines on the manual's page (new): "Wind the inner layer", "Wind the outer layer", "Turn both lock knobs", "Turn the lock knob".
+- Prompts (new): "Stand A turn" / "Hold E" "Wind" (by stand letter), "Lock knob" / "Drag".
+- Refusals (new):
+  - "Hang the coil on a workbench stand first."
+  - "Move the <build> off stand B first." (by build and stand)
+  - "Move the <build> off that bench first."
+  - "Finish winding the coil on stand A first."
+  - "Hold TURN to wind the inner layer first." / "Hold TURN to wind the outer layer first." / "Hold TURN to wind the outer layer."
+  - "Clip the inner winding onto the start bar first."
+  - "Undo the outer layer on another coil first."
+  - "Fit the lock knob first."
+  - "Empty a pocket first." → "Empty a pocket for the <part> first." (swap)
+  - "Put the loose core parts back on their shelves first." → "Undo the <part> on another build first." (swap; no way to see it in play is known)
+  - "Pick up the bare <build> first." / "Pick up the <build> first." (guards; no way to see them in play is known)
+- Rack prompts (new): "Finished coil" / "Finished lead" with "E" "Swap"; a build's name with "Click" "Place".
 
 ## Power core on its shelves — 2026-12-25
 

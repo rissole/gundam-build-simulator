@@ -21,9 +21,13 @@ static func has(build: String) -> bool:
 
 ## Where a build stands in its place: middle of the pad, resting on it, whatever is fitted so far.
 static func pose(game: Node, build: String) -> Transform3D:
+	return stand(build,SolidHandling.bounds(game.bodies[build]))
+
+## The same for something of `bounds` (in the build's frame) standing in that place.
+static func stand(build: String, bounds: AABB) -> Transform3D:
 	var place: Dictionary = places()[build]
 	var basis := Basis.from_euler(AssemblyRuntime.vec(place.home_rotation_degrees)*PI/180.0)
-	var box: AABB = Transform3D(basis,Vector3.ZERO)*SolidHandling.bounds(game.bodies[build])
+	var box: AABB = Transform3D(basis,Vector3.ZERO)*bounds
 	return Transform3D(basis,AssemblyRuntime.vec(place.position)-Vector3(box.get_center().x,box.position.y,box.get_center().z))
 
 ## Whether a build stands in its place now. A piece fitted where it stands (a stage jump)

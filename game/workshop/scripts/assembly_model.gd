@@ -709,6 +709,8 @@ func _undo(assembly: String, child_destination: String, support_id: String) -> D
 			_set_location(step.uid,"bin" if index < 0 else "pocket")
 			item.pocket = index
 			if index >= 0:pockets[index] = item.kind
+		# A wound layer is never loose in the hand: it goes back to stock whole.
+		elif slot.get("undo_to","") == "bin":_set_location(step.uid,"bin")
 		else:_set_location(step.uid,"loose")
 		items[step.uid].owner = ""
 		items[step.uid].slot = ""

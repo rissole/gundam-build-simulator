@@ -20,13 +20,15 @@ func run() -> void:
 	quit(0 if passed else 1)
 
 func core_bins() -> Array:
-	return game.bins.keys().filter(func(kind):return kind.begins_with("pc-"))
+	return game.bins.keys().filter(func(kind):return kind.begins_with("pc-") and game.model.count_at(kind,"bin")>0)
 
 ## All 770 pieces are stock with one home a number, and thin plates show their face.
 func shelves() -> void:
 	var stocked: Array = Core.data().items.filter(func(item):return game.model.items[item.instance_id].location=="bin")
 	var homeless: Array = Core.data().parts.keys().filter(func(kind):return not game.bins.has(kind))
-	expect(stocked.size()==770 and homeless==["pc-309"] and hall.same_stock=={"PC-309":"PC-307"},"All 770 pieces are stocked, each number in its place; the outer winding is on the inner one's reel: %d %s"%[stocked.size(),str(homeless)])
+	# Each coil, lead and cap starts from its own first piece, which waits on the rack.
+	var begun: int = game.config.builds.filter(func(build):return build.id.begins_with("core_")).size()
+	expect(begun==9 and stocked.size()==770-begun and homeless==["pc-309"] and hall.same_stock=={"PC-309":"PC-307"},"All 770 pieces are stocked or begin a build, each number in its place; the outer winding is on the inner one's reel: %d %s"%[stocked.size(),str(homeless)])
 	var hidden := []
 	var loose := []
 	for kind in core_bins():

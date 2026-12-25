@@ -75,8 +75,22 @@ func _stand(spec: Dictionary, top: float) -> void:
 	game.sign_text(self,spec.letter,Vector3(spec.x,top+height/2,pod.z1+.002),20,INK,.0014)
 	stands[spec.id] = {"turn":0.0,"tilt":0.0,"dial":dial,"wheel":wheel,"pad":pad}
 
+## A dial the coil winder claims is its hold, not a drag (coil_winder.gd). Z at
+## a stand with work or a coil's reel on it undoes that, not the manual's step.
 func controls() -> Array[Dictionary]:
-	return entries
+	var on := {}
+	for build in game.model.assemblies:
+		var location: String = game.model.assemblies[build].location
+		if location.begins_with("station:"):on[location.trim_prefix("station:")] = build
+	var winder: Node = game.equipment.get_equipment("coil_winder")
+	if winder != null:
+		for coil in winder.coils:
+			var reel: String = winder.reel_stand(coil)
+			if not reel.is_empty():on[reel] = coil
+	for entry in entries:
+		var id: String = entry.action.get_slice(":",1)
+		entry.undoes = on.get(id,on.get(span_of.get(id,""),""))
+	return entries if winder == null else entries.filter(func(entry):return not winder.claims(entry.action))
 
 func action_error(action: String) -> String:
 	if not stands.has(action.get_slice(":",1)) or action.get_slice(":",0) not in ["turn","tilt"]:return "Unknown stand control."
@@ -113,6 +127,8 @@ func driven(id: String) -> String:
 func drag(action: String, motion: Vector2, reset := false) -> void:
 	var id := driven(action.get_slice(":",1))
 	var axis := action.get_slice(":",0)
+	var winder: Node = game.equipment.get_equipment("coil_winder")
+	if winder != null and axis != "tilt" and winder.holds(id):return
 	var stand: Dictionary = spans[id] if spans.has(id) else stands[id]
 	if axis in ["turn","both"] and (reset or rolling(id).is_empty()):
 		stand.turn = 0.0 if reset else wrapf(stand.turn+motion.x*SENSITIVITY,-PI,PI)

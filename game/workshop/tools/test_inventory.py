@@ -55,7 +55,16 @@ ROUTINE = (
     'foot_jig_input_test',  # The foot jig's hand controls by real input, foot_drives to the hand-off (tactile controls pilot).
     'foot_prop_input_test',  # The core prop's hand chain by real input over its whole travel: PREP, then the hard stop at the pin line (K01-K04).
     'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
+    'core_build_content_test',  # Playable coils, leads and earth cap: stock, pages, poses, the core_coils stage.
     'core_parts_test',
+    'coil_winder_input_test',  # The first coil's strip got on by real input: tube to stand, two pages, reel clipped on (refused while stand B holds work), what the reel holds.
+    'coil_winding_input_test',  # Its inner layer by real input: tipped, hold TURN, let go, the sleeve refused, undo and clip on again.
+    'coil_outer_input_test',  # The layer sleeve by hand, then the outer layer from stock by the first hold, undone and wound.
+    'coil_winder_finish_input_test',  # Cover, shoe and straps by real input to the finished coil, all from the bench's front.
+    'coil_leads_input_test',  # A lead built and locked by drag.
+    'coil_second_input_test',  # With a coil finished, the last coil winds at three turns a second and its outer layer page ticks.
+    'rack_coil_input_test',  # The waiting rack by real input, coils: bare tubes lift bare, one clicked back bare, a finished coil swapped for by E and clicked back.
+    'rack_lead_input_test',  # The same for the leads and earth cap.
     'core_storage_test',  # The power core's shelves and waiting rack: every part taken by real input, each finished piece on and off its place (W3b).
     'hip_build_content_test',
     'hip_build_drive_test',
@@ -169,6 +178,12 @@ ROUTINE = (
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
+    # Split from the coil suites.
+    'rack_last_coil_input_test',  # The last untouched coil at the rack: built by hand, undone and swapped, parts taken off the floor and the trolley, refused by name.
+    'coil_cap_input_test',  # The earth cap built and locked by drag; its locks and a supplied lead's saved and reloaded.
+    'coil_winding_save_input_test',  # The inner layer part wound, saved and reloaded by real input, then stopped at twelve.
+    'coil_terminals_input_test',  # The first coil's two terminals pushed in and screwed down by real input.
+    'coil_undo_input_test',  # Z at a coil's winding dial, wound or part wound, its stand's TILT or a lead's lock knob undoes that build, not the manual's step.
     'service_block_input_test',  # The leg's service block, clips and service loop carried up the walkways and bolted on by hand, front up.
     'manifold_input_test',  # The feed manifold and the inner lower knee bracket ridden up to HIGH and bolted on by hand, the leg rear up.
 )
@@ -216,6 +231,20 @@ DIAGNOSTIC = (
 # it (tests/kit/stage_fixtures.gd, made once per run) instead of each staging
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
+    'core_build_content_test': 'core_coils',
+    'coil_winder_input_test': 'core_coils',
+    'coil_winding_input_test': 'core_coils',
+    'coil_outer_input_test': 'core_coils',
+    'coil_second_input_test': 'core_coils',
+    'coil_winder_finish_input_test': 'core_coils',
+    'coil_leads_input_test': 'core_coils',
+    'coil_cap_input_test': 'core_coils',
+    'coil_winding_save_input_test': 'core_coils',
+    'coil_terminals_input_test': 'core_coils',
+    'coil_undo_input_test': 'core_coils',
+    'rack_coil_input_test': 'core_coils',
+    'rack_lead_input_test': 'core_coils',
+    'rack_last_coil_input_test': 'core_coils',
     'crane_ride_test': 'pelvis',
     'crane_ride_landing_test': 'pelvis_flight',
     'crane_ride_release_test': 'pelvis_seated',
