@@ -28,7 +28,7 @@ Everything is on the workbench until page 15.
 | 5 | Ring nut | Wind | Ring nut, one lock screw | Its thread | The last hair of gap closes |
 | 6 | Foot and key | Mallet | Cross key into the foot, two M6 | A tight slot | A yellow bar half out of the foot |
 | 7 | Walls | Bolts | Bottom, front and rear plate | Two screws into the webs | The nest gets walls and a window |
-| 8 | Cable tray | Slide | Brass tray, two M6 | It lies in the box | A gutter to the spoke |
+| 8 | Cable tray | Slide | Brass tray, in under the rear wall; two M6 | It lies in the box | A gutter to the spoke |
 | 9 | Side plates | Bolts | Two side plates; eight screws each, two from the foot | They stand on the foot | The box closes |
 | 10 | Underside cover | Turn | Seal and cover, a quarter turn; rubber bush in the spoke's top | Two lugs | Shut from below |
 | 11 | Earth strap | Bolts | Copper strap, wall to foot | The first screw | A copper bridge |

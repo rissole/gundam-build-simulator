@@ -19,7 +19,7 @@ plates,Walls,bolts,bench,CH-364,Front plate,1,910x490x25,steel,the front wall,"t
 plates,Walls,bolts,bench,CH-365,Rear plate,1,910x440x25,steel,"the rear wall, with a window; it stops short so a wrench can reach the foot","two screws into the long webs, then the side plates",its first screw,hand,two-hand,
 plates,Walls,bolts,bench,H-12050,M12 × 50 screw,2,62x18x18,steel,holds the front plate,M12 thread,"its thread, turned in by hand",torque wrench,pocket,
 plates,Walls,bolts,bench,H-12050,M12 × 50 screw,2,62x18x18,steel,holds the rear plate,M12 thread,"its thread, turned in by hand",torque wrench,pocket,
-tray,Cable tray,slide,bench,CH-366,Cable tray,1,390x100x30,brass sheet,leads the cables from the foot's hole to the spoke,two small screws,lies in the box,hand,hand,
+tray,Cable tray,slide,bench,CH-366,Cable tray,1,390x100x21,brass sheet,leads the cables from the foot's hole to the spoke,two small screws,lies in the box,hand,hand,
 tray,Cable tray,slide,bench,H-06020,M6 × 20 screw,2,26x9x9,steel,holds the tray,M6 thread,"its thread, turned in by hand",torque wrench,pocket,
 sides,Side plates,bolts,bench,CH-367,Side plate,2,1430x680x25,steel,the outer wall; it reaches down to the foot and carries everything into it,"eight screws into the plates' edges, two up from the foot",stands on the foot,hand,two-hand,
 sides,Side plates,bolts,bench,H-12050,M12 × 50 screw,16,62x18x18,steel,clamps a side plate to a wall's edge,M12 thread,"its thread, turned in by hand",torque wrench,pocket,

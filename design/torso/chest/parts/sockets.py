@@ -100,7 +100,7 @@ def lid(tag, z, face, d):
 WB = lid("bottom", 14.10, 14.10, Z); 
 add("CH-805", "Saddle", "box", [box(1.96, 2.10, -.275, .275, 14.125, 14.695)], "a thick block hollowed to the cup's round back; it takes the whole shoulder", "four screws from the lids, four bolts from inside the cup", "stands on the bottom lid", way=[(-.2, 0, .8), (-.2, 0, 0)], carry="crane", made="forged steel", mat="dark", apart=(.36, 0, 0),
     cut=[*RIMCUT, GAP, *[rod(at(n, .42), n, .075, .010) for n in JB], *[bore((1.98, y, z), d, .04, 12) for y in (-.12, .12) for z, d in ((14.125, Z), (14.695, neg(Z)))]])
-SF = [(t, a) for t in (-.135, .045) for a in (-.655, -.505)]; PEG = (1.78, 14.30); BR = [(1.83, 14.54), (1.83, 14.63)]
+SF = [(t, a) for t in (-.135, .045) for a in (-.655, -.505)]; PEG = (1.78, 14.30); BR = [(1.83, 14.525), (1.83, 14.63)]
 EP = [*[bore((1.85, .2875, z), d, .04, 12) for z, d in ((14.125, Z), (14.695, neg(Z)))]]
 for s, tag in ((1, "front"), (-1, "rear")):
     add(f"CH-806@{tag}", "End plate", "box", [box(1.70, 2.00, *sorted((s*.275, s*.30)), 14.125, 14.695)], "front and rear wall; the same plate, turned round: its holes take the spine behind, the peg and the plug in front", "a screw from each lid", "stands between the lids", way=[(0, s*.2, 0)], carry="two-hand", apart=(.10, s*.30, 0),
@@ -202,7 +202,7 @@ n = port(270); e0 = at(n, .456); SL = [tuple(p+q for p, q in zip(e0, D(0, -.027)
 AC = [(1.615, -.55, 14.225), (1.615, -.55, 14.36), (1.615, -.33, 14.40), (1.615, -.20, 14.575), (1.615, .385, 14.575), (2.10, .385, 14.575), (2.25, .40, 14.545), (2.25, .40, 14.47)]
 add("CH-847", "Arm cable", "cable", [*wire(AC, .012), box(1.565, 1.665, -.50, -.36, 14.37, 14.44), rod((1.615, -.55, 14.165), Z, .06, .025), rod((2.25, .387, 14.46), Y, .025, .020)], "brings current from the chest to the arm, the motors and the sensor", "a plug at each end; it lies in the hollow tongue", "lies between long plate and web", way=[(0, .45, 0)], mat="ochre", made="cable", apart=(-.30, -.10, .62), cut=[])
 add("CH-824", "Sensor lead", "leads", wire(SL, .004), "joins sensor and arm cable", "a plug at each end", "its plugs", way=[], mat="ochre", made="cable", carry="pocket", apart=(.05, -.62, .30))
-add("CH-848", "Plug bracket", "armplug", [box(1.80, 1.905, .30, .312, 14.50, 14.66), box(1.893, 1.905, .312, .437, 14.50, 14.66), box(1.905, 2.10, .425, .437, 14.50, 14.56), box(2.06, 2.295, .425, .437, 14.425, 14.56)], "holds the arm's plug out where a hand can reach it", "two screws into the front end plate", "its first screw", way=[(0, .15, 0)], cut=[*[bore((x, .30, z), Y, .02, 12) for x, z in BR], box(1.89, 1.91, .30, .400, 14.55, 14.60), rod((2.25, .42, 14.46), Y, .03, .0275)], mat="ivory", made="painted steel", apart=(.05, .42, .35))
+add("CH-848", "Plug bracket", "armplug", [box(1.80, 1.905, .30, .312, 14.50, 14.66), box(1.893, 1.905, .312, .437, 14.50, 14.66), box(1.905, 2.10, .425, .437, 14.50, 14.56), box(2.06, 2.295, .425, .437, 14.425, 14.56)], "holds the arm's plug out where a hand can reach it; its slot goes over the cable", "two screws into the front end plate, above and below the cable", "its first screw", way=[(0, .15, 0)], cut=[*[bore((x, .30, z), Y, .02, 12) for x, z in BR], box(1.79, 1.91, .29, .400, 14.55, 14.60), rod((2.25, .42, 14.46), Y, .03, .0275)], mat="ivory", made="painted steel", apart=(.05, .42, .35))
 screw("bracket", "armplug", [(x, .312, z) for x, z in BR], neg(Y), 12, 30, "holds the plug bracket", apart=(.05, .56, .35))
 add("CH-849", "Arm plug", "armplug", [rod((2.25, .412, 14.46), Y, .025, .027), rod((2.25, .437, 14.46), Y, .008, .038), rod((2.25, .445, 14.46), Y, .030, .030, .020)], "the arm's own cable plugs in here", "pushes on to the cable's end and turns into the bracket", "clicks on the cable", way=[(0, .15, 0)], mat="yellow", made="sealed plug", carry="pocket", ready="sealed contacts", apart=(.20, .66, .35))
 add("CH-825", "Dust cap", "dustcap", [cyl(.045, .070, .3675), lbox(.070, .10, -.10, .10, -.012, .012)], "keeps the greased bearing clean until the arm comes", "its rubber edge grips the rim", "its own grip", way=[D(.35)], mat="green", made="rubber on a plate", carry="two-hand", apart=D(.36))
@@ -226,12 +226,12 @@ PAGES = [
  Page("pump", "First grease", "pump", "bench", "Pump grease into the cup first.", "Grease creeps up all four gaps, meets at the button and comes out of the open port.", kind="test", extra=20),
  Page("bleed", "Bleed screw", "screw in by hand", "bench", "Shut the open port with the bleed screw first.", "One wipe, one screw."),
  Page("ball", "Drop in the test ball", "roll by hand", "bench", "Try the wooden test ball in the cup first.", "The ball sinks, slows on the grease and stops without a knock. Push its handle: it glides and stays where you leave it. The sensor's lamp follows.", kind="test", extra=35),
+ Page("peg", "Ring peg", BOLTS, "bench", "Screw the ring peg on first.", "A long yellow peg stands out in front: something heavy will hang here.", waits=["boxbolts"]),
  Page("ringhalf", "Ring halves", "push in", "bench", "Push the liners into both ring halves first.", "Two half rings, the same part twice; bronze slides into each.", waits=[]),
  Page("ringkeys", "Joint keys", BOLTS, "bench", "Screw the joint keys into both ring halves first.", "Each half gets one yellow key and keeps one empty slot."),
  Page("ringlip", "Dust lips", "press", "bench", "Press the dust lips into both ring halves first.", "A black lip at the small end, a black cord round the rim.", waits=["ringkeys", "inside"]),
  Page("trial", "Ring on trial", "slide", "bench", "Try the ring round the test ball first.", "Key meets slot, four bolts pull it home. Lift the handle: the whole socket comes with it. The ball still turns.", waits=["ringlip", "ball"], extra=60),
- Page("peg", "Ring peg", BOLTS, "bench", "Screw the ring peg on first.", "Ring off, ball out, bolts back in their own holes. A yellow peg waits in front.", waits=["trial"]),
- Page("hang", "Ring on its peg", "hang", "bench", "Hang both ring halves on the peg first.", "Both halves hang one behind the other; a spring ring snaps on the end.", extra=40),
+ Page("hang", "Ring on its peg", "hang", "bench", "Hang both ring halves on the peg first.", "Ring off, ball out, bolts back in their own holes. Both halves hang one behind the other; a spring ring snaps on the end.", waits=["trial", "peg"], extra=40),
  Page("shoe", "Spine shoe", BOLTS, "bench", "Screw the spine shoe to the root first.", "A block with a stub, leaning like the arm will.", waits=["boxbolts"]),
  Page("spine", "Spine", "mallet", "bench", "Pin the spine to its shoe first.", "A tube goes up over the stub; one pin."),
  Page("foot", "Spine foot", "slide", "bench", "Push the spine foot in and pin it first.", "The post gets a foot that points at the cup."),
@@ -253,8 +253,11 @@ PAGES = [
 import skeleton                                              # the real pieces the socket slides in between
 FIXED = [q for p in skeleton.P for q in p.placed if q.hi[0] > 1.05 and q.hi[2] > 13.2]
 of = lambda *pages: {p.pn for p in P if p.page in pages}; CUP, ROOT = of("rim", "petals", "crown"), of("tongue", "box", "boxbolts")
-SUB = Sub("sockets", "Shoulder socket", (801, 849), (1.40, 2.99, -1.135, .73, 13.40, 14.865), PAGES, P, view=(35, 14), units=2, fixed=FIXED, mount=[(.8, 0, 0)],
-    fits=[("CH-825", "CH-811", "a rubber edge squeezed into the rim")], moves=[("Cup onto the root", CUP, lambda t: (.3*(1-t), 0, 0), {p.pn for p in P}-CUP-ROOT)])
+LATE = of("locate", "bolt")
+SUB = Sub("sockets", "Shoulder socket", (801, 849), (1.40, 2.99, -1.135, .73, 13.40, 14.865), PAGES, P, view=(35, 14), units=2, fixed=FIXED,
+    fits=[("CH-825", "CH-811", "a rubber edge squeezed into the rim"), ("R-732", "CH-811", "a split spring ring: squeezed small to pass the rim's edge, then it springs out into the groove; `more` checks that it sits free there")],
+    # the way in from the side, 0.8 m in two halves so the steps are 20 mm; the pins and bolts from behind aren't in yet
+    moves=[*[(f"Into the shoulder, {n} half", {p.pn for p in P}-LATE, (lambda t, a=a: (a+.4*(1-t), 0, 0)), LATE) for n, a in (("first", .4), ("second", 0))], ("Cup onto the root", CUP, lambda t: (.3*(1-t), 0, 0), {p.pn for p in P}-CUP-ROOT)])
 
 def more():
     """What the kit can't see: turning, the ring's trial, the arm's way in, the motors' room."""
@@ -266,14 +269,15 @@ def more():
     def inside(name, keys, lim): got = [(min if i % 2 == 0 else max)((q.lo, q.hi)[i % 2][i//2] for q in every if q.key in keys) for i in range(6)]; say(f"{name} within {lim}: {[round(v, 3) for v in got]}", {f"side {i}" for i in range(6) if (got[i]-lim[i])*(-1 if i % 2 == 0 else 1) > .0025})
     ROOTB = of("tongue", "box", "boxbolts"); inside("root and tongue", ROOTB, (1.53, 2.10, -.88, .30, 14.10, 14.72)); inside("cup", of("rim", "petals", "crown", "ports", "bleed", "inside"), (1.96, 2.99, -.48, .48, 13.95, 14.85))
     inside("bridge", of("spine", "foot", "bridge", "clevis", "bushes", "pins", "plugs"), (1.81, 2.67, -.53, .51, 13.50, 14.46)); inside("spine shoe", of("shoe"), (1.53, 2.10, -.52, .30, 14.10, 14.72))
-    say("test ball drops in 0.5 m and sits", travel([ball_], [D(.5), ZERO], stay(no, RINGS, of("hang", "peg"))))
+    ring, rim = [next(q for q in every if q.key == k) for k in ("R-732", "CH-811")]; say("the big spring ring sits free in its groove", {"R-732 into CH-811"} if kit.meet(ring, rim, ZERO, 6000) else set())
+    say("test ball drops in 0.5 m and sits", travel([ball_], [D(.5), ZERO], stay(no, RINGS, of("hang"))))
     say("the arm comes up 1.13 m along its own line, ring on its peg, bolts parked", travel([ball_, neck], [D(1.13), ZERO], stay(no)))
     tilt = lambda d, g: (lambda r, a: (math.cos(r), math.sin(r)*cs(a)[0], math.sin(r)*cs(a)[1]))(math.radians(d), g)
     flip = ((U), neg(E), neg(F)); halves = []
     for k, s in enumerate((1, -1)):
         f = (lambda q: q) if s > 0 else (lambda q: [turned(a, flip, C) for a in q]); hm = [a for m in HM for a in m]
         halves.append([thing(f"half {k}", f(HB), f(HC)), thing(f"ring liner {k}", f(HL), f(HLC)), thing(f"dust lip {k}", f(HS)), thing(f"key {k}", f(HK), f(HKC)), thing(f"screws {k}", f([*hm, *HKS[0]]))])
-    rest = stay(no, RINGS, bolts, of("hang", "peg"), {"OR-754"}); arm = [thing("ball", [ball(C, .338)]), neck]
+    rest = stay(no, RINGS, bolts, of("hang"), {"OR-754"}); arm = [thing("ball", [ball(C, .338)]), neck]
     for h, s in zip(halves, (1, -1)): say(f"ring half slides in {'from the front' if s > 0 else 'from behind'} round the ball, 12 mm low, then up", travel(h, [D(.012, 0, s*.55), D(.012), ZERO], rest+arm, 2))
     say("the two halves, the same part twice, meet key in slot", {f"{a.key} into {b.key}" for a in halves[0] for b in halves[1] if kit.meet(a, b)})
     both = halves[0]+halves[1]
@@ -287,7 +291,7 @@ def more():
             r, x = math.radians(d), cs(w); ax = (0, -x[1], x[0]); q = B0; ct, st = cs(tw); q = (q[0], q[1]*ct-q[2]*st, q[1]*st+q[2]*ct)
             cr_ = kit._cross(ax, q); k = kit._dot(ax, q)*(1-math.cos(r)); b = tuple(q[j]*math.cos(r)+cr_[j]*math.sin(r)+ax[j]*k for j in range(3)); v = [p-o for p, o in zip(b, a)]; n = math.sqrt(sum(c*c for c in v)); v = [c/n for c in v]
             m = [thing(f"motor {g}", [lrod(*a[:2], a[2]-.024, (0, 0, 1), .048, .045), rod(L(*(p+.03*c for p, c in zip(a, v))), D(*v), .11, .014), rod(L(*(p+.14*c for p, c in zip(a, v))), D(*v), n-.24, .05)])]
-            hit |= {f"{z.key} into {t.key}" for z in m for t in stay(skip, no, RINGS, of("hang", "peg")) if kit.meet(z, t, ZERO, 200)}
+            hit |= {f"{z.key} into {t.key}" for z in m for t in stay(skip, no, RINGS, of("hang")) if kit.meet(z, t, ZERO, 200)}
     say("motors clear everything, arm leaning up to 15 deg any way and twisting 5", hit)
     return bad
 def pictures():

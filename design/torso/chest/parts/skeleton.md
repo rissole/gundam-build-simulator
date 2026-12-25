@@ -27,7 +27,7 @@ You stand on the chest's own deck, level with the floor, unless the page says ot
 | 5 | Rear forks | Crane | Two forks; a cross pin each | The crane, then the knee's spigot | Taller than you, an open step at the back |
 | 6 | Spine foot | Bolts | One hollow block across the header's joint | The trough round it | The gap closes |
 | 7 | Shoulder beam (floor stands) | Slide | Channel, end blocks with long pins, webs, neck pad | Snug fits | A long open box fills up |
-| 8 | Spine column | Bolts | Head, two rungs, two sides | One hand until the first screw | A ladder with two tongues |
+| 8 | Spine column | Bolts | Two rungs; the head, in from behind and up into place; two sides | One hand until the first screw | A ladder with two tongues |
 | 9 | The beam comes over | Crane | The beam, straight down | Forks and column take it | 3.4 m of steel lands round you |
 | 10 | Wedges | Mallet | Two, through the tongues, from behind | Friction | The last gap closes |
 | 11 | Rib caps | Bolts | Two caps; M20 through strap, beam and cap | Their weight | The rear half stands by itself |
@@ -44,7 +44,7 @@ You stand on the chest's own deck, level with the floor, unless the page says ot
 | 22 | Lifting posts | Screw in | Four posts; nut and split pin below | Their thread | Four bright posts |
 | 23 | Rib covers | Bolts | Four covers | The first screw | The ribs close |
 | 24 | Cable line (test) | Pull | A line from a power hole to the beam's top | | It comes out where the neck will stand |
-| 25 | Spine covers | Bolts | Column plates, header lids | The first screw | One clean shape |
+| 25 | Spine covers | Bolts | Column plates; header lids, set down beside the column and pushed in under its screw heads | The first screw | One clean shape |
 | 26 | Front ties (bench) | Screw in | Two bars, turnbuckle, two lock nuts, twice | The bench | Both bars creep in |
 | 27 | **Ties on, much later** | Wind | A flush M24 at each end, then the turnbuckle | One bolt | The frame is square, the way in shut |
 
@@ -66,6 +66,7 @@ Nothing. Feet, knees, spine foot and column head are castings; the rest is plate
 
 - **Base:** the rear drift pins go in from behind, through |X| 1.09..1.13, Z12.48..12.52, Y−1.10..−0.82, where the spine leg stands. The base has that spot open today; it has to stay so.
 - **Dock:** cables run from the header's front and rear holes (|X| 0.35, Z12.82) through the spine foot, up the rungs and out of the beam's top at (0, −0.90), Ø0.10. That last hole is new.
+- **Chest front:** its two M24 bolts a side screw into the front wall of the front ribs, at (1.55, 13.85) and (1.60, 14.30): 30 mm of thread. The knee's nose is stepped, so the lower bolt's tip clears it.
 - **Back plates:** two spare M16 holes a side behind, |X| 1.25, Z12.77 and 12.89, could steady their feet.
 - **Workshop:** two stands beside the lift for the beam (3.06 m, 3.4 m with its end blocks) and the rail (3.16 m). Next longest: rails 1.95 m, bands 1.93 m. A tie is two 1.3 m bars until it is screwed together, then 2.6 m. Crane: two forks, the beam, two rails, two bands, the front rail. Drawers: 21 kinds, 176 small pieces.
 - **Modelling:** the drawings don't show holes, slots and notches; the source has them. The tie's notch in the rib feet and rail matters most.
