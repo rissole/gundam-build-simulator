@@ -24,8 +24,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
 | [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | on main (batch 6). Left: 0.25 m in `shoulder-and-upper-arm.md` 338, 694-695 and `workshop-reorganise-plan.md` 95 | `33871ddd` | |
 | [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 3 reviewed: machines and storage accept with fixes, slice 1 (the core's place) back for a small redo, now W3. Hall growth can come in stages; the rest of the fixes wait for the chest's and backpack's final lists | `ea2fc650` | |
-| W3 the core's place in the game | Workshop | correcting slice 1 (40 real part sizes, aisle 2 opened, waiting places, no nests, yoke return), then building it | `swarm/W3` | C-I1 for the build |
-| TR1 a parts trolley | Workshop | core alone: about 215 trips, 11.9 km, 44 to 71 min without one. Design, then build | `swarm/TR1` | |
+| W3 the core's place in the game | Workshop | plan corrected on measured part sizes (`53abe3dc`); shelves, stock and waiting rack being built. Crane ride, yoke and clamps are a later packet | `swarm/W3` | |
+| TR1 a parts trolley | Workshop | design done and reviewed (331 long trips to 42, 14.1 km to 2.2 km, by script); being built | `swarm/TR1` | |
 | [W2](W2.md) aisle 3 deep, with a shared hardware bank | Workshop | slice 1 on main, stage check green (run 51703476785). `robot_workshop_test`, `pitch_build_test` and `pockets_workshop_test` were edited but not run | `6596f883` | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
@@ -34,7 +34,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | M2 the core's nine models | Astra, Modelling accepted | on main, all nine; [for the game](../../../torso/core/for-the-game.md) | `d0551aca` (squashed) | |
 | C-I1 the core's parts in the game | Integration | on main: 770 pieces with models, seats and order; not loaded in play yet. Stage check green (run 51713763820). Modelling still owes PC-228's countersinks, PC-252's flats, lighter PC-235 and PC-218 | `e2036fa9` | |
 | C-I2 the coils and leads, wound by hand | Integration | running | `swarm/C2` | |
-| M3 the chest's models | Modelling writes briefs, Astra models | tool and briefs for runs 1 to 5 of 17 ready; runs 1 and 2 queued behind W1c, 3 to 5 wait for a look at run 1. Before run 6: exact shoulder balls. Before 9 and 10: finishes for clear and blue glass, leather, motor green (Look) | `cad17ba0`, never push, squash | |
+| M3 the chest's models | Modelling writes briefs, Astra models | runs 1 (base mounts) and 2 (skeleton, neck) done, 30 part numbers; a Modelling lead is giving about nine plain blocks more shape and fixing the coarse finish on small parts. Runs 3 to 5 wait for the updated briefs. Before run 6: exact shoulder balls. Before 9 and 10: finishes for clear and blue glass, leather, motor green (Look) | `swarm/M3`, never push, squash | |
+| BP5 the boosters' remaining fit faults | Build Sequence | stricter checks fail about 80 lines in 13 of 17 sub-assemblies (33 in the shells); core covers gone, plug pattern final. A Look lead is finishing the area round the visible core door | `swarm/BP1`, `4f4b7ba9`, not pushed | |
 | CH3 one number, one shape | Build Sequence | after CH2's fixes: 83 chest numbers cover a mirrored pair (13 in runs 1 to 5), and CH-170, 195, 660, 867, 883, 977-F have two shapes. List: `swarm/M3`, `M3-handoff.md` | | CH2 |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
