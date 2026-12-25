@@ -293,7 +293,10 @@ func _ride(crane: Node, command: String) -> String:
 			ride.load_frame.origin=crane.route[crane.route.size()-3].origin
 			crane._refresh();await _aboard(ride)
 			return ""
-		"ride_land","ride_seat":return await _held(crane,KEY_C,func():return crane.station=="receiver" and not crane.raised and crane.motion.is_empty())
+		"ride_land","ride_seat":
+			# A guided receiver (the core's) takes the same held C on to its seat.
+			var guide: Node=crane._guide()
+			return await _held(crane,KEY_C,func():return crane.station=="receiver" and not crane.raised and crane.motion.is_empty() and not (guide!=null and guide.has_method("ride_drives") and guide.ride_drives()))
 		"ride_release":
 			error=ride.release_error()
 			if not error.is_empty():return error
