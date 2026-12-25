@@ -125,11 +125,12 @@ func outer() -> bool:
 	return true
 
 ## E at the part's shelf or bay, from the aisle in front of it.
-func take_from_bin(kind: String) -> bool:
+## `sent_for`: the tracked page asks for it now. A page that asks for a machine first lights that instead.
+func take_from_bin(kind: String, sent_for: bool = true) -> bool:
 	var bin: Node3D=game.bins[kind]
 	var point: Vector3=game.storage.aim_point(bin)
 	driver.stage_pose(kind,Vector3(point.x,.01,point.z)+bin.global_basis.z*1.25);await frames(2)
-	expect(glows(kind),"the shelf with %s glows for its page"%kind)
+	if sent_for:expect(glows(kind),"the shelf with %s glows for its page"%kind)
 	driver.look(point);await frames(3)
 	var said: String="%s %s"%[game.hud.target_label.text,game.target]
 	driver.tap(KEY_E);await frames(4)
