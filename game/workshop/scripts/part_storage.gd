@@ -240,10 +240,21 @@ func _distant_mesh(model: String, original: Mesh) -> Mesh:
 		builder.block("lip",Vector3(0,-.033,0),Vector3(size.x,.054,.58),"frame","web")
 		builder.block("mat",Vector3(0,-.003,0),Vector3(size.x-.05,.006,.55),"pad","lip")
 	elif model=="clip_200":
-		builder.block("clip",Vector3(0,0,.0005),Vector3(.208,.108,.002),"metal","lip")
+		builder.block("clip",Vector3(0,0,0),Vector3(.208,.108,.002),"metal","lip")
+		builder.block("field",Vector3(0,.001,.0005),Vector3(.200,.103,.002),"foundation","clip")
+	elif model=="divider_166":
+		builder.block("sheet",Vector3(0,.83,-.012),Vector3(size.x,1.66,.552),"frame","web")
+		builder.block("edge",Vector3(0,.83,.272),Vector3(size.x,1.66,.016),"pad","sheet")
+	elif model=="rack_arm":
+		builder.block("plate",Vector3(0,-.028,-.002),Vector3(.044,.064,.016),"metal","web")
+		builder.block("beam",Vector3(0,-.011,.280),Vector3(.044,.014,.550),"frame","plate")
+		for x in [-.0148,.0148]:
+			builder.block("web",Vector3(x,-.038,.146),Vector3(.008,.040,.280),"frame","beam")
+		builder.block("mat",Vector3(0,-.002,.278),Vector3(.030,.004,.540),"pad","beam")
+		builder.block("stop",Vector3(0,-.003,.556),Vector3(.044,.030,.008),"frame","beam")
 	elif model.begins_with("end_panel_"):
 		builder.block("pressing",original.get_aabb().get_center(),size,"frame","web")
-	elif model in ["rack_strip","rack_arm","divider_166","bar_80","bar_160"]:
+	elif model in ["rack_strip","bar_80","bar_160"]:
 		builder.block("support",original.get_aabb().get_center(),size,"frame","web")
 	elif model.begins_with("cabinet_"):
 		builder.block("carcass",original.get_aabb().get_center(),size,"frame","plinth")
