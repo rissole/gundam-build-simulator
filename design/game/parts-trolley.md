@@ -1,6 +1,8 @@
 # Parts trolley
 
 Packet TR1, 2026-12-25. Optional help: every pickup and every step works without it, exactly as before.
+**In the game** as `game/workshop/scripts/parts_trolley.gd` (cart, load, push, save) and `pick_lights.gd` (lamps), drawn in plain boxes until its
+[look run](handoff/swarm/TR1-look-brief.md). Tests: `parts_trolley_*_test`; what they can't show is how it feels to push.
 
 **Why:** pockets already hold the small parts, so nearly every long walk today fetches **one hand part**. On the real
 steps, trips before = hand pieces ([measured](#measured)). The trolley takes the walk away and keeps the piece.
@@ -24,15 +26,18 @@ lower deck from a standing player. They wait until the user has played it, unles
   click sets it down. The same kind stacks. Long parts go to the rack's lowest free place.
 - **Take:** E on a part puts it in your hands. Click places and E takes, as everywhere.
 - **Push** (a new control, hold E): take the bar at either end. **W pushes, S pulls, A and D steer, and the mouse only looks,** so you can
-  search the shelves while you walk. You go with it. It gets going and stops with weight, at your walking pace, and Shift goes faster. Let
+  search the shelves while you walk. You go with it. It gets going and stops with weight, at your walking pace, and Shift goes faster. It
+  glides along what it brushes and steps aside from an edge that catches it by up to 8 cm; met squarely, it stops. Let
   go and it stays. Bars at both ends mean you never have to turn round in an aisle: walk round and push the other end.
 - **It is solid, load and all:** long parts and tall ones stop at shelves and benches, as in your hands.
 - **Where it fits:** flat floor only. An aisle is 2.85 m, so 1.95 m stays free beside it. Between the two bench rows (1.85 m)
   0.95 m stays free. It doesn't climb stairs or ramps or go on platforms, lifts or cranes. Where the work is up on a walkway, it waits at
   the foot of the stairs and saves the walk to the hall, not the stairs.
+- **The tight place:** from the foot to the workbenches the only ways are 1.0 m wide: between the foot cradle's roll head and the stored arms
+  (10 cm to spare), and past the leg rig's plinth (5 cm). It goes through by keys, but moving the stored arms 0.3 m back would make it easy.
 - **Where it stands:** its home is a painted outline, 1.6 × 0.95 m, against the shelving's end between the two foot aisles (centre
   x 8.15, z −0.58), its side rack facing the open floor. At work, park it anywhere. Behind you at the benches both decks and the rack
-  are within the 2.35 m reach.
+  are within the 2.35 m reach; for the lower deck you crouch (C) or step back, as the top one hides it.
 
 **What is still missing, with no new text.** Pick lights, as in a real parts warehouse:
 
@@ -50,10 +55,10 @@ lower deck from a standing player. They wait until the user has played it, unles
 
 | Case | What happens |
 | --- | --- |
-| Undo | As today: the part comes to your hands or pocket; put it on the trolley or drop it |
+| Undo | As today: a small part to your pocket, a hand part loose before its own shelf. It doesn't come back to the trolley by itself |
 | Save and load | Place, direction and load are kept. Older saves load with it at home, empty |
 | Stage start, Restart | At home, empty |
-| In the way of a crane or machine | It is solid. The machine stops and says "Move the parts trolley" as it does for any obstacle |
+| In the way of a crane or machine | It is solid: the machine stops short and says "Move the parts trolley clear.", then goes on when it is. Tried with the foot rig, leg cart, mobile platform, hip rig drawer, crane, crane console and work lift |
 | Pushed against something | It stops and so do you. It never pushes parts, people or machines |
 | Part too big | The ghost stays amber; carry it by hand (10 of 368) |
 
