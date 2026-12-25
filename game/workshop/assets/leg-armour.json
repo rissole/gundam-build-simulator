@@ -22113,12 +22113,7 @@
         "feed_manifold/washer_1",
         "feed_manifold/bolt_1",
         "feed_manifold/washer_2",
-        "feed_manifold/bolt_2"
-       ]
-      },
-      {
-       "op": "fit",
-       "slots": [
+        "feed_manifold/bolt_2",
         "outer_hoses"
        ]
       },
@@ -22780,12 +22775,7 @@
       {
        "op": "fit",
        "slots": [
-        "propellant_pipes"
-       ]
-      },
-      {
-       "op": "fit",
-       "slots": [
+        "propellant_pipes",
         "hydraulic_pipes"
        ]
       }

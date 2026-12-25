@@ -380,6 +380,10 @@ All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 35 
 
 - [x] **Fixed (cue walk, 2026-12-26):** STEP 52, "Inner hoses", lit the lever up the stair while the hoses were still in their drawer, so the player had to come
   back down for them. The drawer glows first now, then the lever (`line_couplings_input_test`). No text changed.
+- [x] **Fixed (review, 2026-12-26):** STEP 50, "Thigh pipes": with the hydraulic pair taken first, its place stayed dark and the propellant shelf glowed, which
+  can't be taken with full hands. Both shelves glow now, and either pair's place (`thigh_lines_input_test`). STEP 36 had the same with the hoses picked
+  before the manifold's bolts were in (`manifold_input_test`).
+- Rows, old → new: "Fasten LG-265-L + LG-266-L" → "Fit LG-265-L, LG-266-L", and the same wherever two parts carried in both hands share a row
 
 New text:
 - Parts: "Hydraulic pipe pair", "Propellant pipe pair", "Outer knee hose pair", "Inner knee hose pair", "Thigh harness"

@@ -6,6 +6,8 @@ extends SceneTree
 ## A place is where a player's feet stand, so every picture is a view the game can give.
 ## A place with an eye and a fov instead matches a painted view exactly.
 ## "first" lists what the player does before the picture (stand, look, press E); "holding" is the part it must give.
+## "page" is a manual page's title: the stage's work is done as the manual tracks it up to that page, or to its
+## objective "row" (from 0; what is already done is passed), as the cue walk does it. "wound" sets how far a pipe or hose end is on, 0 to 1.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
 const SIZE = Vector2i(1600,900)
@@ -70,8 +72,13 @@ func run() -> void:
 	await settle_stock()
 	print("LOOK_READY ",stage," ",int((Time.get_ticks_msec()-started)/1000.0)," s")
 	root.disable_3d = false
+	# Then those later in the manual, in its order, as the work is never taken back.
 	# Places that put a part in the hands go last: nothing puts it back.
-	for place in places.filter(func(at):return not at.has("first"))+places.filter(func(at):return at.has("first")):
+	var paged: Array=places.filter(func(at):return at.has("page"))
+	paged.sort_custom(func(a,b):return page_number(a,stage)*100+int(a.get("row",0))<page_number(b,stage)*100+int(b.get("row",0)))
+	for place in places.filter(func(at):return not at.has("first") and not at.has("page"))+paged+places.filter(func(at):return at.has("first") and not at.has("page")):
+		var problem := await work_to(place,stage)
+		if not problem.is_empty():fail(problem);return
 		await take(place,stage)
 	if taken != places.size():fail("Only %d of %d places were done." % [taken,places.size()]);return
 	print("LOOK_OK ",taken)
@@ -92,6 +99,43 @@ func settle_stock() -> void:
 		if groups.any(func(group):return group.busy()):continue
 		if game.loose.values().all(func(body):return not is_instance_valid(body) or body.freeze or body.sleeping):
 			stock_settled = true;return
+
+## The manual's own walk (tests/kit/manual_walk.gd), kept from place to place.
+var _walk: RefCounted
+func walk_of(stage: String) -> RefCounted:
+	if _walk == null:
+		_walk = load("res://tests/kit/manual_walk.gd").new(game)
+		_walk.chapters = _walk.chapters_of(stage)
+		_walk.sync()
+	return _walk
+
+func page_number(place: Dictionary, stage: String) -> int:
+	return walk_of(stage)._steps().find_custom(func(step):return str(step.title)==place.page)+1
+
+## Does the stage's work up to a place's page. Says why it can't.
+func work_to(place: Dictionary, stage: String) -> String:
+	if not place.has("page"):return ""
+	var number := page_number(place,stage)
+	if number == 0:return "%s: the stage has no page \"%s\"." % [place.id,place.page]
+	var row := int(place.get("row",0))
+	game.set_process(true);game.set_physics_process(true)
+	root.disable_3d = true
+	# Off the walkway the last picture was taken from, which won't move with a player on it.
+	game.player.global_position = start.origin
+	game.player.velocity = Vector3.ZERO
+	PhysicsServer3D.body_set_state(game.player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,game.player.global_transform)
+	# The walkway's own check sees the move only once physics has stepped.
+	for tick in 4:await physics_frame
+	await walk_of(stage).walk(stage,9999,number,row)
+	root.disable_3d = false
+	var at: Dictionary = _walk.current()
+	if at.is_empty() or _walk._number(at) != number or int(at.index) < row:
+		return "%s: the work stopped at %s, not at objective %d of \"%s\". %s" % [place.id,_walk.label(at) if not at.is_empty() else "the end",row,place.page,_walk.faults]
+	var lines: Node = game.equipment.get_equipment("line_couplings")
+	for id in place.get("wound",{}):
+		lines.drawn[id] = float(place.wound[id]);lines.made[id] = lines.drawn[id] == 1.0;lines.sync()
+	await settle_stock()
+	return ""
 
 func take(place: Dictionary, stage: String) -> void:
 	var began := Time.get_ticks_msec()
