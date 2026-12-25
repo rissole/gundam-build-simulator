@@ -3,6 +3,7 @@ extends CanvasLayer
 ## crosshair and FPS counter. The pocket bar (action_bar.gd), the step panel
 ## (manual_panel.gd) and the pause menu (pause_menu.gd) build into the same root;
 ## their nodes, state and methods stay reachable here under their original names.
+const Icons = preload("res://scripts/screen_icons.gd")
 const BOLD = preload("res://assets/fonts/B612-Bold.ttf")
 const ManualBrowser = preload("res://scripts/manual_browser.gd")
 const StagePicker = preload("res://scripts/stage_picker.gd")
@@ -141,6 +142,9 @@ func keycap(key: String, font_size: int = 12) -> PanelContainer:
 	surface.content_margin_top = 1
 	surface.content_margin_bottom = 2
 	cap.add_theme_stylebox_override("panel",surface)
+	if key in ["up","down"]:
+		cap.add_child(Icons.make(key,Color("14232c"),14))
+		return cap
 	var glyph = label(key,font_size,Color("14232c"))
 	glyph.add_theme_font_override("font",BOLD)
 	glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

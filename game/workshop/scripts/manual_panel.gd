@@ -68,9 +68,7 @@ func build(root: Control) -> void:
 	note_row = HBoxContainer.new()
 	note_row.add_theme_constant_override("separation",6)
 	note_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var warning = hud.label("⚠",12,Color("ffba32"))
-	warning.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
-	note_row.add_child(warning)
+	note_row.add_child(hud.Icons.make("warning",hud.tone))
 	note_label = hud.label("",12,Color("ffc24a"))
 	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL

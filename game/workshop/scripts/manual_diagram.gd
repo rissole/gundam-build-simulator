@@ -124,14 +124,20 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 			var column = VBoxContainer.new()
 			column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			panels.add_child(column)
-			var label = Label.new()
-			label.text = view.title
-			label.add_theme_font_size_override("font_size",12)
-			label.add_theme_color_override("font_color",Color("e0e7e7"))
-			label.add_theme_color_override("font_shadow_color",Color("050b10b3"))
-			label.add_theme_constant_override("shadow_offset_y",1)
-			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			column.add_child(label)
+			var caption := HBoxContainer.new()
+			column.add_child(caption)
+			for phrase in view.title.split(" → "):
+				if caption.get_child_count():
+					caption.add_child(preload("res://scripts/screen_icons.gd").make("right",Color("e0e7e7"),13))
+				var label := Label.new()
+				label.text = phrase
+				label.add_theme_font_size_override("font_size",12)
+				label.add_theme_color_override("font_color",Color("e0e7e7"))
+				label.add_theme_color_override("font_shadow_color",Color("050b10b3"))
+				label.add_theme_constant_override("shadow_offset_y",1)
+				label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				caption.add_child(label)
 			var panel = get_script().new()
 			panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			column.add_child(panel)

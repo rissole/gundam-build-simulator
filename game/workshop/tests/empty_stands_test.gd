@@ -56,8 +56,8 @@ func gone(support: String) -> bool:
 		and stand.parts.all(func(part):return not part.visual.visible and (part.body == null or part.body.collision_layer == 0))
 
 func _plate_visible(text: String) -> bool:
-	for label in game.find_children("*","Label3D",true,false):
-		if label.text == text and label.get_parent().name == &"Nameplate":return label.is_visible_in_tree()
+	for label in game.find_children("Nameplate","MeshInstance3D",true,false):
+		if label.get_child(0).get_meta("legend") == text:return label.get_child(0).is_visible_in_tree()
 	return false
 
 func fresh() -> void:

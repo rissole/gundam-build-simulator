@@ -46,7 +46,6 @@ const GANTRY_PAD = [3.5,22.5,24.0,37.5]
 ## it holds both places where the empty crane's platform waits to be boarded.
 ## Banded on the side away from the teleporter.
 const CRANE_LANDING = [7.46,10.36,19.21,21.61]
-const PAINT_LINE = .1
 const PAINT_BAND = .25
 var game: Node
 var root: Node3D
@@ -197,6 +196,25 @@ static func floor_line(paint: Color) -> ShaderMaterial:
 	mat.set_shader_parameter("paint",paint);mat.set_shader_parameter("floor_paint",Color(PAINT.floor))
 	mat.set_shader_parameter("wear_map",Surfaces.maps().roughness)
 	return mat
+
+static var _paint_plane: PlaneMesh
+
+static func paint_plane() -> PlaneMesh:
+	if _paint_plane == null:
+		_paint_plane = PlaneMesh.new()
+		_paint_plane.size = Vector2.ONE
+	return _paint_plane
+
+static func floor_mark(parent: Node3D, at: Vector3, size: Vector2, mat: Material) -> MeshInstance3D:
+	var mark := MeshInstance3D.new()
+	mark.mesh = paint_plane()
+	mark.position = at
+	mark.scale = Vector3(size.x,1,size.y)
+	mark.material_override = mat
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mark.layers = Shell.LAYER
+	parent.add_child(mark)
+	return mark
 
 func _steel(color: String, gloss: float, metal: float) -> ShaderMaterial:
 	var mat := ShaderMaterial.new();mat.shader = preload("res://scripts/hangar_steel.gdshader")
@@ -382,10 +400,10 @@ func _floor(bays: Array) -> void:
 	var lines: Array = []
 	for bay in bays+[["gantry"]+GANTRY_PAD]:
 		if bay[0] == "stock":continue
-		var middle = Vector3((bay[1]+bay[2])/2,.0015,(bay[3]+bay[4])/2)
-		for x in [bay[1]+LINE/2,bay[2]-LINE/2]:lines.append(_scaled(Vector3(x,.0015,middle.z),Vector3(LINE,.003,bay[4]-bay[3])))
-		for z in [bay[3]+LINE/2,bay[4]-LINE/2]:lines.append(_scaled(Vector3(middle.x,.0015,z),Vector3(bay[2]-bay[1]-LINE*2,.003,LINE)))
-	_multi(BoxMesh.new(),lines,mats.line)
+		var middle = Vector3((bay[1]+bay[2])/2,.003,(bay[3]+bay[4])/2)
+		for x in [bay[1]+LINE/2,bay[2]-LINE/2]:lines.append(_scaled(Vector3(x,middle.y,middle.z),Vector3(LINE,1,bay[4]-bay[3])))
+		for z in [bay[3]+LINE/2,bay[4]-LINE/2]:lines.append(_scaled(Vector3(middle.x,middle.y,z),Vector3(bay[2]-bay[1]-LINE*2,1,LINE)))
+	_multi(paint_plane(),lines,mats.line)
 	var border: MultiMeshInstance3D = root.get_child(-1);border.name = "BayLines";border.layers = Shell.LAYER
 
 	_crane_landing()
@@ -393,12 +411,12 @@ func _floor(bays: Array) -> void:
 func _crane_landing() -> void:
 	var x0: float = CRANE_LANDING[0];var x1: float = CRANE_LANDING[1];var z0: float = CRANE_LANDING[2];var z1: float = CRANE_LANDING[3]
 	_paint(x0,x1,z0,z0+PAINT_BAND,mats.floor_hazard)
-	_paint(x0,x1,z1-PAINT_LINE,z1,mats.line)
-	for x in [x0,x1-PAINT_LINE]:_paint(x,x+PAINT_LINE,z0+PAINT_BAND,z1-PAINT_LINE,mats.line)
+	_paint(x0,x1,z1-LINE,z1,mats.line)
+	for x in [x0,x1-LINE]:_paint(x,x+LINE,z0+PAINT_BAND,z1-LINE,mats.line)
 
 ## Paint on the floor, 6 mm up: over the bay pads' 3 mm.
 func _paint(x0: float, x1: float, z0: float, z1: float, mat: Material) -> void:
-	_box(Vector3((x0+x1)/2,.003,(z0+z1)/2),Vector3(x1-x0,.006,z1-z0),mat).layers = Shell.LAYER
+	floor_mark(root,Vector3((x0+x1)/2,.006,(z0+z1)/2),Vector2(x1-x0,z1-z0),mat)
 
 func _walls() -> void:
 	for wall in WALLS:

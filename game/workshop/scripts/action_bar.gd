@@ -80,6 +80,7 @@ func build(root: Control) -> void:
 	rope_label.offset_top = -190
 	rope_label.offset_bottom = -140
 	rope_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rope_label.draw.connect(hud.Icons.draw_height_keys.bind(rope_label))
 	carry_panel = hud.panel_at(root,Vector2(0.5,1),Rect2(-240,-125,480,0))
 	carry_panel.add_theme_stylebox_override("panel",hud.style(Color("202d35f7"),Color("a6bac318"),6))
 	var carry_row = HBoxContainer.new()
@@ -175,5 +176,5 @@ func on_pause_changed(value: bool) -> void:
 func update_rope() -> void:
 	if is_instance_valid(rope_label):
 		var rope = hud.game.equipment.get_equipment("rope_access")
-		rope_label.text = rope.status_text() if rope!=null else ""
+		rope_label.text = hud.Icons.height_keys(rope.status_text()) if rope!=null else ""
 		rope_label.visible = not hud.game.paused and not rope_label.text.is_empty()

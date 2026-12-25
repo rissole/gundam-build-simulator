@@ -12,7 +12,7 @@ const PREFIXES = ["gantry_","outer_left_","outer_right_","outer_inner_","wing_",
 	"rear_inner_","hip_link_","rope_","lift_left_","lift_right_"]
 var records: Array[Dictionary] = []
 var additions: Array[MeshInstance3D] = []
-var labels: Array[Label3D] = []
+var labels: Array[MeshInstance3D] = []
 var materials: Dictionary = {}
 var meshes: Dictionary = {}
 

@@ -59,7 +59,6 @@ func box(parent: Node3D, pos: Vector3, dimensions: Vector3, mat: Material, solid
 
 const CONDENSED = preload("res://assets/fonts/SairaCondensed-SemiBold.ttf")
 const SMALL_PRINT = preload("res://assets/fonts/SairaCondensed-Medium.ttf")
-const STENCIL = preload("res://assets/fonts/SairaStencilOne-Regular.ttf")
 const INK := Color("f6efdd")
 const Builder = preload("res://scripts/rig_builder.gd")
 static var _plates := {}
@@ -86,8 +85,7 @@ func sign_text(parent: Node3D, text: String, pos: Vector3, font_size: int, color
 	return label
 
 static func print_range(label: Label3D) -> void:
-	# Once capitals are under about three pixels high at 900p the stock picture
-	# still reads, but the small print only shimmers. Keep at least 4 m.
+	# Cull fine print below about three pixels at 900p. Keep at least 4 m.
 	label.visibility_range_end = maxf(4.0,.69*label.font_size*label.pixel_size*235)
 
 ## Both Sairas have a 0.69 em cap height. Fit the measured line between its fixings.
@@ -95,8 +93,44 @@ static func lettering(parent: Node3D, text: String, at: Vector3, width: float, c
 	var length := face.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,96).x
 	return _print(parent,text,at,face,96,minf(caps/(.69*96),width/maxf(1,length)),INK)
 
-static func stencil(parent: Node3D, text: String, at: Vector3, width: float, yaw: float) -> Label3D:
-	var label := lettering(parent,text,at,width,.11,STENCIL)
+static var _regions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/lettering/regions.json"))
+static var _transfers := {}
+
+## Normalized xy and extent. Card instances carry these four values in INSTANCE_CUSTOM.
+static func region(section: String, text: String, sheet: Texture2D) -> Color:
+	var r: Array = _regions[section][text]
+	var size := sheet.get_size()
+	return Color(r[0]/size.x,r[1]/size.y,r[2]/size.x,r[3]/size.y)
+
+static func _transfer(parent: Node3D, text: String, at: Vector3, size: Vector2, paint: bool) -> MeshInstance3D:
+	var key := [text,size]
+	if not _transfers.has(key):
+		var sheet := preload("res://assets/lettering/signs.png")
+		var uv := region("signs",text,sheet)
+		var finish := StandardMaterial3D.new()
+		finish.albedo_texture = sheet
+		finish.uv1_offset = Vector3(uv.r,uv.g,0)
+		finish.uv1_scale = Vector3(uv.b,uv.a,1)
+		finish.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		finish.roughness = .78 if paint else .44
+		if paint:finish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		var quad := QuadMesh.new()
+		quad.size = size
+		quad.material = finish
+		_transfers[key] = quad
+	var node := MeshInstance3D.new()
+	node.mesh = _transfers[key]
+	node.position = at
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.set_meta("visual_only",true)
+	node.set_meta("legend",text)
+	parent.add_child(node)
+	return node
+
+static func stencil(parent: Node3D, text: String, at: Vector3, width: float, yaw: float) -> MeshInstance3D:
+	var r: Array = _regions.signs[text]
+	var size := Vector2(r[2],r[3])
+	var label := _transfer(parent,text,at,size*minf(width/size.x,.11/size.y),true)
 	label.rotation.y = yaw
 	return label
 
@@ -118,7 +152,7 @@ static func plate(parent: Node3D, text: String, at: Vector3, width: float, yaw :
 		_plates[width] = rig.baked_mesh()
 	plate_node.mesh = _plates[width]
 	plate_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var title := lettering(plate_node,text,Vector3(0,0,.011),width-.072,h*.48)
+	var title := _transfer(plate_node,text,Vector3(0,0,.011),Vector2(width-.062,h-.022),false)
 	# Cull the entire fitting together when the screws are below a pixel.
 	plate_node.visibility_range_end = 12.0 if width <= .30 else 18.0
 	title.visibility_range_end = plate_node.visibility_range_end

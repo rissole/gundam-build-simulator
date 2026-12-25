@@ -68,7 +68,9 @@ func build(root: Control) -> void:
 	pause_intro = hud.label(hud.game.INTRO,15,hud.muted)
 	pause_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	heading.add_child(pause_intro)
-	resume_button = hud.button("Start building    →",true)
+	resume_button = hud.button("Start building",true)
+	resume_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	resume_button.icon = hud.Icons.texture("right")
 	resume_button.custom_minimum_size.x = 200
 	resume_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	resume_button.pressed.connect(func(): hud.game.set_paused(false))
@@ -146,7 +148,7 @@ func refresh_session_status() -> void:
 	save_quit_button.visible = saving and not web
 	quit_button.visible = not web
 	quit_button.text = ("Confirm quit" if confirm_quit else "Quit without saving") if saving else "Quit"
-	resume_button.text = "Resume    →" if entered else "Start building    →"
+	resume_button.text = "Resume" if entered else "Start building"
 	if confirm_restart or confirm_quit:
 		return
 	# State only, plus the one warning that prevents lost work. The buttons

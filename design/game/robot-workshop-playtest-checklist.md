@@ -125,6 +125,9 @@ The painting settles the direction. The running lettering still needs pictures a
 - FRONT ↑, PLATFORM PARKING, CORE GUIDE, 01 / PARTS + WORKBENCHES, 02 / FINAL ASSEMBLY and 02 GANTRY → removed.
 - HEAVY MODULE, FOOT, LIMB and STRUCTURAL STOCK → removed where machine names and rack plates identify the work.
   LEG PARKING → removed from the empty queue. The new plates go down with the stands they name.
+- HUD and manual symbol characters → drawn ticks, warnings, arrows and chevrons. Refresh and lock share the same pen width.
+  Space ↑ / C ↓ → Space up / C down in plain text, with drawn arrows in the rope and driving hints.
+  The parking direction returns as a painted arrow. Drawer and shelf numbers and names keep the catalogue wording.
 
 ## Crane teleporter — 2026-12-26
 

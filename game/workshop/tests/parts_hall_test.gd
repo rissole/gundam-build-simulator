@@ -105,7 +105,43 @@ func column_of(family: String) -> Dictionary:
 		if family in column.families:return column
 	return {}
 
+## The dummy renderer cannot read back instance buffers. Check the inputs to
+## each draw, including the atlas address and the quad in its bin's frame.
+func _check_cards() -> void:
+	var bad := []
+	var sheets := {}
+	for batch in game.find_children("Cards_*","MultiMeshInstance3D",true,false):
+		var section := str(batch.name).trim_prefix("Cards_")
+		var sheet: Texture2D = batch.material_override.get_shader_parameter("sheet")
+		var mesh: MultiMesh = batch.multimesh
+		var cards: Dictionary = game.storage.cards[section]
+		if section in sheets or sheet.resource_path.get_file().get_basename()!=section or not mesh.use_custom_data or mesh.mesh.get_faces().size()!=6 or mesh.instance_count!=cards.size():
+			bad.append(section)
+		sheets[section] = true
+		var used := {}
+		var bounds := AABB(cards.values()[0].origin,Vector3.ZERO)
+		for pose in cards.values():bounds = bounds.expand(pose.origin)
+		for family in cards:
+			if bounds.get_center().distance_to(cards[family].origin)+1.5+.3>=batch.visibility_range_end:
+				bad.append(family+" cut off at 1.5 m")
+			var uv: Color = game.storage.Signs.region(section,family,sheet)
+			if used.has(uv) or uv.r+uv.b>1 or uv.g+uv.a>1:bad.append(family)
+			used[uv] = true
+	for kind in game.bins:
+		var bin: Node3D = game.bins[kind]
+		var section: String = bin.get_meta("section")
+		var family: String = game.model.definitions.parts[kind].family
+		if not sheets.has(section) or not game.storage.cards[section].has(family):
+			bad.append(family)
+			continue
+		var pose: Transform3D = bin.global_transform.affine_inverse()*game.storage.cards[section][family]
+		var card: Rect2 = bin.get_meta("card")
+		if Vector2(pose.origin.x,pose.origin.y).distance_to(card.get_center())>.001 or absf(pose.basis.x.length()-card.size.x)>.001 or pose.basis.z.z<.99 or pose.origin.z<.22:
+			bad.append(family)
+	expect(bad.is_empty(),"One printed quad per bin, right sheet, number, size and facing: "+str(bad.slice(0,8)))
+
 func stock() -> void:
+	_check_cards()
 	var bins := {}
 	var errors := []
 	var scaled := []
@@ -123,15 +159,11 @@ func stock() -> void:
 		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m"] or part.family in SHARED
 		if bins.has(kind) or game.bins.get(kind)!=node or section not in allowed:errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind+" drawer")
-		if node.get_node("PartID").text!=part.family or node.find_children("*","Label3D",true,false).any(func(l):return l.text.ends_with("available")):errors.append(kind)
-		var number: Label3D = node.get_node("PartID")
 		var light := Lights._lamp_at(node)
 		var size := (Lights.SHELF+Vector3(.016,.016,0))*light.basis.get_scale()
 		var lamp := Rect2(Vector2(light.origin.x-size.x/2,light.origin.y-size.y/2),Vector2(size.x,size.y))
-		var ink := number.transform*number.get_aabb()
-		var printed := Rect2(Vector2(ink.position.x,ink.position.y),Vector2(ink.size.x,ink.size.y))
-		if number.font != preload("res://assets/fonts/SairaCondensed-SemiBold.ttf") or number.visibility_range_end < 1.5 or printed.intersects(lamp):
-			obscured.append(part.family)
+		var printed: Rect2 = node.get_meta("card")
+		if printed.intersects(lamp):obscured.append(part.family)
 		var aim: Vector3 = node.global_transform*Vector3(0,.13,.27)
 		if not bay.is_empty():
 			# Too tall for a shelf: upright in its bay on the end of the shelving, facing the hall's front.
@@ -159,7 +191,7 @@ func stock() -> void:
 			var half_depth: float = .281 if kind in ["pv-530-l","pv-530-r","lg-250-l"] and prop.has_meta("visual_model") else .271
 			if bounds.position.z<-half_depth or bounds.end.z>half_depth:errors.append(kind+" deeper than its shelf")
 		bins[kind] = true
-	expect(obscured.is_empty(),"Every number uses Saira, draws at 1.5 m and clears its pick lamp: "+str(obscured.slice(0,8)))
+	expect(obscured.is_empty(),"Every printed card clears its pick lamp: "+str(obscured.slice(0,8)))
 	expect(scaled.is_empty(),"Every shelf and bay displays its full-size source mesh. Scaled parts "+str(scaled))
 	# The orientation room's parts stay in its own rack; its hub starts on its bench.
 	var room: Dictionary = layout.workshop.orientation
@@ -222,7 +254,7 @@ func deep_aisles() -> void:
 		expect(is_equal_approx(end.reduce(func(sum,c):return sum+c.x1-c.x0,0.0),2.4),half.id+"'s end wall is shelved")
 	var boxes: Array = []
 	for key in game.storage.empty:boxes += game.storage.empty[key]
-	expect(game.storage.get_children().filter(func(n):return n is MultiMeshInstance3D).size()==game.storage.empty.size(),"The empty bays draw as one mesh an aisle and colour: %d"%game.storage.empty.size())
+	expect(game.storage.get_children().filter(func(n):return n is MultiMeshInstance3D and n.has_meta("section")).size()==game.storage.empty.size(),"The empty bays draw as one mesh an aisle and colour: %d"%game.storage.empty.size())
 	var parts := {"L":4,"X":4,"P":3,"t":3,"s":5,"c":26,"d":8}
 	for column in hall.columns.filter(func(c):return c.families.all(func(f):return f==null)):
 		var box := AABB(Vector3(column.x0,0,column.z0),Vector3(column.x1-column.x0,2.1,column.z1-column.z0)).grow(-.0005)
@@ -298,13 +330,9 @@ func hardware_aim() -> void:
 	var spilled := []
 	for drawer in bank.drawers:
 		var bin: Node3D = game.bins[game.storage.by_family[drawer.family]]
-		var boxes: Array = []
-		for sign in [bin.get_node("PartImage")]+bin.find_children("*","Label3D",true,false):
-			var box: AABB = sign.transform*sign.get_aabb()
-			boxes.append(Rect2(box.position.x,box.position.y,box.size.x,box.size.y))
-		var front := Rect2(-drawer.w/2,-drawer.h/2,drawer.w,drawer.h)
-		for i in boxes.size():
-			if not front.encloses(boxes[i]) or range(i).any(func(j):return boxes[i].intersects(boxes[j])):spilled.append("%s %s %s"%[drawer.size,drawer.family,str(boxes)])
+		var card: Rect2 = bin.get_meta("card")
+		var front := Rect2(-drawer.w/2,-drawer.h/2+.016,drawer.w,drawer.h-.016)
+		if not front.encloses(card):spilled.append("%s %s %s"%[drawer.size,drawer.family,card])
 	expect(spilled.is_empty(),"Every bank drawer's picture and lettering fit its front: "+str(spilled.slice(0,6)))
 	var missed := []
 	var looks := 0

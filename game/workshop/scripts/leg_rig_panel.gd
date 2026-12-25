@@ -150,8 +150,7 @@ static func build(rail) -> void:
 	# LEG CART (approved name) stencilled on the cart's right side member,
 	# facing the table lever's side of the hangar; it rides the cart.
 	var side := Vector3(float(rail.spec.holder.bogie.member[1])+.001,.22,-1.0)-Vector3(RIDE.post.x,RIDE.y[1],RIDE.post.z)
-	var paint := preload("res://scripts/primitives.gd").stencil(ride_mount,"LEG CART",side,.60,PI/2)
-	paint.modulate = Color("222526") # Dark paint on the yellow side member.
+	preload("res://scripts/primitives.gd").stencil(ride_mount,"LEG CART",side,.60,PI/2)
 	sync(rail)
 
 ## The hip clamp wheel's upright on the floor, its face the wheel's 0.155 m flange depth

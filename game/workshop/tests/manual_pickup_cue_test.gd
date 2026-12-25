@@ -107,10 +107,19 @@ func glow_of(kind: String) -> Node3D:
 	var bin: Node3D=game.bins[kind]
 	return bin.get_node("ShelfPart") if bin.has_node("ShelfPart") else bin
 
+## Compact drawers keep their pull in the outline. The small bank drawers
+## expose just their front. Neither the card nor the lamp gets a contour.
+func drawer_outline(kind: String, outline: Node3D) -> bool:
+	var bin: Node3D = game.bins[kind]
+	return outline.focused==bin and outline.copies.size()==(1 if bin.has_meta("front") else 2)
+
 ## Whether the cue glows on the `kind` bin as one of the trip's sources.
 func glows(kind: String) -> bool:
 	for i in mini(cue.sources.size(),cue.source_outlines.size()):
-		if cue.sources[i].get("bin","")==kind:return cue.source_outlines[i].focused==glow_of(kind)
+		if cue.sources[i].get("bin","")!=kind:continue
+		var outline = cue.source_outlines[i]
+		if outline.focused!=glow_of(kind):return false
+		return not game.bins[kind].get_meta("drawer") or drawer_outline(kind,outline)
 	return false
 
 ## One fetching trip on `owner`'s tracked step (playtest 2026-12-23, "pick up
@@ -138,6 +147,7 @@ func pickup(label: String, owner: String, kinds: Array) -> bool:
 		await frames(2)
 		expect(game.target.get("type","")=="bin" and game.target.get("kind","")==kind,label+": aiming at the "+kind+" bin targets it")
 		expect(not cue.cue_marker.marker.visible and not glows(kind),label+": aimed at, the "+kind+" bin's pickup outline replaces the cue")
+		if bin.get_meta("drawer"):expect(drawer_outline(kind,game.interaction_outline),label+": the drawer keeps its pickup contour")
 		driver.tap(KEY_E)
 		await frames(3)
 		var held: String=game.model.find_item(kind,"pocket") if pocket else game.model.held_item()

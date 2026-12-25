@@ -6,6 +6,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform vec4 paint : source_color;
 uniform vec4 floor_paint : source_color;
 uniform sampler2D wear_map : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform bool arrow = false;
 varying vec3 place;
 
 void vertex() {
@@ -13,6 +14,10 @@ void vertex() {
 }
 
 void fragment() {
+	if (arrow) {
+		float side = abs(UV.x - 0.5);
+		if (UV.y < 0.5 ? side > UV.y : side > 0.14) discard;
+	}
 	float patches = texture(wear_map, place.xz / 2.3).r;
 	float grit = texture(wear_map, place.zx / 0.37).r;
 	float worn = smoothstep(0.78, 1.04, patches * 0.6 + grit * 0.5);

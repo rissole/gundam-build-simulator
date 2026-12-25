@@ -45,10 +45,11 @@ func run(workshop: Node) -> void:
 	var no_small_props = true
 	for kind in game.bins:
 		var bin: Node3D = game.bins[kind]
-		labels_ok = labels_ok and bin.get_node("PartID").text==game.model.definitions.parts[kind].family and bin.get_node("PartImage").texture==game.storage.picture(kind)
+		var family: String = game.model.definitions.parts[kind].family
+		labels_ok = labels_ok and bin.has_meta("card") and family in game.storage.cards[bin.get_meta("section")]
 		if bin.get_meta("drawer") and not bin.has_meta("front") and not heights.has(snappedf(bin.global_position.y,.01)):heights.append(snappedf(bin.global_position.y,.01))
 		if bin.get_meta("drawer"):no_small_props = no_small_props and bin.get_node_or_null("ShelfPart")==null
-	expect(labels_ok,"Every drawer and shelf has matching part ID and a cached image")
+	expect(labels_ok,"Every drawer and shelf has a card in its aisle sheet")
 	heights.sort()
 	expect(heights==[.6,1.1,1.6],"Three drawer levels in every cabinet but the hardware bank")
 	expect(no_small_props,"Drawers contain no rendered source-part props")

@@ -161,4 +161,5 @@ static func _lamp_at(bin: Node3D) -> Transform3D:
 	if bin.get_meta("drawer",false):
 		var compact: bool = bin.get_meta("compact")
 		return Transform3D(Basis.from_scale(Vector3(.38 if compact else .72,1,1)),Vector3(.125 if compact else .24,-.09 if compact else -.155,.278))
-	return Transform3D(Basis.IDENTITY,Vector3(0,.008,.298))
+	# Even the 400 mm shelf has room for the holder next to its card.
+	return Transform3D(Basis.from_scale(Vector3(.38,1,1)),Vector3(.15,-.02,.298))

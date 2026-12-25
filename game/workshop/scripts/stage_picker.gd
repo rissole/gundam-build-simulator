@@ -78,7 +78,7 @@ func _ready() -> void:
 	var footer = HBoxContainer.new()
 	footer.alignment = BoxContainer.ALIGNMENT_CENTER
 	footer.add_theme_constant_override("separation",18)
-	footer.add_child(hud.hint_row(["↑","↓"],"Choose",12))
+	footer.add_child(hud.hint_row(["up","down"],"Choose",12))
 	footer.add_child(hud.hint_row(["Enter"],"Start",12))
 	escape_hint = hud.hint_row(["Esc"],"Back",12)
 	footer.add_child(escape_hint)
@@ -131,9 +131,7 @@ func _make_preview() -> Control:
 	sections.add_child(plain_text)
 	note_row = HBoxContainer.new()
 	note_row.add_theme_constant_override("separation",6)
-	var warning = hud.label("⚠",15,Color("ffba32"))
-	warning.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
-	note_row.add_child(warning)
+	note_row.add_child(hud.Icons.make("warning",hud.tone))
 	note_label = hud.label("",12,Color("ffc24a"))
 	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -147,6 +145,7 @@ func _make_preview() -> Control:
 	push_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.add_child(push_right)
 	start_button = hud.button("",true)
+	start_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	start_button.custom_minimum_size.x = 230
 	start_button.pressed.connect(activate)
 	bottom.add_child(start_button)
@@ -270,13 +269,7 @@ func _add_row(kind: String, id: String, title: String, number: int, current: boo
 	line.add_theme_constant_override("separation",8)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(line)
-	var badge = hud.label("%02d"%number if number > 0 else "",12,hud.muted)
-	if number == 0:
-		badge.draw.connect(func():
-			var mid := Vector2(10,badge.size.y/2)
-			badge.draw_arc(mid,6,-PI*.8,PI*.95,24,hud.muted,1.6,true)
-			badge.draw_polyline(PackedVector2Array([mid+Vector2(-5,-8),mid+Vector2(-5,-3),mid+Vector2(0,-3)]),hud.muted,1.6,true)
-		)
+	var badge = hud.label("%02d"%number,12,hud.muted) if number > 0 else hud.Icons.make("refresh",hud.muted)
 	badge.custom_minimum_size.x = 24
 	line.add_child(badge)
 	var name = hud.label(title,15)
@@ -315,14 +308,14 @@ func _show_preview() -> void:
 			var number: int = Stages.ALL.find(row.id)+1
 			preview_meta.text = "STAGE %d OF %d · %s"%[number,Stages.ALL.size(),Stages.group_title(stage.group).to_upper()]
 			do_text.text = stage.you_do
-			start_button.text = "Start here    →"
+			start_button.text = "Start here"
 		"loaded":
 			preview_meta.text = "YOUR SAVED BUILD" if game.restored_save else "FROM THE BEGINNING"
 			if saving and not Save.notice.is_empty():plain = Save.notice
-			start_button.text = ("Continue" if game.restored_save else "Start building")+"    →"
+			start_button.text = "Continue" if game.restored_save else "Start building"
 		"saved":
 			preview_meta.text = "YOUR SAVED BUILD"
-			start_button.text = "Load saved workshop    →"
+			start_button.text = "Load saved workshop"
 	var fresh: bool = row.kind == "loaded" and not game.restored_save
 	diagram_column.visible = row.kind == "stage" or fresh
 	diagram.show_stage(row.id if row.kind == "stage" else Stages.ALL[0])
@@ -331,6 +324,7 @@ func _show_preview() -> void:
 	for child in sections.get_children():child.visible = not plain.is_empty() if child == plain_text else stage_row
 	plain_text.text = plain
 	note_row.visible = confirming
+	start_button.icon = null if confirming else hud.Icons.texture("right")
 	if confirming:
 		note_label.text = "Unsaved changes will be lost."
 		start_button.text = "Discard changes and "+("start here" if row.kind == "stage" else "load")
