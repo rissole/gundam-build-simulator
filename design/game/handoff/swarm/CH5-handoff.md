@@ -2,6 +2,53 @@
 
 Everything is on `swarm/A3`, which holds all of `swarm/CH5` (`644ca17a`). Delete this page once it is on main. The arm's own handoff is `A3-handoff.md`.
 
+## Handing over: the shoulder on its stand (half done)
+
+The review of `f2dade84` said "merge after fixes", for how the shoulder is held, lifted and turned. The data and the page order are changed; **the pages in Markdown, the pictures and the new check are not finished.** This section outranks what stands further down about the shoulder.
+
+**The support: the socket stand,** the "S" the Workshop has already planned (`workshop-upper-body/plan.md:81`, 1.6 x 2.8 x 2.4), a relative of the hip's two socket stands, with the same hand wheel (three turns for half a turn over). Not modelled. One pedestal stands behind the work and a yellow arm turns on it about a line from back to front, through X 1.85, Z 14.40, 1.10 m above the floor (`AXIS`, `STAND_UP` in `sockets.py`).
+
+- **First hold:** a fork with four clamps on the web's tail, from page "Web on the stand" on. **From page "Tongue" on:** the stand's own four M24, from behind, into the tongue head's four threads, as on the chest; the fork folds down.
+- **Poses** (`up` on each page): arm side up, chest side up, mouth down (cup goes on), mouth up (liners, ball, ring), as on the robot (peg, ring halves, bridge, lift-off). The joint's long plate and "Shut" now come before the motor, which saves two turns; the lock pin goes in on "The brake holds".
+- **Room:** the finished cup and bridge reach 1.07 m to the side of the turning line, so the stand needs about 2.2 m of free width while it turns, not 1.6. Lowest point in any turn 0.65 m, ring halves hanging 0.17 m above the floor.
+- **The cup** is built on the neck's two trestles, mouth down. Its eight rim screws go in there, from below (new page), or the rim would stay behind. The crane lifts it by the crown's M20 eye and pushes it into the saddle from outside; no turning in the air.
+- **The finished socket** hangs on three M20 eyes: one in the crown, two in the top lid.
+- **Trial:** the stand keeps the socket; the crane pulls the ball up to 500 kg. Nothing is lifted by the ball any more.
+
+**One change to a shape, because the lift needs it:** the box lid CH-804 has two M20 holes at Y -0.22 and +0.22 instead of one in the middle. With one, the socket's centre lies 0.08 m beside the line between the eyes and it would tip by about 10 degrees. CH-804 wasn't looked up in `model-runs.md`.
+
+| # | Finding | State |
+| --- | --- | --- |
+| 1 | Lift by the test ball | Data closed (`sockets.py` pages trial, side; `EYES`). **Open:** `sockets.md:46,102,114` still say the old thing |
+| 2 | Ring halves, mouth up | Data closed: "Ring and ball off" is new, then the stand turns to "as on the robot", then peg and halves. **Open:** `sockets.md:47` |
+| 3 | Box: "motor up", lid "the floor" | Data closed: walls stand round the motor, the saddle comes down last by crane. **Open:** `sockets.md:29` and the build table |
+| 4 | Turning 122 to 595 kg by hand | Data closed; `LEAVES` now says `sockets.side`. **Open:** the check, below, and the build table in `turn.md` |
+| 5 | `turn.md` page 14 tips | Data closed: held by its flange. **Open:** `turn.md`, page list (16 pages now) |
+| 6 | Peg; free order | Steel named in CH-845 (42CrMo4, quenched and tempered). The bridge now waits for the ring halves. **Open:** `sockets.md:65`, "Free order" |
+| 7 | Side plates "stand on the foot" | Closed in `neck.py` and `neck.csv` |
+| 8 | 31 kg; liners "hand" | **Open:** `hubmotor.md:3` says 31, computed 33, and its page 11 has a new control. CH-842 (28 to 34 kg) and CH-821 (31 to 39 kg by a rough count) are still "hand" |
+
+**The new check, `turnovers` in `whole.py`** (`python3 whole.py turns`, one minute; also part of `fit`) runs and **fails with 15 pages:**
+
+- **Four in `sockets`, false alarms:** crown (its words "upside down" describe the bowl), ringhalf and clevis (separate things are taken for one, because their boxes, as drawn, lie side by side; group by `waits` instead), bridge (44 kg from below on to work that isn't turned: a page that names its pose shouldn't fall under "from below").
+- **Eleven elsewhere, not looked at:** neck.flange, dock.lips, coreframe.p5 and h1, backs.b6 and e3, front.l2 and l3, hatch.armour-bolts, belly.pan and cover. `dock.lips`, `coreframe.p5` and `hatch.armour-bolts` really say that 110 to 323 kg are turned over by hand.
+- **Not proven yet that it catches the old pages.** Try it on `turn.py`, `sockets.py` and `hubmotor.py` of `f2dade84`.
+
+**Checked:** `turn.py`, `hubmotor.py`, `sockets.py` and `neck.py` pass, and so do `turn.py more` and `sockets.py more`, which now also tries the halves' way on to the peg, their swing there, the stand's turns and the three eyes. **Not run:** `whole.py fit`, `coreframe.py tests`, `model_runs.py`. No picture is redrawn.
+
+**Sums** (computed: weights, centres, distances; the stresses are hand estimates):
+
+- Finished with joint and motor 2.56 t, centre (2.022, 0.080, 14.306), 62 mm inside the triangle of the eyes: 1,296 kg in front, 363 behind, 901 at the crown. About 53 MPa in the front eye's thread; it needs a swivel eye rated 2.5 t.
+- Turning: 949 kg and 0.8 kNm, 1,660 kg and 3.4, 1,811 kg and 4.3. By hand that takes a self-locking worm of about 100:1; three turns are the game's.
+- The web alone in the fork with 595 kg: about 55 MPa, clamps 3 to 6 kN each. It can't hang on its three pins alone, hence the clamps.
+- Peg, 40 mm: 233 MPa against about 750 yield; its two M12 about 250 MPa.
+- Ball rod, 30 mm, at 500 kg: 7 MPa.
+- A ring half hangs in an 8 mm rope sling through its bolt hole next to the peg's hole, turned by 21 degrees; the gap between the two halves is 10 mm. Lifted flat, on three eyes through its own holes.
+
+**New equipment, no model:** the socket stand; one pair of timbers for the ring halves. The floor hoist now also lifts CH-802, 812, 813 and 816. **For the Workshop:** `where` has a new value, "socket stand", which `workshop-upper-body/plan.py:698` doesn't know and would take for the lift.
+
+**Next, in this order:** mend `turnovers`, then `cd design/torso/chest/parts && python3 whole.py turns`; prove it on the old files; settle the eleven others; the Markdown pages above; a "hand" limit in `weigh`; redraw `turn`, `hubmotor` and `sockets` (`draw`); then one full `whole.py fit` with `coreframe.py tests` and `model_runs.py`; a fresh review.
+
 ## What CH5 settles
 
 - **Core frame** at the depth of "Booster frame B" (CH-323, 343, 327), and the fixes for run 11 (CH-906-B, CH-659).

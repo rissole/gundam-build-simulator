@@ -148,9 +148,10 @@ def standard(p):
     if want == [None]: return "" if len({z for z in got}) == 1 else "is no plain ring"
     return "" if len(got) == len(want) and all(abs(x-y) < .06 for a, b in zip(got, sorted(want)) for x, y in zip(a, b)) else f"is drawn {got}, the shared one is {sorted(want)} (radius, bore, length in mm)"
 class Page:
-    """control: what the player's hands do (bolts, press, screw in, slide, hang, crane, turn, snap, mallet, wind, plug ...). where: bench, lift up, lift down, floor.
-    waits: page ids that must be finished first (default: the page before). tell: the refusal that names this page. kind: build, test, carry, move. extra: seconds beyond handling the pieces."""
-    def __init__(s, id, title, control, where, tell, see, waits=None, kind="build", extra=0): s.id, s.title, s.control, s.where, s.tell, s.see, s.waits, s.kind, s.extra = id, title, control, where, tell, see, waits, kind, extra
+    """control: what the player's hands do (bolts, press, screw in, slide, hang, crane, turn, snap, mallet, wind, plug ...). where: bench, socket stand, lift up, lift down, floor.
+    waits: page ids that must be finished first (default: the page before). tell: the refusal that names this page. kind: build, test, carry, move. extra: seconds beyond handling the pieces.
+    up: which way of the drawing points up from this page on; without it the work lies as it did. whole.py wants a machine named wherever more than 60 kg are turned."""
+    def __init__(s, id, title, control, where, tell, see, waits=None, kind="build", extra=0, up=None): s.id, s.title, s.control, s.where, s.tell, s.see, s.waits, s.kind, s.extra, s.up = id, title, control, where, tell, see, waits, kind, extra, up
 class Sub:
     """fits: pairs of part numbers meant to overlap, with why (a press fit, a squeezed seal) ; how deep, where that is more than 1.5 mm, is in squeezes.csv. fixed: neighbours as Shapes. mount: the way the finished thing goes in, checked against fixed.
     moves: (name, part numbers that move, function of 0..1 giving an offset) checked against everything else in the sub-assembly, unless its fourth item names part numbers to leave out.
@@ -217,8 +218,8 @@ def seconds(piece): return {"pocket": 5, "hand": 9, "two-hand": 16, "trolley": 2
 # --- weight: over 60 kg nobody lifts it. Trolley: it lies at the height of the work and is slid or tipped across. Hoist: the wheeled floor hoist, pumped by hand. Crane: from above, with the pendant. ---
 BY_HAND, ON_TROLLEY, ON_HOIST = 60, 125, 400
 HEAVY = {f"CH-{n}": way for way, ns in {
-    "trolley": "104 105 106 134 136 137 129 133 135 138 153 203 212 214 233 236 243 244 261 272 281 282 351 352 361 364 365 802 803 812 813 816 919-A 922 927 932-B 938 992",
-    "hoist": "107 120 111 201 204 222 224 251 354 355 363 367 901 902-C 903 905 908 917 919-B 919-C 919-E 929 930 931 933-D",
+    "trolley": "104 105 106 134 136 137 129 133 135 138 153 203 212 214 233 236 243 244 261 272 281 282 351 352 361 364 365 803 919-A 922 927 932-B 938 992",
+    "hoist": "802 812 813 816 107 120 111 201 204 222 224 251 354 355 363 367 901 902-C 903 905 908 917 919-B 919-C 919-E 929 930 931 933-D",
     "crane": "202 206 211 932-A"}.items() for n in ns.split()}
 def heavy(pn): return HEAVY.get(short(pn)) or HEAVY.get(re.sub(r"-[RL]$", "", short(pn)))      # CH-908 stands for CH-908-R and CH-908-L too
 DENSITY = (("foam core", 500), ("foam", 300), ("leather", 300), ("aluminium section", 1100), ("aluminium", 2700), ("sandwich", 1500), ("circuit", 2000), ("rubber", 1200), ("bronze", 8800), ("paper", 150), ("copper in a plastic", 4000), ("copper", 8900), ("glass", 2500), ("plastic", 1200), ("nylon", 1150), ("woven wire", 4000))      # the first that fits: a panel of two 1.5 mm skins on foam, a pad of foam in leather, a hollow section drawn solid, all rounded up
@@ -272,7 +273,7 @@ def check(sub, quiet=False, pick=()):
             near = [b for b in there if all(q.lo[i]-.001 < b.hi[i] and b.lo[i]-.001 < q.hi[i] for i in range(3))]
             if len(way) == 1 and near and not laid(q.piece): bad.append(f"{q.key} {q.piece.name} has no way in, but goes against {near[0].key}")
             for o in [*_steps(way), (0, 0, 0)]:
-                for b in (there if any(o) else down)+(walls if page.where != "bench" else []):
+                for b in (there if any(o) else down)+(walls if page.where not in ("bench", "socket stand") else []):
                     if (q.key, b.key) in clash or planned(q, b, o) or not chosen(q.key, b.key): continue
                     v = meet(q, b, o, 250 if any(o) else 700)
                     if v: clash.add((q.key, b.key)); bad.append(f"{q.key} {q.piece.name} {'on its way in' if any(o) else 'in place'} cuts {v*1000:.0f} mm or more into {b.key}{' '+b.piece.name if hasattr(b, 'piece') else ''} at {[round(x, 3) for x in o]}")

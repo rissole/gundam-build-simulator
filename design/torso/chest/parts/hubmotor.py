@@ -39,7 +39,7 @@ pages = [
     Page("m8", "End cap", "push and twist", "bench", "Twist on the end cap first.", "The cap drops, turns a little and clicks. The outer end is shut and flat: the motor can stand on it."),
     Page("m9", "Shaft and sun gear", "nut", "bench", "Fit the hollow shaft and the sun gear first.", "Turned over, it stands on its cap. The shaft drops through and locks, the gear goes on its end, and you can look right through.", extra=15),
     Page("m10", "Bench power", "switch on", "bench", "Run the motor on bench power first.", "Clack: the disc jumps free. The gear makes one slow turn. Power off: clack, it stops dead, and no hand can turn it.", kind="test", extra=25),
-    Page("m11", "Onto the shoulder", "bolts", "bench", "Screw the motor to the turning plate first.", "The sun gear goes in between the three planets, the lip finds its bore, and six screws hold the flange."),
+    Page("m11", "Onto the shoulder", "hand wheel, then bolts", "socket stand", "Screw the motor to the turning plate first.", "The sun gear goes in between the three planets, the lip finds its bore, and six screws hold the flange. In the round window the little gear stands between three wheels.", extra=10, up=(1, 0, 0)),
 ]
 
 pieces = [

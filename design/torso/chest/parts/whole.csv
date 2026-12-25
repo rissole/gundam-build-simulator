@@ -198,56 +198,60 @@ Shoulder hub motor with its brake,m7,Sensor and plug,plug in,bench,6,44
 Shoulder hub motor with its brake,m8,End cap,push and twist,bench,2,20
 Shoulder hub motor with its brake,m9,Shaft and sun gear,nut,bench,5,58
 Shoulder hub motor with its brake,m10,Bench power,switch on,bench,0,31
-Shoulder's turning joint,inner,Inner race,torque wrench,bench,10,84
-Shoulder's turning joint,teeth,Toothed ring,mallet,bench,4,47
-Shoulder's turning joint,drum,Drum,torque wrench,bench,13,88
-Shoulder's turning joint,outer,Outer race,lower over,bench,3,57
-Shoulder's turning joint,balls,Twenty-four balls,drop in and turn,bench,24,162
-Shoulder's turning joint,shut,Filler plug,mallet,bench,2,16
-Shoulder's turning joint,grease,Grease,pump,bench,2,40
-Shoulder's turning joint,plate,Turning plate,torque wrench,bench,9,62
-Shoulder's turning joint,stops,Stops,"screw, then swing",bench,11,88
-Shoulder's turning joint,carrier,Planet carrier,torque wrench,bench,7,62
-Shoulder's turning joint,pins,Planet pins,mallet,bench,6,48
-Shoulder's turning joint,planets,Three planets,"slide on, then turn",bench,12,98
-Shoulder hub motor with its brake,m11,Onto the shoulder,bolts,bench,6,36
-Shoulder's turning joint,brake,The brake holds,press and hold,bench,0,26
-Shoulder's turning joint,tongue,Tongue,mallet,bench,5,59
-Shoulder's turning joint,close,Shut and locked,torque wrench,bench,6,36
+Shoulder's turning joint,web,Web on the stand,clamp,socket stand,1,28
+Shoulder's turning joint,inner,Inner race,torque wrench,socket stand,9,62
+Shoulder's turning joint,teeth,Toothed ring,"hand wheel, then mallet",socket stand,4,57
+Shoulder's turning joint,drum,Drum,torque wrench,socket stand,13,106
+Shoulder's turning joint,outer,Outer race,"hand wheel, then lower over",socket stand,3,67
+Shoulder's turning joint,balls,Twenty-four balls,drop in and turn,socket stand,24,162
+Shoulder's turning joint,shut,Filler plug,mallet,socket stand,2,16
+Shoulder's turning joint,grease,Grease,pump,socket stand,2,40
+Shoulder's turning joint,plate,Turning plate,torque wrench,socket stand,9,62
+Shoulder's turning joint,stops,Stops,"screw, then swing",socket stand,11,88
+Shoulder's turning joint,carrier,Planet carrier,"hand wheel, then wrench",socket stand,7,72
+Shoulder's turning joint,pins,Planet pins,mallet,socket stand,6,48
+Shoulder's turning joint,planets,Three planets,"slide on, then turn",socket stand,12,98
+Shoulder's turning joint,tongue,Tongue,mallet,socket stand,5,107
+Shoulder's turning joint,close,Shut,torque wrench,socket stand,5,31
+Shoulder hub motor with its brake,m11,Onto the shoulder,"hand wheel, then bolts",socket stand,6,46
+Shoulder's turning joint,brake,The brake holds,press and hold,socket stand,1,31
 Shoulder socket,rim,Rim,crane,bench,1,61
-Shoulder socket,petals,Four petals,set in,bench,4,94
-Shoulder socket,crown,Crown,torque wrench,bench,5,35
-Shoulder socket,box,Box round the motor,stack,bench,4,109
-Shoulder socket,boxbolts,Box screws,torque wrench,bench,6,36
-Shoulder socket,cable,Arm cable,thread through,bench,4,30
-Shoulder socket,hublead,Hub motor lead,plug,bench,1,11
-Shoulder socket,lid,Top lid,torque wrench,bench,7,52
-Shoulder socket,marry,Cup on the root,crane,bench,0,76
-Shoulder socket,inside,Screws inside,torque wrench,bench,12,66
-Shoulder socket,liners,Bronze liners,lay in,bench,5,47
-Shoulder socket,snap,Spring ring,snap,bench,1,15
-Shoulder socket,ports,Nipple and sensor,screw in by hand,bench,4,26
-Shoulder socket,pump,First grease,pump,bench,0,26
-Shoulder socket,bleed,Bleed screw,screw in by hand,bench,2,16
-Shoulder socket,ball,Drop in the test ball,roll by hand,bench,0,41
-Shoulder socket,peg,Ring peg,torque wrench,bench,3,25
+Shoulder socket,petals,Four petals,set in,bench,4,166
+Shoulder socket,crown,Crown,"drop in, then bolts",bench,5,35
+Shoulder socket,rimscrews,Rim screws,bolts from below,bench,8,46
+Shoulder socket,box,Box round the motor,stack,socket stand,3,54
+Shoulder socket,boxbolts,Box screws,torque wrench,socket stand,4,26
+Shoulder socket,cable,Arm cable,thread through,socket stand,4,30
+Shoulder socket,hublead,Hub motor lead,plug,socket stand,1,11
+Shoulder socket,lid,Fourth wall,torque wrench,socket stand,5,42
+Shoulder socket,saddle,Saddle,"crane, then bolts",socket stand,5,81
+Shoulder socket,marry,Cup on the root,"hand wheel, then crane",socket stand,0,91
+Shoulder socket,inside,Four big screws inside,torque wrench,socket stand,4,26
+Shoulder socket,liners,Bronze liners,"hand wheel, then lay in",socket stand,5,67
+Shoulder socket,snap,Spring ring,snap,socket stand,1,15
+Shoulder socket,ports,Nipple and sensor,screw in by hand,socket stand,4,26
+Shoulder socket,pump,First grease,pump,socket stand,0,26
+Shoulder socket,bleed,Bleed screw,screw in by hand,socket stand,2,16
+Shoulder socket,ball,Drop in the test ball,crane,socket stand,0,41
 Shoulder socket,ringhalf,Ring halves,push in,bench,4,134
 Shoulder socket,ringkeys,Joint keys,torque wrench,bench,8,46
 Shoulder socket,ringlip,Dust lips,press,bench,2,16
-Shoulder socket,trial,Ring on trial,"crane, then bolts",bench,9,141
-Shoulder socket,hang,Ring on its peg,"hoist, then snap",bench,1,81
-Shoulder socket,shoe,Spine shoe,torque wrench,bench,5,42
-Shoulder socket,spine,Spine,mallet,bench,2,27
-Shoulder socket,foot,Spine foot,slide,bench,2,27
-Shoulder socket,lead,Drive lead,thread through,bench,1,15
-Shoulder socket,bridge,C-bridge,clamp and screw,bench,3,32
-Shoulder socket,clevis,Three clevises,torque wrench,bench,9,63
-Shoulder socket,bushes,Clevis bushes,press,bench,6,36
-Shoulder socket,pins,Motor pins,push through,bench,9,63
-Shoulder socket,leads,Two small plugs,plug,bench,1,11
-Shoulder socket,plugs,Motor plug,torque wrench,bench,4,30
-Shoulder socket,armplug,Arm plug,turn,bench,4,30
-Shoulder socket,dustcap,Dust cap,press,bench,1,22
+Shoulder socket,trial,Ring on trial,"crane, then bolts",socket stand,9,141
+Shoulder socket,ringoff,Ring and ball off,"unbolt, then hoist",socket stand,0,136
+Shoulder socket,dustcap,Dust cap,press,socket stand,1,22
+Shoulder socket,peg,Ring peg,"hand wheel, then wrench",socket stand,3,45
+Shoulder socket,hang,Ring on its peg,"hoist, then snap",socket stand,1,81
+Shoulder socket,shoe,Spine shoe,torque wrench,socket stand,5,42
+Shoulder socket,spine,Spine,mallet,socket stand,2,27
+Shoulder socket,foot,Spine foot,slide,socket stand,2,27
+Shoulder socket,lead,Drive lead,thread through,socket stand,1,15
+Shoulder socket,bridge,C-bridge,clamp and screw,socket stand,3,32
+Shoulder socket,clevis,Three clevises,torque wrench,socket stand,9,63
+Shoulder socket,bushes,Clevis bushes,press,socket stand,6,36
+Shoulder socket,pins,Motor pins,push through,socket stand,9,63
+Shoulder socket,leads,Two small plugs,plug,socket stand,1,11
+Shoulder socket,plugs,Motor plug,torque wrench,socket stand,4,30
+Shoulder socket,armplug,Arm plug,turn,socket stand,4,30
 Shoulder socket,side,Into the shoulder,crane,lift down,0,96
 Shoulder socket,locate,Two locating pins,mallet,lift down,2,24
 Shoulder socket,bolt,Four big bolts,torque wrench,lift down,8,46
@@ -287,56 +291,60 @@ Shoulder hub motor with its brake,m7,Sensor and plug,plug in,bench,6,44
 Shoulder hub motor with its brake,m8,End cap,push and twist,bench,2,20
 Shoulder hub motor with its brake,m9,Shaft and sun gear,nut,bench,5,58
 Shoulder hub motor with its brake,m10,Bench power,switch on,bench,0,31
-Shoulder's turning joint,inner,Inner race,torque wrench,bench,10,84
-Shoulder's turning joint,teeth,Toothed ring,mallet,bench,4,47
-Shoulder's turning joint,drum,Drum,torque wrench,bench,13,88
-Shoulder's turning joint,outer,Outer race,lower over,bench,3,57
-Shoulder's turning joint,balls,Twenty-four balls,drop in and turn,bench,24,162
-Shoulder's turning joint,shut,Filler plug,mallet,bench,2,16
-Shoulder's turning joint,grease,Grease,pump,bench,2,40
-Shoulder's turning joint,plate,Turning plate,torque wrench,bench,9,62
-Shoulder's turning joint,stops,Stops,"screw, then swing",bench,11,88
-Shoulder's turning joint,carrier,Planet carrier,torque wrench,bench,7,62
-Shoulder's turning joint,pins,Planet pins,mallet,bench,6,48
-Shoulder's turning joint,planets,Three planets,"slide on, then turn",bench,12,98
-Shoulder hub motor with its brake,m11,Onto the shoulder,bolts,bench,6,36
-Shoulder's turning joint,brake,The brake holds,press and hold,bench,0,26
-Shoulder's turning joint,tongue,Tongue,mallet,bench,5,59
-Shoulder's turning joint,close,Shut and locked,torque wrench,bench,6,36
+Shoulder's turning joint,web,Web on the stand,clamp,socket stand,1,28
+Shoulder's turning joint,inner,Inner race,torque wrench,socket stand,9,62
+Shoulder's turning joint,teeth,Toothed ring,"hand wheel, then mallet",socket stand,4,57
+Shoulder's turning joint,drum,Drum,torque wrench,socket stand,13,106
+Shoulder's turning joint,outer,Outer race,"hand wheel, then lower over",socket stand,3,67
+Shoulder's turning joint,balls,Twenty-four balls,drop in and turn,socket stand,24,162
+Shoulder's turning joint,shut,Filler plug,mallet,socket stand,2,16
+Shoulder's turning joint,grease,Grease,pump,socket stand,2,40
+Shoulder's turning joint,plate,Turning plate,torque wrench,socket stand,9,62
+Shoulder's turning joint,stops,Stops,"screw, then swing",socket stand,11,88
+Shoulder's turning joint,carrier,Planet carrier,"hand wheel, then wrench",socket stand,7,72
+Shoulder's turning joint,pins,Planet pins,mallet,socket stand,6,48
+Shoulder's turning joint,planets,Three planets,"slide on, then turn",socket stand,12,98
+Shoulder's turning joint,tongue,Tongue,mallet,socket stand,5,107
+Shoulder's turning joint,close,Shut,torque wrench,socket stand,5,31
+Shoulder hub motor with its brake,m11,Onto the shoulder,"hand wheel, then bolts",socket stand,6,46
+Shoulder's turning joint,brake,The brake holds,press and hold,socket stand,1,31
 Shoulder socket,rim,Rim,crane,bench,1,61
-Shoulder socket,petals,Four petals,set in,bench,4,94
-Shoulder socket,crown,Crown,torque wrench,bench,5,35
-Shoulder socket,box,Box round the motor,stack,bench,4,109
-Shoulder socket,boxbolts,Box screws,torque wrench,bench,6,36
-Shoulder socket,cable,Arm cable,thread through,bench,4,30
-Shoulder socket,hublead,Hub motor lead,plug,bench,1,11
-Shoulder socket,lid,Top lid,torque wrench,bench,7,52
-Shoulder socket,marry,Cup on the root,crane,bench,0,76
-Shoulder socket,inside,Screws inside,torque wrench,bench,12,66
-Shoulder socket,liners,Bronze liners,lay in,bench,5,47
-Shoulder socket,snap,Spring ring,snap,bench,1,15
-Shoulder socket,ports,Nipple and sensor,screw in by hand,bench,4,26
-Shoulder socket,pump,First grease,pump,bench,0,26
-Shoulder socket,bleed,Bleed screw,screw in by hand,bench,2,16
-Shoulder socket,ball,Drop in the test ball,roll by hand,bench,0,41
-Shoulder socket,peg,Ring peg,torque wrench,bench,3,25
+Shoulder socket,petals,Four petals,set in,bench,4,166
+Shoulder socket,crown,Crown,"drop in, then bolts",bench,5,35
+Shoulder socket,rimscrews,Rim screws,bolts from below,bench,8,46
+Shoulder socket,box,Box round the motor,stack,socket stand,3,54
+Shoulder socket,boxbolts,Box screws,torque wrench,socket stand,4,26
+Shoulder socket,cable,Arm cable,thread through,socket stand,4,30
+Shoulder socket,hublead,Hub motor lead,plug,socket stand,1,11
+Shoulder socket,lid,Fourth wall,torque wrench,socket stand,5,42
+Shoulder socket,saddle,Saddle,"crane, then bolts",socket stand,5,81
+Shoulder socket,marry,Cup on the root,"hand wheel, then crane",socket stand,0,91
+Shoulder socket,inside,Four big screws inside,torque wrench,socket stand,4,26
+Shoulder socket,liners,Bronze liners,"hand wheel, then lay in",socket stand,5,67
+Shoulder socket,snap,Spring ring,snap,socket stand,1,15
+Shoulder socket,ports,Nipple and sensor,screw in by hand,socket stand,4,26
+Shoulder socket,pump,First grease,pump,socket stand,0,26
+Shoulder socket,bleed,Bleed screw,screw in by hand,socket stand,2,16
+Shoulder socket,ball,Drop in the test ball,crane,socket stand,0,41
 Shoulder socket,ringhalf,Ring halves,push in,bench,4,134
 Shoulder socket,ringkeys,Joint keys,torque wrench,bench,8,46
 Shoulder socket,ringlip,Dust lips,press,bench,2,16
-Shoulder socket,trial,Ring on trial,"crane, then bolts",bench,9,141
-Shoulder socket,hang,Ring on its peg,"hoist, then snap",bench,1,81
-Shoulder socket,shoe,Spine shoe,torque wrench,bench,5,42
-Shoulder socket,spine,Spine,mallet,bench,2,27
-Shoulder socket,foot,Spine foot,slide,bench,2,27
-Shoulder socket,lead,Drive lead,thread through,bench,1,15
-Shoulder socket,bridge,C-bridge,clamp and screw,bench,3,32
-Shoulder socket,clevis,Three clevises,torque wrench,bench,9,63
-Shoulder socket,bushes,Clevis bushes,press,bench,6,36
-Shoulder socket,pins,Motor pins,push through,bench,9,63
-Shoulder socket,leads,Two small plugs,plug,bench,1,11
-Shoulder socket,plugs,Motor plug,torque wrench,bench,4,30
-Shoulder socket,armplug,Arm plug,turn,bench,4,30
-Shoulder socket,dustcap,Dust cap,press,bench,1,22
+Shoulder socket,trial,Ring on trial,"crane, then bolts",socket stand,9,141
+Shoulder socket,ringoff,Ring and ball off,"unbolt, then hoist",socket stand,0,136
+Shoulder socket,dustcap,Dust cap,press,socket stand,1,22
+Shoulder socket,peg,Ring peg,"hand wheel, then wrench",socket stand,3,45
+Shoulder socket,hang,Ring on its peg,"hoist, then snap",socket stand,1,81
+Shoulder socket,shoe,Spine shoe,torque wrench,socket stand,5,42
+Shoulder socket,spine,Spine,mallet,socket stand,2,27
+Shoulder socket,foot,Spine foot,slide,socket stand,2,27
+Shoulder socket,lead,Drive lead,thread through,socket stand,1,15
+Shoulder socket,bridge,C-bridge,clamp and screw,socket stand,3,32
+Shoulder socket,clevis,Three clevises,torque wrench,socket stand,9,63
+Shoulder socket,bushes,Clevis bushes,press,socket stand,6,36
+Shoulder socket,pins,Motor pins,push through,socket stand,9,63
+Shoulder socket,leads,Two small plugs,plug,socket stand,1,11
+Shoulder socket,plugs,Motor plug,torque wrench,socket stand,4,30
+Shoulder socket,armplug,Arm plug,turn,socket stand,4,30
 Shoulder socket,side,Into the shoulder,crane,lift down,0,96
 Shoulder socket,locate,Two locating pins,mallet,lift down,2,24
 Shoulder socket,bolt,Four big bolts,torque wrench,lift down,8,46

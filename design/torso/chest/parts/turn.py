@@ -59,7 +59,7 @@ PINZ = (.10, 14.755)
 
 # ==== fixed: web, inner race, toothed ring, drum ====
 PINS = [hole((1.52, -.77, z), X, .20, 20) for z in (14.25, 14.40, 14.55)]
-add("CH-803", "Web", "inner", [box(1.675, 1.70, -.85, -.25, 14.18, 14.62), disc(1.675, 1.70, .345), box(1.675, 1.70, .06, .14, 14.68, 14.785)], "the tongue's second wall, and the round flange everything is built on", "three pins at the tongue", "the bench", carry="two-hand", apart=(0, 0, 0),
+add("CH-803", "Web", "web", [box(1.675, 1.70, -.85, -.25, 14.18, 14.62), disc(1.675, 1.70, .345), box(1.675, 1.70, .06, .14, 14.68, 14.785)], "the tongue's second wall, and the round flange everything is built on", "three pins at the tongue", "the stand's fork and four clamps, by its tail", carry="two-hand", apart=(0, 0, 0),
     cut=[*PINS, disc(1.67, 1.71, .160), *[hole((1.675, *p[1:]), X, .025, 12) for p in ring(0, R_IN, EIGHT)+ring(0, R_RING, SIX)+ring(0, R_RING, PA)+ring(0, R_DRUM, ODD)+bolts(START, 0)+bolts(END, 0)], *[rod((1.67, y, 14.1125), X, .04, .0115) for y in (-.20, .20)], rod((1.67, *PINZ), X, .04, .0102)])
 add("CH-807", "Inner race", "inner", [disc(1.700, 1.741, .228, .178)], "the still half of the big ball bearing; the balls run in the groove round it", "eight screws into the web", "lies on the web", way=[(.2, 0, 0)], carry="two-hand", mat="steel", made="hardened steel", apart=(.16, 0, 0), cut=[torus(XB, RB, .0161), *[hole((1.70, *p[1:]), X, .041, 12) for p in ring(0, R_IN, EIGHT)], *[sink(p, IN, 12, .02) for p in ring(1.728, R_IN, EIGHT)]])
 screws("inner", "inner", ring(1.728, R_IN, EIGHT), IN, 12, 50, "holds the inner race, head sunk", apart=.24)
@@ -115,26 +115,28 @@ add("CH-802", "Long plate", "tongue", [box(1.53, 1.555, -.85, -.30, 14.18, 14.62
     cut=[*PINS, disc(1.52, 1.56, .055), *[hole((1.53, *p[1:]), X, .025, 12) for p in ring(0, R_DRUM, FIVE)], *[sink((1.543, *p[1:]), X, 12, .02) for p in ring(0, R_DRUM, FIVE)]])
 add("D-20170", "Tongue pin", "tongue", [rod((1.53, -.77, 14.25), X, .17, .01)], "carries the root's pull from plate to head to plate", "driven through all three, flush", "its own tight fit", way=[(-.20, 0, 0)], at=[(0, 0, 0), (0, 0, .15), (0, 0, .30)], tool="mallet", mat="yellow", carry="pocket", apart=(-3.20, 0, 0))
 screws("close", "close", ring(1.543, R_DRUM, FIVE), X, 12, 50, "long plate to drum, head sunk so the root slides along the beam", apart=3.20)
-add("D-201", "Lock pin", "close", [rod((1.672, *PINZ), X, .128, .010), rod((1.7655, *PINZ), X, .007, .016), rod((1.800, *PINZ), X, .012, .020)], "holds the joint still while the shoulder and the arm travel; pulled out before the arm first moves", "slides through both ears, its collar on the outer one", "a spring ball in its nose", way=[(.18, 0, 0)], mat="yellow", carry="pocket", apart=(1.30, 0, .12))
+add("D-201", "Lock pin", "brake", [rod((1.672, *PINZ), X, .128, .010), rod((1.7655, *PINZ), X, .007, .016), rod((1.800, *PINZ), X, .012, .020)], "holds the joint still while the shoulder and the arm travel; pulled out before the arm first moves", "slides through both ears, its collar on the outer one", "a spring ball in its nose", way=[(.18, 0, 0)], mat="yellow", carry="pocket", apart=(1.30, 0, .12))
 
 WR = "torque wrench"
+ST = "socket stand"; ARM, CHEST = (1, 0, 0), (-1, 0, 0)       # which side lies up: the arm's or the chest's. The stand turns the joint about a line from back to front
 PAGES = [
- Page("inner", "Inner race", WR, "bench", "Screw the inner race to the web first.", "A round plate with a tail lies on the bench; a bright ring with a groove goes on, eight heads vanish in it.", waits=[]),
- Page("teeth", "Toothed ring", "mallet", "bench", "Drive the three pins into the toothed ring first.", "Turn the plate over: it lies on its race. A ring full of teeth goes on, three pins sing as they go home.", extra=10),
- Page("drum", "Drum", WR, "bench", "Screw the drum to the web first.", "A thick hoop stands up round the teeth, with one slot toward the tail."),
- Page("outer", "Outer race", "lower over", "bench", "Lower the outer race over the inner one first.", "Turned over again, the drum is the foot. Black seal, bronze cage with 24 round windows, then a second ring over both. It is loose and rattles.", extra=10),
- Page("balls", "Twenty-four balls", "drop in and turn", "bench", "Put all 24 balls into the ball ring first.", "A ball goes in at the edge, click; turn the ring one window on, the next. With each one it rattles less, and after the last it glides.", extra=36),
- Page("shut", "Filler plug", "mallet", "bench", "Pin the filler plug into the outer race first.", "The hole is gone, the groove runs on. Lift the outer ring: the whole thing comes with it."),
- Page("grease", "Grease", "pump", "bench", "Pump grease into the ball ring first.", "Second seal, nipple, six strokes while you turn it: the hiss stops and the ring floats.", extra=20),
- Page("plate", "Turning plate", WR, "bench", "Screw the turning plate to the outer race first.", "A square plate with a hole lies on the ring. Push a corner and it goes round and round."),
- Page("stops", "Stops", "screw, then swing", "bench", "Fit the three stop blocks first.", "Three yellow blocks in the gap, two with rubber faces. Swing the plate: a soft bump at either end.", extra=15),
- Page("carrier", "Planet carrier", WR, "bench", "Screw the planet carrier to the turning plate first.", "Turned over once more: down between the teeth goes a thick wheel with three holes.", extra=10),
- Page("pins", "Planet pins", "mallet", "bench", "Drive the three planet pins into the carrier first.", "Three posts stand up between the teeth, a bronze washer round each."),
- Page("planets", "Three planets", "slide on, then turn", "bench", "Put the three planet wheels on their pins first.", "Teeth find teeth; a ring snaps on each post. Turn the plate by hand: three wheels walk round inside the big one.", extra=20),
- # here the hub motor goes in: its own last page, hubmotor.m11, slides its sun gear in between the planets
- Page("brake", "The brake holds", "press and hold", "bench", "Press the motor's yellow brake release and turn the plate first.", "Push the plate: nothing moves any more. Press the yellow release: it turns, slow and heavy, and the little wheel spins. Let go: it stands.", kind="test", extra=20),
- Page("tongue", "Tongue", "mallet", "bench", "Pin the tongue together first.", "A thick head at the tail, a long plate over the wheels, three yellow pins. Through the round window the little wheel still shows."),
- Page("close", "Shut and locked", WR, "bench", "Screw the long plate to the drum and push the lock pin in first.", "Five heads sink away; it goes stiff. A yellow pin through both ears: now it stands still whoever pushes."),
+ Page("web", "Web on the stand", "clamp", ST, "Clamp the web in the socket stand first.", "A round plate with a tail slides on to the stand's fork; four yellow clamps bite its tail.", waits=[], up=ARM),
+ Page("inner", "Inner race", WR, ST, "Screw the inner race to the web first.", "A bright ring with a groove goes on, eight heads vanish in it.", up=ARM),
+ Page("teeth", "Toothed ring", "hand wheel, then mallet", ST, "Drive the three pins into the toothed ring first.", "Three turns of the wheel and the plate lies the other way up. A ring full of teeth goes on, three pins sing as they go home.", extra=20, up=CHEST),
+ Page("drum", "Drum", WR, ST, "Screw the drum to the web first.", "A thick hoop comes down round the teeth, with one slot toward the tail.", up=CHEST),
+ Page("outer", "Outer race", "hand wheel, then lower over", ST, "Lower the outer race over the inner one first.", "The wheel brings the bright ring up again. Black seal, bronze cage with 24 round windows, then a second ring over both. It is loose and rattles.", extra=20, up=ARM),
+ Page("balls", "Twenty-four balls", "drop in and turn", ST, "Put all 24 balls into the ball ring first.", "A ball goes in at the edge, click; turn the ring one window on, the next. With each one it rattles less, and after the last it glides.", extra=36, up=ARM),
+ Page("shut", "Filler plug", "mallet", ST, "Pin the filler plug into the outer race first.", "The hole is gone, the groove runs on. Pull at the outer ring: it can't come off any more.", up=ARM),
+ Page("grease", "Grease", "pump", ST, "Pump grease into the ball ring first.", "Second seal, nipple, six strokes while you turn it: the hiss stops and the ring floats.", extra=20, up=ARM),
+ Page("plate", "Turning plate", WR, ST, "Screw the turning plate to the outer race first.", "A square plate with a hole lies on the ring. Push a corner and it goes round and round.", up=ARM),
+ Page("stops", "Stops", "screw, then swing", ST, "Fit the three stop blocks first.", "Three yellow blocks in the gap, two with rubber faces. Swing the plate: a soft bump at either end.", extra=15, up=ARM),
+ Page("carrier", "Planet carrier", "hand wheel, then wrench", ST, "Screw the planet carrier to the turning plate first.", "The teeth come up. Down between them goes a thick wheel with three holes.", extra=20, up=CHEST),
+ Page("pins", "Planet pins", "mallet", ST, "Drive the three planet pins into the carrier first.", "Three posts stand up between the teeth, a bronze washer round each.", up=CHEST),
+ Page("planets", "Three planets", "slide on, then turn", ST, "Put the three planet wheels on their pins first.", "Teeth find teeth; a ring snaps on each post. Turn the plate below by hand: three wheels walk round inside the big one.", extra=20, up=CHEST),
+ Page("tongue", "Tongue", "mallet", ST, "Pin the tongue together first.", "A thick head at the tail, a long plate over the wheels, three yellow pins. The stand's own four bolts go into the head from behind, the way the chest will hold it; the clamps let go and the fork folds down.", extra=30, up=CHEST),
+ Page("close", "Shut", WR, ST, "Screw the long plate to the drum first.", "Five heads sink away; it goes stiff. In the round window three wheels wait for a fourth.", up=CHEST),
+ # here the hub motor goes in: its own last page, hubmotor.m11, turns the joint arm side up and slides its sun gear in between the planets
+ Page("brake", "The brake holds", "press and hold", ST, "Press the motor's yellow brake release and turn the plate, then push the lock pin in first.", "Push the plate: nothing moves any more. Press the yellow release: it turns, slow and heavy. Let go: it stands. A yellow pin through both ears: now it stands still whoever pushes.", kind="test", extra=20, up=ARM),
 ]
 SUB = Sub("turn", "Shoulder's turning joint", ((801, 803), (807, 810), (815, 820), (827, 828)), (1.525, 1.83, -.885, .35, 14.05, 14.79), PAGES, P, view=(28, 16), units=2, second="mirror")
 
@@ -147,7 +149,7 @@ class Spun:
     def depth(s, p, o=(0, 0, 0)): x, y, z = (p[i]-o[i] for i in range(3)); z -= O; return s.q.depth((x, y*s.c+z*s.s, -y*s.s+z*s.c+O))
 def still(p):
     """Does this piece stay with the chest when the arm swings?"""
-    return p.page in ("inner", "teeth", "drum", "tongue") or p.pn in ("CH-828@low", "CH-828@high", "OR-828@low", "OR-828@high", "OR-456") or p.pn.endswith(("@stop-low", "@stop-high", "@close"))
+    return p.page in ("web", "inner", "teeth", "drum", "tongue") or p.pn in ("CH-828@low", "CH-828@high", "OR-828@low", "OR-828@high", "OR-456") or p.pn.endswith(("@stop-low", "@stop-high", "@close"))
 def thing(name, add, cut=()): return kit.Placed(Piece(name, name, "x", add, "x", "x", "x", cut=cut), (0, 0, 0))
 def motor():
     """The hub motor's pieces; until its file is there, a plain one of the size agreed."""
@@ -192,7 +194,7 @@ def more():
 def pictures():
     """Apart in three stages, together in two views: open from the chest's side, and shut from the arm's side."""
     from PIL import Image
-    A = {"inner", "outer", "balls", "shut", "grease", "plate", "stops"}; B = {"teeth", "drum", "carrier", "pins", "planets"}; web = {"CH-803"}; hub, _ = motor(); solid = lambda keys: [f for q in hub if q.key in keys for f in q.faces()]
+    A = {"web", "inner", "outer", "balls", "shut", "grease", "plate", "stops"}; B = {"teeth", "drum", "carrier", "pins", "planets"}; web = {"CH-803"}; hub, _ = motor(); solid = lambda keys: [f for q in hub if q.key in keys for f in q.faces()]
     def stack(name, shots):
         ims = []; f = os.path.join(kit.HERE, name)
         for only, title, view, size, apart, names, extra, fit in shots: kit.draw(SUB, f, apart, only=only, title=title, view=view, size=size, names=names, extra=extra, fit=fit); ims.append(Image.open(f).copy())
@@ -204,8 +206,8 @@ def pictures():
         if q.piece.pn not in ("CH-803", "CH-827") and abs(lo[1]+hi[1]) < .004 and abs(lo[2]+hi[2]-2*O) < .004: g = {"CH-818": 40, "CH-817": 15}.get(q.key, 75); r_ = (hi[1]-lo[1])/2-.006; q.lo = q.hi = at((lo[0]+hi[0])/2, r_, g)
     on = lambda pages, more=(): {p.pn for p in P if p.page in pages} | set(more)
     stack("turn-apart.jpg", [(on(A, web), "Turning joint 1: the ball ring, the turning plate and the stops", (52, 14), (1536, 980), 1, True, (), .66), (on(B), "Turning joint 2: the gears, seen from the chest's side", (-52, 14), (1536, 900), 1, True, (), .70),
-        (on({"tongue", "close"}, web | {"CH-816"}), "Turning joint 3: the tongue closes it", (-46, 16), (1536, 900), .42, True, (), .62)])
-    shut = {p.pn for p in P}; stack("turn-together.jpg", [(shut-on({"tongue", "close"}), "Open: motor in, turned by hand", (-24, 12), (900, 860), 0, False, solid(("CH-486-B", "CH-486-A", "CH-486-C", "CH-489-B")), .78), (shut, "Shut and locked, with the hub motor", (38, 18), (900, 860), 0, False, [f for q in hub for f in q.faces()], .78)])
+        (on({"tongue", "close"}, web | {"D-201"} | {"CH-816"}), "Turning joint 3: the tongue closes it", (-46, 16), (1536, 900), .42, True, (), .62)])
+    shut = {p.pn for p in P}; stack("turn-together.jpg", [(shut-on({"tongue", "close"}, {"D-201"}), "Open: motor in, turned by hand", (-24, 12), (900, 860), 0, False, solid(("CH-486-B", "CH-486-A", "CH-486-C", "CH-489-B")), .78), (shut, "Shut and locked, with the hub motor", (38, 18), (900, 860), 0, False, [f for q in hub for f in q.faces()], .78)])
     for q, lo, hi in keep: q.lo, q.hi = lo, hi
 if __name__ == "__main__":
     if "draw" in sys.argv: pictures(); sys.argv.remove("draw")

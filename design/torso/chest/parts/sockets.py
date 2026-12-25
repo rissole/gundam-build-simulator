@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One shoulder socket, the right one; the left is its mirror image: one bracket comes right and left, all else is the same. It is built on the turning joint (turn.py), and all of it turns with the arm. Page: sockets.md. Run: see kit.py; add `more` for the checks on turning, the ring's trial and the arm's way in."""
-import math, os, sys
+import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, turn
 from kit import box, rod, prism, ball, Shape, Piece, Page, Sub
@@ -81,7 +81,7 @@ for g, tag in ((90, "front"), (270, "rear"), (0, "out")): petal(f"CH-813@{tag}",
 add("CH-814", "Crown", "crown", [cyl(-.40, -.355, .09), cyl(-.425, -.40, .13)], "the keystone: closes the top, and the petals can't lean in or out any more", "four screws, one into each petal", "its step on the petals", way=[D(-.25)], cut=[ball(C, .366), bore(L(-.36, 0, 0), neg(U), .03, 40), bore(L(-.425, 0, 0), U, .025, 20), *[bore(L(-.425, .115*cs(g)[0], .115*cs(g)[1]), U, .03, 12) for g in (0, 90, 180, 270)],
     *[sink(L(-.412, .115*cs(g)[0], .115*cs(g)[1]), U, 12) for g in (0, 90, 180, 270)]], made="forged steel", mat="dark", apart=D(-.52))
 screw("crown", "crown", [L(-.412, .115*cs(g)[0], .115*cs(g)[1]) for g in (0, 90, 180, 270)], U, 12, 40, "pulls a petal up against the crown, head sunk", apart=.66)
-screw("rim", "inside", [L(.02, PR*cs(g)[0], PR*cs(g)[1]) for g in RIMS], neg(U), 16, 100, "clamps rim and petals together, head deep in the rim", apart=.52, way=.20)
+screw("rim", "rimscrews", [L(.02, PR*cs(g)[0], PR*cs(g)[1]) for g in RIMS], neg(U), 16, 100, "clamps rim and petals together, head deep in the rim", apart=.52, way=.20)
 screw("saddle", "inside", [at(n, .39) for n in JB], JB, 20, 100, "carries the arm: through the back petal into the saddle; the liners hide its head", apart=.62, way=.12)
 
 # ==== THE ROOT: a box round the hub motor, on the turning plate ====
@@ -89,21 +89,22 @@ RT = turn.RT; GAP = lbox(.078, .60, -.485, 0, -1.2, 1.2)      # what the ring ha
 RIMCUT = [ball(C, .4305), cyl(-.0565, .09, .4665)]
 def lid(tag, page, z, face, d):
     w = [(1.85, y, face+.013*d[2]) for y in (-.2875, .2875)]+[(1.98, y, face+.013*d[2]) for y in (-.12, .12)]
-    add(f"CH-804@{tag}", "Box lid", page, [box(1.765, 2.00, -.30, .30, z, z+.025)], "closes the box; the same plate above and below, turned over", "two screws through the turning plate, four of its own", "the bench" if tag == "bottom" else "lies on the end plates and the saddle", way=[(0, 0, .2 if tag == "top" else -.2)], carry="two-hand", apart=(.10, 0, .36 if tag == "top" else -.36),
-        cut=[*[bore((1.765, y, z+.0125), X, .043, 12) for y in (-.20, .20)], *[bore((x, y, face), d, .03, 12) for x, y, _ in w], *[sink(p, d, 12) for p in w], GAP, *([bore((1.85, 0, z), Z, .03, 20)])])
+    add(f"CH-804@{tag}", "Box lid", page, [box(1.765, 2.00, -.30, .30, z, z+.025)], "closes the box; the same plate above and below, turned over", "two screws through the turning plate, four of its own", "stands on the turning plate, against the end plates" if tag == "top" else "stands on the turning plate", way=[(0, 0, .2 if tag == "top" else -.2)], carry="two-hand", apart=(.10, 0, .36 if tag == "top" else -.36),
+        cut=[*[bore((1.765, y, z+.0125), X, .043, 12) for y in (-.20, .20)], *[bore((x, y, face), d, .03, 12) for x, y, _ in w], *[sink(p, d, 12) for p in w], GAP, *[bore((1.85, y, z), Z, .03, 20) for y in (-.22, .22)]])
     return w
 WB = lid("bottom", "box", 14.10, 14.10, Z); 
-add("CH-805", "Saddle", "box", [box(1.96, 2.10, -.275, .275, 14.125, 14.695)], "a thick block hollowed to the cup's round back; it takes the whole shoulder", "four screws from the lids, four bolts from inside the cup", "stands on the bottom lid", way=[], carry="crane", made="forged steel", mat="dark", apart=(.36, 0, 0),
+add("CH-805", "Saddle", "saddle", [box(1.96, 2.10, -.275, .275, 14.125, 14.695)], "a thick block hollowed to the cup's round back; it takes the whole shoulder", "four screws from the lids, four bolts from inside the cup", "the crane, until its four screws are in", way=[(.3, 0, 0)], carry="crane", made="forged steel", mat="dark", apart=(.36, 0, 0),
     cut=[*RIMCUT, GAP, *[rod(at(n, .42), n, .075, .010) for n in JB], *[bore((1.98, y, z), d, .04, 12) for y in (-.12, .12) for z, d in ((14.125, Z), (14.695, neg(Z)))]])
 SF = [(t, a) for t in (-.135, .045) for a in (-.655, -.505)]; PEG = (1.82, 14.30); BR = [(1.83, 14.525), (1.83, 14.63)]; HOLE = (1.855, 14.575)      # where the cables pass: the arm's in front, the two leads behind
 EP = [*[bore((1.85, .2875, z), d, .04, 12) for z, d in ((14.125, Z), (14.695, neg(Z)))]]
 for s, tag in ((1, "front"), (-1, "rear")):
-    add(f"CH-806@{tag}", "End plate", "box", [box(1.743, 2.00, *sorted((s*.275, s*.30)), 14.125, 14.695)], "front and rear wall; the same plate, turned round: its holes take the spine and two leads behind, the peg, the plug and the arm's cable in front", "a screw from each lid", "stands on the bottom lid, against the turning plate's edge", way=[(0, s*.2, 0)], carry="two-hand", apart=(.10, s*.30, 0),
+    add(f"CH-806@{tag}", "End plate", "box", [box(1.743, 2.00, *sorted((s*.275, s*.30)), 14.125, 14.695)], "front and rear wall; the same plate, turned round: its holes take the spine and two leads behind, the peg, the plug and the arm's cable in front", "a screw from each lid", "stands against the turning plate's edge; its first screw", way=[(0, s*.2, 0)], carry="two-hand", apart=(.10, s*.30, 0),
         cut=[GAP, *[bore((1.85, s*.2875, z), d, .04, 12) for z, d in ((14.125, Z), (14.695, neg(Z)))], *[bore(L(t, a, s*.30), (0, -s, 0), .03, 16) for t, a in SF], *[bore((PEG[0]+k, s*.30, PEG[1]), (0, -s, 0), .03, 12) for k in (-.045, .045)], *[bore((x, s*.30, z), (0, -s, 0), .03, 12) for x, z in BR], bore((HOLE[0], s*.30, HOLE[1]), (0, -s, 0), .03, 34)])
 WT = lid("top", "lid", 14.695, 14.72, neg(Z))
 for tag, page, z in (("floor", "boxbolts", 14.1125), ("roof", "lid", 14.7075)):
     screw(tag, page, [(1.756, y, z) for y in (-.20, .20)], X, 12, 50, "turning plate to lid, head sunk; it passes outside the ball ring", apart=.40); up = -.2 if z < O_ else .2; P[-1].way = [(-.082, 0, up), (-.082, 0, 0), (0, 0, 0)]
-screw("base", "boxbolts", WB, Z, 12, 50, "bottom lid to end plates and saddle, head sunk", apart=.52); screw("lid", "lid", WT, neg(Z), 12, 50, "top lid to end plates and saddle, head sunk", apart=.52)
+screw("base", "boxbolts", WB[:2], Z, 12, 50, "bottom lid to end plates, head sunk", apart=.52); screw("lid", "lid", WT[:2], neg(Z), 12, 50, "top lid to end plates, head sunk", apart=.52)
+screw("saddle-base", "saddle", WB[2:], Z, 12, 50, "bottom lid to saddle, head sunk", apart=.52); screw("saddle-lid", "saddle", WT[2:], neg(Z), 12, 50, "top lid to saddle, head sunk", apart=.52)
 
 # ==== THE BEARING: liners, spring ring, grease, sensor ====
 def cap(r0, r1, rho):
@@ -141,7 +142,7 @@ def hung(shapes, k):
     o = (PEG[0]-(c20*M[1][0]+s20*M[2][0]), .352-.08+.19*k, PEG[1]-(c20*M[1][2]+s20*M[2][2])); return [turned(s, M, o) for s in shapes]
 for k in (0, 1):
     out = (-.55, .55+.55*k, -.25); up = lambda q: tuple(M[2][i]*-q for i in range(3)); ap = lambda q: tuple(a+b for a, b in zip(out, up(q))); go = [(0, .75, 0)] if k == 0 else [(0, .55, 0)]; aw = lambda d: [tuple(M[2][i]*-d for i in range(3))]
-    add(f"CH-841@{k}", "Ring half", "ringhalf", hung(HB, k), "half the ring that keeps the arm's ball in its socket", "a tongue-and-key joint to the other half; two M24 with washers into the rim", "the bench; later the peg", way=go, cut=hung(HC, k), carry="crane", made="forged steel", apart=out)
+    add(f"CH-841@{k}", "Ring half", "ringhalf", hung(HB, k), "half the ring that keeps the arm's ball in its socket", "a tongue-and-key joint to the other half; two M24 with washers into the rim", "timbers, joint faces up; later the peg", way=go, cut=hung(HC, k), carry="crane", made="forged steel", apart=out)
     add(f"CH-842@{k}", "Ring liner", "ringhalf", hung(HL, k), "bronze under the ball", "two screws in the joint face, half their heads over the liner's edge", "its own shape", way=aw(.10), cut=hung(HLC, k), mat="copper", made="bronze", apart=ap(.18))
     add(f"CH-843@{k}", "Dust lip", "ringlip", hung(HS, k), "wipes the ball, keeps the grease in and grit out", "pressed into the end of the ring", "its own spring", way=aw(.10), mat="rubber", made="rubber", carry="pocket", apart=ap(.30))
     add(f"CH-844@{k}", "Joint key", "ringkeys", hung(HK, k), "lets the halves meet in one place only; each half brings one key and one slot", "let into the half, one screw", "a snug slot", way=aw(.05), cut=hung(HKC, k), mat="yellow", carry="pocket", apart=tuple(a+b for a, b in zip(out, tuple(M[2][i]*-.12+M[1][i]*.10 for i in range(3)))))
@@ -153,7 +154,7 @@ add("OR-754", "Ring seal", "trial", [cyl(.0762, .0815, .382, .372)], "seals the 
 RP = [L(.222, BOLT*cs(g)[0], BOLT*cs(g)[1]) for g in RB]
 add("W-24@ring", "M24 washer", "trial", [rod(RP[0], U, .004, .022, .0123)], "spreads the bolt's load", "clamped under the bolt", "the bolt, threaded through it", way=[D(.03)], at=[tuple(a-b for a, b in zip(q, RP[0])) for q in RP], mat="steel", carry="pocket", apart=D(.56))
 screw("ring", "trial", [L(.226, BOLT*cs(g)[0], BOLT*cs(g)[1]) for g in RB], neg(U), 24, 200, "holds the ring; after the trial it waits in its own hole in the rim", apart=.62, way=.10)
-add("CH-845", "Ring peg", "peg", [box(PEG[0]-.065, PEG[0]+.065, .30, .315, PEG[1]-.035, PEG[1]+.035), rod((PEG[0], .315, PEG[1]), Y, .427, .02)], "both ring halves hang on it until the arm is in", "two screws into the front end plate", "its first screw", way=[(0, .15, 0)], cut=[*[bore((PEG[0]+k, .30, PEG[1]), Y, .02, 12) for k in (-.045, .045)], rod((PEG[0], .7325, PEG[1]), Y, .0025, .03, .0185)], mat="yellow", apart=(-.02, .30, 0))
+add("CH-845", "Ring peg", "peg", [box(PEG[0]-.065, PEG[0]+.065, .30, .315, PEG[1]-.035, PEG[1]+.035), rod((PEG[0], .315, PEG[1]), Y, .427, .02)], "both ring halves hang on it until the arm is in", "two screws into the front end plate", "its first screw", made="steel 42CrMo4, forged in one, quenched and tempered", way=[(0, .15, 0)], cut=[*[bore((PEG[0]+k, .30, PEG[1]), Y, .02, 12) for k in (-.045, .045)], rod((PEG[0], .7325, PEG[1]), Y, .0025, .03, .0185)], mat="yellow", apart=(-.02, .30, 0))
 add("R-40@peg", "Spring ring Ø40", "hang", [rod((PEG[0], .7328, PEG[1]), Y, .0016, .026, .0186)], "keeps the ring halves on the peg", "springs into the peg's groove", "its own spring", way=[(0, .04, 0)], mat="steel", made="spring steel", carry="pocket", apart=(-.55, 1.35, 0))
 screw("peg", "peg", [(PEG[0]+k, .315, PEG[1]) for k in (-.045, .045)], neg(Y), 12, 30, "holds the ring peg", apart=.62)
 
@@ -217,57 +218,87 @@ add("D-40270", "Pin", "locate", [rod((1.615, -1.096, 14.34), Y, .270, .020)], "c
 add("W-24", "M24 washer", "bolt", [rod((1.57, -1.104, 14.27), Y, .004, .022, .0123)], "spreads the bolt's load", "clamped under the bolt", "the bolt, threaded through it", way=[(0, -.03, 0)], at=[(x-1.57, 0, z-14.27) for x, z in RT], mat="steel", carry="pocket", apart=(0, -.50, 0))
 screw("root", "bolt", [(x, -1.104, z) for x, z in RT], Y, 24, 300, "holds the shoulder to the beam's end", apart=.70, way=.32)
 
+# The socket stand turns the work about a line from back to front, past these x and z, 1.10 m above the floor; the crane carries the finished socket by three eyes, two in the top lid and one in the crown.
+AXIS, STAND_UP = (1.85, 14.40), 1.10; EYES = [(1.85, -.22, 14.72), (1.85, .22, 14.72), L(-.425, 0, 0)]
 BOLTS = "torque wrench"
+ST = "socket stand"; ARM, HALF = X, neg(M[2])      # what lies up: the arm's side, U the mouth, neg(U) the crown, Z as on the robot; HALF: a ring half's joint faces
 PAGES = [
- Page("rim", "Rim", "crane", "bench", "Lay the rim on the bench first.", "A heavy ring lies mouth down, with a lip round its top.", waits=[]),
- Page("petals", "Four petals", "set in", "bench", "Set all four petals on the rim first.", "Four curved quarters stand up inside the lip and lean on each other like an arch."),
- Page("crown", "Crown", BOLTS, "bench", "Screw the crown in first.", "The keystone drops in and nothing leans any more: a bowl, upside down."),
- Page("box", "Box round the motor", "stack", "bench", "Put the box's floor, walls and saddle round the motor first.", "The finished turning joint stands on its tongue plate, motor up. A floor, two walls and a block with a round hollow go round it.", waits=[]),
- Page("boxbolts", "Box screws", BOLTS, "bench", "Screw the box's floor to the turning plate first.", "Six heads sink into the plates; the box goes stiff. The top is still open."),
- Page("cable", "Arm cable", "thread through", "bench", "Thread the arm cable through the motor first.", "Push the cable in under the tongue; a hand in the round window turns it into the shaft, and it comes out in the box, past the motor. A small white box bites on it beside the motor."),
- Page("hublead", "Hub motor lead", "plug", "bench", "Plug the hub motor's lead into the junction box first.", "Two clicks. The motor's brake clacks open and shut once."),
- Page("lid", "Top lid", BOLTS, "bench", "Screw the box's top lid on first.", "The motor is gone. Six more heads; now the box is one block."),
- Page("marry", "Cup on the root", "crane", "bench", "Lower the cup onto the root first.", "The bowl turns over in the crane and its back settles into the hollow without a gap.", waits=["crown", "lid"], kind="move", extra=70),
- Page("inside", "Screws inside", BOLTS, "bench", "Tighten the screws inside the cup first.", "Four big bolts through the back of the cup, eight up through the rim."),
- Page("liners", "Bronze liners", "lay in", "bench", "Lay the four bronze liners in first.", "Steel turns to bronze; the bolt heads vanish. Four thin gaps are left between: the grease grooves."),
- Page("snap", "Spring ring", "snap", "bench", "Snap in the big spring ring first.", "Squeeze, let go: it jumps into its groove all the way round."),
- Page("ports", "Nipple and sensor", "screw in by hand", "bench", "Screw in the grease nipple and the angle sensor first.", "Three small ports outside: nipple in front, sensor behind, the outer one still open."),
- Page("pump", "First grease", "pump", "bench", "Pump grease into the cup first.", "Grease creeps up all four gaps, meets at the button and comes out of the open port.", kind="test", extra=20),
- Page("bleed", "Bleed screw", "screw in by hand", "bench", "Shut the open port with the bleed screw first.", "One wipe, one screw."),
- Page("ball", "Drop in the test ball", "roll by hand", "bench", "Try the wooden test ball in the cup first.", "The ball sinks, slows on the grease and stops without a knock. Push its handle: it glides and stays where you leave it. The sensor's lamp follows.", kind="test", extra=35),
- Page("peg", "Ring peg", BOLTS, "bench", "Screw the ring peg on first.", "A long yellow peg stands out in front: something heavy will hang here.", waits=["lid"]),
- Page("ringhalf", "Ring halves", "push in", "bench", "Push the liners into both ring halves first.", "Two half rings, the same part twice; bronze slides into each.", waits=[]),
- Page("ringkeys", "Joint keys", BOLTS, "bench", "Screw the joint keys into both ring halves first.", "Each half gets one yellow key and keeps one empty slot."),
- Page("ringlip", "Dust lips", "press", "bench", "Press the dust lips into both ring halves first.", "A black lip at the small end of each half.", waits=["ringkeys"]),
- Page("trial", "Ring on trial", "crane, then bolts", "bench", "Try the ring round the test ball first.", "A black cord round the rim. The crane lowers one half after the other round the ball, key meets slot, four bolts pull them home. Then hook the crane to the ball and lift: the whole socket comes with it. Set down again, the ball still turns.", waits=["ringlip", "inside", "ball"], extra=90),
- Page("hang", "Ring on its peg", "hoist, then snap", "bench", "Hang both ring halves on the peg first.", "Bolts out, then the floor hoist hangs one half behind the other on the peg; a spring ring snaps on the end. Ball out, bolts back in their own holes.", waits=["trial", "peg"], extra=70),
- Page("shoe", "Spine shoe", BOLTS, "bench", "Screw the spine shoe to the root first.", "A block with a stub, leaning like the arm will.", waits=["lid"]),
- Page("spine", "Spine", "mallet", "bench", "Pin the spine to its shoe first.", "A tube goes up over the stub; one pin."),
- Page("foot", "Spine foot", "slide", "bench", "Push the spine foot in and pin it first.", "The post gets a foot that points at the cup."),
- Page("lead", "Drive lead", "thread through", "bench", "Thread the drive lead through the spine first.", "An ochre cable goes in at the shoe and comes out of a slot near the foot."),
- Page("bridge", "C-bridge", "clamp and screw", "bench", "Screw the C-bridge under the foot first.", "A big C hangs under the cup, open on the outside, where the arm will pass."),
- Page("clevis", "Three clevises", BOLTS, "bench", "Screw the three clevises to the C-bridge first.", "Three forks, front, inside and rear.", waits=["bridge"]),
- Page("bushes", "Clevis bushes", "press", "bench", "Press the bushes into the three clevises first.", "Six bronze rings; steel never rubs on steel."),
- Page("pins", "Motor pins", "push through", "bench", "Push the three motor pins in first.", "Three yellow heads; a spring ring clicks on behind each."),
- Page("leads", "Two small plugs", "plug", "bench", "Plug in the sensor lead and the drive lead first.", "Both go in through one hole in the rear wall. Two clicks; the sensor's lamp turns green.", waits=["lid", "ports", "lead"]),
- Page("plugs", "Motor plug", "torque wrench", "bench", "Screw the plug arm to the C-bridge first.", "The drive lead ends in a plug that faces down.", waits=["bridge", "leads"]),
- Page("armplug", "Arm plug", "turn", "bench", "Fit the arm plug first.", "A yellow collar in front, a quarter turn.", waits=["lid"]),
- Page("dustcap", "Dust cap", "press", "bench", "Press the dust cap into the cup first.", "The mouth is shut.", waits=["trial"]),
- Page("side", "Into the shoulder", "crane", "lift down", "Bring the shoulder socket to the frame with the crane first.", "It comes in from the side, 0.80 m; the tongue slips in front of the beam's end.", waits=["dustcap", "pins", "plugs", "armplug", "hang", "leads"], kind="move", extra=90),
+ Page("rim", "Rim", "crane", "bench", "Lay the rim on the trestles first.", "A heavy ring lies mouth down on the neck's two trestles, with a lip round its top.", waits=[], up=neg(U)),
+ Page("petals", "Four petals", "set in", "bench", "Set all four petals on the rim first.", "Four curved quarters stand up inside the lip and lean on each other like an arch.", up=neg(U)),
+ Page("crown", "Crown", "drop in, then bolts", "bench", "Screw the crown in first.", "The keystone drops in and nothing leans any more: a bowl, upside down.", up=neg(U)),
+ Page("rimscrews", "Rim screws", "bolts from below", "bench", "Screw the rim to the four petals first.", "Eight heads go up into the rim from under the trestles. Rim, petals and crown can leave the ground together.", up=neg(U)),
+ Page("box", "Box round the motor", "stack", ST, "Stand the box's first three walls round the motor first.", "The motor still points up. Three walls stand up round it: one of the two lids and both ends.", waits=[], up=ARM),
+ Page("boxbolts", "Box screws", BOLTS, ST, "Screw the three walls together first.", "Two from below through the turning plate, two into the ends. One side and the top are still open.", up=ARM),
+ Page("cable", "Arm cable", "thread through", ST, "Thread the arm cable through the motor first.", "Push the cable in under the tongue; a hand in the round window turns it into the shaft, and it comes out in the box, past the motor. A small white box bites on it beside the motor.", up=ARM),
+ Page("hublead", "Hub motor lead", "plug", ST, "Plug the hub motor's lead into the junction box first.", "Two clicks. The motor's brake clacks open and shut once.", up=ARM),
+ Page("lid", "Fourth wall", BOLTS, ST, "Screw the box's fourth wall on first.", "The cables vanish behind it. Four heads; the motor looks out of a square well.", up=ARM),
+ Page("saddle", "Saddle", "crane, then bolts", ST, "Screw the saddle between the box's walls first.", "A thick block with a round hollow comes down between the four walls. The crane holds it until four heads have sunk away; now the box is one block.", waits=["lid"], up=ARM),
+ Page("marry", "Cup on the root", "hand wheel, then crane", ST, "Bring the cup to the root first.", "The wheel lays the hollow on its side. The crane lifts the cup by the eye in its crown, mouth down as it was built, and pushes it in from outside: its back settles into the hollow without a gap.", waits=["rimscrews", "saddle"], kind="move", extra=85, up=neg(U)),
+ Page("inside", "Four big screws inside", BOLTS, ST, "Tighten the screws inside the cup first.", "Look up into the bowl: four big bolts go through its back into the saddle. The crane lets go after the last one.", up=neg(U)),
+ Page("liners", "Bronze liners", "hand wheel, then lay in", ST, "Lay the four bronze liners in first.", "Half a turn of the stand, and the cup is a dish. Steel turns to bronze; the bolt heads vanish. Four thin gaps are left between: the grease grooves.", extra=20, up=U),
+ Page("snap", "Spring ring", "snap", ST, "Snap in the big spring ring first.", "Squeeze, let go: it jumps into its groove all the way round.", up=U),
+ Page("ports", "Nipple and sensor", "screw in by hand", ST, "Screw in the grease nipple and the angle sensor first.", "Three small ports outside: nipple in front, sensor behind, the outer one still open.", up=U),
+ Page("pump", "First grease", "pump", ST, "Pump grease into the cup first.", "Grease creeps along all four gaps, round the button, and comes out of the open port.", kind="test", extra=20, up=U),
+ Page("bleed", "Bleed screw", "screw in by hand", ST, "Shut the open port with the bleed screw first.", "One wipe, one screw.", up=U),
+ Page("ball", "Drop in the test ball", "crane", ST, "Try the wooden test ball in the cup first.", "The crane lets the ball down by its eye. It sinks, slows on the grease and stops without a knock. Push its handle: it glides and stays where you leave it. The sensor's lamp follows.", kind="test", extra=35, up=U),
+ Page("ringhalf", "Ring halves", "push in", "bench", "Push the liners into both ring halves first.", "The crane lays two half rings on timbers, joint faces up: the same part twice; bronze slides into each.", waits=[], up=HALF),
+ Page("ringkeys", "Joint keys", BOLTS, "bench", "Screw the joint keys into both ring halves first.", "Each half gets one yellow key and keeps one empty slot.", up=HALF),
+ Page("ringlip", "Dust lips", "press", "bench", "Press the dust lips into both ring halves first.", "A black lip at the small end of each half.", waits=["ringkeys"], up=HALF),
+ Page("trial", "Ring on trial", "crane, then bolts", ST, "Try the ring round the test ball first.", "A black cord round the rim. The crane lowers one half after the other round the ball, key meets slot, four bolts pull them home. Then hook the crane to the ball and pull up until its dial says 500 kg: the ring won't let go. Slack again, the ball still turns.", waits=["ringlip", "inside", "ball"], extra=90, up=U),
+ Page("ringoff", "Ring and ball off", "unbolt, then hoist", ST, "Take the ring and the test ball off again first.", "Bolts out; the floor hoist sets one half, then the other on their timbers, the ball comes out, and the bolts go back in their own holes. The ring is proven.", waits=["trial"], kind="move", extra=130, up=U),
+ Page("dustcap", "Dust cap", "press", ST, "Press the dust cap into the cup first.", "The mouth is shut.", waits=["ringoff"], up=U),
+ Page("peg", "Ring peg", "hand wheel, then wrench", ST, "Screw the ring peg on first.", "The wheel turns the cup's mouth down, as on the robot. A long yellow peg stands out in front: something heavy will hang here.", waits=["dustcap"], extra=20, up=Z),
+ Page("hang", "Ring on its peg", "hoist, then snap", ST, "Hang both ring halves on the peg first.", "The floor hoist hangs one half behind the other on the peg; a spring ring snaps on the end.", waits=["ringoff", "peg"], extra=70, up=Z),
+ Page("shoe", "Spine shoe", BOLTS, ST, "Screw the spine shoe to the root first.", "A block with a stub, leaning like the arm will.", waits=["hang"], up=Z),
+ Page("spine", "Spine", "mallet", ST, "Pin the spine to its shoe first.", "A tube goes up over the stub; one pin.", up=Z),
+ Page("foot", "Spine foot", "slide", ST, "Push the spine foot in and pin it first.", "The post gets a foot that points at the cup.", up=Z),
+ Page("lead", "Drive lead", "thread through", ST, "Thread the drive lead through the spine first.", "An ochre cable goes in at the shoe and comes out of a slot near the foot.", up=Z),
+ Page("bridge", "C-bridge", "clamp and screw", ST, "Screw the C-bridge under the foot first.", "A big C hangs under the cup, open on the outside, where the arm will pass.", up=Z),
+ Page("clevis", "Three clevises", BOLTS, ST, "Screw the three clevises to the C-bridge first.", "Three forks, front, inside and rear.", waits=["bridge"], up=Z),
+ Page("bushes", "Clevis bushes", "press", ST, "Press the bushes into the three clevises first.", "Six bronze rings; steel never rubs on steel.", up=Z),
+ Page("pins", "Motor pins", "push through", ST, "Push the three motor pins in first.", "Three yellow heads; a spring ring clicks on behind each.", up=Z),
+ Page("leads", "Two small plugs", "plug", ST, "Plug in the sensor lead and the drive lead first.", "Both go in through one hole in the rear wall. Two clicks; the sensor's lamp turns green.", waits=["lid", "ports", "lead"], up=Z),
+ Page("plugs", "Motor plug", "torque wrench", ST, "Screw the plug arm to the C-bridge first.", "The drive lead ends in a plug that faces down.", waits=["bridge", "leads"], up=Z),
+ Page("armplug", "Arm plug", "turn", ST, "Fit the arm plug first.", "A yellow collar in front, a quarter turn.", waits=["hang"], up=Z),
+ Page("side", "Into the shoulder", "crane", "lift down", "Bring the shoulder socket to the frame with the crane first.", "Two eyes in the top lid and one in the crown carry it; the stand's four bolts come out. It goes in from the side, 0.80 m; the tongue slips in front of the beam's end.", waits=["dustcap", "pins", "plugs", "armplug", "hang", "leads"], kind="move", extra=90),
  Page("locate", "Two locating pins", "mallet", "lift down", "Drive in the shoulder's two pins first.", "From behind; the socket stops rocking."),
  Page("bolt", "Four big bolts", BOLTS, "lift down", "Bolt the shoulder socket to the beam first.", "From behind, through the beam. The crane holds the socket until the last one is tight, then lets go: the skeleton has a shoulder."),
  Page("power", "Shoulder power", "plug", "lift down", "Push the shoulder cable's plug into the socket under the tongue first.", "The dock's plug waits beside the rear rib; it goes up into the arm cable's end. The sensor's lamp comes on.", kind="test", extra=10),
 ]
 import skeleton                                              # the real pieces the socket slides in between
 FIXED = [q for p in skeleton.P for q in p.placed if q.hi[0] > 1.05 and q.hi[2] > 13.2]
-of = lambda *pages: {p.pn for p in P if p.page in pages}; CUP, ROOT = of("rim", "petals", "crown"), of("box", "boxbolts", "lid", "cable", "hublead")
-LATE = of("locate", "bolt")
-kit.ways(P, {'N-10': 'spun on along its screw', 'CH-805': 'straight down in front of the motor; the cup, which stands beside it on the bench then, is drawn where it goes later'}); DOWN = {'CH-805': [(0, 0, .8), (0, 0, 0)]}      # `more` tries this one
+of = lambda *pages: {p.pn for p in P if p.page in pages}; CUP, ROOT = of("rim", "petals", "crown", "rimscrews"), of("box", "boxbolts", "lid", "saddle", "cable", "hublead")
+LATE_ = ("locate", "bolt"); LATE = of(*LATE_)
+kit.ways(P, {'N-10': 'spun on along its screw'})
 SUB = Sub("sockets", "Shoulder socket", ((804, 806), (811, 814), (821, 826), (829, 849)), (1.39, 2.99, -1.135, .75, 13.40, 14.865), PAGES, P, view=(35, 14), units=2, second="mirror", fixed=FIXED,
     fits=[("CH-824", "CH-823", "the lead's plug, 3 mm into the sensor's socket"), ("CH-825", "CH-811", "a rubber edge squeezed into the rim"), ("R-732", "CH-811", "a split spring ring: squeezed small to pass the rim's edge, then it springs out into the groove; `more` checks that it sits free there")],
     # the way in from the side, 0.8 m in two halves so the steps are 20 mm; the pins and bolts from behind aren't in yet
-    moves=[*[(f"Into the shoulder, {n} half", {p.pn for p in P}-LATE, (lambda t, a=a: (a+.4*(1-t), 0, 0)), LATE) for n, a in (("first", .4), ("second", 0))], ("Cup onto the root", CUP, lambda t: (.3*(1-t), 0, 0), {p.pn for p in P}-CUP-ROOT)])
+    moves=[*[(f"Into the shoulder, {n} half", {p.pn for p in P}-LATE, (lambda t, a=a: (a+.4*(1-t), 0, 0)), LATE) for n, a in (("first", .4), ("second", 0))], ("Cup onto the root", CUP, lambda t: tuple(.3*(1-t)*v for v in E), {p.pn for p in P}-CUP-ROOT)])
 
+def mass(ps):
+    """Weight in kg and mass centre of these placed pieces, from 2,000 points in each."""
+    r = random.Random(1); out = []
+    for q in ps:
+        t = [x for x in ([r.uniform(l, h) for l, h in zip(q.lo, q.hi)] for _ in range(2000)) if q.depth(x) > 0]; w = math.prod(h-l for l, h in zip(q.lo, q.hi))*len(t)/2000*kit.density(q.piece)
+        if t: out.append((w, [sum(x[i] for x in t)/len(t) for i in range(3)]))
+    w = sum(a for a, _ in out); return w, [sum(a*c[i] for a, c in out)/w for i in range(3)]
+def on_stand(joint):
+    """The socket stand's sums: how far the work hangs out of its turning line on every page that turns it, how low it swings, and whether the finished socket's weight lies between the crane's three eyes."""
+    bad = set(); ids = [g.id for g in PAGES]; deg = lambda u: math.degrees(math.atan2(u[2], u[0])); mine = [q for p in P if p.page not in LATE_ and p.page not in ("ringhalf", "ringkeys", "ringlip") for q in p.placed]; was = X
+    for g in PAGES:
+        if g.where != ST or "hand wheel" not in g.control: was = g.up if g.where == ST else was; continue
+        on = joint+[q for q in mine if ids.index(q.piece.page) < ids.index(g.id) and not (g.id == "marry" and q.piece.page in ("rim", "petals", "crown", "rimscrews"))]
+        w, c = mass(on); far = math.hypot(c[0]-AXIS[0], c[2]-AXIS[1]); a, b = 90-deg(was), 90-deg(g.up); a, b = [(v+90) % 360-90 for v in (a, b)]; low = 0      # the drawing's x points this many degrees up: from a to b, always over the top
+        for q in on:
+            for f in q.faces():
+                for v in f[0]:
+                    r, t = math.hypot(v[0]-AXIS[0], v[2]-AXIS[1]), math.degrees(math.atan2(v[2]-AXIS[1], v[0]-AXIS[0])); low = min(low, *(r*math.sin(math.radians(t+a+(b-a)*k/16)) for k in range(17)))
+        print(f"     {g.id}: {w:.0f} kg, {far*1000:.0f} mm off the stand's turning line, {w*9.81*far/1000:.1f} kNm; from {a:.0f} to {b:.0f} degrees its lowest point stays {STAND_UP+low:.2f} m above the floor"); was = g.up
+        if STAND_UP+low < .10: bad.add(f"{g.id} swings into the floor")
+    w, c = mass(joint+[q for p in P if p.page not in LATE_ for q in p.placed]); (x0, y0, _), (_, y1, _), (x2, _, _) = EYES; t = (c[0]-x0)/(x2-x0); room = min((1-t)*y1-c[1], c[1]-(1-t)*y0, c[0]-x0, x2-c[0]); a = w*(1-t); f = a*(c[1]-y0*(1-t)-0)/((y1-y0)*(1-t))
+    print(f"     finished: {w:.0f} kg, centre at {tuple(round(v, 3) for v in c)}, {room*1000:.0f} mm inside the triangle of its three eyes; they carry {f:.0f} in front, {a-f:.0f} behind, {w*t:.0f} kg at the crown")
+    if room < .03 or c[2] > min(e[2] for e in EYES): bad.add("the finished socket tips in the crane")
+    return bad
 def more():
     """What the kit can't see: turning, the ring's trial, the arm's way in, the motors' room."""
     bad = []; say = lambda name, hits: (print(f"{'FAIL' if hits else 'ok  '} {name}"+(": "+", ".join(sorted(hits)) if hits else "")), bad.extend(hits))
@@ -276,7 +307,7 @@ def more():
     def travel(mine, way, rest, step=1): return {f"{m.key} into {b.key}" for o in [*[o for i, o in enumerate(kit._steps(way)) if i % step == 0], ZERO] for m in mine for b in rest if kit.meet(m, b, o, 300)}
     ball_ = thing("ball", [ball(C, .34)]); neck = thing("neck", [cyl(.30, 1.05, .11)]); no = {"CH-825"}; bolts = of("trial")-{"OR-754"}
     def inside(name, keys, lim): got = [(min if i % 2 == 0 else max)((q.lo, q.hi)[i % 2][i//2] for q in every if q.key in keys) for i in range(6)]; say(f"{name} within {lim}: {[round(v, 3) for v in got]}", {f"side {i}" for i in range(6) if (got[i]-lim[i])*(-1 if i % 2 == 0 else 1) > .0025})
-    inside("box", of("box", "boxbolts", "lid"), (1.53, 2.10, -.88, .30, 14.10, 14.72)); inside("cup", of("rim", "petals", "crown", "ports", "bleed", "inside"), (1.96, 2.99, -.48, .48, 13.95, 14.85))
+    inside("box", of("box", "boxbolts", "lid", "saddle"), (1.53, 2.10, -.88, .30, 14.10, 14.72)); inside("cup", of("rim", "petals", "crown", "rimscrews", "ports", "bleed", "inside"), (1.96, 2.99, -.48, .48, 13.95, 14.85))
     inside("bridge", of("spine", "foot", "bridge", "clevis", "bushes", "pins", "plugs"), (1.81, 2.67, -.53, .51, 13.50, 14.46)); inside("spine shoe", of("shoe"), (1.53, 2.10, -.52, .30, 14.10, 14.72))
     ring, rim = [next(q for q in every if q.key == k) for k in ("R-732", "CH-811")]; say("the big spring ring sits free in its groove", {"R-732 into CH-811"} if kit.meet(ring, rim, ZERO, 6000) else set())
     say("test ball drops in 0.5 m and sits", travel([ball_], [D(.5), ZERO], stay(no, RINGS, of("hang"))))
@@ -303,17 +334,26 @@ def more():
             m = [thing(f"motor {g}", [ball(L(*a), .039)], [lbox(a[0]-.05, a[0]+.05, a[1]-.05, a[1]+.05, *sorted((a[2]+s*.031, a[2]+s*.05))) for s in (1, -1)]), thing(f"motor {g}", [ rod(L(*(p-.008*c for p, c in zip(a, f))), D(*f), .016, .045), rod(L(*(p+.044*c for p, c in zip(a, v))), D(*v), .096, .014), rod(L(*(p+.14*c for p, c in zip(a, v))), D(*v), n-.24, .05)])]
             hit |= {f"{z.key} into {t.key}" for z in m for t in stay(skip, no, RINGS, of("hang")) if kit.meet(z, t, ZERO, 200)}
     say("motors clear everything, arm leaning up to 15 deg any way and twisting 5", hit)
+    # the ring halves on their way to the peg, before the bridge is fitted, and swinging on it: the hoist's sling is in the bolt hole next to the peg's, so a half arrives turned by 21 degrees
+    hit = set(); wait = [q for q in every if (i := [g.id for g in PAGES].index(q.piece.page)) < [g.id for g in PAGES].index("hang") and q.key not in RINGS]
+    for k in (0, 1):
+        q = [z for z in every if z.key in RINGS and z.key.split("@")[1][0] == str(k)]; front = [z for z in every if z.key in RINGS and z.key.split("@")[1][0] < str(k)]; hit |= travel(q, [(0, .75 if k == 0 else .55, 0), ZERO], wait+front, 2)
+        for g in (7, 14, 21, -7):
+            r = (Y, *[(math.cos(math.radians(g))*u[0]-math.sin(math.radians(g))*u[2], 0, math.sin(math.radians(g))*u[0]+math.cos(math.radians(g))*u[2]) for u in (X, Z)]); turnit = lambda v: tuple(sum(v[i]*(r[1], Y, r[2])[i][j] for i in range(3)) for j in range(3)); M2 = tuple(turnit(m) for m in M)
+            o = (PEG[0]-(c20*M2[1][0]+s20*M2[2][0]), .352-.08+.19*k, PEG[1]-(c20*M2[1][2]+s20*M2[2][2])); h = thing(f"half {k}, {g} degrees", [turned(s, M2, o) for s in HB], [turned(s, M2, o) for s in HC]); hit |= {f"{h.key} into {b.key}" for b in wait+front if kit.meet(h, b, ZERO, 400)}
+    say("the ring halves go on their peg from the front, before the bridge is there, and swing to rest", hit)
+    say("on the socket stand and in the crane", on_stand([q for p in turn.P for q in p.placed]+turn.motor()[0]))
     # with the turning joint and the hub motor, which are other sub-assemblies
-    joint = [q for p in turn.P for q in p.placed]; hub, what = turn.motor(); B = ("box", "boxbolts", "cable", "hublead", "lid"); hit = set()
+    joint = [q for p in turn.P for q in p.placed]; hub, what = turn.motor(); B = ("box", "boxbolts", "cable", "hublead", "lid", "saddle"); hit = set()
     for q in every:
-        for o in ([*kit._steps([tuple(v*f for v, f in zip(w, q.flip)) for w in DOWN.get(q.key, q.piece.way)])] if q.piece.page in B else [])+[ZERO]: hit |= {f"{q.key} into {b.key}" for b in joint+hub if b.key != "D-201" and not (q.key == "CH-847" and b in hub) and kit.meet(q, b, o, 300)}
+        for o in ([*kit._steps([tuple(v*f for v, f in zip(w, q.flip)) for w in q.piece.way])] if q.piece.page in B else [])+[ZERO]: hit |= {f"{q.key} into {b.key}" for b in joint+hub if b.key != "D-201" and not (q.key == "CH-847" and b in hub) and kit.meet(q, b, o, 300)}
     say(f"the box goes together round the turning joint and the hub motor ({what}), and nothing else touches them", hit)
     say("with joint and motor it slides 0.80 m into the shoulder", travel(joint+hub, [(.8, 0, 0), ZERO], FIXED))
     return bad
 def pictures():
     """Apart in three stages, so every name can be read; together as it flies in."""
     from PIL import Image
-    A, B = {"rim", "petals", "crown", "inside", "liners", "snap", "ports", "bleed", "dustcap", "trial"}, {"ringhalf", "ringkeys", "peg", "hang", "box", "boxbolts", "lid", "locate", "bolt"}; ims = []
+    A, B = {"rim", "petals", "crown", "rimscrews", "inside", "liners", "snap", "ports", "bleed", "dustcap", "trial"}, {"ringhalf", "ringkeys", "peg", "hang", "box", "boxbolts", "lid", "saddle", "locate", "bolt"}; ims = []
     DISH = [([(2.101+.36, .25*math.cos(math.radians(g)), 14.40+.25*math.sin(math.radians(g))) for g in range(0, 360, 10)], (38, 40, 42))]      # the hollow, which the kit can't draw
     for pn, m in (("CH-846", LW[4]), ("CH-847", (1.95, .385, 14.575)), ("CH-824", (2.12, -.43, 14.645)), *((f"CH-84{i}@{k}", tuple(hung([ball(L(t, 0, b), .001)], k)[0].lo)) for k in (0, 1) for i, t, b in ((1, .26, .42), (2, .15, .32), (3, .24, .255)))):        # point the names of cables and half rings at the thing itself
         q = next(p for p in P if p.pn == pn).placed[0]; q.lo, q.hi = m, m
