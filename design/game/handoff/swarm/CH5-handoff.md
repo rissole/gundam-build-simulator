@@ -31,6 +31,6 @@ Everything is on `swarm/A3`, which holds all of `swarm/CH5`. The design (socket 
 
 Also passed on this state: the own checks of `neck`, `turn`, `hubmotor`, `sockets`, `hatch`; `sockets.py more`; `turn.py more`; `coreframe.py tests`; `model_runs.py`; weights of finished units and all screw holes, 0 wrong. Redrawn: the two neck pictures.
 
-**Not finished when this was written:** `whole.py fit` on this state, needed because the long webs, carrier, front and rear plate have new holes, and the long webs a new way in. The last full pass is on `196eed0d`.
+`whole.py fit` passes on `b9c00865`: 2,585 screw holes, 0 wrong; 0 unplanned overlaps.
 
 By hand: the sums for the long webs' ends, the bottom plate and the foot in [neck.md](../../../torso/chest/parts/neck.md).
