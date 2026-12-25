@@ -62,7 +62,7 @@ ten), and saves 1600x900.
 - Yellow cones, arrows and parts are the manual's cues. They pulse, so their strength differs between two pictures of the same thing.
 - A place is `feet` (where the player stands) and `look`. `hud` shows the screen: `play`, `manual`, `paused` or `stages`. `first` lists what
   the player does before, such as taking a part. `eye` and `fov` match a painted view exactly.
-- Main's pictures are kept until main moves. After a merge that changes the look, `gh workflow run look.yml --ref main` draws them once
+- Main's pictures are kept until main moves. After a merge that changes the look, `gh workflow run look.yml --ref main -f only=all` draws them once
   for every branch; without it, each branch draws main's itself.
 - `gh workflow run look.yml --ref <branch> -f mac=true` also draws six places on a GitHub Mac (artifact `mac`).
 

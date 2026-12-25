@@ -2,7 +2,7 @@
 # Started by: python3 game/workshop/tools/look_shots.py photograph --out <folder>
 # The game's own Forward+ renderer and quality settings, drawn by the processor (Mesa lavapipe).
 # Main's pictures are kept and reused until main moves. To draw them ahead of the branches:
-#   gh workflow run look.yml --ref main
+#   gh workflow run look.yml --ref main -f only=all
 # Pictures show only the game and are kept 3 days: the repository is public.
 name: Look pictures
 run-name: Look pictures ${{ inputs.tag }}
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: Place ids, space separated (empty = all)
+        description: Place ids, space separated (empty = the quick set, all = every place)
         default: ''
       alone:
         description: Leave out main's pictures
@@ -59,6 +59,7 @@ jobs:
           key: ${{ steps.main.outputs.kept }}${{ github.run_id }}
           restore-keys: ${{ steps.main.outputs.kept }}
       - id: plan
+        shell: bash
         env:
           ONLY: ${{ inputs.only }}
         run: |

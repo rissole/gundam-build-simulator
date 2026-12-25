@@ -25,13 +25,14 @@ A branch that changes how anything looks isn't reviewed without pictures of the 
 window opens on the user's Mac. With the branch pushed, from its worktree, in the background:
 
 ```sh
-python3 game/workshop/tools/look_shots.py photograph --out <scratch>/shots                        # every place, beside main
-python3 game/workshop/tools/look_shots.py photograph --out <scratch>/shots --only spawn foot-rig  # these places, beside main
+python3 game/workshop/tools/look_shots.py photograph --out <scratch>/shots                         # the quick set: 8 views, beside main
+python3 game/workshop/tools/look_shots.py photograph --out <scratch>/shots --only spawn foot-rig   # the places this branch changes, beside main
 ```
 
 - One command does both jobs: it photographs the branch and main from the same places, waits, and downloads into its own folder,
-  `<scratch>/shots/<branch>-<run>/`. Branches never share a run or a folder. `--alone` leaves main out. Use `--only` while building: a few
-  places take about 5 minutes, all of them about 15.
+  `<scratch>/shots/<branch>-<run>/`. Branches never share a run or a folder. `--alone` leaves main out. The quick set takes two
+  runners and about 10 minutes. `--only all` draws every place on 12 of GitHub's 20 runners (6 once main's are kept),
+  which every branch's tests share: ask for it once, at the end of a branch that changes the whole hall.
 - Read `index.md` first: file, place, where the player's eye is, draw calls and triangles beside main's. `compare-*.jpg` has main on the
   left and the branch on the right. Judge from the full-size pictures; main's are in `main/`. GitHub keeps them 3 days.
 - **New equipment brings its own places:** add them to `game/workshop/tools/look_places.json` (where the player's feet are and what they

@@ -1,4 +1,14 @@
 {
+ "quick": [
+  "hall-front",
+  "gantry",
+  "aisle",
+  "drawers",
+  "crane-bay",
+  "foot-rig-front",
+  "wall-foot-bay-east",
+  "spawn-hud"
+ ],
  "places": [
   {
    "id": "hall-front",

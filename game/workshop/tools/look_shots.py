@@ -3,13 +3,14 @@
 
 From a worktree whose branch is pushed (nothing opens on this Mac; GitHub draws):
 
-    look_shots.py photograph --out DIR                  every place, beside main's pictures
-    look_shots.py photograph --out DIR --only ID ...    some places
+    look_shots.py photograph --out DIR                  the quick set, beside main's pictures
+    look_shots.py photograph --out DIR --only ID ...    named places
+    look_shots.py photograph --out DIR --only all       every place: 12 runners (6 once main's are kept), so once, at the end
     look_shots.py photograph --out DIR --alone          without main's
     look_shots.py check [ID ...]                        can a player stand there? (no window)
 
 `photograph` waits for the run and downloads it into its own folder, DIR/<branch>-<run>.
-Places are in look_places.json. `plan`, `shoot` and `sheets` are the steps of
+Places and the quick set are in look_places.json. `plan`, `shoot` and `sheets` are the steps of
 .github/workflows/look.yml."""
 import argparse
 import json
@@ -25,17 +26,24 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parents[1]
 MAC_GODOT = Path.home() / ".cache/gundam-tools/Godot-4.7.2/Godot.app/Contents/MacOS/Godot"
 MAC = sys.platform == "darwin"
-PER_JOB = 14  # Pictures one runner draws: 10 to 15 minutes with the hall views.
+PER_JOB = 20  # Pictures one runner draws, 10 to 20 minutes. GitHub gives all branches 20 runners in total.
 
 
-def load_places(only=None):
+def load_places(only=()):
+    """The named places, in the file's order. ["all"] is every place."""
     places = json.loads((PROJECT / "tools/look_places.json").read_text())["places"]
     ids = [place["id"] for place in places]
     assert len(ids) == len(set(ids)), "Two places share an id."
-    unknown = set(only or []) - set(ids)
+    if list(only) == ["all"]:
+        return places
+    unknown = set(only) - set(ids)
     if unknown:
         sys.exit(f"Unknown place: {', '.join(sorted(unknown))}. They are in game/workshop/tools/look_places.json.")
-    return [place for place in places if not only or place["id"] in only]
+    return [place for place in places if place["id"] in only]
+
+
+def quick_set():
+    return json.loads((PROJECT / "tools/look_places.json").read_text())["quick"]
 
 
 def rows_in(folder):
@@ -62,7 +70,7 @@ def jobs_for(version, places):
 
 
 def plan(args):
-    places = load_places(args.only.split())
+    places = load_places(args.only.split() or quick_set())
     had = rows_in(args.have)
     missing = [place for place in places if had.get(place["id"], {}).get("place") != place]
     main = [] if args.alone else jobs_for("main", missing)
@@ -99,7 +107,7 @@ def shoot(args):
 
 def check(args):
     with tempfile.TemporaryDirectory() as out:
-        run_godot(load_places(args.places), Path(out), True)
+        run_godot(load_places(args.places or ["all"]), Path(out), True)
 
 
 def sheets(args):
@@ -108,7 +116,7 @@ def sheets(args):
     rows = rows_in(shots)
     old = rows_in(args.before) if args.before else {}
     font = ImageFont.load_default(22)
-    places = [place for place in load_places() if place["id"] in rows]
+    places = load_places(rows)
     if not places:
         sys.exit("No pictures were made.")
 
@@ -169,7 +177,7 @@ def photograph(args):
     def text(*command):
         return subprocess.run(command, cwd=PROJECT, check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
 
-    load_places(args.only)
+    load_places(args.only or quick_set())
     branch = text("git", "rev-parse", "--abbrev-ref", "HEAD")
     if text("git", "ls-remote", "origin", f"refs/heads/{branch}").split("\t")[0] != text("git", "rev-parse", "HEAD"):
         sys.exit(f"Push {branch} first: GitHub photographs what is pushed.")
