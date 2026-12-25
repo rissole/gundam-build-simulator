@@ -92,9 +92,10 @@ stage sequence once and save the workshop at every boundary the chosen cases
 need, into `verification/stage-fixtures/<key>/<stage>.json`. The runner prints
 `STAGE_FIXTURES <key>: making …` or `reused`.
 
-- So that no setup job nears the case time limit, `stage_fixtures` walks to the
-  left leg dock, `stage_fixtures_late` carries on from that save, and each
-  mid-stage state is a job of its own.
+- So that no setup job nears the case time limit, also on a slow GitHub machine,
+  `stage_fixtures` walks to the left leg dock, `stage_fixtures_late` from that save
+  to the backpack, `stage_fixtures_last` from there to the end
+  (`FIXTURE_HANDOVERS`), and each mid-stage state is a job of its own.
 
 - The key hashes the runtime inputs (scripts, scenes, assets and their
   `.import` settings, models, `tests/kit`, `project.godot`, `play.command`)

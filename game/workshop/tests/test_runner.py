@@ -188,10 +188,20 @@ class RunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             fixtures = runner.StageFixtures(Path(folder), ['foot', 'right_leg_build', 'right_knee_axle'])
             self.assertEqual(fixtures.jobs(), [
-                ('stage_fixtures', '', ['foot', runner.FIXTURE_HANDOVER]),
-                ('stage_fixtures_late', runner.FIXTURE_HANDOVER, ['right_leg_build']),
+                ('stage_fixtures', '', ['foot', 'left_leg_dock']),
+                ('stage_fixtures_late', 'left_leg_dock', ['right_leg_build']),
                 ('stage_fixtures_right_knee_axle', 'right_leg_build', ['right_knee_axle'])])
-            for stage in ('foot', runner.FIXTURE_HANDOVER, 'right_leg_build'):
+            # The last stages alone still need both walks before theirs.
+            fixtures = runner.StageFixtures(Path(folder), ['complete'])
+            self.assertEqual(fixtures.jobs(), [
+                ('stage_fixtures', '', ['left_leg_dock']),
+                ('stage_fixtures_late', 'left_leg_dock', ['backpack']),
+                ('stage_fixtures_last', 'backpack', ['complete'])])
+            (Path(folder) / 'backpack.json').write_text('{}')
+            self.assertEqual(fixtures.jobs(), [('stage_fixtures_last', '', ['complete'])])
+            (Path(folder) / 'backpack.json').unlink()
+            fixtures = runner.StageFixtures(Path(folder), ['foot', 'right_leg_build', 'right_knee_axle'])
+            for stage in ('foot', 'left_leg_dock', 'right_leg_build'):
                 (Path(folder) / (stage + '.json')).write_text('{}')
             self.assertEqual(fixtures.jobs(), [('stage_fixtures_right_knee_axle', '', ['right_knee_axle'])])
 
