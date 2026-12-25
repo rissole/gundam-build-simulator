@@ -138,7 +138,7 @@ def half():
 HB, HC, HL, HLC, HS, HK, HKC, HM, HKS = half()
 cg = .262; c20, s20 = .43*cs(20)[0], .43*cs(20)[1]; RHO = -90-math.degrees(math.atan2(cg-s20, -c20)); cr, sr = cs(RHO); M = (Y, (cr, 0, sr), (-sr, 0, cr))      # hanging on its peg, the middle of its weight straight below
 def hung(shapes, k):
-    o = (PEG[0]-(c20*M[1][0]+s20*M[2][0]), .33-.08+.19*k, PEG[1]-(c20*M[1][2]+s20*M[2][2])); return [turned(s, M, o) for s in shapes]
+    o = (PEG[0]-(c20*M[1][0]+s20*M[2][0]), .352-.08+.19*k, PEG[1]-(c20*M[1][2]+s20*M[2][2])); return [turned(s, M, o) for s in shapes]
 for k in (0, 1):
     out = (-.55, .55+.55*k, -.25); up = lambda q: tuple(M[2][i]*-q for i in range(3)); ap = lambda q: tuple(a+b for a, b in zip(out, up(q))); go = [(0, .75, 0)] if k == 0 else [(0, .55, 0)]; aw = lambda d: [tuple(M[2][i]*-d for i in range(3))]
     add(f"CH-841@{k}", "Ring half", "ringhalf", hung(HB, k), "half the ring that keeps the arm's ball in its socket", "a tongue-and-key joint to the other half; two M24 with washers into the rim", "the bench; later the peg", way=go, cut=hung(HC, k), carry="crane", made="forged steel", apart=out)
@@ -153,8 +153,8 @@ add("OR-754", "Ring seal", "ringlip", [cyl(.0762, .0815, .382, .372)], "seals th
 RP = [L(.222, BOLT*cs(g)[0], BOLT*cs(g)[1]) for g in RB]
 add("W-24@ring", "M24 washer", "trial", [rod(RP[0], U, .004, .022, .0123)], "spreads the bolt's load", "clamped under the bolt", "the bolt, threaded through it", way=[D(.03)], at=[tuple(a-b for a, b in zip(q, RP[0])) for q in RP], mat="steel", carry="pocket", apart=D(.56))
 screw("ring", "trial", [L(.226, BOLT*cs(g)[0], BOLT*cs(g)[1]) for g in RB], neg(U), 24, 200, "holds the ring; after the trial it waits in its own hole in the rim", apart=.62, way=.10)
-add("CH-845", "Ring peg", "peg", [box(PEG[0]-.065, PEG[0]+.065, .30, .315, PEG[1]-.035, PEG[1]+.035), rod((PEG[0], .315, PEG[1]), Y, .405, .02)], "both ring halves hang on it until the arm is in", "two screws into the front end plate", "its first screw", way=[(0, .15, 0)], cut=[*[bore((PEG[0]+k, .30, PEG[1]), Y, .02, 12) for k in (-.045, .045)], rod((PEG[0], .7105, PEG[1]), Y, .0025, .03, .0185)], mat="yellow", apart=(-.02, .30, 0))
-add("R-40@peg", "Spring ring Ø40", "hang", [rod((PEG[0], .7108, PEG[1]), Y, .0016, .026, .0186)], "keeps the ring halves on the peg", "springs into the peg's groove", "its own spring", way=[(0, .04, 0)], mat="steel", made="spring steel", carry="pocket", apart=(-.55, 1.35, 0))
+add("CH-845", "Ring peg", "peg", [box(PEG[0]-.065, PEG[0]+.065, .30, .315, PEG[1]-.035, PEG[1]+.035), rod((PEG[0], .315, PEG[1]), Y, .427, .02)], "both ring halves hang on it until the arm is in", "two screws into the front end plate", "its first screw", way=[(0, .15, 0)], cut=[*[bore((PEG[0]+k, .30, PEG[1]), Y, .02, 12) for k in (-.045, .045)], rod((PEG[0], .7325, PEG[1]), Y, .0025, .03, .0185)], mat="yellow", apart=(-.02, .30, 0))
+add("R-40@peg", "Spring ring Ø40", "hang", [rod((PEG[0], .7328, PEG[1]), Y, .0016, .026, .0186)], "keeps the ring halves on the peg", "springs into the peg's groove", "its own spring", way=[(0, .04, 0)], mat="steel", made="spring steel", carry="pocket", apart=(-.55, 1.35, 0))
 screw("peg", "peg", [(PEG[0]+k, .315, PEG[1]) for k in (-.045, .045)], neg(Y), 12, 30, "holds the ring peg", apart=.62)
 
 # ==== THE BRIDGE FOR THE DRIVES: shoe, spine, foot, C, clevises, pins ====
@@ -263,7 +263,7 @@ FIXED = [q for p in skeleton.P for q in p.placed if q.hi[0] > 1.05 and q.hi[2] >
 of = lambda *pages: {p.pn for p in P if p.page in pages}; CUP, ROOT = of("rim", "petals", "crown"), of("box", "boxbolts", "lid", "cable", "hublead")
 LATE = of("locate", "bolt")
 kit.ways(P, {'N-10': 'spun on along its screw', 'CH-805': 'straight down in front of the motor; the cup, which stands beside it on the bench then, is drawn where it goes later'}); DOWN = {'CH-805': [(0, 0, .8), (0, 0, 0)]}      # `more` tries this one
-SUB = Sub("sockets", "Shoulder socket", ((804, 806), (811, 814), (821, 826), (829, 849)), (1.39, 2.99, -1.135, .73, 13.40, 14.865), PAGES, P, view=(35, 14), units=2, second="mirror", fixed=FIXED,
+SUB = Sub("sockets", "Shoulder socket", ((804, 806), (811, 814), (821, 826), (829, 849)), (1.39, 2.99, -1.135, .75, 13.40, 14.865), PAGES, P, view=(35, 14), units=2, second="mirror", fixed=FIXED,
     fits=[("CH-824", "CH-823", "the lead's plug, 3 mm into the sensor's socket"), ("CH-825", "CH-811", "a rubber edge squeezed into the rim"), ("R-732", "CH-811", "a split spring ring: squeezed small to pass the rim's edge, then it springs out into the groove; `more` checks that it sits free there")],
     # the way in from the side, 0.8 m in two halves so the steps are 20 mm; the pins and bolts from behind aren't in yet
     moves=[*[(f"Into the shoulder, {n} half", {p.pn for p in P}-LATE, (lambda t, a=a: (a+.4*(1-t), 0, 0)), LATE) for n, a in (("first", .4), ("second", 0))], ("Cup onto the root", CUP, lambda t: (.3*(1-t), 0, 0), {p.pn for p in P}-CUP-ROOT)])
