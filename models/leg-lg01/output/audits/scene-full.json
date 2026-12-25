@@ -5,7 +5,7 @@
   "triangles": 582230,
   "leg_structure_triangles": 105782,
   "leg_structure_triangle_limit": 600000,
-  "blend": "/Users/blakeyboy/gundam-leg-model/models/leg-lg01/output/leg-lg01.blend",
+  "blend": "~/gundam-leg-model/models/leg-lg01/output/leg-lg01.blend",
   "objects": 813,
   "rows": [
     {

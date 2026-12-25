@@ -3,7 +3,7 @@
   "reviewed_at_utc": "2026-11-01T04:55:02.213149+00:00",
   "reviewer": "Codex rendered inspection",
   "render_rounds": 3,
-  "scene": "/Users/blakeyboy/gundam-leg-model/models/leg-lg01/work/p3a2/structure.blend",
+  "scene": "~/gundam-leg-model/models/leg-lg01/work/p3a2/structure.blend",
   "blend_sha256": "690592489188720fcb1a1413e05710320ee988921980e3ec2780b33790109581",
   "leg_interfaces": {
     "passed": true,
@@ -79,7 +79,7 @@
     ]
   ],
   "render_evidence": {
-    "blend": "/Users/blakeyboy/gundam-leg-model/models/leg-lg01/work/p3a2/structure.blend",
+    "blend": "~/gundam-leg-model/models/leg-lg01/work/p3a2/structure.blend",
     "blend_sha256": "690592489188720fcb1a1413e05710320ee988921980e3ec2780b33790109581",
     "armor": "hidden",
     "views": [

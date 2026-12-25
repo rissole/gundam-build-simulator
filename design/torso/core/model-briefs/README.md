@@ -31,4 +31,4 @@ Independent of each other, one `.blend` and one collection each. This order show
 | 8 | `07-ring` | Ring quarter, front contact, pads | 30,000 |
 | any time | `02-core-rig` | Workshop hardware: the core's clamps, the crane's yoke and bridge. Depends on none of the above | 15,000 |
 
-Plain screws, washers and dowels (`H-*`, `W-12`, `PC-F*`, `PC-H*`, `PC-D12X25`) and the winding's reel are simple shapes made without Astra; only the captive dock bolt, PC-H16-CAPTIVE, is modelled, in `07-ring`.
+Plain screws, washers and dowels (`H-*`, `W-12`, `PC-F*`, `PC-H*`, `PC-D12X25`) and the winding's reel are simple shapes made without Astra; only the captive dock bolt, PC-H16-CAPTIVE, is modelled, in `07-ring`. These are the models' names: the part numbers are PC-F8016, PC-F12025, PC-H8020, PC-H16030, PC-D12025 and PC-H16 (`part_numbers.py`).

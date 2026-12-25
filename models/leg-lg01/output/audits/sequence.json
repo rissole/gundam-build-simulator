@@ -6488,7 +6488,7 @@
       }
     ]
   },
-  "source": "/Users/blakeyboy/gundam-leg-model/models/leg-lg01/output/leg-lg01.blend",
+  "source": "~/gundam-leg-model/models/leg-lg01/output/leg-lg01.blend",
   "source_sha256": "f45531bd2e6e738aa54363204ebca64c6f42c9b43b2a256ffc14a5dabb2b6fbc",
   "scope": "full saved Blender scene",
   "steps_sha256": "44f5a062801da3c8c54a6bf1b21845d1d7b63cf0db864211d3cce083a932d494",

@@ -38,10 +38,10 @@ PC-553,Grip ring,PC-150,part,5,no,ochre,visible,designed 2026-12-25,door.md#piec
 PC-554,Grip collar,PC-150,part,1,no,ochre,visible,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
 PC-555,Lock washer,PC-150,hardware,1,no,dark steel,visible,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
 PC-556,Lever nut,PC-150,part,1,no,bright steel,visible,designed 2026-12-25,door.md#pieces,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
-PC-D12X25,12 x 25 dowel pin,hardware,hardware,26,no,dark steel,hidden when built,designed 2026-12-25,interfaces.md#shared-hardware,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
-PC-F8X16,M8 x 16 flush screw,hardware,bolt,12,no,dark steel,door open,designed 2026-12-25,interfaces.md#shared-hardware,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
-PC-F12X25,M12 x 25 flush screw,hardware,bolt,1,no,dark steel,hidden when built,designed 2026-12-25,interfaces.md#shared-hardware,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
-PC-H8X20,M8 x 20 screw,hardware,bolt,16,no,dark steel,visible,designed 2026-12-25,interfaces.md#shared-hardware,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-D12025,12 x 25 dowel pin,hardware,hardware,26,no,dark steel,hidden when built,designed 2026-12-25,interfaces.md#shared-hardware,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-F8016,M8 x 16 flush screw,hardware,bolt,12,no,dark steel,door open,designed 2026-12-25,interfaces.md#shared-hardware,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
+PC-F12025,M12 x 25 flush screw,hardware,bolt,1,no,dark steel,hidden when built,designed 2026-12-25,interfaces.md#shared-hardware,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg
+PC-H8020,M8 x 20 screw,hardware,bolt,16,no,dark steel,visible,designed 2026-12-25,interfaces.md#shared-hardware,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
 H-12040,M12 x 40 screw,hardware,bolt,6,no,dark steel,visible,designed 2026-12-25,interfaces.md#shared-hardware,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
 W-12,M12 washer,hardware,hardware,6,no,dark steel,visible,designed 2026-12-25,interfaces.md#shared-hardware,PC-150 door,door,-0.42 -1.12 0,0 0 -1,0..100 deg
 H-12050,M12 x 50 screw,hardware,bolt,2,no,dark steel,hidden when built,designed 2026-12-25,interfaces.md#shared-hardware,PC-150 lever,lever,0 -1.06 0,0 -1 0,0..112.5 deg

@@ -40,9 +40,9 @@ def apart():
     # row: title, scale, [(id, plane, fixed value)]: "f" looks along the axis at a depth, "s" is a cut on the piece's own line, "p" one across it
     rows = [("Lever, in the order it goes on", .62, [("PC-550", "s", 0), ("H-12050", "s", 0), ("PC-551", "s", 0), ("PC-552", "s", 0), ("PC-553", "s", 0), ("PC-554", "s", 0), ("PC-555", "f", 195), ("PC-556", "f", 210)]),
             ("Shaft and disc", .75, [("PC-530", "s", 0), ("PC-532", "s", 0), ("PC-531", "s", 0), ("PC-533", "f", 45), ("PC-534", "f", 52)]),
-            ("One latch, of eight", .85, [("PC-520", "s", 0), ("PC-521", "s", 0), ("PC-522", "s", 0), ("PC-523", "s", 0), ("PC-524", "f", 24), ("PC-D12X25", "f", 21), ("PC-525", "s", 0), ("PC-H8X20", "s", 0)]),
-            ("Snatch springs, under the front cover", .75, [("PC-540", "f", 10), ("PC-541", "f", 7), ("PC-F12X25", "s", 0), ("PC-542", "s", 0), ("PC-544", "s", 0), ("PC-543", "s", 0), ("PC-545", "f", -3)]),
-            ("One window, of eight", 1.1, [("PC-511", "f", 1), ("PC-512", "f", 10), ("PC-513", "f", 2), ("PC-F8X16", "s", 0)]),
+            ("One latch, of eight", .85, [("PC-520", "s", 0), ("PC-521", "s", 0), ("PC-522", "s", 0), ("PC-523", "s", 0), ("PC-524", "f", 24), ("PC-D12025", "f", 21), ("PC-525", "s", 0), ("PC-H8020", "s", 0)]),
+            ("Snatch springs, under the front cover", .75, [("PC-540", "f", 10), ("PC-541", "f", 7), ("PC-F12025", "s", 0), ("PC-542", "s", 0), ("PC-544", "s", 0), ("PC-543", "s", 0), ("PC-545", "f", -3)]),
+            ("One window, of eight", 1.1, [("PC-511", "f", 1), ("PC-512", "f", 10), ("PC-513", "f", 2), ("PC-F8016", "s", 0)]),
             ("One hinge, of two", 1.1, [("PC-507", "f", 60), ("PC-508", "f", 53), ("PC-509", "f", 60), ("PC-510", "s", -22), ("H-12040", "s", 0), ("W-12", "p", 348)]),
             ("Rim", .42, [("PC-502", "f", 50), ("PC-503", "f", 50), ("PC-504", "f", 58), ("PC-505", "f", 40), ("PC-506", "s", 0)]),
             ("Plate and rubbers", .28, [("PC-501", "f", 5), ("PC-514", "f", 5), ("PC-515", "f", 5)])]
@@ -51,7 +51,7 @@ def apart():
         cells = []
         for i, plane, at in items:
             b, f = P[i][4], P[i][5]
-            if i == "PC-D12X25": b, f = (-6, 6, -12.5, 12.5, 0, 0), lambda u, w, d: True
+            if i == "PC-D12025": b, f = (-6, 6, -12.5, 12.5, 0, 0), lambda u, w, d: True
             elif i == "PC-508": f = lambda u, w, d, g=f: g(u, w, 60)
             if plane == "s" and i == "PC-510": box, test = (b[0], b[1], b[4], b[5]), lambda p, q, f=f, at=at: f(p, at, q)
             elif plane == "s": box, test = (b[0], b[1], b[4], b[5]), lambda p, q, f=f: f(p, .01, q)
@@ -94,17 +94,17 @@ def together():
                 out.append(text(x, y, "<tspan font-weight=\"700\">%s</tspan> %s" % (i, n), 12, "end" if side == 0 else "start")); seen.append(i)
     # behind
     face = lambda u, v, p: (u, v, {"PC-551": 185, "PC-533": 45, "PC-555": 195, "PC-513": 1, "PC-511": 19, "PC-524": 30, "PC-520": 60}.get(p[0], (p[4][4]+p[4][5])/2))
-    vis = ("PC-501", "PC-502", "PC-503", "PC-504", "PC-505", "PC-507", "PC-511", "PC-520", "PC-522", "PC-523", "PC-524", "PC-533", "PC-550", "PC-551", "PC-552", "PC-553", "PC-554", "PC-556", "PC-H8X20", "PC-510")
+    vis = ("PC-501", "PC-502", "PC-503", "PC-504", "PC-505", "PC-507", "PC-511", "PC-520", "PC-522", "PC-523", "PC-524", "PC-533", "PC-550", "PC-551", "PC-552", "PC-553", "PC-554", "PC-556", "PC-H8020", "PC-510")
     panel("From behind, latched", 480, 500, .72, 2.2, (-450, 450, -420, 420), lambda u, v, p: face(u, v, p) if p[0] != "PC-511" or p[5](130, 0, 19) else (0, 0, -99), lambda x, y, d: (x, y), P0,
-          {"PC-502": (0, 0), "PC-501": (0, 0), "PC-H8X20": (0, 0)}, 160, 0, 200, 120, lambda p: p[0] in vis, lambda p: p[4][5]+(9 if p[0] == "PC-520" else 0))
+          {"PC-502": (0, 0), "PC-501": (0, 0), "PC-H8020": (0, 0)}, 160, 0, 200, 120, lambda p: p[0] in vis, lambda p: p[4][5]+(9 if p[0] == "PC-520" else 0))
     # along the lever and two latches
     c, n = math.cos(math.radians(-22.5)), math.sin(math.radians(-22.5))
     panel("Cut along the lever, latched. Front face below, lever above", 780, 1185, 1.32, 1, (-440, 420, -12, 222), lambda u, v, p: (u*c, u*n, v), lambda x, y, d: (x*c+y*n, d), P0,
           {**{i: (0, 0) for i in ("PC-520", "PC-521", "PC-522", "PC-523", "PC-524", "PC-525", "PC-514", "PC-515", "PC-532", "PC-550", "PC-555")},
-           **{i: (1, -1) for i in ("PC-556", "PC-552", "PC-553", "PC-554", "PC-551", "PC-534", "PC-533", "PC-531", "PC-530", "PC-F12X25", "PC-541", "PC-545")}}, 175, 1365, 900, 30)
+           **{i: (1, -1) for i in ("PC-556", "PC-552", "PC-553", "PC-554", "PC-551", "PC-534", "PC-533", "PC-531", "PC-530", "PC-F12025", "PC-541", "PC-545")}}, 175, 1365, 900, 30)
     # front works, lever up
     panel("Under the front cover, lever up", 1080, 330, 1.5, .8, (-108, 108, -108, 108), lambda u, v, p: (u, v, 8.2 if p[0] == "PC-540" else 4), lambda x, y, d: (x, y), UPP,
-          {"PC-540": (1, 0), "PC-542": (1, 0), "PC-543": (1, 0), "PC-544": (1, 0), "PC-D12X25": (1, 0)}, 0, 1275, 230, 45, lambda p: p[0] != "PC-515", lambda p: p[0] != "PC-540")
+          {"PC-540": (1, 0), "PC-542": (1, 0), "PC-543": (1, 0), "PC-544": (1, 0), "PC-D12025": (1, 0)}, 0, 1275, 230, 45, lambda p: p[0] != "PC-515", lambda p: p[0] != "PC-540")
     # window and rim
     c2 = math.sqrt(.5)
     panel("Cut through a window and a rim block", 890, 690, 1.5, .8, (100, 400, -12, 84), lambda u, v, p: (u*c2, u*c2, v), lambda x, y, d: ((x+y)*c2, d), P0,
@@ -115,7 +115,7 @@ def together():
     # hinge, bar
     panel("Hinge, cut at the screws", 640, 1620, 1.35, .9, (-450, -320, -135, 135), lambda u, v, p: (u, v, 57.5), lambda x, y, d: (x, y), P0, {"PC-504": (1, 0), "PC-507": (1, 0), "PC-508": (1, 0), "PC-509": (1, 0), "PC-510": (1, 0), "W-12": (1, -1), "H-12040": (1, 0)}, 0, 260, 1520, 34, lambda p: D.turn(*D.world(p, 380, 0), 180)[0] > 0 or True)
     panel("Grab bar", 240, 1620, 1.35, .9, (300, 400, -135, 135), lambda u, v, p: (u, v, 40), lambda x, y, d: (x, y), P0, {"PC-503": (1, 0), "PC-505": (1, 0)}, 0, 800, 1600, 34)
-    panel("Window screw", 780, 1590, 1.8, .7, (105, 155, -4, 22), lambda u, v, p: (u*c3, u*n3, v), lambda x, y, d: (x*c3+y*n3, d), P0, {"PC-F8X16": (1, 0)}, 0, 1085, 1575, 30)
+    panel("Window screw", 780, 1590, 1.8, .7, (105, 155, -4, 22), lambda u, v, p: (u*c3, u*n3, v), lambda x, y, d: (x*c3+y*n3, d), P0, {"PC-F8016": (1, 0)}, 0, 1085, 1575, 30)
     assert sorted(seen) == sorted(ROWS), (set(ROWS)-set(seen), [i for i in seen if seen.count(i) > 1])
     save("door-together.svg", 1720, 1830, out)
 if __name__ == "__main__": apart(); together()

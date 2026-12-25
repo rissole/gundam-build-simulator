@@ -6,10 +6,11 @@ const Mirror = preload("res://scripts/mirrored_sources.gd")
 ## Foot Bay end, each at least this wide; a family's aisles by its prefix. The
 ## legs' parts are also in the new halves of the deep aisles (F6b).
 const WIDTH = 2.85
-const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_torso","legs","leg_drives"],"CH":["limbs_torso"],"BP":["limbs_torso"],"SH":["head"],"PD":["head"],"HD":["head"]}
+const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_torso","legs","leg_drives"],"CH":["limbs_torso"],"BP":["limbs_torso"],"SH":["head"],"PD":["head"],"HD":["head"],"PC":["foot_2","core_works","core_shell"]}
 
-## What more than one of the foot, the hip and the legs has fetched.
-const SHARED = ["H-12030","H-12040","H-12050","H-24070","H-36140","W-12","W-24","W-36"]
+## What more than one of the foot, the hip, the legs and the power core has fetched,
+## and the core's other screws.
+const SHARED = ["H-12030","H-12040","H-12050","H-24070","H-36140","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","W-12","W-24","W-36"]
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
@@ -64,6 +65,7 @@ func setup() -> void:
 	game.journey = preload("res://scripts/stock_policy.gd").new(game)
 	# The foot's sources as the workshop loads them: FA-02 meshes in their part frames.
 	game.source.merge(preload("res://scripts/foot_sources.gd").load_sources(game.config.foot_glbs))
+	game.source.merge(preload("res://scripts/core_parts.gd").load_sources())
 	for item in game.model.items.values():
 		if item.location!="bin" or game.type_sources.has(item.kind):continue
 		game.type_sources[item.kind] = item.source_id
@@ -117,10 +119,10 @@ func stock() -> void:
 		var bay: Array = hall.end_bays.filter(func(c):return part.family in c.families)
 		var allowed: Array = ["hip_kit"] if kit.has(part.family) else sections_of(part.family)
 		var section: String = node.get_meta("section")
-		# Compact cabinets keep small hand parts in drawers too; elsewhere a
-		# drawer holds exactly the pocket parts.
+		# Compact cabinets and the hardware bank keep small hand parts in drawers
+		# too; elsewhere a drawer holds exactly the pocket parts.
 		var column: Dictionary = column_of(part.family)
-		var drawer: bool = part.carry_class=="pocket" or column.get("type","")=="c"
+		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m"] or part.family in SHARED
 		if bins.has(kind) or game.bins.get(kind)!=node or section not in allowed:errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind+" drawer")
 		if node.get_node("PartID").text!=part.family or node.find_children("*","Label3D",true,false).any(func(l):return l.text.ends_with("available")):errors.append(kind)
@@ -159,6 +161,8 @@ func stock() -> void:
 	var room: Dictionary = layout.workshop.orientation
 	var room_kinds: Array = game.type_sources.keys().filter(func(k):return game.model.definitions.parts[k].family.begins_with("OR-") or game.model.definitions.parts[k].family=="H-12025")
 	var hall_kinds: Array = game.type_sources.keys().filter(func(k):return k not in room_kinds)
+	# A coil's outer winding comes off the inner one's reel.
+	hall_kinds = hall_kinds.filter(func(k):return not hall.same_stock.has(game.model.definitions.parts[k].family))
 	expect(kit.size()>0 and bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location ("+str(kit.size())+" in the hip kit): missing "+str(hall_kinds.filter(func(k):return not bins.has(k))))
 	var racked: Array = ["or-110","or-120","h-12025"].filter(func(k):return game.bins.has(k) and game.bins[k].global_position.x<room.annex.x1 and game.bins[k].get_parent().get_parent().name=="OrientationRack")
 	expect(racked.size()==3 and room_kinds.all(func(k):return k in racked or k=="or-100"),"The orientation room's three stocked parts are in its own rack: "+str(racked))
@@ -168,7 +172,7 @@ func stock() -> void:
 ## shelved end to end on both sides and across the end wall, its own name over
 ## it, and its empty bays drawn as shelving with their decks or drawers.
 func deep_aisles() -> void:
-	expect(hall.deep.map(func(room):return room.aisle)==["foot_1","hip_1","limbs_torso"],"Aisles 1, 3 and 5 are deep")
+	expect(hall.deep.map(func(room):return room.aisle)==["foot_1","foot_2","hip_1","limbs_torso"],"Aisles 1, 2, 3 and 5 are deep")
 	for room in hall.deep:
 		var front: Dictionary = hall.sections.filter(func(a):return a.id==room.aisle).front()
 		var half: Dictionary = hall.sections.filter(func(a):return a.id!=room.aisle and is_equal_approx(a.x0,front.x0)).front()
@@ -190,7 +194,7 @@ func deep_aisles() -> void:
 	var boxes: Array = []
 	for key in game.storage.empty:boxes += game.storage.empty[key]
 	expect(game.storage.get_children().filter(func(n):return n is MultiMeshInstance3D).size()==game.storage.empty.size(),"The empty bays draw as one mesh an aisle and colour: %d"%game.storage.empty.size())
-	var parts := {"L":4,"X":4,"P":3,"s":5,"c":26,"d":8}
+	var parts := {"L":4,"X":4,"P":3,"t":3,"s":5,"c":26,"d":8}
 	for column in hall.columns.filter(func(c):return c.families.all(func(f):return f==null)):
 		var box := AABB(Vector3(column.x0,0,column.z0),Vector3(column.x1-column.x0,2.1,column.z1-column.z0)).grow(-.0005)
 		var drawn: int = boxes.filter(func(t):return box.has_point(t.origin)).size()

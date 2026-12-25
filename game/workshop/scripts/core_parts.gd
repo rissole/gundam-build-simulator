@@ -4,7 +4,7 @@ extends RefCounted
 ## with the kit's finishes, one Mesh resource for every copy, so the piece in the
 ## hand, on the bench and in the finished core is the same model.
 ## Frame: metres, origin on the core's axis, X the player's side on the rig, Y up,
-## -Z the core's nose. Where that frame stands in the hangar is `place`, still empty.
+## -Z the core's nose. Where that frame stands in the hangar is `place`.
 const PARTS = "res://assets/power-core/core-parts.json"
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
@@ -73,3 +73,10 @@ static func load_sources() -> Dictionary:
 	var out := {}
 	for uid in data().sources:out[uid] = {"mesh":mesh(uid),"transform":seat(uid),"family":data().sources[uid].family}
 	return out
+
+## The core's pieces as the workshop's sources, and what each kind's shelf shows.
+## A record or shelf something else already fills stays.
+static func add_stock(sources: Dictionary, shown: Dictionary) -> void:
+	sources.merge(load_sources())
+	for item in data().items:
+		if not shown.has(item.kind):shown[item.kind] = item.source_id

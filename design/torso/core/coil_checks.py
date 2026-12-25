@@ -30,7 +30,7 @@ INFO = {"PC-301": ("Core tube", "gunmetal", 2.7), "PC-302": ("Rear cheek", "dark
     "PC-306": ("Start bar", "copper", 8.96), "PC-307": ("Inner winding", "copper", (8*8.96+1.4)/9), "PC-308": ("Layer sleeve", "off-white", 1.3), "PC-309": ("Outer winding", "copper", (8*8.96+1.4)/9), "PC-310": ("Short terminal", "copper", 8.96),
     "PC-311": ("Long terminal", "copper", 8.96), "PC-312": ("Terminal cover", "dark board", 1.9), "PC-313": ("Coil strap", "dark steel", 7.85), "PC-314": ("Notch shoe", "black rubber", 1.2), "PC-315": ("Lead bar", "copper", 8.96),
     "PC-316": ("Lead jacket", "black rubber", 1.3), "PC-317": ("Lead base", "black rubber", 1.3), "PC-318": ("Lead pin", "copper", 8.96), "PC-319": ("Wedge rod", "bright steel", 7.85), "PC-320": ("Lock knob", "dark steel", 7.85),
-    "PC-321": ("Cap body", "black rubber", 1.6), "PC-322": ("Earth tongue", "copper", 8.3), "PC-F8X16": ("M8 x 16 flush screw", "dark steel", 7.85)}
+    "PC-321": ("Cap body", "black rubber", 1.6), "PC-322": ("Earth tongue", "copper", 8.3), "PC-F8016": ("M8 x 16 flush screw", "dark steel", 7.85)}
 OUT45 = (cs(45)[0], 0, cs(45)[1]); far = lambda a, d: (d*cs(a)[0], 0, d*cs(a)[1])
 
 def cheek(s):
@@ -61,7 +61,7 @@ def coil():
     put(5, "PC-309", [R(*OUT, y, y+PITCH) for y in ys]+[B(45, 246, 255.3, -16, 16, 45, 54), B(45, 256, 268, 30, 33, -58, -54)], TROUGH+[B(270, 284, 310, -17, 17, -27, 27, 320)]+[R(298, 301, -55, 55, a, 2.95) for a in STRAPS]+[rod(286, 25, -55, -49, 8), rod(286, 25, -55, -44, 4)], None)
     for y, tail, page in ((-S, [B(45, 276, 296, -32, -10, -54, -36)], 6), (S, [B(45, 276, 296, 18, 32, -45, 45), B(45, 276, 296, 8, 19, 26, 44)], 6)):
         put(page, "PC-310" if y < 0 else "PC-311", [D(276, 300, y, 45, 0, 16)]+tail, [D(278, 301, y, 45, 0, 13), R(300, 310, -60, 60)]+[rod(286, -25 if y < 0 else 25, -55, -37, 4)], far(45, 80))
-    put(6, "PC-F8X16", [rod(286, -25, -60, -55, 8), rod(286, -25, -55, -44, 4)], way=(0, -200, 0)); put(6, "PC-F8X16", [rod(286, 25, -54, -49, 8), rod(286, 25, -49, -38, 4)], way=(0, -200, 0))
+    put(6, "PC-F8016", [rod(286, -25, -60, -55, 8), rod(286, -25, -55, -44, 4)], way=(0, -200, 0)); put(6, "PC-F8016", [rod(286, 25, -54, -49, 8), rod(286, 25, -49, -38, 4)], way=(0, -200, 0))
     put(7, "PC-312", [B(45, 276, 300, -33.5, 33.5, -53.5, 53.5)], [D(270, 310, y, 45, 0, 16.3) for y in (-S, S)]+[B(45, 270, 296.3, -32.3, -8, -55, -35.7, 400), B(45, 270, 296.3, 13.8, 34, -55, 45.3, 400), B(45, 270, 296.3, 7, 20, 25.7, 45.3, 400), B(45, 270, 310, 13.8, 34, -55, -44.8, 400)], far(45, 80))
     put(8, "PC-314", [B(270, 284, 300, -17, 17, -27, 27)], [B(270, 288, 301, -13, 13, -22, 22, 320)], far(270, 60))
     for a in STRAPS: put(8, "PC-313", [R(298, 300, -60, 60, a, 2.87)]+[B(a, 284, 298.5, -15, 15, *sorted((s*58, s*60))) for s in (1, -1)]+[B(a, 284, 287, -15, 15, *sorted((s*55, s*58))) for s in (1, -1)], way=None)
@@ -101,7 +101,7 @@ kg = lambda p: volume(p)*1000*INFO[p["part"]][2]
 def say(ok, text): print("  %s  %s" % ("ok" if ok else "NO", text)); return ok
 def main():
     t0 = time.time(); C, L, E = coil(), lead(), cap(); n = qty(); pts = {id(p): skin(p, max(12, 2200//len(p["add"]))) for p in C+L+E}
-    print("pieces: %d a coil, %d a lead, %d the cap; %d in all, %d numbers of its own, %d screws" % (len(C), len(L), len(E), sum(n.values()), len(n)-1, n["PC-F8X16"]))
+    print("pieces: %d a coil, %d a lead, %d the cap; %d in all, %d numbers of its own, %d screws" % (len(C), len(L), len(E), sum(n.values()), len(n)-1, n["PC-F8016"]))
     print("winding"); a, b = (2*math.pi*(r0+r1)/2/1000*TURNS for r0, r1 in (IN, OUT))
     say(TURNS*PITCH == 108 and W == IN[1]-IN[0] == OUT[1]-OUT[0], "%d turns of %d+%d mm fill the 108 between the cheeks; tube 11, strip 45, sleeve 9, strip 45 fill r 190..300" % (TURNS, STRIP, TAPE))
     wind = [p for p in C if p["part"] in ("PC-307", "PC-309")]; share = sum(volume(p) for p in wind)*8/9/(math.pi*(.3**2-.19**2)*.12); say(.6 < share < .7, "copper %.0f%% of the coil's room (65 wanted); strip %.1f + %.1f m" % (100*share, a, b))
@@ -163,7 +163,7 @@ def rows():
     n = qty(); out = ["part_id,name,subassembly,category,qty,handed,finish,visibility,status,source,merge_group,motion_group,pivot,axis,travel".split(",")]
     seen = {"PC-301": 0, "PC-304": 0, "PC-305": 0, "PC-306": 0, "PC-308": 0}; q = (35+100)/1000; at = "%.4f %.4f %.4f" % (.336*cs(45)[0], q, .336*cs(45)[1])
     for t in INFO:
-        L = "PC-130" if t < "PC-315" else "PC-131" if t < "PC-318" else "PC-131+PC-321"; L = {"PC-321": "PC-321", "PC-322": "PC-321", "PC-F8X16": "PC-130"}.get(t, L); merge, motion = GROUPS.get(t, (L, "")); lock = motion.startswith("lock")
-        out.append([t, INFO[t][0], L, "bolt" if t == "PC-F8X16" else "part", n[t], "no", INFO[t][1], "covered" if t in seen or t in ("PC-315", "PC-317", "PC-F8X16") else "visible", "designed 2026-12-25", "coil.md", merge, motion, at if lock else "", "%.4f 0 %.4f" % cs(45) if lock else "", "0..-90 deg with 0..-0.003 m along it" if lock else ""])
+        L = "PC-130" if t < "PC-315" else "PC-131" if t < "PC-318" else "PC-131+PC-321"; L = {"PC-321": "PC-321", "PC-322": "PC-321", "PC-F8016": "PC-130"}.get(t, L); merge, motion = GROUPS.get(t, (L, "")); lock = motion.startswith("lock")
+        out.append([t, INFO[t][0], L, "bolt" if t == "PC-F8016" else "part", n[t], "no", INFO[t][1], "covered" if t in seen or t in ("PC-315", "PC-317", "PC-F8016") else "visible", "designed 2026-12-25", "coil.md", merge, motion, at if lock else "", "%.4f 0 %.4f" % cs(45) if lock else "", "0..-90 deg with 0..-0.003 m along it" if lock else ""])
     csv.writer(open(os.path.join(HERE, "rows-coil.csv"), "w", newline=""), lineterminator="\n").writerows(out); print("rows-coil.csv: %d rows, %d pieces" % (len(out)-1, sum(n.values())))
 if __name__ == "__main__": rows() if "--rows" in sys.argv else main()

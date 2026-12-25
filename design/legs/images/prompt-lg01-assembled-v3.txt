@@ -1,5 +1,5 @@
 Use case: precise-object-edit.
-EDIT TARGET: /Users/blakeyboy/gundam-build-simulator/design/legs/images/lg01-assembled-v2.jpg
+EDIT TARGET: ~/gundam-build-simulator/design/legs/images/lg01-assembled-v2.jpg
 Final targeted correction. Keep all text exactly unchanged, same layout, same off-white/gunmetal/ochre/bronze material rendering and frame. Preserve the corrected right-facing SIDE foot and kneecap, exposed dark hip ball/gap without hip guards, BACK pair of nozzles and off-white bridge, rear-side knee cylinders and open knee centre.
 Correct camera visibility: the ASSEMBLED view at far left looks at the FRONT and OUTER SIDE of the leg. The calf thruster mouths face backward AWAY from this camera. Completely remove the visible black circular apertures and bronze rings on the right edge of that ASSEMBLED calf. Instead show only two short gunmetal SIDE PROFILES behind the rear calf shroud, their apertures facing away and occluded. Do not move nozzles to front. Do not remove the two nozzles from the BACK or SIDE views.
 In SIDE view render each nozzle in true side profile, with only a slim bronze rim edge, no broad view into their dark mouths. Front is right and rear is left. Keep two.

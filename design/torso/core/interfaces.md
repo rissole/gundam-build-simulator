@@ -21,18 +21,18 @@ A piece must hold itself (press, thread, clip, bolt or its seat) before the work
 
 ## Shared hardware
 
-Socket heads, dark steel. The first four are the game's own screws and washer. **Nothing loose is smaller than M8, or, PC-F8X16 apart, under 20 mm at its longest.** Add a type only if none fits, in your own numbers, and say why.
+Socket heads, dark steel. The first four are the game's own screws and washer. **Nothing loose is smaller than M8, or, PC-F8016 apart, under 20 mm at its longest.** Add a type only if none fits, in your own numbers, and say why.
 
 | Id | Name | Size |
 | --- | --- | --- |
 | H-12030, H-12040, H-12050 | M12 × 30 / 40 / 50 screw | Head Ø18 × 12. H-12040 replaces PC-H12X40 |
 | W-12 | M12 washer | Ø24 × 2.5 |
-| PC-F12X25 | M12 × 25 flush screw | Head Ø24 × 7, countersunk 90° |
-| PC-H8X20 | M8 × 20 screw | Head Ø13 × 8 |
-| PC-F8X16 | M8 × 16 flush screw | Head Ø16 × 5, countersunk 90° |
-| PC-H16X30 | M16 × 30 low-head bolt | Head Ø24 × 9 |
-| PC-D12X25 | 12 × 25 dowel pin | Ø12, ends chamfered |
-| PC-H16-CAPTIVE | M16 captive dock bolt | Ø16 × 110, head Ø24 × 16; as in the game |
+| PC-F12025 | M12 × 25 flush screw | Head Ø24 × 7, countersunk 90° |
+| PC-H8020 | M8 × 20 screw | Head Ø13 × 8 |
+| PC-F8016 | M8 × 16 flush screw | Head Ø16 × 5, countersunk 90° |
+| PC-H16030 | M16 × 30 low-head bolt | Head Ø24 × 9 |
+| PC-D12025 | 12 × 25 dowel pin | Ø12, ends chamfered |
+| PC-H16 | M16 captive dock bolt | Ø16 × 110, head Ø24 × 16; as in the game |
 
 Same shape means same number, everywhere in the core. Parts with different numbers must look different.
 
