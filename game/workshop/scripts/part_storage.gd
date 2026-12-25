@@ -125,7 +125,7 @@ func _aisle(section: Dictionary) -> void:
 	var top: float = hall.header[1]
 	# Worn floor paint in the section's colour. In the hall it takes the floor's light, not
 	# the windows' on top; a deep half's floor is on the equipment's layer, and so is its line.
-	var strip: MeshInstance3D = game.box(self,Vector3(section.cx,.004,(section.z0+section.z1)/2),Vector3(hall.strip_width,.008,section.z1-section.z0),Hangar.floor_line(Color(section.colour).darkened(.28)))
+	var strip: MeshInstance3D = game.box(self,Vector3(section.cx,.004,(section.z0+section.z1)/2),Vector3(hall.strip_width,.008,section.z1-section.z0),Hangar.floor_line(Color(section.colour).darkened(.38)))
 	if not section.has("sign_z"):strip.layers = Hangar.Shell.LAYER
 	# The new half of an aisle nothing is planned for yet has no name.
 	if section.title==null:return
