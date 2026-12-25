@@ -56,6 +56,7 @@ func setup() -> void:
 	if not rotations.is_empty():
 		hall = hall.duplicate();hall.rotations = hall.rotations.merged(rotations)
 	for column in game.leg_content.get("hip_kit_columns",[]):_column(column)
+	_cart_base(game.leg_content.get("hip_kit_columns",[]))
 	for column in hall.end_bays:_column(column)
 	_hardware_bank(hall.fasteners)
 	# The orientation room's rack stands apart, so it can hide with the room.
@@ -130,8 +131,11 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 		"d":levels = hall.drawer_centres
 		"c":levels = COMPACT_CENTRES
 		"L","X":levels = hall.decks
-		"P":levels = [hall.decks[0]]
+		"P","T","t":levels = [hall.decks[0]]
 		"F":levels = [BAY_DECK]
+	if column.type=="m":
+		_small_cabinet(column,frame,width)
+		return
 	if column.families.all(func(family):return family==null):
 		_empty_bay(column,frame.transform,width,levels)
 		frame.free()
@@ -205,6 +209,21 @@ func _draw_empty() -> void:
 		node.set_meta("section",key[0])
 		add_child(node,true)
 
+## The hip cylinders' cart is one piece: a base under all its shelves.
+func _cart_base(columns: Array) -> void:
+	if columns.is_empty():return
+	var low := Vector3(INF,0,INF)
+	var high := Vector3(-INF,.14,-INF)
+	for column in columns:
+		low = low.min(Vector3(column.x0,0,column.z0))
+		high = high.max(Vector3(column.x1,.14,column.z1))
+	var body := StaticBody3D.new()
+	body.name = "KitCart"
+	body.collision_layer = PhysicsLayers.WORLD
+	add_child(body)
+	game.box(self,(low+high)/2,high-low,steel)
+	_collision(body,(low+high)/2,high-low)
+
 ## An open end bay: a plinth, and the rail on the shelving's end that its part
 ## stands against.
 func _bay(frame: Node3D, width: float) -> void:
@@ -248,13 +267,26 @@ func _hardware_bank(bank: Dictionary) -> void:
 			continue
 		for piece in _front(drawer):_still("fasteners",piece[2],frame.transform,Vector3(drawer.x,drawer.y,0)+piece[0],piece[1])
 
+## A cabinet of 21 small drawers over two wide ones, set edge to edge and taken by
+## their fronts, like the hardware bank's.
+func _small_cabinet(column: Dictionary, frame: Node3D, width: float) -> void:
+	for side in [-1,1]:game.box(frame,Vector3(side*(width-.018)/2,1.095,0),Vector3(.018,1.91,.6),steel)
+	game.box(frame,Vector3(0,1.095,-.015),Vector3(width-.036,1.9,.51),dark)
+	for i in hall.small_cabinet.size():
+		var drawer: Dictionary = hall.small_cabinet[i].duplicate()
+		drawer.family = column.families[i]
+		if drawer.family!=null:
+			_front_drawer(frame,drawer,column.section)
+			continue
+		for piece in _front(drawer):_still(column.section,piece[2],frame.transform,Vector3(drawer.x,drawer.y,0)+piece[0],piece[1])
+
 ## A bank drawer's front and the lip it is pulled by: [centre, size, finish].
 func _front(drawer: Dictionary) -> Array:
 	return [[Vector3(0,0,.27-FRONT/2),Vector3(drawer.w,drawer.h,FRONT),face],[Vector3(0,.012-drawer.h/2,.278),Vector3(drawer.w*.4,.008,.016),dark]]
 
-func _front_drawer(frame: Node3D, drawer: Dictionary) -> void:
+func _front_drawer(frame: Node3D, drawer: Dictionary, section: String = "fasteners") -> void:
 	var kind: String = by_family[drawer.family]
-	var bin := _new_bin(frame,kind,"fasteners",Vector3(drawer.x,drawer.y,0),true)
+	var bin := _new_bin(frame,kind,section,Vector3(drawer.x,drawer.y,0),true)
 	bin.set_meta("front",Vector2(drawer.w,drawer.h))
 	var front: Array = _front(drawer)
 	_collision(bin,front[0][0],front[0][1])
@@ -302,6 +334,11 @@ func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: f
 			bin.set_meta("stands",part.end.y)
 			_collision(bin,part.get_center(),part.size)
 			bin.get_child(-1).name = "Standing"
+		elif column_type in ["T","t"]:
+			bin.set_meta("stands",(prop.transform*prop.mesh.get_aabb()).end.y)
+			game.box(bin,Vector3(0,.015,.27),Vector3(size.x,.03,.02),steel) # Its toe stop.
+		var rail: Array = hall.get("rails",{}).get(family,[])
+		if not rail.is_empty():game.box(bin,Vector3(0,rail[0],rail[1]-.02),Vector3(size.x,.03,.03),steel).name = "LeanRail"
 	_label(bin,kind,family,width,drawer,colours[section],compact,.274 if drawer else BAY_DEPTH/2+.004 if column_type=="F" else .294)
 
 func _new_bin(parent: Node3D, kind: String, section: String, at: Vector3, drawer: bool) -> StaticBody3D:

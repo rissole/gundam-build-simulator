@@ -27,14 +27,14 @@ As on an autoclave: one shaft, one cam plate, a ring of bolts.
 | 503 | Grab-bar block | 1 | C-shaped, web r 325..345 | Two dowels, two flush screws |
 | 504 | Hinge block | 1 | As 502, two pockets, eased between them | Same |
 | 505 | Door grab bar | 1 | Ø28 bow, ochre | Two H-12040, W-12 from inside |
-| 506 | M12 × 40 flush screw | 10 | New: PC-F12X25 would leave 5 mm of thread past the plate | Plate to blocks |
+| 506 | M12 × 40 flush screw | 10 | New: PC-F12025 would leave 5 mm of thread past the plate | Plate to blocks |
 | 507 | Hinge barrel | 2 | Ø50 × 77 with a 45 thick strap; bright | Two H-12040, W-12 each, into the strap |
 | 508, 509 | Hinge pin; spring | 4; 2 | Ø16 × 32; Ø15 × 29 | Slide in the barrel |
 | 510 | Finger stud | 4 | M8, 42 long, Ø14 knob | Screws into its pin |
 | 511 | Window glass | 16 | 6 thick, stepped; amber. The same pane turned over does the back | Rubber lip |
-| 512, 513 | Window gasket; frame | 8; 8 | 14 thick; 3 thick | Press; one PC-F8X16 between two frames holds both |
+| 512, 513 | Window gasket; frame | 8; 8 | 14 thick; 3 thick | Press; one PC-F8016 between two frames holds both |
 | 514, 515 | Outer seal; heart rubber | 1; 1 | 22 × 13; 23 × 18 | Pressed into grooves |
-| 520 | Guide block | 8 | 44 × 64 × 46, 2 mm sunk | Two PC-H8X20 in low ears |
+| 520 | Guide block | 8 | 44 × 64 × 46, 2 mm sunk | Two PC-H8020 in low ears |
 | 521 | Guide bush | 8 | Ø30/24 × 44, bronze | Press |
 | 522 | Latch bolt | 8 | Ø24 rod, Ø36 head; its shoulder stops on the guide | Slides in the bush |
 | 523 | Return spring | 8 | Ø34, 2.5 wire, 51 N drawn, 112 N home | Between guide and tail |
@@ -44,15 +44,15 @@ As on an autoclave: one shaft, one cam plate, a ring of bolts.
 | 531 | Lever shaft | 1 | Ø70 collar, 210 long, two flats in front, M50 behind | Turns in the bush |
 | 532 | Long key | 1 | 16 × 12 × 150 | Disc and boss to shaft: they can't go on wrong |
 | 533, 534 | Slotted disc; retaining ring | 1; 1 | r 106 × 14, slots 10.5 wide; 3 thick | Key; ring in its groove |
-| 540, 541 | Snatch crank; shaft end cap | 1; 1 | Lozenge with two Ø10 pins; Ø34 × 8 | Two flats; PC-F12X25 holds the shaft in |
+| 540, 541 | Snatch crank; shaft end cap | 1; 1 | Lozenge with two Ø10 pins; Ø34 × 8 | Two flats; PC-F12025 holds the shaft in |
 | 542, 543, 544 | Strut rod; tube; spring | 2 each | 332 N at most | Rod slides in tube; eyes on crank pin and dowel |
-| 545 | Front cover | 1 | r 104, 8 thick, hollowed 4 | Two dowels' tops, four PC-F8X16 |
+| 545 | Front cover | 1 | r 104, 8 thick, hollowed 4 | Two dowels' tops, four PC-F8016 |
 | 550 | Lever boss | 1 | Ø150 × 146, dark | Key, nut |
 | 551 | Lever arm | 1 | Forged, tenon and peg; ochre | Tenon in the boss, two H-12050 from its front, out of sight |
 | 552, 553, 554 | Grip sleeve; ring; collar | 1; 5; 1 | Ochre | Slide on the peg; collar on an M30 thread |
 | 555, 556 | Lock washer; lever nut | 1; 1 | Tab washer; hex 76, 23 thick | Tongue in the key's slot; M50; tab bent up |
 
-Shared: PC-D12X25 26, PC-F8X16 12, PC-H8X20 16, H-12040 6, W-12 6, H-12050 2, PC-F12X25 1.
+Shared: PC-D12025 26, PC-F8016 12, PC-H8020 16, H-12040 6, W-12 6, H-12050 2, PC-F12025 1.
 
 ## The build
 

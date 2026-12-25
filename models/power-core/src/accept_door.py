@@ -88,10 +88,10 @@ def plain(t):
     for q in D.pieces(t):
         i, a, s, y, b = q[:5]
         if i in D.S: continue
-        if i == 'PC-D12X25': m = cyl(6, b[4], b[5]).translate(((b[0]+b[1])/2, 0, 0))
-        elif i == 'PC-F8X16': m = (cone(8, b[4], b[4]+4)+cyl(4, b[4]+1, b[5])).translate(((b[0]+b[1])/2, 0, 0))
-        elif i == 'PC-F12X25': m = cone(12, 0, 7)+cyl(6, 1, 25)
-        elif i == 'PC-H8X20': m = (cyl(6.5, 28, 36)+cyl(4, 8, 28)).translate((310, 0, 0))
+        if i == 'PC-D12025': m = cyl(6, b[4], b[5]).translate(((b[0]+b[1])/2, 0, 0))
+        elif i == 'PC-F8016': m = (cone(8, b[4], b[4]+4)+cyl(4, b[4]+1, b[5])).translate(((b[0]+b[1])/2, 0, 0))
+        elif i == 'PC-F12025': m = cone(12, 0, 7)+cyl(6, 1, 25)
+        elif i == 'PC-H8020': m = (cyl(6.5, 28, 36)+cyl(4, 8, 28)).translate((310, 0, 0))
         elif i == 'H-12050': m = (cyl(9, 116, 128)+cyl(6, 128, 178)).translate((57, 0, 0))
         else:                                              # along u: the hinge's and grab bar's screws and washers
             x0, dd = b[0], (b[4]+b[5])/2; head = x0+12

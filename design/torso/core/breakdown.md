@@ -51,7 +51,7 @@ the rest go by kind, a round at a time, with nothing fitted for the player. The 
 
 ## Shared hardware
 
-Screws, washers and pins that more than one sub-assembly uses; totals are in the CSV. The M12 screws and washer are the game's own. H-12040 replaces PC-H12X40. **PC-H16X30 ×11:** ring joints 4, ring rims 4, far panel 3 (from inside).
+Screws, washers and pins that more than one sub-assembly uses; totals are in the CSV. The M12 screws and washer are the game's own. H-12040 replaces PC-H12X40. **PC-H16030 ×11:** ring joints 4, ring rims 4, far panel 3 (from inside).
 Of H-12040, three hold the near panel and four the pads. The rest is inside the sub-assemblies.
 
 ## Mating sizes
