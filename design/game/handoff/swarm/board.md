@@ -15,7 +15,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [CH2](CH2.md) the chest from single pieces: frame, cockpit, seat, sticks, hatch and more | Build Sequence, with builders | designed: 20 sub-assemblies, 3,772 pieces, 843 part numbers, 476 pages, about 9.8 h. User, 2026-12-25: "Chest screens A". A fresh lead does power for intakes and hatch, bench stretches, the second review and the model runs | `b91ea538` | |
 | [BP1](BP1.md) heroic backpack | Look | user: "Backpack A", tall boosters; back vents dropped | `c8af872d` | |
 | [BP2](BP2.md) the tall boosters: fit, build, opening, controls | Build Sequence | done: no crossings, 59 states without a dead end; last fixes covered by BP3's review | `a49d194d` | |
-| [BP3](BP3.md) the boosters from single pieces: engines, hinge frame, beam, tops | Build Sequence, with builders | running on `swarm/BP1`; the user's boosters page waits for it | | |
+| [BP3](BP3.md) the boosters from single pieces: engines, hinge frame, beam, tops | Build Sequence, with builders | designed: 4,304 pieces, 663 part numbers, 351 pages. **User, 2026-12-25: "Boosters yes, core B"**: build approved, and the core stays in sight between the bells, so the two core covers go. Last fixes in review, then the covers come out | `b8542895` | |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | F5 where the rest of the parts go | Workshop | closed: the user rejected refilling. Counts reused by F6 | `d44b95c0` | |
 | [F6](F6.md) room for the whole robot from the start | Workshop | [design](F6-storage.md) on main: the hall goes 12.8 m deeper through its back wall. Slice 1 reviewed as sound; fixes to the later armour rows not rechecked: review them again with slices 3 and 4, on T1's and BP1's sizes | `d2c94b42` | |
@@ -23,7 +23,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
 | [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | on main (batch 6). Left: 0.25 m in `shoulder-and-upper-arm.md` 338, 694-695 and `workshop-reorganise-plan.md` 95 | `33871ddd` | |
-| [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 2 reviewed: machines accept with fixes (beds stand on the leg members' places), storage once more. Round 3 written ([W1c](W1c.md)), waits for BP3's lists | on `swarm/W1` | BP3 |
+| [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 2 reviewed: machines accept with fixes (beds stand on the leg members' places), storage once more. Round 3 ([W1c](W1c.md)) running | on `swarm/W1` | BP3 |
 | [W2](W2.md) aisle 3 deep, with a shared hardware bank | Workshop | slice 1 on main, stage check green (run 51703476785). `robot_workshop_test`, `pitch_build_test` and `pockets_workshop_test` were edited but not run | `6596f883` | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
@@ -130,7 +130,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## For the user
 
-**With the user:** the engine cradle and the deep aisles to play (checklist). Next pages: how the boosters are built (BP2), then the chest frame and cockpit builds (CH2).
+**With the user:** to play (checklist): knee brackets, fastener bank, engine cradle, deep aisles. Every torso design page is answered.
 **Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
 than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
 recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
