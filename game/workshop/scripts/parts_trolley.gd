@@ -25,6 +25,8 @@ const FIT := .005
 const BAR_Y := 1.02
 ## Metres the pusher stands behind the bar, and walks at (player_controller.gd).
 const STAND_OFF := .55
+## How far a brush against something may push them off that place.
+const ARM := .40
 const WALK := 2.8
 const RUN := 4.5
 const TURN := PI/2
@@ -63,6 +65,7 @@ var _errors: Dictionary = {}
 var _errors_at := -1
 var _voices: Dictionary = {}
 var _airborne := 0.0
+var _feet := Vector3.ZERO
 var _rolled := 0.0
 var _dirty := true
 var _settle := true
@@ -556,8 +559,30 @@ func _clear(from: Transform3D, to: Transform3D, ignored: Array[RID], stuck: floa
 			if not _floored(to*Vector3(x,0,z),0.0):return false
 	if grip==0:return true
 	var feet: Vector3 = game.player.global_position
-	var next: Vector3 = to*(from.affine_inverse()*feet)
-	return _floored(next,feet.y) and not game.player.test_move(game.player.global_transform.translated(Vector3.UP*.02),next-feet)
+	_feet = _slide(to*(from.affine_inverse()*feet)-feet)
+	# Never closer to the bar or further off the place than that, but a pusher who
+	# already is may always go the better way.
+	var was := _strain(from,feet)
+	var now := _strain(to,_feet)
+	if (now.x > 0.0 and now.x > was.x+.0005) or (now.y > ARM and now.y > was.y+.0005):return false
+	return _floored(_feet,feet.y)
+
+## How far inside the bar's elbow room feet are, and how far off the place behind it.
+func _strain(pose: Transform3D, feet: Vector3) -> Vector2:
+	var stood: Vector3 = pose.affine_inverse()*feet
+	return Vector2(HALF.x+.30-stood.x*grip,Vector2(stood.x-grip*(HALF.x+STAND_OFF),stood.z-DECK_Z).length())
+
+## Where a step takes the pusher, slid along what they brush against.
+func _slide(step: Vector3) -> Vector3:
+	var hit := KinematicCollision3D.new()
+	var at: Transform3D = game.player.global_transform.translated(Vector3.UP*.02)
+	var feet: Vector3 = game.player.global_position
+	if not game.player.test_move(at,step,hit):return feet+step
+	var there: Vector3 = hit.get_travel()
+	var rest: Vector3 = hit.get_remainder().slide(hit.get_normal())
+	there.y = 0;rest.y = 0
+	if game.player.test_move(at.translated(there),rest,hit):rest = hit.get_travel()*Vector3(1,0,1)
+	return feet+there+rest
 
 ## Flat floor at `level` under a point: no pit, step or ramp.
 func _floored(at: Vector3, level: float) -> bool:
@@ -598,7 +623,7 @@ func _depth(pose: Transform3D, ignored: Array[RID]) -> float:
 func _move(from: Transform3D, to: Transform3D, yaw: float) -> void:
 	_stand(to)
 	if grip==0:return
-	game.player.global_position = to*(from.affine_inverse()*game.player.global_position)
+	game.player.global_position = _feet
 	game.player.rotate_y(yaw)
 	_place_player()
 
@@ -615,8 +640,10 @@ func _step_in(delta: float) -> void:
 	var feet: Vector3 = game.player.global_position
 	var place := to_global(Vector3(grip*(HALF.x+STAND_OFF),0,DECK_Z));place.y = feet.y
 	var step := (place-feet).limit_length(WALK*delta)
-	if step.length() < .002 or game.player.test_move(game.player.global_transform.translated(Vector3.UP*.02),step):return
-	game.player.global_position += step
+	if step.length() < .002:return
+	var next := _slide(step)
+	if next.distance_to(place) > feet.distance_to(place):return
+	game.player.global_position = next
 	_place_player()
 
 func _say(sound: String, volume: float) -> void:

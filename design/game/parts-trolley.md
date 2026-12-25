@@ -15,13 +15,13 @@ steps, trips before = hand pieces ([measured](#measured)). The trolley takes the
 | --- | --- | --- |
 | Top deck | Large and tall parts | 1.20 × 0.60, up to 0.95 high |
 | Lower deck | Flat and heavy parts, reached between the decks | 1.20 × 0.60, up to 0.52 high |
-| Side rack, on the back | Four long parts, 1.2 to 3.0 m | two arms with four notches |
+| Side rack, on the back | Up to four long parts, 1.2 to 3.0 m, 1.06 m of height between them | two arms under each, pinned where it lies |
 
 Small parts stay in the ten pockets. **Twenty small drawers** under the top deck would save about 10 of 32 tours but only 3 minutes, and they hide the
 lower deck from a standing player. They wait until the user has played it, unless the core's 28 small kinds a module make them worth it.
 
 - **Load a part:** carry it from its shelf. Aim at a deck: its ghost lies where you point, turns green where it fits,
-  click sets it down. The same kind stacks. Long parts go to the rack's next notch.
+  click sets it down. The same kind stacks. Long parts go to the rack's lowest free place.
 - **Take:** E on a part puts it in your hands. Click places and E takes, as everywhere.
 - **Push** (a new control, hold E): take the bar at either end. **W pushes, S pulls, A and D steer, and the mouse only looks,** so you can
   search the shelves while you walk. You go with it. It gets going and stops with weight, at your walking pace, and Shift goes faster. Let

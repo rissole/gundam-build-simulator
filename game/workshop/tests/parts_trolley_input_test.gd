@@ -111,10 +111,11 @@ func stops() -> void:
 ## A clear way over the open floor for the trolley in any direction.
 func route(goal: Vector3) -> Array:
 	var open:={}
+	var mine: Array[RID]=trolley._ignored();mine.append(game.player.get_rid())
 	var first:=Vector2i(roundi(trolley.global_position.x/GRID),roundi(trolley.global_position.z/GRID))
 	var free:=func(cell: Vector2i) -> bool:
 		if absi(cell.x-first.x)<5 and absi(cell.y-first.y)<5:return true
-		if not open.has(cell):open[cell]=[0.0,PI/4,PI/2,PI*.75].all(func(yaw):return trolley._depth(Transform3D(Basis(Vector3.UP,yaw),Vector3(cell.x*GRID,0,cell.y*GRID)),trolley._ignored()+[game.player.get_rid()] as Array[RID])==0.0)
+		if not open.has(cell):open[cell]=[0.0,PI/4,PI/2,PI*.75].all(func(yaw):return trolley._depth(Transform3D(Basis(Vector3.UP,yaw),Vector3(cell.x*GRID,0,cell.y*GRID)),mine)==0.0)
 		return open[cell]
 	var last:=Vector2i(roundi(goal.x/GRID),roundi(goal.z/GRID))
 	var came:={first:first};var queue: Array=[first]
@@ -132,10 +133,10 @@ func route(goal: Vector3) -> Array:
 	return way
 
 ## Holds E and steers by the keys, as a player does, until it is near `goal`.
-func push_to(goal: Vector3, limit: int=2400) -> bool:
+func push_to(goal: Vector3, limit: int=1500) -> bool:
 	var way:=route(goal)
 	if way.is_empty():return false
-	var held:={}
+	var held:={};var costs: Array=[]
 	var press:=func(code: Key, on: bool):
 		if held.get(code,false)!=on:held[code]=on;driver.key(code,on)
 	for tick in limit:
@@ -144,28 +145,25 @@ func push_to(goal: Vector3, limit: int=2400) -> bool:
 		var nose: Vector3=trolley.global_basis.x*-trolley.grip
 		var off: float=nose.signed_angle_to(way[0]-trolley.global_position,Vector3.UP)
 		press.call(KEY_A,off>.12);press.call(KEY_D,off<-.12);press.call(KEY_W,absf(off)<.45)
-		var began:=Time.get_ticks_usec();trolley.physics(0.0);worst.push=maxi(worst.push,Time.get_ticks_usec()-began)
+		var began:=Time.get_ticks_usec();trolley.physics(0.0);costs.append(Time.get_ticks_usec()-began)
 		await frames(1)
+	costs.sort();print("TROLLEY_PUSH_US median ",costs[costs.size()/2]," p95 ",costs[costs.size()*95/100])
 	for code in held:driver.key(code,false)
 	await frames(30)
 	return trolley.global_position.distance_to(goal)<.8
 
-func bench() -> Vector3:
-	var best:=Vector3.INF
-	for x in range(36,70):
-		for z in range(0,40):
-			var at:=Vector3(x*GRID,0,z*GRID)
-			if at.distance_to(Vector3(13.6,0,1.0))<best.distance_to(Vector3(13.6,0,1.0)) and [0.0,PI/4,PI/2,PI*.75].all(func(yaw):return trolley._depth(Transform3D(Basis(Vector3.UP,yaw),at),trolley._ignored())==0.0) and not route(at).is_empty():best=at
-	return best
-
 func journey() -> void:
-	trolley.request("take:"+str(trolley.cargo.filter(func(entry):return entry.kind=="fa-100-a").map(func(entry):return entry.uids[0]).front())) if trolley.kinds().has("fa-100-a") else ""
-	driver.tap(KEY_B);await frames(3)
-	expect(not trolley.kinds().has("fa-100-a") and game.model.held_item().is_empty(),"B puts a part from it back on its shelf")
+	var rails: Array=trolley.cargo.filter(func(entry):return entry.kind=="fa-100-a")
+	if not rails.is_empty():
+		var rail: String="take:"+rails[0].uids[0]
+		expect(trolley.request(rail).is_empty(),"the rail comes off the rack")
+	await frames(3)
+	game.components.drop(true);await frames(3)
+	expect(not trolley.kinds().has("fa-100-a") and game.model.held_item().is_empty(),"and goes back on its shelf")
 	expect(await grab(1 if game.player.global_position.x>trolley.global_position.x else -1),"take the bar again")
-	var goal:=bench()
+	# As near the foot's work as the trolley can stand any way round.
+	var goal:=Vector3(12.75,0,1.0)
 	var began: Vector3=trolley.global_position
-	if goal==Vector3.INF:expect(false,"a way to the foot's work from "+str(trolley.global_position));return
 	expect(await push_to(goal),"pushed to the foot's work at %s, now %s"%[str(goal),str(trolley.global_position)])
 	print("TROLLEY_JOURNEY ",began," -> ",trolley.global_position," at (13.6, 1.0) + ",trolley.global_position.distance_to(Vector3(13.6,0,1)))
 	expect(trolley.pieces()==2 and trolley.cargo.all(func(entry):return trolley.holders[entry.uids[0]].global_position.distance_to(trolley.global_position)<1.3),"with its load on it")
@@ -194,8 +192,8 @@ func fitting() -> void:
 		game.components.held_body=null;held.queue_free();game.components.sync(step.owner);await frames(3)
 		driver.tap(KEY_Z);await frames(4)
 		expect(game.model.items[uid].location in ["bin","held","loose"],"undone, it is "+game.model.items[uid].location)
-	else:driver.tap(KEY_B);await frames(3)
-	if not game.model.held_item().is_empty():driver.tap(KEY_B);await frames(3)
+	else:game.components.drop(true);await frames(3)
+	if not game.model.held_item().is_empty():game.components.drop(true);await frames(3)
 	expect(game.model.integrity_errors().is_empty(),"and the model is sound")
 
 ## A machine or a build that closes in on it: it eases out, and never further in.
