@@ -15,7 +15,7 @@ func run() -> void:
 	expect(trolley.HALF.x*2<=1.6,"it stands inside its painted outline")
 	packing()
 	await refusals()
-	lamps()
+	await lamps()
 	await saves()
 	Save.delete(PATH)
 	finish()
@@ -99,6 +99,19 @@ func refusals() -> void:
 		var room: Array=trolley.room_for(flat);trolley.cargo.append({"at":room[0],"cell":room[1],"kind":flat,"uids":["x%d"%filled]});filled+=1
 	expect(why.call(flat,"low",middle)=="Take a part off the parts trolley first.","full: "+why.call(flat,"low",middle))
 	trolley.cargo=[];trolley._sync()
+	# Full but for its own pile: it goes on that, wherever the deck is pointed at.
+	var pile: Array=stocked.filter(func(kind):return trolley.stack_limit(kind,"top")>1)
+	expect(not pile.is_empty(),"some kinds lie on each other")
+	if not pile.is_empty():
+		trolley.cargo.append({"at":"top","cell":[0,0],"kind":pile[0],"uids":["p"]})
+		var other: String=stocked.filter(func(kind):return kind!=pile[0] and not trolley.is_long(kind) and not trolley.attitude(kind,"top").is_empty() and trolley.stack_limit(kind,"top")==1)[0]
+		for x in trolley.CELLS.x:for z in trolley.CELLS.y:
+			for kind in [other,pile[0]]:
+				if trolley._open("top",Vector2i(x,z),trolley.attitude(kind,"top").cells):trolley.cargo.append({"at":"top","cell":[x,z],"kind":kind,"uids":range(trolley.stack_limit(kind,"top")).map(func(i):return "f%d"%i)})
+		trolley.revision+=1
+		var far: Dictionary=trolley._place(pile[0],"top",Vector3(.55,.86,trolley.DECK_Z+.25))
+		expect(far.at=="top" and far.cell==[0,0] and why.call(pile[0],"top",Vector3(.55,.86,trolley.DECK_Z+.25)).is_empty(),"on a full deck it goes on its own pile: %s %s"%[far,why.call(pile[0],"top",Vector3(.55,.86,trolley.DECK_Z+.25))])
+	trolley.cargo=[];trolley._sync()
 	var long: Array=stocked.filter(func(kind):return trolley.is_long(kind) and not trolley.attitude(kind,"rack").is_empty())
 	for i in 4:trolley.cargo.append({"at":"rack","cell":[i*12,0],"kind":long[0],"uids":["x%d"%i]})
 	expect(why.call(long[0],"rack",middle)=="Take a long part off the parts trolley first.","the rack is full: "+why.call(long[0],"rack",middle))
@@ -127,7 +140,9 @@ func lamps() -> void:
 	var kind: String=hand[0]
 	for i in need[kind]:expect(put(kind),"load one "+kind)
 	expect(not lights.needed().has(kind),"a kind with enough on the trolley goes out")
-	expect(trolley.manual_sources(kind).is_empty() and game.manual_placement_guidance._part_sources(kind).is_empty(),"in the hall the manual asks for it nowhere")
+	await frames(3)
+	expect(trolley.supplies(kind) and trolley.manual_sources(kind).is_empty() and game.manual_placement_guidance._part_sources(kind).is_empty(),"in the hall the manual asks for it nowhere")
+	await cues()
 	var tours:=0
 	while tours<60:
 		var left: Dictionary=lights.needed()
@@ -147,6 +162,21 @@ func lamps() -> void:
 	for i in 5:lights.refresh();worst=maxi(worst,lights.last_usec)
 	print("TROLLEY_LIGHTS_US empty ",worst)
 	expect(not trolley.lamps[0].visible and lights.shelves.multimesh.visible_instance_count>0,"empty, the lamps are back and green is out")
+
+## A loaded kind always leaves the manual somewhere to point: its shelf while more of it
+## are wanted, the trolley once its lamps are out of sight.
+func cues() -> void:
+	var sources:=func(kind: String) -> Array:return game.manual_placement_guidance._part_sources(kind)
+	var kind: String=game.model.definitions.parts.keys().filter(func(each):return game.model.definitions.parts[each].carry_class=="hand" and uids(each).size()>1 and not trolley.room_for(each).is_empty() and not trolley.carries_kind(each))[0]
+	expect(put(kind),"one %s of several"%kind)
+	await frames(3)
+	trolley.lights.lit[kind]=1
+	expect(sources.call(kind).any(func(source):return source.has("bin")),"more of it wanted: its shelf, though one is loaded")
+	trolley.lights.lit.erase(kind)
+	trolley.lights.visible=false
+	expect(sources.call(kind).size()==1 and sources.call(kind)[0].has("trolley"),"far down the hall, past the lamps: the trolley")
+	trolley.lights.visible=true
+	expect(trolley.in_hall(Vector3(8.15,0,-.58)) and trolley.in_hall(Vector3(-10,0,-6)) and not trolley.in_hall(Vector3(20,0,-1)),"the floor by the benches is no part of the hall")
 
 func saves() -> void:
 	expect(put(uids_kind(0)) and put(uids_kind(1)),"two parts on it")

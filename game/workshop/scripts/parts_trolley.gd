@@ -395,18 +395,21 @@ func _place(kind: String, deck: String, point: Vector3) -> Dictionary:
 	if lies.is_empty():return {"at":deck,"cell":[-1,-1]}
 	var cell := Vector2i(roundi((point.x+CELLS.x*CELL/2)/CELL-lies.cells.x/2.0),roundi((point.z-DECK_Z+CELLS.y*CELL/2)/CELL-lies.cells.y/2.0))
 	cell = cell.clamp(Vector2i.ZERO,CELLS-lies.cells)
-	var key := "%s/%s/%s/%d"%[kind,deck,cell,revision]
+	var pointed := Vector2i(floori((point.x+CELLS.x*CELL/2)/CELL),floori((point.z-DECK_Z+CELLS.y*CELL/2)/CELL))
+	var key := "%s/%s/%s/%s/%d"%[kind,deck,cell,pointed,revision]
 	if key==_spot_key and not _errors.get("spot",{}).is_empty():return _errors.spot
 	_spot_key = key
-	# On its own kind, while the pile has room; else the nearest free place.
-	var pointed := Vector2i(floori((point.x+CELLS.x*CELL/2)/CELL),floori((point.z-DECK_Z+CELLS.y*CELL/2)/CELL))
+	# On its own kind's pile where that is pointed at; else the nearest free place, or on
+	# a full deck any pile of it with room.
 	var limit := stack_limit(kind,deck)
 	var result := {"at":deck,"cell":[cell.x,cell.y]}
-	var piled := cargo.filter(func(entry):return entry.at==deck and entry.kind==kind and entry.uids.size() < limit and Rect2i(Vector2i(entry.cell[0],entry.cell[1]),lies.cells).has_point(pointed))
-	if not piled.is_empty():result.cell = piled[0].cell
+	var piles := cargo.filter(func(entry):return entry.at==deck and entry.kind==kind and entry.uids.size() < limit)
+	var under := piles.filter(func(entry):return Rect2i(Vector2i(entry.cell[0],entry.cell[1]),lies.cells).has_point(pointed))
+	if not under.is_empty():result.cell = under[0].cell
 	elif not _open(deck,cell,lies.cells):
 		var near: Variant = _nearest_open(deck,cell,lies.cells)
 		if near != null:result.cell = [near.x,near.y]
+		elif not piles.is_empty():result.cell = piles[0].cell
 	_errors.spot = result
 	return result
 
@@ -699,15 +702,21 @@ func set_ready_lamp(on: bool) -> void:
 # ------------------------------------------------------------ manual and saves
 
 ## The parts hall and the trolley's own place before it.
-static func in_hall(at: Vector3) -> bool:return at.z < .3
+static func in_hall(at: Vector3) -> bool:return at.x < 12.5 and at.z < .3
 
 func carries_kind(kind: String) -> bool:return cargo.any(func(entry):return entry.kind==kind)
 
-## Where the manual sends the player for a kind that is on the trolley: nowhere
-## while both are still in the hall, else to the piece on the trolley.
+func _loading() -> bool:return in_hall(global_position) and in_hall(game.player.global_position)
+
+## Whether the manual asks the trolley for a kind, not its shelf: it carries one, and
+## the player isn't still in the hall with more of them to load.
+func supplies(kind: String) -> bool:return carries_kind(kind) and not (_loading() and lights.lit.has(kind))
+
+## Where the manual sends the player for a kind the trolley supplies: nowhere while the
+## white lamps lead them round the hall, else to the piece on the trolley.
 func manual_sources(kind: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if in_hall(global_position) and in_hall(game.player.global_position):return result
+	if _loading() and lights.visible:return result
 	for entry in cargo:
 		if entry.kind!=kind or not holders.has(entry.uids.back()):continue
 		result.append({"trolley":entry.uids.back(),"node":holders[entry.uids.back()],"point":to_global(_box_of(entry).get_center())})

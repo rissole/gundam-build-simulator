@@ -1,8 +1,8 @@
 extends "res://tests/kit/rig_input_section.gd"
 ## A parked parts trolley in a machine's way, each machine worked by the player's own
 ## keys: the foot rig driving to the leg rig, the mobile platform, the work lift coming
-## down, and the crane's platform and its console. Each stops short of it, names it, and
-## goes on once it is pushed clear. The trolley is stood in the way; the leg cart's case
+## down, and the crane's platform and its console; the hip rig's drawer by its own sweep
+## only. Each stops short of it, names it, and goes on once it is pushed clear. The trolley is stood in the way; the leg cart's case
 ## is parts_trolley_cart_test.
 const Trolley:=preload("res://scripts/parts_trolley.gd")
 const CLEAR:="Move the parts trolley clear."

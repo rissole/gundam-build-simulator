@@ -381,7 +381,7 @@ func _carry(kind: String) -> String:
 func _part_sources(kind: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var trolley = game.equipment.get_equipment("parts_trolley") if game.get("equipment") != null else null
-	if trolley != null and trolley.carries_kind(kind):return trolley.manual_sources(kind)
+	if trolley != null and trolley.supplies(kind):return trolley.manual_sources(kind)
 	var bin = game.bins.get(kind)
 	if not _keep_stock or not _stocked.has(kind):_stocked[kind] = game.model.count_at(kind,"bin")>0
 	if bin is Node3D and bin.is_visible_in_tree() and _stocked[kind]:

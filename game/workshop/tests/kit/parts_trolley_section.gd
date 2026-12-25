@@ -33,6 +33,7 @@ func grab(end: int) -> bool:
 	await driver.stage_aim("behind the push bar",trolley.to_global(Vector3(end*.62,trolley.BAR_Y,trolley.DECK_Z)),beside(end*1.45,trolley.DECK_Z),6)
 	expect(aimed("push:"+str(end)),"the bar is aimed at: "+str(game.target.get("action","")))
 	driver.key(KEY_E);await frames(20)
+	expect(trolley.grip==end,"E takes the bar")
 	return trolley.grip==end
 
 func let_go() -> void:

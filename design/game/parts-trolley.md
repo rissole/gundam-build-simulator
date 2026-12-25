@@ -48,8 +48,8 @@ lower deck from a standing player. They wait until the user has played it, unles
 - The lamp on both push bars turns green when every light is out: you can go.
 - **Not only the current page or sub-assembly:** the foot's sub-assemblies are small (22 in 83 pages), and one tour for each gives 25 tours
   instead of 10. Lighting pages ahead until the trolley is full makes the load the limit.
-- The manual's page doesn't change. In the hall its gold glow and cone never ask for a part that is already on the trolley; once you are out of
-  the hall they point at the trolley for it.
+- The manual's page doesn't change. Its gold glow and cone point at a kind's shelf while more of it are wanted, though some are loaded. Once
+  enough are loaded they show nothing while the white lamps are on in the hall, and the piece on the trolley anywhere else.
 
 **When things go wrong**
 
@@ -61,6 +61,12 @@ lower deck from a standing player. They wait until the user has played it, unles
 | In the way of a crane or machine | It is solid: the machine stops short and says "Move the parts trolley clear.", then goes on when it is. Tried with the foot rig, leg cart, mobile platform, hip rig drawer, crane, crane console and work lift |
 | Pushed against something | It stops and so do you. It never pushes parts, people or machines |
 | Part too big | The ghost stays amber; carry it by hand (10 of 368) |
+
+**Costs** on the development Mac: a push 0.14 ms a tick and 0.19 ms fully blocked, aiming 0.05 ms, a lamp recompute 0.5 to 2.2 ms against a
+2 ms aim (it runs only when the build or the page changes; the high end was with other jobs running).
+
+**Not tried:** the crane carrying a load onto it (its empty platform stops), the hip rig's drawer by the player's own bar (its sweep stops), the
+transfer table moving under it, the gantry fronts, backpack hinge, arm and core rigs, the player's own loose parts in its way, the web build.
 
 **Finished sub-assemblies** are carried by hand as today: one trip each, and carrying it over is the reward. A place for one on the
 top deck comes later, if players ask for it.

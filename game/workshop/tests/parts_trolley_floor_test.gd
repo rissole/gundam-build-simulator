@@ -16,6 +16,8 @@ func run() -> void:
 	await corners()
 	await reach()
 	await menu_save()
+	await let_go_in_load()
+	print("TROLLEY_BLOCKED_US ",dearest)
 	finish()
 
 func stand(at: Vector3, yaw: float) -> void:
@@ -44,12 +46,16 @@ func run_into(what: String, least: float) -> void:
 		quickest=maxf(quickest,absf(trolley.speed))
 		if wrong.is_empty():wrong=sound()
 		still=still+1 if trolley.global_position.distance_to(was)<.0005 else 0
+		if still in [20,25,30]:
+			# The dearest tick: blocked, it tries every way round.
+			var began:=Time.get_ticks_usec();trolley.speed=-trolley.RUN;trolley._roll(1.0/60);dearest=maxi(dearest,Time.get_ticks_usec()-began)
 		if tick>30 and still>30:break
 	expect(wrong.is_empty() and still>30 and trolley.global_position.distance_to(from)>least,"run into %s, it stops at %s after %.1f m, up to %.1f m/s: %s"%[what,str(trolley.global_position),trolley.global_position.distance_to(from),quickest,wrong])
 	fastest=maxf(fastest,quickest)
 	await let_go()
 
 var fastest:=0.0
+var dearest:=0
 
 func running() -> void:
 	# Pushed from its +x end, it goes toward its own -x.
@@ -74,7 +80,25 @@ func levels() -> void:
 				if trolley._depth(at,trolley._ignored())>0.0:continue
 				open+=1
 				if not [Vector3(.62,0,.42),Vector3(-.62,0,.42),Vector3(.62,0,-.42),Vector3(-.62,0,-.42)].all(func(caster):return trolley._floored(at*caster,0.0)):sunk+=1
-	expect(sunk==0,"over the foot rig's pit the plate carries it wherever it has room (%d places)"%open)
+	expect(open>0 and sunk==0,"over the foot rig's pit the plate carries it wherever it has room (%d places)"%open)
+
+## Let go while pushed off their place, into a long load: they come free of it on the
+## floor and walk away.
+func let_go_in_load() -> void:
+	expect(trolley.request("store:rack:%d:0"%trolley.free_hole(LOAD[0][0])).is_empty() and not game.model.hands_occupied(),"the rail back on the rack")
+	await stand(Vector3(6.0,0,-.5),PI/2)
+	expect(trolley._solids.rack.shape.size.x>1.9 and not trolley._solids.rack.disabled,"a long part on the rack: %s"%str(trolley._solids.rack.shape.size))
+	for end in [1,-1]:
+		if not await grab(end):continue
+		var reach: float=trolley._solids.rack.position.x*end+trolley._solids.rack.shape.size.x/2
+		game.player.global_position=trolley.to_global(Vector3(end*minf(reach-.1,1.2),.02,trolley.DECK_Z+trolley.ARM))
+		driver.key(KEY_E,false)
+		await frames(40)
+		var stood: Vector3=game.player.global_position
+		var person:=AABB(Vector3(-.2,.1,-.2),Vector3(.4,1.5,.4))
+		expect(trolley.grip==0 and absf(stood.y)<.06 and trolley._overlap(person,Transform3D(Basis.IDENTITY,stood),PhysicsLayers.ALL,[game.player.get_rid()] as Array[RID])==null,"let go inside the load, they stand clear of it at %s"%str(trolley.to_local(stood)))
+		driver.key(KEY_S,true);await frames(40);driver.key(KEY_S,false);await frames(5)
+		expect(game.player.global_position.distance_to(stood)>.5 and absf(game.player.global_position.y)<.06,"and walk away: %.2f m"%game.player.global_position.distance_to(stood))
 
 func corners() -> void:
 	var dice:=RandomNumberGenerator.new();dice.seed=25
