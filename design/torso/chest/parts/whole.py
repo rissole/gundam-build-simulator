@@ -84,7 +84,7 @@ def walk(sub):
     return len(seen), bad
 def bolting(g, on):
     """Does the page end with the wrench? By its control's words or by the tool of its last screws and nuts."""
-    last = [p.tool for p in on if p.pn[:2] in ("H-", "N-")][-1:]
+    last = [p.tool for p in on if p.pn[:2] in ("H-", "C-", "N-")][-1:]
     return bool(re.search(r"(bolts?|nuts?|wrench|torque.*|bolts?,.*|nuts?,.*|bolts from below)$", g.control)) or bool(last and "wrench" in last[0] and re.search("screw|bolt", g.control) and "hand" not in g.control)
 def outside(S, done, me, share=1):
     """What page or step `me` waits for in other sub-assemblies and hasn't got. A pair may go one unit at a time: the first shoulder socket needs only what the first needs."""
@@ -94,6 +94,35 @@ def outside(S, done, me, share=1):
         else:
             n, g = w.split("."); k = next(p for p in S[n].pages if p.id == g); ok = done[n, g] >= times(n, S[n], k)
         if not ok: bad.append(f"{me} comes before {w}")
+    return bad
+LIFTED = 6                                                     # that many pieces in a row by crane or by hoist, no more; then something else
+def lifts(S):
+    """How the heavy pieces come, in the default order: the longest runs of crane or hoist without a break by the other, the trolley or ten minutes of lighter work."""
+    runs, now, light = [], [None, 0, ""], 0
+    for o in ORDER:
+        if o[0] not in S: now = [None, 0, ""]; continue
+        s = S[o[0]]; ids = [g.id for g in s.pages]; a, b = o[1].split(".."); n = o[2] if len(o) > 2 else None
+        for g in s.pages[ids.index(a):ids.index(b)+1]:
+            u = n or times(o[0], s, g)
+            for p in s.on(g):
+                if p.carry in ("crane", "hoist", "trolley"):
+                    if p.carry != now[0] or light > 600: now = [p.carry, 0, f"{o[0]}.{g.id}"]; runs.append(now)
+                    now[1] += round(u*len(p.placed)*p.share); light = 0
+                else: light += u*kit.seconds(p)
+    c = collections.Counter(); [c.update({w: k}) for w, k, _ in runs]; print("\nHeavy pieces: "+", ".join(f"{k} by {w}" for w, k in c.most_common())+"; longest runs: "+", ".join(f"{k} by {w} from {at}" for w, k, at in sorted(runs, key=lambda r: -r[1])[:6]))
+    return [f"{k} pieces in a row by {w} from {at}, over {LIFTED}" for w, k, at in runs if w != "trolley" and k > LIFTED]
+def weigh(S):
+    """Nothing over 60 kg is lifted by hand, nothing over 125 kg or too big stands on the trolley, nothing over 400 kg hangs on the hoist."""
+    bad, seen = [], set()
+    for n, s in S.items():
+        for p in s.pieces:
+            k = kit.short(p.pn); box = math.prod(p.size)*kit.density(p)
+            if k in seen or box < kit.BY_HAND: continue
+            seen.add(k); m = kit.kg(p)
+            if m > kit.BY_HAND and p.carry in ("pocket", "hand", "two-hand"): bad.append(f"{k} {p.name} weighs {m:.0f} kg and is carried by hand")
+            elif p.carry == "trolley" and (m > kit.ON_TROLLEY or not kit.on_trolley(p.size)): bad.append(f"{k} {p.name}, {m:.0f} kg, {' × '.join(f'{v:.2f}' for v in p.size)}, is too much for the trolley")
+            elif p.carry == "hoist" and m > kit.ON_HOIST: bad.append(f"{k} {p.name} weighs {m:.0f} kg, too much for the hoist")
+            elif p.carry in ("trolley", "hoist") and m < kit.BY_HAND-8: bad.append(f"{k} {p.name} weighs only {m:.0f} kg and needs no {p.carry}")
     return bad
 def in_order(S):
     """The default order as rows, with what is wrong with it: a page before one it waits for, a page left out or done too often, the lift in the wrong place, neighbours with the same control."""
@@ -105,15 +134,16 @@ def in_order(S):
         for i in range(ids.index(a), ids.index(b)+1):
             g = s.pages[i]; all_ = times(o[0], s, g); u = n or all_; done[o[0], g.id] += u; on = s.on(g)
             bad += [f"{o[0]}: page {g.id} comes before {w}" for w in s.waits(i) if done[o[0], w] < min(done[o[0], g.id], times(o[0], s, s.pages[ids.index(w)]))]
+            some = lambda p, d=done[o[0], g.id], u=u: math.ceil(d*p.share-1e-9)-math.ceil((d-u)*p.share-1e-9)      # one cable to two panels comes with the first of them
             bad += outside(S, done, f"{o[0]}.{g.id}", min(done[o[0], g.id], all_)/all_)
             if g.where in ("lift up", "lift down") and (g.where == "lift up") != bool(up): bad.append(f"{o[0]}: page {g.id} needs the {g.where}")
             if o[0] == "base" and g.id == "down": up = False
-            rows.append((s.title, g.id, g.title, g.control, g.where, u*sum(len(p.placed) for p in on), u*round(6+g.extra+sum(map(kit.seconds, on))))); kinds.append(g.kind); ends.append(bolting(g, on))
+            rows.append((s.title, g.id, g.title, g.control, g.where, sum(some(p)*len(p.placed) for p in on), round(u*(6+g.extra)+sum(some(p)*kit.seconds(p) for p in on)))); kinds.append(g.kind); ends.append(bolting(g, on))
     bad += [f"{n}: page {g.id} is in the order {done[n, g.id]} times, not {times(n, s, g)}" for n, s in S.items() for g in s.pages if done[n, g.id] != times(n, s, g)]
     bad += [f"neighbouring pages with the same control ({a[3]}): {a[0]} {a[1]} and {b[0]} {b[1]}" for a, b in zip(rows, rows[1:]) if a[3].split(",")[0] == b[3].split(",")[0]]
     runs, now = [], [0, None]                                  # small work: anything at the bench, a stand or the track, until a carry, a test, a lift or a first movement
     for r, k in zip(rows, kinds):
-        if k != "build" or "crane" in r[3] or r[0] == "The chest" or r[4].startswith("lift"): runs.append((now[0], now[1], f"{r[0]} {r[1] or r[2]}")); now = [0, None]; continue
+        if k != "build" or "crane" in r[3] or "hoist" in r[3] or r[0] == "The chest" or r[4].startswith("lift"): runs.append((now[0], now[1], f"{r[0]} {r[1] or r[2]}")); now = [0, None]; continue
         now = [now[0]+r[6], now[1] or f"{r[0]} {r[1]}"]
     print("\nLongest small work without a carry, test, lift or first movement: "+"; ".join(f"{t/60:.0f} min from {a} to {b}" for t, a, b in sorted(runs, key=lambda x: -x[0])[:8]))
     place, now = [], [0, None]                                 # and the longest time at one place
@@ -230,11 +260,11 @@ def pins(S):
 THIN = {"H-06025@block", "H-06025@upper", "H-06025@bar", "H-06025@panbar", "H-10035@leg"}      # seat screws that thread into a tube's wall or right through a bar: looked at one by one, the tip hangs free
 def tips(S):
     """Every screw needs material round its tip, in whatever sub-assembly that is."""
-    every = sorted([q for s in S.values() for p in s.pieces if p.pn[:2] not in ("H-", "L-", "W-") for q in p.placed], key=lambda q: q.lo[0]); bad = []
+    every = sorted([q for s in S.values() for p in s.pieces if p.pn[:2] not in ("H-", "C-", "L-", "W-") for q in p.placed], key=lambda q: q.lo[0]); bad = []
     for n, s in S.items():
         for p in s.pieces:
             rods = sorted((a.rod for a in p.add if hasattr(a, "rod")), key=lambda t: t[3])
-            if p.pn[:2] not in ("H-", "L-") or not rods or p.pn in THIN: continue
+            if p.pn[:2] not in ("H-", "C-", "L-") or not rods or p.pn in THIN: continue
             o, d, m, rad = rods[0]; ends = [tuple(o[i]+t*d[i] for i in range(3)) for t in (0, m)]; head = [sum(c)/2 for c in zip(rods[-1][0], [rods[-1][0][i]+rods[-1][2]*rods[-1][1][i] for i in range(3)])]
             tip, back = sorted(ends, key=lambda e: -math.dist(e, head)); u = [(b-a)/m for a, b in zip(tip, back)]; e, f = kit._basis(u)[1:]
             for q in p.placed:
@@ -265,7 +295,7 @@ def main():
     names = collections.defaultdict(set); [names[kit.short(p.pn)].add(p.name) for s in S.values() for p in s.pieces]
     bad += [f"{k} has several names: {', '.join(sorted(v))}" for k, v in names.items() if len(v) > 1]
     if ORDER:
-        rows, bad_, kinds = in_order(S); bad += bad_; page_tables(order=blocks(S))
+        rows, bad_, kinds = in_order(S); bad += bad_+lifts(S); n = sum(r[5] for r in rows); bad += [f"whole.csv counts {n} pieces, the sub-assemblies {tot['pieces']}"]*(n != tot["pieces"]); page_tables(order=blocks(S))
         with open(os.path.join(HERE, "whole.csv"), "w", newline="", encoding="utf-8") as f: w = csv.writer(f, lineterminator="\n"); w.writerow(("sub_assembly", "page", "title", "control", "where", "pieces", "seconds")); w.writerows(rows)
         print(f"\nIn the default order: {len(rows)} pages and steps, {sum(r[6] for r in rows)/3600:.1f} hours before walking")
         c = collections.Counter(r[3].split(",")[0].split(":")[0] for r in rows); print("Controls: "+", ".join(f"{k} {v}" for k, v in c.most_common()))
@@ -278,6 +308,7 @@ def main():
         import shapes
         pairs, twins = shapes.look(S); bad += [f"{k} {name} is {what}" for k, name, what, _ in pairs]+[f"{a} {x} and {b} {y} are the same shape" for a, x, b, y in twins]; print(f"\nOne number, one shape: {len(pairs)} numbers with two shapes or a wrong side, {len(twins)} shapes with two numbers")
         import joints
+        w = weigh(S); bad += w; print(f"\nWeights: {len(w)} wrong")
         bad += joints.holes(S); bad += [f"sockets, turning: {b}" for b in importlib.import_module("sockets").more()]
         own_ = sum(map(alone, S), [])
         bad += own_; print(f"\nEach sub-assembly by itself: {len(S)} checked, {len(own_)} wrong"); t = supports(S)+tips(S)+clips(S)+pins(S); bad += t; print(f"\nSupports, plugs, screw tips, clips and pins: {len(t)} wrong"); h = fit(S); print(f"\nAgainst each other: {len(h)} overlaps nobody planned")

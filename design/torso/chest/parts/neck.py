@@ -12,7 +12,7 @@ P = []
 def add(*a, **k): P.append(Piece(*a, **k)); return P[-1]
 def screw(tag, page, pts, d, dia, n, job, mirror="", way=True, apart=.15, head=None):
     m = dia/1000; p = pts[0]
-    return add(f"H-{dia:02d}{n:03d}@{tag}", f"M{dia} × {n} screw", page, [rod(p, neg(d), m, m*.75, m=12), rod(p, d, n/1000, m/2, m=12)], job, f"M{dia} thread", "its thread, turned in by hand", way=[tuple(-(n/1000+.02)*v for v in d)] if way else [],
+    return add(f"{kit.screwno(dia, n)}@{tag}", f"M{dia} × {n} screw", page, [rod(p, neg(d), m, m*.75, m=12), rod(p, d, n/1000, m/2, m=12)], job, f"M{dia} thread", "its thread, turned in by hand", way=[tuple(-(n/1000+.02)*v for v in d)] if way else [],
                at=[tuple(a-b for a, b in zip(q, p)) for q in pts], mirror=mirror, tool="torque wrench", mat="yellow", carry="pocket", apart=apart if isinstance(apart, tuple) else tuple(-apart*v for v in d))
 
 # ---- the nest of webs that holds the spoke ----

@@ -31,7 +31,7 @@ def bolt(where, page, pts, d, dia, n, job, wash=False, corners=False, mirror="x"
     for i, p in enumerate(pts if corners else pts[:1]):
         k = dict(corners=True) if corners else dict(at=[tuple(a-b for a, b in zip(q, p)) for q in pts], mirror=mirror); tag = f"@{where}{i+1 if corners else ''}"
         if wash: add(f"W-{dia}{tag}", f"M{dia} washer", page, washer(p, d, dia), "spreads the head's load", "clamped under the screw", "the screw, threaded through it", way=w, mat="steel", carry="pocket", apart=tuple(v*.8 for v in out), **k)
-        add(f"H-{dia}{n:03d}{tag}", f"M{dia} × {n} screw", page, screw(p, d, dia, n/1000, wash), job, f"M{dia} thread", holds, way=w, tool="torque wrench", mat="yellow", carry="pocket", apart=out, **k)
+        add(f"{kit.screwno(dia, n)}{tag}", f"M{dia} × {n} screw", page, screw(p, d, dia, n/1000, wash), job, f"M{dia} thread", holds, way=w, tool="torque wrench", mat="yellow", carry="pocket", apart=out, **k)
 
 # ---- front tie, along its own line from the lower bolt to the upper one ----
 U = (-.51/2.4927, 0, 2.44/2.4927); T = lambda t: (1.15+t*U[0], 1.085, 12.60+t*U[2]); TOP = 2.4927
@@ -226,7 +226,7 @@ fixed.append(box(-.56, .56, -1.10, .72, 12.45, 12.47))
 R = (lambda n: [p for p in P if p.pn == n][0])
 for p in P:                                            # holes for the shoulder sockets' two locating pins, driven in from behind
     if p.pn in ("CH-222", "CH-227"): p.cut += [bore((1.615, -1.10, z), Y, .30, 40) for z in (14.34, 14.46)]
-kit.ways(P, {**{k: [tuple(.2*a for a in U)] for k in ("N-36", "CH-283", "CH-284", "CH-282")}, 'H-16050@rib': [(0, -0.1, 0)], 'H-12100@pad': [(0, 0, -0.15)], 'H-12040@lug': [(0, 0, -0.08)], 'CH-252': [(0, 0, -0.1)], 'H-16120@riser': [(0, 0, -0.15)]})
+kit.ways(P, {**{k: [tuple(.2*a for a in U)] for k in ("N-36", "CH-283", "CH-284", "CH-282")}, 'H-16050@rib': [(0, -0.1, 0)], 'H-12100@pad': [(0, 0, -0.15)], 'C-12040@lug': [(0, 0, -0.08)], 'CH-252': [(0, 0, -0.1)], 'H-16120@riser': [(0, 0, -0.15)]})
 SUB = Sub("skeleton", "Skeleton", (201, 299), (-1.72, 1.72, -1.48, 1.14, 12.44, 15.44), PAGES, P, fixed=fixed, view=(215, 22),
     moves=[("Beam lands", mine("beam"), lambda t: (0, 0, .5*(1-t)), later("land")), ("Bands on", mine("bands"), lambda t: (0, 0, .4*(1-t)), later("bandpins") | set(mine("bandpins"))), ("Rail on", mine("railbuild"), lambda t: (0, 0, .4*(1-t)), later("railland") | set(mine("railland")))])
 

@@ -6,10 +6,10 @@ Shapes, sizes, holes and places are exact in `parts/NAME.py`, with pictures besi
 <!-- sorted: written by parts/model_runs.py -->
 | Kind | Part numbers | How |
 | --- | --- | --- |
-| Plain hardware | 142 | One script from the number itself: screws, washers, nuts, pins, rings, seals, bearings |
+| Plain hardware | 145 | One script from the number itself: screws, washers, nuts, pins, rings, seals, bearings |
 | Made by script | 554 | 6 scripts, below, from the kit's own solids |
 | Astra | 279 | 18 runs, below |
-| **All** | **975** | |
+| **All** | **978** | |
 <!-- /sorted -->
 
 ## Astra runs, in the order the player meets them
@@ -36,7 +36,7 @@ One `.blend` each. These are castings, armour, padding, grips and mechanisms the
 | 15 | `chest_hatch` | Hatch armour, both handles, catch, hinge arm | 15 | 881-A, 881-B, 881-C, 881-D, 884, 888-R, 892-A, 892-B, 892-C, 893-A, 893-B, 893-C, 895-A, 895-B, 896 |
 | 16 | `chest_top_backs` | Roof, collar, right back plate's skins, hook arm (left skins by script) | 15 | 929, 930-R, 931-R, 932-A, 932-B, 933-A, 933-D, 938, 939-R, 940-R, 941-R, 943, 992-R, 993-R, 994-R |
 | 17 | `chest_belly` | Belly, panel and cover skins; catch, spring drum, hooks | 15 | 951-A, 951-B, 951-C, 964-R, 970-B, 971-R, 972, 973-A, 973-D, 973-E, 974-A, 977-A, 977-G, 978-A, 978-B |
-| 18 | `chest_core_frame` | Core frame round the core's door: ivory skins, gunmetal plates, window rims, clamp bar, hanger, cover key (left skins by script) | 15 | 321, 323-R, 325..327, 330, 333, 334, 335-R, 338, 343-R, 344, 345-R, 346, 347 |
+| 18 | `chest_core_frame` | Core frame round the core's door: ivory skins, gunmetal plates, window rims, clamp bar, hanger, cover key (left skins and plates by script) | 15 | 321, 323-R, 325..327, 330, 333, 334, 335-R, 338, 343-R, 344, 345-R, 346, 347 |
 <!-- /runs -->
 
 - **Not all at once:** runs 1 to 5 carry the first playable stretch, from the empty lift to First light.

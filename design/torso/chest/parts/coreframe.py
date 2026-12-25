@@ -186,7 +186,7 @@ PAGES = [
  Page("k2", "Sill corners", "lay on, wrench", B_, "Screw the ivory corners onto the corner covers first.", "The sill's raised ends"),
  Page("k3", "Lower windows", "screw together by hand", B_, "Screw a rim into each corner cover first.", "The same rim and nut as above"),
  Page("k4", "Cover key", "press, tap", B_, "Fit the keys in both corner covers first.", "Push, turn, let go: it springs back", extra=10),
- Page("m1", "Corner covers", "hook on, push, quarter turn", "waist", "Hook on both corner covers first.", "One hand: three hooks in, drop, push the key, turn", waits=["l6", "k4"], kind="move", extra=30)]
+ Page("m1", "Corner covers", "hook on, push, quarter turn", "waist", "Hook on both corner covers first.", "Both hands, in the window and on the ivory corner: three hooks in, drop, and it hangs by itself. Then one hand on the key: push, turn", waits=["l6", "k4"], kind="move", extra=30)]
 fits = [("CH-341", "CH-327", "the buffer is squeezed a little")]
 SUB = Sub("coreframe", "Core frame", (321, 349), (-1.61, 1.61, -1.40, -.57, 11.26, 12.66), PAGES, P, fits=fits, view=(150, 14))
 
@@ -220,12 +220,7 @@ def edge_points(qs, step=.02):
                 n = max(1, math.ceil(max(math.dist(a, b), math.dist(a, c), math.dist(b, c))/step))
                 out += [(q, tuple(a[k]+(b[k]-a[k])*i/n+(c[k]-a[k])*j/n for k in range(3))) for i in range(n+1) for j in range(n+1-i)]
     return out
-KG = lambda p: next((d for w, d in (("aluminium", 2700), ("rubber", 1200), ("bronze", 8800)) if w in p.made), 7850)
-def kg(p):
-    """From its volume, on a 160-line grid; screws exactly enough."""
-    q = p.placed[0]; n = [max(4, min(160, math.ceil((h-l)/.0025))) for l, h in zip(q.lo, q.hi)]; d = [(h-l)/k for l, h, k in zip(q.lo, q.hi, n)]
-    while n[0]*n[1]*n[2] > 90000: i = max(range(3), key=lambda k: n[k]); n[i] = max(4, n[i]//2); d[i] = (q.hi[i]-q.lo[i])/n[i]
-    c = sum(q.depth((q.lo[0]+(i+.5)*d[0], q.lo[1]+(j+.5)*d[1], q.lo[2]+(k+.5)*d[2])) > 0 for i in range(n[0]) for j in range(n[1]) for k in range(n[2])); return c*d[0]*d[1]*d[2]*KG(p)
+kg = kit.kg
 def tests():
     bad = []; every = [q for p in P for q in p.placed]; low_ = [*UNIT][:-1]; big = [q for n in low_ for q in of(n)+later(n)]; cover = of("corner covers"); near = ("base", "dock", "skeleton")
     W0 = walls_of(*near); mine = lambda *n: [("this frame", q) for k in n for q in of(k)+later(k)]
@@ -287,6 +282,13 @@ def tests():
     lift = [q for q in of("frame") if q.key.startswith("CH-323")]; bad += say("Hooks hold: pulled back 5 mm they meet the frame", all(any(kit.meet(q, b, (0, -.005, 0)) for b in lift) for q in cover if q.key == "CH-344"), all(any(kit.meet(q, b, (0, -.005, 0)) for b in lift) for q in cover if q.key == "CH-344"))
     hold = [q for q in of("side plates") if q.key == "CH-338"]; post = [q for q in of("posts") if q.key == "CH-342"]
     for n, o in (("back", (0, -.012, 0)), ("down", (0, 0, -.012)), ("sideways", (.012, 0, 0))): v = all(any(kit.meet(h, b, o) for b in post) for h in hold); bad += say(f"Hanger stops the side plate going {n}", v, v)
+    # both hands and the key from the rear rope: the game reaches 2.35 m from the eye; a real arm 0.70 from a shoulder 0.25 under it, once you have pulled yourself in
+    grips = {"window rim": (.745, -1.131, 11.715), "ivory corner": (.930, -1.142, 11.562), "key": (LOCK[0], -1.147, LOCK[1])}; other_ = [q for q in big if q.key != "CH-341"]; shut = core_
+    for s in (1, -1):
+        eye = (s*.60, -2.0, 11.90)
+        for n, g in grips.items():
+            g = (s*g[0], *g[1:]); d = math.dist(eye, g); ray = [tuple(a+(b-a)*k/200 for a, b in zip(eye, g)) for k in range(196)]; hid = sorted({q.key for p in ray for q in other_+shut if q.depth(p) > 0}); sh = math.sqrt(max(0, .70**2-(eye[0]-g[0])**2-(eye[2]-.25-g[2])**2)); pull = max(0, g[1]-sh-eye[1])
+            bad += say(f"Corner cover, {'right' if s > 0 else 'left'}: {n} from the rear rope, from the eye (m), in sight, pull yourself in by (m)", (round(d, 2), hid or "clear", round(pull, 2)), d < 2.35 and not hid and pull < .35 and sh > 0)
     # no yellow of the kerb from behind
     kerb = [q for p in base.SUB.pieces if p.pn == "CH-135" for q in p.placed]; seen = {}; screen = [q for q in every if q.hi[2] > 11.9]
     for ex in (-2.0, -1.2, -.6, 0, .6, 1.2, 2.0):

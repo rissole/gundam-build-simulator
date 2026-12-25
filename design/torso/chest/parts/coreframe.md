@@ -51,7 +51,7 @@
 | Sill corners | Bench | lay on, wrench | 2 rubbers, 2 ivory corners, 6 screws | |
 | Lower windows | Bench | screw together by hand | 2 rims, 2 ring nuts | |
 | Cover key | Bench | press, tap | Guide, spring, key, cross pin a cover | Push, turn, let go: it springs back |
-| **Corner covers** | Rear rope, on the waist | hook on, push, quarter turn | 2 covers, after the waist bolts | The opening is whole |
+| **Corner covers** | Rear rope, on the waist | hook on with both hands, push, quarter turn | 2 covers, after the waist bolts | The opening is whole |
 
 Stand and bench work can be done at any time before it is needed. The two sides are the same work, so both go on one page.
 
@@ -67,6 +67,7 @@ Stand and bench work can be done at any time before it is needed. The two sides 
 | The backpack's real pieces at rest | Beam 885 mm, arms 784, gears 694, power line 158, brow 80 (to a side plate), spine 70 (its foot, to a side plate) |
 | Round gauge Ø0.84, back plates from 0.75 above, side covers | Clear |
 | Corner cover's way | In 85 mm nearer the core and 20 mm high, past the door; out under the side plate; in; down |
+| Both hands and the key from the rear rope, eye Y−2.0, Z11.9 | Window rim, ivory corner and key 0.90 to 0.98 m from the eye, in plain sight, both sides; the game reaches 2.35. A real arm (0.70) needs you to pull yourself in 0.19 to 0.25 m, about 3 kg of pull on an 8 m rope, and you still hang 0.35 clear of side plates and door |
 | Yellow kerb | Its rear face can't be seen from behind or from any rear rope, eye Z10.9 to 12.6. Its top still shows from above |
 
 **Weights,** from the volumes, aluminium plates and armour, steel clamps, hangers and sill bar:
@@ -94,13 +95,13 @@ The depth adds 24 kg. The whole chest is about 38 t by its parts' volumes, so th
 
 - **Workshop:** a stand for two plates of 1.2 × 1.3 m, a crane hook for a side plate. No new tool.
 - **Modelling:** right and left frame plates and covers are mirror images (CH-323-R and -L, CH-343-R and -L). Hook lips and sill wedges are tapered so they pull tight; drawn straight here. The key has two positions, back 22 mm and home.
-- **In the game:** the two hook rods of a clamp turn a quarter; key: push, quarter turn. The cover is carried in one hand.
+- **In the game:** the two hook rods of a clamp turn a quarter; key: push, quarter turn. The cover comes in both hands.
 - **Backpack:** nothing here stands behind Y−1.40; the brow and port caps stay the backpack's.
 
 ## Not proven
 
 - Whether a hand feels its way to the long hook's nut and the sill's wedge; both are in plain sight, hand room wasn't measured.
-- Hanging on the rope and holding an 11 kg cover with one hand; the way in is checked, the player's reach isn't.
+- That 11 kg is comfortable at arm's length on a rope. Both hands hold it, only for the second until its hooks drop; then it hangs by itself.
 - Friction and strength of the clamps, spring forces, the grip of the rubber buffer.
 - The boosters: measured at rest only, box to box. `booster_checks.py` swings them past the back plates, not past this frame.
 - Colours and shadow gaps in the finished models' light.

@@ -29,7 +29,7 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 
 ## Rules for everyone
 
-- **Hardware numbers are shared:** `H-ddlll` cap screw (H-12040 is M12 × 40), `L-ddlll` the same with a low head, where a full one has no room, `W-dd` washer, `N-dd` nut, `D-ddlll` dowel or pin, `R-dd` spring ring for a shaft or bore, `OR-ddd` round seal, `P-ddlll` split pin, `G-01` grease nipple.
+- **Hardware numbers are shared:** `H-ddlll` cap screw with a socket head (H-10040 is M10 × 40), `C-ddlll` the same where the rest of the robot has that H- number for a **hex bolt** (H-12030, H-12040, H-12050: here C-12030, C-12040, C-12050; `kit.screwno` picks the letter and `kit.check` refuses the wrong one), `L-ddlll` the same with a low head, where a full one has no room, `W-dd` washer, `N-dd` nut, `D-ddlll` dowel or pin, `R-dd` spring ring for a shaft or bore, `OR-ddd` round seal, `P-ddlll` split pin, `G-01` grease nipple.
   Use these thread sizes only: M6, M8, M10, M12, M16, M20, M24, M36. The same screw used in two places is one number: write `H-10025@hinge` for the second place.
   Their sizes are tables in `kit.py`, and the check refuses one drawn differently.
 - **The game's rule for a number:** letters, digits, at most one letter behind them: `CH-774-A` or `CH-110-R`, never `CH-851-A-R` or `CH-779-1`. A right and left pair needs a number of its own. The check refuses the rest.
@@ -40,6 +40,19 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 - **Controls:** name what the hands do. Neighbouring pages differ, the kit checks it. Tools the player has: hands, torque wrench, mallet. A new tool needs a reason; so does a fixture. No levers.
 - **No gate that can't be obeyed.** Each page waits for what it names, and its `tell` line says what to do: "Fit the drive wheels first." Verb first, name the thing, no "it", no jargon the player hasn't seen, no axis words.
 - **What the player sees matters:** covers go on last, moving parts move by hand once before they close.
+
+## How the heavy parts come
+
+Over 60 kg nobody lifts a part by hand. `HEAVY` in [kit.py](kit.py) names the way for each number, the parts lists follow it, and `whole.py fit` weighs every part and refuses a wrong way, or more than six in a row by crane or by hoist.
+
+| Way | Up to | Parts (CH-) | You |
+| --- | --- | --- | --- |
+| **Parts trolley** | 125 kg, and it has to fit: deck 1.20 × 0.60 with 0.95 above it, flat or on edge, or the side rack, 3.0 × 1.0 × 0.45 | 104, 105, 106, 129, 133, 134, 135, 136, 137, 138, 153, 203, 212, 214, 233, 236, 243, 244, 261, 272, 281, 282, 351, 352, 361, 364, 365, 802, 803, 812, 813, 919-A, 922, 927, 932-B, 938, 992 | Wheel it alongside; the part lies at the height of the work and is slid or tipped across |
+| **Floor hoist** | 400 kg | 107, 111, 120, 201, 204, 222, 224, 251, 354, 355, 363, 367, 901, 902-C, 903, 905, 908, 917, 919-B, 919-C, 919-E, 929, 930, 931, 933-D | Hook on, pump the handle, push it over, let it down with the valve |
+| **Crane** | | 101, 102, 127, 131, 132, 152, 202, 205, 206, 211, 221, 227, 231, 241, 356, 805, 811, 841, 932-A | From above, with the pendant |
+
+- **Wrong weights:** the armour plates and the collar's castings counted as steel. They are aluminium, like the core frame's: 913 weighs 56 kg, not 163, so 892-B, 892-C, 909..915, 939..941, 993 and 994 stay in the hands. The intake's filter (879-H) is folded paper, 2 kg, not 91.
+- **The floor hoist is new:** a wheeled stand with a hook arm and a hand pump, one for lift, stands and bench. Reach 1.0 m, hook up to 2.2 m, floor 1.3 × 0.9. The armour already asked for "a small hoist"; this is it. Not modelled, no place in the hall yet.
 
 ## Interfaces
 
