@@ -30,7 +30,7 @@
 | `cooler` | Oil cooler with its fan | AR-431..459 | 70 |
 | `wrist` | Twist cage, ball in a split collar, boot | AR-461..509 | 90 |
 | `wram` | Wrist ram, two of the same | AR-511..539 | 40 each |
-| `finger` | Finger, four of the same but for one length | AR-541..589 | 85 each |
+| `finger` | Finger, four of the same but for one length | AR-541..589 | 107 each, built |
 | `thumb` | Thumb on its base | AR-591..619 | 75 |
 | `palm` | Palm frame, wiring, back plate | AR-621..669 | 120 |
 | `pauldron` | Frame, round neck, panels | AR-671..719 | 170 |
@@ -62,7 +62,7 @@ The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `h
 
 **Wrist.** Twist cage from the frame's flange, within radius 0.60, t 4.25..5.30, turns 45° each way. It carries both rams: upper pins t 4.35, 0.44 out, one at 270° (behind), one at 0° (outside), Ø0.24; lower pins on the palm at t 5.60, 0.36 out; pin to pin **1.01 to 1.52**. Neck Ø0.36 down to the collar; ball at t 5.60, 45° each way. Cuff rings on the shells t 5.30..5.50, radius 0.61; boot radius 0.43 to t 5.80. One cable and no oil goes into the hand.
 
-**Palm.** Stem on the ball, flange t 5.80; frame t 5.80..6.50, e −0.42..+0.44, f ±0.56. Finger roots along f at (t 6.60, e +0.06), f −0.42, −0.14, +0.14, +0.42; each on four M12 at t 6.50. Thumb base at (t 6.00, e −0.04, f +0.48), four M12. Back plate e 0.44..0.60, f ±0.62, t 5.80..6.44, ochre bar to t 6.62.
+**Palm.** Stem on the ball, flange t 5.80; frame t 5.80..6.50, e −0.42..+0.44, f ±0.56. Finger roots along f at (t 6.60, e +0.06), f −0.42, −0.14, +0.14, +0.42; each on four M12 at t 6.50. Thumb base at (t 6.00, e −0.04, f +0.48), four M12; the thumb **never reaches past f +0.90** in any pose, since the tie bar's front holder starts at +0.92. Back plate e 0.44..0.60, f ±0.62, t 5.80..6.44, ochre bar to t 6.62.
 
 **Fingers.** 0.27 wide, 0.44 thick, segments 0.52, 0.40, 0.28; the two outer fingers' first segment 0.94 as long. 90° at each joint; the fist is 66, 84, 84. Each has one plug into the palm. Plates on the first two segments, as painted.
 
@@ -84,6 +84,7 @@ Agreed with A4; its side is `design/game/rig-redesign/mast.md`.
 - **Axles** have a clear bore of at least Ø0.06 for the press's screw.
 - **Tray:** the elbow is bent, so it comes down from above. A level grab bar on its outer and its inner side, f 0.25..0.35.
 - **Tie bar:** Ø0.16 along f at (t 6.86, e −0.24). Its two holders, at f +0.95 and −0.80, are pinned through the forearm's cuff rings at t 5.40, two holes Ø0.04 in line along f with something solid behind them. So **the forearm shells go on before the fist closes.**
+- **Upper arm shells** go on right after the elbow's first movement, before the tray. So nothing under them (t 1.78..2.50) is fitted or reached once the oil is on, and they block neither tray, cooler, forearm shells nor guard.
 - **Oil:** two breakaway couplings on the lower bone's rear face at t 2.0.
 - **Bend on the mast:** 0 to 100°; the rest needs the robot's shoulder.
 - **Forearm shells:** the row of latches is on the front outer corner's slanted face, four, 0.30 apart: bent on the mast, the front edge faces the ceiling.

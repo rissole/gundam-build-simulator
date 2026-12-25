@@ -32,7 +32,7 @@ The robot fits its own head in a later set piece. With the shoulder as designed,
 | Reach | From all sides. Most jobs are between knee and head height; the elbow rams' upper ends and the upper arm shells, up to 2.5 m, need a low step | The far side and underside need a way to roll it over |
 | Trying it out | Elbow, wrist and fingers all move on the rig | The elbow has no room to bend |
 | To the robot | Already upright | The crane has to stand 7.4 m of arm on end |
-| Floor | About 3 × 6 m, 8.8 m tall | 2 × 9 m, and a second stand for the right arm: [25 m²](../game/handoff/swarm/F3-space.md) and [nine shelf places](../game/workshop-reorganise-plan.md) that the workshop needs |
+| Floor | 3.55 × 7.25 m with the arm bent, 8.9 m tall | 2 × 9 m, and a second stand for the right arm: [25 m²](../game/handoff/swarm/F3-space.md) and [nine shelf places](../game/workshop-reorganise-plan.md) that the workshop needs |
 | Work to make | New mast; today's rig, its rails and the right arm's stand go | New supports for the thicker arm, and a roll ring |
 
 **Chosen: 2A.**
@@ -115,14 +115,14 @@ No two neighbours share a control, and there are no levers. **New** controls joi
 | 3 | Pull the bone up until it hangs | Mast, set low | Hand chain | Leg turnover |
 | 4 | Pin the motors, fit the roll ring | Mast | By hand, bolts | 1 |
 | 5 | **Walk the arm round** to run the ring in | Mast | **Capstan bar (new):** hold it and walk | Never |
-| 6 | Chain the bone up to 4.2 m, then roll the forearm frame in, bent, under the elbow | Mast, cart | Hand chain, then grab and push | 3 |
+| 6 | Chain the bone up to 4.5 m, then roll the forearm frame in, bent, under the elbow | Mast, cart | Hand chain, then grab and push | 3 |
 | 7 | Press both elbow axles home | Elbow | Hand wheel on a screw press | Backpack |
 | 8 | Fit both rams and plug in the oil. **Hold the button and the elbow lifts the forearm,** its first movement | Mast | Oil up, oil down: a pair of buttons | Core |
-| 9 | Slide the valve tray home | Forearm | Lean on it | Core |
-| 10 | Wrist and palm, then four fingers and the thumb | Forearm | Bolts, plugs | 4 |
-| 11 | **Close the fist round the tie bar.** Your hand goes in a glove and the robot's copies it. The fist then holds the bar that keeps the arm still in flight | Mast | **Glove (new):** the mouse closes it | Never |
+| 9 | Upper arm shells, while the forearm is still a bare spine and there is room to stand in front | Mast | Bolts | 4 |
+| 10 | Pull the valve tray down into its place; push the oil cooler in from outside | Forearm | Your weight on a grab bar | Core |
+| 11 | Wrist and palm, then four fingers and the thumb | Forearm | Bolts, plugs | 9 |
 | 12 | Swing the forearm shells shut and run the latches down | Mast | Latch runner | Backpack |
-| 13 | Upper arm shells | Mast | Bolts | 10 |
+| 13 | **Close the fist round the tie bar.** Your hand goes in a glove and the robot's copies it. The fist then holds the bar that keeps the arm still in flight; the bar hangs from the forearm's cuff, so the shells go first | Mast | **Glove (new):** the mouse closes it | Never |
 | 14 | Pull the arm up to full height. Let the oil down: the forearm sinks straight, and a pin clicks in the elbow | Mast | Hand chain, then oil down | 6, 8 |
 | 15 | Fly it to the robot | Crane | Crane ride, as today | Backpack |
 | 16 | **Send the ball into the socket** and watch it go in, 1.1 m at 15° | Robot | Dock button, held | Hip |
@@ -134,12 +134,12 @@ No two neighbours share a control, and there are no levers. **New** controls joi
 ![Onto the robot](arm-fit.jpg)
 
 - **The pauldron** is built on the armour stand the chest's plates use.
-- **Of today's arm rig** the crane's last approach, the 15° lock and the restraints on elbow, wrist and fingers stay. The long cradle, its rails, its crane trip and the right arm's stand go. Its replacement serves both arms: the mast's head turns over for the right one.
+- **Of today's arm rig** the crane's last approach, the 15° lock and the restraints on elbow, wrist and fingers stay. The long cradle, its rails, its crane trip and the right arm's stand go. Its replacement serves both arms; both hang the same way.
 - **The first arm movement on the robot** is left for the set piece with the head.
 
 ## What others need to know
 
-- **Workshop:** a place for the mast (3 × 6 m, 8.8 m clear, a crane way out at the top); drawers for about 400 part numbers; a pauldron of 2.25 × 1.90 × 2.40.
+- **Workshop:** a place for the mast (3.55 × 7.25 m with the arm bent, 8.9 m clear, a crane way out at the top); drawers for about 400 part numbers; a pauldron of 2.25 × 1.90 × 2.40.
 - **Look:** the forearm's front edge starts about 0.7 below the elbow's middle; the upper arm's round seam sits 1.58 to 1.74 below the ball, under the motors' lower ends, and its armour starts at 1.78; in look B the bare wrist is 0.48 thick, with ram ears 0.50 from its middle; in A and C the ears are at 0.36, under a soft boot 0.86 across.
 - **Integration:** both arms now come from one loop as 22 supplied pieces each. The arm rig finds its balance from supplied pieces alone.
 - **Chest:** the socket changes as listed under the turning joint.
