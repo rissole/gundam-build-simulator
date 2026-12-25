@@ -1,15 +1,14 @@
 # Workshop finish · 26 December 2026
 
-Resume with [the coordinator brief](finish-look.md) and [kit](kit.md). One slice or half per turn.
-Slice 0 and the teleporter are in. Keep the approved blue hall, lighting, works, reach, solids and routes.
+Resume with [brief](finish-look.md) and [kit](kit.md). Slice 0 and teleporter are in. Keep approved blue hall, lighting and works.
 
 ## In hand and next
 1. Lettering reviewed and fixed. The lead confirmed signs, cards, drawers and step panel fit the paintings at 614f109f.
    Independent verdict “merge after fixes”. Lead fixes below merged with aisle 2 at 0bd76843. Keep them.
 2. Independent review “merge after fixes”. Tests and stage check green on 0bd76843. Drawers match the painting.
-   Fixes below await pictures and review. Inspect the right end, low shelf aims, tall dividers and approaches from both ends.
-3. **First next turn** inspect 2e53027d pictures, tests and independent review. Fix findings before continuing.
-   Check yellow lip, stencils, ribs, grille shimmer, post seats, lift openings and moving joints from floor and deck.
+   Corrections a2d7e1ff pushed, tests pending. Inspect the right end, tall dividers, low shelves and approaches from both ends.
+3. 2e53027d tests and stage check green. Independent review “merge after fixes”. Rails, posts, toes and silhouette match.
+   **First next turn** inspect corrected floor and gantry-deck pictures and results. Resolve findings before slice 4.
 4. Remaining storage, bank, card holders and waiting rack. Audit large parts and aim. Rebake sheets when stocking changes.
 5. Lift keys, ropes, bench stands and crane. Check controls at 2 m. Leave working core keys until undo stops naming Back.
 6. Gantry feet, braces, bolted joints, hinges and masts. Inspect both levels and posts.
@@ -41,20 +40,19 @@ Keep the front reach and sightline checks and every solid. Reviewer grid in foot
 712/47 before, 796/25 on main, 919/13 now. Remaining wrong offers cross the narrow divided bays at steep angles.
 
 Passed core_storage, parts_hall, manual_pickup_cue, deep_aisles_input, parts_trolley_input, targeting_candidates and shelf_storage.
-## Gantry · 2e53027d
-Use gantry_dressing.gd and gantry_mesh.gd. Repeated sections on 47 live hand spans and four folding guards keep gaps clear.
-32 decks and two lift floors fold inward for 20 mm seams. Shader grating, geometric ribs and stencils 1 mm off recessed webs.
-Recessed hardware cuts off at 10 m. No new lights or solids. Layout probes include the visible rails in openings and lift sweeps.
-15 targeted cases passed. See 2e53027d state for details. Against 0bd76843, gantry 423/66450 → 419/65740, deck 402/153020 → 400/152832.
 
-## Foot stage estimates · calls / triangles
-Frustum, layers, range, visible surfaces, labels, whole card, parking, empty and furniture batches by bounds.
-Excludes other MultiMeshes, GPU batching, passes and UI. Actual renderer counters and look pending.
-| Camera | 2e53027d cut off | 2e53027d cut on | Corrected |
-| --- | ---: | ---: | ---: |
-| hall-corner | 1907 / 1068361 | 1891 / 1033413 | 1869 / 1025203 |
-| aisle | 961 / 601624 | 866 / 467202 | 852 / 455534 |
-| drawers | 1370 / 947406 | 1336 / 856874 | 1354 / 902172 |
-| spawn | 1008 / 600228 | 909 / 402922 | 904 / 426242 |
+## Gantry · corrections after 2e53027d
+The chip mask mottled both sides of the decks. Finish 5 now uses even steel and close grating. Check top and underside.
+Yellow nosing takes 40% of slab depth, 80 mm on a 200 mm slab. Stencils sit 1 mm off the remaining web, centred vertically.
+The new sweep failed on both old left wings. Mid tubes, toes and sockets now start 800 mm from the west axle. Keep the
+original handrails including their crossing. Both right runs clear uncut. All four pass 361 angles with a 5 mm allowance.
+Keeping the anchor meshes at distance added 2 draws / 816 triangles from the floor. Check their shader relief across 10 m.
+No new words, solids or transforms. Gantry costs flat vs a2d7e1ff in all eight views and both deck probes. Floor 419/65740,
+gantry-deck (look_places.json) 288/45577 and earlier deck probe 400/152832. Verify shading in pictures, GPU timing unknown.
+Passed gantry_layout, gantry_dressing, gantry_grip, gantry_fronts, workshop_surfaces, access_lift, rope_access,
+crane_gantry, crane_controls and crane_ride_clearance. Headless costs use frustum, layer and distance tests for surfaces,
+labels and whole storage batches by bounds. Excludes other MultiMeshes, passes, UI and engine batching.
 
-Unchanged hall-front 1234/694711, gantry 419/65740, crane-call 259/191045, crane-bay 325/233195.
+## Storage estimates · foot stage calls / triangles after a2d7e1ff
+Aisle 852/455534, drawers 1354/902172, spawn 904/426242. See a2d7e1ff for costs with and without the old cut.
+Hall-front 1234/694711, hall-corner 1869/1025203, crane-call 259/191045, crane-bay 325/233195.

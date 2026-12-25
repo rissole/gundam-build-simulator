@@ -55,17 +55,18 @@ func _materials() -> void:
 		if role=="deck":
 			material.set_shader_parameter("nosing",Color(Platform.ROLES.moving[0]))
 			material.set_shader_parameter("beam",Color(SLATE))
+			material.set_shader_parameter("nose_fraction",Geometry.NOSE_FRACTION)
 		materials[role]=material
 
 ## The platform kit's spacing and tube section, cut to each old run. Existing
 ## jambs have their own meshes, except on the free inner runs and folding
 ## guards, where the sockets must travel with the rail.
-func _stations(visual: MeshInstance3D, size: Vector3, ends: bool) -> Array:
+func _stations(visual: MeshInstance3D, size: Vector3, ends: bool, setback: float) -> Array:
 	var length := maxf(size.x,size.z)
-	var bays := maxi(1,ceili((length-.08)/Platform.POST_GAP))
+	var bays := maxi(1,ceili((length-setback-.08)/Platform.POST_GAP))
 	var stations := []
-	for k in range(0 if ends else 1,bays+1 if ends else bays):
-		var offset := (float(k)/bays-.5)*(length-.08)
+	for k in range(0 if ends or setback>0 else 1,bays+1 if ends else bays):
+		var offset := setback/2+(float(k)/bays-.5)*(length-setback-.08)
 		var at := visual.position+(Vector3.RIGHT if size.x>size.z else Vector3.BACK)*offset
 		# The links share their jambs with the outer walk, and the rope
 		# walkway has two intermediate uprights already in the layout.
@@ -89,8 +90,9 @@ func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 		bevel=.008
 		# Y+ face coordinates are (Z,X); anchors follow the existing base size.
 		var pockets: Array = []
-		for x in [-size.x/2+.20,size.x/2-.20]:
-			for z in [-size.z/2+.20,size.z/2-.25]:
+		var layout := _anchor_centres(size)
+		for x in [-layout.x,layout.x]:
+			for z in [layout.w-layout.z,layout.w+layout.z]:
 				pockets.append({"rect":Rect2(Vector2(z,x)-Vector2.ONE*.07,Vector2.ONE*.14),"depth":.03})
 		recesses["1+"]=pockets
 	if column:
@@ -108,12 +110,18 @@ func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 			level = snappedf(visual.position.y-1.06,.1)
 		floor_y = snappedf(level-visual.position.y,.001)
 	var ends := folding or id.begins_with("outer_inner_") or id.begins_with("hinge_front_guard_right_")
-	var stations := _stations(visual,size,ends) if span or folding else []
-	if span or folding:key += "/guard/"+str(floor_y)+"/"+str(stations)
+	# The west guard reaches 780 mm from the axle at the open stop.
+	# Start both lower members and their socket 20 mm beyond that reach.
+	# On the east side the fixed guard ends outside the sweep.
+	var setback := 0.0
+	if id.begins_with("wing_left_") and id.ends_with("_front_rail_0"):
+		setback = .80-(visual.position.x-size.x/2)
+	var stations := _stations(visual,size,ends,setback) if span or folding else []
+	if span or folding:key += "/guard/"+str(floor_y)+"/"+str(stations)+"/"+str(setback)
 	elif post:key += "/post"
 	if not meshes.has(key):
 		if role=="deck":meshes[key]=Geometry.deck(size)
-		elif span or folding:meshes[key]=Geometry.guard(size,floor_y,stations,Platform.TUBE,Platform.RAIL_MID,Platform.TOE)
+		elif span or folding:meshes[key]=Geometry.guard(size,floor_y,stations,Platform.TUBE,Platform.RAIL_MID,Platform.TOE,setback)
 		elif post:meshes[key]=Geometry.upright(size,Platform.TUBE)
 		elif not recesses.is_empty() or id.begins_with("gantry_jaw_"):meshes[key]=Geometry.box(size,bevel,recesses)
 		else:meshes[key]=Geometry.section(size,bevel)
@@ -125,12 +133,18 @@ func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 	if foot:_anchors(visual)
 	if column:_cover_screws(visual)
 
+## X and Z half-pitches, seat height and the 25 mm offset of the pair.
+## The pockets, hardware and distant relief use the same bolt pattern.
+func _anchor_centres(size: Vector3) -> Vector4:
+	return Vector4(size.x/2-.20,size.y/2-.03,size.z/2-.225,-.025)
+
 func _anchors(parent: MeshInstance3D) -> void:
-	var size = parent.mesh.get_aabb().size
 	var surface = SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for x in [-size.x/2+.20,size.x/2-.20]:
-		for z in [-size.z/2+.20,size.z/2-.25]:
-			var floor_y = size.y/2-.03
+	var layout := _anchor_centres(parent.mesh.get_aabb().size)
+	materials.foundation.set_shader_parameter("anchor_centres",layout)
+	for x in [-layout.x,layout.x]:
+		for z in [layout.w-layout.z,layout.w+layout.z]:
+			var floor_y := layout.y
 			_cylinder(surface,Vector3(x,floor_y+.002,z),.055,.004,16)
 			_cylinder(surface,Vector3(x,floor_y+.013,z),.043,.018,6)
 			_cylinder(surface,Vector3(x,floor_y+.024,z),.020,.004,12)
@@ -156,8 +170,8 @@ func _add_hardware(parent: MeshInstance3D, surface: SurfaceTool, title: String) 
 	var node = MeshInstance3D.new();node.name=title
 	if not meshes.has(title):meshes[title]=surface.commit()
 	node.mesh=meshes[title]
-	# At this distance the 18 mm heads are about one pixel across.
-	# Only the recessed hardware fades out. The pocket stays on the base.
+	# The 18 mm cover screws are down to a pixel. The larger anchors
+	# continue in the foundation shader on the walls and floor of each pocket.
 	node.visibility_range_end = 10.0
 	# Hardware is opaque and stays in the recessed face. Use one simple shared
 	# material: these meshes use cylinder UVs, not the frame's metric face UVs.
@@ -192,5 +206,6 @@ func _stencils(blockout: Node3D) -> void:
 			var deck: MeshInstance3D=blockout.pieces[id].visual
 			var half = deck.mesh.get_aabb().size/2
 			var text := "8.4 m HIP" if level=="8.4" else "20.6 m ROPE ACCESS"
-			var label := preload("res://scripts/primitives.gd").stencil(deck,text,Vector3(0,0,-half.z+Geometry.web_depth(half*2)-.001),.6,PI)
+			var web_y: float = Geometry.LOWER_FLANGE/2-half.y*Geometry.NOSE_FRACTION
+			var label := preload("res://scripts/primitives.gd").stencil(deck,text,Vector3(0,web_y,-half.z+Geometry.web_depth(half*2)-.001),.6,PI)
 			labels.append(label)

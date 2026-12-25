@@ -28,6 +28,7 @@ func run() -> void:
 	_check_walkways()
 	_check_upper_loop()
 	_check_hinges()
+	_check_guard_sweep()
 	_check_coarse_clearance()
 	_check_lifts()
 	var passed=checks.all(func(check):return check.passed)
@@ -242,6 +243,51 @@ func _check_hinges() -> void:
 				var tip: Vector3=upper*Vector3(8,0,0)
 				expect(tip.is_equal_approx(Vector3(5 if side=="left" else 21,20.6,16)),side+" fully open upper leaf points toward the workshop")
 	world.apply_frames(access.frames_at({}))
+
+## The original handrails cross at the open stop. Bound the added members
+## separately, from the actual vertices below the underside of the hand tube.
+## Include the sockets and end posts, even when baked into a longer run.
+func _check_guard_sweep() -> void:
+	var poses := []
+	for i in 361:
+		var phase := .25+.75*i/360.0
+		poses.append(access.frames_at({"8.4":phase,"20.6":phase}))
+	for side in ["left","right"]:
+		for level in ["8.4","20.6"]:
+			var tag: String = side+"_"+level
+			var wing := "wing_"+tag
+			var fixed := {}
+			var moving := {}
+			for id: String in world.pieces:
+				var piece: Dictionary = world.pieces[id]
+				var visual: MeshInstance3D = piece.visual
+				if piece.spec.material!="yellow" or not visual.visible:continue
+				if id.begins_with("hinge_front_guard_"+tag) or id.begins_with("wing_hinge_"+tag):
+					fixed[id] = visual.global_transform*visual.mesh.get_aabb()
+				elif piece.spec.parent==wing and ("_post" in id or "_rail" in id):
+					var points := PackedVector3Array()
+					for vertex in visual.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+						var point := visual.transform*Vector3(vertex)
+						if point.y<1.019:points.append(point)
+					if not points.is_empty():
+						var box := AABB(points[0],Vector3.ZERO)
+						for point in points:box = box.expand(point)
+						moving[id] = box
+			# Both rectangles stay upright. Check separation in both sets
+			# of horizontal axes. All fixed corners are within 2 m of the
+			# axle, so 5 mm covers the half-step arc (2 m * 0.125 degrees).
+			var collisions := {}
+			for i in poses.size():
+				var frame: Transform3D = poses[i][wing]
+				var inverse := frame.affine_inverse()
+				for obstacle in fixed:
+					var guard: AABB = fixed[obstacle].grow(.005)
+					var local: AABB = inverse*guard
+					for id in moving:
+						if local.intersects(moving[id]) and guard.intersects(frame*moving[id]):
+							collisions.get_or_add(id+" / "+obstacle,i*.25)
+			expect(moving.size()==(3 if level=="8.4" else 12) and fixed.size()==(3 if side=="left" else 4)
+				and collisions.is_empty(),wing+" lower rails and posts clear fixed guards through 90 degrees, first crossings "+str(collisions))
 
 func _check_coarse_clearance() -> void:
 	# Own-mesh unions from the approved concept mock, grown .5 m (head .75).

@@ -84,6 +84,9 @@ static func _polygon(surface: SurfaceTool, points: Array, normal: Vector3, half:
 
 const AXES := [Vector3.RIGHT,Vector3.UP,Vector3.BACK]
 
+const NOSE_FRACTION := .40
+const LOWER_FLANGE := .022
+
 static func web_depth(size: Vector3) -> float:
 	return minf(.032,minf(size.x,size.z)*.25)*.45
 
@@ -94,7 +97,7 @@ static func deck(size: Vector3) -> ArrayMesh:
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var h := size/2
 	var lip := minf(.032,minf(h.x,h.z)*.5)
-	var nose := minf(.042,h.y*.5)
+	var nose := size.y*NOSE_FRACTION
 	var web := web_depth(size)
 	var top := Color.WHITE
 	var yellow := Color(1,1,1,.25)
@@ -102,7 +105,7 @@ static func deck(size: Vector3) -> ArrayMesh:
 	var shade := Color(.48,.48,.48,.5)
 	var profile := [
 		[0.0,h.y,top],[0.0,h.y-nose,yellow],[web,h.y-nose,shade],
-		[web,-h.y+.022,slate],[0.0,-h.y+.022,slate],[0.0,-h.y,slate],
+		[web,-h.y+LOWER_FLANGE,slate],[0.0,-h.y+LOWER_FLANGE,slate],[0.0,-h.y,slate],
 		[lip,-h.y,slate],[lip,-h.y+.036,shade]]
 	var prev := []
 	for row in profile:
@@ -185,9 +188,9 @@ static func upright(size: Vector3, radius: float) -> ArrayMesh:
 	_post(surface,Vector3.DOWN*size.y*.5,size*.5,radius)
 	return _finish(surface)
 
-## A run follows its original handrail's axis and stops at its cut ends.
+## Only the lower members can start inboard of the original hand tube.
 ## 'floor' is local to that visual, including when a rear guard telescopes.
-static func guard(size: Vector3, floor_y: float, stations: Array, tube: float, middle: float, toe: float) -> ArrayMesh:
+static func guard(size: Vector3, floor_y: float, stations: Array, tube: float, middle: float, toe: float, setback: float) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var axis := 0 if size.x>size.z else 2
@@ -196,13 +199,12 @@ static func guard(size: Vector3, floor_y: float, stations: Array, tube: float, m
 	var length := size[axis]
 	var top := size.y/2-width/2
 	_tube(surface,axis,Vector3.UP*top,length,width/2,8)
-	_tube(surface,axis,Vector3.UP*(floor_y+middle),length,tube,6)
-	# The fixed left bank is 4 mm proud of the turning wing at their
-	# crossing. Keep the same step in the two toe boards.
-	var clearance := .002+maxf(0,-floor_y-1.06)
+	var centre: Vector3 = AXES[axis]*(setback/2)
+	var lower := length-setback
+	_tube(surface,axis,centre+Vector3.UP*(floor_y+middle),lower,tube,6)
 	var half := Vector3(.009,toe/2,.009)
-	half[axis] = length/2-.006
-	_shell(surface,Vector3.UP*(floor_y+toe/2+clearance),half,Color(.88,.83,.66,0),
+	half[axis] = lower/2-.006
+	_shell(surface,centre+Vector3.UP*(floor_y+toe/2+.002),half,Color(.88,.83,.66,0),
 		[Vector3.LEFT,Vector3.RIGHT,Vector3.UP,Vector3.DOWN,Vector3.FORWARD,Vector3.BACK])
 	for s in stations:
 		var base: Vector3 = Vector3.UP*floor_y+AXES[axis]*s

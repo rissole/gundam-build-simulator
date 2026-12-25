@@ -70,8 +70,8 @@ func run() -> void:
 			if repeats.has(size) and repeats[size]!=mesh:outside.append(record.id+" duplicate mesh")
 			repeats[size] = mesh
 			var h := size.y/2
-			var lip: Vector3 = Vector3(size.x/2,h-.015,0)
-			var web := Vector3(size.x/2,0,0)
+			var lip: Vector3 = Vector3(size.x/2,h-.40*size.y+.001,0)
+			var web := Vector3(size.x/2,lip.y-.002,0)
 			var rim_hit: Variant = _hit(mesh,lip+Vector3.RIGHT*.05,lip-Vector3.RIGHT*.05)
 			var web_hit: Variant = _hit(mesh,web+Vector3.RIGHT*.05,web-Vector3.RIGHT*.05)
 			if not rim_hit is Vector3 or not web_hit is Vector3 or not is_equal_approx(rim_hit.x,lip.x) or web_hit.x>lip.x-.007:
@@ -91,10 +91,14 @@ func run() -> void:
 	for node in dressing.labels:
 		var h: Vector3=node.get_parent().mesh.get_aabb().size/2
 		var face: Variant = _hit(node.get_parent().mesh,Vector3(0,0,-h.z-.05),Vector3.ZERO)
+		var ink: AABB = node.transform*node.mesh.get_aabb()
+		expect(ink.position.y>-.1+.022 and ink.end.y<.1-.080,"full stencil fits between the lower flange and 80 mm nosing")
 		expect(face is Vector3 and is_equal_approx(node.position.z,face.z-.001) and node.basis.z.dot(Vector3.FORWARD)>.99 and not node.mesh.material.no_depth_test and node.mesh.material.shading_mode==BaseMaterial3D.SHADING_MODE_PER_PIXEL,"stencil faces out 1 mm off the deck and receives lighting")
 		expect(node.mesh.material.albedo_texture == preload("res://assets/lettering/signs.png") and node.get_meta("legend") in ["8.4 m HIP","20.6 m ROPE ACCESS"],"the stops named by the manual remain stencilled")
 	for x in ["8.8","17.2"]:
 		var base: MeshInstance3D=world.pieces["gantry_foot_"+x].visual
+		var pattern: Vector4 = base.material_override.get_shader_parameter("anchor_centres")
+		expect(pattern.is_equal_approx(Vector4(.5,.12,.575,-.025)),"distant anchor relief uses all four pocket centres")
 		for px in [-.5,.5]:
 			for pz in [-.6,.55]:
 				var hit: Variant=_hit(base.mesh,Vector3(px,1,pz),Vector3(px,-1,pz))
@@ -157,16 +161,23 @@ func _check_run(record: Dictionary) -> void:
 	var mesh: ArrayMesh = record.visual.mesh
 	var crown := AABB(Vector3(0,top,0),Vector3.ZERO)
 	var knee := AABB(Vector3(0,middle,0),Vector3.ZERO)
+	var toe := Vector3.UP*(bounds.position.y+.08)
+	var board := AABB(toe,Vector3.ZERO)
 	for v in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		if v.y>=top-size[across]/2-.00001:crown = crown.expand(v)
 		if absf(v.y-middle)<.025:knee = knee.expand(v)
+		if is_equal_approx(v.y,bounds.position.y+.152):board = board.expand(v)
 	var hand: AABB = record.original_bounds
 	if hand.size.y>.1:
 		hand.position.y = top-size[across]/2
 		hand.size.y = size[across]
-	var toe := Vector3.UP*(bounds.position.y+.08)
 	var axis := Vector3.RIGHT if across==0 else Vector3.BACK
-	expect(crown.is_equal_approx(hand) and is_equal_approx(knee.size[along],size[along])
+	var start := bounds.position[along]
+	if record.id in ["wing_left_8.4_front_rail_0","wing_left_20.6_front_rail_0"]:
+		start = .80-record.transform.origin.x
+	expect(crown.is_equal_approx(hand) and is_equal_approx(knee.position[along],start)
+		and is_equal_approx(knee.end[along],bounds.end[along])
+		and is_equal_approx(board.position[along],start+.006) and is_equal_approx(board.end[along],bounds.end[along]-.006)
 		and knee.size[across]>.04 and knee.size.y>.04 and is_equal_approx(knee.get_center().y,middle)
 		and _hit(mesh,toe-axis*.1,toe+axis*.1) is Vector3,record.id+" has the original top, double tubes and toe board")
 
