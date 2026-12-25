@@ -74,10 +74,18 @@ The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `h
 
 ## For the mast (packet A4)
 
-- **Held by** the ball, radius 0.338, from above; everything below t 0.30 is free, except that the motors stand up to t 0.60 once fitted, 0.52 out.
-- **Hung heights:** the bone's foot is 1.58 below the ball's centre, the elbow 3.00, the fist's bar 6.86, the fingertips 7.40 open. Bent 90°, the forearm needs 3.6 m in front of the bone.
-- **The frame's cart** carries the forearm by the flat of its spine, t 3.90..4.20, before the tray; its axle at (3.25, 0.20).
-- **Bend on the mast:** 0 to 90° for the test; the rest needs the robot's shoulder.
+Agreed with A4; its side is `design/game/rig-redesign/mast.md`.
+
+- **Ball and neck:** the head cups the ball from above, two half jaws close under it at t 0.15..0.20 and squeeze the round neck in rubber at t 0.32..0.42.
+- **The crane's hold:** two lugs on the bone, front and rear, e +0.08..+0.20, out to f ±0.33, t 0.78..0.86, undersides flat. The tongs' toes come in under them at t 0.87..0.95.
+- **Heights of the ball's centre:** 0.99 lying, 3.00 for motors, ring and lower bone, 4.50 from the forearm to its shells, 7.80 at the top. Bent 90°, the forearm needs 3.6 m in front of the bone.
+- **Cart:** carries the forearm by the flat of its spine, t 3.90..4.20, and before that the bone, on its rear face at t 0.55..0.70 (0.12 × 0.15 stays flat) and its foot flange. The flange's rear edge is a solid bar that rolls on the cart; no screw head stands past it.
+- **Walking the ring in:** two sockets for a bar Ø0.06, 0.20 deep, in the ring's turning half at 70 and 250° when the ring is in its middle. The ring arrives at its 20° outward stop, is walked to the 60° inward one and back to the middle, where a spring pin clicks. The roll drive goes in after that.
+- **Axles** have a clear bore of at least Ø0.06 for the press's screw.
+- **Tray:** the elbow is bent, so it comes down from above. A level grab bar on its outer and its inner side, f 0.25..0.35.
+- **Tie bar:** Ø0.16 along f at (t 6.86, e −0.24). Its two holders are pinned through the forearm's cuff rings at t 5.40, two holes Ø0.04 in line along f with something solid behind them. So **the forearm shells go on before the fist closes.**
+- **Oil:** two breakaway couplings on the lower bone's rear face at t 2.0.
+- **Bend on the mast:** 0 to 90°; the rest needs the robot's shoulder.
 
 ## The files
 
