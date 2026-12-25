@@ -1,23 +1,26 @@
 # The chest hatch
 
-One idea: **an armoured door that lifts itself, and comes down at a pull.** 139 pieces, 54 part numbers (44 of our own, 10 shared hardware), 25 pages, about 21 minutes.
+One idea: **an armoured door that weighs nothing to your hand.** 174 pieces, 65 part numbers, 29 pages, about 26 minutes.
 Pieces and pages: [hatch.py](hatch.py), [hatch.csv](hatch.csv). Rules and room: [README](README.md).
+
+**The two pictures still show the old opener;** they are to be drawn again.
 
 ![Pulled apart](hatch-apart.jpg)
 ![Together](hatch-together.jpg)
 
 ## How it works
 
-- **Opener.** A motor sits in the dark roller along the top edge. Three rounds of planet gears make it about 100 times slower and stronger. A clutch passes the turn to a pinion, which climbs round a fixed gear on the chest and takes the hatch with it.
-- **Clutch.** Bronze and steel plates squeezed by a spring. Pull hard and they slip, so you can shut the hatch by hand; and it can't slam, because they drag all the way down.
+- **Two big springs carry the hatch.** One lies in a groove of each side post and pushes a cap away from the hinge arm. A rod through its middle pulls a yellow **swan-neck link**, which hangs on a pin on the chest, 56 mm from the hinge line. Shut, the pull goes almost through the hinge and does nothing; as the hatch opens its lever grows, just as the weight's own lever does. So the hatch floats at every angle. The link is bent to go round the hinge pin.
+- **Opener.** So the motor in the dark roller has little to do. Three rounds of planet gears make it about 80 times slower and stronger; a clutch passes the turn to a pinion, which climbs round a fixed gear on the chest.
+- **Clutch, the brake too.** Bronze and steel plates squeezed by a cone spring. They always grip: without power the hatch stays where it is. Pull at the edge with about 20 kg and they slip, up or down. Nothing has to be let go first, so a dead motor shuts nobody in.
 - **Catch.** Two hooks on one shaft, held down by springs. Each hook has two teeth. The far tooth catches 40 mm early, so the hatch can't fly open; the near one holds it home. Pull the ochre handle and both let go. From inside, the red lever does the same.
 - **Lamp.** A button meets the sill when the hatch is home. A small green lamp in the lower recess lights, once the chest has power: on the bench from the test lead, and on the lift when the round gauge is pushed in again after the chest comes up. The gauge comes out again before the chest flies.
 
-**Why gears and not a screw jack or a strut?** The hatch hangs straight down when shut and level when open, so a spring strong enough to hold it open would be far too strong to pull against when shut. A jack would stand in the way in, where the inner door swings. The roller was already part of the look, so the opener lives there. It also makes a build unlike the inner door, which has gas springs, racks and sliding bolts.
+**Three ways weighed.** (1) The same gears four times stronger, on both sides: freed by hand, 204 kg would come down on somebody. (2) Gas struts from the chest: they stand in the way in, and the inner door has them. (3) **Springs inside the hatch and a small motor: chosen.** The weight is gone for motor, teeth, clutch and hand alike, and winding up two huge springs is a job no other door has.
 
 ## The build
 
-From "Bolts from behind" on, the hatch, 267 kg by then, lies on its face across the neck's two trestles: the crane turns it over by the two straps that hold the plates. The bars and the handle are reached from below, between the trestles. On its way to the chest the crane turns it back. Every page's `tell` line is in hatch.py. Catch, opener and frame are three separate jobs, in any order.
+From "Bolts from behind" on, the hatch, over 60 kg by then, lies on its face across the neck's two trestles: the crane turns it over by the two straps that hold the plates. The bars and the handle are reached from below, between the trestles. On its way to the chest the crane turns it back. Every page's `tell` line is in hatch.py. Catch, opener and frame are three separate jobs, in any order.
 
 | Page | Control | Joint | What goes on | Held by | What you see |
 | --- | --- | --- | --- | --- | --- |
@@ -29,35 +32,40 @@ From "Bolts from behind" on, the hatch, 267 kg by then, lies on its face across 
 | Planets, three rounds | drop in | gear teeth | Motor gear; three planets and a carrier, three times | The gears | Turn the last: the first races |
 | The clutch | stack and wind | tabs, nut | Hub, six plates, cone spring, nut | The hub | Bronze, steel, bronze, steel |
 | Cup and shaft | mallet | driven pin | Cup, shaft, pin | The plates' tabs | Turned hard, it slips evenly |
-| Into the tube | slide | screws | Bush, disc, tube, three screws | The tube | Only a dark roller |
-| Hinge arms | press on | slot, press | Two arms, three bushes | The tube's tongues | Two arms with a roller between |
+| Into the tube | slide | screws | Two discs, two bushes, tube, four screws | The tube | Only a dark roller |
 | The pinion | key and ring | key, spring ring | Key, pinion, ring | The shaft | The one gear that shows |
 | **Frame and armour** | | | | | |
-| Two posts, six ribs | push together | tongue | Six ribs, two posts | The tongues | A ladder |
-| Twelve wedges | mallet | wedge | Twelve wedges | A tap | Each blow shuts a joint |
+| Two posts, seven ribs | push together | tongue | Six ribs, the head rib, two posts | The tongues | A light ladder, two saddles on top |
+| Fourteen wedges | mallet | wedge | Fourteen wedges | A tap | Each blow shuts a joint |
+| Two hinge arms | bolts, from outside | bolt, press | Two arms, two bushes, four M12 | The posts' steps | A foot with a hole on each |
 | Rubber sheet | lay on | glue spots | Sheet | Its weight | Knock: no ring |
 | Three armour plates | set down, then strap | | Three plates, about 20 kg each | Two straps round all of it | Suddenly it is a hatch |
 | Ochre recesses | press in | press | Two recesses | Their rims | The first colour |
 | Bolts from behind | crane, then wrench | bolt | Twelve M10; then the straps come off | Threads | Not one hole in the face |
 | **Works into the frame** | | | | | |
 | Catch into the frame | bolts, long wrench | bolt | Four M12 | The recess | Arms go down through slots |
+| Two big springs | lay in | seat, cap | Two springs, each with tube and cap | The posts' grooves | As long as your arm |
+| Rods and swan necks | push through, then pin | thread, pin | Rod, fork, bush, link, pin, twice | The fork | A bent yellow neck |
 | Two bars | hold and screw | bolt | Two bars, two feet, four long screws | Your hand | One turns, one stays |
 | **Try the catch** (test) | pull | | | | Let go: clack |
-| Opener into the frame | torque wrench | bolt | Four M12 | The notch | The roller sits along the top |
+| Wind the springs | wind, long pull | thread | Four nuts | The thread | Coils close, the fork sits against the arm |
+| Opener into the frame | torque wrench | bolt | Four M10 | The saddles | The roller sits along the top |
 | Switch and lamp | plug | thread, clips | Switch, lamp, wires | Clips | Press the button: green |
 | Back plate | bolts, all round | bolt | Plate, ten M8 | The posts | Hooks, lever and button |
 | Seal and red knob | press | groove, thread | Seal, knob | Its groove | A black line all round |
 | **On the chest** | | | | | |
-| The fixed gear | tap in | press | Gear, two pins | The pins | A yellow gear that can't turn |
-| Hang the hatch | crane | pin, spring ring | Hatch (level), two hinge pins, rings, plug | The crane | Unhook: it stays level |
+| The fixed gear | four small bolts | bolt | Gear, four M8 | Its first screw | A yellow gear that can't turn |
+| Hang the hatch | crane | pin, spring ring | Hatch (level), two hinge pins, rings, plug | The crane | The crane still holds it |
+| Two links | push through, spring ring | pin, ring | Two hinge pins, rings | The link's eye | Lower the hook: it stays up |
 | **Pull it shut** (test) | pull down | | | | Slowly down. Click, clack; the lamp stays dark until there is power |
 
 ## What stops a mistake
 
-- The two hinge arms are a right and a left one (-R, -L); posts, hooks, blocks and catch springs fit either side.
+- Hinge arms and posts are right and left ones (-R, -L); springs, rods, links, hooks, blocks and catch springs fit either side.
 - Handle arms and hooks look different and each slides on only up to its own pin hole.
 - Every planet, carrier and plate fits any of its places. A bronze plate where a steel one belongs won't sit: it has teeth inside, steel has tabs outside.
 - The recesses go in before the catch, or its arms have no slots.
+- The four hinge pins are one part. Once wound, the fork rests on the arm; there the links' eyes meet their holes, and the same contact stops the hatch at 94 degrees.
 - The crane hooks the upper ochre bar.
 - With somebody in the hatchway the pull is refused, in the direction page's words.
 
@@ -72,14 +80,25 @@ From "Bolts from behind" on, the hatch, 267 kg by then, lies on its face across 
 | What | Where and how big |
 | --- | --- |
 | Rim, flat, one plane | Sides \|X\| 0.56..0.60; sill to Z12.90; head Z14.50..14.54, set back to nothing in front of it above that. The tunnel's walls now stop at Y+2.00: they must follow the slant |
-| Lugs, four plates | \|X\| 0.420..0.4405 and 0.530..0.560, round the axis (Y+2.12, Z14.60), radius 0.024, hole Ø18.4; a stem straight back, Z14.578..14.588 or a little more |
-| Outer lug, right side | Two Ø6 press holes 17 mm above and below the axis, along the hatch's plane, 6.5 mm deep |
+| Lugs (CH-920), four plates | \|X\| 0.4305..0.4685 and 0.530..0.560, round the hinge line (Y+2.12, Z14.60), radius 0.037 and 0.024, hole Ø18.4. A second hole Ø18.4, 56 mm above it, for the link's pin, radius 0.019 round it. Webs back to the foot, Z14.573..14.612 |
+| Inner lug | Four M8 threads 30 mm from the hinge line, 16 mm deep; the gear uses the right side's |
 | Strikers, two | A Ø16 bar along X, \|X\| 0.27..0.33, centre (Y+1.985, Z12.935), on a leg each end, standing on the sill |
 | Socket | In the tunnel's left wall at (−0.56, Y+2.015, Z14.36), Ø28, facing in |
-| Free | \|X\| 0.44..0.53 in front of Y+2.06, Z14.54..14.66, for the gear and the arms. Your own roller (Y+2.06, Z14.60, radius 0.05) must stay inside \|X\| 0.40 |
+| Free | \|X\| 0.40..0.565 in front of Y+2.09, up to Z14.68, for gear, arms and links. Your own roller (Y+2.06, Z14.60, radius 0.05) must stay inside \|X\| 0.40 |
 
 **Workshop:** the neck's two trestles, free by then, with the crane over them; two straps. No stand that turns. To the chest the crane takes it by the upper bar.
-**Modelling:** the catch spring's two straight legs lie in one plane through the shaft, one in the hook's hub, one in the shaft block; the back plate has a shallow trough behind the roller. Real teeth on ring, planets, pinion and hinge gear. Moving groups: the catch shaft with its hubs and lower bar; the hatch; the opener's insides, only while open to view.
+**Modelling:** the catch spring's two straight legs lie in one plane through the shaft, one in the hook's hub, one in the shaft block; the back plate has a shallow trough behind the roller. Real teeth on ring, planets, pinion and hinge gear. Moving groups: the catch shaft with its hubs and lower bar; the hatch; the opener's insides, only while open to view; each link about its pin on the chest; cap, rod, fork and nuts 54 mm along the post while the spring shortens and stretches.
+
+### For modelling
+
+881-A to D, 884, 892-A to C, 893-A to C, 895-A and 895-B keep shape and holes; only 895-A's material is another (honeycomb sandwich).
+
+| | Numbers |
+| --- | --- |
+| **New** | 889-C lifting spring, 889-D guide tube, 889-E spring cap, 889-F pull rod, 889-G rod fork, 889-H swan-neck link, 890-D head rib, 899-R and -L side posts |
+| **Changed shape** | 888-R and -L hinge arm; 896 hinge gear; 898 hinge pin (four now); 890-A cross rib (hollow, aluminium); 885-D planet gear (hole Ø11.4); 885-E planet carrier (pins Ø11); 887-B opener shaft; 887-C tube disc; 887-D opener tube; 889-A key; 889-B pinion; 894-C wires; on the chest front **920-R and -L hinge lug** |
+| **Same shape, other count** | 883 bush, 890-C wedge |
+| **Dropped** | 890-B side post (now 899-R, -L), D-06024 pins |
 
 ## Checked
 
@@ -88,12 +107,34 @@ From "Bolts from behind" on, the hatch, 267 kg by then, lies on its face across 
 - The roller is 50 mm lower than in the approved picture; where it was, it would hit the chest's own roller when open.
 - The ochre rims match the picture; the bars lie inside them, too deep for the small picture above to show. New to the eye: a small lamp in the recess, dark notches beside the roller.
 
+## Sums
+
+Weight, balance and spring push come from the parts' own volumes: `sums()` in hatch.py prints them. The rest by hand. Margin against yield, or what is named.
+
+| What | Load | Margin |
+| --- | --- | --- |
+| Hatch | 204 kg, its middle 0.80 m from the hinge: 1614 Nm held level (was 368 kg, 3000 Nm) | |
+| Springs, each | 18.4 kN shut, 14.4 kN level, 75 N/mm, 54 mm stroke; two on a lever of 56 mm: 1600 Nm | |
+| Left over | 25 Nm at most, any angle; clutch holds 250 | **10** |
+| Spring wire Ø13.5, coil Ø42.5, 57 turns | 940 MPa shut, of 1165 for wire set beforehand | **1.24** |
+| Swan neck 20 × 20 | 18.7 kN, 24 mm off its line: 385 MPa of 900 | **2.3** |
+| Link's pin, hinge pin Ø18 | 335 and 310 MPa of 900 | **2.7** |
+| Bushes | 52 MPa of 100 for slow bronze | **1.9** |
+| Hinge arm; its spring seat | 112; 121 MPa of 355 | **2.9** |
+| Arm bolts, two M12 | 5.8 kN each across, of 40 | **6** |
+| Lug on the roof, two M12; its foot | 4.5 kN each of 50; 114 MPa of 355 | **3** |
+| Clutch, 250 Nm at the hinge, 139 at the pinion | Five faces, 8.6 kN, 3.4 MPa of 10 | **2.9** |
+| Teeth, 25 and 45, module 2.5, 24 wide | 4.4 kN: root 217 MPa of 700; face 1020 of 1500, hardened | **1.5** |
+| Opener shaft Ø18; key; cup's pin | 305 MPa of 900; 245 of 490; 273 of 800 | **2** |
+| Planets, last round | Teeth 157 MPa of 270, strong bronze; pins 161 of 600 | **1.7** |
+| Motor | Needs 0.8 Nm for friction (70 Nm) and what is left over, gives 2.5; then the clutch slips. 80 W, 8 seconds | **3** |
+| Your hand, 1.7 m from the hinge | (250 + 70 ± 25) / 1.7 = 170 to 200 N, 18 to 21 kg | |
+
+**If a spring breaks,** its guide tube keeps the coils in line and it goes on pushing, about one coil shorter: 75 Nm less, which the clutch holds. If a link broke, 800 Nm would be missing and the hatch would sink against the clutch.
+
 ## Not proven
 
-- **The opener is too weak for the real weight.** It was sized for a guessed 90 kg; by its parts the hatch weighs about 370, its middle 0.82 m from the hinge. Held level that is about 3000 Nm, four times as much (hand sums, not simulated):
-  - Motor: about 17 Nm at its shaft, not 4.
-  - Pinion: about 55 kN on teeth 27 mm wide, on one side only. Too much for steel teeth this small.
-  - Clutch: about 1000 Nm through six plates 68 mm across needs a spring of some 60 kN, over 20 MPa on the plates. It can't hold the hatch level, and "pull 20 kg at the edge" is then only a tenth of what it holds, less than friction varies.
-  - What still works: the way it swings, the catch, the crane that hangs it. **Open for a redesign** (shapes change, so not done here): a lighter hatch (its frame, 190 kg of steel, in aluminium: about 245 kg in all, still too much alone), the weight balanced by springs or gas struts, or a drive on both sides with a brake instead of the clutch.
-- Clutch grip: it must hold the hatch level yet slip at a pull of about 20 kg at the edge. Real friction may need a brake.
+- Hand sums, not simulated. Real friction varies: the clutch nut sets the grip, the spring nuts trim the balance.
+- Fatigue of the big springs; the back plate's honeycomb round its ten screws.
+- The roller is 47 mm shorter at its right end and 20 mm at its left, so gear and lug show beside it: to be judged in a picture.
 - The snap over the strikers is allowed for by shape, not simulated. Strength, seal squeeze, how the handle feels.
