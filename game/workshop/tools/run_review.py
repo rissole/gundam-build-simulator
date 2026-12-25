@@ -67,7 +67,7 @@ DEMO_FIRST, DEMO_END = "foot", "chest"
 MACHINE_STAGES = {"joint_restraints": ("left_leg_dock", "right_leg_dock")}
 CANARY = "foot"
 DEFINITIONS = {"assembly-definitions.json", "pitch-actuator-definitions.json", "leg-prototype-definitions.json",
-               "robot-definitions.json", "foot-build-definitions.json", "leg-armour.json", "leg-wiring.json"}
+               "robot-definitions.json", "foot-build-definitions.json", "leg-armour.json", "leg-wiring.json", "core-build.json"}
 
 
 def git(*args: str) -> str:
@@ -376,7 +376,8 @@ def run_regressions(names: list[str], log: Path) -> dict:
 # (a) Generated data stays byte-identical to its generator (README order).
 
 GENERATORS = ("author_foot_sources", "author_workshop_blockout", "author_pitch_actuator", "author_leg_prototype",
-              "author_foot_build", "author_hip_build", "author_orientation", "author_visual_models")
+              "author_foot_build", "author_hip_build", "author_orientation", "author_visual_models",
+              "author_core_build")
 
 
 def code_strings(path: Path) -> str:

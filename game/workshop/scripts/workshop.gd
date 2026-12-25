@@ -202,6 +202,7 @@ func _load_content() -> void:
 func _build_world_steps() -> Array:
 	return [["world",world.build],["foot",world.load_foot],
 		["leg sources",func():preload("res://scripts/leg_source_geometry.gd").add_sources(source,leg_content)],
+		["core sources",func():preload("res://scripts/core_parts.gd").add_sources(source,leg_content.get("core_sources",{}))],
 		["mirrored sources",func():
 			preload("res://scripts/mirrored_sources.gd").add(source,leg_content.get("mirror_sources",{}))
 			for record in leg_content.parts:

@@ -54,6 +54,7 @@ ROUTINE = (
     'foot_jig_input_test',  # The foot jig's hand controls by real input, foot_drives to the hand-off (tactile controls pilot).
     'foot_prop_input_test',  # The core prop's hand chain by real input over its whole travel: PREP, then the hard stop at the pin line (K01-K04).
     'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
+    'core_build_content_test',  # Playable coils, leads and earth cap: stock, pages, poses, the core_coils stage.
     'core_parts_test',
     'hip_build_content_test',
     'hip_build_drive_test',
@@ -196,6 +197,7 @@ DIAGNOSTIC = (
 # it (tests/kit/stage_fixtures.gd, made once per run) instead of each staging
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
+    'core_build_content_test': 'core_coils',
     'crane_ride_test': 'pelvis',
     'crane_ride_landing_test': 'pelvis_flight',
     'crane_ride_release_test': 'pelvis_seated',

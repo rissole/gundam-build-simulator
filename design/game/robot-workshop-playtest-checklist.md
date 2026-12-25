@@ -100,6 +100,38 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Findings](#findings): 0 open
 
 
+## Power core coils: parts and pages (no winder yet) — 2026-12-25
+
+The four coils, four leads and earth cap build on the workbenches, from
+temporary shelves and a table behind workbenches 1 and 2. Until the winder is
+built the outer winding cannot be fetched by hand, so a hand-built coil stops
+at "Outer layer"; loading "Core delivery" supplies the finished coils.
+
+- [ ] Load: "Power core coils" (`./play.command -- --stage=core_coils`).
+  Go to: shows as soon as the stage loads, behind workbenches 1 and 2.
+  Judge: are the core shelves and table easy to find and to reach?
+- [ ] Load: "Power core coils". Go to: Power core coils, STEP 9 OF 41, "Lead bar".
+  Judge: does the lead held upside down on the stand read as something you drop parts into?
+
+New player text (object to any in play):
+
+- Stage and chapter "Power core coils"; stage line "Build the four coils, four leads and the earth cap on the workbenches."
+- Build names "Coil 1" to "Coil 4", "Lead 1" to "Lead 4", "Earth cap"; part names are those of core-parts.json.
+- Stage start refusals "Put the bare first core tube back on the core table." and
+  "Clear a workbench stand for the first core tube." (likewise for each coil, lead and the cap).
+- Manual step goals:
+  - "Core tube" (new): "Slide the rear cheek onto the core tube, then spring a cheek ring into the tube's groove."
+  - "Start bar" (new): "Tilt the front end up, then fit the start bar, core sleeve, front cheek and second cheek ring."
+  - "Inner layer" (new): "Clip the inner winding onto the start bar."
+  - "Layer sleeve" (new): "Spring the layer sleeve open and close it round the inner winding."
+  - "Outer layer" (new): "Fit the outer winding over the layer sleeve."
+  - "Terminals" (new): "Push the short and long terminals into the trough, then screw both terminals down."
+  - "Cover and shoe" (new): "Snap on the terminal cover, then press the notch shoe into the notch."
+  - "Straps" (new): "Hook the three coil straps over the rim and click each strap down."
+  - "Lead bar" (new): "Drop the lead bar and lead base into the lead jacket, then screw in both lead pins."
+  - "Quarter-turn locks" (new): "Push a wedge rod up through each lead pin, then spin a lock knob onto each rod."
+  - "Earth cap" (new): "Lay the earth tongue in the cap body, pin the tongue down with the lead pin, then fit the wedge rod and lock knob."
+
 ## Hardware bank and aisle 3 — 2026-12-25
 
 Swarm packet W2. The fasteners used by more than one section now share one bank of drawers in three sizes at the mouth of aisles 2 and 3, where

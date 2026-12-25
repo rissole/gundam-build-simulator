@@ -11,6 +11,7 @@ const HIP = "res://assets/hip-workshop.json"
 ## (tools/author_leg_wiring.py, tools/author_leg_armour.py).
 const LEG_WIRING = "res://assets/leg-wiring.json"
 const LEG_ARMOUR = "res://assets/leg-armour.json"
+const CORE_BUILD = "res://assets/power-core/core-build.json"
 
 static func scenario() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/heel-pads.json"))
@@ -96,6 +97,7 @@ static func load_workshop() -> Dictionary:
 	_apply_hip(data,leg_content)
 	_apply_leg_wiring(data,leg_content)
 	_apply_leg_armour(data,leg_content)
+	_apply_core(data,leg_content)
 	config.parts.append_array(leg_content.parts)
 	config.builds.append_array(leg_content.get("builds",[]))
 	config.builds.append_array(room.builds)
@@ -156,6 +158,20 @@ static func _apply_leg_wiring(data: Dictionary, content: Dictionary) -> void:
 	content.sources.merge(wiring.sources,true)
 	content.parts.append_array(wiring.items)
 	content.equipment["shin_latches"] = wiring.latches
+
+## The power core's buildable coils, leads and earth cap, their stock and build
+## homes (tools/author_core_build.py). Their models are CoreParts' own, so they
+## are kept apart from the leg's generated sources.
+static func _apply_core(data: Dictionary, content: Dictionary) -> void:
+	var core: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CORE_BUILD))
+	apply_definitions(data,core)
+	content.core_sources = core.sources
+	content.parts.append_array(core.items)
+	content.builds = content.get("builds",[])+core.builds
+	content.core_kit_columns = core.kit_columns
+	content.core_tables = core.tables
+	content.core_unstocked = core.unstocked
+	content.hip_kit_rotations = content.hip_kit_rotations.merged(core.kit_rotations)
 
 ## Leg armour fitted by hand and by crane: its plates, their bolts, the crane
 ## plate's stand and the left leg's added slots and pages.

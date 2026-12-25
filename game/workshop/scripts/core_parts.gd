@@ -8,6 +8,7 @@ extends RefCounted
 const PARTS = "res://assets/power-core/core-parts.json"
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
+const Finish = preload("res://scripts/robot_kit_finish.gd")
 
 static var _data = null
 static var _models: Dictionary = {}
@@ -73,3 +74,45 @@ static func load_sources() -> Dictionary:
 	var out := {}
 	for uid in data().sources:out[uid] = {"mesh":mesh(uid),"transform":seat(uid),"family":data().sources[uid].family}
 	return out
+
+## A full reel of copper strip, along Z: plain cylinders {material, radius, z0, z1}
+## (core-build.json), one surface for each.
+static func reel_mesh(discs: Array) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for disc in discs:
+		var cylinder := CylinderMesh.new()
+		cylinder.top_radius = disc.radius
+		cylinder.bottom_radius = disc.radius
+		cylinder.height = disc.z1-disc.z0
+		cylinder.radial_segments = 48
+		cylinder.rings = 0
+		var tool := SurfaceTool.new()
+		tool.append_from(cylinder,0,Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(0,0,(disc.z0+disc.z1)/2)))
+		tool.set_material(Finish.material(disc.material))
+		tool.commit(out)
+	return out
+
+## The playable pieces' sources (core-build.json "sources", `records`) into the
+## workshop's own, as LegSourceGeometry.add_sources does the leg's.
+static func add_sources(destination: Dictionary, records: Dictionary) -> void:
+	for uid in records:
+		var record: Dictionary = records[uid]
+		var made: Mesh = reel_mesh(record.reel) if record.has("reel") else mesh(uid)
+		var size: Vector3 = made.get_aabb().size
+		var q: Array = record.quaternion
+		var p: Array = record.position
+		destination[uid] = {"mesh":made,"family":record.family,
+			"transform":Transform3D(Basis(Quaternion(q[0],q[1],q[2],q[3])),Vector3(p[0],p[1],p[2])),
+			"small":maxf(size.x,maxf(size.y,size.z)) < LegSourceGeometry.SMALL_SIZE}
+
+## A low table for finished builds: core-build.json "tables" {x0,x1,z0,z1,top}.
+static func table(game: Node, parent: Node3D, spec: Dictionary) -> void:
+	var finish: Material = game.material(Color("56656b"))
+	var x: float = (spec.x0+spec.x1)/2
+	var z: float = (spec.z0+spec.z1)/2
+	var width: float = spec.x1-spec.x0
+	var depth: float = spec.z1-spec.z0
+	game.box(parent,Vector3(x,spec.top-.035,z),Vector3(width,.07,depth),finish,true)
+	for leg in 4:
+		for side in [-1,1]:
+			game.box(parent,Vector3(spec.x0+.05+(width-.1)*leg/3.0,(spec.top-.07)/2,z+side*(depth/2-.05)),Vector3(.07,spec.top-.07,.07),finish,true)

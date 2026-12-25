@@ -27,6 +27,10 @@ const CYLINDER_BENCHES = ["bench_1_span","bench_2_span","bench_3_span","bench_4_
 ## Player words for each cartridge in refusals ("the first hip cylinder"):
 ## build ids never reach player text.
 const CYLINDER_ORDINALS = {"cyl_1":"first","cyl_2":"second","cyl_3":"third","cyl_4":"fourth","cyl_5":"fifth","cyl_6":"sixth"}
+# Build -> the root part the start check and refusals name.
+const CORE_BUILDS = {"core_coil_1":"first core tube","core_coil_2":"second core tube","core_coil_3":"third core tube","core_coil_4":"fourth core tube",
+	"core_lead_1":"first lead jacket","core_lead_2":"second lead jacket","core_lead_3":"third lead jacket","core_lead_4":"fourth lead jacket","core_cap":"cap body"}
+const CORE_STANDS = ["prep","prep2","prep3","prep4","prep7","prep8","prep9","prep10"]
 var game: Node
 ## Optional diagnostic observer, told before each staged control and given each
 ## fill, so an audit sees every control and connection in its working state.
@@ -163,6 +167,10 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,_equipment("foot_jig").beams_stop()=="down","Let the clamp beams draw down.")
 			_location(errors,"sole_pallet","support:pallet_rest")
 			_location(errors,"chest","support:chest_store")
+		"core_coils":
+			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			for build in CORE_BUILDS:
+				_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put the bare "+CORE_BUILDS[build]+" back on the core table.")
 		"core":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
@@ -224,6 +232,7 @@ func complete(stage: String) -> String:
 		"left_leg_dock":return _leg_dock("left")
 		"right_leg_dock":return _leg_dock("right")
 		"chest":return _chest()
+		"core_coils":return _core_coils()
 		"core":return _core()
 		"backpack":return _backpack()
 		"left_arm":return _arm("left")
@@ -551,6 +560,24 @@ func _hip_cylinders(side: String) -> String:
 			if not error.is_empty():return build+": "+error
 		_fill(build)
 		if not game.model.milestone(build,"ready"):return build+": the supplied cartridge is not ready."
+	return ""
+
+## The core's coils, leads and earth cap, each built on a free workbench stand
+## and put back finished at its home on the core table.
+func _core_coils() -> String:
+	for build in CORE_BUILDS:
+		var free: Array=CORE_STANDS.filter(func(stand):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+stand) and game.station_error(stand,build).is_empty())
+		if free.is_empty():return "Clear a workbench stand for the "+CORE_BUILDS[build]+"."
+		var error: String=game.automation.suspend_at_station(build,free[0])
+		if not error.is_empty():return build+": "+error
+		_fill(build)
+		if not game.model.milestone(build,"ready"):return build+": the supplied pieces are not complete."
+		error=game.model.move_assembly(build,"loose")
+		if not error.is_empty():return build+": "+error
+		var body: RigidBody3D=game.bodies[build]
+		body.reparent(game);body.freeze=false;body.gravity_scale=1
+		game.components.place_at_home(build)
+		game.refresh_assembly_collision(build)
 	return ""
 
 ## Each ready cartridge carried from its bench into its hip slot (the dock runner

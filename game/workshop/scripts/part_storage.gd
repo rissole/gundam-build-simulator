@@ -56,6 +56,9 @@ func setup() -> void:
 	if not rotations.is_empty():
 		hall = hall.duplicate();hall.rotations = hall.rotations.merged(rotations)
 	for column in game.leg_content.get("hip_kit_columns",[]):_column(column)
+	colours.core_kit = game.material(Color("c98a4b"))
+	for column in game.leg_content.get("core_kit_columns",[]):_column(column)
+	for spec in game.leg_content.get("core_tables",[]):preload("res://scripts/core_parts.gd").table(game,self,spec)
 	for column in hall.end_bays:_column(column)
 	_hardware_bank(hall.fasteners)
 	# The orientation room's rack stands apart, so it can hide with the room.

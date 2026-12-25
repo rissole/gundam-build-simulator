@@ -57,10 +57,13 @@ func builds() -> void:
 	var game: Dictionary = Content.load_workshop()
 	var data: Dictionary = {"version":1,"parts":core.parts.duplicate(),"assemblies":core.assemblies}
 	expect(core.shared_kinds.all(func(kind):return game.data.parts.has(kind)),"the shared screws and washer are the game's own")
-	expect(core.parts.keys().all(func(kind):return not game.data.parts.has(kind)) and core.assemblies.keys().all(func(id):return not game.data.assemblies.has(id)),"no kind or definition clashes with the game's")
+	# The playable pieces (core-build.json) are these same ones, loaded into the game.
+	var playable: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/power-core/core-build.json"))
+	expect(core.parts.keys().all(func(kind):return playable.parts.has(kind) or not game.data.parts.has(kind)) and core.assemblies.keys().all(func(id):return playable.assemblies.has(id) or not game.data.assemblies.has(id)),"no kind or definition clashes with the game's")
 	var stock := {}
 	for part in game.scenario.parts:stock[part.instance_id] = true
 	stock.merge(game.content.sources)
+	for item in playable.items:stock.erase(item.instance_id)
 	expect(core.items.all(func(item):return not stock.has(item.instance_id)),"no piece clashes with the game's stock")
 	for kind in core.shared_kinds:
 		if game.data.parts.has(kind):data.parts[kind] = game.data.parts[kind]
