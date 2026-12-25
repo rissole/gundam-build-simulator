@@ -6,6 +6,7 @@ extends "res://tests/kit/cue_walk.gd"
 ## `from` and `to` limit the looks, not the work, so a long stage can be split.
 const Stages=preload("res://scripts/build_stages.gd")
 const Rack=preload("res://scripts/waiting_rack.gd")
+const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
 ## Stages whose chapters are not named like them.
 const CHAPTERS := {"foot":["left_foot_frame"],"actuator":["left_foot_core"],"foot_drives":["left_foot_drives"],"foot_sole":["left_foot_sole"],
 	"pelvis":["pelvis_delivery"],"head_sensors":["head_sensors","face"]}
@@ -13,14 +14,21 @@ const CHAPTERS := {"foot":["left_foot_frame"],"actuator":["left_foot_core"],"foo
 const PATIENCE:=3
 var stages: RefCounted
 var chapters: Array
+## The workshop the saves are loaded into, and its own lookout (_saved()).
+var loaded: Node
+var _there: RefCounted
+var _loads: Dictionary={}
+var saves:=0
 
 static func chapters_of(stage: String) -> Array:return CHAPTERS.get(stage,[stage])
 
 func walk(stage: String, from: int = 1, to: int = 9999) -> void:
 	stages=Stages.new(game);chapters=chapters_of(stage);sync()
 	if _steps().is_empty():faults.append(stage+": the manual has no pages for it");return
+	var stirred:=true
 	for turn in 3000:
-		sync()
+		# Hand work on a page that is not looked at moves nothing: no frame, and no second reading.
+		if stirred:sync()
 		var at:=current()
 		if at.is_empty() or str(at.step.chapter.id) not in chapters:break
 		var number:=_number(at)
@@ -29,6 +37,7 @@ func walk(stage: String, from: int = 1, to: int = 9999) -> void:
 		_met(at)
 		var was:=_key()
 		await _settled(at)
+		if looking and _loads_here(at):await _saved(at)
 		var error: String=await _do(at)
 		sync();_met(at)
 		if _key()==was and await _asides(at,error):
@@ -36,7 +45,8 @@ func walk(stage: String, from: int = 1, to: int = 9999) -> void:
 		if _key()==was:
 			fault(at,"worked","the manual does not go on: "+(error if not error.is_empty() else "the work changed nothing"))
 			break
-		await game.get_tree().physics_frame
+		stirred=looking or at.objective.get("op","")!="fit"
+		if stirred:await game.get_tree().physics_frame
 	var steps:=_steps()
 	for i in range(maxi(from-1,0),mini(to,steps.size())):
 		var step: Dictionary=steps[i]
@@ -51,6 +61,50 @@ func _settled(at: Dictionary) -> void:
 	for tick in PATIENCE*60:
 		if not guide.asked_entries().is_empty() or place.fetching_first():return
 		await _ticks(1);sync()
+
+## A save is loaded as each page opens, and before the first of each machine's commands: a load
+## takes half a second, and the same command again leaves the same machine state.
+func _loads_here(at: Dictionary) -> bool:
+	var via: Dictionary=at.objective.get("via",{})
+	var work: String="%s %s"%[at.objective.get("machine",via.get("machine","")),str(at.objective.get("command",via.get("command",""))).get_slice(":",0)]
+	var page: String="%s %d"%[at.step.owner,at.step.page]
+	var fresh: bool=not _loads.has(page) or work!=" " and not _loads.has(work)
+	_loads[page]=true;_loads[work]=true
+	return fresh
+
+## The workshop saved as the objective opens and loaded into another one, as a player's next
+## launch does: the manual is on the same objective and lights the same things. A crane under
+## way reloads stopped, so there the manual may ask for its trip again, but lights something.
+func _saved(at: Dictionary) -> void:
+	var t:=Time.get_ticks_usec()
+	sync()
+	var here:=lit();var riding: bool=stages._equipment("service_crane")!=null and stages._equipment("service_crane").ride.flying()
+	if loaded==null:
+		var path:="user://cue_walk_%d.json"%OS.get_process_id()
+		DirAccess.remove_absolute(path)
+		loaded=await Roundtrip.boot_isolated(game.get_tree(),path)
+		_there=load("res://tests/kit/cue_walk.gd").new(loaded)
+	loaded.process_mode=Node.PROCESS_MODE_INHERIT;saves+=1
+	var file:=FileAccess.open(loaded.save.path,FileAccess.WRITE)
+	file.store_string(JSON.stringify(game.save.snapshot()));file.close()
+	if not loaded.save.load_saved():fault(at,"saved and loaded","the save is refused: "+str(loaded.save.notice))
+	else:
+		loaded.save.place_player()
+		await _ticks(3)
+		_there.sync()
+		var then: Dictionary=_there.current()
+		var there: Array=_there.lit()
+		var same: bool=not then.is_empty() and label(then)==label(at)
+		if there.is_empty() and not here.is_empty():fault(at,"saved and loaded","nothing is lit")
+		elif not same and not riding:fault(at,"saved and loaded","the manual goes to "+(label(then) if not then.is_empty() else "no page"))
+		elif same and there!=here and not riding:fault(at,"saved and loaded","lit before: %s; after: %s"%[", ".join(here),", ".join(there)])
+	loaded.process_mode=Node.PROCESS_MODE_DISABLED
+	_t("saved",t)
+
+func close() -> void:
+	if loaded==null:return
+	DirAccess.remove_absolute(loaded.save.path)
+	loaded.get_parent().free();loaded=null
 
 ## A refusal the work ran into that lights its own way out is followed, as a player would,
 ## and the objective tried once more. The live guide is shown the whole text, as the toast does it.
@@ -181,12 +235,16 @@ func _make_room(at: Dictionary) -> String:
 		probe("opens")
 		var station:=_lit_station(other)
 		if station.is_empty() and not Rack.has(other):return "the %s is lit to be moved, and no place for it"%other
-		var error: String=Rack.put(game,other) if station.is_empty() else game.automation.suspend_at_station(other,station)
+		var error: String=Rack.put(game,other) if station.is_empty() else _sent_home(other) if station=="home" else game.automation.suspend_at_station(other,station)
 		if not error.is_empty():return error
 		sync()
 	return "builds keep being lit to be moved"
 
-## Where the held build's cue sends it, seen from where it is picked up.
+func _sent_home(build: String) -> String:
+	var error: String=game.model.move_assembly(build,"held")
+	return game.components.put_home(build) if error.is_empty() else error
+
+## Where the held build's cue sends it ("home" for its first place), seen from where it is picked up.
 func _lit_station(build: String) -> String:
 	var station:="";var eyes: Transform3D=game.camera.global_transform
 	_eye(game.bodies[build].global_position+Vector3(0,.3,1.3),game.bodies[build].global_position)
@@ -196,6 +254,7 @@ func _lit_station(build: String) -> String:
 	body.reparent(game);body.held=true;sync()
 	for goal in place.placements():
 		if goal.has("station") and station.is_empty():station=str(goal.station)
+		if goal.has("home"):station="home"
 	body.held=false;body.reparent(parent);body.global_transform=pose
 	game.camera.global_transform=eyes
 	game.model.move_assembly(build,was);sync()
