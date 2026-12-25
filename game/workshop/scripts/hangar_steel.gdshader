@@ -23,13 +23,13 @@ void fragment() {
 	vec3 side = abs(facing);
 	vec2 at = side.y > 0.6 ? place.xz : (side.x > side.z ? place.zy : place.xy);
 	float broad = texture(grain_map, at * vec2(0.21, 0.07)).r;
-	vec3 color = paint.rgb * mix(0.93, 1.06, tone) * mix(0.90, 1.05, smoothstep(0.86, 0.98, broad));
+	vec3 color = to_light(paint.rgb) * mix(0.93, 1.06, tone) * mix(0.90, 1.05, smoothstep(0.86, 0.98, broad));
 	float dust = max(facing.y, 0.0) * 0.35;
 	color = mix(color, vec3(0.20, 0.23, 0.27), dust);
 	// The lamps hang below the roof's steel and light none of it.
-	float fill = mix(1.0, 0.4, smoothstep(15.0, 23.0, place.y));
-	ALBEDO = color * fill;
-	EMISSION = color * hall_light(place, normalize(facing)) * 0.45;
+	float fill = mix(1.0, 0.55, smoothstep(15.0, 23.0, place.y));
+	ALBEDO = to_shown(color * fill);
+	EMISSION = over(ALBEDO, color * hall_light(place, normalize(facing)) * 0.45);
 	METALLIC = metal * (1.0 - dust) * fill;
 	SPECULAR = 0.35 * fill;
 	ROUGHNESS = clamp(gloss + 0.1 + dust, 0.3, 0.95);

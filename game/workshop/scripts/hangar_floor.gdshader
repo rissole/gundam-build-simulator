@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+#include "res://scripts/hangar_light.gdshaderinc"
 
 // Sealed concrete in poured slabs. Its satin coat carries each high lamp as a long soft
 // streak below it, and the high windows as a cool band: a real floor's, drawn from the
@@ -12,8 +13,7 @@ uniform float streak = 0.32;
 uniform float window = 0.05;
 uniform sampler2D grain_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cloud_map : filter_linear_mipmap_anisotropic, repeat_enable;
-// Three rows of five lamps: the first one's x and z, the steps between, one height. Not
-// a list: the browser's renderer read an array of places as nothing.
+// Three rows of five lamps: the first one's x and z, the steps between, one height.
 uniform vec4 lamps;
 uniform float lamp_height = 24.0;
 varying vec3 place;
@@ -64,7 +64,8 @@ void fragment() {
 	glass *= smear(down, (19.3 + tall) / max(far, 1.0)) * smoothstep(3.0, 8.0, far);
 
 	ALBEDO = color;
-	EMISSION = up > 0.5 ? (lamp.rgb * light * streak + sky.rgb * glass * window) * mix(0.82, 1.08, fine) : vec3(0.0);
+	vec3 mirrored = (to_light(lamp.rgb) * light * streak + to_light(sky.rgb) * glass * window) * mix(0.82, 1.08, fine);
+	EMISSION = up > 0.5 ? over(color, mirrored) : vec3(0.0);
 	SPECULAR = 0.5;
 	ROUGHNESS = 0.28 + 0.04 * wear;
 }

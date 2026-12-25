@@ -3,6 +3,19 @@
 // a broken shadow, it costs no shadow map, and the browser draws the same.
 const vec3 LAMP_TINT = vec3(1.0, 0.94, 0.84);
 const vec3 SUN_TINT = vec3(1.0, 0.95, 0.86);
+// The browser's renderer hands a shader its colours as painted and adds light to them
+// as shown, where the normal one works in light itself: the same sum comes out with
+// twice the contrast there. Work in light, and hand each renderer what it expects.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+vec3 to_light(vec3 shown) { return pow(max(shown, vec3(0.0)), vec3(2.2)); }
+vec3 to_shown(vec3 light) { return pow(max(light, vec3(0.0)), vec3(0.4545)); }
+#else
+vec3 to_light(vec3 shown) { return shown; }
+vec3 to_shown(vec3 light) { return light; }
+#endif
+// What to emit over a surface that shows `base` to add `extra` light to it.
+vec3 over(vec3 base, vec3 extra) { return to_shown(to_light(base) + extra) - base; }
+
 // Lamps over the walls, x and z. West, east, north, south.
 const vec2 RAKES[10] = {vec2(-11.0, -3.0), vec2(-11.0, 14.5), vec2(-11.0, 32.6), vec2(23.0, 5.5), vec2(23.0, 23.6),
 	vec2(-6.0, 36.0), vec2(13.0, 36.0), vec2(-3.0, -6.0), vec2(8.2, -6.0), vec2(15.8, -6.0)};
@@ -13,7 +26,7 @@ float shaft(float across, float pitch, float offset, float seed) {
 	float off = abs(fract(at) - 0.5) * pitch;
 	float strength = mix(0.35, 1.0, fract(sin(floor(at) * 12.98 + seed) * 43758.5));
 	float bars = 1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.34, abs(fract(across / 1.45) - 0.5) * 1.45));
-	return (1.0 - smoothstep(0.9, 2.0, off)) * strength * bars;
+	return (1.0 - smoothstep(1.0, 2.7, off)) * strength * bars;
 }
 
 vec3 hall_light(vec3 place, vec3 normal) {
@@ -34,5 +47,5 @@ vec3 hall_light(vec3 place, vec3 normal) {
 		sun = shaft(place.x + place.y, 10.6, 0.1, 4.1) * smoothstep(3.0, 9.0, place.y) * (1.0 - smoothstep(14.0, 20.0, place.y));
 	}
 	sun *= max(dot(normal, vec3(-0.577, 0.577, -0.577)), 0.0);
-	return LAMP_TINT * rake * 2.0 + SUN_TINT * sun * 7.0;
+	return LAMP_TINT * rake * 2.2 + SUN_TINT * sun * 6.5;
 }

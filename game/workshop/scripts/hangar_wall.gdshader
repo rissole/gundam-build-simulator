@@ -53,7 +53,7 @@ void fragment() {
 	vec2 cell = vec2(floor(along / wide), floor((place.y - dado) / tall));
 	float tone = fract(sin(dot(cell, vec2(12.98, 78.23)) + abs(inward.x) * 3.0) * 43758.5);
 	float broad = smoothstep(0.86, 0.98, texture(grain_map, vec2(along * 0.33, place.y * 0.018)).r);
-	vec3 color = paint.rgb * mix(0.90, 1.10, tone) * mix(0.86, 1.08, broad);
+	vec3 color = to_light(paint.rgb) * mix(0.90, 1.10, tone) * mix(0.86, 1.08, broad);
 
 	vec3 normal = inward;
 	float glint = 0.0;
@@ -80,7 +80,7 @@ void fragment() {
 		glint = mix(0.12, glint * mix(0.2, 1.8, part), seen);
 		normal = normalize(inward - axis * slope * 0.5);
 		// Pans lie in the ribs' shade and hold the dust.
-		color *= mix(0.10, 1.0, height) * (1.0 + 0.35 * slope);
+		color *= mix(0.14, 1.0, height) * (1.0 + 0.3 * slope);
 		color *= 1.0 + (whole * 0.6 + part * 0.4 - 0.5) * 0.7 * seen;
 	}
 	color *= 1.0 - 0.45 * line(along, wide, 0.02, pixel_along);
@@ -88,13 +88,13 @@ void fragment() {
 	float screws = line(along + 0.095, RIB, 0.035, pixel_along) * line(place.y, 4.0, 0.035, pixel);
 	color = mix(color, vec3(0.12, 0.17, 0.24), screws * 0.7);
 	// Dirt thickens toward the floor.
-	color *= mix(0.72, 1.0, smoothstep(0.0, 6.0, place.y));
+	color *= mix(0.8, 1.0, smoothstep(0.0, 6.0, place.y));
 	float low = 1.0 - smoothstep(plinth_height, plinth_height + pixel, place.y);
-	color = mix(color, plinth.rgb * mix(0.9, 1.05, broad), low);
-	float fill = 0.45 * mix(1.0, 0.4, smoothstep(15.0, 23.0, place.y));
+	color = mix(color, to_light(plinth.rgb) * mix(0.9, 1.05, broad), low);
+	float fill = 0.56 * mix(1.0, 0.45, smoothstep(15.0, 23.0, place.y));
 	vec3 light = hall_light(place, normal);
-	ALBEDO = color * fill;
-	EMISSION = color * light + vec3(0.35, 0.68, 1.0) * glint * (light * 0.14 + 0.05 * fill);
+	ALBEDO = to_shown(color * fill);
+	EMISSION = over(ALBEDO, color * light + vec3(0.35, 0.68, 1.0) * glint * (light * 0.14 + 0.05 * fill));
 	NORMAL = normalize((VIEW_MATRIX * vec4(normal, 0.0)).xyz);
 	METALLIC = 0.0;
 	SPECULAR = 0.12;

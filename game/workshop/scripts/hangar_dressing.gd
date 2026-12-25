@@ -17,7 +17,7 @@ extends RefCounted
 const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 ## The hall's own colours, all of them here; `ink` is the wall lettering's.
 ## Equipment keeps the kit's palette (platform_kit.gd ROLES).
-const PAINT = {"wall":"12407f","plinth":"3c4753","floor":"343f50","joint":"1c232a","roof":"102c56",
+const PAINT = {"wall":"12407f","plinth":"3c4753","floor":"303e53","joint":"1c232a","roof":"102c56",
 	"frame":"465b73","girt":"163a70","door":"10335f","leaf":"2a3c50","duct":"a3adb6","ink":"c4cfd8"}
 const AMBIENT = .52
 const KEY = .34
