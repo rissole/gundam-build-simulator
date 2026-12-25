@@ -81,8 +81,8 @@ Same shape means same number, everywhere in the core. Parts with different numbe
 ## Rules for every document
 
 - **CSV:** `rows-<name>.csv` with the header `part_id,name,subassembly,category,qty,handed,finish,visibility,status,source,merge_group,motion_group,pivot,axis,travel`. `qty` is for the whole core (four coils together). `category`: part, bolt, hardware or captive. `pivot` "x y z" in metres
-  of the first one, `axis` "x y z", `travel` like "0..100 deg" or "0..-0.050 m"; empty for what never moves. No commas inside a field. Merge groups: one per sub-assembly and motion group.
-- **Colours:** Ivory, Frame (gunmetal), Chrome (bright steel), Grey (dark steel), Ochre, Rubber, Red, Copper, CoreGlow (amber glass). Finish names in words, as in the breakdown.
+  of the first one, `axis` "x y z", `travel` like "0..100 deg" or "0..-0.050 m"; empty for what never moves. No commas inside a field. Merge groups: one per sub-assembly and motion group, and per copy where the player fits copies one at a time; a range (`PC-120_1..4`) stands for several.
+- **Colours:** Ivory, Frame (gunmetal, dark steel), Chrome (bright steel), Ochre, Rubber, Red, Copper, Gap (dark board), CoreGlass (clear amber glass), CoreGlow (the frosted arc tube). Finish names in words, as in the breakdown.
 - **Threads** are plain cylinders at their outer size in the model. Real screws, plates with thickness, no text.
 - **Checks:** `<name>_checks.py`, standard library, under 30 s, imports `core_checks` as `K` for the neighbours' shapes; prints "ok" or "NO" lines. **Drawings:** `<name>-apart.svg` and `<name>-together.svg` from `<name>_pictures.py`, each under 150 KB, every piece named once.
 - **Look:** door, lever, heart, copper as in [images](images/README.md). Work inside those shapes.

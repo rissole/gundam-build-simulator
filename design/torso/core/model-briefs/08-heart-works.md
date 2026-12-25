@@ -7,7 +7,7 @@ The case is another run (`heart`). `design/torso/core/heart-together.svg` shows 
 
 ## Files, axes, objects
 
-- **Kit:** `models/kit/kit.blend` (materials `K.*`); `finish(mesh)` in `models/kit/src/finish.py` writes the `Detail` UVs and `COLOR_0` masks. Copy `skin()` from `models/leg-3d03/src/knee_build.py`: sharp edges from 0.53 rad before weighted normals, no edge wear on long facets of round parts.
+- **Kit:** `models/kit/kit.blend` (materials `K.*`). Finish each mesh with `skin(o)` from `models/kit/src/skin.py`, last and before pieces share it: shading, `Detail` UVs, `COLOR_0` wear masks. Add no wear of your own. Its `material(name)` makes what the kit lacks: `K.Copper`, `K.CoreGlass` (clear amber), `K.CoreGlow` (lit).
 - **New:** `models/power-core/heart-works.blend`, script `models/power-core/src/heart-works.py`, output in `models/power-core/output/`, one collection `heart-works`.
 - **Axes:** model in metres, Z up, X right, Y forward; origin on the core's axis. Every piece in its finished place. Sizes below are millimetres: r is the distance from the axis, "r 90..130, Y 235..245" a ring. Angles from behind (from -Y), anticlockwise from +X.
 - **Objects:** one top-level object per piece, `<part_id>__001` and up, pieces of one number sharing one mesh, turned or moved into place. No children. Origin at the middle of the piece's length, on the heart's axis, or on its own centre line if it stands off the axis.
@@ -23,7 +23,7 @@ Posts stand at r 80 at 30, 150 and 270 deg. "At 90s" means 90, 210, 330 deg.
 | PC-402 Carrier | 1 | Copper | Foot ring r 104..135, Y -775..-763, 13 dia holes at 90s, r 118. Hub r 30..100, Y -710..-690, 16 dia holes at the posts, three windows between them: r 42..94, 64 deg wide, at 90s. Three legs at the posts' angles join ring and hub: r 90..112, 18 deg wide, Y -763..-710 |
 | PC-403 Rear electrode | 1 | Chrome | Shank r 30, Y -710..-690; flange r 60, Y -690..-676; body r 34 on to Y -600, its tip rounded 5. Pocket in the tip 26 dia, back to Y -645 |
 | PC-404 Sodium capsule | 1 | Red | 26 dia, Y -645..-597, domed ends, one 2 deep groove round its middle |
-| PC-405 Graphite ring | 2 | Grey | r 34..46, 4 thick, at Y -676..-672 and -70..-66 |
+| PC-405 Graphite ring | 2 | Frame | r 34..46, 4 thick, at Y -676..-672 and -70..-66 |
 | PC-406 Post | 3 | Copper | 16 dia, Y -710..+40, ends chamfered 2 |
 | PC-407 Spacer | 12 | Ivory | r 8.5..14 round each post, 140 long, starting at Y -690, -530, -370, -210; five shallow grooves round it, 1.5 deep, like an insulator |
 | PC-408 Iron ring | 2 | Frame | r 48..130, 20 thick, at Y -540 and -220 (middles); 18 dia holes at the posts |
@@ -44,7 +44,6 @@ Posts stand at r 80 at 30, 150 and 270 deg. "At 90s" means 90, 210, 330 deg.
 - **What must read through amber glass from 1.5 m:** white spacers against copper posts, two dark solid rings either side of one bright open ring, the frosted tube down the middle.
 - **Parts must look different where their numbers differ:** iron ring solid and dark, getter ring open and bright, front plate white.
 - **Arc tube** uses `K.CoreGlow`, frosted and opaque. The game raises it when the cell is lit.
-- Make `K.Copper` in the kit's style if the kit lacks it: metallic 1, colour 0.72 0.42 0.26, roughness 0.38. The same for `K.CoreGlow`: colour 1.0 0.50 0.08, metallic 0, roughness 0.6 (frosted; the only `K.CoreGlow` in this file), emission the same colour, strength 0.6.
 - Rings and tubes 64 sides, posts, spacers and nuts 16 to 24, spring wire 8. **At most 25,000 triangles,** each part type counted once.
 
 ## Checks (one script; it prints PASS or the failing pair)

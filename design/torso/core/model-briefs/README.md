@@ -3,7 +3,8 @@
 Each brief carries the text below in full, so a run opens nothing else.
 
 - **Opening line:** "This brief is self-contained. Don't open AGENTS.md skills, workshop state or other docs unless named here. Work from the repository root. Size: M, about 50 steps, at most 2 render-compare-fix rounds."
-- **Kit:** `models/kit/kit.blend` (materials `K.*`); `finish(mesh)` in `models/kit/src/finish.py` writes the `Detail` UVs and `COLOR_0` masks. Copy `skin()` from `models/leg-3d03/src/knee_build.py`: sharp edges from 0.53 rad before weighted normals, no edge wear on long facets of round parts.
+- **Kit:** `models/kit/kit.blend` (materials `K.*`). Finish each mesh with `skin(o)` from `models/kit/src/skin.py`, last and before pieces share it: shading, `Detail` UVs, `COLOR_0` wear masks. Add no wear of your own. Its `material(name)` makes what the kit lacks: `K.Copper`, `K.CoreGlass` (clear amber), `K.CoreGlow` (lit).
+- **Sides:** at least 24 on anything round, or its facets wear like broken edges. Glass you see through is `K.CoreGlass`; only the arc tube is `K.CoreGlow`.
 - **Axes:** metres, Z up, X right, Y forward; origin on the core's axis. Every piece in its finished place. Angles from behind (from −Y), anticlockwise from +X. r is the distance from the axis.
 - **Objects:** one top-level object per piece, `<part_id>__001` and up, origin on its pivot (or its middle), pieces of one number sharing one mesh. Child objects only for what the player never separates. Extras: `instance_id`, `part_id`, `part_name` and `finish` read in code from
   the CSV, `merge_group`, `motion_group` where it moves, `armor` and `provisional` false. Plain screws, washers and dowels are not modelled: leave their holes.

@@ -37,8 +37,12 @@ share a mesh. The export reads each pivot back from the file.
 
 **Kit materials** export as plain values: viewport colour, metallic and roughness. Only
 `K.CoreGlow` also keeps its emission (plain colour and strength on its Principled node), and
-both tools refuse it without any. `K.Copper` and `K.CoreGlow` came with the power core; the
-game's `robot_kit_finish.gd` has no finish for them yet.
+both tools refuse it without any. `K.Copper`, `K.CoreGlow` and the clear `K.CoreGlass` came with
+the power core and are made by `models/kit/src/skin.py`; the game's `robot_kit_finish.gd` has no
+finish for them yet, and glass exports opaque: the game sets how clear it is.
+
+**Before committing a `.blend`** run `blend_clean.py -- FILE.blend`: it takes home paths out
+(the kit's texture path and the file browser's last folder). Strip PNGs with `magick -strip`.
 
 **Audit** checks one root node per instance, unique names, required extras and
 types (`instance_id part_id part_name finish merge_group` str, `armor provisional`

@@ -11,7 +11,7 @@ func _initialize() -> void:call_deferred("run")
 func kit_bound(mesh: Mesh) -> bool:
 	for surface in mesh.get_surface_count():
 		var material: Material = mesh.surface_get_material(surface)
-		if not material is ShaderMaterial or material.shader != Finish.SHADER:return false
+		if not material is ShaderMaterial or not material.shader in [Finish.SHADER,Finish.GLASS_SHADER]:return false
 		if material != Finish.material(material.resource_name):return false
 	return mesh.get_surface_count() > 0
 

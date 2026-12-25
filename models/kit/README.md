@@ -73,6 +73,11 @@ Use the material names below. Base swatches are sRGB. Convert once to linear or 
 | K.Rubber | #202024 | .02 | .59 | 0 |
 | K.Gap | #111116 | .18 | .68 | 0 |
 | K.Grey | #777674 | .08 | .48 | .8 |
+| K.Copper | #AA6840 | 1 | .38 | 0 |
+| K.CoreGlass | #F59A0A | 0 | .25 | 0 |
+| K.CoreGlow | #F59A0A, lit .6 | 0 | .6 | 0 |
+
+New models finish through [src/skin.py](src/skin.py): the same masks, with wear only on broken edges up to 7.5 mm wide, never across the narrow facets of a round. It also makes `K.Copper`, `K.CoreGlass` (clear, 35%) and `K.CoreGlow`, which this blend lacks. In the power core "dark steel" is `K.Frame`: `K.Grey` is a pale paint, lighter than the gunmetal beside it. The copper is matched to the coils in the [approved heart picture](../../design/torso/core/images/heart.jpg): browner and softer than the ochre paint beside it.
 
 **COLOR_0** is linear corner data. R is susceptibility to edge wear, G is cavity darkness (zero exposed), B is grime and A is one. The masks follow convex transitions and concave corners with authored adjustments. Cavity is a local approximation, without baked shadows from neighbouring parts. UV0 is the Detail layer, projected on the dominant face axis at two repeats per metre. Sample surface.png as repeating linear data with filtering and mipmaps. The glTF exporter flips V relative to Blender image coordinates. Use the imported UVs with the supplied PNG.
 

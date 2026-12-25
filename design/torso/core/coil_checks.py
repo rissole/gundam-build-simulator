@@ -164,6 +164,6 @@ def rows():
     seen = {"PC-301": 0, "PC-304": 0, "PC-305": 0, "PC-306": 0, "PC-308": 0}; q = (35+100)/1000; at = "%.4f %.4f %.4f" % (.336*cs(45)[0], q, .336*cs(45)[1])
     for t in INFO:
         L = "PC-130" if t < "PC-315" else "PC-131" if t < "PC-318" else "PC-131+PC-321"; L = {"PC-321": "PC-321", "PC-322": "PC-321", "PC-F8X16": "PC-130"}.get(t, L); merge, motion = GROUPS.get(t, (L, "")); lock = motion.startswith("lock")
-        out.append([t, INFO[t][0], L, "bolt" if t == "PC-F8X16" else "part", n[t], "no", INFO[t][1], "covered" if t in seen or t in ("PC-315", "PC-317", "PC-F8X16") else "visible", "designed 2026-12-25", "coil.md", merge, motion, at if lock else "", "%.4f 0 %.4f" % cs(45) if lock else "", "0..90 deg" if lock else ""])
+        out.append([t, INFO[t][0], L, "bolt" if t == "PC-F8X16" else "part", n[t], "no", INFO[t][1], "covered" if t in seen or t in ("PC-315", "PC-317", "PC-F8X16") else "visible", "designed 2026-12-25", "coil.md", merge, motion, at if lock else "", "%.4f 0 %.4f" % cs(45) if lock else "", "0..-90 deg with 0..-0.003 m along it" if lock else ""])
     csv.writer(open(os.path.join(HERE, "rows-coil.csv"), "w", newline=""), lineterminator="\n").writerows(out); print("rows-coil.csv: %d rows, %d pieces" % (len(out)-1, sum(n.values())))
 if __name__ == "__main__": rows() if "--rows" in sys.argv else main()

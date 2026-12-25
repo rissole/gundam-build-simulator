@@ -17,8 +17,8 @@ PC-315,Lead bar,PC-131,part,4,no,copper,covered,designed 2026-12-25,coil.md,PC-1
 PC-316,Lead jacket,PC-131,part,4,no,black rubber,visible,designed 2026-12-25,coil.md,PC-131,,,,
 PC-317,Lead base,PC-131,part,4,no,black rubber,covered,designed 2026-12-25,coil.md,PC-131,,,,
 PC-318,Lead pin,PC-131+PC-321,part,9,no,copper,visible,designed 2026-12-25,coil.md,PC-131 or PC-321,,,,
-PC-319,Wedge rod,PC-131+PC-321,part,9,no,bright steel,visible,designed 2026-12-25,coil.md,PC-131 lock_1..2 or PC-321 lock_3,lock_1..lock_3,0.2376 0.1350 0.2376,0.7071 0 0.7071,0..90 deg
-PC-320,Lock knob,PC-131+PC-321,part,9,no,dark steel,visible,designed 2026-12-25,coil.md,PC-131 lock_1..2 or PC-321 lock_3,lock_1..lock_3,0.2376 0.1350 0.2376,0.7071 0 0.7071,0..90 deg
+PC-319,Wedge rod,PC-131+PC-321,part,9,no,bright steel,visible,designed 2026-12-25,coil.md,PC-131 lock_1..2 or PC-321 lock_3,lock_1..lock_3,0.2376 0.1350 0.2376,0.7071 0 0.7071,0..-90 deg with 0..-0.003 m along it
+PC-320,Lock knob,PC-131+PC-321,part,9,no,dark steel,visible,designed 2026-12-25,coil.md,PC-131 lock_1..2 or PC-321 lock_3,lock_1..lock_3,0.2376 0.1350 0.2376,0.7071 0 0.7071,0..-90 deg with 0..-0.003 m along it
 PC-321,Cap body,PC-321,part,1,no,black rubber,visible,designed 2026-12-25,coil.md,PC-321,,,,
 PC-322,Earth tongue,PC-321,part,1,no,copper,visible,designed 2026-12-25,coil.md,PC-321,,,,
 PC-F8X16,M8 x 16 flush screw,PC-130,bolt,8,no,dark steel,covered,designed 2026-12-25,coil.md,PC-130,,,,
