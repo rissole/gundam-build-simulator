@@ -139,14 +139,16 @@ REAR_UP = (dict(machine="leg_rail", state=dict(lifted=True, roll=180)), "Roll th
 CLAMPS = [f"clamp_{n}/bolt_1" for n in range(1, 5)]
 def _couplings():
     """What the player joins at each run's ends (scripts/line_couplings.gd). `box` holds the end's own
-    closed shells, which come out of the model; `axis` is the way back off it, `back` how far (the hoses
-    bend close behind their ends), `turn` how many turns that takes, `aim` a point seen from where it is worked, `walkway` where that is. The nuts and the collar are worked
+    closed shells, which come out of the model; `axis` is what it turns about, `back` where it stands undone,
+    in metres from home: clear of every neighbour, and round its own hose (visual_models_test), so the second hose
+    nut slides down its hose's bend. `turn` is how many turns that takes, `aim` a point seen from where it is worked, `walkway` where that is. The nuts and the collar are worked
     with the leg rear up, as their run goes on. The knee cylinders hide the hose ends and leads from
     there: `front_up`, they are joined from the floor under the knee."""
     out = {}
     def add(key, slot, part, group, kind, label, row, lo, hi, axis, back, aim, turn=0, front_up=False, walkway=None):
         out[key] = dict(owner=OWNER, slot=slot, model="thigh-channel", part=part, node=f"{part}.{key}", group=group, kind=kind, label=label, row=row,
-                        box=[lo, hi], middle=[round((a + b) / 2, 4) for a, b in zip(lo, hi)], axis=axis, back=back, aim=aim, **(dict(turn=turn) if turn else {}), **(dict(front_up=True) if front_up else dict(walkway=walkway)))
+                        box=[lo, hi], middle=[round((a + b) / 2, 4) for a, b in zip(lo, hi)], axis=axis,
+                        back=back if isinstance(back, list) else [round(a * back, 4) for a in axis], aim=aim, **(dict(turn=turn) if turn else {}), **(dict(front_up=True) if front_up else dict(walkway=walkway)))
     for n, y in ((1, 7.044), (2, 7.076)):
         add(f"pipe_nut_{n}", "hydraulic_pipes", "LG-501-L__001", "pipe_nuts", "nut", "Hydraulic pipe nut", "Tighten the pipe nuts",
             [.1449, y - .0155, .364], [.166, y + .0155, .396], [1, 0, 0], .02, [.157, y, .396], 2, walkway=["gallery_l", 2])
@@ -159,12 +161,12 @@ def _couplings():
         x = span(s, .1449, .1715)
         for n, y in ((1, 6.86), (2, 6.80)):
             add(f"{side}_nut_{n}", slot, part, f"{side}_nuts", "nut", f"{side.capitalize()} hose nut", "Tighten the hose nuts",
-                [x[0], y - .0155, .379], [x[1], y + .0155, .411], [s, 0, 0], .012, [s * .16, y, .411], 2, walkway=["gallery_l" if s > 0 else "gallery_r", 2])
+                [x[0], y - .0155, .379], [x[1], y + .0155, .411], [s, 0, 0], .006 if n == 1 else [s * .006, -.0048, .0024], [s * .16, y, .411], 2, walkway=["gallery_l" if s > 0 else "gallery_r", 2])
     for side, s, slot, part in sides:
         x = span(s, .209, .2955)
         for n, y in ((1, 6.3), (2, 6.245)):
             add(f"{side}_end_{n}", slot, part, "hose_ends", "push", f"{side.capitalize()} hose end", "Push the hose ends on",
-                [x[0], y - .0165, .513], [x[1], y + .0165, .5455], [-s, 0, 0], .018, [s * .222, y, .545], front_up=True)
+                [x[0], y - .0165, .513], [x[1], y + .0165, .5455], [-s, 0, 0], .006, [s * .222, y, .545], front_up=True)
     for side, s, slot, part in sides:
         x = span(s, .3015, .3405)
         add(f"{side}_lead", "thigh_harness", "LG-510__001", "sensor_leads", "plug", f"{side.capitalize()} sensor lead", "Plug in the sensor leads",
@@ -337,7 +339,7 @@ KIT_ROTATIONS = {"LG-265-L": [0, 0, 90], "LG-266-L": [-90, 180, 90], "LG-270-L":
                  "LG-460-B": [-90, -90, 0], "LG-460-A": [0, 90, 0], "LG-461": [0, 0, 90], "LG-482-L": [0, 90, 0], "LG-483-L": [0, -90, 0], "LG-480": [0, 0, 0],
                  "LG-345-A": [0, 0, 0], "LG-345-B": [0, 0, 0], "LG-346-A": [0, 0, 0], "LG-346-B": [0, 0, 0],
                  "LG-250-L": [0, 180, 90], "LG-255": [0, 90, 0], "LG-505": [-90, 0, 0], "LG-500": [0, 0, 90],
-                 "LG-501-L": [0, 90, 0], "LG-503-L": [90, 0, 90], "LG-510": [45, 0, 90]}
+                 "LG-501-L": [0, 90, 0], "LG-503-L": [84, 0, 90], "LG-510": [45, 0, 90]}
 # Stocked now, in the places aisle 1 keeps for them (author_workshop_blockout.py DEEP_AISLES).
 HALL_BAYS = ["LG-345-A", "LG-345-B", "LG-346-A", "LG-346-B", "LG-250-L", "LG-255",
              "LG-501-L", "LG-502-A", "LG-502-B", "LG-503-L", "LG-510"]
@@ -683,7 +685,8 @@ def document():
     ]
     # The leg front up again. From the walkways the knee cylinders stand before these; from the floor they are in the open.
     ends = page("Hose ends and sensor leads", "Push both hoses onto each knee cylinder and plug in both sensor leads, from the floor under the knee.", [],
-                [dict(op="operate", machine="line_couplings", command=g) for g in ("hose_ends", "sensor_leads")], [uids[s] for s in ("outer_hoses", "inner_hoses", "thigh_harness")], step_id="V07")
+                [dict(op="operate", machine="line_couplings", command=g) for g in ("hose_ends", "sensor_leads")], ["LG-100__001"], step_id="V07")
+    ends["diagram_views"][0]["sources"] = [uids[s] for s in ("outer_hoses", "inner_hoses", "thigh_harness")]
     front_stays = by_hand("Front calf stays", "Bolt both stays on from the floor under the leg, then turn the leg front up.", ["outer_front_stay", "inner_front_stay"], "A21", ["LG-100__001"])
     # The leg is still rear up from the cradle; turned back too soon, it is asked for again,
     # and down again once the stays are on.

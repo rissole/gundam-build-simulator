@@ -8,7 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
-- [Thigh pipes, hoses and harness — 2026-12-25](#thigh-pipes-hoses-and-harness--2026-12-25): 4 open (five runs fitted and 13 ends joined by hand; nuts wound with the mouse; new text)
+- [Thigh pipes, hoses and harness — 2026-12-25](#thigh-pipes-hoses-and-harness--2026-12-25): 5 open (five runs fitted and 13 ends joined by hand; nuts wound with the mouse; new text)
 - [Service block and manifolds — 2026-12-25](#service-block-and-manifolds--2026-12-25): 4 open (block, loop and both manifolds bolted on by hand; two more walkway rides; new text)
 - [Knee cylinders — 2026-12-25](#knee-cylinders--2026-12-25): 5 open (both built from 49 pieces on a workbench, then pinned into the leg; new text)
 - [Hardware bank and aisle 3 — 2026-12-25](#hardware-bank-and-aisle-3--2026-12-25): 2 open (shared fasteners in one bank of three drawer sizes; no new text)
@@ -206,6 +206,7 @@ All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 35 
 - [ ] **Load** the same. **Go to** STEP 50 OF 67, "Thigh pipes". **Judge:** do the long pipes read as pushed into the service block, or just laid on?
 - [ ] **Load** the same. **Go to** STEP 52 OF 67, "Inner hoses". **Judge:** four nuts in a row here: satisfying, or a chore?
 - [ ] **Load** the same. **Go to** STEP 54 OF 67, "Hose ends and sensor leads". **Judge:** from the floor under the knee, can you find all six ends without hunting?
+- [ ] **Load** the same. **Go to** the same step, one hose end pushed on. **Judge:** a loose end stands only 6 mm back; can you see at a glance which are still off?
 
 New text:
 - Parts: "Hydraulic pipe pair", "Propellant pipe pair", "Outer knee hose pair", "Inner knee hose pair", "Thigh harness"
@@ -219,7 +220,8 @@ New text:
   (Push on, Pull off); "Outer sensor lead", "Inner sensor lead" (Plug in, Unplug)
 - Refusals name the end still open: "Tighten the outer hose nut first.", "Turn the harness collar first.", "Push on the outer hose end first.",
   "Plug in the inner sensor lead first."; taking a run off again: "Loosen the inner hose nut first.", "Turn back the harness collar first.",
-  "Pull off the outer hose end first.", "Unplug the inner sensor lead first."
+  "Pull off the outer hose end first.", "Unplug the inner sensor lead first." While the leg lies the wrong way for that end, they name the rig's
+  next move instead, e.g. "Close the hip clamp first."; while the rig moves, "Wait for the leg rig to stop."
 
 ## Service block and manifolds — 2026-12-25
 
@@ -317,7 +319,7 @@ Swarm packet L1b. The left calf's side stays, both side shells and both hatches 
 appearing at docking. The front stays and front plate still appear there: the stays' bolts show only from under the
 leg turned rear up, and the braces are in the plate's way.
 
-All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 55 steps come first.
+All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 59 steps come first.
 
 - [ ] **Load** the stage above. **Go to** the parts hall as soon as it loads, by the legs aisle. **Judge:** do the two calf shells
   look right lying on top of the shelves? The floor has room for only one of them clear of the head parts.

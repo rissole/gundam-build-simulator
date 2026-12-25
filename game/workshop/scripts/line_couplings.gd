@@ -1,7 +1,7 @@
 extends "res://scripts/equipment.gd"
 ## What the player joins by hand at the ends of the left leg's pipes, hoses and
 ## harness (leg-armour.json `couplings`, tools/author_leg_armour.py). A fitted run
-## stands with its ends undone, each drawn here a little way back along its axis:
+## stands with its ends undone, each drawn here a little way back (`back`):
 ## - "nut": a union nut, wound like the rigs' hand wheels (rig_controls.gd, "wheel"): E held, the
 ##   mouse circled, one circle one turn, clockwise on and the other way off. Let go, it stays;
 ## - "push": a hose end pushed onto its valve until it clicks (E, and E to pull it off);
@@ -14,6 +14,8 @@ const RigSounds = preload("res://scripts/rig_sounds.gd")
 const STROKE := .18 # seconds, for a push or a quarter turn
 const RING_PX := 26.0 # the hand's circle round a nut, on screen: a nut itself is a dozen pixels wide
 const VERBS := {"nut":["Tighten","Loosen"],"push":["Push on","Pull off"],"plug":["Plug in","Unplug"],"ring":["Turn","Turn back"]}
+const JOIN := {"nut":"Tighten","push":"Push on","plug":"Plug in","ring":"Turn"}
+const PART := {"nut":"Loosen","push":"Pull off","plug":"Unplug","ring":"Turn back"}
 var specs: Dictionary = {}
 var made: Dictionary = {}
 var nodes: Dictionary = {}
@@ -68,7 +70,7 @@ func _draw_end(id: String) -> void:
 	var spec: Dictionary=specs[id];var axis:=AssemblyRuntime.vec(spec.axis);var left: float=1.0-drawn[id]
 	var middle: Vector3=nodes[id].into*AssemblyRuntime.vec(spec.middle)
 	var turn:=Basis(axis,left*float(spec.get("turn",0.0))*TAU)
-	nodes[id].end.transform=Transform3D(Basis.IDENTITY,middle+axis*float(spec.back)*left)*Transform3D(turn,Vector3.ZERO)*Transform3D(Basis.IDENTITY,-middle)*nodes[id].home
+	nodes[id].end.transform=Transform3D(Basis.IDENTITY,middle+AssemblyRuntime.vec(spec.back)*left)*Transform3D(turn,Vector3.ZERO)*Transform3D(Basis.IDENTITY,-middle)*nodes[id].home
 
 func physics(delta: float) -> void:
 	for id in specs:
@@ -94,13 +96,22 @@ func controls() -> Array[Dictionary]:
 func action_error(action: String) -> String:
 	if not specs.has(action):return "Unknown coupling."
 	if game.paused:return "Resume before working the pipes."
-	var spec: Dictionary=specs[action]
-	var rail=game.equipment.get_equipment("leg_rail")
-	if rail==null or rail.active_assembly!=spec.owner or not rail.at_station() or rail.moving:return "Return the leg rig to its build station first."
+	var gate:=_pose_error(action)
+	return gate if not gate.is_empty() else game.hands.error(equipment_id)
+
+## What the leg rig must do before this end can be worked.
+func _pose_error(id: String) -> String:
+	var spec: Dictionary=specs[id];var rail=game.equipment.get_equipment("leg_rail")
+	if rail==null or rail.active_assembly!=spec.owner or not rail.at_station():return "Return the leg rig to its build station first."
+	if rail.moving:return "Wait for the leg rig to stop."
 	# The hose ends and leads show from the floor, the leg as it lies when built; the rest where their run goes on.
-	var gate: String=rail.lower_next() if spec.get("front_up",false) else game.equipment.slot_state_error(spec.owner,spec.slot)
-	if not gate.is_empty():return gate
-	return game.hands.error(equipment_id)
+	return rail.lower_next() if spec.get("front_up",false) else game.equipment.slot_state_error(spec.owner,spec.slot)
+
+## Of these ends, the first that can be worked as the leg lies, by name; if none can, what comes first.
+func _name_next(ids: Array, verbs: Dictionary) -> String:
+	for id in ids:
+		if _pose_error(id).is_empty():return "%s the %s first."%[verbs[specs[id].kind],str(specs[id].label).to_lower()]
+	return _pose_error(ids[0])
 
 func request(action: String) -> String:
 	var error:=action_error(action)
@@ -155,28 +166,25 @@ func drag(_action: String, motion: Vector2, _reset: bool = false) -> void:
 func _show_hand(id: String) -> void:
 	if game.get("hud")==null or not game.hud.has_method("show_grip"):return
 	var spec: Dictionary=specs[id]
-	var at: Vector3=nodes[id].root.global_transform*(nodes[id].into*AssemblyRuntime.vec(spec.middle)+AssemblyRuntime.vec(spec.axis)*float(spec.back)*(1.0-drawn[id]))
+	var at: Vector3=nodes[id].root.global_transform*(nodes[id].into*AssemblyRuntime.vec(spec.middle)+AssemblyRuntime.vec(spec.back)*(1.0-drawn[id]))
 	var off: bool=held!=id or spent or game.camera.is_position_behind(at)
 	game.hud.show_grip(Vector2(-1,-1) if off else game.camera.unproject_position(at)+Vector2.UP.rotated(hand)*RING_PX)
 
 ## Names the end still to join, for a part that waits for them all.
 func gate_refusal(reason: String) -> String:
-	for id in specs:
-		if fitted(id) and not made[id]:return open_error(specs[id].owner)
-	return reason
+	var open: Array=specs.keys().filter(func(id):return fitted(id) and not made[id])
+	return reason if open.is_empty() else _name_next(open,JOIN)
 
 func open_error(owner: String) -> String:
 	for id in specs:
-		if specs[id].owner==owner and not made[id]:return "%s the %s first."%[{"nut":"Tighten","push":"Push on","plug":"Plug in","ring":"Turn"}[specs[id].kind],str(specs[id].label).to_lower()]
+		if specs[id].owner==owner and not made[id]:return "%s the %s first."%[JOIN[specs[id].kind],str(specs[id].label).to_lower()]
 	return ""
 
 func undo(owner: String) -> Dictionary:
 	var history: Array=game.model.assemblies[owner].history
 	if history.is_empty():return {"handled":false,"error":""}
-	for id in specs:
-		if specs[id].owner==owner and made[id] and history.back().slot==specs[id].slot:
-			return {"handled":true,"error":"%s the %s first."%[{"nut":"Loosen","push":"Pull off","plug":"Unplug","ring":"Turn back"}[specs[id].kind],str(specs[id].label).to_lower()]}
-	return {"handled":false,"error":""}
+	var on: Array=specs.keys().filter(func(id):return specs[id].owner==owner and made[id] and history.back().slot==specs[id].slot)
+	return {"handled":not on.is_empty(),"error":"" if on.is_empty() else _name_next(on,PART)}
 
 func _of(command: String) -> Array:return specs.keys().filter(func(id):return specs[id].group==command)
 func _count(command: String) -> int:return _of(command).filter(func(id):return made[id]).size()

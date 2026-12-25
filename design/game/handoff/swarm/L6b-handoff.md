@@ -9,6 +9,8 @@ Branch `swarm/L6b`. **Plays:** Left-leg construction, 67 pages (was 63): 36 "Fee
   So V07 is a floor page, after the front calf stays.
 - **Loose ends are whole shells.** The first cut took every triangle in a box, with bits of hose and cable. `_shells` in `visual_models.gd` takes only closed shells lying
   wholly inside; pipe, hose and cable stay whole. Only the leads' plugs move, not their cables. `visual_models_test` checks it.
+- **A loose end has 6 mm.** The two hoses of a pair cross 7.7 mm behind the first hose end, the harness 7.1 mm behind the outer second one, so the ends stand 6 mm back;
+  the second hose nut slides down its hose's bend. `visual_models_test` keeps every loose end clear of its neighbours (`back` in the coupling's data).
 - **Short sight lines lie.** Godot's `TriangleMesh.intersect_segment` misses small triangles when the line is a few centimetres long. Scale up first.
 - The pipes and harness stuck 1.8 m out of their shelf into aisle 5; they now lie along it.
 

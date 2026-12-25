@@ -141,10 +141,6 @@ static func source_offset(data: Dictionary, source_id: String) -> Transform3D:
 static func _shift(values: Array) -> Transform3D:
 	return Transform3D(Basis.IDENTITY,Vector3(values[0],values[1],values[2]))
 
-## One model record by key. An instance id of a split part, whose pieces are
-## indexed as `<id>.<piece>`, resolves to all its pieces merged into one mesh
-## (built once, about the first piece's pose). `with` (an entry's `with`) names
-## more instances of the GLB drawn as one with it.
 ## `whole` with only what `cuts[name]` cuts out (_shells), or for "body" the rest.
 static func _cut(key: String, whole: Dictionary, cuts: Dictionary, name: String) -> Dictionary:
 	var made := ArrayMesh.new();var mesh: Mesh = whole.mesh
@@ -200,6 +196,10 @@ static func _root(parent: PackedInt32Array, n: int) -> int:
 	while parent[n]!=n:n = parent[n]
 	return n
 
+## One model record by key. An instance id of a split part, whose pieces are
+## indexed as `<id>.<piece>`, resolves to all its pieces merged into one mesh
+## (built once, about the first piece's pose). `with` (an entry's `with`) names
+## more instances of the GLB drawn as one with it.
 static func model_node(data: Dictionary, source_id: String, node_name: String, with: Array = []) -> Dictionary:
 	var nodes := source_nodes(data,source_id)
 	if with.is_empty() and nodes.has(node_name) or node_name.is_empty():return nodes.get(node_name,{})

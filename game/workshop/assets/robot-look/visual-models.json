@@ -64,7 +64,7 @@
   "thigh-channel": {
    "path": "res://assets/robot-look/thigh-channel.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
-   "status": "3D-03 brief 6a; only the knee manifold is used until the pipes are built",
+   "status": "3D-03 brief 6a; the clamp blocks and cable guard wait for their build",
    "cuts": {
     "LG-501-L__001": {
      "pipe_nut_1": [
@@ -235,7 +235,7 @@
   "knee-crossover": {
    "path": "res://assets/robot-look/knee-crossover.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
-   "status": "3D-03 brief 6a; only the feed manifold is used until the hoses are built"
+   "status": "3D-03 brief 6a; only the feed manifold is used until the crossovers are built"
   },
   "hip-cylinder": {
    "path": "res://assets/robot-look/hip-cylinder.glb",
