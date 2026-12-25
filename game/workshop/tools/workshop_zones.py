@@ -102,7 +102,11 @@ def _spawn():
 
 # Keep-clear spots inside zones: nothing stands on them.
 SX, SZ = _spawn()
-KEEP_CLEAR = {"hangar_spawn": (SX - 1.0, SX + 1.0, SZ - 1.0, SZ + 1.0)}
+KEEP_CLEAR = {
+    "hangar_spawn": (SX - 1.0, SX + 1.0, SZ - 1.0, SZ + 1.0),
+    # The parts trolley's parking, by the benches and by the core's rig.
+    "trolley_benches": (19.6, 21.6, 6.7, 7.7), "trolley_rig": (5.6, 7.6, 15.58, 16.58),
+}
 
 # Violations that stand today -> why. The list only shrinks.
 KNOWN: dict[str, str] = {
@@ -200,6 +204,7 @@ SOLID_UNITS = [
     ("right_foot_store_", "right_foot_store", "staging"),
     ("pallet_rest_pad_", "pallet_rest", "staging"),
     ("bulky_", "heavy_module_rig", "module"),
+    ("core_rack_", "core_rack", "module"),
     ("chest_store_", "chest_store", "assembly_stores"),
     ("core_store", "core_store", "assembly_stores"),
     ("backpack_store", "backpack_store", "assembly_stores"),

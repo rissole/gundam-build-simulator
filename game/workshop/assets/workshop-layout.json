@@ -9823,7 +9823,7 @@
           "id": "foot_2",
           "n": 2,
           "title": "Foot",
-          "codes": "FA",
+          "codes": "FA · PC",
           "colour": "#e0a85a",
           "width": 2.85,
           "x0": 4.7,
@@ -9860,11 +9860,25 @@
           "sign_z": -8.63
         },
         {
-          "id": "hip_deep",
+          "id": "core_works",
+          "n": 2,
+          "title": "Power core",
+          "codes": "PC",
+          "colour": "#cf7f7a",
+          "width": 2.85,
+          "x0": 4.7,
+          "x1": 7.55,
+          "z0": -21.05,
+          "z1": -8.25,
+          "cx": 6.125,
+          "sign_z": -8.63
+        },
+        {
+          "id": "core_shell",
           "n": 3,
-          "title": null,
-          "codes": null,
-          "colour": "#5f9bd1",
+          "title": "Core shell",
+          "codes": "PC",
+          "colour": "#cf7f7a",
           "width": 2.85,
           "x0": 0.65,
           "x1": 3.5,
@@ -9942,14 +9956,6 @@
           "z1": -1.05
         },
         {
-          "id": "foot_2_back",
-          "x0": 4.7,
-          "x1": 7.55,
-          "z0": -8.85,
-          "z1": -8.25,
-          "spine": "z0"
-        },
-        {
           "id": "divider_5",
           "x0": 7.55,
           "x1": 8.75,
@@ -9991,7 +9997,33 @@
           "spine": "z0"
         },
         {
-          "id": "hip_deep_west",
+          "id": "core_works_west",
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -21.65,
+          "z1": -8.85,
+          "spine": "x0",
+          "joins": "z1"
+        },
+        {
+          "id": "core_works_east",
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -21.65,
+          "z1": -8.85,
+          "spine": "x1",
+          "joins": "z1"
+        },
+        {
+          "id": "core_works_back",
+          "x0": 4.7,
+          "x1": 7.55,
+          "z0": -21.65,
+          "z1": -21.05,
+          "spine": "z0"
+        },
+        {
+          "id": "core_shell_west",
           "x0": 0.05,
           "x1": 0.65,
           "z0": -21.65,
@@ -10000,7 +10032,7 @@
           "joins": "z1"
         },
         {
-          "id": "hip_deep_east",
+          "id": "core_shell_east",
           "x0": 3.5,
           "x1": 4.1,
           "z0": -21.65,
@@ -10009,7 +10041,7 @@
           "joins": "z1"
         },
         {
-          "id": "hip_deep_back",
+          "id": "core_shell_back",
           "x0": 0.65,
           "x1": 3.5,
           "z0": -21.65,
@@ -10464,7 +10496,7 @@
         },
         {
           "section": "foot_2",
-          "face": "back",
+          "face": "east",
           "type": "s",
           "families": [
             "FA-514-A",
@@ -10472,15 +10504,15 @@
             "FA-517-A"
           ],
           "label": null,
-          "x0": 4.8,
-          "x1": 5.6,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -10.65,
+          "z1": -9.85,
+          "facing": "west"
         },
         {
           "section": "foot_2",
-          "face": "back",
+          "face": "east",
           "type": "s",
           "families": [
             "FA-518-A",
@@ -10488,15 +10520,15 @@
             "FA-521-A"
           ],
           "label": null,
-          "x0": 5.6,
-          "x1": 6.4,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -9.85,
+          "z1": -9.05,
+          "facing": "west"
         },
         {
           "section": "foot_2",
-          "face": "back",
+          "face": "east",
           "type": "d",
           "families": [
             "FA-515-A",
@@ -10504,11 +10536,11 @@
             "FA-522-A"
           ],
           "label": null,
-          "x0": 6.4,
-          "x1": 7.2,
-          "z0": -8.85,
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -9.05,
           "z1": -8.25,
-          "facing": "south"
+          "facing": "west"
         },
         {
           "section": "foot_2",
@@ -11304,6 +11336,93 @@
           "facing": "east"
         },
         {
+          "section": "foot_2",
+          "face": "east",
+          "type": "m",
+          "families": [
+            "PC-503",
+            "PC-504",
+            "PC-505",
+            "PC-506",
+            "PC-507",
+            "PC-508",
+            "PC-509",
+            "PC-510",
+            "PC-511",
+            "PC-512",
+            "PC-513",
+            "PC-520",
+            "PC-521",
+            "PC-522",
+            "PC-523",
+            "PC-524",
+            "PC-525",
+            "PC-530",
+            "PC-531",
+            "PC-532",
+            "PC-533",
+            null,
+            null
+          ],
+          "label": null,
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -5.05,
+          "z1": -4.25,
+          "facing": "west"
+        },
+        {
+          "section": "foot_2",
+          "face": "east",
+          "type": "m",
+          "families": [
+            "PC-534",
+            "PC-540",
+            "PC-541",
+            "PC-542",
+            "PC-543",
+            "PC-544",
+            "PC-545",
+            "PC-550",
+            "PC-551",
+            "PC-552",
+            "PC-553",
+            "PC-554",
+            "PC-555",
+            "PC-556",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "PC-502",
+            null
+          ],
+          "label": null,
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -5.85,
+          "z1": -5.05,
+          "facing": "west"
+        },
+        {
+          "section": "foot_2",
+          "face": "east",
+          "type": "L",
+          "families": [
+            "PC-514",
+            "PC-501"
+          ],
+          "label": null,
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -7.45,
+          "z1": -5.85,
+          "facing": "west"
+        },
+        {
           "section": "leg_drives",
           "face": "west",
           "type": "L",
@@ -11618,22 +11737,240 @@
           "facing": "south"
         },
         {
-          "section": "hip_deep",
+          "section": "core_works",
           "face": "west",
-          "type": "L",
+          "type": "s",
           "label": null,
           "families": [
-            null,
-            null
+            "PC-305",
+            "PC-301",
+            "PC-302"
           ],
-          "x0": 0.05,
-          "x1": 0.65,
-          "z0": -9.85,
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -9.05,
           "z1": -8.25,
           "facing": "east"
         },
         {
-          "section": "hip_deep",
+          "section": "core_works",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            "PC-307",
+            "PC-304",
+            "PC-308"
+          ],
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -9.85,
+          "z1": -9.05,
+          "facing": "east"
+        },
+        {
+          "section": "core_works",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            "PC-515",
+            null,
+            "PC-303"
+          ],
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -10.65,
+          "z1": -9.85,
+          "facing": "east"
+        },
+        {
+          "section": "core_works",
+          "face": "west",
+          "type": "m",
+          "label": null,
+          "families": [
+            "PC-306",
+            "PC-310",
+            "PC-311",
+            "PC-312",
+            "PC-313",
+            "PC-314",
+            "PC-315",
+            "PC-316",
+            "PC-317",
+            "PC-318",
+            "PC-319",
+            "PC-320",
+            "PC-321",
+            "PC-322",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -11.45,
+          "z1": -10.65,
+          "facing": "east"
+        },
+        {
+          "section": "core_works",
+          "face": "west",
+          "type": "m",
+          "label": null,
+          "families": [
+            "PC-403",
+            "PC-404",
+            "PC-405",
+            "PC-407",
+            "PC-409",
+            "PC-410",
+            "PC-411",
+            "PC-412",
+            "PC-414",
+            "PC-417",
+            "PC-418",
+            "PC-423",
+            "PC-424",
+            "PC-425",
+            "PC-426",
+            "PC-429",
+            "PC-430",
+            "PC-431",
+            "PC-435",
+            null,
+            null,
+            "PC-402",
+            "PC-408"
+          ],
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -12.25,
+          "z1": -11.45,
+          "facing": "east"
+        },
+        {
+          "section": "core_works",
+          "face": "west",
+          "type": "c",
+          "label": null,
+          "families": [
+            "PC-415",
+            "PC-422",
+            "PC-427",
+            "PC-428",
+            "PC-434",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -13.05,
+          "z1": -12.25,
+          "facing": "east"
+        },
+        {
+          "section": "core_works",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            "PC-401",
+            "PC-432",
+            "PC-419"
+          ],
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -13.85,
+          "z1": -13.05,
+          "facing": "east"
+        },
+        {
+          "section": "core_works",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            "PC-413",
+            "PC-421",
+            "PC-433"
+          ],
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -14.65,
+          "z1": -13.85,
+          "facing": "east"
+        },
+        {
+          "section": "core_works",
+          "face": "west",
+          "type": "t",
+          "label": null,
+          "families": [
+            "PC-416"
+          ],
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -15.05,
+          "z1": -14.65,
+          "facing": "east"
+        },
+        {
+          "section": "core_works",
+          "face": "west",
+          "type": "t",
+          "label": null,
+          "families": [
+            "PC-420"
+          ],
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -15.45,
+          "z1": -15.05,
+          "facing": "east"
+        },
+        {
+          "section": "core_works",
+          "face": "west",
+          "type": "t",
+          "label": null,
+          "families": [
+            "PC-406"
+          ],
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -15.85,
+          "z1": -15.45,
+          "facing": "east"
+        },
+        {
+          "section": "core_works",
+          "face": "west",
+          "type": "t",
+          "label": null,
+          "families": [
+            null
+          ],
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -16.25,
+          "z1": -15.85,
+          "facing": "east"
+        },
+        {
+          "section": "core_works",
           "face": "west",
           "type": "L",
           "label": null,
@@ -11641,59 +11978,371 @@
             null,
             null
           ],
-          "x0": 0.05,
-          "x1": 0.65,
-          "z0": -11.45,
-          "z1": -9.85,
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -17.85,
+          "z1": -16.25,
           "facing": "east"
         },
         {
-          "section": "hip_deep",
+          "section": "core_works",
           "face": "west",
           "type": "L",
           "label": null,
           "families": [
+            null,
+            null
+          ],
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -19.45,
+          "z1": -17.85,
+          "facing": "east"
+        },
+        {
+          "section": "core_works",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 4.1,
+          "x1": 4.7,
+          "z0": -21.05,
+          "z1": -19.45,
+          "facing": "east"
+        },
+        {
+          "section": "core_works",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -12.25,
+          "z1": -10.65,
+          "facing": "west"
+        },
+        {
+          "section": "core_works",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -13.85,
+          "z1": -12.25,
+          "facing": "west"
+        },
+        {
+          "section": "core_works",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -15.45,
+          "z1": -13.85,
+          "facing": "west"
+        },
+        {
+          "section": "core_works",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -17.05,
+          "z1": -15.45,
+          "facing": "west"
+        },
+        {
+          "section": "core_works",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -18.65,
+          "z1": -17.05,
+          "facing": "west"
+        },
+        {
+          "section": "core_works",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -20.25,
+          "z1": -18.65,
+          "facing": "west"
+        },
+        {
+          "section": "core_works",
+          "face": "east",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": 7.55,
+          "x1": 8.15,
+          "z0": -21.05,
+          "z1": -20.25,
+          "facing": "west"
+        },
+        {
+          "section": "core_works",
+          "face": "back",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 4.925,
+          "x1": 6.525,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south"
+        },
+        {
+          "section": "core_works",
+          "face": "back",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": 6.525,
+          "x1": 7.325,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south"
+        },
+        {
+          "section": "core_shell",
+          "face": "west",
+          "type": "T",
+          "label": null,
+          "families": [
+            "PC-203"
+          ],
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -9.05,
+          "z1": -8.25,
+          "facing": "east"
+        },
+        {
+          "section": "core_shell",
+          "face": "west",
+          "type": "t",
+          "label": null,
+          "families": [
+            "PC-201"
+          ],
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -9.45,
+          "z1": -9.05,
+          "facing": "east"
+        },
+        {
+          "section": "core_shell",
+          "face": "west",
+          "type": "t",
+          "label": null,
+          "families": [
+            "PC-202"
+          ],
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -9.85,
+          "z1": -9.45,
+          "facing": "east"
+        },
+        {
+          "section": "core_shell",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            "PC-204",
+            "PC-205",
+            "PC-207"
+          ],
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -10.65,
+          "z1": -9.85,
+          "facing": "east"
+        },
+        {
+          "section": "core_shell",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            "PC-216",
+            "PC-215",
+            "PC-251"
+          ],
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -11.45,
+          "z1": -10.65,
+          "facing": "east"
+        },
+        {
+          "section": "core_shell",
+          "face": "west",
+          "type": "m",
+          "label": null,
+          "families": [
+            "PC-206",
+            "PC-208",
+            "PC-209",
+            "PC-211",
+            "PC-212",
+            "PC-213",
+            "PC-214",
+            "PC-217",
+            "PC-218",
+            "PC-219",
+            "PC-220",
+            "PC-221",
+            "PC-222",
+            "PC-223",
+            "PC-227",
+            "PC-228",
+            "PC-233",
+            "PC-234",
+            "PC-235",
+            null,
+            null,
+            "PC-210",
+            "PC-256"
+          ],
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -12.25,
+          "z1": -11.45,
+          "facing": "east"
+        },
+        {
+          "section": "core_shell",
+          "face": "west",
+          "type": "m",
+          "label": null,
+          "families": [
+            "PC-242",
+            "PC-243",
+            "PC-244",
+            "PC-252",
+            "PC-253",
+            "PC-254",
+            "PC-255",
+            "PC-257",
+            "PC-258",
+            "PC-271",
+            "PC-272",
+            "PC-281",
+            "PC-282",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
             null,
             null
           ],
           "x0": 0.05,
           "x1": 0.65,
           "z0": -13.05,
-          "z1": -11.45,
+          "z1": -12.25,
           "facing": "east"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "west",
-          "type": "L",
+          "type": "T",
           "label": null,
           "families": [
-            null,
-            null
+            "PC-225"
           ],
           "x0": 0.05,
           "x1": 0.65,
-          "z0": -14.65,
+          "z0": -13.85,
           "z1": -13.05,
           "facing": "east"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "west",
-          "type": "L",
+          "type": "s",
           "label": null,
           "families": [
-            null,
-            null
+            "PC-226",
+            "PC-232",
+            "PC-241"
           ],
           "x0": 0.05,
           "x1": 0.65,
-          "z0": -16.25,
+          "z0": -14.65,
+          "z1": -13.85,
+          "facing": "east"
+        },
+        {
+          "section": "core_shell",
+          "face": "west",
+          "type": "T",
+          "label": null,
+          "families": [
+            "PC-231"
+          ],
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -15.45,
           "z1": -14.65,
           "facing": "east"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "west",
           "type": "L",
           "label": null,
@@ -11703,12 +12352,12 @@
           ],
           "x0": 0.05,
           "x1": 0.65,
-          "z0": -17.85,
-          "z1": -16.25,
+          "z0": -17.05,
+          "z1": -15.45,
           "facing": "east"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "west",
           "type": "L",
           "label": null,
@@ -11718,27 +12367,43 @@
           ],
           "x0": 0.05,
           "x1": 0.65,
-          "z0": -19.45,
-          "z1": -17.85,
+          "z0": -18.65,
+          "z1": -17.05,
           "facing": "east"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "west",
           "type": "L",
           "label": null,
           "families": [
+            null,
+            null
+          ],
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -20.25,
+          "z1": -18.65,
+          "facing": "east"
+        },
+        {
+          "section": "core_shell",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
             null,
             null
           ],
           "x0": 0.05,
           "x1": 0.65,
           "z0": -21.05,
-          "z1": -19.45,
+          "z1": -20.25,
           "facing": "east"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "east",
           "type": "L",
           "label": null,
@@ -11753,7 +12418,7 @@
           "facing": "west"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "east",
           "type": "L",
           "label": null,
@@ -11768,7 +12433,7 @@
           "facing": "west"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "east",
           "type": "L",
           "label": null,
@@ -11783,7 +12448,7 @@
           "facing": "west"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "east",
           "type": "L",
           "label": null,
@@ -11798,7 +12463,7 @@
           "facing": "west"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "east",
           "type": "L",
           "label": null,
@@ -11813,7 +12478,7 @@
           "facing": "west"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "east",
           "type": "L",
           "label": null,
@@ -11828,7 +12493,7 @@
           "facing": "west"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "east",
           "type": "L",
           "label": null,
@@ -11843,7 +12508,7 @@
           "facing": "west"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "back",
           "type": "L",
           "label": null,
@@ -11858,7 +12523,7 @@
           "facing": "south"
         },
         {
-          "section": "hip_deep",
+          "section": "core_shell",
           "face": "back",
           "type": "s",
           "label": null,
@@ -12566,6 +13231,171 @@
           9,
           180,
           0
+        ],
+        "PC-514": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "PC-501": [
+          0.0,
+          -90.0,
+          -84.0
+        ],
+        "PC-305": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "PC-301": [
+          0,
+          -90,
+          0
+        ],
+        "PC-302": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "PC-307": [
+          -90,
+          0,
+          0
+        ],
+        "PC-304": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "PC-308": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "PC-515": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "PC-303": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "PC-401": [
+          0,
+          0,
+          0
+        ],
+        "PC-432": [
+          0,
+          0,
+          0
+        ],
+        "PC-419": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "PC-413": [
+          0,
+          -90,
+          0
+        ],
+        "PC-421": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "PC-433": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "PC-416": [
+          -90,
+          0,
+          0
+        ],
+        "PC-420": [
+          -84.0,
+          180.0,
+          90.0
+        ],
+        "PC-406": [
+          -81.0,
+          180.0,
+          180.0
+        ],
+        "PC-203": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "PC-201": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "PC-202": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "PC-204": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "PC-205": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "PC-207": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "PC-216": [
+          -90,
+          0,
+          0
+        ],
+        "PC-215": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "PC-251": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "PC-225": [
+          -84.0,
+          180.0,
+          90.0
+        ],
+        "PC-226": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "PC-232": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "PC-241": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "PC-231": [
+          -84.0,
+          180.0,
+          180.0
         ]
       },
       "hall": {
@@ -12574,6 +13404,284 @@
         "z0": -8.85,
         "z1": -1.05
       },
+      "small_cabinet": [
+        {
+          "size": "medium",
+          "x": -0.25,
+          "y": 1.84,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.0,
+          "y": 1.84,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.25,
+          "y": 1.84,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": -0.25,
+          "y": 1.615,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.0,
+          "y": 1.615,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.25,
+          "y": 1.615,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": -0.25,
+          "y": 1.39,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.0,
+          "y": 1.39,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.25,
+          "y": 1.39,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": -0.25,
+          "y": 1.165,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.0,
+          "y": 1.165,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.25,
+          "y": 1.165,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": -0.25,
+          "y": 0.94,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.0,
+          "y": 0.94,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.25,
+          "y": 0.94,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": -0.25,
+          "y": 0.715,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.0,
+          "y": 0.715,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.25,
+          "y": 0.715,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": -0.25,
+          "y": 0.49,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.0,
+          "y": 0.49,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.25,
+          "y": 0.49,
+          "w": 0.242,
+          "h": 0.215,
+          "clear": [
+            0.235,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": -0.19,
+          "y": 0.262,
+          "w": 0.372,
+          "h": 0.215,
+          "clear": [
+            0.365,
+            0.205,
+            0.52
+          ]
+        },
+        {
+          "size": "medium",
+          "x": 0.19,
+          "y": 0.262,
+          "w": 0.372,
+          "h": 0.215,
+          "clear": [
+            0.365,
+            0.205,
+            0.52
+          ]
+        }
+      ],
       "deep": [
         {
           "aisle": "foot_1",
@@ -12583,9 +13691,17 @@
           "z1": -8.85,
           "roof": 3.4,
           "walls": [
-            "west",
             "east"
           ]
+        },
+        {
+          "aisle": "foot_2",
+          "x0": 4.1,
+          "x1": 8.15,
+          "z0": -21.65,
+          "z1": -8.85,
+          "roof": 3.4,
+          "walls": []
         },
         {
           "aisle": "hip_1",
@@ -12595,8 +13711,7 @@
           "z1": -8.85,
           "roof": 3.4,
           "walls": [
-            "west",
-            "east"
+            "west"
           ]
         },
         {
@@ -12670,6 +13785,115 @@
           "facing": "south"
         }
       ],
+      "rails": {
+        "PC-514": [
+          0.3501,
+          -0.0155
+        ],
+        "PC-501": [
+          0.5153,
+          -0.0292
+        ],
+        "PC-305": [
+          0.2713,
+          -0.0612
+        ],
+        "PC-302": [
+          0.3395,
+          -0.0117
+        ],
+        "PC-304": [
+          0.2608,
+          -0.0082
+        ],
+        "PC-308": [
+          0.3398,
+          -0.063
+        ],
+        "PC-515": [
+          0.2349,
+          -0.015
+        ],
+        "PC-303": [
+          0.3395,
+          -0.0117
+        ],
+        "PC-419": [
+          0.2415,
+          -0.0439
+        ],
+        "PC-421": [
+          0.2379,
+          -0.0181
+        ],
+        "PC-433": [
+          0.2189,
+          -0.0176
+        ],
+        "PC-420": [
+          0.5644,
+          -0.0277
+        ],
+        "PC-406": [
+          0.4906,
+          -0.0269
+        ],
+        "PC-203": [
+          1.062,
+          -0.1132
+        ],
+        "PC-201": [
+          1.0529,
+          -0.0464
+        ],
+        "PC-202": [
+          1.0535,
+          -0.051
+        ],
+        "PC-204": [
+          0.1376,
+          -0.0186
+        ],
+        "PC-205": [
+          0.1376,
+          -0.0186
+        ],
+        "PC-207": [
+          0.3696,
+          -0.0305
+        ],
+        "PC-215": [
+          0.1188,
+          -0.0221
+        ],
+        "PC-251": [
+          0.2287,
+          -0.0199
+        ],
+        "PC-225": [
+          1.0608,
+          -0.1039
+        ],
+        "PC-226": [
+          0.1285,
+          -0.0184
+        ],
+        "PC-232": [
+          0.1198,
+          -0.0181
+        ],
+        "PC-241": [
+          0.236,
+          -0.0613
+        ],
+        "PC-231": [
+          1.0596,
+          -0.0952
+        ]
+      },
+      "same_stock": {
+        "PC-309": "PC-307"
+      },
       "fasteners": {
         "x0": 3.5,
         "x1": 4.7,
@@ -12768,7 +13992,7 @@
           },
           {
             "size": "medium",
-            "family": null,
+            "family": "PC-F12X25",
             "x": -0.1455,
             "y": 1.19,
             "w": 0.282,
@@ -12776,7 +14000,7 @@
           },
           {
             "size": "medium",
-            "family": null,
+            "family": "PC-H8X20",
             "x": 0.1455,
             "y": 1.19,
             "w": 0.282,
@@ -12784,7 +14008,7 @@
           },
           {
             "size": "medium",
-            "family": null,
+            "family": "PC-F8X16",
             "x": 0.4365,
             "y": 1.19,
             "w": 0.282,
@@ -12792,7 +14016,7 @@
           },
           {
             "size": "medium",
-            "family": null,
+            "family": "PC-H16X30",
             "x": -0.4365,
             "y": 1.05,
             "w": 0.282,
@@ -12800,7 +14024,7 @@
           },
           {
             "size": "medium",
-            "family": null,
+            "family": "PC-D12X25",
             "x": -0.1455,
             "y": 1.05,
             "w": 0.282,
@@ -12808,7 +14032,7 @@
           },
           {
             "size": "medium",
-            "family": null,
+            "family": "PC-H16-CAPTIVE",
             "x": 0.1455,
             "y": 1.05,
             "w": 0.282,
@@ -13519,6 +14743,458 @@
           "z": 7.3,
           "w": 1.2,
           "d": 1.3
+        }
+      ]
+    },
+    "core_rack": {
+      "position": [
+        8.38,
+        0,
+        5.75
+      ],
+      "size": [
+        0.65,
+        2.05,
+        3.6
+      ],
+      "facing": "east",
+      "places": [
+        {
+          "name": "heart",
+          "build": "core_heart",
+          "position": [
+            8.38,
+            0.15,
+            6.83
+          ],
+          "size": [
+            0.36,
+            0.37,
+            1.32
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "near panel",
+          "build": "core_panel_near",
+          "position": [
+            8.38,
+            0.62,
+            6.685
+          ],
+          "size": [
+            0.58,
+            0.3,
+            1.61
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "name": "far panel",
+          "build": "core_panel_far",
+          "position": [
+            8.38,
+            1.02,
+            6.685
+          ],
+          "size": [
+            0.58,
+            0.3,
+            1.61
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "name": "lid",
+          "build": "core_lid",
+          "position": [
+            8.38,
+            1.42,
+            6.685
+          ],
+          "size": [
+            0.58,
+            0.3,
+            1.61
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "door",
+          "build": "core_door",
+          "position": [
+            8.38,
+            0.15,
+            5.285
+          ],
+          "size": [
+            0.25,
+            0.87,
+            0.83
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "name": "coil 1",
+          "build": "core_coil_1",
+          "position": [
+            8.38,
+            0.15,
+            4.705
+          ],
+          "size": [
+            0.61,
+            0.62,
+            0.13
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "coil 2",
+          "build": "core_coil_2",
+          "position": [
+            8.38,
+            0.15,
+            4.545
+          ],
+          "size": [
+            0.61,
+            0.62,
+            0.13
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "coil 3",
+          "build": "core_coil_3",
+          "position": [
+            8.38,
+            0.15,
+            4.385
+          ],
+          "size": [
+            0.61,
+            0.62,
+            0.13
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "coil 4",
+          "build": "core_coil_4",
+          "position": [
+            8.38,
+            0.15,
+            4.225
+          ],
+          "size": [
+            0.61,
+            0.62,
+            0.13
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "ring quarter 1",
+          "build": "core_quarter_near",
+          "position": [
+            8.38,
+            1.1,
+            5.63
+          ],
+          "size": [
+            0.65,
+            0.36,
+            0.14
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "name": "ring quarter 2",
+          "build": "core_quarter_top",
+          "position": [
+            8.38,
+            1.1,
+            5.46
+          ],
+          "size": [
+            0.65,
+            0.36,
+            0.14
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "name": "ring quarter 3",
+          "build": "core_quarter_bottom",
+          "position": [
+            8.38,
+            1.1,
+            5.29
+          ],
+          "size": [
+            0.65,
+            0.36,
+            0.14
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "name": "ring quarter 4",
+          "build": "core_hinge_quarter",
+          "position": [
+            8.38,
+            1.1,
+            5.12
+          ],
+          "size": [
+            0.65,
+            0.36,
+            0.14
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "name": "front contact",
+          "build": "core_contact",
+          "position": [
+            8.38,
+            1.1,
+            4.815
+          ],
+          "size": [
+            0.64,
+            0.26,
+            0.39
+          ],
+          "home_rotation_degrees": [
+            -90,
+            0,
+            -90
+          ]
+        },
+        {
+          "name": "nose cover",
+          "build": "core_nose_cover",
+          "position": [
+            8.38,
+            1.1,
+            4.345
+          ],
+          "size": [
+            0.15,
+            0.16,
+            0.41
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "nose",
+          "build": "core_nose",
+          "position": [
+            8.38,
+            1.55,
+            5.395
+          ],
+          "size": [
+            0.61,
+            0.25,
+            0.61
+          ],
+          "home_rotation_degrees": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "lead 1",
+          "build": "core_lead_1",
+          "position": [
+            8.38,
+            1.55,
+            4.98
+          ],
+          "size": [
+            0.32,
+            0.1,
+            0.1
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "lead 2",
+          "build": "core_lead_2",
+          "position": [
+            8.38,
+            1.55,
+            4.85
+          ],
+          "size": [
+            0.32,
+            0.1,
+            0.1
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "lead 3",
+          "build": "core_lead_3",
+          "position": [
+            8.38,
+            1.55,
+            4.72
+          ],
+          "size": [
+            0.32,
+            0.1,
+            0.1
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "lead 4",
+          "build": "core_lead_4",
+          "position": [
+            8.38,
+            1.55,
+            4.59
+          ],
+          "size": [
+            0.32,
+            0.1,
+            0.1
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "earth cap",
+          "build": "core_cap",
+          "position": [
+            8.38,
+            1.55,
+            4.46
+          ],
+          "size": [
+            0.14,
+            0.1,
+            0.1
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "pad 1",
+          "build": "core_pad_near",
+          "position": [
+            8.38,
+            1.55,
+            4.29
+          ],
+          "size": [
+            0.21,
+            0.1,
+            0.12
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            -90
+          ]
+        },
+        {
+          "name": "pad 2",
+          "build": "core_pad_far",
+          "position": [
+            8.38,
+            1.55,
+            4.14
+          ],
+          "size": [
+            0.21,
+            0.1,
+            0.12
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            -90
+          ]
         }
       ]
     },
@@ -15570,23 +17246,7 @@
         "solid": true
       },
       {
-        "id": "wall_z-9_2",
-        "parent": "",
-        "position": [
-          6.125,
-          12.5,
-          -9.0
-        ],
-        "size": [
-          4.050000000000001,
-          25,
-          0.3000000000000007
-        ],
-        "material": "wall",
-        "solid": true
-      },
-      {
-        "id": "wall_z-9_3",
+        "id": "wall_z-9_4",
         "parent": "",
         "position": [
           19.025,
@@ -15717,12 +17377,12 @@
         "id": "floor_hip_1",
         "parent": "",
         "position": [
-          2.0749999999999997,
+          1.92475,
           -0.15,
           -15.475
         ],
         "size": [
-          4.6499999999999995,
+          4.3495,
           0.3,
           12.95
         ],
@@ -15739,22 +17399,6 @@
         ],
         "size": [
           0.3,
-          3.6,
-          12.799999999999999
-        ],
-        "material": "wall",
-        "solid": true
-      },
-      {
-        "id": "wall_hip_1_east",
-        "parent": "",
-        "position": [
-          4.25,
-          1.8,
-          -15.55
-        ],
-        "size": [
-          0.2999999999999998,
           3.6,
           12.799999999999999
         ],
@@ -15794,6 +17438,70 @@
         "solid": true
       },
       {
+        "id": "wall_z-9_over_foot_2",
+        "parent": "",
+        "position": [
+          6.125,
+          14.2,
+          -9.0
+        ],
+        "size": [
+          4.049,
+          21.6,
+          0.29799999999999827
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "floor_foot_2",
+        "parent": "",
+        "position": [
+          6.125,
+          -0.15,
+          -15.475
+        ],
+        "size": [
+          4.049,
+          0.3,
+          12.95
+        ],
+        "material": "floor",
+        "solid": true
+      },
+      {
+        "id": "wall_foot_2_back",
+        "parent": "",
+        "position": [
+          6.125,
+          1.8,
+          -21.799999999999997
+        ],
+        "size": [
+          4.049,
+          3.6,
+          0.3000000000000007
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "roof_foot_2",
+        "parent": "",
+        "position": [
+          6.125,
+          3.5,
+          -15.399999999999999
+        ],
+        "size": [
+          4.049,
+          0.20000000000000018,
+          12.499999999999998
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
         "id": "wall_z-9_over_foot_1",
         "parent": "",
         "position": [
@@ -15813,32 +17521,16 @@
         "id": "floor_foot_1",
         "parent": "",
         "position": [
-          10.175,
+          10.32525,
           -0.15,
           -15.475
         ],
         "size": [
-          4.6499999999999995,
+          4.349499999999999,
           0.3,
           12.95
         ],
         "material": "floor",
-        "solid": true
-      },
-      {
-        "id": "wall_foot_1_west",
-        "parent": "",
-        "position": [
-          8.0,
-          1.8,
-          -15.55
-        ],
-        "size": [
-          0.2999999999999998,
-          3.6,
-          12.799999999999999
-        ],
-        "material": "wall",
         "solid": true
       },
       {
@@ -18441,6 +20133,614 @@
         ],
         "material": "dark",
         "solid": true
+      },
+      {
+        "id": "core_rack_post_0_back",
+        "parent": "",
+        "position": [
+          8.075,
+          1.025,
+          7.53
+        ],
+        "size": [
+          0.04,
+          2.05,
+          0.04
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "core_rack_post_0_front",
+        "parent": "",
+        "position": [
+          8.685,
+          1.025,
+          7.53
+        ],
+        "size": [
+          0.04,
+          2.05,
+          0.04
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "core_rack_post_1_back",
+        "parent": "",
+        "position": [
+          8.075,
+          1.025,
+          5.75
+        ],
+        "size": [
+          0.04,
+          2.05,
+          0.04
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "core_rack_post_1_front",
+        "parent": "",
+        "position": [
+          8.685,
+          1.025,
+          5.75
+        ],
+        "size": [
+          0.04,
+          2.05,
+          0.04
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "core_rack_post_2_back",
+        "parent": "",
+        "position": [
+          8.075,
+          1.025,
+          3.97
+        ],
+        "size": [
+          0.04,
+          2.05,
+          0.04
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "core_rack_post_2_front",
+        "parent": "",
+        "position": [
+          8.685,
+          1.025,
+          3.97
+        ],
+        "size": [
+          0.04,
+          2.05,
+          0.04
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "core_rack_deck_0_0.15",
+        "parent": "",
+        "position": [
+          8.38,
+          0.13,
+          6.65
+        ],
+        "size": [
+          0.56,
+          0.032,
+          1.75
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "core_rack_deck_0_0.62",
+        "parent": "",
+        "position": [
+          8.38,
+          0.6,
+          6.65
+        ],
+        "size": [
+          0.56,
+          0.032,
+          1.75
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "core_rack_deck_0_1.02",
+        "parent": "",
+        "position": [
+          8.38,
+          1.0,
+          6.65
+        ],
+        "size": [
+          0.56,
+          0.032,
+          1.75
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "core_rack_deck_0_1.42",
+        "parent": "",
+        "position": [
+          8.38,
+          1.4,
+          6.65
+        ],
+        "size": [
+          0.56,
+          0.032,
+          1.75
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "core_rack_deck_1_0.15",
+        "parent": "",
+        "position": [
+          8.38,
+          0.13,
+          4.85
+        ],
+        "size": [
+          0.56,
+          0.032,
+          1.75
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "core_rack_deck_1_1.1",
+        "parent": "",
+        "position": [
+          8.38,
+          1.08,
+          4.85
+        ],
+        "size": [
+          0.56,
+          0.032,
+          1.75
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "core_rack_deck_1_1.55",
+        "parent": "",
+        "position": [
+          8.38,
+          1.53,
+          4.85
+        ],
+        "size": [
+          0.56,
+          0.032,
+          1.75
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "core_rack_back_0",
+        "parent": "",
+        "position": [
+          8.075,
+          2.01,
+          6.65
+        ],
+        "size": [
+          0.03,
+          0.06,
+          1.75
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "core_rack_back_1",
+        "parent": "",
+        "position": [
+          8.075,
+          2.01,
+          4.85
+        ],
+        "size": [
+          0.03,
+          0.06,
+          1.75
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "core_rack_pad_1",
+        "parent": "",
+        "position": [
+          8.38,
+          0.148,
+          6.83
+        ],
+        "size": [
+          0.53,
+          0.004,
+          1.32
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_2",
+        "parent": "",
+        "position": [
+          8.38,
+          0.618,
+          6.685
+        ],
+        "size": [
+          0.53,
+          0.004,
+          1.61
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_3",
+        "parent": "",
+        "position": [
+          8.38,
+          1.018,
+          6.685
+        ],
+        "size": [
+          0.53,
+          0.004,
+          1.61
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_4",
+        "parent": "",
+        "position": [
+          8.38,
+          1.418,
+          6.685
+        ],
+        "size": [
+          0.53,
+          0.004,
+          1.61
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_5",
+        "parent": "",
+        "position": [
+          8.38,
+          0.148,
+          5.285
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.83
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_6",
+        "parent": "",
+        "position": [
+          8.38,
+          0.148,
+          4.705
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.13
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_7",
+        "parent": "",
+        "position": [
+          8.38,
+          0.148,
+          4.545
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.13
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_8",
+        "parent": "",
+        "position": [
+          8.38,
+          0.148,
+          4.385
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.13
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_9",
+        "parent": "",
+        "position": [
+          8.38,
+          0.148,
+          4.225
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.13
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_10",
+        "parent": "",
+        "position": [
+          8.38,
+          1.098,
+          5.63
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.14
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_11",
+        "parent": "",
+        "position": [
+          8.38,
+          1.098,
+          5.46
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.14
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_12",
+        "parent": "",
+        "position": [
+          8.38,
+          1.098,
+          5.29
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.14
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_13",
+        "parent": "",
+        "position": [
+          8.38,
+          1.098,
+          5.12
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.14
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_14",
+        "parent": "",
+        "position": [
+          8.38,
+          1.098,
+          4.815
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.39
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_15",
+        "parent": "",
+        "position": [
+          8.38,
+          1.098,
+          4.345
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.41
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_16",
+        "parent": "",
+        "position": [
+          8.38,
+          1.548,
+          5.395
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.61
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_17",
+        "parent": "",
+        "position": [
+          8.38,
+          1.548,
+          4.98
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_18",
+        "parent": "",
+        "position": [
+          8.38,
+          1.548,
+          4.85
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_19",
+        "parent": "",
+        "position": [
+          8.38,
+          1.548,
+          4.72
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_20",
+        "parent": "",
+        "position": [
+          8.38,
+          1.548,
+          4.59
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_21",
+        "parent": "",
+        "position": [
+          8.38,
+          1.548,
+          4.46
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_22",
+        "parent": "",
+        "position": [
+          8.38,
+          1.548,
+          4.29
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.12
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_23",
+        "parent": "",
+        "position": [
+          8.38,
+          1.548,
+          4.14
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.12
+        ],
+        "material": "yellow",
+        "solid": false
       },
       {
         "id": "bulky_insert_core_rail_-0.35",
