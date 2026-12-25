@@ -132,3 +132,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 **Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
 than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
 recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
+
+## Before swarm/M2 reaches GitHub
+Its history holds `.blend` files with the maker's folder path inside. Never push that branch. Clean every `.blend` with
+`models/tools/blend_clean.py`, then bring the final files to main as one squashed commit (`git merge --squash`).
+Nineteen older `.blend` files on main carry the same path; cleaning them, and whether to rewrite history, is the user's call.
