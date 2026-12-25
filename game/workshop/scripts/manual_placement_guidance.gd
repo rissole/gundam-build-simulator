@@ -28,6 +28,7 @@ const MAX_COMPONENTS = 12
 const MAX_SOURCES = 8
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 const Outline = preload("res://scripts/interaction_outline.gd")
+const Storage = preload("res://scripts/part_storage.gd")
 ## Metres from the eye to the nearest destination within which the turn cue shows.
 const TURN_RANGE = 3.5
 ## Within this sine of straight behind, either way round is about as short:
@@ -382,7 +383,7 @@ func _part_sources(kind: String) -> Array[Dictionary]:
 	var bin = game.bins.get(kind)
 	if not _keep_stock or not _stocked.has(kind):_stocked[kind] = game.model.count_at(kind,"bin")>0
 	if bin is Node3D and bin.is_visible_in_tree() and _stocked[kind]:
-		result.append({"bin":kind,"node":bin.get_node("ShelfPart") if bin.has_node("ShelfPart") else bin,"point":bin.global_transform*Vector3(0,0.13,0.27)})
+		result.append({"bin":kind,"node":bin.get_node("ShelfPart") if bin.has_node("ShelfPart") else bin,"point":Storage.aim_point(bin)})
 	for uid in game.loose:
 		var body = game.loose[uid]
 		if is_instance_valid(body) and body.is_visible_in_tree() and game.model.items[uid].kind==kind and game.model.items[uid].location=="loose":

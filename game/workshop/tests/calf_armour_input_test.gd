@@ -128,7 +128,7 @@ func outer() -> bool:
 ## E at the part's shelf or bay, from the aisle in front of it.
 func take_from_bin(kind: String) -> bool:
 	var bin: Node3D=game.bins[kind]
-	var point: Vector3=bin.global_transform*Vector3(0,.13,.27)
+	var point: Vector3=game.storage.aim_point(bin)
 	driver.stage_pose(kind,Vector3(point.x,.01,point.z)+bin.global_basis.z*1.25);await frames(2)
 	driver.look(point);await frames(3)
 	var said: String="%s %s"%[game.hud.target_label.text,game.target]

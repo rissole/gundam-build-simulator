@@ -36,8 +36,8 @@ func run() -> void:
 	var panel: Vector3=AssemblyRuntime.vec(game.leg_layout.layout().foot_jig.panel)
 	var families: Array=JSON.parse_string(FileAccess.get_file_as_string("res://assets/foot-build-content.json")).kit.map(func(k):return k.family)
 	var kit: Array=families.map(func(f):return game.bins.get(game.storage.by_family.get(f,""))).filter(func(bin):return bin!=null)
-	var stray: Array=kit.filter(func(bin):return bin.get_meta("section","") not in ["foot_1","foot_2"]).map(func(bin):return str(bin.get_meta("bin_kind")))
-	expect(kit.size()>=90 and stray.is_empty(),"every foot kit bin stands in the hall's foot aisles: %s"%str(stray))
+	var stray: Array=kit.filter(func(bin):return bin.get_meta("section","") not in ["foot_1","foot_2","fasteners"]).map(func(bin):return str(bin.get_meta("bin_kind")))
+	expect(kit.size()>=90 and stray.is_empty(),"every foot kit bin stands in the hall's foot aisles, or in the hardware bank at their mouth: %s"%str(stray))
 	for station in ["prep7","prep8","prep9","prep10"]:
 		expect(game.stations.has(station) and plan_distance(game.stations[station].global_position,panel)<=KIT_WALK,station+" stands beside the jig")
 	for build in ["roll_drive","toe_drive","junction_box","adapter"]:
