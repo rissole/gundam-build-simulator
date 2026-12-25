@@ -232,7 +232,7 @@ func take_backs() -> void:
 		var cell: Array=entry.cell.duplicate()
 		var lifted:=func() -> void:
 			trolley.request("take:"+uid);trolley.game.components.held_body.queue_free();trolley.game.components.held_body=null
-			game.model.items[uid].location="loose";game.model.reindex()
+			game.model.set_item_location(uid,"loose")
 		var lies:=func() -> bool:return trolley.cargo.any(func(held):return uid in held.uids and held.at==entry.at and held.cell==cell)
 		lifted.call()
 		var known: Dictionary=JSON.parse_string(JSON.stringify(trolley.capture(),"",false,true))

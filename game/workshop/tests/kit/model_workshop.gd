@@ -13,6 +13,7 @@ var equipment = EquipmentRegistry.new()
 var zones: RefCounted
 class NullComponents extends RefCounted:
 	func sync(_owner: String) -> void:pass
+	func sync_all(_owners: Array) -> Dictionary:return {}
 class ModelRuntime extends RefCounted:
 	var model: AssemblyModel
 	func _init(value: AssemblyModel) -> void:model=value
