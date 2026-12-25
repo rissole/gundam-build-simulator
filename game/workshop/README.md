@@ -313,6 +313,13 @@ and supplied onboard driving view.
 The capture manifest records input/image hashes. Its supplied empty-crane poses
 illustrate UI states and do not establish successful delivery or reachability.
 
+## Lettering
+
+Every word in the world is on a thing and lit with it ([kit](../../design/game/workshop-look/kit.md)). `scripts/lettering.gd` makes engraved plates,
+enamel signs and worn stencils, sized by the height of their capitals; `scripts/floor_paint.gd` paints the parking place; bay names are `workshop.signs`
+in the layout (`tools/author_workshop_blockout.py`). To try another typeface, point a role file in `assets/fonts/` (`stencil`, `sign`, `plain`,
+`screen`, `strong`) at it: nothing else names a font. `lettering_test` fails on a word with nothing behind it, unlit, or wider than its plate.
+
 ## Launch
 
 Double-click [play.command](../../play.command) in Finder. The game opens the robot workshop in **non-exclusive (borderless) fullscreen** and asks where to start: **Continue your workshop** (or **New workshop** when nothing is saved) is selected, so Enter or Escape plays straight away; any [stage](#stages) can be chosen instead. Your saved build is restored when you relaunch; saving is manual through the pause menu or closing the window (see [Saves and checkpoints](../../design/game/robot-workshop-plan.md#saves-and-checkpoints)). **New workshop** in the pause menu starts over. Escape releases the mouse and opens the grouped controls menu; Escape or **Resume** returns to the build. Godot uses a fullscreen desktop on macOS.

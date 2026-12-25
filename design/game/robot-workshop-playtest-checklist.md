@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Lettering and signs — 2026-12-25](#lettering-and-signs--2026-12-25): 4 open (new typefaces, plates, enamel signs, stencils and one screen theme; dropped words listed)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Service block and manifolds — 2026-12-25](#service-block-and-manifolds--2026-12-25): 4 open (block, loop and both manifolds bolted on by hand; two more walkway rides; new text)
@@ -248,6 +249,21 @@ All four: **Load** "Left-foot frame" (`./play.command -- --stage=foot`). They sh
 
 New text: signs "Power core" and "Core shell"; aisle 2's front "FA · PC" (was "FA"); "waiting rack" in collision messages; "Put the …
 on a workbench." (can't be reached yet). Six core screws are PC-F8016, F12025, H8020, H16030, D12025 and H16.
+
+## Lettering and signs — 2026-12-25
+
+Swarm packet V4b. Three typefaces, one screen theme, and every sign fixed to something. All items: **Load** "Left-foot frame"
+(`./play.command -- --stage=foot`). They show as soon as the stage loads (STEP 1 OF 18, "Outer rear rail").
+
+- [ ] **Go to** where the stage starts and look round. **Judge:** do the typefaces suit the workshop?
+- [ ] **Go to** the mouth of aisle 2. **Judge:** are the slate aisle signs easy to find without their colours? (The floor lines keep them.)
+- [ ] **Go to** the leg racks in the west. **Judge:** do the bay names on the floor and the part number on each rack say enough?
+- [ ] **Go to** the manual (M), then the pause menu (Esc). **Judge:** is anything hard to read?
+
+Text changes (old → new): "01 / PARTS + WORKBENCHES" → "1"; "02 / FINAL ASSEMBLY" on the wall → "2", on the gantry → "FINAL ASSEMBLY"; "8.4 m / HIP" →
+"8.4 m HIP"; "20.6 m / ROPE ACCESS" → "20.6 m ROPE ACCESS". Rack boards STRUCTURAL SHIN, KNEE FORK, UPPER-LEG BEAM, the three RIGHT ones, ANKLE CRADLE and
+INNER THIGH PLATE → the part number on the rack. Dropped: WAIST BEARING, SERVICE CRANE and its live board, CORE GUIDE, PLATFORM PARKING, "FRONT ↑",
+"02 GANTRY" on two columns, both lifts' heights. Bay names moved from posts to the floor with their words as they were.
 
 ## Hardware bank and aisle 3 — 2026-12-25
 
