@@ -176,6 +176,7 @@ static func _apply_leg_armour(data: Dictionary, content: Dictionary) -> void:
 	var armour: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LEG_ARMOUR))
 	apply_definitions(data,armour)
 	content.sources.merge(armour.sources,true)
+	content.equipment["line_couplings"] = armour.couplings
 	content.parts.append_array(armour.items)
 	content.supports.merge(armour.supports,true)
 	for field in armour.crane_rigging:content.supports.crane_rigging[field].append_array(armour.crane_rigging[field])

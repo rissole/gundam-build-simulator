@@ -64,7 +64,7 @@ static func errors(data: Dictionary) -> Array[String]:
 		if _selected(data,entry).is_empty():found.append("Attachment selects no model nodes: "+str(entry.get("id","")))
 		var nodes := source_nodes(data,entry.source)
 		for id in entry.get("nodes",[]):
-			if not nodes.has(id):found.append("Missing attachment node for "+str(entry.get("id",""))+": "+str(id))
+			if model_node(data,entry.source,str(id)).is_empty():found.append("Missing attachment node for "+str(entry.get("id",""))+": "+str(id))
 	return found
 
 ## Attachment references checked against assembly definitions
@@ -145,11 +145,41 @@ static func _shift(values: Array) -> Transform3D:
 ## indexed as `<id>.<piece>`, resolves to all its pieces merged into one mesh
 ## (built once, about the first piece's pose). `with` (an entry's `with`) names
 ## more instances of the GLB drawn as one with it.
+## `whole` with only the triangles inside `cuts[name]` (a box in the model's space), or for "body"
+## only those outside every box.
+static func _cut(whole: Dictionary, cuts: Dictionary, name: String) -> Dictionary:
+	var boxes: Array = (cuts.values() if name=="body" else [cuts[name]]).map(func(box):
+		var lo := Vector3(box[0][0],box[0][1],box[0][2])
+		return AABB(lo,Vector3(box[1][0],box[1][1],box[1][2])-lo))
+	var made := ArrayMesh.new();var mesh: Mesh = whole.mesh
+	for surface in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(surface);var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var inside := PackedByteArray()
+		for p in points:
+			var at: Vector3 = whole.transform*p;var mark := 0
+			for n in boxes.size():
+				if boxes[n].has_point(at):mark = n+1
+			inside.append(mark)
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX];var kept := PackedInt32Array()
+		for n in range(0,order.size(),3):
+			var in_box: bool = inside[order[n]]>0 and inside[order[n]]==inside[order[n+1]] and inside[order[n]]==inside[order[n+2]]
+			if in_box!=(name=="body"):kept.append_array([order[n],order[n+1],order[n+2]])
+		if kept.is_empty():continue
+		arrays[Mesh.ARRAY_INDEX] = kept
+		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		made.surface_set_material(made.get_surface_count()-1,mesh.surface_get_material(surface))
+	made.resource_name = str(mesh.resource_name)+"."+name
+	return whole.merged({"mesh":made},true)
+
 static func model_node(data: Dictionary, source_id: String, node_name: String, with: Array = []) -> Dictionary:
 	var nodes := source_nodes(data,source_id)
 	if with.is_empty() and nodes.has(node_name) or node_name.is_empty():return nodes.get(node_name,{})
 	var key := source_id+"|"+node_name+("" if with.is_empty() else "|"+"|".join(with))
 	if _wholes.has(key):return _wholes[key]
+	# A part's loose ends (line_couplings.gd): "<node>.body" without them, "<node>.<end>" each alone.
+	var part := node_name.get_basename();var cuts: Dictionary = data.get("sources",{}).get(source_id,{}).get("cuts",{}).get(part,{})
+	if not cuts.is_empty() and (node_name.get_extension()=="body" or cuts.has(node_name.get_extension())):
+		_wholes[key] = _cut(model_node(data,source_id,part),cuts,node_name.get_extension());return _wholes[key]
 	var pieces: Array = []
 	if nodes.has(node_name):
 		pieces.append(nodes[node_name])
@@ -285,7 +315,8 @@ static func _selected(data: Dictionary, entry: Dictionary) -> Array:
 	var groups: Array = entry.get("merge_groups",[])
 	var result: Array = []
 	for id in nodes:
-		if not wanted.is_empty() and not wanted.has(id):continue
+		# A part in pieces that move apart is listed by its own name: every piece of it.
+		if not wanted.is_empty() and not wanted.has(id) and not (nodes[id].extras.has("piece") and wanted.has(id.get_basename())):continue
 		if not groups.is_empty() and not groups.has(str(nodes[id].extras.get(MERGE_META,""))):continue
 		result.append(mirrored(nodes[id]) if entry.get("mirror",false) else nodes[id])
 	return result

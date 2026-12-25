@@ -142,6 +142,7 @@ func stage_errors(stage: String) -> Array[String]:
 			var foot="foot" if owner=="left_leg" else "right_foot"
 			_need(errors,model.milestone(owner,"structural_ready"),"Complete "+owner+" structural construction.")
 			_need(errors,_equipment("shin_latches").open_error(owner).is_empty(),"Shut "+owner+"'s harness clamp latches.")
+			_need(errors,_equipment("line_couplings").open_error(owner).is_empty(),"Join "+owner+"'s pipe couplings.")
 			_need(errors,_equipment("joint_restraints").required_error(owner).is_empty(),"Engage every transport brace on "+owner+".")
 			_need(errors,model.assemblies[foot].parent==owner,"Mount the prepared foot on "+owner+".")
 			_need(errors,rail.active_assembly==owner and rail.can_construct(),"Return the active "+owner+" leg rig to its construction pose.")
@@ -620,6 +621,12 @@ func _shut_latches(owner: String) -> String:
 		if latches.specs[id].owner!=owner or latches.shut[id] or not latches.bolted(id):continue
 		_observe(latches,id)
 		var error: String=latches.request(id)
+		if not error.is_empty():return id+": "+error
+	var couplings=_equipment("line_couplings")
+	for id in couplings.specs:
+		if couplings.specs[id].owner!=owner or couplings.made[id] or not couplings.fitted(id):continue
+		_observe(couplings,id)
+		var error: String=couplings.request(id)
 		if not error.is_empty():return id+": "+error
 	return ""
 

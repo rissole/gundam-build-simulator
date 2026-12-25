@@ -505,6 +505,11 @@ def build(bounds):
     for latch in wired["latches"].values():
         uid = latch["node"].split(".")[0]
         instances[uid].update(fitted_node=uid + ".body", fitted_in=OWNER_OF_WIRING)
+    # A fitted run shows without its loose ends: line_couplings.gd draws those.
+    cuts = collections.defaultdict(dict)
+    for key, end in json.loads((PROJECT / "assets" / "leg-armour.json").read_text())["couplings"].items():
+        cuts[end["model"]].setdefault(end["part"], {})[key] = end["box"]
+        instances[end["part"]].update(fitted_node=end["part"] + ".body", fitted_in=OWNER_OF_WIRING)
     for entry in attachments + right_only:
         if entry["assembly"] in MIRROR_ASSEMBLIES:
             twin = dict(entry, id=mirror_id(entry["id"]), assembly=MIRROR_ASSEMBLIES[entry["assembly"]], mirror=True)
@@ -515,7 +520,7 @@ def build(bounds):
             attachments.append(twin)
     sources = {}
     for sid, (_, _, fields) in SOURCES.items():
-        sources[sid] = {"path": "res://assets/robot-look/%s.glb" % sid, **fields}
+        sources[sid] = {"path": "res://assets/robot-look/%s.glb" % sid, **fields, **({"cuts": cuts[sid]} if sid in cuts else {})}
     order = {"thigh-armour-left": 0}
     attachments.sort(key=lambda e: (order.get(e["id"], 1), e["id"]))
     registry = {"version": 1, "sources": sources, "parts": {}, "instances": dict(sorted(instances.items())),
