@@ -114,6 +114,7 @@ ROUTINE = (
     'manual_completion_test',
     'manual_control_guidance_test',
     'manual_placement_guidance_test',
+    'adapter_stand_input_test',  # The roll adapter lit on its table, taken by E, a stand lit and clicked onto (2026-12-25: every stand refused it).
     'placement_approach_test',  # F01's rail reaches its green seat from stands round the Foot cradle; refusals name things (playtest 2026-12-23).
     'sole_placement_test',  # P04's heel pad clicks in with the foot rolled: parts pushed in level under a clamp (geometry review, 2026-12-23).
     'manual_load_cue_test',  # A build set on a machine by hand (foot F03, K02) glows where it lies, then its place glows and turns green (playtest 2026-12-25).
@@ -295,6 +296,7 @@ STAGED = {
     'knee_cylinder_fit_test': 'left_leg_build',
     'service_block_input_test': 'left_leg_build',
     'walkway_fetch_input_test': 'left_leg_build',
+    'adapter_stand_input_test': 'actuator',
     'manifold_input_test': 'left_leg_build',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
