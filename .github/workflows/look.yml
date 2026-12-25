@@ -67,6 +67,29 @@ jobs:
           path: shots/
           retention-days: 1
 
+  # V4a only: main and the branch on one machine, turn about, to compare their cost.
+  bench:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: ./.github/actions/godot
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -yqq xvfb mesa-vulkan-drivers libvulkan1 >/dev/null
+          git worktree add -q ../main origin/main
+          cp game/workshop/tools/look_* ../main/game/workshop/tools/
+          cp -r game/workshop/.godot ../main/game/workshop/.godot
+          "$GODOT_BIN" --headless --path ../main/game/workshop --editor --import > /tmp/import.log 2>&1
+          export VK_ICD_FILENAMES="$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)"
+          for turn in 1 2; do for tree in ../main .; do
+            echo "TREE $tree"
+            xvfb-run -a -s "-screen 0 1600x900x24" python3 $tree/game/workshop/tools/look_shots.py shoot \
+              --out bench-$turn-$(basename $(realpath $tree)) --only hall-ceiling crane-console-2m aisle-foot-1 foot-rig | grep SHOT
+          done; done
+
   sheets:
     needs: shoot
     if: always()
