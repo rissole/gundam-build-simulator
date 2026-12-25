@@ -175,9 +175,9 @@ func _rebuild(equipment: Dictionary) -> void:
 			body.freeze = false
 			body.gravity_scale = 1
 	game.equipment.apply_saved(equipment)
-	for id in order:game.components.sync(id)
+	var remade: Dictionary = game.components.sync_all(order)
 	for id in order:
-		if model.assemblies[id].parent.is_empty():game.refresh_assembly_collision(id)
+		if model.assemblies[id].parent.is_empty() and not remade.has(id):game.refresh_assembly_collision(id)
 		if model.assemblies[id].location == "loose" and game.bodies.has(id):
 			game.components.place_at_home(id)
 	# Machines that follow the model resync with their restored state.
