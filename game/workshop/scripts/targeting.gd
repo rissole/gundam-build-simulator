@@ -5,6 +5,8 @@ const Names = preload("res://scripts/player_names.gd")
 ## How far up or down a rope a clear view is looked for, and in what steps (metres).
 const ROPE_LOOK_STEP := .2
 const ROPE_LOOKS := 10
+## Angles of a stand's TILT tried for a view (tilt_would_expose()).
+const TILT_LOOKS := 12
 var pickup_surfaces = preload("res://scripts/pickup_surfaces.gd").new()
 var pickup_bodies: Dictionary = {}
 ## The interact key the visible prompt offers ("E", "Hold E" or ""). E explains a
@@ -615,6 +617,7 @@ func snap_guidance_message() -> String:
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return "Move closer to attach"
 	if game.target.get("discovery_obstructed",false) or not can_see(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth()):
 		if game.target.get("type","") == "component" and turn_would_expose(game.target.point,game.target.owner):return turn_request(game.target.owner)
+		if game.target.get("type","") == "component" and tilt_would_expose(game.target.point,game.target.owner,target_sight_depth()):return "Tilt the stand"
 		return sight_refusal(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth())
 	return "Aim at the highlighted connection to attach"
 
@@ -643,6 +646,39 @@ func turn_would_expose(point: Vector3, owner: String) -> bool:
 	outward.y = 0
 	toward.y = 0
 	return outward.length() > .01 and outward.dot(toward) < 0
+
+## A connection on the near side that its stand's own work still covers (a strap's seat under
+## the coil's winding), from every place along the bench: whether TILT brings it into sight.
+## The eye goes round the work instead, seeing only the work.
+func tilt_would_expose(point: Vector3, owner: String, depth: float) -> bool:
+	var station := work_station(owner)
+	var registry = game.get("equipment")
+	var stands = registry.get_equipment("work_stands") if registry != null and registry.has_method("get_equipment") else null
+	if station.is_empty() or stands == null or stands.tilt_control(station).is_empty():return false
+	var body: Node3D = game.bodies.get(game.model.top_level(owner))
+	var eye: Vector3 = game.camera.global_position
+	if body == null or not _covers(body,eye,point,depth):return false
+	var pivot: Vector3 = body.get_parent().global_position
+	var along: Vector3 = (body.get_parent().get_parent().global_basis*Vector3.RIGHT).normalized()
+	# From well along the bench the work's end may stand before it too: then from square on.
+	for from in [eye,eye+along*(point-eye).dot(along)]:
+		for step in range(1,TILT_LOOKS):
+			if not _covers(body,pivot+(from-pivot).rotated(along,TAU*step/TILT_LOOKS),point,depth):
+				stands.tilt_asked = station
+				return true
+	return false
+
+## Whether `body` alone hides `point` from `eye`.
+func _covers(body: Node3D, eye: Vector3, point: Vector3, depth: float) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(eye,point,body.collision_layer)
+	var others: Array[RID] = []
+	for attempt in 16:
+		query.exclude = others
+		var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty():return false
+		if hit.collider == body:return hit.position.distance_to(point) > depth
+		others.append(hit.rid)
+	return true
 
 ## Whether `build` hangs on a workbench it can roll on but not turn on.
 func rolls_only(build: String) -> bool:

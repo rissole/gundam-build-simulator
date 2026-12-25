@@ -156,6 +156,21 @@ func turn_control(id: String) -> Dictionary:
 		if entry.action == action+id:return entry
 	return {}
 
+## Stand `id`'s TILT wheel, or {}.
+func tilt_control(id: String) -> Dictionary:
+	if spans.has(id):id = spans[id].stands[0]
+	for entry in entries:
+		if entry.action == "tilt:"+id:return entry
+	return {}
+
+## The stand whose work last asked to be tilted (targeting.gd tilt_would_expose()): its
+## wheel glows with that refusal.
+var tilt_asked := ""
+func refusal_controls(reason: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if reason == "Tilt the stand" and not tilt_asked.is_empty():result.append(tilt_control(tilt_asked))
+	return result
+
 ## The world axis, through the station, that a positive TURN spins stand `id`'s
 ## work about (right-handed), or a positive TILT where work only rolls. The tilt
 ## and the bench's own pose tip it.

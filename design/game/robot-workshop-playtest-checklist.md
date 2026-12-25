@@ -146,6 +146,8 @@ Player text, old → new:
 - Refusal "Obstructed" → "Step to one side: the left foot is in the way." (names
   whatever is in the way; "Step to one side for a clear view." if it has no
   name). At a place on the Foot cradle the prompt shows it too, not only a click.
+- Coil seat under its own winding: "Step to one side: the outer winding is in the way." →
+  "Tilt the stand", with the TILT wheel lit (2026-12-26).
 - Prompt title at those places: "Workbench stand" → "Foot cradle".
 
 ## Power core coils — 2026-12-25
