@@ -1,6 +1,6 @@
 # After CH3: what others need from the chest
 
-The chest is designed from single pieces in 20 sub-assemblies: 3,848 pieces, 916 part numbers, 486 pages, about 10 hours before walking. Start at [the direction page](../../../torso/chest/direction.md), then [the interfaces](../../../torso/chest/parts/README.md).
+The chest is designed from single pieces in 20 sub-assemblies: 3,850 pieces, 916 part numbers, 486 pages, about 10 hours before walking. Start at [the direction page](../../../torso/chest/direction.md), then [the interfaces](../../../torso/chest/parts/README.md).
 `python3 design/torso/chest/parts/whole.py fit` runs every check. After a change run that `NAME.py`, then this, then `model_runs.py`. `NAME.py pick CH-955` is the quick try. `door.py swing` and `screens.py way` run only when asked. At most two of these run at once; the kit makes the rest wait.
 
 **First: the trim round the core's door.** The user chose "Core frame A" on 2026-12-25: a gunmetal heart frame in two halves with four windows, ivory side plates and sill, from `design/torso/backpack/core-surround.md` (swarm/BP1 until merged). Not started. It needs a new sub-assembly with its own numbers, pages and checks.
@@ -16,12 +16,16 @@ The chest is designed from single pieces in 20 sub-assemblies: 3,848 pieces, 916
 - `screens.md` counts two link plugs and two screen cables, `whole.py` counts four of each (413 or 417 pieces).
 - The left socket and left intake are drawn only in `whole.py fit`; supports, plugs and screw tips are tried on the right ones.
 - Thin after CH3: 6 mm of aluminium under the M16 heads in CH-919-B and the M10 heads in CH-905; the foot's stub CH-833, now with two pin holes; fan plate CH-865.
-- Small moves since the last drawing don't show in the pictures of the sockets, base, skeleton and sticks.
+- Small moves since the last drawing don't show in the pictures of the sockets, base, skeleton, sticks, pedals and front.
+- No check notices an empty screw hole, or a piece whose solids don't touch. Modelling's tool finds the second.
+- A `fits` entry excuses any depth; its amount is only words.
+- The intake's wires CH-879-D touch the filter runner CH-866 by 0.2 mm.
 
 **What CH3 changed**
 
 - **Overlaps:** every sub-assembly passes at 1.5 mm. Planned squeezes are named in each file's `fits`.
 - **One number, one shape:** [shapes.py](../../../torso/chest/parts/shapes.py) compares every copy. Pieces that fit both sides by turning round are one part; the rest are `-R` and `-L`. Shared screws, washers, nuts and rings have one size, in `kit.py`; `L-ddlll` is a screw with a low head.
+- **Modelling's questions:** CH-176 was in two pieces: its ring now joins its disc. CH-420 slides in along the shaft, between the coupling's halves. The hole in CH-361 is Ø80, 10 mm from the edge (modelled, so it needs another run). Joined up: 915, 916, 971, 978-A. CH-888-L is now a true mirror image. The grip halves are CH-774-A and -B, because they are two different parts. 911-L, 852 and the blades 878-B are right in the design: their copies are exact, so the placing tool misses a turn.
 - **Already modelled (runs 1 and 2):** CH-110, 113, 115, 118, 204, 205, 207, 226 and 252 are now `-R` as modelled and `-L` mirrored. Only CH-110 changed shape: its peg is 24 mm long, not 28, because it stood in a bolt's head.
 
 **Next**

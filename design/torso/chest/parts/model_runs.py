@@ -15,7 +15,7 @@ RUNS = [
  ("chest_sealed_a", "Sealed things of the dock, shoulders and cockpit", "sealed:dock sockets wheels floor cage"),
  ("chest_shoulder", "Shoulder socket: rim, petals, crown, ring, bridge", "811 812 813 814 801 805 822 821 841 842 831 833 834 835 838"),
  ("chest_cockpit", "Cockpit corners, fan, lamp, handles, padding", "455 456 468 477 501 511 531 533 541 535 583 571 575 577 579"),
- ("chest_sticks_pedals", "Pedals and their bracket; stick, boot, both grip halves", "786 796 797 783 794 789 751 752 756 758 779-1 774-R 774-L 775 777"),
+ ("chest_sticks_pedals", "Pedals and their bracket; stick, boot, both grip halves", "786 796 797 783 794 789 751 752 756 758 779-1 774-A 774-B 775 777"),
  ("chest_seat", "Pads, headrest, belt reel, buckle", "734 735 737 736 730 717 722 725 726 741 742 744 747 748 707"),
  ("chest_door_screens", "Door skin and pad, latch, hinges; the screens' latch and corner", "622 623 620 612 621 626 631 628 611 637 653 654 655 656 671"),
  ("chest_sealed_b", "Sealed things of the seat, sticks, door, screens, intake, hatch and front", "sealed:seat sticks pedals door screens intake hatch front mounts"),

@@ -26,7 +26,7 @@ One `.blend` each. These are castings, armour, padding, grips and mechanisms the
 | 5 | `chest_sealed_a` | Sealed things of the dock, shoulders and cockpit | 22 | 179, 180, 184, 195, 196, 198, 198-B, 421, 425, 462, 465, 478, 522, 532, 542, 582, 584..586, 823, 839, 849 |
 | 6 | `chest_shoulder` | Shoulder socket: rim, petals, crown, ring, bridge | 15 | 801, 805, 811..814, 821, 822, 831, 833..835, 838, 841, 842 |
 | 7 | `chest_cockpit` | Cockpit corners, fan, lamp, handles, padding | 15 | 455, 456, 468, 477, 501, 511, 531, 533, 535, 541, 571, 575, 577, 579, 583 |
-| 8 | `chest_sticks_pedals` | Pedals and their bracket; stick, boot, both grip halves | 15 | 751, 752, 756, 758, 774-L, 774-R, 775, 777, 779-1, 783, 786, 789, 794, 796, 797 |
+| 8 | `chest_sticks_pedals` | Pedals and their bracket; stick, boot, both grip halves | 15 | 751, 752, 756, 758, 774-A, 774-B, 775, 777, 779-1, 783, 786, 789, 794, 796, 797 |
 | 9 | `chest_seat` | Pads, headrest, belt reel, buckle | 15 | 707, 717, 722, 725, 726, 730, 734..737, 741, 742, 744, 747, 748 |
 | 10 | `chest_door_screens` | Door skin and pad, latch, hinges; the screens' latch and corner | 15 | 611, 612, 620..623, 626, 628, 631, 637, 653..656, 671 |
 | 11 | `chest_sealed_b` | Sealed things of the seat, sticks, door, screens, intake, hatch and front | 17 | 638, 659, 661, 665, 673, 676, 749-A, 771, 776, 863, 879-E, 885-A, 894-A, 894-B, 897, 906-B, 919-J |

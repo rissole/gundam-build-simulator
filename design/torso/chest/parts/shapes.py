@@ -7,7 +7,7 @@ import itertools, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit
 from kit import _cross, _dot, _unit
-NEAR = .0004                                  # a surface further off than this is another shape
+NEAR = .00015                                 # a surface further off than this is another shape
 def _poly(f): return f[1] if f[0] == "soft" else f
 def _normal(f):
     f = _poly(f); a = f[0]; best = (0, None)
@@ -41,7 +41,7 @@ class Solid:
                 f = _poly(f)
                 for _ in range(3):
                     w = [R.random()**2 for _ in f]; t = sum(w); p = [sum(k*v[i] for k, v in zip(w, f))/t for i in range(3)]
-                    for e in (.0012, -.0012): s.pts.append(fl([a+e*b for a, b in zip(p, n)]))
+                    for e in (.0004, -.0004): s.pts.append(fl([a+e*b for a, b in zip(p, n)]))
         R.shuffle(s.pts); s.pts = sure+s.pts[:1500]; s.at = [s.q.depth(p) for p in s.pts]; s.wide = {}
     def reach(s, u):
         """How far it goes along u, both ways."""
@@ -105,6 +105,9 @@ def look(subs):
             if soft(p) or p.alike is not None and not p.hands: continue
             own = same(Solid(p), Solid(p, (-1, 1, 1)))
             if own == p.hands: bad.append((kit.short(p.pn), p.name, "its own mirror image, and needs no left and right" if own else "one-sided, but the second unit is a mirror image", [[(n, p.pn, len(p.placed))]]))
+    for pn in [k for k in reps if k.endswith("-L") and k[:-2]+"-R" in reps]:       # Modelling makes a left by mirroring its right
+        r = reps[pn[:-2]+"-R"][0].q
+        if not same(reps[pn][0], Solid(r.piece, (-r.flip[0], 1, 1))): bad.append((pn, reps[pn][1].name, "not the mirror image of its -R", [[(n, p.pn, len(p.placed)) for n, p in by[pn]]]))
     twins = []; ks = [k for k in reps if k.startswith("CH-")]; size = lambda k: sorted(round(v, 4) for v in reps[k][1].size)
     for a, b in itertools.combinations(ks, 2):
         if reps[a][1].mat != reps[b][1].mat or any(abs(x-y) > .02+.3*y for x, y in zip(size(a), size(b))): continue

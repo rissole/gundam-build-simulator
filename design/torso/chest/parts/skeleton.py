@@ -21,7 +21,7 @@ def washer(p, d, dia): r, b, t = kit.WASHER[dia]; return [rod(p, neg(d), t/1000,
 def cbore(p, d, dia, deep=.06): return rod(p, neg(d), deep, dia*.00075+.001)
 CORNERS = lambda q: setattr(q, "placed", [Placed(q, (0, 0, 0), (1, 1, 1)), Placed(q, (0, 0, 0), (-1, 1, 1)), Placed(q, (0, .29, 0), (1, -1, 1)), Placed(q, (0, .29, 0), (-1, -1, 1))]) or q   # front pair and rear pair: Y+1.00 and -0.71
 TURNED = lambda q: setattr(q, "placed", [Placed(q, (0, 0, 0)), Placed(q, (0, 2.0, 0), (-1, -1, 1)), Placed(q, (0, -1.71, 0)), Placed(q, (0, .29, 0), (-1, -1, 1))]) or q      # the same four places, but turned round, never mirrored: one part for all
-HEADER = lambda q: setattr(q, "placed", [Placed(q, (0, 0, 0)), Placed(q, (0, -1.92, 0), (-1, -1, 1))]) or q       # the header's left half is its right half turned round
+HEADER = lambda q: setattr(q, "placed", [Placed(q, o, f) for z in q.placed if z.flip == (1, 1, 1) for o, f in ((z.off, (1, 1, 1)), ((-z.off[0], -1.92-z.off[1], z.off[2]), (-1, -1, 1)))]) or q       # the header's left half is its right half turned round, and so is all that sits on it
 P, bolts = [], []
 def add(*a, corners=False, turned=False, **k):
     q = Piece(*a, **k); P.append(CORNERS(q) if corners else TURNED(q) if turned else q); return q

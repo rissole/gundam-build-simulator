@@ -22,7 +22,7 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | --- | --- | --- | --- | --- | --- | --- |
 | [Base](parts/base.md) | Waist flange, feet, legs, track and deck, from an empty lift | Lift, up | 36 | 215 | 60 | 54 |
 | [Rubber mounts](parts/mounts.md) | Four; each catches and holds a corner of the cockpit | Bench | 15 | 132 | 19 | 22 |
-| [Skeleton](parts/skeleton.md) | Ribs, spine, shoulder beam, rails, front ties | Lift, down | 28 | 272 | 67 | 49 |
+| [Skeleton](parts/skeleton.md) | Ribs, spine, shoulder beam, rails, front ties | Lift, down | 28 | 274 | 67 | 49 |
 | [Neck mount](parts/neck.md) | The fixed seat of the head | Bench | 16 | 80 | 34 | 14 |
 | [Core dock and power](parts/dock.md) | The core's cradle, breakers and cables | Lift, up | 37 | 333 | 82 | 44 |
 | [Shoulder sockets](parts/sockets.md) | The bearings the arms hang from | Bench | 37 | 284 | 58 | 57 |
@@ -40,7 +40,7 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | [Top and collar](parts/armour.md) | Closes the chest round the neck | Stand | 18 | 114 | 37 | 17 |
 | [Back plates](parts/armour.md) | Two, hooked on the shoulder beam | Stand | 14 | 92 | 29 | 14 |
 | [Belly](parts/belly.md) | Sliding plates, panel, side covers | Bench | 29 | 242 | 81 | 36 |
-| **All** | | | **486** | **3848** | **916** | **595** |
+| **All** | | | **486** | **3850** | **916** | **595** |
 <!-- /whole -->
 
 - **Minutes** count handling the pieces, not walking to the shelves or looking. Length is not a limit. The second of a pair is counted in full.

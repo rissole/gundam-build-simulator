@@ -79,8 +79,8 @@ for s, n in ((1, "r"), (-1, "l")):
     a, b = sorted((s*.445, s*.490)); w = (s*.15, 0, 0)
     add(f"CH-883@h{n}", "Bush", "hinge-arms", [R((s*.4675-.010, 0, 0), X1, .020, .014, SR+.0002)], "The hatch swings on this", "press", "A tight hole", [w], mat="brass", carry="pocket", tool="mallet", made="bronze")
     add(f"CH-888-{n.upper()}", "Hinge arm", "hinge-arms", ARM(a, b)+[B(*sorted((s*.4895, s*.4995)), .125, .31, .0148, .080)], "Reaches over the seal to the hinge line and holds one end of the tube", "bolt", "The tube's tongue", [w], mat="frame", carry="two-hand",
-        cut=[R((-1, 0, 0), X1, 2, SR+.0005), R((s*.4574, 0, 0), (s, 0, 0), .2, .0141), ox(*sorted((s*.40, s*.448)), .0503), B(*sorted((s*.40, s*.448)), OS+.04, OS+.059, OT-.0063, OT+.0063), ox(-1, 1, SR+.0005), *([ox(.4551, .6, .0141)] if s > 0 else [])])
-add("CH-883@a", "Bush", "hinge-arms", [ox(.4552, .4750, .014, SR+.0002)], "Holds the opener's shaft where it comes out", "press", "A tight hole", [(.15, 0, 0)], mat="brass", carry="pocket", tool="mallet", made="bronze")
+        cut=[R((-1, 0, 0), X1, 2, SR+.0005), R((s*.4574, 0, 0), (s, 0, 0), .2, .0141), ox(*sorted((s*.40, s*.448)), .0503), B(*sorted((s*.40, s*.448)), OS+.04, OS+.059, OT-.0063, OT+.0063), ox(-1, 1, SR+.0005), ox(*sorted((s*.4551, s*.6)), .0141)])
+add("CH-883@a", "Bush", "hinge-arms", [ox(.4552, .4752, .014, SR+.0002)], "Holds the opener's shaft where it comes out", "press", "A tight hole", [(.15, 0, 0)], mat="brass", carry="pocket", tool="mallet", made="bronze")
 P[-1], P[-3], P[-2], P[-4], P[-5] = [next(p for p in P[-5:] if p.pn == n) for n in ("CH-883@a", "CH-883@hr", "CH-883@hl", "CH-888-L", "CH-888-R")]
 kx = lambda x0, x1, d=0: B(x0, x1, OS-.0025-d, OS+.0025+d, OT+.0055-d, OT+.0115+d); drill(["CH-887-B"], kx(.4988, .5212, .0002))
 add("CH-889-A", "Pinion key", "pinion", [kx(.499, .521)], "Makes the pinion turn with the shaft", "key", "Its slot", [(.10, *vec(0, 0, .012)[1:]), vec(0, 0, .012)], mat="yellow", carry="pocket")
@@ -128,6 +128,7 @@ add("CH-894-A", "Shut switch", "lamp", [B(.385, .415, 1.690, 1.716, .0140, .050)
 add("CH-894-B", "Shut lamp", "lamp", [R((.10, 1.522, .062), IN, .033, .008), R((.10, 1.522, .062), IN, .0232, .012)], "Glows green in the recess when the hatch is home, dark while it isn't", "thread", "Its hole", [DN(.08)], mat="green", carry="pocket", ready="A sealed lamp, 33 mm")
 def line(pts, r): return [rod(H.pt(*a), [q-p for p, q in zip(H.pt(*a), H.pt(*b))], math.dist(a, b)-.0003, r) for a, b in zip(pts, pts[1:])]
 add("CH-894-C", "Wires", "lamp", line([(.40, 1.703, .0504), (.40, 1.685, .066), (.40, 1.53, .066), (.40, 1.50, .062), (.10, 1.4950, .062), (-.435, 1.40, .055), (-.435, .33, .050), (-.435, .125, .012), (-.435, .125, .030)][:7], .0035)+line([(.10, 1.495, .062), (.10, 1.5095, .066)], .0035)+line([(-.435, .33, .050), (-.31, .128, .060), (-.303, .080, .062)], .0035)+line([(-.435, .33, .050), (-.485, .335, .040), (-.485, .335, -.012), (-.53, .24, -.045)], .0035), "From the switch to the lamp and the opener, then out to the chest", "plug", "Clips on the frame", [DN(.1)], mat="rubber", carry="pocket", made="wire")
+_a, _b = H.pt(-.31, .128, .060), H.pt(-.303, .080, .062); next(p for p in P if p.pn == "CH-887-D").cut.append(rod([p-.1*(q-p) for p, q in zip(_a, _b)], [q-p for p, q in zip(_a, _b)], 1.2*math.dist(_a, _b), .0045))      # the motor's wires go in through a hole of their own
 FITS += [("CH-894-C", q, "soft wires, threaded past") for q in ("CH-887-D", "CH-885-A", "CH-888-L", "CH-895-A", "CH-885-B", "CH-882@r", "CH-881-A", "CH-894-A")]
 EARLY = [(a, b, "earlier: the gear is on the chest before the hatch comes") for a in ("CH-896", "D-06024@0", "D-06024@180") for b in ("CH-888-R", "CH-889-B", "CH-883@hr")]; FITS += EARLY
 add("CH-895-A", "Back plate", "back", [B(-.587, .587, .0605, 1.7365, .0045, .0138)], "Closes the works in; only the hooks, the red lever and the switch's button come through", "bolt", "It lies on the posts", [DN(.12)], mat="cockpit", carry="two-hand", made="aluminium, 9 mm",
@@ -149,7 +150,7 @@ for a in (0, 180): add(f"D-06024@{a}", "pin", "gear", [R((.5125, .017*math.cos(m
 P[-1], P[-2], P[-3] = P[-3], P[-1], P[-2]
 for s, n in ((1, "r"), (-1, "l")):
     add(f"CH-898@{n}", "Hinge pin", "hang", [R((s*.4040, 0, 0), (s, 0, 0), .150, SR), R((s*.4040, 0, 0), (s, 0, 0), .003, .0105)], "The hatch hangs and swings on these two", "pin and spring ring", "A push", [(-s*.16, 0, 0)], mat="yellow", carry="hand")
-    drill([f"CH-898@{n}"], R((s*.4168, 0, 0), (s, 0, 0), .0024, .02, .008)); add(f"R-18@h{n}", "ring", "hang", [R((s*.4170, 0, 0), (s, 0, 0), .0020, .0125, .0081)], "Keeps the pin in", "spring ring", "Its groove", [vec(0, .04, 0)], cut=[B(-1, 1, -.03, 0, -.004, .004)], mat="steel", carry="pocket")
+    drill([f"CH-898@{n}"], R((s*.4168, 0, 0), (s, 0, 0), .0024, .02, .008)); add(f"R-18@h{n}", "ring", "hang", [R((s*.4170, 0, 0), (s, 0, 0), .0020, .0125, .0081)], "Keeps the pin in", "spring ring", "Its groove", [vec(0, .04, 0)], cut=[B(-1, 1, -.03, 0, -.003, .003)], mat="steel", carry="pocket")
 fits("R-18", "CH-898", "the ring opens to pass over the pin")
 add("CH-897", "Hatch plug", "hang", [rod((-.5245, 1.985+.03, 14.36), (-1, 0, 0), .035, .014)], "Power for the lamp and the opener", "quarter turn", "The socket", [(.06, 0, 0)], mat="yellow", carry="pocket", ready="A sealed connector, 35 mm")
 fits("CH-894-C", "CH-897", "the wires end in the plug")

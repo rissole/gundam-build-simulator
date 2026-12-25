@@ -260,7 +260,7 @@ of = lambda *pages: {p.pn for p in P if p.page in pages}; CUP, ROOT = of("rim", 
 LATE = of("locate", "bolt")
 kit.ways(P, {'N-10': 'spun on along its screw'})
 SUB = Sub("sockets", "Shoulder socket", (801, 849), (1.39, 2.99, -1.135, .73, 13.40, 14.865), PAGES, P, view=(35, 14), units=2, second="mirror", fixed=FIXED,
-    fits=[("CH-824", "CH-823", "the lead's plug, 2 mm into the sensor's socket"), ("CH-825", "CH-811", "a rubber edge squeezed into the rim"), ("R-732", "CH-811", "a split spring ring: squeezed small to pass the rim's edge, then it springs out into the groove; `more` checks that it sits free there")],
+    fits=[("CH-824", "CH-823", "the lead's plug, 3 mm into the sensor's socket"), ("CH-825", "CH-811", "a rubber edge squeezed into the rim"), ("R-732", "CH-811", "a split spring ring: squeezed small to pass the rim's edge, then it springs out into the groove; `more` checks that it sits free there")],
     # the way in from the side, 0.8 m in two halves so the steps are 20 mm; the pins and bolts from behind aren't in yet
     moves=[*[(f"Into the shoulder, {n} half", {p.pn for p in P}-LATE, (lambda t, a=a: (a+.4*(1-t), 0, 0)), LATE) for n, a in (("first", .4), ("second", 0))], ("Cup onto the root", CUP, lambda t: (.3*(1-t), 0, 0), {p.pn for p in P}-CUP-ROOT)])
 

@@ -159,7 +159,7 @@ HUNG = set(PINS); n = 0
 for k, pn, name, page, group, z, apart in SKINS:
     solids = skin(group, **z); cut = [camhole(c) for c in CAMS[k]]
     if k in ("facel", "faceu"): cut += opening+[rod(seam(u, v, T+.012), neg(fn), .025, .0042) for u, v in STRAPS if (v > 0) == (k == "faceu")]
-    solids += [tag(c[0]) for c in CAMS[k]]
+    solids += [tag(c[0]) for c in CAMS[k]]+[tag((.655, .691, c[1][1]+.030, c[1][1]+.12, *c[0][4:])) for c in CAMS[k] if k[:4] == "chee"]      # a cheek strip is narrow: its lugs reach it by a foot
     if k in HUNG: a, b, c = hang(k); solids.append(a); cut += [b, c]
     out = {"side": (.25, 0, 0), "corn": (.20, 0, 0), "shou": (.12, .06, .12), "chee": (-.15, 0, 0), "chin": (0, .35, 0)}.get(k[:4], (0, .35, .05))
     add(pn, name, page, solids, "Armour, "+{"chin": "the lower front with its floor", "corner": "the lower outer corner", "sidel": "the side, below the seam", "sideu": "the side, above the seam", "shoulder": "round the shoulder", "facel": "the big front, below the seam", "faceu": "the big front, above the seam", "cheekl": "the edge beside the hatch, below the seam", "cheeku": "the edge beside the hatch, above the seam", "brow": "the slope on top"}[k],

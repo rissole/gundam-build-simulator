@@ -81,7 +81,7 @@ lids,Spine covers,bolts,lift down,CH-272,Column plate,2,1230x260x25,steel,"close
 lids,Spine covers,bolts,lift down,H-10040,M10 × 40 screw,2,50x15x15,steel,holds a column plate,M10 thread,its thread,torque wrench,pocket,
 lids,Spine covers,bolts,lift down,H-10040,M10 × 40 screw,2,50x15x15,steel,holds a column plate,M10 thread,its thread,torque wrench,pocket,
 lids,Spine covers,bolts,lift down,CH-273,Header lid,2,1070x280x20,steel,closes the header over its bolts and cables,"two screws, corner to corner, heads sunk",its weight,hand,hand,
-lids,Spine covers,bolts,lift down,H-10040,M10 × 40 screw,2,50x15x15,steel,holds a header lid,M10 thread,"its thread, turned in by hand",torque wrench,pocket,
+lids,Spine covers,bolts,lift down,H-10040,M10 × 40 screw,4,50x15x15,steel,holds a header lid,M10 thread,"its thread, turned in by hand",torque wrench,pocket,
 tiebuild,Front ties,screw in,bench,CH-281,Lower tie bar,2,1259x353x70,steel,lower half of a front tie; its stud has an ordinary thread,screws into the turnbuckle,the bench,hand,hand,
 tiebuild,Front ties,screw in,bench,N-36,M36 nut,2,67x54x41,steel,jams against the turnbuckle so it stays put,M36 thread,its thread,torque wrench,pocket,
 tiebuild,Front ties,screw in,bench,CH-283,Turnbuckle,2,239x116x70,steel,turning it pulls both bars together and squares the frame; a window shows both threads,"right-hand thread below, left-hand above",the two studs,hand,hand,

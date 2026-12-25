@@ -23,8 +23,9 @@ w6,Axle nut,nut and rings,bench,R-12,Spring ring Ø12,4,19x19x1,spring steel,Sto
 w7,Turn it by hand,turn,bench,,,,,,,,,,,
 w8,Motor,bolts,bench,CH-418,Motor bracket,2,250x132x84,cast iron,Holds the motor over the wheel; the other half of the drive's bracket,Two long screws through the housing's wings,Two hooks over the housing's wings,hand,hand,
 w8,Motor,bolts,bench,H-10060,M10 × 60 screw,4,70x15x15,steel,Joins the two halves of the bracket,Threads in the motor bracket,Its thread,torque wrench,pocket,
-w8,Motor,bolts,bench,CH-419,Coupling half,4,32x32x17,aluminium,Grips a shaft end by its flat,Clamped on the shaft's flat,Tight on the shaft,hand,pocket,
+w8,Motor,bolts,bench,CH-419,Coupling half,2,32x32x17,aluminium,Grips a shaft end by its flat,Clamped on the shaft's flat,Tight on the shaft,hand,pocket,
 w8,Motor,bolts,bench,CH-420,Rubber star,2,31x27x6,rubber,Takes the jolts between motor and gears,Trapped between the coupling halves,Sits in the outer coupling half,hand,pocket,
+w8,Motor,bolts,bench,CH-419,Coupling half,2,32x32x17,aluminium,Grips a shaft end by its flat,Clamped on the shaft's flat,Tight on the shaft,hand,pocket,
 w8,Motor,bolts,bench,CH-421,Motor,2,121x87x70,steel and copper,Drives one wheel,Four screws to the motor bracket,Its shaft in the coupling,hand,hand,"Sealed electric motor, 75 mm, with a shaft at both ends"
 w8,Motor,bolts,bench,H-06025,M6 × 25 screw,8,31x9x9,steel,Holds the motor,Threads in the motor,Its thread,torque wrench,pocket,
 w9,Brake,squeeze and screw,bench,CH-422,Brake disc,2,50x50x6,brake lining,Turns with the motor until it is pinched,Square hole on the motor's tail shaft,Its fit on the shaft,hand,pocket,

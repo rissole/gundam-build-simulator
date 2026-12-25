@@ -1,6 +1,6 @@
 # Skeleton: ribs, spine, shoulder beam
 
-272 pieces, 67 part numbers (46 made parts, 21 kinds of screw, pin, washer and nut), 28 pages, about 49 minutes by the kit's count. CH-201..284: [parts list](skeleton.csv), [source](skeleton.py), [interfaces](README.md).
+274 pieces, 67 part numbers (46 made parts, 21 kinds of screw, pin, washer and nut), 28 pages, about 49 minutes by the kit's count. CH-201..284: [parts list](skeleton.csv), [source](skeleton.py), [interfaces](README.md).
 
 ![Growing round you](skeleton-grows.jpg)
 ![Pulled apart, in three parts](skeleton-apart.jpg)

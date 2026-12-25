@@ -85,13 +85,13 @@ add("CH-779-2", "Boot ring", "boot", [R(160, 0, 82, 4.5, 51, 48, d=UP)], "Clamps
 oct_ = lambda s: [(at(x, 0, 0)[0], AY+y/1000) for x, y in ((160, 150), (160+s*13, 150), (160+s*22, 159), (160+s*22, 181), (160+s*13, 190), (160, 190))]
 CAV = [*pipe(14.1, 0, .5), B(151.8, 168.2, 161.8, 176.2, 337.8, 352.2), B(151.8, 168.2, 152.8, 167.2, 365.8, 380.2), B(156, 164, 153, 166, 320, 366), B(156.5, 163.5, 175, 185, 341, 349), R(160, 160, 379, 6.3, 8.3, d=UP), R(160, 160, 380, 12, 7.2, d=UP), B(154.2, 165.8, 175.5, 192, 333, 376), R(150, 183, 366, 20, 3), R(144, 170, 300, 34, 3), R(144, 180, 327, 34, 3), R(174, 170, 300, 12, 4.8), R(174, 180, 327, 12, 4.8)]
 half = lambda s: [prism(oct_(s), "z", at(0, 0, 285)[2], at(0, 0, 388)[2])]
-add("CH-774-R", "Right grip half", "trigger", half(-1), "Half of the handle; pockets inside for switches and trigger", "Two screws from the other half", "Pushed on the tube by hand", way=[(-60, 0, 0)], carry="hand", mat="leather", made="hard rubber on aluminium", cut=CAV)
+add("CH-774-A", "Right grip half", "trigger", half(-1), "Half of the handle; pockets inside for switches and trigger", "Two screws from the other half", "Pushed on the tube by hand", way=[(-60, 0, 0)], carry="hand", mat="leather", made="hard rubber on aluminium", cut=CAV)
 add("CH-776", "Button switch", "trigger", [B(152, 168, 162, 176, 338, 352), R(160, 176, 345, 2.5, 2.5, d=(0, 1, 0))], "Clicks when the trigger is pulled", "Trapped between the halves", "In its pocket", way=[(60, 0, 0)], mat="green", made="sealed switch", ready="A sealed switch, 16 mm")
 add("CH-776@thumb", "Button switch", "trigger", [B(152, 168, 153, 167, 366, 380), R(160, 160, 380, 2.5, 2.5, d=UP)], "The same switch, for the thumb", "Trapped between the halves", "In its pocket", way=[(60, 0, 0)], mat="green", made="sealed switch", ready="A sealed switch, 16 mm", label=False)
 add("CH-777", "Thumb button", "trigger", [R(160, 160, 382.5, 2.5, 8, d=UP), R(160, 160, 382.5, 11.5, 7, d=UP)], "What the thumb presses", "Its rim is trapped under the grip's top", "In its pocket", way=[(60, 0, 0)], mat="red", made="nylon")
 add("CH-775", "Trigger", "trigger", [B(155, 165, 178, 192, 360, 372), B(155, 165, 186, 204, 338, 372), B(156, 164, 181, 187, 341, 349)], "Two fingers pull it; its foot presses the switch", "A pin through it", "In its slot", way=[(60, 0, 0)], mat="yellow", made="aluminium", cut=[R(154, 183, 366, 12, 3)])
 add("D-06020", "Pin Ø6×20", "trigger", [R(150, 183, 366, 20, 3)], "The trigger swings on it", "Trapped between the halves", "In its hole", way=[(60, 0, 0)], mat="steel")
-add("CH-774-L", "Left grip half", "grip", half(1), "Closes the handle; it has the screw heads", "Two screws into the other half, one of them through the tube", "Pushed on by hand", way=[(60, 0, 0)], carry="hand", mat="leather", made="hard rubber on aluminium", cut=CAV)
+add("CH-774-B", "Left grip half", "grip", half(1), "Closes the handle; it has the screw heads", "Two screws into the other half, one of them through the tube", "Pushed on by hand", way=[(60, 0, 0)], carry="hand", mat="leather", made="hard rubber on aluminium", cut=CAV)
 add("H-06030", "Screw M6×30", "grip", screw(174, 170, 300, IN, 30, 6), "Holds the grip together; the lower one also stops it turning", "Thread in the right half", "Thread", spots=[(0, 0, 0), (0, 10, 27)], way=[(50, 0, 0)], tool="torque wrench", mat="yellow")
 # --- in the cockpit ---
 add("W-10", "Washer M10", "rail", [R(8, 200, SZ, 2, 10, 5.2)], "Spreads the screw's load over the keyhole", "Under the screw's head", "On the screw", spots=[(0, 0, 0), (0, -400, 0)], way=[(50, 0, 0)], mat="steel")
@@ -148,7 +148,7 @@ class Turned(Placed):
     def depth(s, p, o=(0, 0, 0)): y, z = p[1]-o[1]-s.c[0], p[2]-o[2]-s.c[1]; return s.q.depth((p[0]-o[0], s.c[0]+y*s.k-z*s.s, s.c[1]+y*s.s+z*s.k))
     def faces(s, o=(0, 0, 0), k=1.0, at=(0, 0, 0)):
         for f in s.q.faces(): yield ([tuple((v+a-b)*k for v, a, b in zip((p[0], *s.go(p[1], p[2])), o, at)) for p in f[0]], *f[1:])
-STICK = {"CH-754", "R-20", "CH-759", "CH-758", "D-12022@drive", "CH-767", "CH-768", "CH-769", "CH-770", "H-06016@sector", "CH-773", "D-08050", "CH-774-R", "CH-774-L", "H-06030", "CH-776", "CH-776@thumb", "CH-777", "CH-775", "D-06020"}
+STICK = {"CH-754", "R-20", "CH-759", "CH-758", "D-12022@drive", "CH-767", "CH-768", "CH-769", "CH-770", "H-06016@sector", "CH-773", "D-08050", "CH-774-A", "CH-774-B", "H-06030", "CH-776", "CH-776@thumb", "CH-777", "CH-775", "D-06020"}
 BENDS = {"CH-757", "CH-778-1", "CH-779-1", "CH-779-2"}         # springs, wire, boot: they bend, so they aren't checked
 every = [q for p in P for q in p.placed]
 def where(q, a): return Turned(q, a) if q.key in STICK or (q.key == "CH-756@2" and a > 0) or (q.key == "CH-756" and a < 0) else q
@@ -171,7 +171,7 @@ def swing():
     pin = (at(0, 183, 0)[1], at(0, 0, 366)[2]); tr = next(q for q in every if q.key == "CH-775")
     for i in range(6):
         for b in every:
-            if b.key in ("CH-774-L", "CH-774-R", "CH-776@thumb", "CH-777") and kit.meet(Turned(tr, i*1.5, pin), b, budget=400): bad.add(f"trigger pulled {i*1.5}: runs into {b.key}")
+            if b.key in ("CH-774-B", "CH-774-A", "CH-776@thumb", "CH-777") and kit.meet(Turned(tr, i*1.5, pin), b, budget=400): bad.add(f"trigger pulled {i*1.5}: runs into {b.key}")
     press = next((i/4 for i in range(80) if Turned(tr, i/4, pin).depth(at(160, 178.4, 345)) > 0), None); print(f"The trigger presses its switch after about {press} degrees.")
     if press is None or press > 14: bad.add("the trigger doesn't reach its switch")
     return bad
@@ -219,13 +219,13 @@ def pictures():
     one = {"CH-772": (-250, 0, 0), "H-08020@plate": (-330, 0, 0), "CH-770": (-160, 0, 0), "H-06016@sector": (-160, 45, 0), "CH-771": (-85, -30, 0), "H-06016": (-150, -30, 0), "CH-761": (-45, 0, 0), "CH-751": (0, 0, 0), "R-20": (-20, 120, -20), "CH-753": (45, 0, 0), "D-12022": (50, 0, 0), "CH-760": (95, 0, 0), "CH-754": (100, 0, 0),
            "CH-755": (310, 0, 0), "CH-756": (335, 0, 0), "CH-755@2": (365, 0, 0), "CH-756@2": (390, 0, 0), "CH-755@3": (420, 0, 0), "CH-757": (360, 0, -55)}
     two = {"D-12022@drive": (-45, 0, 0), "CH-759": (0, 0, 90), "CH-758": (0, 0, 0), "CH-762": (50, 25, 40), "CH-753@2": (45, 0, 0), "CH-752": (110, 0, 0), "H-08020": (165, 0, 0), "CH-763": (140, 0, 0), "CH-764": (160, 0, 0), "CH-765": (180, 0, 0), "CH-766": (190, 0, 0), "CH-767": (235, 0, 0), "CH-768": (275, 0, 0), "CH-769": (315, 0, 0)}
-    three = {"CH-773": (0, 0, 0), "D-08050": (0, 150, 25), "CH-778-2": (60, -170, -60), "CH-778-1": (200, 0, 60), "CH-779-4": (0, 110, -330), "CH-779-3": (0, 0, -230), "H-06016@top": (0, 0, -190), "CH-779-1": (0, 0, -125), "CH-779-2": (0, 0, -165), "CH-774-R": (-75, 0, 60), "CH-776": (-5, -20, 60), "CH-776@thumb": (-5, -20, 80), "CH-777": (-5, -20, 115), "CH-775": (-5, 40, 60), "D-06020": (35, 40, 60), "CH-774-L": (110, 0, 60), "H-06030": (160, 0, 60), "CH-778-3": (330, 40, -330), "W-10": (360, -60, -200), "H-10030": (390, -60, -200)}
+    three = {"CH-773": (0, 0, 0), "D-08050": (0, 150, 25), "CH-778-2": (60, -170, -60), "CH-778-1": (200, 0, 60), "CH-779-4": (0, 110, -330), "CH-779-3": (0, 0, -230), "H-06016@top": (0, 0, -190), "CH-779-1": (0, 0, -125), "CH-779-2": (0, 0, -165), "CH-774-A": (-75, 0, 60), "CH-776": (-5, -20, 60), "CH-776@thumb": (-5, -20, 80), "CH-777": (-5, -20, 115), "CH-775": (-5, 40, 60), "D-06020": (35, 40, 60), "CH-774-B": (110, 0, 60), "H-06030": (160, 0, 60), "CH-778-3": (330, 40, -330), "W-10": (360, -60, -200), "H-10030": (390, -60, -200)}
     def sheet(rows, w, path):
         im = Image.new("RGB", (w, sum(r.size[1] for r in rows)), "white"); y = 0
         for r in rows: im.paste(r, (0, y)); y += r.size[1]
         im.save(path, quality=88)
     sheet([shot("1  Pivot, centring, sensor", one, (1700, 900), (-28, 20), .60), shot("2  Yoke, click, drag", two, (1700, 850), (-32, 20), .52), shot("3  Stick, grip, covers, wall", three, (1700, 1350), (-36, 20), .50)], 1700, os.path.join(kit.HERE, "sticks-apart.jpg"))
-    shut = {p.pn: (0, 0, 0) for p in P}; gone = {"CH-752", "H-08020", "CH-763", "CH-764", "CH-765", "CH-766", "CH-767", "CH-768", "CH-769", "CH-779-1", "CH-779-2", "CH-779-3", "CH-779-4", "H-06016@top", "CH-778-3", "CH-774-L", "H-06030", "CH-753@2", "CH-778-2", "CH-757", "CH-778-1"}
+    shut = {p.pn: (0, 0, 0) for p in P}; gone = {"CH-752", "H-08020", "CH-763", "CH-764", "CH-765", "CH-766", "CH-767", "CH-768", "CH-769", "CH-779-1", "CH-779-2", "CH-779-3", "CH-779-4", "H-06016@top", "CH-778-3", "CH-774-B", "H-06030", "CH-753@2", "CH-778-2", "CH-757", "CH-778-1"}
     a = shot("Finished", shut, (850, 900), (-50, 24), .74, False, 0); real = {p.pn: p.placed for p in P}
     for p in P: p.placed = [where(q, 15) for q in p.placed]
     b = shot("Pushed forward, open: one arm goes along", {k: v for k, v in shut.items() if k not in gone}, (850, 900), (-68, 14), .74, False, 0)
