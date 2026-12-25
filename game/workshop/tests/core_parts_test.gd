@@ -13,7 +13,7 @@ func _initialize() -> void:call_deferred("run")
 func run() -> void:
 	models()
 	finishes()
-	builds()
+	await builds()
 	var passed=checks.all(func(check):return check.passed)
 	print("CORE_PARTS ","PASS " if passed else "FAIL ",checks.size()," checks")
 	quit(0 if passed else 1)
@@ -105,7 +105,39 @@ func builds() -> void:
 				if not result.ok:refused.append(build.id+"/"+slot+": "+result.error)
 	expect(refused.is_empty() and fitted == 770,"all 770 pieces go in, page by page: %d, %s" % [fitted,str(refused.slice(0,4))])
 	expect(model.milestone(whole.id,"ready"),"the finished core is ready")
+	await mounted_seats(core,model,order)
 	var last: String = core.assemblies.power_core.pages.back().slots.back()
 	var undone := 0
 	while not model.assemblies[whole.id].history.is_empty() and model.undo(whole.id).ok:undone += 1
 	expect(model.assemblies[whole.id].history.is_empty() and undone == core.assemblies.power_core.slots.size(),"the core comes apart again from %s back" % last)
+
+## The finished core as the game would hang it together: every sub-assembly mounted
+## by the workshop's own runtime, root piece to root piece, down to the last screw.
+func mounted_seats(core: Dictionary, model: AssemblyModel, order: Array) -> void:
+	var frames := {}
+	for uid in core.sources:frames[uid] = {"transform":Core.seat(uid)}
+	var runtime = AssemblyRuntime.new(model,frames)
+	var bodies := Node3D.new()
+	root.add_child(bodies)
+	for build in order:
+		var body := Node3D.new()
+		bodies.add_child(body)
+		runtime.register_node(build.id,body)
+	await process_frame
+	var outside: Array = order.duplicate()
+	outside.reverse()
+	for build in outside:
+		if build.has("parent"):runtime.mount(build.parent,build.slot,build.id)
+	var off: Array = []
+	var seated := 0
+	for build in outside:
+		for slot in build.seats:
+			var uid: String = build.seats[slot]
+			var pose: Transform3D = runtime.slot_pose(build.id,slot)
+			var own: Transform3D = Core.seat(uid)
+			# A plain screw may stand at any angle round itself; every other piece may not.
+			var tilt: float = pose.basis.y.angle_to(own.basis.y) if core.sources[uid].model == "hardware" else (pose.basis.inverse()*own.basis).get_rotation_quaternion().get_angle()
+			seated += 1
+			if pose.origin.distance_to(own.origin) > SEAT or tilt > .002:off.append("%s %.1f mm %.2f deg" % [uid,1000*pose.origin.distance_to(own.origin),rad_to_deg(tilt)])
+	expect(seated == 770 and off.is_empty(),"mounted by the workshop's runtime, every piece stands on its own model: %d off, %s" % [off.size(),str(off.slice(0,4))])
+	bodies.free()

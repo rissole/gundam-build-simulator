@@ -17,8 +17,9 @@ design (X, Y, Z) is (X, Z, -Y); origin on the core's axis.
   A copy's mesh is the same mesh, so hand, bench and finished core can't differ.
 - `parts`: new kinds, with `standard_hardware` for plain screws and pins.
 - `assemblies`: one definition a kind of sub-assembly. Slots are named after the
-  first copy's pieces, whose poses are the seats; a child's slot carries the pose of
-  its copy (snap_position, snap_rotation_degrees). `pages` lists the build pages
+  first copy's pieces, whose poses are the seats; a child's slot carries its
+  root piece's pose in the frame of the parent's root piece, as assembly_runtime.gd
+  reads it (snap_position, snap_rotation_degrees). `pages` lists the build pages
   that later become the manual.
 - `builds`: the sub-assemblies the player makes, each with its own pieces.
 - `items`: stock. `motions`: moving groups, from the design's motion table.
@@ -174,7 +175,7 @@ BUILD = {
         ("Lid", "core_lid<H-12040:panel"),
         ("Lifting pads", "core_pad*2<core_lid H-12040*4:pad")]),
 }
-CARRY = {"power_core": "equipment", **{k: "hand" for k in ("core_hinge", "core_latch", "core_lead", "core_cap", "core_pad", "core_nose_cover", "core_rim_block")}}
+CARRY = {"power_core": "equipment", **{k: "hand" for k in ("core_hinge", "core_latch", "core_lead", "core_cap", "core_pad", "core_nose_cover", "core_rim_block", "core_tail", "core_shaft", "core_strut")}}
 
 
 # Little matrices: rows of a rotation, and a position.
@@ -209,9 +210,20 @@ def to_quaternion(A):
 
 
 def euler(A):
-    """Godot's YXZ degrees."""
-    x = math.asin(max(-1, min(1, -A[1][2])))
-    return [neat(math.degrees(v), 4) for v in (x, math.atan2(A[0][2], A[2][2]), math.atan2(A[1][0], A[1][1]))]
+    """Godot's YXZ degrees. Z is what is left once Y and X are undone, so a part
+    standing at X 90, where Y and Z turn the same way, stays exact."""
+    level = math.hypot(A[0][2], A[2][2])
+    x = math.degrees(math.atan2(-A[1][2], level)); y = math.degrees(math.atan2(A[0][2], A[2][2])) if level > 1e-6 else 0.0
+    rest = mul(flip(mul(about(1, y), about(0, x))), A)
+    return [neat(v, 5) for v in (x, y, math.degrees(math.atan2(rest[1][0], rest[0][0])))]
+
+
+def seat_in(parent, lie, child):
+    """A copy's seat as assembly_runtime.gd reads it: the child's root piece in the
+    frame of the parent's root piece. `parent` and `child` are the first copies' roots, `lie` is lie()."""
+    B, q = (parent["A"], parent["at"]) if parent else (IDENTITY, [0, 0, 0])
+    at = act(lie[0], child["at"]); at = act(flip(B), [at[i] + lie[1][i] - q[i] for i in range(3)])
+    return [neat(v, 6) for v in at], euler(mul(flip(B), mul(lie[0], child["A"])))
 
 
 def neat(v, places=5):
@@ -495,7 +507,8 @@ def author():
                     if root and not need: need = [root]
                     slot = dict(requires=sorted(set(need) - {p["uid"]}))
                     if "lie" in p:
-                        slot.update(assembly=part, milestone="ready", snap_position=[neat(v) for v in p["lie"][1]], snap_rotation_degrees=euler(p["lie"][0]))
+                        at, turned = seat_in(pieces[root] if root else None, p["lie"], next(q for q in groups[part][0]["pieces"] if q["part"] == BUILD[part][2][0][1].split()[0]))
+                        slot.update(assembly=part, milestone="ready", snap_position=at, snap_rotation_degrees=turned)
                     else:
                         slot.update(accepts=GAME_KINDS.get(part, part.lower()), pose_source=p["uid"])
                     slots[p["uid"]] = slot; page_slots.append(p["uid"])
