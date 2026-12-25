@@ -76,6 +76,10 @@ Use the material names below. Base swatches are sRGB. Convert once to linear or 
 | K.Copper | #AA6840 | 1 | .38 | 0 |
 | K.CoreGlass | #F59A0A | 0 | .25 | 0 |
 | K.CoreGlow | #F59A0A, lit .6 | 0 | .6 | 0 |
+| K.Glass | #CFDAD8, clear, 20% | 0 | .12 | 0 |
+| K.BlueGlass | #12303F | 0 | .08 | 0 |
+| K.Leather | #4A3024 | 0 | .60 | 0 |
+| K.MotorGreen | #3A5E4B | .08 | .45 | .8 |
 
 New models finish through [src/skin.py](src/skin.py): the same masks, with wear only on broken edges up to 7.5 mm wide, never across the narrow facets of a round. It also makes `K.Copper`, `K.CoreGlass` (clear, 35%) and `K.CoreGlow`, which this blend lacks. In the power core "dark steel" is `K.Frame`: `K.Grey` is a pale paint, lighter than the gunmetal beside it. The copper is matched to the coils in the [approved heart picture](../../design/torso/core/images/heart.jpg): browner and softer than the ochre paint beside it.
 
@@ -95,6 +99,15 @@ roughness = rough + (grain - .5) * (P ? .22 : .15) + .18 * dirt
 ```
 
 Grain also drives Bump height with distance .0011 m and strength .22 (.025 for Chrome). In Godot use screen derivatives of the filtered height for the small normal perturbation. Clamp the final material inputs. **Replace the default vertex colour multiplication** when binding the shader. The GLB carries the mask, normals, UVs and simple material factors. The common PNG is a sidecar. Standard glTF viewers may tint the board with the mask and cannot reproduce the Blender shader automatically.
+
+### Glass, leather and motor green
+
+[The sheet](output/finishes-chest.jpg), by [src/finishes.py](src/finishes.py). `material(name)` in [src/skin.py](src/skin.py) makes all four; [the chest's part numbers](../../design/visual-design/chest-finishes.md) say what wears which.
+
+- **K.Glass** is see-through, so each one is drawn on top of all that lies behind it. Use it for a few small whole parts with something solid behind them. Never paint it on some faces of a closed part: back faces aren't drawn, so you'd look right through the part.
+- **K.BlueGlass** is dark display glass and **not** see-through. The cockpit's panes fill most of the pilot's view, where see-through glass would shade every pixel twice. A lit picture goes on the pane itself: behind 80% dark glass only a fifth of its light would come through. It has no dust or grain, in the game by a plain picture in place of surface.png.
+- **K.Leather** has the kit's dust and grain and never chips.
+- **K.MotorGreen** is a paint that chips as K.Grey does. For small sealed electric things only: big motors stay gunmetal.
 
 ## Review and repeatability
 
