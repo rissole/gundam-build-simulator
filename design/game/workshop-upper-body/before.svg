@@ -501,9 +501,9 @@
 <rect x="281.00" y="131.30" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="244.25" y="122.90" width="22.40" height="8.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="266.65" y="122.90" width="11.20" height="8.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
-<rect x="119.30" y="288.10" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
+<rect x="119.30" y="288.10" width="8.40" height="22.40" fill="#d3dee1" stroke="#567183" stroke-width="0.5"/>
 <rect x="119.30" y="254.50" width="8.40" height="33.60" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
-<rect x="119.30" y="220.90" width="8.40" height="33.60" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
+<rect x="119.30" y="220.90" width="8.40" height="33.60" fill="#d3dee1" stroke="#567183" stroke-width="0.5"/>
 <rect x="119.30" y="198.50" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="119.30" y="176.10" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="119.30" y="153.70" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
@@ -519,8 +519,6 @@
 <rect x="153.25" y="122.90" width="11.20" height="8.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="110.76" y="411.30" width="17.08" height="6.30" fill="#d3dee1" stroke="#15374a" stroke-width="0.8"/>
 <rect x="167.46" y="411.30" width="17.08" height="6.30" fill="#d3dee1" stroke="#15374a" stroke-width="0.8"/>
-<rect x="224.30" y="411.30" width="10.64" height="6.30" fill="#d3dee1" stroke="#15374a" stroke-width="0.8"/>
-<rect x="234.94" y="411.30" width="6.16" height="6.30" fill="#d3dee1" stroke="#15374a" stroke-width="0.8"/>
 <rect x="281.00" y="411.30" width="16.80" height="6.30" fill="#50b8a3" stroke="#15374a" stroke-width="0.8"/>
 <text x="374.45" y="400.15" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">1</text>
 <text x="317.75" y="400.15" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">2</text>

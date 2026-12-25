@@ -688,14 +688,14 @@ func run() -> void:
 	collect_from_shelf("FA-510-A","FA-510__001")
 	collect_from_shelf("HD-110","HD-MASK__001")
 	collect_from_shelf("LG-512","LG-512__001") # In aisle 5's new half.
-	# The calf's stays and outer hatch from their end bays, solid only while they stand there; the inner hatch from its shelf.
+	# The calf's side stays from their end bays, solid only while they stand there; its hatches from their shelves.
 	for family in ["LG-482-L","LG-483-L"]:
 		await frames(1) # The last one put back is gone from the physics.
 		collect_from_shelf(family,family+"__001")
 		expect(not game.bins[game.storage.by_family[family]].get_node("Standing").disabled,family+" back in its bay is solid")
-	for family in ["LG-460-A","LG-460-B","LG-480"]:collect_from_shelf(family,family+"__001")
-	# Two of each: the hinge pins, and what moved for them, the knee stop to a drawer and the bearing cover to a top shelf.
-	for family in ["LG-461","LG-155","LG-330"]:
+	for family in ["LG-460-A","LG-460-B"]:collect_from_shelf(family,family+"__001")
+	# Two of each: the front calf stays, the hinge pins, and what moved for them, the knee stop to a drawer and the bearing cover to a top shelf.
+	for family in ["LG-480","LG-461","LG-155","LG-330"]:
 		var bin: Node3D = game.bins[game.storage.by_family[family]]
 		var point: Vector3 = bin.global_transform*Vector3(0,0,.27)
 		game.automation.place_player(Vector3(point.x,.01,point.z)+bin.global_basis.z*1.25)

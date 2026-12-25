@@ -1,9 +1,7 @@
 extends CraneParticipant
 ## The heavy module rig's frame-up hip equipment (design/torso/hip-build-design.md):
 ## the side galleries and their stairs, the keel slide, two socket
-## turnover stands, the heavy-part rack, the hip cylinders' barrel rack (by the
-## workbenches they are built on) and the hip's captive couplings and captive
-## armour screws. One control operates one mechanism.
+## turnover stands, the heavy-part rack and the hip's captive couplings and captive armour screws. One control operates one mechanism.
 ## Every rig control is a hand control (rig redesign, design/game/rig-redesign/hip.md
 ## §2; rig_controls.gd): each socket stand's hand wheel turns its socket over
 ## (three turns, clockwise upright), the keel drawer's T-bar pulls the slide
