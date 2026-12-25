@@ -555,7 +555,12 @@ func walkways(notch: int, label: String) -> bool:
 ## crane trip, its fasteners, its braces, the crane parked. `regrip`: a leg held by
 ## its ends for the trip goes back to its leg clamps.
 func supply_member(owner: String, task: String, regrip: bool = true) -> bool:
-	var error: String=stages._transfer(task)
+	var cradle: bool=task=="engine_cradle"
+	if cradle:
+		if not await cradle_trip(owner):return false
+		# Its crane trip leaves the walkways down.
+		await supply(rail,{"gallery_l":"stow","gallery_r":"stow"})
+	var error: String="" if cradle else stages._transfer(task)
 	if error.is_empty():
 		stages._fill(owner,stages.hand_slots(owner))
 		stages._shut_latches(owner)
@@ -564,13 +569,29 @@ func supply_member(owner: String, task: String, regrip: bool = true) -> bool:
 		for fixture in braces.fixtures:
 			if fixture.owner!=owner or fixture.spec.milestone!=member+"_secured":continue
 			if error.is_empty():error=stages.command(braces,"engage:"+fixture.id)
-		if error.is_empty() and task=="engine_cradle":error=stages._knee_cylinders()
-	if error.is_empty():error=stages._park()
+	if error.is_empty() and not cradle:error=stages._park()
 	if error.is_empty():error=stages.turn_front_up(rail)
-	if error.is_empty() and task=="engine_cradle":stages._fill(owner,stages.hand_slots(owner))
+	if error.is_empty() and cradle:stages._fill(owner,stages.hand_slots(owner))
 	if error.is_empty() and regrip:error=stages.back_to_clamps(rail)
 	expect(error.is_empty(),"supplied "+task+" for "+owner+": "+error)
 	return error.is_empty()
+
+## Supplied: the engine cradle, the knee brackets and the front stays, and the leg as the manual
+## leaves it: front up again, held by its ends, its own clamps open, both walkways LOW. The trip
+## itself is worked by hand in rear_up_ride_test and rear_up_return_test, so the leg is set in
+## each pose rather than moved there.
+func cradle_trip(owner: String = "left_leg") -> bool:
+	var rail=game.equipment.get_equipment("leg_rail")
+	var error: String=stages.hold_by_ends(rail)
+	await supply(rail,{"roll_height_m":rail._lift_max(),"roll_deg":180.0})
+	var on: Array=game.model.definitions.assemblies[owner].slots.keys().filter(func(sid):return sid.begins_with("engine_cradle") or sid.contains("_front_stay") or sid.contains("er_bracket") or sid.contains("_manifold"))
+	stages._fill(owner,on)
+	if error.is_empty():error=stages._knee_cylinders()
+	await supply(rail,{"roll_height_m":0.0,"roll_deg":0.0,"gallery_l":"low","gallery_r":"low"})
+	driver.stage_pose("floor",Vector3(8,.1,6));await frames(4)
+	var off: Array=on.filter(func(sid):return str(game.model.assemblies[owner].slots[sid]).is_empty())
+	expect(error.is_empty() and off.is_empty() and rail.roll_deg==0,"supplied: the engine cradle's trip: "+error+str(off))
+	return error.is_empty() and off.is_empty()
 
 func finish(tag: String) -> void:
 	var passed: bool=checks.all(func(c):return c.passed)

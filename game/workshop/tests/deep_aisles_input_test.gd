@@ -6,7 +6,7 @@ extends "res://tests/kit/stage_section.gd"
 ## way from and to the hall's front, the others only through the opening.
 ## The part must stay in the hands the whole way: one that catches on a header
 ## falls behind its carry target, then jumps back to it. LG-512 is the longest
-## hand part, carried upright.
+## hand part, carried upright: deep_aisles_longest_input_test takes it.
 const TRIPS := {"foot_1":"FA-105","foot_2":"PC-406","hip_1":"PV-102-R","limbs_torso":"LG-512"}
 const LONGEST := "LG-512"
 ## Eyes on the sign over the way out, radians up.
@@ -20,11 +20,17 @@ func run() -> void:
 	var hall: Dictionary=game.leg_layout.layout().workshop.parts_hall
 	expect(hall.deep.map(func(room):return room.aisle)==TRIPS.keys(),"every deep aisle is walked: "+str(hall.deep.map(func(room):return room.aisle)))
 	for room in hall.deep:
-		if TRIPS.has(room.aisle):await trip(hall,room,TRIPS[room.aisle])
+		if room.aisle in walked():await trip(hall,room,TRIPS[room.aisle])
+	hall_checks(hall)
+	finish()
+
+## The aisles this case walks; deep_aisles_longest_input_test has the longest part's.
+func walked() -> Array:return TRIPS.keys().filter(func(aisle):return TRIPS[aisle]!=LONGEST)
+
+func hall_checks(hall: Dictionary) -> void:
 	lights(hall)
 	var lettering: Label3D=game.find_children("*","Label3D",true,false).filter(func(l):return l.text.ends_with("PARTS + WORKBENCHES")).front()
 	expect((lettering.global_transform*lettering.get_aabb()).position.y>hall.header[1]+.5,"the hall's wall lettering shows over the aisle signs")
-	finish()
 
 func finish() -> void:
 	var passed: bool=checks.all(func(check):return check.passed)

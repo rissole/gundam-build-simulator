@@ -12,7 +12,7 @@ extends "res://tests/kit/stage_section.gd"
 ## 3. a model change, or the page turned away and back, leaves it so;
 ## 4. on any other machine's row no foot rig ghost, outline or marker is left,
 ##    and every other machine's ghost shows for its own rows only.
-## foot_rig_ghost_right_test and foot_rig_ghost_cradle_test run the other steps.
+## foot_rig_ghost_dock_test, foot_rig_ghost_right_test and foot_rig_ghost_cradle_test run the other steps.
 ## Model states and poses, no physics or input.
 const RigTarget=preload("res://scripts/rig_target.gd")
 const NEAR:=.005
@@ -33,9 +33,9 @@ var looked_at: Vector3
 ## The stage the runner's save stands at, the stages worked, the manual's foot
 ## rig steps [owner, title] they hold, and what must follow a foot rig row.
 func plan() -> Dictionary:
-	return {"from":"left_leg_build","stages":["left_leg_build","hip_cylinders_a","left_leg_dock"],
-		"steps":[["left_leg","Dock the prepared foot"],["left_leg","Clamp the foot"],["left_leg","Recover the sole pallet"]],
-		"after":"left_leg / Recover the sole pallet / lift:handover -> service_crane"}
+	return {"from":"left_leg_build","stages":["left_leg_build"],
+		"steps":[["left_leg","Dock the prepared foot"],["left_leg","Clamp the foot"]],
+		"after":"left_leg / Clamp the foot / lift:home -> service_crane"}
 
 func run() -> void:
 	var todo: Dictionary=plan()

@@ -29,7 +29,7 @@ func run() -> void:
 func trip() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game);pace=4
-	if not dock(carrier) or not supplied(["shin","fork","spar"]):return
+	if not dock(carrier) or not await supplied(["shin","fork","spar"]):return
 	expect(crane.next_route()==CRADLE and asks(CRADLE)=="headstock:grip","the cradle is the next trip, and its page starts at the leg rig: "+crane.next_route()+", "+asks(CRADLE))
 	if not await turned_up():return
 

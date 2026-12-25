@@ -53,6 +53,31 @@ func fit_slots(model, owner: String, slot_ids: Array) -> void:
 		var error := fit_slot(model,owner,str(sid))
 		expect(error.is_empty(),"Fill "+owner+"/"+str(sid)+": "+error)
 
+## A page tracked on one of two identical builds stays that build's as its twin draws
+## level and gets ahead; tracked before either is picked up, it goes to the one that is.
+func twins(game, progress) -> void:
+	var fit := func(build: String, page: int):fit_slots(game.model,build,progress._tracked_slots(progress._manual(build)[page]));progress.refresh()
+	var shows := func(build: String, page: int) -> bool:
+		var step: Dictionary = progress.tracked()
+		return str(step.get("owner","")) == build and int(step.get("page",-1)) == page
+	progress.pin("knee_1",0)
+	expect(shows.call("knee_1",0),"the first cylinder's page is tracked")
+	game.model.assemblies.knee_2.location = "station:prep1";progress.refresh()
+	expect(shows.call("knee_2",0),"picked up for it, the other cylinder takes the page: "+str(progress.tracked().get("owner","")))
+	game.model.assemblies.knee_1.location = "station:prep2"
+	for page in 2:fit.call("knee_2",page)
+	fit.call("knee_1",0)
+	progress.pin("knee_1",1)
+	expect(shows.call("knee_1",1),"the cylinder behind is tracked: "+str(progress.tracked().get("owner","")))
+	progress.pin("knee_2",2)
+	fit.call("knee_1",1);progress._claims.assign(["knee_1","knee_2"]);progress.refresh()
+	expect(shows.call("knee_2",2),"its twin level with it, the tracked one stays: "+str(progress.tracked().get("owner","")))
+	fit.call("knee_1",2)
+	expect(shows.call("knee_2",2) and progress._bound["knee_1#2"] == "knee_1","its twin ahead, the tracked one stays: "+str(progress.tracked().get("owner","")))
+	fit.call("knee_2",2)
+	expect(not shows.call("knee_2",2) and progress.status("knee_2",2) == "done","its page done, the manual goes on")
+	progress.unpin()
+
 func run() -> void:
 	var game = preload("res://tests/kit/model_workshop.gd").new();root.add_child(game)
 	expect(game.setup().is_empty(),"authored stock configures")
@@ -213,6 +238,7 @@ func run() -> void:
 	game.equipment.manual_state_changed.emit()
 	await process_frame
 	expect(updates[0] == 2,"a machine state change updates the manual, got "+str(updates[0]))
+	twins(game,progress)
 	var passed = checks.all(func(check):return check.passed)
 	print("MANUAL_PROGRESS ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)

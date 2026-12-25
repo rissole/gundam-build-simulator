@@ -50,7 +50,7 @@ func outer_shell() -> bool:
 	expect(rail.receiving_error("LG-120__001")=="Close the leg clamps first.","and nothing else of the leg")
 	if not await select(rail,"walkway_l",1,"outer shell: left walkway to LOW"):return false
 	await step_off();await supply(rail,{"gallery_l":"low"})
-	if not supply_member("left_leg","outer_shell",false):return false
+	if not await supply_member("left_leg","outer_shell",false):return false
 	await refused(rail,"kit:hip","Close the leg clamps first.","outer shell on: the hip clamp holds the leg while its clamps are open")
 	if not await clamps("clamps_left","outer shell on: leg clamps closed","Close"):return false
 	if not await wheel(-1,"outer shell on: hip clamp open"):return false
@@ -117,7 +117,7 @@ func run() -> void:
 	await refused(carrier,"kit:drive","Bolt the shin flange first.","foot docked: drive waits for the shin")
 
 	# Leg S03 / foot T05 after the supplied shin and ankle braces.
-	if not supply_member("left_leg","shin"):finish("LEG_RIG_INPUT");return
+	if not await supply_member("left_leg","shin"):finish("LEG_RIG_INPUT");return
 	await refused(carrier,"kit:drive","Lower the foot clamp lift first.","shin bolted: drive waits for the foot clamp, that for its lift",true)
 	expect(rail.action_error("kit:clamp")=="Lower the foot clamp lift first.","shin bolted: the fork, parked high, waits for the carriage: "+rail.action_error("kit:clamp"))
 	if not await chain(rail,"lift","T05: foot clamp lift down",KEY_S,-1.0,"tail_carriage"):finish("LEG_RIG_INPUT");return
@@ -154,7 +154,7 @@ func run() -> void:
 
 	# Supplied: the knee fork, the upper-leg beam and the left hip cylinders.
 	for task in ["fork","spar","engine_cradle","inner_cheek","inner_shell"]:
-		if not supply_member("left_leg",task):finish("LEG_RIG_INPUT");return
+		if not await supply_member("left_leg",task):finish("LEG_RIG_INPUT");return
 	if not await outer_shell():finish("LEG_RIG_INPUT");return
 	var cylinders: String=stages.complete("hip_cylinders_a")
 	expect(cylinders.is_empty() and game.model.milestone("left_leg","structural_ready"),"supplied: the leg is built and the left cylinders made: "+cylinders)

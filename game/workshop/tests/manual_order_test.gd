@@ -15,9 +15,6 @@ const CARRIED={
 	"table:hip":{"at_station":false,"home":false,"parked":false},"travel:bay":{"on_table":false,"at_station":false,"home":false},
 	"rise":{"lying":false},"lower":{"seated":false},"travel:home":{"at_bay":false},"table:build":{"at_hip":false,"parked":false,"home":true},"table:park":{"at_hip":false,"at_station":false,"home":false},
 	"lift:travel":{"stop":1},"drive:rig":{"stop":2},"turn:seat":{"stop":3,"bolted":true},"drive:back_off":{"bolted":false},"drive:in":{"bolted":true},"lift:home":{"stop":0},"lift:handover":{"stop":0}}
-## Known and still open: unlocking the struts to close the backpack undoes the page
-## that locked them. manual_completion_test holds that page to its locks.
-const KNOWN={"backpack":["back from chest 6 Close and latch the backpack to chest 4 Attach the backpack struts"]}
 var progress
 var crane: WalkMachine
 var reached:=-1
@@ -54,7 +51,7 @@ func run() -> void:
 			expect(false,"%s stays unfinished after its row %s"%[named(open),stuck]);break
 	for chapter in progress.chapters():
 		var out: Array=strays.get(chapter.id,[])
-		expect(out==KNOWN.get(chapter.id,[]),"%s: the manual opens its %d pages in order: %s"%[chapter.title,chapter.steps.size(),"; ".join(out)])
+		expect(out.is_empty(),"%s: the manual opens its %d pages in order: %s"%[chapter.title,chapter.steps.size(),"; ".join(out)])
 	expect(progress.complete(),"followed row by row, the manual ends with every page done")
 	var passed=checks.all(func(check):return check.passed)
 	print("MANUAL_ORDER ","PASS " if passed else "FAIL ",checks.size()," checks, ",rows," rows in ",Time.get_ticks_msec()-started," ms")

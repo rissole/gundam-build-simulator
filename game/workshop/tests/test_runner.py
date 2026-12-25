@@ -106,10 +106,20 @@ class RunnerTests(unittest.TestCase):
         names = list(available)
         parts = [runner.shard_of(names, available, f'{index}/5') for index in range(1, 6)]
         self.assertEqual(sorted(name for part in parts for name in part), sorted(names))
-        self.assertLessEqual(max(map(len, parts)) - min(map(len, parts)), 1)
+        # Dealt out by time: no part has more than one long case over another.
+        seconds = runner.case_seconds()
+        loads = [sum(seconds.get(name, 0.0) for name in part) for part in parts]
+        self.assertLessEqual(max(loads) - min(loads), max(seconds[name] for name in names if name in seconds) + 60.0)
         for bad in ('0/5', '6/5', '5', 'a/b'):
             with self.assertRaises(ValueError):
                 runner.shard_of(names, available, bad)
+
+    def test_shards_keep_cases_of_one_staged_save_together(self):
+        case = lambda stage='': runner.Case([], stage=stage)
+        available = {'long': case(), 'late_a': case('right_leg_dock'), 'late_b': case('right_leg_dock')}
+        seconds = {'long': 90.0, 'late_a': 20.0, 'late_b': 20.0, 'stage_fixtures': 40.0, 'stage_fixtures_late': 40.0}
+        parts = [runner.shard_of(list(available), available, f'{index}/2', seconds) for index in (1, 2)]
+        self.assertEqual(parts, [['long'], ['late_a', 'late_b']])
 
     def test_lean_meshes_except_full_mesh_cases(self):
         from test_inventory import FULL_MESHES

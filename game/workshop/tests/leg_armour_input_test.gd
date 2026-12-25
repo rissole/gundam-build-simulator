@@ -5,6 +5,7 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## refused until then, ridden in from its stand, and its screws clicked in.
 ## The part-built armour saves and loads, and nothing of it is on the leg
 ## before the player fits it. Travel between the hall and the leg is placed.
+## The knee armour follows in leg_armour_knee_input_test.
 const LEG="left_leg"
 ## Plate -> [part kind, washer kind, bolt kind, bolts], in the manual's order.
 const KNEE={"outer_cover":["lg-330","w-12","h-12040",4],"inner_cover":["lg-330","w-12","h-12040",4],
@@ -166,21 +167,6 @@ func run() -> void:
 			driver.select_kind(step[0]);await rest(1)
 			if not await fit("outer_stay/"+step[1]+str(n),3):finish_as("LEG_ARMOUR_INPUT");return
 	expect(not game.model.milestone(LEG,"structural_ready"),"the leg still waits for its knee armour")
-	if not await knee():finish_as("LEG_ARMOUR_INPUT");return
-	expect(not game.model.milestone(LEG,"structural_ready") and rail_refuses("Fit the outer calf stay first."),"with the knee armour on, the calf is next (calf_armour_input_test)")
-	driver.stage_pose("floor",Vector3(8,.1,6));await frames(2)
-	for side in ["gallery_l","gallery_r"]:expect(stages.gallery_to(game.equipment.get_equipment("leg_rail"),side,0).is_empty(),"the walkways go down past the knee armour")
-	# Finished, the nineteen pieces draw as four meshes: each merge group's
-	# plates, and its small hardware, which casts no shadow.
-	var frame: Node=game.assembly_node(LEG)
-	var pieces: Array=frame.find_children("*","MeshInstance3D",true,false).filter(func(mesh):return str(mesh.get_meta("slot_id","")).get_slice("/",0) in ["outer_stay","inner_stay","inner_cheek"])
-	var groups: Dictionary=frame.get_meta("assembly_render_group").groups
-	var merged:=func() -> int:return groups.keys().filter(func(key):return key.begins_with("merge=thigh_armour") and is_instance_valid(groups[key].proxy)).size()
-	for tick in 300:
-		if merged.call()==3:break
-		await frames(1)
-	var single: Array=pieces.filter(func(mesh):return mesh.layers!=0).map(func(mesh):return mesh.get_meta("slot_id"))
-	expect(pieces.size()==19 and merged.call()==3 and single==["inner_cheek"],"the finished armour draws as three merged meshes and the inner plate: %d merged, single %s"%[merged.call(),str(single)])
 	finish_as("LEG_ARMOUR_INPUT")
 
 ## The neck collar and the two hip lugs, page by page: each page's parts go on
@@ -359,7 +345,7 @@ func latch(id: String, shut: bool, turns: int = 16) -> bool:
 	var said:={};var stood:=0;var tried:=0
 	for feet in places(id,turns):
 		tried+=1
-		driver.stage_pose(id,feet);await frames(1)
+		driver.stage_pose(id,feet);await rest(1)
 		driver.look(latches.latch_point(id));await frames(4)
 		if game.target.get("controller")!=latches or game.target.get("action","")!=id:said[str(game.target.get("type","none"))+" "+str(game.target.get("sid",game.target.get("action","")))]=true;continue
 		if not game.targeting.access(game.targeting.target_receivers()).is_empty():said["blocked"]=true;continue
@@ -369,8 +355,9 @@ func latch(id: String, shut: bool, turns: int = 16) -> bool:
 			driver.tap(KEY_E);await frames(3)
 			if latches.shut[id]==shut:
 				expect(latches.drawn[id]>0 and latches.drawn[id]<1,"%s's latch swings: %.2f"%[id,latches.drawn[id]])
-				await frames(20)
-	print("LATCH %s aimed from %d of %d places"%[id,stood,tried])
+				await rest(20)
+				break
+	print("LATCH %s worked from place %d (%d could aim at it)"%[id,tried,stood])
 	expect(latches.shut[id]==shut and latches.drawn[id]==(1.0 if shut else 0.0),"E %s %s's latch: %s"%["shuts" if shut else "opens",id,str(said.keys())])
 	return latches.shut[id]==shut
 
@@ -385,33 +372,16 @@ func rail_refuses(reason: String) -> bool:
 	if said!=reason:print("the foot clamp says ",said)
 	return said==reason
 
-## Supplied: the engine cradle, the knee brackets and the front stays, and the leg as the manual
-## leaves it: front up again, held by its ends, its own clamps open, both walkways LOW. The trip
-## itself is worked by hand in rear_up_ride_test and rear_up_return_test, so the leg is set in
-## each pose rather than moved there.
-func cradle_trip() -> bool:
-	var rail=game.equipment.get_equipment("leg_rail")
-	var error: String=stages.hold_by_ends(rail)
-	await supply(rail,{"roll_height_m":rail._lift_max(),"roll_deg":180.0})
-	var on: Array=game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with("engine_cradle") or sid.contains("_front_stay") or sid.contains("er_bracket") or sid.contains("_manifold"))
-	stages._fill(LEG,on)
-	if error.is_empty():error=stages._knee_cylinders()
-	await supply(rail,{"roll_height_m":0.0,"roll_deg":0.0,"gallery_l":"low","gallery_r":"low"})
-	driver.stage_pose("floor",Vector3(8,.1,6));await frames(4)
-	var off: Array=on.filter(func(sid):return not filled(sid))
-	expect(error.is_empty() and off.is_empty() and rail.roll_deg==0,"supplied: the engine cradle's trip: "+error+str(off))
-	return error.is_empty() and off.is_empty()
-
 ## Supplied: foot, shin, fork, and the upper-leg beam with its flange bolts and
 ## braces, and none of the armour.
-func beam() -> bool:
+func beam(stops_by_hand: bool = true) -> bool:
 	if not dock(carrier):return false
 	var braces=game.equipment.get_equipment("joint_restraints")
 	for task in ["shin","fork","spar"]:
 		var error: String=stages._transfer(task)
 		if error.is_empty():
-			stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not sid.get_slice("/",0).ends_with("_stay") and not sid.contains("er_bracket") and not sid.get_slice("/",0) in ["inner_cheek"]+KNEE.keys()+STOPS.keys()+HIP.keys()))
-			if task=="fork" and not await stops():return false
+			stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not sid.get_slice("/",0).ends_with("_stay") and not sid.contains("er_bracket") and not sid.get_slice("/",0) in ["inner_cheek"]+KNEE.keys()+(STOPS.keys() if stops_by_hand else [])+HIP.keys()))
+			if task=="fork" and stops_by_hand and not await stops():return false
 			for fixture in braces.fixtures:
 				if error.is_empty() and fixture.owner==LEG and fixture.spec.milestone==task+"_secured":error=stages.command(braces,"engage:"+fixture.id)
 		if error.is_empty():error=stages._park()

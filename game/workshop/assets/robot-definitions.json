@@ -21141,6 +21141,54 @@
                     }
                   },
                   {
+                    "all": [
+                      {
+                        "owner": "chest",
+                        "slot": "backpack"
+                      },
+                      {
+                        "owner": "chest",
+                        "slot": "backpack/hinge_pin_1"
+                      },
+                      {
+                        "owner": "chest",
+                        "slot": "backpack/hinge_keeper_1"
+                      },
+                      {
+                        "owner": "chest",
+                        "slot": "backpack/hinge_pin_2"
+                      },
+                      {
+                        "owner": "chest",
+                        "slot": "backpack/hinge_keeper_2"
+                      },
+                      {
+                        "owner": "chest",
+                        "slot": "backpack/strut_pin_1"
+                      },
+                      {
+                        "owner": "chest",
+                        "slot": "backpack/strut_keeper_1"
+                      },
+                      {
+                        "owner": "chest",
+                        "slot": "backpack/strut_pin_2"
+                      },
+                      {
+                        "owner": "chest",
+                        "slot": "backpack/strut_keeper_2"
+                      },
+                      {
+                        "owner": "chest",
+                        "slot": "backpack/service_1"
+                      },
+                      {
+                        "owner": "chest",
+                        "slot": "backpack/service_2"
+                      }
+                    ]
+                  },
+                  {
                     "machine": "backpack_hinge",
                     "state": {
                       "closed": true,
