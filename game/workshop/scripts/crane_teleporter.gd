@@ -8,17 +8,29 @@ const RigKit = preload("res://scripts/rig_kit.gd")
 const MODEL = "crane_teleporter"
 const PLAYER_NAME = "crane teleporter"
 ## The amber of the model's `glow` and `glass`, and how much of it the unlit
-## glass keeps. The manual's cue is yellower (#FFC71F).
-const GLOW = Color("f08a10")
+## glass keeps. The manual's cue is yellower (#FFC71F). `glow` is redder than the
+## model's own F08A10: the hall's tonemapper pales a bright lamp to peach.
+const GLOW = Color("ff7a00")
 const GLASS = Color("c96f0c")
 const UNLIT = .24
-const GLASS_ALPHA = .64
+const GLASS_ALPHA = .5
 ## How bright the lamps burn. At rest they are low and steady, or the pad would
 ## always look like the manual's next step. The button alone answers the player:
 ## bright while E at it works, dark while something refuses it.
 const IDLE = .3
-const READY = 1.6
+const READY = 1.3
 const FLARE = 5.0
+## The thin wire inside each post's glass burns this much brighter than the
+## rest, so that the posts read as lit from inside, not as painted orange.
+const FILAMENT = 5.0
+## The button's face from its middle to its rim, as shares of its light.
+const FACE = [[0.0,1.0],[.45,.75],[.85,.4],[1.0,.3]]
+const FACE_RADIUS = .1
+## What the lamps throw on the pad and the floor round it, at rest and flaring.
+const POOL = [.9,5.0]
+const POOL_COLOUR = Color("ff9a40")
+const POOL_REACH = 2.2
+const POOL_Y = .6
 enum State {IDLE,READY,REFUSED}
 const BUTTON = [IDLE,READY,0.0]
 ## The press: how far the button sinks, and its seconds down and back up. Every
@@ -44,6 +56,7 @@ var button: MeshInstance3D
 ## Where the hand presses: the point the prompt and the player's aim go to.
 var hand: Node3D
 var lamps := {}
+var pool: OmniLight3D
 ## Set by service_crane.gd: what E at the button would do, and a press under way.
 var state := State.IDLE
 var pressed := false
@@ -55,7 +68,11 @@ var _button_up: Transform3D
 func setup(at: Vector3, yaw: float) -> void:
 	name = "CraneTeleporter";position = at;rotation.y = deg_to_rad(yaw)
 	RigKit.add(self,MODEL,["CraneTeleporter","Duct"]).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	lamps = {"glow":_lamp(GLOW),"glass":_lamp(GLASS,GLASS_ALPHA),"button":_lamp(GLOW)}
+	lamps = {"glow":_lamp(GLOW),"filament":_lamp(GLOW),"glass":_lamp(GLASS,GLASS_ALPHA),"button":_lamp(GLOW)}
+	_shade_face(lamps.button)
+	pool = OmniLight3D.new();pool.name = "Pool";pool.position.y = POOL_Y;pool.omni_range = POOL_REACH;pool.light_color = POOL_COLOUR
+	pool.light_energy = POOL[0];pool.light_specular = .2;pool.light_volumetric_fog_energy = 0.0;add_child(pool)
+	lamps.filament.emission_energy_multiplier = IDLE*FILAMENT
 	for node in ["Lamp_Floor","Lamp_Rim","Lamp_Posts"]:_light(RigKit.lens(self,MODEL,node,RigKit.at(MODEL,node)))
 	button = RigKit.lens(self,MODEL,"Button",RigKit.at(MODEL,"Button"))
 	button.material_override = lamps.button;_button_up = button.transform
@@ -67,7 +84,8 @@ func physics(delta: float) -> void:
 	if _shown == [state,_down]:return
 	_shown = [state,_down]
 	button.transform = _button_up.translated_local(Vector3.DOWN*SINK*_down)
-	for part in lamps:lamps[part].emission_energy_multiplier = lerpf(BUTTON[state] if part == "button" else IDLE,FLARE,_down)
+	for part in lamps:lamps[part].emission_energy_multiplier = lerpf(BUTTON[state] if part == "button" else IDLE,FLARE,_down)*(FILAMENT if part == "filament" else 1.0)
+	pool.light_energy = lerpf(POOL[0],POOL[1],_down)
 
 func _lamp(colour: Color, alpha: float = 1.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -78,11 +96,21 @@ func _lamp(colour: Color, alpha: float = 1.0) -> StandardMaterial3D:
 	material.emission_enabled = true;material.emission = colour;material.emission_energy_multiplier = IDLE
 	return material
 
-## Each lamp surface by its own paint: the glass, or the light behind it.
+## The button is brightest in its middle. The model has no UVs, so the shading is
+## laid over the face from above, in the button's own frame.
+func _shade_face(material: StandardMaterial3D) -> void:
+	var shade := Gradient.new();shade.offsets = FACE.map(func(at):return at[0]);shade.colors = FACE.map(func(at):return Color(at[1],at[1],at[1]).linear_to_srgb())
+	var disc := GradientTexture2D.new();disc.gradient = shade;disc.fill = GradientTexture2D.FILL_RADIAL;disc.fill_from = Vector2(.5,.5);disc.fill_to = Vector2(1,.5)
+	material.emission_texture = disc;material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	material.uv1_triplanar = true;material.uv1_scale = Vector3.ONE/(2*FACE_RADIUS);material.uv1_offset = Vector3.ONE*.5
+
+## Each lamp surface by its own paint. Only the posts have a wire behind their
+## glass; the rim's windows have nothing, so they glow themselves.
 func _light(lens: MeshInstance3D) -> void:
 	for surface in lens.mesh.get_surface_count():
-		var paint: String = lens.mesh.surface_get_material(surface).resource_name
-		lens.set_surface_override_material(surface,lamps["glass" if paint.begins_with("glass") else "glow"])
+		var glass: bool = lens.mesh.surface_get_material(surface).resource_name.begins_with("glass")
+		var part := "glow" if lens.name != "Lamp_Posts" else "glass" if glass else "filament"
+		lens.set_surface_override_material(surface,lamps[part])
 
 func _make_solids() -> void:
 	var body := StaticBody3D.new();body.name = "CraneTeleporterSolid";body.collision_layer = PhysicsLayers.WORLD
