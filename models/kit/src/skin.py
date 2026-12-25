@@ -2,6 +2,7 @@
 once per mesh, from Blender with models/kit/src on sys.path.
 
   from skin import skin, material
+  skin(o, fine=True)            # new models: on small parts the grain and the wear shrink with the part
 
 finish.py decides "edge" by the size of each facet, so a round or cut face made of narrow
 facets was worn all over, and one dark corner streaked across a whole flat. Here facets that
@@ -9,12 +10,22 @@ meet at under 17 degrees count as one face: only narrow broken edges between two
 and a dark corner stays on facets that end within 40 mm of it: on longer ones it drew the
 triangles, as spokes round a boss or a dark wedge across a flat. Give rounds 24 sides or more.
 K.Copper, K.CoreGlow and K.CoreGlass come from here too, the same in every file.
+
+The surface picture is one size, 0.5 m a repeat, so on a part the size of a thumb its grain read as
+hammer marks and its chips as blisters. fine=True keeps the picture in step with the part: one whose
+second longest side is under FULL wears it, and its edge and corner widths, as if it were that big. A long
+slim part, a rail of 40 mm and 1.6 m, keeps the edges and dark corners of a big one (LONG). The
+height of the relief shrinks with the square of that share, or a small turned part would only be a rough
+casting in miniature; the square is COLOR_0's alpha, 1 on everything else, read here and in the game
+(robot_kit_finish.gdshader). chips=False keeps bright chips off what can't lose paint: red rubber, foam, belts.
 """
 import math
 
 JOIN, SHARP = .30, .53      # rad: one face below JOIN; shaded as an edge from SHARP
 BROKEN = .0075              # m: widest broken edge that wears
+LONG = .4                   # m: with fine=True a part this long has the edges and corners of a big one, a shorter one in proportion, however slim it is
 NOT_AN_EDGE = 1.35          # rad: past this a face is a side, not a broken edge
+FULL = .18                  # m: from this second longest side up, the surface picture at its own size
 
 # colour in sRGB hex, metallic, roughness, emission strength, viewport alpha, and the finish of kit.blend
 # whose dust, grain and chips it wears (none: plain)
@@ -141,11 +152,50 @@ def corner_normals(bm):
     return [out[f.index, v.index] for f in bm.faces for v in f.verts]
 
 
-def skin(o, cavity=0.0):
+def share(points):
+    """How much smaller than its own size a part this big wears the surface picture; 1 from FULL up."""
+    return min(1, max(.04, sorted(max(a)-min(a) for a in zip(*points))[1]/FULL))
+
+
+def relief(m):
+    """The bump's height times COLOR_0's alpha, in a material made before the alpha meant anything."""
+    tree = m.node_tree if m else None
+    for n in list(tree.nodes) if tree else ():
+        if n.type == 'BUMP' and not n.inputs['Distance'].is_linked:
+            t = tree.nodes.new('ShaderNodeMath')
+            t.operation, t.inputs[1].default_value = 'MULTIPLY', n.inputs['Distance'].default_value
+            tree.links.new(next(k for k in tree.nodes if k.type == 'VERTEX_COLOR').outputs['Alpha'], t.inputs[0])
+            tree.links.new(t.outputs[0], n.inputs['Distance'])
+
+
+def unchipped(m):
+    """No bright flecks where COLOR_0's red is 0 and its alpha under 0.99. Older models have red 0 in places too, but alpha 1 everywhere, so they keep theirs."""
+    tree = m.node_tree if m else None
+    if not tree or tree.nodes.get('Can chip'): return
+    mask = next((n for n in tree.nodes if n.type == 'SEPARATE_COLOR' and n.inputs[0].is_linked and n.inputs[0].links[0].from_node.type == 'VERTEX_COLOR'), None)
+    # wear plus pits, sharpened, times the finish's gain: the gain is the one product fed by a sharpened sum
+    gain = next((n for n in tree.nodes if n.type == 'MATH' and n.operation == 'MULTIPLY' and n.inputs[0].is_linked
+                 and n.inputs[0].links[0].from_node.type == 'MATH' and abs(n.inputs[0].links[0].from_node.inputs[1].default_value-13) < 1e-6), None)
+    if not mask or not gain: return
+    red, full, on = [tree.nodes.new('ShaderNodeMath') for _ in range(3)]
+    for n, source, over in ((red, mask.outputs[0], .001), (full, mask.inputs[0].links[0].from_node.outputs['Alpha'], .99)):
+        n.operation, n.inputs[1].default_value = 'GREATER_THAN', over
+        tree.links.new(source, n.inputs[0])
+    on.name, on.operation = 'Can chip', 'MAXIMUM'
+    tree.links.new(red.outputs[0], on.inputs[0])
+    tree.links.new(full.outputs[0], on.inputs[1])
+    times = tree.nodes.new('ShaderNodeMath')
+    times.operation, times.inputs[1].default_value = 'MULTIPLY', gain.inputs[1].default_value
+    tree.links.new(on.outputs[0], times.inputs[0])
+    tree.links.new(times.outputs[0], gain.inputs[1])
+
+
+def skin(o, cavity=0.0, fine=False, chips=True):
     import bpy
     import bmesh
     from finish import finish
     m = o.data
+    a = share([tuple(v.co) for v in m.vertices]) if fine else 1
     bm = bmesh.new()
     bm.from_mesh(m)
     bm.normal_update()
@@ -157,11 +207,20 @@ def skin(o, cavity=0.0):
     bm.to_mesh(m)
     bm.free()
     finish(m)                   # Detail UVs; its masks are replaced here
-    rows = masks([tuple(v.co) for v in m.vertices], [list(p.vertices) for p in m.polygons], cavity)
+    if a < 1:
+        for uv in m.uv_layers['Detail'].data:
+            uv.uv = uv.uv/a
+        for k in m.materials:
+            relief(k)
+    for k in m.materials if not chips else ():
+        unchipped(k)
+    long = max(max(c)-min(c) for c in zip(*(v.co for v in m.vertices)))
+    b = max(a, min(1, long/LONG)) if a < 1 else 1               # the share its edges and corners go by
+    rows = masks([tuple(v.co/b) for v in m.vertices] if b < 1 else [tuple(v.co) for v in m.vertices], [list(p.vertices) for p in m.polygons], cavity)
     layer = m.color_attributes['COLOR_0'].data
     for p, row in zip(m.polygons, rows):
         for i, mask in zip(p.loop_indices, row):
-            layer[i].color = (*mask, 1)
+            layer[i].color = (*mask, a*a) if chips else (0, *mask[1:], min(a*a, .98))
     m.update()
     m.normals_split_custom_set(normals)
 
