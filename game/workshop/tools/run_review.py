@@ -389,7 +389,15 @@ def run_regressions(names: list[str], log: Path) -> dict:
         failed = [{"name": "run_regressions.py", "log": str(log), "errors": [tail]}]
     return {"status": "PASS" if process.returncode == 0 and not failed else "FAIL",
             "seconds": round(time.monotonic() - started, 1), "cases": len(names), "failed": failed,
+            "passed": [c["name"] for c in results.get("cases", []) if c.get("passed")],
             "log": str(log), "notes": notes}
+
+
+def walk_result(name: str, tier: dict) -> str:
+    """A cue walk's result: only a case the runner reported on has one."""
+    if name in tier.get("passed", []):
+        return "pass"
+    return "FAIL" if name in {item["name"] for item in tier.get("failed", [])} else "not run"
 
 
 # --------------------------------------------------------------------------
@@ -729,11 +737,9 @@ def main(argv=None) -> int:
     b["broad"] = [] if args.broad else broad
     b["narrowed"] = narrowed
     b["walks_left"] = [] if args.broad else [n for n in broad + narrowed if CUE_WALKS.get(n, "").split(":")[0] in stages]
-    failed_names = {item["name"] for item in b.get("failed", [])}
     b["pages"] = [{"page": review_rules.page_id(aid, index, head_content.definitions["assemblies"][aid]["manual"][index]),
                    "title": head_content.definitions["assemblies"][aid]["manual"][index].get("title", ""),
-                   "walks": {n: "not run" if b["status"] == "SKIP" else "FAIL" if n in failed_names else "pass"
-                             for n in walks.get((aid, index), [])}} for aid, index in pages]
+                   "walks": {n: walk_result(n, b) for n in walks.get((aid, index), [])}} for aid, index in pages]
     from test_inventory import DIAGNOSTIC
     b["unread"] = [rel for rel in unread if Path(rel).stem not in DIAGNOSTIC]
     b["diagnostics"] = [Path(rel).stem for rel in unread if Path(rel).stem in DIAGNOSTIC]

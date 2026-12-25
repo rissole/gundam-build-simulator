@@ -691,29 +691,70 @@ func drive(input: Vector3, delta: float) -> void:
 	var from: Transform3D = crane._beam_pose()
 	var floor_y := DECK_REST-_deck_offset().y
 	if from.origin.y+step.y < floor_y:step.y = floor_y-from.origin.y;velocity.y = 0
-	var ceiling: float = float(crane.config.spec.get("overhead_y",23))-1.2
+	var ceiling: float = _ceiling()
 	if from.origin.y+step.y > ceiling:step.y = ceiling-from.origin.y;velocity.y = 0
 	var error := _move(step)
 	if not error.is_empty():
 		blocked_reason = error;velocity = Vector3.ZERO
 
+## The highest the hook goes.
+func _ceiling() -> float:return float(crane.config.spec.get("overhead_y",23))-1.2
+
 func _move(step: Vector3) -> String:
-	var from: Transform3D = crane._beam_pose()
-	var to := from.translated(step)
-	if crane._crane_owned():
-		var next := load_frame.translated(step)
-		var error: String = crane._sweep(load_frame,next)
-		if error.is_empty():error = _upper_error(crane._load_beam(next),true,next)
-		if error.is_empty():error = _platform_sweep(from,to)
-		if not error.is_empty():return error
-		load_frame = next
-	else:
-		var error := _upper_error(to,false)
-		if error.is_empty():error = _platform_sweep(from,to)
-		if not error.is_empty():return error
-		hook = to.origin
+	var error := _blocked(step)
+	if not error.is_empty():return _over(error,step)
+	if crane._crane_owned():load_frame = load_frame.translated(step)
+	else:hook = crane._beam_pose().origin+step
 	crane._refresh()
 	return ""
+
+## Why the hook, with its load and platform, can't fly this step; "" when it can.
+func _blocked(step: Vector3) -> String:
+	var from: Transform3D = crane._beam_pose()
+	var to := from.translated(step)
+	var error := ""
+	if crane._crane_owned():
+		var next := load_frame.translated(step)
+		error = crane._sweep(load_frame,next)
+		if error.is_empty():error = _upper_error(crane._load_beam(next),true,next)
+	else:error = _upper_error(to,false)
+	return _platform_sweep(from,to) if error.is_empty() else error
+
+## Stopped on its way across by something the crane can fly over: say so. Judged
+## once per obstacle, by the rise that clears it and the same way on from there.
+var _over_judged: Array = []
+func _over(error: String, step: Vector3) -> String:
+	var hit: Dictionary = crane.motion_obstruction
+	var across := Vector3(step.x,0,step.z)
+	if hit.get("error","") != error or str(hit.get("scenery","")).is_empty() or across.is_zero_approx():return error
+	var at: Vector3 = crane._beam_pose().origin
+	var key := [hit.collider,crane.task,at.snappedf(.5),across.normalized().snappedf(.5)]
+	if _over_judged.is_empty() or _over_judged[0] != key:
+		_over_judged = [key,_clears_over(hit.collider,across.normalized())]
+		crane.motion_obstruction = hit
+	return "Raise the crane over the %s." % hit.scenery if _over_judged[1] else error
+
+func _clears_over(obstacle: Node3D, way: Vector3) -> bool:
+	var solids: Array[Dictionary] = []
+	Sweep.collect_shapes(obstacle,Transform3D.IDENTITY,solids)
+	var top := -INF
+	for entry in solids:
+		var bounds = Sweep.local_bounds(entry.shape)
+		if bounds != null:top = maxf(top,(entry.transform*(bounds as AABB)).end.y)
+	var beam: Transform3D = crane._beam_pose()
+	var low: float = minf(bounds_at(beam).position.y,beam.origin.y+crane.rig_bar.position.y-crane.rig_size.y/2)
+	if crane._crane_owned():
+		for entry in crane.load_geometry().shapes:
+			var bounds = Sweep.local_bounds(entry.shape)
+			if bounds != null:low = minf(low,(load_frame*entry.transform*(bounds as AABB)).position.y)
+	var rise := top-low+.1
+	if rise <= 0 or beam.origin.y+rise > _ceiling():return false
+	if not _blocked(Vector3.UP*rise).is_empty():return false
+	var kept := [load_frame,hook]
+	load_frame = load_frame.translated(Vector3.UP*rise);hook += Vector3.UP*rise
+	var clear := _blocked(way).is_empty()
+	load_frame = kept[0];hook = kept[1]
+	return clear
 
 ## Cables, spreader and platform must not cross a closed or closing upper leaf;
 ## leaves that have started to open let them through.

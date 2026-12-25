@@ -113,9 +113,8 @@ belongs (up while the rear clamps are open, no foot is on the cradle and a foot
 is still to go to its leg) and `_beams_tick` takes it there (`BEAMS`: a 0.55 s
 beat, then a 4 s eased swing) through the guarded sweep. An obstacle holds it
 with `beams_held`, which `beams_error(up)` hands to whatever waits: the armour
-(`placement_error`), the loaded foot rig (`foot_carrier._beams_error`) and a
-crane trip that names the cradle as `crossing_equipment` (`crossing_error`; the
-right arm's trip to the arm rig). A load stands it at rest (`_stand_beams`).
+(`placement_error`) and the loaded foot rig (`foot_carrier._beams_error`). The
+crane's trips fly over the raised beams. A load stands it at rest (`_stand_beams`).
 `clamp_beams_test` covers the release and the swing up, `clamp_beams_return_test`
 the automatic return; both sweep every drawn piece through the tip
 (`tests/kit/piece_clearance.gd` measures drawn pieces as convex solids;
