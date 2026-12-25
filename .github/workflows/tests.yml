@@ -1,5 +1,6 @@
 # Workshop tests on GitHub's runners, so several branches can be tested at once.
-# Runs on every push to main and swarm/** branches. By hand (named diagnostics):
+# Runs on every push to main and swarm/** branches, unless it only touches documents
+# and pictures in design/. By hand (named diagnostics):
 #   gh workflow run tests.yml --ref swarm/<packet> -f diagnostics="stage_sequence_test"
 # There is no pull_request trigger, so forks can't start it.
 # Costs nothing while the repo is public and runs-on stays a standard runner (never a
@@ -9,6 +10,7 @@ name: Workshop tests
 on:
   push:
     branches: [main, 'swarm/**']
+    paths-ignore: ['design/**/*.md', 'design/**/*.jpg', 'design/**/*.png', 'design/**/*.txt', 'design/arms/**']
   workflow_dispatch:
     inputs:
       only:
