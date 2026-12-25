@@ -98,7 +98,7 @@ LEG_STEPS = {"L1": ["A13-A23"], "L3": ["C01-C05"], "L4": ["B01-B07", "K01-K10"],
 
 def leg_remaining(sizes):
     rows = list(csv.DictReader(open(ROOT / "design/legs/build-steps.csv")))
-    stocked = {f for c in HALL["columns"] for f in c["families"] if f} | set(HALL["fasteners"]["families"])
+    stocked = {f for c in HALL["columns"] for f in c["families"] if f} | {d["family"] for d in HALL["fasteners"]["drawers"] if d["family"]}
     seen, out = set(stocked), {}
     for packet, spans in LEG_STEPS.items():
         fams = []
