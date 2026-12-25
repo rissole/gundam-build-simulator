@@ -2,12 +2,12 @@
 Where the chest, the boosters and the leg engines are kept and built. The user's rule: everything stands in the workshop from the start, and "the main thing is day to day parts are neat and organised".
 [Today](before.svg) · [Planned](after.svg) · [Build order](stages.svg) · [Every part's home](homes.csv)
 
-`python3 design/game/workshop-upper-body/plan.py` checks everything and redraws. It reads the design's own lists, so it fails when they change. After a change to a list, run `measure_lists.py` first (three minutes). Options: `--jobs`, `--slice "leg engines"`.
+`python3 design/game/workshop-upper-body/plan.py` checks everything and redraws. It reads the design's own lists, so it fails when they change. After a change to a list, run `measure_lists.py` first (ten minutes). Options: `--jobs`, `--slice "leg engines"`.
 Metres; x east, z toward the gantry. Aisle 6W is the west side of aisle 6, 6B its end wall.
 
 **In short**
 - Aisles 4 and 6 go as deep as the other four, and the chest fills them and the free half of aisle 3.
-- The boosters get two new aisles, 8 and 9, behind the staging area. Their shelves are then 31 m there and back from the workbenches, where the older plan had 52 to 56.
+- The boosters get two new aisles, 8 and 9, behind the staging area. The workbenches are 39 m there and back from them on average, 51 at the longest; the older plan had 53 to 56 at the longest.
 - The leg engines fit in the bays aisles 1 and 5 already have. That is the first slice.
 - Aisle 7, beside 8, is kept for the arms. The head takes over the bays its ready-made parts leave.
 
@@ -15,26 +15,29 @@ Metres; x east, z toward the gantry. Aisle 6W is the west side of aisle 6, 6B it
 | | Part numbers | Pieces | Columns of 0.80 m |
 |---|---:|---:|---:|
 | Chest, core frame included | 973 | 4,056 | 84 |
-| Boosters | 665 | 4,243 | 72 |
+| Boosters | 665 | 4,243 | 75 |
 | Four leg engines | 75 | 812 | 30 |
 
-Many screws are shared, so these are 1,658 different numbers. 1,388 go on new shelves, 43 in the hardware bank and 227 on the floor (375 pieces): 71 for the crane and 156 large plates and rings. Sizes are measured from each part's own solids: the smallest box round it, or the coil for a cable.
+Many screws are shared, so these are 1,658 different numbers: 1,388 on new shelves, 43 in the hardware bank and 227 on the floor (376 pieces). Of those on the floor 78 numbers are for the crane and 149 are large plates and rings carried by hand. Sizes and weights are measured from each part's own solids: the smallest box round it, or the coil for a cable. An independent sample of six thin parts agreed within 6%.
 - **Screws.** What two sections share goes in the bank at aisle 3's mouth while its drawers last; four numbers don't fit and go with their section. One section's own screws are at the mouth of its first aisle.
-- **Small parts** have a drawer each, plates stand in upright slots, bars lie on long arms. One place holds one part number, and neighbours in the manual are neighbours on the shelf.
-- **New plain furniture,** each one unit repeated: 60 small drawers (`h`), six half shelves (`k`), upright slots in one, two or three tiers of five (`f`, `w`, `v`), four long shelves (`l`), nine or five long arms (`r`, `R`). Clear sizes are in [lists.py](lists.py).
+- **Small parts:** whatever is under 150 mm has a drawer of its own. Plates stand in upright slots, bars lie on long arms, and one place holds one part number.
+- **Heavy parts:** whatever weighs over 25 kg stands low, its floor under 0.75 m.
+- **Order:** a sub-assembly's parts stand in the order of its pages within each kind of shelf. One page can still need two or three kinds, sometimes in two aisles; the trolley is for that.
+- **New plain furniture,** each one unit repeated: 60 small drawers (`h`), six half shelves (`k`), upright slots full height (`f`, `g` for thin plates) or in tiers (`w`, `v`), four long shelves (`l`), nine or five long arms (`r`, `R`). Clear sizes are in [lists.py](lists.py).
 
 | Job | Where | Columns | There and back, mean (longest) | Older plan, longest |
 |---|---|---:|---|---|
-| Chest screws | 6W | 3 | lift 40 (43), bench 34 (37) | 25 to 37 |
-| Chest frame | 6W, 6B, 6E | 23.5 | lift 52 (63), dock 63 (77) | 30 to 49 |
-| Cockpit | 4W, 4E | 27.5 | bench 31 (48), lift and track 58 (70) | 36 to 55 |
-| Chest armour, sockets, intakes | 6E, 3E, 3W, 4E, 4B | 29.5 | bench 49 (58), clamps 82 (92) | 41 to 65 |
-| Booster screws, frame | 2W, 2E | 18 | rig 56 (68), workbench 57 (70) | 73 |
-| Booster engines | 8E, 8B, 8W | 23 | workbench 31 (51), turntable 74 (87) | 53, 92 |
-| Booster tops | 8W, 9 | 31 | workbench 40 (49), trestles 80 (95) | 56, 90 |
-| Leg engines | 1W, 1E, 1B, 5W | 30 | workbench 68 (92) | not counted |
+| Chest screws | 6W | 3 | lift 41 (43), bench 34 (37) | 25 to 37 |
+| Chest frame | 6W, 6B, 6E | 26.5 | lift 53 (65), dock 62 (76) | 30 to 49 |
+| Cockpit | 4W, 4E | 25 | bench 31 (49), lift and track 58 (74) | 36 to 55 |
+| Chest armour, sockets, intakes | 6E, 3E, 3W, 4E, 4B | 29 | bench 50 (58), clamps 84 (92) | 41 to 65 |
+| Booster screws | 8E | 5 | workbench 29 (34), rig 72 (72) | none |
+| Booster frame | 2E, 2W | 14.5 | rig 56 (68), workbench 57 (69) | 73 |
+| Booster engines | 8E, 8B, 8W | 25 | workbench 38 (51), turntable 78 (87), cart 117 (125) | 53, 92, 85 |
+| Booster tops | 8W, 9 | 29.5 | workbench 39 (51), trestles 82 (95), rig 86 (102) | 56, 90, 74 |
+| Leg engines | 1W, 1E, 1B; two bulky numbers in 5W | 30 | workbench 58 (64), from aisle 5 88 (92) | not counted |
 
-The older plan's figures are its own `plan.py`, on Astra's tighter shelves. The chest walks more because its real parts need 84 columns, not 66. With every trip by hand the chest is 52 km of walking, the boosters 58 and the leg engines 12; the trolley carries a page at a time.
+The older plan's figures are its own, on Astra's tighter shelves and older lists. **Some walks got longer:** the chest's, because its parts need 84 columns, not 66, and the boosters' to the cart, the trestles and the rig. With every trip by hand the chest is 53 km of walking, the boosters 58 and the leg engines 10, so the trolley matters.
 
 ## First playable slice after aisle 3: the core's place
 Points 1 to 7 are in the game (W3b): shelves, bank drawers and rack come from [core_storage.py](../../../game/workshop/tools/core_storage.py), and the core's parts are stocked there. Points 8 and 9 and the order gates aren't built.
@@ -61,21 +64,25 @@ Each one can be played when it is in. Old stock stays until its replacement can 
 2. **Aisles 4 and 6 go deep,** to −21.65: two entries in `DEEP_AISLES`. The two bins on 4's end wall and six on 6's turn onto the east sides. The chest's screws, frame and cockpit get their shelves.
 3. **The chest's place.** The lift (−7.4, 10.4) needs x −11.6 to −3.2, z 5.3 to 13. So the thigh plate stand becomes two, at (−10.05, 3.15) and (−8, 3.15), with the front plates at z 19.9. The ready-made head and shoulders move to the free ends of the rows behind the gantry, x 10.4 to 19.2, z 33.6 to 38.1; the crane takes them back at 12 m, 0.75 clear. In: socket stand S, armour clamps, lead bed, rows C0, C1 and CH.
 4. **The chest's armour shelves** in aisles 3 and 4, and the ready-made chest goes when the built one lands.
-5. **Aisles 8 and 9 open behind staging,** at x 18.275 and 22.325, z −8.85 to −21.65, with the booster engines and tops, stand E at (−0.9, 3.4), the engine cart, the service bed and rows BP, B0, B1, P0 and P1. The way out runs between the arm cassette and the foot store at x 17.4.
+5. **Aisles 8 and 9 open behind staging,** at x 18.275 and 22.325, z −8.85 to −21.65, with the booster engines and tops, stand E at (−0.9, 3.4), the engine cart, the service bed and rows BP, B0, B1, P0 and P1. The ways out are at x 17.4, between the arm cassette and the foot store, and x 21.65, past the ready-made right arm, which stands in front of part of aisle 9 until slice 7.
 6. **The booster frame's shelves** in aisle 2, the bell cradles, the frame's and tops' inserts and their crane rides. The ready-made backpack goes.
-7. **Arms and head.** Aisle 7 opens and 7 to 9 run on to −26.45.
+7. **Arms and head.** Aisle 7 opens and 7 to 9 run on to −27.25. The arm cassette and the ready-made right arm give up their floor.
 
 ## Room for the arms and head
-Estimated from the density above, 10.2 part numbers a column. The arms and shoulders at 800 numbers (the boosters, also a mirrored pair, plus a fifth for the hands) need 79 columns; there are 81 with slice 7. The head at 290 numbers, as many as the cockpit, needs 29; there are 36 once its ready-made parts have gone. **At 30% more** the arms need 103, so aisles 7 to 9 go on to −29.65, and the head 38, two more than there are.
+**Estimates,** from the density above, 10.1 part numbers a column.
+- **Shelves:** the arms and shoulders at 800 numbers (the boosters, also a mirrored pair, plus a fifth for the hands) need 80 columns; there are 81 with slice 7. The head at 290 numbers, as many as the cockpit, needs 29; there are 40 once its ready-made parts have gone.
+- **Large pieces on the floor,** the arms at a fifth more than the boosters: 15 m of row by hand and 22 m for the crane. Rows P0 and P1 have 25 m free, C0 and C1 5 m, and the places of the arm cassette and the ready-made right arm 10 m. It fits with 2 m to spare.
+- **At 30% more** the arms need 104 columns, so aisles 7 to 9 go on to −30.45, and 49 m of row where there are 40. Then the back wall behind the gantry moves out by 3 m for one more row.
 
 ## Crane, lift, stands and benches
-- **259 kg more for the core frame is nothing to the crane:** the chest weighs about 37 t by the volumes of its parts, so it is 0.7%. That total is high, because hollow parts drawn solid count as solid. No crane, lift or gantry in the design or the game has a rated load and no code checks one. Rate the crane, the lift and the waist seat at 40 t when they are modelled.
-- **Weights the stands carry:** shoulder socket 2.4 t each, chest front 4.6 t, top 3.6 t, back plates 0.6 t each, engine 1.1 t, nose 0.5 t. The heaviest single piece is the shoulder beam's channel, 615 kg.
+- **259 kg more for the core frame is nothing to the crane:** by the volumes of its parts the chest weighs about 38 t, so it is 0.7%. That is a high figure, because hollow parts drawn solid count as solid. No rated load for the crane, lift, stand or gantry was found in the design or the game, and no code checks one. Rate the crane, the lift and the waist seat at 50 t when they are modelled.
+- **Weights the stands carry:** shoulder socket 2.3 t each, chest front 5.1 t, top 4.0 t, back plates 0.7 t each, engine 1.1 t without its bell, nose 0.6 t. The heaviest single piece is 0.8 t.
+- **For Build Sequence:** 102 part numbers marked as carried by hand weigh over 60 kg by their volume, up to 367 kg (CH-932-A). Shelves put the heavy ones low; whether a hand or a hoist takes them is that lead's choice.
 - **Full size on the floor:** lift 3.3 × 2.6 with a 1.2 × 3.6 track, socket stand 1.6 × 2.8 × 2.4 with a folding bench, armour clamps 5.3 × 1.6 × 2.9, lead bed 5.3 × 1.1 × 2.1, engine cart 1.4 square, turntable 1.75, nose stand 1.9 square, trestles 1.0 × 1.8, service bed 6 × 1.2.
 - **Booster bench work** uses the four workbenches, free by then. Turntable, nose stand and trestles take turns at E: the older plan's spot at the service bed was twice as far. The cart stays at the service bed, for its hoist.
 
 **Smallest gaps** on the crane's trips: chest 0.950, core 0.234, bells 0.180, frame 0.105, tops 0.115 (tipping 0.220), chest beams 0.150, booster pieces 0.574, long channels 0.105, a nose from E 0.850. Local gaps of 0.08 at the crown and 0.09 at the engine's waist need 40 and 30 mm of trim: a target for Modelling. The rope stops, boom positions and ride decks are in `plan.py`.
-**Limits kept:** 73 free-standing items (limit 85) and 17 narrow gaps (25).
+**Limits kept:** 76 free-standing items (limit 85) and at most 18 narrow gaps (25), aisles 8 and 9, stand E and the engine cart included.
 
 ## Not proven
 Nothing here was run in the game. Boxes, not models: carrying turns, reach, comfort, how 60 drawers look, light in the new aisles, frame rate, rope swing. The stands' strength. Which booster stand a page uses is read from the list's own words. A new game with old stock and new shelves side by side is counted, not tried.

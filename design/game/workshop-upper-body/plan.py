@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 import homes as jobs
-from lists import BOOKS, FURNITURE, OVER, hardware, load as read_lists, many, shelf
+from lists import BOOKS, FURNITURE, HEAVY, LOW, OVER, TINY, hardware, load as read_lists, many, shelf
 layout = json.loads((ROOT/'game/workshop/assets/workshop-layout.json').read_text())
 W = layout['workshop']
 H = W['parts_hall']
@@ -69,7 +69,9 @@ def census(after,parked=True):
     if after:
         pieces.extend((k,q) for k,(q,h) in new.items())
 
-    if after:pieces.extend(legstock.items())
+    if after:
+        pieces.extend(legstock.items())
+        pieces.extend([('aisles 8, 9',(16.25,24.35,-depth,-9.05)),('stand E',rect(-.9,3.4,1.9,1.9)),('engine cart',rect(-.65,18.86,1.4,1.4))])
     parent = list(range(len(pieces)))
     def find(i):
         while i!=parent[i]: i=parent[i]
@@ -222,18 +224,18 @@ for c in H['columns']:
 reserve('4E', at('4E', 7.45), 1, 'lower')
 reserve('4E', at('4E', 8.25), 1, 'lower')
 reserve('6E', at('6E', 8.25), 3, 'proto')
-reserve('5B', 0, 3, 'lower')
-for j in range(at('5E', 11.45), 25):
-    taken.setdefault(('5E', j), 'lower')
+for j in range(at('5E', 11.45), 25):                                 # the legs' room no part is named for yet
+    taken.pop(('5E', j), None)
 for j in range(at('5W', 14.65), 25):                                  # the legs' room no part is named for yet
     taken.pop(('5W', j), None)
 FACES = {                                                            # job: the runs it fills, in order
     'chest screws': [('6W', 8.25)], 'chest frame': [('6W', 10.65), ('6B', 0), ('6E', 10.65)],
     'cockpit': [('4W', 8.25), ('4E', 9.05)], 'chest armour': [('6E', 10.65), ('3E', 9.85), ('4E', 9.05), ('3W', 15.45), ('4B', 0), ('3B', 0)],
-    'booster screws': [('2W', 16.25)], 'booster frame': [('2E', 10.65), ('2W', 16.25)],
+    'booster screws': [('8E', 9.05)], 'booster frame': [('2E', 10.65), ('2W', 16.25)],
     'booster engines': [('8E', 9.05), ('8B', 0), ('8W', 9.05)], 'booster tops': [('8W', 9.05), ('9W', 9.05), ('9B', 0), ('9E', 9.05)],
-    'leg engines': [('1W', 14.65), ('1E', 9.85), ('1B', 0), ('5W', 14.65)]}     # 1W 14.65 is where its first, bigger parts were to go
-section = lambda j: 'pack' if j.startswith('booster') else 'chest' if j != 'leg engines' else 'engine'
+    'leg engines': [('1W', 14.65), ('1E', 9.85), ('1B', 0)],
+    'engine blankets': [('5W', 14.65), ('5E', 11.45), ('5B', 0)]}     # 1W 14.65 is where its first, bigger parts were to go
+section = lambda j: 'pack' if j.startswith('booster') else 'chest' if 'engine' not in j else 'engine'
 on_shelves, floor_only = defaultdict(list), []
 for k, p in sorted(parts.items()):
     if k not in drawers:
@@ -246,11 +248,15 @@ for name in FACES:
     units_ = [k for k in FURNITURE for _ in range(have[k])]
     if name == 'leg engines':
         units_.sort(key=lambda k: -FURNITURE[k][0])
+    most = Counter()
+    for kind, i, n in where.values():
+        most[kind] = max(most[kind], n)
+    if name != 'leg engines':                                        # a number with several places needs them together: its kind goes in first
+        units_.sort(key=lambda k: most[k] < 3)
     if have['t'] % 2:
         units_.insert(units_.index('t'), 't')                        # half a column kept free beside the odd one
-    spots = defaultdict(list)
-    runs_ = iter([(f, j) for f, z in FACES[name] for j in range(0 if f[1] == 'B' else at(f, z), pitches(f))])
-    for kind in units_:
+    spots, stay = defaultdict(list), {}
+    for at_, kind in enumerate(units_):
         width = FURNITURE[kind][0]
         if kind == 't' and spots.get('half'):
             f, j, half = *spots.pop('half')[0], 1
@@ -259,7 +265,12 @@ for name in FACES:
                 free_ = [(f, j) for f, z in FACES[name] for j in range(0 if f[1] == 'B' else at(f, z), pitches(f)-ceil(width)+1)
                          if all((f, j+i) not in taken for i in range(ceil(width)))]
                 assert free_, (name, kind, 'no room')
-                f, j = free_[0]
+                left_ = sum(u == kind for u in units_[at_:])*width     # a kind that has to stay together goes where all of it fits
+                roomy = [p for p in free_ if most[kind] > 2 and sum(q[0] == p[0] for q in free_) >= left_]
+                roomy = [p for p in free_ if p[0] == stay.get(kind)] or roomy
+                f, j = (roomy or free_)[0]
+                if most[kind] > 2:
+                    stay[kind] = f
                 break
             reserve(f, j, ceil(width), name)
             half = 0
@@ -274,12 +285,23 @@ for name in FACES:
     first = {}
     for n, k in enumerate(parts):
         first[k] = n
-    for k in sorted(where, key=lambda k: (-where[k][2], first[k])):      # those with several places first, side by side
+    # Heavy ones into the low places first, then those with several places, then the rest from the top down.
+    is_low = lambda kind, i, p: p[2] < LOW[kind][i]
+    for k in sorted(where, key=lambda k: (parts[k]['kg'] <= HEAVY, -where[k][2], first[k])):
         kind, i, n = where[k]
         s = spots[kind, i]
-        a = next((a for a in range(len(s)-n+1) if len({p[0] for p in s[a:a+n]}) == 1), 0)
-        place_of[k] = (kind, i, s[a:a+n])
-        del s[a:a+n]
+        if parts[k]['kg'] > HEAVY:
+            pick = [p for p in s if is_low(kind, i, p)]
+        else:
+            pick = [p for p in s if not is_low(kind, i, p)] or s
+            pick = pick if len(pick) >= n else s
+        faces = defaultdict(list)
+        for p in pick:
+            faces[p[0]].append(p)
+        whole_ = min((v for v in faces.values() if len(v) >= n), key=len, default=pick)      # all on one side, the fullest that still has room
+        place_of[k] = (kind, i, whole_[:n])
+        for p in whole_[:n]:
+            s.remove(p)
     if '--jobs' in sys.argv:
         print(name, len(where), 'numbers', sum(FURNITURE[k][0]*n for k, n in have.items()), 'columns', dict(have))
 test('every number has one home', set(place_of) | set(drawers) | set(floor_only) == set(parts) and
@@ -287,6 +309,9 @@ test('every number has one home', set(place_of) | set(drawers) | set(floor_only)
 seen = Counter((f, j, kind, i, n) for kind, i, ps in place_of.values() for f, j, n in ps)
 test('one number to a place, and it fits', max(seen.values()) == 1 and all(
      many(size[k], FURNITURE[kind][1][i][1:])*len(ps) >= qty[k] for k, (kind, i, ps) in place_of.items()), len(seen))
+heavy_high = [k for k, (kind, i, ps) in place_of.items() if parts[k]['kg'] > HEAVY and any(p[2] >= LOW[kind][i] for p in ps)]
+test('everything over 25 kg low, everything under 150 mm in a drawer', not heavy_high and all(
+     place_of[k][0] in 'hmc' for k in place_of if max(size[k]) <= TINY), heavy_high[:6] or 'all')
 apart = [k for k, (_, _, ps) in place_of.items() if len({p[0] for p in ps}) > 1]
 test('all of a number on one side of one aisle', not apart, apart or 'every one')
 free = Counter()
@@ -302,7 +327,7 @@ per = sum(own.values())/sum(need[b] for b in ('chest', 'pack'))
 later = {'arms': (800, 'both arms and shoulders: the boosters, also a mirrored pair, plus a fifth for the hands'),
          'head': (290, 'the head: as many as the cockpit')}
 est = {k: ceil(n/per) for k, (n, _) in later.items()}
-DEEPER = 6                                                           # steps of 0.8 m the arms' three aisles go on by, in their own slice
+DEEPER = 7                                                           # steps of 0.8 m the arms' three aisles go on by, in their own slice
 room = dict(head=free[2]+free[3]+free[4]+free[6]+proto['6']+proto['5'], arms=free[8]+free[9]+33+6*DEEPER)
 test('arms and head still fit', all(room[k] >= est[k] for k in est), f'{per:.1f} numbers a column; need {est}, room {room}, aisle 7 opened and aisles 7 to 9 run on to {-depth-.8*DEEPER:.2f} for the arms')
 print('at 30% more they need', {k: ceil(1.3*v) for k, v in est.items()}, '; each 0.8 m deeper gives aisles 7 to 9 six columns')
@@ -647,6 +672,19 @@ spots=[(k,rect(x,z,w,1.75)) for k,(x,z,w) in WAIT.items()]
 test('ready-made head and shoulders clear of stock and each other',all(q[0]>=ends['P0' if q[2]<36 else 'P1']+.1 for _,q in spots) and
      all(Z.gap(a,b)>=.3 for (_,a),(_,b) in combinations(spots,2)),{k:round(v,2) for k,v in ends.items()})
 report('ready-made head and shoulders',[sweep([(x,.3,z),(x,12,z),(-6.,12,z),(-6.,12,13.),(3.25,12,13.)],[load(w,2.4,1.75)],('P0','P1','roof')) for x,z,w in WAIT.values()])
+# The arms' large pieces, by the boosters' metres of floor row and the same fifth more for the hands.
+row=lambda bed:max(p[2]+p[5] for ps in homes.values() for p in ps if p[0]==bed)/1000
+by_hand=1.2*(row('P0')+row('P1'))
+by_crane=1.2*sum((p[7] if p[0]=='rails' else p[5])/1000 for k,p in crane_stock if owner[k]=='pack')
+CRANE_EAST=19.                                                        # the crane reaches no further along the rows behind the gantry
+east=2*(23.95-CRANE_EAST)
+middle=2*CRANE_EAST-ends['P0']-ends['P1']
+staging=4.9+5.0                                                       # where the arm cassette and the ready-made right arm stand, clear of the ways to aisles 7 and 9
+west=bounds_mm['C0'][0]/1000-row('C0')+max(0,REACH['beams']/1000-row('C1'))         # the free ends of C0 and C1
+left=middle-max(0,by_hand-east)+west+staging
+test("floor rows for the arms' large pieces",by_hand<=east+middle and left>=by_crane,
+     f'by hand {by_hand:.1f} m, by crane {by_crane:.1f} m; free behind the gantry {east+middle:.1f} m, for the crane {left:.1f} m')
+print('at 30% more the arms need',round(1.3*(by_hand+by_crane),1),'m of row; there are',round(east+middle+west+staging,1))
 # Component-local relief is still a design target, separate from room geometry.
 for name,gap,add in [('corner',.08,.04),('waist',.09,.03),('chest',.21,0)]:
     test('local target '+name,gap+add>=.10,f'{gap:.2f} + {add:.2f} m')
@@ -692,6 +730,7 @@ def walk(n,d):
     path=path_to(n,d)
     obstacles=[(k,r) for k,rs in features.items() if k!='parts_hall' for r in rs]
     if d in ('lift','stand','dock'):obstacles.append(('chest',rect(-7.4,10.4,5.98,3.8)))
+    if n in (8,9):obstacles+=[('ready-made right arm',r) for r in units['right_arm_store'].rects]     # it stays until the arms' slice
     length=0.
     for (x,z),(u,v) in zip(path,path[1:]):
         assert x==u or z==v

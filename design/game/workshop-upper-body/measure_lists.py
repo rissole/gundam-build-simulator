@@ -10,6 +10,7 @@ Standard library only. Each section has a kit.py of its own, so each is measured
 import hashlib
 import json
 import math
+import random
 import re
 import subprocess
 import sys
@@ -20,7 +21,7 @@ ROOT = HERE.parents[2]
 BOOKS = {"chest": "design/torso/chest/parts", "pack": "design/torso/backpack/parts", "engine": "design/legs/engine"}
 DENSITY = (("rubber", 1200), ("felt", 300), ("plastic", 1200), ("foam", 60), ("leather", 900), ("ceramic", 2500), ("alumin", 2700),
            ("titan", 4500), ("composite", 1700), ("copper", 8900), ("brass", 8400), ("bronze", 8700), ("glass", 2500), ("lining", 2000))
-SOFT = re.compile(r"(cable|lead|wire|loom|tail|harness)s?\b", re.I)
+SOFT = re.compile(r"(cable|lead|wires|loom|harness|wiring|hose)s?\b", re.I)
 
 
 def stamp(book):
@@ -74,22 +75,26 @@ def smallest_box(polygons):
 
 
 def volume(add, cut):
-    """Cubic metres, by regular samples through each piece's box."""
-    lo = [min(a.lo[i] for a in add) for i in range(3)]
-    hi = [max(a.hi[i] for a in add) for i in range(3)]
-    span = [max(h-l, 1e-6) for l, h in zip(lo, hi)]
-    pitch = (span[0]*span[1]*span[2]/2600)**(1/3)
-    n = [min(400, max(5, round(s/pitch))) for s in span]
-    hit = 0
-    for i in range(n[0]):
-        x = lo[0]+(i+.5)*span[0]/n[0]
-        for j in range(n[1]):
-            y = lo[1]+(j+.5)*span[1]/n[1]
-            for k in range(n[2]):
-                p = (x, y, lo[2]+(k+.5)*span[2]/n[2])
-                if any(a.depth(p) > 0 for a in add) and not any(c.depth(p) > 0 for c in cut):
-                    hit += 1
-    return span[0]*span[1]*span[2]*hit/(n[0]*n[1]*n[2])
+    """Cubic metres: each solid sampled in its own box, finer until enough samples hit a thin or leaning one."""
+    total, rnd = 0, random.Random(1)                    # shifted at random inside its cell, or thin shells fall between rows
+    for n_, a in enumerate(add):
+        span = [max(h-l, 1e-6) for l, h in zip(a.lo, a.hi)]
+        box = span[0]*span[1]*span[2]
+        for samples in (2000, 16000, 130000):
+            pitch = (box/samples)**(1/3)
+            n = [min(600, max(6, round(s/pitch))) for s in span]
+            hit = inside = 0
+            for i in range(n[0]):
+                for j in range(n[1]):
+                    for k in range(n[2]):
+                        p = tuple(l+(c+rnd.random())*s/m for l, c, s, m in zip(a.lo, (i, j, k), span, n))
+                        if a.depth(p) > 0:
+                            inside += 1
+                            hit += not (any(c.depth(p) > 0 for c in cut) or any(o.depth(p) > 0 for o in add[:n_]))
+            if inside >= 300:
+                break
+        total += box*hit/(n[0]*n[1]*n[2])
+    return total
 
 
 def measure(book):
@@ -120,7 +125,7 @@ def measure(book):
             laid = [round(v*1000) for v in p.size]
             v = volume(p.add, p.cut)
             row = {"box": box, "laid": laid, "kg": round(v*next((d for k, d in DENSITY if k in p.made), 7800), 3)}
-            if SOFT.search(p.name) and laid[0] > 200 and not re.search("clip|clamp|guide|box|cover|tray", p.name, re.I):
+            if (p.ready.startswith("Lead") or SOFT.search(p.name) and not re.search("steel|alumin|titan", p.made)) and laid[0] > 200 and not re.search("clip|clamp|guide|box|cover|tray", p.name, re.I):
                 d = (3*v/.35)**(1/3)*1000               # a flat coil, a third as thick as wide, 35% cable
                 row["coil"] = [round(max(d, 90)), round(max(d, 90)), round(max(d/3, 40))]
             old = parts.setdefault(pn, row)
