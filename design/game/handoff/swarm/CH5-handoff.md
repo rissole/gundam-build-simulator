@@ -11,6 +11,8 @@ Branches `swarm/CH5` (this one) and `swarm/A3` (paused at `d6675628`, clean). De
 
 **Checks, on this commit's data:** `whole.py fit`: 21 sub-assemblies checked, 0 wrong; weights 0 wrong; supports, plugs, screw tips, clips and pins 0 wrong; 0 overlaps nobody planned; "All checks pass." `coreframe.py tests`, the leg engine and `model_runs.py` exit 0. The chest without A3: 4,058 pieces, 978 part numbers, 509 pages, 644 minutes.
 
+**On GitHub:** run 51782410329 tests `55a0932d`; queued when this was written, nobody has read its result. The commit after it only adds this line and isn't pushed.
+
 **Open in CH5:** no reviewer has seen any of it, `d27f8139` included. The pictures still say "M12 × 40 screw" where the lists say "socket screw"; step 6 redraws them.
 
 ## A3's shoulder on top, in this order
