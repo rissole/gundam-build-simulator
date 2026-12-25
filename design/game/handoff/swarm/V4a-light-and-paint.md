@@ -22,7 +22,9 @@ storage, signs, rigs or `manual_placement_guidance.gd`. At most one headless God
 6. **Lamps** hang on stems, rims at 23.5 m: the crane's bridge tops out at 23.3 m. `LAMPS` holds their grid, and the floor shader reads it.
 7. **Floor** (`hangar_floor.gdshader`): the dark smudges were patches of gloss from the wear map. The polish is even now. Tune `streak`, `window`.
    Within two metres of the player's feet the streaks spread out and fade.
-8. **Bay lines** (`hangar_line.gdshader`): on the floor's layer. On layer 1 they took the equipment's window light and outshone the amber cue.
+8. **Yellow on the floor** is worn, `marking` in `platform_kit.gd` ROLES, so the amber cue outshines it. Bay lines and the hall's aisle strips are
+   `floor_line()` on the floor's layer: on layer 1 they took the equipment's window light too. The foot pit's edge and the rigs' floor bands are
+   in their rig's one mesh, so only their paint changed. Safety yellow lying flat bleaches in the browser: it adds the key after the colour curve.
 9. **Kerb** (`KERB`, .5 m): ribs come down to it on every wall. What hangs at eye level has a flat plate behind it (`_plate`).
 10. **Bolts**: six sides, in blocks, drawn within 16 m. The dressing was 94.3k triangles, 51.9k of them bolts; it is 61.9k and 19.5k.
 

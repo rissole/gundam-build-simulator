@@ -15,10 +15,11 @@ extends RefCounted
 ## Compatibility draws at most 32 spots and 32 all-round lamps a frame and 8 a mesh,
 ## so floor and walls come in slabs and panels. It has no glow or probe.
 const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
+const MARKING: String = preload("res://scripts/platform_kit.gd").ROLES.marking[0]
 ## The hall's own colours, all of them here; `ink` is the wall lettering's.
 ## Equipment keeps the kit's palette (platform_kit.gd ROLES).
 const PAINT = {"wall":"12407f","plinth":"3c4753","floor":"303e53","joint":"1c232a","roof":"102c56",
-	"frame":"465b73","girt":"163a70","door":"10335f","leaf":"2a3c50","duct":"a3adb6","ink":"c4cfd8","line":"9c701d"}
+	"frame":"465b73","girt":"163a70","door":"10335f","leaf":"2a3c50","duct":"a3adb6","ink":"c4cfd8"}
 const AMBIENT = .52
 const KEY = .34
 ## Compatibility adds a shadowed light to the finished picture, past the screen's
@@ -151,9 +152,7 @@ func _materials() -> void:
 	for key in slab:mats.slab.set_shader_parameter(key,slab[key])
 	mats.joint = _mat(PAINT.joint,.95)
 	mats.epoxy = Surfaces.concrete(_mat(PAINT.floor,.40),5.0)
-	mats.line = ShaderMaterial.new();mats.line.shader = preload("res://scripts/hangar_line.gdshader")
-	mats.line.set_shader_parameter("paint",Color(PAINT.line));mats.line.set_shader_parameter("floor_paint",Color(PAINT.floor))
-	mats.line.set_shader_parameter("wear_map",Surfaces.maps().roughness)
+	mats.line = floor_line(Color(MARKING))
 	mats.wall = ShaderMaterial.new();mats.wall.shader = preload("res://scripts/hangar_wall.gdshader")
 	mats.wall.set_shader_parameter("paint",Color(PAINT.wall));mats.wall.set_shader_parameter("plinth",Color(PAINT.plinth))
 	mats.wall.set_shader_parameter("grain_map",Surfaces.maps().coat)
@@ -183,6 +182,13 @@ func _materials() -> void:
 	# Muted and matte so fire points read as building fabric, not interactables.
 	mats.fire = _mat("8c4d45",.85)
 	mats.tray = _mat("7d878f",.4,.65)
+
+## Worn paint for a line on the floor. Give the line the layer of the floor it lies on.
+static func floor_line(paint: Color) -> ShaderMaterial:
+	var mat := ShaderMaterial.new();mat.shader = preload("res://scripts/hangar_line.gdshader")
+	mat.set_shader_parameter("paint",paint);mat.set_shader_parameter("floor_paint",Color(PAINT.floor))
+	mat.set_shader_parameter("wear_map",Surfaces.maps().roughness)
+	return mat
 
 func _steel(color: String, gloss: float, metal: float) -> ShaderMaterial:
 	var mat := ShaderMaterial.new();mat.shader = preload("res://scripts/hangar_steel.gdshader")

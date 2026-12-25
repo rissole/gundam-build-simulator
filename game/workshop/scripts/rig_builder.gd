@@ -109,7 +109,7 @@ func gusset(id: String, corner: Vector3, along: Vector3, up: Vector3, a: float, 
 ## only): diagonal yellow and black stripes, each `pitch` long on the patch's
 ## edge, drawn as coplanar quads. `u` and `v` are the patch's half-extent
 ## vectors; it faces u × v, and the stripes lean from +v toward +u.
-func stripes(id: String, center: Vector3, u: Vector3, v: Vector3, pitch: float, carried_by: String) -> void:
+func stripes(id: String, center: Vector3, u: Vector3, v: Vector3, pitch: float, carried_by: String, paint: String = "moving") -> void:
 	var lu := u.length();var lv := v.length()
 	var ux := u/lu;var vx := v/lv;var normal := ux.cross(vx)
 	var tools: Array = []
@@ -125,8 +125,8 @@ func stripes(id: String, center: Vector3, u: Vector3, v: Vector3, pitch: float, 
 		s += pitch;k += 1
 	for i in 2:
 		tools[i].index();tools[i].generate_tangents()
-		_add("moving" if i==0 else "stripe",tools[i].commit(),Transform3D.IDENTITY)
-	_piece(id,Transform3D(Basis(ux,vx,normal),center),Vector3(lu*2,lv*2,.001),carried_by,"moving")
+		_add(paint if i==0 else "stripe",tools[i].commit(),Transform3D.IDENTITY)
+	_piece(id,Transform3D(Basis(ux,vx,normal),center),Vector3(lu*2,lv*2,.001),carried_by,paint)
 
 ## `poly` cut to lo <= x <= hi.
 static func _clip(poly: Array, lo: float, hi: float) -> Array:

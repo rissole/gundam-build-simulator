@@ -86,7 +86,8 @@ builder, `scripts/rig_builder.gd` (the platform kit, merged). For each group tha
 moves as one: `kit.begin(node)`, then pieces in the node's own space, then
 `kit.finish()`; the group is one draw call whatever its colours.
 - Every piece takes an id, a palette role (`ROLES` in `platform_kit.gd`: `frame`,
-  `foundation`, `moving`, `metal`, `pad`…) and what carries it (another piece's id
+  `foundation`, `moving`, `metal`, `pad`…; `marking` for fixed yellow on the
+  floor) and what carries it (another piece's id
   or `"floor"`). `box` / `span` are chamfered, `block` / `block_span` plain; also
   `tube`, `polyline` (hoses), `prism`, `gusset`, `bolt`, `stripes`, `base_plate`.
 - Rig kit models: `kit.fitting(id, "slewing_ring", at, carried_by, ["Rotor"])` folds
