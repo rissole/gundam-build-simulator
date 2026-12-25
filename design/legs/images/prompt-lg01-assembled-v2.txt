@@ -1,5 +1,5 @@
 Use case: precise-object-edit.
-EDIT TARGET: /Users/blakeyboy/gundam-build-simulator/design/legs/images/lg01-assembled-v1.jpg
+EDIT TARGET: ~/gundam-build-simulator/design/legs/images/lg01-assembled-v1.jpg
 Supporting reference: original turnaround-v3.jpg. Correct this sheet while preserving its title, subtitle, all exact text strings, industrial rendering, warm off-white/gunmetal/ochre palette, large armor masses, four-view layout, panel shape language, and thin frame.
 1. SIDE must face RIGHT: toe, ochre kneecap and front shin on right, calf nozzles on left. Current SIDE has a left-facing FOOT and an extra ochre shield at the rear. Rebuild it as a consistent true right-facing side view: one ochre kneecap only at the right/front of knee, foot toe extends right, heel left. Two nozzles project left/rear. Rear knee has a side hydraulic cylinder and open central space, no second kneecap.
 2. In all views remove the off-white enclosing hip/socket frame ABOVE thigh armor. Leave a simple dark spherical hip ball integral with neck/spar, plus small discrete dark lug carriers below it visible through the narrow gap at the armor rim. NO torso socket cage or hip guards. Keep the ball centre at the existing HIP 9200 line.

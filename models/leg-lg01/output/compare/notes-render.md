@@ -58,7 +58,7 @@ Dark foot-well faces: `{"FA-400.toe-cap.01": 936, "FA-401-L.upper-foot-plate.01"
 
 Leg plates and two engines occupy separated rows/columns around the frame; major pieces have part-number labels and short leaders. Foot shells and carriers are spread above/around the assembled frame, with all six pads separately shown from below at a common scale, with grazing illumination across the tread. Both carrier undersides have their own labelled inset. Captive hardware follows its owner. Rear skins and engines turn to show their exterior. These are display transforms only; they neither modify nor certify installation paths.
 
-Evidence: `/Users/blakeyboy/gundam-leg-model/models/leg-lg01/work/renders/compare-evidence.json`; sibling `tone-probe.json`, `tone-probe.md` and `tone-patches-*.png` contain diagnostic results and overlays. A failed standalone probe exits 1 and prints TONE PROBE FAILURE, while render_compare.py still completes the sheets.
+Evidence: `~/gundam-leg-model/models/leg-lg01/work/renders/compare-evidence.json`; sibling `tone-probe.json`, `tone-probe.md` and `tone-patches-*.png` contain diagnostic results and overlays. A failed standalone probe exits 1 and prints TONE PROBE FAILURE, while render_compare.py still completes the sheets.
 
 | Sheet | SHA-256 |
 | --- | --- |

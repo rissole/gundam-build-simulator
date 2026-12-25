@@ -43,7 +43,7 @@ appearance; FA-01 supplied mechanism layout only.
 | Structure v3 | exec-61f9d42e-a3e9-4ec3-814d-4a420ebb4263.png | fa02-structure-v3.jpg; rejected label regression; correction budget exhausted |
 
 Original PNGs remain outside the repo in
-`/Users/blakeyboy/.codex/generated_images/01a1954d-e493-7d72-b52c-1dec176d9c2b/`.
+`~/.codex/generated_images/01a1954d-e493-7d72-b52c-1dec176d9c2b/`.
 Each prompt is preserved verbatim as `prompt-fa02-<sheet>-v<n>.txt` beside the JPEGs.
 Assembled v1 referenced the approved turnaround, style sheet, LG-01 assembled and
 FA-01 assembled. Assembled v2 targeted v1, also using turnaround and FA-01 structure.

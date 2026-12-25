@@ -6,15 +6,20 @@ Run from the repository root. Blender stores where packed textures, linked files
 came from, and the last folder its file browser showed. Only absolute paths change: to the same
 file in the repository, relative to the .blend, or to the bare name if it isn't there. Paths that
 are already relative stay. Each file is saved again in place, without a backup; geometry is untouched.
-Old letters stay in the file behind a shorter path, so each is overwritten in full first.
+Old letters stay in the file behind a shorter path, so each is overwritten in full first. One field
+can't be reached: where an appended material came from. So the saved file is searched for this
+computer's user name at the end, and the tool fails if it is anywhere in it.
 """
 import os
 import sys
+import tempfile
 
 import bpy
 
 ROOT = os.path.realpath('.')
 FILL = '-'*1000
+USER = os.path.basename(os.path.expanduser('~')).encode()
+left = []
 
 
 def clean(owner, field, folder):
@@ -54,4 +59,12 @@ for name in sys.argv[sys.argv.index('--')+1:]:
                     space.params.directory = FILL.encode()
                     space.params.directory = b'//'
     bpy.ops.wm.save_as_mainfile(filepath=path, relative_remap=False)
-    print('CLEANED', name)
+    with tempfile.TemporaryDirectory() as spare:        # the same data, unpacked, only to search it
+        plain = os.path.join(spare, 'plain.blend')
+        bpy.ops.wm.save_as_mainfile(filepath=plain, copy=True, compress=False, relative_remap=False)
+        with open(plain, 'rb') as f:
+            found = USER in f.read()
+    left += [name]*found
+    print('FAIL: the user name is still in' if found else 'CLEANED', name)
+if left:
+    sys.exit(1)

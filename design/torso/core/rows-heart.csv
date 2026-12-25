@@ -23,7 +23,7 @@ PC-419,Front head,PC-140,part,1,no,gunmetal,visible,designed 2026-12-25,heart.md
 PC-420,Tie bar,PC-140,part,6,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.3865 0.000,0 1 0,0..-0.845 m
 H-12050,M12 x 50 screw,PC-140,bolt,6,no,dark steel,covered,designed 2026-12-25,heart.md,PC-140,,,,
 PC-421,Hoop,PC-140,part,3,no,gunmetal,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.2200 0.000,0 1 0,0..-0.845 m
-PC-F8X16,M8 x 16 flush screw,PC-140,bolt,6,no,dark steel,visible,designed 2026-12-25,heart.md,PC-140,,,,
+PC-F8016,M8 x 16 flush screw,PC-140,bolt,6,no,dark steel,visible,designed 2026-12-25,heart.md,PC-140,,,,
 PC-427,Rear glass,PC-140,part,1,no,amber glass,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.9640 0.000,0 1 0,0..-0.845 m
 PC-428,Rear glass ring,PC-140,part,1,no,bright steel,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 -0.9790 0.000,0 1 0,0..-0.845 m
 PC-423,Feed-through seal,PC-140,part,1,no,black rubber,covered,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.0570 0.000,0 1 0,0..-0.845 m
@@ -37,5 +37,5 @@ PC-432,Front sleeve,PC-140,part,1,no,gunmetal,visible,designed 2026-12-25,heart.
 PC-430,Gas flask,PC-140,part,1,no,bright steel,covered,designed 2026-12-25,heart.md,PC-140,heart,0.102 0.1075 0.059,0 1 0,0..-0.845 m
 PC-433,Front face,PC-140,part,1,no,dark steel,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.2330 0.000,0 1 0,0..-0.845 m
 PC-434,Ring contact,PC-140,part,1,no,copper,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.2400 0.000,0 1 0,0..-0.845 m
-PC-F12X25,M12 x 25 flush screw,PC-140,bolt,3,no,dark steel,visible,designed 2026-12-25,heart.md,PC-140,,,,
+PC-F12025,M12 x 25 flush screw,PC-140,bolt,3,no,dark steel,visible,designed 2026-12-25,heart.md,PC-140,,,,
 PC-435,Starter cartridge,PC-140,part,1,no,dark steel with a copper button,visible,designed 2026-12-25,heart.md,PC-140,heart,0.000 0.1765 0.000,0 1 0,0..-0.845 m

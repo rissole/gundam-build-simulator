@@ -80,7 +80,7 @@ player response pending. Newest first; full narratives in the
 - **Mobile platform model (2026-12-18)** — player approved the [concepts](mobile-platform/README.md). The [Blender assembly](../../models/mobile-platform/README.md) is in game with rolling wheels, a moving basket and a tubular gate. Cart and surface checks passed. In-game appearance awaits player review.
 - **Too much text (2026-12-18):** player finding; rule in AGENTS.md ("Player-facing text") with a smoke-test guard. World signs, toasts, the name leak, HUD prompts, the step panel footer, refusals and menus are cut. Errors always show text, and a held machine toasts its reason. Manual goals, bodies and notes are shortened. Checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#too-much-text--2026-12-18)).
 - **Parts hall and workbenches (2026-12-18):** built:
-  - five body-part aisles in build order (three of them deep since 2026-12-25), the hardware bank for shared fasteners (2026-12-25, in place of the Fasteners end cap) and full-size panel racks;
+  - five body-part aisles in build order (four of them deep since 2026-12-25), the hardware bank for shared fasteners (2026-12-25, in place of the Fasteners end cap) and full-size panel racks;
   - two orange fabrication benches (concept B) with four magnetic stands;
   - right-drag the suspended part or left-drag a single control with the camera fixed;
   - pauldron stands moved beside the Arms aisle, and the spawn faces the benches.

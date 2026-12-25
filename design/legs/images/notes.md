@@ -3,7 +3,7 @@
 Preferred files: `lg01-assembled-v3.jpg`, `lg01-armor-v3.jpg`, `lg01-structure-v3.jpg`.
 Generated with Codex built-in image_gen; two edits per sheet, each targeting its preceding version. All versions retained at generation; after user approval only the v3 sheets are kept (coordinator, 2026-11-01).
 Assembled v3 was attached as the design reference for both subsequent sheets; structure also used armor v3.
-All PNGs were copied from `/Users/blakeyboy/.codex/generated_images/01a1953c-5597-7df1-9523-1bec03c2eb41/`; originals retained.
+All PNGs were copied from `~/.codex/generated_images/01a1953c-5597-7df1-9523-1bec03c2eb41/`; originals retained.
 Armor v1's first output was rejected by the service with a violence flag; an identical-prompt retry succeeded. No rejected image was returned.
 
 Label review: all requested titles, subtitles, captions, dimensions and part-label strings are readable in the preferred sheets; no wrong or garbled label text found. Line wrapping varies.

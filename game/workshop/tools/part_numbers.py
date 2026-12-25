@@ -35,6 +35,13 @@ PART_NUMBERS = {
     "HD-SERVICE": "HD-140",
     "CH-SERVICE": "CH-100",
     "BP-SERVICE": "BP-100",
+    # The power core's screws; its models and piece ids keep the working names.
+    "PC-H16-CAPTIVE": "PC-H16",
+    "PC-F12X25": "PC-F12025",
+    "PC-F8X16": "PC-F8016",
+    "PC-H8X20": "PC-H8020",
+    "PC-H16X30": "PC-H16030",
+    "PC-D12X25": "PC-D12025",
 }
 FORMAT = re.compile(r"[A-Z]+(-[A-Z])?-[A-Z]?\d+(-[A-Z])?")
 TEXT_FIELDS = {"title", "short_title", "label", "goal", "body", "text"}

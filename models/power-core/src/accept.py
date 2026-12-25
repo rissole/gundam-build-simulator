@@ -116,7 +116,8 @@ def load(path):
 
 def rows():
     with open(os.path.join(ROOT, 'design/torso/core/core-components.csv')) as f:
-        return {r['part_id']: r for r in csv.DictReader(f)}
+        found = {r['part_id']: r for r in csv.DictReader(f)}
+    return {**found, 'PC-H16-CAPTIVE': found['PC-H16']}  # the dock bolt's model keeps its working name
 
 
 def keys(text):
