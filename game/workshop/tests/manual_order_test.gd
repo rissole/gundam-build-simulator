@@ -1,0 +1,129 @@
+extends "res://tests/manual_walk_test.gd"
+## Follows the robot manual as a player does, one row of the page it has open at
+## a time, from a fresh workshop to the finished robot. The open page must
+## always be the first unfinished one: never past it (review 2026-12-25: the leg
+## rig, left standing as a later page wants it, took the manual there three
+## times) and never back to one already done.
+## The machines rest where the last page left them; nothing tidies them between
+## pages. Rows, effects and proofs are the game's own; the machines only report
+## the walked state (manual_walk_test), so nothing here proves they reach it.
+
+## What else a control changes, that its row's effect leaves out.
+const CARRIED={
+	"ride_call":{"hooked":false,"loaded":false,"over":false,"attached":0,"station":"park","raised":true},
+	"ride_engage":{"attached":2},"ride_release":{"loaded":false,"hooked":false,"over":false},
+	"table:hip":{"at_station":false,"home":false,"parked":false},"travel:bay":{"on_table":false,"at_station":false,"home":false},
+	"rise":{"lying":false},"lower":{"seated":false},"travel:home":{"at_bay":false},"table:build":{"at_hip":false,"parked":false,"home":true},"table:park":{"at_hip":false,"at_station":false,"home":false},
+	"lift:travel":{"stop":1},"drive:rig":{"stop":2},"turn:seat":{"stop":3,"bolted":true},"drive:back_off":{"bolted":false},"drive:in":{"bolted":true},"lift:home":{"stop":0},"lift:handover":{"stop":0}}
+## Known and still open: unlocking the struts to close the backpack undoes the page
+## that locked them. manual_completion_test holds that page to its locks.
+const KNOWN={"backpack":["back from chest 6 Close and latch the backpack to chest 4 Attach the backpack struts"]}
+var progress
+var crane: WalkMachine
+var reached:=-1
+
+func run() -> void:
+	var started:=Time.get_ticks_msec()
+	var workshop: Node=await boot_workshop("foot")
+	game=preload("res://tests/kit/model_workshop.gd").new();root.add_child(game)
+	game.model=workshop.model
+	for real in workshop.equipment.all():
+		if real.equipment_id=="orientation":continue
+		var walker:=WalkMachine.new();game.add_child(walker);walker.game=game;walker.equipment_id=real.equipment_id;walker.real=real
+		walker.state=real.manual_state().duplicate(true);game.equipment.register(walker)
+	crane=game.equipment.get_equipment("service_crane")
+	progress=Progress.new(game)
+	var strays: Dictionary={}
+	var rows:=0
+	while rows<2000:
+		var open:=opened(strays)
+		if open.is_empty():break
+		open=hung(open)
+		var stuck:=""
+		for turn in 40:
+			var state: Dictionary=progress.evaluation(open.owner,open.page)
+			if progress.status(open.owner,open.page)=="done":break
+			var page: Dictionary=open.definition
+			var row: Dictionary=page.objectives[state.current] if page.has("objectives") else {"op":"fit","slots":page.slots}
+			work(open,row);rows+=1
+			progress.refresh()
+			if progress.status(open.owner,open.page)=="done":break
+			opened(strays)
+			if turn==39 or progress.evaluation(open.owner,open.page).get("current")==state.get("current"):stuck=_describe(row);break
+		if not stuck.is_empty():
+			expect(false,"%s stays unfinished after its row %s"%[named(open),stuck]);break
+	for chapter in progress.chapters():
+		var out: Array=strays.get(chapter.id,[])
+		expect(out==KNOWN.get(chapter.id,[]),"%s: the manual opens its %d pages in order: %s"%[chapter.title,chapter.steps.size(),"; ".join(out)])
+	expect(progress.complete(),"followed row by row, the manual ends with every page done")
+	var passed=checks.all(func(check):return check.passed)
+	print("MANUAL_ORDER ","PASS " if passed else "FAIL ",checks.size()," checks, ",rows," rows in ",Time.get_ticks_msec()-started," ms")
+	quit(0 if passed else 1)
+
+## The first unfinished page, which is the one the manual must have open.
+func opened(strays: Dictionary) -> Dictionary:
+	var order: Array=progress._order
+	var first:=0
+	while first<order.size() and progress.status(order[first].owner,order[first].page)=="done":first+=1
+	var due: Dictionary=order[first] if first<order.size() else {}
+	var open: Dictionary=progress.tracked()
+	var id: String=str((due if not due.is_empty() else order[-1]).chapter.id)
+	var fault:=""
+	if first<reached:fault="back from %s to %s"%[named(order[reached]) if reached<order.size() else "the end",named(due)]
+	elif named(open)!=named(due):fault="%s (%s) is due, the manual has %s"%[named(due),progress.status(due.owner,due.page) if not due.is_empty() else "",named(open)]
+	reached=first
+	if not fault.is_empty():
+		if not strays.has(id):strays[id]=[]
+		if not strays[id].has(fault):strays[id].append(fault)
+	return due
+
+## Of several identical builds the player picks up the last, and the manual
+## follows that one through all its pages.
+func hung(open: Dictionary) -> Dictionary:
+	if int(open.page)!=0 or str(game.model.assemblies[open.owner].location)!="loose":return open
+	var kind: String=game.model.assemblies[open.owner].definition
+	var free: Array=progress._order.filter(func(row):return row.chapter.id==open.chapter.id and int(row.page)==0 and game.model.assemblies[row.owner].definition==kind and str(game.model.assemblies[row.owner].location)=="loose")
+	if free.size()<2:return open
+	var build: String=free[-1].owner
+	game.model.assemblies[build].location="station:"+build
+	progress.refresh()
+	expect(progress.tracked().get("owner")==build,"%s, picked up before its twins, is the one the manual goes on with: %s"%[build,named(progress.tracked())])
+	# Nor does another rod, hung on a workbench before it but still bare, take its place.
+	game.model.assemblies[open.owner].location="station:"+str(open.owner)
+	var part: String=progress._tracked_slots(open.definition)[0]
+	game.model.assemblies[build].slots[part]="supplied"
+	progress._claims.erase(build);progress.refresh()
+	expect(progress.tracked().get("owner")==build,"%s, begun, comes before %s, bare on a workbench: %s"%[build,open.owner,named(progress.tracked())])
+	game.model.assemblies[build].slots[part]="";game.model.assemblies[open.owner].location="loose"
+	progress.refresh()
+	return progress._find(build,0)
+
+func named(row: Dictionary) -> String:
+	return "nothing" if row.is_empty() else "%s %d %s"%[row.owner,row.index,row.title]
+
+func work(open: Dictionary, row: Dictionary) -> void:
+	var owner: String=open.owner
+	for id in open.definition.get("machine_scope",{}):
+		if id!="service_crane":game.equipment.get_equipment(id).state.merge(open.definition.machine_scope[id],true)
+	var via: Dictionary=row.get("via",row)
+	if via.has("machine"):
+		var state: Dictionary=game.equipment.get_equipment(str(via.machine)).state
+		state.merge(CARRIED.get(str(via.get("command","")),{}),true)
+		# Released at the hip, the leg rig lets go of its leg.
+		if via.get("command")=="clamps:release":state.engaged=str(game.model.assemblies[state.active_assembly].parent).is_empty()
+	perform(owner,row,crane)
+	# With its hardware in, a shoulder sets its own brakes and takes the arm's weight.
+	for side in ["left","right"]:
+		var shoulder: WalkMachine=game.equipment.get_equipment(side+"_shoulder")
+		if shoulder.real._has(shoulder.real.spec.structural_slots):shoulder.state.merge({"brakes":true,"transferred":true},true)
+
+## A slot for any of several identical builds takes the finished one.
+func fill(owner: String, sid: String) -> void:
+	var wanted:=str(game.model.slot_definition(owner,sid).get("assembly",""))
+	for id in game.model.assemblies:
+		var build: Dictionary=game.model.assemblies[id]
+		if build.definition!=wanted or not str(build.parent).is_empty() or wanted in ["hip_cylinder","knee_cylinder"] and not made(id):continue
+		game.model.assemblies[owner].slots[sid]=id;build.parent=owner;build.parent_slot=sid;return
+	super.fill(owner,sid)
+
+func made(build: String) -> bool:return game.model.assemblies[build].slots.values().all(func(uid):return not str(uid).is_empty())

@@ -33,6 +33,7 @@ func cylinders() -> void:
 	stages._fill(LEG,stages._slots(LEG,["outer_front_stay","inner_front_stay"]))
 	error=stages.turn_front_up(rail)
 	expect(error.is_empty() and opened()=="left_leg: Thigh stays","supplied, the leg front up again, the thigh stays follow with the walkways still LOW: %s %s"%[error,opened()])
+	inner_shell_first()
 
 ## The page the manual has open by itself.
 func opened() -> String:
@@ -54,6 +55,18 @@ func wrong_side_first() -> void:
 	for sid in kept:
 		if sid.get_slice("/",0)=="outer_cylinder":on[sid.replace("outer","inner")]=kept[sid];on[sid]=""
 	asked_for("knee_2")
+	for sid in kept:on[sid]=kept[sid]
+	game.manual_progress.refresh()
+
+## The rig still holds the leg by its hip and foot clamps, as the outer calf shell's page
+## wants, but the inner shell comes first (review 2026-12-25: the manual skipped it). Only
+## the pages before it are filled in, and emptied again before a frame passes.
+func inner_shell_first() -> void:
+	var on: Dictionary=game.model.assemblies[LEG].slots;var kept:=on.duplicate()
+	var pages: Array=game.runtime.definition(LEG).manual;var titles: Array=pages.map(func(page):return page.title)
+	for page in pages.slice(titles.find("Thigh stays"),titles.find("Deliver the Inner calf shell")):
+		for sid in page.slots:on[sid]="supplied"
+	expect(rail.release==5 and rail.headstock==1 and opened()=="left_leg: Deliver the Inner calf shell","the leg still out of its clamps, the inner calf shell follows the calf stays: "+opened())
 	for sid in kept:on[sid]=kept[sid]
 	game.manual_progress.refresh()
 

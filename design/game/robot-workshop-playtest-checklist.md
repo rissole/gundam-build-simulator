@@ -79,7 +79,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Final-gantry milestones and crane feel — 2026-10-31](#final-gantry-milestones-and-crane-feel--2026-10-31): 0 open
 - [Control cues through models — 2026-10-31](#control-cues-through-models--2026-10-31): 2 open
 - [Aim point audit — 2026-10-31](#aim-point-audit--2026-10-31): 6 open
-- [Backpack struts would not extend — 2026-10-31](#backpack-struts-would-not-extend--2026-10-31): 3 open
+- [Backpack struts would not extend — 2026-10-31](#backpack-struts-would-not-extend--2026-10-31): 4 open
 - [Backpack hinge pins obstructed — 2026-10-31](#backpack-hinge-pins-obstructed--2026-10-31): 2 open
 - [Pockets not saved — 2026-10-31](#pockets-not-saved--2026-10-31): 1 open
 - [Held-part destination glow — 2026-10-31](#held-part-destination-glow--2026-10-31): 5 open
@@ -143,6 +143,9 @@ the start, so a cylinder can be built before any of them.
 - [ ] **Load** the same. **Go to** STEP 29 OF 59, "Eye bearings". **Judge:** is it clear that the cylinder has to be tilted half a turn first?
 - [ ] **Load** the same. **Go to** STEP 33 OF 59, "Outer knee cylinder". **Judge:** does carrying it up the walkway's stair and dropping it into the brackets feel good?
 - [ ] **Load** the same. **Go to** STEP 34 OF 59, "Rod seal and gland" of the second cylinder. **Judge:** is building the second one the same way still fun, or too much of the same?
+
+- [x] **Fixed (review):** with the leg still held by its hip and foot clamps, the manual jumped from STEP 52 to 56, past the inner calf shell; and
+  a player who began with the other rod was sent back to the first page after three pages. `manual_order_test` follows the whole manual for both.
 
 New text:
 - Pages: "Rod seal and gland", "Piston rings", "Barrel", "Rod eye", "Valve block", "Check valve", "Position sensor", "Eye bearings", "Lock collar",
@@ -4218,6 +4221,10 @@ The hip slice is built; see [crane hook ride: hip slice](#crane-hook-ride-hip-sl
   both struts, pin them and lock them open.
 - [ ] **Open:** the lower latch controls were not probed (they need the closed
   pose). A general audit of control aim points would catch the next case early.
+- [ ] **Open (`manual_order_test`, 2026-12-25):** "Close and latch the backpack" starts by releasing the strut locks, and
+  the manual then goes back to "Attach the backpack struts" and asks to lock them again, until the backpack is closed and
+  latched. `manual_completion_test` wants that page undone while the struts are open and unlocked, so the rule needs a
+  decision: let the two connected services keep it done (they can only go on once the struts are locked).
 
 ## Backpack hinge pins obstructed — 2026-10-31
 

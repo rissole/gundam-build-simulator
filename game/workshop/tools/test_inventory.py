@@ -155,6 +155,7 @@ ROUTINE = (
     # after it to another part (the long stage fixtures then ran out of time together).
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
     'knee_cylinder_fit_test',  # Both finished knee cylinders carried up the walkways and pinned into the leg by hand; unpinned, they hold the leg still.
+    'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
 )
 
 DIAGNOSTIC = (
@@ -270,6 +271,7 @@ STAGED = {
     'platform_kit_test': 'foot',
     'rig_support_chain_test': 'foot',
     'rig_handle_models_test': 'foot',
+    'manual_order_test': 'foot',
 }
 
 

@@ -19642,27 +19642,7 @@
        "context_padding": 0.08
       }
      ],
-     "step_id": "A21",
-     "starts_after": {
-      "all": [
-       {
-        "owner": "left_leg",
-        "slot": "outer_cylinder/upper_bolt"
-       },
-       {
-        "owner": "left_leg",
-        "slot": "outer_cylinder/lower_bolt"
-       },
-       {
-        "owner": "left_leg",
-        "slot": "inner_cylinder/upper_bolt"
-       },
-       {
-        "owner": "left_leg",
-        "slot": "inner_cylinder/lower_bolt"
-       }
-      ]
-     }
+     "step_id": "A21"
     },
     {
      "title": "Thigh stays",
@@ -20896,27 +20876,7 @@
        "context_padding": 0.08
       }
      ],
-     "step_id": "A24",
-     "starts_after": {
-      "all": [
-       {
-        "owner": "left_leg",
-        "slot": "outer_hatch"
-       },
-       {
-        "owner": "left_leg",
-        "slot": "outer_hatch_pin"
-       },
-       {
-        "owner": "left_leg",
-        "slot": "outer_hatch_pin/washer_1"
-       },
-       {
-        "owner": "left_leg",
-        "slot": "outer_hatch_pin/bolt_1"
-       }
-      ]
-     }
+     "step_id": "A24"
     },
     {
      "title": "Rear thigh stays",

@@ -194,13 +194,19 @@ func refresh() -> void:
 	_status.clear()
 	_evaluation.clear()
 	_order = rows
+	var chapter_id := ""
+	var waiting := false
 	for i in rows.size():
 		var row: Dictionary = rows[i]
+		if str(row.chapter.id) != chapter_id:
+			chapter_id = str(row.chapter.id)
+			waiting = false
 		var evaluation: Dictionary = evaluations[i]
 		var state := "ready"
 		if done[i]:state = "done"
 		elif _locked(row,i,done,finished):state = "locked"
-		elif _started(row,evaluation):state = "in_progress"
+		elif _started(row,evaluation,waiting):state = "in_progress"
+		if state in ["ready","in_progress"]:waiting = true
 		_status[_key(str(row.owner),int(row.page))] = state
 		_evaluation[_key(str(row.owner),int(row.page))] = evaluation
 	_tracked = null
@@ -293,31 +299,30 @@ func _interchangeable_groups() -> Array[Array]:
 			if by_page[group].size() > 1:groups.append([int(str(group).get_slice("#",1)),by_page[group]])
 	return groups
 
+## All pages of a build go together: the player who begins with the other rod stays on it
+## to the end. One with parts in comes before a bare one picked up, whichever was first.
 func _rebind() -> void:
 	_bound.clear()
-	for group in _interchangeable_groups():
-		var page: int = group[0]
+	var groups := _interchangeable_groups()
+	var begun: Dictionary = {}
+	for group in groups:
+		for owner in group[1]:begun[owner] = maxi(begun.get(owner,0),_begun(str(owner),_manual(str(owner))[group[0]]))
+	for owner in begun:
+		if begun[owner] == 0:_claims.erase(owner)
+		elif not _claims.has(owner):_claims.append(owner)
+	for group in groups:
 		var members: Array = group[1]
-		var definition: Dictionary = _manual(str(members[0]))[page]
-		for owner in members:
-			var active := _build_started(str(owner),page,definition)
-			if active and not _claims.has(owner):_claims.append(owner)
-			elif not active:_claims.erase(owner)
 		var order: Array = []
-		for owner in _claims:
-			if members.has(owner):order.append(owner)
-		for owner in members:
-			if not order.has(owner):order.append(owner)
-		for i in members.size():_bound[_key(str(members[i]),page)] = order[i]
+		for stage in [2,1]:order.append_array(_claims.filter(func(owner):return members.has(owner) and begun[owner] == stage))
+		order.append_array(members.filter(func(owner):return begun[owner] == 0))
+		for i in members.size():_bound[_key(str(members[i]),int(group[0]))] = order[i]
 
-func _build_started(owner: String, page: int, definition: Dictionary) -> bool:
+## 2 with a part of this page in, or fitted to its parent; 1 bare, in hand or on a
+## workbench; 0 untouched. The rod itself is in from the start and says nothing.
+func _begun(owner: String, page: Dictionary) -> int:
 	var assembly: Dictionary = game.model.assemblies[owner]
-	if not str(assembly.parent).is_empty():return true
-	if _hung_for(owner,page,definition):return true
-	if bool(Objectives.evaluate(game,owner,definition).get("started",false)):return true
-	for sid in _tracked_slots(definition):
-		if not str(assembly.slots.get(str(sid),"")).is_empty():return true
-	return false
+	if not str(assembly.parent).is_empty() or _tracked_slots(page).any(func(sid):return not str(assembly.slots.get(sid,"")).is_empty()):return 2
+	return 0 if str(assembly.location) == "loose" else 1
 
 func _manual(owner: String) -> Array:
 	if not game.model.assemblies.has(owner):return []
@@ -350,15 +355,22 @@ func _locked(row: Dictionary, index: int, done: Array, finished: Dictionary) -> 
 			if str(filled.get(rid,"")).is_empty():return true
 	return false
 
-## A rig left standing as a page wants starts it, unless the page names what
-## comes first (`starts_after`): then only its own pieces do until that is done.
-func _started(row: Dictionary, evaluation: Dictionary) -> bool:
-	var early: bool = row.definition.has("starts_after") and not Objectives.proves(game,row.definition.starts_after)
-	if bool(evaluation.get("started",false)) and not early:return true
+## A machine standing as a page wants (the leg still held by the hip and foot clamps)
+## starts it only when nothing earlier in its chapter is waiting: machines rest where
+## the last page left them, and the manual would skip ahead. The page's own pieces
+## start it out of order, and so does a crane trip, which names its load.
+func _started(row: Dictionary, evaluation: Dictionary, waiting: bool) -> bool:
+	if bool(evaluation.get("started",false)) and (not waiting or _trip_started(row.definition,evaluation.ticked)):return true
 	if _hung_for(str(row.owner),int(row.page),row.definition):return true
 	var filled: Dictionary = game.model.assemblies[str(row.owner)].slots
 	for sid in _tracked_slots(row.definition):
 		if not str(filled.get(str(sid),"")).is_empty():return true
+	return false
+
+func _trip_started(page: Dictionary, ticked: Array) -> bool:
+	var scope: Dictionary = page.get("machine_scope",{})
+	for i in ticked.size():
+		if ticked[i] and scope.get(str(page.objectives[i].get("machine","")),{}).has("task"):return true
 	return false
 
 ## A build's first page is its preparation; hanging it at a station starts it.

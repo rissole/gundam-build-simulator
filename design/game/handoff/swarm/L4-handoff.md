@@ -14,7 +14,7 @@ Left-leg construction has 59 pages, was 35. 1 to 21 are unchanged; 22 to 32 buil
 - The second cylinder reuses the first one's sources, so `author_visual_models.py` (`TWINS`) draws the model's second cylinder only on the right leg.
 - The rods lie on a solid deck in aisle 1: `part_storage.gd` opens the shelving unit's solid over it (`rests`).
 - Stage runner: `_knee_cylinders()`, after the rear-up trip. A test that supplies the engine cradle must call it too, then fill the hand slots again.
-- **The manual opens a started page before a ready one, and a rig already standing right counts as started.** The leg lies ready from step 21 on, so it skipped the bench pages. Now a page-level `requires_state` locks a page (the two hanging pages, until a finished cylinder is free to hang), and `starts_after` names what comes before a page whose rig may already stand right ("Front calf stays", "Kneecap bracket"). A new page that starts with rig steps needs the same check: `opened()` in the fit test.
+- **The manual opens a started page before a ready one.** A rig standing right starts a page only when no earlier page of its chapter waits (`manual_progress.gd`, `_started`), so pages need no field of their own for it. A page-level `requires_state` locks a page (the two hanging pages, until a finished cylinder is free to hang). `manual_order_test` follows the whole manual from a fresh workshop, always starting with the last of several identical builds, and fails on a skip or a step back.
 - `supplied_progress.gd`: a second copy of a build takes the stock made for it. It used to take the right leg's bolts.
 
 ## Tests
