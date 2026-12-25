@@ -119,10 +119,10 @@ func stock() -> void:
 		var bay: Array = hall.end_bays.filter(func(c):return part.family in c.families)
 		var allowed: Array = ["hip_kit"] if kit.has(part.family) else sections_of(part.family)
 		var section: String = node.get_meta("section")
-		# Compact cabinets keep small hand parts in drawers too; elsewhere a
-		# drawer holds exactly the pocket parts.
+		# Compact cabinets and the hardware bank keep small hand parts in drawers
+		# too; elsewhere a drawer holds exactly the pocket parts.
 		var column: Dictionary = column_of(part.family)
-		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m"]
+		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m"] or part.family in SHARED
 		if bins.has(kind) or game.bins.get(kind)!=node or section not in allowed:errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind+" drawer")
 		if node.get_node("PartID").text!=part.family or node.find_children("*","Label3D",true,false).any(func(l):return l.text.ends_with("available")):errors.append(kind)
