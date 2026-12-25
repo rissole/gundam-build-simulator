@@ -41,8 +41,6 @@ ROUTINE = (
     'leg_armour_input_test',  # One thigh stay by hand and the inner plate by crane, by real input; part-built save.
     'leg_aim_visibility_right_test',  # The same for the right leg on the prepared right foot.
     'hip_cylinder_aim_visibility_test',  # Barrels carried onto the workbenches' long holds by the player; cartridge aims visible and in reach (playtest, 2026-12-22).
-    'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
-    'knee_cylinder_fit_test',  # Both finished knee cylinders carried up the walkways and pinned into the leg by hand; unpinned, they hold the leg still.
     'model_location_writes_test',
     'equipment_motion_test',
     'eye_bearing_access_test',
@@ -151,6 +149,10 @@ ROUTINE = (
     'workshop_smoke_test',
     'workshop_surfaces_test',
     'zone_register_test',
+    # Last: GitHub deals the staged cases out in this order, and one put in the middle moves all those
+    # after it to another part (the long stage fixtures then ran out of time together).
+    'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
+    'knee_cylinder_fit_test',  # Both finished knee cylinders carried up the walkways and pinned into the leg by hand; unpinned, they hold the leg still.
 )
 
 DIAGNOSTIC = (
