@@ -123,6 +123,26 @@ that meets the rack hits the "waiting rack". Not yet reachable: "Put the … on 
 
 Question: aisle 2's front still says "Foot" although the core's door parts stand there too. Is "FA · PC" under it enough?
 
+## The parts trolley — 2026-12-25
+
+Load it at the shelves, push it by a bar at either end (hold E; W and S push, A and D steer, the mouse only looks), and take parts off it at
+the foot, rig or bench. White lamps on the shelves show what the coming pages need. It's never required.
+By script on the real pages, long trips fall from 331 to 42 over the foot, left leg, hip and core. Not proven: a crane setting a load on it,
+the transfer table moving under it, the web build, and how it feels.
+
+All four: **Load** "Left-foot frame" (`./play.command -- --stage=foot`).
+
+- [ ] **Go to** STEP 1 OF 18, "Outer rear rail", as it loads; the trolley stands between the two foot aisles. **Judge:** does pushing it to the
+  foot feel like a cart with weight, or a chore?
+- [ ] **Go to** the same place. **Judge:** do the white lamps tell you what to fetch without the manual?
+- [ ] **Go to** the same step, load the rail and push the trolley to the foot. **Judge:** is it plain that the gold glow on it means "take this one"?
+- [ ] **Go to** the way past the foot cradle to the benches, with the trolley. **Judge:** is the narrow gap annoying? It leaves 10 cm at the
+  foot cradle and 5 cm at the leg rig's plinth.
+
+New text: "Parts trolley" (Place, Push); "Carry the … by hand."; "Put the … on the top deck / lower deck / side rack."; "Take a (long) part off
+the parts trolley first."; "Step back from the parts trolley."; "Pull the parts trolley clear of the … first."; "Move the parts trolley clear.";
+"The parts trolley blocks the foot rig. Move the parts trolley clear."; "Move the parts trolley away from the crane console."
+
 ## The power core's shelves — 2026-12-25
 
 Aisle 2 is open to the back, all 770 pieces of the power core are in stock, and a waiting rack for finished pieces stands between the
