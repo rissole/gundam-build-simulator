@@ -408,7 +408,7 @@ def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: 
                 still.append(job)
                 continue
             finished[job.name] = result
-            print(("PASS " if result["passed"] else "FAIL ") + job.name + " " + "; ".join(result["summaries"]), flush=True)
+            print(("PASS " if result["passed"] else "FAIL ") + f"{job.name} {result['seconds']:.1f}s " + "; ".join(result["summaries"]), flush=True)
             if not result["passed"]:
                 print("  " + result["log"], flush=True)
             publish()
