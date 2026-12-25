@@ -33,62 +33,227 @@ CASTER_X, CASTER_Z, CASTER_Y = .54, (-.31, .11), .25     # each swivel's axis an
 TRAIL, WHEEL_R, WHEEL_W = .035, .07, .045
 
 
+def corners(x, z, a, b, cut):
+    """Plan of a folded or sheared rectangle, half widths a and b."""
+    return [(x+u, z+v) for u, v in ((-a+cut, -b), (a-cut, -b), (a, -b+cut), (a, b-cut),
+                                    (a-cut, b), (-a+cut, b), (-a, b-cut), (-a, -b+cut))]
+
+
+def hat(p, top, bottom, axis, center, start, end):
+    # Return flanges against the underside of the sheet, 3 mm web.
+    h = top-.0045
+    half = [(.014, bottom), (.018, bottom+.004), (.022, h-.003), (.032, h-.003),
+            (.032, h), (.019, h), (.015, bottom+.005), (.013, bottom+.003)]
+    outline = [(center+u, y) for u, y in half] + [(center-u, y) for u, y in reversed(half)]
+    p.prism("deck", outline, axis, start, end)
+
+
+def deck(p, top):
+    # One continuous sheet from the load face, down the welded skirt and
+    # around the inward return to the underside of the load face.
+    profile = [(.003, 0), (0, .003), (0, THICK-.002), (.002, THICK),
+               (.015, THICK), (.015, THICK-.005), (.005, THICK-.005), (.005, .005)]
+    rings = []
+    for inset, drop in profile:
+        rim = corners(0, (FRONT+BACK)/2, X-inset, (FRONT-BACK)/2-inset, .003)
+        rings.append([(x, top-drop, z) for x, z in rim])
+    p.loft(rings, "deck")
+    for z in CASTER_Z:
+        hat(p, top, top-THICK, "x", z, -X+.006, X-.006)
+    if top == LOW:
+        for s in (-1, 1):
+            for x, depth in ((s*CASTER_X, THICK), (s*.18, .075)):
+                hat(p, top, top-depth, "z", x, CASTER_Z[0]+.020, CASTER_Z[1]-.020)
+
+
+def posts(p, sx):
+    x = sx*POST_X
+    for z in POST_Z:
+        p.prism("slate", corners(x, z, .020, .020, .0025), "y", LOW-.006, TOP-THICK+.002)
+        # Foot buried against the underside of the skin. Bolt up into it
+        # from inside the fold, keeping the entire packing face clear.
+        inward = 1 if z == POST_Z[0] else -1
+        p.prism("slate", corners(sx*(X-.038), z+inward*.018, .035, .035, .003),
+                "y", LOW-.011, LOW-.005)
+        for dx, dz in ((.028, .002), (.001, .043)):
+            p.bolt((x-sx*dx, LOW-.011, z+inward*dz), (0, -1, 0), .008, .005)
+        p.prism("slate", [(x+sx*dx, LOW+dy) for dx, dy in
+                          ((.019, 0), (.024, 0), (.019, .005))], "z", z-.017, z+.017)
+    x = sx*BAR_X
+    for z in BAR_POSTS:
+        p.loft([[(u, TOP+y, v) for u, v in corners(x, z, .023-d, .039-d, .004)]
+                for y, d in ((-.001, 0), (.004, 0), (.006, .002))], "slate")
+        for s in (-1, 1):
+            p.bolt((x+sx*.009, TOP+.006, z+s*.027), (0, 1, 0), .0075, .005)
+        p.prism("slate", corners(x, z, .015, .015, .002), "y", TOP+.005, BAR_Y-.012)
+        p.rod("slate", (x, BAR_Y, z-.013), (x, BAR_Y, z+.013), .022, 12)
+
+
+def upright(p, x):
+    lo, hi = RACK_Y
+    # A recessed web backs both rows. Each land connects the two flanges,
+    # leaving a 10 mm square mouth and 9 mm of reveal on either side.
+    p.box("deep_slate", (x, (lo+hi-.003)/2, RACK_Z), (.032, hi-lo-.003, .012))
+    for s in (-1, 1):
+        edge = RACK_Z+s*.020
+        land = RACK_Z+s*.005
+        section = [(x+u, z) for u, z in ((-.023, edge), (.023, edge), (.025, edge-s*.002),
+                                         (.025, land), (-.025, land), (-.025, edge-s*.002))]
+        p.prism("slate", section, "y", lo, hi-.003)
+    for n in range(HOLES+1):
+        y = HOLE_Y+PITCH*n
+        bottom, top = max(lo, y-PITCH+.005), min(hi-.003, y-.005)
+        p.box("slate", (x, (bottom+top)/2, RACK_Z), (.050, top-bottom, .010))
+    p.prism("graphite", corners(x, RACK_Z, .025, .020, .003), "y", hi-.003, hi)
+    for top in (LOW, TOP):
+        y = top-THICK/2
+        p.prism("slate", corners(x, y, .063, .017, .003), "z", FRONT-.003, FRONT+.002)
+        for s in (-1, 1):
+            p.bolt((x+s*.050, y, FRONT+.002), (0, 0, 1), .009, .006)
+
+
 def body():
-    """Everything that never moves. Grey boxes so far."""
+    """Everything that never moves."""
     p = Part()
     for top in (TOP, LOW):
-        p.span("deck", (-X, top-THICK, BACK), (X, top, FRONT))
+        deck(p, top)
     for sx in (-1, 1):
-        for z in POST_Z:
-            p.box("slate", (sx*POST_X, (LOW+TOP-THICK)/2, z), (.04, TOP-THICK-LOW, .04))
-        p.span("slate", (sx*RACK_X-.025, RACK_Y[0], RACK_Z-.02), (sx*RACK_X+.025, RACK_Y[1], RACK_Z+.02))
-        for z in BAR_POSTS:
-            p.box("slate", (sx*BAR_X, (TOP+BAR_Y)/2, z), (.03, BAR_Y-TOP, .03))
+        posts(p, sx)
+        upright(p, sx*RACK_X)
         for z in CASTER_Z:
-            p.box("slate", (sx*CASTER_X, CASTER_Y+.005, z), (.12, .01, .10))
+            x = sx*CASTER_X
+            p.prism("slate", corners(x, z, .061, .054, .007), "y", CASTER_Y, LOW-THICK+.001)
+            for dx in (-.046, .046):
+                for dz in (-.039, .039):
+                    p.bolt((x+dx, CASTER_Y, z+dz), (0, -1, 0), .009, .006)
     return p
+
+
+def pull_pin(p, x, sx):
+    y = HOLE_Y-.20
+    axis = (sx, 0, 0)
+    p.lathe("steel", (x, y, RACK_Z), axis,
+            [(-.035, .0048), (.031, .0048), (.031, .008), (.039, .008)], 8)
+    p.torus("steel", (x+sx*.039, y-.014, RACK_Z), axis, .013, .0024, 12, 4)
+    # Four alternately turned wire links returning to the outer cheek.
+    for i, (u, v, w) in enumerate(((.038, -.039, .230), (.036, -.044, .226),
+                                   (.034, -.042, .220), (.032, -.036, .219))):
+        p.torus("steel", (x+sx*u, v, w), axis if i%2 else (0, 0, 1), .004, .0011, 6, 3)
 
 
 def arms():
     """Two arms, one on each upright; the parts lie on y = 0."""
     p = Part()
     for sx in (-1, 1):
-        p.span("steel", (sx*RACK_X-.025, -ARM[2], ARM[0]), (sx*RACK_X+.025, 0, ARM[1]))
-        for s in (-1, 1):                                    # the fork that takes the upright between its cheeks
-            p.span("steel", (sx*RACK_X+s*.028-.003, -.045, .212), (sx*RACK_X+s*.028+.003, 0, .25))
-        p.rod("steel", (sx*RACK_X-.036, HOLE_Y-.20, RACK_Z), (sx*RACK_X+.036, HOLE_Y-.20, RACK_Z), .005, 8)
+        x = sx*RACK_X
+        root, tip, depth = ARM
+        rings = []
+        for y, inset in ((-.007, 0), (-.002, 0), (0, .002)):
+            r = .031-inset
+            arc = [(x+r*cos(i*pi/6), y, tip-.031+r*sin(i*pi/6)) for i in range(7)]
+            rings.append([(x-r, y, root), (x+r, y, root)] + arc)
+        p.loft(rings, "steel")
+        cheek = [(root, 0), (.218, 0), (.213, -.005), (.213, -.035),
+                 (.222, -.044), (.239, -.044), (root, -depth)]
+        for s in (-1, 1):
+            u = x+s*.028
+            p.loft([[(u+s*d, y+f*(-.020-y), z+f*(RACK_Z-z)) for z, y in cheek]
+                    for d, f in ((-.003, 0), (.0015, 0), (.003, .08))], "steel")
+            u = x+s*.024
+            p.prism("steel", [(root, -.006), (tip-.026, -.006), (tip-.042, -depth),
+                              (root, -depth)], "x", u-.004, u+.004)
+        pull_pin(p, x, sx)
     return p
 
 
 def bar():
     p = Part()
-    p.rod("ochre", (0, 0, BAR_Z[0]-sum(BAR_Z)/2), (0, 0, BAR_Z[1]-sum(BAR_Z)/2), .019, 12)
-    p.span("graphite", (-.019, .010, -.050), (.019, .0205, .050))                  # the lens sits in this
+    half = (BAR_Z[1]-BAR_Z[0])/2
+    p.rod("ochre", (0, 0, -half+.002), (0, 0, half-.002), .019, 12)
+    for s in (-1, 1):
+        axis = (0, 0, s)
+        p.lathe("graphite", (0, 0, 0), axis, [(half-.006, .020), (half, .020)], 10)
+        grip = [(.073, .019), (.077, .022)]
+        for z in (.092, .104, .116):
+            grip.extend([(z-.003, .022), (z, .024), (z+.003, .022)])
+        grip.extend([(.203, .022), (.207, .019)])
+        p.lathe("rubber", (0, 0, 0), axis, grip, 10)
+    # The whole dark seat stays with the handle when the lens is hidden.
+    p.box("graphite", (0, -.00075, 0), (.040, .0425, LAMP[2]+.014), .0025)
     return p
 
 
 def lamp():
     p = Part()
-    p.span("lamp", (-LAMP[0]/2, 0, -LAMP[2]/2), (LAMP[0]/2, LAMP[1], LAMP[2]/2))
+    a, h, b = LAMP[0]/2, LAMP[1]-.002, LAMP[2]/2
+    section = [(-a, 0), (a, 0), (a, h-.006), (a-.002, h-.002), (a-.006, h),
+               (-a+.006, h), (-a+.002, h-.002), (-a, h-.006)]
+    p.prism("lamp", section, "z", -b, b)
+    for i in range(-2, 3):
+        z = i*.015
+        p.prism("lamp", [(z-.002, h-.001), (z, LAMP[1]), (z+.002, h-.001)], "x", -a+.005, a-.005)
     return p
 
 
-def fork():
+def brake(p):
+    # Pivot across the two stampings. The pedal rises behind the tyre.
+    p.rod("steel", (-.042, -.071, -.036), (-.042, -.071, .036), .007, 8)
+    p.prism("ochre", [(-.033, -.066), (-.044, -.062), (-.083, -.081),
+                      (-.115, -.071), (-.117, -.079), (-.083, -.091),
+                      (-.035, -.077)], "z", -.023, .023)
+    for i in range(3):
+        x, y = -.090-.009*i, -.079+.0028*i
+        p.prism("ochre", [(x-.0025, y-.001), (x+.0025, y-.0015), (x, y+.003)], "z", -.020, .020)
+
+
+def fork(has_brake):
     """Round the swivel's axis, the head's top at y 0; the axle TRAIL behind it."""
     p = Part()
     down = WHEEL_R-CASTER_Y
-    p.lathe("steel", (0, -.03, 0), (0, 1, 0), [(0, .035), (.0305, .035)], 16)
-    p.span("deep_slate", (-TRAIL-.03, -.04, -.032), (.03, -.03, .032))
+    p.lathe("steel", (0, 0, 0), (0, -1, 0),
+            [(0, .044), (.008, .044), (.010, .042), (.010, .032),
+             (.016, .032), (.016, .041), (.018, .043), (.025, .043)], 12, False)
+    crown = [(-.052, -.028), (-.042, -.036), (.026, -.036), (.038, -.024),
+             (.042, 0), (.038, .024), (.026, .036), (-.042, .036), (-.052, .028)]
+    p.prism("deep_slate", crown, "y", -.042, -.023)
+    # Broad shoulder under the race, narrowing to the trailing axle.
+    outline = [(-.050, -.035), (.031, -.035), (.031, -.060), (.011, -.089),
+               (-TRAIL+.017, down+.001), (-TRAIL+.012, down-.012),
+               (-TRAIL, down-.017), (-TRAIL-.012, down-.012),
+               (-TRAIL-.017, down), (-.046, -.089), (-.055, -.073)]
     for s in (-1, 1):
-        p.span("deep_slate", (-TRAIL-.02, down-.015, s*.029-.003), (-TRAIL+.02, -.03, s*.029+.003))
-    p.rod("steel", (-TRAIL, down, -.036), (-TRAIL, down, .036), .008, 10)
+        p.loft([[(x+inset*(-.025-x), y+inset*.45*(-.105-y), s*z) for x, y in outline]
+                for z, inset in ((.026, 0), (.033, 0), (.035, .056))], "deep_slate")
+        # The shallow pressed rib runs out just above the axle flat.
+        rib = [(-.033, -.057), (.009, -.057), (.006, -.071),
+               (-.024, down+.026), (-.039, down+.026), (-.041, -.072)]
+        p.loft([[(x+f*(-.024-x), y+f*(-.104-y)*.26, s*z) for x, y in rib]
+                for z, f in ((.034, 0), (.039, .30))], "deep_slate")
+        p.bolt((-TRAIL, down, s*.035), (0, 0, s), .013, .008 if s < 0 else .010)
+    p.rod("steel", (-TRAIL, down, -.036), (-TRAIL, down, .048), .008, 8)
+    if has_brake:
+        brake(p)
     return p
 
 
 def wheel():
     p = Part()
-    p.ring_solid("rubber", (0, 0, -WHEEL_W/2), (0, 0, 1), [(0, WHEEL_R), (WHEEL_W, WHEEL_R)], .05, 24)
-    p.ring_solid("steel", (0, 0, -.018), (0, 0, 1), [(0, .0505), (.036, .0505)], .0075, 24)
+    center, axis = (0, 0, 0), (0, 0, 1)
+    w, r = WHEEL_W/2, WHEEL_R
+    p.ring_solid("rubber", center, axis, [(-w, r-.007), (-w+.004, r-.002),
+                                        (0, r), (w-.004, r-.002), (w, r-.007)], .050, 24)
+    # Roll the exposed inside edges of the rim out into the tyre bead.
+    profile = [(-.015, .052), (.015, .052), (.015, .048),
+               (.012, .045), (-.012, .045), (-.015, .048)]
+    circle = [(cos(i*pi/10), sin(i*pi/10)) for i in range(20)]
+    p.loft([[(radius*u, radius*v, z) for u, v in circle] for z, radius in profile],
+           "steel", closed=True)
+    for i in range(5):
+        with p.frame(kit.rot(axis, i*72)):
+            p.prism("steel", [(-.007, .013), (.007, .013), (.005, .047), (-.005, .047)],
+                    "z", -.006, .006)
+    p.lathe("steel", center, axis, [(-.025, .013), (-.020, .013), (-.014, .017),
+                                    (.014, .017), (.020, .013), (.025, .013)], 10, False)
     return p
 
 
@@ -100,7 +265,7 @@ def trolley():
         obj(f"Bar_{i}", bar(), (sx*BAR_X, BAR_Y, sum(BAR_Z)/2), root)
         obj(f"Lamp_{i}", lamp(), (sx*BAR_X, BAR_Y+.02, sum(BAR_Z)/2), root)
     for i, (sx, z) in enumerate((s, z) for s in (-1, 1) for z in CASTER_Z):
-        swivel = obj(f"Swivel_{i}", fork(), (sx*CASTER_X, CASTER_Y, z), root)
+        swivel = obj(f"Swivel_{i}", fork(i in (0, 3)), (sx*CASTER_X, CASTER_Y, z), root)
         obj(f"Wheel_{i}", wheel(), (-TRAIL, WHEEL_R-CASTER_Y, 0), swivel)
 
 
