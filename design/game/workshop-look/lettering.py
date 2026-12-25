@@ -8,7 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PARTS = HERE.parents[2] / "game/workshop/assets/part-images"
-FONT = {k: str(HERE / "fonts" / (v + ".ttf")) for k, v in dict(stencil="SairaStencilOne-Regular", sign="SairaCondensed-SemiBold",
+FONT = {k: str(HERE.parents[2] / "game/workshop/assets/fonts" / (v + ".ttf")) for k, v in dict(stencil="SairaStencilOne-Regular", sign="SairaCondensed-SemiBold",
         plain="SairaCondensed-Medium", screen="B612-Regular", strong="B612-Bold").items()}
 SLATE, DEEP, INK, CARD, YELLOW, OCHRE, RUBBER = "#58666B", "#39464B", "#1F2A2F", "#EFEBE0", "#F6AD22", "#BB893B", "#31363E"
 cmd = ["magick", "-size", "1600x900", "xc:#C9CBC9"]

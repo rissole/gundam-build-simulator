@@ -1,7 +1,7 @@
 # The workshop's look: paintings, kit and order of replacement
 
 - [cameras.json](cameras.json): fixed viewpoints, hangar metres, eye height 1.65 m, vertical field of view in degrees. Shots of the running game from the same places can stand beside the paintings.
-- [guide.py](guide.py) draws `guides/*.png`, block views of our own hall, from the layout data. [lettering.py](lettering.py) sets the real words in the real [fonts](fonts/) (all SIL OFL 1.1).
+- [guide.py](guide.py) draws `guides/*.png`, block views of our own hall, from the layout data. [lettering.py](lettering.py) sets the real words in the real [fonts](../../../game/workshop/assets/fonts/) (all SIL OFL 1.1).
 - [kit.md](kit.md): every asset, what it replaces, its cost, and the order.
 - `prompts/`: one text per image run. `paintings/`: the results.
 

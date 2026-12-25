@@ -21,7 +21,7 @@ Light, floor, wall colours, fog, colour mapping and shadows belong to packet V4a
 
 | Asset | Size, m | Where and how many | Replaces | Triangles | Made by |
 | --- | --- | --- | --- | --- | --- |
-| Typefaces ([files](fonts/)) | – | Saira Stencil One: stencils. Saira Condensed: plates, signs, cards. B612: screens and manual; it alone has arrows, tick and warning sign | Godot's Open Sans everywhere | – | Files unmodified, with licences |
+| Typefaces ([files](../../../game/workshop/assets/fonts/)) | – | Saira Stencil One: stencils. Saira Condensed: plates, signs, cards. B612: screens and manual; it alone has arrows, tick and warning sign | Godot's Open Sans everywhere | – | Files unmodified, with licences |
 | Screen theme | 4 sizes, 2 weights, near-solid deep slate | HUD, manual, menus | At least 12 sizes, see-through navy, mint | – | Integration |
 | Drawn icons: tick, warning, arrows, chevrons, refresh | – | HUD, manual | Characters from fallback fonts | – | Script |
 | Label card: picture and number, a name on the wide ones | 0.114, 0.20, 0.30 wide | 426 stocked places today, about 1,390 more later | 875 loose labels, 436 picture sprites | 2 | Script: one image sheet an aisle |
