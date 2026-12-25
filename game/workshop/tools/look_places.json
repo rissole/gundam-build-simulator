@@ -97,12 +97,12 @@
   },
   {
    "id": "crane-call",
-   "title": "Crane console from the side",
+   "title": "Crane teleporter from the side, 4.5 m",
    "stage": "foot",
    "look": [
-    6.9,
-    1.55,
-    23.7
+    7.4,
+    0.8,
+    23.6
    ],
    "eye": [
     10.4,
@@ -114,12 +114,12 @@
   },
   {
    "id": "crane-bay",
-   "title": "Crane console from the rigs side",
+   "title": "Crane teleporter and the crane's landing marking",
    "stage": "foot",
    "look": [
     8,
-    0.75,
-    23
+    0.6,
+    22.6
    ],
    "eye": [
     12,
@@ -349,32 +349,47 @@
   },
   {
    "id": "crane-console-2m",
-   "title": "Crane console from 2 m",
+   "title": "Crane teleporter from its open side, 2 m",
    "stage": "foot",
    "feet": [
-    7.8,
+    7.0,
     0,
-    24.9
+    21.55
    ],
    "look": [
-    7.8,
-    1.35,
-    22.8
+    7.45,
+    0.8,
+    23.75
    ]
   },
   {
-   "id": "crane-console-rig-side",
-   "title": "Crane console from the rig side, 2 m",
+   "id": "crane-teleporter-rig-side",
+   "title": "Crane teleporter from the gantry side, 2 m",
    "stage": "foot",
    "feet": [
     8.9,
     0,
-    20.9
+    25.1
    ],
    "look": [
-    7.8,
-    1.35,
-    22.8
+    7.4,
+    0.8,
+    23.6
+   ]
+  },
+  {
+   "id": "crane-teleporter-8m",
+   "title": "Crane teleporter from the hall, 8 m",
+   "stage": "foot",
+   "feet": [
+    9.9,
+    0,
+    16.0
+   ],
+   "look": [
+    7.4,
+    0.9,
+    23.6
    ]
   },
   {
@@ -438,18 +453,53 @@
    ]
   },
   {
-   "id": "crane-console-close",
-   "title": "Crane console from 0.6 m",
+   "id": "crane-teleporter-on-pad",
+   "title": "Down at the teleporter's button, standing on the pad",
    "stage": "foot",
    "feet": [
-    7.8,
-    0,
-    23.55
+    7.4,
+    0.14,
+    23.6
    ],
    "look": [
-    7.8,
-    1.15,
-    22.85
+    7.52,
+    1.18,
+    24.05
+   ]
+  },
+  {
+   "id": "crane-teleporter-refused",
+   "title": "The same with something where the crane would land: the button dark",
+   "stage": "foot",
+   "feet": [
+    7.4,
+    0.14,
+    23.6
+   ],
+   "look": [
+    7.52,
+    1.18,
+    24.05
+   ],
+   "blocked": [
+    9.4,
+    0.6,
+    20.72
+   ]
+  },
+  {
+   "id": "crane-teleporter-cued",
+   "title": "Crane teleporter as the manual's next step, 4 m",
+   "stage": "pelvis",
+   "feet": [
+    9.6,
+    0,
+    20.4
+   ],
+   "look": [
+    7.4,
+    0.8,
+    23.6
    ]
   },
   {
