@@ -1,6 +1,7 @@
 extends Node3D
 ## Robot workshop hangar: blockout, leg cradle, crane structure and source racks.
 ## Positions come from assets/workshop-layout.json, shared with the generators.
+const Lettering = preload("res://scripts/lettering.gd")
 const LAYOUT_PATH = "res://assets/workshop-layout.json"
 static var data: Dictionary = {}
 
@@ -43,9 +44,6 @@ func box(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: Material, 
 	if moving:moving_pieces.append(record)
 	else:static_pieces.append(record)
 	return visual
-
-func sign_at(text: String, at: Vector3, width: float = 3.5, yaw: float = 0.0) -> Label3D:
-	return game.sign_panel(self,text,at,Vector2(width,.55),54,.0025,yaw)
 
 ## Crane places name the supports at one physical location for the console's
 ## pickup and delivery labels.
@@ -100,4 +98,17 @@ func _source_racks() -> void:
 		for tie in spec.get("rack_ties",[]):
 			box(self,"CraneRack_"+task+"_tie",AssemblyRuntime.vec(tie.center),AssemblyRuntime.vec(tie.size),steel)
 			rack_hardware.append(get_child(get_child_count()-1).get_rid())
-		if spec.get("sign",true):sign_at(spec.title.to_upper(),Vector3(frame.origin.x,2.55,frame.origin.z-.55),2.8)
+		if spec.get("sign",true):_rack_plate(spec,frame)
+
+## The part number on the rack's own steel: the upright a player walks up to.
+func _rack_plate(spec: Dictionary, frame: Transform3D) -> void:
+	var tops: Array = spec.rack_contacts.map(func(contact):return frame*AssemblyRuntime.vec(contact))
+	if tops.is_empty():return
+	tops.sort_custom(func(a,b):return a.z>b.z)
+	var post: Vector3 = tops[0]
+	# The number its drawing uses: R-LG-100 is LG-100-R.
+	var source: String = spec.load_uid.get_slice("__",0)
+	var number := source.trim_prefix("R-")
+	var sided := number+("-R" if source.begins_with("R-") else "-L")
+	if game.model.definitions.parts.values().any(func(part):return part.family==sided):number = sided
+	Lettering.plate(self,number,Vector3(post.x,maxf(post.y-.14,post.y*.6),post.z+spec.get("rack_post",.22)/2),Vector2(.19,.075))

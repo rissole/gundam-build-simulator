@@ -13,6 +13,7 @@ const MANUAL_COMMANDS=["insert_pins","close_jaws","lock:yaw","lock:lean"]
 const PIN_NAMES={"yaw":"twist","lean":"tilt"}
 const Look=preload("res://scripts/hip_rig_look.gd")
 const RigTarget=preload("res://scripts/rig_target.gd")
+const Lettering=preload("res://scripts/lettering.gd")
 const Marker=preload("res://scripts/manual_cue_marker.gd")
 ## The waist lock pins are pin-type grab handles on the hip (rig redesign,
 ## hip.md §2): the twist lock's PV-303 plunger drops 0.10 m into its bore, the
@@ -56,7 +57,6 @@ var lock_p={"yaw":1.0,"lean":1.0}
 var kit: RigControls
 var ghost: Node3D
 var buttons: Array[Dictionary]=[]
-var label: Label3D
 ## The rig panel post: out of the hangar (hidden, no collision) until it has
 ## a key to offer (decision B9: INSERT once both legs dock).
 var rig_panel: Node3D
@@ -75,7 +75,7 @@ func setup(workshop: Node3D, geometry: Node3D) -> void:
 	# in the demo moves the rig by hand; advance/return stay for request()).
 	var insert_button=preload("res://scripts/equipment_button.gd").make(game,panel,Vector3(-.10,.90,0),"INSERT",-PI/2)
 	buttons.append(control_entry(insert_button,"template:chest","Cycle contact inserts",.15,{"cycle_templates":true}))
-	label=game.sign_panel(panel,"HEAVY MODULE RIG",Vector3(-.08,1.75,0),Vector2(1.4,.4),28,.0015,-PI/2)
+	Lettering.plate(panel,"HEAVY MODULE RIG",Vector3(-.07,1.17,0),Vector2(.6,.12),Basis(Vector3.UP,-PI/2))
 	kit=RigControls.new();add_child(kit);kit.setup(game,self)
 	for key in locks:
 		var root=Node3D.new();root.name="Waist_"+key+"_lock";game.runtime.node("pelvis").add_child(root);root.position=AssemblyRuntime.vec(spec.locks[key])

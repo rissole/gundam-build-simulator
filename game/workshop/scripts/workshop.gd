@@ -877,7 +877,6 @@ func run_stage(stage: String) -> String:
 func material(color: Color, metal: float = 0.0, emissive: bool = false) -> StandardMaterial3D:return primitives.material(color,metal,emissive)
 func box(parent: Node3D, pos: Vector3, dimensions: Vector3, mat: Material, solid: bool = false) -> MeshInstance3D:return primitives.box(parent,pos,dimensions,mat,solid)
 func sign_text(parent: Node3D, text: String, pos: Vector3, font_size: int = 36, color: Color = Color("d5e2df"), pixel_size: float = 0.008) -> Label3D:return primitives.sign_text(parent,text,pos,font_size,color,pixel_size)
-func sign_panel(parent: Node3D, text: String, pos: Vector3, size: Vector2, font_size: int = 64, pixel_size: float = 0.002, rotation_y: float = 0.0) -> Label3D:return primitives.sign_panel(parent,text,pos,size,font_size,pixel_size,rotation_y)
 func handle_desktop_input(event: InputEvent) -> void:desktop_input.handle(event)
 func _update_crouch(wants_crouch: bool, delta: float) -> void:player_controller.update_crouch(wants_crouch,delta)
 func _update_target() -> void:targeting.update_target()

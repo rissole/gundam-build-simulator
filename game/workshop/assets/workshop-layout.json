@@ -28990,75 +28990,90 @@
       {
         "text": "HEAVY MODULE",
         "position": [
-          -1.35,
-          1.12,
-          6.1
+          -1.87,
+          0,
+          6.38
         ],
-        "width": 1.6
+        "capitals": 0.22,
+        "yaw": 180,
+        "align": "right"
       },
       {
         "text": "LIMB",
         "position": [
-          11.5,
-          1.12,
-          7.8999999999999995
+          10.98,
+          0,
+          8.18
         ],
-        "width": 1.6
+        "capitals": 0.22,
+        "yaw": 180,
+        "align": "right"
       },
       {
         "text": "LEG PARKING",
         "position": [
-          20.9,
-          1.12,
-          8.1
+          20.38,
+          0,
+          8.38
         ],
-        "width": 1.6
+        "capitals": 0.22,
+        "yaw": 180,
+        "align": "right"
       },
       {
         "text": "ARM PARKING",
         "position": [
-          15.7,
-          1.12,
-          -0.7
+          15.92,
+          0,
+          -0.18
         ],
-        "width": 1.2
+        "capitals": 0.22,
+        "yaw": 0,
+        "align": "right"
       },
       {
         "text": "FOOT",
         "position": [
-          8.85,
-          1.12,
-          2.41875
+          9.23,
+          0,
+          7.32
         ],
-        "width": 1.6,
-        "yaw": -90
+        "capitals": 0.22,
+        "yaw": -90,
+        "align": "right"
       },
       {
         "text": "STRUCTURAL STOCK",
         "position": [
-          -10.35,
-          1.12,
-          17.6
+          -2.63,
+          0,
+          23.12
         ],
-        "width": 1.6
+        "capitals": 0.22,
+        "yaw": 0,
+        "align": "right"
       },
       {
         "text": "CHEST",
         "position": [
-          -7,
-          1.7,
-          25.8
+          -5.6,
+          0,
+          27.5
         ],
-        "width": 1.2
+        "capitals": 0.22,
+        "yaw": 90,
+        "align": "center"
       },
       {
         "text": "BACKPACK",
         "position": [
-          -7,
-          1.65,
-          34.3
+          -5.35,
+          0,
+          36.45
         ],
-        "width": 1.6
+        "capitals": 0.22,
+        "yaw": 90,
+        "align": "center"
       }
     ],
     "rope_stations": [

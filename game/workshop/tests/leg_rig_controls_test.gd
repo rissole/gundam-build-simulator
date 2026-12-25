@@ -18,7 +18,6 @@ class Game extends "res://tests/kit/model_workshop.gd":
 	var primitives = preload("res://scripts/primitives.gd").new()
 	func material(color: Color, metal: float = 0.0, _emissive: bool = false) -> Material:return primitives.material(color,metal)
 	func box(parent: Node3D, at: Vector3, size: Vector3, mat: Material, solid: bool = false) -> MeshInstance3D:return primitives.box(parent,at,size,mat,solid)
-	func sign_panel(parent: Node3D, text: String, at: Vector3, size: Vector2, font: int, pixel: float, yaw: float = 0.0) -> Label3D:return primitives.sign_panel(parent,text,at,size,font,pixel,yaw)
 class Holder extends Node3D:
 	var cradle: Node3D
 class Access extends WorkshopEquipment:

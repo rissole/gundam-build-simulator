@@ -9,7 +9,8 @@ static func make(game: Node, parent: Node3D, at: Vector3, caption: String, yaw: 
 	faces.append(key);parent.set_meta("button_faces",faces)
 	var label = Label3D.new();key.add_child(label);label.position.z = .03
 	label.text = caption;label.font_size = 32;label.pixel_size = .0013
-	label.modulate = Color("f2f4ec");label.outline_size = 0
+	label.modulate = Color("f2f4ec");label.font = preload("res://assets/fonts/strong.tres")
+	preload("res://scripts/lettering.gd").dress(label)
 	return key
 
 ## Opt in explicitly. The handler receives (held: bool, delta: float), with true

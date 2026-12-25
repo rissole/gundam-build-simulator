@@ -24,7 +24,6 @@ var _call_remaining = 0.0
 var blocked_reason = ""
 var _buttons: Array[Dictionary] = []
 var _gate_mesh: MeshInstance3D
-var _label: Label3D
 var _hardware: Array[RID] = []
 var layout_options: Dictionary = {}
 var side_gates: Array[CollisionShape3D] = []
@@ -88,13 +87,6 @@ func setup(workshop: Node3D, id: String, origin: Vector3, size: Vector2, levels:
 		_hardware.append(call_post.get_rid())
 		_solid(call_post,Vector3(size.x/2+0.25,0.55,size.y/2+0.3),Vector3(0.08,1.1,0.08),steel)
 		_button(self,Vector3(size.x/2+0.25,1.1,size.y/2+0.3),"ground",yellow)
-	_label = Label3D.new()
-	_label.position = panel_at+Vector3(-.11,.43,0) if side_gates.is_empty() else panel_at+Vector3(0,.43,.1)
-	_label.rotation.y = -PI/2 if side_gates.is_empty() else 0
-	_label.font_size = 24
-	_label.pixel_size = 0.0015
-	_label.outline_size = 0
-	deck.add_child(_label)
 	_pose()
 
 func _make_ground_ramp(size: Vector2, steel: Material) -> void:
@@ -306,9 +298,6 @@ func request(action: String) -> String:
 	return ""
 
 ## The deck panel is a floor indicator only; the outline shows any obstruction.
-func panel_text() -> String:
-	return "%.1f m" % height
-
 func status_text() -> String:
 	if not blocked_reason.is_empty():return "%s LIFT WAITING\n%s" % [lift_name.to_upper(),blocked_reason]
 	return "%s LIFT — %.2f m%s" % [lift_name.to_upper(),height," / moving" if moving else ""]
@@ -324,7 +313,6 @@ func physics(delta: float) -> void:
 		next = destination+(height-destination)*pow(remaining_fraction,3)
 	blocked_reason = _sweep_error(height,_ahead(absf(next-height)))
 	if not blocked_reason.is_empty():
-		_label.text = panel_text()
 		return
 	height = next
 	_call_remaining = maxf(0.0,_call_remaining-delta)
@@ -402,7 +390,6 @@ func _pose() -> void:
 		var open = door_open(door.get_meta("side"))
 		door.disabled = open
 		door.get_meta("visual").visible = not open
-	_label.text = panel_text()
 	var registry = game.get("equipment")
 	if registry != null:registry.carrier_moved(equipment_id)
 

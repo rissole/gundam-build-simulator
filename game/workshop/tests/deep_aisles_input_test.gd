@@ -29,7 +29,7 @@ func walked() -> Array:return TRIPS.keys().filter(func(aisle):return TRIPS[aisle
 
 func hall_checks(hall: Dictionary) -> void:
 	lights(hall)
-	var lettering: Label3D=game.find_children("*","Label3D",true,false).filter(func(l):return l.text.ends_with("PARTS + WORKBENCHES")).front()
+	var lettering: MeshInstance3D=game.find_children("Stencil*","MeshInstance3D",false,false).filter(func(node):return node.mesh.text=="1").front()
 	expect((lettering.global_transform*lettering.get_aabb()).position.y>hall.header[1]+.5,"the hall's wall lettering shows over the aisle signs")
 
 func finish() -> void:

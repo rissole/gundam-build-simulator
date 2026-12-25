@@ -1,6 +1,7 @@
 extends Node3D
 ## Authored equipment frames and actual solids; shared by the live workshop and
 ## its mechanical harness. No inferred geometry or runtime coordinate overrides.
+const Lettering = preload("res://scripts/lettering.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 var game: Node3D
 var spec: Dictionary
@@ -31,12 +32,9 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 			shape.shape = box;body.add_child(shape);piece.body = body;piece.shape = shape
 		pieces[entry.id] = piece
 	_index_pieces()
+	# A bay's name is painted on its floor, read from the walkway beside it.
 	for entry in spec.signs:
-		var at = AssemblyRuntime.vec(entry.position)
-		var width: float = minf(entry.width,2.4)
-		# A sign faces +Z unless the layout turns it (`yaw`, degrees about Y).
-		game.sign_panel(self,entry.text.split(" / ")[0],at,Vector2(width,.24),40,.0018,deg_to_rad(float(entry.get("yaw",0.0))))
-		game.box(self,at-Vector3(0,at.y/2+.06,0),Vector3(.035,maxf(.1,at.y-.12),.035),materials.dark)
+		Lettering.stencil(self,entry.text,AssemblyRuntime.vec(entry.position),entry.capitals,Lettering.ON_PALE,Lettering.on_floor(entry.yaw),{"left":0,"center":1,"right":2}[entry.align]).name = "BayName"
 	for id in spec.groups:
 		if not spec.groups[id].get("enabled",true):enable_group(id,false)
 	publish()

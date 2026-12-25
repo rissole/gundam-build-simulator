@@ -55,7 +55,6 @@ var cables: Dictionary = {}
 var markers: Dictionary = {}
 var mast_cable: MeshInstance3D
 var console_node: MeshInstance3D
-var physical_status: Label3D
 ## The rider platform on the hook; it drives the beam on ridden routes.
 var ride: Node3D
 
@@ -167,9 +166,6 @@ func _make_console(at: Vector3) -> void:
 	game.box(self,at+Vector3(0,.06,0),Vector3(.65,.12,.65),dark,true)
 	console_node = game.box(self,at+Vector3(0,1.15,-.08),Vector3(.48,.40,.12),yellow)
 	console_node.name = "CentralCraneConsole"
-	game.sign_panel(self,"SERVICE CRANE",at+Vector3(0,1.65,.03),Vector2(.84,.28),32,.0018)
-	physical_status = game.sign_panel(self,"",at+Vector3(0,2.24,.03),Vector2(1.4,.4),28,.0015)
-	physical_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART;physical_status.width = 850
 
 ## The task's receiver, which takes the load at its own connection.
 func _guide() -> CraneParticipant:
@@ -1028,7 +1024,6 @@ func _refresh() -> void:
 	if layout!=null:layout.set_crane_anchor(Vector3(eye.x,overhead,eye.z))
 	_line(mast_cable,eye,Vector3(eye.x,overhead,eye.z),1)
 	# The crane sign is a station readout.
-	if is_instance_valid(physical_status):physical_status.text = status_text().get_slice("\n",0)
 	var adapter := _adapter()
 	if adapter!=null:adapter.refresh_rig()
 	if _guide()!=null:_guide().rig_changed()

@@ -9,6 +9,7 @@ extends "res://scripts/equipment.gd"
 ## A front counts as open from the moment its leaves start to open, and as closed
 ## from the moment they start to close (user decision, 2026-12-19): the manual
 ## ticks, and machines may cross the swinging leaves, as the motion starts.
+const Lettering=preload("res://scripts/lettering.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 ## One control station per level (models/gantry-button): a mushroom button and a
 ## mimic display whose leaves show the front in plan view, across when closed
@@ -67,8 +68,7 @@ func _make_upper_controls() -> void:
 		# The enclosure stands on the rail top; the display head swivels on it.
 		for member in [[Transform3D(Basis(),Vector3(0,1.26,-.04)),Vector3(.34,.32,.20)],[display.transform*Transform3D(Basis(),Vector3(0,.087,-.005)),Vector3(.31,.18,.08)]]:
 			var shape=CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=member[1];shape.transform=member[0];bank.add_child(shape)
-		var label=Label3D.new();bank.add_child(label);label.position=Vector3(0,1.1675,.0605)
-		label.text=row[1];label.font_size=32;label.pixel_size=.0008;label.outline_size=0;label.modulate=Color("c8cec4")
+		Lettering.words(bank,row[1],Vector3(0,1.1675,.0605),.0185)
 		var button: MeshInstance3D=model.get_node("Button")
 		button.set_meta("control_bank",bank)
 		bank.set_meta("button_faces",[button,display.get_node("Housing")])

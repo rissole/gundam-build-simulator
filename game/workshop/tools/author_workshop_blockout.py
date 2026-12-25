@@ -838,15 +838,14 @@ def contract():
                 box(f"{key}_mark_{ix}_{iz}_z",[x,.006,z+dz*.385],[.035,.012,.70],"yellow",solid=False)
         if key == "stock":continue
         bay_sign={"bulky":"HEAVY MODULE"}.get(key,key.replace("_"," ").upper())
-        sign=dict(text=bay_sign,position=[x0+.9,1.12,z0+.1],width=1.6)
-        if key == "arm_parking":
-            # On the open strip east of the cassette, facing the staging walkway.
-            sign.update(position=[r(ARM_PARKING_X+1.6),1.12,r(z1-.9)],width=1.2)
-        if key == "foot":
-            # The cradle rack fills the bay's north-west corner, so the sign
-            # stands just off the rack's west face, facing west (yaw degrees).
-            lo,hi=fs.bounds_local(CRADLE)
-            sign.update(position=[r(CRADLE_PAD[0]+lo[0]-.045),1.12,r(CRADLE_PAD[1]+(lo[2]+hi[2])/2)],yaw=-90)
+        # Painted inside the border at the corner nearest its walkway, read by
+        # someone facing `yaw` (degrees about Y; 0 faces -Z). `position` is the
+        # end of the word that `align` names.
+        inset=.38
+        sign=dict(text=bay_sign,position=[r(x0+inset),0,r(z0+inset)],capitals=.22,yaw=180,align="right")
+        if key in ("arm_parking","structural_stock"):sign.update(position=[r(x1-inset),0,r(z1-inset)],yaw=0)
+        # The cradle rack fills the Foot Bay's north-west corner.
+        if key == "foot":sign.update(position=[r(x0+inset),0,r(z1-inset)],yaw=-90)
         data["signs"].append(sign)
     for x in data["crane"]["runways"]:
         for z in data["crane"]["columns"]:
@@ -939,7 +938,7 @@ def contract():
         for z in [-.45,.45]:
             box(f"chest_store_pad_{x}_{z}",[r(cx+x),.80,r(cz+z)],[.24,.1,.24],"yellow")
             box(f"chest_store_leg_{x}_{z}",[r(cx+x),.375,r(cz+z)],[.18,.75,.18],"dark")
-    data["signs"].append(dict(text="CHEST",position=[cx,1.7,r(cz-1.7)],width=1.2))
+    data["signs"].append(dict(text="CHEST",position=[r(cx+1.4),0,cz],capitals=.22,yaw=90,align="center"))
 
     # The core's waiting rack: two bays of open decks, a pad under each place.
     rack, (depth, tall, long) = data["core_rack"], data["core_rack"]["size"]
@@ -992,7 +991,7 @@ def contract():
                     box(key+"_back",[.24 if x>0 else -.24,-.36,0],[.10,.72,.10],parent=key)
     for z in [.50,2.40]:box(f"bulky_backpack_crossbeam_{z}",[0,.64,z],[2.46,.12,.16],parent="bulky_insert_backpack")
     for x in [-.65,.65]:box(f"bulky_backpack_spine_{x}",[x,.64,1.45],[.14,.12,2.06],parent="bulky_insert_backpack")
-    data["signs"].append(dict(text="BACKPACK",position=[STORAGE["backpack"][0],1.65,r(STORAGE["backpack"][1]-.7)],width=1.6))
+    data["signs"].append(dict(text="BACKPACK",position=[r(STORAGE["backpack"][0]+1.65),0,r(STORAGE["backpack"][1]+1.45)],capitals=.22,yaw=90,align="center"))
 
     # Passive arm parking and the single removable cassette start together.
     group("arm_cassette",at=[ARM_PARKING_X,0,ARM_PARKING_Z])
@@ -1816,11 +1815,6 @@ def foot_bay_audit(layout, data):
     portal=[[LIMB_X+leg["legs"][0],leg["z"][0]],[LIMB_X+leg["legs"][1],leg["z"][1]]]
     lane=LIMB_X+max(layout["foot_carrier"]["bogie"][0]/2,data["rail"]["pallet"]["lugs"]["x"][1])
     assert gap(post,portal)<.05 and post[0][0]>=lane+.2, ("foot rig post", post, portal, lane)
-    # Sign plates have no collision, so a walk must not cross one either.
-    for sign in data["signs"]:
-        (x,_,z),half=sign["position"],min(sign["width"],2.4)/2
-        plate=[[x-.015,z-half],[x+.015,z+half]] if sign.get("yaw",0) in (90,-90) else [[x-half,z-.015],[x+half,z+.015]]
-        assert gap(plate,post)>=WALKWAY, ("sign across the foot rig post's walk", sign["text"], plate)
     ride=layout["crane"]["ride"]["routes"]["foot_cradle"]
     assert ride["side"]==[-1,0,0]
     # The deck rests above the floor (crane_ride.DECK_REST) with the magnets on.
@@ -2304,14 +2298,14 @@ def module_store_rides(rides):
 
 
 def shell_audit(data):
-    """Every bay floor inside the hangar interior, every sign 0.1 m or more off a wall."""
+    """Every bay floor inside the hangar interior, every painted name on it."""
     x0,x1,z0,z1=zones.INTERIOR
     for key,bay in data["bays"].items():
         b=bay["bounds"]
         assert b[0]>=x0-1e-6 and b[1]<=x1+1e-6 and b[2]>=z0-1e-6 and b[3]<=z1+1e-6, ("bay outside the hangar", key, b)
     for sign in data["signs"]:
         x,_,z=sign["position"]
-        assert x0+.1-1e-6<=x<=x1-.1+1e-6 and z0+.1-1e-6<=z<=z1-.1+1e-6, ("sign in a wall", sign["text"], sign["position"])
+        assert x0+.1-1e-6<=x<=x1-.1+1e-6 and z0+.1-1e-6<=z<=z1-.1+1e-6, ("name painted under a wall", sign["text"], sign["position"])
 
 
 if __name__=="__main__":

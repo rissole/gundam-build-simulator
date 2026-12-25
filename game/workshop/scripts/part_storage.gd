@@ -1,6 +1,7 @@
 extends Node3D
 ## One bin per family, including empty locations after a save or stage load.
 ## Catalogue images are baked from source meshes, shared with the hotbar.
+const Lettering = preload("res://scripts/lettering.gd")
 const INK = Color("172c35")
 const YAW = {"east":PI/2, "west":-PI/2, "south":0.0, "north":PI}
 ## Compact cabinet drawer centres (the foot kit's cabinets in the hall).
@@ -132,12 +133,23 @@ func _aisle(section: Dictionary) -> void:
 	game.box(self,Vector3(section.cx,.004,(section.z0+section.z1)/2),Vector3(hall.strip_width,.008,section.z1-section.z0),accent)
 	# The new half of an aisle nothing is planned for yet has no name.
 	if section.title==null:return
-	for x in [] if section.has("sign_z") else [section.x0-.04,section.x1+.04]:
-		game.box(self,Vector3(x,(bottom+hall.height)/2,z),Vector3(.06,bottom-hall.height,.06),dark)
-	game.box(self,Vector3(section.cx,(top+bottom)/2,z),Vector3(section.width+.16,top-bottom,.08),accent,true)
-	var title := "%d  %s" % [section.n,section.title.to_upper()]
-	game.sign_text(self,title,Vector3(section.cx,bottom+.33,face_z+.003),70,INK,.0031)
-	game.sign_text(self,section.codes,Vector3(section.cx,bottom+.115,face_z+.003),42,INK,.0028)
+	var middle := (top+bottom)/2
+	var hung: bool = section.has("sign_z")
+	# An enamel sign on two rails, between posts or on the opening's own wall.
+	var span: float = 1.7 if hung else section.width+.16
+	for y in [bottom+.04,top-.04]:game.box(self,Vector3(section.cx,y,z),Vector3(span,.07,.06),dark)
+	for x in [] if hung else [section.x0-.05,section.x1+.05]:
+		game.box(self,Vector3(x,(top+hall.height)/2,z),Vector3(.07,top-hall.height,.07),dark)
+	var solid := StaticBody3D.new()
+	solid.name = "AisleSign"
+	solid.collision_layer = PhysicsLayers.WORLD
+	add_child(solid,true)
+	_collision(solid,Vector3(section.cx,middle,z),Vector3(section.width+.16,top-bottom,.08))
+	var sign := Lettering.enamel(self,Vector3(section.cx,middle,z+.03),Vector2(1.6,.45))
+	Lettering.words(sign,str(int(section.n)),Vector3(-.60,0,Lettering.ENAMEL),.27)
+	var title: String = section.title.to_upper()
+	Lettering.words(sign,title,Vector3(.13,.068,Lettering.ENAMEL),Lettering.fitted(title,Lettering.SIGN,.15,1.13))
+	Lettering.words(sign,section.codes,Vector3(.13,-.118,Lettering.ENAMEL),.075,Lettering.CREAM,Lettering.PLAIN)
 
 func _column(column: Dictionary, parent: Node3D = self) -> void:
 	var frame := Node3D.new()
@@ -284,8 +296,8 @@ func _hardware_bank(bank: Dictionary) -> void:
 	for side in [-1,1]:game.box(frame,Vector3(side*(width-.018)/2,(low+hall.height)/2,middle),Vector3(.018,hall.height-low,depth),steel)
 	game.box(frame,Vector3(0,low/2,middle),Vector3(width,low,depth),steel)
 	game.box(frame,Vector3(0,hall.height-.025,middle),Vector3(width,.05,depth),steel)
-	game.box(frame,Vector3(0,(bank.header+hall.height-.05)/2,middle),Vector3(width-.036,hall.height-.05-bank.header,depth),colours.fasteners)
-	game.sign_text(frame,"FASTENERS",Vector3(0,(bank.header+hall.height-.05)/2,.273),44,INK,.003)
+	game.box(frame,Vector3(0,(bank.header+hall.height-.05)/2,middle),Vector3(width-.036,hall.height-.05-bank.header,depth),steel)
+	Lettering.words(Lettering.enamel(frame,Vector3(0,(bank.header+hall.height-.05)/2,.27),Vector2(1.0,.2)),"FASTENERS",Vector3(0,0,Lettering.ENAMEL),.09)
 	var body := StaticBody3D.new()
 	body.name = "HardwareBankBody"
 	body.collision_layer = PhysicsLayers.WORLD

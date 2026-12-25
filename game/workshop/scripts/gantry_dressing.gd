@@ -3,6 +3,7 @@ extends RefCounted
 ## Every mesh is built from its EXISTING visual bounds, not a new layout.
 ## Existing MeshInstance nodes, parents, visual offsets, visibility, colliders,
 ## supports and controller references survive. No process loop or new lights.
+const Lettering = preload("res://scripts/lettering.gd")
 const Geometry = preload("res://scripts/gantry_mesh.gd")
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
 const FINISH = preload("res://scripts/gantry_finish.gdshader")
@@ -11,7 +12,7 @@ const PREFIXES = ["gantry_","outer_left_","outer_right_","outer_inner_","wing_",
 	"rear_inner_","hip_link_","rope_","lift_left_","lift_right_"]
 var records: Array[Dictionary] = []
 var additions: Array[MeshInstance3D] = []
-var labels: Array[Label3D] = []
+var labels: Array[MeshInstance3D] = []
 var materials: Dictionary = {}
 var meshes: Dictionary = {}
 
@@ -127,21 +128,16 @@ func _lift(lift: Node3D) -> void:
 		_replace(visual,String(lift.name)+"/"+String(node.get_path()),role)
 
 func _stencils(blockout: Node3D) -> void:
-	for side in ["8.8","17.2"]:
-		var column: MeshInstance3D=blockout.pieces["gantry_column_"+side].visual
-		_label(column,"02\nGANTRY",Vector3(0,2.42-column.position.y,-column.mesh.get_aabb().size.z/2-.001),.0019)
 	var crosshead: MeshInstance3D=blockout.pieces.gantry_crosshead.visual
-	_label(crosshead,"02  /  FINAL ASSEMBLY",Vector3(0,0,-crosshead.mesh.get_aabb().size.z/2-.001),.0038)
+	_label(crosshead,"FINAL ASSEMBLY",Vector3(0,0,-crosshead.mesh.get_aabb().size.z/2),.17)
 	for side in ["left","right"]:
 		for pair in [["8.4","HIP"],["20.6","ROPE ACCESS"]]:
 			var id = ("outer_" if pair[0]=="8.4" else "wing_hinge_")+side+"_"+pair[0]+"_floor"
 			var deck: MeshInstance3D=blockout.pieces[id].visual
 			var half = deck.mesh.get_aabb().size/2
-			_label(deck,pair[0]+" m  /  "+pair[1],Vector3(0,0,-half.z-.001),.0011)
+			_label(deck,pair[0]+" m   "+pair[1],Vector3(0,0,-half.z),.06)
 
-func _label(parent: MeshInstance3D, text: String, at: Vector3, pixel: float) -> void:
-	var label = Label3D.new();label.name="GantryStencil";label.text=text
-	label.font_size=64;label.pixel_size=pixel;label.modulate=Color("c8cec4")
-	label.outline_size=0;label.shaded=true;label.double_sided=false
-	label.position=at;label.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(label);labels.append(label)
+func _label(parent: MeshInstance3D, text: String, at: Vector3, cap: float) -> void:
+	var paint := Lettering.stencil(parent,text,at,cap,Lettering.ON_STEEL,Basis(Vector3.UP,PI))
+	paint.name = "GantryStencil"
+	labels.append(paint)

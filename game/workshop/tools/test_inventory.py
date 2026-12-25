@@ -47,6 +47,7 @@ ROUTINE = (
     'equipment_motion_test',
     'eye_bearing_access_test',
     'gantry_dressing_test',
+    'lettering_test',  # Every word in the world is on a thing, lit, in the workshop's typefaces and inside its plate.
     'gantry_fronts_test',
     'gantry_grip_test',
     'gantry_layout_test',

@@ -59,13 +59,11 @@ func build() -> void:
 
 func _hangar_wayfinding() -> void:
 	# Wall-mounted zone lettering establishes scale and orientation without
-	# another layer of objects in the working aisles. Both sit above the cable
-	# tray: the north one beside the hangar door, the south one clear of the
-	# parts hall's aisle signs.
-	var ink = Color("b9c5c7")
-	game.sign_text(game,"01   /   PARTS + WORKBENCHES",Vector3(-3,6.0,-8.82),72,ink,.006)
-	var rear = game.sign_text(game,"02   /   FINAL ASSEMBLY",Vector3(-5.8,6.0,38.82),90,ink,.006)
-	rear.rotation.y = PI
+	# another layer of objects in the working aisles: a number a wall, sprayed on
+	# the cladding above the cable tray, clear of the aisle signs and the door.
+	const Lettering = preload("res://scripts/lettering.gd")
+	Lettering.stencil(game,"1",Vector3(-3,8.2,-8.85),2.0,Lettering.ON_PALE)
+	Lettering.stencil(game,"2",Vector3(-5.8,8.2,38.85),2.0,Lettering.ON_PALE,Basis(Vector3.UP,PI))
 
 const BENCH = preload("res://assets/fabrication-bench.glb")
 const VisualModels = preload("res://scripts/visual_models.gd")

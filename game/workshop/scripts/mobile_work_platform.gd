@@ -95,7 +95,7 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	_solid(base,Vector3(.69,.49,1.05),Vector3(.10,.80,.12))
 	call_button = preload("res://scripts/equipment_button.gd").make(game,base,Vector3(.78,.87,1.05),"CALL ↓",PI/2)
 	drive_controls = preload("res://scripts/platform_drive_controls.gd").new();add_child(drive_controls);drive_controls.setup(self)
-	_make_parking_mark(game.material(Color("e8b46b"),.3))
+	_make_parking_mark()
 	_pose()
 
 func _solid(parent: CollisionObject3D, at: Vector3, size: Vector3) -> CollisionShape3D:
@@ -113,14 +113,11 @@ func _convex(parent: CollisionObject3D, points: PackedVector3Array) -> void:
 	collision.shape = shape
 	parent.add_child(collision)
 
-func _make_parking_mark(material: Material) -> void:
-	var mark = Node3D.new();mark.name = "PlatformParking";add_child(mark);mark.top_level = true;mark.global_position = position
-	var half = Vector2(spec.size[0]/2+.25,spec.size[1]/2+.25)
-	for x in [-half.x,half.x]:game.box(mark,Vector3(x,.006,0),Vector3(.035,.008,half.y*2),material)
-	# End cross stripes at the side stripes: corners share edges, not faces.
-	for z in [-half.y,half.y]:game.box(mark,Vector3(0,.006,z),Vector3(half.x*2-.035,.008,.035),material)
-	var title = game.sign_panel(mark,"FRONT ↑",Vector3(0,.018,-half.y-.2),Vector2(1,.24),40,.002);title.get_parent().rotation.x = -PI/2
-	title = game.sign_panel(mark,"PLATFORM PARKING",Vector3(0,.018,half.y+.2),Vector2(2.4,.3),40,.002);title.get_parent().rotation.x = -PI/2
+func _make_parking_mark() -> void:
+	var mark = MeshInstance3D.new();mark.name = "PlatformParking";add_child(mark);mark.top_level = true;mark.global_position = position
+	mark.mesh = preload("res://scripts/floor_paint.gd").parking(Vector2(spec.size[0]/2+.25,spec.size[1]/2+.25))
+	mark.material_override = preload("res://scripts/rig_kit.gd").material()
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = [control_entry(operate_button,"operate","Stop operating" if drive_controls.is_open else "Operate",.18,{"point":operate_button.global_position,"allowed":[deck],"success_toast":false})]
