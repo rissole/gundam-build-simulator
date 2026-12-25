@@ -4,8 +4,8 @@ Eight GLBs in `models/power-core/output/`, checked by `models/power-core/src/acc
 
 | File | Holds | Pieces, triangles | Placed |
 | --- | --- | --- | --- |
-| `06-shell.glb` | Rails, skins, rims, cradles, ribs: `PC-100`, `PC-110_1` near and `_2` far, `PC-112` lid, cover rubbers `PC-115` | 105, 124,000 | Once |
-| `06b-nose-catches.glb` | Nose, plug and fork (`PC-100`), keepers (`PC-110_1`, `_2`), catches (`PC-112`, `PC-112.hook_1`, `_2`), cover (`PC-115`), the contact's nuts and springs (`PC-170`) | 51, 125,000 | Once. Same keys as the shell and ring: join by key, not by file |
+| `06-shell.glb` | Rails, skins, rims, cradles, ribs: `PC-100`, `PC-110_1` near and `_2` far, `PC-112` lid, cover rubbers `PC-115` | 105, 105,000 | Once |
+| `06b-nose-catches.glb` | Nose, plug and fork (`PC-100`), keepers (`PC-110_1`, `_2`), catches (`PC-112`, `PC-112.hook_1`, `_2`), cover (`PC-115`), the contact's nuts and springs (`PC-170`) | 51, 65,000 | Once. Same keys as the shell and ring: join by key, not by file |
 | `07-ring.glb` | Quarters `PC-120_1` near, `_2` top, `_3` far (hinge), `_4` bottom; their bolts `PC-120.bolt_1` to `_4`; contact `PC-170`, `PC-170.pin`; pads `PC-160_1` near, `_2` far | 45, 45,000 | Once |
 | `01-door.glb`, `03-latch.glb` | Door; lever, disc, eight latches: all `PC-150 …` | 75, 65,000; 64, 84,000 | Once, together |
 | `heart.glb`, `heart-works.glb` | Case; what stands inside the glass: all `PC-140` | 27, 35,000; 40, 50,000 | Once, together |
