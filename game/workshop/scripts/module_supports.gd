@@ -183,7 +183,10 @@ func manual_control_actions(objective: Dictionary) -> Array:
 	elif command.begins_with("lock:") and locks.has(command.get_slice(":",1)) and not locks[command.get_slice(":",1)]:
 		# One waist lock's own row (the yaw lock, the lean cradle): its pin.
 		result.append(command)
-	# The INSERT key gets no cue.
+	elif command.begins_with("template:"):
+		# INSERT, whatever set it offers next on the way to this one.
+		for entry in controls():
+			if entry.get("cycle_templates",false):result.append(entry.action)
 	return result
 
 ## Slot state gates: what each control leaves in manual_state().

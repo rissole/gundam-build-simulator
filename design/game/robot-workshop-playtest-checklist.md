@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Power core on its rig — 2026-12-25](#power-core-on-its-rig--2026-12-25): 4 open (lid clamps with a grip and two buttons, the crane's yoke, INSERT now glows; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 9 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Service block and manifolds — 2026-12-25](#service-block-and-manifolds--2026-12-25): 4 open (block, loop and both manifolds bolted on by hand; two more walkway rides; new text)
@@ -103,6 +104,29 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## Power core on its rig — 2026-12-25
+
+The core's inserts now bring two lid clamps to the heavy module rig. Up and Down
+raise and press them; you swing them over the core and aside by the grip on the
+bar that joins them, walking it round. They come raised and aside, and no manual
+step needs them until the core's lid is built by hand. The crane lifts the core's
+rear with a yoke that slides into the rear ring from behind. INSERT glows on the
+pages that ask for it. Old saves don't load.
+
+All items: **Load** "Core delivery" (`./play.command -- --stage=core`).
+
+- [ ] **Go to** Core delivery, STEP 1 OF 3, "Bring the core to the heavy module rig"; press INSERT, then go round to the two buttons by the rig. Hold E on the grip and walk it over the rig and back. **Judge:** does the bar feel like something heavy you haul round?
+- [ ] **Go to** the same place, with the clamps over the rig; press Down, then Up. **Judge:** is the press worth watching from there?
+- [ ] **Go to** the same place, right after pressing INSERT. **Judge:** can you find the grip and the two buttons without being told?
+- [ ] **Go to** Core delivery, STEP 2 OF 3, "Deliver and guide the core"; watch the rear of the core as the crane takes hold. **Judge:** does the yoke read as hooking the ring?
+
+New text, to object to in play:
+
+- Control name "Lid clamps"; verbs "Swing", "Raise", "Press down", "Stop".
+- "Press Up to raise the clamps first.", "Swing the clamps over the lid first.", "Swing the clamps aside first.", "Raise the crane off the power core first."
+- "Step back from the clamps.", "Move the mobile platform away from the clamps.", "Clear the parts away from the clamps.", "Stay by the clamps while they move.", "Press Up to raise the clamps.", "Swing the clamps with their bar."
+- At INSERT and the crane: "Bolt the chest to the waist first.", "Crane the power core into the chest first.", "Fasten the power core's four bolts first.", "Connect the power core first.", "Finish the power core first."
 
 ## Power core coils — 2026-12-25
 

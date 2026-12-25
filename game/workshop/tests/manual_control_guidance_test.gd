@@ -87,7 +87,7 @@ func mappings(node: Node3D) -> void:
 	supports.moving=false;supports.jaws[2]=1.0
 	expect(selected(supports,"insert_pins")==["lock:lean"],"Grouped waist pins exclude the inserted pin")
 	supports.entries.back()["cycle_templates"]=true
-	expect(selected(supports,"template:head").is_empty() and selected(supports,"advance").is_empty(),"Heavy module rig panel buttons have no cue")
+	expect(selected(supports,"template:head")==["template:core"] and selected(supports,"advance").is_empty(),"INSERT is cued for any inserts, whichever it offers next")
 	var core=Core.new();game.add_child(core)
 	for action in ["bolt:0","bolt:1","bolt:2","bolt:3","advance","connection"]:core.entries.append(entry(core,action,node))
 	core.bolts.assign([true,false,true,false])

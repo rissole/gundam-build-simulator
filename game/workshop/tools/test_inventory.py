@@ -67,6 +67,7 @@ ROUTINE = (
     'rack_lead_input_test',  # The same for the leads and earth cap.
     'core_clamps_input_test',  # The core's lid clamps by real input: INSERT, the grip, Down and Up, every refusal, and what the backpack and the crane wait for.
     'core_crane_ends_test',  # The crane's bridge and yoke on the core: on from behind the flange, clear in its notches, over the rig and into the chest.
+    'core_pages_lit_test',  # The core's delivery pages ridden end to end: every objective has a control or target lit on every frame.
     'core_storage_test',  # The power core's shelves and waiting rack: every part taken by real input, each finished piece on and off its place (W3b).
     'hip_build_content_test',
     'hip_build_drive_test',
@@ -233,6 +234,7 @@ DIAGNOSTIC = (
 # it (tests/kit/stage_fixtures.gd, made once per run) instead of each staging
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
+    'core_pages_lit_test': 'core',
     'core_crane_ends_test': 'core',
     'core_clamps_input_test': 'core',
     'core_build_content_test': 'core_coils',

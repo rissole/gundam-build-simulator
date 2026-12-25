@@ -232,6 +232,11 @@ func controls() -> Array[Dictionary]:
 		if not entry.is_empty():result.append(entry)
 	return result
 
+## The control a refusal names glows while it is fresh.
+func refusal_controls(reason: String) -> Array[Dictionary]:
+	var named: Dictionary = {RAISE_FIRST:"kit:up",OVER_FIRST:"kit:bar",ASIDE_FIRST:"kit:bar"}
+	return controls().filter(func(entry):return named.has(reason) and entry.action == named[reason])
+
 func action_error(action: String) -> String:
 	if game.paused:return "Resume before working the clamps."
 	if not action.begins_with("kit:") or not NAMES.has(action.trim_prefix("kit:")):return "Unknown clamp control."
