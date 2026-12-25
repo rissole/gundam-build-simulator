@@ -50,7 +50,7 @@ It also writes `output/manifest.csv`, with sizes, triangles, materials and every
 
   | Material | Colour | Finish role |
   |---|---|---|
-  | `slate` | #58666B | frame |
+  | `slate` | #58666B (the game paints it #5D6A78, `ROLES.frame`) | frame |
   | `deep_slate` | #39464B | foundation |
   | `deck` | #465359 | deck |
   | `yellow` | #F6AD22 | moving; also stair and deck nosings |

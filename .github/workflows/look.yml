@@ -21,6 +21,13 @@ on:
         description: Also draw six places on a Mac's Metal, to check the software renderer
         type: boolean
         default: false
+      mac_places:
+        description: Place ids to draw on the Mac alone, for stages too heavy for the software renderer (core_coils)
+        default: ''
+      browser:
+        description: Draw with the browser build's renderer (Compatibility) instead
+        type: boolean
+        default: false
       tag:
         description: Any word, to find this run by its name
         default: ''
@@ -29,7 +36,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: look-${{ github.ref }}-${{ inputs.only }}
+  group: look-${{ github.ref }}-${{ inputs.only }}-${{ inputs.mac_places }}-${{ inputs.browser }}
   cancel-in-progress: true
 
 env:
@@ -52,7 +59,7 @@ jobs:
         run: |
           commit=$(git ls-remote origin refs/heads/main | cut -f1)
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
-          echo "kept=look-main-$commit-${{ hashFiles('game/workshop/tools/look_shots.gd') }}-" >> "$GITHUB_OUTPUT"
+          echo "kept=look-main-${{ inputs.browser && 'browser-' || '' }}$commit-${{ hashFiles('game/workshop/tools/look_shots.gd') }}-" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         with:
           path: before
@@ -68,7 +75,7 @@ jobs:
 
   shoot:
     needs: plan
-    if: needs.plan.outputs.jobs != '[]'
+    if: needs.plan.outputs.jobs != '[]' && inputs.mac_places == ''
     name: ${{ matrix.version }} ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -95,6 +102,7 @@ jobs:
       - name: Pictures
         env:
           PLACES: ${{ matrix.places }}
+          LOOK_BROWSER: ${{ inputs.browser && '1' || '' }}
         run: |
           export VK_ICD_FILENAMES="$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)"
           xvfb-run -a -s "-screen 0 1600x900x24" python3 game/workshop/tools/look_shots.py shoot --out shots --places "$PLACES"
@@ -107,7 +115,7 @@ jobs:
 
   sheets:
     needs: [plan, shoot]
-    if: ${{ always() && needs.plan.result == 'success' }}
+    if: ${{ always() && needs.plan.result == 'success' && inputs.mac_places == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -150,7 +158,7 @@ jobs:
 
   # Artifact "mac": what the software renderer changes, after a renderer, light or Godot change.
   mac:
-    if: inputs.mac
+    if: inputs.mac || inputs.mac_places != ''
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -161,9 +169,11 @@ jobs:
           unzip -q /tmp/godot.zip -d ~/godot-engine
           echo "GODOT_BIN=$HOME/godot-engine/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
           system_profiler SPDisplaysDataType
-      - run: |
+      - env:
+          PLACES: ${{ inputs.mac_places || 'spawn-hud hall-nw foot-rig-front crane-console-2m wall-pv-shelves drawers-close' }}
+        run: |
           "$GODOT_BIN" --headless --path game/workshop --editor --import > /tmp/import.log 2>&1 || { tail -40 /tmp/import.log; exit 1; }
-          python3 game/workshop/tools/look_shots.py shoot --out shots --places "spawn-hud hall-nw foot-rig-front crane-console-2m wall-pv-shelves drawers-close"
+          python3 game/workshop/tools/look_shots.py shoot --out shots --places "$PLACES"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

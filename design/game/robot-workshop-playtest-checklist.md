@@ -245,6 +245,19 @@ approved look, lighting and fidelity wise." To be settled before new parts and r
 - [ ] The crane console.
 - [ ] Workshop and gantry against the approved look: light and fidelity.
 
+### The blue steel hall (V4a) — 2026-12-26
+
+Answers "for the blue, think more like a blue steel factory/warehouse, the screenshot provided is much too flat. definitely not the mid blue."
+(user, 2026-12-25). Deep blue ribbed steel from the roof down to a low slate kerb, steel columns, bracing, trusses, high windows with slanting
+sun, lamps with long soft reflections on a dark floor, worn yellow lines round the bays. The pooled light the user liked on 2026-10-25 is back.
+No text changes.
+
+- [ ] **Load:** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to:** nothing, it shows as the stage loads; walk to the gantry
+  and back. **Judge:** is this the blue steel factory you had in mind?
+- [ ] **Load:** the same. **Go to:** LEFT-FOOT FRAME, STEP 1 OF 18, "Outer rear rail": fetch the rail and carry it to the foot cradle.
+  **Judge:** do the yellow glows stand out from the painted floor lines and the yellow equipment?
+- [ ] Not measured: frame rate in a real window on the Mac, and half-resolution drawing on its screen.
+
 ## Steps with nothing lit — player finding, 2026-12-25
 
 - [ ] **User, playing "Left-foot frame" STEP 3 OF 18, "Outer forefoot rail":** "set fa-104-a in the toe jaws, doesnt even have a yellow glow... this is

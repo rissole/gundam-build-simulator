@@ -344,7 +344,7 @@ func _bed(z: Vector2, handle: Vector3) -> void:
 	for side in SIDES:
 		var strip: String = "drawer_strip"+side[1]
 		_b(strip,side[0],Vector2(.40,.48),Vector2(0,.0135),out,"foundation","floor")
-		stripes("drawer_band"+side[1],Vector3(side[0]*.44,.0148,(out.x+out.y)/2),Vector3(0,0,(out.y-out.x)/2),Vector3(.04,0,0),.09,strip)
+		stripes("drawer_band"+side[1],Vector3(side[0]*.44,.0148,(out.x+out.y)/2),Vector3(0,0,(out.y-out.x)/2),Vector3(.04,0,0),.09,strip,"marking")
 
 func _carriage(z: Vector2, handle: Vector3) -> void:
 	for side in SIDES:

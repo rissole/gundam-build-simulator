@@ -4,9 +4,10 @@ extends RefCounted
 # Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3
 # Hallmark · practical engineering: neutral structure, restrained safety accents.
 # Palette aliases keep existing equipment's semantic colour roles consistent.
+const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 const FINISHES = {
-	"7c8886":"929894", "abb9b6":"d6d8d2", "506971":"58666b",
-	"485f68":"58666b", "edbd59":"bb893b", "49626a":"58666b", "657b80":"798582",
+	"7c8886":"929894", "abb9b6":"d6d8d2", "506971":SLATE,
+	"485f68":SLATE, "edbd59":"bb893b", "49626a":SLATE, "657b80":"798582",
 	"263a43":"303c43", "233940":"303c43", "253b45":"303c43",
 	"e8b46b":"bb893b", "83bba6":"8daba3", "e0e6dd":"d6d8d2",
 }
@@ -34,7 +35,8 @@ func new_material(color: Color, metal: float = 0.0, emissive: bool = false) -> S
 	if emissive:
 		mat.emission_enabled = true
 		mat.emission = color
-		mat.emission_energy_multiplier = 1.4
+		# Bright beside a blue hall, short of where linear tone mapping bleaches it.
+		mat.emission_energy_multiplier = .75
 	return mat
 
 func box(parent: Node3D, pos: Vector3, dimensions: Vector3, mat: Material, solid: bool = false) -> MeshInstance3D:

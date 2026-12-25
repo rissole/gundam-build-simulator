@@ -47,6 +47,7 @@ ROUTINE = (
     'equipment_motion_test',
     'eye_bearing_access_test',
     'gantry_dressing_test',
+    'hangar_shell_clear_test',  # The hall's wall steel is clear of equipment, decks and crane trips in the foot stage.
     'gantry_fronts_test',
     'gantry_grip_test',
     'gantry_layout_test',
@@ -214,6 +215,7 @@ ROUTINE = (
 )
 
 DIAGNOSTIC = (
+    'hangar_shell_stages_test',  # hangar_shell_clear_test in every build stage.
     'hip_reach_audit_test',  # Expensive: reach and sight for every hip connection and rig control.
     'hip_order_probe_test',  # Expensive: two staged runs with the hip and first leg out of stage order.
     'foot_render_test',  # Cheap isolated fixture; explicitly opt-in, never routine.
@@ -256,6 +258,7 @@ DIAGNOSTIC = (
 # it (tests/kit/stage_fixtures.gd, made once per run) instead of each staging
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
+    'hangar_shell_clear_test': 'foot',
     'core_build_content_test': 'core_coils',
     'coil_winder_input_test': 'core_coils',
     'coil_winding_input_test': 'core_coils',

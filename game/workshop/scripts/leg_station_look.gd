@@ -188,7 +188,7 @@ func _floor() -> void:
 		var z: float = SLOTS_Z[k];var id := "slot%d"%k
 		kit.block_span(id,Vector3(lo,0,z-.12),Vector3(hi,BED,z+.12),"foundation","floor")
 		for d: float in [-.035,.035]:kit.block_span(id+"_lip",Vector3(lo,BED,z+d-.012),Vector3(hi,LIP,z+d+.012),"metal",id)
-		for d: float in [-.088,.088]:kit.stripes(id+"_edge",Vector3((lo+hi)/2,PAINT,z+d),Vector3((hi-lo)/2,0,0),Vector3(0,0,-.03),.24,id)
+		for d: float in [-.088,.088]:kit.stripes(id+"_edge",Vector3((lo+hi)/2,PAINT,z+d),Vector3((hi-lo)/2,0,0),Vector3(0,0,-.03),.24,id,"marking")
 		for end in [-1,1]:
 			var x := lo if end < 0 else hi
 			kit.span(id+"_stop",Vector3(minf(x,x-end*.10),BED,z-.10),Vector3(maxf(x,x-end*.10),.075,z+.10),"frame",id)

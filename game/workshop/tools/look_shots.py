@@ -7,6 +7,7 @@ From a worktree whose branch is pushed (nothing opens on this Mac; GitHub draws)
     look_shots.py photograph --out DIR --only ID ...    named places
     look_shots.py photograph --out DIR --only all       every place: 12 runners (6 once main's are kept), so once, at the end
     look_shots.py photograph --out DIR --alone          without main's
+    look_shots.py photograph --out DIR --browser        as the browser build draws it
     look_shots.py check [ID ...]                        can a player stand there? (no window)
 
 `photograph` waits for the run and downloads it into its own folder, DIR/<branch>-<run>.
@@ -103,8 +104,9 @@ def run_godot(places, out, check):
         command = [os.environ.get("GODOT_BIN", str(MAC_GODOT)), "--path", str(PROJECT),
                    "--script", "res://tools/look_shots.gd", "--audio-driver", "Dummy"]
         command += ["--headless"] if check else [
-            "--windowed", "--resolution", "1600x900", "--rendering-method", "forward_plus",
-            "--rendering-driver", "metal" if MAC else "vulkan", "--disable-vsync"]
+            "--windowed", "--resolution", "1600x900", "--disable-vsync", *(
+                ("--rendering-method", "gl_compatibility") if os.environ.get("LOOK_BROWSER") else
+                ("--rendering-method", "forward_plus", "--rendering-driver", "metal" if MAC else "vulkan"))]
         command += ["--", f"--stage={stage}", f"--places={ids}", f"--out={out}"] + (["--check"] if check else [])
         code, log = run_until_done(command, out / f"log-{stage}-{ids.split(',')[0]}.txt")
         print("\n".join(line for line in log.splitlines()
@@ -207,7 +209,8 @@ def photograph(args):
     # A tag in the run's name finds this request among other branches' runs.
     tag = uuid.uuid4().hex[:8]
     text("gh", "workflow", "run", "look.yml", "--ref", branch, "-f", f"tag={tag}",
-         "-f", f"only={' '.join(args.only or [])}", "-f", f"alone={str(args.alone).lower()}")
+         "-f", f"only={' '.join(args.only or [])}", "-f", f"alone={str(args.alone).lower()}",
+         "-f", f"browser={str(args.browser).lower()}")
     run = None
     for _ in range(30):
         time.sleep(4)
@@ -235,6 +238,7 @@ sub = commands.add_parser("photograph")
 sub.add_argument("--out", required=True)
 sub.add_argument("--only", nargs="*")
 sub.add_argument("--alone", action="store_true")
+sub.add_argument("--browser", action="store_true")
 sub = commands.add_parser("check")
 sub.add_argument("places", nargs="*")
 sub = commands.add_parser("plan")
