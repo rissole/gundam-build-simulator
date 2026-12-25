@@ -28,7 +28,7 @@ func walk(stage: String, from: int = 1, to: int = 9999) -> void:
 		var was:=_key()
 		await _settled(at)
 		var error: String=await _do(at)
-		sync()
+		sync();_met(at)
 		if _key()==was and await _asides(at,error):
 			error=await _do(current());sync()
 		if _key()==was:
@@ -84,8 +84,8 @@ func _number(at: Dictionary) -> int:
 		if str(steps[i].owner)==str(at.step.owner) and int(steps[i].page)==int(at.step.page):return i+1
 	return 0
 
-## Objectives of the open page that another page's work already did (a leg still rear up):
-## nothing for the player to find.
+## Objectives of the page that other work already did (a leg still rear up, the right leg's
+## table never moved from the build station): nothing for the player to find.
 func _met(at: Dictionary) -> void:
 	var ticked: Variant=progress.evaluation(str(at.step.owner),int(at.step.page)).get("ticked")
 	for i in ticked.size() if ticked is Array else 0:
