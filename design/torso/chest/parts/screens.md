@@ -1,6 +1,7 @@
 # The screens
 
 One idea: **you build a picture out of squares.** Small display tiles click into a grid, a milky sheet blends them, and glass closes the front. Each side window takes **two equal panels, one above the other**; all four panels are the same.
+**The user's choice** (2026-12-25, "Chest screens A"): the sides stay open for the ride and the panels go in afterwards. The dark bar about 11 cm high where two panels meet is part of it and stays.
 
 | | Pieces | Part numbers | Pages | Minutes |
 | --- | --- | --- | --- | --- |
@@ -89,7 +90,6 @@ It has no first-light page of its own; it lights when it is plugged in on the do
 
 - The lower panel stands alone in its 20 mm groove until the upper one is in. It should lean a little and stay; that was not worked out.
 - The left window: taken as the mirror of the right. The person carrying a panel was not checked, only the panel. Weight is a guess, about 8 kg each.
-- The frame between the panels makes a dark bar about 11 cm high across the middle of each side window's picture.
 - The main screen's cable is drawn 0.66 m long; how it hangs as the door swings was not checked.
 - Heat, glare, and how 40 panel tiles feel to click.
 

@@ -1,6 +1,6 @@
 # Chest: how it is built
 
-**Status:** the order, the lift that sinks into the floor, the pit, riding the cockpit in, the second row of front ropes and the outside look were approved by the user on 2026-12-25 ("Chest build 1A, 2A"). Laying
+**Status:** the order, the lift that sinks into the floor, the pit, riding the cockpit in, the second row of front ropes and the outside look were approved by the user on 2026-12-25 ("Chest build 1A, 2A"). The two screens in each side window were chosen the same day ("Chest screens A"). Laying
 the chest on its back and winding the cockpit in with a crank were turned down. The detail below follows the user's standard the same day: "building a mecha from a single nut and bolt where possible". Not modelled or played yet.
 
 **In short:** you start with an empty lift and one beam. The base grows on the lift at bench height, sinks into the floor, and the skeleton grows round you until it stands 2.7 m above the floor. It rises
@@ -246,6 +246,7 @@ obeyed, and obeying them always gets the step done.
 | Top | Side edge \|X\| 1.50..1.56 bolts to four lugs on the frame, \|X\| 1.41..1.49, Y±(0.66..0.84), Z14.85..15.12. Plate Y−1.00..+1.10 from Z15.20 up, notched from the back for the neck: \|X\| 0.50, forward to Y+0.50 |
 | Front ties | Y+1.05..1.12, flush with the frame's front, flush bolt heads. One bolt per end: (±1.15, 12.60) and (±0.64, 15.04), the upper one into the rail |
 | Chest front | One piece: both intake boxes, both plates and the entry tunnel. One bolt pair through each intake. Hooks \|X\| 0.80..0.94 and 1.42..1.56; their lips hang behind the rail, Y+0.89..+0.94, down to Z15.02. It comes in 0.15 high from 0.30 in front, then drops |
+| Side screens | **Two each side, one above the other,** fitted from inside after the ride (user, 2026-12-25: "Chest screens A"). You look out through the open sides while you ride in. Where the two meet, a dark bar about 11 cm high stays in the side view for good |
 | Deck and track | Deck Z12.36..12.40 between the ribs, Z12.45..12.47 over the core dock. Track \|X\| 0.58..0.69, Y−0.50..+1.25 |
 | Ribs | \|X\| 1.02..1.18 below Z12.45, outside the waist bolts' line of sight; then 0.26 × 0.22, out to \|X\| 1.41..1.67. The rear one is cut back to \|X\| 1.53 at Z14.10..14.72 for the shoulder root |
 | Back | Vents gone. Two **plain** plates, \|X\| 1.04..2.40, Z12.60..15.14, 0.10 thick, stay each side of the backpack. Rear face Y−1.50 up to Z14.50, then leaning forward with the approved side view to −1.14 at the top |
