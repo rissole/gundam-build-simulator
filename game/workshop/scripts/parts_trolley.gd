@@ -200,11 +200,11 @@ func _open(at: String, cell: Vector2i, cells: Vector2i) -> bool:
 	return not cargo.any(func(entry):return entry.at==at and wanted.intersects(Rect2i(Vector2i(entry.cell[0],entry.cell[1]),attitude(entry.kind,at).cells)))
 
 ## The free place nearest `cell` (the footprint's low corner), or null.
-func _nearest_open(at: String, cell: Vector2i, cells: Vector2i, reach: int) -> Variant:
+func _nearest_open(at: String, cell: Vector2i, cells: Vector2i) -> Variant:
 	var best: Variant = null
 	var least := INF
-	for x in range(maxi(0,cell.x-reach),mini(CELLS.x-cells.x,cell.x+reach)+1):
-		for z in range(maxi(0,cell.y-reach),mini(CELLS.y-cells.y,cell.y+reach)+1):
+	for x in CELLS.x-cells.x+1:
+		for z in CELLS.y-cells.y+1:
 			var away := Vector2(x-cell.x,z-cell.y).length_squared()
 			if away < least and _open(at,Vector2i(x,z),cells):least = away;best = Vector2i(x,z)
 	return best
@@ -405,7 +405,7 @@ func _place(kind: String, deck: String, point: Vector3) -> Dictionary:
 	var piled := cargo.filter(func(entry):return entry.at==deck and entry.kind==kind and entry.uids.size() < limit and Rect2i(Vector2i(entry.cell[0],entry.cell[1]),lies.cells).has_point(pointed))
 	if not piled.is_empty():result.cell = piled[0].cell
 	elif not _open(deck,cell,lies.cells):
-		var near: Variant = _nearest_open(deck,cell,lies.cells,5)
+		var near: Variant = _nearest_open(deck,cell,lies.cells)
 		if near != null:result.cell = [near.x,near.y]
 	_errors.spot = result
 	return result
@@ -416,7 +416,7 @@ func action_error(action: String) -> String:
 		"push":return "" if grip != 0 or not game.model.hands_occupied() else game.model.set_down_first()
 		"take":return "" if not game.model.hands_occupied() else game.model.set_down_first()
 		"store":return _store_error(action)
-	return "Hold E on the parts trolley's bar to push."
+	return "Unknown parts trolley control."
 
 func _store_error(action: String) -> String:
 	if action=="store:build":return "Carry the %s by hand."%Names.inline(Names.assembly(game.model,game.held_build()))
@@ -433,14 +433,15 @@ func _why_not(uid: String, at: String, cell: Array) -> String:
 	var kind: String = game.model.items[uid].kind
 	var name: String = Names.inline(Names.part(game.model,kind))
 	var lies := attitude(kind,at)
-	if at=="rack":
-		if lies.is_empty():return "Carry the %s by hand."%name
-		if cell[0] < 0:return "Take a long part off the trolley's rack first."
-	else:
-		if lies.is_empty():return "Put the %s on the top deck."%name if at=="low" and not attitude(kind,"top").is_empty() else "Carry the %s by hand."%name
+	var there: bool = not lies.is_empty() and cell[0] >= 0
+	if there and at != "rack":
 		var pile := _entry_at(at,cell)
-		if not (not pile.is_empty() and pile.kind==kind and pile.uids.size() < stack_limit(kind,at)) and not _open(at,Vector2i(cell[0],cell[1]),lies.cells):
-			return "Aim at a free spot on the trolley." if not room_for(kind).is_empty() else "Take a part off the trolley first."
+		there = not pile.is_empty() and pile.kind==kind and pile.uids.size() < stack_limit(kind,at) or _open(at,Vector2i(cell[0],cell[1]),lies.cells)
+	if not there:
+		if ["top","low","rack"].all(func(place):return attitude(kind,place).is_empty()):return "Carry the %s by hand."%name
+		var room := room_for(kind)
+		if room.is_empty():return "Take a %spart off the parts trolley first."%("long " if at=="rack" else "")
+		return "Put the %s on the %s."%[name,{"top":"top deck","low":"lower deck","rack":"side rack"}[room[0]]]
 	if at=="low":return ""
 	# What it adds to the solid load must not land in a shelf, a machine or a player.
 	var grown: AABB = _load_box(at,_box_of({"at":at,"cell":cell,"kind":kind,"uids":[uid]}))
@@ -450,7 +451,7 @@ func _why_not(uid: String, at: String, cell: Array) -> String:
 	if hit==null:return ""
 	if hit==game.player:return "Step back from the parts trolley."
 	var against: String = Names.obstacle(game.model,hit)
-	return "Pull the parts trolley clear of the %s first."%Names.inline(against) if not against.is_empty() else "Move the parts trolley into the open first."
+	return "Pull the parts trolley clear of the %s first."%(Names.inline(against) if not against.is_empty() else "shelf")
 
 func request(action: String) -> String:
 	var error := action_error(action)
@@ -472,7 +473,6 @@ func request(action: String) -> String:
 		error = game.model.unload_trolley(uid)
 		if not error.is_empty():return error
 		_reconcile();game.components.hold_at(uid,from)
-	else:return "Hold E on the parts trolley's bar to push."
 	game.hud.refresh()
 	return ""
 
