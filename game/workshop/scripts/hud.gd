@@ -3,6 +3,7 @@ extends CanvasLayer
 ## crosshair and FPS counter. The pocket bar (action_bar.gd), the step panel
 ## (manual_panel.gd) and the pause menu (pause_menu.gd) build into the same root;
 ## their nodes, state and methods stay reachable here under their original names.
+const BOLD = preload("res://assets/fonts/B612-Bold.ttf")
 const ManualBrowser = preload("res://scripts/manual_browser.gd")
 const StagePicker = preload("res://scripts/stage_picker.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
@@ -32,8 +33,8 @@ var fps_estimate: float = 0.0
 var fps_refresh: float = 0.0
 var browser: Control
 var toast_time: float = 0.0
-var tone = Color("80dfbd")
-var muted = Color("a8b9be")
+var tone = Color("ffba32")
+var muted = Color("b1bcc0")
 
 # Pocket bar (action_bar.gd).
 var action_bar: HBoxContainer:
@@ -93,10 +94,10 @@ func _init() -> void:
 	step_panel = ManualPanel.new(self)
 	pause_menu = PauseMenu.new(self)
 
-func style(bg: Color = Color("101b2399"), border: Color = Color("a6bac322"), padding: int = 12) -> StyleBoxFlat:
+func style(bg: Color = Color("202d35f7"), border: Color = Color("a6bac322"), padding: int = 12) -> StyleBoxFlat:
 	var s = StyleBoxFlat.new()
 	s.bg_color = bg
-	s.set_corner_radius_all(3)
+	s.set_corner_radius_all(5)
 	s.set_border_width_all(1)
 	s.border_color = border
 	s.content_margin_left = padding
@@ -105,13 +106,12 @@ func style(bg: Color = Color("101b2399"), border: Color = Color("a6bac322"), pad
 	s.content_margin_bottom = padding
 	return s
 
-func label(text: String, font_size: int, color: Color = Color("eef2ed")) -> Label:
+func label(text: String, font_size: int, color: Color = Color("f6f2e7")) -> Label:
 	var node = Label.new()
 	node.text = text
 	node.add_theme_font_size_override("font_size",font_size)
 	node.add_theme_color_override("font_color",color)
-	node.add_theme_color_override("font_shadow_color",Color("050b10b3"))
-	node.add_theme_constant_override("shadow_offset_y",1)
+	if font_size >= 20:node.add_theme_font_override("font",BOLD)
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return node
 
@@ -134,7 +134,7 @@ func keycap(key: String, font_size: int = 12) -> PanelContainer:
 	var cap = PanelContainer.new()
 	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cap.custom_minimum_size = Vector2(20,21)
-	var surface = style(Color("e4eaeae0"),Color("60767d99"),3)
+	var surface = style(Color("f0ecdf"),Color("60767d99"),3)
 	surface.border_width_bottom = 2
 	surface.content_margin_left = 5
 	surface.content_margin_right = 5
@@ -142,7 +142,7 @@ func keycap(key: String, font_size: int = 12) -> PanelContainer:
 	surface.content_margin_bottom = 2
 	cap.add_theme_stylebox_override("panel",surface)
 	var glyph = label(key,font_size,Color("14232c"))
-	glyph.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
+	glyph.add_theme_font_override("font",BOLD)
 	glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cap.add_child(glyph)
 	return cap
@@ -162,7 +162,7 @@ func hint_row(keys: Array, caption: String, font_size: int = 12) -> HBoxContaine
 
 func shortcut_button(caption: String, key: String, primary: bool = false) -> Button:
 	var node = button("",primary)
-	var row = hint_row([key],caption,13)
+	var row = hint_row([key],caption,12)
 	row.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	row.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -183,32 +183,34 @@ func _ready() -> void:
 	step_panel.build(root)
 	pocket_bar.build(root)
 	target_panel = panel_at(root,Vector2.ZERO,Rect2(0,0,260,0))
-	target_panel.add_theme_stylebox_override("panel",style(Color("101b2399"),Color("a6bac322"),10))
+	target_panel.add_theme_stylebox_override("panel",style(Color("202d35f7"),Color("a6bac322"),10))
 	var target_content = VBoxContainer.new()
 	target_content.add_theme_constant_override("separation",5)
 	target_panel.add_child(target_content)
-	target_label = label("",14)
+	target_label = label("",20)
 	target_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	target_content.add_child(target_label)
 	target_action = HBoxContainer.new()
 	target_action.add_theme_constant_override("separation",7)
 	target_content.add_child(target_action)
-	target_key = keycap("E")
+	target_key = keycap("E",15)
 	target_action.add_child(target_key)
-	target_action_label = label("",13,tone)
+	target_action_label = label("",15)
 	target_action_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	target_action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	target_action.add_child(target_action_label)
 	target_panel.hide()
-	crosshair = label("+",17,Color("dcebe7a6"))
+	crosshair = label("+",15,Color("dcebe7a6"))
 	root.add_child(crosshair)
 	crosshair.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	crosshair.position -= Vector2(5,11)
+	crosshair.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	crosshair.grow_vertical = Control.GROW_DIRECTION_BOTH
+	crosshair.reset_size()
 	grip_ring = preload("res://scripts/grip_ring.gd").new()
 	root.add_child(grip_ring)
 	toast_panel = panel_at(root,Vector2(0.5,1),Rect2(-250,-180,500,0))
-	toast_panel.add_theme_stylebox_override("panel",style(Color("101b2399"),Color("a6bac322"),8))
-	toast_label = label("",14,tone)
+	toast_panel.add_theme_stylebox_override("panel",style(Color("202d35f7"),Color("a6bac322"),8))
+	toast_label = label("",15,tone)
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_panel.add_child(toast_label)
@@ -223,7 +225,7 @@ func _ready() -> void:
 		game.manual_progress.updated.connect(step_panel.on_progress_updated)
 
 func _make_fps_counter() -> void:
-	fps_label = label("— FPS",10,Color.WHITE)
+	fps_label = label("— FPS",12,Color.WHITE)
 	fps_label.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
 	fps_label.add_theme_constant_override("shadow_offset_y",0)
 	fps_label.add_theme_color_override("font_outline_color",Color.BLACK)
@@ -249,13 +251,13 @@ func present_target(text: String, action_key: String = "", action_label: String 
 	target_action.visible = not action_label.is_empty()
 	target_key.visible = not action_key.is_empty()
 	target_key.get_child(0).text = action_key
-	target_action_label.add_theme_color_override("font_color",tone if valid else Color("e0e7e7"))
+	target_action_label.add_theme_color_override("font_color",Color("f6f2e7") if valid else Color("eeeae1"))
 	var width: float = 0.0
 	for line in text.split("\n"):
-		width = maxf(width,target_label.get_theme_font("font").get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x)
+		width = maxf(width,target_label.get_theme_font("font").get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,target_label.get_theme_font_size("font_size")).x)
 	if not action_label.is_empty():
-		width = maxf(width,target_action_label.get_theme_font("font").get_string_size(action_label,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+target_key.get_combined_minimum_size().x+7)
-	var content_width = clampf(width,110,240)
+		width = maxf(width,target_action_label.get_theme_font("font").get_string_size(action_label,HORIZONTAL_ALIGNMENT_LEFT,-1,target_action_label.get_theme_font_size("font_size")).x+target_key.get_combined_minimum_size().x+7)
+	var content_width = clampf(width,110,300)
 	target_label.custom_minimum_size.x = content_width
 	target_label.size = Vector2(content_width,0)
 	target_action_label.size = Vector2(content_width-target_key.get_combined_minimum_size().x-7,0)
@@ -306,13 +308,13 @@ func button(text: String, primary: bool = false) -> Button:
 	node.custom_minimum_size.y = 42
 	node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	node.add_theme_font_size_override("font_size",15)
-	node.add_theme_color_override("font_color",Color("e5edee"))
-	node.add_theme_color_override("font_hover_color",Color("e5edee"))
-	node.add_theme_color_override("font_focus_color",Color("e5edee"))
-	node.add_theme_color_override("font_pressed_color",Color("e5edee"))
-	node.add_theme_stylebox_override("normal",style(Color("36564db3") if primary else Color("17283280"),Color("80dfbd80") if primary else Color("a6bac338"),11))
-	node.add_theme_stylebox_override("hover",style(Color("365b50cc") if primary else Color("334c55b3"),Color("80dfbd99"),11))
-	node.add_theme_stylebox_override("pressed",style(Color("24463ccc") if primary else Color("12232b99"),tone,11))
+	node.add_theme_color_override("font_color",Color("f6f2e7"))
+	node.add_theme_color_override("font_hover_color",Color("f6f2e7"))
+	node.add_theme_color_override("font_focus_color",Color("f6f2e7"))
+	node.add_theme_color_override("font_pressed_color",Color("f6f2e7"))
+	node.add_theme_stylebox_override("normal",style(Color("514534") if primary else Color("17283280"),Color("ffba3280") if primary else Color("a6bac338"),11))
+	node.add_theme_stylebox_override("hover",style(Color("665137") if primary else Color("334c55b3"),Color("ffba3299"),11))
+	node.add_theme_stylebox_override("pressed",style(Color("42382d") if primary else Color("12232b99"),tone,11))
 	node.add_theme_stylebox_override("focus",style(Color(0,0,0,0),Color("eef9e9"),11))
 	return node
 
@@ -385,7 +387,7 @@ func handle_manual_browser_input(event: InputEvent) -> bool:
 func toast(text: String, success: bool = false) -> void:
 	if quiet_errors and not success:return
 	toast_label.text = text
-	toast_label.add_theme_color_override("font_color",tone if success else Color("ffd2a0"))
+	toast_label.add_theme_color_override("font_color",Color("f6f2e7") if success else tone)
 	toast_time = 5.0
 	var guidance = game.get("manual_control_guidance")
 	if not success and is_instance_valid(guidance):guidance.heed(text)

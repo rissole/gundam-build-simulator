@@ -68,10 +68,11 @@ func run() -> void:
 	expect(outside.is_empty(),"every replacement vertex and recessed fastener stays inside its original visual envelope: "+str(outside))
 	expect(bad_faces.is_empty(),"all generated faces have clockwise front winding, nonzero area and outward normals: "+str(bad_faces))
 	expect(triangles<30000,"complete gantry/access/lift treatment stays below 30000 triangles: "+str(triangles))
-	expect(dressing.materials.size()==6 and dressing.additions.size()==4 and dressing.labels.size()==7,"six shared finishes, four combined fastener meshes and seven stencils; no per-fastener nodes")
+	expect(dressing.materials.size()==6 and dressing.additions.size()==4 and dressing.labels.size()==4,"six shared finishes, four combined fastener meshes and four level stencils; no per-fastener nodes")
 	for node in dressing.labels:
 		var h: Vector3=node.get_parent().mesh.get_aabb().size/2
-		expect(is_equal_approx(absf(node.position.z),h.z+.001) and not node.no_depth_test and node.shaded,"stencil remains 1 mm off its existing face and receives lighting")
+		expect(is_equal_approx(node.position.z,-h.z-.001) and node.basis.z.dot(Vector3.FORWARD)>.99 and not node.no_depth_test and node.shaded,"stencil faces out 1 mm off the deck and receives lighting")
+		expect(node.font == preload("res://assets/fonts/SairaStencilOne-Regular.ttf") and node.text in ["8.4 m HIP","20.6 ROPE ACCESS"],"the stops named by the manual remain stencilled")
 	for x in ["8.8","17.2"]:
 		var base: MeshInstance3D=world.pieces["gantry_foot_"+x].visual
 		for px in [-.5,.5]:

@@ -489,7 +489,12 @@ func rack(parent: Node3D, stands: Dictionary) -> void:
 	begin(_node(parent,"HeavyRackLook"))
 	for id: String in stands:
 		var tag := "_"+id.trim_prefix("heavy_rack_")
-		_rack_stand(tag,stands[id].at,stands[id].size,stands[id].top)
+		var stand: Dictionary = stands[id]
+		_rack_stand(tag,stand.at,stand.size,stand.top)
+		if id == "heavy_rack_bearing":
+			# North rail, between the pad and the bottom of the rail.
+			var face: Vector3 = stand.at+Vector3(0,stand.top-.075,.015-stand.size.y/2)
+			preload("res://scripts/primitives.gd").plate(parent,"WAIST BEARING",face,.30,PI)
 	finish()
 
 func _rack_stand(tag: String, at: Vector3, plan: Vector2, top: float) -> void:

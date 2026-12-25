@@ -110,6 +110,22 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Findings](#findings): 0 open
 
 
+## Workshop lettering — 2026-12-26
+
+The player approved the blue metal hall and the lettering painting. The complaint covered the old font, floating signs,
+small drawers, crane console and gantry detail. [Finish progress](workshop-look/finish-state.md) tracks the remaining work.
+The painting settles the direction. The running lettering still needs pictures and independent review.
+
+- Kept the aisle names, numbers and codes, FASTENERS, Foot kit, CHEST, BACKPACK, ARM PARKING, LEG CART,
+  FOOT CRADLE, HEAVY MODULE RIG, INSERT and the two gantry button bank names. Kept the accepted counts on aim and Unfinished.
+- Heel pads + foot fitting → Heel fittings. 8.4 m / HIP → 8.4 m HIP. 20.6 m / ROPE ACCESS → 20.6 ROPE ACCESS.
+  The manual uses ROPE ACCESS to direct players to those stops.
+- ↑ UP → ↑, ↓ DOWN → ↓, platform CALL ↓ → ↓. Lift landing CALL and floating lift heights → removed.
+  The aimed actions and refusals stay.
+- FRONT ↑, PLATFORM PARKING, CORE GUIDE, 01 / PARTS + WORKBENCHES, 02 / FINAL ASSEMBLY and 02 GANTRY → removed.
+- HEAVY MODULE, FOOT, LIMB and STRUCTURAL STOCK → removed where machine names and rack plates identify the work.
+  LEG PARKING → removed from the empty queue. The new plates go down with the stands they name.
+
 ## Crane teleporter — 2026-12-26
 
 "do a combo of A and C. a pad you stand on, with a waist-high rail and large operation button" (user, 2026-12-25,
@@ -340,8 +356,7 @@ Answers "for the blue, think more like a blue steel factory/warehouse, the scree
 sun, lamps with long soft reflections on a dark floor, worn yellow lines round the bays. The pooled light the user liked on 2026-10-25 is back.
 No text changes.
 
-- [ ] **Load:** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to:** nothing, it shows as the stage loads; walk to the gantry
-  and back. **Judge:** is this the blue steel factory you had in mind?
+- [x] The player approved the blue metal workshop on 2026-12-26.
 - [ ] **Load:** the same. **Go to:** LEFT-FOOT FRAME, STEP 1 OF 18, "Outer rear rail": fetch the rail and carry it to the foot cradle.
   **Judge:** do the yellow glows stand out from the painted floor lines and the yellow equipment?
 - [ ] Not measured: frame rate in a real window on the Mac, and half-resolution drawing on its screen.

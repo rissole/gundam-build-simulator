@@ -128,21 +128,11 @@ func _lift(lift: Node3D) -> void:
 		_replace(visual,String(lift.name)+"/"+String(node.get_path()),role)
 
 func _stencils(blockout: Node3D) -> void:
-	for side in ["8.8","17.2"]:
-		var column: MeshInstance3D=blockout.pieces["gantry_column_"+side].visual
-		_label(column,"02\nGANTRY",Vector3(0,2.42-column.position.y,-column.mesh.get_aabb().size.z/2-.001),.0019)
-	var crosshead: MeshInstance3D=blockout.pieces.gantry_crosshead.visual
-	_label(crosshead,"02  /  FINAL ASSEMBLY",Vector3(0,0,-crosshead.mesh.get_aabb().size.z/2-.001),.0038)
 	for side in ["left","right"]:
-		for pair in [["8.4","HIP"],["20.6","ROPE ACCESS"]]:
-			var id = ("outer_" if pair[0]=="8.4" else "wing_hinge_")+side+"_"+pair[0]+"_floor"
+		for level in ["8.4","20.6"]:
+			var id = ("outer_" if level=="8.4" else "wing_hinge_")+side+"_"+level+"_floor"
 			var deck: MeshInstance3D=blockout.pieces[id].visual
 			var half = deck.mesh.get_aabb().size/2
-			_label(deck,pair[0]+" m  /  "+pair[1],Vector3(0,0,-half.z-.001),.0011)
-
-func _label(parent: MeshInstance3D, text: String, at: Vector3, pixel: float) -> void:
-	var label = Label3D.new();label.name="GantryStencil";label.text=text
-	label.font_size=64;label.pixel_size=pixel;label.modulate=Color("c8cec4")
-	label.outline_size=0;label.shaded=true;label.double_sided=false
-	label.position=at;label.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(label);labels.append(label)
+			var text := "8.4 m HIP" if level=="8.4" else "20.6 ROPE ACCESS"
+			var label := preload("res://scripts/primitives.gd").stencil(deck,text,Vector3(0,0,-half.z-.001),.6,PI)
+			labels.append(label)

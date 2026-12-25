@@ -17,6 +17,13 @@ func run() -> void:
 	var count: String = row.get_node("count").text if row.has_node("count") else ""
 	expect(chapter == "LEFT-FOOT FRAME · STEP 1 OF 18" and title == "Outer rear rail" and objective.contains("FA-100") and count.is_empty(),"current step panel shows the first foot-frame objective, got %s | %s | %s | %s"%[chapter,title,objective,count])
 	expect(game.hud.goal_label.text=="Lay FA-100-A in the outer rear jaws.","The frame goal names the starting piece and the rig jaws")
+	var off_theme := []
+	for control in game.hud.find_children("*","Control",true,false):
+		if not (control is Label or control is Button):continue
+		var font: Font = control.get_theme_font("font")
+		if font not in [preload("res://assets/fonts/B612-Regular.ttf"),preload("res://assets/fonts/B612-Bold.ttf")] or control.get_theme_font_size("font_size") not in [12,15,20,26]:
+			off_theme.append(control.get_path())
+	expect(off_theme.is_empty(),"HUD, manual and pause controls share four sizes and both B612 weights: "+str(off_theme.slice(0,5)))
 	var tracked: Dictionary = game.manual_progress.tracked()
 	game.hud.browser.open_browser()
 	var selected: Dictionary = game.hud.browser.selected_step()

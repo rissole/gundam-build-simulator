@@ -29,8 +29,13 @@ func walked() -> Array:return TRIPS.keys().filter(func(aisle):return TRIPS[aisle
 
 func hall_checks(hall: Dictionary) -> void:
 	lights(hall)
-	var lettering: Label3D=game.find_children("*","Label3D",true,false).filter(func(l):return l.text.ends_with("PARTS + WORKBENCHES")).front()
-	expect((lettering.global_transform*lettering.get_aabb()).position.y>hall.header[1]+.5,"the hall's wall lettering shows over the aisle signs")
+	var signs: Array = game.storage.find_children("AisleSign","MeshInstance3D",true,false)
+	expect(signs.size()==hall.sections.size(),"a sign on every aisle, including the deep openings")
+	for sign in signs:
+		var front: Node3D = sign.get_child(0)
+		var back: Node3D = sign.get_child(1)
+		var words := func(face: Node3D):return face.get_children().map(func(l):return l.text)
+		expect(front.basis.z.dot(back.basis.z)<-.99 and words.call(front)==words.call(back) and front.get_child_count()==3,"both faces give the same number, name and codes")
 
 func finish() -> void:
 	var passed: bool=checks.all(func(check):return check.passed)

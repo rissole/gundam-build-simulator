@@ -5,7 +5,7 @@ extends Node3D
 const NEAR := 8.0
 const FULL := .85
 const SHELF := Vector3(.18,.022,.014)
-const SIGN := Vector3(.60,.05,.03)
+const SIGN := Vector3(.28,.05,.03)
 ## Seconds between looks at which page the manual is on.
 const PAGE_CHECK := .25
 var game: Node
@@ -137,13 +137,13 @@ func _place(kinds: Array) -> void:
 		var bin: Node3D = game.bins[kind]
 		if not bin.is_visible_in_tree():continue
 		if not _places.has(kind):_places[kind] = _lamp_at(bin)
-		at.append(bin.global_transform*Transform3D(Basis.IDENTITY,_places[kind]))
+		at.append(bin.global_transform*_places[kind])
 		aisles[bin.get_meta("section","")] = true
 	_fill(shelves.multimesh,at)
 	var over: Array[Transform3D] = []
 	for section in game.storage.hall.sections if game.storage != null else []:
 		if aisles.has(section.id) and section.title != null:
-			over.append(Transform3D(Basis.IDENTITY,Vector3(section.cx,game.storage.hall.header[1]-.045,section.get("sign_z",section.z1)+.012)))
+			over.append(Transform3D(Basis.IDENTITY,Vector3(section.cx+1.05,game.storage.hall.header[1]-.25,section.get("sign_z",section.z1)+.015)))
 	_fill(signs.multimesh,over)
 
 func _fill(lamps: MultiMesh, at: Array[Transform3D]) -> void:
@@ -151,8 +151,14 @@ func _fill(lamps: MultiMesh, at: Array[Transform3D]) -> void:
 	for i in at.size():lamps.set_instance_transform(i,at[i])
 	lamps.visible_instance_count = at.size()
 
-## Just over the label: a shelf's front edge, or the top of a drawer's own front.
-static func _lamp_at(bin: Node3D) -> Vector3:
-	if bin.has_meta("front"):return Vector3(0,bin.get_meta("front").y/2-.008,.285)
-	if bin.get_meta("drawer",false):return Vector3(0,bin.find_child("PartID",false,false).position.y+.06,.292)
-	return Vector3(0,.008,.30)
+## The bank lamp sits beside the pull, scaled to the drawer, clear of its number.
+static func _lamp_at(bin: Node3D) -> Transform3D:
+	if bin.has_meta("front"):
+		var size: Vector2 = bin.get_meta("front")
+		var span := minf(.06,size.x*.19)
+		var scale := Vector3(span/SHELF.x,.012/(SHELF.y+.016),1)
+		return Transform3D(Basis.from_scale(scale),Vector3(size.x*.36,.012-size.y/2,.278))
+	if bin.get_meta("drawer",false):
+		var compact: bool = bin.get_meta("compact")
+		return Transform3D(Basis.from_scale(Vector3(.38 if compact else .72,1,1)),Vector3(.125 if compact else .24,-.09 if compact else -.155,.278))
+	return Transform3D(Basis.IDENTITY,Vector3(0,.008,.298))

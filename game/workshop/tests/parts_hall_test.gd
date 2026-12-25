@@ -1,6 +1,7 @@
 extends "res://tests/kit/harness.gd"
 ## Build only the hall and loose builds. No hangar, other equipment or stage replay.
 const Layout = preload("res://scripts/hangar_layout.gd")
+const Lights = preload("res://scripts/pick_lights.gd")
 const Mirror = preload("res://scripts/mirrored_sources.gd")
 ## One parts hall (reorganise 2026-12-22): six aisles in build order from the
 ## Foot Bay end, each at least this wide; a family's aisles by its prefix. The
@@ -108,6 +109,7 @@ func stock() -> void:
 	var bins := {}
 	var errors := []
 	var scaled := []
+	var obscured := []
 	for node in game.storage.find_children("*","StaticBody3D",true,false):
 		if not node.has_meta("bin_kind"):continue
 		var kind: String = node.get_meta("bin_kind")
@@ -122,6 +124,14 @@ func stock() -> void:
 		if bins.has(kind) or game.bins.get(kind)!=node or section not in allowed:errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind+" drawer")
 		if node.get_node("PartID").text!=part.family or node.find_children("*","Label3D",true,false).any(func(l):return l.text.ends_with("available")):errors.append(kind)
+		var number: Label3D = node.get_node("PartID")
+		var light := Lights._lamp_at(node)
+		var size := (Lights.SHELF+Vector3(.016,.016,0))*light.basis.get_scale()
+		var lamp := Rect2(Vector2(light.origin.x-size.x/2,light.origin.y-size.y/2),Vector2(size.x,size.y))
+		var ink := number.transform*number.get_aabb()
+		var printed := Rect2(Vector2(ink.position.x,ink.position.y),Vector2(ink.size.x,ink.size.y))
+		if number.font != preload("res://assets/fonts/SairaCondensed-SemiBold.ttf") or number.visibility_range_end < 1.5 or printed.intersects(lamp):
+			obscured.append(part.family)
 		var aim: Vector3 = node.global_transform*Vector3(0,.13,.27)
 		if not bay.is_empty():
 			# Too tall for a shelf: upright in its bay on the end of the shelving, facing the hall's front.
@@ -149,6 +159,7 @@ func stock() -> void:
 			var half_depth: float = .281 if kind in ["pv-530-l","pv-530-r","lg-250-l"] and prop.has_meta("visual_model") else .271
 			if bounds.position.z<-half_depth or bounds.end.z>half_depth:errors.append(kind+" deeper than its shelf")
 		bins[kind] = true
+	expect(obscured.is_empty(),"Every number uses Saira, draws at 1.5 m and clears its pick lamp: "+str(obscured.slice(0,8)))
 	expect(scaled.is_empty(),"Every shelf and bay displays its full-size source mesh. Scaled parts "+str(scaled))
 	# The orientation room's parts stay in its own rack; its hub starts on its bench.
 	var room: Dictionary = layout.workshop.orientation

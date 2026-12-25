@@ -21,8 +21,8 @@ const SHAPES = [
 	["left_foot",Rect2(51,117,16,10)],
 ]
 const FRAME = Vector2(100,140)
-const DONE = Color("80dfbd")
-const ACTIVE = Color("e8b46b")
+const DONE = Color("a6b9c7")
+const ACTIVE = Color("ffba32")
 const LATER = Color("a6bac3")
 ## Module id → "done", "active" or "later".
 var states: Dictionary = {}
@@ -56,9 +56,9 @@ func _draw() -> void:
 	var font: Font = get_theme_default_font()
 	for side in [["R",Rect2(33,117,16,10)],["L",Rect2(51,117,16,10)]]:
 		var under: Rect2 = side[1]
-		var width: float = font.get_string_size(side[0],HORIZONTAL_ALIGNMENT_LEFT,-1,11).x
+		var width: float = font.get_string_size(side[0],HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
 		var at: Vector2 = origin+Vector2(under.get_center().x,under.end.y)*scale_by+Vector2(-width*0.5,13)
-		draw_string(font,at,side[0],HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color(LATER,0.8))
+		draw_string(font,at,side[0],HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color(LATER,0.8))
 
 func _box(state: String) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()

@@ -14,7 +14,6 @@ var bolt_nodes: Array[Node3D]=[]
 var connection_nodes: Dictionary={}
 var bridge: Node3D
 var bridge_shapes: Array[Dictionary]=[]
-var label: Label3D
 
 func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game=workshop;spec=definition;equipment_id="core_guide"
@@ -23,7 +22,6 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	for i in range(3):
 		var node=game.box(panel,Vector3(0,.11-i*.11,.08),Vector3(.16,.08,.06),game.material(Color("e8b46b")))
 		buttons.append(control_entry(node,["advance","stop","return"][i],["Core guide: Next","Core guide: Stop","Core guide: Back"][i],.09))
-	label=game.sign_panel(panel,"CORE GUIDE",Vector3(0,.43,0),Vector2(2.1,.55),30,.002)
 	for entry in spec.bolts:
 		var node=game._mesh(entry.source);game.runtime.node(spec.uid).add_child(node);node.transform=game.source[entry.source].transform
 		game.box(node,Vector3(0,0,.012),Vector3(.019,.004,.003),game.material(Color("263a43")))

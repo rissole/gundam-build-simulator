@@ -11,12 +11,8 @@ const TOUCH := .005
 ## Used again after their load has left: the foot cradle returns to its pad, and
 ## the sole pallets use the right foot's store (sole_pallets.gd).
 const STAY: Array[String] = ["foot_cradle_pad","right_foot_store"]
-## A zone's sign stands while any of its racks is needed.
-const ZONE_SIGNS := {"STRUCTURAL STOCK":["shin","fork","spar","right_shin","right_fork","right_spar"]}
-
 var game: Node3D
-## Source support, or zone sign -> {loads, parts, boards, solids, base, bounds, solid, depth}.
-## `loads` is each source support it stands for -> that support's load.
+## Source support -> load, parts with their attached plates, solids and travel.
 ## `depth` runs from 0, standing, to 1, sunk out of sight.
 var stands: Dictionary = {}
 
@@ -27,26 +23,14 @@ func setup(workshop: Node3D, layout: Node3D) -> void:
 		var support: String = tasks[task].source_support
 		if support in STAY:continue
 		var parts: Array = layout.static_pieces.filter(func(piece):return piece.id == "CraneRack_"+task or piece.id == "CraneRack_"+task+"_tie")
-		var boards: Array = [layout.rack_signs[task]] if layout.rack_signs.has(task) else []
 		if support.ends_with("_store"):
 			for id in layout.blockout.pieces:
 				if id.begins_with(support+"_"):parts.append(layout.blockout.pieces[id])
-			# A blockout sign naming the store: its board, and the post under it.
-			var named: Array = layout.blockout.signs.get(support.trim_suffix("_store").replace("_"," ").to_upper(),[])
-			if not named.is_empty():
-				boards.append(named[0]);parts.append({"visual":named[1]})
-		if not parts.is_empty():stands[support] = _stand({support:tasks[task].load_uid},parts,boards)
-	for text in ZONE_SIGNS:
-		var sign: Array = layout.blockout.signs.get(text,[])
-		var racks: Array = ZONE_SIGNS[text].filter(func(task):return tasks.has(task))
-		if sign.is_empty() or racks.is_empty():continue
-		var loads := {}
-		for task in racks:loads[tasks[task].source_support] = tasks[task].load_uid
-		stands[text] = _stand(loads,[{"visual":sign[1]}],[sign[0]])
+		if not parts.is_empty():stands[support] = _stand(tasks[task].load_uid,parts)
 	game.model.changed.connect(_model_changed)
 
-func _stand(loads: Dictionary, pieces: Array, boards: Array) -> Dictionary:
-	var stand := {"loads":loads,"parts":[],"boards":boards,"solids":[],"base":INF,"bounds":AABB(),"solid":true,"depth":0.0}
+func _stand(load_uid: String, pieces: Array) -> Dictionary:
+	var stand := {"load_uid":load_uid,"parts":[],"solids":[],"base":INF,"bounds":AABB(),"solid":true,"depth":0.0}
 	for piece in pieces:
 		var visual: MeshInstance3D = piece.visual
 		var body: StaticBody3D = piece.get("body")
@@ -72,7 +56,7 @@ func _physics_process(delta: float) -> void:
 func _update(delta: float, instant: bool) -> void:
 	for support in stands:
 		var stand: Dictionary = stands[support]
-		var wanted: bool = stand.loads.keys().any(func(source):return needed(source,stand.loads[source]))
+		var wanted: bool = needed(support,stand.load_uid)
 		if stand.solid and not wanted:_set_solid(stand,false,instant)
 		elif wanted and not stand.solid and (instant or not _blocked(stand)):_set_solid(stand,true,instant)
 		var target := 0.0 if stand.solid else 1.0
@@ -94,7 +78,6 @@ func _set_solid(stand: Dictionary, solid: bool, instant: bool) -> void:
 	stand.solid = solid
 	for part in stand.parts:
 		if part.body != null:part.body.collision_layer = PhysicsLayers.WORLD if solid else 0
-	for board in stand.boards:board.visible = solid
 	if solid or instant or stand.solids.is_empty():return
 	# A piece left lying on a post falls with it: a sleeping body would hang there.
 	var above: AABB = stand.bounds.grow(.1)
@@ -119,8 +102,7 @@ func _blocked(stand: Dictionary) -> bool:
 	if not _query(whole.size,Transform3D(Basis.IDENTITY,whole.get_center()),PhysicsLayers.PLAYER).is_empty():return true
 	var own: Array[RID] = []
 	var crane = game.equipment.get_equipment("service_crane")
-	for load in stand.loads.values():
-		if crane != null and crane.stock_bodies.has(load):MotionSweep.collect_rids(crane.stock_bodies[load],own)
+	if crane != null and crane.stock_bodies.has(stand.load_uid):MotionSweep.collect_rids(crane.stock_bodies[stand.load_uid],own)
 	for solid in stand.solids:
 		for hit in _query(solid.size,solid.at,PhysicsLayers.ALL,own):
 			if _moves(hit.collider):return true

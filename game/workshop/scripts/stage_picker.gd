@@ -46,7 +46,7 @@ func _ready() -> void:
 	add_child(center)
 	var card = PanelContainer.new()
 	card.custom_minimum_size = Vector2(1120,690)
-	card.add_theme_stylebox_override("panel",hud.style(Color("101b23"),Color("a6bac344"),22))
+	card.add_theme_stylebox_override("panel",hud.style(Color("202d35"),Color("a6bac344"),22))
 	center.add_child(card)
 	var layout = VBoxContainer.new()
 	layout.add_theme_constant_override("separation",16)
@@ -54,7 +54,7 @@ func _ready() -> void:
 	var heading = VBoxContainer.new()
 	heading.add_theme_constant_override("separation",4)
 	layout.add_child(heading)
-	heading_title = hud.label("",27)
+	heading_title = hud.label("",26)
 	heading.add_child(heading_title)
 	var split = HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -125,16 +125,16 @@ func _make_preview() -> Control:
 	sections.add_theme_constant_override("separation",6)
 	body.add_child(sections)
 	do_text = _section("YOU'LL DO")
-	plain_text = hud.label("",15,Color("e0e7e7"))
+	plain_text = hud.label("",15,Color("eeeae1"))
 	plain_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	plain_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sections.add_child(plain_text)
 	note_row = HBoxContainer.new()
 	note_row.add_theme_constant_override("separation",6)
-	var warning = hud.label("⚠",14,Color("e8b46b"))
+	var warning = hud.label("⚠",15,Color("ffba32"))
 	warning.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
 	note_row.add_child(warning)
-	note_label = hud.label("",13,Color("ffd2a0"))
+	note_label = hud.label("",12,Color("ffc24a"))
 	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note_row.add_child(note_label)
@@ -155,7 +155,7 @@ func _make_preview() -> Control:
 func _section(title: String) -> Label:
 	var heading = hud.label(title,12,hud.tone)
 	sections.add_child(heading)
-	var text = hud.label("",15,Color("e0e7e7"))
+	var text = hud.label("",15,Color("eeeae1"))
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sections.add_child(text)
@@ -270,7 +270,13 @@ func _add_row(kind: String, id: String, title: String, number: int, current: boo
 	line.add_theme_constant_override("separation",8)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(line)
-	var badge = hud.label("%02d"%number if number > 0 else "↺",13,hud.muted)
+	var badge = hud.label("%02d"%number if number > 0 else "",12,hud.muted)
+	if number == 0:
+		badge.draw.connect(func():
+			var mid := Vector2(10,badge.size.y/2)
+			badge.draw_arc(mid,6,-PI*.8,PI*.95,24,hud.muted,1.6,true)
+			badge.draw_polyline(PackedVector2Array([mid+Vector2(-5,-8),mid+Vector2(-5,-3),mid+Vector2(0,-3)]),hud.muted,1.6,true)
+		)
 	badge.custom_minimum_size.x = 24
 	line.add_child(badge)
 	var name = hud.label(title,15)
@@ -290,7 +296,7 @@ func _row_input(event: InputEvent, index: int) -> void:
 	if event.double_click:activate()
 
 func _row_style(chosen: bool) -> StyleBoxFlat:
-	var box: StyleBoxFlat = hud.style(Color("1b343c") if chosen else Color("101b2300"),hud.tone if chosen else Color("a6bac300"),8)
+	var box: StyleBoxFlat = hud.style(Color("394b56") if chosen else Color("202d3500"),hud.tone if chosen else Color("a6bac300"),8)
 	if chosen:
 		box.set_border_width_all(0)
 		box.border_width_left = 3

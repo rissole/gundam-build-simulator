@@ -35,17 +35,18 @@ func _init(owner_hud: CanvasLayer) -> void:
 
 func build(root: Control) -> void:
 	manual = hud.panel_at(root,Vector2(1,0),Rect2(-366,24,342,0))
-	manual.add_theme_stylebox_override("panel",hud.style(Color("101b2399"),Color("a6bac344"),12))
+	manual.add_theme_stylebox_override("panel",hud.style(Color("202d35f7"),Color("a6bac344"),12))
 	var column = VBoxContainer.new()
 	column.add_theme_constant_override("separation",6)
 	manual.add_child(column)
-	chapter_line = hud.label("",12,hud.tone)
+	chapter_line = hud.label("",12,hud.muted)
+	chapter_line.add_theme_font_override("font",hud.BOLD)
 	chapter_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(chapter_line)
 	page_title = hud.label("",20)
 	page_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(page_title)
-	goal_label = hud.label("",14,hud.muted)
+	goal_label = hud.label("",20)
 	goal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(goal_label)
 	goal_rule = _rule()
@@ -53,7 +54,7 @@ func build(root: Control) -> void:
 	objective_rows = VBoxContainer.new()
 	objective_rows.add_theme_constant_override("separation",6)
 	column.add_child(objective_rows)
-	page_body = hud.label("",14,Color("e0e7e7"))
+	page_body = hud.label("",15,Color("eeeae1"))
 	page_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	page_body.custom_minimum_size.x = 300
 	page_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -67,10 +68,10 @@ func build(root: Control) -> void:
 	note_row = HBoxContainer.new()
 	note_row.add_theme_constant_override("separation",6)
 	note_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var warning = hud.label("⚠",13,Color("e8b46b"))
+	var warning = hud.label("⚠",12,Color("ffba32"))
 	warning.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
 	note_row.add_child(warning)
-	note_label = hud.label("",13,Color("ffd2a0"))
+	note_label = hud.label("",12,Color("ffc24a"))
 	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note_row.add_child(note_label)
@@ -154,47 +155,19 @@ func _free_children(node: Node) -> void:
 		child.free()
 
 func _tick_box(state: String) -> Control:
-	var holder = CenterContainer.new()
-	holder.custom_minimum_size = Vector2(16,16)
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box = PanelContainer.new()
-	box.custom_minimum_size = Vector2(16,16)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var surface = StyleBoxFlat.new()
-	surface.set_corner_radius_all(2)
-	surface.set_border_width_all(1)
-	if state == "current":
-		surface.bg_color = hud.tone
-		surface.border_color = hud.tone
-	elif state == "done":
-		surface.bg_color = Color(0,0,0,0)
-		surface.border_color = hud.muted
-	else:
-		surface.bg_color = Color(0,0,0,0)
-		surface.border_color = hud.muted
-	box.add_theme_stylebox_override("panel",surface)
-	holder.add_child(box)
-	if state == "done":
-		var mark = hud.label("✓",11,hud.muted)
-		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		mark.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
-		box.add_child(mark)
-	elif state == "current":
-		var dot_holder = CenterContainer.new()
-		dot_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		dot_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		dot_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		box.add_child(dot_holder)
-		var dot = PanelContainer.new()
-		dot.custom_minimum_size = Vector2(6,6)
-		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var dot_style = StyleBoxFlat.new()
-		dot_style.bg_color = Color("10241f")
-		dot_style.set_corner_radius_all(3)
-		dot.add_theme_stylebox_override("panel",dot_style)
-		dot_holder.add_child(dot)
-	return holder
+	var mark := Control.new()
+	mark.custom_minimum_size = Vector2(18,18)
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.draw.connect(func():
+		var y := mark.size.y/2
+		if state == "done":
+			mark.draw_polyline(PackedVector2Array([Vector2(4,y),Vector2(8,y+4),Vector2(15,y-5)]),hud.muted,2,true)
+		elif state == "current":
+			mark.draw_rect(Rect2(0,0,3,mark.size.y),hud.tone)
+			mark.draw_line(Vector2(7,y),Vector2(17,y),Color.WHITE,1.5,true)
+			mark.draw_polyline(PackedVector2Array([Vector2(13,y-4),Vector2(17,y),Vector2(13,y+4)]),Color.WHITE,1.5,true)
+	)
+	return mark
 
 func diagram_entries(owner: String, page_index: int) -> Array:
 	var entries: Array = []
@@ -307,6 +280,7 @@ func _fill_step_panel(step: Dictionary) -> void:
 		chapter_line.visible = false
 		chapter_line.text = ""
 		var complete: bool = game.manual_progress.complete()
+		page_title.add_theme_font_size_override("font_size",20)
 		page_title.text = "Robot structure complete" if complete else "Assembly work remains"
 		goal_label.visible = not complete
 		goal_label.text = "Open the manual (M) to review unfinished steps." if not complete else ""
@@ -325,6 +299,7 @@ func _fill_step_panel(step: Dictionary) -> void:
 	page_title.text = str(step.get("title",""))
 	goal_rule.visible = true
 	var goal := str(definition.get("goal","")) if has_objectives else ""
+	page_title.add_theme_font_size_override("font_size",20 if goal.is_empty() else 15)
 	goal_label.visible = not goal.is_empty()
 	goal_label.text = goal
 	var owner := str(step.owner)
@@ -353,8 +328,9 @@ func _fill_step_panel(step: Dictionary) -> void:
 			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(_tick_box(kind))
 			var text := ManualObjectives.text(game,owner,objective)
-			var color: Color = hud.muted if ticked else (hud.tone if kind == "current" else Color("e0e7e7"))
-			var text_label = hud.label(text,14,color)
+			var color: Color = hud.muted if ticked else Color("f6f2e7")
+			var text_label = hud.label(text,15,color)
+			if kind == "current":text_label.add_theme_font_override("font",hud.BOLD)
 			text_label.name = "text"
 			text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			text_label.custom_minimum_size.x = 160
@@ -364,7 +340,7 @@ func _fill_step_panel(step: Dictionary) -> void:
 			row.set_meta("objective_count",count)
 			row.set_meta("objective_kind",kind)
 			if not count.is_empty():
-				var count_label = hud.label(count,13,hud.tone if kind == "current" else hud.muted)
+				var count_label = hud.label(count,12,hud.tone if kind == "current" else hud.muted)
 				count_label.name = "count"
 				count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 				row.add_child(count_label)

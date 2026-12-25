@@ -56,7 +56,6 @@ var lock_p={"yaw":1.0,"lean":1.0}
 var kit: RigControls
 var ghost: Node3D
 var buttons: Array[Dictionary]=[]
-var label: Label3D
 ## The rig panel post: out of the hangar (hidden, no collision) until it has
 ## a key to offer (decision B9: INSERT once both legs dock).
 var rig_panel: Node3D
@@ -75,7 +74,7 @@ func setup(workshop: Node3D, geometry: Node3D) -> void:
 	# in the demo moves the rig by hand; advance/return stay for request()).
 	var insert_button=preload("res://scripts/equipment_button.gd").make(game,panel,Vector3(-.10,.90,0),"INSERT",-PI/2)
 	buttons.append(control_entry(insert_button,"template:chest","Cycle contact inserts",.15,{"cycle_templates":true}))
-	label=game.sign_panel(panel,"HEAVY MODULE RIG",Vector3(-.08,1.75,0),Vector2(1.4,.4),28,.0015,-PI/2)
+	preload("res://scripts/primitives.gd").plate(panel,"HEAVY MODULE RIG",Vector3(-.07,1.16,0),.60,-PI/2)
 	kit=RigControls.new();add_child(kit);kit.setup(game,self)
 	for key in locks:
 		var root=Node3D.new();root.name="Waist_"+key+"_lock";game.runtime.node("pelvis").add_child(root);root.position=AssemblyRuntime.vec(spec.locks[key])

@@ -48,10 +48,10 @@ func build(root: Control) -> void:
 		texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(texture)
-		var key_icon = hud.keycap(str((i+1)%10),11)
+		var key_icon = hud.keycap(str((i+1)%10),12)
 		key_icon.position = Vector2(-1,-1)
 		content.add_child(key_icon)
-		var count = hud.label("",13)
+		var count = hud.label("",12)
 		count.position = Vector2(33,-1)
 		count.size = Vector2(33,19)
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -61,7 +61,7 @@ func build(root: Control) -> void:
 		id_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		content.add_child(id_label)
 		id_label.size = Vector2(66,0)
-		var variant_label = hud.label("",11,hud.tone)
+		var variant_label = hud.label("",12,hud.tone)
 		variant_label.position = Vector2(0,50)
 		variant_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		content.add_child(variant_label)
@@ -72,7 +72,7 @@ func build(root: Control) -> void:
 		pointer.hide()
 		card.add_child(pointer)
 		action_slots.append({"card":card,"model":texture,"count":count,"id":id_label,"variant":variant_label,"pointer":pointer,"kind":""})
-	rope_label = hud.label("",16,hud.tone)
+	rope_label = hud.label("",15,hud.tone)
 	root.add_child(rope_label)
 	rope_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	rope_label.offset_left = -260
@@ -81,7 +81,7 @@ func build(root: Control) -> void:
 	rope_label.offset_bottom = -140
 	rope_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	carry_panel = hud.panel_at(root,Vector2(0.5,1),Rect2(-240,-125,480,0))
-	carry_panel.add_theme_stylebox_override("panel",hud.style(Color("101b2380"),Color("a6bac318"),6))
+	carry_panel.add_theme_stylebox_override("panel",hud.style(Color("202d35f7"),Color("a6bac318"),6))
 	var carry_row = HBoxContainer.new()
 	carry_row.add_theme_constant_override("separation",10)
 	carry_panel.add_child(carry_row)
@@ -90,13 +90,13 @@ func build(root: Control) -> void:
 	carry_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	carry_label.clip_text = true
 	carry_row.add_child(carry_label)
-	set_down_hint = hud.hint_row(["Q"],"Set down",11)
+	set_down_hint = hud.hint_row(["Q"],"Set down",12)
 	carry_row.add_child(set_down_hint)
 	# A held magnetic connector has two actions: attach at a marked point, or stow.
 	connector_hints = HBoxContainer.new()
 	connector_hints.add_theme_constant_override("separation",10)
-	connector_hints.add_child(hud.hint_row(["LMB"],"Attach",11))
-	connector_hints.add_child(hud.hint_row(["Q"],"Stow",11))
+	connector_hints.add_child(hud.hint_row(["LMB"],"Attach",12))
+	connector_hints.add_child(hud.hint_row(["Q"],"Stow",12))
 	connector_hints.hide()
 	carry_row.add_child(connector_hints)
 	carry_panel.hide()
@@ -138,10 +138,10 @@ func _card_style(index: int) -> StyleBoxFlat:
 	var kind: String = action_slots[index].kind
 	var card: StyleBoxFlat
 	if hud.game.model.selected_pocket == index:
-		card = hud.style(Color("24423ea6"),Color("80dfbd"),3)
+		card = hud.style(Color("4b4435f7"),Color("ffba32"),3)
 		card.set_border_width_all(3)
-	elif not kind.is_empty() and kind == marked:card = hud.style(Color("101b237a"),Marker.AMBER,3)
-	else:card = hud.style(Color("101b237a"),Color("a6bac330"),3)
+	elif not kind.is_empty() and kind == marked:card = hud.style(Color("202d35f7"),Marker.AMBER,3)
+	else:card = hud.style(Color("202d35f7"),Color("a6bac330"),3)
 	return card
 
 ## Points at the pocket part the current step needs next ("" clears it): an amber

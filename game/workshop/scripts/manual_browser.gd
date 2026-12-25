@@ -26,7 +26,6 @@ var _selected: Dictionary = {}
 var _selected_panel: Control
 var _restore_scroll: int = 0
 var _lock_texture: Texture2D
-var _italic: Font
 
 func _init(owner_hud: CanvasLayer) -> void:
 	hud = owner_hud
@@ -46,7 +45,7 @@ func _ready() -> void:
 	card = PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel",hud.style(Color("101b23"),Color("a6bac344"),20))
+	card.add_theme_stylebox_override("panel",hud.style(Color("202d35"),Color("a6bac344"),20))
 	margin.add_child(card)
 	var layout = VBoxContainer.new()
 	layout.add_theme_constant_override("separation",14)
@@ -56,7 +55,7 @@ func _ready() -> void:
 	var heading = HBoxContainer.new()
 	heading.add_theme_constant_override("separation",12)
 	layout.add_child(heading)
-	var title = hud.label("Manual",27)
+	var title = hud.label("Manual",26)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
 	var close_button = hud.shortcut_button("Close","Esc")
@@ -102,9 +101,6 @@ func _ready() -> void:
 	detail.add_child(detail_title)
 	detail_goal = hud.label("",15,hud.muted)
 	detail_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_italic = SystemFont.new()
-	_italic.font_italic = true
-	detail_goal.add_theme_font_override("font",_italic)
 	detail.add_child(detail_goal)
 	detail_heading = hud.label("",12,hud.tone)
 	detail.add_child(detail_heading)
@@ -120,10 +116,10 @@ func _ready() -> void:
 	detail_scroll.add_child(detail_box)
 	note_row = HBoxContainer.new()
 	note_row.add_theme_constant_override("separation",6)
-	var warning = hud.label("⚠",14,Color("e8b46b"))
+	var warning = hud.label("⚠",15,Color("ffba32"))
 	warning.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
 	note_row.add_child(warning)
-	note_label = hud.label("",13,Color("ffd2a0"))
+	note_label = hud.label("",12,Color("ffc24a"))
 	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note_row.add_child(note_label)
@@ -307,14 +303,14 @@ func _add_chapter(id: String, title: String, pill, open: bool) -> void:
 	var row = PanelContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	row.add_theme_stylebox_override("panel",hud.style(Color("101b2300"),Color("a6bac300"),8))
+	row.add_theme_stylebox_override("panel",hud.style(Color("202d3500"),Color("a6bac300"),8))
 	var line = HBoxContainer.new()
 	line.add_theme_constant_override("separation",8)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(line)
-	var chevron = hud.label("▾" if open else "▸",14,hud.tone)
+	var chevron = hud.label("▾" if open else "▸",15,hud.tone)
 	line.add_child(chevron)
-	var name = hud.label(title,16)
+	var name = hud.label(title,15)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(name)
 	if pill != null:line.add_child(_pill(str(pill)))
@@ -331,7 +327,7 @@ func _add_step(step: Dictionary, reference: bool) -> void:
 	indent.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(indent)
 	var guide = ColorRect.new()
-	guide.color = Color("80dfbd55")
+	guide.color = Color("ffba3255")
 	guide.custom_minimum_size = Vector2(2,0)
 	guide.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -349,7 +345,7 @@ func _add_step(step: Dictionary, reference: bool) -> void:
 		var words = VBoxContainer.new()
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		words.add_child(hud.label(data.title,14))
+		words.add_child(hud.label(data.title,15))
 		words.add_child(hud.label(_status_word(state),12,hud.muted))
 		content.add_child(words)
 		if _is_tracked(data):
@@ -357,7 +353,7 @@ func _add_step(step: Dictionary, reference: bool) -> void:
 			here.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			content.add_child(here)
 	else:
-		var name = hud.label(data.title,14)
+		var name = hud.label(data.title,15)
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		content.add_child(name)
 	var index := _visible.size()
@@ -378,7 +374,7 @@ func _add_story(chapter_id: String, index: int, page: Dictionary) -> void:
 	indent.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(indent)
 	var guide = ColorRect.new()
-	guide.color = Color("80dfbd55")
+	guide.color = Color("ffba3255")
 	guide.custom_minimum_size = Vector2(2,0)
 	guide.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -386,7 +382,7 @@ func _add_story(chapter_id: String, index: int, page: Dictionary) -> void:
 	var row = PanelContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var title = hud.label(data.title,14)
+	var title = hud.label(data.title,15)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(title)
@@ -423,10 +419,10 @@ func _restyle() -> void:
 	_show_selected_panel.call_deferred()
 
 func _step_style(selected: bool, tracked: bool) -> StyleBoxFlat:
-	var bg := Color("101b2300")
+	var bg := Color("202d3500")
 	var border := Color("a6bac300")
-	if selected:bg = Color("1b343c")
-	if tracked:bg = Color("14342f") if selected else Color("102824")
+	if selected:bg = Color("394b56")
+	if tracked:bg = Color("453f33") if selected else Color("343637")
 	var box: StyleBoxFlat = hud.style(bg,border if not tracked else hud.tone,8)
 	if tracked:box.border_width_left = 3
 	elif selected:box.border_color = Color("a6bac344")
@@ -465,7 +461,7 @@ func _show_detail() -> void:
 	if not live:current = -1
 	if objectives.is_empty():
 		detail_heading.visible = false
-		var body = hud.label(str(definition.get("body","")),14,Color("e0e7e7"))
+		var body = hud.label(str(definition.get("body","")),15,Color("eeeae1"))
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.custom_minimum_size.x = 360
 		body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -486,22 +482,22 @@ func _show_detail() -> void:
 			var word := "Done" if ticked else ("In progress" if i == current else "Pending")
 			var row = PanelContainer.new()
 			row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_theme_stylebox_override("panel",hud.style(Color("14342f") if kind == "current" else Color("101b2300"),hud.tone if kind == "current" else Color("a6bac300"),6))
+			row.add_theme_stylebox_override("panel",hud.style(Color("453f33") if kind == "current" else Color("202d3500"),hud.tone if kind == "current" else Color("a6bac300"),6))
 			var line = HBoxContainer.new()
 			line.add_theme_constant_override("separation",8)
 			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(line)
 			# Numbered as shown: a hidden objective leaves no gap.
-			var number = hud.label("%d."%(indices.find(i)+1),14,hud.muted if ticked else Color("e0e7e7"))
+			var number = hud.label("%d."%(indices.find(i)+1),15,hud.muted if ticked else Color("eeeae1"))
 			number.custom_minimum_size.x = 22
 			line.add_child(number)
 			line.add_child(_circle(kind))
-			var text = hud.label(Objectives.text(hud.game,owner,objective),14,hud.muted if ticked else (hud.tone if kind == "current" else Color("e0e7e7")))
+			var text = hud.label(Objectives.text(hud.game,owner,objective),15,hud.muted if ticked else (hud.tone if kind == "current" else Color("eeeae1")))
 			text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			text.custom_minimum_size.x = 180
 			text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			line.add_child(text)
-			var status = hud.label(word,13,hud.tone if kind == "current" else hud.muted)
+			var status = hud.label(word,12,hud.tone if kind == "current" else hud.muted)
 			line.add_child(status)
 			detail_box.add_child(row)
 	var procedure: Dictionary=hud.game.manual_progress.procedure(owner,at)
@@ -531,7 +527,7 @@ func _show_story(page: Dictionary) -> void:
 	# Prose reads in paragraphs: about a line between them (step rows keep 4 px).
 	detail_box.add_theme_constant_override("separation",STORY_GAP)
 	for text in page.get("paragraphs",[]):
-		var paragraph = hud.label(hud.game.manual_progress.story_text(str(text)),15,Color("e0e7e7"))
+		var paragraph = hud.label(hud.game.manual_progress.story_text(str(text)),15,Color("eeeae1"))
 		paragraph.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		paragraph.custom_minimum_size.x = 360
 		paragraph.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -555,7 +551,7 @@ func _pill(text: String) -> Control:
 	var pill = PanelContainer.new()
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var locked := text == "lock"
-	var surface: StyleBoxFlat = hud.style(Color("14302c") if not locked else Color("1c2c33"),Color("80dfbd66") if not locked else Color("a6bac355"),6)
+	var surface: StyleBoxFlat = hud.style(Color("423b2e") if not locked else Color("1c2c33"),Color("ffba3266") if not locked else Color("a6bac355"),6)
 	surface.set_corner_radius_all(10)
 	surface.content_margin_top = 1
 	surface.content_margin_bottom = 1
@@ -594,7 +590,7 @@ func _circle(kind: String) -> Control:
 	box.add_theme_stylebox_override("panel",surface)
 	holder.add_child(box)
 	if kind == "done":
-		var mark = hud.label("✓",10,Color("14232c"))
+		var mark = hud.label("✓",12,Color("14232c"))
 		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		mark.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
@@ -632,7 +628,7 @@ func _lock_icon() -> TextureRect:
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if _lock_texture == null:
 		var image = Image.new()
-		var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect x="3.2" y="7.2" width="9.6" height="6.4" rx="1" fill="none" stroke="#a8b9be" stroke-width="1.4"/><path d="M5.4 7.2V5.1a2.6 2.6 0 0 1 5.2 0v2.1" fill="none" stroke="#a8b9be" stroke-width="1.4"/></svg>'
+		var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect x="3.2" y="7.2" width="9.6" height="6.4" rx="1" fill="none" stroke="#b1bcc0" stroke-width="1.4"/><path d="M5.4 7.2V5.1a2.6 2.6 0 0 1 5.2 0v2.1" fill="none" stroke="#b1bcc0" stroke-width="1.4"/></svg>'
 		if image.load_svg_from_string(svg) == OK:_lock_texture = ImageTexture.create_from_image(image)
 	if _lock_texture != null:rect.texture = _lock_texture
 	return rect

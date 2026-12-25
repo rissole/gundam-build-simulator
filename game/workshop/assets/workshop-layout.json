@@ -9786,7 +9786,7 @@
           "n": 5,
           "title": "Limbs & torso",
           "codes": "LG · CH · BP",
-          "colour": "#6fb39d",
+          "colour": "#3f8a94",
           "width": 2.85,
           "x0": -7.45,
           "x1": -4.6,
@@ -9825,7 +9825,7 @@
           "n": 2,
           "title": "Foot",
           "codes": "FA · PC",
-          "colour": "#e0a85a",
+          "colour": "#39464b",
           "width": 2.85,
           "x0": 4.7,
           "x1": 7.55,
@@ -9838,7 +9838,7 @@
           "n": 1,
           "title": "Foot",
           "codes": "FA",
-          "colour": "#e0a85a",
+          "colour": "#39464b",
           "width": 2.85,
           "x0": 8.75,
           "x1": 11.6,
@@ -9851,7 +9851,7 @@
           "n": 1,
           "title": "Leg drives",
           "codes": "LG",
-          "colour": "#6fb39d",
+          "colour": "#3f8a94",
           "width": 2.85,
           "x0": 8.75,
           "x1": 11.6,
@@ -9893,7 +9893,7 @@
           "n": 5,
           "title": "Legs",
           "codes": "LG",
-          "colour": "#6fb39d",
+          "colour": "#3f8a94",
           "width": 2.85,
           "x0": -7.45,
           "x1": -4.6,
@@ -10392,7 +10392,7 @@
             "H-24120",
             "FA-222-A"
           ],
-          "label": "Heel pads + foot fitting",
+          "label": "Heel fittings",
           "x0": 4.1,
           "x1": 4.7,
           "z0": -3.45,
@@ -29053,81 +29053,11 @@
         "solid": true
       }
     ],
-    "signs": [
-      {
-        "text": "HEAVY MODULE",
-        "position": [
-          -1.35,
-          1.12,
-          6.1
-        ],
-        "width": 1.6
-      },
-      {
-        "text": "LIMB",
-        "position": [
-          11.5,
-          1.12,
-          7.8999999999999995
-        ],
-        "width": 1.6
-      },
-      {
-        "text": "LEG PARKING",
-        "position": [
-          20.9,
-          1.12,
-          8.1
-        ],
-        "width": 1.6
-      },
-      {
-        "text": "ARM PARKING",
-        "position": [
-          15.7,
-          1.12,
-          -0.7
-        ],
-        "width": 1.2
-      },
-      {
-        "text": "FOOT",
-        "position": [
-          8.85,
-          1.12,
-          2.41875
-        ],
-        "width": 1.6,
-        "yaw": -90
-      },
-      {
-        "text": "STRUCTURAL STOCK",
-        "position": [
-          -10.35,
-          1.12,
-          17.6
-        ],
-        "width": 1.6
-      },
-      {
-        "text": "CHEST",
-        "position": [
-          -7,
-          1.7,
-          25.8
-        ],
-        "width": 1.2
-      },
-      {
-        "text": "BACKPACK",
-        "position": [
-          -7,
-          1.65,
-          34.3
-        ],
-        "width": 1.6
-      }
-    ],
+    "plates": {
+      "chest_store_leg_0.84_-0.45": "CHEST",
+      "backpack_store_leg_1.18_0.5": "BACKPACK",
+      "arm_park_pedestal_0.7_4.05": "ARM PARKING"
+    },
     "rope_stations": [
       {
         "id": "front_l_9.3",

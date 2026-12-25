@@ -13,7 +13,6 @@ const FINISHES = {
 }
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
 var _palette: Dictionary = {}
-var _sign_backing: StandardMaterial3D
 
 func material(color: Color, metal: float = 0.0, emissive: bool = false) -> StandardMaterial3D:
 	var coated = not emissive and FINISHES.has(color.to_html(false))
@@ -58,37 +57,69 @@ func box(parent: Node3D, pos: Vector3, dimensions: Vector3, mat: Material, solid
 		body.add_child(collision)
 	return mesh
 
-func sign_text(parent: Node3D, text: String, pos: Vector3, font_size: int = 36, color: Color = Color("d5e2df"), pixel_size: float = 0.008) -> Label3D:
-	var label = Label3D.new()
+const CONDENSED = preload("res://assets/fonts/SairaCondensed-SemiBold.ttf")
+const SMALL_PRINT = preload("res://assets/fonts/SairaCondensed-Medium.ttf")
+const STENCIL = preload("res://assets/fonts/SairaStencilOne-Regular.ttf")
+const INK := Color("f6efdd")
+const Builder = preload("res://scripts/rig_builder.gd")
+static var _plates := {}
+
+static func _print(parent: Node3D, text: String, pos: Vector3, font: Font, pixels: int, scale: float, color: Color) -> Label3D:
+	var label := Label3D.new()
+	label.font = font
 	label.text = text
 	label.position = pos
-	# Render more glyph pixels without changing physical lettering size.
-	label.font_size = font_size*2
-	label.pixel_size = pixel_size/2.0
+	label.font_size = pixels
+	label.pixel_size = scale
 	label.modulate = color
 	label.outline_size = 0
-	label.no_depth_test = false
+	label.shaded = true
 	label.double_sided = false
+	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(label)
 	return label
 
-func sign_panel(parent: Node3D, text: String, pos: Vector3, size: Vector2, font_size: int = 64, pixel_size: float = 0.002, rotation_y: float = 0.0) -> Label3D:
-	# Physical signs keep lettering distinct from equipment behind them. Normal
-	# depth testing also prevents a sign being legible through walls or machinery.
-	var mount = Node3D.new()
-	mount.name = "SignPanel"
-	mount.position = pos
-	mount.rotation.y = rotation_y
-	parent.add_child(mount)
-	if _sign_backing == null:
-		_sign_backing = new_material(Color("343d40"))
-		_sign_backing.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var plate = box(mount,Vector3.ZERO,Vector3(size.x,size.y,0.03),_sign_backing)
-	plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var label = sign_text(mount,text,Vector3(0,0,0.024),font_size,Color("eef0e8"),pixel_size)
-	# Fit each line inside its physical plate; long operation instructions used
-	# to spill across neighbouring machinery even though the board was small.
-	var longest = 1
-	for line in text.split("\n"):longest = maxi(longest,line.length())
-	label.pixel_size = minf(label.pixel_size,(size.x-0.12)/(longest*label.font_size*0.62))
+func sign_text(parent: Node3D, text: String, pos: Vector3, font_size: int, color: Color, pixel_size: float) -> Label3D:
+	var face := SMALL_PRINT if font_size <= 16 else CONDENSED
+	var label := _print(parent,text,pos,face,font_size*2,pixel_size/2,color)
+	print_range(label)
 	return label
+
+static func print_range(label: Label3D) -> void:
+	# Once capitals are under about three pixels high at 900p the stock picture
+	# still reads, but the small print only shimmers. Keep at least 4 m.
+	label.visibility_range_end = maxf(4.0,.69*label.font_size*label.pixel_size*235)
+
+## Both Sairas have a 0.69 em cap height. Fit the measured line between its fixings.
+static func lettering(parent: Node3D, text: String, at: Vector3, width: float, caps: float, face: Font = CONDENSED) -> Label3D:
+	var length := face.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,96).x
+	return _print(parent,text,at,face,96,minf(caps/(.69*96),width/maxf(1,length)),INK)
+
+static func stencil(parent: Node3D, text: String, at: Vector3, width: float, yaw: float) -> Label3D:
+	var label := lettering(parent,text,at,width,.11,STENCIL)
+	label.rotation.y = yaw
+	return label
+
+## Origin is the steel face. A brushed steel rim surrounds the dark enamel.
+## One shared mesh per size, including both screws, even on a moving support.
+static func plate(parent: Node3D, text: String, at: Vector3, width: float, yaw := 0.0) -> MeshInstance3D:
+	var h := .085 if width <= .30 else .135
+	var plate_node := MeshInstance3D.new()
+	plate_node.name = "Nameplate"
+	plate_node.set_meta("visual_only",true)
+	plate_node.position = at
+	plate_node.rotation.y = yaw
+	parent.add_child(plate_node)
+	if not _plates.has(width):
+		var rig := Builder.new()
+		rig.block("rim",Vector3(0,0,.004),Vector3(width,h,.008),"metal","support")
+		rig.block("inset",Vector3(0,0,.009),Vector3(width-.012,h-.012,.002),"foundation","rim")
+		for side in [-1,1]:rig.bolt(Vector3(side*(width/2-.019),0,.010),Vector3.BACK,.7)
+		_plates[width] = rig.baked_mesh()
+	plate_node.mesh = _plates[width]
+	plate_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var title := lettering(plate_node,text,Vector3(0,0,.011),width-.072,h*.48)
+	# Cull the entire fitting together when the screws are below a pixel.
+	plate_node.visibility_range_end = 12.0 if width <= .30 else 18.0
+	title.visibility_range_end = plate_node.visibility_range_end
+	return plate_node

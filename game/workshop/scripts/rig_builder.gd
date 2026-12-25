@@ -37,11 +37,17 @@ func _fold(mesh: Mesh, xf: Transform3D) -> void:
 		var surface := SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES);_surfaces[SURFACE] = surface
 	_surfaces[SURFACE].append_from(mesh,0,xf)
 
+## Repeated fittings can instance just the finished mesh.
+func baked_mesh() -> ArrayMesh:
+	var mesh: ArrayMesh = _surfaces[SURFACE].commit()
+	mesh.surface_set_material(0,RigKit.material())
+	return mesh
+
 ## One MeshInstance3D for the whole group.
 func _draw() -> void:
 	if not _surfaces.has(SURFACE):return
 	var mesh := MeshInstance3D.new();mesh.name = "Rig_"+_group_name
-	mesh.mesh = _surfaces[SURFACE].commit();mesh.mesh.surface_set_material(0,RigKit.material())
+	mesh.mesh = baked_mesh()
 	mesh.set_meta("platform_kit_mesh",true)
 	group.add_child(mesh)
 

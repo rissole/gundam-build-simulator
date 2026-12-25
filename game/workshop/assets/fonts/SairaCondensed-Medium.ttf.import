@@ -2,24 +2,24 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://q15dc0vq1gkb"
-path="res://.godot/imported/DejaVuSansMono.woff2-db5e0b46d95bc640573ca85485b447a5.fontdata"
+uid="uid://dwmje66801e6k"
+path="res://.godot/imported/SairaCondensed-Medium.ttf-1fff882496c3b2707498299b2945cad0.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/DejaVuSansMono.woff2"
-dest_files=["res://.godot/imported/DejaVuSansMono.woff2-db5e0b46d95bc640573ca85485b447a5.fontdata"]
+source_file="res://assets/fonts/SairaCondensed-Medium.ttf"
+dest_files=["res://.godot/imported/SairaCondensed-Medium.ttf-1fff882496c3b2707498299b2945cad0.fontdata"]
 
 [params]
 
 Rendering=null
 antialiasing=1
-generate_mipmaps=false
+generate_mipmaps=true
 disable_embedded_bitmaps=true
 multichannel_signed_distance_field=false
 msdf_pixel_range=8
 msdf_size=48
-allow_system_fallback=true
+allow_system_fallback=false
 force_autohinter=false
 modulate_color_glyphs=false
 hinting=3

@@ -16,7 +16,7 @@ func setup(controller: Node3D) -> void:
 	panel.offset_left = -270;panel.offset_right = 270;panel.offset_top = -100;panel.offset_bottom = -24
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint = Label.new();panel.add_child(hint);hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size",18)
+	hint.add_theme_font_size_override("font_size",15)
 	panel.hide()
 
 func open() -> String:

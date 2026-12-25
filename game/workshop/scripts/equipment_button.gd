@@ -7,9 +7,8 @@ static func make(game: Node, parent: Node3D, at: Vector3, caption: String, yaw: 
 	key.set_meta("control_bank",parent)
 	var faces: Array = parent.get_meta("button_faces",[])
 	faces.append(key);parent.set_meta("button_faces",faces)
-	var label = Label3D.new();key.add_child(label);label.position.z = .03
-	label.text = caption;label.font_size = 32;label.pixel_size = .0013
-	label.modulate = Color("f2f4ec");label.outline_size = 0
+	if not caption.is_empty():
+		preload("res://scripts/primitives.gd").lettering(key,caption,Vector3(0,0,.0285),.20,.085 if caption.length()==1 else .04)
 	return key
 
 ## Opt in explicitly. The handler receives (held: bool, delta: float), with true

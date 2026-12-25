@@ -58,13 +58,12 @@ SOLE_Y = .55
 FOOT_DZ = round(zones.ANCHORS["foot"][1]-6.3, 6)
 assert zones.ANCHORS["foot"][0] == LIMB_X, "the foot dispatch stands on the limb lane"
 # The Foot Bay is where the foot is built (FA-02 identity switch Phase 4,
-# option A, 2026-12-22): its floor pad, corner marks, roof light and FOOT sign
+# option A, 2026-12-22): its floor pad, corner marks, and roof light
 # cover the jig, the kit table, the cradle rack, both foot panels and
 # Workbenches 1-4 (reorganise 2026-12-22), between the bays around it (bulky
 # x 8.75, staging z 0.2, limb z 7.8). The east edge runs 5 cm under the east
-# crane column's base (x 24.9-25.7, z 0.6-1.4). The sign stands at the bay's
-# west edge in front of the cradle rack, facing the walk in from the hall. The
-# foot's kit is in the hall's aisles 1-2; the right foot's store and the empty
+# crane column's base (x 24.9-25.7, z 0.6-1.4).
+# The foot's kit is in the hall's aisles 1-2; the right foot's store and the empty
 # pallet's rest are in staging.
 FOOT_BAY = (*at("foot", -5.25, -3.4), *at("foot", 10.85, 3.1))
 FOOT_BAY = (FOOT_BAY[0], FOOT_BAY[2], FOOT_BAY[1], FOOT_BAY[3])
@@ -119,11 +118,11 @@ END_BAY = .45           # an end bay's depth: from the shelving's mouth to the h
 # the hip aisles nearest the heavy-module rig. West -> east; n is build order.
 SECTIONS = [
     dict(id="head", n=6, title="Shoulders & head", codes="SH · PD · HD", colour="#9c86cc", width=2.85),
-    dict(id="limbs_torso", n=5, title="Limbs & torso", codes="LG · CH · BP", colour="#6fb39d", width=2.85),
+    dict(id="limbs_torso", n=5, title="Limbs & torso", codes="LG · CH · BP", colour="#3f8a94", width=2.85),
     dict(id="hip_2", n=4, title="Hip", codes="PV", colour="#5f9bd1", width=2.85),
     dict(id="hip_1", n=3, title="Hip", codes="PV", colour="#5f9bd1", width=2.85),
-    dict(id="foot_2", n=2, title="Foot", codes="FA · PC", colour="#e0a85a", width=2.85),
-    dict(id="foot_1", n=1, title="Foot", codes="FA", colour="#e0a85a", width=2.85),
+    dict(id="foot_2", n=2, title="Foot", codes="FA · PC", colour="#39464b", width=2.85),
+    dict(id="foot_1", n=1, title="Foot", codes="FA", colour="#39464b", width=2.85),
 ]
 FASTENER_COLOUR = "#aab6b8"
 # Aisle groups share one run of shelving: up the east side from the mouth,
@@ -141,7 +140,7 @@ FASTENER_DIVIDER = ("foot_2", "hip_1")
 # cabinet of 12 drawers; ("L", [low, high]) large-part bay, 2 columns wide, 2
 # decks; ("P", [panel]) upright panel rack, 2 columns wide, low deck only.
 HALL_STOCK = {
- "foot": [("L",["FA-605-L","FA-605-R"],"Main input harness"),("d",["FA-305","H-24120","FA-222-A"],"Heel pads + foot fitting"),("d",[None,None,None],None),("s",["FA-220-A","FA-220-B","FA-221-A"],None),
+ "foot": [("L",["FA-605-L","FA-605-R"],"Main input harness"),("d",["FA-305","H-24120","FA-222-A"],"Heel fittings"),("d",[None,None,None],None),("s",["FA-220-A","FA-220-B","FA-221-A"],None),
           # FA-02 part numbers (fa02-identity-switch-plan.md §5).
           ("d",["FA-527-A","FA-528","FA-529-B"],"Pitch actuator"),("d",["FA-529-A","FA-530",None],None),("s",["FA-525-A","FA-525-B","FA-526-A"],None),
           ("s",["FA-510-A","FA-511-A","FA-512-A"],"Pitch actuator"),("s",["FA-514-A","FA-516-A","FA-517-A"],None),("s",["FA-518-A","FA-519-A","FA-521-A"],None),
@@ -194,7 +193,7 @@ CARRY_CLEAR = 3.4
 DEEP_LENGTH = 16*COL          # each side's new shelving, from the old end wall's front
 DEEP_ROOF = CARRY_CLEAR       # underside of the low roof, and the opening's height
 DEEP_WALL = .3
-LEGS_COLOUR = "#6fb39d"
+LEGS_COLOUR = "#3f8a94"
 DEEP_AISLES = {
  "foot_1": dict(id="leg_drives", title="Leg drives", codes="LG", colour=LEGS_COLOUR,
     west=[("L",["LG-341","LG-343"]),("L",["LG-346-A","LG-346-B"]),("L",["LG-353",None]),("s",["LG-340","LG-345-A","LG-345-B"]),
@@ -734,7 +733,7 @@ def contract():
                     rear_roots=[[10.0,27.95],[16.0,27.95]], rear_leaf=1.5,
                     duration=6.0),
         # chest_rear_work: the chest's rear dock, shared by the core and backpack.
-        zones=["limb_station","chest_rear_work"], elevators={}, groups={}, solids=[], signs=[],
+        zones=["limb_station","chest_rear_work"], elevators={}, groups={}, solids=[], plates={},
     )
     # Receivers on the robot read its entries, so they move with it.
     robot = data["robot"]
@@ -848,18 +847,6 @@ def contract():
                 dx=1 if ix==0 else -1;dz=1 if iz==0 else -1
                 box(f"{key}_mark_{ix}_{iz}_x",[x+dx*.35,.006,z],[.70,.012,.035],"yellow",solid=False)
                 box(f"{key}_mark_{ix}_{iz}_z",[x,.006,z+dz*.385],[.035,.012,.70],"yellow",solid=False)
-        if key == "stock":continue
-        bay_sign={"bulky":"HEAVY MODULE"}.get(key,key.replace("_"," ").upper())
-        sign=dict(text=bay_sign,position=[x0+.9,1.12,z0+.1],width=1.6)
-        if key == "arm_parking":
-            # On the open strip east of the cassette, facing the staging walkway.
-            sign.update(position=[r(ARM_PARKING_X+1.6),1.12,r(z1-.9)],width=1.2)
-        if key == "foot":
-            # The cradle rack fills the bay's north-west corner, so the sign
-            # stands just off the rack's west face, facing west (yaw degrees).
-            lo,hi=fs.bounds_local(CRADLE)
-            sign.update(position=[r(CRADLE_PAD[0]+lo[0]-.045),1.12,r(CRADLE_PAD[1]+(lo[2]+hi[2])/2)],yaw=-90)
-        data["signs"].append(sign)
     for x in data["crane"]["runways"]:
         for z in data["crane"]["columns"]:
             box(f"crane_base_{x}_{z}",[x,.12,z],[.8,.24,.8],"dark")
@@ -951,7 +938,7 @@ def contract():
         for z in [-.45,.45]:
             box(f"chest_store_pad_{x}_{z}",[r(cx+x),.80,r(cz+z)],[.24,.1,.24],"yellow")
             box(f"chest_store_leg_{x}_{z}",[r(cx+x),.375,r(cz+z)],[.18,.75,.18],"dark")
-    data["signs"].append(dict(text="CHEST",position=[cx,1.7,r(cz-1.7)],width=1.2))
+    data["plates"]["chest_store_leg_0.84_-0.45"] = "CHEST"
 
     # The core's waiting rack: two bays of open decks, a pad under each place.
     rack, (depth, tall, long) = data["core_rack"], data["core_rack"]["size"]
@@ -1004,8 +991,9 @@ def contract():
                     box(key+"_back",[.24 if x>0 else -.24,-.36,0],[.10,.72,.10],parent=key)
     for z in [.50,2.40]:box(f"bulky_backpack_crossbeam_{z}",[0,.64,z],[2.46,.12,.16],parent="bulky_insert_backpack")
     for x in [-.65,.65]:box(f"bulky_backpack_spine_{x}",[x,.64,1.45],[.14,.12,2.06],parent="bulky_insert_backpack")
-    data["signs"].append(dict(text="BACKPACK",position=[STORAGE["backpack"][0],1.65,r(STORAGE["backpack"][1]-.7)],width=1.6))
+    data["plates"]["backpack_store_leg_1.18_0.5"] = "BACKPACK"
 
+    data["plates"]["arm_park_pedestal_0.7_4.05"] = "ARM PARKING"
     # Passive arm parking and the single removable cassette start together.
     group("arm_cassette",at=[ARM_PARKING_X,0,ARM_PARKING_Z])
     for t in data["cassette"]["saddles"]:
@@ -1800,7 +1788,7 @@ def foot_rig_post(data):
 def foot_bay_audit(layout, data):
     """The Foot Bay tidy (FA-02 identity switch Phase 4): the bays' floor pads
     never overlap; the cradle rack and both foot panels stand inside the Foot
-    Bay, and every gap between them, the kit table and the signs is either
+    Bay, and every gap between them and the kit table is either
     closed or a walkway the player fits through; and the C01 ride platform
     finds room at the pickup and the landing. Its deck (crane_ride bounds: 1.6
     m square) hangs `offset` west of the beam, which rides over the cradle's
@@ -1835,11 +1823,6 @@ def foot_bay_audit(layout, data):
     portal=[[LIMB_X+leg["legs"][0],leg["z"][0]],[LIMB_X+leg["legs"][1],leg["z"][1]]]
     lane=LIMB_X+max(layout["foot_carrier"]["bogie"][0]/2,data["rail"]["pallet"]["lugs"]["x"][1])
     assert gap(post,portal)<.05 and post[0][0]>=lane+.2, ("foot rig post", post, portal, lane)
-    # Sign plates have no collision, so a walk must not cross one either.
-    for sign in data["signs"]:
-        (x,_,z),half=sign["position"],min(sign["width"],2.4)/2
-        plate=[[x-.015,z-half],[x+.015,z+half]] if sign.get("yaw",0) in (90,-90) else [[x-half,z-.015],[x+half,z+.015]]
-        assert gap(plate,post)>=WALKWAY, ("sign across the foot rig post's walk", sign["text"], plate)
     ride=layout["crane"]["ride"]["routes"]["foot_cradle"]
     assert ride["side"]==[-1,0,0]
     # The deck rests above the floor (crane_ride.DECK_REST) with the magnets on.
@@ -2336,14 +2319,12 @@ def module_store_rides(rides):
 
 
 def shell_audit(data):
-    """Every bay floor inside the hangar interior, every sign 0.1 m or more off a wall."""
+    """Every bay inside the hall and every plate fixed to a real member."""
     x0,x1,z0,z1=zones.INTERIOR
     for key,bay in data["bays"].items():
         b=bay["bounds"]
         assert b[0]>=x0-1e-6 and b[1]<=x1+1e-6 and b[2]>=z0-1e-6 and b[3]<=z1+1e-6, ("bay outside the hangar", key, b)
-    for sign in data["signs"]:
-        x,_,z=sign["position"]
-        assert x0+.1-1e-6<=x<=x1-.1+1e-6 and z0+.1-1e-6<=z<=z1-.1+1e-6, ("sign in a wall", sign["text"], sign["position"])
+    assert data["plates"].keys() <= {part["id"] for part in data["solids"] if part["solid"]}
 
 
 if __name__=="__main__":

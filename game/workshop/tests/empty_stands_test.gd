@@ -7,7 +7,6 @@ const Save = preload("res://scripts/workshop_save.gd")
 ## Used again after their load leaves, so they stay for the finished robot.
 const KEPT: Array[String] = ["CraneRack_foot_cradle","right_foot_store"]
 const RACK := "leg_shin_rack"
-const ZONE := "STRUCTURAL STOCK"
 const SHIN := "LG-100__001"
 ## Sections that ran to their end: a script error stops one without failing a check.
 var ran: Array[String] = []
@@ -49,23 +48,29 @@ func posts(support: String) -> int:return stands()[support].parts.filter(func(pa
 func up(support: String) -> bool:
 	var stand: Dictionary = stands()[support]
 	return stand.solid and stand.depth == 0.0 and met(support) == posts(support) \
-		and stand.parts.all(func(part):return part.visual.visible == part.shown and part.visual.global_transform.is_equal_approx(part.rest)) \
-		and stand.boards.all(func(board):return board.visible)
+		and stand.parts.all(func(part):return part.visual.visible == part.shown and part.visual.global_transform.is_equal_approx(part.rest))
 
 func gone(support: String) -> bool:
 	var stand: Dictionary = stands()[support]
 	return not stand.solid and stand.depth == 1.0 and met(support) == 0 \
-		and stand.parts.all(func(part):return not part.visual.visible and (part.body == null or part.body.collision_layer == 0)) \
-		and stand.boards.all(func(board):return not board.visible)
+		and stand.parts.all(func(part):return not part.visual.visible and (part.body == null or part.body.collision_layer == 0))
+
+func _plate_visible(text: String) -> bool:
+	for label in game.find_children("*","Label3D",true,false):
+		if label.text == text and label.get_parent().name == &"Nameplate":return label.is_visible_in_tree()
+	return false
 
 func fresh() -> void:
 	await open("")
 	var down: Array = stands().keys().filter(func(support):return not up(support))
-	expect(stands().size() == 25 and down.is_empty(),"a fresh workshop: all 24 stands and the zone sign are up and solid: %d, not up %s"%[stands().size(),str(down)])
+	expect(stands().size() == 24 and down.is_empty(),"a fresh workshop: all 24 stands are up and solid: %d, not up %s"%[stands().size(),str(down)])
 	ran.append("fresh")
 
 func round_trip() -> void:
 	await open("left_leg_build")
+	# The orientation room deliberately hides the whole hangar on a fresh start.
+	for text in ["CHEST","BACKPACK","STRUCTURAL SHIN","RIGHT STRUCTURAL SHIN"]:
+		expect(_plate_visible(text),text+" starts on its stand")
 	var crane = game.equipment.get_equipment("service_crane")
 	var error: String = stages.dock_foot(game.equipment.get_equipment("foot_carrier"))
 	if error.is_empty():error = stages.gantry_front("upper",true)
@@ -86,7 +91,7 @@ func round_trip() -> void:
 	await frames(40)
 	var fallen: Array = standing.filter(func(support):return support != RACK and not up(support))
 	expect(gone(RACK),"half a second later the shin's rack is gone, its title board too")
-	expect(up(ZONE),"its zone's sign stays for the five racks still in use")
+	expect(not _plate_visible("STRUCTURAL SHIN") and _plate_visible("RIGHT STRUCTURAL SHIN"),"the delivered shin takes down only its own rack plate")
 	expect(fallen.is_empty(),"and every other stand is still up: "+str(fallen))
 
 	# Lifted back off with the player standing where the rack was.
@@ -141,13 +146,10 @@ func finished() -> void:
 	if shown.is_empty():print("VISIBLE_AT_COMPLETE none")
 	for group in shown:print("VISIBLE_AT_COMPLETE ",group," ",shown[group])
 	expect(shown.keys().all(func(group):return group in KEPT) and solid.keys().all(func(group):return group in KEPT),"at complete only posts that are used again are visible or solid: shown %s, solid %s"%[str(shown.keys()),str(solid.keys())])
-	var signs: Dictionary = game.leg_layout.blockout.signs
-	var lit: Array = signs.keys().filter(func(text):return signs[text][0].visible)
-	expect("CHEST" not in lit and "BACKPACK" not in lit and ZONE not in lit and lit.size() == signs.size()-3,"the chest and backpack stores' signs and the emptied leg racks' zone sign are down and the hall's others stay: "+str(lit))
-	var titles: Array = game.leg_layout.rack_signs.keys().filter(func(task):return game.leg_layout.rack_signs[task].visible)
-	titles.sort()
-	# The heavy rack's bearing title has no posts under it, so no stand takes it.
-	expect(titles == ["foot_cradle","hip_bearing"],"the emptied racks' title boards are down: "+str(titles))
+	for text in ["CHEST","BACKPACK","STRUCTURAL SHIN","RIGHT STRUCTURAL SHIN"]:
+		expect(not _plate_visible(text),text+" is stowed with its own stand")
+	for text in ["ANKLE CRADLE","WAIST BEARING","ARM PARKING"]:
+		expect(_plate_visible(text),text+" remains on its fixed frame")
 	# On the hook every trip reads alike: only the store's own trip raises it.
 	var crane = game.equipment.get_equipment("service_crane")
 	var chest: Dictionary = game.model.assemblies.chest
