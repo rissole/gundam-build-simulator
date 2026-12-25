@@ -48,7 +48,7 @@ Pieces and checks: [sockets.py](sockets.py) (add `more` for turning, the ring's 
 | 24 | Drive lead | Thread through | Lead | The spine | In at the shoe, out near the foot |
 | 25 | C-bridge | Clamp and screw | C, 2 M16 | Two clamps from the armour stand | |
 | 26 | Three clevises | Wrench | 3 forks, 6 M12 | First screw | |
-| 27 | Clevis bushes | Press | 6 | Tight fit | Bronze in every fork |
+| 27 | Clevis bushes | Press | 3 short, 3 long: the long one on the side the fork is wider | Tight fit | Bronze in every fork |
 | 28 | Motor pins | Push through | 3 pins, 6 spring rings | The bushes | Click, click |
 | 29 | Arm cable | Slide in | Cable | The plates | It lies in the hollow tongue |
 | 30 | Two small plugs | Plug | Sensor lead | | The sensor's lamp turns green |
@@ -97,7 +97,7 @@ Cup, rim and liner; two-piece ring, four bolts, four washers; root; bridge with 
 
 ## What others need
 
-- **Motors:** eye Ø90 × 48 with a Ø40 hole; neck at most Ø28 for the first 140 mm, body Ø100. The arm's 15° cone and 5° twist then clear.
+- **Motors:** the eye is a ring Ø90 × 16 round a ball Ø78, 62 wide, with a Ø40 hole; neck at most Ø28 for the first 140 mm, body Ø100. Each motor leans up to 40° toward the fork's far cheek and 16° the other way. The arm's 15° cone and 5° twist then clear (`sockets.py more`, also in `whole.py fit`).
 - **Workshop:** two tools, a **grease pump** (a nipple needs one) and the **wooden test ball**, Ø0.68 with a handle. A bench crane; space 1.6 × 1.6 m.
 - **Modelling:** of the two pairs the right one is modelled and the left one mirrored. The drawings don't show holes. The saddle's hollow, petals, liners, keys and grease gaps are the shapes to get right.
 - **Dock:** its shoulder plug waits at (1.36, −0.50, 14.10); the socket for it is under the tongue at (1.615, −0.55, 14.165), facing down. It needs about 0.4 m of slack.

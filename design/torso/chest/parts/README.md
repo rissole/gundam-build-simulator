@@ -9,21 +9,22 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 | Name | What | Numbers | Built |
 | --- | --- | --- | --- |
 | `base` | Waist flange, feet, lower legs, ledges, spine legs, track, deck | CH-101..149 | On the lift, up: the flange is 1.0 m above the floor |
-| `mounts` | Four rubber mounts with their latches | CH-301..349 | Bench, then onto the base |
+| `mounts` | Four rubber mounts with their latches | CH-301..320 | Bench, then onto the base |
 | `skeleton` | Ribs, spine, shoulder beam, backpack rails, bands, front rail, lifting posts, lugs, front ties | CH-201..299 | On the lift, down |
 | `neck` | Neck mount: bridge box, fixed spoke, key | CH-351..399 | Bench, then the crane |
 | `dock` | Core dock; power from it to the waist, cockpit, shoulders, chest front, neck and backpack | CH-151..199 | On the lift, up, from behind, inside the finished skeleton |
 | `sockets` | Shoulder sockets, both sides | CH-801..849 | Bench, then the crane |
 | `hull`: `wheels`, `floor`, `cage` | Cockpit floor, wheels and their drive, cage, walls, roof | CH-401..599 | On the track in front of the lift |
-| `seat` | Pilot's seat and harness | CH-701..749 | Bench |
+| `seat` | Pilot's seat and harness | CH-700..749 | Bench |
 | `controls`: `sticks`, `pedals` | The two sticks with their linkages; the pedals | CH-751..799 | Bench |
 | `door`, `screens` | Cockpit's inner door, hinge, latch, seal; the three screens and their mounts | CH-601..699 | Bench, then the cockpit |
-| `intake` | Intake cartridge behind and with each ochre grille | CH-851..879 | Bench |
+| `intake` | Intake cartridge behind and with each ochre grille | CH-851..879, 981..990 | Bench |
 | `hatch` | Sternum hatch, hinge, opener, catch | CH-881..899 | Bench |
-| `armour` | Chest front with the leads to intakes and hatch, top with collar, back plates | CH-901..949 | Stand beside the lift |
-| `belly` | Belly plates with rails and catches, under-chest panel, side covers | CH-951..979 | Bench and stand |
+| `armour` | Chest front with the leads to intakes and hatch, top with collar, back plates | CH-901..949, 992..995 | Stand beside the lift |
+| `coreframe` | Core frame: gunmetal heart frame with corner covers, ivory side plates and sill, round the core's door | CH-321..349 | Stand, then the lift, up; its two corner covers at the gantry |
+| `belly` | Belly plates with rails and catches, under-chest panel, side covers | CH-951..979, 996..998 | Bench and stand |
 
-**Order:** base → mounts → lift down → skeleton → neck → lift up, the whole skeleton in sight → dock → lift down → sockets → back plates → hull, seat, controls, door hung open → ride in → screens → door shut → ties
+**Order:** base → mounts → lift down → skeleton → neck → lift up, the whole skeleton in sight → dock → core frame → lift down → sockets → back plates → hull, seat, controls, door hung open → ride in → screens → door shut → ties
 → chest front → intakes → hatch → top → lift up → side covers, belly. Bench work can be done at any time before it is needed.
 
 ## Rules for everyone
@@ -31,7 +32,9 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 - **Hardware numbers are shared:** `H-ddlll` cap screw (H-12040 is M12 × 40), `L-ddlll` the same with a low head, where a full one has no room, `W-dd` washer, `N-dd` nut, `D-ddlll` dowel or pin, `R-dd` spring ring for a shaft or bore, `OR-ddd` round seal, `P-ddlll` split pin, `G-01` grease nipple.
   Use these thread sizes only: M6, M8, M10, M12, M16, M20, M24, M36. The same screw used in two places is one number: write `H-10025@hinge` for the second place.
   Their sizes are tables in `kit.py`, and the check refuses one drawn differently.
-- **Fasteners:** each has its own piece and hole. A screw with a washer is two pieces. Yellow is only for what the player works or a screw head they look for.
+- **The game's rule for a number:** letters, digits, at most one letter behind them: `CH-774-A` or `CH-110-R`, never `CH-851-A-R` or `CH-779-1`. A right and left pair needs a number of its own. The check refuses the rest.
+- **Fasteners:** each has its own piece and hole. [joints.py](joints.py) refuses a screw hole nothing sits in, in any copy of its piece, and one that is filled on one side of the chest and empty on the other. Holes that stay empty on purpose are listed there with their reason. A screw with a washer is two pieces. Yellow is only for what the player works or a screw head they look for.
+- **Planned squeezes** (press fits, seals, soft wires) are named in `fits`. Where one goes deeper than 1.5 mm, [squeezes.csv](squeezes.csv) says how deep it may go in place and on the way in; the check measures both.
 - **One number, one shape:** a different shape is a different number with its own place on the shelf, and one shape never has two. First make a piece fit both sides, by turning it round. If it can't, `hands=True` gives the right one `-R` and its mirror image `-L`. Where one unit is drawn and the second is its mirror image (`second="mirror"`: shoulder sockets, intakes), every piece of it has to pass the same test, or be soft, or say with `alike` how the very same piece lies in the second unit. [shapes.py](shapes.py) compares every copy and `whole.py fit` runs it.
 - **Seconds:** `kit.py` works them out; don't invent others. Long bench work is broken by a test, a first movement or a carry.
 - **Controls:** name what the hands do. Neighbouring pages differ, the kit checks it. Tools the player has: hands, torque wrench, mallet. A new tool needs a reason; so does a fixture. No levers.

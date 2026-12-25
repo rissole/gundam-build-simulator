@@ -356,7 +356,8 @@ WAITS = {
     ("cables", 1): ("Run the cables down the skeleton first.", ("neck", 1), ("down", 1)),
     ("dock", 1): ("Build the core dock first.", ("cables", 1), ("up", 1)),
     ("down", 1): ("Send the chest down first.", ("base", 1), ("gauge", 0), ("hooked", 0), ("belly bottom", 0), ("panel", 0), ("belly rails", 0), ("on", 0), ("under", 0)),
-    ("sockets", 1): ("Slide in both shoulder sockets first.", ("dock", 1), ("down", 1)),
+    ("core frame", 1): ("Fit the core frame first.", ("dock", 1), ("up", 1)),
+    ("sockets", 1): ("Slide in both shoulder sockets first.", ("core frame", 1), ("down", 1)),
     ("socket bolts", 1): ("Bolt the shoulder sockets first.", ("sockets", 1)),
     ("backs", 1): ("Hook on both back plates first.", ("socket bolts", 1)),
     ("cage", 1): ("Finish the cockpit's cage first.",),       # wheels and floor come before it, in whole.py
@@ -364,7 +365,7 @@ WAITS = {
     ("seat", 1): ("Fit the pilot's seat first.", ("cage", 1)),
     ("sticks", 1): ("Fit both sticks first.", ("cage", 1)),
     ("pedals", 1): ("Fit the pedals first.", ("cage", 1)),
-    ("in", 1): ("Ride the cockpit in first.", ("dock", 1), ("down", 1), ("inner door", 1), ("seat", 1), ("sticks", 1), ("pedals", 1)),
+    ("in", 1): ("Ride the cockpit in first.", ("core frame", 1), ("down", 1), ("inner door", 1), ("seat", 1), ("sticks", 1), ("pedals", 1)),
     ("cockpit plugs", 1): ("Plug in both cockpit cables first.", ("in", 1), ("down", 1)),
     ("side screens", 1): ("Fit both side screens first.", ("in", 1)),
     ("main screen", 1): ("Fit the main screen first.", ("in", 1)),
@@ -387,6 +388,7 @@ WAITS = {
     ("landed", 1): ("Land the chest on the waist first.", ("hooked", 1), ("gauge", 0), ("leaves", 0)),
     ("bolts", 1): ("Bolt the chest to the waist first.", ("landed", 1), ("leaves", 1)),
     ("plugs", 1): ("", ("landed", 1), ("leaves", 1)),
+    ("corners", 1): ("Hook on both corner covers first.", ("bolts", 1), ("leaves", 1)),
     ("held", 0): ("", ("bolts", 1)),                       # the crane lets go of the landed chest
     ("belly down", 1): ("", ("bolts", 1)),
     ("leaves", 0): ("Open the upper leaves first.",), ("leaves", 1): ("Close the upper leaves first.",),
@@ -411,7 +413,7 @@ def refusals():
     print("\nWhat stops a mistake")
     met = lambda w, s: (w[0] in s) == bool(w[1])
     def told(a, s):
-        for w in FIRST_UP if a == ("up", 1) and "dock" not in s else WAITS[a][1:]:
+        for w in FIRST_UP if a == ("up", 1) and "core frame" not in s else WAITS[a][1:]:
             if not met(w, s): return told(w, s) or w
     def can(a, s):
         if "landed" in s and a[0] in ("down", "up", "part way", "on", "under", "hooked", "air", "gauge", *LOW): return False    # the pendant goes dead with the floor plate up; low parts come off only at the lift

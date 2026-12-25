@@ -119,7 +119,7 @@ def fix_ch():
     page("fixed", "Fixed channel", "tap in", "bench", "Slide the middle slides into the fixed channels first.", "The same joint, one size out. Now it clacks twice, and the middle slide clicks up", waits=["middle"], extra=10)
     add("CH-959", "Fixed channel", channel(.635, 11.70, 12.50), "Stays put; the middle slide hangs in it", "bolted to both cross ties", "lies on the bench", way=[up(-.9)], mirror="x", carry="two-hand", apart=RA(.75), hands=True)
 joint(0, inner, mid_ch); middle = next(p for p in P if p.pn == "CH-960"); joint(1, middle, fix_ch); fixed = next(p for p in P if p.pn == "CH-959")
-leaf = add("CH-979-A", "Click spring", [slab(.655, .658, .108, .134, 12.345, 12.412), slab(.651, .655, .110, .127, 12.399, 12.411), slab(.651, .655, .1275, .134, 12.350, 12.366)], "A hump under the middle slide's pin: the middle plate stays up until it is dragged", "a screw through the channel's side", "sits in the channel", way=[(0, 0, 0)], mirror="x", carry="pocket", mat="yellow", made="spring steel", apart=RA(.95, .10), hands=True)
+leaf = add("CH-976", "Click spring", [slab(.655, .658, .108, .134, 12.345, 12.412), slab(.651, .655, .110, .127, 12.399, 12.411), slab(.651, .655, .1275, .134, 12.350, 12.366)], "A hump under the middle slide's pin: the middle plate stays up until it is dragged", "a screw through the channel's side", "sits in the channel", way=[(0, 0, 0)], mirror="x", carry="pocket", mat="yellow", made="spring steel", apart=RA(.95, .10), hands=True)
 bolt("H-06010", at(.663, 12.358, .1308), (-1, 0, 0), .010, .003, [leaf, fixed], "Holds a click spring").apart = RA(1.02, .10); fixed.cut.append(rod(at(.663, 12.358, .1308), X, .002, .0050))
 
 # --- frame that carries the rails -------------------------------------------------------------------------------------------------------------------
@@ -130,12 +130,12 @@ bolt("H-08025@tie", at(.650, TZ[0]+.025, .165), N, .025, .004, [], "Holds a tie 
 tie.cut += [rod(at(s*.650, TZ[0]+.025, .1655), N, .03, .0044) for s in (1, -1)]+[rod(at(s*.650, TZ[0]+.025, .1655), N, .0025, .0065) for s in (1, -1)]; fixed.cut += [rod(at(.650, z+.025, .1655), N, .030, .0044) for z in TZ]
 page("straps", "Straps", "screw", "bench", "Screw the joining arms onto the slides first.", "Each slide grows an arm, one reaching past the other", waits=["ties"])
 cx = lambda k, z: w_(k)(z)-RIBC
-s2 = add("CH-968-A", "Bottom strap", [slab(.585, .715, .087, D0, 11.835, 11.975)], "Joins the bottom plate to the inner slide", "two sunk screws", "hand, then a screw", way=[(-.3, 0, 0)], mirror="x", mat="steel", apart=(.02, .02, -.62), hands=True)
-s1 = add("CH-968-B", "Middle strap", [slab(.603, .885, .087, D0, 12.035, 12.175)], "Joins the middle plate to the middle slide, round the outside of the bottom plate", "two sunk screws", "hand, then a screw", way=[(.45, 0, 0)], mirror="x", mat="steel", apart=(.62, .0, -.3))
+s2 = add("CH-996", "Bottom strap", [slab(.585, .715, .087, D0, 11.835, 11.975)], "Joins the bottom plate to the inner slide", "two sunk screws", "hand, then a screw", way=[(-.3, 0, 0)], mirror="x", mat="steel", apart=(.02, .02, -.62), hands=True)
+s1 = add("CH-997", "Middle strap", [slab(.603, .885, .087, D0, 12.035, 12.175)], "Joins the middle plate to the middle slide, round the outside of the bottom plate", "two sunk screws", "hand, then a screw", way=[(.45, 0, 0)], mirror="x", mat="steel", apart=(.62, .0, -.3))
 def sunk(tag, x, z, q): p = bolt("L-06012@"+tag, at(x, z, .0870), BK, .012, .003, q, "Holds a strap; low and sunk, because the plates hang close in front", ats=[(0, 0, 0), up(.07)], sink=.0044); p.way = [(0, .0, 0)]; return p
 sunk("s2", .594, 11.87, [s2, inner]).apart = (.02, .12, -.62); sunk("s1", .614, 12.07, [s1, middle]).apart = (.62, .12, -.3)
 page("studs", "Top arms and studs", "screw in", "bench", "Screw in all twelve hang studs first.", "Yellow mushroom heads at three depths: two a side for each plate", waits=["straps"])
-s0 = add("CH-968-C", "Top arm", [slab(.94, 1.01, .120, .145, 12.03, 12.47), slab(.94, 1.01, .027, .120, 12.03, 12.18)], "Holds the top plate still", "a screw through the cross tie", "hand, then a screw", way=[(.3, 0, 0)], mirror="x", mat="dark", apart=(.75, .05, 0), hands=True)
+s0 = add("CH-998", "Top arm", [slab(.94, 1.01, .120, .145, 12.03, 12.47), slab(.94, 1.01, .027, .120, 12.03, 12.18)], "Holds the top plate still", "a screw through the cross tie", "hand, then a screw", way=[(.3, 0, 0)], mirror="x", mat="dark", apart=(.75, .05, 0), hands=True)
 b0 = bolt("H-12040@arm", at(.975, 12.445, .165), N, .040, .006, [s0], "Holds a top arm"); b0.apart = (.75, -.95, .1); tie.cut += [rod(at(s*.975, 12.445, .166), N, .05, .0064) for s in (1, -1)]
 stud = lambda x, z, d: [rod(at(x, z, d+HEAD), BK, .0040, .0095), rod(off(at(x, z, d+HEAD), [a*.0038 for a in BK]), BK, .0166, .0055)]
 def studs(k, zs, q, tag):
@@ -188,7 +188,7 @@ b = bolt("H-12050@hook", at(HM, 12.445, .145), BK, .050, .006, [fh, tie], "Holds
 page("parms", "Panel arms", "screw", "bench", "Screw both panel arms to the floor hooks first.", "Two arms reach out in front", waits=["hook"])
 add("CH-977-H", "Turn cup", [rod((.75, TY, 12.4925), Z, .0285, .0152, .0125), rod((.75, TY, 12.4925), Z, .010, .0125, .0082)], "Two ramps inside pull the turn stud up tight", "pressed into the arm", "tight fit", way=[(0, 0, .3)], mirror="x", carry="pocket", mat="brass", made="bronze", apart=(0, .30, .42), cut=[box(.738, .762, TY-.0045, TY+.0045, 12.49, 12.5045)])
 add("CH-977-F@hook", "Rubber ring", [rod((.75, 1.2545, 12.30), (0, 1, 0), .029, .0163, .0085)], "A quiet socket for a peg", "pressed into its hole", "tight fit", way=[(0, 0, .3)], mirror="x", carry="pocket", mat="rubber", made="rubber", apart=(-.1, -.25, .3))
-uar = add("CH-977-D", "Panel arm", [box(.72, .935, 1.165, 1.30, 12.4715, 12.510), box(.72, .78, 1.23, 1.835, 12.492, 12.535), box(.72, .78, 1.258, 1.284, 12.275, 12.4925)], "Holds the panel from the belly's own frame: a rubber ring behind, a turn cup in front", "two screws into the floor hook", "lies on the hook", way=[(0, 0, .3)], mirror="x", mat="dark", apart=(.0, .1, .55), cut=[rod((.75, TY, 12.48), Z, .042, .0155), rod((.75, 1.20, 12.30), (0, 1, 0), .2, .0165)], hands=True)
+uar = add("CH-975", "Panel arm", [box(.72, .935, 1.165, 1.30, 12.4715, 12.510), box(.72, .78, 1.23, 1.835, 12.492, 12.535), box(.72, .78, 1.258, 1.284, 12.275, 12.4925)], "Holds the panel from the belly's own frame: a rubber ring behind, a turn cup in front", "two screws into the floor hook", "lies on the hook", way=[(0, 0, .3)], mirror="x", mat="dark", apart=(.0, .1, .55), cut=[rod((.75, TY, 12.48), Z, .042, .0155), rod((.75, 1.20, 12.30), (0, 1, 0), .2, .0165)], hands=True)
 bolt("H-12050@parm", (HM, 1.20, 12.510), (0, 0, -1), .050, .006, [uar, fh], "Holds a panel arm", ats=[(0, 0, 0), (0, .075, 0)]).apart = (0, .1, .75)
 page("pull0", "First pull", "pull", "bench", "Pull the rails out once and push them home first.", "Clack, clack, and the bolts lock. Hold a tab: it all climbs back", waits=["parms"], kind="test", extra=45)
 page("hang", "Hang the rails", "crane", "lift up", "Hang the belly rails on the floor's edge first.", "The hooks drop over the edge you walked on", waits=["pull0"], kind="carry", extra=60)
@@ -226,8 +226,8 @@ for n, w in (("bottom", "panel"), ("middle", "hbottom"), ("top", "hmiddle")):
     page("h"+n, f"Hang the {n} plate", {"bottom": "hang", "middle": "push", "top": "hang"}[n], "lift up", f"Fit the {n} belly plate first.", "On, down, click. All three feet are level" if n == "top" else "On, down, click", waits=[w, "p"+n]+(["bar", "covers"] if n == "bottom" else []), kind="carry", extra=20)
 page("down", "Pull the belly down", "pull", "at the waist", "Pull the belly plates down first.", "Clack: the catch lets go. Clack: the middle plate comes along. Clack: home and locked", waits=["htop"], kind="move", extra=10)
 
-FIT = [("CH-979-A", "CH-966", "the hump gives"), ("CH-977-F", "CH-978-E", "split nose squeezed by rubber"), ("CH-978-E", "CH-978-F", "split nose"), ("CH-970-C", "CH-970-B", "wound on the drum"), ("CH-977-F@hook", "CH-977-E", "rubber"), ("CH-977-F@hook", "CH-977-D", "pressed in"), ("CH-977-D", "CH-977-E", "bench only: the peg passes through a clear hole, checked when the panel goes on")]+[("CH-979-A", "CH-966@2", "the hump gives")]
-NUM = (951, 979); ROOM = (-2.03, 2.03, -.81, 2.01, 11.44, 13.26)
+FIT = [("CH-976", "CH-966", "the hump gives"), ("CH-977-F", "CH-978-E", "split nose squeezed by rubber"), ("CH-978-E", "CH-978-F", "split nose"), ("CH-970-C", "CH-970-B", "wound on the drum"), ("CH-977-F@hook", "CH-977-E", "rubber"), ("CH-977-F@hook", "CH-975", "pressed in"), ("CH-975", "CH-977-E", "bench only: the peg passes through a clear hole, checked when the panel goes on")]+[("CH-976", "CH-966@2", "the hump gives")]
+NUM = ((951, 979), (996, 998)); ROOM = (-2.03, 2.03, -.81, 2.01, 11.44, 13.26)
 kit.ways(P, {**{'CH-954@'+n: 'from the front, while its plate still lies alone on the bench' for n in ('middle', 'bottom')}, 'L-06012@s2': 'from the front, while the plates still lie on their own part of the bench', 'L-06012@s1': 'from the front, while the plates still lie on their own part of the bench', 'H-12050@hook': [(0, 0.094, -0.035)]})
 def after(a, b):                                               # G holds the pages in order: put page a after page b
     p = next(g for g in G if g.id == a); G.remove(p); G.insert(next(i for i, g in enumerate(G) if g.id == b)+1, p)
@@ -240,12 +240,12 @@ SUB = Sub("belly", "Belly, under-chest panel and side covers", NUM, ROOM, G, P, 
 
 # --- the hanging, the pull and the neighbours -----------------------------------------------------------------------------------------------------------
 Q = [(p, q) for p in P for q in p.placed]; short = lambda p: p.pn
-IN2 = {"CH-963", "CH-964", "CH-965", "CH-966", "CH-968-A", "L-06012@s2", "CH-969", "CH-970-E"}
+IN2 = {"CH-963", "CH-964", "CH-965", "CH-966", "CH-996", "L-06012@s2", "CH-969", "CH-970-E"}
 barset = {"CH-955", "CH-956", "H-06035@ear", "CH-957", "CH-958"}
 def group(p, q):
     """Which of the moving lots a piece belongs to: 2 goes 0.8 m, 1 goes 0.4 m, 0 stays."""
     if p.was.endswith("@bottom") or p.was == "CH-951-A" or p.was in barset: return 2
-    if p.was.endswith("@middle") or p.was == "CH-951-B" or p.was in ("CH-960", "CH-968-B", "L-06012@s1", "CH-969@1"): return 1
+    if p.was.endswith("@middle") or p.was == "CH-951-B" or p.was in ("CH-960", "CH-997", "L-06012@s1", "CH-969@1"): return 1
     if p.was in ("CH-961", "CH-962", "L-06016@stop", "D-08045", "CH-964@2", "CH-965@2", "CH-966@2"): return 1
     if p.was in IN2: return 2
     return 0
@@ -289,13 +289,13 @@ def tests():
     bad |= run("Cover hangers, in from the side over their T-bolts", [([q for p, q in Q if p.pn == "CH-978-F" and q.lo[0] > 0], path((.3, 0, 0)))], nb+[q for p, q in Q if p.pn == "CH-978-G"], 30)
     bad |= run("Floor jaws, in from the front between strap and top arm, then up", [([q for p, q in Q if p.pn == "CH-974-B"], path((0, .4, -.05), off(up(-.09), (0, -.012, 0)), off(up(-.03), (0, -.009, 0))))], nb+works, 50)
     bad |= run("Side covers straight in 0.60 m", [([q for q in cover if q.lo[0] > 0], path((.6, 0, 0)))], nb+rest, 50)
-    bad |= run("Panel straight back 0.50 m", [(panel, path((0, .5, 0)))], nb+rest+cover, 50, skip=[("CH-977-H", "CH-977-G"), ("CH-977-D", "CH-977-G"), ("CH-977-E", "CH-977-F@hook")])
+    bad |= run("Panel straight back 0.50 m", [(panel, path((0, .5, 0)))], nb+rest+cover, 50, skip=[("CH-977-H", "CH-977-G"), ("CH-975", "CH-977-G"), ("CH-977-E", "CH-977-F@hook")])
     on = nb+rest+cover+panel; L = up(DROP)
     for n in ("bottom", "middle", "top"):
         near_ = off(L, tuple(a*.05 for a in N)); bad |= run(f"{n.capitalize()} plate hung: back 0.50 m, onto the studs, down 15 mm", [(plates[n], path(off(near_, (0, .45, 0)), near_, L))], on, 60, skip=[(a, b) for a in ("CH-979-B@"+n, "CH-979-B") for b in ("CH-969", "CH-969@0", "CH-969@1")]); on = on+plates[n]
     lots = {k: [q for p, q in Q if group(p, q) == k and p.pn != "CH-970-C"] for k in (0, 1, 2)}
     f2 = lambda t: up(-.8*t); f1 = lambda t: up(-.8*max(0, t-.5)); cat = {"CH-972", "CH-973-D"}
-    st = [q for q in lots[0] if q.key not in cat]; bad |= run("The pull, 0.80 m, bottom plate then both", [(lots[2], f2), (lots[1], f1)], st+nb+waist, 40, skip=[("CH-979-A", "CH-965@2")])
+    st = [q for q in lots[0] if q.key not in cat]; bad |= run("The pull, 0.80 m, bottom plate then both", [(lots[2], f2), (lots[1], f1)], st+nb+waist, 40, skip=[("CH-976", "CH-965@2")])
     rel = [min(q.lo[2] for q in lots[2] if q.key == "CH-964")-.4-max(q.hi[2] for q in lots[1] if q.key == "CH-962")]; print(f"  pick-up hook over its rubber after 0.40 m: {rel[0]*1000:.1f} mm; the same between middle slide and fixed channel")
     # the catch: bar, lever, bolt
     r = math.hypot(SH[1]-.0925, SH[0]-11.9095); worst = 9; a0 = math.atan2(SH[0]-11.9095, SH[1]-.0925)

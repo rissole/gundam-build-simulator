@@ -39,7 +39,7 @@ def block(s, ear):
     a = [LB(.180, .243, s-.02, s+.02, .046, .121)]
     return a+([LB(.243, .251, s-.02, s+.02, .088, .112), LB(.243, .272, s+.012, s+.02, .090, .110)] if ear else [])
 def bcut(s, ear): return [LR(XF, s-.03, s+.03, N, T), LR(XG, s-.03, s+.03, NG, .0185), hole(L(.249, s, N), IN, .04, .0031)]+([LX(.24, .26, s, NG, .0051)] if ear else [])
-add("CH-718-B", "Eared block", "blocks", block(.335, 1), "Same, with an ear: its ledge comes to rest on the strut", "one screw through block and tube", "tight on the tube", cut=bcut(.335, 1), way=[al(-.38)], mat="steel", made="aluminium", apart=al(-.03, .10), hands=True, **M)
+add("CH-700", "Eared block", "blocks", block(.335, 1), "Same, with an ear: its ledge comes to rest on the strut", "one screw through block and tube", "tight on the tube", cut=bcut(.335, 1), way=[al(-.38)], mat="steel", made="aluminium", apart=al(-.03, .10), hands=True, **M)
 add("CH-718-A", "Guide block", "blocks", block(.07, 0), "Runs down a guide tube when the seat strokes", "one screw through block and tube", "tight on the tube", cut=bcut(.07, 0), way=[al(-.12)], mat="dark", made="aluminium", apart=al(-.13, .06), **M)
 for t, s, a in (("", .07, al(-.19, .06)), ("@upper", .335, al(-.09, .10))):
     add("CH-719"+t, "Guide bush", "blocks", [LR(XG, s-.02, s+.02, NG, .0185, .015)], "Bronze for the guide tube to slide in", "pressed into the block", "tight in its bore", way=[al(-.06)], tool="mallet", carry="pocket", mat="brass", made="bronze", apart=a, **M)
@@ -238,7 +238,7 @@ FIX = slabs(); GO = .37; MOUNT = [(0, 1.6-.2*i, GO) for i in range(9)]
 STILL = {"CH-701", "CH-703", "CH-703@front", "H-06025@rear", "H-06025@front", "H-12040", "W-12"}                                 # stays on the floor when the slide moves
 BASE = STILL | {"CH-702", "CH-703@slide", "CH-703@slide2", "H-06025@slide", "CH-704", "CH-705", "CH-706", "CH-707", "H-08025", "P-03020", "CH-708", "D-08040", "CH-709", "H-06025@head", "CH-710", "CH-711", "CH-714", "H-10035@low", "W-10@low"}
 ALL = {p.pn for p in P}; BUCKET = ALL-BASE; HEAD = {"CH-731", "CH-732", "CH-736"}; NOFLOOR = {f"neighbour {i+1}" for i in range(len(FIX))}
-SUB = Sub("seat", "Pilot's seat", (701, 749), (-.29, .29, -.42, .44, F-.05, 14.45), G, P, fits=[("CH-729", "CH-723", "the belt is wound on, which a straight way in can't show; turning() checks it at rest"), ("CH-734", "CH-738", "the soft lap strap is held aside while the pad goes in; turning() checks both at rest")], fixed=FIX, mount=MOUNT, moves=[
+SUB = Sub("seat", "Pilot's seat", (700, 749), (-.29, .29, -.42, .44, F-.05, 14.45), G, P, fits=[("CH-729", "CH-723", "the belt is wound on, which a straight way in can't show; turning() checks it at rest"), ("CH-734", "CH-738", "the soft lap strap is held aside while the pad goes in; turning() checks both at rest")], fixed=FIX, mount=MOUNT, moves=[
     ("the slide goes forward", ALL-STILL-{"CH-704"}, lambda t: (0, .04*t, 0), {"CH-704"}), ("the slide goes back", ALL-STILL-{"CH-704"}, lambda t: (0, -.04*t, 0), {"CH-704"}),
     ("the seat strokes down in a crash", BUCKET, lambda t: al(-STROKE*t), {"CH-711"}), ("the headrest rises", HEAD, lambda t: (0, 0, .40*t), {"CH-733"}),
     ("the lock pins rise", {"CH-704", "P-03020"}, lambda t: (0, 0, .015*t), {"CH-705", "CH-707"}), ("the button is pressed", {"CH-745", "CH-747"}, lambda t: (0, -.005*t, 0), {"CH-746"}),

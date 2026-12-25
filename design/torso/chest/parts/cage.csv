@@ -32,7 +32,7 @@ c8,Fan,press on,floor,CH-532,Fan motor,1,51x44x44,steel and copper,Turns the fan
 c8,Fan,press on,floor,CH-533,Fan rotor,1,124x118x16,nylon,Blows air over your head,Pressed on the motor's shaft,Its fit,hand,pocket,
 c9,Lamp,plug,floor,CH-585,Door socket,1,49x40x40,brass and nylon,The main screen's cable plugs in here,Snaps into the door lintel,Its catch,hand,pocket,"Sealed socket, 50 mm"
 c9,Lamp,plug,floor,CH-541,Lamp body,1,90x90x18,aluminium,Holds the light; press the lens to switch it,Two screws into a roof bow,Held up by hand,hand,pocket,
-c9,Lamp,plug,floor,H-06016,M6 × 16 screw,2,22x9x9,steel,Holds the lamp,Threads in the roof bow,Its thread,torque wrench,pocket,
+c9,Lamp,plug,floor,H-06030,M6 × 30 screw,2,36x9x9,steel,Holds the lamp,Threads in the roof bow,Its thread,torque wrench,pocket,
 c9,Lamp,plug,floor,CH-542,Light,1,44x44x10,glass,Lights the cockpit,Snaps in the lamp body,Its spring,hand,pocket,"Sealed light, 44 mm"
 c9,Lamp,plug,floor,CH-543,Lens,1,94x94x28,frosted plastic,Spreads the light; it is the switch too,Quarter turn on the lamp body,Its catch,hand,pocket,
 c9,Lamp,plug,floor,CH-544,Roof lead,1,1813x1453x615,copper in rubber,"Power for lamp, fan and main screen","A plug at each, and on the side connector",The holes it is threaded through,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
