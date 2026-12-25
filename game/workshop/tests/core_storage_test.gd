@@ -11,6 +11,7 @@ func run() -> void:
 	await frames(2)
 	drawer_proof()
 	distant_colours()
+	shelf_lights()
 	drawn_stock()
 	card_aim()
 	shelf_aim()
@@ -98,6 +99,18 @@ func distant_colours() -> void:
 		if count==0 or sum/count>.08:off[item.model] = snappedf(sum/maxi(1,count),.001)
 	expect(compared.size()>=8 and off.is_empty(),"Distant storage keeps the near colours: %d compared, off %s"%[compared.size(),off])
 
+## A light bar sits under a deck. On the arm racks it once hung in the open.
+func shelf_lights() -> void:
+	var decks := []
+	var lights := []
+	for item in game.storage.fitting_batches:
+		if item.model.begins_with("deck_"):
+			for pose in item.poses:decks.append(pose*item.full.get_aabb())
+		elif item.model=="strip":
+			for pose in item.poses:lights.append(pose*item.full.get_aabb())
+	var loose := lights.filter(func(light): return not decks.any(func(deck): return deck.grow(.01).intersects(light)))
+	expect(lights.size()>20 and loose.is_empty(),"Every shelf light is carried by a deck: %d lights, loose %s"%[lights.size(),loose.map(func(box):return box.get_center())])
+
 func _paint_at(mesh: Mesh, from: Vector3) -> Variant:
 	if not triangles.has(mesh):triangles[mesh] = mesh.generate_triangle_mesh()
 	var hit: Dictionary = triangles[mesh].intersect_ray(from,Vector3.FORWARD)
@@ -117,9 +130,6 @@ func drawn_stock() -> void:
 	# MultiMesh buffers aren't readable on the dummy renderer.
 	for run in hall_node.fitting_batches:
 		for pose in run.poses:_obstacle(run.full,pose)
-	var cube := BoxMesh.new()
-	for poses in hall_node.empty.values():
-		for pose in poses:_obstacle(cube,pose)
 	var missed := []
 	var seen := {}
 	# Walk across the mouths, around the east end and between adjoining
@@ -233,6 +243,20 @@ func shelf_aim() -> void:
 	var right: int = totals.foot_2[0]+totals.core_works[0]
 	var wrong: int = totals.foot_2[1]+totals.core_works[1]
 	expect(right>=919 and wrong<=13,"Aisle 2 shelf centres: %d/980 right, %d wrong"%[right,wrong])
+	expect(totals.hip_2[0]>=445 and totals.hip_2[1]==0,"Both pairs of hip panels have a clear opening")
+	expect(totals.hip_1[0]>=711 and totals.hip_1[1]<=3,"Keep the aisle 3 pickups on the merge")
+	# Halfway between the regular grid's sample rays at the shared wall.
+	for kind in ["pv-101","pv-102-l","pv-102-r","pv-314"]:
+		var bin: Node3D = game.bins[kind]
+		var prop: MeshInstance3D = bin.get_node("ShelfPart")
+		for dz in [-.7,.7]:
+			var feet := Vector3(2.3,.01,bin.global_position.z+dz)
+			game.automation.place_player(feet)
+			game.camera.position.y = 1.63
+			game.automation.look_at_point((prop.global_transform*prop.mesh.get_aabb()).get_center())
+			game._update_target()
+			expect(game.targeting.offered_key=="E" and game.target.get("kind","")==kind,
+				"Take %s at %s, clear of the next aisle"%[kind,feet])
 
 func shelf_views() -> void:
 	var door: MeshInstance3D = game.bins["pc-514"].get_node("ShelfPart")

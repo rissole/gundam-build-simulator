@@ -9910,8 +9910,7 @@
           "x1": -11.5,
           "z0": -8.85,
           "z1": -1.05,
-          "spine": "x0",
-          "fitted": "both"
+          "spine": "x0"
         },
         {
           "id": "head_back",
@@ -9919,24 +9918,21 @@
           "x1": -8.65,
           "z0": -8.85,
           "z1": -8.25,
-          "spine": "z0",
-          "fitted": "both"
+          "spine": "z0"
         },
         {
           "id": "divider_1",
           "x0": -8.65,
           "x1": -7.45,
           "z0": -8.85,
-          "z1": -1.05,
-          "fitted": "both"
+          "z1": -1.05
         },
         {
           "id": "divider_2",
           "x0": -4.6,
           "x1": -3.4,
           "z0": -8.85,
-          "z1": -1.05,
-          "fitted": "west"
+          "z1": -1.05
         },
         {
           "id": "hip_2_back",
@@ -9958,16 +9954,14 @@
           "x0": 3.5,
           "x1": 4.7,
           "z0": -8.85,
-          "z1": -1.05,
-          "fitted": "east"
+          "z1": -1.05
         },
         {
           "id": "divider_5",
           "x0": 7.55,
           "x1": 8.75,
           "z0": -8.85,
-          "z1": -1.05,
-          "fitted": "west"
+          "z1": -1.05
         },
         {
           "id": "outer_east",
@@ -10010,8 +10004,7 @@
           "z0": -21.65,
           "z1": -8.85,
           "spine": "x0",
-          "joins": "z1",
-          "fitted": "both"
+          "joins": "z1"
         },
         {
           "id": "core_works_east",
@@ -10020,8 +10013,7 @@
           "z0": -21.65,
           "z1": -8.85,
           "spine": "x1",
-          "joins": "z1",
-          "fitted": "both"
+          "joins": "z1"
         },
         {
           "id": "core_works_back",
@@ -10029,8 +10021,7 @@
           "x1": 7.55,
           "z0": -21.65,
           "z1": -21.05,
-          "spine": "z0",
-          "fitted": "both"
+          "spine": "z0"
         },
         {
           "id": "core_shell_west",
@@ -10065,8 +10056,7 @@
           "z0": -21.65,
           "z1": -8.85,
           "spine": "x0",
-          "joins": "z1",
-          "fitted": "both"
+          "joins": "z1"
         },
         {
           "id": "legs_east",
@@ -10075,8 +10065,7 @@
           "z0": -21.65,
           "z1": -8.85,
           "spine": "x1",
-          "joins": "z1",
-          "fitted": "both"
+          "joins": "z1"
         },
         {
           "id": "legs_back",
@@ -10084,8 +10073,7 @@
           "x1": -4.6,
           "z0": -21.65,
           "z1": -21.05,
-          "spine": "z0",
-          "fitted": "both"
+          "spine": "z0"
         }
       ],
       "columns": [
@@ -10102,7 +10090,12 @@
           "x1": 12.2,
           "z0": -2.65,
           "z1": -1.05,
-          "facing": "west"
+          "facing": "west",
+          "rail_end": true,
+          "span": 1.88,
+          "deck_x": -0.14,
+          "stock_x": 0,
+          "right_end": true
         },
         {
           "section": "foot_1",
@@ -10117,7 +10110,14 @@
           "x1": 12.2,
           "z0": -4.25,
           "z1": -2.65,
-          "facing": "west"
+          "facing": "west",
+          "span": 1.36,
+          "deck_x": -0.16,
+          "stock_x": -0.16,
+          "levels": [
+            0.24,
+            1.11
+          ]
         },
         {
           "section": "foot_1",
@@ -10132,7 +10132,14 @@
           "x1": 12.2,
           "z0": -5.85,
           "z1": -4.25,
-          "facing": "west"
+          "facing": "west",
+          "span": 1.56,
+          "deck_x": -0.02,
+          "stock_x": 0,
+          "levels": [
+            0.21,
+            0.96
+          ]
         },
         {
           "section": "foot_1",
@@ -10147,7 +10154,12 @@
           "x1": 12.2,
           "z0": -7.45,
           "z1": -5.85,
-          "facing": "west"
+          "facing": "west",
+          "open_top": true,
+          "levels": [
+            0.21,
+            0.96
+          ]
         },
         {
           "section": "foot_1",
@@ -10162,7 +10174,8 @@
           "x1": 12.2,
           "z0": -9.85,
           "z1": -8.25,
-          "facing": "west"
+          "facing": "west",
+          "open_top": true
         },
         {
           "section": "foot_1",
@@ -10177,7 +10190,8 @@
           "x1": 8.75,
           "z0": -8.25,
           "z1": -6.65,
-          "facing": "east"
+          "facing": "east",
+          "open_top": true
         },
         {
           "section": "foot_1",
@@ -10192,7 +10206,8 @@
           "x1": 8.75,
           "z0": -6.65,
           "z1": -5.05,
-          "facing": "east"
+          "facing": "east",
+          "open_top": true
         },
         {
           "section": "foot_1",
@@ -10207,7 +10222,11 @@
           "x1": 8.75,
           "z0": -5.05,
           "z1": -3.45,
-          "facing": "east"
+          "facing": "east",
+          "levels": [
+            0.21,
+            0.96
+          ]
         },
         {
           "section": "foot_1",
@@ -10282,7 +10301,9 @@
           "x1": 8.75,
           "z0": -1.85,
           "z1": -1.05,
-          "facing": "east"
+          "facing": "east",
+          "left_end": true,
+          "covered_end": true
         },
         {
           "section": "foot_2",
@@ -10396,7 +10417,8 @@
           "z0": -2.65,
           "z1": -1.05,
           "facing": "east",
-          "left_end": true
+          "left_end": true,
+          "covered_end": true
         },
         {
           "section": "foot_2",
@@ -10588,7 +10610,9 @@
           "x1": 4.1,
           "z0": -1.85,
           "z1": -1.05,
-          "facing": "west"
+          "facing": "west",
+          "right_end": true,
+          "paired_end": true
         },
         {
           "section": "hip_1",
@@ -10602,7 +10626,8 @@
           "x1": 4.1,
           "z0": -2.25,
           "z1": -1.85,
-          "facing": "west"
+          "facing": "west",
+          "shared_deck": true
         },
         {
           "section": "hip_1",
@@ -10696,7 +10721,11 @@
           "x1": 4.1,
           "z0": -6.65,
           "z1": -5.85,
-          "facing": "west"
+          "facing": "west",
+          "levels": [
+            0.21,
+            0.74
+          ]
         },
         {
           "section": "hip_1",
@@ -10726,7 +10755,11 @@
           "x1": 4.1,
           "z0": -9.85,
           "z1": -8.25,
-          "facing": "west"
+          "facing": "west",
+          "levels": [
+            0.21,
+            1.01
+          ]
         },
         {
           "section": "hip_1",
@@ -10741,7 +10774,8 @@
           "x1": 0.65,
           "z0": -8.25,
           "z1": -6.65,
-          "facing": "east"
+          "facing": "east",
+          "open_top": true
         },
         {
           "section": "hip_1",
@@ -10789,7 +10823,11 @@
           "facing": "east",
           "rests": {
             "1": "PV-201"
-          }
+          },
+          "levels": [
+            0.21,
+            1.15
+          ]
         },
         {
           "section": "hip_1",
@@ -10814,7 +10852,9 @@
           "x1": 0.65,
           "z0": -1.85,
           "z1": -1.05,
-          "facing": "east"
+          "facing": "east",
+          "left_end": true,
+          "covered_end": true
         },
         {
           "section": "hip_2",
@@ -10829,7 +10869,14 @@
           "x1": 0.05,
           "z0": -3.45,
           "z1": -1.05,
-          "facing": "west"
+          "facing": "west",
+          "arms": true,
+          "levels": [
+            0.33,
+            1.13
+          ],
+          "right_end": true,
+          "paired_end": true
         },
         {
           "section": "hip_2",
@@ -10844,7 +10891,12 @@
           "x1": 0.05,
           "z0": -5.85,
           "z1": -3.45,
-          "facing": "west"
+          "facing": "west",
+          "arms": true,
+          "levels": [
+            0.33,
+            1.13
+          ]
         },
         {
           "section": "hip_2",
@@ -10873,7 +10925,8 @@
           "x1": 0.05,
           "z0": -8.25,
           "z1": -7.45,
-          "facing": "west"
+          "facing": "west",
+          "left_end": true
         },
         {
           "section": "hip_2",
@@ -10888,7 +10941,16 @@
           "x1": -0.65,
           "z0": -8.85,
           "z1": -8.25,
-          "facing": "south"
+          "facing": "south",
+          "open_top": true,
+          "levels": [
+            0.21,
+            1.3
+          ],
+          "left_end": true,
+          "right_end": true,
+          "return_left": 1.15,
+          "return_right": 0.1
         },
         {
           "section": "hip_2",
@@ -10903,7 +10965,13 @@
           "x1": -3.4,
           "z0": -8.25,
           "z1": -6.65,
-          "facing": "east"
+          "facing": "east",
+          "open_top": true,
+          "levels": [
+            0.21,
+            1.3
+          ],
+          "right_end": true
         },
         {
           "section": "hip_2",
@@ -10932,7 +11000,9 @@
           "x1": -3.4,
           "z0": -2.65,
           "z1": -1.05,
-          "facing": "east"
+          "facing": "east",
+          "left_end": true,
+          "covered_end": true
         },
         {
           "section": "hip_2",
@@ -11292,7 +11362,8 @@
           "z0": -8.85,
           "z1": -8.25,
           "facing": "south",
-          "right_end": true
+          "right_end": true,
+          "return_right": 0.1
         },
         {
           "section": "head",
@@ -11323,7 +11394,8 @@
           "z0": -8.85,
           "z1": -8.25,
           "facing": "south",
-          "left_end": true
+          "left_end": true,
+          "return_left": 0.35
         },
         {
           "section": "head",
@@ -11520,7 +11592,11 @@
           "facing": "east",
           "rests": {
             "1": "LG-343"
-          }
+          },
+          "levels": [
+            0.21,
+            1.15
+          ]
         },
         {
           "section": "leg_drives",
@@ -11676,7 +11752,8 @@
           "x1": 8.75,
           "z0": -21.05,
           "z1": -19.45,
-          "facing": "east"
+          "facing": "east",
+          "right_end": true
         },
         {
           "section": "leg_drives",
@@ -11797,7 +11874,8 @@
           "x1": 12.2,
           "z0": -21.05,
           "z1": -20.25,
-          "facing": "west"
+          "facing": "west",
+          "left_end": true
         },
         {
           "section": "leg_drives",
@@ -11812,7 +11890,9 @@
           "x1": 10.575,
           "z0": -21.65,
           "z1": -21.05,
-          "facing": "south"
+          "facing": "south",
+          "left_end": true,
+          "return_left": 0.225
         },
         {
           "section": "leg_drives",
@@ -11828,7 +11908,9 @@
           "x1": 11.375,
           "z0": -21.65,
           "z1": -21.05,
-          "facing": "south"
+          "facing": "south",
+          "right_end": true,
+          "return_right": 0.225
         },
         {
           "section": "core_works",
@@ -12232,7 +12314,8 @@
           "z0": -21.65,
           "z1": -21.05,
           "facing": "south",
-          "left_end": true
+          "left_end": true,
+          "return_left": 0.225
         },
         {
           "section": "core_works",
@@ -12249,7 +12332,8 @@
           "z0": -21.65,
           "z1": -21.05,
           "facing": "south",
-          "right_end": true
+          "right_end": true,
+          "return_right": 0.225
         },
         {
           "section": "core_shell",
@@ -12291,7 +12375,8 @@
           "x1": 0.65,
           "z0": -9.85,
           "z1": -9.45,
-          "facing": "east"
+          "facing": "east",
+          "shared_deck": true
         },
         {
           "section": "core_shell",
@@ -12307,7 +12392,12 @@
           "x1": 0.65,
           "z0": -10.65,
           "z1": -9.85,
-          "facing": "east"
+          "facing": "east",
+          "levels": [
+            0.21,
+            0.81,
+            1.35
+          ]
         },
         {
           "section": "core_shell",
@@ -12500,7 +12590,8 @@
           "x1": 0.65,
           "z0": -21.05,
           "z1": -20.25,
-          "facing": "east"
+          "facing": "east",
+          "right_end": true
         },
         {
           "section": "core_shell",
@@ -12605,7 +12696,8 @@
           "x1": 4.1,
           "z0": -21.05,
           "z1": -19.45,
-          "facing": "west"
+          "facing": "west",
+          "left_end": true
         },
         {
           "section": "core_shell",
@@ -12620,7 +12712,9 @@
           "x1": 2.475,
           "z0": -21.65,
           "z1": -21.05,
-          "facing": "south"
+          "facing": "south",
+          "left_end": true,
+          "return_left": 0.225
         },
         {
           "section": "core_shell",
@@ -12636,7 +12730,9 @@
           "x1": 3.275,
           "z0": -21.65,
           "z1": -21.05,
-          "facing": "south"
+          "facing": "south",
+          "right_end": true,
+          "return_right": 0.225
         },
         {
           "section": "legs",
@@ -12885,7 +12981,8 @@
           "z0": -21.65,
           "z1": -21.05,
           "facing": "south",
-          "left_end": true
+          "left_end": true,
+          "return_left": 0.225
         },
         {
           "section": "legs",
@@ -12902,7 +12999,20 @@
           "z0": -21.65,
           "z1": -21.05,
           "facing": "south",
-          "right_end": true
+          "right_end": true,
+          "return_right": 0.225
+        },
+        {
+          "section": "foot_1",
+          "face": "east",
+          "type": "s",
+          "families": [],
+          "label": null,
+          "x0": 11.6,
+          "x1": 12.2,
+          "z0": -8.25,
+          "z1": -7.45,
+          "facing": "west"
         }
       ],
       "panel_lean_degrees": 9,
@@ -13048,9 +13158,9 @@
           0
         ],
         "FA-300": [
+          -90,
           0,
-          90,
-          90
+          0
         ],
         "FA-105": [
           0,
@@ -13068,7 +13178,7 @@
           0
         ],
         "FA-403-L": [
-          0,
+          -90,
           90,
           0
         ],
@@ -13078,7 +13188,7 @@
           0
         ],
         "FA-404-L": [
-          0,
+          -90,
           90,
           0
         ],
@@ -13153,14 +13263,14 @@
           0
         ],
         "PV-530-L": [
-          90,
           0,
-          0
+          90,
+          90
         ],
         "PV-530-R": [
-          90,
           0,
-          0
+          90,
+          90
         ],
         "PV-203": [
           0,
@@ -13205,20 +13315,20 @@
         "PV-521-L": [
           0,
           0,
-          0
+          90
         ],
         "PV-510-L": [
-          0,
+          -90,
           90,
           0
         ],
         "PV-521-R": [
           0,
           0,
-          0
+          90
         ],
         "PV-510-R": [
-          0,
+          -90,
           90,
           0
         ],
@@ -14061,10 +14171,15 @@
       },
       "furniture": {
         "sections": [
-          "foot_2",
-          "core_works",
           "head",
           "limbs_torso",
+          "hip_2",
+          "hip_1",
+          "foot_2",
+          "foot_1",
+          "leg_drives",
+          "core_works",
+          "core_shell",
           "legs"
         ],
         "drawers": {
@@ -14245,9 +14360,16 @@
           "P": [
             0.21
           ],
+          "T": [
+            0.21
+          ],
           "t": [
             0.21
           ]
+        },
+        "forward": {
+          "PV-205": 0.135,
+          "PV-502": 0.06
         }
       },
       "fasteners": {
@@ -15804,6 +15926,7 @@
             "OR-120",
             null
           ],
+          "right_end": true,
           "label": "",
           "x0": -23.2,
           "x1": -22.4,
@@ -15821,6 +15944,7 @@
             "OR-110",
             null
           ],
+          "left_end": true,
           "label": "",
           "x0": -22.4,
           "x1": -21.6,

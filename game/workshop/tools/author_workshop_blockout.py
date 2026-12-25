@@ -333,9 +333,9 @@ def aisle_furniture(hall):
     # new blank row, and raise the sill by the same amount.
     deep = [(0, .4), (0, 1.275), (0, 1.725)]
     hall["furniture"] = dict(
-        sections=["foot_2", "core_works", "head", "limbs_torso", "legs"],
+        sections=[s["id"] for s in hall["sections"]],
         drawers=dict(m=small, c=compact, d=deep), spare_y=.8375,
-        shelves=dict(s=[.21, .81, 1.41], L=[.21, 1.11], X=[.21, 1.11], P=[.21], t=[.21]))
+        shelves=dict(s=[.21, .81, 1.41], L=[.21, 1.11], X=[.21, 1.11], P=[.21], T=[.21], t=[.21]))
     old = dict(m=[(d["x"], d["y"]) for d in hall["small_cabinet"]],
                c=[((i % 2-.5)*.4, .3*(1+i//2)) for i in range(12)],
                d=[(0, y) for y in hall["drawer_centres"]])
@@ -346,34 +346,72 @@ def aisle_furniture(hall):
         before = hall["shelves" if kind == "s" else "decks"]
         assert all(abs(a-b) <= .200001 for a, b in zip(before, levels)), kind
 
-    # One shell per 800 mm. Two half-width tall bays share a divided deck.
-    # At a joint only the bay on the right supplies the post.
+    # Turn broad panels on edge in the same slots. The two hip pairs
+    # used to intersect the deck between them. Open tops keep them
+    # below the carry clearance without moving either to another bay.
+    hall["rotations"].update({
+        "FA-300": [-90, 0, 0], "FA-403-L": [-90, 90, 0], "FA-404-L": [-90, 90, 0],
+        **{f"PV-521-{side}": [0, 0, 90] for side in "LR"},
+        **{f"PV-510-{side}": [-90, 90, 0] for side in "LR"},
+        **{f"PV-530-{side}": [0, 90, 90] for side in "LR"},
+    })
+    # The unused pitch between FA-300 and FA-401-L still needs a
+    # continuous back, plinth and posts, even without a bin.
+    gap = next(c for c in hall["columns"] if "FA-300" in c["families"])
+    hall["columns"].append(dict(gap, z1=gap["z0"], z0=round(gap["z0"]-.8, 3),
+                                type="s", families=[], label=None))
+    levels = {
+        "LG-320-L": [.21, 1.05], "LG-325-L": [.21, 1.05], "LG-330": [.21, .81, 1.35],
+        "LG-510": [.21, .99], "PC-207": [.21, .81, 1.35], "PV-111": [.21, 1.01],
+        "FA-301": [.21, .96], "FA-400": [.21, .96], "FA-300": [.21, .96],
+        "FA-101": [.24, 1.11], "PV-511": [.21, .74],
+        "PV-521-L": [.21, 1.30], "PV-521-R": [.21, 1.30],
+        "PV-540": [.33, 1.13], "PV-550": [.33, 1.13],
+    }
+    # Widen the rail deck into its neighbour. Keep the rail tips at
+    # their authored position and the backs on the original 800 pitch.
+    # Local X increases toward the mouth on this side.
+    decks = {"FA-100-A": (1.88, -.14, 0), "FA-101": (1.36, -.16, -.16),
+             "FA-104-B": (1.56, -.02, 0)}
+    # Bring the two small bottom pieces forward under the lip. Keep
+    # their card and the centre of the opening on the original pitch.
+    hall["furniture"]["forward"] = {"PV-205": .135, "PV-502": .060}
     runs = {}
     for c in hall["columns"]:
-        if c["section"] in hall["furniture"]["sections"]:
-            line = c["section"] if c["facing"] == "south" else c["x0"]
-            runs.setdefault((line, c["facing"]), []).append(c)
-            # Preserve headroom below the rolled cap, including the upper mat.
-            if set(c["families"]) & {"LG-320-L", "LG-325-L"}:
-                c["levels"] = [.21, 1.05]
-            if "LG-330" in c["families"]:
-                c["levels"] = [.21, .81, 1.35]
-            if "LG-510" in c["families"]:
-                # 715 mm below, 950 mm above, measured on the tilted harnesses.
-                c["levels"] = [.21, .99]
-            if "LG-512" in c["families"]:
-                c["open_top"] = True
-            if "levels" in c:
-                before = hall["shelves" if c["type"] == "s" else "decks"]
-                assert all(abs(a-b) <= .200001 for a, b in zip(before, c["levels"]))
+        line = c["section"] if c["facing"] == "south" else c["x0"]
+        runs.setdefault((line, c["facing"]), []).append(c)
+        families = set(c["families"])
+        if families & {"LG-512", "FA-300", "FA-401-L", "FA-403-L", "FA-404-L", "PV-103", "PV-521-L", "PV-521-R"}:
+            c["open_top"] = True
+        if families & {"PV-540", "PV-550"}:
+            c["arms"] = True
+        if "FA-100-A" in families:
+            c["rail_end"] = True
+        for family in families & decks.keys():
+            c["span"], c["deck_x"], c["stock_x"] = decks[family]
+        for family in families & levels.keys():
+            c["levels"] = levels[family]
+        if c.get("rests"):
+            c["levels"] = [.21, hall["decks"][1]]
+        if c["type"] in hall["furniture"]["shelves"]:
+            before = hall["shelves" if c["type"] == "s" else "decks"]
+            after = c.get("levels", hall["furniture"]["shelves"][c["type"]])
+            for i, (old_level, level) in enumerate(zip(before, after)):
+                family = c["families"][i] if i < len(c["families"]) else None
+                dz = hall["furniture"]["forward"].get(family, 0)
+                assert math.hypot(level-old_level, c.get("stock_x", 0), dz) <= .200001, c
     for (_, facing), run in runs.items():
         axis = "x" if facing == "south" else "z"
         run.sort(key=lambda c: c[axis+"0"], reverse=facing == "east")
         run[0]["left_end"] = run[-1]["right_end"] = True
-        if facing == "west":
+        if facing == "west" and run[-1]["section"] != "foot_1":
             run[-1]["paired_end"] = True
-        if facing == "east" and run[0]["section"] == "limbs_torso":
+        if facing == "east" and run[0]["section"] != "head":
             run[0]["covered_end"] = True
+        if facing == "south":
+            aisle = next(a for a in hall["sections"] if a["id"] == run[0]["section"])
+            run[0]["return_left"] = round(run[0]["x0"]-aisle["x0"], 3)
+            run[-1]["return_right"] = round(aisle["x1"]-run[-1]["x1"], 3)
         half = False
         for c in run:
             if half:
@@ -383,11 +421,6 @@ def aisle_furniture(hall):
             elif c["type"] == "t":
                 half = True
         assert not half
-    for unit in hall["units"]:
-        if unit["id"].startswith(("core_works_", "legs_")) or unit["id"] in ("head_back", "outer_west", "divider_1"):
-            unit["fitted"] = "both"
-        elif unit["id"] in ("divider_2", "divider_4", "divider_5"):
-            unit["fitted"] = "east" if unit["id"] == "divider_4" else "west"
 
 
 def parts_hall():
@@ -636,9 +669,9 @@ def orientation():
                    stations=[station("prep5","E",-21.65), station("prep6","F",-20.35)]),
         # One drawer column and one shelf column against the south wall, before the bench.
         columns=[dict(section="orientation", face="back", type="d", families=["H-12025","OR-120",None],
-                      label="", x0=-23.2, x1=-22.4, z0=5.6, z1=6.2, facing="north", y=floor),
+                      right_end=True, label="", x0=-23.2, x1=-22.4, z0=5.6, z1=6.2, facing="north", y=floor),
                  dict(section="orientation", face="back", type="s", families=[None,"OR-110",None],
-                      label="", x0=-22.4, x1=-21.6, z0=5.6, z1=6.2, facing="north", y=floor)],
+                      left_end=True, label="", x0=-22.4, x1=-21.6, z0=5.6, z1=6.2, facing="north", y=floor)],
         colour="#8fb8c8",
         # The drive cog lies on the bench between the stands, flange down.
         cog_home=dict(position=[-21.0, round(floor+.805,3), 1.2], rotation_degrees=[0,0,180]),
