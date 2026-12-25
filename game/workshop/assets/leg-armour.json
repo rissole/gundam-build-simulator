@@ -23564,7 +23564,7 @@
     },
     {
      "title": "Hose ends and sensor leads",
-     "goal": "From the floor under the knee, push both hoses onto each knee cylinder and plug in both sensor leads.",
+     "goal": "Push both hoses onto each knee cylinder and plug in both sensor leads, from the floor under the knee.",
      "slots": [],
      "objectives": [
       {
@@ -46108,7 +46108,11 @@
     7.044,
     0.396
    ],
-   "turn": 2
+   "turn": 2,
+   "walkway": [
+    "gallery_l",
+    2
+   ]
   },
   "pipe_nut_2": {
    "owner": "left_leg",
@@ -46148,7 +46152,11 @@
     7.076,
     0.396
    ],
-   "turn": 2
+   "turn": 2,
+   "walkway": [
+    "gallery_l",
+    2
+   ]
   },
   "harness_ring": {
    "owner": "left_leg",
@@ -46188,7 +46196,11 @@
     7.876,
     -0.14
    ],
-   "turn": 0.25
+   "turn": 0.25,
+   "walkway": [
+    "gallery_l",
+    1
+   ]
   },
   "outer_nut_1": {
    "owner": "left_leg",
@@ -46228,7 +46240,11 @@
     6.86,
     0.411
    ],
-   "turn": 2
+   "turn": 2,
+   "walkway": [
+    "gallery_r",
+    2
+   ]
   },
   "outer_nut_2": {
    "owner": "left_leg",
@@ -46268,7 +46284,11 @@
     6.8,
     0.411
    ],
-   "turn": 2
+   "turn": 2,
+   "walkway": [
+    "gallery_r",
+    2
+   ]
   },
   "inner_nut_1": {
    "owner": "left_leg",
@@ -46308,7 +46328,11 @@
     6.86,
     0.411
    ],
-   "turn": 2
+   "turn": 2,
+   "walkway": [
+    "gallery_l",
+    2
+   ]
   },
   "inner_nut_2": {
    "owner": "left_leg",
@@ -46348,7 +46372,11 @@
     6.8,
     0.411
    ],
-   "turn": 2
+   "turn": 2,
+   "walkway": [
+    "gallery_l",
+    2
+   ]
   },
   "outer_end_1": {
    "owner": "left_leg",

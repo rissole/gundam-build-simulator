@@ -129,7 +129,7 @@ func knee_done() -> bool:
 	if error.is_empty():error=stages._park()
 	for side in ["gallery_l","gallery_r"]:
 		if error.is_empty():error=stages.gallery_to(rail,side,1)
-	if error.is_empty():error=stages._shut_latches(LEG)
+	if error.is_empty():error=stages._join_couplings(LEG)
 	expect(error.is_empty() and rail.roll_deg==180 and couplings().made.outer_nut_2 and not couplings().made.outer_end_1,"supplied: the leg rear up, both knee cylinders in, the outer hoses on: "+error)
 	return error.is_empty()
 

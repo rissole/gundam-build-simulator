@@ -12,7 +12,7 @@ func ends() -> void:
 	bind();driver=PlayerDriver.new(game);pace=4
 	if not dock(carrier) or not await supplied(["shin","fork","spar"]) or not knee_done():return
 	stages._fill(LEG,["propellant_pipes","hydraulic_pipes","thigh_harness","inner_hoses"]+stages._slots(LEG,["outer_front_stay","inner_front_stay"]))
-	var error: String=stages._shut_latches(LEG)
+	var error: String=stages._join_couplings(LEG)
 	var lines:=couplings()
 	expect(error.is_empty() and lines.open_error(LEG)=="Push on the outer hose end first.","supplied rear up: every nut and the collar, no end or lead: %s, %s"%[error,lines.open_error(LEG)])
 	if error.is_empty():error=stages.turn_front_up(rail)

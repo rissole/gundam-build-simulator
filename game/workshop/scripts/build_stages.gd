@@ -622,12 +622,26 @@ func _shut_latches(owner: String) -> String:
 		_observe(latches,id)
 		var error: String=latches.request(id)
 		if not error.is_empty():return id+": "+error
-	var couplings=_equipment("line_couplings")
+	return _join_couplings(owner)
+
+const THIGH_RUNS := ["outer_hoses","propellant_pipes","hydraulic_pipes","thigh_harness","inner_hoses"]
+## The left thigh's pipes, hoses and harness, the leg rear up and both knee cylinders in, and
+## what is joined at their ends up there, each from the walkway it shows from.
+func _thigh_runs() -> String:
+	_fill("left_leg",THIGH_RUNS)
+	return _join_couplings("left_leg",true)
+
+## Every end of `owner`'s fitted pipes, hoses and leads that can be joined as the leg lies.
+func _join_couplings(owner: String, from_walkways: bool = false) -> String:
+	var couplings=_equipment("line_couplings");var rail=_equipment("leg_rail")
 	for id in couplings.specs:
 		if couplings.specs[id].owner!=owner or couplings.made[id] or not couplings.fitted(id):continue
-		if couplings.specs[id].get("front_up",false) and _equipment("leg_rail").roll_deg!=0:continue
+		if couplings.specs[id].get("front_up",false) and rail.roll_deg!=0:continue
+		var error: String=""
+		if from_walkways:error=gallery_to(rail,couplings.specs[id].walkway[0],int(couplings.specs[id].walkway[1]))
+		if not error.is_empty():return error
 		_observe(couplings,id)
-		var error: String=couplings.request(id)
+		error=couplings.request(id)
 		if not error.is_empty():return id+": "+error
 	return ""
 
@@ -665,6 +679,7 @@ func _leg_build(side: String) -> String:
 			error=command(braces,"engage:"+fixture.id)
 			if not error.is_empty():return error
 		error=_park()
+		if error.is_empty() and rear_up and side=="left":error=_thigh_runs()
 		if error.is_empty():error=turn_front_up(rail)
 		if error.is_empty() and rear_up:
 			_fill(owner,hand_slots(owner))

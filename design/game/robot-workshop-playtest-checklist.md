@@ -213,7 +213,7 @@ New text:
 - Goals: "Carry the feed manifold and the outer hoses up on the walkway and fit both. To tighten a hose nut, hold E, then circle the mouse clockwise.";
   "Push both pipe pairs into the service block's pipes from the inner walkway."; "Plug the harness into the service block and turn its collar.";
   "Carry the inner hoses up on the walkway. Tighten the pipe nuts, then fit the hoses and tighten their nuts.";
-  "From the floor under the knee, push both hoses onto each knee cylinder and plug in both sensor leads."
+  "Push both hoses onto each knee cylinder and plug in both sensor leads, from the floor under the knee."
 - Rows: "Tighten the pipe nuts", "Tighten the hose nuts", "Turn the harness collar", "Push the hose ends on", "Plug in the sensor leads"
 - Prompts: "Hydraulic pipe nut", "Outer hose nut", "Inner hose nut" (Tighten, Loosen); "Harness collar" (Turn, Turn back); "Outer hose end", "Inner hose end"
   (Push on, Pull off); "Outer sensor lead", "Inner sensor lead" (Plug in, Unplug)

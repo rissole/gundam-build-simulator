@@ -140,18 +140,18 @@ CLAMPS = [f"clamp_{n}/bolt_1" for n in range(1, 5)]
 def _couplings():
     """What the player joins at each run's ends (scripts/line_couplings.gd). `box` holds the end's own
     closed shells, which come out of the model; `axis` is the way back off it, `back` how far (the hoses
-    bend close behind their ends), `turn` how many turns that takes, `aim` a point seen from where it is worked. The nuts and the collar are worked
+    bend close behind their ends), `turn` how many turns that takes, `aim` a point seen from where it is worked, `walkway` where that is. The nuts and the collar are worked
     with the leg rear up, as their run goes on. The knee cylinders hide the hose ends and leads from
     there: `front_up`, they are joined from the floor under the knee."""
     out = {}
-    def add(key, slot, part, group, kind, label, row, lo, hi, axis, back, aim, turn=0, front_up=False):
+    def add(key, slot, part, group, kind, label, row, lo, hi, axis, back, aim, turn=0, front_up=False, walkway=None):
         out[key] = dict(owner=OWNER, slot=slot, model="thigh-channel", part=part, node=f"{part}.{key}", group=group, kind=kind, label=label, row=row,
-                        box=[lo, hi], middle=[round((a + b) / 2, 4) for a, b in zip(lo, hi)], axis=axis, back=back, aim=aim, **(dict(turn=turn) if turn else {}), **(dict(front_up=True) if front_up else {}))
+                        box=[lo, hi], middle=[round((a + b) / 2, 4) for a, b in zip(lo, hi)], axis=axis, back=back, aim=aim, **(dict(turn=turn) if turn else {}), **(dict(front_up=True) if front_up else dict(walkway=walkway)))
     for n, y in ((1, 7.044), (2, 7.076)):
         add(f"pipe_nut_{n}", "hydraulic_pipes", "LG-501-L__001", "pipe_nuts", "nut", "Hydraulic pipe nut", "Tighten the pipe nuts",
-            [.1449, y - .0155, .364], [.166, y + .0155, .396], [1, 0, 0], .02, [.157, y, .396], 2)
+            [.1449, y - .0155, .364], [.166, y + .0155, .396], [1, 0, 0], .02, [.157, y, .396], 2, walkway=["gallery_l", 2])
     add("harness_ring", "thigh_harness", "LG-510__001", "harness_ring", "ring", "Harness collar", "Turn the harness collar",
-        [.307, 7.861, -.1505], [.337, 7.891, -.1375], [0, 0, 1], .012, [.345, 7.876, -.14], .25)
+        [.307, 7.861, -.1505], [.337, 7.891, -.1375], [0, 0, 1], .012, [.345, 7.876, -.14], .25, walkway=["gallery_l", 1])
     # In the order the manual asks for them: a part that waits for them names the first one open.
     sides = [("outer", -1, "outer_hoses", "LG-502-A__001"), ("inner", 1, "inner_hoses", "LG-502-B__001")]
     span = lambda s, a, b: sorted((s * a, s * b))
@@ -159,7 +159,7 @@ def _couplings():
         x = span(s, .1449, .1715)
         for n, y in ((1, 6.86), (2, 6.80)):
             add(f"{side}_nut_{n}", slot, part, f"{side}_nuts", "nut", f"{side.capitalize()} hose nut", "Tighten the hose nuts",
-                [x[0], y - .0155, .379], [x[1], y + .0155, .411], [s, 0, 0], .012, [s * .16, y, .411], 2)
+                [x[0], y - .0155, .379], [x[1], y + .0155, .411], [s, 0, 0], .012, [s * .16, y, .411], 2, walkway=["gallery_l" if s > 0 else "gallery_r", 2])
     for side, s, slot, part in sides:
         x = span(s, .209, .2955)
         for n, y in ((1, 6.3), (2, 6.245)):
@@ -682,7 +682,7 @@ def document():
                   "l", "inner_hoses", [], "V04", "knee_manifold", runs=([], ["inner_nuts"], ["pipe_nuts"])),
     ]
     # The leg front up again. From the walkways the knee cylinders stand before these; from the floor they are in the open.
-    ends = page("Hose ends and sensor leads", "From the floor under the knee, push both hoses onto each knee cylinder and plug in both sensor leads.", [],
+    ends = page("Hose ends and sensor leads", "Push both hoses onto each knee cylinder and plug in both sensor leads, from the floor under the knee.", [],
                 [dict(op="operate", machine="line_couplings", command=g) for g in ("hose_ends", "sensor_leads")], [uids[s] for s in ("outer_hoses", "inner_hoses", "thigh_harness")], step_id="V07")
     front_stays = by_hand("Front calf stays", "Bolt both stays on from the floor under the leg, then turn the leg front up.", ["outer_front_stay", "inner_front_stay"], "A21", ["LG-100__001"])
     # The leg is still rear up from the cradle; turned back too soon, it is asked for again,

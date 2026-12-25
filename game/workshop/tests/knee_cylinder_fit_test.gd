@@ -27,11 +27,19 @@ func cylinders() -> void:
 		expect(first=="Fit the %s knee cylinder first."%side,side+": what closes the knee asks for the cylinder by name: "+first)
 		asked_for(FIT[side][0])
 		if not await fitted_by_hand(side):return
-		if side=="outer":wrong_side_first()
+		if side=="outer":
+			wrong_side_first()
+			stages._fill(LEG,["outer_hoses"])
+			expect(stages._join_couplings(LEG).is_empty(),"supplied: the outer hoses, which go on before the other cylinder")
 	expect(rail.action_error("roll-").is_empty(),"with every eye pinned the leg may turn: "+rail.action_error("roll-"))
-	expect(opened()=="left_leg: Front calf stays" and asks("inner_cylinder")=="done" and asks("outer_front_stay")=="fit","only now are the front calf stays next: %s %s"%[opened(),asks("outer_front_stay")])
+	expect(opened()=="left_leg: Thigh pipes","the thigh's pipes, hoses and harness come next: "+opened())
+	stages._fill(LEG,stages.THIGH_RUNS)
+	error=stages._join_couplings(LEG)
+	expect(error.is_empty() and opened()=="left_leg: Front calf stays" and asks("inner_cylinder")=="done" and asks("outer_front_stay")=="fit","only now are the front calf stays next: %s %s"%[opened(),asks("outer_front_stay")])
 	stages._fill(LEG,stages._slots(LEG,["outer_front_stay","inner_front_stay"]))
 	error=stages.turn_front_up(rail)
+	expect(error.is_empty() and opened()=="left_leg: Hose ends and sensor leads","front up again, the hose ends are next: %s %s"%[error,opened()])
+	error=stages._join_couplings(LEG)
 	expect(error.is_empty() and opened()=="left_leg: Thigh stays","supplied, the leg front up again, the thigh stays follow with the walkways still LOW: %s %s"%[error,opened()])
 	inner_shell_first()
 
