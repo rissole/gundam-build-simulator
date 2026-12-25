@@ -86,6 +86,8 @@ ARM_STATION_Z = round(zones.ANCHORS["limb"][1]-4.6, 6)
 # The arm cassette crosses the tailstock portal (crosshead top 6.4) on its way
 # from parking to the station: its underside travels 0.6 m above it.
 CASSETTE_LIFT = 7.0
+# The right arm on its way down the bay to the arm rig: its hand hangs lower.
+RIGHT_ARM_CARRY = 7.4
 RIGHT_ARM_STORE = at("arms", 9.3, 1.05)
 # The mobile work platform parks beside the Heavy Module Bay.
 MOBILE_PARKING = at("module", 3.05, 6.3)  # west of the crane's boarding spot
@@ -2288,14 +2290,14 @@ def delivery_inputs(layout, data):
                           [before[i]-center[i] for i in range(3)],[0,0,0]],order="zx",
                 rotations=dict(source=[0,0,0],lift=[[0,0,0],[90,0,0],[90,sign*90,0],[75,sign*90,0]],carry=[75,sign*90,0])),
             sweep_radius=7.6,exact_receiver=True,needs_front=["lower"],approach=dict(axis=[0,0,0],distance=offset))
-    right=deepcopy(layout["crane"]["tasks"]["right_arm"]);carry=up(r(CASSETTE_LIFT-arm_station[1]))
+    right=deepcopy(layout["crane"]["tasks"]["right_arm"]);carry=up(r(RIGHT_ARM_CARRY-arm_station[1]))
     for key in ["guided_receiver","source_equipment","needs_front"]:right.pop(key)
     right.update(title="Right arm to arm rig",owner="right_arm",slot="",source_support="right_arm_store",receiver_support="arm_cassette",
         receiver_equipment="arm_cassette",receiver_contact=True,secured=dict(milestone=""),
         source_pose=pose(data["arm_delivery"]["right_store_shoulder"]),receiver_pose=pose(arm_station),
         # Landing target over the arm parking: the approach carries it down the bay
-        # as high as the arm rig goes, over the Foot cradle's raised clamp beams and
-        # the leg rig's foot clamp, which the hook block and spreader met at 4.8.
+        # over the Foot cradle's raised clamp beams, the leg rig's foot clamp and
+        # its portal, which the hanging hand passed 140 mm into at 7.0.
         **plan(data["arm_delivery"]["right_store_shoulder"],arm_station,lift=[carry],
             approach=[at(data["cassette"]["parked_shoulder"],carry),carry,[0,0,0]],
             rotations=dict(source=[0,0,0],lift=[[0,0,0]],carry=[0,0,0])))

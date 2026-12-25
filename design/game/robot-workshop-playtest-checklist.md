@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Crane loads coming down — 2026-12-26](#crane-loads-coming-down--2026-12-26): 5 open (defects: the heavy module rig's jaws, a brace shoe, the leg rig's portal; 2 to play: calf shells and lamps, thigh spar)
+- [Crane loads coming down — 2026-12-26](#crane-loads-coming-down--2026-12-26): 5 open (defects: the heavy module rig's jaws, a brace shoe, loads flown by hand through the leg rig; 2 to play: calf shells and lamps, thigh spar)
 - [Chest service plugs — 2026-12-25](#chest-service-plugs--2026-12-25): 1 open (both plugs moved to the hip's sides, where a rear rope reaches them; no new text)
 - [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
@@ -136,9 +136,13 @@ Defects (each needs a rig or stand changed, so nothing was changed):
   chest 100 mm and the core 75 mm (hidden) and with the head baseplate 300 mm (up to 22 % seen).
 - [ ] **Inner thigh plate.** "Left-leg construction", page "Deliver the Inner thigh plate": over the last 80 mm and seated, the
   crane's spreader stands 150 mm in the shoe of the inboard beam brace; 25 % seen.
-- [ ] **Right arm over the leg rig.** "Right-arm delivery", page "Bring the right arm onto the arm rig": at 7 m the hanging arm's
-  lower end passes up to 150 mm through the top of the leg rig's portal, 6.7 to 10.4 m before its seat; 13 % seen. Its collision blocks
-  miss it, so held C does not stop. Carrying the arm 140 mm higher clears it; not tried.
+- [x] **Right arm over the leg rig, held C (fixed).** At 7.0 m the hanging arm passed up to 150 mm through the top of the leg rig's portal.
+  Held C now carries it at 7.4 m, 260 mm more than it needs.
+- [ ] **Loads flown through the leg rig by hand.** The crane's sweep leaves the leg rig out for the load and its spreader (the platform is
+  swept). On the right arm's trip the load meets nothing at any height from 4.4 m up, flown down the bay. With the rig swept it stops below
+  7.0 m, and 38 ridden trips stay clear on their own routes, given that a leg part may touch the rig within 0.5 m of its seat. Not in yet:
+  the refusal then says "Send it back." where raising the crane clears the foot clamp. From 7.0 to 7.14 m the drawn top of the portal has
+  no collision blocks, so the arm would still pass through that.
 
 Fixed by moving the platform, the way in or the landing lamps; please look:
 

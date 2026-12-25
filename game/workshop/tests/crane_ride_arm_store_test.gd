@@ -7,7 +7,7 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## Along the hall beside the gantry and across behind the Foot cradle, at the
 ## height held C then carries the arm down the bay.
 const LANE_Z := -5.5
-const CARRY_Y := 7.0
+const CARRY_Y := 7.4
 
 ## Held `way`, the crane meets `obstacle` and is told to rise over it, or only
 ## to turn back when no height clears it (`over` false). The way over is looked
