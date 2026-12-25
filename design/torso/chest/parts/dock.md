@@ -1,7 +1,7 @@
 # Core dock and its power
 
 The round cradle in the belly that the glowing core slides into, and the cables that carry its power to the rest of the chest.
-**332 pieces, 82 part numbers (62 its own, 20 shared hardware), 37 pages, about 44 minutes** by the kit's count. Pieces and checks: [dock.py](dock.py); full list: [dock.csv](dock.csv).
+**333 pieces, 82 part numbers (62 its own, 20 shared hardware), 37 pages, about 44 minutes** by the kit's count. Pieces and checks: [dock.py](dock.py); full list: [dock.csv](dock.csv).
 
 ![Pulled apart, by stage](dock-apart.jpg)
 
@@ -62,6 +62,8 @@ Held = what holds it before it is fixed.
 | 37 | **First light** (test) | Push | – | – | Click: a lamp. Click: a lamp. Click: a lamp, and the green one behind |
 
 **First light, before there is a core:** push the round gauge in again, now with a workshop power lead on its tail. Its nose is the core's shape, so the eye opens just as it will for the core, and the lead feeds the contacts. Pull it out and everything goes dark: the player has rehearsed the core.
+
+**The gauge comes out before the lift moves or the chest flies.** Until then the pendant and the crane say "Pull the round gauge out first."
 
 **A cable end** is three pieces, the same at all 20 (and at four more on the chest front): **collar** on the cable first (forget it and you start again), **contact** pushed on until its teeth bite the bare wire, **body** slipped over, collar screwed up until its rubber lip grips. No tool. The first is a page of its own.
 Later the three come from one tray, in one hand, and each end takes seconds. Lengths go through floor and spine with bare ends, so nothing snags.

@@ -181,7 +181,7 @@ add("D-16080@foot", "Pin Ø16×80", "foot", [lrod(.522, -.62, -.4975, (0, 1, 0),
 PORT = lrod(.64, -.46, -.6, (0, 0, 1), 1.2, .04, m=20); a2, b2 = a0b0[1]
 pads = [lbox(.59, .69, a-.115, a-.075, b-.043, b+.043) for a, b in (a0b0[0], a0b0[2])]
 CV = [(t, a-.105, b) for a, b in a0b0 for t in (.615, .665)]
-add("CH-834", "C-bridge", "bridge", [arc(.40, .46, .61, .67, 113, 166), arc(.40, .46, .61, .67, 194, 247), lbox(.56, .72, -.575, -.535, -.12, .12), *[lbox(.56, .72, -.5355, -.405, *sorted((s*.08, s*.12))) for s in (1, -1)], *pads], "a C, open on the outside so the arm can pass; it carries the three motors' fixed ends", "two screws down from the foot, two from the plug arm", "the crane, or your other hand on its first screw",
+add("CH-834", "C-bridge", "bridge", [arc(.40, .46, .61, .67, 113, 166), arc(.40, .46, .61, .67, 194, 247), lbox(.56, .72, -.575, -.535, -.12, .12), *[lbox(.56, .72, -.5355, -.405, *sorted((s*.08, s*.12))) for s in (1, -1)], *pads], "a C, open on the outside so the arm can pass; it carries the three motors' fixed ends", "two screws down from the foot, two from the plug arm", "two clamps from the armour stand on its foot, until two screws are in",
     way=[D(.25)], carry="two-hand", made="forged steel", apart=D(.40, .10), cut=[PORT, lbox(.698, .73, -.50, -.39, -.2, .2), *holes(FB+[360-g for g in FB], .60), *[lrod(t, a-.05, b, (0, 1, 0), .1, .0062) for t, a, b in CV], *[lrod(t, a, b, (0, -1, 0), .05, .010) for t, a, b in CV]])
 screw("foot", "bridge", [L(.582, .43*cs(g)[0], .43*cs(g)[1]) for g in FB], U, 16, 60, "clamps the C-bridge under the foot, head sunk", apart=.42, way=.10)
 for i, (a, b) in enumerate(a0b0):
@@ -236,7 +236,7 @@ PAGES = [
  Page("spine", "Spine", "mallet", "bench", "Pin the spine to its shoe first.", "A tube goes up over the stub; one pin."),
  Page("foot", "Spine foot", "slide", "bench", "Push the spine foot in and pin it first.", "The post gets a foot that points at the cup."),
  Page("lead", "Drive lead", "thread through", "bench", "Thread the drive lead through the spine first.", "An ochre cable goes in at the shoe and comes out of a slot near the foot."),
- Page("bridge", "C-bridge", "hold and screw", "bench", "Screw the C-bridge under the foot first.", "A big C hangs under the cup, open on the outside, where the arm will pass."),
+ Page("bridge", "C-bridge", "clamp and screw", "bench", "Screw the C-bridge under the foot first.", "A big C hangs under the cup, open on the outside, where the arm will pass."),
  Page("clevis", "Three clevises", BOLTS, "bench", "Screw the three clevises to the C-bridge first.", "Three forks, front, inside and rear.", waits=["bridge"]),
  Page("bushes", "Clevis bushes", "press", "bench", "Press the bushes into the three clevises first.", "Six bronze rings; steel never rubs on steel."),
  Page("pins", "Motor pins", "push through", "bench", "Push the three motor pins in first.", "Three yellow heads; a spring ring clicks on behind each."),
@@ -247,7 +247,7 @@ PAGES = [
  Page("dustcap", "Dust cap", "press", "bench", "Press the dust cap into the cup first.", "The mouth is shut.", waits=["trial"]),
  Page("side", "Into the shoulder", "crane", "lift down", "Bring the shoulder socket to the frame with the crane first.", "It comes in from the side, 0.80 m; the tongue slips in front of the beam's end.", waits=["dustcap", "pins", "plugs", "armplug", "hang", "leads"], kind="move", extra=90),
  Page("locate", "Two locating pins", "mallet", "lift down", "Drive in the shoulder's two pins first.", "From behind; the socket stops rocking."),
- Page("bolt", "Four big bolts", BOLTS, "lift down", "Bolt the shoulder socket to the beam first.", "From behind, through the beam. The skeleton has a shoulder."),
+ Page("bolt", "Four big bolts", BOLTS, "lift down", "Bolt the shoulder socket to the beam first.", "From behind, through the beam. The crane holds the socket until the last one is tight, then lets go: the skeleton has a shoulder."),
  Page("power", "Shoulder power", "plug", "lift down", "Push the shoulder cable's plug into the socket under the tongue first.", "The dock's plug waits beside the rear rib; it goes up into the arm cable's end. The sensor's lamp comes on.", kind="test", extra=10),
 ]
 import skeleton                                              # the real pieces the socket slides in between

@@ -11,7 +11,7 @@ Pieces and pages: [hatch.py](hatch.py), [hatch.csv](hatch.csv). Rules and room: 
 - **Opener.** A motor sits in the dark roller along the top edge. Three rounds of planet gears make it about 100 times slower and stronger. A clutch passes the turn to a pinion, which climbs round a fixed gear on the chest and takes the hatch with it.
 - **Clutch.** Bronze and steel plates squeezed by a spring. Pull hard and they slip, so you can shut the hatch by hand; and it can't slam, because they drag all the way down.
 - **Catch.** Two hooks on one shaft, held down by springs. Each hook has two teeth. The far tooth catches 40 mm early, so the hatch can't fly open; the near one holds it home. Pull the ochre handle and both let go. From inside, the red lever does the same.
-- **Lamp.** A button meets the sill when the hatch is home. A small green lamp in the lower recess lights, once the chest has power: on the bench from the test lead, and on the lift when the round gauge is pushed in again after the chest comes up.
+- **Lamp.** A button meets the sill when the hatch is home. A small green lamp in the lower recess lights, once the chest has power: on the bench from the test lead, and on the lift when the round gauge is pushed in again after the chest comes up. The gauge comes out again before the chest flies.
 
 **Why gears and not a screw jack or a strut?** The hatch hangs straight down when shut and level when open, so a spring strong enough to hold it open would be far too strong to pull against when shut. A jack would stand in the way in, where the inner door swings. The roller was already part of the look, so the opener lives there. It also makes a build unlike the inner door, which has gas springs, racks and sliding bolts.
 

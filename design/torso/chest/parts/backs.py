@@ -18,7 +18,7 @@ def skin(z0, z1): return [cell((1.04, 2.45, -1.6, -1.1, z0, z1), *OUT, FLAT, LEA
 RIBS = {"A": 12.64, "B": 13.10, "C": 13.60, "D": 14.50}; DEEP = (-1.50+U, -1.437); RY = -1.457; HX = (1.10, 1.35)
 off = lambda z, t=0: min((h[0][2]*z+h[1]-t)/-h[0][0] for h in OUT)     # the outline's |X| at height z, t inside it
 # frame: two outer posts, one inner post, four ribs, all 40 mm deep and flat, so the left plate's are the same ones turned over
-add("CH-935", "Inner post", "b1", [box(1.04, 1.08, *DEEP, 12.60, 14.55)], "Straight edge beside the backpack", "One screw into each rib", "Lies on the stand", [(0, .3, 0)], [c for z in RIBS.values() for c in hole((1.052, RY, z), X, .06, 10, .02)], carry="two-hand", made="aluminium bar", apart=(-.35, 0, 0))
+add("CH-935", "Inner post", "b1", [box(1.04, 1.08, *DEEP, 12.60, 14.55)], "Straight edge beside the backpack", "One screw into each rib", "Lies on the stand", [(0, .3, 0)], [c for z in RIBS.values() for c in hole((1.052, RY, z), X, .06, 10, .02)]+[rod((1.03, RY, 12.85), X, .06, .0084)], carry="two-hand", made="aluminium bar", apart=(-.35, 0, 0))
 for pn, name, es, zs in (("CH-936-A", "Lower outer post", [E0], (12.60, 13.075)), ("CH-936-B", "Upper outer post", [E1, E2], (13.125, 14.55))):
     add(pn, name, "b1", [cell((1.3, 2.45, *DEEP, *zs), *OUT, thin(es[0], .045))], "Slanted edge of the frame", "Screws into the ribs' ends", "Lies on the stand", [(0, .3, 0)], [c for z in RIBS.values() if zs[0] < z < zs[1] for c in hole((off(z)-.012, RY, z), neg(X), .08, 10, .03)], carry="hand" if zs[0] < 13 else "two-hand", made="aluminium bar", apart=(.35, 0, 0))
 for n, (k, z) in enumerate(RIBS.items()):
@@ -50,22 +50,23 @@ add("H-08050", "Screw", "b7", screw((AL[0][0], -1.437, AL[0][1]), neg(Y), .05, 8
 p0 = onl(*SKL[0], U+.04); add("H-08050@crown", "Screw", "b7", screw(p0, neg(nl), .05, 8), "Pulls the upper skin onto the crown", "Thread in the skin", "Thread", [tuple(.2*v for v in nl)], at=[(SKL[1][0]-SKL[0][0], 0, 0), (0, 0, 0)], carry="pocket", tool="torque wrench", mat="steel", label=False, apart=(0, .45, .12))
 add("CH-946", "Foot arm", "b8", [rod((1.20, -1.437, 12.64), Y, .315, .022), rod((1.20, -1.475, 12.64), Y, .038, .010)], "Leans on the chest's leg, so the plate can't swing in", "Its own thread, M20", "Thread", [(0, .3, 0)], carry="hand", mat="steel", apart=(0, .30, 0))
 add("CH-947", "Rubber foot", "b8", [rod((1.20, -1.160, 12.64), Y, .038, .030, .0221), rod((1.20, -1.122, 12.64), Y, .017, .030)], "Soft end of the foot arm", "Pushed on", "Its own grip", [(0, .3, 0)], carry="pocket", mat="rubber", made="rubber", apart=(0, .50, 0))
+add("CH-948", "Side buffer", "b8", [box(1.002, 1.04, -1.476, -1.41, 12.80, 12.90), rod((1.04, RY, 12.85), X, .036, .0083)], "Leans on the backpack's lower pad: the plate hangs from its inner end, so its foot would swing in under the hook", "Pulled through its hole in the inner post", "Its own neck", [(-.15, 0, 0)], [], carry="pocket", mat="rubber", made="rubber", apart=(-.60, 0, 0))
 S_, B_ = "stand", "torque wrench"
 PAGES = [
  Page("b1", "Frame", "lay out", S_, "Lay out the frame of the right back plate first.", "The plate's outline in bars, like a ladder with one bent side", waits=[]),
  Page("b2", "Frame screws", B_, S_, "Screw the frame together first.", "Seven screws, sunk into the edges"),
  Page("b5", "Rubber", "press on", S_, "Press on the rubber first.", "Knock on it: no ring"),
  Page("b3", "Hook arm", "lift on, wrench", S_, "Bolt on the hook arm first.", "A thick arm sticks out at the top: this carries everything"),
- Page("b8", "Foot", "screw in by hand", S_, "Screw in the foot arm first.", "One rubber foot to lean on the frame"),
+ Page("b8", "Feet", "screw in by hand", S_, "Fit the foot arm and the side buffer first.", "Two rubber feet: one leans on the leg in front, one on the backpack's pad beside it"),
  Page("b4", "Catch and crown", B_, S_, "Bolt on the catch and the crown plate first.", "A bronze tooth under the arm, a leaning plate on top"),
  Page("b6", "Skins", "lay on", S_, "Lay on the three skins first.", "Three clean plates, two thin joints"),
  Page("b7", "Skin screws", B_, S_, "Screw the skins tight from inside first.", "The joints close; nothing shows outside"),
  Page("e1", "Left frame", "lay out, wrench", S_, "Build the frame of the left back plate first.", "The same bars, turned over", waits=["b7"]),
  Page("e2", "Left rubber", "press on", S_, "Press the rubber onto the left frame first.", "Four pieces, one page"),
  Page("e4", "Left hook arm", "lift on, wrench", S_, "Bolt on the left hook arm, catch and crown plate first.", "The same thick arm with its bronze tooth"),
- Page("e5", "Left foot", "screw in by hand", S_, "Screw in the left foot arm first.", "The rubber foot looks the other way"),
+ Page("e5", "Left foot", "screw in by hand", S_, "Fit the left foot arm and side buffer first.", "The side buffer looks the other way"),
  Page("e3", "Left skins", B_, S_, "Screw on the three left skins first.", "Its own three skins; now there is a pair"),
  Page("m1", "Hook on the pair", "crane", "lift down", "Hook on both back plates first.", "Both drop together; two bronze teeth fall into the beam", kind="move", extra=60)]
 SUB = Sub("backs", "Back plates (both)", (935, 949), (-2.41, 2.41, -1.51, -.75, 12.59, 15.15), PAGES, P, view=(28, 18))
 if __name__ == "__main__":
-    hung(SUB, [(0, 0, .75)], ("base", "skeleton", "neck", "sockets")); kit.main(SUB)
+    kit.main(SUB, hung(SUB, [(0, 0, .75)], ("base", "skeleton", "neck", "sockets")))

@@ -72,7 +72,7 @@ bore Ø0.12 right through to the underside. The head bolts on with four M24 at |
   opening 90° up; the main screen on its inside, |X| ≤ 0.42, Z13.35..14.00.
 - **Power:** one connector each side, facing out, at (0.70, +0.20, 13.10), Ø0.08.
 
-**Power.** A Ø0.10 cable hole goes down through the beam's top and the neck's foot at (0, −0.90). Sockets for the backpack at (±0.35, −1.12, 12.82), Ø0.12, in the header's rear face; waist tails end at (±0.80, 0, 11.15) as [settled](../../chest-and-cockpit.md). Each shoulder cable carries a branch at |X| 1.08 under the beam; a front cable runs from it to a front socket on the top band, axis Z at (±1.49, +0.915), foot Z14.85, top Z15.06. The chest front's outer hooks carry the other half inside their lips (nothing below Z15.02), so it plugs in over the last 2 cm of its drop. Intakes and hatch hang on the arms' breakers. Cables never cross the core's way in (|X| 0.65, Z11.30..12.60, behind Y−1.15) or the cockpit's (|X| 0.98, Z12.45..14.85).
+**Power.** A Ø0.10 cable hole goes down through the beam's top and the neck's foot at (0, −0.90). Sockets for the backpack at (±0.35, −1.12, 12.82), Ø0.12, in the header's rear face, with [holes for the plug](#the-backpacks-power-plugs); waist tails end at (±0.80, 0, 11.15) as [settled](../../chest-and-cockpit.md). Each shoulder cable carries a branch at |X| 1.08 under the beam; a front cable runs from it to a front socket on the top band, axis Z at (±1.49, +0.915), foot Z14.85, top Z15.06. The chest front's outer hooks carry the other half inside their lips (nothing below Z15.02), so it plugs in over the last 2 cm of its drop. Intakes and hatch hang on the arms' breakers. Cables never cross the core's way in (|X| 0.65, Z11.30..12.60, behind Y−1.15) or the cockpit's (|X| 0.98, Z12.45..14.85).
 
 **Chest front.** `FRONT`, `HOOKS`, `HOOK_LIP`, `FRONT_BOLTS`, `INTAKE` in chest_checks.py. The two bolts of a side are in its back wall (Y+1.12..+1.20), reached through the open intake. The intake cartridge then fills the opening from Y+1.35 to 0.05 proud of the front skin, |X| 1.46..2.06, Z13.62..14.58, and presses in along Y.
 
@@ -85,3 +85,13 @@ bore Ø0.12 right through to the underside. The head bolts on with four M24 at |
 [whole.py](whole.py) puts all of them together: counts, the default order (`whole.csv`), the ready-made list, hardware, and with `fit` every piece against every other sub-assembly.
 
 `python3 design/torso/chest/parts/NAME.py draw` checks one; [kit.py](kit.py) explains how to write it. Each piece is solid shapes with holes, its way in, what holds it and what it does; the kit builds the thing in order and moves every piece along its way in against what is already there. Soft cables and their ends are laid, so they are checked where they sit; a part that goes in turned says so. [whole.py](whole.py) `fit` also checks that a finished part rests on its neighbour before its last bolts, that plugs meet, that every screw has material round its tip, and that the default order respects what each step waits for.
+
+## The backpack's power plugs
+
+Agreed with the backpack. `pins()` in [whole.py](whole.py) reads this table and tries the plug in both sockets, so change it here first. Both sides are the same part. Socket middles (±0.35, 12.82) in X and Z; the plug comes along +Y and its rim stops on the socket's flat face, Y−1.120.
+
+| | Plug (backpack) | Socket (chest, CH-198) |
+| --- | --- | --- |
+| Five contacts | pins Ø12.0, on radius 30.0 mm, stand out 7.0 | blind holes Ø13.0, on radius 30.0 mm, 8.0 deep |
+| Angles, from +X toward +Z | 90° (straight up), 162°, 234°, 306°, 18° | the same |
+| Key, its middle 12.5 mm above the plug's middle | 14.0 wide (X) × 5.0 high (Z), stands out 7.0 | blind slot 15.0 × 6.0, 8.0 deep |

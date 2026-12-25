@@ -1,6 +1,6 @@
 # Skeleton: ribs, spine, shoulder beam
 
-274 pieces, 61 part numbers (40 made parts, 21 kinds of screw, pin, washer and nut), 27 pages, about 47 minutes by the kit's count. CH-201..284: [parts list](skeleton.csv), [source](skeleton.py), [interfaces](README.md).
+274 pieces, 61 part numbers (40 made parts, 21 kinds of screw, pin, washer and nut), 28 pages, about 49 minutes by the kit's count. CH-201..284: [parts list](skeleton.csv), [source](skeleton.py), [interfaces](README.md).
 
 ![Growing round you](skeleton-grows.jpg)
 ![Pulled apart, in three parts](skeleton-apart.jpg)
@@ -26,30 +26,31 @@ You stand on the chest's own deck, level with the floor, unless the page says ot
 | 4 | Knees | Bolts | Four knees | Their spigots | The ribs bend upright |
 | 5 | Rear forks | Crane | Two forks; a cross pin each | The crane, then the knee's spigot | Taller than you, an open step at the back |
 | 6 | Spine foot | Bolts | One hollow block across the header's joint | The trough round it | The gap closes |
-| 7 | Shoulder beam (floor stands) | Slide | Channel, end blocks with long pins, webs, neck pad | Snug fits | A long open box fills up |
-| 8 | Spine column | Bolts | The right side; two rungs and the head, screwed onto it; then the left side | One hand until the first screw | A ladder with two tongues |
+| 7 | Shoulder beam (floor stands) | Slide | Channel, end blocks with long pins, webs, neck pad | Snug fits; the neck pad by two clamps from the armour stand | A long open box fills up |
+| 8 | Spine column | Bolts | The right side; two rungs and the head, screwed onto it; then the left side | Rungs: snug between the side's lips. Head: a clamp from the armour stand | A ladder with two tongues |
 | 9 | The beam comes over | Crane | The beam, straight down | Forks and column take it | 3.4 m of steel lands round you |
 | 10 | Wedges | Mallet | Two, through the tongues, from behind | Friction | The last gap closes |
 | 11 | Rib caps | Bolts | Two caps; M20 through strap, beam and cap | Their weight | The rear half stands by itself |
 | 12 | Front ribs | Slide | Two square posts, a cross pin each; their heads | The knee's spigot | The front stands |
-| 13 | Beam back | Bolts | Two equal plates, one turned over | Two screws by hand | Wedges shut inside |
+| 13 | Beam back | Bolts | Two equal plates, one turned over | The crane's sling, until two screws are in | Wedges shut inside |
 | 14 | Backpack rails | Hang | Two rails, M20 | Their hooks over the beam | They hang while you bolt |
-| 15 | Top bands (bench) | Bolts | Four lugs, screwed from inside | The band lies upside down | |
-| 16 | Bands on | Crane | Left and right band; a pin behind | The blocks inside | Front and back become one |
-| 17 | Lifting brackets | Bolts | Four, tongue through the band; the band's floor | The slot | Four arms reach in |
-| 18 | Front rail (floor stands) | Slide | Two equal bars, half lapped; two risers | The stands | One long bar |
-| 19 | Rail on | Crane | One pin a side through band, head and riser | Its tongues | The cockpit's gateway |
-| 20 | Rail blocks | Mallet | Six blocks, six pins | A snug fit | They vanish into the rails |
-| 21 | Backpack pads | Bolts | Covers, keys, four pads | The key | Four dark lips to hang things on |
-| 22 | Lifting posts | Screw in | Four posts; nut and split pin below | Their thread | Four bright posts |
-| 23 | Rib covers | Bolts | Four covers | The first screw | The ribs close |
-| 24 | Cable line (test) | Pull | A line from a power hole to the beam's top | | It comes out where the neck will stand |
-| 25 | Spine covers | Bolts | Column plates; header lids, set down beside the column and pushed in under its screw heads | The first screw | One clean shape |
-| 26 | Front ties (bench) | Screw in | Two bars, turnbuckle, two lock nuts, twice | The bench | Both bars creep in |
-| 27 | **Ties on, much later** | Wind | A flush M24 at each end, then the turnbuckle | One bolt | The frame is square, the way in shut |
+| 15 | Band floors | Set down | Two flat bars, front rib to back rib | A ledge at each end, a block behind each | A flat bar a side; the bands will shut them in |
+| 16 | Top bands (bench) | Bolts | Four lugs, screwed from inside | The band lies upside down | |
+| 17 | Bands on | Crane | Left and right band; a pin behind | The blocks inside | Front and back become one |
+| 18 | Lifting brackets | Bolts | Four, tongue through the band, over its floor | The slot | Four arms reach in |
+| 19 | Front rail (floor stands) | Slide | Two equal bars, half lapped; two risers | The stands | One long bar |
+| 20 | Rail on | Crane | One pin a side through band, head and riser | Its tongues | The cockpit's gateway |
+| 21 | Rail blocks | Mallet | Six blocks, six pins | A snug fit | They vanish into the rails |
+| 22 | Backpack pads | Bolts | Covers, keys, four pads | The key | Four dark lips to hang things on |
+| 23 | Lifting posts | Screw in | Four posts; nut and split pin below | Their thread | Four bright posts |
+| 24 | Rib covers | Bolts | Four covers | The first screw | The ribs close |
+| 25 | Cable line (test) | Pull | A line from a power hole to the beam's top | | It comes out where the neck will stand |
+| 26 | Spine covers | Bolts | Column plates; header lids, set down beside the column and pushed in under its screw heads | The first screw | One clean shape |
+| 27 | Front ties (bench) | Screw in | Two bars, turnbuckle, two lock nuts, twice | The bench | Both bars creep in |
+| 28 | **Ties on, much later** | Wind | A flush M24 at each end, then the turnbuckle | One bolt | The frame is square, the way in shut |
 
-**Page 27, the front ties, waits for the cockpit** to be ridden in; the order on [the direction page](../direction.md) holds that wait.
-Pages 7, 15, 18 and 26 can be done at any time. Tools: torque wrench and mallet.
+**Page 28, the front ties, waits for the cockpit** to be ridden in; the order on [the direction page](../direction.md) holds that wait.
+Pages 7, 16, 19 and 27 can be done at any time. Tools: torque wrench and mallet.
 
 ## What stops a mistake
 

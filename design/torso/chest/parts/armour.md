@@ -8,8 +8,8 @@ The approved outside and order stay. Nothing arrives finished.
 | | Pieces | Part numbers | Pages | Minutes |
 | --- | --- | --- | --- | --- |
 | Front | 219 | 71 | 28 | 31 |
-| Top | 110 | 30 | 17 | 16 |
-| Back plates, both | 90 | 28 | 12 | 14 |
+| Top | 114 | 31 | 18 | 17 |
+| Back plates, both | 92 | 29 | 14 | 14 |
 
 A plate that comes left and right has two numbers. Screws count too.
 
@@ -48,7 +48,7 @@ Two halves and a tunnel, on three rolling stands. The tunnel can be built at any
 | Seam strap | torque wrench | Strap across the seam from behind, 4 screws | Two plates pull level |
 | Shoulder and brow | lower over | 2 plates, 4 cams, edge trim | Shut, but for the back |
 | **Left half**, 5 pages | slide, wrench, hang, quarter turn | The same again | Now there are two |
-| Tunnel | torque wrench | Floor, two walls, roof, 8 screws | A short square corridor |
+| Tunnel | torque wrench | Floor, two walls, held upright by the stand's clamps, roof, 8 screws | A short square corridor |
 | Step | lay in | Rubber sheet, sill plate | Stamp: a thud, no clang |
 | Hatch fittings | torque wrench | 2 hinge lugs, 2 strikers, 6 screws | |
 | Rain bar | push in, wrench | Round bar, 2 screws; a blank plug in the right wall's small hole | |
@@ -70,10 +70,10 @@ Two halves and a tunnel, on three rolling stands. The tunnel can be built at any
 | Page | Hands | What goes on, and what holds it | You see |
 | --- | --- | --- | --- |
 | Beams | lay out | 2 neck beams, front beam, 2 rear bars, 4 port plates | A ladder with a gap for the neck |
-| Side beams | torque wrench | 2 beams, 16 screws | You can lift it by one corner |
+| Side beams | torque wrench | 2 beams, held by the stand's clamps, 16 screws | You can lift it by one corner |
 | Port rings | mallet | 4 steel rings | One for each lifting post |
 | Feet | screw in by hand | 4 round feet with a thread, up to the stop | The top will stand on the frame's lugs by itself, before its side bolts |
-| Side edges | torque wrench | 2 long skirts, 8 screws | |
+| Side edges | torque wrench | 2 long skirts, held by the stand's clamps, 8 screws | |
 | Rubber, ring, spacers | lay in | 2 strips, clamp ring in halves, 4 spacers | |
 | Roof | lower over | 4 folded plates | Four plates become one roof |
 | Roof screws | torque wrench | 8, from below | Each pulls a joint shut |
@@ -102,7 +102,7 @@ The collar stays the approved eight-sided shape, so its segments are straight, n
 | Frame screws | torque wrench | 7 | |
 | Rubber | press on | Strip, 3 damping sheets | Knock: tock, not bong |
 | Hook arm | lift on, wrench | Arm, 2 bolts | The arm that carries it all |
-| Foot | screw in by hand | Arm with its own thread, rubber foot | It leans on the chest's leg |
+| Feet | screw in by hand | Arm with its own thread, rubber foot; side buffer pulled through the inner post | One leans on the chest's leg, one on the backpack's lower pad: the plate hangs from its inner end and would swing |
 | Catch and crown | torque wrench | Bronze tooth, leaning plate, 4 bolts | |
 | Skins | lay on | 3 plates, held by the stand's clamps | |
 | Skin screws | torque wrench | 13, from inside | The joints close |
@@ -131,7 +131,7 @@ The **intake's sockets** (52 mm) and the **hatch's socket** (28 mm): sealed conn
 
 ## Checked
 
-Every piece's way in, except the leads and their ends, which are laid by hand, and the two web clips, which spring into place: those are checked where they sit. Without its last bolts each finished part rests on its neighbour, and every screw has material round its tip. The finished front, top and back plates move onto the real pieces of base, skeleton, neck and cage or sockets without touching. In place they are clear of dock, door, intake and hatch too.
+Every piece's way in, except the leads and their ends, which are laid by hand, and the two web clips, which spring into place: those are checked where they sit. Without its last bolts each finished part rests on its neighbour on both sides of its centre, or hangs by its hook with a stop at its foot, and every screw has material round its tip. The finished front, top and back plates move onto the real pieces of base, skeleton, neck and cage or sockets without touching. In place they are clear of dock, door, intake and hatch too.
 The front also drops onto the dock's real front sockets: clear in place and 3 mm off, and the check fails when a socket stands 20 mm off. The intake presses in and the top comes down past the leads without touching.
 
 ## Not proven

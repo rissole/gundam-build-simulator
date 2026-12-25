@@ -2,9 +2,9 @@
 """The whole chest: every sub-assembly's counts, the default order page by page, the ready-made list, hardware for the drawers, and whether neighbours fit each other.
 
     python3 design/torso/chest/parts/whole.py          prints it and writes whole.csv (one row a page, in the default order)
-    python3 design/torso/chest/parts/whole.py fit      also checks every piece against every other sub-assembly's pieces (about a minute)
+    python3 design/torso/chest/parts/whole.py fit      also runs each sub-assembly's own check (kit.check), then checks every piece against every other sub-assembly's pieces, what each finished unit rests on, plugs, screw tips and cable clips (some minutes)
 """
-import collections, csv, importlib, math, os, re, sys
+import collections, csv, importlib, itertools, math, multiprocessing, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import kit
 # The default order: (sub-assembly, "first page..last page") or (…, …, n) for n of its units on this pass; or a step of the chest itself: (title, control, where, seconds).
@@ -137,18 +137,94 @@ def fit(S):
             if v: hit[k] = (v, m, b.piece.name, n, q.piece.name)
         live.append((n, q))
     return hit
-RESTS = [("top", ("m2",), (0, 0, -.004), ("skeleton",)), ("backs", (), (0, 0, -.004), ("skeleton",)), ("front", ("m2",), (0, 0, -.004), ("skeleton",)), ("neck", ("land",), (0, 0, -.004), ("skeleton",)), ("sockets", ("bolt", "locate", "power"), (-.004, 0, 0), ("skeleton",)), ("intake", (), (0, -.012, 0), ("front",))]
+# What a finished unit rests on before its last bolts: (sub-assembly, pages not done yet, which way it bears, its neighbours, how far a stop may be off).
+RESTS = [("top", ("m2",), (0, 0, -1), ("skeleton",), .004), ("front", ("m2",), (0, 0, -1), ("skeleton",), .024), ("backs", (), (0, 0, -1), ("skeleton", "base"), .010), ("intake", (), (0, -1, 0), ("front",), .012)]
+CRANED = [("neck", "carry", "land", (0, 0, -1), ("skeleton",)), ("sockets", "side", "bolt", (-1, 0, 0), ("skeleton",))]      # their weight hangs out past their seat, so the crane holds them from the first page to the last one named; the seat only stops them
 REACH = [("CH-906-D", "CH-198-E", 2, .010), ("CH-879-E", "CH-906-B", 1, -.002), ("CH-897", "CH-919-J", 0, -.002)]      # plugs: how far one must reach into the other along an axis; -.002: they meet end to end
+def centre(ps):
+    """Mass centre of these pieces, from 300 points in each."""
+    r = random.Random(1); M, c = 0, [0, 0, 0]
+    for q in ps:
+        made = q.piece.made+q.piece.mat; w = math.prod(h-l for l, h in zip(q.lo, q.hi))*(2.7 if "alumin" in made else 1.2 if re.search("rubber|nylon|plastic|leather", made) else 7.85)
+        for x in ([r.uniform(l, h) for l, h in zip(q.lo, q.hi)] for _ in range(300)):
+            if q.depth(x) > 0: M += w; c = [a+w*b for a, b in zip(c, x)]
+    return [a/M for a in c]
+def bears(mine, there, o):
+    """Where these pieces press on their neighbours when they move by o: points spread over each contact."""
+    out = []
+    for q in mine:
+        for b in there:
+            if not kit.meet(q, b, o): continue
+            lo, hi = [max(q.lo[i]+o[i], b.lo[i]) for i in range(3)], [min(q.hi[i]+o[i], b.hi[i]) for i in range(3)]; n = [math.ceil((h-l)/.002) if v else min(12, max(3, math.ceil((h-l)/.02))) for l, h, v in zip(lo, hi, o)]
+            out += [x for t in itertools.product(*map(range, n)) for x in [[l+(h-l)*(k+.5)/m for l, h, k, m in zip(lo, hi, t, n)]] if q.depth(x, o) > 0 and b.depth(x) > 0]
+    return out
+def topples(mine, there, way, far):
+    """Which way a unit falls off what it rests on. Its rests must lie on both sides of its centre; if they are all on one side it hangs like a coat on a hook, and then needs a stop at its foot and a grip at the hook."""
+    k = next(i for i in range(3) if way[i]); c = centre(mine); on = bears(mine, there, [.004*v for v in way]); push = lambda i, s: bears(mine, there, [s*far if j == i else 0 for j in range(3)]); bad = []
+    if not on: return ["rests on nothing"]
+    for i in range(3):
+        if i == k: continue
+        lo, hi = min(x[i] for x in on), max(x[i] for x in on)
+        if lo < c[i]-.02 and hi > c[i]+.02: continue
+        s = 1 if c[i] > (lo+hi)/2 else -1; seat = min(x[k]*-way[k] for x in on)
+        foot = k == 2 and any(x[2] < seat-.5 for x in push(i, -s)); grip = k == 2 and any(x[2] > seat-.2 for x in push(i, s))
+        if not (foot and grip): bad.append(f"rests at {'XYZ'[i]} {lo:.2f} to {hi:.2f} only, its centre is at {c[i]:.2f}"+("" if k != 2 else ", and nothing stops its foot" if not foot else ", and nothing grips at the hook"))
+    return bad
 def supports(S):
-    """A finished unit has to stand on something without its last bolts, and its plugs have to meet."""
-    bad = []
-    for n, leave, o, on in RESTS:
-        mine = [q for p in S[n].pieces if p.page not in leave for q in p.placed]; there = [q for m in on for p in S[m].pieces for q in p.placed]
-        if not any(kit.meet(q, b, o) for q in mine for b in there): bad.append(f"nothing stops {n} when it moves {[round(1000*v) for v in o]} mm")
+    """A finished unit has to stand without its last bolts and not topple, or hang on the crane until they are in; and its plugs have to meet."""
+    bad = []; got = lambda on: [q for m in on for p in S[m].pieces for q in p.placed]
+    for n, leave, way, on, far in RESTS:
+        ps = [q for p in S[n].pieces if p.page not in leave for q in p.placed]
+        for side, mine in ([("right ", [q for q in ps if q.lo[0]+q.hi[0] > 0]), ("left ", [q for q in ps if q.lo[0]+q.hi[0] < 0])] if n == "backs" else [("", ps)]): bad += [f"{side}{n} {b}" for b in topples(mine, got(on), way, far)]      # the back plates are two separate things
+    for n, a, z, way, on in CRANED:
+        ids = [g.id for g in S[n].pages]; stay = S[n].pages[ids.index(a):ids.index(z)+1]
+        if not bears([q for p in S[n].pieces if p.page not in ids[ids.index(a):] for q in p.placed], got(on), [.004*v for v in way]): bad.append(f"nothing stops {n} on its way {way}")
+        if "crane" not in stay[0].control or any("crane" in g.control for g in stay[1:]) or "crane" not in stay[-1].see: bad.append(f"{n}: the crane has to hold it from {a} to {z}, and page {z} has to say when it lets go")
+        if any(o[0] == n and a in ids[ids.index((x := o[1].split(".."))[0]):ids.index(x[1])+1] and ids.index(x[1]) < ids.index(z) for o in ORDER): bad.append(f"{n}: something else comes between {a} and {z}")
     find = lambda k: [q for s in S.values() for p in s.pieces if kit.short(p.pn) == k for q in p.placed]
     for a, b, i, deep in REACH:
         for q in find(a):
             if not any(min(q.hi[i], c.hi[i])-max(q.lo[i], c.lo[i]) >= deep and all(min(q.hi[j], c.hi[j])-max(q.lo[j], c.lo[j]) > 0 for j in range(3) if j != i) for c in find(b)): bad.append(f"{q.key} doesn't reach {b}")
+    return bad
+# Which cable each clip holds, by the clip's number; the combs hold a flat row where they stand on the flange.
+CLIPS = [(r"CH-195(@\d)?", "CH-193"), (r"CH-195@coil", "CH-191"), (r"CH-195@f\d", "CH-193-F"), (r"CH-195@p\d", "CH-906-E"), (r"CH-195@lp\d", "CH-906-E@l"), (r"CH-906-J(@1)?", "CH-906-H")]
+COMBS = {1: ("CH-190", "CH-191", "CH-192", "CH-193"), -1: ("CH-191", "CH-192", "CH-193")}      # front combs, rear combs
+LOOSE = {"CH-193-F": (.062, 2.778), "CH-193": (.092, 6.684), "CH-906-E": (.142, 2.208), "CH-906-E@l": (.142, 2.208), "CH-906-H": (.088, 1.920)}      # how far off anything solid a bend of these may hang, and the length each is cut to: a cable led another way ends short of its plug, or slack
+def clips(S):
+    """Every clip has its own cable in its jaws, no bend of a clipped cable hangs in the air, and each run is as long as its cable. Drawn as straight runs from bend to bend."""
+    every = [q for s in S.values() for p in s.pieces for q in p.placed]; bad = []; runs = collections.defaultdict(list); put = lambda q, x: [x[i]*q.flip[i]+q.off[i] for i in range(3)]
+    for q in every:
+        if q.piece.name.endswith(" length"):
+            rods = [a.rod for a in q.piece.add if hasattr(a, "rod")]; runs[q.key].append((q, [put(q, r[0]) for r in rods]+[put(q, [a+rods[-1][2]*b for a, b in zip(*rods[-1][:2])])]))
+    def off(x, a, b): d = [q-p for p, q in zip(a, b)]; t = max(0, min(1, sum((x[i]-a[i])*d[i] for i in range(3))/(sum(v*v for v in d) or 1))); return math.dist(x, [p+t*v for p, v in zip(a, d)])
+    for q in every:
+        want = next((c for r, c in CLIPS if re.fullmatch(r, q.key)), None)
+        if want:
+            o, d, n, _ = next(a.rod for a in q.piece.add if hasattr(a, "rod")); m = -.016 if q.key.endswith("coil") else n/2 if "906" in q.key else .035; x = put(q, [a+m*b for a, b in zip(o, d)])      # the coil hangs on a bare magnet; a web clip is a ring
+            if not any(off(x, a, b) < .002 for _, pts in runs[want] for a, b in zip(pts, pts[1:])): bad.append(f"{want} isn't in its clip {q.key} at {[round(v, 2) for v in x]}")
+        elif kit.short(q.key) == "CH-195": bad.append(f"{q.key} holds no cable")
+        if q.key == "CH-196":
+            y = (q.lo[1]+q.hi[1])/2
+            for k in COMBS[1 if y > 0 else -1]:
+                if not any((a[1]-y)*(b[1]-y) < 0 and q.lo[0] < (x := a[0]+(b[0]-a[0])*(t := (y-a[1])/(b[1]-a[1]))) < q.hi[0] and a[2]+t*(b[2]-a[2]) < q.hi[2] for _, pts in runs[k] for a, b in zip(pts, pts[1:])): bad.append(f"{k} isn't under its comb at {[round(v, 2) for v in q.lo]}")
+    solid = [q for q in every if not q.piece.name.endswith(" length") and kit.short(q.key) != "CH-195" and not q.key.startswith("CH-199")]
+    for k, (far, cut) in LOOSE.items():
+        for q, pts in runs[k]:
+            long = sum(map(math.dist, pts, pts[1:]))
+            if abs(long-cut) > .01: bad.append(f"{k}: its run is {long:.3f} m, but it is cut to {cut:.3f} m")
+            bad += [f"{k}: its bend at {[round(v, 2) for v in x]} hangs in the air" for x in pts if not any(b.depth(x) > -far for b in solid if all(b.lo[i]-far < x[i] < b.hi[i]+far for i in range(3)))]
+    return bad
+def pins(S):
+    """The backpack's plug goes into both power sockets, by the table in README.md: air all round each pin and the key and before their tips, and metal just past each hole, so none is too wide, too deep or in the wrong place."""
+    rows = {r.split("|")[1].split(",")[0].strip(): [[float(v) for v in re.findall(r"\d+(?:\.\d+)?", c)] for c in r.split("|")[1:4]] for r in open(os.path.join(HERE, "README.md"), encoding="utf-8").read().split("## The backpack's power plugs")[1].splitlines() if r.startswith("| ") and "---" not in r}
+    (_, (d, r, out), (hole, r2, deep)), (_, angles, _), ((up,), (w, h, kout), (sw, sh, sdeep)) = rows["Five contacts"], rows["Angles"], rows["Key"]; bad = []; face = -1.120
+    if len(angles) != 5 or r != r2: bad.append("the plug's table doesn't add up")
+    discs = lambda k, c: [(math.cos(math.radians(a))*r+c/2*math.cos(t*.7854), math.sin(math.radians(a))*r+c/2*math.sin(t*.7854)) for a in [k] for t in range(8)]; slab = lambda a, b: [(x*a/2, up+z*b/2) for x in (-1, 0, 1) for z in (-1, 0, 1) if x or z]
+    tries = [(f"pin at {a:.0f}°", discs(a, d), discs(a, hole+1), (r*math.cos(math.radians(a)), r*math.sin(math.radians(a))), out, deep) for a in angles]+[("key", slab(w, h), [p for p in slab(sw+1, sh+1)], (0, up), kout, sdeep)]
+    for q in (q for p in S["dock"].pieces if p.pn == "CH-198" for q in p.placed):
+        mid = .35 if q.lo[0] > 0 else -.35; at = lambda p, y: q.depth((mid+p[0]/1000, face+y/1000, 12.82+p[1]/1000))
+        for name, inside, wall, c, o, dp in tries:
+            if any(at(p, y) > 0 for p in [*inside, c] for y in (.5, o/2, o)) or any(at(p, y) < 0 for p in wall for y in (.5, dp-.5)) or at(c, dp-.3) > 0 or at(c, dp+.3) < 0: bad.append(f"the backpack plug's {name} doesn't fit the {'right' if mid > 0 else 'left'} CH-198")
     return bad
 THIN = {"H-06025@block", "H-06025@upper", "H-06025@bar", "H-06025@panbar", "H-10035@leg"}      # seat screws that thread into a tube's wall or right through a bar: looked at one by one, the tip hangs free
 def tips(S):
@@ -167,6 +243,9 @@ def tips(S):
                     hold = max(hold, sum(any(b.depth(x) > 0 for b in every if all(b.lo[i] <= x[i] <= b.hi[i] for i in range(3))) for x in ring))
                 if hold < 5: bad.append(f"{n}: {p.pn} has nothing round its tip at {[round(v, 3) for v in q.lo]}")
     return bad
+def alone(n):
+    """One sub-assembly's own check: its pieces against each other, their ways in, its room and its moving parts."""
+    turn = kit._turn(); return [f"{n}: {b}" for b in kit.check(importlib.import_module(n).SUB, quiet=True)]
 def main():
     S = subs(); own, hard, ready, md = set(), collections.Counter(), [], []; bad = []; tot = collections.Counter()
     print(f"{'':10} pieces numbers pages minutes  states")
@@ -190,7 +269,8 @@ def main():
         print(f"\nIn the default order: {len(rows)} pages and steps, {sum(r[6] for r in rows)/3600:.1f} hours before walking")
         c = collections.Counter(r[3].split(",")[0].split(":")[0] for r in rows); print("Controls: "+", ".join(f"{k} {v}" for k, v in c.most_common()))
     if "fit" in sys.argv:
-        t = supports(S)+tips(S); bad += t; print(f"\nSupports, plugs and screw tips: {len(t)} wrong"); h = fit(S); print(f"\nAgainst each other: {len(h)} overlaps nobody planned")
+        with multiprocessing.Pool(2) as pool: own_ = sum(pool.map(alone, S, chunksize=1), [])
+        bad += own_; print(f"\nEach sub-assembly by itself: {len(S)} checked, {len(own_)} wrong"); t = supports(S)+tips(S)+clips(S)+pins(S); bad += t; print(f"\nSupports, plugs, screw tips, clips and pins: {len(t)} wrong"); h = fit(S); print(f"\nAgainst each other: {len(h)} overlaps nobody planned")
         for (a, b), (v, m, bn, n, qn) in sorted(h.items(), key=lambda t: -t[1][0]): print(f"   {v*1000:4.0f} mm or more: {a} / {b}   ({m} {bn} / {n} {qn})")
         bad += ["overlaps between sub-assemblies"]*bool(h)
     print(*(["\nFAILED"]+["  "+b for b in bad] if bad else ["\nAll checks pass."]), sep="\n"); sys.exit(bool(bad))

@@ -96,7 +96,7 @@ also(add("H-10025", "M10 × 25 screw", "treads", screw(GS[1], DN, .025, .010), "
 RS = 12.206                                                   # heads of the rail screws, let into the arms' toes
 arm = [prism([(.69, 12.19), (1.02, 12.19), (1.28, 12.28), (1.28, 12.36), (.69, 12.36)], "y", -.025, .025), box(.58, .70, -.025, .025, 12.19, 12.22), box(1.02, 1.28, -.025, .025, 12.36, 12.38), box(1.121, 1.179, -.025, .025, 12.38, 12.39)]
 SS = ((.95, 0), (.95, -.012), (.88, .012))                    # deck strip screws in an arm
-add("CH-118", "Track arm", "arms", arm, "Reaches in from the ledge to carry deck and track", "one screw up into its T-nut; the front pair bolt to the front legs", "its tongue sits up in the ledge's slot; hold until the screw bites", way=[(0, 0, -.25)], at=[(0, y, 0) for y in AY], mirror="x", carry="two-hand", apart=(.62, 0, -.42),
+add("CH-118", "Track arm", "arms", arm, "Reaches in from the ledge to carry deck and track", "one screw up into its T-nut; the front pair bolt to the front legs", "its tongue up in the ledge's slot and a clamp from the armour stand round both, until the screw is in", way=[(0, 0, -.25)], at=[(0, y, 0) for y in AY], mirror="x", carry="two-hand", apart=(.62, 0, -.42),
     cut=[*hole((1.15, 0, 12.26), Z, .16, .020, .1)]+[c for x, y in SS for c in hole((x, y, 12.345), Z, .05, .012, .2)]+[c for x in (.605, .665) for c in hole((x, 0, RS), Z, .16, .016)]+[c for z in (12.335, 12.25) for c in hole((1.10, .005, z), BK, .16, .02)])
 add("CH-119", "Front spacer", "arms", [box(1.02, 1.18, 1.11, 1.20, 12.21, 12.36)], "Carries the front arm forward of the front leg", "two long screws go through it into the leg", "held with the arm until the screws bite", way=[(0, .25, 0)], mirror="x", mat="steel", apart=(.62, .20, -.12), cut=[c for o in CORB for c in hole(o, BK, .16, .02)])
 P.insert(-1, P.pop())                                         # the spacer goes on before the arms
@@ -172,7 +172,7 @@ PAGES = [
  Page("rails", "Ledge rails", "hang", "lift up", "Hang the ledge rails first.", "The channels hook over the brackets and leave a slot below"),
  Page("tnuts", "T-nuts", "push up, quarter turn", "lift up", "Turn in the six T-nuts first.", "Each nut goes up through the slot, turns across it and stays"),
  Page("ledgepins", "Ledge pins", "mallet", "lift up", "Drive in the ledge pins first.", "The slack goes out of the ledge", waits=["rails"]),
- Page("arms", "Track arms", "hold up and screw", "lift up", "Screw up the track arms first.", "Eight arms reach in over the empty middle", waits=["tnuts", "ledgepins"]),
+ Page("arms", "Track arms", "clamp and screw", "lift up", "Screw up the track arms first.", "Eight arms reach in over the empty middle", waits=["tnuts", "ledgepins"]),
  Page("beams", "Track beams", "crane", "lift up", "Lay the track beams first.", "They lie in the arms' toes: the way in for the cockpit is drawn"),
  Page("gauge", "Gauge bars", "drop in", "lift up", "Drop in both gauge bars first.", "They only drop in if both tracks are true"),
  Page("rails2", "Rails", "lay in", "lift up", "Lay in the rails first.", "Two lanes a side, with one gap in each: the dips"),

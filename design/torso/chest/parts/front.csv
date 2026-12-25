@@ -134,7 +134,7 @@ l4,Left upper armour,"quarter turn, by hand",stand,CH-918-B,Seam strap,1,450x105
 l4,Left upper armour,"quarter turn, by hand",stand,H-08020,M8 × 20 screw,4,29x15x12,steel,Holds the seam strap,Thread in the armour,Thread,torque wrench,pocket,
 l4,Left upper armour,"quarter turn, by hand",stand,CH-918-C,Edge trim,1,1620x354x14,rubber,Soft edge between armour and frame,Pressed on,Its own grip,hand,hand,
 t1,Tunnel,torque wrench,stand,CH-919-A,Tunnel floor,1,1200x877x40,"aluminium plate, 40 mm","What you step on, climbing in",Four screws up into the walls,Lies on the stand,hand,two-hand,
-t1,Tunnel,torque wrench,stand,CH-919-B,Tunnel wall,2,1640x993x40,"aluminium plate, 40 mm",Side of the way in; each armoured half bolts to one,Screws from floor and roof,"Stands on the floor, held by hand",hand,two-hand,
+t1,Tunnel,torque wrench,stand,CH-919-B,Tunnel wall,2,1640x993x40,"aluminium plate, 40 mm",Side of the way in; each armoured half bolts to one,Screws from floor and roof,"Stands on the floor plate between two clamps of the stand, until floor and roof are screwed on",hand,two-hand,
 t1,Tunnel,torque wrench,stand,CH-919-C,Tunnel roof,1,1200x996x60,"aluminium plate, 60 mm",Closes the way in and carries the hatch,Four screws down into the walls,Lies on the walls,hand,two-hand,
 t1,Tunnel,torque wrench,stand,H-12050,M12 × 50 screw,4,62x18x18,steel,Pulls the roof onto a wall,Thread in the wall,Thread,torque wrench,pocket,
 t1,Tunnel,torque wrench,stand,H-12050,M12 × 50 screw,4,62x18x18,steel,Pulls the floor onto a wall,Thread in the wall,Thread,torque wrench,pocket,

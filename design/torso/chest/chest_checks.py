@@ -355,7 +355,7 @@ WAITS = {
     ("neck", 1): ("Bolt on the neck mount first.", ("skeleton", 1), ("down", 1)),
     ("cables", 1): ("Run the cables down the skeleton first.", ("neck", 1), ("down", 1)),
     ("dock", 1): ("Build the core dock first.", ("cables", 1), ("up", 1)),
-    ("down", 1): ("Send the chest down first.", ("base", 1), ("hooked", 0), ("belly bottom", 0), ("panel", 0), ("belly rails", 0), ("on", 0), ("under", 0)),
+    ("down", 1): ("Send the chest down first.", ("base", 1), ("gauge", 0), ("hooked", 0), ("belly bottom", 0), ("panel", 0), ("belly rails", 0), ("on", 0), ("under", 0)),
     ("sockets", 1): ("Slide in both shoulder sockets first.", ("dock", 1), ("down", 1)),
     ("socket bolts", 1): ("Bolt the shoulder sockets first.", ("sockets", 1)),
     ("backs", 1): ("Hook on both back plates first.", ("socket bolts", 1)),
@@ -384,7 +384,7 @@ WAITS = {
     ("belly middle", 1): ("Fit the middle belly plate first.", ("belly bottom", 1)),
     ("belly top", 1): ("Fit the top belly plate first.", ("belly middle", 1)),
     ("hooked", 1): ("Hook the crane onto the chest first.", ("covers", 1), ("panel", 1), ("belly top", 1)),
-    ("landed", 1): ("Land the chest on the waist first.", ("hooked", 1), ("leaves", 0)),
+    ("landed", 1): ("Land the chest on the waist first.", ("hooked", 1), ("gauge", 0), ("leaves", 0)),
     ("bolts", 1): ("Bolt the chest to the waist first.", ("landed", 1), ("leaves", 1)),
     ("plugs", 1): ("", ("landed", 1), ("leaves", 1)),
     ("held", 0): ("", ("bolts", 1)),                       # the crane lets go of the landed chest
@@ -392,6 +392,7 @@ WAITS = {
     ("leaves", 0): ("Open the upper leaves first.",), ("leaves", 1): ("Close the upper leaves first.",),
     ("on", 0): ("Step off the lift.",), ("under", 0): ("Step out from under the chest.",),
     ("inside", 0): ("Climb out of the cockpit first.",), ("hatchway", 0): ("Step out of the hatchway first.",),
+    ("gauge", 0): ("Pull the round gauge out first.",), ("air", 1): ("", ("gauge", 0)),      # it stands in the core's way in, on its own stand behind the lift
     ("air", 0): ("Set the chest down first.",),            # back onto the lift
     ("hooked", 0): ("Unhook the crane first.", ("air", 0)),
     ("panel", 0): ("Take the under-chest panel off first.", ("hooked", 0)),
@@ -399,7 +400,7 @@ WAITS = {
     ("belly middle", 0): ("Take the middle belly plate off first.", ("belly top", 0)),
     ("belly bottom", 0): ("Take the bottom belly plate off first.", ("belly middle", 0)),
     ("belly rails", 0): ("Take both belly rails off first.", ("panel", 0), ("belly bottom", 0))}
-FREE = [("on", 1), ("under", 1), ("inside", 1), ("hatchway", 1), ("part way", 1), ("air", 1)]      # where the player walks, letting go of the pendant half way, lifting the hooked chest: never refused in words
+FREE = [("on", 1), ("under", 1), ("inside", 1), ("hatchway", 1), ("part way", 1), ("gauge", 1)]      # where the player walks, letting go of the pendant half way, pushing the round gauge in: never refused in words
 FIRST_UP = (("cables", 1), ("on", 0), ("under", 0))      # what "up" waits for until the core dock is in: the bare skeleton rises once so the dock can go in from behind
 PLACES = {"on", "under", "inside", "hatchway"}
 UPPER = ("sockets", "socket bolts", "backs", "in", "cockpit plugs", "side screens", "main screen", "door", "ties", "front", "front bolts", "grilles", "hatch", "top", "top bolts")
@@ -413,10 +414,11 @@ def refusals():
         for w in FIRST_UP if a == ("up", 1) and "dock" not in s else WAITS[a][1:]:
             if not met(w, s): return told(w, s) or w
     def can(a, s):
-        if "landed" in s and a[0] in ("down", "up", "part way", "on", "under", "hooked", "air", *LOW): return False    # the pendant goes dead with the floor plate up; low parts come off only at the lift
+        if "landed" in s and a[0] in ("down", "up", "part way", "on", "under", "hooked", "air", "gauge", *LOW): return False    # the pendant goes dead with the floor plate up; low parts come off only at the lift
         if a == ("inside", 1): return "in" in s and "door" not in s and a[0] not in s       # the way into the cockpit is open
         if a == ("hatchway", 1): return "front" in s and "hatch" not in s and a[0] not in s
         if a == ("air", 1): return "hooked" in s and a[0] not in s
+        if a == ("gauge", 1): return {"cables", "up"} <= s and not {"air", "gauge"} & s      # it goes in from behind, level with a raised chest
         if a == ("held", 0): return "held" in s
         if a == ("part way", 1): return any(not met(d, s) and told(d, s) is None for d in (("down", 1), ("up", 1)))
         return not met(a, s)
@@ -445,6 +447,7 @@ def refusals():
             if "front" in s and "cockpit plugs" not in s: bad.add("chest front on before the cockpit's cables, which nobody can reach after it")
             if "down" in s and "base" not in s: bad.add("lift down with no deck over the pit")
         if {"door", "inside"} <= s or {"hatch", "hatchway"} <= s: bad.add("somebody shut in")
+        if "gauge" in s and ("up" not in s or {"air", "landed"} & s): bad.add("the lift or the chest moved with the round gauge in")
         if ("air" in s or "landed" in s) and "up" not in s: bad.add("an open pit after the chest has left")
         if "belly down" in s and "bolts" not in s or "bolts" in s and not {"landed", "covers"} <= s: bad.add("waist steps out of order")
         for a in [*WAITS, *FREE]:

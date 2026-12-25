@@ -142,7 +142,7 @@ def laid(piece): return bool(getattr(piece, "turned", "")) or piece.ready.starts
 def seconds(piece): return {"pocket": 5, "hand": 9, "two-hand": 16, "crane": 55}[piece.carry]*len(piece.placed)
 def minutes(sub): return (sum(map(seconds, sub.pieces))+sum(6+p.extra for p in sub.pages))/60
 def check(sub, quiet=False):
-    bad, say = [], (lambda *a: None) if quiet else print; ids = [p.id for p in sub.pages]; fits = {frozenset(f[:2]) for f in sub.fits}
+    bad, say = [], (lambda *a, **k: None) if quiet else print; ids = [p.id for p in sub.pages]; fits = {frozenset(f[:2]) for f in sub.fits}
     lo, hi = sub.numbers; seen = {}
     for p in sub.pieces:
         if p.pn in seen: bad.append(f"{p.pn} is listed twice; use `at` for more of the same, or another number")
@@ -151,6 +151,7 @@ def check(sub, quiet=False):
         if not m and not re.fullmatch(r"(H|W|N|D|R|OR|P|G)-\d+(@.+)?", p.pn): bad.append(f"{p.pn} isn't a part number")
         if p.page not in ids: bad.append(f"{p.pn} is on no page")
         if p.ready and p.size[0] > FIST and not p.ready.startswith("Lead"): bad.append(f"{p.pn} {p.name} is ready-made but {p.size[0]:.2f} m long")
+        if p.carry in ("two-hand", "crane") and p.size[0] > .3 and re.search(r"\b(hands?|hold)\b", p.holds) and "thread" not in p.holds: bad.append(f"{p.pn} {p.name} is held by hand while it is fixed, {p.size[0]:.2f} m long")
         if not (p.joint and p.holds and p.job): bad.append(f"{p.pn} has no joint, holder or job")
     for i, p in enumerate(sub.pages):
         if p.kind == "build" and not sub.on(p): bad.append(f"page {p.id} fits nothing")
@@ -233,7 +234,8 @@ def _turn():
             try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); return f
             except OSError: f.close()
         time.sleep(.5)
-def main(sub):
-    turn = _turn(); bad = check(sub); table(sub)
+def main(sub, more=()):
+    """more: what else the sub-assembly's own file found wrong."""
+    turn = _turn(); bad = [*check(sub), *more]; table(sub)
     if "draw" in sys.argv: draw(sub, os.path.join(HERE, sub.name+"-apart.jpg")); draw(sub, os.path.join(HERE, sub.name+"-together.jpg"), 0, names=False, size=(1100, 900))
     sys.exit(bool(bad))

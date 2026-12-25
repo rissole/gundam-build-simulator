@@ -31,7 +31,7 @@ Chest base,brackets,Ledge brackets,"torque wrench, level",lift up,8,62
 Chest base,rails,Ledge rails,hang,lift up,4,70
 Chest base,tnuts,T-nuts,"push up, quarter turn",lift up,6,36
 Chest base,ledgepins,Ledge pins,mallet,lift up,4,42
-Chest base,arms,Track arms,hold up and screw,lift up,20,202
+Chest base,arms,Track arms,clamp and screw,lift up,20,202
 Chest base,beams,Track beams,crane,lift up,4,226
 Chest base,gauge,Gauge bars,drop in,lift up,2,38
 Chest base,rails2,Rails,lay in,lift up,6,88
@@ -101,11 +101,12 @@ Cockpit wheels: two drives and two plain wheels,w10,Drive covers,snap on,bench,1
 Cockpit wheels: two drives and two plain wheels,w11,Plain wheels,press in,bench,8,46
 Cockpit wheels: two drives and two plain wheels,w12,Stub axle,nut and rings,bench,14,92
 Skeleton,front,Front ribs,slide,lift down,10,94
-Skeleton,back,Beam back,bolts,lift down,14,98
+Skeleton,back,Beam back,bolts,lift down,14,176
 Skeleton,rails,Backpack rails,hang,lift down,18,196
+Skeleton,floors,Band floors,set down,lift down,2,38
 Skeleton,bands,Top bands,bolts,bench,14,192
 Skeleton,bandpins,Bands on,crane,lift down,2,84
-Skeleton,brackets,Lifting brackets,bolts,lift down,14,142
+Skeleton,brackets,Lifting brackets,bolts,lift down,12,110
 Skeleton,railbuild,Front rail,slide,floor,10,86
 Skeleton,railland,Rail on,crane,lift down,2,84
 Skeleton,blocks,Rail blocks,mallet,lift down,12,114
@@ -121,7 +122,7 @@ Core dock and its power,plug,The first plug,screw up by hand,lift down,3,41
 Core dock and its power,sockets,Backpack sockets,slide and snap,lift down,14,102
 Core dock and its power,shoulder,Shoulder cables,press on magnets,lift down,18,104
 Core dock and its power,frontpost,Front sockets,screw together,lift down,12,76
-Core dock and its power,frontrun,Front cables,"clip up, then plug",lift down,15,85
+Core dock and its power,frontrun,Front cables,"clip up, then plug",lift down,16,94
 Core dock and its power,branch,Branches,"squeeze, then twist",lift down,14,86
 Core dock and its power,coil,Cockpit coils,wind,lift down,10,79
 The chest,,Bring the skeleton up,pendant,lift,0,15
@@ -193,7 +194,7 @@ Shoulder socket,shoe,Spine shoe,torque wrench,bench,5,42
 Shoulder socket,spine,Spine,mallet,bench,2,27
 Shoulder socket,foot,Spine foot,slide,bench,2,27
 Shoulder socket,lead,Drive lead,thread through,bench,1,15
-Shoulder socket,bridge,C-bridge,hold and screw,bench,3,32
+Shoulder socket,bridge,C-bridge,clamp and screw,bench,3,32
 Shoulder socket,clevis,Three clevises,torque wrench,bench,9,63
 Shoulder socket,bushes,Clevis bushes,press,bench,6,36
 Shoulder socket,pins,Motor pins,push through,bench,9,63
@@ -255,7 +256,7 @@ Shoulder socket,shoe,Spine shoe,torque wrench,bench,5,42
 Shoulder socket,spine,Spine,mallet,bench,2,27
 Shoulder socket,foot,Spine foot,slide,bench,2,27
 Shoulder socket,lead,Drive lead,thread through,bench,1,15
-Shoulder socket,bridge,C-bridge,hold and screw,bench,3,32
+Shoulder socket,bridge,C-bridge,clamp and screw,bench,3,32
 Shoulder socket,clevis,Three clevises,torque wrench,bench,9,63
 Shoulder socket,bushes,Clevis bushes,press,bench,6,36
 Shoulder socket,pins,Motor pins,push through,bench,9,63
@@ -272,14 +273,14 @@ Back plates (both),b1,Frame,lay out,stand,7,83
 Back plates (both),b2,Frame screws,torque wrench,stand,7,41
 Back plates (both),b5,Rubber,press on,stand,4,38
 Back plates (both),b3,Hook arm,"lift on, wrench",stand,3,32
-Back plates (both),b8,Foot,screw in by hand,stand,2,20
+Back plates (both),b8,Feet,screw in by hand,stand,3,25
 Back plates (both),b4,Catch and crown,torque wrench,stand,6,51
 Back plates (both),b6,Skins,lay on,stand,3,54
 Back plates (both),b7,Skin screws,torque wrench,stand,13,71
 Back plates (both),e1,Left frame,"lay out, wrench",stand,14,118
 Back plates (both),e2,Left rubber,press on,stand,4,38
 Back plates (both),e4,Left hook arm,"lift on, wrench",stand,9,77
-Back plates (both),e5,Left foot,screw in by hand,stand,2,20
+Back plates (both),e5,Left foot,screw in by hand,stand,3,25
 Back plates (both),e3,Left skins,torque wrench,stand,16,119
 Back plates (both),m1,Hook on the pair,crane,lift down,0,66
 Pedals (both),piston,Pistons,"screw together, by hand",bench,6,44

@@ -86,7 +86,7 @@ PAGES = [
  Page("cable", "Cable line", "pull", "bench", "Pull a line through the neck first.", "In at the foot, along the tray, out of the top of the spoke.", kind="test", extra=20),
  Page("window", "Window", "bolts", "bench", "Close the window first.", "The last opening shuts."),
  Page("carry", "Over to the lift", "crane", "lift down", "Hook the neck onto the crane first.", "The neck flies over the skeleton and down onto the shoulder beam; the key drops into its slot.", kind="move", extra=60),
- Page("land", "Neck on", "bolts", "lift down", "Bolt the neck to the shoulder beam first.", "Four big screws from behind. The skeleton has a neck."),
+ Page("land", "Neck on", "bolts", "lift down", "Bolt the neck to the shoulder beam first.", "Four big screws from behind. The crane holds the neck until the last one is tight, then lets go: the skeleton has a neck."),
 ]
 beam = [box(-1.53, 1.53, -1.10, -.821, 14.18, 14.62), box(-1.53, 1.53, -.779, -.65, 14.18, 14.62), box(-1.53, 1.53, -.821, -.779, 14.18, 14.60)]
 def holed(b): return kit.Shape(b.lo, b.hi, lambda p, d=b.depth: min(d(p), *(-bore((x, y, 14.53), Z, .10, 24).depth(p) for x, y in NB)), b.faces)

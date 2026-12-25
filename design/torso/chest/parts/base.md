@@ -39,7 +39,7 @@ Held = what holds it before it is fixed. Screws go in with the torque wrench.
 | 17 | Ledge rails | Hang | 4 | Lips over the brackets | A slot is left below |
 | 18 | T-nuts | Push up, quarter turn | 6 | Can't fall back out | They vanish into the slot |
 | 19 | Ledge pins | Mallet | 4 long taper pins | Taper | Slack goes |
-| 20 | Track arms | Hold up, screw | 8 arms, 2 spacers, 10 screws | Tongue in the slot | Arms over the empty middle |
+| 20 | Track arms | Clamp and screw | 8 arms, 2 spacers, 10 screws | Tongue in the slot, a clamp from the armour stand | Arms over the empty middle |
 | 21 | Track beams | Crane | 4 | Lie in the arms | The way in appears |
 | 22 | Gauge bars | Drop in | 2 | Slots; the rails trap them | They fit only if the tracks are true |
 | 23 | Rails | Lay in | 6 | Own weight | Two lanes, one dip each |

@@ -46,7 +46,7 @@ Pieces and checks: [sockets.py](sockets.py) (add `more` for turning, the ring's 
 | 22 | Spine | Mallet | Tube, pin | The stub | |
 | 23 | Spine foot | Slide | Foot, pin | The tube | It points at the cup |
 | 24 | Drive lead | Thread through | Lead | The spine | In at the shoe, out near the foot |
-| 25 | C-bridge | Hold and screw | C, 2 M16 | Your other hand | |
+| 25 | C-bridge | Clamp and screw | C, 2 M16 | Two clamps from the armour stand | |
 | 26 | Three clevises | Wrench | 3 forks, 6 M12 | First screw | |
 | 27 | Clevis bushes | Press | 6 | Tight fit | Bronze in every fork |
 | 28 | Motor pins | Push through | 3 pins, 6 spring rings | The bushes | Click, click |
@@ -57,7 +57,7 @@ Pieces and checks: [sockets.py](sockets.py) (add `more` for turning, the ring's 
 | 33 | Dust cap | Press | 1 | Its rubber edge | The mouth is shut |
 | 34 | Into the shoulder | Crane | – | | From the side, 0.80 m |
 | 35 | Two locating pins | Mallet | 2 pins Ø40 | Their fit in beam and tongue | It stops rocking |
-| 36 | Four big bolts | Wrench | 4 M24, 4 washers, from behind | Thread | The skeleton has a shoulder |
+| 36 | Four big bolts | Wrench | 4 M24, 4 washers, from behind | The crane, until the last one is tight | It lets go, and the skeleton has a shoulder |
 | 37 | Shoulder power | Plug | – | | The dock's plug goes in under the tongue |
 
 **Free order:** cup, root and ring halves can each be started first. The peg only needs the root. Spine, bridge and cables can come before or after the bearing.

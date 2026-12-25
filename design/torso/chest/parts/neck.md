@@ -36,7 +36,7 @@ Everything is on the workbench until page 15.
 | 13 | Cable line (test) | Pull | A line, foot to spoke top | | It comes out at the top |
 | 14 | Window | Bolts | Seal, cover, four M8 | The first screw | The last opening shuts |
 | 15 | Over to the lift | Crane | The whole neck, straight down | Its key in the beam's slot | |
-| 16 | Neck on | Bolts | Four M24 with washers, from behind | The key and its weight | The skeleton has a neck |
+| 16 | Neck on | Bolts | Four M24 with washers, from behind | The crane, until the last one is tight: the neck's weight hangs in front of the beam | It lets go, and the skeleton has a neck |
 
 Page 6 can be done at any time. Tools: torque wrench, mallet, hands.
 
