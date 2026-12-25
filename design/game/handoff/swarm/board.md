@@ -25,7 +25,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | on main (batch 6). Left: 0.25 m in `shoulder-and-upper-arm.md` 338, 694-695 and `workshop-reorganise-plan.md` 95 | `33871ddd` | |
 | [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 3 reviewed: machines and storage accept with fixes, slice 1 (the core's place) back for a small redo, now W3. Hall growth can come in stages; the rest of the fixes wait for the chest's and backpack's final lists | `ea2fc650` | |
 | W3 the core's place in the game | Workshop | on main: 23 columns, screw drawers, all 770 pieces in stock, waiting rack (23 places, `waiting_rack.gd`). Switch for builds: `CORE_STOCK` in `core_storage.py`. Reviewed "merge"; stage check green (run 51724408017). Next packet: clamps, yoke, bridge, crane trip, order gates, putting a piece on the rack | `7e74b2c4` | |
-| TR1 a parts trolley | Workshop, Integration | on main; stage check green (run 51730386992). Follow-ups in F8. Look: `TR1-look-brief.md`, an Astra run after the chest's | `swarm/B1` | |
+| TR1 a parts trolley | Workshop, Integration | on main; Astra's model done on `swarm/M6` (`0eb1322c`), goes into the game after F8 merges | `swarm/B1` | |
 | F8 follow-ups: undo to the trolley, backpack struts page, tracked twin, stored arms back 0.3 m, slow tests | Integration | running | `swarm/F8` | |
 | LK1 glass, screen glass, leather, motor green | Look | on main; list in `design/visual-design/chest-finishes.md` | `1dadcf18` | |
 | [W2](W2.md) aisle 3 deep, with a shared hardware bank | Workshop | slice 1 on main, stage check green (run 51703476785). `robot_workshop_test`, `pitch_build_test` and `pockets_workshop_test` were edited but not run | `6596f883` | |
@@ -37,15 +37,20 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | C-I1 the core's parts in the game | Integration | on main: 770 pieces with models, seats and order; not loaded in play yet. Stage check green (run 51713763820).  PC-228's countersinks, PC-252's flats, lighter PC-235 and PC-218 repaired (`swarm/M4`, `34f7eeba`) | `e2036fa9` | |
 | C-I2 the coils and leads, wound by hand | Integration | running | `swarm/C2` | |
 | M3 the chest's models | Modelling writes briefs, Astra models | runs 1 and 2 settled: 30 parts pass the stricter check, nine of them right and left. Run 3 (wheels) running. Runs 4 and 5 wait until CH3 clears CH-162 with 157/158 and CH-170 with its screws; then merge `swarm/CH1`, draw the starting sheets, launch. Before run 6: exact shoulder balls. Before 9 and 10: finishes for clear and blue glass, leather, motor green (Look). Belly and intake last | `swarm/M3`, never push, squash | |
-| BP5 the boosters' remaining fit faults | Build Sequence | stricter checks fail about 80 lines in 13 of 17 sub-assemblies (33 in the shells); core covers gone, plug pattern final. **User, 2026-12-25: "Core frame A"**: metal frame, ivory side plates, sill and brow (`core-surround.md`); lower frame corners are separate covers fitted after the waist bolts. Backpack side in BP5, chest side after CH3 | `swarm/BP1`, `4f4b7ba9`, not pushed | |
-| CH3 one number, one shape | Build Sequence | after CH2's fixes: 83 chest numbers cover a mirrored pair (13 in runs 1 to 5), and CH-170, 195, 660, 867, 883, 977-F have two shapes. List: `swarm/M3`, `M3-handoff.md` | | CH2 |
+| BP5 the boosters from single pieces | Build Sequence | on main (squashed; never push `swarm/BP1`, its history has home paths): 4,243 pieces, 665 part numbers, 348 pages, 32 model groups in `design/torso/backpack/model-briefs/`. Every check passes. Next: briefs for groups 01, 02 and 11, then a look check | `28969ab8` | |
+| CH3 one number, one shape | Build Sequence | on main: 3,850 pieces, 916 part numbers, 486 pages; `whole.py fit` passes | `1b984263` | |
+| CH4 the core frame ("Core frame A"), arm motors against CH-835/836, numbers with two endings, re-review | Build Sequence | running | `swarm/CH1` | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
 | T2 the rear-up trip tests in half the time | Integration | on main (80 s and 61 s on GitHub) | `9e9f8582` | |
 | T3 `stage_fixtures` (145 to 167 s) and `leg_turnover_input_test` (129 s) near the 180 s limit | Integration | not started; keep one case working the strokes at real speed | | T2 |
 | F7 working out the aim costs about 14 to 16 ms a frame on the walkway deck beside the leg (busy Mac), nearly a whole 60 FPS frame | Integration | not started; measure on a quiet Mac first | | F6b |
 | [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | all three slices on main: four brackets, two cylinders of 49 pieces, pinned in; left leg 59 steps; `manual_order_test` walks the whole manual. Stage check green (run 51730386992) | `abcacb5d` | |
-| L5–L9 | Integration | waiting | | L4, then the plan's order |
+| L5a the leg's engines from single pieces | Build Sequence | design on main: 203 pieces, 75 part numbers, 25 pages (`design/legs/engine/`). Next: three Astra runs once the modelling tool reads that folder (M7), then L5 in the game. In play, watch page 15's view of the throat (fallback: a button once it's in the leg), the torque wrench on neighbouring pages, and triangles (118,000 an engine; drop what is shut in) | `6a3205ce` | |
+| M7 boosters' first look check (groups 01, 02, 11), then the leg engine's briefs | Modelling | running | `swarm/M7` (never push) | |
+| L6a service block, U-loop, manifolds | Integration | on main; left leg 63 steps; stage check green (run 51741656613). Each arrives as one lump: single-piece proposal for Build Sequence in `L6-handoff.md` | `c4cd6d35` | |
+| L6b thigh pipes, hoses, harness | Integration | running | `swarm/L6b` | |
+| L5, L6c–L9 | Integration | waiting | | engine models, L6b, then the plan's order |
 
 ## Slots on this Mac
 

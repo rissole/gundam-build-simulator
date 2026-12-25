@@ -1,0 +1,11 @@
+page,title,control,where,part_no,name,count,size_mm,material,job,joint,held_until_then_by,tool,carry,ready_made_because
+clamps,Roof clamps,clamp,rig,BP-712,Roof clamp,2,160x125x70,steel,"grips the front lip of the spine's roof, no holes needed; the shelf locks into its two slots",a screw on top presses it tight,its jaw round the roof's edge,hand,hand,
+clamps,Roof clamps,clamp,rig,H-10025,Screw M10×25,2,33x15x15,steel,"presses on the roof and pulls the jaw up under it, head sunk",M10 thread in the clamp,"its thread, turned in by hand",torque wrench,pocket,
+neck,Neck plate,long screws,bench,BP-707,Neck upright,4,520x341x10,aluminium,holds the neck plate's two skins apart,slotted halfway to take the long rails,stands in the bench's grooves,hand,hand,
+neck,Neck plate,long screws,bench,BP-708,Neck rail,2,2020x38x10,aluminium,keeps two metres of plate straight,"slotted halfway, drops into the uprights",the slots,hand,two-hand,
+neck,Neck plate,long screws,bench,BP-709,Shelf,1,1120x582x85,aluminium,carries the neck plate on the spine's roof,its upright edge screws to the back skin,stands on the bench under the rails,hand,two-hand,
+neck,Neck plate,long screws,bench,BP-710,Neck back skin,1,2040x560x328,aluminium,the armour you see above the spine,four screws into the shelf's edge,leans on the uprights,hand,two-hand,
+neck,Neck plate,long screws,bench,H-06012,Screw M6×12,4,16x9x9,steel,"joins back skin and shelf, head sunk",M6 thread in the shelf's edge,"its thread, turned in by hand",torque wrench,pocket,
+neck,Neck plate,long screws,bench,BP-711,Neck front skin,1,2040x530x311,aluminium,faces the chest's slope; lies close to it all along,eight long screws from the back skin,leans on the uprights,hand,two-hand,
+neck,Neck plate,long screws,bench,H-06050,Screw M6×50,8,54x9x9,steel,"runs between the ribs and pulls both skins together, head sunk",M6 thread in the front skin,"its thread, turned in by hand",torque wrench,pocket,
+neckon,Neck plate on,quarter turn,robot,BP-713,Shelf stud,4,54x28x28,steel,locks the neck plate to the spine without a tool,pushed down through the slot and turned a quarter,its cross pin under the clamp's lip,hand,pocket,

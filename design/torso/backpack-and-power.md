@@ -137,11 +137,8 @@ the forward end before the 0.32 m captured handoff or close the backpack over ri
 
 ## Backpack attachment and motion
 
-> **2026-12-25:** the user wants the backpack "more heroic powerful and exciting. it looks too small and low".
-> [BP1](../game/handoff/swarm/BP1.md) draws the new one inside the
-> [backpack room](upper-body-interfaces.md#backpack-room). The chest's back moved from Y −1.20 to −1.50 (3.80 m deep chest),
-> so every backpack number in this section is 0.30 m further back. It describes **today's small backpack**, and
-> stays only until BP1 is chosen. Later sections and the game still have the old positions.
+> **2026-12-25:** the user chose the tall boosters. [How they are built and opened](backpack/direction.md) replaces this section and
+> "Backpack crane installation and closure". Both describe **today's small backpack**, still in the game, and go when the boosters are built.
 
 The complete closed envelope is X ±1.20, Y −2.50…−1.50,
 Z 11.30…14.10, including nozzles. Main rear shell is around Y −2.35; nozzle
