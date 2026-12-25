@@ -209,7 +209,7 @@ func drawn_once() -> void:
 
 ## Supplied: everything on the leg before the calf's pages, the harness latched
 ## and every brace home, and none of the calf or the kneecap bracket.
-func supplied(tasks: Array=["shin","fork","spar","inner_cheek","engine_cradle"]) -> bool:
+func supplied(tasks: Array=["shin","fork","spar","engine_cradle","inner_cheek"]) -> bool:
 	var braces=game.equipment.get_equipment("joint_restraints")
 	for task in tasks:
 		var error: String=stages._transfer(task)

@@ -7,7 +7,7 @@ extends "res://tests/kit/gantry_plates.gd"
 ## rides one. While any is on, the hip keeps its pins.
 ## Plate -> its way back out from the seat, in the leg's frame (the crane
 ## plates': author_leg_armour.py STANDS `out`).
-const PATHS={"rear_outer_stay":[Vector3(0,0,.4),Vector3(0,1.0,0)],"rear_inner_stay":[Vector3(0,0,.4),Vector3(0,1.0,0)],
+const PATHS={"rear_outer_stay":[Vector3(0,.12,.12),Vector3(0,0,.4),Vector3(0,1.0,0)],"rear_inner_stay":[Vector3(0,.12,.12),Vector3(0,0,.4),Vector3(0,1.0,0)],
 	"outer_cheek":[Vector3(-.5,0,0),Vector3(0,8.7,0)],"rear_inner_plate":[Vector3(0,0,.5),Vector3(0,8.7,0)],"rear_outer_plate":[Vector3(0,0,.5),Vector3(.5,0,0),Vector3(0,8.7,0)]}
 ## A plate rests on what it bolts to.
 const REST=.012
@@ -50,8 +50,9 @@ func path(sid: String) -> void:
 				for hit in space.intersect_shape(query,4):
 					var piece=hit.collider.shape_owner_get_owner(hit.collider.shape_find_owner(hit.shape))
 					var uid: String=str(piece.get_meta("physical_uid",hit.collider.name)) if piece!=null else str(hit.collider.name)
-					# The beam, fork and other thigh plates: leg_armour_test, on their triangles.
-					if uid in ["LG-110__001","LG-120__001"] or uid.begins_with("LG-2"):continue
+					# The beam, fork and other thigh plates: leg_armour_test, on their triangles. The upper knee
+					# brackets too while the stay is under 2 cm off: their coarse boxes touch there.
+					if uid in ["LG-110__001","LG-120__001"] or uid.begins_with("LG-2") or uid.begins_with("LG-345-") and offset.length()<.02:continue
 					touched[uid]=str(touched.get(uid,"at"))+" "+str(offset.snapped(Vector3.ONE*.01))
 		at+=leg
 	expect(touched.is_empty(),sid+"'s way in is clear: "+str(touched).left(700))

@@ -130,15 +130,21 @@ func update_target() -> void:
 	# A small control on the work itself, aimed at, beats a connection the aim
 	# misses: a harness latch still answers with bolts for elsewhere in the hand.
 	# One in plain sight and ready to work also beats an aimed connection the hand
-	# holds nothing for: the latch behind the calf stay still to be fitted.
+	# holds nothing for: the latch behind the calf stay still to be fitted. Aimed at
+	# more nearly than any connection, it beats one that can't take the part yet: the
+	# roll ring's pin beside a stay's holes.
 	var on_work := scored.filter(func(entry):return entry.candidate.get("on_work",false))
-	var control_ready := on_work.any(func(entry):return _control_ready(entry.candidate))
+	var ready_controls := on_work.filter(func(entry):return _control_ready(entry.candidate))
+	var control_ready := not ready_controls.is_empty()
+	var nearest_connection: float = scored.filter(func(entry):return entry.candidate.type in ["component","mount"] and not entry.candidate.get("discovery_only",false)).reduce(func(least,entry):return minf(least,off_aim(entry.candidate.point)),INF)
+	var control_aimed := ready_controls.any(func(entry):return off_aim(entry.candidate.point) < nearest_connection)
 	for i in scored.size():
 		var entry: Dictionary = scored[i]
 		var candidate: Dictionary = entry.candidate
 		if candidate.type in ["component","mount"]:
 			if not on_work.is_empty() and candidate.get("discovery_only",false):continue
 			if control_ready and not candidate.get("compatible",true):continue
+			if control_aimed and candidate.type == "component" and not snap_candidate_valid(candidate,_valid_memo):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
 		# Connection feedback and whole-assembly pickup describe the same object.
@@ -233,6 +239,10 @@ func aim_score(point: Vector3, radius: float) -> float:
 	var perpendicular = (offset+game.camera.global_basis.z*ahead).length()
 	if perpendicular > radius: return INF
 	return perpendicular/radius + ahead*0.008
+
+## How far a point is off the middle of the view, as an angle.
+func off_aim(point: Vector3) -> float:
+	return (-game.camera.global_basis.z).angle_to(point-game.camera.global_position)
 
 ## `from` defaults to the camera; rope guidance judges a predicted hanging eye.
 func can_see(point: Vector3, allowed: Array = [], allow_body_hit: bool = false, depth: float = 0.065, from: Variant = null) -> bool:

@@ -51,7 +51,7 @@ func looked(near: AABB = AABB(Vector3(-2.6,3.5,-1.8),Vector3(5.2,3.2,4.2))) -> A
 	return drawn(near)
 
 func open_view(feet: Vector3, sid: String, scene: Array, height: float = STAND) -> bool:
-	var offset: Vector3=AssemblyRuntime.vec(game.model.slot_definition(LEG,sid).target_offset).normalized()*.02
+	var offset: Vector3=AssemblyRuntime.vec(game.model.slot_definition(LEG,sid).get("target_offset",[0,0,0])).normalized()*.02
 	var eye:=feet+Vector3.UP*height;var point: Vector3=game.components.slot_point(LEG,sid)+game.runtime.node(LEG).global_transform.basis*offset
 	return not scene.any(func(s):return s.box.intersects_segment(eye,point) and not s.tree.intersect_segment(s.into*eye,s.into*point).is_empty())
 
@@ -75,6 +75,11 @@ func places(sid: String, turns: int = 16) -> Array[Vector3]:
 			if space.intersect_shape(body,1).is_empty():found.append(feet)
 	return found
 
+## Frames with nothing to aim at yet, the aim and cues resting: working them out beside the
+## leg costs more than the rest of the frame.
+func rest(ticks: int) -> void:
+	game.set_process(false);await frames(ticks);game.set_process(true)
+
 ## Aims at the connection from each place and clicks until it is filled; with
 ## `scene` only from places that really see it, crouched (C) where none does
 ## standing.
@@ -87,15 +92,16 @@ func fit(sid: String, settle_ticks: int, scene: Array = []) -> bool:
 		for feet in stands:
 			if not scene.is_empty() and not open_view(feet,sid,scene,height):continue
 			tried+=1
-			driver.stage_pose(sid,feet);await frames(1)
+			driver.stage_pose(sid,feet);await rest(1)
 			driver.look(game.components.slot_point(LEG,sid))
+			# The first frame still shows the aim before the look; a part in the hands settles.
 			for tick in settle_ticks:
 				await frames(1)
-				if tick>=2 and (game.target.get("sid","")==sid or tick>=9):break
+				if tick>=(1 if settle_ticks<=3 else 2) and (game.target.get("sid","")==sid or tick>=9):break
 			if game.crouched!=low:said["crouched %s"%game.crouched]=true;continue
 			if game.target.get("sid","")!=sid:said["aim: "+str(game.target.get("sid","none"))]=true;continue
 			said[str(game.hud.target_label.text)]=true
-			driver.click();await frames(2)
+			driver.click();await rest(1)
 			if filled(sid):break
 		if low:driver.tap(KEY_C);await frames(2)
 		if filled(sid):
@@ -106,11 +112,12 @@ func fit(sid: String, settle_ticks: int, scene: Array = []) -> bool:
 
 func run() -> void:
 	if not await start("left_leg_build"):finish_as("LEG_ARMOUR_INPUT");return
-	bind();driver=PlayerDriver.new(game)
+	bind();driver=PlayerDriver.new(game);pace=4
 	if not await beam():finish_as("LEG_ARMOUR_INPUT");return
-	expect(shown().is_empty() and crane.next_route()=="inner_cheek" and not crane._ready_error("inner_cheek").is_empty(),"with the beam bolted no armour is on, and the inner plate waits: "+crane._ready_error("inner_cheek"))
+	expect(shown().is_empty() and crane.next_route()=="engine_cradle" and not crane._ready_error("inner_cheek").is_empty(),"with the beam bolted no armour is on, and the inner plate waits: "+crane._ready_error("inner_cheek"))
 
 	if not await hip_end():finish_as("LEG_ARMOUR_INPUT");return
+	if not await cradle_trip():finish_as("LEG_ARMOUR_INPUT");return
 
 	# One stay by hand, fitted from the walkway.
 	var uid: String="LG-266-L__001"
@@ -125,7 +132,7 @@ func run() -> void:
 	expect(not stands.is_empty(),"the stay's bolts can be reached from the walkway")
 	for n in [1,2]:
 		for step in [["washer","washer_"],["h-24090","bolt_"]]:
-			driver.select_kind(step[0]);await frames(2)
+			driver.select_kind(step[0]);await rest(1)
 			if not await fit("inner_stay/"+step[1]+str(n),3):finish_as("LEG_ARMOUR_INPUT");return
 	expect(filled("inner_stay/bolt_1") and filled("inner_stay/bolt_2") and not filled("outer_stay"),"both inner stay bolts are in, each after its washer; the outer stay is still off")
 	expect(crane._ready_error("inner_cheek").is_empty(),"its stay bolted, the inner plate may come: "+crane._ready_error("inner_cheek"))
@@ -146,7 +153,7 @@ func run() -> void:
 	await frames(2)
 	for n in [1,2,3,4]:
 		for step in [["lg-w36","washer_"],["s-36140","bolt_"]]:
-			driver.select_kind(step[0]);await frames(2)
+			driver.select_kind(step[0]);await rest(1)
 			if not await fit("inner_cheek/"+step[1]+str(n),3):finish_as("LEG_ARMOUR_INPUT");return
 	expect(crane.secured(),"four washers and four screws secure the inner plate")
 	expect(not game.model.milestone(LEG,"structural_ready"),"the leg still waits for its outer stay")
@@ -156,11 +163,11 @@ func run() -> void:
 	for kind in ["washer","h-24090"]:game.model.stock_pocket(kind)
 	for n in [1,2]:
 		for step in [["washer","washer_"],["h-24090","bolt_"]]:
-			driver.select_kind(step[0]);await frames(2)
+			driver.select_kind(step[0]);await rest(1)
 			if not await fit("outer_stay/"+step[1]+str(n),3):finish_as("LEG_ARMOUR_INPUT");return
 	expect(not game.model.milestone(LEG,"structural_ready"),"the leg still waits for its knee armour")
 	if not await knee():finish_as("LEG_ARMOUR_INPUT");return
-	expect(not game.model.milestone(LEG,"structural_ready") and rail_refuses("Seat the engine cradle with the crane."),"with the knee armour on, the engine cradle is next (rear_up_ride_test)")
+	expect(not game.model.milestone(LEG,"structural_ready") and rail_refuses("Fit the outer calf stay first."),"with the knee armour on, the calf is next (calf_armour_input_test)")
 	driver.stage_pose("floor",Vector3(8,.1,6));await frames(2)
 	for side in ["gallery_l","gallery_r"]:expect(stages.gallery_to(game.equipment.get_equipment("leg_rail"),side,0).is_empty(),"the walkways go down past the knee armour")
 	# Finished, the nineteen pieces draw as four meshes: each merge group's
@@ -262,7 +269,11 @@ func knee() -> bool:
 		if not await undo(sid):return false
 	expect(game.model.held_item()==uid and game.equipment.control_error(braces,"stow:left_leg:beam:inboard")!="Remove the kneecap bracket first.","the bracket comes off into the hands and lets the beam braces go")
 	if not await fit("kneecap_bracket",30):return false
-	return await bolt_on("kneecap_bracket")
+	# Its bolts went in by hand above, so they go back in supplied.
+	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with("kneecap_bracket/")))
+	await frames(2)
+	expect(asks("kneecap_bracket")=="done","and goes back on: "+asks("kneecap_bracket"))
+	return asks("kneecap_bracket")=="done"
 
 ## The knee stops, the crane still holding the fork: after the axle's cap,
 ## before the knee braces, which clear them. Fitted, taken off and put back by hand.
@@ -327,15 +338,15 @@ func bolt_on(sid: String, scene: Array = [], first: int = 1) -> bool:
 	for kind in kinds.slice(1,3):game.model.stock_pocket(kind)
 	for n in range(first,int(kinds[3])+1):
 		for step in [[kinds[1],"/washer_"],[kinds[2],"/bolt_"]]:
-			driver.select_kind(step[0]);await frames(2)
+			driver.select_kind(step[0]);await rest(1)
 			if not await fit(sid+step[1]+str(n),3,scene):return false
 	return true
 
 func undo(sid: String, works: bool = true) -> bool:
 	for feet in places(sid):
-		driver.stage_pose("undo "+sid,feet);await frames(1)
+		driver.stage_pose("undo "+sid,feet);await rest(1)
 		driver.look(game.components.slot_point(LEG,sid));await frames(3)
-		driver.tap(KEY_Z);await frames(3)
+		driver.tap(KEY_Z);await rest(2)
 		if not filled(sid):return true
 		if not works:return false
 	expect(false,sid+" comes off again: "+str(game.hud.target_label.text))
@@ -374,6 +385,22 @@ func rail_refuses(reason: String) -> bool:
 	if said!=reason:print("the foot clamp says ",said)
 	return said==reason
 
+## Supplied: the engine cradle, the knee brackets and the front stays, and the leg as the manual
+## leaves it: front up again, held by its ends, its own clamps open, both walkways LOW. The trip
+## itself is worked by hand in rear_up_ride_test and rear_up_return_test, so the leg is set in
+## each pose rather than moved there.
+func cradle_trip() -> bool:
+	var rail=game.equipment.get_equipment("leg_rail")
+	var error: String=stages.hold_by_ends(rail)
+	await supply(rail,{"roll_height_m":rail._lift_max(),"roll_deg":180.0})
+	var on: Array=game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with("engine_cradle") or sid.contains("_front_stay") or sid.contains("er_bracket"))
+	stages._fill(LEG,on)
+	await supply(rail,{"roll_height_m":0.0,"roll_deg":0.0,"gallery_l":"low","gallery_r":"low"})
+	driver.stage_pose("floor",Vector3(8,.1,6));await frames(4)
+	var off: Array=on.filter(func(sid):return not filled(sid))
+	expect(error.is_empty() and off.is_empty() and rail.roll_deg==0,"supplied: the engine cradle's trip: "+error+str(off))
+	return error.is_empty() and off.is_empty()
+
 ## Supplied: foot, shin, fork, and the upper-leg beam with its flange bolts and
 ## braces, and none of the armour.
 func beam() -> bool:
@@ -382,7 +409,7 @@ func beam() -> bool:
 	for task in ["shin","fork","spar"]:
 		var error: String=stages._transfer(task)
 		if error.is_empty():
-			stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not sid.get_slice("/",0).ends_with("_stay") and not sid.get_slice("/",0) in ["inner_cheek"]+KNEE.keys()+STOPS.keys()+HIP.keys()))
+			stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not sid.get_slice("/",0).ends_with("_stay") and not sid.contains("er_bracket") and not sid.get_slice("/",0) in ["inner_cheek"]+KNEE.keys()+STOPS.keys()+HIP.keys()))
 			if task=="fork" and not await stops():return false
 			for fixture in braces.fixtures:
 				if error.is_empty() and fixture.owner==LEG and fixture.spec.milestone==task+"_secured":error=stages.command(braces,"engage:"+fixture.id)

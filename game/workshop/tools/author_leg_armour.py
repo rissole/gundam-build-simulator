@@ -26,7 +26,7 @@ import glb_io
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 PATH = ASSETS / "leg-armour.json"
 CHAPTERS = ASSETS / "manual-chapters.json"
-MODELS = [ASSETS / "robot-look" / (name + ".glb") for name in ("thigh-armour-left", "knee-left", "spar-left", "shin-left", "calf-armour-left", "cradle-left")]
+MODELS = [ASSETS / "robot-look" / (name + ".glb") for name in ("thigh-armour-left", "knee-left", "spar-left", "shin-left", "calf-armour-left", "cradle-left", "knee-drive-left")]
 OWNER = "left_leg"
 # Where each page goes: at the end of the leg's build, or in the docking chapter
 # once the leg rig has let go and the hip's side plates are on (after the last
@@ -61,6 +61,10 @@ KINDS = {
     "LG-461": ("Hatch hinge pin", "two_hand"),
     "LG-440": ("Engine cradle", "equipment"),
     "LG-480": ("Front calf stay", "two_hand"),
+    "LG-345-A": ("Outer upper knee bracket", "two_hand"),
+    "LG-345-B": ("Inner upper knee bracket", "two_hand"),
+    "LG-346-A": ("Outer lower knee bracket", "two_hand"),
+    "LG-346-B": ("Inner lower knee bracket", "two_hand"),
     "H-24090": ("M24 × 90 bolt", "pocket"),
     "S-36140": ("M36 × 140 captive screw", "pocket"),
 }
@@ -92,6 +96,10 @@ WASHERS = {"W-24": (.022, .013, .004), "W-36": (.033, .019, .006), "W-12": (.012
 # `waits_on`: design steps whose parts are not in the game yet. Turn each into
 # `requires` when its parts arrive; nothing reads it until then.
 CYLINDERS = ["A00", "K06", "K07", "K09", "K10"]
+# The knee cylinders' forks, across the leg: the plate, then ear, gap and ear. The outer one, then its mirror.
+UPPER_FORK = ([6.245, 6.40, 6.575, 6.655], [-.58, -.515, -.405, -.345, -.145])
+LOWER_FORK = ([4.105, 4.44, 4.50, 4.74, 4.885], [-.58, -.515, -.4955, -.4505, -.405, -.345])
+mirrored = lambda cells: (cells[0], [-v for v in reversed(cells[1])])
 COVER = ([4.792, 4.90, 5.0, 5.2, 5.30, 5.408], [-.308, -.20, -.10, .10, .20, .308])
 GUARD = ([4.701, 4.80, 4.90, 5.0, 5.2, 5.30, 5.41, 5.56], [-.389, -.30, -.10, .10, .30, .45, .611])
 CAP = ["cap/screw_1", "cap/screw_2"]
@@ -101,18 +109,21 @@ CALF_STAY = ([2.367, 2.487, 3.16, 3.24, 3.34, 3.66, 4.01, 4.226], [-.339, -.095,
 CRADLE = ([2.212, 2.30, 2.70, 3.06, 3.20, 3.54, 3.85, 4.21, 4.46], [-.654, -.43, -.17, .17, .43, .654])
 CRADLE_SECURED = ["engine_cradle"] + [f"engine_cradle/bolt_{n}" for n in range(1, 5)]
 FRONT_STAY = ([2.185, 2.305, 2.65, 3.0, 3.105, 3.345, 3.45, 3.80, 4.145, 4.265], [.262, .476])
+# Each covers these bolts, crosses the bracket on its way in, or closes the space its cylinder and pins
+# need (the thigh stays: so the cradle's trip comes before them and the inner plate).
+BRACKET_ON = lambda name: [f"{name}_bracket/bolt_{n}" for n in range(1, 5)]
 REAR_UP = (dict(machine="leg_rail", state=dict(lifted=True, roll=180)), "Roll the leg rear up first.")
 CLAMPS = [f"clamp_{n}/bolt_1" for n in range(1, 5)]
 KNEE_PAGE = dict(title="Retain the knee axle", milestone="fork_secured", before="joint_restraints",
                  goal="Cap the axle, bolt on both knee stops, slide both knee braces home, then release the magnets.")
 PLATES = {
-    "outer_stay": dict(part="LG-265-L", bolts=["H-24090"], requires=["outer_lug/bolt_1", "outer_lug/bolt_2"], group="thigh_armour_brackets",
+    "outer_stay": dict(part="LG-265-L", bolts=["H-24090"], requires=["outer_lug/bolt_1", "outer_lug/bolt_2", *BRACKET_ON("outer_upper"), *BRACKET_ON("outer_lower")], group="thigh_armour_brackets",
                        cells=([6.618, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.064, .28, .40, .579]), step="A03", waits_on=["K07"]),
-    "inner_stay": dict(part="LG-266-L", bolts=["H-24090"], requires=["inner_lug/bolt_1", "inner_lug/bolt_2"], group="thigh_armour_brackets",
+    "inner_stay": dict(part="LG-266-L", bolts=["H-24090"], requires=["inner_lug/bolt_1", "inner_lug/bolt_2", *BRACKET_ON("inner_upper"), *BRACKET_ON("inner_lower")], group="thigh_armour_brackets",
                        cells=([6.618, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.064, .28, .46, .617]), step="A04", waits_on=["K10"]),
-    "rear_outer_stay": dict(part="LG-270-L", bolts=["H-24090"], requires=["spar", *FLANGE], group="thigh_armour_brackets", docked=True,
+    "rear_outer_stay": dict(part="LG-270-L", bolts=["H-24090"], requires=["spar", *FLANGE, *BRACKET_ON("outer_upper")], group="thigh_armour_brackets", docked=True,
                             cells=([6.629, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.405, .50, .62, .828]), step="A01", waits_on=["V09"]),
-    "rear_inner_stay": dict(part="LG-271-L", bolts=["H-24090"], requires=["spar", *FLANGE], group="thigh_armour_brackets", docked=True,
+    "rear_inner_stay": dict(part="LG-271-L", bolts=["H-24090"], requires=["spar", *FLANGE, *BRACKET_ON("inner_upper")], group="thigh_armour_brackets", docked=True,
                             cells=([6.629, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.405, .50, .62, .828]), step="A02", waits_on=["V09"]),
     "inner_cheek": dict(part="LG-215-L", bolts=["S-36140"], requires=["collar_1/bolt_1", "collar_1/bolt_2", "collar_2/bolt_1", "collar_2/bolt_2", "inner_stay/bolt_1", "inner_stay/bolt_2"], group="thigh_armour_shell",
                         cells=([5.751, 6.0, 6.3, 6.65, 7.0, 7.4, 7.8, 8.1, 8.3, 8.506], [-.227, -.10, .15, .45, .70, .889]), step="A07",
@@ -131,8 +142,8 @@ PLATES = {
     # The guards cover the knee cylinders' upper ends: those go in first.
     "outer_cover": dict(part="LG-330", bolts=["H-12040"], requires=["spar", *FLANGE], group="knee_guards", cells=COVER, step="A09", waits_on=[]),
     "inner_cover": dict(part="LG-330", node="LG-330__002", turned=[0, 180, 0], bolts=["H-12040"], requires=["spar", *FLANGE], group="knee_guards", cells=COVER, step="A10", waits_on=[]),
-    "outer_guard": dict(part="LG-320-L", bolts=["S-24090"], requires=[f"outer_cover/bolt_{n}" for n in range(1, 5)], group="knee_guards", cells=GUARD, step="A11", waits_on=CYLINDERS),
-    "inner_guard": dict(part="LG-325-L", bolts=["S-24090"], requires=[f"inner_cover/bolt_{n}" for n in range(1, 5)], group="knee_guards", cells=GUARD, step="A12", waits_on=CYLINDERS),
+    "outer_guard": dict(part="LG-320-L", bolts=["S-24090"], requires=[*(f"outer_cover/bolt_{n}" for n in range(1, 5)), *BRACKET_ON("outer_lower")], group="knee_guards", cells=GUARD, step="A11", waits_on=CYLINDERS),
+    "inner_guard": dict(part="LG-325-L", bolts=["S-24090"], requires=[*(f"inner_cover/bolt_{n}" for n in range(1, 5)), *BRACKET_ON("inner_lower")], group="knee_guards", cells=GUARD, step="A12", waits_on=CYLINDERS),
     # The bracket stands where the beam braces' shoes slide back to, so it waits
     # for them to be home and then holds them there.
     "kneecap_bracket": dict(part="LG-310", bolts=["H-24090"], requires=["spar", *FLANGE], group="shin_frame", across=True,
@@ -154,6 +165,14 @@ PLATES = {
     # nobody can see the shield's bolts there. With a calf shell on, none of the cradle's
     # own can be seen either, so both shells wait for them.
     "engine_cradle": dict(part="LG-440", bolts=["H-36140"], aboard=["LG-442__001"], requires=["spar", *FLANGE], group="calf_internal", across=True, cells=CRADLE, step="C01", waits_on=[], rear_up=True),
+    # The knee cylinders' brackets. The upper ones face the floor while the leg lies front up, and
+    # their bolts show from there alone: rear up, the ears hide two of each four (L4-handoff.md).
+    # The lower ones stand beside the cradle's feet, so the cradle lands first;
+    # front up, a knee brace stands in their way.
+    "outer_upper_bracket": dict(part="LG-345-A", bolts=["H-24070"], requires=["spar", *FLANGE], group="thigh_frame", across=True, cells=UPPER_FORK, step="K03", waits_on=[]),
+    "inner_upper_bracket": dict(part="LG-345-B", bolts=["H-24070"], requires=["spar", *FLANGE], group="thigh_frame", across=True, cells=mirrored(UPPER_FORK), step="K04", waits_on=[]),
+    "outer_lower_bracket": dict(part="LG-346-A", bolts=["H-24070"], requires=["engine_cradle"], group="shin_frame", across=True, cells=LOWER_FORK, step="K01", waits_on=[], rear_up=True),
+    "inner_lower_bracket": dict(part="LG-346-B", bolts=["H-24070"], requires=["engine_cradle"], group="shin_frame", across=True, cells=mirrored(LOWER_FORK), step="K02", waits_on=[], rear_up=True),
     # Only from under the leg can the front stays' bolts be seen. One part, the outer one leaning.
     "inner_front_stay": dict(part="LG-480", node="LG-480__002", bolts=["H-24090"], requires=["spar", *FLANGE], group="shin_frame", across=True, cells=FRONT_STAY, step="A21", waits_on=[], rear_up=True),
     "outer_front_stay": dict(part="LG-480", node="LG-480__001", turned=[0, 0, 5.4916], bolts=["H-24090"], requires=["spar", *FLANGE], group="shin_frame", across=True, cells=FRONT_STAY, step="A21", waits_on=[], rear_up=True),
@@ -161,8 +180,8 @@ PLATES = {
     # bolted and latched before them and stay shut under the shell. The outer shell
     # goes on where a leg clamp's nose stands: `clamps` in STANDS. Still attached:
     # the front plate, the grab rails and the rear.
-    "outer_calf_stay": dict(part="LG-482-L", bolts=["H-24090"], requires=["spar", *FLANGE], group="shin_frame", cells=CALF_STAY, step="A13", waits_on=[]),
-    "inner_calf_stay": dict(part="LG-483-L", bolts=["H-24090"], requires=["spar", *FLANGE, *CLAMPS], group="shin_frame", cells=CALF_STAY, step="A14", waits_on=[]),
+    "outer_calf_stay": dict(part="LG-482-L", bolts=["H-24090"], requires=["spar", *FLANGE, *BRACKET_ON("outer_lower")], group="shin_frame", cells=CALF_STAY, step="A13", waits_on=[]),
+    "inner_calf_stay": dict(part="LG-483-L", bolts=["H-24090"], requires=["spar", *FLANGE, *CLAMPS, *BRACKET_ON("inner_lower")], group="shin_frame", cells=CALF_STAY, step="A14", waits_on=[]),
     "inner_shell": dict(part="LG-415-L", bolts=["S-36140"], requires=[*CRADLE_SECURED, "inner_calf_stay/bolt_1", "inner_calf_stay/bolt_2"], group="calf_armour_shell",
                         cells=([1.65, 1.90, 2.15, 2.45, 2.907, 3.967, 4.30, 4.591], [-.352, -.20, .10, .308, .65, .986, 1.101]), step="A17", waits_on=["K09", "E03", "E06"],
                         state=(dict(machine="shin_latches", state=dict(shut=4)), "Close every harness clamp latch first.")),
@@ -188,14 +207,14 @@ PLATES = {
 # `leg_pose` "rear_up": lands straight down on the leg raised and rolled rear up,
 # and lies that way on its stand too; `travel`: how high it crosses the hall.
 STANDS = dict(
-    inner_cheek=dict(support="thigh_plate_stand", place="Thigh plate stand", position=[-8.5, 1.05, 9.36],
-                     points=dict(plate_near=[.805, 6.3, -.155], plate_far=[.914, 7.9, -.079]),
-                     contacts=[[.787, 6.85, .819], [.795, 8.0, .835]], approach_out=.35),
     # On the shelving top behind the outer calf shell, on its four seat pads. The platform
     # hangs over the aisle there and outside the HIGH walkway at the leg.
     engine_cradle=dict(support="engine_cradle_stand", place="Engine cradle stand", position=[-8.05, 2.82, -6.0], on="divider_1", leg_pose="rear_up", travel=7.7,
                        points=dict(cradle_outer=[-.49, 3.34, .95], cradle_inner=[.49, 3.34, .95]),
                        contacts=[[x, y, .351] for x in (-.235, .235) for y in (2.88, 4.03)], clearance=1.4, side=[-1, 0, 0], offset=4.15),
+    inner_cheek=dict(support="thigh_plate_stand", place="Thigh plate stand", position=[-8.5, 1.05, 9.36],
+                     points=dict(plate_near=[.805, 6.3, -.155], plate_far=[.914, 7.9, -.079]),
+                     contacts=[[.787, 6.85, .819], [.795, 8.0, .835]], approach_out=.35, clamps="either"),
     # On top of the parts hall's shelving, over its own stay (`on`: the shelving
     # unit), its platform over the next aisle; at the leg the platform hangs
     # outside the raised walkway.
@@ -233,7 +252,10 @@ END_BAYS = {"divider_1": [["LG-482-L", 1.22]], "divider_2": [["LG-483-L", 1.22]]
 KIT_ROTATIONS = {"LG-265-L": [0, 0, 90], "LG-266-L": [-90, 180, 90], "LG-270-L": [0, 0, 90], "LG-271-L": [0, 0, 90],
                  "LG-330": [0, 90, -35], "LG-320-L": [0, 90, 0], "LG-325-L": [0, -90, 0], "LG-310": [90, 0, 90], "LG-155": [0, 0, 0],
                  "LG-125": [0, 90, 0], "LG-240-L": [0, 90, 0], "LG-242-L": [0, 0, 0],
-                 "LG-460-B": [-90, -90, 0], "LG-460-A": [0, 90, 0], "LG-461": [0, 0, 90], "LG-482-L": [0, 90, 0], "LG-483-L": [0, -90, 0], "LG-480": [0, 0, 0]}
+                 "LG-460-B": [-90, -90, 0], "LG-460-A": [0, 90, 0], "LG-461": [0, 0, 90], "LG-482-L": [0, 90, 0], "LG-483-L": [0, -90, 0], "LG-480": [0, 0, 0],
+                 "LG-345-A": [0, 0, 0], "LG-345-B": [0, 0, 0], "LG-346-A": [0, 0, 0], "LG-346-B": [0, 0, 0]}
+# Stocked now, in the places aisle 1 keeps for them (author_workshop_blockout.py DEEP_AISLES).
+HALL_BAYS = ["LG-345-A", "LG-345-B", "LG-346-A", "LG-346-B"]
 
 
 def r(v):
@@ -483,10 +505,9 @@ def document():
         return dict(title=title, goal=goal, slots=page_slots, objectives=objectives, view="components", context_sources=context,
                     diagram_views=[dict(title=title, sources=[uids[s] for s in page_slots], context=context, offsets={}, direction=[1, 1, 1], up=[0, 1, 0], context_padding=.08)], **extra)
 
-    def delivery(sid, goal, step, context, rig=(), fasten="Fit a washer and a captive screw in each hole.", rides=None):
+    def delivery(sid, goal, step, context, rig=()):
         """The ridden trip and the seat, then the plate's own washers and screws.
-        `rig`: what the leg rig does before the crane comes. `rides`: its fastening rows,
-        where the player rides to the holes."""
+        `rig`: what the leg rig does before the crane comes."""
         done = dict(machine="service_crane", task=sid, phase="released")
         ride = lambda command: dict(op="operate", machine="service_crane", command=command, task=sid, completed_by=dict(done))
         # Over the gantry's front the hook needs the upper leaves open.
@@ -501,7 +522,7 @@ def document():
                        requires_state=dict(machine="service_crane", task=sid, phase="arrived"), completed_by=dict(done)), ride("ride_release")],
                  [uids.get(c, c) for c in context], step_id=step_id(0), machine_scope=dict(service_crane=dict(task=sid)),
                  completed_by=dict(all=[dict(owner=OWNER, slot=sid), dict(done)])),
-            page("Fasten the " + name, fasten, fasteners(sid), rides or [dict(op="fit", slots=fasteners(sid))], [uids[sid]], step_id=step_id(1)),
+            page("Fasten the " + name, "Fit a washer and a captive screw in each hole.", fasteners(sid), [dict(op="fit", slots=fasteners(sid))], [uids[sid]], step_id=step_id(1)),
         ]
 
     def by_hand(title, goal, plates, step, context, facing_up=False):
@@ -524,15 +545,22 @@ def document():
     seated = dict(owner="pelvis", slot=OWNER)
     rear_up = ("headstock:grip", "clamps:release", "lift:up", "roll:180")
     # Two of the cradle's holes show from each walkway, at HIGH, and only its own lever takes
-    # the player there and back: up, bolt, down, then the other one. A walkway is asked down
-    # again only while the leg is rear up: the roll waits for both.
-    cradle_rides = []
-    for side, holes in (("l", (3, 4)), ("r", (1, 2))):
-        fitted = dict(all=[dict(owner=OWNER, slot=f"engine_cradle/bolt_{n}") for n in holes])
-        cradle_rides += [
-            dict(op="operate", machine="leg_rail", command=f"gallery_{side}:high", completed_by=fitted),
-            dict(op="fit", slots=[f"engine_cradle/{part}_{n}" for n in holes for part in ("washer", "bolt")]),
-            dict(op="operate", machine="leg_rail", command=f"gallery_{side}:low", requires_state=fitted, completed_by=dict(any=[seated, dict(machine="leg_rail", state=dict(roll=0))]))]
+    # the player there and back: up, bolt, down, then the other one; that side's lower knee
+    # bracket is carried up and bolted on in the same ride. A walkway is asked down again only while the leg is
+    # rear up: the roll waits for both.
+    sides = []
+    for side, name, holes in (("l", "inner", (3, 4)), ("r", "outer", (1, 2))):
+        cradle = [f"engine_cradle/{part}_{n}" for n in holes for part in ("washer", "bolt")]
+        bracket = f"{name}_lower_bracket"
+        bracket_bolts = fasteners(bracket)
+        fitted = dict(all=[dict(owner=OWNER, slot=s) for s in [*cradle, bracket, *bracket_bolts]])
+        sides.append(page(f"Cradle and knee bracket, {name} side", f"Carry the {name} lower knee bracket up on the walkway and fit it, then bolt down the bracket and the cradle's {name} side.",
+                          [*cradle, bracket, *bracket_bolts],
+                          [dict(op="operate", machine="leg_rail", command=c, completed_by=fitted) for c in rear_up]
+                          + [dict(op="operate", machine="leg_rail", command=f"gallery_{side}:high", completed_by=fitted),
+                           dict(op="fit", slots=[bracket]), dict(op="fit", slots=[*bracket_bolts, *cradle]),
+                           dict(op="operate", machine="leg_rail", command=f"gallery_{side}:low", requires_state=fitted, completed_by=dict(any=[seated, dict(machine="leg_rail", state=dict(roll=0))]))],
+                          [uids["engine_cradle"]], step_id="C02"))
     front_stays = by_hand("Front calf stays", "Bolt both stays on from the floor under the leg, then turn the leg front up.", ["outer_front_stay", "inner_front_stay"], "A21", ["LG-100__001"])
     # The leg is still rear up from the cradle; turned back too soon, it is asked for again,
     # and down again once the stays are on.
@@ -543,15 +571,17 @@ def document():
         by_hand("Neck collar", "Bolt both collar halves round the beam's neck.", ["collar_1", "collar_2"], "H01", beam),
         by_hand("Outer hip lug", "Bolt the outer hip lug to the upper-leg beam.", ["outer_lug"], "H02", beam),
         by_hand("Inner hip lug", "Bolt the inner hip lug to the upper-leg beam.", ["inner_lug"], "H03", beam),
+        # Before the thigh stays, inner plate and guards, which close the knee cylinders' space.
+        by_hand("Upper knee brackets", "Bolt both brackets under the upper-leg beam, from the floor.", ["outer_upper_bracket", "inner_upper_bracket"], "K03", beam),
+        *delivery("engine_cradle", "Raise the leg, roll it rear up, then crane LG-440 from the top of the shelves down onto the shin.", "C01", ["LG-100__001"],
+                  rig=[(c, {}) for c in rear_up])[:1],
+        *sides,
+        front_stays,
         page("Thigh stays", "Bolt a stay to each side of the upper-leg beam.", stays + bolts, [dict(op="fit", slots=stays), dict(op="fit", slots=bolts)], beam, step_id="A03"),
         *delivery("inner_cheek", "Crane LG-215-L from its stand onto the inner stay.", "A07", ["inner_stay"]),
         # Each knee page stands alone, so later pages can go between them.
         by_hand("Knee bearing covers", "Bolt a cover over each end of the knee axle.", ["outer_cover", "inner_cover"], "A09", ["LG-110__001"]),
         by_hand("Knee guards", "Bolt a guard round each bearing cover.", ["outer_guard", "inner_guard"], "A11", ["LG-110__001", "outer_cover", "inner_cover"]),
-        *delivery("engine_cradle", "Raise the leg, roll it rear up, then crane LG-440 from the top of the shelves down onto the shin.", "C01", ["LG-100__001"],
-                  rig=[(c, {}) for c in rear_up],
-                  fasten="Ride each walkway up and bolt down its side of the cradle.", rides=cradle_rides),
-        front_stays,
         by_hand("Calf stays", "Bolt a stay to each side of the shin.", ["outer_calf_stay", "inner_calf_stay"], "A13", ["LG-100__001"]),
         *delivery("inner_shell", "Crane LG-415-L from the top of the shelves onto the inner calf stay.", "A17", ["inner_calf_stay"]),
         by_hand("Inner calf hatch", "Hang the hatch on the inner shell and pin its hinge.", ["inner_hatch", "inner_hatch_pin"], "A20", ["inner_shell"]),
@@ -598,7 +628,7 @@ def document():
         crane_rigging=dict(parts=[key_of(PLATES[sid]["part"]) for sid in STANDS], item_ids=[uids[sid] for sid in STANDS]),
         crane_parts=crane_parts, cranes=cranes,
         security_slots={sid: milestones[sid + "_secured"] for sid in STANDS},
-        hall_modules=[[t, f] for t, f in HALL], kit_rotations=KIT_ROTATIONS, end_bays=END_BAYS,
+        hall_modules=[[t, f] for t, f in HALL], kit_rotations=KIT_ROTATIONS, end_bays=END_BAYS, hall_bays=HALL_BAYS,
         docked_pages=len(docked_pages),
         waits_on={sid: plate["waits_on"] for sid, plate in PLATES.items()},
     )

@@ -95,6 +95,24 @@ class Placement(unittest.TestCase):
         found = review.check_placement(snapshot(seats=[seat(judged)]))
         self.assertFalse(levels(found, "fail"))
 
+    def raised(self, on, floor):
+        """A page that raises a walkway: samples up on it, then samples from the floor."""
+        page = seat(on + [dict(s, off_deck=True) for s in floor])
+        page["placement"]["deck"] = "GalleryL"
+        return review.check_placement(snapshot(seats=[page]))
+
+    def test_a_raised_walkways_page_is_judged_from_up_there(self):
+        self.assertFalse(levels(self.raised(samples(15, 16), samples(2, 14)), "fail"))
+        self.assertIn("4 of 16", levels(self.raised(samples(4, 16), samples(14, 14)), "fail")[0]["message"])
+        self.assertIn("every stand", levels(self.raised(samples(0, 16), samples(14, 14)), "fail")[0]["message"])
+
+    def test_a_raised_walkway_with_no_place_on_it_fails(self):
+        self.assertIn("nowhere to fit it", levels(self.raised([], samples(14, 14)), "fail")[0]["message"])
+
+    def test_a_green_ghost_off_the_walkway_still_fails(self):
+        found = self.raised(samples(16, 16), samples(10, 14, ghost_on_refused="ready"))
+        self.assertTrue(any("ghost shows green" in f["message"] for f in levels(found, "fail")))
+
 
 class Reach(unittest.TestCase):
     def test_unreached_seat_fails_and_names_the_blocker(self):
