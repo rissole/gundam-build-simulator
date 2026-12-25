@@ -163,6 +163,17 @@ class RunnerTests(unittest.TestCase):
         self.assertNotEqual(key, runner.fixture_key(base, 'Godot 4.8'))
         self.assertNotEqual(key, runner.fixture_key({**base, 'game/workshop/scenes/workshop.tscn': '5'}))
 
+    def test_stage_walk_is_shared_between_setup_jobs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            fixtures = runner.StageFixtures(Path(folder), ['foot', 'right_leg_build', 'right_knee_axle'])
+            self.assertEqual(fixtures.jobs(), [
+                ('stage_fixtures', '', ['foot', runner.FIXTURE_HANDOVER]),
+                ('stage_fixtures_late', runner.FIXTURE_HANDOVER, ['right_leg_build']),
+                ('stage_fixtures_right_knee_axle', 'right_leg_build', ['right_knee_axle'])])
+            for stage in ('foot', runner.FIXTURE_HANDOVER, 'right_leg_build'):
+                (Path(folder) / (stage + '.json')).write_text('{}')
+            self.assertEqual(fixtures.jobs(), [('stage_fixtures_right_knee_axle', '', ['right_knee_axle'])])
+
     def test_staged_cases_wait_for_their_fixture(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
             root = Path(folder)

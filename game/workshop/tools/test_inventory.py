@@ -67,7 +67,7 @@ ROUTINE = (
     'foot_rig_dock_input_test',  # Every foot rig run at its own speed by real input: the foot from its cradle to the leg, a lift stopped by a press, an obstacle and walking off.
     'foot_rig_home_input_test',  # The same: off the seated foot and home.
     'foot_rig_pallet_input_test',  # The same: the empty pallet fetched home.
-    'foot_rig_refusals_test',  # Both feet, the whole cycle: no refusal of the foot rig, the foot cradle or the leg clamp handles names a control that is refused itself; each leg turned over, every refusal followed until its control goes.
+    'foot_rig_refusals_test',  # Both feet, the whole cycle: no refusal of the foot rig, the foot cradle or the leg clamp handles names a control that is refused itself; each leg turned over, every refusal followed until its control goes. To the built and turned left leg.
     'foot_rig_ghost_test',  # Launched as a player launches: the ghost is all the foot rig moves in each row of the left leg's steps, and none is left on another machine's (playtest 2026-12-24).
     'foot_rig_ghost_right_test',  # The same: the right leg's steps.
     'foot_rig_ghost_cradle_test',  # The same: the foot rig raised under the finished foot.
@@ -154,9 +154,12 @@ ROUTINE = (
     'zone_register_test',
     # Last: GitHub deals the staged cases out in this order, and one put in the middle moves all those
     # after it to another part (the long stage fixtures then ran out of time together).
-    'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
+    # These five go one to each part: the longer three to its lightest parts, the shortest to its heaviest.
+    'foot_rig_refusals_dock_test',  # foot_rig_refusals_test's second half: the left leg's dock, the right leg built, turned over and docked.
     'knee_cylinder_fit_test',  # Both finished knee cylinders carried up the walkways and pinned into the leg by hand; unpinned, they hold the leg still.
+    'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
+    'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
 )
 
 DIAGNOSTIC = (
@@ -237,6 +240,8 @@ STAGED = {
     'foot_rig_home_input_test': 'left_leg_build',
     'foot_rig_pallet_input_test': 'right_leg_build',
     'foot_rig_refusals_test': 'foot_drives',
+    'foot_rig_refusals_dock_test': 'left_leg_dock',
+    'calf_armour_outer_input_test': 'left_leg_build',
     'foot_rig_ghost_test': 'left_leg_build',
     'foot_rig_ghost_right_test': 'right_leg_build',
     'foot_rig_ghost_cradle_test': 'foot_sole',

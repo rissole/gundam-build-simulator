@@ -68,10 +68,14 @@ Shared player-text extraction lives in `tools/player_text.py`
 
 Routine tests that start at a stage boundary (`STAGED` in
 `tools/test_inventory.py`) load a save of that boundary instead of each staging
-from scratch. One setup job, `tests/kit/stage_fixtures.gd`, runs the shared
-stage sequence once and saves the workshop at every boundary the chosen cases
+from scratch. Setup jobs running `tests/kit/stage_fixtures.gd` walk the shared
+stage sequence once and save the workshop at every boundary the chosen cases
 need, into `verification/stage-fixtures/<key>/<stage>.json`. The runner prints
 `STAGE_FIXTURES <key>: making …` or `reused`.
+
+- So that no setup job nears the case time limit, `stage_fixtures` walks to the
+  left leg dock, `stage_fixtures_late` carries on from that save, and each
+  mid-stage state is a job of its own.
 
 - The key hashes the runtime inputs (scripts, scenes, assets and their
   `.import` settings, models, `tests/kit`, `project.godot`, `play.command`)
