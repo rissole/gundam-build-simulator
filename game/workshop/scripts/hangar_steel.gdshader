@@ -1,0 +1,33 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+
+// Painted structural steel, mapped by place so bars of any length keep one grain:
+// a satin coat that varies a little from bar to bar, thins to primer at a few
+// knocks, and gathers dust on its upper faces.
+uniform vec4 paint : source_color;
+uniform float gloss = 0.42;
+uniform float metal = 0.25;
+uniform sampler2D grain_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+varying vec3 place;
+varying vec3 facing;
+varying float tone;
+
+void vertex() {
+	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	facing = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec3 home = MODEL_MATRIX[3].xyz;
+	tone = fract(sin(dot(home, vec3(12.98, 78.23, 37.72))) * 43758.5);
+}
+
+void fragment() {
+	vec3 side = abs(facing);
+	vec2 at = side.y > 0.6 ? place.xz : (side.x > side.z ? place.zy : place.xy);
+	float broad = texture(grain_map, at * vec2(0.21, 0.07)).r;
+	float fine = texture(grain_map, at * 0.9).r;
+	vec3 color = paint.rgb * mix(0.88, 1.10, tone) * mix(0.8, 1.12, smoothstep(0.86, 0.98, broad));
+	float dust = max(facing.y, 0.0) * 0.35;
+	color = mix(color, vec3(0.24, 0.26, 0.28), dust);
+	ALBEDO = color;
+	METALLIC = metal * (1.0 - dust);
+	ROUGHNESS = clamp(gloss + (0.95 - fine) * 1.2 + dust, 0.2, 0.95);
+}

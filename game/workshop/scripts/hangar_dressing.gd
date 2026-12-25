@@ -1,33 +1,34 @@
 extends RefCounted
-## The hangar's surfaces and light: a blue hall (SHADES) under bright, soft, even
-## light. A static pale sky, seen by nothing but the materials, gives every surface its ambient light and every metal something
-## to reflect; one shadowed key gives the contact shadows. Both renderers draw
-## the same. Colours are authored as painted: under full light the linear tone
-## mapping shows them as they are, so a lamp's lens stays at or below 1.0.
+## The hangar's surfaces and light: a blue steel factory. hangar_shell.gd builds the
+## steel; this file has its paints, the floor, the lamps and the air.
+## Light comes from three places. The lamps pool it on the floor, warm, with darker
+## ground between. The low sun comes through the west windows and lies in panes on
+## the east wall and the gantry's side. A dark sky, seen by nothing but the
+## materials, fills the shade with blue. A weak shadowed key from overhead grounds
+## everything a player walks past. No corner is black: AMBIENT holds the floor there.
+## Colours are authored as painted; linear tone mapping shows them so where the light
+## adds up to 1, so a cue's or pilot's glow stays at or below 1.
 ## Everything here is visual: the blockout floor and wall solids keep their
-## collision, and nothing enters a bay, route or the crane envelope (fittings
-## sit at walls, on the floor, below access decks or above 23.8 m).
-## The fittings only glow. The one other light is the deep aisles' lamps, under
-## roofs that keep the key out. Compatibility draws at most 32 all-round lamps a
-## frame and 8 a mesh.
+## collision, and nothing enters a bay, route or the crane envelope.
+## Compatibility draws at most 32 spots and 32 all-round lamps a frame and 8 a mesh,
+## so floor and walls come in slabs and panels. It has no sun, haze, glow or probe.
 const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
-## The hall's own colours, all of them here. `steel` is the roof's; `ink` the wall
-## lettering. Equipment keeps the kit's palette (platform_kit.gd ROLES).
-const SHADES = {
-	"navy": {"wall":"2b4c71","plinth":"5c6570","floor":"828d9a","joint":"59626c","roof":"34506e","steel":SLATE,"door":"50647a","ink":"c4cfd8"},
-	"navy_painted": {"wall":"2b4c71","plinth":"5c6570","floor":"505c6c","joint":"353d47","roof":"34506e","steel":SLATE,"door":"50647a","ink":"c4cfd8"},
-	"blue": {"wall":"6996c1","plinth":"5c6570","floor":"505c6c","joint":"353d47","roof":"45607c","steel":SLATE,"door":"8aa8c2","ink":"eef3f7"},
-}
-## The user is choosing: try another with -- --hall=blue. `navy_painted` has the
-## painting's own floor, the same shade as the slate.
-const SHADE = "navy"
-const KEY = 1.1
+## The hall's own colours, all of them here; `ink` is the wall lettering's.
+## Equipment keeps the kit's palette (platform_kit.gd ROLES).
+const PAINT = {"wall":"35587c","plinth":"4b535c","floor":"7f858b","joint":"4a5056","roof":"2c4560",
+	"frame":"4c6a8a","girt":"66788a","door":"46617d","leaf":"37506b","duct":"9aa6b0","ink":"c4cfd8"}
+const AMBIENT = .62
+const KEY = .42
 ## Compatibility adds a shadowed light to the finished picture, past the screen's
 ## colour curve, where the same energy burns the floor out.
-const KEY_COMPATIBILITY = 0.25
-## Structure above this casts no shadow: from up there it only lays wide washes over
-## the floor. Everything a player walks past keeps its own, tight at its feet.
+const KEY_COMPATIBILITY = 0.2
+const SUN = 1.5
+## Structure above this casts no shadow from the key: from up there it only lays wide
+## washes over the floor. Everything a player walks past keeps its own.
 const SHADOW_CEILING = 6.0
+## Distribution boards: wall, and place along it. A fire point hangs 1.6 m on.
+const BOARDS = [["W",4.0],["W",26.0],["E",3.0],["E",22.0],["E",31.0]]
+const Shell = preload("res://scripts/hangar_shell.gd")
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
 ## A layer no lamp lights: the deep aisles' roofs, right above their lamps.
 const UNLIT_LAYER = 1 << 19
@@ -40,33 +41,24 @@ const GANTRY_PAD = [3.5,22.5,24.0,37.5]
 var game: Node
 var root: Node3D
 var mats: Dictionary = {}
+var browser := false
 
 func _init(workshop: Node) -> void:
 	game = workshop
 
-## Temporary, while tuning: -- --light=key:1.1,pitch:50
-static func _try(name: String, value: float) -> float:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--light="):
-			for part in arg.trim_prefix("--light=").split(",",false):
-				if part.get_slice(":",0) == name:return part.get_slice(":",1).to_float()
-	return value
-
-static func shade() -> Dictionary:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--hall="):return SHADES.get(arg.trim_prefix("--hall="),SHADES[SHADE])
-	return SHADES[SHADE]
-
 func build(env: Environment, key: DirectionalLight3D) -> void:
 	root = Node3D.new();root.name = "HangarDressing";game.add_child(root)
+	browser = RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	_environment(env,key)
 	_materials()
 	var blockout: Node3D = game.leg_layout.blockout
 	for id in blockout.pieces:
 		if id.begins_with("floor") or id.begins_with("wall_"):blockout.pieces[id].visual.visible = false
-	blockout.pieces.roof.visual.material_override = mats.deck
+	var roof: MeshInstance3D = blockout.pieces.roof.visual
+	roof.material_override = mats.deck;roof.layers = Shell.LAYER
+	roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	for id in blockout.pieces:
-		if id.begins_with("truss"):blockout.pieces[id].visual.material_override = mats.truss
+		if id.begins_with("truss"):blockout.pieces[id].visual.material_override = mats.frame
 		# The painted borders replace the layout's thin corner ticks.
 		if "_mark_" in id:blockout.pieces[id].visual.visible = false
 		var visual: MeshInstance3D = blockout.pieces[id].visual
@@ -76,34 +68,66 @@ func build(env: Environment, key: DirectionalLight3D) -> void:
 	_floor(bays)
 	_walls()
 	for room in _deep_aisles():_deep_aisle(room)
-	_roof()
+	Shell.new(self).build()
 	_services()
-	_door()
+	_high_bays()
 	_bay_lamps(bays)
+	_wall_lamps()
+	if not browser:_reflections()
 	_walkway_strips(blockout)
 
 func _environment(env: Environment, key: DirectionalLight3D) -> void:
-	var browser: bool = RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	env.background_color = Color(shade().wall)
+	env.background_color = Color(PAINT.wall)
 	env.sky = _hall_sky()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 1.0
+	env.ambient_light_energy = AMBIENT
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.tonemap_exposure = 1.0
 	# Contact shading under and between things, where the key's shadow is not.
 	env.ssao_enabled = true
-	env.ssao_radius = _try("ao_radius",.8)
-	env.ssao_intensity = 1.5 if browser else _try("ao",5.0) # Stronger, the browser's breaks into dots at edges.
-	env.ssao_power = _try("ao_power",1.8)
-	env.ssao_light_affect = _try("ao_key",.7)
-	# Down from the south-east windows: the top, hall side, east side and far sides
-	# of a thing each get their own share, so its form reads.
-	key.rotation_degrees = Vector3(-_try("pitch",50.0),147,0)
-	key.light_energy = KEY_COMPATIBILITY if browser else _try("key",KEY)
-	key.light_color = Color("fff6ea")
-	key.shadow_opacity = _try("shadow",.7)
-	key.shadow_blur = _try("blur",2.0)
+	env.ssao_radius = .9
+	env.ssao_intensity = 1.5 if browser else 3.5 # Stronger, the browser's breaks into dots at edges.
+	env.ssao_power = 1.6
+	env.ssao_light_affect = .4
+	env.ssr_enabled = not browser
+	env.ssr_max_steps = 40
+	# Windows, lenses and the sun's panes are brighter than white, and bleed a little.
+	env.glow_enabled = not browser
+	env.glow_intensity = .5
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.05
+	# Air enough to see the sun come in and the far end stand back.
+	env.volumetric_fog_enabled = not browser
+	env.volumetric_fog_density = .0035
+	env.volumetric_fog_albedo = Color("9db4c8")
+	env.volumetric_fog_emission = Color.BLACK
+	env.volumetric_fog_length = 64.0
+	env.volumetric_fog_anisotropy = .5
+	env.volumetric_fog_ambient_inject = .3
+	env.volumetric_fog_gi_inject = 0.0
+	# The key stands for all the lamps overhead: steep, so tops, sides and undersides differ.
+	key.rotation_degrees = Vector3(-62,147,0)
+	key.light_energy = KEY_COMPATIBILITY if browser else KEY
+	key.light_color = Color("fff0dc")
+	key.shadow_opacity = .85
+	key.shadow_blur = 2.0
+	key.shadow_caster_mask = 0xffffffff & ~Shell.LAYER
+	key.light_volumetric_fog_energy = 0.0
+	if browser:return
+	# Through the west windows, low and a little north: only the shell stops it.
+	var sun := DirectionalLight3D.new();sun.name = "WindowSun"
+	var elevation := deg_to_rad(20.0);var north := deg_to_rad(24.0)
+	sun.basis = Basis.looking_at(Vector3(cos(elevation)*cos(north),-sin(elevation),cos(elevation)*sin(north)))
+	sun.light_energy = SUN;sun.light_color = Color("ffdcae")
+	sun.shadow_enabled = true;sun.shadow_caster_mask = Shell.LAYER
+	sun.shadow_opacity = 1.0;sun.shadow_blur = 1.5
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 65.0
+	sun.light_angular_distance = 0.0
+	sun.light_volumetric_fog_energy = 1.4
+	root.add_child(sun)
 
 ## What the hall gives back to its surfaces, painted once: a dark roof with lamp
 ## rows, the high windows east and west, blue walls, the floor. Mostly dark, for
@@ -120,11 +144,11 @@ func _hall_sky() -> Sky:
 			var color: Color
 			if up > 46.0:
 				var lamp: bool = fposmod(around*8.0,1.0) < .5 and fposmod(up,16.0) < 6.0
-				color = Color("ffffff") if lamp else Color("5f7389")
+				color = Color("ffffff") if lamp else Color("3a5068")
 			elif up > 14.0 and absf(fposmod(around,.5)-.25) < .17:
 				color = Color("4a5866") if fposmod(around*36.0,1.0) < .12 else Color("f0f6ff")
-			elif up > -4.0:color = Color("5a7492")
-			else:color = Color("66707d")
+			elif up > -4.0:color = Color("45617f")
+			else:color = Color("6a727b")
 			image.set_pixel(x,y,color)
 	image.generate_mipmaps()
 	var panorama = PanoramaSkyMaterial.new();panorama.panorama = ImageTexture.create_from_image(image)
@@ -134,33 +158,45 @@ func _hall_sky() -> Sky:
 	return sky
 
 func _materials() -> void:
-	var paint: Dictionary = shade()
 	# Slabs differ a touch, as poured.
 	for i in 4:
-		mats["slab%d" % i] = Surfaces.concrete(_mat(paint.floor,_try("floor_rough",.32)))
-		mats["slab%d" % i].albedo_color = Color(paint.floor)*[1.0,.96,1.035,.98][i]
-	mats.joint = _mat(paint.joint,.95)
-	mats.epoxy = Surfaces.concrete(_mat(paint.floor,.45),5.0)
-	mats.line = _mat("f8a407",.7)
+		mats["slab%d" % i] = Surfaces.concrete(_mat(PAINT.floor,.30))
+		mats["slab%d" % i].albedo_color = Color(PAINT.floor)*[1.0,.93,1.05,.97][i]
+	mats.joint = _mat(PAINT.joint,.95)
+	mats.epoxy = Surfaces.concrete(_mat(PAINT.floor,.40),5.0)
+	mats.line = _mat("f8a407",.55)
 	mats.wall = ShaderMaterial.new();mats.wall.shader = preload("res://scripts/hangar_wall.gdshader")
-	mats.wall.set_shader_parameter("paint",Color(paint.wall));mats.wall.set_shader_parameter("plinth",Color(paint.plinth))
-	mats.glazing = _mat("30383e",.3,0,"cfe2ef",.9)
-	mats.mullion = _mat(paint.steel,.6)
-	mats.truss = Surfaces.coating(_mat(paint.steel,.6))
-	mats.deck = _triplanar(_mat(paint.roof,.8),null,_rib_texture(false),1.0/.8)
-	mats.fixture = _mat("393e44",.6)
-	mats.lens = _mat("202020",.3,0,"fff3dc",1.0)
-	mats.led = _mat("202020",.3,0,"f1f6fa",1.0)
-	mats.door = _triplanar(_mat(paint.door,.7),null,_rib_texture(true),1.0)
-	mats.frame = _mat(SLATE,.6)
+	mats.wall.set_shader_parameter("paint",Color(PAINT.wall));mats.wall.set_shader_parameter("plinth",Color(PAINT.plinth))
+	mats.wall.set_shader_parameter("grain_map",Surfaces.maps().coat)
+	mats.glazing = _mat("202428",.3,0,"dcebf7",1.5)
+	mats.rooflight = _mat("202428",.3,0,"d3e4f2",1.15)
+	mats.mullion = _mat("22303d",.5,.2)
+	mats.frame = _steel(PAINT.frame,.40,.25)
+	mats.purlin = _steel(PAINT.leaf,.5,.2)
+	mats.girt = _steel(PAINT.girt,.45,.5)
+	mats.leaf = _steel(PAINT.leaf,.42,.25)
+	mats.door = _steel(PAINT.door,.42,.3)
+	mats.duct = _steel(PAINT.duct,.36,.7)
+	mats.pipe = _steel("3c6f95",.35,.2)
+	mats.conduit = _steel("8b949c",.4,.6)
+	mats.bolt = _mat("a3acb4",.35,.7)
+	mats.deck = _triplanar(_mat(PAINT.roof,.6,.2),null,_rib_texture(),1.0/.5)
+	mats.fixture = _mat("2b3036",.5,.3)
+	mats.lens = _mat("202020",.3,0,"fff1d8",2.6)
+	mats.led = _mat("202020",.3,0,"f1f6fa",1.2)
 	mats.hazard = _triplanar(_mat("ffffff",.6),hazard_texture(),null,1.0/.4)
-	mats.panel = _mat(SLATE,.6)
+	mats.panel = _mat(SLATE,.5,.2)
 	mats.status = _mat("0a2010",.4,0,"3cf06e",1.0)
 	mats.amber = _mat("201404",.4,0,"ffb040",1.0)
 	# Muted and matte so fire points read as building fabric, not interactables.
 	mats.fire = _mat("8c4d45",.85)
-	mats.tray = _mat("6f7778",.45,.6)
-	mats.duct = _mat("9aa1a2",.35,.7)
+	mats.tray = _mat("7d878f",.4,.65)
+
+func _steel(color: String, gloss: float, metal: float) -> ShaderMaterial:
+	var mat := ShaderMaterial.new();mat.shader = preload("res://scripts/hangar_steel.gdshader")
+	mat.set_shader_parameter("paint",Color(color));mat.set_shader_parameter("gloss",gloss)
+	mat.set_shader_parameter("metal",metal);mat.set_shader_parameter("grain_map",Surfaces.maps().coat)
+	return mat
 
 func _mat(color: String, rough: float, metal: float = 0.0, emit: String = "", energy: float = 0.0) -> StandardMaterial3D:
 	var mat = StandardMaterial3D.new()
@@ -176,13 +212,13 @@ func _triplanar(mat: StandardMaterial3D, albedo: Texture2D, normal: Texture2D, s
 		mat.normal_enabled = true;mat.normal_texture = normal;mat.normal_scale = .8
 	return mat
 
-func _rib_texture(horizontal: bool) -> ImageTexture:
+func _rib_texture() -> ImageTexture:
 	# One profiled-sheet rib per tile, as a tangent-space normal map.
 	var image = Image.create_empty(32,32,false,Image.FORMAT_RGB8)
 	for y in 32:
 		for x in 32:
-			var slope = .6*cos(TAU*(y if horizontal else x)/32.0)
-			var n = (Vector3(0,-slope,1) if horizontal else Vector3(-slope,0,1)).normalized()*.5+Vector3.ONE*.5
+			var slope = .8*cos(TAU*x/32.0)
+			var n = Vector3(-slope,0,1).normalized()*.5+Vector3.ONE*.5
 			image.set_pixel(x,y,Color(n.x,n.y,n.z))
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
@@ -340,53 +376,9 @@ func _floor(bays: Array) -> void:
 
 func _walls() -> void:
 	for wall in WALLS:
-		var long = wall in ["W","E"]
-		# Cladding replaces the hidden wall visual in panels. It casts no shadow:
-		# the key comes in through the walls and roof, evenly over the floor.
-		var a0 = -9.0 if long else -13.85;var a1 = 39.0 if long else 25.85
-		var count = 6 if long else 5
-		for i in count:
-			var p0 = a0+(a1-a0)*i/count
-			for piece in _cladding(wall,p0,p0+(a1-a0)/count):
-				_wall_box(wall,piece[0],piece[1],piece[2],piece[3],-.3,.3,mats.wall)
-		# Lower panels to 3.2 m, 80 mm proud, with the plinth at their foot.
-		for run in _dado_runs(wall):_wall_box(wall,run[0],run[1],0,3.2,0,.08,mats.wall)
+		# Flat panels to 3.2 m, 80 mm proud, with the plinth at their foot. Sheet above.
+		for run in _dado_runs(wall):_wall_box(wall,run[0],run[1],0,3.2,-.08,.16,mats.wall)
 		for run in _tray_runs(wall):_wall_box(wall,run[0],run[1],4.55,4.65,0,.35,mats.tray)
-		if long:_clerestory(wall)
-
-func _clerestory(wall: String) -> void:
-	_wall_box(wall,-8,38,17.4,21.2,0,.03,mats.glazing)
-	var bars: Array = []
-	for i in 24:bars.append(_scaled(_wall_at(wall,-8+i*2,19.3,.05),_wall_size(wall,.12,3.8,.10)))
-	# Transoms sit 1 cm behind the mullion faces so the crossings never coincide.
-	for y in [17.35,19.3,21.25]:bars.append(_scaled(_wall_at(wall,15,y,.045),_wall_size(wall,46,.12,.09)))
-	_multi(BoxMesh.new(),bars,mats.mullion)
-	# Supply duct, slim enough to pass inside the east crane columns.
-	var duct = CylinderMesh.new();duct.top_radius = .3;duct.bottom_radius = .3;duct.height = 48;duct.radial_segments = 16
-	_multi(duct,[Transform3D(Basis(Vector3.RIGHT,PI/2),_wall_at(wall,15,15,.42))],mats.duct)
-	var straps: Array = []
-	for z in range(-6,38,6):straps.append(_scaled(_wall_at(wall,z,15.32,.21),_wall_size(wall,.08,.06,.42)))
-	_multi(BoxMesh.new(),straps,mats.mullion)
-
-func _roof() -> void:
-	# Bottom chords and Warren webs stay above the crane bridge (top 23.3 m).
-	var parts: Array = []
-	var rise = 24.5-23.95;var bay = 1.98;var tilt = atan2(rise,bay)
-	for z in [-6,2,10,18,26,34]:
-		parts.append(_scaled(Vector3(6,23.95,z),Vector3(39.6,.22,.22)))
-		for i in 20:
-			var x = -13.8+(i+.5)*bay
-			parts.append(_scaled(Vector3(x,(23.95+24.5)/2,z),Vector3(Vector2(bay,rise).length(),.1,.1),Basis(Vector3.BACK,tilt if i%2 else -tilt)))
-	_multi(BoxMesh.new(),parts,mats.truss)
-	# General high-bays glow between trusses.
-	var bodies: Array = [];var lenses: Array = []
-	for x in [-7.0,6.0,19.0]:
-		for z in [-2.0,6.0,14.0,22.0,30.0]:
-			bodies.append(_scaled(Vector3(x,24.55,z),Vector3(.76,.5,.76)))
-			lenses.append(_scaled(Vector3(x,24.29,z),Vector3(.68,.02,.68)))
-	var cylinder = CylinderMesh.new();cylinder.top_radius = .5;cylinder.bottom_radius = .5;cylinder.height = 1;cylinder.radial_segments = 20
-	_multi(cylinder,bodies,mats.fixture)
-	_multi(cylinder,lenses,mats.lens)
 
 func _services() -> void:
 	# Column hazard sleeves start on each foot plate.
@@ -394,35 +386,88 @@ func _services() -> void:
 		for z in [-7.0,1.0,19.0,37.0]:_box(Vector3(x,.84,z),Vector3(.44,1.2,.44),mats.hazard)
 	for x in [8.8,17.2]:_box(Vector3(x,.9,31.1),Vector3(.64,1.2,.64),mats.hazard)
 	# Distribution boards with one dim status lamp, and flush fire points.
-	for item in [["W",4.0],["W",26.0],["E",3.0],["E",22.0],["E",31.0]]:
+	for item in BOARDS:
 		var wall: String = item[0];var along: float = item[1]
 		_box(_wall_at(wall,along,1.6,.08+.15),_wall_size(wall,1.2,1.8,.3),mats.panel)
 		_box(_wall_at(wall,along-.4,2.35,.38+.015),_wall_size(wall,.08,.08,.03),mats.status)
 		_box(_wall_at(wall,along+1.6,1.25,.08+.05),_wall_size(wall,.4,.7,.1),mats.fire)
 
-func _door() -> void:
-	# The final bay's hangar door: the finished robot's way out.
-	for x in [2.6,23.4]:
-		_box(Vector3(x,10.5,38.6),Vector3(.7,21,.5),mats.frame)
-		_box(Vector3(x,1.0,38.32),Vector3(.72,2.0,.06),mats.hazard)
-	_box(Vector3(13,21.3,38.6),Vector3(21.5,.8,.5),mats.frame)
-	_box(Vector3(13,10.45,38.78),Vector3(20.1,20.9,.12),mats.door)
-	_box(Vector3(13,21.85,38.3),Vector3(.6,.3,.1),mats.amber)
+## The general lighting: three rows of high-bays between the trusses. Each pools its
+## own light; the ground between the rows stays darker.
+func _high_bays() -> void:
+	var bodies: Array = [];var lenses: Array = [];var stems: Array = []
+	for x in [-7.0,6.0,19.0]:
+		for z in [-2.0,6.0,14.0,22.0,30.0]:
+			_lamp(bodies,lenses,stems,Vector3(x,24.1,z),.8)
+			_spot(Vector3(x,24.1,z),Vector3.DOWN,20,.62,24.1,WARM)
+	_fittings(bodies,lenses,stems)
 
-## A task lamp over each bay, long bays two: fittings that glow.
+const WARM = Color("ffe6c2")
+func _lamp(bodies: Array, lenses: Array, stems: Array, at: Vector3, width: float) -> void:
+	bodies.append(_scaled(at+Vector3(0,.2,0),Vector3(width,.36,width)))
+	stems.append(_scaled(at+Vector3(0,.62,0),Vector3(.18,.5,.18)))
+	lenses.append(_scaled(at,Vector3(width*.86,.03,width*.86)))
+
+func _fittings(bodies: Array, lenses: Array, stems: Array) -> void:
+	# A bell: narrow at its driver, wide at its lens.
+	var bell = CylinderMesh.new();bell.top_radius = .26;bell.bottom_radius = .5;bell.height = 1;bell.radial_segments = 20;bell.rings = 0
+	var disc = CylinderMesh.new();disc.top_radius = .5;disc.bottom_radius = .5;disc.height = 1;disc.radial_segments = 20;disc.rings = 0
+	_multi(bell,bodies,mats.fixture);_multi(disc,stems,mats.fixture);_multi(disc,lenses,mats.lens)
+
+## A task lamp over each bay, long bays two, and two over the final assembly.
 func _bay_lamps(bays: Array) -> void:
-	var lamps: Array = [];var lenses: Array = []
+	var bodies: Array = [];var lenses: Array = [];var stems: Array = []
 	for bay in bays:
 		var lx: float = bay[2]-bay[1];var lz: float = bay[4]-bay[3]
 		var n = 2 if maxf(lx,lz) > 2.5*minf(lx,lz) else 1
 		for i in n:
 			var f = (i+.5)/n
 			var at = Vector3(bay[1]+lx*f if lx >= lz else (bay[1]+bay[2])/2,24.35,bay[3]+lz*f if lz > lx else (bay[3]+bay[4])/2)
-			lamps.append(_scaled(at+Vector3(0,.25,0),Vector3(.56,.4,.56)))
-			lenses.append(_scaled(at+Vector3(0,.04,0),Vector3(.48,.02,.48)))
-	var cylinder = CylinderMesh.new();cylinder.top_radius = .5;cylinder.bottom_radius = .5;cylinder.height = 1;cylinder.radial_segments = 16
-	_multi(cylinder,lamps,mats.fixture)
-	_multi(cylinder,lenses,mats.lens)
+			var reach: float = maxf(lx/(n if lx >= lz else 1),lz/(n if lz > lx else 1))/2
+			_lamp(bodies,lenses,stems,at,.56)
+			_spot(at,Vector3.DOWN,rad_to_deg(atan((reach+1.0)/at.y)),.38,at.y,WARM)
+	for x in [10.0,16.0]:
+		var at := Vector3(x,24.1,30.0)
+		_lamp(bodies,lenses,stems,at,.8)
+		_spot(at,Vector3(13,9,31)-at,24,.55,15.5,WARM)
+	_fittings(bodies,lenses,stems)
+
+## Floods high on the columns wash down the sheet, so its ribs and rails stand out
+## and the walls run from light to dark.
+func _wall_lamps() -> void:
+	for flood in [["W",-3.0],["W",14.5],["W",32.6],["E",5.5],["E",23.6],["S",-2.0],["S",15.8],["N",-5.9]]:
+		var wall: String = flood[0]
+		var at := _wall_at(wall,flood[1],16.9,1.5 if wall in ["N","S"] else 1.2)
+		var arm := _wall_at(wall,flood[1],17.05,.7)
+		_box(arm,_wall_size(wall,.08,.08,1.4),mats.fixture)
+		_box(at+Vector3.UP*.08,_wall_size(wall,.9,.16,.4),mats.fixture)
+		_box(at-Vector3.UP*.01,_wall_size(wall,.8,.03,.3),mats.lens)
+		_spot(at,_wall_at(wall,flood[1],0,-1.0)-_wall_at(wall,flood[1],11.0,0),44,1.0,6.0,Color("f3ecdf"),40.0)
+
+## `light` is what lands `landing` metres away, on a surface facing the lamp.
+func _spot(at: Vector3, direction: Vector3, half_angle: float, light: float, landing: float, color: Color, reach: float = 40.0) -> SpotLight3D:
+	var lamp := SpotLight3D.new()
+	lamp.transform = Transform3D(Basis.looking_at(direction,Vector3.FORWARD if absf(direction.normalized().y) > .9 else Vector3.UP),at)
+	lamp.light_energy = light*landing*landing/pow(1.0-pow(landing/reach,4),2)
+	lamp.light_color = color
+	lamp.spot_range = reach;lamp.spot_attenuation = 2.0
+	lamp.spot_angle = half_angle;lamp.spot_angle_attenuation = 1.0
+	lamp.light_volumetric_fog_energy = .15
+	root.add_child(lamp)
+	return lamp
+
+## What the floor and the steel mirror beyond the picture's edge: the shell alone,
+## captured once. The layer keeps loads and equipment from leaving ghosts in it.
+func _reflections() -> void:
+	var probe := ReflectionProbe.new();probe.name = "HangarReflection"
+	probe.position = Vector3(6,12.5,15);probe.size = Vector3(40.4,25.4,48.4)
+	probe.origin_offset = Vector3(0,-8,0)
+	probe.max_distance = 70.0
+	probe.interior = true;probe.box_projection = true
+	probe.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+	probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	probe.cull_mask = Shell.LAYER
+	root.add_child(probe)
 
 func _walkway_strips(blockout: Node3D) -> void:
 	# Attach to real deck visuals, including their authored thickness and moving
