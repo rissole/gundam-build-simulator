@@ -14,8 +14,8 @@ func fetched_first() -> void:
 	bind();driver=PlayerDriver.new(game);pace=4
 	if not dock(carrier) or not await supplied(["shin","fork","spar"]):return
 	if not await followed("service_block",["l","r"],1):return
-	stages._fill(LEG,stages._slots(LEG,SERVICES))
 	if not empty_hands():return
+	stages._fill(LEG,stages._slots(LEG,SERVICES))
 	var error: String=stages._transfer(CRADLE)
 	if error.is_empty():error=stages._park()
 	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.contains("upper_bracket")))

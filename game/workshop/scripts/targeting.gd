@@ -526,7 +526,8 @@ func sight_refusal(point: Vector3, allowed: Array = [], allow_body_hit: bool = f
 	query.exclude = excluded
 	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
 	var blocker: String = "" if hit.is_empty() else Names.inline(Names.seen(game.model,hit))
-	var rope = game.equipment.get_equipment("rope_access") if game.equipment.has_method("get_equipment") else null
+	var registry = game.get("equipment")
+	var rope = registry.get_equipment("rope_access") if registry != null and registry.has_method("get_equipment") else null
 	if rope == null or not rope.attached():return "Step to one side for a clear view." if blocker.is_empty() else "Step to one side: the %s is in the way." % blocker
 	# On a gantry rope the player only goes up and down: the nearer way that shows it.
 	for step in range(1,ROPE_LOOKS+1):
