@@ -1,33 +1,32 @@
-# V4a handoff: light and paint
+# V4a handoff: the blue steel hall
 
-Branch `swarm/V4a`. All light, floor, wall and roof code is `game/workshop/scripts/hangar_dressing.gd`; read its header first.
+Branch `swarm/V4a`. **Nothing here reaches main before the user has seen it.**
 
-**Target, changed twice on 2026-12-25.** The user: "i like the overall blue vibe of the workshop rather than that white". Targets are
-`design/game/workshop-look/paintings/hall-front-blue-1.jpg` (navy, recommended, tune first) and `hall-front-blue-2.jpg` on `swarm/V3`, judged
-from the place `hall-front`, side by side. The user picks; before and after go to them before main.
+**Direction (user, 2026-12-25):** "for the blue, think more like a blue steel factory/warehouse, the screenshot provided is much too flat.
+definitely not the mid blue." The screenshot was this branch's plain navy build. The mid blue, the shade switch and `--hall` are gone.
 
-**Done**
-- One key, high in the south-east, plus a static pale sky for ambient and reflections. No spots, haze, SSR, glow, probe or colour adjustment.
-  Structure above 6 m casts no shadow. SSAO makes the contact shading. Linear tone mapping: paint shows as authored, so lamps stay at or below 1.
-- `SHADES`: the hall's colours by name, `navy` (default) and `blue`. `-- --hall=blue` tries the other: remove `shade()`'s switch and
-  `look_shots.py --hall` once the user has picked.
-- One slate, #5D6A78 (`platform_kit.gd` `ROLES.frame`); a lit panel shows #5F6873 against the swatch's #5C6977. The two platforms, gantry
-  button and orientation models had only that colour changed inside the GLB, matching their `build.py`; Blender was not run.
-- Camouflage patches gone: they were the roughness map, now off for coated paint and flattened in the gantry and rig finishes.
-- Web: vertex colours were made linear twice (black frames, orange yellow), fixed in `rig_finish.gdshader`. The key there is weaker because
-  Compatibility adds a shadowed light after the colour curve (`KEY_COMPATIBILITY`).
-- Pick lamps got a dark holder. Orientation room lamps lowered, `models/orientation-room/build.py` to match.
-- Picture tool: `--renderer web`, `--hall`, and places `cue-*` that fetch a part with E and hold the glow's pulse halfway.
+**Target:** `design/game/workshop-look/paintings/hall-front-steel.jpg` on `swarm/V3`, same place as `hall-front`. It replaces both older blue
+paintings. It is the coordinator's recommendation; the user has not approved it yet. Ignore its gantry, crane and robot parts. It shows: close
+vertical ribs in raking light, X bracing and deep columns proud of the sheet, gusseted trusses under a ribbed roof, high-bay lamps, a duct and
+conduit on the columns, window light in shafts on wall and floor, a satin floor that carries reflections of the lamps.
 
-**Known**
-- The geometry review on GitHub fails on stage `orientation` (four "Build the drive cog" reach checks): main fails the same way.
-  Two arm service harness reach failures in the same run were not compared with main.
-- Browser SSAO drew black dots round the feet of stands at intensity 4: try about 1.5 there.
-- `look.yml` is tuned for this branch (push trigger, two shades, three places). Put V1's version back before merging.
+**Files**
+- `hangar_shell.gd` (new): sheet, girts, columns, posts, bracing, trusses, purlins, rooflights, door, duct, pipes, conduit, bolts. Unit boxes and
+  cylinders in MultiMeshes on their own layer. `hangar_steel.gdshader` (new) and `hangar_wall.gdshader` are their paint.
+- `hangar_dressing.gd`: paints (`PAINT`), floor, lamps, `WindowSun`, sky, haze, glow, probe. Tuning numbers: `AMBIENT`, `KEY`, `SUN`, the
+  `light` argument of each `_spot`. Its header says how the light works.
+- `workshop_world.gd`: one line, the wall lettering's colour.
 
-**Next**
-1. Tune navy, then blue, against the paintings. Amber cues, green pilots and slate rigs must stand out from the walls.
-2. When it holds up: once, the full set of places on desktop, five on the web, `main` for before, and main against branch on one machine
-   for cost. GitHub is busy: one run at a time, and cancel replaced ones.
-3. Pictures to the scratchpad's `shots/V4a/`, routine tests green, a fresh `swarm-reviewer`, its must-fixes.
-4. One sheet for the coordinator: the best three pictures beside the painting and hero-foot.
+**Rules that hold**
+- Pools and contrast are welcome, but parts, bolts and lettering stay readable, no corner is black, and the amber cue, green pilots and slate rigs
+  stand out. It stays blue, never pale. Rigs, storage, signs, the gantry's working parts and the crane belong to other packets.
+- New columns and posts stop the player up to 3 m (`ColumnStop*`, `PostStop*`). In the `foot` stage they met nothing solid except the
+  orientation stair's landing, so the west legs at z 1 and 10 start above it. Other stages were not checked.
+- The browser has no sun, haze, glow, reflections or probe, and has not been looked at with this shell.
+
+**Not done**
+1. Pictures judged and tuned: see the state below.
+2. The stop: a before (`game-navy.jpg`) and after sheet as JPG for the coordinator, with draw calls and triangles before and after.
+3. After the user's yes: every place, the browser, routine tests, frame cost against main on one machine, a fresh `swarm-reviewer`.
+
+**Known from before:** the geometry review fails on stage `orientation` (four "Build the drive cog" reach checks), and main fails the same way.
