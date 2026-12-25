@@ -10,6 +10,7 @@ func run() -> void:
 	shelves()
 	await frames(2)
 	drawer_proof()
+	distant_colours()
 	drawn_stock()
 	card_aim()
 	shelf_aim()
@@ -73,6 +74,38 @@ func _sees_stock(eye: Vector3, prop: MeshInstance3D) -> bool:
 				break
 		if not blocked:return true
 	return false
+
+## Walking up to a shelf swaps its plain distant mesh for the full one. Seen
+## from the front, both must have the same colours in the same places.
+func distant_colours() -> void:
+	var off := {}
+	var compared := {}
+	for item in game.storage.fitting_batches:
+		if item.low==null or compared.has(item.model):continue
+		compared[item.model] = true
+		var box: AABB = item.full.get_aabb()
+		var sum := 0.0
+		var count := 0
+		for i in 24:
+			for j in 24:
+				var at := Vector3(box.position.x+box.size.x*(i+.5)/24,box.position.y+box.size.y*(j+.5)/24,box.end.z+.1)
+				var near: Variant = _paint_at(item.full,at)
+				var far: Variant = _paint_at(item.low,at)
+				if near==null or far==null:continue
+				count += 1
+				sum += Vector3(near.r-far.r,near.g-far.g,near.b-far.b).length()
+		# Bolt heads and rims are left out in the distance; they reach .074.
+		if count==0 or sum/count>.08:off[item.model] = snappedf(sum/maxi(1,count),.001)
+	expect(compared.size()>=8 and off.is_empty(),"Distant storage keeps the near colours: %d compared, off %s"%[compared.size(),off])
+
+func _paint_at(mesh: Mesh, from: Vector3) -> Variant:
+	if not triangles.has(mesh):triangles[mesh] = mesh.generate_triangle_mesh()
+	var hit: Dictionary = triangles[mesh].intersect_ray(from,Vector3.FORWARD)
+	if hit.is_empty():return null
+	var arrays := mesh.surface_get_arrays(0)
+	var corner: int = hit.face_index*3
+	if arrays[Mesh.ARRAY_INDEX]!=null and not arrays[Mesh.ARRAY_INDEX].is_empty():corner = arrays[Mesh.ARRAY_INDEX][corner]
+	return arrays[Mesh.ARRAY_COLOR][corner]
 
 func drawn_stock() -> void:
 	var original := game.camera.transform

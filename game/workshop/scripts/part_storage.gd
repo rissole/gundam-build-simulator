@@ -260,7 +260,7 @@ func _distant_mesh(model: String, original: Mesh) -> Mesh:
 		builder.block("shoe",Vector3(0,.016,.2525),Vector3(.09,.032,.095),"foundation","floor")
 	elif model=="bay_shell":
 		builder.block("plinth",Vector3(0,.075,-.05),Vector3(.8,.15,.50),"frame","floor")
-		builder.block("back",Vector3(0,1.05,-.294),Vector3(.8,1.8,.012),"foundation","plinth")
+		builder.block("back",Vector3(0,1.05,-.294),Vector3(.8,1.8,.012),"frame","plinth")
 		builder.block("cap",Vector3(0,2.025,-.001),Vector3(.8,.15,.598),"frame","back")
 	elif model.begins_with("front_"):
 		var card := Kit.at(model,"Card").origin
@@ -268,13 +268,14 @@ func _distant_mesh(model: String, original: Mesh) -> Mesh:
 		var height := width/(3 if model=="front_b3" else 2)
 		var pull := _pull_height(size.y,card.y-height/2)
 		builder.block("front",Vector3(0,0,.009),Vector3(size.x,size.y,.018),"frame","cabinet")
-		builder.block("holder",Vector3(0,card.y,.020),Vector3(width+.007,height+.007,.004),"metal","front")
+		builder.block("holder",Vector3(0,card.y,.0195),Vector3(width+.007,height+.007,.004),"metal","front")
+		builder.block("field",Vector3(0,card.y,.0205),Vector3(width,height,.004),"foundation","holder")
 		builder.block("pull",Vector3(0,pull,.030),Vector3(minf(.24,size.x*.44),minf(.029,size.y*.13),.024),"pad","front")
 	elif model.begins_with("deck_"):
 		builder.block("lip",Vector3(0,-.033,0),Vector3(size.x,.054,.58),"frame","web")
 		builder.block("mat",Vector3(0,-.003,0),Vector3(size.x-.05,.006,.55),"pad","lip")
 	elif model.begins_with("cabinet_"):
-		builder.block("carcass",original.get_aabb().get_center(),size,"foundation","plinth")
+		builder.block("carcass",original.get_aabb().get_center(),size,"frame","plinth")
 	else:return null
 	return builder.baked_mesh()
 
@@ -317,7 +318,7 @@ func _fitting_mesh(model: String) -> Mesh:
 		# The shin harness stands above the back. Leave the top open.
 		var shell := Builder.new()
 		shell.block("plinth",Vector3(0,.075,-.05),Vector3(.8,.15,.50),"frame","floor")
-		shell.block("back",Vector3(0,1.125,-.294),Vector3(.8,1.95,.012),"foundation","plinth")
+		shell.block("back",Vector3(0,1.125,-.294),Vector3(.8,1.95,.012),"frame","plinth")
 		return shell.baked_mesh()
 	if model=="end_panel_120":
 		# Extend the two pressings through the middle of their flat fields.
