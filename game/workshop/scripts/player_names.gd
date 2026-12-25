@@ -7,8 +7,8 @@ extends RefCounted
 
 ## Equipment by id, as the hangar would paint it.
 const EQUIPMENT = {
-	"foot_jig":"Foot cradle","module_supports":"module stand","core_guide":"core guide",
-	"backpack_hinge":"backpack hinge","arm_cassette":"arm cassette","left_shoulder":"shoulder stand",
+	"foot_jig":"Foot cradle","module_supports":"heavy module rig","core_guide":"core guide",
+	"backpack_hinge":"backpack hinge","arm_cassette":"arm rig","left_shoulder":"shoulder stand",
 	"right_shoulder":"shoulder stand","leg_rail":"leg rail","left_lift":"work lift","right_lift":"work lift",
 	"left_shelf":"lift shelf","right_shelf":"lift shelf","service_crane":"crane","foot_carrier":"foot rig",
 	"joint_restraints":"joint brace","workshop_access":"gantry","mobile_platform":"mobile platform",
@@ -18,18 +18,18 @@ const EQUIPMENT = {
 ## Scenery by the first word its id contains; order matters ("gantry_jaw" is gantry).
 const SCENERY = [
 	["core_rack","waiting rack"],
-	["tailstock","foot clamp"],["headstock","hip clamp"],["baytower","bay tower"],["galleryl_ram","knee ram"],["galleryr_ram","knee ram"],["gallery","gallery"],
-	["cradle","leg cradle"],["sole_pit_plate","floor plate"],["sole_pit_liner","pit wall"],["sole_pit","pit edge"],
+	["tailstock","foot clamp"],["headstock","hip clamp"],["baytower","bay tower"],["galleryl_ram","knee ram"],["galleryr_ram","knee ram"],["gallery","walkway"],
+	["cradle","leg cart"],["sole_pit_plate","floor plate"],["sole_pit_liner","pit wall"],["sole_pit","pit edge"],
 	["outer_inner","railing"],["wreck","wreck"],["lectern","lectern"],["lockhousing","lock housing"],
 	["ceiling","ceiling"],["landing","landing"],
-	["gantry","gantry"],["wing","gantry"],["crane_column","crane column"],["crane","crane"],["lift","lift"],["elevator","lift"],
+	["gantry","gantry"],["wing","gantry"],["crane_column","crane column"],["crane_base","crane column"],["cranerack","storage rack"],["crane","crane"],["lift","lift"],["elevator","lift"],
 	["shelf","shelf"],["drawer","parts drawer"],["table","table"],["bench","workbench"],["stand","stand"],
-	["pallet","pallet"],["cassette","arm cassette"],["rope","rope rig"],["davit","rope rig"],["boom","rope rig"],
+	["pallet","pallet"],["cassette","arm rig"],["rope","rope rig"],["davit","rope rig"],["boom","rope rig"],
 	["stair","stairs"],["case","display case"],["ramp","ramp"],["door","door"],["wall","wall"],["roof","roof"],["truss","roof"],
-	["floor","floor"],["rail","railing"],["guard","railing"],["post","railing"],["store","storage rack"],
-	["saddle","storage rack"],["pad","storage rack"],["bulky","storage rack"],["jaw","storage rack"],
+	["_floor","gantry deck"],["floor","floor"],["bulky","heavy module rig"],["store","storage rack"],
+	["rail","railing"],["guard","railing"],["post","railing"],["saddle","storage rack"],["pad","storage rack"],["jaw","storage rack"],
 	["access_gate","access gate"],["gate","access gate"],["arm_park_pedestal","arm parking stand"],["pedestal","stand"],
-	["deck","deck"],
+	["decksolid","balcony"],["deck","deck"],
 ]
 ## Equipment supports by id (or id prefix ending "_"), as the player knows the
 ## machine or place: the crane carries, the toe carriage holds the forefoot.
@@ -37,7 +37,7 @@ const SUPPORTS = [
 	["crane_rigging","crane"],["foot_jig","Foot cradle"],["foot_cradle_pad","Foot cradle"],["foot_prop","core prop"],
 	["foot_carriage","toe carriage"],["foot_carrier","foot rig"],["foot_rig_pallet","sole pallet"],
 	["pallet_rest","pallet rest"],["leg_holder","leg holder"],["keel_slide","keel slide"],["socket_stand_","socket stand"],
-	["core_guide","core guide"],["arm_cassette","arm rig"],["cassette_","arm rig park"],["bulky_fixture","heavy module stand"],
+	["core_guide","core guide"],["arm_cassette","arm rig"],["cassette_","arm rig park"],["bulky_fixture","heavy module rig"],
 	["heavy_rack_","heavy-part rack"],["leg_queue_","leg parking"],["leg_","leg rack"],["pelvis_gantry","gantry"],
 	["left_","lift shelf"],["right_arm_store","arm store"],["right_","lift shelf"],
 ]

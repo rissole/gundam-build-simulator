@@ -163,8 +163,9 @@ func _make_rig() -> void:
 func _make_console(at: Vector3) -> void:
 	var dark = game.material(Color("263a43"),.4)
 	var yellow = game.material(Color("e8b46b"),.2)
-	game.box(self,at+Vector3(0,.48,0),Vector3(.18,.96,.18),dark,true)
-	game.box(self,at+Vector3(0,.06,0),Vector3(.65,.12,.65),dark,true)
+	for solid in [[.48,Vector3(.18,.96,.18)],[.06,Vector3(.65,.12,.65)]]:
+		game.box(self,at+Vector3(0,solid[0],0),solid[1],dark,true)
+		get_child(-1).set_meta("player_name","crane console")
 	console_node = game.box(self,at+Vector3(0,1.15,-.08),Vector3(.48,.40,.12),yellow)
 	console_node.name = "CentralCraneConsole"
 	game.sign_panel(self,"SERVICE CRANE",at+Vector3(0,1.65,.03),Vector2(.84,.28),32,.0018)

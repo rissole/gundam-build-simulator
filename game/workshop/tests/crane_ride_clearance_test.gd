@@ -39,6 +39,8 @@ const OWN_STAGE := ["right_shin","right_arm_store"]
 ## yet judged one by one: a load meeting the rig it lands in farther than 30 cm
 ## from its seat, equipment that is elsewhere by then, or a real fault. Judge
 ## each in its own stage; the list only shrinks.
+## Judged so far: cassette, clear where it flies (crane_ride_arm_store_test); here
+## the leg cart still stands on its landing.
 const WAY_OPEN := [
 	"shin","fork","spar","right_shin","right_fork","right_spar",
 	"right_foot","chest_store","core_store","backpack_store","cassette","left_arm",

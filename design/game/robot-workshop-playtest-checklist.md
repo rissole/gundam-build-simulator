@@ -1252,6 +1252,15 @@ the automatic return and not run.
   arm rig": is the flight to the store and back clear to steer, and is the long lowering onto the rig easy to watch from the platform?
   Text: "The crane hits the crane. Send it back." → "The crane hits the crane column. Send it back." Flying across into something the
   crane can pass over: "The crane hits the foot clamp. Send it back." → "Raise the crane over the foot clamp."
+  With the arm on, the plain refusal shows for up to half a second before "Raise the crane over …" (the way over is looked up in short
+  steps; in one go it held a frame up to 137 ms). Walls, doors, roofs, floors and crane columns never say "Raise".
+  Names in every refusal that names scenery: the crane's racks "crane" → "storage rack", its console "crane" → "crane console", its
+  column's foot "crane" → "crane column", "gallery" → "walkway", "leg cradle" → "leg cart", "arm cassette" → "arm rig", "module stand",
+  "heavy module stand" and that rig's "storage rack" and "railing" → "heavy module rig", store posts "railing" → "storage rack", gantry
+  "floor" → "gantry deck", balcony "deck" → "balcony".
+- [ ] Arm rig to the Limb Bay (2026-12-26): the platform hangs on the rig's west side, not its east, because it came down through the
+  parked left walkway's guard rail and floor. Load "Left-arm delivery" (`./play.command -- --stage=left_arm`), page "Bring the arm rig to
+  the Limb Bay": can you still see the rig and its landing marks past the controls?
 - [ ] The west aisle between the kit table and the cradle, by the west horn at the roll head end: wide enough to walk without catching?
 - [ ] The roll ring's new stand, with the foot upright: a reviewer saw fewer of the foot's marks from it (2 of 6, against 4 from the old stand) but more of the beam. Is the foot still easy to follow while you turn the ring?
 - [ ] From 2026-12-24 the handles on the beams (toe carriage wheel, toe clamp, rear clamps) count in the beams' sweep: stand west of the roll head where the toe clamp's handle comes up and the beams hold with "Step away from the clamp beams."

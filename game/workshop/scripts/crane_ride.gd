@@ -721,20 +721,36 @@ func _blocked(step: Vector3) -> String:
 	return _platform_sweep(from,to) if error.is_empty() else error
 
 ## Stopped on its way across by something the crane can fly over: say so. Judged
-## once per obstacle, by the rise that clears it and the same way on from there.
-var _over_judged: Array = []
+## once per obstacle, one short sweep a tick (OVER_SLICE): with a long load a tall
+## rise costs several frames in one go. The plain refusal shows until it is known.
+const OVER_SLICE := .25
+## They stand to the roof or close the hall in: no height takes the crane over them.
+const NEVER_OVER := ["crane column","crane","wall","ceiling","roof","door","floor"]
+## {"place", obstacle id: the sweeps left as [from, step] offsets, or whether it clears}
+var _over_judged := {}
 func _over(error: String, step: Vector3) -> String:
 	var hit: Dictionary = crane.motion_obstruction
 	var across := Vector3(step.x,0,step.z)
-	if hit.get("error","") != error or str(hit.get("scenery","")).is_empty() or across.is_zero_approx():return error
-	var at: Vector3 = crane._beam_pose().origin
-	var key := [hit.collider,crane.task,at.snappedf(.5),across.normalized().snappedf(.5)]
-	if _over_judged.is_empty() or _over_judged[0] != key:
-		_over_judged = [key,_clears_over(hit.collider,across.normalized())]
+	var named := str(hit.get("scenery",""))
+	if hit.get("error","") != error or named.is_empty() or named in NEVER_OVER or across.is_zero_approx():return error
+	var way := across.normalized()
+	var place := [crane.task,crane._beam_pose().origin.snappedf(.5),way.snappedf(.5)]
+	if _over_judged.get("place") != place:_over_judged = {"place":place}
+	var id: int = hit.collider.get_instance_id()
+	if not _over_judged.has(id):_over_judged[id] = _over_sweeps(hit.collider,way)
+	if _over_judged[id] is Array:
+		var next: Array = _over_judged[id].pop_front()
+		var kept := [load_frame,hook]
+		load_frame = load_frame.translated(next[0]);hook += next[0]
+		var clear := _blocked(next[1]).is_empty()
+		load_frame = kept[0];hook = kept[1]
 		crane.motion_obstruction = hit
-	return "Raise the crane over the %s." % hit.scenery if _over_judged[1] else error
+		if not clear or _over_judged[id].is_empty():_over_judged[id] = clear
+	return "Raise the crane over the %s." % named if _over_judged[id] is bool and _over_judged[id] else error
 
-func _clears_over(obstacle: Node3D, way: Vector3) -> bool:
+## What has to be clear to pass over `obstacle`: the metre on from the height that
+## clears it, which most often fails, then the rise to there. False when it is too tall.
+func _over_sweeps(obstacle: Node3D, way: Vector3) -> Variant:
 	var solids: Array[Dictionary] = []
 	Sweep.collect_shapes(obstacle,Transform3D.IDENTITY,solids)
 	var top := -INF
@@ -749,12 +765,11 @@ func _clears_over(obstacle: Node3D, way: Vector3) -> bool:
 			if bounds != null:low = minf(low,(load_frame*entry.transform*(bounds as AABB)).position.y)
 	var rise := top-low+.1
 	if rise <= 0 or beam.origin.y+rise > _ceiling():return false
-	if not _blocked(Vector3.UP*rise).is_empty():return false
-	var kept := [load_frame,hook]
-	load_frame = load_frame.translated(Vector3.UP*rise);hook += Vector3.UP*rise
-	var clear := _blocked(way).is_empty()
-	load_frame = kept[0];hook = kept[1]
-	return clear
+	var sweeps: Array = []
+	for leg in [[Vector3.UP*rise,way],[Vector3.ZERO,Vector3.UP*rise]]:
+		var parts := ceili(leg[1].length()/OVER_SLICE)
+		for i in parts:sweeps.append([leg[0]+leg[1]*i/parts,leg[1]/parts])
+	return sweeps
 
 ## Cables, spreader and platform must not cross a closed or closing upper leaf;
 ## leaves that have started to open let them through.
