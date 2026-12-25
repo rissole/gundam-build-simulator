@@ -243,7 +243,10 @@ append-only, so a new family never moves another bin. The blockout shelves the
 hip rig's kit from `hip-workshop.json` `hall_modules`, written by
 `author_hip_build.py`, so a hip kit change needs a second blockout pass. The left
 shin's wiring (`author_leg_wiring.py`, latches in `scripts/shin_latches.gd`) works the
-same way and is written before the armour. The leg's armour, `assets/leg-armour.json`, written by
+same way and is written before the armour. The ends of the left thigh's pipes, hoses and
+harness are joined by hand in `scripts/line_couplings.gd`, from `COUPLINGS` in
+`author_leg_armour.py`: each end is the closed shells inside its `box`, cut out of the
+run's model by `visual_models.gd` `_cut`, and a nut turns like a rig's hand wheel. The leg's armour, `assets/leg-armour.json`, written by
 `tools/author_leg_armour.py` (after the hip author, before a blockout pass),
 adds its parts, slots, pages, hall kit and crane plate to the left leg only. A
 plate is one row of `PLATES`: its GLB node gives the collision boxes and the

@@ -117,7 +117,8 @@ Playtests can run from the [web build](../../game/workshop/README.md#web-build),
 the manual "Deploy web build" action.
 
 0. **Legs, then the rest of the robot (2026-12-24):** the left leg has its real shin, fork and beam,
-   shin wiring, knee armour, most thigh plates and both knee cylinders (49 pieces each, built on a workbench) by hand. The
+   shin wiring, knee armour, most thigh plates, both knee cylinders (49 pieces each, built on a workbench) and the
+   thigh's services (block, loop, manifolds, pipes, hoses, harness) by hand. The
    [Christmas swarm](christmas-swarm-plan.md) is open and finishes both legs in its
    [leg lane](christmas-swarm-plan.md#the-leg-lane) beside the torso, arms and head. The knee ram gets a later
    pass. Set pieces are [noted](rig-redesign/controls.md#set-pieces-are-construction-steps), not to be worked on.

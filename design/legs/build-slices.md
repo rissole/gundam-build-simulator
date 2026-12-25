@@ -45,6 +45,9 @@ Slices 2–4 need only their own brief, so models and game work can overlap. Sli
 - C04 and K02 come after the outer cylinder, V01 with C02: each manifold's bolts show from
   one side each and only from HIGH, so four walkway rides do for two brackets and two
   manifolds, two before the first cylinder and two after it.
+- The thigh's runs (V02 to V07): outer hoses in C04's ride, pipes and harness from the inner
+  walkway at LOW, inner hoses in a fifth ride. The knee cylinders hide the hose ends and leads
+  from both walkways, so V07 is done from the floor once the leg is front up.
 - Until slice 5 there are no pinned cylinders to hold the knee. A00 then needs only the
   flange bolts and the axle cap, and the game treats the knee as held.
 - `structural_ready` gates docking today. Each slice adds its own last steps to it.
