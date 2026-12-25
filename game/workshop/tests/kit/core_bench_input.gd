@@ -215,6 +215,17 @@ func take_home(build: String) -> void:
 	expect(at(build) == "held",build+": E takes the bare one into the hands "+toast())
 	await caught_up(game.bodies[build])
 
+## Aims at the place that glows for the carried `build` off the rack, from the floor beside
+## it, until a click would set it down there. Returns the place.
+func aim_set_down(build: String) -> Transform3D:
+	var place: Transform3D = game.components.set_down_pose(build)
+	var middle_of: Vector3 = place*SolidHandling.bounds(game.bodies[build]).get_center()
+	for away in [Vector3(-1.3,0,0),Vector3(1.3,0,0),Vector3(0,0,1.3),Vector3(0,0,-1.3)]:
+		await aim("on the floor in front of the place",middle_of,Vector3(middle_of.x+away.x,.025,middle_of.z+away.z))
+		if target().get("action","") == "put:"+build and key_line() == "Click Place":break
+	expect(game.player.is_on_floor() and target().get("action","") == "put:"+build and key_line() == "Click Place","aimed at, its place takes it: "+str(target().get("action",target().get("type","")))+" "+shown().replace("\n"," | ")+" / "+key_line())
+	return place
+
 ## The carried build hung on `station` by a click from the bench's front.
 func hang(build: String, station: String) -> void:
 	await aim("at the front of the bench, at stand "+LETTERS.get(station,station),game.stations[station].global_position,front(station))

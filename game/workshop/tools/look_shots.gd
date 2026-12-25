@@ -8,6 +8,7 @@ extends SceneTree
 ## "first" lists what the player does before the picture (stand, look, press E); "holding" is the part it must give.
 ## "page" is a manual page's title: the stage's work is done as the manual tracks it up to that page, or to its
 ## objective "row" (from 0; what is already done is passed), as the cue walk does it. "wound" sets how far a pipe or hose end is on, 0 to 1.
+## "blocked" is a point where something solid, unseen, stands in the way, for a control that shows what it refuses.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
 const SIZE = Vector2i(1600,900)
@@ -152,7 +153,9 @@ func take(place: Dictionary, stage: String) -> void:
 	game.player_controller.crouch_on = place.get("crouch",false)
 	game.player_controller.update_crouch(place.get("crouch",false),1.0)
 	aim(place)
-	await physics_frame;await physics_frame
+	var block := blocking(place)
+	# A lamp that answers where the player stands looks every 0.1 s (service_crane.gd).
+	for tick in 12:await physics_frame
 	# Walking sets the eye's height every tick; a painted view has its own.
 	if place.has("eye"):game.set_physics_process(false)
 	aim(place)
@@ -163,6 +166,7 @@ func take(place: Dictionary, stage: String) -> void:
 		"paused":game.set_paused(true)
 		"stages":game.hud.stage_picker.open_picker(false)
 	if check:
+		if block != null:block.free()
 		taken += 1
 		print("CHECK\t",place.id,"\t",row.standing,"\t",row.meets,"\t",row.held)
 		close_panels(place)
@@ -182,6 +186,7 @@ func take(place: Dictionary, stage: String) -> void:
 		var now := pipelines()
 		steady = steady+1 if now == compiled else 0
 		compiled = now;frames += 1
+	if block != null:block.free()
 	var picture := root.get_texture().get_image()
 	if picture == null or picture.is_empty():fail("No picture for "+place.id);return
 	if picture.get_size() != SIZE:fail("Picture is "+str(picture.get_size())+", not "+str(SIZE));return
@@ -205,6 +210,13 @@ func take(place: Dictionary, stage: String) -> void:
 	taken += 1
 	print("SHOT\t",place.id,"\t",row.seconds," s\t",frames," frames\t",row.view.draws," draws\t",row.view.triangles," tris\t",row.standing)
 	close_panels(place)
+
+func blocking(place: Dictionary) -> StaticBody3D:
+	if not place.has("blocked"):return null
+	var block := StaticBody3D.new();block.collision_layer = game.WORLD_MASK
+	var solid := CollisionShape3D.new();solid.shape = BoxShape3D.new();block.add_child(solid)
+	game.add_child(block);block.global_position = point(place.blocked)
+	return block
 
 func close_panels(place: Dictionary) -> void:
 	match str(place.get("hud","")):

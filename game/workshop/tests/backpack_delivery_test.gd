@@ -91,7 +91,7 @@ func deliver_backpack() -> bool:
 	if not command(crane,"go:receiver") or not command(crane,"down"):return false
 	supply_rig(crane,true)
 	expect(not pack.request("lock:0").is_empty(),"attached ends must take weight before releasing locks")
-	expect(crane.request("guide:take_weight").is_empty(),"existing crane console requests backpack load transfer")
+	expect(crane.request("guide:take_weight").is_empty(),"existing crane teleporter requests backpack load transfer")
 	pack.physics(.5);pack.request("stop")
 	expect(pack.tension>0 and pack.tension<1,"weight reacquisition is an interrupted explicit phase")
 	if not command(pack,"resume"):return false

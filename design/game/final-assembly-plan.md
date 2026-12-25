@@ -85,8 +85,8 @@ covered/locked before pedestrian crossing. The implemented crosswalk gates hinge
 at X8.4/17.6,Z20.5, outside the empty holder's X8.9..17.1 envelope. They swing
 outward to open and close along the crosswalk entrances, with swept collision
 checks. A separate ground occupancy interlock covers X8.9..17.1/Z20.5..30.6;
-entry from another direction stops the rail. The shared crane console is now at
-(7.8,0,22.8), clear of both the gate arc and the movable platform's parking berth.
+entry from another direction stops the rail. The shared crane teleporter is at
+(7.4,0,23.6), clear of both the gate arc and the movable platform's parking berth.
 
 **Equipment count:** one overhead crane/spreader; one transverse rail table;
 one leg rig; one removable arm rig; one adjustable heavy module rig with exchangeable
@@ -828,6 +828,9 @@ Godot references: [renderer capabilities](https://docs.godotengine.org/en/stable
 [spatial audio](https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer3d.html).
 
 ### Implemented scope and evidence
+
+Replaced on 2026-12-26 by the blue steel hall (V4a): the browser's 32 spots at most, no haze; Forward+
+adds SSAO, SSR, a little glow and one probe of the bare hall. `hangar_dressing.gd` says what is there now.
 
 The spike enables Forward+ on desktop, SSAO, 48-step SSR, low-density volumetric
 fog and restrained glow. Two shadowed warm roof spots supplement the existing

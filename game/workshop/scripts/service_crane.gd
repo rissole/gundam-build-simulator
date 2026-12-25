@@ -54,8 +54,20 @@ var end_nodes: Dictionary = {}
 var cables: Dictionary = {}
 var markers: Dictionary = {}
 var mast_cable: MeshInstance3D
+## The one control on the floor: crane_teleporter.gd, its button, and the point
+## on it the player aims at.
+var teleporter: Node3D
 var console_node: MeshInstance3D
-var physical_status: Label3D
+var console_hand: Node3D
+## A press shows before the cut: the button goes down and the lamps flare for
+## this long, then the player stands on the crane platform.
+const SEND_SECONDS = .25
+## How often the button's light looks again at whether E would work.
+const LOOK_SECONDS = .1
+## Seconds left of a press, 0 with none under way.
+var sending := 0.0
+var _look_in := 0.0
+var _from_anywhere := false
 ## The rider platform on the hook; it drives the beam on ridden routes.
 var ride: Node3D
 
@@ -90,7 +102,7 @@ func setup(workshop: Node3D, scene_layout: Node3D, contract: Dictionary = {}) ->
 	var crane_spec: Dictionary = preload("res://scripts/hangar_layout.gd").layout().crane
 	tasks = crane_spec.tasks;task = crane_spec.task
 	_configure_task(contract)
-	_make_load();_make_rig();_make_console(contract.console_position)
+	_make_load();_make_rig();_make_console(contract.console_position,contract.get("console_yaw",0.0))
 	ride = preload("res://scripts/crane_ride.gd").new();add_child(ride);ride.setup(self)
 	# The platform's upper gantry switch works the workshop access gantry.
 	performs_for = ["workshop_access"]
@@ -160,17 +172,9 @@ func _make_rig() -> void:
 		var marker = game.box(self,Vector3.ZERO,Vector3(.17,.012,.17),green);marker.name = id;markers[id] = marker
 	mast_cable = game.box(self,Vector3.ZERO,Vector3(.035,1,.035),dark)
 
-func _make_console(at: Vector3) -> void:
-	var dark = game.material(Color("263a43"),.4)
-	var yellow = game.material(Color("e8b46b"),.2)
-	for solid in [[.48,Vector3(.18,.96,.18)],[.06,Vector3(.65,.12,.65)]]:
-		game.box(self,at+Vector3(0,solid[0],0),solid[1],dark,true)
-		get_child(-1).set_meta("player_name","crane console")
-	console_node = game.box(self,at+Vector3(0,1.15,-.08),Vector3(.48,.40,.12),yellow)
-	console_node.name = "CentralCraneConsole"
-	game.sign_panel(self,"SERVICE CRANE",at+Vector3(0,1.65,.03),Vector2(.84,.28),32,.0018)
-	physical_status = game.sign_panel(self,"",at+Vector3(0,2.24,.03),Vector2(1.4,.4),28,.0015)
-	physical_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART;physical_status.width = 850
+func _make_console(at: Vector3, yaw: float) -> void:
+	teleporter = preload("res://scripts/crane_teleporter.gd").new();add_child(teleporter);teleporter.setup(at,yaw)
+	console_node = teleporter.button;console_hand = teleporter.hand
 
 ## The task's receiver, which takes the load at its own connection.
 func _guide() -> CraneParticipant:
@@ -225,16 +229,47 @@ func controls() -> Array[Dictionary]:
 ## The console's one control: the player stands on the crane platform, wherever
 ## it hangs (user, 2026-12-24).
 func console_entries() -> Array[Dictionary]:
-	return [control_entry(console_node,"ride:teleport","Crane console",.28,{"point":console_node.global_position,"input":"use","verb":command_label("ride_call"),"success_toast":false})]
+	return [control_entry(console_node,"ride:teleport","Crane teleporter",.28,{"point":console_hand.global_position,"input":"use","verb":command_label("ride_call"),"success_toast":false})]
 
 ## A machine stopped by the crane lights the console that takes it away, however the machine
 ## says the rest of it: "The crane blocks the foot rig. Move the crane clear.".
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	return console_entries() if "Move the crane " in reason else []
 
+## E at the button. A second one while it goes down adds nothing.
+func _press_teleporter() -> String:
+	if sending > 0:return ""
+	var error: String = ride.action_error("teleport")
+	if error.is_empty():sending = SEND_SECONDS;teleporter.pressed = true
+	return error
+
+## What refuses the teleporter wherever the player stands: a press they were
+## given still sends them when they have stepped off the pad in it.
+func _way_error() -> String:
+	_from_anywhere = true
+	var error: String = ride.action_error("teleport")
+	_from_anywhere = false
+	return error
+
+func _teleporter_physics(delta: float) -> void:
+	if sending > 0:
+		sending = maxf(0,sending-delta)
+		if sending == 0:
+			teleporter.pressed = false
+			var error := _way_error()
+			if error.is_empty():ride.teleport()
+			else:game.hud.toast(error)
+	_look_in -= delta
+	if _look_in <= 0:
+		_look_in = LOOK_SECONDS
+		if not with_route_memo(_way_error).is_empty():teleporter.state = teleporter.State.REFUSED
+		else:teleporter.state = teleporter.State.READY if console_access_error().is_empty() else teleporter.State.IDLE
+	teleporter.physics(delta)
+
 func console_access_error() -> String:
-	if game.camera.global_position.distance_to(console_node.global_position)>game.REACH:return "Move within reach of the crane console."
-	if not game._visible(console_node.global_position,[]):return "Move to see the crane console."
+	if _from_anywhere:return ""
+	if game.camera.global_position.distance_to(console_hand.global_position)>game.REACH:return "Move within reach of the crane teleporter."
+	if not game._visible(console_hand.global_position,[]):return "Move to see the crane teleporter."
 	return ""
 
 func _interaction_error(point: Vector3, allowed: Array = []) -> String:
@@ -270,7 +305,7 @@ func cue_entry(entry: Dictionary) -> Dictionary:
 func manual_commands() -> Array:return MANUAL_COMMANDS
 
 ## The single player wording for a crane command. Places come from the route:
-## the console's prompt shows "ride_call" as is; the manual prefixes "Crane console: ".
+## the console's prompt shows "ride_call" as is; the manual prefixes "Crane teleporter: ".
 func command_label(action: String, route: String = "") -> String:
 	if action.begins_with("detach:"):return "Detach and stow the "+_point_label(action.get_slice(":",1),route)+" magnetic connector"
 	match action:
@@ -318,7 +353,7 @@ func _point_label(point_id: String, route: String) -> String:
 
 func manual_subject(objective: Dictionary) -> String:
 	var command := str(objective.get("command",""))
-	return "Crane" if objective.get("op","") in ["connect","detach"] or command.begins_with("ride_") and command != "ride_call" else "Crane console"
+	return "Crane" if objective.get("op","") in ["connect","detach"] or command.begins_with("ride_") and command != "ride_call" else "Crane teleporter"
 
 func manual_state() -> Dictionary:
 	var state := {"task":task,"station":station,"raised":raised,"attached":attached_count(),"loaded":attached_count()>0,"held":not hand_payload().is_empty(),"called":called(),"hooked":_hooked(),"over":_over_landing()}
@@ -549,6 +584,7 @@ func _auto_release() -> void:
 
 func request(action: String) -> String:
 	_route_memo = null
+	if action == "ride:teleport":return _press_teleporter()
 	if action.begins_with("ride:"):return ride.request(action.trim_prefix("ride:"))
 	var error = action_error(action)
 	if not error.is_empty():return error
@@ -798,7 +834,9 @@ func _beam_pose() -> Transform3D:
 
 func physics(delta: float) -> void:
 	if game.paused:return
-	if ride != null:with_route_memo(func():ride.physics(delta))
+	if ride != null:
+		_teleporter_physics(delta)
+		with_route_memo(func():ride.physics(delta))
 	if moving:
 		motion_obstruction = {}
 		var next = minf(1,progress+delta/5.0)
@@ -1031,8 +1069,6 @@ func _refresh() -> void:
 	var overhead: float=config.spec.get("overhead_y",20.6)
 	if layout!=null:layout.set_crane_anchor(Vector3(eye.x,overhead,eye.z))
 	_line(mast_cable,eye,Vector3(eye.x,overhead,eye.z),1)
-	# The crane sign is a station readout.
-	if is_instance_valid(physical_status):physical_status.text = status_text().get_slice("\n",0)
 	var adapter := _adapter()
 	if adapter!=null:adapter.refresh_rig()
 	if _guide()!=null:_guide().rig_changed()
@@ -1183,6 +1219,8 @@ func placement_error(owner: String, sid: String) -> String:
 func apply(data: Dictionary) -> void:
 	_route_memo = null
 	motion_obstruction = {}
+	# A restored moment has no press under way.
+	sending = 0;teleporter.pressed = false
 	if data.task != task:_select_route(data.task)
 	station = data.station;raised = data.raised;motion = data.motion;progress = float(data.progress);moving = data.moving;blocked_reason = data.blocked_reason;endpoints = data.endpoints.duplicate(true)
 	# A reload starts with empty hands: an end being carried goes back to its stow.

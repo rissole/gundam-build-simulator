@@ -724,7 +724,7 @@ def contract():
                              speed=.8, lift_speed=.5, parking=[MOBILE_PARKING[0],0,MOBILE_PARKING[1]]),
         crane=dict(runways=[-12.5,25.3], columns=[-7,1,19,37],
                    runway_y=23.4, bridge_y=23.15, runway_span=[-8,38],
-                   console=[7.8,0,22.8], park=[8.4,20,18],
+                   console=[7.4,0,23.6], console_yaw=195, park=[8.4,20,18],
                    rear_low_x=23.7, rear_well_x=24, rear_cross_bottom=18,
                    head_transit_bottom=19, pauldron_transit_bottom=18,
                    rear_well_bounds=[22.8,25.2,31.7,34.7],

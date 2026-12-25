@@ -7,7 +7,8 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Crane loads coming down — 2026-12-26](#crane-loads-coming-down--2026-12-26): 6 open (defects: the heavy module rig's jaws, a brace shoe, loads flown by hand through the leg rig, the arm rig's lifting points hidden; 2 to play: calf shells and lamps, thigh spar)
+- [Crane teleporter — 2026-12-26](#crane-teleporter--2026-12-26): 4 open (the pad, rail and large button in place of the crane console; 2 questions; "console" is "teleporter" in 6 lines)
+- [Crane loads coming down — 2026-12-26](#crane-loads-coming-down--2026-12-26): 8 open (defects: the heavy module rig's jaws, a brace shoe, loads flown by hand through the leg rig, the arm rig's lifting points hidden, the chest and the head baseplate stopped at their ghosts' height; 2 to play: calf shells and lamps, thigh spar)
 - [Chest service plugs — 2026-12-25](#chest-service-plugs--2026-12-25): 1 open (both plugs moved to the hip's sides, where a rear rope reaches them; no new text)
 - [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
@@ -109,12 +110,39 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Findings](#findings): 0 open
 
 
+## Crane teleporter — 2026-12-26
+
+"do a combo of A and C. a pad you stand on, with a waist-high rail and large operation button" (user, 2026-12-25,
+[picture](workshop-look/paintings/crane-teleporter-final.jpg)). It stands where the crane console stood, 0.9 m nearer the gantry, with the
+crane's landing painted on the floor in front. Real keys and mouse are tested and pictures of the running game inspected; not played.
+
+- [ ] Load "Hip assembly delivery" (`./play.command -- --stage=pelvis`), go to HIP ASSEMBLY DELIVERY · STEP 1 OF 1, "Deliver the
+  prepared hip assembly", and step onto the pad. The button is at your waist, 50° below eye level: do you look down and find it without
+  being told?
+- [ ] Load "Left-foot frame" (`./play.command -- --stage=foot`) on load: walk toward the gantry until you see
+  the teleporter by its tower. Its lamps burn low and orange; the next step glows yellow and pulses. Do you ever take the teleporter for
+  the next step?
+- [ ] Same stage: from the pad the button is bright, and dark when something stands where the crane would land. Is that enough to tell
+  you it won't work before you press?
+- [ ] Same stage: does the painted landing in front of the pad say where the crane will come down?
+
+Changed text (old → new), object in play if any is wrong:
+
+- "Crane console" → "Crane teleporter": the prompt's name, and the manual's "Crane teleporter: Teleport to crane".
+- "Teleport to the crane at the crane console first." → "Teleport to the crane at the crane teleporter first."
+- "Move within reach of the crane console." → "Move within reach of the crane teleporter."
+- "Move to see the crane console." → "Move to see the crane teleporter."
+- "Move the ‹name› away from the crane console." → "Move the ‹name› away from the crane teleporter."
+- "Clear the space at the crane console." → "Clear the space at the crane teleporter."
+- Removed: the SERVICE CRANE sign and the live status board over it. No new text.
+
 ## Crane loads coming down — 2026-12-26
 
 Each ridden trip's last two legs, flown with held C, checked in the stage that makes it: the drawn triangles of the load,
 spreader and platform against the drawn triangles of what stands. Depth is the shortest move that parts the two. "Seen" is the
 share of the contact a rider sees from the platform's best spot. New text, for a load flown down onto the floor: "Raise the arm rig off
-the floor." (any load's name).
+the floor." (any load's name as the manual has it: "head baseplate", not "prepared head baseplate"). Where the platform reaches the
+floor before the load, as under the left shin: "Raise the crane platform off the floor." (new; it stopped without a word).
 
 Defects (each needs a rig or stand changed, so nothing was changed):
 
@@ -149,6 +177,14 @@ Defects (each needs a rig or stand changed, so nothing was changed):
 - [ ] **The arm rig's lifting points are hidden at its pickup.** Load "Left-arm delivery" (`./play.command -- --stage=left_arm`), go to
   LEFT-ARM DELIVERY · STEP 1 OF 8, "Bring the arm rig to the Limb Bay", and ride the empty hook to the parked arm rig: a parts shelf and
   the arm rig itself stand between the rider and the four lifting points. Not looked into yet.
+- [ ] **The chest stops short of the robot at its ghost's height.** Load "Chest delivery" (`./play.command -- --stage=chest`), go to
+  CHEST DELIVERY · STEP 2 OF 4, "Seat the prepared chest", and fly the lifted chest across level with its ghost or just under it. It
+  stops at z 24.6, 1.4 m short, with "Move the component out of the travel area.", which names nothing the player can move. Risen
+  0.3 m above the ghost it goes on and lands. The text should say to raise the chest. Not looked into yet.
+- [ ] **The head baseplate hits the open upper gantry at its ghost's height.** Load "Head fitting" (`./play.command -- --stage=head`), go
+  to HEAD FITTING · STEP 2 OF 13, "Head baseplate: deliver", and raise the lifted baseplate at its rig to its ghost's height, then fly
+  it across. The gantry's open left wing stops it at x 4.1 with "The crane hits the gantry. Send it back."; 0.3 m higher it stops too.
+  Crossing at 8 m, then rising in front of the robot, works; nothing says so. Not looked into yet.
 
 Fixed by moving the platform, the way in or the landing lamps; please look:
 
@@ -294,8 +330,21 @@ approved look, lighting and fidelity wise." To be settled before new parts and r
 - [ ] Floating signs.
 - [ ] Small item drawers.
 - [ ] A random set of PV parts along a wall. Moved in V4p, to judge in play: [Stray parts go home](#stray-parts-go-home--2026-12-25).
-- [ ] The crane console.
+- [ ] The crane console. Replaced by a teleporter, to judge in play: [Crane teleporter](#crane-teleporter--2026-12-26).
 - [ ] Workshop and gantry against the approved look: light and fidelity.
+
+### The blue steel hall (V4a) — 2026-12-26
+
+Answers "for the blue, think more like a blue steel factory/warehouse, the screenshot provided is much too flat. definitely not the mid blue."
+(user, 2026-12-25). Deep blue ribbed steel from the roof down to a low slate kerb, steel columns, bracing, trusses, high windows with slanting
+sun, lamps with long soft reflections on a dark floor, worn yellow lines round the bays. The pooled light the user liked on 2026-10-25 is back.
+No text changes.
+
+- [ ] **Load:** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to:** nothing, it shows as the stage loads; walk to the gantry
+  and back. **Judge:** is this the blue steel factory you had in mind?
+- [ ] **Load:** the same. **Go to:** LEFT-FOOT FRAME, STEP 1 OF 18, "Outer rear rail": fetch the rail and carry it to the foot cradle.
+  **Judge:** do the yellow glows stand out from the painted floor lines and the yellow equipment?
+- [ ] Not measured: frame rate in a real window on the Mac, and half-resolution drawing on its screen.
 
 ## Steps with nothing lit — player finding, 2026-12-25
 
@@ -4667,6 +4716,20 @@ is named as the part it is, not as the crane:
   The clear floor in front of its shelf now glows and takes it, lying down;
   `cylinder_bench_room_input_test`.
 - New text, only when you stand on that spot: "Step back to put the hip cylinder down."
+- [x] **Fault:** set down there, it could sink into the floor and jerk about in it. It now
+  stands still where it glowed, on the floor or its shelf; same test.
+- [x] **Fault (review):** that held until the next launch. The load put it back on the shelf it
+  doesn't fit and threw it about. The save now keeps where it stood; from an older save each
+  one gets a clear place of its own. Same test, which saves and loads.
+- [x] **Fault (review):** with all four benches full, each washer pocketed stopped the picture
+  for a quarter of a second or more. Room is now looked for only when a build or a hand part
+  has moved, and a look takes under 1 ms (it was 55); `cylinder_set_down_input_test`.
+- [x] **Fault (review):** with something newly in the way, a click set it down up to half a
+  metre from the glow. Now the glow moves and the next click takes it. Set on a part on its
+  shelf, it comes down when that part is taken. Same test.
+- [ ] **Open:** the same can happen to a finished cylinder *dropped* on the hall's floor (about
+  one drop in four, simulated). The floor's solid is only 0.3 m thick; 3 m thick cures it.
+  That is the Workshop lead's layout (`author_workshop_blockout.py`, `floor` and `floor_*`).
 
 ## Parts taken in another order — 2026-12-26 (F10)
 

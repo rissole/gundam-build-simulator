@@ -35,7 +35,7 @@ The FA-513 motor starts on the right workbench. Pick it up with E, then click th
 
 ## Equipment controls
 
-Every crane trip is ridden (user decision, 2026-12-19). The crane console has one
+Every crane trip is ridden (user decision, 2026-12-19). The crane teleporter has one
 control, **Teleport to crane** (user, 2026-12-24): E stands the player on the hook's
 platform, looking at its red **Operate** button with the load side in view; there is no
 menu. The controls sit on the right-hand rail near the load (user, 2026-12-24), and hide
@@ -86,7 +86,8 @@ builder, `scripts/rig_builder.gd` (the platform kit, merged). For each group tha
 moves as one: `kit.begin(node)`, then pieces in the node's own space, then
 `kit.finish()`; the group is one draw call whatever its colours.
 - Every piece takes an id, a palette role (`ROLES` in `platform_kit.gd`: `frame`,
-  `foundation`, `moving`, `metal`, `pad`…) and what carries it (another piece's id
+  `foundation`, `moving`, `metal`, `pad`…; `marking` for fixed yellow on the
+  floor) and what carries it (another piece's id
   or `"floor"`). `box` / `span` are chamfered, `block` / `block_span` plain; also
   `tube`, `polyline` (hoses), `prism`, `gusset`, `bolt`, `stripes`, `base_plate`.
 - Rig kit models: `kit.fitting(id, "slewing_ring", at, carried_by, ["Rotor"])` folds
@@ -343,7 +344,9 @@ It updates only when you run **Actions → Deploy web build → Run workflow** (
 To try an export locally first, run `game/workshop/tools/export_web.sh` and serve
 `builds/web` with `python3 -m http.server -d builds/web 8060`.
 
-The browser uses the Compatibility renderer (no SSR, volumetric fog, glow or SSAO). It compiles
+The browser uses the Compatibility renderer, with the same light and paint as the desktop
+([hangar_dressing.gd](scripts/hangar_dressing.gd): one shadowed key, a static pale sky for ambient
+light and reflections, SSAO, linear tone mapping). It compiles
 each shader the first time it draws, and browsers keep no shader cache, so turning around used
 to freeze the game. [shader_warmup.gd](scripts/shader_warmup.gd) now draws every material and all
 six view directions behind the loading bar before the picker opens and after a stage is prepared,
@@ -391,7 +394,7 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
    jig. At the **foot rig**, one **Next** raises it, turns it and seats it on the
    horizontal holder. After the shin is bolted, tap the **foot clamp** in, then
    one **Back** withdraws the foot rig and sends it home.
-2. At the **crane console**, press E to **Teleport to crane** and ride the next
+2. At the **crane teleporter**, press E to **Teleport to crane** and ride the next
    leg part in build order (shin, knee fork, upper-leg beam) to the leg rig, as in
    [Equipment controls](#equipment-controls). Release the magnets, then fit the
    part's retaining hardware.

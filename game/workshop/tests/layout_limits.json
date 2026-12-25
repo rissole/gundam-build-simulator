@@ -1,8 +1,6 @@
 {
 	"about": "Fresh-boot islands and narrow gaps (tests/kit/layout_limits.gd); lower only.",
 	"gaps": [
-		"0.15 m crane_base_25_3_-7Solid | wall at [25.3, -7.0]",
-		"0.15 m crane_base_25_3_1Solid | wall at [25.3, 1.0]",
 		"0.18 m service_crane/CraneLoad_PV-300__001 | AnimatableBody3D at [2.3, 4.4]",
 		"0.61 m AnimatableBody3D | AnimatableBody3D at [4.4, 4.4]",
 		"0.22 m orientation/Balcony | wall at [-13.6, 8.9]",
@@ -16,7 +14,6 @@
 		"0.63 m orientation/Balcony | crane_base_-12_5_19Solid at [-12.3, 18.3]",
 		"0.34 m service_crane/CraneLoad_LG-100__001 | service_crane/CraneLoad_LG-100__001 at [-11.0, 18.8]",
 		"0.34 m service_crane/CraneLoad_LG-100__001 | service_crane/CraneLoad_LG-100__001 at [-10.0, 18.8]",
-		"0.15 m crane_base_25_3_19Solid | wall at [25.3, 19.0]",
 		"0.34 m service_crane/CraneLoad_R-LG-100__001 | service_crane/CraneLoad_R-LG-100__001 at [-8.5, 19.5]",
 		"0.24 m service_crane/CraneLoad_R-LG-100__001 | service_crane/CraneLoad_LG-110__001 at [-8.2, 19.5]",
 		"0.16 m service_crane/CraneLoad_R-LG-100__001 | service_crane/CraneLoad_LG-100__001 at [-9.8, 19.6]",
@@ -24,9 +21,8 @@
 		"0.18 m service_crane/CraneLoad_R-LG-110__001 | service_crane/CraneLoad_LG-120__001 at [-4.6, 19.8]",
 		"0.10 m service_crane/CraneLoad_R-LG-120__001 | service_crane/CraneLoad_LG-120__001 at [-3.5, 19.9]",
 		"0.25 m service_crane/CraneLoad_R-LG-100__001 | service_crane/CraneLoad_LG-100__001 at [-9.9, 20.6]",
-		"0.13 m right_lift/FloorAnchoredLiftGuides | BayTowerBase_rightCollision at [18.1, 29.2]",
-		"0.15 m crane_base_25_3_37Solid | wall at [25.3, 37.0]"
+		"0.13 m right_lift/FloorAnchoredLiftGuides | BayTowerBase_rightCollision at [18.1, 29.2]"
 	],
-	"islands": 80,
-	"narrow_gaps": 25
+	"islands": 74,
+	"narrow_gaps": 21
 }

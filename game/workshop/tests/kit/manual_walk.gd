@@ -122,7 +122,7 @@ func _asides(at: Dictionary, error: String) -> bool:
 		var gone: String=await _ride(crane,"ride_call")
 		await _ticks(3)
 		if gone.is_empty():return true
-		fault(at,"worked","%s leads to the crane console, which refuses: %s"%[error,gone])
+		fault(at,"worked","%s leads to the crane teleporter, which refuses: %s"%[error,gone])
 	return false
 
 ## A hand off the handle that met something: what it was driving stops where it is.
@@ -343,8 +343,8 @@ func _ride(crane: Node, command: String) -> String:
 	match command:
 		"ride_call":
 			# The console brings the player aboard, with their own eyes back.
-			var at: Vector3=crane.console_node.global_position;var eyes: Transform3D=game.camera.transform
-			_eye(at+Vector3(0,.3,1.3),at)
+			var eyes: Transform3D=game.camera.transform
+			_eye(crane.teleporter.to_global(Vector3(0,1.75,0)),crane.console_hand.global_position)
 			error=ride.request("teleport")
 			game.camera.transform=eyes
 			await _ticks(3)

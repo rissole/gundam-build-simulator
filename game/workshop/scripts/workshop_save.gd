@@ -2,8 +2,9 @@ extends RefCounted
 ## One local save slot, written only when the player saves (pause menu Save,
 ## Save & quit, or closing the window). It holds the assembly model, each
 ## machine's last stop (the crane is halted where it is, as its Stop leaves it)
-## and where the player stands and looks. Anything invalid is deleted: there are
-## no migrations. Pockets are kept; hands, loose parts and the manual are not.
+## and where the player stands and looks, and where a build set down stands still.
+## Anything invalid is deleted: there are no migrations. Pockets are kept; hands, loose
+## parts and the manual are not.
 const PATH = "user://workshop-save.json"
 ## Bump to discard every existing save after an incompatible change.
 const FORMAT = 1
@@ -15,6 +16,9 @@ var path: String = ""
 var _last: int = 0
 ## Saved [x, y, z, yaw, pitch], placed once the player exists; empty keeps the spawn.
 var _player: Array = []
+## Saved {build: pose} of those that stood still, placed with the other loose ones once
+## the hall is whole; null when nothing was loaded.
+var _standing: Variant = null
 
 func _init(workshop: Node, save_path: String) -> void:
 	game = workshop
@@ -46,7 +50,7 @@ func snapshot() -> Dictionary:
 	var player: Transform3D = steady if steady is Transform3D else game.player.global_transform
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null and rope.attached():player = game.player.global_transform
-	return {"format":FORMAT,"model":normalised_model(),"equipment":_equipment_snapshot(),
+	return {"format":FORMAT,"model":normalised_model(),"equipment":_equipment_snapshot(),"standing":game.components.standing(),
 		"player":[player.origin.x,player.origin.y,player.origin.z,player.basis.get_euler().y,game.camera.rotation.x]}
 
 func _signature() -> int:
@@ -103,11 +107,20 @@ func load_saved() -> bool:
 			if game.equipment.has_method("state_gate_errors"):
 				for gate in game.equipment.state_gate_errors():push_warning("Restored save: "+gate)
 			_player = data.get("player",[])
+			_standing = data.get("standing",{})
 			notice = "Restored your saved workshop."
 			restored = true
 		else:discard(error)
 	_last = _signature()
 	return restored
+
+## Once the hall's shelving exists: the loose builds go where they stood, or where there is
+## room for them.
+func place_builds() -> void:
+	if _standing == null:return
+	_machines_arrive()
+	game.components.place_loose(game.builds.keys(),_standing)
+	_standing = null
 
 ## After the player is spawned: stand them where they saved, if they did. A
 ## saved spot that equipment now fills (the workshop was rearranged since)
@@ -132,7 +145,8 @@ func _player_blocked() -> bool:
 	query.shape = shape.shape
 	query.transform = game.player.global_transform*shape.transform
 	query.collision_mask = game.player.collision_mask
-	query.exclude = [game.player.get_rid()]
+	# The builds the player walks through (one can lie on the floor) don't block either.
+	query.exclude = [game.player.get_rid()]+game.player.get_collision_exceptions().map(func(body):return body.get_rid())
 	return not game.player.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty()
 
 ## The load has moved the machines, and a machine that moves reaches the physics server only
@@ -154,6 +168,9 @@ func _check(data: Variant) -> String:
 	# Saves from before position was kept have no player; they start at the spawn.
 	var player: Variant = data.get("player",[])
 	if not player is Array or not (player.is_empty() or (player.size() == 5 and player.all(func(value):return value is float))):return "player position"
+	# Without it, a build that stood still gets a place found for it.
+	var standing: Variant = data.get("standing",{})
+	if not standing is Dictionary or not standing.values().all(PoseCodec.valid_pose):return "standing builds"
 	var fresh: Dictionary = _equipment_snapshot()
 	# Saves from before the crane was saved reload it parked, as they did then.
 	if not data.equipment.has("service_crane") and fresh.has("service_crane"):data.equipment.service_crane = fresh.service_crane

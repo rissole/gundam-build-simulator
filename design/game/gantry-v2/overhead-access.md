@@ -32,7 +32,7 @@ https://claude.ai/artifact/5TYsCiNM2vnjYYn9znaRTd.
   from the roof: the crane bridge travels the whole hall at Y22.65..23.4. It sits
   at Z31 so the core's lifting cables (about Z29.2 during insertion) clear it.
   Core and backpack deliveries approach from the workshop side over the chest;
-  no delivery crosses this walkway. The crane console stays in use.
+  no delivery crosses this walkway. The crane teleporter stays in use.
 - **Rappel points:** davits along each walkway's robot-side edge swing out up to
   2.0 m toward the robot at Y21.8, below the crane bridge. Controlled vertical
   travel plus WASD pendulum swinging and contact bracing, capped at 1.5 m
@@ -209,7 +209,7 @@ apron (2026-10-28; the earlier pedestals on the aprons obstructed walking). The
 panels stay outside the apron and west of X 4.3, where the open lower wing's side
 rail lies. Each bank has only its own row; the ground bank is removed. Lower moves the 8.4 m wings/fingers and rear
 guards/leaves; upper moves the 20.6 m leaves. Independent tap/reversal behavior,
-manual wording, machine waits and the crane console remain unchanged.
+manual wording, machine waits and the crane teleporter remain unchanged.
 
 The visibility figures below were measured from the earlier pedestal banks and
 have not been re-measured for the rail panels. A temporary real-scene probe used the standing **1.63 m** eye, **75°** vertical

@@ -51,7 +51,12 @@ void fragment() {
 	float deck = marks(0.6, COLOR.a) * step(0.9, model_normal.y);
 	float panel = marks(0.8, COLOR.a) * step(0.12, min(UV2.x, UV2.y));
 	float chips = smoothstep(0.90, 0.96, grain) * step(0.95, COLOR.a);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// The browser's renderer hands over vertex colours already linear.
+	vec3 paint = COLOR.rgb;
+#else
 	vec3 paint = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, COLOR.rgb));
+#endif
 	// Rubber is one flat black: no paint grain, no sheen.
 	vec3 color = paint * mix(mix(0.84, 1.04, grain), 1.0, rubber);
 	color = mix(color, vec3(0.34, 0.36, 0.34), chips * 0.65);
@@ -68,7 +73,7 @@ void fragment() {
 	rough = mix(rough, mix(rough, 0.78 - tread * 0.18, 0.65), deck);
 	ALBEDO = color;
 	METALLIC = mix(chips * 0.25, 0.72, steel);
-	ROUGHNESS = mix(mix(clamp(0.43 + rough * 0.38, 0.43, 0.87), mix(0.34, 0.55, rough), steel), 0.96, rubber);
+	ROUGHNESS = mix(mix(0.54 + rough * 0.10, mix(0.34, 0.55, rough), steel), 0.96, rubber);
 	SPECULAR = mix(0.5, 0.12, rubber);
 	NORMAL_MAP = mix(vec3(0.5, 0.5, 1.0), texture(normal_map, metric / 1.5).rgb, 0.20 * detail_visibility * (1.0 - rubber));
 	NORMAL_MAP_DEPTH = 0.25;

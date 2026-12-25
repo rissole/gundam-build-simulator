@@ -131,9 +131,8 @@ func clear_view(key: String) -> void:
 
 ## E at the console, kept down, then let go and pressed again.
 func arrival() -> void:
-	driver.stage_pose("at the crane console",crane.console_node.global_position*Vector3(1,0,1)+Vector3(0,.02,.9));await frames(4)
-	driver.look(crane.console_node.global_position)
-	driver.key(KEY_E);await frames(2)
+	await driver.aim_at_teleporter()
+	driver.key(KEY_E);await driver.sent()
 	expect(ride.rider()!=null,"E at the console stands the player on the platform")
 	for tick in 20:
 		var echo:=InputEventKey.new();echo.physical_keycode=KEY_E;echo.pressed=true;echo.echo=true

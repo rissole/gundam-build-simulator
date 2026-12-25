@@ -1,7 +1,7 @@
 extends Node3D
 ## The rider platform hung beside the service crane's hook block. On a ridden
-## route (crane.ride.routes) the crane console puts the player on the platform
-## (teleport), wherever it hangs, and the player drives the hook freely.
+## route (crane.ride.routes) the crane teleporter puts the player on the
+## platform (teleport), wherever it hangs, and the player drives the hook freely.
 ## Lowering inside the pickup zone snaps the spreader
 ## onto the lifting points, where the platform's magnet switch engages the
 ## magnets before Space may lift; holding C inside the landing zone plays the
@@ -36,7 +36,7 @@ const DECK_REST = .035
 ## A flown load stops this far over the floor, clear of the sweep's own margin, so
 ## the floor's one refusal is ours for every load.
 const FLOOR_GAP = .005
-## Where the console stands the player, out from the hook and along the deck:
+## Where the teleporter stands the player, out from the hook and along the deck:
 ## back from the load and across from the controls, which then hide nothing
 ## under the hook; else clear of whatever lies there, then on top of it.
 const STANDING_SPOTS = [Vector2(.25,.15),Vector2(0,0),Vector2(-.3,-.3),Vector2(-.3,.3),Vector2(.3,-.3),Vector2(0,-.3),Vector2(-.3,0)]
@@ -52,9 +52,13 @@ const STANDING_HEIGHTS = [.02,.25,.5,.75,1.0]
 ## away is not beside them.
 const STEP_HEIGHT = .5
 const STEP_REACH = 2.5
-## The waiting platform, rails and all, lies within this of the console.
-const BESIDE_CONSOLE = 3.5
-const NOT_ABOARD = "Teleport to the crane at the crane console first."
+## The waiting platform, rails and all, stands within the first of the
+## teleporter. A hook, which hangs above HANGS, is beside it only within the
+## second: the shin's, 4.2 m off, is by the Heavy Module Bay.
+const BESIDE_CONSOLE = 4.4
+const HOOK_BESIDE_CONSOLE = 3.9
+const HANGS = 1.0
+const NOT_ABOARD = "Teleport to the crane at the crane teleporter first."
 var crane: Node3D
 var game: Node3D
 var spec: Dictionary
@@ -398,7 +402,7 @@ func manual_target() -> Variant:
 
 ## Whether the player cannot walk onto the platform from where they stand: off
 ## it while it hangs above the floor, unless they are on a deck beside it. The
-## crane console is the way back, so cues go there, never to a cap in the air.
+## crane teleporter is the way back, so cues go there, never to a cap in the air.
 func out_of_reach() -> bool:
 	if not visible or not is_instance_valid(game.get("player")) or rider() != null:return false
 	var deck := _deck_world()
@@ -408,7 +412,7 @@ func out_of_reach() -> bool:
 
 ## Manual cues for the ride's own steps: the Operate cap until the platform
 ## controls are open, then the magnet switch to engage and to release; the
-## crane console while the platform is out of reach.
+## crane teleporter while the platform is out of reach.
 func manual_control_entries(command: String) -> Array[Dictionary]:
 	if out_of_reach():return crane.console_entries()
 	# Like every manual cue this shows at any distance; pressing checks reach.
@@ -503,7 +507,7 @@ func _deck_world() -> Vector3:return _deck_transform(crane._beam_pose())*platfor
 func _boarding_beam(data: Dictionary) -> Transform3D:
 	return Transform3D(Basis.IDENTITY,_boarding(data)-_deck_offset(data))
 
-## The trip the console brings the player to: the one the hook is on, while it
+## The trip the teleporter brings the player to: the one the hook is on, while it
 ## holds a load, a magnet is in hand or its load can still be fetched; else the
 ## next one. With no load left, the hook where it is.
 func trip() -> String:
@@ -518,7 +522,7 @@ func _stays(key: String) -> bool:
 	if not crane._empty():return true
 	return key == crane.task and (flying() or crane.station != "park") and not crane.motion.begins_with("go:")
 
-## The console's one control (user, 2026-12-24): the player stands on the crane
+## The teleporter's one control (user, 2026-12-24): the player stands on the crane
 ## platform, wherever it is, so the crane can never be left out of reach. Only
 ## something standing in the way refuses it. Already aboard, it works the same:
 ## the hook stays, or goes to the next trip's boarding spot with the player.
@@ -628,11 +632,11 @@ func _leg_on_the_way(collider: Object) -> String:
 	return "Drive the leg cart back onto the table first."
 
 ## Where a trip's platform or hook would stand, as the player knows it. The hook
-## comes down up to 5 m from the console.
+## comes down up to 8 m from the teleporter.
 func _place_at(at: Vector3) -> String:
 	var spot := Vector2(at.x,at.z)
-	var console: Vector3 = crane.console_node.global_position
-	if spot.distance_to(Vector2(console.x,console.z)) <= BESIDE_CONSOLE:return "crane console"
+	var console: Vector3 = crane.config.console_position
+	if spot.distance_to(Vector2(console.x,console.z)) <= (HOOK_BESIDE_CONSOLE if at.y > HANGS else BESIDE_CONSOLE):return "crane teleporter"
 	var workshop: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop
 	if _off(spot,workshop.rail.corridor) < _off(spot,workshop.bays.bulky.bounds):return "leg cart's rails"
 	return "floor by the Heavy Module Bay"
@@ -652,7 +656,7 @@ func _standing(key: String, frame: Transform3D, stays: bool) -> Dictionary:
 			var hit := Sweep.overlap(get_world_3d().direct_space_state,person,Transform3D(Basis.IDENTITY,at+Vector3.UP*.87),PhysicsLayers.ALL,ignored,.001)
 			if hit.is_empty():return {"at":at}
 			if first.is_empty():first = hit
-	return {"error":_in_the_way(first,"crane platform" if stays else "crane console")}
+	return {"error":_in_the_way(first,"crane platform" if stays else "crane teleporter")}
 
 ## The platform itself, the player and what they carry.
 func _teleport_ignored() -> Array[RID]:
@@ -710,11 +714,16 @@ func drive(input: Vector3, delta: float) -> void:
 	var step: Vector3 = velocity*dt
 	var from: Transform3D = crane._beam_pose()
 	var floor_y := DECK_REST-_deck_offset().y
-	if from.origin.y+step.y < floor_y:step.y = floor_y-from.origin.y;velocity.y = 0
+	var grounded := ""
+	if from.origin.y+step.y < floor_y:
+		step.y = floor_y-from.origin.y;velocity.y = 0
+		# Under some loads the platform is the first to stand on the floor.
+		if input.y < 0 and crane._crane_owned():grounded = "Raise the crane platform off the floor."
 	var ceiling: float = _ceiling()
 	if from.origin.y+step.y > ceiling:step.y = ceiling-from.origin.y;velocity.y = 0
 	var landed := _floor_error(step)
 	if not landed.is_empty():
+		grounded = landed
 		step.y = minf(0,FLOOR_GAP-_load_low());velocity.y = 0
 		if step.y > -.0001:step.y = 0
 	# Judged by the way the keys push: the velocity's first tick points at 45 degrees.
@@ -724,20 +733,20 @@ func drive(input: Vector3, delta: float) -> void:
 		blocked_reason = error;velocity = Vector3(0,velocity.y,0)
 		# Held Space still rises at what stops the way across.
 		if step.y <= 0 or way.is_zero_approx() or not _move(Vector3.UP*step.y,Vector3.ZERO).is_empty():velocity.y = 0
-	elif not landed.is_empty():blocked_reason = landed
-	_hold_reason(input)
+	_hold_reason(input,grounded)
 
 ## A stopped hook creeps on up to what stops it, in steps that are clear, and a
 ## swaying view turns the push a little: the reason stays up while the same push
-## has not carried the hook on.
+## has not carried the hook on. The floor's own reason waits for it to go: the two
+## took turns while a load on the floor was pushed at something.
 const SAME_PUSH := .9
 const CARRIED_ON := .1
 var _refused := {}
-func _hold_reason(input: Vector3) -> void:
+func _hold_reason(input: Vector3, grounded: String) -> void:
 	var push := input.normalized();var at: Vector3 = crane._beam_pose().origin
 	if not blocked_reason.is_empty():_refused = {"reason":blocked_reason,"push":push,"at":at}
 	elif not _refused.is_empty() and push.dot(_refused.push) >= SAME_PUSH and (at-_refused.at).dot(push) < CARRIED_ON:blocked_reason = _refused.reason
-	else:_refused = {}
+	else:_refused = {};blocked_reason = grounded
 
 ## The highest the hook goes.
 func _ceiling() -> float:return float(crane.config.spec.get("overhead_y",23))-1.2
@@ -768,7 +777,8 @@ func _blocked(step: Vector3) -> String:
 ## a step that ends at it: only this holds a load up there away from its receiver.
 func _floor_error(step: Vector3) -> String:
 	if step.y >= 0 or not crane._crane_owned() or _load_low()+step.y >= FLOOR_GAP-.0002:return ""
-	return "Raise the %s off the floor." % Names.inline(crane._load_title(crane.task))
+	# The manual calls a prepared load by its bare name: "head baseplate".
+	return "Raise the %s off the floor." % crane._load_name().trim_prefix("prepared ")
 
 ## The lowest solid of the carried load, with what its rig carries, in the world;
 ## INF for a load without solids. Measured once per shape of the load and turn.

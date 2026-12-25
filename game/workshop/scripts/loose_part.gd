@@ -79,6 +79,20 @@ func _ready() -> void:
 	physics_material_override.friction = 0.8
 	physics_material_override.bounce = 0.0
 
+## Stands still at `pose` until it is picked up. Left free there, a finished hip cylinder
+## can sink into the hall's floor and thrash in it: that is one solid 40 by 48 m and only
+## .3 m thick. On one 3 m thick it doesn't (simulated, 2026-12-26).
+func stand_still(pose: Transform3D) -> void:
+	held = false
+	gravity_scale = 1
+	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+	freeze = true
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	global_transform = pose
+	# What is placed next, in the same frame, must find it here.
+	force_update_transform()
+
 func update_grip(delta: float) -> void:
 	if not held:
 		_recovering = false

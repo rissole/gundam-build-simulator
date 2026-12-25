@@ -20,11 +20,12 @@ const FINISH = preload("res://scripts/gantry_finish.gdshader")
 ## finish (gantry_finish.gdshader's; 4, matte rubber, is rig_finish.gdshader's
 ## alone), chamfer. From graphite down they are for rigs (rig_builder.gd, rig_kit.gd).
 const ROLES := {
-	"frame": ["58666b",0,.012],      # slate structure
+	"frame": ["5d6a78",0,.012],      # slate structure: the one slate of the whole hall
 	"foundation": ["39464b",0,.006], # base plates, foot plates, grout pads
 	"deck": ["465359",2,.002],       # deck plates, treads, leaves
 	"rail": ["bb893b",1,.005],       # ochre: fixed rails and stairs
 	"moving": ["f6ad22",1,.005],     # safety yellow: everything that moves, nosings
+	"marking": ["9c701d",1,.005],    # worn yellow: fixed edges and bands on the floor, duller than the manual's amber
 	"metal": ["b3b9bf",3,.002],      # ram stages, anchors
 	"grip": ["31363e",0,.002],       # rail clamps, collars, jaws
 	"graphite": ["31363e",4,.002],   # soft grips: knobs, rims, sleeves, mats
@@ -33,6 +34,7 @@ const ROLES := {
 	"chrome": ["d5d9dc",3,.001],     # ground rods
 	"bronze": ["a9793a",3,.001],     # nuts and bushes
 	"stripe": ["222526",1,.001],     # the black of a hazard stripe
+	"copper": ["aa6840",3,.001],     # windings
 }
 ## Platform dimensions (language B6, kit R1/R3/S1/D1).
 const RAIL_TOP := 1.10

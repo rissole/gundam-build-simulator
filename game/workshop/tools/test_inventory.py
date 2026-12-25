@@ -22,7 +22,8 @@ ROUTINE = (
     'crane_ride_arm_rig_test',  # The arm rig flown to the Limb Bay by the controls: ghost, lamps and held C over its receiver.
     'crane_ride_arm_store_test',  # The right arm fetched from its store, ridden end to end (the deck hung outside the east wall).
     'crane_ride_right_leg_test',  # The right leg's trips' ends; the right shin ridden (crane ride clearance).
-    'crane_teleport_test',  # The crane console brings the player aboard from every phase of the hip's trip, live and reloaded (softlock, playtest 2026-12-24).
+    'crane_teleporter_test',  # The teleporter walked onto from the hall by real keys, pressed, and the player on the crane; the rail stops who comes from behind; no waiting crane over the pad.
+    'crane_teleport_test',  # The crane teleporter brings the player aboard from every phase of the hip's trip, live and reloaded (softlock, playtest 2026-12-24).
     'crane_teleport_input_test',  # The report itself by real input: the shin picked up, a jump off at height, the console, E, and the shin landed.
     'crane_console_refusal_test',  # The console names the place its hook needs, and tells a rolling leg to go on (teleport review, 2026-12-24).
     'crane_controls_test',  # The platform's controls from the arrival spot on every trip: beside the rider, in reach, hiding neither load nor receiver (playtest 2026-12-24).
@@ -49,6 +50,7 @@ ROUTINE = (
     'equipment_motion_test',
     'eye_bearing_access_test',
     'gantry_dressing_test',
+    'hangar_shell_clear_test',  # The hall's wall steel is clear of equipment, decks and crane trips in the foot stage.
     'gantry_fronts_test',
     'gantry_grip_test',
     'gantry_layout_test',
@@ -204,8 +206,9 @@ ROUTINE = (
     'chest_services_input_test',  # Both chest service plugs from their drawer to the hip's side from the rear ropes, by keys and mouse; the manual goes on.
     'walkway_fetch_input_test',  # The left leg's pages up on a walkway light the part's shelf first, and the lever once it is in hand; the lever thrown with it held (2026-12-25).
     'cylinder_bench_room_input_test',  # All four benches full of finished hip cylinders: the one to move glows, then its place on the parts table, or on the floor in front with that full (2026-12-26).
+    'cylinder_set_down_input_test',  # A cylinder out of the way comes down when the part under it is taken, a filled place passes its glow on, and a washer pocketed looks for no room (2026-12-26).
     'save_player_place_test',  # The next launch puts the player where they saved: mid-hall, and where the parts trolley was before it was pushed (2026-12-26).
-    'foot_rig_crane_input_test',  # The foot rig stopped by the crane on the right leg's dock: its refusal lights the crane console, whose E clears it (2026-12-26).
+    'foot_rig_crane_input_test',  # The foot rig stopped by the crane on the right leg's dock: its refusal lights the crane teleporter, whose E clears it (2026-12-26).
     'coil_strap_tilt_input_test',  # A coil strap's seat under the winding from every place along the bench: it asks for the tilt, lights the wheel and then fits (2026-12-26).
     'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
     'manifold_input_test',  # The feed manifold, the outer hoses and the inner lower knee bracket ridden up to HIGH and fitted by hand, the leg rear up.
@@ -216,6 +219,7 @@ ROUTINE = (
 )
 
 DIAGNOSTIC = (
+    'hangar_shell_stages_test',  # hangar_shell_clear_test in every build stage.
     'hip_reach_audit_test',  # Expensive: reach and sight for every hip connection and rig control.
     'hip_order_probe_test',  # Expensive: two staged runs with the hip and first leg out of stage order.
     'foot_render_test',  # Cheap isolated fixture; explicitly opt-in, never routine.
@@ -258,6 +262,7 @@ DIAGNOSTIC = (
 # it (tests/kit/stage_fixtures.gd, made once per run) instead of each staging
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
+    'hangar_shell_clear_test': 'foot',
     'core_build_content_test': 'core_coils',
     'coil_winder_input_test': 'core_coils',
     'coil_winding_input_test': 'core_coils',
@@ -284,6 +289,7 @@ STAGED = {
     'crane_ride_right_leg_test': 'right_leg_build',
     'crane_ride_arm_rig_test': 'left_arm',
     'crane_ride_arm_store_test': 'right_arm',
+    'crane_teleporter_test': 'pelvis',
     'crane_teleport_test': 'pelvis',
     'crane_teleport_input_test': 'left_leg_build',
     'crane_console_refusal_test': 'left_leg_dock',
@@ -315,6 +321,7 @@ STAGED = {
     'service_block_input_test': 'left_leg_build',
     'walkway_fetch_input_test': 'left_leg_build',
     'cylinder_bench_room_input_test': 'hip_cylinders_a',
+    'cylinder_set_down_input_test': 'hip_cylinders_a',
     'save_player_place_test': 'pelvis',
     'foot_rig_crane_input_test': 'right_leg_build',
     'coil_strap_tilt_input_test': 'core_coils',
@@ -420,7 +427,8 @@ CUE_WALKS = {
     'cue_left_leg_build_9': 'left_leg_build:55:56',
     'cue_left_leg_build_10': 'left_leg_build:57:59',
     'cue_left_leg_build_11': 'left_leg_build:60:62',
-    'cue_left_leg_build_12': 'left_leg_build:63:9999',
+    'cue_left_leg_build_12': 'left_leg_build:63:64',
+    'cue_left_leg_build_13': 'left_leg_build:65:9999',
     'cue_hip_cylinders_a': 'hip_cylinders_a',
     'cue_left_leg_dock_1': 'left_leg_dock:1:10',
     'cue_left_leg_dock_2': 'left_leg_dock:11:9999',

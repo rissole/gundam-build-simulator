@@ -360,7 +360,7 @@ def units(layout, hip):
     mp = W["mobile_platform"]
     unit("mobile_platform", "module").add(rect(mp["parking"][0], mp["parking"][2], mp["size"][0], mp["size"][1]), 1.5)
     c = W["crane"]["console"]
-    unit("crane_console", "assembly").add(rect(c[0], c[2], .64, .64), 1.0)
+    unit("crane_console", "assembly").add(rect(c[0], c[2], 1.2, 1.2), 1.3)
     for side, e in W["elevators"].items():
         o = e["origin"]
         unit(side + "_lift", "assembly").add(rect(o[0], o[2], e["shaft_size"][0] + .6, e["shaft_size"][1] + .3), 20.0)
