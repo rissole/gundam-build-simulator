@@ -203,7 +203,9 @@ func access(check_approach: bool = true) -> String:
 	if not policy_error.is_empty():return policy_error
 	var body: Node3D = game.assembly_node(owner)
 	if not game._visible(game.target.point,receiving_bodies(owner,game.target.sid),service_access(owner,game.target.sid),sight_depth(owner,game.target.sid)):
-		return game.targeting.turn_request(owner) if game.targeting.turn_would_expose(game.target.point,owner) else game.targeting.sight_refusal(game.target.point,receiving_bodies(owner,game.target.sid),service_access(owner,game.target.sid),sight_depth(owner,game.target.sid))
+		if game.targeting.turn_would_expose(game.target.point,owner):return game.targeting.turn_request(owner)
+		if game.targeting.tilt_would_expose(game.target.point,owner,sight_depth(owner,game.target.sid)):return "Tilt the stand"
+		return game.targeting.sight_refusal(game.target.point,receiving_bodies(owner,game.target.sid),service_access(owner,game.target.sid),sight_depth(owner,game.target.sid))
 	if check_approach and is_instance_valid(held_body):return game._carry_placement_error(slot_pose(game.target.owner,game.target.sid),held_body,body)
 	return ""
 
