@@ -54,22 +54,22 @@ def slant(a, u, v, r, m=14): p, q = IGN(a, u), IGN(a, v); return rod(p, [d-c for
 
 pages = {
 "throttle": [
-    Page("t1", "Throttle rod", "tilt, then drop through", "head up", "Drop the throttle rod through the bulkhead first.", "The rod slides down through two bronze bushes until its yoke lies on top. Lift it, let go: it glides."),
+    Page("t1", "Throttle rod", "tilt, then drop through", "head up", "Fit the yoke on the throttle rod first.", "The rod slides down through two bronze bushes until its yoke lies on top. Lift it, let go: it glides."),
     Page("t2", "Crank stands", "torque wrench", "head up", "Bolt down both crank stands first.", "Two bridges stand over the yoke's arms, half a bearing seat in each."),
     Page("t3", "Crankshaft", "lay in", "head up", "Lay the crankshaft in its stands first.", "The connecting rod is pinned in the rod's fork; the crank, with a bearing on each end, drops into three open seats at once."),
     Page("t4", "Bearing caps", "caps and screws", "head up", "Screw down the bearing caps first.", "Three caps close over the crank, like in a car engine. A yellow knob goes on its end."),
-    Page("t5", "Turn the crank", "turn by hand", "head up", "Turn the crank once round by hand first.", "Round goes in, up and down comes out: the yoke rises and falls 24 mm.", kind="test", extra=14),
+    Page("t5", "Turn the crank", "turn by hand", "head up", "Turn the crank open and shut by hand first.", "Round goes in, up and down comes out: the yoke rises and falls 23 mm between two stops.", kind="test", extra=14),
     Page("t6", "Metering valves", "long screws", "head up", "Screw down both metering valves first.", "Two valve blocks stand in front of the yoke's ends: one for fuel, one for oxidiser."),
     Page("t7", "Needles", "screw down until they touch", "head up", "Screw both needles into the yoke first.", "Each needle drops through its valve into the yoke. Turn it down until it seats: now crank, rod and both needles move as one.", extra=12)],
 "engine": [
-    Page("e1", "Rod guide", "press in", "bell up", "Press both bushes into the rod guide first.", "A round casting hangs on the bench. The guide stands in its middle; two bronze bushes go down inside."),
+    Page("e1", "Rod guide", "press in", "bell up", "Bolt the rod guide down first.", "A round casting hangs on the bench. The guide stands in its middle; two bronze bushes go down inside."),
     Page("e2", "Injector ring", "bolts in a star", "bell up", "Bolt the injector ring down first.", "Three seals, a heavy ring with two hidden channels behind it, and the copper inner wall: one circle of bolts holds the lot."),
     Page("e3", "Injectors", "thread by hand", "bell up", "Screw in all the injectors first.", "Eighteen bronze nozzles in a circle: the ring of fire."),
     Page("e4", "Spring and plug", "squeeze with the nut", "bell up", "Tighten the plug's big nut first.", "The plug stands on a spring as thick as a thumb. The nut pulls it down, hard.", waits=["t7"], extra=8),
     Page("e5", "Plug face", "big bolts", "bell up", "Bolt the plug's face on first.", "The shield that faces the fire: eight big bolts and a cap that snaps over the nut."),
-    Page("e6", "Carbon lining", "stand in, hoop round", "bell up", "Stand all the carbon bricks in the injector ring first.", "Twelve black bricks close into a kiln; a spring hoop snaps round them and the throat ring lies on top."),
+    Page("e6", "Carbon lining", "stand in, hoop round", "bell up", "Lay the throat ring on the carbon bricks first.", "Twelve black bricks close into a kiln; a spring hoop snaps round them and the throat ring lies on top."),
     Page("e7", "Chamber", "lower, then mallet", "bell up", "Lower the chamber over the bricks and drive its pins in first.", "The heavy casing comes down over everything. Twelve pins lock it all round."),
-    Page("e8", "Open and shut", "turn and let go", "bell up", "Turn the crank until the throat opens first.", "Look down the engine while you turn: the plug sinks and a black ring opens round it. Let go halfway and the spring snaps it shut.", kind="test", extra=20),
+    Page("e8", "Open and shut", "turn and let go", "bell up", "Turn the crank until the throat opens first.", "From the side, turn the knob: the plug sinks and a black ring opens round it. Let go and the spring snaps it shut.", kind="test", extra=20),
     Page("e9", "Retaining ring", "slide on", "bell up", "Slide the retaining ring onto the chamber first.", "The ring that will hold the engine in the leg goes on now: the bell is wider than its hole."),
     Page("e10", "Bell on", "carry, lower and clamp", "bell up", "Clamp the bell to the chamber first.", "The bell comes over from its own bench and drops into its socket on a copper ring. Two clamp halves pull the joint together.", waits=["e9", "b3"], extra=20),
     Page("e11", "Belt", "tilt, then push", "head up", "Push the belt over the twelve pins first.", "One steel belt slides over the pins until it clicks. None of them can come out again."),
@@ -82,31 +82,39 @@ pages = {
     Page("b2", "Bell shells", "close from both sides", "bench", "Close both bell shells round the liner first.", "Two dark halves close over it like a mould, seams front and back."),
     Page("b3", "Collar bands", "bolts across", "bench", "Bolt both collar bands round the bell first.", "Two steel bands squeeze the halves shut, their joints across the seams.")]}
 
+PIN, OPEN = (18, -248), 150                                     # the dowel in each crank stand (x, w); the crank's turn from shut to full throttle, short of its dead centre so the spring can always shut it
+def track():
+    """The curved slot in the knob's back that runs over the dowel: shut at one end, full throttle at the other."""
+    out = []
+    for i in range(26):
+        a = math.radians(-OPEN*i/25); x, z = PIN[0], PIN[1]-SHAFT; out.append(Yr(x*math.cos(a)+z*math.sin(a), SHAFT-x*math.sin(a)+z*math.cos(a), 41.9, 47.5, 3.2, 12))
+    return out
 # --- the throttle works ----------------------------------------------------------------------------------------------------
 stand = [B(-58, 58, 19, 37, SHAFT, -238)]+[g for s in (1, -1) for g in (B(*sorted((40*s, 58*s)), 19, 37, -238, -181), B(*sorted((40*s, 84*s)), 16, 40, -181, DECK))]
 valve = [B(5, 59, 66, 150, -294, -232), B(5, 59, 122, 150, -232, DECK)]
 throttle = [
-    Piece("LG-607", "Throttle rod", "t1", [T(-193, -185, 22.3), T(-185, 72, 24), T(72, 116, 18), B(-13, 13, -18, -8.5, -217, -193), B(-13, 13, 8.5, 18, -217, -193)], "Carries the crank's push to the plug at the other end", "Slides in two bushes; pinned to the connecting rod", "Rests by its yoke on the bulkhead",
-          cut=[B(-30, 30, -8.5, 8.5, -230, -190), Yr(0, -207, -20, 20, 6)], way=ways((0, 0, -340)), carry="two-hand", mat="steel", made="hardened steel"),
+    Piece("LG-607", "Throttle rod", "t1", [T(-198, -185, 22.3), T(-185, 72, 24), T(72, 116, 18), B(-13, 13, -18, -8.5, -217, -198), B(-13, 13, 8.5, 18, -217, -198)], "Carries the crank's push to the plug at the other end", "Slides in two bushes; pinned to the connecting rod", "Rests by its yoke on the bulkhead",
+          cut=[B(-30, 30, -8.5, 8.5, -230, -190), Yr(0, -207, -20, 20, 6), T(-194.8, -192.9, 24, 20.6)], way=ways((0, 0, -340)), carry="two-hand", mat="steel", made="hardened steel"),
     Piece("LG-608", "Yoke", "t1", [T(-193, -185, 34, 22.5), bar(P(6, 28, -189), P(VX, VY, -189), .022, .008), bar(P(-6, 28, -189), P(-VX, VY, -189), .022, .008), V(VX, VY, -193, -185, 14), V(-VX, VY, -193, -185, 14)], "Joins both needles to the rod, so all three move together", "A spring ring on the rod",
           "Rests on the rod's shoulder", cut=[V(VX, VY, -200, -180, 5), V(-VX, VY, -200, -180, 5), T(-200, -180, 22.5)], way=ways((0, 0, -120)), mat="steel", made="forged steel"),
-    Piece("R-44", "Spring ring Ø44", "t1", [T(-194.6, -193, 25.5, 22.4)], "Keeps the yoke on its shoulder", "Snaps into the rod's groove", "Its own spring", way=ways((0, 0, -120)), mat="steel", made="spring steel", carry="pocket"),
-    Piece("LG-609", "Crank stand", "t2", stand, "Holds one end of the crankshaft", "Two bolts to the bulkhead", "Stands on its two feet on the bulkhead", cut=[Yr(0, SHAFT, 18, 38, 17), Yr(0, SHAFT, 25, 38, 21)]+[V(70*s, 28, -190, -170, 5.3) for s in (1, -1)]+[V(32*s, 28, -270, -248, 4) for s in (1, -1)]+[Yr(48*s, -252, 21, 38, 4) for s in (1, -1)],
+    Piece("R-44", "Spring ring Ø44", "t1", [T(-194.6, -193, 25.5, 20.8)], "Keeps the yoke on its shoulder", "Snaps into the rod's groove", "Its own spring", way=ways((0, 0, -120)), mat="steel", made="spring steel", carry="pocket"),
+    Piece("LG-609", "Crank stand", "t2", stand, "Holds one end of the crankshaft", "Two bolts to the bulkhead", "Stands on its two feet on the bulkhead", cut=[Yr(0, SHAFT, 18, 38, 17), Yr(0, SHAFT, 25, 38, 21)]+[V(70*s, 28, -190, -170, 5.3) for s in (1, -1)]+[V(32*s, 28, -270, -248, 4) for s in (1, -1)]+[Yr(48*s, -252, 21, 38, 4) for s in (1, -1)]+[Yr(*PIN, 28.4, 38, 3)],
           around=around(2), way=ways((0, 0, -180)), carry="hand", mat="frame", made="cast titanium"),
     Piece("W-10@stand", "Washer M10", "t2", wash(70, 28, -181, 10, 2, 10), "Spreads the bolt's pull", "Under its bolt", "Lies on the foot", around=around(2), at=(O, P(-140, 0, 0)), way=ways((0, 0, -150)), mat="steel", carry="pocket"),
     Piece("H-10030@stand", "Bolt M10×30", "t2", screw(70, 28, -183, 10, 30), "Holds the stand", "Threads in the bulkhead", "Its thread", around=around(2), at=(O, P(-140, 0, 0)), way=ways((0, 0, -150)), mat="yellow", carry="pocket", tool="torque wrench"),
+    Piece("D-06018", "Dowel 6×18", "t2", [Yr(*PIN, 28.5, 46.5, 3, 12)], "One is the crank's stop, shut and at full throttle; the other sets the motor true", "Driven into the stand", "Tight in its hole", around=around(2), way=ways((0, 40, 0)), mat="brass", made="hardened steel", carry="pocket", tool="mallet"),
     Piece("LG-610", "Connecting rod", "t3", [B(-25, 25, -8, 8, SHAFT+THROW, -236), B(-7, 7, -8, 8, -238, -207), Yr(0, -207, -8, 8, 11)], "Turns the crank's circle into the rod's up and down", "Pinned in the fork, capped round the crank", "Its pin", cut=[Yr(0, SHAFT+THROW, -9, 9, 9), Yr(0, -207, -9, 9, 6)]+[V(18*s, 0, -256, -234, 4) for s in (1, -1)],
           way=ways((0, 0, -120)), mat="steel", made="forged steel"),
     Piece("LG-611", "Connecting rod pin", "t3", [Yr(0, -207, -21, 21, 6)], "The hinge between fork and connecting rod", "A spring ring at each end", "Tight in the fork", way=ways((0, 90, 0)), mat="steel", made="hardened steel", carry="pocket"),
     Piece("R-12", "Spring ring Ø12", "t3", [Yr(0, -207, 18.1, 19.4, 9.5, r0=5.9)], "Keeps the pin in", "Snaps into the pin's groove", "Its own spring", around=around(2), way=ways((0, 60, 0)), mat="steel", made="spring steel", carry="pocket"),
-    Piece("LG-612", "Crankshaft", "t3", [Yr(0, SHAFT, 17, 56, 10), Yr(0, SHAFT, -62, -17, 10), Yr(0, SHAFT, 9, 17, 22), Yr(0, SHAFT, -17, -9, 22), Yr(0, SHAFT+THROW, -9, 9, 9)], "Pushes and pulls the throttle rod: half a turn opens the engine, half a turn shuts it", "Two bearings under caps", "Lies in both stands and in the connecting rod",
+    Piece("LG-612", "Crankshaft", "t3", [Yr(0, SHAFT, 17, 56, 10), Yr(0, SHAFT, -62, -17, 10), Yr(0, SHAFT, 9, 17, 22), Yr(0, SHAFT, -17, -9, 22), Yr(0, SHAFT+THROW, -9, 9, 9)], "Pushes and pulls the throttle rod: five twelfths of a turn opens the engine, back again shuts it", "Two bearings under caps", "Lies in both stands and in the connecting rod",
           cut=[B(-12, 12, -63, -40, SHAFT-12, SHAFT-8), Yr(0, SHAFT, 26, 57, 4)], way=ways((0, 0, -120)), mat="steel", made="forged steel"),
     Piece("B-20042", "Bearing 20×42", "t3", [Yr(0, SHAFT, 25, 37, 21, r0=10, m=28)], "Lets the crank turn under the engine's full push", "Pressed on the crank before that goes in, clamped by a cap", "Tight on the shaft", around=around(2), way=ways((0, 60, 0)), mat="steel", made="bearing steel", ready="Sealed ball bearing, 42 mm", carry="pocket"),
     Piece("LG-613", "Bearing cap", "t4", [B(-24, 24, 19, 37, -293, SHAFT), B(-42, 42, 19, 37, -280, SHAFT)], "Shuts the bearing's seat", "Two screws to the stand", "Sits on the stand", cut=[Yr(0, SHAFT, 18, 38, 17), Yr(0, SHAFT, 25, 38, 21)]+[V(32*s, 28, -290, -260, 4.2) for s in (1, -1)], around=around(2), way=ways((0, 0, -90)), mat="frame", made="cast titanium", carry="pocket"),
     Piece("LG-614", "Connecting rod cap", "t4", [B(-13, 13, -8, 8, -273, SHAFT+THROW), B(-25, 25, -8, 8, -262, SHAFT+THROW)], "Closes the connecting rod round the crank", "Two screws", "Sits on the crank's pin", cut=[Yr(0, SHAFT+THROW, -9, 9, 9)]+[V(18*s, 0, -270, -250, 4.2) for s in (1, -1)], way=ways((0, 0, -90)), mat="steel", made="forged steel", carry="pocket"),
     Piece("H-08030@cap", "Screw M8×30", "t4", screw(32, 28, -280, 8, 30), "Holds the bearing cap", "Threads in the stand", "Its thread", around=around(2), at=(O, P(-64, 0, 0)), way=ways((0, 0, -90)), mat="yellow", carry="pocket", tool="torque wrench"),
     Piece("H-08025@rod", "Screw M8×25", "t4", screw(18, 0, -262, 8, 25), "Holds the connecting rod's cap", "Threads in the connecting rod", "Its thread", around=around(2), way=ways((0, 0, -90)), mat="yellow", carry="pocket", tool="torque wrench"),
-    Piece("LG-615", "Hand knob", "t4", [Yr(0, SHAFT, 42, 56, 24, r0=10, m=16)], "Turns the crank by hand when there is no power", "One screw in the shaft's end", "Slides on the shaft's end", way=ways((0, 5, 0)), mat="yellow", made="aluminium", carry="pocket"),
+    Piece("LG-615", "Hand knob", "t4", [Yr(0, SHAFT, 42, 56, 30, r0=10, m=20)], "Turns the crank by hand; a slot in its back runs over the stop", "One screw in the shaft's end", "Slides on the shaft's end", cut=track(), way=ways((0, 5, 0)), mat="yellow", made="aluminium", carry="pocket"),
     Piece("H-08025@knob", "Screw M8×25", "t4", [Yr(0, SHAFT, 31, 56, 4, 10), Yr(0, SHAFT, 56, 64, 6, 12)], "Holds the hand knob", "Threads in the crankshaft", "Its thread", way=ways((0, 60, 0)), mat="steel", carry="pocket", tool="torque wrench"),
     Piece("OR-024", "Round seal Ø24", "t6", [V(VX, 136, -175, -171, 12, 20, 9)], "Keeps the feed tight under the valve", "Squeezed under the valve", "Lies in its groove", at=(O, P(-2*VX, 0, 0)), way=ways((0, 0, -150)), mat="rubber", made="rubber", carry="pocket"),
     Piece("LG-617", "Needle sleeve", "t6", [V(VX, VY, -240, -232, 8, 20, 5.05)], "The needle slides in it and nothing leaks past", "Pressed into the valve's underside", "Tight in its bore", at=(O, P(-2*VX, 0, 0)), way=ways((0, 0, -150)), mat="rubber", made="carbon plastic", carry="pocket"),
@@ -120,10 +128,11 @@ throttle = [
 # --- the engine's own pieces ------------------------------------------------------------------------------------------------
 def feed(x, r): a = math.degrees(math.atan2(136, x)); q = math.hypot(x, 136); s, e = P(x, 136, -174), at(r, a, -116); return rod(s, [b-c for b, c in zip(e, s)], math.dist(s, e), .006)
 coil = [(66*math.cos(math.pi*i/6)/1000, 66*math.sin(math.pi*i/6)/1000, (-91+166*i/66)/1000) for i in range(67)]
+RINGS = (23.8, 32.2), (37.8, 46.2)                             # the plug's two ring grooves: inside the copper wall shut and open
 skirt = [T(20, 82, 190, 182), T(82, 101, 190, 18), T(64, 82, 44, 18)]
 def lead(*p): return pipe([P(*q) for q in p], .004, m=8)
 ig = lambda a, z: tuple(1000*c for c in IGN(a, z)); arc = lambda z, *a: [tuple(1000*c for c in at(181, b, z)) for b in a]      # leads run between the posts and the cover
-LOOM = lead((-110, -66, -243.1), (-110, -66, -256), (-60, -100, -266), (-30.1, -100, -266))+lead((-134, -11.9, -200), (-134, 40, -200), ig(150, -200), ig(150, -192.2))+lead((-135, -72.1, -205), *arc(-205, 218, 233, 248, 263, 278, 293, 308, 322), ig(330, -200), ig(330, -192.2))+lead((-100, -11.9, -222), (-96, 60, -222), (-112, 125, -222), *arc(-222, 125, 112, 101), (-14, 167, -205), (-9.1, 167, -205))
+LOOM = lead((-110, -66, -243.1), (-110, -66, -256), (-60, -100, -266), (-30.1, -100, -266))+lead((-134, -11.9, -200), (-134, 40, -200), ig(150, -200), ig(150, -187.2))+lead((-135, -72.1, -205), *arc(-205, 218, 233, 248, 263, 278, 293, 308, 322), ig(330, -200), ig(330, -187.2))+lead((-100, -11.9, -222), (-96, 60, -222), (-112, 125, -222), *arc(-222, 125, 112, 101), (-14, 167, -205), (-9.1, 167, -205))
 engine = [
     Piece("LG-601", "Bulkhead", "e1", [T(DECK, -165, 187.5, 30), *rev(OUT_BULK[:5], 30), *rev(OUT_BULK[4:], 297.7), T(-112, -110, 298, 30), B(-110, 110, 185, 214.9, -165, -150)], "The engine's backbone: crank and valves stand on one side of it, the fire burns on the other", "Hangs on the bench's long hold; everything else is fixed to it", "The bench's long hold",
           cut=[T(-110, -41, 297.7), T(-122, -109, 44.2), T(-126, -109, 230, 210), T(-126, -109, 262, 240), T(-112.5, -109, 207.6, 203.9), T(-112.5, -109, 237, 233), T(-112.5, -109, 270, 266), T(-171, -167, 189, 184.5), feed(VX, 220), feed(-VX, 251)]
@@ -135,14 +144,14 @@ engine = [
     Piece("H-10025@guide", "Bolt M10×25", "e1", screw(*[1000*c for c in at(83, 30, 0)[:2]], -98, 10, 25, -1), "Holds the rod guide", "Threads in the bulkhead", "Its thread", around=around(6), way=ways((0, 0, 200)), mat="yellow", carry="pocket", tool="torque wrench"),
     *[Piece(pn, name, "e2", [T(-112.5, -109.8, r+1.6, r-1.6, m=56)], "Keeps the two feeds apart and inside", "Squeezed under the injector ring", "Lies in its groove in the bulkhead", way=ways((0, 0, 200)), mat="rubber", made="rubber", carry="pocket") for pn, name, r in (("OR-412", "Round seal Ø412", 205.75), ("OR-470", "Round seal Ø470", 235), ("OR-536", "Round seal Ø536", 268))],
     Piece("LG-604", "Injector ring", "e2", [T(-110, -84, 284, 174, m=60), T(-84, -76, 284, 281, m=60), T(-84, -79, 255.5, 251, m=60)], "Leads fuel and oxidiser from its two channels to every injector", "Twelve bolts to the bulkhead", "Rests on the bulkhead", cut=[V(*[1000*c for c in q[:2]], -102, -83, 10) for q in ring(18, 235)]+[V(*[1000*c for c in q[:2]], -111, -83, 5.3) for q in ring(12, 186, 15)]
-          +[slant(a, -120, -74, .0052) for a in (150, 330)], way=ways((0, 0, 250)), carry="two-hand", mat="steel", made="stainless steel"),
-    Piece("LG-605", "Inner wall", "e2", [T(-84, -78, 197, 176, m=60), T(-84, 50, 204, 197, m=60)], "The inside wall of the ring of fire; the plug slides in it like a piston", "The same twelve bolts", "Rests on the injector ring", cut=[V(*[1000*c for c in q[:2]], -85, -77, 5.3) for q in ring(12, 186, 15)], way=ways((0, 0, 250)), carry="two-hand", mat="copper", made="copper"),
+          +[slant(a, -120, -74, .0052) for a in (150, 330)]+[g for i in range(18) for u, v in ((222, 232), (249, 238)) for g in [rod(at(u, 20*i, -111), [q-p for p, q in zip(at(u, 20*i, -111), at(v, 20*i, -99))], math.dist(at(u, 20*i, -111), at(v, 20*i, -99)), .0025, m=8)]], way=ways((0, 0, 250)), carry="two-hand", mat="steel", made="stainless steel"),
+    Piece("LG-605", "Inner wall", "e2", [T(-84, -78, 197, 176, m=60), T(-84, 56, 204, 197, m=60)], "The inside wall of the ring of fire; the plug slides in it like a piston", "The same twelve bolts", "Rests on the injector ring", cut=[V(*[1000*c for c in q[:2]], -85, -77, 5.3) for q in ring(12, 186, 15)], way=ways((0, 0, 250)), carry="two-hand", mat="copper", made="copper"),
     Piece("H-10050", "Bolt M10×50", "e2", screw(*[1000*c for c in at(186, 15, 0)[:2]], -78, 10, 50, -1), "Holds inner wall and injector ring together", "Threads in the bulkhead", "Its thread", around=around(12), way=ways((0, 0, 250)), mat="yellow", carry="pocket", tool="torque wrench"),
     Piece("LG-606", "Injector", "e3", [V(235, 0, -100, -84, 10), rod(P(235, 0, -84), UP, .009, .0145, m=6), rod(P(235, 0, -75), UP, .009, .010, r2=.007, r0=.004)], "Spins fuel and oxidiser together into a spray that burns at once", "Threads into the injector ring", "Its thread", around=around(18), way=ways((0, 0, 200)), mat="brass", made="bronze", carry="pocket"),
-    Piece("LG-620", "Plug spring", "e4", [rod(a, [q-p for p, q in zip(a, b)], math.dist(a, b), .007, m=8) for a, b in zip(coil, coil[1:])], "Shuts the engine by itself when the power goes", "Squeezed between guide and plug", "Stands on the rod guide's flange", way=ways((0, 0, 250)), mat="yellow", made="spring steel"),
+    Piece("LG-620", "Plug spring", "e4", [rod(a, [q-p for p, q in zip(a, b)], math.dist(a, b), .007, m=8) for a, b in zip(coil, coil[1:])], "Shuts the engine by itself when the power goes", "Squeezed between guide and plug: 200 mm long when free, 180 shut, 157 open", "Stands on the rod guide's flange", way=ways((0, 0, 250)), mat="yellow", made="spring steel"),
+    Piece("LG-622", "Plug ring", "e4", [T(24, 32, 196.7, 186.7, m=56)], "Seals the plug in the copper wall, like a piston ring", "Sprung over the plug into its groove before the plug goes in", "Its own spring", at=(O, P(0, 0, 14)), way=ways((0, 0, 250)), mat="rubber", made="carbon plastic"),
     Piece("LG-621", "Plug", "e4", skirt+[V(*[1000*c for c in q[:2]], 62, 82, 19, 18) for q in ring(8, 99)], "Opens and shuts the throat: up it seals the engine, down it lets the fire out", "One big nut on the throttle rod", "Stands on the spring",
-          cut=[T(63, 72, 24.2), T(88, 102, 33), T(29.8, 38.2, 191, 186.5), T(47.8, 56.2, 191, 186.5)]+[V(*[1000*c for c in q[:2]], 57, 102, 12) for q in ring(8, 99)], way=ways((0, 0, 250)), carry="two-hand", mat="dark", made="titanium"),
-    Piece("LG-622", "Plug ring", "e4", [T(30, 38, 196.7, 186.7, m=56)], "Seals the plug in the copper wall, like a piston ring", "Springs into its groove round the plug", "Its own spring", at=(O, P(0, 0, 18)), way=ways((0, 0, 250)), mat="rubber", made="carbon plastic"),
+          cut=[T(63, 72, 24.2), T(88, 102, 33), T(*RINGS[0], 191, 186.5), T(*RINGS[1], 191, 186.5)]+[V(*[1000*c for c in q[:2]], 57, 102, 12) for q in ring(8, 99)], way=ways((0, 0, 250)), carry="two-hand", mat="dark", made="titanium"),
     Piece("N-36", "Nut M36", "e4", [T(88, 117, 31, 18.1, m=6)], "Pulls the plug down onto the rod and squeezes the spring", "Thread on the throttle rod", "Its thread", way=ways((0, 0, 150)), mat="yellow", carry="pocket", tool="torque wrench"),
     Piece("LG-623", "Plug face", "e5", [T(101, 119, 190, 40.2, 172, 60), *[rod(P(0, 0, z0), UP, (z1-z0)/1000, r/1000, .150, r1/1000, 60) for z0, z1, r, r1 in ((119, 126, 172, 172), (126, 129, 172, 169))]], "The shield the fire hits; its sloping edge is the shut-off", "Eight big bolts to the plug", "Rests on the plug",
           cut=[V(*[1000*c for c in q[:2]], 100, 120, 12.2) for q in ring(8, 99)]+[V(*[1000*c for c in q[:2]], 108, 120, 18.2) for q in ring(8, 99)], way=ways((0, 0, 250)), carry="two-hand", mat="dark", made="nickel alloy steel"),
@@ -154,7 +163,7 @@ engine = [
           cut=[rod(P(0, 0, 61.9), UP, .0261, .2621, r2=.215, m=60), rod(P(0, 0, 88), UP, .015, .215, r2=.1886, m=60), rod(P(0, 0, 103), UP, .0151, .1886, r2=.192, m=60)], way=ways((0, 0, 200)), carry="two-hand", mat="dark", made="carbon composite"),
     Piece("OR-590", "Round seal Ø590", "e7", [T(-98, -94, 298, 294, m=60)], "Seals the casing", "Squeezed between chamber and bulkhead", "Rides in the chamber's groove", way=ways((0, 0, 350)), mat="rubber", made="rubber"),
     Piece("LG-628", "Chamber", "e7", [T(-106, -42, 297.5, 285, m=60), *rev(OUT_BODY[:9], 286, 60), *rev([(96, 300), (96.5, 300)]+OUT_BODY[10:15], 198, 60), *rev([(118, 262), (127.5, 262)], 198, 60), T(127.5, 139.5, 290, 206, m=60)], "The casing that holds the fire in and hands the engine's push to the leg", "Twelve pins to the bulkhead", "Rests on the throat ring",
-          cut=[T(-107, -41.9, 285), T(-40, -37, 313, 309.9), T(-42, 96, 286), T(120, 140, 206), T(-98.2, -93.8, 299, 294)]+[rod(at(320, 15+30*i, -54), tuple(-c for c in at(1000, 15+30*i, 0)), .04, .006, m=12) for i in range(12)], way=ways((0, 0, 350)), carry="two-hand", mat="frame", made="cast titanium"),
+          cut=[T(-107, -41.9, 285), T(-40.2, -36.8, 313, 308.5), T(-42, 96, 286), T(120, 140, 206), T(-98.2, -93.8, 299, 294)]+[rod(at(320, 15+30*i, -54), tuple(-c for c in at(1000, 15+30*i, 0)), .04, .006, m=12) for i in range(12)], way=ways((0, 0, 350)), carry="two-hand", mat="frame", made="cast titanium"),
     Piece("D-12025", "Dowel 12×25", "e7", [rod(at(311.8, 15, -54), tuple(-c for c in at(1000, 15, 0)), .025, .006, m=12)], "Locks the chamber to the bulkhead", "Driven in from outside, flush", "Tight in its hole", around=around(12), way=[at(80, 15, 0)], mat="brass", made="hardened steel", carry="pocket", tool="mallet"),
     Piece("LG-441", "Engine retaining ring", "e9", [T(50, 81.2, 430, 355.8, m=60), T(81.2, 97, 411, 355.8, m=60), T(98, 112, 411, 311, m=60)]+[V(*[1000*c for c in q[:2]], 97, 115, 26) for q in ring(6, 385, 30)], "Holds the engine in the leg's cradle", "Six big bolts, once the engine is in the leg", "Rests on the chamber's flange", cut=[V(*[1000*c for c in q[:2]], 49, 116, 13) for q in ring(6, 385, 30)], way=ways((0, 0, 400)), carry="two-hand", mat="frame"),
     Piece("LG-645", "Joint ring", "e10", [T(120, 126, 205.5, 198.5, m=60)], "Crushes a little and seals the bell's joint", "Squeezed under the bell", "Lies in the chamber's socket", way=ways((0, 0, 200)), mat="copper", made="copper"),
@@ -162,12 +171,12 @@ engine = [
           cut=[B(-400, 400, -400, 6, 110, 170), rod(P(350, 0, 140), (0, 1, 0), .03, .007), rod(P(-350, 0, 140), (0, 1, 0), .03, .00625)], around=around(2), way=ways((0, 300, 0)), mat="steel"),
     Piece("W-12@clamp", "Washer M12", "e10", [Yr(350, 140, 20, 22.5, 12, 16, 6.2)], "Spreads the bolt's pull", "Under its bolt", "Lies on the clamp's ear", around=around(2), way=ways((0, 150, 0)), mat="steel", carry="pocket"),
     Piece("H-12040@clamp", "Bolt M12×40", "e10", [Yr(350, 140, -17.5, 22.5, 6, 10), Yr(350, 140, 22.5, 30, 10, 6)], "Draws the halves together", "Threads in the other half", "Its thread", around=around(2), way=ways((0, 150, 0)), mat="yellow", carry="pocket", tool="torque wrench"),
-    Piece("LG-631", "Belt wire", "e11", [T(-39.8, -37.2, 313.4, 310.2, m=60)], "Catches the belt", "Springs into the chamber's groove", "Its own spring", way=ways((0, 0, -350)), mat="yellow", made="spring steel"),
+    Piece("LG-631", "Belt wire", "e11", [T(-40, -37, 313.3, 310.3, m=60)], "Catches the belt", "Springs into the chamber's groove", "Its own spring", way=ways((0, 0, -350)), mat="yellow", made="spring steel"),
     Piece("LG-629", "Belt", "e11", [T(-65, -35, 318, 312.2, m=60)], cut=[T(-41, -36, 314, 312)], job="Covers the twelve pins so none can come out", joint="Snaps over a spring wire in the chamber", holds="Hugs the chamber", way=ways((0, 0, -350)), mat="steel", made="steel"),
-    Piece("LG-630", "Throttle motor", "e12", [B(-52, 52, -47, -37, -268, -238), Yr(0, SHAFT, -140, -47, 30, 24, 10), Yr(0, SHAFT, -140, -66, 30, 24)], "Turns the crank when the pilot asks for more or less push", "Two screws to the crank stand, a flat on the crank", "Slides on the crank's end", cut=[Yr(0, SHAFT, -66, -36, 10)]+[Yr(48*s, -252, -48, -36, 4.2) for s in (1, -1)], way=ways((0, -40, 0)), mat="green", made="steel and copper",
+    Piece("LG-630", "Throttle motor", "e12", [B(-52, 52, -47, -37, -268, -238), Yr(0, SHAFT, -140, -47, 30, 24, 10), Yr(0, SHAFT, -140, -66, 30, 24)], "Turns the crank when the pilot asks for more or less push", "Two screws to the crank stand, a flat on the crank", "Slides on the crank's end", cut=[Yr(0, SHAFT, -66, -36, 10), Yr(-PIN[0], PIN[1], -48, -36, 3.2)]+[Yr(48*s, -252, -48, -36, 4.2) for s in (1, -1)], way=ways((0, -40, 0)), mat="green", made="steel and copper",
           ready="Sealed gear motor, 104 mm"),
     Piece("H-08025@motor", "Screw M8×25", "e12", [Yr(48, -252, -47, -22, 4, 10), Yr(48, -252, -55, -47, 6, 12)], "Holds the motor", "Threads in the crank stand", "Its thread", at=(O, P(-96, 0, 0)), way=ways((0, -60, 0)), mat="yellow", carry="pocket", tool="torque wrench"),
-    Piece("LG-632", "Igniter", "e13", [slant(150, a, b, r, m) for a, b, r, m in ((-192, -181.5, .013, 6), (-181.5, -132, .0079, 14), (-132, -80, .005, 12))], "Lights the ring of fire", "Threads into the bulkhead on a slant", "Its thread", around=around(2), way=[tuple(q-p for p, q in zip(IGN(150, -80), IGN(150, -200)))], mat="ivory", made="ceramic", ready="Sealed ceramic igniter, 122 mm", carry="pocket"),
+    Piece("LG-632", "Igniter", "e13", [slant(150, a, b, r, m) for a, b, r, m in ((-187, -181.5, .013, 6), (-181.5, -132, .0079, 14), (-132, -82, .005, 12))], "Lights the ring of fire", "Threads into the bulkhead on a slant", "Its thread", around=around(2), way=[tuple(q-p for p, q in zip(IGN(150, -80), IGN(150, -200)))], mat="ivory", made="ceramic", ready="Sealed ceramic igniter, 125 mm", carry="pocket"),
     Piece("LG-633", "Igniter box", "e13", [B(-140, -92, -72, -12, -243, DECK), B(-128, -104, -88, 4, -179, DECK)], "Makes the spark and drives the motor", "Two screws to the bulkhead", "Stands on the bulkhead", cut=[V(-116, y, -180, -172, 3.2) for y in (-80, -4)], way=ways((0, 0, -120)), mat="green", made="plastic", ready="Sealed electronics, 92 mm", carry="pocket"),
     Piece("H-06016@box", "Screw M6×16", "e13", screw(-116, -80, -179, 6, 16), "Holds the igniter box", "Threads in the bulkhead", "Its thread", at=(O, P(0, 76, 0)), way=ways((0, 0, -120)), mat="yellow", carry="pocket", tool="torque wrench"),
     Piece("LG-634", "Contact post", "e13", [B(-9, 9, 153, 181, -214, DECK)], "Brings power in from the valve block", "One screw from its top", "Stands on the bulkhead", cut=[V(0, 159, -215, -170, 3.2), Yr(0, -205, 170, 182, 4.2)], way=ways((0, 0, -120)), mat="ivory", made="plastic", ready="Sealed connector, 41 mm", carry="pocket"),
@@ -180,7 +189,8 @@ engine = [
           cut=[T(-306, -164, 188, m=56)]+[g for i in range(6) for g in (V(159*cs(60*i)[0], 159*cs(60*i)[1], -330, -299, 8.3), V(159*cs(60*i)[0], 159*cs(60*i)[1], -330, -310, 12.3))]+[g for s in (1, -1) for g in (Yr(32*s, -260, 150, 216, 13.3), Yr(32*s, -260, 207, 216, 17.3))]+[Yr(0, -205, 150, 216, 9.2)]+[Yr(x, z, 174.9, 216, 6) for x in (88, -88) for z in (-285, -185)], way=ways((0, 0, -330)), carry="two-hand", mat="frame", made="cast titanium"),
     Piece("H-16040", "Bolt M16×40", "e14", screw(159, 0, -310, 16, 40), "Holds the head cover", "Threads in its post", "Its thread", around=around(6), way=ways((0, 0, -150)), mat="steel", carry="pocket", tool="torque wrench"),
     Piece("OR-026", "Round seal Ø26", "e15", [Yr(32, -260, 138, 141, 13.2, 20, 11.1)], "Seals the feed pipe in its valve", "Squeezed in the valve's mouth", "Rides on the feed pipe", at=(O, P(-64, 0, 0)), way=ways((0, 200, 0)), mat="rubber", made="rubber", carry="pocket"),
-    Piece("LG-640", "Feed pipe", "e15", [Yr(32, -260, 133, 207, 13, 20, 9), Yr(32, -260, 207, 214.9, 17, 20, 9)], "Brings fuel or oxidiser through the cover to its valve", "Trapped under the valve block", "Tight in its seal", cut=[Yr(32, -260, 137.8, 141.2, 14, 20, 11)], at=(O, P(-64, 0, 0)), way=ways((0, 200, 0)), mat="copper", made="stainless steel", carry="pocket"),
+    Piece("LG-640", "Feed pipe", "e15", [Yr(32, -260, 133, 207, 13, 20, 9), Yr(32, -260, 207, 214.9, 17, 20, 9)], "Brings fuel or oxidiser through the cover to its valve", "Trapped under the valve block", "Tight in its seal", cut=[Yr(32, -260, 137.8, 141.2, 14, 20, 11), Yr(32, -260, 212.4, 216, 13.4, 20, 10.9)], at=(O, P(-64, 0, 0)), way=ways((0, 200, 0)), mat="copper", made="stainless steel", carry="pocket"),
+    Piece("OR-026@block", "Round seal Ø26", "e15", [Yr(32, -260, 212.5, 215.5, 13.2, 20, 11.1)], "Seals the feed pipe against the valve block", "Squeezed under the valve block", "Lies in the pipe's end", at=(O, P(-64, 0, 0)), way=ways((0, 200, 0)), mat="rubber", made="rubber", carry="pocket"),
     Piece("LG-641", "Contact plug", "e15", [Yr(0, -205, 182, 226, 9), Yr(0, -205, 171, 182, 4)], "Joins the leg's igniter plug to the contact post", "Trapped under the valve block", "Tight in its hole", way=ways((0, 200, 0)), mat="ivory", made="plastic", ready="Sealed connector, 55 mm", carry="pocket"),
     Piece("LG-454", "Valve block", "e15", [B(-108, 108, 215.5, 235, -300, -170), B(-62, 62, 231, 267, -297, -175), B(-61, 61, 261, 275, -294, -230)]+[Yr(x, z, 260, 283, r+8, 24) for x, z, r in ((-32, -260, 17), (32, -260, 17), (0, -205, 12))], "Two hose ports and the igniter plug: where the leg's services join the engine", "Four bolts to the head cover", "Rests on the head cover's flat",
           cut=[Yr(x, z, 263, 286, r, 24) for x, z, r in ((-32, -260, 17), (32, -260, 17), (0, -205, 12))]+[Yr(x, -260, 215, 264, 9) for x in (32, -32)]+[Yr(0, -205, 215, 264, 9.2)]+[Yr(x, z, 213, 240, 7) for x in (88, -88) for z in (-285, -185)], way=ways((0, 200, 0)), carry="hand", mat="frame", made="machined aluminium"),
@@ -189,22 +199,22 @@ engine = [
 ]
 # --- the bell, built on its own bench ----------------------------------------------------------------------------------------
 LIN = thick(BELL_IN[:19], 5); liner, bore = hollow(LIN, BELL_IN[:19]); lip, lipbore = hollow(LIP, BELL_IN[18:])
-WRAP = [(z, r) for z, r in thick(BELL_IN, 10) if 200 <= z <= 595]; WIN = [(z, r) for z, r in thick(BELL_IN, 5.2) if 200 <= z <= 595]; wrap, wrapbore = hollow(WRAP, WIN)
-SIN = [(126, 193.2)]+thick([(z, r) for z, r in BELL_IN if 126 < z < 200], 5.2)+[(199.9, 190.2), (200, 195.2)]+thick([(z, r) for z, r in BELL_IN if 200 < z <= 595], 10.2)+[(595.1, 314.2)]+thick([(z, r) for z, r in BELL_IN if 595 < z <= 670], 5.2)
+WRAP = [(z, r) for z, r in thick(BELL_IN, 10) if 200 <= z <= 520]; WIN = [(z, r) for z, r in thick(BELL_IN, 5.2) if 200 <= z <= 520]; wrap, wrapbore = hollow(WRAP, WIN)
+SIN = [(126, 193.2)]+thick([(z, r) for z, r in BELL_IN if 126 < z < 200], 5.2)+[(199.9, 190.2), (200, 195.2)]+thick([(z, r) for z, r in BELL_IN if 200 < z <= 520], 10.2)+[(520.1, 305.2)]+thick([(z, r) for z, r in BELL_IN if 520 < z <= 670], 5.2)
 shell, shellbore = hollow(BELL_OUT, SIN)
 def band(p, name, r, z): 
     return Piece(p, name, "b3", [T(z-25, z+25, r+29.5, r, m=60), *[B(*sorted(((r+20)*s, (r+64.5)*s)), 6, 16, z-25, z+25) for s in (1, -1)]], "Squeezes the two shells shut on the liner", "Two bolts, one from each side", "Hugs the bell", cut=[B(-450, 450, -450, 6, z-30, z+30), rod(P(r+46, 0, z), (0, 1, 0), .03, .007), rod(P(-r-46, 0, z), (0, 1, 0), .03, .00625)], around=around(2), way=ways((0, 300, 0)), mat="steel")
 bell = [
     Piece("LG-642", "Bronze liner", "b1", liner+lip, "The fire's own wall: it spreads the heat along the whole bell", "Trapped between the two shells", "Hangs on the bench stand", cut=bore+lipbore, way=ways((0, 0, 300)), carry="two-hand", mat="ochre", made="bronze"),
     Piece("LG-643", "Heat blanket", "b1", wrap, "Keeps the liner's heat off the shells", "Trapped between liner and shell", "Two tapes round the liner", cut=wrapbore+[B(-400, .3, -400, 400, 100, 700)], around=around(2), way=ways((300, 0, 0)), mat="ivory", made="ceramic felt"),
-    Piece("LG-644", "Bell shell", "b2", shell, "Half of the bell's outside; carries the load of the jet to the chamber", "Clamp at the neck, two collar bands", "A half-lap along its seams", cut=shellbore+[B(-400, .2, -400, 400, 100, 700)], around=around(2), way=ways((350, 0, 0)), carry="two-hand", mat="frame", made="titanium"),
+    Piece("LG-644", "Bell shell", "b2", shell, "Half of the bell's outside; carries the load of the jet to the chamber", "Clamp at the neck, two collar bands", "A tongue and groove along its seams", cut=shellbore+[B(-400, .2, -400, 400, 100, 700)], around=around(2), way=ways((350, 0, 0)), carry="two-hand", mat="frame", made="titanium"),
     band("LG-455-A", "Front collar band half", 322.5, 560), band("LG-455-B", "Rear collar band half", 356.5, 640),
     Piece("W-12", "Washer M12", "b3", [Yr(368.5, 560, 16, 18.5, 12, 16, 6.2)], "Spreads the bolt's pull", "Under its bolt", "Lies on the band's ear", around=around(2), at=(O, P(34, 0, 80)), way=ways((0, 150, 0)), mat="steel", carry="pocket"),
     Piece("H-12030", "Bolt M12×30", "b3", [Yr(368.5, 560, -11.5, 18.5, 6, 10), Yr(368.5, 560, 18.5, 26, 10, 6)], "Draws the band tight", "Threads in the other half", "Its thread", around=around(2), at=(O, P(34, 0, 80)), way=ways((0, 150, 0)), mat="yellow", carry="pocket", tool="torque wrench"),
 ]
 NUM, ROOM = (441, 645), [-.431, .431, -.431, .431, -.327, .701]
-FITS = [("LG-622", "LG-621", "the ring springs open over the plug and into its groove"), ("LG-626", "LG-625", "the hoop springs open over the bricks and into their groove"), ("OR-374", "LG-601", "the seal stretches over the edge into its groove"), ("OR-590", "LG-628", "the seal is stretched into the chamber's groove by hand and rides in with it"),
-        ("LG-624", "LG-623", "the cap's spring edge snaps in"), ("LG-441", "LG-628", "the finished ring's lip lies on the flange: drawn as plain rings here, checked as models"), ("LG-629", "LG-631", "the belt clicks over the wire"), ("LG-631", "LG-628", "the wire springs into its groove"), ("LG-631", "LG-601", "the wire is stretched wide on its way over"), ("LG-631", "D-12025", "the wire is stretched wide on its way over"), ("OR-026", "LG-640", "the seal is stretched into the pipe's groove by hand and rides in with it"), ("R-44", "LG-607", "it springs open over the fork"), ("R-12", "LG-611", "it springs open over the pin's end")]
+FITS = [("LG-622", "LG-621", "the rings spring open over the plug and into their grooves"), ("LG-626", "LG-625", "the hoop springs open over the bricks and into their groove"),
+        ("LG-631", "LG-601", "the wire is stretched wide on its way over"), ("LG-631", "D-12025", "the wire is stretched wide on its way over")]
 order = [("engine", ("e1", "e2", "e3")), ("throttle", None), ("engine", None)]
 def joined():
     """The long hold's pages in the order they are built: three of the engine, the throttle works, the rest."""
@@ -227,7 +237,7 @@ def pose(deg):
     lean = math.degrees(math.atan2(px, small-pz)); R, o = turned(P(0, 0, -207), y, -lean); return turned(P(0, 0, SHAFT), y, deg), (R, tuple(p+q for p, q in zip(o, up))), up
 def turning():                                                 # the spring is drawn at its longest and squeezes; needles and yoke share a thread
     bad, skip = [], {frozenset(f[:2]) for f in FITS}|{frozenset(p) for p in (("LG-618", "LG-608"), ("LG-620", "LG-621"), ("LG-620", "LG-623"))}; pieces = [p for p in SUB.pieces if p.pn != "LG-635"]
-    for deg in range(0, 360, 20):
+    for deg in range(0, OPEN+1, 15):
         c, r, s = pose(deg); put = []
         for p in pieces:
             for q in p.placed: put.append((q.moved(c if p.pn in CRANK else r if p.pn in CON else s) if p.pn in CRANK+CON+SLIDE else q, p.pn in CRANK+CON+SLIDE))
@@ -236,6 +246,27 @@ def turning():                                                 # the spring is d
                 if not (m or n) or frozenset((a.key, b.key)) in skip or kit.ONLY and not {kit.short(a.key), kit.short(b.key)} & kit.ONLY: continue
                 v = kit.meet(a, b, budget=300)
                 if v: bad.append(f"crank at {deg}°: {a.key} cuts {v*1000:.0f} mm into {b.key}"); skip.add(frozenset((a.key, b.key)))
+    return bad
+def room():
+    """Springs and rings: is there room to spring, and are the plug's rings in their bore, shut and open?"""
+    bad = []; wall = place("LG-605").placed[0]; up = pose(OPEN)[2][2]
+    for q in place("LG-622").placed:
+        for o in (0, up):
+            if not wall.lo[2] < q.lo[2]+o < q.hi[2]+o < wall.hi[2]: bad.append(f"room: plug ring at w {(q.lo[2]+o)*1000:.0f} is out of the inner wall")
+    wire, body = place("LG-631"), place("LG-628"); thick = max(a.rod[3]-a.bore for a in wire.add) if hasattr(wire.add[0], "rod") else .003; floor = next(r/1e4 for r in range(3050, 3130) if body.placed[0].depth((0, r/1e4, -.0385)) < 0)
+    if .3122-floor < thick: bad.append(f"room: belt wire {thick*1000:.1f} mm, {(.3122-floor)*1000:.1f} mm of groove under the belt")
+    rod_, ring = place("LG-607").placed[0], place("R-44").placed[0]
+    if rod_.depth((0, .0215, -.1938)) > 0 or ring.depth((0, .0215, -.1938)) <= 0 or rod_.depth((0, .0215, -.1960)) <= 0: bad.append("room: the yoke's spring ring sits in no groove")
+    for i in range(18):                                          # the feed's way from both channels to every injector
+        for u, v in ((222, 232), (249, 238)):
+            for t in range(11):
+                p = tuple(a+(b-a)*t/10 for a, b in zip(at(u, 20*i, -110.5), at(v, 20*i, -99.5)))
+                if place("LG-604").placed[0].depth(p) > 0: bad.append(f"room: no way for the feed to injector {i+1}"); break
+    pin, knob = place("D-06018").placed[0], place("LG-615").placed[0]
+    for deg in (-8, OPEN+8):
+        if not kit.meet(knob.moved(pose(deg)[0]), pin): bad.append(f"room: nothing stops the crank at {deg}°")
+    ig = place("LG-632"); n = math.dist(IGN(150, -187), IGN(150, -82))
+    if n > kit.FIST: bad.append(f"room: igniter {n*1000:.0f} mm long")
     return bad
 def bell_on():
     bad, seen = [], set(); there = [q for p in SUB.pieces if p.page in ("e7", "e9", "e6", "e5", "e4", "e2") or p.pn in ("LG-601", "LG-645") for q in p.placed]; bells = [q for p in bell for q in p.placed]; clamps = [q for p in SUB.pieces if p.page == "e10" and p.pn != "LG-645" for q in p.placed]
@@ -257,7 +288,7 @@ def outside():
                 for v in g[0]:
                     z, r = v[2]*1000, math.hypot(v[0], v[1])*1000
                     lim = max(f(line, max(-320, min(700, z+d))) for d in (-.6, 0, .6)); lim = 318 if -65.1 <= z <= -34.9 else lim
-                    if r > lim+.7 and not (p.pn in ("LG-639", "LG-601") and -305.1 <= z <= -149.9 and v[1] <= .21491 and abs(v[0]) <= .1101) and kit.short(p.pn) not in ("LG-641", "LG-640"): bad.append(f"{p.pn} stands {r-lim:.1f} mm out of the accepted outline at w {z:.0f}"); break
+                    if r > lim+.7 and not (p.pn in ("LG-639", "LG-601") and -305.1 <= z <= -149.9 and v[1] <= .21491 and abs(v[0]) <= .1101) and kit.short(p.pn) not in ("LG-641", "LG-640", "OR-026"): bad.append(f"{p.pn} stands {r-lim:.1f} mm out of the accepted outline at w {z:.0f}"); break
                 else: continue
                 break
     return sorted(set(bad))
@@ -269,7 +300,7 @@ def totals():
     for name, ps, pg in (("throttle", throttle, pages["throttle"]), ("engine", engine, pages["engine"]), ("bell", bell, pages["bell"])): print(f"{name}: {n(ps)[0]} pieces, {n(ps)[1]} part numbers, {len(pg)} pages")
     print(f"one engine: {sum(len(p.placed) for p in every)} pieces, {len(own)} part numbers ({sum(k.startswith('LG-') for k in own)} of the leg's own), {sum(map(len, pages.values()))} pages, {kit.minutes(SUB)+kit.minutes(BELL):.0f} minutes, {kit.kilos(SUB)+kit.kilos(BELL):.0f} kg")
 if __name__ == "__main__":
-    bad = kit.check(SUB)+kit.check(BELL)+turning()+bell_on()+outside(); print(*(f"  FAIL {b}" for b in bad if "crank at" in b or "bell on" in b or "outline" in b or "on its way in cuts" in b), sep="\n")
+    bad = kit.check(SUB)+kit.check(BELL)+turning()+room()+bell_on()+outside(); print(*(f"  FAIL {b}" for b in bad if "crank at" in b or "bell on" in b or "outline" in b or "on its way in cuts" in b or b.startswith("room")), sep="\n")
     if not kit.ONLY: table(); totals(); print("ALL CLEAR" if not bad else f"{len(bad)} faults")
     if "draw" in sys.argv: import engine_pictures; engine_pictures.main()
     sys.exit(bool(bad))

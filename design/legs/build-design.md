@@ -332,7 +332,7 @@ fitted batch as usual before then.
 | --- | --- | --- | --- |
 | knee_cylinder_barrel ×2 | Cylinder barrel | Barrel, base-eye bearing and ring, gland, wiper, valve block, sensor, index rail and pin, screws (B01–B03, B06–B07) | B07 |
 | knee_cylinder_rod ×2 | Cylinder rod | Rod, rod eye, its bearing and ring, lock collar (B03–B05) | B05 |
-| thruster_unit ×2 | Shin (own group: partly visible) | Whole unit, except its ring (B08, B10–B13) | B13 |
+| thruster_unit ×2 | Shin (own group: partly visible) | Whole unit, except its ring ([its 25 pages](engine/README.md)) | Valve block (page 25) |
 | shin_frame | Shin | Shin, shin bolts, socket, bearings, lower brackets and pins, calf and shin stays, kneecap bracket | A24 |
 | thigh_frame | Thigh | Fork, spar, flange bolts, spacers, axle, cap, stops, collar, carriers, upper brackets and pins | K10 |
 | thigh_services | Thigh | Service block, U-loop clips, manifold, rigid pairs, thigh harness, clamp blocks, cable guard | V09 |
