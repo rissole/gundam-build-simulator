@@ -26,7 +26,7 @@ import glb_io
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 PATH = ASSETS / "leg-armour.json"
 CHAPTERS = ASSETS / "manual-chapters.json"
-MODELS = [ASSETS / "robot-look" / (name + ".glb") for name in ("thigh-armour-left", "knee-left", "spar-left", "shin-left", "calf-armour-left", "cradle-left", "knee-drive-left")]
+MODELS = [ASSETS / "robot-look" / (name + ".glb") for name in ("thigh-armour-left", "knee-left", "spar-left", "shin-left", "calf-armour-left", "cradle-left", "knee-drive-left", "service-block", "thigh-channel", "knee-crossover")]
 OWNER = "left_leg"
 # Where each page goes: at the end of the leg's build, or in the docking chapter
 # once the leg rig has let go and the hip's side plates are on (after the last
@@ -65,6 +65,11 @@ KINDS = {
     "LG-345-B": ("Inner upper knee bracket", "two_hand"),
     "LG-346-A": ("Outer lower knee bracket", "two_hand"),
     "LG-346-B": ("Inner lower knee bracket", "two_hand"),
+    "LG-250-L": ("Leg service block", "two_hand"),
+    "LG-255": ("Service loop", "two_hand"),
+    "LG-256": ("Service loop clip", "pocket"),
+    "LG-505": ("Feed manifold", "hand"),
+    "LG-500": ("Knee manifold", "hand"),
     "H-24090": ("M24 × 90 bolt", "pocket"),
     "S-36140": ("M36 × 140 captive screw", "pocket"),
 }
@@ -104,6 +109,11 @@ GUARD = ([4.701, 4.80, 4.90, 5.0, 5.2, 5.30, 5.41, 5.56], [-.389, -.30, -.10, .1
 CAP = ["cap/screw_1", "cap/screw_2"]
 COLLAR = ([8.19, 8.30, 8.48], [-.211, -.15, -.07, .07, .15, .207])
 STOP = ([5.379, 5.457, 5.578], [-.413, -.269])
+BLOCK = ([7.034, 7.30, 7.60, 7.83, 8.03, 8.11, 8.27, 8.35], [-.23, -.18, .02, .07, .20, .33, .47])
+LOOP = ([7.63, 7.80, 7.95, 8.10, 8.263], [-.114, -.05, .02, .09, .15, .208])
+CLIP = ([8.02, 8.08], [.13, .18, .23])
+FEED = ([4.46, 4.525, 4.58, 4.625], [-.15, .10, .16])
+KNEE_BLOCK = ([6.75, 6.82, 6.96, 7.02, 7.095], [-.145, -.08, .08, .145])
 CALF_STAY = ([2.367, 2.487, 3.16, 3.24, 3.34, 3.66, 4.01, 4.226], [-.339, -.095, .13, .205, .30, .87])
 CRADLE = ([2.212, 2.30, 2.70, 3.06, 3.20, 3.54, 3.85, 4.21, 4.46], [-.654, -.43, -.17, .17, .43, .654])
 CRADLE_SECURED = ["engine_cradle"] + [f"engine_cradle/bolt_{n}" for n in range(1, 5)]
@@ -112,6 +122,7 @@ FRONT_STAY = ([2.185, 2.305, 2.65, 3.0, 3.105, 3.345, 3.45, 3.80, 4.145, 4.265],
 # need (the thigh stays: so the cradle's trip comes before them and the inner plate).
 BRACKET_ON = lambda name: [f"{name}_bracket/bolt_{n}" for n in range(1, 5)]
 PINNED = lambda side, *ends: [f"{side}_cylinder/{end}_bolt" for end in ends]  # author_knee_cylinders.py
+LOOP_READY = [f"{sid}/bolt_{n}" for sid, count in (("service_block", 4), ("upper_clip", 2), ("lower_clip", 2)) for n in range(1, count + 1)]
 REAR_UP = (dict(machine="leg_rail", state=dict(lifted=True, roll=180)), "Roll the leg rear up first.")
 CLAMPS = [f"clamp_{n}/bolt_1" for n in range(1, 5)]
 KNEE_PAGE = dict(title="Retain the knee axle", milestone="fork_secured", before="joint_restraints",
@@ -125,9 +136,11 @@ PLATES = {
                             cells=([6.629, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.405, .50, .62, .828]), step="A01", waits_on=["V09"]),
     "rear_inner_stay": dict(part="LG-271-L", bolts=["H-24090"], requires=["spar", *FLANGE, *BRACKET_ON("inner_upper")], group="thigh_armour_brackets", docked=True,
                             cells=([6.629, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.405, .50, .62, .828]), step="A02", waits_on=["V09"]),
-    "inner_cheek": dict(part="LG-215-L", bolts=["S-36140"], requires=["collar_1/bolt_1", "collar_1/bolt_2", "collar_2/bolt_1", "collar_2/bolt_2", "inner_stay/bolt_1", "inner_stay/bolt_2"], group="thigh_armour_shell",
+    "inner_cheek": dict(part="LG-215-L", bolts=["S-36140"], requires=["collar_1/bolt_1", "collar_1/bolt_2", "collar_2/bolt_1", "collar_2/bolt_2", "inner_stay/bolt_1", "inner_stay/bolt_2", "service_loop",
+                                  # Behind the plate these two show from nowhere on the inner walkway.
+                                  "knee_manifold/bolt_3", "knee_manifold/bolt_4"], group="thigh_armour_shell",
                         cells=([5.751, 6.0, 6.3, 6.65, 7.0, 7.4, 7.8, 8.1, 8.3, 8.506], [-.227, -.10, .15, .45, .70, .889]), step="A07",
-                        waits_on=["A00", "V02", "V05", "V06", "H05", "V03", "V04", "V07"]),
+                        waits_on=["A00", "V02", "V05", "V06", "V03", "V04", "V07"]),
     "outer_cheek": dict(part="LG-210-L", bolts=["S-36140", "S-24090"], requires=["outer_stay/bolt_1", "outer_stay/bolt_2"], group="thigh_armour_shell", docked=True,
                         cells=([5.751, 6.0, 6.3, 6.65, 7.0, 7.4, 7.8, 8.1, 8.3, 8.506], [-.241, -.10, .15, .45, .70, .89]), step="A05",
                         waits_on=["A00", "V03", "V04", "V07"]),
@@ -192,6 +205,16 @@ PLATES = {
                         cells=([1.65, 1.90, 2.15, 2.45, 2.672, 2.927, 3.967, 4.30, 4.591], [-.352, -.155, .15, .308, .65, .986, 1.101]), step="A15", waits_on=["E03", "E06"]),
     "outer_hatch": dict(part="LG-460-A", bolts=[], requires=[f"outer_shell/bolt_{n}" for n in range(1, 5)], group="", cells=([2.907, 3.10, 3.75, 3.967], [.308, .65, .986]), step="A19", waits_on=[]),
     "outer_hatch_pin": dict(part="LG-461", node="LG-461__001", turned=[0, 0, 0], bolts=["H-12030"], requires=["outer_hatch"], group="", cells=([2.978, 3.50, 4.014], [.936, 1.034]), step="A19", waits_on=[]),
+    # The services. The block stands on the beam's front arm and takes the service loop, whose
+    # tail hangs behind the block's own pipes in two clips; both face up while the leg lies front up.
+    "service_block": dict(part="LG-250-L", bolts=["H-24070"], requires=["spar", *FLANGE], group="thigh_services", across=True, cells=BLOCK, step="H04", waits_on=[]),
+    "upper_clip": dict(part="LG-256", bolts=["H-12030"], requires=["spar", *FLANGE], group="thigh_services", across=True, cells=CLIP, step="H05", waits_on=[]),
+    "lower_clip": dict(part="LG-256", node="LG-256__002", turned=[0, 0, 0], bolts=["H-12030"], requires=["spar", *FLANGE], group="thigh_services", across=True, cells=CLIP, step="H05", waits_on=[]),
+    "service_loop": dict(part="LG-255", bolts=[], requires=LOOP_READY, group="flex", across=True, cells=LOOP, step="H05", waits_on=[]),
+    # Both manifolds go on while the leg is rear up for the cradle: the feed manifold on the cradle's
+    # knee end, the knee manifold on the beam's back.
+    "feed_manifold": dict(part="LG-505", bolts=["H-12040"], requires=CRADLE_SECURED, group="calf_internal", across=True, cells=FEED, step="C04", waits_on=[], rear_up=True),
+    "knee_manifold": dict(part="LG-500", bolts=["H-12040"], requires=["spar", *FLANGE], group="thigh_services", across=True, cells=KNEE_BLOCK, step="V01", waits_on=[], rear_up=True),
 }
 # The crane plates' stands in the module stores, one island behind the right
 # pauldron's (layout_limits.json), each plate turned as it hangs or lies on the
@@ -253,9 +276,10 @@ KIT_ROTATIONS = {"LG-265-L": [0, 0, 90], "LG-266-L": [-90, 180, 90], "LG-270-L":
                  "LG-330": [0, 90, -35], "LG-320-L": [0, 90, 0], "LG-325-L": [0, -90, 0], "LG-310": [90, 0, 90], "LG-155": [0, 0, 0],
                  "LG-125": [0, 90, 0], "LG-240-L": [0, 90, 0], "LG-242-L": [0, 0, 0],
                  "LG-460-B": [-90, -90, 0], "LG-460-A": [0, 90, 0], "LG-461": [0, 0, 90], "LG-482-L": [0, 90, 0], "LG-483-L": [0, -90, 0], "LG-480": [0, 0, 0],
-                 "LG-345-A": [0, 0, 0], "LG-345-B": [0, 0, 0], "LG-346-A": [0, 0, 0], "LG-346-B": [0, 0, 0]}
+                 "LG-345-A": [0, 0, 0], "LG-345-B": [0, 0, 0], "LG-346-A": [0, 0, 0], "LG-346-B": [0, 0, 0],
+                 "LG-250-L": [0, 180, 90], "LG-255": [0, 90, 0], "LG-505": [-90, 0, 0], "LG-500": [0, 0, 90]}
 # Stocked now, in the places aisle 1 keeps for them (author_workshop_blockout.py DEEP_AISLES).
-HALL_BAYS = ["LG-345-A", "LG-345-B", "LG-346-A", "LG-346-B"]
+HALL_BAYS = ["LG-345-A", "LG-345-B", "LG-346-A", "LG-346-B", "LG-250-L", "LG-255"]
 
 
 def r(v):
@@ -435,7 +459,7 @@ def document():
         crane = STANDS.get(sid)
         stock(node, part, "support:" + crane["support"] if crane else "bin")
         # Drawn on their own when finished: the hatch and its pin.
-        merged = dict(merge_group=plate["group"]) if plate["group"] else {}
+        merged = dict(merge_group=plate["group"]) if plate["group"] not in ("", "flex") else {}
         slots[sid] = dict(accepts=key_of(part), pose_source=node, requires=plate["requires"], label=parts[key_of(part)]["title"], **merged)
         if crane:
             slots[sid].update(support_required=True, source_supports=["crane_rigging"], undo_requires_support="crane_rigging")
@@ -525,13 +549,15 @@ def document():
             page("Fasten the " + name, "Fit a washer and a captive screw in each hole.", fasteners(sid), [dict(op="fit", slots=fasteners(sid))], [uids[sid]], step_id=step_id(1)),
         ]
 
-    def by_hand(title, goal, plates, step, context, facing_up=False):
+    def by_hand(title, goal, plates, step, context, facing_up="", last=()):
         """Plates carried in together, then their washers and screws. Bolts that
-        face up are seen from the leg rig's LOW walkways, past the braces."""
+        face up are seen from the leg rig's walkways at LOW, past the braces: `facing_up` names them.
+        `last`: a part that goes on over them."""
         small = [s for sid in plates for s in fasteners(sid)]
-        done = dict(all=[dict(owner=OWNER, slot=s) for s in plates + small])
-        before = [dict(op="operate", machine="leg_rail", command=f"gallery_{side}:low", hide_when_met=True, completed_by=done) for side in "lr"] if facing_up else []
-        return page(title, goal, plates + small, before + [dict(op="fit", slots=plates), dict(op="fit", slots=small)], [uids.get(c, c) for c in context], step_id=step)
+        slots_here = [*plates, *small, *last]
+        done = dict(all=[dict(owner=OWNER, slot=s) for s in slots_here])
+        before = [dict(op="operate", machine="leg_rail", command=f"gallery_{side}:low", hide_when_met=True, completed_by=done) for side in facing_up]
+        return page(title, goal, slots_here, before + [dict(op="fit", slots=list(group)) for group in (plates, small, last) if group or group is small], [uids.get(c, c) for c in context], step_id=step)
 
     stays, bolts = ["outer_stay", "inner_stay"], fasteners("outer_stay") + fasteners("inner_stay")
     beam = ["LG-120__001"]
@@ -544,35 +570,49 @@ def document():
     # until the outer calf hatch is on. Seated in the hip, the leg has left the rig.
     seated = dict(owner="pelvis", slot=OWNER)
     rear_up = ("headstock:grip", "clamps:release", "lift:up", "roll:180")
-    # Two of the cradle's holes show from each walkway, at HIGH, and only its own lever takes
-    # the player there and back: up, bolt, down, then the other one; that side's lower knee
-    # bracket is carried up and bolted on in the same ride. A walkway is asked down again only while the leg is
-    # rear up: the roll waits for both.
-    sides = []
-    for side, name, holes in (("l", "inner", (3, 4)), ("r", "outer", (1, 2))):
-        cradle = [f"engine_cradle/{part}_{n}" for n in holes for part in ("washer", "bolt")]
-        bracket = f"{name}_lower_bracket"
-        bracket_bolts = fasteners(bracket)
-        fitted = dict(all=[dict(owner=OWNER, slot=s) for s in [*cradle, bracket, *bracket_bolts]])
-        sides.append(page(f"Cradle and knee bracket, {name} side", f"Carry the {name} lower knee bracket up on the walkway and fit it, then bolt down the bracket and the cradle's {name} side.",
-                          [*cradle, bracket, *bracket_bolts],
-                          [dict(op="operate", machine="leg_rail", command=c, completed_by=fitted) for c in rear_up]
-                          + [dict(op="operate", machine="leg_rail", command=f"gallery_{side}:high", completed_by=fitted),
-                           dict(op="fit", slots=[bracket]), dict(op="fit", slots=[*bracket_bolts, *cradle]),
-                           dict(op="operate", machine="leg_rail", command=f"gallery_{side}:low", requires_state=fitted, completed_by=dict(any=[seated, dict(machine="leg_rail", state=dict(roll=0))]))],
-                          [uids["engine_cradle"]], step_id="C02"))
+    def ridden_up(title, goal, side, part, small, step, context, done_with=()):
+        """`part` carried up on one walkway to HIGH, bolted on there with `small`, and down again. Only the
+        walkway's own lever takes the player there and back. It is asked down again only while the leg
+        is rear up, as the roll waits for both, and until a later page has used it (`done_with`)."""
+        fitted = dict(all=[dict(owner=OWNER, slot=s) for s in [part, *small]])
+        operate = lambda command, **extra: dict(op="operate", machine="leg_rail", command=command, **extra)
+        return page(title, goal, [part, *small],
+                    [operate(c, completed_by=fitted) for c in (*rear_up, f"gallery_{side}:high")] + [dict(op="fit", slots=[part]), dict(op="fit", slots=small),
+                     operate(f"gallery_{side}:low", requires_state=fitted, completed_by=dict(any=[seated, dict(machine="leg_rail", state=dict(roll=0)), *(dict(owner=OWNER, slot=s) for s in done_with)]))],
+                    [uids.get(context, context)], step_id=step)
+
+    # Four rides, each with one part in the hands. From each side, at HIGH, show two of the cradle's
+    # holes, that side's lower knee bracket, and that side's two bolts of each manifold, whose own body
+    # hides the others. Two rides, the outer knee cylinder, two rides, the inner one
+    # (author_knee_cylinders.py AFTER).
+    half = lambda sid, side: [f"{sid}/{part}_{n}" for n in ((1, 2) if side == "r" else (3, 4)) for part in ("washer", "bolt")]
+    again = ["outer_cylinder", "feed_manifold"]
+    sides = [
+        ridden_up("Cradle and knee manifold, inner side", "Carry the knee manifold up on the walkway and fit it to the back of the upper-leg beam, then bolt down the inner side of the manifold and the cradle.",
+                  "l", "knee_manifold", [*half("knee_manifold", "l"), *half("engine_cradle", "l")], "C02", "engine_cradle", again),
+        ridden_up("Cradle and knee bracket, outer side", "Carry the outer lower knee bracket up on the walkway and fit it, then bolt down the bracket and the outer side of the cradle and the knee manifold.",
+                  "r", "outer_lower_bracket", [*fasteners("outer_lower_bracket"), *half("engine_cradle", "r"), *half("knee_manifold", "r")], "C02", "engine_cradle", again),
+        ridden_up("Feed manifold", "Carry the feed manifold up on the walkway and fit it to the knee end of the engine cradle, then bolt down its outer side.",
+                  "r", "feed_manifold", half("feed_manifold", "r"), "C04", "engine_cradle"),
+        ridden_up("Inner lower knee bracket", "Carry the bracket up on the walkway and fit it, then bolt down the bracket and the inner side of the feed manifold.",
+                  "l", "inner_lower_bracket", [*fasteners("inner_lower_bracket"), *half("feed_manifold", "l")], "K02", "engine_cradle"),
+    ]
     front_stays = by_hand("Front calf stays", "Bolt both stays on from the floor under the leg, then turn the leg front up.", ["outer_front_stay", "inner_front_stay"], "A21", ["LG-100__001"])
     # The leg is still rear up from the cradle; turned back too soon, it is asked for again,
     # and down again once the stays are on.
     stays_on = dict(all=[dict(owner=OWNER, slot=s) for s in front_stays["slots"]])
     front_stays["objectives"] = ([dict(op="operate", machine="leg_rail", command=c, completed_by=stays_on) for c in rear_up] + front_stays["objectives"]
                                  + [dict(op="operate", machine="leg_rail", command=c, requires_state=stays_on, completed_by=seated) for c in ("roll:0", "lift:down")])
+    # The loop hides its clips' bolts, so it goes in after them.
+    service_loop = by_hand("Service loop", "Bolt on both clips, then plug the loop into the block and press it into the clips.", ["upper_clip", "lower_clip"], "H05", [*beam, "service_block"], facing_up="r", last=["service_loop"])
     pages = [
         by_hand("Neck collar", "Bolt both collar halves round the beam's neck.", ["collar_1", "collar_2"], "H01", beam),
         by_hand("Outer hip lug", "Bolt the outer hip lug to the upper-leg beam.", ["outer_lug"], "H02", beam),
         by_hand("Inner hip lug", "Bolt the inner hip lug to the upper-leg beam.", ["inner_lug"], "H03", beam),
         # Before the thigh stays, inner plate and guards, which close the knee cylinders' space.
         by_hand("Upper knee brackets", "Bolt both brackets under the upper-leg beam, from the floor.", ["outer_upper_bracket", "inner_upper_bracket"], "K03", beam),
+        by_hand("Service block", "Bolt the block to the arm on the beam's front.", ["service_block"], "H04", beam, facing_up="lr"),
+        service_loop,
         *delivery("engine_cradle", "Raise the leg, roll it rear up, then crane LG-440 from the top of the shelves down onto the shin.", "C01", ["LG-100__001"],
                   rig=[(c, {}) for c in rear_up])[:1],
         *sides,
@@ -589,7 +629,7 @@ def document():
         *delivery("outer_shell", "Hold the leg by its hip and foot clamps, then crane LG-410-L onto the outer calf stay.", "A15", ["outer_calf_stay"],
                   rig=[("headstock:grip", {}), ("clamps:release", {}), ("gallery_l:low", dict(hide_when_met=True))]),
         hatch_and_clamps,
-        by_hand("Kneecap bracket", "Bolt the bracket to the front of the shin.", ["kneecap_bracket"], "A24", ["LG-100__001"], facing_up=True),
+        by_hand("Kneecap bracket", "Bolt the bracket to the front of the shin.", ["kneecap_bracket"], "A24", ["LG-100__001"], facing_up="lr"),
     ]
     docked_pages = [
         page("Rear thigh stays", "Bolt a stay to each side of the beam's back.", rear + rear_bolts, [dict(op="fit", slots=rear), dict(op="fit", slots=rear_bolts)], beam, step_id="A01"),

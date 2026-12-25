@@ -393,7 +393,7 @@ func cradle_trip() -> bool:
 	var rail=game.equipment.get_equipment("leg_rail")
 	var error: String=stages.hold_by_ends(rail)
 	await supply(rail,{"roll_height_m":rail._lift_max(),"roll_deg":180.0})
-	var on: Array=game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with("engine_cradle") or sid.contains("_front_stay") or sid.contains("er_bracket"))
+	var on: Array=game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with("engine_cradle") or sid.contains("_front_stay") or sid.contains("er_bracket") or sid.contains("_manifold"))
 	stages._fill(LEG,on)
 	if error.is_empty():error=stages._knee_cylinders()
 	await supply(rail,{"roll_height_m":0.0,"roll_deg":0.0,"gallery_l":"low","gallery_r":"low"})

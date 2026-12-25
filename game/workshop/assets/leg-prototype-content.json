@@ -2906,17 +2906,15 @@
           "axis": "x"
         },
         {
-          "shape": "plate",
+          "shape": "ring_plate",
           "center": [
             0.52,
             0,
             0
           ],
-          "size": [
-            0.04,
-            0.18,
-            0.3
-          ],
+          "outer": 0.15,
+          "inner": 0,
+          "length": 0.04,
           "holes": [
             [
               -0.074,
@@ -2947,17 +2945,15 @@
       ],
       "primitives": [
         {
-          "shape": "plate",
+          "shape": "ring_plate",
           "center": [
             0,
             0,
             0
           ],
-          "size": [
-            0.03,
-            0.2,
-            0.32
-          ],
+          "outer": 0.15,
+          "inner": 0,
+          "length": 0.03,
           "holes": [
             [
               -0.074,
