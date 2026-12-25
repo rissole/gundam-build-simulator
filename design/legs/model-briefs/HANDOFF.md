@@ -5,7 +5,7 @@ the game, and the left shin's socket, parked harness and clamps (`../SHIN-WIRING
 
 - **Pickup points:** engine and knee cylinder pieces have their origins on the assembly's axis, up to
   0.7 m outside the piece. Hold and turn each piece about its bounds' centre.
-- **Engines:** `thruster-unit.glb` is the upper unit; the lower is the same, turned 180° about its axis.
+- **Engines:** built from single pieces by [the engine design](../engine/README.md): LG-451 and LG-452 are split, the rest is used as it is. Until then `thruster-unit.glb` is the upper unit; the lower is the same, turned 180° about its axis.
   The ring LG-441 travels with the engine from B09 until its bolts are in (E02, E05).
 - **Bending pieces:** LG-502-A/-B, LG-510's branches, LG-504 and LG-511 are split in the GLBs. Their shape
   over the knee's bend comes from `follow()` in `src/services_geometry.py` and `s_loop()` in
