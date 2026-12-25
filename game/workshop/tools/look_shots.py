@@ -92,7 +92,7 @@ def run_godot(places, out, check):
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         (out / f"log-{stage}-{ids.split(',')[0]}.txt").write_text(result.stdout)
         print("\n".join(line for line in result.stdout.splitlines()
-                        if line.startswith(("SHOT", "CHECK", "LOOK_", "Vulkan", "Metal", "ERROR", "SCRIPT ERROR"))), flush=True)
+                        if line.startswith(("SHOT", "SKIPPED", "CHECK", "LOOK_", "Vulkan", "Metal", "ERROR", "SCRIPT ERROR"))), flush=True)
         if result.returncode or "LOOK_OK" not in result.stdout:
             failed = True
             print(f"FAILED {stage}: exit {result.returncode}\n" + "\n".join(result.stdout.splitlines()[-30:]))
@@ -165,10 +165,17 @@ def sheets(args):
     for place in places:
         row = rows[place["id"]]
         note = "" if row["standing"] == "yes" else " (camera only, no room to stand)"
+        note += "" if row["settled"] else " (still changing when it was taken)"
         line = f"| {place['id']}.png | {place['title']}{note} | {row['stage']} | {', '.join(map(str, row['eye']))} | {median(shots, place)} | {counts(row)} |"
         if old:
             line += f" {median(args.before, place)} | {counts(old[place['id']])} |" if place["id"] in old else " - | - | - |"
         lines.append(line)
+    for place in load_places(args.only.split() or quick_set()):
+        for folder, whose, seen in ((shots, "", rows), (args.before, " of main", old)):
+            if folder and place["id"] not in seen:
+                note = Path(folder) / (place["id"] + ".json")
+                reason = json.loads(note.read_text())["skipped"] if note.exists() else "Its runner failed: see the logs."
+                lines += ["", f"**No picture{whose}: {place['id']}.** {reason}"]
     (shots / "index.md").write_text("\n".join(lines) + "\n")
     print(f"{len(places)} places")
 
@@ -198,8 +205,10 @@ def photograph(args):
     good = subprocess.run(["gh", "run", "watch", run, "--interval", "30", "--exit-status"], cwd=PROJECT,
                           stdout=subprocess.DEVNULL).returncode == 0
     folder = Path(args.out).resolve() / f"{branch.replace('/', '-')}-{run}"
-    folder.mkdir(parents=True)
-    text("gh", "run", "download", run, "-n", "pictures", "--dir", str(folder))
+    download = ["gh", "run", "download", run, "-n", "pictures", "--dir", str(folder)]
+    if subprocess.run(download, cwd=PROJECT).returncode:
+        sys.exit(f"Run {run} has no pictures yet: it was cancelled, failed or is still drawing. Look with `gh run view {run}`, "
+                 f"then `{' '.join(download)}`.")
     print(f"{'Done' if good else 'Some pictures failed (see the logs)'}: {folder}/index.md")
     sys.exit(0 if good else 1)
 
@@ -223,6 +232,7 @@ sub.add_argument("--places", required=True)
 sub = commands.add_parser("sheets")
 sub.add_argument("--shots", required=True)
 sub.add_argument("--before")
+sub.add_argument("--only", default="")
 if __name__ == "__main__":
     options = parser.parse_args()
     globals()[options.command](options)

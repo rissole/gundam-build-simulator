@@ -5,7 +5,7 @@ extends SceneTree
 ## The launch, stage preparation, camera, light and quality settings are the player's own.
 ## A place is where a player's feet stand, so every picture is a view the game can give.
 ## A place with an eye and a fov instead matches a painted view exactly.
-## "first" lists what the player does before the picture: stand, look, press E.
+## "first" lists what the player does before the picture (stand, look, press E); "holding" is the part it must give.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
 const SIZE = Vector2i(1600,900)
@@ -19,6 +19,9 @@ var check := false
 var taken := 0
 var eye_height := 0.0
 var field_of_view := 0.0
+var start := Transform3D.IDENTITY
+var done_first: Array = []
+var stock_settled := false
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -61,6 +64,7 @@ func run() -> void:
 	# From here only this script moves the player.
 	game.automated_test = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	start = game.player.global_transform
 	eye_height = game.camera.position.y
 	field_of_view = game.camera.fov
 	await settle_stock()
@@ -86,7 +90,8 @@ func settle_stock() -> void:
 		await physics_frame
 		if tick < 60:continue
 		if groups.any(func(group):return group.busy()):continue
-		if game.loose.values().all(func(body):return not is_instance_valid(body) or body.freeze or body.sleeping):return
+		if game.loose.values().all(func(body):return not is_instance_valid(body) or body.freeze or body.sleeping):
+			stock_settled = true;return
 
 func take(place: Dictionary, stage: String) -> void:
 	var began := Time.get_ticks_msec()
@@ -94,13 +99,12 @@ func take(place: Dictionary, stage: String) -> void:
 	var feet := feet_of(place)
 	game.set_process(true);game.set_physics_process(true)
 	if game.paused:game.set_paused(false)
-	if place.has("first") and not game.hands.occupied():
-		for act in place.first:
-			if not await perform(act):fail("Nothing to press E on before "+place.id);return
-	if feet != Vector3.INF:
-		player.global_position = feet
-		player.velocity = Vector3.ZERO
-		PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)
+	if place.has("first"):
+		var problem := await prepare(place)
+		if not problem.is_empty():skip(place,problem);return
+	player.global_position = feet
+	player.velocity = Vector3.ZERO
+	PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)
 	game.player_controller.crouch_on = place.get("crouch",false)
 	game.player_controller.update_crouch(place.get("crouch",false),1.0)
 	aim(place)
@@ -124,7 +128,7 @@ func take(place: Dictionary, stage: String) -> void:
 	var frames := 0
 	# Pipelines compile while frames are drawn: count only frames that compiled nothing.
 	while steady < SETTLE_FRAMES and frames < MAX_FRAMES:
-		if feet != Vector3.INF:player.global_position = Vector3(feet.x,player.global_position.y,feet.z)
+		player.global_position = Vector3(feet.x,player.global_position.y,feet.z)
 		aim(place)
 		if steady == SETTLE_FRAMES-1 and not place.has("hud"):
 			# The aim outline is the crosshair's; the manual's own glows stay.
@@ -145,6 +149,7 @@ func take(place: Dictionary, stage: String) -> void:
 			"triangles":RenderingServer.viewport_get_render_info(rid,kind[1],RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME),
 			"draws":RenderingServer.viewport_get_render_info(rid,kind[1],RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)}
 	row.frames = frames
+	row.settled = stock_settled and steady >= SETTLE_FRAMES
 	row.eye = [snappedf(game.camera.global_position.x,.01),snappedf(game.camera.global_position.y,.01),snappedf(game.camera.global_position.z,.01)]
 	row.seconds = snappedf((Time.get_ticks_msec()-began)/1000.0,.1)
 	row.place = place
@@ -163,6 +168,24 @@ func close_panels(place: Dictionary) -> void:
 		"paused":game.set_paused(false)
 		"stages":game.hud.stage_picker.close_picker();game.set_paused(false)
 
+## Does a place's "first" acts once, and says why its picture can't be taken.
+func prepare(place: Dictionary) -> String:
+	if game.hands.occupied():
+		return "" if place.first == done_first else "Another place filled the hands first. Photograph this one in its own run."
+	for act in place.first:
+		if not await perform(act):return "There was nothing to press E on."
+	done_first = place.first
+	var held: String = game.hands.occupant()
+	return "" if held.begins_with(place.get("holding","")) else "The hands took %s, not %s." % [held if not held.is_empty() else "nothing",place.holding]
+
+## A place this version of the game can't show: a note in the index, not a failed run.
+func skip(place: Dictionary, reason: String) -> void:
+	taken += 1
+	print("SKIPPED\t",place.id,"\t",reason)
+	if check:return
+	var file := FileAccess.open(out.path_join(place.id+".json"),FileAccess.WRITE)
+	if file != null:file.store_string(JSON.stringify({"skipped":reason}));file.close()
+
 ## One of a place's "first" acts, through the aim and E the player uses.
 func perform(act: Dictionary) -> bool:
 	game.automation.place_player(point(act.feet)+Vector3.UP*.03)
@@ -175,10 +198,10 @@ func perform(act: Dictionary) -> bool:
 	for tick in 40:await physics_frame
 	return true
 
-## Where the player stands for this place; INF leaves them where the stage put them.
+## Where the player stands for this place: without feet or an eye, where the stage started them.
 func feet_of(place: Dictionary) -> Vector3:
 	if place.has("feet"):return point(place.feet)
-	return Vector3(place.eye[0],0,place.eye[2]) if place.has("eye") else Vector3.INF
+	return Vector3(place.eye[0],0,place.eye[2]) if place.has("eye") else start.origin
 
 func aim(place: Dictionary) -> void:
 	var camera: Camera3D = game.camera
@@ -186,6 +209,7 @@ func aim(place: Dictionary) -> void:
 	camera.fov = place.get("fov",field_of_view)
 	if place.has("eye"):camera.global_position = point(place.eye)
 	if place.has("look"):game.automation.look_at_point(point(place.look))
+	else:game.player.global_basis = start.basis;camera.rotation = Vector3.ZERO
 
 func point(at: Array) -> Vector3:
 	return Vector3(at[0],at[1],at[2])
@@ -201,7 +225,6 @@ func pipelines() -> int:
 ## "yes", or why no player could stand here: inside something, or nothing underfoot.
 func standing(place: Dictionary) -> String:
 	var feet := feet_of(place)
-	if feet == Vector3.INF:return "yes"
 	var space := (game.player as Node3D).get_world_3d().direct_space_state
 	var body := PhysicsShapeQueryParameters3D.new()
 	var capsule := CapsuleShape3D.new();capsule.radius = .24;capsule.height = 1.0 if place.get("crouch",false) else 1.6

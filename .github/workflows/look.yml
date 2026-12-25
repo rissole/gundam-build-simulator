@@ -135,11 +135,12 @@ jobs:
           path: before
           key: ${{ needs.plan.outputs.kept }}${{ github.run_id }}
       - env:
+          ONLY: ${{ inputs.only }}
           BESIDE: ${{ !inputs.alone && github.ref != 'refs/heads/main' }}
         run: |
           pip install -q pillow
           [ "$GITHUB_REF" = refs/heads/main ] && { mkdir -p pictures; cp before/* pictures/; }
-          python3 game/workshop/tools/look_shots.py sheets --shots pictures $([ "$BESIDE" = true ] && echo --before before)
+          python3 game/workshop/tools/look_shots.py sheets --shots pictures --only "$ONLY" $([ "$BESIDE" = true ] && echo --before before)
           cat pictures/index.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
