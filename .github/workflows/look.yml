@@ -9,8 +9,8 @@ name: Look pictures
 
 on:
   push:
-    branches: [swarm/V1]
-    paths: ['.github/workflows/look.yml', 'game/workshop/tools/look_*']
+    branches: [swarm/V1, swarm/V4a]
+    paths: ['.github/workflows/look.yml', 'game/workshop/**']
   workflow_dispatch:
     inputs:
       only:
@@ -34,8 +34,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJSON(github.event_name == 'push' && '["branch"]' || '["branch", "main"]') }}
-        part: [1, 2, 3, 4, 5]
+        version: ${{ fromJSON(github.event_name == 'push' && '["branch", "web"]' || '["branch", "main"]') }}
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,11 +55,11 @@ jobs:
           ls /usr/share/vulkan/icd.d/
       - name: Pictures, part ${{ matrix.part }} of 5
         env:
-          ONLY: ${{ inputs.only }}
+          ONLY: ${{ inputs.only || 'spawn hall-front hall-corner hall-se hall-ceiling hall-upper-deck gantry foot-rig aisle drawers-1m5 deep-foot-1 crane-bay hud-at-rig robot-floor orientation-room' }}
         run: |
           export VK_ICD_FILENAMES="$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)"
           xvfb-run -a -s "-screen 0 1600x900x24" python3 game/workshop/tools/look_shots.py shoot \
-            --out shots --shard ${{ matrix.part }}/5 ${ONLY:+--only $ONLY}
+            --out shots --shard ${{ matrix.part }}/3 ${{ matrix.version == 'web' && '--renderer web' || '' }} ${ONLY:+--only $ONLY}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -624,12 +624,12 @@ def lighting():
     # Additions to the three existing game omnis.
     payload = [
         dict(id="booklet", type="spot", position=(-32.85,9.30,2.29),
-             direction=(.264,-.965,0), color="#fff7eb", energy=7.2, range=5.2,
+             direction=(.264,-.965,0), color="#fff7eb", energy=1.8, range=5.2,
              spot_angle=28, shadow=False, group="annex"),
         dict(id="work", type="omni", position=(-21.85,8.75,3.2),
              color="#f4fcff", energy=1.15, range=5.7, shadow=False, group="annex"),
         dict(id="portal", type="spot", position=(-17.45,9.28,3.2),
-             direction=(.8,-.6,0), color="#e3f5ff", energy=7.0, range=5.9,
+             direction=(.8,-.6,0), color="#e3f5ff", energy=1.8, range=5.9,
              spot_angle=48, shadow=False, group="annex"),
     ]
     def light(name, pos, energy, reach, angle, direction, color):

@@ -103,7 +103,7 @@ func _light_cell() -> void:
 				glow.albedo_color = CYAN
 				glow.emission_enabled = true
 				glow.emission = CYAN
-				glow.emission_energy_multiplier = 2.5
+				glow.emission_energy_multiplier = .5
 				mesh.material_override = glow
 
 # --- Collision -----------------------------------------------------------------
@@ -259,8 +259,9 @@ func _build_visuals() -> void:
 	parts.lamp = door_scene.find_child("Lamp",true,false) if door_scene != null else null
 	if parts.lamp == null:parts.lamp = _stand_in(self,"Lamp",Vector3(d.x0-.05,d.y1+.19,(d.z0+d.z1)/2),Vector3(.1,.1,.1),RED)
 	_lamp_material = StandardMaterial3D.new()
+	# Shows its colour as it is: on black, at full strength.
+	_lamp_material.albedo_color = Color.BLACK
 	_lamp_material.emission_enabled = true
-	_lamp_material.emission_energy_multiplier = 3.0
 	(parts.lamp as GeometryInstance3D).material_override = _lamp_material
 	var lock := _model("lock")
 	if lock != null:annex_root.add_child(lock)
@@ -506,7 +507,7 @@ func _build_effects(wreck: Node3D) -> void:
 				_eye_material = authored.duplicate() if authored is StandardMaterial3D else StandardMaterial3D.new()
 				_eye_material.emission_enabled = true
 				_eye_material.emission = _colour(entry.get("color","#ff2036"))
-				_eye_material.emission_energy_multiplier = 4.0
+				_eye_material.emission_energy_multiplier = 1.0
 				effect.wait = 0.0
 			"sparks":
 				var sparks := _particles(entry,int(entry.get("count",3)),float(entry.get("lifetime_s",.14)),float(entry.get("speed_m_s",1.4)),.012)

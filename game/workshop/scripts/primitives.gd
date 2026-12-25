@@ -34,7 +34,8 @@ func new_material(color: Color, metal: float = 0.0, emissive: bool = false) -> S
 	if emissive:
 		mat.emission_enabled = true
 		mat.emission = color
-		mat.emission_energy_multiplier = 1.4
+		# Lit paint and a little more: linear tone mapping would wash out the rest.
+		mat.emission_energy_multiplier = .4
 	return mat
 
 func box(parent: Node3D, pos: Vector3, dimensions: Vector3, mat: Material, solid: bool = false) -> MeshInstance3D:
