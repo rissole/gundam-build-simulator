@@ -33,18 +33,16 @@ Everything is on `swarm/A3`, which holds all of `swarm/CH5` (`644ca17a`). Delete
 - The neck's trestles, foot straps and four eyes have no model; the Workshop plans the trestles at the booster stand, so their place for the neck is open. Work turned over on a bench isn't checked anywhere.
 - By hand estimate only: about 5 kg of push to lean a tie and press it home; the crane's reach over the neck's trestles.
 - By hand estimate only, for the shoulder: the test ball, about 20 kg, and its rod under the socket's 2 to 2.5 t; the strap round a ring half isn't drawn. The arm's build has to take both halves off the peg by crane or hoist.
-- The pictures still say "M12 × 40 screw" where the lists say "socket screw"; step 6 redraws them.
 
 ## The shoulder on top: done and left
 
-Steps 1 to 5 are done. The one full `whole.py fit`, on `7f90f9cb`'s data: 23 sub-assemblies checked, 0 wrong; weights 0 wrong; 2,571 screw holes, 0 wrong; supports, plugs, screw tips, clips and pins 0 wrong; 0 overlaps nobody planned, so the parked ring half 22 mm further out is clear. It still ended in FAILED, for one rule: "Ring on trial" and "Ring on its peg" were both crane pages in a row. The second is now "hoist, then snap". Only its words changed, so after that `sockets.py` and `whole.py` without `fit` were run, both "All checks pass."; the full check wasn't repeated. `coreframe.py tests` and `model_runs.py` exit 0. The chest: 4,426 pieces, 1,022 part numbers, 537 pages, 703 minutes.
+Merged, renumbered, weighed, checked and redrawn. The one full `whole.py fit`, on `7f90f9cb`'s data: 23 sub-assemblies checked, 0 wrong; weights 0 wrong; 2,571 screw holes, 0 wrong; supports, plugs, screw tips, clips and pins 0 wrong; 0 overlaps nobody planned, so the parked ring half 22 mm further out is clear. It still ended in FAILED, for one rule: "Ring on trial" and "Ring on its peg" were both crane pages in a row. The second is now "hoist, then snap". Only its words changed, so after that `sockets.py` and `whole.py` without `fit` were run, both "All checks pass."; the full check wasn't repeated. `coreframe.py tests` and `model_runs.py` exit 0. The chest: 4,426 pieces, 1,022 part numbers, 537 pages, 703 minutes.
 
 **Left, in this order:**
 
-1. In `design/torso/chest/parts`: `python3 NAME.py draw` for turn, hubmotor, sockets, base, skeleton, neck, dock, front, belly, seat. Scan the pictures for home paths. The old ones still say "M12 × 40 screw" where the lists say "socket screw".
-2. Push `swarm/A3` for the tests, note the run number here.
-3. One fresh reviewer for CH5's last fix and the shoulder together. To name: CH-805 goes in straight down in front of the motor; CH-802 has a round window now.
-4. New numbers in `turn` and `hubmotor` are in no Astra run, so `model_runs.py` counts them as made by script. Modelling may want CH-802, 803 and 816 in a run.
+1. The tests on GitHub: the newest run on `swarm/A3`.
+2. One fresh reviewer for CH5's last fix and the shoulder together. To name: CH-805 goes in straight down in front of the motor; CH-802 has a round window now.
+3. New numbers in `turn` and `hubmotor` are in no Astra run, so `model_runs.py` counts them as made by script. Modelling may want CH-802, 803 and 816 in a run.
 
 ## Astra's chest runs
 
