@@ -31,7 +31,7 @@ class RunnerTests(unittest.TestCase):
                 runner.cases()
 
     def test_every_stage_has_its_pages_walked(self):
-        """Orientation has no machines or parts to cue, and `complete` no pages."""
+        """Orientation has its own manual and tests (orientation_test); `complete` has no pages."""
         walked = {walk.split(':')[0] for walk in CUE_WALKS.values()}
         self.assertEqual(set(runner.stage_order()) - {'orientation', 'complete'}, walked)
         for stage in walked:

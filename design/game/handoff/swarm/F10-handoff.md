@@ -1,25 +1,30 @@
 # F10 handoff: every step shows the player where to go
 
-Branch `swarm/F10`, worktree `.claude/worktrees/F10`, pushed for its tests. Testable outcome: every manual page of every stage, in the manual's order, on GitHub, a page not reached is a failure; proved by foot F03 and K02 failing on `810b4d78`.
+Branch `swarm/F10`, worktree `.claude/worktrees/F10`. Testable outcome: every manual page of every stage, in the manual's order, on GitHub, a page not reached is a failure; proved by foot F03 and K02 failing on `810b4d78`.
 
-**Done, each proved by real input, each its own commit**
-1. `d9e965fb` The glow order was real, on all four suspected pages and on "Service block": the lever up the stair was lit first, and again after the player came down. A machine says when an objective takes the player up (`equipment.gd` `manual_climbs()`; only the leg rig walkways to LOW or HIGH do); its shelves then light first and the manual marks the part's row. `walkway_fetch_input_test`.
-2. Crane lift: the walk was at fault. Nobody held the platform's open controls, so the crane rightly stopped. It now holds Space and C there on real ticks.
-3. `caee44ff` Ankle adapter: the game was at fault, a dead end. Every stand refused it ("too big") by 2 mm of a collision box. `adapter_stand_input_test`.
-4. `a66a70f8` A machine stopped by the crane says to move the crane and lights its console. `47565ea7` "Connection is obstructed" and "View obstructed" are gone (`targeting.gd` `sight_refusal()`).
+**Game fixes, each proved by real input, each its own commit**
+1. `d9e965fb` Shelves light before the lever up the stair (`manual_climbs()`); `walkway_fetch_input_test`.
+2. `caee44ff` The roll adapter goes on a stand again (dead end); `adapter_stand_input_test`.
+3. `a66a70f8`, `47565ea7` Refusals by the crane and out-of-sight places name the obstacle and what to do.
+4. `e117322b` The hip manifold goes into the keel (HF-21, dead end: the housing's solid box hid the seat from everywhere; `sight_depth` in `author_hip_build.py`); `keel_manifold_input_test`, 0 of 3 stands before, 3 of 3 after.
+5. `8ef9fa3c` What failed in run 51784776786 on `0b22352d`: `sight_refusal()` without an equipment registry, a test stub, a staging order, one expected wording, and seven backpack reach entries that are reached now.
 
-**The walk** (`tests/kit/manual_walk.gd` on `cue_walk.gd`)
-- Whole, no fault: foot, actuator, foot_drives, foot_sole, hip_waist, hip_armour, pelvis, left_leg_build (109 s here, so split it), hip_cylinders_a. hip_waist was rerun after the last ignore line came out: not needed, the walk had left the camera at the console. left_leg_build and pelvis were not rerun after that; foot_drives and foot_sole not since the start of the session.
-- hip_frame stops at keel p0.1: the drawer meets the crane, the refusal's console is followed, but the retry finds the slide still "moving". A player lets go of the lever; make `_asides()` let go too, then check it goes on.
-- left_leg_dock walks whole with 2 faults, p1.5 and p11.3: the lit cart lever says "Step onto the leg cart first." Put the walk's player aboard before that look; don't add it to `NOT_THERE_YET`.
-- Not run: right_leg_build, hip_cylinders_b, right_leg_dock, chest, core_coils, core, backpack, left_arm, right_arm, pauldrons, head, head_sensors. orientation and complete have no walk.
-- Objectives an earlier page already did show as `met`. `_hangs()` still counts a gantry rope as a stand; `_control()` checks reach only for controls on the crane's deck.
+**The walk on GitHub** (`a2ca3a2e`): `CUE_WALKS` in `tools/test_inventory.py` makes a routine case a stage (`cue_<stage>`), run by `tests/kit/cue_walk_run.gd -- --walk=stage[:from:to]`; `runner_contracts` fails if a stage has none. A lit control's refusal is asked again with the player stood at it (replaced the ignore list); a stopped handle is let go before the retry; a row the same work ticked is `met`.
+
+**Walked here, whole, no fault:** hip_frame, hip_armour, left_leg_dock, right_leg_build, hip_cylinders_b, right_leg_dock, chest, pauldrons, head, head_sensors. Clean last session, not rerun here since the walk changed: foot, actuator, foot_drives, foot_sole, hip_waist, pelvis, left_leg_build, hip_cylinders_a.
+
+**Faults left, five cases, game or walk not yet known**
+- `cue_core_coils`: coil p5.2 `pc-311` and p6.1 `pc-312`, every stand aims at a neighbour (the walk looks only at the exact point; `coil_terminals_input_test` and `coil_cap_input_test` say if a player can: try a few points round it); lead p1.3, `lock:core_lead_1/lock_2` is lit but draws nothing; coils 2, 3, 4 p2.1, `pc-307` refused with "Move the coil off stand F first." (E, and the earth cap off C) and its place unlit: does anything send the player to that stand?
+- `cue_core`: chest p2.6, "the work changed nothing" (see `operate()` for `core_guide`); p2.7 on not reached.
+- `cue_backpack`: chest p6.1, both `hinge_keeper` places, "the hip assembly is in the way" from all 6 stands and no rope serves them; p9.1, `take_weight`: "Refit both magnetic connectors with the matching crane down at the backpack." The walk has flown the crane off by then, or the page order is wrong.
+- `cue_left_arm` chest p14.2 and `cue_right_arm` p22.2: `drive_1_b_keeper`, the same as the hinge keepers.
+These rigs are due for replacement: fix the cue or the place, don't redesign.
 
 **Next, in order**
-1. The two stages above, then the ones not run.
-2. Open findings of the old walk: left pauldron's rear closure and the closures of p28, p29, p32, p33 (`tests/zz_rope_fit.gd`, `PROBE_STAGE`, `PROBE=owner|slot|rope`). The old "no control lit" at left_leg p39.3 did not come back in the walk of left_leg_build, nor pelvis p11.5 in left_leg_dock. Then delete the untracked `zz_*.gd`.
-3. Save-and-load look (JSON round trip of `equipment.save_capture()` / `apply()`); prove on `810b4d78` (`asked_entries()` and `fetching_first()` need guards there); one routine case a stage in `test_inventory.py` (`STAGED`, 180 s a case), long ones split by `walk(stage, from, to)`; table for changed pages in `run_review.py`; `review-process.md` "Direction first"; push, green run, report.
+1. The five cases above, one commit each, a real-input case for each game fault.
+2. Pauldron rear closures: the new walk finds no fault, but `_hangs()` counts a gantry rope as a stand. Check left pauldron rear, p28, p29, p32, p33 with `tests/zz_rope_fit.gd` (`PROBE_STAGE`, `PROBE=owner|slot|rope`), then delete the untracked `zz_*.gd`.
+3. Save-and-load look (JSON round trip of `equipment.save_capture()` / `apply()`); prove the check fails on `810b4d78` (`asked_entries()` and `fetching_first()` need guards there); changed-pages table in `run_review.py` (its `CAP` can drop a changed stage's walk); `review-process.md` "Direction first" and `tests/TESTING.md`; `ci_seconds.py` after a green run; report.
 
-**To run:** in `/private/tmp/claude-501/s/864061506470/scratchpad/f10/`: `sweep <label> <stage>...` walks stages and prints only faults, `t <log> <test.gd>` runs one case. Staged saves are in `fx` beside them, made at `f18d110e`; if gone, `tests/kit/stage_fixtures.gd` with `GUNDAM_STAGE_FIXTURE_STAGES`.
+**To run:** in `/private/tmp/claude-501/s/864061506470/scratchpad/f10/`: `case <log> <stage[:from:to]>` walks a stage and prints only faults, `t <log> <test.gd>` runs one case. Staged saves are in `fx` beside them, made at `f18d110e`.
 
-**Rules and dead ends:** one headless Godot at a time; sweeps on GitHub. Moving the crane needs 3 physics ticks before anything sweeps against it. Teleporting the player with a two-hand part strands the part. Not this packet: the cue look change and `swarm/L6b`'s pages.
+**Rules and dead ends:** one headless Godot at a time. Moving the crane needs 3 physics ticks before anything sweeps against it. Teleporting the player with a two-hand part strands the part. Right-leg p23.4 (table to the build station) ticks itself: the right lane is the build station. Not this packet: the cue look change and `swarm/L6b`'s pages.
