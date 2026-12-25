@@ -20,7 +20,7 @@ RUNS = [
  ("chest_door_screens", "Door skin and pad, latch, hinges; the screens' latch and corner", "622 623 620 612 621 626 631 628 611 637 653 654 655 656 671"),
  ("chest_sealed_b", "Sealed things of the seat, sticks, door, screens, intake, hatch and front", "sealed:seat sticks pedals door screens intake hatch front mounts"),
  ("chest_front", "The right half's armour, rail hook, hatch fittings (the left half is mirrored by script)", "907 908-R 909-R 910-R 911-R 912-R 913-R 914-R 915-R 916-R 917-R 918-A 919-F 919-G 919-H"),
- ("chest_intake", "Ochre frame, vanes, catches, filter drawer", "851-A 851-B 851-C 851-D 852 853 857 858 859 862 864 868 869 879-F 879-K"),
+ ("chest_intake", "The right intake's ochre frame and filter drawer (the left ones are mirrored by script), vanes, catches", "851-A 851-B 851-C 851-D 852 853 857 858 859 862 864 868 869 879-F 879-K"),
  ("chest_fan_opener", "The fan and its motor; clutch and gear carrier of the hatch's opener", "870 871 872 876 877 878-A 878-B 878-C 879-A 879-B 879-G 879-H 885-E 887-A 879-J"),
  ("chest_hatch", "Hatch armour, both handles, catch, hinge arm", "892-A 892-B 892-C 893-A 893-B 893-C 881-A 881-B 881-C 881-D 884 888 895-A 895-B 896"),
  ("chest_top_backs", "Roof, collar, right back plate's skins, hook arm (left skins by script)", "930 931 932-A 932-B 932-C 932-D 932-E 929 933-D 933-A 939-R 940-R 941-R 938 943"),
@@ -35,7 +35,7 @@ FAMILY = [("Mirrored lefts", "The right one, mirrored", lambda k, n, q, every: k
 def sort():
     S = whole.subs(); own, sealed, leads, hard = collections.OrderedDict(), collections.OrderedDict(), set(), set()
     for n, s in S.items():
-        for p in s.pieces:
+        for p in s.pieces+s.lefts:
             k = kit.short(p.pn)
             if not k.startswith("CH-"): hard.add(k); continue
             own.setdefault(k[3:], (p.name, p, n))

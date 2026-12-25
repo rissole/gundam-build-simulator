@@ -1,6 +1,6 @@
 # After CH3: what others need from the chest
 
-The chest is designed from single pieces in 20 sub-assemblies: 3,848 pieces, 901 part numbers, 486 pages, about 10 hours before walking. Start at [the direction page](../../../torso/chest/direction.md), then [the interfaces](../../../torso/chest/parts/README.md).
+The chest is designed from single pieces in 20 sub-assemblies: 3,848 pieces, 916 part numbers, 486 pages, about 10 hours before walking. Start at [the direction page](../../../torso/chest/direction.md), then [the interfaces](../../../torso/chest/parts/README.md).
 `python3 design/torso/chest/parts/whole.py fit` runs every check. After a change run that `NAME.py`, then this, then `model_runs.py`. `NAME.py pick CH-955` is the quick try. `door.py swing` and `screens.py way` run only when asked. At most two of these run at once; the kit makes the rest wait.
 
 **First: the trim round the core's door.** The user chose "Core frame A" on 2026-12-25: a gunmetal heart frame in two halves with four windows, ivory side plates and sill, from `design/torso/backpack/core-surround.md` (swarm/BP1 until merged). Not started. It needs a new sub-assembly with its own numbers, pages and checks.
@@ -9,6 +9,14 @@ The chest is designed from single pieces in 20 sub-assemblies: 3,848 pieces, 901
 - **Why:** the rear waist bolts are upright, M36 × 160, heads at |X| 0.84, Y−0.58, top Z11.46. `keep_clear()` in base.py keeps Ø0.18 × 0.89 free above each for the wrench. The window, Ø0.18 at |X| 0.745, Z11.62, Y−1.11, is 0.53 behind the bolt and 0.16 above its head. An upright wrench can't pass it; a slim ratchet held level would get about 15° a stroke, blind. With the corners open the bolts are worked as today.
 - **Also the chest's:** the rear face of kerb CH-135 gunmetal, the pilot's side stays yellow; the back plates' inner post and foot rib ivory, with a 15 mm chamfer on the skin there; a slot, open upward, in the side plates' top for the back plates' rubber feet at |X| 1.20, Z12.64.
 - **Check:** the round gauge (Ø0.84), the core's way in (|X| 0.65, Z11.30..12.60, behind Y−1.15), the rib pins' and header's ways in, and the frame's four bolts a side into the spine leg at |X| 1.14 against what is in that leg.
+
+**Known and open**
+
+- `sockets.py more` fails, and did before CH3: the arm's motors run into clevises CH-835 and bushes CH-836. `whole.py fit` doesn't run it.
+- `screens.md` counts two link plugs and two screen cables, `whole.py` counts four of each (413 or 417 pieces).
+- The left socket and left intake are drawn only in `whole.py fit`; supports, plugs and screw tips are tried on the right ones.
+- Thin after CH3: 6 mm of aluminium under the M16 heads in CH-919-B and the M10 heads in CH-905; the foot's stub CH-833, now with two pin holes; fan plate CH-865.
+- Small moves since the last drawing don't show in the pictures of the sockets, base, skeleton and sticks.
 
 **What CH3 changed**
 

@@ -1,6 +1,6 @@
 # Neck: the head's fixed mount
 
-80 pieces, 33 part numbers, 16 pages, about 14 minutes by the kit's count. Pieces: [neck.csv](neck.csv), from [neck.py](neck.py). Numbers CH-351..375. The sizes others use: [the interfaces](README.md) and [the head](../../../head.md).
+80 pieces, 34 part numbers (21 its own, 13 shared hardware), 16 pages, about 14 minutes by the kit's count. Pieces: [neck.csv](neck.csv), from [neck.py](neck.py). Numbers CH-351..375. The sizes others use: [the interfaces](README.md) and [the head](../../../head.md).
 
 ![Pulled apart, in two parts](neck-apart.jpg)
 ![Together](neck-together.jpg)

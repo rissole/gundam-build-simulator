@@ -1,6 +1,6 @@
 # Shoulder sockets
 
-**One socket: 142 pieces, 56 part numbers (34 its own, 22 shared hardware), 37 pages, about 29 minutes** by the kit's count. There are two; the second is the mirror image from the same pieces.
+**One socket: 142 pieces, 56 part numbers (34 its own, 22 shared hardware), 37 pages, about 29 minutes** by the kit's count. There are two, and the left is the mirror image of the right. Two pieces come right and left, so both sockets together take 58 part numbers.
 Pieces and checks: [sockets.py](sockets.py) (add `more` for turning, the ring's trial and the arm's way in); list: [sockets.csv](sockets.csv). Shape and sizes: [the shoulder](../../../arms/shoulder-and-upper-arm.md).
 
 ![Pulled apart, in three parts](sockets-apart.jpg)
@@ -75,12 +75,14 @@ Pieces and checks: [sockets.py](sockets.py) (add `more` for turning, the ring's 
 
 ## The second socket, left and right
 
-- **No piece is handed.** Plates turn over, the rest is the same from front and back. So there are no left or right part numbers.
-- They differ in how they are put together. The ghost on the bench shows the side. At the lift: "Bring this socket to the robot's left side."
+- **Two pieces come right and left,** each with its own place on the shelf: the long plate (CH-802-R, -L), whose screw heads sink into its outer face, and the arm plug's bracket (CH-848-R, -L), whose arm points down and outwards.
+- **Everything else is the same part in both.** The spine foot has two pin holes, one for each side. The plug arm has the same hollows in both faces, so it turns over. The ring halves hang the other way about on their peg, key where the slot was.
+- The ghost on the bench shows the side. At the lift: "Bring this socket to the robot's left side."
 - The second goes faster: cup in one page, bridge in two. Or the player builds both side by side.
 
 ## What stops a mistake
 
+- With the wrong long plate the hollows for the screw heads face into the box, and the heads stand out where the root has to slide.
 - Only the back petal has four thick holes, and only they meet the saddle's.
 - The ring won't close unless both keys sit in their slots.
 - The dust cap waits for the trial, so it never hides a missing page.
@@ -97,7 +99,7 @@ Cup, rim and liner; two-piece ring, four bolts, four washers; root; bridge with 
 
 - **Motors:** eye Ø90 × 48 with a Ø40 hole; neck at most Ø28 for the first 140 mm, body Ø100. The arm's 15° cone and 5° twist then clear.
 - **Workshop:** two tools, a **grease pump** (a nipple needs one) and the **wooden test ball**, Ø0.68 with a handle. A bench crane; space 1.6 × 1.6 m.
-- **Modelling:** the drawings don't show holes. The saddle's hollow, petals, liners, keys and grease gaps are the shapes to get right.
+- **Modelling:** of the two pairs the right one is modelled and the left one mirrored. The drawings don't show holes. The saddle's hollow, petals, liners, keys and grease gaps are the shapes to get right.
 - **Dock:** its shoulder plug waits at (1.36, −0.50, 14.10); the socket for it is under the tongue at (1.615, −0.55, 14.165), facing down. It needs about 0.4 m of slack.
 
 ## Clashes

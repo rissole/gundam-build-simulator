@@ -1,6 +1,6 @@
 # The chest intakes
 
-One idea: **the chest breathes, and you build the lung.** Vanes open, a filter catches the dust, a fan you wound yourself pulls the air in. 150 pieces, 59 part numbers (47 of our own, 2 borrowed from the wheels and sticks, 10 shared hardware), 28 pages, about 20 minutes for one.
+One idea: **the chest breathes, and you build the lung.** Vanes open, a filter catches the dust, a fan you wound yourself pulls the air in. One takes 150 pieces, 59 part numbers (47 of our own, 2 borrowed from the wheels and sticks, 10 shared hardware), 28 pages, about 20 minutes. Thirteen of the numbers come right and left, so both intakes together take 72.
 Pieces and pages: [intake.py](intake.py), [intake.csv](intake.csv). Rules and room: [README](README.md).
 
 ![Pulled apart](intake-apart.jpg)
@@ -54,7 +54,14 @@ Every page's `tell` line is in intake.py. The whole thing grows upwards from the
 
 **Then on the chest:** tighten the two bolts through the open mouth, lift the intake in and press. The plug finds its socket and the four noses click.
 
-**The second intake.** It is the mirror, and goes faster. These come left and right: frame rails, walls, vanes, vane rails, link bar, bracket, plate, drawer, mesh, filter, spring wire, seal, wires. Motor, fan, ring, arms, catches, keys and all hardware are the same parts. The player may do the motor or the frame first.
+**The second intake.** It is the mirror image, and goes faster. **Thirteen pieces come right and left** (`-R`, `-L`), each with its own place on the shelf: the four frame rails, the four walls, both vane rails, the vane motor's bracket, the link bar and the filter drawer.
+Everything else is the same part in both:
+
+- **Turned over:** the fan plate (the same groove in both faces, every hole right through), the seal, mesh, filter and spring wire.
+- **Both fans turn the same way round,** so motor, hub, blades and guard are the same, and both guards close with the same quarter turn. The wires leave the motor cap at its lowest point.
+- Vanes, strap, arms, catches, keys and all hardware fit either side; the wires are soft.
+
+ The player may do the motor or the frame first.
 
 ## What stops a mistake
 

@@ -1,4 +1,4 @@
-"""One number, one shape: is every copy of a part number the same solid, only turned and moved? A mirror image is another shape. And does one shape ever have two numbers?
+"""One number, one shape: is every copy of a part number the same solid, only turned and moved? A mirror image is another shape. And does one shape ever have two numbers? Where a sub-assembly draws one unit and the second is its mirror image, every piece has to be its own mirror image too, soft, laid the other way about (`alike`) or split into right and left.
 
     python3 design/torso/chest/parts/shapes.py [NAME ...]          a minute or two; whole.py fit runs it too
     python3 design/torso/chest/parts/shapes.py [NAME ...] why      where a piece differs from its own mirror image
@@ -99,6 +99,12 @@ def look(subs):
         if len(forms) > 1:
             mirror = len(forms) == 2 and same(Solid(forms[0][0].q.piece, (-forms[0][2], 1, 1)), forms[1][0])
             bad.append((pn, ps[0][1].name, "a mirrored pair" if mirror else f"{len(forms)} shapes", [[(a, b, k) for a, b, k in f[1]] for f in forms]))
+    for n, s in subs.items():                 # the second unit isn't drawn: what would it need that the first one hasn't got?
+        if s.second != "mirror": continue
+        for p in {kit.short(p.pn): p for p in reversed(s.pieces)}.values():
+            if soft(p) or p.alike is not None and not p.hands: continue
+            own = same(Solid(p), Solid(p, (-1, 1, 1)))
+            if own == p.hands: bad.append((kit.short(p.pn), p.name, "its own mirror image, and needs no left and right" if own else "one-sided, but the second unit is a mirror image", [[(n, p.pn, len(p.placed))]]))
     twins = []; ks = [k for k in reps if k.startswith("CH-")]; size = lambda k: sorted(round(v, 4) for v in reps[k][1].size)
     for a, b in itertools.combinations(ks, 2):
         if reps[a][1].mat != reps[b][1].mat or any(abs(x-y) > .02+.3*y for x, y in zip(size(a), size(b))): continue
@@ -116,5 +122,5 @@ def main():
         if "why" in sys.argv: print(f"  {pn} {name}: {what}; {differ(drawn[forms[0][0][1]])}"); continue
         print(f"  FAIL {pn} {name} is {what}: "+" / ".join(", ".join(f"{a} {b} x{k}" for a, b, k in f) for f in forms))
     for a, x, b, y in twins: print(f"  FAIL {a} {x} and {b} {y} are the same shape")
-    print(f"One number, one shape: {len(bad)} numbers with two shapes, {len(twins)} shapes with two numbers."); sys.exit(bool(bad or twins))
+    print(f"One number, one shape: {len(bad)} numbers with two shapes or a wrong side, {len(twins)} shapes with two numbers."); sys.exit(bool(bad or twins))
 if __name__ == "__main__": main()

@@ -7,9 +7,9 @@ Coordinates are the installed ones. It is built 3.60 m further forward and 0.05 
 
 | | Pieces | Part numbers | Pages | Minutes |
 | --- | --- | --- | --- | --- |
-| Wheels (bench) | 140 | 44 | 12 | 15 |
+| Wheels (bench) | 140 | 43 | 12 | 15 |
 | Floor (on the track) | 107 | 33 | 14 | 15 |
-| Cage (on the floor) | 173 | 59 | 15 | 24 |
+| Cage (on the floor) | 173 | 60 | 15 | 24 |
 
 ## How it works
 

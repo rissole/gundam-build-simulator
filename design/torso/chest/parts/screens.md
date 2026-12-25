@@ -89,7 +89,7 @@ It has no first-light page of its own; it lights when it is plugged in on the do
 ## Not proven
 
 - The lower panel stands alone in its 20 mm groove until the upper one is in. It should lean a little and stay; that was not worked out.
-- The left window: taken as the mirror of the right. The person carrying a panel was not checked, only the panel. Weight is a guess, about 8 kg each.
+- The left window takes the same panels turned round: latches, sockets and tongue lie the same from a panel's middle. Their way in was tried on the right only. The person carrying a panel was not checked, only the panel. Weight is a guess, about 8 kg each.
 - The main screen's cable is drawn 0.66 m long; how it hangs as the door swings was not checked.
 - Heat, glare, and how 40 panel tiles feel to click.
 

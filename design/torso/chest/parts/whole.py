@@ -125,7 +125,7 @@ def in_order(S):
     print(f"Bolting: {sum(ends)} of {len(rows)} pages end in it; {len(pairs)} neighbouring pairs: "+"; ".join(f"{a[0]} {a[1]} ({a[3]}) / {b[1]} ({b[3]})" for a, b in pairs))
     return rows, bad, kinds
 def fit(S):
-    parts = [(n, q) for n, s in S.items() for p in s.pieces if not (n == "screens" and p.page.startswith("m-")) for q in p.placed]; hit = {}      # the main screen is drawn on its bench
+    parts = [(n, q) for n, s in S.items() for p in s.pieces if not (n == "screens" and p.page.startswith("m-")) for q in p.placed]+[(n, q) for n, s in S.items() if s.second == "mirror" for q in kit.across(s)]; hit = {}      # the main screen is drawn on its bench
     parts.sort(key=lambda t: t[1].lo[0]); live = []
     for n, q in parts:
         live = [t for t in live if t[1].hi[0] > q.lo[0]+kit.TOL]
@@ -251,9 +251,9 @@ def main():
     print(f"{'':10} pieces numbers pages minutes  states")
     for n, s in S.items():
         c = kit.counts(s); pg = {g.id: times(n, s, g) for g in s.pages}; c.update(pieces=sum(len(p.placed)*pg[p.page] for p in s.pieces), minutes=(sum(kit.seconds(p)*pg[p.page] for p in s.pieces)+sum((6+g.extra)*pg[g.id] for g in s.pages))/60); k, b = walk(s); bad += [f"{n}: {x}" for x in b]; tot.update({a: v for a, v in c.items() if a != "numbers"}); print(f"{n+(f' x{s.units}' if s.units > 1 else ''):10} {c['pieces']:6} {c['numbers']:7} {c['pages']:5} {c['minutes']:7.0f} {k:7}")
-        for p in s.pieces:
-            (own.add(p.pn) if p.pn.startswith("CH-") else hard.update({kit.short(p.pn): len(p.placed)*pg[p.page]}))
-            if p.ready: ready.append((n, kit.short(p.pn), p.name, len(p.placed)*pg[p.page], f"{p.size[0]*1000:.0f} mm", p.ready))
+        for p, many in kit.needed(s, pg.get):
+            (own.add(p.pn) if p.pn.startswith("CH-") else hard.update({kit.short(p.pn): many}))
+            if p.ready: ready.append((n, kit.short(p.pn), p.name, many, f"{p.size[0]*1000:.0f} mm", p.ready))
         md.append(f"| [{SAYS[n][0]}](parts/{'hull' if n in ('wheels', 'floor', 'cage') else 'armour' if n in ('front', 'top', 'backs') else n}.md) | {SAYS[n][1]} | {SAYS[n][2]} | {c['pages']} | {c['pieces']} | {c['numbers']} | {c['minutes']:.0f} |")
     md.append(f"| **All** | | | **{tot['pages']}** | **{tot['pieces']}** | **{len({kit.short(p) for p in own})+len(hard)}** | **{tot['minutes']:.0f}** |")
     page_tables(whole=["| Sub-assembly | What it is | Built | Pages | Pieces | Part numbers | Minutes |", "| --- | --- | --- | --- | --- | --- | --- |", *md], ready=["| Ready-made | In | Count | Longest side | Why |", "| --- | --- | --- | --- | --- |"]+merged(ready))
@@ -272,7 +272,7 @@ def main():
     bad += [f"{p.pn} in {n} is outside its numbers and no other sub-assembly has it" for n, s in S.items() for p in s.pieces if p.pn.startswith("CH-") and kit.short(p.pn) not in home]
     if "fit" in sys.argv:
         import shapes
-        pairs, twins = shapes.look(S); bad += [f"{k} {name} is {what}" for k, name, what, _ in pairs]+[f"{a} {x} and {b} {y} are the same shape" for a, x, b, y in twins]; print(f"\nOne number, one shape: {len(pairs)} numbers with two shapes, {len(twins)} shapes with two numbers")
+        pairs, twins = shapes.look(S); bad += [f"{k} {name} is {what}" for k, name, what, _ in pairs]+[f"{a} {x} and {b} {y} are the same shape" for a, x, b, y in twins]; print(f"\nOne number, one shape: {len(pairs)} numbers with two shapes or a wrong side, {len(twins)} shapes with two numbers")
         own_ = sum(map(alone, S), [])
         bad += own_; print(f"\nEach sub-assembly by itself: {len(S)} checked, {len(own_)} wrong"); t = supports(S)+tips(S)+clips(S)+pins(S); bad += t; print(f"\nSupports, plugs, screw tips, clips and pins: {len(t)} wrong"); h = fit(S); print(f"\nAgainst each other: {len(h)} overlaps nobody planned")
         for (a, b), (v, m, bn, n, qn) in sorted(h.items(), key=lambda t: -t[1][0]): print(f"   {v*1000:4.0f} mm or more: {a} / {b}   ({m} {bn} / {n} {qn})")

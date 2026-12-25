@@ -137,7 +137,7 @@ LOOSE = ("H-10030", "W-10", "CH-778-3")                       # already in the w
 CARRY = [(-.10, 1.40, .37), (-.10, 0, .37), (-.026, 0, .37), (-.026, 0, .024), (0, 0, .024)]
 FITS = [("CH-770", "CH-771", "gears"), ("CH-779-1", "CH-773", "the boot's neck stretches over the tube"), ("CH-779-1", "CH-779-2", "squeezed rubber"), ("CH-779-1", "CH-779-3", "squeezed rubber"), ("CH-762", "CH-760", "squeezed rubber"), ("CH-778-1", "CH-778-2", "plug"), ("CH-779-1", "CH-778-1", "the soft neck pushes the wire's end aside on its way down")]
 kit.ways(P, {"CH-757": "each arm is swung out 7 mm, 5 degrees, to slip its hook in; let go, they close on the pin"})
-SUB = Sub("sticks", "Pilot's stick (one of two)", (751, 779), (.32, .5805, -.18, .50, 12.92, 13.50), PAGES, P, fits=FITS, fixed=FIXED, mount=(), view=(-34, 22), units=2)
+SUB = Sub("sticks", "Pilot's stick (one of two)", (751, 779), (.32, .5805, -.18, .50, 12.92, 13.50), PAGES, P, fits=FITS, fixed=FIXED, mount=(), view=(-34, 22), units=2, second="turned")
 
 class Turned(Placed):
     """A placed piece turned about the pivot line (or the trigger's pin) by some degrees; positive is stick forward."""

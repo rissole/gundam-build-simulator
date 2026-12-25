@@ -67,7 +67,7 @@ hx = lambda y: [(.70, .8135, y-.0065, y+.0065), (.8265, 1.02, y-.0065, y+.0065)]
 DECK = [box(*r, 12.36, 12.40) for r in [(.70, 1.02, -.60, -.3615), *hx(-.355), (.70, 1.02, -.3485, -.2515), *hx(-.245), (.70, 1.02, -.2385, .33)]]
 FIXED = DECK+[box(.58, .69, -.50, .33, 12.22, 12.40), box(1.02, 1.28, -.60, .33, 12.38, 12.52)]
 mm = lambda x, y: (x/1000, y/1000, 0)
-SUB = Sub("mounts", "Cockpit mount (one of four)", (301, 349), (.74, 1.00, -.38, -.22, 12.38, 12.50), PAGES, P, fixed=FIXED, mount=[(0, 0, .15)], view=(38, 24), units=4, moves=[
+SUB = Sub("mounts", "Cockpit mount (one of four)", (301, 349), (.74, 1.00, -.38, -.22, 12.38, 12.50), PAGES, P, fixed=FIXED, mount=[(0, 0, .15)], view=(38, 24), units=4, second="same", moves=[
     ("jaws open", ["CH-309", "D-06020"], lambda t: mm(0, OPEN*t), ["CH-308"]),
     ("ring pulled", ["CH-308", "CH-310", "CH-313", "D-06020@ring"], lambda t: mm(PULL*t, 0), ["CH-311", "CH-309", "D-06020"])])
 

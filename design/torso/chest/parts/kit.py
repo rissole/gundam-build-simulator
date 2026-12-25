@@ -84,10 +84,11 @@ class Placed:
 class Piece:
     """pn: part number. page: the page it goes on. add/cut: its solids and its holes, in place. at: places as offsets; mirror 'x' also puts one at -X ('y' at -Y).
     hands=True: mirrored copies are another shape, so they get a number of their own: CH-110 becomes CH-110-R (as drawn) and CH-110-L. First try to make the piece its own mirror image. `fits`, `moves` and the drawings may go on saying CH-110 for both.
+    alike: only where the second unit is the first one's mirror image (Sub, second="mirror"): that unit has this very piece all the same, laid the other way about. Seen in a mirror it sits as drawn here but flipped at X = alike, and the check tries it there too.
     way: offsets it passes on its way in, ending where it sits, e.g. [(0,0,.2)]. joint: how it is held for good; holds: what holds it until then; job: what it does.
     carry: pocket, hand, two-hand or crane. mat: a colour of COL. made: its material in words. ready: why it comes ready-made, for a sealed thing the size of a fist."""
-    def __init__(s, pn, name, page, add, job, joint, holds, way=(), cut=(), at=((0, 0, 0),), mirror="", carry="hand", tool="hand", mat="frame", made="steel", ready="", apart=None, label=True, hands=False):
-        s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, carry, tool, mat, made, ready, label; s.hands, s.was = hands, pn
+    def __init__(s, pn, name, page, add, job, joint, holds, way=(), cut=(), at=((0, 0, 0),), mirror="", carry="hand", tool="hand", mat="frame", made="steel", ready="", apart=None, label=True, hands=False, alike=None):
+        s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, carry, tool, mat, made, ready, label; s.hands, s.was, s.alike = hands, pn, alike
         m = re.fullmatch(r"(H|L|W|N|D|R|P)-(\d\d)(\d{3})?", short(pn))     # shared hardware has one name everywhere; a cone-nosed drift pin isn't a dowel
         if m and not name.startswith("Drift"): d, n = int(m[2]), int(m[3] or 0); s.name = {"H": f"M{d} × {n} screw", "L": f"M{d} × {n} low screw", "W": f"M{d} washer", "N": f"M{d} nut", "D": f"Ø{d} × {n} pin", "R": f"Spring ring Ø{d}", "P": f"Ø{d} × {n} split pin"}[m[1]]
         if not s.ready and pn.startswith("CH-") and re.search(r"(cable|lead|wire|loom)s?$", name, re.I) and max(max(a.hi[i] for a in s.add)-min(a.lo[i] for a in s.add) for i in range(3)) > FIST: s.ready = "Lead: a cable with its plugs on, coiled to the size of a fist"
@@ -104,6 +105,25 @@ def _hands(p):
         if out: q.label = False
         if q.placed: out.append(q)
     return out
+def _lefts(pieces):
+    """The numbers only the second, mirrored unit has: CH-802-L for a drawn CH-802-R, at its own place on the other side."""
+    out = []; have = {p.pn for p in pieces}
+    for p in pieces:
+        if not p.hands: continue
+        a, *at = p.pn.split("@"); pn = "@".join([a[:-1]+{"R": "L", "L": "R"}[a[-1]], *at])
+        if pn in have: continue
+        q = copy.copy(p); q.pn, q.twin, q.label = pn, p.pn, False; q.placed = [Placed(q, (-z.off[0], *z.off[1:]), (-z.flip[0], *z.flip[1:])) for z in p.placed]; out.append(q)
+    return out
+def other(sub):
+    """The second, mirrored unit as a mirror shows it: the first one, with every `alike` piece flipped where it lies."""
+    s = copy.copy(sub); s.pieces = []; s.second = "seen"
+    for p in sub.pieces:
+        q = copy.copy(p); s.pieces.append(q)
+        q.placed = [Placed(q, z.off, z.flip) if p.alike is None else Placed(q, (2*p.alike-z.off[0], *z.off[1:]), (-z.flip[0], *z.flip[1:])) for z in p.placed]
+    return s
+def across(sub):
+    """The second, mirrored unit's pieces at their real place on the other side of the chest."""
+    return [Placed(z.piece, (-z.off[0], *z.off[1:]), (-z.flip[0], *z.flip[1:])) for p in other(sub).pieces for z in p.placed]
 # Shared hardware, mm: one number is one shape everywhere. Screws: a head 1.5 thread wide and one thread high; a low head is 1.6 wide and 0.7 high. Others: (outer radius, bore radius, thickness).
 WASHER = {6: (6, 3.2, 1.6), 8: (8, 4.2, 1.6), 10: (10, 5.2, 2), 12: (12, 6.2, 2.5), 16: (15, 8.3, 3), 20: (18.5, 10.3, 3), 24: (22, 12.3, 4), 36: (33, 18.1, 6)}
 NUT = {6: (5.8, 3.1, 5), 8: (7.5, 4.1, 6.5), 10: (9.5, 5.1, 8), 12: (11, 6.1, 10), 16: (13.5, 8.3, 13), 20: (17, 10.3, 16), 24: (20.5, 12.2, 19), 36: (31, 18.1, 29)}
@@ -123,10 +143,11 @@ class Page:
     def __init__(s, id, title, control, where, tell, see, waits=None, kind="build", extra=0): s.id, s.title, s.control, s.where, s.tell, s.see, s.waits, s.kind, s.extra = id, title, control, where, tell, see, waits, kind, extra
 class Sub:
     """fits: pairs of part numbers meant to overlap, with why (a press fit, a squeezed seal). fixed: neighbours as Shapes. mount: the way the finished thing goes in, checked against fixed.
-    moves: (name, part numbers that move, function of 0..1 giving an offset) checked against everything else in the sub-assembly, unless its fourth item names part numbers to leave out."""
-    def __init__(s, name, title, numbers, room, pages, pieces, fits=(), fixed=(), mount=(), moves=(), view=(35, 20), units=1):
-        s.name, s.title, s.numbers, s.room, s.pages, s.fixed, s.mount, s.view, s.units = name, title, numbers, room, pages, fixed, mount, view, units
-        s.pieces = [q for p in pieces for q in (_hands(p) if p.hands else [p])]; two = {}
+    moves: (name, part numbers that move, function of 0..1 giving an offset) checked against everything else in the sub-assembly, unless its fourth item names part numbers to leave out.
+    units: how many the chest has; only one is drawn. second: how the next one differs: "same", "turned" (the same thing turned round) or "mirror". Of a mirrored one shapes.py wants every piece to be its own mirror image, soft, `alike` or split with `hands`; `lefts` are the numbers only that one has."""
+    def __init__(s, name, title, numbers, room, pages, pieces, fits=(), fixed=(), mount=(), moves=(), view=(35, 20), units=1, second=""):
+        s.name, s.title, s.numbers, s.room, s.pages, s.fixed, s.mount, s.view, s.units, s.second = name, title, numbers, room, pages, fixed, mount, view, units, second
+        s.pieces = [q for p in pieces for q in (_hands(p) if p.hands else [p])]; s.lefts = _lefts(s.pieces) if second == "mirror" else []; two = {}
         for q in s.pieces: two.setdefault(q.was, []).append(q.pn)
         s.fits = [(a, b, *f[2:]) for f in fits for a in two.get(f[0], [f[0]]) for b in two.get(f[1], [f[1]])]
         s.moves = [(m[0], {a for k in m[1] for a in two.get(k, [k])}, m[2], *({a for k in x for a in two.get(k, [k])} for x in m[3:])) for m in moves]
@@ -174,6 +195,7 @@ def check(sub, quiet=False, pick=()):
     chosen = lambda *k: not pick or any(p in (x, short(x)) for x in k for p in pick)
     bad, say = [], (lambda *a, **k: None) if quiet else print; ids = [p.id for p in sub.pages]; fits = {frozenset(f[:2]) for f in sub.fits}
     lo, hi = sub.numbers; seen = {}
+    if sub.units > 1 and not sub.second: bad.append("says nothing of how its next unit differs: second=\"same\", \"turned\" or \"mirror\"")
     for p in sub.pieces:
         if p.pn in seen: bad.append(f"{p.pn} is listed twice; use `at` for more of the same, or another number")
         seen[p.pn] = p; m = re.fullmatch(r"CH-(\d{3})((?:-[A-Z0-9]+){0,2})(@.+)?", p.pn)
@@ -219,16 +241,25 @@ def check(sub, quiet=False, pick=()):
                 for b in rest:
                     if frozenset((q.key, b.key)) in fits or (q.key, b.key) in hit or not chosen(q.key, b.key): continue
                     if meet(q, b, tuple(v*k for v, k in zip(f(i/20), q.flip)), 300): hit.add((q.key, b.key)); bad.append(f"{name}: {q.key} runs into {b.key} at {i*5}%")
+    if sub.second == "mirror":                                   # the second unit differs from a mirror image only in its `alike` pieces: try those where they lie there
+        those = [p.pn for p in sub.pieces if p.alike is not None and chosen(p.pn)]; bad += [f"in the second unit, seen in a mirror: {b}" for b in (check(other(sub), True, those) if those else []) if b not in bad]
     c = counts(sub); say(f"{sub.title}: {c['pieces']} pieces, {c['numbers']} part numbers, {c['pages']} pages, {c['minutes']:.0f} minutes; ready-made: "+(", ".join(p.name for p in sub.pieces if p.ready) or "nothing"))
     say(*(f"  FAIL {b}" for b in bad), sep="\n") if bad else say("  All checks pass."); return bad
 def short(pn): return pn.split("@")[0]        # H-10025@door is the same screw as H-10025, used in a second place
-def counts(sub): return {"pieces": sum(len(p.placed) for p in sub.pieces), "numbers": len({short(p.pn) for p in sub.pieces}), "pages": len(sub.pages), "minutes": minutes(sub)}
+def counts(sub): return {"pieces": sum(len(p.placed) for p in sub.pieces), "numbers": len({short(p.pn) for p in sub.pieces+sub.lefts}), "pages": len(sub.pages), "minutes": minutes(sub)}
+def needed(sub, often):
+    """How many of each piece the chest takes, where often(page id) is how often that page is done. Of a mirrored pair half are right and half are left."""
+    twin = {q.twin: q for q in sub.lefts}; out = []
+    for p in sub.pieces: n = len(p.placed)*often(p.page); out += [(p, n//2), (twin[p.pn], n//2)] if p.pn in twin else [(p, n)]
+    return out
 def table(sub, path=None):
+    """One unit's pieces. Where the second unit is a mirror image, a last column says which pieces only the right or the left one has."""
+    pair = sub.second == "mirror"; twin = {q.twin: q for q in sub.lefts}
     with open(path or os.path.join(HERE, sub.name+".csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f, lineterminator="\n"); w.writerow("page,title,control,where,part_no,name,count,size_mm,material,job,joint,held_until_then_by,tool,carry,ready_made_because".split(","))
+        w = csv.writer(f, lineterminator="\n"); w.writerow("page,title,control,where,part_no,name,count,size_mm,material,job,joint,held_until_then_by,tool,carry,ready_made_because".split(",")+["only_in"]*pair)
         for g in sub.pages:
-            for p in sub.on(g) or [None]:
-                w.writerow([g.id, g.title, g.control, g.where]+([short(p.pn), p.name, len(p.placed), "x".join(f"{v*1000:.0f}" for v in p.size), p.made, p.job, p.joint, p.holds, p.tool, p.carry, p.ready] if p else [""]*11))
+            for p in [q for p in sub.on(g) for q in ([p, twin[p.pn]] if p.pn in twin else [p])] or [None]:
+                w.writerow([g.id, g.title, g.control, g.where]+([short(p.pn), p.name, len(p.placed), "x".join(f"{v*1000:.0f}" for v in p.size), p.made, p.job, p.joint, p.holds, p.tool, p.carry, p.ready] if p else [""]*11)+([{"R": "right", "L": "left"}[short(p.pn)[-1]] if p and p.hands else ""] if pair else []))
 
 # --- drawings ------------------------------------------------------------------------------------------------------
 def draw(sub, path, apart=1.0, only=None, view=None, size=(1536, 1150), title=None, names=True, extra=(), fit=.62):

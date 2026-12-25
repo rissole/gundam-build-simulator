@@ -1,7 +1,7 @@
 # Chest base
 
 The lower end of the chest: a table that sits on the waist, six legs, and the floor with the track the cockpit rides in on.
-**215 pieces, 53 part numbers (39 its own, 14 shared hardware), 36 pages, about 54 minutes** by the kit's count. Pieces and checks: [base.py](base.py); full list: [base.csv](base.csv).
+**215 pieces, 60 part numbers (46 its own, 14 shared hardware), 36 pages, about 54 minutes** by the kit's count. Pieces and checks: [base.py](base.py); full list: [base.csv](base.csv).
 
 ![Pulled apart](base-apart.jpg)
 
