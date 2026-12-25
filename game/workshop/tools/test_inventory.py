@@ -116,6 +116,8 @@ ROUTINE = (
     'manual_placement_guidance_test',
     'placement_approach_test',  # F01's rail reaches its green seat from stands round the Foot cradle; refusals name things (playtest 2026-12-23).
     'sole_placement_test',  # P04's heel pad clicks in with the foot rolled: parts pushed in level under a clamp (geometry review, 2026-12-23).
+    'manual_load_cue_test',  # A build set on a machine by hand (foot F03, K02) glows where it lies, then its place glows and turns green (playtest 2026-12-25).
+    'manual_load_cue_ring_test',
     'manual_pickup_cue_test',  # Every bin of a step's hand work glows at once, the cone at the nearest, then the destination (playtests 2026-12-22, 2026-12-23).
     'manual_objectives_test',
     'manual_panel_test',
@@ -332,6 +334,8 @@ STAGED = {
     'wrong_part_input_test': 'foot_drives',
     'foot_prop_input_test': 'actuator',
     'joined_undo_test': 'foot_drives',
+    'manual_load_cue_test': 'foot',
+    'manual_load_cue_ring_test': 'actuator',
     'manual_pickup_cue_test': 'foot',
     'placement_approach_test': 'foot',
     'sole_placement_test': 'foot_sole',
