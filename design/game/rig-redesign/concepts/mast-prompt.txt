@@ -1,0 +1,23 @@
+Make TWO separate pictures, one image generation each, and nothing else. Check each against its guide; if a big piece has moved, grown or changed place, run that one once more.
+
+In each picture the FIRST image is the guide: plain blocks, true to scale, that fix the camera and the size, place and count of every piece. Repaint it as finished concept art without moving any outline.
+The other images give ONLY paint, metal, bolts, light and surroundings, never shapes.
+
+THE PLACE, both pictures: the hall in hall-front.jpg and hall-corner.jpg, the mast bolted to its floor near a wall. Large pale grey floor tiles, pale wall panels, high windows, bright, soft, even light, clear contact shadows.
+A yellow painted line on the floor round the machine. No signs, no lettering.
+
+THE MACHINE: a mast that holds a giant robot's arm by its shoulder ball. Slate blue-grey (#5D6A78) for all that stands still: two thick box columns side by side, five bolted cross beams behind them, a heavy bolted crown with two steel
+chain wheels on top, two raking struts behind, base plates with gussets and big anchor nuts on a dark flush floor plate. Safety yellow (#F6AD22) only for what moves: the carriage on two bright steel rails, its two deep fork arms, the
+bell-shaped head that grips the ball, the cart, the bar in the robot's fist with its two rods. Between the columns a dark counterweight block hangs on two flat chains. Black rubber for every hand grip and everything that touches the arm. A hand chain
+hangs in a loop from a yellow wheel on a bracket. A small post carries two black round push buttons. A low step with an ochre handrail. Two slim posts each carry a black glove as big as a man's forearm, with a thick cable to the floor.
+Oil hoses run in clips along the columns and down to a tank between the struts. Every piece is bolted to the next: end plates, gussets, hex bolts. Thick members, broken edges, light chips in the paint at corners. Nothing floats, nothing is thin.
+
+THE ARM: warm off-white faceted plates (#D2C8BC) on the forearm, the upper arm and the back of the hand, ochre (#D4861D) knuckle bar and roll ring, gunmetal frame, bright steel rods. As in hero-gauntlet.jpg.
+
+THE PERSON: grey overalls, yellow helmet, exactly the guide's height. No other people.
+
+PICTURE 1, mast-work.jpg, 1536x1024 landscape. Inputs: mast-guide-work.jpg; hall-front.jpg; hero-leg.jpg; hero-gauntlet.jpg.
+The arm hangs from the mast, bent, its forearm level and close to the floor. The person has a hand in the glove; the robot's fist has just closed round the yellow bar.
+
+PICTURE 2, mast-top.jpg, 1024x1536 portrait. Inputs: mast-guide-top.jpg; hall-corner.jpg; hero-leg.jpg; hero-gauntlet.jpg.
+The finished arm hauled to the top, its forearm sinking straight. The person at the buttons looks up at it. Dramatic height.

@@ -10,6 +10,8 @@ down, and it sinks straight.
 **f** forward from the column, **h** up, 0 on the floor under the ball; **B** is the ball's height, **t** a distance down the arm from the ball. The mast is the same on both sides but for its controls, so nothing
 is turned over for the right arm.
 
+![The mast, machine and controls](mast-machine.jpg)
+
 ## The machine
 
 Slate `#5D6A78` stands still, yellow moves, black is held or touches the arm. It should look like the portal in the [painted hall](../workshop-look/README.md): thick box columns, a bolted crown.
@@ -48,6 +50,8 @@ Slate `#5D6A78` stands still, yellow moves, black is held or touches the arm. It
 The direction's 4.2 is too low: the closed forearm shells would be 0.03 under the floor.
 
 ## The steps
+
+![Eight moments](mast-steps.jpg)
 
 Both arms alike. "Lit" is amber; "green" is the pose or thing that turns green. Bold controls are new.
 
@@ -134,7 +138,9 @@ Closed round the bar the arm is 0.35 shorter than with an open hand, which helps
 
 ## Where it stands
 
-The Workshop decides. Both spots are in staging, where today's arm things leave. The mast looks at the hall's aisle (f is +z), so hall x = cx − x, z = cz + f.
+![Both spots from above](mast-place.jpg)
+
+The Workshop decides. Both spots are in staging, where today's arm things leave. The mast looks at the hall's aisle (f is +z), so hall x = cx − x, z = cz + f. The crane's deck and the gaps were worked out from today's layout, not run through its zone check.
 
 | | **East, by the benches (my pick)** | West, by the shelves |
 | --- | --- | --- |
