@@ -1158,6 +1158,92 @@
    "hud": "play"
   },
   {
+   "id": "cue-shelf",
+   "title": "First part glowing on its shelf",
+   "stage": "foot",
+   "feet": [
+    10.175,
+    0,
+    0.9
+   ],
+   "look": [
+    11.7,
+    0.8,
+    -2.6
+   ],
+   "hud": "play",
+   "cue": true
+  },
+  {
+   "id": "cue-foot-rig",
+   "title": "Where the held rail goes on the foot cradle",
+   "stage": "foot",
+   "take": "FA-100-A",
+   "feet": [
+    14.4,
+    0,
+    0.3
+   ],
+   "look": [
+    14.3,
+    1.0,
+    1.9
+   ],
+   "hud": "play",
+   "cue": true
+  },
+  {
+   "id": "cue-foot-rig-far",
+   "title": "The same cue from the hall",
+   "stage": "foot",
+   "feet": [
+    10.4,
+    0,
+    1.0
+   ],
+   "look": [
+    14.1,
+    1.0,
+    4.6
+   ],
+   "hud": "play",
+   "cue": true
+  },
+  {
+   "id": "cue-foot-control",
+   "title": "The control a foot step asks for",
+   "stage": "actuator",
+   "feet": [
+    14.4,
+    0,
+    0.3
+   ],
+   "look": [
+    14.3,
+    1.0,
+    1.9
+   ],
+   "hud": "play",
+   "cue": true
+  },
+  {
+   "id": "cue-gantry",
+   "title": "A step on the gantry's hip deck",
+   "stage": "hip_cylinders_a",
+   "feet": [
+    4.6,
+    8.4,
+    24.4
+   ],
+   "look": [
+    13,
+    10,
+    26.5
+   ],
+   "hud": "play",
+   "cue": true
+  },
+  {
    "id": "hud-bin-prompt",
    "title": "Prompt with an action at a shelf bin",
    "stage": "foot",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pictures of the running game from named places, for look reviews.
 
-    look_shots.py shoot --out DIR [--shard I/N] [--only ID ...] [--check]
+    look_shots.py shoot --out DIR [--shard I/N] [--only ID ...] [--renderer desktop|web] [--check]
     look_shots.py sheets --shots DIR [--before DIR]
 
 `shoot` starts the game once per stage (tools/look_shots.gd) and saves one picture and one
@@ -19,6 +19,9 @@ PROJECT = Path(__file__).resolve().parents[1]
 MAC_GODOT = Path.home() / ".cache/gundam-tools/Godot-4.7.2/Godot.app/Contents/MacOS/Godot"
 # Relative cost of a stage's preparation, in pictures: keeps shards even.
 STAGE_COST = {"orientation": 1, "foot": 2}
+
+# The desktop game's renderer, and the browser build's.
+RENDERERS = {"desktop": ("forward_plus", "vulkan"), "web": ("gl_compatibility", "opengl3")}
 
 
 def load_places(only=None):
@@ -55,8 +58,9 @@ def shoot(args):
         if args.check:
             command.append("--headless")
         else:
-            command += ["--windowed", "--resolution", "1600x900", "--rendering-method", "forward_plus",
-                        "--rendering-driver", "vulkan", "--disable-vsync"]
+            method, driver = RENDERERS[args.renderer]
+            command += ["--windowed", "--resolution", "1600x900", "--rendering-method", method,
+                        "--rendering-driver", driver, "--disable-vsync"]
         command += ["--", f"--stage={stage}", f"--places={ids}", f"--out={out}"]
         if args.check:
             command.append("--check")
@@ -142,6 +146,7 @@ one = commands.add_parser("shoot")
 one.add_argument("--out", required=True)
 one.add_argument("--shard")
 one.add_argument("--only", nargs="*")
+one.add_argument("--renderer", choices=sorted(RENDERERS), default="desktop")
 one.add_argument("--check", action="store_true")
 two = commands.add_parser("sheets")
 two.add_argument("--shots", required=True)

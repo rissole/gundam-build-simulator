@@ -72,7 +72,7 @@ def finish(name, rgb, metal=0, rough=.45, glow=0):
 def materials():
     """The rig palette (design/game/rig-redesign/language.md, B1)."""
     return {
-        "slate": finish("Slate enamel", "58666b", .1, .5),
+        "slate": finish("Slate enamel", "5d6a78", .1, .5),
         "deep": finish("Deep slate", "39464b", .1, .55),
         "yellow": finish("Safety yellow", "f6ad22", .06, .36),
         "graphite": finish("Graphite", "31363e", .12, .5),

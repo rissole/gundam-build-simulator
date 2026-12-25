@@ -28,7 +28,13 @@ func setup(workshop: Node, cart: Node) -> void:
 
 func _lamps(size: Vector3, glow: Material) -> MultiMeshInstance3D:
 	var lamps := MultiMeshInstance3D.new()
-	var mesh := BoxMesh.new();mesh.size = size;mesh.material = glow
+	# A dark holder round the lamp: white alone is lost on a pale drawer.
+	var holder := StandardMaterial3D.new();holder.albedo_color = Color("2b2d30");holder.roughness = .7
+	var mesh := ArrayMesh.new()
+	for part in [[size,Vector3.ZERO,glow],[size+Vector3(.016,.016,-.004),Vector3(0,0,-.004),holder]]:
+		var box := BoxMesh.new();box.size = part[0]
+		var surface := SurfaceTool.new();surface.append_from(box,0,Transform3D(Basis.IDENTITY,part[1]))
+		surface.set_material(part[2]);surface.commit(mesh)
 	lamps.multimesh = MultiMesh.new();lamps.multimesh.transform_format = MultiMesh.TRANSFORM_3D;lamps.multimesh.mesh = mesh
 	lamps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(lamps)

@@ -348,7 +348,9 @@ It updates only when you run **Actions → Deploy web build → Run workflow** (
 To try an export locally first, run `game/workshop/tools/export_web.sh` and serve
 `builds/web` with `python3 -m http.server -d builds/web 8060`.
 
-The browser uses the Compatibility renderer (no SSR, volumetric fog, glow or SSAO). It compiles
+The browser uses the Compatibility renderer, with the same light and paint as the desktop
+([hangar_dressing.gd](scripts/hangar_dressing.gd): one shadowed key, a static pale sky for ambient
+light and reflections, SSAO, linear tone mapping). It compiles
 each shader the first time it draws, and browsers keep no shader cache, so turning around used
 to freeze the game. [shader_warmup.gd](scripts/shader_warmup.gd) now draws every material and all
 six view directions behind the loading bar before the picker opens and after a stage is prepared,

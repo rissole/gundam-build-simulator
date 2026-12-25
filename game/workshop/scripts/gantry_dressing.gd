@@ -7,6 +7,7 @@ const Lettering = preload("res://scripts/lettering.gd")
 const Geometry = preload("res://scripts/gantry_mesh.gd")
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
 const FINISH = preload("res://scripts/gantry_finish.gdshader")
+const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 const PREFIXES = ["gantry_","outer_left_","outer_right_","outer_inner_","wing_",
 	"hinge_front_guard_","hinge_rear_guard_","access_gate_","finger_","hip_apron_","rear_outer_",
 	"rear_inner_","hip_link_","rope_","lift_left_","lift_right_"]
@@ -36,7 +37,7 @@ static func selected(id: String) -> bool:
 
 func _materials() -> void:
 	var textures = Surfaces.maps()
-	var finishes = {"frame":["58666b",0],"rail":["bb893b",1],"deck":["465359",2],"metal":["919995",3],"foundation":["39464b",0]}
+	var finishes = {"frame":[SLATE,0],"rail":["bb893b",1],"deck":["465359",2],"metal":["919995",3],"foundation":["39464b",0]}
 	for role in finishes:
 		var spec: Array = finishes[role]
 		var material = ShaderMaterial.new();material.shader=FINISH

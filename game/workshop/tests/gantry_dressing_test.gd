@@ -134,10 +134,9 @@ func _check_walkway_lights(game: Node3D, world: Node3D, access: Node3D) -> void:
 	var before: Dictionary=_collision_state(game)
 	var lighting=preload("res://scripts/hangar_dressing.gd").new(game)
 	lighting._materials()
-	lighting._gantry_lights(world)
+	lighting._walkway_strips(world)
 	expect(_collision_state(game)==before,"under-deck fixtures add no collision or equipment bodies")
 	var fixtures: Array=[]
-	var pools=0
 	for id in world.pieces:
 		var deck: MeshInstance3D=world.pieces[id].visual
 		var housing=deck.get_node_or_null("WalkwayStripHousing")
@@ -149,11 +148,8 @@ func _check_walkway_lights(game: Node3D, world: Node3D, access: Node3D) -> void:
 		var lens_box: AABB=housing.transform*lens.transform*lens.mesh.get_aabb()
 		expect(is_equal_approx(housing_box.end.y,deck_box.position.y) and housing_box.position.x>deck_box.position.x and housing_box.end.x<deck_box.end.x and housing_box.position.z>deck_box.position.z and housing_box.end.z<deck_box.end.z,"strip is physically mounted within the underside of "+id)
 		expect(is_equal_approx(lens_box.end.y,housing_box.position.y) and lens.material_override.emission_enabled,"luminous strip meets the bottom of its housing: "+id)
-		var pool=housing.get_node_or_null("WalkwayDownlight")
-		if pool!=null:
-			pools+=1
-			expect(not pool.shadow_enabled and pool.position.y<lens.position.y,"working light emits below its attached fixture without another shadow caster: "+id)
-	expect(fixtures.size()==10 and pools==3,"upper perimeter additions carry mounted strips without adding more light sources")
+		expect(housing.find_children("*","Light3D",true,false).is_empty(),"the strip only glows: "+id)
+	expect(fixtures.size()==10,"upper perimeter additions carry mounted strips")
 	for phase in [0.0,.5,1.0]:
 		world.apply_frames(access.frames_at({"8.4":0.0,"20.6":phase,"rear":0.0}))
 		var detached: Array=[]

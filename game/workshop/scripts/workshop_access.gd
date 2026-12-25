@@ -57,7 +57,7 @@ func _make_upper_controls() -> void:
 	var colours := {"green":Color("7fd47a"),"red":Color("e0402f"),"dark":Color("2a2f33")}
 	for state in colours:
 		var lens=StandardMaterial3D.new();lens.albedo_color=colours[state];lens.roughness=.3
-		if state!="dark":lens.emission_enabled=true;lens.emission=colours[state];lens.emission_energy_multiplier=1.6
+		if state!="dark":lens.emission_enabled=true;lens.emission=colours[state];lens.emission_energy_multiplier=.4
 		_lamps[state]=lens
 	for row in [["lower","LOWER GANTRY",8.4],["upper","UPPER GANTRY",20.6]]:
 		var bank=StaticBody3D.new();add_child(bank)
