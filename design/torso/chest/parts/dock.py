@@ -168,14 +168,21 @@ RING = [(.84+.030*math.cos(t), -.90+.030*math.sin(t)) for t in (math.radians(d) 
 up = lambda k: (lambda e: [(e, TURNS[k], F if k < 3 else F+.027), (*RING[k], 12.34), (*RING[k], 12.47)])
 BOXEND = 11.503                                               # where a cable ends under the box: its plug goes on up from here
 def cable(pn, name, page, pts, job, joint, mir="x", **k): add(pn, name+" length", page, line(pts, RC), job, joint, "clips and its own stiffness", mirror=mir, carry="hand", mat="rubber", made="copper in rubber, cut to length, bare at both ends", **k)
+def end(e, d):
+    """The three pieces of one cable end, the same at every end of the thick cable: the cable stops at e, the socket lies towards d. front.py uses it too."""
+    at = lambda t: tuple(a+t*b for a, b in zip(e, d))
+    return (("CH-199-C", "Plug collar", [rod(at(-.028), d, .016, .0142, .0113, m=12)], "Squeezes a rubber lip on the cable, so a pull never reaches the contact", "screws up into the plug body", "hangs loose on the cable", "brass", "brass, rubber lip inside"),
+            ("CH-199-B", "Cable contact", [rod(at(0), d, .012, .0110, m=12), rod(at(.012), d, .026, .0080, m=12)], "Joins the bare wire to the socket", "pressed on: teeth in its cup bite the wire", "its teeth", "copper", "copper, silver on its tip"),
+            ("CH-199-A", "Plug body", [rod(at(-.012), d, .0242, .0142, .0113, m=12), rod(at(.012), d, .022, .0142, .0083, m=12)], "Covers the contact and guides it into its socket", "the collar screws up into its tail", "a push fit over the contact's shoulder", "ochre", "nylon, thread in its tail"))
 def plug(tag, page, e, d, off, mir="x", slid=True):
-    """One cable end from three pieces, the same three at all 18 ends. slid: they come on past the cable's end; if not, the end is made up in the hand and then plugged (motion() moves it up into the box)."""
-    at = lambda t: tuple(a+t*b for a, b in zip(e, d)); tag = tag and "@"+tag; way = [tuple(.06*c for c in d)] if slid else ()
-    for i, (pn, name, sh, job, joint, holds, mat, made) in enumerate((
-        ("CH-199-C", "Plug collar", [rod(at(-.028), d, .016, .0142, .0113, m=12)], "Squeezes a rubber lip on the cable, so a pull never reaches the contact", "screws up into the plug body", "hangs loose on the cable", "brass", "brass, rubber lip inside"),
-        ("CH-199-B", "Cable contact", [rod(at(0), d, .012, .0110, m=12), rod(at(.012), d, .026, .0080, m=12)], "Joins the bare wire to the socket", "pressed on: teeth in its cup bite the wire", "its teeth", "copper", "copper, silver on its tip"),
-        ("CH-199-A", "Plug body", [rod(at(-.012), d, .0242, .0142, .0113, m=12), rod(at(.012), d, .022, .0142, .0083, m=12)], "Covers the contact and guides it into its socket", "the collar screws up into its tail", "a push fit over the contact's shoulder", "ochre", "nylon, thread in its tail"))):
+    """slid: the three come on past the cable's end; if not, the end is made up in the hand and then plugged (motion() moves it)."""
+    tag = tag and "@"+tag; way = [tuple(.06*c for c in d)] if slid else ()
+    for i, (pn, name, sh, job, joint, holds, mat, made) in enumerate(end(e, d)):
         add(pn+tag, name, page, sh, job, joint, holds, way=way, mirror=mir, mat=mat, made=made, apart=tuple(o+(.05+.07*i)*c for o, c in zip(off, d)), label=not tag)
+def clip(o, d, e):
+    """A magnet clip stuck on at o, standing off along d; its jaws spread along e. The cable's middle is 35 mm off the steel."""
+    return [rod(o, d, .0225, .014)]+[bar([a+s*.0145*c for a, c in zip(o, e)], [a+.043*b+s*.0145*c for a, b, c in zip(o, d, e)], .012, .004, up=e) for s in (1, -1)]
+CLIP = ("Holds a cable on bare steel; no hole needed", "its magnet; the cable snaps in", "its magnet"); CLIPK = dict(mat="yellow", made="magnet in a steel cup, nylon jaws", ready="Sealed magnet, 45 mm")
 cable("CH-194", "Neck cable", "neck", [(0, .672, BOXEND), (0, .672, F+.027), (0, .598, F+.027), (.598, .598, F+.027)]+up(3)(.598)+[(.80, -.765, 12.60), (.385, -.765, 12.80), (.370, -.80, 12.845), (.33, -.955, 12.848), (.03, -.955, 12.85), (0, -.955, 12.97), (0, -.955, 14.27), (0, -.90, 14.42), (0, -.90, 14.60)], "Power and signals for the head", "pulled through on the cable line, up the spine", "", apart=(0, -.25, .10))
 plug("", "plug", (0, -.90, 14.60), Z, (0, -.25, .10), "")
 cable("CH-192", "Backpack cable", "sockets", lane(0, up(0))+[(.82, -.72, 12.58), (.42, -.72, 12.75), (.330, -.795, 12.795), (.33, -1.015, 12.795)], "Power for one of the backpack's engines", "plugs into the back of the power socket", apart=(.20, -.25, 0))
@@ -190,8 +197,30 @@ plug("waist", "waist", (.80, 0, 11.188), DN, (.35, 0, -.35))
 for i, (tag, page) in enumerate((("box0", "ends"), ("box1", "ends"), ("box2", "ends"), ("box3", "waist"))): plug(tag, page, (.04+.04*i, .672, BOXEND), Z, ((.20, -.25, 0), (.45, -.10, 0), (.45, 0, .10), (.35, 0, -.35))[i], slid=False)
 plug("box", "ends", (0, .672, BOXEND), Z, (0, -.25, .10), "", slid=False)
 MAG = [((.20, -.82, z), Y) for z in (13.25, 13.95)]+[((x, -.785, 14.18), DN) for x in (.45, .85, 1.25)]
-for i, (o, d) in enumerate(MAG): e = (1, 0, 0) if d is Y else Y; add("CH-195"+(f"@{i}" if i else ""), "Magnet clip", "shoulder", [rod(o, d, .0225, .014)]+[bar([a+.014*b*0+s*.0145*c for a, b, c in zip(o, d, e)], [a+.043*b+s*.0145*c for a, b, c in zip(o, d, e)], .012, .004, up=e) for s in (1, -1)], "Holds a cable on bare steel; no hole needed", "its magnet; the cable snaps in", "its magnet", way=[tuple(.08*c for c in d)], mirror="x", mat="yellow", made="magnet in a steel cup, nylon jaws", ready="Sealed magnet, 45 mm", apart=(.45, .15, 0), label=not i)
+for i, (o, d) in enumerate(MAG): add("CH-195"+(f"@{i}" if i else ""), "Magnet clip", "shoulder", clip(o, d, X if d is Y else Y), *CLIP, way=[tuple(.08*c for c in d)], mirror="x", apart=(.45, .15, 0), label=not i, **CLIPK)
 also(add("CH-195@coil", "Magnet clip", "coil", [rod((1.016, -.60, 12.895), X, .0225, .014)], "Holds a cable on bare steel; no hole needed", "its magnet; the cable snaps in", "its magnet", mirror="x", mat="yellow", made="magnet in a steel cup, nylon jaws", ready="Sealed magnet, 45 mm", apart=(.45, .15, .1), label=False))
+# --- the chest front's share: a branch on each shoulder cable, a cable up to the top band, and a socket the front drops onto ------------------
+BX, BY, BZ, TAP = 1.08, -.785, 14.145, 14.105                 # the branch's middle, the shoulder cable's line, and the front cable's line under it
+SX, SY, BAND = 1.49, .915, 14.85                              # the front socket's axis (Z) and the top band's face it stands on
+FP = SX-.0165                                                 # where the front cable's plug stops, inside the socket
+cable("CH-193-F", "Front cable", "frontrun", [(BX-.05, BY, TAP), (BX+.09, BY, TAP), (1.225, -.70, 14.145), (1.24, -.615, 14.158), (1.24, -.615, 14.64), (1.30, -.56, 14.70), (1.47, -.48, 14.705), (1.47, .78, 14.705), (1.385, .84, 14.712), (1.38, SY, 14.76), (1.38, SY, BAND+.0675), (FP-.034, SY, BAND+.0675)],
+      "Takes a share of the arm's power to the intake, and on the left to the hatch", "bitten by the branch at one end, a plug at the other", "", apart=(.45, .10, -.05))
+twin = lambda p: also(p, ((0, 2*BY, 0), (1, -1, 1)), ((0, 2*BY, 0), (-1, -1, 1)))                # the same piece turned round, on the back
+add("CH-193-E", "End cap", "branch", [rod((BX-.062, BY, TAP), X, .020, .0142)], "Covers the front cable's bare end", "pushed on", "its own grip", way=[(-.05, 0, 0)], mirror="x", mat="rubber", made="rubber", cut=[rod((BX-.0505, BY, TAP), X, .02, .0113)], apart=(.25, 0, -.05))
+twin(add("CH-193-C", "Toothed plate", "branch", [box(BX-.015, BX+.015, BY+.0085, BY+.0135, TAP-.010, BZ+.010)], "Its teeth go through both rubbers and join copper to copper", "lies in a pocket of the branch half; the knob presses it home", "its pocket", way=[(0, .10, 0)], mirror="x", mat="copper", made="copper, two rows of teeth", cut=[rod((BX, BY-.03, BZ-.020), Y, .06, .0058)], apart=(.45, .13, 0)))
+twin(add("CH-193-B", "Branch half", "branch", [box(BX-.040, BX+.040, BY+.0003, BY+.026, TAP-.022, BZ+.022)], "One half of the shell round both cables", "the knob pulls the two halves together", "your other hand", way=[(0, .12, 0)], mirror="x", mat="dark", made="nylon",
+         cut=[rod((BX-.05, BY, z), X, .10, .0113) for z in (BZ, TAP)]+[box(BX-.0152, BX+.0152, BY-.03, BY+.0137, TAP-.0102, BZ+.0102), rod((BX, BY-.03, BZ-.020), Y, .06, .0053), rod((BX, BY+.018, BZ-.020), Y, .02, .0100)], apart=(.45, .24, 0)))
+add("N-10", "Nut", "branch", [rod((BX, BY-.018, BZ-.020), BK, .008, .0095, .0050, m=6)], "The knob winds into it", "sits in a six-sided pocket of the rear half", "its tight pocket", way=[(0, -.10, 0)], mirror="x", mat="steel", apart=(.45, -.36, 0))
+add("CH-193-D", "Branch knob", "branch", [rod((BX, BY+.0265, BZ-.020), Y, .018, .019), rod((BX, BY+.0265, BZ-.020), BK, .053, .0049)], "Pulls the teeth through the rubber; it slips with a click when they are home", "M10 thread in the nut", "its thread", way=[(0, .14, 0)], mirror="x", mat="yellow", made="nylon on an M10 stud, slipping clutch", apart=(.45, .40, 0))
+FC = [((1.24, -.65, 14.40), Y), *[((1.47, y, 14.74), DN) for y in (-.30, .15, .60)]]
+for i, (o, d) in enumerate(FC): add(f"CH-195@f{i}", "Magnet clip", "frontrun", clip(o, d, X), *CLIP, way=[tuple(.08*c for c in d)], mirror="x", apart=(.45, .25, -.12), label=False, **CLIPK)
+plug("front", "frontrun", (FP-.034, SY, BAND+.0675), X, (.25, .10, 0), slid=False)
+add("CH-198-B", "Round magnet", "frontpost", [rod((1.432, SY, BAND), Z, .008, .014, m=16)], "Holds the socket's foot down on the band; no hole needed", "pressed into the foot from below", "tight pocket", way=[(0, 0, .06)], at=[(0, 0, 0), (.094, 0, 0)], mirror="x", mat="steel", made="magnet, nickel on it", ready="Sealed magnet, 28 mm", apart=(.45, .15, .02))
+add("CH-198-A", "Socket foot", "frontpost", [box(1.398, 1.546, .870, .9585, BAND, BAND+.012), box(1.398, 1.4092, .870, .9585, 14.800, BAND+.012)], "Sets the socket in its place: one edge hooks over the band's inner side, one butts against the rail riser", "two magnets under it", "its magnets", way=[(0, 0, .10)], mirror="x", mat="steel", made="aluminium angle", cut=[rod((x, SY, BAND-.001), Z, .0092, .0141, m=16) for x in (1.432, 1.526)]+[rod((SX, SY, BAND+.001), Z, .02, .0062)], apart=(.45, .15, .12))
+add("CH-198-C", "Rubber foot", "frontpost", [rod((SX, SY, BAND+.0125), Z, .0175, .022), rod((SX, SY, BAND+.002), Z, .011, .006), rod((SX, SY, BAND+.030), Z, .014, .0195)], "Lets the socket lean a few millimetres to meet the plug; its top closes the socket", "a steel stud in the foot, a nylon thread in the socket", "its thread", way=[(0, 0, .12)], mirror="x", mat="rubber", made="rubber between a steel stud and a nylon thread", apart=(.45, .15, .24))
+add("CH-198-D", "Spring contact", "frontpost", [box(SX-.016, SX+.015, SY-.0115, SY+.0115, BAND+.045, BAND+.084), rod((SX, SY, BAND+.084), Z, .108, .0100, .0063)], "One block: the cable's plug goes in at its side, the chest front's pin between the springy fingers at its top", "shut in by the rubber foot", "a push fit in the socket", way=[(0, 0, .16)], mirror="x", mat="copper", made="copper, slit into fingers, silver inside", cut=[rod((SX-.03, SY, BAND+.0675), X, .0185, .0083)], apart=(.45, .15, .42))
+add("CH-198-E", "Front socket", "frontpost", [rod((SX, SY, BAND+.030), Z, .072, .032), rod((SX, SY, BAND+.102), Z, .096, .0155), rod((SX, SY, BAND+.198), Z, .012, .0155, r2=.0105)], "The chest front's plug drops onto it. A cone outside and a funnel inside find each other; the copper is 18 mm down, out of reach", "screws onto the rubber foot", "its thread", way=[(0, 0, .40)], mirror="x", mat="ochre", made="nylon",
+    cut=[rod((SX, SY, BAND+.029), Z, .0555, .0198), rod((SX, SY, BAND+.084), Z, .1085, .0102), rod((SX, SY, BAND+.1920), Z, .010, .0068), rod((SX, SY, BAND+.2010), Z, .0095, .0068, r2=.0095), rod((SX-.04, SY, BAND+.0675), X, .035, .0146)], apart=(.45, .15, .62))
 add("CH-196", "Cable comb", "combs", [box(.572, .682, -.012, .012, 11.4265, 11.4265+.026)]+[box(x-.0125, x+.0125, -.012, .012, 11.4525, 11.4545) for x in (.60,)], "Presses four or five cables flat on the flange, in order", "two magnets in its feet", "its magnets", way=[(0, 0, .1)], at=[(0, y, 0) for y in (.45, -.45)], mirror="x", mat="yellow", made="nylon with magnets", ready="Moulded comb, 110 mm", apart=(.40, 0, .12), cut=[rod((.598, -.02, F+.027), Y, .04, .0125), box(.584, .612, -.02, .02, F+.02, 11.46)])
 add("CH-197", "Socket sleeve", "sockets", [rod((.35, -1.12, 12.82), Y, .02, .070, .050), rod((.35, -1.10, 12.82), Y, .294, .0595, .050)], "Carries a power socket through both walls of the header", "its rim behind, a spring ring in front", "slides in from behind over the cables, slot first", way=[(0, -.4, 0)], mirror="x", carry="hand", mat="steel", apart=(.20, -.50, 0), cut=[box(.28, .36, -1.02, -.79, 12.79, 12.88)])
 add("R-120", "Ø120 spring ring", "sockets", [rod((.35, -.8195, 12.82), Y, .004, .068, .0575)], "Stops the sleeve sliding out", "snaps into the sleeve's groove", "its snap", mirror="x", mat="steel", apart=(.20, .20, 0), cut=[box(.27, .345, -.83, -.80, 12.79, 12.88)])
@@ -207,6 +236,9 @@ PAGES = [
  PG("plug", "The first plug", "screw up by hand", LO, "Put a plug on the neck cable first.", "Collar on first, or you start again. Push the contact on until its teeth bite. Slip the body over it and screw the collar up: the rubber grips", extra=20),
  PG("sockets", "Backpack sockets", "slide and snap", LO, "Fit both backpack sockets first.", "The same plug on each cable, then two round sockets look back from the spine", extra=10),
  PG("shoulder", "Shoulder cables", "press on magnets", LO, "Clip up both shoulder cables first.", "Each clip jumps onto the steel; a cable climbs the spine and runs out along the beam"),
+ PG("frontpost", "Front sockets", "screw together", LO, "Stand both front sockets on the top bands first.", "A socket on a rubber foot snaps down behind the front rail. Lean on it: it gives and comes back", extra=10),
+ PG("frontrun", "Front cables", "clip up, then plug", LO, "Clip up and plug in both front cables first.", "Under the band and up beside it; the same plug as before clicks into the new socket. The other end hangs bare beside the shoulder cable"),
+ PG("branch", "Branches", "squeeze, then twist", LO, "Clamp a branch on both shoulder cables first.", "The bare end lies under the shoulder cable and a shell closes round both. Twist the knob: the teeth go through the rubber, then it clicks round and round", extra=10),
  PG("coil", "Cockpit coils", "wind", LO, "Hang up both cockpit coils first.", "Two neat coils beside the way in. All bare ends drop through the rubber rings in the floor", extra=15),
  PG("shoes", "Shoes", "torque wrench", UP, "Screw down the four shoes first.", "Four feet in a square, each with two ears", waits=["coil"]),
  PG("cradles", "Cradles", "crane, then mallet", UP, "Pin both cradles in their shoes first.", "Two open half rings: the shape of the core, from below"),
@@ -239,12 +271,13 @@ PAGES = [
  PG("power", "First light", "push", UP, "Push in the three breakers first.", "Gauge in again, now with the workshop's power lead on its tail. The eye opens. Breaker one: a lamp. Two, three: lamps. Behind you the status lamp turns green", waits=["lid", "strips", "service", "combs"], kind="test", extra=60),
 ]
 order = {p.id: i for i, p in enumerate(PAGES)}
-near = lambda q: q.hi[1] > -1.75 and q.lo[2] < 14.75 and q.lo[1] < .9
+near = lambda q: q.hi[1] > -1.75 and q.lo[2] < 15.07 and q.lo[1] < 1.2
 WALLS = [q for M in (base, skeleton) for p in M.SUB.pieces for q in p.placed if near(q)]
 fits = [("CH-160", "CH-157", "pushed in"), ("CH-177", "R-12", "ring in its groove"), ("CH-197", "R-120", "ring in its groove"), ("CH-194", "CH-197", "lies in the sleeve's slot")]
 LATER = [(b, c) for b in ("CH-189", "CH-183", "H-10025@post", "CH-196") for c in ("CH-190", "CH-191", "CH-192", "CH-193", "CH-194")]
 fits += [(b, c, "the cable's end still hangs at the rear when the box goes on; motion() checks them at rest") for b, c in LATER]
-SUB = Sub("dock", "Core dock and its power", (151, 199), (-1.70, 1.70, -1.16, .72, 11.10, 14.75), PAGES, P, fits=fits, fixed=WALLS, view=(215, 22))
+fits += [("CH-193-C", c, "its teeth bite through the rubber") for c in ("CH-193", "CH-193-F")]
+SUB = Sub("dock", "Core dock and its power", (151, 199), (-1.70, 1.70, -1.16, .96, 11.10, 15.07), PAGES, P, fits=fits, fixed=WALLS, view=(215, 22))
 
 # --- what moves: the core in, the shutter round -----------------------------------------------------------------------------------------------
 class Turned:
@@ -297,6 +330,10 @@ def motion():
         if "@box" in q.key:
             for b in every:
                 if b.piece.page in ("box", "bars", "arms", "hub") and any(meet(q, b, (0, 0, -.005*i), 400) for i in range(13)): bad.add(f"{q.key} meets {b.key} on its way into the box")
+    made = [q for q in every if q.key.endswith("@front")]; round_ = [q for q in every if q.piece.page in ("frontrun", "frontpost") and q not in made and q.key != "CH-193-F"]+[w for w in WALLS if w.hi[2] > 14.6]
+    for q in made:                                             # the front cable's end, made up, goes into the side of its socket
+        for b in round_:
+            if any(meet(q, b, (-.004*i*q.flip[0], 0, 0), 400) for i in range(18)): bad.add(f"{q.key} meets {b.key} on its way into the front socket")
     unit = [q for q in every if q.piece.page in ("contact", "cam")]; there = [q for q in every if q.piece.page in ("shoes", "cradles", "bows", "rods", "rails", "lips", "arms", "railin")]+WALLS
     for i in range(26):                                        # the nose socket, closed on the bench, goes in from the front
         for q in unit:
@@ -311,7 +348,7 @@ def motion():
     print(f"  Core: slides 2.2 m in, 5 mm clear all round, keys in their grooves. Shutter: {TURN} degrees in the first 36 mm, open 28 mm before the core is home." if not bad else "\n".join("  FAIL "+b for b in sorted(bad))); return bad
 def pictures():
     """Apart: four panels by stage, then the cables. Together: from the front, where the box is, and from behind, where the core goes in."""
-    import os, tempfile
+    import copy, os, tempfile
     from PIL import Image
     on = lambda *pages: {p.pn for p in P if p.page in pages}; tmp = tempfile.mkdtemp(); W0, H0 = 1500, 1050
     sets = [("Frames and tie rods, from behind", on("shoes", "cradles", "bows", "rods", "tubes"), (215, 24), 1.0),
@@ -319,15 +356,20 @@ def pictures():
             ("Rails, from behind", on("rails", "lips", "railin", "chairs", "strips"), (215, 30), 1.0),
             ("Nose socket and shutter, from the front", on("arms", "hub", "cam", "contact"), (55, 18), 1.0),
             ("Junction box, from the front", on("box", "bars", "breakers", "lid"), (40, 16), 1.0),
-            ("One cable end, the same at all 18", {"CH-199-A", "CH-199-B", "CH-199-C"}, (35, 14), 1.0),
+            ("One cable end, the same everywhere", {"CH-199-A", "CH-199-B", "CH-199-C"}, (35, 14), 1.0),
             ("Cables and sockets, from behind", on("neck", "plug", "sockets", "shoulder", "coil", "ends", "waist", "combs"), (205, 18), .6)]
+    one = copy.copy(SUB); one.pieces = [copy.copy(p) for p in P if p.page in ("branch", "frontrun", "frontpost") or p.pn == "CH-193"]          # the right side of the run to the chest front
+    for p in one.pieces: p.placed = [copy.copy(q) for q in p.placed if q.lo[0] > 0]; p.label = True; [setattr(q, "piece", p) for q in p.placed]
+    for p in one.pieces: p.apart = tuple(a-b for a, b in zip(p.apart, (.45, 0, 0))) if p.page in ("branch", "frontpost") else p.apart
+    alone = lambda *pages: {p.pn for p in one.pieces if p.page in pages}
+    sets += [("One branch, one a side", alone("branch"), (40, 18), 1.0, one), ("One front socket, one a side", alone("frontpost"), (-40, 14), 1.0, one), ("The run to the chest front, right side: branch, clips, socket", alone("branch", "frontrun", "frontpost", "shoulder") | {"CH-193"}, (-50, 16), 0, one)]
     def sheet(sets, cols, name, w, h, names, fit=.62):
         rows = -(-len(sets)//cols); im = Image.new("RGB", (w*cols, h*rows), (247, 246, 240))
-        for i, (t, pns, v, a) in enumerate(sets):
-            f = os.path.join(tmp, f"{i}.png"); kit.draw(SUB, f, a, only=pns, view=v, size=(w, h), title=t, names=names, fit=fit); im.paste(Image.open(f), (i % cols*w, i//cols*h))
+        for i, (t, pns, v, a, *of) in enumerate(sets):
+            f = os.path.join(tmp, f"{i}.png"); kit.draw(of[0] if of else SUB, f, a, only=pns, view=v, size=(w, h), title=t, names=names, fit=fit); im.paste(Image.open(f), (i % cols*w, i//cols*h))
         im.save(os.path.join(kit.HERE, name), quality=84)
     sheet(sets, 2, "dock-apart.jpg", W0, H0, True, .60)
-    every = {p.pn for p in P}; low = every-on("neck", "plug", "sockets", "shoulder", "coil", "ends")
+    every = {p.pn for p in P}; low = every-on("neck", "plug", "sockets", "shoulder", "frontpost", "frontrun", "branch", "coil", "ends")
     sheet([("Together, from the front", low, (35, 14), 0), ("Together, from behind: the core's way in", low, (212, 14), 0), ("With all its cables, from behind", every, (212, 14), 0)], 3, "dock-together.jpg", 900, 900, False, .9)
 def tidy():
     """One row a part number and page: the same part at several angles is several entries here."""

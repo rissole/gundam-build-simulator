@@ -6,7 +6,7 @@ import kit
 from kit import box, rod, prism, Piece, Page, Sub
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 neg = lambda d: tuple(-v for v in d)
-def bore(p, d, n, dia): return rod(tuple(p[i]-.001*d[i] for i in range(3)), d, n+.002, dia/2)
+def bore(p, d, n, dia): return rod(tuple(p[i]-.001*d[i] for i in range(3)), d, n+.002, dia/2000)
 def cbore(p, d, dia, deep=.06): return rod(p, neg(d), deep, dia*.00075+.001)
 P = []
 def add(*a, **k): P.append(Piece(*a, **k)); return P[-1]

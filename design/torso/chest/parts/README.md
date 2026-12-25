@@ -12,7 +12,7 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 | `mounts` | Four rubber mounts with their latches | CH-301..349 | Bench, then onto the base |
 | `skeleton` | Ribs, spine, shoulder beam, backpack rails, bands, front rail, lifting posts, lugs, front ties | CH-201..299 | On the lift, down |
 | `neck` | Neck mount: bridge box, fixed spoke, key | CH-351..399 | Bench, then the crane |
-| `dock` | Core dock; power from it to the waist, cockpit, shoulders, neck and backpack | CH-151..199 | On the lift, up, from behind, inside the finished skeleton |
+| `dock` | Core dock; power from it to the waist, cockpit, shoulders, chest front, neck and backpack | CH-151..199 | On the lift, up, from behind, inside the finished skeleton |
 | `sockets` | Shoulder sockets, both sides | CH-801..849 | Bench, then the crane |
 | `hull`: `wheels`, `floor`, `cage` | Cockpit floor, wheels and their drive, cage, walls, roof | CH-401..599 | On the track in front of the lift |
 | `seat` | Pilot's seat and harness | CH-701..749 | Bench |
@@ -20,7 +20,7 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 | `door`, `screens` | Cockpit's inner door, hinge, latch, seal; the three screens and their mounts | CH-601..699 | Bench, then the cockpit |
 | `intake` | Intake cartridge behind and with each ochre grille | CH-851..879 | Bench |
 | `hatch` | Sternum hatch, hinge, opener, catch | CH-881..899 | Bench |
-| `armour` | Chest front, top with collar, back plates | CH-901..949 | Stand beside the lift |
+| `armour` | Chest front with the leads to intakes and hatch, top with collar, back plates | CH-901..949 | Stand beside the lift |
 | `belly` | Belly plates with rails and catches, under-chest panel, side covers | CH-951..979 | Bench and stand |
 
 **Order:** base → mounts → lift down → skeleton → neck → lift up, the whole skeleton in sight → dock → lift down → sockets → back plates → hull, seat, controls, door hung open → ride in → screens → door shut → ties
@@ -72,7 +72,7 @@ bore Ø0.12 right through to the underside. The head bolts on with four M24 at |
   opening 90° up; the main screen on its inside, |X| ≤ 0.42, Z13.35..14.00.
 - **Power:** one connector each side, facing out, at (0.70, +0.20, 13.10), Ø0.08.
 
-**Power.** A Ø0.10 cable hole goes down through the beam's top and the neck's foot at (0, −0.90). Sockets for the backpack at (±0.35, −1.12, 12.82), Ø0.12, in the header's rear face; waist tails end at (±0.80, 0, 11.15) as [settled](../../chest-and-cockpit.md). Cables never cross the core's way in (|X| 0.65, Z11.30..12.60, behind Y−1.15) or the cockpit's (|X| 0.98, Z12.45..14.85).
+**Power.** A Ø0.10 cable hole goes down through the beam's top and the neck's foot at (0, −0.90). Sockets for the backpack at (±0.35, −1.12, 12.82), Ø0.12, in the header's rear face; waist tails end at (±0.80, 0, 11.15) as [settled](../../chest-and-cockpit.md). Each shoulder cable carries a branch at |X| 1.08 under the beam; a front cable runs from it to a front socket on the top band, axis Z at (±1.49, +0.915), foot Z14.85, top Z15.06. The chest front's outer hooks carry the other half inside their lips (nothing below Z15.02), so it plugs in over the last 2 cm of its drop. Intakes and hatch hang on the arms' breakers. Cables never cross the core's way in (|X| 0.65, Z11.30..12.60, behind Y−1.15) or the cockpit's (|X| 0.98, Z12.45..14.85).
 
 **Chest front.** `FRONT`, `HOOKS`, `HOOK_LIP`, `FRONT_BOLTS`, `INTAKE` in chest_checks.py. The two bolts of a side are in its back wall (Y+1.12..+1.20), reached through the open intake. The intake cartridge then fills the opening from Y+1.35 to 0.05 proud of the front skin, |X| 1.46..2.06, Z13.62..14.58, and presses in along Y.
 

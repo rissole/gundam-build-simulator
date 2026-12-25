@@ -9,7 +9,7 @@ X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 neg = lambda d: tuple(-v for v in d)
 def cx(z): return 1.15+.39*(z-12.45)/1.15                              # middle of a leaning lower rib
 def lean(z0, z1, a, b, y0=.89, y1=1.11): return prism([(cx(z0)+a, z0), (cx(z0)+b, z0), (cx(z1)+b, z1), (cx(z1)+a, z1)], "y", y0, y1)
-def bore(p, d, n, dia): return rod(tuple(p[i]-.001*d[i] for i in range(3)), d, n+.002, dia/2)
+def bore(p, d, n, dia): return rod(tuple(p[i]-.001*d[i] for i in range(3)), d, n+.002, dia/2000)
 def drilled(s, *holes): return Shape(s.lo, s.hi, lambda p: min(s.depth(p), *(-h.depth(p) for h in holes)), s.faces)
 def flipx(s): return Shape((-s.hi[0], s.lo[1], s.lo[2]), (-s.lo[0], s.hi[1], s.hi[2]), lambda p: s.depth((-p[0], p[1], p[2])),
                            [("soft", [(-x, y, z) for x, y, z in f[1]]) if f[0] == "soft" else [(-x, y, z) for x, y, z in f] for f in s.faces])

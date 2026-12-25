@@ -24,7 +24,7 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | [Rubber mounts](parts/mounts.md) | Four; each catches and holds a corner of the cockpit | Bench | 15 | 132 | 19 | 22 |
 | [Skeleton](parts/skeleton.md) | Ribs, spine, shoulder beam, rails, front ties | Lift, down | 27 | 274 | 61 | 47 |
 | [Neck mount](parts/neck.md) | The fixed seat of the head | Bench | 16 | 80 | 33 | 14 |
-| [Core dock and power](parts/dock.md) | The core's cradle, breakers and cables | Lift, up | 34 | 291 | 71 | 39 |
+| [Core dock and power](parts/dock.md) | The core's cradle, breakers and cables | Lift, up | 37 | 332 | 82 | 44 |
 | [Shoulder sockets](parts/sockets.md) | The bearings the arms hang from | Bench | 37 | 284 | 56 | 57 |
 | [Cockpit wheels](parts/hull.md) | Two geared drives with brakes, two plain wheels | Bench | 12 | 140 | 44 | 15 |
 | [Cockpit floor](parts/hull.md) | Frame, battery, cables; drops onto its wheels | Track | 14 | 107 | 33 | 15 |
@@ -36,11 +36,11 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | [Screens](parts/screens.md) | Four side panels and the main screen | Bench | 21 | 417 | 35 | 56 |
 | [Intakes](parts/intake.md) | Ochre grille, vanes, filter, fan | Bench | 28 | 300 | 58 | 40 |
 | [Hatch](parts/hatch.md) | Armoured door, opener, catch | Bench | 25 | 139 | 53 | 21 |
-| [Chest front](parts/armour.md) | Two armour boxes and the way in | Stand | 25 | 191 | 60 | 28 |
+| [Chest front](parts/armour.md) | Two armour boxes and the way in | Stand | 28 | 219 | 71 | 31 |
 | [Top and collar](parts/armour.md) | Closes the chest round the neck | Stand | 17 | 110 | 30 | 16 |
 | [Back plates](parts/armour.md) | Two, hooked on the shoulder beam | Stand | 14 | 90 | 28 | 14 |
 | [Belly](parts/belly.md) | Sliding plates, panel, side covers | Bench | 29 | 240 | 69 | 36 |
-| **All** | | | **478** | **3772** | **843** | **586** |
+| **All** | | | **484** | **3841** | **860** | **593** |
 <!-- /whole -->
 
 - **Minutes** count handling the pieces, not walking to the shelves or looking. Length is not a limit. The second of a pair is counted in full.
@@ -52,7 +52,7 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 **The default order,** minutes in brackets, chest steps in bold:
 
 <!-- order: written by parts/whole.py -->
-Base: First beam to Spine nuts (26) → Rubber mounts: Base to Test stud, 1 of 4 (5) → Base: Ledge brackets to Rail screws and stops (14) → Rubber mounts: Base to Test stud, 3 of 4 (14) → Base: Plank bearers to Gap strips (14) → Neck mount: Nest of webs to Window (12) → Rubber mounts: Onto the deck to Deck screws (4) → Skeleton: Rib feet to Rib caps (19) → Cockpit wheels (15) → Skeleton: Front ribs to Spine covers (26) → Neck mount: Over to the lift to Neck on (2) → Core dock and power: Neck cable to Cockpit coils (6) → **Bring the skeleton up** → Core dock and power: Shoes to Switch, lamp and earth (25) → Cockpit floor: Ends of the floor to Side rails (3) → Cockpit floor: Ears (2) → Cockpit floor: Cross beams (1) → Cockpit floor: Ears on to Floor hatch (9) → Core dock and power: Junction box to First light (8) → **Send it down again** → Shoulder sockets, 1 of 2 (29) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Cockpit cage (24) → Shoulder sockets, 1 of 2 (29) → Back plates (14) → Pedals (10) → Pilot's sticks: First bearing to Grip, 1 of 2 (10) → Pilot's seat: Back hoop and guide blocks to Tug test (6) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Pilot's seat: Reel on the back to Strut feet (8) → Cockpit door: Rod and piston to Fill with gas (4) → Pilot's seat: Seat onto its guides to Floor screws (11) → Pilot's sticks: Second stick (0) → Pilot's sticks: First bearing to Grip, 1 of 2 (10) → Pilot's sticks: Rail screws to Plug in (3) → Cockpit door: Posts and keys to Throw the bolts (14) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Cockpit door: Latch cover to Shut the door (11) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Screens: Main screen's frame to Sheet, seal and glass (7) → **Ride the cockpit in** → **Plug in the cockpit's two cables** → Screens: Lower panel to Upper panel (7) → Screens: Onto the door (1) → **Shut the cockpit door** → Skeleton: Front ties to Ties on (2) → Chest front: Egg-crate frame to Shoulder and brow (11) → Intakes, 1 of 2 (20) → Chest front: Left frame to Bolts behind the intakes (18) → Intakes, 1 of 2 (20) → **Press the intakes in** → Hatch (21) → Belly: Inner slide to First pull (17) → Top and collar (16) → Belly: Top plate to Pull bar (7) → Belly: Cover ribs to Cover sheets (4) → **Bring the chest up** → Belly: Hang the rails to Cover hangers (4) → Belly: Side covers on to Hang the top plate (3) → **Fly the chest to the waist** → **Four waist bolts** → **Two service plugs** → Belly: Pull the belly down (0).
+Base: First beam to Spine nuts (26) → Rubber mounts: Base to Test stud, 1 of 4 (5) → Base: Ledge brackets to Rail screws and stops (14) → Rubber mounts: Base to Test stud, 3 of 4 (14) → Base: Plank bearers to Gap strips (14) → Neck mount: Nest of webs to Window (12) → Rubber mounts: Onto the deck to Deck screws (4) → Skeleton: Rib feet to Rib caps (19) → Cockpit wheels (15) → Skeleton: Front ribs to Spine covers (26) → Neck mount: Over to the lift to Neck on (2) → Core dock and power: Neck cable to Cockpit coils (10) → **Bring the skeleton up** → Core dock and power: Shoes to Switch, lamp and earth (25) → Cockpit floor: Ends of the floor to Side rails (3) → Cockpit floor: Ears (2) → Cockpit floor: Cross beams (1) → Cockpit floor: Ears on to Floor hatch (9) → Core dock and power: Junction box to First light (8) → **Send it down again** → Shoulder sockets, 1 of 2 (29) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Cockpit cage (24) → Shoulder sockets, 1 of 2 (29) → Back plates (14) → Pedals (10) → Pilot's sticks: First bearing to Grip, 1 of 2 (10) → Pilot's seat: Back hoop and guide blocks to Tug test (6) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Pilot's seat: Reel on the back to Strut feet (8) → Cockpit door: Rod and piston to Fill with gas (4) → Pilot's seat: Seat onto its guides to Floor screws (11) → Pilot's sticks: Second stick (0) → Pilot's sticks: First bearing to Grip, 1 of 2 (10) → Pilot's sticks: Rail screws to Plug in (3) → Cockpit door: Posts and keys to Throw the bolts (14) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Cockpit door: Latch cover to Shut the door (11) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Screens: Main screen's frame to Sheet, seal and glass (7) → **Ride the cockpit in** → **Plug in the cockpit's two cables** → Screens: Lower panel to Upper panel (7) → Screens: Onto the door (1) → **Shut the cockpit door** → Skeleton: Front ties to Ties on (2) → Chest front: Egg-crate frame to Shoulder and brow (12) → Intakes, 1 of 2 (20) → Chest front: Left frame to Bolts behind the intakes (19) → Intakes, 1 of 2 (20) → **Press the intakes in** → Hatch (21) → Belly: Inner slide to First pull (17) → Top and collar (16) → Belly: Top plate to Pull bar (7) → Belly: Cover ribs to Cover sheets (4) → **Bring the chest up** → Belly: Hang the rails to Cover hangers (4) → Belly: Side covers on to Hang the top plate (3) → **Fly the chest to the waist** → **Four waist bolts** → **Two service plugs** → Belly: Pull the belly down (0).
 <!-- /order -->
 
 ## What comes ready-made
@@ -61,10 +61,11 @@ Base: First beam to Spine nuts (26) → Rubber mounts: Base to Test stud, 1 of 4
 | Ready-made | In | Count | Longest side | Why |
 | --- | --- | --- | --- | --- |
 | Click ball | Rubber mounts | 4 | 7 mm | a bearing ball, bought ground |
-| Magnet clip | Core dock and power | 12 | 43 mm | Sealed magnet, 45 mm |
+| Magnet clip | Core dock and power, Chest front | 24 | 43 mm | Sealed magnet, 45 mm |
 | Start switch | Core dock and power | 1 | 122 mm | Sealed switch, 122 mm |
 | Status lamp | Core dock and power | 1 | 122 mm | Sealed lamp, 122 mm |
 | Breaker | Core dock and power | 3 | 111 mm | Sealed breaker, 112 mm |
+| Round magnet | Core dock and power | 4 | 28 mm | Sealed magnet, 28 mm |
 | Cable comb | Core dock and power | 4 | 110 mm | Moulded comb, 110 mm |
 | Power socket | Core dock and power | 2 | 99 mm | Sealed socket, 99 mm |
 | Angle sensor | Shoulder sockets | 2 | 109 mm | sealed electronics |

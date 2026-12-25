@@ -9,7 +9,7 @@ r2,Posts,torque wrench,stand,CH-904,Side post,1,1560x372x80,aluminium bar,Backs 
 r2,Posts,torque wrench,stand,H-10060,M10 × 60 screw,3,70x15x15,steel,Pulls the post onto a shelf,Thread in the shelf's edge,Thread,torque wrench,pocket,
 r2,Posts,torque wrench,stand,H-10090,M10 × 90 screw,1,100x15x15,steel,Pulls the side post onto its shelf,Thread in the shelf's edge,Thread,torque wrench,pocket,
 r2,Posts,torque wrench,stand,CH-906-A,Socket stalk,1,149x44x44,rubber on a threaded steel foot,Holds the intake's socket out where its plug arrives; it gives a few millimetres,"Its own thread, in the bolt post",Thread,hand,pocket,
-r2,Posts,torque wrench,stand,CH-906-B,Intake socket,1,52x52x40,sealed connector,The intake's plug finds it as the intake is pushed in,Screws onto the stalk,Thread,hand,pocket,"a sealed electrical connector, 52 mm"
+r2,Posts,torque wrench,stand,CH-906-B,Intake socket,1,52x52x40,sealed connector,The intake's plug finds it as the intake is pushed in; the lead goes in at its side,Screws onto the stalk,Thread,hand,pocket,"a sealed electrical connector, 52 mm"
 r3,Inner web,"mallet, then wrench",stand,CH-905,Inner web,1,2684x1082x30,"aluminium plate, 30 mm",Closes the frame towards the tunnel and joins the two halves,Four screws into the shelves,Knocked onto the shelves' ends,mallet,two-hand,
 r3,Inner web,"mallet, then wrench",stand,H-10050,M10 × 50 screw,4,60x15x15,steel,Pulls the inner web onto a shelf,Thread in the shelf's edge,Thread,torque wrench,pocket,
 r3,Inner web,"mallet, then wrench",stand,CH-918-E,Spacer tube,4,105x70x70,steel,Keeps the armour clear of the tunnel wall; a joining bolt runs through each,Clamped when the halves are joined,Pressed into a shallow seat,mallet,pocket,
@@ -19,6 +19,19 @@ r4,Rubber and pins,"press on, mallet",stand,CH-918-D,Rubber strip,1,1400x79x30,"
 r5,Rail hooks,torque wrench,stand,CH-907,Rail hook,2,410x160x140,steel,Hangs the whole chest front on the chest's front rail; its lip drops behind,Two bolts from above,Held up under the shelf,hand,hand,
 r5,Rail hooks,torque wrench,stand,CH-907-S,Wear shoe,2,160x120x22,bronze,"Soft metal rides on the rail, so the hook never wears it",Two studs pressed into the hook,Tight studs,mallet,pocket,
 r5,Rail hooks,torque wrench,stand,H-16030,M16 × 30 screw,4,46x24x24,steel,Holds a rail hook under the top shelf,Thread in the hook,Thread,torque wrench,pocket,
+r5b,Intake lead,"drop in, clip up",stand,CH-195,Magnet clip,1,43x33x28,"magnet in a steel cup, nylon jaws",Holds a cable on bare steel; no hole needed,its magnet; the cable snaps in,its magnet,hand,pocket,"Sealed magnet, 45 mm"
+r5b,Intake lead,"drop in, clip up",stand,CH-195,Magnet clip,1,43x33x28,"magnet in a steel cup, nylon jaws",Holds a cable on bare steel; no hole needed,its magnet; the cable snaps in,its magnet,hand,pocket,"Sealed magnet, 45 mm"
+r5b,Intake lead,"drop in, clip up",stand,CH-906-C,Hook sleeve,1,84x37x37,nylon,Keeps the power off the steel hook,Stands on a step in the hook's hole,Its own weight,hand,pocket,
+r5b,Intake lead,"drop in, clip up",stand,CH-906-D,Hook pin,1,60x21x21,"copper, silver on its tip","Goes between the front socket's springy fingers when the chest front drops onto the rail; its tip stays inside the hook, out of harm",Its head lies in the sleeve; the cable's plug stands on it,Its head,hand,pocket,
+r5b,Intake lead,"drop in, clip up",stand,CH-906-E,Intake lead length,1,1515x467x117,"copper in rubber, cut to length, bare at both ends",Power for one intake,"a plug at each end, two clips",The hook's groove and the clips,hand,hand,
+r5b,Intake lead,"drop in, clip up",stand,CH-199-C,Plug collar,1,28x28x16,"brass, rubber lip inside","Squeezes a rubber lip on the cable, so a pull never reaches the contact",screws up into the plug body,hangs loose on the cable,hand,pocket,
+r5b,Intake lead,"drop in, clip up",stand,CH-199-B,Cable contact,1,38x22x22,"copper, silver on its tip",Joins the bare wire to the socket,pressed on: teeth in its cup bite the wire,its teeth,hand,pocket,
+r5b,Intake lead,"drop in, clip up",stand,CH-199-A,Plug body,1,46x28x28,"nylon, thread in its tail",Covers the contact and guides it into its socket,the collar screws up into its tail,a push fit over the contact's shoulder,hand,pocket,
+r5b,Intake lead,"drop in, clip up",stand,CH-199-C,Plug collar,1,28x28x16,"brass, rubber lip inside","Squeezes a rubber lip on the cable, so a pull never reaches the contact",screws up into the plug body,hangs loose on the cable,hand,pocket,
+r5b,Intake lead,"drop in, clip up",stand,CH-199-B,Cable contact,1,38x22x22,"copper, silver on its tip",Joins the bare wire to the socket,pressed on: teeth in its cup bite the wire,its teeth,hand,pocket,
+r5b,Intake lead,"drop in, clip up",stand,CH-199-A,Plug body,1,46x28x28,"nylon, thread in its tail",Covers the contact and guides it into its socket,the collar screws up into its tail,a push fit over the contact's shoulder,hand,pocket,
+r5b,Intake lead,"drop in, clip up",stand,CH-906-F,Lead cover,1,328x40x30,spring steel,Shuts the groove and keeps the plug down when the front socket pushes,"Its front end under the shelf, its bent end snapped over the hook's back edge",Its snap,hand,pocket,
+r5b,Intake lead,"drop in, clip up",stand,CH-906-G,Rubber bung,1,18x12x12,rubber,Closes the small hole in the right intake's socket; the left one feeds the hatch,Pushed in,Tight hole,hand,pocket,
 r6,Chin,slide,stand,CH-908-R,Chin plate,1,1357x1017x620,"armour plate, 20 mm, lugs welded on","Armour, the lower front with its floor",Two cams from inside,"One hand, until the first cam bites",hand,two-hand,
 r6,Chin,slide,stand,CH-918-A,Cam,1,67x48x48,steel,A quarter turn pulls the armour's lug tight on the frame,Quarter turn,Pushed through lug and frame,hand,pocket,
 r6,Chin,slide,stand,CH-918-A,Cam,1,67x48x48,steel,A quarter turn pulls the armour's lug tight on the frame,Quarter turn,Pushed through lug and frame,hand,pocket,
@@ -62,7 +75,7 @@ l1,Left frame,slide,stand,CH-904,Side post,1,1560x372x80,aluminium bar,Backs up 
 l1,Left frame,slide,stand,H-10060,M10 × 60 screw,3,70x15x15,steel,Pulls the post onto a shelf,Thread in the shelf's edge,Thread,torque wrench,pocket,
 l1,Left frame,slide,stand,H-10090,M10 × 90 screw,1,100x15x15,steel,Pulls the side post onto its shelf,Thread in the shelf's edge,Thread,torque wrench,pocket,
 l1,Left frame,slide,stand,CH-906-A,Socket stalk,1,149x44x44,rubber on a threaded steel foot,Holds the intake's socket out where its plug arrives; it gives a few millimetres,"Its own thread, in the bolt post",Thread,hand,pocket,
-l1,Left frame,slide,stand,CH-906-B,Intake socket,1,52x52x40,sealed connector,The intake's plug finds it as the intake is pushed in,Screws onto the stalk,Thread,hand,pocket,"a sealed electrical connector, 52 mm"
+l1,Left frame,slide,stand,CH-906-B,Intake socket,1,52x52x40,sealed connector,The intake's plug finds it as the intake is pushed in; the lead goes in at its side,Screws onto the stalk,Thread,hand,pocket,"a sealed electrical connector, 52 mm"
 l1,Left frame,slide,stand,CH-905,Inner web,1,2684x1082x30,"aluminium plate, 30 mm",Closes the frame towards the tunnel and joins the two halves,Four screws into the shelves,Knocked onto the shelves' ends,mallet,two-hand,
 l1,Left frame,slide,stand,H-10050,M10 × 50 screw,4,60x15x15,steel,Pulls the inner web onto a shelf,Thread in the shelf's edge,Thread,torque wrench,pocket,
 l1,Left frame,slide,stand,CH-918-E,Spacer tube,4,105x70x70,steel,Keeps the armour clear of the tunnel wall; a joining bolt runs through each,Clamped when the halves are joined,Pressed into a shallow seat,mallet,pocket,
@@ -72,6 +85,21 @@ l2,Left hooks,torque wrench,stand,CH-918-D,Rubber strip,1,1400x79x30,"rubber, 3 
 l2,Left hooks,torque wrench,stand,CH-907,Rail hook,2,410x160x140,steel,Hangs the whole chest front on the chest's front rail; its lip drops behind,Two bolts from above,Held up under the shelf,hand,hand,
 l2,Left hooks,torque wrench,stand,CH-907-S,Wear shoe,2,160x120x22,bronze,"Soft metal rides on the rail, so the hook never wears it",Two studs pressed into the hook,Tight studs,mallet,pocket,
 l2,Left hooks,torque wrench,stand,H-16030,M16 × 30 screw,4,46x24x24,steel,Holds a rail hook under the top shelf,Thread in the hook,Thread,torque wrench,pocket,
+l2b,Left leads,"drop in, clip up",stand,CH-195,Magnet clip,1,43x33x28,"magnet in a steel cup, nylon jaws",Holds a cable on bare steel; no hole needed,its magnet; the cable snaps in,its magnet,hand,pocket,"Sealed magnet, 45 mm"
+l2b,Left leads,"drop in, clip up",stand,CH-195,Magnet clip,1,43x33x28,"magnet in a steel cup, nylon jaws",Holds a cable on bare steel; no hole needed,its magnet; the cable snaps in,its magnet,hand,pocket,"Sealed magnet, 45 mm"
+l2b,Left leads,"drop in, clip up",stand,CH-906-C,Hook sleeve,1,84x37x37,nylon,Keeps the power off the steel hook,Stands on a step in the hook's hole,Its own weight,hand,pocket,
+l2b,Left leads,"drop in, clip up",stand,CH-906-D,Hook pin,1,60x21x21,"copper, silver on its tip","Goes between the front socket's springy fingers when the chest front drops onto the rail; its tip stays inside the hook, out of harm",Its head lies in the sleeve; the cable's plug stands on it,Its head,hand,pocket,
+l2b,Left leads,"drop in, clip up",stand,CH-906-E,Intake lead length,1,1515x467x117,"copper in rubber, cut to length, bare at both ends",Power for one intake,"a plug at each end, two clips",The hook's groove and the clips,hand,hand,
+l2b,Left leads,"drop in, clip up",stand,CH-199-C,Plug collar,1,28x28x16,"brass, rubber lip inside","Squeezes a rubber lip on the cable, so a pull never reaches the contact",screws up into the plug body,hangs loose on the cable,hand,pocket,
+l2b,Left leads,"drop in, clip up",stand,CH-199-B,Cable contact,1,38x22x22,"copper, silver on its tip",Joins the bare wire to the socket,pressed on: teeth in its cup bite the wire,its teeth,hand,pocket,
+l2b,Left leads,"drop in, clip up",stand,CH-199-A,Plug body,1,46x28x28,"nylon, thread in its tail",Covers the contact and guides it into its socket,the collar screws up into its tail,a push fit over the contact's shoulder,hand,pocket,
+l2b,Left leads,"drop in, clip up",stand,CH-199-C,Plug collar,1,28x28x16,"brass, rubber lip inside","Squeezes a rubber lip on the cable, so a pull never reaches the contact",screws up into the plug body,hangs loose on the cable,hand,pocket,
+l2b,Left leads,"drop in, clip up",stand,CH-199-B,Cable contact,1,38x22x22,"copper, silver on its tip",Joins the bare wire to the socket,pressed on: teeth in its cup bite the wire,its teeth,hand,pocket,
+l2b,Left leads,"drop in, clip up",stand,CH-199-A,Plug body,1,46x28x28,"nylon, thread in its tail",Covers the contact and guides it into its socket,the collar screws up into its tail,a push fit over the contact's shoulder,hand,pocket,
+l2b,Left leads,"drop in, clip up",stand,CH-906-F,Lead cover,1,328x40x30,spring steel,Shuts the groove and keeps the plug down when the front socket pushes,"Its front end under the shelf, its bent end snapped over the hook's back edge",Its snap,hand,pocket,
+l2b,Left leads,"drop in, clip up",stand,CH-906-H,Hatch lead length,1,936x848x703,"copper in rubber, cut to length, bare at both ends",Power for the hatch's opener and lamp,"one bare end pushed into the left intake's socket until it clicks, the other into the hatch's socket",Two web clips,hand,hand,
+l2b,Left leads,"drop in, clip up",stand,CH-906-J,Web clip,1,41x41x38,nylon,Keeps the hatch's lead off the edge of a web,Springs over the edge of the round hole,Its spring,hand,pocket,
+l2b,Left leads,"drop in, clip up",stand,CH-906-J,Web clip,1,41x41x38,nylon,Keeps the hatch's lead off the edge of a web,Springs over the edge of the round hole,Its spring,hand,pocket,
 l3,Left lower armour,hang,stand,CH-908-L,Chin plate,1,1357x1017x620,"armour plate, 20 mm, lugs welded on","Armour, the lower front with its floor",Two cams from inside,"One hand, until the first cam bites",hand,two-hand,
 l3,Left lower armour,hang,stand,CH-918-A,Cam,1,67x48x48,steel,A quarter turn pulls the armour's lug tight on the frame,Quarter turn,Pushed through lug and frame,hand,pocket,
 l3,Left lower armour,hang,stand,CH-918-A,Cam,1,67x48x48,steel,A quarter turn pulls the armour's lug tight on the frame,Quarter turn,Pushed through lug and frame,hand,pocket,
@@ -116,13 +144,13 @@ t3,Hatch fittings,torque wrench,stand,CH-919-F,Hatch striker,2,88x70x43,steel,A 
 t3,Hatch fittings,torque wrench,stand,H-10050,M10 × 50 screw,2,60x15x15,steel,Holds a striker and the sill,Thread in the floor,Thread,torque wrench,pocket,
 t3,Hatch fittings,torque wrench,stand,CH-919-G,Hinge lug,2,294x140x64,steel,Two plates with a gap for the hatch's arm and gear,Two screws into the roof,Sits on the roof,hand,hand,
 t3,Hatch fittings,torque wrench,stand,H-12040,M12 × 40 screw,4,52x18x18,steel,Holds a hinge lug,Thread in the roof,Thread,torque wrench,pocket,
-t4b,Rain bar and socket,"push in, wrench",stand,CH-919-H,Rain bar,1,800x100x100,steel tube,"The round bar over the hatch: rain runs off it, and it hides the gap",Two screws from below,Lies on the roof's lip,hand,hand,
-t4b,Rain bar and socket,"push in, wrench",stand,H-08060,M8 × 60 screw,2,68x12x12,steel,Holds the rain bar,Thread in the bar,Thread,torque wrench,pocket,
-t4b,Rain bar and socket,"push in, wrench",stand,CH-919-J,Hatch socket,1,35x28x28,sealed connector,The hatch's plug goes in here,Pressed in,Tight hole,hand,pocket,"a sealed electrical connector, 28 mm"
-t4b,Rain bar and socket,"push in, wrench",stand,CH-919-K,Blank plug,1,35x28x28,rubber,"Closes the same hole in the right wall, so both walls are one part",Pressed in,Tight hole,hand,pocket,
+t4b,Rain bar,"push in, wrench",stand,CH-919-H,Rain bar,1,800x100x100,steel tube,"The round bar over the hatch: rain runs off it, and it hides the gap",Two screws from below,Lies on the roof's lip,hand,hand,
+t4b,Rain bar,"push in, wrench",stand,H-08060,M8 × 60 screw,2,68x12x12,steel,Holds the rain bar,Thread in the bar,Thread,torque wrench,pocket,
+t4b,Rain bar,"push in, wrench",stand,CH-919-K,Blank plug,1,35x28x28,rubber,"Closes the same hole in the right wall, so both walls are one part",Pressed in,Tight hole,hand,pocket,
 t4,Bring the halves together,push,stand,,,,,,,,,,,
 t5,Joining pins,mallet,stand,D-30150,Ø30 × 150 pin,4,150x30x30,steel,Sets a half exactly on the tunnel,Tight in wall and web,Tight hole,mallet,hand,
 t6,Joining bolts,torque wrench,stand,H-16150,M16 × 150 screw,8,166x24x24,steel,"Joins a half to the tunnel: through wall and spacer, into the inner web",Thread in the inner web,Thread,torque wrench,pocket,
+t7,Hatch socket,"pull through, press in",stand,CH-919-J,Hatch socket,1,35x28x28,sealed connector,The hatch's plug goes in here,"Clicks onto the hatch's lead, then pressed into the wall",Tight hole,hand,pocket,"a sealed electrical connector, 28 mm"
 m1,Onto the rail,crane,lift down,,,,,,,,,,,
 m2,Bolts behind the intakes,torque wrench,lift down,W-24,M24 washer,4,44x44x4,steel,Spreads the big bolt's load,Under the bolt,On the bolt,hand,pocket,
 m2,Bolts behind the intakes,torque wrench,lift down,H-24100,M24 × 100 screw,4,124x36x36,steel,Pulls the chest front against the chest's rib,Thread in the rib,Thread,torque wrench,pocket,

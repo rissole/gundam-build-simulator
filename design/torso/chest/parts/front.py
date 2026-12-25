@@ -1,5 +1,6 @@
 """The chest front: two armoured boxes on inner frames, joined over the tunnel. See armour.md. Run: see kit.py. top.py and backs.py borrow its helpers."""
 import math, sys, kit
+from dock import CLIP, CLIPK, clip, end, line               # the power run ends here: the same cable end and magnet clip as in the dock
 from kit import Page, Piece, Placed, Sub, box, rod
 
 # --- solids cut by slanted planes: a half-space is (n, d), inside where n.p + d >= 0 ---
@@ -57,7 +58,7 @@ def add(pn, name, page, solids, job, joint, holds, way, cut=(), at=((0, 0, 0),),
     """The right side's piece, and the same or the mirrored one on the left side's page."""
     k = {"mat": "frame", **k}; r = Piece(pn+("-R" if handed else ""), name, page, solids, job, joint, holds, way, cut, at, **k); base, _, use = pn.partition("@")
     l = Piece(base+"-L" if handed else f"{base}@l{use}", name, LEFT[page], solids, job, joint, holds, way, cut, at, **{**k, "label": False}); l.placed = [Placed(l, (-o[0], o[1], o[2]), (-1, 1, 1)) for o in at]; P.extend([r, l])
-LEFT.update({p: q for q, ps in {"l1": "r1 r2 r3", "l2": "r4 r5", "l3": "r6 r7 r8", "l4": "r9 r10 r11 r12"}.items() for p in ps.split()})
+LEFT.update({p: q for q, ps in {"l1": "r1 r2 r3", "l2": "r4 r5", "l2b": "r5b", "l3": "r6 r7 r8", "l4": "r9 r10 r11 r12"}.items() for p in ps.split()})
 
 WI, WM, SH = (.705, .735), (1.28, 1.31), {"s1": (12.68, 12.70), "s2": (13.30, 13.32), "s3": (14.76, 14.78), "s4": (15.18, 15.20)}
 POSTX = (1.46, 1.70); side = SIDE[2]; MIDY = {"s1": 1.45, "s2": 1.60, "s3": 1.50, "s4": 1.25}
@@ -98,13 +99,14 @@ for n, (k, (z0, z1)) in enumerate(SH.items()):
     if k == "s4": q += [rod((x+dx, 1.235, z0-.01), Z, .05, .0083) for x in HOOKX for dx in (.035, .105)]
     q += [rod((x, 1.17, z), Y, .05, .0051) for x, z in SW if z0 < z < z1]+[rod((WI[1], y, z), X, .05, .0051) for y, z in IS if z0 < z < z1]
     add(f"CH-902-{'ABCD'[n]}", ["Bottom shelf", "Lower shelf", "Upper shelf", "Top shelf"][n], "r1", [s], ["Carries the chin and the corner", "Floor of the space behind the intake", "Its roof", "Carries both rail hooks"][n], "Half-slots with the middle web, then screws into its edges", "Tight slot", [(0, .9, 0)], q+near(s, cams), carry="two-hand" if n in (1, 2) else "hand", made="aluminium plate, 20 mm", apart=(0, .55, (n-1.5)*.10))
+LY = 1.329                                                     # the middle of the intake's socket, where its lead arrives
 add("CH-903", "Bolt post", "r2", [post], "The chest front hangs on the rail and is pulled tight here, by two big bolts", "Three screws into the shelves", "Sits in the shelves' notches", [(0, -.4, 0)], [rod((x, 1.1, z), Y, .1, .0135) for x, z in ((1.55, 13.85), (1.60, 14.30))]+[rod((1.514, 1.16, 13.673), Y, .02, .0222)]+[c for x, z in SW for c in hole((x, 1.132, z), Y, .06, 10)], carry="two-hand", made="steel, 50 mm", mat="steel", apart=(0, -1.15, 0))
 SP = [(sx(z), z) for z in (13.31, 14.70)]
 add("CH-904", "Side post", "r2", [sidepost], "Backs up the side armour", "A screw into the lower shelf, then the side plates' own cams", "Sits in the shelves' notches", [(0, -.4, 0)], [camhole(CAMS["sidel"][1]), camhole(CAMS["sideu"][0])]+hole((SP[0][0], 1.132, 13.31), Y, .09, 10), made="aluminium bar", apart=(.25, -.75, 0))
 add("H-10060", "Screw", "r2", [f for x, z in SW[:1] for f in screw((x, 1.132, z), Y, .06, 10)], "Pulls the post onto a shelf", "Thread in the shelf's edge", "Thread", [(0, -.4, 0)], at=[(0, 0, z-SW[0][1]) for _, z in SW], carry="pocket", tool="torque wrench", mat="steel", apart=(0, -1.35, 0))
 add("H-10090", "Screw", "r2", screw((SP[0][0], 1.132, 13.31), Y, .09, 10), "Pulls the side post onto its shelf", "Thread in the shelf's edge", "Thread", [(0, -.4, 0)], carry="pocket", tool="torque wrench", mat="steel", apart=(.25, -.95, 0))
 add("CH-906-A", "Socket stalk", "r2", [rod((1.514, 1.160, 13.673), Y, .149, .022, .012)], "Holds the intake's socket out where its plug arrives; it gives a few millimetres", "Its own thread, in the bolt post", "Thread", [(0, .3, 0)], carry="pocket", mat="rubber", made="rubber on a threaded steel foot", apart=(0, .30, .55))
-add("CH-906-B", "Intake socket", "r2", [rod((1.514, 1.309, 13.673), Y, .040, .026)], "The intake's plug finds it as the intake is pushed in", "Screws onto the stalk", "Thread", [(0, .3, 0)], carry="pocket", mat="copper", made="sealed connector", ready="a sealed electrical connector, 52 mm", apart=(0, .55, .55))
+add("CH-906-B", "Intake socket", "r2", [rod((1.514, 1.309, 13.673), Y, .040, .026)], "The intake's plug finds it as the intake is pushed in; the lead goes in at its side", "Screws onto the stalk", "Thread", [(0, .3, 0)], [rod((1.48, LY, 13.673), X, .0255, .0146), rod((1.48, LY, 13.673), X, .0300, .0083), rod((1.514, LY, 13.646), Z, .016, .0062)], carry="pocket", mat="copper", made="sealed connector", ready="a sealed electrical connector, 52 mm", apart=(0, .55, .55))
 w = flat("x", *WI, (1.12, 2.4, 12.62, 15.32))
 add("CH-905", "Inner web", "r3", [w], "Closes the frame towards the tunnel and joins the two halves", "Four screws into the shelves", "Knocked onto the shelves' ends", [(-.4, 0, 0)], [c for y, z in IS for c in hole((WI[0]+.012, y, z), X, .05, 10)]+near(w, cams)+[rod((.6, y, z), X, .2, .0081) for y, z in BOSS]+[rod((.6, y, z), X, .2, .0151) for y, z in DOWEL]+[rod((.6, 1.5, z), X, .2, .17) for z in (13.55, 13.95)], carry="two-hand", made="aluminium plate, 30 mm", tool="mallet", apart=(-.55, -.2, 0))
 add("H-10050", "Screw", "r3", screw((WI[0]+.012, *IS[0]), X, .05, 10), "Pulls the inner web onto a shelf", "Thread in the shelf's edge", "Thread", [(-.4, 0, 0)], at=[(0, y-IS[0][0], z-IS[0][1]) for y, z in IS], carry="pocket", tool="torque wrench", mat="steel", apart=(-.75, -.2, 0))
@@ -114,9 +116,32 @@ add("D-16060", "Pin", "r4", [rod((WM[0], *PINS["facel"]), X, .060, .008)], "A sk
 for u, (lo, hi) in {"": WI, "@mid": WM}.items():
     add("CH-918-D"+u, "Rubber strip", "r4", [cell((lo, hi, 1.8, 2.3, 13.34, 14.74), deep(FACE[0], T+.0002), thin(FACE[0], G))], "Stops the armour rattling on the web", "Squeezed by the armour", "Glued on its back", [(0, .3, 0)], mat="rubber", made="rubber, 3 mm", apart=(0, .95 if not u else .15, 0), label=not u)
 hb = lambda x: [box(x, x+.14, .89, 1.30, 15.13, 15.18), box(x, x+.14, .89, .94, 15.02, 15.13)]
-add("CH-907", "Rail hook", "r5", hb(.80), "Hangs the whole chest front on the chest's front rail; its lip drops behind", "Two bolts from above", "Held up under the shelf", [(0, -.4, 0)], [rod((.80+dx, 1.235, 15.12), Z, .07, .0083) for dx in (.035, .105)]+[rod((.80+dx, 1.04, 15.125), Z, .025, .0061) for dx in (.03, .11)]+[rod((.87, .915, 15.16), Z, .03, .0083)], at=[(x-.80, 0, 0) for x in HOOKX], mat="steel", apart=(0, -.45, .12))
+HP = (.87, .915); SIT = 15.066                                 # the plug's hole through a hook, and the step in it the sleeve stands on. The inner hooks have it too: one part
+LEADWAY = [rod((*HP, 15.0190), Z, .008, .0225, r2=.0175), rod((*HP, 15.01), Z, .06, .0175), rod((*HP, SIT), Z, .13, .0190), box(HP[0]-.0115, HP[0]+.0115, HP[1], 1.31, 15.1535, 15.20), box(HP[0]-.0205, HP[0]+.0205, .88, 1.217, 15.1780, 15.20)]
+add("CH-907", "Rail hook", "r5", hb(.80), "Hangs the whole chest front on the chest's front rail; its lip drops behind", "Two bolts from above", "Held up under the shelf", [(0, -.4, 0)], [rod((.80+dx, 1.235, 15.12), Z, .07, .0083) for dx in (.035, .105)]+[rod((.80+dx, 1.04, 15.125), Z, .025, .0061) for dx in (.03, .11)]+[rod((.915, .915, 15.16), Z, .03, .0083)]+LEADWAY, at=[(x-.80, 0, 0) for x in HOOKX], mat="steel", apart=(0, -.45, .12))
 add("CH-907-S", "Wear shoe", "r5", [box(.81, .93, .96, 1.12, 15.12, 15.13)]+[rod((.80+dx, 1.04, 15.13), Z, .012, .006) for dx in (.03, .11)], "Soft metal rides on the rail, so the hook never wears it", "Two studs pressed into the hook", "Tight studs", [(0, 0, -.1)], at=[(x-.80, 0, 0) for x in HOOKX], carry="pocket", tool="mallet", mat="brass", made="bronze", apart=(0, -.45, 0))
 add("H-16030", "Bolt", "r5", screw((.835, 1.235, 15.20), neg(Z), .03, 16), "Holds a rail hook under the top shelf", "Thread in the hook", "Thread", [(0, 0, .2)], at=[(x-.80+dx, 0, 0) for x in HOOKX for dx in (0, .07)], carry="pocket", tool="torque wrench", mat="yellow", apart=(0, .3, .40))
+
+# the lead: the front socket's other half in the outer hook's lip, over the hook, down beside the bolt post, into the intake's socket
+HX = HP[0]+HOOKX[1]-HOOKX[0]; EZ = SIT+.0525; PX = 1.425      # the hole in the outer hook, where the cable ends in it, and the lead's line beside the post
+LEAD = [(HX, .915, EZ), (HX, .915, 15.166), (HX, 1.325, 15.166), (1.52, 1.36, 14.92), (1.52, 1.36, 14.70), (PX, 1.145, 14.52), (PX, 1.145, 13.86), (PX, LY, 13.72), (PX, LY, 13.673), (1.471, LY, 13.673)]
+for i, z in enumerate((14.40, 13.98)): add(f"CH-195@p{i}", "Magnet clip", "r5b", clip((1.46, 1.145, z), neg(X), Y), *CLIP, [(-.08, 0, 0)], carry="pocket", label=not i, apart=(-.10, -.55, 0), **CLIPK)
+add("CH-906-C", "Hook sleeve", "r5b", [rod((HX, .915, SIT), Z, .084, .0186)], "Keeps the power off the steel hook", "Stands on a step in the hook's hole", "Its own weight", [(0, 0, .15)], [rod((HX, .915, SIT-.01), Z, .1, .0064), rod((HX, .915, SIT+.006), Z, .1, .0108), rod((HX, .915, SIT+.0183), Z, .1, .0146)], carry="pocket", mat="ochre", made="nylon", apart=(0, -.55, .55))
+add("CH-906-D", "Hook pin", "r5b", [rod((HX, .915, SIT-.042), Z, .006, .003, r2=.006), rod((HX, .915, SIT-.036), Z, .042, .006), rod((HX, .915, SIT+.006), Z, .012, .0105)], "Goes between the front socket's springy fingers when the chest front drops onto the rail; its tip stays inside the hook, out of harm", "Its head lies in the sleeve; the cable's plug stands on it", "Its head", [(0, 0, .18)], [rod((HX, .915, SIT+.0135), Z, .01, .0083)], carry="pocket", mat="copper", made="copper, silver on its tip", apart=(0, -.55, .72))
+add("CH-906-E", "Intake lead length", "r5b", line(LEAD, .011), "Power for one intake", "a plug at each end, two clips", "The hook's groove and the clips", (), carry="hand", mat="rubber", made="copper in rubber, cut to length, bare at both ends", apart=(0, -.55, 0))
+for t, e, d in (("hook", LEAD[0], neg(Z)), ("in", LEAD[-1], X)):
+    for i, (pn, name, sh, job, joint, holds, mat, made) in enumerate(end(e, d)): add(f"{pn}@{t}", name, "r5b", sh, job, joint, holds, (), carry="pocket", mat=mat, made=made, apart=(0, -.55, 0) if t == "hook" else (-.30+.09*i, -.45, -.10), label=t == "in")
+add("CH-906-F", "Lead cover", "r5b", [box(HX-.020, HX+.020, .8866, 1.215, 15.1782, 15.180), box(HX-.020, HX+.020, .8866, .8896, 15.150, 15.180)], "Shuts the groove and keeps the plug down when the front socket pushes", "Its front end under the shelf, its bent end snapped over the hook's back edge", "Its snap", [(0, -.35, 0)], carry="pocket", mat="yellow", made="spring steel", apart=(0, -.75, .90))
+P.append(Piece("CH-906-G", "Rubber bung", "r5b", [rod((1.514, LY, 13.644), Z, .0175, .006)], "Closes the small hole in the right intake's socket; the left one feeds the hatch", "Pushed in", "Tight hole", [(0, 0, -.06)], (), carry="pocket", mat="rubber", made="rubber", apart=(0, .55, .35)))
+# the hatch's thin lead, on the left only: along the edges of the round holes in the webs, into the gap beside the tunnel
+A1, A2 = [(y+r*math.cos(math.radians(a)), z+r*math.sin(math.radians(a))) for y, z, r, a in ((1.45, 13.65, .178, 225), (1.5, 13.55, .158, 45))]; GAP = -.628
+HATCH = [(-1.514, LY, 13.6605), (-1.514, LY, 13.60), (-1.40, *A1), (-1.20, *A1), (-.82, *A2), (-.665, *A2), (GAP, 1.85, 14.12), (GAP, 2.015, 14.28), (GAP, 2.015, 14.36), (-.584, 2.015, 14.36)]
+def webclip(web, y, z, a):                                    # over the edge of a round hole; a: the way from the hole's middle to its edge
+    u = (0, math.cos(math.radians(a)), math.sin(math.radians(a))); at = lambda x, t: (x, y+t*u[1], z+t*u[2]); lo, hi = -web[1], -web[0]
+    return [rod(at(lo-.004, 0), X, hi-lo+.008, .0098, .0063), kit.bar(at(lo-.004, .0105), at(hi+.004, .0105), .024, .0024, up=u)]+[kit.bar(at(a_, .021), at(b_, .021), .024, .0234, up=u) for a_, b_ in ((lo-.004, lo-.0002), (hi+.0002, hi+.004))], [-.05*k for k in u]
+WC = [webclip(WM, *A1, 225), webclip(WI, *A2, 45)]
+P.append(Piece("CH-906-H", "Hatch lead length", "l2b", line(HATCH, .006), "Power for the hatch's opener and lamp", "one bare end pushed into the left intake's socket until it clicks, the other into the hatch's socket", "Two web clips", (), (), carry="hand", mat="rubber", made="copper in rubber, cut to length, bare at both ends", apart=(.10, -.45, 0)))
+for i, (sh, w) in enumerate(WC): P.append(Piece("CH-906-J"+(f"@{i}" if i else ""), "Web clip", "l2b", sh, "Keeps the hatch's lead off the edge of a web", "Springs over the edge of the round hole", "Its spring", (), (), carry="pocket", mat="yellow", made="nylon", apart=(.10, -.60, .15), label=not i))
 
 IN_I = [(1.46, 13.62), (1.90, 13.72), (2.06, 14.58), (1.55, 14.44)]; WIDE = [(1.42, 13.575), (1.935, 13.69), (2.105, 14.635), (1.52, 14.49)]   # the intake's hole; behind its edge the skin is milled down to 12 mm over the wider outline
 opening = [kit.prism(IN_I, "y", 1.7, 2.4), kit._hull(*(lambda a, h: ([p for f in a.faces for p in f], lambda p: min(a.depth(p), kit._dot(h[0], p)+h[1]), a.faces))(kit.prism(WIDE, "y", 1.7, 2.4), deep(FACE[0], .012)))]
@@ -160,7 +185,7 @@ mid("CH-919-G", "Hinge lug", "t3", [box(.42, .56, 1.85, 1.975, 14.56, 14.578)]+[
 mid("H-12040", "Screw", "t3", screw((.455, 1.90, 14.578), neg(Z), .04, 12), "Holds a hinge lug", "Thread in the roof", "Thread", [(0, 0, .2)], at=[(0, 0, 0), (.07, 0, 0)], mirror="x", carry="pocket", tool="torque wrench", mat="steel", apart=(0, 1.25, .75))
 mid("CH-919-H", "Rain bar", "t4b", [rod((-.40, 2.06, 14.60), X, .80, .05, .030)], "The round bar over the hatch: rain runs off it, and it hides the gap", "Two screws from below", "Lies on the roof's lip", [(0, .3, 0)], [rod((x, 2.06, 14.54), Z, .035, .0042) for x in (-.25, .25)]+[cell((-.41, .41, 2.0, 2.12, 14.5, 14.5401))], mat="steel", made="steel tube", apart=(0, 1.55, .70))
 mid("H-08060", "Screw", "t4b", screw((-.25, 2.06, 14.509), Z, .06, 8), "Holds the rain bar", "Thread in the bar", "Thread", [(0, 0, -.2)], at=[(0, 0, 0), (.5, 0, 0)], carry="pocket", tool="torque wrench", mat="steel", apart=(0, 1.55, .45))
-mid("CH-919-J", "Hatch socket", "t4b", [rod((-.56, 2.015, 14.36), neg(X), .035, .014)], "The hatch's plug goes in here", "Pressed in", "Tight hole", [(.2, 0, 0)], carry="pocket", mat="copper", made="sealed connector", ready="a sealed electrical connector, 28 mm", apart=(.10, 1.30, 0))
+mid("CH-919-J", "Hatch socket", "t7", [rod((-.56, 2.015, 14.36), neg(X), .035, .014)], "The hatch's plug goes in here", "Clicks onto the hatch's lead, then pressed into the wall", "Tight hole", [(.2, 0, 0)], [rod((-.60, 2.015, 14.36), X, .017, .0063)], carry="pocket", mat="copper", made="sealed connector", ready="a sealed electrical connector, 28 mm", apart=(.10, 1.30, 0))
 mid("CH-919-K", "Blank plug", "t4b", [rod((.56, 2.015, 14.36), X, .035, .014)], "Closes the same hole in the right wall, so both walls are one part", "Pressed in", "Tight hole", [(-.2, 0, 0)], carry="pocket", mat="rubber", made="rubber", apart=(-.10, 1.30, 0))
 mid("D-30150", "Pin", "t5", [rod((.58, *DOWEL[0]), X, .15, .015)], "Sets a half exactly on the tunnel", "Tight in wall and web", "Tight hole", [(-.4, 0, 0)], at=[(0, y-DOWEL[0][0], z-DOWEL[0][1]) for y, z in DOWEL], mirror="x", tool="mallet", mat="steel", apart=(-.30, .85, 0))
 mid("H-16150", "Bolt", "t6", screw((.577, *BOSS[0]), X, .15, 16), "Joins a half to the tunnel: through wall and spacer, into the inner web", "Thread in the inner web", "Thread", [(-.4, 0, 0)], at=[(0, y-BOSS[0][0], z-BOSS[0][1]) for y, z in BOSS], mirror="x", carry="pocket", tool="torque wrench", mat="yellow", apart=(-.36, .85, 0))
@@ -174,6 +199,7 @@ PAGES = [
  Page("r3", "Inner web", "mallet, then wrench", B_, "Knock on the inner web first.", "A strong open box with four short tubes on its side"),
  Page("r4", "Rubber and pins", "press on, mallet", B_, "Fit the rubber strips and hang pins first.", "Black strips on the edges, three yellow pins"),
  Page("r5", "Rail hooks", W, B_, "Bolt on both rail hooks first.", "Two hooks with bronze shoes stick out at the back"),
+ Page("r5b", "Intake lead", "drop in, clip up", B_, "Lay the lead from the outer hook to the intake's socket first.", "A sleeve, a copper pin and a plug drop into the hole in the hook, one on the other; a steel strip snaps shut over them. The other end plugs in beside the socket"),
  Page("r6", "Chin", "slide", B_, "Slide the chin plate under the frame first.", "Its floor slips under both webs; two cams pull it tight"),
  Page("r7", "Lower side", "quarter turn, by hand", B_, "Fit the corner and the lower side plate first.", "The open box starts to look like armour"),
  Page("r8", "Lower face", "hang", B_, "Hang the lower face plate and cheek strip first.", "Half of the intake's opening appears"),
@@ -183,19 +209,22 @@ PAGES = [
  Page("r12", "Shoulder and brow", "lower over", B_, "Fit the shoulder and brow plates first.", "Shut on every side but the back", extra=8),
  Page("l1", "Left frame", "slide", B_, "Build the left frame first.", "The same flat plates, turned over", waits=["r12"]),
  Page("l2", "Left hooks", W, B_, "Bolt on the left rail hooks first.", "Its hooks point the same way as the right half's"),
+ Page("l2b", "Left leads", "drop in, clip up", B_, "Lay the left half's two leads first.", "The same again, quicker, and a thin second lead from the left socket through both webs; its bare end hangs out beside the frame"),
  Page("l3", "Left lower armour", "hang", B_, "Hang the left lower plates first.", "Five plates, bottom up"),
  Page("l4", "Left upper armour", "quarter turn, by hand", B_, "Fit the left upper plates first.", "Now there are two"),
  Page("t1", "Tunnel", W, B_, "Bolt the tunnel together first.", "A short square corridor you can walk through", waits=[]),
  Page("t2", "Step", "lay in", B_, "Lay the rubber and the sill plate first.", "Stamp on it: a thud, no clang"),
  Page("t3", "Hatch fittings", W, B_, "Screw on the hinge lugs and strikers first.", "Two lugs above, two yellow strikers below"),
- Page("t4b", "Rain bar and socket", "push in, wrench", B_, "Fit the rain bar and the hatch's socket first.", "A round bar over the way in, a small socket in the left wall"),
+ Page("t4b", "Rain bar", "push in, wrench", B_, "Fit the rain bar first.", "A round bar over the way in. A rubber plug shuts the small hole in the right wall; the one in the left stays open"),
  Page("t4", "Bring the halves together", "push", B_, "Push both halves against the tunnel first.", "Each half rolls in on its stand, until four tubes a side touch the tunnel. It is suddenly 4.8 m wide", waits=["r12", "l4", "t4b"], kind="move", extra=30),
  Page("t5", "Joining pins", "mallet", B_, "Drive in the four joining pins first.", "From inside the tunnel: the halves jump into line"),
  Page("t6", "Joining bolts", W, B_, "Tighten the eight joining bolts first.", "One big piece"),
- Page("m1", "Onto the rail", "crane", "lift down", "Hook on the chest front first.", "Four hooks drop over the rail, clonk", kind="move", extra=60),
+ Page("t7", "Hatch socket", "pull through, press in", B_, "Press the hatch's socket into the left wall first.", "The thin lead waits in the gap beside the tunnel. Poke its end through the small hole, push the socket on until it clicks, press it home"),
+ Page("m1", "Onto the rail", "crane", "lift down", "Hook on the chest front first.", "Four hooks drop over the rail, clonk. A softer click just before it, left and right: the plugs in the outer hooks have found their sockets", kind="move", extra=60),
  Page("m2", "Bolts behind the intakes", W, "lift down", "Tighten the bolts in both intakes first.", "Your arm goes in up to the shoulder", extra=10)]
-NUM, ROOM = (901, 919), (-2.41, 2.41, .885, 2.36, 12.58, 15.34)
-SUB = Sub("front", "Chest front", NUM, ROOM, PAGES, P, view=(150, 18))
+OWN = [p.pn for p in P if p.pn.startswith("CH-") and not 901 <= int(p.pn[3:6]) <= 919 and kit.short(p.pn) not in ("CH-195", "CH-199-A", "CH-199-B", "CH-199-C")]; assert not OWN, OWN
+NUM, ROOM = (195, 919), (-2.41, 2.41, .885, 2.36, 12.58, 15.34)
+SUB = Sub("front", "Chest front", NUM, ROOM, PAGES, P, fits=[("CH-906-H", b, "its free end still hangs loose when they go on; atrest() checks them in place") for b in ("CH-915-L", "CH-916-L", "CH-919-B")], view=(150, 18))
 def hung(sub, way, names, leave=()):
     """Move the finished thing along its way in against the real pieces of its neighbours, those of `names` that exist."""
     import importlib, os
@@ -207,6 +236,17 @@ def hung(sub, way, names, leave=()):
                 for n, b in walls:
                     if (q.key, b.key) not in bad and kit.meet(q, b, o, 200): bad[q.key, b.key] = f"{q.key} {q.piece.name} meets {n}'s {b.key} {b.piece.name}, {[round(v, 2) for v in o]} from its place"
     print(f"{sub.title} on its way in, against {len(walls)} pieces of {', '.join(names)}:", "clear" if not bad else ""); [print("  FAIL", v) for v in bad.values()]; return bad
+def atrest():
+    """What the kit's order can't check: the hatch's lead in place among what went on after it, and made-up cable ends going into their sockets."""
+    every = [q for p in P for q in p.placed]; bad = set()
+    for a in every:
+        if a.key == "CH-906-H": bad |= {f"{a.key} touches {b.key} in place" for b in every if b is not a and b.key in ("CH-915-L", "CH-916-L", "CH-919-B") and kit.meet(a, b)}
+    near_ = [q for q in every if q.piece.page in ("r1", "r2", "r3", "r5", "l1", "l2") or q.key.startswith(("CH-906-C", "CH-906-D"))]
+    for a in every:
+        if not a.key.startswith("CH-199"): continue
+        d = (0, 0, .006) if "hook" in a.key else (-.006*a.flip[0], 0, 0)
+        bad |= {f"{a.key} meets {b.key} on its way into its socket" for b in near_ if any(kit.meet(a, b, tuple(i*v for v in d), 400) for i in range(1, 13))}
+    print("Leads in place, cable ends into their sockets:", "clear" if not bad else ""); [print("  FAIL", v) for v in sorted(bad)]; return bad
 def mouth(half=False, off=((0, 0, 0), (0, 0, 0))):
     """The kit draws no holes: the intake's opening as dark patches, lower and upper face plate apart."""
     a = [(1.46+(1.55-1.46)*(14-13.62)/.82, 14.0), (1.90+.16*(14-13.72)/.86, 14.0)]; parts = [([IN_I[0], IN_I[1], a[1], a[0]], off[0]), ([a[0], a[1], IN_I[2], IN_I[3]], off[1])]
@@ -214,12 +254,14 @@ def mouth(half=False, off=((0, 0, 0), (0, 0, 0))):
 def pictures():
     """The left half is left out of the exploded picture: it is the right one mirrored."""
     import os
-    right = [p.pn for p in P if "@l" not in p.pn and "-L" not in p.pn]; frame = {p.pn for p in P if p.page in ("r1", "r2", "r3", "r4", "r5", "m2")}
+    right = [p.pn for p in P if "@l" not in p.pn and "-L" not in p.pn]; frame = {p.pn for p in P if p.page in ("r1", "r2", "r3", "r4", "r5", "m2")}; run = {p.pn for p in P if p.page == "r5b"}; thin_ = {"CH-906-H", "CH-906-J", "CH-906-J@1"}
     from PIL import Image
     A, B = kit.HERE+"/front-apart.jpg", kit.HERE+"/front-b.jpg"
     kit.draw(SUB, A, 1, only=[k for k in right if k in frame], size=(1300, 1500), view=(35, 20), title="Chest front: the right half's frame, with hooks and rail bolts")
-    kit.draw(SUB, B, 1, only=[k for k in right if k not in frame], size=(1500, 1500), view=(35, 20), title="Its armour, and the tunnel that joins the halves", extra=mouth(True, ((0, 1.35, -.12), (0, 1.35, .10))))
-    big = Image.new("RGB", (2800, 1500)); big.paste(Image.open(A), (0, 0)); big.paste(Image.open(B), (1300, 0)); big.save(A, quality=85)
+    kit.draw(SUB, B, 1, only=[k for k in right if k not in frame | run | thin_], size=(1500, 1500), view=(35, 20), title="Its armour, and the tunnel that joins the halves", extra=mouth(True, ((0, 1.35, -.12), (0, 1.35, .10))))
+    big = Image.new("RGB", (2800, 2350), (247, 246, 240)); big.paste(Image.open(A), (0, 0)); big.paste(Image.open(B), (1300, 0))
+    kit.draw(SUB, B, 1, only=[k for k in right if k in run]+["CH-907", "CH-906-A", "CH-906-B"], size=(1400, 850), view=(150, 14), title="The intake's lead, one a side: from the hook to the socket"); big.paste(Image.open(B), (0, 1500))
+    kit.draw(SUB, B, 1, only=[*thin_, "CH-919-J", "CH-906-B@l"], size=(1400, 850), view=(20, 16), title="The hatch's thin lead, left half only"); big.paste(Image.open(B), (1400, 1500)); big.save(A, quality=85)
     kit.draw(SUB, B, 0, names=False, size=(1000, 900), view=(35, 18), title="Finished", extra=mouth()); C = Image.open(B).copy(); kit.draw(SUB, B, 0, names=False, size=(1000, 900), view=(200, 18), title="From behind")
     big = Image.new("RGB", (2000, 900)); big.paste(C, (0, 0)); big.paste(Image.open(B), (1000, 0)); big.save(kit.HERE+"/front-together.jpg", quality=85); os.remove(B)
 def grows():
@@ -237,4 +279,6 @@ def grows():
     big.save(kit.HERE+"/armour-grows.jpg", quality=86); os.remove(f)
 if __name__ == "__main__":
     if "draw" in sys.argv: sys.path[:0] = [kit.HERE+"/../../images", kit.HERE+"/.."]; pictures(); grows(); sys.argv.remove("draw")
-    hung(SUB, [(0, .30, .15), (0, 0, .15)], ("base", "skeleton", "neck", "cage"), ("m2",)); kit.main(SUB)
+    bad = atrest() | set(hung(SUB, [(0, .30, .15), (0, 0, .15)], ("base", "skeleton", "neck", "cage", "dock"), ("m2",)))      # the dock's front sockets: the plugs in the outer hooks drop onto them
+    if bad: kit.table(SUB); sys.exit(1)
+    kit.main(SUB)

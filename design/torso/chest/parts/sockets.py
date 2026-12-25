@@ -48,7 +48,7 @@ def turned(s, M, o):
     def dep(p): q = [p[i]-o[i] for i in range(3)]; return s.depth(L(*(kit._dot(q, M[k]) for k in range(3))))
     fs = [("soft", [f(v) for v in q[1]]) if q[0] == "soft" else [f(v) for v in q] for q in s.faces]; c = [f((x, y, z)) for x in (s.lo[0], s.hi[0]) for y in (s.lo[1], s.hi[1]) for z in (s.lo[2], s.hi[2])]
     pts = [v for q in fs for v in (q[1] if q[0] == "soft" else q)]; g = _shape(pts or c, dep, fs); g.lo = tuple(v-.002 for v in g.lo); g.hi = tuple(v+.002 for v in g.hi); return g
-def bore(p, d, n, dia): return rod(tuple(p[i]-.001*d[i] for i in range(3)), d, n+.002, dia/2)
+def bore(p, d, n, dia): return rod(tuple(p[i]-.001*d[i] for i in range(3)), d, n+.002, dia/2000)
 def sink(p, d, dia, deep=.06): return rod(p, neg(d), deep, dia*.00075+.001)
 P = []
 def add(*a, **k): P.append(Piece(*a, **k)); return P[-1]
