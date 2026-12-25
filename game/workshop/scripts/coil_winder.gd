@@ -443,20 +443,20 @@ func carried() -> String:
 	return build if Rack.has(build) and (coils.has(build) or locked.has(build)) and offered().is_empty() else ""
 
 ## What the carried build's own place takes or offers, {} when nothing:
-## {"build", "swap", "mesh", "at"}.
+## {"build", "swap", "box", "at"}, the box in the build's own frame.
 func _on_rack() -> Dictionary:
 	var build := offered()
 	var swap := not build.is_empty()
 	if not swap:build = carried()
 	if build.is_empty():return {}
-	var mesh := _look(build,swap)
 	# A bare piece's place is measured for the finished one it doesn't yet fill.
-	return {"build":build,"swap":swap,"mesh":mesh,"at":Rack.stand(build,mesh.get_aabb()) if swap else Rack.pose(game,build)}
+	var box: AABB = _look(build).get_aabb() if swap else SolidHandling.bounds(game.bodies[build])
+	return {"build":build,"swap":swap,"box":box,"at":Rack.stand(build,box)}
 
 ## Where the crosshair meets what `_on_rack` returned, or null: its neighbours
 ## keep their own aim.
 func _aimed_at(shown: Dictionary) -> Variant:
-	return (shown.at*shown.mesh.get_aabb()).grow(AIM_MARGIN).intersects_ray(game.camera.global_position,-game.camera.global_basis.z)
+	return (shown.at*shown.box).grow(AIM_MARGIN).intersects_ray(game.camera.global_position,-game.camera.global_basis.z)
 
 ## A finished one's place calls it from afar. One still to build belongs on a
 ## bench, so its ghost waits for the aim.
@@ -473,7 +473,7 @@ func _draw_rack() -> void:
 		_ghost = game.ghost_material.duplicate()
 		_ghost.albedo_color = game.SNAP_READY_COLOR
 		_ghost.no_depth_test = false
-	rack_piece.mesh = shown.mesh
+	rack_piece.mesh = _look(shown.build,shown.swap)
 	rack_piece.global_transform = shown.at
 	rack_piece.material_override = null if shown.swap else _ghost
 	rack_piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shown.swap else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
