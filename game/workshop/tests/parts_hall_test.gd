@@ -66,6 +66,7 @@ func setup() -> void:
 	# The foot's sources as the workshop loads them: FA-02 meshes in their part frames.
 	game.source.merge(preload("res://scripts/foot_sources.gd").load_sources(game.config.foot_glbs))
 	preload("res://scripts/core_parts.gd").add_sources(game.source,game.leg_content.core_sources)
+	game.source.merge(preload("res://scripts/core_parts.gd").load_sources())
 	for item in game.model.items.values():
 		if item.location!="bin" or game.type_sources.has(item.kind):continue
 		game.type_sources[item.kind] = item.source_id
