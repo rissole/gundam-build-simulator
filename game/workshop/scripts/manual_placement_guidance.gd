@@ -129,6 +129,10 @@ func placements() -> Array[Dictionary]:
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return result
 	var owner := str(step.owner)
 	var held_build: String = game.held_build()
+	var taken := machine_load(step)
+	if not taken.is_empty():
+		if held_build==taken.build and game.station_error(taken.station,taken.build).is_empty():result.append(taken)
+		return result
 	# A workbench build not yet started lies loose (on its bench or wherever it
 	# was set down); nothing fits until it hangs on a stand, so cue the build.
 	var builds = game.get("builds")
@@ -157,6 +161,23 @@ func placements() -> Array[Dictionary]:
 			if not pocketed.is_empty():result = _destinations(owner,slots,pocketed,false)
 			if not result.is_empty():break
 	return result
+
+## The build the current objective has the player set on a machine's own place
+## (equipment.gd manual_load()): {"station","build"}, or {}. No connection is
+## filled and no control pressed, so it is guided like a part: the build glows
+## where it lies, then its place on the machine glows.
+func machine_load(step: Dictionary) -> Dictionary:
+	var objective := current_objective(step)
+	if objective.get("op","") != "operate" or game.get("equipment") == null:return {}
+	var machine = game.equipment.get_equipment(str(objective.get("machine","")))
+	return machine.manual_load(objective) if machine != null else {}
+
+## The tracked step's objective to do now, or {}.
+func current_objective(step: Dictionary) -> Dictionary:
+	var objectives: Variant = step.definition.get("objectives")
+	if not objectives is Array:return {}
+	var index := int(game.manual_progress.evaluation(str(step.owner),int(step.page)).get("current",-1))
+	return objectives[index] if index>=0 and index<objectives.size() else {}
 
 ## The connections of the tracked step's current objective that hands could fill
 ## now but for a machine out of place, in its order: "owner/slot" -> part kind.
@@ -194,10 +215,7 @@ func next_pocket() -> String:
 func objective_slots(step: Dictionary) -> Array:
 	var page: Dictionary = step.definition
 	if not page.has("objectives"):return page.get("slots",[]) if page.get("slots") is Array else []
-	var index := int(game.manual_progress.evaluation(str(step.owner),int(step.page)).get("current",-1))
-	var objectives: Array = page.get("objectives",[])
-	if index<0 or index>=objectives.size():return []
-	var objective: Dictionary = objectives[index]
+	var objective := current_objective(step)
 	var op := str(objective.get("op",""))
 	if op=="fit":return objective.get("slots",[]) if objective.get("slots") is Array else []
 	# A seat performed through a machine is guided by its controls instead.
@@ -267,6 +285,11 @@ func pickup_sources() -> Array[Dictionary]:
 	var step: Dictionary = game.manual_progress.tracked()
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return found
 	var owner := str(step.owner)
+	# A build the machine takes by hand, once its place is ready for it.
+	var taken := machine_load(step)
+	if not taken.is_empty():
+		if game.held_build()!=taken.build and game.station_error(taken.station,taken.build).is_empty():found.append_array(_lying(taken.build))
+		return found
 	if not game.interactable_assembly(owner):return found
 	var batch := batch_slots(step)
 	if batch.is_empty():return found
@@ -400,13 +423,19 @@ func _build_sources(definitions: Dictionary) -> Array[Dictionary]:
 	var builds = game.get("builds")
 	for id in builds if builds is Dictionary else {}:
 		var build: Dictionary = game.model.assemblies[id]
-		if not definitions.has(build.definition) or not str(build.get("parent","")).is_empty():continue
-		var location := str(build.get("location",""))
-		if location!="loose" and not location.begins_with("station:"):continue
+		if not definitions.has(build.definition):continue
 		if game.model.definitions.assemblies.get(build.definition,{}).get("carry_class","")=="equipment":continue
 		var milestone: String = definitions[build.definition]
 		if not milestone.is_empty() and not game.model.milestone(id,milestone):continue
-		result.append({"pickup":id,"build":id,"point":game.bodies[id].global_position})
+		result.append_array(_lying(id))
+	return result
+
+## The build `id` as a pickup source while it lies loose or on a stand.
+func _lying(id: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var build: Dictionary = game.model.assemblies[id]
+	var location := str(build.get("location",""))
+	if str(build.get("parent","")).is_empty() and (location=="loose" or location.begins_with("station:")):result.append({"pickup":id,"build":id,"point":game.bodies[id].global_position})
 	return result
 
 func _nearest(candidates: Array[Dictionary], eye: Vector3) -> Dictionary:

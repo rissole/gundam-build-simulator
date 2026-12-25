@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Service block and manifolds — 2026-12-25](#service-block-and-manifolds--2026-12-25): 4 open (block, loop and both manifolds bolted on by hand; two more walkway rides; new text)
@@ -104,6 +105,36 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## Nothing lit on foot STEP 3 — 2026-12-25
+
+The user, playing: "step 3 of 18 outer forefoot rail - set fa-104-a in the toe
+jaws, doesnt even have a yellow glow... this is embarrassing." Fixed for STEP 3
+and for the ankle ring (STEP 2 of the next chapter), which had the same fault and also refused the ankle ring from
+every stand tried. The part glows where it lies; in hand, its place on the Foot
+cradle glows.
+
+- [ ] **Load:** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to:**
+  STEP 3 of 18, Outer forefoot rail. **Judge:** is it obvious what to pick up and
+  where it goes?
+- [ ] **Load:** "Left-foot ankle and pitch drive" (`./play.command --
+  --stage=actuator`). **Go to:** STEP 2 of 28, Ring on the prop.
+  **Judge:** does the ankle ring go on the first time you try?
+
+Player text, old → new:
+- Row "set FA-104-A in the toe jaws" → "set the outer forefoot rail in the toe
+  jaws". The old row was among those the user approved on 2026-12-23; it goes
+  because the user has since asked that parts are named (2026-12-23, "Errors and
+  instructions say what to do, and name it") and tripped over this one.
+- Row "set FA-200 on the prop pads" → "set the ankle ring on the core prop".
+- Goal "Set FA-104-A in the toe carriage jaws." → "Carry the outer forefoot rail
+  (FA-104-A) to the open jaws at the toe end of the Foot cradle."
+- Goal "Set FA-200 level on the prop pads." → "Carry the ankle ring (FA-200) onto
+  the raised core prop, in the middle of the Foot cradle."
+- Refusal "Obstructed" → "Step to one side: the left foot is in the way." (names
+  whatever is in the way; "Step to one side for a clear view." if it has no
+  name). At a place on the Foot cradle the prompt shows it too, not only a click.
+- Prompt title at those places: "Workbench stand" → "Foot cradle".
 
 ## Power core coils — 2026-12-25
 

@@ -37,3 +37,5 @@ Use the cue check named in `design/game/review-process.md`; if it can't reach a 
 - Up to 3 `swarm-worker` agents for bounded checks such as a part table. Confirm what they report.
 - Stop at about 100k tokens. If the steps don't fit, say which ones you didn't reach: the verdict is then "not finished", never "merge".
 - Report: verdict ("merge", "merge after fixes", "don't merge" or "not finished"), the direction table, then at most 25 lines of findings, each with file and line, whether you ran it or read it, must-fix or minor, and what you did not check.
+
+On resume check the assigned task and last evidence before repeating work. Stay inside the brief. At step boundaries check your context with `python3 models/tools/claude_run_stats.py`. Prepare to report at 80k and stop by 100k. If paused or the reading is unclear, checkpoint the current step and report remaining work and any job IDs to your parent within the existing report limit. Never poll or relaunch a pending job.
