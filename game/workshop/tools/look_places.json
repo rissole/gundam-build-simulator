@@ -1,0 +1,1010 @@
+{
+ "places": [
+  {
+   "id": "spawn",
+   "title": "Where a stage starts, HUD on",
+   "stage": "foot",
+   "hud": "play"
+  },
+  {
+   "id": "hall-nw",
+   "title": "Hall from the north-west corner",
+   "stage": "foot",
+   "feet": [
+    -12.4,
+    0,
+    3.0
+   ],
+   "look": [
+    14,
+    6,
+    26
+   ]
+  },
+  {
+   "id": "hall-sw",
+   "title": "Hall from the south-west corner",
+   "stage": "foot",
+   "feet": [
+    -12.9,
+    0,
+    34.6
+   ],
+   "look": [
+    14,
+    5,
+    8
+   ]
+  },
+  {
+   "id": "hall-se",
+   "title": "Hall from the south-east corner",
+   "stage": "foot",
+   "feet": [
+    24.9,
+    0,
+    37.8
+   ],
+   "look": [
+    2,
+    5,
+    8
+   ]
+  },
+  {
+   "id": "hall-ceiling",
+   "title": "Floor, light and ceiling",
+   "stage": "foot",
+   "feet": [
+    -0.9,
+    0,
+    24.6
+   ],
+   "look": [
+    13,
+    9,
+    3
+   ]
+  },
+  {
+   "id": "hall-upper-deck",
+   "title": "Hall from the upper gantry deck",
+   "stage": "foot",
+   "feet": [
+    8,
+    20.6,
+    24.0
+   ],
+   "look": [
+    8,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "gantry-floor",
+   "title": "Gantry from the floor",
+   "stage": "foot",
+   "feet": [
+    8.9,
+    0,
+    12.5
+   ],
+   "look": [
+    13,
+    8.5,
+    26
+   ]
+  },
+  {
+   "id": "gantry-deck",
+   "title": "Gantry from its hip deck",
+   "stage": "foot",
+   "feet": [
+    4.6,
+    8.4,
+    24.4
+   ],
+   "look": [
+    13,
+    10,
+    26.5
+   ]
+  },
+  {
+   "id": "gantry-joint",
+   "title": "Gantry column and foot, close",
+   "stage": "foot",
+   "feet": [
+    10.4,
+    0,
+    29.4
+   ],
+   "look": [
+    8.9,
+    1.2,
+    31.1
+   ]
+  },
+  {
+   "id": "gantry-jaw",
+   "title": "Gantry hip grip, close",
+   "stage": "foot",
+   "feet": [
+    10.1,
+    8.4,
+    27.9
+   ],
+   "look": [
+    11.0,
+    10.9,
+    26.9
+   ]
+  },
+  {
+   "id": "foot-rig",
+   "title": "Foot rig and foot cradle",
+   "stage": "foot",
+   "feet": [
+    17.3,
+    0,
+    7.3
+   ],
+   "look": [
+    14.1,
+    1.0,
+    4.4
+   ]
+  },
+  {
+   "id": "foot-rig-front",
+   "title": "Foot rig from the hall side",
+   "stage": "foot",
+   "feet": [
+    10.4,
+    0,
+    1.0
+   ],
+   "look": [
+    14.1,
+    1.0,
+    4.6
+   ]
+  },
+  {
+   "id": "leg-rig",
+   "title": "Leg rig",
+   "stage": "foot",
+   "feet": [
+    18.6,
+    0,
+    9.6
+   ],
+   "look": [
+    14.1,
+    2.0,
+    14.5
+   ]
+  },
+  {
+   "id": "hip-rig",
+   "title": "Hip rig (heavy module)",
+   "stage": "foot",
+   "feet": [
+    -0.6,
+    0,
+    9.0
+   ],
+   "look": [
+    3.25,
+    1.2,
+    13
+   ]
+  },
+  {
+   "id": "crane-console-2m",
+   "title": "Crane console from 2 m",
+   "stage": "foot",
+   "feet": [
+    7.8,
+    0,
+    24.9
+   ],
+   "look": [
+    7.8,
+    1.35,
+    22.8
+   ]
+  },
+  {
+   "id": "crane-console-close",
+   "title": "Crane console from 0.6 m",
+   "stage": "foot",
+   "feet": [
+    7.8,
+    0,
+    23.55
+   ],
+   "look": [
+    7.8,
+    1.15,
+    22.85
+   ]
+  },
+  {
+   "id": "lift-call-left",
+   "title": "Left lift and its call box",
+   "stage": "foot",
+   "feet": [
+    5.4,
+    0,
+    26.4
+   ],
+   "look": [
+    3.4,
+    1.2,
+    25.0
+   ]
+  },
+  {
+   "id": "lift-call-close",
+   "title": "Left lift call box, close",
+   "stage": "foot",
+   "feet": [
+    4.15,
+    0,
+    25.75
+   ],
+   "look": [
+    3.41,
+    1.15,
+    25.7
+   ]
+  },
+  {
+   "id": "lift-panel",
+   "title": "Left lift buttons, inside the car",
+   "stage": "foot",
+   "feet": [
+    2.6,
+    0.15,
+    24.4
+   ],
+   "look": [
+    3.0,
+    1.3,
+    23.06
+   ]
+  },
+  {
+   "id": "lift-call-right",
+   "title": "Right lift and its call box",
+   "stage": "foot",
+   "feet": [
+    23.0,
+    0,
+    29.0
+   ],
+   "look": [
+    21.1,
+    1.2,
+    30.4
+   ]
+  },
+  {
+   "id": "mushroom-lower",
+   "title": "Gantry button, hip deck",
+   "stage": "foot",
+   "feet": [
+    4.0,
+    8.4,
+    24.6
+   ],
+   "look": [
+    3.92,
+    9.5,
+    23.36
+   ]
+  },
+  {
+   "id": "mushroom-upper",
+   "title": "Gantry button, upper deck",
+   "stage": "foot",
+   "feet": [
+    4.0,
+    20.6,
+    24.6
+   ],
+   "look": [
+    3.92,
+    21.7,
+    23.36
+   ]
+  },
+  {
+   "id": "leg-cart-controls",
+   "title": "Leg cart buttons",
+   "stage": "foot",
+   "feet": [
+    18.0,
+    0,
+    13.4
+   ],
+   "look": [
+    16.4,
+    0.9,
+    13.5
+   ]
+  },
+  {
+   "id": "leg-lever",
+   "title": "Leg rail lever and bogie box",
+   "stage": "foot",
+   "feet": [
+    17.9,
+    0,
+    8.0
+   ],
+   "look": [
+    16.6,
+    0.9,
+    7.0
+   ]
+  },
+  {
+   "id": "foot-cradle-controls",
+   "title": "Foot cradle handles, close",
+   "stage": "foot",
+   "feet": [
+    14.4,
+    0,
+    0.3
+   ],
+   "look": [
+    14.3,
+    1.0,
+    1.9
+   ]
+  },
+  {
+   "id": "work-platform",
+   "title": "Mobile work platform",
+   "stage": "foot",
+   "feet": [
+    8.6,
+    0,
+    21.6
+   ],
+   "look": [
+    6.3,
+    0.8,
+    19.3
+   ]
+  },
+  {
+   "id": "aisle-foot-1",
+   "title": "Aisle 1, foot, from its mouth",
+   "stage": "foot",
+   "feet": [
+    10.175,
+    0,
+    0.9
+   ],
+   "look": [
+    10.175,
+    1.6,
+    -6
+   ]
+  },
+  {
+   "id": "aisle-foot-2",
+   "title": "Aisle 2, foot, from its mouth",
+   "stage": "foot",
+   "feet": [
+    6.125,
+    0,
+    0.9
+   ],
+   "look": [
+    6.125,
+    1.6,
+    -6
+   ]
+  },
+  {
+   "id": "aisle-hip-1",
+   "title": "Aisle 3, hip, from its mouth",
+   "stage": "foot",
+   "feet": [
+    2.075,
+    0,
+    0.9
+   ],
+   "look": [
+    2.075,
+    1.6,
+    -6
+   ]
+  },
+  {
+   "id": "aisle-hip-2",
+   "title": "Aisle 4, hip, from its mouth",
+   "stage": "foot",
+   "feet": [
+    -1.975,
+    0,
+    0.9
+   ],
+   "look": [
+    -1.975,
+    1.6,
+    -6
+   ]
+  },
+  {
+   "id": "aisle-limbs",
+   "title": "Aisle 5, limbs and torso, from its mouth",
+   "stage": "foot",
+   "feet": [
+    -6.025,
+    0,
+    0.9
+   ],
+   "look": [
+    -6.025,
+    1.6,
+    -6
+   ]
+  },
+  {
+   "id": "aisle-head",
+   "title": "Aisle 6, shoulders and head, from its mouth",
+   "stage": "foot",
+   "feet": [
+    -10.075,
+    0,
+    0.9
+   ],
+   "look": [
+    -10.075,
+    1.6,
+    -6
+   ]
+  },
+  {
+   "id": "parts-hall-front",
+   "title": "Parts hall fronts and signs",
+   "stage": "foot",
+   "feet": [
+    0,
+    0,
+    6.2
+   ],
+   "look": [
+    0,
+    2.2,
+    -1
+   ]
+  },
+  {
+   "id": "shelf-foot-1",
+   "title": "Shelves in aisle 1",
+   "stage": "foot",
+   "feet": [
+    9.7,
+    0,
+    -3.9
+   ],
+   "look": [
+    11.6,
+    1.1,
+    -5.2
+   ]
+  },
+  {
+   "id": "shelf-hip-1",
+   "title": "Shelves in aisle 3",
+   "stage": "foot",
+   "feet": [
+    1.5,
+    0,
+    -3.4
+   ],
+   "look": [
+    3.5,
+    1.0,
+    -4.6
+   ]
+  },
+  {
+   "id": "deep-foot-1",
+   "title": "Leg drives, behind aisle 1",
+   "stage": "foot",
+   "feet": [
+    10.175,
+    0,
+    -7.6
+   ],
+   "look": [
+    10.175,
+    1.5,
+    -15
+   ]
+  },
+  {
+   "id": "deep-core",
+   "title": "Power core parts, behind aisle 2",
+   "stage": "foot",
+   "feet": [
+    6.125,
+    0,
+    -7.6
+   ],
+   "look": [
+    6.125,
+    1.5,
+    -15
+   ]
+  },
+  {
+   "id": "deep-shell",
+   "title": "Core shell parts, behind aisle 3",
+   "stage": "foot",
+   "feet": [
+    2.075,
+    0,
+    -7.6
+   ],
+   "look": [
+    2.075,
+    1.5,
+    -15
+   ]
+  },
+  {
+   "id": "deep-legs",
+   "title": "Leg parts, behind aisle 5",
+   "stage": "foot",
+   "feet": [
+    -6.025,
+    0,
+    -7.6
+   ],
+   "look": [
+    -6.025,
+    1.5,
+    -15
+   ]
+  },
+  {
+   "id": "drawers-1m5",
+   "title": "Drawer cabinet from 1.5 m",
+   "stage": "foot",
+   "feet": [
+    10.25,
+    0,
+    -2.1
+   ],
+   "look": [
+    8.73,
+    1.1,
+    -2.1
+   ]
+  },
+  {
+   "id": "drawers-close",
+   "title": "Drawer cabinet from 0.5 m",
+   "stage": "foot",
+   "feet": [
+    9.25,
+    0,
+    -2.3
+   ],
+   "look": [
+    8.73,
+    1.35,
+    -2.3
+   ]
+  },
+  {
+   "id": "hardware-bank",
+   "title": "Hardware bank from 1.8 m",
+   "stage": "foot",
+   "feet": [
+    4.1,
+    0,
+    1.2
+   ],
+   "look": [
+    4.1,
+    1.15,
+    -0.6
+   ]
+  },
+  {
+   "id": "hardware-bank-close",
+   "title": "Hardware bank, close",
+   "stage": "foot",
+   "feet": [
+    4.1,
+    0,
+    -0.05
+   ],
+   "look": [
+    4.1,
+    1.3,
+    -0.6
+   ]
+  },
+  {
+   "id": "workbenches",
+   "title": "Workbenches",
+   "stage": "foot",
+   "feet": [
+    20.6,
+    0,
+    7.2
+   ],
+   "look": [
+    20.7,
+    0.8,
+    3.6
+   ]
+  },
+  {
+   "id": "workbench-close",
+   "title": "Workbench A, close",
+   "stage": "foot",
+   "feet": [
+    21.25,
+    0,
+    5.5
+   ],
+   "look": [
+    21.25,
+    0.85,
+    4.4
+   ]
+  },
+  {
+   "id": "wall-pv-shelves",
+   "title": "PV shelves along the east wall",
+   "stage": "foot",
+   "feet": [
+    23.75,
+    0,
+    6.8
+   ],
+   "look": [
+    25.5,
+    1.0,
+    3.9
+   ]
+  },
+  {
+   "id": "wall-pv-shelves-front",
+   "title": "PV shelves along the east wall, from the front",
+   "stage": "foot",
+   "feet": [
+    23.9,
+    0,
+    3.2
+   ],
+   "look": [
+    25.5,
+    1.0,
+    3.9
+   ]
+  },
+  {
+   "id": "stands-pauldron",
+   "title": "Pauldron stands",
+   "stage": "foot",
+   "feet": [
+    -3.2,
+    0,
+    8.7
+   ],
+   "look": [
+    -7.2,
+    1.2,
+    6.2
+   ]
+  },
+  {
+   "id": "stands-head",
+   "title": "Head stores and inner thigh rack",
+   "stage": "foot",
+   "feet": [
+    -1.6,
+    0,
+    8.3
+   ],
+   "look": [
+    -5.4,
+    1.2,
+    12.4
+   ]
+  },
+  {
+   "id": "core-rack",
+   "title": "Power core rack",
+   "stage": "foot",
+   "feet": [
+    10.0,
+    0,
+    9.6
+   ],
+   "look": [
+    8.4,
+    1.0,
+    7.7
+   ]
+  },
+  {
+   "id": "core-corner",
+   "title": "Power core store and core guide",
+   "stage": "foot",
+   "feet": [
+    -3.6,
+    0,
+    28.4
+   ],
+   "look": [
+    -6.9,
+    1.2,
+    31.2
+   ]
+  },
+  {
+   "id": "sign-chest",
+   "title": "Chest store",
+   "stage": "foot",
+   "feet": [
+    -3.4,
+    0,
+    24.6
+   ],
+   "look": [
+    -7,
+    1.4,
+    27.4
+   ]
+  },
+  {
+   "id": "sign-backpack",
+   "title": "Backpack store",
+   "stage": "foot",
+   "feet": [
+    -3.6,
+    0,
+    33.2
+   ],
+   "look": [
+    -7,
+    1.2,
+    35.4
+   ]
+  },
+  {
+   "id": "sign-structural-stock",
+   "title": "Structural stock",
+   "stage": "foot",
+   "feet": [
+    -6.4,
+    0,
+    21.9
+   ],
+   "look": [
+    -7,
+    1.8,
+    18
+   ]
+  },
+  {
+   "id": "sign-heavy-module",
+   "title": "Heavy module bay sign",
+   "stage": "foot",
+   "feet": [
+    -1.6,
+    0,
+    8.4
+   ],
+   "look": [
+    -1.3,
+    1.1,
+    6.2
+   ]
+  },
+  {
+   "id": "sign-leg-parking",
+   "title": "Leg parking",
+   "stage": "foot",
+   "feet": [
+    19.4,
+    0,
+    6.9
+   ],
+   "look": [
+    22,
+    1.6,
+    13
+   ]
+  },
+  {
+   "id": "sign-arm-parking",
+   "title": "Arm parking and right arm store",
+   "stage": "foot",
+   "feet": [
+    17.4,
+    0,
+    1.0
+   ],
+   "look": [
+    15.0,
+    1.2,
+    -6
+   ]
+  },
+  {
+   "id": "right-foot-store",
+   "title": "Right foot store and lifting pallets",
+   "stage": "foot",
+   "feet": [
+    17.6,
+    0,
+    -0.4
+   ],
+   "look": [
+    20.4,
+    1.2,
+    -5
+   ]
+  },
+  {
+   "id": "rack-waist-bearing",
+   "title": "Waist bearing rack",
+   "stage": "foot",
+   "feet": [
+    1.4,
+    0,
+    6.6
+   ],
+   "look": [
+    1.4,
+    1.4,
+    3.6
+   ]
+  },
+  {
+   "id": "rack-ankle-cradle",
+   "title": "Ankle cradle and foot part racks",
+   "stage": "foot",
+   "feet": [
+    7.4,
+    0,
+    0.4
+   ],
+   "look": [
+    10.8,
+    1.2,
+    3.0
+   ]
+  },
+  {
+   "id": "manual-open",
+   "title": "Manual open",
+   "stage": "foot",
+   "feet": [
+    -6,
+    0,
+    3.4
+   ],
+   "look": [
+    -6,
+    1.6,
+    -3
+   ],
+   "hud": "manual"
+  },
+  {
+   "id": "pause-menu",
+   "title": "Pause menu",
+   "stage": "foot",
+   "feet": [
+    -6,
+    0,
+    3.4
+   ],
+   "look": [
+    -6,
+    1.6,
+    -3
+   ],
+   "hud": "paused"
+  },
+  {
+   "id": "stage-picker",
+   "title": "Stage picker",
+   "stage": "foot",
+   "feet": [
+    -6,
+    0,
+    3.4
+   ],
+   "look": [
+    -6,
+    1.6,
+    -3
+   ],
+   "hud": "stages"
+  },
+  {
+   "id": "hud-at-rig",
+   "title": "HUD and step panel at the foot cradle",
+   "stage": "foot",
+   "feet": [
+    14.4,
+    0,
+    0.3
+   ],
+   "look": [
+    14.3,
+    1.0,
+    1.9
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "robot-floor",
+   "title": "Finished robot on the gantry, from the floor",
+   "stage": "complete",
+   "feet": [
+    8.9,
+    0,
+    12.5
+   ],
+   "look": [
+    13,
+    8.5,
+    26
+   ]
+  },
+  {
+   "id": "robot-deck",
+   "title": "Finished robot from the hip deck",
+   "stage": "complete",
+   "feet": [
+    6.6,
+    8.4,
+    24.2
+   ],
+   "look": [
+    13,
+    10.5,
+    26.3
+   ]
+  },
+  {
+   "id": "robot-hall",
+   "title": "Hall with the finished robot",
+   "stage": "complete",
+   "feet": [
+    -12.4,
+    0,
+    3.0
+   ],
+   "look": [
+    14,
+    6,
+    26
+   ]
+  },
+  {
+   "id": "orientation-room",
+   "title": "Orientation room start",
+   "stage": "orientation",
+   "hud": "play"
+  }
+ ]
+}
