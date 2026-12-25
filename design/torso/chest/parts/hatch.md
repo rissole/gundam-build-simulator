@@ -12,7 +12,7 @@ Pieces and pages: [hatch.py](hatch.py), [hatch.csv](hatch.csv). Rules and room: 
 - **Two links, one job.** Either one of a pair carries the whole pull alone: if one cracks, the hatch doesn't fall on whoever stands in the way in.
 - **The stop.** The fork that joins rod and links slides on a shelf of the hinge arm. With the hatch level, at 94 degrees, it meets the arm's foot.
 - **Opener.** So the motor in the dark roller has little to do. Three rounds of planet gears make it about 100 times slower and stronger; a clutch passes the turn to a pinion, which climbs round a fixed gear on the chest.
-- **Clutch, the brake too.** Bronze and steel plates squeezed by a cone spring. They always grip: without power the hatch stays where it is. Pull at the edge with about 20 kg and they slip, up or down. Nothing has to be let go first, so a dead motor shuts nobody in.
+- **Clutch and motor brake.** Bronze and steel plates squeezed by a cone spring. They always grip, but a grip on a motor that can spin holds nothing. So the motor has a brake inside: a spring closes it when the power goes, a coil opens it while the motor runs. Without power the hatch stays where it is. Pull at the edge with about 20 kg and they slip, up or down. Nothing has to be let go first, so a dead motor shuts nobody in.
 - **Catch.** Two hooks on one shaft, held down by springs. Each hook has two teeth. The far tooth catches 40 mm early, so the hatch can't fly open; the near one holds it home. Pull the ochre handle and both let go. From inside, the red lever does the same.
 - **Lamp.** A button meets the sill when the hatch is home. A small green lamp in the lower recess lights, once the chest has power: on the bench from the test lead, and on the lift when the round gauge is pushed in again after the chest comes up. The gauge comes out again before the chest flies.
 
@@ -29,7 +29,7 @@ From "Bolts from behind" on, the hatch, over 60 kg by then, lies on its face acr
 | Springs and blocks | push together | spring, press | Two springs, bushes, blocks | The shaft | Turn a hook: it springs back |
 | **Opener** | | | | | |
 | Motor and ring gear | bolts, small wrench | bolt | Motor, ring gear, three screws | The bench | A drum, teeth inside |
-| Planets, three rounds | drop in | gear teeth | Motor gear; three planets and a carrier, three times | The gears | Turn the last: the first races |
+| Planets, three rounds | drop in | gear teeth | Motor gear; three planets and a carrier, three times | The gears | The last won't turn: the motor's brake holds it. Test lead in, a click, and the motor's gear races |
 | The clutch | stack and wind | tabs, nut | Hub, six plates, cone spring, nut | The hub | Bronze, steel, bronze, steel |
 | Cup and shaft | mallet | driven pin | Cup, shaft, pin | The plates' tabs | Turned hard, it slips evenly |
 | Into the tube | slide | screws | Two discs, two bushes, tube, four screws | The tube | Only a dark roller |
@@ -45,7 +45,7 @@ From "Bolts from behind" on, the hatch, over 60 kg by then, lies on its face acr
 | **Works into the frame** | | | | | |
 | Catch into the frame | bolts, long wrench | bolt | Four M12 | The recess | Arms go down through slots |
 | Two big springs | lay in | seat, cap | Two springs, each with tube and cap | The posts' grooves | As long as your arm |
-| Rods and swan necks | push through, then pin | thread, pin | Rod, fork, bush, two links, pin, twice | The fork | A pair of bent yellow necks |
+| Rods and swan necks | push through, then pin | square head, pin | Fork, rod, bush, two links, pin, twice | The arm's shelf, then the fork | A pair of bent yellow necks |
 | Two bars | hold and screw | bolt | Two bars, two feet, four long screws | Your hand | One turns, one stays |
 | **Try the catch** (test) | pull | | | | Let go: clack |
 | Wind the springs | wind, long pull | thread | Four nuts | The thread | Coils close by 192 mm, the fork sits against the arm |
@@ -56,7 +56,7 @@ From "Bolts from behind" on, the hatch, over 60 kg by then, lies on its face acr
 | **On the chest** | | | | | |
 | The fixed gear | four small bolts | bolt | Gear, four M8 | Its first screw | A yellow gear that can't turn |
 | Hang the hatch | crane | pin, spring ring | Hatch (level), two hinge pins, rings, plug | The crane | The crane still holds it |
-| Swan necks to the chest | push through, spring ring | pin, ring | Two hinge pins, rings | The links' eyes | Lower the hook: it stays up |
+| Swan necks to the chest | push through, spring ring | pin, ring | Two hinge pins, rings | The links' eyes | Lower the hook a hand's width, the strap still on: the hatch stays up |
 | **Pull it shut** (test) | pull down | | | | Slowly down. Click, clack; the lamp stays dark until there is power |
 
 ## What stops a mistake
@@ -66,13 +66,14 @@ From "Bolts from behind" on, the hatch, over 60 kg by then, lies on its face acr
 - Every planet, carrier and plate fits any of its places. A bronze plate where a steel one belongs won't sit: it has teeth inside, steel has tabs outside.
 - The recesses go in before the catch, or its arms have no slots.
 - The four hinge pins are one part. Once wound, the fork rests on the arm; there the links' eyes meet their holes, and the same contact stops the hatch at 94 degrees.
+- The rod goes in from the hinge end, through the fork: the other way round its square head won't pass. The links' eyes then close the way back.
 - All four links are one part and go on either way round.
 - The crane hooks the upper ochre bar.
 - With somebody in the hatchway the pull is refused, in the direction page's words.
 
 ## Ready-made
 
-**Opener motor** (124 mm; the player winds the intake fan's motor), **shut switch** (50 mm), **shut lamp** (33 mm), **plug** (35 mm). All sealed. Bushes, springs, clutch and gears are built.
+**Opener motor** (124 mm, its brake inside: no part of its own; the player winds the intake fan's motor), **shut switch** (50 mm), **shut lamp** (33 mm), **plug** (35 mm). All sealed. Bushes, springs, clutch and gears are built.
 
 ## Needs
 
@@ -96,15 +97,17 @@ From "Bolts from behind" on, the hatch, over 60 kg by then, lies on its face acr
 
 | | Numbers |
 | --- | --- |
-| **New** | 889-C lifting spring, 889-D guide tube, 889-E spring cap, 889-F pull rod, 889-G rod fork, 889-H swan-neck link, 890-D head rib, 899-R and -L side posts; hardware D-16042, N-12, H-08035, H-12035 |
+| **New** | 889-C lifting spring, 889-D guide tube, 889-E spring cap, 889-F pull rod, 889-G rod fork, 889-H swan-neck link, 890-D head rib, 899-R and -L side posts; hardware D-16042, H-08035, H-12035. N-16 is the nut the chest has already |
 | **Changed shape** | 888-R and -L hinge arm; 896 hinge gear; 898 hinge pin (four now); 890-A cross rib (hollow, aluminium); 885-D planet gear (hole Ø11.4); 885-E planet carrier (pins Ø11); 887-B opener shaft; 887-C tube disc; 887-D opener tube; 889-A key; 889-B pinion; 894-C wires; on the chest front **920-R and -L hinge lug** |
-| **Changed since the first drive** (48a57688) | 888-R and -L (thicker foot, a shelf under the fork); 889-C, 889-D and 889-F (50 mm longer); 889-H (half as wide, 24 deep, **four** now); 899-R and -L (groove down to 1.525). 889-E, 889-G and N-12 keep their shape; cap and nuts sit 50 mm further down |
+| **Changed since the first drive** (48a57688) | 888-R and -L (thicker foot, a shelf under the fork, hole for the rod Ø17); 889-C (50 mm longer); 889-D (50 mm longer, bore Ø17.2); 889-E (hole Ø17); 889-F (Ø16, a square head in place of the fork's thread); 889-G (plain hole Ø16.6); 889-H (half as wide, 24 deep, **four** now); 899-R and -L (groove down to 1.525); N-16 in place of N-12. Cap and nuts sit 50 mm further down |
+| **Pull rod 889-F** | 1200 mm over all. Head 21.6 × 21.6 × 7.3, 1 mm round under it; plain shank Ø15.8; M16 on the last 230 mm. The fork's cheeks stand 22 apart |
+| **Opener motor 885-A** | Same shape; the brake sits in the closed 35 mm at its far end and doesn't show |
 | **Same shape, other count** | 883 bush, 890-C wedge |
 | **Dropped** | 890-B side post (now 899-R, -L), D-06024 pins |
 
 ## Checked
 
-`hatch.py`: each way in; catch turned 15 degrees, hooks clear of their strikers; the whole swing to 94 degrees against rim, lugs, gear, the roller, the top. Highest point Z14.76, under the 14.85 allowed. It also finds where the fork really meets the arm (94 degrees, the links' eyes within 0.2 mm of their pins), and lays the spring in at its unwound and its wound length, with cap, nuts and rod. Any of these going wrong fails the check. Shut, nothing but hooks, screws and the red lever is behind the rim, 90 mm at most: far from the inner door.
+`hatch.py`: each way in; catch turned 15 degrees, hooks clear of their strikers; the whole swing to 94 degrees against rim, lugs, gear, the roller, the top. Highest point Z14.76, under the 14.85 allowed. It also finds where the fork really meets the arm (94 degrees, the links' eyes within 0.2 mm of their pins), and lays the spring in at its unwound and its wound length, with cap, nuts and rod. It swings a 24 mm spanner on both nuts, and turns the rod's square head in the fork: it sticks before 3 degrees. Any of these going wrong fails the check. Shut, nothing but hooks, screws and the red lever is behind the rim, 90 mm at most: far from the inner door.
 
 - The roller is 50 mm lower than in the approved picture; where it was, it would hit the chest's own roller when open.
 - The ochre rims match the picture; the bars lie inside them, too deep for the small picture above to show. New to the eye: a small lamp in the recess, dark notches beside the roller.
@@ -115,14 +118,16 @@ Weight, balance and spring push come from the parts' own volumes: `sums()` in ha
 
 | What | Load | Margin |
 | --- | --- | --- |
-| Hatch | 206 kg, its middle 0.80 m from the hinge: 1620 Nm held level (was 368 kg, 3000 Nm) | |
+| Hatch | 207 kg, its middle 0.80 m from the hinge: 1630 Nm held level (was 368 kg, 3000 Nm) | |
 | Springs, each | 18.4 kN shut, 14.4 kN level, 75 N/mm, 54 mm stroke; two on a lever of 55 mm: 1595 Nm | |
-| Left over | The springs are always a little short: by 8 Nm at 63 degrees, 27 level, 50 shut, where it helps the seal. The clutch holds 250 | **5** |
+| Left over | The springs are always a little short: by 17 Nm at 63 degrees, 38 level, 50 shut, where it helps the seal. The clutch holds 250 | **5** |
 | Spring wire Ø13.5, coil Ø42.5, 57 working turns of 59 | 940 MPa shut, of 1165 for wire set beforehand: held still only | **1.24** |
 | Swan necks, two of 10 × 24 | 18.7 kN, 26 mm off its line: 293 MPa of 900 | **3** |
 | One neck alone, the other broken | 586 MPa; 880 for the moment it takes over, in its outermost skin only | **1.5**; 1.02 |
 | Fork on the arm's shelf | The links pull at 10 degrees to the rod: 3.2 kN sideways when shut, 28 MPa in the shelf | **over 10** |
-| Pull rod M12, one a side | 218 MPa shut; level, with 0.6 kN sideways, 310, of 900 | **2.9** |
+| Pull rod M16, one a side | 117 MPa shut; level, with 0.6 kN sideways, 154, of 900 | **5.8** |
+| The same, one link alone pulling 5 mm off the middle | 336 MPa in the shank | **2.7** |
+| Rod's square head; the fork's bridge under it, 16 thick | 74 MPa pressed, 51 across; 126 bending, of 355 | **2.8** |
 | Links' pin, hinge pin Ø18 | 335 and 330 MPa of 900 | **2.7** |
 | Bushes | 52 MPa of 100 for slow bronze | **1.9** |
 | Hinge arm: neck; leg beside the spring | 112; 128 MPa of 355 | **2.8** |
@@ -133,17 +138,26 @@ Weight, balance and spring push come from the parts' own volumes: `sums()` in ha
 | Opener shaft Ø18; key; cup's pin | 305 MPa of 900; 245 of 490; 273 of 800 | **2** |
 | Planets: 18, 24 and 66 teeth, module 1.1, three times 4.67 = 102 | Last round 1.0 kN a mesh: teeth 157 MPa of 270, strong bronze; pins 163 of 600 | **1.7** |
 | Motor | Needs 0.8 Nm for friction (70 Nm) and what is left over, gives 2.5; then the clutch slips. 80 W, 8 seconds | **3** |
+| Motor brake, 3 Nm: two faces, mean radius 22, a 200 N spring | The motor turns 183 times for one of the hinge. A broken spring leaves 115 Nm there, 0.63 at the motor; bush friction would take 67 of the 115 and is not counted. The clutch slips at 250, 1.4 at the motor | **4.8**; **2.2** |
 | Your hand, 1.7 m from the hinge | (250 + 70 ± 50) / 1.7 = 160 to 220 N, 16 to 22 kg | |
-| Winding | 35 Nm at the end, 110 turns. A 19 mm spanner or ratchet swings through 100 degrees, from flat inwards to straight up: the post stands on the other side only | |
+| Winding | 46 Nm at the end, 96 turns. A 24 mm spanner swings through 130 degrees, from flat inwards to past straight up: the post stands on the other side only. Then one spanner holds the first nut and a second one turns the other against it, 100 Nm: 31 kN between them, more than the spring ever pulls | |
 
 **The spring is a hard one.** Coil Ø over wire Ø is 3.15: it has to be wound hot. Counting the sharper bend on the coil's inside, the wire sees 1250 MPa. That is all right for a hatch that opens a few times a day, not for a machine that never stops. The post leaves Ø56 and no more; within that, thinner wire is too soft and thicker wire too tight. It leaves length, though: 50 mm more opens the gaps between the coils from 0.4 to 1.3 mm when shut.
 
 **If something breaks.**
 
-- **A spring:** its guide tube keeps the coils in line and it goes on pushing, about one coil shorter: 75 Nm less, which the clutch holds.
+- **A spring:** its guide tube keeps the coils in line and it goes on pushing, about one coil shorter: 75 Nm less, 115 short in all. Clutch and motor brake hold that.
 - **A link:** its neighbour on the same two pins takes over, and nothing moves. A stronger clutch was the other way: it would have to hold 835 Nm, and then nobody could move the hatch by hand.
 - **A pin, cracked through:** each half still sits in its own plate of lug or fork and holds one link.
-- **A rod, its fork's thread or its nuts:** these are single. The hatch would fall, 835 Nm short against the 320 of clutch and friction. So the rod is pulled straight, at 2.9 times its load or better, and every winding tries it at nearly full pull before anybody stands below.
+- **A nut's thread:** the other nut carries the whole pull, 18 kN of at least 125.
+- **A rod or a fork:** these are single. The hatch would be 835 Nm short against the 320 of clutch and friction, and shut from level in about a second, its edge at 3.6 to 5 m/s. So the rod is thick and has a head instead of a thread at the fork: 5.8 times its load, the fork 2.8.
+
+**What the build tries, and what it doesn't.**
+
+- **Winding** pulls rod, head, nuts, cap and the fork's bridge with 14.4 kN, 78% of the full pull. The links, their pins and the fork's cheeks feel nothing: the fork stands against the arm.
+- **The second nut** keeps the first where it was set. It says nothing about the rod.
+- **Lowering the hook** is the links' test, and costs no page. The crane goes down a hand's width and stops, its strap slack but still round the bar; nobody stands below. Now the links carry the hatch, at 64 to 78% of the full pull: clutch and bushes may take the rest. If something gives, the strap has the hatch.
+- **The first shutting** is the first full pull. Both links share it; one link alone is never tried, only worked out.
 
 ## Not proven
 
