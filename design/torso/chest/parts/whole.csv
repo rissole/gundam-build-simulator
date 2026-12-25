@@ -488,13 +488,13 @@ Chest front,r3,Inner web,"mallet, then wrench",stand,9,86
 Chest front,r4,Rubber and pins,"press on, mallet",stand,5,39
 Chest front,r5,Rail hooks,torque wrench,stand,8,54
 Chest front,r5b,Intake lead,"drop in, clip up",stand,14,80
-Chest front,r6,Chin,slide,stand,3,32
+Chest front,r6,Chin,slide,stand,3,56
 Chest front,r7,Lower side,"quarter turn, by hand",stand,6,58
 Chest front,r8,Lower face,hang,stand,6,58
 Chest front,r9,Upper side,"quarter turn, by hand",stand,3,32
 Chest front,r10,Upper face,hang,stand,6,58
 Chest front,r11,Seam strap,torque wrench,stand,5,35
-Chest front,r12,Shoulder and brow,lower over,stand,7,75
+Chest front,r12,Shoulder and brow,lower over,stand,7,99
 Intake (one of two),frame,The ochre frame,lay out,bench,4,70
 Intake (one of two),frame-keys,Corner keys,"bolts, small wrench",bench,12,66
 Intake (one of two),strap,Pull strap,screw in,bench,2,16
@@ -526,8 +526,8 @@ Intake (one of two),seal,Seal,press,bench,1,15
 Chest front,l1,Left frame,slide,stand,22,279
 Chest front,l2,Left hooks,torque wrench,stand,13,87
 Chest front,l2b,Left leads,"drop in, clip up",stand,16,94
-Chest front,l3,Left lower armour,hang,stand,15,136
-Chest front,l4,Left upper armour,"quarter turn, by hand",stand,21,174
+Chest front,l3,Left lower armour,hang,stand,15,160
+Chest front,l4,Left upper armour,"quarter turn, by hand",stand,21,198
 Chest front,t1,Tunnel,torque wrench,stand,12,188
 Chest front,t2,Step,lay in,stand,2,55
 Chest front,t3,Hatch fittings,torque wrench,stand,10,64
