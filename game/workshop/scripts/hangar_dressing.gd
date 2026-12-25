@@ -10,11 +10,12 @@ extends RefCounted
 ## The fittings only glow. The one other light is the deep aisles' lamps, under
 ## roofs that keep the key out. Compatibility draws at most 32 all-round lamps a
 ## frame and 8 a mesh.
+const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 ## The hall's own colours, all of them here. `steel` is the roof's; `ink` the wall
 ## lettering. Equipment keeps the kit's palette (platform_kit.gd ROLES).
 const SHADES = {
-	"navy": {"wall":"364a5e","plinth":"232e39","floor":"666c73","joint":"3d4146","roof":"3c4c5b","steel":"5d6a78","door":"50647a","ink":"c4cfd8"},
-	"blue": {"wall":"6990b0","plinth":"34495c","floor":"747b82","joint":"474c52","roof":"5f82a0","steel":"41566a","door":"86a5be","ink":"eef3f7"},
+	"navy": {"wall":"335276","plinth":"5c6570","floor":"505c6c","joint":"353d47","roof":"34506e","steel":SLATE,"door":"50647a","ink":"c4cfd8"},
+	"blue": {"wall":"6996c1","plinth":"5c6570","floor":"505c6c","joint":"353d47","roof":"45607c","steel":SLATE,"door":"8aa8c2","ink":"eef3f7"},
 }
 ## The user is choosing between the two: try the other with -- --hall=blue.
 const SHADE = "navy"
@@ -26,7 +27,6 @@ const KEY_COMPATIBILITY = 0.07
 ## the floor. Everything a player walks past keeps its own, tight at its feet.
 const SHADOW_CEILING = 6.0
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
-const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 ## A layer no lamp lights: the deep aisles' roofs, right above their lamps.
 const UNLIT_LAYER = 1 << 19
 # Inner faces: axis, plane, inward sign.

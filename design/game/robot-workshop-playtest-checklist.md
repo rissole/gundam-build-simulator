@@ -200,11 +200,13 @@ approved look, lighting and fidelity wise." To be settled before new parts and r
 
 ### Light and paint (V4a, waiting for the user's yes before main)
 
-Replaces the pooled light the user liked on 2026-10-25: one soft key, a pale sky for ambient light and reflections, mid-grey floor, pale
-walls with a dark plinth, one slate (#5D6A78), painted yellow bay borders. No text changes.
+Replaces the pooled light the user liked on 2026-10-25 and keeps the blue they like (2026-12-25: "i like the overall blue vibe of the
+workshop rather than that white"): one soft key, a pale sky for ambient light and reflections, cool grey floor, blue wall panels with a dark
+plinth, one slate (#5D6A78), painted yellow bay borders. No text changes. Two shades to pick from, `SHADES` in `hangar_dressing.gd`: navy
+(on now) and `-- --stage=foot --hall=blue`; remove the switch once picked.
 
 - [ ] **Load:** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to:** nothing, it shows as the stage loads; walk to the gantry
-  and back. **Judge:** is this the light and paint of the approved pictures?
+  and back. **Judge:** which of the two blues, and can you read every part and machine from there?
 - [ ] **Load:** the same. **Go to:** LEFT-FOOT FRAME, STEP 1 OF 18, "Outer rear rail": fetch the rail and carry it to the foot cradle.
   **Judge:** do the yellow glows still stand out from the painted floor lines and the yellow equipment?
 - [ ] Not measured: frame rate in a real window on the Mac, and half-resolution drawing on its screen.
