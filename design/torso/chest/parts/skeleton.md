@@ -1,6 +1,6 @@
 # Skeleton: ribs, spine, shoulder beam
 
-274 pieces, 67 part numbers (46 made parts, 21 kinds of screw, pin, washer and nut), 28 pages, about 49 minutes by the kit's count. CH-201..284: [parts list](skeleton.csv), [source](skeleton.py), [interfaces](README.md).
+274 pieces, 67 part numbers (46 made parts, 21 kinds of screw, pin, washer and nut), 29 pages, about 63 minutes by the kit's count. CH-201..284: [parts list](skeleton.csv), [source](skeleton.py), [interfaces](README.md).
 
 ![Growing round you](skeleton-grows.jpg)
 ![Pulled apart, in three parts](skeleton-apart.jpg)
@@ -47,9 +47,13 @@ You stand on the chest's own deck, level with the floor, unless the page says ot
 | 25 | Cable line (test) | Pull | A line from a power hole to the beam's top | | It comes out where the neck will stand |
 | 26 | Spine covers | Bolts | Column plates; header lids, set down beside the column and pushed in under its screw heads | The first screw | One clean shape |
 | 27 | Front ties (bench) | Screw in | Two bars, turnbuckle, two lock nuts, twice | The bench | Both bars creep in |
-| 28 | **Ties on, much later** | Wind | A flush M24 at each end, then the turnbuckle | One bolt | The frame is square, the way in shut |
+| 28 | **Ties on, much later** | Crane, then bolts | Each tie into its two notches, a flush M24 at each end | The crane, until both bolts are in | 2.6 m of steel leans in your hand |
+| 29 | Wind the ties | Wind | Both turnbuckles to the stop, then their lock nuts | The bolts | The frame is square, the way in shut |
 
 **Page 28, the front ties, waits for the cockpit** to be ridden in; the order on [the direction page](../direction.md) holds that wait.
+
+**A tie weighs 158 kg, so it comes by crane, one at a time.** One 50 mm strap goes round the turnbuckle and draws up against the upper bar's shoulders, 0.1 m above the tie's middle: it hangs nearly balanced, foot down. Lower it in front of the opening, lean it to its slant by hand and press it back into its notches; both take about 5 kg of push, worked out by hand. The strap runs up in front of the front rail. `sling` in [whole.py](whole.py) tries tie, strap and hook against the whole chest from 0.6 m in front to home, both sides, the strap with 20 mm of air. Not the floor hoist: its legs would have to stand where the front rib feet are.
+
 Pages 7, 16, 19 and 27 can be done at any time. Tools: torque wrench and mallet.
 
 ## What stops a mistake
@@ -69,7 +73,7 @@ Nothing. Feet, knees, spine foot and column head are castings; the rest is plate
 - **Dock:** cables run from the header's front and rear holes (|X| 0.35, Z12.82) through the spine foot, up the rungs and out of the beam's top at (0, −0.90), Ø0.10. That last hole is new.
 - **Chest front:** its two M24 bolts a side screw into the front wall of the front ribs, at (1.55, 13.85) and (1.60, 14.30): 30 mm of thread. The knee's nose is stepped, so the lower bolt's tip clears it.
 - **Back plates:** two spare M16 holes a side behind, |X| 1.25, Z12.77 and 12.89, could steady their feet.
-- **Workshop:** two stands beside the lift for the beam (3.06 m, 3.4 m with its end blocks) and the rail (3.16 m). Next longest: rails 1.95 m, bands 1.93 m. A tie is two 1.3 m bars until it is screwed together, then 2.6 m. Crane: two forks, the beam, two rails, two bands, the front rail. Drawers: 21 kinds, 176 small pieces.
+- **Workshop:** two stands beside the lift for the beam (3.06 m, 3.4 m with its end blocks) and the rail (3.16 m). Next longest: rails 1.95 m, bands 1.93 m. A tie is two 1.3 m bars until it is screwed together, then 2.6 m. Crane: two forks, the beam, two rails, two bands, the front rail, the two ties with a strap. Drawers: 21 kinds, 176 small pieces.
 - **Modelling:** the drawings don't show holes, slots and notches; the source has them. The tie's notch in the rib feet and rail matters most.
 
 ## Not proven
@@ -78,4 +82,4 @@ Nothing. Feet, knees, spine foot and column head are castings; the rest is plate
 - The drift pin is straight with a cone nose, not a taper pin, so that one foot fits all corners. The tie's notch leaves only 10 mm of steel in front of the tenon's top 15 mm.
 - The lug and riser screws have no way in checked: the kit tests bench pages against the standing frame, where they would hit it.
 - Reach is 1.7 m at most from floor or deck, by distance and by which way a head faces. What stands in between wasn't checked.
-- Eleven of 27 pages are bolts. None are neighbours, but it may still feel like many.
+- Eleven of 29 pages are bolts, and a twelfth ends in them. None are neighbours, but it may still feel like many.

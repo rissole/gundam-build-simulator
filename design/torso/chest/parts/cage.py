@@ -24,7 +24,7 @@ TO_DOOR = [(.017, .955, 14.468), (.10, .955, 14.60), (.10, .9125, 14.64), (.10, 
 def yr(r, y0, y1, r0=0, x=0, z=FAN, m=28): return rod((x, y0, z), AY, y1-y0, r, r0, m=m)
 
 pages = [
-    Page("c1", "Corner feet", "bolts", "floor", "Bolt down the four corner feet first.", "Four feet with a stub each. The rear ones bridge the drives.", waits=[]),
+    Page("c1", "Corner feet", "bolts", "floor", "Bolt down the four corner feet first.", "Four feet with a stub each. The rear ones bridge the drives.", waits=[], up=(0, 0, 1)),
     Page("c2", "Corner posts", "drop over and pin", "floor", "Pin the four corner posts first.", "Four posts, two metres tall: you stand inside your cockpit for the first time."),
     Page("c3", "Low walls", "hook in", "floor", "Hook in the low walls first.", "Every rail hooks into the posts and drops three centimetres to lock. The window sills have a groove for the screens."),
     Page("c4", "Door frame and top rails", "lower on", "floor", "Lower the top rails and the door lintel on first.", "The posts disappear into the top rails. The way in has its shape."),

@@ -21,11 +21,13 @@ A piece must hold itself (press, thread, clip, bolt or its seat) before the work
 
 ## Shared hardware
 
-Socket heads, dark steel. The first four are the game's own screws and washer. **Nothing loose is smaller than M8, or, PC-F8016 apart, under 20 mm at its longest.** Add a type only if none fits, in your own numbers, and say why.
+Dark steel. The H- screws and the W-12 are the game's own. **Nothing loose is smaller than M8, or, PC-F8016 apart, under 20 mm at its longest.** Add a type only if none fits, in your own numbers, and say why.
 
 | Id | Name | Size |
 | --- | --- | --- |
-| H-12030, H-12040, H-12050 | M12 × 30 / 40 / 50 screw | Head Ø18 × 12. H-12040 replaces PC-H12X40 |
+| H-12030, H-12040 | M12 × 30 / 40 bolt | **Hexagon** 18 across flats × 7.7, as the game draws them. H-12040 replaces PC-H12X40 |
+| H-12050 | M12 × 50 screw | Head Ø18 × 12, round with a socket in the core's own model; the foot's H-12050 is a hex bolt |
+| C-12030, C-12040, C-12050 | M12 × 30 / 40 / 50 socket screw | Head Ø18 × 12, round. For a pocket a hexagon won't go into: chest and boosters |
 | W-12 | M12 washer | Ø24 × 2.5 |
 | PC-F12025 | M12 × 25 flush screw | Head Ø24 × 7, countersunk 90° |
 | PC-H8020 | M8 × 20 screw | Head Ø13 × 8 |
@@ -33,6 +35,8 @@ Socket heads, dark steel. The first four are the game's own screws and washer. *
 | PC-H16030 | M16 × 30 low-head bolt | Head Ø24 × 9 |
 | PC-D12025 | 12 × 25 dowel pin | Ø12, ends chamfered |
 | PC-H16 | M16 captive dock bolt | Ø16 × 110, head Ø24 × 16; as in the game |
+
+**One H- number, one head, on the whole robot.** The H- numbers in the lists of foot, legs, hip and core are hex bolts; a socket screw of that size is C-. The [chest's kit](../chest/parts/kit.py) reads those lists, picks the letter and fails on a wrong one. Open: the core's ten H-12050 should become C-12050.
 
 Same shape means same number, everywhere in the core. Parts with different numbers must look different.
 

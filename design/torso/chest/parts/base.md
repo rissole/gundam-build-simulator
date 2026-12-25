@@ -22,7 +22,7 @@ Held = what holds it before it is fixed. Screws go in with the torque wrench.
 | --- | --- | --- | --- | --- | --- |
 | 1 | **First beam** | Crane | 2 side beams | Own weight on the pads | The empty lift; yellow keys rise through the beam's windows, clunk |
 | 2 | Key blocks | Mallet | 4 | Taper | They stick, then sink flush |
-| 3 | Cross beams and keel | Crane | 3 beams, 2 floor plates | Dovetails | One solid table |
+| 3 | Cross beams and keel | Crane; keel and floor plates from the trolley | 3 beams, 2 floor plates | Dovetails | One solid table |
 | 4 | Flange screws | Wrench, down | 14 | Thread | Joints pull flush |
 | 5 | Shear keys | Tap in | 4 bars | Tight slot | Half of each stands out |
 | 6 | Feet | Slide on, tap | 4 feet, 2 pins | Keys; tongue in fork, pinned | Gaps left to close |
@@ -40,12 +40,12 @@ Held = what holds it before it is fixed. Screws go in with the torque wrench.
 | 18 | T-nuts | Push up, quarter turn | 6 | Can't fall back out | They vanish into the slot |
 | 19 | Ledge pins | Mallet | 4 long taper pins | Taper | Slack goes |
 | 20 | Track arms | Clamp and screw | 8 arms, 2 spacers, 10 screws | Tongue in the slot, a clamp from the armour stand | Arms over the empty middle |
-| 21 | Track beams | Crane | 4 | Lie in the arms | The way in appears |
+| 21 | Track beams | Floor hoist | 4 | Lie in the arms | The way in appears |
 | 22 | Gauge bars | Drop in | 2 | Slots; the rails trap them | They fit only if the tracks are true |
 | 23 | Rails | Lay in | 6 | Own weight | Two lanes, one dip each |
 | 24 | Rail screws, stops | Wrench, up | 10, 2 stops, 2 screws | Thread | No heads on top |
 | 25 | Plank bearers | Hook on, screw | 2, 4 screws | Hand, then screws | A lip along each track |
-| 26 | Side floors | Crane | 4 strips | Lie on the arms | Floor each side |
+| 26 | Side floors | Slide across from the trolley | 4 strips | Lie on the arms | Floor each side |
 | 27 | Side floor screws | Wrench, up | 8 | Thread | – |
 | 28 | Rear floors | Slide, press | 2, 4 rubber cable rings | Slot in the spine head | An edge vanishes; rings pop in |
 | 29 | Front floor | Crane, screws | Floor, step edge, 4 screws | Lies on the gauge bars | The front closes |
@@ -82,7 +82,7 @@ Nothing. Screws, nuts, washers and pins come from the drawers.
 
 ## Others need to know
 
-- **Workshop:** 32 pieces are over 1 m long, so racks beside the lift; drawers for 14 kinds of hardware. No stand: it is built on the lift. The crane lifts 27 pieces.
+- **Workshop:** 32 pieces are over 1 m long, so racks beside the lift; drawers for 14 kinds of hardware. No stand: it is built on the lift. The crane lifts 11 pieces, the floor hoist 10.
 - **Modelling:** real dovetails, fork, wedges, T-slot and nut window. The heaviest piece is a side beam, about 350 kg.
 - **Dock:** cables can pass through four rings, Ø90: (±0.80, 0) in the flange, (±0.84, −0.90) in the rear floor. Each cross beam has two rows of M20 threads; the dock uses the inner row in front, the outer row behind.
 - **Skeleton:** the rear taper pins come in from behind at \|X\| 1.11, straight through where the spine legs stand. The spine heads have a groove for them, open to the inside, Z12.47..12.535.
