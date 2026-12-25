@@ -75,8 +75,16 @@ func _stand(spec: Dictionary, top: float) -> void:
 	game.sign_text(self,spec.letter,Vector3(spec.x,top+height/2,pod.z1+.002),20,INK,.0014)
 	stands[spec.id] = {"turn":0.0,"tilt":0.0,"dial":dial,"wheel":wheel,"pad":pad}
 
-## A dial the coil winder claims is its hold, not a drag (coil_winder.gd).
+## A dial the coil winder claims is its hold, not a drag (coil_winder.gd). Z at
+## any of them undoes the work on their stand, not the manual's step elsewhere.
 func controls() -> Array[Dictionary]:
+	var on := {}
+	for build in game.model.assemblies:
+		var location: String = game.model.assemblies[build].location
+		if location.begins_with("station:"):on[location.trim_prefix("station:")] = build
+	for entry in entries:
+		var id: String = entry.action.get_slice(":",1)
+		entry.undoes = on.get(id,on.get(span_of.get(id,""),""))
 	var winder: Node = game.equipment.get_equipment("coil_winder")
 	return entries if winder == null else entries.filter(func(entry):return not winder.claims(entry.action))
 

@@ -183,7 +183,7 @@ ROUTINE = (
     'coil_cap_input_test',  # The earth cap built and locked by drag; its locks and a supplied lead's saved and reloaded.
     'coil_winding_save_input_test',  # The inner layer part wound, saved and reloaded by real input, then stopped at twelve.
     'coil_terminals_input_test',  # The first coil's two terminals pushed in and screwed down by real input.
-    'coil_undo_input_test',  # Z at a coil's winding dial or a lead's lock knob undoes that build, not the manual's step.
+    'coil_undo_input_test',  # Z at a coil's winding dial, wound or part wound, its stand's TILT or a lead's lock knob undoes that build, not the manual's step.
     'service_block_input_test',  # The leg's service block, clips and service loop carried up the walkways and bolted on by hand, front up.
     'manifold_input_test',  # The feed manifold and the inner lower knee bracket ridden up to HIGH and bolted on by hand, the leg rear up.
 )

@@ -500,7 +500,7 @@ func _short(build: String) -> String:
 	for kind in needed:
 		var part := Names.inline(Names.part(game.model,kind))
 		var free: int = game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket")+_lying(kind,needed[kind]).size()
-		if free < needed[kind]:return "Undo a %s on another build first."%part
+		if free < needed[kind]:return "Undo the %s on another build first."%part
 		if game.model.definitions.parts[kind].carry_class == "pocket" and game.model.pocket_for(kind) < 0 and not game.model.pockets.has(""):return "Empty a pocket for the %s first."%part
 	return ""
 

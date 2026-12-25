@@ -1,6 +1,6 @@
 extends "res://tests/kit/core_bench_input.gd"
-## Z with a coil's winding dial or a lead's lock knob aimed at undoes that
-## build's last step, not the manual's: by real aim and keys, with coil 2's
+## Z with a coil's winding dial, its stand's TURN or TILT or a lead's lock knob
+## aimed at undoes that build's last step, not the manual's: by real aim and keys, with coil 2's
 ## terminals half fitted (the manual's step), coil 3 part wound, and a lead with
 ## one lock open.
 const STEP = "core_coil_2"
@@ -17,6 +17,8 @@ func run() -> void:
 	await at_dial("prep")
 	await wind(WOUND,"inner",2.3)
 	await at_the_dial()
+	await at_twelve()
+	await at_the_tilt()
 	await at_a_knob()
 	finish("COIL_UNDO_INPUT")
 
@@ -42,6 +44,32 @@ func at_the_dial() -> void:
 	driver.tap(KEY_Z)
 	await frames(4)
 	expect(not filled(WOUND,strip) and game.model.items[item].location == "bin" and winder.turns_of(WOUND,"inner") == 0.0,"Z at coil 3's dial takes coil 3's layer off: %.2f turns left"%winder.turns_of(WOUND,"inner"))
+	expect(game.model.assemblies[STEP] == other,"and leaves coil 2 alone")
+
+## Wound to twelve, the same dial is a drag again; Z still means the coil on it.
+func at_twelve() -> void:
+	var strip: String = page_slots(WOUND,2)[0]
+	Staging.fill(game,WOUND,[strip])
+	winder._set_turns(WOUND,"inner",11.0)
+	await frames(4)
+	await at_dial("prep")
+	await wind(WOUND,"inner",12.0)
+	await frames(4)
+	expect(winder.turns_of(WOUND,"inner") == 12.0 and target().get("action","") == "turn:prep" and manual_step() == STEP,"setup: coil 3's layer reaches twelve and its dial drags, the manual on coil 2: "+str(target().get("action",""))+" "+manual_step())
+	var other: Dictionary = game.model.assemblies[STEP].duplicate(true)
+	driver.tap(KEY_Z)
+	await frames(4)
+	expect(not filled(WOUND,strip) and winder.turns_of(WOUND,"inner") == 0.0,"Z at the same dial takes coil 3's layer off")
+	expect(game.model.assemblies[STEP] == other,"and leaves coil 2 alone")
+
+func at_the_tilt() -> void:
+	var last: String = game.model.assemblies[WOUND].history.back().slot
+	await aim("at the front of the bench, at the stand's TILT",work.stands.prep.wheel.global_position,front("prep"))
+	expect(target().get("action","") == "tilt:prep" and manual_step() == STEP,"setup: coil 3's TILT is aimed at with the manual on coil 2: "+str(target().get("action",""))+" "+manual_step())
+	var other: Dictionary = game.model.assemblies[STEP].duplicate(true)
+	driver.tap(KEY_Z)
+	await frames(4)
+	expect(not filled(WOUND,last),"Z at its TILT takes coil 3's last part off: "+last)
 	expect(game.model.assemblies[STEP] == other,"and leaves coil 2 alone")
 
 func at_a_knob() -> void:

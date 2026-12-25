@@ -713,7 +713,7 @@ func deposit() -> void:
 	model.clear_pocket()
 
 func undo_build() -> void:
-	# A control on a build names it in "undoes" (coil_winder.gd).
+	# A control on a build, or on its stand, names it in "undoes" (coil_winder.gd, work_stands.gd).
 	var owner: String = hud.manual_id
 	for key in ["undoes","build","owner"]:
 		if model.assemblies.has(str(target.get(key,""))):owner = str(target[key])

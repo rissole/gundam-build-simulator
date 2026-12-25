@@ -158,7 +158,7 @@ New player text (object to any in play):
   - "Undo the outer layer on another coil first."
   - "Fit the lock knob first."
   - "Empty a pocket first." → "Empty a pocket for the <part> first." (swap)
-  - "Put the loose core parts back on their shelves first." → "Undo a <part> on another build first." (swap; no way to see it in play is known)
+  - "Put the loose core parts back on their shelves first." → "Undo the <part> on another build first." (swap; no way to see it in play is known)
   - "Pick up the bare <build> first." / "Pick up the <build> first." (guards; no way to see them in play is known)
 - Rack prompts (new): "Finished coil" / "Finished lead" with "E" "Swap"; a build's name with "Click" "Place".
 

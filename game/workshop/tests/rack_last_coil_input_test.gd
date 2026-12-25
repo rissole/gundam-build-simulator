@@ -65,7 +65,7 @@ func swap_from_the_floor() -> void:
 func refusals(ring: String) -> void:
 	game.model.set_item_location(ring,"installed")
 	await aim_place(LAST)
-	var reason := "Undo a cheek ring on another build first."
+	var reason := "Undo the cheek ring on another build first."
 	expect(target().get("action","") == "swap:"+LAST and shown() == "Finished coil\n"+reason and key_line().is_empty(),"short a ring, the prompt says so: "+shown().replace("\n"," | ")+" / "+key_line())
 	driver.tap(KEY_E)
 	await frames(3)
