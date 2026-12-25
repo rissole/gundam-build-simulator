@@ -18,8 +18,15 @@ const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 const MARKING: String = preload("res://scripts/platform_kit.gd").ROLES.marking[0]
 ## The hall's own colours, all of them here.
 ## Equipment keeps the kit's palette (platform_kit.gd ROLES).
-const PAINT = {"wall":"12407f","plinth":"3c4753","floor":"303e53","joint":"1c232a","roof":"102c56",
-	"frame":"465b73","girt":"163a70","door":"10335f","leaf":"2a3c50","duct":"a3adb6"}
+## Change WALL_FINISH alone for the three hall-front photographs.
+const WALL_FINISH := "slate"
+const WALL_PAINT := {
+	"grey": "3c4853",
+	"slate": "344454",
+	"blue": "304354",
+}
+const PAINT = {"wall":WALL_PAINT[WALL_FINISH],"plinth":"3c4753","floor":"303e53","joint":"1c232a","roof":"28343f",
+	"frame":"465b73","girt":"354454","door":"55616a","purlin":"2a3c50","duct":"a3adb6"}
 const AMBIENT = .52
 const KEY = .34
 ## Compatibility adds a shadowed light to the finished picture, past the screen's
@@ -165,10 +172,11 @@ func _materials() -> void:
 	mats.rooflight = _mat("202428",.3,0,"c4dcf2",1.0)
 	mats.mullion = _mat("3a4653",.5,.2)
 	mats.frame = _steel(PAINT.frame,.36,.3)
-	mats.purlin = _steel(PAINT.leaf,.5,.2)
+	mats.purlin = _steel(PAINT.purlin,.5,.2)
 	mats.girt = _steel(PAINT.girt,.42,.3)
-	mats.leaf = _steel(PAINT.leaf,.42,.25)
-	mats.door = _steel(PAINT.door,.42,.3)
+	mats.door = _steel(PAINT.door,.56,.36)
+	mats.door.set_shader_parameter("shutter",true)
+	mats.seal = _mat("1b2024",.88)
 	mats.duct = _steel(PAINT.duct,.36,.7)
 	mats.pipe = _steel("3c6f95",.35,.2)
 	mats.conduit = _steel("8b949c",.4,.6)
@@ -185,7 +193,6 @@ func _materials() -> void:
 	mats.floor_hazard = mats.hazard.duplicate();mats.floor_hazard.albedo_color = Color("aaaaaa")
 	mats.panel = _mat(SLATE,.5,.2)
 	mats.status = _mat("0a2010",.4,0,"3cf06e",1.0)
-	mats.amber = _mat("201404",.4,0,"ffb040",1.0)
 	# Muted and matte so fire points read as building fabric, not interactables.
 	mats.fire = _mat("8c4d45",.85)
 	mats.tray = _mat("7d878f",.4,.65)

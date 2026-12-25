@@ -97,12 +97,29 @@ func _stations(visual: MeshInstance3D, size: Vector3, ends: bool, setback: float
 		if not filled:stations.append(offset)
 	return stations
 
+## One rolled I section with an end plate and paired gussets at each
+## bearing. The authored group tilts both the solid and this drawing.
+func _knee(size: Vector3) -> ArrayMesh:
+	var b = preload("res://scripts/rig_builder.gd").new()
+	var span := size.y-.052
+	b.block("web",Vector3.ZERO,Vector3(.024,span,.16),"frame","end")
+	for side in [-1,1]:
+		b.block("flange",Vector3.BACK*.09*side,Vector3(.212,span,.020),"frame","web")
+		var end: Vector3 = Vector3.UP*side*span/2
+		b.box("end",end+Vector3.UP*side*.013,Vector3(size.x,.026,size.z),"foundation","mast")
+		for across in [-1,1]:
+			b.gusset("cheek",end+Vector3.RIGHT*across*.012,Vector3.RIGHT*across,-Vector3.UP*side,.116,.215,.018,"frame","web")
+			for z in [-1,1]:
+				b.bolt(end+Vector3(.137*across,0,.072*z),-Vector3.UP*side,1.75)
+	return b.baked_mesh()
+
 func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 	if not visual.mesh is BoxMesh:return
 	var original: BoxMesh = visual.mesh
 	var size: Vector3 = original.size
 	var recesses: Dictionary = {}
 	var bevel = .002 if role=="deck" else .001 if role=="metal" else .006 if role=="rail" else .012
+	var knee := id.begins_with("gantry_knee_")
 	var foot = id.begins_with("gantry_foot_")
 	var column = id.begins_with("gantry_column_")
 	if foot:
@@ -140,9 +157,11 @@ func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 	elif post:key += "/post"
 	var davit := id.begins_with("rope_davit_") or id.begins_with("rope_boom_") or "_davit_pier_" in id
 	var pulley := "reverse" if id.begins_with("rope_boom_") or "_front_r_" in id else "davit"
+	if knee:key += "/knee"
 	if davit:key += "/"+pulley
 	if not meshes.has(key):
-		if davit:meshes[key] = preload("res://scripts/control_finish.gd").mesh(pulley,size)
+		if knee:meshes[key]=_knee(size)
+		elif davit:meshes[key] = preload("res://scripts/control_finish.gd").mesh(pulley,size)
 		elif role=="deck":meshes[key]=Geometry.deck(size)
 		elif span or folding:meshes[key]=Geometry.guard(size,floor_y,stations,Platform.TUBE,Platform.RAIL_MID,Platform.TOE,setback)
 		elif post:meshes[key]=Geometry.upright(size,Platform.TUBE)
@@ -152,7 +171,7 @@ func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 		"transform":visual.transform,"parent":visual.get_parent(),"visible":visual.visible,
 		"role":role,"recesses":recesses})
 	if span or folding:records.back().guard_floor = floor_y
-	visual.mesh=meshes[key];visual.material_override=null if davit else materials[role]
+	visual.mesh=meshes[key];visual.material_override=null if davit or knee else materials[role]
 	if foot:_anchors(visual)
 	if column:_cover_screws(visual)
 

@@ -45,6 +45,20 @@
    "painted": true
   },
   {
+   "id": "roller-door",
+   "title": "Robot exit from the hall",
+   "stage": "foot",
+   "feet": [13, 0, 12],
+   "look": [13, 10.2, 38.5]
+  },
+  {
+   "id": "gantry-back",
+   "title": "Rear of the gantry from the shutter",
+   "stage": "foot",
+   "feet": [11.4, 0, 37.1],
+   "look": [12.8, 3.7, 31.1]
+  },
+  {
    "id": "gantry",
    "title": "Gantry from the floor",
    "stage": "foot",

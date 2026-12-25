@@ -1140,8 +1140,12 @@ def contract():
     for x in [8.8,17.2]:
         box(f"gantry_foot_{x}",[x,.15,31.7],[1.4,.3,1.6],"dark")
         box(f"gantry_column_{x}",[x,5.25,31.1],[.6,10.5,.6])
-        # Stepped blockout braces stay wholly behind the portal and out of wells.
-        for i in range(4):box(f"gantry_brace_{x}_{i}",[x,.5+i*.65,32.7-i*.32],[.35,.65,.35])
+        # A single knee, seated into the foot and the rear face of the
+        # mast. Its local Y is the rolling direction of the steel section.
+        rise, rake = 2.26, .94
+        axis = group(f"knee_axis_{x}", at=(x, 1.39, 31.89),
+                     rotation=(-math.degrees(math.atan2(rake, rise)), 0, 0))
+        box(f"gantry_knee_{x}", [0, 0, 0], [.34, math.hypot(rise, rake), .24], parent=axis)
     bounds("gantry_crosshead",8.5,17.5,10.5,11.1,30.8,31.4,"dark")
     gantry_grip(data,box,group)
 

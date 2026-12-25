@@ -1,21 +1,20 @@
 # Workshop finish · 26 December 2026
 
-Resume with [brief](finish-look.md) and [kit](kit.md). Keep approved blue hall, lighting, slice 0 and teleporter.
+Resume with [brief](finish-look.md) and [kit](kit.md). Keep the teleporter and slice 0 except for the hall changes below.
 1. Lettering reviewed and fixed. Lead accepted signs, drawers, cards and panel at 614f109f. Fixes merged at 0bd76843.
 2–3. On main. Keep shell * (Vector3.FORWARD * .30) and all-part visibility checks. Scaling the world
    position lost 243 of 1404 front views. Keep guard relief over 361 angles, chip-free tread and underside,
    40% slab nosing, full-distance foundation nuts and the accepted mushroom button.
-4. All storage fitted. 4a in batch 21 review. 4b merged at 998e5982, pictures, tests, stage check and review
-   pending. Handle findings first next turn. Keep equipment_fixture.gd's emissive argument.
-   All 437 cards on first aim. Shelf grid 4050/4312 right, 24 wrong (main 3160 and 152). Hip 1 711/756
-   and all eight offsets, Hip 2 445/476 with zero wrong. Keep section and fit checks.
-5. Controls and crane implemented on 998e5982. Awaiting pictures, tests and independent play review.
-   Check console from 2 m, platform switches, bridge from below and deck, rope, lift and bench.
-   Ground console is the approved teleporter. Kept working platform tilt, key centres, symbols and routes.
-   No operating decision needed. Leave core keys until undo stops naming Back.
-6. Gantry feet, braces, bolted joints, hinges and masts. Inspect both levels and posts.
+4. Dressed storage merged with reviewed fixes at 62f92ba9. Keep the emissive fixture, every card on first
+   aim and core_storage_test distant_colours. Match outline and colour at any change of detail, with a test.
+5. Controls and crane merged at 62f92ba9. Lead running pictures, tests, stage check and independent review.
+   Check findings on return. Keep the approved teleporter, platform controls, lift caps and all aim points.
+6. Interrupted by [player findings](../robot-workshop-playtest-checklist.md#hall-and-gantry-in-play--2026-12-26).
+   Wall, roller door and two rear knees ready for pictures. Lift models need Blender, review, then integration.
+   Next, finish feet, bolted joints, hinges and masts. Extend travel sweeps before fitting new steel. Check
+   sight lines from each leg and hip to pins, parts, cues and ghosts. No changes to accepted machines.
 7. Shaped low stands and V4g finish. Known store jaw overlaps are separate. Do not relocate the stands.
-8. Door ribs, cables and truss joints. Inspect hall and ceiling views, then reconcile every kit line.
+8. Door brought forward. Finish cables and truss joints, inspect hall and ceiling, reconcile every kit line.
 ## Decisions
 B612 at 12, 15, 20 and 26. Saira Condensed on plates and cards, Saira Stencil One on steel. Whole aisle numbers.
 Keep 8.4 m HIP and 20.6 m ROPE ACCESS. Repeated heading → compact title beside STEP n OF m and goal once.
@@ -28,33 +27,34 @@ Move places ≤200 mm through author_workshop_blockout.py. Turn upper plates, se
 in open notches. Shift PV-205/502 forward under lips. Ignore back-facing bins. Test all sections against main.
 S1/S2 repeated by section, costly rows by 2.4 m. At 2.4–2.6 m swap to simple profiles with the same cards and cues.
 Waiting rack uses S1 decks and custom frame for 23 pickups. Adapted backs, pads, brackets and stops to stock.
-## 5 checks and cost
-No C2 models in workshop output. Reused rig keys and ride meshes. Scripted fitted parts with RigBuilder.
-Shared profiles simplify beyond 4.25 m (bridge and trolley 7.75 m). No new lights. Check detail changes in play.
-gantry_dressing tests both profiles along trolley travel and control sweeps. crane_controls checks spreader,
-hook, caps and route sight lines. Both passed with gantry_layout, workshop_surfaces, wide_elevators, crane_ride,
-crane_gantry, crane_ride_clearance, access_lift, mobile_platform, rope_access and parts_hall. Slowest case 14.2 s.
-Foot headless frustum estimate, calls/triangles including storage batches, excluding UI and extra passes.
-Calls flat or down. Extra webs, drum, fasteners and wheels cost up to 4.3% more triangles at crane-bridge.
+## Hall and gantry corrections on 62f92ba9
+The player wants darker blue-grey. This supersedes the earlier wall colour. No new player text.
+hangar_dressing.gd WALL_FINISH switches between slate (default), grey and blue. Softer ribs, neutral light.
+Shader sampling of the default gives lit S 0.341, V 0.332 and max S 0.398. Await hall-front.json wall_hsv
+for each paint. Measure the saved frame against a second wall mask. Require above_045 zero, lit_mean_s
+0.30–0.38, lit_mean_v below 0.45 for the selected finish. Review separation from frame, storage and floor.
+Single 21.5 m wide shutter, 51 repeated rolled slats, hood, seal, guides and drive within the old door solid.
+Two pitched I sections on fitted solids replace eight stair blocks via author_workshop_blockout.py.
+No other stair approximations found on the gantry. Keep both rear feet in gantry-back and inspect roller-door.
+models/workshop/lifts.py reads workshop-layout.json. Run Blender for 13 GLBs and output/lifts.jpg.
+Each fixed set mounts on the lift, each car on its deck, each carriage on GuideCarriageFrame in guide order.
+The car rises 0.6 m above the final carriage origin. Gate visibility remains per side, reverse the right top
+entry. Replace only the visuals, including shelf jaws. Keep slice 5 controls, preview proxies are not exported.
+Python syntax and dry run of recipes passed. No Blender build or in-game lift replacement yet.
+## Checks and cost
+Passed gantry_layout, gantry_dressing, workshop_surfaces, wide_elevators, hangar_shell_clear, crane_gantry,
+crane_ride_clearance, gantry_fronts, gantry_grip, rope_access, access_lift, stage_fixtures. Blockout check
+byte-identical with six known zone violations. look_shots checked both new camera places and hall-front.
+Foot stage headless estimates with shell transforms. Calculated final 100 six-sided studs/rollers by hand
+after the tests. Recheck hangar_shell_clear and real GPU counts on GitHub. Extra geometry is in the shutter and knees.
 
-View | 998e5982 | 5 | View | 998e5982 | 5
----|---:|---:|---|---:|---:
-hall-front | 1238/697663 | 1195/698765 | lift-panel | 2426/1785979 | 2375/1786169
-hall-corner | 1759/1002651 | 1680/1004565 | lift-call-right | 302/195762 | 300/196586
-gantry | 419/65740 | 417/65716 | aisle-foot-1 | 523/321298 | same
-aisle | 546/345148 | same | aisle-foot-2 | 496/308646 | same
-drawers | 1301/879450 | 1253/878386 | aisle-hip-1 | 561/401170 | same
-crane-call | 259/191045 | 257/191737 | aisle-hip-2 | 507/289016 | 507/289028
-crane-bay | 325/233195 | 322/233385 | aisle-limbs | 453/216622 | 453/216634
-spawn | 573/333172 | 573/333184 | aisle-head | 337/160046 | 337/160058
-deck | 400/152832 | 363/153036 | shelf-hip-1 | 1455/874708 | 1431/874188
-gantry-deck | 288/45577 | 286/45789 | deep-foot-1 | 150/62770 | same
-gantry-floor | 644/111250 | 625/112768 | deep-core | 186/84024 | same
-foot-rig-front | 533/296003 | 483/295091 | deep-shell | 172/82332 | same
-crane-console-2m | 137/41264 | 135/41400 | deep-legs | 136/62834 | same
-crane-platform-controls | 301/82084 | 286/82894 | hardware-bank | 599/469314 | same
-crane-bridge | 319/29416 | 307/30680 | hardware-bank-close | 481/380580 | same
-crane-bridge-deck | 159/55058 | 159/56990 | bench-stand | 158/128560 | 122/133108
-rope-station | 344/65522 | 342/67086 | wall-foot-bay-east | 30/51132 | 28/51660
-lift-call-left | 914/737872 | 900/738432 | core-rack | 960/778720 | 948/778472
-lift-call-close | 361/220112 | 361/220824 |  | |
+View | 62f92ba9 draws / tris | Current draws / tris
+---|---:|---:
+hall-front | 1223 / 720209 | 1222 / 721265
+gantry | 444 / 87736 | 443 / 88792
+gantry-deck | 308 / 61257 | 310 / 61969
+crane-bay | 335 / 245205 | 335 / 245375
+aisle | 553 / 357556 | same
+spawn-hud | 582 / 345466 | same
+roller-door | 673 / 173776 | 672 / 174832
+gantry-back | baseline | −4 draws, +346 triangles
