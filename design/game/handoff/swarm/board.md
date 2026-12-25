@@ -46,7 +46,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | T3 `stage_fixtures` (145 to 167 s) and `leg_turnover_input_test` (129 s) near the 180 s limit | Integration | not started; keep one case working the strokes at real speed | | T2 |
 | F7 working out the aim costs about 14 to 16 ms a frame on the walkway deck beside the leg (busy Mac), nearly a whole 60 FPS frame | Integration | not started; measure on a quiet Mac first | | F6b |
 | [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | all three slices on main: four brackets, two cylinders of 49 pieces, pinned in; left leg 59 steps; `manual_order_test` walks the whole manual. Stage check green (run 51730386992) | `abcacb5d` | |
-| L5a the leg's engines from single pieces | Build Sequence | design running; Astra models next, then L5 in the game | `swarm/L5a` | |
+| L5a the leg's engines from single pieces | Build Sequence | design on main: 203 pieces, 75 part numbers, 25 pages (`design/legs/engine/`). Next: three Astra runs once the modelling tool reads that folder (M7), then L5 in the game. In play, watch page 15's view of the throat (fallback: a button once it's in the leg), the torque wrench on neighbouring pages, and triangles (118,000 an engine; drop what is shut in) | `6a3205ce` | |
+| M7 boosters' first look check (groups 01, 02, 11), then the leg engine's briefs | Modelling | running | `swarm/M7` (never push) | |
 | L6a service block, U-loop, manifold | Integration | running | `swarm/L6` | |
 | L5, L6b–L9 | Integration | waiting | | the two above, then the plan's order |
 
