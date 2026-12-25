@@ -20,7 +20,7 @@ Slice 1 is on main. Start with [L4-plan.md](L4-plan.md) (measurements) and the r
 
 ## Slice 2: started, most of it still to build
 **Done, tested by input-free cases only:** the bench's long hold. A build whose `station_hold` has `"turns": false` may reach the bench's ends (2.6 m), only rolls, refuses TURN ("Tilt the knee cylinder instead."), gets the TILT wheel as its cue and "Tilt the stand" as its refusal.
-Code: `work_stands.gd` (`rolling`, `square`), `solid_handling.gd` `fits_station(..., turns)`, `targeting.gd` (`rolls_only`, `turn_request`); test `roll_only()` in `hip_build_drive_test`. No build uses it yet.
+Code: `work_stands.gd` (`rolling`, `square`), `solid_handling.gd` `fits_station(..., turns)`, `targeting.gd` (`rolls_only`, `turn_request`); test `roll_only()` in `hip_build_drive_test`. No build uses it yet; list both lines in the playtest checklist when one does.
 
 **The works** (seals, wear and magnet rings, check valve, plugs, nipples; LG-355 to 365): [brief 4b](../../../legs/model-briefs/04b-knee-cylinder-works.md), part rows in `leg-components-detailed.csv`. Astra runs it on `swarm/K1`; don't touch its files. 49 placements a cylinder.
 Sensor plug and lead left out: harness LG-510 brings them.
