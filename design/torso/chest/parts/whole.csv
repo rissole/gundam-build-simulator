@@ -638,24 +638,28 @@ Hatch,gears,Motor and ring gear,"bolts, small wrench",bench,5,39
 Hatch,planets,"Planets, three rounds",drop in,bench,13,71
 Hatch,clutch,The clutch,stack and wind,bench,9,51
 Hatch,cup,Cup and shaft,mallet,bench,3,29
-Hatch,tube,Into the tube,slide,bench,6,47
-Hatch,hinge-arms,Hinge arms,press on,bench,5,53
+Hatch,tube,Into the tube,slide,bench,9,70
 Hatch,pinion,The pinion,key and ring,bench,3,21
-Hatch,frame,"Two posts, six ribs",push together,bench,8,92
-Hatch,wedges,Twelve wedges,mallet,bench,12,66
+Hatch,frame,"Two posts, seven ribs",push together,bench,9,101
+Hatch,wedges,Fourteen wedges,mallet,bench,14,76
+Hatch,arms,Two hinge arms,"bolts, from outside",bench,8,54
 Hatch,rubber,Rubber sheet,lay on,bench,1,22
 Hatch,armour,Three armour plates,"set down, then strap",bench,3,84
 Hatch,recess,Ochre recesses,press in,bench,2,24
 Hatch,armour-bolts,Bolts from behind,"crane, then wrench",bench,12,146
 Hatch,catch-in,Catch into the frame,"bolts, long wrench",bench,4,26
+Hatch,springs,Two big springs,lay in,bench,6,52
+Hatch,rods,Rods and swan necks,"push through, then pin",bench,12,98
 Hatch,handles,Two bars,hold and screw,bench,8,54
 Hatch,try-catch,Try the catch,pull,bench,0,16
+Hatch,wind,Wind the springs,"wind, long pull",bench,4,66
 Hatch,opener-in,Opener into the frame,torque wrench,bench,4,26
 Hatch,lamp,Switch and lamp,plug,bench,3,21
 Hatch,back,Back plate,"bolts, all round",bench,11,72
 Hatch,seal,Seal and red knob,press,bench,2,20
-Hatch,gear,The fixed gear,tap in,lift down,3,25
+Hatch,gear,The fixed gear,four small bolts,lift down,5,35
 Hatch,hang,Hang the hatch,crane,lift down,5,99
+Hatch,links,Swan necks to the chest,"push through, spring ring",lift down,4,44
 Hatch,shut,Pull it shut,pull down,lift down,0,18
 "Belly, under-chest panel and side covers",inner,Inner slide,screw in,bench,12,96
 "Belly, under-chest panel and side covers",middle,Middle slide,slide,bench,20,146
