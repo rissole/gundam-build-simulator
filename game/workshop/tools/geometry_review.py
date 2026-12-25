@@ -196,8 +196,8 @@ def check_placement(snap: dict) -> list[dict]:
 # ------------------------------------------------------------------ reach
 def check_reach(snap: dict) -> list[dict]:
     """Every seat of the judged pages, every control the stage operates and
-    every kit handle: at least one walkable stand passes the game's reach and
-    sight test (stand or crouch). A kit handle's declared stand must be walkable."""
+    every kit handle: at least one walkable stand, or a player hanging on a
+    gantry rope, passes the game's reach and sight test. A kit handle's declared stand must be walkable."""
     out = []
     for seat in snap["seats"]:
         reach = seat.get("reach")
@@ -206,8 +206,10 @@ def check_reach(snap: dict) -> list[dict]:
         key = f"reach|{seat['owner']}|{seat['sid']}"
         if reach["passing"] == 0 and reach.get("platform"):
             out.append(finding("reach", "warn", key, f"{seat_label(seat)}: reached only from the mobile platform's deck, e.g. {stand_text(reach['platform'][0])}"))
+        elif reach["passing"] == 0 and reach.get("ropes"):
+            out.append(finding("reach", "pass", key, f"{seat_label(seat)}: from the ropes {', '.join(reach['ropes'])}"))
         elif reach["passing"] == 0:
-            out.append(finding("reach", "fail", key, f"{seat_label(seat)}: no walkable stand reaches and sees it (nearest eye {reach['nearest']:.2f} m; "
+            out.append(finding("reach", "fail", key, f"{seat_label(seat)}: no walkable stand or rope reaches and sees it (nearest eye {reach['nearest']:.2f} m; "
                                + ("in the way: " + ", ".join(f"{b[0].split('/')[-1]} x{b[1]}" for b in reach["blockers"]) if reach["blockers"] else "nothing walkable within reach") + ")",
                                point=seat["point"], blockers=reach["blockers"]))
         else:
@@ -225,8 +227,10 @@ def check_reach(snap: dict) -> list[dict]:
             continue
         if control["reach"]["passing"] == 0 and control["reach"].get("platform"):
             out.append(finding("reach", "warn", key, f"{label}: reached only from the mobile platform's deck"))
+        elif control["reach"]["passing"] == 0 and control["reach"].get("ropes"):
+            out.append(finding("reach", "pass", key, f"{label}: from the ropes {', '.join(control['reach']['ropes'])}"))
         elif control["reach"]["passing"] == 0:
-            out.append(finding("reach", "fail", key, f"{label}: no walkable stand reaches and sees it (nearest eye {control['reach']['nearest']:.2f} m)", point=control["point"]))
+            out.append(finding("reach", "fail", key, f"{label}: no walkable stand or rope reaches and sees it (nearest eye {control['reach']['nearest']:.2f} m)", point=control["point"]))
         else:
             out.append(finding("reach", "pass", key, label))
         if "stand" in control and not control.get("stand_walkable", True):
