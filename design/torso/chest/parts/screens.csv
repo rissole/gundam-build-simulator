@@ -1,0 +1,56 @@
+page,title,control,where,part_no,name,count,size_mm,material,job,joint,held_until_then_by,tool,carry,ready_made_because
+s-frame,Frame and corner keys,bolts,bench,CH-651,Panel long rail,2,1220x76x55,aluminium section,"Top and bottom of the frame: one part, turned over",corner keys,Lies on the bench mat,hand,hand,
+s-frame,Frame and corner keys,bolts,bench,CH-652,Panel short rail,2,455x76x55,aluminium section,Sides of the frame,corner keys,Lies on the bench mat,hand,hand,
+s-frame,Frame and corner keys,bolts,bench,CH-653,Corner key,4,120x100x6,steel,Ties two rails square,bolt,Drops into its pocket,hand,pocket,
+s-frame,Frame and corner keys,bolts,bench,H-06012,M6 × 12 screw,8,18x9x9,steel,Holds a corner key,bolt,"Its thread, started by hand",torque wrench,pocket,
+s-tongue,Tongue and buttons,mallet,bench,CH-654,Tongue,1,1170x41x20,nylon,"Stands in the groove of the window sill, or of the panel below",three driven pins,Its slot in the frame,hand,hand,
+s-tongue,Tongue and buttons,mallet,bench,D-06030,Ø6 × 30 pin,3,30x6x6,steel,Locks the tongue,driven pin,A tap to start it,mallet,pocket,
+s-tongue,Tongue and buttons,mallet,bench,CH-677,Rubber foot,2,24x12x12,rubber,"Touches the window's top edge, or sinks into the panel above: no rattle",pushed in,Its own barb,hand,pocket,
+s-latch,Two quarter-turn latches,key and ring,bench,CH-655,Latch knob,2,76x28x28,steel,Quarter turn: locks the screen,spring ring,Its hole in the rail,hand,pocket,
+s-latch,Two quarter-turn latches,key and ring,bench,OR-010,Seal ring 10,2,17x17x3,rubber,Drags on the knob so it stays where you turn it,squeezed ring,Its groove in the rail,hand,pocket,
+s-latch,Two quarter-turn latches,key and ring,bench,CH-656,Latch arm,2,44x16x14,steel,Swings behind the catch,"square hole, spring ring",The knob's square,hand,pocket,
+s-latch,Two quarter-turn latches,key and ring,bench,R-10,Spring ring Ø10,2,17x17x1,spring steel,Keeps the arm on the knob,spring ring,Snaps in its groove,hand,pocket,
+s-back,Back plate,bolts,bench,CH-658,Panel back plate,1,1214x559x4,"aluminium, 4 mm",Closes the back; carries fan and board,bolt,Lies on the frame,hand,hand,
+s-back,Back plate,bolts,bench,H-06012,M6 × 12 screw,10,18x9x9,steel,Holds the back plate,bolt,"Its thread, started by hand",torque wrench,pocket,
+s-works,"Fan, board and leads",push in,bench,CH-674,Inner lead,2,213x18x6,wire,Joins a socket to the board,plug each end,Its two plugs,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
+s-works,"Fan, board and leads",push in,bench,CH-662,Board post,4,15x10x10,nylon,Holds the board off the plate,push fit,Its hole in the plate,hand,pocket,
+s-works,"Fan, board and leads",push in,bench,CH-661,Driver board,1,120x90x9,circuit board,Splits the picture between the tiles,clips on four posts,The posts,hand,hand,A circuit board 0.12 long; nobody solders one in a hangar
+s-works,"Fan, board and leads",push in,bench,CH-659,Fan,1,80x80x26,small fan,Blows the heat out of the back,four rubber buttons,Your hand,hand,hand,A sealed 80 mm fan with its own motor
+s-works,"Fan, board and leads",push in,bench,CH-660,Rubber button,4,41x12x12,rubber,Pulls through; holds the fan and stops it humming,pulled through,Its own barb,hand,pocket,
+s-works,"Fan, board and leads",push in,bench,CH-673,Screen socket,2,45x18x18,socket,A cable or link plugs in here,push fit,Its hole in the rail,hand,pocket,A sealed connector 45 mm long
+s-bar,Feed bar and tile rails,hook and drop,bench,CH-666,Panel feed bar,1,1140x24x24,copper in a plastic channel,Feeds power and picture to every tile rail,drops in two pockets,Its pockets in the short rails,hand,hand,
+s-bar,Feed bar and tile rails,hook and drop,bench,CH-663,Tile rail,5,447x40x12,aluminium channel,Two tiles click on each,"hooks in a feed bar, snaps in at the top",The feed bar's pocket,hand,hand,
+s-strip,Contact strips,press,bench,CH-664,Contact strip,5,419x23x5,copper on plastic,Carries power and picture along the rail,pressed in,The channel grips it,hand,pocket,
+s-tile,Display tiles,snap,bench,CH-665,Display tile,10,116x116x18,sealed display,Throws its square of the picture on the glass,two spring clips,The clips,hand,pocket,A sealed display 0.12 square
+s-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-667,Panel spreader sheet,1,1106x451x1,"milky plastic, 1.4 mm",Joins the tiles' squares into one picture,trapped under the glass,Lies on the tiles,hand,hand,
+s-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-670,Panel glass seal,1,1128x473x4,"rubber, one loop",Keeps dust out; cushions the glass,squeezed by the glass,Lies on the frame's step,hand,hand,
+s-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-669,Panel glass,1,1128x473x6,"hard glass, 6 mm",The face you look at,snap clips,Its step in the frame,hand,two-hand,
+s-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-671,Glass clip,8,24x21x16,spring steel,Snaps into the frame; holds the glass,snap,Its barb,hand,pocket,
+s-test,First light,plug,bench,CH-675,Screen cable,1,292x44x24,cable with two plugs,"Plugs a panel into the bench, later the lower panel into the cockpit",plug,The socket grips it,hand,hand,"Lead: a cable with its plugs on, coiled to the size of a fist"
+s-lower,Lower panel,set down,lift down,,,,,,,,,,,
+s-upper,Upper panel,"tip up, turn",lift down,CH-676,Link plug,1,82x40x10,plug with two ends,Carries power and picture from the lower panel to the upper one,"plug, across the joint",Both sockets grip it,hand,pocket,A sealed plug 82 mm long
+m-frame,Main screen's frame,bolts,bench,CH-681,Main long rail,2,840x76x55,aluminium section,"Top and bottom of the frame: one part, turned over",corner keys,Lies on the bench mat,hand,hand,
+m-frame,Main screen's frame,bolts,bench,CH-682,Main short rail,2,540x76x55,aluminium section,Sides of the frame,corner keys,Lies on the bench mat,hand,hand,
+m-frame,Main screen's frame,bolts,bench,CH-653,Corner key,4,120x100x6,steel,Ties two rails square,bolt,Drops into its pocket,hand,pocket,
+m-frame,Main screen's frame,bolts,bench,H-06012,M6 × 12 screw,8,18x9x9,steel,Holds a corner key,bolt,"Its thread, started by hand",torque wrench,pocket,
+m-latch,One latch,key and ring,bench,CH-655,Latch knob,1,76x28x28,steel,Quarter turn: locks the screen,spring ring,Its hole in the rail,hand,pocket,
+m-latch,One latch,key and ring,bench,OR-010,Seal ring 10,1,17x17x3,rubber,Drags on the knob so it stays where you turn it,squeezed ring,Its groove in the rail,hand,pocket,
+m-latch,One latch,key and ring,bench,CH-656,Latch arm,1,44x16x14,steel,Swings behind the catch,"square hole, spring ring",The knob's square,hand,pocket,
+m-latch,One latch,key and ring,bench,R-10,Spring ring Ø10,1,17x17x1,spring steel,Keeps the arm on the knob,spring ring,Snaps in its groove,hand,pocket,
+m-back,Back plate with keyholes,bolts,bench,CH-683,Main back plate,1,834x644x4,"aluminium, 4 mm",Closes the back; carries fan and board; two keyholes hang it on the door,bolt,Lies on the frame,hand,hand,
+m-back,Back plate with keyholes,bolts,bench,H-06012,M6 × 12 screw,6,18x9x9,steel,Holds the back plate,bolt,"Its thread, started by hand",torque wrench,pocket,
+m-works,"Fan, board and lead",push in,bench,CH-674,Inner lead,1,213x18x6,wire,Joins a socket to the board,plug each end,Its two plugs,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
+m-works,"Fan, board and lead",push in,bench,CH-662,Board post,4,15x10x10,nylon,Holds the board off the plate,push fit,Its hole in the plate,hand,pocket,
+m-works,"Fan, board and lead",push in,bench,CH-661,Driver board,1,120x90x9,circuit board,Splits the picture between the tiles,clips on four posts,The posts,hand,hand,A circuit board 0.12 long; nobody solders one in a hangar
+m-works,"Fan, board and lead",push in,bench,CH-659,Fan,1,80x80x26,small fan,Blows the heat out of the back,four rubber buttons,Your hand,hand,hand,A sealed 80 mm fan with its own motor
+m-works,"Fan, board and lead",push in,bench,CH-660,Rubber button,4,41x12x12,rubber,Pulls through; holds the fan and stops it humming,pulled through,Its own barb,hand,pocket,
+m-works,"Fan, board and lead",push in,bench,CH-673,Screen socket,1,45x18x18,socket,A cable or link plugs in here,push fit,Its hole in the rail,hand,pocket,A sealed connector 45 mm long
+m-bar,Three tile rails,hook and drop,bench,CH-684,Main feed bar,2,760x24x24,copper in a plastic channel,Feeds power and picture to every tile rail,drops in two pockets,Its pockets in the short rails,hand,hand,
+m-bar,Three tile rails,hook and drop,bench,CH-663,Tile rail,3,447x40x12,aluminium channel,Two tiles click on each,"hooks in a feed bar, snaps in at the top",The feed bar's pocket,hand,hand,
+m-strip,Contact strips,press,bench,CH-664,Contact strip,3,419x23x5,copper on plastic,Carries power and picture along the rail,pressed in,The channel grips it,hand,pocket,
+m-tile,Six tiles,snap,bench,CH-665,Display tile,6,116x116x18,sealed display,Throws its square of the picture on the glass,two spring clips,The clips,hand,pocket,A sealed display 0.12 square
+m-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-685,Main spreader sheet,1,726x536x1,"milky plastic, 1.4 mm",Joins the tiles' squares into one picture,trapped under the glass,Lies on the tiles,hand,hand,
+m-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-687,Main glass seal,1,748x558x4,"rubber, one loop",Keeps dust out; cushions the glass,squeezed by the glass,Lies on the frame's step,hand,hand,
+m-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-686,Main glass,1,748x558x6,"hard glass, 6 mm",The face you look at,snap clips,Its step in the frame,hand,hand,
+m-glass,"Sheet, seal and glass","lay in, then clip",bench,CH-671,Glass clip,4,24x21x16,spring steel,Snaps into the frame; holds the glass,snap,Its barb,hand,pocket,
+m-hang,Onto the door,hang,lift down,CH-688,Main cable,1,356x144x35,cable with two plugs,"Main screen to the socket over the front opening, with slack for the door",plug,The socket grips it,hand,hand,"Lead: a cable with its plugs on, coiled to the size of a fist"

@@ -259,7 +259,7 @@ def hatch_checks():
     low = DOOR_AXIS[1] - math.sqrt(reach ** 2 - (HATCH[3][0] - DOOR_AXIS[0]) ** 2)
     check("inner door bottom over the outer sill as it swings out", low - OPENING[1], .05)
     check("clear height, sill to open inner door", door_low - OPENING[1], 1.40)
-    check("frame tie (0.14 wide) to the entry tunnel", .64 + .51 * .15 / 2.2 - .07 / math.cos(math.atan(.51 / 2.2)) - OPENING[0], .03)
+    check("frame tie (0.14 wide) to the entry tunnel", .64 + .51 * (15.04 - OPENING[2]) / 2.44 - .07 / math.cos(math.atan(.51 / 2.44)) - OPENING[0], .03)
     check("hatch panel inside the chest outline", min(chest(z)[2] - y for y, z in HATCH), 0)
     check("hatch panel is the foremost part, at the outline's Y+2.30", max(y for y, z in HATCH) - 2.30, 0)
     check("hinge inside the chest outline", chest(14.60)[2] - HATCH_AXIS[0], 0)
