@@ -9,7 +9,7 @@ def inside(q, x, y, z):
     t = TURN.get(q.piece.pn)
     if t: x, y = y*math.sin(math.radians(t)), y*math.cos(math.radians(t))
     return all(l <= v <= h for l, v, h in zip(q.lo, (x, y, z), q.hi)) and q.depth((x, y, z)) > 0
-def squeezed(q, z, deg): return z if q.piece.pn != "LG-620" or not deg else -.098+(z+.098)*180/156      # the spring between guide (w -98) and plug (w 82, 58 when open)
+def squeezed(q, z, deg): return z if q.piece.pn != "LG-620" or not deg else -.098+(z+.098)*180/157.2      # the spring between guide (w -98) and plug (w 82, 59 when open)
 def rows(put, y): return [q for q in put if q.lo[1] <= y <= q.hi[1] or q.piece.pn in TURN]
 ALL = [p for p in E.SUB.pieces if p.page != "x"]+E.bell
 def cutaway(path, k=1.25):
@@ -17,7 +17,7 @@ def cutaway(path, k=1.25):
     z0, z1, h0, h1 = -335, 712, -436, 436; W, H = int((z1-z0)/k), int((h1-h0)/k); im = Image.new("RGB", (W, H), PAPER); px = im.load(); spots = {}; own = {}
     put = [q for p in ALL for q in p.placed]
     for j in range(H):
-        y = (h1-j*k)/1000; row = rows(put, y)
+        y = (h1-j*k-.29)/1000; row = rows(put, y)
         for i in range(W):
             z = (z0+i*k+.31)/1000; x = .032 if (y > .062 and z < -.166 and not (.150 < y < .2835 and -.2165 < z < -.1935)) else .0004      # up the leg, through a valve, its needle and feed pipe; else the middle
             for q in row:
@@ -52,7 +52,7 @@ def apart(path):
     S = os.environ.get("SCRATCH", "/tmp"); a, b, c = (os.path.join(S, f"engine-{x}.jpg") for x in "abc")
     column(["LG-601", ("LG-602", "LG-603"), "H-10025@guide", ("OR-412", "OR-470", "OR-536"), "LG-604", "LG-605", "H-10050", "LG-606", "LG-620", "LG-622", "LG-621", "N-36", "LG-623", "H-24050", "LG-624"], "1  The fire's floor and the plug", 16, a, (1060, 2500))
     column(["LG-625", "LG-626", "LG-627", "OR-590", "LG-628", "D-12025", "LG-441", "LG-645", ("LG-453", "W-12@clamp", "H-12040@clamp"), "LG-642", "LG-643", "LG-644", ("LG-455-A", "LG-455-B", "W-12", "H-12030")], "2  Lining, chamber and bell", 16, b, (1060, 2500))
-    column([("LG-631", "LG-629"), ("LG-607", "R-44"), "LG-608", ("OR-024", "LG-617"), ("LG-609", "W-10@stand", "H-10030@stand", "LG-610", "LG-611", "R-12"), ("LG-616",), ("LG-612", "B-20042", "LG-615", "H-08025@knob", "LG-630", "H-08025@motor"), ("LG-613", "LG-614"), ("H-08030@cap", "H-08025@rod", "H-08140"), "LG-618", "LG-619", ("LG-632", "LG-633", "H-06016@box", "LG-634", "H-06050", "LG-635"), ("LG-638", "OR-374"), "LG-639", "H-16040"], "3  Crank, valves and head (head end down)", -14, c, (1060, 2500), -1)
+    column([("LG-631", "LG-629"), ("LG-607", "R-44"), "LG-608", ("OR-024", "LG-617"), ("LG-609", "D-06018", "W-10@stand", "H-10030@stand", "LG-610", "LG-611", "R-12"), ("LG-616",), ("LG-612", "B-20042", "LG-615", "H-08025@knob", "LG-630", "H-08025@motor"), ("LG-613", "LG-614"), ("H-08030@cap", "H-08025@rod", "H-08140"), "LG-618", "LG-619", ("LG-632", "LG-633", "H-06016@box", "LG-634", "H-06050", "LG-635"), ("LG-638", "OR-374"), "LG-639", ("LG-640", "OR-026", "OR-026@block", "LG-641", "LG-454", "W-12@block", "H-12040@block"), "H-16040"], "3  Crank, valves and head (head end down)", -14, c, (1060, 2500), -1)
     page = Image.new("RGB", (3180, 2500), PAPER); [page.paste(Image.open(f), (i*1060, 0)) for i, f in enumerate((a, b, c))]; page.resize((2385, 1875), Image.LANCZOS).save(path, quality=86)
 def strip(path):
     """Every page in order: what it adds in its colours, what stands already in grey. Head up or bell up as the bench holds it."""
@@ -70,17 +70,17 @@ def strip(path):
 def crank(path):
     """How it works: crank, rod, plug and needles shut and open, cut through the middle."""
     k = 1.0; z0, z1, h0, h1 = -330, 215, -300, 300; W, H = int((z1-z0)/k), int((h1-h0)/k); S = Image.new("RGB", (W*2*2+60, H*2+90), PAPER); d = ImageDraw.Draw(S)
-    for n, deg in enumerate((0, 180)):
+    for n, deg in enumerate((0, E.OPEN)):
         c, r, s = E.pose(deg); put = [q.moved(c if p.pn in E.CRANK else r if p.pn in E.CON else s) if p.pn in E.CRANK+E.CON+E.SLIDE else q for p in ALL for q in p.placed]; im = Image.new("RGB", (W, H), PAPER); px = im.load(); own = {}
         for j in range(H):
-            y = (h1-j*k)/1000; row = [q for q in rows(put, y) if q.piece.pn != "LG-635"]
+            y = (h1-j*k-.29)/1000; row = [q for q in rows(put, y) if q.piece.pn != "LG-635"]
             for i in range(W):
                 z = (z0+i*k+.31)/1000; x = .032 if y > .062 and z < -.166 else .0004
                 q = next((q for q in row if q.lo[2] <= z <= q.hi[2] and inside(q, x, y, squeezed(q, z, deg))), None)
                 if q: own[i, j] = q; mv = q.piece.pn in E.CRANK+E.CON+E.SLIDE; b = kit.COL[q.piece.mat]; px[i, j] = (242, 183, 5) if mv else tuple(int(a*.35+150) for a in b)
         for (i, j), q in own.items():
             if any(own.get((i+a, j+b)) is not q for a, b in ((1, 0), (0, 1))): px[i, j] = (70, 74, 80)
-        S.paste(im.resize((W*2, H*2), Image.LANCZOS), (n*(W*2+60), 90)); d.text((n*(W*2+60)+24, 24), ("Shut: the plug stands in the throat, both needles on their seats", "Open: half a turn later, 24 mm back, the fire comes out all round")[n], INK, font(32, True))
+        S.paste(im.resize((W*2, H*2), Image.LANCZOS), (n*(W*2+60), 90)); d.text((n*(W*2+60)+24, 24), ("Shut: the plug stands in the throat, both needles on their seats", "Full throttle: 150° later, 23 mm back, the fire comes out all round")[n], INK, font(32, True))
     S.save(path, quality=88)
 def main(which=("cut", "apart", "strip", "crank")):
     p = lambda n: os.path.join(kit.HERE, n)
