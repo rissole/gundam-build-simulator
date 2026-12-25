@@ -222,6 +222,7 @@ func supplied(tasks: Array=["shin","fork","spar","engine_cradle","inner_cheek"])
 		if error.is_empty():error=stages._park()
 		# The leg stays on its hip and foot clamps after the trip, as the manual leaves it.
 		if error.is_empty():error=stages.turn_front_up(rail)
+		if task=="engine_cradle":stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not on_calf(sid) and not sid.begins_with("kneecap_bracket")))
 		expect(error.is_empty(),"supplied "+task+": "+error)
 		if not error.is_empty():return false
 		if task=="shin" and not (tail_stroke("in") and send_home(carrier)):return false
