@@ -33,6 +33,9 @@ const LAMP_COLOURS = {"green":Color("3dff7a"),"amber":Color("ffb020"),"off":Colo
 const DECK_HALF = .75
 ## Lowest deck top: resting on the hangar floor.
 const DECK_REST = .035
+## A flown load stops this far over the floor, clear of the sweep's own margin, so
+## the floor's one refusal is ours for every load.
+const FLOOR_GAP = .005
 ## Where the console stands the player, out from the hook and along the deck:
 ## back from the load and across from the controls, which then hide nothing
 ## under the hook; else clear of whatever lies there, then on top of it.
@@ -72,6 +75,8 @@ var glide_to = Transform3D.IDENTITY
 ## Set while the rider has a crane up/down motion, so held keys drive it; stage
 ## motions are never touched.
 var held_motion = ""
+## The route point the landing glide ends on.
+var capture_index := 0
 var root: Node3D
 var platform: Node3D
 var body: AnimatableBody3D
@@ -314,7 +319,22 @@ func target_load() -> Variant:
 		var seat: Variant = guide.ride_target()
 		if seat != null:return seat
 	if seating():return crane.route.back()
-	return crane.route[crane.route.size()-3]
+	return landing()
+
+## The route point the rider flies the load to: over its receiver, from where the
+## crane's own final approach has only to set it down. That is two points before
+## the seat, or the last one when the route has no corner over the receiver (the
+## arm rig's four points: two before the seat is still over the pickup). A load
+## its receiver takes in from the side or below (the arms) starts out in front.
+const OVER_RECEIVER := 1.0
+func landing_index() -> int:
+	var route: Array[Transform3D] = crane.route
+	var before := route.size()-3;var seat: Vector3 = route.back().origin;var last: Vector3 = route[before+1].origin
+	if _flat(route[before].origin,seat) <= OVER_RECEIVER:return before
+	return before+1 if _flat(last,seat) <= OVER_RECEIVER and last.y > seat.y else before
+func landing() -> Transform3D:return crane.route[landing_index()]
+
+static func _flat(a: Vector3, b: Vector3) -> float:return Vector2(a.x-b.x,a.z-b.z).length()
 
 ## The landing snap and the held-C final approach to the seat.
 func seating() -> bool:
@@ -646,7 +666,7 @@ func _in_the_way(hit: Dictionary, place: String) -> String:
 	return "Clear the space at the %s."%place if named.is_empty() else "Move the %s away from the %s."%[Names.inline(named),place]
 
 func halt() -> void:
-	velocity = Vector3.ZERO
+	velocity = Vector3.ZERO;_refused = {};_over_judged = {}
 	if not held_motion.is_empty():crane.moving = false
 	var guide = crane._guide()
 	if guide != null and guide.has_method("ride_drives") and guide.ride_drives():guide.ride_drive(false)
@@ -686,23 +706,46 @@ func drive(input: Vector3, delta: float) -> void:
 	velocity.x = move_toward(velocity.x,target.x,rate_h*dt);velocity.z = move_toward(velocity.z,target.z,rate_h*dt)
 	velocity.y = move_toward(velocity.y,target.y,rate_v*dt)
 	if input.y < 0 and _try_capture():return
-	if velocity.is_zero_approx():return
+	if velocity.is_zero_approx():_refused = {};return
 	var step: Vector3 = velocity*dt
 	var from: Transform3D = crane._beam_pose()
 	var floor_y := DECK_REST-_deck_offset().y
 	if from.origin.y+step.y < floor_y:step.y = floor_y-from.origin.y;velocity.y = 0
 	var ceiling: float = _ceiling()
 	if from.origin.y+step.y > ceiling:step.y = ceiling-from.origin.y;velocity.y = 0
-	var error := _move(step)
+	var landed := _floor_error(step)
+	if not landed.is_empty():
+		step.y = minf(0,FLOOR_GAP-_load_low());velocity.y = 0
+		if step.y > -.0001:step.y = 0
+	# Judged by the way the keys push: the velocity's first tick points at 45 degrees.
+	var way := Vector3(input.x,0,input.z) if input.x != 0 or input.z != 0 else Vector3(step.x,0,step.z)
+	var error := _move(step,way.normalized())
 	if not error.is_empty():
-		blocked_reason = error;velocity = Vector3.ZERO
+		blocked_reason = error;velocity = Vector3(0,velocity.y,0)
+		# Held Space still rises at what stops the way across.
+		if step.y <= 0 or way.is_zero_approx() or not _move(Vector3.UP*step.y,Vector3.ZERO).is_empty():velocity.y = 0
+	elif not landed.is_empty():blocked_reason = landed
+	_hold_reason(input)
+
+## A stopped hook creeps on up to what stops it, in steps that are clear, and a
+## swaying view turns the push a little: the reason stays up while the same push
+## has not carried the hook on.
+const SAME_PUSH := .9
+const CARRIED_ON := .1
+var _refused := {}
+func _hold_reason(input: Vector3) -> void:
+	var push := input.normalized();var at: Vector3 = crane._beam_pose().origin
+	if not blocked_reason.is_empty():_refused = {"reason":blocked_reason,"push":push,"at":at}
+	elif not _refused.is_empty() and push.dot(_refused.push) >= SAME_PUSH and (at-_refused.at).dot(push) < CARRIED_ON:blocked_reason = _refused.reason
+	else:_refused = {}
 
 ## The highest the hook goes.
 func _ceiling() -> float:return float(crane.config.spec.get("overhead_y",23))-1.2
 
-func _move(step: Vector3) -> String:
+## `way`: where the push goes across, for the reason; the step's own by default.
+func _move(step: Vector3, way: Vector3 = Vector3(step.x,0,step.z).normalized()) -> String:
 	var error := _blocked(step)
-	if not error.is_empty():return _over(error,step)
+	if not error.is_empty():return _over(error,way)
 	if crane._crane_owned():load_frame = load_frame.translated(step)
 	else:hook = crane._beam_pose().origin+step
 	crane._refresh()
@@ -712,7 +755,8 @@ func _move(step: Vector3) -> String:
 func _blocked(step: Vector3) -> String:
 	var from: Transform3D = crane._beam_pose()
 	var to := from.translated(step)
-	var error := ""
+	var error := _floor_error(step)
+	if not error.is_empty():return error
 	if crane._crane_owned():
 		var next := load_frame.translated(step)
 		error = crane._sweep(load_frame,next)
@@ -720,33 +764,63 @@ func _blocked(step: Vector3) -> String:
 	else:error = _upper_error(to,false)
 	return _platform_sweep(from,to) if error.is_empty() else error
 
+## The arm rig stands with its feet on the floor, so its sweep drops the floor for
+## a step that ends at it: only this holds a load up there away from its receiver.
+func _floor_error(step: Vector3) -> String:
+	if step.y >= 0 or not crane._crane_owned() or _load_low()+step.y >= FLOOR_GAP-.0002:return ""
+	return "Raise the %s off the floor." % Names.inline(crane._load_title(crane.task))
+
+## The lowest solid of the carried load, with what its rig carries, in the world;
+## INF for a load without solids. Measured once per shape of the load and turn.
+var _low := {"key":[],"y":INF}
+func _load_low() -> float:
+	var solids: Array[Dictionary] = crane.load_geometry().shapes.duplicate()
+	var adapter = crane._adapter()
+	if adapter != null:solids.append_array(adapter.transport_shapes())
+	var key := [crane.uid,crane.load_body.get_meta("collision_revision",-1),solids.size(),load_frame.basis]
+	if _low.key != key:_low = {"key":key,"y":_lowest(solids,Transform3D(load_frame.basis,Vector3.ZERO))}
+	return load_frame.origin.y+_low.y
+
+static func _lowest(solids: Array[Dictionary], frame: Transform3D) -> float:
+	var low := INF
+	for entry in solids:
+		var bounds = Sweep.local_bounds(entry.shape)
+		if bounds != null:low = minf(low,(frame*entry.transform*(bounds as AABB)).position.y)
+	return low
+
 ## Stopped on its way across by something the crane can fly over: say so. Judged
 ## once per obstacle, one short sweep a tick (OVER_SLICE): with a long load a tall
 ## rise costs several frames in one go. The plain refusal shows until it is known.
 const OVER_SLICE := .25
 ## They stand to the roof or close the hall in: no height takes the crane over them.
 const NEVER_OVER := ["crane column","crane","wall","ceiling","roof","door","floor"]
-## {"place", obstacle id: the sweeps left as [from, step] offsets, or whether it clears}
+## A verdict holds this far round the push it was judged at, and this far from its
+## place across, down, or (when there was no way over) up.
+const SAME_WAY := .94
+const SAME_PLACE := .5
+## Obstacle name: {"task", "way", "at", "sweeps": those left as [from, step] offsets, "over"}
 var _over_judged := {}
-func _over(error: String, step: Vector3) -> String:
+func _over(error: String, way: Vector3) -> String:
 	var hit: Dictionary = crane.motion_obstruction
-	var across := Vector3(step.x,0,step.z)
 	var named := str(hit.get("scenery",""))
-	if hit.get("error","") != error or named.is_empty() or named in NEVER_OVER or across.is_zero_approx():return error
-	var way := across.normalized()
-	var place := [crane.task,crane._beam_pose().origin.snappedf(.5),way.snappedf(.5)]
-	if _over_judged.get("place") != place:_over_judged = {"place":place}
-	var id: int = hit.collider.get_instance_id()
-	if not _over_judged.has(id):_over_judged[id] = _over_sweeps(hit.collider,way)
-	if _over_judged[id] is Array:
-		var next: Array = _over_judged[id].pop_front()
+	if hit.get("error","") != error or named.is_empty() or named in NEVER_OVER or way.is_zero_approx():return error
+	var at: Vector3 = crane._beam_pose().origin
+	var known: Dictionary = _over_judged.get(named,{})
+	if known.is_empty() or known.task != crane.task or way.dot(known.way) < SAME_WAY or _flat(at,known.at) > SAME_PLACE or known.at.y-at.y > SAME_PLACE or not known.over and at.y-known.at.y > SAME_PLACE:
+		var sweeps = _over_sweeps(hit.collider,way)
+		# The last verdict stays up until the new one is known.
+		known = {"task":crane.task,"way":way,"at":at,"sweeps":sweeps if sweeps is Array else [],"over":known.get("over",false) and sweeps is Array}
+		_over_judged[named] = known
+	if not known.sweeps.is_empty():
+		var next: Array = known.sweeps.pop_front()
 		var kept := [load_frame,hook]
 		load_frame = load_frame.translated(next[0]);hook += next[0]
 		var clear := _blocked(next[1]).is_empty()
 		load_frame = kept[0];hook = kept[1]
 		crane.motion_obstruction = hit
-		if not clear or _over_judged[id].is_empty():_over_judged[id] = clear
-	return "Raise the crane over the %s." % named if _over_judged[id] is bool and _over_judged[id] else error
+		if not clear:known.sweeps.clear()
+		if known.sweeps.is_empty():known.over = clear
+	return "Raise the crane over the %s." % named if known.over else error
 
 ## What has to be clear to pass over `obstacle`: the metre on from the height that
 ## clears it, which most often fails, then the rise to there. False when it is too tall.
@@ -759,10 +833,7 @@ func _over_sweeps(obstacle: Node3D, way: Vector3) -> Variant:
 		if bounds != null:top = maxf(top,(entry.transform*(bounds as AABB)).end.y)
 	var beam: Transform3D = crane._beam_pose()
 	var low: float = minf(bounds_at(beam).position.y,beam.origin.y+crane.rig_bar.position.y-crane.rig_size.y/2)
-	if crane._crane_owned():
-		for entry in crane.load_geometry().shapes:
-			var bounds = Sweep.local_bounds(entry.shape)
-			if bounds != null:low = minf(low,(load_frame*entry.transform*(bounds as AABB)).position.y)
+	if crane._crane_owned():low = minf(low,_load_low())
 	var rise := top-low+.1
 	if rise <= 0 or beam.origin.y+rise > _ceiling():return false
 	var sweeps: Array = []
@@ -838,11 +909,14 @@ func _try_capture() -> bool:
 	var r := route()
 	if r.is_empty():return false
 	if crane._crane_owned():
-		if not in_landing_zone():return false
+		# Held C flies the arm rig over from its lift by itself, too.
+		capture_index = landing_index()
+		if not _in_capture(capture_index):capture_index = crane.route.size()-3
+		if not _in_capture(capture_index):return false
 		var error: String = crane._receiver_error()
 		if error.is_empty():error = crane._placement_error()
 		if not error.is_empty():blocked_reason = error;velocity = Vector3.ZERO;return true
-		glide_from = load_frame;glide_to = crane.route[crane.route.size()-3]
+		glide_from = load_frame;glide_to = crane.route[capture_index]
 		weight = 0;phase = "approach";velocity = Vector3.ZERO
 		return true
 	if crane.attached_count()>0 or not crane._waiting(crane.task) or not in_pickup_zone():return false
@@ -871,10 +945,11 @@ func in_pickup_zone() -> bool:
 	var dy := at.y-goal.y
 	return Vector2(at.x-goal.x,at.z-goal.z).length() <= float(zone.radius) and dy >= -.05 and dy <= float(zone.height)
 
-func in_landing_zone() -> bool:
+func in_landing_zone() -> bool:return _in_capture(landing_index())
+func _in_capture(index: int) -> bool:
 	var zone: Dictionary = route().get("landing_capture",{})
 	if zone.is_empty() or not crane._crane_owned():return false
-	var at: Vector3 = load_frame.origin;var goal: Vector3 = crane.route[crane.route.size()-3].origin
+	var at: Vector3 = load_frame.origin;var goal: Vector3 = crane.route[index].origin
 	var dy := at.y-goal.y
 	return Vector2(at.x-goal.x,at.z-goal.z).length() <= float(zone.radius) and absf(dy) <= float(zone.height)
 
@@ -922,7 +997,12 @@ func _begin_landing() -> void:
 	if not error.is_empty():
 		# Stay in free flight at the approach point and say why.
 		phase = "fly";crane.station = "source";blocked_reason = error;return
+	crane.progress = _down_progress(capture_index);crane._refresh()
 	held_motion = "down"
+
+## How far through the crane's own way down (crane_route `path`) a route point is.
+func _down_progress(index: int) -> float:
+	return (index-(crane.route.size()-3))/2.0*(.9 if crane.config.spec.get("receiver_contact",false) else 1.0)
 
 ## The crane's route motions (lift off the source, the final approach, leaving
 ## an emptied receiver) are driven by held Space/C from the platform.
