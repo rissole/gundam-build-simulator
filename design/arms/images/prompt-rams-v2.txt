@@ -1,0 +1,31 @@
+Make THREE separate pictures, one image generation each, and nothing else. Check each against its guide; if a big piece has moved, grown or changed place, run that one once more.
+
+In every picture the FIRST image is the guide: plain blocks that fix the page, the camera, and the size, place and count of every piece. Repaint it as finished
+industrial-design concept art without moving any outline. arm-rams-v1.jpg is the earlier sheet: take ONLY its paint, metal, bolts, edges and light from it, never its shapes: its
+arms were drawn too high and too wide, and a pauldron had swallowed the tower behind it. White background, no text beyond what the guide has, no frames, no people.
+The robot's backpack is left off on purpose in these pictures. Don't add one, or anything behind the shoulder.
+
+Materials: thick satin warm off-white #D2C8BC plate; gunmetal #4C4C4B frame and joints; bare steel only on sliding rods and pins; safety ochre #D4861D only where the blocks are ochre; one tiny plain red
+#C2332A bar on the forearm. Crisp flat facets with wide chamfers, never rounded or bulging plates. Hex bolts in recessed wells in small groups at corners. Light edge wear. No
+extra rams, pipes, cables, vents or fins.
+
+PICTURE 1, hero-rams.jpg, 1024×1536 portrait. Inputs: guide-hero-rams.jpg; arm-rams-v1.jpg; three-quarter-v3.jpg; style-sheet-v3.jpg.
+The robot's left arm from low in front, beside its chest and head. The robot is the approved one in three-quarter-v3.jpg. The pauldron's top is level with the robot's MOUTH, never above its eyes; to the right of the
+crest and above the pauldron there is only empty white paper. Dramatic: strong form shadows, rim light on the pauldron and forearm.
+
+PICTURE 2, views-rams.jpg, 1536×1024 landscape. Inputs: guide-views-rams.jpg; arm-rams-v1.jpg; style-sheet-v3.jpg.
+The same left arm alone, three flat orthographic drawings, no perspective: FRONT, SIDE (from outside) and BACK. Stay exactly on the guide's outlines: they get cut out and joined to the robot by
+measurement. Even light, no cast shadow on the paper. The elbow's axles run sideways, so its round caps are seen face-on ONLY in SIDE; in FRONT and BACK the elbow is two stacked drums seen from their long side.
+
+PICTURE 3, close-rams.jpg, 1536×1024 landscape, two halves with one thin line between. Inputs: guide-close-rams.jpg; arm-rams-v1.jpg; style-sheet-v3.jpg.
+Left half: the left elbow from behind and outside. Right half: the opened left hand from in front and outside. Paint them like ELBOW and HAND in arm-rams-v1.jpg, on the guide's shapes.
+
+ARM B, OPEN RAMS, in all three pictures. Every ram does a job; count them:
+- Shoulder: the pauldron is a thin-legged roof: one off-white roof and outer wall on two short off-white legs, front and rear, each with an ochre foot. It is bolted to the arm, so NO ram ever touches the roof. Deep in the open space
+  under it sit a diagonal gunmetal brace, a slim bare arm bone, and three SHORT slim dark rams round that bone. They hang from one thin curved dark bar on the CHEST's side, hooked round the bone, and push on
+  three small lugs on the bone itself, just ABOVE the round dark seam where the upper arm turns. None goes past the seam. Mostly in shadow.
+- Elbow: two big fat rams, side by side, only on the BACK of the upper arm, starting BELOW that seam. The arm hangs straight, so they are shut: long bodies, a short piece of steel rod. They push on two forked ears behind the elbow. Two stacked bearings with ochre rings on each side; behind each pair of rings two
+  equal gears with a few big teeth, meshing with each other.
+- Wrist: exactly TWO rams: one on the outer side, one behind. None in front, none on the thumb side. The outer one is seen through a tall dark window in the forearm's outer face, comes out through the turning
+  ring, and ends in a forked ear on the hand; it is ONE ram, from window to ear.
+- Hand: bare gunmetal, steel pins at the knuckles, a small off-white plate high on its back, one on each first finger segment, and four short stout push rods half sunk in the back of the hand, one to each finger.
