@@ -191,6 +191,7 @@ ROUTINE = (
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
     # Split from the coil suites.
     'rack_last_coil_input_test',  # The last untouched coil at the rack: built by hand, undone and swapped, parts taken off the floor and the trolley, refused by name.
+    'coil_bench_room_input_test',  # Room on the benches: what to move glows, then where it goes; never a stand in the locked room.
     'coil_cap_input_test',  # The earth cap built and locked by drag; its locks and a supplied lead's saved and reloaded.
     'coil_winding_save_input_test',  # The inner layer part wound, saved and reloaded by real input, then stopped at twelve.
     'coil_terminals_input_test',  # The first coil's two terminals pushed in and screwed down by real input.
@@ -251,6 +252,7 @@ STAGED = {
     'coil_second_input_test': 'core_coils',
     'coil_winder_finish_input_test': 'core_coils',
     'coil_leads_input_test': 'core_coils',
+    'coil_bench_room_input_test': 'core_coils',
     'coil_cap_input_test': 'core_coils',
     'coil_winding_save_input_test': 'core_coils',
     'coil_terminals_input_test': 'core_coils',

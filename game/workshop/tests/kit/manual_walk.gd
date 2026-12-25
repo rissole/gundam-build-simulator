@@ -5,6 +5,7 @@ extends "res://tests/kit/cue_walk.gd"
 ## stage it never stood at, and one its own work does not finish, is a fault.
 ## `from` and `to` limit the looks, not the work, so a long stage can be split.
 const Stages=preload("res://scripts/build_stages.gd")
+const Rack=preload("res://scripts/waiting_rack.gd")
 ## Stages whose chapters are not named like them.
 const CHAPTERS := {"foot":["left_foot_frame"],"actuator":["left_foot_core"],"foot_drives":["left_foot_drives"],"foot_sole":["left_foot_sole"],
 	"pelvis":["pelvis_delivery"],"head_sensors":["head_sensors","face"]}
@@ -148,6 +149,8 @@ func _leads_away(at: Dictionary, machine: String, command: String) -> void:
 ## and pieces go in one at a time.
 func _by_hand(at: Dictionary) -> String:
 	var owner: String=str(at.step.owner)
+	var error:=_make_room(at)
+	if not error.is_empty():return error
 	if str(game.model.assemblies[owner].location)=="loose":
 		probe("opens")
 		var station:=_lit_station(owner)
@@ -163,9 +166,29 @@ func _by_hand(at: Dictionary) -> String:
 	work_page(owner,int(at.step.page),open)
 	return "" if open.any(func(sid):return not _open(owner,sid)) else "nothing fits"+_why(owner,open)
 
-## Where the held build's cue sends it.
+## A lit build that is not the step's own stands in its way: it is taken where its cue
+## then goes, the waiting rack's ghost or another stand.
+func _make_room(at: Dictionary) -> String:
+	var owner: String=str(at.step.owner)
+	for turn in 4:
+		var lit: Array=place.pickup_sources()
+		if lit.is_empty():lit=place.placements()
+		var wanted: Array=place.objective_slots(at.step).map(func(sid):return game.model.slot_definition(owner,sid).get("assembly",""))
+		lit=lit.filter(func(found):return found.has("pickup") and found.pickup!=owner and game.model.assemblies[found.pickup].definition not in wanted)
+		if lit.is_empty():return ""
+		var other: String=lit[0].pickup
+		probe("opens")
+		var station:=_lit_station(other)
+		if station.is_empty() and not Rack.has(other):return "the %s is lit to be moved, and no place for it"%other
+		var error: String=Rack.put(game,other) if station.is_empty() else game.automation.suspend_at_station(other,station)
+		if not error.is_empty():return error
+		sync()
+	return "builds keep being lit to be moved"
+
+## Where the held build's cue sends it, seen from where it is picked up.
 func _lit_station(build: String) -> String:
-	var station:=""
+	var station:="";var eyes: Transform3D=game.camera.global_transform
+	_eye(game.bodies[build].global_position+Vector3(0,.3,1.3),game.bodies[build].global_position)
 	var was: String=game.model.assemblies[build].location
 	if not game.model.move_assembly(build,"held").is_empty():return ""
 	var body: Node3D=game.bodies[build];var parent:=body.get_parent();var pose:=body.global_transform
@@ -173,6 +196,7 @@ func _lit_station(build: String) -> String:
 	for goal in place.placements():
 		if goal.has("station") and station.is_empty():station=str(goal.station)
 	body.held=false;body.reparent(parent);body.global_transform=pose
+	game.camera.global_transform=eyes
 	game.model.move_assembly(build,was);sync()
 	return station
 

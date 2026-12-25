@@ -120,6 +120,8 @@ func cue_entry(entry: Dictionary) -> Dictionary:return entry
 
 func physics(_delta: float) -> void:pass
 func placement_error(_owner: String, _slot: String) -> String:return ""
+## The build that keeps `build` from its next work here on `station`, to be moved first, or "".
+func in_the_way(_build: String, _station: String) -> String:return ""
 ## A slot gate's `reason` that names one of this machine's controls, or what
 ## that control waits for itself while it can't move.
 func gate_refusal(reason: String) -> String:return reason
