@@ -380,6 +380,8 @@ func _carry(kind: String) -> String:
 ## The places to take a `kind` from: its bin while stocked, and loose ones.
 func _part_sources(kind: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	var trolley = game.equipment.get_equipment("parts_trolley") if game.get("equipment") != null else null
+	if trolley != null and trolley.supplies(kind):return trolley.manual_sources(kind)
 	var bin = game.bins.get(kind)
 	if not _keep_stock or not _stocked.has(kind):_stocked[kind] = game.model.count_at(kind,"bin")>0
 	if bin is Node3D and bin.is_visible_in_tree() and _stocked[kind]:
@@ -581,6 +583,7 @@ func _previewed(placement: Dictionary) -> bool:
 	# Aiming at a source to take from it: its pickup outline takes over.
 	if placement.has("bin"):return target.get("type","")=="bin" and target.get("kind","")==placement.bin
 	if placement.has("loose"):return target.get("type","")=="loose" and target.get("uid","")==placement.loose
+	if placement.has("trolley"):return target.get("action","")=="take:"+placement.trolley
 	# Aiming at the build to pick it up: its pickup outline takes over.
 	if placement.has("pickup"):return target.get("type","")=="assembly" and target.get("build","")==placement.build
 	if not is_instance_valid(game.ghost) or not game.ghost.visible:return false
