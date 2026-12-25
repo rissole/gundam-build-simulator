@@ -670,10 +670,10 @@ func _leg_build(side: String) -> String:
 		error=_transfer(trip)
 		if not error.is_empty():return error
 		# On a leg rear up the crane lets the load go before its bolts, and only what is fitted
-		# there goes on; the rest once the leg is front up again.
+		# there goes on, never before; the rest once the leg is front up again.
 		var rear_up: bool=crane.tasks[trip].get("leg_pose","")=="rear_up"
 		if rear_up:supply_rig(crane,false)
-		_fill(owner,hand_slots(owner).filter(func(sid):return not rear_up or game.model.slot_definition(owner,sid).get("fitting_only",false)))
+		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up))
 		error=_shut_latches(owner)
 		if error.is_empty() and rear_up:error=_knee_cylinders()
 		if not error.is_empty():return error

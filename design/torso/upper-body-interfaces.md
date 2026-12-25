@@ -102,26 +102,24 @@ At rest the pauldron stands 0.37 m from the chest deck and 0.22 m from each wing
 
 ## Backpack room
 
-For [BP1](../game/handoff/swarm/BP1.md). Green in the drawing. Anything inside these boxes clears the robot at full travel and the gantry
-as built. Both sides alike.
+What the [tall boosters](backpack/direction.md) fill, shut (user, 2026-12-25: "Backpack A, drop vents."). Both sides alike. The checks are in
+[booster_checks.py](backpack/booster_checks.py). **No rear vents:** this replaces the vent rows and
+the vent line above. The green boxes in the drawing are the older room: width 3.60, top Z18.00.
 
-| Part of the room | \|X\| | Y | Z | What stops it |
+| Part | \|X\| | Y | Z | What stops it |
 | --- | --- | --- | --- | --- |
-| Shoulder band | 0..3.60 | −3.50..−1.50 | 12.70..15.20 | Front: chest plates; the pauldrons swing back to Y−1.18. Side: the robot's 7.24 m width |
-| Towers | 0.95..3.60 | −3.50..−1.50 | 15.20..18.00 | Inside: the player hangs behind the head to bolt it. Top: the crest tips |
-| Body | 0..2.25 | −3.50..−1.50 | 11.30..12.70 | Side: a choice, to leave room for bent elbows and hands. Straight arms stay 0.34 clear of the whole room |
-| Bells | 0..2.25 | −3.50..−1.85 | 10.40..11.30 | Front and below: the hip armour when the waist leans 10° and turns 25° together (0.19 left); the gantry's hip arms, 0.50 below |
-| Forward lip | 1.30..1.80 | −1.50..−0.60 | 15.75..17.00 | Head, pauldron tops. Fitted after both |
+| Tops | 1.03..3.69 | −3.10..−1.10 | 14.28..18.57 | Head 0.63 away. Taller than the crest on purpose. The crane can lift a top only 0.41 over its seat, so no taller |
+| Engines and arms | 0.60..2.99 | −3.22..−1.51 | 11.10..14.75 | Chest plates 0.03 in front; loads stay under 6.0 wide and 3.1 tall |
+| Bells, Ø1.72 | 0.49..2.21 | −3.50..−1.77 | 10.41..12.20 | Hip armour, 0.12 left with the waist leaning 10° and turned 25°. Their cradles stay below on the hip arms, 0.07 clear as the boosters swing |
+| Middle | 0..1.10 | −3.09..−1.51 | 12.70..15.05 | You hang behind it. It closes the chest's open back up to \|X\| 1.02: plates on the frame, and above Z14.64 a neck plate that follows the chest's slope to Y−1.10, Z15.20 |
+| Core covers | 0..1.28 | −1.70..−1.54 | 11.28..12.68 | Core's door ends at Y−1.28; its room at Y−1.46 |
 
-- **Size:** the whole room is 7.2 m wide, 7.6 m high and 2.0 m deep. Today's backpack is 2.4 × 2.8 × 1.0.
-- **Rear limit:** 2.0 m behind the chest. Any deeper and no rope fits between it and the rear walkway.
-- **Best height:** stop solid masses at Z17.40, the helmet roof, so the crest stays the tallest thing. Fins may reach 18.00.
-- **Behind the head** (|X| under 0.95, above Z15.20): only a piece that goes on after the head.
-- **Core door:** the part in front of it (|X| 0.75, Z11.25..12.65) swings or lifts away on its own.
-  Anything above its hinge line can't swing with it: it would turn into the head.
-- **Vents:** between Z12.50 and 14.05, over |X| 1.30..1.70, stand 0.30 m off the chest or leave them bare.
-- **Holding on:** four pads on the backpack frame (row 4). Wide pieces hang from the middle, not from the armour.
-- **One crane load:** up to 3.1 m tall, or it can't pass over the neck. Taller pieces come in two, or travel beside the chest.
+- **Moving:** swung 48° apart they reach \|X\| 3.96 and Y−3.97, 0.23 from a pauldron and 0.24 from a straight arm anywhere in their travel.
+  Swivelled 14° the bells reach Y−4.34 and the noses Y−0.32, and nothing touches on the way.
+- **Depth:** 2.0 m behind the chest, shut. The rear rope line needs Y−3.50.
+- **Crane lines** can't go further back than the rear walkway's edge, Y−4.30.
+- **Holding on:** the four pads on the chest's backpack frame (row 4) carry everything. The armour carries nothing.
+- **Order:** the crane may not bring the arms or the head until the backpack is finished. Its loads cross the neck and the robot's left shoulder.
 
 ## What the workshop and gantry must allow
 

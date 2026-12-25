@@ -1,0 +1,560 @@
+group,order,part_no,name,sub_assembly,first_page,count,size_mm,material,colour,axes,left_right
+01,1,BP-203,Stub axle,thrust,t1,4,415x300x300,forged titanium,steel,Booster,
+01,2,BP-204,Axle key,thrust,t1,4,59x32x24,hardened steel,brass,Booster,
+01,3,BP-202,Side plate,thrust,t1,4,505x500x135,forged titanium,dark,Booster,
+01,4,BP-205,Thrust ring,thrust,t2,4,296x296x8,hardened steel,brass,Booster,
+01,5,BP-206,Axle nut,thrust,t2,4,296x296x41,steel,dark,Booster,
+01,6,BP-207,Lock plate,thrust,t2,4,51x36x25,steel,ochre,Booster,
+01,7,BP-215,Fuel plug body,thrust,t3,2,93x80x80,stainless steel,green,Booster,
+01,8,BP-217,Valve spring,thrust,t3,2,29x27x27,spring steel,yellow,Booster,
+01,9,BP-216,Fuel valve,thrust,t3,2,38x38x37,bronze,brass,Booster,
+01,10,BP-218,Seat ring,thrust,t3,2,51x51x6,steel,steel,Booster,
+01,11,BP-201,Joint flange,thrust,t4,2,1380x940x25,forged aluminium,frame,Booster,
+01,12,BP-222,Power plug,thrust,t4,2,90x75x60,steel and plastic,red,Booster,
+01,13,BP-210,Air way,thrust,t4,2,552x552x519,aluminium,cockpit,Booster,
+01,14,BP-208,Fore beam,thrust,t6,2,1256x505x138,forged aluminium,frame,Booster,
+01,15,BP-209,Aft beam,thrust,t6,2,1256x505x258,forged aluminium,frame,Booster,
+01,16,BP-219,Fuel pipe,thrust,t7,2,502x38x38,stainless steel,green,Booster,
+01,17,BP-223,Socket housing,thrust,t7,2,140x140x76,aluminium,frame,Booster,
+01,18,BP-225,Upper loom,thrust,t7,2,554x115x60,rubber and copper,red,Booster,
+01,19,BP-224,Rear socket,thrust,t7,2,118x116x116,steel and plastic,ochre,Booster,
+02,1,BP-212,Base plate,thrust,t8,2,1280x905x45,forged aluminium,frame,Booster,
+02,2,BP-220,Fuel elbow,thrust,t9,2,214x118x89,stainless steel,green,Booster,
+02,3,BP-214,Pump bracket,thrust,t9,6,215x210x70,titanium,frame,Booster,
+02,4,BP-226,Wire clip,thrust,t11,10,35x23x14,spring steel,yellow,Booster,
+02,5,BP-227,Lower loom,thrust,t11,2,792x787x497,rubber and copper,red,Booster,
+02,6,BP-221,Speed lead,thrust,t11,2,277x169x89,rubber and copper,glass,Booster,
+02,7,BP-228,Flange screw,thrust,t12,12,34x15x13,steel,yellow,Booster,
+02,8,BP-241,Clip nut,thrust,t12,2,32x31x19,spring steel,ochre,Booster,
+02,9,BP-229,Actuator lead,thrust,t12,2,369x150x83,rubber and copper,red,Booster,
+02,10,BP-230,Gas seal,thrust,t13,2,80x80x3,soft copper,copper,Booster,
+02,11,BP-231,Barrel half,thrust,t14,4,826x669x570,forged aluminium,dark,Booster,
+02,12,BP-232,Seam pin,thrust,t14,4,515x45x31,hardened steel,steel,Booster,
+02,13,BP-233,Socket block,thrust,t16,4,68x64x48,steel and plastic,ochre,Booster,
+02,14,BP-234,Igniter lead,thrust,t16,4,130x96x32,rubber and copper,red,Booster,
+02,15,BP-235,Sensor lead,thrust,t16,2,302x299x287,rubber and copper,glass,Booster,
+02,16,BP-236,Armour post,thrust,t17,8,57x57x26,steel,steel,Booster,
+02,17,BP-237,Armour arc,thrust,t17,8,519x518x30,steel,frame,Booster,
+02,18,BP-239,Window seal,thrust,t18,4,327x229x190,rubber,rubber,Booster,
+02,19,BP-238,Window cover,thrust,t18,4,333x229x196,titanium,ochre,Booster,
+02,20,BP-240,Quarter-turn stud,thrust,t18,16,28x18x16,steel,yellow,Booster,
+03,1,BP-151,Screw ring,chamber,c1,2,995x984x329,titanium,steel,Booster,
+03,2,BP-152,Catch pin,chamber,c1,2,58x45x28,hardened steel,yellow,Booster,
+03,3,BP-153,Catch spring,chamber,c1,2,34x33x27,spring steel,steel,Booster,
+03,4,BP-154,Catch cap,chamber,c1,2,53x40x36,steel,frame,Booster,
+03,5,BP-155,Pull knob,chamber,c1,2,20x20x16,steel,red,Booster,
+03,6,BP-156,Wedge ring,chamber,c2,2,1008x999x183,aluminium,cockpit,Booster,
+03,7,BP-157,Flare,chamber,c3,2,956x956x590,titanium,dark,Booster,
+03,8,BP-158,Throat ring,chamber,c3,2,331x331x2,copper,copper,Booster,
+03,9,BP-159,Lower fuel ring,chamber,c3,2,570x570x107,steel,frame,Booster,
+03,10,BP-160,Spoke,chamber,c4,16,124x51x32,steel,steel,Booster,
+03,11,BP-161,Armour ring,chamber,c4,2,1000x1000x30,steel,frame,Booster,
+03,12,BP-162,Cooling jacket,chamber,c5,2,620x620x265,titanium,frame,Booster,
+03,13,BP-163,Copper liner,chamber,c6,2,543x543x265,copper,copper,Booster,
+03,14,BP-164,Swirler outer ring,chamber,c7,2,590x590x25,steel,steel,Booster,
+03,15,BP-165,Swirler inner ring,chamber,c7,2,370x370x35,steel,steel,Booster,
+03,16,BP-166,Swirler vane,chamber,c7,24,87x43x19,bronze,brass,Booster,
+04,1,BP-167,Injector plate,chamber,c8,2,339x339x16,copper,copper,Booster,
+04,2,BP-168,Injector,chamber,c8,36,46x25x22,brass,brass,Booster,
+04,3,BP-169,Injector cover,chamber,c9,2,370x370x70,steel,cockpit,Booster,
+04,4,BP-170,Igniter,chamber,c9,4,115x28x24,steel and ceramic,ivory,Booster,
+04,5,BP-171,Air casing,chamber,c10,2,690x690x120,aluminium,ochre,Booster,
+04,6,BP-172,Clamp band half,chamber,c10,4,692x315x32,steel,steel,Booster,
+04,7,BP-173,Crossover pipe,chamber,c11,4,167x167x134,steel,steel,Booster,
+04,8,BP-174,Fuel elbow,chamber,c12,2,98x98x84,steel,green,Booster,
+04,9,BP-175,Hot-gas elbow,chamber,c12,2,154x145x145,steel,copper,Booster,
+04,10,BP-176,Igniter lead,chamber,c12,4,248x70x22,rubber and copper,red,Booster,
+04,11,BP-177,Mounting ring,chamber,c12,2,840x840x30,titanium,frame,Booster,
+04,12,BP-178,Guide vane,chamber,c12,12,50x46x39,steel,cockpit,Booster,
+04,13,BP-179,Hot-gas tap,chamber,c13,2,92x83x68,steel,copper,Booster,
+04,14,BP-182,Copper ring,chamber,c13,8,67x67x8,copper,copper,Booster,
+04,15,BP-183,Union nut,chamber,c13,8,83x72x24,steel,yellow,Booster,
+04,16,BP-180,Fuel pipe,chamber,c13,2,318x98x98,steel,green,Booster,
+04,17,BP-181,Hot-gas pipe,chamber,c13,2,220x149x110,steel,copper,Booster,
+04,18,BP-184,Pressure sensor,chamber,c13,2,98x74x40,steel,glass,Booster,
+04,19,BP-185,Valve body,chamber,c14,2,126x126x88,cast steel,green,Booster,
+04,20,BP-186,Staple,chamber,c14,2,130x130x5,spring steel,yellow,Booster,
+04,21,BP-187,Valve disc,chamber,c14,2,59x59x14,bronze,brass,Booster,
+04,22,BP-188,Valve spindle,chamber,c14,2,85x85x10,hardened steel,steel,Booster,
+04,23,BP-189,Valve actuator,chamber,c14,2,123x123x56,steel and copper,dark,Booster,
+05,1,BP-101,Turbine disc,pump,p1,2,210x210x27,nickel alloy steel,dark,Booster,
+05,2,BP-102,Turbine blade,pump,p1,40,46x21x18,nickel alloy steel,copper,Booster,
+05,3,BP-103,Blade ring,pump,p1,2,200x200x3,spring steel,steel,Booster,
+05,4,BP-104,Shaft,pump,p2,2,329x84x84,hardened steel,steel,Booster,
+05,5,BP-106,Exhaust ring,pump,p3,2,344x344x74,stainless steel,dark,Booster,
+05,6,BP-107,Heat shield,pump,p3,2,284x284x4,stainless sheet steel,brass,Booster,
+05,7,BP-105,Hot seal sleeve,pump,p3,2,47x47x16,stainless steel,steel,Booster,
+05,8,BP-108,Middle frame,pump,p3,2,681x590x171,cast titanium,frame,Booster,
+05,9,BP-109,Hot seal ring,pump,p4,2,60x60x20,carbon plastic,dark,Booster,
+05,10,BP-110,Inner spacer,pump,p4,2,38x38x30,brass,brass,Booster,
+05,11,BP-111,Outer spacer,pump,p4,2,61x61x24,aluminium,frame,Booster,
+05,12,BP-112,Wave spring,pump,p4,2,58x58x6,spring steel,yellow,Booster,
+05,13,BP-113,Speed sensor,pump,p4,2,59x44x37,steel and plastic,green,Booster,
+05,14,BP-114,Seal collar,pump,p5,2,56x56x30,hardened steel,steel,Booster,
+05,15,BP-115,Carbon ring,pump,p5,2,58x58x8,carbon plastic,rubber,Booster,
+05,16,BP-132,Seal spring,pump,p5,2,57x57x6,spring steel,yellow,Booster,
+05,17,BP-116,Seal cover,pump,p5,2,112x112x21,stainless steel,cockpit,Booster,
+05,18,BP-117,Impeller,pump,p6,4,190x190x34,titanium,steel,Booster,
+05,19,BP-118,Impeller spacer,pump,p6,2,44x44x28,bronze,brass,Booster,
+05,20,BP-119,Inducer key,pump,p6,2,22x5x4,steel,brass,Booster,
+05,21,BP-120,Inducer,pump,p6,2,83x83x44,titanium,steel,Booster,
+05,22,BP-121,Tab washer,pump,p6,2,34x33x9,soft steel,steel,Booster,
+05,23,BP-122,Locknut,pump,p6,2,32x28x14,steel,yellow,Booster,
+06,1,BP-123,Volute,pump,p8,2,418x413x113,cast aluminium,cockpit,Booster,
+06,2,BP-124,Return ring half,pump,p9,4,230x230x25,cast bronze,brass,Booster,
+06,3,BP-125,Upper housing,pump,p10,2,270x270x66,cast aluminium,cockpit,Booster,
+06,4,BP-126,Inlet elbow,pump,p11,2,276x160x108,cast aluminium,cockpit,Booster,
+06,5,BP-127,Nozzle ring,pump,p12,2,294x294x15,nickel alloy steel,brass,Booster,
+06,6,BP-128,Copper ring,pump,p12,2,293x293x2,soft copper,copper,Booster,
+06,7,BP-129,Hot scroll,pump,p13,2,413x400x98,nickel alloy steel,copper,Booster,
+06,8,BP-130,Outlet pipe,pump,p14,2,165x108x108,stainless steel,steel,Booster,
+06,9,BP-131,Pipe clamp half,pump,p14,4,98x98x18,stainless steel,frame,Booster,
+07,1,BP-251,Neck ring,bell,b1,2,910x910x380,forged titanium,steel,Bell,
+07,2,BP-252,Catch eye,bell,b1,8,35x35x34,hardened steel,brass,Bell,
+07,3,BP-253,Roller pin,bell,b1,8,55x28x28,hardened steel,steel,Bell,
+07,4,BP-254,Roller,bell,b1,8,36x36x20,bronze,copper,Bell,
+07,5,BP-255,Neck sleeve,bell,b1,2,836x836x414,"titanium sheet, copper-plated",copper,Bell,
+07,6,BP-256,Upper ring,bell,b2,2,1112x1112x107,cast titanium,frame,Bell,
+07,7,BP-257,Tube plate,bell,b2,2,1089x1089x18,titanium,cockpit,Bell,
+07,8,BP-258,Plate ring,bell,b2,2,1099x1099x4,spring steel,steel,Bell,
+07,9,BP-261,Upper tube seal,bell,b2,2,948x948x1,graphite sheet,rubber,Bell,
+07,10,BP-259,Wall panel,bell,b3,24,1261x411x393,titanium sheet,dark,Bell,
+07,11,BP-260,Seam strip,bell,b4,24,1080x345x26,spring steel,steel,Bell,
+07,12,BP-262,Tube bank,bell,b5,24,1149x397x356,titanium tube,frame,Bell,
+07,13,BP-263,Small hoop,bell,b6,4,1252x787x36,steel,steel,Bell,
+07,14,BP-264,Middle hoop,bell,b6,4,1392x882x48,steel,steel,Bell,
+07,15,BP-265,Large hoop,bell,b6,4,1300x1300x52,steel,steel,Bell,
+07,16,BP-266,Lower tube seal,bell,b7,2,1592x1592x2,graphite sheet,rubber,Bell,
+07,17,BP-267,Lower ring,bell,b7,2,1644x1644x98,"titanium, rolled and welded",frame,Bell,
+07,18,BP-268,Wedge,bell,b7,24,51x35x17,hardened steel,yellow,Bell,
+07,19,BP-269,Filler plug,bell,b8,4,26x25x22,brass,yellow,Bell,
+07,20,BP-270,Relief valve,bell,b8,2,60x25x22,brass,red,Bell,
+07,21,BP-271,Outer petal,bell,b9,12,1278x384x366,"titanium sheet, copper-plated",copper,Bell,
+07,22,BP-272,Inner petal,bell,b9,12,1278x461x461,"titanium sheet, copper-plated",copper,Bell,
+07,23,BP-273,Quarter-turn stud,bell,b9,24,32x26x22,steel,yellow,Bell,
+07,24,BP-274,Rib,bell,b10,24,434x91x10,titanium,ochre,Bell,
+07,25,BP-275,Lip segment,bell,b11,12,791x408x84,titanium,ochre,Bell,
+07,26,BP-276,Neck seal,bell,b12,2,874x874x25,carbon composite round a wire spring,rubber,Bell,
+08,1,BP-551,Rail,topframe,t1,16,827x60x50,steel,frame,Booster,both
+08,2,BP-552,Splice plate,topframe,t1,16,155x74x35,steel,dark,Booster,both
+08,3,BP-553,Rail foot,topframe,t2,16,130x115x100,cast steel,dark,Booster,both
+08,4,BP-554,Base plate,topframe,t3,2,1280x925x15,forged aluminium,frame,Booster,
+08,5,BP-555,Side tie,topframe,t3,8,690x60x25,forged aluminium,dark,Booster,both
+08,6,BP-556,Tank plug body,topframe,t4,2,80x80x74,stainless steel,dark,Booster,
+08,7,BP-557,Valve spring,topframe,t4,2,29x27x27,spring steel,yellow,Booster,
+08,8,BP-558,Tank plug valve,topframe,t4,2,47x38x38,bronze,brass,Booster,
+08,9,BP-559,Nose ring,topframe,t4,2,48x48x18,steel,steel,Booster,
+08,10,BP-562,Spacer,topframe,t5,12,45x40x40,steel,steel,Booster,
+08,11,BP-560,Joint flange,topframe,t5,2,1380x940x25,steel,frame,Booster,
+08,12,BP-561,Top power plug,topframe,t5,2,90x60x60,steel and plastic,red,Booster,
+08,13,BP-563,Fuel pipe,topframe,t5,2,80x74x37,stainless steel,green,Booster,
+08,14,BP-564,Lower lead,topframe,t5,2,533x157x55,copper and rubber,rubber,Booster,
+08,15,BP-565,Tank floor ring,topframe,t6,2,959x959x38,cast aluminium,ochre,Booster,
+08,16,BP-566,Tank inner wall,topframe,t6,2,893x893x356,spun aluminium,cockpit,Booster,
+08,17,BP-567,Baffle,topframe,t6,16,360x134x30,aluminium,steel,Booster,
+09,1,BP-568,Tank outer wall,topframe,t7,2,978x960x356,cast aluminium,cockpit,Booster,
+09,2,BP-569,Tank head ring,topframe,t7,2,960x960x14,cast aluminium,ochre,Booster,
+09,3,BP-570,Tank foot,topframe,t8,8,48x48x45,rubber on a steel tube,rubber,Booster,
+09,4,BP-571,Level sensor,topframe,t8,2,105x87x42,steel and plastic,green,Booster,
+09,5,BP-572,Sensor lead,topframe,t8,2,310x127x26,copper and rubber,rubber,Booster,
+09,6,BP-573,Filler cap,topframe,t8,2,80x80x48,aluminium,yellow,Booster,
+09,7,BP-574,Duct panel,topframe,t9,8,651x569x260,aluminium,steel,Booster,
+09,8,BP-575,Drive cleat,topframe,t9,8,537x135x135,spring steel,brass,Booster,
+09,9,BP-576,Fan seat ring,topframe,t9,2,1200x1080x58,steel,ochre,Booster,
+09,10,BP-577,Rim post,topframe,t10,16,187x36x36,steel,steel,Booster,both
+09,11,BP-578,Lower side bar,topframe,t10,4,508x30x30,forged aluminium,dark,Booster,both
+09,12,BP-579,Upper side bar,topframe,t10,4,668x30x30,forged aluminium,dark,Booster,both
+09,13,BP-582,Brace rod,topframe,t11,16,683x287x47,spring steel,steel,Booster,both
+09,14,BP-581,Brace ring,topframe,t11,4,124x124x26,steel,ochre,Booster,both
+09,15,BP-580,Bow,topframe,t12,8,1640x370x30,forged aluminium,dark,Booster,
+09,16,BP-583,Neck plate,topframe,t13,4,1295x282x25,forged aluminium,dark,Booster,both
+09,17,BP-584,Tenon,topframe,t13,8,295x80x80,forged steel,ochre,Booster,
+09,18,BP-585,Neck end skin,topframe,t14,4,1500x302x265,aluminium,dark,Booster,both
+09,19,BP-586,Neck side skin,topframe,t14,4,740x265x5,aluminium,dark,Booster,both
+09,20,BP-588,Upper lead,topframe,t15,2,1470x119x56,copper and rubber,rubber,Booster,
+09,21,BP-587,Intake sleeve,topframe,t15,2,1200x1060x660,aluminium,cockpit,Booster,
+10,1,BP-301,Strap half,band,d1,4,1038x729x48,"spring steel, two leaves",steel,Booster,
+10,2,BP-302,Shoe,band,d1,16,109x77x72,bronze-faced steel,dark,Booster,
+10,3,BP-306,Pull rod,band,d2,2,235x39x26,hardened steel,steel,Booster,
+10,4,BP-307,Spring cup,band,d2,2,89x78x67,steel,ochre,Booster,
+10,5,BP-308,Cup spring,band,d2,20,56x56x5,spring steel,yellow,Booster,
+10,6,BP-303,Handle cradle,band,d3,2,466x87x79,forged steel,frame,Booster,
+10,7,BP-304,Claw,band,d3,2,165x79x64,forged steel,frame,Booster,
+10,8,BP-305,Hinge pin,band,d3,6,76x25x25,hardened steel,steel,Booster,
+10,9,BP-309,Handle rail,band,d4,4,643x75x12,steel,dark,Booster,
+10,10,BP-310,Pivot screw,band,d4,4,24x24x24,hardened steel,yellow,Booster,
+10,11,BP-311,Grip,band,d4,4,112x60x48,rubber on steel,yellow,Booster,
+10,12,BP-312,Safety pin,band,d5,2,66x42x40,steel,red,Booster,
+10,13,BP-313,Keeper arm,band,d6,8,57x49x30,steel,frame,Booster,
+10,14,BP-314,Keeper spring,band,d6,8,55x27x27,spring steel,yellow,Booster,
+10,15,BP-315,Keeper pad,band,d6,8,135x68x29,steel,ochre,Booster,
+11,1,BP-321,Lower bottom plate,spine,first,1,4680x190x15,steel,frame,Robot,
+11,2,BP-322,Lower front plate,spine,first,1,4680x290x20,steel,frame,Robot,
+11,3,BP-323,Lower diaphragm,spine,first,6,260x178x44,cast steel,dark,Robot,both
+11,4,BP-324-R,Lower eye,spine,shut,1,455x300x210,cast steel,dark,Robot,right
+11,5,BP-324-L,Lower eye,spine,shut,1,455x300x210,cast steel,dark,Robot,left
+11,6,BP-326,Lower rear plate,spine,shut,1,4680x290x12,steel,frame,Robot,
+11,7,BP-327,Lower top plate,spine,shut,1,4280x190x15,steel,frame,Robot,
+11,8,BP-328,Floor plate,spine,webs,1,872x383x12,steel,frame,Robot,
+11,9,BP-329-R,Web,spine,webs,1,2140x800x20,steel,frame,Robot,right
+11,10,BP-329-L,Web,spine,webs,1,2140x800x20,steel,frame,Robot,left
+11,11,BP-330,Cleat,spine,webs,4,140x90x80,steel,dark,Robot,both
+11,12,BP-331,Power tube,spine,tubes,2,575x211x190,steel,steel,Robot,both
+11,13,BP-332,Shaft seat,spine,tubes,2,136x136x44,steel,steel,Robot,both
+11,14,BP-336-R,Spring shelf,spine,ribs,1,520x358x20,steel,frame,Robot,right
+11,15,BP-336-L,Spring shelf,spine,ribs,1,520x358x20,steel,frame,Robot,left
+11,16,BP-337,Rod cup,spine,ribs,2,90x90x60,steel,yellow,Robot,both
+11,17,BP-338,Rib,spine,ribs,4,360x358x15,steel,dark,Robot,both
+11,18,BP-335-R,Corner plate,spine,front,1,1020x193x190,steel,frame,Robot,right
+11,19,BP-335-L,Corner plate,spine,front,1,1020x193x190,steel,frame,Robot,left
+11,20,BP-333,Spine front plate,spine,front,1,1045x860x15,steel,frame,Robot,
+11,21,BP-334,Wheel shaft seat,spine,front,1,156x156x28,steel,steel,Robot,
+11,22,BP-339-R,Side plate,spine,sides,1,1700x527x15,steel,frame,Robot,right
+11,23,BP-339-L,Side plate,spine,sides,1,1700x527x15,steel,frame,Robot,left
+11,24,BP-340-R,Rear corner plate,spine,sides,1,1700x156x90,steel,frame,Robot,right
+11,25,BP-340-L,Rear corner plate,spine,sides,1,1700x156x90,steel,frame,Robot,left
+12,1,BP-341,Upper rear plate,spine,upper,1,4680x371x12,steel,frame,Robot,
+12,2,BP-342,Middle flange,spine,upper,2,2100x190x12,steel,frame,Robot,
+12,3,BP-343,Outer flange,spine,upper,4,1038x190x148,steel,frame,Robot,both
+12,4,BP-346-R,Upper eye,spine,upper,1,455x252x210,cast steel,dark,Robot,right
+12,5,BP-346-L,Upper eye,spine,upper,1,455x252x210,cast steel,dark,Robot,left
+12,6,BP-345,Tie rod,spine,ties,4,190x12x12,steel,yellow,Robot,both
+12,7,BP-344,Upper diaphragm,spine,ties,4,158x150x40,steel,dark,Robot,both
+12,8,BP-347,Upper front plate,spine,ties,1,4680x371x20,steel,frame,Robot,
+12,9,BP-325,Hinge bush,spine,bushes,8,174x174x90,bronze,copper,Robot,both
+12,10,BP-348,Lower hook,spine,hooks,2,300x240x234,forged steel,steel,Robot,both
+12,11,BP-349,Upper hook,spine,hooks,2,600x240x234,forged steel,steel,Robot,both
+12,12,BP-350,Wedge,spine,hooks,4,165x30x20,steel,yellow,Robot,both
+12,13,BP-351,Hook gusset,spine,hooks,2,360x150x96,cast steel,dark,Robot,both
+12,14,BP-352-R,Back plate,spine,back,1,1027x420x35,steel,ivory,Robot,right
+12,15,BP-352-L,Back plate,spine,back,1,1027x420x35,steel,ivory,Robot,left
+12,16,BP-353,Shoulder screw,spine,back,4,44x23x23,steel,yellow,Robot,both
+12,17,BP-354,Corner filler,spine,back,2,380x120x35,steel,ivory,Robot,both
+12,18,BP-355-R,"Chin half, right",spine,chin,1,690x632x569,steel,dark,Robot,
+12,19,BP-355-L,"Chin half, left",spine,chin,1,690x632x569,steel,dark,Robot,
+12,20,BP-356,Top front plate,spine,chin,1,1106x560x205,steel,frame,Robot,
+12,21,BP-357,Roof,spine,chin,1,1132x613x72,steel,frame,Robot,
+12,22,BP-358,Service lid,spine,chin,1,820x430x12,aluminium,ivory,Robot,
+12,23,BP-359,Lid pivot,spine,chin,1,32x24x24,steel,yellow,Robot,
+12,24,BP-360,Quarter-turn stud,spine,chin,2,37x26x26,steel,yellow,Robot,
+12,25,BP-361,Rear cover,spine,cover,1,1748x916x17,aluminium,ivory,Robot,
+12,26,BP-362,Wheel plate,spine,cover,1,460x200x10,steel,dark,Robot,
+13,1,BP-380,Beam flange,arms,box,4,1400x86x16,steel,frame,Robot,both
+13,2,BP-381,Beam diaphragm,arms,box,4,287x57x30,steel,dark,Robot,both
+13,3,BP-379,Beam web,arms,box,4,1400x320x16,steel,dark,Robot,both
+13,4,BP-371-R,Shoulder block,arms,corners,1,800x330x240,"forged steel, 600 MPa grade",steel,Robot,right
+13,5,BP-371-L,Shoulder block,arms,corners,1,800x330x240,"forged steel, 600 MPa grade",steel,Robot,left
+13,6,BP-382-R,Inner corner,arms,corners,1,320x320x120,steel,steel,Robot,right
+13,7,BP-382-L,Inner corner,arms,corners,1,320x320x120,steel,steel,Robot,left
+13,8,BP-383-R,Outer cheek,arms,cheeks,1,870x470x40,steel,frame,Robot,right
+13,9,BP-383-L,Outer cheek,arms,cheeks,1,870x470x40,steel,frame,Robot,left
+13,10,BP-384-R,Inner cheek,arms,cheeks,1,1030x360x40,steel,frame,Robot,right
+13,11,BP-384-L,Inner cheek,arms,cheeks,1,1030x360x40,steel,frame,Robot,left
+13,12,BP-375-R,Hinge block,arms,hinge,1,560x275x250,steel,steel,Robot,right
+13,13,BP-375-L,Hinge block,arms,hinge,1,560x275x250,steel,steel,Robot,left
+13,14,BP-376,Sleeve bush,arms,hinge,4,180x180x150,bronze,copper,Robot,both
+13,15,BP-385,Engine cup,arms,cups,4,400x320x100,steel,steel,Robot,both
+14,1,BP-372,Upright plate,arms,upright,4,660x250x16,steel,dark,Robot,both
+14,2,BP-394-R,Hook arm,arms,hook,1,495x125x60,steel,frame,Robot,right
+14,3,BP-394-L,Hook arm,arms,hook,1,495x125x60,steel,frame,Robot,left
+14,4,BP-395-R,Beam hook,arms,hook,1,470x290x155,steel,steel,Robot,right
+14,5,BP-395-L,Beam hook,arms,hook,1,470x290x155,steel,steel,Robot,left
+14,6,BP-396,Hook seat,arms,hook,2,369x96x14,hardened steel,yellow,Robot,both
+14,7,BP-387,Engine cap,arms,caps,4,400x210x100,steel,steel,Robot,both
+14,8,BP-388,Swing bolt,arms,caps,4,247x38x23,steel,yellow,Robot,both
+14,9,BP-386,Bearing shell,arms,caps,8,310x154x95,steel with a bronze face,copper,Robot,both
+14,10,BP-377,Thrust ring,arms,hang,2,216x216x40,bronze,copper,Robot,both
+14,11,BP-397,Shut stop,arms,hang,2,46x40x40,rubber on a steel stud,rubber,Robot,both
+14,12,BP-398-R,Open stop,arms,hang,1,400x115x45,hardened steel,ochre,Robot,right
+14,13,BP-398-L,Open stop,arms,hang,1,400x115x45,hardened steel,ochre,Robot,left
+14,14,BP-400,Hinge post,arms,post,2,1420x160x160,steel,steel,Robot,both
+14,15,BP-401,Post cap,arms,post,2,200x177x43,steel,frame,Robot,both
+15,1,BP-411,Back plate,swivel,plate,2,980x980x14,steel,dark,Booster,
+15,2,BP-415,Hub ring,swivel,plate,2,370x370x20,bronze,copper,Booster,
+15,3,BP-419,Stop block,swivel,plate,4,54x52x30,steel,steel,Booster,both
+15,4,BP-414,Worm,swivel,worm,2,264x64x64,hardened steel,steel,Booster,
+15,5,BP-413,Worm bush,swivel,worm,4,30x30x28,bronze,copper,Booster,both
+15,6,BP-412-R,Worm block,swivel,worm,2,75x62x61,steel,frame,Booster,right
+15,7,BP-412-L,Worm block,swivel,worm,2,75x62x61,steel,frame,Booster,left
+15,8,BP-416,Hub,swivel,hub,2,370x370x86,hardened steel,steel,Booster,
+15,9,BP-418,Toothed sector,swivel,hub,2,614x372x36,hardened steel,ochre,Booster,
+15,10,BP-429,Keeper plate,swivel,hub,2,239x239x16,steel,steel,Booster,
+15,11,BP-417,Face ring,swivel,hub,2,370x370x6,bronze,copper,Booster,
+15,12,BP-420,Bevel wheel,swivel,wheel,2,54x54x14,steel,ochre,Booster,
+15,13,BP-423,Motor clamp,swivel,motor,4,85x40x33,steel,frame,Booster,
+15,14,BP-425,Pinion,swivel,motor,2,25x22x22,steel,ochre,Booster,
+15,15,BP-422,Drive motor,swivel,motor,2,125x58x58,steel,green,Booster,
+15,16,BP-436,Lead clip,swivel,motor,4,45x22x21,plastic,ochre,Booster,
+15,17,BP-432,Motor lead,swivel,motor,2,832x643x52,"copper wire in rubber, three plugs",rubber,Booster,
+15,18,BP-426,Rim ring,swivel,cover,2,980x980x46,steel,dark,Booster,
+15,19,BP-427,Pillar,swivel,cover,12,71x26x26,steel,steel,Booster,
+15,20,BP-428,Round cover,swivel,cover,2,1000x1000x38,aluminium,frame,Booster,
+15,21,BP-431,Angle sensor,swivel,boss,2,86x70x52,steel,green,Booster,
+15,22,BP-433,Sensor lead,swivel,boss,2,187x70x16,"copper wire in rubber, two plugs",rubber,Booster,
+15,23,BP-434,Boss spring,swivel,boss,2,499x499x3,spring steel,yellow,Booster,
+15,24,BP-435,Ochre boss,swivel,boss,2,520x520x47,aluminium,ochre,Booster,
+16,1,BP-443,Nose bush,gears,case,1,70x70x26,bronze,brass,Robot,
+16,2,BP-444,Gear case,gears,case,1,420x356x250,steel,green,Robot,
+16,3,BP-441,Worm wheel hub,gears,wheel,1,108x108x78,steel,steel,Robot,
+16,4,BP-442,Worm wheel rim,gears,wheel,1,124x124x68,bronze,brass,Robot,
+16,5,BP-445,Middle shaft,gears,middle,1,1286x50x50,steel,steel,Robot,
+16,6,BP-446,Clamp ring,gears,middle,2,88x88x16,steel,dark,Robot,both
+16,7,BP-447,Shaft seal,gears,middle,2,72x72x8,rubber on a steel ring,rubber,Robot,both
+16,8,BP-448,Worm shaft,gears,worm,1,1215x62x62,steel,steel,Robot,
+16,9,BP-449,Worm,gears,worm,1,292x292x77,steel,steel,Robot,
+16,10,BP-450,Bearing bridge,gears,bridge,1,510x420x50,steel,green,Robot,
+16,11,BP-451,Bearing cap,gears,bridge,1,116x116x8,steel,dark,Robot,
+16,12,BP-462,Case gasket,gears,hood,1,390x165x2,rubber,rubber,Robot,
+16,13,BP-463,Case hood,gears,hood,1,420x250x175,steel,green,Robot,
+16,14,BP-464,Shaft felt,gears,hood,1,72x72x8,felt,cockpit,Robot,
+16,15,BP-465,Oil plug,gears,hood,1,37x28x24,steel,yellow,Robot,
+17,1,BP-453,Arm gear shoe,gears,ends,2,239x82x12,steel,dark,Robot,both
+17,2,BP-454,Arm gear quarter,gears,ends,2,152x81x46,steel,steel,Robot,both
+17,3,BP-452,End bracket,gears,ends,2,463x160x80,steel,green,Robot,both
+17,4,BP-458-R,Coupling half,gears,couple,2,91x90x78,steel,dark,Robot,right
+17,5,BP-458-L,Coupling half,gears,couple,2,91x90x78,steel,dark,Robot,left
+17,6,BP-459,Coupling star,gears,couple,2,91x86x14,rubber,ochre,Robot,both
+17,7,BP-455,Side shaft,gears,side,2,1681x50x50,steel,steel,Robot,both
+17,8,BP-456,Pinion,gears,side,2,108x105x105,steel,steel,Robot,both
+17,9,BP-457,Bracket cap,gears,side,2,124x86x30,steel,green,Robot,both
+17,10,BP-460,Dial,gears,dial,1,265x108x6,aluminium,ivory,Robot,
+17,11,BP-461,Pointer,gears,dial,1,119x76x18,steel,ochre,Robot,
+17,12,BP-466,Wheel hub,gears,rim,1,100x100x52,steel,dark,Robot,
+17,13,BP-467,Spoke,gears,rim,4,294x60x28,steel,steel,Robot,
+17,14,BP-468,Rim quarter,gears,rim,4,322x322x36,steel,yellow,Robot,
+17,15,BP-469,Grip,gears,on,1,50x34x34,hard plastic,ochre,Robot,
+17,16,BP-470,Grip pin,gears,on,1,86x24x24,steel,yellow,Robot,
+18,1,BP-493,Front plate,beam,box,1,1560x448x8,steel,frame,Robot,
+18,2,BP-494,Diaphragm,beam,box,4,448x384x8,steel,dark,Robot,both
+18,3,BP-495-B,Bottom plate,beam,box,1,1560x400x6,steel,frame,Robot,
+18,4,BP-496,Rear plate,beam,works,1,1560x448x8,steel,frame,Robot,
+18,5,BP-502-R,Lift slide,beam,works,1,268x53x50,steel,steel,Robot,right
+18,6,BP-502-L,Lift slide,beam,works,1,268x53x50,steel,steel,Robot,left
+18,7,BP-504,Slide sleeve,beam,works,4,59x28x28,bronze,brass,Robot,both
+18,8,BP-503,Grab bar,beam,works,2,280x60x60,"steel, ochre rubber skin",ochre,Robot,both
+18,9,BP-501,Crank pin,beam,works,2,55x24x24,steel,yellow,Robot,both
+18,10,BP-500,Bell crank,beam,works,2,83x71x13,steel,steel,Robot,both
+18,11,BP-497-R,End tongue,beam,ends,1,390x320x270,steel,steel,Robot,right
+18,12,BP-497-L,End tongue,beam,ends,1,390x320x270,steel,steel,Robot,left
+18,13,BP-498,Tongue pad,beam,ends,4,120x76x15,bronze,brass,Robot,both
+18,14,BP-499,Catch,beam,ends,2,256x98x32,steel,yellow,Robot,both
+18,15,BP-495-T,Top plate,beam,lid,1,1560x400x6,steel,frame,Robot,
+18,16,BP-509-R,Neck,beam,necks,1,428x320x205,steel,green,Robot,right
+18,17,BP-509-L,Neck,beam,necks,1,428x320x205,steel,green,Robot,left
+19,1,BP-481,Guide foot,beam,springs,2,110x110x18,steel,dark,Robot,both
+19,2,BP-482,Guide stop tube,beam,springs,2,774x64x64,steel,steel,Robot,both
+19,3,BP-483,Guide buffer,beam,springs,2,66x66x66,rubber,rubber,Robot,both
+19,4,BP-484,Lift spring,beam,springs,2,814x97x97,spring steel,ochre,Robot,both
+19,5,BP-485-R,Carriage,beam,rods,1,275x180x150,steel,green,Robot,right
+19,6,BP-485-L,Carriage,beam,rods,1,275x180x150,steel,green,Robot,left
+19,7,BP-486,Carriage bush,beam,rods,4,50x50x50,bronze,brass,Robot,both
+19,8,BP-487,Guide rod,beam,rods,2,1722x40x40,steel,steel,Robot,both
+19,9,BP-488,Strut guide bracket,beam,struts,2,145x120x32,steel,green,Robot,both
+19,10,BP-489,Strut guide clamp,beam,struts,2,145x120x12,steel,dark,Robot,both
+19,11,BP-490,Strut cup,beam,struts,2,198x178x42,steel,dark,Robot,both
+19,12,BP-491,Strut rod,beam,struts,2,198x176x42,steel,steel,Robot,both
+19,13,BP-492,Strut spring,beam,struts,2,296x265x41,spring steel,ochre,Robot,both
+19,14,BP-506,Rod yoke,beam,rodsin,2,194x124x22,steel,green,Robot,both
+19,15,BP-505,Pull rod,beam,rodsin,2,441x22x19,steel,steel,Robot,both
+19,16,BP-507,Spring collar,beam,rodsin,2,30x30x10,steel,dark,Robot,both
+19,17,BP-508,Return spring,beam,rodsin,2,88x24x24,spring steel,ochre,Robot,both
+20,1,BP-721,Nose shell,lines,blocks,2,120x120x115,steel,steel,Robot,both
+20,2,BP-722,Side can,lines,blocks,2,152x152x101,steel,steel,Robot,both
+20,3,BP-723-R,Plug shell,lines,blocks,2,146x136x105,aluminium,ochre,Robot,right
+20,4,BP-723-L,Plug shell,lines,blocks,2,146x136x105,aluminium,ochre,Robot,left
+20,5,BP-724,Pin block,lines,blocks,6,99x99x58,plastic and brass,copper,Robot,both
+20,6,BP-744,Socket disc,lines,blocks,2,99x99x51,plastic and brass,ochre,Robot,both
+20,7,BP-725,Carrier tube,lines,carrier,2,500x144x144,steel,dark,Robot,both
+20,8,BP-726,Slide ring,lines,carrier,4,159x159x20,plastic,ivory,Robot,both
+20,9,BP-727,Cam bearing,lines,carrier,4,119x119x14,bronze,brass,Robot,both
+20,10,BP-729,Lock shoe,lines,carrier,4,45x43x40,bronze,copper,Robot,both
+20,11,BP-728,Cam shaft,lines,carrier,2,270x71x58,steel,steel,Robot,both
+20,12,BP-730,Twist grip,lines,carrier,2,128x100x30,steel,yellow,Robot,both
+20,13,BP-731,Spring wing,lines,wings,4,64x22x20,spring steel,yellow,Robot,both
+20,14,BP-737,Strain relief,lines,ends,4,95x68x68,rubber,rubber,Robot,both
+20,15,BP-738,Locking ring,lines,ends,4,138x138x35,aluminium,yellow,Robot,both
+20,16,BP-739,Blind cap,lines,ends,2,30x30x26,steel,yellow,Robot,both
+20,17,BP-735-R,Port cap,lines,caps,1,260x190x190,aluminium,dark,Robot,right
+20,18,BP-735-L,Port cap,lines,caps,1,260x190x190,aluminium,dark,Robot,left
+20,19,BP-746,Grip bar,lines,caps,2,187x14x14,steel,dark,Robot,both
+20,20,BP-747,Grip strip,lines,caps,2,185x185x6,rubber,rubber,Robot,both
+21,1,BP-732-R,Inner cable,lines,loom,1,949x551x189,copper wire in rubber,rubber,Robot,right
+21,2,BP-732-L,Inner cable,lines,loom,1,949x551x189,copper wire in rubber,rubber,Robot,left
+21,3,BP-733,Shelf clip,lines,loom,2,90x43x29,plastic,ochre,Robot,both
+21,4,BP-734,Tube clip,lines,loom,2,167x113x20,spring steel,ochre,Robot,both
+21,5,BP-736-R,Coiled line,lines,wind,1,1230x1033x897,copper wire in rubber,dark,Robot,right
+21,6,BP-736-L,Coiled line,lines,wind,1,1230x1033x897,copper wire in rubber,dark,Robot,left
+21,7,BP-740-R,Swivel lead,lines,lead,1,2136x1010x499,copper wire in rubber,rubber,Robot,right
+21,8,BP-740-L,Swivel lead,lines,lead,1,2136x1010x499,copper wire in rubber,rubber,Robot,left
+21,9,BP-741,Magnet clip,lines,lead,8,30x30x26,magnet in plastic,ochre,Robot,both
+21,10,BP-742,Lead plug,lines,lead,2,111x31x31,plastic and brass,ochre,Robot,both
+21,11,BP-745,Dust plug,lines,lead,2,31x31x21,rubber,rubber,Robot,both
+21,12,BP-743-R,Line ring,lines,lead,1,275x224x162,magnet in a steel foot,ochre,Robot,right
+21,13,BP-743-L,Line ring,lines,lead,1,275x224x162,magnet in a steel foot,ochre,Robot,left
+22,1,BP-631,Rail plate,shells,r1,16,952x121x6,aluminium,frame,Booster,both
+22,2,BP-632,Hook,shells,r1,24,117x84x10,forged steel,yellow,Booster,both
+22,3,BP-633,Last hook,shells,r1,8,129x84x10,forged steel,ochre,Booster,both
+22,4,BP-635,Lock bar,shells,r2,8,764x115x10,steel,steel,Booster,both
+22,5,BP-634,Hairpin spring,shells,r2,32,43x27x22,spring steel,copper,Booster,both
+22,6,BP-636,Pillar,shells,r2,24,14x14x12,steel,steel,Booster,both
+22,7,BP-668,Flat screw M6×12,shells,r2,92,13x13x12,steel,yellow,Booster,both
+23,1,BP-652-G,Groove strip,shells,am,2,1850x178x42,aluminium,frame,Booster,
+23,2,BP-652-S,Soft strip,shells,am,2,1795x167x27,rubber,rubber,Booster,
+23,3,BP-652-T,Tongue strip,shells,am,2,1850x178x70,aluminium,steel,Booster,
+23,4,BP-641-F-R,"Quarter rib, upper",shells,a1,2,836x670x116,aluminium,frame,Booster,right
+23,5,BP-641-F-L,"Quarter rib, upper",shells,a1,2,836x670x116,aluminium,frame,Booster,left
+23,6,BP-642-F-R,"Quarter rib, lower",shells,a1,2,712x563x75,aluminium,frame,Booster,right
+23,7,BP-642-F-L,"Quarter rib, lower",shells,a1,2,712x563x75,aluminium,frame,Booster,left
+23,8,BP-637-F,Small claw,shells,a1,8,54x44x42,bronze,steel,Booster,both
+23,9,BP-638,Long tube,shells,a1,16,1609x28x28,aluminium,steel,Booster,both
+23,10,BP-639,Seam foot,shells,a2,16,480x94x20,aluminium,steel,Booster,both
+23,11,BP-647-F-R,Quarter bottom lip,shells,a2,2,622x517x188,aluminium,dark,Booster,right
+23,12,BP-647-F-L,Quarter bottom lip,shells,a2,2,622x517x188,aluminium,dark,Booster,left
+23,13,BP-654-R,Lower side panel,shells,a3,4,733x231x189,composite,ivory,Booster,right
+23,14,BP-654-L,Lower side panel,shells,a3,4,733x231x189,composite,ivory,Booster,left
+23,15,BP-655-R,Lower corner panel,shells,a3,4,733x463x356,composite,ivory,Booster,right
+23,16,BP-655-L,Lower corner panel,shells,a3,4,733x463x356,composite,ivory,Booster,left
+23,17,BP-656-F-R,Quarter end panel,shells,a3,2,732x442x67,composite,ivory,Booster,right
+23,18,BP-656-F-L,Quarter end panel,shells,a3,2,732x442x67,composite,ivory,Booster,left
+23,19,BP-648-F-R,Quarter bend strip,shells,a3,2,808x582x28,aluminium,dark,Booster,right
+23,20,BP-648-F-L,Quarter bend strip,shells,a3,2,808x582x28,aluminium,dark,Booster,left
+23,21,BP-650-F-R,Scooped side panel,shells,a4,2,1123x316x83,composite,ivory,Booster,right
+23,22,BP-650-F-L,Scooped side panel,shells,a4,2,1123x316x83,composite,ivory,Booster,left
+23,23,BP-651-R,Corner panel,shells,a4,4,1123x456x436,composite,ivory,Booster,right
+23,24,BP-651-L,Corner panel,shells,a4,4,1123x456x436,composite,ivory,Booster,left
+23,25,BP-652-R,Front panel,shells,a4,2,1123x522x103,composite,ivory,Booster,right
+23,26,BP-652-L,Front panel,shells,a4,2,1123x522x103,composite,ivory,Booster,left
+24,1,BP-640,Striker bar,shells,b1,8,952x103x24,aluminium,steel,Booster,both
+24,2,BP-641,Lower shell's upper rib,shells,b1,2,1745x670x109,aluminium,frame,Booster,
+24,3,BP-642,Lower shell's lower rib,shells,b1,2,1496x561x61,aluminium,frame,Booster,
+24,4,BP-637,Claw,shells,b1,24,60x54x52,bronze,steel,Booster,both
+24,5,BP-647,Bottom lip,shells,b2,2,1249x517x188,aluminium,dark,Booster,
+24,6,BP-656,Lower end panel,shells,b2,2,889x732x67,composite,ivory,Booster,
+24,7,BP-648,Bend strip,shells,b2,2,1621x582x28,aluminium,dark,Booster,
+24,8,BP-650-R,Side panel,shells,b2,2,1123x316x83,composite,ivory,Booster,right
+24,9,BP-650-L,Side panel,shells,b2,2,1123x316x83,composite,ivory,Booster,left
+24,10,BP-653,Slotted back panel,shells,b2,2,1123x1050x103,composite,ivory,Booster,
+24,11,BP-664,Slot tray,shells,b2,4,922x182x25,composite,dark,Booster,
+25,1,BP-643,"Front rib, bottom",shells,c1,2,1786x570x60,aluminium,frame,Booster,
+25,2,BP-644,"Front rib, top",shells,c1,2,1819x780x112,aluminium,frame,Booster,
+25,3,BP-649,Top bend strip,shells,c1,2,1815x212x29,aluminium,dark,Booster,
+25,4,BP-657-R,Top side panel,shells,c2,4,1710x436x24,composite,ivory,Booster,right
+25,5,BP-657-L,Top side panel,shells,c2,4,1710x436x24,composite,ivory,Booster,left
+25,6,BP-658-R,Top foot corner,shells,c2,2,639x362x230,composite,ivory,Booster,right
+25,7,BP-658-L,Top foot corner,shells,c2,2,639x362x230,composite,ivory,Booster,left
+25,8,BP-659,Top foot panel,shells,c2,2,1086x639x34,composite,ivory,Booster,
+25,9,BP-660-R,"Creased corner, right",shells,c2,2,1060x408x371,composite,ivory,Booster,
+25,10,BP-660-L,"Creased corner, left",shells,c2,2,1060x408x371,composite,ivory,Booster,
+25,11,BP-661,Top front panel,shells,c2,2,1111x1060x212,composite,ivory,Booster,
+25,12,BP-669,Quarter-turn stud,shells,c2,64,18x18x16,steel,yellow,Booster,both
+26,1,BP-645,"Back rib, bottom",shells,d1,2,1786x729x60,aluminium,frame,Booster,
+26,2,BP-646,"Back rib, top",shells,d1,2,1819x795x109,aluminium,frame,Booster,
+26,3,BP-662-R,Top back corner,shells,d2,2,1710x437x376,composite,ivory,Booster,right
+26,4,BP-662-L,Top back corner,shells,d2,2,1710x437x376,composite,ivory,Booster,left
+26,5,BP-663,Slotted top panel,shells,d2,2,1710x1111x85,composite,ivory,Booster,
+26,6,BP-665-F-R,Quarter top seal,shells,e,2,881x373x28,rubber,rubber,Booster,right
+26,7,BP-665-F-L,Quarter top seal,shells,e,2,881x373x28,rubber,rubber,Booster,left
+26,8,BP-665-FB-R,Quarter bottom seal,shells,e,2,618x516x9,rubber,rubber,Booster,right
+26,9,BP-665-FB-L,Quarter bottom seal,shells,e,2,618x516x9,rubber,rubber,Booster,left
+26,10,BP-665,Lower back top seal,shells,e,2,1769x677x28,rubber,rubber,Booster,
+26,11,BP-665-B,Lower back bottom seal,shells,e,2,1242x516x9,rubber,rubber,Booster,
+26,12,BP-665-T,Neck seal,shells,e,4,1829x796x30,rubber,rubber,Booster,both
+26,13,BP-665-TF,Top front lower seal,shells,e,2,1788x557x31,rubber,rubber,Booster,
+26,14,BP-665-TB,Top back lower seal,shells,e,2,1789x715x30,rubber,rubber,Booster,
+26,15,BP-666,Grip cup,shells,e,16,132x46x40,rubber,dark,Booster,both
+26,16,BP-667,Fin stud,shells,e,8,60x30x30,steel,yellow,Booster,both
+27,1,BP-591,Floor plate,nose,n1,2,1690x1490x15,aluminium,dark,Booster,
+27,2,BP-592,Sleeve,nose,n1,8,190x150x104,cast steel,ochre,Booster,
+27,3,BP-595,Post,nose,n1,8,1155x40x40,aluminium,steel,Booster,both
+27,4,BP-593,Anti-rattle bush,nose,n2,8,146x87x87,plastic,ivory,Booster,
+27,5,BP-594,Collar,nose,n2,2,1120x1120x142,aluminium,cockpit,Booster,
+27,6,BP-599,Side rib,nose,n3,16,1570x372x25,aluminium,cockpit,Booster,both
+27,7,BP-600,Stringer,nose,n3,16,1135x22x22,aluminium,steel,Booster,both
+27,8,BP-601,Throat hoop,nose,n4,2,1120x1120x639,aluminium,cockpit,Booster,
+27,9,BP-602,Middle hoop,nose,n4,2,1068x956x922,aluminium,cockpit,Booster,
+27,10,BP-603,Mouth hoop,nose,n4,2,1088x945x612,aluminium,cockpit,Booster,
+27,11,BP-604,Seam clip,nose,n4,24,44x19x16,spring steel,yellow,Booster,
+27,12,BP-596,Arch,nose,n5,4,1810x1075x12,forged aluminium,dark,Booster,both
+27,13,BP-597,Arch tie,nose,n6,4,640x60x50,steel,steel,Booster,
+27,14,BP-598,Lifting eye,nose,n6,4,250x135x30,forged steel,yellow,Booster,both
+27,15,BP-608,Bird screen,nose,n7,2,1054x874x10,stainless wire,steel,Booster,
+27,16,BP-605,Grille side,nose,n7,4,1160x140x89,aluminium,ochre,Booster,both
+27,17,BP-606,Grille rail,nose,n7,4,1120x139x89,aluminium,ochre,Booster,both
+27,18,BP-607,Intake vane,nose,n7,6,920x130x100,cast aluminium,dark,Booster,
+28,1,BP-610,Vent rail,nose,n9,4,909x95x35,aluminium,dark,Booster,
+28,2,BP-611,Louvre,nose,n9,10,950x157x74,aluminium,dark,Booster,
+28,3,BP-609,Vent jamb,nose,n9,4,840x109x95,aluminium,dark,Booster,both
+28,4,BP-612,Link bar,nose,n10,2,650x48x10,aluminium,ochre,Booster,
+28,5,BP-613,Vent motor,nose,n10,2,116x46x37,steel and plastic,green,Booster,
+28,6,BP-614,Motor bracket,nose,n10,2,184x82x76,steel,dark,Booster,
+28,7,BP-615,Air sensor,nose,n11,2,64x58x28,steel and plastic,green,Booster,
+28,8,BP-616,Nose lead,nose,n11,2,954x542x429,copper and rubber,rubber,Booster,
+28,9,BP-617,Outer side skin,nose,n12,2,1583x1557x360,aluminium,ivory,Booster,
+28,10,BP-618,Inner side skin,nose,n12,2,1583x1222x360,aluminium,ivory,Booster,
+28,11,BP-619,End strip,nose,n12,6,1124x150x6,aluminium,ivory,Booster,both
+28,12,BP-620,Outer crown skin,nose,n13,2,1582x591x527,aluminium,ivory,Booster,
+28,13,BP-621,Inner crown skin,nose,n13,2,1582x529x496,aluminium,ivory,Booster,
+28,14,BP-622-R,End crown skin,nose,n13,2,1129x780x204,aluminium,ivory,Booster,right
+28,15,BP-622-L,End crown skin,nose,n13,2,1129x780x204,aluminium,ivory,Booster,left
+28,16,BP-623,Lid,nose,n13,2,1480x1179x559,aluminium,ivory,Booster,
+28,17,BP-624-R,Cheek rib,nose,n14,2,1480x520x35,aluminium,dark,Booster,right
+28,18,BP-624-L,Cheek rib,nose,n14,2,1480x520x35,aluminium,dark,Booster,left
+28,19,BP-625,Cheek panel,nose,n14,2,1025x1000x30,aluminium,ochre,Booster,
+28,20,BP-626,Cheek cap,nose,n14,2,1000x655x482,aluminium,ochre,Booster,
+29,1,BP-511,Tail cone,fan,p1,2,310x310x93,cast aluminium,frame,Booster,
+29,2,BP-512,Motor drum,fan,p1,2,314x314x238,aluminium,steel,Booster,
+29,3,BP-513,Core ring,fan,p2,8,281x281x20,silicon steel sheet,dark,Booster,
+29,4,BP-515,Coil,fan,p3,24,110x34x33,copper,copper,Booster,
+29,5,BP-516,Slot wedge,fan,p4,24,83x25x9,glass plastic,ivory,Booster,
+29,6,BP-517,Coil ring,fan,p4,2,260x242x28,plastic with copper bars,green,Booster,
+29,7,BP-518,Seat ring,fan,p5,2,1080x1080x360,cast aluminium,frame,Booster,
+29,8,BP-519,Guide vane,fan,p5,20,281x205x199,aluminium,brass,Booster,
+29,9,BP-520,Hollow vane,fan,p5,2,313x205x69,aluminium,ochre,Booster,
+29,10,BP-521,Fan shaft,fan,p6,2,448x52x52,hardened steel,steel,Booster,
+29,11,BP-522,Magnet wheel,fan,p6,2,145x145x88,steel,dark,Booster,
+29,12,BP-523,Magnet,fan,p6,20,80x30x10,magnet steel,glass,Booster,
+29,13,BP-524,Magnet band,fan,p6,2,148x148x85,carbon composite,cockpit,Booster,
+29,14,BP-525,Spacer tube,fan,p7,2,129x40x40,aluminium,brass,Booster,
+29,15,BP-526,Motor cover,fan,p7,2,310x310x36,cast aluminium,frame,Booster,
+30,1,BP-527,Fan disc,fan,p8,2,301x299x153,forged titanium,dark,Booster,
+30,2,BP-528,Tab washer,fan,p8,2,43x43x12,soft steel,brass,Booster,
+30,3,BP-529,Fan nut,fan,p8,2,42x36x18,steel,yellow,Booster,
+30,4,BP-530,Fan blade,fan,p9,36,367x149x101,carbon composite on a metal root,steel,Booster,
+30,5,BP-531,Blade ring,fan,p9,2,300x299x10,titanium,ochre,Booster,
+30,6,BP-532,Spinner,fan,p10,2,310x310x168,glass composite,dark,Booster,
+30,7,BP-533,Swirl mark,fan,p10,2,215x191x110,plastic film,ivory,Booster,
+30,8,BP-534,Fan casing,fan,p11,2,1000x1000x230,aluminium,frame,Booster,
+30,9,BP-535,Rub strip,fan,p11,12,415x244x117,soft plastic foam,ochre,Booster,
+30,10,BP-536,Intake lip,fan,p12,2,1000x1000x174,carbon composite,cockpit,Booster,
+30,11,BP-537,Power cable,fan,p13,2,360x14x14,copper and rubber,rubber,Booster,
+30,12,BP-538,Power socket,fan,p13,2,80x80x21,aluminium and plastic,green,Booster,
+30,13,BP-539,Tip sensor,fan,p13,2,110x20x11,steel and plastic,green,Booster,
+30,14,BP-540,Sensor lead,fan,p13,2,176x12x5,copper and rubber,rubber,Booster,
+30,15,BP-541,Lifting eye,fan,p13,4,82x60x34,forged steel,yellow,Booster,
+31,1,BP-671,Root spar,fins,f1,2,1230x220x181,aluminium,frame,Booster,
+31,2,BP-672,Keyhole plate,fins,f1,4,216x105x58,steel,steel,Booster,
+31,3,BP-679,Guide bush,fins,f2,2,30x24x24,bronze,brass,Booster,
+31,4,BP-681,Catch spring,fins,f2,2,32x21x21,spring steel,copper,Booster,
+31,5,BP-680,Catch bolt,fins,f2,2,129x31x31,hardened steel,yellow,Booster,
+31,6,BP-682,Release bar,fins,f2,2,242x32x20,steel,yellow,Booster,
+31,7,BP-673,Short rib,fins,f3,2,305x240x54,aluminium,frame,Booster,
+31,8,BP-674,Middle rib,fins,f3,2,499x240x54,aluminium,frame,Booster,
+31,9,BP-675,Long rib,fins,f3,2,660x240x54,aluminium,frame,Booster,
+31,10,BP-676,Edge bar,fins,f3,2,2043x561x152,composite with threaded inserts,ivory,Booster,
+31,11,BP-677,Lower edge bar,fins,f3,2,561x486x152,composite,ivory,Booster,
+31,12,BP-678-F,"Skin, front",fins,f4,2,2106x774x49,composite,ivory,Booster,
+31,13,BP-678-B,"Skin, rear",fins,f4,2,2106x774x49,composite,ivory,Booster,
+31,14,BP-683,Drive rivet,fins,f4,24,17x16x16,aluminium,yellow,Booster,both
+31,15,BP-684,Tip,fins,f5,2,542x272x234,composite,ochre,Booster,
+32,1,BP-712,Roof clamp,neck,clamps,2,160x125x70,steel,dark,Robot,both
+32,2,BP-707,Neck upright,neck,neck,4,520x341x10,aluminium,frame,Robot,both
+32,3,BP-708,Neck rail,neck,neck,2,2020x38x10,aluminium,frame,Robot,
+32,4,BP-709,Shelf,neck,neck,1,1120x582x85,aluminium,frame,Robot,
+32,5,BP-710,Neck back skin,neck,neck,1,2040x560x328,aluminium,ivory,Robot,
+32,6,BP-711,Neck front skin,neck,neck,1,2040x530x311,aluminium,ivory,Robot,
+32,7,BP-713,Shelf stud,neck,neckon,4,54x28x28,steel,yellow,Robot,both
+32,8,BP-691,Brow skin,brow,brow,1,2040x270x85,aluminium,ivory,Robot,
+32,9,BP-692,Hat bar,brow,brow,4,246x72x60,aluminium,dark,Robot,both
+32,10,BP-693,Catch spring,brow,catch,1,154x44x2,spring steel,copper,Robot,
+32,11,BP-694,Catch pin,brow,catch,1,87x12x12,steel,steel,Robot,
+32,12,BP-695,Hanger stud,brow,browon,4,24x22x22,steel,yellow,Robot,both

@@ -1,0 +1,666 @@
+part_no,name,count,size_mm,kg_each,carry,keep_in,kind,used_by
+BP-113,Speed sensor,2,59x44x37,0.02,pocket,drawer,bought sealed,pump
+BP-170,Igniter,4,115x28x24,0.07,pocket,drawer,bought sealed,chamber
+BP-184,Pressure sensor,2,98x74x40,0.59,pocket,drawer,bought sealed,chamber
+BP-222,Power plug,2,90x75x60,0.21,pocket,drawer,bought sealed,thrust
+BP-224,Rear socket,2,118x116x116,1.19,pocket,drawer,bought sealed,thrust
+BP-233,Socket block,4,68x64x48,0.11,pocket,drawer,bought sealed,thrust
+BP-270,Relief valve,2,60x25x22,0.16,pocket,drawer,bought sealed,bell
+BP-431,Angle sensor,2,86x70x52,0.49,pocket,drawer,bought sealed,swivel
+BP-447,Shaft seal,2,72x72x8,0.02,pocket,drawer,bought sealed,gears
+BP-538,Power socket,2,80x80x21,0.07,pocket,drawer,bought sealed,fan
+BP-539,Tip sensor,2,110x20x11,0.01,pocket,drawer,bought sealed,fan
+BP-561,Top power plug,2,90x60x60,0.18,pocket,drawer,bought sealed,topframe
+BP-571,Level sensor,2,105x87x42,0.1,pocket,drawer,bought sealed,topframe
+BP-613,Vent motor,2,116x46x37,0.11,pocket,drawer,bought sealed,nose
+BP-615,Air sensor,2,64x58x28,0.03,pocket,drawer,bought sealed,nose
+BP-724,Pin block,6,99x99x58,0.25,pocket,drawer,bought sealed,lines
+BP-741,Magnet clip,8,30x30x26,0.01,pocket,drawer,bought sealed,lines
+BP-742,Lead plug,2,111x31x31,0.09,pocket,drawer,bought sealed,lines
+BP-744,Socket disc,2,99x99x51,0.38,pocket,drawer,bought sealed,lines
+B-25047,Bearing 25×47,4,47x47x14,0.14,pocket,drawer,hardware,swivel
+B-30062,Bearing 30×62,8,62x62x16,0.28,pocket,drawer,hardware,fan pump
+B-35062,Bearing 35×62,2,62x62x14,0.22,pocket,drawer,hardware,gears
+B-40080,Bearing 40×80,2,80x80x18,0.51,pocket,drawer,hardware,gears
+B-50090,Bearing 50×90,2,90x90x20,0.65,pocket,drawer,hardware,gears
+D-04028,Pin 4×28,2,28x4x4,0.0,pocket,drawer,hardware,beam
+D-06040,Dowel 6×40,8,40x6x6,0.01,pocket,drawer,hardware,fan
+D-08020,Dowel 8×20,22,20x8x8,0.01,pocket,drawer,hardware,bell pump
+D-08025,Dowel 8×25,14,25x8x8,0.01,pocket,drawer,hardware,beam nose
+D-08030,Dowel 8×30,8,30x8x8,0.01,pocket,drawer,hardware,thrust
+D-08060,Dowel 8×60,16,60x8x8,0.02,pocket,drawer,hardware,band
+D-10024,Dowel 10×24,32,24x10x10,0.01,pocket,drawer,hardware,shells
+D-10030,Dowel 10×30,2,31x14x11,0.02,pocket,drawer,hardware,chamber
+D-10032,Pin 10×32,2,32x10x10,0.02,pocket,drawer,hardware,beam
+D-108040,Key 10×8×40,9,40x10x8,0.02,pocket,drawer,hardware,gears
+D-12024,Dowel 12×24,32,24x12x12,0.02,pocket,drawer,hardware,shells
+D-12040,Dowel 12×40,8,40x12x12,0.04,pocket,drawer,hardware,thrust
+D-12045,Pin 12×45,4,57x12x12,0.04,pocket,drawer,hardware,beam
+D-12050,Dowel 12×50,16,50x12x12,0.04,pocket,drawer,hardware,topframe
+D-12150,Pin 12×150,2,150x12x12,0.13,pocket,drawer,hardware,beam
+D-16100,Dowel 16×100,8,100x16x16,0.16,pocket,drawer,hardware,arms
+D-20055,Dowel 20×55,2,55x20x20,0.13,pocket,drawer,hardware,band
+D-24040,Dowel 24×40,4,40x24x24,0.13,pocket,drawer,hardware,topframe
+D-24090,Dowel 24×90,16,90x24x23,0.33,pocket,drawer,hardware,arms
+G-01,Grease nipple,6,20x10x10,0.01,pocket,drawer,hardware,arms spine
+H-06012,Screw M6×12,22,16x9x9,0.01,pocket,drawer,hardware,brow neck
+H-06016,Screw M6×16,282,22x10x10,0.01,pocket,drawer,hardware,chamber fan nose pump swivel thrust topframe
+H-06020,Screw M6×20,37,25x9x9,0.01,pocket,drawer,hardware,gears spine
+H-06025,Screw M6×25,18,30x9x9,0.01,pocket,drawer,hardware,lines nose
+H-06050,Screw M6×50,8,54x9x9,0.01,pocket,drawer,hardware,neck
+H-06060,Screw M6×60,20,66x9x9,0.02,pocket,drawer,hardware,swivel
+H-08016,Screw M8×16,100,22x12x12,0.01,pocket,drawer,hardware,bell fins shells spine
+H-08020,Screw M8×20,23,26x12x12,0.01,pocket,drawer,hardware,beam spine
+H-08025,Screw M8×25,154,33x13x13,0.02,pocket,drawer,hardware,band bell chamber fan fins pump thrust
+H-08035,Screw M8×35,2,43x12x12,0.02,pocket,drawer,hardware,thrust
+H-08040,Screw M8×40,24,48x12x12,0.02,pocket,drawer,hardware,beam nose thrust
+H-08090,Screw M8×90,2,96x12x12,0.04,pocket,drawer,hardware,beam
+H-08100,Screw M8×100,16,108x13x13,0.04,pocket,drawer,hardware,pump
+H-10020,Screw M10×20,16,30x15x15,0.03,pocket,drawer,hardware,swivel
+H-10025,Screw M10×25,82,32x15x15,0.03,pocket,drawer,hardware,arms beam gears neck spine
+H-10035,Screw M10×35,56,45x16x16,0.04,pocket,drawer,hardware,chamber thrust
+H-10040,Screw M10×40,32,50x16x16,0.04,pocket,drawer,hardware,beam swivel thrust
+H-10050,Screw M10×50,12,60x16x16,0.04,pocket,drawer,hardware,bell
+H-10100,Screw M10×100,4,107x15x15,0.07,pocket,drawer,hardware,beam
+H-12025,Screw M12×25,16,37x18x18,0.05,pocket,drawer,hardware,arms
+H-12030,Screw M12×30,4,39x18x18,0.04,pocket,drawer,hardware,gears
+H-12035,Screw M12×35,108,49x22x19,0.06,pocket,drawer,hardware,bell chamber thrust
+H-12040,Screw M12×40,178,52x19x19,0.06,pocket,drawer,hardware,arms nose thrust topframe
+H-12060,Screw M12×60,8,69x18x18,0.07,pocket,drawer,hardware,gears
+H-12070,Screw M12×70,4,79x18x18,0.07,pocket,drawer,hardware,spine
+H-12080,Screw M12×80,60,92x18x18,0.09,pocket,drawer,hardware,nose topframe
+H-12160,Screw M12×160,2,172x19x19,0.16,pocket,drawer,hardware,fan
+H-16055,Screw M16×55,24,71x25x25,0.15,pocket,drawer,hardware,thrust
+H-16060,Screw M16×60,26,76x24x23,0.16,pocket,drawer,hardware,arms swivel
+H-20060,Screw M20×60,16,80x30x29,0.25,pocket,drawer,hardware,arms
+N-10,Nut M10,12,20x17x8,0.01,pocket,drawer,hardware,bell
+N-12,Nut M12,24,21x18x10,0.02,pocket,drawer,hardware,beam fins spine topframe
+N-16,Nut M16,6,28x24x13,0.04,pocket,drawer,hardware,swivel
+N-20,Nut M20,8,35x30x16,0.08,pocket,drawer,hardware,arms
+OR-016,Round seal Ø16,1,24x24x3,0.0,pocket,drawer,hardware,gears
+OR-028,Round seal Ø28,4,28x28x3,0.0,pocket,drawer,hardware,thrust
+OR-037,Round seal Ø37,8,38x30x30,0.0,pocket,drawer,hardware,chamber
+OR-038,Round seal Ø38,4,38x38x4,0.0,pocket,drawer,hardware,thrust topframe
+OR-066,Round seal Ø66,2,67x67x4,0.0,pocket,drawer,hardware,thrust
+OR-068,Round seal Ø68,2,70x70x4,0.0,pocket,drawer,hardware,chamber
+OR-072,Round seal Ø72,4,72x72x3,0.0,pocket,drawer,hardware,pump
+OR-080,Round seal Ø80,2,80x80x3,0.0,pocket,drawer,hardware,thrust
+OR-098,Round seal Ø98,2,98x98x2,0.0,pocket,drawer,hardware,pump
+OR-120,Round seal Ø120,2,149x149x2,0.01,pocket,drawer,hardware,lines
+P-03025,Split pin 3×25,6,25x3x3,0.0,pocket,drawer,hardware,band
+R-100,Spring ring Ø100,8,102x102x2,0.05,pocket,drawer,hardware,lines
+R-110,Spring ring Ø110,2,120x120x4,0.09,pocket,drawer,hardware,spine
+R-16,Spring ring Ø16,8,23x23x2,0.0,pocket,drawer,hardware,bell
+R-44,Spring ring Ø44,1,54x54x3,0.02,pocket,drawer,hardware,gears
+R-50,Spring ring Ø50,2,58x58x3,0.02,pocket,drawer,hardware,gears
+R-62,Spring ring Ø62,4,68x68x1,0.01,pocket,drawer,hardware,fan pump
+R-80,Spring ring Ø80,4,84x84x2,0.05,pocket,drawer,hardware,thrust topframe
+W-08,Washer M8,16,17x17x2,0.0,pocket,drawer,hardware,topframe
+W-10,Washer M10,12,21x21x2,0.0,pocket,drawer,hardware,bell
+W-12,Washer M12,26,24x24x3,0.01,pocket,drawer,hardware,spine thrust topframe
+W-16,Washer M16,24,30x30x3,0.01,pocket,drawer,hardware,thrust
+W-20,Washer M20,4,40x40x3,0.02,pocket,drawer,hardware,arms
+W-24,Washer M24,3,44x44x4,0.03,pocket,drawer,hardware,band gears
+BP-102,Turbine blade,40,46x21x18,0.05,pocket,drawer,own part,pump
+BP-105,Hot seal sleeve,2,47x47x16,0.1,pocket,drawer,own part,pump
+BP-109,Hot seal ring,2,60x60x20,0.02,pocket,drawer,own part,pump
+BP-110,Inner spacer,2,38x38x30,0.1,pocket,drawer,own part,pump
+BP-111,Outer spacer,2,61x61x24,0.05,pocket,drawer,own part,pump
+BP-112,Wave spring,2,58x58x6,0.02,pocket,drawer,own part,pump
+BP-114,Seal collar,2,56x56x30,0.16,pocket,drawer,own part,pump
+BP-115,Carbon ring,2,58x58x8,0.01,pocket,drawer,own part,pump
+BP-118,Impeller spacer,2,44x44x28,0.22,pocket,drawer,own part,pump
+BP-119,Inducer key,2,22x5x4,0.0,pocket,drawer,own part,pump
+BP-121,Tab washer,2,34x33x9,0.01,pocket,drawer,own part,pump
+BP-122,Locknut,2,32x28x14,0.05,pocket,drawer,own part,pump
+BP-132,Seal spring,2,57x57x6,0.03,pocket,drawer,own part,pump
+BP-152,Catch pin,2,58x45x28,0.12,pocket,drawer,own part,chamber
+BP-153,Catch spring,2,34x33x27,0.07,pocket,drawer,own part,chamber
+BP-154,Catch cap,2,53x40x36,0.07,pocket,drawer,own part,chamber
+BP-155,Pull knob,2,20x20x16,0.01,pocket,drawer,own part,chamber
+BP-160,Spoke,16,124x51x32,0.54,pocket,drawer,own part,chamber
+BP-166,Swirler vane,24,87x43x19,0.12,pocket,drawer,own part,chamber
+BP-168,Injector,36,46x25x22,0.09,pocket,drawer,own part,chamber
+BP-178,Guide vane,12,50x46x39,0.13,pocket,drawer,own part,chamber
+BP-179,Hot-gas tap,2,92x83x68,0.86,pocket,drawer,own part,chamber
+BP-182,Copper ring,8,67x67x8,0.11,pocket,drawer,own part,chamber
+BP-183,Union nut,8,83x72x24,0.35,pocket,drawer,own part,chamber
+BP-186,Staple,2,130x130x5,0.04,pocket,drawer,own part,chamber
+BP-187,Valve disc,2,59x59x14,0.14,pocket,drawer,own part,chamber
+BP-188,Valve spindle,2,85x85x10,0.06,pocket,drawer,own part,chamber
+BP-204,Axle key,4,59x32x24,0.35,pocket,drawer,own part,thrust
+BP-207,Lock plate,4,51x36x25,0.27,pocket,drawer,own part,thrust
+BP-215,Fuel plug body,2,93x80x80,0.72,pocket,drawer,own part,thrust
+BP-216,Fuel valve,2,38x38x37,0.1,pocket,drawer,own part,thrust
+BP-217,Valve spring,2,29x27x27,0.07,pocket,drawer,own part,thrust
+BP-218,Seat ring,2,51x51x6,0.06,pocket,drawer,own part,thrust
+BP-226,Wire clip,10,35x23x14,0.02,pocket,drawer,own part,thrust
+BP-228,Flange screw,12,34x15x13,0.02,pocket,drawer,own part,thrust
+BP-230,Gas seal,2,80x80x3,0.04,pocket,drawer,own part,thrust
+BP-234,Igniter lead,4,130x96x32,0.03,pocket,drawer,own part,thrust
+BP-236,Armour post,8,57x57x26,0.15,pocket,drawer,own part,thrust
+BP-240,Quarter-turn stud,16,28x18x16,0.02,pocket,drawer,own part,thrust
+BP-241,Clip nut,2,32x31x19,0.02,pocket,drawer,own part,thrust
+BP-252,Catch eye,8,35x35x34,0.05,pocket,drawer,own part,bell
+BP-253,Roller pin,8,55x28x28,0.13,pocket,drawer,own part,bell
+BP-254,Roller,8,36x36x20,0.14,pocket,drawer,own part,bell
+BP-268,Wedge,24,51x35x17,0.12,pocket,drawer,own part,bell
+BP-269,Filler plug,4,26x25x22,0.07,pocket,drawer,own part,bell
+BP-273,Quarter-turn stud,24,32x26x22,0.02,pocket,drawer,own part,bell
+BP-305,Hinge pin,6,76x25x25,0.13,pocket,drawer,own part,band
+BP-308,Cup spring,20,56x56x5,0.04,pocket,drawer,own part,band
+BP-310,Pivot screw,4,24x24x24,0.07,pocket,drawer,own part,band
+BP-311,Grip,4,112x60x48,0.3,pocket,drawer,own part,band
+BP-312,Safety pin,2,66x42x40,0.06,pocket,drawer,own part,band
+BP-313,Keeper arm,8,57x49x30,0.18,pocket,drawer,own part,band
+BP-314,Keeper spring,8,55x27x27,0.1,pocket,drawer,own part,band
+BP-315,Keeper pad,8,135x68x29,0.18,pocket,drawer,own part,band
+BP-345,Tie rod,4,190x12x12,0.17,pocket,drawer,own part,spine
+BP-353,Shoulder screw,4,44x23x23,0.07,pocket,drawer,own part,spine
+BP-359,Lid pivot,1,32x24x24,0.04,pocket,drawer,own part,spine
+BP-360,Quarter-turn stud,2,37x26x26,0.05,pocket,drawer,own part,spine
+BP-397,Shut stop,2,46x40x40,0.04,pocket,drawer,own part,arms
+BP-413,Worm bush,4,30x30x28,0.05,pocket,drawer,own part,swivel
+BP-419,Stop block,4,54x52x30,0.56,pocket,drawer,own part,swivel
+BP-420,Bevel wheel,2,54x54x14,0.16,pocket,drawer,own part,swivel
+BP-423,Motor clamp,4,85x40x33,0.4,pocket,drawer,own part,swivel
+BP-425,Pinion,2,25x22x22,0.04,pocket,drawer,own part,swivel
+BP-427,Pillar,12,71x26x26,0.22,pocket,drawer,own part,swivel
+BP-433,Sensor lead,2,187x70x16,0.02,pocket,drawer,own part,swivel
+BP-436,Lead clip,4,45x22x21,0.0,pocket,drawer,own part,swivel
+BP-443,Nose bush,1,70x70x26,0.61,pocket,drawer,own part,gears
+BP-464,Shaft felt,1,72x72x8,0.01,pocket,drawer,own part,gears
+BP-465,Oil plug,1,37x28x24,0.1,pocket,drawer,own part,gears
+BP-469,Grip,1,50x34x34,0.05,pocket,drawer,own part,gears
+BP-470,Grip pin,1,86x24x24,0.09,pocket,drawer,own part,gears
+BP-481,Guide foot,2,110x110x18,0.55,pocket,drawer,own part,beam
+BP-483,Guide buffer,2,66x66x66,0.12,pocket,drawer,own part,beam
+BP-486,Carriage bush,4,50x50x50,0.29,pocket,drawer,own part,beam
+BP-489,Strut guide clamp,2,145x120x12,1.61,pocket,drawer,own part,beam
+BP-498,Tongue pad,4,120x76x15,1.18,pocket,drawer,own part,beam
+BP-501,Crank pin,2,55x24x24,0.09,pocket,drawer,own part,beam
+BP-504,Slide sleeve,4,59x28x28,0.29,pocket,drawer,own part,beam
+BP-507,Spring collar,2,30x30x10,0.04,pocket,drawer,own part,beam
+BP-508,Return spring,2,88x24x24,0.15,pocket,drawer,own part,beam
+BP-515,Coil,24,110x34x33,0.6,pocket,drawer,own part,fan
+BP-516,Slot wedge,24,83x25x9,0.01,pocket,drawer,own part,fan
+BP-523,Magnet,20,80x30x10,0.19,pocket,drawer,own part,fan
+BP-524,Magnet band,2,148x148x85,0.2,pocket,drawer,own part,fan
+BP-525,Spacer tube,2,129x40x40,0.2,pocket,drawer,own part,fan
+BP-528,Tab washer,2,43x43x12,0.02,pocket,drawer,own part,fan
+BP-529,Fan nut,2,42x36x18,0.11,pocket,drawer,own part,fan
+BP-540,Sensor lead,2,176x12x5,0.01,pocket,drawer,own part,fan
+BP-541,Lifting eye,4,82x60x34,0.41,pocket,drawer,own part,fan
+BP-556,Tank plug body,2,80x80x74,0.63,pocket,drawer,own part,topframe
+BP-557,Valve spring,2,29x27x27,0.07,pocket,drawer,own part,topframe
+BP-558,Tank plug valve,2,47x38x38,0.09,pocket,drawer,own part,topframe
+BP-559,Nose ring,2,48x48x18,0.07,pocket,drawer,own part,topframe
+BP-562,Spacer,12,45x40x40,0.39,pocket,drawer,own part,topframe
+BP-563,Fuel pipe,2,80x74x37,0.48,pocket,drawer,own part,topframe
+BP-570,Tank foot,8,48x48x45,0.09,pocket,drawer,own part,topframe
+BP-573,Filler cap,2,80x80x48,0.43,pocket,drawer,own part,topframe
+BP-581,Brace ring,4,124x124x26,0.81,pocket,drawer,own part,topframe
+BP-593,Anti-rattle bush,8,146x87x87,0.15,pocket,drawer,own part,nose
+BP-604,Seam clip,24,44x19x16,0.06,pocket,drawer,own part,nose
+BP-614,Motor bracket,2,184x82x76,0.99,pocket,drawer,own part,nose
+BP-632,Hook,24,117x84x10,0.26,pocket,drawer,own part,shells
+BP-633,Last hook,8,129x84x10,0.25,pocket,drawer,own part,shells
+BP-634,Hairpin spring,32,43x27x22,0.01,pocket,drawer,own part,shells
+BP-636,Pillar,24,14x14x12,0.01,pocket,drawer,own part,shells
+BP-668,Flat screw M6×12,92,13x13x12,0.0,pocket,drawer,own part,shells
+BP-669,Quarter-turn stud,64,18x18x16,0.01,pocket,drawer,own part,shells
+BP-679,Guide bush,2,30x24x24,0.08,pocket,drawer,own part,fins
+BP-680,Catch bolt,2,129x31x31,0.17,pocket,drawer,own part,fins
+BP-681,Catch spring,2,32x21x21,0.01,pocket,drawer,own part,fins
+BP-683,Drive rivet,24,17x16x16,0.0,pocket,drawer,own part,fins
+BP-693,Catch spring,1,154x44x2,0.04,pocket,drawer,own part,brow
+BP-694,Catch pin,1,87x12x12,0.07,pocket,drawer,own part,brow
+BP-695,Hanger stud,4,24x22x22,0.03,pocket,drawer,own part,brow
+BP-713,Shelf stud,4,54x28x28,0.07,pocket,drawer,own part,neck
+BP-726,Slide ring,4,159x159x20,0.13,pocket,drawer,own part,lines
+BP-727,Cam bearing,4,119x119x14,1.21,pocket,drawer,own part,lines
+BP-729,Lock shoe,4,45x43x40,0.66,pocket,drawer,own part,lines
+BP-731,Spring wing,4,64x22x20,0.01,pocket,drawer,own part,lines
+BP-733,Shelf clip,2,90x43x29,0.06,pocket,drawer,own part,lines
+BP-734,Tube clip,2,167x113x20,0.14,pocket,drawer,own part,lines
+BP-737,Strain relief,4,95x68x68,0.04,pocket,drawer,own part,lines
+BP-738,Locking ring,4,138x138x35,0.31,pocket,drawer,own part,lines
+BP-739,Blind cap,2,30x30x26,0.08,pocket,drawer,own part,lines
+BP-745,Dust plug,2,31x31x21,0.01,pocket,drawer,own part,lines
+BP-747,Grip strip,2,185x185x6,0.03,pocket,drawer,own part,lines
+BP-189,Valve actuator,2,123x123x56,2.36,hand,shelf,bought sealed,chamber
+BP-422,Drive motor,2,125x58x58,2.25,hand,shelf,bought sealed,swivel
+D-20190,Dowel 20×190,10,190x20x20,0.46,hand,shelf,hardware,arms spine
+D-20300,Dowel 20×300,2,300x20x20,0.75,pocket,shelf,hardware,topframe
+H-08380,Screw M8×380,16,388x12x12,0.16,pocket,shelf,hardware,topframe
+H-12130,Screw M12×130,12,142x18x18,0.14,hand,shelf,hardware,swivel
+H-12290,Screw M12×290,6,299x18x18,0.28,pocket,shelf,hardware,spine
+H-20120,Screw M20×120,4,140x30x29,0.36,hand,shelf,hardware,arms
+H-24100,Screw M24×100,2,124x36x35,0.5,hand,shelf,hardware,arms
+H-24170,Screw M24×170,12,194x36x35,0.8,hand,shelf,hardware,arms
+N-24,Nut M24,7,42x36x19,0.12,hand,shelf,hardware,band gears
+N-36,Nut M36,1,64x55x21,0.31,hand,shelf,hardware,gears
+OR-218,Round seal Ø218,6,219x219x2,0.01,hand,shelf,hardware,pump
+OR-288,Round seal Ø288,2,289x289x4,0.02,hand,shelf,hardware,fan
+OR-327,Round seal Ø327,4,331x331x4,0.03,pocket,shelf,hardware,chamber
+OR-410,Round seal Ø410,4,412x412x4,0.02,pocket,shelf,hardware,chamber
+OR-552,Round seal Ø552,4,552x552x3,0.04,hand,shelf,hardware,thrust
+R-282,Spring ring Ø282,2,285x285x3,0.19,hand,shelf,hardware,fan
+BP-101,Turbine disc,2,210x210x27,4.07,two-hand,shelf,own part,pump
+BP-103,Blade ring,2,200x200x3,0.1,hand,shelf,own part,pump
+BP-104,Shaft,2,329x84x84,1.81,two-hand,shelf,own part,pump
+BP-106,Exhaust ring,2,344x344x74,6.83,two-hand,shelf,own part,pump
+BP-107,Heat shield,2,284x284x4,1.87,hand,shelf,own part,pump
+BP-116,Seal cover,2,112x112x21,0.58,hand,shelf,own part,pump
+BP-117,Impeller,4,190x190x34,1.32,hand,shelf,own part,pump
+BP-120,Inducer,2,83x83x44,0.19,hand,shelf,own part,pump
+BP-123,Volute,2,418x413x113,4.48,two-hand,shelf,own part,pump
+BP-124,Return ring half,4,230x230x25,3.69,hand,shelf,own part,pump
+BP-125,Upper housing,2,270x270x66,2.84,two-hand,shelf,own part,pump
+BP-126,Inlet elbow,2,276x160x108,1.57,two-hand,shelf,own part,pump
+BP-127,Nozzle ring,2,294x294x15,2.57,hand,shelf,own part,pump
+BP-128,Copper ring,2,293x293x2,0.16,hand,shelf,own part,pump
+BP-129,Hot scroll,2,413x400x98,12.62,two-hand,shelf,own part,pump
+BP-130,Outlet pipe,2,165x108x108,2.58,two-hand,shelf,own part,pump
+BP-131,Pipe clamp half,4,98x98x18,0.19,hand,shelf,own part,pump
+BP-158,Throat ring,2,331x331x2,0.34,hand,shelf,own part,chamber
+BP-159,Lower fuel ring,2,570x570x107,40.86,two-hand,shelf,own part,chamber
+BP-163,Copper liner,2,543x543x265,27.82,two-hand,shelf,own part,chamber
+BP-164,Swirler outer ring,2,590x590x25,13.12,hand,shelf,own part,chamber
+BP-165,Swirler inner ring,2,370x370x35,3.99,hand,shelf,own part,chamber
+BP-167,Injector plate,2,339x339x16,12.36,hand,shelf,own part,chamber
+BP-169,Injector cover,2,370x370x70,15.45,hand,shelf,own part,chamber
+BP-173,Crossover pipe,4,167x167x134,3.34,hand,shelf,own part,chamber
+BP-174,Fuel elbow,2,98x98x84,0.96,hand,shelf,own part,chamber
+BP-175,Hot-gas elbow,2,154x145x145,2.91,hand,shelf,own part,chamber
+BP-176,Igniter lead,4,248x70x22,0.04,pocket,shelf,own part,chamber
+BP-180,Fuel pipe,2,318x98x98,5.26,hand,shelf,own part,chamber
+BP-181,Hot-gas pipe,2,220x149x110,4.61,hand,shelf,own part,chamber
+BP-185,Valve body,2,126x126x88,3.27,hand,shelf,own part,chamber
+BP-202,Side plate,4,505x500x135,32.98,two-hand,shelf,own part,thrust
+BP-205,Thrust ring,4,296x296x8,2.24,hand,shelf,own part,thrust
+BP-206,Axle nut,4,296x296x41,11.63,two-hand,shelf,own part,thrust
+BP-210,Air way,2,552x552x519,14.23,two-hand,shelf,own part,thrust
+BP-214,Pump bracket,6,215x210x70,3.51,hand,shelf,own part,thrust
+BP-219,Fuel pipe,2,502x38x38,1.98,hand,shelf,own part,thrust
+BP-220,Fuel elbow,2,214x118x89,2.78,hand,shelf,own part,thrust
+BP-221,Speed lead,2,277x169x89,0.03,pocket,shelf,own part,thrust
+BP-223,Socket housing,2,140x140x76,1.0,hand,shelf,own part,thrust
+BP-225,Upper loom,2,554x115x60,0.41,pocket,shelf,own part,thrust
+BP-229,Actuator lead,2,369x150x83,0.01,pocket,shelf,own part,thrust
+BP-232,Seam pin,4,515x45x31,0.24,hand,shelf,own part,thrust
+BP-235,Sensor lead,2,302x299x287,0.05,pocket,shelf,own part,thrust
+BP-237,Armour arc,8,519x518x30,3.98,hand,shelf,own part,thrust
+BP-238,Window cover,4,333x229x196,2.47,hand,shelf,own part,thrust
+BP-239,Window seal,4,327x229x190,0.03,pocket,shelf,own part,thrust
+BP-274,Rib,24,434x91x10,0.46,hand,shelf,own part,bell
+BP-302,Shoe,16,109x77x72,1.99,hand,shelf,own part,band
+BP-303,Handle cradle,2,466x87x79,6.21,hand,shelf,own part,band
+BP-304,Claw,2,165x79x64,1.3,hand,shelf,own part,band
+BP-306,Pull rod,2,235x39x26,0.85,hand,shelf,own part,band
+BP-307,Spring cup,2,89x78x67,0.52,hand,shelf,own part,band
+BP-323,Lower diaphragm,6,260x178x44,8.02,hand,shelf,own part,spine
+BP-325,Hinge bush,8,174x174x90,3.71,hand,shelf,own part,spine
+BP-330,Cleat,4,140x90x80,2.08,hand,shelf,own part,spine
+BP-331,Power tube,2,575x211x190,13.49,two-hand,shelf,own part,spine
+BP-332,Shaft seat,2,136x136x44,1.62,hand,shelf,own part,spine
+BP-334,Wheel shaft seat,1,156x156x28,2.29,hand,shelf,own part,spine
+BP-336-L,Spring shelf,1,520x358x20,21.68,two-hand,shelf,own part,spine
+BP-336-R,Spring shelf,1,520x358x20,21.68,two-hand,shelf,own part,spine
+BP-337,Rod cup,2,90x90x60,1.4,hand,shelf,own part,spine
+BP-338,Rib,4,360x358x15,10.88,hand,shelf,own part,spine
+BP-344,Upper diaphragm,4,158x150x40,3.92,hand,shelf,own part,spine
+BP-348,Lower hook,2,300x240x234,39.42,two-hand,shelf,own part,spine
+BP-349,Upper hook,2,600x240x234,63.08,two-hand,shelf,own part,spine
+BP-350,Wedge,4,165x30x20,0.65,hand,shelf,own part,spine
+BP-351,Hook gusset,2,360x150x96,9.03,hand,shelf,own part,spine
+BP-354,Corner filler,2,380x120x35,3.67,hand,shelf,own part,spine
+BP-362,Wheel plate,1,460x200x10,6.3,hand,shelf,own part,spine
+BP-376,Sleeve bush,4,180x180x150,6.41,hand,shelf,own part,arms
+BP-377,Thrust ring,2,216x216x40,4.98,hand,shelf,own part,arms
+BP-381,Beam diaphragm,4,287x57x30,3.52,hand,shelf,own part,arms
+BP-382-L,Inner corner,1,320x320x120,69.17,two-hand,shelf,own part,arms
+BP-382-R,Inner corner,1,320x320x120,69.17,two-hand,shelf,own part,arms
+BP-386,Bearing shell,8,310x154x95,1.96,pocket,shelf,own part,arms
+BP-387,Engine cap,4,400x210x100,23.13,two-hand,shelf,own part,arms
+BP-388,Swing bolt,4,247x38x23,0.65,hand,shelf,own part,arms
+BP-396,Hook seat,2,369x96x14,3.83,hand,shelf,own part,arms
+BP-398-L,Open stop,1,400x115x45,8.26,hand,shelf,own part,arms
+BP-398-R,Open stop,1,400x115x45,8.26,hand,shelf,own part,arms
+BP-401,Post cap,2,200x177x43,6.09,hand,shelf,own part,arms
+BP-412-L,Worm block,2,75x62x61,1.03,hand,shelf,own part,swivel
+BP-412-R,Worm block,2,75x62x61,1.03,hand,shelf,own part,swivel
+BP-414,Worm,2,264x64x64,2.11,two-hand,shelf,own part,swivel
+BP-415,Hub ring,2,370x370x20,3.73,hand,shelf,own part,swivel
+BP-416,Hub,2,370x370x86,32.87,two-hand,shelf,own part,swivel
+BP-417,Face ring,2,370x370x6,1.62,hand,shelf,own part,swivel
+BP-429,Keeper plate,2,239x239x16,5.28,hand,shelf,own part,swivel
+BP-434,Boss spring,2,499x499x3,0.09,hand,shelf,own part,swivel
+BP-435,Ochre boss,2,520x520x47,3.99,hand,shelf,own part,swivel
+BP-441,Worm wheel hub,1,108x108x78,2.71,hand,shelf,own part,gears
+BP-442,Worm wheel rim,1,124x124x68,2.7,hand,shelf,own part,gears
+BP-444,Gear case,1,420x356x250,20.37,two-hand,shelf,own part,gears
+BP-446,Clamp ring,2,88x88x16,0.52,hand,shelf,own part,gears
+BP-449,Worm,1,292x292x77,20.87,two-hand,shelf,own part,gears
+BP-450,Bearing bridge,1,510x420x50,19.63,two-hand,shelf,own part,gears
+BP-451,Bearing cap,1,116x116x8,0.4,hand,shelf,own part,gears
+BP-452,End bracket,2,463x160x80,6.47,hand,shelf,own part,gears
+BP-453,Arm gear shoe,2,239x82x12,0.61,hand,shelf,own part,gears
+BP-454,Arm gear quarter,2,152x81x46,0.66,hand,shelf,own part,gears
+BP-456,Pinion,2,108x105x105,2.58,hand,shelf,own part,gears
+BP-457,Bracket cap,2,124x86x30,0.46,hand,shelf,own part,gears
+BP-458-L,Coupling half,2,91x90x78,2.0,hand,shelf,own part,gears
+BP-458-R,Coupling half,2,91x90x78,2.0,hand,shelf,own part,gears
+BP-459,Coupling star,2,91x86x14,0.04,hand,shelf,own part,gears
+BP-460,Dial,1,265x108x6,0.13,hand,shelf,own part,gears
+BP-461,Pointer,1,119x76x18,0.41,hand,shelf,own part,gears
+BP-462,Case gasket,1,390x165x2,0.03,pocket,shelf,own part,gears
+BP-463,Case hood,1,420x250x175,16.93,two-hand,shelf,own part,gears
+BP-466,Wheel hub,1,100x100x52,2.55,hand,shelf,own part,gears
+BP-467,Spoke,4,294x60x28,1.07,hand,shelf,own part,gears
+BP-468,Rim quarter,4,322x322x36,3.01,hand,shelf,own part,gears
+BP-485-L,Carriage,1,275x180x150,19.02,two-hand,shelf,own part,beam
+BP-485-R,Carriage,1,275x180x150,19.02,two-hand,shelf,own part,beam
+BP-488,Strut guide bracket,2,145x120x32,2.06,hand,shelf,own part,beam
+BP-490,Strut cup,2,198x178x42,0.96,hand,shelf,own part,beam
+BP-491,Strut rod,2,198x176x42,0.63,hand,shelf,own part,beam
+BP-492,Strut spring,2,296x265x41,1.55,pocket,shelf,own part,beam
+BP-494,Diaphragm,4,448x384x8,8.95,hand,shelf,own part,beam
+BP-497-L,End tongue,1,390x320x270,58.7,two-hand,shelf,own part,beam
+BP-497-R,End tongue,1,390x320x270,58.7,two-hand,shelf,own part,beam
+BP-499,Catch,2,256x98x32,1.53,hand,shelf,own part,beam
+BP-500,Bell crank,2,83x71x13,0.22,hand,shelf,own part,beam
+BP-502-L,Lift slide,1,268x53x50,0.54,hand,shelf,own part,beam
+BP-502-R,Lift slide,1,268x53x50,0.54,hand,shelf,own part,beam
+BP-503,Grab bar,2,280x60x60,0.93,hand,shelf,own part,beam
+BP-505,Pull rod,2,441x22x19,0.38,hand,shelf,own part,beam
+BP-506,Rod yoke,2,194x124x22,0.79,hand,shelf,own part,beam
+BP-509-L,Neck,1,428x320x205,22.26,two-hand,shelf,own part,beam
+BP-509-R,Neck,1,428x320x205,22.26,two-hand,shelf,own part,beam
+BP-511,Tail cone,2,310x310x93,3.18,two-hand,shelf,own part,fan
+BP-512,Motor drum,2,314x314x238,7.17,two-hand,shelf,own part,fan
+BP-513,Core ring,8,281x281x20,4.33,hand,shelf,own part,fan
+BP-517,Coil ring,2,260x242x28,0.2,hand,shelf,own part,fan
+BP-519,Guide vane,20,281x205x199,1.03,hand,shelf,own part,fan
+BP-520,Hollow vane,2,313x205x69,1.06,hand,shelf,own part,fan
+BP-521,Fan shaft,2,448x52x52,2.83,hand,shelf,own part,fan
+BP-522,Magnet wheel,2,145x145x88,4.19,hand,shelf,own part,fan
+BP-526,Motor cover,2,310x310x36,1.57,hand,shelf,own part,fan
+BP-527,Fan disc,2,301x299x153,15.88,two-hand,shelf,own part,fan
+BP-530,Fan blade,36,367x149x101,0.62,hand,shelf,own part,fan
+BP-531,Blade ring,2,300x299x10,1.83,hand,shelf,own part,fan
+BP-532,Spinner,2,310x310x168,2.01,hand,shelf,own part,fan
+BP-533,Swirl mark,2,215x191x110,0.02,pocket,shelf,own part,fan
+BP-535,Rub strip,12,415x244x117,0.19,hand,shelf,own part,fan
+BP-537,Power cable,2,360x14x14,0.07,pocket,shelf,own part,fan
+BP-552,Splice plate,16,155x74x35,1.56,hand,shelf,own part,topframe
+BP-553,Rail foot,16,130x115x100,3.36,hand,shelf,own part,topframe
+BP-564,Lower lead,2,533x157x55,0.23,hand,shelf,own part,topframe
+BP-567,Baffle,16,360x134x30,0.24,hand,shelf,own part,topframe
+BP-572,Sensor lead,2,310x127x26,0.04,pocket,shelf,own part,topframe
+BP-575,Drive cleat,8,537x135x135,0.38,hand,shelf,own part,topframe
+BP-577,Rim post,16,187x36x36,1.33,hand,shelf,own part,topframe
+BP-578,Lower side bar,4,508x30x30,1.07,hand,shelf,own part,topframe
+BP-584,Tenon,8,295x80x80,12.27,hand,shelf,own part,topframe
+BP-592,Sleeve,8,190x150x104,4.24,hand,shelf,own part,nose
+BP-598,Lifting eye,4,250x135x30,2.72,hand,shelf,own part,nose
+BP-637,Claw,24,60x54x52,0.95,hand,shelf,own part,shells
+BP-637-F,Small claw,8,54x44x42,0.59,hand,shelf,own part,shells
+BP-639,Seam foot,16,480x94x20,1.02,hand,shelf,own part,shells
+BP-666,Grip cup,16,132x46x40,0.09,hand,shelf,own part,shells
+BP-667,Fin stud,8,60x30x30,0.15,hand,shelf,own part,shells
+BP-672,Keyhole plate,4,216x105x58,1.22,hand,shelf,own part,fins
+BP-673,Short rib,2,305x240x54,1.89,hand,shelf,own part,fins
+BP-674,Middle rib,2,499x240x54,3.32,hand,shelf,own part,fins
+BP-677,Lower edge bar,2,561x486x152,4.81,hand,shelf,own part,fins
+BP-682,Release bar,2,242x32x20,0.57,pocket,shelf,own part,fins
+BP-684,Tip,2,542x272x234,3.13,hand,shelf,own part,fins
+BP-692,Hat bar,4,246x72x60,0.44,hand,shelf,own part,brow
+BP-707,Neck upright,4,520x341x10,0.54,hand,shelf,own part,neck
+BP-712,Roof clamp,2,160x125x70,7.32,hand,shelf,own part,neck
+BP-721,Nose shell,2,120x120x115,3.02,hand,shelf,own part,lines
+BP-722,Side can,2,152x152x101,2.99,hand,shelf,own part,lines
+BP-723-L,Plug shell,2,146x136x105,1.06,hand,shelf,own part,lines
+BP-723-R,Plug shell,2,146x136x105,1.06,hand,shelf,own part,lines
+BP-725,Carrier tube,2,500x144x144,20.49,two-hand,shelf,own part,lines
+BP-728,Cam shaft,2,270x71x58,2.62,hand,shelf,own part,lines
+BP-730,Twist grip,2,128x100x30,1.52,hand,shelf,own part,lines
+BP-735-L,Port cap,1,260x190x190,2.03,hand,shelf,own part,lines
+BP-735-R,Port cap,1,260x190x190,2.03,hand,shelf,own part,lines
+BP-743-L,Line ring,1,275x224x162,1.43,hand,shelf,own part,lines
+BP-743-R,Line ring,1,275x224x162,1.43,hand,shelf,own part,lines
+BP-746,Grip bar,2,187x14x14,0.22,hand,shelf,own part,lines
+OR-1008,Round seal Ø1008,2,1012x1012x19,0.78,pocket,rack,hardware,nose
+OR-1050,Round seal Ø1050,2,1053x1053x4,0.04,hand,rack,hardware,bell
+OR-672,Round seal Ø672,2,673x673x4,0.03,pocket,rack,hardware,topframe
+OR-884,Round seal Ø884,2,888x888x4,0.09,hand,rack,hardware,bell
+OR-890,Round seal Ø890,2,894x894x4,0.03,pocket,rack,hardware,topframe
+OR-898,Round seal Ø898,2,898x898x4,0.21,hand,rack,hardware,bell
+OR-956,Round seal Ø956,4,960x960x4,0.06,pocket,rack,hardware,topframe
+BP-108,Middle frame,2,681x590x171,19.05,two-hand,rack,own part,pump
+BP-151,Screw ring,2,995x984x329,43.41,two-hand,rack,own part,chamber
+BP-157,Flare,2,956x956x590,48.53,two-hand,rack,own part,chamber
+BP-161,Armour ring,2,1000x1000x30,20.28,two-hand,rack,own part,chamber
+BP-162,Cooling jacket,2,620x620x265,33.62,two-hand,rack,own part,chamber
+BP-171,Air casing,2,690x690x120,7.71,two-hand,rack,own part,chamber
+BP-172,Clamp band half,4,692x315x32,2.18,hand,rack,own part,chamber
+BP-177,Mounting ring,2,840x840x30,34.45,two-hand,rack,own part,chamber
+BP-208,Fore beam,2,1256x505x138,29.15,two-hand,rack,own part,thrust
+BP-209,Aft beam,2,1256x505x258,41.97,two-hand,rack,own part,thrust
+BP-227,Lower loom,2,792x787x497,0.0,hand,rack,own part,thrust
+BP-231,Barrel half,4,826x669x570,32.6,two-hand,rack,own part,thrust
+BP-255,Neck sleeve,2,836x836x414,19.55,hand,rack,own part,bell
+BP-257,Tube plate,2,1089x1089x18,22.09,two-hand,rack,own part,bell
+BP-258,Plate ring,2,1099x1099x4,2.68,hand,rack,own part,bell
+BP-259,Wall panel,24,1261x411x393,10.68,two-hand,rack,own part,bell
+BP-260,Seam strip,24,1080x345x26,1.91,hand,rack,own part,bell
+BP-261,Upper tube seal,2,948x948x1,0.44,hand,rack,own part,bell
+BP-262,Tube bank,24,1149x397x356,4.87,two-hand,rack,own part,bell
+BP-263,Small hoop,4,1252x787x36,4.15,two-hand,rack,own part,bell
+BP-264,Middle hoop,4,1392x882x48,5.36,two-hand,rack,own part,bell
+BP-265,Large hoop,4,1300x1300x52,13.7,two-hand,rack,own part,bell
+BP-266,Lower tube seal,2,1592x1592x2,1.81,hand,rack,own part,bell
+BP-271,Outer petal,12,1278x384x366,2.7,hand,rack,own part,bell
+BP-272,Inner petal,12,1278x461x461,4.08,hand,rack,own part,bell
+BP-275,Lip segment,12,791x408x84,10.11,two-hand,rack,own part,bell
+BP-276,Neck seal,2,874x874x25,2.34,hand,rack,own part,bell
+BP-301,Strap half,4,1038x729x48,1.89,two-hand,rack,own part,band
+BP-309,Handle rail,4,643x75x12,1.8,hand,rack,own part,band
+BP-328,Floor plate,1,872x383x12,28.55,two-hand,rack,own part,spine
+BP-342,Middle flange,2,2100x190x12,31.56,two-hand,rack,own part,spine
+BP-343,Outer flange,4,1038x190x148,16.65,two-hand,rack,own part,spine
+BP-352-L,Back plate,1,1027x420x35,32.97,two-hand,rack,own part,spine
+BP-352-R,Back plate,1,1027x420x35,32.97,two-hand,rack,own part,spine
+BP-355-L,"Chin half, left",1,690x632x569,22.58,two-hand,rack,own part,spine
+BP-355-R,"Chin half, right",1,690x632x569,29.03,two-hand,rack,own part,spine
+BP-358,Service lid,1,820x430x12,11.29,hand,rack,own part,spine
+BP-361,Rear cover,1,1748x916x17,30.38,two-hand,rack,own part,spine
+BP-372,Upright plate,4,660x250x16,20.15,two-hand,rack,own part,arms
+BP-380,Beam flange,4,1400x86x16,20.99,two-hand,rack,own part,arms
+BP-411,Back plate,2,980x980x14,74.99,two-hand,rack,own part,swivel
+BP-418,Toothed sector,2,614x372x36,28.52,two-hand,rack,own part,swivel
+BP-426,Rim ring,2,980x980x46,29.29,two-hand,rack,own part,swivel
+BP-428,Round cover,2,1000x1000x38,24.09,two-hand,rack,own part,swivel
+BP-432,Motor lead,2,832x643x52,0.17,hand,rack,own part,swivel
+BP-445,Middle shaft,1,1286x50x50,19.23,two-hand,rack,own part,gears
+BP-448,Worm shaft,1,1215x62x62,11.05,two-hand,rack,own part,gears
+BP-455,Side shaft,2,1681x50x50,23.77,two-hand,rack,own part,gears
+BP-482,Guide stop tube,2,774x64x64,8.57,hand,rack,own part,beam
+BP-484,Lift spring,2,814x97x97,16.23,two-hand,rack,own part,beam
+BP-487,Guide rod,2,1722x40x40,16.8,two-hand,rack,own part,beam
+BP-493,Front plate,1,1560x448x8,43.46,two-hand,rack,own part,beam
+BP-495-B,Bottom plate,1,1560x400x6,29.2,two-hand,rack,own part,beam
+BP-495-T,Top plate,1,1560x400x6,29.2,two-hand,rack,own part,beam
+BP-496,Rear plate,1,1560x448x8,42.81,two-hand,rack,own part,beam
+BP-536,Intake lip,2,1000x1000x174,10.34,two-hand,rack,own part,fan
+BP-551,Rail,16,827x60x50,9.97,two-hand,rack,own part,topframe
+BP-555,Side tie,8,690x60x25,2.64,two-hand,rack,own part,topframe
+BP-565,Tank floor ring,2,959x959x38,13.69,two-hand,rack,own part,topframe
+BP-566,Tank inner wall,2,893x893x356,8.93,two-hand,rack,own part,topframe
+BP-568,Tank outer wall,2,978x960x356,15.01,two-hand,rack,own part,topframe
+BP-569,Tank head ring,2,960x960x14,2.84,two-hand,rack,own part,topframe
+BP-574,Duct panel,8,651x569x260,1.3,two-hand,rack,own part,topframe
+BP-579,Upper side bar,4,668x30x30,1.46,hand,rack,own part,topframe
+BP-580,Bow,8,1640x370x30,4.1,two-hand,rack,own part,topframe
+BP-582,Brace rod,16,683x287x47,0.97,hand,rack,own part,topframe
+BP-583,Neck plate,4,1295x282x25,15.71,two-hand,rack,own part,topframe
+BP-585,Neck end skin,4,1500x302x265,4.32,two-hand,rack,own part,topframe
+BP-586,Neck side skin,4,740x265x5,1.89,hand,rack,own part,topframe
+BP-587,Intake sleeve,2,1200x1060x660,26.44,two-hand,rack,own part,topframe
+BP-588,Upper lead,2,1470x119x56,0.61,hand,rack,own part,topframe
+BP-594,Collar,2,1120x1120x142,7.21,two-hand,rack,own part,nose
+BP-595,Post,8,1155x40x40,2.84,two-hand,rack,own part,nose
+BP-597,Arch tie,4,640x60x50,14.75,hand,rack,own part,nose
+BP-599,Side rib,16,1570x372x25,1.45,hand,rack,own part,nose
+BP-600,Stringer,16,1135x22x22,1.47,hand,rack,own part,nose
+BP-601,Throat hoop,2,1120x1120x639,10.82,two-hand,rack,own part,nose
+BP-602,Middle hoop,2,1068x956x922,21.18,two-hand,rack,own part,nose
+BP-603,Mouth hoop,2,1088x945x612,5.66,two-hand,rack,own part,nose
+BP-605,Grille side,4,1160x140x89,20.16,hand,rack,own part,nose
+BP-606,Grille rail,4,1120x139x89,15.46,hand,rack,own part,nose
+BP-607,Intake vane,6,920x130x100,19.27,hand,rack,own part,nose
+BP-608,Bird screen,2,1054x874x10,6.23,hand,rack,own part,nose
+BP-609,Vent jamb,4,840x109x95,9.55,hand,rack,own part,nose
+BP-610,Vent rail,4,909x95x35,8.15,hand,rack,own part,nose
+BP-611,Louvre,10,950x157x74,2.85,hand,rack,own part,nose
+BP-612,Link bar,2,650x48x10,0.27,hand,rack,own part,nose
+BP-616,Nose lead,2,954x542x429,1.33,hand,rack,own part,nose
+BP-619,End strip,6,1124x150x6,2.73,hand,rack,own part,nose
+BP-620,Outer crown skin,2,1582x591x527,6.65,two-hand,rack,own part,nose
+BP-621,Inner crown skin,2,1582x529x496,11.2,two-hand,rack,own part,nose
+BP-622-L,End crown skin,2,1129x780x204,12.15,two-hand,rack,own part,nose
+BP-622-R,End crown skin,2,1129x780x204,12.15,two-hand,rack,own part,nose
+BP-623,Lid,2,1480x1179x559,35.12,two-hand,rack,own part,nose
+BP-624-L,Cheek rib,2,1480x520x35,1.46,hand,rack,own part,nose
+BP-624-R,Cheek rib,2,1480x520x35,1.46,hand,rack,own part,nose
+BP-625,Cheek panel,2,1025x1000x30,10.69,two-hand,rack,own part,nose
+BP-626,Cheek cap,2,1000x655x482,12.8,two-hand,rack,own part,nose
+BP-631,Rail plate,16,952x121x6,1.85,hand,rack,own part,shells
+BP-635,Lock bar,8,764x115x10,1.49,hand,rack,own part,shells
+BP-638,Long tube,16,1609x28x28,0.51,hand,rack,own part,shells
+BP-640,Striker bar,8,952x103x24,3.21,hand,rack,own part,shells
+BP-641,Lower shell's upper rib,2,1745x670x109,5.14,two-hand,rack,own part,shells
+BP-641-F-L,"Quarter rib, upper",2,836x670x116,3.22,two-hand,rack,own part,shells
+BP-641-F-R,"Quarter rib, upper",2,836x670x116,3.22,two-hand,rack,own part,shells
+BP-642,Lower shell's lower rib,2,1496x561x61,3.89,two-hand,rack,own part,shells
+BP-642-F-L,"Quarter rib, lower",2,712x563x75,2.03,two-hand,rack,own part,shells
+BP-642-F-R,"Quarter rib, lower",2,712x563x75,2.03,two-hand,rack,own part,shells
+BP-643,"Front rib, bottom",2,1786x570x60,3.04,two-hand,rack,own part,shells
+BP-644,"Front rib, top",2,1819x780x112,6.41,two-hand,rack,own part,shells
+BP-645,"Back rib, bottom",2,1786x729x60,3.54,two-hand,rack,own part,shells
+BP-646,"Back rib, top",2,1819x795x109,6.41,two-hand,rack,own part,shells
+BP-647,Bottom lip,2,1249x517x188,2.73,two-hand,rack,own part,shells
+BP-647-F-L,Quarter bottom lip,2,622x517x188,0.54,two-hand,rack,own part,shells
+BP-647-F-R,Quarter bottom lip,2,622x517x188,0.54,two-hand,rack,own part,shells
+BP-648,Bend strip,2,1621x582x28,0.96,hand,rack,own part,shells
+BP-648-F-L,Quarter bend strip,2,808x582x28,0.78,hand,rack,own part,shells
+BP-648-F-R,Quarter bend strip,2,808x582x28,0.78,hand,rack,own part,shells
+BP-649,Top bend strip,2,1815x212x29,0.76,hand,rack,own part,shells
+BP-650-F-L,Scooped side panel,2,1123x316x83,2.1,hand,rack,own part,shells
+BP-650-F-R,Scooped side panel,2,1123x316x83,2.1,hand,rack,own part,shells
+BP-650-L,Side panel,2,1123x316x83,2.02,hand,rack,own part,shells
+BP-650-R,Side panel,2,1123x316x83,2.02,hand,rack,own part,shells
+BP-651-L,Corner panel,4,1123x456x436,3.16,hand,rack,own part,shells
+BP-651-R,Corner panel,4,1123x456x436,3.16,hand,rack,own part,shells
+BP-652-G,Groove strip,2,1850x178x42,1.51,hand,rack,own part,shells
+BP-652-L,Front panel,2,1123x522x103,3.44,hand,rack,own part,shells
+BP-652-R,Front panel,2,1123x522x103,3.44,hand,rack,own part,shells
+BP-652-S,Soft strip,2,1795x167x27,0.21,hand,rack,own part,shells
+BP-652-T,Tongue strip,2,1850x178x70,3.86,hand,rack,own part,shells
+BP-653,Slotted back panel,2,1123x1050x103,4.49,hand,rack,own part,shells
+BP-654-L,Lower side panel,4,733x231x189,1.0,hand,rack,own part,shells
+BP-654-R,Lower side panel,4,733x231x189,1.0,hand,rack,own part,shells
+BP-655-L,Lower corner panel,4,733x463x356,2.39,hand,rack,own part,shells
+BP-655-R,Lower corner panel,4,733x463x356,2.39,hand,rack,own part,shells
+BP-656,Lower end panel,2,889x732x67,4.98,hand,rack,own part,shells
+BP-656-F-L,Quarter end panel,2,732x442x67,2.41,hand,rack,own part,shells
+BP-656-F-R,Quarter end panel,2,732x442x67,2.41,hand,rack,own part,shells
+BP-657-L,Top side panel,4,1710x436x24,5.45,hand,rack,own part,shells
+BP-657-R,Top side panel,4,1710x436x24,5.45,hand,rack,own part,shells
+BP-658-L,Top foot corner,2,639x362x230,1.5,hand,rack,own part,shells
+BP-658-R,Top foot corner,2,639x362x230,1.5,hand,rack,own part,shells
+BP-659,Top foot panel,2,1086x639x34,4.56,hand,rack,own part,shells
+BP-660-L,"Creased corner, left",2,1060x408x371,2.73,hand,rack,own part,shells
+BP-660-R,"Creased corner, right",2,1060x408x371,2.73,hand,rack,own part,shells
+BP-661,Top front panel,2,1111x1060x212,6.36,hand,rack,own part,shells
+BP-662-L,Top back corner,2,1710x437x376,4.78,hand,rack,own part,shells
+BP-662-R,Top back corner,2,1710x437x376,4.78,hand,rack,own part,shells
+BP-663,Slotted top panel,2,1710x1111x85,9.55,hand,rack,own part,shells
+BP-664,Slot tray,4,922x182x25,1.66,hand,rack,own part,shells
+BP-665,Lower back top seal,2,1769x677x28,0.26,hand,rack,own part,shells
+BP-665-B,Lower back bottom seal,2,1242x516x9,0.11,hand,rack,own part,shells
+BP-665-F-L,Quarter top seal,2,881x373x28,0.31,hand,rack,own part,shells
+BP-665-F-R,Quarter top seal,2,881x373x28,0.31,hand,rack,own part,shells
+BP-665-FB-L,Quarter bottom seal,2,618x516x9,0.14,hand,rack,own part,shells
+BP-665-FB-R,Quarter bottom seal,2,618x516x9,0.14,hand,rack,own part,shells
+BP-665-T,Neck seal,4,1829x796x30,0.95,hand,rack,own part,shells
+BP-665-TB,Top back lower seal,2,1789x715x30,0.84,hand,rack,own part,shells
+BP-665-TF,Top front lower seal,2,1788x557x31,0.75,hand,rack,own part,shells
+BP-671,Root spar,2,1230x220x181,9.48,two-hand,rack,own part,fins
+BP-675,Long rib,2,660x240x54,4.08,hand,rack,own part,fins
+BP-676,Edge bar,2,2043x561x152,7.4,two-hand,rack,own part,fins
+BP-678-B,"Skin, rear",2,2106x774x49,6.84,two-hand,rack,own part,fins
+BP-678-F,"Skin, front",2,2106x774x49,8.67,two-hand,rack,own part,fins
+BP-691,Brow skin,1,2040x270x85,10.53,two-hand,rack,own part,brow
+BP-708,Neck rail,2,2020x38x10,2.06,two-hand,rack,own part,neck
+BP-709,Shelf,1,1120x582x85,25.17,two-hand,rack,own part,neck
+BP-710,Neck back skin,1,2040x560x328,13.49,two-hand,rack,own part,neck
+BP-711,Neck front skin,1,2040x530x311,16.64,two-hand,rack,own part,neck
+BP-732-L,Inner cable,1,949x551x189,0.2,hand,rack,own part,lines
+BP-732-R,Inner cable,1,949x551x189,0.2,hand,rack,own part,lines
+BP-736-L,Coiled line,1,1230x1033x897,11.4,two-hand,rack,own part,lines
+BP-736-R,Coiled line,1,1230x1033x897,11.4,two-hand,rack,own part,lines
+BP-740-L,Swivel lead,1,2136x1010x499,0.0,hand,rack,own part,lines
+BP-740-R,Swivel lead,1,2136x1010x499,0.0,hand,rack,own part,lines
+BP-156,Wedge ring,2,1008x999x183,78.9,crane,crane stand,own part,chamber
+BP-201,Joint flange,2,1380x940x25,62.02,crane,crane stand,own part,thrust
+BP-203,Stub axle,4,415x300x300,51.26,crane,crane stand,own part,thrust
+BP-212,Base plate,2,1280x905x45,64.74,crane,crane stand,own part,thrust
+BP-251,Neck ring,2,910x910x380,73.16,crane,crane stand,own part,bell
+BP-256,Upper ring,2,1112x1112x107,60.81,crane,crane stand,own part,bell
+BP-267,Lower ring,2,1644x1644x98,69.17,crane,crane stand,own part,bell
+BP-321,Lower bottom plate,1,4680x190x15,102.13,crane,crane stand,own part,spine
+BP-322,Lower front plate,1,4680x290x20,181.73,crane,crane stand,own part,spine
+BP-324-L,Lower eye,1,455x300x210,80.12,crane,crane stand,own part,spine
+BP-324-R,Lower eye,1,455x300x210,80.12,crane,crane stand,own part,spine
+BP-326,Lower rear plate,1,4680x290x12,108.19,crane,crane stand,own part,spine
+BP-327,Lower top plate,1,4280x190x15,92.92,crane,crane stand,own part,spine
+BP-329-L,Web,1,2140x800x20,221.22,crane,crane stand,own part,spine
+BP-329-R,Web,1,2140x800x20,221.22,crane,crane stand,own part,spine
+BP-333,Spine front plate,1,1045x860x15,101.64,crane,crane stand,own part,spine
+BP-335-L,Corner plate,1,1020x193x190,29.17,crane,crane stand,own part,spine
+BP-335-R,Corner plate,1,1020x193x190,29.17,crane,crane stand,own part,spine
+BP-339-L,Side plate,1,1700x527x15,101.85,crane,crane stand,own part,spine
+BP-339-R,Side plate,1,1700x527x15,101.85,crane,crane stand,own part,spine
+BP-340-L,Rear corner plate,1,1700x156x90,28.86,crane,crane stand,own part,spine
+BP-340-R,Rear corner plate,1,1700x156x90,28.86,crane,crane stand,own part,spine
+BP-341,Upper rear plate,1,4680x371x12,94.05,crane,crane stand,own part,spine
+BP-346-L,Upper eye,1,455x252x210,56.44,crane,crane stand,own part,spine
+BP-346-R,Upper eye,1,455x252x210,56.44,crane,crane stand,own part,spine
+BP-347,Upper front plate,1,4680x371x20,163.07,crane,crane stand,own part,spine
+BP-356,Top front plate,1,1106x560x205,79.23,crane,crane stand,own part,spine
+BP-357,Roof,1,1132x613x72,57.81,crane,crane stand,own part,spine
+BP-371-L,Shoulder block,1,800x330x240,201.95,crane,crane stand,own part,arms
+BP-371-R,Shoulder block,1,800x330x240,201.95,crane,crane stand,own part,arms
+BP-375-L,Hinge block,1,560x275x250,81.08,crane,crane stand,own part,arms
+BP-375-R,Hinge block,1,560x275x250,81.08,crane,crane stand,own part,arms
+BP-379,Beam web,4,1400x320x16,57.55,crane,crane stand,own part,arms
+BP-383-L,Outer cheek,1,870x470x40,85.22,crane,crane stand,own part,arms
+BP-383-R,Outer cheek,1,870x470x40,85.22,crane,crane stand,own part,arms
+BP-384-L,Inner cheek,1,1030x360x40,91.35,crane,crane stand,own part,arms
+BP-384-R,Inner cheek,1,1030x360x40,91.35,crane,crane stand,own part,arms
+BP-385,Engine cup,4,400x320x100,56.88,crane,crane stand,own part,arms
+BP-394-L,Hook arm,1,495x125x60,27.73,crane,crane stand,own part,arms
+BP-394-R,Hook arm,1,495x125x60,27.73,crane,crane stand,own part,arms
+BP-395-L,Beam hook,1,470x290x155,64.07,crane,crane stand,own part,arms
+BP-395-R,Beam hook,1,470x290x155,64.07,crane,crane stand,own part,arms
+BP-400,Hinge post,2,1420x160x160,161.15,crane,crane stand,own part,arms
+BP-518,Seat ring,2,1080x1080x360,47.24,crane,crane stand,own part,fan
+BP-534,Fan casing,2,1000x1000x230,13.45,crane,crane stand,own part,fan
+BP-554,Base plate,2,1280x925x15,31.97,crane,crane stand,own part,topframe
+BP-560,Joint flange,2,1380x940x25,168.64,crane,crane stand,own part,topframe
+BP-576,Fan seat ring,2,1200x1080x58,76.22,crane,crane stand,own part,topframe
+BP-591,Floor plate,2,1690x1490x15,57.45,crane,crane stand,own part,nose
+BP-596,Arch,4,1810x1075x12,13.13,crane,crane stand,own part,nose
+BP-617,Outer side skin,2,1583x1557x360,35.91,crane,crane stand,own part,nose
+BP-618,Inner side skin,2,1583x1222x360,28.18,crane,crane stand,own part,nose

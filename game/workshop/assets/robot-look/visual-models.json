@@ -56,6 +56,21 @@
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
    "status": "3D-03 brief 3; the third hip lug is drawn on it until its own step, and on the right leg every lug and the neck collar"
   },
+  "service-block": {
+   "path": "res://assets/robot-look/service-block.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "3D-03 brief 6a; the loop parked in its clips"
+  },
+  "thigh-channel": {
+   "path": "res://assets/robot-look/thigh-channel.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "3D-03 brief 6a; only the knee manifold is used until the pipes are built"
+  },
+  "knee-crossover": {
+   "path": "res://assets/robot-look/knee-crossover.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "3D-03 brief 6a; only the feed manifold is used until the hoses are built"
+  },
   "hip-cylinder": {
    "path": "res://assets/robot-look/hip-cylinder.glb",
    "space": "PV-200 cartridge-local metres (the hip_cylinder source space)",
@@ -135,6 +150,26 @@
   "H-12030__A002": {
    "source": "calf-armour-left",
    "node": "H-12030__001",
+   "frame": "source"
+  },
+  "H-12030__A003": {
+   "source": "service-block",
+   "node": "H-12030__023",
+   "frame": "source"
+  },
+  "H-12030__A004": {
+   "source": "service-block",
+   "node": "H-12030__024",
+   "frame": "source"
+  },
+  "H-12030__A005": {
+   "source": "service-block",
+   "node": "H-12030__025",
+   "frame": "source"
+  },
+  "H-12030__A006": {
+   "source": "service-block",
+   "node": "H-12030__026",
    "frame": "source"
   },
   "H-12030__K001": {
@@ -255,6 +290,46 @@
   "H-12040__A008": {
    "source": "knee-left",
    "node": "H-12040__006",
+   "frame": "source"
+  },
+  "H-12040__A009": {
+   "source": "knee-crossover",
+   "node": "H-12040__042",
+   "frame": "source"
+  },
+  "H-12040__A010": {
+   "source": "knee-crossover",
+   "node": "H-12040__041",
+   "frame": "source"
+  },
+  "H-12040__A011": {
+   "source": "knee-crossover",
+   "node": "H-12040__044",
+   "frame": "source"
+  },
+  "H-12040__A012": {
+   "source": "knee-crossover",
+   "node": "H-12040__043",
+   "frame": "source"
+  },
+  "H-12040__A013": {
+   "source": "thigh-channel",
+   "node": "H-12040__037",
+   "frame": "source"
+  },
+  "H-12040__A014": {
+   "source": "thigh-channel",
+   "node": "H-12040__038",
+   "frame": "source"
+  },
+  "H-12040__A015": {
+   "source": "thigh-channel",
+   "node": "H-12040__039",
+   "frame": "source"
+  },
+  "H-12040__A016": {
+   "source": "thigh-channel",
+   "node": "H-12040__040",
    "frame": "source"
   },
   "H-12040__K001": {
@@ -405,6 +480,26 @@
   "H-24070__A024": {
    "source": "knee-drive-left",
    "node": "H-24070__038",
+   "frame": "source"
+  },
+  "H-24070__A025": {
+   "source": "service-block",
+   "node": "H-24070__041",
+   "frame": "source"
+  },
+  "H-24070__A026": {
+   "source": "service-block",
+   "node": "H-24070__042",
+   "frame": "source"
+  },
+  "H-24070__A027": {
+   "source": "service-block",
+   "node": "H-24070__043",
+   "frame": "source"
+  },
+  "H-24070__A028": {
+   "source": "service-block",
+   "node": "H-24070__044",
    "frame": "source"
   },
   "H-24090__A001": {
@@ -627,6 +722,26 @@
   "LG-242-L__001": {
    "source": "spar-left",
    "node": "LG-242-L__001",
+   "frame": "source"
+  },
+  "LG-250-L__001": {
+   "source": "service-block",
+   "node": "LG-250-L__001",
+   "frame": "source"
+  },
+  "LG-255__001": {
+   "source": "service-block",
+   "node": "LG-255__001",
+   "frame": "source"
+  },
+  "LG-256__001": {
+   "source": "service-block",
+   "node": "LG-256__001",
+   "frame": "source"
+  },
+  "LG-256__002": {
+   "source": "service-block",
+   "node": "LG-256__002",
    "frame": "source"
   },
   "LG-265-L__001": {
@@ -903,6 +1018,16 @@
   "LG-483-L__001": {
    "source": "shin-left",
    "node": "LG-483-L__001",
+   "frame": "source"
+  },
+  "LG-500__001": {
+   "source": "thigh-channel",
+   "node": "LG-500__001",
+   "frame": "source"
+  },
+  "LG-505__001": {
+   "source": "knee-crossover",
+   "node": "LG-505__001",
    "frame": "source"
   },
   "LG-512__001": {
@@ -2010,6 +2135,66 @@
    "node": "W-12__011",
    "frame": "source"
   },
+  "W-12__A011": {
+   "source": "service-block",
+   "node": "W-12__061",
+   "frame": "source"
+  },
+  "W-12__A012": {
+   "source": "service-block",
+   "node": "W-12__062",
+   "frame": "source"
+  },
+  "W-12__A013": {
+   "source": "service-block",
+   "node": "W-12__063",
+   "frame": "source"
+  },
+  "W-12__A014": {
+   "source": "service-block",
+   "node": "W-12__064",
+   "frame": "source"
+  },
+  "W-12__A015": {
+   "source": "knee-crossover",
+   "node": "W-12__070",
+   "frame": "source"
+  },
+  "W-12__A016": {
+   "source": "knee-crossover",
+   "node": "W-12__069",
+   "frame": "source"
+  },
+  "W-12__A017": {
+   "source": "knee-crossover",
+   "node": "W-12__072",
+   "frame": "source"
+  },
+  "W-12__A018": {
+   "source": "knee-crossover",
+   "node": "W-12__071",
+   "frame": "source"
+  },
+  "W-12__A019": {
+   "source": "thigh-channel",
+   "node": "W-12__065",
+   "frame": "source"
+  },
+  "W-12__A020": {
+   "source": "thigh-channel",
+   "node": "W-12__066",
+   "frame": "source"
+  },
+  "W-12__A021": {
+   "source": "thigh-channel",
+   "node": "W-12__067",
+   "frame": "source"
+  },
+  "W-12__A022": {
+   "source": "thigh-channel",
+   "node": "W-12__068",
+   "frame": "source"
+  },
   "W-12__K001": {
    "source": "knee-cylinder",
    "node": "W-12__021",
@@ -2398,6 +2583,26 @@
   "W-24__A056": {
    "source": "shin-left",
    "node": "W-24__056",
+   "frame": "source"
+  },
+  "W-24__A057": {
+   "source": "service-block",
+   "node": "W-24__103",
+   "frame": "source"
+  },
+  "W-24__A058": {
+   "source": "service-block",
+   "node": "W-24__104",
+   "frame": "source"
+  },
+  "W-24__A059": {
+   "source": "service-block",
+   "node": "W-24__105",
+   "frame": "source"
+  },
+  "W-24__A060": {
+   "source": "service-block",
+   "node": "W-24__106",
    "frame": "source"
   },
   "W-24__H097": {
@@ -3016,6 +3221,27 @@
    ]
   },
   {
+   "id": "knee-crossover-right",
+   "source": "knee-crossover",
+   "assembly": "right_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "shin",
+   "mirror": true,
+   "nodes": [
+    "H-12040__041",
+    "H-12040__042",
+    "H-12040__043",
+    "H-12040__044",
+    "LG-505__001",
+    "W-12__069",
+    "W-12__070",
+    "W-12__071",
+    "W-12__072"
+   ]
+  },
+  {
    "id": "knee-cylinder-right",
    "source": "knee-cylinder",
    "assembly": "right_leg",
@@ -3202,6 +3428,16 @@
    ]
   },
   {
+   "id": "service-block-right",
+   "source": "service-block",
+   "assembly": "right_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "spar",
+   "mirror": true
+  },
+  {
    "id": "shin-right",
    "source": "shin-left",
    "assembly": "right_leg",
@@ -3242,6 +3478,27 @@
    "frame": "source",
    "slot": "spar",
    "mirror": true
+  },
+  {
+   "id": "thigh-channel-right",
+   "source": "thigh-channel",
+   "assembly": "right_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "spar",
+   "mirror": true,
+   "nodes": [
+    "H-12040__037",
+    "H-12040__038",
+    "H-12040__039",
+    "H-12040__040",
+    "LG-500__001",
+    "W-12__065",
+    "W-12__066",
+    "W-12__067",
+    "W-12__068"
+   ]
   }
  ],
  "unmapped": {
@@ -3393,6 +3650,45 @@
    "LG-506-A__001": "new part",
    "LG-506-B__001": "new part",
    "LG-512__001": "new part"
+  },
+  "thigh-channel": {
+   "H-12030__027": "hardware of unmapped LG-520-A__001",
+   "H-12030__028": "hardware of unmapped LG-520-A__001",
+   "H-12030__029": "hardware of unmapped LG-520-B__001",
+   "H-12030__030": "hardware of unmapped LG-520-B__001",
+   "H-12030__031": "hardware of unmapped LG-520-C__001",
+   "H-12030__032": "hardware of unmapped LG-520-C__001",
+   "LG-230__001": "new part",
+   "LG-501-L__001": "new part",
+   "LG-502-A__001": "new part",
+   "LG-502-B__001": "new part",
+   "LG-503-L__001": "new part",
+   "LG-510__001": "new part",
+   "LG-520-A__001": "new part",
+   "LG-520-B__001": "new part",
+   "LG-520-C__001": "new part",
+   "LG-H12230__001": "hardware of unmapped LG-230__001",
+   "LG-H12230__002": "hardware of unmapped LG-230__001",
+   "LG-H12230__003": "hardware of unmapped LG-230__001",
+   "LG-H12230__004": "hardware of unmapped LG-230__001",
+   "LG-H12230__005": "hardware of unmapped LG-230__001",
+   "LG-H12230__006": "hardware of unmapped LG-230__001",
+   "W-12__073": "hardware of unmapped LG-520-A__001",
+   "W-12__074": "hardware of unmapped LG-520-A__001",
+   "W-12__075": "hardware of unmapped LG-520-B__001",
+   "W-12__076": "hardware of unmapped LG-520-B__001",
+   "W-12__077": "hardware of unmapped LG-520-C__001",
+   "W-12__078": "hardware of unmapped LG-520-C__001",
+   "W-12__079": "hardware of unmapped LG-230__001",
+   "W-12__080": "hardware of unmapped LG-230__001",
+   "W-12__081": "hardware of unmapped LG-230__001",
+   "W-12__082": "hardware of unmapped LG-230__001",
+   "W-12__083": "hardware of unmapped LG-230__001",
+   "W-12__084": "hardware of unmapped LG-230__001"
+  },
+  "knee-crossover": {
+   "LG-504__001": "new part",
+   "LG-511__001": "new part"
   }
  }
 }
