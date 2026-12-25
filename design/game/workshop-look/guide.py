@@ -245,6 +245,14 @@ def stores():
         at(x, 1.85, 20.5, .7, .5, 4.4, "metal")
 
 
+def crane_bay():
+    """Proposed, for the crane-bay view only: the platform's painted landing spot and the duct to the gantry's foot."""
+    x0, x1, z0, z1 = 9.4 - 1.45, 9.4 + 1.45, 20.72 - 1.2, 20.72 + 1.2
+    for a, b, c, d in ((x0, x1, z1 - .1, z1), (x0, x0 + .1, z0, z1), (x1 - .1, x1, z0, z1)): box((a, 0, c), (b, .006, d), "yellow")
+    for i in range(12): box((x0 + i * 2.9 / 12, 0, z0), (x0 + (i + 1) * 2.9 / 12, .006, z0 + .25), "yellow" if i % 2 else "rubber")
+    for a, b, c, d in ((7.68, 7.92, 23.1, 25.7), (7.68, 9.32, 25.46, 25.7), (9.08, 9.32, 25.46, 30.4)): box((a, 0, c), (b, .05, d), "slate")
+
+
 # ------------------------------------------------------------------ drawing
 SHADE = {(0, 1): 1.0, (0, -1): .74, (1, 1): .90, (1, -1): .80, (2, 1): .86, (2, -1): .93}
 
@@ -312,5 +320,8 @@ if __name__ == "__main__":
     solids(); shelving(); lifts(); rigs(); stores(); robot()
     views = json.loads((HERE / "cameras.json").read_text())
     for name in sys.argv[1:] or views:
+        hall = len(BOXES)
+        if name == "crane-bay": crane_bay()
         save(HERE / "guides" / (name + ".png"), render(views[name]))
+        del BOXES[hall:]
         print(name)
