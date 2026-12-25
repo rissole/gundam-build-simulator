@@ -36,6 +36,15 @@ const TURN := PI/2
 const PICK_UP := .45
 const PER_PIECE := .02
 const HEAVIEST := .85
+## Brushing past something it is steered nearly along, it glides: sideways a share of its
+## way, turning this fast, at this share of its speed. Met steeper than STEEP, it stops.
+const STEEP := .5
+const GLIDE := .35
+const GLIDE_TURN := .7
+const GLIDE_PACE := .7
+## Caught by an edge no more than this, it is walked aside clear of it, this fast.
+const CAUGHT := .08
+const ASIDE := .5
 ## Seconds it rolls on for once let go.
 const ROLL_ON := .25
 const FLOOR_STEP := .03
@@ -69,6 +78,7 @@ var _voices: Dictionary = {}
 var _airborne := 0.0
 var _feet := Vector3.ZERO
 var _rolled := 0.0
+var _wheels_round := 0.0
 var _dirty := true
 var _settle := true
 
@@ -523,25 +533,49 @@ func physics(delta: float) -> void:
 	if not (is_zero_approx(speed) and is_zero_approx(spin)):_roll(delta)
 	if grip != 0:_step_in(delta)
 
-## One tick of rolling: the whole move, then without the turn, then the turn
-## alone, then what is left of the gap. Nothing is ever pushed.
+## One tick of rolling: the whole move, then without the turn, then gliding along what
+## it brushes, then the turn alone, then what is left of the gap. Nothing is ever pushed.
 func _roll(delta: float) -> void:
 	var from := global_transform
 	var ignored := _ignored()
 	var stuck := _depth(from,ignored)
-	for attempt in [[1.0,1.0],[1.0,0.0],[0.0,1.0],[.3,0.0]]:
-		if (is_zero_approx(speed) and attempt[1]==0.0) or (is_zero_approx(spin) and attempt[1]==1.0 and attempt[0]==0.0):continue
-		var yaw: float = spin*delta*attempt[1]
-		var basis := Basis(Vector3.UP,yaw)*from.basis
-		var to := Transform3D(basis.orthonormalized(),from.origin+basis.x*speed*delta*attempt[0])
-		if not _clear(from,to,ignored,stuck):continue
-		if attempt[1]==0.0:spin = 0.0
-		if attempt[0]!=1.0:_bump()
-		_move(from,to,yaw)
-		_rolled += absf(speed)*delta*attempt[0]
-		if _rolled > .6:_rolled = 0.0;_say("tick",-24)
-		return
+	var go := speed*delta
+	if _try(from,go,0.0,spin*delta,ignored,stuck):return
+	if not is_zero_approx(spin) and not is_zero_approx(speed) and _try(from,go,0.0,0.0,ignored,stuck):spin = 0.0;return
+	if not is_zero_approx(speed):
+		var off := _pushed_off(from.translated_local(Vector3(go,0,0)),ignored)
+		if off != Vector2.ZERO and -off.x*signf(go) < STEEP:
+			for way in [[1.0,1.0],[1.0,0.0],[0.0,1.0]]:
+				if _try(from,go*GLIDE_PACE,absf(go)*GLIDE*signf(off.y)*way[0],GLIDE_TURN*delta*_wheels_round*way[1],ignored,stuck):return
+		for side in [-1.0,1.0]:
+			if grip != 0 and _depth(from.translated_local(Vector3(signf(go)*CAUGHT*1.5,0,side*CAUGHT)),ignored)==0.0 and _try(from,0.0,side*ASIDE*delta,0.0,ignored,stuck):speed = move_toward(speed,0.0,absf(speed)*.2);return
+	if not is_zero_approx(spin) and _try(from,0.0,0.0,spin*delta,ignored,stuck):_bump();return
+	if not is_zero_approx(speed) and _try(from,go*.3,0.0,0.0,ignored,stuck):spin = 0.0;_bump();return
 	_bump();spin = 0.0
+
+## Which way what it would meet at `pose` stands off it, in its own frame (along, aside),
+## and in `_wheels_round` which way that turns it.
+func _pushed_off(pose: Transform3D, ignored: Array[RID]) -> Vector2:
+	var way := Vector3.ZERO
+	var torque := 0.0
+	for box in _hulls():
+		var pairs := get_world_3d().direct_space_state.collide_shape(_query(box,pose,PhysicsLayers.ALL,ignored),16)
+		for i in range(0,pairs.size(),2):
+			var push: Vector3 = (pairs[i+1]-pairs[i])*Vector3(1,0,1)
+			way += push;torque += (pairs[i]-pose.origin).cross(push).y
+	_wheels_round = signf(torque)
+	var flat := pose.basis.inverse()*way
+	return Vector2(flat.x,flat.z).normalized()
+
+## Rolls it `along` and `aside` in its own frame and turns it, where that is clear.
+func _try(from: Transform3D, along: float, aside: float, yaw: float, ignored: Array[RID], stuck: float) -> bool:
+	var basis := (Basis(Vector3.UP,yaw)*from.basis).orthonormalized()
+	var to := Transform3D(basis,from.origin+basis.x*along+basis.z*aside)
+	if not _clear(from,to,ignored,stuck):return false
+	_move(from,to,yaw)
+	_rolled += absf(along)
+	if _rolled > .6:_rolled = 0.0;_say("tick",-24)
+	return true
 
 func _bump() -> void:
 	if absf(speed) > .8:_say("clunk",-14)
