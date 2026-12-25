@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJSON(github.event_name == 'push' && '["navy", "blue"]' || '["branch", "main"]') }}
+        version: ${{ fromJSON(github.event_name == 'push' && '["navy", "navy_painted", "blue"]' || '["branch", "main"]') }}
         part: ${{ fromJSON(github.event_name == 'push' && '[1]' || '[1, 2, 3, 4, 5]') }}
     steps:
       - uses: actions/checkout@v4
@@ -47,6 +47,9 @@ jobs:
         run: |
           git fetch -q --depth 1 origin "$SHA"
           git checkout -q FETCH_HEAD -- game/workshop/tools/look_shots.gd game/workshop/tools/look_shots.py game/workshop/tools/look_places.json
+      # Trial: against mid blue walls the slate goes darker, as in that painting.
+      - if: matrix.version == 'blue'
+        run: sed -i 's/5d6a78/3b444e/' game/workshop/scripts/platform_kit.gd
       - uses: ./.github/actions/godot
       - name: Software Vulkan and a virtual screen
         run: |

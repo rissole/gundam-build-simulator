@@ -14,10 +14,12 @@ const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 ## The hall's own colours, all of them here. `steel` is the roof's; `ink` the wall
 ## lettering. Equipment keeps the kit's palette (platform_kit.gd ROLES).
 const SHADES = {
-	"navy": {"wall":"335276","plinth":"5c6570","floor":"505c6c","joint":"353d47","roof":"34506e","steel":SLATE,"door":"50647a","ink":"c4cfd8"},
+	"navy": {"wall":"335276","plinth":"5c6570","floor":"828d9a","joint":"59626c","roof":"34506e","steel":SLATE,"door":"50647a","ink":"c4cfd8"},
+	"navy_painted": {"wall":"335276","plinth":"5c6570","floor":"505c6c","joint":"353d47","roof":"34506e","steel":SLATE,"door":"50647a","ink":"c4cfd8"},
 	"blue": {"wall":"6996c1","plinth":"5c6570","floor":"505c6c","joint":"353d47","roof":"45607c","steel":SLATE,"door":"8aa8c2","ink":"eef3f7"},
 }
-## The user is choosing between the two: try the other with -- --hall=blue.
+## The user is choosing: try another with -- --hall=blue. `navy_painted` has the
+## painting's own floor, the same shade as the slate.
 const SHADE = "navy"
 const KEY = 0.58
 ## Compatibility adds a shadowed light to the finished picture, past the screen's
@@ -73,6 +75,7 @@ func build(env: Environment, key: DirectionalLight3D) -> void:
 	_walkway_strips(blockout)
 
 func _environment(env: Environment, key: DirectionalLight3D) -> void:
+	var browser: bool = RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	env.background_color = Color(shade().wall)
 	env.sky = _hall_sky()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -83,13 +86,13 @@ func _environment(env: Environment, key: DirectionalLight3D) -> void:
 	# Contact shading under and between things, where the key's shadow is not.
 	env.ssao_enabled = true
 	env.ssao_radius = .6
-	env.ssao_intensity = 4.0
+	env.ssao_intensity = 1.5 if browser else 4.0 # Stronger, the browser's breaks into dots at edges.
 	env.ssao_power = 1.5
 	env.ssao_light_affect = .6
 	# From high overhead, a little south-east: shadows stay under what casts them,
 	# and the gantry's and rigs' hall side is the lit one.
 	key.rotation_degrees = Vector3(-70,143,0)
-	key.light_energy = KEY_COMPATIBILITY if RenderingServer.get_current_rendering_method() == "gl_compatibility" else KEY
+	key.light_energy = KEY_COMPATIBILITY if browser else KEY
 	key.light_color = Color("fff6ea")
 	key.shadow_opacity = 1.0
 	key.shadow_blur = 1.2
