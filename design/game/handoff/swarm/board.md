@@ -38,17 +38,24 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | C-I1 the core's parts in the game | Integration | on main: 770 pieces with models, seats and order; not loaded in play yet. Stage check green (run 51713763820).  PC-228's countersinks, PC-252's flats, lighter PC-235 and PC-218 repaired (`swarm/M4`, `34f7eeba`) | `e2036fa9` | |
 | C-I2 the coils, leads and earth cap, wound by hand | Integration | on main; new stage "Power core coils", 41 steps; stage check green (run 51752533692). Last commit (the stand under the reel) not reviewed | `6ba9ec4a` | |
 | C-I3 the core's rig: clamps, yoke, bridge, crane pickup, order gates | Integration | running | `swarm/C3` | |
-| M3 the chest's models | Modelling writes briefs, Astra models | runs 1 to 4 made (60 part kinds); run 4 waits for the corrected check. Next 5, 7, 9, 10, then 6, 11, 16 and 18 (core frame). Never push `swarm/M3` | `swarm/M3` | |
+| M3 the chest's models | Modelling writes briefs, Astra models | runs 1 to 5 and 7 (cockpit) made; run 7 being judged, 1 to 5 rebuilt with the newer tool, then the merge batch (goes before M7). Astra next: 9, 10, 16; 11 and 18 after CH5; 6 and 823, 839, 849 after A3's shoulder. Never push `swarm/M3` | `swarm/M3` | |
 | BP5 the boosters from single pieces | Build Sequence | on main (squashed; never push `swarm/BP1`, its history has home paths): 4,243 pieces, 665 part numbers, 348 pages, 32 model groups in `design/torso/backpack/model-briefs/`. Every check passes. Next: briefs for groups 01, 02 and 11, then a look check | `28969ab8` | |
 | CH3 one number, one shape | Build Sequence | on main: 3,850 pieces, 916 part numbers, 486 pages; `whole.py fit` passes | `1b984263` | |
 | CH4 the core frame ("Core frame A"), arm motors, checks, numbers | Build Sequence | on main (squashed; never push `swarm/CH1`, its history has home paths; start new chest work from main): 21 sub-assemblies, 4,056 pieces, 973 part numbers, 509 pages. Core frame 210 pieces, 23 pages. Four must-fix findings fixed, fixes not re-reviewed. Open: crane with 259 kg more, hand room at the long clamp nut and sill wedge, `design/game/workshop-upper-body/plan.py` has old numbers and no core frame | `357b7102` | |
-| A1 left arm's direction: how it's built, ranges for the robot fitting its own head | Build Sequence | running | `swarm/A1` | |
-| A2 left arm's concept sheets | Look, Astra draws | v1 sheets drawn, shapes drifted; round 2 (separate pictures over measured guides) queued on Astra (`54895b2f`); user's yes needed before any part breakdown | `swarm/A2` | A1's numbers |
+| A1 left arm's [direction](../../../arms/direction.md): how it's built, ranges for the robot fitting its own head | Build Sequence | on main. **User, 2026-12-25: "Arm C+B, 1A, 2A / mast is great design!"** Last fixes not rechecked | `2a868fbf` | |
+| A2 left arm's [sheets](../../../visual-design/arm-sheets.md) | Look, Astra draws | on main; look C+B chosen. Before detailing: does the forearm clear the pauldron past 130° of bend; elbow rams at 0.26 fit the guard; fist 0.3 m wider | `0ef58167` | |
+| A3 the arm from single pieces: turning shoulder and chest socket first, then motors, bone, roll ring, elbow, forearm, wrist, hand, pauldron, armour | Build Sequence, with builders | running | `swarm/A3` | |
+| A4 the mast: the arm's rig, capstan bar, glove, chain, oil buttons | Build Sequence (rig design) | running; in the game after the workshop kit | `swarm/A4` | |
 | W4 homes for the final chest, booster and leg engine lists; hall growth in slices | Workshop | plan on main (fixes after review not re-reviewed). **Before slice 4:** shorten the walks that grew (chest armour to its clamps 92 m there and back, trestles 95, engine cart 125, booster tops 102) | `c888b9c1` | |
-| **V0–V4 the workshop looks like the approved pictures** ([packet](V0-look.md)): pictures of the running game, four look reviews, one kit of assets | Workshop, Look, Integration | running, first priority; new shelves, rigs and equipment wait for it | `swarm/V1`, `swarm/V3` | |
-| **F10 every step shows where to go:** foot STEP 3 and 16 light nothing (user, playing: "embarrassing"); a check that asks the live guidance on every page; then L6b's pages | Integration | running, first priority | `swarm/F10` | |
+| **V0–V4 the workshop looks like the approved pictures** ([packet](V0-look.md)): pictures of the running game, look reviews, one kit of assets | Workshop, Look, Integration | running, first priority; new shelves, rigs and equipment wait for it. All reviews in, also from real pictures. Astra has painted the hall (two views) and an aisle; drawers, three crane controls, gantry and lettering follow, then one page to the user | `swarm/V1`, `swarm/V3` | |
+| V4a light and paint: **blue hall, not white (user, 2026-12-25)**, clear light, true paint colours, no haze; no new models | Integration | running; before and after go on the user's page (they liked the darker light on 2026-10-25). Render scale on Retina needs a frame-rate test in a window: ask the user | `swarm/V4a` | V1's pictures |
+| V4p the hip cylinder's parts leave the Foot Bay wall for the hip aisles; the look-review thigh, other strays and empty posts go. **V4g after it:** the grey stand-in parts get kit paint | Workshop | running | `swarm/V4p` | |
+| V4b lettering: typefaces, screens, signs on frames instead of floating | Integration | running; **lettering approved by the user, 2026-12-25** | `swarm/V4b` | |
+| S1, S2 storage models: shelving, cabinets, drawer fronts, holders (39 models) | Workshop writes briefs, Astra models | queued behind the paintings; briefs in `design/game/workshop-look/model-briefs/` on the branch | `swarm/V3` | |
+| **F10a** foot STEP 3 and the ankle ring light up and can be done; refusals say what to do | Integration | on main; tests and stage check green (runs 51762717852, 51762717197) | `1bec8740` | |
+| **F10 every step shows where to go:** a check on every page of whether something is lit and whether it can be done, run on GitHub for every branch; then L6b's pages | Integration | running. **Found: "Connect chest services" (stage Chest delivery) can't be done from anywhere on main**, so nobody gets past the chest; its fix comes first, in a commit of its own | `swarm/F10` | |
 | W5 shelves for the leg engines ([brief](W5.md)) | Integration | ready; goes with L5, so the bays aren't built empty | | L5's models |
-| CH5 chest loose ends: 102 numbers marked hand-carried weigh over 60 kg (hoist or crane?); `whole.csv` counts the shared screen cable four times instead of two; H-12030 and H-12040 are hex bolts in foot, core and leg engine but socket screws in chest and boosters: new numbers for the socket ones | Build Sequence | waiting | | arm question 1 |
+| CH5 the core frame at the depth of "Booster frame B" (CH-323, 343, 327), new numbers for the socket-head screws, 102 hand-carried numbers over 60 kg, cable count, old depths, two fixes for chest run 11 (CH-906-B, CH-659) | Build Sequence | core frame depth and the two fixes done (`d27f8139`, not reviewed); the rest running | `swarm/CH5` | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
 | T2 the rear-up trip tests in half the time | Integration | on main (80 s and 61 s on GitHub) | `9e9f8582` | |
@@ -56,18 +63,19 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F7 working out the aim costs about 14 to 16 ms a frame on the walkway deck beside the leg (busy Mac), nearly a whole 60 FPS frame | Integration | not started; measure on a quiet Mac first | | F6b |
 | [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | all three slices on main: four brackets, two cylinders of 49 pieces, pinned in; left leg 59 steps; `manual_order_test` walks the whole manual. Stage check green (run 51730386992) | `abcacb5d` | |
 | L5a the leg's engines from single pieces | Build Sequence | design on main: 203 pieces, 75 part numbers, 25 pages (`design/legs/engine/`). Next: three Astra runs once the modelling tool reads that folder (M7), then L5 in the game. In play, watch page 15's view of the throat (fallback: a button once it's in the leg), the torque wrench on neighbouring pages, and triangles (118,000 an engine; drop what is shut in) | `6a3205ce` | |
-| M7 boosters' first look check, then the leg engine's briefs | Modelling | run 01 made. **User, 2026-12-25: "Booster frame B"**, the heavier one: deep crossed ribs, thick edges, gussets, real socket screws; the drawings and briefs of 01, 02, 08, 09, 11, 12, 13, 14, 15 and 18 get that depth before Astra goes on. Leg engine: `engine_fire` and `engine_head` need brief tests and sheets, `engine_shell` a cut from the accepted mesh (`M7-handoff.md` on the branch). Also BP-237's 0.4 mm gap in `thrust.py`, and a triangle budget: 2.3 million a backpack at full limits | `swarm/M7` (never push) | |
+| L6s the leg's services from single pieces | Build Sequence | design on main: 334 pieces, 120 part numbers, 38 pages a leg (`design/legs/services/`); fixes after review not re-reviewed. Three Astra runs after the engine's. In the game: a packet after L6b (manifolds go up bolted to cradle and beam, one ride fewer). Models must change: LG-363's blank port plug needs a bored stub; LG-500's hose port ring floats 1 mm off its body (elbow LG-757 joins it) | `e24dfe90` | models |
+| M7 boosters' models, then the leg engine's briefs | Modelling | run 01 made. **User, 2026-12-25: "Booster frame B"**, the heavier one: being drawn; then BP-202, 208 and 209 again and the same depth for 02, 08, 09, 11 to 15 and 18. Shared screws in `models/hardware` (`1fe6c0f7`), with a light mesh for a screw driven home. Not reviewed yet. Leg engine's three runs not started (`M7-handoff.md` on the branch). Triangle budget about 1.25 million a backpack once closed, more with B | `swarm/M7` (never push) | |
 | L6a service block, U-loop, manifolds | Integration | on main; left leg 63 steps; stage check green (run 51741656613). Each arrives as one lump: single-piece proposal for Build Sequence in `L6-handoff.md` | `c4cd6d35` | |
-| L6b thigh pipes, hoses, harness | Integration | running | `swarm/L6b` | |
+| L6b thigh pipes, hoses, harness | Integration | done, reviewed (its fixes not rechecked); held until F10's check covers its pages, then stage check and merge | `9ef462a8` | F10 |
 | L5, L6c–L9 | Integration | waiting | | engine models, L6b, then the plan's order |
 
 ## Slots on this Mac
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (1) | M2 (Astra) |
-| Godot (2; the user playing counts as one) | L3, F6b (one each) |
-| Astra (1) | M2 |
+| Blender (1) | M3, M7 (one heavy job each at a time) |
+| Godot (one per packet; the user may be playing) | long runs go to GitHub |
+| Astra (1) | V3's paintings, then storage S1 and S2, then chest 9, 10, 16, 11, 18 |
 
 ## Rulings
 

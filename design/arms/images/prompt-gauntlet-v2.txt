@@ -1,0 +1,23 @@
+Make TWO separate pictures, one image generation each, and nothing else. Check each against its guide; if a big piece has moved, grown or changed place, run that one once more.
+
+In every picture the FIRST image is the guide: plain blocks that fix the page, the camera, and the size, place and count of every piece. Repaint it as finished
+industrial-design concept art without moving any outline. arm-gauntlet-v1.jpg is the earlier sheet: take ONLY its paint, metal, bolts, edges and light from it, never its shapes: its
+arms were drawn too high and too wide, and a pauldron had swallowed the tower behind it. White background, no text beyond what the guide has, no frames, no people.
+The robot's backpack is left off on purpose in these pictures. Don't add one, or anything behind the shoulder.
+
+Materials: thick satin warm off-white #D2C8BC plate; gunmetal #4C4C4B frame and joints; bare steel only on sliding rods and pins; safety ochre #D4861D only where the blocks are ochre; one tiny plain red
+#C2332A bar on the forearm. Crisp flat facets with wide chamfers, never rounded or bulging plates. Hex bolts in recessed wells in small groups at corners. Light edge wear. No
+extra rams, pipes, cables, vents or fins.
+
+PICTURE 1, hero-gauntlet.jpg, 1024×1536 portrait. Inputs: guide-hero-gauntlet.jpg; arm-gauntlet-v1.jpg; three-quarter-v3.jpg; style-sheet-v3.jpg.
+The robot's left arm from low in front, beside its chest and head. The robot is the approved one in three-quarter-v3.jpg. The pauldron's top is level with the robot's MOUTH, never above its eyes; to the right of the
+crest and above the pauldron there is only empty white paper. Dramatic: strong form shadows, rim light on the pauldron and forearm.
+
+PICTURE 2, views-gauntlet.jpg, 1536×1024 landscape. Inputs: guide-views-gauntlet.jpg; arm-gauntlet-v1.jpg; style-sheet-v3.jpg.
+The same left arm alone, three flat orthographic drawings, no perspective: FRONT, SIDE (from outside) and BACK. Stay exactly on the guide's outlines: they get cut out and joined to the robot by
+measurement. Even light, no cast shadow on the paper. The elbow's axles run sideways, so its round caps are seen face-on ONLY in SIDE; in FRONT and BACK the elbow is two stacked drums seen from their long side.
+
+ARM C, GREAT GAUNTLET. The pauldron is three FLAT-FACED faceted plates lapped one under the next, not curved bands: the top two run right round, the third is only two separate tails, one in front and one behind, each tipped in
+ochre, with a round dark cover cap in the gap between them. Between pauldron and upper arm: a slim dark bone with the guide's slim dark rams beside it (they stop above the seam), then one round gunmetal seam where the arm turns, then one off-white block. The gauntlet rises behind the elbow as one thick guard with an ochre top edge. The ochre-framed intake with three upright louvres is
+sunk into the OUTER face only: SIDE shows it square on, FRONT and BACK show at most its thin edge. Ribbed dark collar with a thin ochre ring, dark soft boot. Fist: off-white back plate,
+ochre knuckle bar, off-white plates on the first two finger segments.
