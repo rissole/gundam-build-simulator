@@ -1365,6 +1365,38 @@
    "title": "Orientation room start",
    "stage": "orientation",
    "hud": "play"
+  },
+  {
+   "id": "chest-plug-left",
+   "title": "Chest service plug from a rear rope, left",
+   "stage": "core_coils",
+   "look": [
+    11.85,
+    12.45,
+    26.62
+   ],
+   "eye": [
+    12.4,
+    12.6,
+    28.34
+   ],
+   "fov": 75
+  },
+  {
+   "id": "chest-plug-right",
+   "title": "Chest service plug from a rear rope, right",
+   "stage": "core_coils",
+   "look": [
+    14.15,
+    12.45,
+    26.62
+   ],
+   "eye": [
+    15.0,
+    12.6,
+    28.34
+   ],
+   "fov": 75
   }
  ]
 }
