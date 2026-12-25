@@ -72,6 +72,8 @@ var glide_to = Transform3D.IDENTITY
 ## Set while the rider has a crane up/down motion, so held keys drive it; stage
 ## motions are never touched.
 var held_motion = ""
+## The route point the landing glide ends on.
+var capture_index := 0
 var root: Node3D
 var platform: Node3D
 var body: AnimatableBody3D
@@ -314,7 +316,22 @@ func target_load() -> Variant:
 		var seat: Variant = guide.ride_target()
 		if seat != null:return seat
 	if seating():return crane.route.back()
-	return crane.route[crane.route.size()-3]
+	return landing()
+
+## The route point the rider flies the load to: over its receiver, from where the
+## crane's own final approach has only to set it down. That is two points before
+## the seat, or the last one when the route has no corner over the receiver (the
+## arm rig's four points: two before the seat is still over the pickup). A load
+## its receiver takes in from the side or below (the arms) starts out in front.
+const OVER_RECEIVER := 1.0
+func landing_index() -> int:
+	var route: Array[Transform3D] = crane.route
+	var before := route.size()-3;var seat: Vector3 = route.back().origin;var last: Vector3 = route[before+1].origin
+	if _flat(route[before].origin,seat) <= OVER_RECEIVER:return before
+	return before+1 if _flat(last,seat) <= OVER_RECEIVER and last.y > seat.y else before
+func landing() -> Transform3D:return crane.route[landing_index()]
+
+static func _flat(a: Vector3, b: Vector3) -> float:return Vector2(a.x-b.x,a.z-b.z).length()
 
 ## The landing snap and the held-C final approach to the seat.
 func seating() -> bool:
@@ -838,11 +855,14 @@ func _try_capture() -> bool:
 	var r := route()
 	if r.is_empty():return false
 	if crane._crane_owned():
-		if not in_landing_zone():return false
+		# Held C flies the arm rig over from its lift by itself, too.
+		capture_index = landing_index()
+		if not _in_capture(capture_index):capture_index = crane.route.size()-3
+		if not _in_capture(capture_index):return false
 		var error: String = crane._receiver_error()
 		if error.is_empty():error = crane._placement_error()
 		if not error.is_empty():blocked_reason = error;velocity = Vector3.ZERO;return true
-		glide_from = load_frame;glide_to = crane.route[crane.route.size()-3]
+		glide_from = load_frame;glide_to = crane.route[capture_index]
 		weight = 0;phase = "approach";velocity = Vector3.ZERO
 		return true
 	if crane.attached_count()>0 or not crane._waiting(crane.task) or not in_pickup_zone():return false
@@ -871,10 +891,11 @@ func in_pickup_zone() -> bool:
 	var dy := at.y-goal.y
 	return Vector2(at.x-goal.x,at.z-goal.z).length() <= float(zone.radius) and dy >= -.05 and dy <= float(zone.height)
 
-func in_landing_zone() -> bool:
+func in_landing_zone() -> bool:return _in_capture(landing_index())
+func _in_capture(index: int) -> bool:
 	var zone: Dictionary = route().get("landing_capture",{})
 	if zone.is_empty() or not crane._crane_owned():return false
-	var at: Vector3 = load_frame.origin;var goal: Vector3 = crane.route[crane.route.size()-3].origin
+	var at: Vector3 = load_frame.origin;var goal: Vector3 = crane.route[index].origin
 	var dy := at.y-goal.y
 	return Vector2(at.x-goal.x,at.z-goal.z).length() <= float(zone.radius) and absf(dy) <= float(zone.height)
 
@@ -922,7 +943,12 @@ func _begin_landing() -> void:
 	if not error.is_empty():
 		# Stay in free flight at the approach point and say why.
 		phase = "fly";crane.station = "source";blocked_reason = error;return
+	crane.progress = _down_progress(capture_index);crane._refresh()
 	held_motion = "down"
+
+## How far through the crane's own way down (crane_route `path`) a route point is.
+func _down_progress(index: int) -> float:
+	return (index-(crane.route.size()-3))/2.0*(.9 if crane.config.spec.get("receiver_contact",false) else 1.0)
 
 ## The crane's route motions (lift off the source, the final approach, leaving
 ## an emptied receiver) are driven by held Space/C from the platform.

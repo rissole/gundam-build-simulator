@@ -19,6 +19,7 @@ ROUTINE = (
     'crane_ride_hip_frame_test',  # The sockets' trips: ends and rides in hip_frame (crane ride clearance).
     'crane_ride_hip_waist_test',  # The bearing, yoke and cradle: ends and rides in hip_waist (crane ride clearance).
     'crane_ride_legs_test',  # The left leg's members' ends; the shin and fork ridden (crane ride clearance).
+    'crane_ride_arm_rig_test',  # The arm rig flown to the Limb Bay by the controls: ghost, lamps and held C over its receiver.
     'crane_ride_arm_store_test',  # The right arm fetched from its store, ridden end to end (the deck hung outside the east wall).
     'crane_ride_right_leg_test',  # The right leg's trips' ends; the right shin ridden (crane ride clearance).
     'crane_teleport_test',  # The crane console brings the player aboard from every phase of the hip's trip, live and reloaded (softlock, playtest 2026-12-24).
@@ -281,6 +282,7 @@ STAGED = {
     'crane_ride_hip_waist_test': 'hip_waist',
     'crane_ride_legs_test': 'left_leg_build',
     'crane_ride_right_leg_test': 'right_leg_build',
+    'crane_ride_arm_rig_test': 'left_arm',
     'crane_ride_arm_store_test': 'right_arm',
     'crane_teleport_test': 'pelvis',
     'crane_teleport_input_test': 'left_leg_build',
