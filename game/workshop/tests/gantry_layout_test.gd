@@ -249,7 +249,7 @@ func _check_coarse_clearance() -> void:
 	# Parked open leaves are above the floor-equipment envelope. Compare full
 	# boxes, not plan alone: these lanes intentionally pass beneath the leaves.
 	world.apply_frames(access.frames_at({"8.4":1.0,"20.6":1.0,"rear":1.0}))
-	var equipment=[AABB(Vector3(7.3,0,22.3),Vector3(1,2,1)),AABB(Vector3(7.9,0,20),Vector3(1,2,1)),AABB(Vector3(17.1,0,20),Vector3(1,2,1)),AABB(Vector3(-2.25,0,6),Vector3(11,6.5,12))]
+	var equipment=[AABB(Vector3(6.65,0,22.85),Vector3(1.5,2.1,1.5)),AABB(Vector3(7.9,0,20),Vector3(1,2,1)),AABB(Vector3(17.1,0,20),Vector3(1,2,1)),AABB(Vector3(-2.25,0,6),Vector3(11,6.5,12))]
 	var mobile: Dictionary=spec.mobile_platform
 	var mobile_size = Vector3(mobile.size[0],mobile.heights[-1]+1.1,mobile.size[1])
 	equipment.append(AABB(AssemblyRuntime.vec(mobile.parking)-Vector3(mobile_size.x/2,0,mobile_size.z/2),mobile_size))

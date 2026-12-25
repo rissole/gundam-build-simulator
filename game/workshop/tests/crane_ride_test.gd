@@ -25,18 +25,18 @@ func run() -> void:
 func teleport_and_board() -> bool:
 	rig_clear("while parked")
 	expect(crane.task=="pelvis","parked crane carries the hip's rig while the hip waits")
-	var console: Vector3=crane.console_node.global_position
+	var console: Vector3=crane.teleporter.global_position
 	driver=PlayerDriver.new(game)
-	driver.stage_pose("at the crane console",Vector3(console.x,.02,console.z+.9));await frames(4)
+	await driver.aim_at_teleporter()
 	expect(current_step()==0 and cued(crane.console_node),"the first step cues the crane console: step "+str(current_step()))
 	expect(not ride.ghost.visible,"no pickup ghost before the player goes to the crane")
-	driver.look(console)
+	driver.look(crane.console_hand.global_position)
 	expect(game.target.get("action")=="ride:teleport" and game.target.get("label")=="Crane console" and game.target.get("verb")=="Teleport to crane" and game.targeting.offered_key=="E","the console's one prompt teleports to the crane: "+str(game.target.get("action"))+" "+str(game.target.get("verb")))
 	driver.tap(KEY_E);await frames(2)
 	expect(not game.desktop_input.modal_active(),"the console opens no menu")
 	var deck: Vector3=ride._deck_world()
 	expect(ride.rider()!=null and game.player.global_position.distance_to(deck)<.35,"E stands the player on the crane platform: "+str(game.player.global_position))
-	expect(Vector2(deck.x-console.x,deck.z-console.z).length()<3.0,"the platform waits beside the console: "+str(deck))
+	expect(Vector2(deck.x-console.x,deck.z-console.z).length()<3.7,"the platform waits beside the teleporter: "+str(deck))
 	rig_clear("at boarding")
 	expect(ride.phase=="fly" and deck.distance_to(AssemblyRuntime.vec(ride.route().boarding))<.02,"the deck rests on its boarding spot: "+str(deck))
 	expect(crane.task=="pelvis" and crane.station=="park","the crane serves the hip route")

@@ -343,8 +343,8 @@ func _ride(crane: Node, command: String) -> String:
 	match command:
 		"ride_call":
 			# The console brings the player aboard, with their own eyes back.
-			var at: Vector3=crane.console_node.global_position;var eyes: Transform3D=game.camera.transform
-			_eye(at+Vector3(0,.3,1.3),at)
+			var eyes: Transform3D=game.camera.transform
+			_eye(crane.teleporter.to_global(Vector3(0,1.75,0)),crane.console_hand.global_position)
 			error=ride.request("teleport")
 			game.camera.transform=eyes
 			await _ticks(3)

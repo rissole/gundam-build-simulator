@@ -65,15 +65,14 @@ func marked() -> Node3D:
 	return game.manual_control_guidance.marked
 
 func use_console() -> void:
-	driver.look(crane.console_node.global_position)
+	driver.look(crane.console_hand.global_position)
 	expect(game.target.get("action")=="ride:teleport" and game.targeting.offered_key=="E" and crane.action_error("ride:teleport").is_empty(),"the console offers E: "+str(game.target.get("action"))+" "+crane.action_error("ride:teleport"))
 	driver.tap(KEY_E);await frames(3)
 	expect(ride.rider()!=null,"E stands the player on the crane platform")
 
 func pick_up_shin() -> bool:
-	var console: Vector3=crane.console_node.global_position
-	driver.stage_pose("on the floor near the crane console",Vector3(5.5,.02,24.0));await frames(4)
-	expect(await driver.walk(Vector3(console.x,0,console.z+.9)),"the player walks to the crane console")
+	driver.stage_pose("on the floor near the crane console",Vector3(5.5,.02,22.4));await frames(4)
+	expect(await driver.walk(PlayerDriver.on_pad(crane)),"the player walks to the crane console")
 	expect(marked()==crane.console_node,"the manual points at the console: "+str(marked()))
 	await use_console()
 	expect(crane.task=="shin" and ride.phase=="fly","the platform waits with the shin's spreader")
@@ -117,8 +116,7 @@ func jump_off() -> void:
 
 func walk_back() -> bool:
 	var hung: Transform3D=ride.load_frame
-	var console: Vector3=crane.console_node.global_position
-	for point in [Vector3(-3.25,0,23.25),Vector3(-1.25,0,23.25),Vector3(.25,0,21.75),Vector3(5.5,0,21.75),Vector3(console.x,0,console.z+.9)]:
+	for point in [Vector3(-3.25,0,23.25),Vector3(-1.25,0,23.25),Vector3(.25,0,21.75),Vector3(5.5,0,21.75),PlayerDriver.on_pad(crane,1.4),PlayerDriver.on_pad(crane)]:
 		if not await driver.walk(point):
 			expect(false,"the player walks from the rack to the console: stopped at "+str(game.player.global_position));return false
 	expect(ride.load_frame.is_equal_approx(hung),"the shin hangs still while the player walks")

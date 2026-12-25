@@ -23,7 +23,7 @@ func run() -> void:
 ## Every route has ride data whose boarding spot is beside the console, clear of
 ## everything there with the upper gantry closed.
 func route_data() -> void:
-	var console: Vector3=crane.console_node.global_position
+	var console: Vector3=crane.teleporter.global_position
 	for key in crane.tasks.keys():
 		var data: Dictionary=ride.spec.routes.get(key,{})
 		if data.is_empty():
@@ -31,7 +31,7 @@ func route_data() -> void:
 		var side: Vector3=AssemblyRuntime.vec(data.side)
 		var deck: Vector3=AssemblyRuntime.vec(data.boarding)
 		expect(absf(side.length()-1)<.01 and absf(side.y)<.001,key+" hangs its platform to a level side")
-		expect(Vector2(deck.x-console.x,deck.z-console.z).length()<=3.0 and absf(deck.y-ride.DECK_REST)<.01,key+" boards beside the crane console: "+str(deck))
+		expect(Vector2(deck.x-console.x,deck.z-console.z).length()<=3.7 and absf(deck.y-ride.DECK_REST)<.01,key+" boards beside the crane console: "+str(deck))
 		expect(data.get("lamps",[]).size()==2 and data.has("pickup_capture") and data.has("landing_capture"),key+" has lamps and both capture zones")
 		expect(ride._footprint_error(key).is_empty() and str(ride._standing(key,ride._teleport_frame(key,false),false).get("error","")).is_empty(),key+"'s boarding spot is clear for its platform, spreader and rider: "+ride._footprint_error(key))
 	var ready: String=ride.trip()
@@ -97,7 +97,7 @@ func ride_shin() -> bool:
 	await hold(KEY_SPACE,func():return ride.phase=="fly" and ride._deck_world().y>crane.route.back().origin.y+1.0,300)
 	expect(ride.phase=="fly" and not crane._crane_owned(),"held Space lifts the empty hook away from the seated shin: "+ride.blocked_reason)
 	ride.controls_ui.shut()
-	game.player.global_position=crane.console_node.global_position+Vector3(0,0,.9);await frames(3)
+	game.player.global_position=PlayerDriver.on_pad(crane);await frames(3)
 	return crane._installed()
 
 ## The rider bolts and braces the shin after the crane has gone.

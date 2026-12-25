@@ -78,8 +78,7 @@ func crane() -> void:
 	# In the place where the platform comes down for the player.
 	var there:=Vector3(9.4,0,20.7)
 	await park(there)
-	driver.stage_pose("at the crane console",hook.console_node.global_position*Vector3(1,0,1)+Vector3(0,.02,.9));await frames(4)
-	driver.look(hook.console_node.global_position);await frames(2)
+	await driver.aim_at_teleporter();await frames(2)
 	var reason: String=hook.action_error("ride:teleport")
 	expect(reason=="Move the parts trolley away from the crane console." and game.hud.target_label.text.contains(reason) and game.targeting.offered_key.is_empty(),"the console asks for it to be moved: "+game.hud.target_label.text.replace("\n"," | "))
 	await park(Vector3(9.4,0,16.5))

@@ -21,7 +21,7 @@ func stopped() -> void:
 	await travel(1200,func():return not carrier.moving)
 	var said: String=game.hud.toast_label.text
 	expect("Move the crane" in carrier.blocked_reason and said==carrier.blocked_reason,"the rig stops under the crane and says so: '%s', toast '%s'"%[carrier.blocked_reason,said])
-	driver.look(crane.console_node.global_position);await frames(4)
+	driver.look(crane.console_hand.global_position);await frames(4)
 	expect(crane.console_node in guide.visible_controls,"the crane console glows: "+str(guide.visible_controls.map(func(node):return str(node.name))))
 	# The other machine that stops for the crane in its own words.
 	var beams: String=game.equipment.get_equipment("foot_jig")._beams_obstacle({"kind":"structure","collider":crane})
@@ -50,8 +50,7 @@ func stopped() -> void:
 		var name: String=Names.inline(Names.assembly(game.model,root))
 		expect(names[kind]==("The %s blocks the core's path. Move the %s clear."%[name,name] if kind=="free" else "Clear the core's path." if kind=="machine" else swept),"a build met, %s (%s): %s"%[id,where,names[kind]])
 	expect(names.has("machine"),"a build held by a machine was met: "+str(names.keys()))
-	var at: Vector3=crane.console_node.global_position
-	driver.stage_aim("at the crane console",at,Vector3(at.x,.05,at.z+1.2))
+	await driver.aim_at_teleporter()
 	await frames(6)
 	expect(game.target.get("action","")=="ride:teleport","the console is aimed at: "+str(game.target.get("action",game.hud.target_label.text)))
 	driver.tap(KEY_E);await frames(6)

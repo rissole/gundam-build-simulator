@@ -272,7 +272,7 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 		expect(absf(ride._deck_world().y-ride.DECK_REST)<.01,label+"the empty deck rests on the floor: "+str(ride._deck_world()))
 	# Step off at the console.
 	ride.controls_ui.shut()
-	game.player.global_position=crane.console_node.global_position+Vector3(0,0,.9);game.player.velocity=Vector3.ZERO
+	game.player.global_position=PlayerDriver.on_pad(crane);game.player.velocity=Vector3.ZERO
 	await frames(3)
 	return true
 

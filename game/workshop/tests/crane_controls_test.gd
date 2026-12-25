@@ -131,8 +131,7 @@ func clear_view(key: String) -> void:
 
 ## E at the console, kept down, then let go and pressed again.
 func arrival() -> void:
-	driver.stage_pose("at the crane console",crane.console_node.global_position*Vector3(1,0,1)+Vector3(0,.02,.9));await frames(4)
-	driver.look(crane.console_node.global_position)
+	await driver.aim_at_teleporter()
 	driver.key(KEY_E);await frames(2)
 	expect(ride.rider()!=null,"E at the console stands the player on the platform")
 	for tick in 20:

@@ -187,8 +187,8 @@ func what_the_player_holds() -> void:
 	game.player_controller.crouch_on=true;await frames(5)
 	expect(game.crouched,"and crouches")
 	# Walks up with W held, as a player does, and presses E.
-	driver.stage_pose("at the crane console",crane.console_node.global_position*Vector3(1,0,1)+Vector3(0,.02,.9));await frames(4)
-	driver.look(crane.console_node.global_position);driver.key(KEY_W);driver.tap(KEY_E);await frames(20)
+	await driver.aim_at_teleporter()
+	driver.key(KEY_W);driver.tap(KEY_E);await frames(20)
 	expect(ride.rider()!=null and game.player.global_position.distance_to(ride._deck_world())<.35,"W still held from the walk does not walk the player off the platform: "+str(game.player.global_position-ride._deck_world()))
 	driver.key(KEY_W,false);await frames(2)
 	expect(not game.crouched and not game.player_controller.crouch_on and absf(game.camera.position.y-1.63)<.01,"the player arrives standing")

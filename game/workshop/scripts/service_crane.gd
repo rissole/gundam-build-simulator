@@ -54,8 +54,11 @@ var end_nodes: Dictionary = {}
 var cables: Dictionary = {}
 var markers: Dictionary = {}
 var mast_cable: MeshInstance3D
+## The one control on the floor: crane_teleporter.gd, its button, and the point
+## on it the player aims at.
+var teleporter: Node3D
 var console_node: MeshInstance3D
-var physical_status: Label3D
+var console_hand: Node3D
 ## The rider platform on the hook; it drives the beam on ridden routes.
 var ride: Node3D
 
@@ -90,7 +93,7 @@ func setup(workshop: Node3D, scene_layout: Node3D, contract: Dictionary = {}) ->
 	var crane_spec: Dictionary = preload("res://scripts/hangar_layout.gd").layout().crane
 	tasks = crane_spec.tasks;task = crane_spec.task
 	_configure_task(contract)
-	_make_load();_make_rig();_make_console(contract.console_position)
+	_make_load();_make_rig();_make_console(contract.console_position,contract.get("console_yaw",0.0))
 	ride = preload("res://scripts/crane_ride.gd").new();add_child(ride);ride.setup(self)
 	# The platform's upper gantry switch works the workshop access gantry.
 	performs_for = ["workshop_access"]
@@ -160,17 +163,9 @@ func _make_rig() -> void:
 		var marker = game.box(self,Vector3.ZERO,Vector3(.17,.012,.17),green);marker.name = id;markers[id] = marker
 	mast_cable = game.box(self,Vector3.ZERO,Vector3(.035,1,.035),dark)
 
-func _make_console(at: Vector3) -> void:
-	var dark = game.material(Color("263a43"),.4)
-	var yellow = game.material(Color("e8b46b"),.2)
-	for solid in [[.48,Vector3(.18,.96,.18)],[.06,Vector3(.65,.12,.65)]]:
-		game.box(self,at+Vector3(0,solid[0],0),solid[1],dark,true)
-		get_child(-1).set_meta("player_name","crane console")
-	console_node = game.box(self,at+Vector3(0,1.15,-.08),Vector3(.48,.40,.12),yellow)
-	console_node.name = "CentralCraneConsole"
-	game.sign_panel(self,"SERVICE CRANE",at+Vector3(0,1.65,.03),Vector2(.84,.28),32,.0018)
-	physical_status = game.sign_panel(self,"",at+Vector3(0,2.24,.03),Vector2(1.4,.4),28,.0015)
-	physical_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART;physical_status.width = 850
+func _make_console(at: Vector3, yaw: float) -> void:
+	teleporter = preload("res://scripts/crane_teleporter.gd").new();add_child(teleporter);teleporter.setup(at,yaw)
+	console_node = teleporter.button;console_hand = teleporter.hand
 
 ## The task's receiver, which takes the load at its own connection.
 func _guide() -> CraneParticipant:
@@ -225,7 +220,7 @@ func controls() -> Array[Dictionary]:
 ## The console's one control: the player stands on the crane platform, wherever
 ## it hangs (user, 2026-12-24).
 func console_entries() -> Array[Dictionary]:
-	return [control_entry(console_node,"ride:teleport","Crane console",.28,{"point":console_node.global_position,"input":"use","verb":command_label("ride_call"),"success_toast":false})]
+	return [control_entry(console_node,"ride:teleport","Crane console",.28,{"point":console_hand.global_position,"input":"use","verb":command_label("ride_call"),"success_toast":false})]
 
 ## A machine stopped by the crane lights the console that takes it away, however the machine
 ## says the rest of it: "The crane blocks the foot rig. Move the crane clear.".
@@ -233,8 +228,8 @@ func refusal_controls(reason: String) -> Array[Dictionary]:
 	return console_entries() if "Move the crane " in reason else []
 
 func console_access_error() -> String:
-	if game.camera.global_position.distance_to(console_node.global_position)>game.REACH:return "Move within reach of the crane console."
-	if not game._visible(console_node.global_position,[]):return "Move to see the crane console."
+	if game.camera.global_position.distance_to(console_hand.global_position)>game.REACH:return "Move within reach of the crane console."
+	if not game._visible(console_hand.global_position,[]):return "Move to see the crane console."
 	return ""
 
 func _interaction_error(point: Vector3, allowed: Array = []) -> String:
@@ -1031,8 +1026,6 @@ func _refresh() -> void:
 	var overhead: float=config.spec.get("overhead_y",20.6)
 	if layout!=null:layout.set_crane_anchor(Vector3(eye.x,overhead,eye.z))
 	_line(mast_cable,eye,Vector3(eye.x,overhead,eye.z),1)
-	# The crane sign is a station readout.
-	if is_instance_valid(physical_status):physical_status.text = status_text().get_slice("\n",0)
 	var adapter := _adapter()
 	if adapter!=null:adapter.refresh_rig()
 	if _guide()!=null:_guide().rig_changed()
