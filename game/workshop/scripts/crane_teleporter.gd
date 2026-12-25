@@ -13,8 +13,19 @@ const GLOW = Color("f08a10")
 const GLASS = Color("c96f0c")
 const UNLIT = .24
 const GLASS_ALPHA = .64
-## Resting glow: low, or the pad would always look like the manual's next step.
+## How bright the lamps burn. At rest they are low and steady, or the pad would
+## always look like the manual's next step. The button alone answers the player:
+## bright while E at it works, dark while something refuses it.
 const IDLE = .3
+const READY = 1.6
+const FLARE = 5.0
+enum State {IDLE,READY,REFUSED}
+const BUTTON = [IDLE,READY,0.0]
+## The press: how far the button sinks, and its seconds down and back up. Every
+## lamp flares with it.
+const SINK = .014
+const DOWN_SECONDS = .08
+const BACK_SECONDS = .4
 ## The pad's edge is walked up like a ramp, as every stair is: [radius, height].
 const RAMP = [[.74,0.0],[.50,.12]]
 const RAMP_SIDES = 24
@@ -33,6 +44,13 @@ var button: MeshInstance3D
 ## Where the hand presses: the point the prompt and the player's aim go to.
 var hand: Node3D
 var lamps := {}
+## Set by service_crane.gd: what E at the button would do, and a press under way.
+var state := State.IDLE
+var pressed := false
+## 0 at rest, 1 with the button down and the lamps at full flare.
+var _down := 0.0
+var _shown := [State.IDLE,0.0]
+var _button_up: Transform3D
 
 func setup(at: Vector3, yaw: float) -> void:
 	name = "CraneTeleporter";position = at;rotation.y = deg_to_rad(yaw)
@@ -40,9 +58,16 @@ func setup(at: Vector3, yaw: float) -> void:
 	lamps = {"glow":_lamp(GLOW),"glass":_lamp(GLASS,GLASS_ALPHA),"button":_lamp(GLOW)}
 	for node in ["Lamp_Floor","Lamp_Rim","Lamp_Posts"]:_light(RigKit.lens(self,MODEL,node,RigKit.at(MODEL,node)))
 	button = RigKit.lens(self,MODEL,"Button",RigKit.at(MODEL,"Button"))
-	button.material_override = lamps.button
+	button.material_override = lamps.button;_button_up = button.transform
 	hand = Node3D.new();hand.name = "Hand";add_child(hand);hand.transform = RigKit.at(MODEL,"Hand")
 	_make_solids()
+
+func physics(delta: float) -> void:
+	_down = move_toward(_down,float(pressed),delta/(DOWN_SECONDS if pressed else BACK_SECONDS))
+	if _shown == [state,_down]:return
+	_shown = [state,_down]
+	button.transform = _button_up.translated_local(Vector3.DOWN*SINK*_down)
+	for part in lamps:lamps[part].emission_energy_multiplier = lerpf(BUTTON[state] if part == "button" else IDLE,FLARE,_down)
 
 func _lamp(colour: Color, alpha: float = 1.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()

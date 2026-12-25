@@ -67,7 +67,7 @@ func marked() -> Node3D:
 func use_console() -> void:
 	driver.look(crane.console_hand.global_position)
 	expect(game.target.get("action")=="ride:teleport" and game.targeting.offered_key=="E" and crane.action_error("ride:teleport").is_empty(),"the console offers E: "+str(game.target.get("action"))+" "+crane.action_error("ride:teleport"))
-	driver.tap(KEY_E);await frames(3)
+	await driver.press_teleporter()
 	expect(ride.rider()!=null,"E stands the player on the crane platform")
 
 func pick_up_shin() -> bool:

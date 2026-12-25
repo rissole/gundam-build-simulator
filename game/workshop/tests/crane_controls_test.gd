@@ -132,7 +132,7 @@ func clear_view(key: String) -> void:
 ## E at the console, kept down, then let go and pressed again.
 func arrival() -> void:
 	await driver.aim_at_teleporter()
-	driver.key(KEY_E);await frames(2)
+	driver.key(KEY_E);await driver.sent()
 	expect(ride.rider()!=null,"E at the console stands the player on the platform")
 	for tick in 20:
 		var echo:=InputEventKey.new();echo.physical_keycode=KEY_E;echo.pressed=true;echo.echo=true

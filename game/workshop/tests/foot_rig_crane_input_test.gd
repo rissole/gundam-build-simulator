@@ -53,7 +53,7 @@ func stopped() -> void:
 	await driver.aim_at_teleporter()
 	await frames(6)
 	expect(game.target.get("action","")=="ride:teleport","the console is aimed at: "+str(game.target.get("action",game.hud.target_label.text)))
-	driver.tap(KEY_E);await frames(6)
+	await driver.press_teleporter();await frames(3)
 	if not await press(carrier,"kit:up","the crane gone","Raise"):return
 	await travel(1600,func():return not carrier.moving)
 	walk.sync()

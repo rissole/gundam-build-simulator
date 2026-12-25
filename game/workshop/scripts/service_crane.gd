@@ -59,6 +59,15 @@ var mast_cable: MeshInstance3D
 var teleporter: Node3D
 var console_node: MeshInstance3D
 var console_hand: Node3D
+## A press shows before the cut: the button goes down and the lamps flare for
+## this long, then the player stands on the crane platform.
+const SEND_SECONDS = .25
+## How often the button's light looks again at whether E would work.
+const LOOK_SECONDS = .1
+## Seconds left of a press, 0 with none under way.
+var sending := 0.0
+var _look_in := 0.0
+var _from_anywhere := false
 ## The rider platform on the hook; it drives the beam on ridden routes.
 var ride: Node3D
 
@@ -227,7 +236,38 @@ func console_entries() -> Array[Dictionary]:
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	return console_entries() if "Move the crane " in reason else []
 
+## E at the button. A second one while it goes down adds nothing.
+func _press_teleporter() -> String:
+	if sending > 0:return ""
+	var error: String = ride.action_error("teleport")
+	if error.is_empty():sending = SEND_SECONDS;teleporter.pressed = true
+	return error
+
+## What refuses the teleporter wherever the player stands: a press they were
+## given still sends them when they have stepped off the pad in it.
+func _way_error() -> String:
+	_from_anywhere = true
+	var error: String = ride.action_error("teleport")
+	_from_anywhere = false
+	return error
+
+func _teleporter_physics(delta: float) -> void:
+	if sending > 0:
+		sending = maxf(0,sending-delta)
+		if sending == 0:
+			teleporter.pressed = false
+			var error := _way_error()
+			if error.is_empty():ride.teleport()
+			else:game.hud.toast(error)
+	_look_in -= delta
+	if _look_in <= 0:
+		_look_in = LOOK_SECONDS
+		if not with_route_memo(_way_error).is_empty():teleporter.state = teleporter.State.REFUSED
+		else:teleporter.state = teleporter.State.READY if console_access_error().is_empty() else teleporter.State.IDLE
+	teleporter.physics(delta)
+
 func console_access_error() -> String:
+	if _from_anywhere:return ""
 	if game.camera.global_position.distance_to(console_hand.global_position)>game.REACH:return "Move within reach of the crane teleporter."
 	if not game._visible(console_hand.global_position,[]):return "Move to see the crane teleporter."
 	return ""
@@ -544,6 +584,7 @@ func _auto_release() -> void:
 
 func request(action: String) -> String:
 	_route_memo = null
+	if action == "ride:teleport":return _press_teleporter()
 	if action.begins_with("ride:"):return ride.request(action.trim_prefix("ride:"))
 	var error = action_error(action)
 	if not error.is_empty():return error
@@ -793,7 +834,9 @@ func _beam_pose() -> Transform3D:
 
 func physics(delta: float) -> void:
 	if game.paused:return
-	if ride != null:with_route_memo(func():ride.physics(delta))
+	if ride != null:
+		_teleporter_physics(delta)
+		with_route_memo(func():ride.physics(delta))
 	if moving:
 		motion_obstruction = {}
 		var next = minf(1,progress+delta/5.0)
@@ -1176,6 +1219,8 @@ func placement_error(owner: String, sid: String) -> String:
 func apply(data: Dictionary) -> void:
 	_route_memo = null
 	motion_obstruction = {}
+	# A restored moment has no press under way.
+	sending = 0;teleporter.pressed = false
 	if data.task != task:_select_route(data.task)
 	station = data.station;raised = data.raised;motion = data.motion;progress = float(data.progress);moving = data.moving;blocked_reason = data.blocked_reason;endpoints = data.endpoints.duplicate(true)
 	# A reload starts with empty hands: an end being carried goes back to its stow.

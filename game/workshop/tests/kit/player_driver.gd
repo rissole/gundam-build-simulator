@@ -117,8 +117,21 @@ func teleport_to_crane() -> String:
 	var crane: Node = game.equipment.get_equipment("service_crane")
 	await aim_at_teleporter()
 	var error: String = crane.action_error("ride:teleport")
-	tap(KEY_E);await frames(3)
+	await press_teleporter()
 	return error
+
+## E at the teleporter's button, already aimed at.
+func press_teleporter() -> void:
+	tap(KEY_E);await sent()
+
+## Until the teleporter's press has shown and sent the player, or been refused.
+func sent() -> void:
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	await frames(2)
+	for tick in 60:
+		if crane.sending <= 0:break
+		await frames(1)
+	await frames(3)
 
 func select_kind(kind: String) -> bool:
 	var index: int = game.model.pocket_for(kind)
