@@ -1,6 +1,6 @@
-# C-I3 handoff: merged with main and the layout count fixed; the shell's pages are designed, not started
+# C-I3 handoff: the shell's first three pages on the rig
 
-Branch `swarm/C3`, on top of `swarm/C2`. The prepared `core` and its stand are still there, so the game finishes as before. The hip's build on the same rig is unchanged. Main was merged on 2026-12-26 (kit, blue hall, lettering, gantry, leg lines); every generator's `--check` passed after it. **No page of the shell can be played yet.**
+Branch `swarm/C3`, on top of `swarm/C2`. The prepared `core` and its stand are still there, so the game finishes as before. The hip's build on the same rig is unchanged. Main was merged on 2026-12-26 (kit, blue hall, lettering, gantry, leg lines); every generator's `--check` passed after it.
 
 ## What is there now
 
@@ -30,18 +30,16 @@ There before, seen on the same pages and still plain: the prepared core, its sta
 4. **`built`** listing the real slots in place of the supplied milestone, and the backpack's gate asking for the thrown door lever too.
 5. **Stage and data:** the core filled instead of craned in `build_stages.gd _core`, `core_store` and its trip removed, the captive bolts drawn only once the ring is on ([F4](F4-stages.md), section 1).
 
-## Next: keel rails, bottom skin, end rims (29 pieces), as a design
+## The shell's first three pages: written, being tested
 
-Read from the code, nothing of it written or run. Pieces: `PC-201__001` first, then the slots of the first three pages of `power_core` in `core-parts.json`.
+29 pieces, build `power_core`, station and support `core_saddles`, stage and chapter `core_shell`.
 
-1. **Use the foot cradle's way for a build set on a machine;** the shared guidance then lights shelf, ghost and green by itself. In `foot_jig.gd`: a node in `game.stations` with `accepts_builds` and `station_error`; `LOADS` with `manual_load()`; `station_to_support()` in `_model_changed()`. Page 1 is an `operate` objective on `module_supports` (say `core:load`, after `template:core`), then `fit` for the wide rail.
-2. **Data** (`author_core_build.py`): add `power_core` to `PLAYABLE` with only those slots and pages (117 pieces become 146). Give it `root_slot` `PC-201__001`, drop its `carry_class` `equipment` (`move_assembly()` refuses to carry such a build), let `PC-202__001` require the first rail, cut its `ready` milestone to the slots that exist. Its home is the bare rail's own shelf place in aisle 3; `CORE_STOCK["homes"]` has only waiting-rack places.
-3. **Only on the rig:** bench stands take any build that fits. `station_accepts()` in `workshop.gd` needs a rule that keeps this one off them.
-4. **Taking the first rail back:** a build on a support can't be picked up. Leave the bare rail on the station, so E takes it, and move it to the support once a second piece is on; undo needs the way back, which the model doesn't have.
-5. **Its own support** (say `core_saddles`), not `bulky_fixture`: `module_supports.gd` takes the occupant's id to be the insert set's name (`core`). INSERT and the rig's lift must refuse while it is occupied.
-6. **The prepared core needs the same rig,** or the game can't be finished. Proposal, for the coordinator to agree: once the crane carries the prepared core past half way to the rig, the hand-built shell moves to `core_store`, the stand that core just left (same saddles); back past half way, it returns. `empty_stands.gd` sinks that stand when its load has gone, so it must keep it up or hide the shell too. It goes once the core is finished by hand.
-7. **Chapter and stage** `core_shell`, after `chest`, before `core_coils`. `build_stages.gd` then supplies the shell for `core_coils` and `core`, so stage `core` starts with the core's inserts on. `core_clamps_input_test`, `core_crane_ends_test` and `core_pages_lit_test` start there and press INSERT: they change too.
-8. **Tests:** a real-input test for each page (fetch, set, refusals, undo, save and load), and the three pages added to `core_pages_lit_test`.
+- **Data:** `author_core_build.py` (`shell()`, `shelf_home()`, `PAGES`) writes the build, its supports and the chapter. `only_station` keeps it off the benches (`station_accepts()`); `home_shelf` stands the bare rail as its shelf shows it (`home_pose()`).
+- **Rig:** `scripts/core_saddles.gd`. The bare rail lies on the station and E takes it; with a second piece on, the support holds it; undone to the bare rail it goes back to the station (`support_to_station()` in `assembly_model.gd`).
+- **Stopgap for the prepared core:** support `core_shell_stand` is the same place as `core_store`. The shell stands there once the crane has the prepared core past half way to the rig, and returns with it; `empty_stands.gd` keeps the stand up. Parts can still be fitted there, so nothing is a dead end. It goes once the core is finished by hand.
+- **Refusals:** INSERT, the rig's lift and the crane name the rail or shell in the way (`module_supports.gd`).
+- **Stages:** `core_coils` and `core` start with the shell finished on the rig and the core's inserts on.
+- **Test:** `core_shell_input_test`, real input for all three pages.
 
 Still from before, for the lid: clamps join the manual with a second command beside `clear`; Down and the swing wait for the laid lid. **Stands:** buttons and grip from (4.68, 12.15); with the arms aside, (3.95, 11.45).
 
