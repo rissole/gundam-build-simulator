@@ -255,13 +255,61 @@ func deep_aisles() -> void:
 	var boxes: Array = []
 	for key in game.storage.empty:boxes += game.storage.empty[key]
 	expect(game.storage.get_children().filter(func(n):return n is MultiMeshInstance3D and n.has_meta("section")).size()==game.storage.empty.size(),"The empty bays draw as one mesh an aisle and colour: %d"%game.storage.empty.size())
+	fitted_bays()
 	var parts := {"L":4,"X":4,"P":3,"t":3,"s":5,"c":26,"d":8}
 	for column in hall.columns.filter(func(c):return c.families.all(func(f):return f==null)):
 		var box := AABB(Vector3(column.x0,0,column.z0),Vector3(column.x1-column.x0,2.1,column.z1-column.z0)).grow(-.0005)
+		if column.section in ["foot_2","core_works"]:
+			expect(not boxes.any(func(t):return box.has_point(t.origin)),"The fitted bay has no old box at "+str(box.position))
+			continue
 		var drawn: int = boxes.filter(func(t):return box.has_point(t.origin)).size()
 		expect(drawn==parts[column.type],"An empty %s bay at (%.2f, %.2f) shows its sides and decks or drawers: %d"%[column.type,column.x0,column.z0,drawn])
 	var long: Array = hall.columns.filter(func(c):return c.type=="X")
 	expect(long.size()==4 and long.all(func(c):return is_equal_approx(c.z1-c.z0,2.4)),"Four bays take parts up to 2.4 m")
+
+## Check the authored opening itself, including the other half of a
+## divided deck. Count all fronts, including blank holders, at their pitch.
+func fitted_bays() -> void:
+	var counts := {}
+	for section in ["foot_2","core_works"]:
+		var group: Dictionary = game.storage.fittings[section]
+		for model in group:
+			var batch: MultiMesh = game.storage.get_node(section+"_"+model).multimesh
+			counts[model] = counts.get(model,0)+batch.instance_count
+			expect(batch.instance_count==group[model].size() and batch.mesh.get_surface_count()==1,section+" repeats "+model+" in one surface")
+	expect(counts.bay_shell==53 and counts.upright==44 and counts.end_panel_60==6,"Aisle 2 has three continuous runs of bays with closed ends "+str(counts))
+	expect(counts.front_m==84 and counts.front_m2==8 and counts.front_c==60 and counts.front_d==24,"All four sizes of slate front, including spares")
+	expect(counts.divider_166==2 and counts.bar_80==2 and counts.strip==48,"Tall bays divided and retained, upper shelves lit")
+	var missing := []
+	for column in hall.columns:
+		if column.section not in ["foot_2","core_works"]:continue
+		var group: Dictionary = game.storage.fittings[column.section]
+		var frame := Transform3D(Basis(Vector3.UP,game.storage.YAW[column.facing]),Vector3((column.x0+column.x1)/2,0,(column.z0+column.z1)/2))
+		var tall: bool = column.type=="t"
+		if tall:frame = frame.translated_local(Vector3.RIGHT*(-.2 if column.get("shared_deck",false) else .2))
+		var wanted := {}
+		if column.type in ["d","c","m"]:
+			wanted["cabinet_"+column.type] = [Vector3.ZERO]
+			if column.type=="d":
+				wanted.front_d = [Vector3(0,.4,.245),Vector3(0,.8375,.245),Vector3(0,1.275,.245),Vector3(0,1.725,.245)]
+			elif column.type=="c":
+				wanted.front_c = []
+				for i in 12:wanted.front_c.append(Vector3((i%2-.5)*.375,.3*(1+i/2),.245))
+			else:
+				wanted.front_m2 = [Vector3(-.1875,.2625,.245),Vector3(.1875,.2625,.245)]
+				wanted.front_m = []
+				for i in 21:wanted.front_m.append(Vector3((i%3-1)*.25,1.8375-.225*(i/3),.245))
+		elif tall:
+			wanted = {"deck_80":[Vector3.UP*.21],"divider_166":[Vector3.UP*.21],"bar_80":[Vector3(0,.66,-.006)]}
+		elif column.type=="s":
+			wanted.deck_80 = [Vector3.UP*.21,Vector3.UP*.81,Vector3.UP*1.41]
+		else:
+			wanted.deck_160 = [Vector3.UP*.21,Vector3.UP*1.11]
+		for model in wanted:
+			for point in wanted[model]:
+				if not group[model].any(func(p):return p.origin.is_equal_approx(frame*point)):
+					missing.append([model,frame*point])
+	expect(missing.is_empty(),"Every occupied and empty bay has its fittings at the right places "+str(missing.slice(0,4)))
 
 ## Every hand part stocked in the hall goes under the aisle signs and into the
 ## deep aisles in the hands, from level to 20 degrees up; the longest, however
@@ -467,6 +515,13 @@ func geometry() -> void:
 			var box: AABB = pose*AABB(Vector3.ONE*-.5,Vector3.ONE)
 			if box.end.y>3.2001 or game.stations.values().any(func(station):return distance_to_box(station.global_position,box)<.54999):errors.append("empty bay "+str(box))
 			obstacles.append(box)
+	for section in game.storage.fittings:
+		for model in game.storage.fittings[section]:
+			var mesh: Mesh = game.storage.get_node(section+"_"+model).multimesh.mesh
+			for pose in game.storage.fittings[section][model]:
+				var box: AABB = pose*mesh.get_aabb()
+				if box.end.y>3.2001 or game.stations.values().any(func(station):return distance_to_box(station.global_position,box)<.54999):errors.append(model+" "+str(box))
+				obstacles.append(box)
 	expect(errors.is_empty(),"All hall meshes and solids but the aisle signs respect 3.2 m height, and all the stand spheres: "+str(errors))
 	for aisle in hall.sections:
 		var region := AABB(Vector3(aisle.x0,.02,aisle.z0),Vector3(aisle.x1-aisle.x0,2.36,aisle.z1-aisle.z0)).grow(-.0001)

@@ -322,6 +322,56 @@ def end_bays(armour, units):
     return out
 
 
+def aisle_furniture(hall):
+    """S1 sized openings in aisle 2. Keep the original family arrays and the
+    solid runs (including the other face of each shared divider) intact."""
+    # Source dimensions in models/workshop/workshop.py, in metres.
+    small = [((i % 3-1)*.25, round(1.8375-.225*(i//3), 4)) for i in range(21)]
+    small += [(-.1875, .2625), (.1875, .2625)]
+    compact = [((i % 2-.5)*.375, round(.3*(1+i//2), 3)) for i in range(12)]
+    # The stock at .6 cannot go down to .375. Take 25 mm out of the
+    # new blank row, and raise the sill by the same amount.
+    deep = [(0, .4), (0, 1.275), (0, 1.725)]
+    hall["furniture"] = dict(
+        sections=["foot_2", "core_works"],
+        drawers=dict(m=small, c=compact, d=deep), spare_y=.8375,
+        shelves=dict(s=[.21, .81, 1.41], L=[.21, 1.11], t=[.21]))
+    old = dict(m=[(d["x"], d["y"]) for d in hall["small_cabinet"]],
+               c=[((i % 2-.5)*.4, .3*(1+i//2)) for i in range(12)],
+               d=[(0, y) for y in hall["drawer_centres"]])
+    for kind, places in hall["furniture"]["drawers"].items():
+        assert len(places) == len(old[kind]) and all(
+            math.dist(before, after) <= .200001 for before, after in zip(old[kind], places)), kind
+    for kind, levels in hall["furniture"]["shelves"].items():
+        before = hall["shelves" if kind == "s" else "decks"]
+        assert all(abs(a-b) <= .200001 for a, b in zip(before, levels)), kind
+
+    # One shell per 800 mm. Two half-width tall bays share a divided deck.
+    # At a joint only the bay on the right supplies the post.
+    runs = {}
+    for c in hall["columns"]:
+        if c["section"] in hall["furniture"]["sections"]:
+            runs.setdefault(c["facing"], []).append(c)
+    for facing, run in runs.items():
+        axis = "x" if facing == "south" else "z"
+        run.sort(key=lambda c: c[axis+"0"], reverse=facing == "east")
+        run[0]["left_end"] = run[-1]["right_end"] = True
+        half = False
+        for c in run:
+            if half:
+                assert c["type"] == "t"
+                c["shared_deck"] = True
+                half = False
+            elif c["type"] == "t":
+                half = True
+        assert not half
+    for unit in hall["units"]:
+        if unit["id"].startswith("core_works_"):
+            unit["fitted"] = "both"
+        elif unit["id"] in ("divider_4", "divider_5"):
+            unit["fitted"] = "east" if unit["id"] == "divider_4" else "west"
+
+
 def parts_hall():
     out = dict(sections=[], units=[], columns=[], panel_lean_degrees=9, height=2.1,
                drawer_centres=[.6, 1.1, 1.6], shelves=[.4, .93, 1.46], decks=[.35, 1.15],
@@ -437,6 +487,7 @@ def parts_hall():
     # The rail a leaning part rests on: how high, and how far back of its middle.
     out["rails"] = {f: stands["rail"] for f, stands in shelved.items() if stands["rail"]} | hip["kit_rails"]
     out["same_stock"] = core_storage.SAME_STOCK
+    aisle_furniture(out)
     # The hardware bank on the mouth of the divider between the foot and hip aisles, facing south.
     west, east = (aisles[i] for i in FASTENER_DIVIDER)
     d1 = next(u for u in out["units"] if u["x0"] == east["x1"] and u["x1"] == west["x0"])

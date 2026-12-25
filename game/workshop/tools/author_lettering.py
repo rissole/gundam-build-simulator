@@ -216,7 +216,8 @@ def bake(prefix, check):
             enamel.add(column['label'])
         for family in column['families'] + list(column.get('rests', {}).values()):
             if family:
-                orders[column['section']][family] = 300 if column['type'] == 'd' else 200
+                wide = column['type'] == 'd' or (column['type'] == 'c' and column['section'] in hall['furniture']['sections'])
+                orders[column['section']][family] = 300 if wide else 200
     for drawer in hall['fasteners']['drawers']:
         if drawer['family']:
             orders['fasteners'][drawer['family']] = {'small': 120, 'medium': 160, 'large': 300}[drawer['size']]

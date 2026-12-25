@@ -9,6 +9,8 @@ func run() -> void:
 	setup()
 	shelves()
 	await frames(2)
+	drawer_proof()
+	shelf_views()
 	aimed()
 	for family in ["PC-203","PC-501","PC-420","PC-207","PC-416"]:
 		await frames(1)
@@ -18,6 +20,42 @@ func run() -> void:
 	print("CORE_STORAGE ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free()
 	quit(0 if passed else 1)
+
+func drawer_proof() -> void:
+	const Outline = preload("res://scripts/interaction_outline.gd")
+	var bin: Node3D = game.bins["pc-503"]
+	var at: Vector3 = game.storage.aim_point(bin)
+	expect(at.is_equal_approx(Vector3(7.58,1.8375,-4.90)) and game.storage.fittings.foot_2.front_m.any(
+		func(pose):return pose.origin.is_equal_approx(Vector3(7.605,1.8375,-4.90))),"PC-503 sits on the upper left of the door cabinet")
+	var pickup := Outline.new()
+	game.add_child(pickup)
+	game.interaction_outline = pickup
+	game.automation.place_player(Vector3(at.x,.01,at.z)+bin.global_basis.z*1.5)
+	game.automation.look_at_point(at)
+	game._update_target()
+	expect(game.target.get("kind","")=="pc-503" and game.targeting.offered_key=="E" and pickup.focused==bin,"PC-503 offers E and highlights from 1.5 m")
+	var glow := Outline.new()
+	glow.outline_material = preload("res://scripts/manual_cue_marker.gd").glow_material()
+	game.add_child(glow)
+	glow.focus(bin)
+	for cue in [pickup,glow]:
+		var faces: Array = cue.copies.values()
+		expect(faces.size()==1 and faces[0].source.layers==0 and faces[0].outline.layers!=0
+			and faces[0].outline.is_visible_in_tree() and faces[0].outline.material_override==cue.outline_material
+			and faces[0].outline.mesh.get_aabb().size.is_equal_approx(Vector3(.244,.219,.025)),
+			"PC-503 traces one 244 × 219 × 25 mm front for "+("pickup" if cue==pickup else "manual glow"))
+	glow.clear()
+	pickup.clear()
+
+func shelf_views() -> void:
+	var door: MeshInstance3D = game.bins["pc-514"].get_node("ShelfPart")
+	var rail: MeshInstance3D = game.bins["fa-100-a"].get_node("ShelfPart")
+	var coil: MeshInstance3D = game.bins["pc-307"].get_node("ShelfPart")
+	for visit in [[6.1,-5,true,false],[10.1,-5,false,true],[6.1,-13,true,false],[6.1,-5,true,false]]:
+		game.automation.place_player(Vector3(visit[0],.01,visit[1]))
+		game.storage._cull_stock()
+		expect((door.layers==1)==visit[2] and (coil.layers==1)==visit[2] and (rail.layers==1)==visit[3],
+			"Stock on both sides renders again on entry to "+str(visit.slice(0,2)))
 
 func core_bins() -> Array:
 	return game.bins.keys().filter(func(kind):return kind.begins_with("pc-") and game.model.count_at(kind,"bin")>0)
@@ -50,10 +88,13 @@ func shelves() -> void:
 func aimed() -> void:
 	var missed := []
 	var looks := 0
+	var stock := core_bins()
+	for kind in game.bins:
+		if kind not in stock and game.bins[kind].get_meta("section") in ["foot_2","core_works"] and game.model.count_at(kind,"bin")>0:stock.append(kind)
 	for crouched in [false,true]:
 		game.crouched = crouched
 		game.camera.position.y = .93 if crouched else 1.63
-		for kind in core_bins():
+		for kind in stock:
 			var bin: Node3D = game.bins[kind]
 			var front: Vector2 = bin.get_meta("front",Vector2.ZERO)
 			var at: Vector3 = game.storage.aim_point(bin)
@@ -65,7 +106,7 @@ func aimed() -> void:
 				if game.target.get("kind","")!=kind or game.targeting.offered_key!="E":missed.append("%s %s %s"%[kind,"crouched" if crouched else "standing",str(corner)])
 	game.crouched = false
 	game.camera.position.y = 1.63
-	expect(looks>600 and missed.is_empty(),"E takes every core part from the aisle: %d of %d looks missed %s"%[missed.size(),looks,str(missed.slice(0,6))])
+	expect(looks==1124 and missed.is_empty(),"E takes every core part and the shared foot stock from the aisle: %d of %d looks missed %s"%[missed.size(),looks,str(missed.slice(0,6))])
 
 func take(family: String) -> void:
 	var bin: Node3D = game.bins[game.storage.by_family[family]]

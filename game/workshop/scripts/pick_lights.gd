@@ -157,7 +157,7 @@ static func _lamp_at(bin: Node3D) -> Transform3D:
 		var size: Vector2 = bin.get_meta("front")
 		var span := minf(.06,size.x*.19)
 		var scale := Vector3(span/SHELF.x,.012/(SHELF.y+.016),1)
-		return Transform3D(Basis.from_scale(scale),Vector3(size.x*.36,.012-size.y/2,.278))
+		return Transform3D(Basis.from_scale(scale),Vector3(size.x*.36,bin.get_meta("pull_y",.012-size.y/2),.278))
 	if bin.get_meta("drawer",false):
 		var compact: bool = bin.get_meta("compact")
 		return Transform3D(Basis.from_scale(Vector3(.38 if compact else .72,1,1)),Vector3(.125 if compact else .24,-.09 if compact else -.155,.278))

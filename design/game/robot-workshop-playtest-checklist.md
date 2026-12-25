@@ -118,7 +118,7 @@ The lead found the gates, plates and screen theme fit the hall in the first pict
 
 - Kept the aisle names, numbers and codes, FASTENERS, Foot kit, CHEST, BACKPACK, ARM PARKING, LEG CART,
   FOOT CRADLE, HEAVY MODULE RIG, INSERT and the two gantry button bank names. Kept the accepted counts on aim and Unfinished.
-- Heel pads + foot fitting → Heel fittings. 8.4 m / HIP → 8.4 m HIP. 20.6 m / ROPE ACCESS → 20.6 ROPE ACCESS.
+- Heel pads + foot fitting → Heel fittings. 8.4 m / HIP → 8.4 m HIP. 20.6 m / ROPE ACCESS → 20.6 m ROPE ACCESS.
   The manual uses ROPE ACCESS to direct players to those stops.
 - ↑ UP → ↑, ↓ DOWN → ↓, platform CALL ↓ → ↓. Lift landing CALL and floating lift heights → removed.
   The aimed actions and refusals stay.

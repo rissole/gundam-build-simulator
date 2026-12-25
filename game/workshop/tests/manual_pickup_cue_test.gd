@@ -107,8 +107,8 @@ func glow_of(kind: String) -> Node3D:
 	var bin: Node3D=game.bins[kind]
 	return bin.get_node("ShelfPart") if bin.has_node("ShelfPart") else bin
 
-## Compact drawers keep their pull in the outline. The small bank drawers
-## expose just their front. Neither the card nor the lamp gets a contour.
+## Fitted drawers and the hardware bank trace one plain front. Other
+## cabinets still include the pull. Cards and lamps never get a contour.
 func drawer_outline(kind: String, outline: Node3D) -> bool:
 	var bin: Node3D = game.bins[kind]
 	return outline.focused==bin and outline.copies.size()==(1 if bin.has_meta("front") else 2)
