@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Chest service plugs — 2026-12-25](#chest-service-plugs--2026-12-25): 1 open (both plugs moved to the hip's sides, where a rear rope reaches them; no new text)
 - [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
@@ -104,6 +105,17 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## Chest service plugs — 2026-12-25
+
+Neither plug of "Connect chest services" could be fitted from anywhere, so nobody
+could build past the chest: the hip built from parts (2026-12-21) closed over both.
+Each plug now sits on the outside of the waist band, with its lead up into the
+chest frame. A stopgap until the new chest replaces this one. No text changed.
+
+- [ ] **Load:** "Chest delivery" (`./play.command -- --stage=chest`). **Go to:**
+  STEP 4 of 4, Connect chest services. **Judge:** with a plug in hand, do you find
+  the rope and the plug's place without help?
 
 ## Nothing lit on foot STEP 3 — 2026-12-25
 
