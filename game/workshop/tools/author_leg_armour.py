@@ -152,19 +152,23 @@ def _couplings():
             [.1449, y - .0155, .364], [.166, y + .0155, .396], [1, 0, 0], .02, [.157, y, .396], 2)
     add("harness_ring", "thigh_harness", "LG-510__001", "harness_ring", "ring", "Harness collar", "Turn the harness collar",
         [.307, 7.861, -.1505], [.337, 7.891, -.1375], [0, 0, 1], .012, [.345, 7.876, -.14], .25)
-    for side, s, slot, part in (("outer", -1, "outer_hoses", "LG-502-A__001"), ("inner", 1, "inner_hoses", "LG-502-B__001")):
-        span = lambda a, b: sorted((s * a, s * b))
-        x = span(.2145, .3405)
-        add(f"{side}_lead", "thigh_harness", "LG-510__001", "sensor_leads", "plug", f"{side.capitalize()} sensor lead", "Plug in the sensor leads",
-            [x[0], 6.048, .5], [x[1], 6.168, .5415], [-s, 0, 0], .025, [s * .29, 6.1, .535], front_up=True)
+    # In the order the manual asks for them: a part that waits for them names the first one open.
+    sides = [("outer", -1, "outer_hoses", "LG-502-A__001"), ("inner", 1, "inner_hoses", "LG-502-B__001")]
+    span = lambda s, a, b: sorted((s * a, s * b))
+    for side, s, slot, part in sides:
+        x = span(s, .1449, .1715)
         for n, y in ((1, 6.86), (2, 6.80)):
-            x = span(.1449, .1715)
             add(f"{side}_nut_{n}", slot, part, f"{side}_nuts", "nut", f"{side.capitalize()} hose nut", "Tighten the hose nuts",
                 [x[0], y - .0155, .379], [x[1], y + .0155, .411], [s, 0, 0], .02, [s * .16, y, .411], 2)
+    for side, s, slot, part in sides:
+        x = span(s, .209, .2955)
         for n, y in ((1, 6.3), (2, 6.245)):
-            x = span(.209, .2955)
             add(f"{side}_end_{n}", slot, part, "hose_ends", "push", f"{side.capitalize()} hose end", "Push the hose ends on",
                 [x[0], y - .0165, .513], [x[1], y + .0165, .5455], [-s, 0, 0], .03, [s * .222, y, .545], front_up=True)
+    for side, s, slot, part in sides:
+        x = span(s, .2145, .3405)
+        add(f"{side}_lead", "thigh_harness", "LG-510__001", "sensor_leads", "plug", f"{side.capitalize()} sensor lead", "Plug in the sensor leads",
+            [x[0], 6.048, .5], [x[1], 6.168, .5415], [-s, 0, 0], .025, [s * .225, 6.145, .54], front_up=True)
     return out
 
 

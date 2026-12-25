@@ -625,6 +625,7 @@ func _shut_latches(owner: String) -> String:
 	var couplings=_equipment("line_couplings")
 	for id in couplings.specs:
 		if couplings.specs[id].owner!=owner or couplings.made[id] or not couplings.fitted(id):continue
+		if couplings.specs[id].get("front_up",false) and _equipment("leg_rail").roll_deg!=0:continue
 		_observe(couplings,id)
 		var error: String=couplings.request(id)
 		if not error.is_empty():return id+": "+error

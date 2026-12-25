@@ -11522,10 +11522,10 @@
       "state": {
        "pipe_nuts": 2,
        "harness_ring": 1,
-       "sensor_leads": 2,
        "outer_nuts": 2,
+       "inner_nuts": 2,
        "hose_ends": 4,
-       "inner_nuts": 2
+       "sensor_leads": 2
       }
      },
      "state_refusal": "Push the hose ends on first."
@@ -46190,46 +46190,6 @@
    ],
    "turn": 0.25
   },
-  "outer_lead": {
-   "owner": "left_leg",
-   "slot": "thigh_harness",
-   "model": "thigh-channel",
-   "part": "LG-510__001",
-   "node": "LG-510__001.outer_lead",
-   "group": "sensor_leads",
-   "kind": "plug",
-   "label": "Outer sensor lead",
-   "row": "Plug in the sensor leads",
-   "box": [
-    [
-     -0.3405,
-     6.048,
-     0.5
-    ],
-    [
-     -0.2145,
-     6.168,
-     0.5415
-    ]
-   ],
-   "middle": [
-    -0.2775,
-    6.108,
-    0.5208
-   ],
-   "axis": [
-    1,
-    0,
-    0
-   ],
-   "back": 0.025,
-   "aim": [
-    -0.29,
-    6.1,
-    0.535
-   ],
-   "front_up": true
-  },
   "outer_nut_1": {
    "owner": "left_leg",
    "slot": "outer_hoses",
@@ -46305,6 +46265,86 @@
    "back": 0.02,
    "aim": [
     -0.16,
+    6.8,
+    0.411
+   ],
+   "turn": 2
+  },
+  "inner_nut_1": {
+   "owner": "left_leg",
+   "slot": "inner_hoses",
+   "model": "thigh-channel",
+   "part": "LG-502-B__001",
+   "node": "LG-502-B__001.inner_nut_1",
+   "group": "inner_nuts",
+   "kind": "nut",
+   "label": "Inner hose nut",
+   "row": "Tighten the hose nuts",
+   "box": [
+    [
+     0.1449,
+     6.8445,
+     0.379
+    ],
+    [
+     0.1715,
+     6.875500000000001,
+     0.411
+    ]
+   ],
+   "middle": [
+    0.1582,
+    6.86,
+    0.395
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "back": 0.02,
+   "aim": [
+    0.16,
+    6.86,
+    0.411
+   ],
+   "turn": 2
+  },
+  "inner_nut_2": {
+   "owner": "left_leg",
+   "slot": "inner_hoses",
+   "model": "thigh-channel",
+   "part": "LG-502-B__001",
+   "node": "LG-502-B__001.inner_nut_2",
+   "group": "inner_nuts",
+   "kind": "nut",
+   "label": "Inner hose nut",
+   "row": "Tighten the hose nuts",
+   "box": [
+    [
+     0.1449,
+     6.7844999999999995,
+     0.379
+    ],
+    [
+     0.1715,
+     6.8155,
+     0.411
+    ]
+   ],
+   "middle": [
+    0.1582,
+    6.8,
+    0.395
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "back": 0.02,
+   "aim": [
+    0.16,
     6.8,
     0.411
    ],
@@ -46390,126 +46430,6 @@
    ],
    "front_up": true
   },
-  "inner_lead": {
-   "owner": "left_leg",
-   "slot": "thigh_harness",
-   "model": "thigh-channel",
-   "part": "LG-510__001",
-   "node": "LG-510__001.inner_lead",
-   "group": "sensor_leads",
-   "kind": "plug",
-   "label": "Inner sensor lead",
-   "row": "Plug in the sensor leads",
-   "box": [
-    [
-     0.2145,
-     6.048,
-     0.5
-    ],
-    [
-     0.3405,
-     6.168,
-     0.5415
-    ]
-   ],
-   "middle": [
-    0.2775,
-    6.108,
-    0.5208
-   ],
-   "axis": [
-    -1,
-    0,
-    0
-   ],
-   "back": 0.025,
-   "aim": [
-    0.29,
-    6.1,
-    0.535
-   ],
-   "front_up": true
-  },
-  "inner_nut_1": {
-   "owner": "left_leg",
-   "slot": "inner_hoses",
-   "model": "thigh-channel",
-   "part": "LG-502-B__001",
-   "node": "LG-502-B__001.inner_nut_1",
-   "group": "inner_nuts",
-   "kind": "nut",
-   "label": "Inner hose nut",
-   "row": "Tighten the hose nuts",
-   "box": [
-    [
-     0.1449,
-     6.8445,
-     0.379
-    ],
-    [
-     0.1715,
-     6.875500000000001,
-     0.411
-    ]
-   ],
-   "middle": [
-    0.1582,
-    6.86,
-    0.395
-   ],
-   "axis": [
-    1,
-    0,
-    0
-   ],
-   "back": 0.02,
-   "aim": [
-    0.16,
-    6.86,
-    0.411
-   ],
-   "turn": 2
-  },
-  "inner_nut_2": {
-   "owner": "left_leg",
-   "slot": "inner_hoses",
-   "model": "thigh-channel",
-   "part": "LG-502-B__001",
-   "node": "LG-502-B__001.inner_nut_2",
-   "group": "inner_nuts",
-   "kind": "nut",
-   "label": "Inner hose nut",
-   "row": "Tighten the hose nuts",
-   "box": [
-    [
-     0.1449,
-     6.7844999999999995,
-     0.379
-    ],
-    [
-     0.1715,
-     6.8155,
-     0.411
-    ]
-   ],
-   "middle": [
-    0.1582,
-    6.8,
-    0.395
-   ],
-   "axis": [
-    1,
-    0,
-    0
-   ],
-   "back": 0.02,
-   "aim": [
-    0.16,
-    6.8,
-    0.411
-   ],
-   "turn": 2
-  },
   "inner_end_1": {
    "owner": "left_leg",
    "slot": "inner_hoses",
@@ -46587,6 +46507,86 @@
     0.222,
     6.245,
     0.545
+   ],
+   "front_up": true
+  },
+  "outer_lead": {
+   "owner": "left_leg",
+   "slot": "thigh_harness",
+   "model": "thigh-channel",
+   "part": "LG-510__001",
+   "node": "LG-510__001.outer_lead",
+   "group": "sensor_leads",
+   "kind": "plug",
+   "label": "Outer sensor lead",
+   "row": "Plug in the sensor leads",
+   "box": [
+    [
+     -0.3405,
+     6.048,
+     0.5
+    ],
+    [
+     -0.2145,
+     6.168,
+     0.5415
+    ]
+   ],
+   "middle": [
+    -0.2775,
+    6.108,
+    0.5208
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "back": 0.025,
+   "aim": [
+    -0.225,
+    6.145,
+    0.54
+   ],
+   "front_up": true
+  },
+  "inner_lead": {
+   "owner": "left_leg",
+   "slot": "thigh_harness",
+   "model": "thigh-channel",
+   "part": "LG-510__001",
+   "node": "LG-510__001.inner_lead",
+   "group": "sensor_leads",
+   "kind": "plug",
+   "label": "Inner sensor lead",
+   "row": "Plug in the sensor leads",
+   "box": [
+    [
+     0.2145,
+     6.048,
+     0.5
+    ],
+    [
+     0.3405,
+     6.168,
+     0.5415
+    ]
+   ],
+   "middle": [
+    0.2775,
+    6.108,
+    0.5208
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "back": 0.025,
+   "aim": [
+    0.225,
+    6.145,
+    0.54
    ],
    "front_up": true
   }

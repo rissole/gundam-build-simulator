@@ -86,9 +86,9 @@ func controls() -> Array[Dictionary]:
 	for id in specs:
 		var spec: Dictionary=specs[id];var on: bool=was_made if id==held else made[id]
 		if not fitted(id) or not str(game.model.assemblies[spec.owner].parent).is_empty():continue
-		var extra:={"point":point(id),"on_work":true,"allowed":([spec.owner]+game.runtime.descendants(spec.owner)).map(func(at):return game.runtime.node(at)).filter(func(node):return node!=null)}
-		if spec.kind=="nut":extra.merge({"input":"spin","drag_target":self,"verb":VERBS.nut[int(on)]})
-		result.append(control_entry(nodes[id].end,id,str(spec.label)+": "+str(VERBS[spec.kind][int(on)]),.03,extra))
+		var extra:={"point":point(id),"on_work":true,"verb":VERBS[spec.kind][int(on)],"allowed":([spec.owner]+game.runtime.descendants(spec.owner)).map(func(at):return game.runtime.node(at)).filter(func(node):return node!=null)}
+		if spec.kind=="nut":extra.merge({"input":"spin","drag_target":self})
+		result.append(control_entry(nodes[id].end,id,str(spec.label),.03,extra))
 	return result
 
 func action_error(action: String) -> String:

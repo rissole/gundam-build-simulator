@@ -166,7 +166,10 @@ ROUTINE = (
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
     'service_block_input_test',  # The leg's service block, clips and service loop carried up the walkways and bolted on by hand, front up.
-    'manifold_input_test',  # The feed manifold and the inner lower knee bracket ridden up to HIGH and bolted on by hand, the leg rear up.
+    'manifold_input_test',  # The feed manifold, the outer hoses and the inner lower knee bracket ridden up to HIGH and fitted by hand, the leg rear up.
+    'thigh_lines_input_test',  # The thigh pipes and harness carried up to LOW and pushed in by hand, the harness off and on again.
+    'line_couplings_input_test',  # The inner hoses' ride: pipe and hose nuts wound on with the mouse, a save with one half wound.
+    'hose_ends_input_test',  # Hose ends and sensor leads pushed on from the floor under the knee, the leg front up.
 )
 
 DIAGNOSTIC = (
@@ -248,6 +251,9 @@ STAGED = {
     'knee_cylinder_fit_test': 'left_leg_build',
     'service_block_input_test': 'left_leg_build',
     'manifold_input_test': 'left_leg_build',
+    'thigh_lines_input_test': 'left_leg_build',
+    'line_couplings_input_test': 'left_leg_build',
+    'hose_ends_input_test': 'left_leg_build',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
     'foot_rig_dock_input_test': 'left_leg_build',
