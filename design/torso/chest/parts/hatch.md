@@ -3,8 +3,6 @@
 One idea: **an armoured door that weighs nothing to your hand.** 176 pieces, 65 part numbers, 29 pages, about 26 minutes.
 Pieces and pages: [hatch.py](hatch.py), [hatch.csv](hatch.csv). Rules and room: [README](README.md).
 
-**The two pictures still show the old opener;** they are to be drawn again.
-
 ![Pulled apart](hatch-apart.jpg)
 ![Together](hatch-together.jpg)
 
