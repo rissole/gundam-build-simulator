@@ -21,21 +21,24 @@ probe each step.
 
 ## Pictures for anything that changes how the game looks
 
-A branch that changes how anything looks isn't reviewed without pictures of the running game (2026-12-25). They are made on GitHub, so
-no window opens on the user's Mac. Every place is photographed on the branch and on main:
+A branch that changes how anything looks isn't reviewed without pictures of the running game (2026-12-25). GitHub draws them, so no
+window opens on the user's Mac. With the branch pushed, from its worktree, in the background:
 
 ```sh
-gh workflow run look.yml --ref swarm/<packet>                          # every place
-gh workflow run look.yml --ref swarm/<packet> -f only="spawn foot-rig" # some
-gh run watch <run> --exit-status; gh run download <run> -n pictures --dir <scratch>
+python3 game/workshop/tools/look_shots.py photograph --out <scratch>/shots                         # the quick set: 8 views, beside main
+python3 game/workshop/tools/look_shots.py photograph --out <scratch>/shots --only spawn foot-rig   # the places this branch changes, beside main
 ```
 
-- Read `index.md` first: file, place, where the player stands, draw calls and triangles. `compare-*.jpg` puts main on the left and the
-  branch on the right; `sheet-*.jpg` is an overview. Judge from the full-size PNGs. Pictures are kept 3 days.
-- **New equipment brings its own places:** add them to `game/workshop/tools/look_places.json` (where the player's feet are, what they look at),
-  one from 2 m and one from working distance. `look_shots.py shoot --check --only <id> --out <scratch>` says, with no window, whether a
-  player fits there and what the view meets.
-- What a picture can and can't show is under "Look pictures" in [TESTING.md](../../game/workshop/tests/TESTING.md#look-pictures).
+- One command does both jobs: it photographs the branch and main from the same places, waits, and downloads into its own folder,
+  `<scratch>/shots/<branch>-<run>/`. Branches never share a run or a folder. `--alone` leaves main out. The quick set takes two
+  runners and about 10 minutes. `--only all` draws every place on 12 of GitHub's 20 runners (6 once main's are kept),
+  which every branch's tests share: ask for it once, at the end of a branch that changes the whole hall.
+- "Main" is main as it is now, so merge main into the branch first, or its changes look like the branch's own.
+- Read `index.md` first: file, place, where the player's eye is, draw calls and triangles beside main's. `compare-*.jpg` has main on the
+  left and the branch on the right. Judge from the full-size pictures; main's are in `main/`. GitHub keeps them 3 days.
+- **New equipment brings its own places:** add them to `game/workshop/tools/look_places.json` (where the player's feet are and what they
+  look at), one from 2 m and one from working distance. `look_shots.py check <id>` says, with no window, whether a player fits there.
+- What a picture can't show is in [TESTING.md](../../game/workshop/tests/TESTING.md#look-pictures).
 
 ## Reviewer brief (the lead pastes this)
 

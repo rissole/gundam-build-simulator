@@ -1,4 +1,14 @@
 {
+ "quick": [
+  "hall-front",
+  "gantry",
+  "aisle",
+  "drawers",
+  "crane-bay",
+  "foot-rig-front",
+  "wall-foot-bay-east",
+  "spawn-hud"
+ ],
  "places": [
   {
    "id": "hall-front",
@@ -162,14 +172,14 @@
    "title": "Hall from the south-west corner",
    "stage": "foot",
    "feet": [
-    -12.9,
+    -3.4,
     0,
-    34.6
+    37.6
    ],
    "look": [
-    14,
+    9,
     5,
-    8
+    10
    ]
   },
   {
@@ -282,14 +292,14 @@
    "title": "Foot rig and foot cradle",
    "stage": "foot",
    "feet": [
-    17.3,
+    17.7,
     0,
-    7.3
+    2.5
    ],
    "look": [
     14.1,
-    1.0,
-    4.4
+    1.1,
+    4.8
    ]
   },
   {
@@ -327,13 +337,13 @@
    "title": "Hip rig (heavy module)",
    "stage": "foot",
    "feet": [
-    -0.6,
+    3.25,
     0,
-    9.0
+    7.4
    ],
    "look": [
     3.25,
-    1.2,
+    1.3,
     13
    ]
   },
@@ -350,6 +360,81 @@
     7.8,
     1.35,
     22.8
+   ]
+  },
+  {
+   "id": "crane-console-rig-side",
+   "title": "Crane console from the rig side, 2 m",
+   "stage": "foot",
+   "feet": [
+    8.9,
+    0,
+    20.9
+   ],
+   "look": [
+    7.8,
+    1.35,
+    22.8
+   ]
+  },
+  {
+   "id": "crane-platform-controls",
+   "title": "Controls on the crane platform, as the rider sees them",
+   "stage": "foot",
+   "feet": [
+    4.35,
+    5.5,
+    17.75
+   ],
+   "look": [
+    4.78,
+    6.5,
+    18.49
+   ]
+  },
+  {
+   "id": "crane-bridge",
+   "title": "Crane bridge from the floor",
+   "stage": "foot",
+   "feet": [
+    10.2,
+    0,
+    22.4
+   ],
+   "look": [
+    8.4,
+    22.9,
+    18
+   ]
+  },
+  {
+   "id": "crane-bridge-deck",
+   "title": "Crane bridge from the upper gantry deck",
+   "stage": "foot",
+   "feet": [
+    8,
+    20.6,
+    24.0
+   ],
+   "look": [
+    8.4,
+    23.1,
+    18
+   ]
+  },
+  {
+   "id": "rope-station",
+   "title": "Rope station on the upper deck",
+   "stage": "foot",
+   "feet": [
+    8.7,
+    20.6,
+    23.9
+   ],
+   "look": [
+    9.3,
+    21.1,
+    24.6
    ]
   },
   {
@@ -459,17 +544,32 @@
   },
   {
    "id": "leg-cart-controls",
-   "title": "Leg cart buttons",
+   "title": "Leg cart lift buttons",
    "stage": "foot",
    "feet": [
-    18.0,
+    16.3,
     0,
-    13.4
+    7.2
    ],
    "look": [
-    16.4,
-    0.9,
-    13.5
+    15.73,
+    1.1,
+    7.87
+   ]
+  },
+  {
+   "id": "leg-palm-button",
+   "title": "Palm button post by the gantry",
+   "stage": "foot",
+   "feet": [
+    18.6,
+    0,
+    26.9
+   ],
+   "look": [
+    17.6,
+    1.0,
+    26.64
    ]
   },
   {
@@ -803,6 +903,21 @@
    ]
   },
   {
+   "id": "bench-stand",
+   "title": "Stand and turn knobs on Workbench A",
+   "stage": "foot",
+   "feet": [
+    21.25,
+    0,
+    5.3
+   ],
+   "look": [
+    21.25,
+    0.86,
+    4.55
+   ]
+  },
+  {
    "id": "wall-pv-shelves",
    "title": "PV shelves along the east wall",
    "stage": "foot",
@@ -909,7 +1024,52 @@
   },
   {
    "id": "sign-chest",
-   "title": "Chest store",
+   "title": "Chest sign, lettered side",
+   "stage": "foot",
+   "feet": [
+    -5.1,
+    0,
+    27.0
+   ],
+   "look": [
+    -7,
+    1.6,
+    25.8
+   ]
+  },
+  {
+   "id": "sign-backpack",
+   "title": "Backpack sign, lettered side",
+   "stage": "foot",
+   "feet": [
+    -5.4,
+    0,
+    35.1
+   ],
+   "look": [
+    -7,
+    1.6,
+    34.32
+   ]
+  },
+  {
+   "id": "sign-core-guide",
+   "title": "Core guide board, lettered side",
+   "stage": "foot",
+   "feet": [
+    -5.1,
+    0,
+    31.0
+   ],
+   "look": [
+    -5.1,
+    0.95,
+    29.3
+   ]
+  },
+  {
+   "id": "stores-torso",
+   "title": "Chest, core and backpack stores",
    "stage": "foot",
    "feet": [
     -3.4,
@@ -919,22 +1079,7 @@
    "look": [
     -7,
     1.4,
-    27.4
-   ]
-  },
-  {
-   "id": "sign-backpack",
-   "title": "Backpack store",
-   "stage": "foot",
-   "feet": [
-    -3.6,
-    0,
-    33.2
-   ],
-   "look": [
-    -7,
-    1.2,
-    35.4
+    29
    ]
   },
   {
@@ -969,17 +1114,17 @@
   },
   {
    "id": "sign-leg-parking",
-   "title": "Leg parking",
+   "title": "Leg parking sign, lettered side",
    "stage": "foot",
    "feet": [
-    19.4,
+    20.4,
     0,
-    6.9
+    10.4
    ],
    "look": [
-    22,
-    1.6,
-    13
+    20.9,
+    1.1,
+    8.1
    ]
   },
   {
@@ -1107,6 +1252,70 @@
    "hud": "play"
   },
   {
+   "id": "held-amber",
+   "title": "Rail in hand, its place glowing amber",
+   "stage": "foot",
+   "feet": [
+    11.6,
+    0,
+    7.3
+   ],
+   "look": [
+    13.62,
+    0.917,
+    5.1
+   ],
+   "hud": "play",
+   "first": [
+    {
+     "feet": [
+      10.3,
+      0,
+      -1.74
+     ],
+     "look": [
+      11.9,
+      0.5,
+      -1.74
+     ],
+     "press": "E"
+    }
+   ],
+   "holding": "FA-100"
+  },
+  {
+   "id": "held-green",
+   "title": "Rail in hand at its place, ready to fit",
+   "stage": "foot",
+   "feet": [
+    12.6,
+    0,
+    5.6
+   ],
+   "look": [
+    13.62,
+    0.917,
+    5.0965
+   ],
+   "hud": "play",
+   "first": [
+    {
+     "feet": [
+      10.3,
+      0,
+      -1.74
+     ],
+     "look": [
+      11.9,
+      0.5,
+      -1.74
+     ],
+     "press": "E"
+    }
+   ],
+   "holding": "FA-100"
+  },
+  {
    "id": "robot-floor",
    "title": "Finished robot on the gantry, from the floor",
    "stage": "complete",
@@ -1156,92 +1365,6 @@
    "title": "Orientation room start",
    "stage": "orientation",
    "hud": "play"
-  },
-  {
-   "id": "cue-shelf",
-   "title": "First part glowing on its shelf",
-   "stage": "foot",
-   "feet": [
-    10.175,
-    0,
-    0.9
-   ],
-   "look": [
-    11.7,
-    0.8,
-    -2.6
-   ],
-   "hud": "play",
-   "cue": true
-  },
-  {
-   "id": "cue-foot-rig",
-   "title": "Where the held rail goes on the foot cradle",
-   "stage": "foot",
-   "take": "FA-100-A",
-   "feet": [
-    14.4,
-    0,
-    0.3
-   ],
-   "look": [
-    14.3,
-    1.0,
-    1.9
-   ],
-   "hud": "play",
-   "cue": true
-  },
-  {
-   "id": "cue-foot-rig-far",
-   "title": "The same cue from the hall",
-   "stage": "foot",
-   "feet": [
-    10.4,
-    0,
-    1.0
-   ],
-   "look": [
-    14.1,
-    1.0,
-    4.6
-   ],
-   "hud": "play",
-   "cue": true
-  },
-  {
-   "id": "cue-foot-control",
-   "title": "The control a foot step asks for",
-   "stage": "actuator",
-   "feet": [
-    14.4,
-    0,
-    0.3
-   ],
-   "look": [
-    14.3,
-    1.0,
-    1.9
-   ],
-   "hud": "play",
-   "cue": true
-  },
-  {
-   "id": "cue-gantry",
-   "title": "A step on the gantry's hip deck",
-   "stage": "hip_cylinders_a",
-   "feet": [
-    4.6,
-    8.4,
-    24.4
-   ],
-   "look": [
-    13,
-    10,
-    26.5
-   ],
-   "hud": "play",
-   "cue": true
   }
  ]
 }
