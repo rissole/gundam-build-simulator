@@ -39,7 +39,7 @@ Pieces and checks: [sockets.py](sockets.py) (add `more` for turning, the ring's 
 | 15 | Ring peg | Wrench | Peg, 2 M12 | First screw | A long yellow peg stands out in front |
 | 16 | Ring halves | Push in | 2 halves, 2 liners | Their shape | The same part twice |
 | 17 | Joint keys | Wrench | 2 keys, 6 M8 | A slot | One yellow key each |
-| 18 | Dust lips | Press | 2 lips, a seal in the rim | Their spring | |
+| 18 | Dust lips | Press | 2 lips, a seal in the rim. The ring halves, 318 kg each, still go on by hand: `whole.py` lets this page off (`TO_LIFT`) until it is redesigned | Their spring | |
 | 19 | **Ring on trial** | Slide | 4 M24, 4 washers | The key | Lift the handle: the whole socket comes too. The ball still turns |
 | 20 | Ring on its peg | Hang | Both halves, a spring ring | The peg | Ring off, ball out, bolts back in their holes. One half hangs behind the other |
 | 21 | Spine shoe | Wrench | Shoe, 4 M16 | First screw | It leans as the arm will |

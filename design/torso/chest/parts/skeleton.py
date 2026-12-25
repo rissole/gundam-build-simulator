@@ -211,7 +211,7 @@ PAGES = [
  Page("ribcovers", "Rib covers", BOLT, "lift down", "Screw the rib covers on first.", "The open ribs close.", waits=["knees"]),
  Page("cable", "Cable line", "pull", "lift down", "Pull the cable line through first.", "Feed a line in at a power hole and pull it out on top of the beam, where the neck will stand.", waits=["back"], kind="test", extra=25),
  Page("lids", "Spine covers", BOLT, "lift down", "Close the spine first.", "The column and header close. The skeleton is one clean shape."),
- Page("tiebuild", "Front ties", "screw in", "bench", "Put the front ties together first.", "Turn the middle: both bars creep in at once.", waits=[]),
+ Page("tiebuild", "Front ties", "screw in", "bench", "Put the front ties together first.", "Two ties, one at a time. Turn the middle: both bars creep in at once.", waits=[]),
  Page("ties", "Ties on", "crane, then bolts", "lift down", "Bolt the front ties first.", "2.6 m of tie hangs from one strap, just above its middle, and leans where you push it. In at both notches, a bolt at each end, and the crane lets go.", waits=["tiebuild", "railland"], kind="move", extra=110),
  Page("wind", "Wind the ties", "wind", "lift down", "Wind both front ties tight first.", "Turn each turnbuckle until it stops, then jam its two nuts. The frame is square and the way in is shut.", kind="move", extra=30),
 ]

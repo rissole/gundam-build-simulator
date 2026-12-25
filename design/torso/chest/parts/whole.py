@@ -122,12 +122,16 @@ def goes(S):
     out, steps = [], {**{f"{n}.{g.id}": g.control for n, s in S.items() for g in s.pages}, **{o[0]: o[1] for o in ORDER if o[0] not in S}}
     for n, s in S.items():
         group = {}; rough = {g.id: sum(math.prod(p.size)*kit.density(p)*len(p.placed) for p in s.on(g)) for g in s.pages}
+        loose = lambda on: not any(f"{n}.{p}" in CROSS for p in on)      # put together beside the lift: a page that waits for another sub-assembly is one that fits it to the chest
         for i, g in enumerate(s.pages):
             here = "lift" if g.where.startswith("lift") else g.where; met = sorted({id(group[w]): group[w] for w in s.waits(i)}.values(), key=lambda t: (t[0] != here, -sum(rough[p] for p in t[1])))
-            out += [(f"{n}.{g.id}", g.control, n, t[1]) for t in met[bool(met) and met[0][0] == here:] if t[0] in MADE]
+            out += [(f"{n}.{g.id}", g.control, n, t[1]) for t in met[bool(met) and met[0][0] == here:] if t[0] in MADE or loose(t[1])]
             all_ = (here, [p for t in met for p in t[1]]+[g.id]); group.update({p: all_ for p in all_[1]})
-        left = [p for w, on in {id(t): t for t in group.values()}.values() if w in MADE for p in on]
-        if left: at = LEAVES.get(n, ""); out.append((at or f"{n}: nothing says how it leaves its place, put it in LEAVES", steps.get(at, ""), n, left))
+        for w, on in {id(t): t for t in group.values()}.values():
+            if w not in MADE and (n in ("base", "mounts") or not loose(on)): continue      # it is on the chest; the chest starts with these two
+            at = LEAVES.get(n, "")
+            if at in WHEELED and w == "bench": at = ""                # only what stands in the cockpit rides in with it
+            out.append((at or f"{n}, pages {on[0]} to {on[-1]}: nothing says how what they build goes on the chest from the {w}; fit it on a page or put it in LEAVES", steps.get(at, ""), n, on))
     return out
 def heaviest(s, pages):
     """The heaviest single thing among what these pages built: (kg, how many things, its first number). Pieces whose boxes come within 4 mm hang together."""
@@ -140,7 +144,7 @@ def units(S):
     """The same for what is finished before it goes on: over 60 kg the page's or step's own control has to name the crane or the hoist, or the thing rolls."""
     bad, got, on = [], {}, goes(S); there = {t[0] for t in on}
     for at, control, n, pages in on:
-        if "nothing says" in at: bad.append(at)
+        if "nothing says" in at: bad.append(at); continue
         if "crane" in control or at in WHEELED: continue
         m, k, first = heaviest(S[n], pages); got[at] = max(m, got.get(at, 0)); most = kit.ON_HOIST if "hoist" in control else kit.BY_HAND
         if m > most and at not in TO_LIFT: bad.append(f"{at}: {'one of '*(k > 1)}what {n} {pages[0]} to {pages[-1]} built ({first} and what is on it) weighs {m:.0f} kg, and its control, \"{control}\", names nothing that lifts it")
@@ -255,6 +259,20 @@ def supports(S):
         for q in find(a):
             if not any(min(q.hi[i], c.hi[i])-max(q.lo[i], c.lo[i]) >= deep and all(min(q.hi[j], c.hi[j])-max(q.lo[j], c.lo[j]) > 0 for j in range(3) if j != i) for c in find(b)): bad.append(f"{q.key} doesn't reach {b}")
     return bad
+def trestles(S):
+    """The neck at the bench: on every page its centre is between the two trestles, and nothing that goes on meets them. The foot and its straps come up from below, past everything."""
+    N = importlib.import_module("neck"); s = S["neck"]; bad, on, step = [f"neck.{g.id}: the crane has to lift the nest or the foot" for g in s.pages if g.id in ("plates", "sides") and "crane" not in g.control], [], [g.id for g in s.pages]; wall = lambda bs, n: [kit._Wall(b, n) for b in bs]
+    for g in s.pages[:step.index("carry")]:
+        top = wall(N.trestles(14.875 if step.index(g.id) < step.index("plates") else 14.85), "a trestle"); new = [q for p in s.pieces if p.page == g.id for q in p.placed if g.id != "foot"]
+        if g.id == "sides": new += [q for p in s.pieces if p.page == "foot" for q in p.placed]
+        for q in new:
+            way = [(0, 0, -.12)] if q.piece.page == "foot" else [tuple(o[i]*q.flip[i] for i in range(3)) for o in q.piece.way]      # the foot rises this far behind the trestles
+            if q.piece.pn != "CH-363" and any(kit.meet(q, b, o, 250) for o in [*kit._steps([*way, (0, 0, 0)]), (0, 0, 0)] for b in top): bad.append(f"neck.{g.id}: {q.key} {q.piece.name} meets a trestle")      # the bottom plate is laid on them while the crane has the nest
+            if q.piece.page == "foot" and any(kit.meet(q, b, o, 250) for o in kit._steps([(0, 0, -.12), (0, 0, 0)]) for b in on): bad.append(f"neck.{g.id}: {q.key} {q.piece.name} doesn't come up from below")
+        on += new
+        if g.id != "foot": bad += [f"neck on its trestles, page {g.id}: {b}" for b in topples(on, top, (0, 0, -1), .004)]
+        if g.id == "sides": bad += [f"neck: a strap meets {q.key} {q.piece.name}" for q in on if any(kit.meet(w, q, (0, 0, 0), 400) for w in wall(N.STRAPS, "a strap"))]
+    return bad
 SLING = (1.77, (.85, -.66), 13.26, 15.50, 1.80)      # the side covers' crane sling: two straps hooked under the rolled top edge at |X|, at these Y, up from the edge to a bar 2.0 m long above everything; it comes in from this far outside
 def sling(S):
     """What hangs close to other parts passes them with its straps, from outside to home, and the straps with 20 mm of air (they are drawn that much thicker). The side covers, under the shoulder: straps and bar only. A front tie on the crane, from 0.6 m in front: one strap choked round the turnbuckle, held by the upper bar's shoulders, up in front of the rail to the hook."""
@@ -367,7 +385,7 @@ def main():
         w = weigh(S)+units(S); bad += w; print(f"\nWeights: {len(w)} wrong")
         bad += joints.holes(S); bad += [f"sockets, turning: {b}" for b in importlib.import_module("sockets").more()]
         own_ = sum(map(alone, S), [])
-        bad += own_; print(f"\nEach sub-assembly by itself: {len(S)} checked, {len(own_)} wrong"); t = supports(S)+sling(S)+tips(S)+clips(S)+pins(S); bad += t; print(f"\nSupports, plugs, screw tips, clips and pins: {len(t)} wrong"); h = fit(S); print(f"\nAgainst each other: {len(h)} overlaps nobody planned")
+        bad += own_; print(f"\nEach sub-assembly by itself: {len(S)} checked, {len(own_)} wrong"); t = supports(S)+trestles(S)+sling(S)+tips(S)+clips(S)+pins(S); bad += t; print(f"\nSupports, plugs, screw tips, clips and pins: {len(t)} wrong"); h = fit(S); print(f"\nAgainst each other: {len(h)} overlaps nobody planned")
         for (a, b), (v, m, bn, n, qn) in sorted(h.items(), key=lambda t: -t[1][0]): print(f"   {v*1000:4.0f} mm or more: {a} / {b}   ({m} {bn} / {n} {qn})")
         bad += ["overlaps between sub-assemblies"]*bool(h)
     print(*(["\nFAILED"]+["  "+b for b in bad] if bad else ["\nAll checks pass."]), sep="\n"); sys.exit(bool(bad))
