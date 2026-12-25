@@ -58,7 +58,7 @@ const STEP_REACH = 2.5
 const BESIDE_CONSOLE = 4.4
 const HOOK_BESIDE_CONSOLE = 3.9
 const HANGS = 1.0
-const NOT_ABOARD = "Teleport to the crane at the crane console first."
+const NOT_ABOARD = "Teleport to the crane at the crane teleporter first."
 var crane: Node3D
 var game: Node3D
 var spec: Dictionary
@@ -636,7 +636,7 @@ func _leg_on_the_way(collider: Object) -> String:
 func _place_at(at: Vector3) -> String:
 	var spot := Vector2(at.x,at.z)
 	var console: Vector3 = crane.config.console_position
-	if spot.distance_to(Vector2(console.x,console.z)) <= (HOOK_BESIDE_CONSOLE if at.y > HANGS else BESIDE_CONSOLE):return "crane console"
+	if spot.distance_to(Vector2(console.x,console.z)) <= (HOOK_BESIDE_CONSOLE if at.y > HANGS else BESIDE_CONSOLE):return "crane teleporter"
 	var workshop: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop
 	if _off(spot,workshop.rail.corridor) < _off(spot,workshop.bays.bulky.bounds):return "leg cart's rails"
 	return "floor by the Heavy Module Bay"
@@ -656,7 +656,7 @@ func _standing(key: String, frame: Transform3D, stays: bool) -> Dictionary:
 			var hit := Sweep.overlap(get_world_3d().direct_space_state,person,Transform3D(Basis.IDENTITY,at+Vector3.UP*.87),PhysicsLayers.ALL,ignored,.001)
 			if hit.is_empty():return {"at":at}
 			if first.is_empty():first = hit
-	return {"error":_in_the_way(first,"crane platform" if stays else "crane console")}
+	return {"error":_in_the_way(first,"crane platform" if stays else "crane teleporter")}
 
 ## The platform itself, the player and what they carry.
 func _teleport_ignored() -> Array[RID]:

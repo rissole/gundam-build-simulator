@@ -85,8 +85,8 @@ covered/locked before pedestrian crossing. The implemented crosswalk gates hinge
 at X8.4/17.6,Z20.5, outside the empty holder's X8.9..17.1 envelope. They swing
 outward to open and close along the crosswalk entrances, with swept collision
 checks. A separate ground occupancy interlock covers X8.9..17.1/Z20.5..30.6;
-entry from another direction stops the rail. The shared crane console is now at
-(7.8,0,22.8), clear of both the gate arc and the movable platform's parking berth.
+entry from another direction stops the rail. The shared crane teleporter is at
+(7.4,0,23.6), clear of both the gate arc and the movable platform's parking berth.
 
 **Equipment count:** one overhead crane/spreader; one transverse rail table;
 one leg rig; one removable arm rig; one adjustable heavy module rig with exchangeable

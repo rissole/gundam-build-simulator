@@ -28,10 +28,10 @@ func teleport_and_board() -> bool:
 	var console: Vector3=crane.teleporter.global_position
 	driver=PlayerDriver.new(game)
 	await driver.aim_at_teleporter()
-	expect(current_step()==0 and cued(crane.console_node),"the first step cues the crane console: step "+str(current_step()))
+	expect(current_step()==0 and cued(crane.console_node),"the first step cues the crane teleporter: step "+str(current_step()))
 	expect(not ride.ghost.visible,"no pickup ghost before the player goes to the crane")
 	driver.look(crane.console_hand.global_position)
-	expect(game.target.get("action")=="ride:teleport" and game.target.get("label")=="Crane console" and game.target.get("verb")=="Teleport to crane" and game.targeting.offered_key=="E","the console's one prompt teleports to the crane: "+str(game.target.get("action"))+" "+str(game.target.get("verb")))
+	expect(game.target.get("action")=="ride:teleport" and game.target.get("label")=="Crane teleporter" and game.target.get("verb")=="Teleport to crane" and game.targeting.offered_key=="E","the console's one prompt teleports to the crane: "+str(game.target.get("action"))+" "+str(game.target.get("verb")))
 	driver.tap(KEY_E);await frames(2)
 	expect(not game.desktop_input.modal_active(),"the console opens no menu")
 	var deck: Vector3=ride._deck_world()

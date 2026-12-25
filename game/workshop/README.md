@@ -35,7 +35,7 @@ The FA-513 motor starts on the right workbench. Pick it up with E, then click th
 
 ## Equipment controls
 
-Every crane trip is ridden (user decision, 2026-12-19). The crane console has one
+Every crane trip is ridden (user decision, 2026-12-19). The crane teleporter has one
 control, **Teleport to crane** (user, 2026-12-24): E stands the player on the hook's
 platform, looking at its red **Operate** button with the load side in view; there is no
 menu. The controls sit on the right-hand rail near the load (user, 2026-12-24), and hide
@@ -391,7 +391,7 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
    jig. At the **foot rig**, one **Next** raises it, turns it and seats it on the
    horizontal holder. After the shin is bolted, tap the **foot clamp** in, then
    one **Back** withdraws the foot rig and sends it home.
-2. At the **crane console**, press E to **Teleport to crane** and ride the next
+2. At the **crane teleporter**, press E to **Teleport to crane** and ride the next
    leg part in build order (shin, knee fork, upper-leg beam) to the leg rig, as in
    [Equipment controls](#equipment-controls). Release the magnets, then fit the
    part's retaining hardware.

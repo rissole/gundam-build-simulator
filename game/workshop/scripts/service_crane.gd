@@ -220,7 +220,7 @@ func controls() -> Array[Dictionary]:
 ## The console's one control: the player stands on the crane platform, wherever
 ## it hangs (user, 2026-12-24).
 func console_entries() -> Array[Dictionary]:
-	return [control_entry(console_node,"ride:teleport","Crane console",.28,{"point":console_hand.global_position,"input":"use","verb":command_label("ride_call"),"success_toast":false})]
+	return [control_entry(console_node,"ride:teleport","Crane teleporter",.28,{"point":console_hand.global_position,"input":"use","verb":command_label("ride_call"),"success_toast":false})]
 
 ## A machine stopped by the crane lights the console that takes it away, however the machine
 ## says the rest of it: "The crane blocks the foot rig. Move the crane clear.".
@@ -228,8 +228,8 @@ func refusal_controls(reason: String) -> Array[Dictionary]:
 	return console_entries() if "Move the crane " in reason else []
 
 func console_access_error() -> String:
-	if game.camera.global_position.distance_to(console_hand.global_position)>game.REACH:return "Move within reach of the crane console."
-	if not game._visible(console_hand.global_position,[]):return "Move to see the crane console."
+	if game.camera.global_position.distance_to(console_hand.global_position)>game.REACH:return "Move within reach of the crane teleporter."
+	if not game._visible(console_hand.global_position,[]):return "Move to see the crane teleporter."
 	return ""
 
 func _interaction_error(point: Vector3, allowed: Array = []) -> String:
@@ -265,7 +265,7 @@ func cue_entry(entry: Dictionary) -> Dictionary:
 func manual_commands() -> Array:return MANUAL_COMMANDS
 
 ## The single player wording for a crane command. Places come from the route:
-## the console's prompt shows "ride_call" as is; the manual prefixes "Crane console: ".
+## the console's prompt shows "ride_call" as is; the manual prefixes "Crane teleporter: ".
 func command_label(action: String, route: String = "") -> String:
 	if action.begins_with("detach:"):return "Detach and stow the "+_point_label(action.get_slice(":",1),route)+" magnetic connector"
 	match action:
@@ -313,7 +313,7 @@ func _point_label(point_id: String, route: String) -> String:
 
 func manual_subject(objective: Dictionary) -> String:
 	var command := str(objective.get("command",""))
-	return "Crane" if objective.get("op","") in ["connect","detach"] or command.begins_with("ride_") and command != "ride_call" else "Crane console"
+	return "Crane" if objective.get("op","") in ["connect","detach"] or command.begins_with("ride_") and command != "ride_call" else "Crane teleporter"
 
 func manual_state() -> Dictionary:
 	var state := {"task":task,"station":station,"raised":raised,"attached":attached_count(),"loaded":attached_count()>0,"held":not hand_payload().is_empty(),"called":called(),"hooked":_hooked(),"over":_over_landing()}

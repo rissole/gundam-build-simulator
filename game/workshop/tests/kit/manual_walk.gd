@@ -122,7 +122,7 @@ func _asides(at: Dictionary, error: String) -> bool:
 		var gone: String=await _ride(crane,"ride_call")
 		await _ticks(3)
 		if gone.is_empty():return true
-		fault(at,"worked","%s leads to the crane console, which refuses: %s"%[error,gone])
+		fault(at,"worked","%s leads to the crane teleporter, which refuses: %s"%[error,gone])
 	return false
 
 ## A hand off the handle that met something: what it was driving stops where it is.

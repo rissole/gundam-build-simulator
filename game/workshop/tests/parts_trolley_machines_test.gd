@@ -80,7 +80,7 @@ func crane() -> void:
 	await park(there)
 	await driver.aim_at_teleporter();await frames(2)
 	var reason: String=hook.action_error("ride:teleport")
-	expect(reason=="Move the parts trolley away from the crane console." and game.hud.target_label.text.contains(reason) and game.targeting.offered_key.is_empty(),"the console asks for it to be moved: "+game.hud.target_label.text.replace("\n"," | "))
+	expect(reason=="Move the parts trolley away from the crane teleporter." and game.hud.target_label.text.contains(reason) and game.targeting.offered_key.is_empty(),"the console asks for it to be moved: "+game.hud.target_label.text.replace("\n"," | "))
 	await park(Vector3(9.4,0,16.5))
 	await driver.teleport_to_crane()
 	expect(ride.rider()!=null,"moved, the console takes the player up")

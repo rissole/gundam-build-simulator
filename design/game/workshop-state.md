@@ -162,7 +162,7 @@ the manual "Deploy web build" action.
   `crane.ride` (side, offset, deck_y, boarding_offset from the crane park,
   captures, lamp_offsets from the receiver, optional `hook_above`,
   `lift_through`, `exit_y`, `standing`). The rider's controls are in front or to the
-  side, never behind, and hide neither the load nor its receiver (user, 2026-12-24). The crane console is always a way back aboard
+  side, never behind, and hide neither the load nor its receiver (user, 2026-12-24). The crane teleporter is always a way back aboard
   ("teleport to crane", user, 2026-12-24): a crane out on a trip never moves for
   it, and nothing but an obstruction may refuse it. Every ridden seat holds its
   landed load (`seat_holds`, default true), so the magnets go before retention

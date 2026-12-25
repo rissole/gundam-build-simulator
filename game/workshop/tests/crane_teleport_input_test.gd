@@ -2,7 +2,7 @@ extends "res://tests/kit/crane_ride_section.gd"
 ## The player's report (playtest 2026-12-24) by real input: "i can pick up the
 ## leg, jump out of the crane, and then not be able to reach it again". The
 ## structural shin is picked up, the player walks off the platform at height,
-## walks to the crane console, presses E and lands the shin. Keys and mouse
+## walks to the crane teleporter, presses E and lands the shin. Keys and mouse
 ## only; the hook's long crossings are placed, their clearance is the ride
 ## tests'. Look and feel are the user's playtest.
 const OWNER := "left_leg"
@@ -43,7 +43,7 @@ func reload() -> bool:
 	game.set_paused(false);game.save.path="";game.save_path="";DirAccess.remove_absolute(file)
 	stages=Stages.new(game);bind();driver=PlayerDriver.new(game);pin_page()
 	expect(game.restored_save and ride.carrying() and ride.load_frame.is_equal_approx(hung) and game.player.global_position.distance_to(feet)<.1,"it loads as it was left")
-	expect(ride.out_of_reach() and marked()==crane.console_node,"the manual still points at the crane console: "+str(marked()))
+	expect(ride.out_of_reach() and marked()==crane.console_node,"the manual still points at the crane teleporter: "+str(marked()))
 	return game.restored_save and ride.carrying()
 
 func step() -> int:
@@ -71,8 +71,8 @@ func use_console() -> void:
 	expect(ride.rider()!=null,"E stands the player on the crane platform")
 
 func pick_up_shin() -> bool:
-	driver.stage_pose("on the floor near the crane console",Vector3(5.5,.02,22.4));await frames(4)
-	expect(await driver.walk(PlayerDriver.on_pad(crane)),"the player walks to the crane console")
+	driver.stage_pose("on the floor near the crane teleporter",Vector3(5.5,.02,22.4));await frames(4)
+	expect(await driver.walk(PlayerDriver.on_pad(crane)),"the player walks to the crane teleporter")
 	expect(marked()==crane.console_node,"the manual points at the console: "+str(marked()))
 	await use_console()
 	expect(crane.task=="shin" and ride.phase=="fly","the platform waits with the shin's spreader")
@@ -112,7 +112,7 @@ func jump_off() -> void:
 		await frames(1)
 	expect(game.player.is_on_floor() and game.player.global_position.y<.2,"the player lands on the floor: "+str(game.player.global_position))
 	expect(ride.out_of_reach() and step()==CARRY,"the platform hangs out of reach with the shin on it")
-	expect(marked()==crane.console_node,"the manual points at the crane console, not the cap in the air: "+str(marked()))
+	expect(marked()==crane.console_node,"the manual points at the crane teleporter, not the cap in the air: "+str(marked()))
 
 func walk_back() -> bool:
 	var hung: Transform3D=ride.load_frame

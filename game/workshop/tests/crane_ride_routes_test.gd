@@ -31,7 +31,7 @@ func route_data() -> void:
 		var side: Vector3=AssemblyRuntime.vec(data.side)
 		var deck: Vector3=AssemblyRuntime.vec(data.boarding)
 		expect(absf(side.length()-1)<.01 and absf(side.y)<.001,key+" hangs its platform to a level side")
-		expect(Vector2(deck.x-console.x,deck.z-console.z).length()<=3.7 and absf(deck.y-ride.DECK_REST)<.01,key+" boards beside the crane console: "+str(deck))
+		expect(Vector2(deck.x-console.x,deck.z-console.z).length()<=3.7 and absf(deck.y-ride.DECK_REST)<.01,key+" boards beside the crane teleporter: "+str(deck))
 		expect(data.get("lamps",[]).size()==2 and data.has("pickup_capture") and data.has("landing_capture"),key+" has lamps and both capture zones")
 		expect(ride._footprint_error(key).is_empty() and str(ride._standing(key,ride._teleport_frame(key,false),false).get("error","")).is_empty(),key+"'s boarding spot is clear for its platform, spreader and rider: "+ride._footprint_error(key))
 	var ready: String=ride.trip()

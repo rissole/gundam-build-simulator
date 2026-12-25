@@ -22,7 +22,7 @@ func stopped() -> void:
 	var said: String=game.hud.toast_label.text
 	expect("Move the crane" in carrier.blocked_reason and said==carrier.blocked_reason,"the rig stops under the crane and says so: '%s', toast '%s'"%[carrier.blocked_reason,said])
 	driver.look(crane.console_hand.global_position);await frames(4)
-	expect(crane.console_node in guide.visible_controls,"the crane console glows: "+str(guide.visible_controls.map(func(node):return str(node.name))))
+	expect(crane.console_node in guide.visible_controls,"the crane teleporter glows: "+str(guide.visible_controls.map(func(node):return str(node.name))))
 	# The other machine that stops for the crane in its own words.
 	var beams: String=game.equipment.get_equipment("foot_jig")._beams_obstacle({"kind":"structure","collider":crane})
 	expect(game.equipment.refusal_controls(beams).any(func(entry):return entry.controller==crane),"so it does for the foot cradle's clamp beams: "+beams)
