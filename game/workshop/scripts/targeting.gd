@@ -76,6 +76,8 @@ func update_target() -> void:
 	for kind in game.bins:
 		var bin: Node3D = game.bins[kind]
 		if eye.distance_squared_to(bin.global_position)>far_bin*far_bin:continue
+		# The back of the adjoining cabinet cannot offer its contents.
+		if bin.global_basis.z.dot(eye-bin.global_position)<=0:continue
 		var point: Vector3 = _bin_point(bin)
 		if game.camera.global_position.distance_squared_to(point) <= game.SNAP_DISCOVERY_RANGE*game.SNAP_DISCOVERY_RANGE:
 			candidates.append({"type":"bin","kind":kind,"point":point,"radius":0.35})
@@ -236,7 +238,7 @@ func _bin_point(bin: Node3D) -> Vector3:
 		# Score the direction to the display part at the mouth of this
 		# shelf. The same reach and sightline tests apply to both points.
 		var entry := local_eye.lerp(centre,(local_eye.z-.30)/(local_eye.z-centre.z))
-		if absf(entry.x)>opening.x or entry.y<0 or entry.y>opening.y:return label
+		if absf(entry.x-bin.get_meta("deck_x",0.0))>opening.x or entry.y<0 or entry.y>opening.y:return label
 		var point := bin.to_global(entry)
 		return point if aim_score(point,.35)<aim_score(label,.35) else label
 	var half: Vector2 = bin.get_meta("front")/2
