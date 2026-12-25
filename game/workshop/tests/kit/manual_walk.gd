@@ -3,7 +3,8 @@ extends "res://tests/kit/cue_walk.gd"
 ## the player finds it (cue_walk.gd), then does it with the stage runner's supplied
 ## work, and goes on to whatever the manual tracks next. A page or objective of the
 ## stage it never stood at, and one its own work does not finish, is a fault.
-## `from` and `to` limit the looks, not the work, so a long stage can be split.
+## `from` and `to` limit the looks, not the work, so a long stage can be split. It stops before
+## objective `row` of page `to`, for a picture of the page as the player finds it (tools/look_shots.gd).
 const Stages=preload("res://scripts/build_stages.gd")
 const Rack=preload("res://scripts/waiting_rack.gd")
 ## Stages whose chapters are not named like them.
@@ -16,7 +17,7 @@ var chapters: Array
 
 static func chapters_of(stage: String) -> Array:return CHAPTERS.get(stage,[stage])
 
-func walk(stage: String, from: int = 1, to: int = 9999) -> void:
+func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void:
 	stages=Stages.new(game);chapters=chapters_of(stage);sync()
 	if _steps().is_empty():faults.append(stage+": the manual has no pages for it");return
 	for turn in 3000:
@@ -24,7 +25,7 @@ func walk(stage: String, from: int = 1, to: int = 9999) -> void:
 		var at:=current()
 		if at.is_empty() or str(at.step.chapter.id) not in chapters:break
 		var number:=_number(at)
-		if number>to:break
+		if number>to or (number==to and int(at.index)>=row):break
 		looking=number>=from and number<=to
 		_met(at)
 		var was:=_key()

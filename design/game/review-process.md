@@ -37,7 +37,8 @@ python3 game/workshop/tools/look_shots.py photograph --out <scratch>/shots --onl
 - Read `index.md` first: file, place, where the player's eye is, draw calls and triangles beside main's. `compare-*.jpg` has main on the
   left and the branch on the right. Judge from the full-size pictures; main's are in `main/`. GitHub keeps them 3 days.
 - **New equipment brings its own places:** add them to `game/workshop/tools/look_places.json` (where the player's feet are and what they
-  look at), one from 2 m and one from working distance. `look_shots.py check <id>` says, with no window, whether a player fits there.
+  look at), one from 2 m and one from working distance. `look_shots.py check <id>` says, with no window, whether a player fits there. A place partway
+  through a stage names its manual `page`: the tool does the work up to there first, about 40 s for fifty pages.
 - What a picture can't show is in [TESTING.md](../../game/workshop/tests/TESTING.md#look-pictures).
 
 ## Reviewer brief (the lead pastes this)

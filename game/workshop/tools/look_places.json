@@ -1472,6 +1472,115 @@
     27.75
    ],
    "fov": 75
+  },
+  {
+   "id": "thigh-pipes-shelf",
+   "title": "Thigh pipes on their shelves",
+   "stage": "left_leg_build",
+   "feet": [
+    -6.0,
+    0,
+    -8.9
+   ],
+   "look": [
+    -6.1,
+    0.45,
+    -12.0
+   ]
+  },
+  {
+   "id": "thigh-pipes",
+   "title": "Thigh pipes and harness, from the inner walkway",
+   "stage": "left_leg_build",
+   "page": "Inner hoses",
+   "feet": [
+    12.36,
+    1.55,
+    17.3
+   ],
+   "look": [
+    13.8,
+    3.5,
+    16.85
+   ]
+  },
+  {
+   "id": "outer-hoses",
+   "title": "Outer hoses, from the outer walkway at HIGH",
+   "stage": "left_leg_build",
+   "page": "Feed manifold and outer hoses",
+   "feet": [
+    16.2,
+    3.25,
+    16.0
+   ],
+   "look": [
+    14.28,
+    4.08,
+    15.95
+   ],
+   "row": 7,
+   "fov": 45
+  },
+  {
+   "id": "hose-nut-wound",
+   "title": "Inner hose nut half wound",
+   "stage": "left_leg_build",
+   "page": "Inner hoses",
+   "row": 7,
+   "wound": {
+    "inner_nut_2": 0.5
+   },
+   "feet": [
+    11.98,
+    3.25,
+    16.2
+   ],
+   "look": [
+    13.94,
+    4.0,
+    16.23
+   ],
+   "fov": 25
+  },
+  {
+   "id": "hose-ends",
+   "title": "Hose ends from under the knee, one on",
+   "stage": "left_leg_build",
+   "page": "Hose ends and sensor leads",
+   "wound": {
+    "inner_end_1": 1
+   },
+   "feet": [
+    14.1,
+    0,
+    16.6
+   ],
+   "look": [
+    14.1,
+    1.8,
+    15.6
+   ]
+  },
+  {
+   "id": "hose-ends-close",
+   "title": "Hose ends from under the knee, close",
+   "stage": "left_leg_build",
+   "page": "Hose ends and sensor leads",
+   "wound": {
+    "inner_end_1": 1
+   },
+   "feet": [
+    14.32,
+    0,
+    16.35
+   ],
+   "look": [
+    14.32,
+    1.8,
+    15.66
+   ],
+   "fov": 30
   }
  ]
 }
