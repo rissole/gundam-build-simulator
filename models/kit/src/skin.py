@@ -13,7 +13,8 @@ K.Copper, K.CoreGlow and K.CoreGlass come from here too, the same in every file.
 
 The surface picture is one size, 0.5 m a repeat, so on a part the size of a thumb its grain read as
 hammer marks and its chips as blisters. fine=True keeps the picture in step with the part: one whose
-second longest side is under FULL wears it, and its edge and corner widths, as if it were that big. The
+second longest side is under FULL wears it, and its edge and corner widths, as if it were that big. A long
+slim part, a rail of 40 mm and 1.6 m, still has the edges of a big one: they wear up to a width that goes by its length. The
 height of the relief shrinks with the square of that share, or a small turned part would only be a rough
 casting in miniature; the square is COLOR_0's alpha, 1 on everything else, read here and in the game
 (robot_kit_finish.gdshader). chips=False keeps bright chips off what can't lose paint: red rubber, foam.
@@ -22,6 +23,7 @@ import math
 
 JOIN, SHARP = .30, .53      # rad: one face below JOIN; shaded as an edge from SHARP
 BROKEN = .0075              # m: widest broken edge that wears
+LONG = .4                   # m: with fine=True a part this long wears them up to BROKEN, a shorter one in proportion, however slim it is
 NOT_AN_EDGE = 1.35          # rad: past this a face is a side, not a broken edge
 FULL = .18                  # m: from this second longest side up, the surface picture at its own size
 
@@ -38,8 +40,8 @@ EXTRA = {
 }
 
 
-def masks(co, faces, cavity=0.0):
-    """Per face, per corner (wear, cavity, grime). co: points in metres; faces: index lists."""
+def masks(co, faces, cavity=0.0, widest=BROKEN):
+    """Per face, per corner (wear, cavity, grime). co: points in metres; faces: index lists; widest: broken edge that wears, m."""
     sub = lambda a, b: (a[0]-b[0], a[1]-b[1], a[2]-b[2])
     dot = lambda a, b: a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
     cross = lambda a, b: (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
@@ -100,7 +102,7 @@ def masks(co, faces, cavity=0.0):
     out = []
     for i, f in enumerate(faces):
         g = find(i)
-        edge = around.get(g, 0) > 0 and 2*whole[g]/around[g] < BROKEN and broken.get(g, 0) > .7*around[g]
+        edge = around.get(g, 0) > 0 and 2*whole[g]/around[g] < widest and broken.get(g, 0) > .7*around[g]
         wear = 1.0 if edge else .08
         row = []
         for v in f:
@@ -188,7 +190,9 @@ def skin(o, cavity=0.0, fine=False, chips=True):
             uv.uv = uv.uv/a
         for k in m.materials:
             relief(k)
-    rows = masks([tuple(v.co/a) for v in m.vertices] if a < 1 else [tuple(v.co) for v in m.vertices], [list(p.vertices) for p in m.polygons], cavity)
+    points = [tuple(v.co/a) for v in m.vertices] if a < 1 else [tuple(v.co) for v in m.vertices]
+    long = a*max(max(c)-min(c) for c in zip(*points))
+    rows = masks(points, [list(p.vertices) for p in m.polygons], cavity, BROKEN*max(1, min(1, long/LONG)/a) if fine else BROKEN)
     layer = m.color_attributes['COLOR_0'].data
     for p, row in zip(m.polygons, rows):
         for i, mask in zip(p.loop_indices, row):
