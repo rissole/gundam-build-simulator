@@ -79,6 +79,10 @@ The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `h
 - **The frame's cart** carries the forearm by the flat of its spine, t 3.90..4.20, before the tray; its axle at (3.25, 0.20).
 - **Bend on the mast:** 0 to 90° for the test; the rest needs the robot's shoulder.
 
+## The files
+
+[kit.py](kit.py) is the booster's kit with AR- numbers. In the files the arm hangs straight down with its elbow straight: **x = e, y = f, z = −t**. `python3 design/arms/parts/NAME.py draw` checks one machine, writes its list and draws it.
+
 ## Rules
 
 The [chest's](../../torso/chest/parts/README.md#rules-for-everyone), with its kit and shared hardware numbers. Socket-head M12 × 30, 40 and 50 are C-12030, C-12040, C-12050.
