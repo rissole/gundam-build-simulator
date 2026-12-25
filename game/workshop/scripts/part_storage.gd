@@ -293,7 +293,7 @@ func _fitted_column(column: Dictionary, frame: Node3D, width: float) -> void:
 			var shell := bay.translated_local(Vector3.RIGHT*(.4+.8*i-span/2))
 			_fit(section,"bay_shell",shell)
 			if absf(shell.basis.z.x)>.99:
-				_back((shell*Vector3.FORWARD*.30).x,shell.origin.z-.4,shell.origin.z+.4)
+				_back((shell*(Vector3.FORWARD*.30)).x,shell.origin.z-.4,shell.origin.z+.4)
 		for side in [-1,1]:
 			var end: bool = column.get("left_end" if side<0 else "right_end",false)
 			var seam := bay.translated_local(Vector3.RIGHT*side*span/2)
