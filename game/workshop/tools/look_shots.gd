@@ -7,6 +7,7 @@ extends SceneTree
 ## A place with an eye and a fov instead matches a painted view exactly.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
+const LoadingScreen = preload("res://scripts/loading_screen.gd")
 const SIZE = Vector2i(1600,900)
 ## Frames after which a view counts as settled: volumetric fog blends over about ten.
 const SETTLE_FRAMES = 14
@@ -18,6 +19,7 @@ var check := false
 var rows: Array = []
 var eye_height := 0.0
 var field_of_view := 0.0
+var loading: RefCounted
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -60,6 +62,8 @@ func run() -> void:
 	# From here only this script moves the player.
 	game.automated_test = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Only debug builds count frames on screen; the player's picture has none.
+	game.hud.fps_label.visible = false
 	eye_height = game.camera.position.y
 	field_of_view = game.camera.fov
 	await settle_stock()
@@ -95,6 +99,7 @@ func take(place: Dictionary, stage: String) -> void:
 	var began := Time.get_ticks_msec()
 	var player: CharacterBody3D = game.player
 	var feet := feet_of(place)
+	if game.paused:game.set_paused(false)
 	game.set_process(true);game.set_physics_process(true)
 	if feet != Vector3.INF:
 		player.global_position = feet
@@ -111,9 +116,15 @@ func take(place: Dictionary, stage: String) -> void:
 		"manual":game.hud.browser.open_browser()
 		"paused":game.set_paused(true)
 		"stages":game.hud.stage_picker.open_picker(false)
+		"page":show_page(place.page)
+		"loading":
+			loading = LoadingScreen.new(game,"look-shots",["a","b"],{})
+			loading.mark("b")
 	if check:
 		rows.append(row)
-		print("CHECK\t",place.id,"\t",row.standing,"\t",row.meets)
+		if place.has("hud"):
+			await process_frame;await process_frame
+		print("CHECK\t",place.id,"\t",row.standing,"\t",row.meets,"\t",shows() if place.has("hud") else "")
 		close_panels(place)
 		return
 	var compiled := -1
@@ -150,9 +161,34 @@ func take(place: Dictionary, stage: String) -> void:
 
 func close_panels(place: Dictionary) -> void:
 	match str(place.get("hud","")):
-		"manual":game.hud.browser.close_browser()
+		"manual","page":game.hud.browser.close_browser()
 		"paused":game.set_paused(false)
-		"stages":game.hud.stage_picker.close_picker()
+		"stages":
+			game.hud.stage_picker.close_picker()
+			game.set_paused(false)
+		"loading":loading.layer.free()
+
+## The manual on one page, with its warning as it reads while that objective is current.
+func show_page(at: Array) -> void:
+	for chapter in game.manual_progress.contents():
+		for step in chapter.get("steps",[]):
+			if step.owner != at[0] or step.page != int(at[1]):continue
+			step.chapter = {"id":str(chapter.id)}
+			game.hud.browser.open_browser()
+			game.hud.browser.open_procedure(step)
+			game.hud.browser.note_label.text = str(step.definition.note.text)
+			game.hud.browser.note_row.show()
+			return
+	fail("No manual page "+str(at))
+
+## What the screen says, for --check: which menu is up, or the prompt under the crosshair.
+func shows() -> String:
+	var hud: CanvasLayer = game.hud
+	if loading != null and is_instance_valid(loading.layer):return "loading screen"
+	if hud.stage_picker.visible:return "stage picker"
+	if hud.browser.visible:return "manual: "+hud.browser.detail_title.text+(", warning" if hud.browser.note_row.visible else "")
+	if hud.pause_panel.visible:return "pause menu"
+	return "prompt: "+hud.target_label.text.replace("\n"," | ") if hud.target_panel.visible else "no prompt"
 
 ## Where the player stands for this place; INF leaves them where the stage put them.
 func feet_of(place: Dictionary) -> Vector3:

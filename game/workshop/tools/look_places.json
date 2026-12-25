@@ -1156,6 +1156,74 @@
    "title": "Orientation room start",
    "stage": "orientation",
    "hud": "play"
+  },
+  {
+   "id": "hud-bin-prompt",
+   "title": "Prompt with an action at a shelf bin",
+   "stage": "foot",
+   "feet": [
+    6.35,
+    0,
+    -4.95
+   ],
+   "look": [
+    7.55,
+    1.28,
+    -4.95
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "hud-refusal",
+   "title": "A refused control, on its prompt",
+   "stage": "foot",
+   "feet": [
+    14.19,
+    0.03,
+    4.95
+   ],
+   "look": [
+    13.09,
+    1.4,
+    4.95
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "hud-manual-warning",
+   "title": "Manual page with seven objectives and its warning",
+   "stage": "foot",
+   "feet": [
+    -6,
+    0,
+    3.4
+   ],
+   "look": [
+    -6,
+    1.6,
+    -3
+   ],
+   "hud": "page",
+   "page": [
+    "left_leg",
+    9
+   ]
+  },
+  {
+   "id": "hud-loading",
+   "title": "Loading screen",
+   "stage": "foot",
+   "feet": [
+    -6,
+    0,
+    3.4
+   ],
+   "look": [
+    -6,
+    1.6,
+    -3
+   ],
+   "hud": "loading"
   }
  ]
 }
