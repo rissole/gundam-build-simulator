@@ -128,9 +128,10 @@ checks. Don't treat them as regressions:
 - **Crane can't rise at the 20.6 m walkway (real game bug):** stage preparation for
   `head_sensors` stops with "service_crane up: Motion did not settle … wing left
   20.6 floorSolid", so `--stage=complete`, `stage_sequence_test` and
-  `save_roundtrip_stages_test` fail. `core_delivery_test`, `backpack_delivery_test`
-  and `backpack_preflight_test` fail on the related "Open the upper gantry" resume
-  and "Pack rig hits RopeGate" route checks.
+  `save_roundtrip_stages_test` fail. `core_delivery_test` and `backpack_delivery_test`
+  fail on the related "Open the upper gantry" resume. (`backpack_preflight_test`
+  passes since 2026-12-26: it left the upper gantry shut, and swept another
+  build's rig once the idle crane had moved on to its next trip.)
 - **Stale manual expectations:** `pauldron_delivery_test` and `head_crane_test`
   expect page/supply lists from before the 2026-10-25 manual redesign.
 
