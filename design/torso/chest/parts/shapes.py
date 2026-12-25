@@ -1,6 +1,6 @@
 """One number, one shape: is every copy of a part number the same solid, only turned and moved? A mirror image is another shape. And does one shape ever have two numbers?
 
-    python3 design/torso/chest/parts/shapes.py [NAME ...]          about half a minute; whole.py fit runs it too
+    python3 design/torso/chest/parts/shapes.py [NAME ...]          a minute or two; whole.py fit runs it too
     python3 design/torso/chest/parts/shapes.py [NAME ...] why      where a piece differs from its own mirror image
 """
 import itertools, math, os, random, sys
@@ -30,14 +30,19 @@ class Solid:
                 g = [y-x for x, y in zip(o, q)]; t = _dot(g, dirs[0]); g = [x-t*y for x, y in zip(g, dirs[0])]
                 if math.sqrt(_dot(g, g)) > .0005 and not any(abs(_dot(_unit(g), d)) > .99995 for d in dirs[1:]): dirs.append(_unit(g))
         fl = lambda v: tuple(x*y for x, y in zip(v, flip)); s.dirs = [fl(d) for d in dirs]; s.rods = [(fl(o), fl(d), n, r) for o, d, n, r in s.rods]; s.corners = [fl(v) for v in s.corners]
+        sure = []                             # always tried: the middle of every solid and hole, and near its ends and corners, so no small pocket is missed
         for a in [*piece.add, *piece.cut]:
+            if hasattr(a, "rod"): o, d, n, r = a.rod; sure += [fl([x+t*y for x, y in zip(o, d)]) for t in (.0012, n*.25, n*.5, n*.75, n-.0012)]
+            else:
+                V = [v for f in a.faces for v in _poly(f)]; c = [sum(v[i] for v in V)/len(V) for i in range(3)]; U = list(dict.fromkeys(tuple(v) for v in V))
+                sure += [fl(c)]+[fl([x+k*(y-x) for x, y in zip(c, v)]) for v in (U if len(U) <= 16 else R.sample(U, 16)) for k in (.5, .93)]
             fs = [(f, _normal(f)) for f in a.faces]; fs = [f for f in fs if f[1]]
             for f, n in (fs if len(fs) <= 24 else R.sample(fs, 24)):
                 f = _poly(f)
                 for _ in range(3):
                     w = [R.random()**2 for _ in f]; t = sum(w); p = [sum(k*v[i] for k, v in zip(w, f))/t for i in range(3)]
                     for e in (.0012, -.0012): s.pts.append(fl([a+e*b for a, b in zip(p, n)]))
-        R.shuffle(s.pts); s.pts = s.pts[:500]; s.at = [s.q.depth(p) for p in s.pts]; s.wide = {}
+        R.shuffle(s.pts); s.pts = sure+s.pts[:1500]; s.at = [s.q.depth(p) for p in s.pts]; s.wide = {}
     def reach(s, u):
         """How far it goes along u, both ways."""
         k = tuple(round(x, 6) for x in u)
@@ -102,7 +107,7 @@ def look(subs):
 def differ(p):
     """Where a piece and its mirror image part, in the best way of laying one on the other: places on the piece as drawn."""
     w = []; same(Solid(p), Solid(p, (-1, 1, 1)), w); n, at = min(w, key=lambda t: t[0]) if w else (0, [])
-    return f"{n} of about 1000 points off, first at "+", ".join(str([round(v, 3) for v in a]) for a, _ in at) if w else "not even the same size any way round"
+    return f"{n} points off, first at "+", ".join(str([round(v, 3) for v in a]) for a, _ in at) if w else "not even the same size any way round"
 def main():
     import whole
     S = whole.subs(); S = {k: v for k, v in S.items() if k in sys.argv[1:] or not set(sys.argv[1:])-{'why'}}; bad, twins = look(S)

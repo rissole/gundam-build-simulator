@@ -124,7 +124,7 @@ add("H-12050", "M12 × 50 screw", "bearers", screw(BS[0], X, .05, .012), "Holds 
 # --- deck ----------------------------------------------------------------------------------------------------------
 flat = "steel, grip on both faces"
 STR = [(.95, AY[0]), (.95, AY[1]-.012), (.88, AY[1]+.012), (.95, AY[3])]
-strc = [c for x, y in STR for c in hole((x, y, 12.345), Z, .05, .012)]
+strc = [c for x, y in STR for c in hole((x, y, 12.345), Z, .05, .012)]+[rod((x, y, 12.35), Z, .06, .006) for x, y in STR]      # threads right through, so the front strip can be turned over for the other side
 MT = [rod((.82, c+s*.055, 12.35), Z, .06, .006) for c in (-.30, .70) for s in (1, -1)]
 add("CH-136", "Rear strip", "strips", [box(.70, 1.02, -.60, .33, 12.36, 12.40)], "Floor beside the track; a cockpit mount screws into it", "screws from below, through the arms", "lies on two arms", way=[(0, 0, .5)], mirror="x", carry="crane", tool="crane", mat="dark", made=flat, apart=(.10, -.10, .62), cut=strc+MT)
 add("CH-137", "Front strip", "strips", [box(.70, 1.02, .33, 1.25, 12.36, 12.40), box(1.02, 1.28, 1.115, 1.198, 12.36, 12.40)], "Floor beside the track, and round the front leg; the other mount screws into it", "screws from below, through the arms", "lies on three arms", way=[(0, 0, .5)], mirror="x", carry="crane", tool="crane", mat="dark", made=flat, apart=(.10, .10, .62), cut=strc+MT+[box(1.015, 1.2, .88, 1.1149, 12.3, 12.5)])
