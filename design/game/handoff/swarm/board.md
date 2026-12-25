@@ -35,7 +35,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | T2 the rear-up trip tests in half the time | Integration | on main (80 s and 61 s on GitHub) | `9e9f8582` | |
 | T3 `stage_fixtures` (145 to 167 s) and `leg_turnover_input_test` (129 s) near the 180 s limit | Integration | not started; keep one case working the strokes at real speed | | T2 |
 | F7 working out the aim costs about 14 to 16 ms a frame on the walkway deck beside the leg (busy Mac), nearly a whole 60 FPS frame | Integration | not started; measure on a quiet Mac first | | F6b |
-| [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | slice 1 (four brackets, 36 pieces, by hand) built, reviewed sound; a fresh lead merges main, fixes the geometry job and a slow test | `b23a144a` | |
+| [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | slice 1 (four brackets, 36 pieces, by hand) reviewed, "merge"; merge exactly this commit once stage_sequence_test run 51694588651 is green, then renumber the checklist (OF 33 to OF 35). Slice 2 (bench cylinders) started on the same branch | `bd8af581` | |
 | L5–L9 | Integration | waiting | | L4, then the plan's order |
 
 ## Slots on this Mac
