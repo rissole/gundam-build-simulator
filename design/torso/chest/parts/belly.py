@@ -218,7 +218,7 @@ for tag, z, y, q, ats, th in (("rl", 11.62, RY[0], (crib, clow), [(0, 0, 0), (0,
     m = .306 if z < 12.30 else .6585; d = kit._unit((1, 0, -m)); L = {.04: .035, .05: .040, .014: .010, .0155: .010}[th]
     b = bolt(f"H-06{L*1000:03.0f}@{tag}", (CO(z)-th, y, z), d, L, .003, [], "Holds a sheet", ats=ats); b.apart = (.45 if tag[0] == "r" else .68, 0, 0)
     for p in q: p.cut += [rod(off((CO(z)-th, y, z), a, [-v*.002 for v in d]), d, L+.003, .0035) for a in (ats if p is not crib else ats[:1])]
-page("covers", "Side covers on", "push", "lift up", "Fit both side covers first.", "Tongues find their windows, then two clicks. The legs are gone", waits=["cover", "chang"], kind="carry", extra=40)
+page("covers", "Side covers on", "crane, push", "lift up", "Fit both side covers first.", "Tongues find their windows, then two clicks. The legs are gone", waits=["cover", "chang"], kind="carry", extra=150)
 
 # --- under-chest panel --------------------------------------------------------------------------------------------------------------------------------
 page("panel", "Panel on", "quarter turn", "lift up", "Fit the under-chest panel first.", "Pegs go in, quarter turn, quarter turn; the chest front has a chin", waits=["jaw", "pan", "covers"], kind="carry", extra=25)

@@ -17,13 +17,13 @@ ORDER = [("base", "first..spinenut"), ("mounts", "base..stud", 1), ("base", "bra
          ("pedals", "piston..heel"), ("sticks", "bearing..grip", 1), ("seat", "blocks..tug"), ("screens", "s-frame..s-test", 1), ("seat", "reelon..feet"), ("door", "piston..charge"), ("seat", "drop..bolt"),
          ("sticks", "second..second"), ("sticks", "bearing..grip", 1), ("sticks", "rail..live"), ("door", "posts..throw"), ("screens", "s-frame..s-test", 1), ("door", "cover..shut"), ("screens", "s-frame..s-test", 1), ("screens", "m-frame..m-glass", 1),
          ("Ride the cockpit in", "pilot's sticks", "cockpit", 20), ("Plug in the cockpit's two cables", "plug", "lift down", 20), ("screens", "s-lower..s-upper"), ("screens", "m-hang..m-hang"), ("Shut the cockpit door", "swing down", "lift down", 6), ("skeleton", "tiebuild..ties"),
-         ("front", "r1..r12"), ("intake", "frame..seal", 1), ("front", "l1..m2"), ("intake", "frame..seal", 1), ("Press the intakes in", "push", "lift down", 40), ("hatch", "hooks..shut"), ("belly", "inner..pull0"), ("coreframe", "k1..k4"), ("top", "f1..m2"), ("belly", "ptop..bar"), ("belly", "cribs..cover"),
+         ("front", "r1..r12"), ("intake", "frame..seal", 1), ("front", "l1..m2"), ("intake", "frame..seal", 1), ("Stand the intakes on the front's stands", "crane", "stand", 110), ("Press the intakes in", "push", "lift down", 60), ("hatch", "hooks..shut"), ("belly", "inner..pull0"), ("coreframe", "k1..k4"), ("top", "f1..m2"), ("belly", "ptop..bar"), ("belly", "cribs..cover"),
          ("Bring the chest up", PEND, "lift", 15), ("Try the intakes and the hatch", "push", "lift up", 30), ("belly", "hang..chang"), ("belly", "covers..htop"), ("Fly the chest to the waist", "crane", "waist", 120), ("Four waist bolts", "torque wrench", "waist", 64), ("Two service plugs", "plug", "waist", 20), ("coreframe", "m1..m1"), ("belly", "down..down")]
 # What a page or chest step waits for outside its own sub-assembly, as on the direction page. "sub.page" or a step's title.
 CROSS = {"skeleton.feet": ["mounts.deck", "base.seals"], "neck.carry": ["skeleton.lids"], "dock.neck": ["neck.land"], "Bring the skeleton up": ["dock.coil"], "dock.shoes": ["Bring the skeleton up"], "coreframe.l1": ["dock.power"], "coreframe.m1": ["Four waist bolts"], "Send it down again": ["base.seals"],
          "sockets.side": ["coreframe.l6"], "backs.m1": ["sockets.bolt"], "floor.f1": ["wheels.w12"], "cage.c1": ["floor.f14"], "pedals.carry": ["cage.c15"], "seat.carry": ["cage.c15"], "sticks.rail": ["cage.c15"], "door.plates": ["cage.c15"],
          "Ride the cockpit in": ["coreframe.l6", "door.shut", "seat.bolt", "sticks.live", "pedals.heel"], "Plug in the cockpit's two cables": ["Ride the cockpit in"], "screens.s-lower": ["Ride the cockpit in"], "screens.m-hang": ["Ride the cockpit in"],
-         "Shut the cockpit door": ["screens.m-hang", "screens.s-upper"], "skeleton.ties": ["Ride the cockpit in"], "front.m1": ["Plug in the cockpit's two cables", "Shut the cockpit door", "skeleton.ties"], "Press the intakes in": ["front.m2", "intake.seal"],
+         "Shut the cockpit door": ["screens.m-hang", "screens.s-upper"], "skeleton.ties": ["Ride the cockpit in"], "front.m1": ["Plug in the cockpit's two cables", "Shut the cockpit door", "skeleton.ties"], "Stand the intakes on the front's stands": ["front.m1", "intake.seal"], "Press the intakes in": ["front.m2", "Stand the intakes on the front's stands"],
          "hatch.hang": ["front.m2"], "top.m1": ["backs.m1", "hatch.shut"], "Bring the chest up": ["Press the intakes in", "top.m2"], "Try the intakes and the hatch": ["Bring the chest up"], "belly.hang": ["Bring the chest up"], "belly.covers": ["Bring the chest up"],
          "belly.panel": ["Bring the chest up"], "Fly the chest to the waist": ["belly.htop", "belly.covers", "belly.panel"], "Four waist bolts": ["Fly the chest to the waist"], "Two service plugs": ["Fly the chest to the waist"], "belly.down": ["Four waist bolts"]}
 LIFT = {"Bring the skeleton up": 1, "Send it down again": 0, "Bring the chest up": 1}
@@ -95,6 +95,12 @@ def outside(S, done, me, share=1):
             n, g = w.split("."); k = next(p for p in S[n].pages if p.id == g); ok = done[n, g] >= times(n, S[n], k)
         if not ok: bad.append(f"{me} comes before {w}")
     return bad
+# What is finished and then moved without the crane: the page or chest step it moves on, what of it was built by then, how many of them that draws. STAND: it rolls there on a stand and is pushed off it.
+UNITS = {"mounts.carry": ("mounts", "base..stud", 1), "seat.carry": ("seat", "blocks..sit", 1), "pedals.carry": ("pedals", "piston..treads", 1), "sticks.hang": ("sticks", "bearing..grip", 1), "coreframe.m1": ("coreframe", "k1..k4", 2),
+         "screens.s-lower": ("screens", "s-frame..s-test", 1), "screens.s-upper": ("screens", "s-frame..s-test", 1), "screens.m-hang": ("screens", "m-frame..m-glass", 1), "belly.panel": ("belly", "pan..pan", 1),
+         "belly.hbottom": ("belly", "pbottom..bar", 1), "belly.hmiddle": ("belly", "pmiddle..pmiddle", 1), "belly.htop": ("belly", "ptop..ptop", 1), "Press the intakes in": ("intake", "frame..seal", 1)}
+STAND = {"Press the intakes in"}
+STAYS = {"base.down", "floor.f8", "coreframe.l1", "front.t4", "belly.down", "Ride the cockpit in", "Plug in the cockpit's two cables", "Shut the cockpit door", "Try the intakes and the hatch", "Four waist bolts", "Two service plugs"}      # moves on the lift, its wheels, its stands or its rails, or nothing is carried
 LIFTED = 6                                                     # that many pieces in a row by crane or by hoist, no more; then something else
 def lifts(S):
     """How the heavy pieces come, in the default order: the longest runs of crane or hoist without a break by the other, the trolley or ten minutes of lighter work."""
@@ -111,6 +117,16 @@ def lifts(S):
                 else: light += u*kit.seconds(p)
     c = collections.Counter(); [c.update({w: k}) for w, k, _ in runs]; print("\nHeavy pieces: "+", ".join(f"{k} by {w}" for w, k in c.most_common())+"; longest runs: "+", ".join(f"{k} by {w} from {at}" for w, k, at in sorted(runs, key=lambda r: -r[1])[:6]))
     return [f"{k} pieces in a row by {w} from {at}, over {LIFTED}" for w, k, at in runs if w != "trolley" and k > LIFTED]
+def units(S):
+    """The same for what is finished before it is carried: (where, kg) of each unit, and what is wrong. A page or step that moves something without the crane has to be in UNITS or STAYS."""
+    bad, got = [], {}; moves = [(f"{n}.{g.id}", g.control) for n, s in S.items() for g in s.pages if g.kind in ("carry", "move")]+[(o[0], o[1]) for o in ORDER if o[0] not in S]
+    for at, control in moves:
+        if "crane" in control or control == PEND or at in STAYS: continue
+        if at not in UNITS: bad.append(f"{at} moves something and nobody weighed it: put it in UNITS"); continue
+        n, pages, k = UNITS[at]; ids = [g.id for g in S[n].pages]; a, b = [ids.index(x) for x in pages.split("..")]; on = [p for p in S[n].pieces if p.page in ids[a:b+1]]; m = got[at] = sum(kit.kg(p)*len(p.placed)*p.share for p in on)/k
+        if at not in STAND and m > kit.BY_HAND: bad.append(f"{at}: the finished {S[n].title.lower()} weighs {m:.0f} kg and is moved by hand")
+    bad += [f"{at} is in UNITS or STAYS and moves nothing" for at in (*UNITS, *STAYS) if at not in dict(moves)]; print("\nFinished units moved by hand or off a stand: "+", ".join(f"{a} {m:.0f} kg" for a, m in sorted(got.items(), key=lambda t: -t[1])))
+    return bad
 def weigh(S):
     """Nothing over 60 kg is lifted by hand, nothing over 125 kg or too big stands on the trolley, nothing over 400 kg hangs on the hoist."""
     bad, seen = [], set()
@@ -217,6 +233,20 @@ def supports(S):
         for q in find(a):
             if not any(min(q.hi[i], c.hi[i])-max(q.lo[i], c.lo[i]) >= deep and all(min(q.hi[j], c.hi[j])-max(q.lo[j], c.lo[j]) > 0 for j in range(3) if j != i) for c in find(b)): bad.append(f"{q.key} doesn't reach {b}")
     return bad
+SLING = (1.77, (.85, -.66), 13.26, 15.50, 1.80)      # the side covers' crane sling: two straps hooked under the rolled top edge at |X|, at these Y, up from the edge to a bar 2.0 m long above everything; it comes in from this far outside
+def sling(S):
+    """The side covers hang on the crane under the shoulder: its straps and bar pass everything that is on the chest by then, from outside to home and 60 mm down and in to unhook, with 20 mm of air."""
+    x, ys, z, top, far = SLING; mid = sum(ys)/2; hit = {}
+    for s in (1, -1):
+        gear = [kit._Wall(kit.box(*sorted((s*(x-.045), s*(x+.045))), y-.07, y+.07, z, top), f"strap at Y{y}") for y in ys]+[kit._Wall(kit.box(*sorted((s*(x-.05), s*(x+.05))), mid-1.02, mid+1.02, top, top+.12), "bar")]
+        for n, u in S.items():
+            for q in ([q for p in u.pieces for q in p.placed]+(kit.across(u) if u.second == "mirror" else []) if n not in ("belly", "screens") else []):
+                if s*(q.lo[0]+q.hi[0]) < 0 or q.hi[2] < z: continue
+                for g in gear:
+                    for i in range(37):
+                        o = (s*far*i/36, 0, 0)
+                        if (g.key, q.key) not in hit and kit.meet(g, q, o, 200): hit[g.key, q.key] = f"the side cover's sling, {g.key}, meets {n} {q.key} {q.piece.name} {far*i/36:.2f} m from home"
+    return list(hit.values())
 # Which cable each clip holds, by the clip's number; the combs hold a flat row where they stand on the flange.
 CLIPS = [(r"CH-195(@\d)?", "CH-193"), (r"CH-195@coil", "CH-191"), (r"CH-195@f\d", "CH-193-F"), (r"CH-195@p\d", "CH-906-E"), (r"CH-195@lp\d", "CH-906-E@l"), (r"CH-906-J(@1)?", "CH-906-H")]
 COMBS = {1: ("CH-190", "CH-191", "CH-192", "CH-193"), -1: ("CH-191", "CH-192", "CH-193")}      # front combs, rear combs
@@ -308,10 +338,10 @@ def main():
         import shapes
         pairs, twins = shapes.look(S); bad += [f"{k} {name} is {what}" for k, name, what, _ in pairs]+[f"{a} {x} and {b} {y} are the same shape" for a, x, b, y in twins]; print(f"\nOne number, one shape: {len(pairs)} numbers with two shapes or a wrong side, {len(twins)} shapes with two numbers")
         import joints
-        w = weigh(S); bad += w; print(f"\nWeights: {len(w)} wrong")
+        w = weigh(S)+units(S); bad += w; print(f"\nWeights: {len(w)} wrong")
         bad += joints.holes(S); bad += [f"sockets, turning: {b}" for b in importlib.import_module("sockets").more()]
         own_ = sum(map(alone, S), [])
-        bad += own_; print(f"\nEach sub-assembly by itself: {len(S)} checked, {len(own_)} wrong"); t = supports(S)+tips(S)+clips(S)+pins(S); bad += t; print(f"\nSupports, plugs, screw tips, clips and pins: {len(t)} wrong"); h = fit(S); print(f"\nAgainst each other: {len(h)} overlaps nobody planned")
+        bad += own_; print(f"\nEach sub-assembly by itself: {len(S)} checked, {len(own_)} wrong"); t = supports(S)+sling(S)+tips(S)+clips(S)+pins(S); bad += t; print(f"\nSupports, plugs, screw tips, clips and pins: {len(t)} wrong"); h = fit(S); print(f"\nAgainst each other: {len(h)} overlaps nobody planned")
         for (a, b), (v, m, bn, n, qn) in sorted(h.items(), key=lambda t: -t[1][0]): print(f"   {v*1000:4.0f} mm or more: {a} / {b}   ({m} {bn} / {n} {qn})")
         bad += ["overlaps between sub-assemblies"]*bool(h)
     print(*(["\nFAILED"]+["  "+b for b in bad] if bad else ["\nAll checks pass."]), sep="\n"); sys.exit(bool(bad))
