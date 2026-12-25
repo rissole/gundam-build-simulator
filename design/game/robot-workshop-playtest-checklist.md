@@ -119,8 +119,9 @@ crane's landing painted on the floor in front. Real keys and mouse are tested an
 - [ ] Load "Hip assembly delivery" (`./play.command -- --stage=pelvis`), go to HIP ASSEMBLY DELIVERY · STEP 1 OF 1, "Deliver the
   prepared hip assembly", and step onto the pad. The button is at your waist, 50° below eye level: do you look down and find it without
   being told?
-- [ ] Load "Left-foot frame" (`./play.command -- --stage=foot`) and look from where you start, on load. The teleporter's lamps burn low
-  and orange; the next step glows yellow and pulses. Do you ever take the teleporter for the next step?
+- [ ] Load "Left-foot frame" (`./play.command -- --stage=foot`) on load: walk toward the gantry until you see
+  the teleporter by its tower. Its lamps burn low and orange; the next step glows yellow and pulses. Do you ever take the teleporter for
+  the next step?
 - [ ] Same stage: from the pad the button is bright, and dark when something stands where the crane would land. Is that enough to tell
   you it won't work before you press?
 - [ ] Same stage: does the painted landing in front of the pad say where the crane will come down?
