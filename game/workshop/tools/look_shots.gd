@@ -5,6 +5,7 @@ extends SceneTree
 ## The launch, stage preparation, camera, light and quality settings are the player's own.
 ## A place is where a player's feet stand, so every picture is a view the game can give.
 ## A place with an eye and a fov instead matches a painted view exactly.
+## "first" lists what the player does before the picture: stand, look, press E.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
 const SIZE = Vector2i(1600,900)
@@ -65,7 +66,10 @@ func run() -> void:
 	await settle_stock()
 	print("LOOK_READY ",stage," ",int((Time.get_ticks_msec()-started)/1000.0)," s")
 	root.disable_3d = false
-	for place in places:await take(place,stage)
+	# Places that put a part in the hands go last: nothing puts it back.
+	for place in places.filter(func(at):return not at.has("first"))+places.filter(func(at):return at.has("first")):
+		await take(place,stage)
+	if taken != places.size():fail("Only %d of %d places were done." % [taken,places.size()]);return
 	print("LOOK_OK ",taken)
 	quit(0)
 
@@ -89,6 +93,10 @@ func take(place: Dictionary, stage: String) -> void:
 	var player: CharacterBody3D = game.player
 	var feet := feet_of(place)
 	game.set_process(true);game.set_physics_process(true)
+	if game.paused:game.set_paused(false)
+	if place.has("first") and not game.hands.occupied():
+		for act in place.first:
+			if not await perform(act):fail("Nothing to press E on before "+place.id);return
 	if feet != Vector3.INF:
 		player.global_position = feet
 		player.velocity = Vector3.ZERO
@@ -98,7 +106,7 @@ func take(place: Dictionary, stage: String) -> void:
 	aim(place)
 	await physics_frame;await physics_frame
 	aim(place)
-	var row := {"stage":stage,"standing":standing(place),"meets":meets()}
+	var row := {"stage":stage,"standing":standing(place),"meets":meets(),"held":game.hands.occupant()}
 	game.hud.visible = place.has("hud")
 	match str(place.get("hud","")):
 		"manual":game.hud.browser.open_browser()
@@ -106,7 +114,7 @@ func take(place: Dictionary, stage: String) -> void:
 		"stages":game.hud.stage_picker.open_picker(false)
 	if check:
 		taken += 1
-		print("CHECK\t",place.id,"\t",row.standing,"\t",row.meets)
+		print("CHECK\t",place.id,"\t",row.standing,"\t",row.meets,"\t",row.held)
 		close_panels(place)
 		return
 	var compiled := -1
@@ -151,7 +159,19 @@ func close_panels(place: Dictionary) -> void:
 	match str(place.get("hud","")):
 		"manual":game.hud.browser.close_browser()
 		"paused":game.set_paused(false)
-		"stages":game.hud.stage_picker.close_picker()
+		"stages":game.hud.stage_picker.close_picker();game.set_paused(false)
+
+## One of a place's "first" acts, through the aim and E the player uses.
+func perform(act: Dictionary) -> bool:
+	game.automation.place_player(point(act.feet)+Vector3.UP*.03)
+	aim({})
+	for tick in 4:await physics_frame
+	game.automation.look_at_point(point(act.look))
+	await process_frame
+	if game.automation.refresh_target().is_empty() or not game.automation.access_error().is_empty():return false
+	game.interact()
+	for tick in 40:await physics_frame
+	return true
 
 ## Where the player stands for this place; INF leaves them where the stage put them.
 func feet_of(place: Dictionary) -> Vector3:

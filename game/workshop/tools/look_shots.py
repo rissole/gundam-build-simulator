@@ -103,7 +103,7 @@ def check(args):
 
 
 def sheets(args):
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw, ImageFont, ImageStat
     shots = Path(args.shots)
     rows = rows_in(shots)
     old = rows_in(args.before) if args.before else {}
@@ -142,20 +142,24 @@ def sheets(args):
         grid([tile(shots, place, (800, 450), place["id"]) for place in places[number:number + 9]], 3,
              shots / f"sheet-{number // 9 + 1:02}.jpg")
 
+    def median(folder, place):
+        return ImageStat.Stat(Image.open(Path(folder) / (place["id"] + ".png")).convert("L")).median[0]
+
     def counts(row):
         return " | ".join(f"{row['view'][kind] / over:.{digits}f} + {row['shadow'][kind] / over:.{digits}f}"
                           for kind, over, digits in (("draws", 1, 0), ("triangles", 1e6, 2)))
 
     lines = ["# Pictures of the running game", "", f"{next(iter(rows.values()))['drawn_by']}. 1600x900.",
+             "Median: the picture's middle brightness, 0 black to 255 white, HUD included where it shows.",
              "Counts are the camera's view + shadow maps. They hold on any machine. Frame time doesn't, so none is given.", "",
-             "| File | Place | Stage | Eye (x, y, z) | Draw calls | Triangles (M) |" + (" Draw calls, main | Triangles, main |" if old else ""),
-             "| --- | --- | --- | --- | --- | --- |" + (" --- | --- |" if old else "")]
+             "| File | Place | Stage | Eye (x, y, z) | Median | Draw calls | Triangles (M) |" + (" Median, main | Draw calls, main | Triangles, main |" if old else ""),
+             "| --- | --- | --- | --- | --- | --- | --- |" + (" --- | --- | --- |" if old else "")]
     for place in places:
         row = rows[place["id"]]
         note = "" if row["standing"] == "yes" else " (camera only, no room to stand)"
-        line = f"| {place['id']}.png | {place['title']}{note} | {row['stage']} | {', '.join(map(str, row['eye']))} | {counts(row)} |"
+        line = f"| {place['id']}.png | {place['title']}{note} | {row['stage']} | {', '.join(map(str, row['eye']))} | {median(shots, place)} | {counts(row)} |"
         if old:
-            line += f" {counts(old[place['id']])} |" if place["id"] in old else " - | - |"
+            line += f" {median(args.before, place)} | {counts(old[place['id']])} |" if place["id"] in old else " - | - | - |"
         lines.append(line)
     (shots / "index.md").write_text("\n".join(lines) + "\n")
     print(f"{len(places)} places")

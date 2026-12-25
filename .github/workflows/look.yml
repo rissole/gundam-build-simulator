@@ -8,9 +8,6 @@ name: Look pictures
 run-name: Look pictures ${{ inputs.tag }}
 
 on:
-  push:
-    branches: [swarm/V1]
-    paths: ['.github/workflows/look.yml', 'game/workshop/tools/look_*']
   workflow_dispatch:
     inputs:
       only:
@@ -18,6 +15,10 @@ on:
         default: ''
       alone:
         description: Leave out main's pictures
+        type: boolean
+        default: false
+      mac:
+        description: Also draw six places on a Mac's Metal, to check the software renderer
         type: boolean
         default: false
       tag:
@@ -145,9 +146,9 @@ jobs:
           path: pictures/
           retention-days: 3
 
-  # Once, while V1 is open: the same places on a Mac's Metal, to see what the software renderer changes.
+  # Artifact "mac": what the software renderer changes, after a renderer, light or Godot change.
   mac:
-    if: github.event_name == 'push'
+    if: inputs.mac
     runs-on: macos-15
     timeout-minutes: 30
     steps:
