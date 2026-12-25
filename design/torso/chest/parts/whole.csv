@@ -69,7 +69,8 @@ Neck mount,ring,Ring nut,wind,bench,2,20
 Neck mount,foot,Foot and key,mallet,bench,4,47
 Neck mount,plates,Walls,"crane, then bolts",bench,11,160
 Neck mount,tray,Cable tray,slide,bench,3,25
-Neck mount,sides,Side plates,"crane, then bolts",bench,22,216
+Neck mount,sides,Side plates,"hoist, then bolts",bench,18,166
+Neck mount,footup,Foot up,"crane, then mallet",bench,8,92
 Neck mount,cover,Underside cover,turn,bench,3,25
 Neck mount,strap,Earth strap,bolts,bench,3,21
 Neck mount,frontkey,Front key,press,bench,3,25

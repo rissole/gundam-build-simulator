@@ -309,17 +309,17 @@ def supports(S):
     return bad
 def trestles(S):
     """The neck at the bench: on every page its centre is between the two trestles, and nothing that goes on meets them. The foot and its straps come up from below, past everything."""
-    N = importlib.import_module("neck"); s = S["neck"]; bad, on, step = [f"neck.{g.id}: the crane has to lift the nest or the foot" for g in s.pages if g.id in ("plates", "sides") and not lifter(g.control, "crane")], [], [g.id for g in s.pages]; wall = lambda bs, n: [kit._Wall(b, n) for b in bs]
+    N = importlib.import_module("neck"); s = S["neck"]; bad, on, step = [f"neck.{g.id}: the crane has to lift the nest or the foot" for g in s.pages if g.id in ("plates", "footup") and not lifter(g.control, "crane")], [], [g.id for g in s.pages]; wall = lambda bs, n: [kit._Wall(b, n) for b in bs]
     for g in s.pages[:step.index("carry")]:
         early = step.index(g.id) < step.index("plates"); top = wall(N.trestles(14.875 if early else 14.85), "a trestle")+wall(N.shoes(14.875) if early else [], "a shoe"); new = [q for p in s.pieces if p.page == g.id for q in p.placed if g.id != "foot"]
-        if g.id == "sides": new += [q for p in s.pieces if p.page == "foot" for q in p.placed]
+        if g.id == "footup": new += [q for p in s.pieces if p.page == "foot" for q in p.placed]
         for q in new:
             way = [(0, 0, -.12)] if q.piece.page == "foot" else [tuple(o[i]*q.flip[i] for i in range(3)) for o in q.piece.way]      # the foot rises this far behind the trestles
             if q.piece.pn != "CH-363" and any(kit.meet(q, b, o, 250) for o in [*kit._steps([*way, (0, 0, 0)]), (0, 0, 0)] for b in top): bad.append(f"neck.{g.id}: {q.key} {q.piece.name} meets a trestle or a shoe")      # the bottom plate is laid on them while the crane has the nest
             if q.piece.page == "foot" and any(kit.meet(q, b, o, 250) for o in kit._steps([(0, 0, -.12), (0, 0, 0)]) for b in on): bad.append(f"neck.{g.id}: {q.key} {q.piece.name} doesn't come up from below")
         on += new
         if g.id != "foot": bad += [f"neck on its trestles, page {g.id}: {b}" for b in topples(on, top, (0, 0, -1), .004)]
-        if g.id == "sides": bad += [f"neck: a strap meets {q.key} {q.piece.name}" for q in on if any(kit.meet(w, q, (0, 0, 0), 400) for w in wall(N.STRAPS, "a strap"))]
+        if g.id == "footup": bad += [f"neck: a strap meets {q.key} {q.piece.name}" for q in on if any(kit.meet(w, q, (0, 0, 0), 400) for w in wall(N.STRAPS, "a strap"))]
     return bad
 SLING = (1.77, (.85, -.66), 13.26, 15.50, 1.80)      # the side covers' crane sling: two straps hooked under the rolled top edge at |X|, at these Y, up from the edge to a bar 2.0 m long above everything; it comes in from this far outside
 def sling(S):
