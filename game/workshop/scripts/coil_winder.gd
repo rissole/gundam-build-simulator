@@ -589,6 +589,12 @@ func _draw_coil(build: String) -> void:
 		if not _filled(build,sid):
 			if turns.has(build):turns[build].erase(layer)
 		var mesh := _slot_mesh(build,sid)
+		# The inner winding's stock id is its slot's too, and the stock is a reel:
+		# the slot draws the wound layer.
+		var wound: Mesh = game.source[game.model.slot_definition(build,sid).pose_source].mesh
+		if mesh != null and mesh.mesh != wound:
+			mesh.mesh = wound
+			regroup = true
 		var count := floori(turns_of(build,layer)+.0001)
 		var partial: bool = mesh != null and count < TURNS
 		if mesh != null and mesh.get_meta("wound_hidden",false) != partial:

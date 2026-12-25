@@ -11,6 +11,8 @@ func run() -> void:
 	await begin()
 	await supply(COIL,"prep",3)
 	expect(winder.turns_of(COIL,"inner") == 12.0 and winder.reel_stand(COIL) == "prep2" and page_done(COIL,2),"setup: the inner layer is wound and the strip is on")
+	await frames(4)
+	expect(layer_mesh(COIL,"inner").mesh == game.source[winder.coils[COIL].inner].mesh,"at twelve the inner layer draws as wound turns, not the reel it comes off")
 	for sid in page_slots(COIL,3):await fit(COIL,sid)
 	await outer_layer()
 	for page in [5,6,7]:
