@@ -27,7 +27,7 @@ func run() -> void:
 func trip() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game);pace=4
-	if not dock(carrier) or not supplied(["shin","fork","spar","inner_cheek"]):return
+	if not dock(carrier) or not supplied(["shin","fork","spar"]):return
 	expect(crane.next_route()==CRADLE and asks(CRADLE)=="headstock:grip","the cradle is the next trip, and its page starts at the leg rig: "+crane.next_route()+", "+asks(CRADLE))
 	if not await turned_up():return
 
@@ -43,8 +43,11 @@ func trip() -> void:
 		if not await bolted_down(side):return
 	expect(crane.secured() and crouched.is_empty(),"four washers and four bolts secure the cradle, all fitted standing: "+str(crouched))
 	refuses_undo("rear up")
-	expect(asks(HOLES[0])=="done" and asks("outer_front_stay")=="fit","both walkways down again, the front stays are next (rear_up_return_test): %s, %s"%[asks(HOLES[0]),asks("outer_front_stay")])
+	expect(asks(HOLES[0])=="done" and asks(HOLES[3])=="done" and asks("outer_front_stay")=="fit","both walkways down again, the front stays are next (rear_up_return_test): %s, %s"%[asks(HOLES[0]),asks("outer_front_stay")])
 	drawn_cradle()
+
+## Left for later, as in the manual: the thigh stays and the knee's armour.
+func on_calf(sid: String) -> bool:return super.on_calf(sid) or sid.get_slice("/",0) in ["outer_stay","inner_stay"]+KNEE.keys()
 
 ## The page's rows in turn, each by its own control; after each, the crane and the holes name
 ## the next one that goes.
@@ -73,18 +76,24 @@ func waits_for(row: String, reason: String) -> void:
 ## the right side by a jump over the low rail, and its lever from the stair.
 func bolted_down(side: String) -> bool:
 	var stand: Vector3=rail.kit.stand("walkway_"+side)
-	expect(asks(HOLES[0])=="gallery_%s:high"%side,"the page asks for the walkway: "+asks(HOLES[0]))
+	var at: String="engine_cradle/bolt_%d"%SIDES[side][0]
+	expect(asks(at)=="gallery_%s:high"%side,"the page asks for the walkway: "+asks(at))
+	# That side's lower knee bracket, in both hands all the way up.
+	var bracket: String={"l":"inner","r":"outer"}[side]+"_lower_bracket"
+	game.components.collect({"l":"lg-346-b","r":"lg-346-a"}[side]);await frames(4)
 	if not await up_stair(side,Vector3(stand.x,0,stand.z)) or not await throw_walkway(side,2,"up to the cradle"):return false
-	expect(on_deck(side,3.2) and asks(HOLES[0])=="fit","ridden up, the player stands at the holes: %s, %s"%[game.player.global_position,asks(HOLES[0])])
+	expect(on_deck(side,3.2) and asks(at)=="fit","ridden up, the player stands at the holes: %s, %s"%[game.player.global_position,asks(at)])
 	var up: Vector3=game.player.global_position
 	scene=await looked(NEAR)
 	driver.stage_pose("back on the walkway",up);await frames(4)
+	if not await walked_fit(bracket,10,30):return false
+	if not await bracket_bolts(bracket):return false
 	for n in SIDES[side]:
 		for part in [["washer","lg-w36"],["bolt","h-36140"]]:
 			var sid: String="engine_cradle/%s_%d"%[part[0],n]
 			game.model.stock_pocket(part[1]);driver.select_kind(part[1]);await frames(2)
 			if not await walked_fit(sid,FRONT_HOLES if n in [1,3] else 10):return false
-	expect(asks(HOLES[0])=="gallery_%s:low"%side,"then for the walkway down: "+asks(HOLES[0]))
+	expect(asks(at)=="gallery_%s:low"%side,"then for the walkway down: "+asks(at))
 	if side=="r":return await jumped_off(side)
 	await saved([2,0],func(loaded):return not str(loaded.model.assemblies[LEG].slots["engine_cradle/bolt_4"]).is_empty() and str(loaded.model.assemblies[LEG].slots["engine_cradle/washer_1"]).is_empty() and absf(loaded.player.global_position.y-3.2)<.1,"half bolted, the player up on the walkway")
 	if not await walked(Vector3(stand.x,0,stand.z),400) or not await throw_walkway(side,1,"down again"):return false
@@ -140,6 +149,14 @@ func throw_walkway(side: String, notch: int, label: String) -> bool:
 	expect(rail.get("gallery_"+side)==float(notch),"%s: the walkway gets there (%.2f) %s"%[label,rail.get("gallery_"+side),rail.blocked_reason])
 	return rail.get("gallery_"+side)==float(notch)
 
+## A knee bracket's four washers and bolts, from pockets.
+func bracket_bolts(bracket: String) -> bool:
+	for n in range(1,5):
+		for part in [["washer","washer"],["bolt","h-24070"]]:
+			game.model.stock_pocket(part[1]);driver.select_kind(part[1]);await frames(2)
+			if not await walked_fit("%s/%s_%d"%[bracket,part[0],n]):return false
+	return true
+
 ## Walks along the floor the player is on to the nearest places that really see the
 ## connection, and clicks. `enough`: how many of them, 0.1 m apart, there must be (0: a part
 ## held up in front of the player, which hides its own seat).
@@ -150,7 +167,7 @@ func walked_fit(sid: String, enough: int = 10, settle_ticks: int = 3) -> bool:
 	expect(not stands.is_empty() and stands.size()>=enough,"%s shows from this floor: %d of %d places in reach, standing"%[sid,stands.size(),within.size()])
 	stands.sort_custom(func(a,b):return a.distance_to(here)<b.distance_to(here))
 	for feet in stands.slice(0,5):
-		await driver.walk(feet,240,.05,2)
+		game.set_process(false);await driver.walk(feet,240,.05,2);game.set_process(true)
 		driver.look(game.components.slot_point(LEG,sid));await frames(settle_ticks)
 		if game.target.get("sid","")!=sid:continue
 		driver.click();await frames(2)

@@ -19,6 +19,9 @@ class ConnectionFixture extends Fixture:
 	func _carry_placement_error(destination,carried,receiver):
 		var excluded: Array[RID] = [carried.get_rid(),player.get_rid(),receiver.get_rid()]
 		return preload("res://scripts/player_names.gd").blocked(model,carried,SolidHandling.sweep_contact(carried,carried.global_transform,destination,excluded,WORLD_MASK))
+class ReadyControl extends RefCounted:
+	func action_error(_action):return ""
+	func status_text():return ""
 func _initialize():run.call_deferred()
 func click(game: ConnectionFixture):
 	var event = InputEventMouseButton.new();event.button_index = MOUSE_BUTTON_LEFT;event.pressed = true;game.input.handle(event)
@@ -45,6 +48,15 @@ func run():
 	expect(game.target.get("sid","") == "next" and game.hud.caption.contains("Fit the bolt first.") and not game.ghost.visible,"Unmet prerequisite remains discoverable with a reason and no placement preview")
 	click(game)
 	expect(game.model.assemblies.frame.slots.next.is_empty() and game.hud.message.contains("Fit the bolt first."),"Real click repeats prerequisite refusal without changing ownership")
+	# A ready control on the work, 5 cm off that hole and big enough for either aim: it takes
+	# the aim that is nearer to it, never the one on the hole, which still says what it needs.
+	var pin := Node3D.new();frame.add_child(pin);pin.position = Vector3(.3,0,.09)
+	var ready := ReadyControl.new()
+	game.equipment.entries.append({"type":"equipment","control_id":"pin","controller":ready,"action":"pin","label":"Pin: Close","node":pin,"point":pin.position,"radius":.1,"on_work":true,"allowed":[frame]})
+	for at in [[Vector3(.25,0,0),"next"],[Vector3(.27,0,.045),"next"],[Vector3(.29,0,.09),""],[Vector3(.3,0,.09),""]]:
+		aim(game,Vector3(at[0].x,0,1),at[0])
+		expect(game.target.get("sid","") == at[1] and (game.target.get("action","") == "pin") == at[1].is_empty(),"Aimed at %s beside a ready control on the work, a hole that can't take its bolt yet is %s: %s"%[at[0],"kept" if not at[1].is_empty() else "passed over",game.target.get("sid",game.target.get("action","none"))])
+	game.equipment.entries.clear();pin.free()
 	game.model.stock_pocket("wrong");game.selected_kind = "wrong"
 	aim(game,Vector3(-.25,0,1),Vector3(-.25,0,0))
 	expect(game.target.get("sid","") == "first" and game.hud.caption == "Select the bolt." and not game.ghost.visible,"Wrong selected part still reveals the exposed connection and required component")

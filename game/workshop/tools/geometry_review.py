@@ -152,7 +152,9 @@ def check_placement(snap: dict) -> list[dict]:
     """Every hand-carried seat: the share of stand samples (all round the seat,
     in reach and sight, two natural held poses each) the game's click accepts.
     Fails with no accepting stand, with a green ghost the click refuses, or
-    with under FAIL_SHARE accepted."""
+    with under FAIL_SHARE accepted. A page that raises a walkway is judged from
+    up there: with no place on it, it fails, and a sample off it (`off_deck`)
+    counts only for a green ghost the click refuses."""
     out = []
     for seat in snap["seats"]:
         placement = seat.get("placement")
@@ -163,16 +165,19 @@ def check_placement(snap: dict) -> list[dict]:
         if "skipped" in placement:
             out.append(finding("placement", "info", key, f"{label}: not judged ({placement['skipped']})"))
             continue
-        judged = [s for s in placement["samples"] if "skipped" not in s]
+        tried = [s for s in placement["samples"] if "skipped" not in s]
+        judged = [s for s in tried if not s.get("off_deck")]
         accepted = [s for s in judged if s["accepted"]]
         refused = [s for s in judged if not s["accepted"]]
         share = len(accepted) / len(judged) if judged else 0.0
         stats = {"judged": len(judged), "accepted": len(accepted), "share": round(share, 3),
                  "refused": [{"stand": s["stand"], "arrival": s["arrival"], "refusal": s.get("refusal", ""), "ghost": s.get("ghost", "")} for s in refused]}
-        lies = [s for s in refused if s.get("ghost") == "ready"]
+        lies = [s for s in tried if not s["accepted"] and s.get("ghost") == "ready"]
         if lies:
             out.append(finding("placement", "fail", key + "|ghost", f"{label}: the ghost shows green but the click refuses from {len(lies)} stand(s), e.g. {stand_text(lies[0]['stand'])}: \"{lies[0].get('refusal', '')}\"", **stats))
-        if not judged:
+        if not judged and placement.get("deck"):
+            out.append(finding("placement", "fail", key, f"{label}: nowhere to fit it from on the walkway its page raises", **stats))
+        elif not judged:
             # No clear carry pose at any sampled stand is this tool's limit (big
             # parts beside clutter), not the game's refusal: listed, not failed.
             out.append(finding("placement", "warn" if placement.get("candidates", 0) else "info", key,

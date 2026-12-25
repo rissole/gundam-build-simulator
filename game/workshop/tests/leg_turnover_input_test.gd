@@ -8,7 +8,7 @@ const PATH="user://leg-turnover-input-test.json"
 ## the walkway levers, each worked by real input from its stand, stop to stop.
 ## On the way: what each refuses, the leg in view with the hand on the control, a
 ## player on a walkway holding the roll, and saves with the leg up and rolled.
-## Mechanical evidence only.
+## While a machine only travels, it runs at `pace` 4 (rig_input_section.gd). Mechanical evidence only.
 
 ## The workshop saved to a file and loaded into a new one, where the leg is now.
 func reload(what: String) -> void:
@@ -50,6 +50,7 @@ func roll_passes_walkways() -> void:
 
 func run() -> void:
 	if not await begin("left_leg_dock"):finish("LEG_TURNOVER_INPUT");return
+	pace=4
 	print("TURNOVER start ",rail.capture())
 	# Before the hip clamp holds the leg: what each control asks for.
 	await refused(rail,"kit:roll","Close the hip clamp first.","hip clamp parked: the ring")
