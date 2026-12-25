@@ -4613,6 +4613,11 @@ is named as the part it is, not as the crane:
   The clear floor in front of its shelf now glows and takes it, lying down;
   `cylinder_bench_room_input_test`.
 - New text, only when you stand on that spot: "Step back to put the hip cylinder down."
+- [x] **Fault:** set down there, it could sink into the floor and jerk about in it. It now
+  stands still where it glowed, on the floor or its shelf; same test.
+- [ ] **Open:** the same can happen to a finished cylinder *dropped* on the hall's floor (about
+  one drop in four, simulated). The floor's solid is only 0.3 m thick; 3 m thick cures it.
+  That is the Workshop lead's layout (`author_workshop_blockout.py`, `floor` and `floor_*`).
 
 ## Parts taken in another order — 2026-12-26 (F10)
 

@@ -3,7 +3,9 @@ extends "res://tests/kit/core_bench_input.gd"
 ## on the four benches, one glowed to be moved, and once it was in the hands nothing was
 ## lit). The place it first lay glows for it, a click sets it there, and the bench it left
 ## takes the cylinder the page is about. Then the same with its home full: the place that
-## glows is on the clear floor in front. Supplied: the finished cylinders, and what fills the home.
+## glows is on the clear floor in front, and it lies still there (2026-12-26: left to
+## physics, about one place in forty on that floor swallowed it). Supplied: the finished
+## cylinders, and what fills the home.
 var DONE := {"cyl_2":"bench_1_span","cyl_6":"bench_2_span","cyl_4":"bench_3_span","cyl_5":"bench_4_span"}
 
 func _initialize() -> void:call_deferred("run")
@@ -49,8 +51,8 @@ func round_of(WANTED: String, full: String) -> String:
 	expect(game.player.is_on_floor() and target().get("action","") == "put:"+moved and key_line() == "Click Place","aimed at, its place takes it: "+str(target().get("action",target().get("type","")))+" "+shown().replace("\n"," | ")+" / "+key_line())
 	expect(winder.rack_piece.visible and winder.rack_piece.material_override != null and winder.rack_piece.material_override.albedo_color.is_equal_approx(game.SNAP_READY_COLOR) and not guidance.assembly_ghost.visible,"the place turns green")
 	click()
-	await frames(40)
-	expect(at(moved) == "loose" and game.held_build().is_empty() and game.bodies[moved].global_position.distance_to(place.origin) < .05,"a click sets it down there: "+at(moved)+" "+str(game.bodies[moved].global_position-place.origin)+" "+toast())
+	await frames(120)
+	expect(at(moved) == "loose" and game.held_build().is_empty() and game.bodies[moved].global_position.distance_to(place.origin) < .005 and game.bodies[moved].global_basis.is_equal_approx(place.basis),"a click sets it down there, where it stays: "+at(moved)+" "+str(game.bodies[moved].global_position-place.origin)+" "+toast())
 	expect(goals() == [WANTED],"then the next cylinder glows "+str(goals()))
 	await take_home(WANTED)
 	await frames(4)

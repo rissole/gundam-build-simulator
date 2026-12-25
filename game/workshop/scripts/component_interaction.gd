@@ -4,6 +4,8 @@ const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Names = preload("res://scripts/player_names.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
+## Between a build set down and what it lies on.
+const GAP = .002
 ## Build -> {key, pose} of its last set_down_pose().
 var _set_down := {}
 var game: Node
@@ -34,6 +36,7 @@ func setup() -> void:
 
 func invalidate_candidate_geometry() -> void:
 	_candidate_geometry.clear()
+	_set_down.clear()
 
 func candidate_geometry(owner: String) -> Dictionary:
 	if _candidate_geometry.has(owner):return _candidate_geometry[owner]
@@ -540,7 +543,13 @@ func _room_at_home(owner: String) -> Variant:
 		for lift in 5:
 			for side in [-1.0,1.0]:
 				var pose := home.translated(along*side*slide*.05+Vector3.UP*lift*.015)
-				if SolidHandling._clear_at(body,pose,others,game.WORLD_MASK):return pose
+				if not SolidHandling._clear_at(body,pose,others,game.WORLD_MASK):continue
+				# It stands still there, so it is let down on to what is under it.
+				for step in 30:
+					var lower := pose.translated(Vector3.DOWN*GAP)
+					if not SolidHandling._clear_at(body,lower,others,game.WORLD_MASK):break
+					pose = lower
+				return pose
 	return null
 
 ## The nearest clear floor the open side of its home looks on to, `owner` lying down there.
@@ -564,16 +573,19 @@ func _room_before_home(owner: String) -> Variant:
 				for turn in turns:
 					var pose := Transform3D(turn*home.basis,Vector3.ZERO)
 					var box: AABB = pose*solid
-					pose.origin = Vector3(over.x-box.get_center().x,floor_hit.position.y+.01-box.position.y,over.z-box.get_center().z)
+					pose.origin = Vector3(over.x-box.get_center().x,floor_hit.position.y+GAP-box.position.y,over.z-box.get_center().z)
 					if SolidHandling._clear_at(body,pose,others,game.WORLD_MASK):return pose
 	return null
 
 func _ray(from: Vector3, to: Vector3) -> Dictionary:
 	return game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,to,PhysicsLayers.WORLD))
 
-## Sets the held `owner` back there. Returns the refusal, or "" when it is done.
+## Sets the held `owner` back there, where it stands still. Returns the refusal, or "" when
+## it is done.
 func put_home(owner: String) -> String:
 	if Rack.has(owner):return Rack.put(game,owner)
+	# What stands still there stays there, so nothing may have moved in since the look.
+	_set_down.erase(owner)
 	var pose: Variant = set_down_pose(owner)
 	if pose == null:return "Put the %s on a workbench." % Names.inline(Names.assembly(game.model,owner))
 	if (pose*SolidHandling.bounds(game.bodies[owner])).grow(.2).has_point(game.player.global_position+Vector3.UP*.1):
@@ -582,13 +594,8 @@ func put_home(owner: String) -> String:
 	if not error.is_empty():return error
 	var body: WorkshopPart = game.bodies[owner]
 	if body.get_parent() != game:body.reparent(game)
-	body.held = false
-	body.freeze = false
-	body.sleeping = false
-	body.gravity_scale = 1
-	body.global_transform = pose
-	body.linear_velocity = Vector3.ZERO
-	body.angular_velocity = Vector3.ZERO
+	body.stand_still(pose)
+	_set_down.clear()
 	game.refresh_assembly_collision(owner)
 	return ""
 
