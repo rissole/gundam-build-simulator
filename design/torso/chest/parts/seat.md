@@ -57,7 +57,7 @@ All on the bench until page 35. Four pieces of work can start in any order: fram
 | 35 | Into the cockpit | Carry | By hand, upright | |
 | 36 | Floor screws | Bolts | Four M12 with washers into the cockpit's floor | Its weight |
 
-**The second one goes faster.** Pages 12 and 13 make both struts; the lock pins, blocks and bolsters are pairs too. Only the slide beams (CH-702) and the eared blocks (CH-718-B) come left and right; corner lugs, both cross bars and all bolsters are one part each. The headrest reuses the lock pin's spring and cap.
+**The second one goes faster.** Pages 12 and 13 make both struts; the lock pins, blocks and bolsters are pairs too. Only the slide beams (CH-702) and the eared blocks (CH-700) come left and right; corner lugs, both cross bars and all bolsters are one part each. The headrest reuses the lock pin's spring and cap.
 
 **The first sit (34)** is the reward: the seat stands on its rails on the hangar floor, the player sits, sees the four tongues, clicks them in.
 

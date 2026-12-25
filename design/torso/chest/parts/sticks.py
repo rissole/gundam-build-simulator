@@ -73,15 +73,15 @@ PATH = [(160, 0, 26), (160, 0, 116), (160, 170, 262), (160, 170, 322)]
 def pipe(r, a=0, b=0): q = [list(p) for p in PATH]; q[0][2] -= a; q[-1][2] += b; return line([tuple(p) for p in q], r)
 add("CH-773", "Stick tube", "tube", [*pipe(14)], "What you pull; bent forward so the grip is where your hand is", "A pin through yoke and tube", "Stands in the yoke", way=[(0, 0, 90)], carry="hand", mat="steel", made="steel tube", cut=[*pipe(11, 1, 1), R(160, -25, 36, 50, 4, d=(0, 1, 0)), R(140, 0, 26, 20, 7), R(140, 170, 300, 40, 3.1)])
 add("D-08050", "Pin Ø8×50", "tube", [R(160, -25, 36, 50, 4, d=(0, 1, 0))], "Locks the tube in the yoke", "Tapped through both", "Tight in its hole", way=[(0, 100, 0)], mat="yellow", tool="mallet")
-add("CH-778-2", "Unit lead", "wires", [R(178, 0, -72, 38, 12), R(200, 0, -72, 3, 15), *line([(179, 0, -72), (168, -62, -58), (60, -66, -58), (37, -66, -58), (37, -62, -36)], 2.8), *line([(126, -64, -58), (126, -62, 5), (126, -45, 29)], 2.8), B(120, 132, -46, -33, 23, 35)], "Brings sensor and grip to one socket on the outside", "Its socket snaps into the cheek, its small plug into the sensor", "Snaps", mat="copper", made="socket and copper in rubber")
-add("CH-778-1", "Grip wire", "wires", [*line([(160, 158, 334), (160, 162, 300), (160, 164, 262), (160, 0, 121), (152, 0, 100), (152, 0, 29), (132, 0, 29), (126, -28, 29)], 2.4), B(122, 130, -33, -24, 25, 33)], "Runs from the two switches down the tube", "Its plug clicks into the unit lead", "Hangs in the tube", mat="copper", made="copper in rubber")
-add("CH-779-4", "End cover", "ends", [B(44, 200, 84.2, 87, -98, 77), B(44, 200, 62, 84.2, 75.2, 77), B(44, 200, 30, 84.2, -98, -96.2)], "Closes an end and half the bottom; same part both ends", "Its lip lies on the cheeks, squeezed by the top cover", "Hangs by its lip", twin=True, way=[(0, 70, 0)], carry="hand", mat="ivory", made="aluminium sheet", cut=[R(x, 70, 70, 10, 3.2, d=UP) for x in (49, 195)])
+add("CH-778-B", "Unit lead", "wires", [R(178, 0, -72, 38, 12), R(200, 0, -72, 3, 15), *line([(179, 0, -72), (168, -62, -58), (60, -66, -58), (37, -66, -58), (37, -62, -36)], 2.8), *line([(126, -64, -58), (126, -62, 5), (126, -45, 29)], 2.8), B(120, 132, -46, -33, 23, 35)], "Brings sensor and grip to one socket on the outside", "Its socket snaps into the cheek, its small plug into the sensor", "Snaps", mat="copper", made="socket and copper in rubber")
+add("CH-778-A", "Grip wire", "wires", [*line([(160, 158, 334), (160, 162, 300), (160, 164, 262), (160, 0, 121), (152, 0, 100), (152, 0, 29), (132, 0, 29), (126, -28, 29)], 2.4), B(122, 130, -33, -24, 25, 33)], "Runs from the two switches down the tube", "Its plug clicks into the unit lead", "Hangs in the tube", mat="copper", made="copper in rubber")
+add("CH-779-D", "End cover", "ends", [B(44, 200, 84.2, 87, -98, 77), B(44, 200, 62, 84.2, 75.2, 77), B(44, 200, 30, 84.2, -98, -96.2)], "Closes an end and half the bottom; same part both ends", "Its lip lies on the cheeks, squeezed by the top cover", "Hangs by its lip", twin=True, way=[(0, 70, 0)], carry="hand", mat="ivory", made="aluminium sheet", cut=[R(x, 70, 70, 10, 3.2, d=UP) for x in (49, 195)])
 OVER = [(0, 170, 335), (0, 170, 190), (0, 0, 30)]
-add("CH-779-3", "Top cover", "top", [B(14, 206, -88, 88, 77, 80), R(160, 0, 80, 8, 44, d=UP)], "Closes the top; its raised rim carries the boot", "Four screws, down through the end covers into the cheeks", "Lies on the end covers", way=OVER, carry="hand", mat="ivory", made="aluminium sheet", cut=[R(160, 0, 70, 30, 40, d=UP)]+[R(x, y, 70, 14, 3.2, d=UP) for x, y in TOP])
+add("CH-779-C", "Top cover", "top", [B(14, 206, -88, 88, 77, 80), R(160, 0, 80, 8, 44, d=UP)], "Closes the top; its raised rim carries the boot", "Four screws, down through the end covers into the cheeks", "Lies on the end covers", way=OVER, carry="hand", mat="ivory", made="aluminium sheet", cut=[R(160, 0, 70, 30, 40, d=UP)]+[R(x, y, 70, 14, 3.2, d=UP) for x, y in TOP])
 add("H-06016@top", "Screw M6×16", "top", screw(49, 70, 80, DN, 16, 6), "Holds top and end covers", "Thread in the cheek's top edge", "Thread", spots=[(x-49, y-70, 0) for x, y in TOP], way=[(0, 0, 50)], tool="torque wrench", mat="yellow", label=False)
-add("CH-779-1", "Rubber boot", "boot", [R(160, 0, 80.5, 7.5, 48, d=UP), R(160, 0, 88, 5, 48, d=UP, r2=33), R(160, 0, 93, 3, 40, d=UP, r2=30), R(160, 0, 96, 10, 33, d=UP, r2=17), R(160, 0, 106, 8, 17, d=UP)], "Keeps dust and fingers out, and bends with the stick", "The boot ring; its neck grips the tube", "Stretched over the rim", way=OVER, mat="rubber", made="rubber",
+add("CH-779-A", "Rubber boot", "boot", [R(160, 0, 80.5, 7.5, 48, d=UP), R(160, 0, 88, 5, 48, d=UP, r2=33), R(160, 0, 93, 3, 40, d=UP, r2=30), R(160, 0, 96, 10, 33, d=UP, r2=17), R(160, 0, 106, 8, 17, d=UP)], "Keeps dust and fingers out, and bends with the stick", "The boot ring; its neck grips the tube", "Stretched over the rim", way=OVER, mat="rubber", made="rubber",
     cut=[R(160, 0, 80, 8.2, 44.1, d=UP), R(160, 0, 88, 5, 45, d=UP, r2=30), R(160, 0, 92, 4, 29, d=UP), R(160, 0, 95, 9, 30, d=UP, r2=14), R(160, 0, 100, 15, 14, d=UP)])
-add("CH-779-2", "Boot ring", "boot", [R(160, 0, 82, 4.5, 51, 48, d=UP)], "Clamps the boot on its rim", "Snaps round the boot", "Snaps", way=OVER, mat="steel", made="spring steel")
+add("CH-779-B", "Boot ring", "boot", [R(160, 0, 82, 4.5, 51, 48, d=UP)], "Clamps the boot on its rim", "Snaps round the boot", "Snaps", way=OVER, mat="steel", made="spring steel")
 oct_ = lambda s: [(at(x, 0, 0)[0], AY+y/1000) for x, y in ((160, 150), (160+s*13, 150), (160+s*22, 159), (160+s*22, 181), (160+s*13, 190), (160, 190))]
 CAV = [*pipe(14.1, 0, .5), B(151.8, 168.2, 161.8, 176.2, 337.8, 352.2), B(151.8, 168.2, 152.8, 167.2, 365.8, 380.2), B(156, 164, 153, 166, 320, 366), B(156.5, 163.5, 175, 185, 341, 349), R(160, 160, 379, 6.3, 8.3, d=UP), R(160, 160, 380, 12, 7.2, d=UP), B(154.2, 165.8, 175.5, 192, 333, 376), R(150, 183, 366, 20, 3), R(144, 170, 300, 34, 3), R(144, 180, 327, 34, 3), R(174, 170, 300, 12, 4.8), R(174, 180, 327, 12, 4.8)]
 half = lambda s: [prism(oct_(s), "z", at(0, 0, 285)[2], at(0, 0, 388)[2])]
@@ -96,7 +96,7 @@ add("H-06030", "Screw M6×30", "grip", screw(174, 170, 300, IN, 30, 6), "Holds t
 # --- in the cockpit ---
 add("W-10", "Washer M10", "rail", [R(8, 200, SZ, 2, 10, 5.2)], "Spreads the screw's load over the keyhole", "Under the screw's head", "On the screw", spots=[(0, 0, 0), (0, -400, 0)], way=[(50, 0, 0)], mat="steel")
 add("H-10030", "Screw M10×30", "rail", screw(10, 200, SZ, IN, 30, 10), "Holds the stick on the wall rail", "Thread in the rail", "Thread, left 5 mm out", spots=[(0, 0, 0), (0, -400, 0)], way=[(50, 0, 0)], tool="torque wrench", mat="yellow")
-add("CH-778-3", "Wall lead", "lead", [B(.5, 20, -17, 17, -139, -107), *line([(19, 0, -123), (229, 0, -123), (229, 0, -72)], 4), R(206, 0, -72, 28, 15.5)], "Joins the stick to the robot", "A plug at each end", "Its plugs", way=[(30, 0, 0)], mat="copper", made="two plugs and copper in rubber", cut=[R(205, 0, -72, 12, 12.1)])
+add("CH-778-C", "Wall lead", "lead", [B(.5, 20, -17, 17, -139, -107), *line([(19, 0, -123), (229, 0, -123), (229, 0, -72)], 4), R(206, 0, -72, 28, 15.5)], "Joins the stick to the robot", "A plug at each end", "Its plugs", way=[(30, 0, 0)], mat="copper", made="two plugs and copper in rubber", cut=[R(205, 0, -72, 12, 12.1)])
 
 W, T, H = "torque wrench", "bench", "floor"
 PAGES = [
@@ -133,9 +133,9 @@ def drilled(s, *holes): d = s.depth; s.depth = lambda p: min(d(p), *(-h.depth(p)
 RAIL = drilled(box(.56, .58, -.25, .70, 12.97, 13.07), *[R(-40, y, SZ, 42, 5.1) for y in SCREWS])
 SEAT = [box(-.29, .29, -.42, .44, 12.67, 13.15), box(-.29, .29, -.42, -.15, 12.67, 14.45)]
 FIXED = [RAIL, box(.5805, .60, -.43, .884, 12.69, 13.298), box(.561, .5795, .13, .17, 12.935, 12.9695), box(-.58, .58, -.45, -.431, 12.672, 13.6), *SEAT, box(-.60, .60, .92, 1.0, 12.67, 13.00), box(.48, .60, .92, 1.0, 13.0, 14.40), box(-.6, .6, .92, 1.0, 14.40, 14.55)]
-LOOSE = ("H-10030", "W-10", "CH-778-3")                       # already in the wall when the unit arrives
+LOOSE = ("H-10030", "W-10", "CH-778-C")                       # already in the wall when the unit arrives
 CARRY = [(-.10, 1.40, .37), (-.10, 0, .37), (-.026, 0, .37), (-.026, 0, .024), (0, 0, .024)]
-FITS = [("CH-770", "CH-771", "gears"), ("CH-779-1", "CH-773", "the boot's neck stretches over the tube"), ("CH-779-1", "CH-779-2", "squeezed rubber"), ("CH-779-1", "CH-779-3", "squeezed rubber"), ("CH-762", "CH-760", "squeezed rubber"), ("CH-778-1", "CH-778-2", "plug"), ("CH-779-1", "CH-778-1", "the soft neck pushes the wire's end aside on its way down")]
+FITS = [("CH-770", "CH-771", "gears"), ("CH-779-A", "CH-773", "the boot's neck stretches over the tube"), ("CH-779-A", "CH-779-B", "squeezed rubber"), ("CH-779-A", "CH-779-C", "squeezed rubber"), ("CH-762", "CH-760", "squeezed rubber"), ("CH-778-A", "CH-778-B", "plug"), ("CH-779-A", "CH-778-A", "the soft neck pushes the wire's end aside on its way down")]
 kit.ways(P, {"CH-757": "each arm is swung out 7 mm, 5 degrees, to slip its hook in; let go, they close on the pin"})
 SUB = Sub("sticks", "Pilot's stick (one of two)", (751, 779), (.32, .5805, -.18, .50, 12.92, 13.50), PAGES, P, fits=FITS, fixed=FIXED, mount=(), view=(-34, 22), units=2, second="turned")
 
@@ -149,7 +149,7 @@ class Turned(Placed):
     def faces(s, o=(0, 0, 0), k=1.0, at=(0, 0, 0)):
         for f in s.q.faces(): yield ([tuple((v+a-b)*k for v, a, b in zip((p[0], *s.go(p[1], p[2])), o, at)) for p in f[0]], *f[1:])
 STICK = {"CH-754", "R-20", "CH-759", "CH-758", "D-12022@drive", "CH-767", "CH-768", "CH-769", "CH-770", "H-06016@sector", "CH-773", "D-08050", "CH-774-A", "CH-774-B", "H-06030", "CH-776", "CH-776@thumb", "CH-777", "CH-775", "D-06020"}
-BENDS = {"CH-757", "CH-778-1", "CH-779-1", "CH-779-2"}         # springs, wire, boot: they bend, so they aren't checked
+BENDS = {"CH-757", "CH-778-A", "CH-779-A", "CH-779-B"}         # springs, wire, boot: they bend, so they aren't checked
 every = [q for p in P for q in p.placed]
 def where(q, a): return Turned(q, a) if q.key in STICK or (q.key == "CH-756@2" and a > 0) or (q.key == "CH-756" and a < 0) else q
 def swing():
@@ -212,20 +212,20 @@ def pictures():
         for p in P: p.apart = tuple(v/1000*k for v, k in zip(off.get(p.pn, (0, 0, 0)), (-1, 1, 1)))
         shift = {p.pn: [v*apart for v in p.apart] for p in P}
         ex = [([tuple(a+b for a, b in zip(v, shift[k])) for v in ring(*h)], dark) for k in holes if k in off for h in holes[k]] if apart else []
-        if "CH-779-3" in off and apart: ex.append(([tuple(a+b for a, b in zip(at(160+40*math.cos(t*math.pi/14), 40*math.sin(t*math.pi/14), 88.4), shift["CH-779-3"])) for t in range(28)], dark))
+        if "CH-779-C" in off and apart: ex.append(([tuple(a+b for a, b in zip(at(160+40*math.cos(t*math.pi/14), 40*math.sin(t*math.pi/14), 88.4), shift["CH-779-C"])) for t in range(28)], dark))
         kit.draw(SUB, tmp, apart, only=set(off), view=view, size=size, title=title, names=names, extra=ex, fit=fit); im = Image.open(tmp).convert("RGB").copy()
         for p in P: p.apart = keep[p.pn]
         return im
     one = {"CH-772": (-250, 0, 0), "H-08020@plate": (-330, 0, 0), "CH-770": (-160, 0, 0), "H-06016@sector": (-160, 45, 0), "CH-771": (-85, -30, 0), "H-06016": (-150, -30, 0), "CH-761": (-45, 0, 0), "CH-751": (0, 0, 0), "R-20": (-20, 120, -20), "CH-753": (45, 0, 0), "D-12022": (50, 0, 0), "CH-760": (95, 0, 0), "CH-754": (100, 0, 0),
            "CH-755": (310, 0, 0), "CH-756": (335, 0, 0), "CH-755@2": (365, 0, 0), "CH-756@2": (390, 0, 0), "CH-755@3": (420, 0, 0), "CH-757": (360, 0, -55)}
     two = {"D-12022@drive": (-45, 0, 0), "CH-759": (0, 0, 90), "CH-758": (0, 0, 0), "CH-762": (50, 25, 40), "CH-753@2": (45, 0, 0), "CH-752": (110, 0, 0), "H-08020": (165, 0, 0), "CH-763": (140, 0, 0), "CH-764": (160, 0, 0), "CH-765": (180, 0, 0), "CH-766": (190, 0, 0), "CH-767": (235, 0, 0), "CH-768": (275, 0, 0), "CH-769": (315, 0, 0)}
-    three = {"CH-773": (0, 0, 0), "D-08050": (0, 150, 25), "CH-778-2": (60, -170, -60), "CH-778-1": (200, 0, 60), "CH-779-4": (0, 110, -330), "CH-779-3": (0, 0, -230), "H-06016@top": (0, 0, -190), "CH-779-1": (0, 0, -125), "CH-779-2": (0, 0, -165), "CH-774-A": (-75, 0, 60), "CH-776": (-5, -20, 60), "CH-776@thumb": (-5, -20, 80), "CH-777": (-5, -20, 115), "CH-775": (-5, 40, 60), "D-06020": (35, 40, 60), "CH-774-B": (110, 0, 60), "H-06030": (160, 0, 60), "CH-778-3": (330, 40, -330), "W-10": (360, -60, -200), "H-10030": (390, -60, -200)}
+    three = {"CH-773": (0, 0, 0), "D-08050": (0, 150, 25), "CH-778-B": (60, -170, -60), "CH-778-A": (200, 0, 60), "CH-779-D": (0, 110, -330), "CH-779-C": (0, 0, -230), "H-06016@top": (0, 0, -190), "CH-779-A": (0, 0, -125), "CH-779-B": (0, 0, -165), "CH-774-A": (-75, 0, 60), "CH-776": (-5, -20, 60), "CH-776@thumb": (-5, -20, 80), "CH-777": (-5, -20, 115), "CH-775": (-5, 40, 60), "D-06020": (35, 40, 60), "CH-774-B": (110, 0, 60), "H-06030": (160, 0, 60), "CH-778-C": (330, 40, -330), "W-10": (360, -60, -200), "H-10030": (390, -60, -200)}
     def sheet(rows, w, path):
         im = Image.new("RGB", (w, sum(r.size[1] for r in rows)), "white"); y = 0
         for r in rows: im.paste(r, (0, y)); y += r.size[1]
         im.save(path, quality=88)
     sheet([shot("1  Pivot, centring, sensor", one, (1700, 900), (-28, 20), .60), shot("2  Yoke, click, drag", two, (1700, 850), (-32, 20), .52), shot("3  Stick, grip, covers, wall", three, (1700, 1350), (-36, 20), .50)], 1700, os.path.join(kit.HERE, "sticks-apart.jpg"))
-    shut = {p.pn: (0, 0, 0) for p in P}; gone = {"CH-752", "H-08020", "CH-763", "CH-764", "CH-765", "CH-766", "CH-767", "CH-768", "CH-769", "CH-779-1", "CH-779-2", "CH-779-3", "CH-779-4", "H-06016@top", "CH-778-3", "CH-774-B", "H-06030", "CH-753@2", "CH-778-2", "CH-757", "CH-778-1"}
+    shut = {p.pn: (0, 0, 0) for p in P}; gone = {"CH-752", "H-08020", "CH-763", "CH-764", "CH-765", "CH-766", "CH-767", "CH-768", "CH-769", "CH-779-A", "CH-779-B", "CH-779-C", "CH-779-D", "H-06016@top", "CH-778-C", "CH-774-B", "H-06030", "CH-753@2", "CH-778-B", "CH-757", "CH-778-A"}
     a = shot("Finished", shut, (850, 900), (-50, 24), .74, False, 0); real = {p.pn: p.placed for p in P}
     for p in P: p.placed = [where(q, 15) for q in p.placed]
     b = shot("Pushed forward, open: one arm goes along", {k: v for k, v in shut.items() if k not in gone}, (850, 900), (-68, 14), .74, False, 0)

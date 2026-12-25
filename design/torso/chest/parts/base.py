@@ -149,8 +149,8 @@ add("H-12050@kerb", "M12 × 50 screw", "kerb", screw((.05, -1.0875, 12.535), Y, 
 add("H-16080@kerb", "M16 × 80 screw", "kerb", screw(SC, X, .08, .016), "Ties the kerb to a spine leg", "thread in the spine head", "thread", way=[(0, 0, .15)], mirror="x", carry="pocket", tool=WRENCH, mat="yellow", apart=(.20, -.75, 1.05), label=False)
 P[-1].way = [(-.083, 0, .15), (-.083, 0, 0), (0, 0, 0)]
 add("H-12090@kerb", "M12 × 90 screw", "kerb", screw((.69, -1.07, 12.413), Z, .09, .012), "Clamps kerb and rear floor, with the rear plank between", "thread in the kerb", "thread", way=[(0, 0, -.25)], mirror="x", at=((0, 0, 0), (.26, 0, 0)), carry="pocket", tool=WRENCH, mat="yellow", apart=(.10, -.75, .10), label=False)
-add("CH-139", "Gap strip", "seals", [box(.691, .703, -.49, .33, 12.372, 12.40)], "Keeps small screws from falling through beside the track", "squeezed into the gap", "its own grip", way=[(0, 0, .2)], mirror="x", carry="pocket", mat="rubber", made="rubber", apart=(.03, -.05, .95))
-also(P[-1], *[((0, .74, 0), (s, 1, 1)) for s in (1, -1)])
+add("CH-139", "Gap strip", "seals", [box(.691, .703, -.49, .29, 12.372, 12.40)], "Keeps small screws from falling through beside the track", "squeezed into the gap", "its own grip", way=[(0, 0, .2)], mirror="x", carry="pocket", mat="rubber", made="rubber", apart=(.03, -.05, .95))
+also(P[-1], *[((0, .7801, 0), (s, 1, 1)) for s in (1, -1)])
 
 PAGES = [
  Page("first", "First beam", "crane", "lift up", "Land both side beams on the lift first.", "The empty lift with its four yellow keys. The beam comes down, the keys rise through its windows, and it lands with a clunk", waits=[]),
@@ -197,7 +197,7 @@ for p in P: p.apart = (p.apart[0], p.apart[1], p.apart[2]+LAYER.get(p.page, 0))
 LIFT = [box(*sorted((a*.72, a*1.0)), *sorted((b*.44, b*.72)), 11.20, 11.30) for a in (1, -1) for b in (1, -1)]+[box(*sorted((a*.881, a*.959)), *sorted((b*.191, b*.309)), 11.20, 11.42) for a in (1, -1) for b in (1, -1)]
 ROOM = (-1.36, 1.36, -1.12, 1.27, 11.29, 12.78)
 kit.ways(P, {'CH-117': "goes up into the rail's slot crosswise, then a quarter turn"})
-SUB = Sub("base", "Chest base", (101, 149), ROOM, PAGES, P, fits=[("CH-140", "CH-101", "squeezed rubber"), ("CH-140", "CH-133", "squeezed rubber")]+[("CH-139", n, "squeezed rubber") for n in ("CH-122", "CH-123", "CH-136", "CH-137", "CH-139")], fixed=LIFT, view=(40, 22))
+SUB = Sub("base", "Chest base", (101, 149), ROOM, PAGES, P, fits=[("CH-140", "CH-101", "squeezed rubber"), ("CH-140", "CH-133", "squeezed rubber")]+[("CH-139", n, "squeezed rubber") for n in ("CH-122", "CH-123", "CH-136", "CH-137")], fixed=LIFT, view=(40, 22))
 
 def keep_clear():
     """What the finished base must leave open: the settled dock, the waist bolts and their tool, the ways in for the rib pins and the core, the seated cockpit and its wheels."""

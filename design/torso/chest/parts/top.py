@@ -49,9 +49,9 @@ CPS = [p for k in CPIN for p in CPIN[k]]
 collar = dict(carry="two-hand", made="armour casting")
 add("CH-932-A", "Front segment", "c1", seg(4), "The collar round the neck; the widest side is in front", "Two bolts from below", "Stands on the roof, between its neighbours", [(0, 0, .2)], tap([(.40, .80), (-.40, .80)]), apart=(0, .35, .95), **collar)
 add("CH-932-B", "Rear segment", "c1", seg(0), "The narrow side, behind the neck", "Two bolts from below", "Stands on the roof", [(0, 0, .2)], tap([(.40, -.75), (-.40, -.75)]), apart=(0, -.35, .95), **collar)
-add("CH-932-C", "Side segment", "c1", seg(2), "The long sides", "Three bolts from below", "Stands on the roof", [(0, 0, .2)], tap([(.91, .35), (.91, .05), (.91, -.25)]), mirror="x", hands=True, apart=(.40, 0, .95), **collar)
+add("CH-992", "Side segment", "c1", seg(2), "The long sides", "Three bolts from below", "Stands on the roof", [(0, 0, .2)], tap([(.91, .35), (.91, .05), (.91, -.25)]), mirror="x", hands=True, apart=(.40, 0, .95), **collar)
 add("D-16080", "Pin", "c2", [rod((*CPS[0], 15.389), Z, .08, .008)], "Sets a corner exactly between its neighbours", "Tight in clamp ring and roof; the corner drops over", "Tight hole", [(0, 0, .2)], at=[(x-CPS[0][0], y-CPS[0][1], 0) for x, y in CPS], mirror="x", carry="pocket", tool="mallet", mat="steel", apart=(.25, 0, .80))
-for pn, k, name in (("CH-932-D", 3, "Front corner"), ("CH-932-E", 1, "Rear corner")):
+for pn, k, name in (("CH-993", 3, "Front corner"), ("CH-994", 1, "Rear corner")):
     (x0, y0), (x1, y1) = CPIN[k]; add(pn, name, "c2", seg(k), "Closes the ring", "Drops over two pins; bevelled ends keep it between its neighbours", "Its pins", [(0, 0, .2)], [rod((x, y, 15.4), Z, .08, .0081) for x, y in CPIN[k]], mirror="x", hands=True, apart=(.25, .30 if k == 3 else -.30, 1.15), carry="hand", made="armour casting")
     P[-1].apart = (.25, .30 if k == 3 else -.30, 1.15)
 EXTRA = [rod((x, y, 15.38), Z, .1, .0081) for x, y in CPS]
@@ -63,7 +63,7 @@ NC = (0, 1.4, 14.9); n0, n1 = plane((0, 2.10, 14.67), (.5, 2.10, 14.67), (0, 1.9
 fold = plane((0, 1.90, 14.80), (.5, 1.90, 14.80), (0, 1.90+n1[0][1], 14.80+n1[0][2]), (0, 2.1, 14.7)); back = (tuple(-v for v in fold[0]), -fold[1])
 nn = n1[0]; onn = lambda x, y, t: tuple(a+t*b for a, b in zip((x, y, 14.80+(1.90-y)*.53/.72), nn)); NS = (1.30, 1.75)
 add("CH-933-A", "Nose back plate", "n1", [cell((-.57, .57, 1.14, 1.16, 14.70, 15.33), deep(n1, T+.002))], "Carries the nose and bolts to the front beam", "Slotted between the side plates", "Lies on the stand", [(0, 0, .3)], [rod((s*x, 1.1, 15.26), Y, .1, .0062) for s in (1, -1) for x in NX]+[rod((s*.40, 1.1, 15.04), Y, .1, .0081) for s in (1, -1)], mat="frame", carry="two-hand", made="aluminium plate, 20 mm", apart=(0, .55, -.45))
-add("CH-933-B", "Nose side plate", "n1", [cell((.57, .59, *NB), n0, fold), cell((.57, .59, *NB), n1, back), cell((.535, .57, 1.20, 1.84, 14.9, 15.3), deep(n1, T), thin(n1, T+.012))], "The nose's cheek, with a ledge for the nose plate", "Its ledge is screwed to the nose plate", "Slots on the back plate's edge", [(.3, 0, 0)], [rod(onn(.552, y, T-.012), nn, .05, .0042) for y in NS], mirror="x", hands=True, carry="hand", made="armour plate, 20 mm, ledge welded on", apart=(.35, .85, -.30))
+add("CH-995", "Nose side plate", "n1", [cell((.57, .59, *NB), n0, fold), cell((.57, .59, *NB), n1, back), cell((.535, .57, 1.20, 1.84, 14.9, 15.3), deep(n1, T), thin(n1, T+.012))], "The nose's cheek, with a ledge for the nose plate", "Its ledge is screwed to the nose plate", "Slots on the back plate's edge", [(.3, 0, 0)], [rod(onn(.552, y, T-.012), nn, .05, .0042) for y in NS], mirror="x", hands=True, carry="hand", made="armour plate, 20 mm, ledge welded on", apart=(.35, .85, -.30))
 add("CH-933-C", "Nose stiffener", "n1", [cell((-.57, .57, 1.55, 1.57, 14.72, 15.2), deep(n1, T+.013))], "Keeps the long plate from humming", "Slotted between the side plates", "Tight fit", [(0, 0, -.3)], mat="frame", made="aluminium plate, 20 mm", apart=(0, 1.0, -.60))
 add("CH-934-A", "Nose buffer", "n4", [rod((.40, 1.125, 15.04), Y, .015, .03), rod((.40, 1.14, 15.04), Y, .025, .0083)], "Leans on the chest's front rail, so the nose can't nod", "Pulled through its hole", "Its own neck", [(0, -.1, 0)], mirror="x", carry="pocket", mat="rubber", made="rubber", apart=(0, .55, -.45))
 add("CH-934-B", "Nose spacer", "f5", [rod((NX[0], 1.06, 15.26), Y, .08, .030, .0063)], "Holds the nose off the front beam", "Clamped by the nose's bolt", "Stuck on the front beam with grease", [(0, .15, 0)], at=[(0, 0, 0), (NX[1]-NX[0], 0, 0)], mirror="x", carry="pocket", mat="steel", apart=(0, .62, 0))
@@ -92,7 +92,7 @@ PAGES = [
  Page("n3", "Nose screws", BOLTED, S_, "Screw the nose plate tight first.", "Reach in from below; nothing shows outside"),
  Page("m1", "Onto the chest", "crane", "lift down", "Lower the top on first.", "Four posts rise through the four rings", kind="move", extra=60),
  Page("m2", "Side bolts", BOLTED, "lift down", "Bolt the top down first.", "Four bolts, one near each corner")]
-SUB = Sub("top", "Chest top", (921, 934), (-1.60, 1.60, -1.01, 2.11, 14.65, 15.63), PAGES, P, view=(150, 28))
+SUB = Sub("top", "Chest top", ((921, 934), (992, 995)), (-1.60, 1.60, -1.01, 2.11, 14.65, 15.63), PAGES, P, view=(150, 28))
 if __name__ == "__main__":
     if "draw" in sys.argv:
         from PIL import Image

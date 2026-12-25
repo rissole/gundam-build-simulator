@@ -1,0 +1,69 @@
+sub_assembly,a,b,in_place_mm,way_in_mm,why
+base,CH-139,CH-136,3,3,squeezed rubber
+base,CH-139,CH-137,3,3,squeezed rubber
+neck,CH-372,CH-356,2,2,a rubber bush pressed into a groove
+sockets,R-732,CH-811,1.5,8.5,"a split spring ring: squeezed small to pass the rim's edge, then it springs out into the groove"
+sockets,CH-824,CH-823,3,1.5,"the lead's plug, 3 mm into the sensor's socket"
+dock,R-120,CH-197,2,1.5,ring in its groove
+dock,CH-193-C,CH-193,2.5,1.5,its teeth bite through the rubber
+dock,CH-193-C,CH-193-F,2.5,1.5,its teeth bite through the rubber
+dock,CH-189,CH-194,1.5,23,the cable's end still hangs at the rear when the box goes on
+dock,CH-183,CH-194,1.5,9.5,the cable's end still hangs at the rear when the box goes on
+dock,H-10025@post,CH-194,1.5,16,the cable's end still hangs at the rear when the box goes on
+dock,CH-196,CH-194,1.5,9.5,the cable's end still hangs at the rear when the box goes on
+wheels,CH-410,CH-408,3,3,gears in mesh
+wheels,CH-415,CH-414,1.5,3.5,key pressed in the axle's slot
+floor,CH-477,CH-472,1.5,5,"goes in tilted, tongue first"
+floor,CH-477,CH-476,1.5,10.5,"goes in tilted, tongue first"
+floor,CH-477,CH-475,1.5,8,its tongue goes in through the seal's notch
+sticks,CH-779-A,CH-773,3,3,the boot's neck stretches over the tube
+sticks,CH-779-A,CH-778-A,1.5,4,the soft neck pushes the wire's end aside on its way down
+pedals,CH-792,OR-008,1.5,2.5,squeezed seal
+seat,CH-729,CH-723,1.5,10,"the belt is wound on, which a straight way in can't show"
+seat,CH-734,CH-738,1.5,23,the soft lap strap is held aside while the pad goes in
+screens,OR-010,CH-651,1.5,3.5,squeezed ring
+screens,OR-010@main,CH-681,1.5,3.5,squeezed ring
+door,OR-026@piston,CH-634,1.5,2.5,squeezed seal
+door,CH-636,OR-026@gland,1.5,3,squeezed seal
+door,CH-636,OR-016@gland,1.5,2.5,squeezed seal
+door,OR-026,CH-607,1.5,4,squeezed seal
+door,OR-016,CH-607,1.5,2.5,squeezed seal
+hatch,CH-894-C,CH-887-D,1.5,5.5,"soft wires, threaded past"
+hatch,CH-894-C,CH-894-A,2.5,15,"soft wires, threaded past"
+hatch,CH-894-C,CH-882@r,1.5,5.5,"soft wires, threaded past"
+hatch,CH-894-C,CH-881-A,1.5,11.5,"soft wires, threaded past"
+hatch,CH-895-A,CH-894-C,1.5,6,"soft wires, threaded past"
+hatch,D-06024@0,CH-888-R,1.5,21,earlier: the gear is on the chest before the hatch comes
+hatch,D-06024@180,CH-888-R,1.5,10,earlier: the gear is on the chest before the hatch comes
+hatch,CH-896,CH-888-R,1.5,15.5,earlier: the gear is on the chest before the hatch comes
+hatch,CH-896,CH-889-B,1.5,5,earlier: the gear is on the chest before the hatch comes
+hatch,CH-896,CH-883@hr,1.5,3,earlier: the gear is on the chest before the hatch comes
+hatch,R-18@hr,CH-898@r,1.5,5,the ring opens to pass over the pin
+hatch,R-18@hl,CH-898@l,1.5,5,the ring opens to pass over the pin
+intake,CH-859@2,CH-858@0,1.5,6,turned aside: the vanes swing open to let this past
+intake,CH-859@3,CH-858@0,1.5,5,turned aside: the vanes swing open to let this past
+intake,CH-869@45,CH-868,1.5,3.5,the rubber's far lip squeezes through its hole
+intake,CH-869@135,CH-868,1.5,3.5,the rubber's far lip squeezes through its hole
+intake,CH-869@225,CH-868,1.5,3.5,the rubber's far lip squeezes through its hole
+intake,CH-869@315,CH-868,1.5,3.5,the rubber's far lip squeezes through its hole
+intake,CH-879-D,CH-879-C,1.5,5,the fan's lead leaves through a notch in the pipe's end
+intake,CH-879-D,CH-865,1.5,10,"the soft wires are threaded past, not pushed straight"
+intake,CH-879-D,CH-866@1,1.5,5,"the soft wires are threaded past, not pushed straight"
+intake,CH-879-E,CH-879-D,8,5,the wires end inside the plug
+intake,CH-879-G,CH-873-R,1.5,8.5,"goes into the drawer from behind, before the drawer slides in"
+intake,CH-879-H,CH-873-R,1.5,35.5,"goes into the drawer from behind, before the drawer slides in"
+intake,CH-879-J,CH-873-R,1.5,11.5,"goes into the drawer from behind, before the drawer slides in"
+intake,CH-859@0,neighbour 2,1.5,3.5,"a sprung nose: the opening's edge pushes it back as the intake goes in, and it jumps out behind"
+intake,CH-859@1,neighbour 2,1.5,3.5,"a sprung nose: the opening's edge pushes it back as the intake goes in, and it jumps out behind"
+intake,CH-859@2,neighbour 4,1.5,3,the nose springs in as it passes the skin's edge
+intake,CH-859@3,neighbour 4,1.5,3,the nose springs in as it passes the skin's edge
+front,CH-916-L,CH-906-H,1.5,16,its free end still hangs loose when they go on
+front,CH-919-B,CH-906-H,1.5,16,its free end still hangs loose when they go on
+belly,CH-977-C,CH-977-B,1.5,5,tongues pressed into tight notches
+belly,CH-970-C,CH-970-B,1.5,16.5,wound on the drum
+belly,CH-977-F@hook,CH-977-E,1.5,9.5,rubber
+belly,CH-975-R,CH-977-F@hook,1.5,9.5,pressed in
+belly,CH-975-R,CH-977-E,1.5,9,"bench only: the peg passes through a clear hole, checked when the panel goes on"
+belly,CH-975-L,CH-977-F@hook,1.5,9.5,pressed in
+belly,CH-975-L,CH-977-E,1.5,9,"bench only: the peg passes through a clear hole, checked when the panel goes on"
+belly,CH-978-E,CH-977-F,2,1.5,split nose squeezed by rubber

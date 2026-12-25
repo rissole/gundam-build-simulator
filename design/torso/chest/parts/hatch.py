@@ -50,11 +50,11 @@ for s, n in ((1, "r"), (-1, "l")):
     add(f"CH-884@{n}", "Shaft block", "hooks-ends", [BLK(s)], "Carries one end of the shaft", "bolt", "The shaft", [(s*.2, 0, 0)], cut=[sh(-1, 1, SR+.0005), sh(*sorted((s*.40, s*.4753)), .0141), R((min(s*.45, s*.467), CS, CT+LEG_T), X1, .017, WIRE+.0005)], mat="frame")
 # --- opener: motor, three rounds of planets, clutch, all in one tube between the hinge arms --------------------------------
 OS, OT = .062, .062; ox = lambda x0, x1, r, r0=0, a=0, d=0: R((x0, OS+d*math.cos(math.radians(a)), OT+d*math.sin(math.radians(a))), X1, x1-x0, r, r0); right = lambda d: [(d, 0, 0)]
-add("CH-885-A", "Opener motor", "gears", [ox(-.300, -.190, .035), ox(-.190, -.181, .0452), ox(-.181, -.176, .006)], "Drives the opener", "bolt", "The bench", [(-.1, 0, 0)], mat="dark", ready="A sealed electric motor, 124 mm; the fan's motor is the one you wind yourself")
+add("CH-885-A", "Opener motor", "gears", [ox(-.290, -.190, .035), ox(-.190, -.181, .0452), ox(-.181, -.166, .006)], "Drives the opener", "bolt", "The bench", [(-.1, 0, 0)], mat="dark", ready="A sealed electric motor, 124 mm; the fan's motor is the one you wind yourself")
 add("CH-885-B", "Ring gear", "gears", [ox(-.1808, -.070, .0457, .0364)], "Teeth on the inside: the planets climb round it", "bolt", "It stands on the motor", right(.2), mat="steel")
 screw("H-06016", "gears", [(-.190, OS+.0408*math.cos(math.radians(a)), OT+.0408*math.sin(math.radians(a))) for a in (90, 210, 330)], 6, X1, .016, ["CH-885-A", "CH-885-B"])
-add("CH-885-C", "Motor gear", "planets", [ox(-.1757, -.153, .0100)], "A small gear on the motor's shaft", "press", "The motor's shaft", right(.2), mat="steel", carry="pocket", tool="mallet")
-P[-1].add = [ox(-.1757, -.153, .0100)]; P[-1].cut = [ox(-.1757, -.1755, .0062)]
+add("CH-885-C", "Motor gear", "planets", [ox(-.1805, -.153, .0100)], "A small gear on the motor's shaft", "press", "The motor's shaft", right(.2), mat="steel", carry="pocket", tool="mallet")
+P[-1].cut = [ox(-.1806, -.1655, .0062)]
 P[0].add = P[0].add
 for k in range(3):
     c = -.165+.034*k

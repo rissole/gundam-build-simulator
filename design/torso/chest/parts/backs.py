@@ -1,5 +1,5 @@
 """The two back plates: a frame, a catch that drops into the shoulder beam, three armour skins each. Both sides are built the same. See armour.md. Run: see kit.py."""
-import kit
+import math, kit
 from kit import Page, Piece, Placed, Sub, box, prism, rod
 from front import cell, plane, deep, thin, less, square, screw, hole, neg, hung, X, Y, Z
 
@@ -14,16 +14,17 @@ edge = lambda z0, x0, z1, x1: q((x0, -1.4, z0), (x1, -1.4, z1), (x0, -1.3, z0))
 E0, E1, E2, E3 = edge(12.60, 1.62, 13.10, 2.05), edge(13.10, 2.05, 14.50, 2.34), edge(14.50, 2.34, 14.80, 2.40), edge(14.80, 2.40, 15.05, 2.25)
 OUT = [E0, E1, E2, E3]; bis = less(FLAT, LEAN); SEAMS = (13.60, 14.40); front = ((LEAN[0][0], -LEAN[0][1], -LEAN[0][2]), 0)
 flatfront = ((0, -1, 0), -1.40); leanfront = (tuple(-v for v in LEAN[0]), -(LEAN[1]-.10*LEAN[0][1]))     # the inside face, 0.10 further forward
-def skin(z0, z1): return [cell((1.04, 2.45, -1.6, -1.1, z0, z1), *OUT, FLAT, LEAN, thin(FLAT, T), less(FLAT, LEAN))]
+k_ = math.sqrt(.5); INNER, FOOT = ((k_, k_, 0), k_*(1.50-1.04-.015)), ((0, k_, k_), k_*(1.50-12.60-.015))      # the edges that show beside the core frame are cut back 15 mm
+def skin(z0, z1): return [cell((1.04, 2.45, -1.6, -1.1, z0, z1), *OUT, FLAT, LEAN, thin(FLAT, T), less(FLAT, LEAN), INNER, FOOT)]
 RIBS = {"A": 12.64, "B": 13.10, "C": 13.60, "D": 14.50}; DEEP = (-1.50+U, -1.437); RY = -1.457; HX = (1.10, 1.35)
 off = lambda z, t=0: min((h[0][2]*z+h[1]-t)/-h[0][0] for h in OUT)     # the outline's |X| at height z, t inside it
 # frame: two outer posts, one inner post, four ribs, all 40 mm deep and flat, so the left plate's are the same ones turned over
-add("CH-935", "Inner post", "b1", [box(1.04, 1.08, *DEEP, 12.60, 14.55)], "Straight edge beside the backpack", "One screw into each rib", "Lies on the stand", [(0, .3, 0)], [c for z in RIBS.values() for c in hole((1.052, RY, z), X, .06, 10, .02)]+[rod((1.03, RY, 12.85), X, .06, .0084)], carry="two-hand", made="aluminium bar", apart=(-.35, 0, 0))
+add("CH-935", "Inner post", "b1", [box(1.04, 1.08, *DEEP, 12.60, 14.55)], "Straight edge beside the backpack", "One screw into each rib", "Lies on the stand", [(0, .3, 0)], [c for z in RIBS.values() for c in hole((1.052, RY, z), X, .06, 10, .02)]+[rod((1.03, RY, 12.85), X, .06, .0084)], carry="two-hand", mat="ivory", made="aluminium bar, painted ivory: it shows beside the core", apart=(-.35, 0, 0))
 for pn, name, es, zs in (("CH-936-A", "Lower outer post", [E0], (12.60, 13.075)), ("CH-936-B", "Upper outer post", [E1, E2], (13.125, 14.55))):
     add(pn, name, "b1", [cell((1.3, 2.45, *DEEP, *zs), *OUT, thin(es[0], .045))], "Slanted edge of the frame", "Screws into the ribs' ends", "Lies on the stand", [(0, .3, 0)], [c for z in RIBS.values() if zs[0] < z < zs[1] for c in hole((off(z)-.012, RY, z), neg(X), .08, 10, .03)], carry="hand" if zs[0] < 13 else "two-hand", made="aluminium bar", apart=(.35, 0, 0))
 for n, (k, z) in enumerate(RIBS.items()):
     s = [box(1.08, off(z)-.02, *DEEP, z-.02, z+.02)] if k == "B" else [cell((1.08, 2.45, *DEEP, z-.02, z+.02), *[deep(h, .0455) for h in OUT])]
-    add(f"CH-937-{k}", ["Foot rib", "Knee rib", "Middle rib", "Top rib"][n], "b1", s, "Ties the posts and carries the armour's screws"+("; its end keeps both outer posts apart" if k == "B" else ""), "A screw into each end", "Lies between the posts", [(0, .3, 0)], [rod((1.07, RY, z), X, .05, .0051), rod((off(z)-.13, RY, z), X, .13, .0051)]+([rod((1.20, -1.40, z), neg(Y), .0765, .0101)] if k == "A" else [])+([rod((x, -1.40, z), neg(Y), .09, .0061) for x in (1.16, 1.29)] if k == "D" else []), made="aluminium bar", apart=(0, 0, 0))
+    add(f"CH-937-{k}", ["Foot rib", "Knee rib", "Middle rib", "Top rib"][n], "b1", s, "Ties the posts and carries the armour's screws"+("; its end keeps both outer posts apart" if k == "B" else ""), "A screw into each end", "Lies between the posts", [(0, .3, 0)], [rod((1.07, RY, z), X, .05, .0051), *([rod((off(z)-.13, RY, z), X, .13, .0051)] if k != "B" else [])]+([rod((1.20, -1.40, z), neg(Y), .0765, .0101)] if k == "A" else [])+([rod((x, -1.40, z), neg(Y), .09, .0061) for x in (1.16, 1.29)] if k == "D" else []), **({"mat": "ivory", "made": "aluminium bar, painted ivory: it shows over the core"} if k == "A" else {"made": "aluminium bar"}), apart=(0, 0, 0))
 add("H-10060", "Screw", "b2", screw((1.052, RY, RIBS["A"]), X, .06, 10), "Pulls the inner post onto a rib", "Thread in the rib", "Thread", [(-.2, 0, 0)], at=[(0, 0, z-RIBS["A"]) for z in RIBS.values()], carry="pocket", tool="torque wrench", mat="steel", apart=(-.55, 0, 0))
 add("H-10080", "Screw", "b2", screw((off(RIBS["A"])-.012, RY, RIBS["A"]), neg(X), .08, 10), "Pulls an outer post onto a rib", "Thread in the rib", "Thread", [(.2, 0, 0)], at=[(off(z)-off(RIBS["A"]), 0, z-RIBS["A"]) for k, z in RIBS.items() if k != "B"], carry="pocket", tool="torque wrench", mat="steel", apart=(.60, 0, 0))
 # hook: lies on the shoulder beam, Z14.62..14.70, forward to Y-0.76; its catch drops into the beam's slot
@@ -42,7 +43,7 @@ S8 = {"939": [(1.25, 12.64), (1.45, 12.64), (1.70, 13.10), (1.30, 13.589), (2.00
 thr = lambda k: [rod((x, -1.45, z), neg(Y), .038, .0042) for x, z in S8[k]]
 for p in P:
     if p.pn.startswith("CH-937-") or p.pn.startswith("CH-936-"): p.cut += [rod((x, -1.43, z), neg(Y), .06, .0042) for v in S8.values() for x, z in v]
-TAB = cell((1.04, 1.60, -1.6, -1.0, 15.05, 15.14), edge(15.05, 1.60, 15.14, 1.54), LEAN, thin(LEAN, T)); ups = [cell((1.04, 2.45, -1.6, -1.1, 14.5015, 15.05), *OUT, FLAT, LEAN, thin(h, T), less(h, o)) for h, o in ((FLAT, LEAN), (LEAN, FLAT))]
+TAB = cell((1.04, 1.60, -1.6, -1.0, 15.05, 15.14), edge(15.05, 1.60, 15.14, 1.54), LEAN, thin(LEAN, T)); ups = [cell((1.04, 2.45, -1.6, -1.1, 14.5015, 15.05), *OUT, FLAT, LEAN, thin(h, T), less(h, o), INNER) for h, o in ((FLAT, LEAN), (LEAN, FLAT))]
 for pn, name, solids, k, job, a in (("CH-939", "Lower skin", skin(12.60, 13.5985), "939", "Armour, tapering to the waist", (0, -.62, -.12)), ("CH-940", "Middle skin", skin(13.6015, 14.4985), "940", "Armour, the big flat part", (0, -.62, 0)), ("CH-941", "Upper skin", ups+[TAB], "941", "Armour, folded: it leans in to the top", (0, -.55, .30))):
     add(pn, name, "b6", solids, job, f"{len(S8[k])+(2 if k == '941' else 0)} screws from inside", "Two clamps of the stand", [(0, -.3, 0)], thr(k)+([rod(onl(x, z, .010), nl, .03, .0042) for x, z in SKL] if k == "941" else []), handed=True, carry="two-hand", mat="ivory", made="armour plate, 20 mm", apart=a)
 AL = [p for v in S8.values() for p in v]
