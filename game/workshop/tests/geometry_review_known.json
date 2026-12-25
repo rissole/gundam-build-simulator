@@ -1,3 +1,14 @@
 {
-  "about": "Findings of tools/geometry_review.py accepted for now: stage -> finding key -> reason. A full-stage run fails when a listed finding no longer fires, so this only shrinks."
+  "about": "Findings of tools/geometry_review.py accepted for now: stage -> finding key -> reason. Only shrinks: a run that judges a listed finding and finds it gone fails until it is removed here, and tools/review_rules.py refuses a new entry or stage.",
+  "backpack": {
+    "reach|chest|backpack/strut_pin_1": "No floor reaches it: the player works it from the rear ropes (backpack_struts_input_test). Goes with this backpack when the tall boosters replace it.",
+    "reach|chest|backpack/strut_pin_2": "No floor reaches it: the player works it from the rear ropes (backpack_struts_input_test). Goes with this backpack when the tall boosters replace it.",
+    "reach|backpack_hinge|strut:0|before use": "No floor reaches it: the player works it from the rear ropes (backpack_struts_input_test). Goes with this backpack when the tall boosters replace it.",
+    "reach|backpack_hinge|strut:1|before use": "No floor reaches it: the player works it from the rear ropes (backpack_struts_input_test). Goes with this backpack when the tall boosters replace it.",
+    "reach|backpack_hinge|lock:0|before use": "No floor reaches it: the player works it from the rear ropes (backpack_struts_input_test). Goes with this backpack when the tall boosters replace it.",
+    "reach|backpack_hinge|lock:1|before use": "No floor reaches it: the player works it from the rear ropes (backpack_struts_input_test). Goes with this backpack when the tall boosters replace it.",
+    "reach|backpack_hinge|close|before use": "No floor reaches it. Used by the closing page, not this one; its rope access isn't tried by input. Goes with this backpack when the tall boosters replace it.",
+    "reach|backpack_hinge|cover:0|before use": "No floor reaches it. Used by the closing page, not this one; its rope access isn't tried by input. Goes with this backpack when the tall boosters replace it.",
+    "reach|backpack_hinge|cover:1|before use": "No floor reaches it. Used by the closing page, not this one; its rope access isn't tried by input. Goes with this backpack when the tall boosters replace it."
+  }
 }

@@ -18,7 +18,7 @@ func on_calf(sid: String) -> bool:return super.on_calf(sid) or sid.get_slice("/"
 func services() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game);pace=4
-	if not dock(carrier) or not supplied(["shin","fork","spar"]):return
+	if not dock(carrier) or not await supplied(["shin","fork","spar"]):return
 	expect(asks("service_block")=="gallery_l:low" and asks("service_loop")=="gallery_r:low","the block's page asks for both walkways, the loop's for the inner one: %s %s"%[asks("service_block"),asks("service_loop")])
 	for side in ["l","r"]:
 		var lever: Vector3=rail.kit.stand("walkway_"+side)

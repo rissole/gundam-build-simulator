@@ -13,12 +13,26 @@ func run() -> void:
 	expect(trolley!=null and trolley.global_position.is_equal_approx(trolley.HOME) and trolley.cargo.is_empty(),"a stage starts with the trolley at its place, empty")
 	expect(trolley._depth(trolley.global_transform,trolley._ignored())==0.0,"its place is clear of every solid")
 	expect(trolley.HALF.x*2<=1.6,"it stands inside its painted outline")
+	way_past()
 	packing()
 	await refusals()
 	await lamps()
 	await saves()
+	await take_backs()
 	Save.delete(PATH)
 	finish()
+
+## Between the parked arm rig and the foot cradle, the way to the benches: room to spare
+## either side of it, whichever way round it goes.
+func way_past() -> void:
+	var room:=INF
+	for x in range(48,69):
+		for turn in [0.0,PI]:
+			for side in [-1,1]:
+				var spare:=0.0
+				while spare<1.0 and trolley._depth(Transform3D(Basis(Vector3.UP,turn),Vector3(x*.25,0,.375+side*spare)),trolley._ignored())==0.0:spare+=.05
+				room=minf(room,spare-.05)
+	expect(room>=.35,"it passes the parked arm rig with %.2f m either side"%room)
 
 func uids(kind: String) -> Array:return game.model.uids_at("bin").filter(func(uid):return game.model.items[uid].kind==kind)
 
@@ -198,9 +212,49 @@ func saves() -> void:
 	var old: Dictionary=JSON.parse_string(JSON.stringify(data));old.equipment.erase("parts_trolley")
 	empty();trolley.apply({})
 	expect(game.save._check(old).is_empty() and old.equipment.parts_trolley.load.is_empty(),"an older save loads with it at its place, empty")
+	old.equipment.parts_trolley=before.duplicate(true);old.equipment.parts_trolley.erase("taken")
+	expect(game.save._check(old).is_empty() and old.equipment.parts_trolley.taken=={},"and one from before undo knew the trolley, with its load")
 	# Saved where something now stands.
 	trolley.apply({"at":[8.15,-3.0,0.0],"load":[]});await frames(3)
 	expect(trolley.global_position.is_equal_approx(trolley.HOME),"a filled place sends it home")
+
+## An undone part goes back where it lay on the trolley, or to its shelf where it can't.
+func take_backs() -> void:
+	empty();trolley.apply({});await frames(1)
+	var stocked: Array=game.model.definitions.parts.keys().filter(func(kind):return game.model.definitions.parts[kind].carry_class in ["hand","two_hand"] and uids(kind).size()>1 and not trolley.room_for(kind).is_empty())
+	var long: String=stocked.filter(func(kind):return trolley.is_long(kind) and trolley.attitude(kind,"rack").get("size",Vector3.ONE).y<.4)[0]
+	var small: String=stocked.filter(func(kind):return not trolley.is_long(kind) and not trolley.attitude(kind,"low").is_empty() and trolley.stack_limit(kind,"low")==1 and trolley.attitude(kind,"low").size.x<.5)[0]
+	var pile: String=stocked.filter(func(kind):return not trolley.is_long(kind) and trolley.stack_limit(kind,"low")>1)[0]
+	for kind in [long,small,pile]:
+		expect(put(kind) and put(kind),"two %s on it"%kind)
+		var entry: Dictionary=trolley.cargo.filter(func(held):return held.kind==kind)[0]
+		var uid: String=entry.uids[0]
+		var cell: Array=entry.cell.duplicate()
+		var lifted:=func() -> void:
+			trolley.request("take:"+uid);trolley.game.components.held_body.queue_free();trolley.game.components.held_body=null
+			game.model.set_item_location(uid,"loose")
+		var lies:=func() -> bool:return trolley.cargo.any(func(held):return uid in held.uids and held.at==entry.at and held.cell==cell)
+		lifted.call()
+		var known: Dictionary=JSON.parse_string(JSON.stringify(trolley.capture(),"",false,true))
+		expect(trolley.take_back(uid) and lies.call() and game.model.items[uid].location=="trolley" and trolley.holders.has(uid),"%s goes back where it lay"%kind)
+		lifted.call()
+		trolley.apply(known)
+		expect(trolley.take_back(uid) and lies.call(),"%s: after a load too"%kind)
+		lifted.call()
+		trolley._stand(Transform3D(Basis.IDENTITY,Vector3(6.0,0,1.3)))
+		expect(trolley.take_back(uid) and lies.call(),"%s: the trolley moved up beside the work is still there"%kind)
+		lifted.call()
+		var stood: Transform3D=trolley.global_transform
+		trolley._stand(stood.translated(Vector3(9,0,0)))
+		expect(not trolley.take_back(uid) and game.model.items[uid].location=="loose","%s: pushed away since, it goes to its shelf"%kind)
+		trolley._stand(stood)
+		# Something else in its place.
+		var filler: Dictionary={"at":entry.at,"cell":cell,"kind":long if kind==long else small if kind==pile else pile,"uids":["x"]}
+		trolley.cargo=trolley.cargo.filter(func(held):return held.at!=entry.at or held.cell!=cell);trolley.cargo.append(filler);trolley.revision+=1
+		expect(not trolley.take_back(uid),"%s: another part in its place, it goes to its shelf"%kind)
+		game.model.set_item_location(uid,"bin");trolley._reconcile()
+		expect(not trolley.taken.has(uid) and not trolley.take_back(uid),"%s: back on its shelf, its place is forgotten"%kind)
+		empty()
 
 func uids_kind(index: int) -> String:
 	var kinds: Array=trolley.lights.needed().keys().filter(func(kind):return game.model.definitions.parts[kind].carry_class!="pocket")

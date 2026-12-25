@@ -170,6 +170,7 @@ func reference_title() -> String:
 func refresh() -> void:
 	_tracked = null
 	_rebind()
+	if not pinned.is_empty():pinned.owner = _pinned_owner()
 	var built := chapters()
 	var flat: Array = []
 	var rows: Array[Dictionary] = []
@@ -224,7 +225,7 @@ func tracked() -> Dictionary:
 
 func _find_tracked() -> Dictionary:
 	if not pinned.is_empty():
-		var row := _find_authored(str(pinned.get("authored","")),int(pinned.get("page",-1)))
+		var row := _find(_pinned_owner(),int(pinned.get("page",-1)))
 		if not row.is_empty() and status(str(row.owner),int(row.page)) != "done":return _public(row)
 	for want in ["in_progress","ready"]:
 		for row in _order:
@@ -234,15 +235,20 @@ func _find_tracked() -> Dictionary:
 func complete() -> bool:
 	return not _order.is_empty() and _status.values().all(func(state):return state == "done")
 
-## A pin holds the step, so an interchangeable step stays pinned when rebinding
-## gives it another build.
+## A pin holds the build's own page, whichever of its twins gets further. Until one is
+## picked up for it, it holds the step, and so the twin picked up.
 func pin(owner: String, page: int) -> void:
 	var row := _find(owner,page)
-	pinned = {"authored":str(row.get("authored",owner)),"page":page}
+	pinned = {"authored":str(row.get("authored",owner)),"owner":owner,"page":page}
 	_update()
 
+func _pinned_owner() -> String:
+	var owner := str(pinned.get("owner",""))
+	var authored := str(pinned.get("authored",""))
+	return owner if _claims.has(owner) else str(_bound.get(_key(authored,int(pinned.get("page",-1))),authored))
+
 func _pinned(row: Dictionary) -> bool:
-	return str(pinned.get("authored","")) == str(row.authored) and int(pinned.get("page",-1)) == int(row.page)
+	return not pinned.is_empty() and _pinned_owner() == str(row.owner) and int(pinned.get("page",-1)) == int(row.page)
 
 func unpin() -> void:
 	pinned = {}
@@ -422,11 +428,6 @@ func _empty_accepts(row: Dictionary, kind: String) -> bool:
 func _find(owner: String, page: int) -> Dictionary:
 	for row in _order:
 		if str(row.owner) == owner and int(row.page) == page:return row
-	return {}
-
-func _find_authored(authored: String, page: int) -> Dictionary:
-	for row in _order:
-		if str(row.authored) == authored and int(row.page) == page:return row
 	return {}
 
 func _public(row: Dictionary) -> Dictionary:

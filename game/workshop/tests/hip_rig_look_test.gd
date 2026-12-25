@@ -306,6 +306,9 @@ func _meshes() -> Array:
 			if mesh.has_meta("platform_kit_mesh") and mesh.is_visible_in_tree():out.append(mesh)
 	return out
 
+func _meet(a: Dictionary, b: Dictionary) -> bool:
+	return range(3).all(func(i):return a.lower[i]<=b.upper[i] and b.lower[i]<=a.upper[i])
+
 func coplanar() -> void:
 	var found: Dictionary={};var corners:=0
 	var kit: Array=drawn_groups().reduce(func(all,g):return all+g,[]).filter(func(b):return b.id.contains("gallery"))
@@ -314,8 +317,9 @@ func coplanar() -> void:
 		var planes: Dictionary={}
 		for mesh in _meshes():
 			var arrays: Array=mesh.mesh.surface_get_arrays(0);var paint: PackedColorArray=arrays[Mesh.ARRAY_COLOR];var order: PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
-			for tri in Audit._extract(mesh).triangles:
+			for tri in Audit.triangles(mesh):
 				tri.paint=paint[order[tri.triangle*3]]
+				tri.lower=tri.vertices[0].min(tri.vertices[1]).min(tri.vertices[2]);tri.upper=tri.vertices[0].max(tri.vertices[1]).max(tri.vertices[2])
 				var n: Vector3=tri.normal;var d: float=n.dot(tri.vertices[0])
 				if n.y<-.99 and tri.vertices[0].y<.002:continue # what stands on the floor
 				var key:=Vector4i(roundi(n.x*200),roundi(n.y*200),roundi(n.z*200),roundi(d*2000))
@@ -333,7 +337,7 @@ func coplanar() -> void:
 				for j in range(i+1,list.size()):
 					var b: Dictionary=list[j]
 					if b.lower[axis]>a.upper[axis]:break
-					if a.normal.dot(b.normal)<.9999 or not Audit._bounds_overlap(a,b,0.0):continue
+					if a.normal.dot(b.normal)<.9999 or not _meet(a,b):continue
 					if Audit._plane_separation(a,b)>.0005:continue
 					var overlap: Dictionary=Audit._intersection(a.vertices,b.vertices,a.normal)
 					if overlap.area<.00002:continue

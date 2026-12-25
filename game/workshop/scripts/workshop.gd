@@ -559,9 +559,14 @@ func apply_carry_intent(body: WorkshopPart, delta: float) -> void:
 		var caught: String = preload("res://scripts/player_names.gd").body(model,body)
 		hud.toast("%s is caught. Step back into clear space." % ("The part" if caught.is_empty() else caught))
 
+## A build's solids: one collider a piece, all on the top build's body. Pocket hardware
+## seldom has any, so most bolts change nothing and the solids already there stay.
 func refresh_assembly_collision(owner: String) -> void:
 	if not runtime or not runtime.nodes.has(owner):return
 	var root: String = model.top_level(owner)
+	var carrier: CollisionObject3D = runtime.node(root)
+	var wanted := _wanted_solids(root)
+	var same: bool = _solids(carrier) == carrier.get_meta("solids_made",[null]) and _same_solids(wanted,carrier.get_meta("solids_wanted",[]))
 	for member in runtime.descendants(root):
 		var body: CollisionObject3D = runtime.node(member)
 		# Child bodies are frozen scene frames. The top owner carries the compound,
@@ -569,13 +574,32 @@ func refresh_assembly_collision(owner: String) -> void:
 		if body is RigidBody3D:
 			body.collision_layer = PhysicsLayers.LOOSE_PARTS if member == root else 0
 			body.collision_mask = WORLD_MASK if member == root else 0
-		for col in body.get_children():
-			if col is CollisionShape3D and (body is WorkshopPart or col.has_meta("assembly_collision")):
-				body.remove_child(col)
-				col.queue_free()
+		if member != root and not _solids(body).is_empty():same = false
+	if same:return
+	for member in runtime.descendants(root):
+		var body: CollisionObject3D = runtime.node(member)
+		for made in _solids(body):
+			body.remove_child(made[0])
+			made[0].queue_free()
 		body.set_meta("collision_revision",int(body.get_meta("collision_revision",0))+1)
-	var carrier: CollisionObject3D = runtime.node(root)
 	var index = 0
+	for piece in wanted:
+		for entry in SolidHandling.authored_shapes(piece.profile,piece.bounds):
+			var col = CollisionShape3D.new()
+			col.name = "CollisionShape3D" if index == 0 else "AssemblySolid%d"%index
+			col.shape = entry.shape
+			col.transform = piece.transform*entry.transform
+			col.set_meta("assembly_collision",true)
+			col.set_meta("physical_uid",piece.uid)
+			carrier.add_child(col)
+			index += 1
+	carrier.set_meta("solids_wanted",wanted)
+	carrier.set_meta("solids_made",_solids(carrier))
+	carrier.set_meta("collision_revision",int(carrier.get_meta("collision_revision",0))+1)
+
+## The pieces of a top build that are solid: whose, what shape and where on it.
+func _wanted_solids(root: String) -> Array[Dictionary]:
+	var wanted: Array[Dictionary] = []
 	for piece in runtime.visual_pieces(root):
 		var visual: MeshInstance3D = piece.visual
 		var uid: String = visual.get_meta("component_uid","")
@@ -589,16 +613,19 @@ func refresh_assembly_collision(owner: String) -> void:
 		# Source bounds, not the rendered mesh: a detailed visual model must not
 		# change a part's fallback collision.
 		var bounds: AABB = source[visual.get_meta("source_uid")].mesh.get_aabb() if source.has(visual.get_meta("source_uid","")) else visual.mesh.get_aabb()
-		for entry in SolidHandling.authored_shapes(profile,bounds):
-			var col = CollisionShape3D.new()
-			col.name = "CollisionShape3D" if index == 0 else "AssemblySolid%d"%index
-			col.shape = entry.shape
-			col.transform = piece.transform*entry.transform
-			col.set_meta("assembly_collision",true)
-			col.set_meta("physical_uid",uid)
-			carrier.add_child(col)
-			index += 1
-	carrier.set_meta("collision_revision",int(carrier.get_meta("collision_revision",0))+1)
+		wanted.append({"uid":uid,"profile":profile,"bounds":bounds,"transform":piece.transform})
+	return wanted
+
+func _same_solids(a: Array, b: Array) -> bool:
+	return a.size() == b.size() and range(a.size()).all(func(i):return a[i].uid == b[i].uid and a[i].bounds == b[i].bounds and a[i].profile == b[i].profile and a[i].transform.is_equal_approx(b[i].transform))
+
+## The colliders a body carries now, as they are: anything done to one since shows.
+func _solids(body: CollisionObject3D) -> Array:
+	var made: Array = []
+	for col in body.get_children():
+		if col is CollisionShape3D and (body is WorkshopPart or col.has_meta("assembly_collision")):
+			made.append([col,col.shape,col.transform,col.disabled])
+	return made
 
 func interact(all_stock: bool = false) -> void:
 	components.interact(all_stock)
@@ -712,8 +739,8 @@ func undo_build() -> void:
 		refresh_assembly_collision(owner)
 	else:
 		var uid: String = result.step.uid
-		if model.items[uid].location == "loose":_spawn_loose(uid,true)
-	for id in model.assemblies:components.sync(id)
+		if model.items[uid].location == "loose" and not equipment.get_equipment("parts_trolley").take_back(uid):_spawn_loose(uid,true)
+	components.sync_all(model.assemblies.keys())
 
 ## Slots authored with "undo_to":"hands" return the same identity to free hands,
 ## after the ordinary reach and sightline checks for that connection.

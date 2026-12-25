@@ -158,6 +158,19 @@ func _run() -> void:
 	b.rotation.x = 0.005
 	expect(Audit.inspect([a, b]).is_empty(), "Intersecting planes with coincident centroids must pass every vertex's plane tolerance")
 
+	# Triangles kept between calls never stand in for a mesh that has changed.
+	_reset()
+	var kept := {}
+	a = _box("KeptA", Vector3.ONE, Vector3.ZERO)
+	b = _box("KeptB", Vector3.ONE, Vector3(3, 0, 0))
+	expect(Audit.inspect([a, b], 0.00025, 0.000001, kept).is_empty(), "Apart, two kept meshes are clear")
+	b.position = Vector3(.5, 0, 0)
+	expect(Audit.inspect([a, b], 0.00025, 0.000001, kept).size() == 1, "A kept mesh that moved is read again")
+	b.position = Vector3(1.5, .25, 0)
+	expect(Audit.inspect([a, b], 0.00025, 0.000001, kept).is_empty(), "Moved off again, it is clear")
+	b.mesh.size = Vector3(3, 1.5, 1)
+	expect(Audit.inspect([a, b], 0.00025, 0.000001, kept).size() == 1, "A kept mesh resized where it stands is read again")
+
 	_reset()
 	var many: Array[MeshInstance3D] = []
 	for i in range(350):

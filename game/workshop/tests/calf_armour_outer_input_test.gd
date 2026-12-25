@@ -5,7 +5,8 @@ extends "res://tests/calf_armour_input_test.gd"
 func run() -> void:
 	if await start("left_leg_build"):
 		bind();driver=PlayerDriver.new(game)
-		if dock(carrier) and supplied() and inner_supplied():
+		if dock(carrier) and await supplied() and inner_supplied():
+			await supply(rail,{"gallery_l":"stow","gallery_r":"stow"})
 			if await outer():drawn_once(36)
 	preload("res://scripts/workshop_save.gd").delete(PATH)
 	finish_as("CALF_ARMOUR_OUTER_INPUT")

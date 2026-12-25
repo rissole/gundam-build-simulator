@@ -114,8 +114,17 @@ func fit(owner: String, sid: String, uid: String, from: Vector3) -> bool:
 	expect(fitted and game.model.held_item().is_empty(),"a click fits it: "+str(game.model.assemblies[owner].slots[sid]))
 	return fitted
 
-## Z at the part just fitted: loose before its own shelf, as the game undoes any
-## hand part. Fetched there and put back on the trolley; that walk is placed.
+## Z at the part just fitted: back on the trolley, where it lay.
+func undo_back(owner: String, sid: String, uid: String) -> bool:
+	var lay: Dictionary=trolley.taken[uid]
+	driver.look(game.components.slot_point(owner,sid));await frames(4)
+	driver.tap(KEY_Z);await frames(5)
+	var entry: Array=trolley.cargo.filter(func(held):return uid in held.uids)
+	expect(str(game.model.assemblies[owner].slots[sid]).is_empty() and game.model.items[uid].location=="trolley" and not game.loose.has(uid) and entry.size()==1 and entry[0].at==lay.at and entry[0].cell==lay.cell,"Z takes the %s out, back to its place on the trolley: %s %s"%[sid,game.model.items[uid].location,str(entry)])
+	return game.model.items[uid].location=="trolley"
+
+## Z once something else lies in its place: loose before its own shelf, as the game
+## undoes any hand part. Fetched there and put back on the trolley; that walk is placed.
 func undo(owner: String, sid: String, uid: String, at: String, side: float) -> bool:
 	driver.look(game.components.slot_point(owner,sid));await frames(4)
 	driver.tap(KEY_Z);await frames(75)
@@ -140,7 +149,7 @@ func fitting() -> void:
 	var foot:=Vector3(12.75,0,3.25)
 	var rail:=await take_off(RAIL)
 	if rail.is_empty() or not await fit("foot",RAIL_SLOT,rail,foot):return
-	if not await undo("foot",RAIL_SLOT,rail,"rack",1.35):return
+	if not await undo_back("foot",RAIL_SLOT,rail):return
 	if await take_off(RAIL)!=rail or not await fit("foot",RAIL_SLOT,rail,foot):return
 	await frames(20)
 	var step: Dictionary=game.manual_progress.tracked()
@@ -153,7 +162,14 @@ func at_the_bench() -> void:
 	var there:=Vector3(21.25,0,.9)
 	var bushing:=await take_off(BUSHING)
 	if bushing.is_empty() or not await fit("adapter",BUSHING_SLOT,bushing,there):return
+	if not await undo_back("adapter",BUSHING_SLOT,bushing):return
+	if await take_off(BUSHING)!=bushing or not await fit("adapter",BUSHING_SLOT,bushing,there):return
+	# Its place filled meanwhile.
+	var other: String=game.model.uids_at("bin").filter(func(uid):return game.model.definitions.parts[game.model.items[uid].kind].carry_class=="hand" and game.model.items[uid].kind!=BUSHING and trolley._why_not(uid,trolley.taken[bushing].at,trolley.taken[bushing].cell).is_empty())[0]
+	game.model.set_item_location(other,"trolley");trolley._add(other,trolley.taken[bushing].at,trolley.taken[bushing].cell);trolley._reconcile();await frames(2)
+	expect(trolley._why_not(bushing,trolley.taken[bushing].at,trolley.taken[bushing].cell)!="","another part lies where the bushing lay")
 	if not await undo("adapter",BUSHING_SLOT,bushing,"top",-1.3):return
+	game.model.set_item_location(other,"bin");trolley._reconcile()
 	if await take_off(BUSHING)!=bushing or not await fit("adapter",BUSHING_SLOT,bushing,there):return
 	expect(game.model.integrity_errors().is_empty() and trolley.kinds()=={BELOW:1},"the model is sound and the rest is still on it: "+str(trolley.kinds()))
 

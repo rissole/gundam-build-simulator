@@ -351,6 +351,19 @@ func physics(delta: float) -> void:
 	game.apply_carry_intent(held_body,delta)
 
 func sync(owner: String) -> void:
+	sync_all([owner])
+
+## Several builds at once: a build's solids hold all that is mounted in it, so they are
+## made once, after the last of them. Returns the top builds whose solids it made.
+func sync_all(owners: Array) -> Dictionary:
+	var remade: Dictionary = {}
+	for owner in owners:
+		if _sync_parts(owner):remade[game.model.top_level(owner)] = true
+	for root in remade:game.refresh_assembly_collision(root)
+	update_service_view()
+	return remade
+
+func _sync_parts(owner: String) -> bool:
 	var node: Node3D = game.assembly_node(owner)
 	var a: Dictionary = game.model.assemblies[owner]
 	var d = definition(owner)
@@ -376,10 +389,8 @@ func sync(owner: String) -> void:
 		changed = true
 	sync_attachments(owner)
 	if refresh_model_variants(owner,false):changed = true
-	if changed:
-		node.set_meta("visual_revision",int(node.get_meta("visual_revision",0))+1)
-		game.refresh_assembly_collision(owner)
-	update_service_view()
+	if changed:node.set_meta("visual_revision",int(node.get_meta("visual_revision",0))+1)
+	return changed
 
 ## Installed model variants (visual-models.json `installed`): a part whose
 ## assembly is mounted, at any depth, in the variant's assembly shows that

@@ -33,8 +33,9 @@ lower deck from a standing player. They wait until the user has played it, unles
 - **Where it fits:** flat floor only. An aisle is 2.85 m, so 1.95 m stays free beside it. Between the two bench rows (1.85 m)
   0.95 m stays free. It doesn't climb stairs or ramps or go on platforms, lifts or cranes. Where the work is up on a walkway, it waits at
   the foot of the stairs and saves the walk to the hall, not the stairs.
-- **The tight place:** from the foot to the workbenches the only ways are 1.0 m wide: between the foot cradle's roll head and the stored arms
-  (10 cm to spare), and past the leg rig's plinth (5 cm). It goes through by keys, but moving the stored arms 0.3 m back would make it easy.
+- **From the foot to the workbenches** it goes between the foot cradle's roll head and the parked arm rig, with 0.4 m to spare either side.
+  The arm rig stands against the back wall, so its rails were cut 0.7 m shorter at the front instead of moving it. The other way, past the
+  leg rig's plinth, leaves 5 cm.
 - **Where it stands:** its home is a painted outline, 1.6 × 0.95 m, against the shelving's end between the two foot aisles (centre
   x 8.15, z −0.58), its side rack facing the open floor. At work, park it anywhere. Behind you at the benches both decks and the rack
   are within the 2.35 m reach; for the lower deck you crouch (C) or step back, as the top one hides it.
@@ -55,7 +56,7 @@ lower deck from a standing player. They wait until the user has played it, unles
 
 | Case | What happens |
 | --- | --- |
-| Undo | As today: a small part to your pocket, a hand part loose before its own shelf. It doesn't come back to the trolley by itself |
+| Undo | A small part goes to your pocket, as today. A hand part that came off the trolley goes back where it lay on it, if that place is still free and the trolley still stands there (within 8 m of where it stood then); else loose before its own shelf, as today. Saves keep it |
 | Save and load | Place, direction and load are kept. Older saves load with it at home, empty |
 | Stage start, Restart | At home, empty |
 | In the way of a crane or machine | It is solid: the machine stops short and says "Move the parts trolley clear.", then goes on when it is. Tried with the foot rig, leg cart, mobile platform, hip rig drawer, crane, crane console and work lift |

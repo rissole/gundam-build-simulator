@@ -7,7 +7,7 @@ func run() -> void:
 	if not await begin("left_leg_build"):finish("FOOT_RIG_HOME_INPUT");return
 	var docked: String=stages.dock_foot(carrier)
 	expect(docked.is_empty() and game.model.assemblies.foot.parent=="left_leg","supplied: the foot is seated: "+docked)
-	if not supply_member("left_leg","shin"):finish("FOOT_RIG_HOME_INPUT");return
+	if not await supply_member("left_leg","shin"):finish("FOOT_RIG_HOME_INPUT");return
 	await supply(rail,{"tailstock":"engaged"})
 	var times: Array=carrier.spec.durations
 	if not await whole_drive(-1,"back off the pallet","withdrawal",.5,carrier.RUNS.back_off):finish("FOOT_RIG_HOME_INPUT");return

@@ -10,7 +10,7 @@ extends "res://tests/leg_dock_cue_test.gd"
 func run() -> void:
 	if not await begin("left_leg_build"):finish("LEG_CLAMP_CUE");return
 	expect(stages.dock_foot(carrier).is_empty(),"supplied: the foot docks on the left leg")
-	if not supply_member("left_leg","shin"):finish("LEG_CLAMP_CUE");return
+	if not await supply_member("left_leg","shin"):finish("LEG_CLAMP_CUE");return
 	var supply_row: Dictionary={
 		"carriage:lower":func():return stages.jog(rail,"carriage-"),
 		"support:under":func():return stages.tail_stroke(rail,"in"),

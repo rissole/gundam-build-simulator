@@ -432,10 +432,11 @@ def apply_known(stage: str, findings: list[dict], full: bool) -> list[dict]:
             item["level"] = "known"
             item["known_reason"] = known[item["key"]]
             fired.add(item["key"])
-    if full:
-        for key, reason in known.items():
-            if key not in fired:
-                findings.append(finding(key.split("|")[0], "fail", key, f"listed as known ({reason}) but no longer found: remove it from {KNOWN_PATH.name}"))
+    # A run of some pages can only say so of what it judged.
+    judged = known if full else {item["key"] for item in findings if item["level"] in ("pass", "warn")}
+    for key, reason in known.items():
+        if key not in fired and key in judged:
+            findings.append(finding(key.split("|")[0], "fail", key, f"listed as known ({reason}) but no longer found: remove it from {KNOWN_PATH.name}"))
     return findings
 
 

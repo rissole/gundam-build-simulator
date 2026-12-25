@@ -28,7 +28,7 @@ func on_calf(sid: String) -> bool:return sid.get_slice("/",0) in CALF and not si
 func calf() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game)
-	if not dock(carrier) or not supplied():return
+	if not dock(carrier) or not await supplied():return
 	var latches=game.equipment.get_equipment("shin_latches")
 	expect(CALF.keys().filter(on_calf).all(func(sid):return not filled(sid)) and crane.next_route()=="inner_shell","with the thigh plate on nothing of the calf is, and its shell is the next trip: "+crane.next_route())
 	expect(rail_refuses("Fit the outer calf stay first."),"the leg can't leave the rig without its calf")
@@ -195,6 +195,8 @@ func saved_and_loaded(shell: String) -> void:
 	expect(loaded.restored_save and differences.is_empty() and loaded.model.integrity_errors().is_empty(),"and loads as it was: "+"; ".join(differences))
 	var slots: Dictionary=loaded.model.assemblies[LEG].slots
 	expect(not str(slots[shell+"/bolt_2"]).is_empty() and str(slots[shell+"/bolt_3"]).is_empty() and str(slots[shell.replace("shell","hatch")]).is_empty(),"two screws in, two to go")
+	var stale: Array=Roundtrip.stale_solids(loaded)
+	expect(stale.is_empty(),"with every build's solids there, none left over: "+str(stale))
 	loaded.get_parent().free();await frames(2)
 
 ## Each calf part fitted so far is drawn once on the leg, by its own part.
@@ -211,14 +213,15 @@ func drawn_once(fitted: int) -> void:
 func supplied(tasks: Array=["shin","fork","spar","engine_cradle","inner_cheek"]) -> bool:
 	var braces=game.equipment.get_equipment("joint_restraints")
 	for task in tasks:
-		var error: String=stages._transfer(task)
+		# The engine cradle's trip turns the leg over and back: set in each pose, not moved there.
+		if task=="engine_cradle" and not await cradle_trip():return false
+		var error: String="" if task=="engine_cradle" else stages._transfer(task)
 		if error.is_empty():
 			stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not on_calf(sid) and not sid.begins_with("kneecap_bracket")))
 			error=stages._shut_latches(LEG)
-			if error.is_empty() and task=="engine_cradle":error=stages._knee_cylinders()
 			for fixture in braces.fixtures:
 				if error.is_empty() and fixture.owner==LEG and fixture.spec.milestone==task+"_secured":error=stages.command(braces,"engage:"+fixture.id)
-		if error.is_empty():error=stages._park()
+		if error.is_empty() and task!="engine_cradle":error=stages._park()
 		# The leg stays on its hip and foot clamps after the trip, as the manual leaves it.
 		if error.is_empty():error=stages.turn_front_up(rail)
 		if task=="engine_cradle":stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not on_calf(sid) and not sid.begins_with("kneecap_bracket")))
