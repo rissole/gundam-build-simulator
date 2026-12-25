@@ -1,0 +1,26 @@
+# W3b handoff: the core's shelves and waiting rack are in the game
+
+Branch `swarm/W3`. Tables: `game/workshop/tools/core_storage.py`. Plan: [plan.md](../../workshop-upper-body/plan.md), first slice.
+
+**Built:** aisle 2 deep; 23 columns with tall bays (`T`, `t`) and small-drawer cabinets (`m`); six more screws in the bank; all 770 pieces stocked
+from `core-parts.json`; the waiting rack with 23 places; trolley home and parking kept clear.
+
+## For other packets
+
+- **`core_storage.CORE_STOCK`** is the setting to switch to from temporary stock: `columns` (none: the hall has them) and `homes`, a finished
+  piece's `home`, `home_rotation_degrees` and `home_top` by build id. On merging the coils' build, empty its own columns and tables and read this;
+  the ids it already loads keep its records (`_apply_core_stock` only adds what is missing).
+- **`scripts/waiting_rack.gd`:** `places()`, `has(build)`, `put(game, build)` (a refusal or ""), `holds(game, build)`, `home(game, build)`.
+  `components.place_at_home()` asks it first, so any build whose id has a place (`core_coil_1`, `core_heart`, …) starts, reloads and recovers there.
+- Bare first pieces (the coil's tube, PC-301) stand in the rack place too, once they are builds; their shelf is then empty.
+- PC-309 has no shelf: it comes off PC-307's reel (`same_stock`). Until the reel's model is merged that shelf shows the wound layer.
+
+## Next packet: the core's ride and rig
+
+- Yoke, two clamps, shell bridge, button post and stands by the rig at (3.25, 13). `PLACE.rig` in `author_core_parts.py`.
+- The guided trip from the rig to the dock, and the order gates in plan.md.
+- **`service_crane.gd`:** from reading it, neither needs a change there. Pickup points are layout data (`crane.tasks.core`), and the crane
+  asks the task's `rig_adapter` for the beam's place and solids, and tells the receiver to `depart()` before it goes up. The 0.14 slide back
+  belongs in `core_guide.gd`, which already draws its frame back. Not tried.
+- Ropes clear the chest's rear beam by 0.055 until the yoke has slid back.
+- A click that sets a finished piece on the rack: call `put()`.
