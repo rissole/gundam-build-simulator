@@ -138,11 +138,11 @@ LOOP_READY = [f"{sid}/bolt_{n}" for sid, count in (("service_block", 4), ("upper
 REAR_UP = (dict(machine="leg_rail", state=dict(lifted=True, roll=180)), "Roll the leg rear up first.")
 CLAMPS = [f"clamp_{n}/bolt_1" for n in range(1, 5)]
 def _couplings():
-    """What the player joins at each run's ends (scripts/line_couplings.gd): `box` cuts the end out of the
-    model, `axis` is the way back off it, `back` how far, `turn` how many turns that takes, `aim` a point
-    seen from where it is worked. The nuts and the collar are worked with the leg rear up, as their run goes
-    on. The knee cylinders hide the hose ends and leads from there: `front_up`, they are joined from the
-    floor under the knee."""
+    """What the player joins at each run's ends (scripts/line_couplings.gd). `box` holds the end's own
+    closed shells, which come out of the model; `axis` is the way back off it, `back` how far, `turn` how
+    many turns that takes, `aim` a point seen from where it is worked. The nuts and the collar are worked
+    with the leg rear up, as their run goes on. The knee cylinders hide the hose ends and leads from
+    there: `front_up`, they are joined from the floor under the knee."""
     out = {}
     def add(key, slot, part, group, kind, label, row, lo, hi, axis, back, aim, turn=0, front_up=False):
         out[key] = dict(owner=OWNER, slot=slot, model="thigh-channel", part=part, node=f"{part}.{key}", group=group, kind=kind, label=label, row=row,
@@ -166,9 +166,9 @@ def _couplings():
             add(f"{side}_end_{n}", slot, part, "hose_ends", "push", f"{side.capitalize()} hose end", "Push the hose ends on",
                 [x[0], y - .0165, .513], [x[1], y + .0165, .5455], [-s, 0, 0], .03, [s * .222, y, .545], front_up=True)
     for side, s, slot, part in sides:
-        x = span(s, .2145, .3405)
+        x = span(s, .3015, .3405)
         add(f"{side}_lead", "thigh_harness", "LG-510__001", "sensor_leads", "plug", f"{side.capitalize()} sensor lead", "Plug in the sensor leads",
-            [x[0], 6.048, .5], [x[1], 6.168, .5415], [-s, 0, 0], .025, [s * .225, 6.145, .54], front_up=True)
+            [x[0], 6.048, .5], [x[1], 6.0755, .5215], [-s, 0, 0], .025, [s * .312, 6.065, .521], front_up=True)
     return out
 
 

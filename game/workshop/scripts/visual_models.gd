@@ -145,31 +145,60 @@ static func _shift(values: Array) -> Transform3D:
 ## indexed as `<id>.<piece>`, resolves to all its pieces merged into one mesh
 ## (built once, about the first piece's pose). `with` (an entry's `with`) names
 ## more instances of the GLB drawn as one with it.
-## `whole` with only the triangles inside `cuts[name]` (a box in the model's space), or for "body"
-## only those outside every box.
-static func _cut(whole: Dictionary, cuts: Dictionary, name: String) -> Dictionary:
-	var boxes: Array = (cuts.values() if name=="body" else [cuts[name]]).map(func(box):
-		var lo := Vector3(box[0][0],box[0][1],box[0][2])
-		return AABB(lo,Vector3(box[1][0],box[1][1],box[1][2])-lo))
+## `whole` with only what `cuts[name]` cuts out (_shells), or for "body" the rest.
+static func _cut(key: String, whole: Dictionary, cuts: Dictionary, name: String) -> Dictionary:
 	var made := ArrayMesh.new();var mesh: Mesh = whole.mesh
+	var wanted: int = 0 if name=="body" else cuts.keys().find(name)+1
+	if not _shell_marks.has(key):_shell_marks[key] = _shells(whole,cuts.values())
 	for surface in mesh.get_surface_count():
-		var arrays := mesh.surface_get_arrays(surface);var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var inside := PackedByteArray()
-		for p in points:
-			var at: Vector3 = whole.transform*p;var mark := 0
-			for n in boxes.size():
-				if boxes[n].has_point(at):mark = n+1
-			inside.append(mark)
-		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX];var kept := PackedInt32Array()
-		for n in range(0,order.size(),3):
-			var in_box: bool = inside[order[n]]>0 and inside[order[n]]==inside[order[n+1]] and inside[order[n]]==inside[order[n+2]]
-			if in_box!=(name=="body"):kept.append_array([order[n],order[n+1],order[n+2]])
+		var arrays := mesh.surface_get_arrays(surface)
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX];var marks: PackedByteArray = _shell_marks[key][surface];var kept := PackedInt32Array()
+		for n in marks.size():
+			if marks[n]==wanted:kept.append_array([order[n*3],order[n*3+1],order[n*3+2]])
 		if kept.is_empty():continue
 		arrays[Mesh.ARRAY_INDEX] = kept
-		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		# Only the corners it uses, or its box would be the whole part's.
+		var tool := SurfaceTool.new();tool.create_from_arrays(arrays);tool.deindex();tool.index();tool.commit(made)
 		made.surface_set_material(made.get_surface_count()-1,mesh.surface_get_material(surface))
 	made.resource_name = str(mesh.resource_name)+"."+name
 	return whole.merged({"mesh":made},true)
+
+static var _shell_marks: Dictionary = {}
+## Each surface's triangles marked with the box (1 up; 0 for none) their closed shell lies wholly inside.
+## A nut is a shell of its own round its pipe, so it comes away whole and the pipe stays whole.
+static func _shells(whole: Dictionary, boxes: Array) -> Array:
+	var mesh: Mesh = whole.mesh;var places := {};var parent := PackedInt32Array();var corners: Array = []
+	for surface in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(surface);var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var place := PackedInt32Array()
+		for p in points:
+			var at := p.snapped(Vector3.ONE*.00005)
+			if not places.has(at):places[at] = parent.size();parent.append(parent.size())
+			place.append(places[at])
+		var corner := PackedInt32Array()
+		for n in arrays[Mesh.ARRAY_INDEX]:corner.append(place[n])
+		corners.append(corner)
+		for n in range(0,corner.size(),3):
+			for k in 2:
+				var a := _root(parent,corner[n]);var b := _root(parent,corner[n+k+1])
+				if a!=b:parent[a] = b
+	var inside: Array = boxes.map(func(box):
+		var lo := Vector3(box[0][0],box[0][1],box[0][2])
+		return AABB(lo,Vector3(box[1][0],box[1][1],box[1][2])-lo))
+	var mark := {}
+	for at in places:
+		var root := _root(parent,places[at]);var p: Vector3 = whole.transform*at
+		var here: int = inside.find_custom(func(box):return box.has_point(p))+1
+		if mark.get(root,here)!=here:here = 0
+		mark[root] = here
+	return corners.map(func(corner):
+		var marks := PackedByteArray()
+		for n in range(0,corner.size(),3):marks.append(mark[_root(parent,corner[n])])
+		return marks)
+
+static func _root(parent: PackedInt32Array, n: int) -> int:
+	while parent[n]!=n:n = parent[n]
+	return n
 
 static func model_node(data: Dictionary, source_id: String, node_name: String, with: Array = []) -> Dictionary:
 	var nodes := source_nodes(data,source_id)
@@ -179,7 +208,7 @@ static func model_node(data: Dictionary, source_id: String, node_name: String, w
 	# A part's loose ends (line_couplings.gd): "<node>.body" without them, "<node>.<end>" each alone.
 	var part := node_name.get_basename();var cuts: Dictionary = data.get("sources",{}).get(source_id,{}).get("cuts",{}).get(part,{})
 	if not cuts.is_empty() and (node_name.get_extension()=="body" or cuts.has(node_name.get_extension())):
-		_wholes[key] = _cut(model_node(data,source_id,part),cuts,node_name.get_extension());return _wholes[key]
+		_wholes[key] = _cut(source_id+"|"+part,model_node(data,source_id,part),cuts,node_name.get_extension());return _wholes[key]
 	var pieces: Array = []
 	if nodes.has(node_name):
 		pieces.append(nodes[node_name])

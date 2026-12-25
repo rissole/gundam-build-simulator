@@ -154,7 +154,8 @@ func drag(_action: String, motion: Vector2, _reset: bool = false) -> void:
 ## The grip ring, circling the nut as the hand turns it.
 func _show_hand(id: String) -> void:
 	if game.get("hud")==null or not game.hud.has_method("show_grip"):return
-	var at: Vector3=nodes[id].end.global_transform*nodes[id].end.mesh.get_aabb().get_center()
+	var spec: Dictionary=specs[id]
+	var at: Vector3=nodes[id].root.global_transform*(nodes[id].into*AssemblyRuntime.vec(spec.middle)+AssemblyRuntime.vec(spec.axis)*float(spec.back)*(1.0-drawn[id]))
 	var off: bool=held!=id or spent or game.camera.is_position_behind(at)
 	game.hud.show_grip(Vector2(-1,-1) if off else game.camera.unproject_position(at)+Vector2.UP.rotated(hand)*RING_PX)
 

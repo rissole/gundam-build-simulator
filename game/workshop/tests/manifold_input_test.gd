@@ -68,6 +68,11 @@ func worked(id: String, on: bool = true, finish: bool = true) -> bool:
 	var seen: Array=within.filter(func(feet):return shows(feet,at));var stands: Array=seen.filter(func(feet):return game.targeting.can_see(at,legs,false,.065,feet+Vector3.UP*STAND))
 	print("COUPLING_SIGHT %s %s %d of %d places, %d by the game's aim"%[id,"to join" if on else "to take off",seen.size(),within.size(),stands.size()])
 	expect(stands.size()>=10,"%s shows from this floor: %d of %d places in reach, standing"%[id,stands.size(),within.size()])
+	# Not on the very edge of the view: a step on, as anyone would take.
+	var places:={}
+	for feet in stands:places[Vector2i(roundi((feet.x-at.x)*10),roundi((feet.z-at.z)*10))]=true
+	var clear: Array=stands.filter(func(feet):return [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN].filter(func(step):return places.has(Vector2i(roundi((feet.x-at.x)*10),roundi((feet.z-at.z)*10))+step)).size()>=3)
+	if not clear.is_empty():stands=clear
 	stands.sort_custom(func(a,b):return a.distance_to(here)<b.distance_to(here))
 	var verb: String=lines.VERBS[spec.kind][0 if on or lines.drawn[id]<1 else 1]
 	for feet in stands.slice(0,5):

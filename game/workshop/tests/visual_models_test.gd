@@ -410,6 +410,33 @@ func mirrored_models(data: Dictionary) -> void:
 	bad.instances = {"LG-130__001":{"source":"knee-left","node":"LG-130__001","frame":"source","mirror":true}}
 	expect(Models.errors(bad).has("Mirrored model needs an R- source: LG-130__001"),"validation refuses a mirrored entry on a left-hand source")
 	for item in [left,right,pin]:item.free()
+	loose_ends(data)
+
+## The ends the player joins by hand (line_couplings.gd): each comes out of its model as whole closed
+## shells, every triangle drawn once, and pulled back it is still round its own pipe, hose or cable.
+func loose_ends(data: Dictionary) -> void:
+	var ends: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json")).couplings
+	var left_over := {};var started := Time.get_ticks_usec()
+	for id in ends:
+		var spec: Dictionary = ends[id];var end: Dictionary = Models.model_node(data,spec.model,spec.node);var body: Dictionary = Models.model_node(data,spec.model,spec.part+".body")
+		if not left_over.has(spec.part):left_over[spec.part] = Models.model_node(data,spec.model,spec.part).mesh.get_faces().size()-body.mesh.get_faces().size()
+		var faces: PackedVector3Array = end.mesh.get_faces();left_over[spec.part] -= faces.size()
+		var edges := {}
+		for n in range(0,faces.size(),3):
+			for k in 3:
+				var a := faces[n+k].snapped(Vector3.ONE*.00005);var b := faces[n+(k+1)%3].snapped(Vector3.ONE*.00005)
+				if a!=b:edges[[minf(a.x,b.x),maxf(a.x,b.x),a+b]] = int(edges.get([minf(a.x,b.x),maxf(a.x,b.x),a+b],0))+1
+		expect(faces.size()>=90 and edges.values().all(func(n):return n%2==0),"%s comes out whole and closed: %d triangles, %d open edges"%[id,faces.size()/3,edges.values().filter(func(n):return n%2==1).size()])
+		var axis := Vector3(spec.axis[0],spec.axis[1],spec.axis[2]);var box: AABB = end.transform*end.mesh.get_aabb()
+		var tree: TriangleMesh = body.mesh.generate_triangle_mesh();var into: Transform3D = body.transform.affine_inverse()
+		var across := axis.cross(Vector3.UP if absf(axis.y)<.5 else Vector3.RIGHT)
+		for back in [0.0,float(spec.back)]:
+			var held := range(-4,5).any(func(n):
+				var at: Vector3 = box.get_center()+axis*(back+box.size.dot(axis.abs())*n/9.0)
+				return [across,axis.cross(across)].any(func(way):return not tree.intersect_segment(into*(at+way*.012),into*(at-way*.012)).is_empty()))
+			expect(held,"%s has its own pipe or cable through it, %d mm back"%[id,roundi(back*1000)])
+	expect(left_over.values().all(func(n):return n==0),"every triangle of a run is in its body or one of its ends: "+str(left_over))
+	print("LOOSE_ENDS %d ends in %.0f ms"%[ends.size(),(Time.get_ticks_usec()-started)/1000.0])
 
 func finish() -> void:
 	print("VISUAL_MODELS ","PASS " if checks.all(func(c):return c.passed) else "FAIL ",checks.size()," checks")
