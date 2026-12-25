@@ -237,6 +237,12 @@ base += M.cylinder(6,14.8,14.8,40).translate((0,345,-394.5))
 for sign in [-1,1]:
     x = sign*50
     base -= drill(6,289,315,x,-300)
+    # A flat round seat for the washer at its underside, 26 across, edge broken 0.5: a boss
+    # on the curved base, spot faced where the base stands a hair higher.
+    seat = -372.88
+    base -= M.cylinder(5,13,13,48).translate((x,356,seat))
+    base += M.cylinder(seat+380-.5,13,13,48).translate((x,356,-380))
+    base += M.cylinder(.5,13,12.5,48).translate((x,356,seat-.5))
     base -= M.cylinder(32,6.5,6.5,32).translate((x,356,-400))
     # Fit the web to the curved top of the casting.
     web = []
