@@ -128,7 +128,7 @@ def add(n, shape, angles=(0,), offsets=None, pivot=None):
         o['armor'] = o['provisional'] = False
         if i==1:
             bpy.context.view_layer.objects.active = o
-            skin(o)
+            skin(o, fine=True)
             mesh = o.data
         objects[n].append(o)
     assert len(objects[n])==int(row['qty'])

@@ -190,7 +190,7 @@ def build():
         for i,(r,a,y) in enumerate(positions or [(0,0,mid)],1):
             if i==1:
                 o=obj
-                skin(o)
+                skin(o, fine=True)
             else:
                 o=D.objects.new('copy',mesh)
                 collection.objects.link(o)

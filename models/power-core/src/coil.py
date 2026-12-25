@@ -128,7 +128,7 @@ def piece(num,mat,solid,key=None,idx=1,turn=0,move=(0,0,0),rot=0,center=None,bev
     o['merge_group']=group+(' '+motion if motion else '')
     o['motion_group']=motion
     if first:
-        skin(o)
+        skin(o, fine=True)
     instances[name]=o
     sizes[name]=(num,idx,turn)
     return o

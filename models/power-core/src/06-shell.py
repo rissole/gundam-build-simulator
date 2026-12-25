@@ -332,7 +332,7 @@ def build(solids,poses):
                                finish=row['finish'],merge_group=group,armor=False,provisional=False).items():
             ob[prop]=value
         if counts[k]==1:
-            skin(ob)
+            skin(ob, fine=True)
         objects.append(ob)
     bpy.context.view_layer.update()
     return objects,meshes

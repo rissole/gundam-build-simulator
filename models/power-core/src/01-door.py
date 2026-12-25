@@ -347,7 +347,7 @@ def build():
         for j,(R,T) in enumerate(poses,1):
             obj = instance(mesh,k,j,R,T,centre)
             if j==1:
-                skin(obj)
+                skin(obj, fine=True)
                 xyz = np.array([v.co[:] for v in mesh.vertices])*1000+centre
                 tri = np.array([p.vertices[:] for p in mesh.polygons],np.uint64)
                 actual = M(mf.Mesh64(xyz,tri))

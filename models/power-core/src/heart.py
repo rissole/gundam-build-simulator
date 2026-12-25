@@ -134,7 +134,7 @@ def put(o,num,material,ys=None,angles=(0,),flip=(),offset=0):
     for i,(y,a) in enumerate(zip(ys,angles),1):
         if i==1:
             o.name=pid+'__001'
-            skin(o)
+            skin(o, fine=True)
         else:
             o=D.objects.new(f'{pid}__{i:03}',m)
             col.objects.link(o)

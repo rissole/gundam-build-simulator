@@ -136,7 +136,7 @@ def finish(num,o,mid=(0,0,0)):
     for v in m.vertices:
         v.co = (v.co-Vector(mid))*.001
     m.update()
-    skin(o)
+    skin(o, fine=True)
     m = o.data
     m.calc_loop_triangles()
     bm = bmesh.new()

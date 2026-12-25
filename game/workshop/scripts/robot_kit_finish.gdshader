@@ -5,6 +5,8 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // "Finish contract for Godot 4"). COLOR holds the kit's linear masks:
 // R edge-wear susceptibility, G cavity darkness, B grime. UV is the kit's
 // detail projection into the shared surface texture (pits, dust, grain).
+// A lowers the relief of small parts, whose grain is finer, and is 1 on all
+// others (models/kit/src/skin.py).
 uniform vec4 base : source_color = vec4(0.82, 0.78, 0.74, 1.0);
 uniform float metal = 0.1;
 uniform float rough = 0.45;
@@ -36,7 +38,7 @@ void fragment() {
 	EMISSION = base.rgb * glow;
 	// Small grain relief from screen derivatives of the filtered height
 	// (Blender: Bump distance 1.1 mm, strength .22; .025 on chrome).
-	float height = grain * 0.0011;
+	float height = grain * 0.0011 * COLOR.a;
 	vec3 dpdx = dFdx(VERTEX);
 	vec3 dpdy = dFdy(VERTEX);
 	vec3 r1 = cross(dpdy, NORMAL);

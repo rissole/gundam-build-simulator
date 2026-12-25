@@ -125,7 +125,7 @@ def finish(num,o,k,centre=None,group=None):
     bpy.context.view_layer.objects.active = o
     o.select_set(True)
     bpy.context.view_layer.update()
-    skin(o)
+    skin(o, fine=True)
     o.select_set(False)
     def copy(offset,orient=identity,mg=None):
         ob = o.copy()
@@ -264,7 +264,7 @@ def round_wire(mesh,axis):
         wear = .08 if abs(p.normal.dot(axis))>.9999 else 1
         for i in p.loop_indices:
             x,y = mesh.vertices[mesh.loops[i].vertex_index].co[:2]
-            colour[i].color = (wear,0,.12+.21*wear+.09*sin(x*34+y*57),1)
+            colour[i].color = (wear,0,.12+.21*wear+.09*sin(x*34+y*57),colour[i].color[3])
 
 def spring():
     # Six helical turns, closed and ground on the two bearing faces.
