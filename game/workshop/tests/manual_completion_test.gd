@@ -244,7 +244,11 @@ func run() -> void:
 	pack.angle=0.0;pack.latches.fill(false);pack.covers.fill(false);pack.locks.fill(true)
 	expect(evaluate("chest",7).current == -1,"connected services preserve strut work when closing reacquires the crane")
 	pack.locks.fill(false)
-	expect(evaluate("chest",7).current != -1,"service connections alone cannot hide unlocked open struts")
+	expect(evaluate("chest",7).current == -1 and evaluate("chest",9).current == 1,"the struts unlocked to close it, the connected services keep the strut page done and the closing page open")
+	var service: String=game.model.assemblies.chest.slots["backpack/service_2"]
+	game.model.assemblies.chest.slots["backpack/service_2"]=""
+	expect(evaluate("chest",7).current != -1,"with a service still to connect, unlocked struts reopen their page")
+	game.model.assemblies.chest.slots["backpack/service_2"]=service
 	pack.angle=1.0;pack.latches.fill(true);crane.endpoints.a.state="stowed";crane.endpoints.b.state="stowed"
 	crane.station="receiver";crane.raised=true;front.set_front("upper",1.0)
 	crane.task="backpack";pack.covers.fill(false)
