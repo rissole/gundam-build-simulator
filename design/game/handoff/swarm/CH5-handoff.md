@@ -9,9 +9,9 @@ Branches `swarm/CH5` (this one) and `swarm/A3` (paused at `d6675628`, clean). De
 - **Weights:** `HEAVY` in `kit.py` says what comes by trolley, hoist or crane; `whole.py fit` weighs every part. Pads and foam panels no longer count as solid metal. The floor hoist is new: not modelled, no place in the hall.
 - **Counts:** a cable shared by two screens counts once; whole.csv must add up to the sub-assemblies.
 
-**Checks, on this commit's data:** `whole.py fit`: 21 sub-assemblies checked, 0 wrong; weights 0 wrong; supports, plugs, screw tips, clips and pins 0 wrong; 0 overlaps nobody planned; "All checks pass." `coreframe.py tests`, the leg engine and `model_runs.py` exit 0. The chest without A3: 4,058 pieces, 978 part numbers, 509 pages, 644 minutes.
+**Checks, on `460becfa`'s data:** `whole.py fit`: 21 sub-assemblies checked, 0 wrong; weights 0 wrong; supports, plugs, screw tips, clips and pins 0 wrong; 0 overlaps nobody planned; "All checks pass." `coreframe.py tests`, the leg engine and `model_runs.py` exit 0. The chest without A3: 4,058 pieces, 978 part numbers, 510 pages, 649 minutes.
 
-**On GitHub:** run 51789256424 on `d17a0ea3` is green: review and all five routine parts; diagnostics skipped. The commit after it only adds this line and isn't pushed.
+**On GitHub:** run 51789256424 on `d17a0ea3`, before the recheck's fixes, is green. The run for the fixes is the newest one on `swarm/CH5`; its result isn't noted here.
 
 **After the review and its recheck** (both "merge after fixes"; the recheck's fixes haven't been reviewed yet):
 
