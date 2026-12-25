@@ -249,7 +249,22 @@ approved look, lighting and fidelity wise." To be settled before new parts and r
 - [ ] **User, playing "Left-foot frame" STEP 3 OF 18, "Outer forefoot rail":** "set fa-104-a in the toe jaws, doesnt even have a yellow glow... this is
   embarrassing. is the reviewer not checking added steps get glows and have clear direction? upgrade the agent blueprint and fire all the reviewers".
   Cause: the page is a machine step with no control, so neither the shelf nor the jaws lit; STEP 16, "Ring on the prop", has the same fault. The
-  page dates from 2026-12-20. Being fixed on `swarm/F10`, with a check of every page. Reviewers now have to prove each step's glow or give no verdict.
+  page dates from 2026-12-20. Fixed. Reviewers now have to prove each step's glow or give no verdict.
+
+**Since 2026-12-26 GitHub walks every manual page of every stage** (`CUE_WALKS` in `tools/test_inventory.py`) and fails when the next part, place or
+control isn't lit and reachable. A test's pass, not a player's: the open item above stays until the user has played it. Faults it found, now fixed:
+
+- A walkway lever lit before the parts at the foot of the stair had been fetched.
+- The ankle roll adapter could go nowhere, and the hip manifold's place was hidden from everywhere.
+- With the workbenches full, a coil was sent to a stand in the locked orientation room, or to a bench that refused its strip. Now the build in the way
+  glows, then its place on the rack.
+- Backpack hinge keepers and shoulder drive 1's lower keepers were out of sight from every floor and rope.
+- A machine stopped by the crane lights the crane console.
+
+Text (old → new):
+- "Connection is obstructed" and "View obstructed" → "Go lower to see past the …", "Go higher…", "Try another rope: the … is in the way." or "Step to
+  one side: the … is in the way."
+- "The leg rail hits the crane. Send it back." → "Move the crane clear."
 
 ## The parts trolley — 2026-12-25
 
