@@ -3,9 +3,10 @@
 A sub-assembly is one file beside this one that makes a `SUB = kit.Sub(...)` and ends with `kit.main(SUB)`:
     python3 design/torso/chest/parts/NAME.py           checks it and writes NAME.csv
     python3 design/torso/chest/parts/NAME.py draw      also draws NAME-apart.jpg and NAME-together.jpg
+    python3 design/torso/chest/parts/NAME.py pick CH-955 CH-958     quick: only what touches these pieces; writes nothing
 Robot axes, metres: X right, Y forward, Z up. Pure Python; Pillow only for drawings.
 """
-import csv, heapq, itertools, math, os, re, sys
+import copy, csv, heapq, itertools, math, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOL = .0015                                   # overlap up to this counts as touching
 FIST = .125                                   # largest side of anything ready-made
@@ -41,7 +42,7 @@ def rod(o, d, n, r, r0=0, r2=None, m=20):
     if r0:
         x, y = ring(0, r0), ring(n, r0); fs += [("soft", [u[i], u[(i+1) % m], v[(i+1) % m], v[i]]) for u, v in ((a, x), (b, y), (x, y)) for i in range(m)]
     else: fs += [a, b]
-    out = _hull(a+b, depth, fs); out.rod = (tuple(o), d, n, r); return out
+    out = _hull(a+b, depth, fs); out.rod = (tuple(o), d, n, r); out.bore, out.far = r0, r2; return out
 def ball(c, r, r0=0, half=None, n=12):
     """Ball or shell; half=(nx,ny,nz) keeps only the half on that side of the centre."""
     h = _unit(half) if half else None
@@ -82,18 +83,39 @@ class Placed:
 
 class Piece:
     """pn: part number. page: the page it goes on. add/cut: its solids and its holes, in place. at: places as offsets; mirror 'x' also puts one at -X ('y' at -Y).
+    hands=True: mirrored copies are another shape, so they get a number of their own: CH-110 becomes CH-110-R (as drawn) and CH-110-L. First try to make the piece its own mirror image. `fits`, `moves` and the drawings may go on saying CH-110 for both.
     way: offsets it passes on its way in, ending where it sits, e.g. [(0,0,.2)]. joint: how it is held for good; holds: what holds it until then; job: what it does.
     carry: pocket, hand, two-hand or crane. mat: a colour of COL. made: its material in words. ready: why it comes ready-made, for a sealed thing the size of a fist."""
-    def __init__(s, pn, name, page, add, job, joint, holds, way=(), cut=(), at=((0, 0, 0),), mirror="", carry="hand", tool="hand", mat="frame", made="steel", ready="", apart=None, label=True):
-        s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, carry, tool, mat, made, ready, label
-        m = re.fullmatch(r"(H|W|N|D|R|P)-(\d\d)(\d{3})?", short(pn))     # shared hardware has one name everywhere; a cone-nosed drift pin isn't a dowel
-        if m and not name.startswith("Drift"): d, n = int(m[2]), int(m[3] or 0); s.name = {"H": f"M{d} × {n} screw", "W": f"M{d} washer", "N": f"M{d} nut", "D": f"Ø{d} × {n} pin", "R": f"Spring ring Ø{d}", "P": f"Ø{d} × {n} split pin"}[m[1]]
+    def __init__(s, pn, name, page, add, job, joint, holds, way=(), cut=(), at=((0, 0, 0),), mirror="", carry="hand", tool="hand", mat="frame", made="steel", ready="", apart=None, label=True, hands=False):
+        s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, carry, tool, mat, made, ready, label; s.hands, s.was = hands, pn
+        m = re.fullmatch(r"(H|L|W|N|D|R|P)-(\d\d)(\d{3})?", short(pn))     # shared hardware has one name everywhere; a cone-nosed drift pin isn't a dowel
+        if m and not name.startswith("Drift"): d, n = int(m[2]), int(m[3] or 0); s.name = {"H": f"M{d} × {n} screw", "L": f"M{d} × {n} low screw", "W": f"M{d} washer", "N": f"M{d} nut", "D": f"Ø{d} × {n} pin", "R": f"Spring ring Ø{d}", "P": f"Ø{d} × {n} split pin"}[m[1]]
         if not s.ready and pn.startswith("CH-") and re.search(r"(cable|lead|wire|loom)s?$", name, re.I) and max(max(a.hi[i] for a in s.add)-min(a.lo[i] for a in s.add) for i in range(3)) > FIST: s.ready = "Lead: a cable with its plugs on, coiled to the size of a fist"
         s.way = [tuple(w) for w in way]+[(0, 0, 0)]; s.apart = tuple(apart) if apart else s.way[0]
         flips = [(1, 1, 1)]
         for a in mirror: flips += [tuple(-f if i == "xy".index(a) else f for i, f in enumerate(q)) for q in flips]
         s.placed = [Placed(s, tuple(o[i]*f[i] for i in range(3)), f) for o in at for f in flips]
         s.size = sorted((max(a.hi[i] for a in s.add)-min(a.lo[i] for a in s.add) for i in range(3)), reverse=True)
+def _hands(p):
+    """A piece and its mirror image as two pieces with their own numbers."""
+    a, *at = p.pn.split("@"); mid = min(x.lo[0] for x in p.add)+max(x.hi[0] for x in p.add); out = []
+    for side, turn in (("R", 1), ("L", -1)):
+        q = copy.copy(p); q.pn = "@".join([f"{a}-{side}", *at]); q.placed = [Placed(q, z.off, z.flip) for z in p.placed if z.flip[0]*z.flip[1]*z.flip[2]*(1 if mid >= 0 else -1) == turn]
+        if out: q.label = False
+        if q.placed: out.append(q)
+    return out
+# Shared hardware, mm: one number is one shape everywhere. Screws: a head 1.5 thread wide and one thread high; a low head is 1.6 wide and 0.7 high. Others: (outer radius, bore radius, thickness).
+WASHER = {6: (6, 3.2, 1.6), 8: (8, 4.2, 1.6), 10: (10, 5.2, 2), 12: (12, 6.2, 2.5), 16: (15, 8.3, 3), 20: (18.5, 10.3, 3), 24: (22, 12.3, 4), 36: (33, 18.1, 6)}
+NUT = {6: (5.8, 3.1, 5), 8: (7.5, 4.1, 6.5), 10: (9.5, 5.1, 8), 12: (11, 6.1, 10), 16: (13.5, 8.3, 13), 20: (17, 10.3, 16), 24: (20.5, 12.2, 19), 36: (31, 18.1, 29)}
+RING = {10: (8.5, 4.5, 1), 12: (9.5, 5.7, 1.3), 20: (13, 9.3, 1.4)}
+def standard(p):
+    """What is wrong with a shared screw, washer, nut, pin or ring as drawn, or nothing."""
+    m = re.fullmatch(r"(H|L|W|N|D|R)-(\d\d)(\d{3})?", short(p.pn))
+    if not m or not all(hasattr(a, "rod") for a in p.add): return "is drawn as something else than rods" if m else ""
+    d, n = int(m[2]), int(m[3] or 0); got = sorted((round(a.rod[3]*1000, 2), round(a.bore*1000, 2), round(a.rod[2]*1000, 2)) for a in p.add)
+    t = {"W": WASHER, "N": NUT, "R": RING}.get(m[1]); want = {"H": [(d/2, 0, n), (.75*d, 0, d)], "L": [(d/2, 0, n), (.8*d, 0, .7*d)], "D": [(d/2, 0, n)]}.get(m[1]) or [t.get(d)]
+    if want == [None]: return "" if len({z for z in got}) == 1 else "is no plain ring"
+    return "" if len(got) == len(want) and all(abs(x-y) < .06 for a, b in zip(got, sorted(want)) for x, y in zip(a, b)) else f"is drawn {got}, the shared one is {sorted(want)} (radius, bore, length in mm)"
 class Page:
     """control: what the player's hands do (bolts, press, screw in, slide, hang, crane, turn, snap, mallet, wind, plug ...). where: bench, lift up, lift down, floor.
     waits: page ids that must be finished first (default: the page before). tell: the refusal that names this page. kind: build, test, carry, move. extra: seconds beyond handling the pieces."""
@@ -101,7 +123,12 @@ class Page:
 class Sub:
     """fits: pairs of part numbers meant to overlap, with why (a press fit, a squeezed seal). fixed: neighbours as Shapes. mount: the way the finished thing goes in, checked against fixed.
     moves: (name, part numbers that move, function of 0..1 giving an offset) checked against everything else in the sub-assembly, unless its fourth item names part numbers to leave out."""
-    def __init__(s, name, title, numbers, room, pages, pieces, fits=(), fixed=(), mount=(), moves=(), view=(35, 20), units=1): s.name, s.title, s.numbers, s.room, s.pages, s.pieces, s.fits, s.fixed, s.mount, s.moves, s.view, s.units = name, title, numbers, room, pages, pieces, fits, fixed, mount, moves, view, units
+    def __init__(s, name, title, numbers, room, pages, pieces, fits=(), fixed=(), mount=(), moves=(), view=(35, 20), units=1):
+        s.name, s.title, s.numbers, s.room, s.pages, s.fixed, s.mount, s.view, s.units = name, title, numbers, room, pages, fixed, mount, view, units
+        s.pieces = [q for p in pieces for q in (_hands(p) if p.hands else [p])]; two = {}
+        for q in s.pieces: two.setdefault(q.was, []).append(q.pn)
+        s.fits = [(a, b, *f[2:]) for f in fits for a in two.get(f[0], [f[0]]) for b in two.get(f[1], [f[1]])]
+        s.moves = [(m[0], {a for k in m[1] for a in two.get(k, [k])}, m[2], *({a for k in x for a in two.get(k, [k])} for x in m[3:])) for m in moves]
     def waits(s, i): p = s.pages[i]; return list(p.waits) if p.waits is not None else ([s.pages[i-1].id] if i else [])
     def on(s, page): return [p for p in s.pieces if p.page == page.id]
 
@@ -141,14 +168,17 @@ def ways(pieces, table):
 def laid(piece): return bool(getattr(piece, "turned", "")) or piece.ready.startswith("Lead") or piece.name.endswith(" length") or short(piece.pn).startswith("CH-199-")      # soft cables and their ends, made up in the hand: checked at rest only
 def seconds(piece): return {"pocket": 5, "hand": 9, "two-hand": 16, "crane": 55}[piece.carry]*len(piece.placed)
 def minutes(sub): return (sum(map(seconds, sub.pieces))+sum(6+p.extra for p in sub.pages))/60
-def check(sub, quiet=False):
+def check(sub, quiet=False, pick=()):
+    """pick: part numbers; then only what touches one of them is tried, which is quick."""
+    chosen = lambda *k: not pick or any(p in (x, short(x)) for x in k for p in pick)
     bad, say = [], (lambda *a, **k: None) if quiet else print; ids = [p.id for p in sub.pages]; fits = {frozenset(f[:2]) for f in sub.fits}
     lo, hi = sub.numbers; seen = {}
     for p in sub.pieces:
         if p.pn in seen: bad.append(f"{p.pn} is listed twice; use `at` for more of the same, or another number")
         seen[p.pn] = p; m = re.fullmatch(r"CH-(\d{3})(-[A-Z0-9]+)?(@.+)?", p.pn)
         if m and not lo <= int(m[1]) <= hi: bad.append(f"{p.pn} is outside CH-{lo}..{hi}")
-        if not m and not re.fullmatch(r"(H|W|N|D|R|OR|P|G)-\d+(@.+)?", p.pn): bad.append(f"{p.pn} isn't a part number")
+        if not m and not re.fullmatch(r"(H|L|W|N|D|R|OR|P|G)-\d+(@.+)?", p.pn): bad.append(f"{p.pn} isn't a part number")
+        if standard(p): bad.append(f"{p.pn} {p.name} {standard(p)}")
         if p.page not in ids: bad.append(f"{p.pn} is on no page")
         if p.ready and p.size[0] > FIST and not p.ready.startswith("Lead"): bad.append(f"{p.pn} {p.name} is ready-made but {p.size[0]:.2f} m long")
         if p.carry in ("two-hand", "crane") and p.size[0] > .3 and re.search(r"\b(hands?|hold)\b", p.holds) and "thread" not in p.holds: bad.append(f"{p.pn} {p.name} is held by hand while it is fixed, {p.size[0]:.2f} m long")
@@ -170,7 +200,7 @@ def check(sub, quiet=False):
             if len(way) == 1 and near and not laid(q.piece): bad.append(f"{q.key} {q.piece.name} has no way in, but goes against {near[0].key}")
             for o in [*_steps(way), (0, 0, 0)]:
                 for b in (there if any(o) else down)+(walls if page.where != "bench" else []):
-                    if frozenset((q.key, b.key)) in fits or (q.key, b.key) in clash: continue
+                    if frozenset((q.key, b.key)) in fits or (q.key, b.key) in clash or not chosen(q.key, b.key): continue
                     v = meet(q, b, o, 250 if any(o) else 700)
                     if v: clash.add((q.key, b.key)); bad.append(f"{q.key} {q.piece.name} {'on its way in' if any(o) else 'in place'} cuts {v*1000:.0f} mm or more into {b.key}{' '+b.piece.name if hasattr(b, 'piece') else ''} at {[round(x, 3) for x in o]}")
             down.append(q)
@@ -178,7 +208,7 @@ def check(sub, quiet=False):
         for o in [*_steps([*map(tuple, sub.mount), (0, 0, 0)]), (0, 0, 0)]:
             for q in every:
                 for b in walls:
-                    if (q.key, b.key) in clash or frozenset((q.key, b.key)) in fits: continue
+                    if (q.key, b.key) in clash or frozenset((q.key, b.key)) in fits or not chosen(q.key): continue
                     v = meet(q, b, o, 250)
                     if v: clash.add((q.key, b.key)); bad.append(f"{q.key} {q.piece.name} meets {b.key} by {v*1000:.0f} mm or more, {[round(x, 3) for x in o]} from its place")
     for mv in sub.moves:
@@ -186,7 +216,7 @@ def check(sub, quiet=False):
         for i in range(21):
             for q in mine:
                 for b in rest:
-                    if frozenset((q.key, b.key)) in fits or (q.key, b.key) in hit: continue
+                    if frozenset((q.key, b.key)) in fits or (q.key, b.key) in hit or not chosen(q.key, b.key): continue
                     if meet(q, b, tuple(v*k for v, k in zip(f(i/20), q.flip)), 300): hit.add((q.key, b.key)); bad.append(f"{name}: {q.key} runs into {b.key} at {i*5}%")
     c = counts(sub); say(f"{sub.title}: {c['pieces']} pieces, {c['numbers']} part numbers, {c['pages']} pages, {c['minutes']:.0f} minutes; ready-made: "+(", ".join(p.name for p in sub.pieces if p.ready) or "nothing"))
     say(*(f"  FAIL {b}" for b in bad), sep="\n") if bad else say("  All checks pass."); return bad
@@ -205,7 +235,7 @@ def draw(sub, path, apart=1.0, only=None, view=None, size=(1536, 1150), title=No
     sys.path[:0] = [os.path.join(HERE, "..", "..", "images"), os.path.join(HERE, "..")]
     import ch01_guides as G, chest_pictures as C
     from PIL import Image
-    ps = [p for p in sub.pieces if only is None or p.pn in only]; put = [(q, tuple(p.apart[i]*q.flip[i]*apart for i in range(3))) for p in ps for q in p.placed]
+    ps = [p for p in sub.pieces if only is None or p.pn in only or p.was in only]; put = [(q, tuple(p.apart[i]*q.flip[i]*apart for i in range(3))) for p in ps for q in p.placed]
     lo = [min(q.lo[i]+o[i] for q, o in put) for i in range(3)]; hi = [max(q.hi[i]+o[i] for q, o in put) for i in range(3)]; mid = [(a+b)/2 for a, b in zip(lo, hi)]; k = 5/max(h-l for l, h in zip(lo, hi))
     w, h = size; az, el = view or sub.view; probe = G.View(az, el, 1, (0, 0), (0, 0, 0)); fs = [f for q, o in put for f in q.faces(o, k, mid)]+[([tuple((v[i]-mid[i])*k for i in range(3)) for v in f[0]], *f[1:]) for f in extra]
     P = [probe(v) for f in fs for v in f[0]]; xs, ys = [p[0]/G.SS for p in P], [p[1]/G.SS for p in P]; s = min(w*fit/(max(xs)-min(xs)), (h-110)*.94/(max(ys)-min(ys)))
@@ -213,7 +243,7 @@ def draw(sub, path, apart=1.0, only=None, view=None, size=(1536, 1150), title=No
     if names:
         spots, done = [], set()
         for p in ps:
-            if short(p.pn) in done or not p.label or (names is not True and p.pn not in names): continue
+            if short(p.pn) in done or not p.label or (names is not True and p.pn not in names and p.was not in names): continue
             done.add(short(p.pn)); q, o = min(((q, o) for q, o in put if q.piece is p), key=lambda t: -v([(a+b)/2*1-m for a, b, m in zip(t[0].lo, t[0].hi, mid)])[2])
             n = sum(len(z.placed) for z in ps if short(z.pn) == short(p.pn)); at = v([((a+b)/2+d-m)*k for a, b, d, m in zip(q.lo, q.hi, o, mid)]); spots.append((at, p.name+(f" ×{n}" if n > 1 else "")))
         spots.sort(key=lambda t: t[0][0]); half = len(spots)//2
@@ -236,6 +266,7 @@ def _turn():
         time.sleep(.5)
 def main(sub, more=()):
     """more: what else the sub-assembly's own file found wrong."""
+    if "pick" in sys.argv: sys.exit(bool(check(sub, pick=sys.argv[sys.argv.index("pick")+1:])))
     turn = _turn(); bad = [*check(sub), *more]; table(sub)
     if "draw" in sys.argv: draw(sub, os.path.join(HERE, sub.name+"-apart.jpg")); draw(sub, os.path.join(HERE, sub.name+"-together.jpg"), 0, names=False, size=(1100, 900))
     sys.exit(bool(bad))
