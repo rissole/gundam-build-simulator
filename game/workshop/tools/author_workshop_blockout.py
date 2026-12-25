@@ -2297,6 +2297,11 @@ def delivery_inputs(layout, data):
     # refused at the wall and nothing else fetches the arm (F10, 2026-12-26).
     layout["crane"]["ride"]["routes"]["right_arm_store"].update(side=[-1,0,0],offset=3.35,
         lamp_offsets=[[-1.02,-.15,2.5],[-1.02,-.15,4.12]])
+    # East of the arm rig its deck came down through the parked left walkway's
+    # guard rail and floor (F10, 2026-12-26). Nearer the rig, the controls hide a
+    # lifting point (crane_controls_test), so the deck hangs west, as the arms' does.
+    layout["crane"]["ride"]["routes"]["cassette"].update(side=[-1,0,0],
+        lamp_offsets=[[-1.21,.1,2.87],[-1.21,.1,4.46]])
     from author_pauldrons import routes
     layout["workshop"]=data
     routes(layout)
