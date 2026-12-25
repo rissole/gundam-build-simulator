@@ -37,7 +37,7 @@ func route_ends(key: String) -> Dictionary:
 	var pickup: Transform3D=crane._station_beam("source",false)
 	var ends: Dictionary={"pickup":ride._platform_sweep(_raised(pickup),pickup)}
 	ride.phase="approach"
-	var landing: Transform3D=crane._load_beam(crane.route[crane.route.size()-3])
+	var landing: Transform3D=crane._load_beam(ride.landing())
 	ends["landing"]=ride._platform_sweep(_raised(landing),landing)
 	var seat: Transform3D=crane._station_beam("receiver",false)
 	ends["seat"]=ride._platform_sweep(_raised(seat),seat)
@@ -140,11 +140,76 @@ func ways_clear(keys: Array, world: String, known: Array = []) -> void:
 	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
 	expect(blocked.is_empty(),"in the "+world+" world, held C lands ridden loads clear of everything: "+"; ".join(blocked))
 
+## Every ridden trip's ghost hangs in the landing zone over its receiver, from the
+## lift on, whatever its route's number of points; the arms' alone hangs in front of
+## the shoulder their guide takes them into. The arm rig's hung over its own
+## pickup, 18 m away (2026-12-26). Run with the crane parked.
+const FROM_THE_FRONT := ["left_arm","right_arm"]
+func ghosts_over_receivers() -> void:
+	var keep: String=crane.task;var station: String=crane.station
+	var off: Array[String]=[]
+	for key in crane.tasks.keys().filter(func(key):return ride.ridden(key)):
+		crane._select_route(key);crane.station="source";ride._configure_route()
+		var at: Vector3=ride.landing().origin;var seat: Vector3=crane.route.back().origin
+		var flat: float=Vector2(at.x-seat.x,at.z-seat.z).length()
+		if key in FROM_THE_FRONT:
+			if flat>7.0:off.append(key+" %.1f m in front"%flat)
+		elif flat>ride.OVER_RECEIVER or at.y<seat.y:off.append(key+" %.1f m beside, %.1f m over"%[flat,at.y-seat.y])
+	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
+	expect(off.is_empty(),"every ridden load's ghost hangs over its receiver: "+", ".join(off))
+
+## Held keys take the hook or the load to `goal`, as the platform controls send them.
+func drive_to(goal: Vector3, near: float = .15) -> bool:
+	for i in 2400:
+		var at: Vector3=ride.load_frame.origin if crane._crane_owned() else ride.hook
+		var left: Vector3=goal-at
+		if left.length()<near:break
+		# Let go in time to stop there.
+		var way: Vector3=(left-ride.velocity*.4).limit_length(1.0)
+		ride.drive(way,1.0/60)
+		if not ride.blocked_reason.is_empty():break
+		if i%4==3:keep_aboard();await frames(1)
+	for i in 60:
+		if not ride.velocity.is_zero_approx():ride.drive(Vector3.ZERO,1.0/60)
+	keep_aboard();await frames(2)
+	return ((ride.load_frame.origin if crane._crane_owned() else ride.hook) as Vector3).distance_to(goal)<near*3
+
+## The load's ghost is over the receiver at once, and the lamps, its green and
+## held C act there, flown there by the controls.
+func lands_at_ghost(label: String) -> bool:
+	var goal: Vector3=ride.landing().origin
+	expect(ride.ghost.visible and ride.load_ghost.global_position.distance_to(goal)<.01 and not ride.ghost_ready and ride.lamp_state=="off",label+"the ghost waits over the receiver: "+str(ride.load_ghost.global_position))
+	expect(await drive_to(Vector3(ride.load_frame.origin.x,maxf(goal.y,ride.load_frame.origin.y),ride.load_frame.origin.z)) and await drive_to(goal),label+"the controls fly it to the ghost: "+ride.blocked_reason+" at "+str(ride.load_frame.origin))
+	expect(ride.in_landing_zone() and ride.ghost_ready and ride.lamp_state=="amber",label+"there the ghost goes green and the lamps amber: "+ride.lamp_state)
+	await board()
+	await hold_key(KEY_C,func():return crane._installed() and crane.motion.is_empty(),1500)
+	expect(crane._installed(),label+"held C lands it: "+ride.blocked_reason+" "+crane.blocked_reason)
+	return crane._installed()
+
 func hold_key(code: int, until: Callable, limit: int = 900) -> bool:
 	game.scripted_controls[code]=true
 	await travel(limit,until)
 	game.scripted_controls[code]=false;await frames(2)
 	return until.call()
+
+## What the panel says with `keys` held, each change once, in order.
+func heard(keys: Array, ticks: int) -> Array:
+	var said:=[]
+	for key in keys:game.scripted_controls[key]=true
+	for i in ticks:
+		await frames(1)
+		if said.is_empty() or said.back()!=ride.blocked_reason:said.append(ride.blocked_reason)
+	for key in keys:game.scripted_controls[key]=false
+	await frames(2);return said
+
+## On the floor, held C with a push at `obstacle` tells the floor's reason, then
+## the obstacle's, and stays with that: they took turns (2026-12-26).
+func steady_on_floor(key: int, obstacle: String, floor_told: String, label: String) -> void:
+	var plain: String="The crane hits the %s. Send it back."%obstacle
+	var said: Array=await heard([KEY_C,key],240)
+	var told: Array=said.filter(func(text):return text!="")
+	if told.front()==floor_told:told.pop_front()
+	expect(told in [[plain],[plain,"Raise the crane over the %s."%obstacle]] and said.back()!="",label+"on the floor and pushed at the "+obstacle+", it is told once: "+str(said))
 
 func keep_aboard() -> void:
 	game.player.global_position=ride._deck_world()+Vector3(0,.05,0);game.player.velocity=Vector3.ZERO
@@ -202,7 +267,7 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	await hold_key(KEY_SPACE,func():return ride.phase=="fly",1500)
 	expect(ride.carrying(),label+"held Space lifts the load off its source: "+ride.blocked_reason+" "+crane.blocked_reason)
 	if not ride.carrying():return false
-	var land: Vector3=crane.route[crane.route.size()-3].origin
+	var land: Vector3=ride.landing().origin
 	var at: Vector3=ride.load_frame.origin
 	var high: float=maxf(maxf(land.y,at.y),cross_y)
 	legs=[[Vector3(at.x,high,at.z),"the loaded rise"]]

@@ -304,11 +304,12 @@ STANDS = dict(
     # outside the raised walkway.
     inner_shell=dict(support="inner_shell_stand", place="Inner calf shell stand", position=[-4.0, 2.9, -2.75], on="divider_2",
                      points=dict(shell_near=[.81, 2.6, -.352], shell_far=[.81, 3.7, -.352]),
-                     contacts=[[.9, 2.6, 1.048], [.9, 4.2, 1.048]], approach_out=.6, clearance=.6, side=[1, 0, 0], offset=3.15, clamps="either"),
-    # Its mirror, over the aisle on the other side.
+                     contacts=[[.9, 2.6, 1.048], [.9, 4.2, 1.048]], approach_out=.7, clearance=.6, side=[1, 0, 0], offset=3.15, clamps="either"),
+    # Its mirror, over the aisle on the other side. Both come down .7 out, clear
+    # of the ankle braces' handles.
     outer_shell=dict(support="outer_shell_stand", place="Outer calf shell stand", position=[-8.05, 2.9, -2.75], on="divider_1",
                      points=dict(shell_near=[-.81, 2.6, -.352], shell_far=[-.81, 3.7, -.352]),
-                     contacts=[[-.9, 2.6, 1.048], [-.9, 4.2, 1.048]], approach_out=-.6, clearance=.6, side=[-1, 0, 0], offset=3.15, clamps="open"),
+                     contacts=[[-.9, 2.6, 1.048], [-.9, 4.2, 1.048]], approach_out=-.7, clearance=.6, side=[-1, 0, 0], offset=3.15, clamps="open"),
     outer_cheek=dict(support="outer_thigh_plate_stand", place="Outer thigh plate stand", at=[-7.83, 10.16],
                      points=dict(plate_front=[-1.149, 8.2, 0], plate_rear=[-.993, 8.2, .6]), normal=[-1, 0, 0],
                      posts=[[-.8, .02], [-.8, .45]], out=[[-.5, .9, 0], [-.5, 0, 0]],

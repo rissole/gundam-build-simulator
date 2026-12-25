@@ -104,7 +104,7 @@ func clear_view(key: String) -> void:
 	var deck:=Transform3D(Basis.IDENTITY,ride._deck_local(data))
 	var seen_from := func(beam: Transform3D) -> Transform3D:return (ride._deck_transform(beam,data)*deck).affine_inverse()
 	var pickup: Transform3D=crane._station_beam("source",false)
-	var source: Transform3D=crane.route[0];var seat: Transform3D=crane.route.back();var high: Transform3D=crane.route[crane.route.size()-3]
+	var source: Transform3D=crane.route[0];var seat: Transform3D=crane.route.back();var high: Transform3D=ride.landing()
 	var over: Array=[0.0,""];var edge: Array=[0.0,""]
 	var check := func(worst: Array, share: float, where: String) -> void:
 		if share>worst[0]:worst[0]=share;worst[1]=where

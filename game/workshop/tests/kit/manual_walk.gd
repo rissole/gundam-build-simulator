@@ -360,7 +360,7 @@ func _ride(crane: Node, command: String) -> String:
 		"ride_carry":
 			error=await _held(crane,KEY_SPACE,func():return ride.phase=="fly")
 			if not error.is_empty():return error
-			ride.load_frame.origin=crane.route[crane.route.size()-3].origin
+			ride.load_frame.origin=ride.landing().origin
 			crane._refresh();await _aboard(ride)
 			return ""
 		"ride_land","ride_seat":
