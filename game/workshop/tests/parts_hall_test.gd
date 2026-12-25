@@ -8,6 +8,9 @@ const Mirror = preload("res://scripts/mirrored_sources.gd")
 const WIDTH = 2.85
 const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_torso","legs","leg_drives"],"CH":["limbs_torso"],"BP":["limbs_torso"],"SH":["head"],"PD":["head"],"HD":["head"]}
 
+## What more than one of the foot, the hip and the legs has fetched.
+const SHARED = ["H-12030","H-12040","H-12050","H-24070","H-36140","W-12","W-24","W-36"]
+
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
 	func interactable_assembly(owner: String) -> bool:
@@ -86,7 +89,7 @@ func setup() -> void:
 	game.paused = false
 
 func sections_of(family: String) -> Array:
-	if hall.fasteners.drawers.any(func(d):return d.family==family):return ["fasteners"]
+	if family in SHARED:return ["fasteners"]
 	if family in ["H-24060","H-24120","S-12050"]:return PREFIX.FA
 	if family in ["H-36090","H-24090","S-36140","S-24090"]:return PREFIX.LG
 	return PREFIX.get(family.get_slice("-",0),[])
@@ -219,8 +222,8 @@ func carried_clear() -> void:
 	var high: Array = tops.keys().filter(func(family):return tops[family]>=clear)
 	expect(tops.size()>40 and high.is_empty(),"%d hand parts pass under the signs and the deep aisles' roof at %.2f m; LG-512 to %.2f %s"%[tops.size(),clear,tops["LG-512"],str(high)])
 
-## The hardware bank: what more than one section uses, by the box, in a drawer
-## it fits; and no two sections' cabinets keep the same fastener.
+## The hardware bank keeps exactly what sections share, each in a drawer its whole
+## stock fits, and no other cabinet has it too.
 func hardware_stock() -> void:
 	var sizes := {}
 	var tight := []
@@ -237,6 +240,9 @@ func hardware_stock() -> void:
 		clear.sort()
 		var sides := [piece.x,piece.y,piece.z];sides.sort()
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
+	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
+	kept.sort()
+	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))
 	expect(sizes=={"large":4,"medium":20,"small":48},"The bank has drawers of three sizes: "+str(sizes))
 	expect(tight.is_empty(),"Every shared fastener's whole stock fits its drawer: "+str(tight))
 
@@ -285,6 +291,41 @@ func hardware_aim() -> void:
 					looks += 1
 					if game.target.get("kind","")!=kind or game.targeting.offered_key!="E":missed.append("%s %s at (%.2f, %.2f), %s, %s, %s"%[drawer.size,drawer.family,drawer.x,drawer.y,"crouched" if crouched else "standing","far" if far else "near",str(corner)])
 	expect(looks==72*2*2*3 and missed.is_empty(),"Every drawer of the full bank is taken by looking at its front: %d of %d looks missed %s"%[missed.size(),looks,str(missed.slice(0,4))])
+	# A build standing in front keeps the aim wherever it is looked at, near its
+	# edges too, over the drawers it hides.
+	game.crouched = false
+	game.camera.position.y = 1.63
+	var build: WorkshopPart = game.bodies.roll_drive
+	var size: AABB = SolidHandling.bounds(build)
+	build.global_transform = Transform3D(Basis.IDENTITY,Vector3((bank.x0+bank.x1)/2,1.2,bank.z1+.45)-size.get_center())
+	game.automation.place_player(Vector3((bank.x0+bank.x1)/2,.01,bank.z1+1.6))
+	await frames(2)
+	var stolen := []
+	var hidden := 0
+	for x in range(-4,5):
+		for y in range(-4,5):
+			var point := build.global_transform*(size.get_center()+Vector3(x*size.size.x,y*size.size.y,0)*.12)
+			game.automation.look_at_point(point)
+			var eye: Vector3 = game.camera.global_position
+			var ray := PhysicsRayQueryParameters3D.create(eye,eye+(point-eye).normalized()*3,game.WORLD_MASK,[game.player.get_rid()])
+			if game.get_world_3d().direct_space_state.intersect_ray(ray).get("collider")!=build:continue
+			hidden += 1
+			game._update_target()
+			if game.target.get("build","")!="roll_drive" or game.targeting.offered_key!="E":stolen.append("(%d, %d) %s"%[x,y,str(game.target.get("kind",game.target.get("type","none")))])
+	build.global_position.y -= 5
+	expect(hidden>20 and stolen.is_empty(),"The roll actuator in front of the full bank keeps the aim: %d of %d looks lost %s"%[stolen.size(),hidden,str(stolen.slice(0,6))])
+	# So does a control, out to its edge, with the drawers in plain sight past it.
+	build.global_position.y -= 5
+	await frames(2)
+	var dial: Dictionary = stands.controls().filter(func(c):return c.action=="turn:prep4").front()
+	dial.point = Vector3((bank.x0+bank.x1)/2,1.2,bank.z1+.6)
+	var lost := []
+	for turn in 8:
+		for out in [0.0,.5,.9]:
+			game.automation.look_at_point(dial.point+Vector3(cos(turn*PI/4),sin(turn*PI/4),0)*out*dial.radius)
+			game._update_target()
+			if game.target.get("action","")!="turn:prep4":lost.append("%d, %.1f: %s"%[turn,out,str(game.target.get("kind",game.target.get("type","none")))])
+	expect(lost.is_empty(),"A control in front of the bank keeps the aim out to its edge: "+str(lost))
 
 func panel_racks() -> void:
 	# Each on its column's low deck, at the column's centre.

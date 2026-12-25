@@ -109,8 +109,8 @@ empty bays and no sign.
 - [ ] **Load** "Left-foot ankle and pitch drive" (`./play.command -- --stage=actuator`). **Go to** the bank marked FASTENERS as soon as the stage
   loads, and take W-12 (small drawer), H-12040 (medium) and H-24070 (large), standing and then crouched. **Judge:** is the small drawer as easy to
   hit and to read as the others?
-- [ ] **Load** "Hip frame" (`./play.command -- --stage=hip_frame`). **Go to** the bank, then on to the end wall of aisle 3, as soon as the stage
-  loads. **Judge:** does the bank look like part of the shelving, or do its 64 empty drawers look unfinished?
+- [ ] **Load** "Hip frame" (`./play.command -- --stage=hip_frame`). **Go to** the bank as soon as the stage loads.
+  **Judge:** does it look like part of the shelving, or do its 64 empty drawers look unfinished?
 
 New text: none. The bank keeps the sign "FASTENERS"; its small drawers show the part number without the name.
 
