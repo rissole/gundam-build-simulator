@@ -277,7 +277,10 @@ func fitted_bays() -> void:
 			var batch: MultiMesh = game.storage.get_node(section+"_"+model).multimesh
 			counts[model] = counts.get(model,0)+batch.instance_count
 			expect(batch.instance_count==group[model].size() and batch.mesh.get_surface_count()==1,section+" repeats "+model+" in one surface")
-	expect(counts.bay_shell==53 and counts.upright==44 and counts.end_panel_60==6,"Aisle 2 has three continuous runs of bays with closed ends "+str(counts))
+	expect(counts.bay_shell==53 and counts.upright==44 and counts.end_panel_60==5 and counts.end_panel_120==1,"Aisle 2 has three continuous runs of bays with closed ends "+str(counts))
+	var panel: Mesh = game.storage.get_node("foot_2_end_panel_120").multimesh.mesh
+	var end: AABB = game.storage.fittings.foot_2.end_panel_120.front()*panel.get_aabb()
+	expect(end.get_center().is_equal_approx(Vector3(8.15,1.0675,-1.037)) and is_equal_approx(end.size.x,1.185),"One framed pressing spans the full paired end at the right of aisle 2")
 	expect(counts.front_m==84 and counts.front_m2==8 and counts.front_c==60 and counts.front_d==24,"All four sizes of slate front, including spares")
 	expect(counts.divider_166==2 and counts.bar_80==2 and counts.strip==48,"Tall bays divided and retained, upper shelves lit")
 	var missing := []

@@ -6,10 +6,10 @@ Slice 0 and the teleporter are in. Keep the approved blue hall, lighting, works,
 ## In hand and next
 1. Lettering reviewed and fixed. The lead confirmed signs, cards, drawers and step panel fit the paintings at 614f109f.
    Independent verdict “merge after fixes”. Lead fixes below merged with aisle 2 at 0bd76843. Keep them.
-2. **First next turn** inspect the slice 2 pictures, tests, every-stage result and independent review. Fix findings first.
-   Inspect ends, cards at 1.5 m, strips, hooks, pulls, lamp clearance, glow, outline and stock crossing the aisle mouth.
-3. Rails and decks ready for pictures and independent review. Inspect from floor and deck against gantry.jpg.
-   Check the yellow lip, stencils, underside ribs, grille shimmer, post seats, lift openings and moving guard joints.
+2. Independent review “merge after fixes”. Tests and stage check green on 0bd76843. Drawers match the painting.
+   Fixes below await pictures and review. Inspect the right end, low shelf aims, tall dividers and approaches from both ends.
+3. **First next turn** inspect 2e53027d pictures, tests and independent review. Fix findings before continuing.
+   Check yellow lip, stencils, ribs, grille shimmer, post seats, lift openings and moving joints from floor and deck.
 4. Remaining storage, bank, card holders and waiting rack. Audit large parts and aim. Rebake sheets when stocking changes.
 5. Lift keys, ropes, bench stands and crane. Check controls at 2 m. Leave working core keys until undo stops naming Back.
 6. Gantry feet, braces, bolted joints, hinges and masts. Inspect both levels and posts.
@@ -32,29 +32,29 @@ See author_workshop_blockout.py aisle_furniture and part_storage.gd. The 43 colu
 All 169 families keep neighbours. Same 692 solids and crane data. GLBs from models/workshop/output in assets/rig-kit.
 PC-503 proved first. Invisible 25 mm box supplies both contours. Model carries pull and holder. Card markers place print.
 Compact fronts take 300 mm cards. Lamp beside pull. Keep d drawers within 200 mm with sill up 25 mm and spare row shorter.
-Tall pairs share a deck with divider and bar. Both FA-605 harnesses fit. Closed backs hide side stock below cap height.
-864 bank and 1124 core and shared foot aims passed. Lead reports six merge passes including parts_hall, core_storage and
-manual_pickup_cue. Aisle estimate vs 614f109f fell from 1327 calls / 494888 triangles to 866 / 467202.
+Tall pairs share a deck and divider. The paired right end now uses one 1.185 m pressing. Extend its centre to keep bolt sizes.
+The 2e53027d cut wrongly hid nine exposed parts. Compare corner rays to finite, continuous backs only for stock inside a bay.
+Never cut end stands, overhangs or high views. The triangle regression failed on the old cut. FA-101 now checks the switch
+across aisles because the FA-100-A tip overhangs the mouth and must remain drawn.
+All missed centre rays reached the unit solid. Score the direction to the part at its own opening alongside the label aim.
+Keep the front reach and sightline checks and every solid. Reviewer grid in foot, 35 stocked parts × 28 looks, correct/wrong
+712/47 before, 796/25 on main, 919/13 now. Remaining wrong offers cross the narrow divided bays at steep angles.
 
-## Gantry · slice 3
-Use gantry_dressing.gd and gantry_mesh.gd. Cache one section per size and joint layout. Kit tube, mid rail, toe and spacing
-cut to the exact 47 live hand spans and four folding guards. Lower members stay directly below each run to keep gaps clear.
-32 decks and two lift floors keep original bounds. Fold edges inward for 20 mm leaf seams. Solid grating uses shader relief
-and geometric ribs. Stencils sit 1 mm off recessed webs. Recessed hardware cuts off at 10 m. No new lights or solids.
-Passed gantry_dressing, gantry_layout, gantry_fronts, gantry_grip, workshop_surfaces, access_lift, rope_access,
-crane_gantry, crane_controls, crane_ride_clearance, crane_ride_routes, hangar_shell_clear and parts_trolley_machines.
-Layout probes include visible guards in rope openings, landings and lift sweeps. Cold input group invalidated by a test edit
-and warned at 67.6 s. Clean rerun of leg_armour_gantry and walkway_fetch_input passed in 46.6 s with saved stages.
-Headless foot stage vs 0bd76843. Frustum, layers, range, visible surfaces, labels and whole card, parking, empty and
-furniture batches by bounds. Excludes other MultiMeshes, GPU batching, passes and UI. Render counters and look pending.
+Passed core_storage, parts_hall, manual_pickup_cue, deep_aisles_input, parts_trolley_input, targeting_candidates and shelf_storage.
+## Gantry · 2e53027d
+Use gantry_dressing.gd and gantry_mesh.gd. Repeated sections on 47 live hand spans and four folding guards keep gaps clear.
+32 decks and two lift floors fold inward for 20 mm seams. Shader grating, geometric ribs and stencils 1 mm off recessed webs.
+Recessed hardware cuts off at 10 m. No new lights or solids. Layout probes include the visible rails in openings and lift sweeps.
+15 targeted cases passed. See 2e53027d state for details. Against 0bd76843, gantry 423/66450 → 419/65740, deck 402/153020 → 400/152832.
 
-| Camera | Calls | Triangles |
-| --- | ---: | ---: |
-| gantry | 423 → 419 | 66450 → 65740 |
-| deck eye (4.3,10.02,24.02) toward (11,9,24), 75° | 402 → 400 | 153020 → 152832 |
-| hall-front | 1238 → 1234 | 695979 → 694711 |
-| hall-corner | 1895 → 1891 | 1034609 → 1033413 |
-| crane-call | 261 → 259 | 192441 → 191045 |
-| crane-bay | 327 → 325 | 234591 → 233195 |
+## Foot stage estimates · calls / triangles
+Frustum, layers, range, visible surfaces, labels, whole card, parking, empty and furniture batches by bounds.
+Excludes other MultiMeshes, GPU batching, passes and UI. Actual renderer counters and look pending.
+| Camera | 2e53027d cut off | 2e53027d cut on | Corrected |
+| --- | ---: | ---: | ---: |
+| hall-corner | 1907 / 1068361 | 1891 / 1033413 | 1869 / 1025203 |
+| aisle | 961 / 601624 | 866 / 467202 | 852 / 455534 |
+| drawers | 1370 / 947406 | 1336 / 856874 | 1354 / 902172 |
+| spawn | 1008 / 600228 | 909 / 402922 | 904 / 426242 |
 
-Unchanged aisle 866 / 467202, drawers 1336 / 856874 and spawn 909 / 402922.
+Unchanged hall-front 1234/694711, gantry 419/65740, crane-call 259/191045, crane-bay 325/233195.

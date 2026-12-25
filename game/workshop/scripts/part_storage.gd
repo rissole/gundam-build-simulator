@@ -18,7 +18,9 @@ const Builder = preload("res://scripts/rig_builder.gd")
 const Kit = preload("res://scripts/rig_kit.gd")
 var fittings := {}
 var proxies := {}
-var shelf_runs := {}
+var backs := {}
+var stock_boxes := {}
+var last_eye := Vector3.INF
 var gate_meshes := {}
 var cards := {}
 var steel: Material
@@ -102,6 +104,7 @@ func _shell(unit: Dictionary, center: Vector3, size: Vector3) -> void:
 		spine.x = .025
 		if unit.has("spine"):at.x = unit[unit.spine]+(.0125 if unit.spine=="x0" else -.0125)
 	game.box(self,at,spine,dark)
+	if unit.get("spine","")!="z0":_back(at.x,unit.z0,unit.z1)
 	for y in [.07,size.y-.025]:
 		game.box(self,Vector3(center.x,y,center.z),Vector3(size.x,.05 if y>1 else .14,size.z),steel)
 
@@ -252,6 +255,18 @@ func _kit_drawer(frame: Node3D, section: String, family, at: Vector3, model: Str
 	bin.set_meta("pull_y",(card.y-width/4-.004-size.y/2+minf(.01,size.y*.042))/2)
 
 func _fitting_mesh(model: String) -> Mesh:
+	if model=="end_panel_120":
+		# Extend the two pressings through the middle of their flat fields.
+		# The edge returns, beads and bolt heads keep their original size.
+		var original := Kit.mesh("end_panel_60",Kit.parts("end_panel_60"))
+		var arrays := original.surface_get_arrays(0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in points.size():points[i].x += signf(points[i].x)*.30
+		arrays[Mesh.ARRAY_VERTEX] = points
+		var panel := ArrayMesh.new()
+		panel.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		panel.surface_set_material(0,original.surface_get_material(0))
+		return panel
 	if model=="strip":
 		var strip := BoxMesh.new()
 		strip.size = Vector3(.60,.009,.023)
@@ -275,13 +290,20 @@ func _fitted_column(column: Dictionary, frame: Node3D, width: float) -> void:
 		var span := .8 if tall else width
 		var bay := pose.translated_local(Vector3.RIGHT*(span-width)/2)
 		for i in roundi(span/.8):
-			_fit(section,"bay_shell",bay.translated_local(Vector3.RIGHT*(.4+.8*i-span/2)))
+			var shell := bay.translated_local(Vector3.RIGHT*(.4+.8*i-span/2))
+			_fit(section,"bay_shell",shell)
+			if absf(shell.basis.z.x)>.99:
+				_back((shell*Vector3.FORWARD*.30).x,shell.origin.z-.4,shell.origin.z+.4)
 		for side in [-1,1]:
 			var end: bool = column.get("left_end" if side<0 else "right_end",false)
 			var seam := bay.translated_local(Vector3.RIGHT*side*span/2)
 			if side<0 or end:_fit(section,"upright",seam)
 			if end:
-				_fit(section,"end_panel_60",seam*Transform3D(Basis(Vector3.UP,side*PI/2),Vector3(side*.0025,0,-.0075)))
+				# The paired run presents a single end to the cross aisle.
+				# The fastener bank covers the opposite end.
+				var paired: bool = column.section=="foot_2" and column.facing=="west" and side>0
+				var depth := -.30 if paired else -.0075
+				_fit(section,"end_panel_120" if paired else "end_panel_60",seam*Transform3D(Basis(Vector3.UP,side*PI/2),Vector3(side*.0025,0,depth)))
 		if column.label:
 			# Low relief on the rolled cap, inside the clear aisle line.
 			var plate := Signs.plate(frame,column.label,Vector3(0,2.025,.298),.9 if width>1 else .6)
@@ -299,9 +321,11 @@ func _fitted_column(column: Dictionary, frame: Node3D, width: float) -> void:
 				_fit(section,"divider_166",deck)
 				# Seat the hook lips flush with the aisle side of the posts.
 				_fit(section,"bar_80",deck.translated_local(Vector3(0,.45,-.006)))
+	var levels: Array = hall.furniture.shelves[kind]
 	for i in column.families.size():
 		if column.families[i]!=null:
-			_shelf(frame,section,column.families[i],hall.furniture.shelves[kind][i],width,tall)
+			var ceiling: float = levels[i+1]-.06 if i+1<levels.size() else 1.95
+			_shelf(frame,section,column.families[i],levels[i],width,tall,ceiling)
 
 func _cabinet(column: Dictionary, frame: Node3D) -> void:
 	var kind: String = column.type
@@ -317,12 +341,16 @@ func _cabinet(column: Dictionary, frame: Node3D) -> void:
 		var model := "front_m2" if kind=="m" and i>=21 else "front_"+kind
 		_kit_drawer(frame,section,column.families[i] if i<column.families.size() else null,at,model)
 
-func _shelf(frame: Node3D, section: String, family: String, level: float, width: float, tall: bool) -> void:
+func _shelf(frame: Node3D, section: String, family: String, level: float, width: float, tall: bool, ceiling: float) -> void:
 	var kind: String = by_family[family]
 	var bin := _new_bin(frame,kind,section,Vector3.UP*level,false)
 	var pose := frame.transform*bin.transform
 	_contact(bin,Vector3(0,-.03,.002),Vector3(width-.009,.06,.58))
-	var prop := _display(bin,kind,family)
+	var prop := _display(bin,kind,family,width)
+	# Sight the actual stock centre through the opening. The filled unit
+	# solid is for handling, so the pickup point stays at the front.
+	bin.set_meta("stock_centre",(prop.transform*prop.mesh.get_aabb()).get_center())
+	bin.set_meta("opening",Vector2(width/2-.005,ceiling-level))
 	if tall:
 		bin.set_meta("stands",(prop.transform*prop.mesh.get_aabb()).end.y)
 		_bar(section,pose,Vector3(0,.015,.261),Vector3(width-.009,.03,.018))
@@ -538,7 +566,7 @@ func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: f
 		var deck := Vector3(0,-.02,0 if bay else .01)
 		_collision(bin,deck,size)
 		game.box(bin,deck,size,steel)
-		var prop := _display(bin,kind,family)
+		var prop := _display(bin,kind,family,width)
 		if column_type=="P":
 			_panel_rail(bin,prop,size.x)
 			bin.set_meta("stands",(prop.transform*prop.mesh.get_aabb()).end.y)
@@ -572,7 +600,7 @@ func _new_bin(parent: Node3D, kind: String, section: String, at: Vector3, drawer
 	(drawer_kinds if drawer else shelf_kinds).append(kind)
 	return bin
 
-func _display(bin: Node3D, kind: String, family: String) -> MeshInstance3D:
+func _display(bin: Node3D, kind: String, family: String, width: float) -> MeshInstance3D:
 	var prop: MeshInstance3D = game._mesh(game.type_sources[kind])
 	prop.name = "ShelfPart"
 	prop.rotation_degrees = AssemblyRuntime.vec(hall.rotations.get(family,[0,0,0]))
@@ -591,13 +619,28 @@ func _display(bin: Node3D, kind: String, family: String) -> MeshInstance3D:
 	if bounds.size[bounds.size.max_axis_index()] < LegSourceGeometry.SMALL_SIZE:
 		prop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bin.add_child(prop)
-	# Parts behind a solid back are expensive even when the depth test
-	# rejects every pixel. Group them by back plane, never by stage.
-	if bin.get_meta("section")!="orientation":
-		var normal := bin.global_basis.z.round()
-		var back := Plane(normal,bin.global_position-normal*.30)
-		shelf_runs.get_or_add(back,[]).append(prop)
+	# Only stock fully enclosed by a side bay is eligible. The end stands
+	# are open, and some long or tall parts overhang their nominal bay.
+	var bounds_world := prop.global_transform*prop.mesh.get_aabb()
+	var local := bin.transform*prop.transform*prop.mesh.get_aabb()
+	if bin.get_meta("section")!="orientation" and absf(bin.global_basis.z.x)>.99 \
+			and absf(local.position.x)<width/2 and absf(local.end.x)<width/2 \
+			and local.position.z>-.288 and local.end.z<.30 \
+			and bounds_world.position.y>.15 and bounds_world.end.y<1.95:
+		stock_boxes[prop] = bounds_world
 	return prop
+
+## Side backs are continuous sheets from .15 to 1.95 m. Join only sheets
+## that meet on the same plane. No inference from the aisle the eye is in.
+func _back(x: float, start: float, end: float) -> void:
+	var spans: Array = backs.get_or_add(snappedf(x,.0001),[])
+	for i in range(spans.size()-1,-1,-1):
+		var span: Vector2 = spans[i]
+		if start>span.y+.00001 or end<span.x-.00001:continue
+		start = minf(start,span.x)
+		end = maxf(end,span.y)
+		spans.remove_at(i)
+	spans.append(Vector2(start,end))
 
 func _process(_delta: float) -> void:
 	_cull_stock()
@@ -606,23 +649,25 @@ func _cull_stock() -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera==null:return
 	var eye := camera.global_position
-	# Inside a run, the continuous row on either side also hides the
-	# next aisle. Leave the forward-facing end bays out of that cut.
-	var left := -INF
-	var right := INF
-	if eye.y<hall.height:
-		for section in hall.sections:
-			if eye.z>=section.z0 and eye.z<=section.z1 and eye.x>=section.x0 and eye.x<=section.x1:
-				left = section.x0-.61
-				right = section.x1+.61
-				break
-	for back: Plane in shelf_runs:
-		var run: Array = shelf_runs[back]
-		var x := back.normal.x*back.d
-		var across := back.normal.x!=0 and (x<left or x>right)
-		var layer := 0 if across or (eye.y<hall.height and back.distance_to(eye)<0) else 1
-		if run[0].layers==layer:continue
-		for prop in run:prop.layers = layer
+	if eye==last_eye:return
+	last_eye = eye
+	for prop: MeshInstance3D in stock_boxes:
+		var layer := 0 if eye.y>.15 and eye.y<1.95 and _behind_back(eye,stock_boxes[prop]) else 1
+		if prop.layers!=layer:prop.layers = layer
+
+## Eye and box are both inside the sheet's vertical range. In plan the
+## four corner rays must all cross the SAME sheet, clear of both ends.
+func _behind_back(eye: Vector3, box: AABB) -> bool:
+	for x: float in backs:
+		# Stay past the near clip plane, even when close to the back.
+		if not (eye.x<x-.1 and x<box.position.x or eye.x>x+.1 and x>box.end.x):continue
+		var a := (x-eye.x)/(box.position.x-eye.x)
+		var b := (x-eye.x)/(box.end.x-eye.x)
+		var lo := minf(lerpf(eye.z,box.position.z,a),lerpf(eye.z,box.position.z,b))
+		var hi := maxf(lerpf(eye.z,box.end.z,a),lerpf(eye.z,box.end.z,b))
+		for span: Vector2 in backs[x]:
+			if lo>span.x+.001 and hi<span.y-.001:return true
+	return false
 
 func _panel_rail(bin: Node3D, prop: MeshInstance3D, width: float) -> void:
 	# The rear (+Z in source space) bears on the rail two thirds of the way up.

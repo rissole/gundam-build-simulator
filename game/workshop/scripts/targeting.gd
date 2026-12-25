@@ -215,7 +215,19 @@ static func connection_rank(aimed: bool, ready: bool, cued: bool, meant: bool) -
 ## Where a bin is aimed at. A hardware bank's drawer: wherever on its own front the
 ## player looks, since the next one's middle can be nearer than a board's height.
 func _bin_point(bin: Node3D) -> Vector3:
-	if not bin.has_meta("front"):return bin.global_transform*Vector3(0,_bin_height(bin),0.27)
+	if not bin.has_meta("front"):
+		var label := bin.global_transform*Vector3(0,_bin_height(bin),.27)
+		if not bin.has_meta("stock_centre"):return label
+		var local_eye := bin.to_local(game.camera.global_position)
+		if local_eye.z<=.30 or local_eye.z>game.SNAP_DISCOVERY_RANGE:return label
+		var centre: Vector3 = bin.get_meta("stock_centre")
+		var opening: Vector2 = bin.get_meta("opening")
+		# Score the direction to the display part at the mouth of this
+		# shelf. The same reach and sightline tests apply to both points.
+		var entry := local_eye.lerp(centre,(local_eye.z-.30)/(local_eye.z-centre.z))
+		if absf(entry.x)>opening.x or entry.y<0 or entry.y>opening.y:return label
+		var point := bin.to_global(entry)
+		return point if aim_score(point,.35)<aim_score(label,.35) else label
 	var half: Vector2 = bin.get_meta("front")/2
 	var to_bin: Transform3D = bin.global_transform.affine_inverse()
 	var eye: Vector3 = to_bin*game.camera.global_position

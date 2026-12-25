@@ -10,6 +10,8 @@ func run() -> void:
 	shelves()
 	await frames(2)
 	drawer_proof()
+	drawn_stock()
+	shelf_aim()
 	shelf_views()
 	aimed()
 	for family in ["PC-203","PC-501","PC-420","PC-207","PC-416"]:
@@ -47,14 +49,110 @@ func drawer_proof() -> void:
 	glow.clear()
 	pickup.clear()
 
+## Compare layer switches to real mesh sightlines. Filled route colliders
+## cannot establish whether a player sees through or around a bay.
+var scenery := []
+var triangles := {}
+
+func _obstacle(mesh: Mesh, pose: Transform3D, stock: Node = null) -> void:
+	scenery.append([pose*mesh.get_aabb(),mesh,pose.affine_inverse(),stock])
+
+func _sees_stock(eye: Vector3, prop: MeshInstance3D) -> bool:
+	var faces := prop.mesh.get_faces()
+	var corridor := (prop.global_transform*prop.mesh.get_aabb()).expand(eye).grow(.001)
+	var nearby := scenery.filter(func(s):return s[3]!=prop and corridor.intersects(s[0]))
+	for i in range(0,faces.size(),maxi(1,faces.size()/60)):
+		var at := prop.global_transform*faces[i]
+		var blocked := false
+		for s in nearby:
+			if s[0].intersects_segment(eye,at)==null:continue
+			if not triangles.has(s[1]):triangles[s[1]] = s[1].generate_triangle_mesh()
+			if not triangles[s[1]].intersect_segment(s[2]*eye,s[2]*at).is_empty():
+				blocked = true
+				break
+		if not blocked:return true
+	return false
+
+func drawn_stock() -> void:
+	var original := game.camera.transform
+	var hall_node = game.storage
+	for node in hall_node.find_children("*","MeshInstance3D",true,false):
+		if not node.is_visible_in_tree() or node.mesh==null or node.has_meta("pickup_outline"):continue
+		if node.name=="ShelfPart":_obstacle(node.mesh,node.global_transform,node)
+		elif node.layers!=0:_obstacle(node.mesh,node.global_transform)
+	# MultiMesh buffers aren't readable on the dummy renderer.
+	for section in hall_node.fittings:
+		for model in hall_node.fittings[section]:
+			var mesh: Mesh = hall_node.get_node(section+"_"+model).multimesh.mesh
+			for pose in hall_node.fittings[section][model]:_obstacle(mesh,pose)
+	var cube := BoxMesh.new()
+	for poses in hall_node.empty.values():
+		for pose in poses:_obstacle(cube,pose)
+	var missed := []
+	var seen := {}
+	# Walk across the mouths, around the east end and between adjoining
+	# runs. Repeat from elevated equipment and return at floor level.
+	var targets := ["lg-483-l","lg-482-l","fa-100-a","fa-100-b","fa-300","fa-401-l","lg-512","pv-103","pv-510-r","fa-101","pc-514","pc-307"]
+	for eye in [Vector3(-6,1.64,-1.6),Vector3(-6,1.64,-3),Vector3(-6.2,1.64,-7.5),
+			Vector3(-2,1.64,-2),Vector3(-1.6,1.64,-7.5),Vector3(14,1.64,.5),
+			Vector3(12.7,1.64,-6.7),Vector3(12.7,1.64,-8.2),Vector3(10.1,1.64,-21.9),
+			Vector3(10.1,1.64,-4),Vector3(6.1,1.64,-5),Vector3(6.1,1.64,-10),Vector3(6.1,1.64,-21.8),
+			Vector3(-6,2.2,-1.6),Vector3(-6,3,-5),Vector3(4,10,24),Vector3(10,19,-6),Vector3(-6,1.64,-1.6)]:
+		game.camera.global_position = eye
+		hall_node._cull_stock()
+		for kind in targets:
+			var prop: MeshInstance3D = game.bins[kind].get_node("ShelfPart")
+			if prop.global_position.distance_to(eye)>8:continue
+			if _sees_stock(eye,prop):
+				seen[kind] = true
+				if not prop.is_visible_in_tree() or prop.layers==0:missed.append([kind,eye])
+		if eye.y>hall.height:
+			for kind in hall_node.shelf_kinds:
+				if game.bins[kind].get_node("ShelfPart").layers==0:missed.append([kind,eye])
+	expect(seen.size()==targets.size() and missed.is_empty(),"Visible stock around closed backs and end bays: seen %s, missing %s"%[seen.keys(),missed])
+	game.camera.transform = original
+	scenery.clear()
+	triangles.clear()
+
+func shelf_aim() -> void:
+	var right := 0
+	var wrong := 0
+	var looks := 0
+	var misses := []
+	for kind in game.storage.shelf_kinds:
+		var bin: Node3D = game.bins[kind]
+		if bin.get_meta("section") not in ["foot_2","core_works"] or game.model.count_at(kind,"bin")==0:continue
+		var prop: MeshInstance3D = bin.get_node("ShelfPart")
+		var centre := (prop.global_transform*prop.mesh.get_aabb()).get_center()
+		var card: Vector3 = game.storage.aim_point(bin)
+		for distance in [.8,1.2,1.6,2.0]:
+			for side in [-1.2,-.8,-.4,0,.4,.8,1.2]:
+				var feet: Vector3 = card+bin.global_basis*Vector3(side,0,distance)
+				feet.y = .01
+				game.automation.place_player(feet)
+				game.camera.position.y = 1.63
+				game.automation.look_at_point(centre)
+				game._update_target()
+				looks += 1
+				if game.targeting.offered_key=="E":
+					if game.target.get("kind","")==kind:
+						right += 1
+						continue
+					if not game.target.is_empty():wrong += 1
+				misses.append([kind,distance,side,game.target.get("kind","")])
+	expect(looks==980 and right>=919 and wrong<=13,"Aim at shelf centres: %d/%d right, %d wrong, first misses %s"%[right,looks,wrong,misses.slice(0,4)])
+
 func shelf_views() -> void:
 	var door: MeshInstance3D = game.bins["pc-514"].get_node("ShelfPart")
-	var rail: MeshInstance3D = game.bins["fa-100-a"].get_node("ShelfPart")
+	# FA-100-A overhangs the end and must stay drawn. FA-101 sits
+	# wholly inside the same run and must still switch off behind it.
+	var tip: MeshInstance3D = game.bins["fa-100-a"].get_node("ShelfPart")
+	var rail: MeshInstance3D = game.bins["fa-101"].get_node("ShelfPart")
 	var coil: MeshInstance3D = game.bins["pc-307"].get_node("ShelfPart")
 	for visit in [[6.1,-5,true,false],[10.1,-5,false,true],[6.1,-13,true,false],[6.1,-5,true,false]]:
 		game.automation.place_player(Vector3(visit[0],.01,visit[1]))
 		game.storage._cull_stock()
-		expect((door.layers==1)==visit[2] and (coil.layers==1)==visit[2] and (rail.layers==1)==visit[3],
+		expect(tip.layers==1 and (door.layers==1)==visit[2] and (coil.layers==1)==visit[2] and (rail.layers==1)==visit[3],
 			"Stock on both sides renders again on entry to "+str(visit.slice(0,2)))
 
 func core_bins() -> Array:
