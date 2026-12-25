@@ -58,12 +58,14 @@ static func _passable(equipment: Node, excluded: Array[RID]) -> Array[RID]:
 	result.append_array(rids)
 	return result
 
+const CRANE_IN_THE_WAY := "Move the crane clear."
 static func describe(equipment: Node, hit: Dictionary) -> Dictionary:
 	if hit.is_empty():return {}
 	var body = hit.get("collider")
 	var kind = "structure"
 	var game: Node = equipment.game
 	var message = ""
+	var hit_scenery = ""
 	if is_instance_valid(body):
 		if body == equipment.carried_body():
 			kind = "hand_load";message = "Move the component in your hands out of the travel area."
@@ -84,7 +86,12 @@ static func describe(equipment: Node, hit: Dictionary) -> Dictionary:
 		# A dock button runs its tower one way only: move what can move.
 		if hit_name == Names.EQUIPMENT.mobile_platform and str(equipment.get("jog")).begins_with("rise"):message = "Move the mobile platform clear."
 		elif hit_name == Names.EQUIPMENT.parts_trolley:message = "Move the parts trolley clear."
-		else:message = ("The %s hits the %s. Send it back." % [Names.inline(machine),Names.inline(hit_name)]) if not hit_name.is_empty() else "The %s is blocked. Send it back." % Names.inline(machine)
-	var result = {"error":message,"kind":kind,"collider":body}
+		# Left hanging over the leg by a rider who got off: its console, which then glows, flies it to its next trip.
+		elif hit_name == Names.EQUIPMENT.service_crane and machine != hit_name:message = CRANE_IN_THE_WAY
+		else:
+			message = ("The %s hits the %s. Send it back." % [Names.inline(machine),Names.inline(hit_name)]) if not hit_name.is_empty() else "The %s is blocked. Send it back." % Names.inline(machine)
+			hit_scenery = Names.inline(hit_name)
+	# `scenery` names what a machine was sent back from; a ridden crane may fly over it.
+	var result = {"error":message,"kind":kind,"collider":body,"scenery":hit_scenery}
 	equipment.motion_obstruction = result
 	return result

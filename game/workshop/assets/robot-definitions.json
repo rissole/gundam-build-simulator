@@ -9287,7 +9287,12 @@
           ],
           "label": "BP-K60 · 60 mm hinge-pin keeper",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "undo_requires_support": "crane_rigging",
+          "target_offset": [
+            0,
+            -0.025,
+            0.027
+          ]
         },
         "backpack/strut_pin_1": {
           "accepts": "bp-strut-pin",
@@ -9340,7 +9345,12 @@
           ],
           "label": "BP-K60 · 60 mm hinge-pin keeper",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "undo_requires_support": "crane_rigging",
+          "target_offset": [
+            0,
+            -0.025,
+            0.027
+          ]
         },
         "backpack/strut_pin_2": {
           "accepts": "bp-strut-pin",
@@ -11735,7 +11745,12 @@
           ],
           "label": "SH-K40 · Ø40 pin keeper",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "undo_requires_support": "crane_rigging",
+          "target_offset": [
+            0.004,
+            0.025,
+            0
+          ]
         },
         "left_arm/drive_2": {
           "accepts": "sh-drive",
@@ -16639,7 +16654,12 @@
           ],
           "label": "SH-K40 · Ø40 pin keeper",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "undo_requires_support": "crane_rigging",
+          "target_offset": [
+            -0.004,
+            0.025,
+            0
+          ]
         },
         "right_arm/drive_2": {
           "accepts": "sh-drive",

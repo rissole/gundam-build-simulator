@@ -89,6 +89,7 @@ func run() -> void:
 	machine(preload("res://scripts/core_clamps.gd"),"core_clamps")
 	machine(preload("res://scripts/knee_ram.gd"),"knee_ram")
 	machine(preload("res://scripts/shin_latches.gd"),"shin_latches").real.specs = game.leg_content.equipment.shin_latches
+	machine(preload("res://scripts/line_couplings.gd"),"line_couplings").real.specs = game.leg_content.equipment.line_couplings
 	machine(preload("res://scripts/backpack_hinge.gd"),"backpack_hinge")
 	machine(preload("res://scripts/hip_rig.gd"),"hip_rig").real.spec = game.leg_content.equipment.hip_rig
 	for side in ["left","right"]:machine(preload("res://scripts/shoulder_support.gd"),side+"_shoulder")

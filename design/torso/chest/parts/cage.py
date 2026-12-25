@@ -24,7 +24,7 @@ TO_DOOR = [(.017, .955, 14.468), (.10, .955, 14.60), (.10, .9125, 14.64), (.10, 
 def yr(r, y0, y1, r0=0, x=0, z=FAN, m=28): return rod((x, y0, z), AY, y1-y0, r, r0, m=m)
 
 pages = [
-    Page("c1", "Corner feet", "bolts", "floor", "Bolt down the four corner feet first.", "Four feet with a stub each. The rear ones bridge the drives.", waits=[]),
+    Page("c1", "Corner feet", "bolts", "floor", "Bolt down the four corner feet first.", "Four feet with a stub each. The rear ones bridge the drives.", waits=[], up=(0, 0, 1)),
     Page("c2", "Corner posts", "drop over and pin", "floor", "Pin the four corner posts first.", "Four posts, two metres tall: you stand inside your cockpit for the first time."),
     Page("c3", "Low walls", "hook in", "floor", "Hook in the low walls first.", "Every rail hooks into the posts and drops three centimetres to lock. The window sills have a groove for the screens."),
     Page("c4", "Door frame and top rails", "lower on", "floor", "Lower the top rails and the door lintel on first.", "The posts disappear into the top rails. The way in has its shape."),
@@ -92,7 +92,7 @@ pieces = [
 
     Piece("CH-585", "Door socket", "c9", [yr(.020, .9205, .9345, z=14.46), yr(.012, .9345, .970, z=14.46)], "The main screen's cable plugs in here", "Snaps into the door lintel", "Its catch", way=[(0, -.12, 0)], mat="brass", made="brass and nylon", ready="Sealed socket, 50 mm", carry="pocket", apart=(0, .34, .26)),
     Piece("CH-541", "Lamp body", "c9", [rod((0, LAMP, 14.632), UP, .0178, .045)], "Holds the light; press the lens to switch it", "Two screws into a roof bow", "Held up by hand", cut=[rod((0, LAMP, 14.62), UP, .022, .031), *[rod((s*.035, LAMP, 14.60), UP, .06, .003) for s in (-1, 1)]], way=[OVER(-.12)], mat="dark", made="aluminium", carry="pocket", apart=(0, 0, .40)),
-    Piece("H-06016@lamp", "Screw M6×16", "c9", screw((.035, LAMP, 14.632), UP, .016, .006), "Holds the lamp", "Threads in the roof bow", "Its thread", way=[OVER(-.1)], mat="yellow", tool="torque wrench", carry="pocket", apart=(0, 0, .30), **M),
+    Piece("H-06030@lamp", "Screw M6×30", "c9", screw((.035, LAMP, 14.632), UP, .030, .006), "Holds the lamp", "Threads in the roof bow", "Its thread", way=[OVER(-.1)], mat="yellow", tool="torque wrench", carry="pocket", apart=(0, 0, .30), **M),
     Piece("CH-542", "Light", "c9", [rod((0, LAMP, 14.632), UP, .010, .022)], "Lights the cockpit", "Snaps in the lamp body", "Its spring", way=[OVER(-.1)], mat="glass", made="glass", ready="Sealed light, 44 mm", carry="pocket", apart=(0, 0, .22)),
     Piece("CH-543", "Lens", "c9", [rod((0, LAMP, 14.606), UP, .0258, .047, .0445), rod((0, LAMP, 14.604), UP, .004, .047)], "Spreads the light; it is the switch too", "Quarter turn on the lamp body", "Its catch", way=[OVER(-.1)], mat="glass", made="frosted plastic", carry="pocket", apart=(0, 0, .12)),
     Piece("CH-544", "Roof lead", "c9", tubes(TO_DOOR+[(.10, LAMP, 14.69), (.10, -.45, 14.69), (.10, -.46, 14.66), (.10, -.46, 14.62), (.10, -.49, 14.42), (.57, -.49, 14.30), (.57, -.49, 12.885), (.625, -.475, 12.885), (.625, -.40, 12.885), (.62, .15, 12.885), (.621, .185, 13.066)], .004), "Power for lamp, fan and main screen", "A plug at each, and on the side connector", "The holes it is threaded through", mat="red", made="copper in rubber", carry="pocket", apart=(0, -.80, .25)),
@@ -152,7 +152,7 @@ def pictures():
     def shot(name, sub, apart, size, view=(35, 22), names=True, fit=.66): f = f"{S}/cage-{name}.jpg"; kit.draw(sub, f, apart, view=view, size=size, names=names, fit=fit); return Image.open(f)
     side = {"CH-521": (0, 0, 0), "H-06016@bracket": OUT(.12), "CH-522": OUT(.30), "CH-523": IN(.14), "CH-584": IN(.26), "CH-524": (-.42, 0, 0)}
     fan = {"CH-531": (0, 0, 0), "H-06025@fan": (0, .10, -.10), "CH-532": (0, .12, 0), "CH-533": (0, .24, 0), "OR-150": (0, -.10, 0), "CH-534": (0, -.20, 0), "CH-535": (0, -.30, 0)}
-    lamp = {"CH-541": (0, 0, 0), "H-06016@lamp": OVER(-.05), "CH-542": OVER(-.10), "CH-543": OVER(-.17)}
+    lamp = {"CH-541": (0, 0, 0), "H-06030@lamp": OVER(-.05), "CH-542": OVER(-.10), "CH-543": OVER(-.17)}
     grip = {"CH-581": (0, 0, 0), "H-10040@stick": IN(.14), "CH-582": (0, 0, -.12), "CH-583": (0, 0, 0), "H-08040@handle": (0, -.12, 0)}
     skins = page("c11", "c12", "c13", "c14"); skins = [p for p in skins if p.pn not in fan]
     ims = [(0, 0, shot("a", group("The cage, pulled apart", page("c1", "c2", "c3", "c4", "c5", "c6")+[P["CH-544"], P["CH-585"]]), 1, (1600, 1300))),

@@ -104,7 +104,7 @@ func clear_view(key: String) -> void:
 	var deck:=Transform3D(Basis.IDENTITY,ride._deck_local(data))
 	var seen_from := func(beam: Transform3D) -> Transform3D:return (ride._deck_transform(beam,data)*deck).affine_inverse()
 	var pickup: Transform3D=crane._station_beam("source",false)
-	var source: Transform3D=crane.route[0];var seat: Transform3D=crane.route.back();var high: Transform3D=crane.route[crane.route.size()-3]
+	var source: Transform3D=crane.route[0];var seat: Transform3D=crane.route.back();var high: Transform3D=ride.landing()
 	var over: Array=[0.0,""];var edge: Array=[0.0,""]
 	var check := func(worst: Array, share: float, where: String) -> void:
 		if share>worst[0]:worst[0]=share;worst[1]=where
@@ -131,9 +131,8 @@ func clear_view(key: String) -> void:
 
 ## E at the console, kept down, then let go and pressed again.
 func arrival() -> void:
-	driver.stage_pose("at the crane console",crane.console_node.global_position*Vector3(1,0,1)+Vector3(0,.02,.9));await frames(4)
-	driver.look(crane.console_node.global_position)
-	driver.key(KEY_E);await frames(2)
+	await driver.aim_at_teleporter()
+	driver.key(KEY_E);await driver.sent()
 	expect(ride.rider()!=null,"E at the console stands the player on the platform")
 	for tick in 20:
 		var echo:=InputEventKey.new();echo.physical_keycode=KEY_E;echo.pressed=true;echo.echo=true

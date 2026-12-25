@@ -64,12 +64,178 @@
   "thigh-channel": {
    "path": "res://assets/robot-look/thigh-channel.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
-   "status": "3D-03 brief 6a; only the knee manifold is used until the pipes are built"
+   "status": "3D-03 brief 6a; the clamp blocks and cable guard wait for their build",
+   "cuts": {
+    "LG-501-L__001": {
+     "pipe_nut_1": [
+      [
+       0.1449,
+       7.028499999999999,
+       0.364
+      ],
+      [
+       0.166,
+       7.0595,
+       0.396
+      ]
+     ],
+     "pipe_nut_2": [
+      [
+       0.1449,
+       7.060499999999999,
+       0.364
+      ],
+      [
+       0.166,
+       7.0915,
+       0.396
+      ]
+     ]
+    },
+    "LG-510__001": {
+     "harness_ring": [
+      [
+       0.307,
+       7.861,
+       -0.1505
+      ],
+      [
+       0.337,
+       7.891,
+       -0.1375
+      ]
+     ],
+     "outer_lead": [
+      [
+       -0.3405,
+       6.048,
+       0.5
+      ],
+      [
+       -0.3015,
+       6.0755,
+       0.5215
+      ]
+     ],
+     "inner_lead": [
+      [
+       0.3015,
+       6.048,
+       0.5
+      ],
+      [
+       0.3405,
+       6.0755,
+       0.5215
+      ]
+     ]
+    },
+    "LG-502-A__001": {
+     "outer_nut_1": [
+      [
+       -0.1715,
+       6.8445,
+       0.379
+      ],
+      [
+       -0.1449,
+       6.875500000000001,
+       0.411
+      ]
+     ],
+     "outer_nut_2": [
+      [
+       -0.1715,
+       6.7844999999999995,
+       0.379
+      ],
+      [
+       -0.1449,
+       6.8155,
+       0.411
+      ]
+     ],
+     "outer_end_1": [
+      [
+       -0.2955,
+       6.2835,
+       0.513
+      ],
+      [
+       -0.209,
+       6.3165,
+       0.5455
+      ]
+     ],
+     "outer_end_2": [
+      [
+       -0.2955,
+       6.2285,
+       0.513
+      ],
+      [
+       -0.209,
+       6.2615,
+       0.5455
+      ]
+     ]
+    },
+    "LG-502-B__001": {
+     "inner_nut_1": [
+      [
+       0.1449,
+       6.8445,
+       0.379
+      ],
+      [
+       0.1715,
+       6.875500000000001,
+       0.411
+      ]
+     ],
+     "inner_nut_2": [
+      [
+       0.1449,
+       6.7844999999999995,
+       0.379
+      ],
+      [
+       0.1715,
+       6.8155,
+       0.411
+      ]
+     ],
+     "inner_end_1": [
+      [
+       0.209,
+       6.2835,
+       0.513
+      ],
+      [
+       0.2955,
+       6.3165,
+       0.5455
+      ]
+     ],
+     "inner_end_2": [
+      [
+       0.209,
+       6.2285,
+       0.513
+      ],
+      [
+       0.2955,
+       6.2615,
+       0.5455
+      ]
+     ]
+    }
+   }
   },
   "knee-crossover": {
    "path": "res://assets/robot-look/knee-crossover.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
-   "status": "3D-03 brief 6a; only the feed manifold is used until the hoses are built"
+   "status": "3D-03 brief 6a; only the feed manifold is used until the crossovers are built"
   },
   "hip-cylinder": {
    "path": "res://assets/robot-look/hip-cylinder.glb",
@@ -1025,10 +1191,43 @@
    "node": "LG-500__001",
    "frame": "source"
   },
+  "LG-501-L__001": {
+   "source": "thigh-channel",
+   "node": "LG-501-L__001",
+   "frame": "source",
+   "fitted_node": "LG-501-L__001.body",
+   "fitted_in": "left_leg"
+  },
+  "LG-502-A__001": {
+   "source": "thigh-channel",
+   "node": "LG-502-A__001",
+   "frame": "source",
+   "fitted_node": "LG-502-A__001.body",
+   "fitted_in": "left_leg"
+  },
+  "LG-502-B__001": {
+   "source": "thigh-channel",
+   "node": "LG-502-B__001",
+   "frame": "source",
+   "fitted_node": "LG-502-B__001.body",
+   "fitted_in": "left_leg"
+  },
+  "LG-503-L__001": {
+   "source": "thigh-channel",
+   "node": "LG-503-L__001",
+   "frame": "source"
+  },
   "LG-505__001": {
    "source": "knee-crossover",
    "node": "LG-505__001",
    "frame": "source"
+  },
+  "LG-510__001": {
+   "source": "thigh-channel",
+   "node": "LG-510__001",
+   "frame": "source",
+   "fitted_node": "LG-510__001.body",
+   "fitted_in": "left_leg"
   },
   "LG-512__001": {
    "source": "shin-services-parked",
@@ -3494,6 +3693,11 @@
     "H-12040__039",
     "H-12040__040",
     "LG-500__001",
+    "LG-501-L__001",
+    "LG-502-A__001",
+    "LG-502-B__001",
+    "LG-503-L__001",
+    "LG-510__001",
     "W-12__065",
     "W-12__066",
     "W-12__067",
@@ -3659,11 +3863,6 @@
    "H-12030__031": "hardware of unmapped LG-520-C__001",
    "H-12030__032": "hardware of unmapped LG-520-C__001",
    "LG-230__001": "new part",
-   "LG-501-L__001": "new part",
-   "LG-502-A__001": "new part",
-   "LG-502-B__001": "new part",
-   "LG-503-L__001": "new part",
-   "LG-510__001": "new part",
    "LG-520-A__001": "new part",
    "LG-520-B__001": "new part",
    "LG-520-C__001": "new part",

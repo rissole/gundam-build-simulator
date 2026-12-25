@@ -20,27 +20,30 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 <!-- whole: written by parts/whole.py -->
 | Sub-assembly | What it is | Built | Pages | Pieces | Part numbers | Minutes |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Base](parts/base.md) | Waist flange, feet, legs, track and deck, from an empty lift | Lift, up | 36 | 215 | 60 | 54 |
+| [Base](parts/base.md) | Waist flange, feet, legs, track and deck, from an empty lift | Lift, up | 36 | 215 | 60 | 50 |
 | [Rubber mounts](parts/mounts.md) | Four; each catches and holds a corner of the cockpit | Bench | 15 | 132 | 19 | 22 |
-| [Skeleton](parts/skeleton.md) | Ribs, spine, shoulder beam, rails, front ties | Lift, down | 28 | 274 | 67 | 49 |
-| [Neck mount](parts/neck.md) | The fixed seat of the head | Bench | 16 | 80 | 34 | 14 |
+| [Skeleton](parts/skeleton.md) | Ribs, spine, shoulder beam, rails, front ties | Lift, down | 29 | 274 | 67 | 64 |
+| [Neck mount](parts/neck.md) | The fixed seat of the head | Bench | 17 | 88 | 35 | 19 |
 | [Core dock and power](parts/dock.md) | The core's cradle, breakers and cables | Lift, up | 37 | 333 | 82 | 44 |
-| [Shoulder sockets](parts/sockets.md) | The bearings the arms hang from | Bench | 37 | 284 | 58 | 57 |
+| [Core frame](parts/coreframe.md) | Gunmetal frame, ivory side plates and sill round the core's door; two corner covers | Stand, then lift, up | 23 | 210 | 62 | 30 |
+| [Shoulder hub motors](parts/hubmotor.md) | Motor and brake in the middle of each turning joint | Bench | 11 | 144 | 31 | 22 |
+| [Shoulders' turning joints](parts/turn.md) | Ball ring, planet gears, stops and tongue: the whole arm turns on them | Socket stand | 16 | 228 | 30 | 36 |
+| [Shoulder sockets](parts/sockets.md) | The bearings the arms hang from | Socket stand | 41 | 280 | 56 | 69 |
 | [Cockpit wheels](parts/hull.md) | Two geared drives with brakes, two plain wheels | Bench | 12 | 140 | 43 | 15 |
 | [Cockpit floor](parts/hull.md) | Frame, battery, cables; drops onto its wheels | Track | 14 | 107 | 33 | 15 |
-| [Cockpit cage](parts/hull.md) | Posts, roof, wiring, panels, padding | Track | 15 | 173 | 60 | 24 |
+| [Cockpit cage](parts/hull.md) | Posts, roof, wiring, panels, padding | Track | 15 | 173 | 61 | 24 |
 | [Pilot's seat](parts/seat.md) | Slide, crash struts, harness, belt reel | Bench | 36 | 171 | 66 | 25 |
 | [Pilot's sticks](parts/sticks.md) | Two; they drive the ride | Bench | 28 | 150 | 44 | 23 |
 | [Pedals](parts/pedals.md) | Two on one shaft, with dampers | Bench | 19 | 69 | 28 | 10 |
 | [Cockpit door](parts/door.md) | Hinges, gas springs, latch, seal | Bench | 30 | 199 | 54 | 29 |
-| [Screens](parts/screens.md) | Four side panels and the main screen | Bench | 21 | 417 | 36 | 56 |
-| [Intakes](parts/intake.md) | Ochre grille, vanes, filter, fan | Bench | 28 | 300 | 72 | 40 |
-| [Hatch](parts/hatch.md) | Armoured door, opener, catch | Bench | 25 | 139 | 54 | 21 |
-| [Chest front](parts/armour.md) | Two armour boxes and the way in | Stand | 28 | 219 | 72 | 31 |
-| [Top and collar](parts/armour.md) | Closes the chest round the neck | Stand | 18 | 114 | 37 | 17 |
-| [Back plates](parts/armour.md) | Two, hooked on the shoulder beam | Stand | 14 | 92 | 29 | 14 |
-| [Belly](parts/belly.md) | Sliding plates, panel, side covers | Bench | 29 | 242 | 81 | 36 |
-| **All** | | | **486** | **3850** | **916** | **595** |
+| [Screens](parts/screens.md) | Four side panels and the main screen | Bench | 21 | 413 | 36 | 52 |
+| [Intakes](parts/intake.md) | Ochre grille, vanes, filter, fan | Bench | 28 | 300 | 73 | 40 |
+| [Hatch](parts/hatch.md) | Armoured door, opener, catch | Bench | 29 | 176 | 65 | 26 |
+| [Chest front](parts/armour.md) | Two armour boxes and the way in | Stand | 28 | 221 | 72 | 39 |
+| [Top and collar](parts/armour.md) | Closes the chest round the neck | Stand | 18 | 114 | 37 | 22 |
+| [Back plates](parts/armour.md) | Two, hooked on the shoulder beam | Stand | 14 | 92 | 29 | 15 |
+| [Belly](parts/belly.md) | Sliding plates, panel, side covers | Bench | 29 | 242 | 81 | 38 |
+| **All** | | | **546** | **4471** | **1033** | **729** |
 <!-- /whole -->
 
 - **Minutes** count handling the pieces, not walking to the shelves or looking. Length is not a limit. The second of a pair is counted in full.
@@ -52,7 +55,7 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 **The default order,** minutes in brackets, chest steps in bold:
 
 <!-- order: written by parts/whole.py -->
-Base: First beam to Spine nuts (26) → Rubber mounts: Base to Test stud, 1 of 4 (5) → Base: Ledge brackets to Rail screws and stops (14) → Rubber mounts: Base to Test stud, 3 of 4 (14) → Base: Plank bearers to Gap strips (14) → Neck mount: Nest of webs to Window (12) → Rubber mounts: Onto the deck to Deck screws (4) → Skeleton: Rib feet to Rib caps (19) → Cockpit wheels (15) → Skeleton: Front ribs to Spine covers (28) → Neck mount: Over to the lift to Neck on (2) → Core dock and power: Neck cable to Cockpit coils (10) → **Bring the skeleton up** → Core dock and power: Shoes to Switch, lamp and earth (25) → Cockpit floor: Ends of the floor to Side rails (3) → Cockpit floor: Ears (2) → Cockpit floor: Cross beams (1) → Cockpit floor: Ears on to Floor hatch (9) → Core dock and power: Junction box to First light (8) → **Send it down again** → Shoulder sockets, 1 of 2 (29) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Cockpit cage (24) → Shoulder sockets, 1 of 2 (29) → Back plates (14) → Pedals (10) → Pilot's sticks: First bearing to Grip, 1 of 2 (10) → Pilot's seat: Back hoop and guide blocks to Tug test (6) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Pilot's seat: Reel on the back to Strut feet (8) → Cockpit door: Rod and piston to Fill with gas (4) → Pilot's seat: Seat onto its guides to Floor screws (11) → Pilot's sticks: Second stick (0) → Pilot's sticks: First bearing to Grip, 1 of 2 (10) → Pilot's sticks: Rail screws to Plug in (3) → Cockpit door: Posts and keys to Throw the bolts (14) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Cockpit door: Latch cover to Shut the door (11) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Screens: Main screen's frame to Sheet, seal and glass (7) → **Ride the cockpit in** → **Plug in the cockpit's two cables** → Screens: Lower panel to Upper panel (7) → Screens: Onto the door (1) → **Shut the cockpit door** → Skeleton: Front ties to Ties on (2) → Chest front: Egg-crate frame to Shoulder and brow (12) → Intakes, 1 of 2 (20) → Chest front: Left frame to Bolts behind the intakes (19) → Intakes, 1 of 2 (20) → **Press the intakes in** → Hatch (21) → Belly: Inner slide to First pull (17) → Top and collar (17) → Belly: Top plate to Pull bar (7) → Belly: Cover ribs to Cover sheets (4) → **Bring the chest up** → **Try the intakes and the hatch** → Belly: Hang the rails to Cover hangers (4) → Belly: Side covers on to Hang the top plate (3) → **Fly the chest to the waist** → **Four waist bolts** → **Two service plugs** → Belly: Pull the belly down (0).
+Base: First beam to Spine nuts (25) → Rubber mounts: Base to Test stud, 1 of 4 (5) → Base: Ledge brackets to Rail screws and stops (13) → Rubber mounts: Base to Test stud, 3 of 4 (14) → Base: Plank bearers to Gap strips (12) → Neck mount: Nest of webs to Window (18) → Rubber mounts: Onto the deck to Deck screws (4) → Skeleton: Rib feet to Rib caps (26) → Cockpit wheels (15) → Skeleton: Front ribs to Spine covers (33) → Neck mount: Over to the lift to Neck on (2) → Core dock and power: Neck cable to Cockpit coils (10) → **Bring the skeleton up** → Core dock and power: Shoes to Switch, lamp and earth (26) → Cockpit floor: Ends of the floor to Side rails (3) → Cockpit floor: Ears (2) → Cockpit floor: Cross beams (1) → Cockpit floor: Ears on to Floor hatch (9) → Core frame: Side skins to Corner buffer (8) → Core dock and power: Junction box to First light (8) → Core frame: Hook rods to Side plates (18) → **Send it down again** → Shoulder hub motors: Motor housing to Bench power, 1 of 2 (10) → Shoulders' turning joints: Web on the stand to Shut, 1 of 2 (17) → Shoulder hub motors: Onto the shoulder, 1 of 2 (1) → Shoulders' turning joints: The brake holds, 1 of 2 (1) → Shoulder sockets, 1 of 2 (35) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Cockpit cage (24) → Shoulder hub motors: Motor housing to Bench power, 1 of 2 (10) → Shoulders' turning joints: Web on the stand to Shut, 1 of 2 (17) → Shoulder hub motors: Onto the shoulder, 1 of 2 (1) → Shoulders' turning joints: The brake holds, 1 of 2 (1) → Shoulder sockets, 1 of 2 (35) → Back plates (15) → Pedals (10) → Pilot's sticks: First bearing to Grip, 1 of 2 (10) → Pilot's seat: Back hoop and guide blocks to Tug test (6) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Pilot's seat: Reel on the back to Strut feet (8) → Cockpit door: Rod and piston to Fill with gas (4) → Pilot's seat: Seat onto its guides to Floor screws (11) → Pilot's sticks: Second stick (0) → Pilot's sticks: First bearing to Grip, 1 of 2 (10) → Pilot's sticks: Rail screws to Plug in (3) → Cockpit door: Posts and keys to Throw the bolts (14) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Cockpit door: Latch cover to Shut the door (11) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Screens: Main screen's frame to Sheet, seal and glass (7) → **Ride the cockpit in** → **Plug in the cockpit's two cables** → Screens: Lower panel to Upper panel (4) → Screens: Onto the door (1) → **Shut the cockpit door** → Skeleton: Front ties to Wind the ties (5) → Chest front: Egg-crate frame to Shoulder and brow (15) → Intakes, 1 of 2 (20) → Chest front: Left frame to Bolts behind the intakes (24) → Intakes, 1 of 2 (20) → **Stand the intakes on the front's stands** → **Press the intakes in** → Hatch (26) → Belly: Inner slide to First pull (17) → Core frame: Cover plates to Cover key (4) → Top and collar (22) → Belly: Top plate to Pull bar (7) → Belly: Cover ribs to Cover sheets (4) → **Bring the chest up** → **Try the intakes and the hatch** → Belly: Hang the rails to Cover hangers (4) → Belly: Side covers on to Hang the top plate (4) → **Fly the chest to the waist** → **Four waist bolts** → **Two service plugs** → Core frame: Corner covers (1) → Belly: Pull the belly down (0).
 <!-- /order -->
 
 ## What comes ready-made
@@ -68,9 +71,16 @@ Base: First beam to Spine nuts (26) → Rubber mounts: Base to Test stud, 1 of 4
 | Round magnet | Core dock and power | 4 | 28 mm | Sealed magnet, 28 mm |
 | Cable comb | Core dock and power | 4 | 110 mm | Moulded comb, 110 mm |
 | Power socket | Core dock and power | 2 | 99 mm | Sealed socket, 99 mm |
+| Bearing 65×100 | Shoulder hub motors | 4 | 100 mm | Sealed bearing, 100 mm |
+| Copper coil | Shoulder hub motors | 24 | 51 mm | Wound on a machine and baked in lacquer, 51 mm |
+| Magnet | Shoulder hub motors | 20 | 34 mm | One pressed and magnetised block, 34 mm |
+| Brake coil | Shoulder hub motors | 2 | 114 mm | Wound on a machine and baked in lacquer, 114 mm |
+| Angle sensor | Shoulder hub motors | 2 | 108 mm | Sealed sensor, 108 mm |
+| Plug socket | Shoulder hub motors | 2 | 86 mm | Sealed socket with its leads, 94 mm |
 | Angle sensor | Shoulder sockets | 2 | 109 mm | sealed electronics |
 | Leads | Shoulder sockets, Cockpit floor, Cockpit cage, Pilot's seat, Pilot's sticks, Pedals, Screens, Intakes, Hatch | 40 | coiled | Soft cables with their plugs on |
 | Motor plug | Shoulder sockets | 2 | 89 mm | sealed contacts |
+| Junction box | Shoulder sockets | 2 | 120 mm | sealed contacts |
 | Arm plug | Shoulder sockets | 2 | 76 mm | sealed contacts |
 | Bearing 20×42 | Cockpit wheels, Intakes | 8 | 42 mm | Sealed bearing, 42 mm |
 | Shaft bearing 12×24 | Cockpit wheels | 8 | 24 mm | Sealed bearing, 24 mm |
@@ -97,10 +107,10 @@ Base: First beam to Spine nuts (26) → Rubber mounts: Base to Test stud, 1 of 4
 | Fan | Screens | 5 | 80 mm | A sealed 80 mm fan with its own motor |
 | Screen socket | Screens | 9 | 45 mm | A sealed connector 45 mm long |
 | Display tile | Screens | 46 | 116 mm | A sealed display 0.12 square |
-| Link plug | Screens | 4 | 82 mm | A sealed plug 82 mm long |
+| Link plug | Screens | 2 | 82 mm | A sealed plug 82 mm long |
 | Vane motor | Intakes | 2 | 69 mm | A sealed gear motor the size of a matchbox; the fan's big motor is the one you build |
 | Plug | Intakes | 2 | 40 mm | A sealed connector, 40 mm across |
-| Opener motor | Hatch | 1 | 124 mm | A sealed electric motor, 124 mm; the fan's motor is the one you wind yourself |
+| Opener motor | Hatch | 1 | 124 mm | A sealed electric motor with its brake inside, 124 mm; the fan's motor is the one you wind yourself |
 | Shut switch | Hatch | 1 | 51 mm | A sealed switch, 50 mm |
 | Shut lamp | Hatch | 1 | 34 mm | A sealed lamp, 33 mm |
 | Hatch plug | Hatch | 1 | 35 mm | A sealed connector, 35 mm |
@@ -121,22 +131,24 @@ This is the approved order, with the new steps in it. Each numbered step mounts 
 | A | Build the base on the empty lift, send it down, then its treads and the four rubber mounts | By hand and bolts | – |
 | B | Grow the skeleton round you; bolt on the neck mount; run the cables down | By hand, crane, bolts | – |
 | C | Bring the bare skeleton up, build the core dock inside it from behind | Pendant: hold Up, then by hand | – |
+| D | From behind, fit the core frame round the opening: clamps, two gunmetal halves, ivory sill, then the side plates by crane | By hand, bolts, crane | C |
 | 1 | Send the frame down into the floor | Pendant: hold Down | A |
 | 2 | Slide the two shoulder sockets in from the sides; bolt them from behind | Bolts, 8 | Hip |
 | 3 | Fly both back plates in as a pair, straight down; their hooks catch in the top of the shoulder beam | Crane | Hip |
 | 4 | Build the cockpit on its track, wheels, floor, cage; hang its door; fit seat, two sticks, pedals | By hand and bolts | — |
 | 5 | **Ride it in.** At the very end it drops 5 cm onto four rubber mounts, which latch | Pilot's sticks: pull both back | New |
 | 6 | Plug in the cockpit's two cables. From inside, two panels in each side window, then the main screen on the inner door. Climb out and shut the door | By hand | 4 |
-| 7 | Two ties across the front | Bolts, 4 | 2 |
+| 7 | Fly the two ties in across the front, a bolt at each end, then wind their turnbuckles tight | Crane, bolts, 4, then wind | 2 |
 | 8 | Fly the chest front in, one big piece; four hooks drop over the front rail | Crane | 3 |
-| 9 | Reach in through each intake for two bolts, then press the intake with its ochre grille in over them | Bolts, 4, then a push | 7 |
+| 9 | Reach in through each intake for two bolts, then roll the intake with its ochre grille up on a stand and push it in over them | Bolts, 4, crane to the stand, then a push | 7 |
 | 10 | Hang the hatch and pull it shut by its ochre handle | Grab and pull | New |
 | 11 | Lower the top and its collar over the neck; four side bolts | Crane, then bolts, 4 | 8 |
 | 12 | **Bring the chest up** | Pendant: hold Up | 1 |
 | – | Push the round gauge in again: both intakes breathe and the hatch's lamp turns green. Then pull it out again. A test, any time the chest is up | Push, then pull | C |
-| 13 | Two side covers, the under-chest panel, three belly plates, tucked up out of the way | By hand, clicks in | 6 |
+| 13 | Two side covers, the under-chest panel, three belly plates, tucked up out of the way | Covers by crane and a push; the rest by hand, clicks in | 6 |
 | 14 | Fly it to the waist and land it | Crane, hold C, as today | 11 |
 | 15 | Four big waist bolts and the two service plugs, from the ropes | Bolts, 4 | 11 |
+| – | From the rear ropes, close the core frame's two lower corners over the rear bolts | Hook in, quarter turns | New |
 | 16 | **Pull the belly down:** one 0.8 m pull, three plates, clack, clack, clack | Grab and pull | 10 |
 
 Then the [core](../core/direction.md): carry its bottom shell. No two neighbouring steps share a control, and there are no levers.
@@ -175,8 +187,10 @@ them together and the cockpit sits down on its mounts. So it is all one pull, an
 
 ![Landing, bolting and closing the belly](chest-waist.jpg)
 
-The crane needs the gantry's upper leaves open; the ropes need them closed. **So no armour is fitted at the gantry.** The chest arrives
+The crane needs the gantry's upper leaves open; the ropes need them closed. **So no armour is fitted at the gantry,** with one small exception: the core frame's two corner covers. A wrench can't pass the round windows, so the frame's lower corners stay open until the rear waist bolts are in; then each gets an 11 kg cover from the rear rope: both hands hook it on, one hand turns its key, no loose pieces. The big pieces of the frame go on at the lift. The chest arrives
 wearing everything but the last pull of the belly. The leaves close once, after it lands, as today.
+
+![The back with the core frame: at the lift, finished, and from the rear rope](parts/finished-back.jpg)
 
 - **New: a second line of front ropes,** 1.7 m further out, for the two front waist bolts and the belly. All eight ropes there now stay.
 - From that line the player swings about 0.6 m, in and toward the middle, and reaches the front bolts at 1.9 m, under the raised belly plates.
@@ -185,7 +199,7 @@ wearing everything but the last pull of the belly. The leaves close once, after 
 ## What stops a mistake
 
 **One rule, the same as the core's: name the first thing you can do now.** Each step waits for the ones listed, checked in that order. If the missing one is itself
-waiting, the prompt follows its own list instead, and so on down. `chest_checks.py` holds this table and walks all 2,924 states the player can reach: every refusal can be
+waiting, the prompt follows its own list instead, and so on down. `chest_checks.py` holds this table and walks all 3,380 states the player can reach: every refusal can be
 obeyed, and obeying them always gets the step done.
 
 | Step | Waits for | What the player is told while this step is missing |
@@ -197,32 +211,35 @@ obeyed, and obeying them always gets the step done.
 | Core dock | Cables, lift up | "Build the core dock first." |
 | **Round gauge out**, whenever it is in | – | "Pull the round gauge out first." |
 | Lift down | Base, so its deck covers the pit; round gauge out; crane unhooked, belly plates, under-chest panel and belly rails off, nobody on it or under the chest | "Send the chest down first." |
-| Shoulder sockets; their bolts | Core dock, lift down; sockets | "Slide in both shoulder sockets first." "Bolt the shoulder sockets first." |
+| Core frame | Core dock, lift up | "Fit the core frame first." |
+| Shoulder sockets; their bolts | Core frame, lift down; sockets | "Slide in both shoulder sockets first." "Bolt the shoulder sockets first." |
 | Back plates | Socket bolts, which they would hide | "Hook on both back plates first." |
 | Cockpit's cage | Its wheels and floor | "Finish the cockpit's cage first." |
 | Seat, sticks, pedals, inner door | Cage | "Hang the cockpit door first." "Fit the pilot's seat first." "Fit both sticks first." "Fit the pedals first." |
-| Ride in | Core dock, lift down, inner door, seat, sticks, pedals | "Ride the cockpit in first." |
+| Ride in | Core frame, lift down, inner door, seat, sticks, pedals | "Ride the cockpit in first." |
 | Cockpit cables | Cockpit in, lift down | "Plug in both cockpit cables first." |
 | Side screens; main screen | Cockpit in | "Fit both side screens first." "Fit the main screen first." |
 | Cockpit door shut | All three screens, nobody inside | "Shut the cockpit door first." |
-| Front ties | Cockpit in | "Bolt the front ties first." |
-| Chest front; its bolts | Cockpit cables, ties, door shut; chest front | "Hook on the chest front first." "Tighten the bolts in both intakes first." |
-| Grilles | Intake bolts | "Press in both intake grilles first." |
+| Front ties; winding them | Cockpit in; both ties bolted, crane off | "Bolt the front ties first." "Wind both front ties tight first." |
+| Chest front; its bolts | Cockpit cables, ties wound, door shut; chest front | "Hook on the chest front first." "Tighten the bolts in both intakes first." |
+| Intakes onto the rolling stands | Chest front, so its stands are empty; both intakes built | "Lift both intakes onto the rolling stands first." |
+| Grilles | Intake bolts, intakes on the stands | "Press in both intake grilles first." |
 | Hatch | Intake bolts, nobody in the hatchway | "Hang the hatch and pull it shut first." |
 | Top; its bolts | Back plates, hatch; top | "Lower the top on first." "Bolt the top down first." |
-| **Lift up**, once the dock is in | Grilles, the top's bolts, nobody on it or under the chest | "Bring the chest up first." |
+| **Lift up**, once the core frame is on | Grilles, the top's bolts, nobody on it or under the chest | "Bring the chest up first." |
 | Side covers; under-chest panel | The top's bolts, lift up; the panel also the belly rails | "Fit both side covers first." "Fit the under-chest panel first." |
 | Belly rails | The top's bolts, lift up | "Fit both belly rails first." |
 | Belly plates, inside one first | Belly rails, lift up; then each other in turn | "Fit the bottom belly plate first." "Fit the middle belly plate first." "Fit the top belly plate first." |
 | Crane on the chest | Side covers, under-chest panel, belly plates | "Hook the crane onto the chest first." |
 | Lifted off; landed on the waist | Crane on the chest, round gauge out; to land, upper leaves open | "Land the chest on the waist first." |
 | Waist bolts; service plugs | Landed, upper leaves closed | "Bolt the chest to the waist first." |
+| Corner covers | Waist bolts, upper leaves closed | "Hook on both corner covers first." |
 | Crane let go; belly pulled down | All four waist bolts | – |
 
 - **Anyone on the lift,** in the frame or in the cockpit: "Step off the lift." **Anyone inside the yellow line:** "Step out from under the chest." Both also stop it while it moves.
 - **You can't shut yourself in.** Pulling the inner door to from the pilot's seat: "Climb out of the cockpit first." Pulling the hatch down on yourself: "Step out of the hatchway first."
 - **The round gauge comes out before the lift moves or the chest flies.** It stands behind the lift on its own stand, with its nose in the core's way in. It goes in only while the chest is up on the lift, for the dock's tests and to try the intakes and the hatch.
-- **Neck mount and shoulder sockets stay on the crane until their bolts are tight:** their weight hangs out past their seat. The crane lets go only then: "Bolt the neck to the shoulder beam first." "Bolt the shoulder socket to the beam first."
+- **Neck mount and shoulder sockets stay on the crane until their bolts are tight:** their weight hangs out past their seat. So does each front tie, which rests on nothing. The crane lets go only then: "Bolt the neck to the shoulder beam first." "Bolt the shoulder socket to the beam first." "Bolt the front ties first."
 - **While the chest hangs on the crane** nothing comes off it and the lift stays up: "Set the chest down first." Once it stands on the robot, the pendant's lamp is out and it offers nothing: the deck left
   with the chest, so the floor plate stays up over the pit. Belly plates and panel come off only at the lift.
 - **To undo:** "Unhook the crane first." "Take the under-chest panel off first." The belly plates come off outside one first: "Take the top belly plate off first."
@@ -257,7 +274,7 @@ obeyed, and obeying them always gets the step done.
 | Back plate hooks | \|X\| 1.10..1.35, on the beam's top at Z14.62, ending at Y−0.76, behind the lifting posts. A catch 0.08 deep drops into a slot in the beam, Y−0.86..−0.80. Straight down all the way |
 | Backpack pads | As they were, each with a 60 mm lip to hook on: a slot behind its top edge, Y−1.42..−1.36. Two M24 threads a pad, \|X\| 0.82 and 0.94, Z12.80 and 14.35 |
 | Backpack power | Two sockets, (±0.35, −1.12, 12.82), Ø0.12, facing back from the bar over the core's door, each with five blind holes for the plug's pins and a slot for its key: [the pattern](parts/README.md#the-backpacks-power-plugs) |
-| Middle of the back | Open until the core is in. Its cover belongs to the backpack |
+| Middle of the back | **Core frame A** (user, 2026-12-25): a gunmetal heart frame round the core's door, ivory side plates and sill, [built here](parts/coreframe.md). The brow and the port caps belong to the backpack. The back plates' inner post and foot rib are ivory, with a 15 mm chamfer on the skins beside them |
 | Belly plates | Z12.20..11.70, 11.80..11.30 and 11.40..10.90 when down. 25 mm thick, each 30 mm further in than the one above, so the last clears the waist band by 0.03 |
 | Under-chest panel | Z12.22..12.53, Y+1.30 at the bottom to +2.00 at the top. At floor level it reaches Y+1.75 and the opening ends at +1.30 |
 | Side covers (new) | Dark panels, \|X\| 1.18..2.02, Y−0.80..+1.08, Z11.45..13.25. They end above the service plugs |

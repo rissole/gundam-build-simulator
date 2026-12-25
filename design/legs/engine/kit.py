@@ -140,7 +140,7 @@ class Piece:
     """pn: part number. page: the page it goes on. add/cut: its solids and its holes, in place. at: places as offsets; mirror 'x' also puts one at -X ('y' at -Y).
     way: offsets it passes on its way in, ending where it sits, e.g. [(0,0,.2)]. joint: how it is held for good; holds: what holds it until then; job: what it does.
     around: (count, point, axis, degrees) sets that many round an axis, degrees apart (left out: evenly round); the way in and `apart` turn with each one.
-    carry: pocket, hand, two-hand or crane. mat: a colour of COL. made: its material in words. ready: why it comes ready-made, for a sealed thing the size of a fist."""
+    carry: pocket, hand, two-hand, trolley (over 60 kg: the parts trolley, slid across at the height of the work) or crane. mat: a colour of COL. made: its material in words. ready: why it comes ready-made, for a sealed thing the size of a fist."""
     def __init__(s, pn, name, page, add, job, joint, holds, way=(), cut=(), at=((0, 0, 0),), mirror="", around=None, carry="hand", tool="hand", mat="frame", made="steel", ready="", apart=None, label=True):
         s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, carry, tool, mat, made, ready, label
         s.way = [tuple(w) for w in way]+[(0, 0, 0)]; s.apart = tuple(apart) if apart else s.way[0]
@@ -223,7 +223,7 @@ def unsupported(q, there, downs):
         if not w: return ""
         why = why or w
     return why
-def seconds(piece): return {"pocket": 5, "hand": 9, "two-hand": 16, "crane": 55}[piece.carry]*len(piece.placed)
+def seconds(piece): return {"pocket": 5, "hand": 9, "two-hand": 16, "trolley": 22, "crane": 55}[piece.carry]*len(piece.placed)
 def minutes(sub): return (sum(map(seconds, sub.pieces))+sum(6+p.extra for p in sub.pages))/60
 def check(sub, quiet=False):
     bad, say = [], (lambda *a, **k: None) if quiet else print; ids = [p.id for p in sub.pages]; fits = {frozenset(f[:2]) for f in sub.fits}
@@ -255,7 +255,7 @@ def check(sub, quiet=False):
                     if v: clash.add((q.key, b.key)); bad.append(f"{q.key} {q.piece.name} {'on its way in' if any(o) else 'in place'} cuts {v*1000:.0f} mm or more into {b.key}{' '+b.piece.name if hasattr(b, 'piece') else ''} at {[round(x, 3) for x in o]}")
             down.append(q)
         for p in sub.on(page):                                   # what rests has to be borne; what a hand holds has to be light
-            if p.carry != "crane" and BYHAND.search(p.holds) and (kg := weight(p, 2000)) > HAND_KG: bad.append(f"{p.pn} {p.name} weighs {kg:.0f} kg and is held by hand: {p.holds}")
+            if p.carry not in ("crane", "trolley") and BYHAND.search(p.holds) and (kg := weight(p, 2000)) > HAND_KG: bad.append(f"{p.pn} {p.name} weighs {kg:.0f} kg and is held by hand: {p.holds}")
             if (not ONLY or short(p.pn) in ONLY) and p.size[0] > .15 and RESTS.search(p.holds) and not ELSE.search(p.holds) and p.pn not in sub.borne:
                 for q in p.placed:
                     way = [q.turn(o) for o in p.way]; last = _unit([a-b for a, b in zip(way[-1], way[-2])]) if len(way) > 1 and any(way[-2]) else (0, 0, -1)

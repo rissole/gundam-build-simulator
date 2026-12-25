@@ -81,6 +81,12 @@ checks pass. Rendered review still runs only on explicit request; without that
 evidence, describe the presentation as unreviewed rather than inferring approval.
 Preserve positive playtest findings as constraints for subsequent iteration.
 
+Every objective needs an obvious target in the world, proved by running the live
+guidance: the part to fetch glows, the place it goes glows amber and turns green
+when the press will act (also a rig, stand or cart), and machine work lights its
+control and target position. A page without one isn't finished. See "Direction
+first" in `design/game/review-process.md`.
+
 ## Author the assembly and its instructions together
 
 Use the source manifest and construction design to identify exact physical

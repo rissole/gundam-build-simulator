@@ -50,6 +50,9 @@ func run() -> void:
 	latches=machine(preload("res://scripts/shin_latches.gd"),"shin_latches")
 	latches.specs=game.leg_content.equipment.shin_latches
 	for id in latches.specs:latches.shut[id]=false
+	var couplings=machine(preload("res://scripts/line_couplings.gd"),"line_couplings")
+	couplings.specs=game.leg_content.equipment.line_couplings
+	for id in couplings.specs:couplings.made[id]=true
 	var supports=machine(preload("res://scripts/module_supports.gd"),"module_supports")
 	supports.locks={"yaw":true,"lean":true};supports.jaws.resize(4);supports.jaws.fill(0.0);supports.jaw_goals.resize(4);supports.jaw_goals.fill(0.0)
 	braces=machine(preload("res://scripts/passive_joint_restraints.gd"),"joint_restraints")

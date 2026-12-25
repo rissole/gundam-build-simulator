@@ -112,6 +112,7 @@ place on the east side, and add each new half to `sections` with its own bins; `
 | L5 | the same side; then aisle 1 east | large -16.25: LG-451, 455-B. Panel -17.85: LG-441. Shelves -18.65: LG-450, 453, 455-A. East, after FA-105: large -11.45: LG-452; cabinet -12.25: LG-454, 506-A |
 | L3, L6 | aisle 5 west, x -8.05 to -7.45 | large -9.85: LG-444. Long -12.25: LG-503-L, 510. Long -14.65: LG-506-B |
 | L6a (built) | aisle 5 east, after the old end wall's bins; small ones in the Legs cabinet | Large: LG-250-L, 255. Drawers: LG-256, 500, 505 |
+| L6b (built) | aisle 5: the long bay above; east, after LG-255 | Long: LG-503-L, 510, lying along the shelf. Large: LG-501-L. Cabinet: LG-502-A, 502-B |
 
 ## Not proven
 

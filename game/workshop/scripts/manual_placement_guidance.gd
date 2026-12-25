@@ -29,6 +29,7 @@ const MAX_SOURCES = 8
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Storage = preload("res://scripts/part_storage.gd")
+const Rack = preload("res://scripts/waiting_rack.gd")
 ## Metres from the eye to the nearest destination within which the turn cue shows.
 const TURN_RANGE = 3.5
 ## Within this sine of straight behind, either way round is about as short:
@@ -51,6 +52,8 @@ var _turn_points: Array = []
 ## The workshop's shared marker, or this cue's own when it runs alone (tests).
 var cue_marker: Node3D
 var owns_marker := false
+## The build last cued to be moved out of the step's way.
+var _moved := ""
 var _bounds := AABB()
 var _has_bounds := false
 var component_ghosts: Array[MeshInstance3D] = []
@@ -122,29 +125,63 @@ func clear() -> void:
 ## Destinations for the held part on the tracked step's current objective:
 ## {"owner","sid"} for a component, {"owner","sid","build"} for a held assembly
 ## and {"station","build"} for the step's own build. Before the step's own
-## build is on a stand, {"pickup","build"} cues the build where it lies.
+## build is on a stand, {"pickup","build"} cues the build where it lies, and
+## {"home","build"} where another one in the hands goes back to.
 func placements() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var step: Dictionary = game.manual_progress.tracked()
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return result
 	var owner := str(step.owner)
 	var held_build: String = game.held_build()
+	var taken := machine_load(step)
+	if not taken.is_empty():
+		if held_build==taken.build and game.station_error(taken.station,taken.build).is_empty():result.append(taken)
+		return result
 	# A workbench build not yet started lies loose (on its bench or wherever it
 	# was set down); nothing fits until it hangs on a stand, so cue the build.
 	var builds = game.get("builds")
 	if held_build.is_empty() and builds is Dictionary and builds.has(owner) and str(game.model.assemblies[owner].get("location",""))=="loose":
-		result.append({"pickup":owner,"build":owner})
+		var first := _clears_stand(owner) if _free_station(owner).is_empty() else ""
+		_moved = first
+		if first.is_empty():first = owner
+		result.append({"pickup":first,"build":first})
 		return result
 	# The step's own build is worked on on a workbench stand.
 	if held_build==owner:
 		var station := _free_station(owner)
+		var other := _clears_stand(owner) if station.is_empty() else ""
 		if not station.is_empty():result.append({"station":station,"build":owner})
+		elif not other.is_empty():
+			_moved = other
+			result.append({"pickup":other,"build":other})
+		return result
+	# The step's own build waits to be hung up and the hands hold another, taken out of
+	# its way: that one goes home (coil_winder.gd carried() takes the click), or with its home
+	# full to a bench this step has no use for, or to the floor in front of its home.
+	if not held_build.is_empty() and builds is Dictionary and builds.has(owner) and builds.has(held_build) and str(game.model.assemblies[owner].get("location",""))=="loose":
+		var station := ""
+		if game.components.home_full(held_build):
+			var wanted := _free_station(owner)
+			station = _free_station(held_build,game.stations[wanted].get_parent() if not wanted.is_empty() else null)
+		var room: bool = station.is_empty() and game.components.set_down_pose(held_build)!=null
+		_moved = held_build if room else ""
+		if room and not Rack.has(held_build):result.append({"home":held_build,"build":held_build})
+		elif not station.is_empty():result.append({"station":station,"build":held_build})
 		return result
 	if not game.interactable_assembly(owner):return result
 	var slots := objective_slots(step)
-	if not held_build.is_empty():return _destinations(owner,slots,held_build,true)
+	if not held_build.is_empty():
+		result = _destinations(owner,slots,held_build,true)
+		if result.is_empty():result = _taken_early(step)
+		# One with a place on the waiting rack is shown it there (coil_winder.gd).
+		var winder = game.equipment.get_equipment("coil_winder") if result.is_empty() and moves(held_build) else null
+		if winder!=null and winder.carried()!=held_build:
+			var station := _free_station(held_build,_bench_of(owner))
+			if not station.is_empty():result.append({"station":station,"build":held_build})
+		return result
 	var uid: String = game.components.selected_uid(game.selected_kind)
 	if not uid.is_empty():result = _destinations(owner,slots,uid,false)
+	if result.is_empty():result = _taken_early(step)
 	# A part the objective takes, waiting in another pocket, counts as in hand:
 	# the one that goes in next, which the action bar marks (next_pocket()).
 	if result.is_empty():
@@ -157,6 +194,23 @@ func placements() -> Array[Dictionary]:
 			if not pocketed.is_empty():result = _destinations(owner,slots,pocketed,false)
 			if not result.is_empty():break
 	return result
+
+## The build the current objective has the player set on a machine's own place
+## (equipment.gd manual_load()): {"station","build"}, or {}. No connection is
+## filled and no control pressed, so it is guided like a part: the build glows
+## where it lies, then its place on the machine glows.
+func machine_load(step: Dictionary) -> Dictionary:
+	var objective := current_objective(step)
+	if objective.get("op","") != "operate" or game.get("equipment") == null:return {}
+	var machine = game.equipment.get_equipment(str(objective.get("machine","")))
+	return machine.manual_load(objective) if machine != null else {}
+
+## The tracked step's objective to do now, or {}.
+func current_objective(step: Dictionary) -> Dictionary:
+	var objectives: Variant = step.definition.get("objectives")
+	if not objectives is Array:return {}
+	var index := int(game.manual_progress.evaluation(str(step.owner),int(step.page)).get("current",-1))
+	return objectives[index] if index>=0 and index<objectives.size() else {}
 
 ## The connections of the tracked step's current objective that hands could fill
 ## now but for a machine out of place, in its order: "owner/slot" -> part kind.
@@ -190,14 +244,14 @@ func next_pocket() -> String:
 		if next.is_empty() and game.model.pockets.has(kind):next = kind
 	return next
 
+## Whether `build` is the one last cued to be moved out of the step's way.
+func moves(build: String) -> bool:return not build.is_empty() and build==_moved
+
 ## The connections the tracked step's current objective fills by hand.
 func objective_slots(step: Dictionary) -> Array:
 	var page: Dictionary = step.definition
 	if not page.has("objectives"):return page.get("slots",[]) if page.get("slots") is Array else []
-	var index := int(game.manual_progress.evaluation(str(step.owner),int(step.page)).get("current",-1))
-	var objectives: Array = page.get("objectives",[])
-	if index<0 or index>=objectives.size():return []
-	var objective: Dictionary = objectives[index]
+	var objective := current_objective(step)
 	var op := str(objective.get("op",""))
 	if op=="fit":return objective.get("slots",[]) if objective.get("slots") is Array else []
 	# A seat performed through a machine is guided by its controls instead.
@@ -223,11 +277,23 @@ func _destinations(owner: String, slots: Array, what: String, build: bool) -> Ar
 		if result.size()==MAX_COMPONENTS:break
 	return result
 
+## Where what is in the hands goes when it is for a later one of the page's hand objectives,
+## taken before the lit one, and could go in now (2026-12-26: with foot
+## STEP C03's second part first in the hands its place stayed dark, and the lit shelf refused).
+func _taken_early(step: Dictionary) -> Array[Dictionary]:
+	var held_build: String = game.held_build()
+	var held: String = held_build if not held_build.is_empty() else game.model.held_item()
+	if held.is_empty() or objective_slots(step).is_empty():return []
+	return _destinations(str(step.owner),batch_slots(step).map(func(entry):return entry.sid),held,not held_build.is_empty())
+
 ## The connections one trip fetches parts for: the current objective's, then
 ## those of the hand-fitting objectives straight after it, up to the page's next
 ## machine objective still to do (operate, connect, detach, or a seat through a
 ## machine). Each entry is {"sid","objective"} (the objective's index). Empty
-## while the current objective is machine work: its control cues guide it.
+## while the current objective is machine work: its control cues guide it. But
+## where that work takes the player up (equipment.gd manual_climbs()), what goes on
+## from up there is fetched first (2026-12-25: the feed manifold's page lit the
+## walkway's lever, up the stair, before the shelf on the floor).
 func batch_slots(step: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var page: Dictionary = step.definition
@@ -239,6 +305,10 @@ func batch_slots(step: Dictionary) -> Array[Dictionary]:
 	var ticked: Array = evaluation.get("ticked",[]) if evaluation.get("ticked") is Array else []
 	var objectives: Array = page.get("objectives",[])
 	if index<0:return result
+	# The nuts to turn up there come before the hoses, but need nothing fetched
+	# (2026-12-26: "Inner hoses" lit the lever with its hoses still on their shelf).
+	var up := _climbs(objectives[index])
+	while index<objectives.size() and (_climbs(objectives[index]) or (up and _by_hand(objectives[index])) or (index<ticked.size() and bool(ticked[index]))):index += 1
 	for i in range(index,objectives.size()):
 		var objective: Dictionary = objectives[i]
 		var op := str(objective.get("op",""))
@@ -248,6 +318,27 @@ func batch_slots(step: Dictionary) -> Array[Dictionary]:
 		# A machine state already right (an open clamp) is no step between.
 		elif not (i<ticked.size() and bool(ticked[i])):break
 	return result
+
+func _climbs(objective: Dictionary) -> bool:
+	if objective.get("op","")!="operate" or game.get("equipment") == null:return false
+	var machine = game.equipment.get_equipment(str(objective.get("machine","")))
+	return machine != null and machine.manual_climbs(objective)
+
+func _by_hand(objective: Dictionary) -> bool:
+	if objective.get("op","")!="operate" or game.get("equipment") == null:return false
+	var machine = game.equipment.get_equipment(str(objective.get("machine","")))
+	return machine != null and machine.manual_by_hand(objective)
+
+## Whether the current objective takes the player up and its trip isn't all in hand
+## yet: the shelves glow, and its control waits.
+func fetching_first() -> bool:
+	var step: Dictionary = game.manual_progress.tracked()
+	return not step.is_empty() and _climbs(current_objective(step)) and not pickup_sources().is_empty()
+
+## The objective of the tracked step the player is on now, by the light: while its
+## parts come first, the one they are for (the manual panel marks its row).
+func leading_objective(current: int) -> int:
+	return int(batch_slots(game.manual_progress.tracked())[0].objective) if fetching_first() else current
 
 ## Every place the trip for batch_slots() still fetches from, in trip order
 ## (the hand part first, as it goes in first, then the pocket kinds in the order
@@ -267,7 +358,17 @@ func pickup_sources() -> Array[Dictionary]:
 	var step: Dictionary = game.manual_progress.tracked()
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return found
 	var owner := str(step.owner)
+	# A build the machine takes by hand, once its place is ready for it.
+	var taken := machine_load(step)
+	if not taken.is_empty():
+		if game.held_build()!=taken.build and game.station_error(taken.station,taken.build).is_empty():found.append_array(_lying(taken.build))
+		return found
 	if not game.interactable_assembly(owner):return found
+	# What must be moved before the step's work can go on comes before its parts.
+	var other := _in_the_way(owner,step)
+	if not other.is_empty() and game.held_build()!=other:
+		_moved = other
+		return _lying(other)
 	var batch := batch_slots(step)
 	if batch.is_empty():return found
 	var assembly: Dictionary = game.model.assemblies[owner]
@@ -318,7 +419,7 @@ func pickup_sources() -> Array[Dictionary]:
 		if slot.has("assembly"):hand_builds[what] = str(slot.get("milestone",""))
 		else:hand_kinds[what] = true
 	var eye: Vector3 = game.camera.global_position
-	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _holds(hand_wanted):
+	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _holds(hand_wanted) and _taken_early(step).is_empty():
 		var candidates: Array[Dictionary] = []
 		for kind in hand_kinds:candidates.append_array(_part_sources(kind))
 		candidates.append_array(_build_sources(hand_builds))
@@ -400,13 +501,19 @@ func _build_sources(definitions: Dictionary) -> Array[Dictionary]:
 	var builds = game.get("builds")
 	for id in builds if builds is Dictionary else {}:
 		var build: Dictionary = game.model.assemblies[id]
-		if not definitions.has(build.definition) or not str(build.get("parent","")).is_empty():continue
-		var location := str(build.get("location",""))
-		if location!="loose" and not location.begins_with("station:"):continue
+		if not definitions.has(build.definition):continue
 		if game.model.definitions.assemblies.get(build.definition,{}).get("carry_class","")=="equipment":continue
 		var milestone: String = definitions[build.definition]
 		if not milestone.is_empty() and not game.model.milestone(id,milestone):continue
-		result.append({"pickup":id,"build":id,"point":game.bodies[id].global_position})
+		result.append_array(_lying(id))
+	return result
+
+## The build `id` as a pickup source while it lies loose or on a stand.
+func _lying(id: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var build: Dictionary = game.model.assemblies[id]
+	var location := str(build.get("location",""))
+	if str(build.get("parent","")).is_empty() and (location=="loose" or location.begins_with("station:")):result.append({"pickup":id,"build":id,"point":game.bodies[id].global_position})
 	return result
 
 func _nearest(candidates: Array[Dictionary], eye: Vector3) -> Dictionary:
@@ -419,21 +526,63 @@ func _nearest(candidates: Array[Dictionary], eye: Vector3) -> Dictionary:
 			found = candidate
 	return found
 
-## The nearest station that is empty and large enough for the build.
-func _free_station(build: String) -> String:
+## The nearest station that is empty and large enough for the build, one where its work
+## can go on before one where another build must be moved first; none on bench `except`.
+func _free_station(build: String, except: Node = null) -> String:
 	var best := ""
 	var best_distance := INF
+	var best_clear := false
+	var registry = game.get("equipment")
 	for station in game.stations:
 		var node: Node3D = game.stations[station]
-		if game.has_method("station_accepts") and not game.station_accepts(station,build):continue
+		if (except!=null and node.get_parent()==except) or not _takes(station,build):continue
 		if game.has_method("station_error") and not game.station_error(station,build).is_empty():continue
-		if not SolidHandling.fits_station(game.bodies[build],node,game.station_hold(build) if game.has_method("station_hold") else Transform3D.IDENTITY,not game.has_method("station_turns") or game.station_turns(build)):continue
 		if game.model.assemblies.keys().any(func(id):return id!=build and game.model.assemblies[id].location=="station:"+station):continue
+		var clear: bool = registry==null or not registry.has_method("in_the_way") or registry.in_the_way(build,station).is_empty()
 		var distance: float = game.camera.global_position.distance_squared_to(node.global_position)
-		if distance<best_distance:
+		if (clear and not best_clear) or (clear==best_clear and distance<best_distance):
 			best = station
 			best_distance = distance
+			best_clear = clear
 	return best
+
+## Whether `station` is one for `build`, and large enough.
+func _takes(station: String, build: String) -> bool:
+	if game.has_method("station_accepts") and not game.station_accepts(station,build):return false
+	return SolidHandling.fits_station(game.bodies[build],game.stations[station],game.station_hold(build) if game.has_method("station_hold") else Transform3D.IDENTITY,not game.has_method("station_turns") or game.station_turns(build))
+
+func _bench_of(build: String) -> Node:
+	var node = game.stations.get(str(game.model.assemblies[build].location).trim_prefix("station:"))
+	return node.get_parent() if node is Node3D else null
+
+## With no workbench free for `build`: the nearest build to take off one that could hold
+## it, a finished one if any.
+func _clears_stand(build: String) -> String:
+	var benches := {}
+	for station in game.stations:
+		if not game.stations[station].has_meta("accepts_builds") and _takes(station,build):benches[game.stations[station].get_parent()] = true
+	var best := ""
+	var best_score := INF
+	for id in game.builds:
+		if id==build or not benches.has(_bench_of(id)):continue
+		var score: float = game.camera.global_position.distance_to(game.bodies[id].global_position)
+		if game.model.assemblies[id].slots.values().any(func(uid):return str(uid).is_empty()):score += 1000
+		if game.components.home_full(id):score += 2000
+		if score<best_score:
+			best = id
+			best_score = score
+	return best
+
+## The build that keeps the step's current work from going on where `owner` hangs, or "".
+func _in_the_way(owner: String, step: Dictionary) -> String:
+	var registry = game.get("equipment")
+	var at := str(game.model.assemblies[owner].get("location",""))
+	if registry==null or not registry.has_method("in_the_way") or not at.begins_with("station:"):return ""
+	var other: String = registry.in_the_way(owner,at.trim_prefix("station:"))
+	if other.is_empty():return ""
+	for sid in objective_slots(step):
+		if str(game.model.assemblies[owner].slots.get(sid,"-")).is_empty() and not registry.placement_error(owner,sid).is_empty():return other
+	return ""
 
 func update() -> void:
 	clear()
@@ -586,6 +735,7 @@ func _previewed(placement: Dictionary) -> bool:
 	if placement.has("trolley"):return target.get("action","")=="take:"+placement.trolley
 	# Aiming at the build to pick it up: its pickup outline takes over.
 	if placement.has("pickup"):return target.get("type","")=="assembly" and target.get("build","")==placement.build
+	if placement.has("home"):return target.get("action","")=="put:"+placement.home
 	if not is_instance_valid(game.ghost) or not game.ghost.visible:return false
 	if placement.has("station"):return target.get("type","")=="prep" and target.get("station","")==placement.station
 	if placement.has("build"):return target.get("type","")=="mount" and target.get("owner","")==placement.owner and target.get("mount","")==placement.sid
@@ -612,6 +762,7 @@ func _show_assembly(placement: Dictionary) -> void:
 		var visual = child.get_meta("body_visual")
 		child.visible = is_instance_valid(visual) and visual.visible
 	if placement.has("pickup"):assembly_ghost.global_transform = game.assembly_node(build).global_transform
+	elif placement.has("home"):assembly_ghost.global_transform = game.components.set_down_pose(build)
 	elif placement.has("station"):assembly_ghost.global_transform = game.stations[placement.station].global_transform*(game.station_hold(build) if game.has_method("station_hold") else Transform3D.IDENTITY)
 	else:assembly_ghost.global_transform = game.runtime.mount_pose(placement.owner,placement.sid,build)
 	assembly_ghost.visible = true

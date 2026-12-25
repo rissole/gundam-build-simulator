@@ -1,5 +1,5 @@
 extends "res://tests/kit/crane_ride_section.gd"
-## The crane console's one control always brings the player back to the crane
+## The crane teleporter's one control always brings the player back to the crane
 ## platform (playtest 2026-12-24: the leg was picked up, the player jumped off
 ## and could not reach the crane again). The hip's trip is left at every phase,
 ## live and through a save: the console then stands the player on the platform
@@ -13,7 +13,7 @@ const AWAY := Vector3(5.5,.02,26.5)
 func run() -> void:
 	summary_label="CRANE_TELEPORT"
 	evidence="res://verification/crane-teleport.json"
-	evidence_scope="mechanical: the crane console's teleport at every phase of the hip's trip, live and reloaded; staged player, placed hook"
+	evidence_scope="mechanical: the crane teleporter's teleport at every phase of the hip's trip, live and reloaded; staged player, placed hook"
 	if not await start("pelvis"):finish();return
 	bind();driver=PlayerDriver.new(game)
 	await in_the_way()
@@ -151,11 +151,11 @@ func in_the_way() -> void:
 	var platform=game.equipment.get_equipment("mobile_platform");var home: Transform3D=platform.global_transform
 	platform.global_position=Vector3(spot.x,home.origin.y,spot.z);await frames(3)
 	var error: String=await teleport_to_crane()
-	expect(error=="Move the mobile platform away from the crane console." and ride.rider()==null and ride.phase=="","a mobile platform on the boarding spot refuses, by name: "+error)
+	expect(error=="Move the mobile platform away from the crane teleporter." and ride.rider()==null and ride.phase=="","a mobile platform on the boarding spot refuses, by name: "+error)
 	platform.global_transform=home;await frames(3)
 	var part: Node3D=loose_part(spot+Vector3(0,.4,0));await frames(20)
 	error=await teleport_to_crane()
-	expect(error.begins_with("Move the ") and error.ends_with(" away from the crane console.") and ride.rider()==null,"so does a part lying there: "+error)
+	expect(error.begins_with("Move the ") and error.ends_with(" away from the crane teleporter.") and ride.rider()==null,"so does a part lying there: "+error)
 	clear_part(part);await frames(3)
 
 func loose_part(at: Vector3) -> Node3D:
@@ -187,8 +187,8 @@ func what_the_player_holds() -> void:
 	game.player_controller.crouch_on=true;await frames(5)
 	expect(game.crouched,"and crouches")
 	# Walks up with W held, as a player does, and presses E.
-	driver.stage_pose("at the crane console",crane.console_node.global_position*Vector3(1,0,1)+Vector3(0,.02,.9));await frames(4)
-	driver.look(crane.console_node.global_position);driver.key(KEY_W);driver.tap(KEY_E);await frames(20)
+	await driver.aim_at_teleporter()
+	driver.key(KEY_W);await driver.press_teleporter();await frames(20)
 	expect(ride.rider()!=null and game.player.global_position.distance_to(ride._deck_world())<.35,"W still held from the walk does not walk the player off the platform: "+str(game.player.global_position-ride._deck_world()))
 	driver.key(KEY_W,false);await frames(2)
 	expect(not game.crouched and not game.player_controller.crouch_on and absf(game.camera.position.y-1.63)<.01,"the player arrives standing")

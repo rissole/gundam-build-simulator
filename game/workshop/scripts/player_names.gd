@@ -7,30 +7,30 @@ extends RefCounted
 
 ## Equipment by id, as the hangar would paint it.
 const EQUIPMENT = {
-	"foot_jig":"Foot cradle","module_supports":"module stand","core_guide":"core guide",
-	"backpack_hinge":"backpack hinge","arm_cassette":"arm cassette","left_shoulder":"shoulder stand",
+	"foot_jig":"Foot cradle","module_supports":"heavy module rig","core_guide":"core guide",
+	"backpack_hinge":"backpack hinge","arm_cassette":"arm rig","left_shoulder":"shoulder stand",
 	"right_shoulder":"shoulder stand","leg_rail":"leg rail","left_lift":"work lift","right_lift":"work lift",
 	"left_shelf":"lift shelf","right_shelf":"lift shelf","service_crane":"crane","foot_carrier":"foot rig",
 	"joint_restraints":"joint brace","workshop_access":"gantry","mobile_platform":"mobile platform",
-	"rope_access":"rope rig","work_stands":"workbench stand","hip_rig":"hip rig","sole_pallets":"sole pallet","knee_ram":"knee ram","shin_latches":"harness clamp","parts_trolley":"parts trolley",
+	"rope_access":"rope rig","work_stands":"workbench stand","hip_rig":"hip rig","sole_pallets":"sole pallet","knee_ram":"knee ram","shin_latches":"harness clamp","line_couplings":"pipe coupling","parts_trolley":"parts trolley",
 	"coil_winder":"coil winder",
 	"core_clamps":"lid clamps",
 }
 ## Scenery by the first word its id contains; order matters ("gantry_jaw" is gantry).
 const SCENERY = [
 	["core_rack","waiting rack"],
-	["tailstock","foot clamp"],["headstock","hip clamp"],["baytower","bay tower"],["galleryl_ram","knee ram"],["galleryr_ram","knee ram"],["gallery","gallery"],
-	["cradle","leg cradle"],["sole_pit_plate","floor plate"],["sole_pit_liner","pit wall"],["sole_pit","pit edge"],
+	["tailstock","foot clamp"],["headstock","hip clamp"],["baytower","bay tower"],["galleryl_ram","knee ram"],["galleryr_ram","knee ram"],["gallery","walkway"],
+	["cradle","leg cart"],["sole_pit_plate","floor plate"],["sole_pit_liner","pit wall"],["sole_pit","pit edge"],
 	["outer_inner","railing"],["wreck","wreck"],["lectern","lectern"],["lockhousing","lock housing"],
 	["ceiling","ceiling"],["landing","landing"],
-	["gantry","gantry"],["wing","gantry"],["crane","crane"],["lift","lift"],["elevator","lift"],
+	["gantry","gantry"],["wing","gantry"],["crane_column","crane column"],["crane_base","crane column"],["cranerack","storage rack"],["crane","crane"],["lift","lift"],["elevator","lift"],
 	["shelf","shelf"],["drawer","parts drawer"],["table","table"],["bench","workbench"],["stand","stand"],
-	["pallet","pallet"],["cassette","arm cassette"],["rope","rope rig"],["davit","rope rig"],["boom","rope rig"],
+	["pallet","pallet"],["cassette","arm rig"],["rope","rope rig"],["davit","rope rig"],["boom","rope rig"],
 	["stair","stairs"],["case","display case"],["ramp","ramp"],["door","door"],["wall","wall"],["roof","roof"],["truss","roof"],
-	["floor","floor"],["rail","railing"],["guard","railing"],["post","railing"],["store","storage rack"],
-	["saddle","storage rack"],["pad","storage rack"],["bulky","storage rack"],["jaw","storage rack"],
+	["_floor","gantry deck"],["floor","floor"],["bulky","heavy module rig"],["store","storage rack"],
+	["rail","railing"],["guard","railing"],["post","railing"],["saddle","storage rack"],["pad","storage rack"],["jaw","storage rack"],
 	["access_gate","access gate"],["gate","access gate"],["arm_park_pedestal","arm parking stand"],["pedestal","stand"],
-	["deck","deck"],
+	["decksolid","balcony"],["deck","deck"],
 ]
 ## Equipment supports by id (or id prefix ending "_"), as the player knows the
 ## machine or place: the crane carries, the toe carriage holds the forefoot.
@@ -38,7 +38,7 @@ const SUPPORTS = [
 	["crane_rigging","crane"],["foot_jig","Foot cradle"],["foot_cradle_pad","Foot cradle"],["foot_prop","core prop"],
 	["foot_carriage","toe carriage"],["foot_carrier","foot rig"],["foot_rig_pallet","sole pallet"],
 	["pallet_rest","pallet rest"],["leg_holder","leg holder"],["keel_slide","keel slide"],["socket_stand_","socket stand"],
-	["core_guide","core guide"],["arm_cassette","arm rig"],["cassette_","arm rig park"],["bulky_fixture","heavy module stand"],
+	["core_guide","core guide"],["arm_cassette","arm rig"],["cassette_","arm rig park"],["bulky_fixture","heavy module rig"],
 	["heavy_rack_","heavy-part rack"],["leg_queue_","leg parking"],["leg_","leg rack"],["pelvis_gantry","gantry"],
 	["left_","lift shelf"],["right_arm_store","arm store"],["right_","lift shelf"],
 ]
@@ -54,8 +54,11 @@ static func short(title: String) -> String:
 	return parts[1] if numbered else first
 
 ## A name inside a sentence: "Ankle ring" -> "ankle ring", "Diagonal brace, left"
-## -> "left diagonal brace", "Eye pin, 40 mm" -> "40 mm eye pin"; part numbers stay.
+## -> "left diagonal brace", "Structural shin · left hand" -> "left structural shin",
+## "Eye pin, 40 mm" -> "40 mm eye pin"; part numbers stay.
 static func inline(name: String) -> String:
+	for hand in ["left","right"]:
+		if name.ends_with(" · "+hand+" hand"):return hand+" "+inline(name.trim_suffix(" · "+hand+" hand"))
 	var which := name.get_slice(", ",1) if name.count(", ") == 1 else ""
 	if which in ["left","right","front","rear"] or which.ends_with(" mm"):return which+" "+inline(name.get_slice(", ",0))
 	if name.length() > 1 and name[0] != name[0].to_lower() and name[1] == name[1].to_lower() and name[1] != name[1].to_upper():
@@ -131,17 +134,63 @@ static func handler(model, kind: String = "", definition: String = "", source_su
 	# Equipment-class loads go to and from their stores on the crane.
 	return "crane" if found.is_empty() or "crane" in found or found.all(func(name):return name.ends_with("store") or name.ends_with("rack")) else found[0]
 
-## A carried or loose body: its part, or the assembly it belongs to.
+## A carried or loose body: its part, or the assembly it belongs to. A crane load on
+## its stand is a child of the crane, and still the part it is.
 static func body(model, node: Node) -> String:
+	if model == null:return ""
+	var load_uid: String = str(node.get_meta("equipment_item_uid",""))
+	if model.items.has(load_uid):return part(model,model.items[load_uid].kind)
 	if node.has_meta("assembly_id"):return assembly(model,model.top_level(str(node.get_meta("assembly_id"))))
 	if node is WorkshopPart and not node.kind.is_empty():return part(model,node.kind)
 	return ""
+
+## What a sight ray `hit`: the piece of a build it met ("chest frame"), not the whole robot
+## that piece is on; else as obstacle().
+static func seen(model, hit: Dictionary) -> String:
+	var collider = hit.get("collider") as CollisionObject3D
+	if collider != null and int(hit.get("shape",-1)) >= 0 and int(hit.shape) < _shape_count(collider):
+		var solid: Object = collider.shape_owner_get_owner(collider.shape_find_owner(int(hit.shape)))
+		var uid: String = str(solid.get_meta("physical_uid",solid.get_meta("source_uid",""))) if solid != null else ""
+		if not uid.is_empty() and model.items.has(uid):return part(model,model.items[uid].kind)
+	return obstacle(model,hit.get("collider"))
+
+static func _shape_count(collider: CollisionObject3D) -> int:
+	var count := 0
+	for owner in collider.get_shape_owners():count += collider.shape_owner_get_shape_count(owner)
+	return count
+
+## The model of the workshop a node stands in, for a shared sweep that is given none.
+static func model_of(node: Node) -> Variant:
+	while node != null:
+		if node.get("model") is AssemblyModel:return node.get("model")
+		node = node.get_parent()
+	return null
+
+## A part or build hanging on the crane: only moving the crane moves it.
+static func hanging(model, node: Node) -> bool:
+	if model == null:return false
+	var id: String = str(node.get_meta("equipment_item_uid",""))
+	if id.is_empty():id = model.top_level(str(node.get_meta("assembly_id","")))
+	var record: Dictionary = model.items.get(id,model.assemblies.get(id,{}))
+	return record.get("location","") == "support:crane_rigging"
+
+## The name of something a rig met that can be told to go: the crane with what hangs on
+## it, a part, or a build on a bench or the floor. "" for a build held by a machine.
+static func movable(node: Node) -> String:
+	var model = model_of(node)
+	var named: String = obstacle(model,node)
+	if named == EQUIPMENT.service_crane or model == null:return named if named == EQUIPMENT.service_crane else ""
+	var root: String = model.top_level(str(node.get_meta("assembly_id","")))
+	if model.assemblies.has(root) and str(model.assemblies[root].location).begins_with("support:"):return ""
+	return inline(body(model,node))
 
 ## The player's name for a collider, or "" when nothing names it.
 static func obstacle(model, collider: Object) -> String:
 	if not collider is Node:return ""
 	var node: Node = collider
 	if node.has_meta("blockout_id"):return scenery(str(node.get_meta("blockout_id")))
+	if model == null:model = model_of(node)
+	if hanging(model,node):return EQUIPMENT.service_crane
 	var named: String = body(model,node)
 	if not named.is_empty():return named
 	while node != null:

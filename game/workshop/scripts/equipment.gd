@@ -49,6 +49,38 @@ func neutral_action(_action: String) -> bool:return false
 func manual_control_actions(objective: Dictionary) -> Array:
 	return [str(objective.get("command",""))]
 
+## What the player sets on this machine by hand for an objective no control of it
+## performs: {"build","station"} (a build and the machine's own station that takes
+## it), or {}. The guidance then cues the build where it lies, its place on the
+## machine once it is in hand, and, while the place refuses it, the control that
+## readies the machine (manual_placement_guidance.gd machine_load()).
+func manual_load(_objective: Dictionary) -> Dictionary:return {}
+
+## Whether the player goes up with this objective: its control is up a stair or on
+## what moves. What goes on from there is then fetched first: the guidance lights
+## its shelves, and the control once the trip's parts are in hand
+## (manual_placement_guidance.gd batch_slots()).
+func manual_climbs(_objective: Dictionary) -> bool:return false
+
+## Whether `objective` is done by hand on the work itself, a part in the pocket or
+## not (a pipe's nut), so a trip up to it carries what goes on after it too.
+func manual_by_hand(_objective: Dictionary) -> bool:return false
+
+## Why nothing here can serve the objective yet ("" when something can): the
+## place of its manual_load refuses, or every control for it does. The control
+## that reason names is cued instead (refusal_controls()).
+func manual_refusal(objective: Dictionary) -> String:
+	var taken := manual_load(objective)
+	if not taken.is_empty():return game.station_error(str(taken.station),str(taken.build))
+	var actions := manual_control_actions(objective)
+	var refusal := ""
+	for entry in controls():
+		if not actions.has(str(entry.get("manual_command",entry.action))):continue
+		var error := action_error(str(entry.action))
+		if error.is_empty():return ""
+		if refusal.is_empty():refusal = error
+	return refusal
+
 ## World bounds of a ghost target this machine shows for the objective (where
 ## to bring its load), or null. The manual's marker points there instead of at a
 ## control while it is shown.
@@ -92,6 +124,8 @@ func cue_entry(entry: Dictionary) -> Dictionary:return entry
 
 func physics(_delta: float) -> void:pass
 func placement_error(_owner: String, _slot: String) -> String:return ""
+## The build that keeps `build` from its next work here on `station`, to be moved first, or "".
+func in_the_way(_build: String, _station: String) -> String:return ""
 ## A slot gate's `reason` that names one of this machine's controls, or what
 ## that control waits for itself while it can't move.
 func gate_refusal(reason: String) -> String:return reason

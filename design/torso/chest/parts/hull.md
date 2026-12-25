@@ -51,7 +51,7 @@ Pages 1 to 10 make one drive; go round again for the second, which is the same d
 
 | Page | Hands | What goes on, and what holds it | What you see |
 | --- | --- | --- | --- |
-| 1 Ends of the floor | Drop on, bolt | Two beams on the stands; four corners drop on their ends; eight M12 | Holes in the rear corners, where the drives will go |
+| 1 Ends of the floor | Drop on, bolt | Two beams on the stands; four corners drop on their ends; eight M12 × 80 | Holes in the rear corners, where the drives will go |
 | 2 Side rails | Mallet | Tongues in the corners' pockets, four Ø20 pins | Loose corners become one frame |
 | 3 Cross beams | Hook in | Ends rest inside the rails, four M10 | What seat and pedals stand on |
 | 4 Ears (bench) | Nuts | Four mushroom studs, washers, M16 nuts | What the mounts will grip |
@@ -120,7 +120,7 @@ Sealed and no bigger than a fist: three kinds of bearing, drive motor, brake mag
 
 ## Balance
 
-About 680 kg (wheels 60, floor 200, cage 420), its middle at Y+0.25: halfway between the axles at Y−0.40 and +0.90. The heaviest single pieces are an ear (29 kg) and the rear floor plate (25 kg). Seat, pilot, sticks, screens and door are not in this.
+About 1040 kg by its parts (wheels 65, floor 290, cage 685; it said 680 before), its middle at Y+0.25: halfway between the axles at Y−0.40 and +0.90. The heaviest single pieces are the cage's top rail (57 kg) and door sill (47 kg). Seat, pilot, sticks, screens and door are not in this.
 
 ## Not proven
 

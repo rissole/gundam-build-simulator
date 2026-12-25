@@ -277,9 +277,6 @@ def units(layout, hip):
     for b in hall["benches"]:
         bench = unit(b["id"], "foot", b["title"])
         bench.add((b["x0"], b["x1"], b["z0"], b["z1"]), b["top"])
-    # The hip cylinders' kit cart and barrel rack, beside the benches.
-    for c in hip["kit_columns"]:
-        unit("cylinder_kit_cart", "foot").add((c["x0"], c["x1"], c["z0"], c["z1"]), 2.0)
 
     eq = hip["equipment"]
     galleries = unit("hip_galleries", "module")
@@ -290,8 +287,6 @@ def units(layout, hip):
         unit("socket_stands", "module").add(rect(s["center"][0], s["center"][2], 2 * (s["half_span"] + .15), 1.56), 1.4)
     for sid, s in eq["rack"].items():
         unit("heavy_part_rack", "module").add(rect(s["position"][0], s["position"][2], 1.0, 1.0), s["stand_height"])
-    rack = eq["barrel_rack"]
-    unit("barrel_rack", "foot").add(rect(rack["center"][0], rack["center"][2], rack["size"][0], rack["size"][2]), 1.05)
     # The keel drawer pushed in: its T-bar at the hip's front plane (it pulls
     # out over the open floor in front of the hip).
     handle = eq["slide"]["handle"]
@@ -365,7 +360,7 @@ def units(layout, hip):
     mp = W["mobile_platform"]
     unit("mobile_platform", "module").add(rect(mp["parking"][0], mp["parking"][2], mp["size"][0], mp["size"][1]), 1.5)
     c = W["crane"]["console"]
-    unit("crane_console", "assembly").add(rect(c[0], c[2], .64, .64), 1.0)
+    unit("crane_console", "assembly").add(rect(c[0], c[2], 1.2, 1.2), 1.3)
     for side, e in W["elevators"].items():
         o = e["origin"]
         unit(side + "_lift", "assembly").add(rect(o[0], o[2], e["shaft_size"][0] + .6, e["shaft_size"][1] + .3), 20.0)

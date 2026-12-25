@@ -21,7 +21,6 @@ const RigKit=preload("res://scripts/rig_kit.gd")
 var yoke: Node3D
 var yoke_shapes: Array[Dictionary]=[]
 var hook: float=-1.0
-var label: Label3D
 
 func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game=workshop;spec=definition;equipment_id="core_guide"
@@ -30,7 +29,6 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	for i in range(3):
 		var node=game.box(panel,Vector3(0,.11-i*.11,.08),Vector3(.16,.08,.06),game.material(Color("e8b46b")))
 		buttons.append(control_entry(node,["advance","stop","return"][i],["Core guide: Next","Core guide: Stop","Core guide: Back"][i],.09))
-	label=game.sign_panel(panel,"CORE GUIDE",Vector3(0,.43,0),Vector2(2.1,.55),30,.002)
 	for entry in spec.bolts:
 		var node=game._mesh(entry.source);game.runtime.node(spec.uid).add_child(node);node.transform=game.source[entry.source].transform
 		game.box(node,Vector3(0,0,.012),Vector3(.019,.004,.003),game.material(Color("263a43")))
@@ -264,7 +262,7 @@ func motion_error(from: float,to: float) -> String:
 	var shapes: Array[Dictionary]=[];var body=game.runtime.node(spec.uid)
 	Sweep.collect_shapes(body,body.global_transform.affine_inverse(),shapes);shapes.append_array(transport_shapes())
 	var ignored: Array[RID]=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(body,ignored)
-	var groups: Array=[{"shapes":shapes,"margin":0.0001,"error":"Clear the guided core path ({collider})."},{"shapes_at":func(frame: Transform3D,_p: float)->Array:return rig_solids(frame,rig),"margin":.001,"error":"Clear the core rigging path ({collider})."}]
+	var groups: Array=[{"shapes":shapes,"margin":0.0001,"error":"Clear the core's path ({collider})."},{"shapes_at":func(frame: Transform3D,_p: float)->Array:return rig_solids(frame,rig),"margin":.001,"error":"Clear the core rigging path ({collider})."}]
 	_with_platform(groups,ignored,func(frame: Transform3D,_p: float)->Transform3D:return beam_pose(frame,rig))
 	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(1,ceili(absf(to-from)/.01)),func(p: float)->Transform3D:return load_pose(lerpf(from,to,p)),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 

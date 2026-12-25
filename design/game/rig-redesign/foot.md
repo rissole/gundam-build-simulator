@@ -349,8 +349,8 @@ All are kept. "Today" is how the mechanism works now; "Proposed" is the change, 
    - **Rules.** The rear clamps open at the hand-over only with the toe carriage stowed
      (it rides up with the beams). While the beams swing or are held, the armour, a loaded
      foot rig's lift and its drive home wait. Up, everything on the cradle but the core
-     prop waits and the right arm's crane trip (it names the cradle as a crossing) will
-     not start. The armour goes on only with them up.
+     prop waits; the crane's trips fly over them (the right arm's at 7 m since
+     2026-12-26). The armour goes on only with them up.
    - **Manual.** No page or row of their own: R02's Rear clamps row is the release, and
      the heel cover page follows it. The right leg's "Clamp the foot" page has no lowering
      row.

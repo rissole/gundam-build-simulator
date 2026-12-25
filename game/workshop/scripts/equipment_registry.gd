@@ -338,6 +338,13 @@ func drop() -> Dictionary:
 			return result
 	return {"handled":false,"error":""}
 
+## The build to move before `build` can be worked on on `station`, or "".
+func in_the_way(build: String, station: String) -> String:
+	for equipment in all():
+		var other: String = equipment.in_the_way(build,station)
+		if not other.is_empty():return other
+	return ""
+
 ## The controls a refusal names, whichever machine gave it.
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []

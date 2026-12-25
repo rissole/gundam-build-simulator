@@ -97,7 +97,7 @@ func run() -> void:
 	expect(same_ticks(lifted_off,[true,true,true,true,true,false]),"lifting off the seat steps the checklist back, got "+str(lifted_off.ticked))
 	var texts: Array[String] = []
 	for objective in page.objectives:texts.append(Objectives.text(game,"left_leg",objective))
-	expect(texts == ["Crane console: Move to Left shin rig","Crane console: Lower crane","Crane: Attach magnetic connectors","Crane console: Raise crane","Crane console: Move to Limb Bay","Crane console: Lower crane to seat LG-100-L"],"shin objective text, got "+str(texts))
+	expect(texts == ["Crane teleporter: Move to Left shin rig","Crane teleporter: Lower crane","Crane: Attach magnetic connectors","Crane teleporter: Raise crane","Crane teleporter: Move to Limb Bay","Crane teleporter: Lower crane to seat LG-100-L"],"shin objective text, got "+str(texts))
 	expect(Objectives.text(game,"foot",{"op":"seat","slot":"pitch"}) == "Seat the prepared FA-500-P","pitch seat names the prepared actuator, got "+Objectives.text(game,"foot",{"op":"seat","slot":"pitch"}))
 	var parts: Dictionary = game.model.definitions.parts
 	var washer := part_kind(parts,"W-12")
@@ -136,6 +136,8 @@ func run() -> void:
 	commands["core_clamps"] = preload("res://scripts/core_clamps.gd").MANUAL_COMMANDS
 	commands["coil_winder"] = preload("res://scripts/coil_winder.gd").MANUAL_COMMANDS
 	commands["knee_ram"] = preload("res://scripts/knee_ram.gd").command_ids()
+	var couplings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json")).couplings
+	commands["line_couplings"] = couplings.values().map(func(spec):return spec.group)
 	var shoulder_commands = preload("res://scripts/shoulder_support.gd").MANUAL_COMMANDS
 	commands["left_shoulder"] = shoulder_commands
 	commands["right_shoulder"] = shoulder_commands
@@ -194,7 +196,7 @@ func run() -> void:
 	# hangs on the crane until its joint is fastened and braced, so its release
 	# ends the bracing page (review 2026-12-23) and the delivery page is done at
 	# the seat.
-	expect(shin_text == ["Crane console: Teleport to crane","Crane: Ride the hook onto the structural shin","Crane: Engage the magnets","Crane: Carry the load into position","Crane: Hold C to seat LG-100-L"],"shin delivery text, got "+str(shin_text))
+	expect(shin_text == ["Crane teleporter: Teleport to crane","Crane: Ride the hook onto the structural shin","Crane: Engage the magnets","Crane: Carry the load into position","Crane: Hold C to seat LG-100-L"],"shin delivery text, got "+str(shin_text))
 	expect(shin_page.objectives.all(func(o):return str(o.get("completed_by",{}).get("phase","delivered"))=="delivered"),"the shin delivery page completes once the shin is delivered")
 	var right_shin := page_named(definitions.right_leg.manual,"Deliver the structural shin")
 	expect(str(right_shin.objectives[0].task) == "right_shin","right shin pickup task, got "+str(right_shin.objectives[0].task))
@@ -228,7 +230,7 @@ func run() -> void:
 	var bring_fit := Objectives.text(game,"pelvis",bring.objectives[0])
 	var bring_move := Objectives.text(game,"pelvis",bring.objectives[1])
 	expect(bring_fit == "Heavy module rig: Press INSERT to fit the chest supports","chest rig objective, got "+bring_fit)
-	expect(bring_move == "Crane console: Teleport to crane","chest pickup objective, got "+bring_move)
+	expect(bring_move == "Crane teleporter: Teleport to crane","chest pickup objective, got "+bring_move)
 	var guided := page_named(definitions.chest.manual,"Deliver and guide the core")
 	# The rider drives the core into its dock with held C; nobody unhooks by hand.
 	var drive_in := ""
@@ -256,7 +258,7 @@ func run() -> void:
 	var pelvis_receiver := Objectives.text(game,"pelvis",pelvis_page.objectives[5])
 	var pelvis_release := Objectives.text(game,"pelvis",pelvis_page.objectives[6])
 	var pelvis_jaws := Objectives.text(game,"pelvis",pelvis_page.objectives[7])
-	expect(pelvis_call == "Crane console: Teleport to crane","first ridden objective teleports to the crane at the console, got "+pelvis_call)
+	expect(pelvis_call == "Crane teleporter: Teleport to crane","first ridden objective teleports to the crane at the console, got "+pelvis_call)
 	expect(pelvis_page.objectives.size() == 8 and not pelvis_page.objectives.any(func(o):return o.get("command","") == "insert_pins"),"the hip delivery carries no lock-pin objective, got "+str(pelvis_page.objectives.size()))
 	expect(pelvis_pickup == "Crane: Ride the hook onto the hip assembly","ridden pelvis pickup objective, got "+pelvis_pickup)
 	expect(pelvis_engage == "Crane: Engage the magnets","ridden pelvis engage objective, got "+pelvis_engage)

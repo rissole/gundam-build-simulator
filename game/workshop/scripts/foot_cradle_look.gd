@@ -145,10 +145,10 @@ func _pit(jig: Node3D) -> void:
 		_piece("pit_plate_%d"%k,plate,size,"floor","deck")
 	for side: int in [-1,1]:
 		var name := "w" if side < 0 else "e";var edge: float = x0 if side < 0 else x1
-		span("pit_nosing_"+name,Vector3(edge,.003,pz0-.05),Vector3(edge+side*.05,.016,pz1+.05),"moving","floor")
+		span("pit_nosing_"+name,Vector3(edge,.003,pz0-.05),Vector3(edge+side*.05,.016,pz1+.05),"marking","floor")
 		var end: float = pz0 if side < 0 else pz1
-		if side < 0:span("pit_nosing_n",Vector3(x0,.003,end),Vector3(x1,.016,end+side*.05),"moving","floor")
-		stripes("pit_band_"+name,Vector3((x0+x1)/2,.0045,end+side*.12),Vector3(0,0,-.05),Vector3((x0-x1)/2-.05,0,0),BAND,"floor")
+		if side < 0:span("pit_nosing_n",Vector3(x0,.003,end),Vector3(x1,.016,end+side*.05),"marking","floor")
+		stripes("pit_band_"+name,Vector3((x0+x1)/2,.0045,end+side*.12),Vector3(0,0,-.05),Vector3((x0-x1)/2-.05,0,0),BAND,"floor","marking")
 	# The south nosing stops either side of what the foot rig runs across it:
 	# the chain tray, and each guide with the wheel flange inside it.
 	var tray: float = ax+float(RigLook.CHAIN.x);var gauge: float = RigLook.GAUGE;var rail: float = RigLook.RAIL.x/2
@@ -157,7 +157,7 @@ func _pit(jig: Node3D) -> void:
 	for gap: Array in gaps+[[x1,x1]]:
 		# Shorter than 0.1 m between two gaps: left out.
 		if float(gap[0])-from >= .1:
-			span("pit_nosing_s%d"%n,Vector3(from,.003,pz1),Vector3(gap[0],.016,pz1+.05),"moving","floor");n += 1
+			span("pit_nosing_s%d"%n,Vector3(from,.003,pz1),Vector3(gap[0],.016,pz1+.05),"marking","floor");n += 1
 		from = maxf(from,gap[1])
 	# The prop rises through a 6 mm plate coaming round its pads, out of a
 	# dark well. The foot rig's cradle rises round it: its side members stand

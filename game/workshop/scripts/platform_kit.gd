@@ -20,11 +20,12 @@ const FINISH = preload("res://scripts/gantry_finish.gdshader")
 ## finish (gantry_finish.gdshader's; 4, matte rubber, is rig_finish.gdshader's
 ## alone), chamfer. From graphite down they are for rigs (rig_builder.gd, rig_kit.gd).
 const ROLES := {
-	"frame": ["58666b",0,.012],      # slate structure
+	"frame": ["5d6a78",0,.012],      # slate structure: the one slate of the whole hall
 	"foundation": ["39464b",0,.006], # base plates, foot plates, grout pads
 	"deck": ["465359",2,.002],       # deck plates, treads, leaves
 	"rail": ["bb893b",1,.005],       # ochre: fixed rails and stairs
 	"moving": ["f6ad22",1,.005],     # safety yellow: everything that moves, nosings
+	"marking": ["9c701d",1,.005],    # worn yellow: fixed edges and bands on the floor, duller than the manual's amber
 	"metal": ["b3b9bf",3,.002],      # ram stages, anchors
 	"grip": ["31363e",0,.002],       # rail clamps, collars, jaws
 	"graphite": ["31363e",4,.002],   # soft grips: knobs, rims, sleeves, mats
@@ -33,6 +34,7 @@ const ROLES := {
 	"chrome": ["d5d9dc",3,.001],     # ground rods
 	"bronze": ["a9793a",3,.001],     # nuts and bushes
 	"stripe": ["222526",1,.001],     # the black of a hazard stripe
+	"copper": ["aa6840",3,.001],     # windings
 }
 ## Platform dimensions (language B6, kit R1/R3/S1/D1).
 const RAIL_TOP := 1.10
@@ -44,6 +46,8 @@ const TUBE := .024
 const POST_GAP := 1.5
 const PLATE := .04
 const BEAM := .15
+## How far apart faces are kept that would else lie in one plane at a corner.
+const LAP := .0013
 const SUPPORT_GAP := 2.4
 
 static var _materials: Dictionary = {}
@@ -223,8 +227,9 @@ func base_plate(id: String, at: Vector3, size: float, carried_by: String = "floo
 ## A rail run (R1) along a straight edge line at walking height `top`:
 ## posts at most 1.5 m apart on side clamps, top and mid rails, a toe board on
 ## the walking side. `inward` points from the rail onto the deck. Returns the
-## post positions. `beam` carries the clamps.
-func rail_run(id: String, a: Vector3, b: Vector3, top: float, inward: Vector3, role: String, beam: String, toe_role: String = "frame", posts_at: Array = []) -> Array:
+## post positions. `beam` carries the clamps. `standing` is the posts of runs it meets at
+## a corner (place -> id): it ends on those, its rails LAP lower than theirs.
+func rail_run(id: String, a: Vector3, b: Vector3, top: float, inward: Vector3, role: String, beam: String, toe_role: String = "frame", posts_at: Array = [], standing: Dictionary = {}) -> Array:
 	var length := Vector2(b.x-a.x,b.z-a.z).length()
 	var along := (b-a);along.y = 0;along = along.normalized()
 	var stations: Array = posts_at.duplicate()
@@ -232,19 +237,23 @@ func rail_run(id: String, a: Vector3, b: Vector3, top: float, inward: Vector3, r
 		var bays := maxi(1,ceili(length/POST_GAP-.001))
 		for k in bays+1:stations.append(float(k)/bays*length)
 	var posts: Array = []
+	var first := "%s_post0"%id
+	var drop := 0.0
 	for k in stations.size():
 		var s: float = stations[k];var p := a+along*s;p.y = top
 		var post := "%s_post%d"%[id,k]
+		if standing.has(p.snappedf(.001)):
+			if k==0:first = standing[p.snappedf(.001)]
+			drop = LAP;posts.append(p);continue
 		# The clamp bolts to the edge beam's outer face; the post stands in it.
 		box(post+"_clamp",p+Vector3(0,-BEAM/2-PLATE,0)+inward*.012,Vector3(.07,.12,.07),"grip",beam)
 		tube(post,p+Vector3(0,-BEAM-PLATE+.02,0),p+Vector3(0,RAIL_TOP,0),TUBE,role,post+"_clamp")
 		posts.append(p)
-	var first := "%s_post0"%id
 	for height in [RAIL_TOP,RAIL_MID]:
-		tube("%s_rail%d"%[id,int(height*100)],a+Vector3(0,top+height-a.y,0)-along*.02,b+Vector3(0,top+height-b.y,0)+along*.02,TUBE,role,first)
+		tube("%s_rail%d"%[id,int(height*100)],a+Vector3(0,top+height-drop-a.y,0)-along*.02,b+Vector3(0,top+height-drop-b.y,0)+along*.02,TUBE,role,first)
 	# Toe board: on the deck plate, just inside the posts.
 	var toe_a := a+inward*(TUBE+.006);var toe_b := b+inward*(TUBE+.006)
-	var mid := (toe_a+toe_b)/2;mid.y = top+TOE/2
+	var mid := (toe_a+toe_b)/2;mid.y = top+TOE/2-drop
 	var basis := Basis(along,Vector3.UP,along.cross(Vector3.UP))
 	box(id+"_toe",mid,Vector3(length,TOE,.008),toe_role,first,basis,.002)
 	return posts
@@ -261,11 +270,13 @@ func deck_on_posts(data: Dictionary, bodies: Node3D) -> void:
 	var under := top-PLATE
 	span(id+"_plate",Vector3(x0,under,z0),Vector3(x1,top,z1),"deck",id+"_beam_x-")
 	slab(bodies,id+"_Deck",Vector3((x0+x1)/2,top-.05,(z0+z1)/2),Vector3(x1-x0,.1,z1-z0))
-	# C150 edge beams, end beams and cross members under the plate.
-	span(id+"_beam_x-",Vector3(x0,under-BEAM,z0),Vector3(x0+.075,under,z1),"frame",id+"_post_x-0")
-	span(id+"_beam_x+",Vector3(x1-.075,under-BEAM,z0),Vector3(x1,under,z1),"frame",id+"_post_x+0")
-	span(id+"_beam_z-",Vector3(x0,under-BEAM,z0),Vector3(x1,under,z0+.075),"frame",id+"_beam_x-")
-	span(id+"_beam_z+",Vector3(x0,under-BEAM,z1-.075),Vector3(x1,under,z1),"frame",id+"_beam_x-")
+	# C150 edge beams, end beams and cross members under the plate. Where two meet at a
+	# corner each stops short of the other's outer face, by different steps for their bevels,
+	# so no two faces flicker.
+	span(id+"_beam_x-",Vector3(x0,under-BEAM,z0+3*LAP),Vector3(x0+.075,under,z1-3*LAP),"frame",id+"_post_x-0")
+	span(id+"_beam_x+",Vector3(x1-.075,under-BEAM,z0+3*LAP),Vector3(x1,under,z1-3*LAP),"frame",id+"_post_x+0")
+	span(id+"_beam_z-",Vector3(x0+LAP,under-BEAM+LAP,z0),Vector3(x1-LAP,under-LAP,z0+.075),"frame",id+"_beam_x-")
+	span(id+"_beam_z+",Vector3(x0+LAP,under-BEAM+LAP,z1-.075),Vector3(x1-LAP,under-LAP,z1),"frame",id+"_beam_x-")
 	var bays := maxi(1,ceili((z1-z0)/1.2-.001))
 	for k in range(1,bays):
 		var z := lerpf(z0,z1,float(k)/bays)
@@ -286,6 +297,7 @@ func deck_on_posts(data: Dictionary, bodies: Node3D) -> void:
 	# Edges: rails (R1) with openings where stairs arrive; work edges (R2).
 	var stairs: Array = data.get("stairs",[])
 	var off := TUBE+.012
+	var corners := {}
 	for edge in ["x-","x+","z-","z+"]:
 		var kind: String = data.edges.get(edge,"rail")
 		var along_x: bool = edge.begins_with("z")
@@ -315,7 +327,10 @@ func deck_on_posts(data: Dictionary, bodies: Node3D) -> void:
 		for k in runs.size():
 			var r: Array = runs[k]
 			var a := _edge_point(along_x,r[0],top,fixed+outward*off);var b := _edge_point(along_x,r[1],top,fixed+outward*off)
-			rail_run("%s_rail_%s%d"%[id,edge,k],a,b,top,inward,rail_role,id+"_beam_"+edge)
+			var run := "%s_rail_%s%d"%[id,edge,k]
+			var posts := rail_run(run,a,b,top,inward,rail_role,id+"_beam_"+edge,"frame",[],corners if along_x else {})
+			if not along_x:
+				for n in posts.size():corners[posts[n].snappedf(.001)] = "%s_post%d"%[run,n]
 			if not data.get("rail_collision",true):continue
 			var mid := (a+b)/2;mid.y = top+RAIL_TOP/2
 			var size := Vector3(r[1]-r[0],RAIL_TOP,.04) if along_x else Vector3(.04,RAIL_TOP,r[1]-r[0])

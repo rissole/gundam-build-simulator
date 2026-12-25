@@ -1,8 +1,9 @@
 # Parts trolley
 
 Packet TR1, 2026-12-25. Optional help: every pickup and every step works without it, exactly as before.
-**In the game** as `game/workshop/scripts/parts_trolley.gd` (cart, load, push, save) and `pick_lights.gd` (lamps), drawn in plain boxes until its
-[look run](handoff/swarm/TR1-look-brief.md). Tests: `parts_trolley_*_test`; what they can't show is how it feels to push.
+**In the game** as `game/workshop/scripts/parts_trolley.gd` (cart, load, push, save) and `pick_lights.gd` (lamps), drawn with its
+[own model](../../models/parts-trolley/NOTES.md) (the game's copy: `assets/rig-kit/parts_trolley.glb`; after a new build of the model, copy it
+over). Its casters swivel, trail and roll as it is pushed. Tests: `parts_trolley_*_test`; what they can't show is how it feels to push.
 
 **Why:** pockets already hold the small parts, so nearly every long walk today fetches **one hand part**. On the real
 steps, trips before = hand pieces ([measured](#measured)). The trolley takes the walk away and keeps the piece.
@@ -59,7 +60,7 @@ lower deck from a standing player. They wait until the user has played it, unles
 | Undo | A small part goes to your pocket, as today. A hand part that came off the trolley goes back where it lay on it, if that place is still free and the trolley still stands there (within 8 m of where it stood then); else loose before its own shelf, as today. Saves keep it |
 | Save and load | Place, direction and load are kept. Older saves load with it at home, empty |
 | Stage start, Restart | At home, empty |
-| In the way of a crane or machine | It is solid: the machine stops short and says "Move the parts trolley clear.", then goes on when it is. Tried with the foot rig, leg cart, mobile platform, hip rig drawer, crane, crane console and work lift |
+| In the way of a crane or machine | It is solid: the machine stops short and says "Move the parts trolley clear.", then goes on when it is. Tried with the foot rig, leg cart, mobile platform, hip rig drawer, crane, crane teleporter and work lift |
 | Pushed against something | It stops and so do you. It never pushes parts, people or machines |
 | Part too big | The ghost stays amber; carry it by hand (10 of 368) |
 
@@ -72,7 +73,8 @@ transfer table moving under it, the gantry fronts, backpack hinge, arm and core 
 **Finished sub-assemblies** are carried by hand as today: one trip each, and carrying it over is the reward. A place for one on the
 top deck comes later, if players ask for it.
 
-**The kit cart** by the benches can't become this: it is 4.0 m of fixed shelving with permanent bins for the hip cylinders. It stays.
+**The hip cylinders' parts** are at aisle 3's mouth (V4p; they had a shelf by the benches). One trip takes all 27 parts for three cylinders. The bare
+barrels are builds, so they go by hand like any sub-assembly.
 
 ## The alternative, and why not
 

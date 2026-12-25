@@ -20,6 +20,9 @@ window/size/window_width_override=1440
 window/size/window_height_override=900
 window/stretch/mode="canvas_items"
 
+[gui]
+theme/custom="res://assets/workshop-theme.tres"
+
 [rendering]
 renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="gl_compatibility"

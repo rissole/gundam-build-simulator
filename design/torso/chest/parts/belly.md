@@ -42,7 +42,7 @@ Three plates slide down over the waist in one pull. A sloping panel closes the g
 | 19 | Cover hangers | Quarter turn | 4 T-bolts, 4 hangers, 4 nuts, 4 rubber rings | The T across the ledge's slot | The T vanishes and stays |
 | 20 | Cover ribs | Screw in | 4 spring studs, 4 ribs, 2 knee strips | Thread | Bent ribs |
 | 21 | Cover sheets | Torque wrench, inside | 4 sheets, 16 screws | Lie in the bend | A shell with no screw outside |
-| 22 | **Side covers** | Push | 2 | Tongue in a window, stud in rubber | Click, click: the legs are gone |
+| 22 | **Side covers** | Crane, then push | 2, 106 kg each | The crane, until the tongues and studs are in | Click, click: the legs are gone |
 | 23 | Panel on | Quarter turn | 1 | Pegs in rubber, two turn studs | The chest gets a chin |
 | 26 to 28 | **Bottom, middle, top plate** | Hang, push, hang | 1 each | On four studs, down 15 mm, snap leaf | On, down, click |
 | 24 | **Pull the belly down** | Pull, on the rope | – | Catch | Clack, clack, clack |
@@ -73,7 +73,7 @@ Nothing.
 - **Look:** 26 mm of yellow strap shows under the plates' foot, up and down, and a tab the size of a thumb beside the top plate. The covers are 6 mm sheet with a rolled edge, not 40 mm solid.
 - **No mesh vent** (vents were dropped) and **no flap** over the cockpit's side plug: the plug is 1.3 m behind the cover, out of reach.
 - **Modelling:** what moves is the two slides with all they carry, bar, lever, shaft, bolts and drum. Keyholes, notches and slots are real holes; every rib has two spare keyholes, so one right and one left rib do all three plates. Every stringer has the ear's screw hole, every panel bearer both sets of stud holes, for the same reason. Keyholes, studs and their threads lie on one line square to the slope, not level.
-- **Workshop:** a rack for four cover sheets; a crane sling for the rails, 2.0 m wide.
+- **Workshop:** a rack for four cover sheets; a crane sling for the rails, 2.0 m wide; the same bar with two flat hooks carries a side cover ([how](README.md#how-the-heavy-parts-come)).
 
 ## Checked
 

@@ -26,7 +26,7 @@ func _init(owner_hud: CanvasLayer) -> void:
 
 func _control_group(title: String, rows: Array) -> PanelContainer:
 	var panel = PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",hud.style(Color("15242c"),Color("a6bac322"),14))
+	panel.add_theme_stylebox_override("panel",hud.style(Color("293841"),Color("a6bac322"),14))
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var col = VBoxContainer.new()
 	col.add_theme_constant_override("separation",8)
@@ -39,7 +39,7 @@ func _control_group(title: String, rows: Array) -> PanelContainer:
 		var keys = hud.hint_row(row[0],"",12)
 		keys.custom_minimum_size.x = 158
 		line.add_child(keys)
-		var desc = hud.label(row[1],13)
+		var desc = hud.label(row[1],12)
 		desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(desc)
 	return panel
@@ -53,7 +53,7 @@ func build(root: Control) -> void:
 	pause_panel.add_child(center)
 	pause_card = PanelContainer.new()
 	pause_card.custom_minimum_size.x = 1000
-	pause_card.add_theme_stylebox_override("panel",hud.style(Color("101b23"),Color("a6bac344"),24))
+	pause_card.add_theme_stylebox_override("panel",hud.style(Color("202d35"),Color("a6bac344"),24))
 	center.add_child(pause_card)
 	var col = VBoxContainer.new()
 	col.add_theme_constant_override("separation",18)
@@ -63,12 +63,14 @@ func build(root: Control) -> void:
 	var heading = VBoxContainer.new()
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(heading)
-	pause_title = hud.label("Your workshop",30)
+	pause_title = hud.label("Your workshop",26)
 	heading.add_child(pause_title)
 	pause_intro = hud.label(hud.game.INTRO,15,hud.muted)
 	pause_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	heading.add_child(pause_intro)
-	resume_button = hud.button("Start building    →",true)
+	resume_button = hud.button("Start building",true)
+	resume_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	resume_button.icon = hud.Icons.texture("right")
 	resume_button.custom_minimum_size.x = 200
 	resume_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	resume_button.pressed.connect(func(): hud.game.set_paused(false))
@@ -89,7 +91,7 @@ func build(root: Control) -> void:
 		[["~Double-click","LMB"],"Reset one stand axis"],		[["Z"],"Undo (aimed build, else the current step's)"]]))
 	grid.add_child(_control_group("Manual & menu",[
 		[["M","~Manual ·","Tab"],"Hide panel"],[["Esc"],"Pause / resume"]]))
-	session_label = hud.label("",13,hud.muted)
+	session_label = hud.label("",12,hud.muted)
 	session_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	session_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_child(session_label)
@@ -146,7 +148,7 @@ func refresh_session_status() -> void:
 	save_quit_button.visible = saving and not web
 	quit_button.visible = not web
 	quit_button.text = ("Confirm quit" if confirm_quit else "Quit without saving") if saving else "Quit"
-	resume_button.text = "Resume    →" if entered else "Start building    →"
+	resume_button.text = "Resume" if entered else "Start building"
 	if confirm_restart or confirm_quit:
 		return
 	# State only, plus the one warning that prevents lost work. The buttons

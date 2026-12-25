@@ -8,6 +8,43 @@ spends their own time on look, wording and design intent (user, 2026-12-23:
 "relies more on testing in-game than walking through every movement
 correctly; uses code/mathematical verification not launching the whole game").
 
+## Direction first
+
+**Every objective has an obvious target in the world, proved by running the game's code** (user, 2026-12-19, and again 2026-12-25 after
+foot STEP 3 shipped with nothing lit). The rules are section 1 of [the reviewer's blueprint](../../.claude/agents/swarm-reviewer.md): what to
+fetch glows, where it goes glows and turns green, the control glows and shows its target, through every state of the step. The review
+includes the table of objectives; a missing cue is must-fix, always. No table, no verdict.
+
+The proof is the cue walk: a routine case per stage (`cue_<stage>`) goes through every page in the manual's order and fails when nothing is
+lit, the lit thing can't be reached or refuses, or a save loaded there lights something else ([how it works](../../game/workshop/tests/TESTING.md#cue-walks)).
+`run_review.py` runs the walks of the changed pages, lists each page with its walk's result, and names an affected stage's walks it left to
+GitHub: read those there. "NO WALK" beside a page is must-fix. The page rule in part (a) only reads the data and proves no cue.
+
+The walk doesn't judge whether the cue is easy to see, and it skips the free flight of a ridden crane trip: a new or moved trip also needs a
+`crane_ride_*` case that flies it.
+
+## Pictures for anything that changes how the game looks
+
+A branch that changes how anything looks isn't reviewed without pictures of the running game (2026-12-25). GitHub draws them, so no
+window opens on the user's Mac. With the branch pushed, from its worktree, in the background:
+
+```sh
+python3 game/workshop/tools/look_shots.py photograph --out <scratch>/shots                         # the quick set: 8 views, beside main
+python3 game/workshop/tools/look_shots.py photograph --out <scratch>/shots --only spawn foot-rig   # the places this branch changes, beside main
+```
+
+- One command does both jobs: it photographs the branch and main from the same places, waits, and downloads into its own folder,
+  `<scratch>/shots/<branch>-<run>/`. Branches never share a run or a folder. `--alone` leaves main out. The quick set takes two
+  runners and about 10 minutes. `--only all` draws every place on 12 of GitHub's 20 runners (6 once main's are kept),
+  which every branch's tests share: ask for it once, at the end of a branch that changes the whole hall.
+- "Main" is main as it is now, so merge main into the branch first, or its changes look like the branch's own.
+- Read `index.md` first: file, place, where the player's eye is, draw calls and triangles beside main's. `compare-*.jpg` has main on the
+  left and the branch on the right. Judge from the full-size pictures; main's are in `main/`. GitHub keeps them 3 days.
+- **New equipment brings its own places:** add them to `game/workshop/tools/look_places.json` (where the player's feet are and what they
+  look at), one from 2 m and one from working distance. `look_shots.py check <id>` says, with no window, whether a player fits there. A place partway
+  through a stage names its manual `page`: the tool does the work up to there first, about 40 s for fifty pages.
+- What a picture can't show is in [TESTING.md](../../game/workshop/tests/TESTING.md#look-pictures).
+
 ## Reviewer brief (the lead pastes this)
 
 ```
@@ -19,7 +56,10 @@ Review branch <branch> in <worktree> against main. Follow design/game/review-pro
    If the branch was pushed, read its GitHub run instead:
    game/workshop/tools/ci_result.sh <commit>
 2. Read the diff (git diff main...HEAD) and the author's report.
-3. Judge look from the author's screenshots, and every new or changed player
+   First the direction table: every objective of every new or changed page,
+   by running the live guidance (see "Direction first").
+3. Judge look from the look run's pictures ("Pictures for anything that
+   changes how the game looks"; no pictures, no look verdict), and every new or changed player
    string run_review lists against AGENTS.md "Player-facing text". Propose
    rewordings; the author applies them. Strings don't go to the user.
 4. Only if a doubt remains that only play can settle, run at most the tier-3
@@ -34,7 +74,8 @@ stage_sequence_test once per merge batch.
 ## Report format
 
 ```
-Verdict: merge | merge after fixes | don't merge: <one line why>
+Verdict: merge | merge after fixes | don't merge | not finished: <one line why>
+Direction: <table: step · fetch cue · place or control cue · turns green · words · ran or read>
 Automated: (a) rules PASS/FAIL · (b) regressions PASS/FAIL, N cases · (c) geometry PASS/FAIL/SKIP · <total s>
   <each failure: what, repro command>
 Blocking: 1. <file:line> <what is wrong> → <fix>
@@ -50,7 +91,8 @@ For a person: <what only play or the user can decide>
 `python3 game/workshop/tools/run_review.py [RANGE] [--broad] [--no-regressions] [--no-geometry]`
 
 - **(a) Data and text rules** (`tools/review_rules.py`, about 1 s, no Godot):
-  every manual page has a goal and an objective the game can ghost or cue,
+  every manual page has a goal and an objective (whether anything lights is
+  not checked here),
   and names existing slots, parts, assemblies, machines and commands; stages,
   chapters, `build_stages.gd` and staged fixtures name existing things; the
   player-text rules (axis words, "jig", machine-shop jargon, fore/aft, "it" or

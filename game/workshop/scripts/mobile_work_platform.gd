@@ -93,9 +93,9 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	_convex(base,points)
 	# The chassis carries this control when the platform is away from parking.
 	_solid(base,Vector3(.69,.49,1.05),Vector3(.10,.80,.12))
-	call_button = preload("res://scripts/equipment_button.gd").make(game,base,Vector3(.78,.87,1.05),"CALL ↓",PI/2)
+	call_button = preload("res://scripts/equipment_button.gd").make(game,base,Vector3(.78,.87,1.05),"↓",PI/2)
 	drive_controls = preload("res://scripts/platform_drive_controls.gd").new();add_child(drive_controls);drive_controls.setup(self)
-	_make_parking_mark(game.material(Color("e8b46b"),.3))
+	_make_parking_mark()
 	_pose()
 
 func _solid(parent: CollisionObject3D, at: Vector3, size: Vector3) -> CollisionShape3D:
@@ -113,14 +113,30 @@ func _convex(parent: CollisionObject3D, points: PackedVector3Array) -> void:
 	collision.shape = shape
 	parent.add_child(collision)
 
-func _make_parking_mark(material: Material) -> void:
-	var mark = Node3D.new();mark.name = "PlatformParking";add_child(mark);mark.top_level = true;mark.global_position = position
-	var half = Vector2(spec.size[0]/2+.25,spec.size[1]/2+.25)
-	for x in [-half.x,half.x]:game.box(mark,Vector3(x,.006,0),Vector3(.035,.008,half.y*2),material)
-	# End cross stripes at the side stripes: corners share edges, not faces.
-	for z in [-half.y,half.y]:game.box(mark,Vector3(0,.006,z),Vector3(half.x*2-.035,.008,.035),material)
-	var title = game.sign_panel(mark,"FRONT ↑",Vector3(0,.018,-half.y-.2),Vector2(1,.24),40,.002);title.get_parent().rotation.x = -PI/2
-	title = game.sign_panel(mark,"PLATFORM PARKING",Vector3(0,.018,half.y+.2),Vector2(2.4,.3),40,.002);title.get_parent().rotation.x = -PI/2
+func _make_parking_mark() -> void:
+	const Hangar = preload("res://scripts/hangar_dressing.gd")
+	var mark := MultiMeshInstance3D.new()
+	mark.name = "PlatformParking"
+	mark.top_level = true
+	add_child(mark)
+	mark.global_position = position+Vector3.UP*.006
+	mark.layers = Hangar.Shell.LAYER
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mark.material_override = Hangar.floor_line(Color(Hangar.MARKING))
+	var half := Vector2(spec.size[0]/2+.25,spec.size[1]/2+.25)
+	var border := MultiMesh.new()
+	border.transform_format = MultiMesh.TRANSFORM_3D
+	border.mesh = Hangar.paint_plane()
+	border.instance_count = 4
+	for i in 2:
+		var side := 2*i-1
+		border.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3(Hangar.LINE,1,half.y*2)),Vector3(side*half.x,0,0)))
+		border.set_instance_transform(i+2,Transform3D(Basis.from_scale(Vector3(half.x*2-Hangar.LINE,1,Hangar.LINE)),Vector3(0,0,side*half.y)))
+	mark.multimesh = border
+	# Leave the direction visible beyond the nose even with the platform parked.
+	var arrow := Hangar.floor_line(Color(Hangar.MARKING))
+	arrow.set_shader_parameter("arrow",true)
+	Hangar.floor_mark(mark,Vector3(0,0,-half.y-.39),Vector2(.48,.56),arrow)
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = [control_entry(operate_button,"operate","Stop operating" if drive_controls.is_open else "Operate",.18,{"point":operate_button.global_position,"allowed":[deck],"success_toast":false})]
@@ -258,7 +274,7 @@ func _pose() -> void:
 
 func status_text() -> String:
 	if not blocked_reason.is_empty():return "Platform waiting\n"+blocked_reason
-	if drive_controls.is_open:return "W/S drive · A/D steer\nSpace ↑ · C ↓ · E leave"
+	if drive_controls.is_open:return "W/S drive · A/D steer\nSpace up · C down · E leave"
 	return "Platform · %.2f m"%height+("\nParking bay" if parked() else "\nOperate")
 
 func parked() -> bool:

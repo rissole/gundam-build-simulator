@@ -147,17 +147,7 @@ func _update_render_scale() -> void:
 	var display_scale := DisplayServer.screen_get_scale(window.current_screen)
 	window.scaling_3d_scale = 1.0 / maxf(display_scale, 1.0)
 
-## Browsers offer no system font fallback, so the default font's missing arrows
-## and symbols (↑ → ✓ ↻ ⚠ ▸) would render as boxes. Desktop keeps its system fonts.
-func _add_web_glyph_fallback() -> void:
-	if not OS.has_feature("web"):return
-	var base: Font = ThemeDB.fallback_font
-	var fallbacks: Array[Font] = base.fallbacks
-	fallbacks.append(load("res://assets/fonts/DejaVuSansMono.woff2"))
-	base.fallbacks = fallbacks
-
 func _ready() -> void:
-	_add_web_glyph_fallback()
 	_update_render_scale()
 	get_window().dpi_changed.connect(_update_render_scale)
 	# Player launches show a loading bar and yield a frame per step; automated
@@ -258,6 +248,7 @@ func _place_player_and_stock() -> void:
 	add_child(storage)
 	storage.setup()
 	# After the hall's shelving exists, so a saved spot it now fills is seen.
+	save.place_builds()
 	save.place_player()
 
 func _make_ghost() -> void:
@@ -411,7 +402,7 @@ func _physics_process(delta: float) -> void:
 			loose[uid].linear_velocity = Vector3.ZERO
 	for id in bodies:
 		if model.assemblies[id].location == "loose" and bodies[id].global_position.y < -3:
-			components.place_at_home(id)
+			components.place_loose([id])
 
 func _process(_delta: float) -> void:
 	if not started:return
@@ -481,7 +472,8 @@ func slot_pose(owner: String, sid: String) -> Transform3D:
 ## A bench's long hold takes only `bench_span` builds, and its stands never do.
 func station_accepts(station: String, build: String) -> bool:
 	var node: Node3D = stations.get(station)
-	if node == null:return false
+	# A stand in the part of the workshop that is shut away can't be walked to.
+	if node == null or not node.is_visible_in_tree():return false
 	if node.has_meta("bench_span") and bool(node.get_meta("bench_span")) != bool(runtime.definition(build).get("bench_span",false)):return false
 	return not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds")
 
@@ -877,7 +869,6 @@ func run_stage(stage: String) -> String:
 func material(color: Color, metal: float = 0.0, emissive: bool = false) -> StandardMaterial3D:return primitives.material(color,metal,emissive)
 func box(parent: Node3D, pos: Vector3, dimensions: Vector3, mat: Material, solid: bool = false) -> MeshInstance3D:return primitives.box(parent,pos,dimensions,mat,solid)
 func sign_text(parent: Node3D, text: String, pos: Vector3, font_size: int = 36, color: Color = Color("d5e2df"), pixel_size: float = 0.008) -> Label3D:return primitives.sign_text(parent,text,pos,font_size,color,pixel_size)
-func sign_panel(parent: Node3D, text: String, pos: Vector3, size: Vector2, font_size: int = 64, pixel_size: float = 0.002, rotation_y: float = 0.0) -> Label3D:return primitives.sign_panel(parent,text,pos,size,font_size,pixel_size,rotation_y)
 func handle_desktop_input(event: InputEvent) -> void:desktop_input.handle(event)
 func _update_crouch(wants_crouch: bool, delta: float) -> void:player_controller.update_crouch(wants_crouch,delta)
 func _update_target() -> void:targeting.update_target()

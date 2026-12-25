@@ -120,7 +120,8 @@ func run() -> void:
 	key(game,KEY_ESCAPE)
 	await settle(game)
 	expect(not browser.visible and not game.paused,"Esc closes the manual and returns to play")
-	expect(step_title(game)=="Basic movement" and game.hud.manual.visible and game.hud.chapter_line.text=="ORIENTATION · STEP 1 OF 3" and not game.hud.diagram.visible,"the panel shows the movement step, with no figure")
+	expect(step_title(game)=="Basic movement" and game.hud.manual.visible and game.hud.step_number.text=="STEP 1 OF 3" and not game.hud.diagram.visible,"the panel shows the movement step, with no figure")
+	expect(game.hud.objective_rows.get_child_count()==3,"the three distinct movement instructions stay in the panel")
 	expect(ticks(game)==[false,false,false],"no movement has counted yet")
 	# Each row ticks from real input, in any order.
 	key(game,KEY_C);key(game,KEY_C,false)

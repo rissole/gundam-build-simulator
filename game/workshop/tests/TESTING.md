@@ -49,6 +49,24 @@ A test that fails only there is still a failure: Linux and a slower machine have
 exposed one timing bug that the Mac hid. Times there don't count against the 60 s warning.
 Free limits and what to push: [swarm plan](../../../design/game/christmas-swarm-plan.md#tests-on-github).
 
+## Look pictures
+
+`tools/look_shots.py photograph --out DIR` draws the running game on GitHub from the places in `tools/look_places.json` and downloads the
+pictures ([how to use them](../../../design/game/review-process.md#pictures-for-anything-that-changes-how-the-game-looks)). It launches a
+stage the way a player does, stands the player there, waits until no shader has compiled for 14 frames (volumetric fog blends over about
+ten), and saves 1600x900.
+
+- **The game's own settings:** Forward+, the project's quality settings, fog, shadows, contact shading, glow, antialiasing, the player's
+  camera. No picture has been compared with a real Mac yet, so exact brightness and fine grain there are unproven.
+- **Drawn by the processor** (Mesa lavapipe on Vulkan), so it says nothing about frame time. Draw calls and triangles do carry over.
+- **Wider than the game's 1440x900:** the picture shows more at the sides, never less.
+- Yellow cones, arrows and parts are the manual's cues. They pulse, so their strength differs between two pictures of the same thing.
+- A place is `feet` (where the player stands) and `look`. `hud` shows the screen: `play`, `manual`, `paused` or `stages`. `first` lists what
+  the player does before, such as taking a part, and `holding` the part that must give. `eye` and `fov` match a painted view exactly.
+- Main's pictures are kept in GitHub's cache, not for download, until main moves. After a merge that changes the look, `gh workflow run look.yml --ref main -f only=all` draws them once
+  for every branch; without it, each branch draws main's itself.
+- `gh workflow run look.yml --ref <branch> -f mac=true` also draws six places on a GitHub Mac (artifact `mac`).
+
 ## Branch review: run_review.py
 
 `python3 game/workshop/tools/run_review.py [RANGE]` (default `main...HEAD`) is
@@ -59,11 +77,36 @@ without Godot (the routine `test_review_rules` runs the same rules against
 generators the diff touches; (b) the routine cases whose res://, class_name or
 import closure, or staged-save fixture, reads a changed file, through
 `run_regressions.py --only` (a test-kit `load()` inside one function, such as
-the harness's workshop boot, counts only for suites that call it); (c)
+the harness's workshop boot, counts only for suites that call it), at most 15
+Godot cases without `--broad`, plus the walks of every changed page, which the
+cap never drops: the summary lists each page with its walk's result, and names
+the affected stages' walks that were not run; (c)
 `tools/geometry_review.py` per affected stage ("Geometry review (tier 2)" below); (d) a
 list, never run, of one targeted real-input check per changed page or machine.
 Shared player-text extraction lives in `tools/player_text.py`
 (`test_player_text_axes` uses it too).
+
+## Cue walks
+
+`cue_<stage>` cases walk a stage's manual pages from its staged save, with the
+live guidance (`tests/kit/manual_walk.gd`, `tests/kit/cue_walk.gd`), and print a
+`CUE` line an objective. A fault: nothing lit, a lit control or place no stand
+reaches and sees, a press refused where the player stands, a page never reached,
+or another cue after a save and load. A page whose parts can be taken in another
+order is tried that way too. `CUE_WALKS` in `tools/test_inventory.py` maps each
+case to `stage[:from:to]`, counted in the manual's order; split a stage when its
+walk nears 180 s on GitHub. `runner_contracts` fails if a stage has no walk.
+
+```sh
+./play.command --headless --fixed-fps 60 --script tests/kit/cue_walk_run.gd -- --walk=left_leg_build:13:24
+```
+
+- The open flight of a ridden crane trip is skipped (its boarding, glides and
+  magnets are real): the `crane_ride_*` cases fly the trips.
+- Moving the crane needs three physics ticks before anything sweeps against it.
+- Teleporting the player with a two-hand part strands the part.
+- A place refused from every stand: print the stand's id and position first. It
+  may be in a room the player can't enter.
 
 ## Staged-save fixtures
 
@@ -74,9 +117,10 @@ stage sequence once and save the workshop at every boundary the chosen cases
 need, into `verification/stage-fixtures/<key>/<stage>.json`. The runner prints
 `STAGE_FIXTURES <key>: making …` or `reused`.
 
-- So that no setup job nears the case time limit, `stage_fixtures` walks to the
-  left leg dock, `stage_fixtures_late` carries on from that save, and each
-  mid-stage state is a job of its own.
+- So that no setup job nears the case time limit, also on a slow GitHub machine,
+  `stage_fixtures` walks to the left leg dock, `stage_fixtures_late` from that save
+  to the backpack, `stage_fixtures_last` from there to the end
+  (`FIXTURE_HANDOVERS`), and each mid-stage state is a job of its own.
 
 - The key hashes the runtime inputs (scripts, scenes, assets and their
   `.import` settings, models, `tests/kit`, `project.godot`, `play.command`)
@@ -110,9 +154,10 @@ checks. Don't treat them as regressions:
 - **Crane can't rise at the 20.6 m walkway (real game bug):** stage preparation for
   `head_sensors` stops with "service_crane up: Motion did not settle … wing left
   20.6 floorSolid", so `--stage=complete`, `stage_sequence_test` and
-  `save_roundtrip_stages_test` fail. `core_delivery_test`, `backpack_delivery_test`
-  and `backpack_preflight_test` fail on the related "Open the upper gantry" resume
-  and "Pack rig hits RopeGate" route checks.
+  `save_roundtrip_stages_test` fail. `core_delivery_test` and `backpack_delivery_test`
+  fail on the related "Open the upper gantry" resume. (`backpack_preflight_test`
+  passes since 2026-12-26: it left the upper gantry shut, and swept another
+  build's rig once the idle crane had moved on to its next trip.)
 - **Stale manual expectations:** `pauldron_delivery_test` and `head_crane_test`
   expect page/supply lists from before the 2026-10-25 manual redesign.
 
@@ -440,10 +485,10 @@ manual-objective ghosts, lower-front queries and occupancy, and v3 at-rest saves
 are covered. The save fixture observes every registry motion transition, including
 an interrupted table trip after a newly completed support stroke; v1/v2 snapshots
 are rejected. `rail_endpoint` checks exact, single-install RISE arrival at 60 Hz.
-`leg_ride_dock` and `leg_ride_dock_right` ride the leg cart out the whole lane and
-dock the leg by desktop input: refusals, boarding at a run, a stop, stepping off, saves
-loaded on the step, the button's two holds, lowering, and (left) taking the leg off
-again. The middles of the long tower strokes and of the ride home are supplied.
+`leg_ride_out` and `leg_ride_out_right` ride the leg cart out the whole lane by desktop
+input: refusals, boarding at a run, a stop, stepping off, saves loaded on the step.
+`leg_ride_dock` and `leg_ride_dock_right` go on from the bay: the button's two holds,
+lowering, the ride home, and (left) taking the leg off again. The middles of the long tower strokes and of the ride home are supplied.
 `foot_rig_dock_input`, `foot_rig_home_input` and `foot_rig_pallet_input` (kit
 `foot_rig_input_section.gd`) run the foot rig's buttons, lever and ring from stop to
 stop at their own speed, nothing supplied in between: the foot from its cradle to the
@@ -451,8 +496,9 @@ leg, the empty rig home, the pallet fetched. The first also stops a lift by a pr
 obstacle and walking off. In all of them at least 60% of
 the load's box (rays against collision shapes, the part above the floor) stays in
 sight from the post; the old console's stand fails the same measure. They also sweep the
-ring's whole turn, with the foot, empty and with the pallet. `foot_rig_refusals` has the
-stage runner work both feet through the cycle and checks that no refusal of the foot rig
+ring's whole turn, with the foot, empty and with the pallet. `foot_rig_refusals` (with
+`_dock` and `_right_dock`, one cycle in three parts) has the stage runner work both feet
+through the cycle and checks that no refusal of the foot rig
 or the leg clamp handles names a control that is refused itself. With each leg built it
 also walks the turnover: in every state on the way rear up and back, controls let go part way
 and a brace drawn back included, it does what each refused control says until that control goes.

@@ -13,7 +13,7 @@ from unittest.mock import patch
 TOOLS = Path(__file__).resolve().parents[1] / 'tools'
 sys.path.insert(0, str(TOOLS))
 import regression_support as runner
-from test_inventory import ROUTINE, DIAGNOSTIC
+from test_inventory import ROUTINE, DIAGNOSTIC, CUE_WALKS
 
 
 class RunnerTests(unittest.TestCase):
@@ -29,6 +29,17 @@ class RunnerTests(unittest.TestCase):
         with patch.object(runner, 'discovered_cases', return_value={}):
             with self.assertRaisesRegex(ValueError, 'missing='):
                 runner.cases()
+
+    def test_every_stage_has_its_pages_walked(self):
+        """Orientation has its own manual and tests (orientation_test); `complete` has no pages."""
+        walked = {walk.split(':')[0] for walk in CUE_WALKS.values()}
+        self.assertEqual(set(runner.stage_order()) - {'orientation', 'complete'}, walked)
+        for stage in walked:
+            parts = [walk.split(':')[1:] for walk in CUE_WALKS.values() if walk.split(':')[0] == stage]
+            if parts != [[]]:
+                ends = sorted((int(start), int(end)) for start, end in parts)
+                self.assertEqual([start for start, _ in ends], [1] + [end + 1 for _, end in ends[:-1]], stage)
+                self.assertGreaterEqual(ends[-1][1], 9999, stage)
 
     def test_diagnostics_require_names_and_cannot_enter_routine(self):
         for script, args in [('run_diagnostics.py', []),
@@ -177,10 +188,20 @@ class RunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             fixtures = runner.StageFixtures(Path(folder), ['foot', 'right_leg_build', 'right_knee_axle'])
             self.assertEqual(fixtures.jobs(), [
-                ('stage_fixtures', '', ['foot', runner.FIXTURE_HANDOVER]),
-                ('stage_fixtures_late', runner.FIXTURE_HANDOVER, ['right_leg_build']),
+                ('stage_fixtures', '', ['foot', 'left_leg_dock']),
+                ('stage_fixtures_late', 'left_leg_dock', ['right_leg_build']),
                 ('stage_fixtures_right_knee_axle', 'right_leg_build', ['right_knee_axle'])])
-            for stage in ('foot', runner.FIXTURE_HANDOVER, 'right_leg_build'):
+            # The last stages alone still need both walks before theirs.
+            fixtures = runner.StageFixtures(Path(folder), ['complete'])
+            self.assertEqual(fixtures.jobs(), [
+                ('stage_fixtures', '', ['left_leg_dock']),
+                ('stage_fixtures_late', 'left_leg_dock', ['backpack']),
+                ('stage_fixtures_last', 'backpack', ['complete'])])
+            (Path(folder) / 'backpack.json').write_text('{}')
+            self.assertEqual(fixtures.jobs(), [('stage_fixtures_last', '', ['complete'])])
+            (Path(folder) / 'backpack.json').unlink()
+            fixtures = runner.StageFixtures(Path(folder), ['foot', 'right_leg_build', 'right_knee_axle'])
+            for stage in ('foot', 'left_leg_dock', 'right_leg_build'):
                 (Path(folder) / (stage + '.json')).write_text('{}')
             self.assertEqual(fixtures.jobs(), [('stage_fixtures_right_knee_axle', '', ['right_knee_axle'])])
 

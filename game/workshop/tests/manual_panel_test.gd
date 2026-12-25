@@ -1,4 +1,5 @@
 extends "res://tests/kit/harness.gd"
+const ManualObjectives = preload("res://scripts/manual_objectives.gd")
 ## Current step panel and manual view at the first robot stage.
 func _initialize() -> void:call_deferred("run")
 
@@ -10,13 +11,47 @@ func key(code: Key) -> InputEventKey:
 
 func run() -> void:
 	var game = await boot_workshop("foot")
-	var chapter: String = game.hud.chapter_line.text
-	var title: String = game.hud.page_title.text
-	var row: Node = game.hud.objective_rows.get_child(0)
-	var objective: String = row.get_node("text").text
-	var count: String = row.get_node("count").text if row.has_node("count") else ""
-	expect(chapter == "LEFT-FOOT FRAME · STEP 1 OF 18" and title == "Outer rear rail" and objective.contains("FA-100") and count.is_empty(),"current step panel shows the first foot-frame objective, got %s | %s | %s | %s"%[chapter,title,objective,count])
-	expect(game.hud.goal_label.text=="Lay FA-100-A in the outer rear jaws.","The frame goal names the starting piece and the rig jaws")
+	var panel = game.hud.step_panel
+	expect(panel.step_number.text=="STEP 1 OF 18" and panel.page_title.text=="Outer rear rail" and panel.page_title.get_parent()==panel.step_number.get_parent(),"the step number sits beside the part name")
+	expect(panel.goal_label.text=="Lay FA-100-A in the outer rear jaws.","The frame goal names the starting piece and the rig jaws")
+	expect(not panel.objective_rows.visible and panel.objective_rows.get_child_count()==0 and not panel.goal_rule.visible,"a single instruction has no duplicate row or extra rule")
+	expect(panel.diagram.find_children("*","Label",true,false).is_empty(),"the HUD drawing has no repeated caption")
+	for surface in [panel.manual,game.hud.target_panel]:
+		expect(surface.get_theme_stylebox("panel").bg_color==Color("202d35"),"solid slate behind the panel and prompt")
+	var marker = preload("res://scripts/manual_cue_marker.gd")
+	var inset := Rect2(40,40,1520,644)
+	var box := Rect2(1184,24,392,400)
+	var tip: Vector2 = marker.clear_panel(Vector2(1560,362),inset,box)
+	expect(tip.x==1560 and tip.y>=box.end.y+15 and tip.y<inset.end.y,"the amber arrow stays outside the panel")
+	var off_theme := []
+	for control in game.hud.find_children("*","Control",true,false):
+		if not (control is Label or control is Button):continue
+		var font: Font = control.get_theme_font("font")
+		if font not in [preload("res://assets/fonts/B612-Regular.ttf"),preload("res://assets/fonts/B612-Bold.ttf")] or control.get_theme_font_size("font_size") not in [12,15,20,26]:
+			off_theme.append(control.get_path())
+	expect(off_theme.is_empty(),"HUD, manual and pause controls share four sizes and both B612 weights: "+str(off_theme.slice(0,5)))
+	# Every page: whatever number a row or caption has, the panel shows somewhere.
+	var figures := RegEx.create_from_string("[A-Z]+-[A-Z0-9-]+|[0-9]+")
+	var hidden := [];var cut := []
+	for chapter in game.manual_progress.chapters():
+		for i in chapter.steps.size():
+			var step: Dictionary = chapter.steps[i].duplicate()
+			step.index = i+1;step.count = chapter.steps.size()
+			panel._fill_step_panel(step)
+			var shown := ""
+			for label in panel.manual.find_children("*","Label",true,false):shown += " "+label.text
+			var wanted := ""
+			var objectives: Array = step.definition.get("objectives",[]) if step.get("definition") is Dictionary else []
+			if objectives.size()==1:wanted = ManualObjectives.text(game,str(step.owner),objectives[0])
+			for view in panel.diagram_entries(str(step.owner),int(step.page))[1]:wanted += " "+str(view.title)
+			var known := figures.search_all(shown).map(func(found):return found.get_string())
+			for found in figures.search_all(wanted):
+				if found.get_string() not in known:hidden.append("%s %d: %s"%[chapter.title,i+1,found.get_string()])
+			if game.manual_progress.procedure(str(step.owner),int(step.page)).get("repeat",false):
+				panel.manual.show();panel.manual.reset_size();await frames(2,false)
+				if panel.step_number.get_global_rect().end.x>root.get_visible_rect().end.x:cut.append("%s %d"%[chapter.title,i+1])
+	expect(hidden.is_empty(),"the step panel hides no part number or quantity: "+str(hidden.slice(0,6))+" of %d"%hidden.size())
+	expect(cut.is_empty(),"STEP n OF m stays on the screen on pages with a procedure button: "+str(cut))
 	var tracked: Dictionary = game.manual_progress.tracked()
 	game.hud.browser.open_browser()
 	var selected: Dictionary = game.hud.browser.selected_step()

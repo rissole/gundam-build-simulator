@@ -80,6 +80,12 @@ func _refusal_names() -> void:
 	expect(shelf.ends_with("Hold the outer rear rail clear and store again."),"a fixed seat gives its own next action (got '%s')"%shelf)
 	var floor_body: Node=game.find_child("floorSolid",true,false)
 	expect(floor_body!=null and Names.obstacle(game.model,floor_body)=="floor","the hangar floor is named 'floor'")
+	# What a crane is told to rise over, by the place the player knows (2026-12-26).
+	for known in [["crane_base_-12_5_19","crane column"],["CraneRack_fork","storage rack"],["finger_left_8_4_floor","gantry deck"],["bulky_jaw_core_0_75_contact","heavy module rig"],
+			["core_store_post_-0_35","storage rack"],["CradleBeam_L","leg cart"],["GalleryL_Deck","walkway"],["DeckSolid","balcony"],["arm_cassette_floor_pad_-0_7","arm rig"]]:
+		expect(Names.scenery(known[0])==known[1],"%s is named '%s' (got '%s')"%[known[0],known[1],Names.scenery(known[0])])
+	var crane: Node=game.equipment.get_equipment("service_crane");var console: Node=crane.teleporter.find_child("CraneTeleporterSolid",true,false)
+	expect(console!=null and Names.obstacle(game.model,console)=="crane teleporter","the crane teleporter is named (got '%s')"%Names.obstacle(game.model,console))
 	# A seat no approach reaches (sunk below the floor) refuses through the live path.
 	var sunk: Transform3D=game.components.slot_pose("foot",SEAT).translated(Vector3.DOWN*2.0)
 	var cold:=Time.get_ticks_usec()

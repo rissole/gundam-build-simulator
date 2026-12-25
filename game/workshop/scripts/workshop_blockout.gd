@@ -7,9 +7,9 @@ var spec: Dictionary
 var groups: Dictionary = {}
 var pieces: Dictionary = {}
 var materials: Dictionary = {}
+var rack_meshes := {}
 ## Authored membership is fixed after setup; collision enablement stays live.
 var group_pieces: Dictionary = {}
-
 func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game = workshop;spec = definition
 	for entry in {"steel":"506971","dark":"263a43","yellow":"e8b46b","deck":"657b80","floor":"7c8886","wall":"abb9b6"}:
@@ -17,7 +17,11 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	for id in spec.groups:_group(id)
 	for entry in spec.solids:
 		var parent: Node3D = self if entry.parent.is_empty() else groups[entry.parent]
-		var visual: MeshInstance3D = game.box(parent,AssemblyRuntime.vec(entry.position),AssemblyRuntime.vec(entry.size),materials[entry.material])
+		var visual: MeshInstance3D
+		if entry.id.begins_with("core_rack_"):
+			visual = _rack_piece(parent,entry)
+		else:
+			visual = game.box(parent,AssemblyRuntime.vec(entry.position),AssemblyRuntime.vec(entry.size),materials[entry.material])
 		visual.name = entry.id;visual.visible = not entry.get("hidden",false)
 		if entry.has("visual_offset"):visual.position += AssemblyRuntime.vec(entry.visual_offset)
 		if entry.has("visual_size"):visual.mesh.size = AssemblyRuntime.vec(entry.visual_size)
@@ -31,15 +35,59 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 			shape.shape = box;body.add_child(shape);piece.body = body;piece.shape = shape
 		pieces[entry.id] = piece
 	_index_pieces()
-	for entry in spec.signs:
-		var at = AssemblyRuntime.vec(entry.position)
-		var width: float = minf(entry.width,2.4)
-		# A sign faces +Z unless the layout turns it (`yaw`, degrees about Y).
-		game.sign_panel(self,entry.text.split(" / ")[0],at,Vector2(width,.24),40,.0018,deg_to_rad(float(entry.get("yaw",0.0))))
-		game.box(self,at-Vector3(0,at.y/2+.06,0),Vector3(.035,maxf(.1,at.y-.12),.035),materials.dark)
+	# A store's plate inherits its support's pose and visibility, including stowage.
+	for id in spec.plates:
+		var leg: MeshInstance3D = pieces[id].visual
+		var half := leg.get_aabb().size/2
+		preload("res://scripts/primitives.gd").plate(leg,spec.plates[id],Vector3(0,half.y-.10,-half.z),.30,PI)
 	for id in spec.groups:
 		if not spec.groups[id].get("enabled",true):enable_group(id,false)
 	publish()
+
+## The waiting rack has its own pitch. Fit the folded section inside the
+## existing solid with the mat still exactly 4 mm below each pickup.
+func _rack_piece(parent: Node3D, entry: Dictionary) -> MeshInstance3D:
+	const Builder = preload("res://scripts/rig_builder.gd")
+	const Kit = preload("res://scripts/rig_kit.gd")
+	var size := AssemblyRuntime.vec(entry.size)
+	var role: String = entry.id.get_slice("_",2)
+	var key := [role,size]
+	var visual := MeshInstance3D.new()
+	parent.add_child(visual)
+	visual.position = AssemblyRuntime.vec(entry.position)
+	if not rack_meshes.has(key):
+		var builder := Builder.new()
+		match role:
+			"deck":
+				var deck := Kit.mesh("deck_160",Kit.parts("deck_160"))
+				var bounds := deck.get_aabb()
+				var scale := Vector3(size.z,size.y,size.x)/bounds.size
+				var cut := Basis(Vector3.UP,PI/2)*Basis.from_scale(scale)
+				builder._fold(deck,Transform3D(cut,-(cut*bounds.get_center())))
+			"post":
+				builder.box("post",Vector3.ZERO,size,"frame","floor")
+				builder.block("shoe",Vector3(0,.018-size.y/2,0),Vector3(.06,.036,.06),"foundation","post")
+				for dy in [-1,1]:
+					builder.bolt(Vector3(.02,dy*(size.y/2-.07),0),Vector3.RIGHT,.82)
+			"pad":
+				builder.block("mat",Vector3(-.009,0,0),size-Vector3(.018,0,0),"pad","deck")
+				builder.block("edge",Vector3(size.x/2-.009,0,0),Vector3(.018,size.y,size.z),"moving","mat")
+			"back":builder.box("tie",Vector3.ZERO,size,"frame","post")
+			"block":builder.box("stop",Vector3.ZERO,size,"pad","mat")
+		rack_meshes[key] = builder.baked_mesh()
+	visual.mesh = rack_meshes[key]
+	if role=="deck" and visual.position.y>.8:
+		var light := MeshInstance3D.new()
+		visual.add_child(light)
+		if not rack_meshes.has("strip"):
+			var strip := BoxMesh.new()
+			strip.size = Vector3(.023,.009,.60)
+			strip.material = game.material(Color("fff1d9"),0,true)
+			rack_meshes.strip = strip
+		light.mesh = rack_meshes.strip
+		light.position = Vector3(size.x/2-.02,-.0205,0)
+		light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return visual
 
 func _group(id: String) -> Node3D:
 	if groups.has(id):return groups[id]

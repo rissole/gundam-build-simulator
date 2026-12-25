@@ -3,6 +3,22 @@ extends Node
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Names = preload("res://scripts/player_names.gd")
+const Rack = preload("res://scripts/waiting_rack.gd")
+## Between a build set down and what it lies on.
+const GAP = .002
+## Build -> {key, full, pose} of its last set_down_pose(); no pose until it is asked for.
+var _set_down := {}
+## How many times a build's home was searched for room (the tests hold it down: with all the
+## benches full, each search is one of several in the same frame).
+var looks := 0
+## See _moves(): the count, what it was last counted for, and whether to look again.
+var _moved := 0
+var _where := []
+var _look := true
+## See _let_down(): the count it last looked at, and the builds that may have to come down.
+var _let_down_for := -1
+var _unsure := []
+var _unplaced: Array[RID] = []
 var game: Node
 var held_body: WorkshopPart
 var presentation: Dictionary = {}
@@ -31,6 +47,7 @@ func setup() -> void:
 
 func invalidate_candidate_geometry() -> void:
 	_candidate_geometry.clear()
+	_look = true
 
 func candidate_geometry(owner: String) -> Dictionary:
 	if _candidate_geometry.has(owner):return _candidate_geometry[owner]
@@ -203,7 +220,9 @@ func access(check_approach: bool = true) -> String:
 	if not policy_error.is_empty():return policy_error
 	var body: Node3D = game.assembly_node(owner)
 	if not game._visible(game.target.point,receiving_bodies(owner,game.target.sid),service_access(owner,game.target.sid),sight_depth(owner,game.target.sid)):
-		return game.targeting.turn_request(owner) if game.targeting.turn_would_expose(game.target.point,owner) else "View obstructed"
+		if game.targeting.turn_would_expose(game.target.point,owner):return game.targeting.turn_request(owner)
+		if game.targeting.tilt_would_expose(game.target.point,owner,sight_depth(owner,game.target.sid)):return "Tilt the stand"
+		return game.targeting.sight_refusal(game.target.point,receiving_bodies(owner,game.target.sid),service_access(owner,game.target.sid),sight_depth(owner,game.target.sid))
 	if check_approach and is_instance_valid(held_body):return game._carry_placement_error(slot_pose(game.target.owner,game.target.sid),held_body,body)
 	return ""
 
@@ -331,7 +350,7 @@ func hand_turn(kind: String) -> float:
 func removal_access(owner: String, sid: String) -> String:
 	var point: Vector3 = slot_point(owner,sid)
 	if game.camera.global_position.distance_to(point) > game.REACH:return "Out of reach"
-	if not game._visible(point,receiving_bodies(owner,sid),true):return "View obstructed"
+	if not game._visible(point,receiving_bodies(owner,sid),true):return game.targeting.sight_refusal(point,receiving_bodies(owner,sid),true)
 	return ""
 
 func drop(to_bin: bool = false) -> void:
@@ -347,7 +366,9 @@ func drop(to_bin: bool = false) -> void:
 	game.hud.refresh()
 
 func physics(delta: float) -> void:
-	if not is_instance_valid(held_body) or game.paused:return
+	if game.paused:return
+	_let_down()
+	if not is_instance_valid(held_body):return
 	game.apply_carry_intent(held_body,delta)
 
 func sync(owner: String) -> void:
@@ -487,20 +508,215 @@ func make_build(owner: String) -> void:
 	place_at_home(owner)
 
 func place_at_home(owner: String) -> void:
-	if preload("res://scripts/waiting_rack.gd").home(game,owner):return
+	if Rack.home(game,owner):return
+	var body: WorkshopPart = game.bodies[owner]
+	body.global_transform = home_pose(owner)
+	body.linear_velocity = Vector3.ZERO
+	body.angular_velocity = Vector3.ZERO
+
+## Where a build stands when it is put back: on the waiting rack, or where its bare
+## piece first lay.
+func home_pose(owner: String) -> Transform3D:
+	if Rack.has(owner):return Rack.pose(game,owner)
 	# Homes locate the starting piece, which may be offset from the
 	# assembly frame. A recovered build can also have parts below it.
-	var body: WorkshopPart = game.bodies[owner]
 	var root := String(definition(owner).root_slot)
 	var offset: Vector3 = game.runtime.local_slot_pose(owner,root).origin
 	var angles := AssemblyRuntime.vec(game.builds[owner].get("home_rotation_degrees",[0,0,0]))
 	var basis := Basis.from_euler(angles*PI/180.0)
 	var pose := Transform3D(basis,game.home_position(owner)-basis*offset)
 	var top: float = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall.benches[0].top
-	pose.origin.y += maxf(0,top-(pose*SolidHandling.bounds(body)).position.y)
-	body.global_transform = pose
-	body.linear_velocity = Vector3.ZERO
-	body.angular_velocity = Vector3.ZERO
+	pose.origin.y += maxf(0,top-(pose*SolidHandling.bounds(game.bodies[owner])).position.y)
+	return pose
+
+## Where `owner` goes back to from the hands: its home, or beside it when what is fitted has
+## made it too long or deep for that. A finished hip cylinder is twice its bare barrel, so
+## it lies further out along its own length and as much higher as its flange needs. With no
+## room there (finished, it is taller than its shelf) it lies on the floor in front.
+func set_down_pose(owner: String) -> Variant:
+	if Rack.has(owner):return Rack.pose(game,owner)
+	var place := _place(owner)
+	if not place.has("pose"):place.pose = _room_before_home(owner)
+	return place.pose
+
+## Whether `owner` finds no room at its home.
+func home_full(owner: String) -> bool:
+	return not Rack.has(owner) and _place(owner).full
+
+func _place(owner: String) -> Dictionary:
+	var key := [game.model.assemblies[owner].history.size(),_moves()]
+	if _set_down.get(owner,{}).get("key") != key:
+		var pose: Variant = _room_at_home(owner)
+		_set_down[owner] = {"key":key,"full":pose == null}
+		if pose != null:_set_down[owner].pose = pose
+	return _set_down[owner]
+
+## How often a build, or a part big enough to stand in one's place, has gone somewhere else.
+## Most changes to the model are neither: a washer pocketed, a bolt fitted.
+func _moves() -> int:
+	if not _look:return _moved
+	_look = false
+	var where := []
+	for build in game.builds:
+		var assembly: Dictionary = game.model.assemblies[build]
+		where.append([assembly.location,assembly.parent,assembly.history.size() if assembly.location == "loose" else 0])
+	var items: Dictionary = game.model.items
+	for uid in items:
+		if items[uid].location == "loose":where.append(uid)
+	if where != _where:
+		_where = where
+		_moved += 1
+	return _moved
+
+## What `owner` may overlap: itself, the player, what is in the hands and what a load has
+## still to place.
+func _others(owner: String) -> Array[RID]:
+	var result: Array[RID] = [game.bodies[owner].get_rid(),game.player.get_rid()]
+	if is_instance_valid(held_body):result.append(held_body.get_rid())
+	var held: String = game.held_build()
+	if not held.is_empty():result.append(game.bodies[held].get_rid())
+	result.append_array(_unplaced)
+	return result
+
+## Whether `solids` overlap nothing at `pose`. The one that does goes first next time: a
+## place that is no good is mostly no good for the same solid as the one before it.
+func _fits(solids: Array[CollisionShape3D], pose: Transform3D, others: Array[RID]) -> bool:
+	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+	for index in solids.size():
+		var solid := solids[index]
+		if SolidHandling.Sweep.overlap(space,solid.shape,pose*solid.transform,game.WORLD_MASK,others,0.0).is_empty():continue
+		solids.remove_at(index);solids.push_front(solid)
+		return false
+	return true
+
+## `pose` let down on to what is under it, by `far` at most and never closer than 1 mm.
+func _lowered(solids: Array[CollisionShape3D], pose: Transform3D, far: float, others: Array[RID]) -> Transform3D:
+	var down := 0.0
+	for step in [.01,GAP]:
+		while down+step < far+.0001 and _fits(solids,pose.translated(Vector3.DOWN*(down+step+.001)),others):down += step
+	return pose.translated(Vector3.DOWN*down)
+
+func _room_at_home(owner: String) -> Variant:
+	looks += 1
+	var home := home_pose(owner)
+	var body: WorkshopPart = game.bodies[owner]
+	var box: AABB = home*SolidHandling.bounds(body)
+	var along := Vector3.RIGHT if box.size.x > box.size.z else Vector3.BACK
+	var others := _others(owner)
+	var solids := SolidHandling.shapes(body)
+	for slide in 7:
+		for lift in 5:
+			for side in [-1.0,1.0]:
+				var pose := home.translated(along*side*slide*.05+Vector3.UP*lift*.015)
+				# It stands still there, so it is let down on to what is under it.
+				if _fits(solids,pose,others):return _lowered(solids,pose,.06,others)
+	return null
+
+## The nearest clear floor the open side of its home looks on to, `owner` lying down there.
+func _room_before_home(owner: String) -> Variant:
+	var home := home_pose(owner)
+	var body: WorkshopPart = game.bodies[owner]
+	var solid: AABB = SolidHandling.bounds(body)
+	var others := _others(owner)
+	var solids := SolidHandling.shapes(body)
+	var size: Vector3 = (home*solid).size
+	var turns: Array = [Basis.IDENTITY,Basis(Vector3.UP,PI/2)]
+	if size.y > maxf(size.x,size.z):turns = [Basis(Vector3.RIGHT,PI/2),Basis(Vector3.BACK,PI/2)]
+	var from: Vector3 = (home*solid).get_center()
+	from.y = home.origin.y
+	for out in range(4,18):
+		for slide in [0.0,.2,-.2,.4,-.4,.6,-.6,.8,-.8]:
+			for side in [Vector3.RIGHT,Vector3.LEFT,Vector3.BACK,Vector3.FORWARD]:
+				var over: Vector3 = from+side*out*.1+side.cross(Vector3.UP)*slide
+				if not _ray(from,over).is_empty():continue
+				var floor_hit := _ray(over,over+Vector3.DOWN*3)
+				if floor_hit.is_empty() or floor_hit.position.y > .1:continue
+				for turn in turns:
+					var pose := Transform3D(turn*home.basis,Vector3.ZERO)
+					var box: AABB = pose*solid
+					pose.origin = Vector3(over.x-box.get_center().x,floor_hit.position.y+GAP-box.position.y,over.z-box.get_center().z)
+					if _fits(solids,pose,others):return pose
+	return null
+
+func _ray(from: Vector3, to: Vector3) -> Dictionary:
+	return game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,to,PhysicsLayers.WORLD))
+
+## Sets the held `owner` back there, where it stands still. Returns the refusal, or "" when
+## it is done, or when something has come into the place that glowed: then the glow has moved,
+## and the next click takes it.
+func put_home(owner: String) -> String:
+	if Rack.has(owner):return Rack.put(game,owner)
+	var glowed: Variant = _set_down.get(owner,{}).get("pose")
+	var body: WorkshopPart = game.bodies[owner]
+	var pose: Variant = set_down_pose(owner)
+	if pose != null and not _fits(SolidHandling.shapes(body),pose,_others(owner)):
+		_set_down.erase(owner)
+		pose = set_down_pose(owner)
+	if pose == null:return "Put the %s on a workbench." % Names.inline(Names.assembly(game.model,owner))
+	if glowed != null and not pose.is_equal_approx(glowed):return ""
+	if (pose*SolidHandling.bounds(body)).grow(.2).has_point(game.player.global_position+Vector3.UP*.1):
+		return "Step back to put the %s down." % Names.inline(Names.assembly(game.model,owner))
+	var error: String = game.model.move_assembly(owner,"loose")
+	if not error.is_empty():return error
+	if body.get_parent() != game:body.reparent(game)
+	body.stand_still(pose)
+	game.refresh_assembly_collision(owner)
+	return ""
+
+## Whether a build off the waiting rack was set down and stands still where it was put.
+func stands_still(build: String) -> bool:
+	var assembly: Dictionary = game.model.assemblies[build]
+	return assembly.parent.is_empty() and assembly.location == "loose" and game.bodies[build].freeze and not Rack.has(build)
+
+## Every one of them, for the save: {build: pose}, posed as PoseCodec does.
+func standing() -> Dictionary:
+	var result := {}
+	for build in game.builds.keys().filter(stands_still):result[build] = PoseCodec.pose(game.bodies[build].global_transform.orthonormalized())
+	return result
+
+## A build that stands still comes down when what it stood on is taken.
+func _let_down() -> void:
+	if _let_down_for != _moves():
+		_let_down_for = _moves()
+		_unsure = game.builds.keys().filter(stands_still)
+	for build in _unsure.duplicate():
+		var body: WorkshopPart = game.bodies[build]
+		var pose := body.global_transform
+		if stands_still(build):pose = _lowered(SolidHandling.shapes(body),pose,.01,_others(build))
+		if pose == body.global_transform:_unsure.erase(build)
+		else:body.stand_still(pose)
+
+## Places loose builds after a load or a fall, one after the other so no two share a place:
+## those that stood still where they `stood` (from standing()), those with room at home there,
+## and the rest where the hands would set them down.
+func place_loose(builds: Array, stood: Dictionary = {}) -> void:
+	var left: Array = builds.filter(func(build):
+		var assembly: Dictionary = game.model.assemblies[build]
+		return assembly.parent.is_empty() and assembly.location == "loose" and not Rack.home(game,build))
+	_unplaced.assign(left.map(func(build):return game.bodies[build].get_rid()))
+	for turn in 3:
+		for build in left.duplicate():
+			var solids := SolidHandling.shapes(game.bodies[build])
+			var others := _others(build)
+			var pose: Variant = null
+			if turn == 0:
+				if stood.has(build):
+					pose = PoseCodec.to_pose(stood[build])
+					pose = _lowered(solids,pose,.3,others) if _fits(solids,pose,others) else null
+			elif turn == 1:
+				# Lying on its shelf it touches it.
+				if _fits(solids,home_pose(build).translated(Vector3.UP*.001),others):pose = home_pose(build)
+			else:
+				_set_down.erase(build)
+				pose = set_down_pose(build)
+				# With no room anywhere it still isn't thrown about.
+				if pose == null:pose = home_pose(build)
+			if pose == null:continue
+			left.erase(build)
+			_unplaced.erase(game.bodies[build].get_rid())
+			if turn == 1:place_at_home(build)
+			else:game.bodies[build].stand_still(pose)
+	_set_down.clear()
 
 func make_markers() -> void:
 	for owner in game.builds:

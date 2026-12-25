@@ -159,7 +159,7 @@ func _make_layer() -> void:
 	var quote = Label.new()
 	quote.text = QUOTE
 	quote.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	quote.add_theme_font_size_override("font_size",17)
+	quote.add_theme_font_size_override("font_size",15)
 	quote.add_theme_color_override("font_color",Color("8a9a9b"))
 	column.add_child(quote)
 	game.add_child(layer)

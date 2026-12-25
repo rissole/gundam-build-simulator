@@ -37,10 +37,24 @@ func run() -> void:
 	expect(braces.fixtures.all(func(fixture):return fixture.node.get_parent()==crane.stock_bodies[game.model.slot_definition(fixture.owner,fixture.spec.attachment).pose_source]),"fresh braces attach to physical members instead of empty logical legs")
 	expect(preload("res://scripts/build_stages.gd").new(game).stage_errors("orientation").is_empty(),"actual startup satisfies fresh stage boundary")
 	# AGENTS.md "Player-facing text": world labels are short names, never sentences.
+	var decimal := RegEx.create_from_string("[0-9][.][0-9](?! m\\b)")  # a height in metres may have one
+	var fractions := []
 	var wordy:=[]
 	for node in game.find_children("*","Label3D",true,false):
+		if decimal.search(node.text):fractions.append(node.text)
 		var words:=Array(node.text.split(" ",false)).filter(func(w):return w not in ["·","/","×","—","+","&"])
 		if node.is_visible_in_tree() and (words.size()>6 or node.text.contains(". ") or node.text.ends_with(".")):wordy.append(node.text.replace("\n"," ⏎ "))
+	var print_regions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/lettering/regions.json"))
+	for sheet in print_regions.values():
+		for legend in sheet:
+			if decimal.search(legend):fractions.append(legend)
+	expect(fractions.is_empty(),"whole painted numbers on every world label, plate, card and stencil: "+str(fractions))
+	var gates: Array = game.storage.find_children("AisleSign","MeshInstance3D",true,false)
+	var faces := 0
+	for gate in gates:
+		for label in gate.find_children("*","Label3D",true,false):
+			if label.text.is_valid_int():faces+=1
+	expect(gates.size()==10 and faces==2*gates.size(),"both sides of all ten gates carry an integer")
 	expect(wordy.is_empty(),"world labels are short names, not sentences: "+str(wordy))
 	# Layout limits (organisation strategy rule 5): this boot has every piece
 	# of equipment at home; its islands and narrow gaps only go down.

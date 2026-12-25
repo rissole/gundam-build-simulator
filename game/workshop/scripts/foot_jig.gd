@@ -231,7 +231,7 @@ func _hand_controls() -> void:
 	kit.add({"id":"roll","type":"ring","label":"Foot roll","mount":roll_pivot,"at":roll_hub(),"basis":Basis(Vector3.UP,PI),
 		"radius":.1,"speed":float(spec.roll_speed),"range":[0.0,90.0],"detent":{"mount":self,"at":roll_detent()},"keep":foot_marks,
 		"lamp":true,"stand":Vector3(axis.x+1.5,.05,face_z+.15)})
-	game.sign_panel(self,"FOOT CRADLE",Vector3(axis.x+.25,1.22,face_z-.016),Vector2(.7,.16),26,.0015,PI)
+	preload("res://scripts/primitives.gd").stencil(self,"FOOT CRADLE",Vector3(axis.x,1.22,face_z-.001),.60,PI)
 	# H2: the chain hangs toward you from its post east of the pit, the hauling
 	# strand on the prop's side. The post and its shaft stand 0.5 m clear of
 	# the foot rolled 60° (equipment clearance). A 1.3 m/s haul is the prop's top speed.
@@ -338,8 +338,8 @@ func action_effect(action: String) -> Dictionary:
 		"carriage+","carriage-":return {"carriage":null,"forefoot_joined":null}
 	return {}
 func command_label(action: String, _task: String = "") -> String:
-	return {"carriage:load":"set FA-104-A in the toe jaws","clamps:close":"close","toe:close":"close","roll:90":"pull the pins down","roll:0":"push the pins up",
-		"prop:prep":"haul it up to PREP with S","prop:load":"set FA-200 on the prop pads","prop:pin_line":"run it down with W","prop:retract":"run it all the way down with W","carriage:joined":"turn it in",
+	return {"carriage:load":"set the outer forefoot rail in the toe jaws","clamps:close":"close","toe:close":"close","roll:90":"pull the pins down","roll:0":"push the pins up",
+		"prop:prep":"haul it up to PREP with S","prop:load":"set the ankle ring on the core prop","prop:pin_line":"run it down with W","prop:retract":"run it all the way down with W","carriage:joined":"turn it in",
 		"toe:open":"open","carriage:stow":"turn it out to STOW","clamps:open":"open"}.get(action,"")
 ## The hand control a command uses (empty for placements).
 func _command_control(objective: Dictionary) -> String:
@@ -349,6 +349,12 @@ func _command_control(objective: Dictionary) -> String:
 func manual_subject(objective: Dictionary) -> String:
 	var id := _command_control(objective)
 	return str(kit.specs[id].label) if not id.is_empty() and kit!=null else "Foot cradle"
+## The two commands no handle performs: the player sets a build on the cradle.
+const LOADS = {"carriage:load":{"build":FOREFOOT,"station":"foot_carriage"},"prop:load":{"build":RING,"station":"foot_prop"}}
+func manual_load(objective: Dictionary) -> Dictionary:return LOADS.get(str(objective.get("command","")),{})
+func manual_refusal(objective: Dictionary) -> String:
+	var id := _command_control(objective)
+	return super.manual_refusal(objective) if id.is_empty() else kit_error(id,int(COMMAND_DIRECTION.get(str(objective.get("command","")),0)))
 ## Every handle is an on-rig control: the manual cues the one its command uses.
 func manual_control_actions(objective: Dictionary) -> Array:
 	var id := _command_control(objective)
@@ -484,7 +490,7 @@ func gate_refusal(reason: String) -> String:
 const REFUSAL_CONTROLS = {"Retract the core prop first.":"prop","Raise the core prop to PREP.":"prop",
 	"Roll the foot upright first.":"roll","Roll the foot upright.":"roll","Roll the foot onto its side.":"roll",
 	"Close the rear clamps first.":"clamps","Open the rear clamps first.":"clamps","Close the toe clamp first.":"toe","Open the toe clamp first.":"toe",
-	"Bring the carriage to a stop.":"carriage","Bring the carriage to the forefoot.":"carriage","Stow the toe carriage first.":"carriage"}
+	"Bring the carriage to a stop.":"carriage","Bring the carriage to the forefoot.":"carriage","Move the toe carriage to BUILD.":"carriage","Stow the toe carriage first.":"carriage"}
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if REFUSAL_CONTROLS.has(reason) and kit != null:
@@ -982,9 +988,6 @@ func receiving_error(_uid: String = "", _destination: String = "") -> String:
 	if prop_stop()!="retracted":return _first("Retract the core prop first.","prop-")
 	return ""
 func seat_holds(_uid: String = "") -> bool:return true
-## The right arm's trip to the arm rig passes over the cradle, lower than the
-## raised beams stand.
-func crossing_error(_uid: String = "") -> String:return beams_error(false)
 func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
 	var data: Dictionary = capture() if state.is_empty() else state
 	if not is_zero_approx(float(data.roll_deg)):return ["Attached crane requires the foot cradle upright."]
@@ -1006,6 +1009,9 @@ func objective_target() -> Array:
 		"prop:prep":return [prop_node,_prop_pose(float(spec.prop.stops.prep)),prop_stop()=="prep"]
 		"prop:retract":return [prop_node,_prop_pose(float(spec.prop.stops.retracted)),prop_stop()=="retracted"]
 		"carriage:stow":return [carriage_node,_carriage_pose(float(spec.carriage.offsets.stow)),carriage_stop()=="stow"]
+		# Off its stop the place takes nothing: the part goes there first.
+		"carriage:load":return [carriage_node,_carriage_pose(float(spec.carriage.offsets.build)),false] if carriage_stop()!="build" else []
+		"prop:load":return [prop_node,_prop_pose(float(spec.prop.stops.prep)),false] if prop_stop()!="prep" else []
 	return []
 
 func _prop_pose(height: float) -> Transform3D:return global_transform*Transform3D(Basis.IDENTITY,Vector3(axis.x,height,float(spec.prop.z)))

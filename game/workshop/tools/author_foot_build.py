@@ -244,7 +244,7 @@ def filled(owner, sid): return dict(owner=owner, slot=sid)
 
 # The forefoot's root rail is always filled, so the page is done once the
 # carriage holds it or, after that, once F04's rail is in.
-rig_page('F03', 'Outer forefoot rail', 'Set FA-104-A in the toe carriage jaws.', [op('carriage:load')], filled('forefoot', uid('FA-104', 2)))
+rig_page('F03', 'Outer forefoot rail', 'Carry the outer forefoot rail (FA-104-A) to the open jaws at the toe end of the Foot cradle.', [op('carriage:load')], filled('forefoot', uid('FA-104', 2)))
 fr_b = FORE.slot(uid('FA-104', 2), requires=['base'], group='forefoot-frame', label='FA-104-B · Inner forefoot rail')
 page(FORE, 'F04', 'Inner forefoot rail', 'Lay FA-104-B in the toe carriage jaws.', [fr_b])
 # The first hand control: teach "hold E and move it" once (rig control kit pilot).
@@ -324,7 +324,7 @@ pitch_stops = stops(F, [uid('FA-230', 1), uid('FA-230', 2)], cradle_hw, 'C03', '
 # ------------------------------------------------- S3 ankle core
 rig_page('K01', 'Raise the core prop', 'Raise the core prop to PREP.', [op('prop:prep')], filled('foot', 'ring'))
 RING.slot('base', source='FA-200__001', group='ring', label='FA-200 · Ankle ring')
-rig_page('K02', 'Ring on the prop', 'Set FA-200 level on the prop pads.', [op('prop:load')], filled('foot', 'ring'))
+rig_page('K02', 'Ring on the prop', 'Carry the ankle ring (FA-200) onto the raised core prop, in the middle of the Foot cradle.', [op('prop:load')], filled('foot', 'ring'))
 bush = [RING.slot(uid('FA-204', n), requires=['base'], group='ring') for n in (1, 2)]
 page(RING, 'K03', 'Pitch bushings', 'Press both FA-204 bushings into the ring bosses.', bush)
 RING.milestones['prepared'] = list(RING.slots)
@@ -838,7 +838,11 @@ ADAPTER_REGIONS = {
     'trunnions': ([-.1, -.22, -.23], [.1, .05, .23]),
     'hub_flange': ([-.19, -.17, -.15], [.19, -.13, .15]),
     'frame': ([-.19, -.13, -.15], [.19, .23, .15]),
-    'rear_bracket': ([.05, .02, .1], [.33, .3, .35]),
+    # In two, its rounded top apart: one box's far corner reached 552 mm from the
+    # stand's middle, past the 550 a workbench stand turns, and no stand took the
+    # adapter (2026-12-25; the metal reaches 541).
+    'rear_bracket': ([.05, .02, .1], [.33, .28, .35]),
+    'rear_bracket_top': ([.05, .28, .1], [.33, .3, .35]),
     'plate': ([-.27, .23, -.23], [.29, .315, .23]),
     'boss': ([-.11, .3, -.08], [.11, .34, .07]),
     'tab': ([.29, .23, -.23], [.37, .36, -.1]),

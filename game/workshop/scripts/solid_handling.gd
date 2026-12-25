@@ -202,19 +202,23 @@ static func clear_approach_cache() -> void:
 ## Poses the part can be brought straight into its seat from: above it
 ## (lowered in), and, for a seat that faces sideways or down (a sole part with
 ## the foot rolled on its side, under a clamp), lined up beside it and pushed in
-## level.
+## level. A straight slide with no turn needs no padding: a close fit passes (the
+## ankle ring against its pitch stop), real overlap does not.
 static func _drops(body: CollisionObject3D, destination: Transform3D, excluded: Array[RID], mask: int, key: Array, frame: int) -> Array[Transform3D]:
 	if _drop_cache.get("key",[]) == key and frame-int(_drop_cache.frame) < DROP_CACHE_FRAMES:return _drop_cache.drops
 	var drops: Array[Transform3D] = []
 	for height in LOWER_IN_HEIGHTS:
 		var above := Transform3D(destination.basis,destination.origin+Vector3.UP*height)
-		if seat_contact(body,above,destination,excluded,mask).is_empty():drops.append(above)
+		if _slides_in(body,above,destination,excluded,mask):drops.append(above)
 	if drops.is_empty():
 		for side in [Vector3.RIGHT,Vector3.LEFT,Vector3.BACK,Vector3.FORWARD]:
 			var beside := Transform3D(destination.basis,destination.origin+side*PUSH_IN)
-			if seat_contact(body,beside,destination,excluded,mask).is_empty():drops.append(beside)
+			if _slides_in(body,beside,destination,excluded,mask):drops.append(beside)
 	_drop_cache = {"key":key,"drops":drops,"frame":frame}
 	return drops
+
+static func _slides_in(body: CollisionObject3D, from: Transform3D, destination: Transform3D, excluded: Array[RID], mask: int) -> bool:
+	return sweep_contact(body,from,destination,excluded,mask,0.025,0.0).is_empty()
 
 ## Whether the part, from `hand`, can be lifted and carried to one of `drops`
 ## (poses above or beside the destination it can be brought straight in from).

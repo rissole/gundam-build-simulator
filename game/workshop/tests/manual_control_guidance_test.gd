@@ -88,6 +88,9 @@ func mappings(node: Node3D) -> void:
 	expect(selected(supports,"insert_pins")==["lock:lean"],"Grouped waist pins exclude the inserted pin")
 	supports.entries.back()["cycle_templates"]=true
 	expect(selected(supports,"template:head")==["template:core"] and selected(supports,"advance").is_empty(),"INSERT is cued for any inserts, whichever it offers next")
+	supports.template="head"
+	expect(selected(supports,"template:head").is_empty(),"with the head's inserts on, INSERT is not cued")
+	supports.template="pelvis"
 	var core=Core.new();game.add_child(core)
 	for action in ["bolt:0","bolt:1","bolt:2","bolt:3","advance","connection"]:core.entries.append(entry(core,action,node))
 	core.bolts.assign([true,false,true,false])
@@ -130,7 +133,7 @@ func mappings(node: Node3D) -> void:
 	var captive=preload("res://scripts/captive_controls.gd").new();game.add_child(captive)
 	captive.specs={"left_hip_1":{},"right_hip_1":{}};captive.locked={"left_hip_1":false,"right_hip_1":true}
 	expect(captive.manual_control_actions({"command":"lock:left_hip_1"})==["left_hip_1"] and captive.manual_control_actions({"command":"lock:right_hip_1"}).is_empty(),"Cylinder mapping respects individual and mirrored lock state")
-	var crane=Crane.new();game.add_child(crane);crane.game=game;crane.equipment_id="service_crane";crane.console_node=node
+	var crane=Crane.new();game.add_child(crane);crane.game=game;crane.equipment_id="service_crane";crane.console_node=node;crane.console_hand=node
 	game.equipment.register(crane)
 	expect(selected(crane,"ride_call")==["ride:teleport"] and selected(crane,"up").is_empty(),"The console is cued to go to the crane; movement commands have no cue")
 	for action in ["pick:a","pick:b","attach:front","detach:c","detach:d"]:crane.entries.append(entry(crane,action,node))

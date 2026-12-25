@@ -16,6 +16,7 @@ var rack_hardware: Array[RID] = []
 var crane_bridge: Node3D
 var blockout: Node3D
 var cradle: Node3D
+var stands: Node
 
 func setup(workshop: Node3D) -> void:
 	game = workshop
@@ -27,6 +28,7 @@ func setup(workshop: Node3D) -> void:
 	if game.has_equipment("service_crane"):
 		crane_bridge = blockout.groups.crane_bridge
 		_source_racks()
+		stands = preload("res://scripts/empty_stands.gd").new();add_child(stands);stands.setup(game,self)
 
 func box(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: Material, solid: bool = true, moving: bool = false) -> MeshInstance3D:
 	solid = solid or moving
@@ -43,9 +45,6 @@ func box(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: Material, 
 	if moving:moving_pieces.append(record)
 	else:static_pieces.append(record)
 	return visual
-
-func sign_at(text: String, at: Vector3, width: float = 3.5, yaw: float = 0.0) -> Label3D:
-	return game.sign_panel(self,text,at,Vector2(width,.55),54,.0025,yaw)
 
 ## Crane places name the supports at one physical location for the console's
 ## pickup and delivery labels.
@@ -76,7 +75,7 @@ func crane_contract(task: String = "") -> Dictionary:
 	if spec.get("payload","")=="assembly":
 		for id in blockout.pieces:
 			if id.begins_with(spec.load_uid+"_store_"):exclusions.append(blockout.pieces[id].body.get_rid())
-	return {"spec":spec,"source_pose":source_frame,"receiver_pose":receiver,"route":route,"excluded":exclusions,"console_position":AssemblyRuntime.vec(spec.console_position),"support":spec.support,"source_support":spec.source_support,"uid":spec.load_uid,"route_profile":layout().version}
+	return {"spec":spec,"source_pose":source_frame,"receiver_pose":receiver,"route":route,"excluded":exclusions,"console_position":AssemblyRuntime.vec(spec.console_position),"console_yaw":float(layout().workshop.crane.console_yaw),"support":spec.support,"source_support":spec.source_support,"uid":spec.load_uid,"route_profile":layout().version}
 
 func set_crane_anchor(point: Vector3) -> void:
 	if not is_instance_valid(crane_bridge):return
@@ -91,13 +90,18 @@ func _source_racks() -> void:
 		var spec: Dictionary = layout().crane.tasks[task]
 		if spec.get("payload","")=="assembly":continue
 		var frame = authored_pose(spec.source_pose)
+		var post: MeshInstance3D
 		for contact in spec.rack_contacts:
 			var top: Vector3 = frame*AssemblyRuntime.vec(contact)
 			# From the floor, or the top of the shelving it stands on.
 			var base: float = spec.get("rack_base",0.0)
-			box(self,"CraneRack_"+task,Vector3(top.x,(base+top.y)/2,top.z),Vector3(.20,top.y-base,spec.get("rack_post",.22)),steel)
+			var member := box(self,"CraneRack_"+task,Vector3(top.x,(base+top.y)/2,top.z),Vector3(.20,top.y-base,spec.get("rack_post",.22)),steel)
 			rack_hardware.append(get_child(get_child_count()-1).get_rid())
+			if post == null or member.position.z < post.position.z:post = member
 		for tie in spec.get("rack_ties",[]):
 			box(self,"CraneRack_"+task+"_tie",AssemblyRuntime.vec(tie.center),AssemblyRuntime.vec(tie.size),steel)
 			rack_hardware.append(get_child(get_child_count()-1).get_rid())
-		if spec.get("sign",true):sign_at(spec.title.to_upper(),Vector3(frame.origin.x,2.55,frame.origin.z-.55),2.8)
+		if post != null and spec.get("sign",true):
+			var half := post.get_aabb().size/2
+			var at := Vector3(0,minf(half.y-.10,1.15-post.position.y),-half.z)
+			preload("res://scripts/primitives.gd").plate(post,spec.title.to_upper(),at,.30,PI)

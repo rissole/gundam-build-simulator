@@ -11,14 +11,20 @@ const Rail = preload("res://scripts/indexed_leg_rail.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
+class Guide extends RefCounted:
+	var machine: Variant
+	var objective: Dictionary
+	func _init(at: Variant, asked: Dictionary) -> void:
+		machine=at;objective=asked
+	func fetching() -> bool:return false
+
 class Game extends "res://tests/kit/model_workshop.gd":
 	var camera: Camera3D
 	var player: CharacterBody3D
-	var manual_control_guidance = {"machine":null,"objective":{}}
+	var manual_control_guidance := Guide.new(null,{})
 	var primitives = preload("res://scripts/primitives.gd").new()
 	func material(color: Color, metal: float = 0.0, _emissive: bool = false) -> Material:return primitives.material(color,metal)
 	func box(parent: Node3D, at: Vector3, size: Vector3, mat: Material, solid: bool = false) -> MeshInstance3D:return primitives.box(parent,at,size,mat,solid)
-	func sign_panel(parent: Node3D, text: String, at: Vector3, size: Vector2, font: int, pixel: float, yaw: float = 0.0) -> Label3D:return primitives.sign_panel(parent,text,at,size,font,pixel,yaw)
 class Holder extends Node3D:
 	var cradle: Node3D
 class Access extends WorkshopEquipment:
@@ -304,14 +310,14 @@ func run() -> void:
 	rail.travel_z=spec.home_z;rail._pose();await physics_frame
 
 	# Ghost follows the objective's target, green once it is reached.
-	game.manual_control_guidance={"machine":rail,"objective":{"command":"travel:bay"}}
+	game.manual_control_guidance=Guide.new(rail,{"command":"travel:bay"})
 	rail._refresh();var ghost_pose: Transform3D=rail.ghost.global_transform
 	expect(rail.ghost.visible and ghost_pose.is_equal_approx(rail.objective_target()),"the travel objective shows its fixed target")
 	game.manual_control_guidance.machine=access;rail._refresh()
 	expect(not rail.ghost.visible,"another machine's objective hides the leg ghost")
-	game.manual_control_guidance={"machine":rail,"objective":{"command":"headstock:park"}};rail._refresh()
+	game.manual_control_guidance=Guide.new(rail,{"command":"headstock:park"});rail._refresh()
 	expect(rail.ghost.visible,"the headstock objective shows its target")
-	game.manual_control_guidance={"machine":rail,"objective":{"command":"travel:bay"}};rail._refresh()
+	game.manual_control_guidance=Guide.new(rail,{"command":"travel:bay"});rail._refresh()
 	rail.set_jog("travel+");tick()
 	expect(rail.travel_z>spec.home_z and rail.blocked_reason.is_empty(),"travel starts at once")
 	expect(rail.ghost.global_transform.is_equal_approx(ghost_pose),"the ghost stays fixed while travel moves")
@@ -371,12 +377,12 @@ func run() -> void:
 	pins.locked=true;ring.call(true)
 	expect(rail.kit_error("tower_left",0)=="Release the leg clamps first." and rail.kit_error("cart",-1)=="Release the leg clamps first.","refitted instead, button and cart both name the clamps: %s / %s"%[rail.kit_error("tower_left",0),rail.kit_error("cart",-1)])
 	expect(rail.kit_error("tower_left",0)=="Release the leg clamps first.","retained, it waits for the clamps: "+rail.kit_error("tower_left",0))
-	game.manual_control_guidance={"machine":rail,"objective":{"command":"clamps:release"}};rail._refresh()
+	game.manual_control_guidance=Guide.new(rail,{"command":"clamps:release"});rail._refresh()
 	var folded=rail.objective_target()
 	expect(folded is Dictionary and folded.member=="CradleStrut_L_shin" and rail.ghost.visible,"the release row shows the clamp arm folded away")
 	clamps();expect(rail.release==5 and not rail.engaged,"RELEASE at the dock leaves the holder empty")
 	expect(holder.cradle.pieces.CradleStrut_L_shin.visual.global_transform.origin.distance_to(folded.pose.origin)<.01,"the clamp arm folds to its ghost")
-	game.manual_control_guidance={"machine":null,"objective":{}};rail._refresh()
+	game.manual_control_guidance=Guide.new(null,{});rail._refresh()
 	expect(rail.kit_way("tower_left")==-1 and rail.kit_verb("tower_left")=="Lower","released, it lowers the empty tower")
 	# The empty tower started back up and let go can always go down again.
 	jog("rise-");expect(rail.kit_verb("tower_left")=="Raise","lowered, the empty tower can go back up to its leg")
@@ -388,17 +394,17 @@ func run() -> void:
 	access.opened=false
 	# The empty holder's moves still show a target: its strongback at the stop.
 	for command in ["lower","travel:home","table:build"]:
-		game.manual_control_guidance={"machine":rail,"objective":{"command":command}};rail._refresh()
+		game.manual_control_guidance=Guide.new(rail,{"command":command});rail._refresh()
 		var empty_target=rail.objective_target()
 		expect(empty_target is Dictionary and empty_target.member=="CradleBeam_L" and rail.ghost.visible,"the empty holder's "+command+" shows the strongback at its stop")
-	game.manual_control_guidance={"machine":rail,"objective":{"command":"lower"}};rail._refresh()
+	game.manual_control_guidance=Guide.new(rail,{"command":"lower"});rail._refresh()
 	var shown: Transform3D=rail.ghost.global_transform;var stood: Transform3D=holder.cradle.drawn("CradleBeam_L").global_transform
 	jog("rise-");expect(rail.tilt_deg==0 and rail.rise_m==0,"the empty holder lowers, then lies back on the bogie")
 	var lies: Transform3D=holder.cradle.drawn("CradleBeam_L").global_transform
 	expect(not lies.is_equal_approx(stood) and lies.origin.distance_to(shown.origin)<.01 and lies.basis.is_equal_approx(shown.basis),"the drawn strongback lies down where its ghost showed it")
 	var lowered=rail.objective_target()
 	expect(lowered is Dictionary and holder.cradle.pieces.CradleBeam_L.visual.global_transform.origin.distance_to(lowered.pose.origin)<.01,"the lowered strongback meets its ghost")
-	game.manual_control_guidance={"machine":null,"objective":{}};rail._refresh()
+	game.manual_control_guidance=Guide.new(null,{});rail._refresh()
 	jog("travel-");lever(spec.station_x)
 	expect(rail.at_home() and rail.release==5,"the folded empty holder returns home (empty-holder rule)")
 	# Foot T06 returns the pallet to the foot rig: tailstock IN, rig bolted, OPEN.

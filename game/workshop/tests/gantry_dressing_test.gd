@@ -56,24 +56,49 @@ func run() -> void:
 		expect(not copy.is_empty() and copy.outline.mesh==handle.mesh and copy.outline.get_parent()==handle and handle.material_override is ShaderMaterial,"jaw control retains its outline on the detailed opaque mesh: "+id)
 	outline.free()
 	var outside: Array=[];var bad_faces: Array=[];var triangles=0
+	var runs := 0
+	var decks := 0
+	var repeats := {}
 	for record in dressing.records:
 		var mesh: ArrayMesh=record.visual.mesh
-		if not _within(mesh,record.original_bounds):outside.append(record.id)
-		if not mesh.get_aabb().is_equal_approx(record.original_bounds):outside.append(record.id+" changed extents")
+		if record.has("guard_floor"):
+			runs += 1
+			_check_run(record)
+		if record.role=="deck":
+			decks += 1
+			var size: Vector3 = record.original_bounds.size
+			if repeats.has(size) and repeats[size]!=mesh:outside.append(record.id+" duplicate mesh")
+			repeats[size] = mesh
+			var h := size.y/2
+			var lip: Vector3 = Vector3(size.x/2,h-.40*size.y+.001,0)
+			var web := Vector3(size.x/2,lip.y-.002,0)
+			var rim_hit: Variant = _hit(mesh,lip+Vector3.RIGHT*.05,lip-Vector3.RIGHT*.05)
+			var web_hit: Variant = _hit(mesh,web+Vector3.RIGHT*.05,web-Vector3.RIGHT*.05)
+			if not rim_hit is Vector3 or not web_hit is Vector3 or not is_equal_approx(rim_hit.x,lip.x) or web_hit.x>lip.x-.007:
+				outside.append(record.id+" missing nosing or recessed web")
+		if not _within(mesh,_envelope(record)):outside.append(record.id)
+		if not record.has("guard_floor") and not mesh.get_aabb().is_equal_approx(record.original_bounds):outside.append(record.id+" changed extents")
 		if not _outward(mesh):bad_faces.append(record.id)
 		triangles+=_triangles(mesh)
 	for node in dressing.additions:
 		if not _within(node.mesh,node.get_parent().mesh.get_aabb()):outside.append(String(node.name))
 		triangles+=_triangles(node.mesh)
-	expect(outside.is_empty(),"every replacement vertex and recessed fastener stays inside its original visual envelope: "+str(outside))
+	expect(runs==51 and decks==34,"47 runs, four folding guards, 32 decks and two lift floors: %d %d"%[runs,decks])
+	expect(outside.is_empty(),"every replacement respects its slab or rail envelope, including recessed fasteners: "+str(outside))
 	expect(bad_faces.is_empty(),"all generated faces have clockwise front winding, nonzero area and outward normals: "+str(bad_faces))
 	expect(triangles<30000,"complete gantry/access/lift treatment stays below 30000 triangles: "+str(triangles))
-	expect(dressing.materials.size()==6 and dressing.additions.size()==4 and dressing.labels.size()==7,"six shared finishes, four combined fastener meshes and seven stencils; no per-fastener nodes")
+	expect(dressing.materials.size()==6 and dressing.additions.size()==4 and dressing.labels.size()==4,"six shared finishes, four combined fastener meshes and four level stencils; no per-fastener nodes")
 	for node in dressing.labels:
 		var h: Vector3=node.get_parent().mesh.get_aabb().size/2
-		expect(is_equal_approx(absf(node.position.z),h.z+.001) and not node.no_depth_test and node.shaded,"stencil remains 1 mm off its existing face and receives lighting")
+		var face: Variant = _hit(node.get_parent().mesh,Vector3(0,0,-h.z-.05),Vector3.ZERO)
+		var ink: AABB = node.transform*node.mesh.get_aabb()
+		expect(ink.position.y>-.1+.022 and ink.end.y<.1-.080,"full stencil fits between the lower flange and 80 mm nosing")
+		expect(face is Vector3 and is_equal_approx(node.position.z,face.z-.001) and node.basis.z.dot(Vector3.FORWARD)>.99 and not node.mesh.material.no_depth_test and node.mesh.material.shading_mode==BaseMaterial3D.SHADING_MODE_PER_PIXEL,"stencil faces out 1 mm off the deck and receives lighting")
+		expect(node.mesh.material.albedo_texture == preload("res://assets/lettering/signs.png") and node.get_meta("legend") in ["8.4 m HIP","20.6 m ROPE ACCESS"],"the stops named by the manual remain stencilled")
 	for x in ["8.8","17.2"]:
 		var base: MeshInstance3D=world.pieces["gantry_foot_"+x].visual
+		var pattern: Vector4 = base.material_override.get_shader_parameter("anchor_centres")
+		expect(pattern.is_equal_approx(Vector4(.5,.12,.575,-.025)),"distant anchor relief uses all four pocket centres")
 		for px in [-.5,.5]:
 			for pz in [-.6,.55]:
 				var hit: Variant=_hit(base.mesh,Vector3(px,1,pz),Vector3(px,-1,pz))
@@ -93,7 +118,7 @@ func run() -> void:
 		for record in dressing.records:
 			var visual: MeshInstance3D=record.visual
 			if visual.get_parent()!=record.parent or visual.transform!=record.transform:escaped.append(record.id)
-			var prior: AABB=visual.global_transform*record.original_bounds
+			var prior: AABB=visual.global_transform*_envelope(record)
 			var now: AABB=visual.global_transform*visual.mesh.get_aabb()
 			if not prior.grow(.00001).encloses(now):escaped.append(record.id+" world envelope")
 		expect(escaped.is_empty(),"detail remains inside moving wings/fingers/bridges/guards at phase "+str(phase)+": "+str(escaped))
@@ -115,6 +140,47 @@ func run() -> void:
 	print("GANTRY_DRESSING ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)
 
+## The hand tube retains its exact original bounds. The mid tube and toe
+## board must be directly below it, between the same cut ends. Rear guards
+## already have full-height moving envelopes and keep those unchanged.
+func _envelope(record: Dictionary) -> AABB:
+	var bounds: AABB = record.original_bounds
+	if record.has("guard_floor") and bounds.size.y<.1:
+		var deck := 0.0
+		if record.parent is TrackedBlockout:deck = 20.6 if record.transform.origin.y>20 else 8.4
+		return bounds.expand(Vector3(0,deck-record.transform.origin.y,0))
+	return bounds
+
+func _check_run(record: Dictionary) -> void:
+	var bounds := _envelope(record)
+	var size := bounds.size
+	var across := 2 if size.x>size.z else 0
+	var along := 2-across
+	var top := bounds.end.y-size[across]/2
+	var middle := bounds.position.y+.55
+	var mesh: ArrayMesh = record.visual.mesh
+	var crown := AABB(Vector3(0,top,0),Vector3.ZERO)
+	var knee := AABB(Vector3(0,middle,0),Vector3.ZERO)
+	var toe := Vector3.UP*(bounds.position.y+.08)
+	var board := AABB(toe,Vector3.ZERO)
+	for v in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if v.y>=top-size[across]/2-.00001:crown = crown.expand(v)
+		if absf(v.y-middle)<.025:knee = knee.expand(v)
+		if is_equal_approx(v.y,bounds.position.y+.152):board = board.expand(v)
+	var hand: AABB = record.original_bounds
+	if hand.size.y>.1:
+		hand.position.y = top-size[across]/2
+		hand.size.y = size[across]
+	var axis := Vector3.RIGHT if across==0 else Vector3.BACK
+	var start := bounds.position[along]
+	if record.id in ["wing_left_8.4_front_rail_0","wing_left_20.6_front_rail_0"]:
+		start = .80-record.transform.origin.x
+	expect(crown.is_equal_approx(hand) and is_equal_approx(knee.position[along],start)
+		and is_equal_approx(knee.end[along],bounds.end[along])
+		and is_equal_approx(board.position[along],start+.006) and is_equal_approx(board.end[along],bounds.end[along]-.006)
+		and knee.size[across]>.04 and knee.size.y>.04 and is_equal_approx(knee.get_center().y,middle)
+		and _hit(mesh,toe-axis*.1,toe+axis*.1) is Vector3,record.id+" has the original top, double tubes and toe board")
+
 func _check_fixed_deck_faces(world: Node3D) -> void:
 	var decks: Array=[]
 	for piece in world.pieces.values():
@@ -134,10 +200,9 @@ func _check_walkway_lights(game: Node3D, world: Node3D, access: Node3D) -> void:
 	var before: Dictionary=_collision_state(game)
 	var lighting=preload("res://scripts/hangar_dressing.gd").new(game)
 	lighting._materials()
-	lighting._gantry_lights(world)
+	lighting._walkway_strips(world)
 	expect(_collision_state(game)==before,"under-deck fixtures add no collision or equipment bodies")
 	var fixtures: Array=[]
-	var pools=0
 	for id in world.pieces:
 		var deck: MeshInstance3D=world.pieces[id].visual
 		var housing=deck.get_node_or_null("WalkwayStripHousing")
@@ -149,11 +214,8 @@ func _check_walkway_lights(game: Node3D, world: Node3D, access: Node3D) -> void:
 		var lens_box: AABB=housing.transform*lens.transform*lens.mesh.get_aabb()
 		expect(is_equal_approx(housing_box.end.y,deck_box.position.y) and housing_box.position.x>deck_box.position.x and housing_box.end.x<deck_box.end.x and housing_box.position.z>deck_box.position.z and housing_box.end.z<deck_box.end.z,"strip is physically mounted within the underside of "+id)
 		expect(is_equal_approx(lens_box.end.y,housing_box.position.y) and lens.material_override.emission_enabled,"luminous strip meets the bottom of its housing: "+id)
-		var pool=housing.get_node_or_null("WalkwayDownlight")
-		if pool!=null:
-			pools+=1
-			expect(not pool.shadow_enabled and pool.position.y<lens.position.y,"working light emits below its attached fixture without another shadow caster: "+id)
-	expect(fixtures.size()==10 and pools==3,"upper perimeter additions carry mounted strips without adding more light sources")
+		expect(housing.find_children("*","Light3D",true,false).is_empty(),"the strip only glows: "+id)
+	expect(fixtures.size()==10,"upper perimeter additions carry mounted strips")
 	for phase in [0.0,.5,1.0]:
 		world.apply_frames(access.frames_at({"8.4":0.0,"20.6":phase,"rear":0.0}))
 		var detached: Array=[]

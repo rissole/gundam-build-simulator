@@ -10,6 +10,7 @@ var game: Node3D
 var world: Node3D
 var access: Node3D
 var spec: Dictionary
+var guards: Array[Dictionary] = []
 
 func _initialize() -> void:run.call_deferred()
 func run() -> void:
@@ -17,11 +18,17 @@ func run() -> void:
 	spec=JSON.parse_string(FileAccess.get_file_as_string("res://assets/workshop-layout.json")).workshop
 	world=Blockout.new();game.add_child(world);world.setup(game,spec)
 	access=Access.new();game.add_child(access);access.setup(game,world)
+	var dressing := Dressing.new()
+	dressing.build(world)
+	for record in dressing.records:
+		if record.has("guard_floor"):guards.append(record)
+	expect(guards.size()==51,"clearance probes include all dressed handrails and folding guards")
 	_check_contract()
 	_check_panels()
 	_check_walkways()
 	_check_upper_loop()
 	_check_hinges()
+	_check_guard_sweep()
 	_check_coarse_clearance()
 	_check_lifts()
 	var passed=checks.all(func(check):return check.passed)
@@ -32,6 +39,16 @@ func run() -> void:
 func bounds(id: String) -> AABB:
 	var piece: Dictionary=world.pieces[id]
 	return piece.shape.global_transform*AABB(-piece.shape.shape.size/2,piece.shape.shape.size)
+
+## The mid tube, posts and toe board have no colliders. Check their full
+## moving outline against the same openings as the physical rails.
+func _guard_overlaps(opening: AABB) -> Array:
+	var blocked := []
+	for record in guards:
+		var rail: MeshInstance3D = record.visual
+		var box: AABB = rail.global_transform * rail.mesh.get_aabb()
+		if box.intersects(opening):blocked.append(record.id+" visual")
+	return blocked
 
 func _check_contract() -> void:
 	expect(spec.access.levels==[8.4,20.6],"only hip and rope-access levels remain")
@@ -93,7 +110,7 @@ func _check_contract() -> void:
 		# Check an entire 0.9 m opening through the guard, below its overhead
 		# davit. Adjacent openings can share a gap; gate barriers belong to A2.
 		var gap=AABB(Vector3(point.x-.449,20.61,24.5 if i<8 else 30.20),Vector3(.898,1.08,.20))
-		var blocked: Array=[]
+		var blocked := _guard_overlaps(gap)
 		for id in world.pieces:
 			var piece: Dictionary=world.pieces[id]
 			if not piece.has("shape") or not Dressing.selected(id):continue
@@ -158,7 +175,7 @@ func _check_walkways() -> void:
 		expect(link.grow(.001).intersects(apron) and link.grow(.001).intersects(outer) and is_equal_approx(link.size.z,1.5),"retained hip apron has a continuous fixed 1.5 m connection: "+side)
 	# These are solid apertures at the retained landing, not walked acceptance.
 	for opening in [AABB(Vector3(3.21,8.41,23.301),Vector3(.4,1.09,1.498)),AABB(Vector3(3.6,8.41,24.70),Vector3(1.1,1.7,.4))]:
-		var blocked: Array=[]
+		var blocked := _guard_overlaps(opening)
 		for id in world.pieces:
 			if world.pieces[id].has("shape") and bounds(id).intersects(opening):blocked.append(id)
 		expect(blocked.is_empty(),"left 8.4 landing has no fixed rail across the lift doorway or outer-walk connection: "+str(blocked))
@@ -179,7 +196,7 @@ func _check_upper_loop() -> void:
 		AABB(Vector3(16.6,20.61,29.1),Vector3(1.2,1.7,.2)),
 		AABB(Vector3(16.6,20.61,30.2),Vector3(1.2,1.7,.2)),
 		AABB(Vector3(16.4,20.61,30.4),Vector3(.2,1.7,1.2))]:
-		var blocked: Array=[]
+		var blocked := _guard_overlaps(opening)
 		for id in world.pieces:
 			if world.pieces[id].has("shape") and bounds(id).intersects(opening):blocked.append(id)
 		expect(blocked.is_empty(),"fixed upper join has no obsolete end guard or support across it: "+str(blocked))
@@ -227,6 +244,51 @@ func _check_hinges() -> void:
 				expect(tip.is_equal_approx(Vector3(5 if side=="left" else 21,20.6,16)),side+" fully open upper leaf points toward the workshop")
 	world.apply_frames(access.frames_at({}))
 
+## The original handrails cross at the open stop. Bound the added members
+## separately, from the actual vertices below the underside of the hand tube.
+## Include the sockets and end posts, even when baked into a longer run.
+func _check_guard_sweep() -> void:
+	var poses := []
+	for i in 361:
+		var phase := .25+.75*i/360.0
+		poses.append(access.frames_at({"8.4":phase,"20.6":phase}))
+	for side in ["left","right"]:
+		for level in ["8.4","20.6"]:
+			var tag: String = side+"_"+level
+			var wing := "wing_"+tag
+			var fixed := {}
+			var moving := {}
+			for id: String in world.pieces:
+				var piece: Dictionary = world.pieces[id]
+				var visual: MeshInstance3D = piece.visual
+				if piece.spec.material!="yellow" or not visual.visible:continue
+				if id.begins_with("hinge_front_guard_"+tag) or id.begins_with("wing_hinge_"+tag):
+					fixed[id] = visual.global_transform*visual.mesh.get_aabb()
+				elif piece.spec.parent==wing and ("_post" in id or "_rail" in id):
+					var points := PackedVector3Array()
+					for vertex in visual.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+						var point := visual.transform*Vector3(vertex)
+						if point.y<1.019:points.append(point)
+					if not points.is_empty():
+						var box := AABB(points[0],Vector3.ZERO)
+						for point in points:box = box.expand(point)
+						moving[id] = box
+			# Both rectangles stay upright. Check separation in both sets
+			# of horizontal axes. All fixed corners are within 2 m of the
+			# axle, so 5 mm covers the half-step arc (2 m * 0.125 degrees).
+			var collisions := {}
+			for i in poses.size():
+				var frame: Transform3D = poses[i][wing]
+				var inverse := frame.affine_inverse()
+				for obstacle in fixed:
+					var guard: AABB = fixed[obstacle].grow(.005)
+					var local: AABB = inverse*guard
+					for id in moving:
+						if local.intersects(moving[id]) and guard.intersects(frame*moving[id]):
+							collisions.get_or_add(id+" / "+obstacle,i*.25)
+			expect(moving.size()==(3 if level=="8.4" else 12) and fixed.size()==(3 if side=="left" else 4)
+				and collisions.is_empty(),wing+" lower rails and posts clear fixed guards through 90 degrees, first crossings "+str(collisions))
+
 func _check_coarse_clearance() -> void:
 	# Own-mesh unions from the approved concept mock, grown .5 m (head .75).
 	var robot=[
@@ -249,7 +311,7 @@ func _check_coarse_clearance() -> void:
 	# Parked open leaves are above the floor-equipment envelope. Compare full
 	# boxes, not plan alone: these lanes intentionally pass beneath the leaves.
 	world.apply_frames(access.frames_at({"8.4":1.0,"20.6":1.0,"rear":1.0}))
-	var equipment=[AABB(Vector3(7.3,0,22.3),Vector3(1,2,1)),AABB(Vector3(7.9,0,20),Vector3(1,2,1)),AABB(Vector3(17.1,0,20),Vector3(1,2,1)),AABB(Vector3(-2.25,0,6),Vector3(11,6.5,12))]
+	var equipment=[AABB(Vector3(6.65,0,22.85),Vector3(1.5,2.1,1.5)),AABB(Vector3(7.9,0,20),Vector3(1,2,1)),AABB(Vector3(17.1,0,20),Vector3(1,2,1)),AABB(Vector3(-2.25,0,6),Vector3(11,6.5,12))]
 	var mobile: Dictionary=spec.mobile_platform
 	var mobile_size = Vector3(mobile.size[0],mobile.heights[-1]+1.1,mobile.size[1])
 	equipment.append(AABB(AssemblyRuntime.vec(mobile.parking)-Vector3(mobile_size.x/2,0,mobile_size.z/2),mobile_size))
@@ -320,6 +382,7 @@ func _check_lifts() -> void:
 				if not node is CollisionShape3D:continue
 				var swept: AABB=node.global_transform*node.shape.get_debug_mesh().get_aabb()
 				swept.size.y+=travel
+				overlaps.append_array(_guard_overlaps(swept.grow(-.001)))
 				for bank in access.get_children():
 					if panel_bounds(bank).any(func(panel):return panel.intersects(swept)):overlaps.append("gantry panel / "+str(body.name))
 				for id in world.pieces:

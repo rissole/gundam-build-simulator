@@ -1,7 +1,43 @@
 # Upper body workshop
-Build the chest on the west lift, then the core and boosters on the heavy module rig. Install the core work area first so it can use the existing chest.
-Keep every part in view from arrival. Later slices extend the parts hall by 3.20 m beyond its deep aisles; the core's doesn't. Leave the gantry wall alone.
-[Existing room](before.svg) · [Proposed room](after.svg) · [Sections](section.svg) · [Build order](stages.svg)
+Where the chest, the boosters and the leg engines are kept and built. The user's rule: everything stands in the workshop from the start, and "the main thing is day to day parts are neat and organised".
+[Today](before.svg) · [Planned](after.svg) · [Build order](stages.svg) · [Every part's home](homes.csv)
+
+`python3 design/game/workshop-upper-body/plan.py` checks everything and redraws. It reads the design's own lists, so it fails when they change. After a change to a list, run `measure_lists.py` first (ten minutes). Options: `--jobs`, `--slice "leg engines"`.
+Metres; x east, z toward the gantry. Aisle 6W is the west side of aisle 6, 6B its end wall.
+
+**In short**
+- Aisles 4 and 6 go as deep as the other four, and the chest fills them and the free half of aisle 3.
+- The boosters get two new aisles, 8 and 9, behind the staging area. The workbenches are 39 m there and back from them on average, 51 at the longest; the older plan had 53 to 56 at the longest.
+- The leg engines fit in the bays aisles 1 and 5 already have. That is the first slice.
+- Aisle 7, beside 8, is kept for the arms. The head takes over the bays its ready-made parts leave.
+
+## What there is to store
+| | Part numbers | Pieces | Columns of 0.80 m |
+|---|---:|---:|---:|
+| Chest, core frame included | 973 | 4,056 | 84 |
+| Boosters | 665 | 4,243 | 75 |
+| Four leg engines | 75 | 812 | 30 |
+
+Many screws are shared, so these are 1,658 different numbers: 1,388 on new shelves, 43 in the hardware bank and 227 on the floor (376 pieces). Of those on the floor 78 numbers are for the crane and 149 are large plates and rings carried by hand. Sizes and weights are measured from each part's own solids: the smallest box round it, or the coil for a cable. An independent sample of six thin parts agreed within 6%.
+- **Screws.** What two sections share goes in the bank at aisle 3's mouth while its drawers last; four numbers don't fit and go with their section. One section's own screws are at the mouth of its first aisle.
+- **Small parts:** whatever is under 150 mm has a drawer of its own. Plates stand in upright slots, bars lie on long arms, and one place holds one part number.
+- **Heavy parts:** whatever weighs over 25 kg stands low, its floor under 0.75 m.
+- **Order:** a sub-assembly's parts stand in the order of its pages within each kind of shelf. One page can still need two or three kinds, sometimes in two aisles; the trolley is for that.
+- **New plain furniture,** each one unit repeated: 60 small drawers (`h`), six half shelves (`k`), upright slots full height (`f`, `g` for thin plates) or in tiers (`w`, `v`), four long shelves (`l`), nine or five long arms (`r`, `R`). Clear sizes are in [lists.py](lists.py).
+
+| Job | Where | Columns | There and back, mean (longest) | Older plan, longest |
+|---|---|---:|---|---|
+| Chest screws | 6W | 3 | lift 41 (43), bench 34 (37) | 25 to 37 |
+| Chest frame | 6W, 6B, 6E | 26.5 | lift 53 (65), dock 62 (76) | 30 to 49 |
+| Cockpit | 4W, 4E | 25 | bench 31 (49), lift and track 58 (74) | 36 to 55 |
+| Chest armour, sockets, intakes | 6E, 3E, 3W, 4E, 4B | 29 | bench 50 (58), clamps 84 (92) | 41 to 65 |
+| Booster screws | 8E | 5 | workbench 29 (34), rig 72 (72) | none |
+| Booster frame | 2E, 2W | 14.5 | rig 56 (68), workbench 57 (69) | 73 |
+| Booster engines | 8E, 8B, 8W | 25 | workbench 38 (51), turntable 78 (87), cart 117 (125) | 53, 92, 85 |
+| Booster tops | 8W, 9 | 29.5 | workbench 39 (51), trestles 82 (95), rig 86 (102) | 56, 90, 74 |
+| Leg engines | 1W, 1E, 1B; two bulky numbers in 5W | 30 | workbench 58 (64), from aisle 5 88 (92) | not counted |
+
+The older plan's figures are its own, on Astra's tighter shelves and older lists. **Some walks got longer:** the chest's, because its parts need 84 columns, not 66, and the boosters' to the cart, the trestles and the rig. With every trip by hand the chest is 53 km of walking, the boosters 58 and the leg engines 10, so the trolley matters.
 
 ## First playable slice after aisle 3: the core's place
 Points 1 to 7 are in the game (W3b): shelves, bank drawers and rack come from [core_storage.py](../../../game/workshop/tools/core_storage.py), and the core's parts are stocked there. Points 8 and 9 and the order gates aren't built.
@@ -22,98 +58,34 @@ Checked by [core_slice.py](core_slice.py), which reads the same tables, the fini
 - A new game can't start with the core on the rig, because the hip is there. A core stage starts after the pelvis has left the rig, with the core's parts still on their shelves.
 - The core's trip waits for the clamps up and aside, and for the chest locked on the gantry.
 
-## Room for stock
-There are 861 chest numbers for 3,578 pieces, 154 core numbers for 770 and 663 booster numbers for 4,304. The 1,633 distinct numbers have one home each. Shared parts count once in the table, with the chest first.
-Use the 20 M3 lists without whole.csv, with four mounts and two each of sockets, sticks and intakes. BP3 storage already includes both engines. Its page counts times units agree. The loose pack weighs 13,804.88 kg, up to 221.22 kg each.
-Take the largest of each sorted dimension across uses. Core boxes beyond the specified lengths and eight wound cable drums at 0.68 × 0.68 × 0.29 are estimates. Allow 24 extra pieces each for the six overlapping lower-body bank codes.
+## The hall grows in slices
+Each one can be played when it is in. Old stock stays until its replacement can be used.
+1. **The leg engines' shelves.** No building: bays in aisles 1 and 5 that are empty today. [Packet](../handoff/swarm/W5.md).
+2. **Aisles 4 and 6 go deep,** to −21.65: two entries in `DEEP_AISLES`. The two bins on 4's end wall and six on 6's turn onto the east sides. The chest's screws, frame and cockpit get their shelves.
+3. **The chest's place.** The lift (−7.4, 10.4) needs x −11.6 to −3.2, z 5.3 to 13. So the thigh plate stand becomes two, at (−10.05, 3.15) and (−8, 3.15), with the front plates at z 19.9. The ready-made head and shoulders move to the free ends of the rows behind the gantry, x 10.4 to 19.2, z 33.6 to 38.1; the crane takes them back at 12 m, 0.75 clear.
+   **Not proven for the ridden crane** (V4p): that check swept the loads, not the platform the player rides, which hangs 3.3 to 5.25 to one side of each. On these spots the right pauldron's lands on the head baseplate and the baseplate's on the left pauldron. The spots, the sides and all seven trips need their own study, and a ride of about 80 m where the head's is about 10. In: socket stand S, armour clamps, lead bed, rows C0, C1 and CH.
+4. **The chest's armour shelves** in aisles 3 and 4, and the ready-made chest goes when the built one lands.
+5. **Aisles 8 and 9 open behind staging,** at x 18.275 and 22.325, z −8.85 to −21.65, with the booster engines and tops, stand E at (−0.9, 3.4), the engine cart, the service bed and rows BP, B0, B1, P0 and P1. The ways out are at x 17.4, between the arm cassette and the foot store, and x 21.65, past the ready-made right arm, which stands in front of part of aisle 9 until slice 7.
+6. **The booster frame's shelves** in aisle 2, the bell cradles, the frame's and tops' inserts and their crane rides. The ready-made backpack goes.
+7. **Arms and head.** Aisle 7 opens and 7 to 9 run on to −27.25. The arm cassette and the ready-made right arm give up their floor.
 
-| Section | Used | With growth | Small | Medium | Large | Rack slot numbers | Floor numbers, hand / crane |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Chest including shared stock | 60 | 66 | 238 | 183 | 121 | 181 | 115 / 23 |
-| Core, in the hall's own furniture | 23 | 23 | — | — | — | — | 0 / 0 |
-| Boosters | 58 | 76 | 106 | 120 | 116 | 122 | 119 / 39 |
-| Both arms and shoulders, estimated | 24 | 32 | — | — | — | — | — |
-| Head, estimated | 10 | 13 | — | — | — | — | — |
-| Total | 175 | 210 | — | — | — | — | 234 / 62 |
+## Room for the arms and head
+**Estimates,** from the density above, 10.1 part numbers a column.
+- **Shelves:** the arms and shoulders at 800 numbers (the boosters, also a mirrored pair, plus a fifth for the hands) need 80 columns; there are 81 with slice 7. The head at 290 numbers, as many as the cockpit, needs 29; there are 40 once its ready-made parts have gone.
+- **Large pieces on the floor,** the arms at a fifth more than the boosters: 15 m of row by hand and 22 m for the crane. Rows P0 and P1 have 25 m free, C0 and C1 5 m, and the places of the arm cassette and the ready-made right arm 10 m. It fits with 2 m to spare.
+- **At 30% more** the arms need 104 columns, so aisles 7 to 9 go on to −30.45, and 49 m of row where there are 40. Then the back wall behind the gantry moves out by 3 m for one more row.
 
-Estimate 360 arm and 150 head numbers at 15 per column. Round growth up once per section, 10% for the chest and 30% for boosters, arms and head. The core is already split.
-At −21.65 the 25 pitches per side and three per end give 318. Keep 156 lower pitches. Even using end walls and beds, 210 exceeds 162 by 48. Each 0.80 m step adds 12. Four give 210 at −24.85, with none spare.
-Turn the two hip end pitches onto 4E at 7.45–9.05. Carry the reserved ends of 1 and 5 to the new wall. Keep the side stock and all calf pickups, landing gaps and knee reservations. Retire the three old chest and pack columns on 5W at 5.85–8.25 as their loose stock arrives.
-Give the arms 2E at 10.65–24.25 and 2W at 16.25–18.65, and four single columns. Give the head the rest of 2W and the end. Keep growth for arms behind both sides of 1, head on the end of 3, chest on 6E and its end, boosters on 4E, 5 and ends 4 and 6.
-Racks are 0.60 deep on 4.05 centres, leaving 2.85 clear. The opening is 3.20 high. Bridge one to four pitches between 40 mm posts. No front crosses a post. The top pickup limit is 2.10 including a 60 mm plinth.
-Clear drawer width × height × depth is 135 × 60 × 85, 270 × 120 × 170 or 540 × 250 × 350 mm. Leave 3 mm between pieces and 15% free height and capacity. Use the smallest drawer that fits the entire quantity.
-Give each slot 30 mm all round. Stand long stock upright or along the aisle. Turn thin plate carriers to show 80 mm of broad face or show the whole face. Feed repeats to one marked pickup per number from separate stops on the same run. Pull high floor carriers down to picking height.
+## Crane, lift, stands and benches
+- **259 kg more for the core frame is nothing to the crane:** by the volumes of its parts the chest weighs about 38 t, so it is 0.7%. That is a high figure, because hollow parts drawn solid count as solid. No rated load for the crane, lift, stand or gantry was found in the design or the game, and no code checks one. Rate the crane, the lift and the waist seat at 50 t when they are modelled.
+- **Weights the stands carry:** shoulder socket 2.3 t each, chest front 5.1 t, top 4.0 t, back plates 0.7 t each, engine 1.1 t without its bell, nose 0.6 t. The heaviest single piece is 0.8 t.
+- **For Build Sequence:** 102 part numbers marked as carried by hand weigh over 60 kg by their volume, up to 367 kg (CH-932-A). Shelves put the heavy ones low; whether a hand or a hoist takes them is that lead's choice.
+- **Full size on the floor:** lift 3.3 × 2.6 with a 1.2 × 3.6 track, socket stand 1.6 × 2.8 × 2.4 with a folding bench, armour clamps 5.3 × 1.6 × 2.9, lead bed 5.3 × 1.1 × 2.1, engine cart 1.4 square, turntable 1.75, nose stand 1.9 square, trestles 1.0 × 1.8, service bed 6 × 1.2.
+- **Booster bench work** uses the four workbenches, free by then. Turntable, nose stand and trestles take turns at E: the older plan's spot at the service bed was twice as far. The cart stays at the service bed, for its hoist.
+- **Open, for the Workshop lead: the socket stand is too narrow here.** While it turns it needs 2.2 m of free width, not 1.6 ([equipment without a model](../../torso/chest/parts/README.md#equipment-without-a-model)).
+- **Open, for the Workshop lead: the trestles' place while the neck stands on them.** They are planned at E; the neck needs the crane over them on pages 4, 7 and 10 ([the neck's build](../../torso/chest/parts/neck.md#the-build)), and the shoulders' cups and the hatch need it too.
 
-## Walks from stock
-Aisles 1–6 run at x 10.175, 6.125, 2.075, −1.975, −6.025 and −10.075. E and W name the side. Returns are the longest in metres for each list, in order, via a 0.75 wide strip. Bold exceeds 35. Floor transfers and final fastening are separate.
-| Face and depth | Lists | Main work edge | Return |
-|---|---|---|---|
-| 2E 4.25–7.45 | Core door | Bench 4 | **48.9** |
-| 2W 8.25–16.25 | Coils, heart | Benches | **66.9** |
-| 3W 8.25–15.45 | Shell, ring | Rig, bench 3 | **57.6, 73.8** |
-| 6W 2.65–5.85, 5.85–9.05, 9.05–11.45 | Base, dock, skeleton | Lift, rear, lift | 30.35, **48.92, 41.37** |
-| 6W 11.45–17.05, 17.05–20.25 | Cage, floor, wheels | Track | **48.45, 53.72, 54.56** |
-| 6W 20.25–24.25 | Belly | Bench S | **64.56** |
-| 6E 2.65–8.25 | Backs, front | Armour stand | **45.20, 45.02** |
-| 6E 8.25–13.05 | Top, neck, mounts | Stand, S, S | **54.30, 42.28, 40.80** |
-| 6E 13.05–14.65, 14.65–20.25 | Sockets, hatch, intake | S | **45.21, 56.70, 56.61** |
-| 4W 8.25–13.85 | Seat, sticks, cockpit door, pedals, screens | S | **36.09**, 31.15, 34.97, 31.43, **35.73** |
-| 3E 9.85–13.85, 13.85–19.45 | Pump, chamber, band, swivel, fan, fins | S | **53.50, 51.72, 42.07, 52.66, 55.52, 54.43** |
-| 3E 19.45–24.25 | Gears, spine | Rig | **73.40, 73.57** |
-| 3W 15.45–19.45, 19.45–24.25 | Bell, top frame | Turntable, rig | **92.09, 73.52** |
-| 4E 9.05–14.65, 14.65–17.85, 17.85–21.85 | Beam, arms, thrust, nose | S, S, cart, low stand | **37.59, 37.62, 85.16, 92.82** |
-| 4W 13.85–18.65, 18.65–24.25 | Lines, covers, shells | S, S, trestles | **45.47, 45.77, 89.79** |
-| 2 as above | Arms, head | Cassette, rig | **71.70, 76.40** |
+**Smallest gaps** on the crane's trips: chest 0.950, core 0.234, bells 0.180, frame 0.105, tops 0.115 (tipping 0.220), chest beams 0.150, booster pieces 0.574, long channels 0.105, a nose from E 0.850. Local gaps of 0.08 at the crown and 0.09 at the engine's waist need 40 and 30 mm of trim: a target for Modelling. The rope stops, boom positions and ride decks are in `plan.py`.
+**Limits kept:** 76 free-standing items when planned (limit 85 then; V4p took two away and lowered it to 80) and at most 18 narrow gaps (25), aisles 8 and 9, stand E and the engine cart included.
 
-Keep 130 chest hardware numbers in the first two pitches on each side of 6, with armour fittings east. Move W-24 and W-36 there from aisle 3. Four common core codes stay in the built bank. Pick each step's hardware together.
-Local hardware returns fall from 45.8 to 25.08 at the lift, 55.3 to 37.30 at the dock, 36.3 to 20.76 at the track and 53.6 to 34.86 at the stand. S takes 21.46. Common bank returns there are 44.28, 54.28, 34.33, 55.64 and 20.11 respectively.
-The core shell and ring share 7.2 m, longer than the 6 m aim. Keeping lower stock in place also costs longer walks to the benches. Booster walks use the busiest station on each list and include shared hardware. Plan trolley batches for the long runs.
-
-## Floor changes and order
-Keep the foot, leg, hip, cassette and gantry anchors. Move the left thigh frame from (−8.13,9.36) to (−10.05,3.15) and put its mate at (−8,3.15). Put front plates at (21.84,19.9) and (24,19.9). Keep the two shin, fork and spar rows at z 18.5–23.5.
-Remove shoulders at (−5.5,5.5) and (−8.8,7.3), the five head stores around x −4.6 at z 8.33–15.34 and the chest stand at (−7,27.5) as their replacements arrive. Retire the right arm store at (23.4,−3.60) and pack stand at (−7,35) with their builds.
-Keep x −11.6…−3.2, z 5.3…13 clear for the lift at (−7.4,10.4). The 5.98 × 3.8 body leaves 1.21 each side. Run the track to z 5.5. Assemble the 2.64 ties at the lift. Close the pit once the chest lands.
-S stands at (−4.12,3.15) beyond spawn. Lay the backs, front and top lengthwise in clamps at (−8,14.6). Work the leads at (−6,16.95). All three stay under the 3 m corridor limit where it applies.
-C0 holds front parts at x −11.30…−5.80 and the six long pack channels lie alongside at −5.80…−0.85, both z 24.40–25.70. C1 holds the other large chest parts at z 26.65–27.95. Put the 45 beam picks at z 37.05–38.05. Both span x −11.30…4.20.
-Put 59 booster picks at x −11.48…4.02, z 28.85–30.60. P0 and P1 hold the other bulky parts at x 5.15…23.95, z 33.65–35.40 and 36.30–38.05. P1 takes the shells, noses, fins and top frames.
-B0 and B1 span x −11.30…4.20 at z 32.40 and 35.20. B0 takes two engines, fans, fins, covers and noses. B1 takes eight shells and the bells on two cradles. Their east ends leave 2.80 and 2.89 m for parking tools.
-After the legs leave, bring one stand at a time to z 18.86 in front of the service bed at (1.45,20.60). Use x −0.65 for the engine cart, 0.95 for bells, 2.90 for noses and −1 for trestles. Keep the mobile platform for high bell work.
-Retract the core holds and leave x −0.75…7.25, z 9.5…16.4 clear above y 2.3. Seat the bell cradles on the hip arms, hang the frame, then tip the right top before the left. The cradles stay.
-Join the entrance wreck on a low tray at x −13.77…−11.05 and z 16.78–17.98 with two tabs. Counting the leg stock gives 73 groups and 17 narrow pairs parked, 73 and 16 working, against 85 and 25. The outline beyond z 38.85 is only a possible later armour site.
-
-## Crane routes and smallest gaps
-Sweep load boxes, a 0.18 line and decks 1.72 below the load, 2.30 for the chest. Stop at a 0.10 boarding sill on low picks. Local hoists raise loose stock to riding height. Open upper leaves, pull the four rear booms back to z 30.22 and stow ropes.
-Use front rope stops at x 11.9 and 14.1 on z 23.05 and centre stops on z 29.45 and 30.05 with feet at y 14.30 on the first. Leave the head off.
-- Carry stock at y 7 via x −6 to the lift or across z 13 to the rig. Beams clear the lift by 0.150, channels clear C0 by 0.105, other pack pieces clear the left walkway by 0.194 and finished groups clear galleries by 0.590. S and armour travel at 6 with 0.550 to the lift.
-- Raise the chest to 13.10, cross to x 13 and run to z 26. Seat at 12.70 with the rider 3.95 east. The waist clears by 0.950 outside the seat.
-- Take the core axis from (3.25,1.30,13.255) to 1.44 then 18. Cross to x 13, go to z 28.80, lower to 13.35 and approach to 28.55. Ride 3.95 east and 2.15 forward. Galleries clear by 0.238 and the nose by 0.145. The yoke's way home is in the first slice.
-- Carry the bells at 17.20 via x 13 to z 29.25 and lower to 10.97. Shift the rider 3.85 west and 2.25 forward. The chest clears by 0.180.
-- Carry the frame at 17.20 to z 28.50, lower to 12.10 and approach to 28.46. Start the deck 4.4 west and 4.1 aft, then slide it to 0.35 forward above the galleries. The frame clears the chest by 0.105.
-- Tip at x 4.55 then 1.95 about z 10.85 and turn ±48°. The rig clears by 0.220. Raise the foot to an estimated 16.04. Ride 2.65 forward until clear, then 3.5 forward. Hold the deck at x 8.6 during the traverse to avoid the chest. This needs up to 7.1 m lateral travel.
-- Run at x 8.6 to z 29.7 for the right, then x 14.9, z 29.45, x 15.4, z 28.2, x 15.7 and z 27.8. Take the left to z 27.8 then x 10.3. Lower both 0.41. The approach clears by 0.115. Fit 40 mm of crown trim after landing and recess the waist 30 mm to raise local 0.08 and 0.09 gaps to 0.12. These are modelling targets.
-
-## Next playable slices
-Use the same layout, manual and stage assets as the core slice for each addition. Keep old stock until its replacement can be used.
-2. Finish the aisles and thigh stands and pick a plate. Change the blockout, zones, hall test, scripts/hangar_dressing.gd, tests/kit/layout_limits.gd and crane routes.
-3. Seat and key a beam and recover the lift. Add scripts/chest_lift.gd and change scripts/crane_route.gd, service crane and zones.
-4. Roll in the cockpit, clamp armour and land the chest. Change the lift, module supports, routes and service crane.
-5. Build both engines, deliver bells and hang the frame. Add scripts/booster_insert.gd and change module supports, zones and routes.
-6. Tip, turn, seat and remove both tops. Check the slide and empty returns in the insert, routes and service crane.
-
-## Equipment to model
-- Give the 3.3 × 2.6 × 3.5 pit telescoping rams, four pads, a sliding cover and a 1 m raised head.
-- Hang a 0.16 × 0.10 × 0.28 pendant from a folding 1.8 arm and fit a retracting stop to the 1.2 × 3.6 × 0.10 track.
-- Fit four padded clamps that hold each plate during screw work on the 5.3 × 1.6 × 2.9 stand.
-- Fit fingers and a folding 1.6 × 0.8 bench to the 1.6 × 2.8 × 2.4 socket stand. Give the 5.3 × 1.1 × 2.1 lead bed removable drums.
-- The core's waiting rack, 3.44 × 0.65 × 2.05, two bays, with a padded trough for each of its 23 places (plain boxes stand there now).
-- The tall bay's rail and toe stop, and the reel shelf.
-- Give the 1.2 × 1.6 × 0.4 yoke two sliding pickups and a bridge lock.
-- Fit pull-down carriers on the 3.5 high C beds and 4.2 high P beds, rolling toes on the 3.22 beam bed and 2.40 pack bed, and dividers on the 1.9 deep B beds.
-- Fit locking wheels on a 1.4 square inverted engine cart rated for 1.1 t with the joint ring at 0.45. Add a 1.75 turntable and a 1.9 square four-post nose stand.
-- Fold the trestles against the 6 × 1.2 service bed. Give its travelling hoist a 0.25 t allowance for chamber, fans and 60 kg armour. Confirm loads before rating.
-- Fit four padded props, folding dogs and a latch runner on the 5.98 × 1.71 insert for the 3.04 high frame.
-- Fit pivot feet on the 4.5 × 4.3 insert for two 1.9 wide top saddles. Give each 1.58 × 1.53 bell cradle three rollers and a lock.
-- Fit sliding outriggers and folding rails to the 2.4 × 4.3 frame deck and 1.2 square rides. Keep the deck level through yaw.
-- Give the rack frames drawer slides and numbered stops. Fit adjustable pads on the 1.25 × 2.76 × 2.96 thigh stands and 4.32 × 1 × 3 front frame.
-
-Run `python3 design/game/workshop-upper-body/plan.py` to check and redraw. Use `--runs` for allocations and `--homes` for every stop. The boxes do not prove meshes, structural strength, reel bends, carrier travel, boarding, rope sweeps, final nesting, carrying turns, reach or comfort. No game or player trial was run.
+## Not proven
+Nothing here was run in the game. Boxes, not models: carrying turns, reach, comfort, how 60 drawers look, light in the new aisles, frame rate, rope swing. The stands' strength. Which booster stand a page uses is read from the list's own words. A new game with old stock and new shelves side by side is counted, not tried.

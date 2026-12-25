@@ -141,11 +141,12 @@ func stage_errors(stage: String) -> Array[String]:
 			var batch: Array=CYLINDERS["left" if owner=="left_leg" else "right"]
 			for build in batch:
 				var named: String="the "+CYLINDER_ORDINALS[build]+" hip cylinder"
-				if stage.begins_with("hip_cylinders"):_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put "+named+"'s bare barrel back on its rack.")
+				if stage.begins_with("hip_cylinders"):_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put "+named+"'s bare barrel back on its shelf.")
 				else:_need(errors,model.assemblies[build].location.begins_with("station:") and model.milestone(build,"ready"),"Build "+named+" on a workbench.")
 			var foot="foot" if owner=="left_leg" else "right_foot"
 			_need(errors,model.milestone(owner,"structural_ready"),"Complete "+owner+" structural construction.")
 			_need(errors,_equipment("shin_latches").open_error(owner).is_empty(),"Shut "+owner+"'s harness clamp latches.")
+			_need(errors,_equipment("line_couplings").open_error(owner).is_empty(),"Join "+owner+"'s pipe couplings.")
 			_need(errors,_equipment("joint_restraints").required_error(owner).is_empty(),"Engage every transport brace on "+owner+".")
 			_need(errors,model.assemblies[foot].parent==owner,"Mount the prepared foot on "+owner+".")
 			_need(errors,rail.active_assembly==owner and rail.can_construct(),"Return the active "+owner+" leg rig to its construction pose.")
@@ -291,10 +292,14 @@ func jog(controller: Node, action: String, limit: int = 1600) -> String:
 	if not error.is_empty():return step+": "+error
 	_observe(controller,action)
 	controller.set_jog(action)
+	var stuck: int=0
 	for tick in range(limit):
 		_access_physics()
 		controller.physics(.1)
 		if controller.jog_settled():break
+		# Only the gantry moves beside it here: anything else in its way stays there.
+		stuck=0 if str(controller.blocked_reason).is_empty() or _equipment("workshop_access").moving else stuck+1
+		if stuck>=20:break
 	var settled: bool=controller.jog_settled();var held: String=controller.blocked_reason
 	controller.set_jog("")
 	return "" if settled else step+": The jog did not reach its stop."+("" if held.is_empty() else " "+held)
@@ -648,6 +653,27 @@ func _shut_latches(owner: String) -> String:
 		_observe(latches,id)
 		var error: String=latches.request(id)
 		if not error.is_empty():return id+": "+error
+	return _join_couplings(owner)
+
+const THIGH_RUNS := ["outer_hoses","propellant_pipes","hydraulic_pipes","thigh_harness","inner_hoses"]
+## The left thigh's pipes, hoses and harness, the leg rear up and both knee cylinders in, and
+## what is joined at their ends up there, each from the walkway it shows from.
+func _thigh_runs() -> String:
+	_fill("left_leg",THIGH_RUNS)
+	return _join_couplings("left_leg",true)
+
+## Every end of `owner`'s fitted pipes, hoses and leads that can be joined as the leg lies.
+func _join_couplings(owner: String, from_walkways: bool = false) -> String:
+	var couplings=_equipment("line_couplings");var rail=_equipment("leg_rail")
+	for id in couplings.specs:
+		if couplings.specs[id].owner!=owner or couplings.made[id] or not couplings.fitted(id):continue
+		if couplings.specs[id].get("front_up",false) and rail.roll_deg!=0:continue
+		var error: String=""
+		if from_walkways:error=gallery_to(rail,couplings.specs[id].walkway[0],int(couplings.specs[id].walkway[1]))
+		if not error.is_empty():return error
+		_observe(couplings,id)
+		error=couplings.request(id)
+		if not error.is_empty():return id+": "+error
 	return ""
 
 func _leg_build(side: String) -> String:
@@ -673,7 +699,7 @@ func _leg_build(side: String) -> String:
 		# there goes on, never before; the rest once the leg is front up again.
 		var rear_up: bool=crane.tasks[trip].get("leg_pose","")=="rear_up"
 		if rear_up:supply_rig(crane,false)
-		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up))
+		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up and not sid in THIGH_RUNS))
 		error=_shut_latches(owner)
 		if error.is_empty() and rear_up:error=_knee_cylinders()
 		if not error.is_empty():return error
@@ -684,6 +710,7 @@ func _leg_build(side: String) -> String:
 			error=command(braces,"engage:"+fixture.id)
 			if not error.is_empty():return error
 		error=_park()
+		if error.is_empty() and rear_up and side=="left":error=_thigh_runs()
 		if error.is_empty():error=turn_front_up(rail)
 		if error.is_empty() and rear_up:
 			_fill(owner,hand_slots(owner))

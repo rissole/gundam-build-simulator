@@ -239,6 +239,15 @@ class RunReviewPlan(unittest.TestCase):
         self.assertNotIn("crane_ride_hip_waist_test", kept)  # neither names it nor is staged at foot
         self.assertEqual(sorted(kept + rest), sorted(direct))
 
+    def test_every_manual_page_of_a_walked_stage_has_its_walk(self):
+        content = rules.compose(rules.Source())
+        walks = self.review.page_walks(content)
+        from test_inventory import CUE_WALKS
+        walked = {walk.split(":")[0] for walk in CUE_WALKS.values()}
+        missing = [page for page, stages in rules.page_stages(content).items() if walked & set(stages) and page not in walks]
+        self.assertEqual(missing, [])
+        self.assertEqual({name for names in walks.values() for name in names}, set(CUE_WALKS))
+
     def test_shared_code_takes_the_foot_canary_or_with_broad_the_demo_stages(self):
         source = rules.Source()
         content = rules.compose(source)
@@ -269,6 +278,26 @@ class RunReviewPlan(unittest.TestCase):
         self.assertEqual(result["status"], "FAIL")
         self.assertEqual([f["name"] for f in result["failed"]], ["foot"])
         self.assertIn("--pages foot:0", result["failed"][0]["repro"])
+
+    def test_a_walk_passes_only_when_the_runner_reported_it(self):
+        saved = self.review.TOOLS
+        with tempfile.TemporaryDirectory() as folder:
+            self.review.TOOLS = Path(folder)
+            try:
+                runner = Path(folder) / "run_regressions.py"
+                runner.write_text("raise SystemExit('no such display')\n")
+                crashed = self.review.run_regressions(["a_walk"], Path(folder) / "log")
+                cases = [{"name": "a_walk", "passed": True}, {"name": "b_walk", "passed": False}]
+                (Path(folder) / "results.json").write_text(json.dumps({"cases": cases}))
+                runner.write_text(f"print('REGRESSION_OUTPUT', {folder!r})\nraise SystemExit(1)\n")
+                partial = self.review.run_regressions(["a_walk", "b_walk", "c_walk"], Path(folder) / "log")
+            finally:
+                self.review.TOOLS = saved
+        self.assertEqual(crashed["status"], "FAIL")
+        self.assertEqual(self.review.walk_result("a_walk", crashed), "not run")
+        self.assertEqual([self.review.walk_result(n, partial) for n in ("a_walk", "b_walk", "c_walk")],
+                         ["pass", "FAIL", "not run"])
+        self.assertEqual(self.review.walk_result("a_walk", {"status": "SKIP"}), "not run")
 
 
 class GeneratedText(unittest.TestCase):

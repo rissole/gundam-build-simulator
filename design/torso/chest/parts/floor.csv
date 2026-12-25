@@ -3,7 +3,7 @@ f1,Ends of the floor,drop on and bolt,floor,CH-453,Rear beam,1,650x300x108,alumi
 f1,Ends of the floor,drop on and bolt,floor,CH-454,Front beam,1,1000x200x108,aluminium,Ties the front corners; carries the front of the pedals and the door sill,Bolted under both front corners,Lies on the front stand,hand,two-hand,
 f1,Ends of the floor,drop on and bolt,floor,CH-455,Rear corner,2,415x300x108,cast aluminium,Holds a drive; the cage's rear corner stands on it,Two bolts to the rear beam,"Its lug lies on the beam, its foot on the stand",hand,two-hand,
 f1,Ends of the floor,drop on and bolt,floor,CH-456,Front corner,2,240x200x108,cast aluminium,Holds a plain wheel; the cage's front corner stands on it,Two bolts to the front beam,Its lug lies on the beam,hand,two-hand,
-f1,Ends of the floor,drop on and bolt,floor,H-12040,M12 × 40 screw,8,52x18x18,steel,Joins corner and end beam,Threads in the beam,Its thread,torque wrench,pocket,
+f1,Ends of the floor,drop on and bolt,floor,H-12080,M12 × 80 screw,8,92x18x18,steel,Joins corner and end beam,Threads in the beam,Its thread,torque wrench,pocket,
 f2,Side rails,mallet,floor,CH-457,Side rail,2,1146x108x100,rolled aluminium,"Joins rear and front; the ears hang on it, cables run in it","Its two tongues in the corners' pockets, a pin through each",Its tongues in the pockets,hand,two-hand,
 f2,Side rails,mallet,floor,D-20100,Ø20 × 100 pin,4,100x20x19,steel,Locks rail and corner together,Driven through rail and tongue,Tight in its hole,mallet,pocket,
 f3,Cross beams,hook in,floor,CH-458,Cross beam,2,1330x124x108,aluminium,"Carries the front of the seat, or the back of the pedals","Its ends sit inside the side rails, one screw each",Its ends in the rails,hand,two-hand,

@@ -37,11 +37,17 @@ func _fold(mesh: Mesh, xf: Transform3D) -> void:
 		var surface := SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES);_surfaces[SURFACE] = surface
 	_surfaces[SURFACE].append_from(mesh,0,xf)
 
+## Repeated fittings can instance just the finished mesh.
+func baked_mesh() -> ArrayMesh:
+	var mesh: ArrayMesh = _surfaces[SURFACE].commit()
+	mesh.surface_set_material(0,RigKit.material())
+	return mesh
+
 ## One MeshInstance3D for the whole group.
 func _draw() -> void:
 	if not _surfaces.has(SURFACE):return
 	var mesh := MeshInstance3D.new();mesh.name = "Rig_"+_group_name
-	mesh.mesh = _surfaces[SURFACE].commit();mesh.mesh.surface_set_material(0,RigKit.material())
+	mesh.mesh = baked_mesh()
 	mesh.set_meta("platform_kit_mesh",true)
 	group.add_child(mesh)
 
@@ -109,7 +115,7 @@ func gusset(id: String, corner: Vector3, along: Vector3, up: Vector3, a: float, 
 ## only): diagonal yellow and black stripes, each `pitch` long on the patch's
 ## edge, drawn as coplanar quads. `u` and `v` are the patch's half-extent
 ## vectors; it faces u × v, and the stripes lean from +v toward +u.
-func stripes(id: String, center: Vector3, u: Vector3, v: Vector3, pitch: float, carried_by: String) -> void:
+func stripes(id: String, center: Vector3, u: Vector3, v: Vector3, pitch: float, carried_by: String, paint: String = "moving") -> void:
 	var lu := u.length();var lv := v.length()
 	var ux := u/lu;var vx := v/lv;var normal := ux.cross(vx)
 	var tools: Array = []
@@ -125,8 +131,8 @@ func stripes(id: String, center: Vector3, u: Vector3, v: Vector3, pitch: float, 
 		s += pitch;k += 1
 	for i in 2:
 		tools[i].index();tools[i].generate_tangents()
-		_add("moving" if i==0 else "stripe",tools[i].commit(),Transform3D.IDENTITY)
-	_piece(id,Transform3D(Basis(ux,vx,normal),center),Vector3(lu*2,lv*2,.001),carried_by,"moving")
+		_add(paint if i==0 else "stripe",tools[i].commit(),Transform3D.IDENTITY)
+	_piece(id,Transform3D(Basis(ux,vx,normal),center),Vector3(lu*2,lv*2,.001),carried_by,paint)
 
 ## `poly` cut to lo <= x <= hi.
 static func _clip(poly: Array, lo: float, hi: float) -> Array:

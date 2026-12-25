@@ -103,7 +103,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.unit_settings.system = 'METRIC'
 scene.view_settings.view_transform = 'AgX'
-steel = finish("Slate enamel", "586a80", .24)
+steel = finish("Slate enamel", "5d6a78", .24)
 trim = finish("Blue grey satin", "748698", .27, .38)
 iron = finish("Gunmetal", "414f60", .35)
 dark = finish("Graphite", "252c35", .14)
@@ -624,12 +624,12 @@ def lighting():
     # Additions to the three existing game omnis.
     payload = [
         dict(id="booklet", type="spot", position=(-32.85,9.30,2.29),
-             direction=(.264,-.965,0), color="#fff7eb", energy=7.2, range=5.2,
+             direction=(.264,-.965,0), color="#fff7eb", energy=1.8, range=5.2,
              spot_angle=28, shadow=False, group="annex"),
         dict(id="work", type="omni", position=(-21.85,8.75,3.2),
              color="#f4fcff", energy=1.15, range=5.7, shadow=False, group="annex"),
         dict(id="portal", type="spot", position=(-17.45,9.28,3.2),
-             direction=(.8,-.6,0), color="#e3f5ff", energy=7.0, range=5.9,
+             direction=(.8,-.6,0), color="#e3f5ff", energy=1.8, range=5.9,
              spot_angle=48, shadow=False, group="annex"),
     ]
     def light(name, pos, energy, reach, angle, direction, color):
@@ -779,7 +779,7 @@ WRECK_BOXES = {
     "Arm B":       (-12.17, 18.04, -11.47, 18.36, .39),
     "Tool B":      (-11.90, 18.45, -11.53, 18.91, .24),
     "Panel A":     (-11.37, 17.19, -11.08, 17.30, .09),
-    "Panel B":     (-13.60, 18.63, -13.16, 19.20, .10),
+    "Panel B":     (-13.41, 18.63, -12.97, 19.20, .10),
     "Panel C":     (-13.13, 16.96, -12.67, 17.58, .11),
 }
 ivory = finish("Ivory shell","e7d8be",.08)

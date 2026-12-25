@@ -160,12 +160,12 @@
           },
           "lamp_offsets": [
             [
-              -0.62,
+              -0.93,
               0.07,
               1.1
             ],
             [
-              0.68,
+              0.93,
               0.07,
               1.1
             ]
@@ -203,7 +203,8 @@
               0.0675,
               0.62
             ]
-          ]
+          ],
+          "hook_above": 1.2
         },
         "right_foot": {
           "side": [
@@ -235,7 +236,7 @@
             [
               0.83,
               -0.8625,
-              1.26
+              1.18
             ]
           ]
         },
@@ -302,7 +303,7 @@
               1.08
             ],
             [
-              0.65,
+              0.93,
               0.0675,
               1.08
             ]
@@ -340,7 +341,8 @@
               0.0675,
               0.62
             ]
-          ]
+          ],
+          "hook_above": 1.2
         },
         "chest_store": {
           "side": [
@@ -549,7 +551,7 @@
         },
         "cassette": {
           "side": [
-            1,
+            -1,
             0,
             0
           ],
@@ -570,12 +572,12 @@
           },
           "lamp_offsets": [
             [
-              1.21,
+              -1.21,
               0.1,
               2.87
             ],
             [
-              1.21,
+              -1.21,
               0.1,
               4.46
             ]
@@ -623,11 +625,11 @@
         },
         "right_arm_store": {
           "side": [
-            1,
+            -1,
             0,
             0
           ],
-          "offset": 3.95,
+          "offset": 3.35,
           "deck_y": -1.72,
           "boarding_offset": [
             1.0,
@@ -644,12 +646,12 @@
           },
           "lamp_offsets": [
             [
-              1.02,
+              -1.02,
               -0.15,
               2.5
             ],
             [
-              1.02,
+              -1.02,
               -0.15,
               4.12
             ]
@@ -1002,7 +1004,7 @@
             0,
             1
           ],
-          "offset": 3.6,
+          "offset": 3.3,
           "deck_y": -1.72,
           "boarding_offset": [
             1.0,
@@ -1361,12 +1363,12 @@
             [
               0.35,
               -0.2,
-              -1.0
+              -1.6
             ],
             [
               0.35,
               -0.2,
-              1.0
+              1.6
             ]
           ]
         },
@@ -1497,12 +1499,12 @@
             [
               0.35,
               -0.2,
-              -1.0
+              -1.6
             ],
             [
               0.35,
               -0.2,
-              1.0
+              1.6
             ]
           ]
         },
@@ -1531,12 +1533,12 @@
             [
               -0.35,
               -0.2,
-              -1.0
+              -1.6
             ],
             [
               -0.35,
               -0.2,
-              1.0
+              1.6
             ]
           ]
         },
@@ -1802,9 +1804,9 @@
         },
         "up_y": 6.88,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -1918,9 +1920,9 @@
         },
         "up_y": 6.88,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -2035,9 +2037,9 @@
         },
         "up_y": 6.88,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -2151,9 +2153,9 @@
         },
         "up_y": 6.88,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -2267,9 +2269,9 @@
         },
         "up_y": 6.88,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -2384,9 +2386,9 @@
         },
         "up_y": 6.88,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -2506,9 +2508,9 @@
         "up_y": 6.9,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -2775,9 +2777,9 @@
         "up_y": 14.0,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -2866,9 +2868,9 @@
         "up_y": 18.23,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -3031,9 +3033,9 @@
         "up_y": 18.23,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -3177,9 +3179,9 @@
         "up_y": 20.22,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -3324,9 +3326,9 @@
         "up_y": 20.22,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -3469,9 +3471,9 @@
         "overhead_y": 23.0,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -3596,9 +3598,9 @@
         "overhead_y": 23.0,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -3748,9 +3750,9 @@
         "overhead_y": 23.0,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -3882,9 +3884,9 @@
         "overhead_y": 23.0,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -4103,9 +4105,9 @@
         "overhead_y": 23.0,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -4322,9 +4324,9 @@
         "overhead_y": 23.0,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -4363,17 +4365,17 @@
           ],
           [
             23.4,
-            4.8,
+            7.4,
             -7.3
           ],
           [
             14.1,
-            4.8,
+            7.4,
             -8.35
           ],
           [
             14.1,
-            4.8,
+            7.4,
             9.9
           ],
           [
@@ -4420,8 +4422,7 @@
           "distance": 1.13
         },
         "receiver_support": "arm_cassette",
-        "receiver_contact": true,
-        "crossing_equipment": "foot_jig"
+        "receiver_contact": true
       },
       "left_pauldron": {
         "title": "Left pauldron",
@@ -4551,9 +4552,9 @@
         "sweep_radius": 1.2,
         "up_y": 20.53,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -4691,9 +4692,9 @@
         "sweep_radius": 1.2,
         "up_y": 20.53,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -4832,9 +4833,9 @@
         "sweep_radius": 2.1,
         "up_y": 21.0,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -4970,9 +4971,9 @@
         "sweep_radius": 2.1,
         "up_y": 9,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -5114,9 +5115,9 @@
         "sweep_radius": 2.1,
         "up_y": 21.58,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -5252,9 +5253,9 @@
         "sweep_radius": 2.1,
         "up_y": 9,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -5396,9 +5397,9 @@
         "sweep_radius": 2.1,
         "up_y": 21.58,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -5534,9 +5535,9 @@
         "sweep_radius": 2.1,
         "up_y": 9,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -5710,9 +5711,9 @@
         "sweep_radius": 2.1,
         "up_y": 20.52,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -5880,9 +5881,9 @@
         "sweep_radius": 2.1,
         "up_y": 9,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -6024,9 +6025,9 @@
         "sweep_radius": 2.1,
         "up_y": 20.759999999999998,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -6167,9 +6168,9 @@
         "sweep_radius": 2.1,
         "up_y": 9,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -6308,9 +6309,9 @@
         "rig_clearance": 0.5,
         "up_y": 6.9,
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -6340,9 +6341,9 @@
         "up_y": 8.0,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -6461,9 +6462,9 @@
         "up_y": 8.0,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -6582,9 +6583,9 @@
         "up_y": 8.0,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -6703,9 +6704,9 @@
         "up_y": 8.0,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -6819,9 +6820,9 @@
         "up_y": 8.0,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -6937,9 +6938,9 @@
         "up_y": 6.9,
         "rack_contacts": [],
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "overhead_y": 23.0,
         "park_position": [
@@ -7080,9 +7081,9 @@
           "milestone": "inner_cheek_secured"
         },
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -7192,9 +7193,9 @@
           "milestone": "outer_cheek_secured"
         },
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -7370,9 +7371,9 @@
           "milestone": "rear_inner_plate_secured"
         },
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -7522,9 +7523,9 @@
           "milestone": "rear_outer_plate_secured"
         },
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -7674,9 +7675,9 @@
           "milestone": "inner_shell_secured"
         },
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -7744,7 +7745,7 @@
             0,
             0
           ],
-          "distance": 0.6
+          "distance": 0.7
         },
         "route_positions": [
           [
@@ -7758,12 +7759,12 @@
             -2.75
           ],
           [
-            15.3303,
+            15.4303,
             7.1,
             12.5205
           ],
           [
-            15.3303,
+            15.4303,
             1.9754,
             12.5205
           ],
@@ -7789,9 +7790,9 @@
           "milestone": "outer_shell_secured"
         },
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -7859,7 +7860,7 @@
             0,
             0
           ],
-          "distance": 0.6
+          "distance": 0.7
         },
         "route_positions": [
           [
@@ -7873,12 +7874,12 @@
             -2.75
           ],
           [
-            12.8697,
+            12.7697,
             7.1,
             12.5205
           ],
           [
-            12.8697,
+            12.7697,
             1.9754,
             12.5205
           ],
@@ -7904,9 +7905,9 @@
           "milestone": "engine_cradle_secured"
         },
         "console_position": [
-          7.8,
+          7.4,
           0,
-          22.8
+          23.6
         ],
         "park_position": [
           8.4,
@@ -9785,7 +9786,7 @@
           "n": 5,
           "title": "Limbs & torso",
           "codes": "LG · CH · BP",
-          "colour": "#6fb39d",
+          "colour": "#3f8a94",
           "width": 2.85,
           "x0": -7.45,
           "x1": -4.6,
@@ -9824,7 +9825,7 @@
           "n": 2,
           "title": "Foot",
           "codes": "FA · PC",
-          "colour": "#e0a85a",
+          "colour": "#39464b",
           "width": 2.85,
           "x0": 4.7,
           "x1": 7.55,
@@ -9837,7 +9838,7 @@
           "n": 1,
           "title": "Foot",
           "codes": "FA",
-          "colour": "#e0a85a",
+          "colour": "#39464b",
           "width": 2.85,
           "x0": 8.75,
           "x1": 11.6,
@@ -9850,7 +9851,7 @@
           "n": 1,
           "title": "Leg drives",
           "codes": "LG",
-          "colour": "#6fb39d",
+          "colour": "#3f8a94",
           "width": 2.85,
           "x0": 8.75,
           "x1": 11.6,
@@ -9892,7 +9893,7 @@
           "n": 5,
           "title": "Legs",
           "codes": "LG",
-          "colour": "#6fb39d",
+          "colour": "#3f8a94",
           "width": 2.85,
           "x0": -7.45,
           "x1": -4.6,
@@ -9909,7 +9910,8 @@
           "x1": -11.5,
           "z0": -8.85,
           "z1": -1.05,
-          "spine": "x0"
+          "spine": "x0",
+          "fitted": "both"
         },
         {
           "id": "head_back",
@@ -9917,21 +9919,24 @@
           "x1": -8.65,
           "z0": -8.85,
           "z1": -8.25,
-          "spine": "z0"
+          "spine": "z0",
+          "fitted": "both"
         },
         {
           "id": "divider_1",
           "x0": -8.65,
           "x1": -7.45,
           "z0": -8.85,
-          "z1": -1.05
+          "z1": -1.05,
+          "fitted": "both"
         },
         {
           "id": "divider_2",
           "x0": -4.6,
           "x1": -3.4,
           "z0": -8.85,
-          "z1": -1.05
+          "z1": -1.05,
+          "fitted": "west"
         },
         {
           "id": "hip_2_back",
@@ -9953,14 +9958,16 @@
           "x0": 3.5,
           "x1": 4.7,
           "z0": -8.85,
-          "z1": -1.05
+          "z1": -1.05,
+          "fitted": "east"
         },
         {
           "id": "divider_5",
           "x0": 7.55,
           "x1": 8.75,
           "z0": -8.85,
-          "z1": -1.05
+          "z1": -1.05,
+          "fitted": "west"
         },
         {
           "id": "outer_east",
@@ -10003,7 +10010,8 @@
           "z0": -21.65,
           "z1": -8.85,
           "spine": "x0",
-          "joins": "z1"
+          "joins": "z1",
+          "fitted": "both"
         },
         {
           "id": "core_works_east",
@@ -10012,7 +10020,8 @@
           "z0": -21.65,
           "z1": -8.85,
           "spine": "x1",
-          "joins": "z1"
+          "joins": "z1",
+          "fitted": "both"
         },
         {
           "id": "core_works_back",
@@ -10020,7 +10029,8 @@
           "x1": 7.55,
           "z0": -21.65,
           "z1": -21.05,
-          "spine": "z0"
+          "spine": "z0",
+          "fitted": "both"
         },
         {
           "id": "core_shell_west",
@@ -10055,7 +10065,8 @@
           "z0": -21.65,
           "z1": -8.85,
           "spine": "x0",
-          "joins": "z1"
+          "joins": "z1",
+          "fitted": "both"
         },
         {
           "id": "legs_east",
@@ -10064,7 +10075,8 @@
           "z0": -21.65,
           "z1": -8.85,
           "spine": "x1",
-          "joins": "z1"
+          "joins": "z1",
+          "fitted": "both"
         },
         {
           "id": "legs_back",
@@ -10072,7 +10084,8 @@
           "x1": -4.6,
           "z0": -21.65,
           "z1": -21.05,
-          "spine": "z0"
+          "spine": "z0",
+          "fitted": "both"
         }
       ],
       "columns": [
@@ -10294,7 +10307,9 @@
           "x1": 8.15,
           "z0": -1.85,
           "z1": -1.05,
-          "facing": "west"
+          "facing": "west",
+          "right_end": true,
+          "paired_end": true
         },
         {
           "section": "foot_2",
@@ -10380,7 +10395,8 @@
           "x1": 4.7,
           "z0": -2.65,
           "z1": -1.05,
-          "facing": "east"
+          "facing": "east",
+          "left_end": true
         },
         {
           "section": "foot_2",
@@ -10391,7 +10407,7 @@
             "H-24120",
             "FA-222-A"
           ],
-          "label": "Heel pads + foot fitting",
+          "label": "Heel fittings",
           "x0": 4.1,
           "x1": 4.7,
           "z0": -3.45,
@@ -10577,17 +10593,29 @@
         {
           "section": "hip_1",
           "face": "east",
-          "type": "d",
+          "type": "t",
           "families": [
-            "PV-P40120",
-            null,
-            null
+            "PV-207"
+          ],
+          "label": null,
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -2.25,
+          "z1": -1.85,
+          "facing": "west"
+        },
+        {
+          "section": "hip_1",
+          "face": "east",
+          "type": "t",
+          "families": [
+            "PV-205"
           ],
           "label": null,
           "x0": 3.5,
           "x1": 4.1,
           "z0": -2.65,
-          "z1": -1.85,
+          "z1": -2.25,
           "facing": "west"
         },
         {
@@ -10750,20 +10778,48 @@
           "face": "west",
           "type": "L",
           "families": [
-            "PV-505",
-            "PV-520"
+            "PV-203",
+            null
           ],
           "label": null,
           "x0": 0.05,
           "x1": 0.65,
           "z0": -3.45,
           "z1": -1.85,
+          "facing": "east",
+          "rests": {
+            "1": "PV-201"
+          }
+        },
+        {
+          "section": "hip_1",
+          "face": "west",
+          "type": "c",
+          "families": [
+            null,
+            null,
+            "PV-202",
+            "PV-204",
+            "PV-209",
+            "PV-206",
+            "PV-402",
+            "PV-208",
+            "PV-P40120",
+            "PV-H12060",
+            "PV-H24140",
+            null
+          ],
+          "label": null,
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -1.85,
+          "z1": -1.05,
           "facing": "east"
         },
         {
           "section": "hip_2",
           "face": "east",
-          "type": "L",
+          "type": "X",
           "families": [
             "PV-540",
             "PV-541"
@@ -10771,8 +10827,23 @@
           "label": null,
           "x0": -0.55,
           "x1": 0.05,
-          "z0": -2.65,
+          "z0": -3.45,
           "z1": -1.05,
+          "facing": "west"
+        },
+        {
+          "section": "hip_2",
+          "face": "east",
+          "type": "X",
+          "families": [
+            "PV-550",
+            "PV-551"
+          ],
+          "label": null,
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -5.85,
+          "z1": -3.45,
           "facing": "west"
         },
         {
@@ -10786,38 +10857,22 @@
           "label": null,
           "x0": -0.55,
           "x1": 0.05,
-          "z0": -4.25,
-          "z1": -2.65,
-          "facing": "west"
-        },
-        {
-          "section": "hip_2",
-          "face": "east",
-          "type": "L",
-          "families": [
-            "PV-550",
-            "PV-551"
-          ],
-          "label": null,
-          "x0": -0.55,
-          "x1": 0.05,
-          "z0": -5.85,
-          "z1": -4.25,
-          "facing": "west"
-        },
-        {
-          "section": "hip_2",
-          "face": "east",
-          "type": "L",
-          "families": [
-            "PV-552-L",
-            "PV-552-R"
-          ],
-          "label": null,
-          "x0": -0.55,
-          "x1": 0.05,
           "z0": -7.45,
           "z1": -5.85,
+          "facing": "west"
+        },
+        {
+          "section": "hip_2",
+          "face": "east",
+          "type": "T",
+          "families": [
+            "PV-505"
+          ],
+          "label": null,
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -8.25,
+          "z1": -7.45,
           "facing": "west"
         },
         {
@@ -10853,10 +10908,24 @@
         {
           "section": "hip_2",
           "face": "west",
+          "type": "P",
+          "families": [
+            "PV-520"
+          ],
+          "label": null,
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -6.65,
+          "z1": -5.05,
+          "facing": "east"
+        },
+        {
+          "section": "hip_2",
+          "face": "west",
           "type": "L",
           "families": [
             "PV-120",
-            null
+            "PV-552-L"
           ],
           "label": null,
           "x0": -4.0,
@@ -10871,7 +10940,7 @@
           "type": "L",
           "families": [
             "PV-130",
-            null
+            "PV-552-R"
           ],
           "label": null,
           "x0": -4.0,
@@ -10895,21 +10964,6 @@
           "facing": "east"
         },
         {
-          "section": "hip_2",
-          "face": "west",
-          "type": "d",
-          "families": [
-            "PV-H12060",
-            "PV-H24140"
-          ],
-          "label": null,
-          "x0": -4.0,
-          "x1": -3.4,
-          "z0": -5.85,
-          "z1": -5.05,
-          "facing": "east"
-        },
-        {
           "section": "limbs_torso",
           "face": "east",
           "type": "d",
@@ -10923,7 +10977,9 @@
           "x1": -4.0,
           "z0": -1.85,
           "z1": -1.05,
-          "facing": "west"
+          "facing": "west",
+          "right_end": true,
+          "paired_end": true
         },
         {
           "section": "limbs_torso",
@@ -10968,7 +11024,11 @@
           "x1": -4.0,
           "z0": -6.65,
           "z1": -5.05,
-          "facing": "west"
+          "facing": "west",
+          "levels": [
+            0.21,
+            1.05
+          ]
         },
         {
           "section": "limbs_torso",
@@ -10983,7 +11043,11 @@
           "x1": -4.0,
           "z0": -8.25,
           "z1": -6.65,
-          "facing": "west"
+          "facing": "west",
+          "levels": [
+            0.21,
+            1.05
+          ]
         },
         {
           "section": "limbs_torso",
@@ -10997,7 +11061,8 @@
           "x1": -4.0,
           "z0": -9.85,
           "z1": -8.25,
-          "facing": "west"
+          "facing": "west",
+          "open_top": true
         },
         {
           "section": "limbs_torso",
@@ -11018,7 +11083,9 @@
           "x1": -7.45,
           "z0": -1.85,
           "z1": -1.05,
-          "facing": "east"
+          "facing": "east",
+          "left_end": true,
+          "covered_end": true
         },
         {
           "section": "limbs_torso",
@@ -11065,7 +11132,12 @@
           "x1": -7.45,
           "z0": -5.05,
           "z1": -4.25,
-          "facing": "east"
+          "facing": "east",
+          "levels": [
+            0.21,
+            0.81,
+            1.35
+          ]
         },
         {
           "section": "limbs_torso",
@@ -11142,7 +11214,9 @@
           "x1": -8.05,
           "z0": -1.85,
           "z1": -1.05,
-          "facing": "west"
+          "facing": "west",
+          "right_end": true,
+          "paired_end": true
         },
         {
           "section": "head",
@@ -11201,7 +11275,8 @@
           "x1": -8.05,
           "z0": -8.25,
           "z1": -6.65,
-          "facing": "west"
+          "facing": "west",
+          "left_end": true
         },
         {
           "section": "head",
@@ -11216,7 +11291,8 @@
           "x1": -8.75,
           "z0": -8.85,
           "z1": -8.25,
-          "facing": "south"
+          "facing": "south",
+          "right_end": true
         },
         {
           "section": "head",
@@ -11246,7 +11322,8 @@
           "x1": -10.35,
           "z0": -8.85,
           "z1": -8.25,
-          "facing": "south"
+          "facing": "south",
+          "left_end": true
         },
         {
           "section": "head",
@@ -11260,7 +11337,8 @@
           "x1": -11.5,
           "z0": -2.65,
           "z1": -1.05,
-          "facing": "east"
+          "facing": "east",
+          "left_end": true
         },
         {
           "section": "head",
@@ -11336,7 +11414,8 @@
           "x1": -11.5,
           "z0": -8.25,
           "z1": -7.45,
-          "facing": "east"
+          "facing": "east",
+          "right_end": true
         },
         {
           "section": "foot_2",
@@ -11954,7 +12033,8 @@
           "x1": 4.7,
           "z0": -15.45,
           "z1": -15.05,
-          "facing": "east"
+          "facing": "east",
+          "shared_deck": true
         },
         {
           "section": "core_works",
@@ -11982,7 +12062,8 @@
           "x1": 4.7,
           "z0": -16.25,
           "z1": -15.85,
-          "facing": "east"
+          "facing": "east",
+          "shared_deck": true
         },
         {
           "section": "core_works",
@@ -12027,7 +12108,8 @@
           "x1": 4.7,
           "z0": -21.05,
           "z1": -19.45,
-          "facing": "east"
+          "facing": "east",
+          "right_end": true
         },
         {
           "section": "core_works",
@@ -12133,7 +12215,8 @@
           "x1": 8.15,
           "z0": -21.05,
           "z1": -20.25,
-          "facing": "west"
+          "facing": "west",
+          "left_end": true
         },
         {
           "section": "core_works",
@@ -12148,7 +12231,8 @@
           "x1": 6.525,
           "z0": -21.65,
           "z1": -21.05,
-          "facing": "south"
+          "facing": "south",
+          "left_end": true
         },
         {
           "section": "core_works",
@@ -12164,7 +12248,8 @@
           "x1": 7.325,
           "z0": -21.65,
           "z1": -21.05,
-          "facing": "south"
+          "facing": "south",
+          "right_end": true
         },
         {
           "section": "core_shell",
@@ -12560,7 +12645,7 @@
           "label": null,
           "families": [
             null,
-            null
+            "LG-460-A"
           ],
           "x0": -8.05,
           "x1": -7.45,
@@ -12574,14 +12659,18 @@
           "type": "X",
           "label": null,
           "families": [
-            null,
-            null
+            "LG-503-L",
+            "LG-510"
           ],
           "x0": -8.05,
           "x1": -7.45,
           "z0": -12.25,
           "z1": -9.85,
-          "facing": "east"
+          "facing": "east",
+          "levels": [
+            0.21,
+            0.99
+          ]
         },
         {
           "section": "legs",
@@ -12590,7 +12679,7 @@
           "label": null,
           "families": [
             null,
-            null
+            "LG-480"
           ],
           "x0": -8.05,
           "x1": -7.45,
@@ -12656,7 +12745,8 @@
           "x1": -7.45,
           "z0": -21.05,
           "z1": -19.45,
-          "facing": "east"
+          "facing": "east",
+          "right_end": true
         },
         {
           "section": "legs",
@@ -12679,7 +12769,7 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
+            "LG-501-L",
             null
           ],
           "x0": -4.6,
@@ -12691,15 +12781,16 @@
         {
           "section": "legs",
           "face": "east",
-          "type": "L",
+          "type": "c",
           "label": null,
           "families": [
-            null,
+            "LG-502-A",
+            "LG-502-B",
             null
           ],
           "x0": -4.6,
           "x1": -4.0,
-          "z0": -14.65,
+          "z0": -13.85,
           "z1": -13.05,
           "facing": "west"
         },
@@ -12714,8 +12805,8 @@
           ],
           "x0": -4.6,
           "x1": -4.0,
-          "z0": -16.25,
-          "z1": -14.65,
+          "z0": -15.45,
+          "z1": -13.85,
           "facing": "west"
         },
         {
@@ -12729,8 +12820,8 @@
           ],
           "x0": -4.6,
           "x1": -4.0,
-          "z0": -17.85,
-          "z1": -16.25,
+          "z0": -17.05,
+          "z1": -15.45,
           "facing": "west"
         },
         {
@@ -12744,8 +12835,8 @@
           ],
           "x0": -4.6,
           "x1": -4.0,
-          "z0": -19.45,
-          "z1": -17.85,
+          "z0": -18.65,
+          "z1": -17.05,
           "facing": "west"
         },
         {
@@ -12754,14 +12845,31 @@
           "type": "L",
           "label": null,
           "families": [
+            null,
+            null
+          ],
+          "x0": -4.6,
+          "x1": -4.0,
+          "z0": -20.25,
+          "z1": -18.65,
+          "facing": "west"
+        },
+        {
+          "section": "legs",
+          "face": "east",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
             null,
             null
           ],
           "x0": -4.6,
           "x1": -4.0,
           "z0": -21.05,
-          "z1": -19.45,
-          "facing": "west"
+          "z1": -20.25,
+          "facing": "west",
+          "left_end": true
         },
         {
           "section": "legs",
@@ -12776,7 +12884,8 @@
           "x1": -5.625,
           "z0": -21.65,
           "z1": -21.05,
-          "facing": "south"
+          "facing": "south",
+          "left_end": true
         },
         {
           "section": "legs",
@@ -12792,7 +12901,8 @@
           "x1": -4.825,
           "z0": -21.65,
           "z1": -21.05,
-          "facing": "south"
+          "facing": "south",
+          "right_end": true
         }
       ],
       "panel_lean_degrees": 9,
@@ -12982,6 +13092,16 @@
           0,
           0
         ],
+        "PV-207": [
+          0.0,
+          -90.0,
+          6.0
+        ],
+        "PV-205": [
+          0,
+          0,
+          0
+        ],
         "PV-104": [
           0,
           90,
@@ -13042,15 +13162,10 @@
           0,
           0
         ],
-        "PV-505": [
+        "PV-203": [
           0,
           0,
-          0
-        ],
-        "PV-520": [
-          0,
-          0,
-          0
+          90
         ],
         "PV-540": [
           0,
@@ -13058,6 +13173,16 @@
           0
         ],
         "PV-541": [
+          0,
+          0,
+          0
+        ],
+        "PV-550": [
+          0,
+          0,
+          0
+        ],
+        "PV-551": [
           0,
           0,
           0
@@ -13072,25 +13197,10 @@
           90,
           0
         ],
-        "PV-550": [
-          0,
-          0,
-          0
-        ],
-        "PV-551": [
-          0,
-          0,
-          0
-        ],
-        "PV-552-L": [
-          0,
-          90,
-          0
-        ],
-        "PV-552-R": [
-          0,
-          90,
-          0
+        "PV-505": [
+          -6.0,
+          0.0,
+          0.0
         ],
         "PV-521-L": [
           0,
@@ -13108,6 +13218,16 @@
           0
         ],
         "PV-510-R": [
+          0,
+          90,
+          0
+        ],
+        "PV-552-L": [
+          0,
+          90,
+          0
+        ],
+        "PV-552-R": [
           0,
           90,
           0
@@ -13178,7 +13298,7 @@
           0
         ],
         "LG-460-A": [
-          0,
+          -90,
           90,
           0
         ],
@@ -13200,7 +13320,7 @@
         "LG-480": [
           0,
           0,
-          0
+          90
         ],
         "LG-345-A": [
           0,
@@ -13242,6 +13362,21 @@
           0,
           90
         ],
+        "LG-501-L": [
+          0,
+          90,
+          0
+        ],
+        "LG-503-L": [
+          84,
+          0,
+          90
+        ],
+        "LG-510": [
+          45,
+          0,
+          90
+        ],
         "LG-513": [
           0,
           90,
@@ -13256,6 +13391,11 @@
           0,
           0,
           90
+        ],
+        "PV-520": [
+          9,
+          180,
+          0
         ],
         "LG-512": [
           0,
@@ -13800,34 +13940,6 @@
           "z0": -1.05,
           "z1": -0.6,
           "facing": "south"
-        },
-        {
-          "section": "limbs_torso",
-          "face": "end",
-          "type": "F",
-          "families": [
-            "LG-460-A"
-          ],
-          "label": null,
-          "x0": -0.55,
-          "x1": 0.21,
-          "z0": -1.05,
-          "z1": -0.6,
-          "facing": "south"
-        },
-        {
-          "section": "limbs_torso",
-          "face": "end",
-          "type": "F",
-          "families": [
-            "LG-480"
-          ],
-          "label": null,
-          "x0": 0.21,
-          "x1": 0.65,
-          "z0": -1.05,
-          "z1": -0.6,
-          "facing": "south"
         }
       ],
       "rails": {
@@ -13934,10 +14046,209 @@
         "PC-231": [
           1.0596,
           -0.0952
+        ],
+        "PV-207": [
+          0.7645,
+          -0.0567
+        ],
+        "PV-505": [
+          0.5956,
+          -0.0509
         ]
       },
       "same_stock": {
         "PC-309": "PC-307"
+      },
+      "furniture": {
+        "sections": [
+          "foot_2",
+          "core_works",
+          "head",
+          "limbs_torso",
+          "legs"
+        ],
+        "drawers": {
+          "m": [
+            [
+              -0.25,
+              1.8375
+            ],
+            [
+              0.0,
+              1.8375
+            ],
+            [
+              0.25,
+              1.8375
+            ],
+            [
+              -0.25,
+              1.6125
+            ],
+            [
+              0.0,
+              1.6125
+            ],
+            [
+              0.25,
+              1.6125
+            ],
+            [
+              -0.25,
+              1.3875
+            ],
+            [
+              0.0,
+              1.3875
+            ],
+            [
+              0.25,
+              1.3875
+            ],
+            [
+              -0.25,
+              1.1625
+            ],
+            [
+              0.0,
+              1.1625
+            ],
+            [
+              0.25,
+              1.1625
+            ],
+            [
+              -0.25,
+              0.9375
+            ],
+            [
+              0.0,
+              0.9375
+            ],
+            [
+              0.25,
+              0.9375
+            ],
+            [
+              -0.25,
+              0.7125
+            ],
+            [
+              0.0,
+              0.7125
+            ],
+            [
+              0.25,
+              0.7125
+            ],
+            [
+              -0.25,
+              0.4875
+            ],
+            [
+              0.0,
+              0.4875
+            ],
+            [
+              0.25,
+              0.4875
+            ],
+            [
+              -0.1875,
+              0.2625
+            ],
+            [
+              0.1875,
+              0.2625
+            ]
+          ],
+          "c": [
+            [
+              -0.1875,
+              0.3
+            ],
+            [
+              0.1875,
+              0.3
+            ],
+            [
+              -0.1875,
+              0.6
+            ],
+            [
+              0.1875,
+              0.6
+            ],
+            [
+              -0.1875,
+              0.9
+            ],
+            [
+              0.1875,
+              0.9
+            ],
+            [
+              -0.1875,
+              1.2
+            ],
+            [
+              0.1875,
+              1.2
+            ],
+            [
+              -0.1875,
+              1.5
+            ],
+            [
+              0.1875,
+              1.5
+            ],
+            [
+              -0.1875,
+              1.8
+            ],
+            [
+              0.1875,
+              1.8
+            ]
+          ],
+          "d": [
+            [
+              0,
+              0.4
+            ],
+            [
+              0,
+              1.275
+            ],
+            [
+              0,
+              1.725
+            ]
+          ]
+        },
+        "spare_y": 0.8375,
+        "shelves": {
+          "s": [
+            0.21,
+            0.81,
+            1.41
+          ],
+          "L": [
+            0.21,
+            1.11
+          ],
+          "X": [
+            0.21,
+            1.11
+          ],
+          "P": [
+            0.21
+          ],
+          "t": [
+            0.21
+          ]
+        }
       },
       "fasteners": {
         "x0": 3.5,
@@ -15783,10 +16094,11 @@
         38
       ],
       "console": [
-        7.8,
+        7.4,
         0,
-        22.8
+        23.6
       ],
+      "console_yaw": 195,
       "park": [
         8.4,
         20,
@@ -28854,81 +29166,11 @@
         "solid": true
       }
     ],
-    "signs": [
-      {
-        "text": "HEAVY MODULE",
-        "position": [
-          -1.35,
-          1.12,
-          6.1
-        ],
-        "width": 1.6
-      },
-      {
-        "text": "LIMB",
-        "position": [
-          11.5,
-          1.12,
-          7.8999999999999995
-        ],
-        "width": 1.6
-      },
-      {
-        "text": "LEG PARKING",
-        "position": [
-          20.9,
-          1.12,
-          8.1
-        ],
-        "width": 1.6
-      },
-      {
-        "text": "ARM PARKING",
-        "position": [
-          15.7,
-          1.12,
-          -0.7
-        ],
-        "width": 1.2
-      },
-      {
-        "text": "FOOT",
-        "position": [
-          8.85,
-          1.12,
-          2.41875
-        ],
-        "width": 1.6,
-        "yaw": -90
-      },
-      {
-        "text": "STRUCTURAL STOCK",
-        "position": [
-          -10.35,
-          1.12,
-          17.6
-        ],
-        "width": 1.6
-      },
-      {
-        "text": "CHEST",
-        "position": [
-          -7,
-          1.7,
-          25.8
-        ],
-        "width": 1.2
-      },
-      {
-        "text": "BACKPACK",
-        "position": [
-          -7,
-          1.65,
-          34.3
-        ],
-        "width": 1.6
-      }
-    ],
+    "plates": {
+      "chest_store_leg_0.84_-0.45": "CHEST",
+      "backpack_store_leg_1.18_0.5": "BACKPACK",
+      "arm_park_pedestal_0.7_4.05": "ARM PARKING"
+    },
     "rope_stations": [
       {
         "id": "front_l_9.3",

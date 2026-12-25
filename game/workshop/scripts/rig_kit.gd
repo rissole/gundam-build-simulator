@@ -1,6 +1,6 @@
 extends RefCounted
-## The rig kit's models (models/rig-kit, the GLBs the game uses copied to
-## assets/rig-kit), and the one paint of everything drawn for a rig. Each mesh
+## The rig kit's models (models/rig-kit and the parts trolley's, models/parts-trolley;
+## the GLBs the game uses copied to assets/rig-kit), and the one paint of everything drawn for a rig. Each mesh
 ## node of a kit GLB is folded into one surface whose vertex colour carries the
 ## palette, so kit models, handles and built structure (rig_builder.gd) all draw
 ## with one shared material (rig_finish.gdshader). Lamp lenses stay their own
@@ -13,7 +13,8 @@ const FINISH = preload("res://scripts/rig_finish.gdshader")
 const ROLES = preload("res://scripts/platform_kit.gd").ROLES
 ## The kit's material names (models/rig-kit/NOTES.md) by role.
 const MATERIALS := {"slate":"frame","deep_slate":"foundation","deck":"deck","yellow":"moving","ochre":"rail",
-	"steel":"metal","steel_thread":"metal","bronze":"bronze","graphite":"graphite","rubber":"pad"}
+	"steel":"metal","steel_thread":"metal","bronze":"bronze","graphite":"graphite","rubber":"pad",
+	"gunmetal":"grip","copper":"copper"}
 ## rig_finish.gdshader's vertex alpha for each of the palette's finishes.
 const CODES := [.8,0.0,.6,.4,.2]
 static var _models: Dictionary = {}

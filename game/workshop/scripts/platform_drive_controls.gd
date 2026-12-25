@@ -2,6 +2,7 @@ extends CanvasLayer
 ## One onboard operating mode: vehicle steering, free look and held height keys.
 ## A drive mode like the crane ride: aim, prompts and cues stay live and E
 ## operates an aimed control; E at nothing usable, E at Operate, Q or Esc leaves.
+const Icons = preload("res://scripts/screen_icons.gd")
 var platform: Node3D
 ## Declared to desktop_input: the world stays interactive under this modal.
 var world_interactive := true
@@ -16,7 +17,8 @@ func setup(controller: Node3D) -> void:
 	panel.offset_left = -270;panel.offset_right = 270;panel.offset_top = -100;panel.offset_bottom = -24
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint = Label.new();panel.add_child(hint);hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size",18)
+	hint.add_theme_font_size_override("font_size",15)
+	hint.draw.connect(Icons.draw_height_keys.bind(hint))
 	panel.hide()
 
 func open() -> String:
@@ -54,8 +56,11 @@ func physics(delta: float) -> void:
 	_refresh()
 
 func _refresh() -> void:
-	hint.text = "W/S drive · A/D steer · Space ↑ · C ↓\nMouse to look · Release keys to brake · E leave"
-	if not platform.blocked_reason.is_empty():hint.text = platform.blocked_reason+"\nW/S drive · A/D steer · Space ↑ · C ↓ · E leave"
+	var keys := Icons.height_keys("W/S drive · A/D steer · Space up · C down")
+	if platform.blocked_reason.is_empty():
+		hint.text = keys+"\nMouse to look · Release keys to brake · E leave"
+	else:
+		hint.text = platform.blocked_reason+"\n"+keys+" · E leave"
 
 func handle_modal_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
