@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Crane loads coming down — 2026-12-26](#crane-loads-coming-down--2026-12-26): 5 open (defects: the heavy module rig's jaws, a brace shoe, loads flown by hand through the leg rig; 2 to play: calf shells and lamps, thigh spar)
+- [Crane loads coming down — 2026-12-26](#crane-loads-coming-down--2026-12-26): 6 open (defects: the heavy module rig's jaws, a brace shoe, loads flown by hand through the leg rig, the arm rig's lifting points hidden; 2 to play: calf shells and lamps, thigh spar)
 - [Chest service plugs — 2026-12-25](#chest-service-plugs--2026-12-25): 1 open (both plugs moved to the hip's sides, where a rear rope reaches them; no new text)
 - [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
@@ -113,7 +113,8 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 Each ridden trip's last two legs, flown with held C, checked in the stage that makes it: the drawn triangles of the load,
 spreader and platform against the drawn triangles of what stands. Depth is the shortest move that parts the two. "Seen" is the
-share of the contact a rider sees from the platform's best spot. No text changed.
+share of the contact a rider sees from the platform's best spot. New text, for a load flown down onto the floor: "Raise the arm rig off
+the floor." (any load's name).
 
 Defects (each needs a rig or stand changed, so nothing was changed):
 
@@ -138,11 +139,16 @@ Defects (each needs a rig or stand changed, so nothing was changed):
   crane's spreader stands 150 mm in the shoe of the inboard beam brace; 25 % seen.
 - [x] **Right arm over the leg rig, held C (fixed).** At 7.0 m the hanging arm passed up to 150 mm through the top of the leg rig's portal.
   Held C now carries it at 7.4 m, 260 mm more than it needs.
-- [ ] **Loads flown through the leg rig by hand.** The crane's sweep leaves the leg rig out for the load and its spreader (the platform is
-  swept). On the right arm's trip the load meets nothing at any height from 4.4 m up, flown down the bay. With the rig swept it stops below
-  7.0 m, and 38 ridden trips stay clear on their own routes, given that a leg part may touch the rig within 0.5 m of its seat. Not in yet:
-  the refusal then says "Send it back." where raising the crane clears the foot clamp. From 7.0 to 7.14 m the drawn top of the portal has
-  no collision blocks, so the arm would still pass through that.
+- [ ] **Loads flown through the leg rig by hand.** Load "Right-arm delivery" (`./play.command -- --stage=right_arm`), go to
+  RIGHT-ARM DELIVERY · STEP 1 OF 8, "Bring the right arm onto the arm rig", and fly the lifted arm down the bay. The crane's sweep leaves
+  the leg rig out for the load and its spreader (only the platform is swept), so the arm meets nothing at any height from 4.4 m up and
+  passes through the rig; at 7.0 m and higher it is clear of the rig's collision blocks. Fix to make: sweep the leg rig for every load,
+  and let a leg part touch it within 0.5 m of its seat; 38 ridden trips then stay clear on their own routes. Not in yet: the refusal
+  then says "Send it back." where raising the crane clears the foot clamp, because the way over is measured on the first thing hit
+  only. From 7.0 to 7.14 m the drawn top of the portal has no collision blocks, so the arm would still pass through that.
+- [ ] **The arm rig's lifting points are hidden at its pickup.** Load "Left-arm delivery" (`./play.command -- --stage=left_arm`), go to
+  LEFT-ARM DELIVERY · STEP 1 OF 8, "Bring the arm rig to the Limb Bay", and ride the empty hook to the parked arm rig: a parts shelf and
+  the arm rig itself stand between the rider and the four lifting points. Not looked into yet.
 
 Fixed by moving the platform, the way in or the landing lamps; please look:
 
