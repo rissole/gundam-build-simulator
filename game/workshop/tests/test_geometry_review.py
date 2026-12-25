@@ -124,6 +124,14 @@ class Reach(unittest.TestCase):
         self.assertFalse(levels(found, "fail"))
         self.assertEqual(len(levels(found, "warn")), 1)
 
+    def test_a_rope_that_serves_it_passes(self):
+        hung = seat(passing=0)
+        hung["reach"]["ropes"] = ["rear_11.0"]
+        self.assertEqual(levels(review.check_reach(snapshot(seats=[hung])), "fail"), [])
+        used = {"machine": "backpack_hinge", "action": "strut:0", "label": "Strut", "when": "before use", "point": [0, 0, 0],
+                "reach": {"passing": 0, "nearest": 3.1, "ropes": ["rear_11.0"]}}
+        self.assertEqual(levels(review.check_reach(snapshot(used_controls=[used])), "fail"), [])
+
     def test_used_control_out_of_reach_fails_but_refused_kit_control_is_not_judged(self):
         used = {"machine": "foot_jig", "action": "clamps", "label": "Rear clamps", "point": [0, 1, 0], "when": "before use",
                 "reach": {"passing": 0, "nearest": 3.1}}

@@ -1319,12 +1319,17 @@ func cargo_decks() -> Array[Dictionary]:
 func manual_target(objective: Dictionary) -> Variant:
 	return manual_target_after_control(objective,preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost))
 
+## A walkway's lever stands on its deck, up the stair, and HIGH takes the player along.
+func manual_climbs(objective: Dictionary) -> bool:
+	var command: String=str(objective.get("command",""))
+	return command.begins_with("gallery_") and not command.ends_with(":stow")
+
 ## The current objective's target: the leg at its target pose, or a holder
 ## member (gallery deck, tailstock fork, headstock cup) at its next stop. Green
 ## once it is there.
 func objective_target() -> Variant:
 	var guide=game.get("manual_control_guidance")
-	if guide==null or guide.get("machine")!=self:return null
+	if guide==null or guide.get("machine")!=self or guide.fetching():return null
 	var command: String=str(guide.objective.get("command",""))
 	var state=_state()
 	var member: String=""

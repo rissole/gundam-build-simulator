@@ -88,7 +88,7 @@ ARM_STATION_Z = round(zones.ANCHORS["limb"][1]-4.6, 6)
 CASSETTE_LIFT = 7.0
 RIGHT_ARM_STORE = at("arms", 9.3, 1.05)
 # The mobile work platform parks beside the Heavy Module Bay.
-MOBILE_PARKING = at("module", 3.05, 6.3)  # west of the crane's boarding spot, a walkway east of the barrel rack
+MOBILE_PARKING = at("module", 3.05, 6.3)  # west of the crane's boarding spot
 # Empty hooks change lane in front of the gantry at Z and travel at empty_y.
 TRANSFER_LANE = dict(z=13.0, empty_y=20.6)
 # How far above its seat a plate for the hanging leg travels.
@@ -144,7 +144,7 @@ HALL_STOCK = {
           ("d",["FA-527-A","FA-528","FA-529-B"],"Pitch actuator"),("d",["FA-529-A","FA-530",None],None),("s",["FA-525-A","FA-525-B","FA-526-A"],None),
           ("s",["FA-510-A","FA-511-A","FA-512-A"],"Pitch actuator"),("s",["FA-514-A","FA-516-A","FA-517-A"],None),("s",["FA-518-A","FA-519-A","FA-521-A"],None),
           ("d",["FA-515-A","FA-520-A","FA-522-A"],None),("d",["FA-523-A","FA-524-B","FA-524-A"],None)],
- "hip": [("L",["PV-120",None],None),("L",["PV-130",None],None),("s",["PV-P60220"],None),("d",["PV-H12060","PV-H24140"],None)],
+ "hip": [("L",["PV-120","PV-552-L"],None),("L",["PV-130","PV-552-R"],None),("s",["PV-P60220"],None)],
  "limbs_torso": [("c",["LG-H24100","H-36090",None,"LG-521","LG-155","LG-256","LG-500","LG-505"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140","LG-460-B"],None),("s",["LG-513","LG-125","LG-330"],None),("s",["LG-240-L","LG-242-L"],None),
                  ("d",["CH-100","CH-H36160","CH-W36"],"Chest"),("d",["BP-100","BP-K40","BP-K60"],"Backpack"),("d",["BP-P40","BP-P60"],None)],
  "head": [("P",["HD-110"],"Head shells"),("P",["HD-100"],None),("L",["HD-120",None],"Sensors"),
@@ -205,8 +205,8 @@ DEEP_AISLES = {
  "foot_2": dict(id="core_works", title="Power core", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["2W"][1], east=[]),
  "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1], east=[]),
  "limbs_torso": dict(id="legs", title="Legs", codes="LG", colour=LEGS_COLOUR,
-    west=[("L",["LG-444",None]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B",None])],
-    east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L",None]),("c",["LG-502-A","LG-502-B",None])]),
+     west=[("L",["LG-444","LG-460-A"]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B","LG-480"])],
+     east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L",None]),("c",["LG-502-A","LG-502-B",None])]),
 }
 
 
@@ -360,7 +360,7 @@ def parts_hall():
     wiring = json.loads((ASSETS / "leg-wiring.json").read_text())
     kits = {"foot": [(t, fams, "Foot kit" if i == 0 else None) for i, (t, fams) in enumerate(kit_modules(foot))],
             # The aisle header already names the hip; no kit label.
-            "hip": [(t, fams, None) for t, fams in hip.get("hall_modules", [])],
+            "hip": [(t, [None if f in hip["rests"] else f for f in fams], None) for t, fams in hip["hall_modules"]],
             "limbs_torso": [(t, fams, "Leg armour" if i == 0 else None) for i, (t, fams) in enumerate(armour["hall_modules"] + wiring["hall_modules"])],
             "head": PAULDRON_STOCK}
     for group, ids in GROUPS:
@@ -368,6 +368,15 @@ def parts_hall():
         faces = _runs(run)
         ahead = _fill(faces, kits.get(group, []))
         behind = _fill(_runs(run, reverse=True), HALL_STOCK[group])
+        if group == "hip":
+            # The barrels stand on a deck kept for them, not in a bin (part_storage.gd).
+            for (_, families), (*_, column) in zip(hip["hall_modules"], ahead):
+                rests = {str(i): f for i, f in enumerate(families) if f in hip["rests"]}
+                if not rests:continue
+                column["rests"] = rests
+                for f in rests.values():
+                    for x, y, z in [b["home"] for b in hip["builds"] if b["base"].startswith(f+"__")]:
+                        assert column["x0"]+.1 < x < column["x1"]-.1 and column["z0"]+.1 < z < column["z1"]-.1, ("a build stands off its shelf", f, x, z)
         # The two fills meet only when the run is full.
         n = len(faces)
         for i, a0, a1, _ in ahead:
@@ -408,10 +417,11 @@ def parts_hall():
         if t == "L":
             for f in fams:
                 if f:out["rotations"].setdefault(f, FOOT_KIT_ROTATIONS.get(f, [0, 90, 0]))
-    rotations = hip.get("kit_rotations", {})
-    for t, fams in hip.get("hall_modules", []):
+    rotations = hip["kit_rotations"]
+    for t, fams in hip["hall_modules"]:
         for f in fams:
-            if f and (t == "L" or f in rotations):out["rotations"].setdefault(f, rotations.get(f, [0, 0, 0]))
+            if f and f not in hip["rests"] and (t in ("L","X") or f in rotations):out["rotations"].setdefault(f, rotations.get(f, [0, 0, 0]))
+    for f, turned in rotations.items():out["rotations"].setdefault(f, turned)   # and those in HALL_STOCK's bays
     out["rotations"].update(armour["kit_rotations"])
     out["end_bays"] = end_bays(armour, out["units"])
     out["rotations"].update(wiring["kit_rotations"])
@@ -424,7 +434,7 @@ def parts_hall():
     assert all(shelved.values()), ("no way to stand on its shelf", [f for f, stands in shelved.items() if not stands])
     out["rotations"].update({f: stands["rotation"] for f, stands in shelved.items()})
     # The rail a leaning part rests on: how high, and how far back of its middle.
-    out["rails"] = {f: stands["rail"] for f, stands in shelved.items() if stands["rail"]}
+    out["rails"] = {f: stands["rail"] for f, stands in shelved.items() if stands["rail"]} | hip["kit_rails"]
     out["same_stock"] = core_storage.SAME_STOCK
     # The hardware bank on the mouth of the divider between the foot and hip aisles, facing south.
     west, east = (aisles[i] for i in FASTENER_DIVIDER)

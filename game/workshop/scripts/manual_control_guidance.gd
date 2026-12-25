@@ -108,6 +108,20 @@ func _performing_entries() -> Array:
 			if performs.get("machine","") == id and actions.has(action) and machine.action_error(action).is_empty():result.append(equipment.cue_entry(entry))
 	return result
 
+## Whether the parts' cue leads now, and this one waits for the trip to be in hand
+## (manual_placement_guidance.gd fetching_first()).
+func fetching() -> bool:
+	var placement = game.get("manual_placement_guidance")
+	return is_instance_valid(placement) and placement.fetching_first()
+
+## The controls the objective asks for now. Refused where it stands, the machine
+## cues what its refusal asks for instead.
+func asked_entries() -> Array:
+	if objective.is_empty() or not is_instance_valid(machine) or fetching():return []
+	var asked: Array = machine.manual_control_entries(objective)
+	asked.append_array(_performing_entries())
+	return asked if not asked.is_empty() else game.equipment.refusal_controls(machine.manual_refusal(objective))
+
 func clear() -> void:
 	visible_controls.clear()
 	marked = null
@@ -151,8 +165,7 @@ func update() -> void:
 	var found := false
 	var held: Dictionary = game.desktop_input.held_control()
 	var entries: Array = _lit_entries(held) if lit_left > 0.0 else []
-	if is_instance_valid(machine):entries.append_array(machine.manual_control_entries(objective))
-	entries.append_array(_performing_entries())
+	entries.append_array(asked_entries())
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null and not objective.is_empty():entries.append_array(rope.access_control_entries(objective,objective_owner,machine))
 	# Every destination faces away on a stand's work: its TURN dial is the control
@@ -181,7 +194,7 @@ func update() -> void:
 	visible_controls = eligible
 	if found:marked = null
 	# A ghost target (where to bring the load) wins over the control that moves it.
-	var target: Variant = machine.manual_target(objective) if is_instance_valid(machine) else null
+	var target: Variant = machine.manual_target(objective) if is_instance_valid(machine) and not fetching() else null
 	if target is AABB:marked = null;cue_marker.point_at(target)
 	elif marked != null:cue_marker.point_at(marker_bounds(marked,marked_point))
 	for i in outlines.size():

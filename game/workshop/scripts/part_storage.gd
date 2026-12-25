@@ -48,15 +48,6 @@ func setup() -> void:
 	for unit in hall.units:_unit(unit)
 	for section in hall.sections:_aisle(section)
 	for column in hall.columns:_column(column)
-	# The hip cylinders' kit cart (hip overlay, section "hip_kit"); it keeps the
-	# hall's drawer rule. Compact cabinets take small hand parts too, since
-	# pickup follows the part, not the furniture.
-	colours.hip_kit = game.material(Color("5f9bd1"))
-	var rotations: Dictionary = game.leg_content.get("hip_kit_rotations",{})
-	if not rotations.is_empty():
-		hall = hall.duplicate();hall.rotations = hall.rotations.merged(rotations)
-	for column in game.leg_content.get("hip_kit_columns",[]):_column(column)
-	_cart_base(game.leg_content.get("hip_kit_columns",[]))
 	for column in hall.end_bays:_column(column)
 	_hardware_bank(hall.fasteners)
 	# The orientation room's rack stands apart, so it can hide with the room.
@@ -94,7 +85,7 @@ func _unit(unit: Dictionary) -> void:
 	for solid in _around_rests(AABB(center+Vector3(0,0,joint/2)-(size-Vector3(.064,0,.064-joint))/2,size-Vector3(.064,0,.064-joint))):
 		_collision(body,solid.get_center(),solid.size)
 
-## A unit's solid, open over each deck that whole builds lie on (`rests`, side aisles only).
+## A unit's solid, open over each deck that whole builds stand on (`rests`, on an aisle's west side only).
 func _around_rests(whole: AABB) -> Array[AABB]:
 	var solids: Array[AABB] = [whole]
 	for column in hall.columns:
@@ -105,9 +96,11 @@ func _around_rests(whole: AABB) -> Array[AABB]:
 				if x<solid.position.x or x>solid.end.x or column.z0>=solid.end.z or column.z1<=solid.position.z:next.append(solid);continue
 				var deck: float = hall.decks[int(level)]
 				var a := maxf(solid.position.z,column.z0);var b := minf(solid.end.z,column.z1)
+				# Its back: a sheet, and whatever stands back to back with it.
+				var back: float = maxf(solid.position.x,column.x0)+.02
 				for part in [[solid.position,Vector3(solid.end.x,solid.end.y,a)],[Vector3(solid.position.x,solid.position.y,b),solid.end],
 					[Vector3(solid.position.x,solid.position.y,a),Vector3(solid.end.x,deck-.001,b)],[Vector3(solid.position.x,hall.height-.05,a),Vector3(solid.end.x,solid.end.y,b)],
-					[Vector3(solid.position.x,deck,a),Vector3(solid.position.x+.02,hall.height-.05,b)]]:
+					[Vector3(solid.position.x,deck,a),Vector3(back,hall.height-.05,b)]]:
 					var size: Vector3 = part[1]-part[0]
 					if size.x>.001 and size.y>.001 and size.z>.001:next.append(AABB(part[0],size))
 			solids = next
@@ -239,21 +232,6 @@ func _draw_empty() -> void:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.set_meta("section",key[0])
 		add_child(node,true)
-
-## The hip cylinders' cart is one piece: a base under all its shelves.
-func _cart_base(columns: Array) -> void:
-	if columns.is_empty():return
-	var low := Vector3(INF,0,INF)
-	var high := Vector3(-INF,.14,-INF)
-	for column in columns:
-		low = low.min(Vector3(column.x0,0,column.z0))
-		high = high.max(Vector3(column.x1,.14,column.z1))
-	var body := StaticBody3D.new()
-	body.name = "KitCart"
-	body.collision_layer = PhysicsLayers.WORLD
-	add_child(body)
-	game.box(self,(low+high)/2,high-low,steel)
-	_collision(body,(low+high)/2,high-low)
 
 ## An open end bay: a plinth, and the rail on the shelving's end that its part
 ## stands against.

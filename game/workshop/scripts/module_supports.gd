@@ -96,8 +96,7 @@ func controls() -> Array[Dictionary]:
 		if entry.get("cycle_templates",false) and not _legs_docked():continue
 		var current=entry.duplicate();current.point=current.node.global_position
 		if current.get("cycle_templates",false):
-			var next: String=spec.templates.keys()[(spec.templates.keys().find(template)+1)%spec.templates.size()]
-			current.action="template:"+next
+			current.action="template:"+_next_template()
 			current.label=manual_subject({"command":current.action})+": "+command_label(current.action)+" (now: "+template_label(template)+")"
 		result.append(current)
 	for index in range(4):
@@ -130,6 +129,8 @@ static func template_commands(names) -> Array:
 	return result
 static func template_label(identity: String) -> String:
 	return "hip assembly" if identity=="pelvis" else identity.replace("_"," ")
+func _next_template() -> String:return spec.templates.keys()[(spec.templates.keys().find(template)+1)%spec.templates.size()]
+
 func manual_control_actions(objective: Dictionary) -> Array:
 	var command := str(objective.get("command",""))
 	var result: Array = []
@@ -146,7 +147,9 @@ func manual_control_actions(objective: Dictionary) -> Array:
 	elif command.begins_with("lock:") and locks.has(command.get_slice(":",1)) and not locks[command.get_slice(":",1)]:
 		# One waist lock's own row (the yaw lock, the lean cradle): its pin.
 		result.append(command)
-	# The INSERT key gets no cue.
+	elif command.begins_with("template:") and command.get_slice(":",1)!=template:
+		# One button steps through the insert sets: cued until the wanted set is on.
+		result.append("template:"+_next_template())
 	return result
 
 ## Slot state gates: what each control leaves in manual_state().

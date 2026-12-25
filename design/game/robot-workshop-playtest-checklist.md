@@ -7,11 +7,14 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Chest service plugs — 2026-12-25](#chest-service-plugs--2026-12-25): 1 open (both plugs moved to the hip's sides, where a rear rope reaches them; no new text)
+- [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Thigh pipes, hoses and harness — 2026-12-25](#thigh-pipes-hoses-and-harness--2026-12-25): 5 open (five runs fitted and 13 ends joined by hand; nuts wound with the mouse; new text)
 - [Service block and manifolds — 2026-12-25](#service-block-and-manifolds--2026-12-25): 4 open (block, loop and both manifolds bolted on by hand; two more walkway rides; new text)
 - [Knee cylinders — 2026-12-25](#knee-cylinders--2026-12-25): 5 open (both built from 49 pieces on a workbench, then pinned into the leg; new text)
+- [Stray parts go home — 2026-12-25](#stray-parts-go-home--2026-12-25): 4 open (the hip cylinders' parts at aisle 3's mouth, empty stands go down; 1 refusal reworded)
 - [Hardware bank and aisle 3 — 2026-12-25](#hardware-bank-and-aisle-3--2026-12-25): 2 open (shared fasteners in one bank of three drawer sizes; no new text)
 - [Engine cradle and front stays — 2026-12-25](#engine-cradle-and-front-stays--2026-12-25): 6 open (turned over in the build; walkways carry you to the bolts; front stays from under the leg)
 - [Left calf by hand — 2026-12-25](#left-calf-by-hand--2026-12-25): 4 open (side stays, both side shells and hatches fitted by hand; new storage to judge)
@@ -84,7 +87,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Control cues through models — 2026-10-31](#control-cues-through-models--2026-10-31): 2 open
 - [Aim point audit — 2026-10-31](#aim-point-audit--2026-10-31): 6 open
 - [Backpack struts would not extend — 2026-10-31](#backpack-struts-would-not-extend--2026-10-31): 4 open
-- [Backpack hinge pins obstructed — 2026-10-31](#backpack-hinge-pins-obstructed--2026-10-31): 2 open
+- [Backpack hinge pins obstructed — 2026-10-31](#backpack-hinge-pins-obstructed--2026-10-31): 1 open
 - [Pockets not saved — 2026-10-31](#pockets-not-saved--2026-10-31): 1 open
 - [Held-part destination glow — 2026-10-31](#held-part-destination-glow--2026-10-31): 5 open
 - [Recheck sweep passed — 2026-10-31](#recheck-sweep-passed--2026-10-31): 0 open
@@ -104,6 +107,49 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## Chest service plugs — 2026-12-25
+
+Neither plug of "Connect chest services" could be fitted from anywhere, so nobody
+could build past the chest: the hip built from parts (2026-12-21) closed over both.
+Each plug now sits on the outside of the waist band, with its lead up into the
+chest frame. A stopgap until the new chest replaces this one. No text changed.
+
+- [ ] **Load:** "Chest delivery" (`./play.command -- --stage=chest`). **Go to:**
+  STEP 4 of 4, Connect chest services. **Judge:** with a plug in hand, do you find
+  the rope and the plug's place without help?
+
+## Nothing lit on foot STEP 3 — 2026-12-25
+
+The user, playing: "step 3 of 18 outer forefoot rail - set fa-104-a in the toe
+jaws, doesnt even have a yellow glow... this is embarrassing." Fixed for STEP 3
+and for the ankle ring (STEP 2 of the next chapter), which had the same fault and also refused the ankle ring from
+every stand tried. The part glows where it lies; in hand, its place on the Foot
+cradle glows.
+
+- [ ] **Load:** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to:**
+  STEP 3 of 18, Outer forefoot rail. **Judge:** is it obvious what to pick up and
+  where it goes?
+- [ ] **Load:** "Left-foot ankle and pitch drive" (`./play.command --
+  --stage=actuator`). **Go to:** STEP 2 of 28, Ring on the prop.
+  **Judge:** does the ankle ring go on the first time you try?
+
+Player text, old → new:
+- Row "set FA-104-A in the toe jaws" → "set the outer forefoot rail in the toe
+  jaws". The old row was among those the user approved on 2026-12-23; it goes
+  because the user has since asked that parts are named (2026-12-23, "Errors and
+  instructions say what to do, and name it") and tripped over this one.
+- Row "set FA-200 on the prop pads" → "set the ankle ring on the core prop".
+- Goal "Set FA-104-A in the toe carriage jaws." → "Carry the outer forefoot rail
+  (FA-104-A) to the open jaws at the toe end of the Foot cradle."
+- Goal "Set FA-200 level on the prop pads." → "Carry the ankle ring (FA-200) onto
+  the raised core prop, in the middle of the Foot cradle."
+- Refusal "Obstructed" → "Step to one side: the left foot is in the way." (names
+  whatever is in the way; "Step to one side for a clear view." if it has no
+  name). At a place on the Foot cradle the prompt shows it too, not only a click.
+- Coil seat under its own winding: "Step to one side: the outer winding is in the way." →
+  "Tilt the stand", with the TILT wheel lit (2026-12-26).
+- Prompt title at those places: "Workbench stand" → "Foot cradle".
 
 ## Power core coils — 2026-12-25
 
@@ -186,6 +232,41 @@ that meets the rack hits the "waiting rack". Not yet reachable: "Put the … on 
 
 Question: aisle 2's front still says "Foot" although the core's door parts stand there too. Is "FA · PC" under it enough?
 
+## How the workshop looks — player finding, 2026-12-25
+
+The user, playing: "we need the workshop designer to come up with better set of assets to work with. the font, floating signs, small item drawers, still
+look ugly. there are still a random set of PV parts along a wall. crane console is still a joke. the workshop and gantry doesnt look much like the
+approved look, lighting and fidelity wise." To be settled before new parts and rigs are added ([packet V0](handoff/swarm/V0-look.md)).
+
+- [ ] The font.
+- [ ] Floating signs.
+- [ ] Small item drawers.
+- [ ] A random set of PV parts along a wall. Moved in V4p, to judge in play: [Stray parts go home](#stray-parts-go-home--2026-12-25).
+- [ ] The crane console.
+- [ ] Workshop and gantry against the approved look: light and fidelity.
+
+## Steps with nothing lit — player finding, 2026-12-25
+
+- [ ] **User, playing "Left-foot frame" STEP 3 OF 18, "Outer forefoot rail":** "set fa-104-a in the toe jaws, doesnt even have a yellow glow... this is
+  embarrassing. is the reviewer not checking added steps get glows and have clear direction? upgrade the agent blueprint and fire all the reviewers".
+  Cause: the page is a machine step with no control, so neither the shelf nor the jaws lit; STEP 16, "Ring on the prop", has the same fault. The
+  page dates from 2026-12-20. Fixed. Reviewers now have to prove each step's glow or give no verdict.
+
+**Since 2026-12-26 GitHub walks every manual page of every stage** (`CUE_WALKS` in `tools/test_inventory.py`) and fails when the next part, place or
+control isn't lit and reachable. A test's pass, not a player's: the open item above stays until the user has played it. Faults it found, now fixed:
+
+- A walkway lever lit before the parts at the foot of the stair had been fetched.
+- The ankle roll adapter could go nowhere, and the hip manifold's place was hidden from everywhere.
+- With the workbenches full, a coil was sent to a stand in the locked orientation room, or to a bench that refused its strip. Now the build in the way
+  glows, then its place on the rack.
+- Backpack hinge keepers and shoulder drive 1's lower keepers were out of sight from every floor and rope.
+- A machine stopped by the crane lights the crane console.
+
+Text (old → new):
+- "Connection is obstructed" and "View obstructed" → "Go lower to see past the …", "Go higher…", "Try another rope: the … is in the way." or "Step to
+  one side: the … is in the way."
+- "The leg rail hits the crane. Send it back." → "Move the crane clear."
+
 ## The parts trolley — 2026-12-25
 
 Load it at the shelves, push it by a bar at either end (hold E; W and S push, A and D steer, the mouse only looks), and take parts off it at
@@ -204,10 +285,15 @@ All four: **Load** "Left-foot frame" (`./play.command -- --stage=foot`).
 - [ ] **Go to** the same step, fit the rail off the trolley, then press Z. **Judge:** is it clear that the rail went back to the trolley?
 - [ ] **Load** "Left-leg docking" (`./play.command -- --stage=left_leg_dock`). **Go to** STEP 3 OF 21, "Fasten retaining half 1". **Judge:** do bolts go in without a hitch?
 - [ ] **Load** "Backpack delivery" (`./play.command -- --stage=backpack`). **Go to** STEP 4 OF 6, "Attach the backpack struts". **Judge:** can you find and work the struts from the ropes? Skip it if the tall boosters come first.
+- [ ] **Load** "Left-foot frame". **Go to** STEP 1 OF 18, "Outer rear rail", as it loads; push the trolley, then pull it back. **Judge:** do the casters look right as they swing round?
+- [ ] **Go to** the same step, put the rail on the side rack. **Judge:** does it look odd that the empty arms vanish where a part takes their place?
+- [ ] **Load** "Left-foot hinge, drives and wiring" (`./play.command -- --stage=foot_drives`). **Go to** STEP 2 OF 34, "Lever clevis"; skip it, wind the forefoot on, press Z.
+  **Judge:** is it clear why Z refuses?
+- [ ] **Load** "Hip frame" (`./play.command -- --stage=hip_frame`), as it loads. **Judge:** do the gallery corners still flicker?
 
 New text: "Parts trolley" (Place, Push); "Carry the … by hand."; "Put the … on the top deck / lower deck / side rack."; "Take a (long) part off
 the parts trolley first."; "Step back from the parts trolley."; "Pull the parts trolley clear of the … first."; "Move the parts trolley clear.";
-"The parts trolley blocks the foot rig. Move the parts trolley clear."; "Move the parts trolley away from the crane console."
+"The parts trolley blocks the foot rig. Move the parts trolley clear."; "Move the parts trolley away from the crane console."; "Leave the forefoot sleeve bushing on." (Z, before the lever clevis is on).
 
 ## The power core's shelves — 2026-12-25
 
@@ -224,6 +310,28 @@ All four: **Load** "Left-foot frame" (`./play.command -- --stage=foot`). They sh
 
 New text: signs "Power core" and "Core shell"; aisle 2's front "FA · PC" (was "FA"); "waiting rack" in collision messages; "Put the …
 on a workbench." (can't be reached yet). Six core screws are PC-F8016, F12025, H8020, H16030, D12025 and H16.
+
+## Stray parts go home — 2026-12-25
+
+The user, twice: "there are still a random set of PV parts along a wall." ([packet V4p](handoff/swarm/V0-look.md)). The shelf and the barrel
+block by the workbenches are gone. The hip cylinders' parts stand together at aisle 3's mouth, the six barrels upright in a row. One trolley trip
+takes the parts for three cylinders; the barrels go by hand. The thigh display by the west wall is gone. PV-505 and PV-520 moved to bays in aisle 4
+that fit them; the outer calf hatch and the front calf stays moved from aisle 3's end to aisle 5. The waist's four 2.2 m plates
+stuck out through aisle 4's end panel; they lie in longer bays now, with the moving bands over the ring halves. The posts a crane load stood on
+sink into the floor once it has left, its title board too. The STRUCTURAL STOCK sign goes with the last of the six leg racks.
+
+- [ ] **Load** "Hip cylinders, left" (`./play.command -- --stage=hip_cylinders_a`). **Go to** STEP 1 OF 27, "Rod" (shows as soon as the stage loads).
+  **Judge:** do you walk straight to the right shelf?
+- [ ] **Load** the same. **Go to** STEP 3 OF 27, "Rod eye". **Judge:** is the walk from bench to shelf fine, with the trolley or without?
+- [ ] **Load** "Left-leg construction" (`./play.command -- --stage=left_leg_build`). **Go to** STEP 50 OF 63, "Front calf stays". **Judge:** are the two
+  stays easy to find in aisle 5?
+- [ ] **Load** "Robot structure complete" (`./play.command -- --stage=complete`). **Go to** nothing: it shows as soon as the stage loads.
+  **Judge:** does the floor look clear of leftovers?
+
+Text (old → new):
+- Refusal when the stage can't start: "Put the first hip cylinder's bare barrel back on its rack." → "… back on its shelf." (the second to sixth the
+  same). The old wording was approved on 2026-12-23; the rack no longer exists.
+- Gone with their objects: the obstacle names "barrel rack" and "thigh model".
 
 ## Hardware bank and aisle 3 — 2026-12-25
 
@@ -1978,7 +2086,7 @@ clamp bar). Save shape: the hip rig's state lost the jig fields (version 2), so 
 discarded. Not reviewed by eye: nobody has looked at a cartridge hanging over a bench or at the rack.
 
 - [ ] Hang a barrel on a bench: does aiming between the two stands read as the place for it, and does the cartridge look held, 0.8 m over the pads?
-- [ ] Build a cartridge's nine pages on the bench. The parts come from the cart against the east wall (2–5 m away).
+- [ ] Build a cartridge's nine pages on the bench. The parts now come from aisle 3's mouth (19 to 25 m away), one trolley trip for three cylinders.
 - [ ] Carry the finished cartridges to the hip at each dock. From the benches to a lift is about 26 m, against 5.5 m from the jig: about 90 s more walking over the six (56 s sprinting). Accepted for now (coordinator, 2026-12-23); judge it in play.
 - [ ] TURN and TILT on either stand's pod turn the cartridge. Both pods' dials follow it.
 - [x] **Approved (user, 2026-12-23):** index pin page goal "Set the jig to neutral, then drop the index pin into the rail." → "Drop the index pin into the rail."
@@ -3570,6 +3678,9 @@ user accepted round 7 for now; both fixes ride with the knee run
 ([review page](https://claude.ai/artifact/DWt7gpFPeH2kCn3mf9NxpC)). Checked:
 routine suite; every surface gets the kit shader. Not yet seen rendering.
 
+The stand by the west wall is gone (V4p, 2026-12-25): the same thigh is on the docked left leg, so judge it there.
+**Load** "Right-leg construction" (`./play.command -- --stage=right_leg_build`). **Go to** nothing: the docked left leg shows as soon as the stage loads. **Judge:**
+
 - [ ] The thigh renders with paint, wear and grime, in the desktop game and the web build.
 - [ ] It reads like the approved concept (LG-01 sheets, turnaround) under hangar light.
 - [ ] The plates read as removable armour on a real frame (seams, mounting, bolts).
@@ -3577,7 +3688,7 @@ routine suite; every surface gets the kit shader. Not yet seen rendering.
 ## Robot parts kit review — 2026-12-20
 
 The shared parts kit v2 ([look demo](look-demo-plan.md) step 0a) was shown on a
-temporary board on the hangar's west wall until the thigh display replaced it
+temporary board on the hangar's west wall until the thigh display (itself gone since 2026-12-25) replaced it
 (2026-12-20); the board GLB is `models/kit/output/kit-board.glb`. Boards to compare with:
 [style match](../../models/kit/output/board-style-match.jpg),
 [mechanical](../../models/kit/output/board-mechanical.jpg). Checked: routine
@@ -4426,13 +4537,13 @@ The hip slice is built; see [crane hook ride: hip slice](#crane-hook-ride-hip-sl
   passes. A new check in the diagnostic `backpack_delivery_test` aims at each pin
   through the real targeting path from the outer rear rope's hanging position.
   **Not run** (diagnostics need an explicit request).
-- [ ] **Open, access design:** keepers sit on the inboard pin ends. The probe found
-  them visible crouched at the front edge of the open backpack's top (about
-  1.8 m), but from no hanging rope pose, so no rope glows for them. Backpack hinge
-  access remains the [open challenge](gantry-v2/overhead-access.md#decisions-and-open-items-user-2026-10-27).
+- [x] **Keepers (F10, 2026-12-26):** nothing could fit them: the aim point was the
+  keeper's middle, behind the bracket from every floor and rope. They now aim at
+  their lower rear rim, so the rope that serves a pin also lights and serves its
+  keeper. Shoulder drive 1's lower keeper, left and right, had the same fault and
+  the same cure. `keeper_rope_input_test` fits all of them by keys and mouse.
 - [ ] In game: hang beside the open backpack from an outer rear rope, near hinge
-  height, and fit each hinge pin; then fit its keeper. Note where the keeper
-  could be reached from.
+  height, and fit each hinge pin, then its keeper.
 
 ## Pockets not saved — 2026-10-31
 

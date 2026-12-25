@@ -2,6 +2,11 @@ extends RefCounted
 ## Aim scoring, sightlines, discovery, access, prompts and placement previews.
 var game: Node
 const Names = preload("res://scripts/player_names.gd")
+## How far up or down a rope a clear view is looked for, and in what steps (metres).
+const ROPE_LOOK_STEP := .2
+const ROPE_LOOKS := 10
+## Angles of a stand's TILT tried for a view (tilt_would_expose()).
+const TILT_LOOKS := 12
 var pickup_surfaces = preload("res://scripts/pickup_surfaces.gd").new()
 var pickup_bodies: Dictionary = {}
 ## The interact key the visible prompt offers ("E", "Hold E" or ""). E explains a
@@ -399,7 +404,8 @@ func present_target(access_error: String) -> void:
 	var presentation_point: Vector3 = game.target.get("discovery_hit",game.target.point)
 	# A prompt should not disclose a connection through unrelated scenery. Keep
 	# the target itself so attempting the action can still explain an obstruction.
-	if game.camera.is_position_behind(presentation_point) or not can_see(presentation_point,receivers,true if game.target.has("discovery_hit") else target_allows_body_hit(),target_sight_depth()):
+	# A machine's place already glows for the part in hand, so it says what hides it.
+	if game.camera.is_position_behind(presentation_point) or (not _machine_place() and not can_see(presentation_point,receivers,true if game.target.has("discovery_hit") else target_allows_body_hit(),target_sight_depth())):
 		game.hud.present_target("")
 		_present_outline()
 		return
@@ -453,7 +459,7 @@ func present_target(access_error: String) -> void:
 				usable = true
 			else:detail = "Set down the carried component first"
 		"prep":
-			caption = "Workbench stand"
+			caption = Names.obstacle(game.model,game.stations[game.target.station]) if _machine_place() else "Workbench stand"
 			usable = true
 		"mount":
 			caption = game.model.slot_definition(game.target.owner,game.target.mount).get("label",game.target.mount)
@@ -503,6 +509,36 @@ func target_allows_body_hit() -> bool:
 	if game.target.get("type","") == "mount":return game.components.service_access(game.target.get("owner",game.default_parent_id()),game.target.mount)
 	return game.target.get("type","") in ["assembly","loose"]
 
+## Aimed at a place on a machine that takes only the part in hand (the foot
+## cradle's prop and toe carriage), not an ordinary workbench stand.
+func _machine_place() -> bool:
+	return game.target.get("type","") == "prep" and game.stations[game.target.get("station","prep")].has_meta("accepts_builds")
+
+## What stands between the player's eye and `point`, and what to do about it.
+func sight_refusal(point: Vector3, allowed: Array = [], allow_body_hit: bool = false, depth: float = 0.065) -> String:
+	var eye: Vector3 = game.camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(eye,point,game.WORLD_MASK)
+	var excluded: Array[RID] = [game.player.get_rid()]
+	for body in game.bodies.values():
+		if body.held:excluded.append(body.get_rid())
+	if is_instance_valid(game.components.held_body):excluded.append(game.components.held_body.get_rid())
+	if allow_body_hit:
+		for receiver in allowed:
+			if is_instance_valid(receiver) and receiver is CollisionObject3D:excluded.append(receiver.get_rid())
+	query.exclude = excluded
+	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
+	var blocker: String = "" if hit.is_empty() else Names.inline(Names.seen(game.model,hit))
+	var registry = game.get("equipment")
+	var rope = registry.get_equipment("rope_access") if registry != null and registry.has_method("get_equipment") else null
+	if rope == null or not rope.attached():return "Step to one side for a clear view." if blocker.is_empty() else "Step to one side: the %s is in the way." % blocker
+	# On a gantry rope the player only goes up and down: the nearer way that shows it.
+	for step in range(1,ROPE_LOOKS+1):
+		for way in [-1,1]:
+			var from: Vector3 = eye+Vector3.UP*way*step*ROPE_LOOK_STEP
+			if from.distance_to(point) > game.REACH or not can_see(point,allowed,allow_body_hit,depth,from):continue
+			return ("Go lower" if way < 0 else "Go higher")+(" for a clear view." if blocker.is_empty() else " to see past the %s." % blocker)
+	return "Try another rope for a clear view." if blocker.is_empty() else "Try another rope: the %s is in the way." % blocker
+
 func access(allowed: Array = [], check_approach: bool = true) -> String:
 	if game.target.is_empty(): return "Aim near a part, bin, or mounting point."
 	if game.target.get("discovery_only",false):return snap_guidance_message()
@@ -513,7 +549,7 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 		var gate_error: String = EquipmentRegistry.gate_error(game,game.target.get("owner",""),game.target.get("mount",""))
 		if not gate_error.is_empty():return gate_error
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH: return "Out of reach"
-	if not can_see(game.target.point,allowed,target_allows_body_hit()): return "Obstructed"
+	if not can_see(game.target.point,allowed,target_allows_body_hit()): return sight_refusal(game.target.point,allowed,target_allows_body_hit())
 	if game.target.type == "equipment":return EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action,game.target.get("performs",{}))
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]
@@ -581,7 +617,8 @@ func snap_guidance_message() -> String:
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return "Move closer to attach"
 	if game.target.get("discovery_obstructed",false) or not can_see(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth()):
 		if game.target.get("type","") == "component" and turn_would_expose(game.target.point,game.target.owner):return turn_request(game.target.owner)
-		return "Connection is obstructed"
+		if game.target.get("type","") == "component" and tilt_would_expose(game.target.point,game.target.owner,target_sight_depth()):return "Tilt the stand"
+		return sight_refusal(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth())
 	return "Aim at the highlighted connection to attach"
 
 ## A connection hidden behind its own work on a workbench stand, on the far side
@@ -609,6 +646,39 @@ func turn_would_expose(point: Vector3, owner: String) -> bool:
 	outward.y = 0
 	toward.y = 0
 	return outward.length() > .01 and outward.dot(toward) < 0
+
+## A connection on the near side that its stand's own work still covers (a strap's seat under
+## the coil's winding), from every place along the bench: whether TILT brings it into sight.
+## The eye goes round the work instead, seeing only the work.
+func tilt_would_expose(point: Vector3, owner: String, depth: float) -> bool:
+	var station := work_station(owner)
+	var registry = game.get("equipment")
+	var stands = registry.get_equipment("work_stands") if registry != null and registry.has_method("get_equipment") else null
+	if station.is_empty() or stands == null or stands.tilt_control(station).is_empty():return false
+	var body: Node3D = game.bodies.get(game.model.top_level(owner))
+	var eye: Vector3 = game.camera.global_position
+	if body == null or not _covers(body,eye,point,depth):return false
+	var pivot: Vector3 = body.get_parent().global_position
+	var along: Vector3 = (body.get_parent().get_parent().global_basis*Vector3.RIGHT).normalized()
+	# From well along the bench the work's end may stand before it too: then from square on.
+	for from in [eye,eye+along*(point-eye).dot(along)]:
+		for step in range(1,TILT_LOOKS):
+			if not _covers(body,pivot+(from-pivot).rotated(along,TAU*step/TILT_LOOKS),point,depth):
+				stands.tilt_asked = station
+				return true
+	return false
+
+## Whether `body` alone hides `point` from `eye`.
+func _covers(body: Node3D, eye: Vector3, point: Vector3, depth: float) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(eye,point,body.collision_layer)
+	var others: Array[RID] = []
+	for attempt in 16:
+		query.exclude = others
+		var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty():return false
+		if hit.collider == body:return hit.position.distance_to(point) > depth
+		others.append(hit.rid)
+	return true
 
 ## Whether `build` hangs on a workbench it can roll on but not turn on.
 func rolls_only(build: String) -> bool:

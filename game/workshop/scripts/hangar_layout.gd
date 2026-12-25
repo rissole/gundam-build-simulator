@@ -16,6 +16,9 @@ var rack_hardware: Array[RID] = []
 var crane_bridge: Node3D
 var blockout: Node3D
 var cradle: Node3D
+## Crane task -> its rack's title board; empty_stands.gd takes it down with the rack.
+var rack_signs: Dictionary = {}
+var stands: Node
 
 func setup(workshop: Node3D) -> void:
 	game = workshop
@@ -27,6 +30,7 @@ func setup(workshop: Node3D) -> void:
 	if game.has_equipment("service_crane"):
 		crane_bridge = blockout.groups.crane_bridge
 		_source_racks()
+		stands = preload("res://scripts/empty_stands.gd").new();add_child(stands);stands.setup(game,self)
 
 func box(parent: Node3D, id: String, at: Vector3, size: Vector3, mat: Material, solid: bool = true, moving: bool = false) -> MeshInstance3D:
 	solid = solid or moving
@@ -100,4 +104,4 @@ func _source_racks() -> void:
 		for tie in spec.get("rack_ties",[]):
 			box(self,"CraneRack_"+task+"_tie",AssemblyRuntime.vec(tie.center),AssemblyRuntime.vec(tie.size),steel)
 			rack_hardware.append(get_child(get_child_count()-1).get_rid())
-		if spec.get("sign",true):sign_at(spec.title.to_upper(),Vector3(frame.origin.x,2.55,frame.origin.z-.55),2.8)
+		if spec.get("sign",true):rack_signs[task] = sign_at(spec.title.to_upper(),Vector3(frame.origin.x,2.55,frame.origin.z-.55),2.8).get_parent()

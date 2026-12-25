@@ -782,12 +782,25 @@
      "type": "box",
      "position": [
       0.1845,
-      0.1575,
+      0.15,
       0.22
      ],
      "size": [
       0.269,
-      0.275,
+      0.26,
+      0.24
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.183,
+      0.2875,
+      0.22
+     ],
+     "size": [
+      0.266,
+      0.015,
       0.24
      ]
     },
@@ -6088,7 +6101,7 @@
     },
     {
      "title": "Outer forefoot rail",
-     "goal": "Set FA-104-A in the toe carriage jaws.",
+     "goal": "Carry the outer forefoot rail (FA-104-A) to the open jaws at the toe end of the Foot cradle.",
      "slots": [],
      "objectives": [
       {
@@ -6898,7 +6911,7 @@
     },
     {
      "title": "Ring on the prop",
-     "goal": "Set FA-200 level on the prop pads.",
+     "goal": "Carry the ankle ring (FA-200) onto the raised core prop, in the middle of the Foot cradle.",
      "slots": [],
      "objectives": [
       {

@@ -153,8 +153,7 @@ pins (the LOD1 pin once in the pelvis). The visual-only
 handed armour (LG-210/215/220/225/265/266/270/271-L, LG-320/325-L,
 LG-410/415-L) mirrors with no right-hand part number anywhere yet; the leg model
 notes reserve LG-265/266/270/271-R, and LG-200's traced wrap is asymmetric, so a
-mirrored LG-200 is really a right-hand variant. The hangar
-look-review stand shows the r13 thigh.
+mirrored LG-200 is really a right-hand variant.
 
 The shin's, knee fork's and upper-leg beam's blockouts (`author_leg_prototype.py`
 `shin_solids`, `fork_solids`, `spar_solids`) follow the models: they are the collision, ghost and manual drawing. The calf stays' instances map

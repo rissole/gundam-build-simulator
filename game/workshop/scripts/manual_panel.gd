@@ -270,13 +270,19 @@ func _step_signature(step: Dictionary) -> String:
 			count = str(state.counts[i])
 		parts.append("1" if ticked else "0")
 		parts.append(count)
-		parts.append(str(state.get("current",-1)))
+		parts.append(str(_leading(state)))
 	var note = definition.get("note",null)
 	if note is Dictionary:
 		parts.append(str(note.get("at",-1)))
 		parts.append(str(note.get("text","")))
 	parts.append(str(diagram_entries(owner,page_index)))
 	return "|".join(parts)
+
+## The row marked as the one to do now: the one the workshop's light is on.
+func _leading(state: Dictionary) -> int:
+	var placement = game.get("manual_placement_guidance")
+	var current := int(state.get("current",-1))
+	return placement.leading_objective(current) if is_instance_valid(placement) else current
 
 ## Redraws the panel only when the tracked step's content or progress changed.
 func refresh_step_panel() -> void:
@@ -324,7 +330,7 @@ func _fill_step_panel(step: Dictionary) -> void:
 	var owner := str(step.owner)
 	var page_index := int(step.page)
 	var state: Dictionary = game.manual_progress.evaluation(owner,page_index)
-	var current := int(state.get("current",-1))
+	var current := _leading(state)
 	if has_objectives:
 		objective_rows.visible = true
 		body_scroll.visible = false
@@ -356,6 +362,7 @@ func _fill_step_panel(step: Dictionary) -> void:
 			row.add_child(text_label)
 			row.set_meta("objective_text",text)
 			row.set_meta("objective_count",count)
+			row.set_meta("objective_kind",kind)
 			if not count.is_empty():
 				var count_label = hud.label(count,13,hud.tone if kind == "current" else hud.muted)
 				count_label.name = "count"

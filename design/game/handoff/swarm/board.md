@@ -3,6 +3,23 @@
 Written only by the coordinator, in the main checkout. Opened 2026-12-24.
 Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<packet>`, branch `swarm/<packet>`.
 
+## Current shift
+
+Coordinator replaces this block as work changes. Follow [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery) after every restart or compaction.
+
+- **Window:** 25 Dec 22:47 to 26 Dec 08:47 AEDT (user: 10 hours). Last limit reset 22:20; the next reset time isn't confirmed. **From 08:02: only reviews, merges and handoffs.** The user also wants the same discipline before any known reset.
+- **Goal, keep through every compaction:** follow `design/game/christmas-swarm-plan.md` and this file, `design/game/handoff/swarm/board.md`. Finish before opening. Run `python3 models/tools/claude_run_stats.py` at each dispatch and report. Handoffs at 160k, stop near 200k.
+- **Priority 1, F10: on main and pushed** (`b968167f`, 01:20, merge-11; review "merge" after two fixes, all runs green). A seventh lead does the full hip cylinder benches, the crane's name in the core, backpack and arm rigs' refusals, and the save-and-load look, as new commits on `swarm/F10`; the review table, docs and `ci_seconds` come after. **L6b:** a lead merges main in and runs its cue walks since 01:22 (four conflicts), then a review of what changed since its last one, then the next batch, `swarm/merge-12` in the V1 worktree. Leads fill up in about 20 turns: give one or two cases each and say to grep.
+- **Priority 2, workshop look.** The user, 2026-12-25: "for the blue, think more like a blue steel factory/warehouse, the screenshot provided is much too flat. definitely not the mid blue." **V4a** first version (`8e91733b`) went to the user 23:45, no answer yet; **look finished** at `af39de32` (pushed), judged good by the coordinator, final pictures sent to the user 00:45 (`scratchpad/V4a/final/`), no answer yet. Triangles 1.06M to 1.30M, draw calls slightly down. A fourth lead (00:45) merges main, clears the clashes of the now solid wall steel (`crane_ride_clearance_test`, `rear_up_ride_test`, wreck `Panel B`), pictures the brighter green glow, and gets a green run. Then a reviewer. **Main only after the user has seen it and not objected; ask once at the merge.** **V4p** done (`dcbcb92b`), in merge-10. **Then V4b.**
+- **Crane teleporter, decided by the user, 2026-12-25:** "do a combo of A and C. a pad you stand on, with a waist-high rail and large operation button". Painted (`crane-teleporter-final.jpg`). Brief, placement and list of game changes: `C1-teleporter.md`, `C1-notes.md` in `design/game/workshop-look/model-briefs/` on `swarm/V3` (local). One 1.2 m pad at (7.4, 23.6). **Model built and committed** (`0586167b`, 15,754 triangles, every check passes, two rounds; picture sent to the user 00:45). Next: a game packet from the notes, after F10 and V4a; tune the glow there to amber, it reads yellow in Blender. Open with the user from the playtest: is one teleporter enough from the far end of the parts hall? **Astra and Blender:** Blender crashes inside Codex's sandbox and auto mode refuses Codex without it. So Astra writes the scripts in the sandbox, the coordinator reads them, runs Blender and the check, and resumes the thread with the output and sheet (`codex exec resume ID -c sandbox_mode='"workspace-write"'`). Works well. The user has been asked whether Codex may run without the sandbox; no answer yet.
+- **Chest files:** CH5 finished at `55a0932d` (handoff `CH5-handoff.md` in its worktree, tip `88711959` local). GitHub run 51782410329 green. Reviewed at `88711959`: "merge after fixes" (two finished units over 60 kg moved by hand, the trolley's missing behaviour not said, `base.csv` contradicts itself). Closed at `d17a0ea3` (whole check passes, GitHub 51789256424 green); rechecked: "merge after fixes", the front ties (158 kg each) still go on by hand and the new `units` check misses units fitted on a plain build page. Both closed at `e7104c2a` (run 51796022221; the neck foot and the top's nose were too heavy by hand too). Rechecked: one must-fix, the 2.1 t neck tips off its foot when the crane lets go. **Since 01:03 one lead does that fix and then puts A3 on top** (steps 1 to 5 of the handoff, one full check for both; A3 is no longer paused). Then one fresh reviewer for the combined chest, then a merge batch. **New from CH5, not started:** `homes.csv` can't be regenerated, the plan is one rack slot short for the chest armour (Workshop lead); the hatch opener is far too weak at its true 368 kg and needs springs or two drives with a brake (Build Sequence, with a builder; `hatch.md`); `sockets.trial` has the player lift over 2 t by a handle (A3 half fixes it). Known: the parked ring half was moved 22 mm out, full chest check not rerun; `thumb` half done.
+- **Astra:** S1 and S2 done (43 storage models, `07b5bd05` on `swarm/V3`, local, unreviewed; shapes match the paintings, edge wear must come from the paint finish). Hall painting done: `.claude/worktrees/V3/design/game/workshop-look/paintings/hall-front-steel.jpg`, V4a's target; `crane-teleporter-final.jpg` beside it is the teleporter, both sent to the user 23:10. **Auto mode refuses runs with the sandbox and approvals off: use `--sandbox workspace-write`; if a Blender run fails that way, ask the user.** Next: chest 9, 10, 16 once M3's tool files are checked. 11 and 18 free after CH5's review; 6 and 5b wait for the combined CH5 and A3 check.
+- **Paused earlier** (cut off 20:57 to 21:06 by the limit, work kept): A4 mast (dirty: `mast.py`, `mast_place.py`, two paintings), the rest of A3 (ring, elbow, thumb, palm), M3 judging and merge batch (dirty blends, never push), M7 (never push), C3 (`workshop_smoke_test` failed in run 51765534081), V3's C2 and G1 briefs. Not started and staying so: V4g, W5, T3, F7, L5 and later.
+- **merge-10 is on main and pushed** (`07fb415c`, 00:08): V1, F10b (chest plugs, seen in pictures), V4p, part pictures, picture tool. Review: "merge". Main's own run: 51790003896. Follow-ups, small: a trolley parked on an empty rack's spot makes the crane hang the shin over it without refusing (`empty_stands.gd:75`); `look_shots.gd:180` counts skipped places as done, so a run with gaps is green.
+- **With the user, no answer needed to go on:** V4a's first version, the hall and teleporter paintings. For the playtest checklist after merge-10: the hip cylinder parts are now 19 to 25 m from the workbenches (were 2 to 5). V4p follow-ups: the crane should refuse, naming the part, when a loose part blocks a rack's posts; the hip bearing's title board stays up at `complete`.
+
+## Packets
+
 | Packet | Owner | State | Commit | Blocked on |
 | --- | --- | --- | --- | --- |
 | L1 leg rig names the missing part | Integration | **on main** (batch 1) | `9a8e15c3` | |
@@ -25,9 +42,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | on main (batch 6). Left: 0.25 m in `shoulder-and-upper-arm.md` 338, 694-695 and `workshop-reorganise-plan.md` 95 | `33871ddd` | |
 | [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 3 reviewed: machines and storage accept with fixes, slice 1 (the core's place) back for a small redo, now W3. Hall growth can come in stages; the rest of the fixes wait for the chest's and backpack's final lists | `ea2fc650` | |
 | W3 the core's place in the game | Workshop | on main: 23 columns, screw drawers, all 770 pieces in stock, waiting rack (23 places, `waiting_rack.gd`). Switch for builds: `CORE_STOCK` in `core_storage.py`. Reviewed "merge"; stage check green (run 51724408017). Next packet: clamps, yoke, bridge, crane trip, order gates, putting a piece on the rack | `7e74b2c4` | |
-| TR1 a parts trolley | Workshop, Integration | on main; Astra's model done on `swarm/M6` (`0eb1322c`), goes into the game after F8 merges | `swarm/B1` | |
+| TR1 a parts trolley | Workshop, Integration | on main, with Astra's model (F9) | `swarm/B1` | |
 | F8 undo to the trolley, room for it, struts by input, faster loading and bolts, tests split | Integration | on main; stage check green (run 51747711888). The arm rig's own tests are diagnostics and weren't run after its rails were shortened | `75b32d80` | |
-| F9 Astra's trolley in the game, "Invalid child assembly", last slow tests | Integration | running | `swarm/F9` | |
+| F9 Astra's trolley in the game, "Invalid child assembly", last slow tests | Integration | on main; stage check green (run 51754887488). Next slowest tests: `rear_up_ride_test` 89 s, `foot_rig_refusals_test` 80 s | `467a2229` | |
 | LK1 glass, screen glass, leather, motor green | Look | on main; list in `design/visual-design/chest-finishes.md` | `1dadcf18` | |
 | [W2](W2.md) aisle 3 deep, with a shared hardware bank | Workshop | slice 1 on main, stage check green (run 51703476785). `robot_workshop_test`, `pitch_build_test` and `pockets_workshop_test` were edited but not run | `6596f883` | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
@@ -37,14 +54,25 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | M2 the core's nine models | Astra, Modelling accepted | on main, all nine; [for the game](../../../torso/core/for-the-game.md) | `d0551aca` (squashed) | |
 | C-I1 the core's parts in the game | Integration | on main: 770 pieces with models, seats and order; not loaded in play yet. Stage check green (run 51713763820).  PC-228's countersinks, PC-252's flats, lighter PC-235 and PC-218 repaired (`swarm/M4`, `34f7eeba`) | `e2036fa9` | |
 | C-I2 the coils, leads and earth cap, wound by hand | Integration | on main; new stage "Power core coils", 41 steps; stage check green (run 51752533692). Last commit (the stand under the reel) not reviewed | `6ba9ec4a` | |
-| C-I3 the core's rig: clamps, yoke, bridge, crane pickup, order gates | Integration | running | `swarm/C3` | |
-| M3 the chest's models | Modelling writes briefs, Astra models | runs 1 to 4 made (60 part kinds); run 4 waits for the corrected check. Next 5, 7, 9, 10, then 6, 11, 16 and 18 (core frame). Never push `swarm/M3` | `swarm/M3` | |
+| C-I3 the core's rig: clamps, yoke, bridge, crane pickup, order gates | Integration | paused: handoff on the branch; `workshop_smoke_test` fails at `fe4e76e4` | `swarm/C3` | |
+| M3 the chest's models | Modelling writes briefs, Astra models | runs 1 to 5 and 7 (cockpit) made; run 7 being judged, 1 to 5 rebuilt with the newer tool, then the merge batch (goes before M7). Astra next: 9, 10, 16; 11 and 18 after CH5; 6 and 823, 839, 849 after A3's shoulder. Never push `swarm/M3` | `swarm/M3` | |
 | BP5 the boosters from single pieces | Build Sequence | on main (squashed; never push `swarm/BP1`, its history has home paths): 4,243 pieces, 665 part numbers, 348 pages, 32 model groups in `design/torso/backpack/model-briefs/`. Every check passes. Next: briefs for groups 01, 02 and 11, then a look check | `28969ab8` | |
 | CH3 one number, one shape | Build Sequence | on main: 3,850 pieces, 916 part numbers, 486 pages; `whole.py fit` passes | `1b984263` | |
 | CH4 the core frame ("Core frame A"), arm motors, checks, numbers | Build Sequence | on main (squashed; never push `swarm/CH1`, its history has home paths; start new chest work from main): 21 sub-assemblies, 4,056 pieces, 973 part numbers, 509 pages. Core frame 210 pieces, 23 pages. Four must-fix findings fixed, fixes not re-reviewed. Open: crane with 259 kg more, hand room at the long clamp nut and sill wedge, `design/game/workshop-upper-body/plan.py` has old numbers and no core frame | `357b7102` | |
-| A1 left arm's direction: how it's built, ranges for the robot fitting its own head | Build Sequence | running | `swarm/A1` | |
-| A2 left arm's concept sheets | Look, Astra draws | running; user's yes needed before any part breakdown | `swarm/A2` | A1's numbers |
-| W4 homes for the final chest, booster and leg engine lists; hall growth in slices | Workshop | running | `swarm/W4` | |
+| A1 left arm's [direction](../../../arms/direction.md): how it's built, ranges for the robot fitting its own head | Build Sequence | on main. **User, 2026-12-25: "Arm C+B, 1A, 2A / mast is great design!"** Last fixes not rechecked | `2a868fbf` | |
+| A2 left arm's [sheets](../../../visual-design/arm-sheets.md) | Look, Astra draws | on main; look C+B chosen. Before detailing: does the forearm clear the pauldron past 130° of bend; elbow rams at 0.26 fit the guard; fist 0.3 m wider | `0ef58167` | |
+| A3 the arm from single pieces: turning shoulder and chest socket first, then motors, bone, roll ring, elbow, forearm, wrist, hand, pauldron, armour | Build Sequence, with builders | chest part being reconciled with CH5; the arm itself paused | `swarm/A3` | |
+| A4 the mast: the arm's rig, capstan bar, glove, chain, oil buttons | Build Sequence (rig design) | paused; in the game after the workshop kit | `swarm/A4` | |
+| W4 homes for the final chest, booster and leg engine lists; hall growth in slices | Workshop | plan on main (fixes after review not re-reviewed). **Before slice 4:** shorten the walks that grew (chest armour to its clamps 92 m there and back, trestles 95, engine cart 125, booster tops 102) | `c888b9c1` | |
+| **V0–V4 the workshop looks like the approved pictures** ([packet](V0-look.md)): pictures of the running game, look reviews, one kit of assets | Workshop, Look, Integration | running, first priority; new shelves, rigs and equipment wait for it. All reviews in, also from real pictures. Astra has painted the hall (two views) and an aisle; drawers, three crane controls, gantry and lettering follow, then one page to the user | `swarm/V1`, `swarm/V3` | |
+| V4a light and paint: **blue hall, not white (user, 2026-12-25)**, clear light, true paint colours, no haze; no new models | Integration | next after V4p; before and after go on the user's page (they liked the darker light on 2026-10-25). Render scale on Retina needs a frame-rate test in a window: ask the user | `swarm/V4a` | V1's pictures |
+| V4p the hip cylinder's parts leave the Foot Bay wall for the hip aisles; the look-review thigh, other strays and empty posts go. **V4g after it:** the grey stand-in parts get kit paint | Workshop | running | `swarm/V4p` | |
+| V4b lettering: typefaces, screens, signs on frames instead of floating | Integration | waits for V4a; **lettering approved by the user, 2026-12-25** | `swarm/V4b` | |
+| S1, S2 storage models: shelving, cabinets, drawer fronts, holders (39 models) | Workshop writes briefs, Astra models | queued behind the paintings; briefs in `design/game/workshop-look/model-briefs/` on the branch | `swarm/V3` | |
+| **F10a** foot STEP 3 and the ankle ring light up and can be done; refusals say what to do | Integration | on main; tests and stage check green (runs 51762717852, 51762717197) | `1bec8740` | |
+| **F10 every step shows where to go:** a check on every page of whether something is lit and whether it can be done, run on GitHub for every branch; then L6b's pages | Integration | running. **Found: "Connect chest services" (stage Chest delivery) can't be done from anywhere on main**, so nobody gets past the chest; its fix comes first, in a commit of its own | `swarm/F10` | |
+| W5 shelves for the leg engines ([brief](W5.md)) | Integration | ready; goes with L5, so the bays aren't built empty | | L5's models |
+| CH5 the core frame at the depth of "Booster frame B" (CH-323, 343, 327), new numbers for the socket-head screws, 102 hand-carried numbers over 60 kg, cable count, old depths, two fixes for chest run 11 (CH-906-B, CH-659) | Build Sequence | core frame depth and the two fixes done (`d27f8139`, not reviewed); the rest being finished with A3 by one lead | `swarm/CH5` | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
 | T2 the rear-up trip tests in half the time | Integration | on main (80 s and 61 s on GitHub) | `9e9f8582` | |
@@ -52,18 +80,19 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F7 working out the aim costs about 14 to 16 ms a frame on the walkway deck beside the leg (busy Mac), nearly a whole 60 FPS frame | Integration | not started; measure on a quiet Mac first | | F6b |
 | [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | all three slices on main: four brackets, two cylinders of 49 pieces, pinned in; left leg 59 steps; `manual_order_test` walks the whole manual. Stage check green (run 51730386992) | `abcacb5d` | |
 | L5a the leg's engines from single pieces | Build Sequence | design on main: 203 pieces, 75 part numbers, 25 pages (`design/legs/engine/`). Next: three Astra runs once the modelling tool reads that folder (M7), then L5 in the game. In play, watch page 15's view of the throat (fallback: a button once it's in the leg), the torque wrench on neighbouring pages, and triangles (118,000 an engine; drop what is shut in) | `6a3205ce` | |
-| M7 boosters' first look check, then the leg engine's briefs | Modelling | briefs 01, 02, 11a, 11b ready; Astra on 01. **User's look needed after 01.** Leg engine: `engine_fire` and `engine_head` need brief tests and sheets, `engine_shell` a cut from the accepted mesh (`M7-handoff.md` on the branch). Also BP-237's 0.4 mm gap in `thrust.py`, and a triangle budget: 2.3 million a backpack at full limits | `swarm/M7` (never push) | |
+| L6s the leg's services from single pieces | Build Sequence | design on main: 334 pieces, 120 part numbers, 38 pages a leg (`design/legs/services/`); fixes after review not re-reviewed. Three Astra runs after the engine's. In the game: a packet after L6b (manifolds go up bolted to cradle and beam, one ride fewer). Models must change: LG-363's blank port plug needs a bored stub; LG-500's hose port ring floats 1 mm off its body (elbow LG-757 joins it) | `e24dfe90` | models |
+| M7 boosters' models, then the leg engine's briefs | Modelling | run 01 made. **User, 2026-12-25: "Booster frame B"**, the heavier one: being drawn; then BP-202, 208 and 209 again and the same depth for 02, 08, 09, 11 to 15 and 18. Shared screws in `models/hardware` (`1fe6c0f7`), with a light mesh for a screw driven home. Not reviewed yet. Leg engine's three runs not started (`M7-handoff.md` on the branch). Triangle budget about 1.25 million a backpack once closed, more with B | `swarm/M7` (never push) | |
 | L6a service block, U-loop, manifolds | Integration | on main; left leg 63 steps; stage check green (run 51741656613). Each arrives as one lump: single-piece proposal for Build Sequence in `L6-handoff.md` | `c4cd6d35` | |
-| L6b thigh pipes, hoses, harness | Integration | running | `swarm/L6b` | |
+| L6b thigh pipes, hoses, harness | Integration | done, reviewed (its fixes not rechecked); held until F10's check covers its pages, then stage check and merge | `9ef462a8` | F10 |
 | L5, L6c–L9 | Integration | waiting | | engine models, L6b, then the plan's order |
 
 ## Slots on this Mac
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (1) | M2 (Astra) |
-| Godot (2; the user playing counts as one) | L3, F6b (one each) |
-| Astra (1) | M2 |
+| Blender (1) | M3, M7 (one heavy job each at a time) |
+| Godot (one per packet; the user may be playing) | long runs go to GitHub |
+| Astra (1) | V3's paintings, then storage S1 and S2, then chest 9, 10, 16, 11, 18 |
 
 ## Rulings
 
@@ -135,22 +164,10 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   back to back. The rig packet must still settle: Down turns the clamps over *and* squeezes, which breaks "a control never sets off a
   second mechanism" (clamps B avoids it); the lock ring pushes, then turns; and the push must not bring back the dropped tow grip.
 
-## Next for the coordinator
+## Carry forward
 
-1. Batch 1 is on main (tests and stage sequence green). Batch 2: F4, M1, then L2 and F2 as they are accepted. Keep the local
-   branches `swarm/L1`, `swarm/F1` and `swarm/F3` until L2, F2, P2 and F5 are done: they read them.
-2. F2: if a sheet needs redoing, launch the image run (sandbox on), then a fresh Look lead judges it.
-3. P1: run its images (sandbox on), have a fresh Look lead judge them, then publish the core's direction page.
-4. Before the chest build: S1, and a Workshop packet applies F1's list "What the workshop and gantry must
-   allow" (chest 5.98 m wide, opening 6.30) and the pauldron stand move from F3; `final-assembly-plan.md` is still old.
-5. L2 done: write L1b from `L1-handoff.md` and L2's measurements of A21–A23.
-
-## For the user
-
-**With the user:** to play (checklist): knee brackets, fastener bank, engine cradle, deep aisles. Every torso design page is answered.
-**Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
-than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
-recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
+- Before chest equipment integration verify the F1 workshop and gantry clearances (5.98 m chest, 6.30 m opening) and F3 pauldron stand move against current plans.
+- Keep the hip clamp hand wheel, turnover before calf and upper waist band choice in the next digest if still unreported. Verify arm travel for fitting the head against A1.
 
 ## Home paths in public files
 Clean every new `.blend` with `models/tools/blend_clean.py` before its first commit, and scan pictures too: renders carry the source

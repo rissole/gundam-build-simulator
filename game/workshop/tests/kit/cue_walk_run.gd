@@ -1,0 +1,21 @@
+extends "res://tests/kit/stage_section.gd"
+## A routine case a stage (CUE_WALKS in tools/test_inventory.py): `--walk=stage[:from:to]`
+## walks the stage's manual pages from its staged save (manual_walk.gd). Prints a line an
+## objective (CUE); every fault fails the case.
+const Walk=preload("res://tests/kit/manual_walk.gd")
+func run() -> void:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--walk="):await walk(argument.trim_prefix("--walk=").split(":"))
+	var failed: int=checks.filter(func(check):return not check.passed).size()
+	print("CUE_WALK ","PASS " if failed==0 and checks.size()>1 else "FAIL ",checks.size()," checks, ",failed," failed")
+	quit(0 if failed==0 and checks.size()>1 else 1)
+
+func walk(part: PackedStringArray) -> void:
+	if not await start(part[0]):return
+	var began:=Time.get_ticks_msec()
+	var walk_=Walk.new(game)
+	await walk_.walk(part[0],int(part[1]) if part.size()>1 else 1,int(part[2]) if part.size()>2 else 9999)
+	for line in walk_.table():print(line)
+	for line in walk_.faults:expect(false,line)
+	expect(walk_.rows.size()>0,"%s: %d pages, %d objectives looked at in %d ms"%[part[0],walk_._steps().size(),walk_.rows.size(),Time.get_ticks_msec()-began])
+	game.free();game=null

@@ -182,6 +182,12 @@ func _work_on(station: String, build: String) -> String:
 		if id != build and str(game.model.assemblies[id].location) == "station:"+station:return id
 	return ""
 
+## A coil winds from a reel on its bench's other stand, and no long work may span the bench.
+func in_the_way(build: String, station: String) -> String:
+	if not coils.has(build) or not stands.has(station) or str(stands[station].partner).is_empty() or turns_of(build,"outer") >= TURNS:return ""
+	var other := _work_on(stands[station].partner,build)
+	return _work_on(stands[station].span,build) if other.is_empty() else other
+
 func _occupied(station: String, build: String) -> String:
 	var held := _work_on(station,build)
 	if held.is_empty():return ""
@@ -458,10 +464,11 @@ func _on_rack() -> Dictionary:
 func _aimed_at(shown: Dictionary) -> Variant:
 	return (shown.at*shown.box).grow(AIM_MARGIN).intersects_ray(game.camera.global_position,-game.camera.global_basis.z)
 
-## A finished one's place calls it from afar. One still to build belongs on a
-## bench, so its ghost waits for the aim.
+## A finished one's place calls it from afar, and one the manual has moved out of the
+## way. One still to build belongs on a bench, so its ghost waits for the aim.
 func _calls(shown: Dictionary) -> bool:
-	if shown.swap or finished(shown.build):return true
+	var guidance = game.get("manual_placement_guidance")
+	if shown.swap or finished(shown.build) or (is_instance_valid(guidance) and guidance.moves(shown.build)):return true
 	var hit: Variant = _aimed_at(shown)
 	return hit != null and game.camera.global_position.distance_to(hit) <= game.REACH
 
