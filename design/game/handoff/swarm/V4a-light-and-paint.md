@@ -1,43 +1,44 @@
 # V4a handoff: the blue steel hall
 
-Branch `swarm/V4a`. **Nothing here reaches main before the user has seen it.**
+Branch `swarm/V4a`. **Nothing here reaches main before the user has seen it.** Push only this branch.
 
 **Direction (user, 2026-12-25):** "for the blue, think more like a blue steel factory/warehouse, the screenshot provided is much too flat.
-definitely not the mid blue." The screenshot was this branch's plain navy build. The mid blue, the shade switch and `--hall` are gone.
+definitely not the mid blue." **Target:** `design/game/workshop-look/paintings/hall-front-steel.jpg` on `swarm/V3` (sent to the user, no answer
+yet; ignore its gantry, crane and robot parts). The version the user has seen is `c49ccc16`.
 
-**Target:** `design/game/workshop-look/paintings/hall-front-steel.jpg` on `swarm/V3`, same place as `hall-front`. It replaces both older blue
-paintings. It is the coordinator's recommendation; the user has not approved it yet. Ignore its gantry, crane and robot parts. It shows: close
-vertical ribs in raking light, X bracing and deep columns proud of the sheet, gusseted trusses under a ribbed roof, high-bay lamps, a duct and
-conduit on the columns, window light in shafts on wall and floor, a satin floor that carries reflections of the lamps.
+**Coordinator's decisions:** ribs fade into an even blue with distance, soft lit and dark side up close, never white; long soft lamp reflections
+on the floor, no hard sun patches over the work bays (the amber cue stays clear there); one line only in `workshop_world.gd`; don't touch
+storage, signs, rigs or `manual_placement_guidance.gd`. At most one headless Godot on the Mac; pictures and sweeps on GitHub.
 
-**Files**
-- `hangar_shell.gd` (new): sheet, girts, columns, posts, bracing, trusses, purlins, rooflights, door, duct, pipes, conduit, bolts. Unit boxes and
-  cylinders in MultiMeshes on their own layer. `hangar_steel.gdshader` (new) and `hangar_wall.gdshader` are their paint.
-- `hangar_dressing.gd`: paints (`PAINT`), floor, lamps, `WindowSun`, sky, haze, glow, probe. Tuning numbers: `AMBIENT`, `KEY`, `SUN`, the
-  `light` argument of each `_spot`. Its header says how the light works.
-- `workshop_world.gd`: one line, the wall lettering's colour.
+## Written since `c49ccc16`: no picture of it has been looked at yet
+1. **Ribs** (`hangar_wall.gdshader`): the mesh faces straight in and the shader rounds the ribs. They lie down 14 to 26 m away and their shading
+   fades by pixel width (`seen`). Non-metal, rougher coat, screws fade sooner, bolts darker.
+2. **Wall lamps and sun are paint now** (`hangar_light.gdshaderinc`, read by wall and steel): soft rakes and slanting shafts on the east and
+   north walls. No `WindowSun`, no shadow map, no wall spots. This is meant to end the broken window-bar patches and the hard round tops.
+3. **Floor** (`hangar_floor.gdshader`): a long soft streak under each high-bay and a cool band from the windows. Tune `streak`, `window`.
+4. **Lamps**: spun shades 1.7 m wide with a pale bowl (`SHADE`, `BOWL`).
+5. **Black parts**: two weak shadowless `WindowLight`s on equipment only (`WINDOWS`). Unproven, also that the browser honours their mask.
 
-**Rules that hold**
-- Pools and contrast are welcome, but parts, bolts and lettering stay readable, no corner is black, and the amber cue, green pilots and slate rigs
-  stand out. It stays blue, never pale. Rigs, storage, signs, the gantry's working parts and the crane belong to other packets.
-- New columns and posts stop the player up to 3 m (`ColumnStop*`, `PostStop*`). In the `foot` stage they met nothing solid except the
-  orientation stair's landing, so the west legs at z 1 and 10 start above it. Other stages were not checked.
-- The browser has no sun, haze, glow, reflections or probe, and has not been looked at with this shell.
+## Why test runs 51783493375 and 51784988063 failed
+- `deep_aisles_input_test`: 40 spotlights, the browser draws 32. Fixed: 32 now. Passes on the Mac.
+- `workshop_smoke_test`: column stops made islands and narrow gaps. Fixed: one body `HangarSteel`, the south-east post moved to x 17.6.
+  `layout_limits.json` lowered to 76 and 21. Passes on the Mac. merge-10 changes that file too: regenerate it with `WRITE_LAYOUT_LIMITS=1`.
+- `review`: four "drive cog" reach checks fail on main too. The arm service harness reach checks (left and right) were **not** compared with main.
 
-**State:** three rounds of pictures; `c49ccc16` is the version shown to the coordinator (run 51784992549, kept 3 days). `hall-front`: median 72
-(main 48), 1274 + 804 draw calls (main 1329 + 877), 0.68 + 0.69 M triangles (main 0.61 + 0.61). `hall-nw` draws more in shadow: 1662 (main 1313).
+## Clashes
+All steel that stands out from a wall is solid now, so crane sweeps meet it. `hangar_shell_clear_test` (routine, foot stage) checks solids, drawn
+meshes, 44 crane trips and headroom; `hangar_shell_stages_test` (diagnostic) does every stage and **has never run**. Found and fixed: the west
+bracing and the leg at z 10 ran through the orientation stair's rail and lights. **Still failing:** the wreck's `Panel B`, a shard lying on the
+floor at (-13.4, 0, 19), is drawn through the west column's foot. Move it in `models/orientation-room/build.py` line 782 and regenerate, or start
+that column's plate clear of it. The headroom check now skips shelf tops; that edit has not been run.
 
-**Still short of the painting, in order**
-1. The floor carries a soft sheen and faint reflections, not the painting's clear streaks under each lamp. No sun reaches it: the sun's panes
-   land on the east wall and the door. A steeper `WindowSun` would put them on the floor, over the work bays.
-2. The mullions' shadows break up on the east columns into light and dark patches. Fewer bars, or a softer `shadow_blur`, would calm them.
-3. The wash on the north wall and south wall shows a hard-edged round top: soften its cone or aim it lower.
-4. Lamps read as discs from the floor; the painting's bells are bigger. Black parts on the leg rig are dark: check bolts there.
-5. The crane bridge has no weight beside the new trusses. It is the crane packet's.
-
-**Next, after the user has seen it**
-1. Their notes, then the list above.
-2. Every place, the browser, amber cue and green pilot (`held-amber`, `held-green`), the column stops in every stage, routine tests, frame time
-   against main on one machine, a fresh `swarm-reviewer`.
-
-**Known from before:** the geometry review fails on stage `orientation` (four "Build the drive cog" reach checks), and main fails the same way.
+## Next
+1. Round 4 pictures were drawn from `eae51a4c`, before the bracing moved: runs **51787324015** and **51787318159**, one normal, one browser
+   (each picture's JSON says which). `gh run download <run> -n pictures --dir <scratch>/V4a/<name>`; kept 3 days. Judge ribs, floor, lamps, wall
+   light, black parts. `hall-ceiling` against `hall-ceiling-step`, and `spawn` against `spawn-step`, are 5 to 7 cm apart: compare for shimmer.
+2. Tune, then `<scratch>/V4a/round.sh NAME "places" "browser places"` draws both. Then `Panel B`, and
+   `gh workflow run tests.yml --ref swarm/V4a -f diagnostics="hangar_shell_stages_test"`.
+3. Close pictures of `held-amber`, `held-green`, a green pilot, slate rigs, signs and lettering on the ribs.
+4. Draw calls and triangles beside main (leave out `--alone`). Frame time is not measured; say so.
+5. Remove the two `-step` places, merge main once merge-10 is in, get a green run, make before and after pictures, report. The coordinator
+   launches the reviewer.

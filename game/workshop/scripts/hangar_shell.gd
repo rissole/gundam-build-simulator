@@ -1,8 +1,8 @@
 extends RefCounted
 ## The hall's steel: profiled sheet cladding on girts, laced columns under the crane
 ## runways, wind posts, bracing, roof trusses with gussets, purlins and rooflights,
-## the sliding door, duct, pipes and conduit. All of it is visual except the new
-## columns' lower 3 m, which stop the player (HangarColumns). Everything stays within .75 m of a
+## the sliding door, duct, pipes and conduit. What stands out from a wall is solid too
+## (HangarSteel, one body of plain boxes), so no player, rig or crane load passes through it. Everything stays within .75 m of a
 ## wall, above 23.8 m, or inside the outline of the piece it dresses.
 ## Repeated bars are unit boxes and cylinders in a few MultiMeshes, one set a wall:
 ## the whole frame is some twenty draw calls.
@@ -16,6 +16,7 @@ const FRAMES := [-7.0,1.0,10.0,19.0,28.3,37.0]
 const CRANE_FRAMES := [-7.0,1.0,19.0,37.0] # Where the layout's crane columns stand.
 const TRUSSES := [-6.0,2.0,10.0,18.0,26.0,34.0]
 const PURLIN := 2.2
+const LANDING_HEAD := 6.8 # Clear of a head, rails and lamps on the orientation stair's landing.
 var hall: RefCounted # hangar_dressing.gd
 var boxes: Dictionary = {}
 var rods: Dictionary = {}
@@ -144,8 +145,10 @@ func _window(wall: String) -> void:
 ## Two braced bays a wall: crossed angles to plates bolted at their ends and middle.
 func _bracing(wall: String) -> void:
 	for bay in [[10.0,19.0],[28.3,37.0]] if wall == "W" else [[-7.0,1.0],[19.0,28.3]]:
-		var low := 3.7;var high := 14.0;var depth := .3
+		var low := LANDING_HEAD+.4 if wall == "W" and bay[0] == 10.0 else 3.7
+		var high := 14.0;var depth := .3
 		var a0: float = bay[0]+.3;var a1: float = bay[1]-.3
+		_solid(wall,a0,a1,low-.4,high+.4,0,depth+.05)
 		for pair in [[a0,low,a1,high],[a0,high,a1,low]]:
 			var from: Vector3 = hall._wall_at(wall,pair[0],pair[1],depth);var to: Vector3 = hall._wall_at(wall,pair[2],pair[3],depth)
 			bar("frame:"+wall,from,to,Vector2(.32,.03),_inward(wall))
@@ -166,14 +169,15 @@ func _columns() -> void:
 		var inward := _inward(wall);var key: String = "frame:"+wall
 		for z in FRAMES:
 			# The orientation room's balcony and stair stand under two west legs.
-			var foot: float = {1.0:9.2,10.0:3.3}.get(z,0.0) if wall == "W" else 0.0
+			var foot: float = {1.0:9.2,10.0:LANDING_HEAD}.get(z,0.0) if wall == "W" else 0.0
 			var paired: bool = z in CRANE_FRAMES
 			var depth := .35 if paired else (.7 if wall == "W" else .6)
 			beam(key,hall._wall_at(wall,z,foot,depth/2),hall._wall_at(wall,z,24.5,depth/2),inward,depth,.7,.05,.04)
 			if foot == 0.0:
 				_base(wall,z,depth)
-				# A laced pair is one obstacle, wall to runway column: nobody walks between.
-				_stop(wall,z,.7,depth+(.57 if paired and wall == "W" else 0.0))
+			# A laced pair is one obstacle, wall to runway column: nobody walks between.
+			_solid(wall,z-.35,z+.35,foot,24.5,0,depth)
+			if paired and wall == "W":_solid(wall,z-.35,z+.35,maxf(foot,.3),24.5,depth,depth+.57)
 			# Splices, stiffeners, and the shelf the runway sits on.
 			for y in [8.6,16.9]:
 				if y < foot:continue
@@ -197,14 +201,14 @@ func _columns() -> void:
 		# Eaves girder: the trusses land on it, whatever column stands below.
 		beam(key,hall._wall_at(wall,-8.8,24.2,.3),hall._wall_at(wall,38.8,24.2,.3),Vector3.UP,.6,.45)
 
-## What stops the player at a column, to 3 m: shapes of one body, part of the walls.
-func _stop(wall: String, along: float, width: float, depth: float) -> void:
-	var body: StaticBody3D = hall.root.get_node_or_null("HangarColumns")
+## A box of the walls' one solid: along the wall, up, and out from it.
+func _solid(wall: String, a0: float, a1: float, y0: float, y1: float, d0: float, d1: float) -> void:
+	var body: StaticBody3D = hall.root.get_node_or_null("HangarSteel")
 	if body == null:
-		body = StaticBody3D.new();body.name = "HangarColumns";hall.root.add_child(body)
+		body = StaticBody3D.new();body.name = "HangarSteel";hall.root.add_child(body)
 	var shape := CollisionShape3D.new();shape.shape = BoxShape3D.new()
-	shape.shape.size = hall._wall_size(wall,width,3.0,depth)
-	shape.position = hall._wall_at(wall,along,1.5,depth/2);body.add_child(shape)
+	shape.shape.size = hall._wall_size(wall,a1-a0,y1-y0,d1-d0)
+	shape.position = hall._wall_at(wall,(a0+a1)/2,(y0+y1)/2,(d0+d1)/2);body.add_child(shape)
 
 func _base(wall: String, along: float, depth: float) -> void:
 	var inward := _inward(wall)
@@ -218,9 +222,8 @@ func _posts() -> void:
 	for post in [["N",-10.2,0.0],["N",-1.6,0.0],["S",-8.2,3.9],["S",4.1,3.9],["S",12.4,3.9],["S",17.6,0.0]]:
 		var wall: String = post[0];var inward := _inward(wall)
 		beam("frame:"+wall,hall._wall_at(wall,post[1],post[2],.25),hall._wall_at(wall,post[1],24.9,.25),inward,.5,.6,.05,.04)
-		if post[2] == 0.0:
-			_base(wall,post[1],.5)
-			_stop(wall,post[1],.6,.5)
+		_solid(wall,post[1]-.3,post[1]+.3,post[2],24.9,0,.5)
+		if post[2] == 0.0:_base(wall,post[1],.5)
 		for y in [8.6,16.9]:
 			wall_box("frame",wall,post[1],y,.512,Vector3(.54,1.4,.024))
 			for a in [-.2,.2]:
@@ -228,6 +231,7 @@ func _posts() -> void:
 	# The high tie across each end wall, and one braced bay beside the door.
 	beam("frame:N",hall._wall_at("N",-13.8,22.9,.3),hall._wall_at("N",25.8,22.9,.3),Vector3.UP,.5,.35)
 	beam("frame:S",hall._wall_at("S",-13.8,16.0,.3),hall._wall_at("S",25.8,16.0,.3),Vector3.UP,.5,.35)
+	_solid("N",-9.9,-1.9,7.6,16.0,0,.35)
 	for pair in [[-9.9,8.0,-1.9,15.6],[-9.9,15.6,-1.9,8.0]]:
 		var from: Vector3 = hall._wall_at("N",pair[0],pair[1],.3);var to: Vector3 = hall._wall_at("N",pair[2],pair[3],.3)
 		bar("frame:N",from,to,Vector2(.32,.03),_inward("N"));bar("frame:N",from,to,Vector2(.03,.16),_inward("N"))
@@ -284,6 +288,7 @@ func _door() -> void:
 	for x in [2.6,23.4]:
 		beam("frame:D",Vector3(x,0,38.55),Vector3(x,21.7,38.55),Vector3.RIGHT,.7,.55,.05,.05)
 		box("hazard",Vector3(x,1.0,38.26),Vector3(.72,2.0,.04))
+	_solid("N",2.25,23.75,0,21.9,0,.58)
 	beam("frame:D",Vector3(2.25,21.45,38.55),Vector3(23.75,21.45,38.55),Vector3.UP,.8,.55,.06,.05)
 	for i in 4:
 		var left := 2.95+i*5.025;var middle := left+2.5125;var z := 38.78 if i%2 else 38.56
@@ -302,16 +307,19 @@ func _door() -> void:
 ## through the webs. Conduit climbs from every board to the tray and on to the roof.
 func _services() -> void:
 	rod("duct",Vector3(-13.1,14.8,-8.6),Vector3(-13.1,14.8,38.6),.32)
+	_solid("W",-8.6,38.6,14.42,15.18,.35,1.13)
 	var z := -8.0
 	while z < 38:
 		rod("duct",Vector3(-13.1,14.8,z),Vector3(-13.1,14.8,z+.05),.36);z += 2.0
 	for at in [-3.0,14.5,23.6,32.6]:
 		rod("duct",Vector3(-13.1,14.8,at),Vector3(-13.1,10.2,at),.2)
 		box("duct",Vector3(-13.05,9.8,at),Vector3(.6,.8,.9))
+		_solid("W",at-.45,at+.45,9.4,14.42,.45,1.13)
 		for k in 5:box("mullion:W",Vector3(-12.74,9.5+k*.15,at),Vector3(.03,.05,.8))
 		rod("duct",Vector3(-13.1,14.3,at),Vector3(-13.1,14.45,at),.27)
 	for pipe in [[14.2,.07,"duct"],[14.5,.09,"pipe"],[14.85,.07,"duct"]]:
 		rod(pipe[2],hall._wall_at("E",-8.8,pipe[0],.3),hall._wall_at("E",38.8,pipe[0],.3),pipe[1])
+	_solid("E",-8.8,38.8,14.1,14.95,.2,.42)
 	for item in hall.BOARDS:
 		for k in 4:
 			var along: float = item[1]-.3+k*.18
