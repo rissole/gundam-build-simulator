@@ -434,7 +434,7 @@ def violations(layout, hip):
             if any(overlap(a, q) for a in u.rects):
                 found[f"in aisle {aid}: {u.id}"] = ""
         for kid, q in KEEP_CLEAR.items():
-            if any(overlap(a, q) for a in u.rects):
+            if any(overlap(a, q) for a in u.rects) and u.id != kid:  # its own machine may
                 found[f"on the {kid}: {u.id}"] = ""
         if any(overlap(a, q) for a in u.rects for q in strip):
             found[f"on the boarding strip: {u.id}"] = ""

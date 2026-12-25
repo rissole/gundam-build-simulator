@@ -163,6 +163,12 @@ The lead found the gates, plates and screen theme fit the hall in the first pict
 | Prepared two-camera / range-sensor carrier | Camera and sensor carrier |
 | M16 × 30 low-head bolt | M16 × 30 low head bolt |
 
+## Head and pauldron stands behind the gantry — 2026-12-26
+
+They made room for the chest's build lift. All seven rides pass their tests by the ride's own controls; not played.
+- [ ] **Load:** "Pauldron fitting" (`./play.command -- --stage=pauldrons`). **Go to:** the first step, as the stage loads.
+  **Judge:** is it clear how to steer round the left lift to the pauldron and back?
+
 ## Crane teleporter — 2026-12-26
 
 "do a combo of A and C. a pad you stand on, with a waist-high rail and large operation button" (user, 2026-12-25,

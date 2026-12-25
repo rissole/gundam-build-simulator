@@ -420,7 +420,7 @@ for k,(q,h) in new.items():
         gap=min(Z.gap(q,r) for r in rs)
         if gap<.75-1e-6 and {k,other}!={'rails','C0'}:tight.append((k,other,round(gap,3)))
     for other,r in {**Z.KEEP_CLEAR,**Z.AISLES}.items():
-        if clearance(q,r)<-1e-6:tight.append((k,other))
+        if clearance(q,r)<-1e-6 and (k,other)!=('lift','chest_lift'):tight.append((k,other))
     for other,(r,limit) in Z.CORRIDORS.items():
         if clearance(q,r)<0 and h>limit:tight.append((k,other,h))
 test('passages, spawn and corridor',not tight,tight[:10] or '0.75 passages, 3.0 ceiling')
@@ -537,7 +537,7 @@ def old_checks():
            'fork':load(1.18,1.4,2.,y=-.7,z=.72),
            'spar':load(.92,1.30,3.00,y=-.65,z=1.2)}.get(source,load(.60,.60,.60,y=-.30))
         if source in ('shin','fork','spar'):count+=1
-        for dx,dz,own in ([(-1.92,-6.21,'thigh L'),(.13,-6.21,'thigh R')] if k in thigh else [(0,0,'')]):
+        for dx,dz,own in ([(-2.095,0,'thigh L'),(-.045,0,'thigh R')] if k in thigh else [(0,0,'')]):
             path=[plus(p,(dx,0,dz)) if i<=1 else p for i,p in enumerate(route)]
             ride=rides.get(k)
             shapes=[q]+[load(.12,.12,.12,x,y-.06,z) for x,y,z in bearing]
@@ -666,15 +666,20 @@ STAND=(-.9,2.4)
 for k,w,h,d in [('nose',1.7,2.2,1.9),('one bell',1.75,2.87,1.75)]:
     x,z=STAND
     report(k+' from its stand to the finished row',[sweep([(x,.15,z),(x,7,z),(-6.,7,z),(-6.,7,32.4),(-6.,.3,32.4)],[load(w,h,d)],('B0','B1','lift'))])
-# The chest lift needs the ground the ready-made head and shoulders stand on. Until their own builds
-# replace them they wait on the free east ends of P0 and P1, which the crane reaches at 12 m.
-WAIT={'left pauldron':(11.4,34.5,2.0),'right pauldron':(13.8,34.5,2.0),'head baseplate':(16.1,34.5,1.6),'head top':(18.2,34.5,1.6),
-      'head left':(14.2,37.2,1.6),'head right':(16.3,37.2,1.6),'head crown':(18.4,37.2,1.6)}
+# The chest lift needs the ground the ready-made head and shoulders stood on. Until their own builds
+# replace them they stand behind the gantry (in the game since W7), west of the robot's way out and
+# between rows C1 and CH. The boosters' rows BP, B0 and B1 want the same ground from slice 5: still open.
+EXIT=(8.5,17.5,33.,END)
+WAIT={'left pauldron':(-.9,31.45,1.2,1.3),'right pauldron':(-1.3,29.35,1.2,1.3),'head baseplate':(1.25,31.37,1.44,1.4),
+      'head sides':(-.7,33.66,2.,1.5),'head top':(2.,33.7,1.84,1.6),'head crown':(1.3,35.74,2.6,.24)}
 ends={bed:new[bed][0][0]+max(p[2]+p[5] for ps in homes.values() for p in ps if p[0]==bed)/1000 for bed in ('P0','P1')}
-spots=[(k,rect(x,z,w,1.75)) for k,(x,z,w) in WAIT.items()]
-test('ready-made head and shoulders clear of stock and each other',all(q[0]>=ends['P0' if q[2]<36 else 'P1']+.1 for _,q in spots) and
-     all(Z.gap(a,b)>=.3 for (_,a),(_,b) in combinations(spots,2)),{k:round(v,2) for k,v in ends.items()})
-report('ready-made head and shoulders',[sweep([(x,.3,z),(x,12,z),(-6.,12,z),(-6.,12,13.),(3.25,12,13.)],[load(w,2.4,1.75)],('P0','P1','roof')) for x,z,w in WAIT.values()])
+spots=[(k,rect(*q)) for k,q in WAIT.items()]
+around=[new['C1'][0],new['beams'][0],work,EXIT]
+test('ready-made head and shoulders clear of the first rows, the way out and each other',
+     all(Z.gap(q,r)>=.75-1e-6 for _,q in spots for r in around) and all(Z.gap(a,b)>=.6 for (_,a),(_,b) in combinations(spots,2)),
+     round(min(Z.gap(a,b) for (_,a),(_,b) in combinations(spots,2)),2))
+report('ready-made head and shoulders',[sweep([(x,.3,z),(x,12,z),(-2.5,12,z),(-2.5,12,13.),(3.25,12,13.)],[load(w,2.4,d)],
+     ('BP picks','B0','B1','P0','P1','roof')) for x,z,w,d in WAIT.values()])
 # The arms' large pieces, by the boosters' metres of floor row and the same fifth more for the hands.
 row=lambda bed:max(p[2]+p[5] for ps in homes.values() for p in ps if p[0]==bed)/1000
 by_hand=1.2*(row('P0')+row('P1'))
