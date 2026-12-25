@@ -227,7 +227,7 @@ func complete_retention(t: Dictionary) -> void:
 	expect(fill(model,"pelvis",t.data.assemblies.pelvis.milestones.left_leg_secured), "Remaining left hip cage and pinned cylinders fit")
 	expect(model.milestone("pelvis", "left_leg_secured"), "Complete left hip retention establishes structural security")
 	# The three hip cylinders are now cartridges built on the workbenches: 27 parts in place of three PV-200s.
-	expect(owned(model)==954+added().size(), "Both prepared feet (871) and completed left leg/hip own 954 physical identities and the left leg's armour and wiring; wider stock remains available: "+str(owned(model)))
+	expect(owned(model)==954+added().size()+core_builds().builds.size(), "Both prepared feet (871) and completed left leg/hip own 954 physical identities, the left leg's armour and wiring and the core builds' first pieces; wider stock remains available: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(), "Complete mounted child graph preserves physical ownership")
 	for sid in t.data.assemblies.pelvis.milestones.left_leg_secured:
 		if sid != "left_leg": expect(model.slot_definition("pelvis", sid).undo_requires_support == "leg_holder", "Retention recovery declares reacquired rail support: " + sid)
@@ -269,7 +269,7 @@ func recover(t: Dictionary) -> void:
 			break
 	expect(model.assemblies.foot.location == "support:foot_carrier" and model.assemblies.foot.parent.is_empty(),"Full reverse returns the same prepared foot to its carrier")
 	# The recovered cartridges stay built (27 parts in three cylinder assemblies).
-	expect(owned(model) == 898,"Local left-leg recovery preserves both feet's 871 identities and three built cartridges: "+str(owned(model)))
+	expect(owned(model) == 898+core_builds().builds.size(),"Local left-leg recovery preserves both feet's 871 identities, three built cartridges and the core builds' first pieces: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(),"Full structural reverse preserves physical inventory ownership")
 
 ## Washers of the left leg's armour and wiring, in the shared M24 (or M12) stock.
