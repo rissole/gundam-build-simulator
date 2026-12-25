@@ -24,7 +24,7 @@ void fragment() {
 	vec2 at = side.y > 0.6 ? place.xz : (side.x > side.z ? place.zy : place.xy);
 	float broad = texture(grain_map, at * vec2(0.21, 0.07)).r;
 	float fine = texture(grain_map, at * 0.9).r;
-	vec3 color = paint.rgb * mix(0.88, 1.10, tone) * mix(0.8, 1.12, smoothstep(0.86, 0.98, broad));
+	vec3 color = paint.rgb * mix(0.93, 1.06, tone) * mix(0.92, 1.05, smoothstep(0.86, 0.98, broad));
 	float dust = max(facing.y, 0.0) * 0.35;
 	color = mix(color, vec3(0.24, 0.26, 0.28), dust);
 	ALBEDO = color;

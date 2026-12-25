@@ -15,10 +15,10 @@ extends RefCounted
 const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 ## The hall's own colours, all of them here; `ink` is the wall lettering's.
 ## Equipment keeps the kit's palette (platform_kit.gd ROLES).
-const PAINT = {"wall":"20457a","plinth":"3c4753","floor":"566372","joint":"2c343d","roof":"1c3a62",
-	"frame":SLATE,"girt":"2b5288","door":"264d80","leaf":"33485f","duct":"a3adb6","ink":"c4cfd8"}
+const PAINT = {"wall":"20457a","plinth":"3c4753","floor":"394555","joint":"1c232a","roof":"1c3a62",
+	"frame":"52677f","girt":"2b5288","door":"264d80","leaf":"33485f","duct":"a3adb6","ink":"c4cfd8"}
 const AMBIENT = .6
-const KEY = .34
+const KEY = .3
 ## Compatibility adds a shadowed light to the finished picture, past the screen's
 ## colour curve, where the same energy burns the floor out.
 const KEY_COMPATIBILITY = 0.2
@@ -120,7 +120,7 @@ func _environment(env: Environment, key: DirectionalLight3D) -> void:
 	var sun := DirectionalLight3D.new();sun.name = "WindowSun"
 	var elevation := deg_to_rad(20.0);var north := deg_to_rad(24.0)
 	sun.basis = Basis.looking_at(Vector3(cos(elevation)*cos(north),-sin(elevation),cos(elevation)*sin(north)))
-	sun.light_energy = SUN;sun.light_color = Color("ffdcae")
+	sun.light_energy = SUN;sun.light_color = Color("ffe8cc")
 	sun.shadow_enabled = true;sun.shadow_caster_mask = Shell.LAYER
 	sun.shadow_opacity = 1.0;sun.shadow_blur = 1.5
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -160,8 +160,8 @@ func _hall_sky() -> Sky:
 func _materials() -> void:
 	# Slabs differ a touch, as poured.
 	for i in 4:
-		mats["slab%d" % i] = Surfaces.concrete(_mat(PAINT.floor,.22))
-		mats["slab%d" % i].metallic_specular = .85
+		mats["slab%d" % i] = Surfaces.concrete(_mat(PAINT.floor,.17))
+		mats["slab%d" % i].metallic_specular = .7
 		mats["slab%d" % i].albedo_color = Color(PAINT.floor)*[1.0,.93,1.05,.97][i]
 	mats.joint = _mat(PAINT.joint,.95)
 	mats.epoxy = Surfaces.concrete(_mat(PAINT.floor,.40),5.0)
@@ -400,7 +400,7 @@ func _high_bays() -> void:
 	for x in [-7.0,6.0,19.0]:
 		for z in [-2.0,6.0,14.0,22.0,30.0]:
 			_lamp(bodies,lenses,stems,Vector3(x,24.1,z),1.1)
-			_spot(Vector3(x,24.1,z),Vector3.DOWN,18,1.0,24.1,WARM)
+			_spot(Vector3(x,24.1,z),Vector3.DOWN,15,1.25,24.1,WARM)
 	_fittings(bodies,lenses,stems)
 
 const WARM = Color("ffe6c2")
