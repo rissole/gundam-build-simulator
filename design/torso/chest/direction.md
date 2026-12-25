@@ -46,7 +46,7 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 - **Minutes** count handling the pieces, not walking to the shelves or looking. Length is not a limit. The second of a pair is counted in full.
 - **In any order:** all bench work, any time before the step that needs it; the cockpit, alongside the skeleton.
 - **What breaks up the long work:** in the default order bench builds sit between the lift steps, and a pair is built one at a time. No stretch of small work runs past 20 minutes without a carry, a test, a lift or a first
-  movement, and none keeps the player at the bench longer than about 45 minutes. [whole.py](parts/whole.py) checks this, and that the lift stands where each page needs it.
+  movement, and none keeps the player at the bench longer than about 50 minutes. [whole.py](parts/whole.py) prints the longest ones, and fails if the lift stands wrong for a page or a page comes before one it needs.
 - **Bolting** ends about one page in four. Neighbouring pages that both end in it are down to the few places where a machine has nothing else.
 
 **The default order,** minutes in brackets, chest steps in bold:
