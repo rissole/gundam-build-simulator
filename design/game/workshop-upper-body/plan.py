@@ -1577,29 +1577,16 @@ PAGES = {
     'fan': (310, {'bench': 26}),
     'nose': (352, {'low_stand': 24, 'bench': 4}),
 }
-# P3 supplied lengths, plus estimated bounding boxes, including reel stock.
-pc_sizes = {}
-for ids, dims in [
-    ([201,202],(1600,140,100)), ([203,225,231],(1600,820,55)),
-    ([226,232],(1600,65,45)), ([207,501,514,545],(800,800,95)),
-    ([241],(530,490,110)), ([251,271,272],(440,420,65)),
-    ([301,305,308,315,316],(480,150,110)), ([307,309],(320,320,130)),
-    ([401,419],(480,480,240)), ([406],(750,45,45)),
-    ([413],(600,150,150)), ([416],(810,310,310)), ([420],(860,36,36)),
-    ([421,427,428,433,434,533],(420,420,50)), ([505,542,543,551],(460,75,55))
-]:
-    pc_sizes.update(dict.fromkeys(ids,dims))
+# Measured from the finished models by measure_core.py; both windings come off one reel.
+pc_sizes=json.loads((HERE/'core-sizes.json').read_text())['measured']
+pc_sizes.update({'PC-307':(480,480,100),'PC-309':(480,480,100),'PC-F12X25':(25,24,24),'PC-H8X20':(28,13,13),
+                 'PC-F8X16':(16,16,16),'PC-H16X30':(39,24,24),'PC-D12X25':(25,12,12),'H-12030':(42,18,18),
+                 'H-12040':(52,18,18),'H-12050':(62,18,18),'W-12':(24,24,3)})
 def core_part(k):
     digits=k.split('-')[1]
     n=int(digits) if k.startswith('PC-') and digits.isdigit() else 0
-    if n in (0,214,254,412,506,508,555,556):
-        return 'hardware', ((85,36,32) if n!=508 else (150,35,35))
     group='door' if n>=500 else 'heart' if n>=400 else 'coil' if n>=300 else 'shell'
-    medium=(206,208,209,210,211,212,213,216,217,219,220,227,228,233,234,242,243,
-            252,253,256,257,281,282,302,303,304,310,311,312,313,314,317,319,321,
-            402,403,405,408,409,410,414,422,424,429,430,432,435,502,503,504,507,
-            511,512,513,515,520,522,531,540,544,550,552)
-    return 'PC-'+group, pc_sizes.get(n,(215,130,85) if n in medium else (90,55,40))
+    return ('PC-'+group if n else 'hardware'),tuple(pc_sizes[k])
 
 # Rectangles are x0,x1,z0,z1. Orthogonal heights start on the floor.
 def rect(x,z,w,d):
@@ -1966,15 +1953,26 @@ for k in sorted(shared):
     place(k,qty[k],'bank',round(600+1000*p['x']-w/2),round(1000*p['y']-h/2),w,h,d)
 need.update(arms=ceil(360/15),head=ceil(150/15))
 growth={s:ceil(need[s]*p/100) for s,p in [('arms',30),('head',30),('pack',30),('chest',10)]}
-for face,j,n,label in [('2E',12,17,'arms'),('2W',15,7,'arms'),('2W',22,7,'head'),('2B',0,3,'head'),
+# core_slice.py sets the core's own furniture: its last columns are booked here, and the
+# arms take what that leaves.
+growth['core']=0
+for face,first,end in [('2E',4,8),('2W',9,19),('3W',9,18)]:
+    for j in range(first,end):
+        if (face,j) not in taken:
+            reserve(face,j,1,'core+')
+            growth['core']+=1
+for face,j,n,label in [('2E',12,17,'arms'),('2W',19,3,'arms'),('2W',22,7,'head'),('2B',0,3,'head'),
                        ('1E',25,4,'arms+'),('1W',25,4,'arms+'),('3B',0,3,'head+'),
                        ('6E',24,5,'chest+'),('6B',0,1,'chest+'),
                        ('4B',0,3,'pack+'),('4E',26,3,'pack+'),('5W',6,3,'pack+'),
                        ('5W',25,4,'pack+'),('5E',25,4,'pack+'),('6B',1,1,'pack+')]:
     reserve(face,j,n,label)
+short=need['arms']+growth['arms']-sum(v.startswith('arms') for v in taken.values())
+spare=[(f+w,j) for f in '123456' for w in 'EWB' for j in range(3 if w=='B' else side) if (f+w,j) not in taken]
+for face,j in spare[:short]:reserve(face,j,1,'arms+')
+print('spare columns',len(spare)-short,spare)
 total=sum(need.values())+sum(growth.values())
-test('columns',all(list(taken.values()).count(s)==n for s,n in need.items()) and
-     all(list(taken.values()).count(s+'+')==n for s,n in growth.items()) and
+test('columns',all(sum(v in (s,s+'+') for v in taken.values())==n+growth.get(s,0) for s,n in need.items()) and
      162+12*(side-26)<total<=162+12*(side-25),
      (dict(need),growth,total,12*side+18-156,depth))
 
@@ -1987,7 +1985,7 @@ work=(-11.6,-3.2,5.3,13.)
 new={'lift':(lift,1.),'sockets':(rect(-4.12,3.15,1.60,2.8),2.4),
      'armour':((-10.65,-5.35,13.80,15.40),2.9),
      'lead':((-8.65,-3.35,16.4,17.50),2.1),
-     'door':(rect(4.42,16.76,.90,.55),1.3),
+     'door':(rect(8.38,5.75,.65,3.6),2.05),
      'thigh L':(rect(-10.05,3.15,1.25,2.76),2.96),
      'thigh R':(rect(-8.,3.15,1.25,2.76),2.96),
      'thigh fronts':((20.76,25.08,19.4,20.4),3.),
@@ -2173,13 +2171,14 @@ chestpath=[(-7.4,1.2,10.4),(-7.4,13.1,10.4),(13,13.1,10.4),(13,13.1,26),seat]
 report('chest',[sweep(chestpath,[load(5.98,4.32,3.8,z=-.4)],('lift','upper waist')),
                 deck(chestpath,3.95,0,2.30)])
 corepath=[(3.25,1.3,13.255),(3.25,1.44,13.255),(3.25,18,13.255),
-          (13,18,13.255),(13,18,28.8),(13,13.35,28.8),(13,13.35,28.55)]
+          (13,18,13.255),(13,18,28.8),(13,13.35,28.8),(13,13.35,28.455)]
 core_ride=deck(corepath,3.95,-2.15,extra=[mounted])
 test('core deck clearance',core_ride[0]>=.20,core_ride)
-report('core',[sweep(corepath,[load(.94,.94,1.81,y=-.47),load(1.2,.4,1.6,y=.58)],
-                     ('hip rig',),[mounted]),core_ride])
-report('yoke',[sweep([(13,13.93,28.55),(13,19.,28.55),(13,19.,18.),
-                      (8.4,19.,18.),(8.4,20.,18.)],[load(1.2,.4,1.6)],(),[mounted])])
+coreload=[load(.94,.94,1.81,y=-.47),load(1.2,.4,1.6,y=.58)]
+# The last approach runs up to the dock it then slides into, so the chest's whole box ends before it.
+report('core',[sweep(corepath[:-1],coreload,('hip rig',),[mounted]),
+               sweep(corepath[-2:],coreload),core_ride])
+# The core's slide into the chest and the yoke's way home: core_slice.py.
 bellpath=[(3.25,2.3,13),(3.25,17.2,13),(13,17.2,13),(13,17.2,29.25),(13,10.97,29.25)]
 framepath=[(3.25,2.3,13),(3.25,17.2,13),(13,17.2,13),(13,17.2,28.5),
            (13,12.1,28.5),(13,12.1,28.46)]
@@ -2462,7 +2461,7 @@ def floor(after):
             map_label(*centre(new[k][0]),t,11)
         for i,z in enumerate([32.4,35.2]):map_label(2.8,z,'B'+str(i),11)
         for z,t in [(29.72,'BP'),(37.55,'CH')]:map_label(-12.55,z,t,10)
-        map_label(4.4,16.75,'D',11)
+        map_label(8.38,5.75,'D',11)
         a,b,c,d=future_site
         svg.append(f'<rect x="{X(a)}" y="{Y(c)}" width="{(b-a)*m}" height="{(d-c)*m}" stroke="{dim}" stroke-dasharray="6 6" fill="none"/>')
         map_label(6.5,48.7,'Future armour only',18,dim)
@@ -2476,14 +2475,14 @@ def floor(after):
     note(x+174,123,'x → East     /     z ↓ Gantry',14,dim)
     rows=[('1–6','Parts hall','Each aisle has 2.85 m clear between closed fronts.',grey),
           ('A','Arm cassette','The cassette stays beside the hall.',grey),
-          ('1–4','Workbenches','The winding and glass nests fit the existing tops.',blue),
+          ('1–4','Workbenches','Stands and long holds only, no nests.',blue),
           ('R','Heavy module rig','The hip, core and boosters use it in turn.',aqua),
           ('L','Leg parking','The six blue leg members stay on the west floor.',blue),
           ('G','Gantry','Keep the two lifts, towers and access lanes.',grey)]
     if after:
         rows+=[('C','Chest lift','Keep 8.4 × 7.7 m clear around the pit and flush track.',gold),
                ('S','Socket stand','A folding bench faces the hall, clear of spawn.',gold),
-               ('D','Door post','The post clears the gallery and the hip ride.',aqua),
+               ('D','Core waiting rack','Every finished piece of the core has its place here.',aqua),
                ('CH','Chest beams','C0 and C1 take large hand pieces. CH takes 45 lifts.',gold),
                ('BP','Booster pieces','The six long channels lie beside C0.',violet),
                ('B','Finished groups','Two rows, with work positions at their east ends.',violet),
@@ -2566,7 +2565,7 @@ def stages():
           'The build order is chest, core, boosters. The core work area can be implemented independently.')
     for i,(name,title,body) in enumerate([
         ('Chest','Lower the head into the pit.','The four clamps hold plates while they are screwed.'),
-        ('Core','Fit the door last at D.','Fly the sealed core to the rear of the mounted chest.'),
+        ('Core','Finished pieces wait at D.','Fly the sealed core to the rear of the mounted chest.'),
         ('Boosters','Send bells, frame, right top, left top.','Keep the rider in the left lane during the traverse.')]):
         left=34+i*465
         note(left,129,str(i+1)+'   /   '+name,20,ink,'start',True)
@@ -2582,7 +2581,7 @@ def stages():
             path=chestpath
         elif i==1:
             area(rect(3.25,13.255,.94,1.81),aqua)
-            map_label(4.4,16.76,'D',11)
+            map_label(8.38,5.75,'D',11)
             path=corepath
         else:
             area(rect(3.25,13,5.98,1.71),violet)

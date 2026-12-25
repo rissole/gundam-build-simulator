@@ -219,7 +219,7 @@
 <rect x="132.06" y="187.70" width="17.28" height="30.24" fill="#f2bb55" stroke="#15374a" stroke-width="0.8"/>
 <rect x="70.18" y="317.84" width="57.24" height="17.28" fill="#f2bb55" stroke="#15374a" stroke-width="0.8"/>
 <rect x="91.78" y="345.92" width="57.24" height="11.88" fill="#f2bb55" stroke="#15374a" stroke-width="0.8"/>
-<rect x="228.08" y="346.84" width="9.72" height="5.94" fill="#50b8a3" stroke="#15374a" stroke-width="0.8"/>
+<rect x="272.19" y="211.46" width="7.02" height="38.88" fill="#50b8a3" stroke="#15374a" stroke-width="0.8"/>
 <rect x="69.91" y="187.92" width="13.50" height="29.81" fill="#d3dee1" stroke="#15374a" stroke-width="0.8"/>
 <rect x="92.05" y="187.92" width="13.50" height="29.81" fill="#d3dee1" stroke="#15374a" stroke-width="0.8"/>
 <rect x="409.41" y="378.32" width="46.66" height="10.80" fill="#d3dee1" stroke="#15374a" stroke-width="0.8"/>
@@ -600,7 +600,7 @@
 <rect x="597.06" y="187.70" width="17.28" height="30.24" fill="#f2bb55" stroke="#15374a" stroke-width="0.8"/>
 <rect x="535.18" y="317.84" width="57.24" height="17.28" fill="#f2bb55" stroke="#15374a" stroke-width="0.8"/>
 <rect x="556.78" y="345.92" width="57.24" height="11.88" fill="#f2bb55" stroke="#15374a" stroke-width="0.8"/>
-<rect x="693.08" y="346.84" width="9.72" height="5.94" fill="#50b8a3" stroke="#15374a" stroke-width="0.8"/>
+<rect x="737.19" y="211.46" width="7.02" height="38.88" fill="#50b8a3" stroke="#15374a" stroke-width="0.8"/>
 <rect x="534.91" y="187.92" width="13.50" height="29.81" fill="#d3dee1" stroke="#15374a" stroke-width="0.8"/>
 <rect x="557.05" y="187.92" width="13.50" height="29.81" fill="#d3dee1" stroke="#15374a" stroke-width="0.8"/>
 <rect x="874.41" y="378.32" width="46.66" height="10.80" fill="#d3dee1" stroke="#15374a" stroke-width="0.8"/>
@@ -752,14 +752,14 @@
 <rect x="612.83" y="371.84" width="9.94" height="32.40" fill="#ffffff" stroke="#567183" stroke-width="0.45"/>
 <rect x="758.31" y="424.76" width="64.58" height="41.04" fill="#f2bb55" stroke="#15374a" stroke-width="0.8"/>
 <rect x="680.22" y="302.18" width="10.15" height="19.55" fill="#50b8a3" stroke="#15374a" stroke-width="0.8"/>
-<rect x="689.25" y="343.10" width="16.94" height="13.42" fill="#ffffff" stroke="none" stroke-width="0.85"/>
-<text x="697.72" y="353.44" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#15374a">D</text>
-<polyline points="685.30,311.95 685.30,311.95 685.30,311.95 790.60,311.95 790.60,479.84 790.60,479.84 790.60,477.14" fill="none" stroke="#15374a" stroke-width="2.4" stroke-dasharray="6 3"/>
+<rect x="732.23" y="224.19" width="16.94" height="13.42" fill="#ffffff" stroke="none" stroke-width="0.85"/>
+<text x="740.70" y="234.53" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#15374a">D</text>
+<polyline points="685.30,311.95 685.30,311.95 685.30,311.95 790.60,311.95 790.60,479.84 790.60,479.84 790.60,476.11" fill="none" stroke="#15374a" stroke-width="2.4" stroke-dasharray="6 3"/>
 <rect x="682.30" y="308.95" width="6.00" height="6.00" fill="#15374a" stroke="none" stroke-width="0.85"/>
-<rect x="787.60" y="474.14" width="6.00" height="6.00" fill="#15374a" stroke="none" stroke-width="0.85"/>
+<rect x="787.60" y="473.11" width="6.00" height="6.00" fill="#15374a" stroke="none" stroke-width="0.85"/>
 <text x="572.98" y="426.77" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#15374a">Leg racks</text>
 <text x="790.60" y="518.03" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#15374a">Gantry</text>
-<text x="499.00" y="630.00" text-anchor="start" font-family="Arial" font-size="16" font-weight="700" fill="#15374a">Fit the door last at D.</text>
+<text x="499.00" y="630.00" text-anchor="start" font-family="Arial" font-size="16" font-weight="700" fill="#15374a">Finished pieces wait at D.</text>
 <text x="499.00" y="657.00" text-anchor="start" font-family="Arial" font-size="14" font-weight="400" fill="#567183">Fly the sealed core to the rear of the mounted chest.</text>
 <rect x="499.00" y="688.00" width="10.80" height="6.00" fill="#15374a" stroke="#15374a" stroke-width="0.85"/>
 <rect x="509.80" y="688.00" width="10.80" height="6.00" fill="#ffffff" stroke="#15374a" stroke-width="0.85"/>
@@ -983,7 +983,7 @@
 <rect x="1062.06" y="187.70" width="17.28" height="30.24" fill="#f2bb55" stroke="#15374a" stroke-width="0.8"/>
 <rect x="1000.18" y="317.84" width="57.24" height="17.28" fill="#f2bb55" stroke="#15374a" stroke-width="0.8"/>
 <rect x="1021.78" y="345.92" width="57.24" height="11.88" fill="#f2bb55" stroke="#15374a" stroke-width="0.8"/>
-<rect x="1158.08" y="346.84" width="9.72" height="5.94" fill="#50b8a3" stroke="#15374a" stroke-width="0.8"/>
+<rect x="1202.19" y="211.46" width="7.02" height="38.88" fill="#50b8a3" stroke="#15374a" stroke-width="0.8"/>
 <rect x="999.91" y="187.92" width="13.50" height="29.81" fill="#d3dee1" stroke="#15374a" stroke-width="0.8"/>
 <rect x="1022.05" y="187.92" width="13.50" height="29.81" fill="#d3dee1" stroke="#15374a" stroke-width="0.8"/>
 <rect x="1339.41" y="378.32" width="46.66" height="10.80" fill="#d3dee1" stroke="#15374a" stroke-width="0.8"/>

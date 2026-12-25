@@ -1,0 +1,155 @@
+part_id,name,qty,place,furniture,depth,x,y,z,used_at,return_m
+PC-201,Narrow keel rail,1,3W,t,9.05,0.65,0.6,-9.25,Bench 3 or rig,56.9
+PC-202,Wide keel rail,1,3W,t,9.45,0.65,0.6,-9.65,Bench 3 or rig,57.7
+PC-203,Bottom skin,1,3W,T,8.25,0.65,0.6,-8.65,Bench 3 or rig,55.7
+PC-204,Bottom rear rim,1,3W,s,9.85,0.65,0.65,-10.25,Bench 3 or rig,58.9
+PC-205,Bottom front rim,1,3W,s,9.85,0.65,1.18,-10.25,Bench 3 or rig,58.9
+PC-206,Rim cramp,16,3W,m,11.45,0.65,1.94,-11.6,Bench 3 or rig,61.6
+PC-207,Nose disc,1,3W,s,9.85,0.65,1.71,-10.25,Bench 3 or rig,58.9
+PC-208,Nose plug,1,3W,m,11.45,0.65,1.94,-11.85,Bench 3 or rig,62.1
+PC-209,Plug key,1,3W,m,11.45,0.65,1.94,-12.1,Bench 3 or rig,62.6
+PC-210,Plug ring nut,1,3W,m,11.45,0.65,0.362,-11.66,Bench 3 or rig,61.7
+PC-211,Plug bush,2,3W,m,11.45,0.65,1.715,-11.6,Bench 3 or rig,61.6
+PC-212,Plug stud,1,3W,m,11.45,0.65,1.715,-11.85,Bench 3 or rig,62.1
+PC-213,Plug fork,1,3W,m,11.45,0.65,1.715,-12.1,Bench 3 or rig,62.6
+PC-214,M32 thin nut,5,3W,m,11.45,0.65,1.49,-11.6,Bench 3 or rig,61.6
+PC-215,Cradle wall,8,3W,s,10.65,0.65,1.18,-11.05,Bench 3 or rig,60.5
+PC-216,Coil saddle,4,3W,s,10.65,0.65,0.65,-11.05,Bench 3 or rig,60.5
+PC-217,Coil dog,4,3W,m,11.45,0.65,1.49,-11.85,Bench 3 or rig,62.1
+PC-218,Rubber button,18,3W,m,11.45,0.65,1.49,-12.1,Bench 3 or rig,62.6
+PC-219,Far upstand,3,3W,m,11.45,0.65,1.265,-11.6,Bench 3 or rig,61.6
+PC-220,Near upstand,3,3W,m,11.45,0.65,1.265,-11.85,Bench 3 or rig,62.1
+PC-221,Red mark,1,3W,m,11.45,0.65,1.265,-12.1,Bench 3 or rig,62.6
+PC-222,Cradle wedge,16,3W,m,11.45,0.65,1.04,-11.6,Bench 3 or rig,61.6
+PC-223,Quarter-turn stud,12,3W,m,11.45,0.65,1.04,-11.85,Bench 3 or rig,62.1
+PC-225,Side skin,2,3W,T,13.05,0.65,0.6,-13.45,Bench 3 or rig,65.3
+PC-226,Side rim,4,3W,s,13.85,0.65,0.65,-14.25,Bench 3 or rig,66.9
+PC-227,Hoop rib,6,3W,m,11.45,0.65,1.04,-12.1,Bench 3 or rig,62.6
+PC-228,Catch keeper,8,3W,m,11.45,0.65,0.815,-11.6,Bench 3 or rig,61.6
+PC-231,Lid skin,1,3W,T,14.65,0.65,0.6,-15.05,Bench 3 or rig,68.5
+PC-232,Lid rim,2,3W,s,13.85,0.65,1.18,-14.25,Bench 3 or rig,66.9
+PC-233,Catch body,8,3W,m,11.45,0.65,0.815,-11.85,Bench 3 or rig,62.1
+PC-234,Catch hook,8,3W,m,11.45,0.65,0.815,-12.1,Bench 3 or rig,62.6
+PC-235,Small spring,12,3W,m,11.45,0.65,0.59,-11.6,Bench 3 or rig,61.6
+PC-241,Ring quarter body,4,3W,s,13.85,0.65,1.71,-14.25,Bench 3 or rig,66.9
+PC-242,Latch sleeve,8,3W,m,12.25,0.65,1.94,-12.4,Bench 3 or rig,63.2
+PC-243,Bolt keeper,4,3W,m,12.25,0.65,1.94,-12.65,Bench 3 or rig,63.7
+PC-244,Hinge bush,4,3W,m,12.25,0.65,1.94,-12.9,Bench 3 or rig,64.2
+PC-251,Contact plate,1,3W,s,10.65,0.65,1.71,-11.05,Bench 3 or rig,60.5
+PC-252,Contact foot,1,3W,m,12.25,0.65,1.715,-12.4,Bench 3 or rig,63.2
+PC-253,Contact holder,4,3W,m,12.25,0.65,1.715,-12.65,Bench 3 or rig,63.7
+PC-254,Contact pin,4,3W,m,12.25,0.65,1.715,-12.9,Bench 3 or rig,64.2
+PC-255,Snap ring,4,3W,m,12.25,0.65,1.49,-12.4,Bench 3 or rig,63.2
+PC-256,Ring bar,1,3W,m,11.45,0.65,0.362,-12.04,Bench 3 or rig,62.5
+PC-257,Plug link,1,3W,m,12.25,0.65,1.49,-12.65,Bench 3 or rig,63.7
+PC-258,Lead terminal,1,3W,m,12.25,0.65,1.49,-12.9,Bench 3 or rig,64.2
+PC-271,Cover plate,1,3W,m,12.25,0.65,1.265,-12.4,Bench 3 or rig,63.2
+PC-272,Cover gasket,1,3W,m,12.25,0.65,1.265,-12.65,Bench 3 or rig,63.7
+PC-281,Pad body,2,3W,m,12.25,0.65,1.265,-12.9,Bench 3 or rig,64.2
+PC-282,Pad face,2,3W,m,12.25,0.65,1.04,-12.4,Bench 3 or rig,63.2
+PC-301,Core tube,4,2W,s,8.25,4.7,1.18,-8.65,Bench 2,52.9
+PC-302,Rear cheek,4,2W,s,8.25,4.7,1.71,-8.65,Bench 2,52.9
+PC-303,Front cheek,4,2W,s,9.85,4.7,1.71,-10.25,Bench 2,56.1
+PC-304,Cheek ring,8,2W,s,9.05,4.7,1.18,-9.45,Bench 2,54.5
+PC-305,Core sleeve,4,2W,s,8.25,4.7,0.65,-8.65,Bench 2,52.9
+PC-306,Start bar,4,2W,m,10.65,4.7,1.94,-10.8,Bench 2,57.2
+PC-307,Inner winding,4,2W,s,9.05,4.7,0.65,-9.45,Bench 2,54.5
+PC-308,Layer sleeve,4,2W,s,9.05,4.7,1.71,-9.45,Bench 2,54.5
+PC-309,Outer winding,4,2W,s,9.05,4.7,0.65,-9.45,Bench 2,54.5
+PC-310,Short terminal,4,2W,m,10.65,4.7,1.94,-11.05,Bench 2,57.7
+PC-311,Long terminal,4,2W,m,10.65,4.7,1.94,-11.3,Bench 2,58.2
+PC-312,Terminal cover,4,2W,m,10.65,4.7,1.715,-10.8,Bench 2,57.2
+PC-313,Coil strap,12,2W,m,10.65,4.7,1.715,-11.05,Bench 2,57.7
+PC-314,Notch shoe,4,2W,m,10.65,4.7,1.715,-11.3,Bench 2,58.2
+PC-315,Lead bar,4,2W,m,10.65,4.7,1.49,-10.8,Bench 2,57.2
+PC-316,Lead jacket,4,2W,m,10.65,4.7,1.49,-11.05,Bench 2,57.7
+PC-317,Lead base,4,2W,m,10.65,4.7,1.49,-11.3,Bench 2,58.2
+PC-318,Lead pin,9,2W,m,10.65,4.7,1.265,-10.8,Bench 2,57.2
+PC-319,Wedge rod,9,2W,m,10.65,4.7,1.265,-11.05,Bench 2,57.7
+PC-320,Lock knob,9,2W,m,10.65,4.7,1.265,-11.3,Bench 2,58.2
+PC-321,Cap body,1,2W,m,10.65,4.7,1.04,-10.8,Bench 2,57.2
+PC-322,Earth tongue,1,2W,m,10.65,4.7,1.04,-11.05,Bench 2,57.7
+PC-401,Rear drum,1,2W,s,13.05,4.7,0.65,-13.45,Bench 2,62.5
+PC-402,Carrier,1,2W,m,11.45,4.7,0.362,-11.66,Bench 2,58.9
+PC-403,Rear electrode,1,2W,m,11.45,4.7,1.94,-11.6,Bench 2,58.8
+PC-404,Sodium capsule,1,2W,m,11.45,4.7,1.94,-11.85,Bench 2,59.3
+PC-405,Graphite ring,2,2W,m,11.45,4.7,1.94,-12.1,Bench 2,59.8
+PC-406,Post,3,2W,t,15.45,4.7,0.6,-15.65,Bench 2,66.9
+PC-407,Spacer,12,2W,m,11.45,4.7,1.715,-11.6,Bench 2,58.8
+PC-408,Iron ring,2,2W,m,11.45,4.7,0.362,-12.04,Bench 2,59.7
+PC-409,Getter ring,1,2W,m,11.45,4.7,1.715,-11.85,Bench 2,59.3
+PC-410,Front plate,1,2W,m,11.45,4.7,1.715,-12.1,Bench 2,59.8
+PC-411,Post spring,3,2W,m,11.45,4.7,1.49,-11.6,Bench 2,58.8
+PC-412,Post nut,3,2W,m,11.45,4.7,1.49,-11.85,Bench 2,59.3
+PC-413,Arc tube,1,2W,s,13.85,4.7,0.65,-14.25,Bench 2,64.1
+PC-414,Front electrode,1,2W,m,11.45,4.7,1.49,-12.1,Bench 2,59.8
+PC-417,Electrode spring,1,2W,m,11.45,4.7,1.265,-11.6,Bench 2,58.8
+PC-418,Post sleeve,3,2W,m,11.45,4.7,1.265,-11.85,Bench 2,59.3
+PC-415,Glass seal,3,2W,c,12.25,4.7,0.4,-12.45,Bench 2,60.5
+PC-416,Glass tube,1,2W,t,14.65,4.7,0.6,-14.85,Bench 2,65.3
+PC-419,Front head,1,2W,s,13.05,4.7,1.71,-13.45,Bench 2,62.5
+PC-420,Tie bar,6,2W,t,15.05,4.7,0.6,-15.25,Bench 2,66.1
+PC-421,Hoop,3,2W,s,13.85,4.7,1.18,-14.25,Bench 2,64.1
+PC-427,Rear glass,1,2W,c,12.25,4.7,0.7,-12.45,Bench 2,60.5
+PC-428,Rear glass ring,1,2W,c,12.25,4.7,0.7,-12.85,Bench 2,61.3
+PC-423,Feed-through seal,1,2W,m,11.45,4.7,1.265,-12.1,Bench 2,59.8
+PC-422,Feed-through,1,2W,c,12.25,4.7,0.4,-12.85,Bench 2,61.3
+PC-425,Socket seal,1,2W,m,11.45,4.7,1.04,-11.85,Bench 2,59.3
+PC-424,Starter socket,1,2W,m,11.45,4.7,1.04,-11.6,Bench 2,58.8
+PC-426,Socket spring ring,1,2W,m,11.45,4.7,1.04,-12.1,Bench 2,59.8
+PC-429,Heart grab bar,1,2W,m,11.45,4.7,0.815,-11.6,Bench 2,58.8
+PC-431,Contact pillar,3,2W,m,11.45,4.7,0.815,-12.1,Bench 2,59.8
+PC-432,Front sleeve,1,2W,s,13.05,4.7,1.18,-13.45,Bench 2,62.5
+PC-430,Gas flask,1,2W,m,11.45,4.7,0.815,-11.85,Bench 2,59.3
+PC-433,Front face,1,2W,s,13.85,4.7,1.71,-14.25,Bench 2,64.1
+PC-434,Ring contact,1,2W,c,12.25,4.7,1.0,-12.45,Bench 2,60.5
+PC-435,Starter cartridge,1,2W,m,11.45,4.7,0.59,-11.6,Bench 2,58.8
+PC-501,Door plate,1,2E,L,5.85,7.55,1.4,-6.65,Bench 4,48.8
+PC-502,Rim block,6,2E,m,5.05,7.55,0.362,-5.64,Bench 4,46.8
+PC-503,Grab-bar block,1,2E,m,4.25,7.55,1.94,-4.9,Bench 4,45.3
+PC-504,Hinge block,1,2E,m,4.25,7.55,1.94,-4.65,Bench 4,44.8
+PC-505,Door grab bar,1,2E,m,4.25,7.55,1.94,-4.4,Bench 4,44.3
+PC-506,M12 x 40 flush screw,10,2E,m,4.25,7.55,1.715,-4.9,Bench 4,45.3
+PC-507,Hinge barrel,2,2E,m,4.25,7.55,1.715,-4.65,Bench 4,44.8
+PC-508,Hinge pin,4,2E,m,4.25,7.55,1.715,-4.4,Bench 4,44.3
+PC-509,Hinge spring,2,2E,m,4.25,7.55,1.49,-4.9,Bench 4,45.3
+PC-510,Finger stud,4,2E,m,4.25,7.55,1.49,-4.65,Bench 4,44.8
+PC-511,Window glass,16,2E,m,4.25,7.55,1.49,-4.4,Bench 4,44.3
+PC-512,Window gasket,8,2E,m,4.25,7.55,1.265,-4.9,Bench 4,45.3
+PC-513,Window frame,8,2E,m,4.25,7.55,1.265,-4.65,Bench 4,44.8
+PC-514,Outer seal,1,2E,L,5.85,7.55,0.6,-6.65,Bench 4,48.8
+PC-515,Heart rubber,1,2W,s,9.85,4.7,0.65,-10.25,Bench 2,56.1
+PC-520,Guide block,8,2E,m,4.25,7.55,1.265,-4.4,Bench 4,44.3
+PC-521,Guide bush,8,2E,m,4.25,7.55,1.04,-4.9,Bench 4,45.3
+PC-522,Latch bolt,8,2E,m,4.25,7.55,1.04,-4.65,Bench 4,44.8
+PC-523,Return spring,8,2E,m,4.25,7.55,1.04,-4.4,Bench 4,44.3
+PC-524,Bolt tail,8,2E,m,4.25,7.55,0.815,-4.9,Bench 4,45.3
+PC-525,Cam follower,8,2E,m,4.25,7.55,0.815,-4.65,Bench 4,44.8
+PC-530,Shaft bush,1,2E,m,4.25,7.55,0.815,-4.4,Bench 4,44.3
+PC-531,Lever shaft,1,2E,m,4.25,7.55,0.59,-4.9,Bench 4,45.3
+PC-532,Long key,1,2E,m,4.25,7.55,0.59,-4.65,Bench 4,44.8
+PC-533,Slotted disc,1,2E,m,4.25,7.55,0.59,-4.4,Bench 4,44.3
+PC-534,Retaining ring,1,2E,m,5.05,7.55,1.94,-5.7,Bench 4,46.9
+PC-540,Snatch crank,1,2E,m,5.05,7.55,1.94,-5.45,Bench 4,46.4
+PC-541,Shaft end cap,1,2E,m,5.05,7.55,1.94,-5.2,Bench 4,45.9
+PC-542,Strut rod,2,2E,m,5.05,7.55,1.715,-5.7,Bench 4,46.9
+PC-543,Strut tube,2,2E,m,5.05,7.55,1.715,-5.45,Bench 4,46.4
+PC-544,Strut spring,2,2E,m,5.05,7.55,1.715,-5.2,Bench 4,45.9
+PC-545,Front cover,1,2E,m,5.05,7.55,1.49,-5.7,Bench 4,46.9
+PC-550,Lever boss,1,2E,m,5.05,7.55,1.49,-5.45,Bench 4,46.4
+PC-551,Lever arm,1,2E,m,5.05,7.55,1.49,-5.2,Bench 4,45.9
+PC-552,Grip sleeve,1,2E,m,5.05,7.55,1.265,-5.7,Bench 4,46.9
+PC-553,Grip ring,5,2E,m,5.05,7.55,1.265,-5.45,Bench 4,46.4
+PC-554,Grip collar,1,2E,m,5.05,7.55,1.265,-5.2,Bench 4,45.9
+PC-555,Lock washer,1,2E,m,5.05,7.55,1.04,-5.7,Bench 4,46.9
+PC-556,Lever nut,1,2E,m,5.05,7.55,1.04,-5.45,Bench 4,46.4
+H-12030,M12 x 30 screw,20,bank,medium,0.6,3.663,1.33,-0.6,All,41.7
+H-12040,M12 x 40 screw,21,bank,medium,0.6,3.954,1.33,-0.6,All,41.1
+H-12050,M12 x 50 screw,10,bank,medium,0.6,4.245,1.33,-0.6,All,40.5
+W-12,M12 washer,34,bank,small,0.6,4.027,1.435,-0.6,All,41.0
+PC-F12X25,M12 x 25 flush screw,20,bank,medium,0.6,3.954,1.19,-0.6,All,41.1
+PC-H8X20,M8 x 20 screw,38,bank,medium,0.6,4.245,1.19,-0.6,All,40.5
+PC-F8X16,M8 x 16 flush screw,62,bank,medium,0.6,4.536,1.19,-0.6,All,40.0
+PC-H16X30,M16 x 30 low-head bolt,11,bank,medium,0.6,3.663,1.05,-0.6,All,41.7
+PC-D12X25,12 x 25 dowel pin,38,bank,medium,0.6,3.954,1.05,-0.6,All,41.1
+PC-H16-CAPTIVE,M16 captive dock bolt,4,bank,medium,0.6,4.245,1.05,-0.6,All,40.5

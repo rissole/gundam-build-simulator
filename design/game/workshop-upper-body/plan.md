@@ -1,18 +1,25 @@
 # Upper body workshop
 Build the chest on the west lift, then the core and boosters on the heavy module rig. Install the core work area first so it can use the existing chest.
-Keep every part in view from arrival. Extend the parts hall by 3.20 m beyond its deep aisles and leave the gantry wall alone.
+Keep every part in view from arrival. Later slices extend the parts hall by 3.20 m beyond its deep aisles; the core's doesn't. Leave the gantry wall alone.
 [Existing room](before.svg) · [Proposed room](after.svg) · [Sections](section.svg) · [Build order](stages.svg)
 
-## First playable slice after aisle 3
-Positions are centres in metres, with x east and z toward the gantry. Heights use y. A depth in the parts hall means distance along negative z.
-1. Open aisle 2 to depth 13.65. Turn its three back cabinets onto 2E at 8.25–10.65, in east-to-west order. Pin the foot stock on both sides. Leave all knee places in aisle 1 free for the legs.
-2. Fit the door parts on 2E at x 7.55, depths 4.25–7.45. Put coils on 2W at x 4.70, 8.25–10.65, then the heart at 10.65–13.05. The glass pickup is at depth 10.86.
-3. Fit shell and ring on 3W at x 0.65, depths 8.25–15.45. Both rails start at depth 9.10 by pickup centre. Take the bottom, sides and lid at 8.71, 9.59 and 11.91. The ring quarters are at 11.77.
-4. Keep the aisle 3 bank at z −0.60. In x,y put H-12040 and H-12050 in the vacant large drawers at (3.809,0.28) and (4.391,0.28). Keep H-12030 at (3.663,1.33) and W-12 at (4.0275,1.435).
-5. Centre the coil spindle, heart guide, ring nest and door nest on benches 1–4 at (21.9,4.4), (19.3,4.4), (19.3,1.75) and (21.9,1.75). Feed the glass from smaller z with 1.85 clear for 0.85. Leave each finished piece on its nest until needed.
-6. Keep the heavy rig at (3.25,13), its galleries and steel pads. Reserve 0.24 square for the button at (4.15,12.20) and holds at (3.95,15.60), (3.65,15.25) and (4.55,12.15). The finished door waits upright at (4.42,16.76) and fits last.
-7. Retire the core delivery at (−7,31.3). Wind, assemble, dock and return the yoke on the route below. Use the mounted prototype chest until its replacement arrives. Check its receiver against the new final stroke before enabling docking.
-Under game/workshop change tools/author_workshop_blockout.py, tools/workshop_zones.py, tools/crane_routes.py, scripts/module_supports.gd, scripts/service_crane.gd and scripts/hangar_layout.gd. Add scripts/core_door_stand.gd. Regenerate assets/workshop-layout.json and update assets/manual-chapters.json, assets/build-stages.json and tests/parts_hall_test.gd.
+## First playable slice after aisle 3: the core's place
+Checked by [core_slice.py](core_slice.py), which reads the finished models' sizes, the hall's data and the crane's own positions. Every part's pickup is in [core-homes.csv](core-homes.csv). Metres; a depth is z negative. The hall doesn't grow for this slice.
+1. **Aisle 2 opens** to −21.65 like 1, 3 and 5: one `DEEP_AISLES` entry, `foot_2`. Its three back cabinets lead the new east side, 8.25–10.65, by the generator's own rule.
+2. **The core takes 23 columns** of the hall's own furniture. Doors at 2E 4.25–7.45. On 2W, coils 8.25–10.65, small coil and heart parts 10.65–12.25, heart 12.25–16.25. Shell and ring on 3W 8.25–15.45. An aisle is one job: bench parts in 2, shell in 3. Both windings come off one reel a coil, on one shelf.
+3. **Two new pieces of shelving:** a tall bay, one or half a column wide, for skins, rails, glass and rods standing on end; and a cabinet of 21 small drawers over two wide ones, for the core's 100 small numbers. Its drawers are aimed at by their fronts, like the bank's.
+4. **All ten kinds of core screw are in the bank** at aisle 3's mouth: four are there, six take empty medium drawers. No bin moves. Longest return is 42 to the benches and 28 to the rig, against 71 before.
+5. **No nests or fixtures.** All four benches wind a coil at once. The heart and the door hang in a long hold; the heart's glass needs 0.85 clear ahead of the hold.
+6. **One waiting rack** halfway between the benches and the rig, 0.65 × 3.6 × 2.05 at (8.38, 5.75), facing east: 23 places. Gantry-end bay, from the floor: heart, near panel, far panel, lid. Hall-end bay: door and four coils; four ring quarters, front contact, nose cover; nose, four leads, earth cap, two pads. Beside the rig it met the left spar's crane task and the later bell and nose carts.
+7. **Parking for a parts trolley,** 2 × 1: (20.60, 7.20) by the benches and (6.60, 16.08) by the rig.
+8. **The rig stays at (3.25, 13).** Button post at (4.15, 12.20); stands (3.95, 15.60), (3.65, 15.25) and (4.55, 12.15) stay clear.
+9. **The core's crane trip** ends where the game's does: guide entry (13, 13.35, 28.20), then the 2.2 m slide to (13, 13.35, 26), which is the chest's seat plus the dock's own offset. The yoke lets go with its seat at z 27.245, y 13.895, slides 0.14 back, rises to 19 and goes home. Smallest gaps: 0.055 from its ropes to the chest's rear beam until it has slid back, then 0.136.
+
+**Order gates** the game needs with this slice, for Game Integration:
+- The prepared core and its stand at (−7, 31.3) go only when the built core replaces them.
+- Then the backpack's trip waits for the docked core: "Fit the power core first." Today only the waiting core holds it back.
+- A new game can't start with the core on the rig, because the hip is there. A core stage starts after the pelvis has left the rig, with the core's parts still on their shelves.
+- The core's trip waits for the clamps up and aside, and for the chest locked on the gantry.
 
 ## Room for stock
 There are 861 chest numbers for 3,578 pieces, 154 core numbers for 770 and 663 booster numbers for 4,304. The 1,633 distinct numbers have one home each. Shared parts count once in the table, with the chest first.
@@ -22,16 +29,16 @@ Take the largest of each sorted dimension across uses. Core boxes beyond the spe
 | Section | Used | With growth | Small | Medium | Large | Rack slot numbers | Floor numbers, hand / crane |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Chest including shared stock | 60 | 66 | 238 | 183 | 121 | 181 | 115 / 23 |
-| Core | 19 | 19 | 2 | 43 | 58 | 47 | 0 / 0 |
+| Core, in the hall's own furniture | 23 | 23 | — | — | — | — | 0 / 0 |
 | Boosters | 58 | 76 | 106 | 120 | 116 | 122 | 119 / 39 |
 | Both arms and shoulders, estimated | 24 | 32 | — | — | — | — | — |
 | Head, estimated | 10 | 13 | — | — | — | — | — |
-| Total | 171 | 206 | 346 | 346 | 295 | 350 | 234 / 62 |
+| Total | 175 | 210 | — | — | — | — | 234 / 62 |
 
 Estimate 360 arm and 150 head numbers at 15 per column. Round growth up once per section, 10% for the chest and 30% for boosters, arms and head. The core is already split.
-At −21.65 the 25 pitches per side and three per end give 318. Keep 156 lower pitches. Even using end walls and beds, 206 exceeds 162 by 44. Each 0.80 m step adds 12. Three steps leave eight short. Four give 210 at −24.85, leaving four spare.
+At −21.65 the 25 pitches per side and three per end give 318. Keep 156 lower pitches. Even using end walls and beds, 210 exceeds 162 by 48. Each 0.80 m step adds 12. Four give 210 at −24.85, with none spare.
 Turn the two hip end pitches onto 4E at 7.45–9.05. Carry the reserved ends of 1 and 5 to the new wall. Keep the side stock and all calf pickups, landing gaps and knee reservations. Retire the three old chest and pack columns on 5W at 5.85–8.25 as their loose stock arrives.
-Give the arms 2E at 10.65–24.25 and 2W at 13.05–18.65. Give the head the rest of 2W and the end. Keep growth for arms behind both sides of 1, head on the end of 3, chest on 6E and its end, boosters on 4E, 5 and ends 4 and 6.
+Give the arms 2E at 10.65–24.25 and 2W at 16.25–18.65, and four single columns. Give the head the rest of 2W and the end. Keep growth for arms behind both sides of 1, head on the end of 3, chest on 6E and its end, boosters on 4E, 5 and ends 4 and 6.
 Racks are 0.60 deep on 4.05 centres, leaving 2.85 clear. The opening is 3.20 high. Bridge one to four pitches between 40 mm posts. No front crosses a post. The top pickup limit is 2.10 including a 60 mm plinth.
 Clear drawer width × height × depth is 135 × 60 × 85, 270 × 120 × 170 or 540 × 250 × 350 mm. Leave 3 mm between pieces and 15% free height and capacity. Use the smallest drawer that fits the entire quantity.
 Give each slot 30 mm all round. Stand long stock upright or along the aisle. Turn thin plate carriers to show 80 mm of broad face or show the whole face. Feed repeats to one marked pickup per number from separate stops on the same run. Pull high floor carriers down to picking height.
@@ -40,9 +47,9 @@ Give each slot 30 mm all round. Stand long stock upright or along the aisle. Tur
 Aisles 1–6 run at x 10.175, 6.125, 2.075, −1.975, −6.025 and −10.075. E and W name the side. Returns are the longest in metres for each list, in order, via a 0.75 wide strip. Bold exceeds 35. Floor transfers and final fastening are separate.
 | Face and depth | Lists | Main work edge | Return |
 |---|---|---|---|
-| 2E 4.25–7.45 | Core door | Bench 4 | **49.69** |
-| 2W 8.25–10.65, 10.65–13.05 | Coils, heart | Benches 1, 2 | **60.45, 60.34** |
-| 3W 8.25–15.45 | Shell, ring | Rig, bench 3 | **55.95, 67.03** |
+| 2E 4.25–7.45 | Core door | Bench 4 | **48.9** |
+| 2W 8.25–16.25 | Coils, heart | Benches | **66.9** |
+| 3W 8.25–15.45 | Shell, ring | Rig, bench 3 | **57.6, 73.8** |
 | 6W 2.65–5.85, 5.85–9.05, 9.05–11.45 | Base, dock, skeleton | Lift, rear, lift | 30.35, **48.92, 41.37** |
 | 6W 11.45–17.05, 17.05–20.25 | Cage, floor, wheels | Track | **48.45, 53.72, 54.56** |
 | 6W 20.25–24.25 | Belly | Bench S | **64.56** |
@@ -78,7 +85,7 @@ Sweep load boxes, a 0.18 line and decks 1.72 below the load, 2.30 for the chest.
 Use front rope stops at x 11.9 and 14.1 on z 23.05 and centre stops on z 29.45 and 30.05 with feet at y 14.30 on the first. Leave the head off.
 - Carry stock at y 7 via x −6 to the lift or across z 13 to the rig. Beams clear the lift by 0.150, channels clear C0 by 0.105, other pack pieces clear the left walkway by 0.194 and finished groups clear galleries by 0.590. S and armour travel at 6 with 0.550 to the lift.
 - Raise the chest to 13.10, cross to x 13 and run to z 26. Seat at 12.70 with the rider 3.95 east. The waist clears by 0.950 outside the seat.
-- Take the core axis from (3.25,1.30,13.255) to 1.44 then 18. Cross to x 13, go to z 28.80, lower to 13.35 and approach to 28.55. Ride 3.95 east and 2.15 forward. Galleries clear by 0.238 and the nose by 0.145. Return the yoke at 19 via z 18 to (8.4,20,18), clearing the chest by 0.250.
+- Take the core axis from (3.25,1.30,13.255) to 1.44 then 18. Cross to x 13, go to z 28.80, lower to 13.35 and approach to 28.55. Ride 3.95 east and 2.15 forward. Galleries clear by 0.238 and the nose by 0.145. The yoke's way home is in the first slice.
 - Carry the bells at 17.20 via x 13 to z 29.25 and lower to 10.97. Shift the rider 3.85 west and 2.25 forward. The chest clears by 0.180.
 - Carry the frame at 17.20 to z 28.50, lower to 12.10 and approach to 28.46. Start the deck 4.4 west and 4.1 aft, then slide it to 0.35 forward above the galleries. The frame clears the chest by 0.105.
 - Tip at x 4.55 then 1.95 about z 10.85 and turn ±48°. The rig clears by 0.220. Raise the foot to an estimated 16.04. Ride 2.65 forward until clear, then 3.5 forward. Hold the deck at x 8.6 during the traverse to avoid the chest. This needs up to 7.1 m lateral travel.
@@ -97,7 +104,8 @@ Use the same layout, manual and stage assets as the core slice for each addition
 - Hang a 0.16 × 0.10 × 0.28 pendant from a folding 1.8 arm and fit a retracting stop to the 1.2 × 3.6 × 0.10 track.
 - Fit four padded clamps that hold each plate during screw work on the 5.3 × 1.6 × 2.9 stand.
 - Fit fingers and a folding 1.6 × 0.8 bench to the 1.6 × 2.8 × 2.4 socket stand. Give the 5.3 × 1.1 × 2.1 lead bed removable drums.
-- Fit a tilting catch on the 0.90 × 0.55 × 1.30 post for the 0.80 × 0.25 × 0.80 door, and sliding guides on 0.90 × 0.65 × 0.35 bench nests.
+- The core's waiting rack, 3.6 × 0.65 × 2.05, two bays, with a padded trough for each of its 23 places.
+- The tall bay's rail and toe stop, and the reel shelf.
 - Give the 1.2 × 1.6 × 0.4 yoke two sliding pickups and a bridge lock.
 - Fit pull-down carriers on the 3.5 high C beds and 4.2 high P beds, rolling toes on the 3.22 beam bed and 2.40 pack bed, and dividers on the 1.9 deep B beds.
 - Fit locking wheels on a 1.4 square inverted engine cart rated for 1.1 t with the joint ring at 0.45. Add a 1.75 turntable and a 1.9 square four-post nose stand.
