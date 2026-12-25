@@ -36,6 +36,7 @@ SCOPE = ("hip_frame", "hip_waist", "hip_armour", "pelvis", "hip_cylinders_a", "h
 GANTRY_STEPS = {"HL-19": "left_leg_dock", "HL-20": "left_leg_dock", "HR-19": "right_leg_dock", "HR-20": "right_leg_dock"}
 # Heavy Module Bay (workshop_zones.ANCHORS["module"], the blockout's
 # HEAVY_BAY); the hip centre is 1.2 m above the floor on the rig.
+import core_storage  # noqa: E402
 import workshop_zones  # noqa: E402
 BX, BZ = (float(v) for v in workshop_zones.ANCHORS["module"])
 HIP_Y = 1.2
@@ -58,6 +59,10 @@ def box(center, size):
 
 def tube(center, outer, inner, length, axis="y"):
     return dict(shape="tube", center=[r(v) for v in center], outer=r(outer), inner=r(inner), length=r(length), axis=axis)
+
+
+# A bare barrel's flange end, down from the base eye's centre: what it stands on.
+BARREL_FOOT = .099
 
 
 class Doc:
@@ -833,7 +838,7 @@ class Hip:
         doc = self.doc
         C = "hip_cylinder"
         definition = self.assembly(C, "Hip cylinder", "PV-201", "PV-201__001",
-                                   [tube([0, -.46, 0], .07, 0, .76), tube([0, -.085, 0], .095, 0, .03)], "two_hand", ["station"])
+                                   [tube([0, -.4695, 0], .07, 0, .741), tube([0, -BARREL_FOOT - .015, 0], .095, 0, .03)], "two_hand", ["station"])
         # Built on the workbench (user, 2026-12-23: no cylinder bench). At
         # 1.49 m it is too long for one stand, so it hangs between a bench's two
         # (bench_span), held at mid-length and lying along the bench: rail and
@@ -885,7 +890,7 @@ class Hip:
         for n in range(1, 7):
             uid = "PV-201__001" if n == 1 else f"PV-201__{n:03}"
             self.cylinder_builds.append(dict(id=f"cyl_{n}", definition=C, label="Hip cylinder", base=uid,
-                                             home=BARREL_HOMES[n - 1], home_rotation_degrees=[0, 0, 90]))
+                                             home=BARREL_HOMES[n - 1], home_rotation_degrees=[180, 0, 0]))
 
     # Delivery -----------------------------------------------------------
     def crane_page(self, stage, owner, title, goal, sid, task, step, after=()):
@@ -928,49 +933,56 @@ class Hip:
 
 
 # ---------------------------------------------------------------- storage
-# Fixed bin slots (organisation strategy rule 4): each kit line's modules in
-# order, with each family's drawer or shelf. Append-only: a family no longer in
+# Fixed bin slots (organisation strategy rule 4): the kit's modules along the
+# hip aisles in order, from aisle 3's mouth (author_workshop_blockout.py places
+# them), with each family's drawer or shelf. Append-only: a family no longer in
 # the kit leaves its slot empty; a new one takes a free slot in the last module
 # of its carry class (pocket drawers, hand shelves, two-hand decks), or a new
-# module at the end of the line, so no other bin moves.
-HIP_KIT_SLOTS = dict(
-    rig=[
-        ('d', ['PV-H36120', 'PV-H36160', 'PV-H24080']),
-        ('d', ['PV-P40120', None, None]),
-        ('s', ['PV-115', 'PV-104', 'PV-401']),
-        ('s', ['PV-301', 'PV-302', 'PV-303']),
-        ('s', ['PV-311', 'PV-314', 'PV-313']),
-        ('s', ['PV-312', 'PV-321', 'PV-404']),
-        ('s', ['PV-502', 'PV-511', None]),
-        ('L', ['PV-101', 'PV-102-L']),
-        ('L', ['PV-102-R', 'PV-111']),
-        ('L', ['PV-400', 'PV-103']),
-        ('L', ['PV-403', 'PV-330']),
-        ('L', ['PV-530-L', 'PV-530-R']),
-        ('L', ['PV-505', 'PV-520']),
-        ('L', ['PV-540', 'PV-541']),
-        ('L', ['PV-542-L', 'PV-542-R']),
-        ('L', ['PV-550', 'PV-551']),
-        ('L', ['PV-552-L', 'PV-552-R']),
-        ('L', ['PV-521-L', 'PV-510-L']),
-        ('L', ['PV-521-R', 'PV-510-R']),
-    ],
-    cylinder=[
-        ('s', ['PV-202', 'PV-204', 'PV-205']),
-        ('s', ['PV-209', 'PV-206', 'PV-207']),
-        ('s', ['PV-208', 'PV-402', None]),
-        ('L', ['PV-203', None]),
-    ],
-)
+# module at the end of the line, so no other bin moves. The cylinders' kit
+# stands together at aisle 3's mouth, nearest the workbenches they are built on.
+HIP_KIT_SLOTS = [
+    ('d', ['PV-H36120', 'PV-H36160', 'PV-H24080']),
+    ('t', ['PV-207']),
+    ('t', ['PV-205']),
+    ('s', ['PV-115', 'PV-104', 'PV-401']),
+    ('s', ['PV-301', 'PV-302', 'PV-303']),
+    ('s', ['PV-311', 'PV-314', 'PV-313']),
+    ('s', ['PV-312', 'PV-321', 'PV-404']),
+    ('s', ['PV-502', 'PV-511', None]),
+    ('L', ['PV-101', 'PV-102-L']),
+    ('L', ['PV-102-R', 'PV-111']),
+    ('L', ['PV-400', 'PV-103']),
+    ('L', ['PV-403', 'PV-330']),
+    ('L', ['PV-530-L', 'PV-530-R']),
+    ('L', ['PV-203', 'PV-201']),
+    # The hip's small parts, heavy ones low (two drawers a row, from the floor up).
+    ('c', [None, None, 'PV-202', 'PV-204', 'PV-209', 'PV-206', 'PV-402', 'PV-208', 'PV-P40120', 'PV-H12060', 'PV-H24140', None]),
+    ('L', ['PV-540', 'PV-541']),
+    ('L', ['PV-542-L', 'PV-542-R']),
+    ('L', ['PV-550', 'PV-551']),
+    ('L', ['PV-552-L', 'PV-552-R']),
+    ('T', ['PV-505']),
+    ('L', ['PV-521-L', 'PV-510-L']),
+    ('L', ['PV-521-R', 'PV-510-R']),
+    ('P', ['PV-520']),
+]
 CARRY_MODULE = {"pocket": ("d", 3), "hand": ("s", 3), "two_hand": ("L", 2)}
+# Hip hardware the leg's author stocks; its drawers are with the rest.
+LEG_STOCK = ("PV-H12060", "PV-H24140")
+# Whole builds that stand on a deck kept for them instead of a bin: the barrels.
+RESTS = ("PV-201",)
+# How the parts in the tall bays stand: millimetres across, up and in, as their
+# models are drawn, and how many (core_storage.standing).
+KIT_STANDS = {f: core_storage.standing(size, count, core_storage.KINDS[kind][1][0][2:])
+              for f, size, count, kind in (("PV-207", [74, 1157, 77], 6, "t"), ("PV-205", [220, 193, 122], 6, "t"), ("PV-505", [640, 900, 71], 1, "T"))}
 
 
-def kit_modules(parts, families, line):
-    """The line's slot table filled with its families: [(type, families)]."""
-    table = HIP_KIT_SLOTS[line]
-    placed = {f for _, fams in table for f in fams if f}
-    modules = [(t, [f if f in families[line] else None for f in fams]) for t, fams in table]
-    for f in families[line]:
+def kit_modules(parts, families):
+    """The slot table filled with the kit's families: [[type, families]]."""
+    placed = {f for _, fams in HIP_KIT_SLOTS for f in fams if f}
+    kept = {*families, *LEG_STOCK, *RESTS}
+    modules = [[t, [f if f in kept else None for f in fams]] for t, fams in HIP_KIT_SLOTS]
+    for f in families:
         if f in placed:
             continue
         t, n = CARRY_MODULE[parts[key_of(f)]["carry_class"]]
@@ -978,25 +990,8 @@ def kit_modules(parts, families, line):
         if last is not None and None in last[1]:
             last[1][last[1].index(None)] = f
         else:
-            modules.append((t, [f] + [None] * (n - 1)))
+            modules.append([t, [f] + [None] * (n - 1)])
     return modules
-
-
-def kit_columns(parts, families):
-    """The hip's kit: the rig parts' modules go to the parts hall's hip aisles
-    (author_workshop_blockout.py places them, user decision 2026-12-22: one
-    parts hall; its hip run has no room left for these); the cylinder parts
-    stand on their kit cart beside the workbenches they are built on, against
-    the Foot Bay's east wall and facing west. Same column records as the parts
-    hall."""
-    columns = []
-    z = CART_Z0
-    for module, families_ in kit_modules(parts, families, "cylinder"):
-        width = 1.6 if module == "L" else .8
-        columns.append(dict(section="hip_kit", face="back", type=module, families=families_, label="",
-                            x0=CART_X[0], x1=CART_X[1], z0=round(z, 3), z1=round(z + width, 3), facing="west"))
-        z += width
-    return columns, [[module, families_] for module, families_ in kit_modules(parts, families, "rig")]
 
 
 # ---------------------------------------------------------------- equipment
@@ -1013,26 +1008,15 @@ STANDS = {"socket_stand_l": [r(BX - 2.2), 1.1, r(BZ - 4.4)], "socket_stand_r": [
 # clear of the leg rail lanes and the parts hall (coarse; move freely).
 RACK = {"heavy_rack_bearing": ([r(BX - 1.85), .55, r(BZ - 8.6)], .40), "heavy_rack_yoke": ([r(BX), .30, r(BZ - 8.6)], .30),
         "heavy_rack_cradle": ([r(BX + 2.45), .45, r(BZ - 8.6)], .37)}
-# The hip cylinders are built on the workbenches (user, 2026-12-23: "there
-# should be no cylinder bench"), so their kit cart and barrel rack stand in the
-# Foot Bay's east strip, between benches 1 and 4 and the east wall: the cart
-# against the wall from a walkway (0.75 m) south of the crane column, facing
-# west, and the rack against the wall just south of the cart. Both touch the
-# wall and each other, so they leave no narrow gap.
-WALL_X = workshop_zones.INTERIOR[1]
-CART_X = (r(WALL_X - .62), r(WALL_X - .02))
-CART_Z0 = 2.15
-BARREL_RACK = dict(center=[r(WALL_X - .72), .43, 6.9], size=[1.4, .86, 1.5])
 # No rear deck: the backpack later rests on this rig and reaches back past
 # z 14.5. Each gallery's stair climbs from the floor outboard of its deck: west
 # of the left deck and, mirrored, east of the right one.
 REAR_Z = r(BZ + .6)
-# Each barrel lies across the rack (along x, base eye to the west, so its
-# flange end faces the walkway) in a pair of black saddles; its tube rests on
-# the saddles' inner edges, 0.06 m either side of its axis.
-BARREL_PITCH = .24
-BARREL_AXIS_Y = r(BARREL_RACK["size"][1] + .06 + math.sqrt(.07 ** 2 - .06 ** 2))
-BARREL_HOMES = [[r(BARREL_RACK["center"][0] - .5), BARREL_AXIS_Y, r(BARREL_RACK["center"][2] + BARREL_PITCH * (k - 2.5))] for k in range(6)]
+# The six bare barrels stand in a row on the upper deck of their bay in aisle 3,
+# flange down, over their rods; author_workshop_blockout.py checks the bay is there.
+BARREL_BAY = dict(x=.35, z=-2.65, deck=1.15)
+BARREL_PITCH = .25
+BARREL_HOMES = [[BARREL_BAY["x"], r(BARREL_BAY["deck"] - BARREL_FOOT), r(BARREL_BAY["z"] - BARREL_PITCH * (k - 2.5))] for k in range(6)]
 
 
 def gallery_platform(side, deck_y=1.2, width=.9, length=2.6, run=2.05, risers=7):
@@ -1062,8 +1046,6 @@ def equipment_spec(hip):
         slide=dict(keel=KEEL, travel=1.3, carriage_center=[BX, .90, r(BZ - .1)], carriage_size=[.6, .1, .6], handle=[BX, .9, r(BZ - 1.05)]),
         stands={sid: dict(center=c, half_span=1.05, wheel=[1.2, 0, 0]) for sid, c in STANDS.items()},
         rack={sid: dict(position=at, rotation_degrees=[0, 0, 0], stand_height=h, stand_size=[1.0, 1.0]) for sid, (at, h) in RACK.items()},
-        barrel_rack=dict(BARREL_RACK, saddles=[[r(h[0] + dx - BARREL_RACK["center"][0]), r(h[2] - BARREL_RACK["center"][2])]
-                                                 for h in BARREL_HOMES for dx in (.25, .65)]),
         couplings=dict(
             # Each coupling is a plug on the robot's hose tail (hip.md §2), its
             # ring at `offset` from its slot when home, pushed 80 mm down home.
@@ -1132,15 +1114,13 @@ def document():
                  manual_replace={"0": hip.delivery_page}, manual_append=hip.pelvis_pages)
     if not patch["set"]["context_sources"]:
         patch["set"]["context_sources"] = []
-    families = dict(rig=[], cylinder=[])
+    families = []
     for record in doc.items:
         kind = doc.parts.get(record["kind"])
         if kind is None or record["location"] != "bin":
             continue
-        group = "cylinder" if record["part_id"] in {"PV-202", "PV-203", "PV-204", "PV-205", "PV-206", "PV-207", "PV-208", "PV-209", "PV-402"} else "rig"
-        if record["part_id"] not in families[group]:
-            families[group].append(record["part_id"])
-    columns, hall_modules = kit_columns(doc.parts, families)
+        if record["part_id"] not in families:
+            families.append(record["part_id"])
     # Page order per stage, for the manual chapters and the checks.
     chapters = {}
     # Each cartridge's pages run in a row on its own bench (on the jig they
@@ -1181,15 +1161,18 @@ def document():
         }),
         crane_rigging=dict(assemblies=["hip_socket_l", "hip_socket_r", "hip_yaw", "hip_lean"],
                            assembly_ids=["socket_l", "socket_r", "yaw", "lean"], parts=["pv-300"], item_ids=["PV-300__001"]),
-        kit_columns=columns,
-        # The rig parts' kit modules, in their fixed slot order, for the parts
-        # hall's hip aisles (author_workshop_blockout.parts_hall places them).
-        hall_modules=hall_modules,
+        # The kit's modules, in their fixed slot order, for the parts hall's hip
+        # aisles (author_workshop_blockout.parts_hall places them), and the
+        # families whose whole builds stand on their deck.
+        hall_modules=kit_modules(doc.parts, families),
+        rests=list(RESTS),
         # Long parts lie across their shelf and plates stand on edge, so each
         # sits within the 0.54 m shelf depth.
         kit_rotations={**{f: [0, 90, 0] for f in ("PV-101", "PV-102-L", "PV-102-R", "PV-104", "PV-542-L", "PV-542-R", "PV-552-L", "PV-552-R",
                                                   "PV-511", "PV-510-L", "PV-510-R")},
-                       **{f: [90, 0, 0] for f in ("PV-103", "PV-111", "PV-530-L", "PV-530-R")}},
+                       **{f: [90, 0, 0] for f in ("PV-103", "PV-111", "PV-530-L", "PV-530-R")}, "PV-203": [0, 0, 90],
+                       **{f: stands["rotation"] for f, stands in KIT_STANDS.items()}},
+        kit_rails={f: stands["rail"] for f, stands in KIT_STANDS.items() if stands["rail"]},
         equipment=equipment_spec(hip),
         # The crane-delivered loose part's source, as the leg's crane parts record it.
         crane_parts={"PV-300__001": dict(owner="pelvis", slot="bearing", support="heavy_rack_bearing",

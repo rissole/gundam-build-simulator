@@ -824,7 +824,7 @@ CH-424,Brake spring,6,23x9x9,0.011,pocket,cockpit,4W,-8.25,h,1,19
 CH-425,Brake magnet,2,69x69x34,1.013,pocket,cockpit,4W,-8.25,h,1,20
 CH-426,Brake release ring,2,72x28x9,0.044,pocket,cockpit,4W,-8.25,h,1,21
 CH-427,Drive cover,2,228x90x15,0.782,hand,cockpit,4W,-8.25,h,1,22
-CH-428,Gear hood,2,154x153x13,0.214,pocket,cockpit,4E,-13.85,r,1,5
+CH-428,Gear hood,2,154x153x13,0.214,pocket,cockpit,4E,-14.65,r,1,5
 CH-431,Wheel spacer,2,31x31x10,0.022,pocket,cockpit,4W,-8.25,h,1,23
 CH-432,Wheel bearing 25×47,4,46x46x12,0.116,pocket,cockpit,4W,-8.25,h,1,24
 CH-433,Felt ring,2,46x46x4,0.001,pocket,cockpit,4W,-8.25,h,1,25
@@ -857,8 +857,8 @@ CH-476,Hatch lid,1,396x206x12,2.515,hand,cockpit,4W,-10.65,m,1,8
 CH-477,Hatch latch,2,45x22x19,0.066,pocket,cockpit,4W,-8.25,h,1,39
 CH-478,Pedal socket,1,75x36x14,0.243,pocket,cockpit,4W,-8.25,h,1,38
 CH-501,Corner foot,4,300x120x120,3.055,hand,cockpit,4W,-10.65,m,1,22
-CH-502-L,Corner post,2,1872x110x80,19.245,two-hand,cockpit,4E,-13.85,r,1,7
-CH-502-R,Corner post,2,1872x110x80,19.245,two-hand,cockpit,4E,-13.85,r,1,6
+CH-502-L,Corner post,2,1872x110x80,19.245,two-hand,cockpit,4E,-14.65,r,1,7
+CH-502-R,Corner post,2,1872x110x80,19.245,two-hand,cockpit,4E,-14.65,r,1,6
 CH-503,Wall strut,4,610x95x56,2.335,hand,cockpit,4W,-11.45,w,1,10
 CH-504,Window sill,2,1340x100x80,20.88,two-hand,cockpit,4W,-13.85,f,1,3
 CH-505,Rear rail,2,1270x94x80,21.05,two-hand,cockpit,4W,-13.85,f,1,4
@@ -893,12 +893,12 @@ CH-557,Top rear panel,1,1360x1123x20,1.795,two-hand,floor,C1,,by hand,1,
 CH-558,Top front panel,1,1360x330x20,0.506,two-hand,cockpit,4W,-15.45,g,1,4
 CH-559,Roof panel,2,1360x775x20,1.265,two-hand,floor,C1,,by hand,2,
 CH-561,Panel stud,20,45x21x21,0.035,pocket,cockpit,4W,-8.25,h,1,55
-CH-571,Low side pad,2,1310x608x19,13.552,hand,cockpit,4E,-12.25,L,1,2
+CH-571,Low side pad,2,1310x608x19,13.552,hand,cockpit,4E,-13.05,L,1,2
 CH-572,Corner pad,4,1146x98x27,1.964,hand,cockpit,4W,-15.45,g,1,5
 CH-573,Low rear pad,1,1160x927x18,17.904,two-hand,floor,C1,,by hand,1,
 CH-574,Top rear pad,1,1160x1027x18,19.613,two-hand,floor,C1,,by hand,1,
-CH-575,Front roof pad,1,1198x694x18,12.963,two-hand,cockpit,4E,-9.05,L,1,2
-CH-576,Rear roof pad,1,1198x674x18,12.708,two-hand,cockpit,4E,-10.65,L,1,2
+CH-575,Front roof pad,1,1198x694x18,12.963,two-hand,cockpit,4E,-9.85,L,1,2
+CH-576,Rear roof pad,1,1198x674x18,12.708,two-hand,cockpit,4E,-11.45,L,1,2
 CH-577,Window top pad,2,1310x178x19,3.987,hand,cockpit,4W,-15.45,g,1,6
 CH-578,Door side pad,2,1400x98x14,1.727,hand,cockpit,4W,-15.45,g,1,7
 CH-579,Door step pad,1,1158x326x14,6.342,hand,cockpit,4W,-15.45,g,1,8
@@ -936,7 +936,7 @@ CH-624,Pad clip,8,24x18x18,0.016,pocket,cockpit,4W,-9.85,h,1,35
 CH-625,Screen stud,3,28x20x20,0.03,pocket,cockpit,4W,-9.85,h,1,34
 CH-626,Hinge arm,4,85x43x31,0.356,hand,cockpit,4W,-9.85,h,1,31
 CH-627,Hinge bush,4,31x20x20,0.031,pocket,cockpit,4W,-9.85,h,1,32
-CH-628,Hinge plate,2,160x90x68,1.502,hand,cockpit,4E,-13.85,r,1,4
+CH-628,Hinge plate,2,160x90x68,1.502,hand,cockpit,4E,-14.65,r,1,4
 CH-629,Hinge pin,2,172x22x22,0.282,hand,cockpit,4W,-9.85,h,1,44
 CH-630,Thrust washer,4,32x32x2,0.013,pocket,cockpit,4W,-9.85,h,1,43
 CH-631,Spring foot,2,76x36x31,0.147,hand,cockpit,4W,-9.85,h,1,33
@@ -979,8 +979,8 @@ CH-682,Main short rail,2,540x76x55,5.559,hand,cockpit,4W,-12.25,w,1,3
 CH-683,Main back plate,1,834x644x4,5.663,hand,cockpit,4W,-19.45,L,1,1
 CH-684,Main feed bar,2,760x24x24,0.503,hand,cockpit,4W,-12.25,w,1,4
 CH-685,Main spreader sheet,1,726x536x1,0.654,hand,cockpit,4W,-12.25,w,1,5
-CH-686,Main glass,1,748x558x6,6.261,hand,cockpit,4E,-10.65,L,1,1
-CH-687,Main glass seal,1,748x558x4,0.087,hand,cockpit,4E,-9.05,L,1,1
+CH-686,Main glass,1,748x558x6,6.261,hand,cockpit,4E,-11.45,L,1,1
+CH-687,Main glass seal,1,748x558x4,0.087,hand,cockpit,4E,-9.85,L,1,1
 CH-688,Main cable,1,356x144x35,0.592,hand,cockpit,4W,-9.85,h,1,60
 CH-700-L,Eared block,1,92x75x40,0.375,hand,cockpit,4W,-8.25,h,1,59
 CH-700-R,Eared block,1,92x75x40,0.375,hand,cockpit,4W,-8.25,h,1,58
@@ -1035,16 +1035,16 @@ CH-747,Release button,1,30x30x17,0.019,pocket,cockpit,4W,-9.05,h,1,29
 CH-748,Buckle cover,1,88x88x3,0.167,pocket,cockpit,4W,-9.05,h,1,30
 CH-749-A,Suit socket,1,50x40x28,0.313,pocket,cockpit,4W,-9.05,h,1,33
 CH-749-B,Suit lead,1,235x98x31,0.218,hand,cockpit,4W,-9.05,h,1,34
-CH-751,Wall-side cheek,2,171x168x14,0.741,hand,cockpit,4E,-13.85,r,1,8
-CH-752,Cockpit-side cheek,2,171x168x22,0.746,hand,cockpit,4E,-13.85,r,1,2
+CH-751,Wall-side cheek,2,171x168x14,0.741,hand,cockpit,4E,-14.65,r,1,8
+CH-752,Cockpit-side cheek,2,171x168x22,0.746,hand,cockpit,4E,-14.65,r,1,2
 CH-753,Ball bearing,4,36x36x9,0.053,pocket,cockpit,4W,-9.05,h,1,35
 CH-754,Pivot shaft,2,219x32x32,0.514,hand,cockpit,4W,-9.05,h,1,36
 CH-755,Thrust washer,6,38x38x1,0.008,pocket,cockpit,4W,-9.05,h,1,38
 CH-756,Centring arm,4,118x42x21,0.168,hand,cockpit,4W,-9.05,h,1,39
 CH-757,Centring spring,4,70x8x8,0.013,pocket,cockpit,4W,-9.05,h,1,40
-CH-758,Yoke,2,152x107x44,1.553,hand,cockpit,4E,-13.85,r,1,1
+CH-758,Yoke,2,152x107x44,1.553,hand,cockpit,4E,-14.65,r,1,1
 CH-759,Shaft key,6,30x6x6,0.008,pocket,chest armour,6E,-19.45,m,1,16
-CH-760,Pillar,8,156x14x14,0.169,pocket,cockpit,4E,-13.85,r,1,9
+CH-760,Pillar,8,156x14x14,0.169,pocket,cockpit,4E,-14.65,r,1,9
 CH-761,Foot,8,30x14x14,0.026,pocket,cockpit,4W,-9.05,h,1,37
 CH-762,Stop sleeve,4,36x24x24,0.013,pocket,cockpit,4W,-9.05,h,1,41
 CH-763,Click ball,2,8x8x8,0.002,pocket,cockpit,4W,-9.05,h,1,42
@@ -1069,7 +1069,7 @@ CH-778-C,Wall lead,2,234x82x34,0.059,pocket,cockpit,4W,-9.05,h,1,60
 CH-779-A,Rubber boot,2,95x95x34,0.031,pocket,cockpit,4W,-9.05,h,1,53
 CH-779-B,Boot ring,2,101x101x4,0.033,pocket,cockpit,4W,-9.05,h,1,54
 CH-779-C,Top cover,2,192x176x11,0.255,hand,cockpit,4W,-16.25,g,1,4
-CH-779-D,End cover,4,175x156x57,0.264,hand,cockpit,4E,-13.85,r,1,3
+CH-779-D,End cover,4,175x156x57,0.264,hand,cockpit,4E,-14.65,r,1,3
 CH-781,Floor plate,1,570x345x41,5.296,hand,cockpit,4W,-11.45,w,1,5
 CH-782,Buffer,4,62x18x18,0.012,pocket,cockpit,4W,-9.85,h,1,8
 CH-783,Centre bracket,1,140x125x95,0.897,hand,cockpit,4W,-10.65,m,1,18
@@ -1098,17 +1098,17 @@ CH-806,End plate,4,570x300x25,33.114,two-hand,chest armour,3E,-17.05,w,1,2
 CH-811,Rim,2,928x928x141,248.676,crane,floor,beams,,crane,2,
 CH-812,Back petal,2,603x485x244,108.771,two-hand,floor,C1,,by hand,2,
 CH-813,Side petal,6,603x485x244,109.666,two-hand,floor,C1,,by hand,6,
-CH-814,Crown,2,259x259x70,17.88,hand,chest armour,4E,-18.65,l,1,3
+CH-814,Crown,2,259x259x70,17.88,hand,chest armour,4E,-19.45,l,1,3
 CH-821,Cup liner,8,496x436x226,33.4,hand,chest armour,3E,-9.85,s,3,1
 CH-822,Crown button,2,139x139x48,2.902,pocket,chest armour,6E,-19.45,m,1,1
 CH-823,Angle sensor,2,104x55x55,0.649,pocket,chest armour,6E,-19.45,m,1,3
 CH-824,Sensor lead,2,798x209x19,0.397,pocket,chest armour,6E,-19.45,m,1,14
 CH-825,Dust cap,2,733x733x55,13.004,two-hand,floor,C1,,by hand,2,
 CH-826,Nipple holder,2,71x20x17,0.064,pocket,chest armour,6E,-19.45,m,1,2
-CH-831,Spine shoe,2,265x220x190,30.166,two-hand,chest armour,4E,-17.85,t,1,1
+CH-831,Spine shoe,2,265x220x190,30.166,two-hand,chest armour,4E,-18.65,t,1,1
 CH-832,Spine,2,572x79x79,11.773,two-hand,chest armour,3E,-17.05,w,1,6
 CH-833,Spine foot,2,377x138x100,10.711,two-hand,chest armour,6E,-19.45,m,1,7
-CH-834,C-bridge,2,992x420x160,46.493,two-hand,chest armour,4E,-18.25,t,1,1
+CH-834,C-bridge,2,992x420x160,46.493,two-hand,chest armour,4E,-19.05,t,1,1
 CH-835,Clevis,6,126x120x90,2.882,hand,chest armour,6E,-19.45,m,1,8
 CH-836,Clevis bush,6,52x52x22,0.108,pocket,chest armour,6E,-19.45,m,1,9
 CH-837,Motor pin,6,131x39x39,1.285,hand,chest armour,6E,-19.45,m,1,11
@@ -1116,8 +1116,8 @@ CH-838,Plug arm,2,271x120x38,4.654,hand,chest armour,6E,-19.45,m,1,12
 CH-839,Motor plug,2,79x59x59,0.88,pocket,chest armour,6E,-19.45,m,1,13
 CH-840,Long clevis bush,6,52x52x40,0.171,pocket,chest armour,6E,-19.45,m,1,10
 CH-841,Ring half,4,960x480x180,278.277,crane,floor,beams,,crane,4,
-CH-842,Ring liner,4,712x356x144,28.527,hand,chest armour,4E,-18.65,l,1,1
-CH-843,Dust lip,4,576x288x30,0.876,pocket,chest armour,4E,-17.05,g,1,3
+CH-842,Ring liner,4,712x356x144,28.527,hand,chest armour,4E,-19.45,l,1,1
+CH-843,Dust lip,4,576x288x30,0.876,pocket,chest armour,4E,-17.85,g,1,3
 CH-844,Joint key,4,30x30x30,0.195,pocket,chest armour,6E,-19.45,m,1,4
 CH-845,Ring peg,2,420x130x70,4.962,hand,chest armour,6E,-19.45,m,1,5
 CH-846,Drive lead,2,1015x1007x257,2.007,hand,chest armour,6E,-19.45,m,1,6
@@ -1129,7 +1129,7 @@ CH-852,Corner key,8,84x24x16,0.146,pocket,chest armour,6E,-19.45,m,1,17
 CH-853,Pull strap,2,80x34x20,0.182,pocket,chest armour,6E,-19.45,m,1,18
 CH-855,Vane bush,12,16x16x12,0.013,pocket,chest armour,6E,-19.45,m,1,21
 CH-857,Vane arm,8,99x22x8,0.067,pocket,chest armour,6E,-20.25,m,1,1
-CH-858,Vane,6,794x110x14,4.223,two-hand,chest armour,4E,-17.05,g,1,8
+CH-858,Vane,6,794x110x14,4.223,two-hand,chest armour,4E,-17.85,g,1,8
 CH-859,Catch nose,8,21x18x18,0.019,pocket,chest armour,6E,-20.25,m,1,10
 CH-860,Catch spring,8,15x15x6,0.005,pocket,chest armour,6E,-20.25,m,1,11
 CH-861,Catch cap,8,19x19x6,0.015,pocket,chest armour,6E,-20.25,m,1,12
@@ -1138,7 +1138,7 @@ CH-862-R,Motor bracket,1,86x77x44,1.616,pocket,chest armour,6E,-20.25,m,1,4
 CH-863,Vane motor,2,66x40x32,0.45,pocket,chest armour,6E,-20.25,m,1,6
 CH-864-L,Link bar,1,273x122x30,0.105,hand,chest armour,6E,-20.25,m,1,8
 CH-864-R,Link bar,1,273x122x30,0.105,hand,chest armour,6E,-20.25,m,1,7
-CH-865,Fan plate,2,1044x470x14,27.2,two-hand,chest armour,4E,-16.25,g,1,3
+CH-865,Fan plate,2,1044x470x14,27.2,two-hand,chest armour,4E,-17.05,g,1,3
 CH-866,Filter run,4,600x72x26,5.502,hand,chest armour,3E,-17.85,g,1,5
 CH-867-A,Long tie rod,4,364x8x8,0.142,hand,chest armour,6E,-20.25,m,1,14
 CH-867-B,Short tie rod,4,276x8x8,0.108,hand,chest armour,6E,-20.25,m,1,15
@@ -1156,12 +1156,12 @@ CH-878-A,Hub,2,109x109x56,0.989,hand,chest armour,3E,-13.05,m,1,1
 CH-878-B,Fan blade,14,153x52x48,0.164,pocket,chest armour,3E,-13.05,m,1,2
 CH-878-C,Nose plate,2,107x107x4,0.284,pocket,chest armour,3E,-13.05,m,1,3
 CH-879-A,Fan arm,8,128x49x26,0.278,hand,chest armour,3E,-13.05,m,1,4
-CH-879-B,Fan guard,2,379x379x24,0.59,hand,chest armour,4E,-18.65,l,1,4
+CH-879-B,Fan guard,2,379x379x24,0.59,hand,chest armour,4E,-19.45,l,1,4
 CH-879-C,Cable pipe,2,340x32x32,0.55,hand,chest armour,3E,-13.05,m,1,5
 CH-879-D,Wires,2,592x498x48,0.535,pocket,chest armour,3E,-13.05,m,1,6
 CH-879-E,Plug,2,40x40x34,0.32,pocket,chest armour,3E,-13.05,m,1,7
 CH-879-G,Stone mesh,2,889x396x4,8.445,hand,chest armour,3E,-17.85,g,1,8
-CH-879-H,Filter,2,889x396x43,91.459,hand,chest armour,4E,-16.25,g,2,1
+CH-879-H,Filter,2,889x396x43,91.459,hand,chest armour,4E,-17.05,g,2,1
 CH-879-J,Wire spring,2,889x396x4,0.279,pocket,chest armour,3E,-18.65,g,1,1
 CH-879-K,Rubber seal,2,1126x540x8,0.37,hand,chest armour,3E,-18.65,g,1,2
 CH-879-L,Link pin,8,23x14x14,0.011,pocket,chest armour,6E,-20.25,m,1,9
@@ -1191,7 +1191,7 @@ CH-888-R,Hinge arm,1,344x132x54,10.353,two-hand,chest armour,3E,-13.85,m,1,5
 CH-889-A,Pinion key,1,22x6x5,0.005,pocket,chest armour,3E,-13.85,m,1,7
 CH-889-B,Pinion,1,61x61x27,0.568,pocket,chest armour,3E,-13.85,m,1,8
 CH-890-A,Cross rib,6,1132x60x40,18.995,hand,chest armour,3E,-18.65,g,1,4
-CH-890-B,Side post,2,1575x76x40,36.771,two-hand,chest armour,4E,-16.25,g,1,4
+CH-890-B,Side post,2,1575x76x40,36.771,two-hand,chest armour,4E,-17.05,g,1,4
 CH-890-C,Wedge,12,46x12x9,0.033,pocket,chest armour,3E,-13.85,m,1,9
 CH-891-A,Rubber sheet,1,1490x990x6,9.902,two-hand,floor,C1,,by hand,1,
 CH-892-A,"Armour, top",1,1200x558x147,59.491,two-hand,floor,C1,,by hand,1,
@@ -1242,10 +1242,10 @@ CH-913-L,Lower face plate,1,1504x898x194,163.422,two-hand,floor,C1,,by hand,1,
 CH-913-R,Lower face plate,1,1504x898x194,163.422,two-hand,floor,C1,,by hand,1,
 CH-914-L,Upper face plate,1,1650x779x229,140.594,two-hand,floor,C1,,by hand,1,
 CH-914-R,Upper face plate,1,1650x779x229,140.594,two-hand,floor,C1,,by hand,1,
-CH-915-L,Lower cheek strip,1,1397x348x65,61.039,two-hand,chest armour,4E,-16.25,g,1,6
-CH-915-R,Lower cheek strip,1,1397x348x65,61.039,two-hand,chest armour,4E,-16.25,g,1,5
-CH-916-L,Upper cheek strip,1,976x386x49,49.815,two-hand,chest armour,4E,-16.25,g,1,8
-CH-916-R,Upper cheek strip,1,976x386x49,49.815,two-hand,chest armour,4E,-16.25,g,1,7
+CH-915-L,Lower cheek strip,1,1397x348x65,61.039,two-hand,chest armour,4E,-17.05,g,1,6
+CH-915-R,Lower cheek strip,1,1397x348x65,61.039,two-hand,chest armour,4E,-17.05,g,1,5
+CH-916-L,Upper cheek strip,1,976x386x49,49.815,two-hand,chest armour,4E,-17.05,g,1,8
+CH-916-R,Upper cheek strip,1,976x386x49,49.815,two-hand,chest armour,4E,-17.05,g,1,7
 CH-917-L,Brow plate,1,1428x1229x228,243.993,two-hand,floor,C1,,by hand,1,
 CH-917-R,Brow plate,1,1428x1229x228,243.993,two-hand,floor,C1,,by hand,1,
 CH-918-A,Cam,40,67x47x47,0.305,pocket,chest armour,3E,-14.65,m,1,9
@@ -1278,7 +1278,7 @@ CH-930-L,Front roof plate,1,1578x1048x240,231.012,two-hand,floor,C1,,by hand,1,
 CH-930-R,Front roof plate,1,1578x1048x240,231.012,two-hand,floor,C1,,by hand,1,
 CH-931-L,Rear roof plate,1,1578x1048x240,207.781,two-hand,floor,C1,,by hand,1,
 CH-931-R,Rear roof plate,1,1578x1048x240,207.781,two-hand,floor,C1,,by hand,1,
-CH-932-A,Front segment,1,1500x200x180,367.046,two-hand,chest armour,4E,-18.65,l,1,2
+CH-932-A,Front segment,1,1500x200x180,367.046,two-hand,chest armour,4E,-19.45,l,1,2
 CH-932-B,Rear segment,1,1500x180x100,182.882,two-hand,chest armour,4B,end wall,r,1,4
 CH-933-A,Nose back plate,1,1140x630x20,38.411,two-hand,floor,C1,,by hand,1,
 CH-933-C,Nose stiffener,1,1140x297x20,17.79,hand,chest armour,3E,-19.45,g,1,1
@@ -1299,8 +1299,8 @@ CH-940-L,Middle skin,1,1300x897x20,168.241,two-hand,floor,C1,,by hand,1,
 CH-940-R,Middle skin,1,1300x897x20,168.241,two-hand,floor,C1,,by hand,1,
 CH-941-L,Upper skin,1,1360x746x63,139.102,two-hand,floor,C1,,by hand,1,
 CH-941-R,Upper skin,1,1360x746x63,139.102,two-hand,floor,C1,,by hand,1,
-CH-942-L,Crown plate,1,1349x437x40,59.06,two-hand,chest armour,4E,-17.05,g,1,2
-CH-942-R,Crown plate,1,1349x437x40,59.06,two-hand,chest armour,4E,-17.05,g,1,1
+CH-942-L,Crown plate,1,1349x437x40,59.06,two-hand,chest armour,4E,-17.85,g,1,2
+CH-942-R,Crown plate,1,1349x437x40,59.06,two-hand,chest armour,4E,-17.85,g,1,1
 CH-943,Catch,2,250x80x60,10.291,hand,chest armour,3E,-14.65,m,1,19
 CH-944,Rubber strip,2,1840x40x3,0.265,pocket,chest armour,4B,end wall,r,1,5
 CH-945-A,Damping sheet,2,808x350x8,2.212,hand,chest armour,3E,-19.45,g,1,6
@@ -1369,12 +1369,12 @@ CH-978-G,T-bolt,4,180x116x40,1.491,hand,chest armour,3E,-16.25,m,1,20
 CH-979-B,Snap leaf,6,14x14x8,0.01,pocket,chest armour,3E,-15.45,m,1,2
 CH-981-L,"Ochre frame, bottom",1,655x125x45,6.626,two-hand,chest armour,3E,-17.05,w,1,8
 CH-981-R,"Ochre frame, bottom",1,655x125x45,6.626,two-hand,chest armour,3E,-17.05,w,1,7
-CH-982-L,"Ochre frame, outer",1,1079x129x45,12.243,two-hand,chest armour,4E,-17.05,g,1,5
-CH-982-R,"Ochre frame, outer",1,1079x129x45,12.243,two-hand,chest armour,4E,-17.05,g,1,4
+CH-982-L,"Ochre frame, outer",1,1079x129x45,12.243,two-hand,chest armour,4E,-17.85,g,1,5
+CH-982-R,"Ochre frame, outer",1,1079x129x45,12.243,two-hand,chest armour,4E,-17.85,g,1,4
 CH-983-L,"Ochre frame, top",1,758x149x45,8.392,two-hand,chest armour,3E,-17.05,w,1,10
 CH-983-R,"Ochre frame, top",1,758x149x45,8.392,two-hand,chest armour,3E,-17.05,w,1,9
-CH-984-L,"Ochre frame, inner",1,1047x139x45,10.941,two-hand,chest armour,4E,-17.05,g,1,7
-CH-984-R,"Ochre frame, inner",1,1047x139x45,10.941,two-hand,chest armour,4E,-17.05,g,1,6
+CH-984-L,"Ochre frame, inner",1,1047x139x45,10.941,two-hand,chest armour,4E,-17.85,g,1,7
+CH-984-R,"Ochre frame, inner",1,1047x139x45,10.941,two-hand,chest armour,4E,-17.85,g,1,6
 CH-985-L,Lower vane rail,1,339x37x29,1.847,hand,chest armour,6E,-19.45,m,1,20
 CH-985-R,Lower vane rail,1,339x37x29,1.847,hand,chest armour,6E,-19.45,m,1,19
 CH-986-L,Upper vane rail,1,345x39x39,1.776,hand,chest armour,6E,-20.25,m,1,3

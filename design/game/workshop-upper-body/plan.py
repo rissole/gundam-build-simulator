@@ -221,8 +221,7 @@ for c in H['columns']:
     for j in range(math.floor((a-1.05)/.8+1e-6), ceil((b-1.05)/.8-1e-6)):
         taken[f, j] = 'core' if c['section'].startswith('core') or any(str(v).startswith('PC-') for v in c['families'] if v) else 'proto' if any(str(v)[:2] in ('CH', 'BP', 'SH', 'PD', 'HD') for v in c['families'] if v) else 'lower'
 # The end walls of 4 and 6 open: their bins turn onto the east side, by the generator's own rule.
-reserve('4E', at('4E', 7.45), 1, 'lower')
-reserve('4E', at('4E', 8.25), 1, 'lower')
+reserve('4E', at('4E', 8.25), 2, 'lower')
 reserve('6E', at('6E', 8.25), 3, 'proto')
 for j in range(at('5E', 11.45), 25):                                 # the legs' room no part is named for yet
     taken.pop(('5E', j), None)
@@ -230,7 +229,7 @@ for j in range(at('5W', 14.65), 25):                                  # the legs
     taken.pop(('5W', j), None)
 FACES = {                                                            # job: the runs it fills, in order
     'chest screws': [('6W', 8.25)], 'chest frame': [('6W', 10.65), ('6B', 0), ('6E', 10.65)],
-    'cockpit': [('4W', 8.25), ('4E', 9.05)], 'chest armour': [('6E', 10.65), ('3E', 9.85), ('4E', 9.05), ('3W', 15.45), ('4B', 0), ('3B', 0)],
+    'cockpit': [('4W', 8.25), ('4E', 9.85)], 'chest armour': [('6E', 10.65), ('3E', 9.85), ('4E', 9.85), ('3W', 15.45), ('4B', 0), ('3B', 0)],
     'booster screws': [('8E', 9.05)], 'booster frame': [('2E', 10.65), ('2W', 16.25)],
     'booster engines': [('8E', 9.05), ('8B', 0), ('8W', 9.05)], 'booster tops': [('8W', 9.05), ('9W', 9.05), ('9B', 0), ('9E', 9.05)],
     'leg engines': [('1W', 14.65), ('1E', 9.85), ('1B', 0)],
