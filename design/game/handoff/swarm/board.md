@@ -3,6 +3,19 @@
 Written only by the coordinator, in the main checkout. Opened 2026-12-24.
 Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<packet>`, branch `swarm/<packet>`.
 
+## Current shift
+
+Coordinator replaces this block as work changes. Follow [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery) after every restart or compaction.
+
+- **Recovery snapshot, 25 Dec, main `479ea22b`.** Reset time unknown. Reconcile agents, CI, Astra queue and dirty work before dispatch. Rows and slots below describe the last reports.
+- **First action** — 16 swarm worktrees at inspection. Preserve A3, A4, CH5, F10, M3, V3 and V4p local changes. Assign one owner before resuming A3 and CH5. Both edit chest `direction.md`, `parts/README.md`, `parts/whole.py` and `parts/whole.csv`. Check publishing restrictions below and in packet rows.
+- **Priority 1** — F10a on main. Check chest fix `653086a9` on F10 against review and CI, then finish the live cue check. L6b waits for coverage.
+- **Priority 2** — [V0](V0-look.md) workshop. Verify V1 game pictures first, then one workshop change at a time. Blue hall and lettering approved in principle. Shade and glowing crane teleporter options need pictures. Check V3 outputs before commissioning more.
+- **Paused** — new arm, chest, booster and core scope pending capacity. No new parts, shelves or rigs enter the game until V0 clears. Chest depth is 3.8 m. Preserve outstanding player checks in the [checklist](../../robot-workshop-playtest-checklist.md).
+- **On dispatch** — replace this snapshot with current time and known reset, two active packet IDs, owners, commits, job IDs, next actions, blocked or paused work and user decisions still needed.
+
+## Packets
+
 | Packet | Owner | State | Commit | Blocked on |
 | --- | --- | --- | --- | --- |
 | L1 leg rig names the missing part | Integration | **on main** (batch 1) | `9a8e15c3` | |
@@ -147,22 +160,10 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
   back to back. The rig packet must still settle: Down turns the clamps over *and* squeezes, which breaks "a control never sets off a
   second mechanism" (clamps B avoids it); the lock ring pushes, then turns; and the push must not bring back the dropped tow grip.
 
-## Next for the coordinator
+## Carry forward
 
-1. Batch 1 is on main (tests and stage sequence green). Batch 2: F4, M1, then L2 and F2 as they are accepted. Keep the local
-   branches `swarm/L1`, `swarm/F1` and `swarm/F3` until L2, F2, P2 and F5 are done: they read them.
-2. F2: if a sheet needs redoing, launch the image run (sandbox on), then a fresh Look lead judges it.
-3. P1: run its images (sandbox on), have a fresh Look lead judge them, then publish the core's direction page.
-4. Before the chest build: S1, and a Workshop packet applies F1's list "What the workshop and gantry must
-   allow" (chest 5.98 m wide, opening 6.30) and the pauldron stand move from F3; `final-assembly-plan.md` is still old.
-5. L2 done: write L1b from `L1-handoff.md` and L2's measurements of A21–A23.
-
-## For the user
-
-**With the user:** to play (checklist): knee brackets, fastener bank, engine cradle, deep aisles. Every torso design page is answered.
-**Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
-than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
-recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
+- Before chest equipment integration verify the F1 workshop and gantry clearances (5.98 m chest, 6.30 m opening) and F3 pauldron stand move against current plans.
+- Keep the hip clamp hand wheel, turnover before calf and upper waist band choice in the next digest if still unreported. Verify arm travel for fitting the head against A1.
 
 ## Home paths in public files
 Clean every new `.blend` with `models/tools/blend_clean.py` before its first commit, and scan pictures too: renders carry the source
