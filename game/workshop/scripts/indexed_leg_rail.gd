@@ -890,6 +890,7 @@ func action_error(action: String) -> String:
 		"lift+","lift-","roll+","roll-":
 			if not _leg_at_station():return "Bring a leg to the build station first."
 			var reason: String=game.equipment.busy_reason("source_roll",equipment_id)
+			if reason.is_empty():reason=_cylinder_error()
 			if not reason.is_empty():return reason
 		"rise-":
 			if engaged and _mounted() and retention_state()!="none":return "Remove hip retention first."
@@ -915,6 +916,14 @@ func action_error(action: String) -> String:
 	for need in _needs(action):
 		# The leg cart waits for the table; the table waits for a leg still raised or rolled.
 		if not need.ok:return need.refusal if need.label!="TABLE AT HIP" else _first(need.refusal,"table",3 if lane=="left" else 2)
+	return ""
+
+## A knee cylinder standing in its brackets without both eye pins would fall out of a leg that moves.
+func _cylinder_error() -> String:
+	var slots: Dictionary=game.model.assemblies[active_assembly].slots
+	for side in ["outer","inner"]:
+		var hung: String=side+"_cylinder"
+		if slots.get(hung,"")!="" and (slots[hung+"/upper_pin"]=="" or slots[hung+"/lower_pin"]==""):return "Pin the %s knee cylinder before moving the leg."%side
 	return ""
 
 func _clamp_error() -> String:

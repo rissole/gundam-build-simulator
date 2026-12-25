@@ -47,8 +47,12 @@ func run() -> void:
 	# Left armour fitted as real parts has left the left attachment only.
 	var built: Dictionary = {}
 	# With them go the parts already bolted to one (the engine cradle's heat shield).
-	for uid in JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json")).sources:
-		for node in [data.instances[uid].node]+data.instances[uid].get("with",[]):built[node] = data.instances[uid].source
+	for overlay in ["leg-armour","knee-cylinders"]:
+		for uid in JSON.parse_string(FileAccess.get_file_as_string("res://assets/%s.json"%overlay)).sources:
+			if not data.instances.has(uid):continue  # the knee cylinder's works, until their models arrive
+			for node in [data.instances[uid].node]+data.instances[uid].get("with",[]):built[node] = data.instances[uid].source
+	# The second knee cylinder shows the first one's models.
+	for node in Models.source_nodes(data,"knee-cylinder"):built[node] = "knee-cylinder"
 	var shown_nodes := func(entry: Dictionary) -> Array:
 		var names: Array = entry.get("nodes",Models.source_nodes(data,entry.source).keys()).duplicate();names.sort();return names
 	# By model: the right leg shows all that the left shows or has as built parts.

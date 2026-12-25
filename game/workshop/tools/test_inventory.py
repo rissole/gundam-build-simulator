@@ -41,6 +41,7 @@ ROUTINE = (
     'leg_armour_input_test',  # One thigh stay by hand and the inner plate by crane, by real input; part-built save.
     'leg_aim_visibility_right_test',  # The same for the right leg on the prepared right foot.
     'hip_cylinder_aim_visibility_test',  # Barrels carried onto the workbenches' long holds by the player; cartridge aims visible and in reach (playtest, 2026-12-22).
+    'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
     'model_location_writes_test',
     'equipment_motion_test',
     'eye_bearing_access_test',
@@ -221,6 +222,7 @@ STAGED = {
     'leg_armour_gantry_test': 'left_leg_hung',
     'leg_armour_ride_test': 'left_leg_hung',
     'hip_cylinder_aim_visibility_test': 'hip_cylinders_a',
+    'knee_cylinder_bench_test': 'left_leg_build',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
     'foot_rig_dock_input_test': 'left_leg_build',
