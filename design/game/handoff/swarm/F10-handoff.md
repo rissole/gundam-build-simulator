@@ -15,16 +15,16 @@ Branch `swarm/F10`, worktree `.claude/worktrees/F10`. Testable outcome: every ma
 
 **Walked here, whole, no fault:** core_coils, hip_frame, hip_armour, left_leg_dock, right_leg_build, hip_cylinders_b, right_leg_dock, chest, pauldrons, head, head_sensors. Clean two sessions ago, not rerun here since the walk changed: foot, actuator, foot_drives, foot_sole, hip_waist, pelvis, left_leg_build, hip_cylinders_a. Only core_coils was walked after `d6275b6a`, which changes the walk (`_make_room()`, `_lit_station()`) and every bench stand's cue.
 
-**Faults left, four cases, game or walk not yet proven**
-- `cue_core`: chest p2.6, "the work changed nothing"; p2.7 on not reached. The lit control is the platform's (`service_crane ride:operate`), but `operate()` works `core_guide` by `stages.command()`. Unproven guess, a walk fault: while `core_guide.ride_drives()` the seat is driven by a held key, as `_ride()` does for `ride_seat`.
-- `cue_backpack`: chest p6.1, both `hinge_keeper` places, "the hip assembly is in the way" from all 6 stands and no rope serves them; p9.1, `take_weight`: "Refit both magnetic connectors with the matching crane down at the backpack." The walk has flown the crane off by then, or the page order is wrong.
-- `cue_left_arm` chest p14.2 and `cue_right_arm` p22.2: `drive_1_b_keeper`, the same as the hinge keepers.
-These rigs are due for replacement: fix the cue or the place, don't redesign.
+**The last cases of run 51786977851**
+7. `fc9bd454` Game fault, a dead end: the backpack's hinge keepers (chest p6.1) and shoulder drive 1's lower keeper (p14.2, p22.2) were aimed at their middle, behind a bracket or the arm from every floor and rope. They aim at a rim that shows (`target_offset` in `author_backpack.py`, `author_shoulders.py`; regenerate with `author_leg_prototype.py`). `keeper_rope_input_test`, `drive_keeper_input_test`; both fail on the old definitions.
+8. `e9e4f7f4` Walk fault, `take_weight`: a ridden pack holds itself and the page never lights it; the walk presses what `manual_control_actions()` gives.
+9. `c568329a` Walk fault, `cue_core`: the same held C drives the landed core on to its seat; the walk let go at the landing.
+10. Left-leg walks by time: about 100 s each on the Mac (over 180 s on GitHub), because each part worked all 63 pages a piece at a time, and `jog()` in `build_stages.gd` pushed 1600 ticks (26 s) against the crane at "Move the crane clear.". A jog held by something that does not move gives up after 20 ticks; pages outside a part's range are filled at once; a part stops after its last page. Now 35, 37 and 51 s. Walked clean after this change: left_leg_build (all three), left_leg_dock, right_leg_build, right_leg_dock. core, backpack and both arms passed before it. Not rerun here since it: every other stage and every routine case that uses `stages.jog()`; the GitHub run is their first check.
 
 **Seen, not fixed:** a coil terminal hidden by the coil's own winding on the near side says "Step to one side: the outer winding is in the way." from five places along the bench, where only TURN or TILT helps (coil on stand A, TILT half a turn, `pc-310`). `coil_terminals_input_test` shows it can be fitted. `turn_would_expose()` leaves the near side out on purpose.
 
 **Next, in order**
-1. The four cases above, one commit each, a real-input case for each game fault. Then push and start `ci_result.sh`.
+1. Read the run of this branch's tip: `gh run list --branch swarm/F10 --limit 1`, then `ci_result.sh`. Each cue case should pass under 180 s. A case that newly says "The jog did not reach its stop" points at the 20-tick limit in `jog()` (`build_stages.gd`): something other than the gantry was about to move out of the way.
 2. Pauldron rear closures: the new walk finds no fault, but `_hangs()` counts a gantry rope as a stand. Check left pauldron rear, p28, p29, p32, p33 with `tests/zz_rope_fit.gd` (`PROBE_STAGE`, `PROBE=owner|slot|rope`), then delete the untracked `zz_*.gd`.
 3. Save-and-load look (JSON round trip of `equipment.save_capture()` / `apply()`); prove the check fails on `810b4d78` (`asked_entries()` and `fetching_first()` need guards there); changed-pages table in `run_review.py` (its `CAP` can drop a changed stage's walk); `review-process.md` "Direction first" and `tests/TESTING.md`; `ci_seconds.py` after a green run; report.
 

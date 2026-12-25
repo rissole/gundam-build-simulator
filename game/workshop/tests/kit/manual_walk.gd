@@ -24,6 +24,7 @@ func walk(stage: String, from: int = 1, to: int = 9999) -> void:
 		var at:=current()
 		if at.is_empty() or str(at.step.chapter.id) not in chapters:break
 		var number:=_number(at)
+		if number>to:break
 		looking=number>=from and number<=to
 		_met(at)
 		var was:=_key()

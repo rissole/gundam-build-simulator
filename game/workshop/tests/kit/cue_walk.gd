@@ -101,6 +101,14 @@ func work_page(owner: String, page: int, allowed: Array) -> void:
 		if step.get("owner","")!=owner or int(step.get("page",-1))!=page:break
 		var open: Array=place.objective_slots(step).filter(func(sid):return sid in allowed and _open(owner,sid) and game.model.slot_definition(owner,sid).has("accepts"))
 		if open.is_empty():break
+		if not looking:
+			# Another case's page: its work without the looks, all its pieces at once.
+			var bare: Array=open.duplicate()
+			if Staging.fill(game,owner,open)==0:break
+			for sid in bare:
+				if not _open(owner,sid):placed(owner,sid)
+			sync()
+			continue
 		var before: int=open.size()
 		if guard==1:probe("opens")
 		var moved:=false
