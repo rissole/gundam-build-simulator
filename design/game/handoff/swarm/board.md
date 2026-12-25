@@ -45,6 +45,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | A1 left arm's direction: how it's built, ranges for the robot fitting its own head | Build Sequence | running | `swarm/A1` | |
 | A2 left arm's concept sheets | Look, Astra draws | v1 sheets drawn, shapes drifted; round 2 (separate pictures over measured guides) queued on Astra (`54895b2f`); user's yes needed before any part breakdown | `swarm/A2` | A1's numbers |
 | W4 homes for the final chest, booster and leg engine lists; hall growth in slices | Workshop | plan on main (fixes after review not re-reviewed). **Before slice 4:** shorten the walks that grew (chest armour to its clamps 92 m there and back, trestles 95, engine cart 125, booster tops 102) | `c888b9c1` | |
+| **F10 every step shows where to go:** foot STEP 3 and 16 light nothing (user, playing: "embarrassing"); a check that asks the live guidance on every page; then L6b's pages | Integration | running, first priority | `swarm/F10` | |
 | W5 shelves for the leg engines ([brief](W5.md)) | Integration | ready; goes with L5, so the bays aren't built empty | | L5's models |
 | CH5 chest loose ends: 102 numbers marked hand-carried weigh over 60 kg (hoist or crane?); `whole.csv` counts the shared screen cable four times instead of two | Build Sequence | waiting | | arm question 1 |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |

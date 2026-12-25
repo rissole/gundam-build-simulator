@@ -22,6 +22,8 @@ You lead **Build Sequence**. You are the only writer of the component documents,
 
 **You may have Astra models made for the rigs** (user, 2026-12-25), with nobody else's approval. Write each brief by `design/game/astra-ways-of-working.md`, with no personal details, and report it as ready; the coordinator starts it when its turn comes, and you accept the result. Simple hardware is modelled without Astra.
 
+**Every step names its target** (user, 2026-12-25). In each step table say what glows to be fetched, what glows as the place or control, and the pose it turns green in. A step where you can't name one isn't designed yet.
+
 Part and rig packets leave no open decisions.
 
 Read `design/game/christmas-swarm-plan.md` ("Lead rules", "How work moves", "Token rules" and your row of "Who does what") and your packet, then only the files the packet names. The coordinator's brief wins where they differ.
