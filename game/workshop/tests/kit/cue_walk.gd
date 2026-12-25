@@ -32,6 +32,8 @@ var _busy:=false
 ## Every hole of a page, or only the first and last of each part in an objective.
 var every:=OS.has_environment("GUNDAM_CUE_EVERY")
 var clock: Dictionary={}
+## False while pages outside a split case are only worked (manual_walk.gd).
+var looking:=true
 func _t(name: String, from: int) -> void:clock[name]=int(clock.get(name,0))+Time.get_ticks_usec()-from
 
 func _init(workshop: Node) -> void:
@@ -113,6 +115,7 @@ func work_page(owner: String, page: int, allowed: Array) -> void:
 			var put: int=Staging.fill(game,owner,[sid],1)
 			_t("fill",t)
 			if put==0:continue
+			placed(owner,sid)
 			moved=true;sync()
 			if not tried_undo and before>1:
 				tried_undo=true
@@ -123,6 +126,8 @@ func work_page(owner: String, page: int, allowed: Array) -> void:
 			elif before==open.size() and open.find(sid)==open.size()/2:probe("half in")
 		if not moved:break
 	_busy=false
+
+func placed(_owner: String, _sid: String) -> void:pass
 
 # --------------------------------------------------------------- the looks
 func sync() -> void:
@@ -153,9 +158,10 @@ func probe(state: String) -> void:
 	var at:=current()
 	if at.is_empty():return
 	var seen:=row(at)
+	if not looking:return
 	var step: Dictionary=at.step
 	var slots: Array=place.objective_slots(step)
-	var load: Dictionary=place.machine_load(step)
+	var load: Dictionary=place.machine_load(step) if place.has_method("machine_load") else {}
 	if at.objective.get("op","")!="" and slots.is_empty() and load.is_empty():
 		seen.control=_control(at,state)
 		return
@@ -224,7 +230,7 @@ func _draws(node: Node3D, point: Vector3) -> bool:
 ## The part for connection `sid` in hand: its place glows and some stand takes it.
 func hold(owner: String, sid: String, state: String) -> void:
 	var at:=current()
-	if at.is_empty() or str(at.step.owner)!=owner:return
+	if not looking or at.is_empty() or str(at.step.owner)!=owner:return
 	var kind:=str(game.model.slot_definition(owner,sid).accepts)
 	if place._carry(kind)=="equipment" or game.model.slot_definition(owner,sid).get("support_required",false):return
 	if game.model.count_at(kind,"bin")<1 and game.model.count_at(kind,"pocket")<1:fault(at,state,kind+" is out of stock");return
@@ -291,6 +297,8 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 		reasons[why]=int(reasons.get(why,0))+1
 	game.camera.global_transform=was
 	game.target={}
+	if not ready and _hangs(point):
+		ready=true;seen.roped=int(seen.get("roped",0))+1
 	if ready:
 		seen.greens+=1
 		if n>=lifted:seen.lifted=int(seen.get("lifted",0))+1
@@ -299,6 +307,16 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 		var keys: Array=reasons.keys();keys.sort_custom(func(a,b):return reasons[a]>reasons[b])
 		fault(at,"in hand","%s: no stand takes it (%s)"%[named if not named.is_empty() else str(at.objective.get("slot",at.objective.get("command",""))),"; ".join(keys.slice(0,3).map(func(key):return "%d× %s"%[reasons[key],key])) if not keys.is_empty() else "no floor within reach"])
 	return ready
+
+## Whether a player hanging on one of the gantry's ropes reaches and sees `point`, by the
+## game's own prediction (rope_access.gd serves()).
+func _hangs(point: Vector3, allowed: Array = [], body_hit: bool = true) -> bool:
+	var rope: Node=game.equipment.get_equipment("rope_access")
+	if rope==null:return false
+	for id in rope.stations:
+		rope._prediction_budget=1
+		if rope.serves(id,{"point":point,"allowed":allowed,"body_hit":body_hit,"depth":.065}):return true
+	return false
 
 func _eye(eye: Vector3, point: Vector3) -> void:
 	var forward:=(point-eye).normalized()

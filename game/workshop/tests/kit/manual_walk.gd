@@ -1,0 +1,216 @@
+extends "res://tests/kit/cue_walk.gd"
+## Walks one stage's chapters in the manual's own order: looks at each objective as
+## the player finds it (cue_walk.gd), then does it with the stage runner's supplied
+## work, and goes on to whatever the manual tracks next. A page or objective of the
+## stage it never stood at, and one its own work does not finish, is a fault.
+## `from` and `to` limit the looks, not the work, so a long stage can be split.
+const Stages=preload("res://scripts/build_stages.gd")
+## Stages whose chapters are not named like them.
+const CHAPTERS := {"foot":["left_foot_frame"],"actuator":["left_foot_core"],"foot_drives":["left_foot_drives"],"foot_sole":["left_foot_sole"],
+	"pelvis":["pelvis_delivery"],"head_sensors":["head_sensors","face"]}
+var stages: RefCounted
+var chapters: Array
+
+static func chapters_of(stage: String) -> Array:return CHAPTERS.get(stage,[stage])
+
+func walk(stage: String, from: int = 1, to: int = 9999) -> void:
+	stages=Stages.new(game);chapters=chapters_of(stage);sync()
+	if _steps().is_empty():faults.append(stage+": the manual has no pages for it");return
+	for turn in 3000:
+		sync()
+		var at:=current()
+		if at.is_empty() or str(at.step.chapter.id) not in chapters:break
+		var number:=_number(at)
+		looking=number>=from and number<=to
+		var was:=_key()
+		var error: String=_do(at)
+		sync()
+		if _key()==was:
+			fault(at,"worked","the manual does not go on: "+(error if not error.is_empty() else "the work changed nothing"))
+			break
+		await game.get_tree().physics_frame
+	var steps:=_steps()
+	for i in range(maxi(from-1,0),mini(to,steps.size())):
+		var step: Dictionary=steps[i]
+		var objectives: Array=step.definition.get("objectives",[])
+		for index in maxi(1,objectives.size()):
+			if not rows.has("%s %d %d"%[step.owner,step.page,index if not objectives.is_empty() else -1]):faults.append("%s p%d.%d %s: never reached"%[step.owner,step.page,index+1,step.definition.get("step",step.title)])
+
+## The stage's pages now. Twin builds are bound to pages as they are built.
+func _steps() -> Array:return progress._order.filter(func(r):return str(r.chapter.id) in chapters)
+
+func _number(at: Dictionary) -> int:
+	var steps:=_steps()
+	for i in steps.size():
+		if str(steps[i].owner)==str(at.step.owner) and int(steps[i].page)==int(at.step.page):return i+1
+	return 0
+
+func _key() -> String:
+	var step: Dictionary=progress.tracked()
+	if step.is_empty():return "done"
+	var filled: int=game.model.assemblies[step.owner].slots.values().filter(func(uid):return not str(uid).is_empty()).size()
+	return progress.hint_key()+str(filled)+str(game.model.assemblies[step.owner].location)
+
+## The current objective, looked at and then worked.
+func _do(at: Dictionary) -> String:
+	var owner: String=str(at.step.owner);var objective: Dictionary=at.objective
+	var load: Dictionary=place.machine_load(at.step) if place.has_method("machine_load") else {}
+	if not load.is_empty():
+		probe("opens")
+		return game.automation.suspend_at_station(load.build,load.station)
+	var via: Dictionary=objective.get("via",{})
+	var machine: String=str(objective.get("machine",via.get("machine","")))
+	var command: String=str(objective.get("command",via.get("command",objective.get("op",""))))
+	if machine.is_empty() or objective.get("op","")=="fit":return _by_hand(at)
+	probe("opens")
+	_leads_away(at,machine,command)
+	return operate(owner,objective,machine,command)
+
+## A walkway lever lit before the part that goes on from it is in hand: the player
+## rides up and must come down again for it (coordinator, 2026-12-25).
+func _leads_away(at: Dictionary, machine: String, command: String) -> void:
+	if not looking or machine!="leg_rail" or not command.begins_with("gallery_") or command.ends_with(":stow"):return
+	if not game.model.held_item().is_empty():return
+	for later in at.step.definition.get("objectives",[]).slice(at.index+1):
+		if later.get("op","")!="fit":continue
+		for sid in later.get("slots",[]):
+			var kind:=str(game.model.slot_definition(str(at.step.owner),sid).get("accepts",""))
+			if kind.is_empty() or not _open(str(at.step.owner),sid) or place._carry(kind)=="equipment" or game.model.count_at(kind,"bin")<1:continue
+			fault(at,"leads away","%s is lit before %s is fetched"%[command,kind]);return
+
+## Hand work: a bench build is hung where the cue shows, a build is set in its seat,
+## and pieces go in one at a time.
+func _by_hand(at: Dictionary) -> String:
+	var owner: String=str(at.step.owner)
+	if str(game.model.assemblies[owner].location)=="loose":
+		probe("opens")
+		var station:=_lit_station(owner)
+		return "no stand is lit for the "+owner if station.is_empty() else game.automation.suspend_at_station(owner,station)
+	var open: Array=place.objective_slots(at.step).filter(func(sid):return _open(owner,sid))
+	for sid in open:
+		var spec: Dictionary=game.model.slot_definition(owner,sid)
+		if not spec.has("assembly") or not _ready(owner,sid):continue
+		probe("opens")
+		var builds: Array=place._build_sources({spec.assembly:str(spec.get("milestone",""))})
+		if builds.is_empty():return "no finished build for "+sid
+		return stages._mount_cylinder(str(builds[0].build),owner,sid)
+	work_page(owner,int(at.step.page),open)
+	return "" if open.any(func(sid):return not _open(owner,sid)) else "nothing fits"+_why(owner,open)
+
+## Where the held build's cue sends it.
+func _lit_station(build: String) -> String:
+	var station:=""
+	var was: String=game.model.assemblies[build].location
+	if not game.model.move_assembly(build,"held").is_empty():return ""
+	var body: Node3D=game.bodies[build];var parent:=body.get_parent();var pose:=body.global_transform
+	body.reparent(game);body.held=true;sync()
+	for goal in place.placements():
+		if goal.has("station") and station.is_empty():station=str(goal.station)
+	body.held=false;body.reparent(parent);body.global_transform=pose
+	game.model.move_assembly(build,was);sync()
+	return station
+
+## A supplied piece leaves its machine work undone, as a hand does: a strip is on but
+## not wound, a knob in but not turned, an axle in but not driven.
+func placed(owner: String, sid: String) -> void:
+	var winder=stages._equipment("coil_winder")
+	if winder!=null:
+		if winder.coils.has(owner):
+			for layer in winder.LAYERS:
+				if sid==winder.coils[owner][layer]:winder._set_turns(owner,layer,0.0)
+		for lock in winder.locked.get(owner,[]):
+			if sid==lock.knob:winder._set_lock(owner,lock.name,0.0)
+	var ram=stages._equipment("knee_ram")
+	if ram!=null and sid==ram.SLOT and ram.rams.has(owner):ram.rams[owner].driven=0.0
+
+## (machine, command) -> the stage runner's own work for it.
+func operate(owner: String, objective: Dictionary, id: String, command: String) -> String:
+	var m: Node=stages._equipment(id)
+	var verb:=command.get_slice(":",0);var arg:=command.trim_prefix(verb+":")
+	match id:
+		"service_crane":return _ride(m,command)
+		"foot_jig":
+			if verb in ["clamps","toe"]:return stages.command(m,verb)
+			return stages.jog(m,verb+("+" if int(m.COMMAND_DIRECTION[command])>0 else "-"))
+		"foot_carrier":return stages.jog(m,verb+("+" if int(m.COMMAND_DIRECTION[command])>0 else "-"))
+		"hip_rig":
+			if verb!="fasten":return stages.command(m,command)
+			Staging.fill(game,owner,objective.slots);return ""
+		"module_supports":return stages._commands(m,["jaw:0","jaw:1","jaw:2","jaw:3"]) if command=="close_jaws" else stages.command(m,command)
+		"workshop_access":return stages.gantry_front(command.get_slice("_",0),command.ends_with("_open"))
+		"leg_rail":return _leg_rail(m,verb,arg)
+		"shin_latches":return stages._shut_latches(owner)
+		"captive_controls":return m.request(arg)
+		"knee_ram":m.rams[arg].driven=m.PROUD;return ""
+		"coil_winder":
+			if command=="wind_outer":Staging.fill(game,owner,objective.slots)
+			if command.begins_with("wind_"):m._set_turns(owner,command.trim_prefix("wind_"),m.TURNS)
+			else:
+				for lock in m.locked.get(owner,[]):m._set_lock(owner,lock.name,1.0)
+			return ""
+		"core_guide":return stages._commands(m,["bolt:0","bolt:1","bolt:2","bolt:3"]) if command=="secure_bolts" else stages.command(m,command)
+		"backpack_hinge":
+			var work: Dictionary={"extend_struts":["strut:0","strut:1"],"lock_struts":["lock:0","lock:1"],"release_struts":["take_weight","lock:0","lock:1"],
+				"close":["close"],"engage_latches":["latch:0","latch:1"],"close_covers":["cover:0","cover:1"]}
+			return stages._commands(m,work[command])
+	if command=="fasten":
+		for sid in objective.slots:
+			var error: String=m.request("fasten:"+sid)
+			if not error.is_empty():return error
+		return ""
+	return m.request(command) if verb=="release" else stages.command(m,command)
+
+func _leg_rail(rail: Node, verb: String, arg: String) -> String:
+	var side:="right" if str(current().step.chapter.id).begins_with("right") else "left"
+	match verb:
+		"carriage":return stages.jog(rail,"carriage-" if arg=="lower" else "carriage+")
+		"support":return stages.tail_stroke(rail,{"under":"in","away":"away","open":"open"}[arg])
+		"gallery_l","gallery_r":return stages.gallery_to(rail,verb,{"stow":0,"low":1,"high":2}[arg])
+		"headstock":return stages.head_stroke(rail,arg)
+		"clamps":return stages.grab_next_leg(rail) if arg=="grab_right" else stages.command(rail,"clamps")
+		"lift":return stages.jog(rail,"lift+" if arg=="up" else "lift-")
+		"roll":return stages.jog(rail,"roll+" if arg=="180" else "roll-")
+		"table":return stages.index_to(rail,{"hip":rail.spec.lanes[side],"build":rail.spec.station_x,"park":rail.spec.lanes.parking}[arg])
+		"travel":return stages.jog(rail,"travel+" if arg=="bay" else "travel-")
+		"rise":return stages.seat_leg(rail)
+		"lower":return stages.jog(rail,"rise-")
+	return "no way to work leg_rail "+verb
+
+## A ridden trip with the ride's own console, captures, magnets and glides. Only the
+## open flight between them is skipped: the crane ride cases fly it.
+func _ride(crane: Node, command: String) -> String:
+	var ride=crane.ride
+	var error:=""
+	match command:
+		"ride_call":
+			var at: Vector3=crane.console_node.global_position
+			_eye(at+Vector3(0,.3,1.3),at)
+			return ride.request("teleport")
+		"ride_pickup":
+			ride.hook=ride._pickup_beam().origin+Vector3.UP*.3
+			return _held(crane,-1.0,func():return ride.docked())
+		"ride_engage":
+			error=ride.engage_error()
+			if error.is_empty():ride._attach()
+			return error
+		"ride_carry":
+			error=_held(crane,1.0,func():return ride.phase=="fly")
+			if not error.is_empty():return error
+			ride.load_frame.origin=crane.route[crane.route.size()-3].origin
+			ride.velocity=Vector3.ZERO;ride._pose();crane._refresh()
+			return ""
+		"ride_land","ride_seat":return _held(crane,-1.0,func():return crane.station=="receiver" and not crane.raised and crane.motion.is_empty())
+		"ride_release":
+			error=ride.release_error()
+			if not error.is_empty():return error
+			ride._release()
+			return _held(crane,1.0,func():return ride.phase=="fly")
+	return "no way to ride "+command
+
+## Space (1) or C (-1) held at the platform's controls until `done`.
+func _held(crane: Node, way: float, done: Callable) -> String:
+	for tick in 4000:
+		if done.call():return ""
+		stages._access_physics()
+		crane.ride.drive(Vector3(0,way,0),.05);crane.physics(.05)
+	return "held %s does not finish: %s %s"%["Space" if way>0 else "C",crane.ride.blocked_reason,crane.blocked_reason]
