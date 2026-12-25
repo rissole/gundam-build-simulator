@@ -22,15 +22,17 @@ const READY = 1.3
 const FLARE = 5.0
 ## The thin wire inside each post's glass burns this much brighter than the
 ## rest, so that the posts read as lit from inside, not as painted orange.
-const FILAMENT = 5.0
+const FILAMENT = 3.5
 ## The button's face from its middle to its rim, as shares of its light.
 const FACE = [[0.0,1.0],[.45,.75],[.85,.4],[1.0,.3]]
 const FACE_RADIUS = .1
-## What the lamps throw on the pad and the floor round it, at rest and flaring.
-const POOL = [.9,5.0]
+## What the lamps throw on the floor round the pad, at rest and flaring. It hangs
+## high and falls off slowly, or the treads below it turn brown.
+const POOL = [.65,4.0]
 const POOL_COLOUR = Color("ff9a40")
 const POOL_REACH = 2.2
-const POOL_Y = .6
+const POOL_Y = .9
+const POOL_FALLOFF = .5
 enum State {IDLE,READY,REFUSED}
 const BUTTON = [IDLE,READY,0.0]
 ## The press: how far the button sinks, and its seconds down and back up. Every
@@ -70,7 +72,9 @@ func setup(at: Vector3, yaw: float) -> void:
 	RigKit.add(self,MODEL,["CraneTeleporter","Duct"]).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	lamps = {"glow":_lamp(GLOW),"filament":_lamp(GLOW),"glass":_lamp(GLASS,GLASS_ALPHA),"button":_lamp(GLOW)}
 	_shade_face(lamps.button)
-	pool = OmniLight3D.new();pool.name = "Pool";pool.position.y = POOL_Y;pool.omni_range = POOL_REACH;pool.light_color = POOL_COLOUR
+	# The light between the treads is matt: a shine there is pink under the hall's lamps.
+	lamps.glow.roughness = .6
+	pool = OmniLight3D.new();pool.name = "Pool";pool.position.y = POOL_Y;pool.omni_range = POOL_REACH;pool.omni_attenuation = POOL_FALLOFF;pool.light_color = POOL_COLOUR
 	pool.light_energy = POOL[0];pool.light_specular = .2;pool.light_volumetric_fog_energy = 0.0;add_child(pool)
 	lamps.filament.emission_energy_multiplier = IDLE*FILAMENT
 	for node in ["Lamp_Floor","Lamp_Rim","Lamp_Posts"]:_light(RigKit.lens(self,MODEL,node,RigKit.at(MODEL,node)))
