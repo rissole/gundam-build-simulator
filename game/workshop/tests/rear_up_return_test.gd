@@ -15,7 +15,7 @@ func back() -> void:
 	bind();driver=PlayerDriver.new(game);pace=4
 	if not dock(carrier) or not await supplied(["shin","fork","spar"]):return
 	var error: String=stages._transfer(CRADLE)
-	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with(CRADLE+"/") or sid.contains("_lower_bracket")))
+	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with(CRADLE+"/") or sid.contains("_lower_bracket") or sid.contains("_manifold")))
 	if error.is_empty():error=stages._park()
 	# The player rode both walkways back down to LOW.
 	for side in ["gallery_l","gallery_r"]:

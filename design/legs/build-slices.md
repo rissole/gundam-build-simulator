@@ -13,7 +13,7 @@ builder's first slice. Slices 1–4 remove pieces from that attachment until non
 | 3 | **Turnover, cradle and shroud** | T01–T04, C01, C02, A21, C05, A26–A29 (A01, A02, A30–A33 here if they need the turnover) | Brief 2; wheel, lift chain and roll ring | Turning the leg over |
 | 4 | **Spar and hip end** (H01–H03 built on the left leg; H08 waits for the turnover) | S13 with the real spar, H01–H03, H08 | Brief 3 | The hip lugs are built, not supplied |
 | 5 | **Knee cylinders** | B01–B07, K01–K10; A00 now waits for the pins | Brief 4; TURN refused for long work | Building and pinning both cylinders |
-| 6 | **Engines** | B08–B13, E01, E02, E04, E05 | Brief 5 | Building both engines and dropping them into their seats |
+| 6 | **Engines** | The 25 pages of [engine/README.md](engine/README.md), which replace B08–B13; then E01, E02, E04, E05 | Its three [model runs](engine/model-briefs/README.md) | Building an engine from single pieces, turning its crank to open the throat; the second built or taken finished |
 | 7 | **Services** | S05, S06 into the real socket, H04, H05, C04, V01–V13, E03, E06 | Brief 6; clatter bar | Plumbing and wiring; the clatter bar |
 | 8 | **Right leg** | All, mirrored | Slices 1–7 played; -R part numbers | The full second leg, or prepared cylinders and engines if the first leg drags |
 
@@ -42,6 +42,9 @@ Slices 2–4 need only their own brief, so models and game work can overlap. Sli
   slice 2 (A15–A18).
 - Slice 3 fits the hanger rails (C05) with no engines in. When slice 6 adds the engines, C05
   moves after E05, because the rails hide a ring bolt.
+- C04 and K02 come after the outer cylinder, V01 with C02: each manifold's bolts show from
+  one side each and only from HIGH, so four walkway rides do for two brackets and two
+  manifolds, two before the first cylinder and two after it.
 - Until slice 5 there are no pinned cylinders to hold the knee. A00 then needs only the
   flange bolts and the axle cap, and the game treats the knee as held.
 - `structural_ready` gates docking today. Each slice adds its own last steps to it.

@@ -1,0 +1,229 @@
+sub_assembly,page,title,control,where,pieces,seconds,units
+Turbopump,p1,Turbine wheel,slide in,bench,22,131,2
+Turbopump,p2,Shaft,mallet and screws,bench,10,67,2
+Turbopump,p3,Middle frame,lower over the shaft,bench,12,92,2
+Turbopump,p4,Bearings,press in,bench,8,46,2
+Turbopump,p5,Cold seal,squeeze and screw,bench,9,55,2
+Turbopump,p6,Impellers,line up and slide,bench,7,61,2
+Turbopump,p7,Spin it,spin,bench,0,18,2
+Turbopump,p8,Volute,lower and seat,bench,4,41,2
+Turbopump,p9,Return ring,close from both sides,bench,5,43,2
+Turbopump,p10,Upper housing,long screws,bench,10,71,2
+Turbopump,p11,Inlet elbow,quarter turn,bench,3,36,2
+Turbopump,p12,Nozzle ring,turn over,bench,3,44,2
+Turbopump,p13,Hot scroll,screws,bench,9,62,2
+Turbopump,p14,Outlet pipe,clamp,bench,6,61,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c1,Screw ring,press and pull,bench,8,57,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c2,Wedge ring,bolts,bench,5,89,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c3,Flare,seat and tighten,bench,11,87,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c4,Armour ring,screw in,bench,17,102,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c5,Cooling jacket,drop and turn,bench,5,48,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c6,Copper liner,lower in,bench,2,27,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c7,Air swirler,slot in,bench,14,84,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c8,Injector,thread by hand,bench,19,105,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c9,Igniters,bolts,bench,10,60,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c10,Air casing,clamp round,bench,5,50,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c11,Crossover pipes,push in,bench,8,54,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c12,Mounting ring,mallet,bench,17,110,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c13,Fuel and hot gas,union nuts,bench,12,74,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c14,Main valve,turn,bench,10,74,2
+"Combustion chamber: injector, copper liner, flare, wedge and screw ring",c15,Turn it over,crane and bolts,bench,16,156,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t1,Stub axles,lower over the taper,bench,6,166,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t2,Axle nuts,"spin on, then torque",bench,18,132,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t3,Fuel plug,press and screw,bench,5,35,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t4,Joint flange,crane and spring ring,engine cart,7,106,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t5,Side plates,screws,engine cart,8,46,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t6,Cross beams,slide down and drive pins,engine cart,10,78,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t7,Fuel pipe and rear socket,push and thread,engine cart,9,59,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t8,Base plate,crane and screws,engine cart,18,150,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t9,Pump brackets,hook over and screw,engine cart,14,92,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t10,Pump in,hoist and bolts,engine cart,6,96,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t11,Wiring loom,press into clips,engine cart,7,45,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t12,Under the chamber,reach up inside,engine cart,8,106,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t13,Pump meets chamber,"lower by crane, wind up",engine cart,3,101,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t14,Barrel,close from both sides,engine cart,6,72,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t15,Twelve big screws,torque in a star,engine cart,24,134,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t16,Outside leads,plug,engine cart,9,51,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t17,Armour ring,"fit the arcs, drive pins",engine cart,16,102,2
+"Thrust frame: axles, frame, barrel, and pump and chamber joined",t18,Last spin and covers,"fingertip, then quarter turns",engine cart,12,149,2
+"Nozzle bell: neck, tube wall, hoops, heat shield, lip",b1,Neck ring,press and snap,floor,18,150,2
+"Nozzle bell: neck, tube wall, hoops, heat shield, lip",b2,Upper ring,torque wrench round the circle,floor,20,187,2
+"Nozzle bell: neck, tube wall, hoops, heat shield, lip",b3,Wall panels,stand in and screw,floor,24,258,2
+"Nozzle bell: neck, tube wall, hoops, heat shield, lip",b4,Seams,snap on,floor,12,114,2
+"Nozzle bell: neck, tube wall, hoops, heat shield, lip",b5,Cooling tubes,swing in and screw,floor,24,258,2
+"Nozzle bell: neck, tube wall, hoops, heat shield, lip",b6,Hoop bands,bolt and nut,floor,24,192,2
+"Nozzle bell: neck, tube wall, hoops, heat shield, lip",b7,Lower ring,"crane, then drive wedges",mobile platform,14,150,2
+"Nozzle bell: neck, tube wall, hoops, heat shield, lip",b8,Fill it,pour and watch,mobile platform,3,56,2
+"Nozzle bell: neck, tube wall, hoops, heat shield, lip",b9,Heat shield,quarter turn,mobile platform,24,174,2
+"Nozzle bell: neck, tube wall, hoops, heat shield, lip",b10,Ribs,hook in,mobile platform,12,114,2
+"Nozzle bell: neck, tube wall, hoops, heat shield, lip",b11,Lip,screws,mobile platform,24,192,2
+"Nozzle bell: neck, tube wall, hoops, heat shield, lip",b12,Turn it over,crane,crane,1,75,2
+"Clamp band: eight shoes, sprung strap, over-centre handle, keepers",d1,Eight shoes,mallet,bench,18,150,2
+"Clamp band: eight shoes, sprung strap, over-centre handle, keepers",d2,Spring link,stack and wind,bench,15,101,2
+"Clamp band: eight shoes, sprung strap, over-centre handle, keepers",d3,Three hinges,push through and bend,bench,8,62,2
+"Clamp band: eight shoes, sprung strap, over-centre handle, keepers",d4,Handle,line up and screw,bench,11,75,2
+"Clamp band: eight shoes, sprung strap, over-centre handle, keepers",d5,Snap it shut,swing with both hands,bench,1,31,2
+Swing arms,box,Front beam,slot together,bench,12,326,1
+Swing arms,boxscrews,Beam screws,screw down,bench,16,94,1
+Swing arms,corners,Corner blocks,mallet,bench,20,228,1
+Swing arms,cheeks,Cheeks,torque wrench,bench,20,306,1
+Swing arms,hinge,Hinge block,press,bench,8,162,1
+Swing arms,cups,Engine cups,line up and screw,bench,20,306,1
+Swing arms,upright,Upright,long screws,bench,16,178,1
+Swing arms,hook,Beam hook,bolt and nut,bench,24,350,1
+Swing arms,caps,Engine caps,swing,bench,24,196,1
+Swing arms,shut,Shut the caps,spin on,bench,8,46,1
+Hinge frame: spine and cross beams,first,First plate,crane,rig,8,170,1
+Hinge frame: spine and cross beams,shut,Lower beam,bolts,rig,14,292,1
+Hinge frame: spine and cross beams,webs,Webs,slide in,rig,15,208,1
+Hinge frame: spine and cross beams,tubes,Tubes and seats,push in,rig,10,86,1
+Hinge frame: spine and cross beams,ribs,Shelves and ribs,tab in,rig,8,92,1
+Hinge frame: spine and cross beams,front,Spine front,bolts,rig,15,235,1
+Hinge frame: spine and cross beams,sides,Side plates,press,rig,12,266,1
+Hinge frame: spine and cross beams,upper,Upper beam,crane,rig,17,323,1
+Hinge frame: spine and cross beams,ties,Tie rods,nuts,rig,17,157,1
+Hinge frame: spine and cross beams,bushes,Hinge bushes,press,rig,12,98,1
+Hinge frame: spine and cross beams,hooks,Pad hooks,mallet,rig,18,164,1
+Hinge frame: spine and cross beams,back,Back plates,hang,rig,12,96,1
+Hinge frame: spine and cross beams,chin,Chin and roof,quarter turn,rig,22,250,1
+Swing arms,hang,Hang the arm,crane,rig,10,132,1
+Swing arms,post,Hinge post,lower and drive,rig,8,170,1
+Swing arms,swing,First swing,push,rig,0,31,1
+Swivel drive,plate,Back plate,press,bench,8,61,2
+Swivel drive,worm,Worm,thread on and screw,bench,11,90,2
+Swivel drive,hub,Hub and sector,line up and drop,bench,8,76,2
+Swivel drive,stops,End stops,set and lock,bench,4,26,2
+Swivel drive,wheel,Bevel wheel,spin on,bench,2,16,2
+Swivel drive,turn,Turn it by hand,turn,bench,0,26,2
+Swivel drive,motor,Motor,clamp,bench,9,59,2
+Swivel drive,cover,Round cover,long screws,bench,16,108,2
+Swivel drive,arm,On the arm,torque wrench,rig,6,60,2
+Swivel drive,boss,Sensor and boss,snap,rig,6,44,2
+"Booster drive: hand wheel, worm and arm gears",case,Gear case,slide in,rig,4,37,1
+"Booster drive: hand wheel, worm and arm gears",wheel,Worm wheel,bolts,bench,8,54,1
+"Booster drive: hand wheel, worm and arm gears",middle,Middle shaft,push in,rig,12,85,1
+"Booster drive: hand wheel, worm and arm gears",worm,Worm,wind in,rig,4,56,1
+"Booster drive: hand wheel, worm and arm gears",bridge,Bearing bridge,nut,rig,13,90,1
+"Booster drive: hand wheel, worm and arm gears",ends,Arm gears,bolts,rig,20,130,1
+"Booster drive: hand wheel, worm and arm gears",couple,Couplings,push on,rig,8,68,1
+"Booster drive: hand wheel, worm and arm gears",side,Side shafts,lay in,rig,22,176,1
+"Booster drive: hand wheel, worm and arm gears",dial,"Dial, and a first turn",turn,rig,5,59,1
+"Booster drive: hand wheel, worm and arm gears",hood,Oil and hood,seal,rig,11,82,1
+Drop beam,springs,Springs,stand up,rig,8,76,1
+Drop beam,rods,Carriages and guide rods,drop in,rig,8,104,1
+Drop beam,struts,Over-centre struts,pin,rig,18,135,1
+Drop beam,box,Box beam,bolts,bench,14,114,1
+Drop beam,works,Grab bars and cranks,slide in,bench,21,152,1
+Drop beam,ends,Tongues and catches,hang,bench,14,106,1
+Drop beam,rodsin,Pull rods,thread,bench,16,114,1
+Drop beam,lid,Close the box,press on,bench,7,52,1
+Drop beam,necks,Necks,bolts,bench,10,78,1
+Drop beam,hang,Hang the beam,crane,rig,4,81,1
+Drop beam,test,First drop,heave,rig,0,46,1
+Power lines,blocks,Pin blocks,press and snap,bench,24,158,1
+Power lines,carrier,Plug carriers,fit and twist,bench,20,154,1
+Power lines,wings,Side sockets,clip on,bench,6,36,1
+Power lines,loom,Wiring in the spine,press into clips,rig,6,56,1
+Power lines,wind,Wind the lines,wind,bench,2,88,1
+Power lines,ends,Plug ends,screw on,bench,10,56,1
+Power lines,lead,Swivel leads,stick on,rig,16,110,1
+Hinge frame: spine and cross beams,cover,Rear cover,slide up,rig,12,81,1
+"Booster drive: hand wheel, worm and arm gears",rim,Hand wheel,screw in,bench,17,127,1
+"Booster drive: hand wheel, worm and arm gears",on,Hand wheel on,nut,rig,5,61,1
+Neck plate,clamps,Roof clamps,clamp,rig,4,34,1
+Neck plate,neck,Neck plate,long screws,bench,21,182,1
+Fin,f1,Spar and keyholes,bolts,bench,11,80,2
+Fin,f2,Catch,"press, push through, nut",bench,5,43,2
+Fin,f3,Ribs and edge,"stand on, screw",bench,14,103,2
+Fin,f4,Skins,mallet,bench,14,98,2
+Fin,f5,Tip,"slide on, screw",bench,3,25,2
+Brow over the core's door,brow,Brow,small screws,bench,21,138,1
+Brow over the core's door,catch,Brow catch,mallet,bench,4,26,1
+On the robot or rig,,1 Bells to the robot,crane ride,robot,0,150,1
+On the robot or rig,,2 Lay both engines in the frame,"carry, both hands",rig,0,60,1
+On the robot or rig,,3 Caps over the axles,swing nuts,rig,0,45,1
+"Clamp band: eight shoes, sprung strap, over-centre handle, keepers",d6,Keepers,torque wrench,engine,16,86,2
+"Clamp band: eight shoes, sprung strap, over-centre handle, keepers",d7,Round the engine,carry,engine,0,46,2
+"Armour shells and latch rails, one booster",r1,Hooks on pins,drop onto pins,bench,9,55,2
+"Armour shells and latch rails, one booster",r2,Springs and lock bar,"hook in springs, screws",bench,15,89,2
+"Armour shells and latch rails, one booster",r3,Thumb test,thumb,bench,0,31,2
+"Armour shells and latch rails, one booster",am,Tongue and groove,slide together,trestles,3,33,2
+"Armour shells and latch rails, one booster",a1,Ribs and claws,"bolts, mallet",trestles,14,144,2
+"Armour shells and latch rails, one booster",r4,Second rail,stack the rail,bench,24,138,2
+"Armour shells and latch rails, one booster",a2,Rails in,bolts from inside,trestles,10,86,2
+"Armour shells and latch rails, one booster",a3,"Lower front, bottom row",stand in grooves,trestles,8,78,2
+"Armour shells and latch rails, one booster",a4,"Lower front, top row","hold on, flat screws",trestles,18,120,2
+"Armour shells and latch rails, one booster",b1,Lower back frame,press and drive,trestles,24,188,2
+"Armour shells and latch rails, one booster",r5,Third rail,stack the rail,bench,24,138,2
+"Armour shells and latch rails, one booster",b2,Lower back skin,"stand in grooves, snap, screws",trestles,23,180,2
+On the robot or rig,,"4 Lift the beam, wheel the engines apart",hand wheel,rig,0,45,1
+On the robot or rig,,"4 Lower armour on: two quarters, then the back",carry,rig,0,90,1
+On the robot or rig,,4 Its latches,latch runner,rig,0,40,1
+On the robot or rig,,"4 Wheel shut, drop the beam",hand wheel,rig,0,40,1
+On the robot or rig,,5 Frame and engines to the robot,crane ride,robot,0,180,1
+On the robot or rig,,6 Turn both bells home,roll the rim,robot,0,60,1
+On the robot or rig,,7 Lift the beam,heave,robot,0,15,1
+On the robot or rig,,8 Wheel the engines apart,hand wheel,robot,0,30,1
+On the robot or rig,,9 Bolt the frame to the chest,eight big bolts,robot,0,90,1
+Power lines,home,Power on,push and twist,robot,0,36,1
+On the robot or rig,,10 Two fins,carry,robot,0,40,1
+Neck plate,neckon,Neck plate on,quarter turn,robot,4,26,1
+Brow over the core's door,browon,Brow on,lift and slide,robot,4,46,1
+Booster top: skeleton,t1,Uprights,"lay in line, screw from both sides",bench,24,246,2
+Booster top: skeleton,t2,Feet and heads,"push in, knock a pin",bench,16,123,2
+Booster top: skeleton,t3,Rack,crane and bolts,rig,21,225,2
+Booster top: skeleton,t4,Tank plug,put together by thumb,bench,5,31,2
+Booster top: skeleton,t5,Joint flange,"slide over, pull up with long screws",rig,21,165,2
+Booster top: skeleton,t6,Tank ring,drop in slots,bench,12,120,2
+Booster top: skeleton,t7,Tank shut,"long screws, a little each",bench,20,153,2
+Booster top: skeleton,t8,Tank in,"slide home, turn the cap",rig,11,91,2
+Booster top: skeleton,t9,Air duct,"slide in, drive on cleats",rig,17,209,2
+Booster top: skeleton,t10,Rim posts,screw in by hand,rig,20,154,2
+Booster top: skeleton,t11,Cross braces,wind nuts until they ring,rig,18,143,2
+Booster top: skeleton,t12,Armour rims,"slide on, lock",rig,12,110,2
+Booster top: skeleton,t13,Neck,bolts from below,rig,23,159,2
+Booster top: skeleton,t14,Neck skins,"hang on, screw",rig,12,96,2
+Intake fan,p1,Motor housing,press and screw from the side,bench,9,73,2
+Intake fan,p2,Motor core,stack on a dowel,bench,7,61,2
+Intake fan,p3,Coils,push outward from the middle,bench,12,66,2
+Intake fan,p4,Wedges and coil ring,slide down and plug,bench,13,75,2
+Intake fan,p5,Guide vanes,"drop into two slots, one screw each",bench,23,215,2
+Intake fan,p6,Magnet rotor,snap on,bench,17,99,2
+Intake fan,p7,Motor together,lower in and press,bench,16,109,2
+Intake fan,p8,Fan disc,tighten one nut,bench,4,37,2
+Intake fan,p9,Fan blades,"slide in, one opposite another",bench,21,187,2
+Intake fan,p10,Spinner,"one long screw, then a push",bench,3,45,2
+Intake fan,p11,Fan casing,"lower over, sunk screws",bench,15,165,2
+Intake fan,p12,Intake lip,drop and turn,bench,1,26,2
+Intake fan,p13,Plugs and lifting eyes,push through and plug,bench,14,88,2
+On the robot or rig,,11 Fans in,hoist and slide home,rig,0,80,1
+Booster top: skeleton,t15,Fan bolts and sleeve,torque in a star,rig,22,151,2
+"Armour shells and latch rails, one booster",r6,Fourth rail,stack the rail,bench,24,138,2
+"Armour shells and latch rails, one booster",c1,Top front frame,"mallet, bolts from inside",trestles,15,139,2
+"Armour shells and latch rails, one booster",c2,Top front skin,quarter turn,trestles,24,158,2
+"Armour shells and latch rails, one booster",d1,Top back frame,press and drive,trestles,24,188,2
+"Armour shells and latch rails, one booster",d2,Top back skin,"hold on, quarter turn, snap",trestles,22,140,2
+"Armour shells and latch rails, one booster",e,Edges and studs,"push on, screw in",trestles,22,204,2
+On the robot or rig,,11 Top armour on,carry,rig,0,60,1
+On the robot or rig,,11 Its latches,latch runner,rig,0,40,1
+"Booster nose, right",n1,Floor and posts,"drop in, bolts",low stand,21,221,2
+"Booster nose, right",n2,Bushes and collar,press in by hand,low stand,6,47,2
+"Booster nose, right",n3,Ribs and stringers,slot together,low stand,24,190,2
+"Booster nose, right",n4,Elbow duct,"lower in, push on clips",low stand,23,154,2
+"Booster nose, right",n5,Arches,bolts from the side,low stand,10,156,2
+"Booster nose, right",n6,Lifting eyes,"hook under, long screws",low stand,12,82,2
+"Booster nose, right",n7,Grille,tongues in slots,bench,8,78,2
+"Booster nose, right",n8,Grille on,"hold up, screws from the front",low stand,4,36,2
+"Booster nose, right",n9,Louvres,"pivot in, close the frame",bench,13,107,2
+"Booster nose, right",n10,Vent linkage,push pins,low stand,12,85,2
+"Booster nose, right",n11,Wiring,plug,low stand,4,42,2
+"Booster nose, right",n12,Side skins,"hang on the ribs, screw",low stand,19,213,2
+"Booster nose, right",n13,Crown,"fit edge to edge, press down",low stand,13,131,2
+"Booster nose, right",n14,Ochre cheek,"hook over the edge, screws",low stand,14,116,2
+On the robot or rig,,12 Noses on,eight bolts,rig,0,80,1
+On the robot or rig,,"13 A top to the robot (right, then left)",crane ride,robot,0,300,1
+On the robot or rig,,14 Snap its band shut,two-handed handle,robot,0,20,1
+Power lines,caps,Port caps,tap through,bench,6,52,1
+Power lines,plugin,Plug in the engines,plug and turn,robot,0,46,1
+On the robot or rig,,16 Wheel both boosters shut,hand wheel,robot,0,30,1
+On the robot or rig,,17 Drop the beam,heave,robot,0,10,1

@@ -90,6 +90,10 @@ def plate(center, size, holes=(), axis="y"):
     return primitive("plate", center=center, size=size, holes=list(holes), axis=axis)
 
 
+def disc(center, outer, length, holes=(), axis="y"):
+    return primitive("ring_plate", center=center, outer=outer, inner=0, length=length, holes=list(holes), axis=axis)
+
+
 def hole(x, z, radius):
     return [x, z, radius]
 
@@ -372,11 +376,12 @@ source("LG-140__001", "LG-140", [0, 5.1, 0], [
     tube([0, 0, 0], .1, 0, 1.0, "x"),
     tube([-.52, 0, 0], .15, 0, .04, "x"),
     # Tapped cap bores are represented as through bores in the shallow end pad.
-    plate([.52, 0, 0], [.04, .18, .30], [hole(y, 0, .005) for y in (-.074, .074)], "x"),
+    disc([.52, 0, 0], .15, .04, [hole(y, 0, .005) for y in (-.074, .074)], "x"),
 ])
 item("LG-140__001", "lg-knee-axle")
 source("LG-150__001", "LG-150", [.555, 5.1, 0], [
-    plate([0, 0, 0], [.03, .20, .32], [hole(y, 0, .0065) for y in (-.074, .074)], "x")])
+    # The model's disc: 300 mm across.
+    disc([0, 0, 0], .15, .03, [hole(y, 0, .0065) for y in (-.074, .074)], "x")])
 item("LG-150__001", "lg-knee-cap")
 
 

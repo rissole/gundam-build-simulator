@@ -16,6 +16,8 @@ const SIDES={"l":[3,4],"r":[1,2]}
 ## The foot-end holes stand behind the cradle's own body, which the game's aim forgives: any
 ## place in reach takes the click, but only this many show the hole. The other pages ask for 10.
 const FRONT_HOLES:=3
+## What stands round the cradle and the knee manifold.
+const REAR:=AABB(Vector3(-2.6,.8,-2.6),Vector3(5.2,6.6,5.2))
 var flown_saves:=0
 var scene: Array
 
@@ -43,7 +45,7 @@ func trip() -> void:
 		if not await bolted_down(side):return
 	expect(crane.secured() and crouched.is_empty(),"four washers and four bolts secure the cradle, all fitted standing: "+str(crouched))
 	refuses_undo("rear up")
-	expect(asks(HOLES[0])=="done" and asks(HOLES[3])=="done" and asks("outer_front_stay")=="fit","both walkways down again, the front stays are next (rear_up_return_test): %s, %s"%[asks(HOLES[0]),asks("outer_front_stay")])
+	expect(asks(HOLES[0])=="done" and asks(HOLES[3])=="done" and asks("feed_manifold")=="gallery_r:high" and asks("outer_front_stay")=="fit","both walkways down again, their pages done (rear_up_return_test): %s, %s"%[asks(HOLES[0]),asks("outer_front_stay")])
 	drawn_cradle()
 
 ## Left for later, as in the manual: the thigh stays and the knee's armour.
@@ -78,16 +80,24 @@ func bolted_down(side: String) -> bool:
 	var stand: Vector3=rail.kit.stand("walkway_"+side)
 	var at: String="engine_cradle/bolt_%d"%SIDES[side][0]
 	expect(asks(at)=="gallery_%s:high"%side,"the page asks for the walkway: "+asks(at))
-	# That side's lower knee bracket, in both hands all the way up.
-	var bracket: String={"l":"inner","r":"outer"}[side]+"_lower_bracket"
-	game.components.collect({"l":"lg-346-b","r":"lg-346-a"}[side]);await frames(4)
+	# The knee manifold on the inner side, the lower knee bracket on the outer: in the hands all the way up.
+	var in_hand: String={"l":"knee_manifold","r":"outer_lower_bracket"}[side]
+	game.components.collect({"l":"lg-500","r":"lg-346-a"}[side]);await frames(4)
 	if not await up_stair(side,Vector3(stand.x,0,stand.z)) or not await throw_walkway(side,2,"up to the cradle"):return false
 	expect(on_deck(side,3.2) and asks(at)=="fit","ridden up, the player stands at the holes: %s, %s"%[game.player.global_position,asks(at)])
 	var up: Vector3=game.player.global_position
-	scene=await looked(NEAR)
+	scene=await looked(REAR)
 	driver.stage_pose("back on the walkway",up);await frames(4)
-	if not await walked_fit(bracket,10,30):return false
-	if not await bracket_bolts(bracket):return false
+	if not await walked_fit(in_hand,10,30):return false
+	if side=="l":
+		# Its own body stands before its other two bolts.
+		scene=await looked(REAR)
+		driver.stage_pose("back on the walkway",up);await frames(4)
+	elif not await bracket_bolts(in_hand):return false
+	for n in SIDES[side]:
+		for small in [["washer","w-12"],["bolt","h-12040"]]:
+			game.model.stock_pocket(small[1]);driver.select_kind(small[1]);await frames(2)
+			if not await walked_fit("knee_manifold/%s_%d"%[small[0],n],10):return false
 	for n in SIDES[side]:
 		for part in [["washer","lg-w36"],["bolt","h-36140"]]:
 			var sid: String="engine_cradle/%s_%d"%[part[0],n]
