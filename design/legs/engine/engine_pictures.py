@@ -4,17 +4,24 @@ import kit, engine as E
 from PIL import Image, ImageDraw, ImageFont
 INK, PAPER = (34, 38, 44), (246, 246, 244)
 def font(n, bold=False): return ImageFont.truetype(kit.FACE, n, index=1 if bold else 0)
+TURN = {"LG-625": 15, "LG-606": 10, "D-12025": 15, "LG-638": 30, "H-16040": 30, "H-10050": 15}      # as in a workshop drawing, pieces set round the axis are turned into the cut
+def inside(q, x, y, z):
+    t = TURN.get(q.piece.pn)
+    if t: x, y = y*math.sin(math.radians(t)), y*math.cos(math.radians(t))
+    return all(l <= v <= h for l, v, h in zip(q.lo, (x, y, z), q.hi)) and q.depth((x, y, z)) > -.0003
+def squeezed(q, z, deg): return z if q.piece.pn != "LG-620" or not deg else -.098+(z+.098)*180/156      # the spring between guide (w -98) and plug (w 82, 58 when open)
+def rows(put, y): return [q for q in put if q.lo[1] <= y <= q.hi[1] or q.piece.pn in TURN]
 ALL = [p for p in E.SUB.pieces if p.page != "x"]+E.bell
 def cutaway(path, k=1.25):
     """An exact section: every pixel asks every piece whether it is inside it, holes and all. Bell to the right."""
     z0, z1, h0, h1 = -335, 712, -436, 436; W, H = int((z1-z0)/k), int((h1-h0)/k); im = Image.new("RGB", (W, H), PAPER); px = im.load(); spots = {}; own = {}
     put = [q for p in ALL for q in p.placed]
     for j in range(H):
-        y = (h1-j*k)/1000; row = [q for q in put if q.lo[1] <= y <= q.hi[1]]
+        y = (h1-j*k)/1000; row = rows(put, y)
         for i in range(W):
             z = (z0+i*k)/1000; x = .032 if (y > .062 and z < -.166 and not (.150 < y < .2835 and -.2165 < z < -.1935)) else .0004      # up the leg, through a valve, its needle and feed pipe; else the middle
             for q in row:
-                if q.lo[2] <= z <= q.hi[2] and q.lo[0] <= x <= q.hi[0] and q.depth((x, y, z)) > 0:
+                if q.lo[2] <= z <= q.hi[2] and inside(q, x, y, z):
                     own[i, j] = q; px[i, j] = kit.COL[q.piece.mat]; spots.setdefault(q.piece.pn, []).append((i, j)); break
     for (i, j), q in own.items():
         if any(own.get((i+a, j+b)) is not q for a, b in ((1, 0), (0, 1))): px[i, j] = tuple(int(c*.35) for c in px[i, j])
@@ -50,7 +57,6 @@ def apart(path):
 def strip(path):
     """Every page in order: what it adds in its colours, what stands already in grey. Head up or bell up as the bench holds it."""
     order = [(p, E.SUB) for p in E.SUB.pages]; i = next(n for n, (p, _) in enumerate(order) if p.id == "e10"); order[i:i] = [(p, E.BELL) for p in E.BELL.pages]; S = os.environ.get("SCRATCH", "/tmp"); w, h = 470, 470; cols = 5; rows = math.ceil(len(order)/cols); page = Image.new("RGB", (cols*w, rows*(h+64)), PAPER); d = ImageDraw.Draw(page)
-    names = {"LG-61": 1}
     for n, (pg, su) in enumerate(order):
         ids = [p.id for p in su.pages]; ps = []
         for p in su.pieces+(E.bell if su is E.SUB and ids.index(pg.id) >= ids.index("e10") else []):
@@ -67,14 +73,14 @@ def crank(path):
     for n, deg in enumerate((0, 180)):
         c, r, s = E.pose(deg); put = [q.moved(c if p.pn in E.CRANK else r if p.pn in E.CON else s) if p.pn in E.CRANK+E.CON+E.SLIDE else q for p in ALL for q in p.placed]; im = Image.new("RGB", (W, H), PAPER); px = im.load(); own = {}
         for j in range(H):
-            y = (h1-j*k)/1000; row = [q for q in put if q.lo[1] <= y <= q.hi[1] and q.piece.pn != "LG-635"]
+            y = (h1-j*k)/1000; row = [q for q in rows(put, y) if q.piece.pn != "LG-635"]
             for i in range(W):
                 z = (z0+i*k)/1000; x = .032 if y > .062 and z < -.166 else .0004
-                q = next((q for q in row if q.lo[2] <= z <= q.hi[2] and q.lo[0] <= x <= q.hi[0] and q.depth((x, y, z)) > 0), None)
+                q = next((q for q in row if q.lo[2] <= z <= q.hi[2] and inside(q, x, y, squeezed(q, z, deg))), None)
                 if q: own[i, j] = q; mv = q.piece.pn in E.CRANK+E.CON+E.SLIDE; b = kit.COL[q.piece.mat]; px[i, j] = (242, 183, 5) if mv else tuple(int(a*.35+150) for a in b)
         for (i, j), q in own.items():
             if any(own.get((i+a, j+b)) is not q for a, b in ((1, 0), (0, 1))): px[i, j] = (70, 74, 80)
-        S.paste(im.resize((W*2, H*2), Image.LANCZOS), (n*(W*2+60), 90)); d.text((n*(W*2+60)+24, 24), ("Shut: the plug stands in the throat, both needles on their seats", "Open: half a turn later, 24 mm down, the fire comes out all round")[n], INK, font(32, True))
+        S.paste(im.resize((W*2, H*2), Image.LANCZOS), (n*(W*2+60), 90)); d.text((n*(W*2+60)+24, 24), ("Shut: the plug stands in the throat, both needles on their seats", "Open: half a turn later, 24 mm back, the fire comes out all round")[n], INK, font(32, True))
     S.save(path, quality=88)
 def main(which=("cut", "apart", "strip", "crank")):
     p = lambda n: os.path.join(kit.HERE, n)
