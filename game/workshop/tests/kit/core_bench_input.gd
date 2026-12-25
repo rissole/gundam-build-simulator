@@ -57,6 +57,7 @@ func aim(label: String, point: Vector3, feet: Vector3) -> void:
 	# Feet settle on the floor after the pose; a player's aim follows.
 	driver.look(point)
 	await frames(2)
+	await bring_carried()
 	game.hud.refresh()
 
 func filled(build: String, sid: String) -> bool:
@@ -67,6 +68,14 @@ func at(build: String) -> String:return game.model.assemblies[build].location
 func middle(build: String) -> Vector3:
 	var body: Node3D = game.bodies[build]
 	return body.global_transform*SolidHandling.bounds(body).get_center()
+
+## A carried part comes along, as on a walk: posing the player would leave it
+## snagged behind the shelves it was taken from.
+func bring_carried() -> void:
+	var carried: WorkshopPart = game.components.held_body
+	if not is_instance_valid(carried) or carried.global_position.distance_to(carried.carry_target) < .05:return
+	carried.global_position = carried.carry_target
+	await frames(6)
 
 ## A carried build catches up with the player, as on a walk.
 func caught_up(body: WorkshopPart) -> void:
@@ -80,7 +89,7 @@ func aim_build(build: String) -> bool:
 	for reach in [1.3,.9]:
 		for side in [Vector3.FORWARD,Vector3.BACK,Vector3.LEFT,Vector3.RIGHT]:
 			await aim("in front of "+build,point,Vector3(point.x+side.x*reach,.025,point.z+side.z*reach))
-			if target().get("build","") == build:return true
+			if target().get("build","") == build and game.automation.access_error().is_empty():return true
 	return false
 
 ## E on a bare build where it stands.
@@ -88,7 +97,7 @@ func take_home(build: String) -> void:
 	expect(await aim_build(build),build+": aimed at where it stands: "+str(target().get("type",""))+" "+str(target().get("build","")))
 	driver.tap(KEY_E)
 	await frames(3)
-	expect(at(build) == "held",build+": E takes the bare one into the hands")
+	expect(at(build) == "held",build+": E takes the bare one into the hands "+toast())
 	await caught_up(game.bodies[build])
 
 ## The carried build hung on `station` by a click from the bench's front.
@@ -117,25 +126,34 @@ func fetch(kind: String) -> bool:
 		expect(false,kind+" has a shelf place")
 		return false
 	var point: Vector3 = game.storage.aim_point(bin)
-	# The drawers are close set: stand, then crouch, until the prompt names this one.
-	for place in [[1.2,false],[.8,false],[.8,true],[1.2,true]]:
-		var feet: Vector3 = point+bin.global_basis.z*place[0]
-		feet.y = .025
-		await aim("in front of the "+kind+" shelf",point,feet)
-		if place[1]:
-			driver.tap(KEY_C)
-			await frames(20)
-			driver.look(point)
-			await frames(2)
-			game.hud.refresh()
-		if shown().to_lower().begins_with(kind+" "):break
-		await stand_up()
+	# The drawers are close set: stand then crouch, straight on then to a side,
+	# until the prompt names this one.
+	var seen: Array = []
+	for crouch in [false,true]:
+		for place in [[1.2,0.0],[.8,0.0],[1.6,0.0],[1.0,.4],[1.0,-.4]]:
+			await stand_up()
+			var feet: Vector3 = point+bin.global_basis.z*place[0]+bin.global_basis.x*place[1]
+			feet.y = .025
+			await aim("in front of the "+kind+" shelf",point,feet)
+			if crouch:
+				driver.tap(KEY_C)
+				await frames(20)
+				driver.look(point)
+				await frames(2)
+				game.hud.refresh()
+			seen.append(shown())
+			if names(kind):break
+		if names(kind):break
+	if not names(kind):print("never aimed at ",kind," in ",bin.global_position,": ",seen)
 	driver.tap(KEY_E)
 	await frames(3)
 	await stand_up()
 	var got: bool = game.model.pocket_for(kind) >= 0 or (not game.model.held_item().is_empty() and game.model.items[game.model.held_item()].kind == kind)
 	expect(got,"E at the shelf takes "+kind+": "+shown()+" "+toast())
 	return got
+
+## Whether the prompt is `kind`'s shelf or drawer.
+func names(kind: String) -> bool:return shown().to_lower().get_slice("\n",0).get_slice(" ",0) == kind
 
 func stand_up() -> void:
 	if not game.crouched:return
