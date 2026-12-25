@@ -1,0 +1,8 @@
+page,title,control,where,part_no,name,count,size_mm,material,job,joint,held_until_then_by,tool,carry,ready_made_because
+brow,Brow,small screws,bench,BP-691,Brow skin,1,2040x270x85,aluminium,the ivory edge over the core's door; hides the cross piece's seams and slots,four hat bars inside it,lies on the bench on its front face,hand,two-hand,
+brow,Brow,small screws,bench,BP-692,Hat bar,4,246x72x60,aluminium,keeps the thin plate straight and hangs it on a stud: a round hole that runs out in a slot,four small screws into the skin's pads,stands on the skin's pads,hand,hand,
+brow,Brow,small screws,bench,H-06012,Screw M6×12,16,15x9x9,steel,"holds a hat bar in the skin, from inside, so nothing shows",M6 thread in the skin's pad,"its thread, turned in by hand",torque wrench,pocket,
+catch,Brow catch,mallet,bench,BP-693,Catch spring,1,154x44x2,spring steel,a flat strip that pushes the catch pin up,two small screws into the skin's pads,"one hand on its two pads, until the screws are in",hand,pocket,
+catch,Brow catch,mallet,bench,H-06012,Screw M6×12,2,15x9x9,steel,holds the catch spring,M6 thread in the skin's pad,"its thread, turned in by hand",torque wrench,pocket,
+catch,Brow catch,mallet,bench,BP-694,Catch pin,1,87x12x12,steel,springs up into the cross piece when the brow has slid home; press its end from below and slide the brow back to take it off,riveted through the end of its spring,its spring,hand,pocket,
+browon,Brow on,lift and slide,robot,BP-695,Hanger stud,4,24x22x22,steel,a short stud with a flat head; the brow hangs on four of them,"M10 thread in the cross piece's under side, tight against its smooth neck","its thread, turned in by hand",torque wrench,pocket,
