@@ -38,7 +38,8 @@ ROUTINE = (
     'knee_bracket_input_test',  # The knee cylinders' upper brackets, carried in under the beam and bolted on from the floor by hand.
     'rear_up_ride_test',  # The engine cradle's trip by hand: the left leg turned rear up, the ride, both walkways climbed and ridden HIGH, its bolts, saves on the hook and half bolted.
     'rear_up_return_test',  # The way back by hand: both front stays from under the leg, then the leg rolled front up and lowered.
-    'leg_armour_input_test',  # One thigh stay by hand and the inner plate by crane, by real input; part-built save.
+    'leg_armour_input_test',  # The hip end, both thigh stays by hand and the inner plate by crane, by real input; part-built save.
+    'leg_armour_knee_input_test',  # Its second half: the knee's plates and the kneecap bracket, their undo and their merged drawing.
     'leg_aim_visibility_right_test',  # The same for the right leg on the prepared right foot.
     'hip_cylinder_aim_visibility_test',  # Barrels carried onto the workbenches' long holds by the player; cartridge aims visible and in reach (playtest, 2026-12-22).
     'model_location_writes_test',
@@ -69,6 +70,7 @@ ROUTINE = (
     'foot_rig_pallet_input_test',  # The same: the empty pallet fetched home.
     'foot_rig_refusals_test',  # Both feet, the whole cycle: no refusal of the foot rig, the foot cradle or the leg clamp handles names a control that is refused itself; each leg turned over, every refusal followed until its control goes. To the built and turned left leg.
     'foot_rig_ghost_test',  # Launched as a player launches: the ghost is all the foot rig moves in each row of the left leg's steps, and none is left on another machine's (playtest 2026-12-24).
+    'foot_rig_ghost_dock_test',  # The same rules through the left leg's docking and its pallet's way home.
     'foot_rig_ghost_right_test',  # The same: the right leg's steps.
     'foot_rig_ghost_cradle_test',  # The same: the foot rig raised under the finished foot.
     'leg_ride_dock_test',  # The leg cart ridden to the bay and back, and the dock button's two holds and lowering, by real input (left leg).
@@ -235,6 +237,7 @@ STAGED = {
     'leg_aim_visibility_right_test': 'right_leg_build',
     'shin_wiring_input_test': 'left_leg_build',
     'leg_armour_input_test': 'left_leg_build',
+    'leg_armour_knee_input_test': 'left_leg_build',
     'calf_armour_input_test': 'left_leg_build',
     'knee_bracket_input_test': 'left_leg_build',
     'rear_up_ride_test': 'left_leg_build',
@@ -254,6 +257,7 @@ STAGED = {
     'foot_rig_refusals_dock_test': 'left_leg_dock',
     'calf_armour_outer_input_test': 'left_leg_build',
     'foot_rig_ghost_test': 'left_leg_build',
+    'foot_rig_ghost_dock_test': 'hip_cylinders_a',
     'backpack_struts_input_test': 'backpack',
     'foot_rig_ghost_right_test': 'right_leg_build',
     'foot_rig_ghost_cradle_test': 'foot_sole',

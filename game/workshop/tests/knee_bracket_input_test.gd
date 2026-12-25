@@ -11,7 +11,7 @@ func run() -> void:
 func brackets() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game)
-	if not dock(carrier) or not supplied(["shin","fork","spar"]):return
+	if not dock(carrier) or not await supplied(["shin","fork","spar"]):return
 	expect(asks("outer_upper_bracket")=="fit" and crane.next_route()==CRADLE,"the brackets come first, and nothing on the leg rig: "+asks("outer_upper_bracket"))
 	for side in [["outer","lg-345-a"],["inner","lg-345-b"]]:
 		var bracket: String=side[0]+"_upper_bracket"
