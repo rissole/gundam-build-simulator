@@ -89,6 +89,8 @@ var grid_origin := Vector2.ZERO
 var grid_dims := Vector2i.ZERO
 var spawn := Vector3.ZERO
 var spawn_cell := -1
+## The orientation room's spec when the walk starts shut in it, else {}.
+var annex := {}
 ## Work decks the game declares, and personnel lifts joining their landings.
 var decks: Array = []
 var rides: Array = []
@@ -170,6 +172,8 @@ func _read_player() -> void:
 	capsule_query.shape = capsule_shape;capsule_query.collision_mask = game.WORLD_MASK
 	capsule_query.exclude = _excluded()
 	spawn = Vector3(game.SPAWN[0],game.SPAWN[1],game.SPAWN[2])
+	annex = _annex()
+	if not annex.is_empty():spawn = Vector3(annex.start[0],annex.start[1],annex.start[2])
 
 func _excluded() -> Array[RID]:
 	var out: Array[RID] = [game.player.get_rid()]
@@ -251,8 +255,21 @@ func _body_of(collider: Object) -> int:
 	return int(body_index.get(collider.get_instance_id(),-1)) if collider != null else -1
 
 # ------------------------------------------------------------------ walk grid
+## While the player is shut in the orientation room, the hangar put away, its
+## floor is all there is to walk.
+func _annex() -> Dictionary:
+	var room: Node = game.equipment.get_equipment("orientation")
+	return room.spec if room != null and room.hidden_part() == "hangar" else {}
+
+## [x low, x high, z low, z high] of the only room there is to walk, or [].
+func _room() -> Array:
+	return [] if annex.is_empty() else [annex.annex.x0,annex.annex.x1,annex.annex.z0,annex.annex.z1]
+
 ## The hangar floor's extent; every walkable place lies above it.
 func _floor_bounds() -> AABB:
+	if not annex.is_empty():
+		var at: Dictionary = annex.annex
+		return AABB(Vector3(at.x0,at.floor-1,at.z0),Vector3(at.x1-at.x0,1,at.z1-at.z0))
 	var floor_body: Node = game.find_child("floorSolid",true,false)
 	var out := AABB()
 	if floor_body is CollisionObject3D:
@@ -1090,7 +1107,7 @@ func _structure() -> void:
 func _write(stage: String) -> void:
 	var walk := {"cell":CELL,"origin":[grid_origin.x,grid_origin.y],"dims":[grid_dims.x,grid_dims.y],"spawn":_v(spawn),"spawn_cell":spawn_cell,
 		"x":Array(cx).map(func(v):return snappedf(v,.001)),"y":Array(cy).map(func(v):return snappedf(v,.001)),"z":Array(cz).map(func(v):return snappedf(v,.001)),
-		"ny":Array(cny).map(func(v):return snappedf(v,.0001)),"body":Array(cbody),"reachable":Array(creach),"decks":decks,"rides":rides}
+		"ny":Array(cny).map(func(v):return snappedf(v,.0001)),"body":Array(cbody),"reachable":Array(creach),"decks":decks,"rides":rides,"room":_room()}
 	var player := {"radius":radius,"height":height,"capsule_y":capsule_y,"eye":eye,"crouch_eye":crouch_eye,"reach":reach,
 		"floor_max_angle_deg":rad_to_deg(floor_angle),"step":step,"floor_snap":game.player.floor_snap_length}
 	var report := {"version":VERSION,"stage":stage,"pages":wanted_pages,"pages_seen":seen_pages,"checks":checks_wanted,
