@@ -75,7 +75,7 @@ The hand's limit of X 4.64 holds only for delivery and the lift: nothing stands 
 - **What stays:** the ball, the cup, the split ring, the motors' bridge, how the socket slides in and is bolted, and every part of the skeleton.
 - **What changes, all in the [socket](../torso/chest/parts/sockets.md):**
   - Middle web CH-803 gets the ring's seat, and long plate CH-802 (right and left) loses the four screw holes for the lids.
-  - The box lids CH-804, saddle CH-805 and end plates CH-806, with their 12 screws, become the turning plate and its housing. The crane's lifting eye in the top lid needs a new place.
+  - The box lids CH-804, saddle CH-805 and end plates CH-806, with their 12 screws, become the turning plate and its housing. The crane takes the socket by three eyes: two in the top lid, one in the crown.
   - Cables CH-846, 847 and 824 get a loop, and the plug bracket CH-848 a new seat.
   - The spine shoe CH-831 and ring peg CH-845 keep their shape and move onto the turning part.
 - **Already modelled?** None. Runs 1 to 4 (base, skeleton and neck, wheels, core dock) aren't touched. Of the changed parts only CH-805 and CH-831 are in run 6, which is on hold; the rest are script-made.

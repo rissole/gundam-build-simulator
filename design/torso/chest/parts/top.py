@@ -74,7 +74,7 @@ add("W-16", "Washer", "m2", [rod((1.56, .75, 15.08), X, .003, .015, .0083)], "Sp
 add("H-16120", "Bolt", "m2", screw((1.563, .75, 15.08), neg(X), .12, 16), "Holds the top on the chest", "Thread in the chest's lug", "Thread", [(.15, 0, 0)], at=[(0, 0, 0), (0, -1.5, 0)], mirror="x", carry="pocket", tool=BOLTED, mat="yellow", apart=(1.2, 0, -.25))
 S_ = "stand"
 PAGES = [
- Page("f1", "Beams", "lay out", S_, "Lay out the beams for the top first.", "A ladder with a gap for the neck", waits=[]),
+ Page("f1", "Beams", "lay out", S_, "Lay out the beams for the top first.", "A ladder with a gap for the neck", waits=[], up=(0, 0, 1)),
  Page("f2", "Side beams", BOLTED, S_, "Screw both side beams on first.", "Sixteen long screws, all sunk: you can lift the frame by one corner"),
  Page("f3", "Port rings", "mallet", S_, "Knock in the four port rings first.", "Four bright rings, one for each lifting post"),
  Page("f6", "Feet", "screw in by hand", S_, "Screw in the four feet under the side beams first.", "Four round feet, turned up to the stop: the finished top stands on the chest by itself"),
@@ -87,7 +87,7 @@ PAGES = [
  Page("c3", "Collar bolts", BOLTED, S_, "Tighten the ten collar bolts first.", "Steel ring, roof and collar pull together"),
  Page("n4", "Nose back plate", "pull through", S_, "Pull in both nose buffers first.", "A long plate on the stand, two rubber feet at its back", waits=[]),
  Page("n5", "Back plate on", BOLTED, S_, "Bolt the nose's back plate to the top first.", "Four long bolts through four spacers: something to build the nose on", waits=["c3", "n4"]),
- Page("n1", "Nose frame", "slide together", S_, "Slide the nose's frame together first.", "Two cheeks and a stiffener slide on: a wedge-shaped box without a lid"),
+ Page("n1", "Nose frame", "slide together", S_, "Slide the nose's frame together first.", "Two cheeks and a stiffener slide on: a wedge-shaped box without a lid", up=(0, 0, 1)),
  Page("n2", "Nose plate", "lower over", S_, "Lay on the nose plate first.", "The top gets its face: one folded ivory plate"),
  Page("n3", "Nose screws", BOLTED, S_, "Screw the nose plate tight first.", "Reach in from below; nothing shows outside"),
  Page("m1", "Onto the chest", "crane", "lift down", "Lower the top on first.", "Four posts rise through the four rings", kind="move", extra=60),

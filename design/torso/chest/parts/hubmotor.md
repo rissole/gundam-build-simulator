@@ -1,6 +1,6 @@
 # Shoulder hub motor with its brake
 
-**One motor: 72 pieces, 31 part numbers (25 its own, 6 shared hardware), 11 pages, about 11 minutes** by the kit's count, about 31 kg. There are two, and both are the same thing.
+**One motor: 72 pieces, 31 part numbers (25 its own, 6 shared hardware), 11 pages, about 11 minutes** by the kit's count, 33 kg. There are two, and both are the same thing.
 Pieces and checks: [hubmotor.py](hubmotor.py); list: [hubmotor.csv](hubmotor.csv).
 
 ![Pulled apart: the motor above, the brake below](hubmotor-apart.jpg)
@@ -16,7 +16,7 @@ Pieces and checks: [hubmotor.py](hubmotor.py); list: [hubmotor.csv](hubmotor.csv
 
 ## The build
 
-All on the bench. It stands on its lip up to page 8, then on its flat end cap.
+Pages 1 to 10 on the bench. It stands on its lip up to page 8, then on its flat end cap.
 
 | # | Page | Control | Goes on, and its joint | Held until then by | You see |
 | --- | --- | --- | --- | --- | --- |
@@ -30,9 +30,9 @@ All on the bench. It stands on its lip up to page 8, then on its flat end cap.
 | 8 | End cap | Push and twist | Seal, cap: three hooks under three lugs | Its lip | It turns a little, like a jar lid, and clicks |
 | 9 | Shaft and sun gear | Nut | Shaft on ribs, spring ring; gear on ribs, nut; cable tube clicks into the cap | The shaft's collar | You can look right through |
 | 10 | **Bench power** | Switch on | – | | Clack: the disc jumps free. One slow turn. Power off: clack, dead still |
-| 11 | Onto the shoulder | Wrench | 6 M12 into the turning plate | The lip in its bore; the motor weighs 33 kg | The gear slips in between three planets |
+| 11 | Onto the shoulder | Hand wheel, then bolts | 6 M12 into the turning plate | Its lip in the bore; it is let down by hand, 33 kg | The gear slips in between three planets |
 
-Page 11 is done at the shoulder, before its box is closed.
+Page 11 is done on the socket stand, after the [turning joint](turn.md) is shut: the wheel turns the joint's arm side up first.
 
 ## Left and right
 

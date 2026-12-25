@@ -2,9 +2,9 @@
 
 Everything is on `swarm/A3`, which holds all of `swarm/CH5` (`644ca17a`). Delete this page once it is on main. The arm's own handoff is `A3-handoff.md`.
 
-## Handing over: the shoulder on its stand (half done)
+## The shoulder on its stand, and who turns heavy work over
 
-The review of `f2dade84` said "merge after fixes", for how the shoulder is held, lifted and turned. The data and the page order are changed; **the pages in Markdown, the pictures and the new check are not finished.** This section outranks what stands further down about the shoulder.
+This section outranks what stands further down about the shoulder. The eight findings of the review of `f2dade84` are closed in data and pages; a fresh review is still to come.
 
 **The support: the socket stand,** the "S" the Workshop has already planned (`workshop-upper-body/plan.md:81`, 1.6 x 2.8 x 2.4), a relative of the hip's two socket stands, with the same hand wheel (three turns for half a turn over). Not modelled. One pedestal stands behind the work and a yellow arm turns on it about a line from back to front, through X 1.85, Z 14.40, 1.10 m above the floor (`AXIS`, `STAND_UP` in `sockets.py`).
 
@@ -15,26 +15,21 @@ The review of `f2dade84` said "merge after fixes", for how the shoulder is held,
 - **The finished socket** hangs on three M20 eyes: one in the crown, two in the top lid.
 - **Trial:** the stand keeps the socket; the crane pulls the ball up to 500 kg. Nothing is lifted by the ball any more.
 
-**One change to a shape, because the lift needs it:** the box lid CH-804 has two M20 holes at Y -0.22 and +0.22 instead of one in the middle. With one, the socket's centre lies 0.08 m beside the line between the eyes and it would tip by about 10 degrees. CH-804 wasn't looked up in `model-runs.md`.
+**One change to a shape, because the lift needs it:** the box lid CH-804 has two M20 holes at Y -0.22 and +0.22 instead of one in the middle. With one, the socket's centre lies 0.08 m beside the line between the eyes and it would tip by about 10 degrees.
 
-| # | Finding | State |
-| --- | --- | --- |
-| 1 | Lift by the test ball | Data closed (`sockets.py` pages trial, side; `EYES`). **Open:** `sockets.md:46,102,114` still say the old thing |
-| 2 | Ring halves, mouth up | Data closed: "Ring and ball off" is new, then the stand turns to "as on the robot", then peg and halves. **Open:** `sockets.md:47` |
-| 3 | Box: "motor up", lid "the floor" | Data closed: walls stand round the motor, the saddle comes down last by crane. **Open:** `sockets.md:29` and the build table |
-| 4 | Turning 122 to 595 kg by hand | Data closed; `LEAVES` now says `sockets.side`. **Open:** the check, below, and the build table in `turn.md` |
-| 5 | `turn.md` page 14 tips | Data closed: held by its flange. **Open:** `turn.md`, page list (16 pages now) |
-| 6 | Peg; free order | Steel named in CH-845 (42CrMo4, quenched and tempered). The bridge now waits for the ring halves. **Open:** `sockets.md:65`, "Free order" |
-| 7 | Side plates "stand on the foot" | Closed in `neck.py` and `neck.csv` |
-| 8 | 31 kg; liners "hand" | **Open:** `hubmotor.md:3` says 31, computed 33, and its page 11 has a new control. CH-842 (28 to 34 kg) and CH-821 (31 to 39 kg by a rough count) are still "hand" |
+CH-804 is made by script (`model-runs.md`, "Flat and straight"): no Astra brief names it, and the drawings show no holes.
 
-**The new check, `turnovers` in `whole.py`** (`python3 whole.py turns`, one minute; also part of `fit`) runs and **fails with 15 pages:**
+**`turnovers` in `whole.py` is mended:** it follows separate things by what a page waits for and what its pieces touch ([README](../../../torso/chest/parts/README.md#how-the-heavy-parts-come)). **The eleven pages elsewhere:**
 
-- **Four in `sockets`, false alarms:** crown (its words "upside down" describe the bowl), ringhalf and clevis (separate things are taken for one, because their boxes, as drawn, lie side by side; group by `waits` instead), bridge (44 kg from below on to work that isn't turned: a page that names its pose shouldn't fall under "from below").
-- **Eleven elsewhere, not looked at:** neck.flange, dock.lips, coreframe.p5 and h1, backs.b6 and e3, front.l2 and l3, hatch.armour-bolts, belly.pan and cover. `dock.lips`, `coreframe.p5` and `hatch.armour-bolts` really say that 110 to 323 kg are turned over by hand.
-- **Not proven yet that it catches the old pages.** Try it on `turn.py`, `sockets.py` and `hubmotor.py` of `f2dade84`.
+| Page | Verdict |
+| --- | --- |
+| hatch.armour-bolts | Real, 267 kg: two straps hold the loose plates, the crane turns it on to the neck's trestles; the recesses go in before |
+| backs.b6, e3 | Real, 229 kg: the floor hoist lifts the frame off and lowers it on to its skins |
+| neck.flange | Real, a page earlier: the cross webs, 70 kg each, came up from below and nothing held them. With the coordinator's yes the half laps are swapped: slots of CH-351 open upward, of CH-352 downward, CH-353 from above. The top plate shuts the slots; the crane pulls on the long webs through spoke, ring nut and carrier; about 60 MPa at the slot by hand, with a guessed 5 t of head counted twice. Brief 18 names none of the three |
+| dock.lips, coreframe.p5, h1, belly.pan, cover | False: separate things on one bench were taken for one |
+| front.l2, l3 | False: the front stands upright; its pages say so now (`up`), as do the top's and the neck's |
 
-**Checked:** `turn.py`, `hubmotor.py`, `sockets.py` and `neck.py` pass, and so do `turn.py more` and `sockets.py more`, which now also tries the halves' way on to the peg, their swing there, the stand's turns and the three eyes. **Not run:** `whole.py fit`, `coreframe.py tests`, `model_runs.py`. No picture is redrawn.
+Over 25 kg a part takes both hands now (`ONE_HAND`), CH-821 and CH-842 among them.
 
 **Sums** (computed: weights, centres, distances; the stresses are hand estimates):
 
@@ -47,7 +42,11 @@ The review of `f2dade84` said "merge after fixes", for how the shoulder is held,
 
 **New equipment, no model:** the socket stand; one pair of timbers for the ring halves. The floor hoist now also lifts CH-802, 812, 813 and 816. **For the Workshop:** `where` has a new value, "socket stand", which `workshop-upper-body/plan.py:698` doesn't know and would take for the lift.
 
-**Next, in this order:** mend `turnovers`, then `cd design/torso/chest/parts && python3 whole.py turns`; prove it on the old files; settle the eleven others; the Markdown pages above; a "hand" limit in `weigh`; redraw `turn`, `hubmotor` and `sockets` (`draw`); then one full `whole.py fit` with `coreframe.py tests` and `model_runs.py`; a fresh review.
+**For the Workshop:** [equipment without a model](../../../torso/chest/parts/README.md#equipment-without-a-model), with sizes. The socket stand needs 2.2 m of width while it turns; the plan has 1.6. `workshop-upper-body/plan.md` doesn't link to that list yet.
+
+**Passed on this state:** `whole.py turns`; each own check of `turn`, `hubmotor`, `sockets`, `neck`, `hatch`, `backs`, `top`, `front`, `skeleton`, `dock`. The same check refuses the old pages of `f2dade84`: `turn` teeth, outer, carrier, tongue; `hubmotor.m11`; `sockets` crown and lid. `sockets.py more` ran before the last edits, which touch no shape of the socket. **Not run:** `whole.py fit` (so weights, holes, overlaps between sub-assemblies and the neck's trestles are unproven after the lap swap), `cage.py` by itself (one `up` added), `coreframe.py tests`, `model_runs.py`. Redrawn: `turn`, `sockets`, `hubmotor`, `neck`; only `neck-apart.jpg` came out different.
+
+**Next:** `cd design/torso/chest/parts && python3 whole.py fit` (about 20 minutes; the coordinator runs it), then `python3 coreframe.py tests` and `python3 model_runs.py`; then a fresh review.
 
 ## What CH5 settles
 
@@ -77,7 +76,7 @@ The review of `f2dade84` said "merge after fixes", for how the shoulder is held,
 - A side screen panel and the seat weigh 59 kg each, right under the limit, and are carried by hand.
 - **Workshop's `homes.csv` is still the old one.** `list-sizes.json` is measured again and agrees with the lists, but `plan.py` then stops: "('chest armour', 'r', 'no room')", one rack slot too few on that job's shelves (`FACES`). Until the Workshop lead makes room, C-12030, C-12040, C-12050 and CH-323 and CH-343, right and left, have no home, and CH-908 has an old one.
 - The front's rolling stands, the floor hoist and the cover's sling hooks have no model and no place in the hall.
-- The neck's trestles, foot straps and four eyes have no model; the Workshop plans the trestles at the booster stand, so their place for the neck is open. Work turned over on a bench isn't checked anywhere.
+- The neck's trestles, foot straps and four eyes have no model; the Workshop plans the trestles at the booster stand, so their place for the neck is open.
 - By hand estimate only: about 5 kg of push to lean a tie and press it home; the crane's reach over the neck's trestles.
 - By hand estimate only, for the shoulder: the test ball, about 20 kg, and its rod under the socket's 2 to 2.5 t; the strap round a ring half isn't drawn. The arm's build has to take both halves off the peg by crane or hoist.
 

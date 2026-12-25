@@ -17,11 +17,11 @@ def screw(tag, page, pts, d, dia, n, job, mirror="", way=True, apart=.15, head=N
 
 # ---- the nest of webs that holds the spoke ----
 CR = [(.262, y, 14.98) for y in (-.12, .12)]; WE = 15.10
-add("CH-351", "Long web", "nest", [box(.238, .262, -.925, .455, 14.875, 15.315)], "the box's inner wall; carries the head's weight back to the foot", "half laps with the cross webs; screws from front and back", "the two trestles, then the laps", mirror="x", carry="two-hand", apart=(.32, 0, 0),
-    cut=[*[box(.23, .27, y-.0125, y+.0125, 14.86, 15.095) for y in (-.23, .23)], *[bore(p, neg(X), .03, 12) for p in CR], bore((.25, .455, WE), neg(Y), .04, 12), bore((.25, -.925, WE), Y, .04, 12)])
-add("CH-352", "Cross web", "nest", [box(-.44, .44, .218, .242, 14.875, 15.315)], "stiffens the box in front of and behind the spoke; its window lets the cables by", "half laps over the long webs", "the laps", way=[(0, 0, -.5)], mirror="y", carry="two-hand", mat="dark", apart=(0, .16, -.42),
-    cut=[*[box(*sorted((s*.2375, s*.2625)), .21, .25, 15.095, 15.33) for s in (1, -1)], box(-.07, .07, .21, .25, 14.86, 14.94)])
-add("CH-353", "Spoke carrier", "nest", [box(-.238, .238, -.218, .218, 14.96, 15.00)], "holds the spoke's lower end; the ring nut pulls against it", "four screws through the long webs", "a snug fit between the webs", way=[(0, 0, -.3)], cut=[rod((0, 0, 14.95), Z, .06, .1505), *[bore((s*.238, y, 14.98), (-s, 0, 0), .04, 12) for s in (1, -1) for y in (-.12, .12)], bore((.172, 0, 14.96), Z, .03, 8)], mat="dark", carry="two-hand", apart=(0, 0, -.22))
+add("CH-351", "Long web", "nest", [box(.238, .262, -.925, .455, 14.875, 15.315)], "the box's inner wall; carries the head's weight back to the foot", "half laps, open at the top, for the cross webs; screws from front and back", "the two trestles, then the laps", mirror="x", carry="two-hand", apart=(.32, 0, -.42),
+    cut=[*[box(.23, .27, y-.0125, y+.0125, 15.095, 15.33) for y in (-.23, .23)], *[bore(p, neg(X), .03, 12) for p in CR], bore((.25, .455, WE), neg(Y), .04, 12), bore((.25, -.925, WE), Y, .04, 12)])
+add("CH-352", "Cross web", "nest", [box(-.44, .44, .218, .242, 14.875, 15.315)], "stiffens the box in front of and behind the spoke; its window lets the cables by", "half laps over the long webs; the top plate shuts them in", "hangs in the long webs' laps", way=[(0, 0, .5)], mirror="y", carry="two-hand", mat="dark", apart=(0, .16, 0),
+    cut=[*[box(*sorted((s*.2375, s*.2625)), .21, .25, 14.86, 15.095) for s in (1, -1)], box(-.07, .07, .21, .25, 14.86, 14.94)])
+add("CH-353", "Spoke carrier", "nest", [box(-.238, .238, -.218, .218, 14.96, 15.00)], "holds the spoke's lower end; the ring nut pulls against it", "four screws through the long webs", "a snug fit between the webs", way=[(0, 0, .4)], cut=[rod((0, 0, 14.95), Z, .06, .1505), *[bore((s*.238, y, 14.98), (-s, 0, 0), .04, 12) for s in (1, -1) for y in (-.12, .12)], bore((.172, 0, 14.96), Z, .03, 8)], mat="dark", carry="two-hand", apart=(0, 0, 0))
 screw("carrier", "nest", CR, neg(X), 12, 50, "holds the carrier", "x", apart=.55)
 # ---- top plate, flange, spoke ----
 FS = [(.36, y, 15.315) for y in (-.10, .10)]; SC = lambda y, z: (.467, y, z)
@@ -71,16 +71,16 @@ add("W-24", "M24 washer", "land", [rod((.16, -.90, 14.66), Z, .004, .022, .0123)
 screw("beam", "land", [(.16, -.90, 14.664), (.38, -.90, 14.664)], neg(Z), 24, 100, "holds the neck on the shoulder beam", "x", apart=(0, -.05, -.32))
 
 PAGES = [
- Page("nest", "Nest of webs", "bolts", "bench", "Put the webs together first.", "Four plates lock into a cross-hatch on two trestles; the carrier sits in the middle square."),
+ Page("nest", "Nest of webs", "hoist, then bolts", "bench", "Put the webs together first.", "Two long plates on the trestles, slots up. The hoist lowers two cross plates into them until all four are level; the carrier goes down into the middle square.", up=(0, 0, 1)),
  Page("flange", "Top and flange", "mallet", "bench", "Set the flange on the top plate first.", "A big round plate lands on two dowels."),
  Page("flangebolts", "Flange screws", "bolts", "bench", "Screw the flange down first.", "Reach in from the side, under the top plate: the four heads are where nobody will see them again."),
  Page("spoke", "Spoke", "crane", "bench", "Lower the spoke in first.", "The cone slides in and stops dead, flush with the flange.", extra=30),
  Page("ring", "Ring nut", "wind", "bench", "Wind the ring nut up first.", "The last hair of gap round the cone closes."),
- Page("foot", "Foot and key", "mallet", "bench", "Tap the cross key into the foot first.", "A yellow bar stands half out of the foot's underside.", waits=[]),
+ Page("foot", "Foot and key", "mallet", "bench", "Tap the cross key into the foot first.", "A yellow bar stands half out of the foot's underside.", waits=[], up=(0, 0, -1)),
  Page("plates", "Walls", "crane, then bolts", "bench", "Screw the front and rear walls on first.", "The crane lifts the nest, the bottom plate goes on the trestles, the nest comes down on it. Then a front and a back with a window.", waits=["ring"], extra=30),
  Page("tray", "Cable tray", "slide", "bench", "Slide the cable tray in first.", "A brass gutter runs from the back to the spoke, through the webs' windows."),
- Page("sides", "Side plates", "crane, then bolts", "bench", "Screw both side plates on first.", "The side plates close the box. The crane pulls the foot up under them in two straps, one up each side, and lets go when its four screws are tight.", waits=["tray", "foot"], extra=30),
- Page("cover", "Underside cover", "turn", "bench", "Turn the underside cover shut first.", "Seal on, push up, quarter turn. A rubber bush presses into the top of the spoke."),
+ Page("sides", "Side plates", "crane, then bolts", "bench", "Screw both side plates on first.", "The side plates close the box. The crane pulls the foot up under them in two straps, one up each side, and lets go when its four screws are tight.", waits=["tray", "foot"], extra=30, up=(0, 0, 1)),
+ Page("cover", "Underside cover", "turn", "bench", "Turn the underside cover shut first.", "Seal on, push up, quarter turn. A rubber bush presses into the top of the spoke.", up=(0, 0, 1)),
  Page("strap", "Earth strap", "bolts", "bench", "Screw the earth strap on first.", "A copper bridge from wall to foot."),
  Page("frontkey", "Front key", "press", "bench", "Press the front key into the spoke first.", "One yellow key at the front: the head can only go on facing forward."),
  Page("cable", "Cable line", "pull", "bench", "Pull a line through the neck first.", "In at the foot, along the tray, out of the top of the spoke.", kind="test", extra=20),

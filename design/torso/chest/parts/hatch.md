@@ -17,7 +17,7 @@ Pieces and pages: [hatch.py](hatch.py), [hatch.csv](hatch.csv). Rules and room: 
 
 ## The build
 
-Every page's `tell` line is in hatch.py. Catch, opener and frame are three separate jobs, in any order.
+From "Bolts from behind" on, the hatch, 267 kg by then, lies on its face across the neck's two trestles: the crane turns it over by the two straps that hold the plates. The bars and the handle are reached from below, between the trestles. On its way to the chest the crane turns it back. Every page's `tell` line is in hatch.py. Catch, opener and frame are three separate jobs, in any order.
 
 | Page | Control | Joint | What goes on | Held by | What you see |
 | --- | --- | --- | --- | --- | --- |
@@ -36,11 +36,11 @@ Every page's `tell` line is in hatch.py. Catch, opener and frame are three separ
 | Two posts, six ribs | push together | tongue | Six ribs, two posts | The tongues | A ladder |
 | Twelve wedges | mallet | wedge | Twelve wedges | A tap | Each blow shuts a joint |
 | Rubber sheet | lay on | glue spots | Sheet | Its weight | Knock: no ring |
-| Three armour plates | crane | | Three plates | Their weight | Suddenly it is a hatch |
-| Bolts from behind | torque wrench | bolt | Twelve M10 | Threads | Not one hole in the face |
+| Three armour plates | set down, then strap | | Three plates, about 20 kg each | Two straps round all of it | Suddenly it is a hatch |
 | Ochre recesses | press in | press | Two recesses | Their rims | The first colour |
+| Bolts from behind | crane, then wrench | bolt | Twelve M10; then the straps come off | Threads | Not one hole in the face |
 | **Works into the frame** | | | | | |
-| Catch into the frame | bolts, long wrench | bolt | Four M12 | The recess | Arms come up through slots |
+| Catch into the frame | bolts, long wrench | bolt | Four M12 | The recess | Arms go down through slots |
 | Two bars | hold and screw | bolt | Two bars, two feet, four long screws | Your hand | One turns, one stays |
 | **Try the catch** (test) | pull | | | | Let go: clack |
 | Opener into the frame | torque wrench | bolt | Four M12 | The notch | The roller sits along the top |
@@ -78,7 +78,7 @@ Every page's `tell` line is in hatch.py. Catch, opener and frame are three separ
 | Socket | In the tunnel's left wall at (−0.56, Y+2.015, Z14.36), Ø28, facing in |
 | Free | \|X\| 0.44..0.53 in front of Y+2.06, Z14.54..14.66, for the gear and the arms. Your own roller (Y+2.06, Z14.60, radius 0.05) must stay inside \|X\| 0.40 |
 
-**Workshop:** a stand that turns the frame over; the crane, by the upper bar.
+**Workshop:** the neck's two trestles, free by then, with the crane over them; two straps. No stand that turns. To the chest the crane takes it by the upper bar.
 **Modelling:** the catch spring's two straight legs lie in one plane through the shaft, one in the hook's hub, one in the shaft block; the back plate has a shallow trough behind the roller. Real teeth on ring, planets, pinion and hinge gear. Moving groups: the catch shaft with its hubs and lower bar; the hatch; the opener's insides, only while open to view.
 
 ## Checked

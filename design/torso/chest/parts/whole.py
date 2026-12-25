@@ -155,40 +155,54 @@ def units(S):
     return bad
 STANDS = "socket stand"
 TURNED = re.compile(r"\b(turn(s|ed|ing)?( \w+){0,3} over|upside down|tipped over|the other way up)\b", re.I)
-def turnovers(S):
-    """Nobody turns over more than 60 kg with bare hands. Follows everything put together off the chest, page by page, and which way of the drawing lies up: a page says so (`up`), or its heaviest piece does, because that comes from above. Refused, unless the control names the crane, the hoist or the socket stand's hand wheel: a page that lays more than 60 kg another way, one whose words say it is turned over, and one whose piece of 15 kg or more comes up from below."""
-    bad, things, seen, memo, n = [], [], set(), {}, 0
+DOWN = re.compile(r"\b(lay|laid|lower|drop|set down)\b", re.I)
+WAYS = [tuple(c/math.sqrt(sum(d*d for d in v)) for c in v) for v in itertools.product((-1, 0, 1), repeat=3) if any(v)]
+def turnovers(S, order=None):
+    """Nobody turns over more than 60 kg with bare hands. Follows every separate thing put together off the chest: what a page's pieces touch, among what that page waits for. A page may name which way of the drawing lies up (`up`). One that doesn't leaves the thing in any of the WAYS that suit all its pages so far: no piece of 15 kg or more comes up from below, and most of what is laid on or lowered, from 5 kg, ends its way downward. What is finished elsewhere and joins here comes the way its `mount` says.
+    Refused, unless the control names the crane, the hoist or the socket stand's hand wheel: a page that names another way than the thing can have lain in; one whose pieces leave no way at all, or come from two opposite sides, 15 kg and more, while no page names the way it lies; one that names no way and whose words say it is turned over; and more than 60 kg from below in a way the page names."""
+    bad, things, behind, memo, n = [], [], {}, {}, 0; unit = lambda v: tuple(c/(math.sqrt(sum(d*d for d in v)) or 1) for c in v)
+    touch = lambda a, b: any(all(x[0][k]-.004 < y[1][k] and y[0][k]-.004 < x[1][k] for k in range(3)) for x in a["box"] for y in b["box"])
     def kg(p):
-        k = kit.short(p.pn); memo[k] = memo.get(k) or (kit.kg(p, 20000) if math.prod(p.size)*kit.density(p) > 5 else math.prod(p.size)*kit.density(p)*.6); return memo[k]
-    unit = lambda v: tuple(c/(math.sqrt(sum(d*d for d in v)) or 1) for c in v)
-    for o in ORDER:
+        k = kit.short(p.pn); box = math.prod(p.size)*kit.density(p); memo[k] = memo.get(k) or (kit.kg(p, 20000) if box > 5 else box*.6); return memo[k]
+    def join(new, all_):
+        """`new` and what it touches in all_ become one thing, which lies as its heaviest part does."""
+        near = [t for t in all_ if touch(new, t)]; top = max(near+[new], key=lambda t: (t["old"], t["kg"])); return [t for t in all_ if not any(t is x for x in near)]+[{"kg": sum(t["kg"] for t in near+[new]), "box": sum((t["box"] for t in near), [])+new["box"], "on": new["on"].union(*(t["on"] for t in near)), "up": top["up"], "old": top["old"], "sides": top["sides"]}]
+    for o in order or ORDER:
         if o[0] not in S: continue
         s = S[o[0]]; ids = [g.id for g in s.pages]; a, b = o[1].split("..")
-        for g in s.pages[ids.index(a):ids.index(b)+1]:
-            if g.where not in MADE or (o[0], g.id) in seen: continue
-            seen.add((o[0], g.id)); at = STANDS if g.where == STANDS else (o[0], g.where); on = [(p, q) for p in s.on(g) for q in p.placed]; new = [(q.lo, q.hi) for _, q in on]
-            near = lambda t: any(all(x[0][k]-.004 < y[1][k] and y[0][k]-.004 < x[1][k] for k in range(3)) for x in new for y in t["box"])
-            here = [t for t in things if t["at"] == at]; mine = [t for t in here if near(t)] if new else here[-1:]; old = max(mine, key=lambda t: t["kg"], default={"kg": 0, "up": None}); was, heavy = old["up"], old["kg"] > kit.BY_HAND
-            big = [(kg(p), unit(tuple(p.way[0][i]*q.flip[i] for i in range(3)))) for p, q in on if len(p.way) > 1 and any(p.way[0]) and math.prod(p.size)*kit.density(p) > 15]; big = [t for t in big if t[0] >= 15]
-            up = g.up and unit(g.up) or was or (max(big)[1] if big else None); why = ""
-            if was and kit._dot(up, was) < math.cos(math.radians(20)): why = "lies another way than on the page before"
-            elif up and (low := [t for t in big if kit._dot(t[1], up) < -.7]): why = f"takes a piece of {max(low)[0]:.0f} kg from below"; up = max(low)[1]
-            elif TURNED.search(f"{g.title} {g.control} {g.see}"): why = "says it is turned over"
-            if heavy and why:
-                n += 1
-                if not (re.search("crane|hoist", g.control) or g.where == STANDS and "hand wheel" in g.control): bad.append(f"{o[0]}.{g.id}: the work, {old['kg']:.0f} kg, {why}, and its control, \"{g.control}\", names nothing that turns it")
-            t = {"at": at, "kg": sum(x["kg"] for x in mine)+sum(kg(p) for p, _ in on), "up": up, "box": sum((x["box"] for x in mine), [])+new}; things = [x for x in things if not any(x is y for y in mine)]+[t]
+        for i in range(ids.index(a), ids.index(b)+1):
+            g = s.pages[i]; me = f"{o[0]}.{g.id}"
+            if me in behind: continue
+            waits = {f"{o[0]}.{w}" for w in s.waits(i)} | {w for w in CROSS.get(me, []) if "." in w}; behind[me] = waits.union(*(behind.get(w, set()) for w in waits))
+            if g.where not in MADE: continue
+            on = [(p, q) for p in s.on(g) for q in p.placed]; ways = [(kg(p), unit(tuple(p.way[0][k]*q.flip[k] for k in range(3)))) for p, q in on if len(p.way) > 1 and any(p.way[0])]
+            ways += [(max(t["kg"] for t in things if any(x.startswith(m+".") for x in t["on"])), unit(S[m].mount[0])) for m, at in LEAVES.items() if at == me and m in S and S[m].mount]
+            last = [(kg(p), unit(tuple(p.way[-2][k]*q.flip[k] for k in range(3)))) for p, q in on if len(p.way) > 1 and any(p.way[-2])]; down = [max(last, key=lambda t: sum(m for m, d in last if kit._dot(d, t[1]) > .9))[1]] if last and DOWN.search(g.control) and max(last)[0] >= 5 else []; fits = lambda u: all(kit._dot(d, u) > -.7 for m, d in ways if m >= 15) and all(kit._dot(d, u) > .7 for d in down)
+            own = [unit(g.up)] if g.up else [u for u in WAYS if fits(u)] or WAYS; says = not g.up and TURNED.search(f"{g.title} {g.control} {g.see}"); parts = []; heavy = [d for m, d in ways if m >= 15]
+            for p, q in on: parts = join({"kg": kg(p), "box": [(q.lo, q.hi)], "on": {me}, "up": own, "old": False, "sides": None if g.up else heavy}, parts)      # a right and a left one stay two things
+            mine = [t for t in things if t["on"] & behind[me] and (any(touch(x, t) for x in parts) or (g.up or not on) and t["on"] & waits)]; why = []; things = [t for t in things if not any(t is x for x in mine)]
+            for t in mine:
+                left = [u for u in t["up"] if any(kit._dot(u, v) > .93 for v in own)]
+                both = not g.up and not says and any(kit._dot(d, e) < -.9 for d in heavy for e in t["sides"] or ())
+                if t["kg"] > kit.BY_HAND and (says or both or not left): why.append((t["kg"], "says it is turned over" if says else "names another way up than before" if g.up else "takes heavy pieces from two opposite sides, and no page names the way it lies"))
+                t.update(up=own if g.up or says else left or t["up"], old=True, on=t["on"] | {me}, sides=None if g.up else None if t["sides"] is None else heavy if says else t["sides"]+heavy)      # lifted and set down on what comes from below, it lies as before
+            low = max([m for m, d in ways if g.up and kit._dot(d, own[0]) < -.7], default=0); lifted = re.search("crane|hoist", g.control); n += bool(why)
+            if why and not (lifted or g.where == STANDS and "hand wheel" in g.control): bad.append(f"{me}: the work, {max(why)[0]:.0f} kg, {max(why)[1]}, and its control, \"{g.control}\", names nothing that turns it")
+            if low > kit.BY_HAND and not lifted: bad.append(f"{me}: a piece of {low:.0f} kg comes up from below, and its control, \"{g.control}\", names nothing that lifts it")
+            for t in parts: mine = join(t, mine)
+            things += [{**t, "old": False} for t in mine]
     print(f"\nTurned over, more than {kit.BY_HAND} kg: {n} pages, {len(bad)} without a machine")
     return bad
 def weigh(S):
-    """Nothing over 60 kg is lifted by hand, nothing over 125 kg or too big stands on the trolley, nothing over 400 kg hangs on the hoist."""
+    """Nothing over 25 kg is carried in one hand, nothing over 60 kg is lifted by hand, nothing over 125 kg or too big stands on the trolley, nothing over 400 kg hangs on the hoist."""
     bad, seen = [], set()
     for n, s in S.items():
         for p in s.pieces:
             k = kit.short(p.pn); box = math.prod(p.size)*kit.density(p)
-            if k in seen or box < kit.BY_HAND: continue
-            seen.add(k); m = kit.kg(p)
+            if k in seen or box < kit.ONE_HAND: continue
+            seen.add(k); m = kit.kg(p) if box >= kit.BY_HAND else kit.kg(p, 20000)
             if m > kit.BY_HAND and p.carry in ("pocket", "hand", "two-hand"): bad.append(f"{k} {p.name} weighs {m:.0f} kg and is carried by hand")
+            elif m > kit.ONE_HAND and p.carry in ("pocket", "hand"): bad.append(f"{k} {p.name} weighs {m:.0f} kg and takes both hands")
             elif p.carry == "trolley" and (m > kit.ON_TROLLEY or not kit.on_trolley(p.size)): bad.append(f"{k} {p.name}, {m:.0f} kg, {' × '.join(f'{v:.2f}' for v in p.size)}, is too much for the trolley")
             elif p.carry == "hoist" and m > kit.ON_HOIST: bad.append(f"{k} {p.name} weighs {m:.0f} kg, too much for the hoist")
             elif p.carry in ("trolley", "hoist") and m < kit.BY_HAND-8: bad.append(f"{k} {p.name} weighs only {m:.0f} kg and needs no {p.carry}")

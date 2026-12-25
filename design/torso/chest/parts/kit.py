@@ -86,7 +86,7 @@ class Piece:
     hands=True: mirrored copies are another shape, so they get a number of their own: CH-110 becomes CH-110-R (as drawn) and CH-110-L. First try to make the piece its own mirror image. `fits`, `moves` and the drawings may go on saying CH-110 for both.
     alike: only where the second unit is the first one's mirror image (Sub, second="mirror"): that unit has this very piece all the same, laid the other way about. Seen in a mirror it sits as drawn here but flipped at X = alike, and the check tries it there too.
     way: offsets it passes on its way in, ending where it sits, e.g. [(0,0,.2)]. joint: how it is held for good; holds: what holds it until then; job: what it does.
-    carry: pocket, hand, two-hand, trolley, hoist or crane; whatever weighs over 60 kg is listed in HEAVY, which wins. mat: a colour of COL. made: its material in words. ready: why it comes ready-made, for a sealed thing the size of a fist."""
+    carry: pocket, hand, two-hand, trolley, hoist or crane; what weighs over 25 kg and doesn't say so itself, and all over 60 kg, is listed in HEAVY, which wins. mat: a colour of COL. made: its material in words. ready: why it comes ready-made, for a sealed thing the size of a fist."""
     def __init__(s, pn, name, page, add, job, joint, holds, way=(), cut=(), at=((0, 0, 0),), mirror="", carry="hand", tool="hand", mat="frame", made="steel", ready="", apart=None, label=True, hands=False, alike=None):
         s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, heavy(pn) or carry, tool, mat, made, ready, label; s.hands, s.was, s.alike, s.share = hands, pn, alike, 1      # share: .5 for one piece to every two units
         m = re.fullmatch(r"(H|C|L|W|N|D|R|P)-(\d\d)(\d{3})?", short(pn))     # shared hardware has one name everywhere; a cone-nosed drift pin isn't a dowel
@@ -215,11 +215,12 @@ def ways(pieces, table):
         elif w: p.way = [tuple(o) for o in w]+[(0, 0, 0)]
 def laid(piece): return bool(getattr(piece, "turned", "")) or piece.ready.startswith("Lead") or piece.name.endswith(" length") or short(piece.pn).startswith("CH-199-")      # soft cables and their ends, made up in the hand: checked at rest only
 def seconds(piece): return {"pocket": 5, "hand": 9, "two-hand": 16, "trolley": 22, "hoist": 40, "crane": 55}[piece.carry]*len(piece.placed)
-# --- weight: over 60 kg nobody lifts it. Trolley: it lies at the height of the work and is slid or tipped across. Hoist: the wheeled floor hoist, pumped by hand. Crane: from above, with the pendant. ---
-BY_HAND, ON_TROLLEY, ON_HOIST = 60, 125, 400
+# --- weight: over 25 kg takes both hands, over 60 kg nobody lifts it. Trolley: it lies at the height of the work and is slid or tipped across. Hoist: the wheeled floor hoist, pumped by hand. Crane: from above, with the pendant. ---
+ONE_HAND, BY_HAND, ON_TROLLEY, ON_HOIST = 25, 60, 125, 400
 HEAVY = {f"CH-{n}": way for way, ns in {
-    "trolley": "104 105 106 134 136 137 129 133 135 138 153 203 212 214 233 236 243 244 261 272 281 282 351 352 361 364 365 803 919-A 922 927 932-B 938 992",
-    "hoist": "802 812 813 816 107 120 111 201 204 222 224 251 354 355 363 367 901 902-C 903 905 908 917 919-B 919-C 919-E 929 930 931 933-D",
+    "two-hand": "171 207 226 235 242 252 273 821 842 902-A 907 919-H 923 924 927 993 994",
+    "trolley": "104 105 106 134 136 137 129 133 135 138 153 203 212 214 233 236 243 244 261 272 281 282 351 361 364 365 803 919-A 922 932-B 938 992",
+    "hoist": "802 812 813 816 107 120 111 201 204 222 224 251 352 354 355 363 367 901 902-C 903 905 908 917 919-B 919-C 919-E 929 930 931 933-D",
     "crane": "202 206 211 932-A"}.items() for n in ns.split()}
 def heavy(pn): return HEAVY.get(short(pn)) or HEAVY.get(re.sub(r"-[RL]$", "", short(pn)))      # CH-908 stands for CH-908-R and CH-908-L too
 DENSITY = (("foam core", 500), ("foam", 300), ("leather", 300), ("aluminium section", 1100), ("aluminium", 2700), ("sandwich", 1500), ("circuit", 2000), ("rubber", 1200), ("bronze", 8800), ("paper", 150), ("copper in a plastic", 4000), ("copper", 8900), ("glass", 2500), ("plastic", 1200), ("nylon", 1150), ("woven wire", 4000))      # the first that fits: a panel of two 1.5 mm skins on foam, a pad of foam in leather, a hollow section drawn solid, all rounded up

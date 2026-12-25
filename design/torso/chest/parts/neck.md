@@ -1,6 +1,6 @@
 # Neck: the head's fixed mount
 
-80 pieces, 34 part numbers (21 its own, 13 shared hardware), 16 pages, about 17 minutes by the kit's count. Pieces: [neck.csv](neck.csv), from [neck.py](neck.py). Numbers CH-351..375. The sizes others use: [the interfaces](README.md) and [the head](../../../head.md).
+80 pieces, 34 part numbers (21 its own, 13 shared hardware), 16 pages, about 18 minutes by the kit's count. Pieces: [neck.csv](neck.csv), from [neck.py](neck.py). Numbers CH-351..375. The sizes others use: [the interfaces](README.md) and [the head](../../../head.md).
 
 ![Pulled apart, in two parts](neck-apart.jpg)
 ![Together](neck-together.jpg)
@@ -11,7 +11,7 @@ The neck doesn't move: nothing in it turns or tilts. It holds the head 0.8 m in 
 
 - **The spoke** has a cone. A ring nut below pulls the cone into the flange until the two are one piece. The round top guides the head down; the yellow key lets it on only facing forward.
 - **The flange** carries the head. The head's four M24 screws go into it.
-- **The box** of walls and crossed webs carries the load back to the foot.
+- **The box** of walls and crossed webs carries the load back to the foot. The long webs are bent like a beam between front and rear wall, so their upper edge is squeezed and the slot there costs least. At the slot 220 mm of the 440 are left: with 5 t of head, counted twice for shocks, about 60 MPa (by hand; the head's weight is a guess).
 - **The foot** stands on the shoulder beam. A cross key takes the push, four M24 screws the pull.
 - **Cables** come up through the foot, along a brass tray and out through the hollow spoke.
 
@@ -21,14 +21,14 @@ Everything is at the workbench until page 15.
 
 **What it stands on:** the boosters' pair of trestles, free until the boosters are built. They stand on the floor at the bench, crosswise under the box: beams 0.10 wide at Y−0.58..−0.48 and +0.31..+0.41, tops about 1.0 m up. The neck's centre of mass, Y−0.07 to −0.14 from page to page, stays between them. Between them the ring nut and the underside cover come up, behind them the foot.
 
-- **Pages 1 to 6:** the two long webs lie across them.
-- **Page 7:** the crane lifts the nest, 1.4 t. The floor hoist lays the bottom plate on the trestles and the nest comes down on it. It stays there until page 15.
+- **Pages 1 to 6:** the two long webs stand across them. The cross webs hang in the long webs' slots, which are open at the top; from page 2 on the top plate lies on all four and shuts the slots.
+- **Page 7:** the crane lifts the nest, 1.4 t. The floor hoist lays the bottom plate on the trestles and the nest comes down on it. It stays there until page 15. In the air the pull goes from the flange through spoke, ring nut and carrier into the long webs, and the cross webs hang in those: nothing pulls on the cross webs alone.
 - **Page 9:** the foot, 94 kg with its key, can't carry the neck by itself: it lies wholly behind the centre, and only the side plates join the two. So the foot comes to the neck. Two 40 mm straps, one either side of its key, run up outside the side plates to the 2.0 m sling bar; the crane pulls the foot up from below and holds it until its four screws are tight.
 - **Pages 15 and 16:** the crane takes the neck by the flange's four threads for the head, and lets go when the last screw in the beam is tight.
 
 | | Page | Control | What goes on, and its joint | What holds it until then | What you see |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Nest of webs | Bolts | Two long and two cross webs, half lapped; the spoke carrier in the middle | The trestles, then the laps | A cross-hatch of plates |
+| 1 | Nest of webs | Hoist, then bolts | Two long webs, slots up; the hoist lowers two cross webs, 70 kg each, into them; the spoke carrier goes down in the middle | The trestles; the laps carry the cross webs | Four plates, level on top: a cross-hatch |
 | 2 | Top and flange | Mallet | Top plate, flange, two dowels | The dowels | A round plate lands square |
 | 3 | Flange screws | Bolts | Four M16 from inside, up through the top plate; the sides are still open. Nothing is turned over: the work weighs 850 kg | Their thread | Heads nobody will see again |
 | 4 | Spoke | Crane | Spoke and its small key | The cone | It slides in and stops dead, flush |

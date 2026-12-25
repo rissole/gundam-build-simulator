@@ -60,13 +60,13 @@ PAGES = [
  Page("b3", "Hook arm", "lift on, wrench", S_, "Bolt on the hook arm first.", "A thick arm sticks out at the top: this carries everything"),
  Page("b8", "Feet", "screw in by hand", S_, "Fit the foot arm and the side buffer first.", "Two rubber feet: one leans on the leg in front, one on the backpack's pad beside it"),
  Page("b4", "Catch and crown", B_, S_, "Bolt on the catch and the crown plate first.", "A bronze tooth under the arm, a leaning plate on top"),
- Page("b6", "Skins", "lay on", S_, "Lay on the three skins first.", "Three clean plates, two thin joints"),
+ Page("b6", "Skins", "hoist, lay on", S_, "Set the frame down on its three skins first.", "The floor hoist takes the frame off the stand. Three clean plates lie down there on their faces, two thin joints between them; the frame comes down on their backs.", extra=30),
  Page("b7", "Skin screws", B_, S_, "Screw the skins tight from inside first.", "The joints close; nothing shows outside"),
  Page("e1", "Left frame", "lay out, wrench", S_, "Build the frame of the left back plate first.", "The same bars, turned over", waits=["b7"]),
  Page("e2", "Left rubber", "press on", S_, "Press the rubber onto the left frame first.", "Four pieces, one page"),
  Page("e4", "Left hook arm", "lift on, wrench", S_, "Bolt on the left hook arm, catch and crown plate first.", "The same thick arm with its bronze tooth"),
  Page("e5", "Left foot", "screw in by hand", S_, "Fit the left foot arm and side buffer first.", "The side buffer looks the other way"),
- Page("e3", "Left skins", B_, S_, "Screw on the three left skins first.", "Its own three skins; now there is a pair"),
+ Page("e3", "Left skins", "hoist, then wrench", S_, "Screw on the three left skins first.", "Its own three skins, faces down, and the hoist lowers the left frame on them; now there is a pair", extra=30),
  Page("m1", "Hook on the pair", "crane", "lift down", "Hook on both back plates first.", "Both drop together; two bronze teeth fall into the beam", kind="move", extra=60)]
 SUB = Sub("backs", "Back plates (both)", (935, 949), (-2.41, 2.41, -1.51, -.75, 12.59, 15.15), PAGES, P, view=(28, 18))
 if __name__ == "__main__":

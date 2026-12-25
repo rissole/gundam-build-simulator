@@ -1,6 +1,6 @@
 # Shoulder's turning joint
 
-**One joint: 114 pieces, 15 pages, about 16 minutes** by the kit's count. There are two, and the left is the mirror image of the right. Two pieces come right and left: the long plate (CH-802-R, -L) and the turning plate (CH-827-R, -L).
+**One joint: 114 pieces, 16 pages, about 18 minutes** by the kit's count. There are two, and the left is the mirror image of the right. Two pieces come right and left: the long plate (CH-802-R, -L) and the turning plate (CH-827-R, -L).
 Pieces and checks: [turn.py](turn.py) (add `more` for the whole swing, the stops, the gears and the balls' way in); list: [turn.csv](turn.csv).
 
 ![Pulled apart](turn-apart.jpg)
@@ -17,41 +17,43 @@ Pieces and checks: [turn.py](turn.py) (add `more` for the whole swing, the stops
 
 ## The build
 
-All on the bench. The [hub motor](hubmotor.md)'s last page, 11, comes between pages 12 and 13.
+All on the **socket stand**: page 1 clamps the web's tail in its fork, and from page 14 on the stand's own four M24 hold the tongue head from behind, as the chest will. A **hand wheel** turns the work over, three turns for half a turn: it weighs 123 kg at page 3 and 565 at the end. The [hub motor](hubmotor.md)'s last page, 11, comes between pages 15 and 16.
 
-| # | Page | Control | Goes on, and its joint | Held until then by | You see |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Inner race | Wrench | Web, inner race, 8 M12 | The bench | A round plate with a tail; a bright ring with a groove |
-| 2 | Toothed ring | Mallet | Ring of teeth, 3 pins | Its step | Turned over, it lies on its race |
-| 3 | Drum | Wrench | Hoop, 12 M12 from two sides | The web | A thick hoop round the teeth, one slot toward the tail |
-| 4 | Outer race | Lower over | Seal, cage, outer race | The drum is the foot | It is loose and rattles |
-| 5 | **Twenty-four balls** | Drop in and turn | 24 balls | The cage's windows | With each ball it rattles less, and after the last it glides |
-| 6 | Filler plug | Mallet | Plug, pin | Its hole | Lift the outer ring: the whole thing comes with it |
-| 7 | Grease | Pump | Seal, nipple | Thread | The hiss stops and the ring floats |
-| 8 | Turning plate | Wrench | Plate, 8 M12 | The outer race | Push a corner and it goes round and round |
-| 9 | Stops | Screw, then swing | 3 blocks, 2 rubber faces, 6 M12 | First screw | A soft bump at either end |
-| 10 | Planet carrier | Wrench | Thick wheel, 6 M16 | Its step | It goes down between the teeth |
-| 11 | Planet pins | Mallet | 3 pins, 3 bronze washers | Tight fit | Three posts stand up |
-| 12 | **Three planets** | Slide on, then turn | 3 wheels, 3 bushes, 3 washers, 3 spring rings | The pins | Turn the plate: three wheels walk round inside the big one |
-| 13 | **The brake holds** | Press and hold | – | | Push: nothing moves. Press the motor's yellow release: it turns, slow and heavy |
-| 14 | Tongue | Mallet | Head, long plate, 3 pins | The head's step | Through the round window the little gear still shows |
-| 15 | Shut and locked | Wrench | 5 M12, heads sunk; lock pin | Thread | It stands still whoever pushes |
+| # | Page | Up | Control | Goes on, and its joint | Held until then by | You see |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Web on the stand | arm side | Clamp | Web, by the floor hoist | The stand's fork and four clamps, by its tail | A round plate with a tail |
+| 2 | Inner race | | Wrench | Inner race, 8 M12 | It lies on the web | A bright ring with a groove |
+| 3 | Toothed ring | chest side | Wheel, then mallet | Ring of teeth, 3 pins | Its step | Three turns of the wheel, and three pins sing as they go home |
+| 4 | Drum | | Wrench | Hoop, 12 M12 from two sides | The web | A thick hoop round the teeth, one slot toward the tail |
+| 5 | Outer race | arm side | Wheel, then lower over | Seal, cage, outer race | It lies on the web round the inner race | The bright ring comes up again. It is loose and rattles |
+| 6 | **Twenty-four balls** | | Drop in and turn | 24 balls | The cage's windows | With each ball it rattles less, and after the last it glides |
+| 7 | Filler plug | | Mallet | Plug, pin | Its hole | Pull at the outer ring: it can't come off any more |
+| 8 | Grease | | Pump | Seal, nipple | Thread | The hiss stops and the ring floats |
+| 9 | Turning plate | | Wrench | Plate, 8 M12 | The outer race | Push a corner and it goes round and round |
+| 10 | Stops | | Screw, then swing | 3 blocks, 2 rubber faces, 6 M12 | First screw | A soft bump at either end |
+| 11 | Planet carrier | chest side | Wheel, then wrench | Thick wheel, 6 M16 | Its step | The teeth come up; it goes down between them |
+| 12 | Planet pins | | Mallet | 3 pins, 3 bronze washers | Tight fit | Three posts stand up |
+| 13 | **Three planets** | | Slide on, then turn | 3 wheels, 3 bushes, 3 washers, 3 spring rings | The pins | Turn the plate below: three wheels walk round inside the big one |
+| 14 | Tongue | | Mallet | Head, long plate by the floor hoist, 3 pins | The head's step | The stand takes the head from behind; the clamps let go and the fork folds down |
+| 15 | Shut | | Wrench | 5 M12, heads sunk | Thread | In the round window three wheels wait for a fourth |
+| 16 | **The brake holds** | arm side, since the motor | Press and hold | Lock pin | A spring ball in its nose | Push: nothing moves. Press the motor's yellow release: it turns, slow and heavy. A pin through both ears: now it stands still whoever pushes |
 
-Then the [socket's](sockets.md) box goes round the motor.
+Then the [socket's](sockets.md) box goes round the motor, on the same stand.
 
 ## What stops a mistake
 
 - The balls only go in where the hole meets a window of the cage, one at a time.
 - Each stop block fits the holes of its own place only.
-- The box waits for page 15, so a joint that isn't locked never leaves the bench.
+- The box waits for page 16, so a joint that isn't locked gets no socket.
 
 ## What others need
 
 - **Arm:** the lock pin comes out once the arm is on; nothing turns before that.
-- **Workshop:** the bench crane for turning the work over, the grease pump, bench power for the brake.
+- **Workshop:** the **socket stand** ([equipment list](README.md#equipment-without-a-model)), the floor hoist, the grease pump, bench power for the brake.
 - **Modelling:** what goes round with the arm: turning plate, outer race, carrier, planets, the third stop block, hub motor, the whole socket. The long plate is a new shape, with a round window over the gears.
 
 ## Not proven
 
 - Strength, wear and the friction of the ball ring.
+- By hand estimate only: the fork's four clamps, 3 to 6 kN each, and about 55 MPa in the web when it alone carries the joint.
 - Weights with the arm on, above all on the five screws and three pins of the tongue.

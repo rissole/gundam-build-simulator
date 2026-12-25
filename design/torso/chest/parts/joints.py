@@ -35,7 +35,7 @@ OPEN = {("CH-132", 16): TURNED, ("CH-138", 10): TURNED, ("CH-138", 17): TURNED, 
         ("CH-720", 6): TURNED, ("CH-720", 10): TURNED, ("CH-806", 12): TURNED, ("CH-806", 16): TURNED, ("CH-893-A", 17): TURNED, ("CH-953", 7): TURNED, ("CH-977-B", 9): TURNED,
         ("CH-159", 16): "the core's four bolts", ("CH-198", 13): "the pins of the backpack's plug", ("CH-235", 24): "the backpack's bolts", ("CH-236", 24): "the backpack's bolts", ("CH-355", 24): "the head's bolts", ("CH-622", 12): "the crane's lifting eyes",
         ("CH-137", 12): "the front mounts' screws: only one mount of four is drawn", ("CH-173", 9): "the slots the shutter's pins run in", ("CH-174", 17): "the core's contacts reach through once the shutter has turned", ("CH-304", 25): "room for the deck screws' heads", ("CH-314", 25): "the wrench's way to the deck screws",
-        ("CH-427", 21): "pockets round the shaft ends", ("CH-509", 10): "room behind the hinge seat's thread", ("CH-804", 20): "drains the box", ("CH-813", 10): "the grease's way in from its nipple", ("CH-907", 17): "the crane's threaded eyes"}
+        ("CH-427", 21): "pockets round the shaft ends", ("CH-509", 10): "room behind the hinge seat's thread", ("CH-804", 20): "the crane's two eyes in the top lid; in the other the same two holes drain the box", ("CH-813", 10): "the grease's way in from its nipple", ("CH-907", 17): "the crane's threaded eyes"}
 def holes(S):
     """In no copy of a piece: Screw holes nothing sits in, one line each. A hole counts as filled if any copy of its piece has something in it there, or in another hole on the same line. OPEN says why the others stay empty."""
     every = everything(S); near = Near([q for _, q in every]); got = collections.OrderedDict(); at_ = {}

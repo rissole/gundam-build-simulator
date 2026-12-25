@@ -104,9 +104,9 @@ The collar stays the approved eight-sided shape, so its segments are straight, n
 | Hook arm | lift on, wrench | Arm, 2 bolts | The arm that carries it all |
 | Feet | screw in by hand | Arm with its own thread, rubber foot; side buffer pulled through the inner post | One leans on the chest's leg, one on the backpack's lower pad: the plate hangs from its inner end and would swing |
 | Catch and crown | torque wrench | Bronze tooth, leaning plate, 4 bolts | |
-| Skins | lay on | 3 plates, held by the stand's clamps | |
+| Skins | hoist, lay on | The floor hoist takes the frame, 229 kg, off the stand by two straps, round the hook arm and round the top rib's outer end; the 3 plates go down on their faces in the stand's clamps, and the frame comes down on their backs. Nothing is turned over | Three clean plates |
 | Skin screws | torque wrench | 13, from inside | The joints close |
-| **Left plate**, 5 pages | wrench, press, wrench, by hand, wrench | The same bars turned over, its own skins | A pair |
+| **Left plate**, 5 pages | wrench, press, wrench, by hand, hoist | The same bars turned over, its own skins | A pair |
 | Hook on the pair | crane | Two bronze teeth fall into the beam | |
 
 ## What stops a mistake

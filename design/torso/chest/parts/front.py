@@ -197,7 +197,7 @@ mid("H-24100", "Bolt", "m2", screw((1.55, 1.174, 13.85), neg(Y), .10, 24), "Pull
 
 W = "torque wrench"; B_ = "stand"
 PAGES = [
- Page("r1", "Egg-crate frame", "slide", B_, "Slide the four shelves into the middle web first.", "Four shelves click into one upright plate; you can already see the armour's shape", waits=[]),
+ Page("r1", "Egg-crate frame", "slide", B_, "Slide the four shelves into the middle web first.", "Four shelves click into one upright plate; you can already see the armour's shape", waits=[], up=(0, 0, 1)),
  Page("r2", "Posts", W, B_, "Bolt on both posts of the frame first.", "The frame stops wobbling; a rubber stalk with the intake's socket looks forward"),
  Page("r3", "Inner web", "mallet, then wrench", B_, "Knock on the inner web first.", "A strong open box with four short tubes on its side"),
  Page("r4", "Rubber and pins", "press on, mallet", B_, "Fit the rubber strips and hang pins first.", "Black strips on the edges, three yellow pins"),
@@ -210,7 +210,7 @@ PAGES = [
  Page("r10", "Upper face", "hang", B_, "Hang the upper face plate and cheek strip first.", "The opening is whole"),
  Page("r11", "Seam strap", W, B_, "Screw the seam strap on first.", "Reach in from behind: the two plates pull level"),
  Page("r12", "Shoulder and brow", "lower over", B_, "Fit the shoulder and brow plates first.", "Shut on every side but the back", extra=8),
- Page("l1", "Left frame", "slide", B_, "Build the left frame first.", "The same flat plates, turned over", waits=["r12"]),
+ Page("l1", "Left frame", "slide", B_, "Build the left frame first.", "The same flat plates, turned over", waits=["r12"], up=(0, 0, 1)),
  Page("l2", "Left hooks", W, B_, "Bolt on the left rail hooks first.", "Its hooks point the same way as the right half's"),
  Page("l2b", "Left leads", "drop in, clip up", B_, "Lay the left half's two leads first.", "The same again, quicker, and a thin second lead from the left socket through both webs; its bare end hangs out beside the frame"),
  Page("l3", "Left lower armour", "hang", B_, "Hang the left lower plates first.", "Five plates, bottom up"),
