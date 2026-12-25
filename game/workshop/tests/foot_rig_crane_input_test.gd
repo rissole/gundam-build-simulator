@@ -37,7 +37,7 @@ func stopped() -> void:
 		swept=met(crane.stock_bodies[stood[0]])
 		expect(swept=="The %s blocks the guided core path. Move the %s clear."%[name,name],"a load on its stand is named, not the crane: "+swept)
 		var record: Dictionary=game.model.items[stood[0]];var location: String=record.location
-		record.location="support:crane_rigging";swept=met(crane.stock_bodies[stood[0]]);record.location=location
+		game.model.set_item_location(stood[0],"support:crane_rigging");swept=met(crane.stock_bodies[stood[0]]);game.model.set_item_location(stood[0],location)
 		expect(swept=="The crane blocks the guided core path. Move the crane clear.","the same load on the hook is the crane: "+swept)
 	var names: Dictionary={}
 	for id in game.model.assemblies:
