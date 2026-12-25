@@ -26,10 +26,10 @@ func _init(dressing: RefCounted) -> void:
 func build() -> void:
 	for wall in hall.WALLS:_cladding(wall)
 	for wall in ["W","E"]:
-		_girts(wall,[7.4,9.4,11.4,13.4,16.4,22.2,24.2])
+		_girts(wall,[8.0,12.0,16.6])
 		_window(wall)
 		_bracing(wall)
-	for wall in ["N","S"]:_girts(wall,[7.4,9.8,12.2,14.6,17.0,19.4,21.8,24.2])
+	for wall in ["N","S"]:_girts(wall,[8.0,12.0,16.6,20.6])
 	_columns()
 	_posts()
 	_crane_steel()
@@ -118,19 +118,13 @@ func _sheet(surface: SurfaceTool, wall: String, a0: float, a1: float, y0: float,
 			for index in [0,1,2,0,2,3]:
 				surface.set_color(Color(corners[index][1],0,0));surface.add_vertex(corners[index][0])
 
-## Z-shaped rails carry the sheet, with a sag rod down the middle of each bay.
+## Z-shaped rails carry the sheet, painted with it.
 func _girts(wall: String, rows: Array) -> void:
 	for run in hall._runs(wall,.0):
 		var middle: float = (run[0]+run[1])/2;var length: float = run[1]-run[0]
 		for y in rows:
 			wall_box("girt",wall,middle,y,.1,Vector3(length,.02,.2))
 			wall_box("girt",wall,middle,y+.06,.19,Vector3(length,.13,.02))
-		var a: float = run[0]+2.0
-		while a < run[1]:
-			for i in rows.size()-1:
-				if not (wall in ["W","E"] and rows[i] > 15 and rows[i] < 22):
-					rod("girt:"+wall,hall._wall_at(wall,a,rows[i],.12),hall._wall_at(wall,a,rows[i+1],.12),.014)
-			a += 3.0
 	# The dado's cap: a channel where flat panels end and the sheet begins.
 	for run in hall._dado_runs(wall):
 		wall_box("frame",wall,(run[0]+run[1])/2,3.25,.07,Vector3(run[1]-run[0],.1,.14))
@@ -141,10 +135,10 @@ func _window(wall: String) -> void:
 	# The glass stands behind the sheet and casts nothing: the sun comes through.
 	var glass: MeshInstance3D = hall._wall_box(wall,WINDOW[0],WINDOW[1],WINDOW[2],WINDOW[3],-.2,.02,hall.mats.glazing)
 	glass.layers = LAYER;glass.name = "Glazing"+wall
-	for i in 24:wall_box("mullion",wall,WINDOW[0]+i*2,19.3,-.02,Vector3(.14 if i%4 == 0 else .07,3.8,.34 if i%4 == 0 else .2))
-	for y in [WINDOW[2],18.7,20.0,WINDOW[3]]:
+	for i in 24:wall_box("mullion",wall,WINDOW[0]+i*2,19.3,-.02,Vector3(.2 if i%2 == 0 else .08,3.8,.34 if i%2 == 0 else .2))
+	for y in [WINDOW[2],19.9,WINDOW[3]]:
 		var edge: bool = y in [WINDOW[2],WINDOW[3]]
-		wall_box("mullion",wall,middle,y,.02 if edge else -.03,Vector3(length,.18 if edge else .06,.42 if edge else .16))
+		wall_box("mullion",wall,middle,y,.02 if edge else -.03,Vector3(length,.26 if edge else .07,.42 if edge else .16))
 
 ## Two braced bays a wall: crossed angles to plates bolted at their ends and middle.
 func _bracing(wall: String) -> void:
@@ -153,10 +147,10 @@ func _bracing(wall: String) -> void:
 		var a0: float = bay[0]+.3;var a1: float = bay[1]-.3
 		for pair in [[a0,low,a1,high],[a0,high,a1,low]]:
 			var from: Vector3 = hall._wall_at(wall,pair[0],pair[1],depth);var to: Vector3 = hall._wall_at(wall,pair[2],pair[3],depth)
-			bar("frame:"+wall,from,to,Vector2(.16,.025),_inward(wall))
-			bar("frame:"+wall,from,to,Vector2(.025,.1),_inward(wall))
-			for end in [from,to]:_gusset(wall,end,.75)
-		_gusset(wall,hall._wall_at(wall,(a0+a1)/2,(low+high)/2,depth),.8)
+			bar("frame:"+wall,from,to,Vector2(.32,.03),_inward(wall))
+			bar("frame:"+wall,from,to,Vector2(.03,.16),_inward(wall))
+			for end in [from,to]:_gusset(wall,end,1.2)
+		_gusset(wall,hall._wall_at(wall,(a0+a1)/2,(low+high)/2,depth),1.3)
 
 func _gusset(wall: String, at: Vector3, side: float) -> void:
 	var inward := _inward(wall)
@@ -174,17 +168,17 @@ func _columns() -> void:
 			var foot: float = {1.0:9.2,10.0:3.3}.get(z,0.0) if wall == "W" else 0.0
 			var paired: bool = z in CRANE_FRAMES
 			var depth := .35 if paired else (.7 if wall == "W" else .6)
-			beam(key,hall._wall_at(wall,z,foot,depth/2),hall._wall_at(wall,z,24.5,depth/2),inward,depth,.4)
+			beam(key,hall._wall_at(wall,z,foot,depth/2),hall._wall_at(wall,z,24.5,depth/2),inward,depth,.7,.05,.04)
 			if foot == 0.0:
 				_base(wall,z,depth)
-				var stop: MeshInstance3D = hall.game.box(hall.root,hall._wall_at(wall,z,1.5,depth/2),hall._wall_size(wall,.4,3.0,depth),hall.mats.frame,true)
+				var stop: MeshInstance3D = hall.game.box(hall.root,hall._wall_at(wall,z,1.5,depth/2),hall._wall_size(wall,.7,3.0,depth),hall.mats.frame,true)
 				stop.name = "ColumnStop%s%d" % [wall,FRAMES.find(z)];stop.visible = false
 			# Splices, stiffeners, and the shelf the runway sits on.
 			for y in [8.6,16.9]:
 				if y < foot:continue
-				wall_box("frame",wall,z,y,depth+.012,Vector3(.36,1.0,.024))
-				for a in [-.12,.12]:
-					for row in 5:bolt(hall._wall_at(wall,z+a,y-.4+row*.2,depth+.024),inward)
+				wall_box("frame",wall,z,y,depth+.012,Vector3(.62,1.4,.024))
+				for a in [-.24,.24]:
+					for row in 5:bolt(hall._wall_at(wall,z+a,y-.56+row*.28,depth+.024),inward)
 			if paired:
 				var gap: float = .8 if wall == "W" else 0.0
 				var y := maxf(foot,3.6)
@@ -195,41 +189,41 @@ func _columns() -> void:
 							bar(key,hall._wall_at(wall,z+side,y if up else y+.9,depth),hall._wall_at(wall,z+side,y+.9 if up else y,depth+gap),Vector2(.09,.02),Vector3.BACK)
 					up = not up;y += .9
 				for level in [3.5,9.2,16.4,22.5]:
-					if level >= foot:wall_box("frame",wall,z,level,(depth+gap+.02)/2,Vector3(.42,.5,depth+gap+.02))
+					if level >= foot:wall_box("frame",wall,z,level,(depth+gap+.02)/2,Vector3(.5,.6,depth+gap+.02))
 			else:
-				wall_box("frame",wall,z,22.85,.55,Vector3(.36,.7,1.1 if wall == "W" else .7))
-				for y in [4.0,12.0,20.0]:wall_box("frame",wall,z,y,depth/2,Vector3(.38,.03,depth-.04))
+				wall_box("frame",wall,z,22.85,.55,Vector3(.6,.9,1.1 if wall == "W" else .7))
+				for y in [4.0,12.0,20.0]:wall_box("frame",wall,z,y,depth/2,Vector3(.66,.03,depth-.04))
 		# Eaves girder: the trusses land on it, whatever column stands below.
-		beam(key,hall._wall_at(wall,-8.8,24.2,.3),hall._wall_at(wall,38.8,24.2,.3),Vector3.UP,.55,.35)
+		beam(key,hall._wall_at(wall,-8.8,24.2,.3),hall._wall_at(wall,38.8,24.2,.3),Vector3.UP,.6,.45)
 
 func _base(wall: String, along: float, depth: float) -> void:
 	var inward := _inward(wall)
-	wall_box("frame",wall,along,.03,depth/2,Vector3(.75,.06,depth+.1))
+	wall_box("frame",wall,along,.03,depth/2,Vector3(1.05,.06,depth+.1))
 	for side in [-1,1]:
-		wall_box("frame",wall,along+side*.25,.24,depth/2,Vector3(.16,.36,.03))
-		for d in [.1,depth-.06]:bolt(hall._wall_at(wall,along+side*.3,.06,d),Vector3.UP,.045)
+		wall_box("frame",wall,along+side*.42,.24,depth/2,Vector3(.16,.36,.03))
+		for d in [.1,depth-.06]:bolt(hall._wall_at(wall,along+side*.45,.06,d),Vector3.UP,.045)
 
 ## Wind posts carry the end walls between the long ones.
 func _posts() -> void:
 	for post in [["N",-10.2,0.0],["N",-1.6,0.0],["S",-8.2,3.9],["S",4.1,3.9],["S",12.4,3.9],["S",19.2,0.0]]:
 		var wall: String = post[0];var inward := _inward(wall)
-		beam("frame:"+wall,hall._wall_at(wall,post[1],post[2],.25),hall._wall_at(wall,post[1],24.9,.25),inward,.5,.36)
+		beam("frame:"+wall,hall._wall_at(wall,post[1],post[2],.25),hall._wall_at(wall,post[1],24.9,.25),inward,.5,.6,.05,.04)
 		if post[2] == 0.0:
 			_base(wall,post[1],.5)
-			var stop: MeshInstance3D = hall.game.box(hall.root,hall._wall_at(wall,post[1],1.5,.25),hall._wall_size(wall,.36,3.0,.5),hall.mats.frame,true)
+			var stop: MeshInstance3D = hall.game.box(hall.root,hall._wall_at(wall,post[1],1.5,.25),hall._wall_size(wall,.6,3.0,.5),hall.mats.frame,true)
 			stop.name = "PostStop"+wall+str(post[1]);stop.visible = false
 		for y in [8.6,16.9]:
-			wall_box("frame",wall,post[1],y,.512,Vector3(.32,1.0,.024))
-			for a in [-.1,.1]:
-				for row in 5:bolt(hall._wall_at(wall,post[1]+a,y-.4+row*.2,.524),inward)
+			wall_box("frame",wall,post[1],y,.512,Vector3(.54,1.4,.024))
+			for a in [-.2,.2]:
+				for row in 5:bolt(hall._wall_at(wall,post[1]+a,y-.56+row*.28,.524),inward)
 	# The high tie across each end wall, and one braced bay beside the door.
 	beam("frame:N",hall._wall_at("N",-13.8,22.9,.3),hall._wall_at("N",25.8,22.9,.3),Vector3.UP,.5,.35)
 	beam("frame:S",hall._wall_at("S",-13.8,16.0,.3),hall._wall_at("S",25.8,16.0,.3),Vector3.UP,.5,.35)
 	for pair in [[-9.9,8.0,-1.9,15.6],[-9.9,15.6,-1.9,8.0]]:
 		var from: Vector3 = hall._wall_at("N",pair[0],pair[1],.3);var to: Vector3 = hall._wall_at("N",pair[2],pair[3],.3)
-		bar("frame:N",from,to,Vector2(.16,.025),_inward("N"));bar("frame:N",from,to,Vector2(.025,.1),_inward("N"))
-		for end in [from,to]:_gusset("N",end,.7)
-	_gusset("N",hall._wall_at("N",-5.9,11.8,.3),.8)
+		bar("frame:N",from,to,Vector2(.32,.03),_inward("N"));bar("frame:N",from,to,Vector2(.03,.16),_inward("N"))
+		for end in [from,to]:_gusset("N",end,1.1)
+	_gusset("N",hall._wall_at("N",-5.9,11.8,.3),1.2)
 
 ## The layout's plain crane columns and runways, drawn as rolled sections in the same outline.
 func _crane_steel() -> void:
@@ -251,14 +245,14 @@ func _roof() -> void:
 	var low := 23.98;var high := 24.62;var bay := 1.98
 	for z in TRUSSES:
 		var key: String = "frame:R%d" % (int(z)/16)
-		beam(key,Vector3(-13.8,low,z),Vector3(25.8,low,z),Vector3.UP,.32,.34)
+		beam(key,Vector3(-13.8,low,z),Vector3(25.8,low,z),Vector3.UP,.36,.42,.05)
 		for i in 20:
 			var x := -13.8+i*bay;var up := i%2 == 0
-			bar(key,Vector3(x,low if up else high,z),Vector3(x+bay,high if up else low,z),Vector2(.16,.12))
+			bar(key,Vector3(x,low if up else high,z),Vector3(x+bay,high if up else low,z),Vector2(.2,.16))
 			if up:
-				for side in [-.18,.18]:
-					box(key,Vector3(x,low+.12,z+side),Vector3(.7,.42,.02))
-					for a in [-.24,-.08,.08,.24]:bolt(Vector3(x+a,low+.05,z+side*1.05),Vector3(0,0,signf(side)))
+				for side in [-.22,.22]:
+					box(key,Vector3(x,low+.14,z+side),Vector3(.95,.55,.02))
+					for a in [-.34,-.11,.11,.34]:bolt(Vector3(x+a,low+.05,z+side*1.05),Vector3(0,0,signf(side)))
 				rod(key,Vector3(x,low,z),Vector3(x,high,z),.05)
 	var x := -13.0
 	while x < 25.8:
@@ -283,16 +277,16 @@ func _door() -> void:
 		box("hazard",Vector3(x,1.0,38.26),Vector3(.72,2.0,.04))
 	beam("frame:D",Vector3(2.25,21.45,38.55),Vector3(23.75,21.45,38.55),Vector3.UP,.8,.55,.06,.05)
 	for i in 4:
-		var left := 2.95+i*5.025;var middle := left+2.5125;var z := 38.76 if i%2 else 38.6
+		var left := 2.95+i*5.025;var middle := left+2.5125;var z := 38.78 if i%2 else 38.56
 		box("door",Vector3(middle,10.5,z),Vector3(5.0,20.9,.04))
-		for side in [-1,1]:box("leaf",Vector3(middle+side*2.41,10.5,z-.07),Vector3(.2,20.9,.14))
-		for y in [.25,3.8,7.4,11.0,14.6,18.2,20.8]:box("leaf",Vector3(middle,y,z-.06),Vector3(4.7,.22 if y > 1 else .5,.12))
+		for side in [-1,1]:box("frame:D",Vector3(middle+side*2.35,10.5,z-.09),Vector3(.32,20.9,.18))
+		for y in [.25,3.8,7.4,11.0,14.6,18.2,20.8]:box("frame:D",Vector3(middle,y,z-.08),Vector3(4.5,.3 if y > 1 else .5,.16))
 		var y := .8
 		while y < 20.5:
-			box("door",Vector3(middle,y,z-.04),Vector3(4.62,.14,.05));y += .4
-		box("rooflight",Vector3(middle,16.4,z-.068),Vector3(3.6,1.4,.02))
-		for k in 5:box("leaf",Vector3(middle-1.8+k*.9,16.4,z-.08),Vector3(.09,1.6,.05))
-		for edge in [15.65,17.15]:box("leaf",Vector3(middle,edge,z-.08),Vector3(3.7,.1,.05))
+			box("door",Vector3(middle,y,z-.04),Vector3(4.4,.22,.1));y += .5
+		box("rooflight",Vector3(middle,16.4,z-.1),Vector3(3.6,1.4,.02))
+		for k in 5:box("leaf",Vector3(middle-1.8+k*.9,16.4,z-.12),Vector3(.09,1.6,.05))
+		for edge in [15.65,17.15]:box("leaf",Vector3(middle,edge,z-.12),Vector3(3.7,.12,.05))
 	box("amber",Vector3(13,21.95,38.24),Vector3(.6,.3,.1))
 
 ## West, a supply duct through the laced columns with a drop in each bay; east, pipes

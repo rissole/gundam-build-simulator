@@ -37,16 +37,16 @@ void fragment() {
 	float fine = texture(grain_map, vec2(along, place.y) * 0.5).r;
 	vec3 color = paint.rgb * mix(0.86, 1.12, tone) * mix(0.82, 1.10, broad);
 	// Pans lie in the ribs' shade and hold the dust.
-	color *= flat_panel ? 0.78 : mix(0.62, 1.05, COLOR.r);
+	color *= flat_panel ? 0.78 : mix(0.45, 1.12, COLOR.r);
 	color *= 1.0 - 0.5 * line(along, wide, 0.014);
 	color *= 1.0 - 0.55 * line(place.y - dado, tall, 0.03);
-	float screws = line(along + 0.095, 0.4, 0.035) * line(place.y - 0.1, 2.0, 0.035);
+	float screws = line(along + 0.095, 0.4, 0.035) * line(place.y, 4.0, 0.035);
 	color = mix(color, vec3(0.45, 0.48, 0.52), screws * 0.8);
 	// Dirt thickens toward the floor.
 	color *= mix(0.72, 1.0, smoothstep(0.0, 6.0, place.y));
 	float pixel = max(fwidth(place.y), 0.0005);
 	float low = 1.0 - smoothstep(plinth_height, plinth_height + pixel, place.y);
 	ALBEDO = mix(color, plinth.rgb * mix(0.9, 1.05, broad), low);
-	METALLIC = mix(0.35, 0.0, low);
+	METALLIC = mix(0.45, 0.0, low);
 	ROUGHNESS = mix(clamp(0.40 + (0.95 - fine) * 1.3 + (1.0 - broad) * 0.12, 0.3, 0.8), 0.85, low);
 }

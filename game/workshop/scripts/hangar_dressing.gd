@@ -15,14 +15,14 @@ extends RefCounted
 const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 ## The hall's own colours, all of them here; `ink` is the wall lettering's.
 ## Equipment keeps the kit's palette (platform_kit.gd ROLES).
-const PAINT = {"wall":"35587c","plinth":"4b535c","floor":"7f858b","joint":"4a5056","roof":"2c4560",
-	"frame":"4c6a8a","girt":"66788a","door":"46617d","leaf":"37506b","duct":"9aa6b0","ink":"c4cfd8"}
-const AMBIENT = .62
-const KEY = .42
+const PAINT = {"wall":"20457a","plinth":"3c4753","floor":"566372","joint":"2c343d","roof":"1c3a62",
+	"frame":SLATE,"girt":"2b5288","door":"264d80","leaf":"33485f","duct":"a3adb6","ink":"c4cfd8"}
+const AMBIENT = .6
+const KEY = .34
 ## Compatibility adds a shadowed light to the finished picture, past the screen's
 ## colour curve, where the same energy burns the floor out.
 const KEY_COMPATIBILITY = 0.2
-const SUN = 1.5
+const SUN = 3.0
 ## Structure above this casts no shadow from the key: from up there it only lays wide
 ## washes over the floor. Everything a player walks past keeps its own.
 const SHADOW_CEILING = 6.0
@@ -100,7 +100,7 @@ func _environment(env: Environment, key: DirectionalLight3D) -> void:
 	env.glow_hdr_threshold = 1.05
 	# Air enough to see the sun come in and the far end stand back.
 	env.volumetric_fog_enabled = not browser
-	env.volumetric_fog_density = .0035
+	env.volumetric_fog_density = .005
 	env.volumetric_fog_albedo = Color("9db4c8")
 	env.volumetric_fog_emission = Color.BLACK
 	env.volumetric_fog_length = 64.0
@@ -126,7 +126,7 @@ func _environment(env: Environment, key: DirectionalLight3D) -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 65.0
 	sun.light_angular_distance = 0.0
-	sun.light_volumetric_fog_energy = 1.4
+	sun.light_volumetric_fog_energy = 2.2
 	root.add_child(sun)
 
 ## What the hall gives back to its surfaces, painted once: a dark roof with lamp
@@ -160,7 +160,8 @@ func _hall_sky() -> Sky:
 func _materials() -> void:
 	# Slabs differ a touch, as poured.
 	for i in 4:
-		mats["slab%d" % i] = Surfaces.concrete(_mat(PAINT.floor,.30))
+		mats["slab%d" % i] = Surfaces.concrete(_mat(PAINT.floor,.22))
+		mats["slab%d" % i].metallic_specular = .85
 		mats["slab%d" % i].albedo_color = Color(PAINT.floor)*[1.0,.93,1.05,.97][i]
 	mats.joint = _mat(PAINT.joint,.95)
 	mats.epoxy = Surfaces.concrete(_mat(PAINT.floor,.40),5.0)
@@ -168,12 +169,12 @@ func _materials() -> void:
 	mats.wall = ShaderMaterial.new();mats.wall.shader = preload("res://scripts/hangar_wall.gdshader")
 	mats.wall.set_shader_parameter("paint",Color(PAINT.wall));mats.wall.set_shader_parameter("plinth",Color(PAINT.plinth))
 	mats.wall.set_shader_parameter("grain_map",Surfaces.maps().coat)
-	mats.glazing = _mat("202428",.3,0,"dcebf7",1.5)
-	mats.rooflight = _mat("202428",.3,0,"d3e4f2",1.15)
-	mats.mullion = _mat("22303d",.5,.2)
-	mats.frame = _steel(PAINT.frame,.40,.25)
+	mats.glazing = _mat("101820",.3,0,"b4d6f4",1.12)
+	mats.rooflight = _mat("202428",.3,0,"c4dcf2",1.0)
+	mats.mullion = _mat("3a4653",.5,.2)
+	mats.frame = _steel(PAINT.frame,.36,.3)
 	mats.purlin = _steel(PAINT.leaf,.5,.2)
-	mats.girt = _steel(PAINT.girt,.45,.5)
+	mats.girt = _steel(PAINT.girt,.42,.3)
 	mats.leaf = _steel(PAINT.leaf,.42,.25)
 	mats.door = _steel(PAINT.door,.42,.3)
 	mats.duct = _steel(PAINT.duct,.36,.7)
@@ -398,8 +399,8 @@ func _high_bays() -> void:
 	var bodies: Array = [];var lenses: Array = [];var stems: Array = []
 	for x in [-7.0,6.0,19.0]:
 		for z in [-2.0,6.0,14.0,22.0,30.0]:
-			_lamp(bodies,lenses,stems,Vector3(x,24.1,z),.8)
-			_spot(Vector3(x,24.1,z),Vector3.DOWN,20,.62,24.1,WARM)
+			_lamp(bodies,lenses,stems,Vector3(x,24.1,z),1.1)
+			_spot(Vector3(x,24.1,z),Vector3.DOWN,18,1.0,24.1,WARM)
 	_fittings(bodies,lenses,stems)
 
 const WARM = Color("ffe6c2")
@@ -425,24 +426,20 @@ func _bay_lamps(bays: Array) -> void:
 			var at = Vector3(bay[1]+lx*f if lx >= lz else (bay[1]+bay[2])/2,24.35,bay[3]+lz*f if lz > lx else (bay[3]+bay[4])/2)
 			var reach: float = maxf(lx/(n if lx >= lz else 1),lz/(n if lz > lx else 1))/2
 			_lamp(bodies,lenses,stems,at,.56)
-			_spot(at,Vector3.DOWN,rad_to_deg(atan((reach+1.0)/at.y)),.38,at.y,WARM)
+			_spot(at,Vector3.DOWN,rad_to_deg(atan((reach+1.0)/at.y)),.55,at.y,WARM)
 	for x in [10.0,16.0]:
 		var at := Vector3(x,24.1,30.0)
 		_lamp(bodies,lenses,stems,at,.8)
 		_spot(at,Vector3(13,9,31)-at,24,.55,15.5,WARM)
 	_fittings(bodies,lenses,stems)
 
-## Floods high on the columns wash down the sheet, so its ribs and rails stand out
-## and the walls run from light to dark.
+## The outer high-bays also throw light at the walls: it rakes down the sheet, so the
+## ribs stand out and each wall runs from light to dark between one lamp and the next.
 func _wall_lamps() -> void:
-	for flood in [["W",-3.0],["W",14.5],["W",32.6],["E",5.5],["E",23.6],["S",-2.0],["S",15.8],["N",-5.9]]:
-		var wall: String = flood[0]
-		var at := _wall_at(wall,flood[1],16.9,1.5 if wall in ["N","S"] else 1.2)
-		var arm := _wall_at(wall,flood[1],17.05,.7)
-		_box(arm,_wall_size(wall,.08,.08,1.4),mats.fixture)
-		_box(at+Vector3.UP*.08,_wall_size(wall,.9,.16,.4),mats.fixture)
-		_box(at-Vector3.UP*.01,_wall_size(wall,.8,.03,.3),mats.lens)
-		_spot(at,_wall_at(wall,flood[1],0,-1.0)-_wall_at(wall,flood[1],11.0,0),44,1.0,6.0,Color("f3ecdf"),40.0)
+	for wash in [[-7,-2,"W",-3.0],[-7,14,"W",14.5],[-7,30,"W",32.6],[19,6,"E",5.5],[19,22,"E",23.6],[-7,30,"N",-5.9],[-7,-2,"S",-3.0],[19,-2,"S",15.8]]:
+		var at := Vector3(wash[0],24.1,wash[1])
+		var aim := _wall_at(wash[2],wash[3],11.0,0)-at
+		_spot(at,aim,25,1.7,aim.length(),Color("f3ecdf"))
 
 ## `light` is what lands `landing` metres away, on a surface facing the lamp.
 func _spot(at: Vector3, direction: Vector3, half_angle: float, light: float, landing: float, color: Color, reach: float = 40.0) -> SpotLight3D:
