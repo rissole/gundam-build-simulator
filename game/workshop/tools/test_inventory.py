@@ -114,6 +114,7 @@ ROUTINE = (
     'pickup_surfaces_test',
     'pitch_model_test',
     'platform_kit_test',  # Every stair a hidden ramp, walked up and down with W and Shift+W; rails; walkway drop bars (rig redesign 2B).
+    'parts_trolley_test',  # The parts trolley's packing, model rules, saves, lamps and its clear place.
     'pockets_model_test',
     'rail_endpoint_test',
     'receiver_contract_test',
@@ -209,6 +210,7 @@ STAGED = {
     'crane_teleport_input_test': 'left_leg_build',
     'crane_console_refusal_test': 'left_leg_dock',
     'crane_controls_test': 'foot',
+    'parts_trolley_test': 'foot',
     'foot_rig_test': 'actuator',
     'foot_aim_visibility_test': 'foot',
     'leg_aim_visibility_test': 'left_leg_build',

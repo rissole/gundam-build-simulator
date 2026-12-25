@@ -50,6 +50,7 @@ var grip := 0
 var _solids: Dictionary = {}
 var _attitudes: Dictionary = {}
 var _rotations: Dictionary = {}
+var _looks: Dictionary = {}
 var _ghost: MeshInstance3D
 var _fits_colour: StandardMaterial3D
 var _full_colour: StandardMaterial3D
@@ -125,7 +126,7 @@ static func _glow(colour: Color) -> StandardMaterial3D:
 func attitude(kind: String, at: String) -> Dictionary:
 	var key := at+"/"+kind
 	if _attitudes.has(key):return _attitudes[key]
-	var box: AABB = game.source[game.source_uid(game.type_sources[kind])].mesh.get_aabb()
+	var box: AABB = _drawn(game.type_sources[kind]).box
 	# As it lies on its shelf (part_storage.gd); a save is read before the shelves are up.
 	if _rotations.is_empty():_rotations = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall.rotations.merged(game.leg_content.get("hip_kit_rotations",{}))
 	var turn: Vector3 = AssemblyRuntime.vec(_rotations.get(game.model.definitions.parts[kind].family,[0,0,0]))
@@ -147,12 +148,20 @@ func attitude(kind: String, at: String) -> Dictionary:
 				rank = 0.0 if tip==Basis.IDENTITY else 1.0+size.y
 			if rank < best-FIT:
 				best = rank
-				found = {"basis":basis,"bounds":Transform3D(basis,Vector3.ZERO)*box,"size":size,"cells":Vector2i(maxi(1,ceili((size.x-FIT)/CELL)),maxi(1,ceili((size.z-FIT)/CELL)))}
+				found = {"basis":basis,"size":size,"cells":Vector2i(maxi(1,ceili((size.x-FIT)/CELL)),maxi(1,ceili((size.z-FIT)/CELL)))}
 	_attitudes[key] = found
 	return found
 
+## A part as the game draws it, in its own frame: {"mesh", "transform", "box"}.
+func _drawn(uid: String) -> Dictionary:
+	if not _looks.has(uid):
+		var shown: MeshInstance3D = game._mesh(uid)
+		_looks[uid] = {"mesh":shown.mesh,"transform":shown.transform,"box":shown.transform*shown.mesh.get_aabb()}
+		shown.free()
+	return _looks[uid]
+
 func is_long(kind: String) -> bool:
-	var size: Vector3 = game.source[game.source_uid(game.type_sources[kind])].mesh.get_aabb().size
+	var size: Vector3 = _drawn(game.type_sources[kind]).box.size
 	return size[size.max_axis_index()] > LONG+FIT
 
 ## How many of a kind lie on each other at one place: flat ones, to the deck's room.
@@ -181,20 +190,21 @@ func _nearest_open(at: String, cell: Vector2i, cells: Vector2i, reach: int) -> V
 			if away < least and _open(at,Vector2i(x,z),cells):least = away;best = Vector2i(x,z)
 	return best
 
-func _notch(kind: String) -> int:
+## The lowest notch free for a long kind beside the rack parts among `on`, or -1.
+func free_notch(kind: String, on: Array = cargo) -> int:
 	var lies := attitude(kind,"rack")
 	if lies.is_empty():return -1
 	for i in NOTCHES.size():
 		var low: float = NOTCHES[i]
 		var high: float = low+lies.size.y
 		if high > RACK_TOP:break
-		if not cargo.any(func(entry):return entry.at=="rack" and NOTCHES[entry.cell[0]] < high-FIT and NOTCHES[entry.cell[0]]+attitude(entry.kind,"rack").size.y > low+FIT):return i
+		if not on.any(func(entry):return entry.at=="rack" and NOTCHES[entry.cell[0]] < high-FIT and NOTCHES[entry.cell[0]]+attitude(entry.kind,"rack").size.y > low+FIT):return i
 	return -1
 
 ## Any place for one more of a kind: [at, cell], or [] when the trolley is full for it.
 func room_for(kind: String) -> Array:
 	if is_long(kind):
-		var notch := _notch(kind)
+		var notch := free_notch(kind)
 		return [] if notch < 0 else ["rack",[notch,0]]
 	for at in ["low","top"]:
 		var limit := stack_limit(kind,at)
@@ -203,22 +213,25 @@ func room_for(kind: String) -> Array:
 	for at in ["low","top"]:
 		var lies := attitude(kind,at)
 		if lies.is_empty():continue
-		var cell: Variant = _nearest_open(at,Vector2i.ZERO,lies.cells,CELLS.x)
-		if cell != null:return [at,[cell.x,cell.y]]
+		for x in CELLS.x-lies.cells.x+1:
+			for z in CELLS.y-lies.cells.y+1:
+				if _open(at,Vector2i(x,z),lies.cells):return [at,[x,z]]
 	return []
 
-func _pose(entry: Dictionary, index: int) -> Transform3D:
+## The middle of the `index`th piece of an entry.
+func _middle(entry: Dictionary, index: int) -> Vector3:
 	var lies := attitude(entry.kind,entry.at)
 	var size: Vector3 = lies.size
-	var centre: Vector3
-	if entry.at=="rack":centre = Vector3(0,NOTCHES[entry.cell[0]]+size.y/2,RACK_Z+size.z/2)
-	else:
-		centre = Vector3(-CELLS.x*CELL/2+(entry.cell[0]+lies.cells.x/2.0)*CELL,DECKS[entry.at].y+size.y*(index+.5),DECK_Z-CELLS.y*CELL/2+(entry.cell[1]+lies.cells.y/2.0)*CELL)
-	return Transform3D(lies.basis,centre-lies.bounds.get_center())
+	if entry.at=="rack":return Vector3(0,NOTCHES[entry.cell[0]]+size.y/2,RACK_Z+size.z/2)
+	return Vector3(-CELLS.x*CELL/2+(entry.cell[0]+lies.cells.x/2.0)*CELL,DECKS[entry.at].y+size.y*(index+.5),DECK_Z-CELLS.y*CELL/2+(entry.cell[1]+lies.cells.y/2.0)*CELL)
+
+func _pose(entry: Dictionary, index: int, uid: String) -> Transform3D:
+	var basis: Basis = attitude(entry.kind,entry.at).basis
+	return Transform3D(basis,_middle(entry,index)-basis*_drawn(uid).box.get_center())
 
 func _box_of(entry: Dictionary) -> AABB:
 	var lies := attitude(entry.kind,entry.at)
-	var box := AABB(_pose(entry,0).origin+lies.bounds.position,lies.size)
+	var box := AABB(_middle(entry,0)-lies.size/2,lies.size)
 	box.size.y *= entry.uids.size()
 	return box
 
@@ -258,7 +271,7 @@ func _sync() -> void:
 	revision += 1
 	var wanted := {}
 	for entry in cargo:
-		for i in entry.uids.size():wanted[entry.uids[i]] = _pose(entry,i)
+		for i in entry.uids.size():wanted[entry.uids[i]] = _pose(entry,i,entry.uids[i])
 	for uid in holders.keys():
 		if not wanted.has(uid):holders[uid].free();holders.erase(uid)
 	for uid in wanted:
@@ -355,7 +368,7 @@ func _aim_entry() -> Dictionary:
 
 ## Where a kind would go for a view that meets `deck` at `point`: {"at", "cell", "lies"}.
 func _place(kind: String, deck: String, point: Vector3) -> Dictionary:
-	if is_long(kind) or (deck=="rack" and room_for(kind).is_empty()):return {"at":"rack","cell":[_notch(kind),0]}
+	if is_long(kind) or (deck=="rack" and room_for(kind).is_empty()):return {"at":"rack","cell":[free_notch(kind),0]}
 	if deck=="rack":deck = "top"
 	var lies := attitude(kind,deck)
 	if lies.is_empty():return {"at":deck,"cell":[-1,-1]}
@@ -454,8 +467,8 @@ func _process(_delta: float) -> void:
 		_fits_colour = game.ghost_material.duplicate();_fits_colour.albedo_color = game.SNAP_READY_COLOR;_fits_colour.no_depth_test = false
 		_full_colour = _fits_colour.duplicate();_full_colour.albedo_color = game.SNAP_DISTANT_COLOR
 	var pile := _entry_at(_spot.at,_spot.cell)
-	_ghost.mesh = game.source[game.source_uid(uid)].mesh
-	_ghost.transform = _pose({"at":_spot.at,"cell":_spot.cell,"kind":kind},pile.uids.size() if pile.get("kind","")==kind else 0)
+	_ghost.mesh = _drawn(uid).mesh
+	_ghost.transform = _pose({"at":_spot.at,"cell":_spot.cell,"kind":kind},pile.uids.size() if pile.get("kind","")==kind else 0,uid)*_drawn(uid).transform
 	_ghost.material_override = _fits_colour if game.hud.target_panel.visible and action_error(game.target.action).is_empty() and game.camera.global_position.distance_to(game.target.point) <= game.REACH else _full_colour
 	_ghost.visible = true
 

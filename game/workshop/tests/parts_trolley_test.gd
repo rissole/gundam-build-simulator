@@ -1,0 +1,138 @@
+extends "res://tests/kit/crane_ride_section.gd"
+## The parts trolley's rules without input: where parts lie on it, what the model
+## and a save make of them, which shelves its lamps light, and that its place is
+## clear (parts_trolley_input_test drives it by keys and mouse).
+const Save=preload("res://scripts/workshop_save.gd")
+var trolley: Node
+var PATH:="user://parts-trolley-test-%d.json"%OS.get_process_id()
+
+func run() -> void:
+	summary_label="PARTS_TROLLEY"
+	if not await start("foot"):finish();return
+	trolley=game.equipment.get_equipment("parts_trolley")
+	expect(trolley!=null and trolley.global_position.is_equal_approx(trolley.HOME) and trolley.cargo.is_empty(),"a stage starts with the trolley at its place, empty")
+	expect(trolley._depth(trolley.global_transform,trolley._ignored())==0.0,"its place is clear of every solid")
+	expect(trolley.HALF.x*2<=1.6,"it stands inside its painted outline")
+	packing()
+	lamps()
+	await saves()
+	Save.delete(PATH)
+	finish()
+
+func uids(kind: String) -> Array:return game.model.uids_at("bin").filter(func(uid):return game.model.items[uid].kind==kind)
+
+## Puts one stocked part on the trolley through the model's own rules.
+func put(kind: String) -> bool:
+	var room: Array=trolley.room_for(kind)
+	var stock:=uids(kind)
+	if room.is_empty() or stock.is_empty() or not game.model.carry_item(stock[0]).is_empty():return false
+	if not game.model.load_trolley(stock[0]).is_empty():return false
+	trolley._add(stock[0],room[0],room[1]);trolley._reconcile()
+	return true
+
+func boxed(uid: String) -> AABB:
+	var shown: MeshInstance3D=trolley.holders[uid].get_child(0)
+	return trolley.holders[uid].transform*shown.transform*shown.mesh.get_aabb()
+
+func empty() -> void:
+	for uid in game.model.uids_at("trolley"):game.model.set_item_location(uid,"bin")
+	trolley._reconcile()
+
+func packing() -> void:
+	var by_hand: Array=[]
+	var kinds: Array=game.model.definitions.parts.keys().filter(func(kind):return game.model.definitions.parts[kind].carry_class in ["hand","two_hand"] and not uids(kind).is_empty())
+	for kind in kinds:
+		if trolley.room_for(kind).is_empty():by_hand.append(kind)
+	print("TROLLEY_BY_HAND ",by_hand.size()," of ",kinds.size()," ",by_hand)
+	expect(by_hand.size()*8<kinds.size(),"nearly every hand part fits the empty trolley")
+	var flat: Array=kinds.filter(func(kind):return trolley.stack_limit(kind,"low")>1 and uids(kind).size()>1)
+	var long: Array=kinds.filter(func(kind):return trolley.is_long(kind) and trolley.attitude(kind,"rack").get("size",Vector3.ONE).y<.4)
+	kinds=flat+long+kinds.filter(func(kind):return kind not in flat and kind not in long)
+	var on:=0
+	for kind in kinds:
+		for uid in uids(kind):
+			if put(kind):on+=1
+	print("TROLLEY_FULL ",on," pieces, ",trolley.cargo.size()," places")
+	print("TROLLEY_RACK ",trolley.cargo.filter(func(entry):return entry.at=="rack").map(func(entry):return [entry.kind,entry.cell[0]]))
+	expect(on>=15 and trolley.cargo.filter(func(entry):return entry.at=="rack").size() in [2,3,4],"it fills: %d pieces"%on)
+	var boxes: Array=trolley.cargo.map(func(entry):return [entry.at,trolley._box_of(entry).grow(-.006)])
+	var apart:=true;var inside:=true
+	for i in boxes.size():
+		var room: AABB=AABB(Vector3(-1.5,.2,.24),Vector3(3,1.1,.47)) if boxes[i][0]=="rack" else AABB(Vector3(-.61,trolley.DECKS[boxes[i][0]].y,-.41),Vector3(1.22,trolley.DECKS[boxes[i][0]].room+.01,.62))
+		if not room.encloses(boxes[i][1]):inside=false;print("OUTSIDE ",trolley.cargo[i]," ",boxes[i][1])
+		for j in range(i+1,boxes.size()):
+			if boxes[i][1].intersects(boxes[j][1]):apart=false;print("OVERLAP ",trolley.cargo[i]," ",trolley.cargo[j])
+	expect(apart,"no two places overlap")
+	expect(inside,"nothing overhangs a deck or its height")
+	expect(trolley.cargo.any(func(entry):return entry.uids.size()>1),"flat ones of a kind lie on each other")
+	var drawn: bool=trolley.cargo.all(func(entry):return trolley._box_of({"at":entry.at,"cell":entry.cell,"kind":entry.kind,"uids":[0]}).grow(.03).encloses(boxed(entry.uids[0])))
+	for entry in trolley.cargo:
+		if not trolley._box_of({"at":entry.at,"cell":entry.cell,"kind":entry.kind,"uids":[0]}).grow(.03).encloses(boxed(entry.uids[0])):print("TROLLEY_DRAWN ",entry.kind," ",entry.at," ",trolley._box_of(entry)," ",boxed(entry.uids[0]))
+	expect(drawn,"every part is drawn where it is stored")
+	expect(game.model.integrity_errors().is_empty() and not trolley._solids.top.disabled and not trolley._solids.rack.disabled,"the model is sound and the load is solid")
+	empty()
+	expect(trolley.cargo.is_empty() and trolley.holders.is_empty() and trolley._solids.top.disabled,"emptied, nothing of it is left")
+	# A pocket part, a wrong place and full hands are refused.
+	var hand: String=uids(kinds[0])[0]
+	expect(not game.model.load_trolley(hand).is_empty() and not game.model.unload_trolley(hand).is_empty(),"only what is in hand goes on, only what is on it comes off")
+
+func lamps() -> void:
+	var lights: Node=trolley.lights
+	PlayerDriver.new(game).stage_pose("in the hall",Vector3(10.2,.02,-2.0))
+	var need: Dictionary=lights.needed()
+	expect(not need.is_empty(),"the pages ahead light shelves: %s"%str(need))
+	var hand: Array=need.keys().filter(func(kind):return game.model.definitions.parts[kind].carry_class!="pocket")
+	expect(not hand.is_empty() and need.keys().any(func(kind):return game.model.definitions.parts[kind].carry_class=="pocket"),"hand and pocket kinds both")
+	var kind: String=hand[0]
+	for i in need[kind]:expect(put(kind),"load one "+kind)
+	expect(not lights.needed().has(kind),"a kind with enough on the trolley goes out")
+	expect(trolley.manual_sources(kind).is_empty() and game.manual_placement_guidance._part_sources(kind).is_empty(),"in the hall the manual asks for it nowhere")
+	var tours:=0
+	while tours<60:
+		var left: Dictionary=lights.needed()
+		if left.is_empty():break
+		for want in left:
+			for i in left[want]:
+				if game.model.definitions.parts[want].carry_class=="pocket":game.model.stock_pocket(want)
+				elif not put(want):expect(false,"a lit %s has room"%want)
+		tours+=1
+	expect(tours<60 and lights.needed().is_empty(),"picking what is lit ends with every lamp out (%d rounds)"%tours)
+	lights.refresh()
+	print("TROLLEY_LIGHTS_US ",lights.last_usec)
+	expect(trolley.lamps[0].visible,"and the bars' lamp green")
+	empty()
+	for i in 10:game.model.clear_pocket(i)
+	var worst:=0
+	for i in 5:lights.refresh();worst=maxi(worst,lights.last_usec)
+	print("TROLLEY_LIGHTS_US empty ",worst)
+	expect(not trolley.lamps[0].visible and lights.shelves.multimesh.visible_instance_count>0,"empty, the lamps are back and green is out")
+
+func saves() -> void:
+	expect(put(uids_kind(0)) and put(uids_kind(1)),"two parts on it")
+	trolley._stand(Transform3D(Basis(Vector3.UP,.7),Vector3(8.15,0,1.6)))
+	expect(trolley._depth(trolley.global_transform,trolley._ignored())==0.0,"stood in the open")
+	var before: Dictionary=trolley.capture()
+	var data: Dictionary=JSON.parse_string(JSON.stringify(game.save.snapshot(),"",false,true))
+	expect(data.equipment.has("parts_trolley"),"a save has the trolley")
+	empty();trolley.apply({})
+	expect(trolley.global_position.is_equal_approx(trolley.HOME),"nothing known: at its place")
+	expect(game.save._check(data).is_empty() and game.model.restore(data.model).is_empty(),"the save reads")
+	trolley.apply(data.equipment.parts_trolley)
+	await frames(3)
+	expect(same(trolley.capture(),before),"place, direction and load come back: %s"%str(trolley.capture()))
+	# A load the record doesn't know goes to a free place; a record without its part goes.
+	trolley.apply({"at":before.at,"load":[]})
+	expect(trolley.pieces()==2 and trolley.holders.size()==2,"parts with no place get one")
+	var old: Dictionary=JSON.parse_string(JSON.stringify(data));old.equipment.erase("parts_trolley")
+	empty();trolley.apply({})
+	expect(game.save._check(old).is_empty() and old.equipment.parts_trolley.load.is_empty(),"an older save loads with it at its place, empty")
+	# Saved where something now stands.
+	trolley.apply({"at":[8.15,-3.0,0.0],"load":[]});await frames(3)
+	expect(trolley.global_position.is_equal_approx(trolley.HOME),"a filled place sends it home")
+
+func uids_kind(index: int) -> String:
+	var kinds: Array=trolley.lights.needed().keys().filter(func(kind):return game.model.definitions.parts[kind].carry_class!="pocket")
+	return kinds[index]
+
+func same(a: Dictionary, b: Dictionary) -> bool:
+	return range(3).all(func(i):return absf(a.at[i]-b.at[i])<.001) and JSON.stringify(a.load)==JSON.stringify(b.load)

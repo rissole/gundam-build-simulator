@@ -73,21 +73,20 @@ func needed() -> Dictionary:
 			var kind: String = game.model.items[uid].kind
 			have[kind] = int(have.get(kind,0))+1
 			if place=="pocket":small[kind] = true
-	var stock := {}
-	for uid in game.model.uids_at("bin"):
-		var kind: String = game.model.items[uid].kind
-		stock[kind] = int(stock.get(kind,0))+1
+	var stock: Dictionary = game.storage.stock_counts.duplicate()
 	# A sum of footprints, not a packing: near enough to say "that is a load".
-	var room := 2.0*trolley.CELLS.x*trolley.CELLS.y
-	var rack: int = trolley.NOTCHES.size()
+	var room: float = 2.0*trolley.CELLS.x*trolley.CELLS.y
+	var rack: Array = []
 	for entry in trolley.cargo:
-		if entry.at=="rack":rack -= 1
+		if entry.at=="rack":rack.append(entry)
 		else:
 			var cells: Vector2i = trolley.attitude(entry.kind,entry.at).cells
 			room -= cells.x*cells.y
 	room *= FULL
 	var seen := {}
 	var reached := false
+	# The next hand part must really have a place; the rest go by the sum.
+	var first := true
 	for row in progress._order:
 		if not reached and (str(row.owner) != str(step.owner) or int(row.page) != int(step.page)):continue
 		reached = true
@@ -112,10 +111,12 @@ func needed() -> Dictionary:
 				var lies: Dictionary = trolley.attitude(kind,"rack" if long else "top")
 				if lies.is_empty():continue
 				var already := int(result.get(kind,0))
-				if already==0 and trolley.room_for(kind).is_empty():return result
+				if first and trolley.room_for(kind).is_empty():return result
+				first = false
 				if long:
-					rack -= 1
-					if rack < 0:return result
+					var notch: int = trolley.free_notch(kind,rack)
+					if notch < 0:return result
+					rack.append({"at":"rack","cell":[notch,0],"kind":kind})
 				elif already%trolley.stack_limit(kind,"top")==0:
 					room -= lies.cells.x*lies.cells.y
 					if room < 0:return result
