@@ -7,11 +7,13 @@ Godot axes, metres, +Y up. Everything of a bay is measured in the bay's own fram
     size   its outermost faces, within 1 mm              free   boxes that must stay empty (what, low, high)
     room   the boxes it must stay inside, if not all     flat   faces that must be true (what, axis, u0, u1, v0, v1, at)
     most   triangles     paints  what it may be made of     cards  where a printed card goes (width, height, x, y, z)
+    joint  boxes inside a neighbour where only its hooks may go; the neighbour keeps them empty
 """
 import importlib.util
+import json
 import sys
 import tempfile
-from math import cos, pi, sin
+from math import cos, pi, sin, tan
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -44,7 +46,7 @@ Part, obj, V, move, rot = kit.Part, kit.obj, kit.V, kit.move, kit.rot
 # ---------------------------------------------------------------- the bay everything fits
 PITCH, DEPTH = .80, .60                 # a column: from upright to upright, and from its back to the aisle
 LOW, HIGH, TOP = .15, 1.95, 2.10        # the opening's floor and roof, and the top of it all
-WEB, POST = .004, .025                  # an upright: half its thin wall between two bays, half its post on the aisle
+WEB, POST = .0025, .025                 # an upright: half its thin wall between two bays, half its post on the aisle
 BACK, SHELF = -.288, .284               # the back panel's face, and how far out a shelf may reach behind the posts
 FACE = .285                             # the posts' back; their front is at DEPTH/2
 FRONT = .245                            # the back of a drawer front
@@ -75,6 +77,7 @@ DRAWERS = {
          + [("front_m", x, y, (.235, .205, .520)) for y in rows(8)[1:] for x in across(3)],
     "h": [("front_h", x, y, (.135, .100, .520)) for y in rows(12) for x in across(5)],
 }
+BANK = json.loads((ROOT/"game"/"workshop"/"assets"/"workshop-layout.json").read_text())["workshop"]["parts_hall"]["fasteners"]["drawers"]
 # front: (width, height, its card, the card's middle, the pull's width). A card is 2 : 1 with a picture, the number and the name below, or 3 : 1 with
 # picture and number alone, where a name would be too small to read.
 FRONTS = {
@@ -83,12 +86,14 @@ FRONTS = {
     "front_h": (.144, .144, (.120, .040), .036, .070), "front_b1": (.573, .272, (.300, .150), .040, .200),
     "front_b2": (.282, .132, (.160, .080), .0145, .110), "front_b3": (.1365, .062, (.114, .038), .0075, .060),
 }
-FRONT_MOST = {"front_d": 300, "front_c": 280, "front_m2": 260, "front_m": 260, "front_h": 240, "front_b1": 280, "front_b2": 240, "front_b3": 220}
-STRIP, ARM = -.273, .545                # a rack strip's face, and an arm's length from there
+FRONT_MOST = {"front_d": 360, "front_c": 340, "front_m2": 320, "front_m": 300, "front_h": 260, "front_b1": 340, "front_b2": 320, "front_b3": 240}
+STRIP, ARM = -.273, .560                # a rack strip's face, and an arm's length from there; its tip takes the last 14 mm
+SLOTS = [.21+.075*k for k in range(-2, 23)]          # a post's slots, their middles: every shelf and bar hangs in one, so a shelf can go up or down by 75
+ARM_SLOTS = [.16+.04*k for k in range(43)]            # a rack strip's: arms every 200 and every 360 both meet them
 DIVIDERS = {"divider_48": .480, "divider_80": .800, "divider_166": 1.660}
-BARS = {"bar_40": 1, "bar_80": 2, "bar_160": 4}                                        # width in half columns
+BARS = {"bar_40": 1, "bar_80": 2, "bar_160": 4, "bar_240": 6}                                      # width in half columns
 SADDLES = {"saddle_60": (.030, .054, .040, .048, .090), "saddle_200": (.100, .156, .060, .116, .210)}   # bar's radius, its axis above the shelf; across, up, in
-CLIPS = {"clip_200": (.200, .100), "clip_114": (.114, .038), "clip_84": (.084, .028)}  # a shelf's card; the last for the eight narrow slots
+CLIPS = {"clip_200": (.200, .100, .060), "clip_114": (.114, .038, .028), "clip_84": (.084, .028, .028)}  # a shelf's card, and how far below the shelf's top its middle hangs; the last for the eight narrow slots
 DECKS = {"deck_40": 1, "deck_80": 2, "deck_160": 4, "deck_240": 6}                    # width in half columns
 
 
@@ -100,14 +105,20 @@ def _models():
     m = {}
     m["upright"] = dict(run="S1", most=700, paints={"slate", "deep_slate", "steel"}, size=((-.045, 0, BACK), (.045, HIGH, DEPTH/2)),
         room=[((-POST, 0, FACE), (POST, HIGH, DEPTH/2)), ((-WEB, LOW, BACK), (WEB, HIGH, FACE)),
-              ((-WEB, 0, .205), (WEB, LOW, FACE)), ((-.045, 0, .205), (.045, .032, DEPTH/2))])
+              ((-WEB, 0, .205), (WEB, LOW, FACE)), ((-.045, 0, .205), (.045, .032, DEPTH/2))],
+        free=[(f"a hook in the slot at {y:.3f}", (-.0055, y-.018, .2893), (.0055, y+.018, .3005)) for y in SLOTS])
     half = PITCH/2
     m["bay_shell"] = dict(run="S1", most=180, paints={"slate", "deep_slate"}, size=((-half, 0, -DEPTH/2), (half, TOP, DEPTH/2)),
         room=[((-half, LOW, -DEPTH/2), (half, HIGH, BACK)), ((-half, 0, -DEPTH/2), (half, .135, .200)),
               ((-half+WEB, .135, -DEPTH/2), (half-WEB, LOW, SHELF)), ((-half, HIGH, -DEPTH/2), (half, TOP, DEPTH/2))],
         flat=[("the plinth's top, where a shelf or a cabinet stands", "y", -.38, .38, -.27, .27, LOW),
+              ("the back's field, where dividers and racks stand against it", "z", -.32, .32, .23, 1.87, BACK),
               ("a name plate's place on the cap", "z", -.31, .31, 1.970, 2.080, .298)])
-    for name, deep in (("end_panel_60", .585), ("end_panel_120", 1.170)):
+    m["bank_body"] = dict(run="S1", most=220, paints={"slate", "deep_slate", "steel"}, size=((-.6, 0, -.150), (.6, TOP, DEPTH/2)),
+        room=[((-.6, 0, -.150), (.6, TOP, .243)), ((-.6, .010, .243), (-.580, TOP, .300)), ((.580, .010, .243), (.6, TOP, .300)),
+              ((-.6, 1.826, .243), (.6, TOP, .300)), ((-.6, 0, .243), (.6, .138, .300))],
+        flat=[("the name's place", "z", -.54, .54, 1.850, 2.050, .298), ("the sheet right behind the fronts", "z", -.57, .57, .15, 1.81, .243)])
+    for name, deep in (("end_panel_60", .585),):
         m[name] = dict(run="S1", most=220, paints={"slate", "deep_slate", "steel"}, size=((-deep/2, .035, 0), (deep/2, TOP, .021)),
             flat=[("the big number's place", "z", -deep/2+.075, deep/2-.075, .80, 1.90, .015)])
     for kind, drawers in DRAWERS.items():
@@ -125,17 +136,24 @@ def _models():
             room=[_bay_room(half-WEB, -DECK, 0), ((-half+POST+.001, -DECK, SHELF), (half-POST-.001, 0, .292))],
             flat=[("where parts lie", "y", -half+.045, half-.045, -.250, .250, 0),
                   ("where card holders clip on", "z", -half+.045, half-.045, -.050, -.010, .292)])
-    for name, (w, h) in CLIPS.items():
-        m[name] = dict(run="S1", most=90, paints={"slate", "deep_slate", "steel"}, size=((-w/2-.0045, -h/2-.004, 0), (w/2+.0045, h/2+.004, .006)), cards=[(w, h, 0, 0, .002)])
+    for name, (w, h, up) in CLIPS.items():
+        m[name] = dict(run="S1", most=90, paints={"slate", "deep_slate", "steel"}, size=((-w/2-.0045, -h/2-.004, None), (w/2+.0045, None, .006)), cards=[(w, h, 0, 0, .002)],
+            room=[((-w/2-.0045, -h/2-.004, 0), (w/2+.0045, up+.004, .006))], joint=[((-w/2, up-.0004, -.020), (w/2, up+.004, .001))])
     # ---- S2: what holds the parts
     for name, high in DIVIDERS.items():
         m[name] = dict(run="S2", most=180, paints=SLATE, size=((-.0035, 0, BACK), (.0035, high, .280)))
     for name, n in BARS.items():
         half = n*PITCH/4-POST
-        m[name] = dict(run="S2", most=140, paints=SLATE, size=((-half, -.021, FACE), (half, .021, DEPTH/2)))
-    m["rack_strip"] = dict(run="S2", most=460, paints={"slate", "deep_slate", "steel"}, size=((-POST, LOW, BACK), (POST, HIGH, STRIP)))
-    m["rack_arm"] = dict(run="S2", most=260, paints=SLATE, size=((-.022, -DECK, 0), (.022, .012, ARM)),
-        room=[((-.022, -DECK, 0), (.022, 0, ARM)), ((-.022, 0, ARM-.014), (.022, .012, ARM))], flat=[("where bars lie", "y", -.014, .014, .030, .510, 0)])
+        m[name] = dict(run="S2", most=160, paints=SLATE, size=((None, -.021, FACE), (None, .021, None)), room=[((-half, -.021, FACE), (half, .021, DEPTH/2))],
+            joint=[((min(q*(half-.012), q*(half+.0245)), -.017, .2995), (max(q*(half-.012), q*(half+.0245)), .017, .306)) for q in (-1, 1)]
+                 +[((min(q*(half+.0200), q*(half+.0245)), -.016, .2895), (max(q*(half+.0200), q*(half+.0245)), .016, .3005)) for q in (-1, 1)])
+    m["rack_strip"] = dict(run="S2", most=820, paints={"slate", "deep_slate", "steel"}, size=((-POST, LOW, BACK), (POST, HIGH, STRIP)),
+        free=[(f"a claw in the slot at {y:.2f}", (-.0056, max(y-.0112, LOW+.0002), -.2838), (.0056, y+.0112, STRIP+.0005)) for y in ARM_SLOTS])
+    m["rack_arm"] = dict(run="S2", most=260, paints=SLATE, size=((-.022, -DECK, None), (.022, .012, ARM)),
+        joint=[((-.0052, -.0205, -.010), (.0052, .0002, .001)), ((-.0052, -.0600, -.010), (.0052, -.0395, .001))],
+        room=[((-.022, -DECK, 0), (.022, 0, ARM)), ((-.022, 0, ARM-.014), (.022, .012, ARM))], flat=[("where bars lie", "y", -.014, .014, .030, .530, 0)])
+    m["clip_arm"] = dict(run="S2", most=110, paints=SLATE, size=((-.0615, None, None), (.0615, None, .006)), cards=[(.114, .038, 0, -.026, .002)],
+        room=[((-.0615, -.049, 0), (.0615, .0165, .006))], joint=[((-.020, .0122, -.0185), (.020, .0165, .001)), ((-.020, .002, -.0185), (.020, .0165, -.0142))])
     for name, (r, y, wide, high, deep) in SADDLES.items():
         m[name] = dict(run="S2", most=160, paints=SLATE, size=((-wide/2, 0, -deep/2), (wide/2, high, deep/2)), seat=(r, y, wide/2-.004))
     m["stand_foot"] = dict(run="S2", most=520, paints=SLATE, size=((-.16, 0, -.16), (.16, None, .16)), room=[((-.16, 0, -.16), (.16, .20, .16))],
@@ -144,6 +162,10 @@ def _models():
     m["stand_head"] = dict(run="S2", most=220, paints=SLATE, size=((-.12, -.070, -.12), (.12, 0, .12)), flat=[("where the part lies", "y", -.100, .100, -.100, .100, 0)])
     m["stand_lip"] = dict(run="S2", most=280, paints=SLATE, size=((-.12, -.070, -.12), (.12, .070, .12)),
         room=[((-.12, -.070, -.12), (.12, 0, .12)), ((.086, 0, -.12), (.12, .070, .12))], flat=[("where the part lies", "y", -.100, .070, -.100, .100, 0)])
+    m["stand_cup"] = dict(run="S2", most=220, paints=SLATE, size=((-.066, -.110, -.066), (.066, None, .066)), room=[((-.066, -.110, -.066), (.066, -.062, .066))],
+        free=[("the pad's ball", (-.022, -.076, -.022), (.022, -.050, .022))])
+    m["stand_tilt"] = dict(run="S2", most=320, paints=SLATE, size=((-.105, None, -.105), (.105, .050, .105)), room=[((-.105, .014, -.105), (.105, .050, .105)), ((-.036, -.036, -.036), (.036, .016, .036))],
+        flat=[("where the part lies", "y", -.080, .080, -.080, .080, .050)])
     m["stand_beam"] = dict(run="S2", most=80, paints={"slate"}, size=((0, -.140, -.045), (1, 0, .045)), stretch=0)
     m["stand_end"] = dict(run="S2", most=160, paints=SLATE, size=((0, -.165, -.0595), (None, .025, .0595)), room=[((0, -.165, -.0595), (.030, .025, .0595))])
     return m
@@ -238,7 +260,7 @@ def check(name, folder):
         if off:
             bad.append(f"size, {side} side: {', '.join(off)}")
     if "room" in spec:
-        out = [c for t in tri for c in _outside([co[i] for i in t], spec["room"])]
+        out = [c for t in tri for c in _outside([co[i] for i in t], spec["room"]+spec.get("joint", []))]
         if out:
             far = max((sum(p, Vector())/len(p) for p in out), key=lambda c: c.length)
             bad.append(f"{len(out)} faces leave its room, one near {[round(c, 4) for c in far]}")
@@ -286,7 +308,7 @@ def shelves(n, x=0, wide=2):
 # What the hall's storage plan counts on: kind, shelves, half columns wide, then places, clear across, up, in (workshop-upper-body/lists.py)
 CLEAR = [("s", 3, 2, 1, .790, .490, .560), ("k", 3, 2, 2, .385, .480, .560), ("v", 3, 2, 5, .142, .480, .560), ("w", 2, 2, 5, .142, .820, .560),
          ("f", 1, 2, 5, .142, 1.700, .560), ("g", 1, 2, 8, .086, 1.700, .560), ("t", 1, 1, 1, .390, 1.700, .560), ("l", 4, 4, 1, 1.590, .370, .560),
-         ("L", 2, 4, 1, 1.590, .760, .560), ("P", 1, 4, 1, 1.590, 1.590, .560), ("r", 9, 6, 1, 2.390, .140, .560), ("R", 5, 6, 1, 2.390, .300, .560)]
+         ("L", 2, 4, 1, 1.590, .760, .560), ("P", 1, 4, 1, 1.590, 1.590, .560), ("Q", 1, 6, 1, 2.390, 1.590, .560), ("r", 9, 6, 1, 2.390, .140, .545), ("R", 5, 6, 1, 2.390, .300, .545)]
 DIVIDED = {"v": ("divider_48", 5), "w": ("divider_80", 5), "f": ("divider_166", 5), "g": ("divider_166", 8)}
 
 
@@ -295,12 +317,15 @@ def holders(kind, n, wide, x=0):
     if kind in DIVIDED:
         name, slots = DIVIDED[kind]
         return [(name, (x+.75*(i/slots-.5), y, 0)) for y in levels(n) for i in range(1, slots)]
-    return [({v: k for k, v in BARS.items()}[wide], (x, 1.11, 0))] if kind in "tP" else []
+    return [({v: k for k, v in BARS.items()}[wide], (x, 1.11, 0))] if kind in "tPQ" else []
 
 
 def fits():
-    """The rooms of a row's pieces never meet, and what is left between them is what the storage plan counts on."""
+    """The rooms of a row's pieces never meet, and what is left between them is what the storage plan counts on. Hooks meet slots."""
     bad = []
+    slot = lambda y, grid: min(abs(y-g) for g in grid) < .0005
+    bad += [f"no slot for a shelf at {y:.3f}" for n in (1, 2, 3, 4) for y in levels(n) if not slot(y, SLOTS)] + ([] if slot(1.11, SLOTS) else ["no slot for the bar"])
+    bad += [f"no slot for an arm's claws at {y:.3f}" for n in (5, 9) for y in levels(n) if not (slot(y-.010, ARM_SLOTS) and slot(y-.050, ARM_SLOTS))]
     def meet(a, b, slack=.0001):
         return all(a[0][i] < b[1][i]-slack and b[0][i] < a[1][i]-slack for i in range(3))
     bays = {k: cabinet(k) for k in DRAWERS} | {k: shelves(n, 0, w)+holders(k, n, w) for k, n, w, *_ in CLEAR if k not in "rR"}
@@ -321,7 +346,7 @@ def fits():
             for y in levels(n):
                 for p in range(places):
                     x = (half*2-.05*(places > 1))*((p+.5)/places-.5)
-                    back = STRIP if k in "rR" else BACK                                # a rack's strips take 15 mm: 545 deep, not 560
+                    back = STRIP if k in "rR" else BACK                                # a rack's strips take 15 mm: 546 deep between strip and tip, not 560
                     room = ((x-cx/2, y, max(back, FACE-.001-cz)), (x+cx/2, y+cy, STRIP+ARM-.014 if k in "rR" else FACE-.001))
                     if room[0][2] < BACK or any(meet(room, q) for _, _, r in pieces for q in r):
                         bad.append(f"{kind}: no {cx} x {cy} x {cz} at {[round(v, 3) for v in (x, y)]}")
@@ -425,6 +450,7 @@ def sheet_S1(folder, out):
         row += cabinet(kind, x) if kind != "s" else shelves(3, x)+[("clip_200", (x-.24, y-.060, .292)) for y in levels(3)]
         x += PITCH
     end = x-PITCH/2
+    bank = [("bank_body", (0, 0, 0))]+[(f"front_{n}", (d["x"], d["y"], FRONT)) for d in BANK for n in ("b1", "b2", "b3") if abs(FRONTS[f"front_{n}"][1]-d["h"]) < .002]
     def scene():
         _draw["reset"]()
         _row(row, folder)
@@ -437,10 +463,13 @@ def sheet_S1(folder, out):
     scene()
     for i, (eye, at, fov) in enumerate([((1.15, 1.55, 1.15), (1.05, 1.18, .27), 50), ((-.15, 1.50, 1.20), (.02, .62, .2), 55), ((.50, .62, .85), (.40, .10, .28), 34)]):
         shots.append((_shot(eye, at, fov, (533, 500)), (533*i, 800)))
+    _draw["reset"](); _row(bank, folder)                                                # the screw cabinet at the aisle's mouth
+    for i, (eye, at, fov) in enumerate([((.55, 1.6, 2.6), (0, 1.02, .1), 52), ((.35, 1.55, .95), (.12, 1.30, .28), 44)]):
+        shots.append((_shot(eye, at, fov, (800, 700)), (800*i, 1300)))
     names = [n for n, s in MODELS.items() if s["run"] == "S1"]
     for i, name in enumerate(names):
-        shots.append((_tile(name, folder), (TILE*(i % 6), 1300+TILE*(i//6))))
-    _board(shots, (1600, 1300+TILE*((len(names)+5)//6)), out)
+        shots.append((_tile(name, folder), (TILE*(i % 6), 2000+TILE*(i//6))))
+    _board(shots, (1600, 2000+TILE*((len(names)+5)//6)), out)
 
 
 def _tile(name, folder, view=(.8, .55, 1.3), side=TILE):
@@ -469,6 +498,7 @@ def sheet_S2(folder, out):
         for kind, n, wide, at in bays:
             if kind == "r":
                 pieces += [(a, (at+u, y, z)) for u in (-PITCH, 0, PITCH) for a, y, z in [("rack_strip", 0, 0)]+[("rack_arm", y, STRIP) for y in levels(n)]]
+                pieces += [("clip_arm", (at, y, STRIP+ARM)) for y in levels(n)]
                 for i, y in enumerate(levels(n)):
                     _draw["block"]((at-1.1+.07*i, y, -.05), (at+1.0-.04*i, y+.05+.004*i, .02+.006*i), ("8f969c", "3a4048", "cfc8b8")[i % 3])
                 continue
@@ -493,28 +523,47 @@ def sheet_S2(folder, out):
             for w, h, u, v, z in MODELS[name].get("cards", []):
                 _card(w, h, (at[0]+u, at[1]+v, at[2]+z), f"CH-{100+i}")
     def stand(cx, cz, wide, deep, top, head="stand_head"):
+        """head stand_tilt: four pads leaning to the middle, under something with sloping sides."""
         for sx in (-1, 1):
             for sz in (-1, 1):
                 at = (cx+sx*wide/2, 0, cz+sz*deep/2)
                 _place("stand_foot", at, folder)
                 _place("stand_post", (at[0], .040, at[2]), folder, Matrix.Diagonal((1, top-.110, 1, 1)))
+                if head == "stand_tilt":
+                    _place("stand_cup", (at[0], top, at[2]), folder)
+                    _place(head, (at[0], top-.050, at[2]), folder, rot((0, 0, 1), 28*sx))
+                    continue
                 _place(head, (at[0], top, at[2]), folder, rot((0, 1, 0), 0 if sx > 0 else 180))
         for sz in (-1, 1):
             long = wide-.12
             _place("stand_beam", (cx-long/2, top-.12, cz+sz*deep/2), folder, Matrix.Diagonal((long, 1, 1, 1)))
             _place("stand_end", (cx-long/2, top-.12, cz+sz*deep/2), folder)
             _place("stand_end", (cx+long/2, top-.12, cz+sz*deep/2), folder, rot((0, 1, 0), 180))
+        if head == "stand_tilt":                                                       # a stand-in whose sides slope at 28 degrees
+            p, k = Part(), tan(28*pi/180)
+            low, out = wide/2-.12, wide/2+.10
+            f = lambda x: top-.050+.0505/cos(28*pi/180)+k*(x-wide/2)
+            p.prism("deck", [(-low, f(low)), (low, f(low)), (out, f(out)), (out, f(out)+.20), (-out, f(out)+.20), (-out, f(out))], "z", cz-deep*.62, cz+deep*.62)
+            me = bpy.data.meshes.new("Load")
+            p.bm.normal_update(); p.bm.to_mesh(me); me.materials.append(_draw["mat"]("ctxcfc8b8", "cfc8b8"))
+            o = bpy.data.objects.new("Load", me)
+            bpy.context.scene.collection.objects.link(o)
+            o.matrix_world = _draw["C4"] @ move(cx, 0, 0)
+            return
         out = wide/2+(.084 if head == "stand_lip" else .16)
         _draw["block"]((cx-out, top, cz-deep*.62), (cx+out, top+.4, cz+deep*.62), "cfc8b8")
     shots = []
-    scene(); stand(4.9, 1.75, 1.10, .8, .75, "stand_lip"); _trolley((-1.0, 0, .75), 80)
-    shots.append((_shot((3.0, 1.85, 6.3), (2.75, .90, 0), 36, (1600, 800)), (0, 0)))
-    scene(); stand(4.9, 1.75, 1.10, .8, .75, "stand_lip")
-    for i, (eye, at, fov) in enumerate([((.95, 1.6, 1.25), (.75, .75, .05), 60), ((3.3, 1.35, 1.1), (3.0, .75, 0), 50), ((3.75, 1.05, 3.25), (4.55, .35, 2.05), 42)]):
+    scene(); stand(-1.15, .75, 1.10, .8, .75, "stand_lip")
+    shots.append((_shot((2.35, 1.85, 6.6), (2.25, .90, 0), 36, (1600, 800)), (0, 0)))
+    for i, (eye, at, fov) in enumerate([((.95, 1.6, 1.25), (.75, .75, .05), 60), ((3.3, 1.35, 1.1), (3.0, .75, 0), 50), ((x-1.9, 1.55, 1.35), (x-1.15, 1.10, .1), 46)]):
         shots.append((_shot(eye, at, fov, (533, 500)), (533*i, 800)))
+    _draw["reset"](); stand(0, 0, 1.10, .8, .75, "stand_lip"); _trolley((-1.75, 0, -.2), 80)
+    shots.append((_shot((1.55, 1.35, 2.35), (-.25, .55, 0), 40, (800, 600)), (0, 1300)))
+    _draw["reset"](); stand(0, 0, .70, .5, .55, "stand_tilt")
+    shots.append((_shot((.95, 1.10, 1.55), (0, .42, 0), 40, (800, 600)), (800, 1300)))
     names = [n for n, s in MODELS.items() if s["run"] == "S2"]
-    shots += [(_tile(name, folder), (TILE*(i % 6), 1300+TILE*(i//6))) for i, name in enumerate(names)]
-    _board(shots, (1600, 1300+TILE*((len(names)+5)//6)), out)
+    shots += [(_tile(name, folder), (TILE*(i % 6), 1900+TILE*(i//6))) for i, name in enumerate(names)]
+    _board(shots, (1600, 1900+TILE*((len(names)+5)//6)), out)
 
 
 SHEETS = {"S1": sheet_S1, "S2": sheet_S2}

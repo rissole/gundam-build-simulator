@@ -6,7 +6,7 @@ You shape the furniture and equipment of a hangar where a player builds a giant 
 
 ## The look
 
-Look once at `design/game/rig-redesign/concepts/t1-style.jpg` (paint, joints, bolts), `design/game/rig-redesign/concepts/hero-hip.jpg`, and `models/parts-trolley/output/sheet.jpg`. The trolley stands in the same hall and was accepted: its folded decks, slotted posts and small foot plates are the standard, and your work stands beside it on the sheet.
+Look once at `design/game/workshop-look/paintings/lettering.jpg` (approved by the user: its drawer, card plate, bar pull, posts with feet and signs are the target), `design/game/workshop-look/paintings/drawers.jpg`, `design/game/rig-redesign/concepts/t1-style.jpg` (paint, joints, bolts) and `models/parts-trolley/output/sheet.jpg`. Take shapes and finish from the paintings, sizes only from the tool. The trolley stands in the same hall and was accepted: its folded decks, slotted posts and small foot plates are the standard, and your work stands beside it on the sheet.
 
 ## The tool
 
@@ -31,6 +31,7 @@ sys.exit(not finish("S1", {"upright": upright, ...}))    # exports, checks, draw
 
 The check knows, for each model: its outer size (1 mm), the room it must stay inside, spaces that must stay empty, faces that must be true, triangles, paints, no gaps or loose pieces, all faces outward. So:
 
+- **Hooks reach into neighbours** only through the boxes called `joint` in `MODELS`: the neighbour keeps a slot free there. A hook, a claw or a lip that reaches anywhere else is refused, so draw it inside those boxes.
 - **Neighbours touch it.** Bays repeat side by side and cabinets slide between posts. Whatever the check allows inside a model's room is safe; nothing outside is.
 - **Everything else is yours:** folds, steps, returns, ribs, slots, beads, screws, how it is put together.
 - **Solids may overlap** within one model and must touch it somewhere. Two faces of different paint must never lie in the same plane where both can be seen: they flicker. Leave 0.5 mm at least.
@@ -56,6 +57,6 @@ The table gives the most for one. Use 60 to 95% where the block-out uses less, a
 ## Working rules
 
 - Blender in the foreground: start exec with `// @exec: {"yield_time_ms": 600000}`. One Blender at a time, never a window. Never poll. Trim every output. Don't re-read your own script or the tool.
-- Start with the model marked *first* and settle the look on it, then the rest. After each full run view the sheet once; fix; at most 2 rounds. PASS doesn't say that it looks good. Ask of each model: is any side of it still the block-out?
+- Start with the model marked *first* and settle the look on it, then the rest. After each full run view the sheet once; fix; at most 2 rounds. PASS doesn't say that it looks good: a bare slab passes too, and the sheet is judged by eye beside the paintings before anything is accepted. Ask of each model: is any side of it still the block-out?
 - Keep `models/workshop/work/RUN/CHECKPOINT.md`, at most 15 lines, rewritten each round. At 180k context write it and finish the round.
 - Don't commit. End with at most 10 lines: files, the PASS line, triangles, what you changed against the block-out, anything in the sizes that looks wrong.
