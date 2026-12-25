@@ -23,7 +23,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
 | [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | on main (batch 6). Left: 0.25 m in `shoulder-and-upper-arm.md` 338, 694-695 and `workshop-reorganise-plan.md` 95 | `33871ddd` | |
-| [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 2 reviewed: machines accept with fixes (beds stand on the leg members' places), storage once more. Round 3 ([W1c](W1c.md)) running | on `swarm/W1` | BP3 |
+| [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 3 reviewed: machines and storage accept with fixes, slice 1 (the core's place) back for a small redo, now W3. Hall growth can come in stages; the rest of the fixes wait for the chest's and backpack's final lists | `ea2fc650` | |
+| W3 the core's place in the game | Workshop | correcting slice 1 (40 real part sizes, aisle 2 opened, waiting places, no nests, yoke return), then building it | `swarm/W3` | C-I1 for the build |
+| TR1 a parts trolley | Workshop | core alone: about 215 trips, 11.9 km, 44 to 71 min without one. Design, then build | `swarm/TR1` | |
 | [W2](W2.md) aisle 3 deep, with a shared hardware bank | Workshop | slice 1 on main, stage check green (run 51703476785). `robot_workshop_test`, `pitch_build_test` and `pockets_workshop_test` were edited but not run | `6596f883` | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
