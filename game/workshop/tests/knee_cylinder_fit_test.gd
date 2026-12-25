@@ -22,17 +22,43 @@ func cylinders() -> void:
 		if error.is_empty():error=stages.gallery_to(rail,side,1)
 	expect(error.is_empty() and rail.roll_deg==180 and crane.secured(),"supplied: the leg rear up, its knee brackets on: "+error)
 	if not error.is_empty():return
-	expect(asks("outer_cylinder")=="fit" and asks("inner_cylinder")=="fit","both pages open on the cylinder, the walkways LOW already: "+asks("outer_cylinder"))
 	for side in FIT:
 		var first: String=game.model.fit_first(game.model.slot_definition(LEG,game.model.next_connection(LEG,side+"_cylinder/upper_bolt")))
 		expect(first=="Fit the %s knee cylinder first."%side,side+": what closes the knee asks for the cylinder by name: "+first)
+		asked_for(FIT[side][0],side)
+		if side=="inner" and not await half_built(FIT[side][0]):return
 		if not await fitted_by_hand(side):return
 	expect(rail.action_error("roll-").is_empty(),"with every eye pinned the leg may turn: "+rail.action_error("roll-"))
 	expect(asks("inner_cylinder")=="done" and asks("outer_front_stay")=="fit","the front calf stays are next: "+asks("outer_front_stay"))
 
+## The bench pages come before the page that hangs the cylinder, though the leg
+## already lies ready for it, and the first one cues the bare rod.
+func asked_for(build: String, side: String) -> void:
+	game.manual_progress.refresh()
+	var titles: Array=game.model.definitions.assemblies[LEG].manual.map(func(page):return page.title)
+	var hang: int=titles.find(side.capitalize()+" knee cylinder")
+	expect(game.manual_progress.status(build,0)=="ready" and game.manual_progress.status(LEG,hang)=="ready",build+": built before it hangs: %s %s"%[game.manual_progress.status(build,0),game.manual_progress.status(LEG,hang)])
+	game.manual_progress.pin(build,0)
+	expect(game.manual_placement_guidance.placements()==[{"pickup":build,"build":build}],build+": its bare rod is cued: "+str(game.manual_placement_guidance.placements()))
+	game.manual_progress.unpin()
+
+## Left half built on its bench, it is there again after a load.
+func half_built(build: String) -> bool:
+	var stands=game.equipment.get_equipment("work_stands");var span:="bench_1_span"
+	expect(game.automation.suspend_at_station(build,span).is_empty(),build+": supplied, its rod on a bench")
+	game.automation.fill(build,20)
+	expect(stands.action_error("turn:prep")=="Tilt the knee cylinder instead.","its TURN dial says what to do: "+stands.action_error("turn:prep"))
+	var on: Array=game.model.assemblies[build].slots.values().filter(func(uid):return not str(uid).is_empty())
+	await saved([1,1],func(loaded):
+		var there: Dictionary=loaded.model.assemblies[build]
+		return there.location=="station:"+span and there.slots.values().filter(func(uid):return not str(uid).is_empty())==on,"half a cylinder on the bench")
+	expect(on.size()==21,build+": the rod and 20 pieces: %d"%on.size())
+	return true
+
 func fitted_by_hand(side: String) -> bool:
 	var build: String=FIT[side][0];var hung: String=side+"_cylinder"
 	var error: String=stages._bench_build(build,"the knee cylinder")
+	expect(asks(hung)=="fit",side+": once built, its page asks for the cylinder, the leg and walkways already there: "+asks(hung))
 	if error.is_empty():error=game.model.move_assembly(build,"held")
 	expect(error.is_empty(),side+": supplied, a finished cylinder in both hands: "+error)
 	if not error.is_empty():return false
@@ -57,6 +83,11 @@ func fitted_by_hand(side: String) -> bool:
 	if not filled(hung):return false
 	var held: String="Pin the %s knee cylinder before moving the leg."%side
 	expect(rail.action_error("roll-")==held and rail.action_error("lift-")==held,side+": unpinned, it holds the leg where it is: "+rail.action_error("roll-"))
+	if side=="inner":
+		driver.tap(KEY_Z);await frames(4)
+		expect(not filled(hung) and str(game.model.assemblies[build].location).begins_with("station:"),side+": Z takes it out again, back to a free bench: "+str(game.model.assemblies[build].location))
+		error=stages._mount_cylinder(build,LEG,hung)
+		expect(error.is_empty(),side+": supplied, dropped in again: "+error)
 	scene=await looked(NEAR)
 	driver.stage_pose("back on the walkway",up);await frames(4)
 	for end in ["upper","lower"]:

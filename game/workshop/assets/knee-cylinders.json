@@ -3401,7 +3401,131 @@
        ],
        "context_padding": 0.08
       }
-     ]
+     ],
+     "requires_state": {
+      "any": [
+       {
+        "all": [
+         {
+          "owner": "knee_1",
+          "slot": "valve/bolt_1"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "valve/bolt_2"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "valve/bolt_3"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "valve/bolt_4"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "valve_plug"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "port_plug_1"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "port_plug_2"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "sensor/bolt_1"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "sensor/bolt_2"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "bearing_ring_1"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "nipple_1"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "bearing_ring_2"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "nipple_2"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "index_pin"
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "owner": "knee_2",
+          "slot": "valve/bolt_1"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "valve/bolt_2"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "valve/bolt_3"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "valve/bolt_4"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "valve_plug"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "port_plug_1"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "port_plug_2"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "sensor/bolt_1"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "sensor/bolt_2"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "bearing_ring_1"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "nipple_1"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "bearing_ring_2"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "nipple_2"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "index_pin"
+         }
+        ]
+       }
+      ]
+     }
     },
     {
      "title": "Inner knee cylinder",
@@ -3696,7 +3820,131 @@
        ],
        "context_padding": 0.08
       }
-     ]
+     ],
+     "requires_state": {
+      "all": [
+       {
+        "all": [
+         {
+          "owner": "knee_1",
+          "slot": "valve/bolt_1"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "valve/bolt_2"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "valve/bolt_3"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "valve/bolt_4"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "valve_plug"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "port_plug_1"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "port_plug_2"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "sensor/bolt_1"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "sensor/bolt_2"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "bearing_ring_1"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "nipple_1"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "bearing_ring_2"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "nipple_2"
+         },
+         {
+          "owner": "knee_1",
+          "slot": "index_pin"
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "owner": "knee_2",
+          "slot": "valve/bolt_1"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "valve/bolt_2"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "valve/bolt_3"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "valve/bolt_4"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "valve_plug"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "port_plug_1"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "port_plug_2"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "sensor/bolt_1"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "sensor/bolt_2"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "bearing_ring_1"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "nipple_1"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "bearing_ring_2"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "nipple_2"
+         },
+         {
+          "owner": "knee_2",
+          "slot": "index_pin"
+         }
+        ]
+       }
+      ]
+     }
     }
    ]
   }
