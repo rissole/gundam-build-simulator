@@ -109,13 +109,11 @@ func _hall_sky() -> Sky:
 	return sky
 
 func _materials() -> void:
-	var concrete = _noise_texture()
-	for i in 4:mats["slab%d" % i] = Surfaces.concrete(_mat(["a59f9e","a39d9c","a6a09f","a49e9d"][i],.6))
+	for i in 4:mats["slab%d" % i] = Surfaces.concrete(_mat(["9c9392","9a9190","9e9594","9b9291"][i],.42))
 	mats.joint = _mat("5f5c5b",.95)
-	mats.epoxy = Surfaces.concrete(_mat("a49e9d",.55),5.0)
+	mats.epoxy = Surfaces.concrete(_mat("9b9291",.42),5.0)
 	mats.line = _mat("f8a407",.7)
-	mats.dado = _triplanar(_mat("bab9b9",.88),concrete,null,.3)
-	mats.cladding = ShaderMaterial.new();mats.cladding.shader = preload("res://scripts/hangar_wall.gdshader")
+	mats.wall = ShaderMaterial.new();mats.wall.shader = preload("res://scripts/hangar_wall.gdshader")
 	mats.glazing = _mat("30383e",.3,0,"c3d6e2",.8)
 	mats.mullion = _mat(SLATE,.6)
 	mats.truss = Surfaces.coating(_mat(SLATE,.6))
@@ -147,17 +145,6 @@ func _triplanar(mat: StandardMaterial3D, albedo: Texture2D, normal: Texture2D, s
 	if normal != null:
 		mat.normal_enabled = true;mat.normal_texture = normal;mat.normal_scale = .8
 	return mat
-
-func _noise_texture() -> ImageTexture:
-	var noise = FastNoiseLite.new();noise.seed = 7;noise.frequency = .03;noise.fractal_octaves = 5
-	var source: Image = noise.get_seamless_image(128,128)
-	var image = Image.create_empty(128,128,false,Image.FORMAT_RGB8)
-	for y in 128:
-		for x in 128:
-			var v = lerpf(.94,1.0,source.get_pixel(x,y).r)
-			image.set_pixel(x,y,Color(v,v,v))
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
 
 func _rib_texture(horizontal: bool) -> ImageTexture:
 	# One profiled-sheet rib per tile, as a tangent-space normal map.
@@ -273,7 +260,7 @@ func _deep_aisle(room: Dictionary) -> void:
 	_box(Vector3(x,-.04,z),Vector3(width,.086,length),mats.epoxy)
 	for side in room.walls+["back"]:
 		var wall: Dictionary = game.leg_layout.blockout.pieces["wall_%s_%s" % [room.aisle,side]].spec
-		_box(AssemblyRuntime.vec(wall.position),AssemblyRuntime.vec(wall.size),mats.dado,true)
+		_box(AssemblyRuntime.vec(wall.position),AssemblyRuntime.vec(wall.size),mats.wall,true)
 	# The roof keeps the hall's directional light out, so only the lamps light
 	# it. They hang right under it, so it stays off their layer: no bright patch.
 	var roof: MeshInstance3D = game.leg_layout.blockout.pieces["roof_%s" % room.aisle].visual
@@ -331,13 +318,9 @@ func _walls() -> void:
 		for i in count:
 			var p0 = a0+(a1-a0)*i/count
 			for piece in _cladding(wall,p0,p0+(a1-a0)/count):
-				_wall_box(wall,piece[0],piece[1],piece[2],piece[3],-.3,.3,mats.cladding)
-		# Precast dado to 3.2 m in ~4 m panels with dark joints.
-		for run in _dado_runs(wall):
-			var n = maxi(1,int((run[1]-run[0])/4.0))
-			for i in n:
-				var p0 = run[0]+(run[1]-run[0])*i/n
-				_wall_box(wall,p0+.01,p0+(run[1]-run[0])/n-.01,0,3.2,0,.08,mats.dado)
+				_wall_box(wall,piece[0],piece[1],piece[2],piece[3],-.3,.3,mats.wall)
+		# Lower panels to 3.2 m, 80 mm proud, with the plinth at their foot.
+		for run in _dado_runs(wall):_wall_box(wall,run[0],run[1],0,3.2,0,.08,mats.wall)
 		for run in _tray_runs(wall):_wall_box(wall,run[0],run[1],4.55,4.65,0,.35,mats.tray)
 		if long:_clerestory(wall)
 
