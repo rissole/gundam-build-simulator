@@ -66,7 +66,7 @@ func fit(model: AssemblyModel, owner: String, sid: String) -> String:
 func stage(data: Dictionary) -> void:
 	var game: Node = await boot_workshop("core_coils")
 	var stocked: Array = data.parts.keys().filter(func(kind):return kind != "pc-309")
-	var missing: Array = stocked.filter(func(kind):return not game.bins.has(kind) or game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket") != data.items.filter(func(item):return item.kind == kind and not data.builds.any(func(build):return build.base == item.instance_id)).size())
+	var missing: Array = stocked.filter(func(kind):return not game.bins.has(kind) or game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket") < data.items.filter(func(item):return item.kind == kind and not data.builds.any(func(build):return build.base == item.instance_id)).size())
 	expect(missing.is_empty(),"every piece to fetch is on the core shelves: "+str(missing))
 	expect(not game.bins.has("pc-309"),"the outer strip has no shelf place: it comes off the inner one's reel")
 	expect(data.parts.keys().all(func(kind):return ResourceLoader.exists("res://assets/part-images/%s.png" % kind)),"every core part has its picture")

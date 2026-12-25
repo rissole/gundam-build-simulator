@@ -66,10 +66,10 @@ func setup() -> void:
 	# The foot's sources as the workshop loads them: FA-02 meshes in their part frames.
 	game.source.merge(preload("res://scripts/foot_sources.gd").load_sources(game.config.foot_glbs))
 	preload("res://scripts/core_parts.gd").add_sources(game.source,game.leg_content.core_sources)
-	game.source.merge(preload("res://scripts/core_parts.gd").load_sources())
 	for item in game.model.items.values():
 		if item.location!="bin" or game.type_sources.has(item.kind):continue
 		game.type_sources[item.kind] = item.source_id
+	preload("res://scripts/core_parts.gd").add_stock(game.source,game.type_sources)
 		if game.model.definitions.parts[item.kind].carry_class=="pocket":continue
 		var uid: String = game.leg_content.mirror_sources.get(item.source_id,item.source_id)
 		if not game.source.has(uid):

@@ -48,6 +48,13 @@ LABELS = {**{"core_coil_%d" % n: "Coil %d" % n for n in range(1, 5)},
 # upside down, its pins' inner ends up and its long side along the bench.
 HOLD = {"core_coil": [0, 0, 0], "core_lead": [0, 90, -45], "core_cap": [0, 90, -45]}
 
+# Where to aim at a ring, in the piece's own frame: its middle is the coil's hollow,
+# so the point is on the ring itself, on the side that faces the player once the
+# player has the coil that way up: rear end up for page 1, front up after it.
+AIM = {"PC-302__001": [0, -.204, .003], "PC-304__001": [0, -.196, .0015], "PC-305__001": [0, .201, 0],
+       "PC-303__001": [0, .204, -.003], "PC-304__002": [0, .196, -.0015], "PC-307__001": [0, .246, -.05],
+       "PC-308__001": [0, .255, 0], "PC-309__001": [0, .3, .047]}
+
 FRONT = [.6, .5, -1]
 REAR = [.6, .5, 1]
 PINS = [.35, -1.06, .7]
@@ -156,6 +163,8 @@ def document():
         for sid, slot in definition["slots"].items():
             kind = slot["accepts"]
             made = dict(slot, label=core["parts"][kind]["title"])
+            if sid in AIM:
+                made["target_offset"] = AIM[sid]
             if kind in WINDING:
                 made["undo_to"] = "bin"
             if owner == "core_coil" and sid != definition["root_slot"]:
