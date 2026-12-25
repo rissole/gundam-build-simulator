@@ -107,14 +107,14 @@ class Sub:
 
 # --- checks --------------------------------------------------------------------------------------------------------
 def meet(a, b, oa=(0, 0, 0), budget=700):
-    """Deepest place found where a (moved by oa) and b overlap, in metres; 0 if none past TOL. Best-first search, so real clashes show up quickly."""
+    """How far a (moved by oa) and b reach into each other at the first place found, in metres; 0 if none past TOL. Inside both, the two depths together are the thickness of the overlap: the smaller one alone is at most half of it. Best-first search, so real clashes show up quickly."""
     lo = [max(a.lo[i]+oa[i], b.lo[i]) for i in range(3)]; hi = [min(a.hi[i]+oa[i], b.hi[i]) for i in range(3)]
     if any(h-l <= TOL for l, h in zip(lo, hi)): return 0
     da, db = a.depth, b.depth; n = itertools.count(); heap = []
     def push(l, h):
-        c = [(p+q)/2 for p, q in zip(l, h)]; v = min(da(c, oa), db(c)); r = math.dist(l, h)/2
-        if v > TOL: return v
-        if v+r > TOL: heapq.heappush(heap, (-(v+r*.5), next(n), l, h))
+        c = [(p+q)/2 for p, q in zip(l, h)]; u, w = da(c, oa), db(c); v = min(u, w); r = math.dist(l, h)/2
+        if v > 1e-4 and u+w > TOL: return u+w
+        if v+r > 1e-4 and u+w+2*r > TOL: heapq.heappush(heap, (-(min(v, (u+w)/2)+r*.5), next(n), l, h))
         return 0
     v = push(lo, hi)
     while heap and not v and budget:
