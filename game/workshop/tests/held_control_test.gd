@@ -35,6 +35,7 @@ class Fixture extends Node3D:
 	var player = CharacterBody3D.new()
 	var bodies = {}
 	var components = {"held_body":null}
+	var model = null
 	var targeting: RefCounted
 	var taps: Array = []
 	func interact(shift):taps.append(shift)
@@ -95,7 +96,7 @@ func run():
 	var shape = CollisionShape3D.new();shape.shape = BoxShape3D.new();shape.shape.size = Vector3(.4,.4,.1);wall.add_child(shape)
 	await frames(2)
 	key(input,true);input.physics(.01);key(input,false)
-	expect(controller.events.size()==count and game.hud.messages.back().contains("Obstructed"),"real physics sightline prevents latch through a wall")
+	expect(controller.events.size()==count and game.hud.messages.back().begins_with("Step to one side"),"real physics sightline prevents latch through a wall")
 	wall.free()
 	game.target = target.duplicate();game.target.erase("node")
 	key(input,true,false,true);key(input,true,true);input.physics(.01);key(input,false)
