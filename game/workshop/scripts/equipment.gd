@@ -62,6 +62,10 @@ func manual_load(_objective: Dictionary) -> Dictionary:return {}
 ## (manual_placement_guidance.gd batch_slots()).
 func manual_climbs(_objective: Dictionary) -> bool:return false
 
+## Whether `objective` is done by hand on the work itself, a part in the pocket or
+## not (a pipe's nut), so a trip up to it carries what goes on after it too.
+func manual_by_hand(_objective: Dictionary) -> bool:return false
+
 ## Why nothing here can serve the objective yet ("" when something can): the
 ## place of its manual_load refuses, or every control for it does. The control
 ## that reason names is cued instead (refusal_controls()).

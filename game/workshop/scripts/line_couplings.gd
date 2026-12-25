@@ -209,6 +209,7 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 func manual_count(objective: Dictionary) -> Vector2i:
 	var command:=str(objective.get("command",""));var ids:=_of(command)
 	return Vector2i(-1,-1) if ids.is_empty() else Vector2i(_count(command),ids.size())
+func manual_by_hand(_objective: Dictionary) -> bool:return true
 func manual_control_actions(objective: Dictionary) -> Array:return _of(str(objective.get("command",""))).filter(func(id):return not made[id])
 func action_effect(action: String) -> Dictionary:
 	return {specs[action].group:_count(specs[action].group)+(-1 if made[action] else 1)} if specs.has(action) else {}

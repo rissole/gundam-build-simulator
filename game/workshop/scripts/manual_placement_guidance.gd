@@ -279,7 +279,10 @@ func batch_slots(step: Dictionary) -> Array[Dictionary]:
 	var ticked: Array = evaluation.get("ticked",[]) if evaluation.get("ticked") is Array else []
 	var objectives: Array = page.get("objectives",[])
 	if index<0:return result
-	while index<objectives.size() and (_climbs(objectives[index]) or (index<ticked.size() and bool(ticked[index]))):index += 1
+	# The nuts to turn up there come before the hoses, but need nothing fetched
+	# (2026-12-26: "Inner hoses" lit the lever with its hoses still on their shelf).
+	var up := _climbs(objectives[index])
+	while index<objectives.size() and (_climbs(objectives[index]) or (up and _by_hand(objectives[index])) or (index<ticked.size() and bool(ticked[index]))):index += 1
 	for i in range(index,objectives.size()):
 		var objective: Dictionary = objectives[i]
 		var op := str(objective.get("op",""))
@@ -294,6 +297,11 @@ func _climbs(objective: Dictionary) -> bool:
 	if objective.get("op","")!="operate" or game.get("equipment") == null:return false
 	var machine = game.equipment.get_equipment(str(objective.get("machine","")))
 	return machine != null and machine.manual_climbs(objective)
+
+func _by_hand(objective: Dictionary) -> bool:
+	if objective.get("op","")!="operate" or game.get("equipment") == null:return false
+	var machine = game.equipment.get_equipment(str(objective.get("machine","")))
+	return machine != null and machine.manual_by_hand(objective)
 
 ## Whether the current objective takes the player up and its trip isn't all in hand
 ## yet: the shelves glow, and its control waits.

@@ -145,7 +145,7 @@ func ridden(sid: String, kind: String, side: String) -> bool:
 
 ## The page lights the walkway's lever until the walkway is up, then the part's shelf. Tried with the
 ## walkway supplied up and back, so the ride itself is still the player's.
-## Not checked on the ride up, so no proof these two pages guide it well: "Feed manifold" and "Inner lower knee bracket" light the walkway before the shelf (packet F10's to settle).
+## The light on the ride up, the shelf before the lever: walkway_fetch_input_test.
 func lit_once_up(sid: String, kind: String, side: String) -> bool:
 	game.manual_progress.pin(LEG,game.runtime.definition(LEG).manual.find_custom(func(page):return sid in page.get("slots",[])))
 	var error: String=stages.gallery_to(rail,"gallery_"+side,2)

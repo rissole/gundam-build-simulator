@@ -24,6 +24,12 @@ func fetched_first() -> void:
 	expect(error.is_empty() and rail.roll_deg==180,"supplied: the leg rear up with its engine cradle, both walkways LOW: "+error)
 	if not error.is_empty():return
 	for page in [["knee_manifold","l"],["outer_lower_bracket","r"],["feed_manifold","r"],["inner_lower_bracket","l"]]:
+		# The outer hoses on its page go onto the outer knee cylinder, the manual's pages before it.
+		if page[0]=="feed_manifold":
+			error=stages._bench_build("knee_1","the knee cylinder")
+			if error.is_empty():error=stages._mount_cylinder("knee_1",LEG,"outer_cylinder")
+			stages._fill(LEG,stages._slots(LEG,["outer_cylinder"]).slice(1))
+			expect(error.is_empty() and filled("outer_cylinder/upper_bolt"),"supplied: the outer knee cylinder: "+error)
 		if not await followed(page[0],[page[1]],2):return
 		# Up there the light goes on to the part's place; the seat itself is manifold_input_test's.
 		expect(asks(page[0])=="fit" and guidance().placements().any(func(goal):return goal.get("sid","")==page[0]),"%s: ridden up with it, its place is lit: %s"%[page[0],asks(page[0])])
@@ -57,10 +63,6 @@ func followed(sid: String, sides: Array, notch: int) -> bool:
 		var lever: Vector3=rail.kit.stand("walkway_"+side)
 		if not await up_stair(side,Vector3(lever.x,0,lever.z)) or not await throw_walkway(side,notch,sid+" in the hands"):return false
 	return true
-
-## What the running guidance is showing: its lit shelves and its lit controls.
-func lights() -> Dictionary:
-	return {"shelves":guidance().sources.map(func(found):return str(found.get("bin",found.keys()[0]))),"levers":game.manual_control_guidance.asked_entries().map(func(entry):return entry.controller.equipment_id+" "+entry.action)}
 
 func carried_now(kind: String) -> int:return game.model.count_at(kind,"pocket")+int(not game.model.held_item().is_empty() and game.model.items[game.model.held_item()].kind==kind)
 func marked() -> String:
