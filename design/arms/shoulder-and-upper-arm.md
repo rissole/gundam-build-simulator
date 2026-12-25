@@ -10,6 +10,8 @@ Connected assemblies and clearance checks: [chest and cockpit](../torso/chest-an
 
 Dimensions and reference pose: [shared proportion layout](../proportions.md#arms-and-hands).
 
+> **[Arm direction](direction.md), 2026-12-25, waits for the user's yes.** It proposes new sizes, a turning shoulder, a two-axle elbow and a build without today's arm rig.
+
 Positions at the approved silhouette: **[upper-body interfaces](../torso/upper-body-interfaces.md)**, which governs shared numbers. Sections headed
 “Robot workshop …” describe the game as built, still at the earlier envelopes.
 
@@ -335,7 +337,7 @@ Mount detail: bottom-open outer-wall reliefs pass the arm-owned bosses. Rigid in
 ears crossed the fitted ring during descent, so captive clamp shoes travel with the four
 M20 bolt units and fit after seating. Two proximal long-shoe and two distal short-shoe
 units are distinct fitting variants; carrier/panel/fastener quantities stay as specified.
-The harness centreline moves from |X|2.76 to 2.72 within its selected channel, leaving
+The harness centreline moves from |X|3.01 to 2.97 within its selected channel, leaving
 0.033 m to the wall; segment colliders preserve the open loop rather than filling it.
 Front/rear upper panels measure 1.15×0.046×0.82/0.22 m including captive screw heads;
 both fit the unchanged shelf. Panel fitting includes fastening its four captive M12 screws.
@@ -691,8 +693,8 @@ assembled parts:
   staggered keys. Narrow arm-key stems and a lower service-port support avoid
   the brace. These extra prepared solids pass the full arm approach check;
   the earlier t0.74 axial bound described the drive-clevis increment alone.
-- The fixed service port follows robot(±2.00,+0.50,14.46). Its protected route
-  crosses the high front channel and descends through |X|2.65..2.76 to the
+- The fixed service port follows robot(±2.25,+0.50,14.46). Its protected route
+  crosses the high front channel and descends through |X|2.90..3.01 to the
   selected arm port. The visible harness is a bounded source proxy, not a
   constant-length or minimum-bend-radius engineering verification.
 

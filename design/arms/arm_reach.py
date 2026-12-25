@@ -45,6 +45,10 @@ def pose(kind, raise_, splay, roll, hinge=0):
     ax = (1, 0, 0) if kind == "chest" else e; pv = C if kind == "chest" else add(C, u, hinge)
     d, w, g = (turn(v, ax, raise_) for v in (u, e, f)); w, g = turn(w, d, roll), turn(g, d, roll)
     return pv, add(pv, d, UP-(0 if kind == "chest" else hinge)), d, w, g
+SPREAD, AHEAD = .50, .20                                                       # the elbow's two axles: apart along the arm, in front of its middle; geared, so each turns half the bend
+def elbow(E, d, w, g, el):
+    """Forearm's middle line and front after bending: a point on it at the elbow, its direction, its front."""
+    fd, fg = turn(d, w, el), turn(g, w, el); a = add(add(add(E, d, -SPREAD/2), g, AHEAD), turn(d, w, el/2), SPREAD); return add(add(a, fd, -SPREAD/2), fg, -AHEAD), fd, fg
 def wrist(fore, axle, h):
     """Bend toward the palm, bend sideways, twist, for a hand along h with its palm on the helmet's side."""
     n = tuple(-v for v in axle); m = cross(fore, n); P = (-1, 0, 0)
@@ -71,15 +75,15 @@ def cap_skin():
     return P+[(CAP[-1][0]-C[0], y/10, z/10-C[2]) for y in range(-8, 9, 2) for z in range(133, 149, 2)]
 def solve(rz, sp, ro, up, fore=FORES, elbow_max=150):
     """Elbow and wrist that put the palm on the helmet's side, for one position of the shoulder; the least room to the chest, helmet, own pauldron and shoulder."""
-    pv, E, d, w, g = pose("chest", rz, sp, ro); out = []; last = None
+    pv, E0, d, w, g = pose("chest", rz, sp, ro); out = []; last = None
     for el in range(20, elbow_max+1, 2):
-        fd = turn(d, w, el); W = add(E, fd, FORE); miss = W[0]-PALM_X
+        E, fd, fg = elbow(E0, d, w, g, el); W = add(E, fd, FORE); miss = W[0]-PALM_X
         if last is not None and last*miss <= 0 or abs(miss) < .02:
             hz = (GRIP_Z+up-W[2])/GRIP
             for sg in (1, -1) if abs(hz) <= 1 else ():
                 h = (0, sg*math.sqrt(1-hz*hz), hz); y = W[1]+GRIP*h[1]
                 if not 0 <= y <= .55: continue
-                fx, sd, tw = wrist(fd, w, h); fg = turn(g, w, el); ups, fos, ha = points(C, d, w, g, UPPER+ELBOW), points(E, fd, w, fg, fore), hand(W, h)
+                fx, sd, tw = wrist(fd, w, h); ups, fos, ha = points(C, d, w, g, UPPER+ELBOW), points(E, fd, w, fg, fore), hand(W, h)
                 gap = -max(max(max(chest(p), helmet(p, up)) for p in ups+fos), max(max(shoulder(p), cap_in(p, rz, sp)) for p in fos+ha), max(chest(p) for p in ha))
                 P = ups+fos+ha; out.append(dict(rz=rz, sp=sp, ro=ro, el=el, flex=fx, side=sd, twist=tw, gap=gap, reach=max(p[0] for p in P), front=max(p[1] for p in P), top=max(p[2] for p in P)))
         last = miss
@@ -90,7 +94,7 @@ def reach():
     for up in (LIFT, 0):
         ok = []
         for GRIP_Z in (16.2, 16.4, 16.6, 16.8):
-            ok += [s for rz in range(90, 151, 6) for sp in (18, 21, 24) for ro in range(-90, 91, 6) for s in solve(rz, sp, ro, up) if s["gap"] >= .05]
+            ok += [s for rz in range(90, 151, 6) for sp in (16, 18, 20, 22, 24) for ro in range(-90, 91, 6) for s in solve(rz, sp, ro, up) if s["gap"] >= .05]
         for lim in ((60, 45, 45), (50, 40, 40), (45, 35, 35)):
             q = [s for s in ok if abs(s["flex"]) <= lim[0] and abs(s["side"]) <= lim[1] and abs(s["twist"]) <= lim[2]]
             print(f"head {up:.2f} above its seat, wrist within {lim}: {len(q)} poses"+(f"; least elbow: {say(min(q, key=lambda s: s['el']))}" if q else ""))
@@ -102,20 +106,20 @@ def low_hinge():
         for rz in range(0, 181, 6):
             for sp in range(15, 31, 5):
                 for ro in range(-90, 91, 10):
-                    pv, E, d, w, g = pose("arm", rz, sp, ro, hinge)
+                    pv, E0, d, w, g = pose("arm", rz, sp, ro, hinge)
                     for el in range(20, 151, 6):
-                        fd = turn(d, w, el); W = add(E, fd, FORE); hz = (GRIP_Z-W[2])/GRIP
+                        E, fd, fg = elbow(E0, d, w, g, el); W = add(E, fd, FORE); hz = (GRIP_Z-W[2])/GRIP
                         if abs(W[0]-PALM_X) > .12 or abs(hz) > 1: continue
-                        P = points(add(pv, d, -hinge), d, w, g, [(max(1.55, hinge+.2), 2.70, .65, .60, .60, .56)]+ELBOW)+points(E, fd, w, turn(g, w, el), FORES)
+                        P = points(add(pv, d, -hinge), d, w, g, [(max(1.55, hinge+.2), 2.70, .65, .60, .60, .56)]+ELBOW)+points(E, fd, w, fg, FORES)
                         best = max(best, (-max(max(chest(p), helmet(p, 0)) for p in P), f"raise {rz} splay {sp} roll {ro} elbow {el}"))
         print(f"hinge {hinge} below the ball, pauldron left out: best room {best[0]:.2f} ({best[1]})")
-def path(goal=(126, -54, 122), splay=21):
-    """Can the arm get there? Steps of raise, roll and elbow from hanging, hand open, the head already hanging 0.35 over its seat. Above Z11.5 it stays inside |X| 4.5, where the gantry's columns stand."""
+def path(goal=(126, -54, 122), splay=20):
+    """Can the arm get there? Steps of raise, roll and elbow from hanging, hand open, the head already hanging 0.35 over its seat. Above Z11.5 it stays inside |X| 4.8; the gantry has nothing there."""
     from collections import deque
     S = lambda s: (s[0]*6, s[1]*6, 2+s[2]*8); memo = {}
     def free(s):
         if s not in memo:
-            rz, ro, el = S(s); pv, E, d, w, g = pose("chest", rz, splay, ro); fd = turn(d, w, el); fg = turn(g, w, el)
+            rz, ro, el = S(s); pv, E0, d, w, g = pose("chest", rz, splay, ro); E, fd, fg = elbow(E0, d, w, g, el)
             ups, fos, ha = points(C, d, w, g, UPPER+ELBOW, 4), points(E, fd, w, fg, FORES), points(E, fd, w, fg, [(2.7, 4.3, .27, .27, .55, .45)]); W = add(E, fd, FORE)
             hit = max([max(chest(p), helmet(p, LIFT)) for p in ups+fos]+[max(chest(p), helmet(p, LIFT) if W[0] > 2.2 else -9) for p in ha]+[cap_in(p, rz, splay) for p in fos+ha])      # the wrist bends the hand round the helmet at the end: solve() checks that
             memo[s] = hit < -.03, max(p[1] for p in ups+fos+ha), max([p[0] for p in ups+fos+ha if p[2] > 11.5] or [0])
@@ -129,7 +133,7 @@ def path(goal=(126, -54, 122), splay=21):
                 for k in (1, -1):
                     n = tuple(v+k*(j == i) for j, v in enumerate(s))
                     if n in seen or not (0 <= n[0] <= 23 and -10 <= n[1] <= 6 and 0 <= n[2] <= 15): continue
-                    if n == end or (free(n)[0] and free(n)[1] <= lim and free(n)[2] <= 4.5): seen[n] = s; q.append(n)
+                    if n == end or (free(n)[0] and free(n)[1] <= lim and free(n)[2] <= 4.8): seen[n] = s; q.append(n)
         if end in seen:
             t, s = [], end
             while s: t.append(S(s)); s = seen[s]
@@ -162,7 +166,7 @@ def pauldron():
 if __name__ == "__main__":
     A = sys.argv[1:] or ["fold", "reach", "hinge", "path", "pauldron"]
     if "fold" in A:
-        for s, a in ((0, 0), (0, .3), (.4, .15), (.5, .2), (.6, .25)): print(f"bent 125, axles {s} apart, {a} ahead of the middle: forearm's front edge cut back "+", ".join(f"{fold(s, a, b):.2f} with {b} off the upper arm's" for b in (0, .3, .5)))
+        for s, a in ((0, 0), (0, .3), (.4, .15), (.5, .2), (.6, .25)): print(f"bent 138, axles {s} apart, {a} ahead of the middle: forearm's front edge cut back "+", ".join(f"{fold(s, a, b, 138):.2f} with {b} off the upper arm's" for b in (0, .3, .5)))
     if "reach" in A: reach()
     if "hinge" in A: low_hinge()
     if "path" in A: path()
