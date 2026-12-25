@@ -120,6 +120,14 @@ This is the tool library the user built on 2026-12-23 and 24: [picture of every 
 | `selector` | Gated lever | Leg table, walkways | A lever: use sparingly |
 | `ram` | Swinging ram | Knee axles | **Don't reuse** until its rework |
 
+**Settled for the power core, not built yet** (2026-12-25; [the core's rig packet](core.md#the-three-new-controls) has speeds and stands):
+
+| Type | Control | First use | For the next rigs |
+| --- | --- | --- | --- |
+| `lean` | **Lean:** hold E on a load's own bar, W puts your weight on it, S draws it back; feet stay put, mouse free | Pushing the heart through its coils | A heavy part slid home in guides |
+| `shove` | **Heavy door:** hold E on a grab bar, shove with the mouse, let go and it carries on | The core's pressure door | Hatches and big covers |
+| `haul` | **Door lever:** one long pull round with the mouse; springs back until it snatches | The door's eight latch bolts | A lever: once in a section at most |
+
 - **Models:** [rig hardware kit](../../../models/rig-kit/NOTES.md)
   ([manifest](../../../models/rig-kit/output/manifest.csv)): every control above, plus posts, cylinders, lead
   screw, slewing ring, rail carriages, clevises, valve block and lamps.
