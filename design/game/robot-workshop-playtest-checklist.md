@@ -7,7 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 9 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
+- [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Service block and manifolds — 2026-12-25](#service-block-and-manifolds--2026-12-25): 4 open (block, loop and both manifolds bolted on by hand; two more walkway rides; new text)
 - [Knee cylinders — 2026-12-25](#knee-cylinders--2026-12-25): 5 open (both built from 49 pieces on a workbench, then pinned into the leg; new text)
@@ -127,6 +127,8 @@ All items: **Load** "Power core coils" (`./play.command -- --stage=core_coils`).
 - [ ] **Go to** Power core coils, STEP 8 OF 41, "Straps"; finish coil 1, then lift another bare tube off the waiting rack and look back at its place. **Judge:** does the finished coil standing there read as a swap for the tube in your hands?
 - [ ] **Go to** Power core coils, STEP 8 OF 41, "Straps"; lift the finished coil off its stand and take it to the rack. **Judge:** can you see the green ghost well enough with the coil in front of you?
 - [ ] **Go to** Power core coils, STEP 18 OF 41, "Inner layer". **Judge:** is three turns a second the right speed for the later coils?
+- [ ] **Go to** the waiting rack as the stage loads; lift a bare tube, then aim back at its place. **Judge:** is it clear that a click puts it back?
+- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer"; clip on the winding, then drag TILT. **Judge:** does the reel tipping with the coil look right?
 
 New player text (object to any in play):
 
