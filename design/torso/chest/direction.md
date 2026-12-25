@@ -43,7 +43,7 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | [Top and collar](parts/armour.md) | Closes the chest round the neck | Stand | 18 | 114 | 37 | 22 |
 | [Back plates](parts/armour.md) | Two, hooked on the shoulder beam | Stand | 14 | 92 | 29 | 15 |
 | [Belly](parts/belly.md) | Sliding plates, panel, side covers | Bench | 29 | 242 | 81 | 38 |
-| **All** | | | **546** | **4471** | **1034** | **729** |
+| **All** | | | **546** | **4471** | **1033** | **729** |
 <!-- /whole -->
 
 - **Minutes** count handling the pieces, not walking to the shelves or looking. Length is not a limit. The second of a pair is counted in full.
@@ -110,7 +110,7 @@ Base: First beam to Spine nuts (25) → Rubber mounts: Base to Test stud, 1 of 4
 | Link plug | Screens | 2 | 82 mm | A sealed plug 82 mm long |
 | Vane motor | Intakes | 2 | 69 mm | A sealed gear motor the size of a matchbox; the fan's big motor is the one you build |
 | Plug | Intakes | 2 | 40 mm | A sealed connector, 40 mm across |
-| Opener motor | Hatch | 1 | 124 mm | A sealed electric motor, 124 mm; the fan's motor is the one you wind yourself |
+| Opener motor | Hatch | 1 | 124 mm | A sealed electric motor with its brake inside, 124 mm; the fan's motor is the one you wind yourself |
 | Shut switch | Hatch | 1 | 51 mm | A sealed switch, 50 mm |
 | Shut lamp | Hatch | 1 | 34 mm | A sealed lamp, 33 mm |
 | Hatch plug | Hatch | 1 | 35 mm | A sealed connector, 35 mm |
