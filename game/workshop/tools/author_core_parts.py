@@ -9,8 +9,8 @@ model GLBs (models/power-core/output), the hole positions the design's own check
 use (door, heart, coil below; shell and ring in core_shell_hardware.py), and the
 build tables BUILD here (design/torso/core/*.md "The build").
 
-Not loaded by the running game yet: WorkshopContent adds it with the build steps,
-once PLACE is filled. Lengths are metres in the core's own frame, Godot axes:
+The running game stocks the parts (WorkshopContent `_apply_core_stock`); its build
+steps come with their own packets. Lengths are metres in the core's own frame, Godot axes:
 design (X, Y, Z) is (X, Z, -Y); origin on the core's axis.
 
 - `sources`: one record a piece: its model (GLB and node), family and finished pose.
@@ -49,11 +49,12 @@ RIG_KIT = HERE.parent / "assets" / "rig-kit"
 PATH = OUT / "core-parts.json"
 
 # Where the core is built, stored and docked. Nothing else here or in the scripts
-# knows a floor position; the Workshop department's layout (packet W1c) fills this:
-#   rig:     the core's origin on its rig, floor metres (design: 1.30 up)
-#   benches: the workbenches its sub-assemblies are built on
-#   storage: {part number: drawer or rack section}
-PLACE = dict(rig=None, benches=None, storage=None)
+# knows a floor position:
+#   rig:     the core's origin on its rig, floor metres (design: 1.30 up); with the rig's packet
+#   benches: the workbenches its sub-assemblies are built on; with the build's packets
+#   storage: the workshop layout has every part's shelf (parts_hall) and every finished
+#            piece's waiting place (core_rack), both from core_storage.py
+PLACE = dict(rig=None, benches=None, storage="res://assets/workshop-layout.json")
 
 FILES = {"shell": "06-shell", "nose": "06b-nose-catches", "ring": "07-ring", "door": "01-door", "latch": "03-latch",
          "heart": "heart", "heart_works": "heart-works", "coil": "coil"}

@@ -1885,14 +1885,14 @@ pins=[]
 for col in H['columns']:
     sec=col['section']
     n=numbers[sec]
-    if n==6 or sec=='hip_deep' or any(f and f.startswith(('BP-','CH-')) for f in col['families']):continue
+    if n==6 or sec in ('core_works','core_shell') or any(f and f.startswith(('BP-','CH-','PC-')) for f in col['families']):continue
     if col['face']=='back':continue
     face=str(n)+col['face'][0].upper()
     j=round((-col['z1']-1.05)/.8)
     width=round((col['z1']-col['z0'])/.8)
     reserve(face,j,width,'lower')
     pins.append((col,face,j))
-for face,start,count in [('1B',0,3),('5B',0,3),('2E',9,3),('4E',8,2)]:
+for face,start,count in [('1B',0,3),('5B',0,3),('4E',8,2)]:
     reserve(face,start,count,'lower')
 test('existing stock and knee space',len(taken)==156 and
      all(abs(-c['z1']-1.05-.8*j)<1e-6 and abs(c['x1']-c['x0']-.6)<1e-6
@@ -2000,7 +2000,7 @@ new={'lift':(lift,1.),'sockets':(rect(-4.12,3.15,1.60,2.8),2.4),
      'P0':((5.15,23.95,33.65,35.40),4.20),
      'P1':((5.15,23.95,36.30,38.05),4.20)}
 wreck=[(-13.77,-11.05,16.78,17.98),(-11.63,-11.43,16.4,18.91),(-13.38,-13.3,18.3,18.82)]
-features={k:u.rects for k,u in units.items() if k not in gone}
+features={k:u.rects for k,u in units.items() if k not in gone and k!='core_rack'}  # 'door' above
 features.update({k:[q] for k,(q,h) in new.items()})
 features['parts_hall']=[(-12.1,12.2,-depth,-.6)]
 def clearance(q,r):

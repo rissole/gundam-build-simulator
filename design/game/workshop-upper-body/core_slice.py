@@ -47,41 +47,11 @@ for row in list(csv.reader((ROOT/'design/torso/core/core-components.csv').open()
 check('parts list', (len(COUNT), sum(COUNT.values())) == (154, 770), (len(COUNT), sum(COUNT.values())))
 
 
-def pc(text):
-    return [None if n == '-' else 'PC-'+n for n in text.split()]
-
-
 # -------------------------------------------------------------- furniture
-# type: columns wide, then its places as (across, up) from the column's middle and the floor,
-# with each place's clear room (across, up, in), millimetres. s, L, c are the hall's own today.
-# New: T and t, a tall bay a whole or half column wide for parts standing on end; m, a cabinet of
-# 21 small drawers over two wide ones.
-S_ROOM = [(0, y, 790, h, 560) for y, h in ((400, 490), (930, 490), (1460, 590))]
-KINDS = {
-    's': (1, S_ROOM),
-    'L': (2, [(0, 350, 1590, 760, 560), (0, 1150, 1590, 900, 560)]),
-    'c': (1, [((i % 2*2-1)*200, 300*(i//2+1), 330, 230, 520) for i in range(12)]),
-    'T': (1, [(0, 350, 790, 1700, 560)]),
-    't': (.5, [(0, 350, 390, 1700, 560)]),
-    'm': (1, [((i % 3-1)*250, 1840-225*(i//3), 235, 205, 520) for i in range(21)]
-          + [(x, 262, 365, 205, 520) for x in (-190, 190)]),
-}
-# Face -> first depth into the hall, then the furniture from there back.
-STOCK = {
-    '2E': (4.25, [('m', pc('503 504 505 506 507 508 509 510 511 512 513 520 521 522 523 524 525 530 531 532 533 - -')),
-                  ('m', pc('534 540 541 542 543 544 545 550 551 552 553 554 555 556 - - - - - - - 502 -')),
-                  ('L', pc('514 501'))]),
-    '2W': (8.25, [('s', pc('305 301 302')), ('s', pc('307 304 308')), ('s', pc('515 - 303')),
-                  ('m', pc('306 310 311 312 313 314 315 316 317 318 319 320 321 322 - - - - - - - - -')),
-                  ('m', pc('403 404 405 407 409 410 411 412 414 417 418 423 424 425 426 429 430 431 435 - - 402 408')),
-                  ('c', pc('415 422 427 428 434 - - - - - - -')),
-                  ('s', pc('401 432 419')), ('s', pc('413 421 433')),
-                  ('t', pc('416')), ('t', pc('420')), ('t', pc('406')), ('t', [None])]),
-    '3W': (8.25, [('T', pc('203')), ('t', pc('201')), ('t', pc('202')), ('s', pc('204 205 207')), ('s', pc('216 215 251')),
-                  ('m', pc('206 208 209 211 212 213 214 217 218 219 220 221 222 223 227 228 233 234 235 - - 210 256')),
-                  ('m', pc('242 243 244 252 253 254 255 257 258 271 272 281 282 - - - - - - - - - -')),
-                  ('T', pc('225')), ('s', pc('226 232 241')), ('T', pc('231'))]),
-}
+# The shelves, and what stands where, are the game's own (core_storage.py).
+sys.path.insert(0, str(ROOT/'game/workshop/tools'))
+import core_storage
+from core_storage import KINDS, STOCK, RACK, WAIT
 # The bank at aisle 3's mouth holds the core's screws together: four are there today,
 # six join its empty drawers, so no bin moves and one stop fills a step's screws.
 BANK = {'H-12030': 'medium', 'H-12040': 'medium', 'H-12050': 'medium', 'W-12': 'small',
@@ -144,6 +114,9 @@ for family, drawer in BANK.items():
     homes[family] = ('bank', drawer, .6, round((bank['x0']+bank['x1'])/2+d['x'], 3), d['y'], bank['z1'])
 check('one home for every number, each fits', set(homes) == set(COUNT) and not bad,
       bad or f'{len(homes)} numbers; reels hold 307 and 309')
+stands = core_storage.shelved()
+narrow = [(k, v and v['front']) for k, v in stands.items() if not v or min(v['front']) < 80 and not v['whole']]
+check('plates show 80 mm of their face, or all of it', not narrow, narrow or f'{len(stands)} on open shelves')
 check('columns', all(end <= 21.06 for _, end in spans.values()), spans)
 built = [(c['z0'], c['z1'], c['x0'], [f for f in c['families'] if f and f not in homes]) for c in HALL['columns']]
 clash = []
@@ -155,22 +128,11 @@ check('no part of today moves', not clash, clash)
 check('aisles stay 2.85 m', all(s['width'] >= 2.85 for s in HALL['sections']))
 
 # ------------------------------------------------------- waiting places
-# One rack of two 1.8 m bays between the benches and the rig, its face to the east; the first bay
-# is nearer the gantry, on the player's left.
-# name: copies, size (across, up, in), bay, shelf height, across from the bay's left end.
-RACK = dict(at=(8.38, 5.75), size=(.65, 3.6), height=2.05)
-WAIT = {
-    'heart': (1, (1.32, .37, .36), 0, .15, .06), 'near panel': (1, (1.61, .30, .58), 0, .62, .06),
-    'far panel': (1, (1.61, .30, .58), 0, 1.02, .06), 'lid': (1, (1.61, .30, .58), 0, 1.42, .06),
-    'door': (1, (.80, .80, .25), 1, .15, .05), 'coil': (4, (.13, .62, .61), 1, .15, .98),
-    'ring quarter': (4, (.12, .35, .65), 1, 1.10, .05), 'front contact': (1, (.60, .31, .31), 1, 1.10, .68),
-    'nose cover': (1, (.40, .15, .15), 1, 1.10, 1.33),
-    'nose': (1, (.61, .25, .61), 1, 1.55, .05), 'lead': (4, (.10, .10, .32), 1, 1.55, .72),
-    'earth cap': (1, (.10, .10, .10), 1, 1.55, 1.24), 'pad': (2, (.12, .10, .21), 1, 1.55, 1.40)}
+# One rack of two 1.8 m bays between the benches and the rig, its face to the east (core_storage.py).
 rack_z1 = RACK['at'][1]+RACK['size'][1]/2
 places, solid = {}, []
-for name, (n, (w, h, d), bay, y, x) in WAIT.items():
-    for i in range(n):
+for name, ((w, h, d), bay, y, x, builds) in WAIT.items():
+    for i in range(len(builds)):
         a = x+i*(w+.03)
         solid.append((name, bay, a, a+w, y, y+h, d))
         places[name, i+1] = (RACK['at'][0], y, round(rack_z1-1.8*bay-a-w/2, 3))
@@ -178,6 +140,8 @@ meet = [(p[0], q[0]) for p, q in combinations(solid, 2) if p[1] == q[1] and min(
         and min(p[5], q[5]) > max(p[4], q[4])+1e-6]
 spill = [p[0] for p in solid if p[2] < .03 or p[3] > 1.77 or p[5] > RACK['height']-.05 or p[6] > .65]
 want = dict(coil=4, lead=4, door=1, heart=1, lid=1)
+proud = [(p['build'], p['finished'], p['size']) for p in core_storage.rack_places() if p['over'] > 0]
+check('every finished piece, from its models, fits its place', not proud, proud)
 check('a waiting place for every finished piece', not meet and not spill and len(places) == 23 and
       all(sum(k[0] == name for k in places) == n for name, n in want.items()), (meet, spill) if meet or spill else f'{len(places)} places')
 
@@ -200,10 +164,11 @@ def gap(q, r):
 NEW = {'waiting rack': rect(*RACK['at'], *RACK['size']), 'trolley by the rig': rect(6.6, 16.08, 2., 1.),
        'trolley by the benches': rect(20.6, 7.2, 2., 1.)}
 STANDS = {'lean': (3.95, 15.60), 'shove': (3.65, 15.25), 'clamps': (4.55, 12.15)}
-near = [(k, o, round(gap(q, r), 3)) for k, q in NEW.items() for o, u in UNITS.items() if o != 'leg_rig_parked'
+near = [(k, o, round(gap(q, r), 3)) for k, q in NEW.items() for o, u in UNITS.items() if o != 'leg_rig_parked' and (k, o) != ('waiting rack', 'core_rack')
         for r in u.rects if gap(q, r) < .75-1e-6]
 near += [(a, b) for a, b in combinations(NEW, 2) if gap(NEW[a], NEW[b]) < .75-1e-6]
-near += [(k, o) for k, q in NEW.items() for o, r in {**Z.KEEP_CLEAR, **Z.AISLES}.items() if gap(q, r) < -1e-6]
+near += [(k, o) for k, q in NEW.items() for o, r in {**Z.KEEP_CLEAR, **Z.AISLES}.items()
+         if gap(q, r) < -1e-6 and not (k.startswith('trolley') and o.startswith('trolley'))]
 near += [(k, s) for k, q in NEW.items() for s, (x, z) in STANDS.items() if gap(q, rect(x, z, .7, .7)) < .1]
 check('floor pieces keep 0.75 m walkways', not near, near[:5] or {k: [round(v, 2) for v in q] for k, q in NEW.items()})
 
