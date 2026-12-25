@@ -42,8 +42,11 @@ const OVER_FIRST := "Swing the clamps over the lid first."
 const ASIDE_FIRST := "Swing the clamps aside first."
 const CRANE_FIRST := "Raise the crane off the power core first."
 const CORE_FIRST := "Set the power core on the heavy module rig first."
+## Room INSERT wants round them, metres: a platform just brushing the post counts.
+const PLACE_GAP := .02
 ## The manual's one row for them, while they stand over the core and the crane waits.
 const CLEAR := "clear"
+const MANUAL_COMMANDS := [CLEAR]
 
 ## The heavy module rig these stand on.
 var supports: Node3D
@@ -190,7 +193,7 @@ func place_error() -> String:
 	query.collision_mask = PhysicsLayers.ALL;query.exclude = own_rids
 	for solid in solids:
 		for box in solid.boxes:
-			query.shape = BoxShape3D.new();query.shape.size = box[0]
+			query.shape = BoxShape3D.new();query.shape.size = box[0]+Vector3.ONE*2*PLACE_GAP
 			query.transform = solid.mount.global_transform*Transform3D(Basis.IDENTITY,box[1])
 			for hit in get_world_3d().direct_space_state.intersect_shape(query):
 				for machine in game.equipment.all():
@@ -273,7 +276,7 @@ func _entry(action: String) -> Array[Dictionary]:
 	return controls().filter(func(entry):return entry.action == action)
 
 # -------------------------------------------------------------------- manual
-func manual_commands() -> Array:return [CLEAR]
+func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
 	return "Raise the clamps and swing them aside" if action == CLEAR else ""
 func manual_subject(_objective: Dictionary) -> String:return "Lid clamps"

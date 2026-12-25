@@ -86,6 +86,7 @@ func run() -> void:
 	supports.real.locks = {"yaw":false,"lean":false};supports.real.jaws.resize(4)
 	machine(preload("res://scripts/passive_joint_restraints.gd"),"joint_restraints")
 	machine(preload("res://scripts/core_guide.gd"),"core_guide")
+	machine(preload("res://scripts/core_clamps.gd"),"core_clamps")
 	machine(preload("res://scripts/knee_ram.gd"),"knee_ram")
 	machine(preload("res://scripts/shin_latches.gd"),"shin_latches").real.specs = game.leg_content.equipment.shin_latches
 	machine(preload("res://scripts/backpack_hinge.gd"),"backpack_hinge")

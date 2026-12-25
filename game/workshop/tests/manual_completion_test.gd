@@ -175,6 +175,7 @@ func run() -> void:
 	expect(page("pelvis",20).note==note,"mirrored cylinder receives the same lock note")
 	# Guided receivers have an arrival before the actual mounting operation.
 	var guide=machine(preload("res://scripts/core_guide.gd"),"core_guide")
+	machine(preload("res://scripts/core_clamps.gd"),"core_clamps")
 	front.set_front("upper",1.0)
 	guide.spec={"capture":0.85,"travel":2.2};guide.travel=0.85
 	crane.task="core";crane.station="receiver";crane.raised=false
@@ -182,11 +183,11 @@ func run() -> void:
 	crane.endpoints.a={"state":"attached","point":"core_front"};crane.endpoints.b={"state":"attached","point":"core_aft"}
 	# The ridden crane drives the core into its dock (user, 2026-12-19): the seat
 	# waits for the physical mounting, then the rider releases the magnets
-	# (call, ride on, engage, upper gantry, carry, seat, release).
-	expect(evaluate("chest",2).current==5 and not evaluate("chest",2).fits_complete,"captured core waits for the crane to drive it into its seat")
+	# (clamps clear, call, ride on, engage, upper gantry, carry, seat, release).
+	expect(evaluate("chest",2).current==6 and not evaluate("chest",2).fits_complete,"captured core waits for the crane to drive it into its seat")
 	crane.endpoints.a={"state":"stowed","point":""}
 	game.model.assemblies.chest.slots.core="core";guide.travel=2.2
-	expect(evaluate("chest",2).current==6,"seated core waits for the rider to release the magnets")
+	expect(evaluate("chest",2).current==7,"seated core waits for the rider to release the magnets")
 	crane.endpoints.b={"state":"stowed","point":""}
 	expect(evaluate("chest",2).current == -1,"released seated core completes its delivery")
 	front.set_front("upper",0.0)

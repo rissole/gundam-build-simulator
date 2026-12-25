@@ -107,6 +107,7 @@ func clamps_in_the_way() -> void:
 		expect(cue.machine==lid and cued==[at[2]] and lid.ghost.visible,"the page asks for the clamps, by %s: %s"%[at[2],cued])
 	await reloaded()
 	expect((await teleport_to_crane()).is_empty(),"the console still takes a rider up")
+	var beside_console: Vector3=ride.hook
 	await board();ride.request("operate")
 	ride.hook=ride._pickup_beam().origin+Vector3.UP*.4;ride._pose();ride.velocity=Vector3.ZERO
 	await board();await frames(4)
@@ -118,7 +119,7 @@ func clamps_in_the_way() -> void:
 	game.scripted_controls[KEY_C]=false
 	lid.swing=1.0;lid._pose();await board();await frames(14)
 	expect(ride.ghost_ready,"with the clamps aside it turns green")
-	ride.controls_ui.shut();await frames(2)
+	ride.hook=beside_console;ride._pose();await board();ride.controls_ui.shut();await frames(2)
 
 ## The flights between are placed, not steered: only their ends are the page's.
 func fly_legs(legs: Array, _label: String) -> bool:
