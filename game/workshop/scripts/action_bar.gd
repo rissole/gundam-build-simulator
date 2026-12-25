@@ -139,7 +139,7 @@ func _card_style(index: int) -> StyleBoxFlat:
 	var kind: String = action_slots[index].kind
 	var card: StyleBoxFlat
 	if hud.game.model.selected_pocket == index:
-		card = hud.style(Color("4b4435f7"),Color("ffba32"),3)
+		card = hud.style(Color("39464bf7"),Color("f6f2e7"),3)
 		card.set_border_width_all(3)
 	elif not kind.is_empty() and kind == marked:card = hud.style(hud.SLATE,Marker.AMBER,3)
 	else:card = hud.style(hud.SLATE,Color("a6bac330"),3)

@@ -37,7 +37,7 @@ func run() -> void:
 	expect(braces.fixtures.all(func(fixture):return fixture.node.get_parent()==crane.stock_bodies[game.model.slot_definition(fixture.owner,fixture.spec.attachment).pose_source]),"fresh braces attach to physical members instead of empty logical legs")
 	expect(preload("res://scripts/build_stages.gd").new(game).stage_errors("orientation").is_empty(),"actual startup satisfies fresh stage boundary")
 	# AGENTS.md "Player-facing text": world labels are short names, never sentences.
-	var decimal := RegEx.create_from_string("[0-9][.][0-9]")
+	var decimal := RegEx.create_from_string("[0-9][.][0-9](?! m\\b)")  # a height in metres may have one
 	var fractions := []
 	var wordy:=[]
 	for node in game.find_children("*","Label3D",true,false):

@@ -179,6 +179,12 @@ func _tick_box(state: String) -> Control:
 	)
 	return mark
 
+## Whether a line names a part number or a quantity that isn't said yet.
+static var _figures: RegEx = RegEx.create_from_string("[A-Z]+-[A-Z0-9-]+|[0-9]+")
+static func _adds(line: String, said: String) -> bool:
+	var known := _figures.search_all(said).map(func(found):return found.get_string())
+	return _figures.search_all(line).any(func(found):return found.get_string() not in known)
+
 func diagram_entries(owner: String, page_index: int) -> Array:
 	var entries: Array = []
 	var views: Array = []
@@ -312,9 +318,10 @@ func _fill_step_panel(step: Dictionary) -> void:
 	var page_index := int(step.page)
 	var state: Dictionary = game.manual_progress.evaluation(owner,page_index)
 	var current := _leading(state)
-	# On a one-action page the goal is the instruction. Keep any live count
-	# beside it. The full manual still lists the authored objective.
-	var single := objectives.size()==1 and not goal.is_empty()
+	# On a one-action page the goal is the instruction, with any live count beside
+	# it. Its row stays when it names a part number or a quantity the goal doesn't.
+	var said := goal+" "+page_title.text
+	var single: bool = objectives.size()==1 and not goal.is_empty() and objectives[0] is Dictionary and not _adds(ManualObjectives.text(game,owner,objectives[0]),said)
 	if single and not state.get("counts",[]).is_empty():
 		goal_count.text = str(state.counts[0])
 		goal_count.visible = not goal_count.text.is_empty()
@@ -340,6 +347,7 @@ func _fill_step_panel(step: Dictionary) -> void:
 			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(_tick_box(kind))
 			var text := ManualObjectives.text(game,owner,objective)
+			said += " "+text
 			var color: Color = hud.muted if ticked else Color("f6f2e7")
 			var text_label = hud.label(text,15,color)
 			if kind == "current":text_label.add_theme_font_override("font",hud.BOLD)
@@ -363,6 +371,8 @@ func _fill_step_panel(step: Dictionary) -> void:
 		body_scroll.custom_minimum_size.y = minf(maxf(height,1.0),260.0)
 	if procedure.get("repeat",false):
 		var link = hud.button(procedure.label)
+		link.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		link.custom_minimum_size.x = 160
 		link.pressed.connect(func(): hud.browser.open_procedure(procedure.step))
 		objective_rows.add_child(link)
 	objective_rows.visible = objective_rows.get_child_count()>0
@@ -372,4 +382,5 @@ func _fill_step_panel(step: Dictionary) -> void:
 	if note_row.visible:
 		note_label.text = control_note
 	var packed: Array = diagram_entries(owner,page_index)
-	diagram.show_parts(game,packed[0],packed[1],{"captions":false})
+	var captions: bool = packed[1].any(func(view):return _adds(str(view.title),said))
+	diagram.show_parts(game,packed[0],packed[1],{"captions":captions})
