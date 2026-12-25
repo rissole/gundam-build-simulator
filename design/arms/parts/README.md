@@ -20,7 +20,7 @@
 
 | File | What | Numbers | About |
 | --- | --- | --- | --- |
-| `motor` | Shoulder motor, three of the same | AR-101..149 | 75 pieces each |
+| `motor` | Shoulder motor, three of the same | AR-101..149 | 112 each, built |
 | `bone` | Arm bone, ball, three lugs, junction box, bracket and cap | AR-151..199 | 170 |
 | `ring` | Roll ring and its drive | AR-201..249 | 110 |
 | `elbow` | Lower bone, two geared axles, link plates | AR-251..299 | 120 |
@@ -40,11 +40,11 @@ The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `h
 
 ## Interfaces
 
-**Chest to motors.** Upper pins t 0.64, 0.46 from the arm's line at 100, 180 and 260°, drawn at 15° out; the chest's forks, pins and bushes are [settled](../../torso/chest/parts/sockets.md#what-others-need): an eye Ø90 × 16 round a ball Ø78, 62 wide, bore Ø40; neck at most Ø28 to 0.14 from the pin. Lower pins t 1.50, 0.34 out at 145, 225 and 305°, Ø40, along the bone's skin. Pin to pin **0.82 to 1.11**. Body Ø100 to 0.30 from the upper pin, Ø150 at most below. A lead with a plug from each motor to the chest's motor plug (CH-839).
+**Chest to motors.** Upper pins t 0.64, 0.46 from the arm's line at 100, 180 and 260°, drawn at 15° out; the chest's forks, pins and bushes are [settled](../../torso/chest/parts/sockets.md#what-others-need): an eye Ø90 × 16 round a ball Ø78, 62 wide, bore Ø40; neck at most Ø28 to 0.14 from the pin. Lower pins t 1.50, 0.34 out at 145, 225 and 305°, Ø40, along the bone's skin. Pin to pin **0.82 to 1.11**, over the ball's range: from 15° up to 15° further out, 10° forward or back, twisted 5°, never closer to the chest. Body Ø100 to 0.30 from the upper pin, Ø150 at most below. A lead with a plug from each motor to the chest's motor plug (CH-839).
 
 **Chest to bone.** Ball radius 0.338. Neck round, radius 0.11, t 0.30..0.45; then within 0.19 of the arm's line to t 1.04. The arm has to go up through the ring and past the C-bridge: nothing of it stands further out than 0.33 above t 0.72, but the parts fitted afterwards. The arm's cable ends in a plug for CH-849, at (2.25, 0.44, 14.46) from in front.
 
-**Bone.** Box 0.30 × 0.30 to t 1.04, then 0.42 × 0.42 from t 1.10 to its foot at **t 1.58**: a flange 0.50 × 0.50 × 0.03 with eight M16 on radius 0.21. Bracket on its outer face: a ring about (t 1.07, f 0), radius 0.30, e 0.15..0.30; the cap closes it to e 0.56. The junction box is behind the cap.
+**Bone.** Box 0.30 × 0.30 from t 0.45 to its foot at **t 1.58** (thicker, it meets the motors): a flange 0.50 × 0.50 × 0.03 with eight M16 on radius 0.21. Bracket on its outer face: a ring about (t 1.07, f 0), radius 0.26 at e 0.15..0.20 and 0.30 beyond; the cap closes it to e 0.56. The junction box is behind the cap.
 
 **Bone to pauldron.** Four M24 threads in the bracket's two ears, facing out in the plane e 0.30, at t 0.80 and 1.16, f ±0.36. The pauldron comes down from above, 0.30 clear of the plane, moves in and is bolted from outside, between its legs.
 
@@ -83,9 +83,11 @@ Agreed with A4; its side is `design/game/rig-redesign/mast.md`.
 - **Walking the ring in:** two sockets for a bar Ø0.06, 0.20 deep, in the ring's turning half at 70 and 250° when the ring is in its middle. The ring arrives at its 20° outward stop, is walked to the 60° inward one and back to the middle, where a spring pin clicks. The roll drive goes in after that.
 - **Axles** have a clear bore of at least Ø0.06 for the press's screw.
 - **Tray:** the elbow is bent, so it comes down from above. A level grab bar on its outer and its inner side, f 0.25..0.35.
-- **Tie bar:** Ø0.16 along f at (t 6.86, e −0.24). Its two holders are pinned through the forearm's cuff rings at t 5.40, two holes Ø0.04 in line along f with something solid behind them. So **the forearm shells go on before the fist closes.**
+- **Tie bar:** Ø0.16 along f at (t 6.86, e −0.24). Its two holders, at f +0.95 and −0.80, are pinned through the forearm's cuff rings at t 5.40, two holes Ø0.04 in line along f with something solid behind them. So **the forearm shells go on before the fist closes.**
 - **Oil:** two breakaway couplings on the lower bone's rear face at t 2.0.
-- **Bend on the mast:** 0 to 90°; the rest needs the robot's shoulder.
+- **Bend on the mast:** 0 to 100°; the rest needs the robot's shoulder.
+- **Forearm shells:** the row of latches is on the front outer corner's slanted face, four, 0.30 apart: bent on the mast, the front edge faces the ceiling.
+- **Lower bone:** goes on at ball height 4.50, its eight screws from below, heads down.
 
 ## The files
 
