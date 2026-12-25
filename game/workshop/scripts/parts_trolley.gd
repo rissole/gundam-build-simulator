@@ -440,14 +440,14 @@ func _why_not(uid: String, at: String, cell: Array) -> String:
 	if not there:
 		if ["top","low","rack"].all(func(place):return attitude(kind,place).is_empty()):return "Carry the %s by hand."%name
 		var room := room_for(kind)
-		if room.is_empty():return "Take a %spart off the parts trolley first."%("long " if at=="rack" else "")
+		if room.is_empty():return "Take a %spart off the parts trolley first."%("long " if is_long(kind) else "")
 		return "Put the %s on the %s."%[name,{"top":"top deck","low":"lower deck","rack":"side rack"}[room[0]]]
 	if at=="low":return ""
 	# What it adds to the solid load must not land in a shelf, a machine or a player.
 	var grown: AABB = _load_box(at,_box_of({"at":at,"cell":cell,"kind":kind,"uids":[uid]}))
 	var ignored: Array[RID] = [body.get_rid()]
 	if is_instance_valid(game.components.held_body):ignored.append(game.components.held_body.get_rid())
-	var hit := _overlap(grown.grow(-.01),global_transform,PhysicsLayers.ALL,ignored)
+	var hit := _overlap(_shrunk(grown,.01),global_transform,PhysicsLayers.ALL,ignored)
 	if hit==null:return ""
 	if hit==game.player:return "Step back from the parts trolley."
 	var against: String = Names.obstacle(game.model,hit)
@@ -631,8 +631,13 @@ func _floored(at: Vector3, level: float) -> bool:
 func _hulls() -> Array[AABB]:
 	var result: Array[AABB] = [AABB(Vector3(-HALF.x,.05,-HALF.y),Vector3(HALF.x*2,.78,HALF.y*2))]
 	for at in ["top","rack"]:
-		if not _solids[at].disabled:result.append(AABB(_solids[at].position-_solids[at].shape.size/2,_solids[at].shape.size).grow(-.005))
+		if not _solids[at].disabled:result.append(_shrunk(AABB(_solids[at].position-_solids[at].shape.size/2,_solids[at].shape.size),.005))
 	return result
+
+## A box a little smaller all round; a thin part's never turns inside out.
+static func _shrunk(box: AABB, by: float) -> AABB:
+	var less := (box.size*.25).min(Vector3.ONE*by)
+	return AABB(box.position+less,box.size-less*2)
 
 func _query(box: AABB, pose: Transform3D, mask: int, ignored: Array[RID]) -> PhysicsShapeQueryParameters3D:
 	var query := PhysicsShapeQueryParameters3D.new()

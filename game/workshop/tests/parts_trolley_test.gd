@@ -56,7 +56,7 @@ func packing() -> void:
 	print("TROLLEY_FULL ",on," pieces, ",trolley.cargo.size()," places")
 	print("TROLLEY_RACK ",trolley.cargo.filter(func(entry):return entry.at=="rack").map(func(entry):return [entry.kind,entry.cell[0]]))
 	expect(on>=15 and trolley.cargo.filter(func(entry):return entry.at=="rack").size() in [2,3,4],"it fills: %d pieces"%on)
-	var boxes: Array=trolley.cargo.map(func(entry):return [entry.at,trolley._box_of(entry).grow(-.006)])
+	var boxes: Array=trolley.cargo.map(func(entry):return [entry.at,trolley._shrunk(trolley._box_of(entry),.006)])
 	var apart:=true;var inside:=true
 	for i in boxes.size():
 		var room: AABB=AABB(Vector3(-1.5,.2,.24),Vector3(3,1.1,.47)) if boxes[i][0]=="rack" else AABB(Vector3(-.61,trolley.DECKS[boxes[i][0]].y,-.41),Vector3(1.22,trolley.DECKS[boxes[i][0]].room+.01,.62))
@@ -106,6 +106,13 @@ func refusals() -> void:
 	PlayerDriver.new(game).stage_pose("at the rack",trolley.to_global(Vector3(0,.02,.75)));await frames(3)
 	expect(why.call("fa-100-a","rack",middle)=="Step back from the parts trolley.","where the player stands: "+why.call("fa-100-a","rack",middle))
 	PlayerDriver.new(game).stage_pose("in the hall",Vector3(8.15,.02,4.0))
+	# A part thinner than the test's own margin still meets what stands there.
+	var thin: Array=stocked.filter(func(kind):return trolley.attitude(kind,"top").get("size",Vector3.ONE).y<.01)
+	expect(not thin.is_empty(),"some parts are under 1 cm thick: %d kinds"%thin.size())
+	if not thin.is_empty():
+		var box: AABB=trolley._shrunk(trolley._box_of({"at":"top","cell":[0,0],"kind":thin[0],"uids":["x"]}),.01)
+		expect(box.size[box.size.min_axis_index()]>0 and why.call(thin[0],"top",middle).is_empty(),"and lie on the top deck: "+why.call(thin[0],"top",middle))
+	expect(why.call(long[0],"rack",middle).is_empty(),"a long part goes on the empty rack")
 	trolley._stand(Transform3D(Basis(Vector3.UP,PI/2),Vector3(8.2,0,-1.2)))
 	expect(why.call("fa-100-a","rack",middle)=="Pull the parts trolley clear of the parts shelf first.","across an aisle: "+why.call("fa-100-a","rack",middle))
 	trolley.apply({})
