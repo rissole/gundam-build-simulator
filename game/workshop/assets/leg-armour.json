@@ -8515,14 +8515,8 @@
      "requires": [
       "outer_lug/bolt_1",
       "outer_lug/bolt_2",
-      "outer_upper_bracket/bolt_1",
-      "outer_upper_bracket/bolt_2",
-      "outer_upper_bracket/bolt_3",
-      "outer_upper_bracket/bolt_4",
-      "outer_lower_bracket/bolt_1",
-      "outer_lower_bracket/bolt_2",
-      "outer_lower_bracket/bolt_3",
-      "outer_lower_bracket/bolt_4"
+      "outer_cylinder/upper_bolt",
+      "outer_cylinder/lower_bolt"
      ],
      "label": "LG-265-L · Outer thigh stay",
      "merge_group": "thigh_armour_brackets",
@@ -8590,14 +8584,8 @@
      "requires": [
       "inner_lug/bolt_1",
       "inner_lug/bolt_2",
-      "inner_upper_bracket/bolt_1",
-      "inner_upper_bracket/bolt_2",
-      "inner_upper_bracket/bolt_3",
-      "inner_upper_bracket/bolt_4",
-      "inner_lower_bracket/bolt_1",
-      "inner_lower_bracket/bolt_2",
-      "inner_lower_bracket/bolt_3",
-      "inner_lower_bracket/bolt_4"
+      "inner_cylinder/upper_bolt",
+      "inner_cylinder/lower_bolt"
      ],
      "label": "LG-266-L · Inner thigh stay",
      "merge_group": "thigh_armour_brackets",
@@ -15413,10 +15401,8 @@
       "outer_cover/bolt_2",
       "outer_cover/bolt_3",
       "outer_cover/bolt_4",
-      "outer_lower_bracket/bolt_1",
-      "outer_lower_bracket/bolt_2",
-      "outer_lower_bracket/bolt_3",
-      "outer_lower_bracket/bolt_4"
+      "outer_cylinder/upper_bolt",
+      "outer_cylinder/lower_bolt"
      ],
      "label": "LG-320-L · Outer knee guard",
      "merge_group": "knee_guards",
@@ -15486,10 +15472,8 @@
       "inner_cover/bolt_2",
       "inner_cover/bolt_3",
       "inner_cover/bolt_4",
-      "inner_lower_bracket/bolt_1",
-      "inner_lower_bracket/bolt_2",
-      "inner_lower_bracket/bolt_3",
-      "inner_lower_bracket/bolt_4"
+      "inner_cylinder/upper_bolt",
+      "inner_cylinder/lower_bolt"
      ],
      "label": "LG-325-L · Inner knee guard",
      "merge_group": "knee_guards",
@@ -17363,7 +17347,8 @@
       "engine_cradle/bolt_3",
       "engine_cradle/bolt_4",
       "inner_calf_stay/bolt_1",
-      "inner_calf_stay/bolt_2"
+      "inner_calf_stay/bolt_2",
+      "inner_cylinder/lower_bolt"
      ],
      "label": "LG-415-L · Inner calf shell",
      "merge_group": "calf_armour_shell",
@@ -17557,7 +17542,8 @@
       "engine_cradle/bolt_3",
       "engine_cradle/bolt_4",
       "outer_calf_stay/bolt_1",
-      "outer_calf_stay/bolt_2"
+      "outer_calf_stay/bolt_2",
+      "outer_cylinder/lower_bolt"
      ],
      "label": "LG-410-L · Outer calf shell",
      "merge_group": "calf_armour_shell",
@@ -39242,12 +39228,8 @@
  ],
  "docked_pages": 7,
  "waits_on": {
-  "outer_stay": [
-   "K07"
-  ],
-  "inner_stay": [
-   "K10"
-  ],
+  "outer_stay": [],
+  "inner_stay": [],
   "rear_outer_stay": [
    "V09"
   ],
@@ -39286,18 +39268,10 @@
   "outer_cover": [],
   "inner_cover": [],
   "outer_guard": [
-   "A00",
-   "K06",
-   "K07",
-   "K09",
-   "K10"
+   "A00"
   ],
   "inner_guard": [
-   "A00",
-   "K06",
-   "K07",
-   "K09",
-   "K10"
+   "A00"
   ],
   "kneecap_bracket": [],
   "outer_stop": [],
@@ -39316,14 +39290,12 @@
   "outer_calf_stay": [],
   "inner_calf_stay": [],
   "inner_shell": [
-   "K09",
    "E03",
    "E06"
   ],
   "inner_hatch": [],
   "inner_hatch_pin": [],
   "outer_shell": [
-   "K06",
    "E03",
    "E06"
   ],

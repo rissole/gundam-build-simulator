@@ -1,6 +1,7 @@
 extends "res://tests/kit/harness.gd"
-## Routine-runner setup, not a suite. One fresh workshop runs the shared stage
-## sequence once and saves the workshop at each requested boundary, so tests
+## Routine-runner setup, not a suite. A workshop runs the shared stage sequence,
+## from the start or from the latest save already made, and saves itself at
+## each requested boundary, so tests
 ## that start there load the save instead of each staging from scratch
 ## (boot_fixture in harness.gd). Requested mid-stage states (stage_recipes.gd)
 ## are made afterwards from their boundary's save. The runner names the folder
@@ -27,9 +28,16 @@ func run() -> void:
 	if checks.all(func(check):return check.passed):
 		DirAccess.make_dir_recursive_absolute(folder)
 		if not boundaries.is_empty():
-			game = await boot_workshop()
+			# Carry on from the latest save already made before the first one wanted.
+			var first: int = Stages.ALL.size()
+			for boundary in boundaries:first = mini(first,Stages.ALL.find(boundary))
+			while first >= 0 and not FileAccess.file_exists(folder.path_join(Stages.ALL[first]+".json")):first -= 1
+			if first >= 0:game = await boot_save(folder.path_join(Stages.ALL[first]+".json"),Stages.ALL[first])
+			if game == null:
+				first = 0
+				game = await boot_workshop()
 			var stages = Stages.new(game)
-			for stage in stages.stages():
+			for stage in stages.stages().slice(first):
 				var errors: Array[String] = stages.stage_errors(stage)
 				expect(errors.is_empty(),stage+" starts at its boundary: "+"; ".join(errors))
 				if not errors.is_empty():break

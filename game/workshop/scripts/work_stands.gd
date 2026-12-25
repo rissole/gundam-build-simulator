@@ -3,6 +3,7 @@ extends WorkshopEquipment
 ## build, so a change of basis carries the whole assembly between physics ticks.
 const INK = Color("eef5f4")
 const SENSITIVITY = .006
+const Names = preload("res://scripts/player_names.gd")
 var stands := {}
 ## A bench's long hold -> {"stands", "turn", "tilt"}. Either of its two
 ## stands' pods turns the long work while it hangs there
@@ -78,7 +79,27 @@ func controls() -> Array[Dictionary]:
 	return entries
 
 func action_error(action: String) -> String:
-	return "" if stands.has(action.get_slice(":",1)) and action.get_slice(":",0) in ["turn","tilt"] else "Unknown stand control."
+	if not stands.has(action.get_slice(":",1)) or action.get_slice(":",0) not in ["turn","tilt"]:return "Unknown stand control."
+	var long := rolling(driven(action.get_slice(":",1)))
+	return "" if long.is_empty() or action.begins_with("tilt:") else "Tilt the %s instead."%Names.inline(Names.assembly(game.model,long))
+
+## The build on station `id` that only rolls there, or "": one too long to swing
+## round on its bench (station_hold `turns` false, the knee cylinder).
+func rolling(id: String) -> String:
+	if not spans.has(id):return ""
+	for build in game.model.assemblies:
+		if str(game.model.assemblies[build].location) == "station:"+id:return "" if game.station_turns(build) else build
+	return ""
+
+## Before `build` hangs on a long hold it can't turn on, every free one swings
+## back in line with its bench and level (another build may have left it turned).
+func square(build: String) -> void:
+	if game.station_turns(build):return
+	for id in spans:
+		if spans[id].turn == 0.0 and spans[id].tilt == 0.0 or game.model.assemblies.keys().any(func(other):return other != build and str(game.model.assemblies[other].location).trim_prefix("station:") in [id]+spans[id].stands):continue
+		spans[id].turn = 0.0
+		spans[id].tilt = 0.0
+		_pose(id)
 
 ## The station a stand's pods turn: its bench's long hold while long work hangs
 ## there, else the stand itself.
@@ -93,7 +114,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	var id := driven(action.get_slice(":",1))
 	var axis := action.get_slice(":",0)
 	var stand: Dictionary = spans[id] if spans.has(id) else stands[id]
-	if axis in ["turn","both"]:
+	if axis in ["turn","both"] and (reset or rolling(id).is_empty()):
 		stand.turn = 0.0 if reset else wrapf(stand.turn+motion.x*SENSITIVITY,-PI,PI)
 	if axis in ["tilt","both"]:
 		stand.tilt = 0.0 if reset else wrapf(stand.tilt+motion.y*SENSITIVITY,-PI,PI)
@@ -110,18 +131,22 @@ func _pose(id: String) -> void:
 		stands[pod].dial.basis = turn
 		stands[pod].wheel.basis = tilt*Basis(Vector3.BACK,PI/2)
 
-## The control entry of stand `id`'s TURN dial, or {}.
+## The control entry that brings stand `id`'s work round, or {}: its TURN dial,
+## or its TILT wheel under work that only rolls.
 func turn_control(id: String) -> Dictionary:
+	var action: String = "turn:" if rolling(id).is_empty() else "tilt:"
 	if spans.has(id):id = spans[id].stands[0]
 	for entry in entries:
-		if entry.action == "turn:"+id:return entry
+		if entry.action == action+id:return entry
 	return {}
 
 ## The world axis, through the station, that a positive TURN spins stand `id`'s
-## work about (right-handed). The tilt and the bench's own pose tip it.
+## work about (right-handed), or a positive TILT where work only rolls. The tilt
+## and the bench's own pose tip it.
 func turn_axis(id: String) -> Vector3:
 	var station: Node3D = game.stations[id]
 	var bench: Basis = station.get_parent().global_basis if station.get_parent() is Node3D else Basis.IDENTITY
+	if not rolling(id).is_empty():return (bench*Vector3.RIGHT).normalized()
 	var tilt: float = spans[id].tilt if spans.has(id) else stands[id].tilt
 	return (bench*(Basis(Vector3.RIGHT,tilt)*Vector3.UP)).normalized()
 

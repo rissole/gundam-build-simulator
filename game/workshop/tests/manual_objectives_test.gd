@@ -167,7 +167,10 @@ func run() -> void:
 	var reversed = {"title":"Order","goal":"g","view":"components","slots":["a","b"],"objectives":[{"op":"fit","slots":["b"]},{"op":"fit","slots":["a"]}]}
 	var order_errors = Objectives.errors(manual_of(reversed),commands)
 	expect(not order_errors.is_empty() and joined(order_errors).contains("before its prerequisite"),"dependant before its prerequisite is rejected: "+joined(order_errors))
-	var authored = Objectives.errors(preload("res://scripts/workshop_content.gd").load_workshop().data,commands)
+	var workshop: Dictionary = preload("res://scripts/workshop_content.gd").load_workshop().data
+	workshop.builds = {}
+	for id in game.model.assemblies:workshop.builds[id] = str(game.model.assemblies[id].definition)
+	var authored = Objectives.errors(workshop,commands)
 	expect(authored.is_empty(),"authored manuals have no objective errors: "+joined(authored))
 	var definitions: Dictionary = game.model.definitions.assemblies
 	var left_definition := str(game.model.assemblies["left_leg"].definition)

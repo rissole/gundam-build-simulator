@@ -95,7 +95,6 @@ WASHERS = {"W-24": (.022, .013, .004), "W-36": (.033, .019, .006), "W-12": (.012
 # (`fitting_only`, equipment_registry.gd).
 # `waits_on`: design steps whose parts are not in the game yet. Turn each into
 # `requires` when its parts arrive; nothing reads it until then.
-CYLINDERS = ["A00", "K06", "K07", "K09", "K10"]
 # The knee cylinders' forks, across the leg: the plate, then ear, gap and ear. The outer one, then its mirror.
 UPPER_FORK = ([6.245, 6.40, 6.575, 6.655], [-.58, -.515, -.405, -.345, -.145])
 LOWER_FORK = ([4.105, 4.44, 4.50, 4.74, 4.885], [-.58, -.515, -.4955, -.4505, -.405, -.345])
@@ -112,15 +111,16 @@ FRONT_STAY = ([2.185, 2.305, 2.65, 3.0, 3.105, 3.345, 3.45, 3.80, 4.145, 4.265],
 # Each covers these bolts, crosses the bracket on its way in, or closes the space its cylinder and pins
 # need (the thigh stays: so the cradle's trip comes before them and the inner plate).
 BRACKET_ON = lambda name: [f"{name}_bracket/bolt_{n}" for n in range(1, 5)]
+PINNED = lambda side, *ends: [f"{side}_cylinder/{end}_bolt" for end in ends]  # author_knee_cylinders.py
 REAR_UP = (dict(machine="leg_rail", state=dict(lifted=True, roll=180)), "Roll the leg rear up first.")
 CLAMPS = [f"clamp_{n}/bolt_1" for n in range(1, 5)]
 KNEE_PAGE = dict(title="Retain the knee axle", milestone="fork_secured", before="joint_restraints",
                  goal="Cap the axle, bolt on both knee stops, slide both knee braces home, then release the magnets.")
 PLATES = {
-    "outer_stay": dict(part="LG-265-L", bolts=["H-24090"], requires=["outer_lug/bolt_1", "outer_lug/bolt_2", *BRACKET_ON("outer_upper"), *BRACKET_ON("outer_lower")], group="thigh_armour_brackets",
-                       cells=([6.618, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.064, .28, .40, .579]), step="A03", waits_on=["K07"]),
-    "inner_stay": dict(part="LG-266-L", bolts=["H-24090"], requires=["inner_lug/bolt_1", "inner_lug/bolt_2", *BRACKET_ON("inner_upper"), *BRACKET_ON("inner_lower")], group="thigh_armour_brackets",
-                       cells=([6.618, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.064, .28, .46, .617]), step="A04", waits_on=["K10"]),
+    "outer_stay": dict(part="LG-265-L", bolts=["H-24090"], requires=["outer_lug/bolt_1", "outer_lug/bolt_2", *PINNED("outer", "upper", "lower")], group="thigh_armour_brackets",
+                       cells=([6.618, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.064, .28, .40, .579]), step="A03", waits_on=[]),
+    "inner_stay": dict(part="LG-266-L", bolts=["H-24090"], requires=["inner_lug/bolt_1", "inner_lug/bolt_2", *PINNED("inner", "upper", "lower")], group="thigh_armour_brackets",
+                       cells=([6.618, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.064, .28, .46, .617]), step="A04", waits_on=[]),
     "rear_outer_stay": dict(part="LG-270-L", bolts=["H-24090"], requires=["spar", *FLANGE, *BRACKET_ON("outer_upper")], group="thigh_armour_brackets", docked=True,
                             cells=([6.629, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.405, .50, .62, .828]), step="A01", waits_on=["V09"]),
     "rear_inner_stay": dict(part="LG-271-L", bolts=["H-24090"], requires=["spar", *FLANGE, *BRACKET_ON("inner_upper")], group="thigh_armour_brackets", docked=True,
@@ -142,8 +142,8 @@ PLATES = {
     # The guards cover the knee cylinders' upper ends: those go in first.
     "outer_cover": dict(part="LG-330", bolts=["H-12040"], requires=["spar", *FLANGE], group="knee_guards", cells=COVER, step="A09", waits_on=[]),
     "inner_cover": dict(part="LG-330", node="LG-330__002", turned=[0, 180, 0], bolts=["H-12040"], requires=["spar", *FLANGE], group="knee_guards", cells=COVER, step="A10", waits_on=[]),
-    "outer_guard": dict(part="LG-320-L", bolts=["S-24090"], requires=[*(f"outer_cover/bolt_{n}" for n in range(1, 5)), *BRACKET_ON("outer_lower")], group="knee_guards", cells=GUARD, step="A11", waits_on=CYLINDERS),
-    "inner_guard": dict(part="LG-325-L", bolts=["S-24090"], requires=[*(f"inner_cover/bolt_{n}" for n in range(1, 5)), *BRACKET_ON("inner_lower")], group="knee_guards", cells=GUARD, step="A12", waits_on=CYLINDERS),
+    "outer_guard": dict(part="LG-320-L", bolts=["S-24090"], requires=[*(f"outer_cover/bolt_{n}" for n in range(1, 5)), *PINNED("outer", "upper", "lower")], group="knee_guards", cells=GUARD, step="A11", waits_on=["A00"]),
+    "inner_guard": dict(part="LG-325-L", bolts=["S-24090"], requires=[*(f"inner_cover/bolt_{n}" for n in range(1, 5)), *PINNED("inner", "upper", "lower")], group="knee_guards", cells=GUARD, step="A12", waits_on=["A00"]),
     # The bracket stands where the beam braces' shoes slide back to, so it waits
     # for them to be home and then holds them there.
     "kneecap_bracket": dict(part="LG-310", bolts=["H-24090"], requires=["spar", *FLANGE], group="shin_frame", across=True,
@@ -182,14 +182,14 @@ PLATES = {
     # the front plate, the grab rails and the rear.
     "outer_calf_stay": dict(part="LG-482-L", bolts=["H-24090"], requires=["spar", *FLANGE, *BRACKET_ON("outer_lower")], group="shin_frame", cells=CALF_STAY, step="A13", waits_on=[]),
     "inner_calf_stay": dict(part="LG-483-L", bolts=["H-24090"], requires=["spar", *FLANGE, *CLAMPS, *BRACKET_ON("inner_lower")], group="shin_frame", cells=CALF_STAY, step="A14", waits_on=[]),
-    "inner_shell": dict(part="LG-415-L", bolts=["S-36140"], requires=[*CRADLE_SECURED, "inner_calf_stay/bolt_1", "inner_calf_stay/bolt_2"], group="calf_armour_shell",
-                        cells=([1.65, 1.90, 2.15, 2.45, 2.907, 3.967, 4.30, 4.591], [-.352, -.20, .10, .308, .65, .986, 1.101]), step="A17", waits_on=["K09", "E03", "E06"],
+    "inner_shell": dict(part="LG-415-L", bolts=["S-36140"], requires=[*CRADLE_SECURED, "inner_calf_stay/bolt_1", "inner_calf_stay/bolt_2", *PINNED("inner", "lower")], group="calf_armour_shell",
+                        cells=([1.65, 1.90, 2.15, 2.45, 2.907, 3.967, 4.30, 4.591], [-.352, -.20, .10, .308, .65, .986, 1.101]), step="A17", waits_on=["E03", "E06"],
                         state=(dict(machine="shin_latches", state=dict(shut=4)), "Close every harness clamp latch first.")),
     "inner_hatch": dict(part="LG-460-B", bolts=[], requires=[f"inner_shell/bolt_{n}" for n in range(1, 5)], group="", cells=([2.907, 3.10, 3.75, 3.967], [.308, .65, .986]), step="A20", waits_on=[]),
     "inner_hatch_pin": dict(part="LG-461", node="LG-461__002", bolts=["H-12030"], requires=["inner_hatch"], group="", cells=([2.978, 3.50, 4.014], [.936, 1.034]), step="A20", waits_on=[]),
     # The clamp's nose comes back through the window left open at (2.672 to 2.927, -.155 to .15).
-    "outer_shell": dict(part="LG-410-L", bolts=["S-36140"], requires=[*CRADLE_SECURED, "outer_calf_stay/bolt_1", "outer_calf_stay/bolt_2"], group="calf_armour_shell",
-                        cells=([1.65, 1.90, 2.15, 2.45, 2.672, 2.927, 3.967, 4.30, 4.591], [-.352, -.155, .15, .308, .65, .986, 1.101]), step="A15", waits_on=["K06", "E03", "E06"]),
+    "outer_shell": dict(part="LG-410-L", bolts=["S-36140"], requires=[*CRADLE_SECURED, "outer_calf_stay/bolt_1", "outer_calf_stay/bolt_2", *PINNED("outer", "lower")], group="calf_armour_shell",
+                        cells=([1.65, 1.90, 2.15, 2.45, 2.672, 2.927, 3.967, 4.30, 4.591], [-.352, -.155, .15, .308, .65, .986, 1.101]), step="A15", waits_on=["E03", "E06"]),
     "outer_hatch": dict(part="LG-460-A", bolts=[], requires=[f"outer_shell/bolt_{n}" for n in range(1, 5)], group="", cells=([2.907, 3.10, 3.75, 3.967], [.308, .65, .986]), step="A19", waits_on=[]),
     "outer_hatch_pin": dict(part="LG-461", node="LG-461__001", turned=[0, 0, 0], bolts=["H-12030"], requires=["outer_hatch"], group="", cells=([2.978, 3.50, 4.014], [.936, 1.034]), step="A19", waits_on=[]),
 }
@@ -677,7 +677,9 @@ def main():
     import author_leg_prototype as leg
     leg.catalogue_images(args.check, data["parts"], data["items"], data["sources"], {})
     encoded = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
-    manual = chapters(len(data["assembly_patches"][OWNER]["manual_append"]), data["docked_pages"])
+    import author_knee_cylinders as knee  # its pages go back in among these
+    appended = data["assembly_patches"][OWNER]["manual_append"]
+    manual = knee.with_steps(chapters(len(appended), data["docked_pages"]), appended)
     if args.check:
         assert PATH.read_text() == encoded, "Regenerate leg-armour.json with author_leg_armour.py"
         assert CHAPTERS.read_text() == manual, "Regenerate manual-chapters.json with author_leg_armour.py"

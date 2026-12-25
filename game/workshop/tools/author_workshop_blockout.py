@@ -197,7 +197,9 @@ DEEP_AISLES = {
  "foot_1": dict(id="leg_drives", title="Leg drives", codes="LG", colour=LEGS_COLOUR,
     west=[("L",["LG-341","LG-343"]),("L",["LG-346-A","LG-346-B"]),("L",["LG-353",None]),("s",["LG-340","LG-345-A","LG-345-B"]),
           ("c",["LG-342","LG-344","LG-347","LG-348","LG-349","LG-350","LG-351","LG-352","LG-354","LG-P95280","LG-K95",None]),
-          ("L",["LG-451","LG-455-B"]),("P",["LG-441"]),("s",["LG-450","LG-453","LG-455-A"])],
+          ("L",["LG-451","LG-455-B"]),("P",["LG-441"]),("s",["LG-450","LG-453","LG-455-A"]),
+          # The knee cylinders' works.
+          ("c",["LG-355","LG-356","LG-357","LG-358","LG-359","LG-360","LG-361","LG-362","LG-363","LG-364","LG-365",None])],
     east=[("L",["LG-452",None]),("c",["LG-454","LG-506-A"])]),
  # The power core's bench parts, then its shell (core_storage.py).
  "foot_2": dict(id="core_works", title="Power core", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["2W"][1], east=[]),
@@ -385,12 +387,16 @@ def parts_hall():
     out["small_cabinet"] = core_storage.small_cabinet()
     # Each deep aisle's new half.
     out["deep"] = []
-    stocked = armour.get("hall_bays", [])+wiring.get("hall_bays", [])
+    knee = json.loads((ASSETS / "knee-cylinders.json").read_text())
+    stocked = armour.get("hall_bays", [])+wiring.get("hall_bays", [])+knee["hall_bays"]
     planned = [f for deep in DEEP_AISLES.values() for side in ("west","east") for _, families in deep[side] for f in families]
     assert set(stocked) <= set(planned), ("no place kept in a deep aisle", set(stocked)-set(planned))
     for aisle, deep in DEEP_AISLES.items():
         room, section, units, bins = deep_half(aisles[aisle], deep, out["columns"], stocked+core_storage.families())
         out["deep"].append(room); out["sections"].append(section); out["units"] += units; out["columns"] += bins
+        # Whole builds lying on a deck kept for them, not stock in a bin (part_storage.gd).
+        for column, planned_here in zip([c for c in bins if c["face"] == "west"], deep["west"]):
+            for family in set(planned_here[1]) & set(knee["rests"]):column.setdefault("rests", {})[str(planned_here[1].index(family))] = family
     for room in out["deep"]:
         # Its own side walls: none where the next aisle is deep too.
         beside = dict(west=[o["x1"] for o in out["deep"]], east=[o["x0"] for o in out["deep"]])
@@ -409,6 +415,7 @@ def parts_hall():
     out["rotations"].update(armour["kit_rotations"])
     out["end_bays"] = end_bays(armour, out["units"])
     out["rotations"].update(wiring["kit_rotations"])
+    out["rotations"].update(knee["kit_rotations"])
     for column in out["columns"]:
         if column["type"] == "P" and column["families"][0]:
             # Panel fronts face source -Z. Turn them toward the aisle and lean back.

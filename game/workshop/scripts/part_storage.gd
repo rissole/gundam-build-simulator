@@ -91,7 +91,27 @@ func _unit(unit: Dictionary) -> void:
 	add_child(body)
 	# Shelving that goes on from another unit leaves no slot between them.
 	var joint := .064 if unit.has("joins") else 0.0
-	_collision(body,center+Vector3(0,0,joint/2),size-Vector3(.064,0,.064-joint))
+	for solid in _around_rests(AABB(center+Vector3(0,0,joint/2)-(size-Vector3(.064,0,.064-joint))/2,size-Vector3(.064,0,.064-joint))):
+		_collision(body,solid.get_center(),solid.size)
+
+## A unit's solid, open over each deck that whole builds lie on (`rests`, side aisles only).
+func _around_rests(whole: AABB) -> Array[AABB]:
+	var solids: Array[AABB] = [whole]
+	for column in hall.columns:
+		var x := (float(column.x0)+float(column.x1))/2
+		for level in column.get("rests",{}):
+			var next: Array[AABB] = []
+			for solid in solids:
+				if x<solid.position.x or x>solid.end.x or column.z0>=solid.end.z or column.z1<=solid.position.z:next.append(solid);continue
+				var deck: float = hall.decks[int(level)]
+				var a := maxf(solid.position.z,column.z0);var b := minf(solid.end.z,column.z1)
+				for part in [[solid.position,Vector3(solid.end.x,solid.end.y,a)],[Vector3(solid.position.x,solid.position.y,b),solid.end],
+					[Vector3(solid.position.x,solid.position.y,a),Vector3(solid.end.x,deck-.001,b)],[Vector3(solid.position.x,hall.height-.05,a),Vector3(solid.end.x,solid.end.y,b)],
+					[Vector3(solid.position.x,deck,a),Vector3(solid.position.x+.02,hall.height-.05,b)]]:
+					var size: Vector3 = part[1]-part[0]
+					if size.x>.001 and size.y>.001 and size.z>.001:next.append(AABB(part[0],size))
+			solids = next
+	return solids
 
 func _collision(body: StaticBody3D, at: Vector3, size: Vector3) -> void:
 	var col := CollisionShape3D.new()
@@ -168,8 +188,19 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 			continue
 		if i>=column.families.size() or column.families[i]==null:
 			game.box(frame,Vector3(0,levels[i]-.02,0),Vector3(width-.036,.04,.58),steel)
+			if column.get("rests",{}).has(str(i)):_rest(frame,column.rests[str(i)],column.section,levels[i],width)
 			continue
 		_bin(frame,column.families[i],column.section,Vector3(0,levels[i],0),width,column.type)
+
+## A deck whole builds lie on (the knee cylinders' rods): solid, with the part's label, but no bin.
+func _rest(frame: Node3D, family: String, section: String, level: float, width: float) -> void:
+	var deck := StaticBody3D.new()
+	deck.name = "Rest_"+by_family[family]
+	deck.collision_layer = PhysicsLayers.WORLD
+	deck.position = Vector3(0,level,0)
+	frame.add_child(deck)
+	_collision(deck,Vector3(0,-.02,0),Vector3(width-.036,.04,.58))
+	_label(deck,by_family[family],family,width,false,colours[section],false,.294)
 
 ## A bay with nothing in it yet is still shelving: its sides and decks, or a
 ## cabinet's closed drawers with no label. Its unit's body is the solid.

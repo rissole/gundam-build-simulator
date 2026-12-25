@@ -117,6 +117,21 @@ LEAN_ENV = "GUNDAM_LEAN_MESHES"
 FIXTURE_STAGES_ENV = "GUNDAM_STAGE_FIXTURE_STAGES"
 FIXTURE_SCRIPT = "tests/kit/stage_fixtures.gd"
 FIXTURE_JOB = "stage_fixtures"
+# The stage walk is made by two setup jobs so neither nears the case time limit:
+# the second carries on from this boundary's save. Each mid-stage state is a job
+# of its own, from its boundary's save.
+FIXTURE_HANDOVER = "left_leg_dock"
+
+
+def stage_order() -> list[str]:
+    return [stage["id"] for stage in json.loads((PROJECT / "assets" / "build-stages.json").read_text())["stages"]]
+
+
+def recipe_bases() -> dict[str, str]:
+    """Mid-stage state -> its boundary, as tests/kit/stage_recipes.gd lists them."""
+    text = (PROJECT / "tests" / "kit" / "stage_recipes.gd").read_text()
+    table = re.search(r"const BASES = \{(.*?)\}", text, re.DOTALL)
+    return dict(re.findall(r'"(\w+)": "(\w+)"', table.group(1) if table else ""))
 
 
 def engine_version() -> str:
@@ -143,7 +158,7 @@ def fixture_key(hashes: dict[str, str], engine: str = "") -> str:
 @dataclass
 class StageFixtures:
     """One folder of staged saves per runtime-input key; older keys are removed.
-    A missing save is made by one setup job before the cases that wait for it."""
+    A missing save is made by a setup job before the cases that wait for it."""
     folder: Path
     stages: list[str]
 
@@ -165,6 +180,27 @@ class StageFixtures:
 
     def case(self) -> Case:
         return Case(["--script", FIXTURE_SCRIPT], lean=True)
+
+    def jobs(self) -> list[tuple[str, str, list[str]]]:
+        """The setup jobs for the missing saves, in order: each one's name, the
+        boundary save it waits for ("" for none) and the states it makes."""
+        missing, bases, order = self.missing(), recipe_bases(), stage_order()
+        recipes = [stage for stage in missing if stage in bases]
+        boundaries = [stage for stage in missing if stage not in bases]
+        boundaries += [base for base in dict.fromkeys(bases[r] for r in recipes)
+                       if base not in boundaries and not self.ready(base)]
+        cut = order.index(FIXTURE_HANDOVER)
+        early = [stage for stage in boundaries if order.index(stage) <= cut]
+        late = [stage for stage in boundaries if order.index(stage) > cut]
+        if late and not self.ready(FIXTURE_HANDOVER) and FIXTURE_HANDOVER not in early:
+            early.append(FIXTURE_HANDOVER)
+        result = []
+        if early:
+            result.append((FIXTURE_JOB, "", early))
+        if late:
+            result.append((FIXTURE_JOB + "_late", "" if self.ready(FIXTURE_HANDOVER) else FIXTURE_HANDOVER, late))
+        result += [(FIXTURE_JOB + "_" + r, "" if self.ready(bases[r]) else bases[r], [r]) for r in recipes]
+        return result
 
     def environment(self) -> dict[str, str]:
         return {FIXTURE_ENV: str(self.folder), FIXTURE_STAGES_ENV: ",".join(self.missing())}
@@ -328,12 +364,14 @@ def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: 
     finished: dict[str, dict] = {}
     available = dict(available)
     environment: dict[str, str] = {}
+    setups: dict[str, list[str]] = {}
     if fixtures is not None:
         environment = {FIXTURE_ENV: str(fixtures.folder)}
-        if fixtures.missing():
-            available[FIXTURE_JOB] = fixtures.case()
-            queue.insert(0, FIXTURE_JOB)
-            chosen = [FIXTURE_JOB, *chosen]
+        for name, waits_for, makes in fixtures.jobs():
+            available[name] = replace(fixtures.case(), stage=waits_for)
+            setups[name] = makes
+        queue[:0] = setups
+        chosen = [*setups, *chosen]
 
     def publish() -> None:
         ordered = [finished[name] for name in chosen if name in finished]
@@ -341,8 +379,10 @@ def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: 
 
     def startable(name: str) -> bool:
         stage = available[name].stage
-        return (not stage or fixtures is None or fixtures.ready(stage)
-                or FIXTURE_JOB not in queue and not any(job.name == FIXTURE_JOB for job in active))
+        if not stage or fixtures is None or fixtures.ready(stage):
+            return True
+        pending = [*queue, *(job.name for job in active)]
+        return not any(stage in setups.get(other, []) for other in pending)
 
     while queue or active:
         while len(active) < jobs:
@@ -352,7 +392,7 @@ def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: 
             if name is None:
                 break
             queue.remove(name)
-            extra = fixtures.environment() if name == FIXTURE_JOB and fixtures is not None else environment
+            extra = {**environment, FIXTURE_STAGES_ENV: ",".join(setups[name])} if name in setups else environment
             active.append(start_job(name, available[name], output, extra))
         streams = [job.process.stdout for job in active if job.process.stdout is not None]
         ready, _, _ = select.select(streams, [], [], 0.05)
