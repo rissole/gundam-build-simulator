@@ -329,11 +329,12 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 		reasons[why]=int(reasons.get(why,0))+1
 	game.camera.global_transform=was
 	game.target={}
-	if not ready and _hangs(point):
-		ready=true;seen.roped=int(seen.get("roped",0))+1
+	var roped:=not ready and _hangs(point)
+	if roped:ready=true;seen.roped=int(seen.get("roped",0))+1
 	if ready:
 		seen.greens+=1
-		if n>=lifted:seen.lifted=int(seen.get("lifted",0))+1
+		if roped:pass
+		elif n>=lifted:seen.lifted=int(seen.get("lifted",0))+1
 		elif n>=low:seen.low=int(seen.get("low",0))+1
 	else:
 		var keys: Array=reasons.keys();keys.sort_custom(func(a,b):return reasons[a]>reasons[b])
@@ -422,5 +423,5 @@ func table() -> Array[String]:
 	var lines: Array[String]=[]
 	for key in rows:
 		var r: Dictionary=rows[key]
-		lines.append("CUE | %s | %s | %s | %s | %s"%[r.page,r.title,r.fetch if not r.fetch.is_empty() else "-",r.control if not r.control.is_empty() else (r.place if not r.place.is_empty() else "-"),"%d of %d%s"%[r.greens,r.tries,"".join([" crouched %d"%r.low if r.has("low") else "",", platform %d"%r.lifted if r.has("lifted") else ""])] if r.tries>0 else "-"])
+		lines.append("CUE | %s | %s | %s | %s | %s"%[r.page,r.title,r.fetch if not r.fetch.is_empty() else "-",r.control if not r.control.is_empty() else (r.place if not r.place.is_empty() else "-"),"%d of %d%s"%[r.greens,r.tries,"".join([" crouched %d"%r.low if r.has("low") else "",", platform %d"%r.lifted if r.has("lifted") else "",", rope %d"%r.roped if r.has("roped") else ""])] if r.tries>0 else "-"])
 	return lines
