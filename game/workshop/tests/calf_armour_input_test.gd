@@ -3,8 +3,8 @@ extends "res://tests/leg_armour_input_test.gd"
 ## real aim, clicks and E, in the manual's order: both stays taken from their
 ## end bays and bolted on, the shell ridden in off the shelving and screwed on
 ## (with a save and load while only half its screws are in), then the hatch and
-## its hinge pin; then the outer shell and hatch, with the leg held by its ends
-## (the rig's own controls by hand: leg_rig_input_test). Each connection from a place that really sees it, on the leg
+## its hinge pin (the outer shell and hatch follow in calf_armour_outer_input_test;
+## the rig's own controls by hand: leg_rig_input_test). Each connection from a place that really sees it, on the leg
 ## rig's table or walkways. What waits for what, and what the fitted shell then
 ## holds shut. Travel between the hall and the leg is placed.
 const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
@@ -78,8 +78,7 @@ func calf() -> void:
 		if not await undo(sid):return
 	expect(game.model.held_item()=="LG-461__002","the hinge pin comes off into the hands: "+game.model.held_item())
 	if not await fit("inner_hatch_pin",30) or not await bolt("inner_hatch_pin"):return
-	if not await outer():return
-	drawn_once()
+	drawn_once(23)
 
 ## The outer shell and hatch: the hip and foot clamps hold the leg while the crane
 ## brings the shell to where a leg clamp's nose stood, and the clamps come back.
@@ -198,14 +197,14 @@ func saved_and_loaded(shell: String) -> void:
 	expect(not str(slots[shell+"/bolt_2"]).is_empty() and str(slots[shell+"/bolt_3"]).is_empty() and str(slots[shell.replace("shell","hatch")]).is_empty(),"two screws in, two to go")
 	loaded.get_parent().free();await frames(2)
 
-## Each calf part is drawn once on the leg, by its own part.
-func drawn_once() -> void:
+## Each calf part fitted so far is drawn once on the leg, by its own part.
+func drawn_once(fitted: int) -> void:
 	var on:={}
 	for m in game.runtime.node(LEG).find_children("*","MeshInstance3D",true,false):
 		var sid: String=str(m.get_meta("slot_id",""))
 		if on_calf(sid) and m.mesh!=null:on[sid]=int(on.get(sid,0))+1
-	var wanted: Array=game.model.definitions.assemblies[LEG].slots.keys().filter(on_calf)
-	expect(wanted.size()==36 and wanted.all(func(sid):return on.get(sid,0)==1),"all %d calf connections are drawn once: %s"%[wanted.size(),str(on.values())])
+	var wanted: Array=game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return on_calf(sid) and filled(sid))
+	expect(wanted.size()==fitted and wanted.all(func(sid):return on.get(sid,0)==1),"all %d fitted calf connections are drawn once: %s"%[wanted.size(),str(on.values())])
 
 ## Supplied: everything on the leg before the calf's pages, the harness latched
 ## and every brace home, and none of the calf or the kneecap bracket.

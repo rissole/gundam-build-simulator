@@ -156,6 +156,7 @@ ROUTINE = (
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
     'knee_cylinder_fit_test',  # Both finished knee cylinders carried up the walkways and pinned into the leg by hand; unpinned, they hold the leg still.
     'foot_rig_refusals_dock_test',  # foot_rig_refusals_test's second half: the left leg's dock, the right leg built, turned over and docked.
+    'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
 )
 
 DIAGNOSTIC = (
@@ -237,6 +238,7 @@ STAGED = {
     'foot_rig_pallet_input_test': 'right_leg_build',
     'foot_rig_refusals_test': 'foot_drives',
     'foot_rig_refusals_dock_test': 'left_leg_dock',
+    'calf_armour_outer_input_test': 'left_leg_build',
     'foot_rig_ghost_test': 'left_leg_build',
     'foot_rig_ghost_right_test': 'right_leg_build',
     'foot_rig_ghost_cradle_test': 'foot_sole',
