@@ -255,7 +255,8 @@ on a workbench." (can't be reached yet). Six core screws are PC-F8016, F12025, H
 The user, twice: "there are still a random set of PV parts along a wall." ([packet V4p](handoff/swarm/V0-look.md)). The shelf and the barrel
 block by the workbenches are gone. The hip cylinders' parts stand together at aisle 3's mouth, the six barrels upright in a row. One trolley trip
 takes the parts for three cylinders; the barrels go by hand. The thigh display by the west wall is gone. PV-505 and PV-520 moved to bays in aisle 4
-that fit them; the outer calf hatch and the front calf stays moved from aisle 3's end to aisle 5. The posts a crane load stood on go down once it has left.
+that fit them; the outer calf hatch and the front calf stays moved from aisle 3's end to aisle 5. The posts a crane load stood on
+sink into the floor once it has left, its title board too.
 
 - [ ] **Load** "Hip cylinders, left" (`./play.command -- --stage=hip_cylinders_a`). **Go to** STEP 1 OF 27, "Rod" (shows as soon as the stage loads).
   **Judge:** do you walk straight to the right shelf?
