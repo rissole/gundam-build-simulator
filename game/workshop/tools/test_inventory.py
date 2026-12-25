@@ -114,6 +114,7 @@ ROUTINE = (
     'manual_completion_test',
     'manual_control_guidance_test',
     'manual_placement_guidance_test',
+    'keel_manifold_input_test',  # The hip manifold from its shelf into the pulled-out keel by real input (2026-12-25: its housing hid the seat from everywhere).
     'adapter_stand_input_test',  # The roll adapter lit on its table, taken by E, a stand lit and clicked onto (2026-12-25: every stand refused it).
     'placement_approach_test',  # F01's rail reaches its green seat from stands round the Foot cradle; refusals name things (playtest 2026-12-23).
     'sole_placement_test',  # P04's heel pad clicks in with the foot rolled: parts pushed in level under a clamp (geometry review, 2026-12-23).
@@ -297,6 +298,7 @@ STAGED = {
     'service_block_input_test': 'left_leg_build',
     'walkway_fetch_input_test': 'left_leg_build',
     'adapter_stand_input_test': 'actuator',
+    'keel_manifold_input_test': 'hip_frame',
     'manifold_input_test': 'left_leg_build',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
@@ -364,3 +366,37 @@ FULL_MESHES = (
     'parts_hall_test',
     'visual_models_test',
 )
+
+
+# Every manual page shows the player where to go (tests/kit/manual_walk.gd): one
+# routine case a stage, from its staged save, long stages in page ranges. A page
+# or objective never reached fails. Stages new to build-stages.json go here too.
+CUE_WALKS = {
+    'cue_foot': 'foot',
+    'cue_actuator': 'actuator',
+    'cue_foot_drives': 'foot_drives',
+    'cue_foot_sole': 'foot_sole',
+    'cue_hip_frame': 'hip_frame',
+    'cue_hip_waist': 'hip_waist',
+    'cue_hip_armour': 'hip_armour',
+    'cue_pelvis': 'pelvis',
+    'cue_left_leg_build_1': 'left_leg_build:1:24',
+    'cue_left_leg_build_2': 'left_leg_build:25:44',
+    'cue_left_leg_build_3': 'left_leg_build:45:9999',
+    'cue_hip_cylinders_a': 'hip_cylinders_a',
+    'cue_left_leg_dock': 'left_leg_dock',
+    'cue_right_leg_build': 'right_leg_build',
+    'cue_hip_cylinders_b': 'hip_cylinders_b',
+    'cue_right_leg_dock': 'right_leg_dock',
+    'cue_chest': 'chest',
+    'cue_core_coils': 'core_coils',
+    'cue_core': 'core',
+    'cue_backpack': 'backpack',
+    'cue_left_arm': 'left_arm',
+    'cue_right_arm': 'right_arm',
+    'cue_pauldrons': 'pauldrons',
+    'cue_head': 'head',
+    'cue_head_sensors': 'head_sensors',
+}
+ROUTINE += tuple(CUE_WALKS)
+STAGED |= {name: walk.split(':')[0] for name, walk in CUE_WALKS.items()}

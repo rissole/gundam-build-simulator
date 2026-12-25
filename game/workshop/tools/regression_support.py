@@ -70,6 +70,9 @@ def discovered_cases() -> dict[str, Case]:
     }
     for name, arguments in launches.items():
         result[name] = Case(["--quit-after", "5", "--", *arguments], "launch")
+    from test_inventory import CUE_WALKS
+    for name, walk in CUE_WALKS.items():
+        result[name] = Case(["--script", "tests/kit/cue_walk_run.gd", "--", "--walk=" + walk])
     python_names = {"test_source_assets": "source_assets", "test_runner": "runner_contracts"}
     for path in sorted((PROJECT / "tests").glob("test_*.py")):
         name = python_names.get(path.stem, path.stem)

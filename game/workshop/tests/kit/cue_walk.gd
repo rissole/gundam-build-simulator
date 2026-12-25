@@ -15,8 +15,6 @@ extends RefCounted
 ## evidence: nobody walks here and no press is made.
 const Staging=preload("res://scripts/supplied_progress.gd")
 const EYE:=1.62
-## Refusals that only say the player isn't at the control yet: the cue leads them there.
-const NOT_THERE_YET:=["Move within reach of the crane console.","Step onto the crane platform first."]
 const CROUCH:=.7
 const RADII:=[1.2,1.7,.8,2.1]
 const BEARINGS:=12
@@ -223,11 +221,24 @@ func _control(at: Dictionary, state: String) -> String:
 	var shown: Array=[]
 	for entry in asked:
 		var node=entry.get("node")
-		var error: String=EquipmentRegistry.control_refusal(game,entry.controller,entry.action,entry.get("performs",{}))
-		if not error.is_empty() and error not in NOT_THERE_YET:fault(at,state,"the lit control %s %s refuses: '%s'"%[entry.controller.equipment_id,entry.action,error])
+		var error: String=_refusal_there(entry)
+		if not error.is_empty():fault(at,state,"the lit control %s %s refuses: '%s'"%[entry.controller.equipment_id,entry.action,error])
 		elif not is_instance_valid(node) or not node.is_visible_in_tree() or not _draws(node,entry.get("point",node.global_position)):fault(at,state,"the lit control %s %s draws nothing"%[entry.controller.equipment_id,entry.action])
 		else:shown.append(str(entry.controller.equipment_id)+" "+str(entry.action))
 	return ", ".join(shown)
+
+## Why a lit control refuses a player who has gone to it: some only answer from their own
+## deck or step, or with the player beside them.
+func _refusal_there(entry: Dictionary) -> String:
+	var refusal:=func() -> String:return EquipmentRegistry.control_refusal(game,entry.controller,entry.action,entry.get("performs",{}))
+	var error: String=refusal.call()
+	if error.is_empty() or not is_instance_valid(entry.get("node")):return error
+	var was: Vector3=game.player.global_position
+	for eye in _stands(entry.get("point",entry.node.global_position)):
+		game.player.global_position=eye-Vector3.UP*(EYE-.02)
+		if refusal.call().is_empty():error="";break
+	game.player.global_position=was
+	return error
 
 ## Whether the guide's own glow lands on `node` with the camera on it.
 func _draws(node: Node3D, point: Vector3) -> bool:

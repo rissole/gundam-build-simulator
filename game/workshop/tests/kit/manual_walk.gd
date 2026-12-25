@@ -57,16 +57,23 @@ func _asides(at: Dictionary, error: String) -> bool:
 	for said in error.split(". "):
 		if not game.equipment.refusal_controls(said.trim_suffix(".")+".").is_empty():reason=said.trim_suffix(".")+"."
 	if reason.is_empty():return false
+	_let_go(at.objective)
 	var crane: Node=stages._equipment("service_crane")
 	for entry in game.equipment.refusal_controls(reason):
 		if entry.controller!=crane:continue
 		row(at).aside=reason
 		var gone: String=await _ride(crane,"ride_call")
 		await _ticks(3)
-		await _ticks(3)
 		if gone.is_empty():return true
 		fault(at,"worked","%s leads to the crane console, which refuses: %s"%[error,gone])
 	return false
+
+## A hand off the handle that met something: what it was driving stops where it is.
+func _let_go(objective: Dictionary) -> void:
+	var machine: Node=stages._equipment(str(objective.get("machine",objective.get("via",{}).get("machine",""))))
+	if machine==null or not machine.moving or not machine.has_method("_command_kit"):return
+	var handle: String=machine._command_kit(str(objective.get("command",objective.get("via",{}).get("command",""))))
+	if not handle.is_empty():machine.kit_goal(handle,machine.kit_value(handle))
 
 ## The stage's pages now. Twin builds are bound to pages as they are built.
 func _steps() -> Array:return progress._order.filter(func(r):return str(r.chapter.id) in chapters)
