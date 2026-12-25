@@ -35,7 +35,11 @@ contact shadows; lettering only as small stencils or plates **fixed to a thing**
 | V2c | Reviewer | Crane console and every other console, button box, lift, stand |
 | V2d | Reviewer | Hall, gantry, floor, light, materials, rendering |
 | V3 | Workshop | The kit: concept sheets by Astra, asset list, model briefs, order of replacement |
-| V4 on | Workshop, Modelling, Integration | Build it in slices, each with before and after pictures |
+| V4a | Integration | Light and paint: pale floor and walls, bright even light, colours as painted, no haze. Settings and existing meshes only, no new models |
+| V4b on | Workshop, Modelling, Integration | The kit, in slices, each with before and after pictures |
+
+**V4a and the light approved in October:** on 2026-10-25 the user liked the pooled light of the day. Their message above is newer and asks for the
+approved pictures' light, so V4a builds that; before and after go on the user's page before it reaches main.
 
 **On hold until the kit is in:** new shelves (W5), the core rig's merge (C-I3 finishes on its branch), chest, booster and leg engine equipment in the
 game. Robot part models and design go on. F10 (missing glows) goes on.
