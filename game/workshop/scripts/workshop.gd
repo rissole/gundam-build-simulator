@@ -258,6 +258,7 @@ func _place_player_and_stock() -> void:
 	add_child(storage)
 	storage.setup()
 	# After the hall's shelving exists, so a saved spot it now fills is seen.
+	save.place_builds()
 	save.place_player()
 
 func _make_ghost() -> void:
@@ -411,7 +412,7 @@ func _physics_process(delta: float) -> void:
 			loose[uid].linear_velocity = Vector3.ZERO
 	for id in bodies:
 		if model.assemblies[id].location == "loose" and bodies[id].global_position.y < -3:
-			components.place_at_home(id)
+			components.place_loose([id])
 
 func _process(_delta: float) -> void:
 	if not started:return

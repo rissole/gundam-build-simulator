@@ -90,6 +90,8 @@ func stand_still(pose: Transform3D) -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	global_transform = pose
+	# What is placed next, in the same frame, must find it here.
+	force_update_transform()
 
 func update_grip(delta: float) -> void:
 	if not held:

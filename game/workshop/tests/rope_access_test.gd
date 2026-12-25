@@ -24,6 +24,7 @@ class World extends Node3D:
 	var equipment=EquipmentRegistry.new()
 	var model=AssemblyModel.new()
 	var bodies={}
+	var builds={}
 	var components: Node
 	var part_defs={}
 	var manual_progress=Progress.new()
