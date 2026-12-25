@@ -1,23 +1,24 @@
-# C-I2: coils, leads and earth cap on the bench — settled design
+# C-I2 handoff: the coils, leads and earth cap are played; the rest of the core is next
 
-Branch `swarm/C2`. Look and moves: [coil.md](../../../torso/core/coil.md). Data so far: [C-I1](C-I1-handoff.md). Pattern: `hip_cylinder` (its data in `assets/hip-workshop.json`, `_apply_hip`, `build_stages.gd _hip_cylinders`).
+Branch `swarm/C2`. Stage `core_coils`, chapter "Power core coils", 41 steps. The prepared `core` and every other stage are as they were.
 
-## Data (part A)
-- `tools/author_core_build.py` (new) reads `core-parts.json` and writes `assets/power-core/core-build.json`: only the kinds, items (location `bin`), sources and definitions of `PLAYABLE = core_coil, core_lead, core_cap`, their manual pages, nine `builds` (`core_coil_1..4`, `core_lead_1..4`, `core_cap`) with labels and homes, `kit_columns`, chapters. `--check` like the other generators. Never edit JSON by hand.
-- `workshop_content.gd _apply_core` loads it as `_apply_leg_wiring` does; meshes come from `core_parts.gd`. The prepared `core` and every other stage stay exactly as they are.
-- **Stock place:** the hall's own shelves and the waiting rack (`tools/core_storage.py` `CORE_STOCK`); the generator writes no position. No trolley.
-- **Strip:** kind `pc-307` in the hand and on the shelf is the full **reel** (two discs, hub, copper strip: plain shapes built in code, Ø0.48 x 0.10), shown through the item's `source_id`; the slot's `pose_source` is the wound layer under its own source id, `PC-307__wound` (`core_parts.gd` `ALIASES`). `pc-309` is the same strip: no shelf place, no pickup, not in any "collect" list. The winder takes it from stock when the outer layer starts.
-- **Pages:** coil 8, lead 2, cap 1, titles from coil.md; goals name the act and the part (AGENTS.md "Player-facing text"). Chapter `core_coils`, "Power core coils", after `chest`, before `core`. Order: coil 1, lead 1, cap, coils 2 to 4, leads 2 to 4.
-- **Station hold:** coil axis upright, rear end up at first (page 1), front up from page 2 on, by the player's TILT. Lead and cap: upside down first.
-- `render_groups` on for the coil (merged once ready). Leads and cap: only if the locks' groups still turn.
-- **Stage** `core_coils`, "Power core coils", group torso, before `core`. Completing it fills all nine on benches and puts them back at their homes, finished; benches end empty.
+## What there is to build on
+- **Data:** `tools/author_core_build.py` reads `core-parts.json` and writes `assets/power-core/core-build.json` for the kinds in `PLAYABLE`: items, pages, builds with homes, chapters. Add a sub-assembly there; never edit JSON by hand; `--check` like the other generators. `workshop_content.gd _apply_core` loads it. Stock switch: `CORE_STOCK` in `tools/core_storage.py`. What goes on when, and where: the table in [C-I1](C-I1-handoff.md#pages-to-build-next).
+- **Waiting rack:** `scripts/waiting_rack.gd`, 23 named places, one for each finished sub-assembly. A new build with a place there is found on it at once. Its offers are the winder's (`coil_winder.gd`, "finished ones"): Swap for kinds in `SPARE`, a click to set a carried build down for `coils` and `locked`. **Move that section into `waiting_rack.gd` when the first other kind needs it;** nothing in it is about winding.
+- **Swap:** fills the carried bare build from the shelves and pockets, then from the floor and the parts trolley. Never off another build.
+- **A control that sits on a build** names the build in `"undoes"`, or Z there undoes the manual's step instead (`workshop.gd undo_build`). The benches' own TURN and TILT drags don't: Z at them still means the manual's step.
+- **Winder:** holds TURN while a layer is short, from `work_stands.gd`'s dial. The reel tips with the coil.
+- **Tests:** `tests/kit/core_bench_input.gd` has the bench, rack, swap and knob helpers. Each suite boots once where it can: a boot is most of its time. Keep each under 90 s on GitHub.
 
-## Winder (part B): `scripts/coil_winder.gd`, equipment `coil_winder`
-- **State:** `turns {build: {inner, outer}}` floats 0..12, `locks {build: {lock_1, lock_2 / lock_3: 0..1}}`. Captured, validated (outer > 0 needs PC-309 fitted), restored mid-turn. `supplied()` sets full turns and shut locks. No drawn state is saved.
-- **Reel:** clipping `PC-307` puts the reel on the bench's other stand and a level strip between. Refuse the clip while that stand holds work ("Move the X off stand B first."); that stand refuses work while the reel hangs there.
-- **Hold TURN:** while a layer is clipped and short of 12, that stand's dial is a *hold* (`hold_handler`), in place of the drag: `work_stands.gd` only skips an entry the winder claims and ignores right-drag on that stand. TILT, TURN and every other stand and build are untouched. It first eases the stand level, front up; then ramps in 0.6 s to 1 turn/s (3 turns/s once another coil is finished); stops dead on release; stops itself at 12. Each turn shows as its angle passes the strip (`CoreParts.pieces`), inner climbing, outer coming back down; the strip's height follows; the reel turns the matching way and thins. `tick` each turn, `clunk` at 12, `hum` while turning (`rig_sounds.gd`).
-- **Outer layer:** with the layer sleeve on, the first hold carries `PC-309` from stock and installs it in the same tick; hands must be free.
-- **Can't go wrong:** `placement_error`: sleeve waits for 12 inner turns, terminals and all after for 12 outer ("Hold TURN to wind the inner layer first."). `busy_reason`: the coil stays on its stand while a layer is part wound. Undo takes a whole layer off, back to the reel's shelf (item to `bin`, never loose).
-- **Manual:** objective `operate` + `completed_by {"machine":"coil_winder","winding":"inner","owner":"@self"}` through `manual_proves`. The glow cues the dial.
-- **Locks:** each fitted knob is a drag (as the dials): a quarter turn clockwise from across to in line, snaps home past 70%, rod and knob draw in 3 mm, `snap`. Page done when all are shut. As modelled = shut. Undoing a knob opens it.
-- **Finished copies (settled):** every bare tube and jacket lifts bare, so any coil or lead can be built or swapped. While the hands hold a bare, untouched one and another of its kind is finished, its own empty place shows a finished one: "Finished coil" / "Finished lead", E Swap, filled from stock into the hands. A finished coil, lead or cap in the hands has a green ghost in its own place; a click sets it down. Never both at once; the one earth cap has no Swap. (The boosters' choice isn't built yet; one table row a definition, `SPARE`.)
+## Next, smallest first
+1. **Clamps, yoke, bridge** (models on main) and the crane's rear pickup at (0, +0.545, +1.245) from the core's middle: [direction](../../../torso/core/direction.md#the-rig), [rig packet](../../rig-redesign/core.md). The clamps rise, then turn a quarter aside by the grip. The hip build on the same rig must stay exactly as it is.
+2. **Order gates** ([F4](F4-stages.md), section 1): refuse the backpack's trip and inserts until the core is docked; refuse the core's inserts until the chest is secured; refuse lifting a core that isn't built. Then the prepared core and its stand can go.
+3. **Shell on the rig**, nose first and by hand, everything else unchanged; the core needs a hand class, a root slot and a round solid for the nose.
+4. **Door and heart** on the benches (the heart needs 0.85 m free ahead of its hold), then push, swing, lever, and the lid.
+
+## Watch for
+- **Leads on the rig:** on a bench a finished lead's knobs rest, so aiming at one lifts the lead. A plug goes in with its knob open, so the rig needs its own control that opens and shuts them (eight knobs).
+- The coils' order in the manual follows progress: the most advanced coil takes the first coil's pages. A test that needs the manual on one coil must put that coil ahead.
+- Nothing puts a carried part back on its shelf; Z leaves a big part lying. The swap copes, the rack doesn't take single parts.
+- With a finished one on offer, a bare one can't be clicked back into its place: the swap has that spot. Q or a stand takes it.
+- Not measured: the browser's frame rate with the core's parts in sight. Not played by a person: any of it. Open questions are in the [playtest checklist](../../robot-workshop-playtest-checklist.md#power-core-coils--2026-12-25).
