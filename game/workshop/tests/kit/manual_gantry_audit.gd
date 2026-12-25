@@ -46,7 +46,7 @@ static func run(h) -> void:
 		shoulder.game=game;shoulder.equipment_id=side+"_shoulder";shoulder.spec=game.leg_content.equipment[side+"_shoulder"]
 		shoulder.mass=preload("res://scripts/arm_delivery_geometry.gd").mass_properties(game.leg_content,game.runtime.definition(side+"_arm"))
 		game.equipment.register(shoulder)
-	for record in [["module_supports",preload("res://scripts/module_supports.gd")],["core_guide",preload("res://scripts/core_guide.gd")],["backpack_hinge",preload("res://scripts/backpack_hinge.gd")],["arm_cassette",preload("res://scripts/equipment.gd")]]:
+	for record in [["module_supports",preload("res://scripts/module_supports.gd")],["core_guide",preload("res://scripts/core_guide.gd")],["core_clamps",preload("res://scripts/core_clamps.gd")],["backpack_hinge",preload("res://scripts/backpack_hinge.gd")],["arm_cassette",preload("res://scripts/equipment.gd")]]:
 		var adapter=record[1].new();game.add_child(adapter);adapter.game=game;adapter.equipment_id=record[0];game.equipment.register(adapter)
 	for spec in crane.tasks.values():
 		var id: String=spec.get("rig_adapter","")

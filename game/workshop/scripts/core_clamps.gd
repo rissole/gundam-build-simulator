@@ -46,7 +46,7 @@ const CORE_FIRST := "Set the power core on the heavy module rig first."
 const PLACE_GAP := .02
 ## The manual's one row for them, while they stand over the core and the crane waits.
 const CLEAR := "clear"
-const MANUAL_COMMANDS := [CLEAR]
+const MANUAL_COMMANDS := ["clear"]
 
 ## The heavy module rig these stand on.
 var supports: Node3D
