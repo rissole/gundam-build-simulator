@@ -14,6 +14,13 @@ var bolt_nodes: Array[Node3D]=[]
 var connection_nodes: Dictionary={}
 var bridge: Node3D
 var bridge_shapes: Array[Dictionary]=[]
+## The rear end's yoke: it comes down behind the flange, then slides forward into
+## the two upper notches, and leaves the same way. `hook` is how far on it is.
+const HOOK_TIME=.9
+const RigKit=preload("res://scripts/rig_kit.gd")
+var yoke: Node3D
+var yoke_shapes: Array[Dictionary]=[]
+var hook: float=-1.0
 var label: Label3D
 
 func setup(workshop: Node3D, definition: Dictionary) -> void:
@@ -30,14 +37,18 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 		bolt_nodes.append(node)
 	for key in ["connection","isolation"]:
 		connection_nodes[key]=game.box(game.runtime.node(spec.owner),AssemblyRuntime.vec(spec[key]),Vector3(.10,.10,.06),game.material(Color("e8b46b")))
-	bridge=Node3D.new();add_child(bridge)
-	var pieces: Array=spec.bridge.shapes
-	for piece in pieces:
-		game.box(bridge,AssemblyRuntime.vec(piece.at),AssemblyRuntime.vec(piece.size),game.material(Color("e8b46b")))
-		var shape=BoxShape3D.new();shape.size=AssemblyRuntime.vec(piece.size)
-		bridge_shapes.append({"shape":shape,"transform":Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(piece.at))})
+	bridge=Node3D.new();bridge.name="CraneBridge";add_child(bridge);RigKit.add(bridge,"core_bridge","Bridge")
+	yoke=Node3D.new();yoke.name="CraneYoke";add_child(yoke);RigKit.add(yoke,"core_yoke","Yoke")
+	bridge_shapes=_solids(spec.bridge.shapes);yoke_shapes=_solids(spec.yoke.shapes)
 	_watch_claims()
 	_pose()
+
+func _solids(pieces: Array) -> Array[Dictionary]:
+	var result: Array[Dictionary]=[]
+	for piece in pieces:
+		var shape=BoxShape3D.new();shape.size=AssemblyRuntime.vec(piece.size)
+		result.append({"shape":shape,"transform":Transform3D(Basis(Vector3.BACK,deg_to_rad(float(piece.get("turn",0)))),AssemblyRuntime.vec(piece.at))})
+	return result
 
 func _record(model: AssemblyModel=null) -> Dictionary:return (game.model if model==null else model).assemblies[spec.uid]
 ## A ridden core is driven into its dock by the crane: held C on the platform
@@ -235,16 +246,20 @@ func rig_solids(frame: Transform3D, amount: float=0.0) -> Array[Dictionary]:
 		var contact=frame*AssemblyRuntime.vec(spec.rig.contacts[index])
 		var endpoint=contact if has_point(point) else anchor-Vector3.UP*spec.rig.stow_drop
 		pairs.append([anchor,endpoint])
-		if index==0 and not has_point(point):
-			var adapter=Transform3D(Basis.IDENTITY,endpoint-AssemblyRuntime.vec(spec.bridge.position))
-			for entry in bridge_shapes:result.append({"shape":entry.shape,"world":adapter*entry.transform})
+		if not has_point(point):
+			var adapter=Transform3D(Basis.IDENTITY,endpoint-AssemblyRuntime.vec(spec.bridge.position if index==0 else spec.yoke.position))
+			for entry in (bridge_shapes if index==0 else yoke_shapes):result.append({"shape":entry.shape,"world":adapter*entry.transform})
 	for pair in pairs:
 		var direction: Vector3=pair[1]-pair[0]
 		var shape=BoxShape3D.new();shape.size=Vector3(.025,maxf(.001,direction.length()),.025)
 		result.append({"shape":shape,"world":Transform3D(Basis(Quaternion(Vector3.UP,direction.normalized())),(pair[0]+pair[1])/2)})
 	return result
 
-func transport_shapes() -> Array[Dictionary]:return bridge_shapes if has_point(spec.front_point) else []
+func transport_shapes() -> Array[Dictionary]:
+	var result: Array[Dictionary]=[]
+	if has_point(spec.front_point):result.append_array(bridge_shapes)
+	if has_point(spec.aft_point):result.append_array(yoke_shapes)
+	return result
 func motion_error(from: float,to: float) -> String:
 	var shapes: Array[Dictionary]=[];var body=game.runtime.node(spec.uid)
 	Sweep.collect_shapes(body,body.global_transform.affine_inverse(),shapes);shapes.append_array(transport_shapes())
@@ -286,14 +301,33 @@ func physics(delta: float) -> void:
 			else:blocked_reason=result.error
 		moving=not is_equal_approx(travel,goal) and blocked_reason.is_empty()
 		_pose()
-	refresh_rig()
+	var on: float=1.0 if has_point(spec.aft_point) else 0.0
+	var sliding: bool=hook>=0 and hook!=on
+	hook=on if hook<0 else move_toward(hook,on,delta/HOOK_TIME)
+	if sliding and hook==on:_crane()._refresh()
+	else:refresh_rig()
+
+## The yoke where `hook` has it, its connector and cable with it.
+func _pose_yoke(crane: Node, amount: float) -> void:
+	var aft_end: String=crane.config.spec.point_ends[spec.aft_point]
+	var at: Vector3=AssemblyRuntime.vec(spec.yoke.position)
+	var core: Transform3D=game.runtime.node(spec.uid).global_transform
+	if hook==1 or hook<0 and has_point(spec.aft_point):yoke.global_transform=core;return
+	var anchor: Vector3=crane.beam.global_position+AssemblyRuntime.vec(spec.rig.full_anchors[1]).lerp(AssemblyRuntime.vec(spec.rig.aft_anchors[1]),amount)
+	var hanging:=Transform3D(Basis.IDENTITY,(crane.end_nodes[aft_end].global_position if hook<=0 else anchor-Vector3.UP*spec.rig.stow_drop)-at)
+	if hook<=0:yoke.global_transform=hanging;return
+	var behind:=core.translated_local(Vector3.BACK*float(spec.yoke.back))
+	yoke.global_transform=hanging.interpolate_with(behind,smoothstep(0.0,.6,hook)) if hook<.6 else behind.interpolate_with(core,smoothstep(.6,1.0,hook))
+	crane.end_nodes[aft_end].global_transform=Transform3D(Basis.IDENTITY,yoke.global_transform*at)
+	crane._line(crane.cables[aft_end],anchor,yoke.global_transform*at,1)
 
 func refresh_rig() -> void:
 	var crane=_crane()
-	bridge.visible=crane!=null and crane.uid==spec.uid
-	if not bridge.visible:return
+	bridge.visible=crane!=null and crane.uid==spec.uid;yoke.visible=bridge.visible
+	if not bridge.visible:hook=-1;return
 	var amount=rig if active and crane.task==_crane_task() else 0.0
 	crane.size_spreader(AssemblyRuntime.vec(spec.rig.full_size).lerp(AssemblyRuntime.vec(spec.rig.aft_size),amount))
+	_pose_yoke(crane,amount)
 	var end_id=""
 	for id in crane.endpoints:
 		if crane.endpoints[id].point==spec.front_point:end_id=id

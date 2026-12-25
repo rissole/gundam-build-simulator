@@ -2192,10 +2192,10 @@ def delivery_inputs(layout, data):
             approach=[up(.18),up(.18),[0,0,0]],order="xz"),
         approach=dict(axis=[0,-1,0],distance=.18))
     core_common=dict(payload="assembly",load_uid="core",rig_adapter="core_guide",support="crane_rigging",endpoint_ids=["magnet_a","magnet_b"],
-        magnetic_points={"core_front":[0,.58,-.15],"core_aft":[0,.22,1.16]},
+        magnetic_points={"core_front":[0,.58,-.15],"core_aft":[0,.545,1.245]},
         point_ends={"core_front":"magnet_a","core_aft":"magnet_b"},endpoint_labels={"magnet_a":"forward magnetic connector","magnet_b":"aft magnetic connector"},
-        handle_points={"core_front":[.42,.32,-.15],"core_aft":[0,.22,1.16]},
-        spreader_points=[[0,0,-.65],[0,0,.65]],rig_center_offset=[0,0,.095],rig_clearance=1.17,up_y=20.22,rack_contacts=[],
+        handle_points={"core_front":[.42,.32,-.15],"core_aft":[0,.545,1.245]},
+        spreader_points=[[0,0,-.65],[0,0,.65]],rig_center_offset=[0,0,.0525],rig_clearance=1.17,up_y=20.22,rack_contacts=[],
         console_position=data["crane"]["console"],overhead_y=23.,park_position=list(park))
     # The core guide's entry, 2.2 m behind the core's docked axis.
     core_entry=[robot["core_axis"][0],robot["core_axis"][1],r(robot["core_axis"][2]+2.2)]

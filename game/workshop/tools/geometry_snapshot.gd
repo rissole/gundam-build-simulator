@@ -931,7 +931,8 @@ func _teleport(body: WorkshopPart, at: Transform3D) -> void:
 func _sweep_mechanisms() -> void:
 	var kits: Array = game.find_children("*","Node3D",true,false).filter(func(node):
 		var script: Script = node.get_script()
-		return script != null and script.resource_path.ends_with("rig_controls.gd"))
+		# A machine that comes with a rig's inserts works nothing while they are off.
+		return script != null and script.resource_path.ends_with("rig_controls.gd") and node.machine.get("fitted") != false)
 	if str(args.get("inject","")) == "handle":
 		for kit in kits:
 			if kit.specs.keys().any(func(id):return _inject_block(kit,str(id))):break

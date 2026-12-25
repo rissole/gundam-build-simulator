@@ -71,7 +71,8 @@ func setup(workshop: Node3D, heavy_rig: Node3D) -> void:
 	kit = RigControls.new();add_child(kit);kit.setup(game,self)
 	_buttons()
 	_bar()
-	_sync()
+	_stand(false)
+	sync()
 	_pose()
 
 ## The bar follows the hand along the arc its two pins run on.
@@ -190,14 +191,20 @@ func _crane_over() -> bool:
 	if crane.station != ("receiver" if crane.receiver_support == "bulky_fixture" else "source"):return false
 	return crane.attached_count() > 0 or not crane.raised or crane.motion in ["up","down"]
 
-## Fitted with the core's inserts, always raised and aside.
-func _sync() -> void:
+## Fitted with the core's inserts, always raised and aside; without them no
+## solid of it stands on the rig. The rig calls this as its inserts change.
+func sync() -> void:
 	var here: bool = supports.template == CORE
-	if here == fitted and rig.process_mode == (PROCESS_MODE_INHERIT if here else PROCESS_MODE_DISABLED):return
-	fitted = here;rig.process_mode = PROCESS_MODE_INHERIT if here else PROCESS_MODE_DISABLED
-	if not here:
-		if kit.has_method("halt"):kit.halt()
-		lift = 1.0;swing = 1.0;rate = 0.0;moving = false;blocked_reason = "";_pose()
+	if here == fitted:return
+	fitted = here;_stand(here)
+	kit.halt();lift = 1.0;swing = 1.0;rate = 0.0;moving = false;blocked_reason = "";_pose()
+
+func _stand(here: bool) -> void:
+	rig.process_mode = PROCESS_MODE_INHERIT if here else PROCESS_MODE_DISABLED
+	for solid in solids:
+		var body: AnimatableBody3D = solid.body
+		body.collision_layer = PhysicsLayers.WORLD if here else 0
+		for shape in body.get_children():shape.disabled = not here
 
 func _pose() -> void:
 	riser.position = Vector3(0,RISE*lift,0)
@@ -209,7 +216,7 @@ func _pose() -> void:
 
 func physics(delta: float) -> void:
 	if game.paused:return
-	_sync()
+	sync()
 	moving = not is_zero_approx(rate)
 	if not moving:return
 	var next := move_toward(lift,1.0 if rate > 0 else 0.0,absf(rate)*delta*RISE_SPEED/RISE)
@@ -308,5 +315,5 @@ func validate(data: Variant, _candidate: AssemblyModel = null, world: Dictionary
 
 func apply(data: Dictionary) -> void:
 	rate = 0.0;moving = false;blocked_reason = ""
-	_sync()
+	sync()
 	lift = data.lift;swing = data.swing;_pose()

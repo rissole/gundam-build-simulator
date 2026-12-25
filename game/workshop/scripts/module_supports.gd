@@ -519,6 +519,8 @@ func motion_contact(from_h: float,to_h: float,from_release: float,to_release: fl
 
 func _pose() -> void:
 	for key in spec.templates:blockout.enable_group("bulky_insert_"+key,key==template)
+	var clamps=game.equipment.get_equipment("core_clamps")
+	if clamps!=null:clamps.sync()
 	blockout.apply_frames(frames_at(height,source_release,jaws))
 	look.pose_jaws(jaw_travel()*source_release)
 	if game.model.support_occupant("bulky_fixture")==template:game.runtime.node(template).global_transform=Layout.authored_pose(spec.templates[template]).translated(Vector3.UP*height*spec.height_travel)
