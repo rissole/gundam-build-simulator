@@ -121,10 +121,10 @@ LEAN_ENV = "GUNDAM_LEAN_MESHES"
 FIXTURE_STAGES_ENV = "GUNDAM_STAGE_FIXTURE_STAGES"
 FIXTURE_SCRIPT = "tests/kit/stage_fixtures.gd"
 FIXTURE_JOB = "stage_fixtures"
-# The stage walk is made by two setup jobs so neither nears the case time limit:
-# the second carries on from this boundary's save. Each mid-stage state is a job
-# of its own, from its boundary's save.
-FIXTURE_HANDOVER = "left_leg_dock"
+# The stage walk is made by three setup jobs so none nears the case time limit on a
+# slow machine: each later one, named here, carries on from its boundary's save.
+# Each mid-stage state is a job of its own, from its boundary's save.
+FIXTURE_HANDOVERS = {"left_leg_dock": FIXTURE_JOB + "_late", "backpack": FIXTURE_JOB + "_last"}
 
 
 def stage_order() -> list[str]:
@@ -193,16 +193,18 @@ class StageFixtures:
         boundaries = [stage for stage in missing if stage not in bases]
         boundaries += [base for base in dict.fromkeys(bases[r] for r in recipes)
                        if base not in boundaries and not self.ready(base)]
-        cut = order.index(FIXTURE_HANDOVER)
-        early = [stage for stage in boundaries if order.index(stage) <= cut]
-        late = [stage for stage in boundaries if order.index(stage) > cut]
-        if late and not self.ready(FIXTURE_HANDOVER) and FIXTURE_HANDOVER not in early:
-            early.append(FIXTURE_HANDOVER)
+        # From the last job back, so that each asks the one before for its handover.
         result = []
-        if early:
-            result.append((FIXTURE_JOB, "", early))
-        if late:
-            result.append((FIXTURE_JOB + "_late", "" if self.ready(FIXTURE_HANDOVER) else FIXTURE_HANDOVER, late))
+        for handover, name in reversed(FIXTURE_HANDOVERS.items()):
+            made = [stage for stage in boundaries if order.index(stage) > order.index(handover)]
+            if not made:
+                continue
+            boundaries = [stage for stage in boundaries if stage not in made]
+            if not self.ready(handover) and handover not in boundaries:
+                boundaries.append(handover)
+            result.insert(0, (name, "" if self.ready(handover) else handover, made))
+        if boundaries:
+            result.insert(0, (FIXTURE_JOB, "", boundaries))
         result += [(FIXTURE_JOB + "_" + r, "" if self.ready(bases[r]) else bases[r], [r]) for r in recipes]
         return result
 
@@ -454,8 +456,8 @@ def shard_of(chosen: list[str], available: dict[str, Case], shard: str, seconds:
         if not stage:
             return set()
         jobs = {FIXTURE_JOB} | ({FIXTURE_JOB + "_" + stage} if stage in bases else set())
-        late = order.index(bases.get(stage, stage)) > order.index(FIXTURE_HANDOVER)
-        return jobs | ({FIXTURE_JOB + "_late"} if late else set())
+        at = order.index(bases.get(stage, stage))
+        return jobs | {name for handover, name in FIXTURE_HANDOVERS.items() if at > order.index(handover)}
 
     parts: list[tuple[list[str], set[str]]] = [([], set()) for _ in range(count)]
     load = lambda names, jobs: sum(map(weigh, names)) + sum(map(weigh, jobs))

@@ -1259,6 +1259,10 @@ the automatic return and not run.
 - [ ] Fit the five armour shells with the beams up. Does the raised frame (it reaches about 5 m) get in the way of any shell, or hide a seat, from the west aisle or the heel end?
 - [ ] Right leg: when the foot rig seats the right foot, the beams draw down behind you at the cradle. Nothing tells you, by design. Do you notice, and does it matter?
 - [ ] Right arm to the arm rig by crane: before both feet are on their legs the crane will not start, with "Fit both feet to their legs first." on its console. Is that reason enough there?
+- [ ] Right arm from its store (2026-12-26). It could not be fetched: the crane's platform hung outside the east wall there. It now
+  hangs on the hall's side. Load "Right-arm delivery" (`./play.command -- --stage=right_arm`), first page, "Bring the right arm onto the
+  arm rig": is the flight to the store and back clear to steer, round the Foot cradle's raised beams?
+  Text: "The crane hits the crane. Send it back." → "The crane hits the crane column. Send it back."
 - [ ] The west aisle between the kit table and the cradle, by the west horn at the roll head end: wide enough to walk without catching?
 - [ ] The roll ring's new stand, with the foot upright: a reviewer saw fewer of the foot's marks from it (2 of 6, against 4 from the old stand) but more of the beam. Is the foot still easy to follow while you turn the ring?
 - [ ] From 2026-12-24 the handles on the beams (toe carriage wheel, toe clamp, rear clamps) count in the beams' sweep: stand west of the roll head where the toe clamp's handle comes up and the beams hold with "Step away from the clamp beams."

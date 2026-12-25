@@ -2292,6 +2292,11 @@ def delivery_inputs(layout, data):
             approach=[at(data["cassette"]["parked_shoulder"],up(3.25)),up(3.25),[0,0,0]],
             rotations=dict(source=[0,0,0],lift=[[0,0,0]],carry=[0,0,0])))
     layout["crane"]["tasks"]["right_arm_store"]=right
+    # The deck hangs on the hall's side of the arm, as the left arm's does: on
+    # the other side it hung outside the east wall at the store, so the ride was
+    # refused at the wall and nothing else fetches the arm (F10, 2026-12-26).
+    layout["crane"]["ride"]["routes"]["right_arm_store"].update(side=[-1,0,0],offset=3.15,
+        lamp_offsets=[[-1.02,-.15,2.5],[-1.02,-.15,4.12]])
     from author_pauldrons import routes
     layout["workshop"]=data
     routes(layout)
