@@ -122,6 +122,22 @@ that meets the rack hits the "waiting rack". Not yet reachable: "Put the … on 
 
 Question: aisle 2's front still says "Foot" although the core's door parts stand there too. Is "FA · PC" under it enough?
 
+## The power core's shelves — 2026-12-25
+
+Aisle 2 is open to the back, all 770 pieces of the power core are in stock, and a waiting rack for finished pieces stands between the
+benches and the hip rig. Nothing of the core can be built yet, and no control puts a piece on the rack yet.
+
+All four: **Load** "Left-foot frame" (`./play.command -- --stage=foot`). They show as soon as the stage loads; there is no manual step to reach.
+
+- [ ] **Go to** aisle 2's right side, PC-503. **Judge:** are the small drawers easy to read and hit?
+- [ ] **Go to** the back of aisle 3, PC-203, and carry it out. **Judge:** does it pass cleanly?
+- [ ] **Go to** the rack between the benches and the hip rig. **Judge:** is it in the way?
+- [ ] **Go to** the back of aisle 2. **Judge:** do the leaning plates show enough to know them? Nine foot parts (FA-514-A to FA-522-A) now
+  stand here, behind the sign "Power core". Is that confusing?
+
+New text: signs "Power core" and "Core shell"; aisle 2's front "FA · PC" (was "FA"); "waiting rack" in collision messages; "Put the …
+on a workbench." (can't be reached yet). Six core screws are PC-F8016, F12025, H8020, H16030, D12025 and H16.
+
 ## Hardware bank and aisle 3 — 2026-12-25
 
 Swarm packet W2. The fasteners used by more than one section now share one bank of drawers in three sizes at the mouth of aisles 2 and 3, where

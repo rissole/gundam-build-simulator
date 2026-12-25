@@ -24,7 +24,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
 | [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | on main (batch 6). Left: 0.25 m in `shoulder-and-upper-arm.md` 338, 694-695 and `workshop-reorganise-plan.md` 95 | `33871ddd` | |
 | [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 3 reviewed: machines and storage accept with fixes, slice 1 (the core's place) back for a small redo, now W3. Hall growth can come in stages; the rest of the fixes wait for the chest's and backpack's final lists | `ea2fc650` | |
-| W3 the core's place in the game | Workshop | plan corrected on measured part sizes (`53abe3dc`); shelves, stock and waiting rack being built. Crane ride, yoke and clamps are a later packet | `swarm/W3` | |
+| W3 the core's place in the game | Workshop | on main: 23 columns, screw drawers, all 770 pieces in stock, waiting rack (23 places, `waiting_rack.gd`). Switch for builds: `CORE_STOCK` in `core_storage.py`. Reviewed "merge"; stage check green (run 51724408017). Next packet: clamps, yoke, bridge, crane trip, order gates, putting a piece on the rack | `7e74b2c4` | |
 | TR1 a parts trolley | Workshop | design done and reviewed (331 long trips to 42, 14.1 km to 2.2 km, by script); being built | `swarm/TR1` | |
 | [W2](W2.md) aisle 3 deep, with a shared hardware bank | Workshop | slice 1 on main, stage check green (run 51703476785). `robot_workshop_test`, `pitch_build_test` and `pockets_workshop_test` were edited but not run | `6596f883` | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
@@ -35,7 +35,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | C-I1 the core's parts in the game | Integration | on main: 770 pieces with models, seats and order; not loaded in play yet. Stage check green (run 51713763820).  PC-228's countersinks, PC-252's flats, lighter PC-235 and PC-218 repaired (`swarm/M4`, `34f7eeba`) | `e2036fa9` | |
 | C-I2 the coils and leads, wound by hand | Integration | running | `swarm/C2` | |
 | M3 the chest's models | Modelling writes briefs, Astra models | runs 1 and 2 settled: 30 parts pass the stricter check, nine of them right and left. Run 3 (wheels) running. Runs 4 and 5 wait until CH3 clears CH-162 with 157/158 and CH-170 with its screws; then merge `swarm/CH1`, draw the starting sheets, launch. Before run 6: exact shoulder balls. Before 9 and 10: finishes for clear and blue glass, leather, motor green (Look). Belly and intake last | `swarm/M3`, never push, squash | |
-| BP5 the boosters' remaining fit faults | Build Sequence | stricter checks fail about 80 lines in 13 of 17 sub-assemblies (33 in the shells); core covers gone, plug pattern final. A Look lead is finishing the area round the visible core door | `swarm/BP1`, `4f4b7ba9`, not pushed | |
+| BP5 the boosters' remaining fit faults | Build Sequence | stricter checks fail about 80 lines in 13 of 17 sub-assemblies (33 in the shells); core covers gone, plug pattern final. **User, 2026-12-25: "Core frame A"**: metal frame, ivory side plates, sill and brow (`core-surround.md`); lower frame corners are separate covers fitted after the waist bolts. Backpack side in BP5, chest side after CH3 | `swarm/BP1`, `4f4b7ba9`, not pushed | |
 | CH3 one number, one shape | Build Sequence | after CH2's fixes: 83 chest numbers cover a mirrored pair (13 in runs 1 to 5), and CH-170, 195, 660, 867, 883, 977-F have two shapes. List: `swarm/M3`, `M3-handoff.md` | | CH2 |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
@@ -143,4 +143,5 @@ recommendation, option A); self-fitted head needs far more arm travel than desig
 ## Home paths in public files
 Clean every new `.blend` with `models/tools/blend_clean.py` before its first commit, and scan pictures too: renders carry the source
 path in hidden details. Never push `swarm/M2`; its history holds uncleaned files. The older `.blend` files were cleaned on main on
-2026-12-25 (user: "clean the path but leave history"). 101 older pictures and text files still hold it; asked, not answered.
+2026-12-25 (user: "clean the path but leave history"). 101 older pictures and text files
+were cleaned the same day (user: "clean the current files i'm not too concerned"); history left alone.
