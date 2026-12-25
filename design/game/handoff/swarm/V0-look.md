@@ -1,5 +1,7 @@
 # V0: the workshop looks like the approved pictures
 
+**User, 2026-12-25, on seeing the paintings: "lettering yes, but i like the overall blue vibe of the workshop rather than that white".** The lettering is approved. Walls, roof and overall tone stay blue; this overrides every pale wall, pale floor and brightness number below. Better light, readable parts and finer detail are still wanted. Open: the shade of blue (two repaints coming) and the crane control (A gate, B cabinet with a model crane, C grab bar; not answered).
+
 **First priority, before any new part, shelf or rig joins the game.** The user, 2026-12-25, playing: "we need the workshop designer to come up
 with better set of assets to work with. the font, floating signs, small item drawers, still look ugly. there are still a random set of PV parts
 along a wall. crane console is still a joke. the workshop and gantry doesnt look much like the approved look, lighting and fidelity wise. spin up
