@@ -4471,6 +4471,25 @@ The hip slice is built; see [crane hook ride: hip slice](#crane-hook-ride-hip-sl
 - [ ] In game: hang beside the open backpack from an outer rear rope, near hinge
   height, and fit each hinge pin, then its keeper.
 
+## Refusals that never named the crane — 2026-12-26 (F10)
+
+When the crane is what a moving rig meets, the refusal now names it and the crane
+console glows, as the foot rig's does. Met by anything else, the text is as before.
+
+| Old | New, when the crane is in the way |
+| --- | --- |
+| Clear the core rigging path. | The crane blocks the core rigging path. Move the crane clear. |
+| Clear the guided core path. | The crane blocks the guided core path. Move the crane clear. |
+| Clear the folding core rig. | The crane blocks the folding core rig. Move the crane clear. |
+| Clear the moving backpack. | The crane blocks the moving backpack. Move the crane clear. |
+| Clear the backpack strut. | The crane blocks the backpack strut. Move the crane clear. |
+| Clear the backpack rigging. | The crane blocks the backpack rigging. Move the crane clear. |
+| Clear the protected backpack services. | The crane blocks the protected backpack services. Move the crane clear. |
+| Clear the shoulder rig during load transfer. | The crane blocks the shoulder rig during load transfer. Move the crane clear. |
+| Clear the arm rig clamp sweep. | The crane blocks the arm rig clamp sweep. Move the crane clear. |
+| Clear the moving rig or hook. | The crane blocks the moving rig or hook. Move the crane clear. |
+| Clear the raised hip assembly route. | The crane blocks the raised hip assembly route. Move the crane clear. |
+
 ## Pockets not saved — 2026-10-31
 
 - [x] **Finding:** "Saving doesn't remember your pockets." Pockets had been

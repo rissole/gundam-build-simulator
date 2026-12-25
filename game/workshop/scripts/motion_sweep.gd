@@ -359,5 +359,9 @@ static func local_bounds(shape: Shape3D) -> Variant:
 static func _report(error: String, collider: Object, index: int, label: String) -> Dictionary:
 	var name = str(collider.name) if collider is Node else ""
 	if OS.has_environment(DIAGNOSTIC_ENV):print("SWEEP_CONTACT ",label," sample=",index," collider=",collider.get_path() if collider is Node and collider.is_inside_tree() else name)
+	# The crane is told to go: its console glows with that (service_crane.gd refusal_controls()).
+	var names := preload("res://scripts/player_names.gd")
+	if error.begins_with("Clear ") and not error.begins_with("Clear the crane ") and names.obstacle(null,collider) == names.EQUIPMENT.service_crane:
+		error = "The crane blocks "+error.trim_prefix("Clear ").replace(" ({collider})","")+" Move the crane clear."
 	# Node names are internal ids: players see the outlined obstacle instead.
 	return {"error":error.replace(" ({collider})","").replace("{collider}","the obstruction"),"index":index,"collider":collider}

@@ -163,6 +163,12 @@ func roll_only() -> void:
 	stands.drag("both:bench_1_span",Vector2(120,120))
 	expect(stands.spans.bench_1_span.turn==0.0 and stands.spans.bench_1_span.tilt>.1 and absf((body.global_transform.basis*Vector3.DOWN).normalized().x)>.999,"a drag on the work itself only rolls it")
 	expect(stands.turn_control("bench_1_span").action=="tilt:prep" and stands.turn_axis("bench_1_span").distance_to(Vector3.RIGHT)<.001 and game.targeting.turn_request("cyl_1")=="Tilt the stand","the cue shows the TILT wheel and its axis")
+	stands.tilt_asked="prep3"
+	game.targeting.turn_request("cyl_1")
+	var asked: Array=stands.refusal_controls("Tilt the stand").map(func(entry):return entry.action)
+	expect(asked==["tilt:prep"],"that refusal lights this bench's wheel, not the one asked for before: "+str(asked))
+	stands.tilt_asked="prep3"
+	expect(stands.refusal_controls("Tilt the stand").is_empty(),"a stand its work has left lights nothing")
 	expect(SolidHandling.fits_station(body,span,game.station_hold("cyl_1"),false),"it fits within the bench's length")
 	var length: float=span.get_meta("work_length")
 	span.set_meta("work_length",1.0)

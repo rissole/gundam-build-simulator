@@ -685,7 +685,9 @@ func rolls_only(build: String) -> bool:
 	return str(game.model.assemblies[build].location).begins_with("station:") and game.has_method("station_turns") and not game.station_turns(build)
 
 func turn_request(owner: String) -> String:
-	return "Tilt the stand" if rolls_only(game.model.top_level(owner)) else "Turn the stand"
+	if not rolls_only(game.model.top_level(owner)):return "Turn the stand"
+	game.equipment.get_equipment("work_stands").tilt_asked = work_station(owner)
+	return "Tilt the stand"
 
 ## A connection out of sight only because it faces away from the player on its
 ## stand's own work: turning the stand would bring it round. The manual's turn
