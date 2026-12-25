@@ -14,17 +14,17 @@ const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 ## The hall's own colours, all of them here. `steel` is the roof's; `ink` the wall
 ## lettering. Equipment keeps the kit's palette (platform_kit.gd ROLES).
 const SHADES = {
-	"navy": {"wall":"335276","plinth":"5c6570","floor":"828d9a","joint":"59626c","roof":"34506e","steel":SLATE,"door":"50647a","ink":"c4cfd8"},
-	"navy_painted": {"wall":"335276","plinth":"5c6570","floor":"505c6c","joint":"353d47","roof":"34506e","steel":SLATE,"door":"50647a","ink":"c4cfd8"},
+	"navy": {"wall":"2b4c71","plinth":"5c6570","floor":"828d9a","joint":"59626c","roof":"34506e","steel":SLATE,"door":"50647a","ink":"c4cfd8"},
+	"navy_painted": {"wall":"2b4c71","plinth":"5c6570","floor":"505c6c","joint":"353d47","roof":"34506e","steel":SLATE,"door":"50647a","ink":"c4cfd8"},
 	"blue": {"wall":"6996c1","plinth":"5c6570","floor":"505c6c","joint":"353d47","roof":"45607c","steel":SLATE,"door":"8aa8c2","ink":"eef3f7"},
 }
 ## The user is choosing: try another with -- --hall=blue. `navy_painted` has the
 ## painting's own floor, the same shade as the slate.
 const SHADE = "navy"
-const KEY = 0.58
+const KEY = 1.1
 ## Compatibility adds a shadowed light to the finished picture, past the screen's
 ## colour curve, where the same energy burns the floor out.
-const KEY_COMPATIBILITY = 0.07
+const KEY_COMPATIBILITY = 0.25
 ## Structure above this casts no shadow: from up there it only lays wide washes over
 ## the floor. Everything a player walks past keeps its own, tight at its feet.
 const SHADOW_CEILING = 6.0
@@ -43,6 +43,14 @@ var mats: Dictionary = {}
 
 func _init(workshop: Node) -> void:
 	game = workshop
+
+## Temporary, while tuning: -- --light=key:1.1,pitch:50
+static func _try(name: String, value: float) -> float:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--light="):
+			for part in arg.trim_prefix("--light=").split(",",false):
+				if part.get_slice(":",0) == name:return part.get_slice(":",1).to_float()
+	return value
 
 static func shade() -> Dictionary:
 	for arg in OS.get_cmdline_user_args():
@@ -85,36 +93,38 @@ func _environment(env: Environment, key: DirectionalLight3D) -> void:
 	env.tonemap_exposure = 1.0
 	# Contact shading under and between things, where the key's shadow is not.
 	env.ssao_enabled = true
-	env.ssao_radius = .6
-	env.ssao_intensity = 1.5 if browser else 4.0 # Stronger, the browser's breaks into dots at edges.
-	env.ssao_power = 1.5
-	env.ssao_light_affect = .6
-	# From high overhead, a little south-east: shadows stay under what casts them,
-	# and the gantry's and rigs' hall side is the lit one.
-	key.rotation_degrees = Vector3(-70,143,0)
-	key.light_energy = KEY_COMPATIBILITY if browser else KEY
+	env.ssao_radius = _try("ao_radius",.8)
+	env.ssao_intensity = 1.5 if browser else _try("ao",5.0) # Stronger, the browser's breaks into dots at edges.
+	env.ssao_power = _try("ao_power",1.8)
+	env.ssao_light_affect = _try("ao_key",.7)
+	# Down from the south-east windows: the top, hall side, east side and far sides
+	# of a thing each get their own share, so its form reads.
+	key.rotation_degrees = Vector3(-_try("pitch",50.0),147,0)
+	key.light_energy = KEY_COMPATIBILITY if browser else _try("key",KEY)
 	key.light_color = Color("fff6ea")
-	key.shadow_opacity = 1.0
-	key.shadow_blur = 1.2
+	key.shadow_opacity = _try("shadow",.7)
+	key.shadow_blur = _try("blur",2.0)
 
-## What the hall gives back to its surfaces, painted once: bright lamp rows
-## overhead, daylight with darker frames round the horizon, the floor below. It
-## stays pale whatever the walls are, so dark metal has something to show against.
-## Only its average reaches matt paint; metal shows the bands.
+## What the hall gives back to its surfaces, painted once: a dark roof with lamp
+## rows, the high windows east and west, blue walls, the floor. Mostly dark, for
+## every surface mirrors a little of it: a pale one lies on dark paint as mist.
+## Metal shows the windows and lamps, and so does the floor's sheen.
 func _hall_sky() -> Sky:
 	const SIZE = Vector2i(256,128)
 	var image = Image.create_empty(SIZE.x,SIZE.y,false,Image.FORMAT_RGB8)
 	for y in SIZE.y:
 		var up: float = 90.0-(y+.5)*180.0/SIZE.y
 		for x in SIZE.x:
+			# South 0, east .25, north .5, west .75.
 			var around: float = (x+.5)/SIZE.x
 			var color: Color
-			if up > 28.0:
-				var lamp: bool = fposmod(around*8.0,1.0) < .55 and fposmod(up,20.0) < 9.0
-				color = Color("ffffff") if lamp else Color("b4b6b8")
-			elif up > -6.0:
-				color = Color("8f9aa5") if fposmod(around*12.0,1.0) < .10 else Color("f6faff")
-			else:color = Color("aeb3b8")
+			if up > 46.0:
+				var lamp: bool = fposmod(around*8.0,1.0) < .5 and fposmod(up,16.0) < 6.0
+				color = Color("ffffff") if lamp else Color("5f7389")
+			elif up > 14.0 and absf(fposmod(around,.5)-.25) < .17:
+				color = Color("4a5866") if fposmod(around*36.0,1.0) < .12 else Color("f0f6ff")
+			elif up > -4.0:color = Color("5a7492")
+			else:color = Color("66707d")
 			image.set_pixel(x,y,color)
 	image.generate_mipmaps()
 	var panorama = PanoramaSkyMaterial.new();panorama.panorama = ImageTexture.create_from_image(image)
@@ -127,8 +137,8 @@ func _materials() -> void:
 	var paint: Dictionary = shade()
 	# Slabs differ a touch, as poured.
 	for i in 4:
-		mats["slab%d" % i] = Surfaces.concrete(_mat(paint.floor,.45))
-		mats["slab%d" % i].albedo_color = Color(paint.floor)*[1.0,.985,1.015,.993][i]
+		mats["slab%d" % i] = Surfaces.concrete(_mat(paint.floor,_try("floor_rough",.32)))
+		mats["slab%d" % i].albedo_color = Color(paint.floor)*[1.0,.96,1.035,.98][i]
 	mats.joint = _mat(paint.joint,.95)
 	mats.epoxy = Surfaces.concrete(_mat(paint.floor,.45),5.0)
 	mats.line = _mat("f8a407",.7)

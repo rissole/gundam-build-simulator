@@ -50,8 +50,6 @@ static func concrete(mat: StandardMaterial3D, tile_metres: float = 4.0) -> Stand
 	_mapping(mat,tile_metres,true)
 	# Power-floated and sealed: smooth, one even sheen (the material's own).
 	mat.albedo_texture = textures.albedo
-	# A faint sheen: at full strength the far floor fades into the walls.
-	mat.metallic_specular = .35
 	return mat
 
 static func coating(mat: StandardMaterial3D, tile_metres: float = 1.5) -> StandardMaterial3D:

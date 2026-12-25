@@ -64,6 +64,8 @@ def shoot(args):
         command += ["--", f"--stage={stage}", f"--places={ids}", f"--out={out}"]
         if args.check:
             command.append("--check")
+        if args.light:
+            command.append(f"--light={args.light}")
         if args.hall:
             command.append(f"--hall={args.hall}")
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -149,6 +151,7 @@ one.add_argument("--out", required=True)
 one.add_argument("--shard")
 one.add_argument("--only", nargs="*")
 one.add_argument("--hall", help="the hall's colours, a name in hangar_dressing.gd SHADES")
+one.add_argument("--light")
 one.add_argument("--renderer", choices=sorted(RENDERERS), default="desktop")
 one.add_argument("--check", action="store_true")
 two = commands.add_parser("sheets")
