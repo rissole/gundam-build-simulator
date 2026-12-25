@@ -957,10 +957,10 @@ HIP_KIT_SLOTS = [
     ('L', ['PV-203', 'PV-201']),
     # The hip's small parts, heavy ones low (two drawers a row, from the floor up).
     ('c', [None, None, 'PV-202', 'PV-204', 'PV-209', 'PV-206', 'PV-402', 'PV-208', 'PV-P40120', 'PV-H12060', 'PV-H24140', None]),
-    ('L', ['PV-540', 'PV-541']),
+    # The waist's 2.2 m plates, in bays wide enough for them.
+    ('X', ['PV-540', 'PV-541']),
+    ('X', ['PV-550', 'PV-551']),
     ('L', ['PV-542-L', 'PV-542-R']),
-    ('L', ['PV-550', 'PV-551']),
-    ('L', ['PV-552-L', 'PV-552-R']),
     ('T', ['PV-505']),
     ('L', ['PV-521-L', 'PV-510-L']),
     ('L', ['PV-521-R', 'PV-510-R']),
@@ -969,6 +969,8 @@ HIP_KIT_SLOTS = [
 CARRY_MODULE = {"pocket": ("d", 3), "hand": ("s", 3), "two_hand": ("L", 2)}
 # Hip hardware the leg's author stocks; its drawers are with the rest.
 LEG_STOCK = ("PV-H12060", "PV-H24140")
+# The moving bands lie over the ring halves, in the hall's own bays (author_workshop_blockout.py HALL_STOCK).
+HALL_PLACED = ("PV-552-L", "PV-552-R")
 # Whole builds that stand on a deck kept for them instead of a bin: the barrels.
 RESTS = ("PV-201",)
 # How the parts in the tall bays stand: millimetres across, up and in, as their
@@ -983,7 +985,7 @@ def kit_modules(parts, families):
     kept = {*families, *LEG_STOCK, *RESTS}
     modules = [[t, [f if f in kept else None for f in fams]] for t, fams in HIP_KIT_SLOTS]
     for f in families:
-        if f in placed:
+        if f in placed or f in HALL_PLACED:
             continue
         t, n = CARRY_MODULE[parts[key_of(f)]["carry_class"]]
         last = next((m for m in reversed(modules) if m[0] == t), None)

@@ -218,7 +218,7 @@ func deep_aisles() -> void:
 		var drawn: int = boxes.filter(func(t):return box.has_point(t.origin)).size()
 		expect(drawn==parts[column.type],"An empty %s bay at (%.2f, %.2f) shows its sides and decks or drawers: %d"%[column.type,column.x0,column.z0,drawn])
 	var long: Array = hall.columns.filter(func(c):return c.type=="X")
-	expect(long.size()==2 and long.all(func(c):return is_equal_approx(c.z1-c.z0,2.4)),"Two bays take parts up to 2.4 m")
+	expect(long.size()==4 and long.all(func(c):return is_equal_approx(c.z1-c.z0,2.4)),"Four bays take parts up to 2.4 m")
 
 ## Every hand part stocked in the hall goes under the aisle signs and into the
 ## deep aisles in the hands, from level to 20 degrees up; the longest, however

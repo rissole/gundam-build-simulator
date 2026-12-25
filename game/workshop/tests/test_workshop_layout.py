@@ -114,7 +114,7 @@ class FootKitSlots(unittest.TestCase):
 
 class HipKitSlots(unittest.TestCase):
     def setUp(self):
-        carry = {"d": "pocket", "c": "hand", "s": "hand", "t": "two_hand", "L": "two_hand", "T": "two_hand", "P": "two_hand"}
+        carry = {"d": "pocket", "c": "hand", "s": "hand", "t": "two_hand", "L": "two_hand", "X": "two_hand", "T": "two_hand", "P": "two_hand"}
         self.parts = {hip.key_of(f): dict(carry_class=carry[t]) for t, fams in hip.HIP_KIT_SLOTS for f in fams if f}
         self.families = [f for _, fams in hip.HIP_KIT_SLOTS for f in fams if f and f not in (*hip.LEG_STOCK, *hip.RESTS)]
 

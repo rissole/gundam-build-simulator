@@ -653,6 +653,21 @@
    ]
   },
   {
+   "id": "shelf-hip-cylinders",
+   "title": "The hip cylinders' kit at aisle 3's mouth",
+   "stage": "foot",
+   "feet": [
+    2.75,
+    0,
+    -1.7
+   ],
+   "look": [
+    0.35,
+    0.95,
+    -2.25
+   ]
+  },
+  {
    "id": "deep-foot-1",
    "title": "Leg drives, behind aisle 1",
    "stage": "foot",

@@ -144,7 +144,7 @@ HALL_STOCK = {
           ("d",["FA-527-A","FA-528","FA-529-B"],"Pitch actuator"),("d",["FA-529-A","FA-530",None],None),("s",["FA-525-A","FA-525-B","FA-526-A"],None),
           ("s",["FA-510-A","FA-511-A","FA-512-A"],"Pitch actuator"),("s",["FA-514-A","FA-516-A","FA-517-A"],None),("s",["FA-518-A","FA-519-A","FA-521-A"],None),
           ("d",["FA-515-A","FA-520-A","FA-522-A"],None),("d",["FA-523-A","FA-524-B","FA-524-A"],None)],
- "hip": [("L",["PV-120",None],None),("L",["PV-130",None],None),("s",["PV-P60220"],None)],
+ "hip": [("L",["PV-120","PV-552-L"],None),("L",["PV-130","PV-552-R"],None),("s",["PV-P60220"],None)],
  "limbs_torso": [("c",["LG-H24100","H-36090",None,"LG-521","LG-155","LG-256","LG-500","LG-505"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140","LG-460-B"],None),("s",["LG-513","LG-125","LG-330"],None),("s",["LG-240-L","LG-242-L"],None),
                  ("d",["CH-100","CH-H36160","CH-W36"],"Chest"),("d",["BP-100","BP-K40","BP-K60"],"Backpack"),("d",["BP-P40","BP-P60"],None)],
  "head": [("P",["HD-110"],"Head shells"),("P",["HD-100"],None),("L",["HD-120",None],"Sensors"),
@@ -420,7 +420,8 @@ def parts_hall():
     rotations = hip["kit_rotations"]
     for t, fams in hip["hall_modules"]:
         for f in fams:
-            if f and f not in hip["rests"] and (t == "L" or f in rotations):out["rotations"].setdefault(f, rotations.get(f, [0, 0, 0]))
+            if f and f not in hip["rests"] and (t in ("L","X") or f in rotations):out["rotations"].setdefault(f, rotations.get(f, [0, 0, 0]))
+    for f, turned in rotations.items():out["rotations"].setdefault(f, turned)   # and those in HALL_STOCK's bays
     out["rotations"].update(armour["kit_rotations"])
     out["end_bays"] = end_bays(armour, out["units"])
     out["rotations"].update(wiring["kit_rotations"])
