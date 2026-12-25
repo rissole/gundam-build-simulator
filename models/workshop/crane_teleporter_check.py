@@ -26,7 +26,7 @@ STEM = .045                             # what of it lies deeper is no thicker t
 DUCT = (.130, .035, -.800, -2.640, .268)   # half its width, its height past the third number, and its cut end: z = -2.640 + .268 x
 MOST, MOST_DUCT = 16000, 1500
 BODY = {"gunmetal", "steel", "copper", "graphite", "rubber", "deck"}
-NODES = {"CraneTeleporter": BODY, "Button": {"glow"}, "Lamp_Floor": {"glow"}, "Lamp_Posts": {"glow"}, "Lamp_Rim": {"glow"},
+NODES = {"CraneTeleporter": BODY, "Button": {"glow"}, "Lamp_Floor": {"glow"}, "Lamp_Posts": {"glass", "glow"}, "Lamp_Rim": {"glass"},
          "Duct": {"gunmetal", "steel", "rubber"}, "Hand": None}
 KIND = {5120: "b", 5121: "B", 5122: "h", 5123: "H", 5125: "I", 5126: "f"}
 

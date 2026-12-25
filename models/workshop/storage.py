@@ -86,8 +86,19 @@ def front(name):
     holder(p, cw, ch, cy, border, name not in ("front_m", "front_h", "front_b3"))
     low, high = -h/2+rim, cy-ch/2-.004
     r = min(.0105, (high-low)*.28, width*.12)
-    handle(p, width, -.077 if wide else (low+high)/2, r, min(.052, .034+1.75*r),
-           .014 if wide else .020)
+    y, seat = (-.077, .014) if wide else ((low+high)/2, .020)
+    if name in ("front_d", "front_b1"):
+        # Flare the mounting feet to a half-width pull. Only the middle
+        # grip can project beyond the 27.5 mm clearance at the ends.
+        width += .010
+        for s in (-1, 1):
+            inner = width/2-.026
+            p.loft([[(s*x, y+v, z) for x, v in
+                     ((inner, -h), (outer, -h), (outer, h), (inner, h))]
+                    for z, outer, h in ((seat-.001, w/4, .014), (.026, w/4-.006, .011))],
+                   "graphite")
+        seat = .026
+    handle(p, width, y, r, min(.052, .034+1.75*r), seat)
     return p
 
 
@@ -196,27 +207,46 @@ def bay_shell():
 
 def end_panel_60():
     p, a = Part(), .585/2
-    b, y = (TOP-.035)/2, (TOP+.035)/2
-    # The raised inner bead protects the fasteners on the outer flange.
-    profile = [(.018, .010), (.014, 0), (.004, 0), (0, .004), (0, .013),
-               (.004, .016), (.027, .016), (.032, .021), (.039, .021), (.046, .015)]
-    p.loft([outline(a-d, b-d, z, cy=y) for d, z in profile], "slate")
+    # A deeper kick panel below the flat letter field. Both pressings
+    # return to the same screw flange and meet across the waist.
+    for lo, hi, depth in ((.035, .730, .008), (.730, TOP, .015)):
+        b, y = (hi-lo)/2, (hi+lo)/2
+        profile = [(.004, 0), (0, .004), (0, .016), (.032, .016),
+                   (.038, .021), (.054, depth)]
+        p.loft([outline(a-d, b-d, z, cy=y) for d, z in profile], "slate")
+    # Leave the full 435 by 1100 mm letter seat clear inside the frame.
+    p.loft([outline(x, h, z, cy=1.350) for x, h, z in
+            ((.233, .564, .014), (.231, .562, .020),
+             (.222, .553, .020), (.221, .552, .014))], "steel", closed=True)
+    p.loft([outline(.199, .031, .007, cy=.200),
+            outline(.180, .016, .017, cy=.200)], "slate")
     for s in (-1, 1):
-        for level in (.135, y, TOP-.100):
+        for level in (.135, TOP-.100):
             p.bolt((s*(a-.015), level, .016), (0, 0, 1), .0085, .005)
     return p
 
 
 def bank_body():
     p = Part()
-    plinth(p, .600, -.150, .108, .138, .300, 0)
+    p.prism("deep_slate", [(-.150, 0), (.188, 0), (.200, .012),
+                           (.200, .108), (-.150, .108)], "x", -.600, .600)
+    p.span("slate", (-.600, .108, -.150), (.600, .138, .300))
     for s in (-1, 1):
-        side = [(.580, -.150), (.596, -.150), (.600, -.146), (.600, .295),
-                (.595, .300), (.583, .300), (.580, .297), (.580, .273),
-                (.586, .267), (.586, -.135)]
-        p.prism("slate", [(s*x, z) for x, z in side], "y", .138, 1.828)
+        with p.frame(move(0, 0, .075) @ rot((0, 1, 0), s*90)):
+            for lo, hi in ((.138, .730), (.730, 1.828)):
+                b, y = (hi-lo)/2, (hi+lo)/2
+                p.loft([outline(.225-d, b-d, x, cy=y) for d, x in
+                        ((0, .580), (0, .600), (.038, .600), (.054, .592))], "slate")
     p.span("deep_slate", (-.587, .138, .236), (.587, 1.828, .243))
-    cap(p, .600, -.150, 1.828)
+    # Roll the fascia into a continuous rim above the recessed tray.
+    def cap_ring(y, half, back, front):
+        return [(-half, y, back), (half, y, back), (half, y, front), (-half, y, front)]
+
+    p.loft([cap_ring(y, .600, -.150, front) for y, front in
+            ((1.828, .290), (1.834, .300), (1.842, .298), (2.055, .298),
+             (2.062, .300), (TOP-.006, .300), (TOP, .294))] +
+           [cap_ring(TOP, .584, -.134, .282),
+            cap_ring(TOP-.015, .582, -.132, .280)], "slate")
     return p
 
 
@@ -268,9 +298,12 @@ def clip(name):
                 (-a, -b, z), (-a, b+.002-d, z)]
 
     p.loft([pocket(0, 0), pocket(0, .0045), pocket(.0015, .006)], "steel")
-    p.prism("steel", [(-.019, up), (.0001, up), (.0001, b+.0005),
+    # The long card needs a broad spring clip bearing against the apron
+    # below the deck's bevel, with the return resting over the top fold.
+    seat, face, half = (up-.0004, 0, .042) if name == "clip_200" else (up, .0001, .016)
+    p.prism("steel", [(-.019, seat), (face, seat), (face, b+.0005),
                       (.003, b+.0005), (.003, up+.001), (.0005, up+.0035),
-                      (-.017, up+.0035), (-.019, up+.002)], "x", -.016, .016)
+                      (-.017, up+.0035), (-.019, up+.002)], "x", -half, half)
     return p
 
 

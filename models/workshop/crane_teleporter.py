@@ -13,13 +13,33 @@ Part, obj, V, rot = kit.Part, kit.obj, kit.V, kit.rot
 kit.OUT = HERE/"output"
 kit.PALETTE.update(gunmetal=("31363e", .3, .45, 0), copper=("aa6840", 1, .38, 0),
                    steel=("b3b9bf", .85, .32, 0), deck=("465359", .55, .52, 0),
-                   glow=("f59a0a", 0, .4, 1.5))
+                   glow=("f08a10", 0, .26, 1.0),
+                   glass=("c96f0c", 0, .21, .75))
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 O = (0, 0, 0)
 POSTS = (-72, -24, 24, 72)
 BUTTON = (0, 1.176, -.462)
 TILT = rot(X, 50)
+
+
+def lamp_materials():
+    # Keep the amber in the emitted light. A dark reflective base leaves
+    # headroom for the workshop lighting and the glass highlights.
+    for paint in ("glow", "glass"):
+        mat = kit.MATS[paint]
+        shader = mat.node_tree.nodes["Principled BSDF"]
+        alpha = .64 if paint == "glass" else 1
+        mat.diffuse_color = (*[c*.24 for c in mat.diffuse_color[:3]], alpha)
+        shader.inputs["Base Color"].default_value = (*mat.diffuse_color[:3], 1)
+        if paint == "glass":
+            mat.surface_render_method = "BLENDED"
+            shader.inputs["Alpha"].default_value = alpha
+
+    # A lower drive on the same paint for the tread gaps and filaments.
+    dim = kit.MATS["glow"].copy()
+    dim.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .39
+    return dim
 
 
 def polar(a, r, y):
@@ -96,33 +116,44 @@ def sector(p, paint, start, end, cuts, section):
 
 
 def winding(p, start, end, cuts):
-    # Six contiguous turns with a narrow flat crown and two sloping flanks.
-    profile = [(.495, .033), (.554, .033)]
+    # Six half-round wire crowns on a common buried backing. Share the
+    # valleys, smoothing across each crown but never between turns.
     pitch = .070/6
+    radius = pitch/2
+    root = .568-radius
+    profile = [(.495, .033), (root, .033)]
     for i in range(6):
-        y = .033 + i*pitch
-        profile.extend([(.568, y+.004), (.568, y+pitch-.004), (.554, y+pitch)])
+        mid = .033 + (i+.5)*pitch
+        for j in (-1, 0, 1, 2):
+            t = j*tau/8
+            profile.append((root+radius*cos(t), mid+radius*sin(t)))
     profile.append((.495, .103))
+    first = len(p.bm.faces)
     sector(p, "copper", start, end, cuts, profile)
+    p.bm.faces.ensure_lookup_table()
+    for k in range(cuts):
+        for i in range(6):
+            for j in (3, 4):
+                p.bm.faces[first+k*len(profile)+4*i+j].smooth = True
 
 
 def rim(p, windows):
     for i in range(7):
         a = 96 + i*24
         if i % 2:
-            winding(p, a, a+24, 4)
+            winding(p, a, a+24, 3)
         else:
             sector(p, "graphite", a, a+24, 3, [
                 (.495, .031), (.575, .031), (.575, .046), (.561, .046),
                 (.561, .090), (.575, .090), (.575, .105), (.495, .105)])
-            sector(windows, "glow", a+1.5, a+22.5, 3, [
+            sector(windows, "glass", a+1.5, a+22.5, 3, [
                 (.552, .044), (.570, .044), (.570, .092), (.552, .092)])
     # The rear gland fills the remaining eight degrees on either side of
     # zero. Omit the copper buried in that casting.
     for a, b in ((-72, -24), (24, 72)):
-        winding(p, a+16, b-16, 3)
-    winding(p, 88, 96, 2)
-    winding(p, -96, -88, 2)
+        winding(p, a+16, b-16, 2)
+    winding(p, 88, 96, 1)
+    winding(p, -96, -88, 1)
 
     for i in range(8):
         with p.frame(station(96+i*24, .576)):
@@ -163,7 +194,8 @@ def post(p, tubes, angle):
         x, y, z = polar(angle+side*degrees(.122/.542), .542, .032)
         p.anchor(x, y, z)
         p.rod("steel", (x, .053, z), (x, .060, z), .010, 8)
-    tubes.rod("glow", polar(angle, .530, .180), polar(angle, .530, 1.070), .050, 16)
+    tubes.rod("glass", polar(angle, .530, .180), polar(angle, .530, 1.070), .050, 16)
+    tubes.rod("glow", polar(angle, .530, .190), polar(angle, .530, 1.060), .012, 10)
 
 
 def saddle(p, half_length, width, depth, bolt_xs):
@@ -290,6 +322,7 @@ def duct(p):
 
 
 def teleporter():
+    dim = lamp_materials()
     p, floor, windows, tubes, glass, cover = (Part() for _ in range(6))
     pad(p, floor)
     rim(p, windows)
@@ -302,9 +335,11 @@ def teleporter():
     duct(cover)
 
     root = obj("CraneTeleporter", p)
-    obj("Lamp_Floor", floor, O, root)
+    floor_node = obj("Lamp_Floor", floor, O, root)
+    floor_node.data.materials[floor.slots.index("glow")] = dim
     obj("Lamp_Rim", windows, O, root)
-    obj("Lamp_Posts", tubes, O, root)
+    post_node = obj("Lamp_Posts", tubes, O, root)
+    post_node.data.materials[tubes.slots.index("glow")] = dim
     button = obj("Button", glass, BUTTON, root, TILT)
     obj("Hand", None, (0, .022, 0), button)
     obj("Duct", cover, O, root)
