@@ -182,7 +182,8 @@ func _materials() -> void:
 	mats.reflector = _mat("8a8578",.6,0,"ffd9a4",.5)
 	mats.led = _mat("202020",.3,0,"f1f6fa",1.2)
 	mats.hazard = _triplanar(_mat("ffffff",.6),hazard_texture(),null,1.0/.4)
-	mats.paint = _mat(HAZARD_YELLOW,.6)
+	# On the floor the bands are as dull as the lines beside them.
+	mats.floor_hazard = mats.hazard.duplicate();mats.floor_hazard.albedo_color = Color("aaaaaa")
 	mats.panel = _mat(SLATE,.5,.2)
 	mats.status = _mat("0a2010",.4,0,"3cf06e",1.0)
 	mats.amber = _mat("201404",.4,0,"ffb040",1.0)
@@ -391,13 +392,13 @@ func _floor(bays: Array) -> void:
 
 func _crane_landing() -> void:
 	var x0: float = CRANE_LANDING[0];var x1: float = CRANE_LANDING[1];var z0: float = CRANE_LANDING[2];var z1: float = CRANE_LANDING[3]
-	_paint(x0,x1,z0,z0+PAINT_BAND,mats.hazard)
-	_paint(x0,x1,z1-PAINT_LINE,z1,mats.paint)
-	for x in [x0,x1-PAINT_LINE]:_paint(x,x+PAINT_LINE,z0+PAINT_BAND,z1-PAINT_LINE,mats.paint)
+	_paint(x0,x1,z0,z0+PAINT_BAND,mats.floor_hazard)
+	_paint(x0,x1,z1-PAINT_LINE,z1,mats.line)
+	for x in [x0,x1-PAINT_LINE]:_paint(x,x+PAINT_LINE,z0+PAINT_BAND,z1-PAINT_LINE,mats.line)
 
 ## Paint on the floor, 6 mm up: over the bay pads' 3 mm.
 func _paint(x0: float, x1: float, z0: float, z1: float, mat: Material) -> void:
-	_box(Vector3((x0+x1)/2,.003,(z0+z1)/2),Vector3(x1-x0,.006,z1-z0),mat)
+	_box(Vector3((x0+x1)/2,.003,(z0+z1)/2),Vector3(x1-x0,.006,z1-z0),mat).layers = Shell.LAYER
 
 func _walls() -> void:
 	for wall in WALLS:
