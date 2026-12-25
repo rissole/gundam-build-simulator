@@ -36,20 +36,22 @@ REEL = [
     {"material": "K.Steel", "radius": .06, "z0": -.0505, "z1": .0505},
 ]
 
-# Temporary stock behind workbenches 1 and 2, until the core has its own bay: a
-# row of shelves facing east at the benches' end, clear of the stands' work
-# spheres, and a table for the finished
-# builds against the bench backs. Both touch the benches, so no new walkway gap.
+# Temporary stock by workbench 1, until the core has its own bay: a row of shelves
+# at the bench's end, facing east, and across the aisle a table for the finished
+# builds, coils at the back and leads in front. Shelves touch the bench and the
+# table touches the shelves, so there is no new island or walkway gap. Never
+# against a bench front: the player stands at z1 + 0.7 there, at TURN and TILT.
 SHELF_X = (23.0, 23.6)
+# Plain screws go by kind: their part number is looked up in the parts data.
 COLUMNS = [
     ("s", 4.8, ["PC-302", "PC-303", "PC-304"]),
     ("s", 5.55, ["PC-305", "PC-307", "PC-308"]),
     ("s", 6.3, ["PC-315", "PC-317", None]),
     ("c", 7.05, ["PC-306", "PC-310", "PC-311", "PC-312", "PC-313", "PC-314",
-                 "PC-318", "PC-319", "PC-320", "PC-322", "PC-F8X16", None]),
+                 "PC-318", "PC-319", "PC-320", "PC-322", "pc-f8x16", None]),
 ]
 COLUMN_WIDTH = .75
-TABLE = {"x0": 17.35, "x1": 23.0, "z0": 4.8, "z1": 5.45, "top": .8}
+TABLE = {"x0": 20.45, "x1": 23.0, "z0": 6.85, "z1": 7.8, "top": .8}
 # Shelf poses: flat parts lie on their faces.
 ROTATIONS = {"PC-302": [90, 0, 90], "PC-303": [90, 0, 90], "PC-304": [90, 0, 0],
              "PC-305": [90, 0, 0], "PC-307": [90, 0, 0], "PC-308": [90, 0, 0]}
@@ -61,13 +63,13 @@ UNSTOCKED = ["pc-301", "pc-309", "pc-316", "pc-321"]  # build bases and the oute
 # Build -> (label, home x, home z). Coils lie rear face up, leads and the cap
 # lie pins up, all on the table.
 HOMES = {
-    "core_coil_1": ("Coil 1", 17.7, 5.12), "core_coil_2": ("Coil 2", 19.3, 5.12),
-    "core_coil_3": ("Coil 3", 20.6, 5.12), "core_coil_4": ("Coil 4", 21.9, 5.12),
-    "core_lead_1": ("Lead 1", 18.15, 5.12), "core_lead_2": ("Lead 2", 18.3, 5.12),
-    "core_lead_3": ("Lead 3", 18.45, 5.12), "core_lead_4": ("Lead 4", 18.6, 5.12),
-    "core_cap": ("Earth cap", 22.55, 5.12),
+    "core_coil_1": ("Coil 1", 20.78, 7.47), "core_coil_2": ("Coil 2", 21.41, 7.47),
+    "core_coil_3": ("Coil 3", 22.04, 7.47), "core_coil_4": ("Coil 4", 22.67, 7.47),
+    "core_lead_1": ("Lead 1", 20.7, 6.96), "core_lead_2": ("Lead 2", 21.07, 6.96),
+    "core_lead_3": ("Lead 3", 21.44, 6.96), "core_lead_4": ("Lead 4", 21.81, 6.96),
+    "core_cap": ("Earth cap", 22.15, 6.96),
 }
-HOME_ROTATION = {"core_coil": [-90, 0, 0], "core_lead": [0, 0, -135], "core_cap": [0, 0, -135]}
+HOME_ROTATION = {"core_coil": [-90, 0, 0], "core_lead": [0, 90, -135], "core_cap": [0, 0, -135]}
 # On a stand: a coil stands on its axis, rear end up; a lead or the cap is held
 # upside down, its pins' inner ends up and its long side along the bench.
 HOLD = {"core_coil": [0, 0, 0], "core_lead": [0, 90, -45], "core_cap": [0, 90, -45]}
@@ -204,7 +206,7 @@ def document():
         made_builds.append({"id": owner, "definition": build["definition"], "label": label, "base": build["base"],
                             "home": [x, TABLE["top"] + .1, z], "home_rotation_degrees": HOME_ROTATION[build["definition"]]})
 
-    columns = [{"section": "core_kit", "face": "side", "type": kind, "families": families, "label": "",
+    columns = [{"section": "core_kit", "face": "side", "type": kind, "families": [kinds[f]["family"] if f in kinds else f for f in families], "label": "",
                 "x0": SHELF_X[0], "x1": SHELF_X[1], "z0": z0, "z1": round(z0 + COLUMN_WIDTH, 3), "facing": "east"}
                for kind, z0, families in COLUMNS]
     stocked = {family for column in columns for family in column["families"] if family}

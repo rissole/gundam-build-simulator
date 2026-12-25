@@ -103,12 +103,12 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 ## Power core coils: parts and pages (no winder yet) — 2026-12-25
 
 The four coils, four leads and earth cap build on the workbenches, from
-temporary shelves and a table behind workbenches 1 and 2. Until the winder is
+temporary shelves and a table beside workbench 1. Until the winder is
 built the outer winding cannot be fetched by hand, so a hand-built coil stops
 at "Outer layer"; loading "Core delivery" supplies the finished coils.
 
 - [ ] Load: "Power core coils" (`./play.command -- --stage=core_coils`).
-  Go to: shows as soon as the stage loads, behind workbenches 1 and 2.
+  Go to: shows as soon as the stage loads, beside workbench 1.
   Judge: are the core shelves and table easy to find and to reach?
 - [ ] Load: "Power core coils". Go to: Power core coils, STEP 9 OF 41, "Lead bar".
   Judge: does the lead held upside down on the stand read as something you drop parts into?

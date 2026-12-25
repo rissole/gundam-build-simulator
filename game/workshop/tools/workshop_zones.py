@@ -273,7 +273,7 @@ def units(layout, hip):
     # The hip cylinders' kit cart and barrel rack, beside the benches.
     for c in hip["kit_columns"]:
         unit("cylinder_kit_cart", "foot").add((c["x0"], c["x1"], c["z0"], c["z1"]), 2.0)
-    # The power core's temporary shelves and table behind workbenches 1 and 2.
+    # The power core's temporary shelves and table beside workbench 1.
     core = json.loads((ASSETS / "power-core" / "core-build.json").read_text())
     for c in core["kit_columns"] + core["tables"]:
         unit("core_stock", "foot").add((c["x0"], c["x1"], c["z0"], c["z1"]), c.get("top", 2.0))
