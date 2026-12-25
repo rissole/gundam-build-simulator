@@ -11,7 +11,7 @@ func review_labels(name: String) -> void:
 
 func drawer(kind: String) -> void:
 	var bin: Node3D = game.bins[kind]
-	var point := bin.global_transform*Vector3(0,.13,.27)
+	var point: Vector3 = game.storage.aim_point(bin)
 	var feet := point+bin.global_basis.z*1.25
 	feet.y = .025
 	await player_driver().stage_aim("drawer "+kind,point,feet)
@@ -46,11 +46,11 @@ func run(workshop: Node) -> void:
 	for kind in game.bins:
 		var bin: Node3D = game.bins[kind]
 		labels_ok = labels_ok and bin.get_node("PartID").text==game.model.definitions.parts[kind].family and bin.get_node("PartImage").texture==game.storage.picture(kind)
-		if bin.get_meta("drawer") and not heights.has(snappedf(bin.global_position.y,.01)):heights.append(snappedf(bin.global_position.y,.01))
+		if bin.get_meta("drawer") and not bin.has_meta("front") and not heights.has(snappedf(bin.global_position.y,.01)):heights.append(snappedf(bin.global_position.y,.01))
 		if bin.get_meta("drawer"):no_small_props = no_small_props and bin.get_node_or_null("ShelfPart")==null
 	expect(labels_ok,"Every drawer and shelf has matching part ID and a cached image")
 	heights.sort()
-	expect(heights==[.6,1.1,1.6],"Three drawer levels with two shared by Fasteners")
+	expect(heights==[.6,1.1,1.6],"Three drawer levels in every cabinet but the hardware bank")
 	expect(no_small_props,"Drawers contain no rendered source-part props")
 	expect(game.hud.find_children("*","SubViewport",true,false).size()==1,"Only the manual uses a live 3D viewport; hotbar images are static")
 	await drawer("w-12")

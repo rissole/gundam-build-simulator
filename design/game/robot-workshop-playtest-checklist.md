@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Hardware bank and aisle 3 — 2026-12-25](#hardware-bank-and-aisle-3--2026-12-25): 2 open (shared fasteners in one bank of three drawer sizes; no new text)
 - [Engine cradle and front stays — 2026-12-25](#engine-cradle-and-front-stays--2026-12-25): 6 open (turned over in the build; walkways carry you to the bolts; front stays from under the leg)
 - [Left calf by hand — 2026-12-25](#left-calf-by-hand--2026-12-25): 4 open (side stays, both side shells and hatches fitted by hand; new storage to judge)
 - [Turning the leg over by hand — 2026-12-25](#turning-the-leg-over-by-hand--2026-12-25): 3 open (hip clamp hand wheel, lift chain and roll ring; refusals reworded)
@@ -98,6 +99,20 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Checks](#checks): 6 open
 - [Findings](#findings): 0 open
 
+
+## Hardware bank and aisle 3 — 2026-12-25
+
+Swarm packet W2. The fasteners used by more than one section now share one bank of drawers in three sizes at the mouth of aisles 2 and 3, where
+the Fasteners cabinet stood. W-36, H-12040, H-24070 and H-36140 moved in from aisles 2 and 5. Aisle 3 runs back as far as aisles 1 and 5, with
+empty bays and no sign.
+
+- [ ] **Load** "Left-foot ankle and pitch drive" (`./play.command -- --stage=actuator`). **Go to** the bank marked FASTENERS as soon as the stage
+  loads, and take W-12 (small drawer), H-12040 (medium) and H-24070 (large), standing and then crouched. **Judge:** is the small drawer as easy to
+  hit and to read as the others?
+- [ ] **Load** "Hip frame" (`./play.command -- --stage=hip_frame`). **Go to** the bank, then on to the end wall of aisle 3, as soon as the stage
+  loads. **Judge:** does the bank look like part of the shelving, or do its 64 empty drawers look unfinished?
+
+New text: none. The bank keeps the sign "FASTENERS"; its small drawers show the part number without the name.
 
 ## Deep parts-hall aisles — 2026-12-25
 

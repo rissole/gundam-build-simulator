@@ -65,7 +65,7 @@ func update_target() -> void:
 				candidates.append({"type":"mount","owner":owner,"build":held,"mount":sid,"point":game.mount_point(sid,owner,held),"radius":0.30})
 
 	for kind in game.bins:
-		var point: Vector3 = game.bins[kind].global_transform*Vector3(0,_bin_height(game.bins[kind]),0.27)
+		var point: Vector3 = _bin_point(game.bins[kind])
 		if game.camera.global_position.distance_squared_to(point) <= game.SNAP_DISCOVERY_RANGE*game.SNAP_DISCOVERY_RANGE:
 			candidates.append({"type":"bin","kind":kind,"point":point,"radius":0.35})
 	for uid in game.loose:
@@ -196,6 +196,20 @@ static func connection_rank(aimed: bool, ready: bool, cued: bool, meant: bool) -
 	if aimed and cued:return 1
 	if meant:return 2
 	return 3 if aimed else 4
+
+## Where a bin is aimed at. A hardware bank's drawer: wherever on its own front the
+## player looks, since the next one's middle can be nearer than a board's height.
+func _bin_point(bin: Node3D) -> Vector3:
+	if not bin.has_meta("front"):return bin.global_transform*Vector3(0,_bin_height(bin),0.27)
+	var half: Vector2 = bin.get_meta("front")/2
+	var to_bin: Transform3D = bin.global_transform.affine_inverse()
+	var eye: Vector3 = to_bin*game.camera.global_position
+	var way: Vector3 = to_bin.basis*-game.camera.global_basis.z
+	var at := Vector3(0,0,.27)
+	if way.z < -.01 and eye.z > .27:
+		at = eye+way*(.27-eye.z)/way.z
+		at = Vector3(clampf(at.x,-half.x,half.x),clampf(at.y,-half.y,half.y),.27)
+	return bin.global_transform*at
 
 ## How high up a bin is aimed at: its board, or on a rack whose part stands on
 ## the floor deck, wherever along the part the player looks.

@@ -124,7 +124,7 @@ func pickup(label: String, owner: String, kinds: Array) -> bool:
 	expect(str(step.get("owner",""))==owner,label+": the tracked step is "+owner+"'s (%s p%s)"%[step.get("owner",""),step.get("page","")])
 	var first: Node3D=game.bins[kinds[0]]
 	var wanted: Array=kinds.duplicate();wanted.sort()
-	await view_from(label+": above the aisle, away from the "+kinds[0]+" bin",first.global_transform*Vector3(0,.13,.27)+first.global_basis.z*4+Vector3.UP*4)
+	await view_from(label+": above the aisle, away from the "+kinds[0]+" bin",game.storage.aim_point(first)+first.global_basis.z*4+Vector3.UP*4)
 	expect(source_kinds()==wanted,label+": with empty hands the cue's sources are the bins of "+", ".join(kinds)+" (got "+", ".join(source_kinds())+")")
 	expect(kinds.all(glows),label+": every bin of the trip glows at once")
 	expect(not cue.source.is_empty() and marker_over(Marker.bounds_of(cue.source.get("node"))),label+": the cone hovers over the nearest of them")
@@ -132,7 +132,7 @@ func pickup(label: String, owner: String, kinds: Array) -> bool:
 		var kind: String=kinds[n]
 		var pocket: bool=game.model.definitions.parts[kind].carry_class=="pocket"
 		var bin: Node3D=game.bins[kind]
-		var front: Vector3=bin.global_transform*Vector3(0,.13,.27)
+		var front: Vector3=game.storage.aim_point(bin)
 		var feet: Vector3=front+bin.global_basis.z*1.25;feet.y=.025
 		await driver.stage_aim(label+": at the "+kind+" bin",front,feet)
 		await frames(2)
@@ -167,7 +167,7 @@ func loose_source(kind: String) -> void:
 	expect(cue.source.get("loose","")==uid and marker_over(Marker.bounds_of(body)),"the dropped "+kind+" is the nearest source: the cone hovers over it")
 	if game.model.count_at(kind,"bin")==0:
 		var bin: Node3D=game.bins[kind]
-		await view_from("at the empty "+kind+" bin",bin.global_transform*Vector3(0,.13,.27)+bin.global_basis.z*1.25)
+		await view_from("at the empty "+kind+" bin",game.storage.aim_point(bin)+bin.global_basis.z*1.25)
 		expect(cue.source.get("loose","")==uid,"the empty "+kind+" bin is never cued; the loose one is")
 
 ## Returns whatever the checks took to its bin, so the next stage starts from
