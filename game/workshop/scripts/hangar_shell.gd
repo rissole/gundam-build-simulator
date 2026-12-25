@@ -177,7 +177,8 @@ func _columns() -> void:
 				_base(wall,z,depth)
 			# A laced pair is one obstacle, wall to runway column: nobody walks between.
 			_solid(wall,z-.35,z+.35,foot,24.5,0,depth)
-			if paired and wall == "W":_solid(wall,z-.35,z+.35,maxf(foot,.3),24.5,depth,depth+.57)
+			# The lacing is no wider than the runway column: the crane ride's deck passes beside both.
+			if paired and wall == "W":_solid(wall,z-.2,z+.2,maxf(foot,.3),24.5,depth,depth+.57)
 			# Splices, stiffeners, and the shelf the runway sits on.
 			for y in [8.6,16.9]:
 				if y < foot:continue
@@ -194,7 +195,7 @@ func _columns() -> void:
 							bar(key,hall._wall_at(wall,z+side,y if up else y+.9,depth),hall._wall_at(wall,z+side,y+.9 if up else y,depth+gap),Vector2(.09,.02),Vector3.BACK)
 					up = not up;y += .9
 				for level in [3.5,9.2,16.4,22.5]:
-					if level >= foot:wall_box("frame",wall,z,level,(depth+gap+.02)/2,Vector3(.5,.6,depth+gap+.02))
+					if level >= foot:wall_box("frame",wall,z,level,(depth+gap+.02)/2,Vector3(.4,.6,depth+gap+.02))
 			else:
 				wall_box("frame",wall,z,22.85,.55,Vector3(.6,.9,1.1 if wall == "W" else .7))
 				for y in [4.0,12.0,20.0]:wall_box("frame",wall,z,y,depth/2,Vector3(.66,.03,depth-.04))
