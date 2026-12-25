@@ -1,6 +1,6 @@
 # V4a handoff: the blue steel hall
 
-Branch `swarm/V4a`. **Nothing here reaches main before the user has seen it.** Push only this branch.
+Branch `swarm/V4a`. Push only this branch.
 
 **Direction (user, 2026-12-25):** "for the blue, think more like a blue steel factory/warehouse, the screenshot provided is much too flat.
 definitely not the mid blue." **Target:** `design/game/workshop-look/paintings/hall-front-steel.jpg` on `swarm/V3` (sent to the user, no answer
@@ -21,10 +21,18 @@ storage, signs, rigs or `manual_placement_guidance.gd`. At most one headless God
 5. **Roof:** steel gets less light above 15 m (`fill` in `hangar_steel.gdshader`); the deck is matt and dark.
 6. **Lamps** hang on stems, rims at 23.5 m: the crane's bridge tops out at 23.3 m. `LAMPS` holds their grid, and the floor shader reads it.
 7. **Floor** (`hangar_floor.gdshader`): the dark smudges were patches of gloss from the wear map. The polish is even now. Tune `streak`, `window`.
+   Within two metres of the player's feet the streaks spread out and fade.
+8. **Bay lines** (`hangar_line.gdshader`): on the floor's layer. On layer 1 they took the equipment's window light and outshone the amber cue.
+9. **Kerb** (`KERB`, .5 m): ribs come down to it on every wall. What hangs at eye level has a flat plate behind it (`_plate`).
+10. **Bolts**: six sides, in blocks, drawn within 16 m. The dressing was 94.3k triangles, 51.9k of them bolts; it is 61.9k and 19.5k.
 
 ## Clashes
-All steel that stands out from a wall is solid, so crane sweeps meet it. `hangar_shell_clear_test` (routine, foot stage) checks solids, drawn
-meshes, 44 crane trips, both lifts' and the leg rig's travel, and headroom; `hangar_shell_stages_test` (diagnostic) does all 25 stages.
+All steel that stands out from a wall is solid, so crane sweeps meet it. `hangar_shell_clear_test` (routine, foot stage, 3 s after boot) checks
+solids, drawn meshes, 44 crane trips with their ridden platform every .1 m (the game's own sweep and shapes), both lifts' and the leg rig's
+travel, and headroom; `hangar_shell_stages_test` (diagnostic) does all 25 stages.
+- **Found, not from this branch: a rider can't fetch the right arm.** On `right_arm_store` the deck hangs 3.95 m east of the hook, so at the
+  pickup (hook x 23.4) it is at x 27.4, outside the east wall (25.85): "The crane hits the wall. Send it back." Same with the wall steel off.
+  Its `side` in `workshop-layout.json` needs to look west. The test names it in `THROUGH_WALL`; `crane_ride_clearance_test` misses it.
 - **Engine cradle ride:** the ride's deck met the lacing of the west column at z -7. The lacing is .4 m wide now, as the runway column is.
 - **The wreck's `Panel B`** lay in the west column's foot at z 19. It lies .19 m further in, between the column's plate and the crane base.
 - **Not covered:** the foot rig's and the hip rig's travel. Carts and platforms the player pushes stop at the solids.
@@ -40,5 +48,5 @@ The gantry button's ring is lit by `workshop_access.gd`, not `primitives.gd`: bo
 beside main in run 51795211761, are not too bright.
 
 ## Next
-The user looks, then the coordinator launches the reviewer. Frame time is not measured. Pictures: `look_shots.py photograph --out DIR
+Reviewed 2026-12-26 ("merge after fixes"); the fixes are in. Frame time is not measured. Pictures: `look_shots.py photograph --out DIR
 --only PLACES` (`--alone` leaves out main, `--browser` draws the browser's renderer).
