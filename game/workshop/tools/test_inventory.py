@@ -56,9 +56,14 @@ ROUTINE = (
     'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
     'core_build_content_test',  # Playable coils, leads and earth cap: stock, pages, poses, the core_coils stage.
     'core_parts_test',
-    'coil_winder_input_test',  # The first coil's inner layer by real input: clip, hold TURN, let go, undo, save part wound, stop at twelve.
-    'coil_winder_finish_input_test',  # The rest of that coil by real input: sleeve, outer layer from stock, terminals to straps, all from the bench's front.
-    'coil_leads_input_test',  # A lead and the earth cap built and locked by drag, finished copies taken by E, a second coil at three turns a second, locks saved.
+    'coil_winder_input_test',  # The first coil's strip got on by real input: tube to stand, two pages, reel clipped on (refused while stand B holds work), what the reel holds.
+    'coil_winding_input_test',  # Its inner layer by real input: hold TURN, let go, undo, save part wound, stop at twelve.
+    'coil_outer_input_test',  # The layer sleeve by hand, then the outer layer from stock by the first hold, undone and wound.
+    'coil_winder_finish_input_test',  # Terminals to straps by real input, all from the bench's front.
+    'coil_leads_input_test',  # A lead and the earth cap built and locked by drag, locks saved.
+    'coil_second_input_test',  # With a coil finished, the last coil winds at three turns a second and its outer layer page ticks.
+    'rack_coil_input_test',  # The waiting rack by real input, coils: bare tubes lift bare, a finished coil swapped for by E, finished ones clicked back, the last coil built and swapped.
+    'rack_lead_input_test',  # The same for the leads and earth cap.
     'core_storage_test',  # The power core's shelves and waiting rack: every part taken by real input, each finished piece on and off its place (W3b).
     'hip_build_content_test',
     'hip_build_drive_test',
@@ -216,8 +221,13 @@ DIAGNOSTIC = (
 STAGED = {
     'core_build_content_test': 'core_coils',
     'coil_winder_input_test': 'core_coils',
+    'coil_winding_input_test': 'core_coils',
+    'coil_outer_input_test': 'core_coils',
+    'coil_second_input_test': 'core_coils',
     'coil_winder_finish_input_test': 'core_coils',
     'coil_leads_input_test': 'core_coils',
+    'rack_coil_input_test': 'core_coils',
+    'rack_lead_input_test': 'core_coils',
     'crane_ride_test': 'pelvis',
     'crane_ride_landing_test': 'pelvis_flight',
     'crane_ride_release_test': 'pelvis_seated',

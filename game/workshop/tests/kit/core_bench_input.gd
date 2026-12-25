@@ -5,6 +5,8 @@ extends "res://tests/kit/harness.gd"
 ## save; supplied progress is only ever setup, never what a suite checks.
 const World = preload("res://scripts/workshop_world.gd")
 const Stands = preload("res://scripts/work_stands.gd")
+const Rack = preload("res://scripts/waiting_rack.gd")
+const Layout = preload("res://scripts/hangar_layout.gd")
 const LETTERS = {"prep":"A","prep2":"B","prep3":"C","prep4":"D"}
 ## Where along the bench the player stands, from the stand's own middle.
 const ALONG = [0.0,-.45,.45]
@@ -92,7 +94,124 @@ func aim_build(build: String) -> bool:
 			if target().get("build","") == build and game.automation.access_error().is_empty():return true
 	return false
 
-## E on a bare build where it stands.
+## A standing place on the floor in front of the waiting rack, opposite `build`'s place.
+func rack_front(build: String) -> Vector3:
+	var rack: Dictionary = Layout.layout().workshop.core_rack
+	return Vector3(float(rack.position[0])+float(rack.size[0])/2+1.0,.025,float(Rack.places()[build].position[2]))
+
+## E on `build` where it stands on the rack, from the floor in front of it.
+func take_from_rack(build: String) -> void:
+	await aim("in front of the rack, at "+build,middle(build),rack_front(build))
+	expect(game.player.is_on_floor() and target().get("build","") == build and game.automation.access_error().is_empty(),build+": aimed at on the rack from the floor: "+str(target().get("type",""))+" "+str(target().get("build",""))+" "+shown())
+	driver.tap(KEY_E)
+	await frames(3)
+	expect(at(build) == "held",build+": E takes it off the rack "+toast())
+	await caught_up(game.bodies[build])
+
+## Looks into `build`'s own place on the rack, from the floor in front, at the
+## middle of what would stand there finished.
+func aim_place(build: String) -> void:
+	var box: AABB = winder._look(game.model.assemblies[build].definition,build).get_aabb()
+	await aim("in front of the rack, at the place of "+build,Rack.stand(build,box)*box.get_center(),rack_front(build))
+	expect(game.player.is_on_floor(),build+": the player stands on the floor in front of the rack")
+
+## The prompt's key and action, as the player reads them: "E Swap", "Click Place".
+func key_line() -> String:
+	if not game.hud.target_panel.visible or not game.hud.target_key.visible:return ""
+	return game.hud.target_key.get_child(0).text+" "+game.hud.target_action_label.text
+
+## The rack's offers among the winder's controls right now.
+func rack_offers() -> Array:
+	return winder.controls().map(func(entry):return str(entry.action)).filter(func(action):return action.begins_with("swap:") or action.begins_with("put:"))
+
+## Carried bare: nothing stands in its place and no offer is made for it.
+func expect_no_offer(build: String, why: String) -> void:
+	await frames(2)
+	await aim_place(build)
+	expect(winder.offered().is_empty() and not winder.rack_piece.visible and rack_offers().is_empty() and target().get("controller") != winder,why+": "+str(rack_offers())+" "+shown())
+
+## Parts of `build` still to fit, by kind.
+func needs(build: String) -> Dictionary:
+	var slots: Dictionary = game.model.definitions.assemblies[game.model.assemblies[build].definition].slots
+	var result := {}
+	for sid in slots:
+		if not filled(build,sid):result[slots[sid].accepts] = result.get(slots[sid].accepts,0)+1
+	return result
+
+func in_stock(kinds: Array) -> Dictionary:
+	var result := {}
+	for kind in kinds:result[kind] = game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket")
+	return result
+
+## The meshes a build draws in its own slots.
+func drawn(build: String) -> Array:
+	return game.bodies[build].get_children().filter(func(child):return child is MeshInstance3D and child.has_meta("slot_id") and child.visible)
+
+## The carried bare `build`: a finished one stands in its place, and E on it
+## fills the carried one from stock.
+func swap(build: String, label: String) -> void:
+	await frames(3)
+	var needed := needs(build)
+	var before := in_stock(needed.keys())
+	await aim_place(build)
+	var piece: MeshInstance3D = winder.rack_piece
+	var box: AABB = piece.global_transform*piece.mesh.get_aabb()
+	expect(winder.offered() == build and piece.visible and piece.material_override == null and absf(box.position.y-float(Rack.places()[build].position[1])) < .002,build+": a finished one stands solid on the floor of its empty place")
+	expect(rack_offers() == ["swap:"+build] and target().get("action","") == "swap:"+build,build+": only the Swap is offered: "+str(rack_offers()))
+	expect(shown() == label and key_line() == "E Swap",build+": the prompt names it with E Swap: "+shown().replace("\n"," | ")+" / "+key_line())
+	driver.tap(KEY_E)
+	await frames(4)
+	expect(at(build) == "held" and winder.finished(build) and game.hands.occupant() == build,build+" is in the hands, finished: "+at(build)+" "+toast())
+	var after := in_stock(needed.keys())
+	var wrong: Array = needed.keys().filter(func(kind):return before[kind]-after[kind] != needed[kind])
+	expect(wrong.is_empty() and needs(build).is_empty(),build+": exactly its parts left stock "+str(wrong))
+	expect(game.loose.keys().all(func(uid):return game.model.items[uid].location == "loose"),build+": no piece is left lying as well as fitted")
+	expect(winder.offered().is_empty() and rack_offers().all(func(action):return action == "put:"+build),build+": the Swap is gone "+str(rack_offers()))
+
+## The carried finished `build`: its ghost stands in its place and a click sets it there.
+func set_on_rack(build: String) -> void:
+	await caught_up(game.bodies[build])
+	await aim_place(build)
+	var piece: MeshInstance3D = winder.rack_piece
+	var ghost: Material = piece.material_override
+	expect(piece.visible and ghost != null and ghost.albedo_color.is_equal_approx(game.SNAP_READY_COLOR) and piece.global_transform.is_equal_approx(Rack.pose(game,build)),build+": its place shows its green ghost")
+	expect(rack_offers() == ["put:"+build] and target().get("action","") == "put:"+build,build+": only the place is offered: "+str(rack_offers())+" "+str(target().get("action","")))
+	expect(shown() == game.build_label(build) and key_line() == "Click Place",build+": the prompt names it with a click: "+shown().replace("\n"," | ")+" / "+key_line())
+	click()
+	await frames(4)
+	expect(Rack.holds(game,build) and game.held_build().is_empty(),build+": a click sets it in its place: "+at(build)+" "+toast())
+	expect(not piece.visible and rack_offers().is_empty(),build+": the ghost is gone")
+
+## A finished one set on the rack, lifted off again by E and put back.
+func on_and_off_the_rack(build: String) -> void:
+	await set_on_rack(build)
+	await frames(3)
+	await take_from_rack(build)
+	await set_on_rack(build)
+
+## A dropped part back on its shelf (setup: nothing in play does that).
+func tidy(uid: String) -> void:
+	game.model.set_item_location(uid,"bin")
+	var body: Node3D = game.loose.get(uid)
+	game.loose.erase(uid)
+	if body != null:body.queue_free()
+	game.model.changed.emit()
+	await frames(2)
+
+## What Z left lying goes back on its shelf (setup: nothing in play does that,
+## and a part off its shelf refuses the swap).
+func restock() -> void:
+	for uid in game.loose.keys():await tidy(uid)
+	if not game.model.held_item().is_empty():game.components.drop(true)
+
+## Takes `kind` off its shelf and drops it with Q. Returns the item.
+func leave_on_floor(kind: String) -> String:
+	if not await fetch(kind):return ""
+	var uid: String = game.model.held_item()
+	driver.tap(KEY_Q)
+	await frames(30)
+	expect(game.model.items[uid].location == "loose" and game.loose.has(uid),"Q leaves the "+kind+" lying on the floor")
+	return uid
 func take_home(build: String) -> void:
 	expect(await aim_build(build),build+": aimed at where it stands: "+str(target().get("type",""))+" "+str(target().get("build","")))
 	driver.tap(KEY_E)
@@ -108,10 +227,14 @@ func hang(build: String, station: String) -> void:
 	await frames(3)
 	expect(at(build) == "station:"+station,build+": a click hangs it on "+station+": "+at(build)+" "+toast())
 
-## E on the hung build from the bench's front.
+## E on the hung build from the bench's front, aimed where the build itself is
+## the target: a lock knob aimed at takes the aim from it.
 func lift(build: String) -> void:
 	var station: String = at(build).trim_prefix("station:")
-	await aim("at the front of the bench, at "+build,middle(build),front(station))
+	var size: Vector3 = (game.bodies[build].global_transform*SolidHandling.bounds(game.bodies[build])).size
+	for offset in [Vector3.ZERO,Vector3(.4,0,0),Vector3(-.4,0,0),Vector3(0,.4,0),Vector3(0,-.4,0)]:
+		await aim("at the front of the bench, at "+build,middle(build)+size*offset,front(station))
+		if target().get("type","") == "assembly" and target().get("build","") == build:break
 	driver.tap(KEY_E)
 	await frames(3)
 
@@ -195,6 +318,17 @@ func find_view(station: String, of: Callable, seen: Callable, label: String) -> 
 				var found := target()
 				tried.append("%s %s %s"%[found.get("type",""),found.get("sid",found.get("action","")),game.automation.access_error()])
 	return "; ".join(tried.slice(-6))
+
+## A connection's prompt and click with the part in hand, without fitting it.
+func refused(build: String, sid: String, reason: String) -> void:
+	var station: String = at(build).trim_prefix("station:")
+	var error := await find_view(station,func():return game.components.slot_point(build,sid),
+		func():return target().get("type","") == "component" and target().get("sid","") == sid and shown().contains(reason),
+		"at the front of the bench, at the refused "+sid)
+	expect(error.is_empty(),sid+": the prompt says \""+reason+"\" ("+shown()+" / "+error+")")
+	click()
+	await frames(2)
+	expect(toast() == reason and not filled(build,sid),sid+": a click is refused with the same words ("+toast()+")")
 
 ## One connection fitted by hand: the part fetched, the stand posed, the ghost
 ## green, a click.

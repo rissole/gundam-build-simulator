@@ -25,13 +25,18 @@ CHAPTERS = ASSETS / "manual-chapters.json"
 PLAYABLE = ("core_coil", "core_lead", "core_cap")
 PART_IDS = {"core_coil": "PC-130", "core_lead": "PC-131"}
 # Wound by the winder, so a layer is one part that is undone back into stock.
-# The outer one is never in the hand: the winder's first turn takes it.
+# The outer one is never in the hand: the winder's first turn takes it. Its slot
+# says so (`wound`): no hand prompt asks for it, no geometry review places it.
 WINDING = ("pc-307", "pc-309")
 OUTER = "pc-309"
 # A quarter-turn lock's rod and knob move, so they are drawn apart from the rest.
 LOCK_KINDS = ("pc-319", "pc-320")
 # What a winding is on the shelf and in the hand; the slots draw the wound layers.
 REEL_SOURCE = "PC-307__reel"
+# The inner layer's wound mesh is core-parts.json's PC-307__001, but here that is
+# the id of a stock item, which draws its reel. So the slot and its page name the
+# mesh by its own source id (scripts/core_parts.gd `ALIASES` maps it back).
+WOUND_OF, WOUND_SOURCE = "PC-307__001", "PC-307__wound"
 # The full reel of copper strip, flanges along Z like the wound layer.
 REEL = [
     {"material": "K.Frame", "radius": .24, "z0": .045, "z1": .05},
@@ -168,6 +173,7 @@ def document():
         records.append(item)
         sources[uid] = core["sources"][uid]
     sources[REEL_SOURCE] = {"family": "PC-307", "reel": REEL, "position": [0, 0, 0], "quaternion": [0, 0, 0, 1]}
+    sources[WOUND_SOURCE] = core["sources"][WOUND_OF]
 
     kinds = {}
     for kind in sorted({item["kind"] for item in records}):
@@ -186,6 +192,8 @@ def document():
         for sid, slot in definition["slots"].items():
             kind = slot["accepts"]
             made = dict(slot, label=core["parts"][kind]["title"])
+            if made["pose_source"] == WOUND_OF:
+                made["pose_source"] = WOUND_SOURCE
             if sid in AIM:
                 made["target_offset"] = AIM[sid]
             if kind in WINDING:
@@ -197,12 +205,13 @@ def document():
             elif sid != definition["root_slot"]:
                 made["merge_group"] = "coil" if owner == "core_coil" else "body"
             slots[sid] = made
-            assert slot["pose_source"] in sources, (owner, sid)
+            source = made["pose_source"]
+            assert source in sources and items.get(source, {}).get("kind") != "pc-307", (owner, sid)
         made = {key: value for key, value in definition.items() if key not in ("pages", "slots")}
         if owner in PART_IDS:
             made["part_id"] = PART_IDS[owner]
         made["slots"] = slots
-        made["manual"] = manual(owner, definition)
+        made["manual"] = manual(owner, dict(definition, slots=slots))
         made["station_hold"] = {"rotation_degrees": HOLD[owner], "position": [0, 0, 0]}
         made["render_groups"] = True
         if owner == "core_coil":

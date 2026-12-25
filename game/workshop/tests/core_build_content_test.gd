@@ -6,12 +6,16 @@ extends "res://tests/kit/harness.gd"
 const Core = preload("res://scripts/core_parts.gd")
 const Stages = preload("res://scripts/build_stages.gd")
 const BUILD = "res://assets/power-core/core-build.json"
+const INNER = "PC-307__001"
+const REEL = "PC-307__reel"
+const WOUND = "PC-307__wound"
 
 func _initialize() -> void:call_deferred("run")
 
 func run() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BUILD))
 	pages(data)
+	names(data)
 	await stage(data)
 	var passed=checks.all(func(check):return check.passed)
 	print("CORE_BUILD_CONTENT ","PASS " if passed else "FAIL ",checks.size()," checks")
@@ -48,6 +52,31 @@ func pages(data: Dictionary) -> void:
 		if not model.undo("core_coil_1").ok:break
 	expect(model.items[outer].location == "bin","an undone wound layer goes back to stock, never loose")
 
+## A slot and its manual page name a mesh by a source id of their own: an item's
+## id draws that item, and the inner winding's stock is a reel.
+func names(data: Dictionary) -> void:
+	var items := {}
+	for item in data.items:items[item.instance_id] = item
+	var inner: Array = data.items.filter(func(item):return item.kind == "pc-307").map(func(item):return [item.instance_id,item.source_id])
+	expect(inner == [[INNER,REEL],["PC-307__002",REEL],["PC-307__003",REEL],["PC-307__004",REEL]],"the four inner windings keep their ids and are reels in stock "+str(inner))
+	var mistaken: Array = []
+	var shown := 0
+	for name in data.assemblies:
+		var definition: Dictionary = data.assemblies[name]
+		var named: Array = definition.slots.values().map(func(slot):return slot.pose_source)
+		for page in definition.manual:
+			for view in page.diagram_views:
+				named.append_array(view.sources+view.context)
+				shown += (view.sources+view.context).count(WOUND)
+		for source in named:
+			if not data.sources.has(source) or items.get(source,{}).get("source_id",source) != source:mistaken.append(name+"/"+source)
+	expect(mistaken.is_empty(),"no slot or diagram names a source a stock item would redraw "+str(mistaken.slice(0,4)))
+	expect(data.assemblies.core_coil.slots[INNER].pose_source == WOUND and shown > 1,"the inner winding's slot and diagrams draw the wound layer (%d times)"%shown)
+
+## The mesh a part node draws.
+func mesh_of(node: Node) -> Mesh:
+	return node.get_children().filter(func(child):return child is MeshInstance3D)[0].mesh
+
 func fit(model: AssemblyModel, owner: String, sid: String) -> String:
 	var kind: String = model.slot_definition(owner,sid).accepts
 	var uid := ""
@@ -70,7 +99,20 @@ func stage(data: Dictionary) -> void:
 	expect(missing.is_empty(),"every piece to fetch is on the core shelves: "+str(missing))
 	expect(not game.bins.has("pc-309"),"the outer strip has no shelf place: it comes off the inner one's reel")
 	expect(data.parts.keys().all(func(kind):return ResourceLoader.exists("res://assets/part-images/%s.png" % kind)),"every core part has its picture")
-	expect(game.source[game.type_sources["pc-307"]].mesh != game.source["PC-307__001"].mesh and game.source["PC-302__001"].mesh == Core.mesh("PC-302__001"),"the winding stock is a reel; other pieces draw one model")
+	var reel: Mesh = game.source[REEL].mesh
+	var wound: Mesh = game.source[WOUND].mesh
+	expect(wound == Core.mesh(INNER) and reel != wound and game.source["PC-302__001"].mesh == Core.mesh("PC-302__001"),"the winding stock is a reel; its slot and the other pieces draw the core's models")
+	expect(game.source_uid(WOUND) == WOUND and game.source_uid(INNER) == REEL and Core.seat(WOUND).is_equal_approx(Core.seat(INNER)) and Core.pieces(WOUND).size() == 12,"the wound source is the core's inner winding, turns and seat")
+	var shelf: MeshInstance3D = game.bins["pc-307"].get_node_or_null("ShelfPart")
+	expect(shelf != null and shelf.mesh == reel,"the shelf shows the reel")
+	game.components.collect("pc-307")
+	var held: String = game.model.held_item()
+	expect(not held.is_empty() and mesh_of(game.components.held_body) == reel,"the hand carries the reel")
+	game.components.drop()
+	expect(game.loose.has(held) and mesh_of(game.loose[held]) == reel,"a dropped one lies as the reel")
+	game.components.collect("pc-307",false,held)
+	game.components.drop(true)
+	await frames(2)
 	var stages: RefCounted = Stages.new(game)
 	var error: String = await stages.complete("core_coils")
 	await frames(60)
@@ -91,6 +133,11 @@ func stage(data: Dictionary) -> void:
 	expect(unfinished.is_empty(),"all nine builds are finished "+str(unfinished))
 	expect(astray.is_empty(),"and stand in their places on the waiting rack "+str(astray))
 	expect(misplaced.is_empty(),"finished poses match core-parts.json "+str(misplaced.slice(0,4)))
+	var reels: Array = []
+	for build in data.builds.filter(func(record):return record.definition == "core_coil"):
+		var drawn: Array = game.bodies[build.id].get_children().filter(func(child):return child is MeshInstance3D and child.get_meta("slot_id","") == INNER)
+		if drawn.size() != 1 or drawn[0].mesh != wound:reels.append(build.id)
+	expect(reels.is_empty(),"every finished coil draws its inner layer wound, so it merges so "+str(reels))
 	expect(game.model.assemblies.values().all(func(a):return not str(a.location).begins_with("station:prep")),"the workbenches end empty")
 	var next: Array[String] = stages.stage_errors("core")
 	expect(next.is_empty(),"Core delivery still starts cleanly "+str(next.slice(0,4)))

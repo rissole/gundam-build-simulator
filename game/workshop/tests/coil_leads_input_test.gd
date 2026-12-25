@@ -1,12 +1,10 @@
 extends "res://tests/kit/core_bench_input.gd"
-## The leads, earth cap, finished copies and second coil by real input
-## (design/torso/core/coil.md, "The build"): a lead taken from the rack, built
-## on a stand, each knob dragged a quarter turn home; the cap likewise; E on a
-## coil and lead standing finished takes it complete from stock; and a second
-## coil from its bare tube winds three times as fast. The first coil is setup.
+## A lead and the earth cap by real input (design/torso/core/coil.md, "The
+## build"): each taken from the rack, built on a stand, each knob dragged a
+## quarter turn home, and the locks saved and restored. The rack's offers are
+## rack_coil_input_test and rack_lead_input_test.
 const PATH = "user://coil-leads-test.json"
 const Save = preload("res://scripts/workshop_save.gd")
-const COIL = "core_coil_1"
 const LEAD = "core_lead_1"
 const CAP = "core_cap"
 
@@ -16,20 +14,11 @@ func run() -> void:
 	Save.delete(PATH)
 	await begin()
 	await frames(4)
-	expect(not copy_shown("core_coil") and not copy_shown("core_lead"),"nothing stands finished before anything is built")
-	await supply(COIL,"prep",8)
-	await frames(4)
-	expect(winder.finished(COIL) and copy_shown("core_coil") and not copy_shown("core_lead"),"setup: the first coil is finished, and only a coil stands finished")
 	await build_lead()
 	await build_cap()
-	await take_finished("core_coil","core_coil_2")
-	await take_finished("core_lead","core_lead_2")
-	await second_coil()
 	await saved_locks()
 	Save.delete(PATH)
 	finish("COIL_LEADS_INPUT")
-
-func copy_shown(definition: String) -> bool:return not winder.offered(definition).is_empty()
 
 func knobs(build: String) -> Array:return winder.locked[build]
 
@@ -84,7 +73,7 @@ func build_lead() -> void:
 	await driver.drag(Vector2(300,0),6)
 	await frames(8)
 	expect(winder.lock_of(LEAD,second.name) == 1.0 and as_modelled(LEAD,second),"the second knob locks")
-	expect(winder.finished(LEAD) and page_done(LEAD,1) and copy_shown("core_lead"),"both locked: the page ticks and the next lead stands finished")
+	expect(winder.finished(LEAD) and page_done(LEAD,1),"both locked: the page ticks")
 	# A knob can be turned back.
 	await aim_knob(LEAD,second)
 	await driver.drag(Vector2(-300,0),6)
@@ -105,49 +94,6 @@ func build_cap() -> void:
 	await driver.drag(Vector2(300,0),6)
 	await frames(8)
 	expect(winder.lock_of(CAP,lock.name) == 1.0 and as_modelled(CAP,lock) and winder.finished(CAP) and page_done(CAP,0),"the earth cap's knob locks and its page ticks")
-
-func take_finished(definition: String, build: String) -> void:
-	expect(winder.offered(definition) == build,"the next "+definition+" stands finished: "+winder.offered(definition))
-	var home: Vector3 = game.bodies[build].global_position
-	expect(game.bodies[build].get_node_or_null("Finished") != null and game.model.assemblies[build].history.is_empty(),build+" looks complete, its parts still in stock")
-	expect(await aim_build(build) and target().get("type","") == "assembly","it is aimed at: "+str(target().get("type",""))+" "+shown())
-	driver.tap(KEY_E)
-	await frames(4)
-	expect(at(build) == "held" and winder.finished(build) and game.hands.occupant() == build,build+" comes into the hands complete: "+at(build)+" "+toast())
-	await caught_up(game.bodies[build])
-	expect(game.bodies[build].get_node_or_null("Finished") == null and winder._slot_mesh(build,game.runtime.definition(build).root_slot).visible,"its own pieces are drawn")
-	expect(game.loose.keys().all(func(uid):return game.model.items[uid].location == "loose"),"no piece is left lying as well as fitted")
-	if definition == "core_lead":
-		expect(knobs(build).all(func(lock):return winder.lock_of(build,lock.name) == 1.0 and as_modelled(build,lock)),"its knobs are already locked")
-	var next: String = winder.offered(definition)
-	expect(next != build and not next.is_empty(),"the one after it stands finished now: "+next)
-	expect(await aim_build(next),"the next one is aimed at with hands full")
-	driver.tap(KEY_E)
-	await frames(3)
-	expect(at(next) == "loose" and game.model.assemblies[next].history.is_empty(),"full hands take nothing and fill nothing")
-	driver.tap(KEY_Q)
-	await frames(10)
-
-func second_coil() -> void:
-	const SECOND = "core_coil_3"
-	await supply(SECOND,"prep7",2)
-	await turn_to("prep7","tilt",PI)
-	await fit(SECOND,page_slots(SECOND,2)[0])
-	await frames(3)
-	expect(winder.reel_stand(SECOND) == "prep8" and winder._reels.has(SECOND),"the reel hangs on the other stand")
-	await at_dial("prep7")
-	driver.key(KEY_E)
-	var ticks := 0
-	while winder.turns_of(SECOND,"inner") < 6.0 and ticks < 600:
-		await frames(1)
-		ticks += 1
-	expect(is_equal_approx(winder.speed,3.0),"with a coil finished it winds at three turns a second: %.2f"%winder.speed)
-	while winder.turns_of(SECOND,"inner") < 12.0 and ticks < 900:
-		await frames(1)
-		ticks += 1
-	driver.key(KEY_E,false)
-	await frames(3)
-	expect(winder.turns_of(SECOND,"inner") == 12.0 and ticks < 330,"twelve turns in %.1f s"%(ticks/60.0))
 
 func saved_locks() -> void:
 	game.save.path = PATH

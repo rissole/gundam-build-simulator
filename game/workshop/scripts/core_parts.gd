@@ -9,6 +9,9 @@ const PARTS = "res://assets/power-core/core-parts.json"
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Finish = preload("res://scripts/robot_kit_finish.gd")
+## A build's own source ids for a core-parts.json piece (core-build.json
+## "sources"): the wound inner layer, whose own id there is a reel's stock item.
+const ALIASES = {"PC-307__wound":"PC-307__001"}
 
 static var _data = null
 static var _models: Dictionary = {}
@@ -19,9 +22,12 @@ static func data() -> Dictionary:
 	if _data == null:_data = JSON.parse_string(FileAccess.get_file_as_string(PARTS))
 	return _data
 
+## A source's record in core-parts.json.
+static func source_record(uid: String) -> Dictionary:return data().sources[ALIASES.get(uid,uid)]
+
 ## A piece's finished pose in the core's frame.
 static func seat(uid: String) -> Transform3D:
-	var record: Dictionary = data().sources[uid]
+	var record: Dictionary = source_record(uid)
 	var q: Array = record.quaternion
 	var p: Array = record.position
 	return Transform3D(Basis(Quaternion(q[0],q[1],q[2],q[3])),Vector3(p[0],p[1],p[2]))
@@ -48,13 +54,13 @@ static func _collect(node: Node, pose: Transform3D, into: Array) -> void:
 
 ## The finished meshes of a piece, in its own frame: one, or a winding's turns.
 static func pieces(uid: String) -> Array:
-	var record: Dictionary = data().sources[uid]
+	var record: Dictionary = source_record(uid)
 	return model(record.model)[record.node].pieces.map(func(piece):
 		return {"name":piece.name,"mesh":VisualModels.finished_mesh(piece.mesh,piece.offset)})
 
 ## The whole piece as one mesh: what the hand, the bench and the core draw.
 static func mesh(uid: String) -> Mesh:
-	var record: Dictionary = data().sources[uid]
+	var record: Dictionary = source_record(uid)
 	var key: String = record.model+"/"+record.node
 	if not _wholes.has(key):
 		var parts := pieces(uid)

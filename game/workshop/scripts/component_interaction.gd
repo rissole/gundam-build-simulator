@@ -541,10 +541,6 @@ func interact(all_stock: bool = false) -> void:
 			# A fixture may hold a build on its station.
 			var held_by: String = game.equipment.busy_reason("build:"+owner)
 			if not held_by.is_empty():game.hud.toast(held_by);return
-			# A build standing finished is filled as it is taken (coil_winder.gd).
-			var winder: Node = game.equipment.get_equipment("coil_winder")
-			var short: String = "" if winder == null else winder.complete(owner)
-			if not short.is_empty():game.hud.toast(short);return
 			var carry_error: String = game.model.move_assembly(owner,"held")
 			if not carry_error.is_empty():game.hud.toast(carry_error);return
 			var body: WorkshopPart = game.bodies[owner]

@@ -106,8 +106,10 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 The four coils, four leads and earth cap build on the workbenches, from
 the core shelves in aisle 2 and the waiting rack. The winder winds each coil on
-a stand, with its reel on the bench's other stand. Once one coil or lead is
-built, the next bare one stands finished in its place, to take whole.
+a stand, with its reel on the bench's other stand. Every bare tube and jacket
+lifts bare. Once one coil or lead is built, lifting a bare one shows a finished
+one in its empty place, to swap for (E). A finished coil, lead or cap in your
+hands has a green ghost in its place; click to set it down.
 
 All items: **Load** "Power core coils" (`./play.command -- --stage=core_coils`).
 
@@ -117,7 +119,8 @@ All items: **Load** "Power core coils" (`./play.command -- --stage=core_coils`).
 - [ ] **Go to** Power core coils, STEP 5 OF 41, "Outer layer". **Judge:** is it clear the outer layer is wound with empty hands, not fetched?
 - [ ] **Go to** Power core coils, STEP 9 OF 41, "Lead bar". **Judge:** does the lead held upside down on the stand read as something you drop parts into?
 - [ ] **Go to** Power core coils, STEP 10 OF 41, "Quarter-turn locks". **Judge:** does dragging a knob home feel like a lock shutting?
-- [ ] **Go to** Power core coils, STEP 12 OF 41, "Core tube", after finishing coil 1. **Judge:** does the next coil, standing finished, read as one you can just take?
+- [ ] **Go to** Power core coils, STEP 8 OF 41, "Straps"; finish coil 1, then lift another bare tube off the waiting rack and look back at its place. **Judge:** does the finished coil standing there read as a swap for the tube in your hands?
+- [ ] **Go to** Power core coils, STEP 8 OF 41, "Straps"; lift the finished coil off its stand and take it to the rack. **Judge:** can you see the green ghost well enough with the coil in front of you?
 - [ ] **Go to** Power core coils, STEP 18 OF 41, "Inner layer". **Judge:** is three turns a second the right speed for the later coils?
 
 New player text (object to any in play):
@@ -149,8 +152,14 @@ New player text (object to any in play):
   - "Clip the copper strip onto the start bar first."
   - "Undo the outer layer on another coil first."
   - "Fit the lock knob first."
-  - "Empty a pocket first."
-  - "Put the loose core parts back on their shelves first."
+  - "Empty a pocket first." → "Empty a pocket for the <part> first." (swap)
+  - "Put the loose core parts back on their shelves first." → "Build the coil by hand: the <part> is off its shelf." (or "coil lead"; swap)
+  - "Pick up the bare <build> first." / "Pick up the finished <build> first." (guards; no way to see them in play is known)
+- Rack prompts (new): "Finished coil" / "Finished lead" with "E" "Swap"; a build's name with "Click" "Place".
+
+Question: nothing puts a carried part back on its shelf, and Z leaves a core
+part lying on the bench. A swap that needs that part is then refused until a
+reload. Should the swap take a part that is lying about instead?
 
 ## Power core on its shelves — 2026-12-25
 
