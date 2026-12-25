@@ -113,7 +113,7 @@ cover,Cover sheets,screw,bench,H-06035,M6 × 35 screw,4,41x19x9,steel,Holds a sh
 cover,Cover sheets,screw,bench,H-06040,M6 × 40 screw,4,43x32x9,steel,Holds a sheet,thread,"thread, by hand",torque wrench,pocket,
 cover,Cover sheets,screw,bench,H-06010,M6 × 10 screw,4,17x12x9,steel,Holds a sheet,thread,"thread, by hand",torque wrench,pocket,
 cover,Cover sheets,screw,bench,H-06010,M6 × 10 screw,4,17x15x9,steel,Holds a sheet,thread,"thread, by hand",torque wrench,pocket,
-covers,Side covers on,push,lift up,,,,,,,,,,,
+covers,Side covers on,"crane, push",lift up,,,,,,,,,,,
 panel,Panel on,quarter turn,lift up,,,,,,,,,,,
 hbottom,Hang the bottom plate,hang,lift up,,,,,,,,,,,
 hmiddle,Hang the middle plate,push,lift up,,,,,,,,,,,

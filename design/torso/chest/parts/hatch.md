@@ -90,6 +90,10 @@ Every page's `tell` line is in hatch.py. Catch, opener and frame are three separ
 
 ## Not proven
 
-- Weight (guessed at 90 kg) and the motor: about 4 Nm at its shaft to lift that. The drive is on one side only; the frame must be stiff enough.
+- **The opener is too weak for the real weight.** It was sized for a guessed 90 kg; by its parts the hatch weighs about 370, its middle 0.82 m from the hinge. Held level that is about 3000 Nm, four times as much (hand sums, not simulated):
+  - Motor: about 17 Nm at its shaft, not 4.
+  - Pinion: about 55 kN on teeth 27 mm wide, on one side only. Too much for steel teeth this small.
+  - Clutch: about 1000 Nm through six plates 68 mm across needs a spring of some 60 kN, over 20 MPa on the plates. It can't hold the hatch level, and "pull 20 kg at the edge" is then only a tenth of what it holds, less than friction varies.
+  - What still works: the way it swings, the catch, the crane that hangs it. **Open for a redesign** (shapes change, so not done here): a lighter hatch (its frame, 190 kg of steel, in aluminium: about 245 kg in all, still too much alone), the weight balanced by springs or gas struts, or a drive on both sides with a brake instead of the clutch.
 - Clutch grip: it must hold the hatch level yet slip at a pull of about 20 kg at the edge. Real friction may need a brake.
 - The snap over the strikers is allowed for by shape, not simulated. Strength, seal squeeze, how the handle feels.

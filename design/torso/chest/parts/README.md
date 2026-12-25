@@ -43,14 +43,18 @@ changes one alone. Robot axes in metres: X to the robot's right, Y forward, Z up
 
 ## How the heavy parts come
 
-Over 60 kg nobody lifts a part by hand. `HEAVY` in [kit.py](kit.py) names the way for each number, the parts lists follow it, and `whole.py fit` weighs every part and refuses a wrong way, or more than six in a row by crane or by hoist.
+Over 60 kg nobody lifts a part or a finished unit by hand. `HEAVY` in [kit.py](kit.py) names the way for each number, the parts lists follow it, and `whole.py fit` weighs every part and refuses a wrong way, or more than six in a row by crane or by hoist. It weighs each finished unit too, on the page where it is moved without the crane (`UNITS` in [whole.py](whole.py)), and refuses a page that moves something and isn't in that list.
 
 | Way | Up to | Parts (CH-) | You |
 | --- | --- | --- | --- |
-| **Parts trolley** | 125 kg, and it has to fit: deck 1.20 × 0.60 with 0.95 above it, flat or on edge, or the side rack, 3.0 × 1.0 × 0.45 | 104, 105, 106, 129, 133, 134, 135, 136, 137, 138, 153, 203, 212, 214, 233, 236, 243, 244, 261, 272, 281, 282, 351, 352, 361, 364, 365, 802, 803, 812, 813, 919-A, 922, 927, 932-B, 938, 992 | Wheel it alongside; the part lies at the height of the work and is slid or tipped across |
+| **Parts trolley** | 125 kg, and it has to fit: deck 1.20 × 0.60 with 0.95 above it, flat or on edge, or the side rack, 3.0 × 1.0 × 0.45 | 104, 105, 106, 129, 133, 134, 135, 136, 137, 138, 153, 203, 212, 214, 233, 236, 243, 244, 261, 272, 281, 282, 351, 352, 361, 364, 365, 802, 803, 812, 813, 919-A, 922, 927, 932-B, 938, 992 | Wheel it alongside; the part lies at the height of the work and is slid or tipped across. **Still to be built:** today's [trolley](../../../game/parts-trolley.md) is loaded and emptied by hand, a part at a time. Loading without lifting and sliding across are new, and nobody has checked the reach from it to the work at the raised lift |
 | **Floor hoist** | 400 kg | 107, 111, 120, 201, 204, 222, 224, 251, 354, 355, 363, 367, 901, 902-C, 903, 905, 908, 917, 919-B, 919-C, 919-E, 929, 930, 931, 933-D | Hook on, pump the handle, push it over, let it down with the valve |
 | **Crane** | | 101, 102, 127, 131, 132, 152, 202, 205, 206, 211, 221, 227, 231, 241, 356, 805, 811, 841, 932-A | From above, with the pendant |
 
+- **Finished units over 60 kg:** a side cover (106 kg) comes by crane. Two straps, 50 mm wide, hook under its rolled top edge at |X| 1.77, Y+0.85 and −0.66, and hang from the belly rails' 2.0 m sling bar at Z15.50. They pass in front of and behind the shoulder; `whole.py fit` tries them against everything on the chest with 20 mm of air. You push the cover home, let the crane down 60 mm and the hooks drop free.
+  An intake (about 150 kg) can't hang in: armour stands over its mouth. The crane lifts it from the bench by two straps round its box onto the forks of the front's left or right rolling stand, empty by then, forks 1.10 m above the floor. You roll it to the chest and push it off the forks into its hole.
+- **Close to the limit, by hand:** a side screen panel and the pilot's seat, 59 kg each.
+- **Rough weights:** glass, plastic, nylon and copper no longer count as steel, and an aluminium section, drawn solid but hollow, counts as 40% full.
 - **Wrong weights:** the armour plates and the collar's castings counted as steel. They are aluminium, like the core frame's: 913 weighs 56 kg, not 163, so 892-B, 892-C, 909..915, 939..941, 993 and 994 stay in the hands. The intake's filter (879-H) is folded paper, 2 kg, not 91. The cockpit's outer panels are two thin skins on foam and its pads are foam in leather: CH-552 weighs 13 kg, CH-574 7 kg, not 71 and 171.
 - **The floor hoist is new:** a wheeled stand with a hook arm and a hand pump, one for lift, stands and bench. Reach 1.0 m, hook up to 2.2 m, floor 1.3 × 0.9. The armour already asked for "a small hoist"; this is it. Not modelled, no place in the hall yet.
 

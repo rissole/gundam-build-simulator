@@ -121,7 +121,7 @@ The **intake's sockets** (52 mm) and the **hatch's socket** (28 mm): sealed conn
 
 ## Needs
 
-- **Workshop:** three rolling stands for the front (left, tunnel, right), one flat stand for the top and the back plates, open underneath. A small hoist for the larger plates. A sling set for the crane: threaded eyes for the front's hooks, plug-in pins for the top's rings; it comes off again. No eyes stay on the armour.
+- **Workshop:** three rolling stands for the front (left, tunnel, right; the outer two then carry the finished intakes to the chest, forks 1.10 m up), one flat stand for the top and the back plates, open underneath. A small hoist for the larger plates. A sling set for the crane: threaded eyes for the front's hooks, plug-in pins for the top's rings; it comes off again. No eyes stay on the armour.
 - **Modelling:** cams turn a quarter; hang pins and slots are real. Plates have true mitres with a 3 mm gap.
 - **Intake and hatch:** they get what [intake](intake.md) and [hatch](hatch.md) ask for: hole milled to 12 mm at its edge, socket at the back, slanted rim, four lug plates, two bar strikers, socket. Both were checked against the front, in place.
 - **Dock:** its front sockets stand on the top bands at (±1.49, +0.915). Nothing of the front hangs below the hooks' lips.

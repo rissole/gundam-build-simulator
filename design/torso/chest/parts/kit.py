@@ -221,12 +221,12 @@ HEAVY = {f"CH-{n}": way for way, ns in {
     "hoist": "107 120 111 201 204 222 224 251 354 355 363 367 901 902-C 903 905 908 917 919-B 919-C 919-E 929 930 931 933-D",
     "crane": "202 206 211 932-A"}.items() for n in ns.split()}
 def heavy(pn): return HEAVY.get(short(pn)) or HEAVY.get(re.sub(r"-[RL]$", "", short(pn)))      # CH-908 stands for CH-908-R and CH-908-L too
-DENSITY = (("foam core", 500), ("foam", 300), ("leather", 300), ("aluminium", 2700), ("rubber", 1200), ("bronze", 8800), ("paper", 150), ("copper in a plastic", 4000), ("copper", 8900), ("glass", 2500), ("plastic", 1200), ("nylon", 1150), ("woven wire", 4000))      # the first that fits: a panel of two 1.5 mm skins on foam, a pad of foam in leather, both rounded up
+DENSITY = (("foam core", 500), ("foam", 300), ("leather", 300), ("aluminium section", 1100), ("aluminium", 2700), ("sandwich", 1500), ("circuit", 2000), ("rubber", 1200), ("bronze", 8800), ("paper", 150), ("copper in a plastic", 4000), ("copper", 8900), ("glass", 2500), ("plastic", 1200), ("nylon", 1150), ("woven wire", 4000))      # the first that fits: a panel of two 1.5 mm skins on foam, a pad of foam in leather, a hollow section drawn solid, all rounded up
 def kg(p, cells=90000):
-    """A piece's weight from its volume, on a grid of at most 90000 points, or a million where that says 50 to 70 kg, near the 60 a person may lift; what isn't in DENSITY counts as steel, and what is hollow but drawn solid as solid."""
+    """A piece's weight from its volume, on a grid of at most 90000 points, or 400000 where that says 50 to 70 kg, near the 60 a person may lift; what isn't in DENSITY counts as steel, and what is hollow but drawn solid as solid."""
     q = p.placed[0]; n = [max(4, min(160 if cells == 90000 else 600, math.ceil((h-l)/.0025))) for l, h in zip(q.lo, q.hi)]; d = [(h-l)/k for l, h, k in zip(q.lo, q.hi, n)]
     while n[0]*n[1]*n[2] > cells: i = max(range(3), key=lambda k: n[k]); n[i] = max(4, n[i]//2 if cells == 90000 else n[i]*9//10); d[i] = (q.hi[i]-q.lo[i])/n[i]
-    c = sum(q.depth((q.lo[0]+(i+.5)*d[0], q.lo[1]+(j+.5)*d[1], q.lo[2]+(k+.5)*d[2])) > 0 for i in range(n[0]) for j in range(n[1]) for k in range(n[2])); m = c*d[0]*d[1]*d[2]*density(p); return kg(p, 1000000) if cells == 90000 and BY_HAND-10 < m < BY_HAND+10 else m
+    c = sum(q.depth((q.lo[0]+(i+.5)*d[0], q.lo[1]+(j+.5)*d[1], q.lo[2]+(k+.5)*d[2])) > 0 for i in range(n[0]) for j in range(n[1]) for k in range(n[2])); m = c*d[0]*d[1]*d[2]*density(p); return kg(p, 400000) if cells == 90000 and BY_HAND-10 < m < BY_HAND+10 else m
 def density(p): return next((d for w, d in DENSITY if w in p.made), 7850)
 def on_trolley(size):
     """Fits the parts trolley (parts_trolley.gd): a deck 1.20 × 0.60 with 0.95 above it, flat or on edge, or the side rack, 3.0 long, 1.0 high, 0.45 deep."""

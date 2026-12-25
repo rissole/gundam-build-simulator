@@ -97,7 +97,7 @@ def outside(S, done, me, share=1):
     return bad
 # What is finished and then moved without the crane: the page or chest step it moves on, what of it was built by then, how many of them that draws. STAND: it rolls there on a stand and is pushed off it.
 UNITS = {"mounts.carry": ("mounts", "base..stud", 1), "seat.carry": ("seat", "blocks..sit", 1), "pedals.carry": ("pedals", "piston..treads", 1), "sticks.hang": ("sticks", "bearing..grip", 1), "coreframe.m1": ("coreframe", "k1..k4", 2),
-         "screens.s-lower": ("screens", "s-frame..s-test", 1), "screens.s-upper": ("screens", "s-frame..s-test", 1), "screens.m-hang": ("screens", "m-frame..m-glass", 1), "belly.panel": ("belly", "pan..pan", 1),
+         "screens.s-lower": ("screens", "s-frame..s-test", 1), "screens.m-hang": ("screens", "m-frame..m-glass", 1), "belly.panel": ("belly", "pan..pan", 1),
          "belly.hbottom": ("belly", "pbottom..bar", 1), "belly.hmiddle": ("belly", "pmiddle..pmiddle", 1), "belly.htop": ("belly", "ptop..ptop", 1), "Press the intakes in": ("intake", "frame..seal", 1)}
 STAND = {"Press the intakes in"}
 STAYS = {"base.down", "floor.f8", "coreframe.l1", "front.t4", "belly.down", "Ride the cockpit in", "Plug in the cockpit's two cables", "Shut the cockpit door", "Try the intakes and the hatch", "Four waist bolts", "Two service plugs"}      # moves on the lift, its wheels, its stands or its rails, or nothing is carried
@@ -124,7 +124,7 @@ def units(S):
         if "crane" in control or control == PEND or at in STAYS: continue
         if at not in UNITS: bad.append(f"{at} moves something and nobody weighed it: put it in UNITS"); continue
         n, pages, k = UNITS[at]; ids = [g.id for g in S[n].pages]; a, b = [ids.index(x) for x in pages.split("..")]; on = [p for p in S[n].pieces if p.page in ids[a:b+1]]; m = got[at] = sum(kit.kg(p)*len(p.placed)*p.share for p in on)/k
-        if at not in STAND and m > kit.BY_HAND: bad.append(f"{at}: the finished {S[n].title.lower()} weighs {m:.0f} kg and is moved by hand")
+        if at not in STAND and m > kit.BY_HAND: bad.append(f"{at}: what {S[n].pages[a].title.lower()} to {S[n].pages[b].title.lower()} built weighs {m:.0f} kg and is moved by hand")
     bad += [f"{at} is in UNITS or STAYS and moves nothing" for at in (*UNITS, *STAYS) if at not in dict(moves)]; print("\nFinished units moved by hand or off a stand: "+", ".join(f"{a} {m:.0f} kg" for a, m in sorted(got.items(), key=lambda t: -t[1])))
     return bad
 def weigh(S):

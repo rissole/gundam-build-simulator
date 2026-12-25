@@ -566,7 +566,8 @@ Intake (one of two),guard,Fan guard,quarter turn,bench,1,15
 Intake (one of two),wiring,Pipe and plug,plug,bench,3,25
 Intake (one of two),drawer,Filter drawer,slide,bench,4,45
 Intake (one of two),seal,Seal,press,bench,1,15
-The chest,,Press the intakes in,push,lift down,0,40
+The chest,,Stand the intakes on the front's stands,crane,stand,0,110
+The chest,,Press the intakes in,push,lift down,0,60
 Hatch,hooks,"One shaft, five hubs",slide and pin,bench,11,92
 Hatch,hooks-ends,Springs and blocks,push together,bench,6,44
 Hatch,gears,Motor and ring gear,"bolts, small wrench",bench,5,39
@@ -639,7 +640,7 @@ The chest,,Try the intakes and the hatch,push,lift up,0,30
 "Belly, under-chest panel and side covers",hang,Hang the rails,crane,lift up,0,66
 "Belly, under-chest panel and side covers",jaw,Floor jaws,bolt,lift up,4,34
 "Belly, under-chest panel and side covers",chang,Cover hangers,quarter turn,lift up,16,146
-"Belly, under-chest panel and side covers",covers,Side covers on,push,lift up,0,46
+"Belly, under-chest panel and side covers",covers,Side covers on,"crane, push",lift up,0,156
 "Belly, under-chest panel and side covers",panel,Panel on,quarter turn,lift up,0,31
 "Belly, under-chest panel and side covers",hbottom,Hang the bottom plate,hang,lift up,0,26
 "Belly, under-chest panel and side covers",hmiddle,Hang the middle plate,push,lift up,0,26
