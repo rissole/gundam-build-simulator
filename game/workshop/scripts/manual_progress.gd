@@ -350,8 +350,11 @@ func _locked(row: Dictionary, index: int, done: Array, finished: Dictionary) -> 
 			if str(filled.get(rid,"")).is_empty():return true
 	return false
 
+## A rig left standing as a page wants starts it, unless the page names what
+## comes first (`starts_after`): then only its own pieces do until that is done.
 func _started(row: Dictionary, evaluation: Dictionary) -> bool:
-	if bool(evaluation.get("started",false)):return true
+	var early: bool = row.definition.has("starts_after") and not Objectives.proves(game,row.definition.starts_after)
+	if bool(evaluation.get("started",false)) and not early:return true
 	if _hung_for(str(row.owner),int(row.page),row.definition):return true
 	var filled: Dictionary = game.model.assemblies[str(row.owner)].slots
 	for sid in _tracked_slots(row.definition):

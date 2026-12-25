@@ -314,7 +314,7 @@ static func errors(definitions: Dictionary, machines: Dictionary) -> Array[Strin
 			if not page is Dictionary or not page.has("objectives"):continue
 			_check_page(str(def_id),index,page,slots,machines,used,found)
 			var prefix := "%s page %d: "%[def_id,index+1]
-			for field in ["completed_by","requires_state"]:
+			for field in ["completed_by","requires_state","starts_after"]:
 				if page.has(field):_check_proof(page[field],definitions,machines,prefix,found,str(def_id))
 			for objective in page.get("objectives",[]):
 				if not objective is Dictionary:continue

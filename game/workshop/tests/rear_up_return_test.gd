@@ -1,6 +1,6 @@
 extends "res://tests/rear_up_ride_test.gd"
 ## The way back from the engine cradle's trip on the live game (the way out:
-## rear_up_ride_test), from the cradle bolted down and the knee cylinders pinned (supplied), rear up: both front
+## rear_up_ride_test), from the cradle supplied bolted down on the leg, rear up: both front
 ## stays carried in under the leg and bolted on there, undone and fitted again, then the
 ## leg rolled front up with the ring and lowered with the chain. On the way: the leg asked
 ## for rear up again when it was turned back too soon, and what waits for it to come down.
@@ -15,13 +15,12 @@ func back() -> void:
 	bind();driver=PlayerDriver.new(game);pace=4
 	if not dock(carrier) or not supplied(["shin","fork","spar"]):return
 	var error: String=stages._transfer(CRADLE)
-	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with(CRADLE+"/") or sid.contains("er_bracket")))
-	if error.is_empty():error=stages._knee_cylinders()
+	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with(CRADLE+"/") or sid.contains("_lower_bracket")))
 	if error.is_empty():error=stages._park()
 	# The player rode both walkways back down to LOW.
 	for side in ["gallery_l","gallery_r"]:
 		if error.is_empty():error=stages.gallery_to(rail,side,1)
-	expect(error.is_empty() and rail.roll_deg==180 and crane.secured(),"supplied: the cradle bolted down and both knee cylinders pinned, the leg rear up: "+error)
+	expect(error.is_empty() and rail.roll_deg==180 and crane.secured(),"supplied: the cradle bolted down on the leg, rear up: "+error)
 	if not error.is_empty():return
 	if not await front_stays():return
 	var slots: Dictionary=game.model.assemblies[LEG].slots

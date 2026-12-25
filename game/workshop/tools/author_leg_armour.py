@@ -533,10 +533,10 @@ def document():
         before = [dict(op="operate", machine="leg_rail", command=f"gallery_{side}:low", hide_when_met=True, completed_by=done) for side in "lr"] if facing_up else []
         return page(title, goal, plates + small, before + [dict(op="fit", slots=plates), dict(op="fit", slots=small)], [uids.get(c, c) for c in context], step_id=step)
 
-    def counts_after(late, earlier, plates):
-        """The rig already standing as a later page wants doesn't start that page, or the manual
-        would skip to it: its rig steps count once the earlier pages' work or its own is on."""
-        late["objectives"][0]["requires_state"] = dict(any=[dict(all=[dict(owner=OWNER, slot=s) for s in earlier]), *(dict(owner=OWNER, slot=s) for s in plates)])
+    def starts_after(late, earlier):
+        """A rig already standing as a later page wants doesn't start that page, or the manual
+        would skip to it: only the earlier page's work, or a piece of its own, does."""
+        late["starts_after"] = dict(all=[dict(owner=OWNER, slot=s) for s in earlier])
         return late
 
     stays, bolts = ["outer_stay", "inner_stay"], fasteners("outer_stay") + fasteners("inner_stay")
@@ -573,7 +573,7 @@ def document():
     stays_on = dict(all=[dict(owner=OWNER, slot=s) for s in front_stays["slots"]])
     front_stays["objectives"] = ([dict(op="operate", machine="leg_rail", command=c, completed_by=stays_on) for c in rear_up] + front_stays["objectives"]
                                  + [dict(op="operate", machine="leg_rail", command=c, requires_state=stays_on, completed_by=seated) for c in ("roll:0", "lift:down")])
-    counts_after(front_stays, [s for side in ("outer", "inner") for s in PINNED(side, "upper", "lower")], ["outer_front_stay", "inner_front_stay"])
+    starts_after(front_stays, [s for side in ("outer", "inner") for s in PINNED(side, "upper", "lower")])
     pages = [
         by_hand("Neck collar", "Bolt both collar halves round the beam's neck.", ["collar_1", "collar_2"], "H01", beam),
         by_hand("Outer hip lug", "Bolt the outer hip lug to the upper-leg beam.", ["outer_lug"], "H02", beam),
@@ -596,8 +596,8 @@ def document():
         *delivery("outer_shell", "Hold the leg by its hip and foot clamps, then crane LG-410-L onto the outer calf stay.", "A15", ["outer_calf_stay"],
                   rig=[("headstock:grip", {}), ("clamps:release", {}), ("gallery_l:low", dict(hide_when_met=True))]),
         hatch_and_clamps,
-        counts_after(by_hand("Kneecap bracket", "Bolt the bracket to the front of the shin.", ["kneecap_bracket"], "A24", ["LG-100__001"], facing_up=True),
-                     hatch_and_clamps["slots"], ["kneecap_bracket"]),
+        starts_after(by_hand("Kneecap bracket", "Bolt the bracket to the front of the shin.", ["kneecap_bracket"], "A24", ["LG-100__001"], facing_up=True),
+                     hatch_and_clamps["slots"]),
     ]
     docked_pages = [
         page("Rear thigh stays", "Bolt a stay to each side of the beam's back.", rear + rear_bolts, [dict(op="fit", slots=rear), dict(op="fit", slots=rear_bolts)], beam, step_id="A01"),
