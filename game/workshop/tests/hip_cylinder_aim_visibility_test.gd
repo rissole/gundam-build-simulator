@@ -142,6 +142,7 @@ func pages_by_input(cue: Node3D, build: String) -> void:
 		var bin: Node3D=game.bins.get(kind)
 		expect(bin!=null,build+" "+sid+": the "+kind+" bin stands in the hip aisles")
 		if bin==null:return
+		expect(shelf_glows(game,kind),"%s %s: the shelf with %s glows for its page"%[build,sid,kind])
 		var front: Vector3=game.storage.aim_point(bin)
 		var feet: Vector3=front+bin.global_basis.z*1.25;feet.y=.025
 		expect(bin.get_meta("section")=="hip_1",kind+"'s bin is in aisle 3 with the rest of the cylinders' kit: "+str(bin.get_meta("section")))
