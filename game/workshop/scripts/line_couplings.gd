@@ -2,20 +2,22 @@ extends "res://scripts/equipment.gd"
 ## What the player joins by hand at the ends of the left leg's pipes, hoses and
 ## harness (leg-armour.json `couplings`, tools/author_leg_armour.py). A fitted run
 ## stands with its ends undone, each drawn here a little way back along its axis:
-## - "nut": a union nut, wound home with E held and the mouse circled, and off again;
+## - "nut": a union nut, wound like the rigs' hand wheels (rig_controls.gd, "wheel"): E held, the
+##   mouse circled, one circle one turn, clockwise on and the other way off. Let go, it stays;
 ## - "push": a hose end pushed onto its valve until it clicks (E, and E to pull it off);
 ## - "plug": a sensor lead's plug, the same;
 ## - "ring": the harness connector's collar, a quarter turn (E).
 const Codec = preload("res://scripts/pose_codec.gd")
 const VisualModels = preload("res://scripts/visual_models.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
+const RigSounds = preload("res://scripts/rig_sounds.gd")
 const STROKE := .18 # seconds, for a push or a quarter turn
-const NUT_TURNS := 1.5 # of the mouse, all the way on
+const RING_PX := 26.0 # the hand's circle round a nut, on screen: a nut itself is a dozen pixels wide
 const VERBS := {"nut":["Tighten","Loosen"],"push":["Push on","Pull off"],"plug":["Plug in","Unplug"],"ring":["Turn","Turn back"]}
 var specs: Dictionary = {}
 var made: Dictionary = {}
 var nodes: Dictionary = {}
-## 0 undone to 1 home. A nut's is where the hand has wound it; the rest are drawing only.
+## 0 undone to 1 home, as drawn. A nut is made only when it is home.
 var drawn: Dictionary = {}
 var held := ""
 var wound := 0.0
@@ -23,6 +25,13 @@ var heading := INF
 var pending := Vector2.ZERO
 var idle := 0.0
 var spent := false
+## The held nut was home when taken in hand: what the prompt offers until E is let go.
+var was_made := false
+## Where the hand is round the nut, in radians clockwise from the top; it circles by itself until the
+## mouse first moves, to show what to do.
+var hand := 0.0
+var shown := false
+var rate := 0.0
 
 func setup(workshop: Node3D, definitions: Dictionary) -> void:
 	game=workshop;equipment_id="line_couplings";specs=definitions
@@ -38,6 +47,8 @@ func setup(workshop: Node3D, definitions: Dictionary) -> void:
 		root.add_child(visual)
 		var source: Dictionary=game.source[game.model.slot_definition(spec.owner,spec.slot).pose_source]
 		nodes[id]={"root":root,"end":visual,"home":source.transform.affine_inverse()*model.transform,"into":source.transform.affine_inverse()}
+		var voice:=AudioStreamPlayer3D.new();voice.unit_size=4;voice.max_distance=30;visual.add_child(voice)
+		nodes[id].voice=voice
 		if spec.kind=="nut":EquipmentButton.set_hold_handler(visual,_hold.bind(id))
 	game.model.changed.connect(sync)
 	sync()
@@ -61,7 +72,7 @@ func _draw_end(id: String) -> void:
 
 func physics(delta: float) -> void:
 	for id in specs:
-		if id==held:continue
+		if specs[id].kind=="nut":continue # it stays where the hand left it
 		var goal: float=1.0 if made[id] else 0.0
 		if drawn[id]==goal:continue
 		drawn[id]=move_toward(drawn[id],goal,delta/STROKE)
@@ -73,11 +84,11 @@ func point(id: String) -> Vector3:
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	for id in specs:
-		var spec: Dictionary=specs[id]
+		var spec: Dictionary=specs[id];var on: bool=was_made if id==held else made[id]
 		if not fitted(id) or not str(game.model.assemblies[spec.owner].parent).is_empty():continue
 		var extra:={"point":point(id),"on_work":true,"allowed":([spec.owner]+game.runtime.descendants(spec.owner)).map(func(at):return game.runtime.node(at)).filter(func(node):return node!=null)}
-		if spec.kind=="nut":extra.merge({"input":"spin","drag_target":self,"verb":VERBS.nut[int(made[id])]})
-		result.append(control_entry(nodes[id].end,id,str(spec.label)+": "+str(VERBS[spec.kind][int(made[id])]),.03,extra))
+		if spec.kind=="nut":extra.merge({"input":"spin","drag_target":self,"verb":VERBS.nut[int(on)]})
+		result.append(control_entry(nodes[id].end,id,str(spec.label)+": "+str(VERBS[spec.kind][int(on)]),.03,extra))
 	return result
 
 func action_error(action: String) -> String:
@@ -86,7 +97,8 @@ func action_error(action: String) -> String:
 	var spec: Dictionary=specs[action]
 	var rail=game.equipment.get_equipment("leg_rail")
 	if rail==null or rail.active_assembly!=spec.owner or not rail.at_station() or rail.moving:return "Return the leg rig to its build station first."
-	var gate: String=game.equipment.slot_state_error(spec.owner,spec.slot)
+	# The hose ends and leads show from the floor, the leg as it lies when built; the rest where their run goes on.
+	var gate: String=rail.lower_next() if spec.get("front_up",false) else game.equipment.slot_state_error(spec.owner,spec.slot)
 	if not gate.is_empty():return gate
 	return game.hands.error(equipment_id)
 
@@ -95,36 +107,62 @@ func request(action: String) -> String:
 	if not error.is_empty():return error
 	made[action]=not made[action]
 	if specs[action].kind=="nut":drawn[action]=1.0 if made[action] else 0.0;_draw_end(action)
+	_play(action,"clunk" if made[action] else "clack")
 	return ""
 
-# --- a union nut: E held, and one circle of the mouse is one turn, as on a hand wheel.
+func _play(id: String, sound: String, volume: float = 0.0) -> void:
+	var voice: AudioStreamPlayer3D=nodes[id].voice
+	voice.stream=RigSounds.stream(sound);voice.volume_db=volume;voice.play()
+
+# --- a union nut, by the hand wheels' gesture (rig_controls.gd `drag` and `_wheel_tick`).
 func _hold(on: bool, delta: float, id: String) -> void:
 	if not on:
-		if held==id:held="";spent=false
+		if held==id:held="";spent=false;_show_hand(id)
 		return
 	if held.is_empty():
 		if not action_error(id).is_empty():return
-		held=id;wound=0.0;heading=INF;pending=Vector2.ZERO;spent=false
+		held=id;wound=0.0;heading=INF;pending=Vector2.ZERO;idle=0.0;rate=0.0;hand=0.0;shown=false;spent=false;was_made=made[id]
 	if held!=id or spent:return
-	if game.camera.global_position.distance_to(point(id))>float(game.REACH)+.2:spent=true;return
+	if game.camera.global_position.distance_to(point(id))>float(game.REACH)+.2:spent=true;_show_hand(id);return
+	# A sixth of a second without circling starts a fresh gesture.
 	idle+=delta
 	if idle>.16:heading=INF;pending=Vector2.ZERO
-	if wound==0.0:return
-	var on_way: bool=not made[id]
-	# Either way round winds it: the nut knows which way it has to go.
-	drawn[id]=clampf(drawn[id]+(1.0 if on_way else -1.0)*absf(wound)/TAU/NUT_TURNS,0.0,1.0);wound=0.0
+	var turn:=wound;wound=0.0
+	# Until the mouse moves, the hand goes round the way the nut has to go, a turn in a second and a half.
+	hand+=turn if shown else (-1.0 if was_made else 1.0)*delta*TAU/1.5
+	_show_hand(id)
+	# Faster than a turn a second gears up, to 4x at 2.5 turns a second.
+	rate=lerpf(rate,absf(turn)/maxf(delta,.001)/TAU,clampf(delta*8,0,1))
+	if turn==0.0:return
+	var turns: float=float(specs[id].turn);var before: float=drawn[id]
+	drawn[id]=clampf(before+turn*(1.0+3.0*clampf((rate-1.0)/1.5,0,1))/TAU/turns,0.0,1.0)
 	_draw_end(id)
-	if drawn[id]==(1.0 if on_way else 0.0):made[id]=on_way;spent=true
+	made[id]=drawn[id]==1.0
+	if drawn[id]!=before and drawn[id] in [0.0,1.0]:spent=true;_show_hand(id);_play(id,"clunk")
+	elif floori(before*turns*8)!=floori(drawn[id]*turns*8):_play(id,"tick",-2)
 
 func drag(_action: String, motion: Vector2, _reset: bool = false) -> void:
 	if held.is_empty() or spent:return
 	idle=0.0;pending+=motion
 	if pending.length()<2.0:return
-	var now:=pending.angle();pending=Vector2.ZERO
+	var now:=pending.angle();pending=Vector2.ZERO;shown=true
 	if heading!=INF:
 		var turned:=wrapf(now-heading,-PI,PI)
 		if absf(turned)<deg_to_rad(120.0):wound+=turned
 	heading=now
+
+## The grip ring, circling the nut as the hand turns it.
+func _show_hand(id: String) -> void:
+	if game.get("hud")==null or not game.hud.has_method("show_grip"):return
+	var at: Vector3=nodes[id].end.global_transform*nodes[id].end.mesh.get_aabb().get_center()
+	var off: bool=held!=id or spent or game.camera.is_position_behind(at)
+	game.hud.show_grip(Vector2(-1,-1) if off else game.camera.unproject_position(at)+Vector2.UP.rotated(hand)*RING_PX)
+
+## Names the end still to join, for a part that waits for them all.
+func gate_refusal(reason: String) -> String:
+	for id in specs:
+		if fitted(id) and not made[id]:return open_error(specs[id].owner)
+	return reason
 
 func open_error(owner: String) -> String:
 	for id in specs:

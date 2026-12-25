@@ -206,7 +206,7 @@ DEEP_AISLES = {
  "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1], east=[]),
  "limbs_torso": dict(id="legs", title="Legs", codes="LG", colour=LEGS_COLOUR,
     west=[("L",["LG-444",None]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B",None])],
-    east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L",None]),("s",["LG-502-A","LG-502-B",None])]),
+    east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L",None]),("c",["LG-502-A","LG-502-B",None])]),
 }
 
 

@@ -69,8 +69,8 @@ func setup() -> void:
 	for item in game.model.items.values():
 		if item.location!="bin" or game.type_sources.has(item.kind):continue
 		game.type_sources[item.kind] = item.source_id
-		if game.model.definitions.parts[item.kind].carry_class=="pocket":continue
 		var uid: String = game.leg_content.mirror_sources.get(item.source_id,item.source_id)
+		if game.model.definitions.parts[item.kind].carry_class=="pocket":continue
 		if not game.source.has(uid):
 			LegSourceGeometry.add_sources(game.source,{"sources":{uid:game.leg_content.sources[uid]}})
 		if uid!=item.source_id:Mirror.ensure(game.source,item.source_id,uid)
@@ -150,11 +150,11 @@ func stock() -> void:
 			if not prop.global_basis.get_scale().is_equal_approx(Vector3.ONE):scaled.append(part.family)
 			# A part with a detailed model (visual_models.gd) shows that mesh instead.
 			if prop.mesh!=game.source[game.type_sources[kind]].mesh and not prop.has_meta("visual_model"):errors.append(kind)
-			var bounds := prop.transform*prop.mesh.get_aabb()
+			var bounds := drawn_box(prop,prop.transform)
 			# A detailed model is true size; the PV-530 cap (0.55 m at its
-			# thinnest) and the leg's service block (0.544 m) may overhang the
-			# 0.54 m shelf by up to 1 cm.
-			var half_depth: float = .281 if kind in ["pv-530-l","pv-530-r","lg-250-l"] and prop.has_meta("visual_model") else .271
+			# thinnest), the leg's service block (0.544 m) and its propellant
+			# pipes (0.551 m) may overhang the 0.54 m shelf by up to 1 cm.
+			var half_depth: float = .281 if kind in ["pv-530-l","pv-530-r","lg-250-l","lg-503-l"] and prop.has_meta("visual_model") else .271
 			if bounds.position.z<-half_depth or bounds.end.z>half_depth:errors.append(kind+" deeper than its shelf")
 		bins[kind] = true
 	expect(scaled.is_empty(),"Every shelf and bay displays its full-size source mesh. Scaled parts "+str(scaled))
@@ -362,6 +362,14 @@ func panel_racks() -> void:
 func distance_to_box(point: Vector3, box: AABB) -> float:
 	return point.distance_to(point.clamp(box.position,box.end))
 
+## The box round a mesh; a part lying tilted on its shelf (part_storage.gd _display) by its own points.
+func drawn_box(node: MeshInstance3D, at: Transform3D) -> AABB:
+	if node.name!="ShelfPart" or fmod(node.rotation_degrees.x,90.0)==0 and fmod(node.rotation_degrees.z,90.0)==0:return at*node.mesh.get_aabb()
+	var points: PackedVector3Array = at*node.mesh.get_faces()
+	var box := AABB(points[0],Vector3.ZERO)
+	for point in points:box = box.expand(point)
+	return box
+
 func geometry() -> void:
 	for bench in hall.benches:
 		var frame = game.get_node(bench.id)
@@ -385,11 +393,10 @@ func geometry() -> void:
 		for node in parent.find_children("*","Node3D",true,false):
 			# The orientation room's stands sit on its raised floor, outside the hall.
 			if node.global_position.x<layout.workshop.orientation.annex.x1:continue
-			var bounds: AABB
-			if node is MeshInstance3D:bounds = node.mesh.get_aabb()
-			elif node is CollisionShape3D:bounds = node.shape.get_debug_mesh().get_aabb()
+			var box: AABB
+			if node is MeshInstance3D:box = drawn_box(node,node.global_transform)
+			elif node is CollisionShape3D:box = node.global_transform*node.shape.get_debug_mesh().get_aabb()
 			else:continue
-			var box: AABB = node.global_transform*bounds
 			# Stock and shelving stay under 3.2 m; only the aisle signs over them hang
 			# higher, to be out of a carried part's way (carried_clear).
 			var over_aisle: bool = box.position.y>hall.height-.001 and box.end.y<hall.header[1]+.001 and hall.sections.any(func(s):return absf(box.get_center().z-s.get("sign_z",s.z1)+.04)<.05)

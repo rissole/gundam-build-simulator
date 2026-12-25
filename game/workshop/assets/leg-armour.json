@@ -11522,15 +11522,13 @@
       "state": {
        "pipe_nuts": 2,
        "harness_ring": 1,
-       "outer_lead": 1,
+       "sensor_leads": 2,
        "outer_nuts": 2,
-       "outer_ends": 2,
-       "inner_lead": 1,
-       "inner_nuts": 2,
-       "inner_ends": 2
+       "hose_ends": 4,
+       "inner_nuts": 2
       }
      },
-     "state_refusal": "Join the pipes and hoses first."
+     "state_refusal": "Push the hose ends on first."
     },
     "inner_cheek/washer_1": {
      "accepts": "lg-w36",
@@ -21898,7 +21896,7 @@
     },
     {
      "title": "Feed manifold and outer hoses",
-     "goal": "Carry the feed manifold and the outer hoses up on the walkway. Bolt down the manifold's outer side, then join the hoses to the knee manifold and the outer cylinder.",
+     "goal": "Carry the feed manifold and the outer hoses up on the walkway and fit both. To tighten a hose nut, hold E, then circle the mouse clockwise.",
      "slots": [
       "feed_manifold",
       "feed_manifold/washer_1",
@@ -21943,12 +21941,6 @@
           "state": {
            "outer_nuts": 2
           }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "outer_ends": 2
-          }
          }
         ]
        }
@@ -21987,12 +21979,6 @@
           "machine": "line_couplings",
           "state": {
            "outer_nuts": 2
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "outer_ends": 2
           }
          }
         ]
@@ -22033,12 +22019,6 @@
           "state": {
            "outer_nuts": 2
           }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "outer_ends": 2
-          }
          }
         ]
        }
@@ -22077,12 +22057,6 @@
           "machine": "line_couplings",
           "state": {
            "outer_nuts": 2
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "outer_ends": 2
           }
          }
         ]
@@ -22123,12 +22097,6 @@
           "state": {
            "outer_nuts": 2
           }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "outer_ends": 2
-          }
          }
         ]
        }
@@ -22158,11 +22126,6 @@
        "op": "operate",
        "machine": "line_couplings",
        "command": "outer_nuts"
-      },
-      {
-       "op": "operate",
-       "machine": "line_couplings",
-       "command": "outer_ends"
       },
       {
        "op": "operate",
@@ -22198,12 +22161,6 @@
           "machine": "line_couplings",
           "state": {
            "outer_nuts": 2
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "outer_ends": 2
           }
          }
         ]
@@ -22867,7 +22824,7 @@
     },
     {
      "title": "Thigh harness",
-     "goal": "Plug the harness into the service block and turn its collar, then plug its outer lead into the outer cylinder's sensor.",
+     "goal": "Plug the harness into the service block and turn its collar.",
      "slots": [
       "thigh_harness"
      ],
@@ -22886,12 +22843,6 @@
           "machine": "line_couplings",
           "state": {
            "harness_ring": 1
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "outer_lead": 1
           }
          }
         ]
@@ -22912,12 +22863,6 @@
           "state": {
            "harness_ring": 1
           }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "outer_lead": 1
-          }
          }
         ]
        }
@@ -22936,12 +22881,6 @@
           "machine": "line_couplings",
           "state": {
            "harness_ring": 1
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "outer_lead": 1
           }
          }
         ]
@@ -22962,12 +22901,6 @@
           "state": {
            "harness_ring": 1
           }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "outer_lead": 1
-          }
          }
         ]
        }
@@ -22987,38 +22920,6 @@
           "state": {
            "harness_ring": 1
           }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "outer_lead": 1
-          }
-         }
-        ]
-       },
-       "hide_when_met": true
-      },
-      {
-       "op": "operate",
-       "machine": "leg_rail",
-       "command": "gallery_r:low",
-       "completed_by": {
-        "all": [
-         {
-          "owner": "left_leg",
-          "slot": "thigh_harness"
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "harness_ring": 1
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "outer_lead": 1
-          }
          }
         ]
        },
@@ -23034,11 +22935,6 @@
        "op": "operate",
        "machine": "line_couplings",
        "command": "harness_ring"
-      },
-      {
-       "op": "operate",
-       "machine": "line_couplings",
-       "command": "outer_lead"
       }
      ],
      "view": "components",
@@ -23074,7 +22970,7 @@
     },
     {
      "title": "Inner hoses",
-     "goal": "Carry the inner hoses up on the walkway. Tighten the pipe nuts, join the hoses to the knee manifold and the inner cylinder, then plug in the inner sensor lead.",
+     "goal": "Carry the inner hoses up on the walkway. Tighten the pipe nuts, then fit the hoses and tighten their nuts.",
      "slots": [
       "inner_hoses"
      ],
@@ -23099,18 +22995,6 @@
           "machine": "line_couplings",
           "state": {
            "inner_nuts": 2
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "inner_ends": 2
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "inner_lead": 1
           }
          }
         ]
@@ -23137,18 +23021,6 @@
           "state": {
            "inner_nuts": 2
           }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "inner_ends": 2
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "inner_lead": 1
-          }
          }
         ]
        }
@@ -23173,18 +23045,6 @@
           "machine": "line_couplings",
           "state": {
            "inner_nuts": 2
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "inner_ends": 2
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "inner_lead": 1
           }
          }
         ]
@@ -23211,18 +23071,6 @@
           "state": {
            "inner_nuts": 2
           }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "inner_ends": 2
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "inner_lead": 1
-          }
          }
         ]
        }
@@ -23248,18 +23096,6 @@
           "state": {
            "inner_nuts": 2
           }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "inner_ends": 2
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "inner_lead": 1
-          }
          }
         ]
        }
@@ -23282,16 +23118,6 @@
       },
       {
        "op": "operate",
-       "machine": "line_couplings",
-       "command": "inner_ends"
-      },
-      {
-       "op": "operate",
-       "machine": "line_couplings",
-       "command": "inner_lead"
-      },
-      {
-       "op": "operate",
        "machine": "leg_rail",
        "command": "gallery_l:low",
        "requires_state": {
@@ -23310,18 +23136,6 @@
           "machine": "line_couplings",
           "state": {
            "inner_nuts": 2
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "inner_ends": 2
-          }
-         },
-         {
-          "machine": "line_couplings",
-          "state": {
-           "inner_lead": 1
           }
          }
         ]
@@ -23747,6 +23561,53 @@
       }
      ],
      "step_id": "A21"
+    },
+    {
+     "title": "Hose ends and sensor leads",
+     "goal": "From the floor under the knee, push both hoses onto each knee cylinder and plug in both sensor leads.",
+     "slots": [],
+     "objectives": [
+      {
+       "op": "operate",
+       "machine": "line_couplings",
+       "command": "hose_ends"
+      },
+      {
+       "op": "operate",
+       "machine": "line_couplings",
+       "command": "sensor_leads"
+      }
+     ],
+     "view": "components",
+     "context_sources": [
+      "LG-502-A__001",
+      "LG-502-B__001",
+      "LG-510__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Hose ends and sensor leads",
+       "sources": [],
+       "context": [
+        "LG-502-A__001",
+        "LG-502-B__001",
+        "LG-510__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "step_id": "V07"
     },
     {
      "title": "Thigh stays",
@@ -46160,23 +46021,13 @@
    0
   ],
   "LG-503-L": [
-   0,
    90,
+   0,
    90
   ],
   "LG-510": [
+   45,
    0,
-   90,
-   90
-  ],
-  "LG-502-A": [
-   0,
-   90,
-   90
-  ],
-  "LG-502-B": [
-   0,
-   90,
    90
   ]
  },
@@ -46257,7 +46108,7 @@
     7.044,
     0.396
    ],
-   "turn": 3
+   "turn": 2
   },
   "pipe_nut_2": {
    "owner": "left_leg",
@@ -46297,7 +46148,7 @@
     7.076,
     0.396
    ],
-   "turn": 3
+   "turn": 2
   },
   "harness_ring": {
    "owner": "left_leg",
@@ -46345,10 +46196,10 @@
    "model": "thigh-channel",
    "part": "LG-510__001",
    "node": "LG-510__001.outer_lead",
-   "group": "outer_lead",
+   "group": "sensor_leads",
    "kind": "plug",
    "label": "Outer sensor lead",
-   "row": "Plug in the outer sensor lead",
+   "row": "Plug in the sensor leads",
    "box": [
     [
      -0.3405,
@@ -46376,7 +46227,8 @@
     -0.29,
     6.1,
     0.535
-   ]
+   ],
+   "front_up": true
   },
   "outer_nut_1": {
    "owner": "left_leg",
@@ -46416,7 +46268,7 @@
     6.86,
     0.411
    ],
-   "turn": 3
+   "turn": 2
   },
   "outer_nut_2": {
    "owner": "left_leg",
@@ -46456,7 +46308,7 @@
     6.8,
     0.411
    ],
-   "turn": 3
+   "turn": 2
   },
   "outer_end_1": {
    "owner": "left_leg",
@@ -46464,7 +46316,7 @@
    "model": "thigh-channel",
    "part": "LG-502-A__001",
    "node": "LG-502-A__001.outer_end_1",
-   "group": "outer_ends",
+   "group": "hose_ends",
    "kind": "push",
    "label": "Outer hose end",
    "row": "Push the hose ends on",
@@ -46495,7 +46347,8 @@
     -0.222,
     6.3,
     0.545
-   ]
+   ],
+   "front_up": true
   },
   "outer_end_2": {
    "owner": "left_leg",
@@ -46503,7 +46356,7 @@
    "model": "thigh-channel",
    "part": "LG-502-A__001",
    "node": "LG-502-A__001.outer_end_2",
-   "group": "outer_ends",
+   "group": "hose_ends",
    "kind": "push",
    "label": "Outer hose end",
    "row": "Push the hose ends on",
@@ -46534,7 +46387,8 @@
     -0.222,
     6.245,
     0.545
-   ]
+   ],
+   "front_up": true
   },
   "inner_lead": {
    "owner": "left_leg",
@@ -46542,10 +46396,10 @@
    "model": "thigh-channel",
    "part": "LG-510__001",
    "node": "LG-510__001.inner_lead",
-   "group": "inner_lead",
+   "group": "sensor_leads",
    "kind": "plug",
    "label": "Inner sensor lead",
-   "row": "Plug in the inner sensor lead",
+   "row": "Plug in the sensor leads",
    "box": [
     [
      0.2145,
@@ -46573,7 +46427,8 @@
     0.29,
     6.1,
     0.535
-   ]
+   ],
+   "front_up": true
   },
   "inner_nut_1": {
    "owner": "left_leg",
@@ -46613,7 +46468,7 @@
     6.86,
     0.411
    ],
-   "turn": 3
+   "turn": 2
   },
   "inner_nut_2": {
    "owner": "left_leg",
@@ -46653,7 +46508,7 @@
     6.8,
     0.411
    ],
-   "turn": 3
+   "turn": 2
   },
   "inner_end_1": {
    "owner": "left_leg",
@@ -46661,7 +46516,7 @@
    "model": "thigh-channel",
    "part": "LG-502-B__001",
    "node": "LG-502-B__001.inner_end_1",
-   "group": "inner_ends",
+   "group": "hose_ends",
    "kind": "push",
    "label": "Inner hose end",
    "row": "Push the hose ends on",
@@ -46692,7 +46547,8 @@
     0.222,
     6.3,
     0.545
-   ]
+   ],
+   "front_up": true
   },
   "inner_end_2": {
    "owner": "left_leg",
@@ -46700,7 +46556,7 @@
    "model": "thigh-channel",
    "part": "LG-502-B__001",
    "node": "LG-502-B__001.inner_end_2",
-   "group": "inner_ends",
+   "group": "hose_ends",
    "kind": "push",
    "label": "Inner hose end",
    "row": "Push the hose ends on",
@@ -46731,7 +46587,8 @@
     0.222,
     6.245,
     0.545
-   ]
+   ],
+   "front_up": true
   }
  },
  "waits_on": {
