@@ -176,9 +176,11 @@ func walked_fit(sid: String, enough: int = 10, settle_ticks: int = 3) -> bool:
 	return false
 
 ## Clear places to stand within reach of a connection, 0.1 m apart, on the floor the player is on.
-func floor_places(sid: String) -> Array[Vector3]:
+func floor_places(sid: String) -> Array[Vector3]:return places_near(game.components.slot_point(LEG,sid))
+
+func places_near(point: Vector3) -> Array[Vector3]:
 	var found: Array[Vector3]=[]
-	var point: Vector3=game.components.slot_point(LEG,sid);var level: float=game.player.global_position.y
+	var level: float=game.player.global_position.y
 	var space: PhysicsDirectSpaceState3D=game.get_world_3d().direct_space_state
 	var body:=PhysicsShapeQueryParameters3D.new();var capsule:=CapsuleShape3D.new();capsule.radius=.3;capsule.height=1.7;body.shape=capsule
 	body.collision_mask=game.WORLD_MASK;body.exclude=[game.player.get_rid()]

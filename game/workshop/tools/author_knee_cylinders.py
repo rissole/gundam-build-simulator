@@ -142,6 +142,8 @@ PIECES = [
     ("rail/", "H-12040", [[.1295, 1.555, 0], [.1295, 1.595, 0]], "rod", ["rail"], "x"),
     ("index_pin", "LG-354", [tube([.118, .84, 0], .018, 0, .064, "x")], None, ["rail/bolt_1", "rail/bolt_2"], [.15, .84, 0]),
 ]
+# The model's own numbers, where they don't follow the build's order: a source takes the model of its name.
+MODEL_IDS = {"wear_ring_1": "LG-355__002", "wear_ring_2": "LG-355__001"}
 small = lambda sid, count: [f"{sid}/{part}_{n}" for n in range(1, count + 1) for part in ("washer", "bolt")]
 PAGES = [
     ("Rod seal and gland", "Slide the seal, the gland nut, its O-ring and the wiper onto the rod.", ["rod_seal", "gland", "gland_ring", "wiper"]),
@@ -206,10 +208,10 @@ def document():
         count[family] = count.get(family, 0) + 1
         return f"{family}__{'K' if family in SHARED else ''}{count[family]:03}"
 
-    def place(sid, family, shapes, group, requires, aim, frame=(basis, origin, angles)):
+    def place(sid, family, shapes, group, requires, aim, frame=(basis, origin, angles), uid=None):
         """One source and its slot; the source's own frame is on the piece's middle."""
         at = middle(shapes) if sid != "root" else [0, ROD_MIDDLE, 0]
-        uid = name(family)
+        uid = uid or MODEL_IDS.get(sid) or name(family)
         moved = [dict(s, center=[r(s["center"][k] - at[k]) for k in range(3)]) for s in shapes]
         sources[uid] = dict(family=family, position=[r(turn(frame[0], at)[k] + frame[1][k]) for k in range(3)], rotation_degrees=frame[2], primitives=moved)
         slots[sid] = dict(accepts=key_of(family), pose_source=uid, requires=requires, label=label(family), **(dict(merge_group=group) if group else dict(render="separate")))
@@ -248,6 +250,7 @@ def document():
         stock(uid, sources[uid]["family"], uid, "loose" if uid.startswith("LG-343") else "bin")
     for uid in first:  # the second cylinder: the same pieces again
         family = sources[uid]["family"]
+        count[family] = max(count.get(family, 0), sum(s["family"] == family for s in sources.values()))
         stock(name(family), family, uid, "loose" if family == "LG-343" else "bin")
 
     def page(title, goal, ids, objectives, uids, context=(), **extra):
@@ -277,6 +280,7 @@ def document():
         out = -1 if side == "outer" else 1
         hung = f"{side}_cylinder"
         slots[hung] = dict(assembly=C, milestone="ready", snap_position=[r(turn(m, [0, ROD_MIDDLE, 0])[k] + t[k]) for k in range(3)], snap_rotation_degrees=euler(m),
+                           target_position=[r(turn(m, [0, MIDDLE, 0])[k] + t[k]) for k in range(3)],
                            label="Knee cylinder", requires=[*armour.BRACKET_ON(f"{side}_upper"), *armour.BRACKET_ON(f"{side}_lower")], **rear_up)
         fitted = []
         for end, group, number in zip(("upper", "lower"), ("thigh_frame", "shin_frame"), pins):
@@ -288,10 +292,10 @@ def document():
             face = x0 if out < 0 else x1
             y, z = (y0 + y1) / 2, (z0 + z1) / 2
             place(f"{hung}/{end}_pin", "LG-P95280", [tube([(x0 + x1) / 2, y, z], .0475, 0, x1 - x0, "x"), tube([face - out * .0175, y, z], (y1 - y0) / 2, 0, .035, "x")],
-                  group, [hung], [face, y, z], flat)
+                  group, [hung], [face, y, z], flat, pin)
             plate = bounds(keeper)
             place(f"{hung}/{end}_keeper", "LG-K95", [box([sum(b) / 2 for b in plate], [b[1] - b[0] for b in plate])], group, [f"{hung}/{end}_pin"],
-                  [plate[0][0] if out < 0 else plate[0][1], *(sum(b) / 2 for b in plate[1:])], flat)
+                  [plate[0][0] if out < 0 else plate[0][1], *(sum(b) / 2 for b in plate[1:])], flat, keeper)
             seat = godot(owned(keeper, "H-12030")[1]["seat"])
             at = lambda d: [seat[0] + out * d, seat[1], seat[2]]
             outer, bore, _ = WASHERS["W-12"]

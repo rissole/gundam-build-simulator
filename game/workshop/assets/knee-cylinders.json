@@ -1044,7 +1044,7 @@
     },
     "wear_ring_1": {
      "accepts": "lg-355",
-     "pose_source": "LG-355__001",
+     "pose_source": "LG-355__002",
      "requires": [
       "gland_ring"
      ],
@@ -1071,7 +1071,7 @@
     },
     "wear_ring_2": {
      "accepts": "lg-355",
-     "pose_source": "LG-355__002",
+     "pose_source": "LG-355__001",
      "requires": [
       "magnet_ring"
      ],
@@ -1743,10 +1743,10 @@
       {
        "title": "Piston rings",
        "sources": [
-        "LG-355__001",
+        "LG-355__002",
         "LG-357__001",
         "LG-356__001",
-        "LG-355__002"
+        "LG-355__001"
        ],
        "context": [],
        "offsets": {},
@@ -2673,6 +2673,11 @@
       0.0,
       180.0
      ],
+     "target_position": [
+      -0.46,
+      5.6651,
+      0.47
+     ],
      "label": "Knee cylinder",
      "requires": [
       "outer_upper_bracket/bolt_1",
@@ -2788,7 +2793,7 @@
     },
     "outer_cylinder/lower_pin": {
      "accepts": "lg-p95280",
-     "pose_source": "LG-P95280__002",
+     "pose_source": "LG-P95280__003",
      "requires": [
       "outer_cylinder"
      ],
@@ -2811,7 +2816,7 @@
     },
     "outer_cylinder/lower_keeper": {
      "accepts": "lg-k95",
-     "pose_source": "LG-K95__002",
+     "pose_source": "LG-K95__003",
      "requires": [
       "outer_cylinder/lower_pin"
      ],
@@ -2891,6 +2896,11 @@
       180.0,
       180.0
      ],
+     "target_position": [
+      0.46,
+      5.6651,
+      0.47
+     ],
      "label": "Knee cylinder",
      "requires": [
       "inner_upper_bracket/bolt_1",
@@ -2914,7 +2924,7 @@
     },
     "inner_cylinder/upper_pin": {
      "accepts": "lg-p95280",
-     "pose_source": "LG-P95280__003",
+     "pose_source": "LG-P95280__002",
      "requires": [
       "inner_cylinder"
      ],
@@ -2937,7 +2947,7 @@
     },
     "inner_cylinder/upper_keeper": {
      "accepts": "lg-k95",
-     "pose_source": "LG-K95__003",
+     "pose_source": "LG-K95__002",
      "requires": [
       "inner_cylinder/upper_pin"
      ],
@@ -3369,8 +3379,8 @@
         "LG-K95__001",
         "W-12__K021",
         "H-12030__K009",
-        "LG-P95280__002",
-        "LG-K95__002",
+        "LG-P95280__003",
+        "LG-K95__003",
         "W-12__K022",
         "H-12030__K010"
        ],
@@ -3660,8 +3670,8 @@
       {
        "title": "Inner knee cylinder",
        "sources": [
-        "LG-P95280__003",
-        "LG-K95__003",
+        "LG-P95280__002",
+        "LG-K95__002",
         "W-12__K023",
         "H-12030__K011",
         "LG-P95280__004",
@@ -3728,8 +3738,8 @@
    "location": "bin"
   },
   {
-   "instance_id": "LG-355__001",
-   "source_id": "LG-355__001",
+   "instance_id": "LG-355__002",
+   "source_id": "LG-355__002",
    "part_id": "LG-355",
    "kind": "lg-355",
    "location": "bin"
@@ -3749,8 +3759,8 @@
    "location": "bin"
   },
   {
-   "instance_id": "LG-355__002",
-   "source_id": "LG-355__002",
+   "instance_id": "LG-355__001",
+   "source_id": "LG-355__001",
    "part_id": "LG-355",
    "kind": "lg-355",
    "location": "bin"
@@ -4072,7 +4082,7 @@
   },
   {
    "instance_id": "LG-355__003",
-   "source_id": "LG-355__001",
+   "source_id": "LG-355__002",
    "part_id": "LG-355",
    "kind": "lg-355",
    "location": "bin"
@@ -4093,7 +4103,7 @@
   },
   {
    "instance_id": "LG-355__004",
-   "source_id": "LG-355__002",
+   "source_id": "LG-355__001",
    "part_id": "LG-355",
    "kind": "lg-355",
    "location": "bin"
@@ -4407,15 +4417,15 @@
    "location": "bin"
   },
   {
-   "instance_id": "LG-P95280__002",
-   "source_id": "LG-P95280__002",
+   "instance_id": "LG-P95280__003",
+   "source_id": "LG-P95280__003",
    "part_id": "LG-P95280",
    "kind": "lg-p95280",
    "location": "bin"
   },
   {
-   "instance_id": "LG-K95__002",
-   "source_id": "LG-K95__002",
+   "instance_id": "LG-K95__003",
+   "source_id": "LG-K95__003",
    "part_id": "LG-K95",
    "kind": "lg-k95",
    "location": "bin"
@@ -4435,15 +4445,15 @@
    "location": "bin"
   },
   {
-   "instance_id": "LG-P95280__003",
-   "source_id": "LG-P95280__003",
+   "instance_id": "LG-P95280__002",
+   "source_id": "LG-P95280__002",
    "part_id": "LG-P95280",
    "kind": "lg-p95280",
    "location": "bin"
   },
   {
-   "instance_id": "LG-K95__003",
-   "source_id": "LG-K95__003",
+   "instance_id": "LG-K95__002",
+   "source_id": "LG-K95__002",
    "part_id": "LG-K95",
    "kind": "lg-k95",
    "location": "bin"
@@ -4639,7 +4649,7 @@
     }
    ]
   },
-  "LG-355__001": {
+  "LG-355__002": {
    "family": "LG-355",
    "position": [
     -0.46,
@@ -4720,7 +4730,7 @@
     }
    ]
   },
-  "LG-355__002": {
+  "LG-355__001": {
    "family": "LG-355",
    "position": [
     -0.46,
@@ -6258,7 +6268,7 @@
     }
    ]
   },
-  "LG-P95280__002": {
+  "LG-P95280__003": {
    "family": "LG-P95280",
    "position": [
     -0.475,
@@ -6297,7 +6307,7 @@
     }
    ]
   },
-  "LG-K95__002": {
+  "LG-K95__003": {
    "family": "LG-K95",
    "position": [
     -0.5845,
@@ -6391,7 +6401,7 @@
     }
    ]
   },
-  "LG-P95280__003": {
+  "LG-P95280__002": {
    "family": "LG-P95280",
    "position": [
     0.475,
@@ -6430,7 +6440,7 @@
     }
    ]
   },
-  "LG-K95__003": {
+  "LG-K95__002": {
    "family": "LG-K95",
    "position": [
     0.5845,
