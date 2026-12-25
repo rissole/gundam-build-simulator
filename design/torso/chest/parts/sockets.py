@@ -41,13 +41,15 @@ def shell(r0, r1, t0, t1, mid=None, gap=0, rho=0, half=45, side=None):
     for r in (r0, r1): fs += [("soft", [P(r, i/N, j/n), P(r, i/N, (j+1)/n), P(r, (i+1)/N, (j+1)/n), P(r, (i+1)/N, j/n)]) for i in range(N) for j in range(n)]
     fs += [("soft", [P(r0, i, j/n), P(r0, i, (j+1)/n), P(r1, i, (j+1)/n), P(r1, i, j/n)]) for i in (0, 1) for j in range(n)]
     if w: fs += [("soft", [P(r0, i/N, g), P(r0, (i+1)/N, g), P(r1, (i+1)/N, g), P(r1, i/N, g)]) for i in range(N) for g in (0, 1)]
-    pts = [p for f in fs for p in f[1]]; k = .004; q = _shape(pts, dep, fs); q.lo = tuple(v-k for v in q.lo); q.hi = tuple(v+k for v in q.hi); return q
+    pts = [p for f in fs for p in f[1]]; k = .004; q = _shape(pts, dep, fs); q.lo = tuple(v-k for v in q.lo); q.hi = tuple(v+k for v in q.hi); q.dirs = [D(1), D(0, *cs(mid or 0))]; return q
 def turned(s, M, o):
     """Shape s, given in (t,a,b) by L, put somewhere else: M maps t, a, b to world directions, o is where C goes."""
     f = lambda p: (lambda q: tuple(o[i]+sum(q[k]*M[k][i] for k in range(3)) for i in range(3)))(loc(p))
     def dep(p): q = [p[i]-o[i] for i in range(3)]; return s.depth(L(*(kit._dot(q, M[k]) for k in range(3))))
     fs = [("soft", [f(v) for v in q[1]]) if q[0] == "soft" else [f(v) for v in q] for q in s.faces]; c = [f((x, y, z)) for x in (s.lo[0], s.hi[0]) for y in (s.lo[1], s.hi[1]) for z in (s.lo[2], s.hi[2])]
-    pts = [v for q in fs for v in (q[1] if q[0] == "soft" else q)]; g = _shape(pts or c, dep, fs); g.lo = tuple(v-.002 for v in g.lo); g.hi = tuple(v+.002 for v in g.hi); return g
+    pts = [v for q in fs for v in (q[1] if q[0] == "soft" else q)]; g = _shape(pts or c, dep, fs); g.lo = tuple(v-.002 for v in g.lo); g.hi = tuple(v+.002 for v in g.hi)
+    if hasattr(s, "rod"): a, d, n, r = s.rod; b = f(a); g.rod, g.bore, g.far = (b, tuple(y-x for x, y in zip(b, f(tuple(u+v for u, v in zip(a, d))))), n, r), s.bore, s.far
+    return g
 def bore(p, d, n, dia): return rod(tuple(p[i]-.001*d[i] for i in range(3)), d, n+.002, dia/2000)
 def sink(p, d, dia, deep=.06): return rod(p, neg(d), deep, dia*.00075+.001)
 P = []
@@ -124,7 +126,7 @@ add("R-732", "Big spring ring", "snap", [cyl(.0015, .0085, .3745, .352)], "holds
 n = port(90); add("CH-826", "Nipple holder", "ports", [rod(at(n, .37), n, .061, .005, m=10), rod(at(n, .431), n, .010, .010, m=6)], "carries the small nipple in the larger port", "threaded into the front petal's port", "its thread, turned in by hand", way=[tuple(.1*v for v in n)], cut=[rod(at(n, .36), n, .09, .0015), rod(at(n, .4364), n, .01, .003)], mat="brass", made="brass", carry="pocket", apart=tuple(.60*v for v in n))
 add("G-01", "Grease nipple", "ports", [rod(at(n, .4365), n, .0045, .003, m=10), rod(at(n, .441), n, .006, .0045, m=10)], "where the grease goes in", "M6 thread in its holder", "its thread, turned in by hand", way=[tuple(.1*v for v in n)], mat="brass", made="brass", carry="pocket", apart=tuple(.72*v for v in n))
 n = port(270); add("CH-823", "Angle sensor", "ports", [rod(at(n, .368), n, .073, .005, m=10), rod(at(n, .440), n, .032, .028, m=16)], "feels which way the arm's ball has turned, through a hole beside the liners", "its threaded nose in the rear petal's port, then a lock nut", "its thread, turned in by hand", way=[tuple(.1*v for v in n)], mat="ivory", made="sealed case", carry="pocket", ready="sealed electronics", apart=tuple(.74*v for v in n))
-add("N-10", "M10 nut", "ports", [rod(at(n, .4315), n, .008, .0085, .0051, m=6)], "locks the sensor", "M10 thread on the sensor's nose", "sits on the nose", way=[], tool="torque wrench", mat="steel", carry="pocket", apart=tuple(.60*v for v in n))
+add("N-10", "M10 nut", "ports", [rod(at(n, .4315), n, .008, .0095, .0051, m=6)], "locks the sensor", "M10 thread on the sensor's nose", "sits on the nose", way=[], tool="torque wrench", mat="steel", carry="pocket", apart=tuple(.60*v for v in n))
 n = port(0); add("OR-010", "Seal ring 10", "bleed", [rod(at(n, .431), n, .003, .0085, .0052, m=14)], "keeps the grease in", "squeezed under the screw's head", "sits on the screw", way=[tuple(.08*v for v in n)], mat="rubber", made="rubber", carry="pocket", apart=tuple(.60*v for v in n))
 screw("bleed", "bleed", [at(n, .434)], neg(n), 10, 50, "shuts the hole the old grease comes out of", apart=.70)
 
@@ -206,7 +208,7 @@ add("CH-848", "Plug bracket", "armplug", [box(1.80, 1.905, .30, .312, 14.50, 14.
 screw("bracket", "armplug", [(x, .312, z) for x, z in BR], neg(Y), 12, 30, "holds the plug bracket", apart=(.05, .56, .35))
 add("CH-849", "Arm plug", "armplug", [rod((2.25, .412, 14.46), Y, .025, .027), rod((2.25, .437, 14.46), Y, .008, .038), rod((2.25, .445, 14.46), Y, .030, .030, .020)], "the arm's own cable plugs in here", "pushes on to the cable's end and turns into the bracket", "clicks on the cable", way=[(0, .15, 0)], mat="yellow", made="sealed plug", carry="pocket", ready="sealed contacts", apart=(.20, .66, .35))
 add("CH-825", "Dust cap", "dustcap", [cyl(.045, .070, .3675), lbox(.070, .10, -.10, .10, -.012, .012)], "keeps the greased bearing clean until the arm comes", "its rubber edge grips the rim", "its own grip", way=[D(.35)], mat="green", made="rubber on a plate", carry="two-hand", apart=D(.36))
-add("D-40270", "Pin", "locate", [rod((1.615, -1.096, 14.34), Y, .270, .0199)], "carries the arm's weight, so the bolts only clamp", "driven through the beam into the tongue", "its fit", way=[(0, -.30, 0)], at=[(0, 0, 0), (0, 0, .12)], tool="mallet", mat="steel", carry="hand", apart=(0, -.60, 0))
+add("D-40270", "Pin", "locate", [rod((1.615, -1.096, 14.34), Y, .270, .020)], "carries the arm's weight, so the bolts only clamp", "driven through the beam into the tongue", "its fit", way=[(0, -.30, 0)], at=[(0, 0, 0), (0, 0, .12)], tool="mallet", mat="steel", carry="hand", apart=(0, -.60, 0))
 add("W-24", "M24 washer", "bolt", [rod((1.57, -1.104, 14.27), Y, .004, .022, .0123)], "spreads the bolt's load", "clamped under the bolt", "the bolt, threaded through it", way=[(0, -.03, 0)], at=[(x-1.57, 0, z-14.27) for x, z in RT], mat="steel", carry="pocket", apart=(0, -.50, 0))
 screw("root", "bolt", [(x, -1.104, z) for x, z in RT], Y, 24, 300, "holds the shoulder to the beam's end", apart=.70, way=.32)
 
@@ -256,7 +258,7 @@ of = lambda *pages: {p.pn for p in P if p.page in pages}; CUP, ROOT = of("rim", 
 LATE = of("locate", "bolt")
 kit.ways(P, {'N-10': 'spun on along its screw'})
 SUB = Sub("sockets", "Shoulder socket", (801, 849), (1.40, 2.99, -1.135, .73, 13.40, 14.865), PAGES, P, view=(35, 14), units=2, fixed=FIXED,
-    fits=[("CH-825", "CH-811", "a rubber edge squeezed into the rim"), ("R-732", "CH-811", "a split spring ring: squeezed small to pass the rim's edge, then it springs out into the groove; `more` checks that it sits free there")],
+    fits=[("CH-824", "CH-823", "the lead's plug, 2 mm into the sensor's socket"), ("CH-825", "CH-811", "a rubber edge squeezed into the rim"), ("R-732", "CH-811", "a split spring ring: squeezed small to pass the rim's edge, then it springs out into the groove; `more` checks that it sits free there")],
     # the way in from the side, 0.8 m in two halves so the steps are 20 mm; the pins and bolts from behind aren't in yet
     moves=[*[(f"Into the shoulder, {n} half", {p.pn for p in P}-LATE, (lambda t, a=a: (a+.4*(1-t), 0, 0)), LATE) for n, a in (("first", .4), ("second", 0))], ("Cup onto the root", CUP, lambda t: (.3*(1-t), 0, 0), {p.pn for p in P}-CUP-ROOT)])
 

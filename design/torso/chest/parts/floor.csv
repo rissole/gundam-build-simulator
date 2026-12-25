@@ -3,27 +3,27 @@ f1,Ends of the floor,drop on and bolt,floor,CH-453,Rear beam,1,650x300x108,alumi
 f1,Ends of the floor,drop on and bolt,floor,CH-454,Front beam,1,1000x200x108,aluminium,Ties the front corners; carries the front of the pedals and the door sill,Bolted under both front corners,Lies on the front stand,hand,two-hand,
 f1,Ends of the floor,drop on and bolt,floor,CH-455,Rear corner,2,415x300x108,cast aluminium,Holds a drive; the cage's rear corner stands on it,Two bolts to the rear beam,"Its lug lies on the beam, its foot on the stand",hand,two-hand,
 f1,Ends of the floor,drop on and bolt,floor,CH-456,Front corner,2,240x200x108,cast aluminium,Holds a plain wheel; the cage's front corner stands on it,Two bolts to the front beam,Its lug lies on the beam,hand,two-hand,
-f1,Ends of the floor,drop on and bolt,floor,H-12040,M12 × 40 screw,8,52x19x19,steel,Joins corner and end beam,Threads in the beam,Its thread,torque wrench,pocket,
+f1,Ends of the floor,drop on and bolt,floor,H-12040,M12 × 40 screw,8,52x18x18,steel,Joins corner and end beam,Threads in the beam,Its thread,torque wrench,pocket,
 f2,Side rails,mallet,floor,CH-457,Side rail,2,1146x108x100,rolled aluminium,"Joins rear and front; the ears hang on it, cables run in it","Its two tongues in the corners' pockets, a pin through each",Its tongues in the pockets,hand,two-hand,
 f2,Side rails,mallet,floor,D-20100,Ø20 × 100 pin,4,100x20x19,steel,Locks rail and corner together,Driven through rail and tongue,Tight in its hole,mallet,pocket,
 f3,Cross beams,hook in,floor,CH-458,Cross beam,2,1330x124x108,aluminium,"Carries the front of the seat, or the back of the pedals","Its ends sit inside the side rails, one screw each",Its ends in the rails,hand,two-hand,
-f3,Cross beams,hook in,floor,H-10040,M10 × 40 screw,4,50x16x16,steel,Holds the cross beam's end,Threads in the side rail,Its thread,torque wrench,pocket,
+f3,Cross beams,hook in,floor,H-10040,M10 × 40 screw,4,50x15x15,steel,Holds the cross beam's end,Threads in the side rail,Its thread,torque wrench,pocket,
 f4,Ears,nuts,bench,CH-451,Ear,2,1200x220x100,welded aluminium,Carries the cockpit on its mounts,Four bolts to the side rail,Lies on the bench,hand,two-hand,
 f4,Ears,nuts,bench,CH-452,Mushroom stud,4,72x30x30,hardened steel,The mount's latch closes on its head,"Thread M16, nut on top",Its shoulder under the ear,hand,pocket,
 f4,Ears,nuts,bench,W-16,M16 washer,4,30x30x3,steel,Spreads the nut's load,Under the nut,Its own weight,hand,pocket,
 f4,Ears,nuts,bench,N-16,M16 nut,4,27x23x13,steel,Holds the mushroom stud,Thread M16,Its thread,torque wrench,pocket,
-f5,Ears on,bolts,floor,H-16040,M16 × 40 screw,8,56x26x26,steel,Holds the ear,Threads in the side rail,Its thread,torque wrench,pocket,
 f5,Ears on,bolts,floor,W-16,M16 washer,8,30x30x3,steel,Spreads the load,Under the screw's head,On the screw,hand,pocket,
-f6,Front wheels,slide and pin,floor,D-16080,Ø16 × 80 pin,4,80x16x15,steel,Locks a plain wheel under its corner,Dropped through corner and wheel bracket; the cage's foot covers it,Its own weight,hand,pocket,
-f7,Drives,lower in and bolt,floor,H-10040,M10 × 40 screw,8,50x16x16,steel,Holds a drive,Threads in the rear corner,Its thread,torque wrench,pocket,
+f5,Ears on,bolts,floor,H-16040,M16 × 40 screw,8,56x24x24,steel,Holds the ear,Threads in the side rail,Its thread,torque wrench,pocket,
+f6,Front wheels,slide and pin,floor,D-16080,Ø16 × 80 pin,4,80x16x16,steel,Locks a plain wheel under its corner,Dropped through corner and wheel bracket; the cage's foot covers it,Its own weight,hand,pocket,
+f7,Drives,lower in and bolt,floor,H-10040,M10 × 40 screw,8,50x15x15,steel,Holds a drive,Threads in the rear corner,Its thread,torque wrench,pocket,
 f8,Onto its wheels,mallet,floor,,,,,,,,,,,
 f9,Battery,drop in and clamp,floor,CH-461,Battery tray,1,606x232x101,sheet steel,"Holds battery, drive boxes and handle",Two screws into the rear cross beam,Its floor on the cross beams' lower edges,hand,hand,
-f9,Battery,drop in and clamp,floor,H-06016,M6 × 16 screw,2,22x10x10,steel,Holds the battery tray,Threads in the cross beams,Its thread,torque wrench,pocket,
+f9,Battery,drop in and clamp,floor,H-06016,M6 × 16 screw,2,22x9x9,steel,Holds the battery tray,Threads in the cross beams,Its thread,torque wrench,pocket,
 f9,Battery,drop in and clamp,floor,CH-462,Battery block,4,120x79x62,battery,Drives the cockpit until it is plugged into the robot,Clamped by the strap,The tray's ribs,hand,hand,"Sealed battery, 120 mm"
 f9,Battery,drop in and clamp,floor,CH-463,Copper link,2,64x12x3,copper,Joins two battery blocks,"Pushed on the blocks' posts, the strap holds it down",Its springy ends,hand,pocket,
 f9,Battery,drop in and clamp,floor,CH-464,Battery strap,1,290x86x9,woven strap,Holds blocks and links down,"Hooks in the tray, tightened by its own buckle",Its hook,hand,pocket,
 f10,Drive cables,plug,floor,CH-465,Drive box,2,105x68x62,aluminium,Turns a stick's push into wheel speed,Clips on the tray's floor,Its clip,hand,pocket,"Sealed electronics, 105 mm"
-f10,Drive cables,plug,floor,CH-466,Drive cable,2,670x266x28,copper in rubber,Power from drive box to motor,Plug with a quarter-turn collar,The holes it is threaded through,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
+f10,Drive cables,plug,floor,CH-466,Drive cable,2,670x274x28,copper in rubber,Power from drive box to motor,Plug with a quarter-turn collar,The holes it is threaded through,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
 f10,Drive cables,plug,floor,CH-467,Side lead,2,507x71x34,copper in rubber,"Brings power to the side wall, and from the plug there back to the battery",Snaps into the side rail; the cage's lead plugs in from above,Its snap,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
 f11,Brake release,hook on,floor,CH-468,Release handle,1,112x50x14,steel,Frees both brakes at once,Slides up in two eyes of the tray,Its spring,hand,pocket,
 f11,Brake release,hook on,floor,CH-469,Release wire,2,729x338x16,steel wire in a sleeve,Pulls the brake's ring,"Hook on the ring, nipple in the handle",Its hook,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"

@@ -1,7 +1,8 @@
 page,title,control,where,part_no,name,count,size_mm,material,job,joint,held_until_then_by,tool,carry,ready_made_because
 c1,Corner feet,bolts,floor,CH-501,Corner foot,4,300x120x120,cast aluminium,Carries a corner post; bridges the drive or the plain wheel's pins below,Four screws to the floor frame,Lies on the frame,hand,hand,
-c1,Corner feet,bolts,floor,H-10050,M10 × 50 screw,16,60x16x16,steel,Holds a corner foot,Threads in the floor frame,Its thread,torque wrench,pocket,
-c2,Corner posts,drop over and pin,floor,CH-502,Corner post,4,1872x110x80,aluminium tube,Carries the roof; every wall rail hooks into it,"Over the foot's stub, one pin through",The stub inside it,hand,two-hand,
+c1,Corner feet,bolts,floor,H-10050,M10 × 50 screw,16,60x15x15,steel,Holds a corner foot,Threads in the floor frame,Its thread,torque wrench,pocket,
+c2,Corner posts,drop over and pin,floor,CH-502-R,Corner post,2,1872x110x80,aluminium tube,Carries the roof; every wall rail hooks into it,"Over the foot's stub, one pin through",The stub inside it,hand,two-hand,
+c2,Corner posts,drop over and pin,floor,CH-502-L,Corner post,2,1872x110x80,aluminium tube,Carries the roof; every wall rail hooks into it,"Over the foot's stub, one pin through",The stub inside it,hand,two-hand,
 c2,Corner posts,drop over and pin,floor,D-12080,Ø12 × 80 pin,4,80x12x12,steel,Locks a post on its foot,Driven through post and stub,Tight in its hole,mallet,pocket,
 c3,Low walls,hook in,floor,CH-503,Wall strut,4,610x95x56,aluminium,Holds up the window sill; carries the stick rail and the side connector,"Hooked on the side rail's edge, clamped by the window sill",Its hook,hand,hand,
 c3,Low walls,hook in,floor,CH-504,Window sill,2,1340x100x80,aluminium,Bottom edge of the side window; its groove takes the side screen,Hooks into two posts and drops,Its hooks,hand,two-hand,
@@ -11,27 +12,27 @@ c4,Door frame and top rails,lower on,floor,CH-507,Door jamb,2,1490x120x45,alumin
 c4,Door frame and top rails,lower on,floor,CH-508,Top rail,2,1510x185x80,aluminium,Ties the posts; top edge of the side window,"Its stubs in the posts, clamped by the roof bows",Its stubs in the posts,hand,two-hand,
 c4,Door frame and top rails,lower on,floor,CH-509,Door lintel,1,1196x249x45,aluminium,Top of the way in; the door hangs on it,"Its slots over the jambs' tongues, trapped under the front roof bow",The jambs' tongues,hand,two-hand,
 c5,Roof bows,bolts,floor,CH-510,Roof bow,4,1360x80x60,aluminium,Carries the roof and locks the whole cage,One screw each end,Lies on the top rails,hand,two-hand,
-c5,Roof bows,bolts,floor,H-10050,M10 × 50 screw,8,60x16x16,steel,Holds a roof bow,Threads in the top rail,Its thread,torque wrench,pocket,
+c5,Roof bows,bolts,floor,H-10050,M10 × 50 screw,8,60x15x15,steel,Holds a roof bow,Threads in the top rail,Its thread,torque wrench,pocket,
 c6,Seats and strikers,screw in,floor,CH-511,Hinge seat,2,160x80x20,steel,The inner door's hinge bolts on here,Two screws to the lintel,"Its screws' holes, by hand",hand,pocket,
-c6,Seats and strikers,screw in,floor,H-08030,M8 × 30 screw,4,38x13x13,steel,Holds the hinge seat,Threads in the lintel,Its thread,torque wrench,pocket,
+c6,Seats and strikers,screw in,floor,H-08030,M8 × 30 screw,4,38x12x12,steel,Holds the hinge seat,Threads in the lintel,Its thread,torque wrench,pocket,
 c6,Seats and strikers,screw in,floor,CH-512,Door striker,2,56x50x49,hardened steel,The inner door's bolt slides sideways through its hole,Two screws to the door sill,Held by hand,hand,pocket,
-c6,Seats and strikers,screw in,floor,H-06025,M6 × 25 screw,4,31x10x10,steel,Holds a door striker,Threads in the door sill,Its thread,torque wrench,pocket,
+c6,Seats and strikers,screw in,floor,H-06025,M6 × 25 screw,4,31x9x9,steel,Holds a door striker,Threads in the door sill,Its thread,torque wrench,pocket,
 c6,Seats and strikers,screw in,floor,CH-513,Window striker,4,90x47x30,steel,The side screen's catch swings up behind its blade,Two screws up into the top rail,Held up by hand,hand,pocket,
-c6,Seats and strikers,screw in,floor,H-06025,M6 × 25 screw,8,31x10x10,steel,Holds a window striker,Threads in the top rail,Its thread,torque wrench,pocket,
+c6,Seats and strikers,screw in,floor,H-06025,M6 × 25 screw,8,31x9x9,steel,Holds a window striker,Threads in the top rail,Its thread,torque wrench,pocket,
 c7,Side connectors,ring and plug,floor,CH-521,Connector bracket,2,930x120x6,sheet steel,Holds the side connector,A screw into each wall strut,Hooks on the struts,hand,hand,
-c7,Side connectors,ring and plug,floor,H-06016,M6 × 16 screw,4,22x10x10,steel,Holds the connector bracket,Threads in the wall strut,Its thread,torque wrench,pocket,
+c7,Side connectors,ring and plug,floor,H-06016,M6 × 16 screw,4,22x9x9,steel,Holds the connector bracket,Threads in the wall strut,Its thread,torque wrench,pocket,
 c7,Side connectors,ring and plug,floor,CH-522,Side connector,2,88x80x80,copper and nylon,The robot's power plugs in here once the cockpit is in place,Ring nut behind the bracket,Sits in the bracket,hand,pocket,"Sealed connector, 88 mm"
 c7,Side connectors,ring and plug,floor,CH-523,Ring nut,2,76x76x8,steel,Clamps the side connector,Thread on the connector,Its thread,hand,pocket,
 c7,Side connectors,ring and plug,floor,CH-586,Suit socket,1,60x60x30,brass and nylon,"The pilot's suit lead plugs in here, on the left",Snaps into the wall panel,Its catch,hand,pocket,"Sealed socket, 60 mm"
 c7,Side connectors,ring and plug,floor,CH-584,Window socket,2,90x90x30,brass and nylon,The side screen's cable plugs in here,Snaps on the back of the side connector,Its catch,hand,pocket,"Sealed socket, 90 mm"
 c7,Side connectors,ring and plug,floor,CH-524,Wall lead,2,410x281x56,copper in rubber,Joins the side connector to the side lead in the floor,Two plugs that click,Its plugs,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
 c8,Fan,press on,floor,CH-531,Fan ring,1,421x144x76,aluminium,Holds the fan in the rear wall,"Hangs from the rear roof bow, two screws",Held up by hand,hand,hand,
-c8,Fan,press on,floor,H-06025,M6 × 25 screw,2,31x10x10,steel,Holds the fan ring,Threads in the roof bow,Its thread,torque wrench,pocket,
+c8,Fan,press on,floor,H-06025,M6 × 25 screw,2,31x9x9,steel,Holds the fan ring,Threads in the roof bow,Its thread,torque wrench,pocket,
 c8,Fan,press on,floor,CH-532,Fan motor,1,51x44x44,steel and copper,Turns the fan,Pressed into the ring's middle,Its fit,hand,pocket,"Sealed motor, 51 mm"
 c8,Fan,press on,floor,CH-533,Fan rotor,1,124x118x16,nylon,Blows air over your head,Pressed on the motor's shaft,Its fit,hand,pocket,
 c9,Lamp,plug,floor,CH-585,Door socket,1,49x40x40,brass and nylon,The main screen's cable plugs in here,Snaps into the door lintel,Its catch,hand,pocket,"Sealed socket, 50 mm"
 c9,Lamp,plug,floor,CH-541,Lamp body,1,90x90x18,aluminium,Holds the light; press the lens to switch it,Two screws into a roof bow,Held up by hand,hand,pocket,
-c9,Lamp,plug,floor,H-06016,M6 × 16 screw,2,21x10x10,steel,Holds the lamp,Threads in the roof bow,Its thread,torque wrench,pocket,
+c9,Lamp,plug,floor,H-06016,M6 × 16 screw,2,22x9x9,steel,Holds the lamp,Threads in the roof bow,Its thread,torque wrench,pocket,
 c9,Lamp,plug,floor,CH-542,Light,1,44x44x10,glass,Lights the cockpit,Snaps in the lamp body,Its spring,hand,pocket,"Sealed light, 44 mm"
 c9,Lamp,plug,floor,CH-543,Lens,1,94x94x28,frosted plastic,Spreads the light; it is the switch too,Quarter turn on the lamp body,Its catch,hand,pocket,
 c9,Lamp,plug,floor,CH-544,Roof lead,1,1813x1453x615,copper in rubber,"Power for lamp, fan and main screen","A plug at each, and on the side connector",The holes it is threaded through,hand,pocket,"Lead: a cable with its plugs on, coiled to the size of a fist"
@@ -59,7 +60,7 @@ c14,Padding,press on,floor,CH-577,Window top pad,2,1310x178x19,padded leather,So
 c14,Padding,press on,floor,CH-578,Door side pad,2,1400x98x14,padded leather,Soft edge of the way in,Press studs,Its studs,hand,hand,
 c14,Padding,press on,floor,CH-579,Door step pad,1,1158x326x14,rubber,Rubber face of the step,Press studs,Its studs,hand,hand,
 c15,Stick rails and handles,bolts,floor,CH-581,Stick rail,2,950x100x40,steel,The stick unit bolts on here,Two screws into the wall struts,Its bosses in the pad's holes,hand,hand,
-c15,Stick rails and handles,bolts,floor,H-10040,M10 × 40 screw,4,50x16x16,steel,Holds a stick rail,Threads in the wall strut,Its thread,torque wrench,pocket,
+c15,Stick rails and handles,bolts,floor,H-10040,M10 × 40 screw,4,50x15x15,steel,Holds a stick rail,Threads in the wall strut,Its thread,torque wrench,pocket,
 c15,Stick rails and handles,bolts,floor,CH-582,Stick socket,2,40x34x18,nylon and copper,The stick's cable plugs in here,"Snaps under the stick rail, with its tail through the pad",Its catch,hand,pocket,"Sealed socket, 40 mm"
 c15,Stick rails and handles,bolts,floor,CH-583,Grab handle,2,370x42x36,steel tube,To pull yourself in by,Two screws into the door jamb,Held by hand,hand,hand,
-c15,Stick rails and handles,bolts,floor,H-08040,M8 × 40 screw,4,48x13x13,steel,Holds a grab handle,Threads in the door jamb,Its thread,torque wrench,pocket,
+c15,Stick rails and handles,bolts,floor,H-08040,M8 × 40 screw,4,48x12x12,steel,Holds a grab handle,Threads in the door jamb,Its thread,torque wrench,pocket,

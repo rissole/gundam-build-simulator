@@ -176,7 +176,7 @@ def check(sub, quiet=False, pick=()):
     lo, hi = sub.numbers; seen = {}
     for p in sub.pieces:
         if p.pn in seen: bad.append(f"{p.pn} is listed twice; use `at` for more of the same, or another number")
-        seen[p.pn] = p; m = re.fullmatch(r"CH-(\d{3})(-[A-Z0-9]+)?(@.+)?", p.pn)
+        seen[p.pn] = p; m = re.fullmatch(r"CH-(\d{3})((?:-[A-Z0-9]+){0,2})(@.+)?", p.pn)
         if m and not m[3] and not lo <= int(m[1]) <= hi: bad.append(f"{p.pn} is outside CH-{lo}..{hi}")
         if not m and not re.fullmatch(r"(H|L|W|N|D|R|OR|P|G)-\d+(@.+)?", p.pn): bad.append(f"{p.pn} isn't a part number")
         if standard(p): bad.append(f"{p.pn} {p.name} {standard(p)}")
@@ -246,7 +246,7 @@ def draw(sub, path, apart=1.0, only=None, view=None, size=(1536, 1150), title=No
         for p in ps:
             if short(p.pn) in done or not p.label or (names is not True and p.pn not in names and p.was not in names): continue
             done.add(short(p.pn)); q, o = min(((q, o) for q, o in put if q.piece is p), key=lambda t: -v([(a+b)/2*1-m for a, b, m in zip(t[0].lo, t[0].hi, mid)])[2])
-            n = sum(len(z.placed) for z in ps if short(z.pn) == short(p.pn)); at = v([((a+b)/2+d-m)*k for a, b, d, m in zip(q.lo, q.hi, o, mid)]); spots.append((at, p.name+(f" ×{n}" if n > 1 else "")))
+            n = sum(len(z.placed) for z in ps if short(z.was) == short(p.was)); at = v([((a+b)/2+d-m)*k for a, b, d, m in zip(q.lo, q.hi, o, mid)]); spots.append((at, p.name+(f" ×{n}" if n > 1 else "")))
         spots.sort(key=lambda t: t[0][0]); half = len(spots)//2
         for side, col in ((0, spots[:half]), (1, spots[half:])):
             col.sort(key=lambda t: t[0][1]); step = min(46, (h-90)/max(1, len(col))); y = 64
@@ -256,11 +256,16 @@ def draw(sub, path, apart=1.0, only=None, view=None, size=(1536, 1150), title=No
             for i in range(len(ys)-2, -1, -1): ys[i] = min(ys[i], ys[i+1]-step)
             for (at, t), yy in zip(col, ys): g.name(at, 236 if side == 0 else w-236, yy, t, anchor="ra" if side == 0 else "la")
     g.im.resize((w, h), Image.LANCZOS).save(path, quality=88)
-def _turn(quick):
-    """On one machine at most one long run and one quick one (pick, shapes.py) at once; the rest wait."""
+def _turn():
+    """At most two chest checks run at once on one machine; the rest wait."""
     import fcntl, tempfile, time
-    f = open(os.path.join(tempfile.gettempdir(), f"chest-kit-{int(quick)}.lock"), "w"); fcntl.flock(f, fcntl.LOCK_EX); return f
-if os.path.dirname(os.path.abspath(sys.argv[0])) == HERE and __import__("multiprocessing").parent_process() is None: TURN = _turn("pick" in sys.argv or "fit" not in sys.argv and os.path.basename(sys.argv[0]) in ("shapes.py", "whole.py", "model_runs.py"))      # taken before the file's own checks begin
+    while True:
+        for i in (1, 0):
+            f = open(os.path.join(tempfile.gettempdir(), f"chest-kit-{i}.lock"), "w")
+            try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); return f
+            except OSError: f.close()
+        time.sleep(.5)
+if os.path.dirname(os.path.abspath(sys.argv[0])) == HERE and __import__("multiprocessing").parent_process() is None: TURN = _turn()      # taken before the file's own checks begin
 def main(sub, more=()):
     """more: what else the sub-assembly's own file found wrong."""
     if "pick" in sys.argv: sys.exit(bool(check(sub, pick=sys.argv[sys.argv.index("pick")+1:])))

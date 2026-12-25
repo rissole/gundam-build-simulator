@@ -1,6 +1,6 @@
 # The chest hatch
 
-One idea: **an armoured door that lifts itself, and comes down at a pull.** 139 pieces, 53 part numbers (42 of our own, 11 shared hardware), 25 pages, about 21 minutes.
+One idea: **an armoured door that lifts itself, and comes down at a pull.** 139 pieces, 54 part numbers (44 of our own, 10 shared hardware), 25 pages, about 21 minutes.
 Pieces and pages: [hatch.py](hatch.py), [hatch.csv](hatch.csv). Rules and room: [README](README.md).
 
 ![Pulled apart](hatch-apart.jpg)
@@ -54,6 +54,7 @@ Every page's `tell` line is in hatch.py. Catch, opener and frame are three separ
 
 ## What stops a mistake
 
+- The two hinge arms are a right and a left one (-R, -L); posts, hooks, blocks and catch springs fit either side.
 - Handle arms and hooks look different and each slides on only up to its own pin hole.
 - Every planet, carrier and plate fits any of its places. A bronze plate where a steel one belongs won't sit: it has teeth inside, steel has tabs outside.
 - The recesses go in before the catch, or its arms have no slots.
@@ -78,7 +79,7 @@ Every page's `tell` line is in hatch.py. Catch, opener and frame are three separ
 | Free | \|X\| 0.44..0.53 in front of Y+2.06, Z14.54..14.66, for the gear and the arms. Your own roller (Y+2.06, Z14.60, radius 0.05) must stay inside \|X\| 0.40 |
 
 **Workshop:** a stand that turns the frame over; the crane, by the upper bar.
-**Modelling:** real teeth on ring, planets, pinion and hinge gear. Moving groups: the catch shaft with its hubs and lower bar; the hatch; the opener's insides, only while open to view.
+**Modelling:** the catch spring's two straight legs lie in one plane through the shaft, one in the hook's hub, one in the shaft block; the back plate has a shallow trough behind the roller. Real teeth on ring, planets, pinion and hinge gear. Moving groups: the catch shaft with its hubs and lower bar; the hatch; the opener's insides, only while open to view.
 
 ## Checked
 

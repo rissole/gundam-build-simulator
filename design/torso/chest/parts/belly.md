@@ -1,7 +1,7 @@
 # Belly, under-chest panel and side covers
 
 Three plates slide down over the waist in one pull. A sloping panel closes the gap under the chest front. Two dark covers hide the legs.
-**240 pieces, 69 part numbers (54 its own, 15 shared hardware), 29 pages, about 36 minutes** by the kit's count: belly 170, covers 46, panel 24. Pieces and checks: [belly.py](belly.py); list: [belly.csv](belly.csv).
+**242 pieces, 81 part numbers (64 its own, 17 shared hardware), 29 pages, about 36 minutes** by the kit's count: belly 172, covers 46, panel 24. Pieces and checks: [belly.py](belly.py); list: [belly.csv](belly.csv).
 
 ![Pulled apart](belly-apart.jpg)
 
@@ -20,17 +20,17 @@ Three plates slide down over the waist in one pull. A sloping panel closes the g
 
 | # | Page | Control | Goes on | Held, then fixed by | You see |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Top plate | Press | Skin, 2 slant ribs, 4 nuts, 2 stringers, 2 snap leaves | Studs; nuts; stringers spring in | A tray that no longer rings |
+| 1 | Top plate | Press | Skin, 2 slant ribs (left and right), 4 nuts, 2 stringers, 2 snap leaves | Studs; nuts; stringers spring in | A tray that no longer rings |
 | 2 | Under-chest panel | Torque wrench | Skin, 2 bearers, stiffener, 4 nuts, 2 pegs, 2 turn studs, 2 rings | Studs, nuts | Two pegs behind, two slots in front |
 | 3, 4 | Middle, bottom plate | Press | As 1, plus 2 glide buttons each | As 1 | The same frame, narrower skins |
-| 3 | Pull bar | Torque wrench | Strap, bar, 2 ears, 2 screws, 2 springs | Slots in the ears | It gives 10 mm and springs back |
+| 3 | Pull bar | Torque wrench | Strap, bar, 2 ears, 2 screws, 2 springs | Bar's end, then slots in the ears | It gives 10 mm and springs back |
 | 4 | Inner slide | Screw in | 2 slides, 2 hooks, 4 rollers, 4 pins | Pin | Spin each wheel |
 | 5 | Middle slide | Slide | 2, 2 stops, 2 rubbers, 2 screws, hooks, rollers, pins | Stops; a pin shuts the top | It runs, then clack |
 | 6 | Fixed channel | Tap in | 2, the same stops and pins, 2 click springs | The same | Clack twice |
 | 7 | Cross ties | Torque wrench | 2, 4 screws | Lie across | Two rails, one ladder |
-| 8 | Straps | Torque wrench | 4, 8 sunk screws | Hand | One arm reaches past the other |
+| 8 | Straps | Torque wrench | 4, 8 low sunk screws | Hand | One arm reaches past the other |
 | 9 | Top arms and studs | Screw in | 2 arms, 2 screws, 12 studs | Thread | Mushroom heads at three depths |
-| 10 | Lift springs | Press | 2 brackets, drums, springs, axles, rings, pegs, screws | Axle, ring; loop over a peg | Pull a slide: it climbs back |
+| 10 | Lift springs | Press | 2 brackets, drums, springs, axles, rings, pegs, 4 screws | Axle, ring; loop over a peg | Pull a slide: it climbs back |
 | 11 | Floor hooks | Torque wrench | 2, 2 screws | Hand | Two yellow hooks |
 | 12 | Catch bolts | Drop in | 2 blocks, 2 bolts, 4 screws | Square hole | Each notch fills |
 | 13 | Catch shaft | Slide | 2 arms, 2 springs, lever, 2 tabs, then the shaft | Threaded on it | One shaft, two bolts |
@@ -59,7 +59,7 @@ Three plates slide down over the waist in one pull. A sloping panel closes the g
 | Plates in the wrong order | "Fit the bottom belly plate first." "Fit the middle belly plate first." |
 | Pulled before the chest is bolted down | "Tighten all four waist bolts first." |
 
-A plate fits only its own studs: they stand wider apart and further forward for each one. The two covers are the same part turned round, so there is no wrong side.
+A plate fits only its own studs: they stand wider apart and further forward for each one. The two covers are the same part turned round, so there is no wrong side. Parts that differ left and right have a number each, -R and -L: ribs, slides, channels, hooks, straps, arms, catch blocks, click springs. The rest fit either side.
 
 ## Ready-made
 
@@ -72,7 +72,7 @@ Nothing.
 - **Before the lift goes down** the rails must come off too: they stand past the floor opening. Two screws, then lift them off.
 - **Look:** 26 mm of yellow strap shows under the plates' foot, up and down, and a tab the size of a thumb beside the top plate. The covers are 6 mm sheet with a rolled edge, not 40 mm solid.
 - **No mesh vent** (vents were dropped) and **no flap** over the cockpit's side plug: the plug is 1.3 m behind the cover, out of reach.
-- **Modelling:** what moves is the two slides with all they carry, bar, lever, shaft, bolts and drum. Keyholes, notches and slots are real holes; every rib has two spare keyholes, so all six are one part.
+- **Modelling:** what moves is the two slides with all they carry, bar, lever, shaft, bolts and drum. Keyholes, notches and slots are real holes; every rib has two spare keyholes, so one right and one left rib do all three plates. Every stringer has the ear's screw hole, every panel bearer both sets of stud holes, for the same reason. Keyholes, studs and their threads lie on one line square to the slope, not level.
 - **Workshop:** a rack for four cover sheets; a crane sling for the rails, 2.0 m wide.
 
 ## Checked
