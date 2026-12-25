@@ -61,6 +61,14 @@ func at_twelve() -> void:
 	await frames(4)
 	expect(not filled(WOUND,strip) and winder.turns_of(WOUND,"inner") == 0.0,"Z at the same dial takes coil 3's layer off")
 	expect(game.model.assemblies[STEP] == other,"and leaves coil 2 alone")
+	# The reel's stand is that coil's too.
+	Staging.fill(game,WOUND,[strip])
+	await frames(4)
+	await at_dial("prep2")
+	expect(winder.reel_stand(WOUND) == "prep2" and target().get("action","") == "turn:prep2" and manual_step() == STEP,"setup: the TURN under coil 3's reel is aimed at with the manual on coil 2: "+str(target().get("action",""))+" "+manual_step())
+	driver.tap(KEY_Z)
+	await frames(4)
+	expect(not filled(WOUND,strip) and game.model.assemblies[STEP] == other,"Z there takes coil 3's layer off and leaves coil 2 alone")
 
 func at_the_tilt() -> void:
 	var last: String = game.model.assemblies[WOUND].history.back().slot
