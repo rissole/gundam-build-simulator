@@ -53,7 +53,7 @@ var fastest:=0.0
 
 func running() -> void:
 	# Pushed from its +x end, it goes toward its own -x.
-	await stand(Vector3(8.5,0,8.4),-PI/2)
+	await stand(Vector3(7.75,0,5.2),-PI/2)
 	await run_into("the shelving",4.0)
 	expect(absf(fastest-trolley.RUN)<.05,"Shift pushes at a run: %.2f m/s"%fastest)
 

@@ -85,7 +85,7 @@ func refusals() -> void:
 		return trolley._why_not(uids(kind)[0],spot.at,spot.cell)
 	var stocked: Array=game.model.definitions.parts.keys().filter(func(kind):return game.model.definitions.parts[kind].carry_class in ["hand","two_hand"] and not uids(kind).is_empty())
 	var middle:=Vector3(0,.5,trolley.DECK_Z)
-	trolley._stand(Transform3D(Basis.IDENTITY,Vector3(8.15,0,6.0)))
+	trolley._stand(Transform3D(Basis.IDENTITY,Vector3(6.0,0,2.0)))
 	var big: String=stocked.filter(func(kind):return trolley.room_for(kind).is_empty())[0]
 	expect(why.call(big,"top",middle)=="Carry the %s by hand."%part.call(big),"too big for it: "+why.call(big,"top",middle))
 	var tall: String=stocked.filter(func(kind):return not trolley.is_long(kind) and trolley.attitude(kind,"low").is_empty() and not trolley.attitude(kind,"top").is_empty())[0]
@@ -143,7 +143,7 @@ func lamps() -> void:
 
 func saves() -> void:
 	expect(put(uids_kind(0)) and put(uids_kind(1)),"two parts on it")
-	trolley._stand(Transform3D(Basis(Vector3.UP,.7),Vector3(8.15,0,5.6)))
+	trolley._stand(Transform3D(Basis(Vector3.UP,.7),Vector3(6.0,0,2.0)))
 	expect(trolley._depth(trolley.global_transform,trolley._ignored())==0.0,"stood in the open")
 	var before: Dictionary=trolley.capture()
 	var data: Dictionary=JSON.parse_string(JSON.stringify(game.save.snapshot(),"",false,true))
