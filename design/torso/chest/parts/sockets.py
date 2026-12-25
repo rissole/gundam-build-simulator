@@ -142,7 +142,7 @@ def hung(shapes, k):
     o = (PEG[0]-(c20*M[1][0]+s20*M[2][0]), .352-.08+.19*k, PEG[1]-(c20*M[1][2]+s20*M[2][2])); return [turned(s, M, o) for s in shapes]
 for k in (0, 1):
     out = (-.55, .55+.55*k, -.25); up = lambda q: tuple(M[2][i]*-q for i in range(3)); ap = lambda q: tuple(a+b for a, b in zip(out, up(q))); go = [(0, .75, 0)] if k == 0 else [(0, .55, 0)]; aw = lambda d: [tuple(M[2][i]*-d for i in range(3))]
-    add(f"CH-841@{k}", "Ring half", "ringhalf", hung(HB, k), "half the ring that keeps the arm's ball in its socket", "a tongue-and-key joint to the other half; two M24 with washers into the rim", "timbers, joint faces up; later the peg", way=go, cut=hung(HC, k), carry="crane", made="forged steel", apart=out)
+    add(f"CH-841@{k}", "Ring half", "ringhalf", hung(HB, k), "half the ring that keeps the arm's ball in its socket", "a tongue-and-key joint to the other half; two M24 with washers into the rim", "two timbers, flat, small end up; later the peg", way=go, cut=hung(HC, k), carry="crane", made="forged steel", apart=out)
     add(f"CH-842@{k}", "Ring liner", "ringhalf", hung(HL, k), "bronze under the ball", "two screws in the joint face, half their heads over the liner's edge", "its own shape", way=aw(.10), cut=hung(HLC, k), mat="copper", made="bronze", apart=ap(.18))
     add(f"CH-843@{k}", "Dust lip", "ringlip", hung(HS, k), "wipes the ball, keeps the grease in and grit out", "pressed into the end of the ring", "its own spring", way=aw(.10), mat="rubber", made="rubber", carry="pocket", apart=ap(.30))
     add(f"CH-844@{k}", "Joint key", "ringkeys", hung(HK, k), "lets the halves meet in one place only; each half brings one key and one slot", "let into the half, one screw", "a snug slot", way=aw(.05), cut=hung(HKC, k), mat="yellow", carry="pocket", apart=tuple(a+b for a, b in zip(out, tuple(M[2][i]*-.12+M[1][i]*.10 for i in range(3)))))
@@ -218,10 +218,11 @@ add("D-40270", "Pin", "locate", [rod((1.615, -1.096, 14.34), Y, .270, .020)], "c
 add("W-24", "M24 washer", "bolt", [rod((1.57, -1.104, 14.27), Y, .004, .022, .0123)], "spreads the bolt's load", "clamped under the bolt", "the bolt, threaded through it", way=[(0, -.03, 0)], at=[(x-1.57, 0, z-14.27) for x, z in RT], mat="steel", carry="pocket", apart=(0, -.50, 0))
 screw("root", "bolt", [(x, -1.104, z) for x, z in RT], Y, 24, 300, "holds the shoulder to the beam's end", apart=.70, way=.32)
 
-# The socket stand turns the work about a line from back to front, past these x and z, 1.10 m above the floor; the crane carries the finished socket by three eyes, two in the top lid and one in the crown.
+# The socket stand turns the work about a line from back to front, past these x and z, 1.10 m above the floor; the crane carries the finished socket by three eyes, two in the top lid and one in the crown; the front one is a swivel eye rated 2.5 t.
+TIMBERS = [(-.32, -.22), (.22, .32)]      # under the ring halves, across the two trestles: this far to either side of a half's middle
 AXIS, STAND_UP = (1.85, 14.40), 1.10; EYES = [(1.85, -.22, 14.72), (1.85, .22, 14.72), L(-.425, 0, 0)]
 BOLTS = "torque wrench"
-ST = "socket stand"; ARM, HALF = X, neg(M[2])      # what lies up: the arm's side, U the mouth, neg(U) the crown, Z as on the robot; HALF: a ring half's joint faces
+ST = "socket stand"; ARM = X      # what lies up: the arm's side, U the mouth and a ring half's small end, neg(U) the crown, Z as on the robot
 PAGES = [
  Page("rim", "Rim", "crane", "bench", "Lay the rim on the trestles first.", "A heavy ring lies mouth down on the neck's two trestles, with a lip round its top.", waits=[], up=neg(U)),
  Page("petals", "Four petals", "set in", "bench", "Set all four petals on the rim first.", "Four curved quarters stand up inside the lip and lean on each other like an arch.", up=neg(U)),
@@ -241,9 +242,9 @@ PAGES = [
  Page("pump", "First grease", "pump", ST, "Pump grease into the cup first.", "Grease creeps along all four gaps, round the button, and comes out of the open port.", kind="test", extra=20, up=U),
  Page("bleed", "Bleed screw", "screw in by hand", ST, "Shut the open port with the bleed screw first.", "One wipe, one screw.", up=U),
  Page("ball", "Drop in the test ball", "crane", ST, "Try the wooden test ball in the cup first.", "The crane lets the ball down by its eye. It sinks, slows on the grease and stops without a knock. Push its handle: it glides and stays where you leave it. The sensor's lamp follows.", kind="test", extra=35, up=U),
- Page("ringhalf", "Ring halves", "push in", "bench", "Push the liners into both ring halves first.", "The crane lays two half rings on timbers, joint faces up: the same part twice; bronze slides into each.", waits=[], up=HALF),
- Page("ringkeys", "Joint keys", BOLTS, "bench", "Screw the joint keys into both ring halves first.", "Each half gets one yellow key and keeps one empty slot.", up=HALF),
- Page("ringlip", "Dust lips", "press", "bench", "Press the dust lips into both ring halves first.", "A black lip at the small end of each half.", waits=["ringkeys"], up=HALF),
+ Page("ringhalf", "Ring halves", "push in", "bench", "Push the liners into both ring halves first.", "The crane lays two half rings flat on two timbers across the trestles, small end up: the same part twice. Bronze slides along the timbers into each open side.", waits=["marry"], up=U),
+ Page("ringkeys", "Joint keys", BOLTS, "bench", "Screw the joint keys into both ring halves first.", "Each half gets one yellow key and keeps one empty slot.", up=U),
+ Page("ringlip", "Dust lips", "press", "bench", "Press the dust lips into both ring halves first.", "A black lip at the small end of each half.", waits=["ringkeys"], up=U),
  Page("trial", "Ring on trial", "crane, then bolts", ST, "Try the ring round the test ball first.", "A black cord round the rim. The crane lowers one half after the other round the ball, key meets slot, four bolts pull them home. Then hook the crane to the ball and pull up until its dial says 500 kg: the ring won't let go. Slack again, the ball still turns.", waits=["ringlip", "inside", "ball"], extra=90, up=U),
  Page("ringoff", "Ring and ball off", "unbolt, then hoist", ST, "Take the ring and the test ball off again first.", "Bolts out; the floor hoist sets one half, then the other on their timbers, the ball comes out, and the bolts go back in their own holes. The ring is proven.", waits=["trial"], kind="move", extra=130, up=U),
  Page("dustcap", "Dust cap", "press", ST, "Press the dust cap into the cup first.", "The mouth is shut.", waits=["ringoff"], up=U),
@@ -260,7 +261,7 @@ PAGES = [
  Page("leads", "Two small plugs", "plug", ST, "Plug in the sensor lead and the drive lead first.", "Both go in through one hole in the rear wall. Two clicks; the sensor's lamp turns green.", waits=["lid", "ports", "lead"], up=Z),
  Page("plugs", "Motor plug", "torque wrench", ST, "Screw the plug arm to the C-bridge first.", "The drive lead ends in a plug that faces down.", waits=["bridge", "leads"], up=Z),
  Page("armplug", "Arm plug", "turn", ST, "Fit the arm plug first.", "A yellow collar in front, a quarter turn.", waits=["hang"], up=Z),
- Page("side", "Into the shoulder", "crane", "lift down", "Bring the shoulder socket to the frame with the crane first.", "Two eyes in the top lid and one in the crown carry it; the stand's four bolts come out. It goes in from the side, 0.80 m; the tongue slips in front of the beam's end.", waits=["dustcap", "pins", "plugs", "armplug", "hang", "leads"], kind="move", extra=90),
+ Page("side", "Into the shoulder", "crane", "lift down", "Bring the shoulder socket to the frame with the crane first.", "The crane takes it by three eyes, two in the top lid and one in the crown; then the stand's four bolts come out. It goes in from the side, 0.80 m; the tongue slips in front of the beam's end.", waits=["dustcap", "pins", "plugs", "armplug", "hang", "leads"], kind="move", extra=90),
  Page("locate", "Two locating pins", "mallet", "lift down", "Drive in the shoulder's two pins first.", "From behind; the socket stops rocking."),
  Page("bolt", "Four big bolts", BOLTS, "lift down", "Bolt the shoulder socket to the beam first.", "From behind, through the beam. The crane holds the socket until the last one is tight, then lets go: the skeleton has a shoulder."),
  Page("power", "Shoulder power", "plug", "lift down", "Push the shoulder cable's plug into the socket under the tongue first.", "The dock's plug waits beside the rear rib; it goes up into the arm cable's end. The sensor's lamp comes on.", kind="test", extra=10),
@@ -305,6 +306,13 @@ def more():
     thing = lambda name, add, cut=(): kit.Placed(Piece(name, name, "x", add, "x", "x", "x", cut=cut), (0, 0, 0)); ZERO = (0, 0, 0)
     RINGS = of("ringhalf", "ringkeys", "ringlip"); every = [q for p in P for q in p.placed]; stay = lambda *out: [q for q in every if q.key not in set().union(*out)]
     def travel(mine, way, rest, step=1): return {f"{m.key} into {b.key}" for o in [*[o for i, o in enumerate(kit._steps(way)) if i % step == 0], ZERO] for m in mine for b in rest if kit.meet(m, b, o, 300)}
+    hit = set()                                                  # a ring half and its liner lie on the timbers by their big end: does each stay put?
+    for name, add_, cut_ in (("ring half", HB, HC), ("ring liner", HL, HLC)):
+        q = thing(name, add_, cut_); at = [(a/200, b/200) for a in range(-98, 99) for b in range(99)]; solid = lambda t, a, b: q.depth(L(t, a, b)) > 0
+        body = [b for t in (.09, .12, .15, .18, .21, .24) for a, b in at if solid(t, a, b)]; mid = sum(body)/len(body); on = [b for a, b in at if any(l <= a <= h for l, h in TIMBERS) and solid(.082, a, b)]
+        print(f"     {name} on its timbers: its middle lies {(mid-min(on))*1000:.0f} and {(max(on)-mid)*1000:.0f} mm inside what they carry")
+        if min(mid-min(on), max(on)-mid) < .05 or any(solid(.078, a, b) for a, b in at): hit.add(f"{name} tips off its timbers")
+    say("ring halves and liners lie flat on the timbers", hit)
     ball_ = thing("ball", [ball(C, .34)]); neck = thing("neck", [cyl(.30, 1.05, .11)]); no = {"CH-825"}; bolts = of("trial")-{"OR-754"}
     def inside(name, keys, lim): got = [(min if i % 2 == 0 else max)((q.lo, q.hi)[i % 2][i//2] for q in every if q.key in keys) for i in range(6)]; say(f"{name} within {lim}: {[round(v, 3) for v in got]}", {f"side {i}" for i in range(6) if (got[i]-lim[i])*(-1 if i % 2 == 0 else 1) > .0025})
     inside("box", of("box", "boxbolts", "lid", "saddle"), (1.53, 2.10, -.88, .30, 14.10, 14.72)); inside("cup", of("rim", "petals", "crown", "rimscrews", "ports", "bleed", "inside"), (1.96, 2.99, -.48, .48, 13.95, 14.85))

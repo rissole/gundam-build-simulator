@@ -19,9 +19,11 @@ Pieces and checks: [turn.py](turn.py) (add `more` for the whole swing, the stops
 
 All on the **socket stand**: page 1 clamps the web's tail in its fork, and from page 14 on the stand's own four M24 hold the tongue head from behind, as the chest will. A **hand wheel** turns the work over, three turns for half a turn: it weighs 123 kg at page 3 and 565 at the end. The [hub motor](hubmotor.md)'s last page, 11, comes between pages 15 and 16.
 
+**The fork** has two arms, one along each long edge of the web's tail, with two clamps each. They may grip from Y−0.73 to Y−0.43, up to 80 mm in from the edge: the tongue's head comes to Y−0.74 with the stand's M24 behind it, and the turning plate sweeps as far as Y−0.415. On the chest side a jaw is at most 0.10 thick, because page 14 lays the long plate 0.12 above the web while the clamps still hold. Then both arms fold away past the edges. `turn.py more` tries the four jaws.
+
 | # | Page | Up | Control | Goes on, and its joint | Held until then by | You see |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Web on the stand | arm side | Clamp | Web, by the floor hoist | The stand's fork and four clamps, by its tail | A round plate with a tail |
+| 1 | Web on the stand | arm side | Clamp | Web, slid across from the parts trolley | The stand's fork, four clamps on its tail | A round plate with a tail |
 | 2 | Inner race | | Wrench | Inner race, 8 M12 | It lies on the web | A bright ring with a groove |
 | 3 | Toothed ring | chest side | Wheel, then mallet | Ring of teeth, 3 pins | Its step | Three turns of the wheel, and three pins sing as they go home |
 | 4 | Drum | | Wrench | Hoop, 12 M12 from two sides | The web | A thick hoop round the teeth, one slot toward the tail |
@@ -34,7 +36,7 @@ All on the **socket stand**: page 1 clamps the web's tail in its fork, and from 
 | 11 | Planet carrier | chest side | Wheel, then wrench | Thick wheel, 6 M16 | Its step | The teeth come up; it goes down between them |
 | 12 | Planet pins | | Mallet | 3 pins, 3 bronze washers | Tight fit | Three posts stand up |
 | 13 | **Three planets** | | Slide on, then turn | 3 wheels, 3 bushes, 3 washers, 3 spring rings | The pins | Turn the plate below: three wheels walk round inside the big one |
-| 14 | Tongue | | Mallet | Head, long plate by the floor hoist, 3 pins | The head's step | The stand takes the head from behind; the clamps let go and the fork folds down |
+| 14 | Tongue | | Mallet | Head, long plate by the floor hoist, 3 pins | The head's step | The stand takes the head from behind; the clamps let go and the fork folds away |
 | 15 | Shut | | Wrench | 5 M12, heads sunk | Thread | In the round window three wheels wait for a fourth |
 | 16 | **The brake holds** | arm side, since the motor | Press and hold | Lock pin | A spring ball in its nose | Push: nothing moves. Press the motor's yellow release: it turns, slow and heavy. A pin through both ears: now it stands still whoever pushes |
 

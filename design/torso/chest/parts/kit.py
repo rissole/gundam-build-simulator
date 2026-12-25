@@ -220,7 +220,7 @@ ONE_HAND, BY_HAND, ON_TROLLEY, ON_HOIST = 25, 60, 125, 400
 HEAVY = {f"CH-{n}": way for way, ns in {
     "two-hand": "171 207 226 235 242 252 273 821 842 902-A 907 919-H 923 924 927 993 994",
     "trolley": "104 105 106 134 136 137 129 133 135 138 153 203 212 214 233 236 243 244 261 272 281 282 351 361 364 365 803 919-A 922 932-B 938 992",
-    "hoist": "802 812 813 816 107 120 111 201 204 222 224 251 352 354 355 363 367 901 902-C 903 905 908 917 919-B 919-C 919-E 929 930 931 933-D",
+    "hoist": "802 812 813 816 107 120 111 201 204 222 224 251 352 353 354 355 363 367 901 902-C 903 905 908 917 919-B 919-C 919-E 929 930 931 933-D",
     "crane": "202 206 211 932-A"}.items() for n in ns.split()}
 def heavy(pn): return HEAVY.get(short(pn)) or HEAVY.get(re.sub(r"-[RL]$", "", short(pn)))      # CH-908 stands for CH-908-R and CH-908-L too
 DENSITY = (("foam core", 500), ("foam", 300), ("leather", 300), ("aluminium section", 1100), ("aluminium", 2700), ("sandwich", 1500), ("circuit", 2000), ("rubber", 1200), ("bronze", 8800), ("paper", 150), ("copper in a plastic", 4000), ("copper", 8900), ("glass", 2500), ("plastic", 1200), ("nylon", 1150), ("woven wire", 4000))      # the first that fits: a panel of two 1.5 mm skins on foam, a pad of foam in leather, a hollow section drawn solid, all rounded up

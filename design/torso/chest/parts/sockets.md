@@ -19,7 +19,7 @@ Pieces and checks: [sockets.py](sockets.py) (add `more` for turning, the ring's 
 
 ## The build
 
-The **cup** is built mouth down on the neck's two trestles, 1 to 4, the ring halves lie on timbers, 19 to 21. Everything else, 5 to 37, is built on the **socket stand**, on the turning joint that already sits there. 38 to 41 at the lift, lift **down**.
+The **cup** is built mouth down on the neck's two trestles, 1 to 4. Once it has left, two timbers go across them for the ring halves, 19 to 26. Everything else, 5 to 37, is built on the **socket stand**, on the turning joint that already sits there. 38 to 41 at the lift, lift **down**.
 
 **The socket stand** holds the work by the tongue head, from behind, with its own four M24: the same threads the chest will use. A hand wheel turns it over, three turns for half a turn. Nobody turns the work by hand: it weighs 0.6 t at page 5 and 1.8 t at page 25. The third column says what lies up; "wheel" is a turn of the stand.
 
@@ -43,7 +43,7 @@ The **cup** is built mouth down on the neck's two trestles, 1 to 4, the ring hal
 | 16 | **First grease** | | Pump | – | | Grease creeps along four gaps and out at the port |
 | 17 | Bleed screw | | Screw in by hand | Seal, screw | Thread | |
 | 18 | **Drop in the test ball** | | Crane | – | | It sinks, slows on the grease, stops without a knock. Push its handle: it glides and stays |
-| 19 | Ring halves | joint faces up | Push in | 2 halves, laid on timbers by the crane; 2 liners, 29 kg each | Their shape | The same part twice |
+| 19 | Ring halves | small end up | Push in | 2 halves, laid flat on the timbers by the crane; 2 liners, 29 kg each, along the timbers into the open side | The timbers | The same part twice |
 | 20 | Joint keys | | Wrench | 2 keys, 6 M8 | A slot | One yellow key each |
 | 21 | Dust lips | | Press | 2 lips, one in each half | Their spring | |
 | 22 | **Ring on trial** | mouth up | Crane, then bolts | A seal in the rim; the two halves, 320 kg each, one after the other; 4 M24, 4 washers | The crane, until each half sits in the rim; then the key | Hook the crane to the ball and pull until its dial says 500 kg: the ring won't let go. The stand keeps the socket; slack again, the ball still turns |
@@ -62,14 +62,16 @@ The **cup** is built mouth down on the neck's two trestles, 1 to 4, the ring hal
 | 35 | Two small plugs | | Plug | Sensor lead, drive lead, both through one hole in the rear wall | | The sensor's lamp turns green |
 | 36 | Motor plug | | Wrench | Plug arm, 2 M16, plug | First screw | |
 | 37 | Arm plug | | Turn | Bracket, slotted to go over the cable, 2 M12; plug | First screw | A yellow collar in front |
-| 38 | Into the shoulder | | Crane | – | | From the side, 0.80 m; the stand's four bolts come out first |
+| 38 | Into the shoulder | | Crane | – | | The crane is hooked on first, then the stand's four bolts come out. From the side, 0.80 m |
 | 39 | Two locating pins | | Mallet | 2 pins Ø40 | Their fit in beam and tongue | It stops rocking |
 | 40 | Four big bolts | | Wrench | 4 M24, 4 washers, from behind | The crane, until the last one is tight | It lets go, and the skeleton has a shoulder |
 | 41 | Shoulder power | | Plug | – | | The dock's plug goes in under the tongue |
 
-**Free order:** the cup and the ring halves can be started at any time. The box waits for the turning joint with its motor. The peg waits until the ring is proven and the mouth is shut, and spine, bridge and both plugs wait for the peg with its halves: from page 25 on the socket hangs as on the robot and isn't turned again.
+**The ring halves** lie flat on their big end, back to back, open sides out, at the height of your hands. The timbers lie 0.54 apart, middle to middle; a half's own middle is 99 mm inside what they carry, a liner's 71. A half goes on trial the way it lies, so nothing is tipped over for page 22. For page 26 the hoist does it: its rope sits in one bolt hole, and the half comes up on edge as it lifts.
 
-**The crane** carries the finished socket, 2.6 t with joint and motor, by three M20 eyes: one in the crown, two in the top lid, 0.44 m apart. Its middle lies 62 mm inside their triangle, so it hangs level.
+**Free order:** the cup can be started at any time, the ring halves once it has left the trestles. The box waits for the turning joint with its motor. The peg waits until the ring is proven and the mouth is shut, and spine, bridge and both plugs wait for the peg with its halves: from page 25 on the socket hangs as on the robot and isn't turned again.
+
+**The crane** carries the finished socket, 2.6 t with joint and motor, by three M20 eyes: one in the crown, two in the top lid, 0.44 m apart. **The front one in the lid is a swivel eye rated 2.5 t:** it carries 1.3 t, and a plain M20 eye bolt is only good for 1.2. The socket's middle lies 62 mm inside the eyes' triangle, so it hangs level.
 
 ## What stays loose, and who fits it
 
@@ -104,19 +106,19 @@ Cup, rim and liner; two-piece ring, four bolts, four washers; root; bridge with 
 ## What others need
 
 - **Motors:** the eye is a ring Ø90 × 16 round a ball Ø78, 62 wide, with a Ø40 hole; neck at most Ø28 for the first 140 mm, body Ø100. Each motor leans up to 40° toward the fork's far cheek and 16° the other way. The arm's 15° cone and 5° twist then clear (`sockets.py more`, also in `whole.py fit`).
-- **Workshop:** two tools, a **grease pump** (a nipple needs one) and the **wooden test ball**, Ø0.68, hollow, with a handle that ends in an eye. The handle is one steel rod, 30 mm, right through the ball to a plate at its far side: the crane pulls 500 kg on it. The **socket stand**, 2.2 m wide free while it turns; the neck's two **trestles**; one pair of **timbers** for the ring halves; the floor hoist. All in the [equipment list](README.md#equipment-without-a-model).
+- **Workshop:** two tools, a **grease pump** (a nipple needs one) and the **wooden test ball**, Ø0.68, hollow, with a handle that ends in an eye. The handle is one steel rod, 30 mm, right through the ball to a plate at its far side: the crane pulls 500 kg on it. The **socket stand**, 2.2 m wide free while it turns; the neck's two **trestles**; one pair of **timbers** across them for the ring halves; the floor hoist. All in the [equipment list](README.md#equipment-without-a-model).
 - **Modelling:** of the two pairs the right one is modelled and the left one mirrored. The drawings don't show holes. The saddle's hollow, petals, liners, keys and grease gaps are the shapes to get right.
 - **Dock:** its shoulder plug waits at (1.36, −0.50, 14.10); the socket for it is under the tongue at (1.615, −0.55, 14.165), facing down. It needs about 0.4 m of slack.
 
 ## Clashes
 
-- **Locating pins:** the shoulder page's two Ø40 dowels a side, at |X| 1.615, Z14.34 and 14.46, are page 36; the skeleton's block and back plate have the holes.
+- **Locating pins:** the shoulder page's two Ø40 dowels a side, at |X| 1.615, Z14.34 and 14.46, are page 39; the skeleton's block and back plate have the holes.
 - **Front and rear forks:** pin ends reach 0.401 from the arm's line, where the page says 0.41. The ball still passes with 0.06.
 
 ## Not proven
 
 - Strength of anything, above all the C-bridge beside the inner fork.
-- By hand estimate only: the stresses. About 53 MPa in the thread under the front eye, which carries 1.3 t and wants a swivel eye rated 2.5 t; 233 MPa in the peg against about 750 (42CrMo4, quenched and tempered); 7 MPa in the test ball's rod at 500 kg. The test ball weighs about 20 kg.
+- By hand estimate only: the stresses. About 53 MPa in the thread under the front eye, which carries 1.3 t; 233 MPa in the peg against about 750 (42CrMo4, quenched and tempered); 7 MPa in the test ball's rod at 500 kg. The test ball weighs about 20 kg.
 - The slings on a ring half: three eyes in its own holes lift it flat, an 8 mm rope through the bolt hole beside the peg's hole hangs it upright. Neither is drawn. The floor hoist's reach to the peg isn't tried. The arm's build takes both halves off the peg again, by crane or hoist too.
 - The big spring ring is checked in its groove, not while it is squeezed past the rim's edge.
 - The flexible cables' way in; only their final place is checked.

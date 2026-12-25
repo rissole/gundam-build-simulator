@@ -100,6 +100,7 @@ def outside(S, done, me, share=1):
 MADE = ("bench", "socket stand", "stand", "floor")
 LEAVES = {"wheels": "floor.f7", "hubmotor": "hubmotor.m11", "turn": "sockets.side", "intake": "Stand the intakes on the front's stands", **dict.fromkeys(("floor", "cage", "seat", "sticks", "pedals", "door"), "Ride the cockpit in")}
 WHEELED = {"front.t4", "Ride the cockpit in"}                  # rolls there itself, on its stand or on the cockpit's own wheels
+FREES = {("sockets.ringhalf", "marry")}      # it waits for a place to get free, the trestles once the cup has left; what was built there doesn't go on
 STAYS = {"base.down", "floor.f8", "coreframe.l1", "belly.down", "skeleton.wind", "Press the intakes in", "Plug in the cockpit's two cables", "Shut the cockpit door", "Try the intakes and the hatch", "Four waist bolts", "Two service plugs"}      # a move on the lift, its wheels, its rails or the stand the crane set it on, or nothing is carried
 LIFTED = 6                                                     # that many pieces in a row by crane or by hoist, no more; then something else
 def lifts(S):
@@ -124,7 +125,7 @@ def goes(S):
         group = {}; rough = {g.id: sum(math.prod(p.size)*kit.density(p)*len(p.placed) for p in s.on(g)) for g in s.pages}
         loose = lambda on: not any(f"{n}.{p}" in CROSS for p in on)      # put together beside the lift: a page that waits for another sub-assembly is one that fits it to the chest
         for i, g in enumerate(s.pages):
-            here = "lift" if g.where.startswith("lift") else g.where; met = sorted({id(group[w]): group[w] for w in s.waits(i)}.values(), key=lambda t: (t[0] != here, -sum(rough[p] for p in t[1])))
+            here = "lift" if g.where.startswith("lift") else g.where; met = sorted({id(group[w]): group[w] for w in s.waits(i) if (f"{n}.{g.id}", w) not in FREES}.values(), key=lambda t: (t[0] != here, -sum(rough[p] for p in t[1])))
             out += [(f"{n}.{g.id}", g.control, n, t[1]) for t in met[bool(met) and met[0][0] == here:] if t[0] in MADE or loose(t[1])]
             all_ = (here, [p for t in met for p in t[1]]+[g.id]); group.update({p: all_ for p in all_[1]})
         for w, on in {id(t): t for t in group.values()}.values():
@@ -140,21 +141,26 @@ def heaviest(s, pages):
         for j, (b, _) in enumerate(q[:i]):
             if lump[i] != lump[j] and all(a.lo[k]-.004 < b.hi[k] and b.lo[k]-.004 < a.hi[k] for k in range(3)): old, new = lump[i], lump[j]; lump = [new if v == old else v for v in lump]
     t = {v: sum(m[id(p)] for w, (_, p) in zip(lump, q) if w == v) for v in set(lump)}; v = max(t, key=t.get); return t[v], len(t), next(z.key for w, (z, _) in zip(lump, q) if w == v)
+OFF = re.compile(r"\b(un(hook|clip|hitch|sling|shackle)\w*|(let|lets|letting)( the)?( \w+)? go|leav\w+|push\w* away|send\w*|without|no|lock\w*|park\w*|free|release)\b[^,;.]*", re.I)
+def lifter(control, what="crane|hoist"):
+    """Does this control name a machine at work? Unhooking the crane, letting it go or locking the wheel lifts and turns nothing."""
+    return re.search(what, OFF.sub("", control))
 def units(S):
     """The same for what is finished before it goes on: over 60 kg the page's or step's own control has to name the crane or the hoist, or the thing rolls."""
     bad, got, on = [], {}, goes(S); there = {t[0] for t in on}
     for at, control, n, pages in on:
         if "nothing says" in at: bad.append(at); continue
-        if "crane" in control or at in WHEELED: continue
-        m, k, first = heaviest(S[n], pages); got[at] = max(m, got.get(at, 0)); most = kit.ON_HOIST if "hoist" in control else kit.BY_HAND
+        if lifter(control, "crane") or at in WHEELED: continue
+        m, k, first = heaviest(S[n], pages); got[at] = max(m, got.get(at, 0)); most = kit.ON_HOIST if lifter(control, "hoist") else kit.BY_HAND
         if m > most: bad.append(f"{at}: {'one of '*(k > 1)}what {n} {pages[0]} to {pages[-1]} built ({first} and what is on it) weighs {m:.0f} kg, and its control, \"{control}\", names nothing that lifts it")
     moves = {**{f"{n}.{g.id}": g.control for n, s in S.items() for g in s.pages if g.kind in ("carry", "move")}, **{o[0]: o[1] for o in ORDER if o[0] not in S}}
-    bad += [f"{at} moves something and nobody weighed it: put it in STAYS or LEAVES" for at, c in moves.items() if "crane" not in c and "hoist" not in c and c != PEND and at not in there | STAYS | WHEELED]
+    bad += [f"{at} moves something and nobody weighed it: put it in STAYS or LEAVES" for at, c in moves.items() if not lifter(c) and c != PEND and at not in there | STAYS | WHEELED]
     bad += [f"{at} is in STAYS, WHEELED or LEAVES and isn't there or moves nothing" for at in {*STAYS, *WHEELED, *LEAVES.values()}-{*moves, *there}]
     print(f"\nFinished things that go on somewhere else: {len(on)}, {sum('crane' in t[1] for t in on)} by crane; the others: "+", ".join(f"{a} {m:.0f} kg{' by hoist'*('hoist' in c)}" for a, m, c in sorted({(a, got[a], c) for a, c, *_ in on if a in got}, key=lambda t: -t[1])))
     return bad
 STANDS = "socket stand"
-TURNED = re.compile(r"\b(turn(s|ed|ing)?( \w+){0,3} over|upside down|tipped over|the other way up)\b", re.I)
+TURNED = re.compile(r"\b((turn|tip|toppl|roll|heav|swing|swung|tilt|lay|laid|stand|stood|set|spin|rotat)\w*( [\w'-]+){0,5}? ((on|onto|on to) (its|the|their) (back|side|face|head|edge|end|front|other \w+)|face (up|down)|end for end|the other way (up|round))|(turn|tip|toppl|roll|heav)\w*( [\w'-]+){0,5}? over|flip(s|ped|ping)?|upside down|the other (way|side) up|roll(s|ed|ing)?( (it|them|both|the( \w+){1,2}))?(?=[.,;|]|$))", re.I)      # rolls on wheels, a track or a stand: ROLLS
+ROLLS = re.compile(r"\broll\w*(?=[^.;]*\b(wheels?|track|stand|one hand)\b)", re.I)
 DOWN = re.compile(r"\b(lay|laid|lower|drop|set down)\b", re.I)
 WAYS = [tuple(c/math.sqrt(sum(d*d for d in v)) for c in v) for v in itertools.product((-1, 0, 1), repeat=3) if any(v)]
 def turnovers(S, order=None):
@@ -173,12 +179,12 @@ def turnovers(S, order=None):
         for i in range(ids.index(a), ids.index(b)+1):
             g = s.pages[i]; me = f"{o[0]}.{g.id}"
             if me in behind: continue
-            waits = {f"{o[0]}.{w}" for w in s.waits(i)} | {w for w in CROSS.get(me, []) if "." in w}; behind[me] = waits.union(*(behind.get(w, set()) for w in waits))
+            waits = {f"{o[0]}.{w}" for w in s.waits(i) if (me, w) not in FREES} | {w for w in CROSS.get(me, []) if "." in w}; behind[me] = waits.union(*(behind.get(w, set()) for w in waits))
             if g.where not in MADE: continue
             on = [(p, q) for p in s.on(g) for q in p.placed]; ways = [(kg(p), unit(tuple(p.way[0][k]*q.flip[k] for k in range(3)))) for p, q in on if len(p.way) > 1 and any(p.way[0])]
             ways += [(max(t["kg"] for t in things if any(x.startswith(m+".") for x in t["on"])), unit(S[m].mount[0])) for m, at in LEAVES.items() if at == me and m in S and S[m].mount]
             last = [(kg(p), unit(tuple(p.way[-2][k]*q.flip[k] for k in range(3)))) for p, q in on if len(p.way) > 1 and any(p.way[-2])]; down = [max(last, key=lambda t: sum(m for m, d in last if kit._dot(d, t[1]) > .9))[1]] if last and DOWN.search(g.control) and max(last)[0] >= 5 else []; fits = lambda u: all(kit._dot(d, u) > -.7 for m, d in ways if m >= 15) and all(kit._dot(d, u) > .7 for d in down)
-            own = [unit(g.up)] if g.up else [u for u in WAYS if fits(u)] or WAYS; says = not g.up and TURNED.search(f"{g.title} {g.control} {g.see}"); parts = []; heavy = [d for m, d in ways if m >= 15]
+            own = [unit(g.up)] if g.up else [u for u in WAYS if fits(u)] or WAYS; says = not g.up and TURNED.search(ROLLS.sub("", f"{g.title} | {g.control} | {g.see}")); parts = []; heavy = [d for m, d in ways if m >= 15]
             for p, q in on: parts = join({"kg": kg(p), "box": [(q.lo, q.hi)], "on": {me}, "up": own, "old": False, "sides": None if g.up else heavy}, parts)      # a right and a left one stay two things
             mine = [t for t in things if t["on"] & behind[me] and (any(touch(x, t) for x in parts) or (g.up or not on) and t["on"] & waits)]; why = []; things = [t for t in things if not any(t is x for x in mine)]
             for t in mine:
@@ -186,8 +192,8 @@ def turnovers(S, order=None):
                 both = not g.up and not says and any(kit._dot(d, e) < -.9 for d in heavy for e in t["sides"] or ())
                 if t["kg"] > kit.BY_HAND and (says or both or not left): why.append((t["kg"], "says it is turned over" if says else "names another way up than before" if g.up else "takes heavy pieces from two opposite sides, and no page names the way it lies"))
                 t.update(up=own if g.up or says else left or t["up"], old=True, on=t["on"] | {me}, sides=None if g.up else None if t["sides"] is None else heavy if says else t["sides"]+heavy)      # lifted and set down on what comes from below, it lies as before
-            low = max([m for m, d in ways if g.up and kit._dot(d, own[0]) < -.7], default=0); lifted = re.search("crane|hoist", g.control); n += bool(why)
-            if why and not (lifted or g.where == STANDS and "hand wheel" in g.control): bad.append(f"{me}: the work, {max(why)[0]:.0f} kg, {max(why)[1]}, and its control, \"{g.control}\", names nothing that turns it")
+            low = max([m for m, d in ways if g.up and kit._dot(d, own[0]) < -.7], default=0); lifted = lifter(g.control); n += bool(why)
+            if why and not (lifted or g.where == STANDS and lifter(g.control, "hand wheel")): bad.append(f"{me}: the work, {max(why)[0]:.0f} kg, {max(why)[1]}, and its control, \"{g.control}\", names nothing that turns it")
             if low > kit.BY_HAND and not lifted: bad.append(f"{me}: a piece of {low:.0f} kg comes up from below, and its control, \"{g.control}\", names nothing that lifts it")
             for t in parts: mine = join(t, mine)
             things += [{**t, "old": False} for t in mine]
@@ -205,7 +211,7 @@ def weigh(S):
             elif m > kit.ONE_HAND and p.carry in ("pocket", "hand"): bad.append(f"{k} {p.name} weighs {m:.0f} kg and takes both hands")
             elif p.carry == "trolley" and (m > kit.ON_TROLLEY or not kit.on_trolley(p.size)): bad.append(f"{k} {p.name}, {m:.0f} kg, {' × '.join(f'{v:.2f}' for v in p.size)}, is too much for the trolley")
             elif p.carry == "hoist" and m > kit.ON_HOIST: bad.append(f"{k} {p.name} weighs {m:.0f} kg, too much for the hoist")
-            elif p.carry in ("trolley", "hoist") and m < kit.BY_HAND-8: bad.append(f"{k} {p.name} weighs only {m:.0f} kg and needs no {p.carry}")
+            elif p.carry in ("trolley", "hoist") and m < kit.BY_HAND-8 and p.carry not in p.holds: bad.append(f"{k} {p.name} weighs only {m:.0f} kg and needs no {p.carry}")
     return bad
 def in_order(S):
     """The default order as rows, with what is wrong with it: a page before one it waits for, a page left out or done too often, the lift in the wrong place, neighbours with the same control."""
@@ -294,7 +300,7 @@ def supports(S):
     for n, a, z, way, on in CRANED:
         ids = [g.id for g in S[n].pages]; stay = S[n].pages[ids.index(a):ids.index(z)+1]
         if not bears([q for p in S[n].pieces if p.page not in ids[ids.index(a):] for q in p.placed]+got(WITH.get(n, ())), got(on), [.004*v for v in way]): bad.append(f"nothing stops {n} on its way {way}")
-        if "crane" not in stay[0].control or any("crane" in g.control for g in stay[1:]) or "crane" not in stay[-1].see: bad.append(f"{n}: the crane has to hold it from {a} to {z}, and page {z} has to say when it lets go")
+        if not lifter(stay[0].control, "crane") or any("crane" in g.control for g in stay[1:]) or "crane" not in stay[-1].see: bad.append(f"{n}: the crane has to hold it from {a} to {z}, and page {z} has to say when it lets go")
         if any(o[0] == n and a in ids[ids.index((x := o[1].split(".."))[0]):ids.index(x[1])+1] and ids.index(x[1]) < ids.index(z) for o in ORDER): bad.append(f"{n}: something else comes between {a} and {z}")
     find = lambda k: [q for s in S.values() for p in s.pieces if kit.short(p.pn) == k for q in p.placed]
     for a, b, i, deep in REACH:
@@ -303,13 +309,13 @@ def supports(S):
     return bad
 def trestles(S):
     """The neck at the bench: on every page its centre is between the two trestles, and nothing that goes on meets them. The foot and its straps come up from below, past everything."""
-    N = importlib.import_module("neck"); s = S["neck"]; bad, on, step = [f"neck.{g.id}: the crane has to lift the nest or the foot" for g in s.pages if g.id in ("plates", "sides") and "crane" not in g.control], [], [g.id for g in s.pages]; wall = lambda bs, n: [kit._Wall(b, n) for b in bs]
+    N = importlib.import_module("neck"); s = S["neck"]; bad, on, step = [f"neck.{g.id}: the crane has to lift the nest or the foot" for g in s.pages if g.id in ("plates", "sides") and not lifter(g.control, "crane")], [], [g.id for g in s.pages]; wall = lambda bs, n: [kit._Wall(b, n) for b in bs]
     for g in s.pages[:step.index("carry")]:
-        top = wall(N.trestles(14.875 if step.index(g.id) < step.index("plates") else 14.85), "a trestle"); new = [q for p in s.pieces if p.page == g.id for q in p.placed if g.id != "foot"]
+        early = step.index(g.id) < step.index("plates"); top = wall(N.trestles(14.875 if early else 14.85), "a trestle")+wall(N.shoes(14.875) if early else [], "a shoe"); new = [q for p in s.pieces if p.page == g.id for q in p.placed if g.id != "foot"]
         if g.id == "sides": new += [q for p in s.pieces if p.page == "foot" for q in p.placed]
         for q in new:
             way = [(0, 0, -.12)] if q.piece.page == "foot" else [tuple(o[i]*q.flip[i] for i in range(3)) for o in q.piece.way]      # the foot rises this far behind the trestles
-            if q.piece.pn != "CH-363" and any(kit.meet(q, b, o, 250) for o in [*kit._steps([*way, (0, 0, 0)]), (0, 0, 0)] for b in top): bad.append(f"neck.{g.id}: {q.key} {q.piece.name} meets a trestle")      # the bottom plate is laid on them while the crane has the nest
+            if q.piece.pn != "CH-363" and any(kit.meet(q, b, o, 250) for o in [*kit._steps([*way, (0, 0, 0)]), (0, 0, 0)] for b in top): bad.append(f"neck.{g.id}: {q.key} {q.piece.name} meets a trestle or a shoe")      # the bottom plate is laid on them while the crane has the nest
             if q.piece.page == "foot" and any(kit.meet(q, b, o, 250) for o in kit._steps([(0, 0, -.12), (0, 0, 0)]) for b in on): bad.append(f"neck.{g.id}: {q.key} {q.piece.name} doesn't come up from below")
         on += new
         if g.id != "foot": bad += [f"neck on its trestles, page {g.id}: {b}" for b in topples(on, top, (0, 0, -1), .004)]
