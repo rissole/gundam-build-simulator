@@ -73,7 +73,7 @@ void fragment() {
 	rough = mix(rough, mix(rough, 0.78 - tread * 0.18, 0.65), deck);
 	ALBEDO = color;
 	METALLIC = mix(chips * 0.25, 0.72, steel);
-	ROUGHNESS = mix(mix(clamp(0.43 + rough * 0.38, 0.43, 0.87), mix(0.34, 0.55, rough), steel), 0.96, rubber);
+	ROUGHNESS = mix(mix(0.54 + rough * 0.10, mix(0.34, 0.55, rough), steel), 0.96, rubber);
 	SPECULAR = mix(0.5, 0.12, rubber);
 	NORMAL_MAP = mix(vec3(0.5, 0.5, 1.0), texture(normal_map, metric / 1.5).rgb, 0.20 * detail_visibility * (1.0 - rubber));
 	NORMAL_MAP_DEPTH = 0.25;

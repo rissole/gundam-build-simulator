@@ -12,10 +12,13 @@ extends RefCounted
 ## The fittings only glow. The one other light is the deep aisles' lamps, under
 ## roofs that keep the key out. Compatibility draws at most 32 all-round lamps a
 ## frame and 8 a mesh.
-const KEY = 0.5
+const KEY = 0.58
 ## Compatibility adds a shadowed light to the finished picture, past the screen's
 ## colour curve, where the same energy burns the floor out.
-const KEY_COMPATIBILITY = 0.045
+const KEY_COMPATIBILITY = 0.06
+## Structure above this casts no shadow: from up there it only lays wide washes over
+## the floor. Everything a player walks past keeps its own, tight at its feet.
+const SHADOW_CEILING = 6.0
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
 const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 ## A layer no lamp lights: the deep aisles' roofs, right above their lamps.
@@ -45,6 +48,8 @@ func build(env: Environment, key: DirectionalLight3D) -> void:
 		if id.begins_with("truss"):blockout.pieces[id].visual.material_override = mats.truss
 		# The painted borders replace the layout's thin corner ticks.
 		if "_mark_" in id:blockout.pieces[id].visual.visible = false
+		var visual: MeshInstance3D = blockout.pieces[id].visual
+		if (visual.global_transform*visual.get_aabb()).position.y > SHADOW_CEILING:visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var bays: Array = []
 	for id in game.leg_layout.layout().workshop.bays:bays.append([id]+Array(game.leg_layout.layout().workshop.bays[id].bounds))
 	_floor(bays)
@@ -66,15 +71,17 @@ func _environment(env: Environment, key: DirectionalLight3D) -> void:
 	env.tonemap_exposure = 1.0
 	# Contact shading under and between things, where the key's shadow is not.
 	env.ssao_enabled = true
-	env.ssao_radius = .9
-	env.ssao_intensity = 2.0
-	env.ssao_light_affect = .25
-	# From high in the south-east: it lights the gantry's and rigs' hall side.
-	key.rotation_degrees = Vector3(-59,143,0)
+	env.ssao_radius = .6
+	env.ssao_intensity = 4.0
+	env.ssao_power = 1.5
+	env.ssao_light_affect = .6
+	# From high overhead, a little south-east: shadows stay under what casts them,
+	# and the gantry's and rigs' hall side is the lit one.
+	key.rotation_degrees = Vector3(-70,143,0)
 	key.light_energy = KEY_COMPATIBILITY if RenderingServer.get_current_rendering_method() == "gl_compatibility" else KEY
 	key.light_color = Color("fff6ea")
 	key.shadow_opacity = 1.0
-	key.shadow_blur = 2.0
+	key.shadow_blur = 1.2
 
 ## What the hall gives back to its surfaces, painted once: bright lamp rows
 ## overhead, pale walls with darker frames round the horizon, the floor below.
@@ -89,10 +96,10 @@ func _hall_sky() -> Sky:
 			var color: Color
 			if up > 28.0:
 				var lamp: bool = fposmod(around*8.0,1.0) < .55 and fposmod(up,20.0) < 9.0
-				color = Color("ffffff") if lamp else Color("dcdddf")
+				color = Color("ffffff") if lamp else Color("b4b6b8")
 			elif up > -6.0:
-				color = Color("8f979d") if fposmod(around*12.0,1.0) < .12 else Color("eceaea")
-			else:color = Color("bab5b2")
+				color = Color("a2a8ad") if fposmod(around*12.0,1.0) < .10 else Color("ffffff")
+			else:color = Color("b9b6b4")
 			image.set_pixel(x,y,color)
 	image.generate_mipmaps()
 	var panorama = PanoramaSkyMaterial.new();panorama.panorama = ImageTexture.create_from_image(image)
@@ -103,17 +110,16 @@ func _hall_sky() -> Sky:
 
 func _materials() -> void:
 	var concrete = _noise_texture()
-	for i in 4:mats["slab%d" % i] = Surfaces.concrete(_mat(["b3adac","b1abaa","b5afae","b2acab"][i],.6))
-	mats.joint = _mat("7d7a79",.95)
-	mats.epoxy = Surfaces.concrete(_mat("b1abaa",.55),5.0)
+	for i in 4:mats["slab%d" % i] = Surfaces.concrete(_mat(["a59f9e","a39d9c","a6a09f","a49e9d"][i],.6))
+	mats.joint = _mat("5f5c5b",.95)
+	mats.epoxy = Surfaces.concrete(_mat("a49e9d",.55),5.0)
 	mats.line = _mat("f8a407",.7)
-	mats.dado = _triplanar(_mat("d6d2d2",.88),concrete,null,.3)
-	mats.cladding = _triplanar(_mat("e6e2e2",.8),null,_rib_texture(false),1.0/.6)
-	mats.upper = _mat("e6e2e2",.85)
+	mats.dado = _triplanar(_mat("bab9b9",.88),concrete,null,.3)
+	mats.cladding = ShaderMaterial.new();mats.cladding.shader = preload("res://scripts/hangar_wall.gdshader")
 	mats.glazing = _mat("30383e",.3,0,"c3d6e2",.8)
 	mats.mullion = _mat(SLATE,.6)
 	mats.truss = Surfaces.coating(_mat(SLATE,.6))
-	mats.deck = _triplanar(_mat("e6e4e4",.8),null,_rib_texture(false),1.0/.8)
+	mats.deck = _triplanar(_mat("e4e4e3",.8),null,_rib_texture(false),1.0/.8)
 	mats.fixture = _mat("393e44",.6)
 	mats.lens = _mat("202020",.3,0,"fff3dc",1.0)
 	mats.led = _mat("202020",.3,0,"f1f6fa",1.0)
@@ -333,8 +339,6 @@ func _walls() -> void:
 				var p0 = run[0]+(run[1]-run[0])*i/n
 				_wall_box(wall,p0+.01,p0+(run[1]-run[0])/n-.01,0,3.2,0,.08,mats.dado)
 		for run in _tray_runs(wall):_wall_box(wall,run[0],run[1],4.55,4.65,0,.35,mats.tray)
-		# Flat top band above the ribs; it runs behind the door head.
-		_wall_box(wall,a0 if long else -13.81,a1 if long else 25.81,21.6,25,0,.04,mats.upper)
 		if long:_clerestory(wall)
 
 func _clerestory(wall: String) -> void:

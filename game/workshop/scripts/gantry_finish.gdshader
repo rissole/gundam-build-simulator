@@ -46,7 +46,7 @@ void fragment() {
 	}
 	ALBEDO = color;
 	METALLIC = finish == 3 ? 0.72 : chips * 0.25;
-	ROUGHNESS = finish == 3 ? mix(0.34, 0.55, rough) : clamp(0.43 + rough * 0.38, 0.43, 0.87);
+	ROUGHNESS = finish == 3 ? mix(0.34, 0.55, rough) : 0.54 + rough * 0.10;
 	NORMAL_MAP = mix(vec3(0.5, 0.5, 1.0), texture(normal_map, UV / 1.5).rgb, 0.20 * detail_visibility);
 	NORMAL_MAP_DEPTH = 0.25;
 	AO = 1.0 - seam * 0.12;

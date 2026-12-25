@@ -21,10 +21,10 @@ static func maps() -> Dictionary:
 		for x in SIZE:
 			var cloud = broad.get_pixel(x,y).r
 			var grit = grain.get_pixel(x,y).r
-			# Pale sealed concrete: faint patches, fine aggregate, gentle parallel scuffs.
+			# Pale sealed concrete: fine aggregate, the faintest patches and scuffs.
 			# World mapping keeps their scale independent of each slab's size.
 			var scuff = pow(maxf(0.0,sin(TAU*y/16.0)),16.0)*smoothstep(.45,.7,cloud)
-			var value = clampf(.93+cloud*.07+grit*.02-scuff*.01,.9,1.0)
+			var value = clampf(.955+cloud*.02+grit*.03-scuff*.008,.93,1.0)
 			albedo.set_pixel(x,y,Color(value,value,value))
 			var polish = smoothstep(.35,.67,cloud)
 			var r = clampf(.88-polish*.52+grit*.06+scuff*.10,.3,.96)
