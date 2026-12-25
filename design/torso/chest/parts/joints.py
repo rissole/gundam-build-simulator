@@ -28,7 +28,7 @@ def bores(q):
 SIZES = (6, 8, 10, 12, 16, 20, 24)
 TURNED = "one part for several places, turned round: this hole is used in the other place"
 TWIN = "spare: the part is the same both ways round, and the matching hole at its other end is the one used"
-ONE_SIDE = {("CH-136", 12): "only one mount of four is drawn", ("CH-151", 9): "one shoe takes the earth lead", ("CH-196", 25): "the start switch's cable runs on one side", ("CH-367", 10): "the strap's clip is on the right", ("CH-503", 16): "the fan's lead runs on one side", ("CH-505", 16): "the fan's lead runs on one side",
+ONE_SIDE = {("CH-136", 12): "only one mount of four is drawn", ("CH-151", 9): "one shoe takes the earth lead", ("CH-196", 25): "the start switch's cable runs on one side", ("CH-503", 16): "the fan's lead runs on one side", ("CH-505", 16): "the fan's lead runs on one side",
             ("CH-510", 16): "the fan's lead runs on one side", ("CH-571", 25): "the suit lead's socket is on the left", ("CH-581", 10): "only one stick of two is drawn", ("CH-827", 12): "only one hub motor of two is drawn", ("CH-920", 6): "the hatch's fixed gear sits on the right"}       # filled on one side of the chest, empty on the other
 OPEN = {("CH-132", 16): TURNED, ("CH-138", 10): TURNED, ("CH-138", 17): TURNED, ("CH-151", 9): TWIN, ("CH-157", 9): TURNED, ("CH-157", 11): TURNED, ("CH-157", 12): TURNED, ("CH-170", 11): TURNED, ("CH-455", 12): TURNED, ("CH-455", 20): TURNED,
         ("CH-456", 10): TURNED, ("CH-456", 20): TURNED, ("CH-457", 10): TURNED, ("CH-457", 16): TURNED, ("CH-458", 10): TWIN, ("CH-458", 12): TWIN, ("CH-505", 16): TWIN, ("CH-507", 11): TWIN, ("CH-510", 16): TWIN,

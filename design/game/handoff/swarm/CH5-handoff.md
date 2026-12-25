@@ -4,17 +4,17 @@ Everything is on `swarm/A3`, which holds all of `swarm/CH5`. The design (socket 
 
 ## Open, before modelling
 
-- **Neck foot, too weak by hand estimate:** the rear screw of each side plate into the foot would carry about 117 kN; an M12 holds about 48. A way out is in [neck.md](../../../torso/chest/parts/neck.md#not-proven). It touches CH-361, which is in Astra run 2, and CH-367, made by script. Run 2 waits for this; the head's weight, 5 t counted twice, is a guess.
+- **Neck foot, settled:** the rear M12 of each side plate would have carried 155 kN with the neck's own weight counted, not 117, and five class 10.9 a side 65 against the 60 they hold. Now four lugs on CH-361 and two pins a side, CH-368, Ø40 ([neck.md](../../../torso/chest/parts/neck.md#how-it-works)). CH-361 is 185 high, not 40; CH-367 has two pin holes instead of two threads; CH-365 has one M10 thread more; CH-374 is a flat bar. Modelling needs new rows for 361 and 367 in its briefs. The head's weight, 5 t counted twice, is still a guess.
 - **Runs 11 and 18** touch neither shoulder nor neck. **6 and 5b** (823, 839, 849): shapes unchanged by A3. CH-802, with its round window, and CH-845, 22 mm longer, are in no run; Modelling may want CH-802, 803 and 816 in one, and `model_runs.py` counts the new numbers of `turn` and `hubmotor` as made by script.
 - **CH-804** (two eye holes at Y ±0.22) and **CH-353** (two eye threads in its top) are made by script. No brief names them and the drawings show no holes.
 
 ## Open, for the Workshop
 
-- [Equipment without a model](../../../torso/chest/parts/README.md#equipment-without-a-model), with sizes. New since the last list: four shoes for the trestles, and the timbers' place across them. `workshop-upper-body/plan.md` doesn't link to that list yet.
+- [Equipment without a model](../../../torso/chest/parts/README.md#equipment-without-a-model), with sizes. New since the last list: four shoes for the trestles, and the timbers' place across them.
 - The socket stand needs 2.2 m of free width while it turns; the plan has 1.6 (`workshop-upper-body/plan.md:81`). `where` has the value "socket stand", which `workshop-upper-body/plan.py:698` doesn't know and would take for the lift.
-- The trestles are planned at the booster stand; neck, cups and hatch need the crane over them.
-- `list-sizes.json` was measured before the shoulder's last changes and these, so `lists.py` refuses it: `python3 design/game/workshop-upper-body/measure_lists.py chest`.
-- `homes.csv` is still the old one: with fresh sizes `plan.py` stops at "('chest armour', 'r', 'no room')", one rack slot too few on that job's shelves (`FACES`). Until then C-12030, C-12040, C-12050 and CH-323 and CH-343, right and left, have no home, and CH-908 has an old one. The neck now takes four more C-12050.
+- The trestles are planned at the booster stand; neck, cups and hatch need the crane over them. This and the stand's width are now in `workshop-upper-body/plan.md` as open.
+- `list-sizes.json` is measured again and `lists.py` passes. `homes.py` now knows `hubmotor` and `turn`, with the chest armour. **No shelf takes** CH-323 (1.3 × 1.2 m), CH-808, CH-816 and CH-827: they stand on the floor, seven new places. CH-361 moves from the slots for thin plates to a deep shelf.
+- `homes.csv` is still the old one: `plan.py` stops at "('chest armour', 'r', 'no room')". That job needs two racks for long bars (17 numbers, up to 2.1 m) and its faces (`FACES`) have no gap for the second. Until then 55 numbers have no home: CH-368, CH-323, CH-343, C-12030, C-12040, C-12050, and every new number of the shoulder's turning joint and hub motor.
 - Parts trolley: loading without lifting and sliding across are still to be built, and the reach at the raised lift is unchecked.
 
 ## Open, not proven
@@ -31,6 +31,8 @@ Everything is on `swarm/A3`, which holds all of `swarm/CH5`. The design (socket 
 
 Also passed on this state: the own checks of `neck`, `turn`, `hubmotor`, `sockets`, `hatch`; `sockets.py more`; `turn.py more`; `coreframe.py tests`; `model_runs.py`; weights of finished units and all screw holes, 0 wrong. Redrawn: the two neck pictures.
 
-**Not finished when this was written:** `whole.py fit` on this state, needed because the long webs, carrier, front and rear plate have new holes, and the long webs a new way in. The last full pass is on `196eed0d`.
+After the neck foot was changed: `neck.py`, `whole.py turns`, `coreframe.py tests`, `model_runs.py`, `lists.py`, all screw holes, the trestles, and the changed neck parts against the rest of the chest: 0 wrong.
+
+**Not finished when this was written:** `whole.py fit` on this state, needed because the neck's webs, carrier, plates and foot have new holes and lugs. The last full pass is on `196eed0d`.
 
 By hand: the sums for the long webs' ends, the bottom plate and the foot in [neck.md](../../../torso/chest/parts/neck.md).
