@@ -30,8 +30,10 @@ const KNOWN_HIP := ["core pickup","core_store seat","backpack_store seat","head_
 	"head_baseplate_to_fixture seat","head_right_to_fixture seat","head_top_to_fixture seat"]
 ## Trips judged only in their own stage: their world never matches the foot
 ## stage's. The right shin's pickup platform hangs over the left spar's rack,
-## and the left spar has left it by then (crane_ride_right_leg_test).
-const OWN_STAGE := ["right_shin"]
+## and the left spar has left it by then (crane_ride_right_leg_test). The right
+## arm's hangs over the right foot's stand, whose foot is on its leg by then
+## (crane_ride_arm_store_test).
+const OWN_STAGE := ["right_shin","right_arm_store"]
 
 func run() -> void:
 	if not await start("foot"):finish_as("CRANE_RIDE_CLEARANCE");return

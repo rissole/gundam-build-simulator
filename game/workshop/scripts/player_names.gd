@@ -22,7 +22,7 @@ const SCENERY = [
 	["cradle","leg cradle"],["sole_pit_plate","floor plate"],["sole_pit_liner","pit wall"],["sole_pit","pit edge"],
 	["outer_inner","railing"],["wreck","wreck"],["lectern","lectern"],["lockhousing","lock housing"],
 	["ceiling","ceiling"],["landing","landing"],
-	["gantry","gantry"],["wing","gantry"],["crane","crane"],["lift","lift"],["elevator","lift"],
+	["gantry","gantry"],["wing","gantry"],["crane_column","crane column"],["crane","crane"],["lift","lift"],["elevator","lift"],
 	["shelf","shelf"],["drawer","parts drawer"],["table","table"],["bench","workbench"],["stand","stand"],
 	["pallet","pallet"],["cassette","arm cassette"],["rope","rope rig"],["davit","rope rig"],["boom","rope rig"],
 	["stair","stairs"],["case","display case"],["ramp","ramp"],["door","door"],["wall","wall"],["roof","roof"],["truss","roof"],

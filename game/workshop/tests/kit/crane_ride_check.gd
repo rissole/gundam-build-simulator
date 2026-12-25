@@ -26,7 +26,9 @@ func _raised(beam: Transform3D) -> Transform3D:
 ## over the last 0.3 m of the dock glide (the beam on the lifting points, the
 ## empty spreader bar under the hook) and of the landing glide (the start of
 ## the final approach), and to the seat, which the crane's own final approach
-## reaches without sweeping the platform. End -> why it is blocked ("" clear).
+## reaches without sweeping the platform. A deck wholly beyond a wall touches
+## nothing there, so each end also has to be inside the hall (the right arm's
+## store, 2026-12-26). End -> why it is blocked ("" clear).
 func route_ends(key: String) -> Dictionary:
 	var keep: String=crane.task;var station: String=crane.station;var phase: String=ride.phase
 	crane._select_route(key);crane.station="source";ride._configure_route()
@@ -38,9 +40,18 @@ func route_ends(key: String) -> Dictionary:
 	ends["landing"]=ride._platform_sweep(_raised(landing),landing)
 	var seat: Transform3D=crane._station_beam("receiver",false)
 	ends["seat"]=ride._platform_sweep(_raised(seat),seat)
+	for end in [["pickup",pickup],["landing",landing],["seat",seat]]:
+		if ends[end[0]].is_empty() and not hall().encloses(ride.bounds_at(end[1])):ends[end[0]]="the platform hangs outside the hall's walls"
 	ride.phase=phase
 	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
 	return ends
+
+## The hall between the inner faces of its walls.
+func hall() -> AABB:
+	var shell: Dictionary=preload("res://scripts/hangar_layout.gd").layout().workshop.shell
+	var size: Vector3=AssemblyRuntime.vec(shell.size)-Vector3(shell.wall,0,shell.wall)
+	var middle: Vector3=AssemblyRuntime.vec(shell.center)
+	return AABB(Vector3(middle.x-size.x/2,-1,middle.z-size.z/2),Vector3(size.x,size.y+1,size.z))
 
 ## Every listed route is clear at its ends, except the `known` ones (route end
 ## -> why), which must still be blocked, so the list only shrinks. Run with
@@ -80,7 +91,8 @@ func fly_to(goal: Vector3, leg: String) -> bool:
 		if not error.is_empty():
 			expect(false,leg+" is clear: "+error+" at "+str(at));return false
 		keep_aboard()
-		if i%STEPS_PER_FRAME==STEPS_PER_FRAME-1:await frames(1)
+		# Going down, the rider would stand in the deck's last physics place.
+		if goal.y<at.y-.01 or i%STEPS_PER_FRAME==STEPS_PER_FRAME-1:await frames(1)
 	expect(false,leg+" arrives");return false
 
 func fly_legs(legs: Array, label: String) -> bool:
