@@ -493,6 +493,7 @@ func _show_detail() -> void:
 	var procedure: Dictionary=hud.game.manual_progress.procedure(owner,at)
 	if procedure.get("repeat",false):
 		var link=hud.button(procedure.label)
+		link.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		link.pressed.connect(func():open_procedure(procedure.step))
 		detail_box.add_child(link)
 	var control_note := Objectives.note(definition,current)

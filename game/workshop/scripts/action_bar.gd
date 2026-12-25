@@ -4,7 +4,7 @@ extends RefCounted
 ## action_bar and action_slots here.
 const Style = preload("res://scripts/screen_style.gd")
 const PULSE_SECONDS = .6
-## One pocket card; wide enough for a part number in B612 at 13.
+## One pocket card. A longer part number widens its own card.
 const CARD = 80.0
 const GAP = 3.0
 var hud: CanvasLayer
@@ -31,13 +31,14 @@ func build(root: Control) -> void:
 	action_bar.anchor_right = 0.5
 	action_bar.anchor_top = 1
 	action_bar.anchor_bottom = 1
-	action_bar.offset_left = -(CARD*10+GAP*9)/2
-	action_bar.offset_right = (CARD*10+GAP*9)/2
+	# Centred however wide the cards are.
+	action_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	action_bar.offset_left = 0
+	action_bar.offset_right = 0
 	action_bar.offset_top = -90
 	action_bar.offset_bottom = -18
 	action_bar.add_theme_constant_override("separation",int(GAP))
 	action_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var inner := CARD-6.0
 	for i in range(10):
 		var card = PanelContainer.new()
 		card.custom_minimum_size = Vector2(CARD,72)
@@ -49,7 +50,6 @@ func build(root: Control) -> void:
 		card.add_child(content)
 		var texture = TextureRect.new()
 		texture.position = Vector2(0,0)
-		texture.size = Vector2(inner,49)
 		texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -58,26 +58,22 @@ func build(root: Control) -> void:
 		key_icon.position = Vector2(-1,-1)
 		content.add_child(key_icon)
 		var count = hud.label("",&"Section","text")
-		count.position = Vector2(inner-40,-1)
-		count.size = Vector2(40,19)
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		content.add_child(count)
 		var id_label = hud.label("Empty",&"Small","dim")
 		id_label.position = Vector2(0,49)
 		id_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		content.add_child(id_label)
-		id_label.size = Vector2(inner,0)
 		var variant_label = hud.label("",&"Small","secondary")
 		variant_label.position = Vector2(0,50)
 		variant_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		content.add_child(variant_label)
-		variant_label.size = Vector2(inner,0)
 		var pointer = Polygon2D.new()
-		pointer.polygon = PackedVector2Array([Vector2(CARD/2-11,-14),Vector2(CARD/2+11,-14),Vector2(CARD/2,-3)])
 		pointer.color = Style.colour("amber")
 		pointer.hide()
 		card.add_child(pointer)
 		action_slots.append({"card":card,"model":texture,"count":count,"id":id_label,"variant":variant_label,"pointer":pointer,"kind":""})
+		_fit(action_slots[i])
 	rope_panel = _strip()
 	rope_label = Style.rich(&"SmallRich")
 	rope_label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -129,7 +125,7 @@ func refresh() -> void:
 		var has_variant: bool = not slot.variant.text.is_empty()
 		slot.variant.visible = has_variant
 		slot.id.position.y = 33 if has_variant else 49
-		slot.model.size = Vector2(66,33 if has_variant else 49)
+		_fit(slot)
 		var count: int = game.model.pocket_size(i)
 		slot.count.text = "×%d"%count if count>0 else ""
 		_restyle(i)
@@ -147,6 +143,17 @@ func refresh() -> void:
 	connector_hints.visible = connector
 	carry_label.text = carrying
 	carry_panel.visible = not carrying.is_empty() and not game.paused
+
+## The card's width and what lies across it, for the number it shows.
+func _fit(slot: Dictionary) -> void:
+	var wide: float = maxf(CARD,maxf(Style.width(slot.id.text,&"Small"),Style.width(slot.variant.text,&"Small"))+8.0)
+	var inner := wide-6.0
+	slot.card.custom_minimum_size.x = wide
+	slot.model.size = Vector2(inner,33 if slot.variant.visible and not slot.variant.text.is_empty() else 49)
+	slot.count.position = Vector2(inner-40,-1)
+	slot.count.size = Vector2(40,19)
+	for line in [slot.id,slot.variant]:line.size = Vector2(inner,0)
+	slot.pointer.polygon = PackedVector2Array([Vector2(wide/2-11,-14),Vector2(wide/2+11,-14),Vector2(wide/2,-3)])
 
 ## A copy of the card's box: a pulse tints it.
 func _card_style(index: int) -> StyleBoxFlat:

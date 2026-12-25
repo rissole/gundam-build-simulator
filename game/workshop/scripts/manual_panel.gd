@@ -355,6 +355,7 @@ func _fill_step_panel(step: Dictionary) -> void:
 	var procedure: Dictionary = game.manual_progress.procedure(owner,page_index)
 	if procedure.get("repeat",false):
 		var link = hud.button(procedure.label)
+		link.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		link.pressed.connect(func(): hud.browser.open_procedure(procedure.step))
 		objective_rows.add_child(link)
 		objectives_box.visible = objective_rows.visible

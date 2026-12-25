@@ -199,6 +199,7 @@ func _ready() -> void:
 	crosshair.set_anchors_preset(Control.PRESET_CENTER)
 	crosshair.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	crosshair.grow_vertical = Control.GROW_DIRECTION_BOTH
+	for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:crosshair.set_offset(side,0)
 	grip_ring = preload("res://scripts/grip_ring.gd").new()
 	root.add_child(grip_ring)
 	_make_toast()

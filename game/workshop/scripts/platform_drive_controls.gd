@@ -25,6 +25,8 @@ func setup(controller: Node3D) -> void:
 	reason_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	reason_row.add_child(Style.warning_sign(&"Body"))
 	reason = Label.new();reason_row.add_child(reason)
+	reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART;reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reason.add_theme_color_override("font_color",Style.colour("amber"))
 	reason_row.hide()
 	hint = Style.rich();column.add_child(hint);hint.autowrap_mode = TextServer.AUTOWRAP_OFF
