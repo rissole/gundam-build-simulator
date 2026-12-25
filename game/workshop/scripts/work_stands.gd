@@ -92,12 +92,13 @@ func rolling(id: String) -> String:
 	return ""
 
 ## Before `build` hangs on a long hold it can't turn on, every free one swings
-## back in line with its bench (another build may have left it turned).
+## back in line with its bench and level (another build may have left it turned).
 func square(build: String) -> void:
 	if game.station_turns(build):return
 	for id in spans:
-		if spans[id].turn == 0.0 or game.model.assemblies.keys().any(func(other):return other != build and str(game.model.assemblies[other].location).trim_prefix("station:") in [id]+spans[id].stands):continue
+		if spans[id].turn == 0.0 and spans[id].tilt == 0.0 or game.model.assemblies.keys().any(func(other):return other != build and str(game.model.assemblies[other].location).trim_prefix("station:") in [id]+spans[id].stands):continue
 		spans[id].turn = 0.0
+		spans[id].tilt = 0.0
 		_pose(id)
 
 ## The station a stand's pods turn: its bench's long hold while long work hangs

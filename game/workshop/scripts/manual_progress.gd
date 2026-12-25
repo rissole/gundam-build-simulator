@@ -331,6 +331,8 @@ func _locked(row: Dictionary, index: int, done: Array, finished: Dictionary) -> 
 	var after: Array = row.chapter.get("after",[]) if row.chapter.get("after") is Array else []
 	for id in after:
 		if not bool(finished.get(str(id),false)):return true
+	# What the page as a whole waits for (a finished knee cylinder to hang).
+	if row.definition.has("requires_state") and not Objectives.proves(game,row.definition.requires_state):return true
 	var slots := _tracked_slots(row.definition)
 	if slots.is_empty():
 		if int(row.index) > 1 and not bool(done[index-1]):return true

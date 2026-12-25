@@ -269,10 +269,10 @@ def document():
 
     # The leg's side of it: each cylinder drops into its two brackets while the leg lies rear
     # up, then a pin through each eye from outside, and each pin's keeper with its bolt.
-    # The rig's steps count only once a cylinder is finished: the leg already lies ready for them
-    # while the first one is still to be built, and the manual would skip its eleven pages.
+    # Each page opens once there is a finished cylinder to hang: the leg already lies ready for
+    # it while one is still to be built, and the manual would skip its eleven pages.
     last = [sid for sid in pieces if not any(sid in slot["requires"] for slot in slots.values())]
-    built = [dict(all=[dict(owner=build, slot=sid) for sid in last]) for build in BUILDS]
+    to_hang = [dict(all=[dict(unmounted=build), *(dict(owner=build, slot=sid) for sid in last)]) for build in BUILDS]
     slots, uids = {}, {}
     leg_pages = []
     drive = armour.model(DRIVE)
@@ -319,7 +319,7 @@ def document():
                               [machine(c) for c in ("headstock:grip", "clamps:release", "lift:up", "roll:180")] + [machine(walkway + ":low", hide_when_met=True),
                                dict(op="fit", slots=[hung]), dict(op="fit", slots=fitted)], [uids[s] for s in fitted],
                               [f"LG-345-{'A' if side == 'outer' else 'B'}__001", f"LG-346-{'A' if side == 'outer' else 'B'}__001"], step_id="K05" if side == "outer" else "K08"))
-        leg_pages[-1]["requires_state"] = dict(any=built) if side == "outer" else dict(all=built)
+        leg_pages[-1]["requires_state"] = dict(any=[*to_hang, dict(owner=OWNER, slot=hung)])
     milestones = json.loads(armour.PATH.read_text())["assembly_patches"][OWNER]["set"]["milestones"]
     at = milestones["structural_ready"].index("outer_front_stay")
     milestones["structural_ready"][at:at] = list(slots)

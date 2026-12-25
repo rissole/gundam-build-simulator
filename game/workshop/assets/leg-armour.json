@@ -19330,6 +19330,38 @@
           "slot": "inner_front_stay/bolt_2"
          }
         ]
+       },
+       "requires_state": {
+        "any": [
+         {
+          "all": [
+           {
+            "owner": "left_leg",
+            "slot": "outer_cylinder/upper_bolt"
+           },
+           {
+            "owner": "left_leg",
+            "slot": "outer_cylinder/lower_bolt"
+           },
+           {
+            "owner": "left_leg",
+            "slot": "inner_cylinder/upper_bolt"
+           },
+           {
+            "owner": "left_leg",
+            "slot": "inner_cylinder/lower_bolt"
+           }
+          ]
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_stay"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_stay"
+         }
+        ]
        }
       },
       {
@@ -20771,6 +20803,34 @@
          {
           "owner": "left_leg",
           "slot": "kneecap_bracket/bolt_4"
+         }
+        ]
+       },
+       "requires_state": {
+        "any": [
+         {
+          "all": [
+           {
+            "owner": "left_leg",
+            "slot": "outer_hatch"
+           },
+           {
+            "owner": "left_leg",
+            "slot": "outer_hatch_pin"
+           },
+           {
+            "owner": "left_leg",
+            "slot": "outer_hatch_pin/washer_1"
+           },
+           {
+            "owner": "left_leg",
+            "slot": "outer_hatch_pin/bolt_1"
+           }
+          ]
+         },
+         {
+          "owner": "left_leg",
+          "slot": "kneecap_bracket"
          }
         ]
        }

@@ -151,6 +151,12 @@ class Walk(unittest.TestCase):
         found = review.check_walk(self.deck(0))
         self.assertIn("hip_gallery_e_Deck", levels(found, "fail")[0]["message"])
 
+    def test_unreached_deck_beside_a_walked_place_in_reach_warns(self):
+        snap = self.deck(0)
+        beside = snapshot(walk=grid([(0, 0, 0, 1), (5.2, 0, 1.2, 1)] + [(5 + i * 0.25, 1.2, 0, 0) for i in range(3)], snap["walk"]["decks"]), seats=snap["seats"])
+        self.assertFalse(levels(review.check_walk(beside), "fail"))
+        self.assertEqual(len(levels(review.check_walk(beside), "warn")), 1)
+
     def test_unreached_deck_nothing_uses_warns(self):
         found = review.check_walk(self.deck(0, aim_near=False))
         self.assertFalse(levels(found, "fail"))

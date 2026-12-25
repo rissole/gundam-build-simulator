@@ -5,12 +5,16 @@ extends "res://tests/kit/harness.gd"
 ## each part's drawer or shelf, a click on its place from the floor around the
 ## bench. The manual's order must work as written: the valve side faces the
 ## player for the first seven pages and every page after the half turn is worked
-## from the rail side, so TILT is turned once. Then it is lifted off, ready.
+## from the rail side, so TILT is turned once. Half built, it is there again
+## after a load. Then it is lifted off, ready.
+const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
 const WorkStands=preload("res://scripts/work_stands.gd")
 const BUILD="knee_1"
 const SPAN="bench_1_span"
 ## The first page worked with the cylinder rolled half a turn, as its text says.
 const TURNED="Eye bearings"
+const SAVED_AFTER="Check valve"
+const PATH="user://knee-cylinder-bench.json"
 var game: Node
 var driver: PlayerDriver
 var bench: Dictionary
@@ -29,6 +33,8 @@ func run() -> void:
 	await driver.frames(30)
 	for build in ["knee_1","knee_2"]:
 		expect(game.bodies[build].global_position.distance_to(game.home_position(build))<.02,build+": its rod lies still on the shelf, %.3f m from home"%game.bodies[build].global_position.distance_to(game.home_position(build)))
+	# As the cylinder before it left the bench: half a turn over.
+	stands.drag("both:"+SPAN,Vector2(0,PI/WorkStands.SENSITIVITY))
 	if await hung():
 		if await pages():
 			expect(game.model.milestone(BUILD,"ready"),"every page done by input leaves the cylinder ready")
@@ -76,7 +82,26 @@ func pages() -> bool:
 		for sid in page.slots:
 			if not await taken(sid):return false
 			if not await fitted(sid,str(page.title)):return false
+		if page.title==SAVED_AFTER:await saved()
 	return true
+
+func on() -> Array:
+	return game.model.assemblies[BUILD].slots.values().filter(func(uid):return not str(uid).is_empty())
+
+func saved() -> void:
+	expect(stands.action_error("turn:"+str(stands.spans[SPAN].stands[0]))=="Tilt the knee cylinder instead.","its TURN dial says what to do: "+stands.action_error("turn:"+str(stands.spans[SPAN].stands[0])))
+	await driver.frames(4)
+	game.save.path=PATH
+	var error: String=game.save.save_now()
+	var before: Dictionary=Roundtrip.state(game)
+	var loaded: Node=await Roundtrip.boot_isolated(self,PATH)
+	var differences: Array=Roundtrip.differences(before,Roundtrip.state(loaded))
+	var there: Dictionary=loaded.model.assemblies[BUILD]
+	expect(error.is_empty() and loaded.restored_save and differences.is_empty() and there.location=="station:"+SPAN and there.slots.values().filter(func(uid):return not str(uid).is_empty())==on(),
+		"half built (%d pieces), it is on its bench again after a load: %s %s"%[on().size(),error,"; ".join(differences)])
+	loaded.get_parent().free()
+	preload("res://scripts/workshop_save.gd").delete(PATH)
+	await driver.frames(2)
 
 ## E at the part's drawer or shelf.
 func taken(sid: String) -> bool:

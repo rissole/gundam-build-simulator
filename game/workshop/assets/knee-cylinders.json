@@ -3407,6 +3407,9 @@
        {
         "all": [
          {
+          "unmounted": "knee_1"
+         },
+         {
           "owner": "knee_1",
           "slot": "valve/bolt_1"
          },
@@ -3467,6 +3470,9 @@
        {
         "all": [
          {
+          "unmounted": "knee_2"
+         },
+         {
           "owner": "knee_2",
           "slot": "valve/bolt_1"
          },
@@ -3523,6 +3529,10 @@
           "slot": "index_pin"
          }
         ]
+       },
+       {
+        "owner": "left_leg",
+        "slot": "outer_cylinder"
        }
       ]
      }
@@ -3822,9 +3832,12 @@
       }
      ],
      "requires_state": {
-      "all": [
+      "any": [
        {
         "all": [
+         {
+          "unmounted": "knee_1"
+         },
          {
           "owner": "knee_1",
           "slot": "valve/bolt_1"
@@ -3886,6 +3899,9 @@
        {
         "all": [
          {
+          "unmounted": "knee_2"
+         },
+         {
           "owner": "knee_2",
           "slot": "valve/bolt_1"
          },
@@ -3942,6 +3958,10 @@
           "slot": "index_pin"
          }
         ]
+       },
+       {
+        "owner": "left_leg",
+        "slot": "inner_cylinder"
        }
       ]
      }

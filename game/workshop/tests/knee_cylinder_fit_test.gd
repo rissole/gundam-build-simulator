@@ -25,40 +25,42 @@ func cylinders() -> void:
 	for side in FIT:
 		var first: String=game.model.fit_first(game.model.slot_definition(LEG,game.model.next_connection(LEG,side+"_cylinder/upper_bolt")))
 		expect(first=="Fit the %s knee cylinder first."%side,side+": what closes the knee asks for the cylinder by name: "+first)
-		asked_for(FIT[side][0],side)
-		if side=="inner" and not await half_built(FIT[side][0]):return
+		asked_for(FIT[side][0])
 		if not await fitted_by_hand(side):return
+		if side=="outer":wrong_side_first()
 	expect(rail.action_error("roll-").is_empty(),"with every eye pinned the leg may turn: "+rail.action_error("roll-"))
-	expect(asks("inner_cylinder")=="done" and asks("outer_front_stay")=="fit","the front calf stays are next: "+asks("outer_front_stay"))
+	expect(opened()=="left_leg: Front calf stays" and asks("inner_cylinder")=="done" and asks("outer_front_stay")=="fit","only now are the front calf stays next: %s %s"%[opened(),asks("outer_front_stay")])
+	stages._fill(LEG,stages._slots(LEG,["outer_front_stay","inner_front_stay"]))
+	error=stages.turn_front_up(rail)
+	expect(error.is_empty() and opened()=="left_leg: Thigh stays","supplied, the leg front up again, the thigh stays follow with the walkways still LOW: %s %s"%[error,opened()])
 
-## The bench pages come before the page that hangs the cylinder, though the leg
-## already lies ready for it, and the first one cues the bare rod.
-func asked_for(build: String, side: String) -> void:
+## The page the manual has open by itself.
+func opened() -> String:
 	game.manual_progress.refresh()
-	var titles: Array=game.model.definitions.assemblies[LEG].manual.map(func(page):return page.title)
-	var hang: int=titles.find(side.capitalize()+" knee cylinder")
-	expect(game.manual_progress.status(build,0)=="ready" and game.manual_progress.status(LEG,hang)=="ready",build+": built before it hangs: %s %s"%[game.manual_progress.status(build,0),game.manual_progress.status(LEG,hang)])
-	game.manual_progress.pin(build,0)
-	expect(game.manual_placement_guidance.placements()==[{"pickup":build,"build":build}],build+": its bare rod is cued: "+str(game.manual_placement_guidance.placements()))
-	game.manual_progress.unpin()
+	var step: Dictionary=game.manual_progress.tracked()
+	return "" if step.is_empty() else "%s: %s"%[step.owner,game.runtime.definition(str(step.owner)).manual[int(step.page)].title]
 
-## Left half built on its bench, it is there again after a load.
-func half_built(build: String) -> bool:
-	var stands=game.equipment.get_equipment("work_stands");var span:="bench_1_span"
-	expect(game.automation.suspend_at_station(build,span).is_empty(),build+": supplied, its rod on a bench")
-	game.automation.fill(build,20)
-	expect(stands.action_error("turn:prep")=="Tilt the knee cylinder instead.","its TURN dial says what to do: "+stands.action_error("turn:prep"))
-	var on: Array=game.model.assemblies[build].slots.values().filter(func(uid):return not str(uid).is_empty())
-	await saved([1,1],func(loaded):
-		var there: Dictionary=loaded.model.assemblies[build]
-		return there.location=="station:"+span and there.slots.values().filter(func(uid):return not str(uid).is_empty())==on,"half a cylinder on the bench")
-	expect(on.size()==21,build+": the rod and 20 pieces: %d"%on.size())
-	return true
+## The leg already lies ready for the pages that come after, and still the
+## manual opens the next cylinder's first page and cues its bare rod.
+func asked_for(build: String) -> void:
+	expect(opened()==build+": Rod seal and gland",build+": the manual opens its first page: "+opened())
+	expect(game.manual_placement_guidance.placements()==[{"pickup":build,"build":build}],build+": its bare rod is cued: "+str(game.manual_placement_guidance.placements()))
+
+## Out of order: had the first cylinder gone in the inner brackets, the manual
+## goes on to building the second, not to a page with no cylinder to hang. Only
+## what the manual reads is swapped, and put back before a frame passes.
+func wrong_side_first() -> void:
+	var on: Dictionary=game.model.assemblies[LEG].slots;var kept:=on.duplicate()
+	for sid in kept:
+		if sid.get_slice("/",0)=="outer_cylinder":on[sid.replace("outer","inner")]=kept[sid];on[sid]=""
+	asked_for("knee_2")
+	for sid in kept:on[sid]=kept[sid]
+	game.manual_progress.refresh()
 
 func fitted_by_hand(side: String) -> bool:
 	var build: String=FIT[side][0];var hung: String=side+"_cylinder"
 	var error: String=stages._bench_build(build,"the knee cylinder")
-	expect(asks(hung)=="fit",side+": once built, its page asks for the cylinder, the leg and walkways already there: "+asks(hung))
+	expect(opened()=="left_leg: %s knee cylinder"%side.capitalize() and asks(hung)=="fit",side+": once built, its page opens and asks for the cylinder, the leg and walkways already there: %s %s"%[opened(),asks(hung)])
 	if error.is_empty():error=game.model.move_assembly(build,"held")
 	expect(error.is_empty(),side+": supplied, a finished cylinder in both hands: "+error)
 	if not error.is_empty():return false

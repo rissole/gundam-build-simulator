@@ -229,6 +229,7 @@ static func proves(game, condition: Dictionary, states: Dictionary = {}) -> bool
 	if condition.has("mounted"):
 		var id := str(condition.mounted)
 		return game.model.assemblies.has(id) and not str(game.model.assemblies[id].parent).is_empty()
+	if condition.has("unmounted"):return game.model.assemblies.has(str(condition.unmounted)) and str(game.model.assemblies[str(condition.unmounted)].parent).is_empty()
 	if condition.has("slot"):
 		var named := "slot:%s/%s"%[str(condition.owner),str(condition.slot)]
 		if states.has(named):return bool(states[named])
@@ -354,6 +355,9 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 		return
 	if value.has("mounted"):
 		if value.size()!=1 or value.mounted!="@self":found.append(prefix+"mounted evidence names @self")
+		return
+	if value.has("unmounted"):
+		if value.size()!=1 or not definitions.get("builds",{}).has(str(value.unmounted)):found.append(prefix+"unmounted evidence names a build")
 		return
 	if value.has("slot"):
 		var owner := str(value.get("owner",""))
