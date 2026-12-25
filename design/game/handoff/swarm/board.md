@@ -15,7 +15,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [CH2](CH2.md) the chest from single pieces: frame, cockpit, seat, sticks, hatch and more | Build Sequence, with builders | designed: 20 sub-assemblies, 3,772 pieces, 843 part numbers, 476 pages, about 9.8 h. User, 2026-12-25: "Chest screens A". A fresh lead does power for intakes and hatch, bench stretches, the second review and the model runs | `b91ea538` | |
 | [BP1](BP1.md) heroic backpack | Look | user: "Backpack A", tall boosters; back vents dropped | `c8af872d` | |
 | [BP2](BP2.md) the tall boosters: fit, build, opening, controls | Build Sequence | done: no crossings, 59 states without a dead end; last fixes covered by BP3's review | `a49d194d` | |
-| [BP3](BP3.md) the boosters from single pieces: engines, hinge frame, beam, tops | Build Sequence, with builders | running on `swarm/BP1`; the user's boosters page waits for it | | |
+| [BP3](BP3.md) the boosters from single pieces: engines, hinge frame, beam, tops | Build Sequence, with builders | designed: 4,304 pieces, 663 part numbers, 351 pages. **User, 2026-12-25: "Boosters yes, core B"**: build approved, and the core stays in sight between the bells, so the two core covers go. Last fixes in review, then the covers come out | `b8542895` | |
 | F3 [space study](F3-space.md) | Workshop | **on main** (batch 1) | `9a8e15c3` | |
 | F5 where the rest of the parts go | Workshop | closed: the user rejected refilling. Counts reused by F6 | `d44b95c0` | |
 | [F6](F6.md) room for the whole robot from the start | Workshop | [design](F6-storage.md) on main: the hall goes 12.8 m deeper through its back wall. Slice 1 reviewed as sound; fixes to the later armour rows not rechecked: review them again with slices 3 and 4, on T1's and BP1's sizes | `d2c94b42` | |
@@ -23,15 +23,20 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | M1 leg model repairs | Modelling | accepted, tests green, on main (batch 2) | `7ccc05a0` | |
 | F4 which torso, arm and head stages survive | Integration | done, reviewed, its fixes not rechecked; read `F4-stages.md` | `dfa6d8b6` | |
 | [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | on main (batch 6). Left: 0.25 m in `shoulder-and-upper-arm.md` 338, 694-695 and `workshop-reorganise-plan.md` 95 | `33871ddd` | |
-| [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 2 reviewed: machines accept with fixes (beds stand on the leg members' places), storage once more. Round 3 written ([W1c](W1c.md)), waits for BP3's lists | on `swarm/W1` | BP3 |
+| [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 3 reviewed: machines and storage accept with fixes, slice 1 (the core's place) back for a small redo, now W3. Hall growth can come in stages; the rest of the fixes wait for the chest's and backpack's final lists | `ea2fc650` | |
+| W3 the core's place in the game | Workshop | plan corrected on measured part sizes (`53abe3dc`); shelves, stock and waiting rack being built. Crane ride, yoke and clamps are a later packet | `swarm/W3` | |
+| TR1 a parts trolley | Workshop | design done and reviewed (331 long trips to 42, 14.1 km to 2.2 km, by script); being built | `swarm/TR1` | |
 | [W2](W2.md) aisle 3 deep, with a shared hardware bank | Workshop | slice 1 on main, stage check green (run 51703476785). `robot_workshop_test`, `pitch_build_test` and `pockets_workshop_test` were edited but not run | `6596f883` | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
 | [P3](P3.md) core with a hinged pressure door | Build Sequence, Modelling | on main | `224e0c83` | |
 | [P4](P4.md) the core from single pieces: latch, heart, coils | Build Sequence, with builders | on main: 770 pieces, 154 part numbers, 87 pages; reviewer "Merge", "Launch all nine". User, 2026-12-25: "Core springs A", the latch's springs stay in sight | `224e0c83` | |
 | M2 the core's nine models | Astra, Modelling accepted | on main, all nine; [for the game](../../../torso/core/for-the-game.md) | `d0551aca` (squashed) | |
-| C-I1 the core's parts in the game | Integration | finishes, stock screws, parts and models; no room or steps yet | `swarm/C1` | the core's place comes from W1c |
-| M3 the chest's models | Modelling writes briefs, Astra models | briefs for runs 1 to 5 of 17 | `swarm/M3` | |
+| C-I1 the core's parts in the game | Integration | on main: 770 pieces with models, seats and order; not loaded in play yet. Stage check green (run 51713763820). Modelling still owes PC-228's countersinks, PC-252's flats, lighter PC-235 and PC-218 | `e2036fa9` | |
+| C-I2 the coils and leads, wound by hand | Integration | running | `swarm/C2` | |
+| M3 the chest's models | Modelling writes briefs, Astra models | runs 1 (base mounts) and 2 (skeleton, neck) done, 30 part numbers; a Modelling lead is giving about nine plain blocks more shape and fixing the coarse finish on small parts. Runs 3 to 5 wait for the updated briefs. Before run 6: exact shoulder balls. Before 9 and 10: finishes for clear and blue glass, leather, motor green (Look) | `swarm/M3`, never push, squash | |
+| BP5 the boosters' remaining fit faults | Build Sequence | stricter checks fail about 80 lines in 13 of 17 sub-assemblies (33 in the shells); core covers gone, plug pattern final. A Look lead is finishing the area round the visible core door | `swarm/BP1`, `4f4b7ba9`, not pushed | |
+| CH3 one number, one shape | Build Sequence | after CH2's fixes: 83 chest numbers cover a mirrored pair (13 in runs 1 to 5), and CH-170, 195, 660, 867, 883, 977-F have two shapes. List: `swarm/M3`, `M3-handoff.md` | | CH2 |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
 | T2 the rear-up trip tests in half the time | Integration | on main (80 s and 61 s on GitHub) | `9e9f8582` | |
@@ -130,7 +135,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## For the user
 
-**With the user:** the engine cradle and the deep aisles to play (checklist). Next pages: how the boosters are built (BP2), then the chest frame and cockpit builds (CH2).
+**With the user:** to play (checklist): knee brackets, fastener bank, engine cradle, deep aisles. Every torso design page is answered.
 **Digest:** hip clamp hand wheel (coordinator's choice); turnover before the calf; the chest is slimmer from the side
 than the approved picture, because the approved depth is 2.85 m; abdomen ends on the upper waist band (Look's
 recommendation, option A); self-fitted head needs far more arm travel than designed, options before the arms.
