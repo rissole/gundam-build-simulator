@@ -3,6 +3,9 @@ extends Node
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Names = preload("res://scripts/player_names.gd")
+const Rack = preload("res://scripts/waiting_rack.gd")
+## Build -> {key, pose} of its last set_down_pose().
+var _set_down := {}
 var game: Node
 var held_body: WorkshopPart
 var presentation: Dictionary = {}
@@ -489,20 +492,68 @@ func make_build(owner: String) -> void:
 	place_at_home(owner)
 
 func place_at_home(owner: String) -> void:
-	if preload("res://scripts/waiting_rack.gd").home(game,owner):return
+	if Rack.home(game,owner):return
+	var body: WorkshopPart = game.bodies[owner]
+	body.global_transform = home_pose(owner)
+	body.linear_velocity = Vector3.ZERO
+	body.angular_velocity = Vector3.ZERO
+
+## Where a build stands when it is put back: on the waiting rack, or where its bare
+## piece first lay.
+func home_pose(owner: String) -> Transform3D:
+	if Rack.has(owner):return Rack.pose(game,owner)
 	# Homes locate the starting piece, which may be offset from the
 	# assembly frame. A recovered build can also have parts below it.
-	var body: WorkshopPart = game.bodies[owner]
 	var root := String(definition(owner).root_slot)
 	var offset: Vector3 = game.runtime.local_slot_pose(owner,root).origin
 	var angles := AssemblyRuntime.vec(game.builds[owner].get("home_rotation_degrees",[0,0,0]))
 	var basis := Basis.from_euler(angles*PI/180.0)
 	var pose := Transform3D(basis,game.home_position(owner)-basis*offset)
 	var top: float = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall.benches[0].top
-	pose.origin.y += maxf(0,top-(pose*SolidHandling.bounds(body)).position.y)
+	pose.origin.y += maxf(0,top-(pose*SolidHandling.bounds(game.bodies[owner])).position.y)
+	return pose
+
+## Where `owner` goes back to from the hands: its home, or beside it when what is fitted has
+## made it too long or deep for that. A finished hip cylinder is twice its bare barrel, so
+## it lies further out along its own length and as much higher as its flange needs. Null
+## when there is no room (a finished knee cylinder is longer than its shelf).
+func set_down_pose(owner: String) -> Variant:
+	if Rack.has(owner):return Rack.pose(game,owner)
+	var key := [game.model.assemblies[owner].history.size(),game.held_build()]
+	if not _set_down.has(owner) or _set_down[owner].key != key:_set_down[owner] = {"key":key,"pose":_room_at_home(owner)}
+	return _set_down[owner].pose
+
+func _room_at_home(owner: String) -> Variant:
+	var home := home_pose(owner)
+	var body: WorkshopPart = game.bodies[owner]
+	var box: AABB = home*SolidHandling.bounds(body)
+	var along := Vector3.RIGHT if box.size.x > box.size.z else Vector3.BACK
+	var others: Array[RID] = [body.get_rid(),game.player.get_rid()]
+	for slide in 7:
+		for lift in 5:
+			for side in [-1.0,1.0]:
+				var pose := home.translated(along*side*slide*.05+Vector3.UP*lift*.015)
+				if SolidHandling._clear_at(body,pose,others,game.WORLD_MASK):return pose
+	return null
+
+## Sets the held `owner` back there. Returns the refusal, or "" when it is done.
+func put_home(owner: String) -> String:
+	if Rack.has(owner):return Rack.put(game,owner)
+	var pose: Variant = set_down_pose(owner)
+	if pose == null:return "Put the %s on a workbench." % Names.inline(Names.assembly(game.model,owner))
+	var error: String = game.model.move_assembly(owner,"loose")
+	if not error.is_empty():return error
+	var body: WorkshopPart = game.bodies[owner]
+	if body.get_parent() != game:body.reparent(game)
+	body.held = false
+	body.freeze = false
+	body.sleeping = false
+	body.gravity_scale = 1
 	body.global_transform = pose
 	body.linear_velocity = Vector3.ZERO
 	body.angular_velocity = Vector3.ZERO
+	game.refresh_assembly_collision(owner)
+	return ""
 
 func make_markers() -> void:
 	for owner in game.builds:

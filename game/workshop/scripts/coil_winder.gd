@@ -324,7 +324,7 @@ func request(action: String) -> String:
 	if not error.is_empty():return error
 	match action.get_slice(":",0):
 		"swap":complete(action.get_slice(":",1))
-		"put":error = Rack.put(game,action.get_slice(":",1))
+		"put":error = game.components.put_home(action.get_slice(":",1))
 		_:return ""
 	game.hud.refresh()
 	return error
@@ -442,10 +442,12 @@ func offered() -> String:
 	var built: bool = game.config.builds.any(func(record):return record.id != build and record.definition == assembly.definition and finished(record.id))
 	return build if built else ""
 
-## The coil, lead or earth cap in the hands that goes back to its place by a
-## click, "" when none. One a finished copy is offered for takes the Swap.
+## The build in the hands that goes back to its place by a click, "" when none: a coil,
+## lead or earth cap (one a finished copy is offered for takes the Swap), or whatever
+## the manual has moved out of the step's way, which has its place where it first lay.
 func carried() -> String:
 	var build: String = game.held_build()
+	if _moved(build) and not Rack.has(build):return build
 	return build if Rack.has(build) and (coils.has(build) or locked.has(build)) and offered().is_empty() else ""
 
 ## What the carried build's own place takes or offers, {} when nothing:
@@ -457,18 +459,22 @@ func _on_rack() -> Dictionary:
 	if build.is_empty():return {}
 	# A bare piece's place is measured for the finished one it doesn't yet fill.
 	var box: AABB = _look(build).get_aabb() if swap else SolidHandling.bounds(game.bodies[build])
-	return {"build":build,"swap":swap,"box":box,"at":Rack.stand(build,box)}
+	return {"build":build,"swap":swap,"box":box,"at":Rack.stand(build,box) if Rack.has(build) else game.components.set_down_pose(build)}
 
 ## Where the crosshair meets what `_on_rack` returned, or null: its neighbours
 ## keep their own aim.
 func _aimed_at(shown: Dictionary) -> Variant:
 	return (shown.at*shown.box).grow(AIM_MARGIN).intersects_ray(game.camera.global_position,-game.camera.global_basis.z)
 
-## A finished one's place calls it from afar, and one the manual has moved out of the
-## way. One still to build belongs on a bench, so its ghost waits for the aim.
-func _calls(shown: Dictionary) -> bool:
+func _moved(build: String) -> bool:
 	var guidance = game.get("manual_placement_guidance")
-	if shown.swap or finished(shown.build) or (is_instance_valid(guidance) and guidance.moves(shown.build)):return true
+	return is_instance_valid(guidance) and guidance.moves(build)
+
+## A finished one's place calls it from afar, and one the manual has moved out of the
+## way. One still to build belongs on a bench, so its ghost waits for the aim; so does
+## the ghost off the rack, where the manual's own glow calls.
+func _calls(shown: Dictionary) -> bool:
+	if Rack.has(shown.build) and (shown.swap or finished(shown.build) or _moved(shown.build)):return true
 	var hit: Variant = _aimed_at(shown)
 	return hit != null and game.camera.global_position.distance_to(hit) <= game.REACH
 

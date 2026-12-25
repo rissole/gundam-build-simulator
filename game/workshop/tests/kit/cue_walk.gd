@@ -10,8 +10,9 @@ extends RefCounted
 ##   green    from some floor the player fits on, within reach and in sight, the
 ##            place turns ready with the part in hand, or asks for the stand's turn;
 ##   control  machine work glows a visible control the machine accepts now.
-## It looks again after the first and the middle piece and after Z. Supplied progress
-## between looks, never player evidence: nobody walks here and no press is made.
+## It looks again after the first and the middle piece, after Z, and after the
+## machines are saved and loaded. Supplied progress between looks, never player
+## evidence: nobody walks here and no press is made.
 const Staging=preload("res://scripts/supplied_progress.gd")
 const EYE:=1.62
 const CROUCH:=.7
@@ -196,6 +197,17 @@ func probe(state: String) -> void:
 		if not spec.has("assembly") or not _open(owner,sid) or not _ready(owner,sid):continue
 		for found in place._build_sources({spec.assembly:str(spec.get("milestone",""))}).slice(0,1):
 			carry_build(found.build,func():return _green(at,state,func(target):return target.get("mount","")==sid and target.get("owner","")==owner,game.mount_point(sid,owner,found.build)),at,state)
+
+## Everything lit now: shelves and things to fetch, places, and visible controls.
+func lit() -> Array:
+	var names: Array=[]
+	for found in place.pickup_sources()+place.placements():
+		for key in ["bin","loose","trolley","pickup","sid","station","home","mount","slot"]:
+			if found.has(key):names.append("%s %s"%[key,found[key]])
+	for entry in guide.asked_entries():
+		if is_instance_valid(entry.get("node")) and entry.node.is_visible_in_tree():names.append("%s %s"%[entry.controller.equipment_id,entry.action])
+	names.sort()
+	return names
 
 ## The places lit to fetch from, each with something there.
 func _shelves(at: Dictionary, state: String, sources: Array) -> void:

@@ -163,12 +163,12 @@ func tilt_control(id: String) -> Dictionary:
 		if entry.action == "tilt:"+id:return entry
 	return {}
 
-## The stand whose work last asked to be tilted (targeting.gd tilt_would_expose()): its
-## wheel glows with that refusal.
+## The stand whose work last asked to be tilted (targeting.gd turn_request() and
+## tilt_would_expose()): its wheel glows with that refusal while the work hangs there.
 var tilt_asked := ""
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if reason == "Tilt the stand" and not tilt_asked.is_empty():result.append(tilt_control(tilt_asked))
+	if reason == "Tilt the stand" and not tilt_asked.is_empty() and game.model.assemblies.values().any(func(a):return str(a.location) == "station:"+tilt_asked):result.append(tilt_control(tilt_asked))
 	return result
 
 ## The world axis, through the station, that a positive TURN spins stand `id`'s

@@ -4,6 +4,7 @@ extends "res://tests/kit/rig_input_section.gd"
 ## console, whose E takes the crane away so the same press finishes. Supplied: the pages
 ## before it, and the walks between the two stands.
 const Walk=preload("res://tests/kit/manual_walk.gd")
+const Sweep=preload("res://scripts/motion_sweep.gd")
 
 func run() -> void:
 	if await begin("right_leg_build"):await stopped()
@@ -24,6 +25,11 @@ func stopped() -> void:
 	# The other machine that stops for the crane in its own words.
 	var beams: String=game.equipment.get_equipment("foot_jig")._beams_obstacle({"kind":"structure","collider":crane})
 	expect(game.equipment.refusal_controls(beams).any(func(entry):return entry.controller==crane),"so it does for the foot cradle's clamp beams: "+beams)
+	# And for the rigs that sweep a load along its way (core, backpack, shoulders, arms): the hanging crane met.
+	var hung: Array=crane.find_children("*","CollisionShape3D",true,false).filter(func(shape):return not shape.disabled and shape.is_visible_in_tree())
+	var swept: String=""
+	if not hung.is_empty():swept=str(Sweep.sweep(game.get_world_3d().direct_space_state,[{"shapes":[{"shape":hung[0].shape,"transform":Transform3D.IDENTITY}],"margin":.001,"error":"Clear the guided core path ({collider})."}],1,func(_p):return hung[0].global_transform,0x7fffffff,[] as Array[RID]).get("error",""))
+	expect(swept=="The crane blocks the guided core path. Move the crane clear." and game.equipment.refusal_controls(swept).any(func(entry):return entry.controller==crane),"so it does for the core's way: "+swept)
 	var at: Vector3=crane.console_node.global_position
 	driver.stage_aim("at the crane console",at,Vector3(at.x,.05,at.z+1.2))
 	await frames(6)
