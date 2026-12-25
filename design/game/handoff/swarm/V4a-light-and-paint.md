@@ -22,28 +22,23 @@ storage, signs, rigs or `manual_placement_guidance.gd`. At most one headless God
 6. **Lamps** hang on stems, rims at 23.5 m: the crane's bridge tops out at 23.3 m. `LAMPS` holds their grid, and the floor shader reads it.
 7. **Floor** (`hangar_floor.gdshader`): the dark smudges were patches of gloss from the wear map. The polish is even now. Tune `streak`, `window`.
 
-## Why test runs 51783493375 and 51784988063 failed
-- `deep_aisles_input_test`: 40 spotlights, the browser draws 32. Fixed: 32 now. Passes on the Mac.
-- `workshop_smoke_test`: column stops made islands and narrow gaps. Fixed: one body `HangarSteel`, the south-east post moved to x 17.6.
-  `layout_limits.json` lowered to 76 and 21. Passes on the Mac. merge-10 changes that file too: regenerate it with `WRITE_LAYOUT_LIMITS=1`.
-- `review`: four "drive cog" reach checks fail on main too. The arm service harness reach checks (left and right) were **not** compared with main.
-
 ## Clashes
-All steel that stands out from a wall is solid now, so crane sweeps meet it. `hangar_shell_clear_test` (routine, foot stage) checks solids, drawn
-meshes, 44 crane trips and headroom; `hangar_shell_stages_test` (diagnostic) does every stage and **has never run**. Found and fixed: the west
-bracing and the leg at z 10 ran through the orientation stair's rail and lights. **Still failing:** the wreck's `Panel B`, a shard lying on the
-floor at (-13.4, 0, 19), is drawn through the west column's foot. Move it in `models/orientation-room/build.py` line 782 and regenerate, or start
-that column's plate clear of it. The headroom check now skips shelf tops; that edit has not been run.
+All steel that stands out from a wall is solid, so crane sweeps meet it. `hangar_shell_clear_test` (routine, foot stage) checks solids, drawn
+meshes, 44 crane trips, both lifts' and the leg rig's travel, and headroom; `hangar_shell_stages_test` (diagnostic) does all 25 stages.
+- **Engine cradle ride:** the ride's deck met the lacing of the west column at z -7. The lacing is .4 m wide now, as the runway column is.
+- **The wreck's `Panel B`** lay in the west column's foot at z 19. It lies .19 m further in, between the column's plate and the crane base.
+- **Not covered:** the foot rig's and the hip rig's travel. Carts and platforms the player pushes stop at the solids.
 
-## Judged from pictures
-Last look round: runs 51791410057 (cues beside main) and `f3978f7b`'s three. Held amber and green stand out as well as main's or better. The lit
-green ring and pilot were duller than main's, so `primitives.gd` now glows at .75, not .4: **not pictured yet**, look at `mushroom-lower`.
-No shimmer in the paired pictures. Still short of the painting: sky and clouds in the windows, brighter cores in the shafts, crisper roof steel.
+`layout_limits.json`: 74 islands and 21 narrow gaps; main has 80 and 25.
+
+## Fails on main too
+- `review`: four "drive cog" reach checks and the arm service harness ones, left and right, fail the same way on main.
+- `models/orientation-room/verify.py` stops in `design/game/orientation-room/study.py` line 15: the crane's tasks and `routes.json` differ.
+
+## Glow
+The gantry button's ring is lit by `workshop_access.gd`, not `primitives.gd`: both glow at .75 now. Held green and the bench pads' edges, drawn
+beside main in run 51795211761, are not too bright.
 
 ## Next
-1. **Wall steel is solid now, and three routine cases fail for it** (run 51787664898): `hangar_shell_clear_test` (expected: `Panel B`, above),
-   `crane_ride_clearance_test` and `rear_up_ride_test` (probably the solids; not looked into). Settle these first.
-2. `gh workflow run tests.yml --ref swarm/V4a -f diagnostics="hangar_shell_stages_test"`: every stage, never run.
-3. Remove the two `-step` places, merge main once merge-10 is in, get a green run, report. The coordinator launches the reviewer.
-4. Frame time is not measured. Pictures: `look_shots.py photograph --out DIR --only PLACES` (`--alone` leaves out main, `--browser` draws the
-   browser's renderer).
+The user looks, then the coordinator launches the reviewer. Frame time is not measured. Pictures: `look_shots.py photograph --out DIR
+--only PLACES` (`--alone` leaves out main, `--browser` draws the browser's renderer).
