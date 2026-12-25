@@ -76,7 +76,7 @@ func take(family: String) -> void:
 	if is_instance_valid(game.components.held_body):game.components.drop(true)
 
 ## The core's sub-assemblies aren't builds in the game yet, so they are made here
-## from its data: finished, and one still a bare first piece.
+## from its data, finished.
 func waiting_rack() -> void:
 	var core: Dictionary = Core.data()
 	var parts: Dictionary = core.parts.duplicate()

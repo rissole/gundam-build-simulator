@@ -60,7 +60,7 @@ STOCK = {
 # Both windings of a coil come off one reel, so the outer one has no place of its own.
 SAME_STOCK = {"PC-309": "PC-307"}
 # The core's own screws, in the hardware bank at aisle 3's mouth beside the shared ones.
-SCREWS = ["PC-F12X25", "PC-H8X20", "PC-F8X16", "PC-H16X30", "PC-D12X25", "PC-H16-CAPTIVE"]
+SCREWS = ["PC-F12025", "PC-H8020", "PC-F8016", "PC-H16030", "PC-D12025", "PC-H16"]
 
 
 @lru_cache(None)
@@ -228,13 +228,14 @@ def finished_box(build, solid=None):
         pieces += builds[name]["seats"].values()
         look += [b["id"] for b in builds.values() if b.get("parent") == name]
     root = sources[builds[build]["base"]]
+    kinds = {item["instance_id"]: item["kind"] for item in data()["items"]}
     frame, low, high = turned(root["quaternion"]), [1e9]*3, [-1e9]*3
     for uid in pieces:
         source = sources[uid]
         basis = turned(source["quaternion"])
         points = corners(source["model"])[source["node"]]
         if solid:
-            shape = data()["parts"].get(source["family"].lower(), {}).get("collision_shapes", [None])[0]
+            shape = data()["parts"].get(kinds[uid], {}).get("collision_shapes", [None])[0]
             points = [[shape["position"][i]+shape["size"][i]*((n >> i & 1)-.5) for i in range(3)] for n in range(8)] if shape else []
         for p in points:
             p = [source["position"][i]+sum(basis[i][k]*p[k] for k in range(3))-root["position"][i] for i in range(3)]

@@ -147,9 +147,9 @@ H-12030,M12 x 30 screw,20,bank,medium,0.6,3.663,1.33,-0.6,All,41.7
 H-12040,M12 x 40 screw,21,bank,medium,0.6,3.954,1.33,-0.6,All,41.1
 H-12050,M12 x 50 screw,10,bank,medium,0.6,4.245,1.33,-0.6,All,40.5
 W-12,M12 washer,34,bank,small,0.6,4.027,1.435,-0.6,All,41.0
-PC-F12X25,M12 x 25 flush screw,20,bank,medium,0.6,3.954,1.19,-0.6,All,41.1
-PC-H8X20,M8 x 20 screw,38,bank,medium,0.6,4.245,1.19,-0.6,All,40.5
-PC-F8X16,M8 x 16 flush screw,62,bank,medium,0.6,4.536,1.19,-0.6,All,40.0
-PC-H16X30,M16 x 30 low-head bolt,11,bank,medium,0.6,3.663,1.05,-0.6,All,41.7
-PC-D12X25,12 x 25 dowel pin,38,bank,medium,0.6,3.954,1.05,-0.6,All,41.1
-PC-H16-CAPTIVE,M16 captive dock bolt,4,bank,medium,0.6,4.245,1.05,-0.6,All,40.5
+PC-F12025,M12 x 25 flush screw,20,bank,medium,0.6,3.954,1.19,-0.6,All,41.1
+PC-H8020,M8 x 20 screw,38,bank,medium,0.6,4.245,1.19,-0.6,All,40.5
+PC-F8016,M8 x 16 flush screw,62,bank,medium,0.6,4.536,1.19,-0.6,All,40.0
+PC-H16030,M16 x 30 low-head bolt,11,bank,medium,0.6,3.663,1.05,-0.6,All,41.7
+PC-D12025,12 x 25 dowel pin,38,bank,medium,0.6,3.954,1.05,-0.6,All,41.1
+PC-H16,M16 captive dock bolt,4,bank,medium,0.6,4.245,1.05,-0.6,All,40.5

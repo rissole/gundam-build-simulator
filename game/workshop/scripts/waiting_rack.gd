@@ -26,7 +26,8 @@ static func pose(game: Node, build: String) -> Transform3D:
 	var box: AABB = Transform3D(basis,Vector3.ZERO)*SolidHandling.bounds(game.bodies[build])
 	return Transform3D(basis,AssemblyRuntime.vec(place.position)-Vector3(box.get_center().x,box.position.y,box.get_center().z))
 
-## Whether a build stands in its place now.
+## Whether a build stands in its place now. A piece fitted where it stands (a stage jump)
+## can change its lowest point: home() it again after.
 static func holds(game: Node, build: String) -> bool:
 	if not has(build) or not game.bodies.has(build):return false
 	var assembly: Dictionary = game.model.assemblies[build]

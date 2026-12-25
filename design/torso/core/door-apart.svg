@@ -60,13 +60,13 @@
 <text stroke="none" x="734" y="572" font-size="13" text-anchor="middle" font-weight="700" fill="#1c2733">PC-524</text>
 <text stroke="none" x="734" y="587" font-size="12" text-anchor="middle" font-weight="400" fill="#1c2733">Bolt tail ×8</text>
 <path d="M904.4 545.7L910.1 545.7L910.1 524.3L899.3 524.3L899.3 545.7Z" fill="#3c4148"/>
-<text stroke="none" x="904" y="572" font-size="13" text-anchor="middle" font-weight="700" fill="#1c2733">PC-D12X25</text>
+<text stroke="none" x="904" y="572" font-size="13" text-anchor="middle" font-weight="700" fill="#1c2733">PC-D12025</text>
 <text stroke="none" x="904" y="587" font-size="12" text-anchor="middle" font-weight="400" fill="#1c2733">12 x 25 dowel pin ×26</text>
 <path d="M1060.7 546.8L1063.3 546.8L1063.9 523.4L1055.7 523.4L1056.3 546.8Z" fill="#3c4148"/>
 <text stroke="none" x="1060" y="572" font-size="13" text-anchor="middle" font-weight="700" fill="#1c2733">PC-525</text>
 <text stroke="none" x="1060" y="587" font-size="12" text-anchor="middle" font-weight="400" fill="#1c2733">Cam follower ×8</text>
 <path d="M1201.0 547.0L1204.7 547.0L1204.7 530.0L1207.3 530.0L1207.3 523.0L1195.9 523.0L1195.9 530.0L1197.8 530.0L1197.8 547.0Z" fill="#3c4148"/>
-<text stroke="none" x="1201" y="572" font-size="13" text-anchor="middle" font-weight="700" fill="#1c2733">PC-H8X20</text>
+<text stroke="none" x="1201" y="572" font-size="13" text-anchor="middle" font-weight="700" fill="#1c2733">PC-H8020</text>
 <text stroke="none" x="1201" y="587" font-size="12" text-anchor="middle" font-weight="400" fill="#1c2733">M8 x 20 screw ×16</text>
 <text stroke="none" x="30" y="625" font-size="16" text-anchor="start" font-weight="700" fill="#1c2733">Snatch springs, under the front cover</text>
 <path d="M30 717H1063" stroke="#9aa3ab" stroke-dasharray="9 5" fill="none"/>
@@ -77,7 +77,7 @@
 <text stroke="none" x="218" y="812" font-size="13" text-anchor="middle" font-weight="700" fill="#1c2733">PC-541</text>
 <text stroke="none" x="218" y="827" font-size="12" text-anchor="middle" font-weight="400" fill="#1c2733">Shaft end cap</text>
 <path d="M382.4 714.7L382.4 722.2L378.6 726.0L395.6 726.0L391.2 721.6L391.2 707.1L382.4 707.1Z" fill="#3c4148"/>
-<text stroke="none" x="387" y="812" font-size="13" text-anchor="middle" font-weight="700" fill="#1c2733">PC-F12X25</text>
+<text stroke="none" x="387" y="812" font-size="13" text-anchor="middle" font-weight="700" fill="#1c2733">PC-F12025</text>
 <text stroke="none" x="387" y="827" font-size="12" text-anchor="middle" font-weight="400" fill="#1c2733">M12 x 25 flush screw</text>
 <path d="M552.7 719.7L572.9 719.7L572.9 715.3L541.4 715.3L541.4 714.6L538.2 715.3L538.2 714.6L535.7 714.6L535.7 720.9L538.2 720.9L538.2 719.7L539.5 719.7L539.5 720.9L541.4 720.9L541.4 719.7ZM526.2 717.2L526.2 720.9L528.8 720.9L528.8 714.6L526.2 714.6Z" fill="#3c4148"/>
 <text stroke="none" x="550" y="812" font-size="13" text-anchor="middle" font-weight="700" fill="#1c2733">PC-542</text>
@@ -103,7 +103,7 @@
 <text stroke="none" x="359" y="1023" font-size="13" text-anchor="middle" font-weight="700" fill="#1c2733">PC-513</text>
 <text stroke="none" x="359" y="1038" font-size="12" text-anchor="middle" font-weight="400" fill="#1c2733">Window frame ×8</text>
 <path d="M517.1 939.9L517.1 947.4L513.3 951.2L529.7 951.2L525.9 947.4L525.9 933.6L517.1 933.6Z" fill="#3c4148"/>
-<text stroke="none" x="522" y="1023" font-size="13" text-anchor="middle" font-weight="700" fill="#1c2733">PC-F8X16</text>
+<text stroke="none" x="522" y="1023" font-size="13" text-anchor="middle" font-weight="700" fill="#1c2733">PC-F8016</text>
 <text stroke="none" x="522" y="1038" font-size="12" text-anchor="middle" font-weight="400" fill="#1c2733">M8 x 16 flush screw ×12</text>
 <text stroke="none" x="30" y="1076" font-size="16" text-anchor="start" font-weight="700" fill="#1c2733">One hinge, of two</text>
 <path d="M30 1133H805" stroke="#9aa3ab" stroke-dasharray="9 5" fill="none"/>

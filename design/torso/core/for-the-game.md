@@ -36,7 +36,7 @@ Right-handed about the axis given. `door` carries `lever`, `latch_k`, `latch_spr
 
 ## Known gaps
 
-- **Plain screws, washers and dowels are not modelled;** their holes are empty. The game has H-12030 ×20, H-12040 ×21, H-12050 ×10 and W-12 ×34. It has no model for PC-F12X25 ×20, PC-H8X20 ×38, PC-F8X16 ×62, PC-H16X30 ×11 and PC-D12X25 ×38 ([sizes](interfaces.md#shared-hardware)). Where each goes: `pieces()` in `door_checks.py` and `heart_checks.py`, the briefs' hole positions for the rest.
+- **Plain screws, washers and dowels are not modelled;** their holes are empty. The game has H-12030 ×20, H-12040 ×21, H-12050 ×10 and W-12 ×34. It has no model for PC-F12025 ×20, PC-H8020 ×38, PC-F8016 ×62, PC-H16030 ×11 and PC-D12025 ×38 ([sizes](interfaces.md#shared-hardware)). Where each goes: `pieces()` in `door_checks.py` and `heart_checks.py`, the briefs' hole positions for the rest.
 - **Not made:** the copper strip and its reel; a thread finish (threads are plain cylinders).
 - **Pressed on purpose, so they overlap:** door rubbers, cover gasket, the rubber buttons PC-218, and the earth tongue 4 mm into the near rim. Springs PC-235 are drawn at 25 mm, fitted.
 - **Unproven:** how the glass and the glow look in the game's renderer.

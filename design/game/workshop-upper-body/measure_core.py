@@ -13,6 +13,8 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 MODELS = HERE.parents[2]/'models/power-core/output'
 OUT = HERE/'core-sizes.json'
+sys.path.insert(0, str(HERE.parents[2]/'game/workshop/tools'))
+from part_numbers import PART_NUMBERS  # noqa: E402  the screws' models keep their working names
 
 
 def quaternion(q, v):
@@ -51,7 +53,7 @@ def points(path):
             start, step = view.get('byteOffset', 0)+a.get('byteOffset', 0), view.get('byteStride', 12)
             vs.update(struct.unpack_from('<3f', blob, start+k*step) for k in range(a['count']))
         extras = nodes[j]['extras']
-        yield extras['part_id'], nodes[j]['name'], sorted(vs), place(i, sorted(vs))
+        yield PART_NUMBERS.get(extras['part_id'], extras['part_id']), nodes[j]['name'], sorted(vs), place(i, sorted(vs))
 
 
 def tightest(own, fitted):

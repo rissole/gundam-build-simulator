@@ -1579,8 +1579,8 @@ PAGES = {
 }
 # Measured from the finished models by measure_core.py; both windings come off one reel.
 pc_sizes=json.loads((HERE/'core-sizes.json').read_text())['measured']
-pc_sizes.update({'PC-307':(480,480,100),'PC-309':(480,480,100),'PC-F12X25':(25,24,24),'PC-H8X20':(28,13,13),
-                 'PC-F8X16':(16,16,16),'PC-H16X30':(39,24,24),'PC-D12X25':(25,12,12),'H-12030':(42,18,18),
+pc_sizes.update({'PC-307':(480,480,100),'PC-309':(480,480,100),'PC-F12025':(25,24,24),'PC-H8020':(28,13,13),
+                 'PC-F8016':(16,16,16),'PC-H16030':(39,24,24),'PC-D12025':(25,12,12),'H-12030':(42,18,18),
                  'H-12040':(52,18,18),'H-12050':(62,18,18),'W-12':(24,24,3)})
 def core_part(k):
     digits=k.split('-')[1]

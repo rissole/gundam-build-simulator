@@ -10,7 +10,7 @@ const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_tor
 
 ## What more than one of the foot, the hip, the legs and the power core has fetched,
 ## and the core's other screws.
-const SHARED = ["H-12030","H-12040","H-12050","H-24070","H-36140","PC-D12X25","PC-F12X25","PC-F8X16","PC-H16-CAPTIVE","PC-H16X30","PC-H8X20","W-12","W-24","W-36"]
+const SHARED = ["H-12030","H-12040","H-12050","H-24070","H-36140","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","W-12","W-24","W-36"]
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass

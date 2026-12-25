@@ -14,7 +14,10 @@ lands and steps off there after the foot's trips. The socket stand's hand wheel 
 - **`scripts/waiting_rack.gd`:** `places()`, `has(build)`, `put(game, build)` (a refusal or ""), `holds(game, build)`, `home(game, build)`.
   `components.place_at_home()` asks it first, so any build whose id has a place (`core_coil_1`, `core_heart`, …) starts, reloads and recovers there.
 - Bare first pieces (the coil's tube, PC-301) stand in the rack place too, once they are builds; their shelf is then empty.
-- PC-309 has no shelf: it comes off PC-307's reel (`same_stock`). Until the reel's model is merged that shelf shows the wound layer.
+- PC-309 has no shelf: it comes off PC-307's reel (`same_stock`, which only the tests read so far). Nothing may leave one loose before it has a
+  bin: a part that falls out of the world goes back to its bin. Until the reel's model is merged PC-307's shelf shows the wound layer.
+- **Part numbers:** six screws are renumbered in `part_numbers.py`: PC-F8016, PC-F12025, PC-H8020, PC-H16030, PC-D12025, PC-H16 (was
+  PC-F8X16, PC-F12X25, PC-H8X20, PC-H16X30, PC-D12X25, PC-H16-CAPTIVE). Kinds, piece ids and models keep the old names.
 
 ## Next packet: the core's ride and rig
 

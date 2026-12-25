@@ -93,7 +93,7 @@ def pieces():
     for y, a in zip(RINGS, SEAMS):
         put(10, "PC-421", [R(172, 180, y-12, y+12, a+180, 179.7)], [t for o in (11, -11) for t in (D(170, 174, y, a, o, 4.2), D(173.7, 181, y, a, o, 8))], "spring")
     for y, a in zip(RINGS, SEAMS):
-        for o in (11, -11): c, d = cs(a); put(10, "PC-F8X16", [D(162.9, 173.9, y, a, o, 4), D(173.9, 178.9, y, a, o, 6)], way=(80*c, 0, 80*d))
+        for o in (11, -11): c, d = cs(a); put(10, "PC-F8016", [D(162.9, 173.9, y, a, o, 4), D(173.9, 178.9, y, a, o, 6)], way=(80*c, 0, 80*d))
     put(11, "PC-415", SEAL(-955, 1), way=(0, -200, 0)); put(11, "PC-427", [R(0, 149.5, -973, -955)], way=(0, -200, 0)); put(11, "PC-428", [R(138, 150, -985, -973)], [R(143, 151, -986, -979, a, 3) for a in (45, 135, 225, 315)], (0, -200, 0))
     put(12, "PC-423", [R(54, 64, 55, 59)]); put(12, "PC-422", [R(20, 50, 3, 92), R(50, 90, 55, 70), R(42, 50, 92, 195)], [R(54, 64, 54, 59), R(41, 45.2, 179.9, 183.2)]+[pin(75, a, 54, 71, 6.5) for a in BETWEEN])
     for a in BETWEEN: put(12, "W-12", [pin(75, a, 70, 72.5, 12, 6.2)])
@@ -108,7 +108,7 @@ def pieces():
     put(16, "PC-430", [pin(118, 30, 35, 55, 14), pin(118, 30, 55, 86, 12), pin(118, 30, 86, 180, 25)])
     put(17, "PC-433", [R(31.5, 165.5, 221, FRONT)], [R(90, 130, 235, 246)]+[pin(110, a, 220, 236, 13.2) for a in BETWEEN]+[R(31, 36.5, 220, 246, a, 9) for a in (90, 270)])
     put(17, "PC-434", [R(90, 130, 235, FRONT)], [pin(110, a, 234, 239, 6.5) for a in BETWEEN]+[pin(110, a, 238, 246, 12) for a in BETWEEN])
-    for a in BETWEEN: put(17, "PC-F12X25", [pin(110, a, 220, 238, 6), pin(110, a, 238, FRONT, 9)])
+    for a in BETWEEN: put(17, "PC-F12025", [pin(110, a, 220, 238, 6), pin(110, a, 238, FRONT, 9)])
     put(18, "PC-435", [R(0, 30, 108, FRONT)]+[R(30, 36, 160, 168, a, 7) for a in (0, 180)], [pin(20, a, 237, 246, 5) for a in (90, 270)], "quarter turn")
     n = {}
     for p in P: n[p["part"]] = n.get(p["part"], 0)+1; p["id"] = "%s__%03d" % (p["part"], n[p["part"]]); r = p.get("add"); p["y"] = (min(getattr(s, "y0", getattr(s, "y", 0)-13) for s in r), max(getattr(s, "y1", getattr(s, "y", 0)+13) for s in r))
@@ -122,9 +122,9 @@ INFO = {  # name, finish, density or None, material
     "PC-422": ("Feed-through", "white ceramic", CERAMIC), "PC-423": ("Feed-through seal", "black rubber", RUBBER), "PC-424": ("Starter socket", "copper", COPPER), "PC-425": ("Socket seal", "black rubber", RUBBER), "PC-426": ("Socket spring ring", "bright steel", STEEL),
     "PC-427": ("Rear glass", "amber glass", GLASS), "PC-428": ("Rear glass ring", "bright steel", STEEL), "PC-429": ("Heart grab bar", "ochre", STEEL), "PC-430": ("Gas flask", "bright steel", 2.0), "PC-431": ("Contact pillar", "copper", COPPER),
     "PC-432": ("Front sleeve", "gunmetal", STEEL), "PC-433": ("Front face", "dark steel", 1.9), "PC-434": ("Ring contact", "copper", COPPER), "PC-435": ("Starter cartridge", "dark steel with a copper button", 4.0),
-    "H-12030": ("M12 x 30 screw", "dark steel", STEEL), "H-12050": ("M12 x 50 screw", "dark steel", STEEL), "W-12": ("M12 washer", "dark steel", STEEL), "PC-F8X16": ("M8 x 16 flush screw", "dark steel", STEEL), "PC-F12X25": ("M12 x 25 flush screw", "dark steel", STEEL)}
+    "H-12030": ("M12 x 30 screw", "dark steel", STEEL), "H-12050": ("M12 x 50 screw", "dark steel", STEEL), "W-12": ("M12 washer", "dark steel", STEEL), "PC-F8016": ("M8 x 16 flush screw", "dark steel", STEEL), "PC-F12025": ("M12 x 25 flush screw", "dark steel", STEEL)}
 PAGES = ("Rear drum", "Rear electrode", "Three posts", "Rings & spacers", "Spring the stack", "Arc tube", "Front electrode", "Glass tube", "Tie bars", "Hoops", "Rear glass", "Feed-through", "Starter socket", "Grab bar", "Front sleeve", "Gas flask", "Ring contact", "First glow")
-SHOW = {"PC-401", "PC-416", "PC-419", "PC-420", "PC-421", "PC-427", "PC-428", "PC-429", "PC-432", "PC-433", "PC-434", "PC-435", "PC-F8X16", "PC-F12X25", "PC-413", "PC-407", "PC-408", "PC-409", "PC-410"}
+SHOW = {"PC-401", "PC-416", "PC-419", "PC-420", "PC-421", "PC-427", "PC-428", "PC-429", "PC-432", "PC-433", "PC-434", "PC-435", "PC-F8016", "PC-F12025", "PC-413", "PC-407", "PC-408", "PC-409", "PC-410"}
 
 inside = lambda p, q: any(s.has(q) for s in p["add"]) and not any(s.has(q, -EPS) for s in p["cut"])
 def samples(p, n=420):

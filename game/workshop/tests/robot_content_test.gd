@@ -10,9 +10,6 @@ func document(path: String) -> Dictionary:
 func _initialize() -> void:
 	call_deferred("run")
 
-## Part numbers that still hold a word: the core's dock bolt, until its parts file renames it. Only shrinks.
-const WORDED := ["PC-H16-CAPTIVE"]
-
 func robot_content() -> Dictionary:
 	var loaded = Content.load_workshop()
 	var data: Dictionary = loaded.data
@@ -30,9 +27,8 @@ func robot_content() -> Dictionary:
 	var shared: Array = kinds_by_family.keys().filter(func(family): return kinds_by_family[family].size() > 1).map(func(family): return family + " " + str(kinds_by_family[family]))
 	expect(shared.is_empty(), "Each part number names exactly one part type: " + str(shared))
 	# Part numbers carry no full words (tools/part_numbers.py).
-	# The core's screws give their size as thread X length.
-	var number := RegEx.create_from_string("^[A-Z]+(-[A-Z])?-[A-Z]?[0-9]+(X[0-9]+)?(-[A-Z])?$")
-	var worded: Array = kinds_by_family.keys().filter(func(family): return number.search(family) == null and family not in WORDED)
+	var number := RegEx.create_from_string("^[A-Z]+(-[A-Z])?-[A-Z]?[0-9]+(-[A-Z])?$")
+	var worded: Array = kinds_by_family.keys().filter(func(family): return number.search(family) == null)
 	expect(worded.is_empty(), "Part numbers contain no words: " + str(worded))
 	# The frame-up left foot's handed parts (FA-…-L) mirror into the supplied right
 	# foot, which is visible context rather than stock, so they have no -R drawer.

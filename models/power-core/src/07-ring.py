@@ -29,6 +29,7 @@ with bpy.data.libraries.load(str(ROOT/'models/kit/kit.blend')) as (src, dst):
     dst.materials = [k for k in src.materials if k.startswith('K.')]
 with (ROOT/'design/torso/core/core-components.csv').open() as f:
     parts = {r['part_id']: r for r in csv.DictReader(f)}
+parts['PC-H16-CAPTIVE'] = parts['PC-H16']  # its part number; the model keeps its working name
 scene = bpy.context.scene
 group = bpy.data.collections.new('07-ring')
 scene.collection.children.link(group)

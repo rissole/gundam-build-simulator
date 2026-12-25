@@ -37,8 +37,8 @@ check('sizes are the finished models\'', not off, off[:6] or f'{len(measured)} n
 SIZE = dict(kept)
 # Not in the models: interfaces.md's shared hardware, with its heads, and coil.md's reel.
 SIZE.update({'H-12030': [42, 18, 18], 'H-12040': [52, 18, 18], 'H-12050': [62, 18, 18], 'W-12': [24, 24, 3],
-             'PC-F12X25': [25, 24, 24], 'PC-H8X20': [28, 13, 13], 'PC-F8X16': [16, 16, 16],
-             'PC-H16X30': [39, 24, 24], 'PC-D12X25': [25, 12, 12]})
+             'PC-F12025': [25, 24, 24], 'PC-H8020': [28, 13, 13], 'PC-F8016': [16, 16, 16],
+             'PC-H16030': [39, 24, 24], 'PC-D12025': [25, 12, 12]})
 REEL = [480, 480, 100]      # one a coil, both windings on it
 NAME, COUNT = {}, {}
 for row in list(csv.reader((ROOT/'design/torso/core/core-components.csv').open()))[1:]:
@@ -55,8 +55,8 @@ from core_storage import KINDS, STOCK, RACK, WAIT
 # The bank at aisle 3's mouth holds the core's screws together: four are there today,
 # six join its empty drawers, so no bin moves and one stop fills a step's screws.
 BANK = {'H-12030': 'medium', 'H-12040': 'medium', 'H-12050': 'medium', 'W-12': 'small',
-        'PC-F12X25': 'medium', 'PC-H8X20': 'medium', 'PC-F8X16': 'medium', 'PC-H16X30': 'medium',
-        'PC-D12X25': 'medium', 'PC-H16-CAPTIVE': 'medium'}
+        'PC-F12025': 'medium', 'PC-H8020': 'medium', 'PC-F8016': 'medium', 'PC-H16030': 'medium',
+        'PC-D12025': 'medium', 'PC-H16': 'medium'}
 
 
 def drawer_fits(size, n, room):
