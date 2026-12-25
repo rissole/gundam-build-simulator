@@ -46,7 +46,7 @@ def carriage(B):
     for s in (1, -1):
         for x0, x1 in ((.54, .70),):
             a, b = sorted((s*x0, s*x1)); side = [(-.85, B-.10), (-.10, B-.10), (0, B-.125), (.10, B-.08), (.13, B), (.10, B+.08), (0, B+.125), (-.75, B+.20), (-1.20, B+.36), (-1.20, B-.50)]
-            f += [([(x, y, z) for y, z in (side if x == b else side[::-1])], YEL) for x in (a, b)]+[([(a, *p), (b, *p), (b, *q), (a, *q)], YEL) for p, q in zip(side, side[1:]+side[:1])]
+            f += [([(x, y, z) for y, z in (side if x == b else side[:1]+side[:0:-1])], YEL) for x in (a, b)]+[([(a, *p), (b, *p), (b, *q), (a, *q)], YEL) for p, q in zip(side, side[1:]+side[:1])]
     return f+box(-.26, .26, -1.72, -1.46, 9.0-B-.75, 9.0-B+.75, DEEP, .02)                                                    # the counterweight comes down as it goes up
 def head(B, tip=0, open_=0, handle=0):
     """tip 90: mouth forward, to take a lying bone. open_: jaws, degrees. handle 0 closed (stands out), 90 open (hangs)."""
@@ -170,7 +170,7 @@ def tip(i): q = min((p for f in hand(HALF) for p in f[0] if abs(p[1]-(-.42+.28*i
 STEPS = [  # name, scene, stand (x, f), floor under the feet, points to be seen and reached, points only to be seen
     ("2 roll the bone in", lambda: RIG(B_LOAD, 90, 80, 90)+cart(.65)+move(lying(), (0, .6, 0)), (0, 3.45), 0, [(.25, 2.85, 1.04)], [(0, .10, B_LOAD+.40)]),
     ("3 close the head", lambda: RIG(B_LOAD, 90, 80, 90)+cart(.05)+lying(), (1.45, .55), 0, [(.60, .05, B_LOAD+.30)], [(.30, .30, B_LOAD+.16)]),
-    ("4 haul the bone up", lambda: RIG(1.9, raising(1.9)[0])+cart(.05, False)+move(P.rotx(bone(), 0, 0, raising(1.9)[0]), (0, 0, 1.9)), (1.35, -.40), 0, [(1.157, -1.215, 1.4)], [(.21, 1.3*math.sin(math.radians(raising(1.9)[0])), 1.9-1.3*math.cos(math.radians(raising(1.9)[0])))]),
+    ("4 haul the bone up", lambda: RIG(1.9, raising(1.9)[0])+cart(.05, False)+move(P.rotx(bone(), 0, 0, raising(1.9)[0]), (0, 0, 1.9)), (1.35, -.40), 0, [(1.157, -1.215, 1.4)], [(.56, 1.07*math.sin(math.radians(raising(1.9)[0])), 1.9-1.07*math.cos(math.radians(raising(1.9)[0])))]),
     ("5 pull the cart away", lambda: RIG(B1)+cart(.05, False)+arm(["bone"], B1), (0, 2.85), 0, [(.25, 2.25, 1.04)], [(.10, .25, B1-1.56)]),
     ("6 motors, ring: outer side", lambda: RIG(B1)+arm(["bone", "motors", "ring"], B1), (1.20, .60), 0, [r_(.58, 10, B1, 1.66), r_(.58, 80, B1, 1.66), r_(.38, 305, B1, 1.42)], []),
     ("6 motors, ring: inner side", lambda: RIG(B1)+arm(["bone", "motors", "ring"], B1), (-1.10, .75), 0, [r_(.58, 170, B1, 1.66), r_(.41, 145, B1, 1.42), r_(.42, 200, B1, 1.0)], []),
