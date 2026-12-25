@@ -970,6 +970,27 @@ if __name__=='__main__':
                 kind,i,ps=place_of[k]
                 w.writerow(row+[jobs.job(k,p),ps[0][0],'end wall' if ps[0][0][1]=='B' else round(-start(ps[0][0])-.8*ps[0][1],2),kind,len(ps),ps[0][2]+1+(21 if kind=='m' and i else 0)])
             else:w.writerow(row+['floor',homes[k][0][0],'','crane' if k in hook else 'by hand',len(homes[k]),''])
+    # Aisle 6 as the game's generator wants it (DEEP_AISLES), and what the first chest stage takes from it and the floor.
+    FIRST=('base','mounts','neck','skeleton')
+    first_=[k for k,p in parts.items() if any(b=='chest' and u in FIRST for b,u in p['uses'])]
+    aisle={'west':[],'back':[],'east':[]}
+    for name,f,j,kind in sorted((b for b in bays if b[1][0]=='6'),key=lambda b:(b[1],b[2])):
+        names,also=[None]*sum(r[0] for r in FURNITURE[kind][1]),{}
+        for k,(kd,i,ps) in place_of.items():
+            here=[n+(21 if kind=='m' and i else 0) for a,b,n in ps if kd==kind and (a,b)==(f,j)]
+            if here and (f,j)==ps[0][:2]:names[here[0]]=k
+            if here and (len(here)>1 or (f,j)!=ps[0][:2]):also[k]=[n+1 for n in here]
+        aisle[{'W':'west','B':'back','E':'east'}[f[1]]].append(dict(z='end wall' if f[1]=='B' else round(-start(f)-.8*j,2),kind=kind,first=sum(k in first_ for k in names if k),families=names,**(dict(also=also) if also else {})))
+    # The floor hoist's home: the free spot nearest the lift and the trestles.
+    solid=[r for k,rs in features.items() if k!='parts_hall' for r in rs]
+    keep=[work,*Z.KEEP_CLEAR.values(),*Z.AISLES.values()]
+    spot=min(((hypot(x/10+5.5,z/10-7.),x/10,z/10) for x in range(-110,-22) for z in range(13,235)
+              if all(Z.gap(rect(x/10,z/10,1.3,.9),r)>=.75 for r in solid) and not any(Z.overlap(rect(x/10,z/10,1.3,.9),r) for r in keep)),default=None)
+    test('a home for the floor hoist',spot is not None,spot)
+    floor_=[[k,p[0],*(round(v,2) for v in pickup_pos(p)),*(round(v/1000,2) for v in p[5:])] for k in first_ if k in homes for p in homes[k]]
+    (HERE/'aisle-6.json').write_text(json.dumps(dict(first_stage=FIRST,places='m as core_storage.KINDS; all others from the floor up, left to right',
+        bank=sorted(k for k in first_ if k in drawers),elsewhere={k:place_of[k][2][0][0] for k in first_ if k in place_of and place_of[k][2][0][0][0]!='6'},
+        floor_hoist=spot and spot[1:],bays=aisle,floor=floor_)).replace('}, {"z"','},\n {"z"').replace('], ["CH-','],\n ["CH-')+'\n')
     if '--slice' in sys.argv:
         for name,f,j,kind in bays:
             if name==sys.argv[-1]:

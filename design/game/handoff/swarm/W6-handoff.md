@@ -20,8 +20,57 @@ In build order (`design/torso/chest/parts/whole.csv`) the skeleton stands on the
 It needs: aisle 6 deep (`DEEP_AISLES["head"]`), lift C (-7.4, 10.4), trestles N, beam row CH, large hand pieces C1, the four benches, floor hoist, parts trolley. Not S, clamps, lead bed, dock or cockpit shelves.
 The head's and pauldrons' stands now stand in the lift's ground (x -11.6 to -3.2, z 5.3 to 13), and their new spots behind the gantry are still unproven for the ridden crane (`plan.md`, slice 3). **This is the first blocker for Integration.**
 
+## Generator entries for the first stage
+`DEEP_AISLES["head"]`, like aisle 5's entry, sides `west`, `back` (a new list: `deep_half()` lays only empty bays there today) and `east`. **The part numbers, place by place, are in [aisle-6.json](../../workshop-upper-body/aisle-6.json)**, `bays`; `also` lists all places of a number that needs several: the first is the pickup, the others only show stock. The six bins on the old end wall lead the east side by the generator's own rule. Lay every bay; a place is stocked once its number has a model. The last column counts what the first stage takes.
+
+| Side | Front z | Kind | First stage's numbers |
+| --- | --- | --- | --- |
+| 6W | -8.25 | `h` | 28 |
+| 6W | -9.05 | `h` | – |
+| 6W | -9.85 | `m` | 1 |
+| 6W | -10.65 | `w` | 1 |
+| 6W | -11.45 | `h` | 18 |
+| 6W | -12.25 | `m` | 20 |
+| 6W | -13.05 | `m` | 2 |
+| 6W | -13.85 | `m` | 2 |
+| 6W | -14.65 | `m` | 2 |
+| 6W | -15.45 | `c` | 5 |
+| 6W | -16.25 | `k` | 6 |
+| 6W | -17.05 | `k` | 2 |
+| 6W | -17.85 | `f` | 4 |
+| 6W | -18.65 | `f` | 3 |
+| 6W | -19.45 | `g` | 8 |
+| 6W | -20.25 | `g` | 8 |
+| 6B | end wall | `g` | 7 |
+| 6B | end wall | `g` | – |
+| 6B | end wall | `s` | 2 |
+| 6E | -10.65 | `s` | 1 |
+| 6E | -11.45 | `s` | 1 |
+| 6E | -12.25 | `s` | 1 |
+| 6E | -13.05 | `s` | 1 |
+| 6E | -13.85 | `t` | 1 |
+| 6E | -14.25 | `t` | 1 |
+| 6E | -14.65 | `t` | – |
+| 6E | -15.05 | `t` | – |
+| 6E | -15.45 | `l` | 2 |
+| 6E | -17.05 | `L` | – |
+| 6E | -18.65 | `R` | 4 |
+
+New kinds, clear sizes in [lists.py](../../workshop-upper-body/lists.py) `FURNITURE`, from the kit's models: `h` = `cabinet_h` + `front_h`; `w f g` = `divider_80`/`divider_166`; `k` = `deck_80` halved; `l` = `deck_160` ×4; `R` = `rack_strip` + `rack_arm`.
+
+| Also | Where |
+| --- | --- |
+| Bank, aisle 3's mouth | 14 numbers, `bank` in the file; N-36 is in 1W with the leg engines' screws |
+| Floor rows CH (beams) and C1 | 39 pieces with place and size, `floor` in the file: number, row, x, y, z, width, height, depth |
+| Chest lift C, with its pendant | (-7.4, 10.4); keep x -11.6 to -3.2, z 5.3 to 13 clear |
+| Trestles N, shoes, timbers | x -4.62 to -3.62, z 1.5 to 4.1 |
+| Floor hoist | (-3.9, 13.5) |
+| Thigh plate stands | (-10.05, 3.15) and (-8, 3.15), fronts at z 19.9: out of the lift's ground |
+| Benches, trolley | as today |
+
+Lift, trestles and floor hoist aren't in the game yet; whether `models/chest/chest_flat_lift.blend` is the lift was not checked.
+
 ## Left
-1. Run `plan.py` to PASS, then `homes.csv` and the four drawings follow by themselves.
-2. The generator table for the first stage: `plan.py --slice "chest frame"` and `"chest screws"`, cut down to the numbers of `base mounts neck skeleton`, as in [W5](W5.md) section 2; furniture kinds h k v w f g l r R per `core_storage.KINDS` with the kit's models (`models/workshop/output`: `cabinet_h`, `front_h`, `divider_*`, `rack_arm`, `rack_strip`).
-3. The ridden trips of head and pauldrons from their new spots.
-4. `plan.md`: new places above, counts, the two "Open, for the Workshop lead" points.
+1. **The ridden trips of the five head pieces and two pauldrons** from behind the gantry (`plan.md`, slice 3). Without them the lift has no ground. A packet of its own, before Integration places the lift.
+2. A fresh reviewer: none has read this branch.
+3. The drawings `after.svg` and `stages.svg` were redrawn by the script but not looked at. Socket stand and trestles were swept by the crane to the lift only; the way from trestles to the socket stand, the foot's turn on its timbers and the ridden deck there were not.
