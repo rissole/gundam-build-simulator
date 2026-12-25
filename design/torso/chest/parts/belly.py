@@ -136,7 +136,7 @@ def sunk(tag, x, z, q): p = bolt("L-06012@"+tag, at(x, z, .0870), BK, .012, .003
 sunk("s2", .594, 11.87, [s2, inner]).apart = (.02, .12, -.62); sunk("s1", .614, 12.07, [s1, middle]).apart = (.62, .12, -.3)
 page("studs", "Top arms and studs", "screw in", "bench", "Screw in all twelve hang studs first.", "Yellow mushroom heads at three depths: two a side for each plate", waits=["straps"])
 s0 = add("CH-998", "Top arm", [slab(.94, 1.01, .120, .145, 12.03, 12.47), slab(.94, 1.01, .027, .120, 12.03, 12.18)], "Holds the top plate still", "a screw through the cross tie", "hand, then a screw", way=[(.3, 0, 0)], mirror="x", mat="dark", apart=(.75, .05, 0), hands=True)
-b0 = bolt("H-12040@arm", at(.975, 12.445, .165), N, .040, .006, [s0], "Holds a top arm"); b0.apart = (.75, -.95, .1); tie.cut += [rod(at(s*.975, 12.445, .166), N, .05, .0064) for s in (1, -1)]
+b0 = bolt("C-12040@arm", at(.975, 12.445, .165), N, .040, .006, [s0], "Holds a top arm"); b0.apart = (.75, -.95, .1); tie.cut += [rod(at(s*.975, 12.445, .166), N, .05, .0064) for s in (1, -1)]
 stud = lambda x, z, d: [rod(at(x, z, d+HEAD), BK, .0040, .0095), rod(off(at(x, z, d+HEAD), [a*.0038 for a in BK]), BK, .0166, .0055)]
 def studs(k, zs, q, tag):
     d = K.BELLY_STEP*k; back = {2: .087, 1: .087, 0: .027}[k]; z = zs[0]; dz = zs[1]-zs[0]
@@ -184,12 +184,12 @@ for tag, x, own in (("@arm", .5945, crank), ("@tab", .973, tab), ("@lever", .095
 page("hook", "Floor hooks", "bolt", "bench", "Bolt both floor hooks to the upper tie first.", "The ladder grows two hooks", waits=["cpins"])
 HX = (.890, .935); HM = .9125
 fh = add("CH-974-A", "Floor hook", [box(*HX, 1.254, 1.284, 12.215, 12.42), box(*HX, 1.16, 1.254, 12.402, 12.420), prism([(1.16, 12.42), (face(12.42)-.166, 12.42), (face(12.47)-.166, 12.47), (1.16, 12.47)], "x", *HX)], "Hooks over the front edge of the chest's floor", "a screw through the tie; the jaw below", "hand, then the screw", way=[(0, -.25, 0)], mirror="x", carry="two-hand", mat="yellow", apart=(.2, -.95, .3))
-b = bolt("H-12050@hook", at(HM, 12.445, .145), BK, .050, .006, [fh, tie], "Holds a floor hook"); b.apart = (.2, -.6, .3); b.way = [(0, 0, 0)]; tie.cut.append(rod(at(-HM, 12.445, .144), BK, .06, .0064))
+b = bolt("C-12050@hook", at(HM, 12.445, .145), BK, .050, .006, [fh, tie], "Holds a floor hook"); b.apart = (.2, -.6, .3); b.way = [(0, 0, 0)]; tie.cut.append(rod(at(-HM, 12.445, .144), BK, .06, .0064))
 page("parms", "Panel arms", "screw", "bench", "Screw both panel arms to the floor hooks first.", "Two arms reach out in front", waits=["hook"])
 add("CH-977-H", "Turn cup", [rod((.75, TY, 12.4925), Z, .0285, .0152, .0125), rod((.75, TY, 12.4925), Z, .010, .0125, .0082)], "Two ramps inside pull the turn stud up tight", "pressed into the arm", "tight fit", way=[(0, 0, .3)], mirror="x", carry="pocket", mat="brass", made="bronze", apart=(0, .30, .42), cut=[box(.738, .762, TY-.0045, TY+.0045, 12.49, 12.5045)])
 add("CH-977-F@hook", "Rubber ring", [rod((.75, 1.2545, 12.30), (0, 1, 0), .029, .0163, .0085)], "A quiet socket for a peg", "pressed into its hole", "tight fit", way=[(0, 0, .3)], mirror="x", carry="pocket", mat="rubber", made="rubber", apart=(-.1, -.25, .3))
 uar = add("CH-975", "Panel arm", [box(.72, .935, 1.165, 1.30, 12.4715, 12.510), box(.72, .78, 1.23, 1.835, 12.492, 12.535), box(.72, .78, 1.258, 1.284, 12.275, 12.4925)], "Holds the panel from the belly's own frame: a rubber ring behind, a turn cup in front", "two screws into the floor hook", "lies on the hook", way=[(0, 0, .3)], mirror="x", mat="dark", apart=(.0, .1, .55), cut=[rod((.75, TY, 12.48), Z, .042, .0155), rod((.75, 1.20, 12.30), (0, 1, 0), .2, .0165)], hands=True)
-bolt("H-12050@parm", (HM, 1.20, 12.510), (0, 0, -1), .050, .006, [uar, fh], "Holds a panel arm", ats=[(0, 0, 0), (0, .075, 0)]).apart = (0, .1, .75)
+bolt("C-12050@parm", (HM, 1.20, 12.510), (0, 0, -1), .050, .006, [uar, fh], "Holds a panel arm", ats=[(0, 0, 0), (0, .075, 0)]).apart = (0, .1, .75)
 page("pull0", "First pull", "pull", "bench", "Pull the rails out once and push them home first.", "Clack, clack, and the bolts lock. Hold a tab: it all climbs back", waits=["parms"], kind="test", extra=45)
 page("hang", "Hang the rails", "crane", "lift up", "Hang the belly rails on the floor's edge first.", "The hooks drop over the edge you walked on", waits=["pull0"], kind="carry", extra=60)
 page("jaw", "Floor jaws", "bolt", "lift up", "Tighten both floor jaws first.", "Shake the rails: the whole chest shakes with them", waits=["hang"])
@@ -218,7 +218,7 @@ for tag, z, y, q, ats, th in (("rl", 11.62, RY[0], (crib, clow), [(0, 0, 0), (0,
     m = .306 if z < 12.30 else .6585; d = kit._unit((1, 0, -m)); L = {.04: .035, .05: .040, .014: .010, .0155: .010}[th]
     b = bolt(f"H-06{L*1000:03.0f}@{tag}", (CO(z)-th, y, z), d, L, .003, [], "Holds a sheet", ats=ats); b.apart = (.45 if tag[0] == "r" else .68, 0, 0)
     for p in q: p.cut += [rod(off((CO(z)-th, y, z), a, [-v*.002 for v in d]), d, L+.003, .0035) for a in (ats if p is not crib else ats[:1])]
-page("covers", "Side covers on", "push", "lift up", "Fit both side covers first.", "Tongues find their windows, then two clicks. The legs are gone", waits=["cover", "chang"], kind="carry", extra=40)
+page("covers", "Side covers on", "crane, push", "lift up", "Fit both side covers first.", "Tongues find their windows, then two clicks. The legs are gone", waits=["cover", "chang"], kind="carry", extra=150)
 
 # --- under-chest panel --------------------------------------------------------------------------------------------------------------------------------
 page("panel", "Panel on", "quarter turn", "lift up", "Fit the under-chest panel first.", "Pegs go in, quarter turn, quarter turn; the chest front has a chin", waits=["jaw", "pan", "covers"], kind="carry", extra=25)
@@ -228,7 +228,7 @@ page("down", "Pull the belly down", "pull", "at the waist", "Pull the belly plat
 
 FIT = [("CH-976", "CH-966", "the hump gives"), ("CH-977-F", "CH-978-E", "split nose squeezed by rubber"), ("CH-978-E", "CH-978-F", "split nose"), ("CH-970-C", "CH-970-B", "wound on the drum"), ("CH-977-F@hook", "CH-977-E", "rubber"), ("CH-977-F@hook", "CH-975", "pressed in"), ("CH-975", "CH-977-E", "bench only: the peg passes through a clear hole, checked when the panel goes on")]+[("CH-976", "CH-966@2", "the hump gives")]
 NUM = ((951, 979), (996, 998)); ROOM = (-2.03, 2.03, -.81, 2.01, 11.44, 13.26)
-kit.ways(P, {**{'CH-954@'+n: 'from the front, while its plate still lies alone on the bench' for n in ('middle', 'bottom')}, 'L-06012@s2': 'from the front, while the plates still lie on their own part of the bench', 'L-06012@s1': 'from the front, while the plates still lie on their own part of the bench', 'H-12050@hook': [(0, 0.094, -0.035)]})
+kit.ways(P, {**{'CH-954@'+n: 'from the front, while its plate still lies alone on the bench' for n in ('middle', 'bottom')}, 'L-06012@s2': 'from the front, while the plates still lie on their own part of the bench', 'L-06012@s1': 'from the front, while the plates still lie on their own part of the bench', 'C-12050@hook': [(0, 0.094, -0.035)]})
 def after(a, b):                                               # G holds the pages in order: put page a after page b
     p = next(g for g in G if g.id == a); G.remove(p); G.insert(next(i for i, g in enumerate(G) if g.id == b)+1, p)
 for g in G:

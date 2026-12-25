@@ -30,7 +30,7 @@ All on the bench. It stands on its lip up to page 8, then on its flat end cap.
 | 8 | End cap | Push and twist | Seal, cap: three hooks under three lugs | Its lip | It turns a little, like a jar lid, and clicks |
 | 9 | Shaft and sun gear | Nut | Shaft on ribs, spring ring; gear on ribs, nut; cable tube clicks into the cap | The shaft's collar | You can look right through |
 | 10 | **Bench power** | Switch on | – | | Clack: the disc jumps free. One slow turn. Power off: clack, dead still |
-| 11 | Onto the shoulder | Wrench | 6 M12 into the turning plate | The lip in its bore; a bench crane | The gear slips in between three planets |
+| 11 | Onto the shoulder | Wrench | 6 M12 into the turning plate | The lip in its bore; the motor weighs 33 kg | The gear slips in between three planets |
 
 Page 11 is done at the shoulder, before its box is closed.
 
@@ -56,7 +56,7 @@ Plug and release lie on one line through the middle, half way between flange scr
 - **Shoulder:** the six M12 threads and a bore r 0.070 × 4 mm in the turning plate. The plug at 135 would stand over the way to the screw at 120, and would not come out in the same place on the left, so it sits at **150**.
 - **Shoulder:** room for a cable plug beyond r 0.150 at 150, and for a finger at 330, about 0.15 to the front end plate.
 - **Cables:** the arm's cable, r 0.012, goes through the tube with 4 mm to spare all round.
-- **Workshop:** bench power with a switch and this plug. A bench crane for page 11.
+- **Workshop:** bench power with a switch and this plug.
 - **Modelling:** rotor, disc, shaft and gear turn together; plate, fork and button slide.
 
 ## Not proven

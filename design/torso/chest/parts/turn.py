@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit
 from kit import box, rod, ball, Shape, Piece, Page, Sub
 
-CAP12 = "H"                                  # "C" once the shared kit calls M12 x 30, 40 and 50 by their new numbers
+CAP12 = "C"                                  # M12 x 30, 40 and 50 with a socket head: H- is a hex bolt
 def cap(dia, n): return f"{CAP12 if (dia, n) in ((12, 30), (12, 40), (12, 50)) else 'H'}-{dia:02d}{n:03d}"
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1); O = 14.40; OUT, IN = X, (-1, 0, 0)
 cs = lambda g: (math.cos(math.radians(g)), math.sin(math.radians(g)))

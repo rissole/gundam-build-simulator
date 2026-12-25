@@ -104,7 +104,7 @@ def plate(s0, s1, top=False, bot=False):
 PAN = lambda s0, d=0: B(-.226-d, .226+d, s0+.031-d, s0+.119+d, 0, .3)
 add("CH-891-A", "Rubber sheet", "rubber", [B(-.495, .495, .145, 1.635, .1320, .1378)], "Keeps the armour from ringing when something hits it", "glue spots", "Its own weight", [UP(.2)], cut=[PAN(.15, .001), PAN(1.47, .001)], mat="rubber", carry="two-hand", made="rubber")
 for c, n, a in (("A", "top", (.04, .5985, True)), ("B", "middle", (.6000, 1.1590)), ("C", "bottom", (1.1605, 1.74, False, True))):
-    add(f"CH-892-{c}", f"Armour, {n}", "armour", plate(*a), "What the world sees", "bolt", "Its own weight", [UP(.2)], mat="dark", carry="crane" if 0 else "two-hand", made="armour plate, 12 mm",
+    add(f"CH-892-{c}", f"Armour, {n}", "armour", plate(*a), "What the world sees", "bolt", "Its own weight", [UP(.2)], mat="dark", carry="crane" if 0 else "two-hand", made="aluminium armour plate, 12 mm",
         cut=([ox(-.4515, .4515, .0545), *[B(*sorted((s*.4405, s*.5305)), 0, .118, 0, .2) for s in (1, -1)], PAN(.15, .0005)] if c == "A" else [PAN(1.47, .0005)] if c == "C" else []))
 AP = [f"CH-892-{c}" for c in "ABC"]
 screw("H-10075", "armour-bolts", [(x, s, .072) for s in RIBS for x in (-.40, .40)], 10, IN, .075, [f"CH-890-A@{k}" for k in range(6)]+["CH-891-A"]+AP, job="Pulls armour, rubber and rib together from inside")

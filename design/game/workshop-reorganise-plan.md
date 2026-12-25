@@ -92,7 +92,7 @@ spawn (−6, 3.4) stays clear too.
 
 **Not moved, and why.**
 - Chest, core and backpack stores: the module stores beside the rig can't
-  take them. The chest module is 5.3 m wide and 5.2 m tall, the orientation
+  take them. The chest module is 5.98 m wide, 3.80 m deep and 4.32 m tall, the orientation
   balcony overhangs the zone's north-west corner (the stage sequence stalled
   lifting the chest under it), and the hangar spawn (−6, 3.4) stands in the
   zone. Their zone is now a stores zone, so no trip runs to a lower rank.

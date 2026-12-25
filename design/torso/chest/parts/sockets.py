@@ -149,7 +149,7 @@ for k in (0, 1):
     add(f"H-08030@{k}", "M8 × 30 screw", "ringkeys", hung(HKS[0], k), "holds the joint key", "M8 thread, head sunk", "its thread, turned in by hand", way=aw(.06), tool="torque wrench", mat="yellow", carry="pocket", apart=tuple(a+b for a, b in zip(out, tuple(M[2][i]*-.22+M[1][i]*.10 for i in range(3)))))
 for p in P:                                                     # the left socket has the very same halves: key and peg hole then lie the other way about, and they hang on the peg turned that way
     if p.pn[:6] in ("CH-841", "CH-842", "CH-843", "CH-844") or p.page == "ringkeys": p.alike = PEG[0]
-add("OR-754", "Ring seal", "ringlip", [cyl(.0762, .0815, .382, .372)], "seals the ring against the rim", "squeezed when the ring goes on", "a groove in the rim, with grease", way=[D(.20)], mat="rubber", made="rubber", carry="pocket", apart=D(.50))
+add("OR-754", "Ring seal", "trial", [cyl(.0762, .0815, .382, .372)], "seals the ring against the rim", "squeezed when the ring goes on", "a groove in the rim, with grease", way=[D(.20)], mat="rubber", made="rubber", carry="pocket", apart=D(.50))
 RP = [L(.222, BOLT*cs(g)[0], BOLT*cs(g)[1]) for g in RB]
 add("W-24@ring", "M24 washer", "trial", [rod(RP[0], U, .004, .022, .0123)], "spreads the bolt's load", "clamped under the bolt", "the bolt, threaded through it", way=[D(.03)], at=[tuple(a-b for a, b in zip(q, RP[0])) for q in RP], mat="steel", carry="pocket", apart=D(.56))
 screw("ring", "trial", [L(.226, BOLT*cs(g)[0], BOLT*cs(g)[1]) for g in RB], neg(U), 24, 200, "holds the ring; after the trial it waits in its own hole in the rim", apart=.62, way=.10)
@@ -238,9 +238,9 @@ PAGES = [
  Page("peg", "Ring peg", BOLTS, "bench", "Screw the ring peg on first.", "A long yellow peg stands out in front: something heavy will hang here.", waits=["lid"]),
  Page("ringhalf", "Ring halves", "push in", "bench", "Push the liners into both ring halves first.", "Two half rings, the same part twice; bronze slides into each.", waits=[]),
  Page("ringkeys", "Joint keys", BOLTS, "bench", "Screw the joint keys into both ring halves first.", "Each half gets one yellow key and keeps one empty slot."),
- Page("ringlip", "Dust lips", "press", "bench", "Press the dust lips into both ring halves first.", "A black lip at the small end, a black cord round the rim.", waits=["ringkeys", "inside"]),
- Page("trial", "Ring on trial", "slide", "bench", "Try the ring round the test ball first.", "Key meets slot, four bolts pull it home. Lift the handle: the whole socket comes with it. The ball still turns.", waits=["ringlip", "ball"], extra=60),
- Page("hang", "Ring on its peg", "hang", "bench", "Hang both ring halves on the peg first.", "Ring off, ball out, bolts back in their own holes. Both halves hang one behind the other; a spring ring snaps on the end.", waits=["trial", "peg"], extra=40),
+ Page("ringlip", "Dust lips", "press", "bench", "Press the dust lips into both ring halves first.", "A black lip at the small end of each half.", waits=["ringkeys"]),
+ Page("trial", "Ring on trial", "crane, then bolts", "bench", "Try the ring round the test ball first.", "A black cord round the rim. The crane lowers one half after the other round the ball, key meets slot, four bolts pull them home. Then hook the crane to the ball and lift: the whole socket comes with it. Set down again, the ball still turns.", waits=["ringlip", "inside", "ball"], extra=90),
+ Page("hang", "Ring on its peg", "crane, then snap", "bench", "Hang both ring halves on the peg first.", "Bolts out, then the crane hangs one half behind the other on the peg; a spring ring snaps on the end. Ball out, bolts back in their own holes.", waits=["trial", "peg"], extra=70),
  Page("shoe", "Spine shoe", BOLTS, "bench", "Screw the spine shoe to the root first.", "A block with a stub, leaning like the arm will.", waits=["lid"]),
  Page("spine", "Spine", "mallet", "bench", "Pin the spine to its shoe first.", "A tube goes up over the stub; one pin."),
  Page("foot", "Spine foot", "slide", "bench", "Push the spine foot in and pin it first.", "The post gets a foot that points at the cup."),
@@ -272,9 +272,9 @@ def more():
     """What the kit can't see: turning, the ring's trial, the arm's way in, the motors' room."""
     bad = []; say = lambda name, hits: (print(f"{'FAIL' if hits else 'ok  '} {name}"+(": "+", ".join(sorted(hits)) if hits else "")), bad.extend(hits))
     thing = lambda name, add, cut=(): kit.Placed(Piece(name, name, "x", add, "x", "x", "x", cut=cut), (0, 0, 0)); ZERO = (0, 0, 0)
-    RINGS = of("ringhalf", "ringkeys", "ringlip")-{"OR-754"}; every = [q for p in P for q in p.placed]; stay = lambda *out: [q for q in every if q.key not in set().union(*out)]
+    RINGS = of("ringhalf", "ringkeys", "ringlip"); every = [q for p in P for q in p.placed]; stay = lambda *out: [q for q in every if q.key not in set().union(*out)]
     def travel(mine, way, rest, step=1): return {f"{m.key} into {b.key}" for o in [*[o for i, o in enumerate(kit._steps(way)) if i % step == 0], ZERO] for m in mine for b in rest if kit.meet(m, b, o, 300)}
-    ball_ = thing("ball", [ball(C, .34)]); neck = thing("neck", [cyl(.30, 1.05, .11)]); no = {"CH-825"}; bolts = of("trial")
+    ball_ = thing("ball", [ball(C, .34)]); neck = thing("neck", [cyl(.30, 1.05, .11)]); no = {"CH-825"}; bolts = of("trial")-{"OR-754"}
     def inside(name, keys, lim): got = [(min if i % 2 == 0 else max)((q.lo, q.hi)[i % 2][i//2] for q in every if q.key in keys) for i in range(6)]; say(f"{name} within {lim}: {[round(v, 3) for v in got]}", {f"side {i}" for i in range(6) if (got[i]-lim[i])*(-1 if i % 2 == 0 else 1) > .0025})
     inside("box", of("box", "boxbolts", "lid"), (1.53, 2.10, -.88, .30, 14.10, 14.72)); inside("cup", of("rim", "petals", "crown", "ports", "bleed", "inside"), (1.96, 2.99, -.48, .48, 13.95, 14.85))
     inside("bridge", of("spine", "foot", "bridge", "clevis", "bushes", "pins", "plugs"), (1.81, 2.67, -.53, .51, 13.50, 14.46)); inside("spine shoe", of("shoe"), (1.53, 2.10, -.52, .30, 14.10, 14.72))

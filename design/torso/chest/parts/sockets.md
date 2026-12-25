@@ -42,9 +42,9 @@ Pieces and checks: [sockets.py](sockets.py) (add `more` for turning, the ring's 
 | 17 | Ring peg | Wrench | Peg, 2 M12 | First screw | A long yellow peg stands out in front |
 | 18 | Ring halves | Push in | 2 halves, 2 liners | Their shape | The same part twice |
 | 19 | Joint keys | Wrench | 2 keys, 6 M8 | A slot | One yellow key each |
-| 20 | Dust lips | Press | 2 lips, a seal in the rim | Their spring | |
-| 21 | **Ring on trial** | Slide | 4 M24, 4 washers | The key | Lift the handle: the whole socket comes too. The ball still turns |
-| 22 | Ring on its peg | Hang | Both halves, a spring ring | The peg | Ring off, ball out, bolts back in their holes. One half hangs behind the other |
+| 20 | Dust lips | Press | 2 lips, one in each half | Their spring | |
+| 21 | **Ring on trial** | Crane, then bolts | A seal in the rim; the two halves, 318 kg each, one after the other; 4 M24, 4 washers | The crane, until each half sits in the rim; then the key | Hook the crane to the ball's eye and lift: the whole socket, over 2 t, comes too. Back on the bench the ball still turns |
+| 22 | Ring on its peg | Crane, then snap | Both halves, a spring ring | The crane, then the peg | The crane hangs one half behind the other. Ball out, bolts back in their holes |
 | 23 | Spine shoe | Wrench | Shoe, 4 M16 | First screw | It leans as the arm will |
 | 24 | Spine | Mallet | Tube, pin | The stub | |
 | 25 | Spine foot | Slide | Foot, pin | The tube | It points at the cup |
@@ -99,7 +99,7 @@ Cup, rim and liner; two-piece ring, four bolts, four washers; root; bridge with 
 ## What others need
 
 - **Motors:** the eye is a ring Ø90 × 16 round a ball Ø78, 62 wide, with a Ø40 hole; neck at most Ø28 for the first 140 mm, body Ø100. Each motor leans up to 40° toward the fork's far cheek and 16° the other way. The arm's 15° cone and 5° twist then clear (`sockets.py more`, also in `whole.py fit`).
-- **Workshop:** two tools, a **grease pump** (a nipple needs one) and the **wooden test ball**, Ø0.68 with a handle. A bench crane; space 1.6 × 1.6 m.
+- **Workshop:** two tools, a **grease pump** (a nipple needs one) and the **wooden test ball**, Ø0.68, hollow, with a handle that ends in an eye. The handle is one steel rod right through the ball to a plate at its far side, because the crane lifts the whole socket by it. A bench crane; space 1.6 × 1.6 m.
 - **Modelling:** of the two pairs the right one is modelled and the left one mirrored. The drawings don't show holes. The saddle's hollow, petals, liners, keys and grease gaps are the shapes to get right.
 - **Dock:** its shoulder plug waits at (1.36, −0.50, 14.10); the socket for it is under the tongue at (1.615, −0.55, 14.165), facing down. It needs about 0.4 m of slack.
 
@@ -111,7 +111,8 @@ Cup, rim and liner; two-piece ring, four bolts, four washers; root; bridge with 
 ## Not proven
 
 - Strength of anything, above all the C-bridge beside the inner fork and the peg under two ring halves.
-- Weights, and where the crane's hooks balance it.
+- Weights, and where the crane's hooks balance it. By hand estimate: the test ball weighs about 20 kg, and its rod, 30 mm thick, carries the socket's 2 to 2.5 t.
+- How the crane holds a ring half: a strap round its middle is meant, not drawn or tried. The arm's build takes both halves off the peg again, by crane or hoist too.
 - The big spring ring is checked in its groove, not while it is squeezed past the rim's edge.
 - The flexible cables' way in; only their final place is checked.
 - Whether you can see the four screws up through the rim without turning the work.

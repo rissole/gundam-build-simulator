@@ -10,7 +10,7 @@ import math, sys
 import kit
 from kit import Page, Piece, bar, prism, rod
 
-CAP12 = "H"                                                     # the letter of the shared M12 screws
+CAP12 = "C"                                  # M12 x 30, 40 and 50 with a socket head: H- is a hex bolt
 ZA, PLUG, FREE = 14.40, 150, 330                                # axle height; angles of plug and yellow release
 AX = (1, 0, 0)
 def X(x0, x1, r, r0=0, m=40): return rod((x0, 0, ZA), AX, x1-x0, r, r0, m=m)

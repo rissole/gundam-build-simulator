@@ -12,12 +12,12 @@ P = []
 def add(*a, **k): P.append(Piece(*a, **k)); return P[-1]
 def screw(tag, page, pts, d, dia, n, job, mirror="", way=True, apart=.15, head=None):
     m = dia/1000; p = pts[0]
-    return add(f"H-{dia:02d}{n:03d}@{tag}", f"M{dia} × {n} screw", page, [rod(p, neg(d), m, m*.75, m=12), rod(p, d, n/1000, m/2, m=12)], job, f"M{dia} thread", "its thread, turned in by hand", way=[tuple(-(n/1000+.02)*v for v in d)] if way else [],
+    return add(f"{kit.screwno(dia, n)}@{tag}", f"M{dia} × {n} screw", page, [rod(p, neg(d), m, m*.75, m=12), rod(p, d, n/1000, m/2, m=12)], job, f"M{dia} thread", "its thread, turned in by hand", way=[tuple(-(n/1000+.02)*v for v in d)] if way else [],
                at=[tuple(a-b for a, b in zip(q, p)) for q in pts], mirror=mirror, tool="torque wrench", mat="yellow", carry="pocket", apart=apart if isinstance(apart, tuple) else tuple(-apart*v for v in d))
 
 # ---- the nest of webs that holds the spoke ----
 CR = [(.262, y, 14.98) for y in (-.12, .12)]; WE = 15.10
-add("CH-351", "Long web", "nest", [box(.238, .262, -.925, .455, 14.875, 15.315)], "the box's inner wall; carries the head's weight back to the foot", "half laps with the cross webs; screws from front and back", "the bench, then the laps", mirror="x", carry="two-hand", apart=(.32, 0, 0),
+add("CH-351", "Long web", "nest", [box(.238, .262, -.925, .455, 14.875, 15.315)], "the box's inner wall; carries the head's weight back to the foot", "half laps with the cross webs; screws from front and back", "the two trestles, then the laps", mirror="x", carry="two-hand", apart=(.32, 0, 0),
     cut=[*[box(.23, .27, y-.0125, y+.0125, 14.86, 15.095) for y in (-.23, .23)], *[bore(p, neg(X), .03, 12) for p in CR], bore((.25, .455, WE), neg(Y), .04, 12), bore((.25, -.925, WE), Y, .04, 12)])
 add("CH-352", "Cross web", "nest", [box(-.44, .44, .218, .242, 14.875, 15.315)], "stiffens the box in front of and behind the spoke; its window lets the cables by", "half laps over the long webs", "the laps", way=[(0, 0, -.5)], mirror="y", carry="two-hand", mat="dark", apart=(0, .16, -.42),
     cut=[*[box(*sorted((s*.2375, s*.2625)), .21, .25, 15.095, 15.33) for s in (1, -1)], box(-.07, .07, .21, .25, 14.86, 14.94)])
@@ -38,12 +38,12 @@ add("CH-358", "Ring nut", "ring", [rod((0, 0, 14.925), Z, .035, .195, .15, m=32)
 screw("lock", "ring", [(.172, 0, 14.925)], Z, 8, 50, "locks the ring nut to the carrier", apart=(0, 0, -1.04))
 # ---- foot ----
 NB = [(s*x, -.90) for s in (1, -1) for x in (.16, .38)]
-add("CH-361", "Foot", "foot", [box(-.48, .48, -.95, -.65, 14.62, 14.66)], "the neck's only stand on the shoulder beam", "four M24 into the beam; screws up into the side plates", "the bench", carry="two-hand", made="forged steel", apart=(0, -.05, -.62), mat="dark",
+add("CH-361", "Foot", "foot", [box(-.48, .48, -.95, -.65, 14.62, 14.66)], "the neck's only stand on the shoulder beam", "four M24 into the beam; screws up into the side plates", "the bench, then two straps of the crane", carry="two-hand", made="forged steel", apart=(0, -.05, -.62), mat="dark",
     cut=[*[bore((x, y, 14.62), Z, .04, 24) for x, y in NB], rod((0, -.90, 14.61), Z, .06, .04), box(-.485, .485, -.82, -.78, 14.61, 14.64), *[bore((s*.24, -.80, 14.64), Z, .015, 6) for s in (1, -1)], *[bore((s*.4675, y, 14.62), Z, .04, 12) for s in (1, -1) for y in (-.92, -.68)], *[rod((s*.4675, y, 14.619), Z, .021, .0105) for s in (1, -1) for y in (-.92, -.68)], bore((.42, -.74, 14.66), neg(Z), .03, 10)])
 add("CH-362", "Cross key", "foot", [box(-.48, .48, -.82, -.78, 14.60, 14.64)], "half in the foot, half in the beam: takes the push when the head swings forward", "tapped into its slot, two small screws", "a tight slot", way=[(0, 0, -.1)], cut=[bore((s*.24, -.80, 14.60), Z, .04, 6) for s in (1, -1)]+[rod((s*.24, -.80, 14.599), Z, .011, .0055) for s in (1, -1)], tool="mallet", mat="yellow", apart=(0, -.05, -.78))
 screw("key", "foot", [(.24, -.80, 14.61)], Z, 6, 40, "keeps the key in the foot", "x", apart=(0, -.05, -.88))
 # ---- plates ----
-add("CH-363", "Bottom plate", "plates", [box(-.455, .455, -.65, .455, 14.85, 14.875)], "closes the box over the cockpit's way in", "screws through the side plates", "the bench, under the webs", way=[(0, 0, -.2)], carry="two-hand", apart=(0, 0, -.62),
+add("CH-363", "Bottom plate", "plates", [box(-.455, .455, -.65, .455, 14.85, 14.875)], "closes the box over the cockpit's way in", "screws through the side plates", "the two trestles, under the webs", way=[(0, 0, -.2)], carry="two-hand", apart=(0, 0, -.62),
     cut=[rod((0, 0, 14.84), Z, .05, .2005), *[box(-.021, .021, *sorted((s*.19, s*.213)), 14.84, 14.88) for s in (1, -1)], *[bore((s*.455, y, 14.8625), (-s, 0, 0), .04, 12) for s in (1, -1) for y in (-.40, .30)], *[bore((0, y, 14.875), neg(Z), .02, 6) for y in (-.60, -.30)]])
 add("CH-364", "Front plate", "plates", [box(-.455, .455, .455, .48, 14.85, 15.34)], "the front wall", "two screws into the long webs, then the side plates", "its first screw", way=[(0, .2, 0)], carry="two-hand", apart=(0, .55, 0), cut=[*[bore((s*.25, .48, WE), neg(Y), .03, 12) for s in (1, -1)], *[cbore((s*.25, .467, WE), neg(Y), 12) for s in (1, -1)], *[bore((s*.455, .4675, z), (-s, 0, 0), .04, 12) for s in (1, -1) for z in (15.00, 15.25)]])
 add("CH-365", "Rear plate", "plates", [box(-.455, .455, -.95, -.925, 14.90, 15.34)], "the rear wall, with a window; it stops short so a wrench can reach the foot", "two screws into the long webs, then the side plates", "its first screw", way=[(0, -.2, 0)], carry="two-hand", apart=(0, -.45, 0),
@@ -71,15 +71,15 @@ add("W-24", "M24 washer", "land", [rod((.16, -.90, 14.66), Z, .004, .022, .0123)
 screw("beam", "land", [(.16, -.90, 14.664), (.38, -.90, 14.664)], neg(Z), 24, 100, "holds the neck on the shoulder beam", "x", apart=(0, -.05, -.32))
 
 PAGES = [
- Page("nest", "Nest of webs", "bolts", "bench", "Put the webs together first.", "Four plates lock into a cross-hatch; the carrier sits in the middle square."),
+ Page("nest", "Nest of webs", "bolts", "bench", "Put the webs together first.", "Four plates lock into a cross-hatch on two trestles; the carrier sits in the middle square."),
  Page("flange", "Top and flange", "mallet", "bench", "Set the flange on the top plate first.", "A big round plate lands on two dowels."),
- Page("flangebolts", "Flange screws", "bolts", "bench", "Screw the flange down first.", "Turn the work over: the four heads are inside, where nobody will see them again."),
+ Page("flangebolts", "Flange screws", "bolts", "bench", "Screw the flange down first.", "Reach in from the side, under the top plate: the four heads are where nobody will see them again."),
  Page("spoke", "Spoke", "crane", "bench", "Lower the spoke in first.", "The cone slides in and stops dead, flush with the flange.", extra=30),
  Page("ring", "Ring nut", "wind", "bench", "Wind the ring nut up first.", "The last hair of gap round the cone closes."),
  Page("foot", "Foot and key", "mallet", "bench", "Tap the cross key into the foot first.", "A yellow bar stands half out of the foot's underside.", waits=[]),
- Page("plates", "Walls", "bolts", "bench", "Screw the front and rear walls on first.", "The nest gets a floor, a front and a back with a window.", waits=["ring"]),
+ Page("plates", "Walls", "crane, then bolts", "bench", "Screw the front and rear walls on first.", "The crane lifts the nest, the bottom plate goes on the trestles, the nest comes down on it. Then a front and a back with a window.", waits=["ring"], extra=30),
  Page("tray", "Cable tray", "slide", "bench", "Slide the cable tray in first.", "A brass gutter runs from the back to the spoke, through the webs' windows."),
- Page("sides", "Side plates", "bolts", "bench", "Screw both side plates on first.", "The box closes and stands on its foot.", waits=["tray", "foot"]),
+ Page("sides", "Side plates", "crane, then bolts", "bench", "Screw both side plates on first.", "The side plates close the box. The crane pulls the foot up under them in two straps, one up each side, and lets go when its four screws are tight.", waits=["tray", "foot"], extra=30),
  Page("cover", "Underside cover", "turn", "bench", "Turn the underside cover shut first.", "Seal on, push up, quarter turn. A rubber bush presses into the top of the spoke."),
  Page("strap", "Earth strap", "bolts", "bench", "Screw the earth strap on first.", "A copper bridge from wall to foot."),
  Page("frontkey", "Front key", "press", "bench", "Press the front key into the spoke first.", "One yellow key at the front: the head can only go on facing forward."),
@@ -92,6 +92,10 @@ beam = [box(-1.53, 1.53, -1.10, -.821, 14.18, 14.62), box(-1.53, 1.53, -.779, -.
 def holed(b): return kit.Shape(b.lo, b.hi, lambda p, d=b.depth: min(d(p), *(-bore((x, y, 14.53), Z, .10, 24).depth(p) for x, y in NB)), b.faces)
 FIXED = [holed(beam[0]), *beam[1:], *[box(*sorted((s*1.04, s*1.41)), *y, 14.76, 14.90) for s in (1, -1) for y in ((.56, .74), (-.74, -.56))], box(-1.58, 1.58, .96, 1.12, 14.96, 15.12), box(-.98, .98, -.55, 1.0, 12.5, 14.85)]
 kit.ways(P, {'D-20060': [(0, 0, 0.1)], 'H-06020@tray': [(0, 0, 0.08)], 'OR-400': [(0, 0, -0.1)], 'CH-371': [(0, 0, -0.1)], 'H-10020@strapside': [(-0.08, 0, 0)], 'H-10020@strapfoot': [(0, 0, 0.08)]})
+# ---- what the neck stands on at the bench ----
+# The boosters' pair of trestles, crosswise under the box: free between them for ring nut and cover, free behind them for the foot. The long webs lie on them first, from "Walls" on the bottom plate.
+def trestles(top): return [box(-.50, .50, *y, top-.10, top) for y in ((-.58, -.48), (.31, .41))]
+STRAPS = [b for y in ((-.89, -.85), (-.75, -.71)) for b in (box(-.488, .488, *y, 14.616, 14.62), box(.482, .488, *y, 14.616, 15.70), box(-.488, -.482, *y, 14.616, 15.70))]      # round the foot, either side of its key, up to the 2.0 m sling bar
 SUB = Sub("neck", "Neck mount", (351, 399), (-.482, .482, -.98, .482, 14.56, 15.585), PAGES, P, fits=[("CH-372", "CH-356", "a rubber bush pressed into a groove"), ("OR-400", "CH-371", "a squeezed seal"), ("OR-400", "CH-363", "a squeezed seal"), ("OR-280", "CH-365", "a squeezed seal"), ("OR-280", "CH-373", "a squeezed seal")],
           fixed=FIXED, mount=[(0, 0, .6)], view=(215, 18))
 def pictures():

@@ -25,7 +25,7 @@ RUNS = [
  ("chest_hatch", "Hatch armour, both handles, catch, hinge arm", "892-A 892-B 892-C 893-A 893-B 893-C 881-A 881-B 881-C 881-D 884 888 895-A 895-B 896"),
  ("chest_top_backs", "Roof, collar, right back plate's skins, hook arm (left skins by script)", "930 931 932-A 932-B 992 993 994 929 933-D 933-A 939-R 940-R 941-R 938 943"),
  ("chest_belly", "Belly, panel and cover skins; catch, spring drum, hooks", "951-A 951-B 951-C 977-A 978-A 978-B 977-G 971 972 973-A 973-D 973-E 970-B 974-A 964"),
- ("chest_core_frame", "Core frame round the core's door: ivory skins, gunmetal plates, window rims, clamp bar, hanger, cover key (left skins by script)", "335 333 345 323 343 325 326 327 330 321 338 346 347 334 344"),
+ ("chest_core_frame", "Core frame round the core's door: ivory skins, gunmetal plates, window rims, clamp bar, hanger, cover key (left skins and plates by script)", "335 333 345 323 343 325 326 327 330 321 338 346 347 334 344"),
 ]
 FAMILY = [("Mirrored lefts", "The right one, mirrored", lambda k, n, q, every: k.endswith("-L") and k[:-1]+"R" in every),
           ("Cables, straps, wires", "Swept along a line: section, line, ends", lambda k, n, q, every: re.search(r" length$|^(Web|Leg|Lap|Shoulder|Pull|Battery) strap$|belt$|[Ww]ires?$|\b[Ll]ead$", n)),
