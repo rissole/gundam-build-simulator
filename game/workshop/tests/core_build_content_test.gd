@@ -5,7 +5,6 @@ extends "res://tests/kit/harness.gd"
 ## core_coils stage leaves the nine builds finished at home for Core delivery.
 const Core = preload("res://scripts/core_parts.gd")
 const Stages = preload("res://scripts/build_stages.gd")
-const SolidHandling = preload("res://scripts/solid_handling.gd")
 const BUILD = "res://assets/power-core/core-build.json"
 
 func _initialize() -> void:call_deferred("run")
@@ -66,10 +65,10 @@ func fit(model: AssemblyModel, owner: String, sid: String) -> String:
 
 func stage(data: Dictionary) -> void:
 	var game: Node = await boot_workshop("core_coils")
-	var stocked: Array = data.parts.keys().filter(func(kind):return kind not in data.unstocked)
-	var missing: Array = stocked.filter(func(kind):return not game.bins.has(kind) or game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket") != data.items.filter(func(item):return item.kind == kind).size())
+	var stocked: Array = data.parts.keys().filter(func(kind):return kind != "pc-309")
+	var missing: Array = stocked.filter(func(kind):return not game.bins.has(kind) or game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket") != data.items.filter(func(item):return item.kind == kind and not data.builds.any(func(build):return build.base == item.instance_id)).size())
 	expect(missing.is_empty(),"every piece to fetch is on the core shelves: "+str(missing))
-	expect(data.unstocked.all(func(kind):return not game.bins.has(kind)),"the outer strip and the build bases have no shelf place")
+	expect(not game.bins.has("pc-309"),"the outer strip has no shelf place: it comes off the inner one's reel")
 	expect(data.parts.keys().all(func(kind):return ResourceLoader.exists("res://assets/part-images/%s.png" % kind)),"every core part has its picture")
 	expect(game.source[game.type_sources["pc-307"]].mesh != game.source["PC-307__001"].mesh and game.source["PC-302__001"].mesh == Core.mesh("PC-302__001"),"the winding stock is a reel; other pieces draw one model")
 	var stages: RefCounted = Stages.new(game)
@@ -84,17 +83,13 @@ func stage(data: Dictionary) -> void:
 		var definition: Dictionary = data.assemblies[build.definition]
 		if not game.model.milestone(build.id,"ready"):unfinished.append(build.id)
 		var body: Node3D = game.bodies[build.id]
-		var root: Transform3D = body.global_transform*game.runtime.local_slot_pose(build.id,definition.root_slot)
-		# Each shape on its own: the body's one box over a turned shape reads low.
-		var bottom: float = SolidHandling.shapes(body).map(func(shape):return (shape.global_transform*shape.shape.get_debug_mesh().get_aabb()).position.y).min()
-		if assembly.location != "loose" or absf(root.origin.x-build.home[0]) > .03 or absf(root.origin.z-build.home[2]) > .03 or absf(bottom-.8) > .03:
-			astray.append("%s %s bottom %.3f" % [build.id,str(root.origin),bottom])
+		if not preload("res://scripts/waiting_rack.gd").holds(game,build.id):astray.append("%s %s" % [build.id,str(body.global_position)])
 		var frame: Transform3D = Core.seat(definition.slots[definition.root_slot].pose_source)
 		for sid in definition.slots:
 			var expected: Transform3D = frame.affine_inverse()*Core.seat(definition.slots[sid].pose_source)
 			if not game.runtime.local_slot_pose(build.id,sid).is_equal_approx(expected):misplaced.append(build.id+"/"+sid)
 	expect(unfinished.is_empty(),"all nine builds are finished "+str(unfinished))
-	expect(astray.is_empty(),"and rest at home on the core table "+str(astray))
+	expect(astray.is_empty(),"and stand in their places on the waiting rack "+str(astray))
 	expect(misplaced.is_empty(),"finished poses match core-parts.json "+str(misplaced.slice(0,4)))
 	expect(game.model.assemblies.values().all(func(a):return not str(a.location).begins_with("station:prep")),"the workbenches end empty")
 	var next: Array[String] = stages.stage_errors("core")

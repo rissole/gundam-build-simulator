@@ -22,26 +22,26 @@
 | 203 | Bottom skin | 1 | 30 thick, 1.6 m, 100.8° | Light alloy, rolled. Lies on the rails; 8 H-12040 on washers |
 | 204, 205 | Bottom rear, front rim | 1 + 1 | r 300..390, 30 thick, tongue 10 × 8 | Drop into the skin's grooves. The rear one has the ring's threads and pockets |
 | 206 | Rim cramp | 16 | 64 × 22 × 8, peg Ø10 × 14 | Peg pressed into the skin, one flush M8 into the rim. In every seam face |
-| 207 | Nose disc | 1 | Ø600 × 30, notch in its top; lip r 300..335 | Lip laps inside the front rim: 4 PC-F12X25 |
+| 207 | Nose disc | 1 | Ø600 × 30, notch in its top; lip r 300..335 | Lip laps inside the front rim: 4 PC-F12025 |
 | 208, 209, 210 | Nose plug, plug key, plug ring nut | 1 each | Ø180 × 80 on a Ø112 neck; 110 × 40 × 30; Ø250 × 25 | Neck through the disc. Key slides out from inside, its head sunk in the disc; the nut traps it |
 | 211 | Plug bush | 2 | Ø60 × 16 flange, Ø44 sleeve, 62 long | Insulates the stud, one from each end. In its flange a recess Ø44.4 × 10 for the stud's flange, on a floor 6 thick |
 | 212, 213 | Plug stud, plug fork | 1 + 1 | Ø32 × 172, flange Ø44 × 10; 60 × 110, jaws 8 apart | Copper; the flange lies flush in the plug. One flat side so the fork stands up. M32 nut |
 | 214 | M32 thin nut | 5 | 42 across flats × 12 | Stud 1, contact holders 4 |
 | 215 | Cradle wall | 8 | 20 thick, r 270..390, 76°; foot 18 × 12, plain | Slides onto the saddle's tabs, stands on the skin; no holes in the foot |
 | 216 | Coil saddle | 4 | Floor r 302..322, 62°; four tabs 40 × 12, 36 long; two feet, r 375..390, 29 to 40° off the bottom | A bridge: 2 H-12030 through its feet into the skin; a rib with one peg underneath sets its place |
-| 217 | Coil dog | 4 | 40 × 18 × 14 | Sunk 4 in the saddle, one PC-H8X20 |
+| 217 | Coil dog | 4 | 40 × 18 × 14 | Sunk 4 in the saddle, one PC-H8020 |
 | 218 | Rubber button | 18 | Ø22 × 10, stem Ø12 × 10 | Pushed in: per cradle two under the coil, one each side; two on the nose cover |
-| 219, 220 | Far, near upstand | 3 + 3 | 100 × 12, r 378..390, 29° | 2 PC-F12X25 each. Far: hole Ø17 with a flat seat. Near: M12 in a round boss |
+| 219, 220 | Far, near upstand | 3 + 3 | 100 × 12, r 378..390, 29° | 2 PC-F12025 each. Far: hole Ø17 with a flat seat. Near: M12 in a round boss |
 | 221 | Red mark | 1 | 120 × 14 × 4 | Two pegs pressed into the skin, flush |
 | 222 | Cradle wedge | 16 | 50 × 14, 10 thick at the head, 5 at the tail; lip 7 | Bright steel. Tapped down through a tab behind the wall; a claw under its lip draws it |
 | **110** | **Side panel ×2** | | | |
 | 223 | Quarter-turn stud | 12 | Ø20 × 37, T-head 19 × 10, hex socket 10 | Bright steel. Two hold each hoop rib; 1 mm of ramp |
 | 225, 226 | Side skin, side rim | 2 + 4 | 86.4°; rim as 204 | The rim is the same seen from either face, so one number fits both ends |
 | 227 | Hoop rib | 6 | r 362..390, 52°, 26 wide | Peg in its middle, 2 PC-223 sunk 4. Two in the lid |
-| 228 | Catch keeper | 8 | 60 × 42 × 8, lip 5 | Hard steel, let into the skin; 2 PC-F8X16 |
+| 228 | Catch keeper | 8 | 60 × 42 × 8, lip 5 | Hard steel, let into the skin; 2 PC-F8016 |
 | **112** | **Lid** | | | |
 | 231, 232 | Lid skin, lid rim | 1 + 2 | 86.4° | As the side panel; the rim has only its tongue and a cramp seat in each end |
-| 233, 234 | Catch body, catch hook | 8 + 8 | 66 × 65 × 24; 75 long | 2 PC-H8X20; PC-D12X25 is the hinge pin, tight in the body, free in the hook |
+| 233, 234 | Catch body, catch hook | 8 + 8 | 66 × 65 × 24; 75 long | 2 PC-H8020; PC-D12025 is the hinge pin, tight in the body, free in the hook |
 | 235 | Small spring | 12 | Ø14 × 28 free, 25 in both places | Behind each hook 8, in each contact pin 4 |
 | **120** | **Ring quarter ×4** | | | |
 | 241 | Ring quarter body | 4 | 90°, r 190..470, 110 deep | Steel forging, laps as settled |
@@ -53,11 +53,11 @@
 | 253 | Contact holder | 4 | Ø32 × 68, flange Ø42 | Through the plate from behind; M32 nut in front also clamps a bar |
 | 254, 255 | Contact pin, snap ring | 4 + 4 | Ø20 × 73, collar Ø24; Ø28 × 2 | Spring, pin, ring, all from behind |
 | 256, 257 | Ring bar, plug link | 1 + 1 | 10 thick, r 95..125 and a tail; blade 185 × 48 × 8 | Copper, under the holders' nuts |
-| 258 | Lead terminal | 1 | 78 × 44 × 50, socket Ø26 × 22 | 2 PC-H8X20 onto the ring bar's tail |
+| 258 | Lead terminal | 1 | 78 × 44 × 50, socket Ø26 × 22 | 2 PC-H8020 onto the ring bar's tail |
 | **115** | **Nose cover** 271 Cover plate, 272 Cover gasket | 1 + 1 | 398 × 148 × 30; 360 × 14 × 8 | Gasket pressed in the bottom edge. The lid's rim squeezes its two rubber buttons and holds it down |
-| **160** | **Lifting pad ×2** 281 Pad body, 282 Pad face | 2 + 2 | 200 × 110 × 33; 160 × 80 × 6 | The crane's magnet needs clean flat steel: 2 PC-F8X16 |
+| **160** | **Lifting pad ×2** 281 Pad body, 282 Pad face | 2 + 2 | 200 × 110 × 33; 160 × 80 × 6 | The crane's magnet needs clean flat steel: 2 PC-F8016 |
 
-**Shared:** H-12030 ×10, H-12040 ×15, H-12050 ×2, W-12 ×12, PC-F12X25 ×16, PC-H8X20 ×22, PC-F8X16 ×36, PC-H16X30 ×11, PC-D12X25 ×12, PC-H16-CAPTIVE ×4.
+**Shared:** H-12030 ×10, H-12040 ×15, H-12050 ×2, W-12 ×12, PC-F12025 ×16, PC-H8020 ×22, PC-F8016 ×36, PC-H16030 ×11, PC-D12025 ×12, PC-H16 ×4.
 
 ## The build
 

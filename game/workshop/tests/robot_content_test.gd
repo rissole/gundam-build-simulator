@@ -280,6 +280,10 @@ func washers(kind := "washer") -> int:
 func added() -> Array:
 	return wiring().items+armour().items
 
+## The power core's loose parts, on the hall's shelves.
+func core_stock() -> Array:
+	return preload("res://scripts/core_parts.gd").data().items
+
 func wiring() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-wiring.json"))
 
@@ -293,13 +297,13 @@ func run() -> void:
 	for harness_first in [false, true]:
 		var t = robot_content()
 		# Plus the orientation room's five: hub, gear ring, power cell and two screws.
-		expect(t.model.items.size() == 1639+added().size() and t.content.parts.size() == 903+added().size(), "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 374 robot identities, the hip build's 524, 5 orientation identities and the left leg's armour and wiring")
+		expect(t.model.items.size() == 1639+added().size()+core_stock().size() and t.content.parts.size() == 903+added().size(), "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 374 robot identities, the hip build's 524, 5 orientation identities, the left leg's armour and wiring and the power core's parts")
 		expect(t.model.items.values().filter(func(record): return record.kind == "washer").size() == 244+washers(), "The M24 washers share one stock type across feet, legs and hips")
 		if not harness_first:
 			coverage(t)
 			for kind in ["washer", "w-12", "h-12050"]:
 				# The hip's 32 captive washers wait on their armour panels, not in the drawer.
-				var total: int = {"washer":204+washers(), "w-12":212+28+washers("w-12"), "h-12050":36}[kind]
+				var total: int = {"washer":204+washers(), "w-12":212+28+washers("w-12"), "h-12050":36}[kind]+core_stock().filter(func(item): return item.kind == kind).size()
 				expect(t.model.count_at(kind, "bin") == total, "Canonical drawer retains every physical copy: " + kind)
 				var pocket: Dictionary = t.model.stock_pocket(kind)
 				expect(pocket.ok and pocket.taken == mini(total,AssemblyModel.STACK_LIMIT) and t.model.pocket_size(pocket.index) == mini(total,AssemblyModel.STACK_LIMIT), "One drawer supplies one shared pocket stack: " + kind)

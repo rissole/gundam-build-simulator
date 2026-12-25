@@ -1,7 +1,7 @@
 {
   "audit": "measured-interfaces",
   "tolerance_m": 0.01,
-  "blend": "/Users/blakeyboy/gundam-leg-model/models/leg-lg01/work/p3a2/structure.blend",
+  "blend": "~/gundam-leg-model/models/leg-lg01/work/p3a2/structure.blend",
   "scope": "leg-and-foot",
   "passed": false,
   "checks": [

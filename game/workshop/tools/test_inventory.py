@@ -56,6 +56,7 @@ ROUTINE = (
     'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
     'core_build_content_test',  # Playable coils, leads and earth cap: stock, pages, poses, the core_coils stage.
     'core_parts_test',
+    'core_storage_test',  # The power core's shelves and waiting rack: every part taken by real input, each finished piece on and off its place (W3b).
     'hip_build_content_test',
     'hip_build_drive_test',
     'hip_order_freedom_test',

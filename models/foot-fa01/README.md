@@ -68,7 +68,7 @@ and the [component rendering contract](../../.agents/skills/gundam-component-pip
 The generator uses Blender's built-in Python API, without third-party Python packages. Blender 4.5.14 LTS was downloaded from the [official release directory](https://download.blender.org/release/Blender4.5/) and checked against its official SHA-256 manifest. The installed task-local executable is:
 
 ```text
-/Users/blakeyboy/.cache/gundam-tools/Blender-4.5.14.app/Contents/MacOS/Blender
+~/.cache/gundam-tools/Blender-4.5.14.app/Contents/MacOS/Blender
 ```
 
 From the project root, substitute your Blender executable for `blender`:

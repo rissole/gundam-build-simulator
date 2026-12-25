@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Hardware bank and aisle 3 — 2026-12-25](#hardware-bank-and-aisle-3--2026-12-25): 2 open (shared fasteners in one bank of three drawer sizes; no new text)
 - [Engine cradle and front stays — 2026-12-25](#engine-cradle-and-front-stays--2026-12-25): 6 open (turned over in the build; walkways carry you to the bolts; front stays from under the leg)
 - [Left calf by hand — 2026-12-25](#left-calf-by-hand--2026-12-25): 4 open (side stays, both side shells and hatches fitted by hand; new storage to judge)
@@ -103,13 +104,13 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 ## Power core coils: parts and pages (no winder yet) — 2026-12-25
 
 The four coils, four leads and earth cap build on the workbenches, from
-temporary shelves and a table beside workbench 1. Until the winder is
+the core shelves in aisle 2 and the waiting rack. Until the winder is
 built the outer winding cannot be fetched by hand, so a hand-built coil stops
 at "Outer layer"; loading "Core delivery" supplies the finished coils.
 
 - [ ] Load: "Power core coils" (`./play.command -- --stage=core_coils`).
-  Go to: shows as soon as the stage loads, beside workbench 1.
-  Judge: are the core shelves and table easy to find and to reach?
+  Go to: shows as soon as the stage loads, at the waiting rack between the workbenches and the hip rig.
+  Judge: are the bare tubes and jackets on the rack easy to find and take?
 - [ ] Load: "Power core coils". Go to: Power core coils, STEP 9 OF 41, "Lead bar".
   Judge: does the lead held upside down on the stand read as something you drop parts into?
 
@@ -117,7 +118,7 @@ New player text (object to any in play):
 
 - Stage and chapter "Power core coils"; stage line "Build the four coils, four leads and the earth cap on the workbenches."
 - Build names "Coil 1" to "Coil 4", "Lead 1" to "Lead 4", "Earth cap"; part names are those of core-parts.json.
-- Stage start refusals "Put the bare first core tube back on the core table." and
+- Stage start refusals "Put the bare first core tube back on the waiting rack." and
   "Clear a workbench stand for the first core tube." (likewise for each coil, lead and the cap).
 - Manual step goals:
   - "Core tube" (new): "Slide the rear cheek onto the core tube, then spring a cheek ring into the tube's groove."
@@ -132,17 +133,54 @@ New player text (object to any in play):
   - "Quarter-turn locks" (new): "Push a wedge rod up through each lead pin, then spin a lock knob onto each rod."
   - "Earth cap" (new): "Lay the earth tongue in the cap body, pin the tongue down with the lead pin, then fit the wedge rod and lock knob."
 
+## Power core on its shelves — 2026-12-25
+
+Swarm packet W3b. All 770 pieces of the power core are stocked: door parts in the open half of aisle 2, coil and heart parts in its new back half,
+the shell in aisle 3's back half, and the core's screws in the bank. An empty rack for its finished pieces stands between the workbenches and the hip
+rig. The core's build steps aren't in the game yet, so nothing uses these parts; the prepared core stays. Three of the foot's cabinets turned from
+aisle 2's end wall onto its right side, about 2 m further back. The hip cylinders' cart by the workbenches now has a solid base under its shelves.
+
+All four: **Load** "Left-foot frame" (`./play.command -- --stage=foot`). They show as soon as the stage loads; there is no manual step to reach.
+
+- [ ] **Go to** aisle 2's right side, a little past the foot's cabinets, and take the grab-bar block (PC-503) from the first cabinet of small drawers.
+  **Judge:** are 21 small drawers a cabinet as easy to read and hit as the foot's larger ones?
+- [ ] **Go to** the back half of aisle 3 and take the bottom skin (PC-203, first bay on the left, 1.6 m tall) out to the benches. **Judge:** do the tall
+  bays look like the parts belong there, and does the skin carry out cleanly?
+- [ ] **Go to** the walkway between the workbenches and the hip rig, by the empty rack with yellow pads. **Judge:** is it in your way?
+- [ ] **Go to** the back half of aisle 2 and look at the plates and rings leaning on their rails. **Judge:** does each show enough of itself to know it?
+
+New text: aisle signs "Power core" (aisle 2, back) and "Core shell" (aisle 3, back); aisle 2's front sign now reads "FA · PC", was "FA". A carried part
+that meets the rack hits the "waiting rack". Not yet reachable: "Put the … on a workbench.", for a piece with no place on the rack.
+
+Question: aisle 2's front still says "Foot" although the core's door parts stand there too. Is "FA · PC" under it enough?
+
+## The power core's shelves — 2026-12-25
+
+Aisle 2 is open to the back, all 770 pieces of the power core are in stock, and a waiting rack for finished pieces stands between the
+benches and the hip rig. Nothing of the core can be built yet, and no control puts a piece on the rack yet.
+
+All four: **Load** "Left-foot frame" (`./play.command -- --stage=foot`). They show as soon as the stage loads; there is no manual step to reach.
+
+- [ ] **Go to** aisle 2's right side, PC-503. **Judge:** are the small drawers easy to read and hit?
+- [ ] **Go to** the back of aisle 3, PC-203, and carry it out. **Judge:** does it pass cleanly?
+- [ ] **Go to** the rack between the benches and the hip rig. **Judge:** is it in the way?
+- [ ] **Go to** the back of aisle 2. **Judge:** do the leaning plates show enough to know them? Nine foot parts (FA-514-A to FA-522-A) now
+  stand here, behind the sign "Power core". Is that confusing?
+
+New text: signs "Power core" and "Core shell"; aisle 2's front "FA · PC" (was "FA"); "waiting rack" in collision messages; "Put the …
+on a workbench." (can't be reached yet). Six core screws are PC-F8016, F12025, H8020, H16030, D12025 and H16.
+
 ## Hardware bank and aisle 3 — 2026-12-25
 
 Swarm packet W2. The fasteners used by more than one section now share one bank of drawers in three sizes at the mouth of aisles 2 and 3, where
-the Fasteners cabinet stood. W-36, H-12040, H-24070 and H-36140 moved in from aisles 2 and 5. Aisle 3 runs back as far as aisles 1 and 5, with
-empty bays and no sign.
+the Fasteners cabinet stood. W-36, H-12040, H-24070 and H-36140 moved in from aisles 2 and 5. Aisle 3 runs back as far as aisles 1 and 5 (the
+power core's shell stands there since).
 
 - [ ] **Load** "Left-foot ankle and pitch drive" (`./play.command -- --stage=actuator`). **Go to** the bank marked FASTENERS as soon as the stage
   loads, and take W-12 (small drawer), H-12040 (medium) and H-24070 (large), standing and then crouched. **Judge:** is the small drawer as easy to
   hit and to read as the others?
 - [ ] **Load** "Hip frame" (`./play.command -- --stage=hip_frame`). **Go to** the bank as soon as the stage loads.
-  **Judge:** does it look like part of the shelving, or do its 64 empty drawers look unfinished?
+  **Judge:** does it look like part of the shelving, or do its 58 empty drawers look unfinished?
 
 New text: none. The bank keeps the sign "FASTENERS"; its small drawers show the part number without the name.
 
@@ -4809,10 +4847,10 @@ performance feedback from actual play, without a measured FPS figure or
 confirmation of every detailed check below.
 
 The user approved the gantry ("looks great") and requested merging into main.
-Use the **main worktree**, `/Users/blakeyboy/gundam-build-simulator`:
+Use the **main worktree**, `~/gundam-build-simulator`:
 
 ```sh
-cd /Users/blakeyboy/gundam-build-simulator
+cd ~/gundam-build-simulator
 ./play.command
 # Later, to inspect the final-assembly lighting with a robot present:
 ./play.command -- --stage=complete

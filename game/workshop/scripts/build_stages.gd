@@ -170,7 +170,7 @@ func stage_errors(stage: String) -> Array[String]:
 		"core_coils":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			for build in CORE_BUILDS:
-				_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put the bare "+CORE_BUILDS[build]+" back on the core table.")
+				_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put the bare "+CORE_BUILDS[build]+" back on the waiting rack.")
 		"core":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
@@ -563,7 +563,7 @@ func _hip_cylinders(side: String) -> String:
 	return ""
 
 ## The core's coils, leads and earth cap, each built on a free workbench stand
-## and put back finished at its home on the core table.
+## and put back finished in its place on the waiting rack.
 func _core_coils() -> String:
 	for build in CORE_BUILDS:
 		var free: Array=CORE_STANDS.filter(func(stand):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+stand) and game.station_error(stand,build).is_empty())

@@ -1,5 +1,5 @@
 # Step 3 reference art — 2026-11-01
-Generated with Codex built-in image_gen; no CLI/API-key workflow. All nine PNGs were copied unchanged from /Users/blakeyboy/.codex/generated_images/01a19506-3973-7072-93e3-e06559f8a653/. (Coordinator, 2026-11-01: after user approval only the v3 images are kept, converted to JPEG; v1/v2 references below describe the generation history.)
+Generated with Codex built-in image_gen; no CLI/API-key workflow. All nine PNGs were copied unchanged from ~/.codex/generated_images/01a19506-3973-7072-93e3-e06559f8a653/. (Coordinator, 2026-11-01: after user approval only the v3 images are kept, converted to JPEG; v1/v2 references below describe the generation history.)
 Preferred turnaround: **turnaround-v3.jpg** — fuller legs than v1, clear vertical mouth grille, readable FRONT / SIDE / BACK labels, right-facing side and both calf nozzle pairs in back.
 Preferred perspective: **three-quarter-v3.jpg** — corrected anatomical front-right camera, wide planted stance, closed fists, complete crest and gunmetal intake blades on both pectorals.
 Preferred details: **style-sheet-v3.jpg** — four palette swatches and all eight requested callouts; three gunmetal intake blades and uncropped crest distinguish it from earlier versions.

@@ -4,7 +4,7 @@ extends RefCounted
 ## with the kit's finishes, one Mesh resource for every copy, so the piece in the
 ## hand, on the bench and in the finished core is the same model.
 ## Frame: metres, origin on the core's axis, X the player's side on the rig, Y up,
-## -Z the core's nose. Where that frame stands in the hangar is `place`, still empty.
+## -Z the core's nose. Where that frame stands in the hangar is `place`.
 const PARTS = "res://assets/power-core/core-parts.json"
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
@@ -105,14 +105,9 @@ static func add_sources(destination: Dictionary, records: Dictionary) -> void:
 			"transform":Transform3D(Basis(Quaternion(q[0],q[1],q[2],q[3])),Vector3(p[0],p[1],p[2])),
 			"small":maxf(size.x,maxf(size.y,size.z)) < LegSourceGeometry.SMALL_SIZE}
 
-## A low table for finished builds: core-build.json "tables" {x0,x1,z0,z1,top}.
-static func table(game: Node, parent: Node3D, spec: Dictionary) -> void:
-	var finish: Material = game.material(Color("56656b"))
-	var x: float = (spec.x0+spec.x1)/2
-	var z: float = (spec.z0+spec.z1)/2
-	var width: float = spec.x1-spec.x0
-	var depth: float = spec.z1-spec.z0
-	game.box(parent,Vector3(x,spec.top-.035,z),Vector3(width,.07,depth),finish,true)
-	for leg in 4:
-		for side in [-1,1]:
-			game.box(parent,Vector3(spec.x0+.05+(width-.1)*leg/3.0,(spec.top-.07)/2,z+side*(depth/2-.05)),Vector3(.07,spec.top-.07,.07),finish,true)
+## The core's pieces as the workshop's sources, and what each kind's shelf shows.
+## A record or shelf something else already fills stays.
+static func add_stock(sources: Dictionary, shown: Dictionary) -> void:
+	sources.merge(load_sources())
+	for item in data().items:
+		if not shown.has(item.kind):shown[item.kind] = item.source_id

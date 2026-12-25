@@ -1,6 +1,7 @@
 extends RefCounted
 ## Content materialization. Patches replace explicitly named fields, never save data.
 const ORIENTATION = "res://assets/orientation-content.json"
+const CoreParts = preload("res://scripts/core_parts.gd")
 ## The frame-up left foot (author_foot_build.py): definitions and its stock, builds and rig data.
 const FOOT_DEFINITIONS = "res://assets/foot-build-definitions.json"
 const FOOT_CONTENT = "res://assets/foot-build-content.json"
@@ -115,6 +116,7 @@ static func load_workshop() -> Dictionary:
 	config.supports.crane_rigging.item_ids.append_array(foot.rigging_items)
 	config.foot_placement = foot.placement
 	config.foot_glbs = foot.foot_glbs
+	_apply_core_stock(data,config)
 	config.right_foot_context = foot.right_foot_context
 	leg_content.left_only_families = foot.left_only_families
 	config.parent.location = foot.foot_location
@@ -125,6 +127,15 @@ static func load_workshop() -> Dictionary:
 		if homes.has(parent.id):parent.home = homes[parent.id]
 
 	return {"data":data,"scenario":config,"content":leg_content}
+
+## The power core's loose parts, on their shelves (tools/core_storage.py). Last, so
+## a kind or piece a build overlay already brought keeps that overlay's record.
+static func _apply_core_stock(data: Dictionary, config: Dictionary) -> void:
+	var core: Dictionary = CoreParts.data()
+	data.parts.merge(core.parts.duplicate(true))
+	var brought := {}
+	for part in config.parts:brought[part.instance_id] = true
+	config.parts.append_array(core.items.filter(func(item):return not brought.has(item.instance_id)).duplicate(true))
 
 ## The hip is built from parts on the heavy module rig (hip-build-design.md):
 ## its child assemblies are parents on rig supports, the cartridges are builds.
@@ -159,8 +170,8 @@ static func _apply_leg_wiring(data: Dictionary, content: Dictionary) -> void:
 	content.parts.append_array(wiring.items)
 	content.equipment["shin_latches"] = wiring.latches
 
-## The power core's buildable coils, leads and earth cap, their stock and build
-## homes (tools/author_core_build.py). Their models are CoreParts' own, so they
+## The power core's buildable coils, leads and earth cap, with their homes on
+## the waiting rack (tools/author_core_build.py). Their models are CoreParts' own, so they
 ## are kept apart from the leg's generated sources.
 static func _apply_core(data: Dictionary, content: Dictionary) -> void:
 	var core: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CORE_BUILD))
@@ -168,10 +179,6 @@ static func _apply_core(data: Dictionary, content: Dictionary) -> void:
 	content.core_sources = core.sources
 	content.parts.append_array(core.items)
 	content.builds = content.get("builds",[])+core.builds
-	content.core_kit_columns = core.kit_columns
-	content.core_tables = core.tables
-	content.core_unstocked = core.unstocked
-	content.hip_kit_rotations = content.hip_kit_rotations.merged(core.kit_rotations)
 
 ## Leg armour fitted by hand and by crane: its plates, their bolts, the crane
 ## plate's stand and the left leg's added slots and pages.

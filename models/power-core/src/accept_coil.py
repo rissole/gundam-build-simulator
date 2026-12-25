@@ -16,7 +16,7 @@ turns = [p for p in parts if p.pid in ('PC-307', 'PC-309')]; rest = [p for p in 
 want = {}
 for P, k in ((C.coil(), 1), (C.lead(), 1), (C.cap(), 1)):
     for p in P: want[p['part']] = want.get(p['part'], 0)+k
-del want['PC-F8X16']
+del want['PC-F8016']
 got = {}
 for p in parts:
     if p.x.get('instance_id') == p.name: got[p.pid] = got.get(p.pid, 0)+1
@@ -52,7 +52,7 @@ KNOWN = {'PC-304': {'hole': (20, 'the snap ring\'s gap')}, 'PC-306': {'extra': (
 rnd = np.random.default_rng(3); groups = {}
 for P in (C.coil(), C.lead(), C.cap()):
     for q in P: groups.setdefault(q['part'], []).append(q)
-del groups['PC-F8X16']
+del groups['PC-F8016']
 for i, qs in sorted(groups.items()):
     mine = [p for p in parts if p.pid == i]
     pts = np.vstack([p.points() for p in mine]); q = []
