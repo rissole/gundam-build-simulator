@@ -11,6 +11,7 @@ const HIP = "res://assets/hip-workshop.json"
 ## (tools/author_leg_wiring.py, tools/author_leg_armour.py).
 const LEG_WIRING = "res://assets/leg-wiring.json"
 const LEG_ARMOUR = "res://assets/leg-armour.json"
+const CoreParts = preload("res://scripts/core_parts.gd")
 
 static func scenario() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/heel-pads.json"))
@@ -113,6 +114,7 @@ static func load_workshop() -> Dictionary:
 	config.supports.crane_rigging.item_ids.append_array(foot.rigging_items)
 	config.foot_placement = foot.placement
 	config.foot_glbs = foot.foot_glbs
+	_apply_core_stock(data,config)
 	config.right_foot_context = foot.right_foot_context
 	leg_content.left_only_families = foot.left_only_families
 	config.parent.location = foot.foot_location
@@ -168,3 +170,12 @@ static func _apply_leg_armour(data: Dictionary, content: Dictionary) -> void:
 	for field in armour.crane_rigging:content.supports.crane_rigging[field].append_array(armour.crane_rigging[field])
 	content.equipment.parts.merge(armour.crane_parts,true)
 	content.robot.security_slots.merge(armour.security_slots,true)
+
+## The power core's loose parts, on their shelves (tools/core_storage.py). Last, so
+## a kind or piece a build overlay already brought keeps that overlay's record.
+static func _apply_core_stock(data: Dictionary, config: Dictionary) -> void:
+	var core: Dictionary = CoreParts.data()
+	data.parts.merge(core.parts.duplicate(true))
+	var brought := {}
+	for part in config.parts:brought[part.instance_id] = true
+	config.parts.append_array(core.items.filter(func(item):return not brought.has(item.instance_id)).duplicate(true))

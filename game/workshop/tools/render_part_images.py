@@ -7,6 +7,7 @@ node_offset re-bases the GLB mesh (fa02-identity-switch-plan.md §3.9). Kit
 materials (K.*) take the kit's base colours (robot_kit_finish.gd); the FA-01
 placeholders keep their own. A kind whose instance is still a placeholder draws
 a modelled FA-02 instance of the same kind when there is one.
+The power core's kinds bake from its models the same way.
 """
 import json, math, struct, sys
 from pathlib import Path
@@ -17,7 +18,8 @@ from glb_io import read  # noqa: E402
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 # robot_kit_finish.gd FINISHES base colours (sRGB), as linear factors.
 KIT = {'K.Ivory': 'd2c8bc', 'K.Frame': '4c4c4b', 'K.Ochre': 'd4861d', 'K.Red': 'c2332a', 'K.Chrome': 'd6d4d0',
-       'K.Steel': '898881', 'K.Bronze': 'b97a39', 'K.Rubber': '202024', 'K.Gap': '111116', 'K.Grey': '777674'}
+       'K.Steel': '898881', 'K.Bronze': 'b97a39', 'K.Rubber': '202024', 'K.Gap': '111116', 'K.Grey': '777674',
+       'K.Copper': 'aa6840', 'K.CoreGlass': 'f59a0a', 'K.CoreGlow': 'f59a0a'}
 def linear(hex_colour): return [(int(hex_colour[i:i+2], 16)/255)**2.2 for i in (0, 2, 4)]
 glbs = {name: read(fs.DIR/name) for name in fs.GLBS}
 nodes = {}
@@ -52,12 +54,10 @@ for kind,uid in source.items():
         modelled=sorted((u for u in by_kind.get(kind,[]) if u in fs.RECORDS and not fs.placeholder(u)),key=fs.natural)
         if modelled:source[kind]=modelled[0]
 output=ASSETS/'part-images';output.mkdir(exist_ok=True)
-for kind,uid in source.items():
-    name,node=nodes[uid];gltf,binary=glbs[name]
-    offset=fs.record(uid)['node_offset']
-    def placed(p):return tuple(a+b for a,b in zip(fs.rotate(offset['quaternion'],p),offset['position']))
+def bake(kind,gltf,binary,meshes):
+    """One 192 px picture of `meshes`, [(mesh index, place(point))]."""
     triangles=[]; all_points=[]
-    for prim in gltf['meshes'][node['mesh']]['primitives']:
+    for prim,placed in [(prim,placed) for mesh,placed in meshes for prim in gltf['meshes'][mesh]['primitives']]:
         points=[placed(p) for p in accessor(gltf,binary,prim['attributes']['POSITION'])];indices=[x[0] for x in accessor(gltf,binary,prim['indices'])]
         projected=[(dot(p,right),dot(p,up),dot(p,look)) for p in points]
         all_points+=projected
@@ -76,4 +76,22 @@ for kind,uid in source.items():
     im=Image.new('RGBA',(size,size));draw=ImageDraw.Draw(im)
     for _,face,color in sorted(triangles,key=lambda t:t[0]):draw.polygon([(256+(p[0]-cx)*scale,256-(p[1]-cy)*scale) for p in face],fill=color)
     im.resize((192,192),Image.Resampling.LANCZOS).save(output/(kind+'.png'))
-print('Baked',len(source),'source-mesh catalogue images')
+for kind,uid in source.items():
+    name,node=nodes[uid];gltf,binary=glbs[name]
+    offset=fs.record(uid)['node_offset']
+    bake(kind,gltf,binary,[(node['mesh'],lambda p:tuple(a+b for a,b in zip(fs.rotate(offset['quaternion'],p),offset['position'])))])
+# The power core's kinds (author_core_parts.py), each from its own model node and, for a winding, its turns.
+core=json.loads((ASSETS/'power-core/core-parts.json').read_text())
+files={name:read(ASSETS/path.removeprefix('res://assets/')) for name,path in core['models'].items()}
+first={}
+for item in core['items']:first.setdefault(item['kind'],core['sources'][item['source_id']])
+for kind in core['parts']:
+    gltf,binary=files[first[kind]['model']];found=[]
+    def collect(node,place):
+        if 'mesh' in node:found.append((node['mesh'],place))
+        for child in (gltf['nodes'][c] for c in node.get('children',())):
+            turn,move=child.get('rotation',(0,0,0,1)),child.get('translation',(0,0,0))
+            collect(child,lambda p,turn=turn,move=move:place(tuple(a+b for a,b in zip(fs.rotate(turn,p),move))))
+    collect(next(n for n in gltf['nodes'] if n['name']==first[kind]['node']),lambda p:tuple(p))
+    bake(kind,gltf,binary,found)
+print('Baked',len(source)+len(core['parts']),'source-mesh catalogue images')

@@ -130,8 +130,11 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 		"d":levels = hall.drawer_centres
 		"c":levels = COMPACT_CENTRES
 		"L","X":levels = hall.decks
-		"P":levels = [hall.decks[0]]
+		"P","T","t":levels = [hall.decks[0]]
 		"F":levels = [BAY_DECK]
+	if column.type=="m":
+		_small_cabinet(column,frame,width)
+		return
 	if column.families.all(func(family):return family==null):
 		_empty_bay(column,frame.transform,width,levels)
 		frame.free()
@@ -166,6 +169,19 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 			game.box(frame,Vector3(0,levels[i]-.02,0),Vector3(width-.036,.04,.58),steel)
 			continue
 		_bin(frame,column.families[i],column.section,Vector3(0,levels[i],0),width,column.type)
+
+## A cabinet of 21 small drawers over two wide ones, set edge to edge and taken by
+## their fronts, like the hardware bank's.
+func _small_cabinet(column: Dictionary, frame: Node3D, width: float) -> void:
+	for side in [-1,1]:game.box(frame,Vector3(side*(width-.018)/2,1.095,0),Vector3(.018,1.91,.6),steel)
+	game.box(frame,Vector3(0,1.095,-.015),Vector3(width-.036,1.9,.51),dark)
+	for i in hall.small_cabinet.size():
+		var drawer: Dictionary = hall.small_cabinet[i].duplicate()
+		drawer.family = column.families[i]
+		if drawer.family!=null:
+			_front_drawer(frame,drawer,column.section)
+			continue
+		for piece in _front(drawer):_still(column.section,piece[2],frame.transform,Vector3(drawer.x,drawer.y,0)+piece[0],piece[1])
 
 ## A bay with nothing in it yet is still shelving: its sides and decks, or a
 ## cabinet's closed drawers with no label. Its unit's body is the solid.
@@ -252,9 +268,9 @@ func _hardware_bank(bank: Dictionary) -> void:
 func _front(drawer: Dictionary) -> Array:
 	return [[Vector3(0,0,.27-FRONT/2),Vector3(drawer.w,drawer.h,FRONT),face],[Vector3(0,.012-drawer.h/2,.278),Vector3(drawer.w*.4,.008,.016),dark]]
 
-func _front_drawer(frame: Node3D, drawer: Dictionary) -> void:
+func _front_drawer(frame: Node3D, drawer: Dictionary, section: String = "fasteners") -> void:
 	var kind: String = by_family[drawer.family]
-	var bin := _new_bin(frame,kind,"fasteners",Vector3(drawer.x,drawer.y,0),true)
+	var bin := _new_bin(frame,kind,section,Vector3(drawer.x,drawer.y,0),true)
 	bin.set_meta("front",Vector2(drawer.w,drawer.h))
 	var front: Array = _front(drawer)
 	_collision(bin,front[0][0],front[0][1])
@@ -302,6 +318,11 @@ func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: f
 			bin.set_meta("stands",part.end.y)
 			_collision(bin,part.get_center(),part.size)
 			bin.get_child(-1).name = "Standing"
+		elif column_type in ["T","t"]:
+			bin.set_meta("stands",(prop.transform*prop.mesh.get_aabb()).end.y)
+			game.box(bin,Vector3(0,.015,.27),Vector3(size.x,.03,.02),steel) # Its toe stop.
+		var rail: Array = hall.get("rails",{}).get(family,[])
+		if not rail.is_empty():game.box(bin,Vector3(0,rail[0],rail[1]-.02),Vector3(size.x,.03,.03),steel).name = "LeanRail"
 	_label(bin,kind,family,width,drawer,colours[section],compact,.274 if drawer else BAY_DEPTH/2+.004 if column_type=="F" else .294)
 
 func _new_bin(parent: Node3D, kind: String, section: String, at: Vector3, drawer: bool) -> StaticBody3D:
