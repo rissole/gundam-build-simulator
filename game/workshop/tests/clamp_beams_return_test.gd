@@ -11,7 +11,7 @@ extends "res://tests/kit/clamp_beams_section.gd"
 ##    lands holds them above their head with one reason and is not pushed; a loose
 ##    part lying there holds them by name; each time they go on once it is
 ##    clear. Then the whole swing down, timed.
-## 4. Down for good: the right arm's trip across the cradle is free, the bare
+## 4. Down for good: nothing waits for the beams any more, the bare
 ##    foot rig comes home under them, and no drawn piece meets another on the
 ##    way down.
 ## 5. Saves written with the beams up, held on their way down and down all
@@ -25,7 +25,7 @@ func run() -> void:
 	var t0:=Time.get_ticks_msec()
 	expect(jig.beams_stop()=="up" and not jig.moving and game.model.assemblies.foot.parent=="left_leg" and game.model.assemblies.right_foot.parent!="right_leg",
 		"right_leg_build: the left foot is on its leg and the right foot is to come: the beams stand up")
-	expect(jig.crossing_error()=="Fit both feet to their legs first." and crane._crossing_error(crane.tasks.right_arm_store)==jig.crossing_error(),"until then a trip across the cradle is refused: "+jig.crossing_error())
+	expect(jig.beams_error(false)=="Fit both feet to their legs first.","until then they stay up: "+jig.beams_error(false))
 	expect(not game.runtime.definition("right_leg").manual.any(func(p):return p.get("objectives",[]).any(func(o):return str(o.get("command","")).begins_with("beams"))),"the right leg's pages have no row for the beams")
 	keep("the beams up, the right foot to come",{"beams":"up"})
 
@@ -36,7 +36,7 @@ func run() -> void:
 	var error: String=str(stages._park())
 	if error.is_empty():error=str(stages._transfer("right_foot"))
 	if error.is_empty():error=str(stages._park())
-	expect(error.is_empty() and carrier.carrying() and jig.beams_stop()=="up" and jig.crossing_error()=="Take the foot to the leg rig first.","supplied: the right foot stands on the foot rig between the raised beams: "+error+jig.crossing_error())
+	expect(error.is_empty() and carrier.carrying() and jig.beams_stop()=="up" and jig.beams_error(false)=="Take the foot to the leg rig first.","supplied: the right foot stands on the foot rig between the raised beams: "+error+jig.beams_error(false))
 	risen("right_foot")
 
 	# 3. The foot rig seats the right foot on its leg (supplied); the player
@@ -52,7 +52,7 @@ func run() -> void:
 	await frames(2)
 	expect(held.held=="Step away from the clamp beams." and held.beat>.3 and jig.beams_deg>5.0 and jig.beams_deg<85.0 and stood.distance_to(under_beam(-1.0,4.4))<.1 and game.player.global_position.distance_to(stood)<.01,
 		"after a beat the beams come down by themselves; a player where one lands holds them over their head (%.1f°) with one reason and is not pushed: '%s'"%[jig.beams_deg,held.held])
-	expect(toast()==held.held and lamp()==-1 and jig.crossing_error()==held.held,"the hold shows once as a toast, the Rear clamps lamp is red, and the trip across hears the same (toast '%s', lamp %d)"%[toast(),lamp()])
+	expect(toast()==held.held and lamp()==-1 and jig.beams_error(false)==held.held,"the hold shows once as a toast, the Rear clamps lamp is red, and what waits for them down hears the same (toast '%s', lamp %d)"%[toast(),lamp()])
 	keep("the beams held over the player on their way down",{"beams":"down","moved":true})
 	await step_off()
 	var down: Dictionary=await watch("down")
@@ -78,7 +78,7 @@ func run() -> void:
 	expect(await goes_on("down") and game.equipment.obstruction_target()==null,"the part taken away, the beams go on down")
 
 	# 4. Down for good.
-	expect(jig.crossing_error().is_empty() and crane._crossing_error(crane.tasks.right_arm_store).is_empty(),"both feet on their legs and the beams down, the trip across the cradle is free: "+jig.crossing_error())
+	expect(jig.beams_error(false).is_empty(),"both feet on their legs, the beams are down: "+jig.beams_error(false))
 	keep("both feet on their legs, the beams down",{"beams":"down"})
 	# Supplied: the shin delivered and bolted, the foot clamp in, the foot rig home.
 	error=str(stages._transfer("right_shin"))

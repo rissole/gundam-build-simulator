@@ -2280,22 +2280,22 @@ def delivery_inputs(layout, data):
                           [before[i]-center[i] for i in range(3)],[0,0,0]],order="zx",
                 rotations=dict(source=[0,0,0],lift=[[0,0,0],[90,0,0],[90,sign*90,0],[75,sign*90,0]],carry=[75,sign*90,0])),
             sweep_radius=7.6,exact_receiver=True,needs_front=["lower"],approach=dict(axis=[0,0,0],distance=offset))
-    right=deepcopy(layout["crane"]["tasks"]["right_arm"])
+    right=deepcopy(layout["crane"]["tasks"]["right_arm"]);carry=up(r(CASSETTE_LIFT-arm_station[1]))
     for key in ["guided_receiver","source_equipment","needs_front"]:right.pop(key)
     right.update(title="Right arm to arm rig",owner="right_arm",slot="",source_support="right_arm_store",receiver_support="arm_cassette",
         receiver_equipment="arm_cassette",receiver_contact=True,secured=dict(milestone=""),
-        # The carry down the bay passes over the Foot cradle, under the tips of its raised clamp beams.
-        crossing_equipment="foot_jig",
         source_pose=pose(data["arm_delivery"]["right_store_shoulder"]),receiver_pose=pose(arm_station),
-        # Landing target over the arm parking: the approach carries it down the bay.
-        **plan(data["arm_delivery"]["right_store_shoulder"],arm_station,lift=[up(3.25)],
-            approach=[at(data["cassette"]["parked_shoulder"],up(3.25)),up(3.25),[0,0,0]],
+        # Landing target over the arm parking: the approach carries it down the bay
+        # as high as the arm rig goes, over the Foot cradle's raised clamp beams and
+        # the leg rig's foot clamp, which the hook block and spreader met at 4.8.
+        **plan(data["arm_delivery"]["right_store_shoulder"],arm_station,lift=[carry],
+            approach=[at(data["cassette"]["parked_shoulder"],carry),carry,[0,0,0]],
             rotations=dict(source=[0,0,0],lift=[[0,0,0]],carry=[0,0,0])))
     layout["crane"]["tasks"]["right_arm_store"]=right
     # The deck hangs on the hall's side of the arm, as the left arm's does: on
     # the other side it hung outside the east wall at the store, so the ride was
     # refused at the wall and nothing else fetches the arm (F10, 2026-12-26).
-    layout["crane"]["ride"]["routes"]["right_arm_store"].update(side=[-1,0,0],offset=3.15,
+    layout["crane"]["ride"]["routes"]["right_arm_store"].update(side=[-1,0,0],offset=3.35,
         lamp_offsets=[[-1.02,-.15,2.5],[-1.02,-.15,4.12]])
     from author_pauldrons import routes
     layout["workshop"]=data

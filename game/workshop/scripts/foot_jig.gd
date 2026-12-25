@@ -988,9 +988,6 @@ func receiving_error(_uid: String = "", _destination: String = "") -> String:
 	if prop_stop()!="retracted":return _first("Retract the core prop first.","prop-")
 	return ""
 func seat_holds(_uid: String = "") -> bool:return true
-## The right arm's trip to the arm rig passes over the cradle, lower than the
-## raised beams stand.
-func crossing_error(_uid: String = "") -> String:return beams_error(false)
 func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
 	var data: Dictionary = capture() if state.is_empty() else state
 	if not is_zero_approx(float(data.roll_deg)):return ["Attached crane requires the foot cradle upright."]
