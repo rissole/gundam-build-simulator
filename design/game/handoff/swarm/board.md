@@ -29,7 +29,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
 | [P3](P3.md) core with a hinged pressure door | Build Sequence, Modelling | on main | `224e0c83` | |
 | [P4](P4.md) the core from single pieces: latch, heart, coils | Build Sequence, with builders | on main: 770 pieces, 154 part numbers, 87 pages; reviewer "Merge", "Launch all nine". User, 2026-12-25: "Core springs A", the latch's springs stay in sight | `224e0c83` | |
-| M2 the core's nine models | **Astra**, Modelling accepts | 02-core-rig and 04-heart made, being checked; 08-heart-works, 01-door running, then 03-latch | `swarm/M2` | |
+| M2 the core's nine models | **Astra**, Modelling accepts | 02, 04-heart, 08-heart-works accepted; door, latch, coil, shell, nose catches made, being accepted; 07-ring running. Then K1: the knee cylinder's inner parts (`04b-knee-cylinder-works.md`, `swarm/K1`) | `swarm/M2` | |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
 | T2 the rear-up trip tests in half the time | Integration | on main (80 s and 61 s on GitHub) | `9e9f8582` | |
