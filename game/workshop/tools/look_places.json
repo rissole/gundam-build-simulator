@@ -103,6 +103,23 @@
    "painted": true
   },
   {
+   "id": "crane-bay",
+   "title": "Crane console from the rigs side",
+   "stage": "foot",
+   "look": [
+    8,
+    0.75,
+    23
+   ],
+   "eye": [
+    12,
+    1.65,
+    18.9
+   ],
+   "fov": 58,
+   "painted": true
+  },
+  {
    "id": "spawn",
    "title": "Where a stage starts",
    "stage": "foot",
