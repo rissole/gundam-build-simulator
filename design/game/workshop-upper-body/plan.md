@@ -62,7 +62,8 @@ Checked by [core_slice.py](core_slice.py), which reads the same tables, the fini
 Each one can be played when it is in. Old stock stays until its replacement can be used.
 1. **The leg engines' shelves.** No building: bays in aisles 1 and 5 that are empty today. [Packet](../handoff/swarm/W5.md).
 2. **Aisles 4 and 6 go deep,** to −21.65: two entries in `DEEP_AISLES`. The two bins on 4's end wall and six on 6's turn onto the east sides. The chest's screws, frame and cockpit get their shelves.
-3. **The chest's place.** The lift (−7.4, 10.4) needs x −11.6 to −3.2, z 5.3 to 13. So the thigh plate stand becomes two, at (−10.05, 3.15) and (−8, 3.15), with the front plates at z 19.9. The ready-made head and shoulders move to the free ends of the rows behind the gantry, x 10.4 to 19.2, z 33.6 to 38.1; the crane takes them back at 12 m, 0.75 clear. In: socket stand S, armour clamps, lead bed, rows C0, C1 and CH.
+3. **The chest's place.** The lift (−7.4, 10.4) needs x −11.6 to −3.2, z 5.3 to 13. So the thigh plate stand becomes two, at (−10.05, 3.15) and (−8, 3.15), with the front plates at z 19.9. The ready-made head and shoulders move to the free ends of the rows behind the gantry, x 10.4 to 19.2, z 33.6 to 38.1; the crane takes them back at 12 m, 0.75 clear.
+   **Not proven for the ridden crane** (V4p): that check swept the loads, not the platform the player rides, which hangs 3.3 to 5.25 to one side of each. On these spots the right pauldron's lands on the head baseplate and the baseplate's on the left pauldron. The spots, the sides and all seven trips need their own study, and a ride of about 80 m where the head's is about 10. In: socket stand S, armour clamps, lead bed, rows C0, C1 and CH.
 4. **The chest's armour shelves** in aisles 3 and 4, and the ready-made chest goes when the built one lands.
 5. **Aisles 8 and 9 open behind staging,** at x 18.275 and 22.325, z −8.85 to −21.65, with the booster engines and tops, stand E at (−0.9, 3.4), the engine cart, the service bed and rows BP, B0, B1, P0 and P1. The ways out are at x 17.4, between the arm cassette and the foot store, and x 21.65, past the ready-made right arm, which stands in front of part of aisle 9 until slice 7.
 6. **The booster frame's shelves** in aisle 2, the bell cradles, the frame's and tops' inserts and their crane rides. The ready-made backpack goes.
@@ -82,7 +83,7 @@ Each one can be played when it is in. Old stock stays until its replacement can 
 - **Booster bench work** uses the four workbenches, free by then. Turntable, nose stand and trestles take turns at E: the older plan's spot at the service bed was twice as far. The cart stays at the service bed, for its hoist.
 
 **Smallest gaps** on the crane's trips: chest 0.950, core 0.234, bells 0.180, frame 0.105, tops 0.115 (tipping 0.220), chest beams 0.150, booster pieces 0.574, long channels 0.105, a nose from E 0.850. Local gaps of 0.08 at the crown and 0.09 at the engine's waist need 40 and 30 mm of trim: a target for Modelling. The rope stops, boom positions and ride decks are in `plan.py`.
-**Limits kept:** 76 free-standing items (limit 85) and at most 18 narrow gaps (25), aisles 8 and 9, stand E and the engine cart included.
+**Limits kept:** 76 free-standing items when planned (limit 85 then; V4p took two away and lowered it to 80) and at most 18 narrow gaps (25), aisles 8 and 9, stand E and the engine cart included.
 
 ## Not proven
 Nothing here was run in the game. Boxes, not models: carrying turns, reach, comfort, how 60 drawers look, light in the new aisles, frame rate, rope swing. The stands' strength. Which booster stand a page uses is read from the list's own words. A new game with old stock and new shelves side by side is counted, not tried.

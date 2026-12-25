@@ -116,6 +116,8 @@ ROUTINE = (
     'manual_placement_guidance_test',
     'placement_approach_test',  # F01's rail reaches its green seat from stands round the Foot cradle; refusals name things (playtest 2026-12-23).
     'sole_placement_test',  # P04's heel pad clicks in with the foot rolled: parts pushed in level under a clamp (geometry review, 2026-12-23).
+    'manual_load_cue_test',  # A build set on a machine by hand (foot F03, K02) glows where it lies, then its place glows and turns green (playtest 2026-12-25).
+    'manual_load_cue_ring_test',
     'manual_pickup_cue_test',  # Every bin of a step's hand work glows at once, the cone at the nearest, then the destination (playtests 2026-12-22, 2026-12-23).
     'manual_objectives_test',
     'manual_panel_test',
@@ -192,7 +194,9 @@ ROUTINE = (
     'coil_terminals_input_test',  # The first coil's two terminals pushed in and screwed down by real input.
     'coil_undo_input_test',  # Z at a coil's winding dial, wound or part wound, its stand's TILT or a lead's lock knob undoes that build, not the manual's step.
     'service_block_input_test',  # The leg's service block, clips and service loop carried up the walkways and bolted on by hand, front up.
+    'chest_services_input_test',  # Both chest service plugs from their drawer to the hip's side from the rear ropes, by keys and mouse; the manual goes on.
     'manifold_input_test',  # The feed manifold and the inner lower knee bracket ridden up to HIGH and bolted on by hand, the leg rear up.
+    'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
 )
 
 DIAGNOSTIC = (
@@ -304,6 +308,7 @@ STAGED = {
     'foot_rig_ghost_test': 'left_leg_build',
     'foot_rig_ghost_dock_test': 'hip_cylinders_a',
     'backpack_struts_input_test': 'backpack',
+    'chest_services_input_test': 'chest',
     'foot_rig_ghost_right_test': 'right_leg_build',
     'foot_rig_ghost_cradle_test': 'foot_sole',
     'leg_ride_dock_test': 'left_leg_dock',
@@ -332,6 +337,8 @@ STAGED = {
     'wrong_part_input_test': 'foot_drives',
     'foot_prop_input_test': 'actuator',
     'joined_undo_test': 'foot_drives',
+    'manual_load_cue_test': 'foot',
+    'manual_load_cue_ring_test': 'actuator',
     'manual_pickup_cue_test': 'foot',
     'placement_approach_test': 'foot',
     'sole_placement_test': 'foot_sole',
@@ -343,6 +350,7 @@ STAGED = {
     'rig_support_chain_test': 'foot',
     'rig_handle_models_test': 'foot',
     'manual_order_test': 'foot',
+    'empty_stands_test': 'complete',
 }
 
 

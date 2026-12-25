@@ -9,6 +9,8 @@ var pieces: Dictionary = {}
 var materials: Dictionary = {}
 ## Authored membership is fixed after setup; collision enablement stays live.
 var group_pieces: Dictionary = {}
+## Sign text -> [its board, the post under it].
+var signs: Dictionary = {}
 
 func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game = workshop;spec = definition
@@ -35,8 +37,8 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 		var at = AssemblyRuntime.vec(entry.position)
 		var width: float = minf(entry.width,2.4)
 		# A sign faces +Z unless the layout turns it (`yaw`, degrees about Y).
-		game.sign_panel(self,entry.text.split(" / ")[0],at,Vector2(width,.24),40,.0018,deg_to_rad(float(entry.get("yaw",0.0))))
-		game.box(self,at-Vector3(0,at.y/2+.06,0),Vector3(.035,maxf(.1,at.y-.12),.035),materials.dark)
+		var board: Node = game.sign_panel(self,entry.text.split(" / ")[0],at,Vector2(width,.24),40,.0018,deg_to_rad(float(entry.get("yaw",0.0)))).get_parent()
+		signs[entry.text] = [board,game.box(self,at-Vector3(0,at.y/2+.06,0),Vector3(.035,maxf(.1,at.y-.12),.035),materials.dark)]
 	for id in spec.groups:
 		if not spec.groups[id].get("enabled",true):enable_group(id,false)
 	publish()

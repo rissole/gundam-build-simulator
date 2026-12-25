@@ -19,6 +19,27 @@ includes the table of objectives; a missing cue is must-fix, always. No table, n
 is no proof of a cue. The check that walks every page and asks the live guidance what is lit is being built (packet F10); until it is on main,
 probe each step.
 
+## Pictures for anything that changes how the game looks
+
+A branch that changes how anything looks isn't reviewed without pictures of the running game (2026-12-25). GitHub draws them, so no
+window opens on the user's Mac. With the branch pushed, from its worktree, in the background:
+
+```sh
+python3 game/workshop/tools/look_shots.py photograph --out <scratch>/shots                         # the quick set: 8 views, beside main
+python3 game/workshop/tools/look_shots.py photograph --out <scratch>/shots --only spawn foot-rig   # the places this branch changes, beside main
+```
+
+- One command does both jobs: it photographs the branch and main from the same places, waits, and downloads into its own folder,
+  `<scratch>/shots/<branch>-<run>/`. Branches never share a run or a folder. `--alone` leaves main out. The quick set takes two
+  runners and about 10 minutes. `--only all` draws every place on 12 of GitHub's 20 runners (6 once main's are kept),
+  which every branch's tests share: ask for it once, at the end of a branch that changes the whole hall.
+- "Main" is main as it is now, so merge main into the branch first, or its changes look like the branch's own.
+- Read `index.md` first: file, place, where the player's eye is, draw calls and triangles beside main's. `compare-*.jpg` has main on the
+  left and the branch on the right. Judge from the full-size pictures; main's are in `main/`. GitHub keeps them 3 days.
+- **New equipment brings its own places:** add them to `game/workshop/tools/look_places.json` (where the player's feet are and what they
+  look at), one from 2 m and one from working distance. `look_shots.py check <id>` says, with no window, whether a player fits there.
+- What a picture can't show is in [TESTING.md](../../game/workshop/tests/TESTING.md#look-pictures).
+
 ## Reviewer brief (the lead pastes this)
 
 ```
@@ -32,7 +53,8 @@ Review branch <branch> in <worktree> against main. Follow design/game/review-pro
 2. Read the diff (git diff main...HEAD) and the author's report.
    First the direction table: every objective of every new or changed page,
    by running the live guidance (see "Direction first").
-3. Judge look from the author's screenshots, and every new or changed player
+3. Judge look from the look run's pictures ("Pictures for anything that
+   changes how the game looks"; no pictures, no look verdict), and every new or changed player
    string run_review lists against AGENTS.md "Player-facing text". Propose
    rewordings; the author applies them. Strings don't go to the user.
 4. Only if a doubt remains that only play can settle, run at most the tier-3

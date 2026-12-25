@@ -399,7 +399,8 @@ func present_target(access_error: String) -> void:
 	var presentation_point: Vector3 = game.target.get("discovery_hit",game.target.point)
 	# A prompt should not disclose a connection through unrelated scenery. Keep
 	# the target itself so attempting the action can still explain an obstruction.
-	if game.camera.is_position_behind(presentation_point) or not can_see(presentation_point,receivers,true if game.target.has("discovery_hit") else target_allows_body_hit(),target_sight_depth()):
+	# A machine's place already glows for the part in hand, so it says what hides it.
+	if game.camera.is_position_behind(presentation_point) or (not _machine_place() and not can_see(presentation_point,receivers,true if game.target.has("discovery_hit") else target_allows_body_hit(),target_sight_depth())):
 		game.hud.present_target("")
 		_present_outline()
 		return
@@ -453,7 +454,7 @@ func present_target(access_error: String) -> void:
 				usable = true
 			else:detail = "Set down the carried component first"
 		"prep":
-			caption = "Workbench stand"
+			caption = Names.obstacle(game.model,game.stations[game.target.station]) if _machine_place() else "Workbench stand"
 			usable = true
 		"mount":
 			caption = game.model.slot_definition(game.target.owner,game.target.mount).get("label",game.target.mount)
@@ -503,6 +504,23 @@ func target_allows_body_hit() -> bool:
 	if game.target.get("type","") == "mount":return game.components.service_access(game.target.get("owner",game.default_parent_id()),game.target.mount)
 	return game.target.get("type","") in ["assembly","loose"]
 
+## Aimed at a place on a machine that takes only the part in hand (the foot
+## cradle's prop and toe carriage), not an ordinary workbench stand.
+func _machine_place() -> bool:
+	return game.target.get("type","") == "prep" and game.stations[game.target.get("station","prep")].has_meta("accepts_builds")
+
+## What stands between the player's eye and `point`, and what to do about it.
+func sight_refusal(point: Vector3) -> String:
+	var query := PhysicsRayQueryParameters3D.create(game.camera.global_position,point,game.WORLD_MASK)
+	var excluded: Array[RID] = [game.player.get_rid()]
+	for body in game.bodies.values():
+		if body.held:excluded.append(body.get_rid())
+	if is_instance_valid(game.components.held_body):excluded.append(game.components.held_body.get_rid())
+	query.exclude = excluded
+	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
+	var blocker: String = "" if hit.is_empty() else Names.obstacle(game.model,hit.collider)
+	return "Step to one side for a clear view." if blocker.is_empty() else "Step to one side: the %s is in the way." % Names.inline(blocker)
+
 func access(allowed: Array = [], check_approach: bool = true) -> String:
 	if game.target.is_empty(): return "Aim near a part, bin, or mounting point."
 	if game.target.get("discovery_only",false):return snap_guidance_message()
@@ -513,7 +531,7 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 		var gate_error: String = EquipmentRegistry.gate_error(game,game.target.get("owner",""),game.target.get("mount",""))
 		if not gate_error.is_empty():return gate_error
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH: return "Out of reach"
-	if not can_see(game.target.point,allowed,target_allows_body_hit()): return "Obstructed"
+	if not can_see(game.target.point,allowed,target_allows_body_hit()): return sight_refusal(game.target.point)
 	if game.target.type == "equipment":return EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action,game.target.get("performs",{}))
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]

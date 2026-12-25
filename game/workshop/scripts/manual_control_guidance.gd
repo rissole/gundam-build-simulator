@@ -151,8 +151,12 @@ func update() -> void:
 	var found := false
 	var held: Dictionary = game.desktop_input.held_control()
 	var entries: Array = _lit_entries(held) if lit_left > 0.0 else []
-	if is_instance_valid(machine):entries.append_array(machine.manual_control_entries(objective))
-	entries.append_array(_performing_entries())
+	if is_instance_valid(machine):
+		var asked: Array = machine.manual_control_entries(objective)
+		asked.append_array(_performing_entries())
+		# Refused where it stands, the machine cues what its refusal asks for.
+		if asked.is_empty():asked = game.equipment.refusal_controls(machine.manual_refusal(objective))
+		entries.append_array(asked)
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null and not objective.is_empty():entries.append_array(rope.access_control_entries(objective,objective_owner,machine))
 	# Every destination faces away on a stand's work: its TURN dial is the control

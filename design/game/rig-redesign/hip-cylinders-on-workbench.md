@@ -91,6 +91,9 @@ editing, and the captive-controls save shape. It is a small follow-up of its own
   bar, the three stations, the kit cart (4.0 m), and the barrels that lay on the floor
   (five narrow gaps in `layout_limits`). The floor south of the socket stands
   (x −1.4…4.9, z 17.2…21.2) is left open.
+- **Since 2026-12-25 (V4p)** the parts and the barrels stand in the parts hall, at aisle 3's
+  mouth, 19 to 25 m from the benches: the user saw the shelf below as "a random set of PV
+  parts along a wall". What follows is what it replaced.
 - **Added** to the Foot Bay's east strip, between bench 1/4 and the east wall:
   - the cylinder kit cart, the same four modules facing west, against the wall
     (x 25.23–25.83, z 2.15–6.15);

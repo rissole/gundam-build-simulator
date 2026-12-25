@@ -56,6 +56,8 @@ func front_stays() -> bool:
 	expect(asks(STAYS[0])=="roll:180","front up again without its stays, the leg is asked for rear up: "+asks(STAYS[0]))
 	var error: String=stages.jog(rail,"roll+")
 	expect(error.is_empty(),"and rolls rear up with only the cradle on: "+error)
+	# The knee cylinders before this page were supplied, not built: open the page itself.
+	game.manual_progress.pin(LEG,game.runtime.definition(LEG).manual.find_custom(func(page):return page.title=="Front calf stays"))
 	for sid in STAYS:
 		expect(asks(sid)=="fit","the page asks for the stays: "+asks(sid))
 		if not await take_from_bin("lg-480") or not await walked_off(sid):return false

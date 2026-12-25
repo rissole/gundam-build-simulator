@@ -73,7 +73,8 @@ transfer table moving under it, the gantry fronts, backpack hinge, arm and core 
 **Finished sub-assemblies** are carried by hand as today: one trip each, and carrying it over is the reward. A place for one on the
 top deck comes later, if players ask for it.
 
-**The kit cart** by the benches can't become this: it is 4.0 m of fixed shelving with permanent bins for the hip cylinders. It stays.
+**The hip cylinders' parts** are at aisle 3's mouth (V4p; they had a shelf by the benches). One trip takes all 27 parts for three cylinders. The bare
+barrels are builds, so they go by hand like any sub-assembly.
 
 ## The alternative, and why not
 

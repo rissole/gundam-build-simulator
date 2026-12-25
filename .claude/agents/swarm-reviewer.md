@@ -25,6 +25,7 @@ Use the cue check named in `design/game/review-process.md`; if it can't reach a 
 
 ## 2. Then the rest
 
+- **Look, with pictures of the running game** (user, 2026-12-25: drawers, signs and crane console "still look ugly", the hall "doesn't look much like the approved look"). Anything that changes how something looks is judged from pictures of the running game beside the approved ones named in `design/game/handoff/swarm/V0-look.md`, never from code, numbers or the author's words. No pictures: say "look not reviewed" and don't write "merge". Floating lettering, bare boxes, flat colours, the default font and things standing loose are must-fix.
 - Bolts that can't be seen or reached, parts that cross in any machine state, tests loosened to pass, refusals that send the player to something itself refused, the same control in neighbouring steps, and changes to accepted controls (foot, leg and hip rigs, gantry; later sections' rigs are open to redesign).
 - Detail: pieces bundled, trimmed or arriving ready-made without a stated reason (`design/game/build-detail.md`).
 - Design and model packets: do the same from the plan. Which step has no obvious target, which control repeats, which part can't get in?
@@ -36,3 +37,5 @@ Use the cue check named in `design/game/review-process.md`; if it can't reach a 
 - Up to 3 `swarm-worker` agents for bounded checks such as a part table. Confirm what they report.
 - Stop at about 100k tokens. If the steps don't fit, say which ones you didn't reach: the verdict is then "not finished", never "merge".
 - Report: verdict ("merge", "merge after fixes", "don't merge" or "not finished"), the direction table, then at most 25 lines of findings, each with file and line, whether you ran it or read it, must-fix or minor, and what you did not check.
+
+On resume check the assigned task and last evidence before repeating work. Stay inside the brief. At step boundaries check your context with `python3 models/tools/claude_run_stats.py`. Prepare to report at 80k and stop by 100k. If paused or the reading is unclear, checkpoint the current step and report remaining work and any job IDs to your parent within the existing report limit. Never poll or relaunch a pending job.

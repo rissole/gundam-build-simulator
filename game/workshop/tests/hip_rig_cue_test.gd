@@ -28,6 +28,7 @@ var supports: Node
 var crane: Node
 var pages: Dictionary = {}
 var unglowing: Array = []
+var shelves: Dictionary = {}
 
 func run() -> void:
 	if not await begin("hip_frame"):finish("HIP_RIG_CUE");return
@@ -81,6 +82,8 @@ func run() -> void:
 	var groups: Array=hip.spec.fasten_groups.keys().filter(func(g):return not str(g).contains("side_skirt"))
 	expect(screws.size()==groups.size(),"every captive screw row of the hip chapters was cued and a screw fastened by E: %d of %d"%[screws.size(),groups.size()])
 	expect(unglowing.is_empty(),"every hardware row's bins glow before it is supplied (the pickup trip): "+", ".join(unglowing))
+	print("HIP_RIG_CUE shelves lit ",", ".join(shelves.keys()))
+	expect(["pv-505","pv-520","pv-540","pv-541","pv-542-l","pv-542-r","pv-550","pv-551","pv-552-l","pv-552-r","pv-p40120"].all(func(kind):return shelves.has(kind)),"each waist plate and the cartridge pins light their own shelf: "+str(shelves.keys()))
 	expect(supports.rig_built(),"the hip is finished on the rig")
 	await plugs_ride_the_trip()
 	finish("HIP_RIG_CUE")
@@ -105,6 +108,16 @@ func fit(row: Dictionary) -> void:
 	var cue=game.manual_placement_guidance
 	cue.update()
 	if cue.pickup_sources().is_empty():unglowing.append(row.title)
+	# Every cued part lights its own shelf. A hand part is then fitted, and the next one lights.
+	for each in row.raw.get("slots",[]):
+		var lit: Array=cue.pickup_sources().filter(func(source):return source.has("bin")).map(func(source):return source.bin)
+		for kind in lit:
+			if shelf_glows(game,kind):shelves[kind]=true
+			else:unglowing.append("%s %s"%[row.title,kind])
+		var hand: Array=lit.filter(func(kind):return cue._carry(kind)!="pocket")
+		var fits: Array=row.raw.slots.filter(func(sid):return str(game.model.assemblies[row.owner].slots.get(sid,"")).is_empty() and game.model.slot_definition(row.owner,sid).get("accepts","") in hand)
+		if fits.is_empty():break
+		stages._fill(row.owner,[fits[0]])
 	stages._fill(row.owner,row.raw.get("slots",[]))
 
 ## A person stands where the hip rig finds a robot-side handle's stand (a
