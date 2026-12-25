@@ -71,7 +71,7 @@ var _spent := false
 var _turn_meshes: Dictionary = {}
 var _slot_meshes: Dictionary = {}
 var _reels: Dictionary = {}
-## Definition -> the finished look.
+## Definition, or definition and the pieces on it -> its look on the rack.
 var _looks: Dictionary = {}
 ## What stands in the carried build's place: a finished one, or its ghost.
 var rack_piece: MeshInstance3D
@@ -269,23 +269,22 @@ func controls() -> Array[Dictionary]:
 		var station := _stand_of(build)
 		if station.is_empty() or due(build).is_empty() or work == null:continue
 		var dial: Node3D = work.stands[station].dial
-		result.append(control_entry(dial,"wind:"+station,"Stand %s turn"%stands[station].letter,.078,{"point":dial.global_position,"verb":"Wind"}))
+		result.append(control_entry(dial,"wind:"+station,"Stand %s turn"%stands[station].letter,.078,{"point":dial.global_position,"verb":"Wind","undoes":build}))
 	for build in locked:
-		if not str(game.model.assemblies[build].location).begins_with("station:"):continue
+		# Finished, its knobs rest: aimed at anywhere, it lifts.
+		if not str(game.model.assemblies[build].location).begins_with("station:") or finished(build):continue
 		for lock in locked[build]:
 			if not _filled(build,lock.knob):continue
 			var knob := _slot_mesh(build,lock.knob)
 			if knob == null:continue
 			result.append(control_entry(knob,"lock:%s/%s"%[build,lock.name],"Lock knob",.05,
-				{"input":"drag","point":knob.global_transform*knob.mesh.get_aabb().get_center(),"allowed":[game.assembly_node(build)],"on_build":build}))
+				{"input":"drag","point":knob.global_transform*knob.mesh.get_aabb().get_center(),"allowed":[game.assembly_node(build)],"on_build":build,"undoes":build}))
 	var shown := _on_rack()
 	if shown.is_empty():return result
-	# Aimed at wherever the crosshair meets it, so its neighbours keep their own.
-	var box: AABB = (shown.at*shown.mesh.get_aabb()).grow(AIM_MARGIN)
-	var hit: Variant = box.intersects_ray(game.camera.global_position,-game.camera.global_basis.z)
+	var hit: Variant = _aimed_at(shown)
 	if hit == null:return result
 	var build: String = shown.build
-	var extra := {"point":hit,"allowed":[game.bodies[build]],"allow_body_hit":true}
+	var extra := {"point":hit,"allowed":[game.bodies[build]],"allow_body_hit":true,"undoes":build}
 	if shown.swap:
 		extra.verb = "Swap"
 		result.append(control_entry(rack_piece,"swap:"+build,SPARE[game.model.assemblies[build].definition],.05,extra))
@@ -299,7 +298,7 @@ func action_error(action: String) -> String:
 	match action.get_slice(":",0):
 		"wind":
 			var build := _claimed(rest)
-			if build.is_empty():return "Clip the copper strip onto the start bar first."
+			if build.is_empty():return "Clip the inner winding onto the start bar first."
 			if due(build) == "outer" and not _filled(build,coils[build].outer) and game.model.hands_occupied():return game.model.set_down_first()
 			return ""
 		"lock":
@@ -310,7 +309,7 @@ func action_error(action: String) -> String:
 		"swap":
 			return _short(rest) if rest == offered() else "Pick up the bare %s first."%Names.inline(Names.assembly(game.model,rest))
 		"put":
-			return "" if rest == carried() else "Pick up the finished %s first."%Names.inline(Names.assembly(game.model,rest))
+			return "" if rest == carried() else "Pick up the %s first."%Names.inline(Names.assembly(game.model,rest))
 	return "Unknown winder control."
 
 func request(action: String) -> String:
@@ -437,26 +436,39 @@ func offered() -> String:
 	var built: bool = game.config.builds.any(func(record):return record.id != build and record.definition == assembly.definition and finished(record.id))
 	return build if built else ""
 
-## The finished coil, lead or earth cap in the hands, "" when none.
+## The coil, lead or earth cap in the hands that goes back to its place by a
+## click, "" when none. One a finished copy is offered for takes the Swap.
 func carried() -> String:
 	var build: String = game.held_build()
-	return build if Rack.has(build) and (coils.has(build) or locked.has(build)) and finished(build) else ""
+	return build if Rack.has(build) and (coils.has(build) or locked.has(build)) and offered().is_empty() else ""
 
-## What the rack shows in the carried build's own place, {} when nothing:
+## What the carried build's own place takes or offers, {} when nothing:
 ## {"build", "swap", "mesh", "at"}.
 func _on_rack() -> Dictionary:
 	var build := offered()
 	var swap := not build.is_empty()
 	if not swap:build = carried()
 	if build.is_empty():return {}
-	var mesh := _look(game.model.assemblies[build].definition,build)
+	var mesh := _look(build,swap)
 	# A bare piece's place is measured for the finished one it doesn't yet fill.
 	return {"build":build,"swap":swap,"mesh":mesh,"at":Rack.stand(build,mesh.get_aabb()) if swap else Rack.pose(game,build)}
 
+## Where the crosshair meets what `_on_rack` returned, or null: its neighbours
+## keep their own aim.
+func _aimed_at(shown: Dictionary) -> Variant:
+	return (shown.at*shown.mesh.get_aabb()).grow(AIM_MARGIN).intersects_ray(game.camera.global_position,-game.camera.global_basis.z)
+
+## A finished one's place calls it from afar. One still to build belongs on a
+## bench, so its ghost waits for the aim.
+func _calls(shown: Dictionary) -> bool:
+	if shown.swap or finished(shown.build):return true
+	var hit: Variant = _aimed_at(shown)
+	return hit != null and game.camera.global_position.distance_to(hit) <= game.REACH
+
 func _draw_rack() -> void:
 	var shown := _on_rack()
-	rack_piece.visible = not shown.is_empty()
-	if shown.is_empty():return
+	rack_piece.visible = not shown.is_empty() and _calls(shown)
+	if not rack_piece.visible:return
 	if _ghost == null:
 		_ghost = game.ghost_material.duplicate()
 		_ghost.albedo_color = game.SNAP_READY_COLOR
@@ -466,29 +478,40 @@ func _draw_rack() -> void:
 	rack_piece.material_override = null if shown.swap else _ghost
 	rack_piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shown.swap else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-## Why the bare build can't be filled from stock, "" when it can.
-func _short(build: String) -> String:
+## Kind -> how many of it `build` still needs.
+func _needed(build: String) -> Dictionary:
 	var slots: Dictionary = game.model.definitions.assemblies[game.model.assemblies[build].definition].slots
-	var needed := {}
+	var result := {}
 	for sid in slots:
-		if not _filled(build,sid):needed[slots[sid].accepts] = needed.get(slots[sid].accepts,0)+1
-	var short := needed.duplicate()
-	for location in ["bin","pocket"]:
-		for uid in game.model.uids_at(location):
-			var kind: String = game.model.items[uid].kind
-			if short.has(kind):short[kind] -= 1
+		if not _filled(build,sid):result[slots[sid].accepts] = result.get(slots[sid].accepts,0)+1
+	return result
+
+## The pieces of `kind` the Swap takes from the floor or the parts trolley: only
+## as many as the shelves and pockets are short of `count`.
+func _lying(kind: String, count: int) -> Array:
+	var lying: Array = []
+	for location in ["loose","trolley"]:
+		lying.append_array(game.model.uids_at(location).filter(func(uid):return game.model.items[uid].kind == kind and game.model.items[uid].owner.is_empty()))
+	return lying.slice(0,maxi(0,count-game.model.count_at(kind,"bin")-game.model.count_at(kind,"pocket")))
+
+## Why the bare build can't be filled from what is free, "" when it can.
+func _short(build: String) -> String:
+	var needed := _needed(build)
 	for kind in needed:
 		var part := Names.inline(Names.part(game.model,kind))
-		# Nothing puts a carried part back on a shelf, so the way on is by hand.
-		if short[kind] > 0:return "Build the %s by hand: the %s is off its shelf."%[Names.inline(Names.assembly(game.model,build)),part]
+		var free: int = game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket")+_lying(kind,needed[kind]).size()
+		if free < needed[kind]:return "Undo a %s on another build first."%part
 		if game.model.definitions.parts[kind].carry_class == "pocket" and game.model.pocket_for(kind) < 0 and not game.model.pockets.has(""):return "Empty a pocket for the %s first."%part
 	return ""
 
-## Fills the bare build in the hands from stock (the Swap): a finished one, still
-## in the hands.
+## Fills the bare build in the hands (the Swap): a finished one, still in the
+## hands. Parts come off the shelves and out of the pockets, then off the floor.
 func complete(build: String) -> void:
-	# The fill takes any free piece: only what is on a shelf or in a pocket may go.
-	var elsewhere: Array = game.model.items.values().filter(func(item):return item.owner.is_empty() and not item.location in ["bin","pocket"])
+	var needed := _needed(build)
+	var lying: Array = []
+	for kind in needed:lying.append_array(_lying(kind,needed[kind]))
+	# The fill takes any free piece: nothing else lying about may go.
+	var elsewhere: Array = game.model.items.keys().filter(func(uid):return game.model.items[uid].owner.is_empty() and not game.model.items[uid].location in ["bin","pocket"] and not uid in lying).map(func(uid):return game.model.items[uid])
 	for item in elsewhere:item.owner = "elsewhere"
 	# The model takes parts onto a coil or lead only on a stand, so it stands on
 	# one for the fill; nothing hears of it until it is back in the hands.
@@ -496,6 +519,11 @@ func complete(build: String) -> void:
 	var where: String = assembly.location
 	var selected: int = game.model.selected_pocket
 	game.model.set_block_signals(true)
+	for uid in lying:
+		game.model.set_item_location(uid,"bin")
+		if game.loose.has(uid):
+			game.loose[uid].queue_free()
+			game.loose.erase(uid)
 	assembly.location = "station:fill"
 	Staging.fill(game,build)
 	assembly.location = where
@@ -505,18 +533,22 @@ func complete(build: String) -> void:
 	game.model.changed.emit()
 	game.refresh_assembly_collision(build)
 
-## Every piece of `definition` in its seat, as one mesh in the build's frame.
-func _look(definition: String, build: String) -> Mesh:
-	if _looks.has(definition):return _looks[definition]
+## `build` as one mesh in its own frame: what is on it, or with `whole` every
+## piece in its seat.
+func _look(build: String, whole := true) -> Mesh:
+	var definition: String = game.model.assemblies[build].definition
+	var slots: Dictionary = game.model.definitions.assemblies[definition].slots
+	var fitted: Array = slots.keys().filter(func(sid):return whole or _filled(build,sid))
+	var key := definition if fitted.size() == slots.size() else definition+"/"+",".join(fitted)
+	if _looks.has(key):return _looks[key]
 	var meshes: Array[ImporterMesh] = []
 	var poses: Array[Transform3D] = []
-	var slots: Dictionary = game.model.definitions.assemblies[definition].slots
-	for sid in slots:
+	for sid in fitted:
 		meshes.append(RenderGroup.without_lods(game.source[slots[sid].pose_source].mesh))
 		poses.append(game.runtime.local_slot_pose(build,sid))
 	var merged := RenderGroup.merge_by_material(meshes,poses)
-	_looks[definition] = RenderGroup.finished(merged,RenderGroup.detail(merged))
-	return _looks[definition]
+	_looks[key] = RenderGroup.finished(merged,RenderGroup.detail(merged))
+	return _looks[key]
 
 # ------------------------------------------------------------------ manual
 func manual_commands() -> Array:return MANUAL_COMMANDS
@@ -703,7 +735,8 @@ func _make_reel() -> Dictionary:
 	add_child(strip)
 	return {"root":root,"copper":copper,"strip":strip,"spin":0.0}
 
-## The reel on the other stand and the level strip from it to the coil.
+## The reel on the other stand and the strip from it to the coil. Both stands tilt
+## about one line, so the reel tips with the coil and the strip stays between them.
 func _draw_reel(build: String) -> void:
 	var partner := reel_stand(build)
 	if partner.is_empty():
@@ -715,17 +748,19 @@ func _draw_reel(build: String) -> void:
 	if not _reels.has(build):_reels[build] = _make_reel()
 	var record: Dictionary = _reels[build]
 	var centre: Vector3 = game.stations[partner].global_position
-	record.root.position = centre
-	record.root.rotation.y = record.spin
+	# How far the coil is tipped from front up; everything below is drawn level, then tipped.
+	var tip := Basis(Vector3.RIGHT,float(_work_stands().stands[_stand_of(build)].tilt)-PI)
+	var tipped := Transform3D(tip,centre-tip*centre)
+	record.root.transform = Transform3D(tip*Basis(Vector3.UP,record.spin),centre)
 	var radius := _reel_radius(build)
 	var scale_to := radius/REEL_FULL
 	record.copper.basis = Basis(Vector3.RIGHT,-PI/2)*Basis.from_scale(Vector3(scale_to,scale_to,1.0))
 	var layer := _strip_layer(build)
-	var body: Node3D = game.assembly_node(build)
+	var level: Transform3D = tipped.affine_inverse()*game.assembly_node(build).global_transform
 	var seat: Transform3D = game.runtime.local_slot_pose(build,coils[build][layer])
 	# Inner turns run towards the front, outer turns come back.
 	var climb: float = PITCH*minf(turns_of(build,layer),TURNS-1)*(-1.0 if layer == "inner" else 1.0)
-	var middle: Vector3 = body.global_transform*(seat*Vector3(0,0,climb))
+	var middle: Vector3 = level*(seat*Vector3(0,0,climb))
 	# The tangent the two circles share, on the player's side of the bench.
 	var across := Vector3(centre.x-middle.x,0,centre.z-middle.z)
 	var reach := across.length()
@@ -734,16 +769,16 @@ func _draw_reel(build: String) -> void:
 	if side.z < 0.0:side = -side
 	var cosine: float = clampf((RADIUS[layer]-radius)/reach,-1.0,1.0)
 	var outward: Vector3 = along*cosine+side*sqrt(1.0-cosine*cosine)
-	var local: Vector3 = seat.basis.inverse()*(body.global_basis.inverse()*outward)
+	var local: Vector3 = seat.basis.inverse()*(level.basis.inverse()*outward)
 	local.z = 0.0
-	var from: Vector3 = body.global_transform*(seat*(local.normalized()*RADIUS[layer]+Vector3(0,0,climb)))
+	var from: Vector3 = level*(seat*(local.normalized()*RADIUS[layer]+Vector3(0,0,climb)))
 	var to: Vector3 = centre+outward*radius
 	to.y = clampf(from.y,centre.y-.045,centre.y+.045)
 	var run := to-from
 	var strip: MeshInstance3D = record.strip
 	var x := run.normalized()
 	var z := x.cross(Vector3.UP).normalized()
-	strip.global_transform = Transform3D(Basis(x*run.length(),z.cross(x),z),(from+to)/2)
+	strip.global_transform = tipped*Transform3D(Basis(x*run.length(),z.cross(x),z),(from+to)/2)
 
 ## Rod and knob turn and draw as one: as modelled is shut, across and 3 mm in is open.
 func _draw_locks(build: String) -> void:

@@ -109,9 +109,9 @@ func take_from_rack(build: String) -> void:
 	await caught_up(game.bodies[build])
 
 ## Looks into `build`'s own place on the rack, from the floor in front, at the
-## middle of what would stand there finished.
+## middle of what stands there or would.
 func aim_place(build: String) -> void:
-	var box: AABB = winder._look(game.model.assemblies[build].definition,build).get_aabb()
+	var box: AABB = winder._look(build,winder.offered() == build).get_aabb()
 	await aim("in front of the rack, at the place of "+build,Rack.stand(build,box)*box.get_center(),rack_front(build))
 	expect(game.player.is_on_floor(),build+": the player stands on the floor in front of the rack")
 
@@ -124,11 +124,11 @@ func key_line() -> String:
 func rack_offers() -> Array:
 	return winder.controls().map(func(entry):return str(entry.action)).filter(func(action):return action.begins_with("swap:") or action.begins_with("put:"))
 
-## Carried bare: nothing stands in its place and no offer is made for it.
-func expect_no_offer(build: String, why: String) -> void:
+## Carried with no finished one to swap for: its place offers only to take it back.
+func expect_no_swap(build: String, why: String) -> void:
 	await frames(2)
 	await aim_place(build)
-	expect(winder.offered().is_empty() and not winder.rack_piece.visible and rack_offers().is_empty() and target().get("controller") != winder,why+": "+str(rack_offers())+" "+shown())
+	expect(winder.offered().is_empty() and rack_offers() == ["put:"+build],why+": "+str(rack_offers())+" "+shown())
 
 ## Parts of `build` still to fit, by kind.
 func needs(build: String) -> Dictionary:
@@ -138,9 +138,10 @@ func needs(build: String) -> Dictionary:
 		if not filled(build,sid):result[slots[sid].accepts] = result.get(slots[sid].accepts,0)+1
 	return result
 
+## Free pieces of `kinds`: on the shelves, in pockets, on the floor and on the trolley.
 func in_stock(kinds: Array) -> Dictionary:
 	var result := {}
-	for kind in kinds:result[kind] = game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket")
+	for kind in kinds:result[kind] = ["bin","pocket","loose","trolley"].reduce(func(total,location):return total+game.model.count_at(kind,location),0)
 	return result
 
 ## The meshes a build draws in its own slots.
@@ -148,7 +149,7 @@ func drawn(build: String) -> Array:
 	return game.bodies[build].get_children().filter(func(child):return child is MeshInstance3D and child.has_meta("slot_id") and child.visible)
 
 ## The carried bare `build`: a finished one stands in its place, and E on it
-## fills the carried one from stock.
+## fills the carried one from the shelves, and from the floor what they are short of.
 func swap(build: String, label: String) -> void:
 	await frames(3)
 	var needed := needs(build)
@@ -164,7 +165,7 @@ func swap(build: String, label: String) -> void:
 	expect(at(build) == "held" and winder.finished(build) and game.hands.occupant() == build,build+" is in the hands, finished: "+at(build)+" "+toast())
 	var after := in_stock(needed.keys())
 	var wrong: Array = needed.keys().filter(func(kind):return before[kind]-after[kind] != needed[kind])
-	expect(wrong.is_empty() and needs(build).is_empty(),build+": exactly its parts left stock "+str(wrong))
+	expect(wrong.is_empty() and needs(build).is_empty(),build+": exactly its parts were taken "+str(wrong))
 	expect(game.loose.keys().all(func(uid):return game.model.items[uid].location == "loose"),build+": no piece is left lying as well as fitted")
 	expect(winder.offered().is_empty() and rack_offers().all(func(action):return action == "put:"+build),build+": the Swap is gone "+str(rack_offers()))
 
@@ -198,12 +199,6 @@ func tidy(uid: String) -> void:
 	game.model.changed.emit()
 	await frames(2)
 
-## What Z left lying goes back on its shelf (setup: nothing in play does that,
-## and a part off its shelf refuses the swap).
-func restock() -> void:
-	for uid in game.loose.keys():await tidy(uid)
-	if not game.model.held_item().is_empty():game.components.drop(true)
-
 ## Takes `kind` off its shelf and drops it with Q. Returns the item.
 func leave_on_floor(kind: String) -> String:
 	if not await fetch(kind):return ""
@@ -212,6 +207,7 @@ func leave_on_floor(kind: String) -> String:
 	await frames(30)
 	expect(game.model.items[uid].location == "loose" and game.loose.has(uid),"Q leaves the "+kind+" lying on the floor")
 	return uid
+
 func take_home(build: String) -> void:
 	expect(await aim_build(build),build+": aimed at where it stands: "+str(target().get("type",""))+" "+str(target().get("build","")))
 	driver.tap(KEY_E)
@@ -395,3 +391,39 @@ func supply(build: String, station: String, pages: int) -> void:
 	Staging.fill(game,build,permitted)
 	game.refresh_assembly_collision(build)
 	await frames(4)
+
+## A coil's strip clipped on by hand on stand A, front end up, from two supplied
+## pages: where winding its inner layer starts.
+func clip_strip(build: String) -> void:
+	await supply(build,"prep",2)
+	await turn_to("prep","tilt",PI)
+	await fit(build,page_slots(build,2)[0])
+	await frames(3)
+	expect(winder.reel_stand(build) == "prep2" and turns_drawn(build,"inner") == 0,"setup: the strip is clipped on, the reel on stand B, no turn yet")
+
+func knobs(build: String) -> Array:return winder.locked[build]
+
+## Whether the rod and knob of `lock` are drawn exactly as modelled (shut).
+func as_modelled(build: String, lock: Dictionary) -> bool:
+	return [lock.rod,lock.knob].all(func(sid):return winder._slot_mesh(build,sid).transform.is_equal_approx(game.runtime.local_slot_pose(build,sid)))
+
+## Poses the stand until the knob's drag is under the crosshair.
+func aim_knob(build: String, lock: Dictionary) -> void:
+	var station: String = at(build).trim_prefix("station:")
+	var action: String = "lock:%s/%s"%[build,lock.name]
+	var error := await find_view(station,func():
+		var knob: MeshInstance3D = winder._slot_mesh(build,lock.knob)
+		return knob.global_transform*knob.mesh.get_aabb().get_center(),
+		func():return target().get("action","") == action and game.automation.access_error().is_empty(),
+		"at the front of the bench, at "+action)
+	expect(error.is_empty(),action+": the knob is in sight and in reach from the bench's front ("+error+")")
+	await frames(2)
+
+func open_pose(build: String, lock: Dictionary) -> void:
+	var rod: MeshInstance3D = winder._slot_mesh(build,lock.rod)
+	var knob: MeshInstance3D = winder._slot_mesh(build,lock.knob)
+	var seat: Transform3D = game.runtime.local_slot_pose(build,lock.knob)
+	var drawn: float = knob.transform.origin.distance_to(seat.origin)
+	var turned: float = (knob.transform.basis*seat.basis.inverse()).get_rotation_quaternion().get_angle()
+	expect(absf(turned-PI/2) < .01 and drawn > .001 and drawn < .006,"%s %s open: a quarter turn back and drawn in (%.0f deg, %.1f mm)"%[build,lock.name,rad_to_deg(turned),drawn*1000])
+	expect(not rod.transform.is_equal_approx(game.runtime.local_slot_pose(build,lock.rod)),"and its rod with it")

@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 9 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Knee cylinders — 2026-12-25](#knee-cylinders--2026-12-25): 5 open (both built from 49 pieces on a workbench, then pinned into the leg; new text)
 - [Hardware bank and aisle 3 — 2026-12-25](#hardware-bank-and-aisle-3--2026-12-25): 2 open (shared fasteners in one bank of three drawer sizes; no new text)
@@ -108,8 +109,11 @@ The four coils, four leads and earth cap build on the workbenches, from
 the core shelves in aisle 2 and the waiting rack. The winder winds each coil on
 a stand, with its reel on the bench's other stand. Every bare tube and jacket
 lifts bare. Once one coil or lead is built, lifting a bare one shows a finished
-one in its empty place, to swap for (E). A finished coil, lead or cap in your
-hands has a green ghost in its place; click to set it down.
+one in its empty place, to swap for (E); parts lying on the floor or the parts
+trolley go into it when the shelves are short. A finished coil, lead or cap in
+your hands has a green ghost in its place; click to set it down. A bare or
+part-built one goes back the same way when you aim at its place, unless the swap
+is offered there.
 
 All items: **Load** "Power core coils" (`./play.command -- --stage=core_coils`).
 
@@ -132,7 +136,7 @@ New player text (object to any in play):
 - Manual step goals:
   - "Core tube" (new): "Slide the rear cheek onto the core tube, then spring a cheek ring into the tube's groove."
   - "Start bar" (new): "Tilt the front end up, then fit the start bar, core sleeve, front cheek and second cheek ring."
-  - "Inner layer": "Clip the inner winding onto the start bar." → "Clip the copper strip onto the start bar, then hold TURN until twelve turns are on."
+  - "Inner layer": "Clip the inner winding onto the start bar." → "Clip the inner winding onto the start bar, then hold TURN until twelve turns are on."
   - "Layer sleeve" (new): "Spring the layer sleeve open and close it round the inner winding."
   - "Outer layer": "Fit the outer winding over the layer sleeve." → "Hold TURN until twelve turns of the outer layer are on."
   - "Terminals" (new): "Push the short and long terminals into the trough, then screw both terminals down."
@@ -149,17 +153,13 @@ New player text (object to any in play):
   - "Move the <build> off that bench first."
   - "Finish winding the coil on stand A first."
   - "Hold TURN to wind the inner layer first." / "Hold TURN to wind the outer layer first." / "Hold TURN to wind the outer layer."
-  - "Clip the copper strip onto the start bar first."
+  - "Clip the inner winding onto the start bar first."
   - "Undo the outer layer on another coil first."
   - "Fit the lock knob first."
   - "Empty a pocket first." → "Empty a pocket for the <part> first." (swap)
-  - "Put the loose core parts back on their shelves first." → "Build the coil by hand: the <part> is off its shelf." (or "coil lead"; swap)
-  - "Pick up the bare <build> first." / "Pick up the finished <build> first." (guards; no way to see them in play is known)
+  - "Put the loose core parts back on their shelves first." → "Undo a <part> on another build first." (swap; no way to see it in play is known)
+  - "Pick up the bare <build> first." / "Pick up the <build> first." (guards; no way to see them in play is known)
 - Rack prompts (new): "Finished coil" / "Finished lead" with "E" "Swap"; a build's name with "Click" "Place".
-
-Question: nothing puts a carried part back on its shelf, and Z leaves a core
-part lying on the bench. A swap that needs that part is then refused until a
-reload. Should the swap take a part that is lying about instead?
 
 ## Power core on its shelves — 2026-12-25
 

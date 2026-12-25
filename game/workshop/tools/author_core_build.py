@@ -72,7 +72,7 @@ PINS_UP = [-.71, -.71, 0]
 PAGES = {
     ("core_coil", "Core tube"): ("Slide the rear cheek onto the core tube, then spring a cheek ring into the tube's groove.", REAR, [0, 1, 0]),
     ("core_coil", "Start bar"): ("Tilt the front end up, then fit the start bar, core sleeve, front cheek and second cheek ring.", FRONT, [0, 1, 0]),
-    ("core_coil", "Inner layer"): ("Clip the copper strip onto the start bar, then hold TURN until twelve turns are on.", FRONT, [0, 1, 0]),
+    ("core_coil", "Inner layer"): ("Clip the inner winding onto the start bar, then hold TURN until twelve turns are on.", FRONT, [0, 1, 0]),
     ("core_coil", "Layer sleeve"): ("Spring the layer sleeve open and close it round the inner winding.", FRONT, [0, 1, 0]),
     ("core_coil", "Outer layer"): ("Hold TURN until twelve turns of the outer layer are on.", FRONT, [0, 1, 0]),
     ("core_coil", "Terminals"): ("Push the short and long terminals into the trough, then screw both terminals down.", REAR, [0, 1, 0]),

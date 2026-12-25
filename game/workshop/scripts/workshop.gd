@@ -686,7 +686,10 @@ func deposit() -> void:
 	model.clear_pocket()
 
 func undo_build() -> void:
-	var owner: String = str(target.owner) if target.has("owner") and model.assemblies.has(str(target.owner)) else str(target.build) if target.has("build") and model.assemblies.has(str(target.build)) else hud.manual_id
+	# A control on a build names it in "undoes" (coil_winder.gd).
+	var owner: String = hud.manual_id
+	for key in ["undoes","build","owner"]:
+		if model.assemblies.has(str(target.get(key,""))):owner = str(target[key])
 	var assisted: Dictionary = equipment.undo(owner)
 	# The undone part moving is the confirmation; a step nothing can undo is
 	# silent (user, 2026-12-23, S14: no status line on Z).
