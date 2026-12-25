@@ -11,16 +11,28 @@ Branches `swarm/CH5` (this one) and `swarm/A3` (paused at `d6675628`, clean). De
 
 **Checks, on this commit's data:** `whole.py fit`: 21 sub-assemblies checked, 0 wrong; weights 0 wrong; supports, plugs, screw tips, clips and pins 0 wrong; 0 overlaps nobody planned; "All checks pass." `coreframe.py tests`, the leg engine and `model_runs.py` exit 0. The chest without A3: 4,058 pieces, 978 part numbers, 509 pages, 644 minutes.
 
-**On GitHub:** run 51782410329 tests `55a0932d`; queued when this was written, nobody has read its result. The commit after it only adds this line and isn't pushed.
+**After the review** ("merge after fixes"; the recheck is still to come):
 
-**Open in CH5:** no reviewer has seen any of it, `d27f8139` included. The pictures still say "M12 × 40 screw" where the lists say "socket screw"; step 6 redraws them.
+- **Finished units over 60 kg.** `units` in `whole.py` weighs whatever is moved without the crane. Side cover, 106 kg: crane. Intake, 154 kg: the crane sets it on an empty rolling stand of the front (new chest step "Stand the intakes on the front's stands"), then it is pushed off the forks. `sling` in `whole.py` tries the cover's straps against the chest; with A3 on top it tries them past the new shoulder by itself.
+- **Parts trolley:** README.md and the leg engine's README say loading without lifting and sliding across are still to be built, and that reach at the raised lift is unchecked.
+- **base.csv:** the eight numbers name one way each; `kit.check` refuses a tool and a carry that disagree.
+- **Weights:** 400,000 points between 50 and 70 kg; glass, plastic, nylon and copper no longer count as steel.
+
+**Left open:**
+
+- The hatch's opener is too weak: 368 kg, not 90 ([hatch.md](../../../torso/chest/parts/hatch.md), "Not proven"). Motor, pinion and clutch need a redesign; none here.
+- A side screen panel and the seat weigh 59 kg each, right under the limit, and are carried by hand.
+- **Workshop's `homes.csv` is still the old one.** `list-sizes.json` is measured again and agrees with the lists, but `plan.py` then stops: "('chest armour', 'r', 'no room')", one rack slot too few on that job's shelves (`FACES`). Until the Workshop lead makes room, C-12030, C-12040, C-12050 and CH-323 and CH-343, right and left, have no home, and CH-908 has an old one.
+- The front's rolling stands, the floor hoist and the cover's sling hooks have no model and no place in the hall.
+- `sockets.trial` says "lift the handle: the whole socket comes with it"; that is over 2 t. It is A3's page, so not changed here.
+- The pictures still say "M12 × 40 screw" where the lists say "socket screw"; step 6 redraws them.
 
 ## A3's shoulder on top, in this order
 
 In the A3 worktree. `hubmotor.py`, `turn.py` and `sockets.py` are A3's alone; CH5 doesn't touch them.
 
 1. `git merge --no-commit --no-ff swarm/CH5`. Three files conflict:
-   - `parts/whole.py`: one spot, in `main`. Keep both: CH5's `w = weigh(S)...` line, then A3's `joints.holes` line that runs `more` for `("turn", "sockets")`.
+   - `parts/whole.py`: one spot, in `main`. Keep both: CH5's `w = weigh(S)+units(S)...` line, then A3's `joints.holes` line that runs `more` for `("turn", "sockets")`.
    - `parts/whole.csv` and `direction.md`: take A3's. The hand-written text of `direction.md` merges without conflict once the parts between `<!-- ... written by -->` marks are left out; those get regenerated. Don't lose CH5's sentence on the 11 kg corner cover.
 2. `CAP12 = "C"` in `turn.py` and `hubmotor.py`. `sockets.py` has none of its own: it takes `turn.cap`.
 3. `kit.py`: delete `TO_RENAME` and its use in `check`.
