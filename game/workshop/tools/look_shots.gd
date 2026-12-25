@@ -15,7 +15,7 @@ const MAX_FRAMES = 60
 var game: Node
 var out := ""
 var check := false
-var rows: Array = []
+var taken := 0
 var eye_height := 0.0
 var field_of_view := 0.0
 
@@ -65,15 +65,8 @@ func run() -> void:
 	await settle_stock()
 	print("LOOK_READY ",stage," ",int((Time.get_ticks_msec()-started)/1000.0)," s")
 	root.disable_3d = false
-	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(),true)
 	for place in places:await take(place,stage)
-	var file := FileAccess.open(out.path_join("shots-"+stage+"-"+str(wanted[0])+".json"),FileAccess.WRITE) if not out.is_empty() else null
-	if file != null:
-		file.store_string(JSON.stringify({"stage":stage,"renderer":RenderingServer.get_current_rendering_method(),
-			"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":RenderingServer.get_video_adapter_name(),
-			"engine":Engine.get_version_info().string,"shots":rows},"\t"))
-		file.close()
-	print("LOOK_OK ",rows.size())
+	print("LOOK_OK ",taken)
 	quit(0)
 
 var _stage_done := false
@@ -105,14 +98,14 @@ func take(place: Dictionary, stage: String) -> void:
 	aim(place)
 	await physics_frame;await physics_frame
 	aim(place)
-	var row := {"id":place.id,"title":place.title,"stage":stage,"standing":standing(place),"meets":meets()}
+	var row := {"stage":stage,"standing":standing(place),"meets":meets()}
 	game.hud.visible = place.has("hud")
 	match str(place.get("hud","")):
 		"manual":game.hud.browser.open_browser()
 		"paused":game.set_paused(true)
 		"stages":game.hud.stage_picker.open_picker(false)
 	if check:
-		rows.append(row)
+		taken += 1
 		print("CHECK\t",place.id,"\t",row.standing,"\t",row.meets)
 		close_panels(place)
 		return
@@ -144,7 +137,13 @@ func take(place: Dictionary, stage: String) -> void:
 	row.frames = frames
 	row.eye = [snappedf(game.camera.global_position.x,.01),snappedf(game.camera.global_position.y,.01),snappedf(game.camera.global_position.z,.01)]
 	row.seconds = snappedf((Time.get_ticks_msec()-began)/1000.0,.1)
-	rows.append(row)
+	row.place = place
+	row.drawn_by = "%s, %s (%s) on %s" % [Engine.get_version_info().string,RenderingServer.get_current_rendering_method(),
+		RenderingServer.get_current_rendering_driver_name(),RenderingServer.get_video_adapter_name()]
+	var file := FileAccess.open(out.path_join(place.id+".json"),FileAccess.WRITE)
+	if file == null:fail("Cannot write in "+out);return
+	file.store_string(JSON.stringify(row,"\t"));file.close()
+	taken += 1
 	print("SHOT\t",place.id,"\t",row.seconds," s\t",frames," frames\t",row.view.draws," draws\t",row.view.triangles," tris\t",row.standing)
 	close_panels(place)
 
