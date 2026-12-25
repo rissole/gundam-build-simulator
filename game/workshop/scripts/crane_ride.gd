@@ -666,7 +666,7 @@ func _in_the_way(hit: Dictionary, place: String) -> String:
 	return "Clear the space at the %s."%place if named.is_empty() else "Move the %s away from the %s."%[Names.inline(named),place]
 
 func halt() -> void:
-	velocity = Vector3.ZERO
+	velocity = Vector3.ZERO;_refused = {};_over_judged = {}
 	if not held_motion.is_empty():crane.moving = false
 	var guide = crane._guide()
 	if guide != null and guide.has_method("ride_drives") and guide.ride_drives():guide.ride_drive(false)
@@ -706,7 +706,7 @@ func drive(input: Vector3, delta: float) -> void:
 	velocity.x = move_toward(velocity.x,target.x,rate_h*dt);velocity.z = move_toward(velocity.z,target.z,rate_h*dt)
 	velocity.y = move_toward(velocity.y,target.y,rate_v*dt)
 	if input.y < 0 and _try_capture():return
-	if velocity.is_zero_approx():return
+	if velocity.is_zero_approx():_refused = {};return
 	var step: Vector3 = velocity*dt
 	var from: Transform3D = crane._beam_pose()
 	var floor_y := DECK_REST-_deck_offset().y
@@ -717,17 +717,35 @@ func drive(input: Vector3, delta: float) -> void:
 	if not landed.is_empty():
 		step.y = minf(0,FLOOR_GAP-_load_low());velocity.y = 0
 		if step.y > -.0001:step.y = 0
-	var error := _move(step)
+	# Judged by the way the keys push: the velocity's first tick points at 45 degrees.
+	var way := Vector3(input.x,0,input.z) if input.x != 0 or input.z != 0 else Vector3(step.x,0,step.z)
+	var error := _move(step,way.normalized())
 	if not error.is_empty():
-		blocked_reason = error;velocity = Vector3.ZERO
+		blocked_reason = error;velocity = Vector3(0,velocity.y,0)
+		# Held Space still rises at what stops the way across.
+		if step.y <= 0 or way.is_zero_approx() or not _move(Vector3.UP*step.y,Vector3.ZERO).is_empty():velocity.y = 0
 	elif not landed.is_empty():blocked_reason = landed
+	_hold_reason(input)
+
+## A stopped hook creeps on up to what stops it, in steps that are clear, and a
+## swaying view turns the push a little: the reason stays up while the same push
+## has not carried the hook on.
+const SAME_PUSH := .9
+const CARRIED_ON := .1
+var _refused := {}
+func _hold_reason(input: Vector3) -> void:
+	var push := input.normalized();var at: Vector3 = crane._beam_pose().origin
+	if not blocked_reason.is_empty():_refused = {"reason":blocked_reason,"push":push,"at":at}
+	elif not _refused.is_empty() and push.dot(_refused.push) >= SAME_PUSH and (at-_refused.at).dot(push) < CARRIED_ON:blocked_reason = _refused.reason
+	else:_refused = {}
 
 ## The highest the hook goes.
 func _ceiling() -> float:return float(crane.config.spec.get("overhead_y",23))-1.2
 
-func _move(step: Vector3) -> String:
+## `way`: where the push goes across, for the reason; the step's own by default.
+func _move(step: Vector3, way: Vector3 = Vector3(step.x,0,step.z).normalized()) -> String:
 	var error := _blocked(step)
-	if not error.is_empty():return _over(error,step)
+	if not error.is_empty():return _over(error,way)
 	if crane._crane_owned():load_frame = load_frame.translated(step)
 	else:hook = crane._beam_pose().origin+step
 	crane._refresh()
@@ -776,27 +794,33 @@ static func _lowest(solids: Array[Dictionary], frame: Transform3D) -> float:
 const OVER_SLICE := .25
 ## They stand to the roof or close the hall in: no height takes the crane over them.
 const NEVER_OVER := ["crane column","crane","wall","ceiling","roof","door","floor"]
-## {"place", obstacle id: the sweeps left as [from, step] offsets, or whether it clears}
+## A verdict holds this far round the push it was judged at, and this far from its
+## place across, down, or (when there was no way over) up.
+const SAME_WAY := .94
+const SAME_PLACE := .5
+## Obstacle name: {"task", "way", "at", "sweeps": those left as [from, step] offsets, "over"}
 var _over_judged := {}
-func _over(error: String, step: Vector3) -> String:
+func _over(error: String, way: Vector3) -> String:
 	var hit: Dictionary = crane.motion_obstruction
-	var across := Vector3(step.x,0,step.z)
 	var named := str(hit.get("scenery",""))
-	if hit.get("error","") != error or named.is_empty() or named in NEVER_OVER or across.is_zero_approx():return error
-	var way := across.normalized()
-	var place := [crane.task,crane._beam_pose().origin.snappedf(.5),way.snappedf(.5)]
-	if _over_judged.get("place") != place:_over_judged = {"place":place}
-	var id: int = hit.collider.get_instance_id()
-	if not _over_judged.has(id):_over_judged[id] = _over_sweeps(hit.collider,way)
-	if _over_judged[id] is Array:
-		var next: Array = _over_judged[id].pop_front()
+	if hit.get("error","") != error or named.is_empty() or named in NEVER_OVER or way.is_zero_approx():return error
+	var at: Vector3 = crane._beam_pose().origin
+	var known: Dictionary = _over_judged.get(named,{})
+	if known.is_empty() or known.task != crane.task or way.dot(known.way) < SAME_WAY or _flat(at,known.at) > SAME_PLACE or known.at.y-at.y > SAME_PLACE or not known.over and at.y-known.at.y > SAME_PLACE:
+		var sweeps = _over_sweeps(hit.collider,way)
+		# The last verdict stays up until the new one is known.
+		known = {"task":crane.task,"way":way,"at":at,"sweeps":sweeps if sweeps is Array else [],"over":known.get("over",false) and sweeps is Array}
+		_over_judged[named] = known
+	if not known.sweeps.is_empty():
+		var next: Array = known.sweeps.pop_front()
 		var kept := [load_frame,hook]
 		load_frame = load_frame.translated(next[0]);hook += next[0]
 		var clear := _blocked(next[1]).is_empty()
 		load_frame = kept[0];hook = kept[1]
 		crane.motion_obstruction = hit
-		if not clear or _over_judged[id].is_empty():_over_judged[id] = clear
-	return "Raise the crane over the %s." % named if _over_judged[id] is bool and _over_judged[id] else error
+		if not clear:known.sweeps.clear()
+		if known.sweeps.is_empty():known.over = clear
+	return "Raise the crane over the %s." % named if known.over else error
 
 ## What has to be clear to pass over `obstacle`: the metre on from the height that
 ## clears it, which most often fails, then the rise to there. False when it is too tall.
