@@ -21,13 +21,13 @@
 | File | What | Numbers | About |
 | --- | --- | --- | --- |
 | `motor` | Shoulder motor, three of the same | AR-101..149 | 112 each, built |
-| `bone` | Arm bone, ball, three lugs, junction box, bracket and cap | AR-151..199 | 170 |
+| `bone` | Arm bone, ball, three lugs, junction box, bracket and cap | AR-151..199 | 177, built |
 | `ring` | Roll ring and its drive | AR-201..249 | 110 |
 | `elbow` | Lower bone, two geared axles, link plates | AR-251..299 | 120 |
 | `ram` | Elbow ram, two of the same | AR-301..329 | 45 each |
 | `frame` | Forearm frame, pipes, docks for tray and cooler | AR-331..379 | 90 |
 | `tray` | Valve tray | AR-381..429 | 90 |
-| `cooler` | Oil cooler with its fan | AR-431..459 | 70 |
+| `cooler` | Oil cooler with its fan and the arm's oil pump | AR-431..459 | 90 |
 | `wrist` | Twist cage, ball in a split collar, boot | AR-461..509 | 90 |
 | `wram` | Wrist ram, two of the same | AR-511..539 | 40 each |
 | `finger` | Finger, four of the same but for one length | AR-541..589 | 107 each, built |
@@ -42,13 +42,13 @@ The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `h
 
 **Chest to motors.** Upper pins t 0.64, 0.46 from the arm's line at 100, 180 and 260°, drawn at 15° out; the chest's forks, pins and bushes are [settled](../../torso/chest/parts/sockets.md#what-others-need): an eye Ø90 × 16 round a ball Ø78, 62 wide, bore Ø40; neck at most Ø28 to 0.14 from the pin. Lower pins t 1.50, 0.34 out at 145, 225 and 305°, Ø40, along the bone's skin. Pin to pin **0.82 to 1.11**, over the ball's range: from 15° up to 15° further out, 10° forward or back, twisted 5°, never closer to the chest. Body Ø100 to 0.30 from the upper pin, Ø150 at most below. A lead with a plug from each motor to the chest's motor plug (CH-839).
 
-**Chest to bone.** Ball radius 0.338. Neck round, radius 0.11, t 0.30..0.45; then within 0.19 of the arm's line to t 1.04. The arm has to go up through the ring and past the C-bridge: nothing of it stands further out than 0.33 above t 0.72, but the parts fitted afterwards. The arm's cable ends in a plug for CH-849, at (2.25, 0.44, 14.46) from in front.
+**Chest to bone.** Ball radius 0.338. Neck round, radius 0.11, t 0.30..0.45; then the bone's box, corners 0.216 from the arm's line. The arm has to go up through the ring and past the C-bridge: nothing of it stands further out than 0.33 above t 0.72, but the parts fitted afterwards. The arm's cable ends in a plug for CH-849, at (2.25, 0.44, 14.46) from in front.
 
 **Bone.** Box 0.30 × 0.30 from t 0.45 to its foot at **t 1.58** (thicker, it meets the motors): a flange 0.50 × 0.50 × 0.03 with eight M16 on radius 0.21. Bracket on its outer face: a ring about (t 1.07, f 0), radius 0.26 at e 0.15..0.20 and 0.30 beyond; the cap closes it to e 0.56. The junction box is behind the cap.
 
 **Bone to pauldron.** Four M24 threads in the bracket's two ears, facing out in the plane e 0.30, at t 0.80 and 1.16, f ±0.36. The pauldron comes down from above, 0.30 clear of the plane, moves in and is bolted from outside, between its legs.
 
-**Bone to ring.** The ring is t 1.58..1.74, radius at most 0.58; upper half on the bone's flange. Its drive stands along t behind the cap, at e 0.33, f 0; pinion at t 1.60..1.66 in the ring's inner or outer teeth. Turns **60° in, 20° out**, with hard stops. Its lower half carries the lower bone on eight M16, radius 0.30, t 1.74. A round hole Ø0.16 on the middle line, right through, takes two oil hoses and one cable, which only twist.
+**Bone to ring.** The ring is t 1.58..1.74, radius at most 0.58; upper half on the bone's flange. Its drive stands along t behind the cap, at e 0.33, f 0; pinion at t 1.60..1.66 in the ring's inner or outer teeth. Turns **60° in, 20° out**, with hard stops. Its lower half carries the lower bone on eight M16, radius 0.30, t 1.74. A round hole Ø0.16 on the middle line, right through, takes the arm's cable, which only twists. **No oil passes the ring:** the arm makes its own, with a pump beside the cooler in the forearm; on the mast the rig feeds the same lines through the lower bone's two couplings.
 
 **Lower bone and elbow.** Block e ±0.36, f −0.40..+0.30, t 1.74..2.06; blade e ±0.11, f −0.36..+0.30, to t 2.74. Axles along e at (t 2.75, f +0.20) and (t 3.25, f +0.20); drums radius 0.25, ends at e ±0.66 with dark caps. A gear on each axle, the same size, meshing half way: the first is fixed to the lower bone, the second to the forearm, so the link turns half the bend. 0..140°, 125° when rolled out.
 

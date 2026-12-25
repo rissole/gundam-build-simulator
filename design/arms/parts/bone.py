@@ -58,7 +58,7 @@ def lug(g):
         while max(map(abs, at(r, v))) < .160: r += .0005
         return at(r, v)
     for s in (1, -1):
-        i, o = s*.0311, s*.051; a += [prism([foot_(i), foot_(o), at(PR, o), at(PR, i)], "z", -PT-.042, -PT+.042), rod((*at(PR, i), -PT), (-s*sg, s*cg, 0), .0199, .042, m=28)]
+        i, o = s*.040, s*.052; a += [prism([foot_(i), foot_(o), at(PR, o), at(PR, i)], "z", -PT-.034, -PT+.034), rod((*at(PR, i), -PT), (-s*sg, s*cg, 0), .012, .034, m=28), rod((*at(PR, s*.0311), -PT), (-s*sg, s*cg, 0), .010, .0265, m=24)]      # 62 wide only at the pin, so the eye can turn
     return a
 saddle = lambda sx, sy, ex, ey: [bx(*sorted((sx*.150, sx*.172)), *sorted((sy*ey, sy*.172)), PT-.046, PT+.046), bx(*sorted((sx*ex, sx*.172)), *sorted((sy*.150, sy*.172)), PT-.046, PT+.046)]
 eyes = [rod((*[PR*c-s*.12*d for c, d in zip(pol(1, g), (-math.sin(math.radians(g)), math.cos(math.radians(g))))], -PT), (-s*math.sin(math.radians(g)), s*math.cos(math.radians(g)), 0), .24, .024) for g in LA for s in (1,)]
@@ -119,7 +119,7 @@ add("N-20", "Gland nut", "jbox", [rod((.205, -.045, -1.0465), Z, .0055, .015, .0
 # 13 arm cable
 gro = lambda p, d: [rod(p, d, .024, .0145, .011, m=16), rod(p, neg(d), .003, .019, .011, m=16)]
 add("AR-178", "Grommet", "cable", [rod((-.05, .134, -.60), Y, .016, .0145, .011, m=16), rod((-.05, .150, -.60), Y, .003, .019, .011, m=16)], "rubber edge: the plate can't cut the cable", "its lip snaps over the edge", "pushed into its hole", way=[(0, .06, 0)], mat="rubber", made="rubber", carry="pocket", apart=(0, .16, 0))
-CB = [(.180, .05, -.940), (.180, .05, -.925), (.06, .045, -.925), (.0, .03, -.70), (-.05, .04, -.60), (-.05, .186, -.60), (-.05, .186, -1.02), (-.105, .186, -1.02), (-.105, .186, -.80)]
+CB = [(.180, .05, -.940), (.180, .05, -.925), (.06, .045, -.925), (.0, .03, -.70), (-.05, .04, -.60), (-.05, .186, -.60), (-.05, .186, -1.16), (-.105, .186, -1.16), (-.105, .186, -.80)]
 cable = add("AR-179", "Arm cable", "cable", kit.pipe(CB, .0108), "the arm's one cable: power and signals from the chest", "clamps in the junction box, clips on the bone", "stiff enough to stay in both grommets", way=[(0, .008, 0)], mat="rubber", made="copper in rubber", apart=(-.06, .30, 0))
 add("AR-180", "Arm plug", "cable", [rod((-.105, .186, -.80), Z, .060, .019, m=20), rod((-.105, .186, -.74), Z, .010, .027, .019, m=20), rod((-.105, .186, -.74), Z, .030, .0185, m=20)], "goes into the chest's arm plug", "its screw collar on the cable", "clicks on the cable", way=[(0, .10, 0)], cut=[rod((-.105, .186, -.801), Z, .02, .0109)], mat="yellow", made="sealed plug", carry="pocket", ready="sealed contacts", apart=(-.06, .34, .10))
 def clip(x, t, r): return [bx(x-.026, x+.026, .150, .162, t-.010, t+.010)]+[bx(*sorted((x+s*(r+.0002), x+s*(r+.005))), .150, .192, t-.010, t+.010) for s in (1, -1)]
@@ -171,7 +171,18 @@ def more():
                     if (m.key, b.key) not in hit and kit.meet(m, b, v, 250): hit[m.key, b.key] = d
         print(("FAIL " if hit else "ok   ")+name+": "+", ".join(f"{a} into {b} with {d:.2f} to go" for (a, b), d in sorted(hit.items(), key=lambda h: -h[1])[:12])); bad.extend(hit)
     travel("ball, neck, box, foot flange and lifting lugs come up 1.13 m through the shoulder", [p for p in P if p.page not in LATER])
-    far = max(math.hypot(q.put(v)[0], q.put(v)[1]) for p in P if p.page not in LATER for q in p.placed for a in p.add for f in a.faces for v in (f[1] if f[0] == "soft" else f) if -1.04 < q.put(v)[2] < -.45); print(f"furthest from the arm's line between t 0.45 and 1.04: {far:.3f}")
+    import motor; print("each motor turns on its own axis until both its eyes sit free (motor.py seats it square on the chest's pin):"); tight = {}; at_chest = [q for p in so.P for q in p.placed if q.key not in so.of("pins")]
+    mine = [q for p in P if p.page in ("lugs", "pins", "foot", "ribs", "sides", "front") and p.pn not in PINS for q in p.placed if q.lo[2] < -1.4]
+    for g in range(3):
+        used = []
+        for p in motor.POSES:
+            R, A, out, *_ = motor.seat(g, *p); BK = tuple(motor.tilt(*p, e) for e in (X, Y, Z)); ok = []
+            for d in sorted(range(-60, 61, 4), key=abs):
+                Rd = kit._mm(R, turned(O, Z, d)[0]); low = motor.placed({"AR-146"}, kit._mm(BK, Rd), kit._mv(BK, A), out); high = motor.placed({"AR-128"}, kit._mm(W, Rd), tuple(a+b for a, b in zip(kit._mv(W, A), o)), out)
+                if not any(kit.meet(m, b, budget=150) for m in low for b in mine) and not any(kit.meet(m, b, budget=150) for m in high for b in at_chest): ok.append(d)
+            used.append((p, ok))
+        none = [p for p, ok in used if not ok]; print(f"{'FAIL' if none else 'ok  '} motor {g}: free in {len(used)-len(none)} of {len(used)} leans; turned {sorted({min(ok, key=abs) for _, ok in used if ok})} deg", none[:6] or ""); bad.extend(none)
+    far = max(math.hypot(q.put(v)[0], q.put(v)[1]) for p in P if p.page not in LATER | {"lift"} for q in p.placed for a in p.add for f in a.faces for v in (f[1] if f[0] == "soft" else f) if -1.04 < q.put(v)[2] < -.45); print(f"furthest from the arm's line between t 0.45 and 1.04, lifting lugs apart: {far:.3f}")
     return bad
 def pictures():
     from PIL import Image
