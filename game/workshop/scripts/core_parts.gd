@@ -1,0 +1,75 @@
+extends RefCounted
+## The power core's pieces: res://assets/power-core/core-parts.json
+## (tools/author_core_parts.py) over its model GLBs. A piece's mesh is its model
+## with the kit's finishes, one Mesh resource for every copy, so the piece in the
+## hand, on the bench and in the finished core is the same model.
+## Frame: metres, origin on the core's axis, X the player's side on the rig, Y up,
+## -Z the core's nose. Where that frame stands in the hangar is `place`, still empty.
+const PARTS = "res://assets/power-core/core-parts.json"
+const VisualModels = preload("res://scripts/visual_models.gd")
+const RenderGroup = preload("res://scripts/assembly_render_group.gd")
+
+static var _data = null
+static var _models: Dictionary = {}
+static var _wholes: Dictionary = {}
+
+## core-parts.json, parsed once.
+static func data() -> Dictionary:
+	if _data == null:_data = JSON.parse_string(FileAccess.get_file_as_string(PARTS))
+	return _data
+
+## A piece's finished pose in the core's frame.
+static func seat(uid: String) -> Transform3D:
+	var record: Dictionary = data().sources[uid]
+	var q: Array = record.quaternion
+	var p: Array = record.position
+	return Transform3D(Basis(Quaternion(q[0],q[1],q[2],q[3])),Vector3(p[0],p[1],p[2]))
+
+## {node: [{name, mesh, offset}]} of one model GLB: a piece's own mesh, and for a
+## winding its twelve turns, each in the piece's frame.
+static func model(id: String) -> Dictionary:
+	if _models.has(id):return _models[id]
+	var scene: Node = load(data().models[id]).instantiate()
+	var found := {}
+	for node in scene.get_children():
+		if not node.get_meta("extras",{}).has("instance_id"):continue
+		var meshes: Array = []
+		_collect(node,Transform3D.IDENTITY,meshes)
+		found[String(node.get_meta("extras").instance_id)] = {"pose":(node as Node3D).transform,"pieces":meshes}
+	scene.free()
+	_models[id] = found
+	return found
+
+static func _collect(node: Node, pose: Transform3D, into: Array) -> void:
+	if node is MeshInstance3D and node.mesh != null:into.append({"name":String(node.name),"mesh":node.mesh,"offset":pose})
+	for child in node.get_children():
+		if child is Node3D:_collect(child,pose*child.transform,into)
+
+## The finished meshes of a piece, in its own frame: one, or a winding's turns.
+static func pieces(uid: String) -> Array:
+	var record: Dictionary = data().sources[uid]
+	return model(record.model)[record.node].pieces.map(func(piece):
+		return {"name":piece.name,"mesh":VisualModels.finished_mesh(piece.mesh,piece.offset)})
+
+## The whole piece as one mesh: what the hand, the bench and the core draw.
+static func mesh(uid: String) -> Mesh:
+	var record: Dictionary = data().sources[uid]
+	var key: String = record.model+"/"+record.node
+	if not _wholes.has(key):
+		var parts := pieces(uid)
+		if parts.size() == 1:_wholes[key] = parts[0].mesh
+		else:
+			var meshes: Array[ImporterMesh] = []
+			var poses: Array[Transform3D] = []
+			for part in parts:
+				meshes.append(RenderGroup.without_lods(part.mesh))
+				poses.append(Transform3D.IDENTITY)
+			var whole := RenderGroup.merge_by_material(meshes,poses)
+			_wholes[key] = RenderGroup.finished(whole,RenderGroup.detail(whole))
+	return _wholes[key]
+
+## Records as workshop_world.gd keeps them (foot_sources.gd): {uid: {mesh, transform, family}}.
+static func load_sources() -> Dictionary:
+	var out := {}
+	for uid in data().sources:out[uid] = {"mesh":mesh(uid),"transform":seat(uid),"family":data().sources[uid].family}
+	return out

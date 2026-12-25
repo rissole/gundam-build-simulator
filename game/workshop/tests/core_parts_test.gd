@@ -1,0 +1,111 @@
+extends "res://tests/kit/harness.gd"
+## The power core's parts data and models (assets/power-core/, scripts/core_parts.gd).
+## Data and meshes only, no workshop boot: every piece draws its model with the
+## kit's finishes; copies share one mesh; seats lie on the models; the whole core
+## goes together through the assembly model, page by page, and comes apart again.
+const Core = preload("res://scripts/core_parts.gd")
+const Finish = preload("res://scripts/robot_kit_finish.gd")
+const Content = preload("res://scripts/workshop_content.gd")
+const SEAT = .0005
+
+func _initialize() -> void:call_deferred("run")
+
+func run() -> void:
+	models()
+	finishes()
+	builds()
+	var passed=checks.all(func(check):return check.passed)
+	print("CORE_PARTS ","PASS " if passed else "FAIL ",checks.size()," checks")
+	quit(0 if passed else 1)
+
+func models() -> void:
+	var sources: Dictionary = Core.load_sources()
+	var bare: Array = []
+	var off: Array = []
+	for uid in sources:
+		var record: Dictionary = Core.data().sources[uid]
+		var mesh: Mesh = sources[uid].mesh
+		if mesh == null or mesh.get_surface_count() == 0:bare.append(uid);continue
+		for surface in mesh.get_surface_count():
+			var material: Material = mesh.surface_get_material(surface)
+			if material == null or not Finish.FINISHES.has(material.resource_name) or material != Finish.material(material.resource_name):bare.append(uid)
+		if record.model == "hardware":continue
+		# The coils' and leads' later copies stand a whole number of 0.32 m steps behind the file's.
+		var pose: Transform3D = Core.model(record.model)[record.node].pose
+		var gap: Vector3 = sources[uid].transform.origin-pose.origin
+		if record.model == "coil":gap.z -= .32*roundf(gap.z/.32)
+		if gap.length() > SEAT or not sources[uid].transform.basis.is_equal_approx(pose.basis):off.append(uid)
+	expect(sources.size() == 770 and bare.is_empty(),"every piece draws a model in the kit's finishes: "+str(bare.slice(0,4)))
+	expect(off.is_empty(),"every seat lies on its model within 0.5 mm: "+str(off.slice(0,4)))
+	var seen := {}
+	var split: Array = []
+	for uid in sources:
+		var key: String = Core.data().sources[uid].model+"/"+Core.data().sources[uid].node
+		if seen.has(key) and seen[key] != sources[uid].mesh:split.append(uid)
+		seen[key] = sources[uid].mesh
+	expect(split.is_empty() and seen.size() < sources.size(),"copies share one mesh")
+	expect(Core.pieces("PC-307__001").size() == 12 and Core.pieces("PC-309__004").size() == 12,"each winding also comes as its twelve turns")
+
+func finishes() -> void:
+	var glass: ShaderMaterial = Finish.material("K.CoreGlass")
+	expect(glass.shader == Finish.GLASS_SHADER and is_equal_approx(glass.get_shader_parameter("opacity"),.35),"clear glass is 35% opaque")
+	expect(is_equal_approx(Finish.material("K.CoreGlow").get_shader_parameter("glow"),.6) and is_zero_approx(Finish.material("K.Ivory").get_shader_parameter("glow")),"only the glow finish gives light")
+	expect(Core.mesh("PC-416__001").surface_get_material(0).resource_name == "K.CoreGlass" and Core.mesh("PC-413__001").surface_get_material(0).resource_name == "K.CoreGlow","the heart's tube is glass round a glowing arc tube")
+
+func builds() -> void:
+	var core: Dictionary = Core.data()
+	var game: Dictionary = Content.load_workshop()
+	var data: Dictionary = {"version":1,"parts":core.parts.duplicate(),"assemblies":core.assemblies}
+	expect(core.shared_kinds.all(func(kind):return game.data.parts.has(kind)),"the shared screws and washer are the game's own")
+	expect(core.parts.keys().all(func(kind):return not game.data.parts.has(kind)) and core.assemblies.keys().all(func(id):return not game.data.assemblies.has(id)),"no kind or definition clashes with the game's")
+	var stock := {}
+	for part in game.scenario.parts:stock[part.instance_id] = true
+	stock.merge(game.content.sources)
+	expect(core.items.all(func(item):return not stock.has(item.instance_id)),"no piece clashes with the game's stock")
+	for kind in core.shared_kinds:
+		if game.data.parts.has(kind):data.parts[kind] = game.data.parts[kind]
+	var whole: Dictionary = core.builds.filter(func(build):return build.definition == "power_core")[0]
+	var model = AssemblyModel.new()
+	var errors: Array = model.configure(data,{"version":1,"parts":core.items,"parents":[whole],"builds":core.builds.filter(func(build):return build != whole)})
+	expect(errors.is_empty(),"the parts data configures: "+str(errors.slice(0,4)))
+	if not errors.is_empty():return
+	var by_id := {}
+	var mounted := {}
+	for build in core.builds:
+		by_id[build.id] = build
+		if build.has("parent"):mounted[build.parent+"/"+build.slot] = build.id
+	var depth := func(build: Dictionary) -> int:
+		var up := 0
+		while build.has("parent"):
+			build = by_id[build.parent]
+			up += 1
+		return up
+	# Innermost first; inside each, the build pages in order.
+	var order: Array = core.builds.duplicate()
+	order.sort_custom(func(a,b):return depth.call(a) > depth.call(b))
+	var refused: Array = []
+	var fitted := 0
+	for build in order:
+		if build != whole:model.assemblies[build.id].location = "station:left"
+		for page in core.assemblies[build.definition].pages:
+			for slot in page.slots:
+				var need: Dictionary = core.assemblies[build.definition].slots[slot]
+				if not model.assemblies[build.id].slots[slot].is_empty():
+					fitted += 1  # the root
+					continue
+				var uid: String
+				if need.has("assembly"):
+					uid = mounted[build.id+"/"+slot]
+					model.assemblies[uid].location = "held"
+				else:
+					uid = build.seats[slot]
+					model.set_item_location(uid,"pocket" if data.parts[need.accepts].carry_class == "pocket" else "held")
+					fitted += 1
+				var result: Dictionary = model.install(build.id,slot,uid)
+				if not result.ok:refused.append(build.id+"/"+slot+": "+result.error)
+	expect(refused.is_empty() and fitted == 770,"all 770 pieces go in, page by page: %d, %s" % [fitted,str(refused.slice(0,4))])
+	expect(model.milestone(whole.id,"ready"),"the finished core is ready")
+	var last: String = core.assemblies.power_core.pages.back().slots.back()
+	var undone := 0
+	while not model.assemblies[whole.id].history.is_empty() and model.undo(whole.id).ok:undone += 1
+	expect(model.assemblies[whole.id].history.is_empty() and undone == core.assemblies.power_core.slots.size(),"the core comes apart again from %s back" % last)
