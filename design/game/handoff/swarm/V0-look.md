@@ -36,6 +36,7 @@ contact shadows; lettering only as small stencils or plates **fixed to a thing**
 | V2d | Reviewer | Hall, gantry, floor, light, materials, rendering |
 | V3 | Workshop | The kit: concept sheets by Astra, asset list, model briefs, order of replacement |
 | V4a | Integration | Light and paint: pale floor and walls, bright even light, colours as painted, no haze. Settings and existing meshes only, no new models |
+| V4p | Workshop | The PV parts go home: the hip cylinder's nine kinds leave the Foot Bay's wall for the hip aisles; other parts and leftovers standing in the open are moved or removed. With today's shelf kinds, so that the kit dresses them later |
 | V4b on | Workshop, Modelling, Integration | The kit, in slices, each with before and after pictures |
 
 **V4a and the light approved in October:** on 2026-10-25 the user liked the pooled light of the day. Their message above is newer and asks for the
