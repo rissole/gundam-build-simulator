@@ -32,12 +32,12 @@ AWAY = 4.0                      # a trip leaves the work by more than this
 HAND_SECONDS, LOAD_SECONDS = 4.0, 2.5   # per hand part; trolley on and off each
 POCKETS, STACK = 10, 20
 # Trolley.
-DECKS = [(1.20, 0.60, 0.36), (1.20, 0.60, 0.90)]   # length, width, clear height
+DECKS = [(1.20, 0.60, 0.52), (1.20, 0.60, 0.95)]   # length, width, clear height
 GAP = 0.04
 TIPPY = 4.0                     # a part may stand up to this x its narrower foot side
 FLAT = 0.25                     # flat: thickness up to this x its next side; identical ones stack
 RACK_PLACES, RACK_OVER, RACK_MAX = 4, 1.2, 3.0   # longer than 1.2 m goes on the side rack
-DRAWERS = 20                    # small parts, STACK to a drawer; the pockets come on top
+DRAWERS = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--drawers=')), 0))  # small drawers, STACK to a drawer; the pockets come on top
 FIT = 0.005                     # size tolerance on every fit
 # Stands the player works from (x, z). Others come from the content's build homes.
 STANDS = {"foot": (15.4, 1.0), "left_leg": (12.1, 11.0), "pelvis": (3.25, 13.0),
@@ -943,6 +943,7 @@ def print_table(result):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--drawers", type=int, default=0, help="small drawers on the trolley (read at the top)")
     parser.add_argument("--kinds", help="write every hand/two_hand kind to this CSV")
     parser.add_argument("--detail", action="store_true", help="left-over parts and exclusions")
     parser.add_argument("--page", action="append", default=[], metavar="OWNER:INDEX",
