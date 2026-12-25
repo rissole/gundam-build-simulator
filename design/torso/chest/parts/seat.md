@@ -1,6 +1,6 @@
 # Seat: the pilot's seat and harness
 
-171 pieces, 64 part numbers (51 of its own, 13 hardware), 36 pages, about 25 minutes by the kit's count. Pieces: [seat.csv](seat.csv), from [seat.py](seat.py). Numbers CH-701..749. The sizes others use: [the interfaces](README.md).
+171 pieces, 66 part numbers (53 of its own, 13 hardware), 36 pages, about 25 minutes by the kit's count. Pieces: [seat.csv](seat.csv), from [seat.py](seat.py). Numbers CH-701..749. The sizes others use: [the interfaces](README.md).
 
 ![Pulled apart, in eight parts](seat-apart.jpg)
 ![Together, front and back](seat-together.jpg)
@@ -57,7 +57,7 @@ All on the bench until page 35. Four pieces of work can start in any order: fram
 | 35 | Into the cockpit | Carry | By hand, upright | |
 | 36 | Floor screws | Bolts | Four M12 with washers into the cockpit's floor | Its weight |
 
-**The second one goes faster.** Pages 12 and 13 make both struts; the lock pins, blocks and bolsters are pairs too. The headrest reuses the lock pin's spring and cap.
+**The second one goes faster.** Pages 12 and 13 make both struts; the lock pins, blocks and bolsters are pairs too. Only the slide beams (CH-702) and the eared blocks (CH-718-B) come left and right; corner lugs, both cross bars and all bolsters are one part each. The headrest reuses the lock pin's spring and cap.
 
 **The first sit (34)** is the reward: the seat stands on its rails on the hangar floor, the player sits, sees the four tongues, clicks them in.
 

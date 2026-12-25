@@ -1,6 +1,6 @@
 # The chest intakes
 
-One idea: **the chest breathes, and you build the lung.** Vanes open, a filter catches the dust, a fan you wound yourself pulls the air in. 150 pieces, 58 part numbers (47 of our own, 11 shared hardware), 28 pages, about 20 minutes for one.
+One idea: **the chest breathes, and you build the lung.** Vanes open, a filter catches the dust, a fan you wound yourself pulls the air in. 150 pieces, 59 part numbers (47 of our own, 2 borrowed from the wheels and sticks, 10 shared hardware), 28 pages, about 20 minutes for one.
 Pieces and pages: [intake.py](intake.py), [intake.csv](intake.csv). Rules and room: [README](README.md).
 
 ![Pulled apart](intake-apart.jpg)
@@ -35,7 +35,7 @@ Every page's `tell` line is in intake.py. The whole thing grows upwards from the
 | Spring catches | wind in | spring, thread | Nose, spring, cap, four times | Their holes | Press a nose: it jumps back |
 | Duct ring | bolts, all round | bolt | Ring, six screws | Its weight | A short round tunnel |
 | Rubber mounts | squeeze in | snap | Four rubbers | Their waists | Four black dots |
-| Pull it together | nuts, torque wrench | rod and nut | Four rods, washers, nuts | Threads in the frame | The box goes stiff |
+| Pull it together | nuts, torque wrench | rod and nut | Two long rods, two short, washers, nuts | Threads in the frame | The box goes stiff |
 | **Fan motor** | | | | | |
 | Six coils | push on | tight fit | Iron core, six coils | The teeth | A copper flower |
 | Motor case | mallet | press | Case, bearing | The core | Copper disappears |
@@ -59,6 +59,7 @@ Every page's `tell` line is in intake.py. The whole thing grows upwards from the
 ## What stops a mistake
 
 - The four rails, and the four walls, are each a different length; only one order closes.
+- The two long tie rods go on the inner side, the two short ones on the outer; a short one in a long place doesn't reach its thread.
 - A vane's ends slope, so upside down the arm won't line up with the bar.
 - Core before case, drum before cap, hub before nose plate: each is a page's wait.
 - The rods wait for the catches and the vanes' test, while you can still reach in.
@@ -66,7 +67,7 @@ Every page's `tell` line is in intake.py. The whole thing grows upwards from the
 
 ## Ready-made
 
-**Two bearings** (42 mm), **vane motor** (65 mm), **plug** (40 mm across): sealed things you buy. The fan's motor is built.
+**Two bearings** (42 mm, the wheels' CH-402), **vane motor** (65 mm), **plug** (40 mm across): sealed things you buy. The fan's motor is built.
 
 ## Needs
 
@@ -85,6 +86,8 @@ Every page's `tell` line is in intake.py. The whole thing grows upwards from the
 `intake.py`: each way in, the finished intake sliding in from 0.75 in front, the vanes and link through 70 degrees, the fan turning. The outside is the approved outline, 50 mm proud.
 
 - More part numbers than the 18 to 28 asked for. The fan motor (9 numbers) and the vane drive (6) are the extra. If it must be shorter, take the filter runs and the guard out first.
+
+- **The link bar has a plane of its own:** it lies flat half a millimetre above the vane arms and a millimetre below the motor's, and climbs only between them. The motor stands 10 mm further from the wall than the first vane, so arm, bar and pin clear it when the vanes are wide open.
 
 ## Not proven
 

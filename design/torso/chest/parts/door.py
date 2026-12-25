@@ -18,7 +18,7 @@ def screw(pn, page, pts, d, into, length, targets, mirror="", job="Holds it down
     for q in pts:
         for s in ((1, -1) if mirror else (1,)):
             for t in targets: HOLES.setdefault(t, []).append(rod((s*q[0], q[1], q[2]), (s*into[0], into[1], into[2]), length+.002, r))
-    return add(pn, name or f"M{d} screw", page, [rod(p, back, h, .8*h), rod(p, into, length, r)], job, "bolt", holds, [tuple(way*v for v in back)], at=[tuple(a-b for a, b in zip(q, p)) for q in pts], mirror=mirror, carry="pocket", tool=tool, mat="yellow" if d > 6 else "steel")
+    return add(pn, name or f"M{d} screw", page, [rod(p, back, h, .75*h), rod(p, into, length, r)], job, "bolt", holds, [tuple(way*v for v in back)], at=[tuple(a-b for a, b in zip(q, p)) for q in pts], mirror=mirror, carry="pocket", tool=tool, mat="yellow" if d > 6 else "steel")
 
 # --- frame -----------------------------------------------------------------------------------------------------------
 def stile(s):
@@ -44,7 +44,7 @@ P[-1].add.append(rod((0, 1.008, 13.428), Y, .010, .009)); P[-1].cut.append(rod((
 screw("H-06012", "sheet", [(.467, 1.004, z) for z in (13.25, 13.70, 14.15)]+[(.2, 1.004, 14.386), (.2, 1.004, 13.013)], 6, Y, .012, ["CH-605", "CH-601-L", "CH-601-R", "CH-602"], "x", "Holds the inner sheet")
 add("CH-607", "Shaft bush", "bush", [rod((0, .994, S0), Y, .007, .020, .008), rod((0, 1.001, S0), Y, .031, .012, .008)], "Carries the handle shaft through the sheet", "thread and nut", "Your hand, from inside", [(0, -.06, 0)], [rod((0, 1.024, S0), Y, .004, .0105)], mat="brass", made="bronze")
 add("OR-026", "Seal ring 26", "bush", [rod((0, 1.001, S0), Y, .003, .0155, .0125)], "Keeps air in under the bush", "squeezed seal", "Pushed on the bush", [(0, -.06, 0)], carry="pocket", mat="rubber", made="rubber")
-add("N-24", "Ring nut", "bush", [rod((0, 1.008, S0), Y, .012, .018, .012, m=6)], "Pulls the bush tight on the sheet", "thread", "Its thread", [(0, .08, 0)], carry="pocket", tool="torque wrench", mat="yellow")
+add("CH-639", "Ring nut", "bush", [rod((0, 1.008, S0), Y, .012, .018, .012, m=6)], "Pulls the bush tight on the sheet", "thread", "Its thread", [(0, .08, 0)], carry="pocket", tool="torque wrench", mat="yellow")
 add("OR-016", "Seal ring 16", "bush", [rod((0, 1.024, S0), Y, .004, .0105, .008)], "Seals the turning shaft", "squeezed seal", "Its groove in the bush", [(0, .06, 0)], carry="pocket", mat="rubber", made="rubber", label=True)
 add("CH-606", "Door seal", "seal", [box(-sealx-g, sealx+g, 1.0, 1.014, z-g, z+g) for z in (sealt, sealb)]+[box(s*sealx-g, s*sealx+g, 1.0, 1.014, sealb, sealt) for s in (1, -1)], "Squeezes on the cockpit's front face all round", "pressed in a groove", "The groove grips it", [(0, -.12, 0)], mat="rubber", made="rubber, one loop")
 # --- bolts -----------------------------------------------------------------------------------------------------------
@@ -74,9 +74,9 @@ A, B = (.105, 1.058, S0), (.295, 1.058, 12.94); n = math.dist(A, B); U = tuple((
 ends = [((A[0]+B[0], 0, A[2]+B[2]), (-1, 1, -1)), ((-A[0]-B[0], 0, A[2]+B[2]), (1, 1, -1))]
 turned(add("CH-618", "Fork end", "rods", [bar(on(-.007, d), on(.016, d), .016, .004, Y) for d in (-.005, .005)]+[bar(on(.0145), on(.034), .016, .014, Y)], "Turn it on the rod to set how far the bolt reaches", "thread, lock nut", "Its thread", [tuple(.03*v for v in U)], [rod(on(.010), U, .03, .004), rod((A[0], 1.0, A[2]), Y, .1, .003)], mirror="x", carry="pocket", mat="steel"), *ends)
 add("CH-619", "Latch rod", "rods", [rod(on(.020), U, n-.040, .004)], "Pushes the bolt", "thread, lock nut", "The two forks", [(0, .06, 0)], mirror="x", mat="steel")
-turned(add("N-08", "M8 nut", "rods", [rod(on(.034), U, .0065, .0075, .004, m=6)], "Locks the fork where you set it", "thread", "Its thread", [tuple(.03*v for v in U)], mirror="x", carry="pocket", tool="torque wrench", mat="yellow"), *ends)
+turned(add("N-08", "M8 nut", "rods", [rod(on(.034), U, .0065, .0075, .0041, m=6)], "Locks the fork where you set it", "thread", "Its thread", [tuple(.03*v for v in U)], mirror="x", carry="pocket", tool="torque wrench", mat="yellow"), *ends)
 P[-3], P[-2] = P[-2], P[-3]
-add("D-06018", "Fork pin", "join", [rod((A[0], 1.047, A[2]), Y, .019, .003), rod((A[0], 1.065, A[2]), Y, .002, .005)], "Joins a rod to its rack or block", "pin with split pin", "Its head", [(0, .04, 0)], at=((0, 0, 0), (B[0]-A[0], 0, B[2]-A[2])), mirror="x", carry="pocket", mat="yellow")
+add("CH-640", "Fork pin", "join", [rod((A[0], 1.047, A[2]), Y, .019, .003), rod((A[0], 1.065, A[2]), Y, .002, .005)], "Joins a rod to its rack or block", "pin with split pin", "Its head", [(0, .04, 0)], at=((0, 0, 0), (B[0]-A[0], 0, B[2]-A[2])), mirror="x", carry="pocket", mat="yellow")
 add("P-02012", "Split pin", "join", [rod((A[0], 1.0488, A[2]-.006), Z, .012, .001)], "Keeps the fork pin in", "bent split pin", "Bend its legs", [(0, 0, -.02)], at=((0, 0, 0), (B[0]-A[0], 0, B[2]-A[2])), mirror="x", carry="pocket", mat="steel")
 P[-2].cut.append(rod((A[0], 1.0488, A[2]-.01), Z, .02, .001))
 # --- handles, covers -------------------------------------------------------------------------------------------------
@@ -85,14 +85,14 @@ def handle(pg, flip, name="Handle"):
     p = add("CH-620", name, "inside", hd, "Turns the latch; the same handle on both faces", "square, end screw", "The square on the shaft", [(0, .06, 0)], [box(-.0055, .0055, 1.07, 1.1, S0-.0055, S0+.0055), rod((0, 1.088, S0), Y, .02, .0095)], mat="yellow", made="cast steel"); return p
 h = handle("inside", 0); h.placed = [Placed(h, (0, 2.058, 0), (-1, -1, 1))]
 HO = Piece("CH-620", "Handle", "outside", hd, h.job, h.joint, h.holds, [(0, .06, 0)], h.cut, mat="yellow", made="cast steel")   # the outside one, same number
-s1 = add("H-08012", "M8 screw", "inside", [rod((0, 1.088, S0), Y, .008, .0065), rod((0, 1.088, S0), (0, -1, 0), .012, .004)], "Clamps the handle on the shaft", "bolt", "Its thread, started by hand", [(0, .05, 0)], carry="pocket", tool="torque wrench", mat="yellow"); s1.placed = [Placed(s1, (0, 2.058, 0), (-1, -1, 1))]
+s1 = add("H-08012", "M8 screw", "inside", [rod((0, 1.088, S0), Y, .008, .006), rod((0, 1.088, S0), (0, -1, 0), .012, .004)], "Clamps the handle on the shaft", "bolt", "Its thread, started by hand", [(0, .05, 0)], carry="pocket", tool="torque wrench", mat="yellow"); s1.placed = [Placed(s1, (0, 2.058, 0), (-1, -1, 1))]
 boss = [(.48, ZB), (.48, 13.213), (.25, 13.213)]
 add("CH-621", "Latch cover", "cover", [box(-.497, .497, 1.048, 1.077, 12.908, 13.229)], "Closes over the latch works", "bolt", "Two pegs of the frame", [(0, .2, 0)], [], carry="two-hand", mat="cockpit", made="aluminium, 3 mm")
 hollow = box(-.494, .494, 1.04, 1.074, 12.911, 13.226); bs = [rod((s*x, 1.048, z), Y, .026, .009) for x, z in boss for s in (1, -1)]
 P[-1].cut = [Shape(hollow.lo, hollow.hi, lambda p: min(hollow.depth(p), *(-b.depth(p) for b in bs)), hollow.faces), rod((0, 1.07, S0), Y, .02, .010)]+[rod((s*x, 1.067, z), Y, .02, .0055) for x, z in boss for s in (1, -1)]
 screw("H-06025@cover", "cover", [(x, 1.067, z) for x, z in boss], 6, (0, -1, 0), .025, ["CH-621", "CH-601-L", "CH-601-R", "CH-602", "CH-603"], "x", "Holds the latch cover")
 # --- hinge arms, spring feet, outer skin, padding, studs --------------------------------------------------------------
-add("CH-627", "Hinge bush", "arms", [rod((.324, *AX), X, .031, .010, .008)], "The door turns on this", "press", "Its tight bore", [(-.06, 0, 0)], at=((0, 0, 0), (.081, 0, 0)), mirror="x", carry="pocket", tool="mallet", mat="brass", made="bronze")
+add("CH-627", "Hinge bush", "arms", [rod((.324, *AX), X, .031, .010, .008)], "The door turns on this", "press", "Its tight bore", [(-.045, 0, 0)], at=((0, 0, 0), (.081, 0, 0)), mirror="x", carry="pocket", tool="mallet", mat="brass", made="bronze")
 add("CH-626", "Hinge arm", "arms", [rod((.324, *AX), X, .031, .020), box(.324, .355, 1.036, 1.056, 14.4185, 14.440), box(.324, .355, 1.048, 1.056, 14.380, 14.440)], "Hangs the door on the hinge pin", "bolt", "Your hand, on the top rail", [(0, .10, 0)], [rod((.3, *AX), X, .1, .010)], at=((0, 0, 0), (.081, 0, 0)), mirror="x")
 P[-1], P[-2] = P[-2], P[-1]
 screw("H-06012@arm", "arms", [(x, 1.056, z) for x in (.3395, .4205) for z in (14.389, 14.408)], 6, (0, -1, 0), .012, ["CH-602"], "x", "Holds a hinge arm"); P[-2].page = P[-3].page
@@ -105,32 +105,32 @@ add("CH-625", "Screen stud", "feet", [rod((.30, .994, ZC), Y, .024, .005), rod((
 sk = [(.48, z) for z in (13.40, 13.80, 14.20)]+[(.15, ZC), (.2, 13.2375)]
 add("CH-622", "Outer skin", "skin", [box(-.497, .497, 1.048, 1.052, 13.230, 14.376)], "Closes the outside; two gaps for the gas springs", "bolt", "The latch cover's top edge", [(0, .2, 0)], [box(*sorted((s*.334, s*.426)), 1, 1.1, ZC-.032, 14.4) for s in (1, -1)]+[rod((s*.48, 1, 13.62), Y, .1, .006) for s in (1, -1)], carry="two-hand", mat="cockpit", made="light sandwich sheet, 4 mm")
 screw("H-06012@skin", "skin", [(x, 1.052, z) for x, z in sk], 6, (0, -1, 0), .012, ["CH-622", "CH-601-L", "CH-601-R", "CH-603"], "x", "Holds the skin")
-add("CH-624", "Pad clip", "pads", [rod((.24, .990, 13.10), Y, .024, .004), rod((.24, .990, 13.10), Y, .004, .009)], "Snaps through the inner sheet", "snap", "Its slot in the pad", [(0, -.05, 0)], at=((0, 0, 0), (.17, 0, .17), (-.18, 0, .98), (-.01, 0, 1.15)), mirror="x", carry="pocket", mat="ivory", made="nylon")
-add("CH-623", "Pad", "pads", [box(.20, .45, .965, 1.004, 13.05, 13.32)], "Nothing hard to hit your knees or head on", "snap clips", "The clips", [(0, -.10, 0)], [rod((.24, .98, 13.10), Y, .03, .0095), rod((.41, .98, 13.27), Y, .03, .0095)], at=((0, 0, 0), (-.18, 0, .98)), mirror="x", mat="leather", made="foam in cloth")
-HOLES.setdefault("CH-605", []).extend(rod((s*x, 1, z), Y, .02, .004) for s in (1, -1) for x, z in ((.24, 13.10), (.41, 13.27), (.06, 14.08), (.23, 14.25)))
+add("CH-624", "Pad clip", "pads", [rod((.325, .990, 13.10), Y, .024, .004), rod((.325, .990, 13.10), Y, .004, .009)], "Snaps through the inner sheet", "snap", "Its slot in the pad", [(0, -.05, 0)], at=((0, 0, 0), (0, 0, .17), (-.18, 0, .98), (-.18, 0, 1.15)), mirror="x", carry="pocket", mat="ivory", made="nylon")
+add("CH-623", "Pad", "pads", [box(.20, .45, .965, 1.004, 13.05, 13.32)], "Nothing hard to hit your knees or head on", "snap clips", "The clips", [(0, -.10, 0)], [rod((.325, .98, z), Y, .03, .0095) for z in (13.10, 13.27)], at=((0, 0, 0), (-.18, 0, .98)), mirror="x", mat="leather", made="foam in cloth")
+HOLES.setdefault("CH-605", []).extend(rod((s*x, 1, z), Y, .02, .004) for s in (1, -1) for x, z in ((.325, 13.10), (.325, 13.27), (.145, 14.08), (.145, 14.25)))
 # --- gas springs: they pull, so the rod is out while the door is shut ----------------------------------------------------
 al = lambda s, r=.0: tuple(s*v for v in u)
 eye = lambda q: rod((.370, *q[1:]), X, .020, .012)
 add("CH-635", "Spring rod", "piston", [rod(at(.175), u, L-.211, .008), rod(at(.143), u, .033, .004)], "Comes out as the door shuts", "thread, nut", "Soft jaws of the bench vice", [al(.2)], mirror="x", mat="steel", made="polished steel")
-add("CH-634", "Piston", "piston", [rod(at(.155), u, .020, .0150)], "Gas on one side pulls the rod in", "thread, nut", "The step on the rod", [al(-.06)], [rod(at(.15), u, .03, .004), Shape(*[(lambda q: getattr(q, k))(rod(at(.162), u, .006, .0165, .0125)) for k in ("lo", "hi", "depth", "faces")])], mirror="x", mat="brass", made="bronze")
-add("N-08@piston", "M8 nut", "piston", [rod(at(.1485), u, .0065, .0075, .004, m=6)], "Holds the piston on", "thread", "Its thread", [al(-.05)], mirror="x", carry="pocket", tool="torque wrench", mat="yellow")
-add("OR-026@piston", "Seal ring 26", "piston", [rod(at(.162), u, .006, .0155, .0125)], "Keeps the gas on its side", "squeezed seal", "Its groove", [al(-.06)], mirror="x", carry="pocket", mat="rubber", made="rubber")
+add("CH-634", "Piston", "piston", [rod(at(.155), u, .020, .0150)], "Gas on one side pulls the rod in", "thread, nut", "The step on the rod", [al(-.06)], [rod(at(.15), u, .03, .004), Shape(*[(lambda q: getattr(q, k))(rod(at(.1635), u, .003, .0165, .0125)) for k in ("lo", "hi", "depth", "faces")])], mirror="x", mat="brass", made="bronze")
+add("N-08@piston", "M8 nut", "piston", [rod(at(.1485), u, .0065, .0075, .0041, m=6)], "Holds the piston on", "thread", "Its thread", [al(-.05)], mirror="x", carry="pocket", tool="torque wrench", mat="yellow")
+add("OR-026@piston", "Seal ring 26", "piston", [rod(at(.1635), u, .003, .0155, .0125)], "Keeps the gas on its side", "squeezed seal", "Its groove", [al(-.06)], mirror="x", carry="pocket", mat="rubber", made="rubber")
 add("CH-632", "Spring tube", "tube", [rod(at(.032), u, .330, .018, .0155)], "Holds the gas", "thread", "The piston inside", [al(-.40)], [rod((.34, *at(.325)[1:]), X, .04, .005)], mirror="x", mat="dark", made="steel tube")
 add("CH-633", "Tube cap", "tube", [eye(D), rod(at(.008), u, .015, .010), rod(at(.022), u, .010, .018), rod(at(.032), u, .010, .0155)], "Closes the tube; its eye goes on the door", "thread", "Its thread", [al(-.06)], [rod((.3, *D[1:]), X, .2, .005)], mirror="x", mat="frame")
-add("OR-016@gland", "Seal ring 16", "gland", [rod(at(.345), u, .005, .0105, .008)], "Seals the sliding rod", "squeezed seal", "Its groove in the nut", [al(.25)], mirror="x", carry="pocket", mat="rubber", made="rubber")
-add("OR-026@gland", "Seal ring 26", "gland", [rod(at(.353), u, .005, .0155, .0125)], "Seals the nut in the tube", "squeezed seal", "Its groove on the nut", [al(.25)], mirror="x", carry="pocket", mat="rubber", made="rubber")
-add("CH-636", "Rod nut", "gland", [rod(at(.337), u, .025, .0155), rod(at(.362), u, .010, .018, m=6)], "Closes the tube round the rod", "thread", "The rod through it", [al(.22)], [rod(at(.33), u, .05, .008), rod(at(.345), u, .005, .0105), Shape(*[(lambda q: getattr(q, k))(rod(at(.353), u, .005, .0165, .0125)) for k in ("lo", "hi", "depth", "faces")])], mirror="x", tool="torque wrench", mat="brass", made="bronze")
+add("OR-016@gland", "Seal ring 16", "gland", [rod(at(.3455), u, .004, .0105, .008)], "Seals the sliding rod", "squeezed seal", "Its groove in the nut", [al(.25)], mirror="x", carry="pocket", mat="rubber", made="rubber")
+add("OR-026@gland", "Seal ring 26", "gland", [rod(at(.354), u, .003, .0155, .0125)], "Seals the nut in the tube", "squeezed seal", "Its groove on the nut", [al(.25)], mirror="x", carry="pocket", mat="rubber", made="rubber")
+add("CH-636", "Rod nut", "gland", [rod(at(.337), u, .025, .0155), rod(at(.362), u, .010, .018, m=6)], "Closes the tube round the rod", "thread", "The rod through it", [al(.22)], [rod(at(.33), u, .05, .008), rod(at(.3455), u, .004, .0105), Shape(*[(lambda q: getattr(q, k))(rod(at(.354), u, .003, .0165, .0125)) for k in ("lo", "hi", "depth", "faces")])], mirror="x", tool="torque wrench", mat="brass", made="bronze")
 add("CH-638", "Gas valve", "charge", [rod((.3445, *at(.325)[1:]), X, .020, .005)], "Lets gas in and holds it", "thread", "Its thread", [(-.05, 0, 0)], mirror="x", carry="pocket", tool="torque wrench", mat="yellow", made="valve", ready="A sealed valve, 20 mm long; bought like a tyre valve")
 add("CH-637", "Rod eye", "charge", [eye(F), rod(at(L-.050), u, .042, .011)], "Joins the rod to the cockpit's hinge plate", "thread", "Its thread", [al(.08)], [rod((.3, *F[1:]), X, .2, .005), rod(at(L-.06), u, .025, .008)], mirror="x")
 # --- hanging ----------------------------------------------------------------------------------------------------------
 add("CH-628", "Hinge plate", "plates", [box(.30, .46, 1.0, 1.010, 14.430, 14.510)]+[q for x in (.300, .4385) for q in (rod((x, *AX), X, .0215, .020), box(x, x+.0215, 1.005, 1.030, 14.430, 14.448))]+[q for x in (.362, .390) for q in (box(x, x+.008, 1.008, 1.056, F[2]-.012, F[2]+.012), rod((x, *F[1:]), X, .008, .012))], "Fixed half of the hinge; its ears take a gas spring", "bolt", "Your hand, on its seat", [(0, 0, .08)], [rod((.29, *AX), X, .2, .008), rod((.3, *F[1:]), X, .2, .005)]+[rod((x, .99, 14.47), Y, .03, .005) for x in (.34, .42)], mirror="x")
-add("W-10", "M10 washer", "plates", [rod((.34, 1.010, 14.47), Y, .002, .010, .005)], "Spreads the screw's load", "bolt", "On the screw", [(0, .05, 0)], at=((0, 0, 0), (.08, 0, 0)), mirror="x", carry="pocket", mat="steel")
+add("W-10", "M10 washer", "plates", [rod((.34, 1.010, 14.47), Y, .002, .010, .0052)], "Spreads the screw's load", "bolt", "On the screw", [(0, .05, 0)], at=((0, 0, 0), (.08, 0, 0)), mirror="x", carry="pocket", mat="steel")
 screw("H-10025", "plates", [(.34, 1.012, 14.47), (.42, 1.012, 14.47)], 10, (0, -1, 0), .025, [], "x", "Holds a hinge plate on the cockpit")
 add("CH-630", "Thrust washer", "hang", [rod((.3215, *AX), X, .0025, .016, .008)], "Keeps steel off steel as the door turns", "trapped by the pin", "Grease in the gap", [(0, .05, 0)], at=((0, 0, 0), (.1145, 0, 0)), mirror="x", carry="pocket", mat="brass", made="bronze")
 add("CH-629", "Hinge pin", "hang", [rod((.294, *AX), X, .166, .008), rod((.460, *AX), X, .006, .011)], "The door turns on it", "pin with ring", "Its head", [(.20, 0, 0)], mirror="x", mat="yellow", made="hard steel")
 add("R-16@hinge", "Shaft ring 16", "hang", [rod((.2965, *AX), X, .0012, .011, .0075)], "Keeps the hinge pin in", "spring ring", "Snaps in its groove", [(-.04, 0, 0)], mirror="x", carry="pocket", mat="steel", made="spring steel")
 two = ((0, 0, 0), (0, F[1]-D[1], F[2]-D[2]))
-add("D-10046", "Spring pin", "springs", [rod((.355, *D[1:]), X, .043, .005), rod((.398, *D[1:]), X, .004, .008)], "Joins a gas spring to its ears", "pin with ring", "Its head", [(.05, 0, 0)], at=two, mirror="x", carry="pocket", mat="yellow")
+add("CH-641", "Spring pin", "springs", [rod((.355, *D[1:]), X, .043, .005), rod((.398, *D[1:]), X, .004, .008)], "Joins a gas spring to its ears", "pin with ring", "Its head", [(.05, 0, 0)], at=two, mirror="x", carry="pocket", mat="yellow")
 add("R-10", "Shaft ring 10", "springs", [rod((.3580, *D[1:]), X, .001, .0085, .0045)], "Keeps the spring pin in", "spring ring", "Snaps in its groove", [(-.03, 0, 0)], at=two, mirror="x", carry="pocket", mat="steel", made="spring steel")
 # the outside handle: same numbers as the inside one, so it goes in as further places of them, on its own page
 h2 = add("H-08012@out", "M8 screw", "outside", s1.add, s1.job, s1.joint, s1.holds, [(0, .05, 0)], carry="pocket", tool="torque wrench", mat="yellow")
@@ -181,8 +181,8 @@ HULL = [holed(box(-.70, .70, .92, 1.0, 14.40, 14.75), *m10), box(-.70, .70, .92,
 STRIKE = [holed(box(*sorted((s*.356, s*.364)), 1.0, 1.03, 12.920, 12.960), box(-1, 1, 1.005, 1.025, 12.930, 12.950)) for s in (1, -1)]
 TUNNEL = [box(-.60, .60, 1.12, 2.11, 14.50, 14.65), box(-.60, .60, 1.12, 2.0, 12.82, 12.90), box(-.60, -.56, 1.12, 2.0, 12.86, 14.54), box(.56, .60, 1.12, 2.0, 12.86, 14.54)]
 FITS = [("OR-016", "CH-607", "squeezed seal"), ("OR-016", "CH-613", "squeezed seal"), ("OR-026", "CH-607", "squeezed seal"), ("OR-026@piston", "CH-634", "squeezed seal"), ("OR-026@piston", "CH-632", "squeezed seal"), ("OR-016@gland", "CH-636", "squeezed seal"), ("OR-016@gland", "CH-635", "squeezed seal"),
-        ("OR-026@gland", "CH-636", "squeezed seal"), ("OR-026@gland", "CH-632", "squeezed seal"), ("R-16", "CH-613", "ring in its groove"), ("R-16@hinge", "CH-629", "ring in its groove"), ("R-10", "D-10046", "ring in its groove")]
-WORKS = ["CH-609", "CH-611", "D-06030@block", "CH-616", "CH-618", "CH-619", "N-08", "D-06018", "P-02012"]
+        ("OR-026@gland", "CH-636", "squeezed seal"), ("OR-026@gland", "CH-632", "squeezed seal"), ("R-16", "CH-613", "ring in its groove"), ("R-16@hinge", "CH-629", "ring in its groove"), ("R-10", "CH-641", "ring in its groove")]
+WORKS = ["CH-609", "CH-611", "D-06030@block", "CH-616", "CH-618", "CH-619", "N-08", "CH-640", "P-02012"]
 SUB = kit.Sub("door", "Cockpit door", (601, 649), (-.50, .50, .92, 1.10, 12.90, 14.52), pages, P, FITS, HULL+STRIKE+TUNNEL, moves=[
     ("handle turned: bolts drawn in 40 mm", WORKS, lambda t: (-.04*t, 0, 0), ["CH-610", "CH-615"])], view=(35, 14))
 
@@ -197,7 +197,7 @@ class Turn:
         y, z, k, n = p[1]-o[1]-s.o[1]-s.c[0], p[2]-o[2]-s.o[2]-s.c[1], math.cos(s.a), math.sin(s.a); return s.q.depth((p[0]-o[0]-s.o[0], s.c[0]+y*k+z*n, s.c[1]+z*k-y*n), s.f)
 FIX = {"CH-628", "W-10", "H-10025", "CH-630", "CH-629", "R-16@hinge"}; ROD = {"CH-635", "CH-634", "N-08@piston", "OR-026@piston", "CH-637"}; TUBE = {"CH-632", "CH-633", "OR-016@gland", "OR-026@gland", "CH-636", "CH-638"}
 def swing(steps=30):
-    every = [q for p in P for q in p.placed]+Piece("CH-681", "Main screen", "x", [box(-.42, .42, .920, .989, 13.35, 14.0)], "x", "x", "x").placed; pins = {id(q) for p in P if p.pn in ("D-10046", "R-10") for q in p.placed if q.off[2] > .1}
+    every = [q for p in P for q in p.placed]+Piece("CH-681", "Main screen", "x", [box(-.42, .42, .920, .989, 13.35, 14.0)], "x", "x", "x").placed; pins = {id(q) for p in P if p.pn in ("CH-641", "R-10") for q in p.placed if q.off[2] > .1}
     walls = [kit._Wall(w, n) for w, n in zip(HULL+STRIKE+TUNNEL, ["cockpit front"]*4+["striker"]*2+["hatch tunnel"]*4)]; bad, low = set(), None
     for i in range(1, steps+1):
         t = math.pi/2*i/steps; r = lambda y, z: (AX[0]+(y-AX[0])*math.cos(t)-(z-AX[1])*math.sin(t), AX[1]+(z-AX[1])*math.cos(t)+(y-AX[0])*math.sin(t))
@@ -210,7 +210,7 @@ def swing(steps=30):
         for a, b in (("door", "fix"), ("tube", "fix"), ("rod", "fix"), ("tube", "door"), ("rod", "door"), ("rod", "tube")):
             for p in G[a]:
                 for q in G[b]:
-                    if frozenset((p.key, q.key)) in {frozenset(f[:2]) for f in FITS} | {frozenset(("D-10046", k)) for k in ("CH-628", "CH-637", "CH-633", "CH-631")} or (p.key, q.key) in bad: continue
+                    if frozenset((p.key, q.key)) in {frozenset(f[:2]) for f in FITS} | {frozenset(("CH-641", k)) for k in ("CH-628", "CH-637", "CH-633", "CH-631")} or (p.key, q.key) in bad: continue
                     v = kit.meet(p, q, (0, 0, 0), 250)
                     if v: bad.add((p.key, q.key)); print(f"  FAIL swing {90*i/steps:.0f} deg: {p.key} {p.q.piece.name} meets {q.key} by {v*1000:.0f} mm")
     print(f"  Swing: {'clear' if not bad else str(len(bad))+' clashes'} over 90 degrees; springs {L:.3f} m shut, {low:.3f} m open, {1000*(L-low):.0f} mm of travel"); return bad
@@ -236,12 +236,12 @@ def panels(sub, path, groups, across=2, size=(1300, 980)):
     out.save(path, quality=84)
 FRAME = {"CH-601-L": (-.16, 0, 0), "CH-601-R": (.16, 0, 0), "CH-602": (0, 0, -.10), "CH-603": (0, 0, 0), "CH-604": (.07, 0, 0), "D-06030": (0, .10, 0), "CH-605": (0, -.45, 0), "H-06012": (0, -.53, 0), "CH-606": (0, -.22, 0), "CH-622": (0, .40, 0), "H-06012@skin": (0, .48, 0),
          "CH-621": (0, .40, -.10), "H-06025@cover": (0, .48, -.10), "CH-623": (0, -.72, 0), "CH-624": (0, -.62, 0), "CH-625": (0, -.86, 0)}
-LATCH = {"CH-620": (0, .30, 0), "H-08012": (0, .36, 0), "CH-607": (0, -.13, 0), "OR-026": (0, -.09, 0), "N-24": (0, -.07, 0), "OR-016": (0, -.045, 0), "CH-612": (0, 0, 0), "H-06012@case": (0, .05, 0), "CH-613": (0, .13, 0), "CH-614": (0, .13, .06), "CH-615": (0, .24, 0), "R-16": (0, .29, 0),
+LATCH = {"CH-620": (0, .30, 0), "H-08012": (0, .36, 0), "CH-607": (0, -.13, 0), "OR-026": (0, -.09, 0), "CH-639": (0, -.07, 0), "OR-016": (0, -.045, 0), "CH-612": (0, 0, 0), "H-06012@case": (0, .05, 0), "CH-613": (0, .13, 0), "CH-614": (0, .13, .06), "CH-615": (0, .24, 0), "R-16": (0, .29, 0),
          "CH-616": (.02, .20, -.09), "CH-617": (0, .36, 0), "H-06012@lid": (0, .41, 0), "CH-620@out": (0, .46, 0), "H-08012@out": (0, .52, 0), "CH-608": (0, 0, -.02), "H-06025": (0, 0, -.09), "CH-610": (.06, 0, -.16), "CH-611": (.10, .08, -.10), "D-06030@block": (.10, .08, -.16), "CH-609": (.20, 0, -.22),
-         "CH-619": (.10, .20, .06), "CH-618": (.07, .20, .085), "N-08": (.085, .20, .073), "D-06018": (.07, .30, .085), "P-02012": (.07, .16, .06)}
+         "CH-619": (.10, .20, .06), "CH-618": (.07, .20, .085), "N-08": (.085, .20, .073), "CH-640": (.07, .30, .085), "P-02012": (.07, .16, .06)}
 k = lambda v: tuple(v*q for q in u)
 SPRING = {"CH-633": k(-.16), "CH-632": k(-.10), "N-08@piston": k(.24), "CH-634": k(.29), "OR-026@piston": (.05, 0, .29), "CH-635": k(.34), "OR-016@gland": k(.62), "OR-026@gland": (.05, 0, .62), "CH-636": k(.66), "CH-637": k(.60), "CH-638": (-.06, 0, -.10)}
-HINGE = {"CH-628": (0, 0, 0), "W-10": (0, .05, 0), "H-10025": (0, .10, 0), "CH-630": (0, .07, -.03), "CH-629": (.16, 0, 0), "R-16@hinge": (-.05, 0, 0), "CH-626": (0, .10, -.09), "CH-627": (0, .19, -.09), "H-06012@arm": (0, .17, -.12), "CH-631": (0, .03, .33), "H-06012@foot": (0, .10, .33), "D-10046": (.09, .03, .33), "R-10": (-.06, .03, .33)}
+HINGE = {"CH-628": (0, 0, 0), "W-10": (0, .05, 0), "H-10025": (0, .10, 0), "CH-630": (0, .07, -.03), "CH-629": (.16, 0, 0), "R-16@hinge": (-.05, 0, 0), "CH-626": (0, .10, -.09), "CH-627": (0, .19, -.09), "H-06012@arm": (0, .17, -.12), "CH-631": (0, .03, .33), "H-06012@foot": (0, .10, .33), "CH-641": (.09, .03, .33), "R-10": (-.06, .03, .33)}
 if __name__ == "__main__":
     if "swing" in sys.argv: lift(); sys.exit(bool(swing()))
     if "draw" in sys.argv:

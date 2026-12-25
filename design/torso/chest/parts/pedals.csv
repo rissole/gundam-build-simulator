@@ -8,7 +8,7 @@ cylinder,Cylinders,"push in, screw in",bench,CH-789,Cylinder,2,144x34x34,steel,T
 cylinder,Cylinders,"push in, screw in",bench,CH-795,Air screw,2,18x12x12,steel,Lets the air out faster or slower: turn it by hand,Thread in the cylinder's tail,Thread,hand,pocket,
 puff,First puff,push,bench,,,,,,,,,,,
 spring,Springs and forks,"squeeze, wind on",bench,CH-793,Pedal spring,2,110x34x34,spring steel,Pushes the pedal back up,Squeezed between cylinder and fork,Slid over the cylinder,hand,pocket,
-spring,Springs and forks,"squeeze, wind on",bench,N-08,M8 nut,2,14x14x6,steel,"Locks the fork, and so the pedal's angle",Thread on the rod,Thread,torque wrench,pocket,
+spring,Springs and forks,"squeeze, wind on",bench,N-08,M8 nut,2,15x15x6,steel,"Locks the fork, and so the pedal's angle",Thread on the rod,Thread,torque wrench,pocket,
 spring,Springs and forks,"squeeze, wind on",bench,CH-794,Fork,2,61x34x34,steel,Joins the damper to the pedal; screw it in or out to set the pedal's angle,"Thread on the rod, locked by the nut","Thread, against the spring",hand,hand,
 buffers,Buffers,"screw in, by hand",bench,CH-781,Floor plate,1,570x345x41,aluminium,Carries everything; its ears hold the dampers,Four screws into the cockpit's floor,Lies on the bench,hand,hand,
 buffers,Buffers,"screw in, by hand",bench,CH-782,Buffer,4,62x18x18,steel post with a rubber head,"Rubber stop: the rear one for the pedal at rest, the front one for full push",Thread in the floor plate,Thread,hand,pocket,

@@ -26,7 +26,7 @@ Two foot pedals on one plate. Each has its own spring and air damper under your 
 | 5 | Springs and forks | Squeeze, wind on | 2 springs, 2 nuts, 2 forks | The fork's thread, then the nut | It comes back by itself |
 | 6 | Buffers | Screw in, by hand | Floor plate, 4 buffers | Thread | Two pairs of rubber heads |
 | 7 | Brackets | Torque wrench | Centre, 2 side brackets, 6 screws | Stand by themselves | Holes in one line |
-| 8 | Pedals | Mallet | 2 pedals, 4 bushes | Tight in the hub | Bronze rings |
+| 8 | Pedals | Mallet | 2 pedals, 4 bushes, pressed in before a pedal goes between its brackets | Tight in the hub | Bronze rings |
 | 9 | Pedal sectors | Press on | 2 | Two flats on the hub | **The end you choose makes a left or right pedal** |
 | 10 | Cross shaft | Push through | Shaft, 2 spring rings | The brackets, then the rings | Both pedals flop about |
 | 11 | Dampers in | Mallet | 4 pins | Tight in fork and ears | Each pedal springs up |

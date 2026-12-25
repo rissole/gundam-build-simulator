@@ -32,7 +32,7 @@ add("CH-789", "Cylinder", "cylinder", [R(X, 58, AXZ, 120, 13, d=FWD), R(X, 100, 
     cut=[R(X, 72, AXZ, 107, 10, d=FWD), R(X-10, 45, AXZ, 20, 4.05), R(X, 66, 31, 13, 3, d=UP)], apart=(0, -90, 120), **D)
 add("CH-795", "Air screw", "cylinder", [R(X, 66, 32, 10, 3, d=UP), R(X, 66, 42, 8, 6, d=UP)], "Lets the air out faster or slower: turn it by hand", "Thread in the cylinder's tail", "Thread", way=[(0, 0, 40)], mat="yellow", apart=(0, -90, 165), **D)
 add("CH-793", "Pedal spring", "spring", [R(X, 106, AXZ, 110, 17, 14, d=FWD)], "Pushes the pedal back up", "Squeezed between cylinder and fork", "Slid over the cylinder", way=[(0, 150, 0)], mat="ochre", made="spring steel", apart=(0, 120, 60), **D)
-add("N-08", "Nut", "spring", [R(X, 209.5, AXZ, 6, 7, d=FWD)], "Locks the fork, and so the pedal's angle", "Thread on the rod", "Thread", way=[(0, 80, 0)], tool="torque wrench", mat="yellow", cut=[R(X, 209, AXZ, 8, 4, d=FWD)], apart=(0, 145, 60), **D)
+add("N-08", "Nut", "spring", [R(X, 209.5, AXZ, 6.5, 7.5, 4.1, d=FWD)], "Locks the fork, and so the pedal's angle", "Thread on the rod", "Thread", way=[(0, 80, 0)], tool="torque wrench", mat="yellow", apart=(0, 145, 60), **D)
 add("CH-794", "Fork", "spring", [R(X, 216, AXZ, 6, 17, d=FWD), B(X-11, X+11, 221, 243, 18, 38), B(X-11, X-6.5, 243, 277, 18, 38), B(X+6.5, X+11, 243, 277, 18, 38)], "Joins the damper to the pedal; screw it in or out to set the pedal's angle", "Thread on the rod, locked by the nut", "Thread, against the spring", way=[(0, 80, 0)], carry="hand", mat="steel", cut=[R(X, 215, AXZ, 27, 4, d=FWD), R(X-12, PIN, AXZ, 24, 4)], apart=(0, 175, 60), **D)
 # --- the frame ---
 BUF = [(195, 232), (195, 292)]
@@ -64,7 +64,7 @@ add("CH-796", "Tread", "treads", [bar(on(X, 32, -8), on(X, 250, -8), .112, .006,
 # --- in the cockpit ---
 add("W-10", "Washer", "floor", [R(250, 60, 10, 2, 10, 5.2, d=UP)], "Spreads the screw's load", "Under the screw's head", "On the screw", spots=[(0, 0, 0), (0, 260, 0)], way=[(0, 0, 80)], mat="steel", apart=(60, -20, -40), **D)
 add("H-10030", "Screw", "floor", screw(250, 60, 12, DN, 30, 10), "Holds the pedals on the floor", "Thread in the cockpit's floor", "Thread", spots=[(0, 0, 0), (0, 260, 0)], way=[(0, 0, 80)], tool="torque wrench", mat="yellow", apart=(60, -20, 0), **D)
-add("CH-797", "Heel plate", "heel", [B(-285, 285, 2, 238, 95, 98), B(-285, -20, 2, 5, 10, 95), B(20, 285, 2, 5, 10, 95), B(-20, 20, 2, 5, 42, 95), B(282, 285, 2, 230, 10, 95), B(-285, -282, 2, 230, 10, 95)], "Your heels rest on it; it hides springs, dampers and sensors", "Two screws into the centre bracket", "Stands on the floor plate", way=[(0, 0, 150)], carry="hand", mat="ivory", made="ribbed aluminium", cut=[R(s*50, 178, 94, 6, 3.2, d=UP) for s in (1, -1)], apart=(0, -560, -230))
+add("CH-797", "Heel plate", "heel", [B(-285, 285, 2, 238, 95, 98), B(-285, -20, 2, 5, 10, 95), B(20, 285, 2, 5, 10, 95), B(-20, 20, 2, 5, 42, 95), B(282, 285, 2, 230, 10, 95), B(-285, -282, 2, 230, 10, 95)], "Your heels rest on it; it hides springs, dampers and sensors", "Two screws into the centre bracket", "Stands on the floor plate", way=[(0, 0, 150)], carry="hand", mat="ivory", made="ribbed aluminium", cut=[R(s*50, 178, 94, 6, 3.2, d=UP) for s in (1, -1)]+[B(*sorted((s*237, s*249)), 234, 239, 94, 99) for s in (1, -1)], apart=(0, -560, -230))
 add("H-06016@heel", "Screw", "heel", screw(50, 178, 98, DN, 16, 6), "Holds the heel plate", "Thread in the centre bracket", "Thread", way=[(0, 0, 50)], tool="torque wrench", mat="yellow", label=False, apart=(0, -560, -170), **D)
 
 W, T, H = "torque wrench", "bench", "floor"
@@ -94,7 +94,7 @@ SEAT = box(-.29, .29, -.42, .44, 12.67, 14.45); STICKS = [box(*sorted((s*.32, s*
 FIXED = [FLOORBOX, SEAT, *STICKS, box(-.60, .60, .92, 1.0, 12.67, 13.00), box(.48, .60, .92, 1.0, 13.0, 14.40), box(-.60, -.48, .92, 1.0, 13.0, 14.40), box(-.6, .6, .92, 1.0, 14.40, 14.55)]
 FITS = [("CH-788", "CH-771", "gears"), ("OR-020", "CH-789", "squeezed seal"), ("OR-008", "CH-790", "squeezed seal"), ("CH-791", "OR-020", "squeezed seal"), ("OR-008", "CH-792", "squeezed seal")]
 next(p for p in P if p.pn == "CH-781").cut.append(kit.box(-.021, .021, .50, .542, 12.60, 12.80))     # the floor socket stands in this notch
-kit.ways(P, {'CH-781': [(0, 0, -0.1)], 'CH-786': [(0, 0, 0.1)], 'CH-787': [(-0.06, 0, 0)], 'CH-787@2': [(0.06, 0, 0)], 'CH-788': "pressed on the pedal's hub before the pedal goes between its brackets"})
+kit.ways(P, {'CH-781': [(0, 0, -0.1)], 'CH-786': [(0, 0, 0.1)], 'CH-787': "pressed into the pedal's hub before the pedal goes between its brackets; go_in() tries the press", 'CH-787@2': "the same, from the other end", 'CH-788': "pressed on the pedal's hub before the pedal goes between its brackets"})
 SUB = Sub("pedals", "Pedals (both)", (771, 799), (-.29, .29, .52, .90, 12.65, 13.02), PAGES, P, fits=FITS, fixed=FIXED, mount=[], view=(-150, 30))
 every = [q for p in P for q in p.placed]; C0 = (at(0, PY, 0)[1], at(0, 0, PZ)[2])
 TURNS, SLIDES = {"CH-786", "CH-787", "CH-787@2", "CH-788", "CH-796"}, {"CH-790", "CH-791", "OR-020", "CH-794", "N-08", "D-08030"}
@@ -106,7 +106,8 @@ def push():
         t = math.radians(a); o = (0, -((PIN-PY)*(1-math.cos(t))+(PZ-AXZ)*math.sin(t))/1000, 0); go = [Turned(q, a, C0) for q in every if q.key in TURNS]; slide = [q for q in every if q.key in SLIDES]
         for q in go:
             for b in stay+walls+boots:
-                if frozenset((q.key, b.key)) not in fits and kit.meet(q, b, budget=400): bad.add(f"pushed {a}: {q.key} runs into {b.key}")
+                v = 0 if frozenset((q.key, b.key)) in fits else kit.meet(q, b, budget=400)
+                if v and not (a == PUSH and (q.key, b.key) == ("CH-786", "CH-782") and v <= .003): bad.add(f"pushed {a}: {q.key} runs into {b.key}")      # at full push the pedal squeezes the front buffer's rubber, up to 3 mm
             for b in slide:
                 if kit.meet(q, b, tuple(-v for v in o), 400): bad.add(f"pushed {a}: {q.key} jams on {b.key}")
             pts = [p for f in q.faces() for p in f[0]]
@@ -160,7 +161,9 @@ def pictures():
     for p in P: p.placed = keepers[p.pn]
     im = Image.new("RGB", (1700, 760), "white"); im.paste(c, (0, 0)); im.paste(d, (850, 0)); im.save(os.path.join(kit.HERE, "pedals-together.jpg"), quality=88)
 if __name__ == "__main__":
-    turn = kit._turn(); bad = kit.check(SUB); kit.table(SUB); own = sorted(push()|go_in())
+    pick = sys.argv[sys.argv.index("pick")+1:] if "pick" in sys.argv else ()
+    if pick: sys.exit(bool(kit.check(SUB, pick=pick)))
+    bad = kit.check(SUB); kit.table(SUB); own = sorted(push()|go_in())
     print(*(f"  FAIL {b}" for b in own), sep="\n") if own else print("Both pedals reach the rubber clear of everything, boots included. The unit goes in with seat and sticks already there; the wrench reaches all four floor screws.")
     if "draw" in sys.argv: pictures()
     sys.exit(bool(bad or own))

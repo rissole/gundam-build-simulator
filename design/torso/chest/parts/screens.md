@@ -5,9 +5,9 @@ One idea: **you build a picture out of squares.** Small display tiles click into
 
 | | Pieces | Part numbers | Pages | Minutes |
 | --- | --- | --- | --- | --- |
-| One panel | 87 | 25 | 10 | about 10 |
+| One panel | 87 | 26 | 10 | about 10 |
 | Main screen | 61 | 24, 16 of them shared with the panel | 9 | about 8 |
-| Everything: four panels, two cables, two link plugs, main screen | 413 | 35 | 21 different | about 50, less what the player saves on panels two to four |
+| Everything: four panels, two cables, two link plugs, main screen | 413 | 36 | 21 different | about 50, less what the player saves on panels two to four |
 
 Pieces and pages: [screens.py](screens.py), [screens.csv](screens.csv). They hold one panel, in the lower place, and the main screen. Rules and room: [README](README.md).
 

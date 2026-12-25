@@ -23,7 +23,7 @@ Two sticks on the cockpit's side walls. Pulling both back rides the cockpit into
 | 2 | Pivot shaft | Drop in | Shaft, spring ring | Its collar, then the ring | It spins |
 | 3 | Pillars | Screw in, by hand | 4 pillars, 4 feet | Each screws into the other through the cheek | A small table |
 | 4 | Centring arms | Stack | Pin, 3 bronze washers, 2 arms | The shaft; the yoke traps them later | Two arms hang loose |
-| 5 | Centring springs | Hook on | 2 springs | Their hooks | Snap: both arms on the pin |
+| 5 | Centring springs | Hook on | 2 springs; swing each arm out 7 mm to slip a hook in | Their hooks | Snap: both arms on the pin |
 | 6 | Yoke | Slide | Key, yoke, pin | The key; the second cheek | The second pin slips between the arms |
 | 7 | **First push** | Push | – | – | One arm goes along, one stays. Let go: back |
 | 8 | Stop sleeves | Press on | 2 rubber sleeves | Tight on the pillars | Black rubber each side of the yoke |

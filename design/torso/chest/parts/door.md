@@ -1,6 +1,6 @@
 # The cockpit door
 
-One idea: **turn the handle and the door lifts itself; pull it down and it snaps shut.** 199 pieces, 54 part numbers (39 of our own, 15 shared hardware), 30 pages, about 29 minutes.
+One idea: **turn the handle and the door lifts itself; pull it down and it snaps shut.** 199 pieces, 54 part numbers (42 of our own, 12 shared hardware), 30 pages, about 29 minutes.
 Pieces and pages: [door.py](door.py), [door.csv](door.csv). Rules and room: [README](README.md).
 
 ![Pulled apart](door-apart.jpg)
@@ -77,7 +77,6 @@ Every page's `tell` line is in door.py. "Held by" is what holds the piece until 
 ## Checked
 
 `door.py`: each piece's way in, the finished door against the cockpit front, strikers and hatch tunnel, and the bolts drawn in 40 mm. `door.py swing`: the whole door with the main screen on it, from shut to level in 3-degree steps, with the springs following. All clear. Tightest: about 4 mm under the tunnel's roof.
-The kit reports one failure: it doesn't accept `CH-620@out`, the second place of the same handle. That is the kit's number rule, not the door.
 
 ## Not proven
 

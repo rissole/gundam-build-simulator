@@ -41,7 +41,7 @@ add("CH-756", "Centring arm", "arms", A1["add"], "Pushes the stick back to the m
 add("CH-755@2", "Thrust washer", "arms", [washer(66.35)], "Lets the arms slip past each other", "Stacked on the shaft", "On the shaft", way=[(120, 0, 0)], mat="brass", made="bronze", label=False)
 add("CH-756@2", "Centring arm", "arms", A2["add"], "The same arm turned round, for the other side", "Turns on the shaft between thrust washers", "On the shaft, against the fixed pin", cut=A2["cut"], way=[(120, 0, 0)], carry="hand", mat="ochre", label=False)
 add("CH-755@3", "Thrust washer", "arms", [washer(77.6)], "Lets the arms slip past the yoke", "Trapped by the yoke", "On the shaft", way=[(120, 0, 0)], mat="brass", made="bronze", label=False)
-add("CH-757", "Centring spring", "springs", [R(62, -27.5, -86, 55, 4, 2.6, d=(0, 1, 0))]+[R(62, 28 if s > 0 else -35, -86, 7, 1.2, d=(0, 1, 0)) for s in (1, -1)], "Pulls both arms together on the pin", "A hook in each arm", "Its hooks", spots=[(0, 0, 0), (10, 0, 0)], way=[(0, 0, -60)], mat="steel", made="spring steel")
+add("CH-757", "Centring spring", "springs", [R(62, -27.5, -86, 55, 4, 2.6, d=(0, 1, 0))]+[R(62, 28 if s > 0 else -35, -86, 7, 1.2, d=(0, 1, 0)) for s in (1, -1)], "Pulls both arms together on the pin", "A hook in each arm", "Its hooks", spots=[(0, 0, 0), (10, 0, 0)], mat="steel", made="spring steel")
 add("CH-759", "Key", "yoke", [B(100, 130, -3, 3, 7, 12.8)], "Makes yoke and shaft turn as one", "Sunk in both", "Tight in the shaft's slot", way=[(0, 0, 50)], mat="yellow")
 BLOCK = B(138, 182, -20, 20, 0, 80)
 add("CH-758", "Yoke", "yoke", [R(79.2, 0, 0, 106.8, 14), R(90, 0, 0, 92, 22), B(79.2, 90, -9, 9, -72, 0), BLOCK], "Joins the stick to the shaft; its lower arm pushes the centring arms", "The key; the second cheek keeps it on", "Slid against the shaft's step", way=[(150, 0, 0)], carry="hand", mat="dark", made="cast steel",
@@ -63,7 +63,7 @@ add("CH-771", "Angle sensor", "sensor", [B(32, 44, -73, -35, -17, 17), B(38, 44,
 add("H-06016", "Screw M6×16", "sensor", screw(38, -54, 24, OUT, 16, 6), "Holds the angle sensor", "Thread in the cheek", "Thread", spots=[(0, 0, 0), (0, 0, -48)], way=[(-45, 0, 0)], tool="torque wrench", mat="yellow")
 SEC = [(-46*math.cos(a), 46*math.sin(a)) for a in [math.radians(-27+6*i) for i in range(10)]]
 add("CH-770", "Gear sector", "sector", [yz([(0, -14), *SEC, (0, 14)], 20, 30), R(20, 0, 0, 10, 16), B(20, 30, -8, 8, 12, 33)], "Its teeth turn the sensor's small gear five times as far as the stick", "Split hub, squeezed on the shaft by a screw; a flat sets it straight", "On the shaft", way=[(-45, 0, 0)], mat="brass", made="bronze", cut=[R(19, 0, 0, 12, 8.05), B(19, 31, -1, 1, 8, 34), R(25, -9, 26, 20, 3, d=(0, 1, 0))])
-add("H-06016@sector", "Screw M6×16", "sector", screw(25, 8, 26, (0, -1, 0), 16, 6), "Squeezes the sector's hub", "Thread in the hub", "Thread", way=[(-45, 0, 0)], tool="torque wrench", mat="yellow", label=False)
+add("H-06016@sector", "Screw M6×16", "sector", screw(25, 8, 26, (0, -1, 0), 16, 6), "Squeezes the sector's hub", "Thread in the hub", "Thread", way=[(-45, 20, 0), (0, 20, 0)], tool="torque wrench", mat="yellow", label=False)
 EAR = [B(0, 8, s*160-75, s*160+75, -96, -30) for s in (1, -1)]
 add("CH-772", "Wall plate", "plate", [B(0, 14, -88, 88, -96, 75), *EAR, *[B(14, 43.5, *sorted((s*84.5, s*88)), -96, -28) for s in (1, -1)]], "Carries the whole stick; two keyholes hang it on the wall rail", "Four screws into the feet", "Lies on the feet", way=[(-70, 0, 0)], carry="hand", mat="cockpit", made="aluminium",
     cut=[B(-1, 15, *sorted((s*60, s*90)), -28, 76) for s in (1, -1)]+[c for y, z in POST for c in (R(-1, y, z, 16, 4.1), R(-1, y, z, 9.5, 6.4))]+[c for y in SCREWS for c in (R(-1, y, SZ, 10, 5.4), B(-1, 9, y-5.4, y+5.4, SZ-24, SZ), R(-1, y, SZ-24, 10, 10.8))])
@@ -136,6 +136,7 @@ FIXED = [RAIL, box(.5805, .60, -.43, .884, 12.69, 13.298), box(.561, .5795, .13,
 LOOSE = ("H-10030", "W-10", "CH-778-3")                       # already in the wall when the unit arrives
 CARRY = [(-.10, 1.40, .37), (-.10, 0, .37), (-.026, 0, .37), (-.026, 0, .024), (0, 0, .024)]
 FITS = [("CH-770", "CH-771", "gears"), ("CH-779-1", "CH-773", "the boot's neck stretches over the tube"), ("CH-779-1", "CH-779-2", "squeezed rubber"), ("CH-779-1", "CH-779-3", "squeezed rubber"), ("CH-762", "CH-760", "squeezed rubber"), ("CH-778-1", "CH-778-2", "plug"), ("CH-779-1", "CH-778-1", "the soft neck pushes the wire's end aside on its way down")]
+kit.ways(P, {"CH-757": "each arm is swung out 7 mm, 5 degrees, to slip its hook in; let go, they close on the pin"})
 SUB = Sub("sticks", "Pilot's stick (one of two)", (751, 779), (.32, .5805, -.18, .50, 12.92, 13.50), PAGES, P, fits=FITS, fixed=FIXED, mount=(), view=(-34, 22), units=2)
 
 class Turned(Placed):
@@ -231,7 +232,9 @@ def pictures():
     for p in P: p.placed = real[p.pn]
     im = Image.new("RGB", (1700, 900), "white"); im.paste(a, (0, 0)); im.paste(b, (850, 0)); im.save(os.path.join(kit.HERE, "sticks-together.jpg"), quality=88)
 if __name__ == "__main__":
-    turn = kit._turn(); bad = kit.check(SUB); kit.table(SUB); own = sorted(swing()|hang())
+    pick = sys.argv[sys.argv.index("pick")+1:] if "pick" in sys.argv else ()
+    if pick: sys.exit(bool(kit.check(SUB, pick=pick)))
+    bad = kit.check(SUB); kit.table(SUB); own = sorted(swing()|hang())
     print(*(f"  FAIL {b}" for b in own), sep="\n") if own else print("The stick swings to both stops clear of everything. The unit goes in with the seat already there; both rail screws and the socket are in sight.")
     if "draw" in sys.argv: pictures()
     sys.exit(bool(bad or own))

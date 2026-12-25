@@ -39,22 +39,22 @@ def block(s, ear):
     a = [LB(.180, .243, s-.02, s+.02, .046, .121)]
     return a+([LB(.243, .251, s-.02, s+.02, .088, .112), LB(.243, .272, s+.012, s+.02, .090, .110)] if ear else [])
 def bcut(s, ear): return [LR(XF, s-.03, s+.03, N, T), LR(XG, s-.03, s+.03, NG, .0185), hole(L(.249, s, N), IN, .04, .0031)]+([LX(.24, .26, s, NG, .0051)] if ear else [])
-add("CH-718-B", "Eared block", "blocks", block(.335, 1), "Same, with an ear: its ledge comes to rest on the strut", "one screw through block and tube", "tight on the tube", cut=bcut(.335, 1), way=[al(-.38)], mat="steel", made="aluminium", apart=al(-.03, .10), **M)
+add("CH-718-B", "Eared block", "blocks", block(.335, 1), "Same, with an ear: its ledge comes to rest on the strut", "one screw through block and tube", "tight on the tube", cut=bcut(.335, 1), way=[al(-.38)], mat="steel", made="aluminium", apart=al(-.03, .10), hands=True, **M)
 add("CH-718-A", "Guide block", "blocks", block(.07, 0), "Runs down a guide tube when the seat strokes", "one screw through block and tube", "tight on the tube", cut=bcut(.07, 0), way=[al(-.12)], mat="dark", made="aluminium", apart=al(-.13, .06), **M)
 for t, s, a in (("", .07, al(-.19, .06)), ("@upper", .335, al(-.09, .10))):
     add("CH-719"+t, "Guide bush", "blocks", [LR(XG, s-.02, s+.02, NG, .0185, .015)], "Bronze for the guide tube to slide in", "pressed into the block", "tight in its bore", way=[al(-.06)], tool="mallet", carry="pocket", mat="brass", made="bronze", apart=a, **M)
 for t, s, a in (("@block", .07, al(-.13, .06)), ("@upper", .335, al(-.03, .10))):
     add("H-06025"+t, "M6 × 25 screw", "blocks", screw(L(.243, s, N), IN, .025, .006), "Fixes a block to the tube", "thread in the tube", "its thread", way=[(.05, 0, 0)], apart=tuple(p+q for p, q in zip(a, (.07, 0, 0))), **S, **M)
 bar_b = [LB(-.243, .243, .185, .215, .0745, .0825)]; bar_p = [box(-.243, .243, .155, .185, ZC-.0205, ZC-.0125)]
-add("CH-720", "Cross bar", "bar", bar_b, "Stiffens the back; the belt reel hangs on it", "two screws into the hoop", "lies on the hoop", cut=[rod(L(s*XF, .20, .09), [-a for a in V], .03, .0031) for s in (1, -1)]+[rod(L(s*.044, .20, .09), [-a for a in V], .03, .0031) for s in (1, -1)], way=[al(0, .10)], mat="dark", apart=al(0, .11))
+add("CH-720", "Cross bar", "bar", bar_b, "Stiffens the back; the belt reel hangs on it", "two screws into the hoop", "lies on the hoop", cut=[rod(L(s*XF, .20, .09), [-a for a in V], .03, .0031) for s in (1, -1)]+[rod(L(s*.044, .20, .09), [-a for a in V], .03, .0031) for s in (1, -1)]+[rod(L(0, .20, .09), [-a for a in V], .03, .005)], way=[al(0, .10)], mat="dark", apart=al(0, .11))      # both cross bars have all five holes: one part
 add("H-06025@bar", "M6 × 25 screw", "bar", screw(L(XF, .20, .0825), [-a for a in V], .025, .006), "Holds the cross bar", "thread in the hoop", "its thread", way=[al(0, .06)], apart=al(0, .16), **S, **M)
 lug = [ball((XF, YC, ZC), .0165), rod((XF, YC, ZC), AY, .070, .0165), LR(XF, -.0455, .025, N, .0165)]
-add("CH-717", "Corner lug", "lugs", lug, "Joins back and pan; the lap belt pulls on it", "a pin through each tube", "pushed onto the hoop's leg", cut=[rod((XF, YC+.018, ZC), AY, .06, T), LR(XF, -.030, .03, N, T), rod((.205, -.02, ZC), AX, .04, .003), LX(.205, .245, 0, N, .003), rod((.20, YC, ZC), AX, .039, .005)], way=[al(-.10)], mat="steel", made="cast steel", apart=(0, .0, -.13), **M)
+add("CH-717", "Corner lug", "lugs", lug, "Joins back and pan; the lap belt pulls on it", "a pin through each tube", "pushed onto the hoop's leg", cut=[rod((XF, YC+.018, ZC), AY, .06, T), LR(XF, -.030, .03, N, T), rod((.205, -.02, ZC), AX, .04, .003), LX(.205, .245, 0, N, .003), rod((.20, YC, ZC), AX, .050, .005)], way=[al(-.10)], mat="steel", made="cast steel", apart=(0, .0, -.13), **M)
 add("D-06030", "Ø6 × 30 pin", "lugs", [LX(.210, .240, 0, N, .003)], "Locks the lug to the hoop", "driven through lug and tube", "tight in its hole", way=[(.06, 0, 0)], tool="mallet", carry="pocket", mat="yellow", apart=(.08, 0, -.13), **M)
 P[0].cut += [LX(s*.225-.02, s*.225+.02, 0, N, .003) for s in (1, -1)]
 add("CH-716", "Pan hoop", "pan", pan, "The shape you sit on", "a pin in each corner lug", "pushed into both lugs", cut=[rod((s*XF-.02, -.02, ZC), AX, .04, .003) for s in (1, -1)]+[rod((s*XF, .17, ZC-.02), UP, .02, .0031) for s in (1, -1)]+[rod((-XF, .28, ZC-.03), UP, .03, .0031)], way=[(0, .12, 0)], carry="two-hand", made="bent steel tube, 25 mm", apart=(0, .20, -.13))
 add("D-06030@pan", "Ø6 × 30 pin", "pan", [rod((.210, -.02, ZC), AX, .030, .003)], "Locks the lug to the pan", "driven through lug and tube", "tight in its hole", way=[(.06, 0, 0)], tool="mallet", carry="pocket", mat="yellow", apart=(.08, .06, -.13), **M)
-add("CH-720@pan", "Cross bar", "panbar", bar_p, "Stiffens the pan; the strap between your legs pulls on it", "two screws into the pan", "held up by hand until the first screw bites", cut=[rod((s*XF, .17, ZC-.03), UP, .03, .0031) for s in (1, -1)]+[rod((0, .17, ZC-.03), UP, .03, .005)], way=[(0, 0, -.10)], mat="dark", apart=(0, .20, -.23))
+add("CH-720@pan", "Cross bar", "panbar", bar_p, "Stiffens the pan; the strap between your legs pulls on it", "two screws into the pan", "held up by hand until the first screw bites", cut=[rod((s*XF, .17, ZC-.03), UP, .03, .0031) for s in (1, -1)]+[rod((s*.044, .17, ZC-.03), UP, .03, .0031) for s in (1, -1)]+[rod((0, .17, ZC-.03), UP, .03, .005)], way=[(0, 0, -.10)], mat="dark", apart=(0, .20, -.23))
 add("H-06025@panbar", "M6 × 25 screw", "panbar", screw((XF, .17, ZC-.0205), UP, .025, .006), "Holds the cross bar", "thread in the pan", "its thread", way=[(0, 0, -.06)], apart=(0, .20, -.28), **S, **M)
 def web(m, t):                                                 # hooks over the front half of both tubes
     half = [m(s*.2255-.0145, s*.2255+.0145, t-.018, t+.018, N-T-.003, N) for s in (1, -1)]
@@ -77,9 +77,9 @@ teeth = [prism([sn(turn((RS+r, RN+o), (RS, RN), i*math.pi/6)) for r, o in TOOTH]
 add("CH-722", "Reel frame", "spool", [LB(-.051, .051, .165, .245, .0825, .0855)]+[LB(*sorted((s*.031, s*.036)), .165, .245, .0825, .145) for s in (1, -1)]+[LB(*sorted((s*.038, s*.050)), .19, .21, .0825, .0905) for s in (1, -1)], "Carries the shaft and the pawl", "two screws through the cross bar", "lies on the bench", cut=[LX(-.06, .06, RS, RN, .0052), LX(.03, .054, *PV, .003)]+[rod(L(s*.044, .20, .092), [-a for a in V], .02, .003) for s in (1, -1)], way=[al(0, .12)], mat="dark", apart=al(0, .30))
 add("CH-723", "Spool", "spool", [LX(-.029, .029, RS, RN, .011)]+[LX(a, a+.0025, RS, RN, .028) for a in (-.029, .0265)], "The belt winds on it", "a flat on the shaft", "between the frame's two walls", cut=[LX(-.03, .03, RS, RN, .005)], way=[al(0, .09)], mat="steel", apart=al(0, .42))
 add("CH-729", "Reel belt", "spool", [LX(-.020, .020, RS, RN, .026, .0112), LB(-.020, .020, RS, .475, .088, .0900), LB(-.078, .078, .47, .50, .0875, .0903)], "Joins both shoulder straps to the reel", "its end is caught in the spool", "wound on by hand", cut=[LB(*sorted((s*.0445, s*.0655)), .4815, .4885, .08, .10) for s in (1, -1)], way=[al(0, .09)], mat="red", made="woven belt with a steel yoke", apart=al(0, .54))
-add("CH-724", "Reel shaft", "spool", [LX(-.046, .048, RS, RN, .005)], "Belt, ratchet and spring turn as one on it", "a spring ring at one end, the spring cover at the other", "in both walls", cut=[LX(.0418, .0437, RS, RN, .006, .0043)], way=[(.12, 0, 0)], mat="steel", carry="pocket", apart=al(0, .42)[:0]+(.17, *al(0, .42)[1:]))
+add("CH-724", "Reel shaft", "spool", [LX(-.046, .048, RS, RN, .005)], "Belt, ratchet and spring turn as one on it", "a spring ring at one end, the spring cover at the other", "in both walls", cut=[LX(.0418, .0432, RS, RN, .006, .0043)], way=[(.12, 0, 0)], mat="steel", carry="pocket", apart=al(0, .42)[:0]+(.17, *al(0, .42)[1:]))
 add("CH-725", "Ratchet wheel", "ratchet", [LX(*XR, RS, RN, .0165)]+teeth, "Twelve teeth for the pawl to catch", "a flat on the shaft; a spring ring keeps it on", "on the shaft", cut=[LX(.03, .05, RS, RN, .005)], way=[(.05, 0, 0)], mat="steel", carry="pocket", made="hardened steel", apart=(.23, *al(0, .42)[1:]))
-add("R-10", "Spring ring for Ø10", "ratchet", [LX(.0420, .0435, RS, RN, .008, .0045)], "Keeps wheel and shaft in", "snaps into the shaft's groove", "its groove", way=[(.04, 0, 0)], mat="yellow", carry="pocket", made="spring steel", apart=(.28, *al(0, .42)[1:]))
+add("R-10", "Spring ring for Ø10", "ratchet", [LX(.0420, .0430, RS, RN, .0085, .0045)], "Keeps wheel and shaft in", "snaps into the shaft's groove", "its groove", way=[(.04, 0, 0)], mat="yellow", carry="pocket", made="spring steel", apart=(.28, *al(0, .42)[1:]))
 add("D-06020", "Ø6 × 20 pin", "ratchet", [LX(.0325, .0525, *PV, .003)], "The pawl swings on it", "driven into the frame's wall", "tight in its hole", way=[(.05, 0, 0)], tool="mallet", mat="steel", carry="pocket", apart=(.33, *al(.10, .42)[1:]))
 add("CH-726", "Weighted pawl", "ratchet", pawl(FREE), "Its weight holds it clear of the teeth; a jerk throws it in", "a push-on fit over the pin's ridge", "on its pin", cut=[LX(.03, .05, *PV, .003)], way=[(.05, 0, 0)], mat="brass", carry="pocket", apart=(.28, *al(.10, .42)[1:]))
 add("CH-727", "Clock spring", "clock", [rod(L(-.0365, RS, RN), IN, .0085, .019, .006)], "Winds the slack back in", "its inner end in the shaft's slot, its outer end in the cover", "hooked on the shaft", way=[(-.05, 0, 0)], mat="steel", carry="pocket", made="spring steel strip", apart=(-.12, *al(0, .42)[1:]))
@@ -91,7 +91,7 @@ E0, E1 = EYE
 add("CH-713", "Strut rod", "rod", [LR(XS, -.040, .326, NG, .006), LX(XS-.010, XS+.010, E1, NG, .012)], "The seat hangs on its eye", "the piston on its other end", "lies on the bench", cut=[LX(.25, .28, E1, NG, .005)], way=[(.12, 0, 0)], mat="steel", apart=(.18, *al(.24, .0)[1:]), **M)
 add("CH-714", "Strut cap", "rod", [LR(XS, -.025, 0, NG, .011), LR(XS, 0, .006, NG, .0135)], "Guides the rod and shuts the tube", "thread in the tube", "loose on the rod", cut=[LR(XS, -.03, .01, NG, .006)], way=[al(-.10)], mat="brass", carry="pocket", made="bronze", apart=(.18, *al(.14)[1:]), **M)
 add("CH-712", "Piston", "rod", [LR(XS, -.040, -.025, NG, .0108)], "Pushes on the rings", "thread on the rod", "its thread", cut=[LR(XS, -.05, -.02, NG, .006)], way=[al(-.08)], mat="steel", carry="pocket", apart=(.18, *al(.10)[1:]), **M)
-add("CH-711", "Crush ring", "rings", [LR(XS, -.160, -.130, NG, .0105, .0085)], "Folds up once, in a crash, and takes the blow", "stacked between tube and piston", "drops into the tube", way=[al(-.20)], at=[al(.03*i) for i in range(4)], mat="copper", carry="pocket", made="soft aluminium, copper coloured", apart=(.18, *al(-.02)[1:]), **M)
+add("CH-711", "Crush ring", "rings", [LR(XS, -.160, -.130, NG, .0105, .0085)], "Folds up once, in a crash, and takes the blow", "stacked between tube and piston", "drops into the tube", way=[al(-.20)], at=[al(.03*i) for i in (3, 2, 1, 0)], mat="copper", carry="pocket", made="soft aluminium, copper coloured", apart=(.18, *al(-.02)[1:]), **M)
 add("CH-710", "Strut tube", "rings", [LR(XS, -.174, 0, NG, .0135), LX(XS-.010, XS+.010, E0, NG, .012)], "Holds the rings in line", "the cap's thread", "slides over rod and rings", cut=[LR(XS, -.160, .01, NG, .011), LX(.25, .28, E0, NG, .005)], way=[al(-.25)], made="steel tube", apart=(.18, *al(-.11)[1:]), **M)
 
 # --- base: rails, slide, lock, guides ---------------------------------------------------------------------------------
@@ -107,7 +107,7 @@ bz = F+.054                                                    # top of the slid
 ear = [box(.243, .251, YC-.019, YC+.015, F+.040, F+.087)]; EY, EZ = L(0, E0, NG)[1:]
 add("CH-702", "Slide beam", "slide", [box(X-.0195, X+.0195, -.20, .20, F+.019, F+.0265), box(X-.008, X+.008, -.20, .20, F+.0265, F+.034), box(.155, .245, -.20, .20, F+.034, bz), LR(XG, -.215, -.155, NG, .022), rod((*PIN, bz), UP, .028, .010), box(.184, .200, .010, .030, bz, F+.107), box(.243, .251, EY-.013, EY+.013, F+.040, EZ+.013)],
     "Runs in the rail and carries everything above", "its foot is caught in the rail", "in the rail's slot", cut=[LR(XG, -.20, -.14, NG, .015), LX(.17, .23, -.178, NG, .004), rod((*PIN, F+.03), UP, .02, .0048), rod((*PIN, F+.042), UP, .05, .0078), rod((.17, .020, F+.099), AX, .032, .004), LX(.24, .26, E0, NG, .005)]
-    +[rod((x, y, F+.035), UP, .03, .003) for x in TX for y in (-.174, .151)], way=[(0, .45, 0)], mat="steel", made="steel", carry="two-hand", apart=(0, 0, -.22), **M)
+    +[rod((x, y, F+.035), UP, .03, .003) for x in TX for y in (-.174, .151)], way=[(0, .45, 0)], mat="steel", made="steel", carry="two-hand", apart=(0, 0, -.22), hands=True, **M)
 for t, y, a in (("@slide", -.190, (0, -.0, -.13)), ("@slide2", .135, (0, 0, -.13))):
     add("CH-703"+t, "Tie bar", "bridge", tie(y, y+.032, bz, bz+.012), "Makes the two beams one slide", "two screws in each beam", "lies on the beams", cut=[rod((s*x, y+.016, bz-.001), UP, .02, .003) for s in (1, -1) for x in TX], way=[(0, .0, .06)], mat="dark", made="aluminium", apart=a)
 add("H-06025@slide", "M6 × 25 screw", "bridge", screw((TX[0], -.174, bz+.012), DOWN, .025, .006), "Holds a tie bar", "thread in the beam", "its thread", way=[(0, 0, .05)], at=[(x, y, 0) for x in (0, TX[1]-TX[0]) for y in (0, .325)], apart=(0, 0, -.09), **S, **M)
@@ -134,26 +134,26 @@ add("H-06025@head", "M6 × 25 screw", "drop", screw(L(XG, .432, NG), [-a for a i
 # --- pads --------------------------------------------------------------------------------------------------------------
 add("CH-734", "Seat pad", "pads", [box(-.195, .195, .012, .392, 12.906, 12.950), box(-.17, .17, .3865, .398, 12.886, 12.907)], "You sit on it", "its lip over the pan's front; two press studs", "its lip", cut=[box(-.022, .022, .190, .206, 12.88, 12.96)], way=[(0, 0, .16)], carry="hand", mat="leather", made="foam in a leather cover", apart=(0, .20, .12))
 add("CH-735", "Back pad", "pads", [LB(-.195, .195, .03, .66, 0, .0455)]+[LB(*sorted((s*.14, s*.16)), .65, .757, .040, .0455) for s in (1, -1)]+[LB(*sorted((s*.14, s*.16)), .7535, .757, .040, .078) for s in (1, -1)], "You lean on it", "two hooks over the hoop; two press studs", "hangs by its hooks", way=[al(.03, -.10), al(.03, 0)], carry="hand", mat="leather", made="foam in a leather cover", apart=al(0, -.30))
-def bolster(m, c): return [m(.2445, .2885, c-.15, c+.15, -.030, .044)]+[g for t in (-.075, .055) for g in (m(.2420, .2640, c+t-.008, c+t+.008, .040, .076), m(.2255, .2425, c+t-.008, c+t+.008, .0465, .0775))]
-for t, m, c, cut, a in (("", PB, .195, tube([(XF, -.05, ZC), (XF, .40, ZC)], T), (.14, .20, .06)), ("@back", LB, .24, tube([L(XF, -.05, N), L(XF, .7, N)], T), (.17, *al(0, -.20)[1:]))):
+def bolster(m, c): return [m(.2445, .2885, c-.15, c+.15, -.030, .044)]+[g for t in (-.064, .064) for g in (m(.2420, .2640, c+t-.008, c+t+.008, .040, .076), m(.2255, .2425, c+t-.008, c+t+.008, .0465, .0775))]
+for t, m, c, cut, a in (("", PB, .188, tube([(XF, -.05, ZC), (XF, .40, ZC)], T), (.14, .20, .06)), ("@back", LB, .24, tube([L(XF, -.05, N), L(XF, .7, N)], T), (.17, *al(0, -.20)[1:]))):
     add("CH-737"+t, "Bolster", "bolster", bolster(m, c), "Holds you from the side; the same four all round", "two spring clips over the tube", "its clips", cut=cut, way=[(.06, 0, 0)], mat="leather", made="foam in a leather cover, steel clips", apart=a, **M)
 
 # --- harness -----------------------------------------------------------------------------------------------------------
 BZ, OUTB = 13.06, .040                                         # middle of the buckle; how far the tongues are drawn short of it
-def tongue(o): return [o(.016, .040, -.011, .011, .206, .209), o(.038, .066, -.017, .017, .206, .209)], [o(.0225, .0295, -.0035, .0035, .20, .215), o(.0496, .0564, -.0106, .0106, .20, .215)]
+def tongue(o): return [o(.016, .046, -.011, .011, .206, .209), o(.0447, .066, -.017, .017, .206, .209)], [o(.0225, .0295, -.0035, .0035, .20, .215), o(.0496, .0564, -.0106, .0106, .20, .215)]
 lap = lambda a0, a1, b0, b1, y0, y1: box(a0+OUTB, a1+OUTB, y0, y1, BZ-.016+b0, BZ-.016+b1)
 sho = lambda a0, a1, b0, b1, y0, y1: box(.0185+b0, .0185+b1, y0, y1, BZ+a0+OUTB, BZ+a1+OUTB)
 def lock(o): return [o(.045, .061, -.015, .015, .2095, .212), o(.0502, .0558, -.010, .010, .2010, .2100)]
 add("CH-740", "Leg strap", "lap", [box(-.015, .015, .155, .199, ZC-.0125, ZC-.0095), box(-.015, .015, .197, .199, ZC-.0125, BZ-.040), box(-.020, .020, .195, .201, BZ-.043, BZ-.037)], "Stops you sliding out under the lap belt; the buckle sits on it", "one screw into the pan's cross bar", "its plate lies on the bar", cut=[rod((0, .17, ZC-.02), UP, .02, .005)], way=[(0, -.0, .16)], mat="red", made="woven belt, steel ends", apart=(0, .20, .02))
 add("H-10035@leg", "M10 × 35 screw", "lap", screw((0, .17, ZC-.0095), DOWN, .035, .010), "Anchors the leg strap", "thread in the cross bar", "its thread", way=[(0, 0, .06)], apart=(0, .15, .02), **S)
-a0, a1 = (.205, YC, ZC), (.205, .075, 13.012); a2 = (.0930, .2045, BZ-.016)
-add("CH-738", "Lap strap", "lap", [rod((.2035, YC, ZC), AX, .003, .014), hang(a0, a1, .030), hang((.205, .073, 13.011), a2, .030), box(.082, .101, .2030, .2050, BZ-.031, BZ-.001)], "Holds your hips", "a swivel screw into the corner lug", "its eye on the screw", cut=[rod((.19, YC, ZC), AX, .03, .0052), box(.0895, .0965, .19, .2055, BZ-.0265, BZ-.0055)], way=[(-.0, .05, .10), (-.012, 0, 0)], mat="red", made="woven belt, steel eye", apart=(-.0, .13, .16), **M)
+a0, a1 = (.205, YC, ZC), (.205, .075, 13.012); a2 = (.0930, .2040, BZ-.016)
+add("CH-738", "Lap strap", "lap", [rod((.2035, YC, ZC), AX, .003, .014), hang(a0, a1, .030), hang((.205, .073, 13.011), a2, .030), box(.082, .101, .2030, .2050, BZ-.031, BZ-.001)], "Holds your hips", "a swivel screw into the corner lug", "its eye on the screw", cut=[rod((.19, YC, ZC), AX, .03, .0052), box(.0895, .0965, .19, .2075, BZ-.0265, BZ-.0055)], way=[(-.0, .05, .10), (-.012, 0, 0)], mat="red", made="woven belt, steel eye", apart=(-.0, .13, .16), **M).soft = "a belt lies either way round"
 add("H-10035@lap", "Lap anchor, M10 × 35", "lap", screw((.2035, YC, ZC), AX, .035, .010), "The lap belt pulls on it", "thread in the corner lug", "its thread", way=[(-.05, 0, 0)], apart=(-.08, .06, .10), **S, **M)
 XH, NB = .055, .0855; pz = BZ+.0532+OUTB
 A, B, D = L(XH, .7610, N), L(XH, .7540, NB), L(XH, .476, NB); H1, H2, H3 = (.0185, .204, pz-.010), (XH, .155, 13.45), (XH, -.13, 13.700)
 flat = lambda a, b: bar(a, b, .030, .002, V)
-add("CH-739", "Shoulder strap", "shoulder", [flat(H1, H2), flat(H2, H3), flat(H3, A), flat(A, B), LB(XH-.015, XH+.015, .474, .7545, NB-.001, NB+.001), box(.0035, .0335, .2030, .2050, pz-.012, pz+.008)], "Holds your chest back", "a strap lock at each end", "hangs over the hoop", cut=[LB(XH-.0105, XH+.0105, .4815, .4885, .06, .10), box(.0080, .0290, .18, .2055, pz-.0035, pz+.0035)], way=[al(.30)], mat="red", made="woven belt", apart=(.10, *al(.10, -.40)[1:]), **M)
-def ylock(): return [LB(XH-.015, XH+.015, .477, .493, .0905, .0930), LB(XH-.010, XH+.010, .4822, .4878, .0835, .0910)]
+add("CH-739", "Shoulder strap", "shoulder", [flat(H1, H2), flat(H2, H3), flat(H3, A), flat(A, B), LB(XH-.015, XH+.015, .474, .7545, NB-.001, NB+.001), box(.0035, .0335, .2030, .2050, pz-.012, pz+.008)], "Holds your chest back", "a strap lock at each end", "hangs over the hoop", cut=[LB(XH-.0105, XH+.0105, .4815, .4885, .06, .10), box(.0080, .0290, .18, .2055, pz-.0035, pz+.0035)], way=[al(.30)], mat="red", made="woven belt", apart=(.10, *al(.10, -.40)[1:]), **M).soft = "a belt lies either way round"
+def ylock(): return [LB(XH-.015, XH+.015, .477, .493, .0905, .0930), LB(XH-.010, XH+.010, .4822, .4878, .0820, .0910)]
 add("CH-743@yoke", "Strap lock", "shoulder", ylock(), "Pins a strap to the plate behind it", "its bar snaps through both slots", "pushed through by hand", way=[al(0, .05)], mat="yellow", carry="pocket", made="spring steel", apart=al(0, .54), **M)
 add("CH-741", "Strap guide", "guide", [LB(-.088, .088, .7665, .773, .050, .074)]+[LB(a, b, .744, .768, .050, .074) for a, b in ((-.088, -.075), (-.035, .035), (.075, .088))], "Keeps the straps on your shoulders", "two screws into the hoop", "sits astride the hoop", cut=[rod(L(-.17, TOP, N), AX, .34, T)]+[LR(s*.02, .74, .78, N, .003) for s in (1, -1)], way=[al(.08)], mat="steel", made="polished steel", apart=al(.18, -.10))
 add("H-06040", "M6 × 40 screw", "guide", screw(L(.02, .773, N), [-a for a in U], .040, .006), "Holds the strap guide", "thread in the hoop", "its thread", way=[al(.06)], apart=al(.25, -.10), **S, **M)
@@ -185,7 +185,7 @@ add("CH-749-A", "Suit socket", "suit", [box(-.245, -.205, .262, .298, ZC-.034, Z
 add("H-06025@suit", "M6 × 25 screw", "suit", screw((-XF, .28, ZC-.034), UP, .025, .006), "Holds the suit socket", "thread in the pan tube", "its thread", way=[(0, 0, -.05)], apart=(-.12, .20, -.22), **S)
 add("CH-749-B", "Suit lead", "suit", tube([(-.238, .262, ZC-.028), (-.238, .10, ZC-.034), (-.264, .04, ZC-.060), (-.264, .04, ZC-.08)], .004)+[rod((-.264, .04, ZC-.125), UP, .05, .010)], "Power, air sensor and voice for the suit", "plugs into the socket's back", "its plug", way=[(-.0, -.06, -.0)], mat="copper", made="braided cable with a plug", apart=(-.20, .06, -.10))
 add("H-12040", "M12 × 40 screw", "bolt", screw((X, -.28, F+.0085), DOWN, .040, .012), "Holds the seat to the cockpit", "thread in the cockpit's floor", "its thread", way=[(0, 0, .04)], at=((0, 0, 0), (0, .54, 0)), apart=(0, 0, -.18), **S, **M)
-add("W-12", "M12 washer", "bolt", [rod((X, -.28, F+.006), UP, .0025, .012, .0063)], "Under a floor screw's head", "under the screw", "lies in the rail", way=[(0, 0, .04)], at=((0, 0, 0), (0, .54, 0)), mat="steel", carry="pocket", apart=(0, 0, -.21), **M)
+add("W-12", "M12 washer", "bolt", [rod((X, -.28, F+.006), UP, .0025, .012, .0062)], "Under a floor screw's head", "under the screw", "lies in the rail", way=[(0, 0, .04)], at=((0, 0, 0), (0, .54, 0)), mat="steel", carry="pocket", apart=(0, 0, -.21), **M)
 P.sort(key=lambda p: p.pn == "H-12040")                        # washers before their screws
 order = {"W-10": "H-10035", "W-10@low": "H-10035@low"}
 for w_, h in order.items():
@@ -238,7 +238,7 @@ FIX = slabs(); GO = .37; MOUNT = [(0, 1.6-.2*i, GO) for i in range(9)]
 STILL = {"CH-701", "CH-703", "CH-703@front", "H-06025@rear", "H-06025@front", "H-12040", "W-12"}                                 # stays on the floor when the slide moves
 BASE = STILL | {"CH-702", "CH-703@slide", "CH-703@slide2", "H-06025@slide", "CH-704", "CH-705", "CH-706", "CH-707", "H-08025", "P-03020", "CH-708", "D-08040", "CH-709", "H-06025@head", "CH-710", "CH-711", "CH-714", "H-10035@low", "W-10@low"}
 ALL = {p.pn for p in P}; BUCKET = ALL-BASE; HEAD = {"CH-731", "CH-732", "CH-736"}; NOFLOOR = {f"neighbour {i+1}" for i in range(len(FIX))}
-SUB = Sub("seat", "Pilot's seat", (701, 749), (-.29, .29, -.42, .44, F-.05, 14.45), G, P, fits=[("CH-729", "CH-723", "the belt is wound on, which a straight way in can't show; turning() checks it at rest")], fixed=FIX, mount=MOUNT, moves=[
+SUB = Sub("seat", "Pilot's seat", (701, 749), (-.29, .29, -.42, .44, F-.05, 14.45), G, P, fits=[("CH-729", "CH-723", "the belt is wound on, which a straight way in can't show; turning() checks it at rest"), ("CH-734", "CH-738", "the soft lap strap is held aside while the pad goes in; turning() checks both at rest")], fixed=FIX, mount=MOUNT, moves=[
     ("the slide goes forward", ALL-STILL-{"CH-704"}, lambda t: (0, .04*t, 0), {"CH-704"}), ("the slide goes back", ALL-STILL-{"CH-704"}, lambda t: (0, -.04*t, 0), {"CH-704"}),
     ("the seat strokes down in a crash", BUCKET, lambda t: al(-STROKE*t), {"CH-711"}), ("the headrest rises", HEAD, lambda t: (0, 0, .40*t), {"CH-733"}),
     ("the lock pins rise", {"CH-704", "P-03020"}, lambda t: (0, 0, .015*t), {"CH-705", "CH-707"}), ("the button is pressed", {"CH-745", "CH-747"}, lambda t: (0, -.005*t, 0), {"CH-746"}),
@@ -254,7 +254,7 @@ def turning():
     def hit(what, a, bs, oa=(0, 0, 0), look=lambda a, q, o: kit.meet(a, q, o, 500)):
         for q in bs:
             if look(a, q, oa): bad.append(f"{what}: {a.key} meets {q.key}")
-    hit("at rest", by["CH-729"][0], by["CH-723"], look=fine)
+    hit("at rest", by["CH-729"][0], by["CH-723"], look=fine); hit("at rest", by["CH-734"][0], by["CH-738"])
     free, held = [Placed(Piece("CH-726", "Pawl", "ratchet", pawl(a), "x", "x", "x", cut=[LX(.03, .05, *PV, .003)]), (0, 0, 0)) for a in (FREE, HELD)]
     wheel = lambda a: Placed(Piece("CH-725", "Wheel", "ratchet", [LX(*XR, RS, RN, .0165)]+[prism([sn(turn((RS+r, RN+o), (RS, RN), i*math.pi/6+a)) for r, o in TOOTH], "x", *XR) for i in range(12)], "x", "x", "x"), (0, 0, 0))
     turns = [wheel(i*math.pi/6/24) for i in range(24)]
@@ -300,7 +300,7 @@ def pictures():
     both = Image.new("RGB", (1800, 900)); [both.paste(im, (900*i, 0)) for i, im in enumerate(two)]; both.save(os.path.join(kit.HERE, "seat-together.jpg"), quality=86); out.save(tmp, quality=84)
 if __name__ == "__main__":
     import sys
-    draw = "draw" in sys.argv; sys.argv[1:] = []; bad = turning()
+    draw = "draw" in sys.argv; sys.argv[1:] = [a for a in sys.argv[1:] if a != "draw"]; bad = turning()
     try: kit.main(SUB)
     except SystemExit as e:
         if draw: pictures()

@@ -7,11 +7,11 @@ The approved outside and order stay. Nothing arrives finished.
 
 | | Pieces | Part numbers | Pages | Minutes |
 | --- | --- | --- | --- | --- |
-| Front | 219 | 71 | 28 | 31 |
-| Top | 114 | 31 | 18 | 17 |
+| Front | 219 | 72 | 28 | 31 |
+| Top | 114 | 37 | 18 | 17 |
 | Back plates, both | 92 | 29 | 14 | 14 |
 
-A plate that comes left and right has two numbers. Screws count too.
+A plate that comes left and right has two numbers: `-R` is the robot's right. The bars of the top's frame and its side edges fit either side. Screws count too.
 
 ## How it works
 
@@ -59,7 +59,7 @@ Two halves and a tunnel, on three rolling stands. The tunnel can be built at any
 | Onto the rail | crane | Four hooks over the front rail | Clonk, and a softer click left and right |
 | Bolts behind the intakes | torque wrench | 4 washers, 4 M24, through the open intakes | Your arm goes in to the shoulder |
 
-**The left half goes faster:** 5 pages instead of 13. Its lead page adds the hatch's thin lead and two web clips. Webs, shelves, posts, hooks and cams are the same parts turned over; only the armour is mirrored. The player may choose which plate goes first where the mitres allow it.
+**The left half goes faster:** 5 pages instead of 13. Its lead page adds the hatch's thin lead and two web clips. Webs, shelves, posts, hooks, seam straps and cams are the same parts turned over: screw recesses are in both faces. Only the armour is mirrored. Of the tunnel, the walls are one part; the hinge lugs come left and right. The player may choose which plate goes first where the mitres allow it.
 
 ## Top
 
