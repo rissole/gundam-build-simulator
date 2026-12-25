@@ -24,6 +24,9 @@ const RACK_ROOM := Vector3(3.0,1.0,.45)
 const RACK_LOW := .20
 const RACK_TOP := 1.26
 const HOLE := .02
+## How far an arm reaches down: under the part on it, and at its pin.
+const ARM_THICK := .02
+const ARM_PIN := .05
 const LONG_PARTS := 4
 const FIT := .005
 const BAR_Y := 1.02
@@ -125,7 +128,8 @@ func _draw() -> void:
 		var lamp := RigKit.lens(body,MODEL,"Lamp_%d"%i,RigKit.at(MODEL,"Lamp_%d"%i))
 		lamp.material_override = _glow(Color("5fe08a"));lamp.visible = false;lamps.append(lamp)
 	for i in 4:
-		var swivel := _shown("Swivel_%d"%i,body)
+		# Its two brake pedals on the side away from the rack, whose lowest arms they would meet.
+		var swivel := _shown("Swivel_%d"%i,body,"Swivel_%d"%(i%2))
 		casters.append({"swivel":swivel,"wheel":_shown("Wheel_%d"%i,swivel,"Wheel_0")})
 	# Its painted place on the floor.
 	var paint: Material = game.material(Color("d8d2bd"))
@@ -340,11 +344,18 @@ func _load_box(at: String, more: Variant = null) -> Variant:
 
 func _solidify() -> void:
 	var long: Array = cargo.filter(func(entry):return entry.at=="rack")
-	for i in _arms.size():_arms[i].position.y = RACK_LOW+(long[i].cell[0]*HOLE if i < long.size() else i*.24)
+	for i in _arms.size():
+		_arms[i].position.y = RACK_LOW+(long[i].cell[0]*HOLE if i < long.size() else i*.24)
+		_arms[i].visible = i < long.size() or not long.any(func(entry):return _in_way(_arms[i].position.y,entry))
 	for at in ["top","rack"]:
 		var box: Variant = _load_box(at)
 		_solids[at].disabled = box == null
 		if box != null:_box_solid(at,box)
+
+## Whether an idle pair of arms at this height would stand in a rack part or its arms.
+func _in_way(height: float, entry: Dictionary) -> bool:
+	var part := _box_of(entry)
+	return height > part.position.y-ARM_PIN and height < maxf(part.end.y+ARM_THICK,part.position.y+ARM_PIN)
 
 func _box_solid(id: String, box: AABB) -> void:
 	_solids[id].shape.size = box.size;_solids[id].position = box.get_center()

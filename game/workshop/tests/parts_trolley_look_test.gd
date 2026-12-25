@@ -13,7 +13,7 @@ var kinds: Array=[]
 func run() -> void:
 	if await start("foot"):
 		trolley=game.equipment.get_equipment("parts_trolley")
-		budget();inside();load_lies();casters();lamps()
+		budget();inside();load_lies();rack();casters();lamps()
 	var passed: bool=checks.all(func(c):return c.passed)
 	print("PARTS_TROLLEY_LOOK ","PASS " if passed else "FAIL ",checks.size()," checks")
 	if is_instance_valid(game):game.free()
@@ -39,15 +39,17 @@ func inside() -> void:
 		if str(node.name).begins_with("Swivel") or str(node.name).begins_with("Wheel"):continue
 		for at in faces(node):out=out.max(Vector2(absf(at.x),absf(at.z)));top=maxf(top,at.y)
 	expect(out.x<=trolley.HALF.x+.001 and out.y<=trolley.HALF.y+.001 and top<1.225,"the frame stays over its solid plan: %s, %.3f high"%[out,top])
-	var reach:=Vector2.ZERO;var high:=0.0;var low:=1.0
+	var reach:=Vector2.ZERO;var high:=0.0;var low:=1.0;var met: Array=[]
+	var lowest: float=trolley.RACK_LOW-trolley.ARM_PIN
 	for caster in trolley.casters:
 		var was: float=caster.swivel.rotation.y
 		for step in 36:
 			caster.swivel.rotation.y=step*PI/18
 			for node in [caster.swivel,caster.wheel]:
-				for at in faces(node):reach=reach.max(Vector2(absf(at.x),absf(at.z)));high=maxf(high,at.y);low=minf(low,at.y)
+				for at in faces(node):reach=reach.max(Vector2(absf(at.x),absf(at.z)));high=maxf(high,at.y);low=minf(low,at.y);if at.y>lowest and at.z>trolley.RACK_Z-.04:met.append([caster.swivel.name,at])
 		caster.swivel.rotation.y=was
 	print("TROLLEY_CASTERS reach ",reach," to y ",high)
+	expect(met.is_empty(),"turning, no caster meets the rack's lowest arms: %s"%str(met.slice(0,3)))
 	expect(reach.x<=trolley.HALF.x+.012 and reach.y<=trolley.HALF.y and high<.26 and absf(low)<.001,"turning, a caster stays under it: %s, y %.3f to %.3f"%[reach,low,high])
 
 ## Every kind that goes on it, at both corners of a deck or on the first arms: its lowest
@@ -75,6 +77,33 @@ func load_lies() -> void:
 			var tri:=AABB(frame[i],Vector3.ZERO).expand(frame[i+1]).expand(frame[i+2])
 			if tri.intersects(taken) and crosses(taken,frame[i],frame[i+1],frame[i+2]):through.append(frame[i])
 		expect(through.is_empty(),"nothing of its frame stands where parts lie on the %s: %s"%[at,through.slice(0,3)])
+
+## Every long kind on the rack, alone and then as many of it as go: each lies on its own
+## arms, and no arms that show, its own or idle ones, stand in it or in each other. The
+## packing lets the next part up sit FIT closer than its arms are thick.
+func rack() -> void:
+	var wrong: Dictionary={};var loads:=0;var idle:=0
+	for kind in game.model.definitions.parts:
+		if game.model.definitions.parts[kind].carry_class not in ["hand","two_hand"] or not game.type_sources.has(kind) or not trolley.is_long(kind):continue
+		trolley.cargo=[]
+		while trolley.free_hole(kind)>=0:
+			trolley.cargo.append({"at":"rack","cell":[trolley.free_hole(kind),0],"kind":kind,"uids":["x"]});trolley._solidify();loads+=1
+			var shown: Array=trolley._arms.filter(func(pair):return pair.visible)
+			idle+=shown.size()-trolley.cargo.size()
+			for i in trolley.cargo.size():
+				if not trolley._arms[i].visible or absf(trolley._arms[i].position.y-trolley._box_of(trolley.cargo[i]).position.y)>TOUCH:wrong["%s: number %d is off its arms"%[kind,i+1]]=true
+			for pair in shown:
+				var mesh: PackedVector3Array=faces(pair)
+				for entry in trolley.cargo:
+					var part: AABB=trolley._box_of(entry);part=part.grow(-minf(.002,part.size.y/4));part.size.y-=minf(trolley.FIT,part.size.y/4)
+					for i in range(0,mesh.size(),3):
+						if crosses(part,mesh[i],mesh[i+1],mesh[i+2]):wrong["%s in %s"%[pair.name,kind]]=true;break
+				for other in shown:
+					if other!=pair and absf(other.position.y-pair.position.y)<trolley.ARM_THICK:wrong["%s in %s under %s"%[pair.name,other.name,kind]]=true
+	trolley.cargo=[];trolley._sync()
+	print("TROLLEY_RACK_LOADS ",loads," idle pairs left showing ",idle)
+	expect(loads>30 and wrong.is_empty(),"long parts lie on their arms and no arm stands in them: %s"%str(wrong.keys().slice(0,8)))
+	expect(trolley._arms.all(func(pair):return pair.visible),"unloaded, all its arms are there")
 
 ## The lowest and highest of a deck's face, looked down on all over its cells.
 func deck(frame: PackedVector3Array, at: String) -> Array:

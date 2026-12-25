@@ -55,7 +55,7 @@ ROUTINE = (
     'held_control_test',
     'foot_jig_input_test',  # The foot jig's hand controls by real input, foot_drives to the hand-off (tactile controls pilot).
     'foot_prop_input_test',  # The core prop's hand chain by real input over its whole travel: PREP, then the hard stop at the pin line (K01-K04).
-    'joined_undo_test',  # Z on the forefoot and the ring once joined: what was fitted since comes off, what their places need stays on.
+    'joined_undo_test',  # Z on the forefoot once joined: what was fitted since comes off, what its place needs stays on.
     'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
     'core_parts_test',
     'core_storage_test',  # The power core's shelves and waiting rack: every part taken by real input, each finished piece on and off its place (W3b).
