@@ -3,7 +3,7 @@ Make TWO separate pictures, one image generation each, and nothing else. Check e
 In each picture the FIRST image is the guide: plain blocks, true to scale, that fix the camera and the size, place and count of every piece. Repaint it as finished concept art without moving any outline.
 The other images give ONLY paint, metal, bolts, light and surroundings, never shapes.
 
-THE PLACE, both pictures: the hall in hall-front.jpg and hall-corner.jpg, the mast bolted to its floor near a wall. Large pale grey floor tiles, pale wall panels, high windows, bright, soft, even light, clear contact shadows.
+THE PLACE, both pictures: the hall in hall-front-blue-1.jpg, the mast bolted to its floor near a wall. Deep navy-blue wall panels and roof, a cool blue-grey sealed floor with fine slab joints, high daylight windows, clear soft light that lets every piece be read, clear contact shadows. The machine's slate stands out from the darker blue wall behind it.
 A yellow painted line on the floor round the machine. No signs, no lettering.
 
 THE MACHINE: a mast that holds a giant robot's arm by its shoulder ball. Slate blue-grey (#5D6A78) for all that stands still: two thick box columns side by side, five bolted cross beams behind them, a heavy bolted crown with two steel
@@ -16,8 +16,8 @@ THE ARM: warm off-white faceted plates (#D2C8BC) on the forearm, the upper arm a
 
 THE PERSON: grey overalls, yellow helmet, exactly the guide's height. No other people.
 
-PICTURE 1, mast-work.jpg, 1536x1024 landscape. Inputs: mast-guide-work.jpg; hall-front.jpg; hero-leg.jpg; hero-gauntlet.jpg.
+PICTURE 1, mast-work.jpg, 1536x1024 landscape. Inputs: mast-guide-work.jpg; hall-front-blue-1.jpg; hero-leg.jpg; hero-gauntlet.jpg.
 The arm hangs from the mast, bent, its forearm level and close to the floor. The person has a hand in the glove; the robot's fist has just closed round the yellow bar.
 
-PICTURE 2, mast-top.jpg, 1024x1536 portrait. Inputs: mast-guide-top.jpg; hall-corner.jpg; hero-leg.jpg; hero-gauntlet.jpg.
+PICTURE 2, mast-top.jpg, 1024x1536 portrait. Inputs: mast-guide-top.jpg; hall-front-blue-1.jpg; hero-leg.jpg; hero-gauntlet.jpg.
 The finished arm hauled to the top, its forearm sinking straight. The person at the buttons looks up at it. Dramatic height.
