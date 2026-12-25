@@ -21,7 +21,7 @@ Changed from the plan:
 ## Proven by the tests
 
 Load by click on both decks and the rack, push, pull, steer, free look, roll-on, stop at a shelf without a tremble and come away, hall to the foot's
-work (ends at x 12.85, z 1.09), take off by E, fit and undo by the model's rules, easing out when something closes in, pause lets go, save data round trip, older save, stage start
+work (ends at x 12.85, z 1.09), take off by E, easing out when something closes in, pause lets go, save data round trip, older save, stage start
 at home and empty, home clear, lamps out when a kind is covered. Costs here with another Godot running: aim 0.05 ms, push 0.14 ms (p95 0.24), lamps 0.5 to 1.8 ms a recompute (budget 2).
 
 ## Next, in order
@@ -29,12 +29,13 @@ at home and empty, home clear, lamps out when a kind is covered. Costs here with
 1. **Machines at a parked trolley: not tested at all.** Park it (`trolley._stand`) in the way of the foot rig, leg rail, mobile platform, a work lift and a crane load, and run each by
    its own control. Expect a stop short of it and "Move the parts trolley clear." (`equipment_motion.gd`). The foot rig has its own wording: "The parts trolley blocks
    the foot rig. Move the parts trolley clear." If the crane needs `service_crane.gd`, stop and tell the coordinator.
-2. By real input, not yet: a whole save and load through the menu with a load on it; fitting a part from it by click; undo by Z checked for where the part goes; pits, steps and ramps
+2. **Fitting and undoing a part from the trolley is not proven.** `fitting()` in the input test skips it without failing, because fa-104-b has no open seat before the rails are on: supply the rails first and make a missing seat fail.
+   Also not yet by real input: a whole save and load through the menu with a load on it; walking between shelf and trolley (placed in the test); pits, steps and ramps
    (only `_floored` rays guard them; the floor over the foot pit is unchecked); Shift; benches; the trolley pushed at the player's own loose parts.
 3. The fit check runs every tick of a push with new query objects: reuse them if a slower machine shows it.
 4. Astra look brief, by `design/game/astra-ways-of-working.md`. Sizes: constants at the top of `parts_trolley.gd`. Keep 0.52 m clear under the top deck: 20 drawers may come later.
    Reuse the rig kit's lamp, grab handles and casters (`models/rig-kit/NOTES.md`).
-5. Green GitHub run, a fresh `swarm-reviewer`, playtest checklist entries, then delete this file.
+5. Run 51720700602 is green on `171bcbc7`; this file changed after it. A fresh `swarm-reviewer` (none yet), playtest checklist entries, then delete this file.
 
 ## New player text
 
