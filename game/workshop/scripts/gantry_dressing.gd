@@ -1,12 +1,14 @@
 extends RefCounted
 ## Visual replacements for the complete final-assembly access/gantry system.
-## Every mesh is built from its EXISTING visual bounds, not a new layout.
+## Decks retain the slab envelope. Guard runs drop from the existing
+## hand tube to the deck, stopping at every authored cut in the rail.
 ## Existing MeshInstance nodes, parents, visual offsets, visibility, colliders,
 ## supports and controller references survive. No process loop or new lights.
 const Geometry = preload("res://scripts/gantry_mesh.gd")
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
 const FINISH = preload("res://scripts/gantry_finish.gdshader")
-const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
+const Platform = preload("res://scripts/platform_kit.gd")
+const SLATE: String = Platform.ROLES.frame[0]
 const PREFIXES = ["gantry_","outer_left_","outer_right_","outer_inner_","wing_",
 	"hinge_front_guard_","hinge_rear_guard_","access_gate_","finger_","hip_apron_","rear_outer_",
 	"rear_inner_","hip_link_","rope_","lift_left_","lift_right_"]
@@ -15,9 +17,14 @@ var additions: Array[MeshInstance3D] = []
 var labels: Array[MeshInstance3D] = []
 var materials: Dictionary = {}
 var meshes: Dictionary = {}
+var jambs := {}
 
 func build(blockout: Node3D, lifts: Array = []) -> void:
 	_materials()
+	for piece in blockout.pieces.values():
+		if not selected(piece.spec.id) or piece.spec.material!="yellow" or not piece.spec.id.contains("_post"):continue
+		var post: MeshInstance3D = piece.visual
+		if post.visible:jambs.get_or_add(post.get_parent(),[]).append(post.position)
 	for id: String in blockout.pieces:
 		if not selected(id):continue
 		var piece: Dictionary = blockout.pieces[id]
@@ -36,7 +43,7 @@ static func selected(id: String) -> bool:
 
 func _materials() -> void:
 	var textures = Surfaces.maps()
-	var finishes = {"frame":[SLATE,0],"rail":["bb893b",1],"deck":["465359",2],"metal":["919995",3],"foundation":["39464b",0]}
+	var finishes = {"frame":[SLATE,0],"rail":["bb893b",1],"deck":[Platform.ROLES.deck[0],5],"metal":["919995",3],"foundation":["39464b",0]}
 	for role in finishes:
 		var spec: Array = finishes[role]
 		var material = ShaderMaterial.new();material.shader=FINISH
@@ -45,12 +52,35 @@ func _materials() -> void:
 		material.set_shader_parameter("grain_map",textures.paint)
 		material.set_shader_parameter("rough_map",textures.roughness)
 		material.set_shader_parameter("normal_map",textures.normal)
+		if role=="deck":
+			material.set_shader_parameter("nosing",Color(Platform.ROLES.moving[0]))
+			material.set_shader_parameter("beam",Color(SLATE))
 		materials[role]=material
+
+## The platform kit's spacing and tube section, cut to each old run. Existing
+## jambs have their own meshes, except on the free inner runs and folding
+## guards, where the sockets must travel with the rail.
+func _stations(visual: MeshInstance3D, size: Vector3, ends: bool) -> Array:
+	var length := maxf(size.x,size.z)
+	var bays := maxi(1,ceili((length-.08)/Platform.POST_GAP))
+	var stations := []
+	for k in range(0 if ends else 1,bays+1 if ends else bays):
+		var offset := (float(k)/bays-.5)*(length-.08)
+		var at := visual.position+(Vector3.RIGHT if size.x>size.z else Vector3.BACK)*offset
+		# The links share their jambs with the outer walk, and the rope
+		# walkway has two intermediate uprights already in the layout.
+		var filled := false
+		for post: Vector3 in jambs.get(visual.get_parent(),[]):
+			if absf(at.y-post.y-.55)<.01 and Vector2(at.x-post.x,at.z-post.z).length()<.08:
+				filled = true
+				break
+		if not filled:stations.append(offset)
+	return stations
 
 func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 	if not visual.mesh is BoxMesh:return
 	var original: BoxMesh = visual.mesh
-	var size = original.size
+	var size: Vector3 = original.size
 	var recesses: Dictionary = {}
 	var bevel = .002 if role=="deck" else .001 if role=="metal" else .006 if role=="rail" else .012
 	var foot = id.begins_with("gantry_foot_")
@@ -66,11 +96,31 @@ func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 	if column:
 		# Forward Z- face coordinates are (X,Y), relative to the visual centre.
 		recesses["2-"]=[{"rect":Rect2(-.21,1.68-visual.position.y,.42,.45),"depth":.003}]
-	var key = str(size)+"/"+str(bevel)+"/"+str(recesses)
-	if not meshes.has(key):meshes[key]=Geometry.box(size,bevel,recesses)
+	var key = role+"/"+str(size)+"/"+str(bevel)+"/"+str(recesses)
+	var span := role=="rail" and (id.contains("_rail") or id.begins_with("outer_inner_") or id.begins_with("hinge_front_guard_right_"))
+	var folding := id.ends_with("_guard") and id.begins_with("rear_")
+	var post := role=="rail" and id.contains("_post") and is_equal_approx(size.y,1.02)
+	var floor_y := -size.y/2
+	if span:
+		# The fixed control bank rail stands 4 mm above the others.
+		var level := 0.0
+		if visual.position.y>Platform.RAIL_TOP:
+			level = snappedf(visual.position.y-1.06,.1)
+		floor_y = snappedf(level-visual.position.y,.001)
+	var ends := folding or id.begins_with("outer_inner_") or id.begins_with("hinge_front_guard_right_")
+	var stations := _stations(visual,size,ends) if span or folding else []
+	if span or folding:key += "/guard/"+str(floor_y)+"/"+str(stations)
+	elif post:key += "/post"
+	if not meshes.has(key):
+		if role=="deck":meshes[key]=Geometry.deck(size)
+		elif span or folding:meshes[key]=Geometry.guard(size,floor_y,stations,Platform.TUBE,Platform.RAIL_MID,Platform.TOE)
+		elif post:meshes[key]=Geometry.upright(size,Platform.TUBE)
+		elif not recesses.is_empty() or id.begins_with("gantry_jaw_"):meshes[key]=Geometry.box(size,bevel,recesses)
+		else:meshes[key]=Geometry.section(size,bevel)
 	records.append({"id":id,"visual":visual,"original_bounds":original.get_aabb(),
 		"transform":visual.transform,"parent":visual.get_parent(),"visible":visual.visible,
 		"role":role,"recesses":recesses})
+	if span or folding:records.back().guard_floor = floor_y
 	visual.mesh=meshes[key];visual.material_override=materials[role]
 	if foot:_anchors(visual)
 	if column:_cover_screws(visual)
@@ -96,11 +146,19 @@ func _cover_screws(parent: MeshInstance3D) -> void:
 
 func _cylinder(surface: SurfaceTool, at: Vector3, radius: float, height: float, sides: int, basis: Basis = Basis.IDENTITY) -> void:
 	var cylinder = CylinderMesh.new();cylinder.top_radius=radius;cylinder.bottom_radius=radius
-	cylinder.height=height;cylinder.radial_segments=sides;cylinder.rings=1
+	# Each cylinder seats against another surface. Its buried end and
+	# intermediate rings on a straight shank would only add triangles.
+	cylinder.height=height;cylinder.radial_segments=sides;cylinder.rings=0
+	cylinder.cap_bottom=false
 	surface.append_from(cylinder,0,Transform3D(basis,at))
 
 func _add_hardware(parent: MeshInstance3D, surface: SurfaceTool, title: String) -> void:
-	var node = MeshInstance3D.new();node.name=title;node.mesh=surface.commit()
+	var node = MeshInstance3D.new();node.name=title
+	if not meshes.has(title):meshes[title]=surface.commit()
+	node.mesh=meshes[title]
+	# At this distance the 18 mm heads are about one pixel across.
+	# Only the recessed hardware fades out. The pocket stays on the base.
+	node.visibility_range_end = 10.0
 	# Hardware is opaque and stays in the recessed face. Use one simple shared
 	# material: these meshes use cylinder UVs, not the frame's metric face UVs.
 	if not materials.has("fastener"):
@@ -134,5 +192,5 @@ func _stencils(blockout: Node3D) -> void:
 			var deck: MeshInstance3D=blockout.pieces[id].visual
 			var half = deck.mesh.get_aabb().size/2
 			var text := "8.4 m HIP" if level=="8.4" else "20.6 m ROPE ACCESS"
-			var label := preload("res://scripts/primitives.gd").stencil(deck,text,Vector3(0,0,-half.z-.001),.6,PI)
+			var label := preload("res://scripts/primitives.gd").stencil(deck,text,Vector3(0,0,-half.z+Geometry.web_depth(half*2)-.001),.6,PI)
 			labels.append(label)

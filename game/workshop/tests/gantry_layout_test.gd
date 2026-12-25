@@ -10,6 +10,7 @@ var game: Node3D
 var world: Node3D
 var access: Node3D
 var spec: Dictionary
+var guards: Array[Dictionary] = []
 
 func _initialize() -> void:run.call_deferred()
 func run() -> void:
@@ -17,6 +18,11 @@ func run() -> void:
 	spec=JSON.parse_string(FileAccess.get_file_as_string("res://assets/workshop-layout.json")).workshop
 	world=Blockout.new();game.add_child(world);world.setup(game,spec)
 	access=Access.new();game.add_child(access);access.setup(game,world)
+	var dressing := Dressing.new()
+	dressing.build(world)
+	for record in dressing.records:
+		if record.has("guard_floor"):guards.append(record)
+	expect(guards.size()==51,"clearance probes include all dressed handrails and folding guards")
 	_check_contract()
 	_check_panels()
 	_check_walkways()
@@ -32,6 +38,16 @@ func run() -> void:
 func bounds(id: String) -> AABB:
 	var piece: Dictionary=world.pieces[id]
 	return piece.shape.global_transform*AABB(-piece.shape.shape.size/2,piece.shape.shape.size)
+
+## The mid tube, posts and toe board have no colliders. Check their full
+## moving outline against the same openings as the physical rails.
+func _guard_overlaps(opening: AABB) -> Array:
+	var blocked := []
+	for record in guards:
+		var rail: MeshInstance3D = record.visual
+		var box: AABB = rail.global_transform * rail.mesh.get_aabb()
+		if box.intersects(opening):blocked.append(record.id+" visual")
+	return blocked
 
 func _check_contract() -> void:
 	expect(spec.access.levels==[8.4,20.6],"only hip and rope-access levels remain")
@@ -93,7 +109,7 @@ func _check_contract() -> void:
 		# Check an entire 0.9 m opening through the guard, below its overhead
 		# davit. Adjacent openings can share a gap; gate barriers belong to A2.
 		var gap=AABB(Vector3(point.x-.449,20.61,24.5 if i<8 else 30.20),Vector3(.898,1.08,.20))
-		var blocked: Array=[]
+		var blocked := _guard_overlaps(gap)
 		for id in world.pieces:
 			var piece: Dictionary=world.pieces[id]
 			if not piece.has("shape") or not Dressing.selected(id):continue
@@ -158,7 +174,7 @@ func _check_walkways() -> void:
 		expect(link.grow(.001).intersects(apron) and link.grow(.001).intersects(outer) and is_equal_approx(link.size.z,1.5),"retained hip apron has a continuous fixed 1.5 m connection: "+side)
 	# These are solid apertures at the retained landing, not walked acceptance.
 	for opening in [AABB(Vector3(3.21,8.41,23.301),Vector3(.4,1.09,1.498)),AABB(Vector3(3.6,8.41,24.70),Vector3(1.1,1.7,.4))]:
-		var blocked: Array=[]
+		var blocked := _guard_overlaps(opening)
 		for id in world.pieces:
 			if world.pieces[id].has("shape") and bounds(id).intersects(opening):blocked.append(id)
 		expect(blocked.is_empty(),"left 8.4 landing has no fixed rail across the lift doorway or outer-walk connection: "+str(blocked))
@@ -179,7 +195,7 @@ func _check_upper_loop() -> void:
 		AABB(Vector3(16.6,20.61,29.1),Vector3(1.2,1.7,.2)),
 		AABB(Vector3(16.6,20.61,30.2),Vector3(1.2,1.7,.2)),
 		AABB(Vector3(16.4,20.61,30.4),Vector3(.2,1.7,1.2))]:
-		var blocked: Array=[]
+		var blocked := _guard_overlaps(opening)
 		for id in world.pieces:
 			if world.pieces[id].has("shape") and bounds(id).intersects(opening):blocked.append(id)
 		expect(blocked.is_empty(),"fixed upper join has no obsolete end guard or support across it: "+str(blocked))
@@ -320,6 +336,7 @@ func _check_lifts() -> void:
 				if not node is CollisionShape3D:continue
 				var swept: AABB=node.global_transform*node.shape.get_debug_mesh().get_aabb()
 				swept.size.y+=travel
+				overlaps.append_array(_guard_overlaps(swept.grow(-.001)))
 				for bank in access.get_children():
 					if panel_bounds(bank).any(func(panel):return panel.intersects(swept)):overlaps.append("gantry panel / "+str(body.name))
 				for id in world.pieces:

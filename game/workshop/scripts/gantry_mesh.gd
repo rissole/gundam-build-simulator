@@ -81,3 +81,161 @@ static func _polygon(surface: SurfaceTool, points: Array, normal: Vector3, half:
 			surface.set_normal(normal);surface.set_color(tint)
 			surface.set_uv(Vector2(p[u],p[v]));surface.set_uv2(Vector2(half[u],half[v]))
 			surface.add_vertex(p)
+
+const AXES := [Vector3.RIGHT,Vector3.UP,Vector3.BACK]
+
+static func web_depth(size: Vector3) -> float:
+	return minf(.032,minf(size.x,size.z)*.25)*.45
+
+## A folded perimeter section. The rim, recessed web and lower return are
+## mitred at the corners. All folds go IN from the slab, including on fingers.
+static func deck(size: Vector3) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var h := size/2
+	var lip := minf(.032,minf(h.x,h.z)*.5)
+	var nose := minf(.042,h.y*.5)
+	var web := web_depth(size)
+	var top := Color.WHITE
+	var yellow := Color(1,1,1,.25)
+	var slate := Color(1,1,1,.5)
+	var shade := Color(.48,.48,.48,.5)
+	var profile := [
+		[0.0,h.y,top],[0.0,h.y-nose,yellow],[web,h.y-nose,shade],
+		[web,-h.y+.022,slate],[0.0,-h.y+.022,slate],[0.0,-h.y,slate],
+		[lip,-h.y,slate],[lip,-h.y+.036,shade]]
+	var prev := []
+	for row in profile:
+		var ring := []
+		for corner in [Vector2(-1,-1),Vector2(1,-1),Vector2(1,1),Vector2(-1,1)]:
+			ring.append(Vector3((h.x-row[0])*corner.x,row[1],(h.z-row[0])*corner.y))
+		if prev.is_empty():
+			_polygon(surface,ring,Vector3.UP,h,top)
+		else:
+			for i in 4:
+				var j := (i+1)%4
+				var normal: Vector3 = (prev[j]-prev[i]).cross(ring[i]-prev[i])
+				_polygon(surface,[prev[i],prev[j],ring[j],ring[i]],normal.normalized(),h,row[2])
+		prev = ring
+	_polygon(surface,prev,Vector3.DOWN,h,Color(.65,.65,.65,1))
+	# The strip housings sit against these lower flanges and transverse ribs.
+	var along := 0 if h.x>=h.z else 2
+	var across := 2-along
+	var bays := ceili(size[along]/1.25)
+	for k in range(1,bays):
+		var at := Vector3(0,-h.y+.018,0)
+		at[along] = size[along]*k/bays-h[along]
+		var half := Vector3(.026,.018,.026)
+		half[across] = h[across]-lip
+		_shell(surface,at,half,slate,[Vector3.DOWN,AXES[along],-AXES[along]])
+	return _finish(surface)
+
+## Only the exposed faces of a folded channel or collar.
+static func _shell(surface: SurfaceTool, at: Vector3, half: Vector3, color: Color, faces: Array) -> void:
+	for n: Vector3 in faces:
+		var u: Vector3 = AXES[(n.abs().max_axis_index()+1)%3]
+		var v := n.cross(u)
+		var points := []
+		for d in [u+v,u-v,-u-v,-u+v]:points.append(at+(n+d)*half)
+		_polygon(surface,points,n,half,color)
+
+static func _finish(surface: SurfaceTool) -> ArrayMesh:
+	surface.index()
+	surface.generate_tangents()
+	return surface.commit()
+
+## Smooth drawn tube. Caps are fans from a rim vertex. Uprights terminate
+## inside their sockets and the hand tube, so need no hidden end faces.
+static func _tube(surface: SurfaceTool, axis: int, at: Vector3, length: float, radius: float, sides: int, caps := true) -> void:
+	var along: Vector3 = AXES[axis]
+	var u: Vector3 = AXES[(axis+1)%3]
+	var v := along.cross(u)
+	var end := along*length*.5
+	var ring := []
+	for i in sides:
+		var angle := TAU*i/sides
+		ring.append(u*cos(angle)+v*sin(angle))
+	for i in sides:
+		var j := (i+1)%sides
+		var lo := Vector2(TAU*radius*i/sides,0)
+		var hi := Vector2(TAU*radius*(i+1)/sides,length)
+		for p in [0,2,1,0,3,2]:
+			var n: Vector3 = ring[i if p==0 or p==3 else j]
+			surface.set_color(Color(1,1,1,0))
+			surface.set_normal(n)
+			surface.set_uv(Vector2(lo.x if p==0 or p==3 else hi.x,lo.y if p<2 else hi.y))
+			surface.set_uv2(Vector2(PI*radius,length*.5))
+			surface.add_vertex(at+n*radius+(-end if p<2 else end))
+	if caps:
+		for side in [-1,1]:
+			var cap := []
+			for n in ring:cap.append(at+end*side+n*radius)
+			_polygon(surface,cap,along*side,Vector3.ONE*radius,Color(.84,.84,.84,0))
+
+static func _post(surface: SurfaceTool, base: Vector3, half: Vector3, radius: float) -> void:
+	var socket := Vector3(half.x,.066,half.z)
+	_shell(surface,base+Vector3.UP*socket.y,socket,Color(.19,.24,.32,0),
+		[Vector3.LEFT,Vector3.RIGHT,Vector3.UP,Vector3.DOWN,Vector3.FORWARD,Vector3.BACK])
+	var height := half.y*2-socket.y*2
+	_tube(surface,1,base+Vector3.UP*(half.y+socket.y),height,minf(radius,minf(half.x,half.z)),6,false)
+
+static func upright(size: Vector3, radius: float) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_post(surface,Vector3.DOWN*size.y*.5,size*.5,radius)
+	return _finish(surface)
+
+## A run follows its original handrail's axis and stops at its cut ends.
+## 'floor' is local to that visual, including when a rear guard telescopes.
+static func guard(size: Vector3, floor_y: float, stations: Array, tube: float, middle: float, toe: float) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var axis := 0 if size.x>size.z else 2
+	var cross_axis := 2-axis
+	var width := size[cross_axis]
+	var length := size[axis]
+	var top := size.y/2-width/2
+	_tube(surface,axis,Vector3.UP*top,length,width/2,8)
+	_tube(surface,axis,Vector3.UP*(floor_y+middle),length,tube,6)
+	# The fixed left bank is 4 mm proud of the turning wing at their
+	# crossing. Keep the same step in the two toe boards.
+	var clearance := .002+maxf(0,-floor_y-1.06)
+	var half := Vector3(.009,toe/2,.009)
+	half[axis] = length/2-.006
+	_shell(surface,Vector3.UP*(floor_y+toe/2+clearance),half,Color(.88,.83,.66,0),
+		[Vector3.LEFT,Vector3.RIGHT,Vector3.UP,Vector3.DOWN,Vector3.FORWARD,Vector3.BACK])
+	for s in stations:
+		var base: Vector3 = Vector3.UP*floor_y+AXES[axis]*s
+		_post(surface,base,Vector3(width/2,(top-floor_y)/2,width/2),tube)
+	return _finish(surface)
+
+## A rolled section only needs the four long chamfers. Its cut ends
+## remain flat where they seat against the neighbouring beam.
+static func section(size: Vector3, bevel: float) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var h := size/2
+	var axis := size.max_axis_index()
+	var u := (axis+1)%3
+	var v := (axis+2)%3
+	var b := minf(bevel,minf(h[u],h[v])*.25)
+	var end: Vector3 = AXES[axis]*h[axis]
+	var ring := []
+	for corner in [Vector2(1,1),Vector2(-1,1),Vector2(-1,-1),Vector2(1,-1)]:
+		var a := Vector3.ZERO
+		a[u] = corner.x*h[u]
+		a[v] = corner.y*h[v]
+		for i in [v,u] if corner.x==corner.y else [u,v]:
+			var p := a
+			p[i] -= signf(p[i])*b
+			ring.append(p)
+	for k in ring.size():
+		var a: Vector3 = ring[k]
+		var c: Vector3 = ring[(k+1)%ring.size()]
+		var normal := (c-a).cross(end).normalized()
+		_polygon(surface,[a-end,c-end,c+end,a+end],normal,h,Color(1,1,1,1 if k%2==0 else 0))
+	for side in [-1,1]:
+		var face := []
+		for p in ring:face.append(p+end*side)
+		_polygon(surface,face,AXES[axis]*side,h,Color(1,1,1,0))
+	return _finish(surface)
