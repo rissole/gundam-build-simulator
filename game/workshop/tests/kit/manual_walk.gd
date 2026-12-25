@@ -85,7 +85,7 @@ func _by_hand(at: Dictionary) -> String:
 	if str(game.model.assemblies[owner].location)=="loose":
 		probe("opens")
 		var station:=_lit_station(owner)
-		return "no stand is lit for the "+owner if station.is_empty() else game.automation.suspend_at_station(owner,station)
+		return "no stand is lit for the %s: %s"%[owner,", ".join(game.stations.keys().filter(func(id):return str(id).begins_with("prep")).slice(0,3).map(func(id):return "%s '%s'"%[id,game.station_error(id,owner)]))] if station.is_empty() else game.automation.suspend_at_station(owner,station)
 	var open: Array=place.objective_slots(at.step).filter(func(sid):return _open(owner,sid))
 	for sid in open:
 		var spec: Dictionary=game.model.slot_definition(owner,sid)
@@ -188,6 +188,7 @@ func _ride(crane: Node, command: String) -> String:
 			return ride.request("teleport")
 		"ride_pickup":
 			ride.hook=ride._pickup_beam().origin+Vector3.UP*.3
+			_aboard(ride)
 			return _held(crane,-1.0,func():return ride.docked())
 		"ride_engage":
 			error=ride.engage_error()
@@ -197,7 +198,7 @@ func _ride(crane: Node, command: String) -> String:
 			error=_held(crane,1.0,func():return ride.phase=="fly")
 			if not error.is_empty():return error
 			ride.load_frame.origin=crane.route[crane.route.size()-3].origin
-			ride.velocity=Vector3.ZERO;ride._pose();crane._refresh()
+			crane._refresh();_aboard(ride)
 			return ""
 		"ride_land","ride_seat":return _held(crane,-1.0,func():return crane.station=="receiver" and not crane.raised and crane.motion.is_empty())
 		"ride_release":
@@ -206,6 +207,11 @@ func _ride(crane: Node, command: String) -> String:
 			ride._release()
 			return _held(crane,1.0,func():return ride.phase=="fly")
 	return "no way to ride "+command
+
+## The rider stands on the deck where the skipped flight ends: the sweeps carry them.
+func _aboard(ride: Node3D) -> void:
+	ride.velocity=Vector3.ZERO;ride._pose()
+	game.player.global_position=ride._deck_world()+Vector3(0,.05,0);game.player.velocity=Vector3.ZERO
 
 ## Space (1) or C (-1) held at the platform's controls until `done`.
 func _held(crane: Node, way: float, done: Callable) -> String:

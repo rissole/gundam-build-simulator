@@ -1,29 +1,32 @@
 # F10 handoff: every step shows the player where to go
 
-Branch `swarm/F10`, worktree `.claude/worktrees/F10`. Brief: the coordinator's F10 message (six points), plus its later messages, folded in below.
+Branch `swarm/F10`, worktree `.claude/worktrees/F10`. **Not pushed.** Brief: the coordinator's F10 message (testable outcome: every manual page of every stage, in the manual's order, on GitHub, a page not reached is a failure; proved by foot F03 and K02 failing on `810b4d78`).
 
-**Done**
-- `11397930` (don't amend; GitHub green): foot STEP 3 and STEP 16. `equipment.gd` `manual_load()` / `manual_refusal()`, `manual_placement_guidance.gd` `machine_load()`, control cue falls back to what a refusal asks for. The ankle ring's close fit is accepted (`solid_handling.gd` `_slides_in`). Real-input cases `manual_load_cue_test`, `manual_load_cue_ring_test`.
-- The commit after it: the heavy module rig's insert button is cued (it had no cue on any "Bring … to the heavy module rig" page: chest, core, backpack, head), and the unfinished cue walk.
+**1. First: the glow sends the player up empty-handed** (coordinator, found by the V4p lead; not confirmed yet)
+- "Feed manifold" (LG-505) and "Inner lower knee bracket" (LG-346-B) light the walkway lever before the part's shelf. Suspected from page data: "Cradle and knee manifold, inner side", "Cradle and knee bracket, outer side".
+- Cause to look at: `manual_placement_guidance.gd` `batch_slots()` (line 249) stops at the first machine objective not yet done, so a lever row in front of a fit row hides the part's shelf. Where the walkway must move before the part can be fetched, the order is right: leave it.
+- Fix in a commit of its own, with a real-input case that failed before it. That file is F10's now. The walk already names this fault (`leads away`, `manual_walk.gd` `_leads_away()`), but has not reached those pages yet, so it is untested.
 
-**The cue walk** (`tests/kit/cue_walk.gd`, run by `tests/kit/cue_walk_run.gd` with `CUE_STAGES=a,b`): a stage-runner observer. Per objective: what is lit empty-handed, holding each part, whether some stand accepts it (floor, crouched, mobile platform deck), the lit control works and draws; again after the first and middle piece and after Z. Samples the first and last hole of each part; `GUNDAM_CUE_EVERY=1` does all. About 5 to 95 s a stage.
+**2. The walker** (`tests/kit/manual_walk.gd` on top of `cue_walk.gd`; run `tests/kit/cue_walk_run.gd` with `CUE_STAGES=a,b`)
+It follows `manual_progress.tracked()`, looks at each objective, does it by a (machine, command) table over `build_stages.gd` helpers, stops with a `worked` fault when the manual does not go on, and lists every objective `never reached`. State:
+- `foot_drives` (34 pages, 118 objectives, 55 s) and `foot_sole` (17 pages, 41 objectives, 27 s): walked whole, no fault.
+- `foot` stops at p11.4 and `left_leg_build` at p2.4, `ride_carry`: `_held(crane,1,…)` never gets from the source to `phase=="fly"`, no reason given. All crane pages wait on this. Compare `hold_key(KEY_SPACE…)` in `tests/kit/crane_ride_check.gd`, which does it through the open controls, with `crane_ride.gd` `_route_hold()`.
+- `actuator` stops at adapter p0.1: `_lit_station()` gets no station from `placements()` with the adapter in hand, though the prep stands accept it. Not known whether the game or the walk is wrong; settle it by real keys.
+- No other stage has been run with it. Only the foot cradle, foot rig and first crane commands of the table have run; the leg rig, hip rig, gantry, core, backpack, shoulder and head ones have not.
+- `_hangs()` counts a gantry rope as a stand for a seat. `_control()` still only checks that a lit control accepts and draws, not that it can be reached: add stands, crouch, platform deck, ropes and the crane's deck (`zz_two.gd` has the sight test).
+- `Move within reach of the platform control.` is let pass; `crane_controls_test` covers that reach.
 
-**Gaps in it, in order**
-1. It misses many pages: the stage runner does work in another order or machine state than the manual, so pages stay locked or are finished unseen (`SKIPPED`, `MISSED` in its output; worst in the legs, core coils, arms, docking). Write a walker that follows the manual's own order and does each objective with a table of (machine, command) → `build_stages.gd` helper. Then a missed page is a failure.
-2. No save-and-load look yet. Plan: JSON round trip of `equipment.save_capture()` / `apply()`, then look again.
-3. Crane pages: intermediate rows need a real ride (`tests/crane_ride_journey_test.gd`, `tests/kit/crane_ride_check.gd`). "Move within reach" and "Step onto the crane platform first" are treated as "not there yet"; add the leg cart's "Step onto the leg cart first."
-4. Never shown to fail on main: run it on `810b4d78` (`asked_entries()` and `machine_load()` don't exist there, so guard them) and see F03 and K02 fail.
-5. Not a registered suite, not in `run_review.py` (print the table for changed pages), `review-process.md` "Direction first" not updated.
+**3. Then, in order:** save-and-load look (JSON round trip of `equipment.save_capture()` / `apply()`, look again); prove on `810b4d78` (`machine_load()` is guarded, `asked_entries()` is not); one routine case per stage, long ones split by `walk(stage, from, to)`, in `test_inventory.py` (`STAGED`, limit 180 s a case) and the five GitHub parts; table for changed pages in `run_review.py`; `review-process.md` "Direction first"; push, green run, report.
 
-**Findings to settle** (walk only, no real input yet)
-- No stand found: chest services (pelvis p28, both), backpack services (chest p8, both), left and right pauldron front and rear closures (chest p28, p29, p32, p33). They are high on the gantry and the walk doesn't raise the work lifts, so they may be false. The hip's plate hinges (pelvis p50) looked the same and cleared once crouching and the platform counted.
-- No control lit: outer calf shell (left_leg p39.3, `gallery_l:low`) and Release the leg rig (pelvis p11.5, `clamps:grab_right`), both "Set the load down and stow the connectors first." Perhaps only the runner's crane still being attached.
-- No result yet: head_sensors, hip_cylinders_b; backpack was rerun but stopped. Foot, ankle, drives, sole, hip frame, hip waist, left arm, right arm and head gave no fault on the pages reached.
+**4. Findings from the old walk**
+- Settled by real keys from the rear ropes (last lead's `zz_rope_fit.gd`; I did not repeat it): both backpack plugs, two pauldron closures. Chest plugs: fixed in `653086a9`, reviewed separately.
+- Open: the left pauldron's rear closure (try another rope: `PROBE_STAGE`, `PROBE=owner|slot|rope`), the remaining closure of p28, p29, p32, p33, and no control lit at left_leg p39.3 `gallery_l:low` and pelvis p11.5 `clamps:grab_right` (run `zz_two.gd` with `PROBE_STAGE=left_leg_build`, then `left_leg_dock`).
+- `zz_rope_fit.gd` and `zz_two.gd` are untracked on purpose: delete them once these are settled.
 
-**Then**
-- Cue look, approved by the coordinator, in a commit of its own after the sweep. (2) A part to fetch that is out of sight and far (beyond about 6 m and not in the same aisle) draws no amber shape; the cone stands above the shelf tops over it. Nearer, or when the sight check is in doubt, it glows through as now. Something is always lit. (3) For a new off-screen target the arrow starts big on a ring round the crosshair for 3 s, then goes to the edge, never over the step panel. Don't turn the player. Destinations and controls stay as the user asked on 2026-10-31. Photograph three cases with `swarm/V1`'s tool (in sight, two aisles away, first second at spawn), also on `swarm/V4a`'s pale floor. Playtest entry: behaviour, stage, step, one question.
-- Merge `swarm/L6b` (9ef462a8) and check its pages. Words on any page fixed. Fresh `swarm-reviewer`.
+**Commits this session:** `f7790a0e` geometry review passes a seat or control a rope reaches (27 unit tests pass; not run against a stage), then the walker, WIP.
 
-**Rules from the coordinator:** one headless Godot at a time; long sweeps on GitHub as a named diagnostic; report dead ends as they are found.
+**To run:** `/private/tmp/claude-501/s/864061506470/scratchpad/f10/gd kit/cue_walk_run.gd`, with staged saves of all 24 stages in `f10/fx` beside it (made at `f18d110e`; 75 checks pass). If they are gone: `tests/kit/stage_fixtures.gd` with `GUNDAM_STAGE_FIXTURE_STAGES`.
 
-**Dead ends:** `pgrep -f zz_cue` in a wait loop matches its own shell. Teleporting the player with a two-hand part strands the part: walk instead.
+**Not this packet:** the cue look change (far part's cone, big arrow for 3 s) and `swarm/L6b`'s pages.
+
+**Rules:** one headless Godot at a time; sweeps on GitHub. **Dead ends:** `pgrep -f zz_cue` in a wait loop matches its own shell. Teleporting the player with a two-hand part strands the part. Moving the crane's hook without its deck and rider makes the sweep hit the floor.
