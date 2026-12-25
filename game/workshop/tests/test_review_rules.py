@@ -239,6 +239,15 @@ class RunReviewPlan(unittest.TestCase):
         self.assertNotIn("crane_ride_hip_waist_test", kept)  # neither names it nor is staged at foot
         self.assertEqual(sorted(kept + rest), sorted(direct))
 
+    def test_every_manual_page_of_a_walked_stage_has_its_walk(self):
+        content = rules.compose(rules.Source())
+        walks = self.review.page_walks(content)
+        from test_inventory import CUE_WALKS
+        walked = {walk.split(":")[0] for walk in CUE_WALKS.values()}
+        missing = [page for page, stages in rules.page_stages(content).items() if walked & set(stages) and page not in walks]
+        self.assertEqual(missing, [])
+        self.assertEqual({name for names in walks.values() for name in names}, set(CUE_WALKS))
+
     def test_shared_code_takes_the_foot_canary_or_with_broad_the_demo_stages(self):
         source = rules.Source()
         content = rules.compose(source)
