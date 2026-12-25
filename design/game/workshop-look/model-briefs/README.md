@@ -1,5 +1,7 @@
 # Workshop model runs: what every one shares
 
+(For the shelving and holders, S1 and S2. The crane teleporter, [C1](C1-teleporter.md), has everything in its own brief.)
+
 Read this and your own brief, nothing else: no AGENTS.md skills, no workshop state, no other document unless one of the two names it. Work from the repository root. One run is about 40 steps and at most 2 rounds of render, compare, fix.
 
 You shape the furniture and equipment of a hangar where a player builds a giant robot from single nuts and bolts. The sizes are settled and a rough block-out already meets every limit. Your work is what the block-out lacks: **folded, punched, bolted steel that looks made, not drawn.**

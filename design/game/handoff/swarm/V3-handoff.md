@@ -11,7 +11,7 @@ Branch `swarm/V3`, not pushed. Look rules and packets: `V0-look.md` on main. All
 
 **Next**
 1. Astra's S1 (`models/workshop/storage.py`), then S2 (`holders.py`): look at the sheet beside `drawers.jpg` and `lettering.jpg`, run `finish` again, accept or send back once. A bare slab passes the check too, so the eye decides. Then Integration wires aisle 2.
-2. C1, the teleporter, once the user has picked: sizes in a file of its own beside `workshop.py`, a block-out, a sheet, then the brief in the form of S2. Place, size limit, landing spot and "no words" stay as in kit.md.
+2. C1, the teleporter: the brief is [ready](../../workshop-look/model-briefs/C1-teleporter.md), with its check `models/workshop/crane_teleporter_check.py`; places and the game's changes are in [C1-notes](../../workshop-look/model-briefs/C1-notes.md).
 3. C2 and G1 as below: sizes, block-outs, sheet, brief.
 4. Slice 4's layout: which bays become the five 2.40 bays and five 1.60 panel bays of kit.md's table, then the shelf audit.
 
