@@ -25,7 +25,7 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | [Skeleton](parts/skeleton.md) | Ribs, spine, shoulder beam, rails, front ties | Lift, down | 28 | 274 | 67 | 49 |
 | [Neck mount](parts/neck.md) | The fixed seat of the head | Bench | 16 | 80 | 34 | 14 |
 | [Core dock and power](parts/dock.md) | The core's cradle, breakers and cables | Lift, up | 37 | 333 | 82 | 44 |
-| [Core frame](parts/coreframe.md) | Gunmetal frame, ivory side plates and sill round the core's door; two corner covers | Stand, then lift, up | 23 | 210 | 60 | 30 |
+| [Core frame](parts/coreframe.md) | Gunmetal frame, ivory side plates and sill round the core's door; two corner covers | Stand, then lift, up | 23 | 210 | 62 | 30 |
 | [Shoulder sockets](parts/sockets.md) | The bearings the arms hang from | Bench | 37 | 284 | 59 | 57 |
 | [Cockpit wheels](parts/hull.md) | Two geared drives with brakes, two plain wheels | Bench | 12 | 140 | 43 | 15 |
 | [Cockpit floor](parts/hull.md) | Frame, battery, cables; drops onto its wheels | Track | 14 | 107 | 33 | 15 |
@@ -37,11 +37,11 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | [Screens](parts/screens.md) | Four side panels and the main screen | Bench | 21 | 413 | 36 | 52 |
 | [Intakes](parts/intake.md) | Ochre grille, vanes, filter, fan | Bench | 28 | 300 | 73 | 40 |
 | [Hatch](parts/hatch.md) | Armoured door, opener, catch | Bench | 25 | 139 | 54 | 21 |
-| [Chest front](parts/armour.md) | Two armour boxes and the way in | Stand | 28 | 219 | 72 | 31 |
+| [Chest front](parts/armour.md) | Two armour boxes and the way in | Stand | 28 | 221 | 72 | 31 |
 | [Top and collar](parts/armour.md) | Closes the chest round the neck | Stand | 18 | 114 | 37 | 17 |
 | [Back plates](parts/armour.md) | Two, hooked on the shoulder beam | Stand | 14 | 92 | 29 | 14 |
 | [Belly](parts/belly.md) | Sliding plates, panel, side covers | Bench | 29 | 242 | 81 | 36 |
-| **All** | | | **509** | **4056** | **973** | **622** |
+| **All** | | | **509** | **4058** | **975** | **622** |
 <!-- /whole -->
 
 - **Minutes** count handling the pieces, not walking to the shelves or looking. Length is not a limit. The second of a pair is counted in full.

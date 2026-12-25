@@ -15,6 +15,21 @@ def sq(x0, x1, z0, z1): return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
 off = lambda p, d, t: tuple(a+t*b for a, b in zip(p, d))
 S_, B_, W, L_ = "stand", "bench", "torque wrench", "lift up"
 BK, FR = -1.110, -1.100                                       # rear and front of the frame's plate, 10 mm
+# Forged, not sheet (build-detail.md): what stands proud of a plate's rear face. The core slides in past it, so nothing here goes behind Y-1.147.
+EDGE_H, RIB_H, GUS_H, FOOT = .032, .028, .016, .006
+def boss(poly, h, y=BK, hard=(), draft=.004, foot=FOOT, sink=.003):
+    """A forged body on the rear face y over a convex outline (x, z), h proud: drafted sides, a foot that swells into the plate. hard: the outline's sides, by number, that stay square: an edge of the plate, or where it runs into the next body. It is one with its plate, sunk 3 mm into it; sink 0 for a piece of its own."""
+    c = [sum(q[i] for q in poly)/len(poly) for i in (0, 1)]; up, low_ = [], []
+    for i, (a, b) in enumerate(zip(poly, poly[1:]+poly[:1])):
+        m = math.dist(a, b); n = ((b[1]-a[1])/m, (a[0]-b[0])/m); n = n if n[0]*(c[0]-a[0])+n[1]*(c[1]-a[1]) > 0 else (-n[0], -n[1]); d = -(n[0]*a[0]+n[1]*a[1]); k = 0 if i in hard else draft/h; m = math.hypot(1, k)
+        up.append(((n[0]/m, k/m, n[1]/m), (d-k*y)/m)); m = 1 if i in hard else math.sqrt(2); low_.append(((n[0]/m, 0 if i in hard else 1/m, n[1]/m), (d+(0 if i in hard else foot-y))/m if i not in hard else d))
+    x0, x1, z0, z1 = min(q[0] for q in poly)-.01, max(q[0] for q in poly)+.01, min(q[1] for q in poly)-.01, max(q[1] for q in poly)+.01
+    out = [cell((x0, x1, y-h, y+sink, z0, z1), *up)]; return out+[cell((x0, x1, y-foot, y, z0, z1), *low_)] if foot and len(hard) < len(poly) else out
+def rib(a, b, w, h, y=BK, **k):                                # along a line from a to b, both ends running into something
+    m = math.dist(a, b); n = (-(b[1]-a[1])/m*w/2, (b[0]-a[0])/m*w/2); return boss([(a[0]+n[0], a[1]+n[1]), (b[0]+n[0], b[1]+n[1]), (b[0]-n[0], b[1]-n[1]), (a[0]-n[0], a[1]-n[1])], h, y, hard=(1, 3), **k)
+def ring(x, z, r0, r, h, y=BK): return [rod((x, y-h, z), Y, h+.003, r-.004, r0, r, m=32), rod((x, y-FOOT, z), Y, FOOT, r, r0, r+FOOT, m=32)]
+def post(x, z, r, h, y=BK, sink=.003): return [rod((x, y-h, z), Y, h+sink, r-.003, r2=r, m=24)]
+behind = lambda x, z, r, y=BK: rod((x, y-.1, z), Y, .1, r)     # a round pocket in the ribs, down to the plate: room for a screw's head and its key
 
 # --- clamps: a bar behind the spine leg, two hook rods round it. The leg is |X| 1.08..1.32, Y-1.10..-0.82; the lower leg stands in front of it at |X| 1.02..1.18, to Y-0.60 ---
 ZL, ZU = 11.55, 12.24; TWO = ((0, 0, 0), (0, 0, ZU-ZL)); HX, OX, BX = 1.000, 1.334, (1.11, 1.27)
@@ -41,10 +56,15 @@ STRIP = {"A": [(0, -.232, .232), (1, -.232, .232)], "B": [(2, -.232, .048)]}
 def strip(n, a, b): return [bar(side8(n, .0025, -1.05, a), side8(n, .0025, -1.05, b), .005, .100, Y), bar(side8(n, .0125, FR+.003, a), side8(n, .0125, FR+.003, b), .025, .006, Y)]
 ES = {"A": (-.19, 0, .19), "B": (-.187, .003)}; SP = [side8(n, .015, FR+.006, s) for k, v in STRIP.items() for n, *_ in v for s in ES[k]]
 PEG, TOPS = (.353, 12.47), (.06, 12.575); SPEG = (.42, 11.345); LOCK = (.435, 11.455); D45 = kit._unit((1, 0, 1)); HOOKS = [(.67, 11.815), (.78, 11.815), (.985, 11.425)]
-RIBZ, RS = (ZC-.0225, ZC+.0225), (.68, .82); TP = lambda s: (LOCK[0]+s*D45[0], -1.095, LOCK[1]+s*D45[2])
-add("CH-323", "Frame plate", "h1", xz(BK, FR, *PLATE), "Closes the belly round the core's ring; its open lower corner lets the wrench through to the rear waist bolt", "Two screws into each clamp bar; tied to the other half by kerb strip and sill", "Lies on the stand", [(0, .2, 0)],
-    [through(*WIN[0], .0955), through(HX, ZL, .0175), through(HX, ZU, .0175)]+[through(HX, z+s*.040, .0053) for z in (ZL, ZU) for s in (1, -1)]+[through(p[0], p[2], .0043) for p in SP]+[through(x, ZC, .0043) for x in RS]
-    +[through(*PEG, .0043), through(*TOPS, .0043), through(*SPEG, .0105), through(*LOCK, .0118)]+[through(TP(s)[0], TP(s)[2], .0033) for s in (.019, -.019)]+[box(x-.009, x+.009, -1.2, -1.0, z, z+.042) for x, z in HOOKS], carry="two-hand", made="aluminium plate, 10 mm, gunmetal paint", apart=(.10, 0, 0))
+RIBZ, RS = (ZC-.0225, ZC+.0225), (.68, .82); blind = lambda p: rod((p[0], FR-.009, p[2]), Y, .1, .0043)      # the edge screws end inside the plate, so no holes show in its ribs
+T8 = math.tan(math.pi/8); WU, WL = WIN
+FORGED = [*boss([(F, 11.896), (F, ZC+K), (F+.036, ZC+K+.036*T8), (F+.036, 11.896)], EDGE_H, hard=(0, 1, 3)), *boss([(F, ZC+K), (.3545, 12.444), (.4054, 12.444), (F+.036, ZC+K+.036*T8)], EDGE_H, hard=(0, 1, 3)), *boss([(.326, 12.562), (.288, 12.600), (1.07, 12.600), (1.07, 12.562)], EDGE_H, hard=(1,)),
+          *post(F+.024, ZC+K+.010, .0235, .035), *ring(*WU, .109, .139, EDGE_H), *rib((.653, 12.372), (.459, 12.566), .023, RIB_H), *rib((.745, 12.41), (.745, 12.566), .023, RIB_H), *rib((.837, 12.372), (1.031, 12.566), .023, RIB_H), *rib((.745, 12.15), (.745, 11.980), .023, RIB_H),
+          *[b for q in ([(.465, 12.570), (.565, 12.570), (.522, 12.510)], [(1.025, 12.570), (.925, 12.570), (.968, 12.510)], [(.752, 12.570), (.812, 12.570), (.752, 12.500)], [(.738, 12.570), (.678, 12.570), (.738, 12.500)]) for b in boss(q, GUS_H, foot=0)]]
+TP = lambda s: (LOCK[0]+s*D45[0], -1.095, LOCK[1]+s*D45[2])
+add("CH-323", "Frame plate", "h1", xz(BK, FR, *PLATE)+FORGED, "Closes the belly round the core's ring; its open lower corner lets the wrench through to the rear waist bolt", "Two screws into each clamp bar; tied to the other half by kerb strip and sill", "Lies on the stand", [(0, .2, 0)],
+    [through(*WIN[0], .0955), through(HX, ZL, .0175), through(HX, ZU, .0175)]+[through(HX, z+s*.040, .0053) for z in (ZL, ZU) for s in (1, -1)]+[blind(p) for p in SP]+[through(x, ZC, .0043) for x in RS]
+    +[through(*PEG, .0043), through(*TOPS, .0043), through(*SPEG, .0105), through(*LOCK, .0118)]+[through(TP(s)[0], TP(s)[2], .0033) for s in (.019, -.019)]+[box(x-.009, x+.009, -1.2, -1.0, z, z+.042) for x, z in HOOKS], hands=True, carry="two-hand", made="aluminium forging: 10 mm web, edge and window ring 32 proud, ribs 28, gussets 16; gunmetal paint", apart=(.10, 0, 0))
 for k, v in STRIP.items():
     n, a, b = v[-1]; e = add(f"CH-324-{k}", ["Long edge strip", "Short edge strip"][k == "B"], "h1", strip(n, a, b), "The opening's edge, folded in toward the dock's ring"+("; short, it ends under the cockpit floor" if k == "B" else ""), f"{len(ES[k])} screws into the plate", "Lies on the plate", [(0, .15, 0)],
         [c for s in ES[k] for c in lhole(side8(n, .015, FR+.006, s), neg(Y), .012, 8)], made="aluminium angle, 5 mm, gunmetal paint", apart=(.10, .22, 0))
@@ -56,7 +76,7 @@ def nut(x, z, y): return [rod((x, y, z), Y, .008, .102, .0952, m=32)]
 for u, (x, z), y, t, pg, ap in (("", WIN[0], BK, .010, "h3", (.10, 0, 0)), ("@cover", WIN[1], -1.118, .008, "k3", (.12, -.30, -.28))):
     add("CH-325"+u, "Window rim", pg, rim(x, z, y), "A turned edge round the window", "Its own fine thread, into the ring nut", "Stands in its hole", [(0, -.06, 0)], mat="frame", made="aluminium, turned, dark", label=not u, apart=off(ap, Y, -.14))
     add("CH-326"+u, "Ring nut", pg, nut(x, z, y+t), "Pulls the rim tight", "Fine thread", "Thread", [(0, .06, 0)], mat="steel", made="aluminium, turned", label=not u, apart=off(ap, Y, .14))
-add("CH-327", "Rib", "h4", [box(.627, .87, -1.145, BK, *RIBZ)], "Stiffens the plate beside the door; the side plate's buffer leans on its outer end", "Two screws through the plate", "Rests on the plate", [(0, 0, .06)], [c for x in RS for c in lhole((x, FR, ZC), neg(Y), .030, 8)], mat="frame", made="aluminium bar, gunmetal paint", apart=(.10, -.12, 0))
+add("CH-327", "Rib", "h4", [box(.645, .87, -1.120, BK, *RIBZ), *boss([(.645, ZC-.011), (.645, ZC+.011), (.82, ZC+.011), (.82, ZC-.011)], .035, hard=(0, 2), draft=.003, foot=0, sink=0), *post(RS[0], ZC, .0225, .035, sink=0), box(.80, .87, -1.145, BK, *RIBZ)], "Stiffens the plate beside the door; the side plate's buffer leans on its outer end", "Two screws through the plate", "Rests on the plate", [(0, 0, -.05)], [c for x in RS for c in lhole((x, FR, ZC), neg(Y), .030, 8)], mat="frame", made="aluminium forging, 35 mm deep: foot 45 wide, web 22, a boss and a pad; gunmetal paint", apart=(.10, -.12, 0))
 add("L-08030", "Screw", "h4", low((RS[0], FR, ZC), neg(Y), .030, 8), "Holds the rib", "Thread in the rib", "Thread", [(0, .05, 0)], at=[(x-RS[0], 0, 0) for x in RS], carry="pocket", tool=W, mat="steel", apart=(.10, .16, 0))
 slot = lambda: [rod((LOCK[0], -1.2, LOCK[1]), Y, .2, .0066), bar((LOCK[0]-.0118*D45[0], -1.0975, LOCK[1]+.0118*D45[2]), (LOCK[0]+.0118*D45[0], -1.0975, LOCK[1]-.0118*D45[2]), .0072, .02, Y)]
 add("CH-328", "Turn plate", "h4", [bar(off(TP(-.026), Y, -.0025), off(TP(.026), Y, -.0025), .026, .005, Y)], "Its slot lets the corner cover's key in; a quarter turn later the key is behind it", "Two screws into the plate", "Rests on the plate", [(0, .05, 0)], slot()+[c for s in (.019, -.019) for c in lhole(TP(s), neg(Y), .012, 6)], mat="steel", carry="pocket", made="steel, 5 mm", apart=(.10, .10, 0))
@@ -65,7 +85,10 @@ add("CH-329", "Strip peg", "h4", [rod((PEG[0], -1.1165, PEG[1]), Y, .0155, .004)
 add("L-10025", "Screw", "l2", low((HX, BK, ZL-.040), Y, .025, 10), "Holds a frame half on a clamp bar", "Thread in the clamp bar", "Thread", [(0, -.06, 0)], at=[(0, 0, z) for z in (0, .080, ZU-ZL, ZU-ZL+.080)], carry="pocket", tool=W, mat="yellow", apart=(.10, -.20, 0))
 # kerb strip: hides the yellow kerb where the opening leaves it bare, and ties the halves together at the top
 KS = [(-.385, 12.448), (.385, 12.448), (.235, 12.598), (-.235, 12.598)]
-add("CH-330", "Kerb strip", "l3", xz(-1.116, BK, KS), "Ties the frame's halves together and hides the yellow kerb", "Two slots under the pegs' heads, two screws", "Hangs on the two pegs", [(0, 0, .06)], [box(s*PEG[0]-.0043, s*PEG[0]+.0043, -1.2, -1.1, 12.44, PEG[1]) for s in (1, -1)]+[rod((s*PEG[0], -1.2, PEG[1]), Y, .1, .0043) for s in (1, -1)]+[through(s*TOPS[0], TOPS[1], .0043) for s in (1, -1)], mirror="", carry="hand", made="aluminium plate, 6 mm, gunmetal paint", apart=(0, -.16, .12))
+SK = -1.116; HEADS = [box(*sorted((s*.342, s*.40)), SK-.1, SK, 12.43, 12.4815) for s in (1, -1)]+[behind(s*TOPS[0], TOPS[1], .011, SK) for s in (1, -1)]      # free behind the two pegs' heads and round the two screws
+STRIPS = [*boss([(-.385, 12.448), (.385, 12.448), (.361, 12.472), (-.361, 12.472)], .025, SK, hard=(0, 1, 3)), *boss([(-.267, 12.566), (.267, 12.566), (.235, 12.598), (-.235, 12.598)], .025, SK, hard=(1, 2, 3)), *[b for s in (1, -1) for b in boss([(s*.385, 12.448), (s*.235, 12.598), (s*.198, 12.598), (s*.348, 12.448)], .025, SK, hard=(0, 1, 3))],
+          *rib((0, 12.468), (0, 12.570), .024, .022, SK), *[b for s in (1, -1) for p, q in (((.022, 12.468), (.126, 12.570)), ((.228, 12.468), (.126, 12.570))) for b in rib((s*p[0], p[1]), (s*q[0], q[1]), .022, .022, SK)]]
+add("CH-330", "Kerb strip", "l3", xz(SK, BK, KS)+STRIPS, "Ties the frame's halves together and hides the yellow kerb", "Two slots under the pegs' heads, two screws", "Hangs on the two pegs", [(0, 0, .04)], HEADS+[box(s*PEG[0]-.0043, s*PEG[0]+.0043, -1.2, -1.1, 12.44, PEG[1]) for s in (1, -1)]+[rod((s*PEG[0], -1.2, PEG[1]), Y, .1, .0043) for s in (1, -1)]+[through(s*TOPS[0], TOPS[1], .0043) for s in (1, -1)], mirror="", carry="hand", made="aluminium forging: 6 mm web, edge 25 proud, ribs 22; gunmetal paint", apart=(0, -.16, .12))
 add("L-08012@strip", "Screw", "l3", low((TOPS[0], -1.116, TOPS[1]), Y, .012, 8), "Keeps the kerb strip down", "Thread in the plate", "Thread", [(0, -.05, 0)], carry="pocket", tool=W, mat="steel", label=False, apart=(0, -.28, .12))
 
 # --- sill: Y-1.140..-1.110, 7 mm more room for the core than the look asked ---
@@ -120,7 +143,10 @@ add("L-16090", "Bolt", "l6", low((BX[0], yr(ZL)+.0125, ZL), Y, .090, 16), "Holds
 CY = (-1.118, BK); in8 = lambda x: lo8(x, .012); sx = lambda z: .76+(11.86-z)*.26/.42+.045      # 45 mm further out than the side plate's inner edge
 CP = [[(.37, 11.405), (.612, 11.405), (.612, in8(.612)), (.37, in8(.37))], [(.612, 11.405), (.955, 11.405), (.955, 11.6176), (sx(11.872), 11.872), (.612, 11.872)], sq(.795, .955, 11.30, 11.405), sq(.955, 1.012, 11.40, 11.475)]
 ES3 = [(.820, 11.325), (.930, 11.345), (.890, 11.535)]; IE = [(.669, 11.40), (.845, 11.56), (1.02, 11.56), (1.02, 11.39), (.90, 11.27), (.704, 11.27)]; IP = [pl2(a, b, (.86, 11.42)) for a, b in zip(IE, IE[1:]+IE[:1])]
-add("CH-343", "Cover plate", "k1", xz(*CY, *CP), "Closes the frame's open lower corner and the way to the waist bolt", "Three hooks and one key", "Lies on the bench", [(0, -.05, 0)], [through(*WIN[1], .0955), through(*LOCK, .0127)]+[through(x, z+.010, .0033) for x, z in HOOKS]+[through(*p, .0043) for p in ES3], made="aluminium plate, 8 mm, gunmetal paint", apart=(.12, -.30, -.28))
+CE = CY[0]; COVERS = [*boss([(.37, in8(.37)), (.612, in8(.612)), (.644, in8(.612)-.032*T8), (.37, lo8(.37, .044))], .024, CE, hard=(0, 1, 3)), *boss([(.612, in8(.612)), (.612, 11.872), (.644, 11.872), (.644, in8(.612)-.032*T8)], .024, CE, hard=(0, 1, 3)), *boss([(.612, 11.842), (.612, 11.872), (.796, 11.872), (.814, 11.842)], .024, CE, hard=(0, 1, 2)), *boss([(.37, 11.405), (.37, 11.429), (.72, 11.429), (.72, 11.405)], .024, CE, hard=(0, 2, 3)),
+          *post(.632, 11.688, .020, .026, CE), *ring(*WL, .109, .133, .024, CE), *rib((.647, 11.542), (.500, 11.425), .023, .021, CE), *rib((.725, 11.745), (.725, 11.846), .022, .021, CE)]
+FREE = [behind(*LOCK, .029, CE), cell((.6, 1.2, CE-.1, CE, 11.2, 11.7), *[deep(e, -.003) for e in IP])]+[behind(x, z+.010, .010, CE) for x, z in HOOKS]      # the ribs stop at the key, the ivory corner and the hooks' screws
+add("CH-343", "Cover plate", "k1", xz(*CY, *CP)+COVERS, "Closes the frame's open lower corner and the way to the waist bolt", "Three hooks and one key", "Lies on the bench", [(0, -.05, 0)], [through(*WIN[1], .0955), through(*LOCK, .0127)]+[through(x, z+.010, .0033) for x, z in HOOKS]+[through(*p, .0043) for p in ES3]+FREE, hands=True, made="aluminium forging: 8 mm web, edge and window ring 24 proud, ribs 21; gunmetal paint", apart=(.12, -.30, -.28))
 hk = lambda x, z: [box(x-.007, x+.007, BK, -1.090, z, z+.020), box(x-.007, x+.007, -1.099, -1.090, z-.018, z)]
 add("CH-344", "Cover hook", "k1", hk(*HOOKS[0]), "Goes through a slot in the frame and drops 20 mm behind its edge", "One screw through the cover", "The screw's first turns", [(0, .05, 0)], [rod((HOOKS[0][0], -1.12, HOOKS[0][1]+.010), Y, .023, .0033)], at=[(x-HOOKS[0][0], 0, z-HOOKS[0][1]) for x, z in HOOKS], mat="steel", carry="pocket", made="steel", apart=(.12, -.16, -.28))
 add("L-06020", "Screw", "k1", low((HOOKS[0][0], CY[0], HOOKS[0][1]+.010), Y, .020, 6), "Holds a hook", "Thread in the hook", "Thread", [(0, -.04, 0)], at=[(x-HOOKS[0][0], 0, z-HOOKS[0][1]) for x, z in HOOKS], carry="pocket", tool=W, mat="dark", apart=(.12, -.40, -.28))
@@ -208,7 +234,7 @@ def tests():
     up += [Placed(q.piece, (0, 0, ZU-ZL), q.flip) for q in up]; bad += travel("Clamps from behind, hooks up", base_+up, [(0, -.75, 0)], W0)
     swept = [like(k, rods(*v, turn=t), s) for k, v in (("CH-322-A", LONG), ("CH-322-B", SHORT)) for s in (1, -1) for t in range(0, 91, 9)]; swept += [Placed(q.piece, (0, 0, ZU-ZL), q.flip) for q in swept]
     bad += travel("Hooks turning behind the legs", swept, [], W0)
-    bad += travel("Frame halves", of("frame"), [(0, -.4, 0)], W0+mine("clamps")); bad += travel("Kerb strip", of("strip")[:1], [(0, -.3, .06), (0, 0, .06)], W0+mine("clamps", "frame")); bad += travel("Sill", of("sill"), [(0, -.3, 0)], W0+mine("clamps", "frame", "strip"))
+    bad += travel("Frame halves", of("frame"), [(0, -.4, 0)], W0+mine("clamps")); bad += travel("Kerb strip", of("strip")[:1], [(0, -.3, .04), (0, 0, .04)], W0+mine("clamps", "frame")); bad += travel("Sill", of("sill"), [(0, -.3, 0)], W0+mine("clamps", "frame", "strip"))
     bad += travel("Hanger posts", of("posts"), [(0, -.05, 0)], W0+mine("clamps", "frame")); bad += travel("Sill wedges", later("sill")[:2], [(.15, 0, 0)], W0+mine("clamps", "frame")+[("this frame", q) for q in of("sill")]); bad += travel("Side plates, 0.055 up, then down over the posts", of("side plates"), [(0, -.4, .055), (0, 0, .055)], W0+[w for w in mine("clamps", "frame", "strip", "sill", "posts") if w[1].key != "CH-349-G"])
     bad += travel("All of it in place, with the chest's back plates and side covers", every, [], walls_of("backs", "belly"))
     import backs
@@ -258,7 +284,7 @@ def tests():
     PATH = [(-.085, -.40, .020), (-.085, -.0225, .020), (0, -.0225, .020), (0, 0, .020)]; bad += travel("Corner covers past the core's door, out under the side plate, in, down 20 mm", drawn, PATH, W1)
     pushed = [like("CH-347", [ly(-1.146, .010, .012), ly(-1.136, .049, .006)], s) for s in (1, -1)]+[like("D-06022", keypin(90), s) for s in (1, -1)]; bad += travel("Key pushed in before its turn", pushed, [(0, -.022, 0)], [w for w in W1 if w[1].key != "CH-347"]+[("this frame", q) for q in cover if q.key not in ("CH-347", "D-06022", "CH-348")])
     grip = kit.meet(like("x", keypin(), 1), next(q for q in of("frame") if q.key == "CH-328" and q.flip[0] > 0), (0, -.003, 0)); bad += say("Turned key holds behind the turn plate, and the hooks stop the cover coming back", bool(grip), bool(grip))
-    lift = [q for q in of("frame") if q.key == "CH-323"]; bad += say("Hooks hold: pulled back 5 mm they meet the frame", all(any(kit.meet(q, b, (0, -.005, 0)) for b in lift) for q in cover if q.key == "CH-344"), all(any(kit.meet(q, b, (0, -.005, 0)) for b in lift) for q in cover if q.key == "CH-344"))
+    lift = [q for q in of("frame") if q.key.startswith("CH-323")]; bad += say("Hooks hold: pulled back 5 mm they meet the frame", all(any(kit.meet(q, b, (0, -.005, 0)) for b in lift) for q in cover if q.key == "CH-344"), all(any(kit.meet(q, b, (0, -.005, 0)) for b in lift) for q in cover if q.key == "CH-344"))
     hold = [q for q in of("side plates") if q.key == "CH-338"]; post = [q for q in of("posts") if q.key == "CH-342"]
     for n, o in (("back", (0, -.012, 0)), ("down", (0, 0, -.012)), ("sideways", (.012, 0, 0))): v = all(any(kit.meet(h, b, o) for b in post) for h in hold); bad += say(f"Hanger stops the side plate going {n}", v, v)
     # no yellow of the kerb from behind

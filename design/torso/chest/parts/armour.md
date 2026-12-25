@@ -39,7 +39,7 @@ Two halves and a tunnel, on three rolling stands. The tunnel can be built at any
 | Inner web | mallet, then wrench | Web knocked onto the shelves, 4 screws, 4 spacer tubes | A strong open box |
 | Rubber and pins | press on, mallet | 2 strips, 3 yellow pins | |
 | Rail hooks | torque wrench | 2 hooks, 2 bronze shoes, 4 bolts | |
-| **Intake lead** | drop in, clip up | Sleeve, copper pin and plug, one on the other in the hook's hole; steel strip over them; lead, 2 clips, plug, rubber bung | The strip snaps shut. Same plug as in the dock |
+| **Intake lead** | drop in, clip up | Sleeve, copper pin and plug, one on the other in the hook's hole; steel strip over them; lead, 2 clips, plug, 2 rubber bungs | The strip snaps shut. Same plug as in the dock |
 | Chin | slide | Slips under both webs; 2 cams | |
 | Lower side | quarter turn | Corner and side plate, held by the stand's clamps; 4 cams | |
 | Lower face | hang | Cheek strip; face plate drops onto its pin; 4 cams | Half of the intake's hole |

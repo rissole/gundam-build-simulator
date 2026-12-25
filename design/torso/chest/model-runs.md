@@ -7,9 +7,9 @@ Shapes, sizes, holes and places are exact in `parts/NAME.py`, with pictures besi
 | Kind | Part numbers | How |
 | --- | --- | --- |
 | Plain hardware | 142 | One script from the number itself: screws, washers, nuts, pins, rings, seals, bearings |
-| Made by script | 552 | 6 scripts, below, from the kit's own solids |
+| Made by script | 554 | 6 scripts, below, from the kit's own solids |
 | Astra | 279 | 18 runs, below |
-| **All** | **973** | |
+| **All** | **975** | |
 <!-- /sorted -->
 
 ## Astra runs, in the order the player meets them
@@ -36,7 +36,7 @@ One `.blend` each. These are castings, armour, padding, grips and mechanisms the
 | 15 | `chest_hatch` | Hatch armour, both handles, catch, hinge arm | 15 | 881-A, 881-B, 881-C, 881-D, 884, 888-R, 892-A, 892-B, 892-C, 893-A, 893-B, 893-C, 895-A, 895-B, 896 |
 | 16 | `chest_top_backs` | Roof, collar, right back plate's skins, hook arm (left skins by script) | 15 | 929, 930-R, 931-R, 932-A, 932-B, 933-A, 933-D, 938, 939-R, 940-R, 941-R, 943, 992-R, 993-R, 994-R |
 | 17 | `chest_belly` | Belly, panel and cover skins; catch, spring drum, hooks | 15 | 951-A, 951-B, 951-C, 964-R, 970-B, 971-R, 972, 973-A, 973-D, 973-E, 974-A, 977-A, 977-G, 978-A, 978-B |
-| 18 | `chest_core_frame` | Core frame round the core's door: ivory skins, gunmetal plates, window rims, clamp bar, hanger, cover key (left skins by script) | 15 | 321, 323, 325..327, 330, 333, 334, 335-R, 338, 343, 344, 345-R, 346, 347 |
+| 18 | `chest_core_frame` | Core frame round the core's door: ivory skins, gunmetal plates, window rims, clamp bar, hanger, cover key (left skins by script) | 15 | 321, 323-R, 325..327, 330, 333, 334, 335-R, 338, 343-R, 344, 345-R, 346, 347 |
 <!-- /runs -->
 
 - **Not all at once:** runs 1 to 5 carry the first playable stretch, from the empty lift to First light.
@@ -51,7 +51,7 @@ One Blender script reads the kit's solids (`Piece.add`, `Piece.cut`), joins and 
 <!-- scripts: written by parts/model_runs.py -->
 | Script | What it needs | Count | CH- |
 | --- | --- | --- | --- |
-| Mirrored lefts | The right one, mirrored | 68 | 110-L, 113-L, 115-L, 118-L, 120-L, 125-L, 133-L, 204-L, 205-L, 206-L, 207-L, 226-L, 241-L, 252-L, 335-L, 345-L, 367-L, 502-L, 601-L, 700-L, 702-L, 802-L, 848-L, 862-L, 864-L, 873-L, 888-L, 908-L, 909-L, 910-L, 911-L, 912-L, 913-L, 914-L, 915-L, 916-L, 917-L, 920-L, 930-L, 931-L, 939-L, 940-L, 941-L, 942-L, 952-L, 959-L, 960-L, 964-L, 971-L, 975-L, 976-L, 981-L, 982-L, 983-L, 984-L, 985-L, 986-L, 987-L, 988-L, 989-L, 990-L, 992-L, 993-L, 994-L, 995-L, 996-L, 997-L, 998-L |
+| Mirrored lefts | The right one, mirrored | 70 | 110-L, 113-L, 115-L, 118-L, 120-L, 125-L, 133-L, 204-L, 205-L, 206-L, 207-L, 226-L, 241-L, 252-L, 323-L, 335-L, 343-L, 345-L, 367-L, 502-L, 601-L, 700-L, 702-L, 802-L, 848-L, 862-L, 864-L, 873-L, 888-L, 908-L, 909-L, 910-L, 911-L, 912-L, 913-L, 914-L, 915-L, 916-L, 917-L, 920-L, 930-L, 931-L, 939-L, 940-L, 941-L, 942-L, 952-L, 959-L, 960-L, 964-L, 971-L, 975-L, 976-L, 981-L, 982-L, 983-L, 984-L, 985-L, 986-L, 987-L, 988-L, 989-L, 990-L, 992-L, 993-L, 994-L, 995-L, 996-L, 997-L, 998-L |
 | Cables, straps, wires | Swept along a line: section, line, ends | 33 | 190..193, 193-F, 194, 464, 466, 467, 469, 524, 544, 674, 675, 688, 721, 729, 738..740, 749-B, 778-A, 778-B, 778-C, 798, 824, 846, 847, 879-D, 894-C, 906-E, 906-H, 958 |
 | Springs | Coil: wire, diameter, turns, ends | 21 | 175, 178, 306, 311, 348, 424, 610, 705, 727, 746, 757, 764, 768, 793, 860, 882, 886-D, 957, 970-C, 973-C, 976-R |
 | Toothed | Gears, pinions, racks: teeth, size, bore | 12 | 407..410, 615, 616, 770, 788, 885-B, 885-C, 885-D, 889-B |
