@@ -2,7 +2,7 @@
 
 **Status:** waits for the user's yes. Nothing is detailed, modelled or playable yet. The right arm mirrors the left. The three looks (closed armour, open rams, great gauntlet) are the Look lead's sheets; everything here fits all three.
 
-**In short:** you hang a bare arm bone from a mast and build downwards. The arm stays bent at the elbow, so the forearm, wrist and hand are all built at waist height. You pump the elbow by hand and watch it move, put your hand in a glove and the robot's fist closes with yours. Then the crane carries the arm up into the chest.
+**In short:** you hang a bare arm bone from a mast and build downwards. The arm stays bent at the elbow, so the forearm, wrist and hand are built standing on the floor. You plug in the oil and watch the elbow move for the first time, put your hand in a glove and the robot's fist closes with yours. Then the crane carries the arm up into the chest.
 
 ## Two questions
 
@@ -14,11 +14,11 @@ The robot fits its own head in a later set piece. With the shoulder as designed,
 
 | | **1A. The shoulder turns (recommended)** | **1B. It stays put** |
 | --- | --- | --- |
-| What you see | Both hands take the head by its sides and set it down | The head hangs from the broken crane; the robot hauls it down by a chain in front of its chest |
+| What you see | Both hands take the head by its sides and set it down | The head hangs from the broken crane; the robot hauls it down by a chain in front of its shoulder |
 | New machine | One turning joint in each shoulder, about 110 pieces and 35 part numbers | None |
 | Outline | Same as approved. From the front, only the pauldron's lower inner edge rises, by 0.3 m, over the joint | Same |
 | What changes in the chest | The shoulder socket's box, below. No part already modelled | Nothing |
-| What the robot can never do | – | Raise a hand above its chest, touch its face, or point |
+| What the robot can never do | – | Raise a hand above its chest or touch its face |
 
 **If you don't answer:** we plan for 1A and keep the shoulder models on hold. Adding it later would mean remaking them.
 
@@ -29,13 +29,13 @@ The robot fits its own head in a later set piece. With the shoulder as designed,
 | | **2A. Hanging from a mast (recommended)** | **2B. Lying on today's arm rig** |
 | --- | --- | --- |
 | Feels like | Building an arm: it hangs from its shoulder and the elbow works as soon as it is pinned | Building along a long table |
-| Reach | Everything between knee and head height, from all sides | The far side and underside need a way to roll it over |
+| Reach | From all sides. Most jobs are between knee and head height; the elbow rams' upper ends and the upper arm shells, up to 2.5 m, need a low step | The far side and underside need a way to roll it over |
 | Trying it out | Elbow, wrist and fingers all move on the rig | The elbow has no room to bend |
 | To the robot | Already upright | The crane has to stand 7.4 m of arm on end |
-| Floor | About 3 × 6 m, 8.8 m tall | 2 × 9 m, and a second stand for the right arm: 25 m² and nine shelf places that the workshop needs |
+| Floor | About 3 × 6 m, 8.8 m tall | 2 × 9 m, and a second stand for the right arm: [25 m²](../game/handoff/swarm/F3-space.md) and [nine shelf places](../game/workshop-reorganise-plan.md) that the workshop needs |
 | Work to make | New mast; today's rig, its rails and the right arm's stand go | New supports for the thicker arm, and a roll ring |
 
-**If you don't answer:** 2A.
+**If you don't answer:** we plan for 2A and build nothing yet.
 
 ## Numbers
 
@@ -74,8 +74,8 @@ The hand's limit of X 4.64 holds only for delivery and the lift: nothing stands 
 - **How the load gets to the frame:** arm, ball and socket as today, then one big ring bearing, then the root, then the same four bolts and two pins into the shoulder beam.
 - **What stays:** the ball, the cup, the split ring, the motors' bridge, how the socket slides in and is bolted, and every part of the skeleton.
 - **What changes, all in the [socket](../torso/chest/parts/sockets.md):**
-  - Middle web CH-803 gets the ring's seat.
-  - The box lids CH-804, saddle CH-805 and end plates CH-806, with their 12 screws, become the turning plate and its housing.
+  - Middle web CH-803 gets the ring's seat, and long plate CH-802 (right and left) loses the four screw holes for the lids.
+  - The box lids CH-804, saddle CH-805 and end plates CH-806, with their 12 screws, become the turning plate and its housing. The crane's lifting eye in the top lid needs a new place.
   - Cables CH-846, 847 and 824 get a loop, and the plug bracket CH-848 a new seat.
   - The spine shoe CH-831 and ring peg CH-845 keep their shape and move onto the turning part.
 - **Already modelled?** None. Runs 1 to 4 (base, skeleton and neck, wheels, core dock) aren't touched. Of the changed parts only CH-805 and CH-831 are in run 6, which is on hold; the rest are script-made.
@@ -85,17 +85,17 @@ The hand's limit of X 4.64 holds only for delivery and the lift: nothing stands 
 
 ![The arm pulled apart](arm-apart.jpg)
 
-Rough counts, about 1,900 pieces and 5 hours at the chest's pace. The turning joint is extra. The Look you choose moves some of these.
+Rough counts, about 1,950 pieces and 5 hours at the chest's pace. The turning joint is extra. The Look you choose moves some of these.
 
 | Machine | How it works, and what is good to build | Pieces |
 | --- | --- | --- |
-| **Three shoulder motors** | Small pitch actuators: motor, gears, screw, brake. Three make the ball point anywhere. Each runs out once on the bench | 3 × 75 |
+| **Three shoulder motors** | Small pitch actuators: motor, gears, screw, brake. They hang from the chest's bridge under the socket and push on three lugs on the arm bone, **above** the roll ring; the arm needs all three to hold any pose. Each runs out once on the bench | 3 × 75 |
 | **Arm bone** | Four plates round ribs, closed into a box; the ball bolts on top | 150 |
 | **Roll ring** | A geared ring: everything below it turns. You walk the arm round to try it | 90 |
 | **Geared elbow** | Two axles with a gear on each. The rams bend the first; the gears make the second copy it, so the arm folds almost flat | 110 |
 | **Two elbow rams** | Oil cylinders: tube, piston, seals, gland, rod. They push the link between the axles | 2 × 45 |
 | **Forearm frame and valve tray** | A beam with a drawer of valves and pipes that slides in and plugs itself together. In look C, also an oil cooler behind the intake (about 70 more) | 180 |
-| **Wrist** | A ball in a split collar. Two rams bend it; a turning ring twists it | 140 |
+| **Wrist** | A ball in a split collar. Two rams, 0.24 thick, bend it; a turning ring twists it | 140 |
 | **Four fingers** | Three segments, each with its own small geared drive, bronze bushes, pins and rubber pads. Each curls with a hand crank before it goes on. In look B, a push rod closes each knuckle | 4 × 85 |
 | **Thumb** | Two segments on a base that sweeps and folds | 75 |
 | **Palm** | The frame the digits bolt to; wiring; the plate on its back | 120 |
@@ -106,28 +106,28 @@ Rough counts, about 1,900 pieces and 5 hours at the chest's pace. The turning jo
 
 ## Building it, step by step
 
-No two neighbours share a control, and only the pump is a lever. **New** controls join the tool library.
+No two neighbours share a control, and there are no levers. **New** controls join the tool library.
 
 | | Step | Where | Control | Last used |
 | --- | --- | --- | --- | --- |
 | 1 | Build the bone, ball, three motors, rams, elbow, wrist, fingers, thumb | Workbench; the bone on trestles | By hand | – |
 | 2 | Clamp the ball into the mast's head | Mast | Two-handed sprung handle | Backpack bands |
-| 3 | Pull the bone up until it hangs | Mast | Hand chain | Leg turnover |
+| 3 | Pull the bone up until it hangs | Mast, set low | Hand chain | Leg turnover |
 | 4 | Pin the motors, fit the roll ring | Mast | By hand, bolts | 1 |
 | 5 | **Walk the arm round** to run the ring in | Mast | **Capstan bar (new):** hold it and walk | Never |
-| 6 | Roll the forearm frame in, bent, under the elbow | Cart | Grab and push | Belly plates |
+| 6 | Chain the bone up to 4.2 m, then roll the forearm frame in, bent, under the elbow | Mast, cart | Hand chain, then grab and push | 3 |
 | 7 | Press both elbow axles home | Elbow | Hand wheel on a screw press | Backpack |
-| 8 | Fit both rams, then **pump the elbow:** each stroke lifts the forearm a little | Mast | **Hand pump (new)** | Never |
+| 8 | Fit both rams and plug in the oil. **Hold the button and the elbow lifts the forearm,** its first movement | Mast | Oil up, oil down: a pair of buttons | Core |
 | 9 | Slide the valve tray home | Forearm | Lean on it | Core |
 | 10 | Wrist and palm, then four fingers and the thumb | Forearm | Bolts, plugs | 4 |
 | 11 | **Close the fist round the tie bar.** Your hand goes in a glove and the robot's copies it. The fist then holds the bar that keeps the arm still in flight | Mast | **Glove (new):** the mouse closes it | Never |
-| 12 | Swing the forearm shells shut and run the latches down | Mast | Clatter bar, its first use | Never |
+| 12 | Swing the forearm shells shut and run the latches down | Mast | Latch runner | Backpack |
 | 13 | Upper arm shells | Mast | Bolts | 10 |
-| 14 | Pull the arm up to full height; it straightens and a pin clicks in the elbow | Mast | Hand chain | 3 |
+| 14 | Pull the arm up to full height. Let the oil down: the forearm sinks straight, and a pin clicks in the elbow | Mast | Hand chain, then oil down | 6, 8 |
 | 15 | Fly it to the robot | Crane | Crane ride, as today | Backpack |
 | 16 | **Send the ball into the socket** and watch it go in, 1.1 m at 15° | Robot | Dock button, held | Hip |
 | 17 | Slide the two half rings in under the ball; four bolts | Robot | Bolts | 13 |
-| 18 | Run each motor out until its eye meets the pin, then push the pin in | Robot | Pair of buttons, then a push | Foot rig |
+| 18 | Run each motor out until its eye meets the pin, then push the pin in | Robot | Pair of buttons, then a push | 14 |
 | 19 | Lower the pauldron over the shoulder | Crane | The crane | 15 |
 | 20 | Four big bolts, then its end panels | Robot | Bolts | 17 |
 
@@ -140,15 +140,15 @@ No two neighbours share a control, and only the pump is a lever. **New** control
 ## What others need to know
 
 - **Workshop:** a place for the mast (3 × 6 m, 8.8 m clear, a crane way out at the top); drawers for about 400 part numbers; a pauldron of 2.25 × 1.90 × 2.40.
-- **Look:** the forearm's front edge starts about 0.6 below the elbow's middle; the upper arm has a round seam under the pauldron; the bare wrist is 0.48 thick with two rams.
+- **Look:** the forearm's front edge starts about 0.7 below the elbow's middle; the upper arm's round seam sits 1.58 to 1.74 below the ball, under the motors' lower ends, and its armour starts at 1.78; in look B the bare wrist is 0.48 thick, with ram ears 0.50 from its middle; in A and C the ears are at 0.36, under a soft boot 0.86 across.
 - **Integration:** both arms now come from one loop as 22 supplied pieces each. The arm rig finds its balance from supplied pieces alone.
 - **Chest:** nothing until question 1 is answered.
 
 ## Checks
 
-[arm_reach.py](arm_reach.py) searches the arm's poses against the chest, helmet and pauldron, and the pauldron against the backpack's own shapes. [arm_pictures.py](arm_pictures.py) draws this page.
+[arm_rams.py](arm_rams.py) gives the length, lever and room of the shoulder motors and the elbow and wrist rams. [arm_reach.py](arm_reach.py) searches the arm's poses against the chest, helmet and pauldron, and the pauldron against the backpack's own shapes. [arm_pictures.py](arm_pictures.py) draws this page.
 
-- **Found:** no pose reaches the head with today's shoulder. With 1A there are poses for the head hanging 0.35 m up and seated, and a path from hanging to both.
-- **Room:** pauldron to the chest 0.03 at the ends of its travel, 0.04 while raised; to the backpack 0.37.
-- **The three looks' own shapes** were bent and raised as well: all pass with the forearm's edge 0.08 lower than first drawn.
-- **Not proven:** strength, hoses, fingers round the helmet, the hub gear's fit inside the box, the arm's flight from the mast, and the gantry's folding decks during the raise, which reaches 5.4 m in front of the robot. Piece counts are estimates.
+- **Found:** no pose reaches the head with today's shoulder. With 1A there are poses for the head hanging 0.35 m up and seated, and a path from hanging to each.
+- **Room:** pauldron to the chest 0.03 at the ends of its travel, 0.04 while raised; to the backpack 0.37 shut and 0.18 with the boosters swung open.
+- **The three looks' own shapes** were bent and raised once, before their last redraw; that check isn't kept here. All pass with the forearm's edge 0.08 lower than first drawn.
+- **Not proven:** strength, hoses, fingers round the helmet, the hub gear's fit inside the box, the motors' bridge swinging round with the socket, the arm's flight from the mast, and the gantry's folding decks during the raise, which reaches 5.4 m in front of the robot. Piece counts are estimates.

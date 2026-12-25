@@ -113,15 +113,19 @@ def low_hinge():
                         P = points(add(pv, d, -hinge), d, w, g, [(max(1.55, hinge+.2), 2.70, .65, .60, .60, .56)]+ELBOW)+points(E, fd, w, fg, FORES)
                         best = max(best, (-max(max(chest(p), helmet(p, 0)) for p in P), f"raise {rz} splay {sp} roll {ro} elbow {el}"))
         print(f"hinge {hinge} below the ball, pauldron left out: best room {best[0]:.2f} ({best[1]})")
-def path(goal=(126, -54, 122), splay=20):
-    """Can the arm get there? Steps of raise, roll and elbow from hanging, hand open, the head already hanging 0.35 over its seat. Above Z11.5 it stays inside |X| 4.8; the gantry has nothing there."""
+def at_height(z, goal, splay, up):
+    global GRIP_Z
+    GRIP_Z = z; return solve(goal[0], splay, goal[1], up)
+def path(goal, up, splay=22):
+    """Can the arm get there? Steps of raise, roll and elbow from hanging, hand open, the head `up` above its seat. Above Z11.5 it stays inside |X| 4.8; the gantry has nothing there."""
+    pose_ = min((s for z in (16.2, 16.4, 16.6, 16.8) for s in at_height(z, goal, splay, up) if abs(s["el"]-goal[2]) <= 4 and s["gap"] >= .05 and max(abs(s[k]) for k in ("flex", "side", "twist")) <= 45), key=lambda s: abs(s["el"]-goal[2]), default=None); print(f"hands on the head {up:.2f} above its seat: "+(say(pose_) if pose_ else "NOT a pose"))
     from collections import deque
     S = lambda s: (s[0]*6, s[1]*6, 2+s[2]*8); memo = {}
     def free(s):
         if s not in memo:
             rz, ro, el = S(s); pv, E0, d, w, g = pose("chest", rz, splay, ro); E, fd, fg = elbow(E0, d, w, g, el)
             ups, fos, ha = points(C, d, w, g, UPPER+ELBOW, 4), points(E, fd, w, fg, FORES), points(E, fd, w, fg, [(2.7, 4.3, .27, .27, .55, .45)]); W = add(E, fd, FORE)
-            hit = max([max(chest(p), helmet(p, LIFT)) for p in ups+fos]+[max(chest(p), helmet(p, LIFT) if W[0] > 2.2 else -9) for p in ha]+[cap_in(p, rz, splay) for p in fos+ha])      # the wrist bends the hand round the helmet at the end: solve() checks that
+            hit = max([max(chest(p), helmet(p, up)) for p in ups+fos]+[max(chest(p), helmet(p, up) if W[0] > 2.2 else -9) for p in ha]+[cap_in(p, rz, splay) for p in fos+ha])      # the wrist bends the hand round the helmet at the end: solve() checks that
             memo[s] = hit < -.03, max(p[1] for p in ups+fos+ha), max([p[0] for p in ups+fos+ha if p[2] > 11.5] or [0])
         return memo[s]
     start, end = (0, 0, 0), (goal[0]//6, goal[1]//6, (goal[2]-2)//8); fronts = [3.6, 4.0, 4.4, 4.8, 5.4, 6.0]
@@ -132,8 +136,8 @@ def path(goal=(126, -54, 122), splay=20):
             for i in range(3):
                 for k in (1, -1):
                     n = tuple(v+k*(j == i) for j, v in enumerate(s))
-                    if n in seen or not (0 <= n[0] <= 23 and -10 <= n[1] <= 6 and 0 <= n[2] <= 15): continue
-                    if n == end or (free(n)[0] and free(n)[1] <= lim and free(n)[2] <= 4.8): seen[n] = s; q.append(n)
+                    if n in seen or not (0 <= n[0] <= 23 and -10 <= n[1] <= 6 and 0 <= n[2] <= 17): continue
+                    if (free(n)[0] and free(n)[1] <= lim and free(n)[2] <= 4.8): seen[n] = s; q.append(n)
         if end in seen:
             t, s = [], end
             while s: t.append(S(s)); s = seen[s]
@@ -169,5 +173,5 @@ if __name__ == "__main__":
         for s, a in ((0, 0), (0, .3), (.4, .15), (.5, .2), (.6, .25)): print(f"bent 138, axles {s} apart, {a} ahead of the middle: forearm's front edge cut back "+", ".join(f"{fold(s, a, b, 138):.2f} with {b} off the upper arm's" for b in (0, .3, .5)))
     if "reach" in A: reach()
     if "hinge" in A: low_hinge()
-    if "path" in A: path()
+    if "path" in A: path((114, -48, 130), LIFT); path((114, -48, 138), 0)
     if "pauldron" in A: pauldron()

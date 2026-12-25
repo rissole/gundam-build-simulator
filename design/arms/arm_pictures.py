@@ -69,7 +69,7 @@ def onhead(up, side):
     rz, sp, ro, el = 114, 20, -46, 134; W = spot((0, 0, -5.6), el, ro, sp, rz); fs = place(arm(el, ro), sp, rz)
     h = mp(hand(False, 10), lambda p: (1.32+p[0], W[1]+p[2]*.98, W[2]+p[2]*.10+p[1])); fs += h; return fs if side > 0 else G.mirror(fs)
 def pull(side):
-    rz, sp, ro, el = 8, 18.5, -5, 118; fs = place(arm(el, ro, hand_=hand(True)), sp, rz); return fs if side > 0 else G.mirror(fs)
+    rz, sp, ro, el = 8, 18.5, 0, 110; fs = place(arm(el, ro, hand_=hand(True)), sp, rz); return fs if side > 0 else G.mirror(fs)
 def card(w, h, fs, v, t, notes=()):
     p = K.Panel(w, h); p.draw(fs, v); p.say(16, 14, t, 20, bold=True)
     for at, x, y, n, d, a in notes: p.name(v(at), x, y, n, d, a)
@@ -84,10 +84,10 @@ def shoulder():
     bearing = tube(c(1.10, 0, 0), X1, [(0, .31), (.07, .31), (.07, .23), (.001, .23)], RAM, 36, GD)
     carrier = tube(c(1.36, 0, 0), X1, [(0, .30), (.10, .30), (.10, .22), (.16, .22)], TURN, 32)
     cup = K.move(K.G.socket(), (-.45, 0, 0)); v = V(118, 14, 190, (300, 250), (.35, 0, 14.4))
-    v = V(35, 14, 200, (330, 262), (.35, 0, 14.4))
+    v = V(35, 14, 185, (410, 262), (.35, 0, 14.4))
     a = card(1020, 500, fixed+gear+sun+motor+bearing+carrier+cup, v, "1A  The shoulder's turning joint, pulled apart", [
-        (c(-.55, .30, -.1), 700, 440, "Root", "stays, bolted to the beam", "la"), (c(-.05, .30, -.05), 520, 440, "Toothed ring", "stays", "la"), (c(.29, .165, .08), 340, 60, "Three planet gears", "walk round inside the ring", "la"),
-        (c(.7, .13, -.05), 330, 440, "Motor and brake", "in the middle", "la"), (c(1.14, .28, .12), 90, 60, "Big ring bearing", "carries the arm", "la"), (c(1.42, .28, -.12), 170, 440, "Turning plate", "", "la"), (c(2.05, .40, -.1), 20, 440, "The socket", "as approved", "la")])
+        (c(-.55, .30, -.1), 740, 440, "Root", "stays, bolted to the beam", "la"), (c(-.05, .30, -.05), 580, 440, "Toothed ring", "stays", "la"), (c(.29, .165, .08), 450, 60, "Three planet gears", "walk round inside the ring", "la"),
+        (c(.7, .13, -.05), 420, 440, "Motor and brake", "in the middle", "la"), (c(1.14, .28, .12), 318, 60, "Big ring bearing", "carries the arm", "ra"), (c(1.42, .28, -.12), 292, 440, "Turning plate", "", "la"), (c(2.05, .40, -.1), 190, 440, "The socket", "as approved", "la")])
     b = []
     for el, t in ((0, "Elbow, straight"), (138, "Bent 138")):
         g = lambda q: rotx(q, .2, -2.75, el/2); teeth = [q for z, f in ((-2.75, lambda q: q), (-3.25, lambda q: bend(q, el))) for q in f(tube((-.58, .2, z), X1, [(0, .25), (.10, .25)], OC if z > -3 else TURN, 28))]
@@ -100,7 +100,7 @@ def apart():
     dz = lambda fs, z, x=0, y=0: K.move(fs, (x, y, z))
     fs = dz(bone(), 0)+dz(motors(), .1, 1.5)+dz(rollring(), -.1)+dz(upper(), -.2, -1.7)+dz(rams(), -.2, 1.4)+dz(knuckle(), -.6)+dz(forebone(), -1.0)+dz(shells(), -1.0, -2.1)+dz(wrist(), -1.6)+dz(hand(True), -7.7)+dz(pauldron(), .3, -3.0)
     v = V(28, 6, 82, (500, 150), (0, 0, 0))
-    N = [((0, .3, .1), 290, 90, "Arm bone and ball", "150", "ra"), ((1.55, .3, -1.0), 290, 210, "Three shoulder motors", "3 x 75", "ra"), ((.40, .2, -1.75), 290, 320, "Roll ring", "90", "ra"), ((1.68, -.3, -2.4), 290, 400, "Two elbow rams", "2 x 45, and a hand pump", "ra"), ((.5, .2, -3.6), 290, 500, "Geared elbow", "110", "ra"), ((.2, .5, -5.4), 290, 600, "Forearm frame, valve tray", "180", "ra"), ((.3, .2, -6.9), 290, 720, "Wrist: ball, ring, two rams", "140", "ra"), ((.1, .4, -8.6), 290, 830, "Hand: palm, 4 fingers, thumb", "120 + 4 x 85 + 75", "ra"),
+    N = [((0, .3, .1), 290, 90, "Arm bone and ball", "150", "ra"), ((1.55, .3, -1.0), 290, 210, "Three shoulder motors", "3 x 75", "ra"), ((.40, .2, -1.75), 290, 320, "Roll ring", "90", "ra"), ((1.68, -.3, -2.4), 290, 400, "Two elbow rams", "2 x 45", "ra"), ((.5, .2, -3.6), 290, 500, "Geared elbow", "110", "ra"), ((.2, .5, -5.4), 290, 600, "Forearm frame, valve tray", "180", "ra"), ((.3, .2, -6.9), 290, 720, "Wrist: ball, ring, two rams", "140", "ra"), ((.1, .4, -8.6), 290, 830, "Hand: palm, 4 fingers, thumb", "120 + 4 x 85 + 75", "ra"),
          ((-1.6, .95, 0), 850, 60, "Pauldron", "frame, panels: 170", "la"), ((-2.1, .6, -2.4), 850, 390, "Upper arm shells", "100", "la"), ((-2.7, .8, -5.2), 850, 600, "Forearm shells", "160", "la")]
     c = card(1080, 960, fs, v, "What the arm is made of, and about how many pieces", N); K.HERE = HERE; K.page("arm-apart.jpg", 1100, 980, [((10, 10), c)])
 def man(x, y, f=0, h=None): return K.person(x, y, 0, f, h)
@@ -110,14 +110,14 @@ def mast(zb, y=-1.5):
 def cart(y0, y1, z): return box(-.55, .55, y0, y1, .25, .38, YEL)+[q for y in (y0+.35, y1-.35) for q in box(-.10, .10, y-.10, y+.10, .38, z-.25, YEL)+box(-.35, .35, y-.12, y+.12, z-.27, z-.15, GD)]+[q for x in (-.5, .5) for y in (y0+.2, y1-.2) for q in tube((x-.05, y, .13), (1, 0, 0), [(0, .13), (.10, .13)], GD, 14)]
 def build():
     up = lambda fs, zb: K.move(fs, (0, 0, zb)); W, H = 372, 560; vv = lambda: V(118, 9, 52, (165, 500), (0, .6, 0)); j = []
-    j.append(card(W, H, mast(3.6)+up(bone()+motors(), 3.6)+man(1.3, .5, 200, (.45, .2, 1.95)), vv(), "1  Bone up, motors on"))
+    j.append(card(W, H, mast(2.75)+up(bone()+motors(), 2.75)+man(1.3, .5, 200, (.45, .2, 1.4)), vv(), "1  Bone up, motors on"))
     low = bone()+motors()+rollring()+rotx(knuckle(), .2, -2.75, 45)
-    f = bend(forebone(), 90); zb = 4.55; j.append(card(W, H, mast(zb)+up(low+f, zb)+cart(1.0, 3.0, 1.75)+man(1.5, 2.2, 90), vv(), "2  Forearm rolls in, bent"))
-    f = bend(forebone()+wrist()+K.move(hand(True), (0, 0, -5.6))+shells(), 90); j.append(card(W, H, mast(zb)+up(low+rams()+upper()+f, zb)+man(1.5, 3.4, 90), vv(), "3  Hand and armour at waist height"))
-    zb = 7.75; j.append(card(W, H, mast(zb)+up(arm(hand_=hand(), cap=False), zb)+man(1.5, .9, 180, (.95, -1.2, 1.4)), vv(), "4  Chain up, pump straight"))
+    f = bend(forebone(), 90); zb = 4.2; j.append(card(W, H, mast(zb)+up(low+f, zb)+cart(1.0, 3.0, 1.40)+man(1.5, 2.2, 90), vv(), "2  Forearm rolls in, bent"))
+    f = bend(forebone()+wrist()+K.move(hand(True), (0, 0, -5.6))+shells(), 90); j.append(card(W, H, mast(zb)+up(low+rams()+upper()+f, zb)+man(1.5, 3.4, 90), vv(), "3  Hand and armour, close to the floor"))
+    zb = 7.75; j.append(card(W, H, mast(zb)+up(arm(hand_=hand(), cap=False), zb)+man(1.5, .9, 180, (.95, -1.2, 1.4)), vv(), "4  Chain up; it sinks straight"))
     L = arm(hand_=hand(False), cap=False); L = mp(L, lambda p: (p[0], -p[2]-3.6, p[1]+1.55)); sad = [q for y in (-2.1, .5, 2.6) for q in box(-.7, .7, y-.12, y+.12, .1, .9, YEL)]+box(-1.0, 1.0, -4.4, 4.6, 0, .12, GD)
     k = card(1512, 420, L+sad+man(1.7, -1.6, 90)+man(1.7, 2.4, 90), V(68, 14, 112, (756, 300), (0, 0, .5)), "2B  Lying on today's arm rig: 9 m long, straight, and the crane stands it up at the end")
-    K.HERE = HERE; K.page("arm-build.jpg", 1532, 1030, [((10+380*i, 40), c) for i, c in enumerate(j)]+[((10, 605), k)], lambda d: d.text((14, 6), "2A  Hanging from a mast: the arm stays bent, so every job is at hand height", fill=K.INK, font=__import__("PIL.ImageFont").ImageFont.truetype(K.FONT, 24, index=1)))
+    K.HERE = HERE; K.page("arm-build.jpg", 1532, 1030, [((10+380*i, 40), c) for i, c in enumerate(j)]+[((10, 605), k)], lambda d: d.text((14, 6), "2A  Hanging from a mast: the arm stays bent, so nothing needs more than a low step", fill=K.INK, font=__import__("PIL.ImageFont").ImageFont.truetype(K.FONT, 24, index=1)))
 def fit():
     W, H = 500, 560; j = []; b = K.whole(1.0); v = lambda az=30: V(az, 6, 62, (170, 330), (1.6, 0, 13.4)); a0 = arm(hand_=None, cap=False); d = 1.13
     a = K.move(place(a0, 15), (d*A.R(1)*0+d*math.sin(A.R(15)), 0, -d*math.cos(A.R(15)))); p = K.Panel(W, H); q = v(); p.draw(b+a, q); p.say(16, 14, "1  Up into the socket, held at 15 degrees", 20, bold=True); p.arrow(q((3.6, .9, 12.6)), q((3.3, .9, 13.7))); j.append(p.im.resize((W, H), Image.LANCZOS))
@@ -131,7 +131,7 @@ def reach():
         p = K.Panel(500, 640); v = V(28, 8, 44, (250, 360), (0, .3, 13.2))
         if i == 0: fs = body()+head()+place(arm(hand_=hand()))+place(arm(hand_=hand()), side=-1); t = "Finished, standing: 18.5 degrees out"
         if i == 1: fs = body()+head(.35)+onhead(.35, 1)+onhead(.35, -1); t = "1A  The shoulder turns: hands on the head"
-        if i == 2: fs = body()+head(.6)+pull(1)+tube((-1.9, 2.9, 12.2), (0, 0, 1), [(0, .03), (7, .03)], YEL, 6)+tube((0, 0, 18.0), (0, 0, 1), [(0, .03), (1.5, .03)], YEL, 6)+pull(-1); t = "1B  It stays put: a hand hauls a chain"
+        if i == 2: fs = body()+head(.6)+pull(1)+tube((-3.14, 3.8, 11.2), (0, 0, 1), [(0, .04), (8, .04)], YEL, 6)+tube((0, 0, 18.0), (0, 0, 1), [(0, .03), (1.5, .03)], YEL, 6)+pull(-1); t = "1B  It stays put: a hand hauls a chain"
         p.draw(fs, v); p.say(16, 14, t, 20, bold=True); jobs.append(p.im.resize((500, 640), Image.LANCZOS))
     K.HERE = HERE; K.page("arm-reach.jpg", 1540, 660, [((10+510*i, 10), c) for i, c in enumerate(jobs)])
 if __name__ == "__main__":
