@@ -102,7 +102,13 @@ def _spawn():
 
 # Keep-clear spots inside zones: nothing stands on them.
 SX, SZ = _spawn()
-KEEP_CLEAR = {"hangar_spawn": (SX - 1.0, SX + 1.0, SZ - 1.0, SZ + 1.0)}
+KEEP_CLEAR = {
+    "hangar_spawn": (SX - 1.0, SX + 1.0, SZ - 1.0, SZ + 1.0),
+    # The parts trolley (1.30 x 0.70): its home in front of the hall, where no end bay may stand,
+    # and its parking by the benches and by the core's rig.
+    "trolley_home": (7.35, 8.95, -1.05, -.05),
+    "trolley_benches": (19.6, 21.6, 6.7, 7.7), "trolley_rig": (5.6, 7.6, 15.58, 16.58),
+}
 
 # Violations that stand today -> why. The list only shrinks.
 KNOWN: dict[str, str] = {
@@ -200,6 +206,7 @@ SOLID_UNITS = [
     ("right_foot_store_", "right_foot_store", "staging"),
     ("pallet_rest_pad_", "pallet_rest", "staging"),
     ("bulky_", "heavy_module_rig", "module"),
+    ("core_rack_", "core_rack", "module"),
     ("chest_store_", "chest_store", "assembly_stores"),
     ("core_store", "core_store", "assembly_stores"),
     ("backpack_store", "backpack_store", "assembly_stores"),
@@ -273,10 +280,6 @@ def units(layout, hip):
     # The hip cylinders' kit cart and barrel rack, beside the benches.
     for c in hip["kit_columns"]:
         unit("cylinder_kit_cart", "foot").add((c["x0"], c["x1"], c["z0"], c["z1"]), 2.0)
-    # The power core's temporary shelves and table beside workbench 1.
-    core = json.loads((ASSETS / "power-core" / "core-build.json").read_text())
-    for c in core["kit_columns"] + core["tables"]:
-        unit("core_stock", "foot").add((c["x0"], c["x1"], c["z0"], c["z1"]), c.get("top", 2.0))
 
     eq = hip["equipment"]
     galleries = unit("hip_galleries", "module")

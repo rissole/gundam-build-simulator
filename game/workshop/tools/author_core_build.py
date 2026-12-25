@@ -3,7 +3,7 @@
 
 Reads assets/power-core/core-parts.json and writes
 assets/power-core/core-build.json (only the kinds, items, sources, definitions,
-manual pages, builds and storage of PLAYABLE; scripts/workshop_content.gd
+manual pages and builds of PLAYABLE; scripts/workshop_content.gd
 `_apply_core` loads it) and the `core_coils` chapter of manual-chapters.json.
 --check asserts both files are as written. Design: design/torso/core/coil.md.
 """
@@ -13,6 +13,7 @@ import math
 import struct
 from pathlib import Path
 
+from core_storage import CORE_STOCK
 from glb_io import read
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,8 +30,7 @@ WINDING = ("pc-307", "pc-309")
 OUTER = "pc-309"
 # A quarter-turn lock's rod and knob move, so they are drawn apart from the rest.
 LOCK_KINDS = ("pc-319", "pc-320")
-# A winding's stock id, apart from the wound layers the slots draw.
-REEL_ID = "PC-307__R%03d"
+# What a winding is on the shelf and in the hand; the slots draw the wound layers.
 REEL_SOURCE = "PC-307__reel"
 # The full reel of copper strip, flanges along Z like the wound layer.
 REEL = [
@@ -40,43 +40,24 @@ REEL = [
     {"material": "K.Steel", "radius": .06, "z0": -.0505, "z1": .0505},
 ]
 
-# Temporary stock by workbench 1, until the core has its own bay: a row of shelves
-# at the bench's end, facing east, and across the aisle a table for the finished
-# builds, coils at the back and leads in front. Shelves touch the bench and the
-# table touches the shelves, so there is no new island or walkway gap. Never
-# against a bench front: the player stands at z1 + 0.7 there, at TURN and TILT.
-SHELF_X = (23.0, 23.6)
-# Plain screws go by kind: their part number is looked up in the parts data.
-COLUMNS = [
-    ("s", 4.8, ["PC-302", "PC-303", "PC-304"]),
-    ("s", 5.55, ["PC-305", "PC-307", "PC-308"]),
-    ("s", 6.3, ["PC-315", "PC-317", None]),
-    ("c", 7.05, ["PC-306", "PC-310", "PC-311", "PC-312", "PC-313", "PC-314",
-                 "PC-318", "PC-319", "PC-320", "PC-322", "pc-f8x16", None]),
-]
-COLUMN_WIDTH = .75
-TABLE = {"x0": 20.45, "x1": 23.0, "z0": 6.85, "z1": 7.8, "top": .8}
-# Shelf poses: flat parts lie on their faces.
-ROTATIONS = {"PC-302": [90, 0, 90], "PC-303": [90, 0, 90], "PC-304": [90, 0, 0],
-             "PC-305": [90, 0, 0], "PC-307": [90, 0, 0], "PC-308": [90, 0, 0]}
 # The leads' and cap's pieces are modelled at their angle on the coil: the pins
 # point at the axis, 45 degrees off the piece's own X and Y.
 PIN_ROLL = 45
 PIN_KINDS = ("pc-315", "pc-322")
-UNSTOCKED = ["pc-301", "pc-309", "pc-316", "pc-321"]  # build bases and the outer strip
-# Build -> (label, home x, home z). Coils lie rear face up, leads and the cap
-# lie pins up, all on the table.
-HOMES = {
-    "core_coil_1": ("Coil 1", 20.78, 7.47), "core_coil_2": ("Coil 2", 21.41, 7.47),
-    "core_coil_3": ("Coil 3", 22.04, 7.47), "core_coil_4": ("Coil 4", 22.67, 7.47),
-    "core_lead_1": ("Lead 1", 20.7, 6.96), "core_lead_2": ("Lead 2", 21.07, 6.96),
-    "core_lead_3": ("Lead 3", 21.44, 6.96), "core_lead_4": ("Lead 4", 21.81, 6.96),
-    "core_cap": ("Earth cap", 22.15, 6.96),
-}
-HOME_ROTATION = {"core_coil": [-90, 0, 0], "core_lead": [0, 90, -135], "core_cap": [0, 0, -135]}
+# Build -> label. The finished ones' homes are their places on the waiting rack and
+# the loose parts' shelves are the hall's: core_storage.py says where, nothing here does.
+LABELS = {**{"core_coil_%d" % n: "Coil %d" % n for n in range(1, 5)},
+          **{"core_lead_%d" % n: "Lead %d" % n for n in range(1, 5)}, "core_cap": "Earth cap"}
 # On a stand: a coil stands on its axis, rear end up; a lead or the cap is held
 # upside down, its pins' inner ends up and its long side along the bench.
 HOLD = {"core_coil": [0, 0, 0], "core_lead": [0, 90, -45], "core_cap": [0, 90, -45]}
+
+# Where to aim at a ring, in the piece's own frame: its middle is the coil's hollow,
+# so the point is on the ring itself, on the side that faces the player once the
+# player has the coil that way up: rear end up for page 1, front up after it.
+AIM = {"PC-302__001": [0, -.204, .003], "PC-304__001": [0, -.196, .0015], "PC-305__001": [0, .201, 0],
+       "PC-303__001": [0, .204, -.003], "PC-304__002": [0, .196, -.0015], "PC-307__001": [0, .246, -.05],
+       "PC-308__001": [0, .255, 0], "PC-309__001": [0, .3, .047]}
 
 FRONT = [.6, .5, -1]
 REAR = [.6, .5, 1]
@@ -175,16 +156,15 @@ def document():
     core = json.loads(PARTS.read_text())
     items = {item["instance_id"]: item for item in core["items"]}
     builds = {build["id"]: build for build in core["builds"] if build["definition"] in PLAYABLE}
-    assert sorted(builds) == sorted(HOMES)
+    assert sorted(builds) == sorted(LABELS)
 
-    used = [uid for owner in HOMES for uid in builds[owner]["seats"].values()]
+    used = [uid for owner in LABELS for uid in builds[owner]["seats"].values()]
     assert len(used) == len(set(used)) == 117
-    records, sources, reels = [], {}, 0
+    records, sources = [], {}
     for uid in used:
         item = dict(items[uid], location="bin")
         if item["kind"] == "pc-307":
-            reels += 1
-            item.update(instance_id=REEL_ID % reels, source_id=REEL_SOURCE)
+            item["source_id"] = REEL_SOURCE
         records.append(item)
         sources[uid] = core["sources"][uid]
     sources[REEL_SOURCE] = {"family": "PC-307", "reel": REEL, "position": [0, 0, 0], "quaternion": [0, 0, 0, 1]}
@@ -206,6 +186,8 @@ def document():
         for sid, slot in definition["slots"].items():
             kind = slot["accepts"]
             made = dict(slot, label=core["parts"][kind]["title"])
+            if sid in AIM:
+                made["target_offset"] = AIM[sid]
             if kind in WINDING:
                 made["undo_to"] = "bin"
             if kind == OUTER:
@@ -228,20 +210,13 @@ def document():
         assemblies[owner] = made
 
     made_builds = []
-    for owner, (label, x, z) in HOMES.items():
-        build = builds[owner]
+    for owner, label in LABELS.items():
+        build, home = builds[owner], CORE_STOCK["homes"][owner]
         made_builds.append({"id": owner, "definition": build["definition"], "label": label, "base": build["base"],
-                            "home": [x, TABLE["top"] + .1, z], "home_rotation_degrees": HOME_ROTATION[build["definition"]]})
-
-    columns = [{"section": "core_kit", "face": "side", "type": kind, "families": [kinds[f]["family"] if f in kinds else f for f in families], "label": "",
-                "x0": SHELF_X[0], "x1": SHELF_X[1], "z0": z0, "z1": round(z0 + COLUMN_WIDTH, 3), "facing": "east"}
-               for kind, z0, families in COLUMNS]
-    stocked = {family for column in columns for family in column["families"] if family}
-    assert stocked == {kinds[k]["family"] for k in kinds if k not in UNSTOCKED}
+                            "home": home["home"], "home_rotation_degrees": home["home_rotation_degrees"]})
     return {"version": 1, "about": "Generated by tools/author_core_build.py from core-parts.json.",
             "parts": kinds, "assemblies": assemblies, "items": records, "sources": sources,
-            "builds": made_builds, "kit_columns": columns, "kit_rotations": ROTATIONS,
-            "tables": [TABLE], "unstocked": UNSTOCKED}
+            "builds": made_builds}
 
 
 def text(doc):

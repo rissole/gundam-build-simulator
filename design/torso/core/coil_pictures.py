@@ -85,11 +85,11 @@ def apart():
     for j, L in enumerate(row):
         for i, (t, k) in enumerate(L):
             x = W*(i+.5)/len(L); y = 215+j*325; small = t == "PC-306"; o.append(item(x, y, .95 if small else .42, [get(t)[0]], (180, -57, 180) if small else (0, 0, 0), -128 if t in ("PC-302", "PC-306", "PC-304") else -52, 16)); o.append(tag(x, y+158, t))
-    small = [("PC-310", 1.5, (206, -35, 206)), ("PC-311", 1.5, (203, 0, 203)), ("PC-F8X16", 3, None), ("PC-312", 1.2, (204, 0, 204)), ("PC-314", 1.7, (0, 0, -292)), ("PC-313", 1.1, None), ("PC-320", 1.5, (249, 35, 249)), ("PC-319", 1.5, (224, 35, 224)), ("PC-318", 1.6, (214, 35, 214))]
+    small = [("PC-310", 1.5, (206, -35, 206)), ("PC-311", 1.5, (203, 0, 203)), ("PC-F8016", 3, None), ("PC-312", 1.2, (204, 0, 204)), ("PC-314", 1.7, (0, 0, -292)), ("PC-313", 1.1, None), ("PC-320", 1.5, (249, 35, 249)), ("PC-319", 1.5, (224, 35, 224)), ("PC-318", 1.6, (214, 35, 214))]
     for i, (t, k, m) in enumerate(small):
         x = W*(i+.5)/len(small); y = 825; p = get(t)[0]
         if t == "PC-313": p = get(t)[2]; c, d = cs(345); m = (292*c, 0, 292*d)
-        if t == "PC-F8X16": s = p["add"][0]; m = (s.c[0], -52, s.c[1])
+        if t == "PC-F8016": s = p["add"][0]; m = (s.c[0], -52, s.c[1])
         o.append(item(x, y, k, [p], m, 10 if t in ("PC-312", "PC-310", "PC-311") else 35, -30 if t == "PC-314" else 25)); o.append(tag(x, 935, t))
     for i, (t, k, m) in enumerate([("PC-317", .95, (215, 160, 215)), ("PC-315", .95, (225, 160, 225)), ("PC-316", .95, (230, 160, 230)), ("PC-321", .95, (230, -35, 230)), ("PC-322", 1.1, (224, -85, 224))]):
         x = (210, 590, 980, 1330, 1590)[i]; o.append(item(x, 1130, k*1.1, [get(t)[0]], m, 14, 26)); o.append(tag(x, 1290, t))
@@ -132,7 +132,7 @@ def together():
     o += [poly(270, 288, 300, -13, 13, C.BG), poly(45, 300.5, 346, -35, 35, hue("PC-321")), poly(45, 347, 359, -5, 5, hue("PC-320"))]; d, e = cs(45)
     for w in (-25, 25): o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#565c63" stroke="#111"/><circle cx="%.1f" cy="%.1f" r="2" fill="#111"/>' % (cx+f*(286*d-w*e), cy-f*(286*e+w*d), 8*f, cx+f*(286*d-w*e), cy-f*(286*e+w*d)))
     # labels on the rear face
-    for t, (u, w, a), (tx, ty) in (("PC-F8X16", (286, 25, 45), (1795, 330)), ("PC-302", (250, 10, 105), (1510, 375)), ("PC-314", (286, 0, 270), (1640, 900)),):
+    for t, (u, w, a), (tx, ty) in (("PC-F8016", (286, 25, 45), (1795, 330)), ("PC-302", (250, 10, 105), (1510, 375)), ("PC-314", (286, 0, 270), (1640, 900)),):
         g, h = cs(a); o.append(Q.lead(cx+f*(u*g-w*h), cy-f*(u*h+w*g), tx, ty+18 if ty < cy else ty-14)); o.append(tag(tx, ty, t))
     save("coil-together.svg", W, Hh, "".join(o)); print("named %d of %d" % (len(named), len(COUNT)), sorted(set(COUNT)-named))
 if __name__ == "__main__": apart(); together()

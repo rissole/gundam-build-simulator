@@ -4,8 +4,8 @@ Eight GLBs in `models/power-core/output/`, checked by `models/power-core/src/acc
 
 | File | Holds | Pieces, triangles | Placed |
 | --- | --- | --- | --- |
-| `06-shell.glb` | Rails, skins, rims, cradles, ribs: `PC-100`, `PC-110_1` near and `_2` far, `PC-112` lid, cover rubbers `PC-115` | 105, 124,000 | Once |
-| `06b-nose-catches.glb` | Nose, plug and fork (`PC-100`), keepers (`PC-110_1`, `_2`), catches (`PC-112`, `PC-112.hook_1`, `_2`), cover (`PC-115`), the contact's nuts and springs (`PC-170`) | 51, 125,000 | Once. Same keys as the shell and ring: join by key, not by file |
+| `06-shell.glb` | Rails, skins, rims, cradles, ribs: `PC-100`, `PC-110_1` near and `_2` far, `PC-112` lid, cover rubbers `PC-115` | 105, 105,000 | Once |
+| `06b-nose-catches.glb` | Nose, plug and fork (`PC-100`), keepers (`PC-110_1`, `_2`), catches (`PC-112`, `PC-112.hook_1`, `_2`), cover (`PC-115`), the contact's nuts and springs (`PC-170`) | 51, 65,000 | Once. Same keys as the shell and ring: join by key, not by file |
 | `07-ring.glb` | Quarters `PC-120_1` near, `_2` top, `_3` far (hinge), `_4` bottom; their bolts `PC-120.bolt_1` to `_4`; contact `PC-170`, `PC-170.pin`; pads `PC-160_1` near, `_2` far | 45, 45,000 | Once |
 | `01-door.glb`, `03-latch.glb` | Door; lever, disc, eight latches: all `PC-150 …` | 75, 65,000; 64, 84,000 | Once, together |
 | `heart.glb`, `heart-works.glb` | Case; what stands inside the glass: all `PC-140` | 27, 35,000; 40, 50,000 | Once, together |
@@ -36,7 +36,7 @@ Right-handed about the axis given. `door` carries `lever`, `latch_k`, `latch_spr
 
 ## Known gaps
 
-- **Plain screws, washers and dowels are not modelled;** their holes are empty. The game has H-12030 ×20, H-12040 ×21, H-12050 ×10 and W-12 ×34. It has no model for PC-F12X25 ×20, PC-H8X20 ×38, PC-F8X16 ×62, PC-H16X30 ×11 and PC-D12X25 ×38 ([sizes](interfaces.md#shared-hardware)). Where each goes: `pieces()` in `door_checks.py` and `heart_checks.py`, the briefs' hole positions for the rest.
+- **Plain screws, washers and dowels are not modelled;** their holes are empty. The game has H-12030 ×20, H-12040 ×21, H-12050 ×10 and W-12 ×34. It has no model for PC-F12025 ×20, PC-H8020 ×38, PC-F8016 ×62, PC-H16030 ×11 and PC-D12025 ×38 ([sizes](interfaces.md#shared-hardware)). Where each goes: `pieces()` in `door_checks.py` and `heart_checks.py`, the briefs' hole positions for the rest.
 - **Not made:** the copper strip and its reel; a thread finish (threads are plain cylinders).
 - **Pressed on purpose, so they overlap:** door rubbers, cover gasket, the rubber buttons PC-218, and the earth tongue 4 mm into the near rim. Springs PC-235 are drawn at 25 mm, fitted.
 - **Unproven:** how the glass and the glow look in the game's renderer.

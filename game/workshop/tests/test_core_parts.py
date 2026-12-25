@@ -13,6 +13,7 @@ ROOT = GAME.parents[1]
 sys.path.insert(0, str(GAME / "tools"))
 import core_hole_check  # noqa: E402
 from glb_io import read  # noqa: E402
+from part_numbers import PART_NUMBERS  # noqa: E402
 
 DESIGN = ROOT / "design" / "torso" / "core"
 # In the design's words but in no parts table: raw stock the winding steps draw.
@@ -35,7 +36,8 @@ class CoreParts(unittest.TestCase):
             glb, _ = read(GAME / path.removeprefix("res://"))
             nodes[model] = {n["extras"]["instance_id"]: n["extras"]["part_id"] for n in glb["nodes"] if "instance_id" in n.get("extras", {})}
         for uid, source in self.data["sources"].items():
-            self.assertEqual(nodes[source["model"]].get(source["node"]), source["family"], uid)
+            part = nodes[source["model"]].get(source["node"])  # the screws' models keep their working names
+            self.assertEqual(PART_NUMBERS.get(part, part), source["family"], uid)
         self.assertEqual(Counter(s["family"] for s in self.data["sources"].values()), Counter({p: int(r["qty"]) for p, r in self.rows.items()}))
         used = {(s["model"], s["node"]) for s in self.data["sources"].values()}
         self.assertEqual({(m, n) for m in nodes for n in nodes[m]}, used, "a model nobody uses")

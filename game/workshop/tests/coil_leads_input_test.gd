@@ -1,6 +1,6 @@
 extends "res://tests/kit/core_bench_input.gd"
 ## The leads, earth cap, finished copies and second coil by real input
-## (design/torso/core/coil.md, "The build"): a lead taken from the table, built
+## (design/torso/core/coil.md, "The build"): a lead taken from the rack, built
 ## on a stand, each knob dragged a quarter turn home; the cap likewise; E on a
 ## coil and lead standing finished takes it complete from stock; and a second
 ## coil from its bare tube winds three times as fast. The first coil is setup.

@@ -52,7 +52,7 @@ Sizes in millimetres. "r" is the distance from the heart's axis.
 | 434 | Ring contact | 1 | r 90..130 × 10, copper | 3 flush screws into the pillars hold face and sleeve too |
 | 435 | Starter cartridge | 1 | Ø60 × 137, copper button | Two side pins, quarter turn. Its face, with two finger holes, is the centre contact |
 
-**Shared:** H-12030 ×10, H-12050 ×6, W-12 ×16, PC-F8X16 ×6, PC-F12X25 ×3.
+**Shared:** H-12030 ×10, H-12050 ×6, W-12 ×16, PC-F8016 ×6, PC-F12025 ×3.
 
 ## The build
 

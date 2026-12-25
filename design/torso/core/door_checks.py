@@ -142,28 +142,28 @@ S = {
  "PC-555": ("Lock washer", 1, (-44, 44, -44, 44, 194, 206), lambda u, w, d: 194 < d < 197 and (ring(u, w, 25.2, 44) or -26 < u < -23 and abs(w) < 7) or 197 <= d < 206 and 38.2 < u < 41 and abs(w) < 12),
  "PC-556": ("Lever nut", 1, (-44, 44, -44, 44, 197, 220), lambda u, w, d: 197 < d < 220 and hexed(u, w) and hyp(u, w) >= 25),
 }
-SHARED = {"PC-D12X25": ("12 x 25 dowel pin", 26), "PC-F8X16": ("M8 x 16 flush screw", 12), "PC-F12X25": ("M12 x 25 flush screw", 1), "PC-H8X20": ("M8 x 20 screw", 16),
+SHARED = {"PC-D12025": ("12 x 25 dowel pin", 26), "PC-F8016": ("M8 x 16 flush screw", 12), "PC-F12025": ("M12 x 25 flush screw", 1), "PC-H8020": ("M8 x 20 screw", 16),
           "H-12040": ("M12 x 40 screw", 6), "W-12": ("M12 washer", 6), "H-12050": ("M12 x 50 screw", 2)}
 # page: what is fitted on it. A number in brackets was counted on an earlier page.
 PAGES = [
  ("Hinge barrels", {"PC-507": 2, "PC-509": 2, "PC-508": 4, "PC-510": 4}),
- ("Plate and rim", {"PC-501": 1, "PC-502": 6, "PC-D12X25": 12}),
- ("Grab bar", {"PC-503": 1, "PC-505": 1, "W-12": 2, "H-12040": 2, "PC-D12X25": 2}),
- ("Hinge side", {"PC-504": 1, "W-12": 4, "H-12040": 4, "PC-D12X25": 2}),
- ("First latch", {"PC-520": 1, "PC-521": 1, "PC-522": 1, "PC-523": 1, "PC-524": 1, "PC-D12X25": 1, "PC-525": 1, "PC-H8X20": 2}),
+ ("Plate and rim", {"PC-501": 1, "PC-502": 6, "PC-D12025": 12}),
+ ("Grab bar", {"PC-503": 1, "PC-505": 1, "W-12": 2, "H-12040": 2, "PC-D12025": 2}),
+ ("Hinge side", {"PC-504": 1, "W-12": 4, "H-12040": 4, "PC-D12025": 2}),
+ ("First latch", {"PC-520": 1, "PC-521": 1, "PC-522": 1, "PC-523": 1, "PC-524": 1, "PC-D12025": 1, "PC-525": 1, "PC-H8020": 2}),
  ("Seven guides", {"PC-520": 7, "PC-521": 7}),
  ("Seven tails", {"PC-524": 7, "PC-525": 7}),
- ("Bolts and springs", {"PC-522": 7, "PC-523": 7, "PC-D12X25": 7}),
- ("Round the clock", {"PC-H8X20": 14}),
+ ("Bolts and springs", {"PC-522": 7, "PC-523": 7, "PC-D12025": 7}),
+ ("Round the clock", {"PC-H8020": 14}),
  ("Lever shaft", {"PC-530": 1, "PC-531": 1, "PC-532": 1}),
  ("Slotted disc", {"PC-533": 1, "PC-534": 1}),
  ("Rim screws", {"PC-506": 10}),
- ("First window", {"PC-511": 2, "PC-512": 1, "PC-513": 1, "PC-F8X16": 1}),
- ("Snatch springs", {"PC-540": 1, "PC-541": 1, "PC-F12X25": 1, "PC-D12X25": 2, "PC-542": 2, "PC-543": 2, "PC-544": 2}),
+ ("First window", {"PC-511": 2, "PC-512": 1, "PC-513": 1, "PC-F8016": 1}),
+ ("Snatch springs", {"PC-540": 1, "PC-541": 1, "PC-F12025": 1, "PC-D12025": 2, "PC-542": 2, "PC-543": 2, "PC-544": 2}),
  ("Glass and gaskets", {"PC-511": 14, "PC-512": 7}),
- ("Window frames", {"PC-513": 7, "PC-F8X16": 7}),
+ ("Window frames", {"PC-513": 7, "PC-F8016": 7}),
  ("Two rubbers", {"PC-514": 1, "PC-515": 1}),
- ("Front cover", {"PC-545": 1, "PC-F8X16": 4}),
+ ("Front cover", {"PC-545": 1, "PC-F8016": 4}),
  ("Lever arm", {"PC-550": 1, "PC-551": 1, "H-12050": 2}),
  ("Grip", {"PC-552": 1, "PC-553": 5, "PC-554": 1}),
  ("Lever on", {"PC-555": 1, "PC-556": 1}),
@@ -184,15 +184,15 @@ def pieces(t):
     for k in range(8):
         a = 45*k; a2 = a+22.5; add("PC-512", a); add("PC-513", a)
         for b in (0, 1): add("PC-511", a, f=lambda u, w, d, b=b: glass(u, w, d, b))
-        add("PC-F8X16", a2, box=(122, 138, -8, 8, 0, 16), f=lambda u, w, d: cone(hyp(u-130, w), d, 8, 4, 4, 16))
+        add("PC-F8016", a2, box=(122, 138, -8, 8, 0, 16), f=lambda u, w, d: cone(hyp(u-130, w), d, 8, 4, 4, 16))
         if k % 4: add("PC-502", a); add("PC-506", a)
         else: [add("PC-506", a+s*RIM_SCREW[1]) for s in (-1, 1)]
         for s in (-1, 1):
-            add("PC-D12X25", a+s*RIM_DOWEL[1], box=(355, 367, -6, 6, 7.5, 32.5), f=lambda u, w, d: hyp(u-361, w) < 6)
-            add("PC-H8X20", a2, y=s*25.3, box=(303.5, 316.5, -6.5, 6.5, 8, 36), f=lambda u, w, d: screw(hyp(u-310, w), 28-d, 6.5, 8, 4, 20))
+            add("PC-D12025", a+s*RIM_DOWEL[1], box=(355, 367, -6, 6, 7.5, 32.5), f=lambda u, w, d: hyp(u-361, w) < 6)
+            add("PC-H8020", a2, y=s*25.3, box=(303.5, 316.5, -6.5, 6.5, 8, 36), f=lambda u, w, d: screw(hyp(u-310, w), 28-d, 6.5, 8, 4, 20))
         add("PC-520", a2); add("PC-521", a2); g = "latch_%d" % (k+1)
         for i in ("PC-522", "PC-524", "PC-525"): add(i, a2, back, g=g)
-        add("PC-D12X25", a2, back, box=(217, 229, -6, 6, 21, 46), f=lambda u, w, d: hyp(u-223, w) < 6, g=g)
+        add("PC-D12025", a2, back, box=(217, 229, -6, 6, 21, 46), f=lambda u, w, d: hyp(u-223, w) < 6, g=g)
         add("PC-523", a2, box=(232+back, 288, -17, 17, 23, 57), g=g)
     for s in (-1, 1):
         add("PC-507", 180, y=s*83.5); add("PC-509", 180, y=s*83.5)
@@ -208,10 +208,10 @@ def pieces(t):
     for k in range(5): add("PC-553", lev, 258+28.8*k, g="lever")
     for s in (-1, 1): add("H-12050", lev, y=s*14, box=(48, 66, -9, 9, 116, 178), f=lambda u, w, d: screw(hyp(u-57, w), d-128, 9, 12, 6, 50), g="lever")
     add("PC-545", 67.5); add("PC-540", 67.5+t-DEAD, g="lever"); add("PC-541", g="lever")
-    add("PC-F12X25", box=(-12, 12, -12, 12, 0, 25), f=lambda u, w, d: cone(hyp(u, w), d, 12, 7, 6, 25), g="lever")
-    for c in (60, 120, 240, 300): add("PC-F8X16", 67.5+c, box=(80, 96, -8, 8, -8, 8), f=lambda u, w, d: cone(hyp(u-88, w), d, 8, 4, 4, 8, -8))
+    add("PC-F12025", box=(-12, 12, -12, 12, 0, 25), f=lambda u, w, d: cone(hyp(u, w), d, 12, 7, 6, 25), g="lever")
+    for c in (60, 120, 240, 300): add("PC-F8016", 67.5+c, box=(80, 96, -8, 8, -8, 8), f=lambda u, w, d: cone(hyp(u-88, w), d, 8, 4, 4, 8, -8))
     for s in (0, 180):
-        add("PC-D12X25", 67.5+s, box=(86, 98, -6, 6, -6, 19), f=lambda u, w, d: hyp(u-ANCHOR, w) < 6)
+        add("PC-D12025", 67.5+s, box=(86, 98, -6, 6, -6, 19), f=lambda u, w, d: hyp(u-ANCHOR, w) < 6)
         p = (PIN*cos(rad(t-DEAD)), PIN*sin(rad(t-DEAD))); q = (ANCHOR, 0); a = math.degrees(math.atan2(-p[1], ANCHOR-p[0]))
         for i, o, b in (("PC-542", p, a), ("PC-543", q, a+180), ("PC-544", p, a)):
             su, sw = turn(o[0], o[1], b)                   # the pin in the strut's own frame
@@ -249,7 +249,7 @@ def clashes(P, n, rnd, only=None, shift=(0, 0, 0), against=None):
 def latch_ways(one, plate_, rnd):
     """One latch in building order: what goes in, which way it comes out again (u, w, d) and how far."""
     get = lambda *ids: [p for p in one if p[0] in ids]; bad = {}; there = get("PC-520"); a = rad(22.5)
-    for ids, (u, w, d), far in ((["PC-521"], (1, 0, 0), 60), (["PC-522"], (1, 0, 0), 220), (["PC-523"], (-1, 0, 0), 140), (["PC-525"], (0, 0, 1), 40), (["PC-524", "PC-525"], (-1, 0, 0), 60), (["PC-D12X25"], (0, 0, -1), 40), (None, (0, 0, 1), 60), (["PC-H8X20"], (0, 0, 1), 60)):
+    for ids, (u, w, d), far in ((["PC-521"], (1, 0, 0), 60), (["PC-522"], (1, 0, 0), 220), (["PC-523"], (-1, 0, 0), 140), (["PC-525"], (0, 0, 1), 40), (["PC-524", "PC-525"], (-1, 0, 0), 60), (["PC-D12025"], (0, 0, -1), 40), (None, (0, 0, 1), 60), (["PC-H8020"], (0, 0, 1), 60)):
         me = there if ids is None else get(*ids); against = plate_ if ids is None else get("PC-524") if ids == ["PC-525"] else there
         for s in range(1, far, 2): bad.update(clashes(me, 300, rnd, shift=(s*u*cos(a), s*u*sin(a), s*d), against=against))
         if ids is None: there = there+plate_
@@ -299,13 +299,13 @@ def main():
     ok(solid(STRUT) < l0-1 and stress(STRUT, g1) < 900 and STRUT["free"] > top, "snatch spring %.1f N/mm: %.0f N at dead centre, %.0f N when it is put on, %.1f long at least, %.0f solid, %.0f MPa; its rod stays %.0f mm in the tube" % (rate(STRUT), g1, T[-1][3], l0, solid(STRUT), stress(STRUT, g1), 108-strut(TURN)[0]))
     # ways in: each group moved out along its way against what is there before it
     P = pieces(TURN); has = lambda ids: [p for p in P if p[0] in ids]
-    order = [("grab-bar block, whole", ["PC-503", "PC-505"], (0, 0, 1)), ("hinge block, whole", ["PC-504", "PC-507"], (0, 0, 1)), ("latch units, whole", ["PC-520", "PC-522", "PC-523", "PC-524", "PC-525"], (0, 0, 1)), ("latch screws and their key", ["PC-H8X20"], (0, 0, 1)),
+    order = [("grab-bar block, whole", ["PC-503", "PC-505"], (0, 0, 1)), ("hinge block, whole", ["PC-504", "PC-507"], (0, 0, 1)), ("latch units, whole", ["PC-520", "PC-522", "PC-523", "PC-524", "PC-525"], (0, 0, 1)), ("latch screws and their key", ["PC-H8020"], (0, 0, 1)),
              ("shaft bush", ["PC-530"], (0, 0, 1)), ("shaft and key", ["PC-531", "PC-532"], (0, 0, 1)), ("disc over eight rollers", ["PC-533"], (0, 0, 1)), ("rim screws", ["PC-506"], (0, 0, -1)), ("glass, back and front", ["PC-511"], (0, 0, -1)), ("window frames", ["PC-513"], (0, 0, -1)),
              ("crank and cap", ["PC-540", "PC-541"], (0, 0, -1)), ("struts", ["PC-542", "PC-543", "PC-544"], (0, 0, -1)), ("cover", ["PC-545"], (0, 0, -1)), ("lever, whole, over the key", ["PC-550", "PC-551", "PC-552"], (0, 0, 1)), ("washer and nut", ["PC-555", "PC-556"], (0, 0, 1))]
-    one = [p for p in P if p[1] == 22.5 and (p[6] == "latch_1" or p[0] in ("PC-520", "PC-521", "PC-523", "PC-H8X20"))]; bad = latch_ways(one, has(["PC-501"]), rnd)      # the first latch, piece by piece, every 2 mm
+    one = [p for p in P if p[1] == 22.5 and (p[6] == "latch_1" or p[0] in ("PC-520", "PC-521", "PC-523", "PC-H8020"))]; bad = latch_ways(one, has(["PC-501"]), rnd)      # the first latch, piece by piece, every 2 mm
     ok(not bad, "way in: a latch's bush, bolt, spring, follower, tail, dowel, the whole onto its seat, two screws %s" % (bad or ""))
-    old = [p if p[0] not in ("PC-524", "PC-D12X25") else (*p[:4], (217, 229, -12.5, 12.5, 34, 46), lambda u, w, d: hyp(u-223, d-40) < 6, p[6]) if p[0] != "PC-524" else (*p[:5], lambda u, w, d: hyp(w, d-40) < 18 and not (u > 214 and hyp(w, d-40) < 12) and not (hyp(u-223, d-40) < 6 and abs(w) < 12.5), p[6]) for p in one]
-    ok(("PC-D12X25", "PC-524") in latch_ways(old, [], rnd), "the same test finds a dowel shut in at both ends")
+    old = [p if p[0] not in ("PC-524", "PC-D12025") else (*p[:4], (217, 229, -12.5, 12.5, 34, 46), lambda u, w, d: hyp(u-223, d-40) < 6, p[6]) if p[0] != "PC-524" else (*p[:5], lambda u, w, d: hyp(w, d-40) < 18 and not (u > 214 and hyp(w, d-40) < 12) and not (hyp(u-223, d-40) < 6 and abs(w) < 12.5), p[6]) for p in one]
+    ok(("PC-D12025", "PC-524") in latch_ways(old, [], rnd), "the same test finds a dowel shut in at both ends")
     done = has(["PC-501", "PC-502"])
     for name, ids, way in order:
         me = has(ids); bad = {}

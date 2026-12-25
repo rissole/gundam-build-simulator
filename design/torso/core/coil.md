@@ -42,7 +42,7 @@ Quantities are for all four coils, four leads and the cap. Millimetres.
 | 321 | Cap body | 1 | 50 × 70 × 45, black rubber | Takes one pin, rod and knob |
 | 322 | Earth tongue | 1 | Strip 18 × 2, 126 long, eye Ø34, hard spring copper | Eye clamped by the pin's collar; stepped, round tip free at Y −1.004 |
 
-**Shared:** PC-F8X16 ×8.
+**Shared:** PC-F8016 ×8.
 
 ## The winding
 

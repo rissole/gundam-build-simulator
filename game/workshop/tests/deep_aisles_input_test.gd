@@ -7,7 +7,7 @@ extends "res://tests/kit/stage_section.gd"
 ## The part must stay in the hands the whole way: one that catches on a header
 ## falls behind its carry target, then jumps back to it. LG-512 is the longest
 ## hand part, carried upright.
-const TRIPS := {"foot_1":"FA-105","hip_1":"PV-102-R","limbs_torso":"LG-512"}
+const TRIPS := {"foot_1":"FA-105","foot_2":"PC-406","hip_1":"PV-102-R","limbs_torso":"LG-512"}
 const LONGEST := "LG-512"
 ## Eyes on the sign over the way out, radians up.
 const UP := .4

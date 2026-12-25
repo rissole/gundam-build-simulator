@@ -594,6 +594,7 @@ and inspection of the affected scope.
 
 - [Manual page audit](tests/pockets_workshop_test.gd): runtime page views across the heel-pad and pitch builds, covering step-only lists, quantities, prepared assemblies, instruction references, unique installation coverage and available stock. Overview/readiness pages have no component shopping list.
 - [Pocket model audit](tests/pockets_model_test.gd): ten stacks of 20, top-up, full-bar replacement, clearing, empty-drawer atomicity, undo overflow and exact physical identities.
+- [Power core's storage](tests/core_storage_test.gd) takes every core part by real input and puts every finished sub-assembly on and off the waiting rack.
 - [Parts hall](tests/parts_hall_test.gd) checks family assignments, clearances, shelf pickup, workbench controls and pauldron routes in isolation.
 - [Pocket workshop audit](tests/pockets_workshop_test.gd): all ten number keys, immediate hotbar counts, manual independence, drawer/shelf images and IDs, three drawer heights, clearing away from storage, separate carrying, scrolling and layout. Hotbar/catalogue images use no live 3D viewports.
 
@@ -784,13 +785,16 @@ washers and bolts). The old `foot-fa01.glb` and its merge tool
 are gone (design/game/fa02-identity-switch-plan.md). After an FA-02 re-export,
 rerun the author chain above, `render_part_images.py`, and the headless import.
 
-The power core's 770 pieces are data and models only, not in the running game yet:
+The power core's 770 pieces stand on their shelves in the parts hall; its build steps
+are not in the game yet. `tools/core_storage.py` says where each number and each finished
+sub-assembly stands (`CORE_STOCK` is the setting a build generator reads), and
+`author_workshop_blockout.py` builds the shelves, the bank's drawers and the waiting rack
+from it. `scripts/waiting_rack.gd` puts finished builds on the rack: `put()`, `holds()`, `places()`.
 `tools/author_core_parts.py` writes `assets/power-core/core-parts.json` (every
 piece's model, seat, sub-assembly and order, from
 [the design](../../design/torso/core/for-the-game.md)), copies the model GLBs and,
 through `author_core_hardware.py`, makes the plain screws and dowels.
-`scripts/core_parts.gd` reads them. `PLACE` in the generator is the only spot that
-will hold floor positions. `tools/core_hole_check.py` checks every screw against
+`scripts/core_parts.gd` reads them. `PLACE` in the generator will hold the rig and benches. `tools/core_hole_check.py` checks every screw against
 the holes in the models (15 s).
 
 `scripts/coil_winder.gd` is the coil winder, on any workbench: the reel hangs on

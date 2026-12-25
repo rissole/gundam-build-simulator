@@ -59,6 +59,7 @@ ROUTINE = (
     'coil_winder_input_test',  # The first coil's inner layer by real input: clip, hold TURN, let go, undo, save part wound, stop at twelve.
     'coil_winder_finish_input_test',  # The rest of that coil by real input: sleeve, outer layer from stock, terminals to straps, all from the bench's front.
     'coil_leads_input_test',  # A lead and the earth cap built and locked by drag, finished copies taken by E, a second coil at three turns a second, locks saved.
+    'core_storage_test',  # The power core's shelves and waiting rack: every part taken by real input, each finished piece on and off its place (W3b).
     'hip_build_content_test',
     'hip_build_drive_test',
     'hip_order_freedom_test',

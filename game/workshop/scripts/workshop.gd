@@ -207,6 +207,7 @@ func _build_world_steps() -> Array:
 			preload("res://scripts/mirrored_sources.gd").add(source,leg_content.get("mirror_sources",{}))
 			for record in leg_content.parts:
 				type_sources[record.kind] = record.get("source_id",record.instance_id)],
+		["core stock",func():preload("res://scripts/core_parts.gd").add_stock(source,type_sources)],
 		["fixtures",world.register_parent_fixtures],["leg context",world.make_leg_context],
 		["player",player_controller.make]]
 

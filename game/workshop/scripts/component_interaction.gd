@@ -476,6 +476,7 @@ func make_build(owner: String) -> void:
 	place_at_home(owner)
 
 func place_at_home(owner: String) -> void:
+	if preload("res://scripts/waiting_rack.gd").home(game,owner):return
 	# Homes locate the starting piece, which may be offset from the
 	# assembly frame. A recovered build can also have parts below it.
 	var body: WorkshopPart = game.bodies[owner]

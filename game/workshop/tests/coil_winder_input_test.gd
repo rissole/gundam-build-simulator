@@ -1,6 +1,6 @@
 extends "res://tests/kit/core_bench_input.gd"
 ## The first coil's inner layer by real input (design/torso/core/coil.md): the
-## bare tube carried from the core table to a stand, its first two pages fitted
+## bare tube carried from the waiting rack to a stand, its first two pages fitted
 ## with TILT, the reel clipped on (refused while the bench's other stand holds
 ## work), the sleeve refused until wound, the TURN dial held, let go, the layer
 ## undone, saved and reloaded part wound, and wound to twelve. Another build's

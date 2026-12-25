@@ -150,8 +150,8 @@ def ring():
         floor = [rod(330, m+s*45, -1400, -1050, 14) for s in (1, -1)]+[rod(290, m+s*45, -1400, -1033, 6) for s in (1, -1)]+[rod(360, m+s*22, -1400, -1047, 14) for s in (1, -1)]
         P += [Part("PC-241", [R(400, 420, -1140, -1030, m, 45), R(400, 470, -1140, -1030, m, 38)], cut), Part("PC-241 floor", [R(190, 401, -1060, -1030, m, 45)], floor)]
         P += [Part("PC-242", [D(400, 439, -1100, m+s*22.5, 0, 23)], [D(300, 500, -1100, m+s*22.5, 0, 19), blk(m+s*22.5, 300, 500, -8, 8, -1400, -1100)]) for s in (1, -1)]
-        P += [Part("PC-H16-CAPTIVE", [rod(445, m, -1136, -1120, 12), rod(445, m, -1120, -1010, 8)]), Part("PC-H16X30", [rod(330, m+45, -1059, -1050, 12)]), Part("PC-D12X25", [rod(290, m+45, -1058, -1033, 6)])]
-    P += [Part("PC-H16X30", [rod(360, a, -1056, -1047, 12)]) for a in (248, 292, 158, 202)]
+        P += [Part("PC-H16", [rod(445, m, -1136, -1120, 12), rod(445, m, -1120, -1010, 8)]), Part("PC-H16030", [rod(330, m+45, -1059, -1050, 12)]), Part("PC-D12025", [rod(290, m+45, -1058, -1033, 6)])]
+    P += [Part("PC-H16030", [rod(360, a, -1056, -1047, 12)]) for a in (248, 292, 158, 202)]
     return P+[Part("PC-244", [zrod(-420, -1120, *z, 11)], [zrod(-420, -1120, z[0]-99, z[1]+99, 8.25)]) for z in ((35, 43), (124, 132), (-43, -35), (-132, -124))]
 # ---- a cradle, y from its coil's middle, from 06-shell.md -----------------------------------
 def cradle(y=0):
@@ -167,7 +167,7 @@ TIPS = ((0, 0), (110, 45), (110, 165), (110, 285))
 def contact():
     P = [Part("PC-251", [R(0, 150, 262, 290), blk(270, 0, 352, -90, 90, 262, 290), blk(45, 0, 250, -30, 30, 262, 290)]), Part("PC-252", [blk(270, 250, 378, -80, 80, 290, 314), R(378, 390, 290, 400, 270, 12), D(389, 394.5, 345, 270, 0, 14.8)])]
     P += [Part("PC-256", [R(95, 125, 290, 300, 45, 120), blk(45, 110, 260, -22, 22, 290, 300), blk(45, 250, 260, -22, 22, 290, 424)]), Part("PC-257", [R(0, 35, 290, 300), blk(90, 30, 78, -4, 4, 290, 485)])]
-    P += [Part("PC-258", [blk(45, 260, 300, -22, 22, 366, 404), blk(45, 260, 272, -22, 22, 346, 424)], [D(278, 400, 385, 45, 0, 13)]), Part("PC-H8X20", [D(272, 280, y, 45, 0, 6.5) for y in (355, 415)]), Part("H-12050", [R(0, 12, 247.5, 262, at=C.spot(300, s*50, 270)) for s in (1, -1)])]
+    P += [Part("PC-258", [blk(45, 260, 300, -22, 22, 366, 404), blk(45, 260, 272, -22, 22, 346, 424)], [D(278, 400, 385, 45, 0, 13)]), Part("PC-H8020", [D(272, 280, y, 45, 0, 6.5) for y in (355, 415)]), Part("H-12050", [R(0, 12, 247.5, 262, at=C.spot(300, s*50, 270)) for s in (1, -1)])]
     for r, a in TIPS: P += [Part("PC-253", [rod(r, a, 262, 268, 21), rod(r, a, 268, 330, 16)]), Part("PC-214", [rod(r, a, 300, 312, 24.25)]), Part("PC-254", [rod(r, a, 239, 268, 10)])]
     return P
 def skins(a, h): return [Part("PC-203" if a == 270 else "PC-231" if a == 90 else "PC-225", [R(390, 420, -1030, 570, a, h)], [D(300, 395, 345, 270, 0, 15)] if a == 270 else ())]
@@ -205,7 +205,7 @@ def main():
     g = gap(door(pick(shut, "PC-515")), rear, tol=2); seat = min(p[4][4] for p in shut if out(p) > 190 and p[0] not in ("PC-514", "PC-515"))
     h = gap(door(pick(shut, "PC-514")), [p for p in RG if "floor" in p.id], tol=2); say(abs(g[0]+5) < .1 and seat == 0 and abs(h[0]+3) < .1, "door's seat on the ring's floor at Y -1060; heart's rubber presses %s; outer seal presses %s" % (show(g), show(h)))
     print("1 DOOR AND HEART"); w, line = [], []
-    for name, ids in (("cover", ("PC-545", "PC-540", "PC-541", "PC-542", "PC-543", "PC-544", "PC-F8X16", "PC-F12X25")), ("windows", ("PC-511", "PC-512", "PC-513")), ("outer seal", ("PC-514",)), ("grab bar", ("PC-505",)), ("all else", None)):
+    for name, ids in (("cover", ("PC-545", "PC-540", "PC-541", "PC-542", "PC-543", "PC-544", "PC-F8016", "PC-F12025")), ("windows", ("PC-511", "PC-512", "PC-513")), ("outer seal", ("PC-514",)), ("grab bar", ("PC-505",)), ("all else", None)):
         g = gap(door(pick(shut, *ids) if ids else but(shut, "PC-515")), rear); w.append(g); line.append("%s %s" % (name, show(g)))
     s = gap(door(but(shut, "PC-515")), [p for p in rear if p.id in ("H-12030", "W-12")]); say(min(w)[0] > .5, "shut and latched: %s; to the heart's bar screws %s" % ("; ".join(line), show(s)))
     B2 = RG+rear; sw, ts = (NO, "", "", None), 0; free = but(drawn, "PC-508"); outer = lambda P: [p for p in P if p[4][4] < 0 or out(p) > 340]                       # the rest is inside these
@@ -217,10 +217,10 @@ def main():
     A = door(pick(shut, "PC-508")); g = gap(A, [p for p in RG if p.id == "PC-244"], tol=.2); s = gap(A, wall); say(g[0] > .1 and s[0] > .1, "hinge pins: %s, all round; to the ring behind the bush %s" % (show(g), show(s)))
     r = [gap(door([p for p in shut if p[0] == "PC-522" and p[1] == 45*k+22.5]), [p for p in RG if p.id == "PC-242"]) for k in range(8)]
     s = gap(door(pick(shut, "PC-522")), wall); say(min(r)[0] > .3, "eight latch bolts home: each %.2f to %.2f mm from its sleeve, %.1f across; least %s; tip to ring %s" % (min(r)[0], max(r)[0], 2*min(r)[0], show(min(r)), show(s)))
-    A = door(shut); g = gap(A, [p for p in RG if p.id == "PC-H16-CAPTIVE"]); say(g[0] > 1, "dock bolts' heads: "+show(g))
-    g, s = (gap(A, [p for p in RG if p.id == i]) for i in ("PC-H16X30", "PC-D12X25")); say(min(g[0], s[0]) > .3, "under the seat: ring bolts' heads %s; dowels %s" % (show(g), show(s)))
+    A = door(shut); g = gap(A, [p for p in RG if p.id == "PC-H16"]); say(g[0] > 1, "dock bolts' heads: "+show(g))
+    g, s = (gap(A, [p for p in RG if p.id == i]) for i in ("PC-H16030", "PC-D12025")); say(min(g[0], s[0]) > .3, "under the seat: ring bolts' heads %s; dowels %s" % (show(g), show(s)))
     g = gap(door(outer(but(shut, "PC-508", "PC-522"))), wall+[p for p in RG if p.id in ("PC-242", "PC-244")]); say(g[0] > .5, "everything else of the door in the well and pockets: "+show(g))
-    print("3 HEART'S FRONT AND THE FRONT CONTACT"); one = {p.id: p for p in front if p.id in ("PC-434", "PC-435", "PC-433")}; heads = [p for p in front if p.id == "PC-F12X25"]; tips = [p for p in FC if p.id == "PC-254"]; ok = True; line = []
+    print("3 HEART'S FRONT AND THE FRONT CONTACT"); one = {p.id: p for p in front if p.id in ("PC-434", "PC-435", "PC-433")}; heads = [p for p in front if p.id == "PC-F12025"]; tips = [p for p in FC if p.id == "PC-254"]; ok = True; line = []
     for (r, a), tip in zip(TIPS, tips):
         x, z = r*cs(a)[0], r*cs(a)[1]; on = [p.id for p in front if p.f(x, 244.5, z) < 0]; push = -gap(bodies(front), [tip])[0]; want = "PC-435" if r == 0 else "PC-434"
         near = lambda F: next((k/2 for k in range(400) for b in range(0, 360, 5) if min(f(x+k/2*cs(b)[0], 244.5, z+k/2*cs(b)[1]) for f in F) < 0), 200)
