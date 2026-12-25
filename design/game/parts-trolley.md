@@ -30,8 +30,8 @@ lower deck from a standing player. They wait until the user has played it, unles
 - **Where it fits:** flat floor only. An aisle is 2.85 m, so 1.95 m stays free beside it. Between the two bench rows (1.85 m)
   0.95 m stays free. It doesn't climb stairs or ramps or go on platforms, lifts or cranes. Where the work is up on a walkway, it waits at
   the foot of the stairs and saves the walk to the hall, not the stairs.
-- **Where it stands:** its home is a painted outline, 1.6 × 1.0 m, against the shelving's end between the two foot aisles (centre
-  x 8.15, z −0.55), its side rack facing the open floor. At work, park it anywhere. Behind you at the benches both decks and the rack
+- **Where it stands:** its home is a painted outline, 1.6 × 0.95 m, against the shelving's end between the two foot aisles (centre
+  x 8.15, z −0.58), its side rack facing the open floor. At work, park it anywhere. Behind you at the benches both decks and the rack
   are within the 2.35 m reach.
 
 **What is still missing, with no new text.** Pick lights, as in a real parts warehouse:

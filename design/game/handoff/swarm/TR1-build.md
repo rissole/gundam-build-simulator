@@ -15,6 +15,7 @@ Changed from the plan:
   (1.06 m in all, four parts at most): both rails and a cross-member fit. The measurement counted any four, so the foot may need more than 10 tours.
 - The manual cues nothing for a loaded kind only while the trolley **and the player** are in the hall. A player at the work is sent to the trolley wherever it stands.
 - A bar is offered only from behind it. The pusher slides along what they brush, up to 0.40 m off their place; without that they wedged behind the bar.
+- Its place is 3 cm from the shelving (centre z −0.58): at 8 cm it added a narrow gap and an island, over the layout limits. The limits file is unchanged.
 - `equipment.gd`'s `moving` is not used: a save during a push would have kept an old load.
 
 ## Proven by the tests

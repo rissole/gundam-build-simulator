@@ -7,7 +7,9 @@ extends "res://scripts/equipment.gd"
 const Names = preload("res://scripts/player_names.gd")
 const Hold = preload("res://scripts/equipment_button.gd")
 const Sounds = preload("res://scripts/rig_sounds.gd")
-const HOME := Vector3(8.15,0,-.55)
+## Backed against the shelving: a wider slit there would be one more narrow gap
+## in the hall (tests/kit/layout_limits.gd).
+const HOME := Vector3(8.15,0,-.58)
 const HALF := Vector2(.65,.45)
 const DECK_Z := -.10
 const DECKS := {"top":{"y":.86,"room":.95},"low":{"y":.30,"room":.52}}
@@ -117,7 +119,7 @@ func _draw() -> void:
 	# Its painted place on the floor.
 	var paint: Material = game.material(Color("d8d2bd"))
 	for side in [-1,1]:
-		for line in [[Vector3(0,.006,side*.48),Vector3(1.6,.004,.04)],[Vector3(side*.78,.006,0),Vector3(.04,.004,1.0)]]:
+		for line in [[Vector3(0,.006,side*.455),Vector3(1.6,.004,.04)],[Vector3(side*.78,.006,0),Vector3(.04,.004,.95)]]:
 			game.box(game,HOME+line[0],line[1],paint)
 
 static func _glow(colour: Color) -> StandardMaterial3D:
