@@ -690,6 +690,15 @@ def catalogue_images(check=False, definitions=None, inventory=None, descriptors=
             if shape["shape"] in ("tube", "ring_plate"):
                 radius = shape["outer"]
                 axis = shape.get("axis", "y")
+                if shape["shape"] == "tube" and isinstance(axis, list):  # A slanted tube: its own outline, not a box around it.
+                    dx, dy = (axis[2], axis[1]) if axial else (axis[0], axis[2] if top else axis[1])
+                    seen, half = math.hypot(dx, dy), shape["length"]/2
+                    if seen > .05:
+                        corners = [(x+end*dx*half-side*dy/seen*radius, -y-end*dy*half-side*dx/seen*radius)
+                                   for end, side in ((-1, -1), (-1, 1), (1, 1), (1, -1))]
+                        elements.append('<polygon points="'+" ".join(f"{cx},{cy}" for cx, cy in corners)+'"/>')
+                        limits += corners
+                        continue
                 face = (axis == "x" and axial) or (axis == "y" and top)
                 width = radius*2 if face or axis == "y" else shape["length"]
                 height = radius*2 if face or axis == "x" else shape["length"]
