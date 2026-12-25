@@ -26,12 +26,15 @@ Branch `swarm/F10`, worktree `.claude/worktrees/F10`. Testable outcome: every ma
 12. `22c6f9fd` Review item 1: any refusal with "Move the crane " lights the console (foot rig, foot cradle clamp beams); the walk shows the live guide the whole refusal. `foot_rig_crane_input_test`. Other machines use the shared sentence. The jaws, core and backpack say "Clear ... (crane)." in their own sweeps: not a "Move the crane" text, not changed.
 13. Review item 2: "Tilt the stand" with the TILT wheel lit (`targeting.gd` `tilt_would_expose()`, `work_stands.gd` `refusal_controls()`). `coil_strap_tilt_input_test`. The ghost cue before aiming still shows no dial for a near-side seat; the wheel lights once the refusal is read (0.4 s).
 
+**Seventh lead, 2026-12-26**
+14. Review item 3, full cylinder benches: `set_down_pose()`, `put_home()` in `component_interaction.gd`; `{"home","build"}` in the guidance. `cylinder_bench_room_input_test`, 9 checks fail on the old scripts.
+15. `motion_sweep.gd` `_report()` names the crane for every rig's sweep; `turn_request()` records its own stand. Checked with a real sweep against the hanging crane, not by a press on the core, backpack or arm rig.
+16. The save-and-load look is in (`_saved()` in `manual_walk.gd`). Walked with it, clean: foot, core, left_leg_dock, left_leg_build from page 25. The other stages have their first check on GitHub.
+
 **Next, in order**
-1. Read the run of this branch's tip.
-2. Review item 3: four finished hip cylinders on all four benches with `cyl_1` wanted: `cyl_3` glows, but once lifted nothing is lit. Probe: `loop.gd` in the scratchpad's `review-f10/`.
-3. Save-and-load look: `F10-save-look.patch` beside this file (`patch -p1` in `game/workshop/tests/kit`; delete it once in). It saves as an objective opens, loads the file into a second workshop and compares what is lit, at each page's opening and each machine's first command. Passed on foot, pauldrons, actuator, core_coils and left_leg_dock while it still loaded at every objective; the thinned version in the patch has not been run. Each load is about 0.5 s here, three times that on GitHub, and a case stops at 180 s: `cue_left_leg_build_3` already takes 177 s, so split it (`left_leg_build:45:53`, `:54:9999`) and `left_leg_dock` in `CUE_WALKS`. Then the header of `cue_walk.gd` may claim the look again.
-4. Proof on `810b4d78`: scratch copy in the scratchpad's `f10/old810` (old game files, new walk, guards for `asked_entries()` and `fetching_first()`). `cue_walk_run.gd -- --walk=foot` there stops at `place.current_objective()`, which needs a guard too; not proven yet.
-5. Changed-pages table in `run_review.py` (its `CAP` can drop a changed stage's walk); `review-process.md` "Direction first", `tests/TESTING.md`; `ci_seconds.py 51792805110` (works, not committed); report.
+1. Read the run of this branch's tip: the stages above that were not walked here, and their time (a case stops at 180 s; the left-leg ones are split for it).
+2. Proof on `810b4d78`, not done: scratch copy in the scratchpad's `f10/old810`, now with the new walk. `--walk=foot` there fails at F03 as it should ("the work changed nothing"), but with a script error beside it (`machine_load()` missing in the old guidance), so it proves nothing until that call is guarded in the copy's `tests/kit`. K02 not reached.
+3. Changed-pages table in `run_review.py` (its `CAP` can drop a changed stage's walk); `review-process.md` "Direction first", `tests/TESTING.md`; `tools/ci_seconds.py <run>` rewrites `tests/case_seconds.json` (not committed); report.
 
 **To run:** in `/private/tmp/claude-501/s/864061506470/scratchpad/f10/`: `case <log> <stage[:from:to]>` walks a stage and prints only faults, `t <log> <test.gd>` runs one case. Staged saves are in `fx` beside them, made at `f18d110e`. A place refused from every stand: print the stand's id and position first (the coil's was in the locked room).
 
