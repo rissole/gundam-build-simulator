@@ -170,19 +170,6 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 			continue
 		_bin(frame,column.families[i],column.section,Vector3(0,levels[i],0),width,column.type)
 
-## A cabinet of 21 small drawers over two wide ones, set edge to edge and taken by
-## their fronts, like the hardware bank's.
-func _small_cabinet(column: Dictionary, frame: Node3D, width: float) -> void:
-	for side in [-1,1]:game.box(frame,Vector3(side*(width-.018)/2,1.095,0),Vector3(.018,1.91,.6),steel)
-	game.box(frame,Vector3(0,1.095,-.015),Vector3(width-.036,1.9,.51),dark)
-	for i in hall.small_cabinet.size():
-		var drawer: Dictionary = hall.small_cabinet[i].duplicate()
-		drawer.family = column.families[i]
-		if drawer.family!=null:
-			_front_drawer(frame,drawer,column.section)
-			continue
-		for piece in _front(drawer):_still(column.section,piece[2],frame.transform,Vector3(drawer.x,drawer.y,0)+piece[0],piece[1])
-
 ## A bay with nothing in it yet is still shelving: its sides and decks, or a
 ## cabinet's closed drawers with no label. Its unit's body is the solid.
 func _empty_bay(column: Dictionary, frame: Transform3D, width: float, levels: Array) -> void:
@@ -263,6 +250,19 @@ func _hardware_bank(bank: Dictionary) -> void:
 			_front_drawer(frame,drawer)
 			continue
 		for piece in _front(drawer):_still("fasteners",piece[2],frame.transform,Vector3(drawer.x,drawer.y,0)+piece[0],piece[1])
+
+## A cabinet of 21 small drawers over two wide ones, set edge to edge and taken by
+## their fronts, like the hardware bank's.
+func _small_cabinet(column: Dictionary, frame: Node3D, width: float) -> void:
+	for side in [-1,1]:game.box(frame,Vector3(side*(width-.018)/2,1.095,0),Vector3(.018,1.91,.6),steel)
+	game.box(frame,Vector3(0,1.095,-.015),Vector3(width-.036,1.9,.51),dark)
+	for i in hall.small_cabinet.size():
+		var drawer: Dictionary = hall.small_cabinet[i].duplicate()
+		drawer.family = column.families[i]
+		if drawer.family!=null:
+			_front_drawer(frame,drawer,column.section)
+			continue
+		for piece in _front(drawer):_still(column.section,piece[2],frame.transform,Vector3(drawer.x,drawer.y,0)+piece[0],piece[1])
 
 ## A bank drawer's front and the lip it is pulled by: [centre, size, finish].
 func _front(drawer: Dictionary) -> Array:

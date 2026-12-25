@@ -1,6 +1,7 @@
 extends RefCounted
 ## Content materialization. Patches replace explicitly named fields, never save data.
 const ORIENTATION = "res://assets/orientation-content.json"
+const CoreParts = preload("res://scripts/core_parts.gd")
 ## The frame-up left foot (author_foot_build.py): definitions and its stock, builds and rig data.
 const FOOT_DEFINITIONS = "res://assets/foot-build-definitions.json"
 const FOOT_CONTENT = "res://assets/foot-build-content.json"
@@ -11,7 +12,6 @@ const HIP = "res://assets/hip-workshop.json"
 ## (tools/author_leg_wiring.py, tools/author_leg_armour.py).
 const LEG_WIRING = "res://assets/leg-wiring.json"
 const LEG_ARMOUR = "res://assets/leg-armour.json"
-const CoreParts = preload("res://scripts/core_parts.gd")
 
 static func scenario() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/heel-pads.json"))
@@ -126,6 +126,15 @@ static func load_workshop() -> Dictionary:
 
 	return {"data":data,"scenario":config,"content":leg_content}
 
+## The power core's loose parts, on their shelves (tools/core_storage.py). Last, so
+## a kind or piece a build overlay already brought keeps that overlay's record.
+static func _apply_core_stock(data: Dictionary, config: Dictionary) -> void:
+	var core: Dictionary = CoreParts.data()
+	data.parts.merge(core.parts.duplicate(true))
+	var brought := {}
+	for part in config.parts:brought[part.instance_id] = true
+	config.parts.append_array(core.items.filter(func(item):return not brought.has(item.instance_id)).duplicate(true))
+
 ## The hip is built from parts on the heavy module rig (hip-build-design.md):
 ## its child assemblies are parents on rig supports, the cartridges are builds.
 static func _apply_hip(data: Dictionary, content: Dictionary) -> void:
@@ -170,12 +179,3 @@ static func _apply_leg_armour(data: Dictionary, content: Dictionary) -> void:
 	for field in armour.crane_rigging:content.supports.crane_rigging[field].append_array(armour.crane_rigging[field])
 	content.equipment.parts.merge(armour.crane_parts,true)
 	content.robot.security_slots.merge(armour.security_slots,true)
-
-## The power core's loose parts, on their shelves (tools/core_storage.py). Last, so
-## a kind or piece a build overlay already brought keeps that overlay's record.
-static func _apply_core_stock(data: Dictionary, config: Dictionary) -> void:
-	var core: Dictionary = CoreParts.data()
-	data.parts.merge(core.parts.duplicate(true))
-	var brought := {}
-	for part in config.parts:brought[part.instance_id] = true
-	config.parts.append_array(core.items.filter(func(item):return not brought.has(item.instance_id)).duplicate(true))
