@@ -173,7 +173,7 @@ for i in range(6): t = math.radians(60*i); STAT.append(rb((math.cos(t), 0, math.
 add("CH-870", "Iron core", "coils", STAT, "Six teeth that become magnets when the coils are on", "slide", "The bench", [back(.2)], mat="dark", made="iron sheets, stacked")
 spread("CH-871", 6, 0, lambda ra, ta: ([rb(ra, ta, .0365, .0447, .011, 1.507, 1.563)], [rb(ra, ta, .02, .06, .0063, 1.5117, 1.5583)], [tuple(-.02*c-(.2 if j == 1 else 0)*0 for j, c in enumerate(ra))]), "Coil", "coils", "Copper wire: switch the current on and its tooth pulls", "push on", "A tight fit on its tooth", mat="copper", carry="pocket", made="copper wire")
 add("CH-872", "Motor case", "case", [yr(1.480, 1.592, .064, .0546), yr(1.588, 1.600, .064, .0115), yr(1.572, 1.589, .026, .0211)], "Holds the core still and the front bearing in line", "press", "It drops over the core", [back(.0), (0, .10, 0)], mat="frame", carry="hand", made="aluminium")
-add("CH-402@fan", "Bearing", "case", [yr(1.5757, 1.5877, .021, .0101)], "Lets the shaft spin and holds it in line", "press", "Its seat", [back(.2)], mat="steel", carry="pocket", tool="mallet", ready="A sealed ball bearing, 42 mm")
+add("CH-402@fan", "Bearing 20×42", "case", [yr(1.5757, 1.5877, .021, .0101)], "Lets the shaft spin and holds it in line", "press", "Its seat", [back(.2)], mat="steel", carry="pocket", tool="mallet", ready="A sealed ball bearing, 42 mm")
 add("CH-874", "Fan shaft", "drum", [yr(1.4835, 1.690, .010), yr(1.5635, 1.568, .013)], "Carries the magnets at one end, the blades at the other", "slide", "Your hand", [back(.25)], mat="steel")
 KEY = lambda y: [box(FX-.003, FX+.003, y, y+.03, FZ+.0065, FZ+.0123)]; KC = lambda y0, y1: box(FX-.0032, FX+.0032, y0, y1, FZ+.0063, FZ+.0128)
 drill(["CH-874"], KC(1.5198, 1.5502), KC(1.6498, 1.6802), rod((FX, 1.691, FZ), (0, -1, 0), .026, .004))
@@ -181,7 +181,7 @@ add("CH-759@fan", "Shaft key", "drum", KEY(1.52), "Makes the drum turn the shaft
 add("CH-876", "Magnet drum", "drum", [yr(1.507, 1.563, .033, .0102)], "The coils pull these magnets round", "key", "The shaft's collar", [back(.25)], cut=[KC(1.4, 1.6)], mat="red", carry="hand", made="steel and magnets")
 def sring(page, y, w): drill(["CH-874"], yr(y-.0002, y+.0016, .02, .0092)); add(f"R-20@{page}", "ring", page, [yr(y, y+.0014, .013, .0093)], "Stops it from sliding off", "spring ring", "Its groove", [w], mat="steel", carry="pocket")
 sring("drum", 1.5053, back(.2)); fits("R-20", "CH-874", "the ring opens to pass over the shaft"); fits("R-20", "CH-876", "slides over")
-add("CH-402@fanrear", "Bearing", "motor-shut", [yr(1.4838, 1.4958, .021, .0101)], "The same bearing for the other end", "press", "The shaft", [back(.1)], mat="steel", carry="pocket", ready="A sealed ball bearing, 42 mm")
+add("CH-402@fanrear", "Bearing 20×42", "motor-shut", [yr(1.4838, 1.4958, .021, .0101)], "The same bearing for the other end", "press", "The shaft", [back(.1)], mat="steel", carry="pocket", ready="A sealed ball bearing, 42 mm")
 add("CH-877", "Motor cap", "motor-shut", [yr(1.470, 1.4798, .064), yr(1.4797, 1.496, .026, .0211)], "Shuts the motor and holds the rear bearing", "bolt", "The bearing", [back(.1)], cut=[rod(polar(.04, 250, 1.46), Y, .03, .0048)], mat="frame", made="aluminium")
 screw("H-06020@cap", "motor-shut", [polar(.0594, a, 1.470) for a in LUGS], 6, Y, .020, ["CH-877", "CH-872"])
 # --- fan ----------------------------------------------------------------------------------------------------------------

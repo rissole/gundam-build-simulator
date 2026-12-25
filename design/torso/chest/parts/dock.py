@@ -190,7 +190,7 @@ plug("pack", "sockets", (.35, -1.015, 12.795), BK, (.20, -.25, 0))
 cable("CH-193", "Shoulder cable", "shoulder", lane(1, up(1))+[(.80, -.79, 12.56), (.62, -.785, 12.66), (.22, -.785, 12.715), (.20, -.785, 12.95), (.20, -.785, 14.145), (1.30, -.785, 14.145), (1.36, -.68, 14.10), (1.36, -.54, 14.10)], "Power for one arm", "magnet clips; its plug waits by the shoulder", apart=(.45, -.10, 0))
 plug("arm", "shoulder", (1.36, -.54, 14.10), Y, (.45, -.10, 0))
 coil = [(1.0, -.60+.095*math.cos(t), 12.80+.095*math.sin(t)) for t in [math.pi*(-.5+i/5) for i in range(11)]]
-cable("CH-191", "Cockpit cable", "coil", lane(2, up(2))+[(.95, -.80, 12.60), (.996, -.66, 12.66), *[(1.0+.004*i/10-.002, y, z) for i, (_, y, z) in enumerate(coil)], (1.03, -.585, 12.70), (1.03, -.545, 12.70)], "Power for one side of the cockpit; 1 m spare in the coil", "waits coiled on a magnet clip until the cockpit is in", apart=(.45, 0, .10))
+cable("CH-191", "Cockpit cable", "coil", lane(2, up(2))+[(.95, -.80, 12.60), (.996, -.66, 12.66), *[(1.0035+.004*i/10-.002, y, z) for i, (_, y, z) in enumerate(coil)], (1.03, -.585, 12.70), (1.03, -.545, 12.70)], "Power for one side of the cockpit; 1 m spare in the coil", "waits coiled on a magnet clip until the cockpit is in", apart=(.45, 0, .10))
 plug("cockpit", "coil", (1.03, -.545, 12.70), Y, (.45, 0, .10))
 cable("CH-190", "Waist cable", "waist", [(.16, .672, BOXEND), (.16, .672, F), (.663, .6615, F), (.663, .0, F), (.80, 0, F+.008), (.80, 0, 11.188)], "Power for the waist and legs", "hangs through the flange to meet the waist's own socket", apart=(.35, 0, -.35))
 plug("waist", "waist", (.80, 0, 11.188), DN, (.35, 0, -.35))

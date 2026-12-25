@@ -200,7 +200,7 @@ def clips(S):
     for q in every:
         want = next((c for r, c in CLIPS if re.fullmatch(r, q.key)), None)
         if want:
-            o, d, n, _ = next(a.rod for a in q.piece.add if hasattr(a, "rod")); m = -.016 if q.key.endswith("coil") else n/2 if "906" in q.key else .035; x = put(q, [a+m*b for a, b in zip(o, d)])      # the coil hangs on a bare magnet; a web clip is a ring
+            o, d, n, _ = next(a.rod for a in q.piece.add if hasattr(a, "rod")); m = n/2 if "906" in q.key else .035; x = put(q, [a+m*b for a, b in zip(o, d)])      # a web clip is a ring
             if not any(off(x, a, b) < .002 for _, pts in runs[want] for a, b in zip(pts, pts[1:])): bad.append(f"{want} isn't in its clip {q.key} at {[round(v, 2) for v in x]}")
         elif kit.short(q.key) == "CH-195": bad.append(f"{q.key} holds no cable")
         if q.key == "CH-196":

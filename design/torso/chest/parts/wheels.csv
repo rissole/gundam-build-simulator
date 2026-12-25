@@ -1,8 +1,8 @@
 page,title,control,where,part_no,name,count,size_mm,material,job,joint,held_until_then_by,tool,carry,ready_made_because
 w1,Drive housing,press in,bench,CH-401,Drive housing,2,250x228x34,cast iron,Carries all three shafts; half of the drive's bracket,Bolts to the motor bracket; its wings rest on the cockpit floor's ledges,"Lies on the bench on its outer face, bores up",hand,two-hand,
-w1,Drive housing,press in,bench,CH-402,Axle bearing 20×42,2,42x42x12,bearing steel,Lets the axle turn under the cockpit's weight,Pressed in the housing,Tight in its bore,hand,pocket,"Sealed bearing, 42 mm"
+w1,Drive housing,press in,bench,CH-402,Bearing 20×42,2,42x42x12,bearing steel,Lets the axle turn under the cockpit's weight,Pressed in the housing,Tight in its bore,hand,pocket,"Sealed bearing, 42 mm"
 w1,Drive housing,press in,bench,CH-403,Axle spacer,2,27x27x3,brass,Keeps the two axle bearings apart,Trapped between the bearings,Sits on the bearing below,hand,pocket,
-w1,Drive housing,press in,bench,CH-402,Axle bearing 20×42,2,42x42x12,bearing steel,Lets the axle turn under the cockpit's weight,Pressed in the housing,Tight in its bore,hand,pocket,"Sealed bearing, 42 mm"
+w1,Drive housing,press in,bench,CH-402,Bearing 20×42,2,42x42x12,bearing steel,Lets the axle turn under the cockpit's weight,Pressed in the housing,Tight in its bore,hand,pocket,"Sealed bearing, 42 mm"
 w1,Drive housing,press in,bench,CH-404,Shaft bearing 12×24,4,24x24x6,bearing steel,Carries a gear shaft,Pressed in the housing,Tight in its bore,hand,pocket,"Sealed bearing, 24 mm"
 w1,Drive housing,press in,bench,CH-405,Shaft spacer,4,18x18x18,brass,Keeps a pair of shaft bearings apart,Trapped between the bearings,Sits on the bearing below,hand,pocket,
 w1,Drive housing,press in,bench,CH-404,Shaft bearing 12×24,4,24x24x6,bearing steel,Carries a gear shaft,Pressed in the housing,Tight in its bore,hand,pocket,"Sealed bearing, 24 mm"

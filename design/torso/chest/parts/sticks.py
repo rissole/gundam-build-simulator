@@ -42,7 +42,7 @@ add("CH-755@2", "Thrust washer", "arms", [washer(66.35)], "Lets the arms slip pa
 add("CH-756@2", "Centring arm", "arms", A2["add"], "The same arm turned round, for the other side", "Turns on the shaft between thrust washers", "On the shaft, against the fixed pin", cut=A2["cut"], way=[(120, 0, 0)], carry="hand", mat="ochre", label=False)
 add("CH-755@3", "Thrust washer", "arms", [washer(77.6)], "Lets the arms slip past the yoke", "Trapped by the yoke", "On the shaft", way=[(120, 0, 0)], mat="brass", made="bronze", label=False)
 add("CH-757", "Centring spring", "springs", [R(62, -27.5, -86, 55, 4, 2.6, d=(0, 1, 0))]+[R(62, 28 if s > 0 else -35, -86, 7, 1.2, d=(0, 1, 0)) for s in (1, -1)], "Pulls both arms together on the pin", "A hook in each arm", "Its hooks", spots=[(0, 0, 0), (10, 0, 0)], mat="steel", made="spring steel")
-add("CH-759", "Key", "yoke", [B(100, 130, -3, 3, 7, 12.8)], "Makes yoke and shaft turn as one", "Sunk in both", "Tight in the shaft's slot", way=[(0, 0, 50)], mat="yellow")
+add("CH-759", "Shaft key", "yoke", [B(100, 130, -3, 3, 7, 12.8)], "Makes yoke and shaft turn as one", "Sunk in both", "Tight in the shaft's slot", way=[(0, 0, 50)], mat="yellow")
 BLOCK = B(138, 182, -20, 20, 0, 80)
 add("CH-758", "Yoke", "yoke", [R(79.2, 0, 0, 106.8, 14), R(90, 0, 0, 92, 22), B(79.2, 90, -9, 9, -72, 0), BLOCK], "Joins the stick to the shaft; its lower arm pushes the centring arms", "The key; the second cheek keeps it on", "Slid against the shaft's step", way=[(150, 0, 0)], carry="hand", mat="dark", made="cast steel",
     cut=[R(70, 0, 0, 130, 10.05), B(70, 130.5, -3, 3, 7, 13), R(79, 0, -60, 12, 6), R(160, 0, 23, 60, 14.1, d=UP), R(136, 0, 29, 24, 5), R(160, -25, 36, 50, 4, d=(0, 1, 0)), ball(at(184.5, 0, 62), .0041)])

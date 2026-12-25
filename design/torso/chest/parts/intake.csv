@@ -106,12 +106,12 @@ coils,Six coils,push on,bench,CH-871,Coil,1,56x22x8,copper wire,Copper wire: swi
 coils,Six coils,push on,bench,CH-871,Coil,1,56x23x18,copper wire,Copper wire: switch the current on and its tooth pulls,push on,A tight fit on its tooth,hand,pocket,
 coils,Six coils,push on,bench,CH-871,Coil,1,56x23x18,copper wire,Copper wire: switch the current on and its tooth pulls,push on,A tight fit on its tooth,hand,pocket,
 case,Motor case,mallet,bench,CH-872,Motor case,1,128x128x120,aluminium,Holds the core still and the front bearing in line,press,It drops over the core,hand,hand,
-case,Motor case,mallet,bench,CH-402,Bearing,1,42x42x12,steel,Lets the shaft spin and holds it in line,press,Its seat,mallet,pocket,"A sealed ball bearing, 42 mm"
+case,Motor case,mallet,bench,CH-402,Bearing 20×42,1,42x42x12,steel,Lets the shaft spin and holds it in line,press,Its seat,mallet,pocket,"A sealed ball bearing, 42 mm"
 drum,Magnet drum,key and ring,bench,CH-874,Fan shaft,1,206x26x26,steel,"Carries the magnets at one end, the blades at the other",slide,Your hand,hand,hand,
 drum,Magnet drum,key and ring,bench,CH-759,Shaft key,1,30x6x6,steel,Makes the drum turn the shaft,key,Its slot,hand,pocket,
 drum,Magnet drum,key and ring,bench,CH-876,Magnet drum,1,66x66x56,steel and magnets,The coils pull these magnets round,key,The shaft's collar,hand,hand,
 drum,Magnet drum,key and ring,bench,R-20,Spring ring Ø20,1,26x26x1,steel,Stops it from sliding off,spring ring,Its groove,hand,pocket,
-motor-shut,Shut the motor,"bolts, small wrench",bench,CH-402,Bearing,1,42x42x12,steel,The same bearing for the other end,press,The shaft,hand,pocket,"A sealed ball bearing, 42 mm"
+motor-shut,Shut the motor,"bolts, small wrench",bench,CH-402,Bearing 20×42,1,42x42x12,steel,The same bearing for the other end,press,The shaft,hand,pocket,"A sealed ball bearing, 42 mm"
 motor-shut,Shut the motor,"bolts, small wrench",bench,CH-877,Motor cap,1,128x128x26,aluminium,Shuts the motor and holds the rear bearing,bolt,The bearing,hand,hand,
 motor-shut,Shut the motor,"bolts, small wrench",bench,H-06020,M6 × 20 screw,1,26x9x9,steel,Holds it down,bolt,"Its thread, started by hand",torque wrench,pocket,
 motor-shut,Shut the motor,"bolts, small wrench",bench,H-06020,M6 × 20 screw,1,26x9x9,steel,Holds it down,bolt,"Its thread, started by hand",torque wrench,pocket,

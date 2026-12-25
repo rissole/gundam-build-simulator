@@ -114,7 +114,7 @@ Skeleton,pads,Backpack pads,bolts,lift down,20,160
 Skeleton,posts,Lifting posts,screw in,lift down,16,130
 Skeleton,ribcovers,Rib covers,bolts,lift down,12,82
 Skeleton,cable,Cable line,pull,lift down,0,31
-Skeleton,lids,Spine covers,bolts,lift down,12,96
+Skeleton,lids,Spine covers,bolts,lift down,10,86
 Neck mount,carry,Over to the lift,crane,lift down,0,66
 Neck mount,land,Neck on,bolts,lift down,8,46
 Core dock and its power,neck,Neck cable,pull,lift down,1,15
@@ -580,7 +580,7 @@ Hatch,shut,Pull it shut,pull down,lift down,0,18
 "Belly, under-chest panel and side covers",ties,Cross ties,bolt,bench,6,58
 "Belly, under-chest panel and side covers",straps,Straps,screw,bench,12,82
 "Belly, under-chest panel and side covers",studs,Top arms and studs,screw in,bench,16,94
-"Belly, under-chest panel and side covers",lift,Lift springs,press,bench,14,115
+"Belly, under-chest panel and side covers",lift,Lift springs,press,bench,16,125
 "Belly, under-chest panel and side covers",hook,Floor hooks,bolt,bench,4,48
 "Belly, under-chest panel and side covers",catch,Catch bolts,drop in,bench,8,54
 "Belly, under-chest panel and side covers",shaft,Catch shaft,slide,bench,8,70

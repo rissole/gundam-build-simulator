@@ -20,27 +20,27 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 <!-- whole: written by parts/whole.py -->
 | Sub-assembly | What it is | Built | Pages | Pieces | Part numbers | Minutes |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Base](parts/base.md) | Waist flange, feet, legs, track and deck, from an empty lift | Lift, up | 36 | 215 | 53 | 54 |
+| [Base](parts/base.md) | Waist flange, feet, legs, track and deck, from an empty lift | Lift, up | 36 | 215 | 60 | 54 |
 | [Rubber mounts](parts/mounts.md) | Four; each catches and holds a corner of the cockpit | Bench | 15 | 132 | 19 | 22 |
-| [Skeleton](parts/skeleton.md) | Ribs, spine, shoulder beam, rails, front ties | Lift, down | 28 | 274 | 61 | 49 |
-| [Neck mount](parts/neck.md) | The fixed seat of the head | Bench | 16 | 80 | 33 | 14 |
+| [Skeleton](parts/skeleton.md) | Ribs, spine, shoulder beam, rails, front ties | Lift, down | 28 | 272 | 67 | 49 |
+| [Neck mount](parts/neck.md) | The fixed seat of the head | Bench | 16 | 80 | 34 | 14 |
 | [Core dock and power](parts/dock.md) | The core's cradle, breakers and cables | Lift, up | 37 | 333 | 82 | 44 |
 | [Shoulder sockets](parts/sockets.md) | The bearings the arms hang from | Bench | 37 | 284 | 56 | 57 |
-| [Cockpit wheels](parts/hull.md) | Two geared drives with brakes, two plain wheels | Bench | 12 | 140 | 44 | 15 |
+| [Cockpit wheels](parts/hull.md) | Two geared drives with brakes, two plain wheels | Bench | 12 | 140 | 43 | 15 |
 | [Cockpit floor](parts/hull.md) | Frame, battery, cables; drops onto its wheels | Track | 14 | 107 | 33 | 15 |
-| [Cockpit cage](parts/hull.md) | Posts, roof, wiring, panels, padding | Track | 15 | 173 | 59 | 24 |
-| [Pilot's seat](parts/seat.md) | Slide, crash struts, harness, belt reel | Bench | 36 | 171 | 64 | 25 |
+| [Cockpit cage](parts/hull.md) | Posts, roof, wiring, panels, padding | Track | 15 | 173 | 60 | 24 |
+| [Pilot's seat](parts/seat.md) | Slide, crash struts, harness, belt reel | Bench | 36 | 171 | 66 | 25 |
 | [Pilot's sticks](parts/sticks.md) | Two; they drive the ride | Bench | 28 | 150 | 44 | 23 |
 | [Pedals](parts/pedals.md) | Two on one shaft, with dampers | Bench | 19 | 69 | 28 | 10 |
 | [Cockpit door](parts/door.md) | Hinges, gas springs, latch, seal | Bench | 30 | 199 | 54 | 29 |
-| [Screens](parts/screens.md) | Four side panels and the main screen | Bench | 21 | 417 | 35 | 56 |
-| [Intakes](parts/intake.md) | Ochre grille, vanes, filter, fan | Bench | 28 | 300 | 58 | 40 |
-| [Hatch](parts/hatch.md) | Armoured door, opener, catch | Bench | 25 | 139 | 53 | 21 |
-| [Chest front](parts/armour.md) | Two armour boxes and the way in | Stand | 28 | 219 | 71 | 31 |
-| [Top and collar](parts/armour.md) | Closes the chest round the neck | Stand | 18 | 114 | 31 | 17 |
+| [Screens](parts/screens.md) | Four side panels and the main screen | Bench | 21 | 417 | 36 | 56 |
+| [Intakes](parts/intake.md) | Ochre grille, vanes, filter, fan | Bench | 28 | 300 | 59 | 40 |
+| [Hatch](parts/hatch.md) | Armoured door, opener, catch | Bench | 25 | 139 | 54 | 21 |
+| [Chest front](parts/armour.md) | Two armour boxes and the way in | Stand | 28 | 219 | 72 | 31 |
+| [Top and collar](parts/armour.md) | Closes the chest round the neck | Stand | 18 | 114 | 37 | 17 |
 | [Back plates](parts/armour.md) | Two, hooked on the shoulder beam | Stand | 14 | 92 | 29 | 14 |
-| [Belly](parts/belly.md) | Sliding plates, panel, side covers | Bench | 29 | 240 | 69 | 36 |
-| **All** | | | **486** | **3848** | **862** | **595** |
+| [Belly](parts/belly.md) | Sliding plates, panel, side covers | Bench | 29 | 242 | 81 | 36 |
+| **All** | | | **486** | **3848** | **901** | **595** |
 <!-- /whole -->
 
 - **Minutes** count handling the pieces, not walking to the shelves or looking. Length is not a limit. The second of a pair is counted in full.
@@ -72,7 +72,7 @@ Base: First beam to Spine nuts (26) → Rubber mounts: Base to Test stud, 1 of 4
 | Leads | Shoulder sockets, Cockpit floor, Cockpit cage, Pilot's seat, Pilot's sticks, Pedals, Screens, Intakes, Hatch | 40 | coiled | Soft cables with their plugs on |
 | Motor plug | Shoulder sockets | 2 | 89 mm | sealed contacts |
 | Arm plug | Shoulder sockets | 2 | 76 mm | sealed contacts |
-| Axle bearing 20×42 | Cockpit wheels | 4 | 42 mm | Sealed bearing, 42 mm |
+| Bearing 20×42 | Cockpit wheels, Intakes | 8 | 42 mm | Sealed bearing, 42 mm |
 | Shaft bearing 12×24 | Cockpit wheels | 8 | 24 mm | Sealed bearing, 24 mm |
 | Motor | Cockpit wheels | 2 | 121 mm | Sealed electric motor, 75 mm, with a shaft at both ends |
 | Brake magnet | Cockpit wheels | 2 | 69 mm | Sealed coil, 69 mm |
@@ -99,7 +99,6 @@ Base: First beam to Spine nuts (26) → Rubber mounts: Base to Test stud, 1 of 4
 | Display tile | Screens | 46 | 116 mm | A sealed display 0.12 square |
 | Link plug | Screens | 4 | 82 mm | A sealed plug 82 mm long |
 | Vane motor | Intakes | 2 | 69 mm | A sealed gear motor the size of a matchbox; the fan's big motor is the one you build |
-| Bearing | Intakes | 4 | 42 mm | A sealed ball bearing, 42 mm |
 | Plug | Intakes | 2 | 40 mm | A sealed connector, 40 mm across |
 | Opener motor | Hatch | 1 | 124 mm | A sealed electric motor, 124 mm; the fan's motor is the one you wind yourself |
 | Shut switch | Hatch | 1 | 51 mm | A sealed switch, 50 mm |
