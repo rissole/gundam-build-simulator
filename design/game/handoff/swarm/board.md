@@ -25,7 +25,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [S1](S1.md) shoulder centre 2.20 → 2.45 in five generators, one change | Integration | on main (batch 6). Left: 0.25 m in `shoulder-and-upper-arm.md` 338, 694-695 and `workshop-reorganise-plan.md` 95 | `33871ddd` | |
 | [W1](W1.md) the workshop plan for the core, chest and boosters | **Astra**, for Workshop | round 3 reviewed: machines and storage accept with fixes, slice 1 (the core's place) back for a small redo, now W3. Hall growth can come in stages; the rest of the fixes wait for the chest's and backpack's final lists | `ea2fc650` | |
 | W3 the core's place in the game | Workshop | on main: 23 columns, screw drawers, all 770 pieces in stock, waiting rack (23 places, `waiting_rack.gd`). Switch for builds: `CORE_STOCK` in `core_storage.py`. Reviewed "merge"; stage check green (run 51724408017). Next packet: clamps, yoke, bridge, crane trip, order gates, putting a piece on the rack | `7e74b2c4` | |
-| TR1 a parts trolley | Workshop | design done and reviewed (331 long trips to 42, 14.1 km to 2.2 km, by script); being built | `swarm/TR1` | |
+| TR1 a parts trolley | Workshop, Integration | on main; stage check green (run 51730386992). Follow-ups in F8. Look: `TR1-look-brief.md`, an Astra run after the chest's | `swarm/B1` | |
+| F8 follow-ups: undo to the trolley, backpack struts page, tracked twin, stored arms back 0.3 m, slow tests | Integration | running | `swarm/F8` | |
+| LK1 glass, screen glass, leather, motor green | Look | on main; list in `design/visual-design/chest-finishes.md` | `1dadcf18` | |
 | [W2](W2.md) aisle 3 deep, with a shared hardware bank | Workshop | slice 1 on main, stage check green (run 51703476785). `robot_workshop_test`, `pitch_build_test` and `pockets_workshop_test` were edited but not run | `6596f883` | |
 | P1 power core: concept sheets | Look | approved by the user, except the rear door (P3) | `87ef52ff` | P3 turn 1, then a door picture |
 | P2 power core: build and controls | Build Sequence | approved by the user, except the rear door | on main | |
@@ -42,8 +44,10 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | T2 the rear-up trip tests in half the time | Integration | on main (80 s and 61 s on GitHub) | `9e9f8582` | |
 | T3 `stage_fixtures` (145 to 167 s) and `leg_turnover_input_test` (129 s) near the 180 s limit | Integration | not started; keep one case working the strokes at real speed | | T2 |
 | F7 working out the aim costs about 14 to 16 ms a frame on the walkway deck beside the leg (busy Mac), nearly a whole 60 FPS frame | Integration | not started; measure on a quiet Mac first | | F6b |
-| [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | slice 1 (four brackets, 36 pieces, by hand) on main, stage check green (run 51694588651). Slices 2 and 3 (bench cylinders, 49 pieces each, then pinned in) running together on the same branch | `bd8af581` | |
-| L5–L9 | Integration | waiting | | L4, then the plan's order |
+| [L4](L4.md) knee cylinders on the bench, pinned into the leg | Integration | all three slices on main: four brackets, two cylinders of 49 pieces, pinned in; left leg 59 steps; `manual_order_test` walks the whole manual. Stage check green (run 51730386992) | `abcacb5d` | |
+| L5a the leg's engines from single pieces | Build Sequence | design running; Astra models next, then L5 in the game | `swarm/L5a` | |
+| L6a service block, U-loop, manifold | Integration | running | `swarm/L6` | |
+| L5, L6b–L9 | Integration | waiting | | the two above, then the plan's order |
 
 ## Slots on this Mac
 

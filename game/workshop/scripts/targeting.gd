@@ -517,7 +517,7 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 	if game.target.type == "equipment":return EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action,game.target.get("performs",{}))
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]
-		if not SolidHandling.fits_station(game.bodies[game.target.build],station,game.station_hold(game.target.build)):return "%s is too big for that stand." % Names.assembly(game.model,game.target.build)
+		if not SolidHandling.fits_station(game.bodies[game.target.build],station,game.station_hold(game.target.build),game.station_turns(game.target.build)):return "%s is too big for that stand." % Names.assembly(game.model,game.target.build)
 		if game.has_method("station_error"):
 			var refusal: String = game.station_error(game.target.get("station","prep"),game.target.build)
 			if not refusal.is_empty():return refusal
@@ -580,7 +580,7 @@ func snap_guidance_message() -> String:
 	if not equipment_error.is_empty():return equipment_error
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return "Move closer to attach"
 	if game.target.get("discovery_obstructed",false) or not can_see(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth()):
-		if game.target.get("type","") == "component" and turn_would_expose(game.target.point,game.target.owner):return "Turn the stand"
+		if game.target.get("type","") == "component" and turn_would_expose(game.target.point,game.target.owner):return turn_request(game.target.owner)
 		return "Connection is obstructed"
 	return "Aim at the highlighted connection to attach"
 
@@ -600,9 +600,22 @@ func turn_would_expose(point: Vector3, owner: String) -> bool:
 	var center: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center()
 	var outward: Vector3 = point-center
 	var toward: Vector3 = eye-center
+	if rolls_only(root):
+		# Rolled, not turned: what faces up or down comes round as well.
+		var along: Vector3 = body.get_parent().get_parent().global_basis*Vector3.RIGHT
+		outward -= along*outward.dot(along)
+		toward -= along*toward.dot(along)
+		return outward.length() > .01 and outward.normalized().dot(toward.normalized()) < .5
 	outward.y = 0
 	toward.y = 0
 	return outward.length() > .01 and outward.dot(toward) < 0
+
+## Whether `build` hangs on a workbench it can roll on but not turn on.
+func rolls_only(build: String) -> bool:
+	return str(game.model.assemblies[build].location).begins_with("station:") and game.has_method("station_turns") and not game.station_turns(build)
+
+func turn_request(owner: String) -> String:
+	return "Tilt the stand" if rolls_only(game.model.top_level(owner)) else "Turn the stand"
 
 ## A connection out of sight only because it faces away from the player on its
 ## stand's own work: turning the stand would bring it round. The manual's turn

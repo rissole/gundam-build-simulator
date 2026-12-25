@@ -3,7 +3,7 @@ extends RefCounted
 ## the build or a machine's manual state changes, then emits `updated`.
 ## Builds of one definition are interchangeable: a chapter's steps for the same
 ## page of such builds name an order ("1 of 2"), not a build. Each refresh binds
-## them to builds in the order the player started them.
+## them to builds, the furthest built first.
 signal updated
 const Objectives = preload("res://scripts/manual_objectives.gd")
 
@@ -12,8 +12,8 @@ var pinned: Dictionary = {}:
 	set(value):pinned = value;_tracked = null
 ## tracked() is read several times a frame; it only changes on refresh or a pin.
 var _tracked = null
-## Interchangeable builds in the order they were first started. Not saved: a
-## reload claims the started builds in authored order.
+## Interchangeable builds in the order they were picked up. Not saved: it only
+## decides between builds equally far on.
 var _claims: Array[String] = []
 ## Authored step key -> the build it currently names.
 var _bound: Dictionary = {}
@@ -194,13 +194,19 @@ func refresh() -> void:
 	_status.clear()
 	_evaluation.clear()
 	_order = rows
+	var chapter_id := ""
+	var waiting := false
 	for i in rows.size():
 		var row: Dictionary = rows[i]
+		if str(row.chapter.id) != chapter_id:
+			chapter_id = str(row.chapter.id)
+			waiting = false
 		var evaluation: Dictionary = evaluations[i]
 		var state := "ready"
 		if done[i]:state = "done"
 		elif _locked(row,i,done,finished):state = "locked"
-		elif _started(row,evaluation):state = "in_progress"
+		elif _started(row,evaluation,waiting and not _pinned(row)):state = "in_progress"
+		if state in ["ready","in_progress"]:waiting = true
 		_status[_key(str(row.owner),int(row.page))] = state
 		_evaluation[_key(str(row.owner),int(row.page))] = evaluation
 	_tracked = null
@@ -234,6 +240,9 @@ func pin(owner: String, page: int) -> void:
 	var row := _find(owner,page)
 	pinned = {"authored":str(row.get("authored",owner)),"page":page}
 	_update()
+
+func _pinned(row: Dictionary) -> bool:
+	return str(pinned.get("authored","")) == str(row.authored) and int(pinned.get("page",-1)) == int(row.page)
 
 func unpin() -> void:
 	pinned = {}
@@ -293,31 +302,34 @@ func _interchangeable_groups() -> Array[Array]:
 			if by_page[group].size() > 1:groups.append([int(str(group).get_slice("#",1)),by_page[group]])
 	return groups
 
+## All pages of a build go together, the furthest built first: the manual never goes back
+## to a twin only just begun, in play or after a load. Between equals, the one picked up first.
 func _rebind() -> void:
 	_bound.clear()
-	for group in _interchangeable_groups():
-		var page: int = group[0]
+	var groups := _interchangeable_groups()
+	var parts: Dictionary = {}
+	var pages: Dictionary = {}
+	for group in groups:
+		for owner in group[1]:
+			var filled: Dictionary = game.model.assemblies[owner].slots
+			var slots := _tracked_slots(_manual(str(owner))[group[0]])
+			var fitted := slots.filter(func(sid):return not str(filled.get(sid,"")).is_empty()).size()
+			# Finished pages up to the first unfinished one.
+			if fitted == slots.size() and pages.get(owner,0) == int(group[0]):pages[owner] = int(group[0])+1
+			parts[owner] = int(parts.get(owner,0))+fitted
+	for owner in parts:
+		var untouched: bool = parts[owner] == 0 and str(game.model.assemblies[owner].location) == "loose"
+		if untouched:_claims.erase(owner)
+		elif not _claims.has(owner):_claims.append(owner)
+	for group in groups:
 		var members: Array = group[1]
-		var definition: Dictionary = _manual(str(members[0]))[page]
-		for owner in members:
-			var active := _build_started(str(owner),page,definition)
-			if active and not _claims.has(owner):_claims.append(owner)
-			elif not active:_claims.erase(owner)
-		var order: Array = []
-		for owner in _claims:
-			if members.has(owner):order.append(owner)
-		for owner in members:
-			if not order.has(owner):order.append(owner)
-		for i in members.size():_bound[_key(str(members[i]),page)] = order[i]
-
-func _build_started(owner: String, page: int, definition: Dictionary) -> bool:
-	var assembly: Dictionary = game.model.assemblies[owner]
-	if not str(assembly.parent).is_empty():return true
-	if _hung_for(owner,page,definition):return true
-	if bool(Objectives.evaluate(game,owner,definition).get("started",false)):return true
-	for sid in _tracked_slots(definition):
-		if not str(assembly.slots.get(str(sid),"")).is_empty():return true
-	return false
+		var place: Dictionary = {}
+		for i in members.size():
+			var claim := _claims.find(members[i])
+			place[members[i]] = [-pages.get(members[i],0),-parts[members[i]],claim if claim >= 0 else _claims.size(),i]
+		var order := members.duplicate()
+		order.sort_custom(func(a,b):return place[a] < place[b])
+		for i in members.size():_bound[_key(str(members[i]),int(group[0]))] = order[i]
 
 func _manual(owner: String) -> Array:
 	if not game.model.assemblies.has(owner):return []
@@ -331,6 +343,8 @@ func _locked(row: Dictionary, index: int, done: Array, finished: Dictionary) -> 
 	var after: Array = row.chapter.get("after",[]) if row.chapter.get("after") is Array else []
 	for id in after:
 		if not bool(finished.get(str(id),false)):return true
+	# What the page as a whole waits for (a finished knee cylinder to hang).
+	if row.definition.has("requires_state") and not Objectives.proves(game,row.definition.requires_state):return true
 	var slots := _tracked_slots(row.definition)
 	if slots.is_empty():
 		if int(row.index) > 1 and not bool(done[index-1]):return true
@@ -348,12 +362,22 @@ func _locked(row: Dictionary, index: int, done: Array, finished: Dictionary) -> 
 			if str(filled.get(rid,"")).is_empty():return true
 	return false
 
-func _started(row: Dictionary, evaluation: Dictionary) -> bool:
-	if bool(evaluation.get("started",false)):return true
+## A machine standing as a page wants (the leg still held by the hip and foot clamps)
+## starts it only when nothing earlier in its chapter is waiting: machines rest where
+## the last page left them, and the manual would skip ahead. The page's own pieces
+## start it out of order, and so does a crane trip, which names its load.
+func _started(row: Dictionary, evaluation: Dictionary, waiting: bool) -> bool:
+	if bool(evaluation.get("started",false)) and (not waiting or _trip_started(row.definition,evaluation.ticked)):return true
 	if _hung_for(str(row.owner),int(row.page),row.definition):return true
 	var filled: Dictionary = game.model.assemblies[str(row.owner)].slots
 	for sid in _tracked_slots(row.definition):
 		if not str(filled.get(str(sid),"")).is_empty():return true
+	return false
+
+func _trip_started(page: Dictionary, ticked: Array) -> bool:
+	var scope: Dictionary = page.get("machine_scope",{})
+	for i in ticked.size():
+		if ticked[i] and scope.get(str(page.objectives[i].get("machine","")),{}).has("task"):return true
 	return false
 
 ## A build's first page is its preparation; hanging it at a station starts it.

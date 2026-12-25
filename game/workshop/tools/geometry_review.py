@@ -329,7 +329,7 @@ def check_walk(snap: dict) -> list[dict]:
     """Stairs are ramps of at most MAX_RAMP_DEG, flush with what they meet at
     both ends; every declared work deck is reached by walking (and personnel
     lifts) from the hangar spawn; a deck no walk reaches fails when an aim
-    point of these pages is within reach of it."""
+    point of these pages is within reach of it and of no walked place."""
     out = []
     walk = snap["walk"]
     grid = Grid(walk)
@@ -338,6 +338,8 @@ def check_walk(snap: dict) -> list[dict]:
     if walk["spawn_cell"] < 0:
         return [finding("walk", "fail", "walk|spawn", f"no standable place at the hangar spawn {walk['spawn']}")]
     points = aim_points(snap)
+    near = lambda p, places: any(math.dist(p, (grid.x[i], grid.y[i] + eye, grid.z[i])) <= reach for i in places for eye in eyes)
+    walked = [i for i in range(len(grid.x)) if grid.reach[i]]
     for deck in walk.get("decks", []):
         x0, x1, z0, z1 = deck["footprint"]
         on = grid.within(x0, x1, z0, z1, deck["top"])
@@ -349,9 +351,9 @@ def check_walk(snap: dict) -> list[dict]:
         if any(grid.reach[i] for i in on):
             out.append(finding("walk", "pass", key, f"{label}: walked onto"))
             continue
-        used = sum(1 for p in points if any(math.dist(p, (grid.x[i], grid.y[i] + eye, grid.z[i])) <= reach for i in on for eye in eyes))
+        used = sum(1 for p in points if near(p, on) and not near(p, walked))
         out.append(finding("walk", "fail" if used else "warn", key,
-                           f"{label}: no stair, ramp or lift reaches it from the spawn" + (f"; {used} aim point(s) of these pages are within reach of it" if used else " (no aim point here uses it)")))
+                           f"{label}: no stair, ramp or lift reaches it from the spawn" + (f"; {used} aim point(s) of these pages are within reach of it alone" if used else " (no aim point here uses it)")))
     for body, shape in ramps(snap):
         g = ramp_geometry(shape)
         key = f"walk|ramp|{body['id']}"

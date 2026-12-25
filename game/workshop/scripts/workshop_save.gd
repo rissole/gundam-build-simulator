@@ -144,6 +144,7 @@ func _check(data: Variant) -> String:
 	var fresh: Dictionary = _equipment_snapshot()
 	# Saves from before the crane was saved reload it parked, as they did then.
 	if not data.equipment.has("service_crane") and fresh.has("service_crane"):data.equipment.service_crane = fresh.service_crane
+	if not data.equipment.has("parts_trolley") and fresh.has("parts_trolley"):data.equipment.parts_trolley = fresh.parts_trolley
 	if data.equipment.size() != fresh.size() or not fresh.keys().all(func(id):return data.equipment.has(id)):return "equipment changed"
 	for id in fresh:
 		if not same_shape(data.equipment[id],fresh[id]):return id+" state changed"

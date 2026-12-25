@@ -505,6 +505,11 @@ func station_hold(build: String) -> Transform3D:
 	if hold.is_empty():return Transform3D.IDENTITY
 	return Transform3D(Basis.from_euler(AssemblyRuntime.vec(hold.rotation_degrees)*PI/180.0),AssemblyRuntime.vec(hold.position))
 
+## Whether `build` turns on its workbench: not one too long to swing round there
+## (station_hold `turns` false, the knee cylinder), which only rolls.
+func station_turns(build: String) -> bool:
+	return not model.assemblies.has(build) or bool(runtime.definition(build).get("station_hold",{}).get("turns",true))
+
 ## A rig station's state reason for refusing a build it holds (prop not at PREP).
 func station_error(station: String, build: String) -> String:
 	var node: Node3D = stations.get(station)
@@ -610,9 +615,14 @@ func suspend_build(owner: String, station: String) -> void:
 	body.gravity_scale = 1
 	body.linear_velocity = Vector3.ZERO
 	body.angular_velocity = Vector3.ZERO
+	square_benches(owner)
 	body.reparent(stations[station])
 	body.transform = station_hold(owner)
 	refresh_assembly_collision(owner)
+
+func square_benches(build: String) -> void:
+	var stands: Node = equipment.get_equipment("work_stands")
+	if stands != null:stands.square(build)
 
 func mount_build(owner: String) -> void:
 	var assembly: Dictionary = model.assemblies[owner]

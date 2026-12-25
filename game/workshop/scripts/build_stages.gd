@@ -20,6 +20,7 @@ static var TITLES: Dictionary = _titles()
 const HIP_BUILDS = ["socket_l","socket_r","keel","yaw","lean"]
 ## Cartridge batches: built on the workbenches before each leg docks.
 const CYLINDERS = {"left":["cyl_1","cyl_2","cyl_3"],"right":["cyl_4","cyl_5","cyl_6"]}
+const KNEE_CYLINDERS = ["knee_1","knee_2"]
 ## Where stage setup hangs each batch, first free first: one cartridge per
 ## workbench, between its two stands (the benches are free again once the left
 ## dock mounts batch A).
@@ -551,15 +552,8 @@ func _hip_armour() -> String:
 func _hip_cylinders(side: String) -> String:
 	for index in range(3):
 		var build: String=CYLINDERS[side][index]
-		if not str(game.model.assemblies[build].location).begins_with("station:"):
-			# A long hold is free when nothing hangs there and neither of its
-			# bench's stands holds work (the hold's own refusal).
-			var free: Array=CYLINDER_BENCHES.filter(func(span):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+span) and game.station_error(span,build).is_empty())
-			if free.is_empty():return "Clear a workbench for the "+CYLINDER_ORDINALS[build]+" hip cylinder."
-			var error: String=game.automation.suspend_at_station(build,free[0])
-			if not error.is_empty():return build+": "+error
-		_fill(build)
-		if not game.model.milestone(build,"ready"):return build+": the supplied cartridge is not ready."
+		var error: String=_bench_build(build,"the "+CYLINDER_ORDINALS[build]+" hip cylinder")
+		if not error.is_empty():return error
 	return ""
 
 ## The core's coils, leads and earth cap, each built on a free workbench stand
@@ -580,17 +574,47 @@ func _core_coils() -> String:
 		game.refresh_assembly_collision(build)
 	return ""
 
-## Each ready cartridge carried from its bench into its hip slot (the dock runner
-## mounts prepared cartridges; supplied progress never mounts assemblies).
+## A cylinder hung on a free workbench, unless it hangs there already, and built.
+func _bench_build(build: String, named: String) -> String:
+	if not str(game.model.assemblies[build].location).begins_with("station:"):
+		# A long hold is free when nothing hangs there and neither of its
+		# bench's stands holds work (the hold's own refusal).
+		var free: Array=CYLINDER_BENCHES.filter(func(span):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+span) and game.station_error(span,build).is_empty())
+		if free.is_empty():return "Clear a workbench for "+named+"."
+		var error: String=game.automation.suspend_at_station(build,free[0])
+		if not error.is_empty():return build+": "+error
+	_fill(build)
+	return "" if game.model.milestone(build,"ready") else build+": the supplied cylinder is not ready."
+
+## A ready cylinder carried from its bench into its slot (supplied progress never mounts assemblies).
+func _mount_cylinder(build: String, owner: String, slot: String) -> String:
+	var error: String=game.model.move_assembly(build,"held")
+	if not error.is_empty():return build+": "+error
+	var result: Dictionary=game.model.install(owner,slot,build)
+	if not result.ok:return build+": "+str(result.get("error",""))
+	game.mount_build(build)
+	return ""
+
+## The left knee's cylinders: one built on a bench, set in its brackets and pinned with the
+## leg rear up, then the other.
+func _knee_cylinders() -> String:
+	for side in ["outer","inner"]:
+		var slot: String=side+"_cylinder"
+		if game.model.assemblies.left_leg.slots[slot].is_empty():
+			var build: String=KNEE_CYLINDERS.filter(func(id):return game.model.assemblies[id].parent.is_empty())[0]
+			var error: String=_bench_build(build,"the knee cylinder")
+			if error.is_empty():error=_mount_cylinder(build,"left_leg",slot)
+			if not error.is_empty():return error
+		_fill("left_leg",_slots("left_leg",[slot]).slice(1))
+	return ""
+
+## Each ready cartridge into its hip slot.
 func _mount_cylinders(side: String) -> String:
 	var prefix: String="" if side=="left" else "right/"
 	for index in range(3):
 		var build: String=CYLINDERS[side][index]
-		var error: String=game.model.move_assembly(build,"held")
-		if not error.is_empty():return build+": "+error
-		var result: Dictionary=game.model.install("pelvis",prefix+"cylinder_"+str(index+1),build)
-		if not result.ok:return build+": "+str(result.get("error",""))
-		game.mount_build(build)
+		var error: String=_mount_cylinder(build,"pelvis",prefix+"cylinder_"+str(index+1))
+		if not error.is_empty():return error
 	return ""
 
 func _pelvis() -> String:
@@ -651,6 +675,7 @@ func _leg_build(side: String) -> String:
 		if rear_up:supply_rig(crane,false)
 		_fill(owner,hand_slots(owner).filter(func(sid):return not rear_up or game.model.slot_definition(owner,sid).get("fitting_only",false)))
 		error=_shut_latches(owner)
+		if error.is_empty() and rear_up:error=_knee_cylinders()
 		if not error.is_empty():return error
 		if not crane.secured():return owner+" "+task+": Supplied structural fastening did not secure the load."
 		var braces=_equipment("joint_restraints")

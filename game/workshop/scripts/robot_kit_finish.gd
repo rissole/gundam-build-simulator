@@ -22,12 +22,18 @@ const FINISHES = {
 	"K.Copper": ["aa6840", 1.0, .38, 0.0],
 	"K.CoreGlass": ["f59a0a", 0.0, .25, 0.0],
 	"K.CoreGlow": ["f59a0a", 0.0, .6, 0.0],
+	"K.Glass": ["cfdad8", 0.0, .12, 0.0],
+	"K.BlueGlass": ["12303f", 0.0, .08, 0.0],
+	"K.Leather": ["4a3024", 0.0, .6, 0.0],
+	"K.MotorGreen": ["3a5e4b", .08, .45, .8],
 }
 ## Glass: its opacity. The models export it solid (design/torso/core/for-the-game.md).
-const CLEAR = {"K.CoreGlass": .35}
+const CLEAR = {"K.CoreGlass": .35, "K.Glass": .2}
 ## Light a finish gives off by itself, as a share of its base colour.
 const GLOW = {"K.CoreGlow": .6}
 const PAINTS = ["K.Ivory", "K.Ochre", "K.Red"]
+## Glass that isn't see-through: a plain picture in place of the dust and grain.
+const CLEAN = ["K.BlueGlass"]
 
 static var _materials: Dictionary = {}
 
@@ -49,10 +55,16 @@ static func material(kit_name: String) -> ShaderMaterial:
 	made.set_shader_parameter("paint", PAINTS.has(kit_name))
 	made.set_shader_parameter("bronze", kit_name == "K.Bronze")
 	made.set_shader_parameter("bump_strength", .025 if kit_name == "K.Chrome" else .22)
-	made.set_shader_parameter("surface", SURFACE)
+	made.set_shader_parameter("surface", _plain() if CLEAN.has(kit_name) else SURFACE)
 	made.set_shader_parameter("glow", GLOW.get(kit_name, 0.0))
 	_materials[kit_name] = made
 	return made
+
+## No pits, no dust, even grain.
+static func _plain() -> ImageTexture:
+	var image := Image.create_empty(4, 4, false, Image.FORMAT_RGB8)
+	image.fill(Color(0.0, 0.0, .5))
+	return ImageTexture.create_from_image(image)
 
 ## Replace kit materials under `root`; returns how many surfaces were bound.
 static func apply(root: Node) -> int:

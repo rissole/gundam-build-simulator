@@ -395,6 +395,7 @@ func cradle_trip() -> bool:
 	await supply(rail,{"roll_height_m":rail._lift_max(),"roll_deg":180.0})
 	var on: Array=game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with("engine_cradle") or sid.contains("_front_stay") or sid.contains("er_bracket"))
 	stages._fill(LEG,on)
+	if error.is_empty():error=stages._knee_cylinders()
 	await supply(rail,{"roll_height_m":0.0,"roll_deg":0.0,"gallery_l":"low","gallery_r":"low"})
 	driver.stage_pose("floor",Vector3(8,.1,6));await frames(4)
 	var off: Array=on.filter(func(sid):return not filled(sid))

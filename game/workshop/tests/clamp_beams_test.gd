@@ -114,8 +114,9 @@ func run() -> void:
 	await frames(2)
 	expect(toast()=="Step away from the clamp beams." and lamp()==-1 and jig.blocked_reason==held.held,"the hold shows once as a toast, and the Rear clamps lamp is red (toast '%s', lamp %d)"%[toast(),lamp()])
 	expect(game.equipment.placement_error("foot",armour)==held.held and carrier._beams_error()==held.held,"what waits for the beams gives the same reason: "+game.equipment.placement_error("foot",armour))
-	# (On reload the beams stand up, and the player, saved against the foot, is put at the spawn.)
-	keep("the beams held at the latch by the player on one",{"beams":"up","moved":true})
+	# (On reload the beams stand up. The player was saved touching the foot, to within the hair's breadth
+	# it settles by: they drop clear where they were, or start at the spawn.)
+	keep("the beams held at the latch by the player on one",{"beams":"up","either":true})
 	var asked: Array=await prompt_from(game.player.global_position,"clamps","the Rear clamps handle from the beam, while the beams are held")
 	expect(asked[0]=="Step away from the clamp beams." and asked[1].is_empty() and jig.beams_deg==0.0,"held, the Rear clamps handle's prompt gives the reason and no key: "+str(asked))
 	# Stepped off to the handle's stand: they go, after picking up speed.

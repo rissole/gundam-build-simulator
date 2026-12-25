@@ -214,6 +214,8 @@ func carried_clear() -> void:
 	for kind in game.bins:
 		var part: Dictionary = game.model.definitions.parts[kind]
 		if part.carry_class=="pocket":continue
+		# A build's first piece (a bare coil's tube) waits on the rack, not here.
+		if game.model.count_at(kind,"bin")==0:continue
 		game._spawn_loose(game.model.find_item(kind,"bin"),true)
 		var body: WorkshopPart = game.loose.values()[-1]
 		game.loose.erase(body.uid)

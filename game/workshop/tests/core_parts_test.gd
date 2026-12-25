@@ -50,6 +50,7 @@ func finishes() -> void:
 	var glass: ShaderMaterial = Finish.material("K.CoreGlass")
 	expect(glass.shader == Finish.GLASS_SHADER and is_equal_approx(glass.get_shader_parameter("opacity"),.35),"clear glass is 35% opaque")
 	expect(is_equal_approx(Finish.material("K.CoreGlow").get_shader_parameter("glow"),.6) and is_zero_approx(Finish.material("K.Ivory").get_shader_parameter("glow")),"only the glow finish gives light")
+	expect(Finish.material("K.BlueGlass").shader == Finish.SHADER,"display glass isn't see-through: it fills the pilot's view")
 	expect(Core.mesh("PC-416__001").surface_get_material(0).resource_name == "K.CoreGlass" and Core.mesh("PC-413__001").surface_get_material(0).resource_name == "K.CoreGlow","the heart's tube is glass round a glowing arc tube")
 
 func builds() -> void:

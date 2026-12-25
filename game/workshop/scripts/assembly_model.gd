@@ -485,6 +485,21 @@ func carry_supported_item(uid: String, support_id: String) -> String:
 	changed.emit()
 	return ""
 
+## The parts trolley (parts_trolley.gd): a plain place, like the bin.
+func load_trolley(uid: String) -> String:
+	if not items.has(uid) or items[uid].location != "held":return "Pick up a part first."
+	if definitions.parts[items[uid].kind].carry_class not in ["hand","two_hand"]:return _machine_move("Lift",items[uid].kind)
+	_set_location(uid,"trolley")
+	changed.emit()
+	return ""
+
+func unload_trolley(uid: String) -> String:
+	if not items.has(uid) or items[uid].location != "trolley":return "Look for the part on its shelf."
+	if hands_occupied():return set_down_first()
+	_set_location(uid,"held")
+	changed.emit()
+	return ""
+
 func transfer_supported_assembly(id: String, from_support: String, to_support: String) -> String:
 	if not assemblies.has(id):return "Unknown build."
 	if not assemblies[id].parent.is_empty() or assemblies[id].location != "support:"+from_support:return "Put the %s on %s first." % [Names.inline(Names.assembly(self,id)),_support_name(from_support)]

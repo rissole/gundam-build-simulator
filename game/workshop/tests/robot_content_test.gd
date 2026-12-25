@@ -34,7 +34,7 @@ func robot_content() -> Dictionary:
 	# foot, which is visible context rather than stock, so they have no -R drawer.
 	# The left leg's armour is built from parts; the right leg still shows its own
 	# as one attachment, so its -R plates are not stock yet.
-	var left_only: Array = loaded.content.get("left_only_families", [])+(armour().parts.values()+wiring().parts.values()).map(func(part): return part.family)
+	var left_only: Array = loaded.content.get("left_only_families", [])+(armour().parts.values()+wiring().parts.values()+knee().parts.values()).map(func(part): return part.family)
 	var unpaired: Array = kinds_by_family.keys().filter(func(family): return family not in left_only and ((family.ends_with("-L") and not kinds_by_family.has(family.trim_suffix("-L") + "-R")) or (family.ends_with("-R") and not kinds_by_family.has(family.trim_suffix("-R") + "-L"))))
 	expect(unpaired.is_empty(), "Handed part numbers come in -L/-R pairs: " + str(unpaired))
 	return {"model": model, "data": data, "content": content, "scenario": scenario}
@@ -49,10 +49,10 @@ func stage_slot(model: AssemblyModel, owner: String, sid: String) -> bool:
 func _stage_slot(model: AssemblyModel, owner: String, sid: String) -> bool:
 	if not model.assemblies[owner].slots[sid].is_empty(): return true
 	var spec: Dictionary = model.slot_definition(owner, sid)
-	if spec.has("assembly") and spec.assembly == "hip_cylinder":
+	if spec.has("assembly") and spec.assembly in ["hip_cylinder","knee_cylinder"]:
 		# Any cartridge in any slot: the first free one, built on a workbench.
-		for child in ["cyl_1","cyl_2","cyl_3","cyl_4","cyl_5","cyl_6"]:
-			if not model.assemblies[child].parent.is_empty():continue
+		for child in ["cyl_1","cyl_2","cyl_3","cyl_4","cyl_5","cyl_6","knee_1","knee_2"]:
+			if model.assemblies[child].definition != spec.assembly or not model.assemblies[child].parent.is_empty():continue
 			if not model.milestone(child,"ready"):
 				model.move_assembly(child,"station:bench_1_span")
 				for child_sid in model.assemblies[child].slots:_stage_slot(model,child,child_sid)
@@ -106,7 +106,7 @@ func owned(model: AssemblyModel) -> int:
 	for owner in model.assemblies:
 		var definition: String = model.assemblies[owner].definition
 		var root: String = model.definitions.assemblies[definition].get("root_slot","")
-		if not root.is_empty() and (definition == "pelvis" or definition.begins_with("hip_")):roots[model.assemblies[owner].slots[root]] = true
+		if not root.is_empty() and (definition == "pelvis" or definition.begins_with("hip_") or definition == "knee_cylinder"):roots[model.assemblies[owner].slots[root]] = true
 	return model.items.keys().filter(func(uid): return not model.items[uid].owner.is_empty() and model.items[uid].kind != "or-100" and not roots.has(uid)).size()
 
 func prepared_foot(t: Dictionary) -> void:
@@ -159,7 +159,7 @@ func coverage(t: Dictionary) -> void:
 		var root: String = t.data.assemblies[owner].get("root_slot","")
 		expect(counts.size() == t.data.assemblies[owner].slots.size()-(0 if root.is_empty() else 1) and not counts.has(root) and counts.values().all(func(n): return n == 1), owner + " manual owns each installation slot exactly once")
 		total += counts.size()
-	expect(total == 555+added().size(), "Both legs, pelvis and chest manuals cover exactly the 555 audited installation connections and the left leg's armour and wiring (the hip's rig build adds 274, its gantry-side armour 20)")
+	expect(total == 555+wiring().items.size()+armour().items.size()+knee_slots().size(), "Both legs, pelvis and chest manuals cover exactly the 555 audited installation connections and the left leg's armour, wiring and knee cylinders (the hip's rig build adds 274, its gantry-side armour 20)")
 	manifests.robot = {"pages": pages, "stock_count": t.model.items.size(), "staged_slots": t.content.robot.staged_slots}
 
 func reject_variant(model: AssemblyModel, owner: String, sid: String, uid: String) -> void:
@@ -200,7 +200,7 @@ func complete_leg(t: Dictionary, harness_first: bool) -> void:
 		expect(stage_slot(model, "left_leg", "main_input"), "Harness also fits after complete knee branch")
 	expect(fill(model, "left_leg", wires(false)), "The shin harness and its clamps fit")
 	expect(not model.milestone("left_leg", "structural_ready"), "The bolted structure alone is not ready without its armour")
-	expect(fill(model, "left_leg", armour().assembly_patches.left_leg.add_slots.keys()), "The leg's armour fits, by hand and by crane")
+	expect(fill(model, "left_leg", armour().assembly_patches.left_leg.add_slots.keys()+knee_slots()), "The leg's armour and knee cylinders fit, by hand and by crane")
 	expect(model.milestone("left_leg", "structural_ready"), "All 50 leg connections establish structural readiness")
 	for task in ["shin", "fork", "spar"]:
 		expect(model.milestone("left_leg", task + "_secured"), task + " explicit secured milestone is complete")
@@ -227,7 +227,7 @@ func complete_retention(t: Dictionary) -> void:
 	expect(fill(model,"pelvis",t.data.assemblies.pelvis.milestones.left_leg_secured), "Remaining left hip cage and pinned cylinders fit")
 	expect(model.milestone("pelvis", "left_leg_secured"), "Complete left hip retention establishes structural security")
 	# The three hip cylinders are now cartridges built on the workbenches: 27 parts in place of three PV-200s.
-	expect(owned(model)==954+added().size()+core_builds().builds.size(), "Both prepared feet (871) and completed left leg/hip own 954 physical identities, the left leg's armour and wiring and the core builds' first pieces; wider stock remains available: "+str(owned(model)))
+	expect(owned(model)==954+added().size()-2+core_builds().builds.size(), "Both prepared feet (871) and completed left leg/hip own 954 physical identities and the left leg's armour, wiring, knee cylinders (their rods aside) and the core builds' first pieces; wider stock remains available: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(), "Complete mounted child graph preserves physical ownership")
 	for sid in t.data.assemblies.pelvis.milestones.left_leg_secured:
 		if sid != "left_leg": expect(model.slot_definition("pelvis", sid).undo_requires_support == "leg_holder", "Retention recovery declares reacquired rail support: " + sid)
@@ -258,6 +258,8 @@ func recover(t: Dictionary) -> void:
 			if model.items.has(uid):
 				var rack: String = t.content.equipment.parts[uid].support
 				expect(model.transfer_supported_item(uid,support,rack).is_empty(),"Recovered original component returns to its rack " + uid)
+		elif spec.has("assembly"):
+			expect(model.undo("left_leg","loose").ok and model.assemblies[uid].parent.is_empty() and model.milestone(uid,"ready"),"A knee cylinder comes off its brackets still built "+uid)
 		elif model.definitions.parts[spec.accepts].carry_class in ["hand","two_hand"]:
 			expect(spec.get("undo_to","") == "hands","Hand component declares removal at its actual connection " + step.slot)
 			expect(model.undo_to_hands("left_leg").ok and model.held_item() == uid,"Structural recovery returns the exact consumed hand identity " + uid)
@@ -269,16 +271,23 @@ func recover(t: Dictionary) -> void:
 			break
 	expect(model.assemblies.foot.location == "support:foot_carrier" and model.assemblies.foot.parent.is_empty(),"Full reverse returns the same prepared foot to its carrier")
 	# The recovered cartridges stay built (27 parts in three cylinder assemblies).
-	expect(owned(model) == 898+core_builds().builds.size(),"Local left-leg recovery preserves both feet's 871 identities, three built cartridges and the core builds' first pieces: "+str(owned(model)))
+	# So do both knee cylinders, 48 parts on each rod.
+	expect(owned(model) == 898+96+core_builds().builds.size(),"Local left-leg recovery preserves both feet's 871 identities, three built cartridges both knee cylinders and the core builds' first pieces: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(),"Full structural reverse preserves physical inventory ownership")
 
 ## Washers of the left leg's armour and wiring, in the shared M24 (or M12) stock.
 func washers(kind := "washer") -> int:
 	return added().filter(func(item): return item.kind == kind).size()
 
-## The left leg's overlays: its shin wiring and its armour.
+## The left leg's overlays: its shin wiring, its armour and its knee cylinders.
 func added() -> Array:
-	return wiring().items+armour().items
+	return wiring().items+armour().items+knee().items
+
+func knee() -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/knee-cylinders.json"))
+
+func knee_slots() -> Array:
+	return knee().assembly_patches.left_leg.add_slots.keys()
 
 ## The power core's loose parts, on the hall's shelves.
 func core_stock() -> Array:

@@ -12,6 +12,7 @@ const HIP = "res://assets/hip-workshop.json"
 ## (tools/author_leg_wiring.py, tools/author_leg_armour.py).
 const LEG_WIRING = "res://assets/leg-wiring.json"
 const LEG_ARMOUR = "res://assets/leg-armour.json"
+const KNEE_CYLINDERS = "res://assets/knee-cylinders.json"
 const CORE_BUILD = "res://assets/power-core/core-build.json"
 
 static func scenario() -> Dictionary:
@@ -98,6 +99,7 @@ static func load_workshop() -> Dictionary:
 	_apply_hip(data,leg_content)
 	_apply_leg_wiring(data,leg_content)
 	_apply_leg_armour(data,leg_content)
+	_apply_knee_cylinders(data,leg_content)
 	_apply_core(data,leg_content)
 	config.parts.append_array(leg_content.parts)
 	config.builds.append_array(leg_content.get("builds",[]))
@@ -191,3 +193,12 @@ static func _apply_leg_armour(data: Dictionary, content: Dictionary) -> void:
 	for field in armour.crane_rigging:content.supports.crane_rigging[field].append_array(armour.crane_rigging[field])
 	content.equipment.parts.merge(armour.crane_parts,true)
 	content.robot.security_slots.merge(armour.security_slots,true)
+
+## The left knee's two cylinders, built from parts on the workbench
+## (tools/author_knee_cylinders.py).
+static func _apply_knee_cylinders(data: Dictionary, content: Dictionary) -> void:
+	var knee: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(KNEE_CYLINDERS))
+	apply_definitions(data,knee)
+	content.sources.merge(knee.sources,true)
+	content.parts.append_array(knee.items)
+	content.builds = content.get("builds",[])+knee.builds
