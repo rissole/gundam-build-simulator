@@ -1,0 +1,1659 @@
+part_no,name,count,box_mm,kg_each,carry,job,aisle_side,front_z,shelf,places,place_from
+B-20042,Bearing 20×42,8,42x42x12,0.103,pocket,leg engines,5W,-17.85,v,1,2
+B-25047,Bearing 25×47,4,47x47x14,0.142,pocket,booster screws,2W,-17.05,m,1,2
+B-30062,Bearing 30×62,8,62x62x16,0.293,pocket,booster screws,2W,-16.25,m,1,2
+B-35062,Bearing 35×62,2,62x62x14,0.225,pocket,booster screws,2W,-17.05,m,1,8
+B-40080,Bearing 40×80,2,80x80x18,0.544,pocket,booster screws,2W,-17.05,m,1,7
+B-50090,Bearing 50×90,2,89x89x20,0.697,pocket,booster screws,2W,-17.05,m,1,5
+BP-101,Turbine disc,2,210x210x27,4.941,two-hand,booster engines,8E,-9.85,m,1,3
+BP-102,Turbine blade,40,46x21x18,0.052,pocket,booster engines,8E,-9.85,m,1,4
+BP-103,Blade ring,2,199x199x3,0.101,hand,booster engines,8E,-9.85,m,1,5
+BP-104,Shaft,2,329x84x84,1.933,two-hand,booster engines,8E,-9.05,h,2,1
+BP-105,Hot seal sleeve,2,47x47x16,0.102,pocket,booster engines,8E,-9.85,m,1,6
+BP-106,Exhaust ring,2,344x344x74,8.16,two-hand,booster engines,8E,-9.85,m,1,22
+BP-107,Heat shield,2,283x283x4,1.915,hand,booster engines,8E,-12.25,f,1,1
+BP-108,Middle frame,2,681x590x171,15.222,two-hand,booster engines,8W,-9.05,L,1,1
+BP-109,Hot seal ring,2,60x60x20,0.023,pocket,booster engines,8E,-9.05,h,1,9
+BP-110,Inner spacer,2,38x38x30,0.1,pocket,booster engines,8E,-9.85,m,1,7
+BP-111,Outer spacer,2,61x61x24,0.048,pocket,booster engines,8E,-9.05,h,1,10
+BP-112,Wave spring,2,58x58x6,0.021,pocket,booster engines,8E,-9.05,h,1,11
+BP-113,Speed sensor,2,59x37x25,0.023,pocket,booster engines,8E,-9.05,h,1,12
+BP-114,Seal collar,2,55x55x30,0.115,pocket,booster engines,8E,-9.05,h,1,13
+BP-115,Carbon ring,2,58x58x8,0.014,pocket,booster engines,8E,-9.05,h,1,14
+BP-116,Seal cover,2,112x112x22,0.649,hand,booster engines,8E,-9.05,h,1,16
+BP-117,Impeller,4,190x189x34,1.243,hand,booster engines,8E,-9.85,m,1,8
+BP-118,Impeller spacer,2,44x44x28,0.221,pocket,booster engines,8E,-9.85,m,1,9
+BP-119,Inducer key,2,22x5x4,0.003,pocket,booster engines,8E,-9.85,m,1,10
+BP-120,Inducer,2,83x83x44,0.178,hand,booster engines,8E,-9.05,h,1,17
+BP-121,Tab washer,2,33x33x9,0.007,pocket,booster engines,8E,-9.85,m,1,11
+BP-122,Locknut,2,32x28x14,0.049,pocket,booster engines,8E,-9.85,m,1,12
+BP-123,Volute,2,435x394x113,6.052,two-hand,booster engines,8E,-12.25,f,1,2
+BP-124,Return ring half,4,270x135x25,3.597,hand,booster engines,8E,-9.85,m,1,13
+BP-125,Upper housing,2,270x270x66,2.952,two-hand,booster engines,8B,end wall,l,1,3
+BP-126,Inlet elbow,2,276x160x108,1.847,two-hand,booster engines,8E,-9.85,m,1,14
+BP-127,Nozzle ring,2,294x294x15,3.292,hand,booster engines,8E,-11.45,w,1,1
+BP-128,Copper ring,2,293x293x2,0.121,hand,booster engines,8E,-11.45,w,1,2
+BP-129,Hot scroll,2,440x358x98,9.749,two-hand,booster engines,8E,-12.25,f,1,3
+BP-130,Outlet pipe,2,165x108x108,3.151,two-hand,booster engines,8E,-9.85,m,1,15
+BP-131,Pipe clamp half,4,127x48x18,0.19,hand,booster engines,8E,-9.05,h,1,18
+BP-132,Seal spring,2,57x57x6,0.033,pocket,booster engines,8E,-9.05,h,1,15
+BP-151,Screw ring,2,978x978x180,57.368,two-hand,floor,P0,,by hand,2,
+BP-152,Catch pin,2,66x28x28,0.114,pocket,booster engines,8E,-9.05,h,1,19
+BP-153,Catch spring,2,25x25x23,0.071,pocket,booster engines,8E,-9.85,m,1,16
+BP-154,Catch cap,2,60x35x14,0.061,pocket,booster engines,8E,-9.05,h,1,20
+BP-155,Pull knob,2,20x20x6,0.013,pocket,booster engines,8E,-9.85,m,1,17
+BP-156,Wedge ring,2,998x998x183,77.866,crane,floor,BP picks,,crane,2,
+BP-157,Flare,2,956x956x590,0.0,two-hand,floor,P0,,by hand,2,
+BP-158,Throat ring,2,331x331x2,0.326,hand,booster engines,8E,-9.85,m,1,23
+BP-159,Lower fuel ring,2,570x570x108,44.553,two-hand,floor,P0,,by hand,2,
+BP-160,Spoke,16,122x37x32,0.505,pocket,booster engines,8E,-9.05,h,1,21
+BP-161,Armour ring,2,1000x1000x30,21.369,two-hand,floor,P0,,by hand,2,
+BP-162,Cooling jacket,2,620x620x265,36.785,two-hand,floor,P0,,by hand,2,
+BP-163,Copper liner,2,543x543x265,23.528,two-hand,booster engines,8B,end wall,l,1,4
+BP-164,Swirler outer ring,2,590x590x25,12.067,hand,booster engines,8W,-9.05,L,1,2
+BP-165,Swirler inner ring,2,370x370x35,3.189,hand,booster engines,8E,-11.45,w,1,3
+BP-166,Swirler vane,24,84x22x19,0.105,pocket,booster engines,8E,-9.05,h,1,22
+BP-167,Injector plate,2,339x339x16,11.759,hand,booster engines,8E,-10.65,m,1,22
+BP-168,Injector,36,46x25x22,0.096,pocket,booster engines,8E,-9.85,m,1,18
+BP-169,Injector cover,2,370x370x70,19.206,hand,booster engines,8E,-12.25,f,1,4
+BP-170,Igniter,4,115x28x24,0.066,pocket,booster engines,8E,-9.05,h,1,23
+BP-171,Air casing,2,690x690x120,9.675,two-hand,booster engines,8W,-10.65,L,1,1
+BP-172,Clamp band half,4,692x315x32,3.123,hand,booster engines,8E,-11.45,w,1,4
+BP-173,Crossover pipe,4,211x134x62,2.718,hand,booster engines,8E,-9.85,m,1,19
+BP-174,Fuel elbow,2,90x88x76,1.118,hand,booster engines,8E,-9.05,h,1,24
+BP-175,Hot-gas elbow,2,154x145x145,2.949,hand,booster engines,8E,-9.85,m,1,20
+BP-176,Igniter lead,4,248x70x22,0.039,pocket,booster engines,8E,-9.05,h,1,25
+BP-177,Mounting ring,2,840x840x30,35.316,two-hand,floor,P0,,by hand,2,
+BP-178,Guide vane,12,50x40x22,0.124,pocket,booster engines,8E,-9.85,m,1,21
+BP-179,Hot-gas tap,2,76x67x67,0.875,pocket,booster engines,8E,-9.05,h,1,26
+BP-180,Fuel pipe,2,318x106x64,5.803,hand,booster engines,8E,-9.05,h,2,3
+BP-181,Hot-gas pipe,2,242x82x80,4.277,hand,booster engines,8E,-9.05,h,1,29
+BP-182,Copper ring,8,66x66x8,0.109,pocket,booster engines,8E,-9.05,h,1,27
+BP-183,Union nut,8,83x72x24,0.314,pocket,booster engines,8E,-9.05,h,1,28
+BP-184,Pressure sensor,2,96x46x40,0.575,pocket,booster engines,8E,-9.05,h,1,30
+BP-185,Valve body,2,126x126x88,3.578,hand,booster engines,8E,-10.65,m,1,1
+BP-186,Staple,2,130x130x5,0.045,pocket,booster engines,8E,-10.65,m,1,2
+BP-187,Valve disc,2,58x58x14,0.092,pocket,booster engines,8E,-9.05,h,1,31
+BP-188,Valve spindle,2,110x10x10,0.072,pocket,booster engines,8E,-9.05,h,1,32
+BP-189,Valve actuator,2,104x84x56,2.317,hand,booster engines,8E,-9.05,h,1,33
+BP-201,Joint flange,2,1380x940x25,59.399,crane,floor,BP picks,,crane,2,
+BP-202,Side plate,4,505x500x135,36.117,two-hand,floor,P0,,by hand,4,
+BP-203,Stub axle,4,415x300x300,54.926,crane,floor,C0,,crane,4,
+BP-204,Axle key,4,59x32x24,0.353,pocket,booster engines,8E,-9.05,h,1,34
+BP-205,Thrust ring,4,295x295x8,2.263,hand,booster engines,8E,-10.65,m,1,23
+BP-206,Axle nut,4,286x286x41,11.992,two-hand,booster engines,8E,-11.45,w,1,5
+BP-207,Lock plate,4,52x36x25,0.297,pocket,booster engines,8E,-9.05,h,1,35
+BP-208,Fore beam,2,1256x505x138,29.39,two-hand,floor,P0,,by hand,2,
+BP-209,Aft beam,2,1256x505x258,36.112,two-hand,floor,P0,,by hand,2,
+BP-210,Air way,2,552x552x519,17.428,two-hand,booster engines,8W,-10.65,L,1,2
+BP-212,Base plate,2,1280x905x45,57.387,crane,floor,BP picks,,crane,2,
+BP-214,Pump bracket,6,215x210x70,3.952,hand,booster engines,8E,-9.85,m,2,1
+BP-215,Fuel plug body,2,93x79x79,0.841,pocket,booster engines,8E,-9.05,h,1,36
+BP-216,Fuel valve,2,37x37x36,0.107,pocket,booster engines,8E,-10.65,m,1,4
+BP-217,Valve spring,2,29x26x26,0.086,pocket,booster engines,8E,-10.65,m,1,3
+BP-218,Seat ring,2,51x51x6,0.062,pocket,booster engines,8E,-9.05,h,1,37
+BP-219,Fuel pipe,2,502x38x38,2.514,hand,booster engines,8E,-9.05,h,1,39
+BP-220,Fuel elbow,2,214x118x89,2.695,hand,booster engines,8E,-9.05,h,1,40
+BP-221,Speed lead,2,314x89x39,0.021,pocket,booster engines,8E,-9.05,h,1,42
+BP-222,Power plug,2,90x75x60,0.228,pocket,booster engines,8E,-9.05,h,1,38
+BP-223,Socket housing,2,140x140x76,0.946,hand,booster engines,8E,-10.65,m,1,5
+BP-224,Rear socket,2,118x116x116,1.14,pocket,booster engines,8E,-10.65,m,1,7
+BP-225,Upper loom,2,554x115x60,0.432,pocket,booster engines,8E,-10.65,m,1,6
+BP-226,Wire clip,10,35x23x14,0.03,pocket,booster engines,8E,-10.65,m,1,8
+BP-227,Lower loom,2,781x672x497,0.145,hand,booster engines,8E,-9.05,h,1,41
+BP-228,Flange screw,12,34x15x13,0.023,pocket,booster engines,8E,-10.65,m,1,9
+BP-229,Actuator lead,2,389x109x77,0.045,pocket,booster engines,8E,-9.05,h,1,43
+BP-230,Gas seal,2,79x79x3,0.046,pocket,booster engines,8E,-9.05,h,1,44
+BP-231,Barrel half,4,880x570x452,27.392,two-hand,floor,P0,,by hand,4,
+BP-232,Seam pin,4,515x48x20,0.338,hand,booster engines,8E,-11.45,w,1,6
+BP-233,Socket block,4,68x64x48,0.123,pocket,booster engines,8E,-9.05,h,1,45
+BP-234,Igniter lead,4,155x63x36,0.033,pocket,booster engines,8E,-9.05,h,1,46
+BP-235,Sensor lead,2,402x287x96,0.098,pocket,booster engines,8E,-9.05,h,1,47
+BP-236,Armour post,8,58x30x26,0.165,pocket,booster engines,8E,-9.05,h,1,48
+BP-237,Armour arc,8,732x194x30,5.078,hand,booster engines,8E,-11.45,w,1,7
+BP-238,Window cover,4,384x229x59,2.847,hand,booster engines,8E,-11.45,w,1,9
+BP-239,Window seal,4,377x229x54,0.025,pocket,booster engines,8E,-11.45,w,1,8
+BP-240,Quarter-turn stud,16,28x18x16,0.018,pocket,booster engines,8E,-10.65,m,1,11
+BP-241,Clip nut,2,36x18x14,0.017,pocket,booster engines,8E,-10.65,m,1,10
+BP-251,Neck ring,2,910x910x380,87.411,crane,floor,C0,,crane,2,
+BP-252,Catch eye,8,33x33x15,0.055,pocket,booster engines,8E,-10.65,m,1,12
+BP-253,Roller pin,8,55x28x28,0.106,pocket,booster engines,8E,-9.05,h,1,49
+BP-254,Roller,8,36x36x20,0.14,pocket,booster engines,8E,-10.65,m,1,13
+BP-255,Neck sleeve,2,836x836x414,0.0,hand,floor,P0,,by hand,2,
+BP-256,Upper ring,2,1112x1112x108,80.289,crane,floor,BP picks,,crane,2,
+BP-257,Tube plate,2,1089x1089x18,24.957,two-hand,floor,P0,,by hand,2,
+BP-258,Plate ring,2,1099x1099x4,1.715,hand,floor,P0,,by hand,2,
+BP-259,Wall panel,24,1311x403x112,4.912,two-hand,booster engines,8E,-13.05,t,8,1
+BP-260,Seam strip,24,1133x82x26,2.281,hand,booster engines,8E,-12.25,f,1,5
+BP-261,Upper tube seal,2,948x948x1,0.52,hand,floor,P0,,by hand,2,
+BP-262,Tube bank,24,1202x355x92,3.64,two-hand,booster engines,8E,-16.25,t,5,1
+BP-263,Small hoop,4,1282x708x36,3.871,two-hand,booster engines,8W,-12.25,L,1,1
+BP-264,Middle hoop,4,1422x790x48,9.141,two-hand,floor,P0,,by hand,4,
+BP-265,Large hoop,4,1523x855x52,11.216,two-hand,floor,P0,,by hand,4,
+BP-266,Lower tube seal,2,1592x1592x2,1.775,hand,floor,P0,,by hand,2,
+BP-267,Lower ring,2,1644x1644x98,91.381,crane,floor,BP picks,,crane,2,
+BP-268,Wedge,24,47x24x17,0.115,pocket,booster engines,8E,-10.65,m,1,14
+BP-269,Filler plug,4,26x25x22,0.074,pocket,booster engines,8E,-10.65,m,1,15
+BP-270,Relief valve,2,60x25x22,0.156,pocket,booster engines,8E,-9.05,h,1,50
+BP-271,Outer petal,12,1324x377x115,4.508,hand,booster engines,8E,-19.85,t,3,1
+BP-272,Inner petal,12,1325x433x118,7.252,hand,booster engines,8E,-18.25,t,4,1
+BP-273,Quarter-turn stud,24,28x22x22,0.023,pocket,booster engines,8E,-10.65,m,1,16
+BP-274,Rib,24,443x51x10,0.506,hand,booster engines,8E,-9.05,h,2,5
+BP-275,Lip segment,12,857x218x84,15.531,two-hand,booster engines,8B,end wall,l,2,1
+BP-276,Neck seal,2,874x874x25,2.64,hand,floor,P0,,by hand,2,
+BP-301,Strap half,4,1091x600x48,2.198,two-hand,booster engines,8W,-12.25,L,1,2
+BP-302,Shoe,16,109x77x72,2.253,hand,booster engines,8E,-10.65,m,1,17
+BP-303,Handle cradle,2,466x87x79,6.587,hand,booster engines,8E,-9.05,h,2,7
+BP-304,Claw,2,164x79x64,1.495,hand,booster engines,8E,-9.05,h,1,54
+BP-305,Hinge pin,6,76x24x24,0.127,pocket,booster engines,8E,-9.05,h,1,55
+BP-306,Pull rod,2,235x39x26,0.858,hand,booster engines,8E,-9.05,h,1,51
+BP-307,Spring cup,2,86x71x63,0.597,hand,booster engines,8E,-9.05,h,1,52
+BP-308,Cup spring,20,56x56x3,0.044,pocket,booster engines,8E,-9.05,h,1,53
+BP-309,Handle rail,4,642x75x12,1.853,hand,booster engines,8E,-11.45,w,1,10
+BP-310,Pivot screw,4,24x24x24,0.073,pocket,booster engines,8E,-10.65,m,1,18
+BP-311,Grip,4,112x60x48,0.292,pocket,booster engines,8E,-9.05,h,1,56
+BP-312,Safety pin,2,66x42x40,0.061,pocket,booster engines,8E,-9.05,h,1,57
+BP-313,Keeper arm,8,57x49x30,0.187,pocket,booster engines,8E,-9.05,h,1,58
+BP-314,Keeper spring,8,56x26x26,0.094,pocket,booster engines,8E,-9.05,h,1,59
+BP-315,Keeper pad,8,135x68x29,0.249,pocket,booster engines,8E,-9.05,h,1,60
+BP-321,Lower bottom plate,1,4680x190x15,101.468,crane,floor,rails,,crane,1,
+BP-322,Lower front plate,1,4680x290x20,173.519,crane,floor,rails,,crane,1,
+BP-323,Lower diaphragm,6,260x178x44,9.578,hand,booster frame,2E,-12.25,m,2,1
+BP-324-L,Lower eye,1,455x300x210,70.325,crane,floor,BP picks,,crane,1,
+BP-324-R,Lower eye,1,455x300x210,70.325,crane,floor,BP picks,,crane,1,
+BP-325,Hinge bush,8,173x173x90,2.625,hand,booster frame,2E,-12.25,m,2,3
+BP-326,Lower rear plate,1,4680x290x12,107.091,crane,floor,rails,,crane,1,
+BP-327,Lower top plate,1,4280x190x15,91.968,crane,floor,rails,,crane,1,
+BP-328,Floor plate,1,872x383x12,28.951,two-hand,booster frame,2E,-18.65,r,1,1
+BP-329-L,Web,1,2140x800x20,217.68,crane,floor,BP picks,,crane,1,
+BP-329-R,Web,1,2140x800x20,217.68,crane,floor,BP picks,,crane,1,
+BP-330,Cleat,4,140x90x80,2.47,hand,booster frame,2E,-10.65,h,2,1
+BP-331,Power tube,2,575x211x190,21.833,two-hand,booster frame,2E,-17.85,s,1,1
+BP-332,Shaft seat,2,135x135x44,1.598,hand,booster frame,2E,-12.25,m,1,5
+BP-333,Spine front plate,1,1045x860x15,102.624,crane,floor,BP picks,,crane,1,
+BP-334,Wheel shaft seat,1,155x155x28,2.17,hand,booster frame,2E,-12.25,m,1,6
+BP-335-L,Corner plate,1,1020x271x60,39.507,crane,floor,BP picks,,crane,1,
+BP-335-R,Corner plate,1,1020x271x60,39.507,crane,floor,BP picks,,crane,1,
+BP-336-L,Spring shelf,1,520x358x20,21.686,two-hand,booster frame,2E,-15.45,w,1,2
+BP-336-R,Spring shelf,1,520x358x20,21.686,two-hand,booster frame,2E,-15.45,w,1,1
+BP-337,Rod cup,2,89x89x60,1.386,hand,booster frame,2E,-10.65,h,1,7
+BP-338,Rib,4,360x358x15,10.923,hand,booster frame,2E,-18.65,r,1,2
+BP-339-L,Side plate,1,1700x527x15,101.69,crane,floor,BP picks,,crane,1,
+BP-339-R,Side plate,1,1700x527x15,101.69,crane,floor,BP picks,,crane,1,
+BP-340-L,Rear corner plate,1,1700x174x55,37.234,crane,floor,BP picks,,crane,1,
+BP-340-R,Rear corner plate,1,1700x174x55,37.234,crane,floor,BP picks,,crane,1,
+BP-341,Upper rear plate,1,4680x371x12,91.699,crane,floor,rails,,crane,1,
+BP-342,Middle flange,2,2100x190x12,30.931,two-hand,booster frame,2E,-18.65,r,1,3
+BP-343,Outer flange,4,1045x190x12,15.692,two-hand,booster frame,2E,-16.25,f,1,1
+BP-344,Upper diaphragm,4,158x150x40,3.286,hand,booster frame,2E,-12.25,m,1,7
+BP-345,Tie rod,4,190x12x12,0.179,pocket,booster frame,2E,-10.65,h,1,8
+BP-346-L,Upper eye,1,484x223x210,56.223,crane,floor,BP picks,,crane,1,
+BP-346-R,Upper eye,1,484x223x210,56.223,crane,floor,BP picks,,crane,1,
+BP-347,Upper front plate,1,4680x371x20,149.758,crane,floor,rails,,crane,1,
+BP-348,Lower hook,2,300x240x234,43.934,two-hand,booster frame,2E,-14.65,k,1,1
+BP-349,Upper hook,2,600x240x234,65.909,two-hand,booster frame,2E,-17.85,s,1,2
+BP-350,Wedge,4,165x30x20,0.651,hand,booster frame,2E,-10.65,h,1,9
+BP-351,Hook gusset,2,360x150x96,7.988,hand,booster frame,2E,-12.25,m,1,8
+BP-352-L,Back plate,1,1027x420x35,24.881,two-hand,booster frame,2E,-16.25,f,1,3
+BP-352-R,Back plate,1,1027x420x35,24.881,two-hand,booster frame,2E,-16.25,f,1,2
+BP-353,Shoulder screw,4,44x23x23,0.068,pocket,booster frame,2E,-10.65,h,1,10
+BP-354,Corner filler,2,380x120x35,2.703,hand,booster frame,2E,-10.65,h,1,11
+BP-355-L,"Chin half, left",1,845x844x311,29.948,two-hand,floor,P0,,by hand,1,
+BP-355-R,"Chin half, right",1,845x844x311,29.948,two-hand,floor,P0,,by hand,1,
+BP-356,Top front plate,1,1106x560x205,44.016,crane,floor,BP picks,,crane,1,
+BP-357,Roof,1,1132x613x72,48.249,crane,floor,BP picks,,crane,1,
+BP-358,Service lid,1,820x430x12,11.23,hand,booster frame,2E,-18.65,r,1,4
+BP-359,Lid pivot,1,32x24x24,0.044,pocket,booster frame,2E,-10.65,h,1,12
+BP-360,Quarter-turn stud,2,37x26x26,0.061,pocket,booster frame,2E,-10.65,h,1,13
+BP-361,Rear cover,1,1748x916x17,24.165,two-hand,floor,P0,,by hand,1,
+BP-362,Wheel plate,1,460x200x10,6.427,hand,booster frame,2E,-12.25,m,1,9
+BP-371-L,Shoulder block,1,1061x376x290,188.384,crane,floor,BP picks,,crane,1,
+BP-371-R,Shoulder block,1,1061x376x290,188.384,crane,floor,BP picks,,crane,1,
+BP-372,Upright plate,4,660x250x16,20.218,two-hand,booster frame,2E,-15.45,w,1,3
+BP-375-L,Hinge block,1,560x275x250,90.802,crane,floor,BP picks,,crane,1,
+BP-375-R,Hinge block,1,560x275x250,90.802,crane,floor,BP picks,,crane,1,
+BP-376,Sleeve bush,4,179x179x150,7.517,hand,booster frame,2E,-12.25,m,1,23
+BP-377,Thrust ring,2,215x215x40,5.412,hand,booster frame,2E,-12.25,m,1,10
+BP-379,Beam web,4,1400x320x16,53.386,crane,floor,BP picks,,crane,4,
+BP-380,Beam flange,4,1400x86x16,11.995,two-hand,booster frame,2E,-16.25,f,1,4
+BP-381,Beam diaphragm,4,287x57x30,3.732,hand,booster frame,2E,-10.65,h,1,14
+BP-382-L,Inner corner,1,320x320x120,67.011,two-hand,booster frame,2E,-12.25,m,1,22
+BP-382-R,Inner corner,1,320x320x120,67.011,two-hand,booster frame,2E,-13.85,c,1,3
+BP-383-L,Outer cheek,1,870x470x40,75.023,crane,floor,BP picks,,crane,1,
+BP-383-R,Outer cheek,1,870x470x40,75.023,crane,floor,BP picks,,crane,1,
+BP-384-L,Inner cheek,1,1030x360x40,81.864,crane,floor,BP picks,,crane,1,
+BP-384-R,Inner cheek,1,1030x360x40,81.864,crane,floor,BP picks,,crane,1,
+BP-385,Engine cup,4,400x320x100,62.938,crane,floor,BP picks,,crane,4,
+BP-386,Bearing shell,8,310x154x95,2.017,pocket,booster frame,2E,-13.85,c,2,1
+BP-387,Engine cap,4,400x210x100,24.724,two-hand,booster frame,2E,-14.65,k,1,2
+BP-388,Swing bolt,4,247x38x23,0.689,hand,booster frame,2E,-10.65,h,1,16
+BP-394-L,Hook arm,1,495x125x60,28.297,crane,floor,BP picks,,crane,1,
+BP-394-R,Hook arm,1,495x125x60,28.297,crane,floor,BP picks,,crane,1,
+BP-395-L,Beam hook,1,470x305x189,62.331,crane,floor,BP picks,,crane,1,
+BP-395-R,Beam hook,1,470x305x189,62.331,crane,floor,BP picks,,crane,1,
+BP-396,Hook seat,2,369x96x14,3.816,hand,booster frame,2E,-10.65,h,1,15
+BP-397,Shut stop,2,46x40x40,0.042,pocket,booster frame,2E,-10.65,h,1,17
+BP-398-L,Open stop,1,400x115x45,8.051,hand,booster frame,2E,-10.65,h,1,19
+BP-398-R,Open stop,1,400x115x45,8.051,hand,booster frame,2E,-10.65,h,1,18
+BP-400,Hinge post,2,1420x159x159,165.851,crane,floor,BP picks,,crane,2,
+BP-401,Post cap,2,189x178x43,6.216,hand,booster frame,2E,-12.25,m,1,11
+BP-411,Back plate,2,980x980x14,72.977,two-hand,floor,P0,,by hand,2,
+BP-412-L,Worm block,2,74x62x61,0.982,hand,booster frame,2E,-10.65,h,1,24
+BP-412-R,Worm block,2,74x62x61,0.982,hand,booster frame,2E,-10.65,h,1,23
+BP-413,Worm bush,4,30x30x28,0.049,pocket,booster frame,2E,-10.65,h,1,22
+BP-414,Worm,2,264x64x64,2.346,two-hand,booster frame,2E,-10.65,h,1,21
+BP-415,Hub ring,2,370x370x20,2.441,hand,booster frame,2E,-14.65,k,1,3
+BP-416,Hub,2,370x370x86,39.085,two-hand,booster frame,2E,-17.85,s,1,3
+BP-417,Face ring,2,370x370x6,1.696,hand,booster frame,2E,-18.65,r,1,5
+BP-418,Toothed sector,2,610x372x36,28.215,two-hand,booster frame,2E,-15.45,w,1,4
+BP-419,Stop block,4,54x52x30,0.587,pocket,booster frame,2E,-10.65,h,1,20
+BP-420,Bevel wheel,2,54x54x14,0.172,pocket,booster frame,2E,-10.65,h,1,25
+BP-422,Drive motor,2,124x58x58,2.175,hand,booster frame,2E,-10.65,h,1,28
+BP-423,Motor clamp,4,85x40x33,0.415,pocket,booster frame,2E,-10.65,h,1,26
+BP-425,Pinion,2,24x22x22,0.04,pocket,booster frame,2E,-10.65,h,1,27
+BP-426,Rim ring,2,980x980x46,21.0,two-hand,floor,P0,,by hand,2,
+BP-427,Pillar,12,71x26x26,0.24,pocket,booster frame,2E,-10.65,h,1,30
+BP-428,Round cover,2,1000x1000x38,22.492,two-hand,floor,P0,,by hand,2,
+BP-429,Keeper plate,2,239x239x16,5.338,hand,booster frame,2E,-13.85,c,1,4
+BP-431,Angle sensor,2,86x70x52,0.617,pocket,booster frame,2E,-10.65,h,1,31
+BP-432,Motor lead,2,691x600x52,0.309,hand,booster frame,2E,-12.25,m,1,12
+BP-433,Sensor lead,2,187x70x16,0.019,pocket,booster frame,2E,-10.65,h,1,32
+BP-434,Boss spring,2,499x499x3,0.081,hand,booster frame,2E,-15.45,w,1,5
+BP-435,Ochre boss,2,520x520x48,1.876,hand,booster frame,2E,-15.45,w,1,6
+BP-436,Lead clip,4,45x22x21,0.003,pocket,booster frame,2E,-10.65,h,1,29
+BP-441,Worm wheel hub,1,107x107x78,2.761,hand,booster frame,2E,-10.65,h,1,33
+BP-442,Worm wheel rim,1,124x124x68,2.71,hand,booster frame,2E,-10.65,h,1,34
+BP-443,Nose bush,1,70x70x26,0.688,pocket,booster frame,2E,-10.65,h,1,35
+BP-444,Gear case,1,420x356x250,20.996,two-hand,booster frame,2E,-14.65,k,1,4
+BP-445,Middle shaft,1,1286x50x50,21.065,two-hand,booster frame,2E,-16.25,f,1,5
+BP-446,Clamp ring,2,87x87x16,0.493,hand,booster frame,2E,-10.65,h,1,36
+BP-447,Shaft seal,2,72x72x8,0.02,pocket,booster frame,2E,-10.65,h,1,37
+BP-448,Worm shaft,1,1215x62x62,11.016,two-hand,booster frame,2E,-17.05,f,1,1
+BP-449,Worm,1,290x290x77,22.989,two-hand,booster frame,2E,-13.85,c,1,5
+BP-450,Bearing bridge,1,510x420x50,19.398,two-hand,booster frame,2E,-15.45,w,1,7
+BP-451,Bearing cap,1,115x115x8,0.427,hand,booster frame,2E,-10.65,h,1,38
+BP-452,End bracket,2,463x160x80,8.383,hand,booster frame,2E,-12.25,m,1,15
+BP-453,Arm gear shoe,2,239x82x12,0.593,hand,booster frame,2E,-10.65,h,1,39
+BP-454,Arm gear quarter,2,164x45x43,0.708,hand,booster frame,2E,-10.65,h,1,40
+BP-455,Side shaft,2,1681x50x50,26.104,two-hand,booster frame,2E,-18.65,r,1,6
+BP-456,Pinion,2,105x99x99,2.49,hand,booster frame,2E,-12.25,m,1,13
+BP-457,Bracket cap,2,99x99x30,0.479,hand,booster frame,2E,-10.65,h,1,44
+BP-458-L,Coupling half,2,90x90x78,2.073,hand,booster frame,2E,-10.65,h,1,42
+BP-458-R,Coupling half,2,90x90x78,2.073,hand,booster frame,2E,-10.65,h,1,41
+BP-459,Coupling star,2,91x86x14,0.047,hand,booster frame,2E,-10.65,h,1,43
+BP-460,Dial,1,264x95x6,0.135,hand,booster frame,2E,-10.65,h,1,45
+BP-461,Pointer,1,110x80x18,0.399,hand,booster frame,2E,-10.65,h,1,46
+BP-462,Case gasket,1,390x164x2,0.035,pocket,booster frame,2E,-12.25,m,1,14
+BP-463,Case hood,1,420x250x175,18.783,two-hand,booster frame,2E,-13.05,m,1,22
+BP-464,Shaft felt,1,72x72x8,0.006,pocket,booster frame,2E,-10.65,h,1,47
+BP-465,Oil plug,1,37x28x24,0.099,pocket,booster frame,2E,-10.65,h,1,48
+BP-466,Wheel hub,1,99x99x52,2.681,hand,booster frame,2E,-10.65,h,1,49
+BP-467,Spoke,4,294x60x28,1.124,hand,booster frame,2E,-10.65,h,1,50
+BP-468,Rim quarter,4,455x117x36,3.448,hand,booster frame,2E,-10.65,h,2,3
+BP-469,Grip,1,50x34x34,0.046,pocket,booster frame,2E,-10.65,h,1,51
+BP-470,Grip pin,1,86x24x24,0.114,pocket,booster frame,2E,-10.65,h,1,52
+BP-481,Guide foot,2,109x109x18,0.568,pocket,booster frame,2E,-10.65,h,1,53
+BP-482,Guide stop tube,2,774x64x64,10.99,hand,booster frame,2E,-15.45,w,1,8
+BP-483,Guide buffer,2,66x65x65,0.135,pocket,booster frame,2E,-10.65,h,1,54
+BP-484,Lift spring,2,814x97x95,14.63,two-hand,booster frame,2E,-18.65,r,1,7
+BP-485-L,Carriage,1,275x180x150,21.081,two-hand,booster frame,2E,-12.25,m,1,17
+BP-485-R,Carriage,1,275x180x150,21.081,two-hand,booster frame,2E,-12.25,m,1,16
+BP-486,Carriage bush,4,50x50x50,0.333,pocket,booster frame,2E,-10.65,h,1,55
+BP-487,Guide rod,2,1722x40x40,18.052,two-hand,booster frame,2E,-18.65,r,1,8
+BP-488,Strut guide bracket,2,145x120x32,1.636,hand,booster frame,2E,-10.65,h,1,56
+BP-489,Strut guide clamp,2,145x120x12,1.598,pocket,booster frame,2E,-10.65,h,1,57
+BP-490,Strut cup,2,246x43x42,0.971,hand,booster frame,2E,-10.65,h,1,58
+BP-491,Strut rod,2,249x43x42,0.697,hand,booster frame,2E,-10.65,h,1,59
+BP-492,Strut spring,2,355x82x39,1.94,pocket,booster frame,2E,-10.65,h,1,60
+BP-493,Front plate,1,1560x448x8,43.577,two-hand,booster frame,2E,-17.05,f,1,2
+BP-494,Diaphragm,4,448x384x8,9.119,hand,booster frame,2E,-15.45,w,1,9
+BP-495-B,Bottom plate,1,1560x400x6,29.191,two-hand,booster frame,2E,-17.05,f,1,3
+BP-495-T,Top plate,1,1560x400x6,29.179,two-hand,booster frame,2E,-17.05,f,1,5
+BP-496,Rear plate,1,1560x448x8,43.198,two-hand,booster frame,2E,-17.05,f,1,4
+BP-497-L,End tongue,1,390x320x270,78.106,two-hand,booster frame,2E,-14.65,k,1,6
+BP-497-R,End tongue,1,390x320x270,78.106,two-hand,booster frame,2E,-14.65,k,1,5
+BP-498,Tongue pad,4,120x76x15,1.177,pocket,booster frame,2E,-11.45,h,1,7
+BP-499,Catch,2,256x98x32,1.295,hand,booster frame,2E,-11.45,h,1,8
+BP-500,Bell crank,2,97x57x13,0.207,hand,booster frame,2E,-11.45,h,1,6
+BP-501,Crank pin,2,49x22x22,0.095,pocket,booster frame,2E,-11.45,h,1,5
+BP-502-L,Lift slide,1,268x53x50,0.566,hand,booster frame,2E,-11.45,h,1,2
+BP-502-R,Lift slide,1,268x53x50,0.566,hand,booster frame,2E,-11.45,h,1,1
+BP-503,Grab bar,2,280x59x59,0.975,hand,booster frame,2E,-11.45,h,1,4
+BP-504,Slide sleeve,4,59x28x28,0.293,pocket,booster frame,2E,-11.45,h,1,3
+BP-505,Pull rod,2,441x22x20,0.536,hand,booster frame,2E,-11.45,h,1,10
+BP-506,Rod yoke,2,194x124x22,0.679,hand,booster frame,2E,-11.45,h,1,9
+BP-507,Spring collar,2,30x30x10,0.045,pocket,booster frame,2E,-11.45,h,1,11
+BP-508,Return spring,2,88x24x24,0.156,pocket,booster frame,2E,-11.45,h,1,12
+BP-509-L,Neck,1,428x320x205,22.229,two-hand,booster frame,2E,-13.85,c,1,7
+BP-509-R,Neck,1,428x320x205,22.229,two-hand,booster frame,2E,-13.85,c,1,6
+BP-511,Tail cone,2,310x310x93,3.52,two-hand,booster tops,8W,-14.65,m,1,9
+BP-512,Motor drum,2,310x310x235,7.336,two-hand,booster tops,9W,-11.45,s,1,1
+BP-513,Core ring,8,281x281x20,4.705,hand,booster tops,8W,-17.05,w,1,6
+BP-515,Coil,24,110x34x33,0.577,pocket,booster tops,8W,-14.65,m,1,10
+BP-516,Slot wedge,24,82x26x2,0.005,pocket,booster tops,8W,-14.65,m,1,11
+BP-517,Coil ring,2,242x242x28,0.181,hand,booster tops,8W,-19.45,f,1,2
+BP-518,Seat ring,2,1080x1080x360,48.589,crane,floor,C0,,crane,2,
+BP-519,Guide vane,20,313x206x64,1.0,hand,booster tops,9W,-14.65,L,1,2
+BP-520,Hollow vane,2,313x208x55,1.117,hand,booster tops,8W,-14.65,m,1,12
+BP-521,Fan shaft,2,448x52x52,2.886,hand,booster tops,8W,-14.65,m,1,13
+BP-522,Magnet wheel,2,145x145x88,4.826,hand,booster tops,8W,-14.65,m,1,14
+BP-523,Magnet,20,80x30x10,0.187,pocket,booster tops,8W,-14.65,m,1,15
+BP-524,Magnet band,2,148x148x84,0.044,pocket,booster tops,8W,-14.65,m,1,16
+BP-525,Spacer tube,2,129x40x40,0.22,pocket,booster tops,8W,-14.65,m,1,17
+BP-526,Motor cover,2,310x310x36,0.486,hand,booster tops,8W,-15.45,m,1,22
+BP-527,Fan disc,2,301x300x154,17.165,two-hand,booster tops,8W,-13.85,m,2,22
+BP-528,Tab washer,2,43x43x12,0.018,pocket,booster tops,8W,-14.65,m,1,18
+BP-529,Fan nut,2,42x36x18,0.118,pocket,booster tops,8W,-14.65,m,1,19
+BP-530,Fan blade,36,367x141x90,0.609,hand,booster tops,9E,-11.45,R,1,3
+BP-531,Blade ring,2,300x300x10,1.789,hand,booster tops,8W,-15.45,m,1,23
+BP-532,Spinner,2,310x310x168,2.487,hand,booster tops,8W,-14.65,m,2,22
+BP-533,Swirl mark,2,234x154x103,0.002,pocket,booster tops,8W,-14.65,m,1,20
+BP-534,Fan casing,2,1000x1000x230,14.37,crane,floor,BP picks,,crane,2,
+BP-535,Rub strip,12,474x112x74,0.341,hand,booster tops,8W,-13.85,m,3,1
+BP-536,Intake lip,2,1000x1000x174,6.807,two-hand,floor,P0,,by hand,2,
+BP-537,Power cable,2,360x14x14,0.069,pocket,booster tops,8W,-14.65,m,1,21
+BP-538,Power socket,2,80x80x21,0.077,pocket,booster tops,8W,-15.45,m,1,1
+BP-539,Tip sensor,2,110x20x11,0.013,pocket,booster tops,8W,-15.45,m,1,2
+BP-540,Sensor lead,2,176x12x5,0.013,pocket,booster tops,8W,-15.45,m,1,3
+BP-541,Lifting eye,4,88x34x34,0.387,pocket,booster tops,8W,-15.45,m,1,4
+BP-551,Rail,16,828x60x50,11.541,two-hand,booster tops,8W,-18.65,f,1,5
+BP-552,Splice plate,16,155x74x35,1.699,hand,booster tops,8W,-13.85,m,1,12
+BP-553,Rail foot,16,130x115x100,3.471,hand,booster tops,8W,-13.85,m,2,4
+BP-554,Base plate,2,1280x925x15,34.354,crane,floor,BP picks,,crane,2,
+BP-555,Side tie,8,690x60x25,2.667,two-hand,booster tops,8W,-17.05,w,1,1
+BP-556,Tank plug body,2,79x79x74,0.536,pocket,booster tops,8W,-13.85,m,1,13
+BP-557,Valve spring,2,29x26x26,0.085,pocket,booster tops,8W,-13.85,m,1,14
+BP-558,Tank plug valve,2,47x37x37,0.085,pocket,booster tops,8W,-13.85,m,1,15
+BP-559,Nose ring,2,47x47x18,0.076,pocket,booster tops,8W,-13.85,m,1,16
+BP-560,Joint flange,2,1380x940x25,169.541,crane,floor,BP picks,,crane,2,
+BP-561,Top power plug,2,90x60x60,0.169,pocket,booster tops,8W,-13.85,m,1,18
+BP-562,Spacer,12,45x39x39,0.412,pocket,booster tops,8W,-13.85,m,1,17
+BP-563,Fuel pipe,2,80x74x37,0.569,pocket,booster tops,8W,-13.85,m,1,19
+BP-564,Lower lead,2,533x158x55,0.209,hand,booster tops,8W,-13.85,m,1,20
+BP-565,Tank floor ring,2,959x959x38,8.499,two-hand,floor,P1,,by hand,2,
+BP-566,Tank inner wall,2,893x893x356,9.692,two-hand,floor,P1,,by hand,2,
+BP-567,Baffle,16,360x136x4,0.298,hand,booster tops,8W,-13.85,m,1,21
+BP-568,Tank outer wall,2,958x958x356,29.581,two-hand,floor,P1,,by hand,2,
+BP-569,Tank head ring,2,960x960x14,3.732,two-hand,floor,P1,,by hand,2,
+BP-570,Tank foot,8,47x47x45,0.091,pocket,booster tops,8W,-14.65,m,1,1
+BP-571,Level sensor,2,109x48x42,0.105,pocket,booster tops,8W,-14.65,m,1,2
+BP-572,Sensor lead,2,310x127x26,0.047,pocket,booster tops,8W,-14.65,m,1,3
+BP-573,Filler cap,2,74x74x48,0.445,pocket,booster tops,8W,-14.65,m,1,4
+BP-574,Duct panel,8,650x620x148,2.482,two-hand,booster tops,9W,-13.05,L,2,1
+BP-575,Drive cleat,8,566x16x12,0.167,hand,booster tops,8W,-17.05,w,1,2
+BP-576,Fan seat ring,2,1200x1080x58,83.501,crane,floor,BP picks,,crane,2,
+BP-577,Rim post,16,187x36x36,1.366,hand,booster tops,8W,-14.65,m,1,5
+BP-578,Lower side bar,4,508x30x30,1.103,hand,booster tops,8W,-14.65,m,1,6
+BP-579,Upper side bar,4,668x30x30,1.476,hand,booster tops,8W,-17.05,w,1,3
+BP-580,Bow,8,1640x370x30,5.342,two-hand,booster tops,8W,-18.65,f,2,1
+BP-581,Brace ring,4,123x123x26,0.849,pocket,booster tops,8W,-14.65,m,1,7
+BP-582,Brace rod,16,735x48x20,0.697,hand,booster tops,8W,-17.05,w,1,4
+BP-583,Neck plate,4,1295x282x25,14.487,two-hand,booster tops,8W,-19.45,f,1,1
+BP-584,Tenon,8,295x80x80,12.038,hand,booster tops,8W,-13.85,m,2,6
+BP-585,Neck end skin,4,1500x302x265,1.103,two-hand,booster tops,9W,-14.65,L,1,1
+BP-586,Neck side skin,4,740x265x5,1.932,hand,booster tops,8W,-17.05,w,1,5
+BP-587,Intake sleeve,2,1202x1036x660,18.667,two-hand,floor,P1,,by hand,2,
+BP-588,Upper lead,2,1470x120x56,0.587,hand,booster tops,8W,-14.65,m,1,8
+BP-591,Floor plate,2,1690x1490x15,58.733,crane,floor,BP picks,,crane,2,
+BP-592,Sleeve,8,190x150x104,4.605,hand,booster tops,8W,-13.85,m,2,10
+BP-593,Anti-rattle bush,8,146x87x87,0.091,pocket,booster tops,8W,-15.45,m,1,15
+BP-594,Collar,2,1120x1120x142,5.278,two-hand,floor,P1,,by hand,2,
+BP-595,Post,8,1155x40x40,3.583,two-hand,booster tops,9W,-9.85,f,1,3
+BP-596,Arch,4,1810x1075x12,12.946,crane,floor,BP picks,,crane,4,
+BP-597,Arch tie,4,640x60x50,14.775,hand,booster tops,8W,-17.85,w,1,8
+BP-598,Lifting eye,4,268x115x30,2.576,hand,booster tops,8W,-15.45,m,1,17
+BP-599,Side rib,16,1570x372x25,1.485,hand,booster tops,9W,-12.65,t,1,1
+BP-600,Stringer,16,1135x22x22,1.463,hand,booster tops,9W,-9.85,f,1,4
+BP-601,Throat hoop,2,1120x1120x639,3.329,two-hand,floor,P1,,by hand,2,
+BP-602,Middle hoop,2,1068x985x632,8.022,two-hand,floor,P1,,by hand,2,
+BP-603,Mouth hoop,2,1088x945x612,2.664,two-hand,floor,P1,,by hand,2,
+BP-604,Seam clip,24,44x19x16,0.06,pocket,booster tops,8W,-15.45,m,1,16
+BP-605,Grille side,4,1160x140x89,13.449,hand,booster tops,9E,-9.05,r,1,6
+BP-606,Grille rail,4,1120x140x89,5.573,hand,booster tops,9E,-9.05,r,1,7
+BP-607,Intake vane,6,920x136x93,18.592,hand,booster tops,9E,-9.05,r,1,8
+BP-608,Bird screen,2,1054x874x10,5.886,hand,floor,P1,,by hand,2,
+BP-609,Vent jamb,4,840x109x95,9.965,hand,booster tops,9W,-10.65,f,1,1
+BP-610,Vent rail,4,909x95x35,8.144,hand,booster tops,9W,-9.85,f,1,5
+BP-611,Louvre,10,950x158x66,3.263,hand,booster tops,8W,-18.65,f,2,3
+BP-612,Link bar,2,650x48x10,0.25,hand,booster tops,8W,-17.85,w,1,9
+BP-613,Vent motor,2,116x46x37,0.109,pocket,booster tops,8W,-15.45,m,1,18
+BP-614,Motor bracket,2,184x82x76,0.809,pocket,booster tops,8W,-15.45,m,1,19
+BP-615,Air sensor,2,68x28x24,0.025,pocket,booster tops,8W,-15.45,m,1,20
+BP-616,Nose lead,2,1037x551x309,0.303,hand,booster tops,8W,-15.45,m,1,21
+BP-617,Outer side skin,2,1583x1557x360,39.742,crane,floor,BP picks,,crane,2,
+BP-618,Inner side skin,2,1583x1222x360,25.052,crane,floor,BP picks,,crane,2,
+BP-619,End strip,6,1124x150x6,2.73,hand,booster tops,9W,-10.65,f,1,2
+BP-620,Outer crown skin,2,1582x541x388,11.619,two-hand,floor,P1,,by hand,2,
+BP-621,Inner crown skin,2,1582x670x305,10.731,two-hand,floor,P1,,by hand,2,
+BP-622-L,End crown skin,2,1167x806x176,6.632,two-hand,floor,P1,,by hand,2,
+BP-622-R,End crown skin,2,1167x806x176,6.632,two-hand,floor,P1,,by hand,2,
+BP-623,Lid,2,1579x1179x5,31.353,two-hand,floor,P1,,by hand,2,
+BP-624-L,Cheek rib,2,1569x374x35,1.294,hand,booster tops,9W,-10.65,f,1,4
+BP-624-R,Cheek rib,2,1569x374x35,1.294,hand,booster tops,9W,-10.65,f,1,3
+BP-625,Cheek panel,2,1025x1000x30,16.882,two-hand,floor,P1,,by hand,2,
+BP-626,Cheek cap,2,1000x780x385,0.0,two-hand,floor,P1,,by hand,2,
+BP-631,Rail plate,16,952x121x6,1.849,hand,booster tops,8W,-19.45,f,1,3
+BP-632,Hook,24,118x71x10,0.241,pocket,booster tops,8W,-15.45,m,1,5
+BP-633,Last hook,8,130x83x10,0.251,pocket,booster tops,8W,-15.45,m,1,6
+BP-634,Hairpin spring,32,45x22x22,0.019,pocket,booster tops,8W,-15.45,m,1,7
+BP-635,Lock bar,8,764x116x10,1.7,hand,booster tops,8W,-17.05,w,1,7
+BP-636,Pillar,24,14x14x12,0.012,pocket,booster tops,8W,-15.45,m,1,8
+BP-637,Claw,24,60x54x52,0.919,hand,booster tops,8W,-15.45,m,1,11
+BP-637-F,Small claw,8,54x44x42,0.626,hand,booster tops,8W,-15.45,m,1,10
+BP-638,Long tube,16,1609x28x28,0.008,hand,booster tops,8W,-19.45,f,1,4
+BP-639,Seam foot,16,480x94x20,0.993,hand,booster tops,8W,-13.85,m,2,8
+BP-640,Striker bar,8,952x102x24,2.626,hand,booster tops,9W,-9.05,f,1,1
+BP-641,Lower shell's upper rib,2,1745x670x109,0.318,two-hand,floor,P1,,by hand,2,
+BP-641-F-L,"Quarter rib, upper",2,1041x388x116,0.0,two-hand,booster tops,9B,end wall,r,1,5
+BP-641-F-R,"Quarter rib, upper",2,1041x388x116,0.0,two-hand,booster tops,9B,end wall,r,1,4
+BP-642,Lower shell's lower rib,2,1496x561x61,4.158,two-hand,booster tops,9W,-17.85,L,1,1
+BP-642-F-L,"Quarter rib, lower",2,885x299x75,2.727,two-hand,booster tops,9B,end wall,r,1,7
+BP-642-F-R,"Quarter rib, lower",2,885x299x75,2.727,two-hand,booster tops,9B,end wall,r,1,6
+BP-643,"Front rib, bottom",2,1786x570x60,4.603,two-hand,floor,P1,,by hand,2,
+BP-644,"Front rib, top",2,1819x780x112,0.0,two-hand,floor,P1,,by hand,2,
+BP-645,"Back rib, bottom",2,1786x729x60,5.12,two-hand,floor,P1,,by hand,2,
+BP-646,"Back rib, top",2,1819x795x109,0.557,two-hand,floor,P1,,by hand,2,
+BP-647,Bottom lip,2,1249x517x188,0.267,two-hand,booster tops,9W,-12.25,t,1,1
+BP-647-F-L,Quarter bottom lip,2,808x225x218,0.647,two-hand,booster tops,9E,-11.45,R,1,5
+BP-647-F-R,Quarter bottom lip,2,808x225x218,0.647,two-hand,booster tops,9E,-11.45,R,1,4
+BP-648,Bend strip,2,1621x582x28,1.94,hand,floor,P1,,by hand,2,
+BP-648-F-L,Quarter bend strip,2,808x582x28,0.599,hand,booster tops,9W,-16.25,L,1,2
+BP-648-F-R,Quarter bend strip,2,808x582x28,0.599,hand,booster tops,9W,-16.25,L,1,1
+BP-649,Top bend strip,2,1815x212x29,0.792,hand,booster tops,9B,end wall,r,1,8
+BP-650-F-L,Scooped side panel,2,1149x306x4,2.001,hand,booster tops,8W,-20.25,f,1,1
+BP-650-F-R,Scooped side panel,2,1149x306x4,2.001,hand,booster tops,8W,-19.45,f,1,5
+BP-650-L,Side panel,2,1126x316x4,2.073,hand,booster tops,9W,-9.05,f,1,3
+BP-650-R,Side panel,2,1126x316x4,2.073,hand,booster tops,9W,-9.05,f,1,2
+BP-651-L,Corner panel,4,1136x500x4,3.644,hand,booster tops,8W,-20.25,f,1,3
+BP-651-R,Corner panel,4,1136x500x4,3.644,hand,booster tops,8W,-20.25,f,1,2
+BP-652-G,Groove strip,2,1856x42x39,1.515,hand,booster tops,9B,end wall,r,1,1
+BP-652-L,Front panel,2,1127x522x4,3.436,hand,booster tops,8W,-20.25,f,1,5
+BP-652-R,Front panel,2,1127x522x4,3.436,hand,booster tops,8W,-20.25,f,1,4
+BP-652-S,Soft strip,2,1801x27x8,0.201,hand,booster tops,9B,end wall,r,1,2
+BP-652-T,Tongue strip,2,1856x70x39,2.67,hand,booster tops,9B,end wall,r,1,3
+BP-653,Slotted back panel,2,1127x1050x4,7.149,hand,floor,P1,,by hand,2,
+BP-654-L,Lower side panel,4,755x231x4,0.81,hand,booster tops,8W,-17.05,w,1,9
+BP-654-R,Lower side panel,4,755x231x4,0.81,hand,booster tops,8W,-17.05,w,1,8
+BP-655-L,Lower corner panel,4,764x499x4,2.841,hand,booster tops,8W,-17.85,w,1,1
+BP-655-R,Lower corner panel,4,764x499x4,2.841,hand,booster tops,8W,-17.05,w,1,10
+BP-656,Lower end panel,2,889x735x4,4.104,hand,floor,P1,,by hand,2,
+BP-656-F-L,Quarter end panel,2,735x442x4,1.797,hand,booster tops,8W,-17.85,w,1,3
+BP-656-F-R,Quarter end panel,2,735x442x4,1.797,hand,booster tops,8W,-17.85,w,1,2
+BP-657-L,Top side panel,4,1710x436x4,4.659,hand,booster tops,9E,-9.05,r,1,1
+BP-657-R,Top side panel,4,1710x436x4,4.659,hand,booster tops,9B,end wall,r,1,9
+BP-658-L,Top foot corner,2,645x403x4,1.734,hand,booster tops,8W,-17.85,w,1,5
+BP-658-R,Top foot corner,2,645x403x4,1.734,hand,booster tops,8W,-17.85,w,1,4
+BP-659,Top foot panel,2,1086x640x4,5.957,hand,booster tops,9W,-17.85,L,1,2
+BP-660-L,"Creased corner, left",2,1114x500x114,4.265,hand,booster tops,9E,-9.05,r,1,3
+BP-660-R,"Creased corner, right",2,1114x500x114,4.265,hand,booster tops,9E,-9.05,r,1,2
+BP-661,Top front panel,2,1111x1079x4,3.686,hand,floor,P1,,by hand,2,
+BP-662-L,Top back corner,2,1725x500x4,5.903,hand,booster tops,9E,-9.05,r,1,5
+BP-662-R,Top back corner,2,1725x500x4,5.903,hand,booster tops,9E,-9.05,r,1,4
+BP-663,Slotted top panel,2,1712x1111x4,17.413,hand,floor,P1,,by hand,2,
+BP-664,Slot tray,4,922x182x25,1.663,hand,booster tops,9W,-9.05,f,1,4
+BP-665,Lower back top seal,2,1769x677x28,0.568,hand,floor,P1,,by hand,2,
+BP-665-B,Lower back bottom seal,2,1242x516x9,0.191,hand,booster tops,9W,-9.85,f,1,2
+BP-665-F-L,Quarter top seal,2,881x373x28,0.213,hand,booster tops,9W,-9.85,f,1,1
+BP-665-F-R,Quarter top seal,2,881x373x28,0.213,hand,booster tops,9W,-9.05,f,1,5
+BP-665-FB-L,Quarter bottom seal,2,618x516x9,0.084,hand,booster tops,8W,-17.85,w,1,7
+BP-665-FB-R,Quarter bottom seal,2,618x516x9,0.084,hand,booster tops,8W,-17.85,w,1,6
+BP-665-T,Neck seal,4,1829x796x30,0.697,hand,floor,P1,,by hand,4,
+BP-665-TB,Top back lower seal,2,1789x715x30,0.598,hand,floor,P1,,by hand,2,
+BP-665-TF,Top front lower seal,2,1788x557x31,0.672,hand,floor,P1,,by hand,2,
+BP-666,Grip cup,16,132x46x40,0.1,hand,booster tops,8W,-15.45,m,1,13
+BP-667,Fin stud,8,60x30x30,0.159,hand,booster tops,8W,-15.45,m,1,14
+BP-668,Flat screw M6×12,92,13x13x12,0.004,pocket,booster tops,8W,-15.45,m,1,9
+BP-669,Quarter-turn stud,64,18x18x16,0.014,pocket,booster tops,8W,-15.45,m,1,12
+BP-671,Root spar,2,1243x220x12,11.353,two-hand,booster tops,9W,-10.65,f,1,5
+BP-672,Keyhole plate,4,216x105x58,1.878,hand,booster tops,8W,-16.25,m,1,1
+BP-673,Short rib,2,305x240x54,2.315,hand,booster tops,8W,-16.25,m,1,22
+BP-674,Middle rib,2,499x240x54,4.192,hand,booster tops,8W,-16.25,m,1,23
+BP-675,Long rib,2,660x240x54,5.714,hand,booster tops,8W,-17.85,w,1,10
+BP-676,Edge bar,2,2113x325x152,5.837,two-hand,booster tops,9E,-11.45,R,2,1
+BP-677,Lower edge bar,2,742x152x150,4.21,hand,booster tops,9W,-11.45,s,1,2
+BP-678-B,"Skin, rear",2,2106x774x49,1.716,two-hand,floor,P1,,by hand,2,
+BP-678-F,"Skin, front",2,2106x774x49,1.716,two-hand,floor,P1,,by hand,2,
+BP-679,Guide bush,2,30x24x24,0.089,pocket,booster tops,8W,-16.25,m,1,2
+BP-680,Catch bolt,2,129x31x31,0.167,pocket,booster tops,8W,-16.25,m,1,4
+BP-681,Catch spring,2,32x21x21,0.017,pocket,booster tops,8W,-16.25,m,1,3
+BP-682,Release bar,2,242x32x20,0.556,pocket,booster tops,8W,-16.25,m,1,5
+BP-683,Drive rivet,24,17x16x16,0.004,pocket,booster tops,8W,-16.25,m,1,6
+BP-684,Tip,2,542x272x234,0.0,hand,booster tops,9W,-11.45,s,1,3
+BP-691,Brow skin,1,2040x270x85,0.0,two-hand,booster tops,9E,-9.05,r,1,9
+BP-692,Hat bar,4,246x72x60,0.737,hand,booster tops,8W,-16.25,m,1,7
+BP-693,Catch spring,1,154x44x2,0.04,pocket,booster tops,8W,-16.25,m,1,8
+BP-694,Catch pin,1,87x12x12,0.066,pocket,booster tops,8W,-16.25,m,1,9
+BP-695,Hanger stud,4,24x22x22,0.03,pocket,booster tops,8W,-16.25,m,1,10
+BP-707,Neck upright,4,621x38x10,0.602,hand,booster frame,2E,-15.45,w,1,10
+BP-708,Neck rail,2,2020x38x10,2.045,two-hand,booster frame,2E,-18.65,r,1,9
+BP-709,Shelf,1,1120x582x85,28.338,two-hand,floor,P0,,by hand,1,
+BP-710,Neck back skin,1,2040x649x7,21.618,two-hand,floor,P0,,by hand,1,
+BP-711,Neck front skin,1,2040x614x7,21.174,two-hand,floor,P0,,by hand,1,
+BP-712,Roof clamp,2,160x125x70,7.434,hand,booster frame,2E,-11.45,h,1,29
+BP-713,Shelf stud,4,54x28x28,0.068,pocket,booster frame,2E,-11.45,h,1,30
+BP-721,Nose shell,2,119x119x115,2.639,hand,booster frame,2E,-12.25,m,1,18
+BP-722,Side can,2,152x152x102,2.442,hand,booster frame,2E,-12.25,m,1,19
+BP-723-L,Plug shell,2,146x131x105,1.369,hand,booster frame,2E,-12.25,m,1,21
+BP-723-R,Plug shell,2,146x131x105,1.369,hand,booster frame,2E,-12.25,m,1,20
+BP-724,Pin block,6,98x98x58,0.249,pocket,booster frame,2E,-10.65,h,2,5
+BP-725,Carrier tube,2,500x143x143,22.277,two-hand,booster frame,2E,-13.05,m,1,23
+BP-726,Slide ring,4,158x158x20,0.129,pocket,booster frame,2E,-13.05,m,1,1
+BP-727,Cam bearing,4,119x119x14,1.169,pocket,booster frame,2E,-11.45,h,1,14
+BP-728,Cam shaft,2,270x68x60,2.737,hand,booster frame,2E,-11.45,h,1,16
+BP-729,Lock shoe,4,45x43x40,0.663,pocket,booster frame,2E,-11.45,h,1,15
+BP-730,Twist grip,2,105x105x30,1.533,hand,booster frame,2E,-11.45,h,1,17
+BP-731,Spring wing,4,67x20x9,0.01,pocket,booster frame,2E,-11.45,h,1,18
+BP-732-L,Inner cable,1,948x579x113,1.451,hand,booster frame,2E,-13.05,m,1,3
+BP-732-R,Inner cable,1,948x579x113,1.451,hand,booster frame,2E,-13.05,m,1,2
+BP-733,Shelf clip,2,90x43x29,0.056,pocket,booster frame,2E,-11.45,h,1,19
+BP-734,Tube clip,2,178x77x20,0.135,pocket,booster frame,2E,-11.45,h,1,20
+BP-735-L,Port cap,1,260x189x189,0.0,hand,booster frame,2E,-13.85,c,1,9
+BP-735-R,Port cap,1,260x189x189,0.0,hand,booster frame,2E,-13.85,c,1,8
+BP-736-L,Coiled line,1,1569x876x328,19.343,two-hand,floor,P0,,by hand,1,
+BP-736-R,Coiled line,1,1569x876x328,19.343,two-hand,floor,P0,,by hand,1,
+BP-737,Strain relief,4,95x67x67,0.044,pocket,booster frame,2E,-11.45,h,1,22
+BP-738,Locking ring,4,133x133x35,0.312,pocket,booster frame,2E,-13.05,m,1,5
+BP-739,Blind cap,2,30x30x26,0.087,pocket,booster frame,2E,-11.45,h,1,23
+BP-740-L,Swivel lead,1,2136x1099x281,0.0,hand,booster frame,2E,-11.45,h,1,25
+BP-740-R,Swivel lead,1,2136x1099x281,0.0,hand,booster frame,2E,-11.45,h,1,24
+BP-741,Magnet clip,8,30x30x26,0.008,pocket,booster frame,2E,-11.45,h,1,26
+BP-742,Lead plug,2,111x30x30,0.098,pocket,booster frame,2E,-11.45,h,1,27
+BP-743-L,Line ring,1,356x148x114,0.774,hand,booster frame,2E,-13.05,m,1,7
+BP-743-R,Line ring,1,356x148x114,0.774,hand,booster frame,2E,-13.05,m,1,6
+BP-744,Socket disc,2,98x98x51,0.377,pocket,booster frame,2E,-11.45,h,1,13
+BP-745,Dust plug,2,30x30x22,0.013,pocket,booster frame,2E,-11.45,h,1,28
+BP-746,Grip bar,2,187x14x14,0.248,hand,booster frame,2E,-11.45,h,1,21
+BP-747,Grip strip,2,184x184x6,0.025,pocket,booster frame,2E,-13.05,m,1,4
+CH-101,Side beam,2,1500x340x100,319.989,crane,floor,beams,,crane,2,
+CH-102,Cross beam,2,1560x360x100,382.209,crane,floor,beams,,crane,2,
+CH-103,Key block,4,260x160x150,20.92,hand,chest frame,6W,-12.25,m,2,22
+CH-104,Keel,1,940x180x100,98.401,crane,floor,beams,,crane,1,
+CH-105,Flange floor,2,840x630x30,123.833,crane,floor,beams,,crane,2,
+CH-106,Front foot,2,1170x180x80,118.106,crane,floor,beams,,crane,2,
+CH-107,Rear foot,2,1160x560x80,204.785,crane,floor,beams,,crane,2,
+CH-108,Shear key,4,160x30x30,1.123,pocket,chest frame,6W,-10.65,h,1,5
+CH-110-L,Leg shoe,2,244x220x160,35.831,two-hand,chest frame,6W,-12.25,m,1,6
+CH-110-R,Leg shoe,2,244x220x160,35.831,two-hand,chest frame,6W,-12.25,m,1,5
+CH-111,Leg post,4,950x220x160,115.521,two-hand,chest frame,6E,-14.65,R,1,1
+CH-112,Leg wedge,4,185x35x20,0.867,pocket,chest frame,6W,-10.65,h,1,6
+CH-113-L,Leg head,2,260x250x220,48.688,two-hand,chest frame,6W,-14.65,k,1,4
+CH-113-R,Leg head,2,260x250x220,48.688,two-hand,chest frame,6W,-14.65,k,1,3
+CH-114,Rib tenon,4,330x100x80,19.375,hand,chest frame,6W,-12.25,m,1,7
+CH-115-L,Ledge bracket,2,220x100x60,9.78,hand,chest frame,6W,-10.65,h,1,8
+CH-115-R,Ledge bracket,2,220x100x60,9.78,hand,chest frame,6W,-10.65,h,1,7
+CH-116,Ledge rail,4,1490x120x100,27.893,two-hand,chest frame,6W,-17.05,f,1,4
+CH-117,T-nut,6,210x58x40,3.718,pocket,chest frame,6W,-10.65,h,1,9
+CH-118-L,Track arm,4,700x200x50,36.098,two-hand,chest frame,6W,-16.25,w,1,2
+CH-118-R,Track arm,4,700x200x50,36.098,two-hand,chest frame,6W,-16.25,w,1,1
+CH-119,Front spacer,2,160x150x90,16.352,hand,chest frame,6W,-12.25,m,1,8
+CH-120-L,Track beam,2,870x110x110,80.587,crane,floor,beams,,crane,2,
+CH-120-R,Track beam,2,870x110x110,80.587,crane,floor,beams,,crane,2,
+CH-121,Inner rail,2,1595x70x50,42.364,two-hand,chest frame,6W,-17.85,f,1,1
+CH-122,"Outer rail, rear",2,1335x70x50,35.551,two-hand,chest frame,6W,-17.85,f,1,2
+CH-123,"Outer rail, front",2,295x70x50,7.078,hand,chest frame,6W,-10.65,h,1,10
+CH-124,Wheel stop,2,130x50x10,0.5,pocket,chest frame,6W,-10.65,h,1,11
+CH-125-L,Plank bearer,1,1280x218x50,38.039,two-hand,chest frame,6W,-17.85,f,1,5
+CH-125-R,Plank bearer,1,1280x218x50,38.039,two-hand,chest frame,6W,-17.85,f,1,4
+CH-126,Gauge bar,2,1190x120x45,48.528,two-hand,chest frame,6W,-17.85,f,1,3
+CH-127,Front floor,1,1140x530x40,188.51,crane,floor,beams,,crane,1,
+CH-128,Step edge,1,1120x70x50,30.514,two-hand,chest frame,6W,-18.65,f,1,1
+CH-129,Floor plank,3,1120x427x20,72.913,two-hand,chest frame,6W,-18.65,f,1,2
+CH-130,Tie rod,2,1030x36x36,8.746,two-hand,chest frame,6W,-17.05,f,1,3
+CH-131,Spine block,4,390x280x240,186.315,crane,floor,beams,,crane,4,
+CH-132,Spine head,2,600x280x240,287.335,crane,floor,beams,,crane,2,
+CH-133-L,Rear floor,1,535x453x50,82.682,two-hand,chest frame,6W,-16.25,w,1,4
+CH-133-R,Rear floor,1,535x453x50,82.682,two-hand,chest frame,6W,-16.25,w,1,3
+CH-134,Rear plank,1,1440x540x20,121.203,crane,floor,beams,,crane,1,
+CH-135,Kerb half,2,1180x150x60,66.269,two-hand,chest frame,6W,-18.65,f,1,3
+CH-136,Rear strip,2,930x320x40,92.851,crane,floor,beams,,crane,2,
+CH-137,Front strip,2,920x580x40,98.218,crane,floor,beams,,crane,2,
+CH-138,Ledge tread,2,1490x260x20,60.279,two-hand,chest frame,6W,-17.05,f,1,5
+CH-139,Gap strip,4,780x28x12,0.314,pocket,chest frame,6W,-16.25,w,1,5
+CH-140,Cable ring,4,126x126x30,0.157,pocket,chest frame,6W,-12.25,m,1,9
+CH-151,Shoe,4,160x160x130,8.845,hand,chest frame,6W,-12.25,m,2,3
+CH-152,Cradle,2,1100x515x60,83.06,crane,floor,beams,,crane,2,
+CH-153,Bow,2,1100x500x60,69.93,two-hand,floor,C1,,by hand,2,
+CH-154,Tie rod,4,1600x24x24,6.038,two-hand,chest frame,6B,end wall,f,1,1
+CH-155,Long tube,4,940x40x40,5.631,hand,chest frame,6W,-20.25,f,1,5
+CH-156,Short tube,4,400x40x40,2.773,hand,chest frame,6W,-10.65,h,1,35
+CH-157,Ring side,2,843x231x88,55.249,two-hand,chest frame,6B,end wall,f,1,2
+CH-158,Ring end,2,843x182x80,43.718,two-hand,chest frame,6B,end wall,f,1,3
+CH-159,Boss,4,85x38x38,0.393,pocket,chest frame,6W,-10.65,h,1,36
+CH-160,Bumper,8,24x24x18,0.01,pocket,chest frame,6W,-10.65,h,1,37
+CH-161,Edge seal,4,454x64x9,0.027,pocket,chest frame,6W,-10.65,h,1,38
+CH-162,Rail chair,6,90x60x35,0.761,pocket,chest frame,6W,-10.65,h,1,39
+CH-163,Narrow rail,1,1650x72x43,20.425,two-hand,chest frame,6B,end wall,f,1,4
+CH-164,Wide rail,1,1650x92x43,28.147,two-hand,chest frame,6B,end wall,f,1,2
+CH-165,Narrow lip,2,1650x22x8,2.541,hand,chest frame,6B,end wall,f,1,5
+CH-166,Wide lip,2,1650x32x8,2.877,hand,chest frame,6B,end wall,f,1,3
+CH-167,Narrow strip,1,1650x46x6,3.807,hand,chest frame,6B,end wall,f,1,1
+CH-168,Wide strip,1,1650x66x6,7.339,hand,chest frame,6B,end wall,f,1,4
+CH-169,Strip stop,2,30x24x4,0.021,pocket,chest frame,6W,-10.65,h,1,40
+CH-170,Nose arm,4,406x110x54,9.596,hand,chest frame,6W,-12.25,m,1,17
+CH-171,Nose hub,1,375x375x125,30.069,hand,chest frame,6W,-15.45,v,1,9
+CH-172,Nose ring,1,209x203x15,0.544,pocket,chest frame,6W,-12.25,m,1,21
+CH-173,Cam sleeve,1,207x207x110,4.393,pocket,chest frame,6W,-12.25,m,1,19
+CH-174,Shutter,1,184x184x25,2.619,pocket,chest frame,6W,-12.25,m,1,20
+CH-175,Shutter spring,1,153x153x79,2.459,pocket,chest frame,6W,-12.25,m,1,18
+CH-176,Contact block,1,267x267x41,0.751,pocket,chest frame,6W,-15.45,v,1,8
+CH-177,Contact,4,70x18x18,0.07,pocket,chest frame,6W,-10.65,h,1,42
+CH-178,Contact spring,4,41x17x17,0.036,pocket,chest frame,6W,-10.65,h,1,41
+CH-179,Start switch,1,122x96x74,2.05,pocket,chest frame,6W,-10.65,h,1,44
+CH-180,Status lamp,1,122x96x74,2.073,pocket,chest frame,6W,-10.65,h,1,45
+CH-181,Contact bar,2,156x74x6,0.381,pocket,chest frame,6W,-10.65,h,1,43
+CH-182,Feed bar,2,203x22x6,0.235,pocket,chest frame,6W,-10.65,h,1,50
+CH-183,Junction box,1,470x285x82,0.0,hand,chest frame,6W,-13.05,m,1,22
+CH-184,Breaker,3,112x75x68,0.521,pocket,chest frame,6W,-10.65,h,1,51
+CH-185,Breaker rail,1,310x30x7,0.504,pocket,chest frame,6W,-10.65,h,1,48
+CH-186,Feed comb,1,260x41x33,0.716,pocket,chest frame,6W,-10.65,h,1,49
+CH-187,Return bar,1,342x193x6,0.682,pocket,chest frame,6W,-13.05,m,1,1
+CH-188,Box lid,1,370x225x4,2.47,hand,chest frame,6W,-13.05,m,1,2
+CH-189,Box post,1,136x24x24,0.426,pocket,chest frame,6W,-10.65,h,1,47
+CH-190,Waist cable length,2,886x481x315,0.851,hand,chest frame,6W,-13.05,m,1,4
+CH-191,Cockpit cable length,2,1730x1504x501,0.97,hand,chest frame,6W,-13.05,m,1,3
+CH-192,Backpack cable length,2,2107x1084x767,1.678,hand,chest frame,6W,-13.85,c,1,5
+CH-193,Shoulder cable length,2,3208x1294x1148,0.0,hand,chest frame,6W,-10.65,h,1,55
+CH-193-B,Branch half,4,84x80x26,0.989,pocket,chest frame,6W,-10.65,h,1,58
+CH-193-C,Toothed plate,4,60x30x5,0.075,pocket,chest frame,6W,-10.65,h,1,57
+CH-193-D,Branch knob,2,71x38x38,0.198,pocket,chest frame,6W,-10.65,h,1,59
+CH-193-E,End cap,2,28x28x20,0.011,pocket,chest frame,6W,-10.65,h,1,56
+CH-193-F,Front cable length,2,1722x928x208,0.633,hand,chest frame,6W,-13.05,m,1,5
+CH-194,Neck cable length,1,3536x1267x888,2.187,hand,chest frame,6W,-13.85,c,1,4
+CH-195,Magnet clip,24,43x33x28,0.143,pocket,chest frame,6W,-10.65,h,1,34
+CH-196,Cable comb,4,110x28x24,0.399,pocket,chest frame,6W,-11.45,h,1,5
+CH-197,Socket sleeve,2,314x138x138,8.596,hand,chest frame,6W,-13.05,m,1,23
+CH-198,Power socket,2,98x98x75,4.763,pocket,chest frame,6W,-11.45,h,1,6
+CH-198-A,Socket foot,2,148x87x62,0.601,pocket,chest frame,6W,-11.45,h,1,1
+CH-198-B,Round magnet,4,28x28x8,0.039,pocket,chest frame,6W,-10.65,h,1,60
+CH-198-C,Rubber foot,2,44x44x42,0.056,pocket,chest frame,6W,-11.45,h,1,2
+CH-198-D,Spring contact,2,147x31x23,0.441,pocket,chest frame,6W,-11.45,h,1,3
+CH-198-E,Front socket,2,180x63x63,1.363,pocket,chest frame,6W,-11.45,h,1,4
+CH-199,Earth strap,1,218x33x26,0.223,pocket,chest frame,6W,-10.65,h,1,46
+CH-199-A,Plug body,24,46x27x27,0.114,pocket,chest frame,6W,-10.65,h,1,54
+CH-199-B,Cable contact,24,38x21x21,0.084,pocket,chest frame,6W,-10.65,h,1,53
+CH-199-C,Plug collar,24,27x27x16,0.004,pocket,chest frame,6W,-10.65,h,1,52
+CH-201,Rib foot,4,781x246x220,237.913,two-hand,chest frame,6E,-13.05,L,1,1
+CH-202,Header half,2,1320x280x230,224.871,two-hand,chest frame,6E,-12.25,t,1,1
+CH-203,Lower rib channel,4,573x227x220,57.336,two-hand,chest frame,6E,-10.65,s,2,1
+CH-204-L,Rib knee,2,612x292x220,186.37,two-hand,chest frame,6E,-11.45,s,1,1
+CH-204-R,Rib knee,2,612x292x220,186.37,two-hand,chest frame,6E,-10.65,s,1,3
+CH-205-L,Rear rib fork,1,1020x260x220,172.061,crane,floor,beams,,crane,1,
+CH-205-R,Rear rib fork,1,1020x260x220,172.061,crane,floor,beams,,crane,1,
+CH-206-L,Front rib post,1,1020x260x220,188.565,two-hand,chest frame,6E,-14.65,R,1,3
+CH-206-R,Front rib post,1,1020x260x220,188.565,two-hand,chest frame,6E,-14.65,R,1,2
+CH-207-L,Rib head,1,210x210x170,55.661,hand,chest frame,6W,-12.25,m,1,12
+CH-207-R,Rib head,1,210x210x170,55.661,hand,chest frame,6W,-12.25,m,1,11
+CH-211,Spine foot,1,500x360x230,223.225,two-hand,chest frame,6W,-14.65,k,1,5
+CH-212,Column side,2,1230x280x120,111.121,two-hand,chest frame,6W,-17.05,f,2,1
+CH-213,Column rung,2,450x230x30,21.22,hand,chest frame,6W,-15.45,v,1,1
+CH-214,Column head,1,450x280x230,98.416,hand,chest frame,6W,-14.65,k,1,6
+CH-221,Beam channel,1,3060x440x410,615.112,crane,floor,beams,,crane,1,
+CH-222,Shoulder block,2,440x380x320,276.979,two-hand,chest frame,6W,-14.65,k,2,1
+CH-223,Beam web,4,380x380x30,23.191,hand,chest frame,6W,-15.45,v,1,2
+CH-224,Neck pad,1,900x280x80,150.708,two-hand,chest frame,6W,-18.65,f,1,4
+CH-225,Wedge,2,230x47x28,1.733,hand,chest frame,6W,-10.65,h,1,24
+CH-226-L,Rib cap,1,260x260x190,41.409,hand,chest frame,6W,-13.85,c,1,2
+CH-226-R,Rib cap,1,260x260x190,41.409,hand,chest frame,6W,-13.85,c,1,1
+CH-227,Beam back plate,2,1700x440x40,230.625,crane,floor,beams,,crane,2,
+CH-231,Rail channel,2,1950x295x240,272.668,crane,floor,beams,,crane,2,
+CH-232,Rail block,6,190x140x85,16.878,hand,chest frame,6W,-12.25,m,1,13
+CH-233,Rail cover,2,1950x240x25,88.991,two-hand,chest frame,6E,-14.65,R,1,4
+CH-234,Pad key,4,200x40x20,1.248,hand,chest frame,6W,-10.65,h,1,25
+CH-235,Lower pad,2,260x240x100,41.394,hand,chest frame,6W,-13.85,c,1,3
+CH-236,Upper pad,2,450x240x100,74.88,hand,chest frame,6W,-15.45,v,1,3
+CH-241-L,"Top band, left",1,1930x260x110,166.477,crane,floor,beams,,crane,1,
+CH-241-R,"Top band, right",1,1930x260x110,166.477,crane,floor,beams,,crane,1,
+CH-242,Top lug,4,270x180x80,30.078,hand,chest frame,6W,-12.25,m,2,1
+CH-243,Lifting bracket,4,600x180x140,77.016,two-hand,chest frame,6E,-11.45,s,1,2
+CH-244,Band floor,2,1512x210x25,61.831,two-hand,chest frame,6W,-18.65,f,1,5
+CH-251,Front rail half,2,1730x160x160,296.465,two-hand,chest frame,6E,-14.65,R,1,5
+CH-252-L,Rail riser,1,203x170x160,27.746,hand,chest frame,6W,-12.25,m,1,15
+CH-252-R,Rail riser,1,203x170x160,27.746,hand,chest frame,6W,-12.25,m,1,14
+CH-261,Lifting post,4,730x158x158,89.666,two-hand,chest frame,6E,-11.45,s,1,3
+CH-262,Slotted nut,4,55x48x29,0.259,pocket,chest frame,6W,-10.65,h,1,26
+CH-271,Rib cover,4,503x220x19,21.313,hand,chest frame,6W,-12.25,m,1,16
+CH-272,Column plate,2,1230x260x25,62.361,two-hand,chest frame,6W,-19.45,f,1,1
+CH-273,Header lid,2,1070x280x20,46.716,hand,chest frame,6W,-19.45,f,1,2
+CH-281,Lower tie bar,2,1270x120x70,75.897,hand,chest frame,6W,-19.45,f,1,3
+CH-282,Upper tie bar,2,1273x120x70,76.175,hand,chest frame,6W,-19.45,f,1,4
+CH-283,Turnbuckle,2,230x69x69,4.717,hand,chest frame,6W,-10.65,h,1,27
+CH-284,Left-hand lock nut,2,55x48x27,0.26,pocket,chest frame,6W,-10.65,h,1,28
+CH-301,Mount base,4,160x160x30,2.463,hand,chest frame,6W,-12.25,m,1,10
+CH-302,Rubber pad,12,79x79x9,0.041,pocket,chest frame,6W,-10.65,h,1,12
+CH-303,Dust skirt,4,84x84x28,0.024,pocket,chest frame,6W,-10.65,h,1,13
+CH-304,Latch body,4,146x124x52,5.794,hand,chest frame,6W,-10.65,h,2,1
+CH-305,Centre bolt,4,46x40x40,0.227,hand,chest frame,6W,-10.65,h,1,14
+CH-306,Click spring,4,7x6x6,0.001,pocket,chest frame,6W,-10.65,h,1,15
+CH-307,Click ball,4,7x7x7,0.001,pocket,chest frame,6W,-10.65,h,1,16
+CH-308,Cam slide,4,162x82x9,0.407,hand,chest frame,6W,-10.65,h,1,17
+CH-309,Jaw,8,30x26x11,0.059,pocket,chest frame,6W,-10.65,h,1,18
+CH-310,Flag sleeve,4,24x22x9,0.019,pocket,chest frame,6W,-10.65,h,1,19
+CH-311,Return spring,8,26x8x8,0.008,pocket,chest frame,6W,-10.65,h,1,20
+CH-312,End cap,4,116x30x10,0.246,pocket,chest frame,6W,-10.65,h,1,21
+CH-313,Pull ring,4,70x60x20,0.215,hand,chest frame,6W,-10.65,h,1,22
+CH-314,Guide cone,4,156x124x10,1.318,hand,chest frame,6W,-10.65,h,1,23
+CH-321,Clamp bar,4,395x120x52,11.055,two-hand,chest frame,6W,-13.05,m,1,6
+CH-322-A,Long hook rod,4,535x53x16,0.921,hand,chest frame,6W,-15.45,v,1,10
+CH-322-B,Short hook rod,4,343x58x16,0.608,hand,chest frame,6W,-11.45,h,1,7
+CH-323,Frame plate,2,1300x1200x10,17.78,two-hand,floor,C1,,by hand,2,
+CH-324-A,Long edge strip,4,464x100x25,1.464,hand,chest frame,6W,-10.65,h,2,3
+CH-324-B,Short edge strip,2,280x100x25,0.659,hand,chest frame,6W,-11.45,h,1,8
+CH-325,Window rim,4,209x209x38,0.572,hand,chest frame,6W,-13.05,m,1,7
+CH-326,Ring nut,4,203x203x8,0.097,hand,chest frame,6W,-13.05,m,1,8
+CH-327,Rib,2,243x45x35,1.029,hand,chest frame,6W,-11.45,h,1,9
+CH-328,Turn plate,2,52x26x5,0.042,pocket,chest frame,6W,-11.45,h,1,10
+CH-329,Strip peg,2,20x16x16,0.015,pocket,chest frame,6W,-11.45,h,1,11
+CH-330,Kerb strip,1,770x150x6,1.485,hand,chest frame,6W,-16.25,w,1,6
+CH-331,Sill bar,1,1320x100x8,8.167,two-hand,chest frame,6B,end wall,f,1,5
+CH-332,Sill peg,2,56x28x28,0.131,pocket,chest frame,6W,-11.45,h,1,12
+CH-333,Sill skin,1,1400x130x20,9.228,two-hand,chest frame,6B,end wall,f,1,2
+CH-334,Sill wedge,2,115x16x8,0.093,pocket,chest frame,6W,-11.45,h,1,13
+CH-335-L,Side skin,1,1326x686x20,44.305,two-hand,floor,C1,,by hand,1,
+CH-335-R,Side skin,1,1326x686x20,44.305,two-hand,floor,C1,,by hand,1,
+CH-336-A,Top rib,2,525x40x25,1.468,hand,chest frame,6W,-15.45,v,1,12
+CH-336-B,Hanger rib,2,585x40x25,1.69,hand,chest frame,6W,-16.25,w,1,8
+CH-336-C,Nose rib,2,625x40x25,1.806,hand,chest frame,6W,-16.25,w,1,10
+CH-336-D,Foot rib,2,292x40x25,0.736,hand,chest frame,6W,-11.45,h,1,15
+CH-337-A,Inner post,2,1050x36x10,1.014,hand,chest frame,6B,end wall,f,1,3
+CH-337-B,Outer post,2,1069x36x10,0.986,hand,chest frame,6B,end wall,f,1,4
+CH-338,Hanger,2,220x123x80,8.18,two-hand,chest frame,6W,-11.45,h,1,16
+CH-339,Foot block,2,191x50x28,0.566,hand,chest frame,6W,-11.45,h,1,17
+CH-340,Buffer stalk,2,82x28x28,0.109,pocket,chest frame,6W,-11.45,h,1,19
+CH-341,Buffer cap,2,36x36x30,0.024,pocket,chest frame,6W,-11.45,h,1,20
+CH-342,Hanger post,4,134x30x30,0.59,hand,chest frame,6W,-11.45,h,1,21
+CH-343,Cover plate,2,642x572x8,3.722,hand,chest frame,6E,-13.05,L,1,2
+CH-344,Cover hook,6,38x20x14,0.059,pocket,chest frame,6W,-11.45,h,1,23
+CH-345-L,Sill corner,1,351x290x20,3.319,hand,chest frame,6W,-15.45,v,1,15
+CH-345-R,Sill corner,1,351x290x20,3.319,hand,chest frame,6W,-15.45,v,1,14
+CH-346,Key guide,2,36x36x20,0.033,pocket,chest frame,6W,-11.45,h,1,24
+CH-347,Cover key,2,59x36x24,0.081,pocket,chest frame,6W,-11.45,h,1,26
+CH-348,Key spring,2,22x22x6,0.01,pocket,chest frame,6W,-11.45,h,1,25
+CH-349-A,Rubber strip,2,525x38x3,0.072,pocket,chest frame,6W,-15.45,v,1,11
+CH-349-B,Rubber strip,2,585x38x3,0.08,pocket,chest frame,6W,-16.25,w,1,7
+CH-349-C,Rubber strip,2,625x38x3,0.083,pocket,chest frame,6W,-16.25,w,1,9
+CH-349-D,Rubber strip,2,292x38x3,0.036,pocket,chest frame,6W,-11.45,h,1,14
+CH-349-E,Sill rubber,1,1300x90x2,0.276,hand,chest frame,6B,end wall,f,1,1
+CH-349-F,Corner rubber,2,338x278x2,0.172,pocket,chest frame,6W,-15.45,v,1,13
+CH-349-G,Post sleeve,4,23x23x14,0.003,pocket,chest frame,6W,-11.45,h,1,22
+CH-349-H,Foot pad,2,191x50x6,0.065,pocket,chest frame,6W,-11.45,h,1,18
+CH-351,Long web,2,1380x440x24,112.106,two-hand,chest frame,6W,-19.45,f,1,5
+CH-352,Cross web,2,880x440x24,69.553,two-hand,chest frame,6W,-20.25,f,1,1
+CH-353,Spoke carrier,1,476x436x40,42.196,two-hand,chest frame,6W,-15.45,v,1,4
+CH-354,Top plate,1,1380x910x25,219.781,two-hand,floor,C1,,by hand,1,
+CH-355,Flange,1,877x877x60,219.583,two-hand,floor,C1,,by hand,1,
+CH-356,Spoke,1,665x438x438,457.16,crane,floor,beams,,crane,1,
+CH-357,Spoke key,1,40x30x30,0.281,pocket,chest frame,6W,-10.65,h,1,29
+CH-358,Ring nut,1,388x388x35,15.037,hand,chest frame,6W,-15.45,v,1,5
+CH-361,Foot,1,960x300x40,83.59,two-hand,chest frame,6W,-20.25,f,1,2
+CH-362,Cross key,1,960x40x40,11.939,hand,chest frame,6W,-20.25,f,1,3
+CH-363,Bottom plate,1,1105x910x25,170.791,two-hand,floor,C1,,by hand,1,
+CH-364,Front plate,1,910x490x25,86.599,two-hand,floor,C1,,by hand,1,
+CH-365,Rear plate,1,910x440x25,62.155,two-hand,chest frame,6W,-20.25,f,1,4
+CH-366,Cable tray,1,390x100x21,2.107,hand,chest frame,6W,-10.65,h,1,30
+CH-367-L,Side plate,1,1430x680x25,146.675,two-hand,floor,C1,,by hand,1,
+CH-367-R,Side plate,1,1430x680x25,146.675,two-hand,floor,C1,,by hand,1,
+CH-371,Underside cover,1,399x399x34,23.8,hand,chest frame,6W,-15.45,v,1,6
+CH-372,Bore bush,1,122x122x25,0.157,pocket,chest frame,6W,-10.65,h,1,31
+CH-373,Window cover,1,360x320x10,9.415,hand,chest frame,6W,-15.45,v,1,7
+CH-374,Earth strap,1,70x55x40,0.163,pocket,chest frame,6W,-10.65,h,1,32
+CH-375,Front key,1,160x80x60,5.833,hand,chest frame,6W,-10.65,h,1,33
+CH-401,Drive housing,2,250x228x34,5.528,two-hand,cockpit,4W,-11.45,w,1,1
+CH-402,Bearing 20×42,8,42x42x12,0.104,pocket,cockpit,4W,-8.25,h,1,3
+CH-403,Axle spacer,2,27x27x3,0.007,pocket,cockpit,4W,-8.25,h,1,4
+CH-404,Shaft bearing 12×24,8,24x24x6,0.016,pocket,cockpit,4W,-8.25,h,1,5
+CH-405,Shaft spacer,4,18x18x18,0.022,pocket,cockpit,4W,-8.25,h,1,6
+CH-406,Axle seal,2,42x42x4,0.004,pocket,cockpit,4W,-8.25,h,1,7
+CH-407,Big gear,2,132x132x16,1.362,hand,cockpit,4E,-17.05,r,1,1
+CH-408,Layshaft with pinion,2,64x33x33,0.128,hand,cockpit,4W,-8.25,h,1,8
+CH-409,Motor pinion shaft,2,98x33x33,0.138,hand,cockpit,4W,-8.25,h,1,9
+CH-410,Tooth ring,2,136x136x14,0.904,hand,cockpit,4E,-17.05,r,1,2
+CH-411,Drive wheel,2,144x144x70,2.96,hand,cockpit,4W,-13.05,f,1,1
+CH-412,Plain wheel,2,143x143x42,3.132,hand,cockpit,4E,-17.05,r,1,3
+CH-413,Tyre,4,179x179x32,0.354,hand,cockpit,4W,-10.65,m,1,1
+CH-414,Axle key,2,22x7x6,0.007,pocket,cockpit,4W,-8.25,h,1,10
+CH-415,Axle,2,102x32x32,0.242,hand,cockpit,4W,-8.25,h,1,11
+CH-416,Tab washer,2,26x26x2,0.007,pocket,cockpit,4W,-8.25,h,1,12
+CH-417,Axle nut,2,26x26x10,0.033,pocket,cockpit,4W,-8.25,h,1,13
+CH-418,Motor bracket,2,250x132x84,2.807,hand,cockpit,4W,-10.65,m,1,2
+CH-419,Coupling half,4,32x32x17,0.031,pocket,cockpit,4W,-8.25,h,1,14
+CH-420,Rubber star,2,31x27x6,0.005,pocket,cockpit,4W,-8.25,h,1,15
+CH-421,Motor,2,121x87x70,2.663,hand,cockpit,4W,-8.25,h,1,16
+CH-422,Brake disc,2,49x49x6,0.022,pocket,cockpit,4W,-8.25,h,1,17
+CH-423,Brake plate,2,68x68x6,0.17,pocket,cockpit,4W,-8.25,h,1,18
+CH-424,Brake spring,6,23x9x9,0.012,pocket,cockpit,4W,-8.25,h,1,19
+CH-425,Brake magnet,2,69x69x34,0.988,pocket,cockpit,4W,-8.25,h,1,20
+CH-426,Brake release ring,2,72x28x9,0.051,pocket,cockpit,4W,-8.25,h,1,21
+CH-427,Drive cover,2,228x90x15,0.784,hand,cockpit,4W,-8.25,h,1,22
+CH-428,Gear hood,2,154x153x13,0.226,pocket,cockpit,4W,-13.05,f,1,2
+CH-431,Wheel spacer,2,31x31x10,0.022,pocket,cockpit,4W,-8.25,h,1,23
+CH-432,Wheel bearing 25×47,4,46x46x12,0.116,pocket,cockpit,4W,-8.25,h,1,24
+CH-433,Felt ring,2,46x46x4,0.001,pocket,cockpit,4W,-8.25,h,1,25
+CH-434,Stub axle,2,108x34x34,0.357,hand,cockpit,4W,-8.25,h,1,26
+CH-435,Wheel bracket,2,184x160x61,7.74,hand,cockpit,4W,-10.65,m,1,3
+CH-436,Wheel cap,2,46x46x5,0.067,pocket,cockpit,4W,-8.25,h,1,27
+CH-451,Ear,2,1200x220x100,23.224,two-hand,cockpit,4W,-13.05,f,1,3
+CH-452,Mushroom stud,4,72x30x30,0.167,pocket,cockpit,4W,-8.25,h,1,28
+CH-453,Rear beam,1,650x300x108,22.508,two-hand,cockpit,4W,-11.45,w,1,2
+CH-454,Front beam,1,1000x200x108,28.684,two-hand,cockpit,4W,-13.05,f,1,4
+CH-455,Rear corner,2,415x300x108,9.046,two-hand,cockpit,4W,-11.45,w,1,3
+CH-456,Front corner,2,240x200x108,10.385,two-hand,cockpit,4W,-10.65,m,1,4
+CH-457,Side rail,2,1146x108x100,12.723,two-hand,cockpit,4W,-13.05,f,1,5
+CH-458,Cross beam,2,1330x124x108,17.47,two-hand,cockpit,4W,-13.85,f,1,1
+CH-461,Battery tray,1,606x232x101,0.0,hand,cockpit,4W,-11.45,w,1,4
+CH-462,Battery block,4,120x79x62,4.239,hand,cockpit,4W,-8.25,h,1,29
+CH-463,Copper link,2,64x12x3,0.021,pocket,cockpit,4W,-8.25,h,1,30
+CH-464,Battery strap,1,290x86x9,0.142,pocket,cockpit,4W,-8.25,h,1,31
+CH-465,Drive box,2,105x68x62,1.112,pocket,cockpit,4W,-8.25,h,1,32
+CH-466,Drive cable,2,670x274x28,0.109,pocket,cockpit,4W,-8.25,h,1,33
+CH-467,Side lead,2,507x71x34,0.152,pocket,cockpit,4W,-8.25,h,1,34
+CH-468,Release handle,1,112x50x14,0.245,pocket,cockpit,4W,-8.25,h,1,35
+CH-469,Release wire,2,729x338x10,0.1,pocket,cockpit,4W,-8.25,h,1,36
+CH-471,Rear floor plate,1,1160x655x12,24.587,two-hand,cockpit,4E,-9.05,L,1,1
+CH-472,Middle floor plate,1,1160x375x12,11.265,two-hand,cockpit,4W,-13.85,f,1,2
+CH-473,Front floor plate,1,1160x320x12,11.999,two-hand,cockpit,4W,-13.85,f,1,3
+CH-474,Quarter-turn stud,12,43x23x23,0.04,pocket,cockpit,4W,-8.25,h,1,37
+CH-475,Hatch seal,1,398x208x6,0.105,pocket,cockpit,4W,-10.65,m,1,5
+CH-476,Hatch lid,1,396x206x12,2.514,hand,cockpit,4W,-10.65,m,1,6
+CH-477,Hatch latch,2,45x22x19,0.063,pocket,cockpit,4W,-8.25,h,1,39
+CH-478,Pedal socket,1,75x36x14,0.242,pocket,cockpit,4W,-8.25,h,1,38
+CH-501,Corner foot,4,300x120x120,3.378,hand,cockpit,4W,-10.65,m,1,22
+CH-502-L,Corner post,2,1872x110x80,25.609,two-hand,cockpit,4E,-17.05,r,1,5
+CH-502-R,Corner post,2,1872x110x80,25.609,two-hand,cockpit,4E,-17.05,r,1,4
+CH-503,Wall strut,4,610x95x56,2.323,hand,cockpit,4W,-11.45,w,1,5
+CH-504,Window sill,2,1340x100x80,21.984,two-hand,cockpit,4W,-13.85,f,1,4
+CH-505,Rear rail,2,1270x94x80,20.524,two-hand,cockpit,4W,-13.85,f,1,5
+CH-506,Door sill,1,1270x320x94,39.793,two-hand,cockpit,4W,-14.65,f,1,1
+CH-507,Door jamb,2,1490x120x45,20.52,two-hand,cockpit,4W,-14.65,f,1,2
+CH-508,Top rail,2,1510x185x80,56.788,two-hand,cockpit,4W,-14.65,f,1,3
+CH-509,Door lintel,1,1196x250x45,35.805,two-hand,cockpit,4W,-14.65,f,1,4
+CH-510,Roof bow,4,1360x80x60,15.699,two-hand,cockpit,4W,-14.65,f,1,5
+CH-511,Hinge seat,2,160x80x20,1.943,pocket,cockpit,4W,-8.25,h,1,40
+CH-512,Door striker,2,56x50x50,0.281,pocket,cockpit,4W,-8.25,h,1,41
+CH-513,Window striker,4,90x47x30,0.405,pocket,cockpit,4W,-8.25,h,1,42
+CH-521,Connector bracket,2,930x120x6,4.657,hand,cockpit,4W,-15.45,f,1,1
+CH-522,Side connector,2,88x79x79,2.08,pocket,cockpit,4W,-8.25,h,1,43
+CH-523,Ring nut,2,70x70x8,0.105,pocket,cockpit,4W,-8.25,h,1,44
+CH-524,Wall lead,2,455x220x56,0.076,pocket,cockpit,4W,-8.25,h,1,47
+CH-531,Fan ring,1,422x144x76,1.68,hand,cockpit,4W,-10.65,m,1,7
+CH-532,Fan motor,1,51x44x44,0.429,pocket,cockpit,4W,-8.25,h,1,48
+CH-533,Fan rotor,1,124x118x16,0.295,pocket,cockpit,4W,-8.25,h,1,49
+CH-534,Air filter,1,127x127x12,0.047,pocket,cockpit,4E,-17.05,r,1,6
+CH-535,Air grille,1,146x146x18,0.419,pocket,cockpit,4W,-16.25,f,1,2
+CH-541,Lamp body,1,89x89x18,0.216,pocket,cockpit,4W,-8.25,h,1,51
+CH-542,Light,1,44x44x10,0.039,pocket,cockpit,4W,-8.25,h,1,52
+CH-543,Lens,1,93x93x28,0.063,pocket,cockpit,4W,-8.25,h,1,53
+CH-544,Roof lead,1,1887x1453x480,0.0,pocket,cockpit,4W,-8.25,h,1,54
+CH-551,Low side panel,2,1550x619x29,0.976,two-hand,cockpit,4E,-9.05,L,1,2
+CH-552,Low rear panel,1,1360x930x30,1.355,two-hand,floor,C1,,by hand,1,
+CH-553,Low front panel,1,1360x309x30,0.443,two-hand,cockpit,4W,-15.45,f,1,2
+CH-554,Corner strip,4,1163x150x20,0.207,hand,cockpit,4W,-15.45,f,1,3
+CH-555,Front strip,2,1413x200x20,0.336,hand,cockpit,4W,-15.45,f,1,4
+CH-556,Top side panel,2,1550x300x20,0.558,two-hand,cockpit,4W,-15.45,f,1,5
+CH-557,Top rear panel,1,1360x1123x20,1.783,two-hand,floor,C1,,by hand,1,
+CH-558,Top front panel,1,1360x330x20,0.508,two-hand,cockpit,4W,-16.25,f,1,1
+CH-559,Roof panel,2,1360x775x20,1.264,two-hand,floor,C1,,by hand,2,
+CH-561,Panel stud,20,45x21x21,0.034,pocket,cockpit,4W,-8.25,h,1,55
+CH-571,Low side pad,2,1310x608x19,13.548,hand,cockpit,4E,-12.25,L,1,1
+CH-572,Corner pad,4,1146x98x27,1.89,hand,cockpit,4W,-16.25,f,1,3
+CH-573,Low rear pad,1,1160x927x18,17.904,two-hand,floor,C1,,by hand,1,
+CH-574,Top rear pad,1,1160x1027x18,19.613,two-hand,floor,C1,,by hand,1,
+CH-575,Front roof pad,1,1198x694x18,12.969,two-hand,cockpit,4E,-10.65,L,1,1
+CH-576,Rear roof pad,1,1198x674x18,12.708,two-hand,cockpit,4E,-10.65,L,1,2
+CH-577,Window top pad,2,1310x178x19,3.987,hand,cockpit,4W,-16.25,f,1,4
+CH-578,Door side pad,2,1400x98x14,1.727,hand,cockpit,4W,-16.25,f,1,5
+CH-579,Door step pad,1,1158x326x14,6.342,hand,cockpit,4W,-17.05,f,1,1
+CH-581,Stick rail,2,950x100x40,17.313,hand,cockpit,4W,-17.05,f,1,2
+CH-582,Stick socket,2,40x34x18,0.227,pocket,cockpit,4W,-8.25,h,1,56
+CH-583,Grab handle,2,370x42x36,0.997,hand,cockpit,4W,-8.25,h,1,57
+CH-584,Window socket,2,89x89x30,0.537,pocket,cockpit,4W,-8.25,h,1,46
+CH-585,Door socket,1,50x40x40,0.29,pocket,cockpit,4W,-8.25,h,1,50
+CH-586,Suit socket,1,59x59x30,0.313,pocket,cockpit,4W,-8.25,h,1,45
+CH-601-L,Left side post,1,1437x40x40,3.634,two-hand,cockpit,4W,-17.05,f,1,4
+CH-601-R,Right side post,1,1437x40x40,3.634,two-hand,cockpit,4W,-17.85,f,1,2
+CH-602,End rail,2,920x40x40,2.365,two-hand,cockpit,4W,-17.05,f,1,5
+CH-603,Cross rail,2,920x40x40,2.535,two-hand,cockpit,4W,-17.85,f,1,1
+CH-604,Rail key,8,52x32x26,0.113,hand,cockpit,4W,-9.85,h,1,14
+CH-605,Inner sheet,1,1385x952x14,28.716,two-hand,floor,C1,,by hand,1,
+CH-606,Door seal,1,1428x989x14,0.0,hand,floor,C1,,by hand,1,
+CH-607,Shaft bush,1,40x40x38,0.11,hand,cockpit,4W,-9.85,h,1,15
+CH-608,Bolt guide,4,59x46x30,0.457,hand,cockpit,4W,-9.85,h,1,17
+CH-609,Door bolt,2,225x16x16,0.431,hand,cockpit,4W,-9.85,h,1,20
+CH-610,Bolt spring,2,105x27x27,0.177,pocket,cockpit,4W,-9.85,h,1,18
+CH-611,Push block,2,58x28x27,0.155,hand,cockpit,4W,-9.85,h,1,19
+CH-612,Gear case,1,237x110x16,0.336,hand,cockpit,4W,-9.85,h,1,21
+CH-613,Latch shaft,1,118x24x24,0.179,hand,cockpit,4W,-9.85,h,1,22
+CH-614,Drive key,1,8x5x4,0.002,pocket,cockpit,4W,-19.45,t,1,1
+CH-615,"Gear, 16 teeth",1,56x56x8,0.104,hand,cockpit,4W,-9.85,h,1,23
+CH-616,Rack,2,133x48x10,0.166,hand,cockpit,4W,-9.85,h,1,24
+CH-617,Case lid,1,113x110x3,0.283,hand,cockpit,4W,-9.85,h,1,25
+CH-618,Fork end,4,41x16x14,0.047,pocket,cockpit,4W,-9.85,h,1,27
+CH-619,Latch rod,2,196x8x8,0.079,hand,cockpit,4W,-9.85,h,1,26
+CH-620,Handle,2,171x48x20,0.83,hand,cockpit,4W,-9.85,h,1,29
+CH-621,Latch cover,1,994x321x29,5.052,two-hand,cockpit,4W,-17.85,f,1,3
+CH-622,Outer skin,1,1146x994x4,32.958,two-hand,floor,C1,,by hand,1,
+CH-623,Pad,4,270x250x39,0.157,hand,cockpit,4W,-12.25,w,1,7
+CH-624,Pad clip,8,24x18x18,0.017,pocket,cockpit,4W,-9.85,h,1,34
+CH-625,Screen stud,3,28x20x20,0.029,pocket,cockpit,4W,-9.85,h,1,33
+CH-626,Hinge arm,4,85x43x31,0.352,hand,cockpit,4W,-9.85,h,1,30
+CH-627,Hinge bush,4,31x20x20,0.027,pocket,cockpit,4W,-9.85,h,1,31
+CH-628,Hinge plate,2,160x90x68,1.299,hand,cockpit,4W,-9.85,h,1,42
+CH-629,Hinge pin,2,172x22x22,0.286,hand,cockpit,4W,-9.85,h,1,44
+CH-630,Thrust washer,4,32x32x2,0.013,pocket,cockpit,4W,-9.85,h,1,43
+CH-631,Spring foot,2,76x36x31,0.141,hand,cockpit,4W,-9.85,h,1,32
+CH-632,Spring tube,2,330x36x36,0.725,hand,cockpit,4W,-9.85,h,1,37
+CH-633,Tube cap,2,54x36x36,0.224,hand,cockpit,4W,-9.85,h,1,38
+CH-634,Piston,2,30x30x20,0.118,hand,cockpit,4W,-9.85,h,1,36
+CH-635,Spring rod,2,379x16x16,0.579,hand,cockpit,4W,-9.85,h,1,35
+CH-636,Rod nut,2,36x35x31,0.184,hand,cockpit,4W,-9.85,h,1,39
+CH-637,Rod eye,2,62x24x22,0.156,hand,cockpit,4W,-9.85,h,1,41
+CH-638,Gas valve,2,20x10x10,0.013,pocket,cockpit,4W,-9.85,h,1,40
+CH-639,Ring nut,1,36x31x12,0.048,pocket,cockpit,4W,-9.85,h,1,16
+CH-640,Fork pin,4,20x10x10,0.005,pocket,cockpit,4W,-9.85,h,1,28
+CH-641,Spring pin,4,47x16x16,0.033,pocket,cockpit,4W,-9.85,h,1,45
+CH-651,Panel long rail,8,1220x76x55,11.441,hand,cockpit,4W,-17.85,f,1,4
+CH-652,Panel short rail,8,455x76x55,4.677,hand,cockpit,4W,-10.65,m,1,21
+CH-653,Corner key,20,120x100x6,0.219,pocket,cockpit,4W,-9.85,h,1,46
+CH-654,Tongue,4,1170x41x20,7.222,hand,cockpit,4W,-18.65,f,1,4
+CH-655,Latch knob,9,76x28x28,0.091,pocket,cockpit,4W,-9.85,h,1,47
+CH-656,Latch arm,9,44x16x14,0.068,pocket,cockpit,4W,-9.85,h,1,48
+CH-658,Panel back plate,4,1214x559x4,7.181,hand,cockpit,4E,-13.85,L,1,1
+CH-659,Fan,5,80x80x26,0.833,hand,cockpit,4W,-9.85,h,1,52
+CH-660,Rubber button,20,42x12x12,0.003,pocket,cockpit,4W,-9.85,h,1,53
+CH-661,Driver board,5,120x90x9,0.758,hand,cockpit,4W,-9.85,h,1,51
+CH-662,Board post,20,16x10x10,0.008,pocket,cockpit,4W,-9.85,h,1,50
+CH-663,Tile rail,23,447x40x12,0.458,hand,cockpit,4W,-8.25,h,2,1
+CH-664,Contact strip,23,419x23x4,0.052,pocket,cockpit,4W,-9.85,h,1,55
+CH-665,Display tile,46,116x116x18,1.889,pocket,cockpit,4E,-17.05,r,1,9
+CH-666,Panel feed bar,4,1140x24x24,0.756,hand,cockpit,4W,-17.85,f,1,5
+CH-667,Panel spreader sheet,4,1106x451x1,0.838,hand,cockpit,4W,-18.65,f,1,1
+CH-669,Panel glass,4,1128x473x6,8.003,two-hand,cockpit,4W,-18.65,f,1,3
+CH-670,Panel glass seal,4,1128x473x4,0.119,hand,cockpit,4W,-18.65,f,1,2
+CH-671,Glass clip,36,24x21x16,0.02,pocket,cockpit,4W,-9.85,h,1,56
+CH-673,Screen socket,9,45x18x18,0.091,pocket,cockpit,4W,-9.85,h,1,54
+CH-674,Inner lead,9,214x18x6,0.045,pocket,cockpit,4W,-9.85,h,1,49
+CH-675,Screen cable,2,292x44x24,0.445,hand,cockpit,4W,-9.85,h,1,58
+CH-676,Link plug,2,82x40x10,0.256,pocket,cockpit,4W,-9.85,h,1,59
+CH-677,Rubber foot,8,24x12x12,0.003,pocket,cockpit,4W,-9.85,h,1,57
+CH-681,Main long rail,2,840x76x55,8.668,hand,cockpit,4W,-18.65,f,1,5
+CH-682,Main short rail,2,540x76x55,5.546,hand,cockpit,4W,-12.25,w,1,8
+CH-683,Main back plate,1,834x644x4,5.676,hand,cockpit,4E,-13.85,L,1,2
+CH-684,Main feed bar,2,760x24x24,0.503,hand,cockpit,4W,-12.25,w,1,9
+CH-685,Main spreader sheet,1,726x536x1,0.654,hand,cockpit,4W,-12.25,w,1,10
+CH-686,Main glass,1,748x558x6,6.261,hand,cockpit,4E,-15.45,L,1,2
+CH-687,Main glass seal,1,748x558x4,0.089,hand,cockpit,4E,-15.45,L,1,1
+CH-688,Main cable,1,356x144x35,0.709,hand,cockpit,4W,-9.85,h,1,60
+CH-700-L,Eared block,1,92x75x40,0.387,hand,cockpit,4W,-8.25,h,1,59
+CH-700-R,Eared block,1,92x75x40,0.387,hand,cockpit,4W,-8.25,h,1,58
+CH-701,Floor rail,2,588x76x32,2.293,two-hand,cockpit,4W,-11.45,w,1,8
+CH-702-L,Slide beam,1,400x96x91,8.095,two-hand,cockpit,4W,-10.65,m,1,10
+CH-702-R,Slide beam,1,400x96x91,8.095,two-hand,cockpit,4W,-10.65,m,1,9
+CH-703,Tie bar,4,476x32x12,0.489,hand,cockpit,4W,-9.05,h,1,17
+CH-704,Lock pin,2,102x15x15,0.049,pocket,cockpit,4W,-9.05,h,1,18
+CH-705,Click spring,4,29x14x14,0.021,pocket,cockpit,4W,-9.05,h,1,19
+CH-706,Spring cap,4,21x21x12,0.017,pocket,cockpit,4W,-9.05,h,1,20
+CH-707,Pull bar,1,367x333x24,1.087,hand,cockpit,4W,-10.65,m,1,23
+CH-708,Guide tube,2,620x30x30,1.898,hand,cockpit,4W,-11.45,w,1,9
+CH-709,Guide head,1,436x37x36,0.491,hand,cockpit,4W,-9.05,h,1,21
+CH-710,Strut tube,2,197x27x27,0.382,hand,cockpit,4W,-9.05,h,1,16
+CH-711,Crush ring,8,30x21x21,0.01,pocket,cockpit,4W,-9.05,h,1,15
+CH-712,Piston,2,21x21x15,0.03,pocket,cockpit,4W,-9.05,h,1,14
+CH-713,Strut rod,2,387x27x24,0.402,hand,cockpit,4W,-9.05,h,1,12
+CH-714,Strut cap,2,31x27x27,0.081,pocket,cockpit,4W,-9.05,h,1,13
+CH-715,Back hoop,1,782x475x25,0.998,two-hand,cockpit,4W,-11.45,w,1,6
+CH-716,Pan hoop,1,475x435x25,2.446,two-hand,cockpit,4W,-11.45,w,1,7
+CH-717,Corner lug,2,104x89x33,0.517,hand,cockpit,4W,-9.05,h,1,3
+CH-718-A,Guide block,2,75x63x40,0.342,hand,cockpit,4W,-8.25,h,1,60
+CH-719,Guide bush,4,40x37x37,0.127,pocket,cockpit,4W,-9.05,h,1,1
+CH-720,Cross bar,2,486x30x8,0.976,hand,cockpit,4W,-9.05,h,1,2
+CH-721,Web strap,8,480x36x16,0.475,pocket,cockpit,4W,-9.05,h,1,4
+CH-722,Reel frame,1,102x80x62,0.698,hand,cockpit,4W,-9.05,h,1,5
+CH-723,Spool,1,58x55x55,0.281,hand,cockpit,4W,-9.05,h,1,6
+CH-724,Reel shaft,1,94x10x10,0.055,pocket,cockpit,4W,-9.05,h,1,7
+CH-725,Ratchet wheel,1,40x40x5,0.034,pocket,cockpit,4W,-9.05,h,1,8
+CH-726,Weighted pawl,1,46x12x5,0.014,pocket,cockpit,4W,-9.05,h,1,9
+CH-727,Clock spring,1,38x38x8,0.068,pocket,cockpit,4W,-9.05,h,1,10
+CH-728,Spring cover,1,44x44x13,0.051,pocket,cockpit,4W,-9.05,h,1,11
+CH-729,Reel belt,1,322x156x52,0.864,hand,cockpit,4W,-10.65,m,1,8
+CH-730,Headrest block,2,72x68x62,0.332,hand,cockpit,4W,-9.05,h,1,31
+CH-731,Headrest post,2,600x16x16,0.924,hand,cockpit,4W,-12.25,w,1,3
+CH-732,Headrest plate,1,270x170x24,2.923,hand,cockpit,4W,-10.65,m,1,13
+CH-733,Click plunger,2,15x15x12,0.007,pocket,cockpit,4W,-9.05,h,1,32
+CH-734,Seat pad,1,390x386x64,0.353,hand,cockpit,4W,-11.45,w,1,10
+CH-735,Back pad,1,727x390x78,0.674,hand,cockpit,4W,-12.25,w,1,1
+CH-736,Headrest pad,1,240x179x64,0.087,hand,cockpit,4W,-10.65,m,1,14
+CH-737,Bolster,4,300x108x63,0.059,hand,cockpit,4W,-10.65,m,1,11
+CH-738,Lap strap,2,334x126x73,0.084,hand,cockpit,4W,-10.65,m,1,12
+CH-739,Shoulder strap,2,718x302x66,0.544,hand,cockpit,4W,-12.25,w,1,2
+CH-740,Leg strap,1,146x46x40,0.208,hand,cockpit,4W,-9.05,h,1,22
+CH-741,Strap guide,1,176x29x24,0.493,hand,cockpit,4W,-9.05,h,1,24
+CH-742,Tongue,4,50x34x3,0.027,pocket,cockpit,4W,-9.05,h,1,25
+CH-743,Strap lock,6,30x16x11,0.017,pocket,cockpit,4W,-9.05,h,1,23
+CH-744,Buckle box,1,88x88x21,0.404,hand,cockpit,4W,-9.05,h,1,26
+CH-745,Latch plate,1,76x67x9,0.159,pocket,cockpit,4W,-9.05,h,1,28
+CH-746,Buckle spring,1,24x24x8,0.013,pocket,cockpit,4W,-9.05,h,1,27
+CH-747,Release button,1,30x30x17,0.019,pocket,cockpit,4W,-9.05,h,1,29
+CH-748,Buckle cover,1,88x88x3,0.167,pocket,cockpit,4W,-9.05,h,1,30
+CH-749-A,Suit socket,1,50x40x28,0.312,pocket,cockpit,4W,-9.05,h,1,33
+CH-749-B,Suit lead,1,235x98x31,0.237,hand,cockpit,4W,-9.05,h,1,34
+CH-751,Wall-side cheek,2,171x168x14,0.827,hand,cockpit,4W,-12.25,w,1,4
+CH-752,Cockpit-side cheek,2,171x168x22,0.985,hand,cockpit,4W,-17.05,f,1,3
+CH-753,Ball bearing,4,36x36x9,0.054,pocket,cockpit,4W,-9.05,h,1,35
+CH-754,Pivot shaft,2,219x32x32,0.468,hand,cockpit,4W,-9.05,h,1,36
+CH-755,Thrust washer,6,38x38x1,0.008,pocket,cockpit,4W,-9.05,h,1,39
+CH-756,Centring arm,4,118x42x21,0.187,hand,cockpit,4W,-9.05,h,1,40
+CH-757,Centring spring,4,70x8x8,0.01,pocket,cockpit,4W,-9.05,h,1,41
+CH-758,Yoke,2,152x107x44,1.546,hand,cockpit,4W,-9.05,h,1,42
+CH-759,Shaft key,6,30x6x6,0.008,pocket,chest armour,6E,-17.05,m,1,16
+CH-760,Pillar,8,156x14x14,0.189,pocket,cockpit,4W,-9.05,h,1,37
+CH-761,Foot,8,30x14x14,0.028,pocket,cockpit,4W,-9.05,h,1,38
+CH-762,Stop sleeve,4,36x24x24,0.014,pocket,cockpit,4W,-9.05,h,1,43
+CH-763,Click ball,2,8x8x8,0.002,pocket,cockpit,4E,-12.25,L,1,2
+CH-764,Click spring,2,8x7x7,0.002,pocket,cockpit,4E,-17.05,r,1,7
+CH-765,Click plug,2,12x12x10,0.009,pocket,cockpit,4W,-9.05,h,1,44
+CH-766,Friction ring,2,67x67x5,0.016,pocket,cockpit,4W,-9.05,h,1,45
+CH-767,Drag disc,2,71x71x5,0.151,pocket,cockpit,4W,-9.05,h,1,46
+CH-768,Disc spring,2,40x40x4,0.02,pocket,cockpit,4W,-9.05,h,1,47
+CH-769,Drag nut,2,40x40x25,0.054,pocket,cockpit,4W,-9.05,h,1,48
+CH-770,Gear sector,2,62x50x10,0.173,pocket,cockpit,4W,-9.05,h,1,50
+CH-771,Angle sensor,4,62x38x24,0.142,pocket,cockpit,4W,-9.05,h,1,49
+CH-772,Wall plate,2,470x171x44,1.709,hand,cockpit,4W,-10.65,m,1,15
+CH-773,Stick tube,2,355x83x28,0.868,hand,cockpit,4W,-9.05,h,1,51
+CH-774-A,Right grip half,2,103x40x22,0.074,hand,cockpit,4W,-9.05,h,1,55
+CH-774-B,Left grip half,2,103x40x22,0.073,hand,cockpit,4W,-9.05,h,1,59
+CH-775,Trigger,2,34x26x10,0.019,pocket,cockpit,4W,-9.05,h,1,58
+CH-776,Button switch,4,16x16x14,0.025,pocket,cockpit,4W,-9.05,h,1,56
+CH-777,Thumb button,2,16x16x12,0.015,pocket,cockpit,4W,-9.05,h,1,57
+CH-778-A,Grip wire,2,364x59x40,0.018,pocket,cockpit,4W,-9.05,h,1,52
+CH-778-B,Unit lead,2,196x96x91,0.044,pocket,cockpit,4W,-10.65,m,1,16
+CH-778-C,Wall lead,2,234x82x34,0.062,pocket,cockpit,4W,-9.05,h,1,60
+CH-779-A,Rubber boot,2,95x95x34,0.031,pocket,cockpit,4W,-9.05,h,1,53
+CH-779-B,Boot ring,2,101x101x4,0.036,pocket,cockpit,4W,-9.05,h,1,54
+CH-779-C,Top cover,2,192x176x11,0.192,hand,cockpit,4W,-10.65,m,1,18
+CH-779-D,End cover,4,175x156x57,0.0,hand,cockpit,4W,-10.65,m,1,17
+CH-781,Floor plate,1,570x345x41,4.289,hand,cockpit,4W,-12.25,w,1,5
+CH-782,Buffer,4,62x18x18,0.011,pocket,cockpit,4W,-9.85,h,1,8
+CH-783,Centre bracket,1,140x125x95,0.888,hand,cockpit,4E,-17.05,r,1,8
+CH-784,Side bracket,2,95x56x37,0.147,hand,cockpit,4W,-9.85,h,1,9
+CH-785,Cross shaft,1,506x20x20,1.326,hand,cockpit,4W,-9.85,h,1,12
+CH-786,Pedal,2,306x152x80,1.044,hand,cockpit,4W,-10.65,m,1,19
+CH-787,Bush,4,25x25x21,0.033,pocket,cockpit,4W,-9.85,h,1,10
+CH-788,Pedal sector,2,65x38x10,0.096,pocket,cockpit,4W,-9.85,h,1,11
+CH-789,Cylinder,2,144x34x34,0.338,hand,cockpit,4W,-9.85,h,1,4
+CH-790,Piston rod,2,112x8x8,0.047,hand,cockpit,4W,-9.85,h,1,1
+CH-791,Piston,2,20x20x12,0.027,pocket,cockpit,4W,-9.85,h,1,2
+CH-792,Gland,2,26x26x24,0.06,pocket,cockpit,4W,-9.85,h,1,3
+CH-793,Pedal spring,2,110x34x34,0.294,pocket,cockpit,4W,-9.85,h,1,6
+CH-794,Fork,2,61x34x34,0.144,hand,cockpit,4W,-9.85,h,1,7
+CH-795,Air screw,2,18x12x12,0.009,pocket,cockpit,4W,-9.85,h,1,5
+CH-796,Tread,2,218x112x17,0.172,pocket,cockpit,4W,-9.85,h,1,13
+CH-797,Heel plate,1,570x236x88,0.0,hand,cockpit,4W,-12.25,w,1,6
+CH-798,Pedal lead,1,177x162x36,0.032,pocket,cockpit,4W,-10.65,m,1,20
+CH-801,Tongue head,2,440x170x140,55.633,two-hand,chest armour,6E,-18.65,m,1,23
+CH-802-L,Long plate,1,1150x620x25,120.663,two-hand,floor,C1,,by hand,1,
+CH-802-R,Long plate,1,1150x620x25,120.663,two-hand,floor,C1,,by hand,1,
+CH-803,Middle web,2,1125x620x25,115.061,two-hand,floor,C1,,by hand,2,
+CH-804,Box lid,4,600x445x25,51.133,two-hand,chest armour,3E,-12.25,w,1,1
+CH-805,Saddle,2,570x550x140,226.746,crane,floor,beams,,crane,2,
+CH-806,End plate,4,570x300x25,33.023,two-hand,chest armour,3E,-12.25,w,1,2
+CH-811,Rim,2,928x928x141,266.737,crane,floor,beams,,crane,2,
+CH-812,Back petal,2,603x485x244,107.36,two-hand,floor,C1,,by hand,2,
+CH-813,Side petal,6,603x485x244,108.412,two-hand,floor,C1,,by hand,6,
+CH-814,Crown,2,259x259x70,17.544,hand,chest armour,6E,-18.65,m,1,22
+CH-821,Cup liner,8,496x436x226,33.862,hand,chest armour,4E,-19.45,s,3,1
+CH-822,Crown button,2,139x139x48,2.963,pocket,chest armour,6E,-17.05,m,1,1
+CH-823,Angle sensor,2,104x55x55,0.66,pocket,chest armour,6E,-17.05,m,1,3
+CH-824,Sensor lead,2,798x209x19,0.575,pocket,chest armour,6E,-17.05,m,1,14
+CH-825,Dust cap,2,733x733x55,12.203,two-hand,floor,C1,,by hand,2,
+CH-826,Nipple holder,2,71x20x17,0.062,pocket,chest armour,6E,-17.05,m,1,2
+CH-831,Spine shoe,2,265x220x190,28.923,two-hand,chest armour,3E,-11.45,c,1,1
+CH-832,Spine,2,572x79x79,12.153,two-hand,chest armour,3E,-12.25,w,1,4
+CH-833,Spine foot,2,377x138x100,11.097,two-hand,chest armour,6E,-17.05,m,1,7
+CH-834,C-bridge,2,992x420x160,48.607,two-hand,chest armour,3W,-15.45,t,1,1
+CH-835,Clevis,6,126x120x90,2.982,hand,chest armour,6E,-17.05,m,1,8
+CH-836,Clevis bush,6,52x52x22,0.109,pocket,chest armour,6E,-17.05,m,1,9
+CH-837,Motor pin,6,131x39x39,1.377,hand,chest armour,6E,-17.05,m,1,11
+CH-838,Plug arm,2,271x120x38,4.752,hand,chest armour,6E,-17.05,m,1,12
+CH-839,Motor plug,2,79x59x59,0.894,pocket,chest armour,6E,-17.05,m,1,13
+CH-840,Long clevis bush,6,52x52x40,0.187,pocket,chest armour,6E,-17.05,m,1,10
+CH-841,Ring half,4,960x480x180,285.367,crane,floor,beams,,crane,4,
+CH-842,Ring liner,4,712x356x144,28.671,hand,chest armour,3W,-16.25,l,1,1
+CH-843,Dust lip,4,576x288x30,0.995,pocket,chest armour,3E,-12.25,w,1,3
+CH-844,Joint key,4,30x30x30,0.177,pocket,chest armour,6E,-17.05,m,1,4
+CH-845,Ring peg,2,420x130x70,4.322,hand,chest armour,6E,-17.05,m,1,5
+CH-846,Drive lead,2,1015x1007x257,0.0,hand,chest armour,6E,-17.05,m,1,6
+CH-847,Arm cable,2,1057x773x261,19.511,hand,chest armour,3E,-11.45,c,1,2
+CH-848-L,Plug bracket,1,495x235x137,9.309,hand,chest armour,6E,-19.45,m,1,23
+CH-848-R,Plug bracket,1,495x235x137,9.309,hand,chest armour,6E,-19.45,m,1,22
+CH-849,Arm plug,2,75x75x63,1.058,pocket,chest armour,6E,-17.05,m,1,15
+CH-852,Corner key,8,84x24x16,0.147,pocket,chest armour,6E,-17.05,m,1,17
+CH-853,Pull strap,2,80x34x20,0.184,pocket,chest armour,6E,-17.05,m,1,18
+CH-855,Vane bush,12,16x16x12,0.013,pocket,chest armour,6E,-17.05,m,1,21
+CH-857,Vane arm,8,99x22x8,0.067,pocket,chest armour,6E,-17.85,m,1,1
+CH-858,Vane,6,794x110x14,4.415,two-hand,chest armour,3W,-17.85,r,1,3
+CH-859,Catch nose,8,21x18x18,0.019,pocket,chest armour,6E,-17.85,m,1,10
+CH-860,Catch spring,8,15x15x6,0.005,pocket,chest armour,3E,-9.85,m,1,22
+CH-861,Catch cap,8,19x19x6,0.014,pocket,chest armour,6E,-17.85,m,1,11
+CH-862-L,Motor bracket,1,86x77x44,1.655,pocket,chest armour,6E,-17.85,m,1,5
+CH-862-R,Motor bracket,1,86x77x44,1.655,pocket,chest armour,6E,-17.85,m,1,4
+CH-863,Vane motor,2,66x40x32,0.452,pocket,chest armour,6E,-17.85,m,1,6
+CH-864-L,Link bar,1,273x122x30,0.142,hand,chest armour,6E,-17.85,m,1,8
+CH-864-R,Link bar,1,273x122x30,0.142,hand,chest armour,6E,-17.85,m,1,7
+CH-865,Fan plate,2,1044x470x14,27.248,two-hand,chest armour,3E,-14.65,f,1,4
+CH-866,Filter run,4,600x72x26,5.142,hand,chest armour,3E,-12.25,w,1,10
+CH-867-A,Long tie rod,4,364x8x8,0.153,hand,chest armour,6E,-17.85,m,1,13
+CH-867-B,Short tie rod,4,276x8x8,0.116,hand,chest armour,6E,-17.85,m,1,14
+CH-868,Duct ring,2,423x423x111,5.132,two-hand,chest armour,3W,-17.85,r,1,5
+CH-869,Rubber mount,8,22x22x21,0.006,pocket,chest armour,6E,-17.85,m,1,12
+CH-870,Iron core,2,108x108x60,1.63,hand,chest armour,6E,-17.85,m,1,15
+CH-871,Coil,12,56x22x8,0.047,pocket,chest armour,6E,-17.85,m,1,16
+CH-872,Motor case,2,127x127x120,1.442,hand,chest armour,6E,-17.85,m,1,17
+CH-873-L,Filter drawer,1,949x427x64,6.4,two-hand,chest armour,3E,-15.45,f,1,1
+CH-873-R,Filter drawer,1,949x427x64,6.4,two-hand,chest armour,3E,-14.65,f,1,5
+CH-874,Fan shaft,2,206x26x26,0.459,hand,chest armour,6E,-17.85,m,1,18
+CH-876,Magnet drum,2,65x65x56,1.319,hand,chest armour,6E,-17.85,m,1,19
+CH-877,Motor cap,2,127x127x26,0.396,hand,chest armour,6E,-17.85,m,1,20
+CH-878-A,Hub,2,109x109x56,0.969,hand,chest armour,6E,-17.85,m,1,21
+CH-878-B,Fan blade,14,153x52x48,0.163,pocket,chest armour,6E,-18.65,m,1,1
+CH-878-C,Nose plate,2,107x107x4,0.282,pocket,chest armour,6E,-18.65,m,1,2
+CH-879-A,Fan arm,8,128x49x26,0.291,hand,chest armour,6E,-18.65,m,1,3
+CH-879-B,Fan guard,2,379x379x24,0.756,hand,chest armour,3W,-17.85,r,1,6
+CH-879-C,Cable pipe,2,340x32x32,0.338,hand,chest armour,6E,-18.65,m,1,4
+CH-879-D,Wires,2,592x498x48,0.233,pocket,chest armour,6E,-18.65,m,1,5
+CH-879-E,Plug,2,40x40x34,0.322,pocket,chest armour,6E,-18.65,m,1,6
+CH-879-G,Stone mesh,2,889x396x4,8.439,hand,chest armour,3E,-15.45,f,1,2
+CH-879-H,Filter,2,889x396x43,91.688,hand,chest armour,3E,-15.45,f,1,3
+CH-879-J,Wire spring,2,889x396x4,0.291,pocket,chest armour,6E,-18.65,m,1,7
+CH-879-K,Rubber seal,2,1126x540x8,0.664,hand,chest armour,3E,-15.45,f,1,4
+CH-879-L,Link pin,8,23x14x14,0.011,pocket,chest armour,6E,-17.85,m,1,9
+CH-881-A,Catch shaft,1,955x18x18,2.007,two-hand,chest armour,3E,-15.45,f,1,5
+CH-881-B,Hook,2,151x56x32,0.933,hand,chest armour,6E,-18.65,m,1,10
+CH-881-C,Inside lever,1,126x50x30,0.389,hand,chest armour,6E,-18.65,m,1,8
+CH-881-D,Handle arm,2,113x76x30,0.352,hand,chest armour,6E,-18.65,m,1,9
+CH-882,Catch spring,2,159x32x32,0.178,pocket,chest armour,6E,-18.65,m,1,11
+CH-883,Bush,6,28x28x20,0.065,pocket,chest armour,6E,-18.65,m,1,12
+CH-884,Shaft block,2,84x56x44,1.39,hand,chest armour,6E,-18.65,m,1,13
+CH-885-A,Opener motor,1,124x89x89,3.455,hand,chest armour,6E,-18.65,m,1,14
+CH-885-B,Ring gear,1,111x90x90,2.048,hand,chest armour,6E,-18.65,m,1,15
+CH-885-C,Motor gear,1,28x20x20,0.053,pocket,chest armour,6E,-18.65,m,1,16
+CH-885-D,Planet gear,9,25x25x20,0.079,pocket,chest armour,6E,-18.65,m,1,17
+CH-885-E,Planet carrier,3,65x65x55,0.349,pocket,chest armour,6E,-18.65,m,1,18
+CH-886-A,Clutch hub,1,67x67x48,0.335,pocket,chest armour,6E,-18.65,m,1,19
+CH-886-B,Bronze plate,3,67x67x4,0.102,pocket,chest armour,6E,-18.65,m,1,20
+CH-886-C,Steel plate,3,79x79x4,0.127,pocket,chest armour,6E,-18.65,m,1,21
+CH-886-D,Cone spring,1,59x59x8,0.126,pocket,chest armour,6E,-19.45,m,1,1
+CH-886-E,Clutch nut,1,42x42x9,0.047,pocket,chest armour,6E,-19.45,m,1,2
+CH-887-A,Clutch cup,1,88x88x77,1.052,hand,chest armour,6E,-19.45,m,1,3
+CH-887-B,Opener shaft,1,534x18x18,1.127,hand,chest armour,3E,-13.05,w,1,1
+CH-887-C,Shaft disc,1,90x90x20,0.926,pocket,chest armour,6E,-19.45,m,1,4
+CH-887-D,Opener tube,1,895x99x99,10.848,two-hand,chest armour,3E,-16.25,f,1,1
+CH-888-L,Hinge arm,1,344x132x54,10.469,two-hand,chest armour,6E,-19.45,m,1,6
+CH-888-R,Hinge arm,1,344x132x54,10.469,two-hand,chest armour,6E,-19.45,m,1,5
+CH-889-A,Pinion key,1,22x6x5,0.005,pocket,chest armour,6E,-19.45,m,1,7
+CH-889-B,Pinion,1,61x61x27,0.572,pocket,chest armour,6E,-19.45,m,1,8
+CH-890-A,Cross rib,6,1132x60x40,21.833,hand,chest armour,3E,-16.25,f,1,2
+CH-890-B,Side post,2,1575x76x40,37.647,two-hand,chest armour,3E,-16.25,f,1,3
+CH-890-C,Wedge,12,46x12x9,0.033,pocket,chest armour,6E,-19.45,m,1,9
+CH-891-A,Rubber sheet,1,1490x990x6,9.303,two-hand,floor,C1,,by hand,1,
+CH-892-A,"Armour, top",1,1200x558x147,61.312,two-hand,floor,C1,,by hand,1,
+CH-892-B,"Armour, middle",1,1200x559x147,62.419,two-hand,floor,C1,,by hand,1,
+CH-892-C,"Armour, bottom",1,1200x580x147,63.052,two-hand,floor,C1,,by hand,1,
+CH-893-A,Handle recess,2,560x150x70,1.516,hand,chest armour,3E,-13.05,w,1,2
+CH-893-B,Handle bar,2,400x22x22,1.31,hand,chest armour,6E,-19.45,m,1,10
+CH-893-C,Bar foot,2,56x53x40,0.159,pocket,chest armour,6E,-19.45,m,1,11
+CH-894-A,Shut switch,1,50x30x26,0.224,pocket,chest armour,6E,-19.45,m,1,12
+CH-894-B,Shut lamp,1,33x24x24,0.099,pocket,chest armour,6E,-19.45,m,1,13
+CH-894-C,Wires,1,1621x937x131,0.0,pocket,chest armour,6E,-19.45,m,1,14
+CH-895-A,Back plate,1,1676x1174x9,53.688,two-hand,floor,C1,,by hand,1,
+CH-895-B,Red knob,1,27x27x27,0.011,pocket,chest armour,6E,-19.45,m,1,15
+CH-895-C,Rubber seal,1,1654x1165x8,0.0,hand,floor,C1,,by hand,1,
+CH-896,Hinge gear,1,111x111x27,2.026,hand,chest armour,6E,-19.45,m,1,16
+CH-897,Hatch plug,1,35x28x28,0.174,pocket,chest armour,6E,-19.45,m,1,18
+CH-898,Hinge pin,2,150x21x21,0.285,hand,chest armour,6E,-19.45,m,1,17
+CH-901,Middle web,2,2684x967x30,157.229,two-hand,floor,C1,,by hand,2,
+CH-902-A,Bottom shelf,2,906x823x20,36.39,hand,floor,C1,,by hand,2,
+CH-902-B,Lower shelf,2,1333x1008x20,55.414,two-hand,floor,C1,,by hand,2,
+CH-902-C,Upper shelf,2,1633x1065x20,69.258,two-hand,floor,C1,,by hand,2,
+CH-902-D,Top shelf,2,1373x252x20,16.939,hand,chest armour,3E,-16.25,f,1,4
+CH-903,Bolt post,2,2450x240x50,227.254,two-hand,floor,C1,,by hand,2,
+CH-904,Side post,2,1603x80x50,15.977,hand,chest armour,3E,-16.25,f,1,5
+CH-905,Inner web,2,2684x1082x30,184.807,two-hand,floor,C1,,by hand,2,
+CH-906-A,Socket stalk,2,149x44x44,0.205,pocket,chest armour,6E,-19.45,m,1,19
+CH-906-B,Intake socket,2,51x51x40,0.561,pocket,chest armour,6E,-19.45,m,1,20
+CH-906-C,Hook sleeve,2,84x37x37,0.316,pocket,chest armour,6E,-20.25,m,1,2
+CH-906-D,Hook pin,2,60x21x21,0.074,pocket,chest armour,6E,-20.25,m,1,3
+CH-906-E,Intake lead length,2,1515x467x117,1.656,hand,chest armour,3E,-9.85,m,1,23
+CH-906-F,Lead cover,2,328x40x30,0.05,pocket,chest armour,6E,-20.25,m,1,4
+CH-906-G,Rubber bung,1,18x12x12,0.002,pocket,chest armour,6E,-20.25,m,1,5
+CH-906-H,Hatch lead length,1,1127x912x140,0.0,hand,chest armour,6E,-20.25,m,1,6
+CH-906-J,Web clip,2,42x38x24,0.095,pocket,chest armour,6E,-20.25,m,1,7
+CH-907,Rail hook,4,410x160x140,22.351,hand,chest armour,6E,-17.05,m,2,22
+CH-907-S,Wear shoe,4,160x120x22,1.498,pocket,chest armour,6E,-20.25,m,1,1
+CH-908-L,Chin plate,1,1350x1123x464,101.416,two-hand,floor,C1,,by hand,1,
+CH-908-R,Chin plate,1,1350x1123x464,101.416,two-hand,floor,C1,,by hand,1,
+CH-909-L,Corner plate,1,762x738x189,67.754,two-hand,floor,C1,,by hand,1,
+CH-909-R,Corner plate,1,762x738x189,67.754,two-hand,floor,C1,,by hand,1,
+CH-910-L,Lower side plate,1,916x766x146,112.521,two-hand,floor,C1,,by hand,1,
+CH-910-R,Lower side plate,1,916x766x146,112.521,two-hand,floor,C1,,by hand,1,
+CH-911-L,Upper side plate,1,832x768x170,86.092,two-hand,floor,C1,,by hand,1,
+CH-911-R,Upper side plate,1,832x768x170,86.092,two-hand,floor,C1,,by hand,1,
+CH-912-L,Shoulder plate,1,977x614x196,81.841,two-hand,floor,C1,,by hand,1,
+CH-912-R,Shoulder plate,1,977x614x196,81.841,two-hand,floor,C1,,by hand,1,
+CH-913-L,Lower face plate,1,1504x898x194,142.121,two-hand,floor,C1,,by hand,1,
+CH-913-R,Lower face plate,1,1504x898x194,142.121,two-hand,floor,C1,,by hand,1,
+CH-914-L,Upper face plate,1,1650x779x229,177.874,two-hand,floor,C1,,by hand,1,
+CH-914-R,Upper face plate,1,1650x779x229,177.874,two-hand,floor,C1,,by hand,1,
+CH-915-L,Lower cheek strip,1,1397x348x65,61.052,two-hand,chest armour,3E,-17.05,f,1,3
+CH-915-R,Lower cheek strip,1,1397x348x65,61.052,two-hand,chest armour,3E,-17.05,f,1,2
+CH-916-L,Upper cheek strip,1,976x386x49,49.881,two-hand,chest armour,3E,-17.05,f,1,5
+CH-916-R,Upper cheek strip,1,976x386x49,49.881,two-hand,chest armour,3E,-17.05,f,1,4
+CH-917-L,Brow plate,1,1428x1229x228,101.954,two-hand,floor,C1,,by hand,1,
+CH-917-R,Brow plate,1,1428x1229x228,101.954,two-hand,floor,C1,,by hand,1,
+CH-918-A,Cam,40,67x47x47,0.275,pocket,chest armour,6E,-20.25,m,1,8
+CH-918-B,Seam strap,2,456x100x10,3.44,hand,chest armour,6E,-20.25,m,1,9
+CH-918-C,Edge trim,2,1658x20x14,0.574,hand,chest armour,3E,-17.85,f,1,1
+CH-918-D,Rubber strip,4,1402x31x3,0.147,hand,chest armour,3E,-17.05,f,1,1
+CH-918-E,Spacer tube,8,105x69x69,3.01,pocket,chest armour,6E,-19.45,m,1,21
+CH-919-A,Tunnel floor,1,1200x877x40,113.682,two-hand,floor,C1,,by hand,1,
+CH-919-B,Tunnel wall,2,1640x993x40,165.358,two-hand,floor,C1,,by hand,2,
+CH-919-C,Tunnel roof,1,1200x996x60,184.191,two-hand,floor,C1,,by hand,1,
+CH-919-D,Damping sheet,1,1120x830x5,5.576,hand,floor,C1,,by hand,1,
+CH-919-E,Sill plate,1,1120x880x40,249.423,two-hand,floor,C1,,by hand,1,
+CH-919-F,Hatch striker,2,88x70x43,0.324,pocket,chest armour,6E,-20.25,m,1,10
+CH-919-H,Rain bar,1,800x99x99,30.517,hand,chest armour,3E,-17.85,f,1,2
+CH-919-J,Hatch socket,1,35x28x28,0.164,pocket,chest armour,6E,-20.25,m,1,13
+CH-919-K,Blank plug,1,35x28x28,0.027,pocket,chest armour,6E,-20.25,m,1,14
+CH-920-L,Hinge lug,1,297x140x48,4.58,hand,chest armour,6E,-20.25,m,1,12
+CH-920-R,Hinge lug,1,297x140x48,4.58,hand,chest armour,6E,-20.25,m,1,11
+CH-921,Neck beam,2,1996x185x40,39.681,two-hand,chest armour,3W,-17.85,r,1,7
+CH-922,Front beam,1,2920x185x80,108.085,two-hand,floor,C1,,by hand,1,
+CH-923,Rear bar,2,915x185x80,34.017,hand,chest armour,3E,-17.85,f,1,3
+CH-924,Port plate,4,915x280x50,28.582,hand,chest armour,3W,-17.85,r,1,8
+CH-925,Side beam,2,2052x154x40,34.032,two-hand,chest armour,3W,-17.85,r,1,9
+CH-926,Port ring,4,257x257x165,16.449,hand,chest armour,6E,-17.85,m,2,22
+CH-927,Side edge,2,1810x360x60,105.559,two-hand,chest armour,3W,-17.85,r,2,1
+CH-927-B,Foot,4,110x38x38,0.787,pocket,chest armour,6E,-20.25,m,1,15
+CH-928,Rubber strip,2,1800x37x3,0.236,pocket,chest armour,4B,end wall,r,1,1
+CH-929,Clamp ring half,2,1660x1010x30,122.227,two-hand,floor,C1,,by hand,2,
+CH-930-L,Front roof plate,1,1578x1048x240,120.832,two-hand,floor,C1,,by hand,1,
+CH-930-R,Front roof plate,1,1578x1048x240,120.832,two-hand,floor,C1,,by hand,1,
+CH-931-L,Rear roof plate,1,1578x1048x240,121.865,two-hand,floor,C1,,by hand,1,
+CH-931-R,Rear roof plate,1,1578x1048x240,121.865,two-hand,floor,C1,,by hand,1,
+CH-932-A,Front segment,1,1500x200x180,359.935,two-hand,chest armour,3W,-16.25,l,1,2
+CH-932-B,Rear segment,1,1500x180x100,182.52,two-hand,chest armour,3E,-17.85,f,1,4
+CH-933-A,Nose back plate,1,1140x630x20,38.534,two-hand,floor,C1,,by hand,1,
+CH-933-C,Nose stiffener,1,1140x297x20,17.764,hand,chest armour,3E,-17.85,f,1,5
+CH-933-D,Nose plate,1,1159x1140x34,149.259,two-hand,floor,C1,,by hand,1,
+CH-934-A,Nose buffer,2,59x59x40,0.063,pocket,chest armour,6E,-20.25,m,1,18
+CH-934-B,Nose spacer,4,80x59x59,1.685,pocket,chest armour,6E,-20.25,m,1,19
+CH-935,Inner post,2,1950x40x40,8.364,two-hand,chest armour,4B,end wall,r,1,2
+CH-936-A,Lower outer post,2,665x45x40,3.078,hand,chest armour,3E,-13.05,w,1,3
+CH-936-B,Upper outer post,2,1464x45x40,6.829,two-hand,chest armour,3E,-18.65,f,1,1
+CH-937-A,Foot rib,2,532x40x40,2.108,hand,chest armour,3E,-13.05,w,1,4
+CH-937-B,Knee rib,2,950x40x40,4.09,hand,chest armour,3E,-18.65,f,1,2
+CH-937-C,Middle rib,2,1031x40x40,4.403,hand,chest armour,3E,-18.65,f,1,3
+CH-937-D,Top rib,2,1218x40x40,5.167,hand,chest armour,3E,-18.65,f,1,4
+CH-938,Hook arm,2,676x260x250,108.883,two-hand,chest armour,4E,-20.25,s,1,1
+CH-939-L,Lower skin,1,1113x998x20,143.445,two-hand,floor,C1,,by hand,1,
+CH-939-R,Lower skin,1,1113x998x20,143.445,two-hand,floor,C1,,by hand,1,
+CH-940-L,Middle skin,1,1300x897x20,168.267,two-hand,floor,C1,,by hand,1,
+CH-940-R,Middle skin,1,1300x897x20,168.267,two-hand,floor,C1,,by hand,1,
+CH-941-L,Upper skin,1,1360x746x63,82.026,two-hand,floor,C1,,by hand,1,
+CH-941-R,Upper skin,1,1360x746x63,82.026,two-hand,floor,C1,,by hand,1,
+CH-942-L,Crown plate,1,1349x437x40,57.205,two-hand,chest armour,3E,-19.45,f,1,1
+CH-942-R,Crown plate,1,1349x437x40,57.205,two-hand,chest armour,3E,-18.65,f,1,5
+CH-943,Catch,2,250x80x60,10.277,hand,chest armour,6E,-20.25,m,1,20
+CH-944,Rubber strip,2,1840x40x3,0.265,pocket,chest armour,4B,end wall,r,1,3
+CH-945-A,Damping sheet,2,808x350x8,2.209,hand,chest armour,3E,-19.45,f,1,2
+CH-945-B,Damping sheet,2,962x400x8,3.535,hand,chest armour,3E,-19.45,f,1,3
+CH-945-C,Damping sheet,2,1146x790x8,8.073,hand,floor,C1,,by hand,2,
+CH-946,Foot arm,2,353x44x44,3.693,hand,chest armour,6E,-20.25,m,1,21
+CH-947,Rubber foot,2,59x59x55,0.115,pocket,chest armour,3E,-9.85,m,1,1
+CH-948,Side buffer,2,100x74x66,0.328,pocket,chest armour,3E,-9.85,m,1,2
+CH-951-A,Bottom skin,1,1604x543x23,13.421,two-hand,chest armour,3E,-19.45,f,1,5
+CH-951-B,Middle skin,1,1852x543x23,15.697,two-hand,chest armour,4B,end wall,r,1,5
+CH-951-C,Top skin,1,2100x543x23,20.994,two-hand,chest armour,4B,end wall,r,1,4
+CH-952-L,Slant rib,3,562x56x18,1.091,hand,chest armour,3E,-13.05,w,1,6
+CH-952-R,Slant rib,3,562x56x18,1.091,hand,chest armour,3E,-13.05,w,1,5
+CH-953,Stringer,6,527x20x17,0.48,hand,chest armour,3E,-13.05,w,1,7
+CH-954,Glide button,4,23x23x10,0.023,pocket,chest armour,3E,-9.85,m,1,5
+CH-955,Pull bar,1,450x16x16,0.755,hand,chest armour,3E,-9.85,m,1,6
+CH-956,Bar ear,2,79x28x25,0.229,hand,chest armour,3E,-9.85,m,1,8
+CH-957,Bar spring,2,24x8x6,0.007,pocket,chest armour,3E,-9.85,m,1,9
+CH-958,Pull strap,1,280x60x20,0.46,hand,chest armour,3E,-9.85,m,1,7
+CH-959-L,Fixed channel,1,871x45x29,4.523,two-hand,chest armour,3E,-20.25,f,1,5
+CH-959-R,Fixed channel,1,871x45x29,4.523,two-hand,chest armour,3E,-20.25,f,1,4
+CH-960-L,Middle slide,1,828x45x29,4.134,two-hand,chest armour,3E,-20.25,f,1,3
+CH-960-R,Middle slide,1,828x45x29,4.134,two-hand,chest armour,3E,-20.25,f,1,2
+CH-961,Stop block,4,34x24x20,0.09,pocket,chest armour,3E,-9.85,m,1,14
+CH-962,Stop rubber,4,29x20x8,0.005,pocket,chest armour,3E,-9.85,m,1,15
+CH-963,Inner slide,2,911x38x12,3.096,two-hand,chest armour,3E,-20.25,f,1,1
+CH-964-L,Pick-up hook,2,69x22x22,0.094,hand,chest armour,3E,-9.85,m,1,11
+CH-964-R,Pick-up hook,2,69x22x22,0.094,hand,chest armour,3E,-9.85,m,1,10
+CH-965,Roller,8,27x27x9,0.038,pocket,chest armour,3E,-9.85,m,1,12
+CH-966,Roller pin,8,28x15x15,0.021,pocket,chest armour,3E,-9.85,m,1,13
+CH-967,Cross tie,2,2020x60x19,15.784,two-hand,chest armour,4B,end wall,r,1,6
+CH-969,Hang stud,12,20x19x19,0.021,pocket,chest armour,3E,-10.65,m,1,3
+CH-970-A,Spring bracket,2,97x78x18,0.169,hand,chest armour,3E,-10.65,m,1,4
+CH-970-B,Spring drum,2,79x79x37,0.801,hand,chest armour,3E,-10.65,m,1,5
+CH-970-C,Lift spring,2,211x76x28,0.671,hand,chest armour,3E,-10.65,m,1,6
+CH-970-D,Drum axle,2,65x16x16,0.038,pocket,chest armour,3E,-10.65,m,1,7
+CH-970-E,Tape peg,2,56x18x18,0.042,pocket,chest armour,3E,-10.65,m,1,8
+CH-971-L,Catch block,1,159x84x49,2.445,hand,chest armour,3E,-10.65,m,1,10
+CH-971-R,Catch block,1,159x84x49,2.445,hand,chest armour,3E,-10.65,m,1,9
+CH-972,Catch bolt,2,72x12x12,0.072,pocket,chest armour,3E,-10.65,m,1,11
+CH-973-A,Catch arm,2,134x28x22,0.133,hand,chest armour,3E,-10.65,m,1,12
+CH-973-B,Catch shaft,1,1970x16x16,3.295,hand,chest armour,4B,end wall,r,1,7
+CH-973-C,Shaft spring,2,27x27x19,0.052,pocket,chest armour,3E,-10.65,m,1,13
+CH-973-D,Trip lever,1,99x30x20,0.138,hand,chest armour,3E,-10.65,m,1,14
+CH-973-E,Thumb tab,2,104x30x22,0.164,hand,chest armour,3E,-10.65,m,1,15
+CH-974-A,Floor hook,2,255x175x45,5.219,two-hand,chest armour,3E,-10.65,m,1,16
+CH-974-B,Floor jaw,2,116x62x45,1.704,hand,chest armour,3E,-10.65,m,1,19
+CH-975-L,Panel arm,1,670x260x215,28.455,hand,chest armour,4E,-20.25,s,1,3
+CH-975-R,Panel arm,1,670x260x215,28.455,hand,chest armour,4E,-20.25,s,1,2
+CH-976-L,Click spring,1,81x24x7,0.047,pocket,chest armour,3E,-9.85,m,1,17
+CH-976-R,Click spring,1,81x24x7,0.047,pocket,chest armour,3E,-9.85,m,1,16
+CH-977-A,Panel skin,1,2200x764x46,2.203,two-hand,floor,C1,,by hand,1,
+CH-977-B,Panel bearer,2,527x100x37,2.205,hand,chest armour,3E,-13.05,w,1,8
+CH-977-C,Cross stiffener,1,1440x137x26,6.695,hand,chest armour,3E,-19.45,f,1,4
+CH-977-E,Panel peg,2,230x16x16,0.425,pocket,chest armour,3E,-9.85,m,1,3
+CH-977-F,Rubber ring,6,32x32x29,0.021,pocket,chest armour,3E,-10.65,m,1,18
+CH-977-G,Turn stud,2,98x26x26,0.156,pocket,chest armour,3E,-9.85,m,1,4
+CH-977-H,Turn cup,2,30x30x28,0.073,pocket,chest armour,3E,-10.65,m,1,17
+CH-978-A,Lower cover skin,2,1880x901x38,34.517,two-hand,floor,C1,,by hand,2,
+CH-978-B,Upper cover skin,2,1880x1069x339,25.372,two-hand,floor,C1,,by hand,2,
+CH-978-C,Cover rib,4,1909x612x30,18.039,two-hand,floor,C1,,by hand,4,
+CH-978-D,Knee strip,2,688x87x19,2.646,hand,chest armour,3E,-13.05,w,1,10
+CH-978-E,Spring stud,4,63x21x21,0.1,pocket,chest armour,3E,-10.65,m,1,21
+CH-978-F,Cover hanger,4,740x206x60,6.157,two-hand,chest armour,3E,-13.05,w,1,9
+CH-978-G,T-bolt,4,180x116x40,1.661,hand,chest armour,3E,-10.65,m,1,20
+CH-979-B,Snap leaf,6,14x14x8,0.01,pocket,chest armour,3E,-11.45,c,1,3
+CH-981-L,"Ochre frame, bottom",1,655x125x45,6.579,two-hand,chest armour,3E,-12.25,w,1,6
+CH-981-R,"Ochre frame, bottom",1,655x125x45,6.579,two-hand,chest armour,3E,-12.25,w,1,5
+CH-982-L,"Ochre frame, outer",1,1079x129x45,11.931,two-hand,chest armour,3E,-13.85,f,1,2
+CH-982-R,"Ochre frame, outer",1,1079x129x45,11.931,two-hand,chest armour,3E,-13.85,f,1,1
+CH-983-L,"Ochre frame, top",1,758x149x45,8.66,two-hand,chest armour,3E,-12.25,w,1,8
+CH-983-R,"Ochre frame, top",1,758x149x45,8.66,two-hand,chest armour,3E,-12.25,w,1,7
+CH-984-L,"Ochre frame, inner",1,1047x139x45,11.353,two-hand,chest armour,3E,-13.85,f,1,4
+CH-984-R,"Ochre frame, inner",1,1047x139x45,11.353,two-hand,chest armour,3E,-13.85,f,1,3
+CH-985-L,Lower vane rail,1,339x37x29,1.835,hand,chest armour,6E,-17.05,m,1,20
+CH-985-R,Lower vane rail,1,339x37x29,1.835,hand,chest armour,6E,-17.05,m,1,19
+CH-986-L,Upper vane rail,1,345x39x39,1.711,hand,chest armour,6E,-17.85,m,1,3
+CH-986-R,Upper vane rail,1,345x39x39,1.711,hand,chest armour,6E,-17.85,m,1,2
+CH-987-L,"Box wall, bottom",1,445x309x4,3.716,two-hand,chest armour,6E,-20.25,m,1,23
+CH-987-R,"Box wall, bottom",1,445x309x4,3.716,two-hand,chest armour,6E,-20.25,m,1,22
+CH-988-L,"Box wall, outer",1,871x239x24,7.077,two-hand,chest armour,3E,-14.65,f,1,1
+CH-988-R,"Box wall, outer",1,871x239x24,7.077,two-hand,chest armour,3E,-13.85,f,1,5
+CH-989-L,"Box wall, top",1,522x332x4,2.949,two-hand,chest armour,3E,-12.25,w,1,9
+CH-989-R,"Box wall, top",1,522x332x4,2.949,two-hand,chest armour,3W,-17.85,r,1,4
+CH-990-L,"Box wall, inner",1,819x332x24,9.459,two-hand,chest armour,3E,-14.65,f,1,3
+CH-990-R,"Box wall, inner",1,819x332x24,9.459,two-hand,chest armour,3E,-14.65,f,1,2
+CH-992-L,Side segment,1,1100x250x180,350.524,two-hand,chest armour,3W,-16.25,l,1,4
+CH-992-R,Side segment,1,1100x250x180,350.524,two-hand,chest armour,3W,-16.25,l,1,3
+CH-993-L,Front corner,1,424x283x180,149.175,hand,chest armour,3E,-10.65,m,1,23
+CH-993-R,Front corner,1,424x283x180,149.175,hand,chest armour,3E,-10.65,m,1,22
+CH-994-L,Rear corner,1,495x212x180,117.638,hand,chest armour,6E,-20.25,m,1,17
+CH-994-R,Rear corner,1,495x212x180,117.638,hand,chest armour,6E,-20.25,m,1,16
+CH-995-L,Nose side plate,1,960x660x55,57.858,hand,floor,C1,,by hand,1,
+CH-995-R,Nose side plate,1,960x660x55,57.858,hand,floor,C1,,by hand,1,
+CH-996-L,Bottom strap,1,152x130x8,1.11,hand,chest armour,3E,-9.85,m,1,19
+CH-996-R,Bottom strap,1,152x130x8,1.11,hand,chest armour,3E,-9.85,m,1,18
+CH-997-L,Middle strap,1,282x154x36,2.546,hand,chest armour,3E,-9.85,m,1,21
+CH-997-R,Middle strap,1,282x154x36,2.546,hand,chest armour,3E,-9.85,m,1,20
+CH-998-L,Top arm,1,479x110x70,13.751,hand,chest armour,3E,-10.65,m,1,2
+CH-998-R,Top arm,1,479x110x70,13.751,hand,chest armour,3E,-10.65,m,1,1
+D-04028,Pin 4×28,2,28x4x4,0.003,pocket,booster screws,2W,-17.85,v,1,8
+D-04030,Ø4 × 30 pin,5,30x4x4,0.003,pocket,chest screws,6W,-9.05,h,1,28
+D-06018,Dowel 6×18,8,18x6x6,0.004,pocket,leg engines,5W,-18.65,w,1,1
+D-06020,Ø6 × 20 pin,15,20x6x6,0.005,pocket,chest screws,6W,-8.25,h,1,13
+D-06022,Ø6 × 22 pin,2,22x6x6,0.005,pocket,chest screws,6W,-8.25,h,1,46
+D-06024,Ø6 × 24 pin,2,24x6x6,0.006,pocket,chest screws,6W,-9.05,h,1,15
+D-06025,Ø6 × 25 pin,2,25x6x6,0.006,pocket,chest screws,6W,-9.05,h,1,27
+D-06030,Ø6 × 30 pin,26,30x6x6,0.007,pocket,chest screws,6W,-8.25,h,1,59
+D-06036,Ø6 × 36 pin,6,36x6x6,0.008,pocket,chest screws,6W,-9.05,h,1,11
+D-06040,Dowel 6×40,8,40x6x6,0.009,pocket,booster screws,2W,-17.05,m,1,20
+D-08020,Ø8 × 20 pin,25,20x8x8,0.008,pocket,shared,bank,,small,1,
+D-08025,Dowel 8×25,14,25x8x8,0.011,pocket,booster screws,2W,-17.85,v,1,10
+D-08030,Ø8 × 30 pin,12,30x8x8,0.013,pocket,shared,bank,,small,1,
+D-08040,Ø8 × 40 pin,10,40x8x8,0.016,pocket,chest screws,6W,-8.25,h,1,12
+D-08045,Ø8 × 45 pin,4,45x8x8,0.018,pocket,chest screws,6W,-9.05,h,1,25
+D-08050,Ø8 × 50 pin,2,50x8x8,0.019,pocket,chest screws,6W,-9.05,h,1,4
+D-08060,Dowel 8×60,16,60x8x8,0.023,pocket,booster screws,2W,-17.05,m,1,15
+D-10024,Dowel 10×24,32,24x10x10,0.015,pocket,booster screws,2W,-17.85,v,1,12
+D-10030,Dowel 10×30,2,30x10x10,0.018,pocket,booster screws,2W,-17.85,v,1,1
+D-10032,Pin 10×32,2,32x10x10,0.021,pocket,booster screws,2W,-17.85,v,1,9
+D-108040,Key 10×8×40,9,40x10x8,0.025,pocket,booster screws,2W,-17.05,m,1,4
+D-12022,Ø12 × 22 pin,4,22x12x12,0.02,pocket,chest screws,6W,-9.05,h,1,3
+D-12024,Dowel 12×24,32,24x12x12,0.022,pocket,booster screws,2W,-17.85,v,1,13
+D-12025,Dowel 12×25,48,25x12x12,0.022,pocket,leg engines,5W,-17.85,v,1,11
+D-12040,Dowel 12×40,8,40x12x12,0.038,pocket,booster screws,2W,-16.25,m,1,11
+D-12045,Pin 12×45,4,45x12x12,0.042,pocket,booster screws,2W,-17.05,m,1,9
+D-12050,Dowel 12×50,16,50x12x12,0.048,pocket,booster screws,2W,-17.05,m,1,17
+D-12080,Ø12 × 80 pin,4,80x12x12,0.068,pocket,chest screws,6W,-8.25,h,1,57
+D-12150,Pin 12×150,2,150x12x12,0.146,pocket,booster screws,2W,-17.05,m,1,11
+D-16060,Ø16 × 60 pin,10,60x16x16,0.102,pocket,chest screws,6W,-8.25,h,1,30
+D-16080,Ø16 × 80 pin,16,80x16x16,0.13,pocket,chest screws,6W,-8.25,h,1,52
+D-16100,Dowel 16×100,8,100x16x16,0.159,pocket,booster screws,2W,-17.05,m,1,1
+D-16250,Ø16 × 250 pin,4,250x16x16,0.444,hand,chest screws,6W,-8.25,h,1,10
+D-20055,Dowel 20×55,2,55x20x20,0.137,pocket,booster screws,2W,-17.05,m,1,16
+D-20060,Ø20 × 60 pin,2,60x20x20,0.15,pocket,chest screws,6W,-8.25,h,1,25
+D-20080,Ø20 × 80 pin,4,80x20x20,0.213,pocket,chest screws,6W,-8.25,h,1,6
+D-20100,Ø20 × 100 pin,4,100x20x20,0.247,pocket,chest screws,6W,-8.25,h,1,56
+D-20110,Ø20 × 110 pin,4,110x20x20,0.279,pocket,chest screws,6W,-8.25,h,1,29
+D-20170,Ø20 × 170 pin,6,170x20x20,0.401,pocket,chest screws,6W,-8.25,h,1,48
+D-20190,Dowel 20×190,10,190x20x20,0.527,hand,booster screws,2W,-16.25,m,1,17
+D-20240,Ø20 × 240 pin,6,240x20x20,0.666,hand,chest screws,6W,-8.25,h,1,20
+D-20260,Ø20 × 260 pin,4,260x20x20,0.721,hand,chest screws,6W,-8.25,h,1,22
+D-20300,Dowel 20×300,2,300x20x20,0.832,pocket,booster screws,2W,-17.05,m,1,19
+D-24040,Dowel 24×40,4,40x24x24,0.129,pocket,booster screws,2W,-16.25,m,1,23
+D-24090,Dowel 24×90,16,90x24x23,0.326,pocket,booster screws,2W,-16.25,m,1,20
+D-30150,Ø30 × 150 pin,4,150x30x30,0.856,hand,chest screws,6W,-9.05,h,1,18
+D-30220,Ø30 × 220 pin,8,220x30x30,1.166,hand,chest screws,6W,-8.25,h,1,16
+D-30440,Ø30 × 440 pin,2,440x30x30,2.746,hand,chest screws,6W,-8.25,h,1,17
+D-40120,Ø40 × 120 pin,4,120x40x40,1.198,hand,chest screws,6W,-8.25,h,1,8
+D-40210,Drift pin,4,210x40x40,2.036,hand,chest screws,6W,-8.25,h,1,14
+D-40270,Ø40 × 270 pin,4,270x40x40,2.544,hand,chest screws,6W,-8.25,h,1,53
+G-01,Grease nipple,10,20x9x9,0.011,pocket,shared,bank,,small,1,
+H-06010,M6 × 10 screw,10,16x9x9,0.005,pocket,chest screws,6W,-9.05,h,1,26
+H-06012,M6 × 12 screw,175,18x9x9,0.006,pocket,shared,bank,,small,1,
+H-06016,M6 × 16 screw,371,22x9x9,0.007,pocket,shared,bank,,medium,1,
+H-06020,M6 × 20 screw,47,26x9x9,0.007,pocket,shared,bank,,small,1,
+H-06025,M6 × 25 screw,101,31x9x9,0.009,pocket,shared,bank,,small,1,
+H-06030,M6 × 30 screw,24,36x9x9,0.01,pocket,chest screws,6W,-8.25,h,1,58
+H-06035,M6 × 35 screw,6,41x9x9,0.011,pocket,chest screws,6W,-9.05,h,1,24
+H-06040,M6 × 40 screw,30,46x9x9,0.012,pocket,chest screws,6W,-8.25,h,1,27
+H-06050,M6 × 50 screw,24,56x9x9,0.016,pocket,shared,bank,,small,1,
+H-06060,M6 × 60 screw,32,66x9x9,0.019,pocket,shared,bank,,small,1,
+H-06080,M6 × 80 screw,2,86x9x9,0.022,pocket,chest screws,6W,-9.05,h,1,14
+H-08012,M8 × 12 screw,2,20x12x12,0.012,pocket,chest screws,6W,-9.05,h,1,9
+H-08016,M8 × 16 screw,102,24x12x12,0.014,pocket,shared,bank,,small,1,
+H-08020,M8 × 20 screw,65,28x12x12,0.015,pocket,shared,bank,,small,1,
+H-08025,M8 × 25 screw,198,33x13x13,0.018,pocket,shared,bank,,medium,1,
+H-08030,M8 × 30 screw,34,38x12x12,0.02,pocket,shared,bank,,small,1,
+H-08035,Screw M8×35,2,43x12x12,0.022,pocket,booster screws,2W,-16.25,m,1,14
+H-08040,M8 × 40 screw,32,48x12x12,0.024,pocket,shared,bank,,small,1,
+H-08050,M8 × 50 screw,27,58x12x12,0.028,pocket,chest screws,6W,-8.25,h,1,26
+H-08060,M8 × 60 screw,4,68x12x12,0.032,pocket,chest screws,6W,-8.25,h,1,28
+H-08090,Screw M8×90,2,96x12x12,0.048,pocket,booster screws,2W,-17.05,m,1,12
+H-08100,Screw M8×100,16,108x12x12,0.041,pocket,booster screws,2W,-16.25,m,1,6
+H-08140,Screw M8×140,16,148x12x12,0.06,pocket,leg engines,1W,-17.85,m,1,9
+H-08380,Screw M8×380,16,388x12x12,0.161,pocket,booster screws,2W,-17.05,m,1,18
+H-10020,M10 × 20 screw,18,30x15x15,0.027,pocket,shared,bank,,small,1,
+H-10025,M10 × 25 screw,117,35x15x15,0.028,pocket,shared,bank,,medium,1,
+H-10030,M10 × 30 screw,24,40x15x15,0.032,pocket,shared,bank,,small,1,
+H-10035,M10 × 35 screw,63,45x15x15,0.038,pocket,booster screws,2W,-16.25,m,1,1
+H-10040,M10 × 40 screw,66,50x15x15,0.04,pocket,shared,bank,,medium,1,
+H-10050,M10 × 50 screw,96,60x15x15,0.046,pocket,shared,bank,,medium,1,
+H-10060,M10 × 60 screw,62,70x15x15,0.053,pocket,chest screws,6W,-8.25,h,1,32
+H-10075,M10 × 75 screw,12,85x15x15,0.063,pocket,chest screws,6W,-9.05,h,1,13
+H-10080,M10 × 80 screw,6,90x15x15,0.067,pocket,chest screws,6W,-9.05,h,1,21
+H-10090,M10 × 90 screw,2,100x15x15,0.081,pocket,chest screws,6W,-9.05,h,1,16
+H-10100,Screw M10×100,4,108x14x14,0.086,pocket,booster screws,2W,-17.05,m,1,10
+H-12025,Screw M12×25,16,37x18x18,0.045,pocket,booster screws,2W,-17.85,v,1,7
+H-12030,M12 × 30 screw,36,42x20x18,0.049,pocket,shared,bank,,stays,1,
+H-12035,Screw M12×35,108,47x18x18,0.057,pocket,booster screws,2W,-16.25,m,1,8
+H-12040,M12 × 40 screw,228,52x20x18,0.061,pocket,shared,bank,,stays,1,
+H-12050,M12 × 50 screw,110,62x18x18,0.071,pocket,shared,bank,,stays,1,
+H-12060,M12 × 60 screw,28,72x18x18,0.077,pocket,shared,bank,,medium,1,
+H-12070,Screw M12×70,4,79x17x17,0.084,pocket,booster screws,2W,-16.25,m,1,19
+H-12080,M12 × 80 screw,88,92x18x18,0.1,pocket,shared,bank,,medium,1,
+H-12090,M12 × 90 screw,14,102x18x18,0.109,pocket,chest screws,6W,-8.25,h,1,5
+H-12100,M12 × 100 screw,4,112x17x17,0.131,pocket,chest screws,6W,-8.25,h,1,18
+H-12120,M12 × 120 screw,8,132x18x18,0.153,pocket,chest screws,6W,-9.05,h,1,22
+H-12130,Screw M12×130,12,142x18x18,0.16,hand,booster screws,2W,-17.05,m,1,3
+H-12150,M12 × 150 screw,4,162x18x18,0.185,pocket,chest screws,6W,-9.05,h,1,20
+H-12160,Screw M12×160,2,172x18x18,0.148,pocket,booster screws,2W,-17.05,m,1,21
+H-12290,Screw M12×290,6,299x17x17,0.284,pocket,booster screws,2W,-16.25,m,1,16
+H-16030,M16 × 30 screw,8,46x24x24,0.106,pocket,chest screws,6W,-9.05,h,1,17
+H-16040,M16 × 40 screw,32,56x23x23,0.116,pocket,leg engines,1W,-17.85,m,1,1
+H-16050,M16 × 50 screw,50,66x24x24,0.132,pocket,chest screws,6W,-8.25,h,1,15
+H-16055,Screw M16×55,24,71x24x24,0.146,pocket,booster screws,2W,-16.25,m,1,15
+H-16060,M16 × 60 screw,38,76x24x24,0.155,pocket,shared,bank,,medium,1,
+H-16080,M16 × 80 screw,6,96x24x24,0.175,pocket,chest screws,6W,-8.25,h,1,9
+H-16100,M16 × 100 screw,24,116x23x23,0.225,pocket,chest screws,6W,-8.25,h,1,23
+H-16120,M16 × 120 screw,18,136x24x24,0.26,pocket,chest screws,6W,-8.25,h,1,21
+H-16150,M16 × 150 screw,8,166x24x24,0.344,pocket,chest screws,6W,-9.05,h,1,19
+H-16160,M16 × 160 screw,10,176x24x24,0.364,pocket,chest screws,6W,-8.25,h,1,11
+H-20060,M20 × 60 screw,38,80x30x30,0.26,pocket,shared,bank,,medium,1,
+H-20100,M20 × 100 screw,8,120x29x29,0.356,pocket,chest screws,6W,-8.25,h,1,47
+H-20120,M20 × 120 screw,10,140x30x29,0.425,pocket,chest screws,6W,-8.25,h,1,19
+H-20160,M20 × 160 screw,18,180x30x30,0.535,pocket,chest screws,6W,-8.25,h,2,1
+H-24050,Bolt M24×50,32,74x35x35,0.38,hand,leg engines,1W,-17.85,m,1,12
+H-24100,M24 × 100 screw,18,124x36x36,0.538,pocket,shared,bank,,large,1,
+H-24140,M24 × 140 screw,4,164x36x36,0.736,pocket,chest screws,6W,-8.25,h,1,7
+H-24170,Screw M24×170,12,194x36x35,0.814,hand,booster screws,2W,-16.25,m,1,21
+H-24200,M24 × 200 screw,8,224x35x35,0.93,pocket,chest screws,6W,-8.25,h,1,50
+H-24300,M24 × 300 screw,8,324x35x35,1.476,pocket,chest screws,6W,-8.25,h,2,3
+L-06012,M6 × 12 low screw,12,16x10x10,0.005,pocket,chest screws,6W,-8.25,h,1,35
+L-06016,M6 × 16 low screw,10,20x10x10,0.006,pocket,chest screws,6W,-8.25,h,1,37
+L-06020,M6 × 20 low screw,6,24x10x10,0.007,pocket,chest screws,6W,-8.25,h,1,44
+L-08012,M8 × 12 low screw,18,18x13x13,0.01,pocket,chest screws,6W,-8.25,h,1,33
+L-08020,M8 × 20 low screw,6,26x13x13,0.014,pocket,chest screws,6W,-8.25,h,1,45
+L-08030,M8 × 30 low screw,4,36x13x13,0.018,pocket,chest screws,6W,-8.25,h,1,34
+L-08040,M8 × 40 low screw,14,46x13x13,0.02,pocket,chest screws,6W,-8.25,h,1,39
+L-08050,M8 × 50 low screw,12,56x13x13,0.026,pocket,chest screws,6W,-8.25,h,1,38
+L-10025,M10 × 25 low screw,8,32x16x16,0.027,pocket,chest screws,6W,-8.25,h,1,36
+L-10045,M10 × 45 low screw,4,52x16x16,0.036,pocket,chest screws,6W,-8.25,h,1,42
+L-10060,M10 × 60 low screw,2,67x16x16,0.043,pocket,chest screws,6W,-8.25,h,1,41
+L-10085,M10 × 85 low screw,4,92x16x16,0.067,pocket,chest screws,6W,-8.25,h,1,40
+L-16090,M16 × 90 low screw,4,101x25x25,0.17,pocket,chest screws,6W,-8.25,h,1,43
+LG-441,Engine retaining ring,4,860x860x65,83.604,two-hand,leg engines,1E,-19.45,P,1,1
+LG-453,Nozzle clamp half,8,659x659x43,15.647,hand,leg engines,1E,-16.25,L,1,1
+LG-454,Valve block,4,216x130x68,2.757,hand,leg engines,1W,-17.85,m,1,21
+LG-455-A,Front collar band half,8,703x703x50,11.954,hand,leg engines,1E,-17.85,L,1,1
+LG-455-B,Rear collar band half,8,771x771x50,11.95,hand,leg engines,1B,end wall,P,1,1
+LG-601,Bulkhead,4,624x624x131,46.255,two-hand,leg engines,1W,-19.45,L,1,1
+LG-602,Rod guide,4,191x191x132,3.981,hand,leg engines,5W,-17.85,v,1,6
+LG-603,Guide bush,8,80x80x30,0.884,pocket,leg engines,1W,-17.85,m,1,11
+LG-604,Injector ring,4,568x568x34,32.995,two-hand,leg engines,1W,-19.45,L,1,2
+LG-605,Inner wall,4,408x408x140,8.297,two-hand,leg engines,1B,end wall,k,2,1
+LG-606,Injector,72,34x29x25,0.108,pocket,leg engines,5W,-17.85,v,1,8
+LG-607,Throttle rod,4,333x48x48,3.952,two-hand,leg engines,1W,-17.85,m,1,2
+LG-608,Yoke,4,144x92x8,0.347,hand,leg engines,1W,-17.85,m,1,3
+LG-609,Crank stand,8,168x93x24,0.339,hand,leg engines,1W,-17.85,m,1,4
+LG-610,Connecting rod,4,58x50x16,0.15,hand,leg engines,1W,-17.85,m,1,22
+LG-611,Connecting rod pin,4,42x12x12,0.04,pocket,leg engines,5W,-17.85,v,1,1
+LG-612,Crankshaft,4,118x44x44,0.43,hand,leg engines,1W,-17.85,m,1,5
+LG-613,Bearing cap,8,84x27x18,0.092,pocket,leg engines,1W,-17.85,m,1,6
+LG-614,Connecting rod cap,4,50x19x16,0.063,pocket,leg engines,5W,-17.85,v,1,3
+LG-615,Hand knob,4,59x59x14,0.089,pocket,leg engines,1W,-17.85,m,1,7
+LG-616,Metering valve,8,121x84x54,0.794,hand,leg engines,1W,-17.85,m,1,8
+LG-617,Needle sleeve,8,16x16x8,0.001,pocket,leg engines,5W,-18.65,w,1,2
+LG-618,Needle,8,78x24x24,0.076,pocket,leg engines,1W,-17.85,m,1,10
+LG-619,Valve plug,8,40x35x12,0.089,pocket,leg engines,5W,-17.85,v,1,5
+LG-620,Plug spring,4,180x146x146,2.375,hand,leg engines,1W,-17.85,m,1,23
+LG-621,Plug,4,379x379x81,11.621,two-hand,leg engines,1B,end wall,k,1,5
+LG-622,Plug ring,8,393x393x8,0.116,hand,leg engines,5W,-17.85,v,1,9
+LG-623,Plug face,4,380x380x28,14.04,two-hand,leg engines,5W,-17.85,v,1,10
+LG-624,Nose cap,4,92x92x22,0.609,pocket,leg engines,1W,-17.85,m,1,13
+LG-625,Carbon brick,48,146x144x33,0.844,hand,leg engines,5W,-18.65,w,1,5
+LG-626,Hoop,4,566x566x6,0.544,hand,leg engines,1E,-13.05,L,1,1
+LG-627,Throat ring,4,566x566x56,5.069,two-hand,leg engines,1E,-13.05,L,1,2
+LG-628,Chamber,4,704x704x246,74.308,two-hand,leg engines,1E,-14.65,L,1,2
+LG-629,Belt,4,636x636x30,1.783,hand,leg engines,1E,-16.25,L,1,2
+LG-630,Throttle motor,4,104x103x60,2.57,hand,leg engines,1W,-17.85,m,1,15
+LG-631,Belt wire,4,627x627x3,0.131,hand,leg engines,1W,-17.85,m,1,14
+LG-632,Igniter,8,125x26x22,0.048,pocket,leg engines,1W,-17.85,m,1,16
+LG-633,Igniter box,4,92x70x48,0.257,pocket,leg engines,1W,-17.85,m,1,17
+LG-634,Contact post,4,41x28x18,0.023,pocket,leg engines,5W,-17.85,v,1,13
+LG-635,Loom,4,365x293x85,0.124,hand,leg engines,1W,-17.85,m,1,18
+LG-638,Cover post,24,146x28x24,0.555,hand,leg engines,1W,-17.85,m,1,19
+LG-639,Head cover,4,415x400x155,25.24,two-hand,leg engines,1B,end wall,k,2,3
+LG-640,Feed pipe,8,82x34x34,0.206,pocket,leg engines,1W,-17.85,m,1,20
+LG-641,Contact plug,4,55x18x18,0.015,pocket,leg engines,5W,-17.85,v,1,15
+LG-642,Bronze liner,4,770x770x574,33.496,two-hand,leg engines,5W,-14.65,P,2,1
+LG-643,Heat blanket,8,620x620x320,0.525,hand,leg engines,1W,-14.65,L,4,1
+LG-644,Bell shell,8,712x712x544,39.612,two-hand,leg engines,1E,-9.85,L,4,1
+LG-645,Joint ring,4,411x411x6,0.518,hand,leg engines,5W,-17.85,v,1,12
+N-08,M8 nut,32,15x15x6,0.006,pocket,chest screws,6W,-9.05,h,1,7
+N-10,M10 nut,16,20x17x8,0.014,pocket,shared,bank,,small,1,
+N-12,Nut M12,24,21x18x10,0.017,pocket,booster screws,2W,-17.85,v,1,6
+N-16,M16 nut,22,28x27x13,0.037,pocket,shared,bank,,small,1,
+N-20,M20 nut,10,35x30x16,0.081,pocket,shared,bank,,small,1,
+N-24,M24 nut,15,42x36x19,0.124,pocket,chest screws,6W,-8.25,h,1,31
+N-36,M36 nut,9,64x55x29,0.411,pocket,shared,bank,,large,1,
+OR-008,Seal ring 8,2,12x12x2,0.0,pocket,chest screws,6W,-9.05,h,1,6
+OR-010,Seal ring 10,11,17x17x3,0.001,pocket,chest screws,6W,-8.25,h,1,49
+OR-016,Seal ring 16,4,24x24x4,0.001,pocket,shared,bank,,small,1,
+OR-020,Seal ring 20,2,20x20x2,0.0,pocket,chest screws,6W,-9.05,h,1,5
+OR-024,Round seal Ø24,8,24x24x4,0.001,pocket,leg engines,5W,-17.85,v,1,4
+OR-026,Seal ring 26,21,31x31x3,0.001,pocket,shared,bank,,small,1,
+OR-028,Round seal Ø28,4,28x28x3,0.001,pocket,booster screws,2W,-17.85,v,1,5
+OR-037,Round seal Ø37,8,37x37x4,0.002,pocket,booster screws,2W,-17.85,v,1,3
+OR-038,Round seal Ø38,4,37x37x4,0.002,pocket,booster screws,2W,-17.85,v,1,4
+OR-050,Round seal Ø50,2,53x53x2,0.001,pocket,chest screws,6W,-8.25,h,1,54
+OR-066,Round seal Ø66,2,66x66x4,0.004,pocket,booster screws,2W,-16.25,m,1,12
+OR-068,Round seal Ø68,2,69x69x4,0.004,pocket,booster screws,2W,-16.25,m,1,9
+OR-072,Round seal Ø72,4,72x72x3,0.003,pocket,booster screws,2W,-16.25,m,1,4
+OR-080,Round seal Ø80,2,79x79x3,0.005,pocket,booster screws,2W,-16.25,m,1,13
+OR-098,Round seal Ø98,2,98x98x2,0.003,pocket,booster screws,2W,-16.25,m,1,7
+OR-1008,Round seal Ø1008,2,1012x1012x19,0.622,pocket,floor,P1,,by hand,2,
+OR-1050,Round seal Ø1050,2,1053x1053x4,0.058,hand,floor,P0,,by hand,2,
+OR-120,Round seal Ø120,2,148x148x2,0.011,pocket,booster screws,2W,-17.05,m,1,14
+OR-150,Round seal Ø150,1,146x146x4,0.013,pocket,chest screws,6W,-9.85,v,1,4
+OR-218,Round seal Ø218,6,219x219x2,0.007,hand,booster screws,2W,-16.25,m,1,5
+OR-280,Window seal,1,360x320x4,0.18,pocket,chest screws,6W,-9.85,v,1,2
+OR-288,Round seal Ø288,2,289x289x4,0.019,hand,booster screws,2W,-17.05,m,1,23
+OR-327,Round seal Ø327,4,331x331x4,0.021,pocket,booster screws,2W,-16.25,m,1,22
+OR-374,Round seal Ø374,4,376x376x4,0.022,pocket,leg engines,5W,-17.85,v,1,14
+OR-400,Round seal,1,399x399x8,0.09,pocket,chest screws,6W,-9.85,v,1,1
+OR-410,Round seal Ø410,4,412x412x4,0.028,pocket,booster screws,2W,-17.85,v,1,2
+OR-412,Round seal Ø412,4,415x415x3,0.015,pocket,leg engines,5W,-17.85,v,1,7
+OR-470,Round seal Ø470,4,473x473x3,0.02,pocket,leg engines,5W,-18.65,w,1,3
+OR-536,Round seal Ø536,4,539x539x3,0.021,pocket,leg engines,5W,-18.65,w,1,4
+OR-552,Round seal Ø552,4,552x552x3,0.041,hand,booster screws,2W,-18.65,L,1,1
+OR-590,Round seal Ø590,4,596x596x4,0.046,hand,leg engines,1E,-14.65,L,1,1
+OR-672,Round seal Ø672,2,672x672x4,0.025,pocket,booster screws,2W,-18.65,L,1,2
+OR-754,Ring seal,2,762x762x5,0.198,pocket,floor,C1,,by hand,2,
+OR-884,Round seal Ø884,2,888x888x4,0.052,hand,floor,P0,,by hand,2,
+OR-890,Round seal Ø890,2,894x894x4,0.037,pocket,floor,P1,,by hand,2,
+OR-898,Round seal Ø898,2,898x898x4,0.357,hand,floor,P0,,by hand,2,
+OR-956,Round seal Ø956,4,960x960x4,0.078,pocket,floor,P1,,by hand,4,
+P-02012,Ø2 × 12 split pin,4,12x2x2,0.0,pocket,chest screws,6W,-9.05,h,1,8
+P-02016,Ø2 × 16 split pin,8,16x2x2,0.0,pocket,chest screws,6W,-9.05,h,1,10
+P-03020,Ø3 × 20 split pin,2,20x3x3,0.001,pocket,chest screws,6W,-9.05,h,1,1
+P-03025,Split pin 3×25,6,25x3x3,0.001,pocket,booster screws,2W,-17.85,v,1,11
+P-06070,Ø6 × 70 split pin,4,70x6x6,0.017,pocket,chest screws,6W,-8.25,h,1,24
+R-10,Spring ring Ø10,16,17x17x1,0.001,pocket,chest screws,6W,-8.25,h,1,60
+R-100,Spring ring Ø100,8,102x102x2,0.044,pocket,booster screws,2W,-17.05,m,1,13
+R-110,Spring ring Ø110,2,119x119x4,0.085,pocket,booster screws,2W,-16.25,m,1,18
+R-12,Spring ring Ø12,16,19x19x1,0.002,pocket,shared,bank,,small,1,
+R-120,Ø120 spring ring,2,134x134x4,0.1,pocket,chest screws,6W,-9.85,v,1,3
+R-14,Spring ring Ø14,2,23x23x1,0.003,pocket,chest screws,6W,-9.05,h,1,23
+R-16,Spring ring Ø16,11,23x23x2,0.003,pocket,shared,bank,,small,1,
+R-18,Spring ring Ø18,3,25x25x2,0.004,pocket,chest screws,6W,-9.05,h,1,12
+R-20,Spring ring Ø20,8,26x26x1,0.003,pocket,chest screws,6W,-9.05,h,1,2
+R-25,Spring ring Ø25,2,34x34x1,0.005,pocket,chest screws,6W,-8.25,h,1,55
+R-282,Spring ring Ø282,2,285x285x3,0.176,hand,booster screws,2W,-17.05,m,1,22
+R-40,Spring ring Ø40,14,51x51x2,0.013,pocket,chest screws,6W,-8.25,h,1,51
+R-44,Spring ring Ø44,5,54x54x3,0.023,pocket,shared,bank,,small,1,
+R-50,Spring ring Ø50,2,58x58x3,0.022,pocket,booster screws,2W,-17.05,m,1,6
+R-62,Spring ring Ø62,4,67x67x1,0.012,pocket,booster screws,2W,-16.25,m,1,3
+R-732,Big spring ring,2,747x747x7,3.68,hand,floor,C1,,by hand,2,
+R-80,Spring ring Ø80,4,83x83x2,0.049,pocket,booster screws,2W,-16.25,m,1,10
+W-08,M8 washer,24,17x17x2,0.003,pocket,shared,bank,,small,1,
+W-10,M10 washer,44,21x21x2,0.004,pocket,shared,bank,,small,1,
+W-12,M12 washer,78,24x24x3,0.007,pocket,shared,bank,,stays,1,
+W-16,M16 washer,56,30x30x3,0.012,pocket,shared,bank,,small,1,
+W-20,M20 washer,14,40x40x3,0.022,pocket,shared,bank,,small,1,
+W-24,M24 washer,43,44x44x4,0.035,pocket,shared,bank,,stays,1,
+W-36,M36 washer,6,65x65x6,0.111,pocket,shared,bank,,stays,1,

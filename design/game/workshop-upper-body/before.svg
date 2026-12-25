@@ -2,7 +2,7 @@
 <title>01   /   Workshop today</title>
 <rect x="0.00" y="0.00" width="1150.00" height="1010.00" fill="#f7f6ef" stroke="none" stroke-width="0.85"/>
 <text x="32.00" y="43.00" text-anchor="start" font-family="Arial" font-size="27" font-weight="700" fill="#15374a">01   /   Workshop today</text>
-<text x="33.00" y="71.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="400" fill="#567183">The three extensions, leg pickup positions and shared drawers are already here.</text>
+<text x="33.00" y="71.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="400" fill="#567183">The four deep aisles, leg pickup positions and shared drawers are already here.</text>
 <rect x="38.10" y="302.10" width="555.80" height="667.80" fill="#ffffff" stroke="#15374a" stroke-width="0.8"/>
 <rect x="346.10" y="122.90" width="56.70" height="179.20" fill="#ffffff" stroke="#15374a" stroke-width="0.8"/>
 <rect x="289.40" y="122.90" width="56.70" height="179.20" fill="#ffffff" stroke="#15374a" stroke-width="0.8"/>
@@ -225,8 +225,8 @@
 <rect x="433.74" y="392.96" width="7.14" height="1.68" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
 <rect x="432.76" y="392.96" width="1.96" height="1.68" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
 <rect x="440.18" y="392.96" width="1.40" height="1.68" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
-<rect x="415.40" y="302.80" width="2.80" height="126.00" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
-<rect x="440.60" y="302.80" width="2.80" height="126.00" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
+<rect x="415.40" y="302.80" width="2.80" height="116.20" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
+<rect x="440.60" y="302.80" width="2.80" height="116.20" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
 <rect x="415.54" y="326.74" width="2.52" height="2.52" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
 <rect x="415.54" y="392.54" width="2.52" height="2.52" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
 <rect x="440.74" y="326.74" width="2.52" height="2.52" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
@@ -436,16 +436,16 @@
 <rect x="337.70" y="355.30" width="8.40" height="11.20" fill="#d3dee1" stroke="#567183" stroke-width="0.5"/>
 <rect x="337.70" y="344.10" width="8.40" height="11.20" fill="#d3dee1" stroke="#567183" stroke-width="0.5"/>
 <rect x="337.70" y="321.70" width="8.40" height="22.40" fill="#d3dee1" stroke="#567183" stroke-width="0.5"/>
-<rect x="346.10" y="288.10" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
+<rect x="346.10" y="288.10" width="8.40" height="22.40" fill="#d3dee1" stroke="#567183" stroke-width="0.5"/>
 <rect x="346.10" y="265.70" width="8.40" height="22.40" fill="#d3dee1" stroke="#567183" stroke-width="0.5"/>
-<rect x="346.10" y="243.30" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
+<rect x="346.10" y="243.30" width="8.40" height="22.40" fill="#d3dee1" stroke="#567183" stroke-width="0.5"/>
 <rect x="346.10" y="232.10" width="8.40" height="11.20" fill="#d3dee1" stroke="#567183" stroke-width="0.5"/>
-<rect x="346.10" y="220.90" width="8.40" height="11.20" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
+<rect x="346.10" y="220.90" width="8.40" height="11.20" fill="#d3dee1" stroke="#567183" stroke-width="0.5"/>
 <rect x="346.10" y="198.50" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="346.10" y="176.10" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="346.10" y="164.90" width="8.40" height="11.20" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
-<rect x="346.10" y="142.50" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
-<rect x="346.10" y="131.30" width="8.40" height="11.20" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
+<rect x="346.10" y="153.70" width="8.40" height="11.20" fill="#d3dee1" stroke="#567183" stroke-width="0.5"/>
+<rect x="346.10" y="131.30" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="394.40" y="265.70" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="394.40" y="254.50" width="8.40" height="11.20" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="394.40" y="232.10" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
@@ -510,7 +510,7 @@
 <rect x="119.30" y="176.10" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="119.30" y="153.70" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="119.30" y="131.30" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
-<rect x="167.60" y="265.70" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
+<rect x="167.60" y="265.70" width="8.40" height="22.40" fill="#d3dee1" stroke="#567183" stroke-width="0.5"/>
 <rect x="167.60" y="243.30" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="167.60" y="220.90" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
 <rect x="167.60" y="198.50" width="8.40" height="22.40" fill="#ffffff" stroke="#567183" stroke-width="0.5"/>
@@ -558,53 +558,53 @@
 <text x="687.00" y="124.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#15374a">5 m</text>
 <text x="781.00" y="123.00" text-anchor="start" font-family="Arial" font-size="14" font-weight="400" fill="#567183">x → East     /     z ↓ Gantry</text>
 <rect x="607.00" y="156.00" width="36.00" height="25.00" fill="#d3dee1" stroke="none" stroke-width="0.85"/>
-<text x="625.00" y="174.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">1–6</text>
+<text x="625.00" y="174.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">1–9</text>
 <text x="654.00" y="173.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Parts hall</text>
-<text x="654.00" y="193.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Each aisle has 2.85 m clear between closed fronts.</text>
-<rect x="607.00" y="213.00" width="36.00" height="25.00" fill="#d3dee1" stroke="none" stroke-width="0.85"/>
-<text x="625.00" y="231.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">A</text>
-<text x="654.00" y="230.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Arm cassette</text>
-<text x="654.00" y="250.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">The cassette stays beside the hall.</text>
-<rect x="607.00" y="270.00" width="36.00" height="25.00" fill="#80b5d5" stroke="none" stroke-width="0.85"/>
-<text x="625.00" y="288.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">1–4</text>
-<text x="654.00" y="287.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Workbenches</text>
-<text x="654.00" y="307.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Stands and long holds only, no nests.</text>
-<rect x="607.00" y="327.00" width="36.00" height="25.00" fill="#50b8a3" stroke="none" stroke-width="0.85"/>
-<text x="625.00" y="345.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">R</text>
-<text x="654.00" y="344.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Heavy module rig</text>
-<text x="654.00" y="364.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">The hip, core and boosters use it in turn.</text>
-<rect x="607.00" y="384.00" width="36.00" height="25.00" fill="#80b5d5" stroke="none" stroke-width="0.85"/>
-<text x="625.00" y="402.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">L</text>
-<text x="654.00" y="401.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Leg parking</text>
-<text x="654.00" y="421.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">The six blue leg members stay on the west floor.</text>
-<rect x="607.00" y="441.00" width="36.00" height="25.00" fill="#d3dee1" stroke="none" stroke-width="0.85"/>
-<text x="625.00" y="459.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">G</text>
-<text x="654.00" y="458.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Gantry</text>
-<text x="654.00" y="478.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Keep the two lifts, towers and access lanes.</text>
-<rect x="607.00" y="498.00" width="36.00" height="25.00" fill="#e38365" stroke="none" stroke-width="0.85"/>
-<text x="625.00" y="516.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">T</text>
-<text x="654.00" y="515.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Thigh plates</text>
-<text x="654.00" y="535.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Their stand moves forward to clear the chest bay.</text>
-<rect x="607.00" y="555.00" width="36.00" height="25.00" fill="#e38365" stroke="none" stroke-width="0.85"/>
-<text x="625.00" y="573.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">H</text>
-<text x="654.00" y="572.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Head and shoulder stores</text>
-<text x="654.00" y="592.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Remove the finished deliveries as loose parts arrive.</text>
-<rect x="607.00" y="612.00" width="36.00" height="25.00" fill="#e38365" stroke="none" stroke-width="0.85"/>
-<text x="625.00" y="630.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">A2</text>
-<text x="654.00" y="629.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Right arm delivery</text>
-<text x="654.00" y="649.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Remove the finished delivery with the arm build.</text>
-<rect x="607.00" y="669.00" width="36.00" height="25.00" fill="#e38365" stroke="none" stroke-width="0.85"/>
-<text x="625.00" y="687.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">C</text>
-<text x="654.00" y="686.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Chest delivery</text>
-<text x="654.00" y="706.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">The new beam row replaces the ready chest.</text>
-<rect x="607.00" y="726.00" width="36.00" height="25.00" fill="#e38365" stroke="none" stroke-width="0.85"/>
-<text x="625.00" y="744.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">D</text>
-<text x="654.00" y="743.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Core delivery</text>
-<text x="654.00" y="763.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Remove this stand in the first new slice.</text>
-<rect x="607.00" y="783.00" width="36.00" height="25.00" fill="#e38365" stroke="none" stroke-width="0.85"/>
-<text x="625.00" y="801.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">B</text>
-<text x="654.00" y="800.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Backpack delivery</text>
-<text x="654.00" y="820.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Replace with loose parts and separate supports.</text>
-<text x="607.00" y="864.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Red marks retiring or moved stock.</text>
-<text x="607.00" y="892.00" text-anchor="start" font-family="Arial" font-size="14" font-weight="400" fill="#567183">Outlined racks include leg and knee reservations.</text>
+<text x="654.00" y="193.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Aisles 1, 2, 3 and 5 are deep today.</text>
+<rect x="607.00" y="209.00" width="36.00" height="25.00" fill="#d3dee1" stroke="none" stroke-width="0.85"/>
+<text x="625.00" y="227.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">A</text>
+<text x="654.00" y="226.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Arm cassette</text>
+<text x="654.00" y="246.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">The cassette stays beside the hall.</text>
+<rect x="607.00" y="262.00" width="36.00" height="25.00" fill="#80b5d5" stroke="none" stroke-width="0.85"/>
+<text x="625.00" y="280.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">1–4</text>
+<text x="654.00" y="279.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Workbenches</text>
+<text x="654.00" y="299.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Stands and long holds only, no nests.</text>
+<rect x="607.00" y="315.00" width="36.00" height="25.00" fill="#50b8a3" stroke="none" stroke-width="0.85"/>
+<text x="625.00" y="333.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">R</text>
+<text x="654.00" y="332.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Heavy module rig</text>
+<text x="654.00" y="352.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">The hip, core and boosters use it in turn.</text>
+<rect x="607.00" y="368.00" width="36.00" height="25.00" fill="#80b5d5" stroke="none" stroke-width="0.85"/>
+<text x="625.00" y="386.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">L</text>
+<text x="654.00" y="385.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Leg parking</text>
+<text x="654.00" y="405.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">The six blue leg members stay on the west floor.</text>
+<rect x="607.00" y="421.00" width="36.00" height="25.00" fill="#d3dee1" stroke="none" stroke-width="0.85"/>
+<text x="625.00" y="439.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">G</text>
+<text x="654.00" y="438.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Gantry</text>
+<text x="654.00" y="458.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Keep the two lifts, towers and access lanes.</text>
+<rect x="607.00" y="474.00" width="36.00" height="25.00" fill="#e38365" stroke="none" stroke-width="0.85"/>
+<text x="625.00" y="492.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">T</text>
+<text x="654.00" y="491.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Thigh plates</text>
+<text x="654.00" y="511.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Their stand moves forward to clear the chest bay.</text>
+<rect x="607.00" y="527.00" width="36.00" height="25.00" fill="#e38365" stroke="none" stroke-width="0.85"/>
+<text x="625.00" y="545.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">H</text>
+<text x="654.00" y="544.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Head and shoulder stores</text>
+<text x="654.00" y="564.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Remove the finished deliveries as loose parts arrive.</text>
+<rect x="607.00" y="580.00" width="36.00" height="25.00" fill="#e38365" stroke="none" stroke-width="0.85"/>
+<text x="625.00" y="598.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">A2</text>
+<text x="654.00" y="597.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Right arm delivery</text>
+<text x="654.00" y="617.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Remove the finished delivery with the arm build.</text>
+<rect x="607.00" y="633.00" width="36.00" height="25.00" fill="#e38365" stroke="none" stroke-width="0.85"/>
+<text x="625.00" y="651.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">C</text>
+<text x="654.00" y="650.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Chest delivery</text>
+<text x="654.00" y="670.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">The new beam row replaces the ready chest.</text>
+<rect x="607.00" y="686.00" width="36.00" height="25.00" fill="#e38365" stroke="none" stroke-width="0.85"/>
+<text x="625.00" y="704.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">D</text>
+<text x="654.00" y="703.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Core delivery</text>
+<text x="654.00" y="723.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Remove this stand in the first new slice.</text>
+<rect x="607.00" y="739.00" width="36.00" height="25.00" fill="#e38365" stroke="none" stroke-width="0.85"/>
+<text x="625.00" y="757.00" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#15374a">B</text>
+<text x="654.00" y="756.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Backpack delivery</text>
+<text x="654.00" y="776.00" text-anchor="start" font-family="Arial" font-size="13" font-weight="400" fill="#567183">Replace with loose parts and separate supports.</text>
+<text x="607.00" y="816.00" text-anchor="start" font-family="Arial" font-size="15" font-weight="700" fill="#15374a">Red marks retiring or moved stock.</text>
+<text x="607.00" y="844.00" text-anchor="start" font-family="Arial" font-size="14" font-weight="400" fill="#567183">Outlined racks include leg and knee reservations.</text>
 </svg>
