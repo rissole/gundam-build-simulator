@@ -25,8 +25,8 @@ The chest is designed from single pieces in 20 sub-assemblies: 3,850 pieces, 916
 
 - **Overlaps:** every sub-assembly passes at 1.5 mm. Planned squeezes are named in each file's `fits`.
 - **One number, one shape:** [shapes.py](../../../torso/chest/parts/shapes.py) compares every copy. Pieces that fit both sides by turning round are one part; the rest are `-R` and `-L`. Shared screws, washers, nuts and rings have one size, in `kit.py`; `L-ddlll` is a screw with a low head.
-- **Modelling's questions:** CH-176 was in two pieces: its ring now joins its disc. CH-420 slides in along the shaft, between the coupling's halves. The hole in CH-361 is Ø80, 10 mm from the edge (modelled, so it needs another run). Joined up: 915, 916, 971, 978-A. CH-888-L is now a true mirror image. The grip halves are CH-774-A and -B, because they are two different parts. 911-L, 852 and the blades 878-B are right in the design: their copies are exact, so the placing tool misses a turn.
-- **Already modelled (runs 1 and 2):** CH-110, 113, 115, 118, 204, 205, 207, 226 and 252 are now `-R` as modelled and `-L` mirrored. Only CH-110 changed shape: its peg is 24 mm long, not 28, because it stood in a bolt's head.
+- **Modelling's questions:** CH-176 was in two pieces: its ring now joins its disc. CH-420 slides in along the shaft, between the coupling's halves. The hole in CH-361 is Ø80, 10 mm from the edge (already modelled with Ø100). Joined up: 915, 916, 971, 978-A. CH-888-L is now a true mirror image. The grip halves are CH-774-A and -B, because they are two different parts. 911-L, 852 and the blades 878-B are right in the design: their copies are exact, so the placing tool misses a turn.
+- **Already modelled (runs 1 and 2):** CH-110, 113, 115, 118, 204, 205, 207, 226 and 252 are now `-R` as modelled and `-L` mirrored. Of the 45 parts in runs 1 to 3 only two changed shape: CH-110 (its peg is 24 mm long, not 28, because it stood in a bolt's head) and CH-361 (the cable hole, Ø80).
 
 **Next**
 
