@@ -23,7 +23,7 @@ rules and order is [kit.md](kit.md): read it whole, once. Where this brief and `
 ## Done
 
 Slice 0 (light, floor, blue ribbed walls, columns, roof lamps, strays; **not** V4g, the finish on the grey stand-in parts). The crane teleporter with
-its landing. Storage models S1 and S2: 41 GLBs in `models/workshop/output/`, reviewed, **not in the game**. Fonts in `fonts/`, **not in the game**.
+its landing. Storage models S1 and S2: 43 GLBs in `models/workshop/output/`, reviewed, **not in the game**. Fonts in `fonts/`, **not in the game**.
 
 ## Left, in this order
 
