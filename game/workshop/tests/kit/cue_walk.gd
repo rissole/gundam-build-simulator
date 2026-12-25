@@ -122,12 +122,16 @@ func work_page(owner: String, page: int, allowed: Array) -> void:
 				if undo(owner):
 					probe("after Z")
 					Staging.fill(game,owner,[sid],1);sync()
-				probe("one in")
-			elif before==open.size() and open.find(sid)==open.size()/2:probe("half in")
+				if _hand_work():probe("one in")
+			elif before==open.size() and open.find(sid)==open.size()/2 and _hand_work():probe("half in")
 		if not moved:break
 	_busy=false
 
 func placed(_owner: String, _sid: String) -> void:pass
+
+## Whether pieces are still what the page asks for: machine work is looked at once its machine
+## has come to it (manual_walk.gd _settled()).
+func _hand_work() -> bool:return place.machine_load(current().step).is_empty() and not place.objective_slots(current().step).is_empty() if not current().is_empty() else false
 
 # --------------------------------------------------------------- the looks
 func sync() -> void:
@@ -163,16 +167,19 @@ func probe(state: String) -> void:
 	var slots: Array=place.objective_slots(step)
 	var load: Dictionary=place.machine_load(step) if place.has_method("machine_load") else {}
 	if at.objective.get("op","")!="" and slots.is_empty() and load.is_empty():
+		# The parts come first (a walkway's page): their shelves are what is lit.
+		if place.fetching_first():
+			_shelves(at,state,place.pickup_sources())
+			return
 		seen.control=_control(at,state)
 		return
 	# Hand work: empty hands first.
 	var owner: String=str(step.owner)
 	var sources: Array=place.pickup_sources()
-	for found in sources:
-		if found.has("bin") and game.model.count_at(found.bin,"bin")<1:fault(at,state,"the cue sends the player to the empty shelf of "+str(found.bin))
+	_shelves(at,state,sources)
 	var places: Array=place.placements() if sources.is_empty() else []
 	var asked: Array=guide.asked_entries().filter(func(entry):return is_instance_valid(entry.get("node")) and entry.node.is_visible_in_tree())
-	seen.fetch=", ".join(sources.map(func(found):return str(found.get("bin",found.get("loose",found.get("trolley",found.get("pickup","?"))))))) if not sources.is_empty() else ("build to hang up" if places.any(func(p):return p.has("pickup")) else seen.fetch)
+	if sources.is_empty() and places.any(func(p):return p.has("pickup")):seen.fetch="build to hang up"
 	if sources.is_empty() and places.is_empty() and asked.is_empty():
 		fault(at,state,"nothing is lit with empty hands"+_why(owner,slots))
 		return
@@ -184,6 +191,12 @@ func probe(state: String) -> void:
 		if not spec.has("assembly") or not _open(owner,sid) or not _ready(owner,sid):continue
 		for found in place._build_sources({spec.assembly:str(spec.get("milestone",""))}).slice(0,1):
 			carry_build(found.build,func():return _green(at,state,func(target):return target.get("mount","")==sid and target.get("owner","")==owner,game.mount_point(sid,owner,found.build)),at,state)
+
+## The places lit to fetch from, each with something there.
+func _shelves(at: Dictionary, state: String, sources: Array) -> void:
+	for found in sources:
+		if found.has("bin") and game.model.count_at(found.bin,"bin")<1:fault(at,state,"the cue sends the player to the empty shelf of "+str(found.bin))
+	if not sources.is_empty():row(at).fetch=", ".join(sources.map(func(found):return str(found.get("bin",found.get("loose",found.get("trolley",found.get("pickup","?")))))))
 
 func _why(owner: String, slots: Array) -> String:
 	var reasons:={}

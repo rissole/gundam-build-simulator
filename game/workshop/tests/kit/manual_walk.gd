@@ -8,6 +8,8 @@ const Stages=preload("res://scripts/build_stages.gd")
 ## Stages whose chapters are not named like them.
 const CHAPTERS := {"foot":["left_foot_frame"],"actuator":["left_foot_core"],"foot_drives":["left_foot_drives"],"foot_sole":["left_foot_sole"],
 	"pelvis":["pelvis_delivery"],"head_sensors":["head_sensors","face"]}
+## Seconds a machine may take to come to its next objective by itself.
+const PATIENCE:=3
 var stages: RefCounted
 var chapters: Array
 
@@ -22,9 +24,13 @@ func walk(stage: String, from: int = 1, to: int = 9999) -> void:
 		if at.is_empty() or str(at.step.chapter.id) not in chapters:break
 		var number:=_number(at)
 		looking=number>=from and number<=to
+		_met(at)
 		var was:=_key()
+		await _settled(at)
 		var error: String=await _do(at)
 		sync()
+		if _key()==was and await _asides(at,error):
+			error=await _do(current());sync()
 		if _key()==was:
 			fault(at,"worked","the manual does not go on: "+(error if not error.is_empty() else "the work changed nothing"))
 			break
@@ -36,6 +42,30 @@ func walk(stage: String, from: int = 1, to: int = 9999) -> void:
 		for index in maxi(1,objectives.size()):
 			if not rows.has("%s %d %d"%[step.owner,step.page,index if not objectives.is_empty() else -1]):faults.append("%s p%d.%d %s: never reached"%[step.owner,step.page,index+1,step.definition.get("step",step.title)])
 
+## What a machine does by itself before its objective can be worked (the knee ram coming in)
+## may take a moment, not leave the player with nothing lit.
+func _settled(at: Dictionary) -> void:
+	if at.objective.get("op","")!="operate":return
+	for tick in PATIENCE*60:
+		if not guide.asked_entries().is_empty() or place.fetching_first():return
+		await _ticks(1);sync()
+
+## A refusal the work ran into that lights its own way out is followed, as a player would,
+## and the objective tried once more.
+func _asides(at: Dictionary, error: String) -> bool:
+	var reason: String=error.get_slice(" its stop. ",1)
+	if reason.is_empty() or game.equipment.refusal_controls(reason).is_empty():return false
+	var crane: Node=stages._equipment("service_crane")
+	for entry in game.equipment.refusal_controls(reason):
+		if entry.controller!=crane:continue
+		row(at).aside=reason
+		var gone: String=await _ride(crane,"ride_call")
+		await _ticks(3)
+		await _ticks(3)
+		if gone.is_empty():return true
+		fault(at,"worked","%s leads to the crane console, which refuses: %s"%[error,gone])
+	return false
+
 ## The stage's pages now. Twin builds are bound to pages as they are built.
 func _steps() -> Array:return progress._order.filter(func(r):return str(r.chapter.id) in chapters)
 
@@ -44,6 +74,13 @@ func _number(at: Dictionary) -> int:
 	for i in steps.size():
 		if str(steps[i].owner)==str(at.step.owner) and int(steps[i].page)==int(at.step.page):return i+1
 	return 0
+
+## Objectives of the open page that another page's work already did (a leg still rear up):
+## nothing for the player to find.
+func _met(at: Dictionary) -> void:
+	var ticked: Variant=progress.evaluation(str(at.step.owner),int(at.step.page)).get("ticked")
+	for i in ticked.size() if ticked is Array else 0:
+		if bool(ticked[i]) and not rows.has("%s %d %d"%[at.step.owner,at.step.page,i]):row(at.merged({"index":i},true)).control="met"
 
 func _key() -> String:
 	var step: Dictionary=progress.tracked()
@@ -63,8 +100,28 @@ func _do(at: Dictionary) -> String:
 	var command: String=str(objective.get("command",via.get("command",objective.get("op",""))))
 	if machine.is_empty() or objective.get("op","")=="fit":return _by_hand(at)
 	probe("opens")
+	if place.fetching_first():
+		var error:=_fetch_trip()
+		if not error.is_empty():return error
+		probe("in hand")
+		error=await operate(owner,objective,machine,command)
+		put_back();sync()
+		return error
 	_leads_away(at,machine,command)
 	return await operate(owner,objective,machine,command)
+
+## Everything the lit shelves ask for, taken as the player's E takes it.
+func _fetch_trip() -> String:
+	for take in 60:
+		var sources: Array=place.pickup_sources()
+		if sources.is_empty():return ""
+		if not sources[0].has("bin"):return "no way to take "+str(sources[0])
+		var kind: String=sources[0].bin
+		var before: int=game.model.count_at(kind,"bin")
+		game.components.collect(kind)
+		if game.model.count_at(kind,"bin")==before:return "the lit shelf gives no "+kind
+		sync()
+	return "the trip's shelves stay lit"
 
 ## A walkway lever lit before the part that goes on from it is in hand: the player
 ## rides up and must come down again for it (coordinator, 2026-12-25).
