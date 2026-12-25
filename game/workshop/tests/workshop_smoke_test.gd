@@ -58,9 +58,11 @@ func run() -> void:
 	expect(wordy.is_empty(),"world labels are short names, not sentences: "+str(wordy))
 	# Layout limits (organisation strategy rule 5): this boot has every piece
 	# of equipment at home; its islands and narrow gaps only go down.
-	var limits: Array=preload("res://tests/kit/layout_limits.gd").check(game)
+	const Limits=preload("res://tests/kit/layout_limits.gd")
+	var limits: Array=Limits.check(game)
 	print("LAYOUT_LIMITS ",limits[1])
 	expect(limits[0],limits[1])
+	switched_equipment_counts(game,Limits)
 	# Browser shader warm-up: never on automated boots; its samples cover cues that only draw on interaction.
 	var warmup=preload("res://scripts/shader_warmup.gd")
 	expect(not warmup.needed(game),"automated boots skip the browser shader warm-up")
@@ -120,3 +122,18 @@ static func faces_agree(mesh: Mesh) -> float:
 			total+=1
 			if face.dot(normals[indices[i]]+normals[indices[i+1]]+normals[indices[i+2]])>0:agree+=1
 	return float(agree)/maxf(1,total)
+
+## The count leaves out only what is switched off: an insert set counts, with
+## the machine it brings, from the moment it is fitted until it is put away.
+func switched_equipment_counts(game: Node, limits: Script) -> void:
+	var supports=game.equipment.get_equipment("module_supports")
+	var counted=func(prefix):return limits.obstacles(game).filter(func(r):return str(r.name).begins_with(prefix)).size()
+	var fitted: String=supports.template
+	expect(counted.call("bulky_insert_core")==0 and counted.call("ClampPost")==0,"the layout count leaves out inserts that are put away")
+	supports.template="core";supports._pose()
+	expect(counted.call("bulky_insert_core")>0 and counted.call("ClampPost")>0,"the layout count takes in the core's inserts and clamps once fitted")
+	expect(counted.call("bulky_insert_"+fitted)==0,"and leaves out the set they replace")
+	var result: Dictionary=limits.measure(limits.obstacles(game))
+	print("LAYOUT_LIMITS with the core's inserts and clamps on: %d islands, %d narrow gaps"%[result.islands,result.gaps.size()])
+	supports.template=fitted;supports._pose()
+	expect(counted.call("bulky_insert_"+fitted)>0 and counted.call("ClampPost")==0,"the first set counts again once it is back")

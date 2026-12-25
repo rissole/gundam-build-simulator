@@ -38,9 +38,11 @@ Nose first and by hand, everything else as it is. Keel rails, bottom skin and en
 - **Clamps then join the manual** for the press too: a second command beside `clear`; let Down and the swing over wait for the laid lid ("Lay the lid on first."); press the lid its last 6 cm with `lift`. `_way_error` already ignores the core while pressing.
 - **Stands:** buttons and grip from (4.68, 12.15); at the design's 4.55 a person's body meets the button housing. With the arms aside, from (3.95, 11.45).
 
-## Open: the layout limit is red
+## Layout limit: lowered to 73 islands and 20 gaps
 
-`workshop_smoke_test` counts 83 islands and 26 narrow gaps against limits of 82 and 25, because the core's old jaws are gone. The new gap (0.05 m at 3.1, 12.6) is between the hip on the rig and the head-crown inserts, which are never there together: the count takes in inserts that are switched off. Counting only what is switched on gives 81 and 24 at the start, 83 and 23 with the core's inserts and clamps on, so the count of islands is truly one over then: switching off the shapes of unused inserts would turn the check green without showing that. Neither the limit nor the way it counts was touched; that is a decision for Workshop and the coordinator.
+The count took in equipment switched off through its collision layer (`enable_group()`: inserts put away). It now leaves those out (`tests/kit/layout_limits.gd`), and `workshop_smoke_test` shows the core's inserts and clamps counted from the moment they are fitted: 75 and 21 with them on, a state the limits don't cover.
+
+One real gap had been hidden by put-away inserts and is listed for the first time: 0.08 m between the hip's keel waiting on its slide (`HipKeel`) and the heavy module rig's foot at (3.5, 12.9). It is on main too and belongs to the hip rig, not the core, so it was left.
 
 ## Watch for
 

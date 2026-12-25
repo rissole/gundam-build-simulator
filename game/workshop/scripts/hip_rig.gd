@@ -68,6 +68,9 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	kit = RigControls.new();add_child(kit);kit.setup(game,self)
 	_galleries()
 	_slide()
+	# Named for the layout limits' list of gaps, where it waits beside the rig's foot.
+	var keel: Node3D=game.runtime.node("keel")
+	if keel!=null:keel.name="HipKeel"
 	for id in STANDS:_stand(id)
 	var centers: Dictionary={}
 	for id in STANDS:centers[id]=_v(spec.stands[id].center)
