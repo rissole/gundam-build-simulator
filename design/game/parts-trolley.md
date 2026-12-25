@@ -13,7 +13,7 @@ steps, trips before = hand pieces ([measured](#measured)). The trolley takes the
 
 | Place | Holds | Size |
 | --- | --- | --- |
-| Top deck | Large and tall parts | 1.20 × 0.60, up to 0.90 high |
+| Top deck | Large and tall parts | 1.20 × 0.60, up to 0.95 high |
 | Lower deck | Flat and heavy parts | 1.20 × 0.60, up to 0.36 high |
 | 20 small drawers between the decks | One small kind each, 20 pieces | the shelves' own drawer front with its picture |
 | Side rack, on the back | Four long parts, 1.2 to 3.0 m | two arms with four notches |
@@ -79,8 +79,13 @@ pieces. It also needs its own lanes and yields to the player, cranes and rigs.
 | Power core (its lists; shelves assumed 28 m away) | 145 / 621 | 148 | 8,288 | 8 + 1 | 504 | 10 |
 | **All** | **368 / 1,731** | **331** | **14,119** | **21 + 12** | **1,764** | **50** |
 
-- **A tenth of the long trips, an eighth of the metres.** Fetching and handling falls from about 109 to 65 minutes, by estimate; most of what
-  is left is picking pieces up and setting them down, which is the building.
+- **A tenth of the long trips, an eighth of the metres.** Fetching and handling falls from about 109 to 65 minutes at a walk, or 76 to
+  61 if the player always runs: by estimate most of what is left is picking pieces up and setting them down. The gain is fewer
+  interruptions more than fewer minutes.
+- "With it" includes 192 m of moving the trolley from one work place to the next; those walks aren't counted in "now".
+- **Hip cylinders gain little:** their shelves are beside the benches, and two extra handlings a part cost as much as the walk.
+- Left out: the boosters (no parts list yet), hip armour and later chapters, 13 finished sub-assemblies carried by hand. Rig machinery is no obstacle in
+  the path search. The core's sizes come from its models; what counts as a pocket part (0.20 m or less) is a guess that moves its row.
 - The earlier estimate for the core (215 trips, 11.9 km) assumed a less careful player.
 
 - **What it can't show:** time spent looking for parts, and how the pushing feels.
