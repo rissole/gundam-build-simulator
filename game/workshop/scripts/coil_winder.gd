@@ -459,7 +459,8 @@ func _on_rack() -> Dictionary:
 	if build.is_empty():return {}
 	# A bare piece's place is measured for the finished one it doesn't yet fill.
 	var box: AABB = _look(build).get_aabb() if swap else SolidHandling.bounds(game.bodies[build])
-	return {"build":build,"swap":swap,"box":box,"at":Rack.stand(build,box) if Rack.has(build) else game.components.set_down_pose(build)}
+	var at: Variant = Rack.stand(build,box) if Rack.has(build) else game.components.set_down_pose(build)
+	return {} if at == null else {"build":build,"swap":swap,"box":box,"at":at}
 
 ## Where the crosshair meets what `_on_rack` returned, or null: its neighbours
 ## keep their own aim.

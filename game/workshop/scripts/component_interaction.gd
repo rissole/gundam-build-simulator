@@ -515,13 +515,20 @@ func home_pose(owner: String) -> Transform3D:
 
 ## Where `owner` goes back to from the hands: its home, or beside it when what is fitted has
 ## made it too long or deep for that. A finished hip cylinder is twice its bare barrel, so
-## it lies further out along its own length and as much higher as its flange needs. Null
-## when there is no room (a finished knee cylinder is longer than its shelf).
+## it lies further out along its own length and as much higher as its flange needs. With no
+## room there (finished, it is taller than its shelf) it lies on the floor in front.
 func set_down_pose(owner: String) -> Variant:
 	if Rack.has(owner):return Rack.pose(game,owner)
 	var key := [game.model.assemblies[owner].history.size(),game.held_build()]
-	if not _set_down.has(owner) or _set_down[owner].key != key:_set_down[owner] = {"key":key,"pose":_room_at_home(owner)}
+	if not _set_down.has(owner) or _set_down[owner].key != key:
+		var pose: Variant = _room_at_home(owner)
+		_set_down[owner] = {"key":key,"pose":pose if pose != null else _room_before_home(owner),"full":pose == null}
 	return _set_down[owner].pose
+
+## Whether `owner` finds no room at its home.
+func home_full(owner: String) -> bool:
+	set_down_pose(owner)
+	return not Rack.has(owner) and _set_down[owner].full
 
 func _room_at_home(owner: String) -> Variant:
 	var home := home_pose(owner)
@@ -536,11 +543,41 @@ func _room_at_home(owner: String) -> Variant:
 				if SolidHandling._clear_at(body,pose,others,game.WORLD_MASK):return pose
 	return null
 
+## The nearest clear floor the open side of its home looks on to, `owner` lying down there.
+func _room_before_home(owner: String) -> Variant:
+	var home := home_pose(owner)
+	var body: WorkshopPart = game.bodies[owner]
+	var solid: AABB = SolidHandling.bounds(body)
+	var others: Array[RID] = [body.get_rid(),game.player.get_rid()]
+	var size: Vector3 = (home*solid).size
+	var turns: Array = [Basis.IDENTITY,Basis(Vector3.UP,PI/2)]
+	if size.y > maxf(size.x,size.z):turns = [Basis(Vector3.RIGHT,PI/2),Basis(Vector3.BACK,PI/2)]
+	var from: Vector3 = (home*solid).get_center()
+	from.y = home.origin.y
+	for out in range(4,18):
+		for slide in [0.0,.2,-.2,.4,-.4,.6,-.6,.8,-.8]:
+			for side in [Vector3.RIGHT,Vector3.LEFT,Vector3.BACK,Vector3.FORWARD]:
+				var over: Vector3 = from+side*out*.1+side.cross(Vector3.UP)*slide
+				if not _ray(from,over).is_empty():continue
+				var floor_hit := _ray(over,over+Vector3.DOWN*3)
+				if floor_hit.is_empty() or floor_hit.position.y > .1:continue
+				for turn in turns:
+					var pose := Transform3D(turn*home.basis,Vector3.ZERO)
+					var box: AABB = pose*solid
+					pose.origin = Vector3(over.x-box.get_center().x,floor_hit.position.y+.01-box.position.y,over.z-box.get_center().z)
+					if SolidHandling._clear_at(body,pose,others,game.WORLD_MASK):return pose
+	return null
+
+func _ray(from: Vector3, to: Vector3) -> Dictionary:
+	return game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,to,PhysicsLayers.WORLD))
+
 ## Sets the held `owner` back there. Returns the refusal, or "" when it is done.
 func put_home(owner: String) -> String:
 	if Rack.has(owner):return Rack.put(game,owner)
 	var pose: Variant = set_down_pose(owner)
 	if pose == null:return "Put the %s on a workbench." % Names.inline(Names.assembly(game.model,owner))
+	if (pose*SolidHandling.bounds(game.bodies[owner])).grow(.2).has_point(game.player.global_position+Vector3.UP*.1):
+		return "Step back to put the %s down." % Names.inline(Names.assembly(game.model,owner))
 	var error: String = game.model.move_assembly(owner,"loose")
 	if not error.is_empty():return error
 	var body: WorkshopPart = game.bodies[owner]

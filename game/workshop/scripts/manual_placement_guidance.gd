@@ -156,11 +156,15 @@ func placements() -> Array[Dictionary]:
 			result.append({"pickup":other,"build":other})
 		return result
 	# The step's own build waits to be hung up and the hands hold another, taken out of
-	# its way: that one goes home (coil_winder.gd carried() takes the click).
+	# its way: that one goes home (coil_winder.gd carried() takes the click), or with its home
+	# full to a bench this step has no use for, or to the floor in front of its home.
 	if not held_build.is_empty() and builds is Dictionary and builds.has(owner) and builds.has(held_build) and str(game.model.assemblies[owner].get("location",""))=="loose":
-		var room: bool = game.components.set_down_pose(held_build)!=null
+		var station := ""
+		if game.components.home_full(held_build):
+			var wanted := _free_station(owner)
+			station = _free_station(held_build,game.stations[wanted].get_parent() if not wanted.is_empty() else null)
+		var room: bool = station.is_empty() and game.components.set_down_pose(held_build)!=null
 		_moved = held_build if room else ""
-		var station := "" if room else _free_station(held_build)
 		if room and not Rack.has(held_build):result.append({"home":held_build,"build":held_build})
 		elif not station.is_empty():result.append({"station":station,"build":held_build})
 		return result
@@ -544,7 +548,7 @@ func _clears_stand(build: String) -> String:
 		if id==build or not benches.has(_bench_of(id)):continue
 		var score: float = game.camera.global_position.distance_to(game.bodies[id].global_position)
 		if game.model.assemblies[id].slots.values().any(func(uid):return str(uid).is_empty()):score += 1000
-		if game.components.set_down_pose(id)==null:score += 2000
+		if game.components.home_full(id):score += 2000
 		if score<best_score:
 			best = id
 			best_score = score

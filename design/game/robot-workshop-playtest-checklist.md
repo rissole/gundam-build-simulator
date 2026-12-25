@@ -4507,6 +4507,14 @@ is named as the part it is, not as the crane:
   load asked about machines where they had been. Now they go on where they were;
   `save_player_place_test`. Saving on the crane platform was right in a launch.
 
+## A finished cylinder with no room on its shelf — 2026-12-26 (F10)
+
+- [x] **Fault:** a finished cylinder is twice as long as the bare one. With its shelf too
+  low or full, nothing glowed for it in the hands, or the game stopped reading the aim.
+  The clear floor in front of its shelf now glows and takes it, lying down;
+  `cylinder_bench_room_input_test`.
+- New text, only when you stand on that spot: "Step back to put the hip cylinder down."
+
 ## Pockets not saved — 2026-10-31
 
 - [x] **Finding:** "Saving doesn't remember your pockets." Pockets had been
