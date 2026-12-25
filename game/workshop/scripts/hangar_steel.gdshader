@@ -1,9 +1,9 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+#include "res://scripts/hangar_light.gdshaderinc"
 
 // Painted structural steel, mapped by place so bars of any length keep one grain:
-// a satin coat that varies a little from bar to bar, thins to primer at a few
-// knocks, and gathers dust on its upper faces.
+// a satin coat that varies a little from bar to bar and gathers dust on its upper faces.
 uniform vec4 paint : source_color;
 uniform float gloss = 0.42;
 uniform float metal = 0.25;
@@ -23,11 +23,12 @@ void fragment() {
 	vec3 side = abs(facing);
 	vec2 at = side.y > 0.6 ? place.xz : (side.x > side.z ? place.zy : place.xy);
 	float broad = texture(grain_map, at * vec2(0.21, 0.07)).r;
-	float fine = texture(grain_map, at * 0.9).r;
-	vec3 color = paint.rgb * mix(0.93, 1.06, tone) * mix(0.92, 1.05, smoothstep(0.86, 0.98, broad));
+	vec3 color = paint.rgb * mix(0.93, 1.06, tone) * mix(0.90, 1.05, smoothstep(0.86, 0.98, broad));
 	float dust = max(facing.y, 0.0) * 0.35;
-	color = mix(color, vec3(0.24, 0.26, 0.28), dust);
+	color = mix(color, vec3(0.20, 0.23, 0.27), dust);
 	ALBEDO = color;
+	EMISSION = color * hall_light(place, normalize(facing)) * (1.0 - metal * 0.5);
 	METALLIC = metal * (1.0 - dust);
-	ROUGHNESS = clamp(gloss + (0.95 - fine) * 1.2 + dust, 0.2, 0.95);
+	SPECULAR = 0.4;
+	ROUGHNESS = clamp(gloss + 0.1 + dust, 0.3, 0.95);
 }

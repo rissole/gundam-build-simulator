@@ -2,12 +2,12 @@ extends RefCounted
 ## The hall's steel: profiled sheet cladding on girts, laced columns under the crane
 ## runways, wind posts, bracing, roof trusses with gussets, purlins and rooflights,
 ## the sliding door, duct, pipes and conduit. All of it is visual except the new
-## columns' lower 3 m, which stop the player. Everything stays within .75 m of a
+## columns' lower 3 m, which stop the player (HangarColumns). Everything stays within .75 m of a
 ## wall, above 23.8 m, or inside the outline of the piece it dresses.
 ## Repeated bars are unit boxes and cylinders in a few MultiMeshes, one set a wall:
 ## the whole frame is some twenty draw calls.
-## The shell sits on its own layer, so the window sun alone casts its shadow and
-## the reflection probe sees it without the equipment.
+## The shell sits on its own layer, so the key casts no shadow of it, the windows' light
+## passes it by, and the reflection probe sees it without the equipment.
 const LAYER := 1 << 18
 const RIB := .4 # One rib to the next, along the sheet.
 const RIB_DEPTH := .08
@@ -44,7 +44,6 @@ func _publish(transforms: Array, mesh: Mesh, key: String) -> void:
 	hall._multi(mesh,transforms,hall.mats[key.get_slice(":",0)])
 	var node: MultiMeshInstance3D = hall.root.get_child(-1)
 	node.name = "Shell"+key.replace(":","");node.layers = LAYER
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 func box(key: String, at: Vector3, size: Vector3, basis: Basis = Basis.IDENTITY) -> void:
 	if not boxes.has(key):boxes[key] = []
@@ -79,7 +78,9 @@ func _inward(wall: String) -> Vector3:
 	return hall._wall_at(wall,0,0,1)-hall._wall_at(wall,0,0,0)
 
 ## Trapezoidal sheet: its crowns lie in the old wall face and its pans behind, so
-## what hangs on the wall still touches it. Cut round openings and windows.
+## what hangs on the wall still touches it. Cut round openings and windows. Every face
+## looks straight into the hall; red is how proud it stands, and hangar_wall.gdshader
+## rounds the ribs from that.
 func _cladding(wall: String) -> void:
 	var long: bool = wall in ["W","E"]
 	var a0: float = -9.0 if long else -13.85;var a1: float = 39.0 if long else 25.85
@@ -94,7 +95,7 @@ func _cladding(wall: String) -> void:
 			else:_sheet(surface,wall,piece[0],piece[1],piece[2],piece[3])
 		var node := MeshInstance3D.new();node.name = "Cladding%s%d" % [wall,i];node.mesh = surface.commit()
 		node.material_override = hall.mats.wall;node.layers = LAYER
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		hall.root.add_child(node)
 
 func _sheet(surface: SurfaceTool, wall: String, a0: float, a1: float, y0: float, y1: float) -> void:
@@ -114,7 +115,7 @@ func _sheet(surface: SurfaceTool, wall: String, a0: float, a1: float, y0: float,
 			# Godot's front faces wind clockwise.
 			var corners := [[foot0,h0],[foot0+rise,h0],[foot1+rise,h1],[foot1,h1]]
 			if (foot0+rise-foot0).cross(foot1-foot0).dot(normal) > 0:corners.reverse()
-			surface.set_normal(normal)
+			surface.set_normal(inward)
 			for index in [0,1,2,0,2,3]:
 				surface.set_color(Color(corners[index][1],0,0));surface.add_vertex(corners[index][0])
 
@@ -171,8 +172,8 @@ func _columns() -> void:
 			beam(key,hall._wall_at(wall,z,foot,depth/2),hall._wall_at(wall,z,24.5,depth/2),inward,depth,.7,.05,.04)
 			if foot == 0.0:
 				_base(wall,z,depth)
-				var stop: MeshInstance3D = hall.game.box(hall.root,hall._wall_at(wall,z,1.5,depth/2),hall._wall_size(wall,.7,3.0,depth),hall.mats.frame,true)
-				stop.name = "ColumnStop%s%d" % [wall,FRAMES.find(z)];stop.visible = false
+				# A laced pair is one obstacle, wall to runway column: nobody walks between.
+				_stop(wall,z,.7,depth+(.57 if paired and wall == "W" else 0.0))
 			# Splices, stiffeners, and the shelf the runway sits on.
 			for y in [8.6,16.9]:
 				if y < foot:continue
@@ -196,6 +197,15 @@ func _columns() -> void:
 		# Eaves girder: the trusses land on it, whatever column stands below.
 		beam(key,hall._wall_at(wall,-8.8,24.2,.3),hall._wall_at(wall,38.8,24.2,.3),Vector3.UP,.6,.45)
 
+## What stops the player at a column, to 3 m: shapes of one body, part of the walls.
+func _stop(wall: String, along: float, width: float, depth: float) -> void:
+	var body: StaticBody3D = hall.root.get_node_or_null("HangarColumns")
+	if body == null:
+		body = StaticBody3D.new();body.name = "HangarColumns";hall.root.add_child(body)
+	var shape := CollisionShape3D.new();shape.shape = BoxShape3D.new()
+	shape.shape.size = hall._wall_size(wall,width,3.0,depth)
+	shape.position = hall._wall_at(wall,along,1.5,depth/2);body.add_child(shape)
+
 func _base(wall: String, along: float, depth: float) -> void:
 	var inward := _inward(wall)
 	wall_box("frame",wall,along,.03,depth/2,Vector3(1.05,.06,depth+.1))
@@ -205,13 +215,12 @@ func _base(wall: String, along: float, depth: float) -> void:
 
 ## Wind posts carry the end walls between the long ones.
 func _posts() -> void:
-	for post in [["N",-10.2,0.0],["N",-1.6,0.0],["S",-8.2,3.9],["S",4.1,3.9],["S",12.4,3.9],["S",19.2,0.0]]:
+	for post in [["N",-10.2,0.0],["N",-1.6,0.0],["S",-8.2,3.9],["S",4.1,3.9],["S",12.4,3.9],["S",17.6,0.0]]:
 		var wall: String = post[0];var inward := _inward(wall)
 		beam("frame:"+wall,hall._wall_at(wall,post[1],post[2],.25),hall._wall_at(wall,post[1],24.9,.25),inward,.5,.6,.05,.04)
 		if post[2] == 0.0:
 			_base(wall,post[1],.5)
-			var stop: MeshInstance3D = hall.game.box(hall.root,hall._wall_at(wall,post[1],1.5,.25),hall._wall_size(wall,.6,3.0,.5),hall.mats.frame,true)
-			stop.name = "PostStop"+wall+str(post[1]);stop.visible = false
+			_stop(wall,post[1],.6,.5)
 		for y in [8.6,16.9]:
 			wall_box("frame",wall,post[1],y,.512,Vector3(.54,1.4,.024))
 			for a in [-.2,.2]:

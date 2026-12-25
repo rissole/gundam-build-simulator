@@ -1,28 +1,31 @@
 extends RefCounted
 ## The hangar's surfaces and light: a blue steel factory. hangar_shell.gd builds the
 ## steel; this file has its paints, the floor, the lamps and the air.
-## Light comes from three places. The lamps pool it on the floor, warm, with darker
-## ground between. The low sun comes through the west windows and lies in panes on
-## the east wall and the gantry's side. A dark sky, seen by nothing but the
-## materials, fills the shade with blue. A weak shadowed key from overhead grounds
-## everything a player walks past. No corner is black: AMBIENT holds the floor there.
+## The lamps pool light on the floor, warm, with darker ground between. What rakes down
+## the walls and the sun's slanting shafts are in the steel's own paint
+## (hangar_light.gdshaderinc), and never reach the floor: a cue has to stay the
+## brightest thing in a work bay. The floor's paint carries the lamps' long reflections.
+## A dark sky, seen by nothing but the materials, fills the shade with blue. A weak
+## shadowed key from overhead grounds everything a player walks past, and window light
+## from both sides, on equipment alone, picks out bolts on black parts.
 ## Colours are authored as painted; linear tone mapping shows them so where the light
 ## adds up to 1, so a cue's or pilot's glow stays at or below 1.
 ## Everything here is visual: the blockout floor and wall solids keep their
 ## collision, and nothing enters a bay, route or the crane envelope.
 ## Compatibility draws at most 32 spots and 32 all-round lamps a frame and 8 a mesh,
-## so floor and walls come in slabs and panels. It has no sun, haze, glow or probe.
+## so floor and walls come in slabs and panels. It has no haze, glow or probe.
 const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 ## The hall's own colours, all of them here; `ink` is the wall lettering's.
 ## Equipment keeps the kit's palette (platform_kit.gd ROLES).
-const PAINT = {"wall":"20457a","plinth":"3c4753","floor":"394555","joint":"1c232a","roof":"1c3a62",
-	"frame":"52677f","girt":"2b5288","door":"264d80","leaf":"33485f","duct":"a3adb6","ink":"c4cfd8"}
+const PAINT = {"wall":"20457a","plinth":"3c4753","floor":"343f50","joint":"1c232a","roof":"1c3a62",
+	"frame":"465b73","girt":"2b5288","door":"264d80","leaf":"33485f","duct":"a3adb6","ink":"c4cfd8"}
 const AMBIENT = .6
 const KEY = .3
 ## Compatibility adds a shadowed light to the finished picture, past the screen's
 ## colour curve, where the same energy burns the floor out.
 const KEY_COMPATIBILITY = 0.2
-const SUN = 3.0
+## Window light on equipment, from each side.
+const WINDOWS = .22
 ## Structure above this casts no shadow from the key: from up there it only lays wide
 ## washes over the floor. Everything a player walks past keeps its own.
 const SHADOW_CEILING = 6.0
@@ -72,7 +75,6 @@ func build(env: Environment, key: DirectionalLight3D) -> void:
 	_services()
 	_high_bays()
 	_bay_lamps(bays)
-	_wall_lamps()
 	if not browser:_reflections()
 	_walkway_strips(blockout)
 
@@ -115,19 +117,13 @@ func _environment(env: Environment, key: DirectionalLight3D) -> void:
 	key.shadow_blur = 2.0
 	key.shadow_caster_mask = 0xffffffff & ~Shell.LAYER
 	key.light_volumetric_fog_energy = 0.0
-	if browser:return
-	# Through the west windows, low and a little north: only the shell stops it.
-	var sun := DirectionalLight3D.new();sun.name = "WindowSun"
-	var elevation := deg_to_rad(20.0);var north := deg_to_rad(24.0)
-	sun.basis = Basis.looking_at(Vector3(cos(elevation)*cos(north),-sin(elevation),cos(elevation)*sin(north)))
-	sun.light_energy = SUN;sun.light_color = Color("ffe8cc")
-	sun.shadow_enabled = true;sun.shadow_caster_mask = Shell.LAYER
-	sun.shadow_opacity = 1.0;sun.shadow_blur = 1.5
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 65.0
-	sun.light_angular_distance = 0.0
-	sun.light_volumetric_fog_energy = 2.2
-	root.add_child(sun)
+	for side in [-1,1]:
+		var window := DirectionalLight3D.new();window.name = "WindowLight"
+		window.rotation_degrees = Vector3(-24,side*78,0)
+		window.light_energy = WINDOWS;window.light_color = Color("dce9f6")
+		window.light_specular = 2.0;window.light_cull_mask = 1
+		window.light_volumetric_fog_energy = 0.0
+		root.add_child(window,true)
 
 ## What the hall gives back to its surfaces, painted once: a dark roof with lamp
 ## rows, the high windows east and west, blue walls, the floor. Mostly dark, for
@@ -158,11 +154,10 @@ func _hall_sky() -> Sky:
 	return sky
 
 func _materials() -> void:
-	# Slabs differ a touch, as poured.
-	for i in 4:
-		mats["slab%d" % i] = Surfaces.concrete(_mat(PAINT.floor,.17))
-		mats["slab%d" % i].metallic_specular = .7
-		mats["slab%d" % i].albedo_color = Color(PAINT.floor)*[1.0,.93,1.05,.97][i]
+	mats.slab = ShaderMaterial.new();mats.slab.shader = preload("res://scripts/hangar_floor.gdshader")
+	var slab := {"paint":Color(PAINT.floor),"lamp":WARM,"sky":Color("b4d6f4"),"grain_map":Surfaces.maps().albedo,
+		"cloud_map":Surfaces.maps().roughness,"lamps":PackedVector2Array(_high_bay_places()),"lamp_height":LAMP_HEIGHT}
+	for key in slab:mats.slab.set_shader_parameter(key,slab[key])
 	mats.joint = _mat(PAINT.joint,.95)
 	mats.epoxy = Surfaces.concrete(_mat(PAINT.floor,.40),5.0)
 	mats.line = _mat("f8a407",.55)
@@ -180,10 +175,11 @@ func _materials() -> void:
 	mats.duct = _steel(PAINT.duct,.36,.7)
 	mats.pipe = _steel("3c6f95",.35,.2)
 	mats.conduit = _steel("8b949c",.4,.6)
-	mats.bolt = _mat("a3acb4",.35,.7)
+	mats.bolt = _mat("6f7f90",.5,.4)
 	mats.deck = _triplanar(_mat(PAINT.roof,.6,.2),null,_rib_texture(),1.0/.5)
 	mats.fixture = _mat("2b3036",.5,.3)
 	mats.lens = _mat("202020",.3,0,"fff1d8",2.6)
+	mats.reflector = _mat("8a8578",.6,0,"ffe2b4",.42)
 	mats.led = _mat("202020",.3,0,"f1f6fa",1.2)
 	mats.hazard = _triplanar(_mat("ffffff",.6),hazard_texture(),null,1.0/.4)
 	mats.panel = _mat(SLATE,.5,.2)
@@ -362,9 +358,14 @@ func _tray_runs(wall: String) -> Array:
 func _floor(bays: Array) -> void:
 	# 4 m slabs with 15 mm sawcut joints over a darker base.
 	_box(Vector3(6,-.1,15),Vector3(40,.16,48),mats.joint)
+	var slab := BoxMesh.new();slab.size = Vector3(3.985,.08,3.985)
 	for ix in 10:
 		for iz in 12:
-			_box(Vector3(-12+ix*4,-.04,-7+iz*4),Vector3(3.985,.08,3.985),mats["slab%d" % ((ix*3+iz*5)%4)])
+			# One mesh for all, so Forward+ draws them together. On the shell's layer, so
+			# the window light passes over them to the equipment.
+			var node := MeshInstance3D.new();node.name = "Slab";node.mesh = slab;node.material_override = mats.slab
+			node.position = Vector3(-12+ix*4,-.04,-7+iz*4);node.layers = Shell.LAYER
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;root.add_child(node,true)
 	# A painted yellow border round each work bay, 3 mm proud: under the 4 mm
 	# cassette pads. The parts hall's own aisles need none.
 	var lines: Array = []
@@ -395,51 +396,61 @@ func _services() -> void:
 
 ## The general lighting: three rows of high-bays between the trusses. Each pools its
 ## own light; the ground between the rows stays darker.
-func _high_bays() -> void:
-	var bodies: Array = [];var lenses: Array = [];var stems: Array = []
+const LAMP_HEIGHT := 24.1
+const WARM := Color("ffe6c2")
+func _high_bay_places() -> Array:
+	var places: Array = []
 	for x in [-7.0,6.0,19.0]:
-		for z in [-2.0,6.0,14.0,22.0,30.0]:
-			_lamp(bodies,lenses,stems,Vector3(x,24.1,z),1.1)
-			_spot(Vector3(x,24.1,z),Vector3.DOWN,15,1.25,24.1,WARM)
-	_fittings(bodies,lenses,stems)
+		for z in [-2.0,6.0,14.0,22.0,30.0]:places.append(Vector2(x,z))
+	return places
 
-const WARM = Color("ffe6c2")
-func _lamp(bodies: Array, lenses: Array, stems: Array, at: Vector3, width: float) -> void:
-	bodies.append(_scaled(at+Vector3(0,.2,0),Vector3(width,.36,width)))
-	stems.append(_scaled(at+Vector3(0,.62,0),Vector3(.18,.5,.18)))
-	lenses.append(_scaled(at,Vector3(width*.86,.03,width*.86)))
+func _high_bays() -> void:
+	var shades: Array = []
+	for place in _high_bay_places():
+		var at := Vector3(place.x,LAMP_HEIGHT,place.y)
+		shades.append(_scaled(at,Vector3.ONE*1.7))
+		_spot(at,Vector3.DOWN,15,1.25,at.y,WARM)
+	_shades(shades)
 
-func _fittings(bodies: Array, lenses: Array, stems: Array) -> void:
-	# A bell: narrow at its driver, wide at its lens.
-	var bell = CylinderMesh.new();bell.top_radius = .26;bell.bottom_radius = .5;bell.height = 1;bell.radial_segments = 20;bell.rings = 0
-	var disc = CylinderMesh.new();disc.top_radius = .5;disc.bottom_radius = .5;disc.height = 1;disc.radial_segments = 20;disc.rings = 0
-	_multi(bell,bodies,mats.fixture);_multi(disc,stems,mats.fixture);_multi(disc,lenses,mats.lens)
+## A spun shade 1 m wide and a third as deep, its rim at the origin: dark outside, a
+## pale bowl inside with the lens set up in it, so it reads as a lamp from the floor.
+const SHADE = [[.5,0.0],[.49,.05],[.40,.15],[.24,.24],[.13,.28],[.13,.40],[.04,.40],[.04,.52]]
+const BOWL = [[.485,.0],[.475,.05],[.385,.14],[.23,.215]]
+func _shades(transforms: Array) -> void:
+	_multi(_lathe(SHADE,false),transforms,mats.fixture)
+	_multi(_lathe(BOWL,true),transforms,mats.reflector)
+	_multi(_lathe([[.25,.205],[.0,.19]],true),transforms,mats.lens)
+
+func _lathe(profile: Array, inside: bool) -> ArrayMesh:
+	const SIDES = 20
+	var surface := SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for r in profile.size()-1:
+		for k in SIDES:
+			var corners: Array = []
+			for c in [[r,k],[r+1,k],[r+1,k+1],[r,k+1]]:
+				var turn: float = TAU*c[1]/SIDES
+				corners.append(Vector3(cos(turn)*profile[c[0]][0],profile[c[0]][1],sin(turn)*profile[c[0]][0]))
+			for index in ([0,1,2,0,2,3] if inside else [0,2,1,0,3,2]):surface.add_vertex(corners[index])
+	surface.generate_normals()
+	return surface.commit()
 
 ## A task lamp over each bay, long bays two, and two over the final assembly.
 func _bay_lamps(bays: Array) -> void:
-	var bodies: Array = [];var lenses: Array = [];var stems: Array = []
+	var shades: Array = []
 	for bay in bays:
 		var lx: float = bay[2]-bay[1];var lz: float = bay[4]-bay[3]
 		var n = 2 if maxf(lx,lz) > 2.5*minf(lx,lz) else 1
 		for i in n:
 			var f = (i+.5)/n
-			var at = Vector3(bay[1]+lx*f if lx >= lz else (bay[1]+bay[2])/2,24.35,bay[3]+lz*f if lz > lx else (bay[3]+bay[4])/2)
+			var at = Vector3(bay[1]+lx*f if lx >= lz else (bay[1]+bay[2])/2,LAMP_HEIGHT,bay[3]+lz*f if lz > lx else (bay[3]+bay[4])/2)
 			var reach: float = maxf(lx/(n if lx >= lz else 1),lz/(n if lz > lx else 1))/2
-			_lamp(bodies,lenses,stems,at,.56)
+			shades.append(_scaled(at,Vector3.ONE*.9))
 			_spot(at,Vector3.DOWN,rad_to_deg(atan((reach+1.0)/at.y)),.55,at.y,WARM)
 	for x in [10.0,16.0]:
 		var at := Vector3(x,24.1,30.0)
-		_lamp(bodies,lenses,stems,at,.8)
+		shades.append(_scaled(at,Vector3.ONE*1.2))
 		_spot(at,Vector3(13,9,31)-at,24,.55,15.5,WARM)
-	_fittings(bodies,lenses,stems)
-
-## The outer high-bays also throw light at the walls: it rakes down the sheet, so the
-## ribs stand out and each wall runs from light to dark between one lamp and the next.
-func _wall_lamps() -> void:
-	for wash in [[-7,-2,"W",-3.0],[-7,14,"W",14.5],[-7,30,"W",32.6],[19,6,"E",5.5],[19,22,"E",23.6],[-7,30,"N",-5.9],[-7,-2,"S",-3.0],[19,-2,"S",15.8]]:
-		var at := Vector3(wash[0],24.1,wash[1])
-		var aim := _wall_at(wash[2],wash[3],11.0,0)-at
-		_spot(at,aim,25,1.7,aim.length(),Color("f3ecdf"))
+	_shades(shades)
 
 ## `light` is what lands `landing` metres away, on a surface facing the lamp.
 func _spot(at: Vector3, direction: Vector3, half_angle: float, light: float, landing: float, color: Color, reach: float = 40.0) -> SpotLight3D:
