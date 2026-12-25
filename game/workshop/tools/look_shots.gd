@@ -105,6 +105,8 @@ func take(place: Dictionary, stage: String) -> void:
 	game.player_controller.update_crouch(place.get("crouch",false),1.0)
 	aim(place)
 	await physics_frame;await physics_frame
+	# Walking sets the eye's height every tick; a painted view has its own.
+	if place.has("eye"):game.set_physics_process(false)
 	aim(place)
 	var row := {"stage":stage,"standing":standing(place),"meets":meets(),"held":game.hands.occupant()}
 	game.hud.visible = place.has("hud")
