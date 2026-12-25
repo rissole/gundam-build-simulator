@@ -55,9 +55,9 @@ def rams(r=RAM_R):
     return out
 FRONT, UP = .84, .11                                                        # chosen: the front leg stands 0.06 further back than painted and ends 0.11 higher, as C's front tail does
 def helping(deep=.44):
-    """The thicker hand on the helmet: palm 0.88 thick, fingers 0.44. Poses with 0.05 of room and the wrist within 45, head hanging 0.35 up and seated."""
+    """The thicker hand on the helmet: palm 0.88 thick, fingers 0.44, its curled fingertips 2.0 from the wrist. Poses with 0.05 of room and the wrist within 45, head hanging 0.35 up and seated."""
     import arm_reach as A
-    def hand(W, h): v = A.cross(h, (1, 0, 0)); return [add(add(add(W, h, r), v, .56*j), (1, 0, 0), x) for i in range(9) for r in [.2+1.6*i/8] for j in (-1, 0, 1) for x in ((-deep, deep) if r < .95 else (-.22, .22))]
+    def hand(W, h): v = A.cross(h, (1, 0, 0)); return [add(add(add(W, h, r), v, .56*j), (1, 0, 0), x) for i in range(10) for r in [.2+1.8*i/9] for j in (-1, 0, 1) for x in ((-deep, deep) if r < .95 else (-.22, .22))]
     add = A.add; A.hand, A.PALM_X = hand, 1.0+deep+.03
     for up in (A.LIFT, 0):
         ok = []

@@ -1,0 +1,84 @@
+# The left arm from single pieces: the split and its interfaces
+
+**Frozen 2026-12-25.** The look is C+B ([sheets](../../visual-design/arm-sheets.md)), the plan is [the arm's direction](../direction.md), the standard is [build detail](../../game/build-detail.md).
+**Numbers here win** over a machine's own page; nobody changes one alone. The arm is drawn as the robot's **left** one's mirror image, on +X, like the chest's socket; the game mirrors it.
+
+**Arm axes, metres:** t down the arm from the shoulder ball's centre, e outwards, f forward. Elbow t 3.00, wrist t 5.60. Angles about the arm: 0 along e, 90 along f. Finished, the arm hangs 18.5° out from (2.45, 0, 14.40); delivered at 15°.
+
+## What the open points came to
+
+[arm_fit.py](../arm_fit.py) prints these.
+
+| Question | Answer |
+| --- | --- |
+| Does the forearm clear the pauldron at 140°? | **Yes, with the front leg changed:** its face at Y+0.84, its ochre tip at +0.88, its foot 0.11 higher than the rear one. Those are C's own numbers. Room 0.07 when not rolled, 0.60 rolled in 42°. Rolled **out**, the bend stops at 125° (0.06) |
+| Do 0.26 rams fit inside the guard? | **Yes.** 0.06 to a 0.05 plate with the arm straight, more as it bends |
+| The fist 0.3 wider from the front | Palm 0.88 thick, plate on its back to e+0.60, fingers 0.44 thick, thumb 0.34 wide: closed, e −0.70..+0.60, **1.30** against the picture's 1.27. The robot still reaches its head |
+| The plain cap under the pauldron | Built: a dished cover Ø0.60 on the arm bone, over the **roll drive** and the arm's junction box. Nothing new hangs in the open |
+
+## The split
+
+| File | What | Numbers | About |
+| --- | --- | --- | --- |
+| `motor` | Shoulder motor, three of the same | AR-101..149 | 75 pieces each |
+| `bone` | Arm bone, ball, three lugs, junction box, bracket and cap | AR-151..199 | 170 |
+| `ring` | Roll ring and its drive | AR-201..249 | 110 |
+| `elbow` | Lower bone, two geared axles, link plates | AR-251..299 | 120 |
+| `ram` | Elbow ram, two of the same | AR-301..329 | 45 each |
+| `frame` | Forearm frame, pipes, docks for tray and cooler | AR-331..379 | 90 |
+| `tray` | Valve tray | AR-381..429 | 90 |
+| `cooler` | Oil cooler with its fan | AR-431..459 | 70 |
+| `wrist` | Twist cage, ball in a split collar, boot | AR-461..509 | 90 |
+| `wram` | Wrist ram, two of the same | AR-511..539 | 40 each |
+| `finger` | Finger, four of the same but for one length | AR-541..589 | 85 each |
+| `thumb` | Thumb on its base | AR-591..619 | 75 |
+| `palm` | Palm frame, wiring, back plate | AR-621..669 | 120 |
+| `pauldron` | Frame, round neck, panels | AR-671..719 | 170 |
+| `shells` | Upper arm shells, forearm shells, guard, latches | AR-721..819 | 260 |
+
+The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `hubmotor` and [sockets](../../torso/chest/parts/sockets.md).
+
+## Interfaces
+
+**Chest to motors.** Upper pins t 0.64, 0.46 from the arm's line at 100, 180 and 260°, drawn at 15° out; the chest's forks, pins and bushes are [settled](../../torso/chest/parts/sockets.md#what-others-need): an eye Ø90 × 16 round a ball Ø78, 62 wide, bore Ø40; neck at most Ø28 to 0.14 from the pin. Lower pins t 1.50, 0.34 out at 145, 225 and 305°, Ø40, along the bone's skin. Pin to pin **0.82 to 1.11**. Body Ø100 to 0.30 from the upper pin, Ø150 at most below. A lead with a plug from each motor to the chest's motor plug (CH-839).
+
+**Chest to bone.** Ball radius 0.338. Neck round, radius 0.11, t 0.30..0.45; then within 0.19 of the arm's line to t 1.04. The arm has to go up through the ring and past the C-bridge: nothing of it stands further out than 0.33 above t 0.72, but the parts fitted afterwards. The arm's cable ends in a plug for CH-849, at (2.25, 0.44, 14.46) from in front.
+
+**Bone.** Box 0.30 × 0.30 to t 1.04, then 0.42 × 0.42 from t 1.10 to its foot at **t 1.58**: a flange 0.50 × 0.50 × 0.03 with eight M16 on radius 0.21. Bracket on its outer face: a ring about (t 1.07, f 0), radius 0.30, e 0.15..0.30; the cap closes it to e 0.56. The junction box is behind the cap.
+
+**Bone to pauldron.** Four M24 threads in the bracket's two ears, facing out in the plane e 0.30, at t 0.80 and 1.16, f ±0.36. The pauldron comes down from above, 0.30 clear of the plane, moves in and is bolted from outside, between its legs.
+
+**Bone to ring.** The ring is t 1.58..1.74, radius at most 0.58; upper half on the bone's flange. Its drive stands along t behind the cap, at e 0.33, f 0; pinion at t 1.60..1.66 in the ring's inner or outer teeth. Turns **60° in, 20° out**, with hard stops. Its lower half carries the lower bone on eight M16, radius 0.30, t 1.74. A round hole Ø0.16 on the middle line, right through, takes two oil hoses and one cable, which only twist.
+
+**Lower bone and elbow.** Block e ±0.36, f −0.40..+0.30, t 1.74..2.06; blade e ±0.11, f −0.36..+0.30, to t 2.74. Axles along e at (t 2.75, f +0.20) and (t 3.25, f +0.20); drums radius 0.25, ends at e ±0.66 with dark caps. A gear on each axle, the same size, meshing half way: the first is fixed to the lower bone, the second to the forearm, so the link turns half the bend. 0..140°, 125° when rolled out.
+
+**Elbow rams.** e ±0.32, Ø0.26. Upper pins (t 1.86, f −0.44) on the lower bone's block; ears on the link at (t 3.02, f −0.68). Pin to pin **1.18 to 1.90**. Oil by hose from the lower bone. The ports face inwards.
+
+**Forearm frame.** Holds the second axle at (3.25, 0.20). Above t 3.75 it stays within |e| 0.17 or beyond 0.47, so the rams pass. Spine |e| ≤ 0.30, |f| ≤ 0.30 to a flange at **t 4.25**: twelve M16 on radius 0.40.
+
+**Tray.** e ±0.45, f +0.25..+0.82, t 3.78..4.22. Slides in from the front along −f, 0.60. Four oil couplings and one electric plug on its rear face, f +0.25, find theirs in the last 0.05.
+
+**Cooler.** e 0.64..0.95, f ±0.42, t 3.72..4.68. Hangs from the frame by two brackets; pushed in from outside, before the shells. Intake window in the shell: f ±0.42, t 3.78..4.64, frame out to e 1.10.
+
+**Wrist.** Twist cage from the frame's flange, within radius 0.60, t 4.25..5.30, turns 45° each way. It carries both rams: upper pins t 4.35, 0.44 out, one at 270° (behind), one at 0° (outside), Ø0.24; lower pins on the palm at t 5.60, 0.36 out; pin to pin **1.01 to 1.52**. Neck Ø0.36 down to the collar; ball at t 5.60, 45° each way. Cuff rings on the shells t 5.30..5.50, radius 0.61; boot radius 0.43 to t 5.80. One cable and no oil goes into the hand.
+
+**Palm.** Stem on the ball, flange t 5.80; frame t 5.80..6.50, e −0.42..+0.44, f ±0.56. Finger roots along f at (t 6.60, e +0.06), f −0.42, −0.14, +0.14, +0.42; each on four M12 at t 6.50. Thumb base at (t 6.00, e −0.04, f +0.48), four M12. Back plate e 0.44..0.60, f ±0.62, t 5.80..6.44, ochre bar to t 6.62.
+
+**Fingers.** 0.27 wide, 0.44 thick, segments 0.52, 0.40, 0.28; the two outer fingers' first segment 0.94 as long. 90° at each joint; the fist is 66, 84, 84. Each has one plug into the palm. Plates on the first two segments, as painted.
+
+**Grip.** Closed, the fist holds a bar Ø0.16 along f at (t 6.86, e −0.24). The mast's tie bar is that bar.
+
+**Pauldron.** `CAP` in [arm_reach.py](../arm_reach.py) for the box, `pauldron()` in [arm_fit.py](../arm_fit.py) for plates and legs, round neck |X| 1.95..2.62, radius 0.88..1.02, open below 15° under the middle. Rigid on the bone.
+
+**Shells.** Upper: t 1.78..2.50, `rams()` in [ar1_guides.py](../images/ar1_guides.py), open behind for the rams. Forearm and guard: `FORE`, `GUARD` in arm_fit.py, plates 0.05 thick. The forearm shells hinge at the rear edge and latch in front.
+
+## For the mast (packet A4)
+
+- **Held by** the ball, radius 0.338, from above; everything below t 0.30 is free, except that the motors stand up to t 0.60 once fitted, 0.52 out.
+- **Hung heights:** the bone's foot is 1.58 below the ball's centre, the elbow 3.00, the fist's bar 6.86, the fingertips 7.40 open. Bent 90°, the forearm needs 3.6 m in front of the bone.
+- **The frame's cart** carries the forearm by the flat of its spine, t 3.90..4.20, before the tray; its axle at (3.25, 0.20).
+- **Bend on the mast:** 0 to 90° for the test; the rest needs the robot's shoulder.
+
+## Rules
+
+The [chest's](../../torso/chest/parts/README.md#rules-for-everyone), with its kit and shared hardware numbers. Socket-head M12 × 30, 40 and 50 are C-12030, C-12040, C-12050.
