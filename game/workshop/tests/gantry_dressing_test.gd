@@ -72,7 +72,7 @@ func run() -> void:
 	for node in dressing.labels:
 		var h: Vector3=node.get_parent().mesh.get_aabb().size/2
 		expect(is_equal_approx(node.position.z,-h.z-.001) and node.basis.z.dot(Vector3.FORWARD)>.99 and not node.mesh.material.no_depth_test and node.mesh.material.shading_mode==BaseMaterial3D.SHADING_MODE_PER_PIXEL,"stencil faces out 1 mm off the deck and receives lighting")
-		expect(node.mesh.material.albedo_texture == preload("res://assets/lettering/signs.png") and node.get_meta("legend") in ["8.4 m HIP","20.6 ROPE ACCESS"],"the stops named by the manual remain stencilled")
+		expect(node.mesh.material.albedo_texture == preload("res://assets/lettering/signs.png") and node.get_meta("legend") in ["8.4 m HIP","20.6 m ROPE ACCESS"],"the stops named by the manual remain stencilled")
 	for x in ["8.8","17.2"]:
 		var base: MeshInstance3D=world.pieces["gantry_foot_"+x].visual
 		for px in [-.5,.5]:

@@ -3,6 +3,7 @@ extends CanvasLayer
 ## crosshair and FPS counter. The pocket bar (action_bar.gd), the step panel
 ## (manual_panel.gd) and the pause menu (pause_menu.gd) build into the same root;
 ## their nodes, state and methods stay reachable here under their original names.
+const SLATE = Color("202d35")
 const Icons = preload("res://scripts/screen_icons.gd")
 const BOLD = preload("res://assets/fonts/B612-Bold.ttf")
 const ManualBrowser = preload("res://scripts/manual_browser.gd")
@@ -60,9 +61,9 @@ var page_body: Label:
 var body_scroll: ScrollContainer:
 	get:
 		return step_panel.body_scroll
-var chapter_line: Label:
+var step_number: Label:
 	get:
-		return step_panel.chapter_line
+		return step_panel.step_number
 var goal_label: Label:
 	get:
 		return step_panel.goal_label
@@ -95,7 +96,7 @@ func _init() -> void:
 	step_panel = ManualPanel.new(self)
 	pause_menu = PauseMenu.new(self)
 
-func style(bg: Color = Color("202d35f7"), border: Color = Color("a6bac322"), padding: int = 12) -> StyleBoxFlat:
+func style(bg: Color = SLATE, border: Color = Color("a6bac322"), padding: int = 12) -> StyleBoxFlat:
 	var s = StyleBoxFlat.new()
 	s.bg_color = bg
 	s.set_corner_radius_all(5)
@@ -187,7 +188,7 @@ func _ready() -> void:
 	step_panel.build(root)
 	pocket_bar.build(root)
 	target_panel = panel_at(root,Vector2.ZERO,Rect2(0,0,260,0))
-	target_panel.add_theme_stylebox_override("panel",style(Color("202d35f7"),Color("a6bac322"),10))
+	target_panel.add_theme_stylebox_override("panel",style(SLATE,Color("a6bac322"),10))
 	var target_content = VBoxContainer.new()
 	target_content.add_theme_constant_override("separation",5)
 	target_panel.add_child(target_content)
@@ -213,7 +214,7 @@ func _ready() -> void:
 	grip_ring = preload("res://scripts/grip_ring.gd").new()
 	root.add_child(grip_ring)
 	toast_panel = panel_at(root,Vector2(0.5,1),Rect2(-250,-180,500,0))
-	toast_panel.add_theme_stylebox_override("panel",style(Color("202d35f7"),Color("a6bac322"),8))
+	toast_panel.add_theme_stylebox_override("panel",style(SLATE,Color("a6bac322"),8))
 	toast_label = label("",15,tone)
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

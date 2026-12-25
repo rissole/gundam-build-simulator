@@ -82,7 +82,7 @@ func build(root: Control) -> void:
 	rope_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rope_label.draw.connect(hud.Icons.draw_height_keys.bind(rope_label))
 	carry_panel = hud.panel_at(root,Vector2(0.5,1),Rect2(-240,-125,480,0))
-	carry_panel.add_theme_stylebox_override("panel",hud.style(Color("202d35f7"),Color("a6bac318"),6))
+	carry_panel.add_theme_stylebox_override("panel",hud.style(hud.SLATE,Color("a6bac318"),6))
 	var carry_row = HBoxContainer.new()
 	carry_row.add_theme_constant_override("separation",10)
 	carry_panel.add_child(carry_row)
@@ -141,8 +141,8 @@ func _card_style(index: int) -> StyleBoxFlat:
 	if hud.game.model.selected_pocket == index:
 		card = hud.style(Color("4b4435f7"),Color("ffba32"),3)
 		card.set_border_width_all(3)
-	elif not kind.is_empty() and kind == marked:card = hud.style(Color("202d35f7"),Marker.AMBER,3)
-	else:card = hud.style(Color("202d35f7"),Color("a6bac330"),3)
+	elif not kind.is_empty() and kind == marked:card = hud.style(hud.SLATE,Marker.AMBER,3)
+	else:card = hud.style(hud.SLATE,Color("a6bac330"),3)
 	return card
 
 ## Points at the pocket part the current step needs next ("" clears it): an amber

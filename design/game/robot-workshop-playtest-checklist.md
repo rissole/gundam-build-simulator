@@ -114,7 +114,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 The player approved the blue metal hall and the lettering painting. The complaint covered the old font, floating signs,
 small drawers, crane console and gantry detail. [Finish progress](workshop-look/finish-state.md) tracks the remaining work.
-The painting settles the direction. The running lettering still needs pictures and independent review.
+The lead found the gates, plates and screen theme fit the hall in the first pictures. Revised lettering still needs pictures and independent review.
 
 - Kept the aisle names, numbers and codes, FASTENERS, Foot kit, CHEST, BACKPACK, ARM PARKING, LEG CART,
   FOOT CRADLE, HEAVY MODULE RIG, INSERT and the two gantry button bank names. Kept the accepted counts on aim and Unfinished.
@@ -127,7 +127,33 @@ The painting settles the direction. The running lettering still needs pictures a
   LEG PARKING → removed from the empty queue. The new plates go down with the stands they name.
 - HUD and manual symbol characters → drawn ticks, warnings, arrows and chevrons. Refresh and lock share the same pen width.
   Space ↑ / C ↓ → Space up / C down in plain text, with drawn arrows in the rope and driving hints.
-  The parking direction returns as a painted arrow. Drawer and shelf numbers and names keep the catalogue wording.
+  The parking direction returns as a painted arrow.
+- The first pictures showed dim signs, loud aisle stripes, see-through panels and repeated instructions. Brightened the ink,
+  muted the coloured paint and made the panels solid. The edge arrow clears the step panel.
+- Painted numbers 1.0 … 6.0 → 1 … 6. The gantry's heights read as in the game's messages:
+  8.4 m HIP, 20.6 m ROPE ACCESS.
+- Step panel only. Chapter · STEP n OF m above the title → title beside STEP n OF m. Picture caption → removed.
+  Single objective under the goal → goal alone with any live count. The full manual keeps its captions, rows and wording.
+- Card names use one physical size on up to two lines. Part codes and catalogue entries stay as authored.
+  The following changes affect 17 printed cards only.
+
+| Catalogue name | Card name |
+| --- | --- |
+| Hinge beam with moving lugs | Moving-lug hinge beam |
+| Crossmember two-hole nut plate | Crossmember nut plate |
+| Forefoot two-hole nut plate | Forefoot nut plate |
+| Pitch forward-limit stop | Forward pitch stop |
+| Captive armor-bolt retaining collar | Armor bolt collar |
+| Reduction gearbox cartridge | Reduction gearbox |
+| Rear radial/thrust bearing cartridge | Rear bearing cartridge |
+| Main input harness · left hand | Left input harness |
+| Main input harness · right hand | Right input harness |
+| Lean eye pin with captive keeper | Lean eye pin and keeper |
+| Shoulder screw-drive cartridge | Shoulder screw drive |
+| Left keyed neutral service brace | Left service brace |
+| Right keyed neutral service brace | Right service brace |
+| Prepared two-camera / range-sensor carrier | Camera and sensor carrier |
+| M16 × 30 low-head bolt | M16 × 30 low head bolt |
 
 ## Crane teleporter — 2026-12-26
 

@@ -133,6 +133,6 @@ func _stencils(blockout: Node3D) -> void:
 			var id = ("outer_" if level=="8.4" else "wing_hinge_")+side+"_"+level+"_floor"
 			var deck: MeshInstance3D=blockout.pieces[id].visual
 			var half = deck.mesh.get_aabb().size/2
-			var text := "8.4 m HIP" if level=="8.4" else "20.6 ROPE ACCESS"
+			var text := "8.4 m HIP" if level=="8.4" else "20.6 m ROPE ACCESS"
 			var label := preload("res://scripts/primitives.gd").stencil(deck,text,Vector3(0,0,-half.z-.001),.6,PI)
 			labels.append(label)

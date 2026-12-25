@@ -72,7 +72,8 @@ static func _print(parent: Node3D, text: String, pos: Vector3, font: Font, pixel
 	label.pixel_size = scale
 	label.modulate = color
 	label.outline_size = 0
-	label.shaded = true
+	# Keep the cream ink legible on the unlit side of a gate.
+	label.shaded = false
 	label.double_sided = false
 	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(label)
@@ -113,7 +114,12 @@ static func _transfer(parent: Node3D, text: String, at: Vector3, size: Vector2, 
 		finish.uv1_scale = Vector3(uv.b,uv.a,1)
 		finish.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		finish.roughness = .78 if paint else .44
-		if paint:finish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		if paint:
+			finish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		else:
+			# Keep the baked relief and pale highlights in shadow. Only the
+			# transfer carries this colour, with no lights or extra passes.
+			finish.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		var quad := QuadMesh.new()
 		quad.size = size
 		quad.material = finish

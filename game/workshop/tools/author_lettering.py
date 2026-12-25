@@ -21,7 +21,27 @@ ASSETS = ROOT / 'assets'
 OUT = ASSETS / 'lettering'
 FONTS = ASSETS / 'fonts'
 NUMBER = ImageFont.truetype(FONTS / 'SairaCondensed-SemiBold.ttf', 96)
-NAME = ImageFont.truetype(FONTS / 'SairaCondensed-Medium.ttf', 64)
+# One 20 mm em on every physical card (about 14 mm capitals). Only the
+# pixel density changes with the sheet's scale, never the type size by name.
+NAME = {width: ImageFont.truetype(FONTS / 'SairaCondensed-Medium.ttf', round(20*288/width))
+        for width in (160, 200, 300)}
+CARD_NAMES = {
+    'Hinge beam with moving lugs': 'Moving-lug hinge beam',
+    'Crossmember two-hole nut plate': 'Crossmember nut plate',
+    'Forefoot two-hole nut plate': 'Forefoot nut plate',
+    'Pitch forward-limit stop': 'Forward pitch stop',
+    'Captive armor-bolt retaining collar': 'Armor bolt collar',
+    'Reduction gearbox cartridge': 'Reduction gearbox',
+    'Rear radial/thrust bearing cartridge': 'Rear bearing cartridge',
+    'Main input harness · left hand': 'Left input harness',
+    'Main input harness · right hand': 'Right input harness',
+    'Lean eye pin with captive keeper': 'Lean eye pin and keeper',
+    'Shoulder screw-drive cartridge': 'Shoulder screw drive',
+    'Left keyed neutral service brace': 'Left service brace',
+    'Right keyed neutral service brace': 'Right service brace',
+    'Prepared two-camera / range-sensor carrier': 'Camera and sensor carrier',
+    'M16 × 30 low-head bolt': 'M16 × 30 low head bolt',
+}
 STENCIL = ImageFont.truetype(FONTS / 'SairaStencilOne-Regular.ttf', 144)
 INK = '#14232b'
 GUTTER = 8
@@ -69,7 +89,24 @@ def centre(image, mask, x, y, ink):
     image.paste(ink, (x-mask.width//2, y-mask.height//2, x+(mask.width+1)//2, y+(mask.height+1)//2), mask)
 
 
-def card(family, entry, geometry, small):
+def name_lines(name, font):
+    text = CARD_NAMES.get(name, name)
+    if font.getlength(text) <= 170:
+        return [text]
+    words = text.split()
+    if ' × ' in text:
+        dimensions = (' '.join(words[:3]), ' '.join(words[3:]))
+        if dimensions[1] and max(map(font.getlength, dimensions)) <= 170:
+            return dimensions
+    pairs = [(' '.join(words[:i]), ' '.join(words[i:])) for i in range(1, len(words))]
+    lines = min(pairs, key=lambda pair: max(map(font.getlength, pair)))
+    if max(map(font.getlength, lines)) > 170:
+        raise ValueError(f'Supply a shorter card name for {name}')
+    return lines
+
+
+def card(family, entry, geometry, width):
+    small = width == 120
     height = 96 if small else 144
     image = Image.new('RGB', (288, height), '#423d38')
     draw = ImageDraw.Draw(image)
@@ -87,23 +124,26 @@ def card(family, entry, geometry, small):
     # Preserve cap height on long codes by using the full width of the type area.
     if number.height < 40:
         number = number.resize((number.width, 40), Image.Resampling.LANCZOS)
-    centre(image, number, 181, 48 if small else 45, INK)
+    centre(image, number, 181, 48 if small else 39, INK)
     if not small:
-        name = entry['name']
-        lines = [name]
-        if NAME.getlength(name) > 460 and ' ' in name:
-            words = name.split()
-            lines = min(([' '.join(words[:i]), ' '.join(words[i:])] for i in range(1, len(words))),
-                        key=lambda pair: max(map(NAME.getlength, pair)))
-        for i, line in enumerate(lines):
-            mask = type_mask(line, NAME, 169, 23 if len(lines) == 2 else 33)
-            centre(image, mask, 181, 102 if len(lines) == 1 else 89+25*i, INK)
+        font = NAME[width]
+        lines = name_lines(entry['name'], font)
+        # Centre the ink below the number. Allow for actual descenders so
+        # even a p over a tall ascender leaves a clear gap.
+        boxes = [font.getbbox(line, anchor='ms') for line in lines]
+        block = sum(bottom-top for _, top, _, bottom in boxes) + 4*(len(lines)-1)
+        y = 101 - block//2
+        if y < 39 + (number.height+1)//2 + 3 or y+block > 136:
+            raise ValueError(f'No clearance for the name on {family}')
+        for line, (_, top, _, bottom) in zip(lines, boxes):
+            draw.text((181, y-top), line, INK, font=font, anchor='ms')
+            y += bottom-top+4
     # Supersample the screws and the print. A 216 px card covers the widest
     # drawer at 1.5 m, with mipmaps for oblique and distant views.
     return image.resize((216, height*3//4), Image.Resampling.LANCZOS)
 
 
-def transfer(text, stencil):
+def transfer(text, stencil=False, enamel=False):
     mask = type_mask(text, STENCIL if stencil else NUMBER, 496, 112 if stencil else 76)
     if stencil:
         # Dry breaks in the paint plus isolated chips. Seed by legend for stable bakes.
@@ -114,6 +154,15 @@ def transfer(text, stencil):
             draw.ellipse((x, y, x+rng.choice([1, 1, 2, 4]), y+rng.choice([0, 1, 2])), 0)
         image = Image.new('RGBA', mask.size, '#222526' if text == 'LEG CART' else '#f6efdd')
         image.putalpha(mask)
+        return image
+    if enamel:
+        # Cream-filled engraving on the same dark ground as the aisle headers.
+        image = Image.new('RGBA', (512, 112), '#1b2932')
+        draw = ImageDraw.Draw(image)
+        draw.rectangle((0, 0, 511, 111), outline='#64717a', width=2)
+        centre(image, mask.filter(ImageFilter.MaxFilter(3)), 256, 59, '#889196')
+        centre(image, mask.filter(ImageFilter.MaxFilter(3)), 256, 53, '#090f15')
+        centre(image, mask, 256, 56, '#fff4db')
         return image
     # An ivory metal insert. The top lip shades the cut and the lower bevel
     # catches light below the dark fill. Both follow the letters' contours.
@@ -157,27 +206,28 @@ def bake(prefix, check):
     hall = workshop['parts_hall']
     catalogue = json.loads(prefix.with_suffix('.json').read_text())
     orders = defaultdict(dict)
-    plates = {'FASTENERS', 'WAIST BEARING', 'HEAVY MODULE RIG', *workshop['plates'].values()}
+    enamel = {'FASTENERS'}
+    plates = {'WAIST BEARING', 'HEAVY MODULE RIG', *workshop['plates'].values()}
     for task in layout['crane']['tasks'].values():
         if task.get('payload') != 'assembly' and task.get('sign', True) and task.get('rack_contacts'):
             plates.add(task['title'].upper())
     for column in hall['columns'] + hall['end_bays'] + workshop['orientation']['columns']:
         if column['label']:
-            plates.add(column['label'])
+            enamel.add(column['label'])
         for family in column['families'] + list(column.get('rests', {}).values()):
             if family:
-                orders[column['section']][family] = False
+                orders[column['section']][family] = 300 if column['type'] == 'd' else 200
     for drawer in hall['fasteners']['drawers']:
         if drawer['family']:
-            orders['fasteners'][drawer['family']] = drawer['size'] == 'small'
+            orders['fasteners'][drawer['family']] = {'small': 120, 'medium': 160, 'large': 300}[drawer['size']]
     index = {}
     with prefix.with_suffix('.bin').open('rb') as geometry:
         for aisle, order in orders.items():
-            cards = {f: card(f, catalogue[f], geometry, small) for f, small in order.items()}
+            cards = {f: card(f, catalogue[f], geometry, width) for f, width in order.items()}
             index[aisle] = write_sheet(aisle, cards, (216, 108), check)
-    signs = {text: transfer(text, False) for text in plates}
-    for text in ['8.4 m HIP', '20.6 ROPE ACCESS', 'LEG CART', 'FOOT CRADLE']:
-        signs[text] = transfer(text, True)
+    signs = {text: transfer(text, enamel=text in enamel) for text in plates | enamel}
+    for text in ['8.4 m HIP', '20.6 m ROPE ACCESS', 'LEG CART', 'FOOT CRADLE']:
+        signs[text] = transfer(text, stencil=True)
     index['signs'] = write_sheet('signs', signs, (512, 112), check)
     path = OUT / 'regions.json'
     if check:

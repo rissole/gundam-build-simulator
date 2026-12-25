@@ -1,5 +1,5 @@
 extends RefCounted
-## Step panel: the tracked manual step at the top right (chapter, title, goal,
+## Step panel: the tracked manual step at the top right (title, step, goal,
 ## objectives or body text, control note, diagram) and which manual and page the
 ## HUD reports. Built into the HUD's root; the HUD forwards the panel's nodes,
 ## manual_id, page, open_manual, manual_title and diagram_entries here.
@@ -13,7 +13,8 @@ var manual: PanelContainer
 var page_title: Label
 var page_body: Label
 var body_scroll: ScrollContainer
-var chapter_line: Label
+var step_number: Label
+var goal_count: Label
 var goal_label: Label
 var goal_rule: ColorRect
 var objective_rows: VBoxContainer
@@ -34,21 +35,32 @@ func _init(owner_hud: CanvasLayer) -> void:
 	hud = owner_hud
 
 func build(root: Control) -> void:
-	manual = hud.panel_at(root,Vector2(1,0),Rect2(-366,24,342,0))
-	manual.add_theme_stylebox_override("panel",hud.style(Color("202d35f7"),Color("a6bac344"),12))
+	manual = hud.panel_at(root,Vector2(1,0),Rect2(-416,24,392,0))
+	manual.add_theme_stylebox_override("panel",hud.style(hud.SLATE,Color("a6bac344"),12))
 	var column = VBoxContainer.new()
 	column.add_theme_constant_override("separation",6)
 	manual.add_child(column)
-	chapter_line = hud.label("",12,hud.muted)
-	chapter_line.add_theme_font_override("font",hud.BOLD)
-	chapter_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(chapter_line)
-	page_title = hud.label("",20)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation",12)
+	column.add_child(header)
+	page_title = hud.label("",12,hud.muted)
+	page_title.add_theme_font_override("font",hud.BOLD)
+	page_title.uppercase = true
+	page_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(page_title)
+	header.add_child(page_title)
+	step_number = hud.label("",12,hud.muted)
+	step_number.add_theme_font_override("font",hud.BOLD)
+	step_number.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	header.add_child(step_number)
+	var goal_row := HBoxContainer.new()
+	column.add_child(goal_row)
 	goal_label = hud.label("",20)
+	goal_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	goal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(goal_label)
+	goal_row.add_child(goal_label)
+	goal_count = hud.label("",15,hud.tone)
+	goal_row.add_child(goal_count)
 	goal_rule = _rule()
 	column.add_child(goal_rule)
 	objective_rows = VBoxContainer.new()
@@ -221,8 +233,6 @@ func _step_signature(step: Dictionary) -> String:
 	parts.append(owner)
 	parts.append(str(page_index))
 	parts.append(str(step.get("title","")))
-	var chapter = step.get("chapter",{})
-	parts.append(str(chapter.get("title","")) if chapter is Dictionary else "")
 	parts.append(str(step.get("index",0)))
 	parts.append(str(step.get("count",0)))
 	parts.append(str(definition.get("goal","")))
@@ -274,9 +284,10 @@ func refresh_step_panel() -> void:
 
 func _fill_step_panel(step: Dictionary) -> void:
 	_free_children(objective_rows)
+	goal_count.hide()
 	if step.is_empty():
-		chapter_line.visible = false
-		chapter_line.text = ""
+		step_number.hide()
+		step_number.text = ""
 		var complete: bool = game.manual_progress.complete()
 		page_title.add_theme_font_size_override("font_size",20)
 		page_title.text = "Robot structure complete" if complete else "Assembly work remains"
@@ -290,26 +301,29 @@ func _fill_step_panel(step: Dictionary) -> void:
 	var definition: Dictionary = step.definition if step.get("definition") is Dictionary else {}
 	var objectives: Array = definition.get("objectives",[]) if definition.get("objectives") is Array else []
 	var has_objectives := not objectives.is_empty()
-	var chapter = step.get("chapter",{})
-	var chapter_title := str(chapter.get("title","")) if chapter is Dictionary else ""
-	chapter_line.visible = true
-	chapter_line.text = "%s · STEP %d OF %d"%[chapter_title.to_upper(),int(step.get("index",1)),int(step.get("count",1))]
+	step_number.show()
+	step_number.text = "STEP %d OF %d"%[int(step.get("index",1)),int(step.get("count",1))]
 	page_title.text = str(step.get("title",""))
-	goal_rule.visible = true
 	var goal := str(definition.get("goal","")) if has_objectives else ""
-	page_title.add_theme_font_size_override("font_size",20 if goal.is_empty() else 15)
+	page_title.add_theme_font_size_override("font_size",20 if goal.is_empty() else 12)
 	goal_label.visible = not goal.is_empty()
 	goal_label.text = goal
 	var owner := str(step.owner)
 	var page_index := int(step.page)
 	var state: Dictionary = game.manual_progress.evaluation(owner,page_index)
 	var current := _leading(state)
-	if has_objectives:
-		objective_rows.visible = true
-		body_scroll.visible = false
+	# On a one-action page the goal is the instruction. Keep any live count
+	# beside it. The full manual still lists the authored objective.
+	var single := objectives.size()==1 and not goal.is_empty()
+	if single and not state.get("counts",[]).is_empty():
+		goal_count.text = str(state.counts[0])
+		goal_count.visible = not goal_count.text.is_empty()
+	body_scroll.visible = not has_objectives
+	var procedure: Dictionary = game.manual_progress.procedure(owner,page_index)
+	if has_objectives and not single:
 		# A met `hide_when_met` row hides only while this step is in progress.
 		var live: bool = game.manual_progress.status(owner,page_index) == "in_progress" and state.get("ticked") is Array
-		for i in ManualObjectives.display_indices(definition,game.manual_progress.procedure(owner,page_index),state.ticked if live else []):
+		for i in ManualObjectives.display_indices(definition,procedure,state.ticked if live else []):
 			var objective = objectives[i]
 			if not objective is Dictionary:
 				continue
@@ -343,20 +357,19 @@ func _fill_step_panel(step: Dictionary) -> void:
 				count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 				row.add_child(count_label)
 			objective_rows.add_child(row)
-	else:
-		objective_rows.visible = false
-		body_scroll.visible = true
+	elif not has_objectives:
 		page_body.text = str(definition.get("body",""))
 		var height := page_body.get_combined_minimum_size().y
 		body_scroll.custom_minimum_size.y = minf(maxf(height,1.0),260.0)
-	var procedure: Dictionary = game.manual_progress.procedure(owner,page_index)
 	if procedure.get("repeat",false):
 		var link = hud.button(procedure.label)
 		link.pressed.connect(func(): hud.browser.open_procedure(procedure.step))
 		objective_rows.add_child(link)
+	objective_rows.visible = objective_rows.get_child_count()>0
+	goal_rule.visible = objective_rows.visible or body_scroll.visible
 	var control_note := ManualObjectives.note(definition,current)
 	note_row.visible = not control_note.is_empty()
 	if note_row.visible:
 		note_label.text = control_note
 	var packed: Array = diagram_entries(owner,page_index)
-	diagram.show_parts(game,packed[0],packed[1])
+	diagram.show_parts(game,packed[0],packed[1],{"captions":false})

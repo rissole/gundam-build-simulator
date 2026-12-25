@@ -121,9 +121,11 @@ func _aisle(section: Dictionary) -> void:
 	var z := face_z-.04
 	var bottom: float = hall.header[0]
 	var top: float = hall.header[1]
-	# Worn floor paint in the section's colour. In the hall it takes the floor's light, not
-	# the windows' on top; a deep half's floor is on the equipment's layer, and so is its line.
-	var strip := Hangar.floor_mark(self,Vector3(section.cx,.008,(section.z0+section.z1)/2),Vector2(hall.strip_width,section.z1-section.z0),Hangar.floor_line(Color(section.colour)))
+	# Let the concrete show through the coloured pigments. Deep slate already
+	# sits close to the floor in value. Each strip stays on its floor's layer.
+	var paint := Color(section.colour)
+	if paint != Color("39464b"):paint = paint.lerp(Color(Hangar.PAINT.floor),.50)
+	var strip := Hangar.floor_mark(self,Vector3(section.cx,.008,(section.z0+section.z1)/2),Vector2(hall.strip_width,section.z1-section.z0),Hangar.floor_line(paint))
 	if section.has("sign_z"):strip.layers = 1
 	# The new half of an aisle nothing is planned for yet has no name.
 	if section.title==null:return
@@ -146,7 +148,7 @@ func _aisle(section: Dictionary) -> void:
 		header.add_child(side_face)
 		side_face.position.z = side*.064
 		if side < 0:side_face.rotation.y = PI
-		Signs.lettering(side_face,str(section.n),Vector3(-.53,0,0),.30,.29)
+		Signs.lettering(side_face,str(int(section.n)),Vector3(-.53,0,0),.30,.29)
 		Signs.lettering(side_face,section.title.to_upper(),Vector3(.16,.072,0),.98,.143)
 		Signs.lettering(side_face,section.codes,Vector3(.16,-.102,0),.98,.083,Signs.SMALL_PRINT)
 
@@ -176,7 +178,7 @@ func _gate(width: float, rise: float) -> Array:
 		# Returned edges on both sides, fastened through the beam.
 		var normal := Vector3(0,0,side)
 		beam.box("fold",normal*.049,Vector3(1.60,.45,.018),"metal","lintel")
-		beam.block("enamel",normal*.060,Vector3(1.574,.424,.004),"foundation","fold")
+		beam.block("enamel",normal*.060,Vector3(1.574,.424,.004),"pad","fold")
 		for dx in [-.74,.74]:
 			for y in [-.169,.169]:beam.bolt(Vector3(dx,y,side*.062),normal,1.65)
 	return [post.baked_mesh(),beam.baked_mesh()]
