@@ -70,6 +70,9 @@ SOURCES = {
     "shin-services-parked": ("models/leg-3d03/output/shin-services-parked.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b; the harness as first fitted, its branches in a hank"}),
     "shin-services": ("models/leg-3d03/output/shin-services.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b; only the clamps are used until the branches connect"}),
     "spar-left": ("models/leg-3d03/output/spar-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 3; the third hip lug is drawn on it until its own step, and on the right leg every lug and the neck collar"}),
+    "service-block": ("models/leg-3d03/output/service-block.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; the loop parked in its clips"}),
+    "thigh-channel": ("models/leg-3d03/output/thigh-channel.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; only the knee manifold is used until the pipes are built"}),
+    "knee-crossover": ("models/leg-3d03/output/knee-crossover.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; only the feed manifold is used until the hoses are built"}),
     "hip-cylinder": ("models/hip-pv01/output/hip-pv01-cylinder.glb", "hip", {"space": "PV-200 cartridge-local metres (the hip_cylinder source space)", "status": "accepted",
                                                                             "installed": {"source": "hip-cylinder-lod1", "in": "pelvis"}}),
     "hip-cylinder-lod1": ("models/hip-pv01/output/hip-pv01-cylinder-lod1.glb", "hip", {"space": "as hip-cylinder (authored LOD1)", "status": "accepted"}),
@@ -86,7 +89,7 @@ SOURCES = {
                                                                        "offset": [0, -9.2, 0], "frame_offsets": {"hip_socket_l": [1.1, -9.2, 0], "hip_socket_r": [-1.1, -9.2, 0], "hip_keel": [0, -9.35, 0.1]}}),
 }
 ORDER = ["hip-cylinder", "hip-armour-front",
-         "hip-armour-rear", "hip-frame", "shin-socket", "shin-services-parked", "shin-services", "shin-left", "spar-left", "knee-left", "thigh-armour-left", "calf-armour-left", "cradle-left", "knee-drive-left", "knee-cylinder"]
+         "hip-armour-rear", "hip-frame", "shin-socket", "shin-services-parked", "shin-services", "shin-left", "spar-left", "knee-left", "thigh-armour-left", "calf-armour-left", "cradle-left", "knee-drive-left", "knee-cylinder", "service-block", "thigh-channel", "knee-crossover"]
 # Game part numbers that differ from a model's instance id, mapped by hand:
 # model instance -> game source.
 SAME_PART = {"LG-100-L__001": "LG-100__001", "LG-110-L__001": "LG-110__001", "LG-120-L__001": "LG-120__001", "LG-512__001_parked": "LG-512__001"}
@@ -101,6 +104,8 @@ DRAWN_WITH.update(json.loads((PROJECT / "assets" / "leg-armour.json").read_text(
 # Models of two alike units whose parts share the first one's sources: the player builds
 # both on the left, so the second is drawn only where the right leg still shows them.
 TWINS = {"knee-cylinder"}
+# Models with parts neither leg has yet: each stays out of the game until its own step is built.
+LATER = {"thigh-channel", "knee-crossover"}
 # Hip child assemblies with their own source frame (render_frame in the GLBs).
 HIP_FRAMES = {"hip_socket_l", "hip_socket_r", "hip_keel", "hip_yaw", "hip_lean", "hip_cylinder"}
 TRUST_IDS = {"hip-cylinder"}
@@ -124,12 +129,12 @@ MIRROR_ASSEMBLIES = {"left_leg": "right_leg"}
 # The front guards (PV-500/501 with PV-503 pins) are craned on after both legs
 # dock (HG-*, no game stage yet): shown on the pelvis from then, visual-only.
 ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "calf-armour-left": LEG_ATTACHMENT, "shin-left": LEG_ATTACHMENT, "cradle-left": LEG_ATTACHMENT,
-          "knee-drive-left": LEG_ATTACHMENT, "knee-cylinder": LEG_ATTACHMENT,
+          "knee-drive-left": LEG_ATTACHMENT, "knee-cylinder": LEG_ATTACHMENT, "service-block": LEG_ATTACHMENT, "thigh-channel": LEG_ATTACHMENT, "knee-crossover": LEG_ATTACHMENT,
           "hip-armour-front": {"assembly": "pelvis", "milestone": "right_leg_secured", "frame": "source"}}
 ATTACHMENT_IDS = {"knee-cylinder": "knee-cylinder-left", "hip-armour-front": "hip-front-guards"}
 # Each attachment follows the leg slot its parts move with: armour by source,
 # knee parts by their motion_group.
-FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "shin-left": "shin", "cradle-left": "shin", "knee-cylinder": "spar", "hip-armour-front": "frame"}
+FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "shin-left": "shin", "cradle-left": "shin", "knee-cylinder": "spar", "service-block": "spar", "thigh-channel": "spar", "knee-crossover": "shin", "hip-armour-front": "frame"}
 SLOT_BY_MOTION = {"thigh": "spar", "shin": "shin"}
 OWNER_OF_WIRING = "left_leg"
 HARDWARE = re.compile(r"^(LG-|PV-)?[HWS]-?\d")
@@ -441,7 +446,7 @@ def build(bounds):
         twins = {b for b, r in rows[sid].items() if r["status"] != "mapped"} if sid in TWINS else set()
         drawn |= twins
         if sid in ATTACH:
-            attached = {b for b, r in rows[sid].items() if r["status"] == "new" and not HARDWARE.match(r["part_id"]) and b not in drawn}
+            attached = {b for b, r in rows[sid].items() if r["status"] == "new" and not HARDWARE.match(r["part_id"]) and b not in drawn and sid not in LATER}
             for base, row in rows[sid].items():
                 if row["status"] not in ("mapped", "mapped-local") and HARDWARE.match(row["part_id"]):
                     if row["owner"] in attached:
@@ -481,7 +486,7 @@ def build(bounds):
             elif row["status"] == "mapped-local":
                 for uid in row["sources"]:
                     instances[uid] = {"source": sid, "node": base, "frame": "local"}
-            elif base not in drawn and not (sid in ATTACH and row["status"] == "new"):
+            elif base not in drawn and not (sid in ATTACH and sid not in LATER and row["status"] == "new"):
                 unmapped.setdefault(sid, {})[base] = reason(sid, base, row, rows[sid])
     mirrors, refused = mirrored(bounds, instances)
     instances.update(mirrors)

@@ -152,8 +152,9 @@ func stock() -> void:
 			if prop.mesh!=game.source[game.type_sources[kind]].mesh and not prop.has_meta("visual_model"):errors.append(kind)
 			var bounds := prop.transform*prop.mesh.get_aabb()
 			# A detailed model is true size; the PV-530 cap (0.55 m at its
-			# thinnest) may overhang the 0.54 m shelf by up to 1 cm.
-			var half_depth: float = .281 if kind in ["pv-530-l","pv-530-r"] and prop.has_meta("visual_model") else .271
+			# thinnest) and the leg's service block (0.544 m) may overhang the
+			# 0.54 m shelf by up to 1 cm.
+			var half_depth: float = .281 if kind in ["pv-530-l","pv-530-r","lg-250-l"] and prop.has_meta("visual_model") else .271
 			if bounds.position.z<-half_depth or bounds.end.z>half_depth:errors.append(kind+" deeper than its shelf")
 		bins[kind] = true
 	expect(scaled.is_empty(),"Every shelf and bay displays its full-size source mesh. Scaled parts "+str(scaled))

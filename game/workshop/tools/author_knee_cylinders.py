@@ -33,7 +33,7 @@ DRIVE = ASSETS / "robot-look" / "knee-drive-left.glb"
 C = "knee_cylinder"
 BUILDS = ("knee_1", "knee_2")
 # The chapter page the first cylinder's pages follow.
-AFTER = "Cradle and knee bracket, outer side"
+AFTER = "Feed manifold"
 KINDS = {
     "LG-341": ("Knee cylinder barrel", "two_hand"),
     "LG-342": ("Knee gland nut", "pocket"),
