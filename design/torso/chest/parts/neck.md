@@ -13,8 +13,9 @@ The neck doesn't move: nothing in it turns or tilts. It holds the head 0.8 m in 
 - **The flange** carries the head. The head's four M24 screws go into it.
 - **The box** of walls and crossed webs carries the load back to the foot. The long webs are bent like a beam between front and rear wall, so their upper edge is squeezed and the slot there costs least. At the slot 220 mm of the 440 are left: with 5 t of head, counted twice for shocks, about 60 MPa (by hand; the head's weight is a guess).
 - **The long webs' ends** pass that load on to the front and rear wall: at the front up to 33 kN a web. One M12 of class 8.8 may carry 32 across, so each end has two, 0.25 m apart, about 17 kN each. The bottom plate hardly helps: it would have to bend 1.3 mm to take 16 kN from a web, and the screws give about 0.05.
-- **The foot** stands on the shoulder beam. A cross key takes the push, four M24 screws the pull, about 85 kN each of the 200 they hold.
-- **Four yellow pins** hold the box to the foot. Four lugs, forged on the foot, stand up inside the side plates; a pin 40 mm thick goes through plate and lug, two a side. The head, 5 t counted twice, and the neck's own 2 t, also twice, tip the box over the foot's front edge with 85 kNm. That pulls the rear pin of each side up with 163 kN; if the pins alone carried it, without the plate standing on the foot's edge, 203 behind and 272 in front. A pin holds 480 (by hand, steel as strong as a class 8.8 screw). It fits without play, so the head can't rock, and it is in line with the M24 beside it: plate, pin, lug, screw, beam.
+- **The foot** stands on the shoulder beam. A cross key takes the push, four M24 screws the pull. The outer two, next to the lugs, take nearly all of it, 160 to 230 kN each: they are class 10.9, which holds 254 (8.8 would hold 203). The foot is forged in one from 42CrMo4, quenched and tempered, which yields at 650 MPa at this thickness. Its strip behind the screws sees 250 to 370, at worst 530, the root of a lug 140 to 245 (by hand); plain S355 gives way at 345.
+- **Four yellow pins** hold the box to the foot. Four lugs, forged on the foot, stand up inside the side plates; a pin 40 mm thick goes through plate and lug, two a side. The head, 5 t counted twice, and the neck's own 2 t, also twice, tip the box over the foot's front edge with 85 kNm. That pulls the rear pin of each side up with 163 kN; if the pins alone carried it, without the plate standing on the foot's edge, 203 behind and 272 in front. A pin holds 480 (by hand, the foot's steel). Its nose, 8 mm long and tapered to 30, finds a hole up to 5 mm out; behind it the pin fits without play, so the head can't rock, and it is in line with the M24 beside it: plate, pin, lug, screw, beam.
+- **Two teeth**, one on each edge of the foot, 25 mm high and 25 long, stand in notches in the side plates' lower ends. They stop the foot fore and aft to half a millimetre, so the holes are in line as soon as it is up.
 - **Cables** come up through the foot, along a brass tray and out through the hollow spoke.
 
 ## The build
@@ -26,7 +27,10 @@ Everything is at the workbench until page 16.
 - **Pages 1 to 6:** the two long webs, 112 kg each, stand across them on edges 24 mm wide. Four **shoes**, clipped on the beams, keep them upright: two cheeks 0.12 high and 28 mm apart, open at both ends, a star knob in the outer one. Each web slides off the trolley lengthwise, through the front shoe into the rear one, and the knobs press it plumb. The hoist holds the spoke carrier, 42 kg, by two M12 eyes in its top until its four screws are in: under it are 85 mm of air. The cross webs hang in the long webs' slots, which are open at the top; from page 2 on the top plate lies on all four and shuts the slots.
 - **Page 7:** the crane lifts the nest, 1.4 t, and the four shoes come off. The floor hoist lays the bottom plate on the trestles and the nest comes down on it. It stays there until page 16. In the air the pull goes from the flange through spoke, ring nut and carrier into the long webs, and the cross webs hang in those: nothing pulls on the cross webs alone.
 - **Page 9:** the floor hoist brings each side plate, 149 kg, and holds it until its first screws are in.
-- **Page 10:** the foot, 112 kg with its key, can't carry the neck by itself: it lies wholly behind the centre, and only the side plates join the two. So the foot comes to the neck. Two 40 mm straps, one either side of its key, run up outside the side plates, between the pin holes, to the 2.0 m sling bar. The crane pulls the foot up from below, its lugs slide up inside the side plates, and when the foot meets the plates' lower ends the holes line up. You stand beside the neck, the holes 0.9 m above the floor, and drive the pins in level from outside; a small screw keeps each in. Then the crane lets go.
+- **Page 10:** the foot, 112 kg with its key, can't carry the neck by itself: it lies wholly behind the centre, and only the side plates join the two. So the foot comes to the neck.
+  1. **Over:** page 6 leaves it upside down on its lugs, and the crane turns it. Two shackles in its outer M24 holes, on slings from the 2.0 m bar, lift its rear edge; it stands up on its front edge, hangs, and is laid down lugs up on the pair of timbers. They lie on the floor along its two long edges, so key and straps have room between them.
+  2. **Up:** two 30 mm straps, one either side of the key, go under it and up to the bar. The crane brings it in from behind, cable hole to the rear, 0.2 m low, the straps passing outside the side plates, and pulls it up. The lugs' bevelled tops find their way between the plates, then each tooth its notch, and the foot stops against the plates' lower ends.
+  3. **Pinned:** you stand beside the neck, the holes 0.9 m above the floor, and drive the pins in level from outside, nose first; a small screw keeps each in. Then the crane lets go.
 - **Pages 16 and 17:** the crane takes the neck by the flange's four threads for the head, and lets go when the last screw in the beam is tight.
 
 | | Page | Control | What goes on, and its joint | What holds it until then | What you see |
@@ -40,7 +44,7 @@ Everything is at the workbench until page 16.
 | 7 | Walls | Crane, then bolts | The nest is lifted, the bottom plate laid on the trestles, the nest set down on it; front and rear plate, four screws each into the webs | The trestles; the first screw | The nest gets walls and a window |
 | 8 | Cable tray | Slide | Brass tray, in under the rear wall; two M6 | It lies in the box | A gutter to the spoke |
 | 9 | Side plates | Hoist, then bolts | Two side plates, eight screws each | The floor hoist, until a plate's first screws are in | The box closes; behind it two ends reach down, with big holes |
-| 10 | Foot up | Crane, then mallet | The crane pulls the foot up between the plates in two straps; four pins, an M8 in each | The crane, until all four pins are in | Holes slide into line; a thick yellow pin goes home, flush |
+| 10 | Foot up | Crane, then mallet | The crane turns the foot over by two of its screw holes, then pulls it up between the plates in two straps; four pins, an M8 in each | The crane, until all four pins are in | A tooth slips up into its notch and the holes are in line; a thick yellow pin goes home, flush |
 | 11 | Underside cover | Turn | Seal and cover, a quarter turn; rubber bush in the spoke's top | Two lugs | Shut from below |
 | 12 | Earth strap | Bolts | Copper strap, rear wall to foot, both screws from behind | The first screw | A copper bridge |
 | 13 | Front key | Press | Yellow key into the spoke, two M8 | A snug slot | The head's way on is clear |
@@ -55,7 +59,7 @@ Page 6 can be done at any time. Tools: torque wrench, mallet, hands.
 
 - The front key and the spoke key are on opposite sides. The spoke goes into the flange one way only.
 - The dowels set the flange, so the front key faces forward.
-- Turned round, the foot doesn't go onto the pins: front and rear holes are 10 mm out. And its four M24 holes would miss the beam's threads.
+- Turned round, the foot doesn't come up: its teeth, which are off its middle, stand under the plates' ends and hold it 25 mm too low, so no pin goes in. Tilted onto one pair of pins it would still have to go 7 mm into the steel. `neck.py` tries both. Only 0.2 m out of its place would one pair fit, with nothing there for the other.
 - The rear wall stops short of the foot, so a wrench can reach the four M24 at the end.
 
 ## Ready-made
@@ -67,12 +71,12 @@ Nothing. Seals and the bush are plain rubber rings.
 - **Skeleton:** a hole Ø0.10 in the beam's top at (0, −0.90), and one in the foot above it. Cables then never leave the steel. The bore through to the underside is there too, as agreed; the cover has a hole for it.
 - **Head:** seat Z15.40; four M24 threads 60 mm deep at |X| 0.27, Y±0.27; pilot Ø0.32 to Z15.58; front key |X| 0.04, Y to +0.20, Z15.42..15.58 with a 20 mm lead. All as the head's page asks.
 - **Workshop:** bench space 1.0 × 1.5 m. The boosters' trestles with their four shoes, and the crane over them on pages 4, 7 and 10. One crane trip to the lift.
-- **Modelling:** the crossed webs' half laps and the cone are the shapes to get right; the drawings don't show holes and slots.
+- **Modelling:** the crossed webs' half laps, the cone, and the foot's lugs, teeth and pin holes are the shapes to get right; the drawings don't show holes and slots.
 
 ## Not proven
 
 - **The last four screws point down** at Z14.69, 0.66 m above your eyes. From the floor behind you see the heads only from the side, 1.3 to 1.8 m away. The workshop's mobile platform, driven up behind the lift, would let you look down on them; whether it fits there wasn't checked.
 - The cover's quarter turn: the kit moves pieces straight only.
-- Strength of the arm and the cone, of the foot between lug and M24 (about 225 MPa by hand); what the head weighs.
+- Strength of the arm and the cone, of the foot, where only a hand sum says that 42CrMo4 holds the worst case, 530 of 650 MPa; what the head weighs.
 - Whether the crane reaches the trestles on pages 4, 7 and 10, and where they stand: the Workshop plans them at the booster stand.
-- The trestles, their shoes, the straps and the eyes for flange and carrier have no model. The straps turn the foot over on the way: page 6 leaves it upside down.
+- The trestles, their shoes, the timbers, the straps, the shackles and the eyes for flange and carrier have no model.

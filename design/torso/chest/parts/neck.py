@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The neck: the head's fixed mount. A box of plates on a foot, a flange, a hollow spoke. Page: neck.md. Run: see kit.py."""
-import os, sys
+import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit
 from kit import box, rod, prism, Piece, Page, Sub
@@ -37,10 +37,11 @@ add("CH-357", "Spoke key", "spoke", [box(-.015, .015, -.235, -.195, 15.37, 15.40
 add("CH-358", "Ring nut", "ring", [rod((0, 0, 14.925), Z, .035, .195, .15, m=32)], "pulls the cone tight into the flange", "one big thread on the spoke's lower end", "its thread", way=[(0, 0, -.3)], cut=[bore((.172, 0, 14.925), Z, .04, 8)], tool="torque wrench", mat="copper", made="bronze", apart=(0, 0, -.92))
 screw("lock", "ring", [(.172, 0, 14.925)], Z, 8, 50, "locks the ring nut to the carrier", apart=(0, 0, -1.04))
 # ---- foot ----
-# Four lugs stand up from it inside the side plates; two pins a side go through plate and lug and carry the pull (the sum: neck.md, "How it works"). The rear pins stand in line with the M24; front and rear ones aren't alike far from the foot's middle, so a foot turned round doesn't take them.
-NB = [(s*x, -.90) for s in (1, -1) for x in (.16, .38)]; PY, PZ = (-.905, -.685), 14.745
-add("CH-361", "Foot", "foot", [box(-.48, .48, -.95, -.65, 14.62, 14.66), *[box(*sorted((s*.411, s*.4545)), y-.045, min(y+.045, -.65), 14.66, 14.805) for s in (1, -1) for y in PY]], "the neck's only stand on the shoulder beam; its four lugs hold the side plates", "four M24 into the beam; two thick pins a side through plate and lug", "the bench, then two straps of the crane", carry="two-hand", made="forged steel", apart=(0, -.05, -.62), mat="dark",
-    cut=[*[bore((x, y, 14.62), Z, .04, 24) for x, y in NB], rod((0, -.90, 14.61), Z, .06, .04), box(-.485, .485, -.82, -.78, 14.61, 14.64), *[bore((s*.24, -.80, 14.64), Z, .015, 6) for s in (1, -1)], *[c for s in (1, -1) for y in PY for c in (rod((s*.4555, y, PZ), (-s, 0, 0), .0285, .02), bore((s*.427, y, PZ), (-s, 0, 0), .017, 8))], bore((.435, -.95, 14.705), Y, .018, 10)])
+# Four lugs stand up from it inside the side plates; two pins a side go through plate and lug and carry the pull (the sum: neck.md, "How it works"). The rear pins stand in line with the M24. A tooth on each edge, in a notch of the side plate, sets the foot fore and aft; it is off the foot's middle, so a foot turned round stays 25 mm too low for any pin (`footing` below).
+NB = [(s*x, -.90) for s in (1, -1) for x in (.16, .38)]; PY, PZ = (-.905, -.685), 14.745; TY = (-.740, -.715)      # TY: the tooth, 25 high; its notch has 0.5 mm more at each end
+add("CH-361", "Foot", "foot", [box(-.48, .48, -.95, -.65, 14.62, 14.66), *[prism([(s*.411, 14.66), (s*.4545, 14.66), (s*.4545, 14.795), (s*.4445, 14.805), (s*.411, 14.805)], "y", y-.045, min(y+.045, -.65)) for s in (1, -1) for y in PY],
+    *[prism([(TY[0], 14.65), (TY[1], 14.65), (TY[1], 14.675), (TY[1]-.007, 14.685), (TY[0]+.007, 14.685), (TY[0], 14.675)], "x", *sorted((s*.4445, s*.48))) for s in (1, -1)]], "the neck's only stand on the shoulder beam; its four lugs hold the side plates, a tooth each side sets it", "four M24 into the beam; two thick pins a side through plate and lug", "the bench, then two straps of the crane", carry="two-hand", made="steel 42CrMo4, forged in one, quenched and tempered", apart=(0, -.05, -.62), mat="dark",
+    cut=[*[bore((x, y, 14.62), Z, .04, 24) for x, y in NB], rod((0, -.90, 14.61), Z, .06, .04), box(-.485, .485, -.82, -.78, 14.61, 14.64), *[bore((s*.24, -.80, 14.64), Z, .015, 6) for s in (1, -1)], *[c for s in (1, -1) for y in PY for c in (rod((s*.4555, y, PZ), (-s, 0, 0), .0355, .02), bore((s*.420, y, PZ), (-s, 0, 0), .010, 8))], bore((.435, -.95, 14.705), Y, .018, 10)])
 add("CH-362", "Cross key", "foot", [box(-.48, .48, -.82, -.78, 14.60, 14.64)], "half in the foot, half in the beam: takes the push when the head swings forward", "tapped into its slot, two small screws", "a tight slot", way=[(0, 0, -.1)], cut=[bore((s*.24, -.80, 14.60), Z, .04, 6) for s in (1, -1)]+[rod((s*.24, -.80, 14.599), Z, .011, .0055) for s in (1, -1)], tool="mallet", mat="yellow", apart=(0, -.05, -.78))
 screw("key", "foot", [(.24, -.80, 14.61)], Z, 6, 40, "keeps the key in the foot", "x", apart=(0, -.05, -.88))
 # ---- plates ----
@@ -54,10 +55,10 @@ add("CH-366", "Cable tray", "tray", [box(-.05, .05, -.64, -.25, 14.875, 14.880),
 screw("tray", "tray", [(0, y, 14.880) for y in (-.60, -.30)], neg(Z), 6, 20, "holds the tray", way=False, apart=(0, -.10, -.33))
 SP = [SC(y, z) for y, z in ((-.40, 14.8625), (.30, 14.8625), (.4675, 15.00), (.4675, 15.25), (-.9375, 15.00), (-.9375, 15.25), (-.60, 15.3275), (.20, 15.3275))]
 add("CH-367", "Side plate", "sides", [box(.455, .48, -.95, .48, 14.85, 15.34), box(.455, .48, -.95, -.65, 14.66, 14.85)], "the outer wall; it reaches down to the foot and carries everything into it", "eight screws into the plates' edges, two pins into the foot's lugs", "the floor hoist, until the first screws are in the bottom plate and the walls", way=[(.2, 0, 0)], mirror="x", hands=True, carry="two-hand", apart=(.80, 0, 0),
-    cut=[*[bore((.48, p[1], p[2]), neg(X), .03, 12) for p in SP], *[cbore(p, neg(X), 12) for p in SP], *[rod((.454, y, PZ), X, .027, .02) for y in PY]])
+    cut=[*[bore((.48, p[1], p[2]), neg(X), .03, 12) for p in SP], *[cbore(p, neg(X), 12) for p in SP], *[rod((.454, y, PZ), X, .027, .02) for y in PY], box(.45, .485, TY[0]-.0005, TY[1]+.0005, 14.65, 14.69)])
 screw("side", "sides", SP, neg(X), 12, 50, "clamps a side plate to a wall's edge", "x", apart=1.0)
-add("CH-368", "Foot pin", "footup", [rod((.480, PY[0], PZ), neg(X), .053, .02)], "carries the pull when the head tips the neck forward: two a side, the rear ones up to 21 t each", "a tight fit through the side plate into the foot's lug; one screw keeps it in", "its own tight fit", way=[(.12, 0, 0)], at=[(0, 0, 0), (0, PY[1]-PY[0], 0)], mirror="x",
-    cut=[bore((.480, PY[0], PZ), neg(X), .053, 8), cbore((.472, PY[0], PZ), neg(X), 8)], tool="mallet", mat="yellow", made="hardened steel", carry="hand", apart=(1.0, 0, -.30))
+add("CH-368", "Foot pin", "footup", [rod((.480, PY[0], PZ), neg(X), .052, .02), rod((.428, PY[0], PZ), neg(X), .008, .02, r2=.015)], "carries the pull when the head tips the neck forward: two a side, the rear ones up to 21 t each", "a tight fit through the side plate into the foot's lug; one screw keeps it in; its nose finds a hole up to 5 mm out", "its own tight fit", way=[(.12, 0, 0)], at=[(0, 0, 0), (0, PY[1]-PY[0], 0)], mirror="x",
+    cut=[bore((.480, PY[0], PZ), neg(X), .060, 8), cbore((.472, PY[0], PZ), neg(X), 8)], tool="mallet", mat="yellow", made="steel 42CrMo4, quenched and tempered", carry="hand", apart=(1.0, 0, -.30))
 screw("footpin", "footup", [(.472, y, PZ) for y in PY], neg(X), 8, 60, "keeps a foot pin in, head sunk", "x", apart=(1.18, 0, -.30))
 # ---- closing ----
 add("OR-400", "Round seal", "cover", [rod((0, 0, 14.866), Z, .008, .2005, .194, m=32)], "keeps dust and wet out of the box", "squeezed between cover and plate", "a groove in the cover's edge", mat="rubber", made="rubber", carry="pocket", apart=(0, 0, -.82))
@@ -71,7 +72,7 @@ screw("strap", "strap", [(.435, -.954, z) for z in (14.705, 14.945)], Y, 10, 20,
 add("CH-375", "Front key", "frontkey", [box(-.04, .04, .14, .20, 15.42, 15.56), prism([(.14, 15.56), (.20, 15.56), (.18, 15.58), (.14, 15.58)], "x", -.04, .04)], "the head only slides down facing forward", "let into the pilot, two screws", "a snug slot", way=[(0, .2, 0)], cut=[a for z in (15.46, 15.52) for a in (bore((0, .20, z), neg(Y), .07, 8), cbore((0, .172, z), neg(Y), 8))], tool="mallet", mat="yellow", apart=(0, .25, 1.10))
 screw("fkey", "frontkey", [(0, .172, z) for z in (15.46, 15.52)], neg(Y), 8, 60, "holds the front key, head sunk", apart=(0, .42, 1.10))
 add("W-24", "M24 washer", "land", [rod((.16, -.90, 14.66), Z, .004, .022, .0123)], "spreads the head's load", "clamped under the screw", "the screw, threaded through it", way=[(0, -.15, .02), (0, 0, .02)], at=[(0, 0, 0), (.22, 0, 0)], mirror="x", mat="steel", carry="pocket", apart=(0, -.05, -.44))
-screw("beam", "land", [(.16, -.90, 14.664), (.38, -.90, 14.664)], neg(Z), 24, 100, "holds the neck on the shoulder beam", "x", apart=(0, -.05, -.32))
+screw("beam", "land", [(.16, -.90, 14.664), (.38, -.90, 14.664)], neg(Z), 24, 100, "holds the neck on the shoulder beam; class 10.9", "x", apart=(0, -.05, -.32))
 
 PAGES = [
  Page("nest", "Nest of webs", "hoist, then bolts", "bench", "Put the webs together first.", "Two long plates slide off the trolley into the trestles' four shoes, slots up; a knob on each presses them upright. The hoist lowers two cross plates into the slots until all four are level, then holds the carrier in the middle square until its four screws are in.", up=(0, 0, 1)),
@@ -83,7 +84,7 @@ PAGES = [
  Page("plates", "Walls", "crane, then bolts", "bench", "Screw the front and rear walls on first.", "The crane lifts the nest, the four shoes come off, the bottom plate goes on the trestles, the nest comes down on it. Then a front and a back with a window.", waits=["ring"], extra=30),
  Page("tray", "Cable tray", "slide", "bench", "Slide the cable tray in first.", "A brass gutter runs from the back to the spoke, through the webs' windows."),
  Page("sides", "Side plates", "hoist, then bolts", "bench", "Screw both side plates on first.", "The side plates close the box. Behind it they reach down further, with two big holes in each.", waits=["tray"], up=(0, 0, 1)),
- Page("footup", "Foot up", "crane, then mallet", "bench", "Pin the foot under the neck first.", "The crane pulls the foot up in two straps until its four lugs stand between the side plates and the holes line up. Two thick yellow pins a side go home, flush, with a small screw in each; the crane lets go.", waits=["sides", "foot"], extra=30, up=(0, 0, 1)),
+ Page("footup", "Foot up", "crane, then mallet", "bench", "Pin the foot under the neck first.", "The crane turns the foot over and pulls it up in two straps, lugs between the side plates, until a tooth each side stands in its notch: now the holes are in line. Two thick yellow pins a side go home, nose first and flush, with a small screw in each; the crane lets go.", waits=["sides", "foot"], extra=30, up=(0, 0, 1)),
  Page("cover", "Underside cover", "turn", "bench", "Turn the underside cover shut first.", "Seal on, push up, quarter turn. A rubber bush presses into the top of the spoke.", up=(0, 0, 1)),
  Page("strap", "Earth strap", "bolts", "bench", "Screw the earth strap on first.", "A copper bridge from wall to foot."),
  Page("frontkey", "Front key", "press", "bench", "Press the front key into the spoke first.", "One yellow key at the front: the head can only go on facing forward."),
@@ -100,9 +101,27 @@ kit.ways(P, {'D-20060': [(0, 0, 0.1)], 'H-06020@tray': [(0, 0, 0.08)], 'OR-400':
 # The boosters' pair of trestles, crosswise under the box: free between them for ring nut and cover, free behind them for the foot. The long webs stand on them first, from "Walls" on the bottom plate.
 def trestles(top): return [box(-.50, .50, *y, top-.10, top) for y in ((-.58, -.48), (.31, .41))]
 def shoes(top): return [box(*sorted((s*a, s*b)), *y, top, top+.12) for s in (1, -1) for a, b in ((.212, .236), (.264, .288)) for y in ((-.58, -.48), (.31, .41))]      # four, clipped on the beams up to "Walls": two cheeks each, 28 mm apart, a knob in the outer one; without them a long web, 112 kg, stands on an edge 24 mm wide
-STRAPS = [b for y in ((-.87, -.83), (-.77, -.73)) for b in (box(-.488, .488, *y, 14.616, 14.62), box(.482, .488, *y, 14.616, 15.70), box(-.488, -.482, *y, 14.616, 15.70))]      # round the foot, either side of its key and clear of the pins, up to the 2.0 m sling bar
+STRAPS = [b for y in ((-.865, -.835), (-.775, -.745)) for b in (box(-.488, .488, *y, 14.616, 14.62), box(.482, .488, *y, 14.616, 15.70), box(-.488, -.482, *y, 14.616, 15.70))]      # 30 wide, round the foot, either side of its key and clear of teeth and pins, up to the 2.0 m sling bar
 SUB = Sub("neck", "Neck mount", (351, 399), (-.482, .482, -.98, .482, 14.56, 15.585), PAGES, P, fits=[("CH-372", "CH-356", "a rubber bush pressed into a groove"), ("OR-400", "CH-371", "a squeezed seal"), ("OR-400", "CH-363", "a squeezed seal"), ("OR-280", "CH-365", "a squeezed seal"), ("OR-280", "CH-373", "a squeezed seal")],
           fixed=FIXED, mount=[(0, 0, .6)], view=(215, 18))
+def footing():
+    """The foot under the side plates: its teeth stop it fore and aft, it comes in from behind with its straps, and turned round it takes no pin where it belongs."""
+    foot = next(p for p in P if p.pn == "CH-361").placed[0]; bad = []; mid = -.80; x = .4675; plate = next(q for p in P+SUB.lefts if p.page == "sides" and p.pn.startswith("CH-367") for q in p.placed if q.lo[0] > 0)
+    points = lambda t, top: [(y, z) for y, z in ((-.95+t*(i+.5), 14.66+t*(j+.5)) for i in range(int(.3/t)) for j in range(int(top/t))) if plate.depth((x, y, z)) > 0]; coarse, fine = points(.002, .19), points(.001, .03)      # the plate's lower end, cut open along its middle: foot, tooth and notch are the same all through it
+    def say(t, ok): print(f"  {'' if ok else 'FAIL '}{t}"); ok or bad.append(t)
+    def into(d=0, tilt=0, y0=0, turned=False):
+        """How deep the foot stands in the plate, in mm: moved d along Y, or first turned round about the upright through its middle; tilted about a pin at (y0, PZ)."""
+        c, n = math.cos(math.radians(tilt)), math.sin(math.radians(tilt)); best = 0
+        for y, z in coarse if tilt else fine:
+            u, w = y0+c*(y-y0)+n*(z-PZ), PZ-n*(y-y0)+c*(z-PZ)
+            if w < 14.69: best = max(best, foot.depth((x, 2*mid-u+d if turned else u-d, w)))
+        return 2000*best
+    stop = min(into(s*d/1000) for d in (2, 3, 5, 10, 20, 30) for s in (1, -1)); say(f"Foot in its place: {into():.1f} mm into the side plates; pushed 2 to 30 mm fore or aft, {stop:.1f} mm or more: the teeth stop it, and a pin's nose takes 5", into() == 0 and stop > 0)
+    was = [q for p in P+SUB.lefts if p.page in ("nest", "flange", "flangebolts", "spoke", "ring", "plates", "tray", "sides") for q in p.placed]; gear = [foot, *(kit._Wall(b, "a strap") for b in STRAPS)]; ways = [(0, -.04*i, -.20) for i in range(26)]+[(0, 0, -.02*i) for i in range(10)]
+    hit = sorted({f"{a.key} meets {b.key}" for a in gear for b in was for o in ways if kit.meet(a, b, o)}); say("Foot in its straps, from 1 m behind and 0.2 m low, then up: "+(", ".join(hit) or "clear"), not hit)
+    d = sum(PY)-2*mid; low = into(d, turned=True); say(f"Turned round, all four holes in line: {low:.0f} mm into the side plates", low > 15)
+    one = {y0: min(into(d, t, y0, True) for t in range(-30, 31, 3)) for y0 in PY}; say("Turned round, on its rear or its front pins alone and tilted up to 30 degrees: "+" and ".join(f"{v:.0f}" for v in one.values())+" mm or more into them", min(one.values()) > 2)
+    return bad
 def pictures():
     """Apart in two halves, so every name can be read."""
     from PIL import Image
@@ -111,5 +130,5 @@ def pictures():
         f = os.path.join(kit.HERE, "neck-apart.jpg"); kit.draw(SUB, f, only={p.pn for p in P if on(p)}, title=t, view=v, size=(1536, 1000)); ims.append(Image.open(f).copy())
     out = Image.new("RGB", (1536, 2000)); [out.paste(im, (0, 1000*i)) for i, im in enumerate(ims)]; out.save(f, quality=86)
 if __name__ == "__main__":
-    try: kit.main(SUB)
+    try: kit.main(SUB, footing())
     finally: "draw" in sys.argv and pictures()
