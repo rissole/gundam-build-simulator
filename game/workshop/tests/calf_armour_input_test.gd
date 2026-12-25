@@ -129,11 +129,22 @@ func take_from_bin(kind: String) -> bool:
 	var bin: Node3D=game.bins[kind]
 	var point: Vector3=game.storage.aim_point(bin)
 	driver.stage_pose(kind,Vector3(point.x,.01,point.z)+bin.global_basis.z*1.25);await frames(2)
+	expect(glows(kind),"the shelf with %s glows for its page"%kind)
 	driver.look(point);await frames(3)
 	var said: String="%s %s"%[game.hud.target_label.text,game.target]
 	driver.tap(KEY_E);await frames(4)
 	expect(not game.model.held_item().is_empty(),"E takes %s from its place: %s"%[kind,said])
 	return not game.model.held_item().is_empty()
+
+## Whether the manual's cue lights this kind's shelf; the aim's own outline takes over once the player aims at it.
+func glows(kind: String) -> bool:
+	var cue: Node3D=game.manual_placement_guidance
+	var bin: Node3D=game.bins[kind]
+	var shown: Node3D=bin.get_node("ShelfPart") if bin.has_node("ShelfPart") else bin
+	cue.update()
+	for i in mini(cue.sources.size(),cue.source_outlines.size()):
+		if cue.sources[i].get("bin","")==kind:return shown in [cue.source_outlines[i].focused,game.interaction_outline.focused]
+	return false
 
 ## Turned to the open floor in front of its place, the player walks off with the part.
 func walked_off(sid: String) -> bool:
