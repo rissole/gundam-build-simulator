@@ -13,6 +13,7 @@ func run() -> void:
 	expect(trolley!=null and trolley.global_position.is_equal_approx(trolley.HOME) and trolley.cargo.is_empty(),"a stage starts with the trolley at its place, empty")
 	expect(trolley._depth(trolley.global_transform,trolley._ignored())==0.0,"its place is clear of every solid")
 	expect(trolley.HALF.x*2<=1.6,"it stands inside its painted outline")
+	way_past()
 	packing()
 	await refusals()
 	await lamps()
@@ -20,6 +21,18 @@ func run() -> void:
 	await take_backs()
 	Save.delete(PATH)
 	finish()
+
+## Between the parked arm rig and the foot cradle, the way to the benches: room to spare
+## either side of it, whichever way round it goes.
+func way_past() -> void:
+	var room:=INF
+	for x in range(48,69):
+		for turn in [0.0,PI]:
+			for side in [-1,1]:
+				var spare:=0.0
+				while spare<1.0 and trolley._depth(Transform3D(Basis(Vector3.UP,turn),Vector3(x*.25,0,.375+side*spare)),trolley._ignored())==0.0:spare+=.05
+				room=minf(room,spare-.05)
+	expect(room>=.35,"it passes the parked arm rig with %.2f m either side"%room)
 
 func uids(kind: String) -> Array:return game.model.uids_at("bin").filter(func(uid):return game.model.items[uid].kind==kind)
 
