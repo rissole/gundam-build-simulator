@@ -548,7 +548,7 @@ def sheet_S2(folder, out):
             p.bm.normal_update(); p.bm.to_mesh(me); me.materials.append(_draw["mat"]("ctxcfc8b8", "cfc8b8"))
             o = bpy.data.objects.new("Load", me)
             bpy.context.scene.collection.objects.link(o)
-            o.matrix_world = _draw["C4"] @ move(cx, 0, 0)
+            o.matrix_world = Matrix.Translation((cx, 0, 0))                          # a Part's points are Blender's already
             return
         out = wide/2+(.084 if head == "stand_lip" else .16)
         _draw["block"]((cx-out, top, cz-deep*.62), (cx+out, top+.4, cz+deep*.62), "cfc8b8")
