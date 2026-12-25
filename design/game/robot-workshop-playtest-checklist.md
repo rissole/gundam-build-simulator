@@ -377,6 +377,10 @@ All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 35 
 - [ ] **Load** the same. **Go to** STEP 52 OF 67, "Inner hoses". **Judge:** four nuts in a row here: satisfying, or a chore?
 - [ ] **Load** the same. **Go to** STEP 54 OF 67, "Hose ends and sensor leads". **Judge:** from the floor under the knee, can you find all six ends without hunting?
 - [ ] **Load** the same. **Go to** the same step, one hose end pushed on. **Judge:** a loose end stands only 6 mm back; can you see at a glance which are still off?
+- [ ] **Load** the same. **Go to** STEP 52 OF 67, "Inner hoses", let go of a nut half way. **Judge:** can you tell a half-wound nut from a loose one, or does the glow hide it?
+
+Seen in pictures of the running game (2026-12-26, not play): bends, clamps and nuts read well and the targets show in the dark underside. The harness looks
+like a third pipe. Three pipe ends stop in the air over the knee until the crossovers (V11) are fitted.
 
 - [x] **Fixed (cue walk, 2026-12-26):** STEP 52, "Inner hoses", lit the lever up the stair while the hoses were still in their drawer, so the player had to come
   back down for them. The drawer glows first now, then the lever (`line_couplings_input_test`). No text changed.
