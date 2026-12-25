@@ -1,6 +1,6 @@
 {
   "audit": "mirrored-part-meshes",
-  "blend": "/Users/blakeyboy/gundam-leg-model/models/leg-lg01/output/leg-lg01.blend",
+  "blend": "~/gundam-leg-model/models/leg-lg01/output/leg-lg01.blend",
   "scope": "leg-and-foot",
   "blend_sha256": "f45531bd2e6e738aa54363204ebca64c6f42c9b43b2a256ffc14a5dabb2b6fbc",
   "method": "world X scale -1 baked; reverse winding; dissolve coincident bevel edges at 1 micrometre; independently audit outward normals and each shell volume",

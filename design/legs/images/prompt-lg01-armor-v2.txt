@@ -1,5 +1,5 @@
 Use case: precise-object-edit.
-EDIT TARGET: /Users/blakeyboy/gundam-build-simulator/design/legs/images/lg01-armor-v1.jpg
+EDIT TARGET: ~/gundam-build-simulator/design/legs/images/lg01-armor-v1.jpg
 Keep this exact sheet layout, palette, rendering, text and leg identity. Correct exploded part duplication and incomplete removal. Every physical part should occur ONCE, only at its exploded position, never also installed.
 THRUSTERS: retain ONLY the TWO complete detached engine units at far right, vertically stacked, with gunmetal cylindrical bodies and bronze-lined round bells, and their existing LG-450 THRUSTER UNITS label. REMOVE both installed round thruster/nozzle copies from the central lower leg. Replace them with EMPTY dark skeletal cradle brackets and visible white background through the spaces. Also REMOVE the bronze rings/dark circular nozzle copies inside the detached white LG-420 REAR SHROUD. Its two openings must be EMPTY angular through-holes with white paper visible through them. Thus exactly TWO nozzle mouths in the ENTIRE sheet, both on the far-right engine units.
 BRIDGE: pull the one white horizontal LG-430 BRIDGE PANEL OUT from between rear-shroud openings, visibly separated by white space, with short dashed blue removal arrow and existing label leader pointing to it. Leave its seat empty.

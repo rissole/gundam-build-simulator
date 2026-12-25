@@ -1,4 +1,4 @@
-00:00.352  blend            | Read blend: "/Users/blakeyboy/gundam-build-simulator/.claude/worktrees/astra-shin-services/models/leg-3d03/shin-services.blend"
+00:00.352  blend            | Read blend: "~/gundam-build-simulator/.claude/worktrees/astra-shin-services/models/leg-3d03/shin-services.blend"
 B topology 2884 2532
 Travel failures []
 PASS travel at 10 mm increments 

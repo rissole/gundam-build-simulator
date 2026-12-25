@@ -67,7 +67,7 @@ using Opus for any implementation task.
 
 ## Rules every task repeats
 
-- Repo root `/Users/blakeyboy/gundam-build-simulator`; Godot project `game/workshop`.
+- Repo root `~/gundam-build-simulator`; Godot project `game/workshop`.
 - Branch `m3-wide-structure`; one commit at the end with the given message.
 - No automated walking, reach/visibility sweeps or rendered review. The user
   playtests those.

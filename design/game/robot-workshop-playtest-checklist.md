@@ -4777,10 +4777,10 @@ performance feedback from actual play, without a measured FPS figure or
 confirmation of every detailed check below.
 
 The user approved the gantry ("looks great") and requested merging into main.
-Use the **main worktree**, `/Users/blakeyboy/gundam-build-simulator`:
+Use the **main worktree**, `~/gundam-build-simulator`:
 
 ```sh
-cd /Users/blakeyboy/gundam-build-simulator
+cd ~/gundam-build-simulator
 ./play.command
 # Later, to inspect the final-assembly lighting with a robot present:
 ./play.command -- --stage=complete
