@@ -122,7 +122,10 @@ func work_to(place: Dictionary, stage: String) -> String:
 	root.disable_3d = true
 	# Off the walkway the last picture was taken from, which won't move with a player on it.
 	game.player.global_position = start.origin
-	await physics_frame
+	game.player.velocity = Vector3.ZERO
+	PhysicsServer3D.body_set_state(game.player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,game.player.global_transform)
+	# The walkway's own check sees the move only once physics has stepped.
+	for tick in 4:await physics_frame
 	await walk_of(stage).walk(stage,9999,number,row)
 	root.disable_3d = false
 	var at: Dictionary = _walk.current()
