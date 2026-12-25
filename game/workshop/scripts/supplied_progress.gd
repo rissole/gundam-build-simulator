@@ -31,7 +31,7 @@ static func fill(game: Node, owner: String, permitted: Array = [], limit: int = 
 			for candidate in game.model.items:
 				if not uid.is_empty():break
 				var twin: Dictionary = game.model.items[candidate]
-				if twin.source_id == spec.pose_source and twin.kind == spec.accepts and twin.owner.is_empty() and twin.location != "installed":uid = candidate
+				if twin.get("source_id","") == spec.get("pose_source","") and twin.kind == spec.accepts and twin.owner.is_empty() and twin.location != "installed":uid = candidate
 			for candidate in game.model.items:
 				if not uid.is_empty():break
 				var item: Dictionary = game.model.items[candidate]

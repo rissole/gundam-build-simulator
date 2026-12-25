@@ -358,6 +358,8 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 	if value.has("slot"):
 		var owner := str(value.get("owner",""))
 		if owner == "@self":owner = def_id
+		# `builds` (build -> definition) lets evidence name one of several copies.
+		owner = str(definitions.get("builds",{}).get(owner,owner))
 		if value.size()!=2 or not definitions.assemblies.has(owner) or not definitions.assemblies.get(owner,{}).get("slots",{}).has(str(value.slot)):found.append(prefix+"unknown completion slot "+owner+"/"+str(value.slot))
 		return
 	if not machines.has(str(value.get("machine",""))):found.append(prefix+"unknown completion machine")
