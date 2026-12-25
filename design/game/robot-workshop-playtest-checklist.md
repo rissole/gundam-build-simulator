@@ -4562,11 +4562,44 @@ console glows, as the foot rig's does. Met by anything else, the text is as befo
 | Clear the moving backpack. | The crane blocks the moving backpack. Move the crane clear. |
 | Clear the backpack strut. | The crane blocks the backpack strut. Move the crane clear. |
 | Clear the backpack rigging. | The crane blocks the backpack rigging. Move the crane clear. |
-| Clear the protected backpack services. | The crane blocks the protected backpack services. Move the crane clear. |
+| Clear the backpack hoses. | The crane blocks the backpack hoses. Move the crane clear. |
 | Clear the shoulder rig during load transfer. | The crane blocks the shoulder rig during load transfer. Move the crane clear. |
 | Clear the arm rig clamp sweep. | The crane blocks the arm rig clamp sweep. Move the crane clear. |
 | Clear the moving rig or hook. | The crane blocks the moving rig or hook. Move the crane clear. |
 | Clear the raised hip assembly route. | The crane blocks the raised hip assembly route. Move the crane clear. |
+
+A loose part or build in the way is named the same way, and a crane load on its stand
+is named as the part it is, not as the crane:
+
+| Old | New |
+| --- | --- |
+| Clear the guided core path. (a hip cylinder left on the floor there) | The hip cylinder blocks the guided core path. Move the hip cylinder clear. |
+| The crane blocks the guided core path. Move the crane clear. (a leg beam on its stand) | The right structural shin blocks the guided core path. Move the right structural shin clear. |
+| Structural shin · right hand (inside a sentence; upper-leg beam and main input harness too) | right structural shin |
+| Clear the protected backpack services. | Clear the backpack hoses. |
+
+## A save in the hall that put the player at the entrance — 2026-12-26 (F10)
+
+- [x] **Fault:** saved in the middle of the hall, or where the parts trolley starts once
+  it had been pushed away, the player was put at the entrance on the next launch. The
+  load asked about machines where they had been. Now they go on where they were;
+  `save_player_place_test`. Saving on the crane platform was right in a launch.
+
+## A finished cylinder with no room on its shelf — 2026-12-26 (F10)
+
+- [x] **Fault:** a finished cylinder is twice as long as the bare one. With its shelf too
+  low or full, nothing glowed for it in the hands, or the game stopped reading the aim.
+  The clear floor in front of its shelf now glows and takes it, lying down;
+  `cylinder_bench_room_input_test`.
+- New text, only when you stand on that spot: "Step back to put the hip cylinder down."
+
+## Parts taken in another order — 2026-12-26 (F10)
+
+- [x] **Fault:** where a page lists two hand parts, only the first one's place could glow.
+  With the second taken first, nothing did (left foot STEP C03, the forward-limit stop).
+  Now its own place glows if it can go in; if not, the first part's shelf does.
+- Text, at a shelf with full hands: "Set down the carried component first" →
+  "Set down the pitch forward-limit stop first." (the part or build in the hands).
 
 ## Pockets not saved — 2026-10-31
 

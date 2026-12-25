@@ -53,8 +53,11 @@ static func short(title: String) -> String:
 	return parts[1] if numbered else first
 
 ## A name inside a sentence: "Ankle ring" -> "ankle ring", "Diagonal brace, left"
-## -> "left diagonal brace", "Eye pin, 40 mm" -> "40 mm eye pin"; part numbers stay.
+## -> "left diagonal brace", "Structural shin · left hand" -> "left structural shin",
+## "Eye pin, 40 mm" -> "40 mm eye pin"; part numbers stay.
 static func inline(name: String) -> String:
+	for hand in ["left","right"]:
+		if name.ends_with(" · "+hand+" hand"):return hand+" "+inline(name.trim_suffix(" · "+hand+" hand"))
 	var which := name.get_slice(", ",1) if name.count(", ") == 1 else ""
 	if which in ["left","right","front","rear"] or which.ends_with(" mm"):return which+" "+inline(name.get_slice(", ",0))
 	if name.length() > 1 and name[0] != name[0].to_lower() and name[1] == name[1].to_lower() and name[1] != name[1].to_upper():
@@ -130,8 +133,12 @@ static func handler(model, kind: String = "", definition: String = "", source_su
 	# Equipment-class loads go to and from their stores on the crane.
 	return "crane" if found.is_empty() or "crane" in found or found.all(func(name):return name.ends_with("store") or name.ends_with("rack")) else found[0]
 
-## A carried or loose body: its part, or the assembly it belongs to.
+## A carried or loose body: its part, or the assembly it belongs to. A crane load on
+## its stand is a child of the crane, and still the part it is.
 static func body(model, node: Node) -> String:
+	if model == null:return ""
+	var load_uid: String = str(node.get_meta("equipment_item_uid",""))
+	if model.items.has(load_uid):return part(model,model.items[load_uid].kind)
 	if node.has_meta("assembly_id"):return assembly(model,model.top_level(str(node.get_meta("assembly_id"))))
 	if node is WorkshopPart and not node.kind.is_empty():return part(model,node.kind)
 	return ""
@@ -151,11 +158,38 @@ static func _shape_count(collider: CollisionObject3D) -> int:
 	for owner in collider.get_shape_owners():count += collider.shape_owner_get_shape_count(owner)
 	return count
 
+## The model of the workshop a node stands in, for a shared sweep that is given none.
+static func model_of(node: Node) -> Variant:
+	while node != null:
+		if node.get("model") is AssemblyModel:return node.get("model")
+		node = node.get_parent()
+	return null
+
+## A part or build hanging on the crane: only moving the crane moves it.
+static func hanging(model, node: Node) -> bool:
+	if model == null:return false
+	var id: String = str(node.get_meta("equipment_item_uid",""))
+	if id.is_empty():id = model.top_level(str(node.get_meta("assembly_id","")))
+	var record: Dictionary = model.items.get(id,model.assemblies.get(id,{}))
+	return record.get("location","") == "support:crane_rigging"
+
+## The name of something a rig met that can be told to go: the crane with what hangs on
+## it, a part, or a build on a bench or the floor. "" for a build held by a machine.
+static func movable(node: Node) -> String:
+	var model = model_of(node)
+	var named: String = obstacle(model,node)
+	if named == EQUIPMENT.service_crane or model == null:return named if named == EQUIPMENT.service_crane else ""
+	var root: String = model.top_level(str(node.get_meta("assembly_id","")))
+	if model.assemblies.has(root) and str(model.assemblies[root].location).begins_with("support:"):return ""
+	return inline(body(model,node))
+
 ## The player's name for a collider, or "" when nothing names it.
 static func obstacle(model, collider: Object) -> String:
 	if not collider is Node:return ""
 	var node: Node = collider
 	if node.has_meta("blockout_id"):return scenery(str(node.get_meta("blockout_id")))
+	if model == null:model = model_of(node)
+	if hanging(model,node):return EQUIPMENT.service_crane
 	var named: String = body(model,node)
 	if not named.is_empty():return named
 	while node != null:

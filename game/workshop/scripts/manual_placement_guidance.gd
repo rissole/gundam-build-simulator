@@ -156,11 +156,15 @@ func placements() -> Array[Dictionary]:
 			result.append({"pickup":other,"build":other})
 		return result
 	# The step's own build waits to be hung up and the hands hold another, taken out of
-	# its way: that one goes home (coil_winder.gd carried() takes the click).
+	# its way: that one goes home (coil_winder.gd carried() takes the click), or with its home
+	# full to a bench this step has no use for, or to the floor in front of its home.
 	if not held_build.is_empty() and builds is Dictionary and builds.has(owner) and builds.has(held_build) and str(game.model.assemblies[owner].get("location",""))=="loose":
-		var room: bool = game.components.set_down_pose(held_build)!=null
+		var station := ""
+		if game.components.home_full(held_build):
+			var wanted := _free_station(owner)
+			station = _free_station(held_build,game.stations[wanted].get_parent() if not wanted.is_empty() else null)
+		var room: bool = station.is_empty() and game.components.set_down_pose(held_build)!=null
 		_moved = held_build if room else ""
-		var station := "" if room else _free_station(held_build)
 		if room and not Rack.has(held_build):result.append({"home":held_build,"build":held_build})
 		elif not station.is_empty():result.append({"station":station,"build":held_build})
 		return result
@@ -168,6 +172,7 @@ func placements() -> Array[Dictionary]:
 	var slots := objective_slots(step)
 	if not held_build.is_empty():
 		result = _destinations(owner,slots,held_build,true)
+		if result.is_empty():result = _taken_early(step)
 		# One with a place on the waiting rack is shown it there (coil_winder.gd).
 		var winder = game.equipment.get_equipment("coil_winder") if result.is_empty() and moves(held_build) else null
 		if winder!=null and winder.carried()!=held_build:
@@ -176,6 +181,7 @@ func placements() -> Array[Dictionary]:
 		return result
 	var uid: String = game.components.selected_uid(game.selected_kind)
 	if not uid.is_empty():result = _destinations(owner,slots,uid,false)
+	if result.is_empty():result = _taken_early(step)
 	# A part the objective takes, waiting in another pocket, counts as in hand:
 	# the one that goes in next, which the action bar marks (next_pocket()).
 	if result.is_empty():
@@ -270,6 +276,15 @@ func _destinations(owner: String, slots: Array, what: String, build: bool) -> Ar
 			result.append({"owner":owner,"sid":sid})
 		if result.size()==MAX_COMPONENTS:break
 	return result
+
+## Where what is in the hands goes when it is for a later one of the page's hand objectives,
+## taken before the lit one, and could go in now (2026-12-26: with foot
+## STEP C03's second part first in the hands its place stayed dark, and the lit shelf refused).
+func _taken_early(step: Dictionary) -> Array[Dictionary]:
+	var held_build: String = game.held_build()
+	var held: String = held_build if not held_build.is_empty() else game.model.held_item()
+	if held.is_empty() or objective_slots(step).is_empty():return []
+	return _destinations(str(step.owner),batch_slots(step).map(func(entry):return entry.sid),held,not held_build.is_empty())
 
 ## The connections one trip fetches parts for: the current objective's, then
 ## those of the hand-fitting objectives straight after it, up to the page's next
@@ -404,7 +419,7 @@ func pickup_sources() -> Array[Dictionary]:
 		if slot.has("assembly"):hand_builds[what] = str(slot.get("milestone",""))
 		else:hand_kinds[what] = true
 	var eye: Vector3 = game.camera.global_position
-	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _holds(hand_wanted):
+	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _holds(hand_wanted) and _taken_early(step).is_empty():
 		var candidates: Array[Dictionary] = []
 		for kind in hand_kinds:candidates.append_array(_part_sources(kind))
 		candidates.append_array(_build_sources(hand_builds))
@@ -552,7 +567,7 @@ func _clears_stand(build: String) -> String:
 		if id==build or not benches.has(_bench_of(id)):continue
 		var score: float = game.camera.global_position.distance_to(game.bodies[id].global_position)
 		if game.model.assemblies[id].slots.values().any(func(uid):return str(uid).is_empty()):score += 1000
-		if game.components.set_down_pose(id)==null:score += 2000
+		if game.components.home_full(id):score += 2000
 		if score<best_score:
 			best = id
 			best_score = score

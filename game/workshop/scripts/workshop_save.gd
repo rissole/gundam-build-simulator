@@ -127,12 +127,25 @@ func place_player() -> void:
 func _player_blocked() -> bool:
 	var shape: CollisionShape3D = game.get("player_collision")
 	if shape == null or not game.player.is_inside_tree():return false
+	_machines_arrive()
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape.shape
 	query.transform = game.player.global_transform*shape.transform
 	query.collision_mask = game.player.collision_mask
 	query.exclude = [game.player.get_rid()]
 	return not game.player.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty()
+
+## The load has moved the machines, and a machine that moves reaches the physics server only
+## on its next tick: until then it blocks the spot it left (where the parts trolley starts),
+## not the one it stands on. The rest wait for the end of the frame they were made in.
+func _machines_arrive() -> void:
+	for body in game.find_children("*","PhysicsBody3D",true,false):
+		var id: RID = body.get_rid()
+		body.force_update_transform()
+		if body == game.player or PhysicsServer3D.body_get_mode(id) != PhysicsServer3D.BODY_MODE_KINEMATIC:continue
+		PhysicsServer3D.body_set_mode(id,PhysicsServer3D.BODY_MODE_STATIC)
+		PhysicsServer3D.body_set_state(id,PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
+		PhysicsServer3D.body_set_mode(id,PhysicsServer3D.BODY_MODE_KINEMATIC)
 
 func _check(data: Variant) -> String:
 	if not data is Dictionary:return "unreadable file"

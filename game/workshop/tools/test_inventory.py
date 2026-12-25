@@ -201,7 +201,8 @@ ROUTINE = (
     'service_block_input_test',  # The leg's service block, clips and service loop carried up the walkways and bolted on by hand, front up.
     'chest_services_input_test',  # Both chest service plugs from their drawer to the hip's side from the rear ropes, by keys and mouse; the manual goes on.
     'walkway_fetch_input_test',  # The left leg's pages up on a walkway light the part's shelf first, and the lever once it is in hand; the lever thrown with it held (2026-12-25).
-    'cylinder_bench_room_input_test',  # All four benches full of finished hip cylinders: the one to move glows, then its place on the parts table (2026-12-26).
+    'cylinder_bench_room_input_test',  # All four benches full of finished hip cylinders: the one to move glows, then its place on the parts table, or on the floor in front with that full (2026-12-26).
+    'save_player_place_test',  # The next launch puts the player where they saved: mid-hall, and where the parts trolley was before it was pushed (2026-12-26).
     'foot_rig_crane_input_test',  # The foot rig stopped by the crane on the right leg's dock: its refusal lights the crane console, whose E clears it (2026-12-26).
     'coil_strap_tilt_input_test',  # A coil strap's seat under the winding from every place along the bench: it asks for the tilt, lights the wheel and then fits (2026-12-26).
     'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
@@ -310,6 +311,7 @@ STAGED = {
     'service_block_input_test': 'left_leg_build',
     'walkway_fetch_input_test': 'left_leg_build',
     'cylinder_bench_room_input_test': 'hip_cylinders_a',
+    'save_player_place_test': 'pelvis',
     'foot_rig_crane_input_test': 'right_leg_build',
     'coil_strap_tilt_input_test': 'core_coils',
     'adapter_stand_input_test': 'actuator',
