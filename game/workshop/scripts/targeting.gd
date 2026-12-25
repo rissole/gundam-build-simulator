@@ -153,6 +153,8 @@ func update_target() -> void:
 		# With a part selected, a nearby connection owns that object's focus instead
 		# of trading places with its center as the geometric scores fluctuate.
 		if candidate.type == "assembly" and focused_connections.has(candidate.build):continue
+		# A lock knob aimed at is meant, not the build it sits on (coil_winder.gd).
+		if candidate.type == "assembly" and scored.any(func(other):return other.candidate.get("on_build","") == candidate.build):continue
 		var score: float = entry.score
 		if score < best:
 			best = score

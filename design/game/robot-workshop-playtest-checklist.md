@@ -100,18 +100,23 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Findings](#findings): 0 open
 
 
-## Power core coils: parts and pages (no winder yet) — 2026-12-25
+## Power core coils — 2026-12-25
 
 The four coils, four leads and earth cap build on the workbenches, from
-temporary shelves and a table beside workbench 1. Until the winder is
-built the outer winding cannot be fetched by hand, so a hand-built coil stops
-at "Outer layer"; loading "Core delivery" supplies the finished coils.
+temporary shelves and a table beside workbench 1. The winder winds each coil on
+a stand, with its reel on the bench's other stand. Once one coil or lead is
+built, the next bare one stands finished in its place, to take whole.
 
-- [ ] Load: "Power core coils" (`./play.command -- --stage=core_coils`).
-  Go to: shows as soon as the stage loads, beside workbench 1.
-  Judge: are the core shelves and table easy to find and to reach?
-- [ ] Load: "Power core coils". Go to: Power core coils, STEP 9 OF 41, "Lead bar".
-  Judge: does the lead held upside down on the stand read as something you drop parts into?
+All items: **Load** "Power core coils" (`./play.command -- --stage=core_coils`).
+
+- [ ] **Go to** beside workbench 1, as soon as the stage loads. **Judge:** are the core shelves and table easy to find and to reach?
+- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer". **Judge:** does holding TURN feel like winding something heavy?
+- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer". **Judge:** is it clear where the strip comes from once you clip it on?
+- [ ] **Go to** Power core coils, STEP 5 OF 41, "Outer layer". **Judge:** is it clear the outer layer is wound with empty hands, not fetched?
+- [ ] **Go to** Power core coils, STEP 9 OF 41, "Lead bar". **Judge:** does the lead held upside down on the stand read as something you drop parts into?
+- [ ] **Go to** Power core coils, STEP 10 OF 41, "Quarter-turn locks". **Judge:** does dragging a knob home feel like a lock shutting?
+- [ ] **Go to** Power core coils, STEP 12 OF 41, "Core tube", after finishing coil 1. **Judge:** does the next coil, standing finished, read as one you can just take?
+- [ ] **Go to** Power core coils, STEP 18 OF 41, "Inner layer". **Judge:** is three turns a second the right speed for the later coils?
 
 New player text (object to any in play):
 
@@ -122,15 +127,28 @@ New player text (object to any in play):
 - Manual step goals:
   - "Core tube" (new): "Slide the rear cheek onto the core tube, then spring a cheek ring into the tube's groove."
   - "Start bar" (new): "Tilt the front end up, then fit the start bar, core sleeve, front cheek and second cheek ring."
-  - "Inner layer" (new): "Clip the inner winding onto the start bar."
+  - "Inner layer": "Clip the inner winding onto the start bar." → "Clip the copper strip onto the start bar, then hold TURN until twelve turns are on."
   - "Layer sleeve" (new): "Spring the layer sleeve open and close it round the inner winding."
-  - "Outer layer" (new): "Fit the outer winding over the layer sleeve."
+  - "Outer layer": "Fit the outer winding over the layer sleeve." → "Hold TURN until twelve turns of the outer layer are on."
   - "Terminals" (new): "Push the short and long terminals into the trough, then screw both terminals down."
   - "Cover and shoe" (new): "Snap on the terminal cover, then press the notch shoe into the notch."
   - "Straps" (new): "Hook the three coil straps over the rim and click each strap down."
   - "Lead bar" (new): "Drop the lead bar and lead base into the lead jacket, then screw in both lead pins."
-  - "Quarter-turn locks" (new): "Push a wedge rod up through each lead pin, then spin a lock knob onto each rod."
-  - "Earth cap" (new): "Lay the earth tongue in the cap body, pin the tongue down with the lead pin, then fit the wedge rod and lock knob."
+  - "Quarter-turn locks": "Push a wedge rod up through each lead pin, then spin a lock knob onto each rod." → "Push a wedge rod up through each lead pin, spin a lock knob onto each rod, then drag each knob a quarter turn to lock."
+  - "Earth cap": "Lay the earth tongue in the cap body, pin the tongue down with the lead pin, then fit the wedge rod and lock knob." → "Lay the earth tongue in the cap body, pin the tongue down, fit the wedge rod and lock knob, then drag the knob a quarter turn to lock."
+- Winder lines on the manual's page (new): "Wind the inner layer", "Wind the outer layer", "Turn both lock knobs", "Turn the lock knob".
+- Prompts (new): "Stand A turn" / "Hold E" "Wind" (by stand letter), "Lock knob" / "Drag".
+- Refusals (new):
+  - "Hang the coil on a workbench stand first."
+  - "Move the <build> off stand B first." (by build and stand)
+  - "Move the <build> off that bench first."
+  - "Finish winding the coil on stand A first."
+  - "Hold TURN to wind the inner layer first." / "Hold TURN to wind the outer layer first." / "Hold TURN to wind the outer layer."
+  - "Clip the copper strip onto the start bar first."
+  - "Undo the outer layer on another coil first."
+  - "Fit the lock knob first."
+  - "Empty a pocket first."
+  - "Put the loose core parts back on their shelves first."
 
 ## Hardware bank and aisle 3 — 2026-12-25
 

@@ -56,6 +56,9 @@ ROUTINE = (
     'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
     'core_build_content_test',  # Playable coils, leads and earth cap: stock, pages, poses, the core_coils stage.
     'core_parts_test',
+    'coil_winder_input_test',  # The first coil's inner layer by real input: clip, hold TURN, let go, undo, save part wound, stop at twelve.
+    'coil_winder_finish_input_test',  # The rest of that coil by real input: sleeve, outer layer from stock, terminals to straps, all from the bench's front.
+    'coil_leads_input_test',  # A lead and the earth cap built and locked by drag, finished copies taken by E, a second coil at three turns a second, locks saved.
     'hip_build_content_test',
     'hip_build_drive_test',
     'hip_order_freedom_test',
@@ -198,6 +201,9 @@ DIAGNOSTIC = (
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
     'core_build_content_test': 'core_coils',
+    'coil_winder_input_test': 'core_coils',
+    'coil_winder_finish_input_test': 'core_coils',
+    'coil_leads_input_test': 'core_coils',
     'crane_ride_test': 'pelvis',
     'crane_ride_landing_test': 'pelvis_flight',
     'crane_ride_release_test': 'pelvis_seated',

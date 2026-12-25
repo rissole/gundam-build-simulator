@@ -37,7 +37,7 @@ func pages(data: Dictionary) -> void:
 		var error: String = model.move_assembly(build.id,"station:prep")
 		for page in definition.manual:
 			for objective in page.objectives:
-				for sid in objective.slots:
+				for sid in objective.get("slots",[]):
 					if error.is_empty():error = fit(model,build.id,sid)
 		expect(error.is_empty() and model.milestone(build.id,"ready"),build.id+" goes together in page order "+error)
 		used += 1+model.assemblies[build.id].history.size()

@@ -24,7 +24,11 @@ CHAPTERS = ASSETS / "manual-chapters.json"
 PLAYABLE = ("core_coil", "core_lead", "core_cap")
 PART_IDS = {"core_coil": "PC-130", "core_lead": "PC-131"}
 # Wound by the winder, so a layer is one part that is undone back into stock.
+# The outer one is never in the hand: the winder's first turn takes it.
 WINDING = ("pc-307", "pc-309")
+OUTER = "pc-309"
+# A quarter-turn lock's rod and knob move, so they are drawn apart from the rest.
+LOCK_KINDS = ("pc-319", "pc-320")
 # A winding's stock id, apart from the wound layers the slots draw.
 REEL_ID = "PC-307__R%03d"
 REEL_SOURCE = "PC-307__reel"
@@ -82,15 +86,24 @@ PINS_UP = [-.71, -.71, 0]
 PAGES = {
     ("core_coil", "Core tube"): ("Slide the rear cheek onto the core tube, then spring a cheek ring into the tube's groove.", REAR, [0, 1, 0]),
     ("core_coil", "Start bar"): ("Tilt the front end up, then fit the start bar, core sleeve, front cheek and second cheek ring.", FRONT, [0, 1, 0]),
-    ("core_coil", "Inner layer"): ("Clip the inner winding onto the start bar.", FRONT, [0, 1, 0]),
+    ("core_coil", "Inner layer"): ("Clip the copper strip onto the start bar, then hold TURN until twelve turns are on.", FRONT, [0, 1, 0]),
     ("core_coil", "Layer sleeve"): ("Spring the layer sleeve open and close it round the inner winding.", FRONT, [0, 1, 0]),
-    ("core_coil", "Outer layer"): ("Fit the outer winding over the layer sleeve.", FRONT, [0, 1, 0]),
+    ("core_coil", "Outer layer"): ("Hold TURN until twelve turns of the outer layer are on.", FRONT, [0, 1, 0]),
     ("core_coil", "Terminals"): ("Push the short and long terminals into the trough, then screw both terminals down.", REAR, [0, 1, 0]),
     ("core_coil", "Cover and shoe"): ("Snap on the terminal cover, then press the notch shoe into the notch.", REAR, [0, 1, 0]),
     ("core_coil", "Straps"): ("Hook the three coil straps over the rim and click each strap down.", FRONT, [0, 1, 0]),
     ("core_lead", "Lead bar"): ("Drop the lead bar and lead base into the lead jacket, then screw in both lead pins.", PINS, PINS_UP),
-    ("core_lead", "Quarter-turn locks"): ("Push a wedge rod up through each lead pin, then spin a lock knob onto each rod.", PINS, PINS_UP),
-    ("core_cap", "Earth cap"): ("Lay the earth tongue in the cap body, pin the tongue down with the lead pin, then fit the wedge rod and lock knob.", PINS, PINS_UP),
+    ("core_lead", "Quarter-turn locks"): ("Push a wedge rod up through each lead pin, spin a lock knob onto each rod, then drag each knob a quarter turn to lock.", PINS, PINS_UP),
+    ("core_cap", "Earth cap"): ("Lay the earth tongue in the cap body, pin the tongue down, fit the wedge rod and lock knob, then drag the knob a quarter turn to lock.", PINS, PINS_UP),
+}
+# (definition, page title) -> the winder's work on the page: what to do and what
+# proves it done. A layer the winder takes from stock is done when wound, not
+# when its part goes on.
+WINDER = {
+    ("core_coil", "Inner layer"): ("wind_inner", {"winding": "inner"}),
+    ("core_coil", "Outer layer"): ("wind_outer", {"winding": "outer"}),
+    ("core_lead", "Quarter-turn locks"): ("lock_lead", {"locks": "shut"}),
+    ("core_cap", "Earth cap"): ("lock_cap", {"locks": "shut"}),
 }
 COILS = ["core_coil_%d" % n for n in (2, 3, 4)]
 LEADS = ["core_lead_%d" % n for n in (2, 3, 4)]
@@ -140,8 +153,18 @@ def manual(owner, definition):
                 groups.append([sid])
         sources = [slots[sid]["pose_source"] for sid in wanted]
         context = [slots[sid]["pose_source"] for sid in fitted]
+        objectives = [{"op": "fit", "slots": group} for group in groups]
+        if (owner, title) in WINDER:
+            command, proof = WINDER[(owner, title)]
+            work = {"op": "operate", "machine": "coil_winder", "command": command,
+                    "completed_by": dict({"machine": "coil_winder"}, **proof, owner="@self")}
+            if command == "wind_outer":
+                assert [slots[sid]["accepts"] for sid in wanted] == [OUTER]
+                objectives = [dict(work, slots=wanted)]
+            else:
+                objectives.append(work)
         pages.append({"title": title, "goal": goal, "slots": wanted, "view": "components",
-                      "objectives": [{"op": "fit", "slots": group} for group in groups],
+                      "objectives": objectives,
                       "diagram_views": [{"title": title, "sources": sources, "context": context, "offsets": {},
                                          "direction": direction, "up": up, "context_padding": .08}]})
         fitted += wanted
@@ -185,8 +208,12 @@ def document():
             made = dict(slot, label=core["parts"][kind]["title"])
             if kind in WINDING:
                 made["undo_to"] = "bin"
-            if owner == "core_coil" and sid != definition["root_slot"]:
-                made["merge_group"] = "coil"
+            if kind == OUTER:
+                made["wound"] = True
+            if kind in LOCK_KINDS:
+                made["render"] = "separate"
+            elif sid != definition["root_slot"]:
+                made["merge_group"] = "coil" if owner == "core_coil" else "body"
             slots[sid] = made
             assert slot["pose_source"] in sources, (owner, sid)
         made = {key: value for key, value in definition.items() if key not in ("pages", "slots")}
@@ -195,8 +222,8 @@ def document():
         made["slots"] = slots
         made["manual"] = manual(owner, definition)
         made["station_hold"] = {"rotation_degrees": HOLD[owner], "position": [0, 0, 0]}
+        made["render_groups"] = True
         if owner == "core_coil":
-            made["render_groups"] = True
             made["handling"] = {"distance": .9}
         assemblies[owner] = made
 

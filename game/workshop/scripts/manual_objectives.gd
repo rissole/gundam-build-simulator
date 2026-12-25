@@ -110,7 +110,8 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 			var filled := 0
 			for sid in slots:
 				if _filled(game,owner,str(sid)):filled += 1
-			ticked[i] = filled == slots.size()
+			# A wound layer's part goes on with the first turn; it is done at the last.
+			ticked[i] = filled == slots.size() and (str(objective.get("machine","")) != "coil_winder" or proves(game,_bind(objective.get("completed_by",{}),owner)))
 			if slots.size() > 1:counts[i] = "%d/%d"%[filled,slots.size()]
 		elif op == "seat":
 			ticked[i] = _filled(game,owner,str(objective.get("slot","")))
@@ -361,7 +362,11 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 		if value.size()!=2 or not definitions.assemblies.has(owner) or not definitions.assemblies.get(owner,{}).get("slots",{}).has(str(value.slot)):found.append(prefix+"unknown completion slot "+owner+"/"+str(value.slot))
 		return
 	if not machines.has(str(value.get("machine",""))):found.append(prefix+"unknown completion machine")
-	if value.has("state"):
+	# The coil winder's evidence, on the page's own build.
+	if str(value.get("machine","")) == "coil_winder":
+		var wound: bool = value.get("winding") in ["inner","outer"] or value.get("locks") == "shut"
+		if value.size()!=3 or value.get("owner")!="@self" or not wound:found.append(prefix+"invalid winder evidence")
+	elif value.has("state"):
 		if value.size()!=2 or not value.state is Dictionary or value.state.is_empty():found.append(prefix+"invalid completion state")
 	elif value.size()!=3 or value.get("machine")!="service_crane" or str(value.get("task","")).is_empty() or value.get("phase") not in ["arrived","delivered","released","parked"]:found.append(prefix+"invalid transport evidence")
 

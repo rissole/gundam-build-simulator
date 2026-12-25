@@ -793,6 +793,12 @@ through `author_core_hardware.py`, makes the plain screws and dowels.
 will hold floor positions. `tools/core_hole_check.py` checks every screw against
 the holes in the models (15 s).
 
+`scripts/coil_winder.gd` is the coil winder, on any workbench: the reel hangs on
+the bench's other stand, and holding E on the coil's TURN dial winds twelve turns
+a layer. It also works the quarter-turn locks of the leads and earth cap, and,
+once one coil or lead is built, stands the next one finished in its own place to
+take whole. It saves the turns and locks.
+
 FA-01 source identities were allocated by the checked-in [semantic role registry](../../models/foot-fa01/src/source-identities.json), not generation order; `tools/fa02_identity_map.py` maps them onto the FA-02 ids; its `--check` is the id contract (model ids keep their map rows, and the ids still pending are listed in `STILL_PENDING`), and `--audit` reruns the FA-01 rebuild. New roles need explicit unused IDs; existing IDs remain fixed. Hardware connections name their bolt/washer pairs. Scenario `instance_id` identifies a physical item, while optional `source_id` identifies reusable geometry (defaulting to `instance_id` for existing scenarios). Slot `pose_source` still selects the receiving geometry and orientation independently of the consumed item.
 
 Check identity stability and the foot sources independently of gameplay:
