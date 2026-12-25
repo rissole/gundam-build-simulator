@@ -8,8 +8,8 @@ Model the moving half of a round pressure door for a robot's power core: a heavy
 
 - **Look, view once:** `design/torso/core/images/door.jpg` (ignore its raised dock-bolt heads), `design/torso/core/door-apart.svg`, `design/torso/core/door-together.svg`. Pictures decide surface; this brief decides shape, size and count.
 - **Shapes in code:** `design/torso/core/door_checks.py` has each piece as an exact test in the table `S`, and `pieces(t)` places all of them, lever t degrees short of shut. Import it as check 1 says; don't read it through.
-- **Kit:** `models/kit/kit.blend` (materials `K.*`); `finish(mesh)` in `models/kit/src/finish.py` writes the `Detail` UVs and `COLOR_0` masks. Copy `skin()` from `models/leg-3d03/src/knee_build.py`: sharp edges from 0.53 rad before weighted normals, no edge wear on long facets of round parts.
-- **Finish** (from the CSV): dark steel `K.Grey`, bright steel `K.Chrome`, ochre `K.Ochre`, bronze `K.Bronze`; the kit has all four.
+- **Kit:** `models/kit/kit.blend` (materials `K.*`). Finish each mesh with `skin(o)` from `models/kit/src/skin.py`, last and before pieces share it: shading, `Detail` UVs, `COLOR_0` wear masks. Add no wear of your own.
+- **Finish** (from the CSV): dark steel `K.Frame`, bright steel `K.Chrome`, ochre `K.Ochre`, bronze `K.Bronze`; the kit has all four.
 - **Objects:** one top-level object per piece, `<part_id>__001` and up, in its finished place, origin on its pivot (or its middle), pieces of one number sharing one mesh. Child objects only for what the player never separates. Extras: `instance_id`, `part_id`, `part_name` and `finish` read in code from `design/torso/core/core-components.csv`, `merge_group` and `motion_group` from **Groups** below, `armor` and `provisional` false.
 - **Not modelled:** plain screws, washers and dowels (PC-F, PC-H, PC-D, H-, W-). Leave their holes. Threads are plain cylinders at the outer size.
 - **New files:** `models/power-core/03-latch.blend`, script `models/power-core/src/03-latch.py`, output `models/power-core/output/`.

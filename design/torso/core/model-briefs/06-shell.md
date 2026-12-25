@@ -7,7 +7,7 @@ Model the drum of a robot's power core piece by piece: two rails, rolled skins, 
 ## Files
 
 - **Look, view once:** `design/torso/core/shell-apart.svg` (pieces), `design/torso/core/images/heart.jpg` (surface only).
-- **Kit:** `models/kit/kit.blend` (materials `K.*`); `finish(mesh)` in `models/kit/src/finish.py` writes the `Detail` UVs and `COLOR_0` masks. Copy `skin()` from `models/leg-3d03/src/knee_build.py`: sharp edges from 0.53 rad before weighted normals, no edge wear on long facets of round parts.
+- **Kit:** `models/kit/kit.blend` (materials `K.*`). Finish each mesh with `skin(o)` from `models/kit/src/skin.py`, last and before pieces share it: shading, `Detail` UVs, `COLOR_0` wear masks. Add no wear of your own.
 - **New:** `models/power-core/06-shell.blend`, collection `06-shell`; script `models/power-core/src/06-shell.py`.
 
 ## Axes and objects
@@ -20,7 +20,7 @@ A *stud pocket*, inside a skin: a round-ended slot 19.6 (round the drum) × 10.6
 
 ## Parts
 
-Mirror pairs marked "turned" are the same mesh turned 180° about the upright line X 0, Y -0.23.
+A side panel's group is `PC-110_1` near (+X), `PC-110_2` far. Mirror pairs marked "turned" are the same mesh turned 180° about the upright line X 0, Y -0.23.
 
 | Part | Count, group | Shape |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ Mirror pairs marked "turned" are the same mesh turned 180° about the upright li
 ## Form
 
 A plain, smooth drum outside: no screw heads, lines or ribs. Broken edges 1.5 to 3 mm. Seams between the skins read as 3 mm: chamfer the outer edges, don't move the faces.
-**Finish:** `K.Ivory` skins, rims, walls, saddles, ribs; `K.Frame` rails, upstands; `K.Grey` cramps; `K.Chrome` dogs, wedges, studs; `K.Rubber` buttons; `K.Red` mark. Curves 96 sides a circle. At most 40,000 triangles, each part type once.
+**Finish:** `K.Ivory` skins, rims, walls, saddles, ribs; `K.Frame` rails, upstands, cramps; `K.Chrome` dogs, wedges, studs; `K.Rubber` buttons; `K.Red` mark. Curves 96 sides a circle. At most 40,000 triangles, each part type once.
 
 ## Checks (one script, prints PASS or the failure)
 

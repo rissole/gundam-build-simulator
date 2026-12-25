@@ -11,7 +11,7 @@ def finish(mesh, cavity=0.0):
         e.smooth=e.calc_face_angle()<.53
     for f in bm.faces:
         n=f.normal
-        axis=max(range(3),key=lambda i:abs(n[i]))
+        axis=max(range(3),key=lambda i:round(abs(n[i]),2))    # rounded: at 45 degrees both triangles of a flat pick the same
         a,c=(axis+1)%3,(axis+2)%3
         # Limit wear to small transition facets and lips. Never bleed across plate interiors.
         width=2*f.calc_area()/max(.000001,f.calc_perimeter())

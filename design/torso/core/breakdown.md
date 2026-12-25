@@ -82,7 +82,7 @@ near side's M12 bolts pass through the holes' M16 threads into the upstand, whil
   the diagonal. Quarters slide in from outside towards the axis, so identical laps never lock (checked). Order: far, bottom, near, **top last**.
 - **Bolts:** joint holes at r 0.33 on the diagonal; rim holes at r 0.36, 22° either side of the middle. Heads flush in the well's floor: counterbore Ø28, 10 deep at joints, 13 at rims.
   Only the far and bottom quarters' four rim holes get bolts; the others stay empty under the shut door.
-- **Dock bolt:** one captive M16 at r 0.445 in the middle, head Ø24 × 16 in a Ø30 × 20 counterbore, shank forward. It travels on the quarter.
+- **Dock bolt:** one captive M16 at r 0.445 in the middle, head Ø24 × 16 in a Ø30 × 20 counterbore, shank forward. It travels on the quarter. **Hold all four drawn back, `dock_bolt_1` to `_4` at −0.020 m, while the near panel or the lid goes on or off:** thrown, their ends stand in the way.
 - **Two hinge pockets** at 0.043..0.124 either side of the middle, open to the rear, floor Y −1.092 (3 mm under the barrel). A Ø16.5 × 8 pin socket in each pocket's two end walls, on the hinge line (0.42 from the axis along the quarter's middle, Y −1.12), with a 45° ramp at the mouth.
 - **Two latch sockets** Ø38 at ±22.5°, axis Y −1.10, from r 0.40 to 0.439; a 16 mm slot from each to the rear face shows the bolt home.
 
@@ -94,7 +94,7 @@ near side's M12 bolts pass through the holes' M16 threads into the upstand, whil
 
 ## Heart
 
-**PC-140,** Ø0.36 × 1.30. Home, its back is at Y −1.055, 5 mm short of the door. Dark front end 0.24, amber cell 0.78 behind six flat bars and three hoops, dark rear end 0.28, all flush at r 0.18. Its back is hollow, Ø0.30 and 0.07 deep, with amber glass at the bottom
+**PC-140,** Ø0.36 × 1.30. Home, its back is at Y −1.055, 5 mm short of the door. Dark front end 0.24, amber cell 0.78 (a clear tube, `K.CoreGlass`) behind six flat bars and three hoops, dark rear end 0.28, all flush at r 0.18. Its back is hollow, Ø0.30 and 0.07 deep, with amber glass at the bottom
 and a grab bar 0.026 square across it, 20 mm inside the back edge. Six small flush screws on the hoops and four sunk ones for the bar show until it is in. PC-141 and PC-142 are retired.
 
 ## Pressure door
@@ -160,14 +160,14 @@ Densities are our choice (steel 7.85, light-alloy shell 2.7, coils 65% copper).
 
 ## Merge groups, motion and colour
 
-- **Merge group:** one per sub-assembly and motion group, as the CSV's last columns give them. While it is being built a sub-assembly is separate pieces; finished, it becomes its merge groups, and inside parts nobody can see are dropped. **The lid's eight hooks** turn only on the bench; on the core they are still. **Moving groups that stay:** `door`, `lever`, `latch_1` to `latch_8`, `heart`.
+- **Merge group:** one per sub-assembly and motion group, as the CSV's last columns give them; a range there stands for several. Copies the player fits one at a time have a key each: side panels `PC-110_1` near, `_2` far; ring quarters `PC-120_1` near, `_2` top, `_3` far, `_4` bottom, with bolts `PC-120.bolt_1` to `_4`; pads `PC-160_1` near, `_2` far. While it is being built a sub-assembly is separate pieces; finished, it becomes its merge groups, and inside parts nobody can see are dropped. **The lid's eight hooks** turn 8° inwards when flicked on the bench and while the lid goes on or off, and are still otherwise: the near four, `catch_1`, by +8° about +Y, the far four, `catch_2`, by −8°. **Moving groups that stay:** `door`, `lever`, `latch_1` to `latch_8` with `latch_spring_1` to `_8`, `dock_bolt_1` to `_4`, `heart`. **The snatch struts,** PC-542 to PC-544, are in `door` but follow the lever's crank while the front cover, PC-545, is off.
 - **Off-white:** shell, nose cover. **Gunmetal:** ring, door, rails, nose plug, heart ends. **Steel:** latch bolts, hinge barrels, lever's nut. **Dark steel:** boss, disc, screws.
   **Ochre:** lever's arm and grip, both grab bars, lifting pads (with bare steel faces for the crane's magnets). Copper, black rubber, amber glass (its own material, so the glow can rise). One small red bar on the bottom shell's near side.
 
 ## For other departments
 
-- **Game Integration:** finishes in `robot_kit_finish.gd` for `K.Copper`, `K.CoreGlow` (keeps its emission; the first glow and the priming scene raise it) and **a thread finish:** threads are plain cylinders in the models. **Clear glass:** the heart's works show only if glass
-  draws at about 35% before the first glow; try it in the browser build first. The clear tube (roughness 0.25) and the frosted arc tube (0.6) share `K.CoreGlow`, so the finish must keep each one's own roughness. **Winding:** holding TURN on the bench stand runs the coil while a strip is clipped on (today TURN is a drag); the strip and its reel are plain shapes drawn by the game.
+- **Game Integration:** the models' files, keys and motions are in [for the game](for-the-game.md). Finishes in `robot_kit_finish.gd` for `K.Copper`, `K.CoreGlass` and `K.CoreGlow` (keeps its emission; the first glow and the priming scene raise it) and **a thread finish:** threads are plain cylinders in the models. **Clear glass:** the heart's works show only if glass
+  draws at about 35% before the first glow; try it in the browser build first. The clear glass is `K.CoreGlass`, the frosted arc tube `K.CoreGlow`; all values are in the [kit's table](../../../models/kit/README.md). **Winding:** holding TURN on the bench stand runs the coil while a strip is clipped on (today TURN is a drag); the strip and its reel are plain shapes drawn by the game.
   The lean, the heavy door and the door lever as in the [rig packet](../../game/rig-redesign/core.md).
 - **Modelling:** `fit_check.py` must let named thread pairs touch. The eight part briefs are independent; [their README](model-briefs/README.md) has the order.
 - **Workshop:** drawers for about 125 small numbers, most of them at the benches; places for the long and large ones: two rails and four skins 1.6 m; glass tube 0.81; arc tube 0.60; three posts 0.75; six tie bars 0.86; door plate, nose disc, four ring quarters, four reels, two heart ends, contact plate. The heart needs 0.85 m

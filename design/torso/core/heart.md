@@ -38,7 +38,7 @@ Sizes in millimetres. "r" is the distance from the heart's axis.
 | 417 | Electrode spring | 1 | Ø36 × 57 pressed, copper | Pushes the electrode home, carries its current |
 | 418 | Post sleeve | 3 | Ø26 × 30, slotted copper | Clips on a post's tip, grips the head |
 | 419 | Front head | 1 | Ø360 × 75, steel | Closes the glass, solid behind its seal. Blind threads: no leaks |
-| 420 | Tie bar | 6 | 44 × 16 × 857 | Hook in the drum's slot, block in the head's pocket, one M12 |
+| 420 | Tie bar | 6 | 44 × 16 × 857 | Hook in the drum's slot, block in the head's pocket, one M12. Under each notch it is thicker, in to r 161.4, so the hoop screws' holes stay blind |
 | 421 | Hoop | 3 | Ø360, 24 × 8, split | Springs into the bars' notches; two M8 flush screws at its joint |
 | 422, 423 | Feed-through, its seal | 1 + 1 | Ø180 × 192, white | Brings the live middle through the head. 3 screws |
 | 424, 425 | Starter socket, its seal | 1 + 1 | Ø83 × 175, copper | The cell stays shut when the starter comes out |
