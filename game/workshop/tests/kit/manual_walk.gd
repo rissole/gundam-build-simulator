@@ -53,8 +53,10 @@ func _settled(at: Dictionary) -> void:
 ## A refusal the work ran into that lights its own way out is followed, as a player would,
 ## and the objective tried once more.
 func _asides(at: Dictionary, error: String) -> bool:
-	var reason: String=error.get_slice(" its stop. ",1)
-	if reason.is_empty() or game.equipment.refusal_controls(reason).is_empty():return false
+	var reason:=""
+	for said in error.split(". "):
+		if not game.equipment.refusal_controls(said.trim_suffix(".")+".").is_empty():reason=said.trim_suffix(".")+"."
+	if reason.is_empty():return false
 	var crane: Node=stages._equipment("service_crane")
 	for entry in game.equipment.refusal_controls(reason):
 		if entry.controller!=crane:continue
