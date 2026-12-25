@@ -17,9 +17,6 @@ from core_shell_hardware import WASHER
 
 # Misses that are the model's or the shape's, not the seat's: (screw, piece under its head).
 KNOWN = {
-    ("PC-F8X16", "PC-228"): "model: the keeper's countersinks are cut in its outer face, against the skin; the screws go in from the inner one",
-    ("W-12", "PC-252"): "model: the contact foot has no flat round its two holes; its curved base leaves the washer 3 mm open on one side",
-    ("H-12030", "PC-252"): "as its washer",
     ("PC-F8X16", "PC-513"): "design: each window frame has half the countersink; the screw holds two",
     ("PC-H8X20", "PC-520"): "shape: the ear's edge is broken inside the head's rim",
     ("PC-F8X16", "PC-421"): "shape: flush in a round hoop, 1 mm below its crown",
