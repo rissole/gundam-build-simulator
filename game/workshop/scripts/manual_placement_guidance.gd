@@ -380,6 +380,8 @@ func _carry(kind: String) -> String:
 ## The places to take a `kind` from: its bin while stocked, and loose ones.
 func _part_sources(kind: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	var trolley = game.equipment.get_equipment("parts_trolley") if game.get("equipment") != null else null
+	if trolley != null and trolley.supplies(kind):return trolley.manual_sources(kind)
 	var bin = game.bins.get(kind)
 	if not _keep_stock or not _stocked.has(kind):_stocked[kind] = game.model.count_at(kind,"bin")>0
 	if bin is Node3D and bin.is_visible_in_tree() and _stocked[kind]:
@@ -425,7 +427,7 @@ func _free_station(build: String) -> String:
 		var node: Node3D = game.stations[station]
 		if game.has_method("station_accepts") and not game.station_accepts(station,build):continue
 		if game.has_method("station_error") and not game.station_error(station,build).is_empty():continue
-		if not SolidHandling.fits_station(game.bodies[build],node,game.station_hold(build) if game.has_method("station_hold") else Transform3D.IDENTITY):continue
+		if not SolidHandling.fits_station(game.bodies[build],node,game.station_hold(build) if game.has_method("station_hold") else Transform3D.IDENTITY,not game.has_method("station_turns") or game.station_turns(build)):continue
 		if game.model.assemblies.keys().any(func(id):return id!=build and game.model.assemblies[id].location=="station:"+station):continue
 		var distance: float = game.camera.global_position.distance_squared_to(node.global_position)
 		if distance<best_distance:
@@ -491,7 +493,7 @@ func update() -> void:
 	if _has_bounds and not aimed:cue_marker.point_at(_bounds)
 	if turning:_show_turn()
 
-## The TURN dial to cue while every destination faces away on its stand.
+## The TURN dial (TILT, under work that only rolls) to cue while every destination faces away on its stand.
 func turn_controls() -> Array:
 	if turn_station.is_empty():return []
 	var stands = game.equipment.get_equipment("work_stands")
@@ -581,6 +583,7 @@ func _previewed(placement: Dictionary) -> bool:
 	# Aiming at a source to take from it: its pickup outline takes over.
 	if placement.has("bin"):return target.get("type","")=="bin" and target.get("kind","")==placement.bin
 	if placement.has("loose"):return target.get("type","")=="loose" and target.get("uid","")==placement.loose
+	if placement.has("trolley"):return target.get("action","")=="take:"+placement.trolley
 	# Aiming at the build to pick it up: its pickup outline takes over.
 	if placement.has("pickup"):return target.get("type","")=="assembly" and target.get("build","")==placement.build
 	if not is_instance_valid(game.ghost) or not game.ghost.visible:return false

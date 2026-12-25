@@ -8,6 +8,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
+- [Knee cylinders — 2026-12-25](#knee-cylinders--2026-12-25): 5 open (both built from 49 pieces on a workbench, then pinned into the leg; new text)
 - [Hardware bank and aisle 3 — 2026-12-25](#hardware-bank-and-aisle-3--2026-12-25): 2 open (shared fasteners in one bank of three drawer sizes; no new text)
 - [Engine cradle and front stays — 2026-12-25](#engine-cradle-and-front-stays--2026-12-25): 6 open (turned over in the build; walkways carry you to the bolts; front stays from under the leg)
 - [Left calf by hand — 2026-12-25](#left-calf-by-hand--2026-12-25): 4 open (side stays, both side shells and hatches fitted by hand; new storage to judge)
@@ -79,7 +80,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Final-gantry milestones and crane feel — 2026-10-31](#final-gantry-milestones-and-crane-feel--2026-10-31): 0 open
 - [Control cues through models — 2026-10-31](#control-cues-through-models--2026-10-31): 2 open
 - [Aim point audit — 2026-10-31](#aim-point-audit--2026-10-31): 6 open
-- [Backpack struts would not extend — 2026-10-31](#backpack-struts-would-not-extend--2026-10-31): 3 open
+- [Backpack struts would not extend — 2026-10-31](#backpack-struts-would-not-extend--2026-10-31): 4 open
 - [Backpack hinge pins obstructed — 2026-10-31](#backpack-hinge-pins-obstructed--2026-10-31): 2 open
 - [Pockets not saved — 2026-10-31](#pockets-not-saved--2026-10-31): 1 open
 - [Held-part destination glow — 2026-10-31](#held-part-destination-glow--2026-10-31): 5 open
@@ -121,6 +122,26 @@ New text: aisle signs "Power core" (aisle 2, back) and "Core shell" (aisle 3, ba
 that meets the rack hits the "waiting rack". Not yet reachable: "Put the … on a workbench.", for a piece with no place on the rack.
 
 Question: aisle 2's front still says "Foot" although the core's door parts stand there too. Is "FA · PC" under it enough?
+
+## The parts trolley — 2026-12-25
+
+Load it at the shelves, push it by a bar at either end (hold E; W and S push, A and D steer, the mouse only looks), and take parts off it at
+the foot, rig or bench. White lamps on the shelves show what the coming pages need. It's never required.
+By script on the real pages, long trips fall from 331 to 42 over the foot, left leg, hip and core. Not proven: a crane setting a load on it,
+the transfer table moving under it, the web build, and how it feels.
+
+All four: **Load** "Left-foot frame" (`./play.command -- --stage=foot`).
+
+- [ ] **Go to** STEP 1 OF 18, "Outer rear rail", as it loads; the trolley stands between the two foot aisles. **Judge:** does pushing it to the
+  foot feel like a cart with weight, or a chore?
+- [ ] **Go to** the same place. **Judge:** do the white lamps tell you what to fetch without the manual?
+- [ ] **Go to** the same step, load the rail and push the trolley to the foot. **Judge:** is it plain that the gold glow on it means "take this one"?
+- [ ] **Go to** the way past the foot cradle to the benches, with the trolley. **Judge:** is the narrow gap annoying? It leaves 10 cm at the
+  foot cradle and 5 cm at the leg rig's plinth.
+
+New text: "Parts trolley" (Place, Push); "Carry the … by hand."; "Put the … on the top deck / lower deck / side rack."; "Take a (long) part off
+the parts trolley first."; "Step back from the parts trolley."; "Pull the parts trolley clear of the … first."; "Move the parts trolley clear.";
+"The parts trolley blocks the foot rig. Move the parts trolley clear."; "Move the parts trolley away from the crane console."
 
 ## The power core's shelves — 2026-12-25
 
@@ -165,6 +186,36 @@ Both items: **Load** "Left-foot frame" (`./play.command -- --stage=foot`). They 
 
 New text: aisle headers "Leg drives" and "Legs". The wall lettering "01 / PARTS + WORKBENCHES" keeps its words and hangs higher.
 
+## Knee cylinders — 2026-12-25
+
+Swarm packet L4, slices 2 and 3. Each knee cylinder is built from its bare rod on a workbench, 48 pieces on eleven pages, then carried up a
+walkway and pinned into the four brackets with 8 pieces more. Left-leg construction now has 59 steps, was 35: the cylinders are 22 to 45,
+and the old 22 to 35 are 46 to 59. The thigh stays, knee guards and calf shells wait for the pins.
+
+All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 21 steps come first. The rods lie in aisle 1's back half from
+the start, so a cylinder can be built before any of them.
+
+- [ ] **Load** the stage above. **Go to** STEP 22 OF 59, "Rod seal and gland" (before it, the cue asks for the bare rod on a workbench).
+  **Judge:** is it clear that the works go together on the rod, and that the barrel comes later?
+- [ ] **Load** the same. **Go to** STEP 27 OF 59, "Check valve". **Judge:** do the poppet, spring and plug read as a valve going together?
+- [ ] **Load** the same. **Go to** STEP 29 OF 59, "Eye bearings". **Judge:** is it clear that the cylinder has to be tilted half a turn first?
+- [ ] **Load** the same. **Go to** STEP 33 OF 59, "Outer knee cylinder". **Judge:** does carrying it up the walkway's stair and dropping it into the brackets feel good?
+- [ ] **Load** the same. **Go to** STEP 34 OF 59, "Rod seal and gland" of the second cylinder. **Judge:** is building the second one the same way still fun, or too much of the same?
+
+- [x] **Fixed (review):** with the leg still held by its hip and foot clamps, the manual jumped from STEP 52 to 56, past the inner calf shell; and
+  a player who began with the other rod, or hung both and built the second, was sent back to the first page. `manual_order_test` follows
+  the whole manual with the last rod built first, the others hung beside it and a load on the way.
+
+New text:
+- Pages: "Rod seal and gland", "Piston rings", "Barrel", "Rod eye", "Valve block", "Check valve", "Position sensor", "Eye bearings", "Lock collar",
+  "Index rail", "Index pin", "Outer knee cylinder", "Inner knee cylinder", each with one goal line
+- Parts: "Knee cylinder barrel", "Knee gland nut", "Knee cylinder rod", "Knee rod eye", "Knee eye bearing", "Eye bearing ring", "Knee valve block",
+  "Rod-eye lock collar", "Rod wiper", "Position sensor", "Knee index rail", "Knee index pin", "Piston wear ring", "Position magnet ring", "Piston seal",
+  "Rod seal", "Gland O-ring", "Check-valve poppet", "Check-valve spring", "Check-valve plug", "Valve port plug", "Valve port seal", "Grease nipple",
+  "Knee cylinder pin", "Knee pin keeper"
+- Refusals: "Tilt the knee cylinder instead." (its TURN dial), "Pin the outer knee cylinder before moving the leg." and the same for the inner one (the leg rig's lift and roll)
+- Cue: "Tilt the stand"
+
 ## Knee brackets — 2026-12-25
 
 Swarm packet L4, slice 1. The four brackets that will hold the knee cylinders go on by hand, 36 pieces with their washers and bolts.
@@ -172,8 +223,8 @@ Nothing hangs from them yet. Left-leg construction now has 35 steps, was 33.
 
 All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 17 steps come first.
 
-- [ ] **Load** the stage above. **Go to** STEP 18 OF 35, "Upper knee brackets". **Judge:** is bolting both brackets on from the floor comfortable?
-- [ ] **Load** the same. **Go to** STEP 20 OF 35, "Cradle and knee bracket, inner side". **Judge:** is carrying the bracket up on the walkway and
+- [ ] **Load** the stage above. **Go to** STEP 18 OF 59, "Upper knee brackets". **Judge:** is bolting both brackets on from the floor comfortable?
+- [ ] **Load** the same. **Go to** STEP 20 OF 59, "Cradle and knee bracket, inner side". **Judge:** is carrying the bracket up on the walkway and
   fitting it there clear without help?
 
 New text:
@@ -187,12 +238,12 @@ go on from the floor under the leg. The leg is turned rear up for this and back 
 
 All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 18 steps come first.
 
-- [ ] **Load** the stage above. **Go to** STEP 19 OF 35, "Deliver the Engine cradle". **Judge:** is turning the leg over a good moment now that it has a purpose?
-- [ ] **Load** the same. **Go to** STEP 20 OF 35, "Cradle and knee bracket, inner side". **Judge:** is it clear that the walkway carries you up to the bolts?
+- [ ] **Load** the stage above. **Go to** STEP 19 OF 59, "Deliver the Engine cradle". **Judge:** is turning the leg over a good moment now that it has a purpose?
+- [ ] **Load** the same. **Go to** STEP 20 OF 59, "Cradle and knee bracket, inner side". **Judge:** is it clear that the walkway carries you up to the bolts?
 - [ ] **Load** the same. **Go to** the same step. **Judge:** can you find the two bolts at the foot end? The cradle hides them from most places,
   though the click works from anywhere in reach.
 - [ ] **Load** the same. **Go to** the same step, one walkway at HIGH. **Judge:** can you crawl off its stair end when crouched? By sum the gap is 1 cm too tall.
-- [ ] **Load** the same. **Go to** STEP 22 OF 35, "Front calf stays". **Judge:** is bolting from under the leg comfortable?
+- [ ] **Load** the same. **Go to** STEP 46 OF 59, "Front calf stays". **Judge:** is bolting from under the leg comfortable?
 - [ ] **Load** "Left-leg docking" (`./play.command -- --stage=left_leg_dock`). **Go to** the leg as it docks. **Judge:** do the engine rings and hanger rails
   that now appear there look right? Nobody has looked at them; on the right leg the whole cradle appears.
 
@@ -212,10 +263,10 @@ All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 18 
 
 - [ ] **Load** the stage above. **Go to** the parts hall as soon as it loads, by the legs aisle. **Judge:** do the two calf shells
   look right lying on top of the shelves? The floor has room for only one of them clear of the head parts.
-- [ ] **Load** the same. **Go to** STEP 28 OF 35, "Calf stays". **Judge:** is carrying the tall stays from the shelf ends comfortable?
-- [ ] **Load** the same. **Go to** STEP 32 OF 35, "Deliver the Outer calf shell". **Judge:** is it clear from the page how to hand the leg
+- [ ] **Load** the same. **Go to** STEP 52 OF 59, "Calf stays". **Judge:** is carrying the tall stays from the shelf ends comfortable?
+- [ ] **Load** the same. **Go to** STEP 56 OF 59, "Deliver the Outer calf shell". **Judge:** is it clear from the page how to hand the leg
   from its leg clamps to the hip and foot clamps?
-- [ ] **Load** the same. **Go to** STEP 34 OF 35, "Outer calf hatch". **Judge:** is it clear how to give the leg back to its clamps?
+- [ ] **Load** the same. **Go to** STEP 58 OF 59, "Outer calf hatch". **Judge:** is it clear how to give the leg back to its clamps?
 
 New text:
 - Parts and places: "Outer calf stay", "Inner calf stay", "Inner calf shell", "Inner calf hatch", "Outer calf shell", "Outer calf hatch",
@@ -4229,6 +4280,10 @@ The hip slice is built; see [crane hook ride: hip slice](#crane-hook-ride-hip-sl
   both struts, pin them and lock them open.
 - [ ] **Open:** the lower latch controls were not probed (they need the closed
   pose). A general audit of control aim points would catch the next case early.
+- [ ] **Open (`manual_order_test`, 2026-12-25):** "Close and latch the backpack" starts by releasing the strut locks, and
+  the manual then goes back to "Attach the backpack struts" and asks to lock them again, until the backpack is closed and
+  latched. `manual_completion_test` wants that page undone while the struts are open and unlocked, so the rule needs a
+  decision: let the two connected services keep it done (they can only go on once the struts are locked).
 
 ## Backpack hinge pins obstructed — 2026-10-31
 

@@ -25,11 +25,16 @@ BROKEN = .0075              # m: widest broken edge that wears
 NOT_AN_EDGE = 1.35          # rad: past this a face is a side, not a broken edge
 FULL = .18                  # m: from this second longest side up, the surface picture at its own size
 
-# colour in sRGB hex, metallic, roughness, emission strength, viewport alpha
+# colour in sRGB hex, metallic, roughness, emission strength, viewport alpha, and the finish of kit.blend
+# whose dust, grain and chips it wears (none: plain)
 EXTRA = {
     'K.Copper': ('aa6840', 1, .38, 0, 1),       # copper right through: never flecked
     'K.CoreGlow': ('f59a0a', 0, .6, .6, 1),     # the frosted arc tube: opaque, lights up
     'K.CoreGlass': ('f59a0a', 0, .25, 0, .35),  # clear amber glass
+    'K.Glass': ('cfdad8', 0, .12, 0, .2),       # clear glass: whole parts only, with something behind them
+    'K.BlueGlass': ('12303f', 0, .08, 0, 1),    # dark display glass: clean, and not see-through
+    'K.Leather': ('4a3024', 0, .6, 0, 1, 'K.Rubber'),       # brown padding: never flecked
+    'K.MotorGreen': ('3a5e4b', .08, .45, 0, 1, 'K.Grey'),   # paint of small electric things
 }
 
 
@@ -192,11 +197,38 @@ def skin(o, cavity=0.0, fine=False, chips=True):
     m.normals_split_custom_set(normals)
 
 
-def material(name):
-    """K.Copper, K.CoreGlow or K.CoreGlass, made once and the same in every file."""
+def like(name, source, rgb, metal, rough):
+    """A finish of kit.blend under a new name, with its own colour, metallic and roughness."""
+    import os
     import bpy
-    hexa, metal, rough, glow, alpha = EXTRA[name]
+    m = bpy.data.materials.get(name)
+    if not m:
+        first = bpy.data.materials.get(source)
+        if first:
+            m = first.copy()
+        else:
+            kit = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'kit.blend')
+            with bpy.data.libraries.load(os.path.normpath(kit)) as (_, wanted):
+                wanted.materials = [source]
+            m = wanted.materials[0]
+        m.name = name
+        m.asset_clear()
+    node = m.node_tree.nodes
+    node['Mix (Legacy)'].inputs['Color1'].default_value = (*rgb, 1)
+    node['Math.006'].inputs[2].default_value = metal
+    grain = node['Math.007'].inputs
+    grain[2].default_value = rough-grain[1].default_value/2
+    m.diffuse_color, m.metallic, m.roughness = (*rgb, 1), metal, rough
+    return m
+
+
+def material(name):
+    """One of EXTRA, made once and the same in every file."""
+    import bpy
+    hexa, metal, rough, glow, alpha, *source = EXTRA[name]
     rgb = tuple(((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(hexa))
+    if source:
+        return like(name, source[0], rgb, metal, rough)
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True
     tree = m.node_tree

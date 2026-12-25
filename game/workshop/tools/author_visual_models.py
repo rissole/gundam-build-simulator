@@ -62,8 +62,8 @@ SOURCES = {
     "thigh-armour-left": ("models/leg-3d02/output/leg-3d02-thigh-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r13)"}),
     "knee-left": ("models/leg-3d02/output/leg-3d02-knee.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r8)"}),
     "cradle-left": ("models/leg-3d03/output/cradle-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 2, one bolt a foot; the cradle comes with its heat shield on"}),
-    "knee-drive-left": ("models/leg-3d03/output/knee-drive-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 4; the eye pins and keepers wait for the cylinders' build"}),
-    "knee-cylinder": ("models/leg-3d03/output/knee-cylinder.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 4; both cylinders at neutral, until the player builds them"}),
+    "knee-drive-left": ("models/leg-3d03/output/knee-drive-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 4"}),
+    "knee-cylinder": ("models/leg-3d03/output/knee-cylinder.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 4; both cylinders at neutral"}),
     "calf-armour-left": ("models/leg-3d02/output/leg-3d02-calf-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r3)"}),
     "shin-left": ("models/leg-3d03/output/shin-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 round 3; the calf stays wait for the calf plates' build"}),
     "shin-socket": ("models/leg-3d03/output/shin-socket.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b"}),
@@ -98,6 +98,9 @@ DRAWN_WITH = {"LG-100-L__001": ["LG-513__001"],
                                 *("W-24__%03d" % n for n in range(77, 87))]}
 # Parts already bolted on when the player gets theirs (author_leg_armour.py `aboard`).
 DRAWN_WITH.update(json.loads((PROJECT / "assets" / "leg-armour.json").read_text()).get("drawn_with", {}))
+# Models of two alike units whose parts share the first one's sources: the player builds
+# both on the left, so the second is drawn only where the right leg still shows them.
+TWINS = {"knee-cylinder"}
 # Hip child assemblies with their own source frame (render_frame in the GLBs).
 HIP_FRAMES = {"hip_socket_l", "hip_socket_r", "hip_keel", "hip_yaw", "hip_lean", "hip_cylinder"}
 TRUST_IDS = {"hip-cylinder"}
@@ -130,7 +133,7 @@ FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "shin-lef
 SLOT_BY_MOTION = {"thigh": "spar", "shin": "shin"}
 OWNER_OF_WIRING = "left_leg"
 HARDWARE = re.compile(r"^(LG-|PV-)?[HWS]-?\d")
-CONTENT_SPACES = [("hip-workshop.json", "hip"), ("leg-prototype-content.json", "leg"), ("leg-armour.json", "leg"), ("leg-wiring.json", "leg"), ("robot-content.json", "robot")]
+CONTENT_SPACES = [("hip-workshop.json", "hip"), ("leg-prototype-content.json", "leg"), ("leg-armour.json", "leg"), ("leg-wiring.json", "leg"), ("knee-cylinders.json", "leg"), ("robot-content.json", "robot")]
 
 
 def normal(family):
@@ -427,7 +430,7 @@ def build(bounds):
     instances, unmapped, attachments = {}, {}, []
     # Left-leg armour fitted as real parts leaves the left attachment; the right
     # leg has no such parts yet, so its mirrored attachment still shows them.
-    fitted = set(json.loads((PROJECT / "assets" / "leg-armour.json").read_text())["sources"])
+    fitted = {uid for name in ("leg-armour.json", "knee-cylinders.json") for uid in json.loads((PROJECT / "assets" / name).read_text())["sources"]}
     mirror_nodes = {}
     right_only = []
     for sid in ORDER:
@@ -435,6 +438,8 @@ def build(bounds):
         joined = {base: [b for b in DRAWN_WITH.get(base, []) if not rows[sid][b]["status"].startswith("mapped") or rows[sid][b]["source"] in fitted]
                   for base, row in rows[sid].items() if row["status"] == "mapped"}
         drawn = {b for ids in joined.values() for b in ids}
+        twins = {b for b, r in rows[sid].items() if r["status"] != "mapped"} if sid in TWINS else set()
+        drawn |= twins
         if sid in ATTACH:
             attached = {b for b, r in rows[sid].items() if r["status"] == "new" and not HARDWARE.match(r["part_id"]) and b not in drawn}
             for base, row in rows[sid].items():
@@ -455,6 +460,8 @@ def build(bounds):
                 if row["status"] == "mapped" and row["source"] in fitted:
                     owner = rows[sid].get(row["owner"]) if HARDWARE.match(row["part_id"]) else None
                     built[FIXED_SLOT.get(sid) or SLOT_BY_MOTION[(owner or row)["motion"]]] += [base, *joined[base]]
+            if twins:
+                built[FIXED_SLOT[sid]] += twins
             slots = sorted(set(groups) | set(built))
             for slot in slots:
                 nodes = groups[slot]

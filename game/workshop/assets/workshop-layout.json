@@ -11428,14 +11428,17 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
+            "LG-341",
             null
           ],
           "x0": 8.15,
           "x1": 8.75,
           "z0": -9.85,
           "z1": -8.25,
-          "facing": "east"
+          "facing": "east",
+          "rests": {
+            "1": "LG-343"
+          }
         },
         {
           "section": "leg_drives",
@@ -11458,7 +11461,7 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
+            "LG-353",
             null
           ],
           "x0": 8.15,
@@ -11489,17 +11492,17 @@
           "type": "c",
           "label": null,
           "families": [
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "LG-342",
+            "LG-344",
+            "LG-347",
+            "LG-348",
+            "LG-349",
+            "LG-350",
+            "LG-351",
+            "LG-352",
+            "LG-354",
+            "LG-P95280",
+            "LG-K95",
             null
           ],
           "x0": 8.15,
@@ -11556,6 +11559,31 @@
         {
           "section": "leg_drives",
           "face": "west",
+          "type": "c",
+          "label": null,
+          "families": [
+            "LG-355",
+            "LG-356",
+            "LG-357",
+            "LG-358",
+            "LG-359",
+            "LG-360",
+            "LG-361",
+            "LG-362",
+            "LG-363",
+            "LG-364",
+            "LG-365",
+            null
+          ],
+          "x0": 8.15,
+          "x1": 8.75,
+          "z0": -19.45,
+          "z1": -18.65,
+          "facing": "east"
+        },
+        {
+          "section": "leg_drives",
+          "face": "west",
           "type": "L",
           "label": null,
           "families": [
@@ -11564,24 +11592,8 @@
           ],
           "x0": 8.15,
           "x1": 8.75,
-          "z0": -20.25,
-          "z1": -18.65,
-          "facing": "east"
-        },
-        {
-          "section": "leg_drives",
-          "face": "west",
-          "type": "s",
-          "label": null,
-          "families": [
-            null,
-            null,
-            null
-          ],
-          "x0": 8.15,
-          "x1": 8.75,
           "z0": -21.05,
-          "z1": -20.25,
+          "z1": -19.45,
           "facing": "east"
         },
         {
@@ -13211,6 +13223,16 @@
           0,
           90,
           0
+        ],
+        "LG-341": [
+          0,
+          0,
+          90
+        ],
+        "LG-353": [
+          0,
+          0,
+          90
         ],
         "LG-512": [
           0,

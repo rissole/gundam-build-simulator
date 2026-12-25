@@ -2,7 +2,8 @@ extends "res://tests/kit/stage_section.gd"
 ## No refusal of the foot rig sends the player to a control that is refused
 ## itself (playtest 2026-12-24: the lever named the core prop, the core prop the
 ## ankle pins). The stage runner works both feet through the whole cycle, from
-## the core prop still up to the empty right-foot rig home; before each of its
+## the core prop still up to the empty right-foot rig home, the left leg built
+## here and the rest in foot_rig_refusals_dock_test; before each of its
 ## controls, and half way through each foot rig move, every foot rig control
 ## that says no must name one that would move now, or work done by hand or by
 ## the crane. The cradle's rear clamps and the crane's own lines about the foot
@@ -278,18 +279,27 @@ func _fault(text: String, at: String) -> void:
 
 func run() -> void:
 	if not await start("foot_drives"):finish("FOOT_RIG_REFUSALS");return
+	walk("foot_drives","hip_cylinders_a")
+	turnover("left")
+	verdict("FOOT_RIG_REFUSALS")
+
+## Works the stages from `first` to `last`, judging before each control. A leg
+## dock named in `turned` has its leg turned over before it is docked.
+func walk(first: String, last: String, turned: Array = []) -> void:
 	stages.observer=self
-	for each in Stages.ALL.slice(Stages.ALL.find("foot_drives"),Stages.ALL.find("right_leg_dock")+1):
+	for each in Stages.ALL.slice(Stages.ALL.find(first),Stages.ALL.find(last)+1):
 		stage=each
-		if each in ["left_leg_dock","right_leg_dock"]:turnover(each.trim_suffix("_leg_dock"))
+		if each in turned:turnover(each.trim_suffix("_leg_dock"))
 		var error: String=stages.complete(each)
 		expect(error.is_empty(),"supplied: "+each+": "+error)
 		if not error.is_empty():break
 		judge(each+" done")
+
+func verdict(tag: String) -> void:
 	expect(seen.size()>40,"%d refusals heard"%seen.size())
 	expect(followed>100,"%d refusals of the turnover followed until the control went"%followed)
 	expect(bad.is_empty(),"every refusal names something to do now:\n  "+"\n  ".join(bad.keys().map(func(text):return text+" ("+bad[text]+")")))
-	finish("FOOT_RIG_REFUSALS")
+	finish(tag)
 
 func finish(tag: String) -> void:
 	var passed: bool=checks.all(func(c):return c.passed)

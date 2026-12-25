@@ -1,0 +1,305 @@
+"""Shared by every chest sub-assembly: solids with holes, the fit and way-in checks, the parts list, the minutes and the drawings.
+
+A sub-assembly is one file beside this one that makes a `SUB = kit.Sub(...)` and ends with `kit.main(SUB)`:
+    python3 design/torso/chest/parts/NAME.py           checks it and writes NAME.csv
+    python3 design/torso/chest/parts/NAME.py draw      also draws NAME-apart.jpg and NAME-together.jpg
+    python3 design/torso/chest/parts/NAME.py pick CH-955 CH-958     quick: only what touches these pieces; writes nothing
+Robot axes, metres: X right, Y forward, Z up. Pure Python; Pillow only for drawings.
+"""
+import copy, csv, heapq, itertools, math, os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOL = .0015                                   # overlap up to this counts as touching
+FIST = .125                                   # largest side of anything ready-made
+COL = {"frame": (128, 130, 131), "dark": (74, 77, 80), "steel": (205, 212, 218), "yellow": (242, 183, 5), "ochre": (196, 126, 22), "ivory": (205, 197, 186), "cockpit": (150, 164, 176),
+       "rubber": (44, 46, 49), "copper": (190, 112, 62), "brass": (200, 168, 80), "glass": (70, 150, 190), "leather": (92, 62, 48), "green": (60, 110, 84), "red": (196, 60, 42), "ghost": (222, 224, 226)}
+
+# --- solids: depth(p) is how far p is inside (negative outside); it never changes faster than p moves -------------------
+class Shape:
+    def __init__(s, lo, hi, depth, faces): s.lo, s.hi, s.depth, s.faces = tuple(lo), tuple(hi), depth, faces
+def _unit(v): m = math.sqrt(sum(a*a for a in v)); return tuple(a/m for a in v)
+def _cross(a, b): return (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+def _dot(a, b): return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+def _basis(d, up=None):
+    d = _unit(d); up = up or ((0, 0, 1) if abs(d[2]) < .9 else (0, 1, 0)); e = _unit(_cross(d, up)); return d, e, _cross(e, d)
+def box(x0, x1, y0, y1, z0, z1):
+    def depth(p): return min(p[0]-x0, x1-p[0], p[1]-y0, y1-p[1], p[2]-z0, z1-p[2])
+    a, b = [[(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)] for z in (z0, z1)]
+    return Shape((x0, y0, z0), (x1, y1, z1), depth, [a, b]+[[a[i], a[(i+1) % 4], b[(i+1) % 4], b[i]] for i in range(4)])
+def bar(a, b, w, h, up=None):
+    """Square bar from a to b: w wide sideways, h high along `up` (default as near Z as it can be)."""
+    n = math.dist(a, b); d, e, f = _basis([q-p for p, q in zip(a, b)], up)
+    def depth(p): q = (p[0]-a[0], p[1]-a[1], p[2]-a[2]); t = _dot(q, d); return min(t, n-t, w/2-abs(_dot(q, e)), h/2-abs(_dot(q, f)))
+    r = [[tuple(c[i]+u*w/2*e[i]+v*h/2*f[i] for i in range(3)) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for c in (a, b)]
+    return _hull(r[0]+r[1], depth, r+[[r[0][i], r[0][(i+1) % 4], r[1][(i+1) % 4], r[1][i]] for i in range(4)])
+def _hull(pts, depth, faces): return Shape([min(p[i] for p in pts) for i in range(3)], [max(p[i] for p in pts) for i in range(3)], depth, faces)
+def rod(o, d, n, r, r0=0, r2=None, m=20):
+    """Round bar, tube (inner radius r0) or cone (far radius r2) of length n from o along d."""
+    d, e, f = _basis(d); r2 = r if r2 is None else r2; k = 1/math.hypot(1, (r2-r)/n)
+    def depth(p):
+        q = (p[0]-o[0], p[1]-o[1], p[2]-o[2]); t = _dot(q, d); c = math.sqrt(max(0, _dot(q, q)-t*t)); v = min(t, n-t, (r+(r2-r)*t/n-c)*k); return min(v, c-r0) if r0 else v
+    ring = lambda t, s: [tuple(o[i]+t*d[i]+s*(math.cos(2*math.pi*j/m)*e[i]+math.sin(2*math.pi*j/m)*f[i]) for i in range(3)) for j in range(m)]
+    a, b = ring(0, r), ring(n, r2); fs = [("soft", [a[i], a[(i+1) % m], b[(i+1) % m], b[i]]) for i in range(m)]
+    if r0:
+        x, y = ring(0, r0), ring(n, r0); fs += [("soft", [u[i], u[(i+1) % m], v[(i+1) % m], v[i]]) for u, v in ((a, x), (b, y), (x, y)) for i in range(m)]
+    else: fs += [a, b]
+    out = _hull(a+b, depth, fs); out.rod = (tuple(o), d, n, r); out.bore, out.far = r0, r2; return out
+def ball(c, r, r0=0, half=None, n=12):
+    """Ball or shell; half=(nx,ny,nz) keeps only the half on that side of the centre."""
+    h = _unit(half) if half else None
+    def depth(p):
+        q = (p[0]-c[0], p[1]-c[1], p[2]-c[2]); m = math.sqrt(_dot(q, q)); v = min(r-m, m-r0) if r0 else r-m; return min(v, _dot(q, h)) if h else v
+    d, e, f = _basis(h or (0, 0, 1)); fs = []
+    pt = lambda a, b, s=r: tuple(c[i]+s*(math.sin(a)*d[i]+math.cos(a)*(math.cos(b)*e[i]+math.sin(b)*f[i])) for i in range(3))
+    A = [(0 if h else -math.pi/2)+j*(math.pi/2 if h else math.pi)/n for j in range(n+1)]; B = [2*math.pi*j/(2*n) for j in range(2*n+1)]
+    for s in ([r, r0] if r0 and h else [r]): fs += [("soft", [pt(a0, b0, s), pt(a0, b1, s), pt(a1, b1, s), pt(a1, b0, s)]) for a0, a1 in zip(A, A[1:]) for b0, b1 in zip(B, B[1:])]
+    if h: fs += [("soft", [pt(0, b0), pt(0, b1), pt(0, b1, r0), pt(0, b0, r0)]) for b0, b1 in zip(B, B[1:])]
+    return Shape([a-r for a in c], [a+r for a in c], depth, fs)
+def prism(pts, axis, lo, hi):
+    """Plate with a convex outline. pts are (y,z) for axis 'x', (x,z) for 'y', (x,y) for 'z'. Use several for an outline that isn't convex."""
+    k = "xyz".index(axis); at = lambda q, t: tuple([*q[:k], t, *q[k:]]); area = sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(pts, pts[1:]+pts[:1]))
+    E = []
+    for a, b in zip(pts, pts[1:]+pts[:1]):
+        m = math.dist(a, b); s = 1 if area > 0 else -1; E.append((-(b[1]-a[1])/m*s, (b[0]-a[0])/m*s, a))
+    i, j = [n for n in range(3) if n != k]
+    def depth(p): return min(p[k]-lo, hi-p[k], min(u*(p[i]-a[0])+v*(p[j]-a[1]) for u, v, a in E))
+    r = [[at(q, t) for q in pts] for t in (lo, hi)]; n = len(pts)
+    return _hull(r[0]+r[1], depth, r+[[r[0][m], r[0][(m+1) % n], r[1][(m+1) % n], r[1][m]] for m in range(n)])
+
+class Placed:
+    """One real piece: the shapes of a Piece moved to its place, perhaps mirrored."""
+    def __init__(s, piece, off, flip=(1, 1, 1)):
+        s.piece, s.off, s.flip, s.key = piece, off, flip, piece.pn
+        P = [[tuple(f*v for f, v in zip(flip, c)) for c in (a.lo, a.hi)] for a in piece.add]
+        s.lo = tuple(min(c[i] for q in P for c in q)+off[i] for i in range(3)); s.hi = tuple(max(c[i] for q in P for c in q)+off[i] for i in range(3))
+    def depth(s, p, o=(0, 0, 0)):
+        q = [(p[i]-s.off[i]-o[i])*s.flip[i] for i in range(3)]; v = max(a.depth(q) for a in s.piece.add)
+        for c in s.piece.cut: v = min(v, -c.depth(q))
+        return v
+    def faces(s, o=(0, 0, 0), k=1.0, at=(0, 0, 0)):
+        for a in s.piece.add:
+            for f in a.faces:
+                soft = f[0] == "soft"; pts = [tuple((v[i]*s.flip[i]+s.off[i]+o[i]-at[i])*k for i in range(3)) for v in (f[1] if soft else f)]
+                yield (pts, COL[s.piece.mat], "soft") if soft else (pts, COL[s.piece.mat])
+
+class Piece:
+    """pn: part number. page: the page it goes on. add/cut: its solids and its holes, in place. at: places as offsets; mirror 'x' also puts one at -X ('y' at -Y).
+    hands=True: mirrored copies are another shape, so they get a number of their own: CH-110 becomes CH-110-R (as drawn) and CH-110-L. First try to make the piece its own mirror image. `fits`, `moves` and the drawings may go on saying CH-110 for both.
+    alike: only where the second unit is the first one's mirror image (Sub, second="mirror"): that unit has this very piece all the same, laid the other way about. Seen in a mirror it sits as drawn here but flipped at X = alike, and the check tries it there too.
+    way: offsets it passes on its way in, ending where it sits, e.g. [(0,0,.2)]. joint: how it is held for good; holds: what holds it until then; job: what it does.
+    carry: pocket, hand, two-hand or crane. mat: a colour of COL. made: its material in words. ready: why it comes ready-made, for a sealed thing the size of a fist."""
+    def __init__(s, pn, name, page, add, job, joint, holds, way=(), cut=(), at=((0, 0, 0),), mirror="", carry="hand", tool="hand", mat="frame", made="steel", ready="", apart=None, label=True, hands=False, alike=None):
+        s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, carry, tool, mat, made, ready, label; s.hands, s.was, s.alike = hands, pn, alike
+        m = re.fullmatch(r"(H|L|W|N|D|R|P)-(\d\d)(\d{3})?", short(pn))     # shared hardware has one name everywhere; a cone-nosed drift pin isn't a dowel
+        if m and not name.startswith("Drift"): d, n = int(m[2]), int(m[3] or 0); s.name = {"H": f"M{d} × {n} screw", "L": f"M{d} × {n} low screw", "W": f"M{d} washer", "N": f"M{d} nut", "D": f"Ø{d} × {n} pin", "R": f"Spring ring Ø{d}", "P": f"Ø{d} × {n} split pin"}[m[1]]
+        if not s.ready and pn.startswith("CH-") and re.search(r"(cable|lead|wire|loom)s?$", name, re.I) and max(max(a.hi[i] for a in s.add)-min(a.lo[i] for a in s.add) for i in range(3)) > FIST: s.ready = "Lead: a cable with its plugs on, coiled to the size of a fist"
+        s.way = [tuple(w) for w in way]+[(0, 0, 0)]; s.apart = tuple(apart) if apart else s.way[0]
+        flips = [(1, 1, 1)]
+        for a in mirror: flips += [tuple(-f if i == "xy".index(a) else f for i, f in enumerate(q)) for q in flips]
+        s.placed = [Placed(s, tuple(o[i]*f[i] for i in range(3)), f) for o in at for f in flips]
+        s.size = sorted((max(a.hi[i] for a in s.add)-min(a.lo[i] for a in s.add) for i in range(3)), reverse=True)
+def _hands(p):
+    """A piece and its mirror image as two pieces with their own numbers."""
+    a, *at = p.pn.split("@"); mid = min(x.lo[0] for x in p.add)+max(x.hi[0] for x in p.add); out = []
+    for side, turn in (("R", 1), ("L", -1)):
+        q = copy.copy(p); q.pn = "@".join([f"{a}-{side}", *at]); q.placed = [Placed(q, z.off, z.flip) for z in p.placed if z.flip[0]*z.flip[1]*z.flip[2]*(1 if mid >= 0 else -1) == turn]
+        if out: q.label = False
+        if q.placed: out.append(q)
+    return out
+def _lefts(pieces):
+    """The numbers only the second, mirrored unit has: CH-802-L for a drawn CH-802-R, at its own place on the other side."""
+    out = []; have = {p.pn for p in pieces}
+    for p in pieces:
+        if not p.hands: continue
+        a, *at = p.pn.split("@"); pn = "@".join([a[:-1]+{"R": "L", "L": "R"}[a[-1]], *at])
+        if pn in have: continue
+        q = copy.copy(p); q.pn, q.twin, q.label = pn, p.pn, False; q.placed = [Placed(q, (-z.off[0], *z.off[1:]), (-z.flip[0], *z.flip[1:])) for z in p.placed]; out.append(q)
+    return out
+def other(sub):
+    """The second, mirrored unit as a mirror shows it: the first one, with every `alike` piece flipped where it lies."""
+    s = copy.copy(sub); s.pieces = []; s.second = "seen"
+    for p in sub.pieces:
+        q = copy.copy(p); s.pieces.append(q)
+        q.placed = [Placed(q, z.off, z.flip) if p.alike is None else Placed(q, (2*p.alike-z.off[0], *z.off[1:]), (-z.flip[0], *z.flip[1:])) for z in p.placed]
+    return s
+def across(sub):
+    """The second, mirrored unit's pieces at their real place on the other side of the chest."""
+    return [Placed(z.piece, (-z.off[0], *z.off[1:]), (-z.flip[0], *z.flip[1:])) for p in other(sub).pieces for z in p.placed]
+# Shared hardware, mm: one number is one shape everywhere. Screws: a head 1.5 thread wide and one thread high; a low head is 1.6 wide and 0.7 high. Others: (outer radius, bore radius, thickness).
+WASHER = {6: (6, 3.2, 1.6), 8: (8, 4.2, 1.6), 10: (10, 5.2, 2), 12: (12, 6.2, 2.5), 16: (15, 8.3, 3), 20: (18.5, 10.3, 3), 24: (22, 12.3, 4), 36: (33, 18.1, 6)}
+NUT = {6: (5.8, 3.1, 5), 8: (7.5, 4.1, 6.5), 10: (9.5, 5.1, 8), 12: (11, 6.1, 10), 16: (13.5, 8.3, 13), 20: (17, 10.3, 16), 24: (20.5, 12.2, 19), 36: (31, 18.1, 29)}
+RING = {10: (8.5, 4.5, 1), 12: (9.5, 5.7, 1.3), 20: (13, 9.3, 1.4)}
+def standard(p):
+    """What is wrong with a shared screw, washer, nut, pin or ring as drawn, or nothing."""
+    m = re.fullmatch(r"(H|L|W|N|D|R)-(\d\d)(\d{3})?", short(p.pn))
+    if p.name.startswith("Drift"): return ""                  # its cone nose is what the number stands for
+    if not m or not all(hasattr(a, "rod") for a in p.add): return "is drawn as something else than rods" if m else ""
+    d, n = int(m[2]), int(m[3] or 0); got = sorted((round(a.rod[3]*1000, 2), round(a.bore*1000, 2), round(a.rod[2]*1000, 2)) for a in p.add)
+    t = {"W": WASHER, "N": NUT, "R": RING}.get(m[1]); want = {"H": [(d/2, 0, n), (.75*d, 0, d)], "L": [(d/2, 0, n), (.8*d, 0, .7*d)], "D": [(d/2, 0, n)]}.get(m[1]) or [t.get(d)]
+    if want == [None]: return "" if len({z for z in got}) == 1 else "is no plain ring"
+    return "" if len(got) == len(want) and all(abs(x-y) < .06 for a, b in zip(got, sorted(want)) for x, y in zip(a, b)) else f"is drawn {got}, the shared one is {sorted(want)} (radius, bore, length in mm)"
+class Page:
+    """control: what the player's hands do (bolts, press, screw in, slide, hang, crane, turn, snap, mallet, wind, plug ...). where: bench, lift up, lift down, floor.
+    waits: page ids that must be finished first (default: the page before). tell: the refusal that names this page. kind: build, test, carry, move. extra: seconds beyond handling the pieces."""
+    def __init__(s, id, title, control, where, tell, see, waits=None, kind="build", extra=0): s.id, s.title, s.control, s.where, s.tell, s.see, s.waits, s.kind, s.extra = id, title, control, where, tell, see, waits, kind, extra
+class Sub:
+    """fits: pairs of part numbers meant to overlap, with why (a press fit, a squeezed seal). fixed: neighbours as Shapes. mount: the way the finished thing goes in, checked against fixed.
+    moves: (name, part numbers that move, function of 0..1 giving an offset) checked against everything else in the sub-assembly, unless its fourth item names part numbers to leave out.
+    units: how many the chest has; only one is drawn. second: how the next one differs: "same", "turned" (the same thing turned round) or "mirror". Of a mirrored one shapes.py wants every piece to be its own mirror image, soft, `alike` or split with `hands`; `lefts` are the numbers only that one has."""
+    def __init__(s, name, title, numbers, room, pages, pieces, fits=(), fixed=(), mount=(), moves=(), view=(35, 20), units=1, second=""):
+        s.name, s.title, s.numbers, s.room, s.pages, s.fixed, s.mount, s.view, s.units, s.second = name, title, numbers, room, pages, fixed, mount, view, units, second
+        s.pieces = [q for p in pieces for q in (_hands(p) if p.hands else [p])]; s.lefts = _lefts(s.pieces) if second == "mirror" else []; two = {}
+        for q in s.pieces: two.setdefault(q.was, []).append(q.pn)
+        s.fits = [(a, b, *f[2:]) for f in fits for a in two.get(f[0], [f[0]]) for b in two.get(f[1], [f[1]])]
+        s.moves = [(m[0], {a for k in m[1] for a in two.get(k, [k])}, m[2], *({a for k in x for a in two.get(k, [k])} for x in m[3:])) for m in moves]
+    def waits(s, i): p = s.pages[i]; return list(p.waits) if p.waits is not None else ([s.pages[i-1].id] if i else [])
+    def on(s, page): return [p for p in s.pieces if p.page == page.id]
+
+# --- checks --------------------------------------------------------------------------------------------------------
+def meet(a, b, oa=(0, 0, 0), budget=700):
+    """How far a (moved by oa) and b reach into each other at the first place found, in metres; 0 if none past TOL. Inside both, the two depths together are the thickness of the overlap: the smaller one alone is at most half of it. Best-first search, so real clashes show up quickly."""
+    lo = [max(a.lo[i]+oa[i], b.lo[i]) for i in range(3)]; hi = [min(a.hi[i]+oa[i], b.hi[i]) for i in range(3)]
+    if any(h-l <= TOL for l, h in zip(lo, hi)): return 0
+    da, db = a.depth, b.depth; n = itertools.count(); heap = []
+    def push(l, h):
+        c = [(p+q)/2 for p, q in zip(l, h)]; u, w = da(c, oa), db(c); v = min(u, w); r = math.dist(l, h)/2
+        if v > 1e-4 and u+w > TOL: return u+w
+        if v+r > 1e-4 and u+w+2*r > TOL: heapq.heappush(heap, (-(min(v, (u+w)/2)+r*.5), next(n), l, h))
+        return 0
+    v = push(lo, hi)
+    while heap and not v and budget:
+        _, _, l, h = heapq.heappop(heap); budget -= 1; i = max(range(3), key=lambda k: h[k]-l[k]); m = (l[i]+h[i])/2
+        h2, l2 = list(h), list(l); h2[i] = l2[i] = m; v = push(l, h2) or push(l2, h)
+    return v
+class _Wall(Placed):
+    def __init__(s, shape, name): s.shape, s.key, s.lo, s.hi = shape, name, shape.lo, shape.hi
+    def depth(s, p, o=(0, 0, 0)): return s.shape.depth([p[i]-o[i] for i in range(3)])
+def _steps(way):
+    for a, b in zip(way, way[1:]):
+        n = max(1, min(30, math.ceil(math.dist(a, b)/.012)))
+        for i in range(n): yield [p+(q-p)*i/n for p, q in zip(a, b)]
+        if b is way[-1]:                                       # the last 12 mm in 3 mm steps: small clips and lips are met just before home
+            m = math.dist(a, b)
+            for d in (.009, .006, .003):
+                if d < m/n: yield [q+(p-q)*d/m for p, q in zip(a, b)]
+def ways(pieces, table):
+    """Give pieces their way in by part number: offsets as in Piece, or in words why a straight one can't show it (a part that goes in turned)."""
+    for p in pieces:
+        w = table.get(p.pn)
+        if isinstance(w, str): p.turned = w
+        elif w: p.way = [tuple(o) for o in w]+[(0, 0, 0)]
+def laid(piece): return bool(getattr(piece, "turned", "")) or piece.ready.startswith("Lead") or piece.name.endswith(" length") or short(piece.pn).startswith("CH-199-")      # soft cables and their ends, made up in the hand: checked at rest only
+def seconds(piece): return {"pocket": 5, "hand": 9, "two-hand": 16, "crane": 55}[piece.carry]*len(piece.placed)
+def minutes(sub): return (sum(map(seconds, sub.pieces))+sum(6+p.extra for p in sub.pages))/60
+def check(sub, quiet=False, pick=()):
+    """pick: part numbers; then only what touches one of them is tried, which is quick."""
+    chosen = lambda *k: not pick or any(p in (x, short(x)) for x in k for p in pick)
+    bad, say = [], (lambda *a, **k: None) if quiet else print; ids = [p.id for p in sub.pages]; fits = {frozenset(f[:2]) for f in sub.fits}
+    lo, hi = sub.numbers; seen = {}
+    if sub.units > 1 and not sub.second: bad.append("says nothing of how its next unit differs: second=\"same\", \"turned\" or \"mirror\"")
+    for p in sub.pieces:
+        if p.pn in seen: bad.append(f"{p.pn} is listed twice; use `at` for more of the same, or another number")
+        seen[p.pn] = p; m = re.fullmatch(r"CH-(\d{3})((?:-[A-Z0-9]+){0,2})(@.+)?", p.pn)
+        if m and not m[3] and not lo <= int(m[1]) <= hi: bad.append(f"{p.pn} is outside CH-{lo}..{hi}")
+        if not m and not re.fullmatch(r"(H|L|W|N|D|R|OR|P|G)-\d+(@.+)?", p.pn): bad.append(f"{p.pn} isn't a part number")
+        if standard(p): bad.append(f"{p.pn} {p.name} {standard(p)}")
+        if p.page not in ids: bad.append(f"{p.pn} is on no page")
+        if p.ready and p.size[0] > FIST and not p.ready.startswith("Lead"): bad.append(f"{p.pn} {p.name} is ready-made but {p.size[0]:.2f} m long")
+        if p.carry in ("two-hand", "crane") and p.size[0] > .3 and re.search(r"\b(hands?|hold)\b", p.holds) and "thread" not in p.holds: bad.append(f"{p.pn} {p.name} is held by hand while it is fixed, {p.size[0]:.2f} m long")
+        if not (p.joint and p.holds and p.job): bad.append(f"{p.pn} has no joint, holder or job")
+    for i, p in enumerate(sub.pages):
+        if p.kind == "build" and not sub.on(p): bad.append(f"page {p.id} fits nothing")
+        if i and p.control == sub.pages[i-1].control: bad.append(f"pages {sub.pages[i-1].id} and {p.id} use the same control: {p.control}")
+        bad += [f"page {p.id} waits for {w}, which isn't before it" for w in sub.waits(i) if w not in ids[:i]]
+        if len([q for x in sub.on(p) for q in x.placed]) > 24: bad.append(f"page {p.id} has more than 24 pieces")
+    every = [q for p in sub.pieces for q in p.placed]
+    for q in every:
+        if any(q.lo[i] < sub.room[2*i]-TOL or q.hi[i] > sub.room[2*i+1]+TOL for i in range(3)): bad.append(f"{q.key} {q.piece.name} leaves its room: {[round(v, 3) for v in q.lo+q.hi]}")
+    by = {p.id: p for p in sub.pages}; down, walls = [], [_Wall(w, f"neighbour {i+1}") for i, w in enumerate(sub.fixed)]; clash = set()
+    for page in sub.pages:                                       # build it in order: each piece along its way in, then at rest
+        for q in [q for p in sub.on(page) for q in p.placed]:
+            way = [tuple(o[i]*q.flip[i] for i in range(3)) for o in q.piece.way]
+            off = not page.where.startswith("lift"); there = [b for b in down if not (off and by[b.piece.page].where != page.where)]      # what is built off the lift goes together clear of what already stands elsewhere; at rest it is checked against that too
+            near = [b for b in there if all(q.lo[i]-.001 < b.hi[i] and b.lo[i]-.001 < q.hi[i] for i in range(3))]
+            if len(way) == 1 and near and not laid(q.piece): bad.append(f"{q.key} {q.piece.name} has no way in, but goes against {near[0].key}")
+            for o in [*_steps(way), (0, 0, 0)]:
+                for b in (there if any(o) else down)+(walls if page.where != "bench" else []):
+                    if frozenset((q.key, b.key)) in fits or (q.key, b.key) in clash or not chosen(q.key, b.key): continue
+                    v = meet(q, b, o, 250 if any(o) else 700)
+                    if v: clash.add((q.key, b.key)); bad.append(f"{q.key} {q.piece.name} {'on its way in' if any(o) else 'in place'} cuts {v*1000:.0f} mm or more into {b.key}{' '+b.piece.name if hasattr(b, 'piece') else ''} at {[round(x, 3) for x in o]}")
+            down.append(q)
+    if walls:
+        for o in [*_steps([*map(tuple, sub.mount), (0, 0, 0)]), (0, 0, 0)]:
+            for q in every:
+                for b in walls:
+                    if (q.key, b.key) in clash or frozenset((q.key, b.key)) in fits or not chosen(q.key): continue
+                    v = meet(q, b, o, 250)
+                    if v: clash.add((q.key, b.key)); bad.append(f"{q.key} {q.piece.name} meets {b.key} by {v*1000:.0f} mm or more, {[round(x, 3) for x in o]} from its place")
+    for mv in sub.moves:
+        name, pns, f, skip = *mv[:3], set(mv[3]) if len(mv) > 3 else set(); mine = [q for q in every if q.key in pns]; rest = [q for q in every if q.key not in pns and q.key not in skip]+walls; hit = set()
+        for i in range(21):
+            for q in mine:
+                for b in rest:
+                    if frozenset((q.key, b.key)) in fits or (q.key, b.key) in hit or not chosen(q.key, b.key): continue
+                    if meet(q, b, tuple(v*k for v, k in zip(f(i/20), q.flip)), 300): hit.add((q.key, b.key)); bad.append(f"{name}: {q.key} runs into {b.key} at {i*5}%")
+    if sub.second == "mirror":                                   # the second unit differs from a mirror image only in its `alike` pieces: try those where they lie there
+        those = [p.pn for p in sub.pieces if p.alike is not None and chosen(p.pn)]; bad += [f"in the second unit, seen in a mirror: {b}" for b in (check(other(sub), True, those) if those else []) if b not in bad]
+    c = counts(sub); say(f"{sub.title}: {c['pieces']} pieces, {c['numbers']} part numbers, {c['pages']} pages, {c['minutes']:.0f} minutes; ready-made: "+(", ".join(p.name for p in sub.pieces if p.ready) or "nothing"))
+    say(*(f"  FAIL {b}" for b in bad), sep="\n") if bad else say("  All checks pass."); return bad
+def short(pn): return pn.split("@")[0]        # H-10025@door is the same screw as H-10025, used in a second place
+def counts(sub): return {"pieces": sum(len(p.placed) for p in sub.pieces), "numbers": len({short(p.pn) for p in sub.pieces+sub.lefts}), "pages": len(sub.pages), "minutes": minutes(sub)}
+def needed(sub, often):
+    """How many of each piece the chest takes, where often(page id) is how often that page is done. Of a mirrored pair half are right and half are left."""
+    twin = {q.twin: q for q in sub.lefts}; out = []
+    for p in sub.pieces: n = len(p.placed)*often(p.page); out += [(p, n//2), (twin[p.pn], n//2)] if p.pn in twin else [(p, n)]
+    return out
+def table(sub, path=None):
+    """One unit's pieces. Where the second unit is a mirror image, a last column says which pieces only the right or the left one has."""
+    pair = sub.second == "mirror"; twin = {q.twin: q for q in sub.lefts}
+    with open(path or os.path.join(HERE, sub.name+".csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n"); w.writerow("page,title,control,where,part_no,name,count,size_mm,material,job,joint,held_until_then_by,tool,carry,ready_made_because".split(",")+["only_in"]*pair)
+        for g in sub.pages:
+            for p in [q for p in sub.on(g) for q in ([p, twin[p.pn]] if p.pn in twin else [p])] or [None]:
+                w.writerow([g.id, g.title, g.control, g.where]+([short(p.pn), p.name, len(p.placed), "x".join(f"{v*1000:.0f}" for v in p.size), p.made, p.job, p.joint, p.holds, p.tool, p.carry, p.ready] if p else [""]*11)+([{"R": "right", "L": "left"}[short(p.pn)[-1]] if p and p.hands else ""] if pair else []))
+
+# --- drawings ------------------------------------------------------------------------------------------------------
+def draw(sub, path, apart=1.0, only=None, view=None, size=(1536, 1150), title=None, names=True, extra=(), fit=.62):
+    """One picture. apart: 0 together, 1 each piece at its `apart` offset. only: part numbers to show. names: True for all, or a set of part numbers."""
+    sys.path[:0] = [os.path.join(HERE, "..", "..", "images"), os.path.join(HERE, "..")]
+    import ch01_guides as G, chest_pictures as C
+    from PIL import Image
+    ps = [p for p in sub.pieces if only is None or p.pn in only or p.was in only]; put = [(q, tuple(p.apart[i]*q.flip[i]*apart for i in range(3))) for p in ps for q in p.placed]
+    lo = [min(q.lo[i]+o[i] for q, o in put) for i in range(3)]; hi = [max(q.hi[i]+o[i] for q, o in put) for i in range(3)]; mid = [(a+b)/2 for a, b in zip(lo, hi)]; k = 5/max(h-l for l, h in zip(lo, hi))
+    w, h = size; az, el = view or sub.view; probe = G.View(az, el, 1, (0, 0), (0, 0, 0)); fs = [f for q, o in put for f in q.faces(o, k, mid)]+[([tuple((v[i]-mid[i])*k for i in range(3)) for v in f[0]], *f[1:]) for f in extra]
+    P = [probe(v) for f in fs for v in f[0]]; xs, ys = [p[0]/G.SS for p in P], [p[1]/G.SS for p in P]; s = min(w*fit/(max(xs)-min(xs)), (h-110)*.94/(max(ys)-min(ys)))
+    v = G.View(az, el, s, (w/2-s*(max(xs)+min(xs))/2, h/2+28-s*(max(ys)+min(ys))/2), (0, 0, 0)); g = C.Panel(w, h, C.BG); g.draw(fs, v); g.say(24, 18, title or sub.title, 24, bold=True)
+    if names:
+        spots, done = [], set()
+        for p in ps:
+            if short(p.pn) in done or not p.label or (names is not True and p.pn not in names and p.was not in names): continue
+            done.add(short(p.pn)); q, o = min(((q, o) for q, o in put if q.piece is p), key=lambda t: -v([(a+b)/2*1-m for a, b, m in zip(t[0].lo, t[0].hi, mid)])[2])
+            n = sum(len(z.placed) for z in ps if short(z.was) == short(p.was)); at = v([((a+b)/2+d-m)*k for a, b, d, m in zip(q.lo, q.hi, o, mid)]); spots.append((at, p.name+(f" ×{n}" if n > 1 else "")))
+        spots.sort(key=lambda t: t[0][0]); half = len(spots)//2
+        for side, col in ((0, spots[:half]), (1, spots[half:])):
+            col.sort(key=lambda t: t[0][1]); step = min(46, (h-90)/max(1, len(col))); y = 64
+            ideal = [t[0][1]/G.SS-10 for t in col]; ys = []
+            for i, t in enumerate(ideal): ys.append(max(t, ys[-1]+step if ys else y))
+            if ys: ys[-1] = min(ys[-1], h-34)
+            for i in range(len(ys)-2, -1, -1): ys[i] = min(ys[i], ys[i+1]-step)
+            for (at, t), yy in zip(col, ys): g.name(at, 236 if side == 0 else w-236, yy, t, anchor="ra" if side == 0 else "la")
+    g.im.resize((w, h), Image.LANCZOS).save(path, quality=88)
+def _turn():
+    """At most two chest checks run at once on one machine; the rest wait."""
+    import fcntl, tempfile, time
+    while True:
+        for i in (1, 0):
+            f = open(os.path.join(tempfile.gettempdir(), f"chest-kit-{i}.lock"), "w")
+            try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); return f
+            except OSError: f.close()
+        time.sleep(.5)
+if os.path.dirname(os.path.abspath(sys.argv[0])) == HERE and __import__("multiprocessing").parent_process() is None: TURN = _turn()      # taken before the file's own checks begin
+def main(sub, more=()):
+    """more: what else the sub-assembly's own file found wrong."""
+    if "pick" in sys.argv: sys.exit(bool(check(sub, pick=sys.argv[sys.argv.index("pick")+1:])))
+    bad = [*check(sub), *more]; table(sub)
+    if "draw" in sys.argv: draw(sub, os.path.join(HERE, sub.name+"-apart.jpg")); draw(sub, os.path.join(HERE, sub.name+"-together.jpg"), 0, names=False, size=(1100, 900))
+    sys.exit(bool(bad))

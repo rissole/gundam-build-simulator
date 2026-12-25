@@ -12,6 +12,9 @@ static func fill(game: Node, owner: String, permitted: Array = [], limit: int = 
 	# and a fill can install hundreds of pieces (the frame-up hip).
 	var quiet: bool = not game.model.is_blocking_signals()
 	if quiet:game.model.set_block_signals(true)
+	# Kind -> its pieces, in stock order: a leg asks for hundreds.
+	var stock: Dictionary = {}
+	for uid in game.model.items:stock.get_or_add(game.model.items[uid].kind,[]).append(uid)
 	for pass_index in range(definition.slots.size()):
 		var changed = false
 		for sid in definition.slots:
@@ -27,13 +30,18 @@ static func fill(game: Node, owner: String, permitted: Array = [], limit: int = 
 			var uid = ""
 			var own: Dictionary = game.model.items.get(spec.get("pose_source",""),{})
 			if own.get("kind","") == spec.accepts and own.owner.is_empty() and own.location != "installed":uid = spec.pose_source
-			for candidate in game.model.items:
+			# A second copy of a build takes the stock made for it, not another leg's.
+			for candidate in stock.get(spec.accepts,[]):
+				if not uid.is_empty():break
+				var twin: Dictionary = game.model.items[candidate]
+				if twin.get("source_id","") == spec.get("pose_source","") and twin.owner.is_empty() and twin.location != "installed":uid = candidate
+			for candidate in stock.get(spec.accepts,[]):
 				if not uid.is_empty():break
 				var item: Dictionary = game.model.items[candidate]
 				# Shared mirrored recipes (both right pads) exhaust the preferred
 				# copy. Keep their fallback within authored mirrored stock as well.
 				if mirrors.has(spec.get("pose_source","")) and not mirrors.has(item.source_id):continue
-				if item.kind == spec.accepts and item.owner.is_empty() and item.location != "installed":uid = candidate;break
+				if item.owner.is_empty() and item.location != "installed":uid = candidate;break
 			if uid.is_empty():continue
 			var item: Dictionary = game.model.items[uid]
 			var result: Dictionary

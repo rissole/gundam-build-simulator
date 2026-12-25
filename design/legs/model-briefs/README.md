@@ -11,6 +11,7 @@ is in the [build audit](../build-audit.md).
 | 2 | Cradle LG-440, hanger rails LG-444 ×2, rings LG-441 ×2, heat shield LG-442 | Cradle: LG-01. Rest: nothing | C01–C05, A26–A29: shroud and bridge panel | [Modelled](02-thruster-cradle.md) |
 | 3 | Spar LG-120-L, collar LG-125 ×2, carriers LG-240-L, LG-242-L, LG-244-L | LG-01, except LG-125: nothing | H01–H03, H08, S13; the thigh brackets then touch the spar | [Modelled](03-spar.md) |
 | 4 | Knee cylinder pieces LG-341…344 and LG-347…354, brackets LG-345-A/-B and LG-346-A/-B, pins LG-P95280 ×4, keepers LG-K95 ×4 | Whole cylinder and brackets: LG-01. Pieces and pins: nothing | Bench cylinder steps, K01–K10, A00 | [Modelled](04-knee-cylinders.md) |
+| 4b | Knee cylinder works LG-355…365: seals, wear and magnet rings, check valve, port plugs, grease nipples; their grooves and holes in LG-341…344 and LG-349 | Nothing | Bench cylinder steps | [To run](04b-knee-cylinder-works.md) |
 | 5 | Thruster pieces LG-451…455-B (two units); rings LG-441 ×2 with raised bolt seats | Whole engine: LG-01. Pieces: nothing | Bench thruster steps, E01–E06 | [Modelled](05-thrusters.md) |
 | 6a | Thigh services and knee crossover: LG-250-L, LG-255, LG-256 ×2, LG-230, LG-500…505 (LG-502-A/-B), LG-510, LG-511, LG-520-A/-B/-C | LG-250, LG-255 and LG-230: LG-01, in the wrong place. Rest: nothing | H04, H05, C04, V01–V10, V12 | [Modelled](06a-thigh-services.md) |
 | 6b | Shin services: LG-513, LG-512, LG-521 ×4, LG-506-A/-B | LG-513: stand-in. Rest: nothing | S05, V11, V13, V14, E03, E06 | [Modelled](06b-shin-services.md) |

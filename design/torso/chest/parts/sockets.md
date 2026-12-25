@@ -1,0 +1,116 @@
+# Shoulder sockets
+
+**One socket: 142 pieces, 56 part numbers (34 its own, 22 shared hardware), 37 pages, about 29 minutes** by the kit's count. There are two, and the left is the mirror image of the right. Two pieces come right and left, so both sockets together take 58 part numbers.
+Pieces and checks: [sockets.py](sockets.py) (add `more` for turning, the ring's trial and the arm's way in); list: [sockets.csv](sockets.csv). Shape and sizes: [the shoulder](../../../arms/shoulder-and-upper-arm.md).
+
+![Pulled apart, in three parts](sockets-apart.jpg)
+
+![Together, as it flies in; the dust cap is hidden inside the rim](sockets-together.jpg)
+
+## How it works
+
+- **The cup** is an arch turned into a bowl: four petals in a rim, and a crown that locks them like a keystone.
+- **The bearing:** bronze liners between ball and steel. A tab in the rim stops each from turning, a spring ring holds them up. The gaps between them are the grease grooves.
+- **Grease** goes in at the nipple in front, up the gaps, round the top button and out at the open port on the outer side. Then you know it is full.
+- **The ring** in two halves keeps the arm's ball in. Each half has one key and one slot, so they meet in one place only.
+- **The root** carries it: two long plates run from the cup's saddle back to a thick tongue in front of the shoulder beam.
+- **The bridge** hangs below on a hollow spine: a C, open on the outside so the arm can pass, with three forks for the motors that will turn the arm.
+
+## The build
+
+1 to 33 on the bench, 34 to 36 at the lift, lift **down**.
+
+| # | Page | Control | Goes on, and its joint | Held until then by | You see |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Rim | Crane | Rim, mouth down | The bench | A heavy ring with a lip |
+| 2 | Four petals | Set in | Back petal, three side petals | The lip | Quarters lean on each other |
+| 3 | Crown | Wrench | Crown, 4 M12 | Its step | Nothing leans any more |
+| 4 | Tongue | Mallet | Head, long plate, web, 3 pins | The head's step | Yellow pins go in flush |
+| 5 | Box round it | Stack | Saddle, 2 end plates, 2 lids | Tabs on the web | A box with a hollow at one end |
+| 6 | Box screws | Wrench | 12 M12, heads sunk | Thread | It goes stiff |
+| 7 | Cup on the root | Crane | – | The hollow | The bowl's back settles without a gap |
+| 8 | Screws inside | Wrench | 4 M20 into the saddle, 8 M16 up through the rim | Thread | |
+| 9 | Bronze liners | Lay in | Button, 4 liners | Tabs | The bolt heads vanish |
+| 10 | Spring ring | Snap | 1 | Its own spring | It jumps into its groove |
+| 11 | Nipple and sensor | Screw in by hand | Holder, nipple, sensor, lock nut | Thread | Three ports, one still open |
+| 12 | **First grease** | Pump | – | | Grease creeps up four gaps and out at the port |
+| 13 | Bleed screw | Screw in by hand | Seal, screw | Thread | |
+| 14 | **Drop in the test ball** | Roll by hand | – | | It sinks, slows on the grease, stops without a knock. Push its handle: it glides and stays |
+| 15 | Ring peg | Wrench | Peg, 2 M12 | First screw | A long yellow peg stands out in front |
+| 16 | Ring halves | Push in | 2 halves, 2 liners | Their shape | The same part twice |
+| 17 | Joint keys | Wrench | 2 keys, 6 M8 | A slot | One yellow key each |
+| 18 | Dust lips | Press | 2 lips, a seal in the rim | Their spring | |
+| 19 | **Ring on trial** | Slide | 4 M24, 4 washers | The key | Lift the handle: the whole socket comes too. The ball still turns |
+| 20 | Ring on its peg | Hang | Both halves, a spring ring | The peg | Ring off, ball out, bolts back in their holes. One half hangs behind the other |
+| 21 | Spine shoe | Wrench | Shoe, 4 M16 | First screw | It leans as the arm will |
+| 22 | Spine | Mallet | Tube, pin | The stub | |
+| 23 | Spine foot | Slide | Foot, pin | The tube | It points at the cup |
+| 24 | Drive lead | Thread through | Lead | The spine | In at the shoe, out near the foot |
+| 25 | C-bridge | Clamp and screw | C, 2 M16 | Two clamps from the armour stand | |
+| 26 | Three clevises | Wrench | 3 forks, 6 M12 | First screw | |
+| 27 | Clevis bushes | Press | 6 | Tight fit | Bronze in every fork |
+| 28 | Motor pins | Push through | 3 pins, 6 spring rings | The bushes | Click, click |
+| 29 | Arm cable | Slide in | Cable | The plates | It lies in the hollow tongue |
+| 30 | Two small plugs | Plug | Sensor lead | | The sensor's lamp turns green |
+| 31 | Motor plug | Wrench | Plug arm, 2 M16, plug | First screw | |
+| 32 | Arm plug | Turn | Bracket, slotted to go over the cable, 2 M12; plug | First screw | A yellow collar in front |
+| 33 | Dust cap | Press | 1 | Its rubber edge | The mouth is shut |
+| 34 | Into the shoulder | Crane | – | | From the side, 0.80 m |
+| 35 | Two locating pins | Mallet | 2 pins Ø40 | Their fit in beam and tongue | It stops rocking |
+| 36 | Four big bolts | Wrench | 4 M24, 4 washers, from behind | The crane, until the last one is tight | It lets go, and the skeleton has a shoulder |
+| 37 | Shoulder power | Plug | – | | The dock's plug goes in under the tongue |
+
+**Free order:** cup, root and ring halves can each be started first. The peg only needs the root. Spine, bridge and cables can come before or after the bearing.
+
+**The crane** holds the socket by two eyes, in the crown and in the top lid.
+
+## What stays loose, and who fits it
+
+| Piece | Where it waits | Who uses it |
+| --- | --- | --- |
+| Two ring halves, spring ring | On the peg in front of the root | The arm's chapter: once the ball is up in the cup. The peg stays or comes off then |
+| Four M24 × 200, washers | Hand-tight in their own holes in the rim | The same page |
+| Three motor pins, six spring rings | In their forks | The arm's chapter, one with each motor |
+| Dust cap | In the mouth | Pulled off just before the arm comes |
+
+## The second socket, left and right
+
+- **Two pieces come right and left,** each with its own place on the shelf: the long plate (CH-802-R, -L), whose screw heads sink into its outer face, and the arm plug's bracket (CH-848-R, -L), whose arm points down and outwards.
+- **Everything else is the same part in both.** The spine foot has two pin holes, one for each side. The plug arm has the same hollows in both faces, so it turns over. The ring halves hang the other way about on their peg, key where the slot was.
+- The ghost on the bench shows the side. At the lift: "Bring this socket to the robot's left side."
+- The second goes faster: cup in one page, bridge in two. Or the player builds both side by side.
+
+## What stops a mistake
+
+- With the wrong long plate the hollows for the screw heads face into the box, and the heads stand out where the root has to slide.
+- Only the back petal has four thick holes, and only they meet the saddle's.
+- The ring won't close unless both keys sit in their slots.
+- The dust cap waits for the trial, so it never hides a missing page.
+
+## Ready-made
+
+The **angle sensor** (sealed electronics), the **motor plug** and the **arm plug** (sealed contacts). 
+
+## Which rows of the shoulder page these replace
+
+Cup, rim and liner; two-piece ring, four bolts, four washers; root; bridge with three "A" forks and their pins and keepers. The geometry stays. Not here: motors, their lower ("B") pins, service brace, the arm's own cable.
+
+## What others need
+
+- **Motors:** eye Ø90 × 48 with a Ø40 hole; neck at most Ø28 for the first 140 mm, body Ø100. The arm's 15° cone and 5° twist then clear.
+- **Workshop:** two tools, a **grease pump** (a nipple needs one) and the **wooden test ball**, Ø0.68 with a handle. A bench crane; space 1.6 × 1.6 m.
+- **Modelling:** of the two pairs the right one is modelled and the left one mirrored. The drawings don't show holes. The saddle's hollow, petals, liners, keys and grease gaps are the shapes to get right.
+- **Dock:** its shoulder plug waits at (1.36, −0.50, 14.10); the socket for it is under the tongue at (1.615, −0.55, 14.165), facing down. It needs about 0.4 m of slack.
+
+## Clashes
+
+- **Locating pins:** the shoulder page's two Ø40 dowels a side, at |X| 1.615, Z14.34 and 14.46, are page 35; the skeleton's block and back plate have the holes.
+- **Front and rear forks:** pin ends reach 0.401 from the arm's line, where the page says 0.41. The ball still passes with 0.06.
+
+## Not proven
+
+- Strength of anything, above all the C-bridge beside the inner fork and the peg under two ring halves.
+- Weights, and where the crane's hooks balance it.
+- The big spring ring is checked in its groove, not while it is squeezed past the rim's edge.
+- The flexible cables' way in; only their final place is checked.
+- Whether you can see the four screws up through the rim without turning the work.

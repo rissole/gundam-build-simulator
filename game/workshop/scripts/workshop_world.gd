@@ -175,6 +175,8 @@ func _make_span(frame: Node3D, bench: Dictionary) -> void:
 	station.set_meta("work_volume",Vector3.ONE*(2*spec.radius))
 	station.set_meta("work_radius",spec.radius)
 	station.set_meta("bench_span",true)
+	station.set_meta("work_length",bench.x1-bench.x0)
+	station.set_meta("work_axis",PREP_BASIS.inverse()*Vector3.RIGHT)
 	var stands: Array = []
 	for stand in bench.stations:stands.append([stand.id,stand.letter])
 	station.set_meta("station_error",_span_error.bind(spec.id,stands))

@@ -35,6 +35,7 @@ func run() -> void:
 	var refusals: Array=stages.stage_errors("left_leg_dock")
 	expect("Build the first hip cylinder on a workbench." in refusals and not refusals.any(func(e):return e.contains("cyl_")),"the dock's stage start names an unbuilt cartridge without its id: "+"; ".join(refusals.filter(func(e):return e.contains("cylinder") or e.contains("cyl_"))))
 	bench_batch()
+	roll_only()
 	# Stand C (bench 2) holds work, so the runner skips bench 2.
 	expect(game.model.move_assembly("cyl_4","station:prep3").is_empty(),"(model) work set on stand C")
 	var error: String=stages._hip_cylinders("left")
@@ -145,6 +146,30 @@ func bench_batch() -> void:
 	expect(game.undo_station("cyl_2").ends_with("_span") and game.undo_station("cyl_2")!="bench_1_span" and not game.undo_station("roll_drive").ends_with("_span") and game.undo_station("roll_drive") not in ["prep","prep2"],"an unmounted cartridge goes back to a free long hold, other work to a free stand on another bench: %s, %s"%[game.undo_station("cyl_2"),game.undo_station("roll_drive")])
 	stages._fill("cyl_1")
 	expect(game.model.milestone("cyl_1","ready") and game.equipment.busy_reason("build:cyl_1").is_empty() and SolidHandling.fits_station(body,span,game.station_hold("cyl_1")),"the finished cartridge is free to lift and still fits its hold")
+
+## Work too long to swing round on its bench (station_hold `turns` false, the knee
+## cylinder) only rolls there. Tried with a cartridge marked so.
+func roll_only() -> void:
+	var hold: Dictionary=game.runtime.definition("cyl_1").station_hold
+	var stands=game.equipment.get_equipment("work_stands")
+	var span: Node3D=game.stations.bench_1_span;var body: Node3D=game.bodies.cyl_1
+	stands.drag("turn:prep",Vector2(100,0))
+	expect(absf(stands.spans.bench_1_span.turn)>.1 and stands.action_error("turn:prep").is_empty() and stands.turn_control("bench_1_span").action=="turn:prep","work that turns has its TURN dial, and the cue shows it")
+	hold.turns=false
+	game.suspend_build("cyl_1","bench_1_span")
+	var along: Vector3=(body.global_transform.basis*Vector3.DOWN).normalized()
+	expect(stands.spans.bench_1_span.turn==0.0 and absf(along.x)>.999,"a long hold left turned swings back in line before long work hangs there: "+str(along))
+	expect(stands.action_error("turn:prep2")=="Tilt the hip cylinder instead." and stands.action_error("tilt:prep2").is_empty(),"TURN refuses and says what to do: "+stands.action_error("turn:prep2"))
+	stands.drag("both:bench_1_span",Vector2(120,120))
+	expect(stands.spans.bench_1_span.turn==0.0 and stands.spans.bench_1_span.tilt>.1 and absf((body.global_transform.basis*Vector3.DOWN).normalized().x)>.999,"a drag on the work itself only rolls it")
+	expect(stands.turn_control("bench_1_span").action=="tilt:prep" and stands.turn_axis("bench_1_span").distance_to(Vector3.RIGHT)<.001 and game.targeting.turn_request("cyl_1")=="Tilt the stand","the cue shows the TILT wheel and its axis")
+	expect(SolidHandling.fits_station(body,span,game.station_hold("cyl_1"),false),"it fits within the bench's length")
+	var length: float=span.get_meta("work_length")
+	span.set_meta("work_length",1.0)
+	expect(not SolidHandling.fits_station(body,span,game.station_hold("cyl_1"),false),"work past the bench's ends does not fit")
+	span.set_meta("work_length",length)
+	hold.erase("turns")
+	stands.drag("both:bench_1_span",Vector2.ZERO,true)
 
 func finish() -> void:
 	var passed=checks.all(func(check):return check.passed)

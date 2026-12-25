@@ -15,7 +15,8 @@ Checks (any failure exits 1; warnings never fail):
     merge_group (str), armor provisional (bool); motion_group, render_frame,
     owner (str) and withdrawal (3 numbers) when present. --require KEY adds keys.
   - kit materials only (K.Ivory K.Frame K.Ochre K.Red K.Chrome K.Steel K.Bronze
-    K.Rubber K.Gap K.Grey K.Copper K.CoreGlow K.CoreGlass); K.CoreGlow must glow (a non-black
+    K.Rubber K.Gap K.Grey K.Copper K.CoreGlow K.CoreGlass K.Glass K.BlueGlass K.Leather
+    K.MotorGreen); K.CoreGlow must glow (a non-black
     emissiveFactor); every primitive is triangles with COLOR_0 (VEC4) and
     TEXCOORD_0, and finite POSITION min/max.
   - a non-empty merge_group never spans two motion_group or render_frame values.
@@ -35,7 +36,7 @@ Reports triangles per merge_group and total (--nodes for per-instance lines,
 import argparse, csv, json, math, re, struct, sys
 from collections import Counter, defaultdict
 
-KIT = {"K." + n for n in "Ivory Frame Ochre Red Chrome Steel Bronze Rubber Gap Grey Copper CoreGlow CoreGlass".split()}
+KIT = {"K." + n for n in "Ivory Frame Ochre Red Chrome Steel Bronze Rubber Gap Grey Copper CoreGlow CoreGlass Glass BlueGlass Leather MotorGreen".split()}
 GLOW = {"K.CoreGlow"}  # the only kit materials that emit light
 REQUIRED = {"instance_id": str, "part_id": str, "part_name": str, "finish": str,
             "merge_group": str, "armor": bool, "provisional": bool}

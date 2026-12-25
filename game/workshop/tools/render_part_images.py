@@ -19,7 +19,8 @@ ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 # robot_kit_finish.gd FINISHES base colours (sRGB), as linear factors.
 KIT = {'K.Ivory': 'd2c8bc', 'K.Frame': '4c4c4b', 'K.Ochre': 'd4861d', 'K.Red': 'c2332a', 'K.Chrome': 'd6d4d0',
        'K.Steel': '898881', 'K.Bronze': 'b97a39', 'K.Rubber': '202024', 'K.Gap': '111116', 'K.Grey': '777674',
-       'K.Copper': 'aa6840', 'K.CoreGlass': 'f59a0a', 'K.CoreGlow': 'f59a0a'}
+       'K.Copper': 'aa6840', 'K.CoreGlass': 'f59a0a', 'K.CoreGlow': 'f59a0a',
+       'K.Glass': 'cfdad8', 'K.BlueGlass': '12303f', 'K.Leather': '4a3024', 'K.MotorGreen': '3a5e4b'}
 def linear(hex_colour): return [(int(hex_colour[i:i+2], 16)/255)**2.2 for i in (0, 2, 4)]
 glbs = {name: read(fs.DIR/name) for name in fs.GLBS}
 nodes = {}

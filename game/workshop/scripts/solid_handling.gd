@@ -55,7 +55,19 @@ static func bounds(body: CollisionObject3D) -> AABB:
 ## one combined box can lie well beyond a diagonal actuator's actual sweep.
 ## `hold` is where the build hangs in the station's frame (game.station_hold):
 ## the work turns about the station point, so its sweep radius is measured there.
-static func fits_station(body: CollisionObject3D, station: Node3D, hold := Transform3D.IDENTITY) -> bool:
+## Work that only rolls there (`turns` false, the knee cylinder) may be longer
+## than that sweep: it must lie within the bench's own length (`work_length`).
+static func fits_station(body: CollisionObject3D, station: Node3D, hold := Transform3D.IDENTITY, turns := true) -> bool:
+	if not turns:
+		if not station.has_meta("work_length"):return false
+		var along: Vector3 = station.get_meta("work_axis")
+		for col in shapes(body):
+			var solid := col.shape.get_debug_mesh().get_aabb()
+			for corner in 8:
+				var point: Vector3 = hold*col.transform*solid.get_endpoint(corner)
+				var reach := absf(point.dot(along))
+				if reach > station.get_meta("work_length")/2 or (point-along*point.dot(along)).length() > station.get_meta("work_radius"):return false
+		return true
 	var volume: Vector3 = station.get_meta("work_volume")
 	var size := bounds(body).size
 	if size.x>volume.x or size.y>volume.y or size.z>volume.z:return false

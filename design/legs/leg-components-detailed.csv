@@ -20,7 +20,7 @@ W-12,M12 washer (axle cap),knee-joint,hardware,2,no,steel,gap,modelled (LG-01-3D
 LG-155,Knee extension stop block,knee-joint,joint,2,no,gunmetal,gap,provisional 2026-12-20,knee.md#knee-refinement
 H-24070,M24x70 bolt (knee stops),knee-joint,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#knee-refinement
 W-24,M24 washer (knee stops),knee-joint,hardware,4,no,steel,gap,provisional 2026-12-20,knee.md#knee-refinement
-LG-340,Knee hydraulic cylinder (prepared assembly of LG-341 to LG-344 and LG-347 to LG-354; not a separate object),knee-cylinder,assembly,2,no,gunmetal with polished rod,gap,modelled (LG-01-3D-01),knee.md#knee
+LG-340,Knee hydraulic cylinder (prepared assembly of LG-341 to LG-344 and LG-347 to LG-365; not a separate object),knee-cylinder,assembly,2,no,gunmetal with polished rod,gap,modelled (LG-01-3D-01),knee.md#knee
 LG-341,Knee cylinder barrel with integral base eye,knee-cylinder,actuator,2,no,gunmetal,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
 LG-342,Knee cylinder gland nut,knee-cylinder,actuator,2,no,gunmetal,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
 LG-343,Knee cylinder rod with piston,knee-cylinder,actuator,2,no,polished steel,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
@@ -33,6 +33,17 @@ LG-351,Rod wiper seal,knee-cylinder,actuator,2,no,dark rubber,hidden,provisional
 LG-352,Linear position sensor with captive lead,knee-cylinder,electrical,2,no,gunmetal,gap,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
 LG-353,Knee cylinder external neutral index rail,knee-cylinder,joint,2,no,steel,gap,provisional 2026-12-20,build-design.md#knee-restraint
 LG-354,Knee cylinder captive neutral index pin,knee-cylinder,joint,2,no,steel,gap,provisional 2026-12-20,build-design.md#knee-restraint
+LG-355,Piston wear ring,knee-cylinder,actuator,4,no,bronze,hidden,provisional 2026-12-25,model-briefs/04b-knee-cylinder-works.md
+LG-356,Position magnet ring,knee-cylinder,electrical,2,no,gunmetal,hidden,provisional 2026-12-25,model-briefs/04b-knee-cylinder-works.md
+LG-357,Piston seal,knee-cylinder,actuator,2,no,dark rubber,hidden,provisional 2026-12-25,model-briefs/04b-knee-cylinder-works.md
+LG-358,Rod seal,knee-cylinder,actuator,2,no,dark rubber,hidden,provisional 2026-12-25,model-briefs/04b-knee-cylinder-works.md
+LG-359,Gland O-ring,knee-cylinder,actuator,2,no,dark rubber,gap,provisional 2026-12-25,model-briefs/04b-knee-cylinder-works.md
+LG-360,Check-valve poppet,knee-cylinder,service,2,no,polished steel,hidden,provisional 2026-12-25,model-briefs/04b-knee-cylinder-works.md
+LG-361,Check-valve spring,knee-cylinder,service,2,no,steel,hidden,provisional 2026-12-25,model-briefs/04b-knee-cylinder-works.md
+LG-362,Check-valve plug,knee-cylinder,service,2,no,steel,gap,provisional 2026-12-25,model-briefs/04b-knee-cylinder-works.md
+LG-363,Valve port plug,knee-cylinder,service,4,no,steel,gap,provisional 2026-12-25,model-briefs/04b-knee-cylinder-works.md
+LG-364,Valve port seal,knee-cylinder,service,4,no,dark rubber,hidden,provisional 2026-12-25,model-briefs/04b-knee-cylinder-works.md
+LG-365,Grease nipple,knee-cylinder,joint,4,no,bronze,gap,provisional 2026-12-25,model-briefs/04b-knee-cylinder-works.md
 H-12040,M12x40 bolt (knee cylinder valve blocks),knee-cylinder,hardware,8,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
 W-12,M12 washer (knee cylinder valve blocks),knee-cylinder,hardware,8,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds
 H-12030,M12x30 bolt (rod-eye lock collars),knee-cylinder,hardware,4,no,steel,hidden,provisional 2026-12-20,build-design.md#bench-builds-and-rig-builds

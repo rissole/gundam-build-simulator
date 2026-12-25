@@ -52,6 +52,7 @@ func _initialize() -> void:
 	order(loaded,definition,added)
 	models(added)
 	for sid in PATHS:path(sid)
+	for side in ["outer","inner"]:drops_in(side)
 	for sid in PATHS:covers(sid,added)
 	noses()
 	# The check sees a clash: pushed on past its seat, the plate meets its stay.
@@ -125,7 +126,10 @@ func models(added: Dictionary) -> void:
 ## part of its own, or by the set that appears at docking.
 func whole(source: String, side: String) -> void:
 	var times:={}
-	for name in Models.source_nodes(registry,source):times[name]=0
+	var nodes: Dictionary=Models.source_nodes(registry,source)
+	# Both of the left knee's cylinders are built from the first one's models.
+	for name in nodes:
+		if source!="knee-cylinder" or side!=OWNER or not str(nodes[name].extras.motion_group).ends_with("_2"):times[name]=0
 	var drawn: Array=[]
 	for entry in registry.attachments:
 		if entry.source==source and entry.assembly==side:drawn+=entry.get("nodes",times.keys())
@@ -160,15 +164,47 @@ func crosses(moving: Dictionary, still: Dictionary, a: Vector3, b: Vector3) -> i
 		if not moving.tree.intersect_segment(moving.into*(point-a),moving.into*(point-b)).is_empty():hits+=1
 	return hits
 
-func path(sid: String) -> void:
-	var moving:=plate(sid)
+## One side's knee cylinder, every piece, with its pins and their hardware.
+func cylinder(side: String) -> Dictionary:
+	var pieces: Dictionary={}
+	var models_of: Dictionary=Models.source_nodes(registry,"knee-cylinder")
+	for name in models_of:
+		if str(models_of[name].extras.motion_group).ends_with("_1" if side=="outer" else "_2"):pieces["knee cylinder "+name]=shape(name,models_of[name].mesh,models_of[name].transform)
+	for sid in slots:
+		if sid.begins_with(side+"_cylinder/"):pieces[sid]=plate(sid)
+	return pieces
+
+## Each cylinder drops straight into its brackets with the leg rear up, past all that can be on before it.
+func drops_in(side: String) -> void:
+	var still:=members()
+	for other in PATHS:
+		if not needs(other).has(side+"_cylinder"):still[other]=plate(other)
+	still.merge(cylinder("inner" if side=="outer" else "outer"))
+	var pieces:=cylinder(side)
+	var way:=Vector3(0,0,.6);var hits:=0;var said: Dictionary={}
+	for name in pieces:
+		if not name.begins_with("knee cylinder "):continue
+		for other in still:
+			var count:=crosses(pieces[name],still[other],way.normalized()*REST,way)
+			if count>0:hits+=count;said[name+" / "+other]=count
+	expect(pieces.size()==57 and hits==0,side+" knee cylinder drops into its brackets clear of the leg: "+str(said))
+
+## The leg's own members and its shin harness.
+func members() -> Dictionary:
 	var still: Dictionary={}
 	for uid in ["LG-110__001","LG-120__001","LG-100__001","LG-513__001","LG-512__001","LG-521__001","LG-521__002","LG-521__003","LG-521__004"]:
 		var entry: Dictionary=registry.instances[uid]
 		var model:=Models.model_node(registry,entry.source,entry.node,entry.get("with",[]))
 		still[uid]=shape(uid,model.mesh,model.transform)
+	return still
+
+func path(sid: String) -> void:
+	var moving:=plate(sid)
+	var still:=members()
 	for other in PATHS:
 		if other!=sid and (needs(sid).has(other) or not needs(other).has(sid)):still[other]=plate(other)
+	for side in ["outer","inner"]:
+		if not needs(side+"_cylinder").has(sid):still.merge(cylinder(side))
 	var at:=Vector3.ZERO;var first:=true
 	for leg in PATHS[sid]:
 		var from: Vector3=at+(leg.normalized()*REST if first else Vector3.ZERO)

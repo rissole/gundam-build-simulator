@@ -108,8 +108,9 @@ func loose_part(kind: String, at: Vector3, size: Vector3) -> WorkshopPart:
 
 # Saves -----------------------------------------------------------------------
 ## Writes the workshop as Save does, to its own file. `expects`: the cradle
-## after a reload: beams, rear_clamps_closed, and `moved` true when the
-## player's saved spot is then inside the cradle (they are put at the spawn).
+## after a reload: beams, rear_clamps_closed, `moved` true when the
+## player's saved spot is then inside the cradle (they are put at the spawn),
+## or `either` true when it only touches the foot.
 func keep(label: String, expects: Dictionary) -> void:
 	var path: String="user://clamp-beams-%d-%d.json"%[OS.get_process_id(),kept.size()]
 	var error: String=Save.new(game,path).write(game.save.snapshot())
@@ -136,8 +137,9 @@ func reload_kept() -> void:
 			"reloaded, %s: the beams stand %s at rest, drawn and solid there (restored %s, first %s, now %s, moving %s, held '%s')"%[entry.label,e.beams,loaded.restored_save,first,cradle.beams_stop(),cradle.moving,cradle.beams_held])
 		var at: Vector3=loaded.player.global_position
 		var kept_place: bool=Vector2(at.x,at.z).distance_to(Vector2(entry.player.x,entry.player.z))<.3
-		expect(not loaded.save._player_blocked() and at.y>-.2 and kept_place!=bool(e.get("moved",false)),
-			"reloaded, %s: the player stands free %s (%.2f, %.2f, %.2f)"%[entry.label,"at the spawn" if e.get("moved",false) else "where they saved",at.x,at.y,at.z])
+		var at_spawn: bool=Vector2(at.x,at.z).distance_to(Vector2(loaded.SPAWN[0],loaded.SPAWN[2]))<.3
+		expect(not loaded.save._player_blocked() and at.y>-.2 and (kept_place or at_spawn if e.get("either",false) else kept_place!=bool(e.get("moved",false))),
+			"reloaded, %s: the player stands free %s (%.2f, %.2f, %.2f)"%[entry.label,"at the spawn" if e.get("moved",false) else "there or at the spawn" if e.get("either",false) else "where they saved",at.x,at.y,at.z])
 		Save.delete(entry.path)
 		loaded.free();await frames(2)
 	kept.clear()
