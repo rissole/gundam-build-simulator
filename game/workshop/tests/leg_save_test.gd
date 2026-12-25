@@ -1,8 +1,8 @@
 extends "res://tests/kit/harness.gd"
 ## The left leg through the game's own save file and loader, in this version:
-## part-built with half its armour on, finished on the rig, and docked. Each
-## loads as it was, and the build goes on from the loaded game. Its own save
-## path, never the player's.
+## part-built with half its armour on and finished on the rig, then docked
+## (leg_save_docked_test). Each loads as it was, and the build goes on from the
+## loaded game. Its own save path, never the player's.
 const Save=preload("res://scripts/workshop_save.gd")
 const Stages=preload("res://scripts/build_stages.gd")
 const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
@@ -28,15 +28,13 @@ func run() -> void:
 	error=finish(stages)
 	expect(error.is_empty() and stages.stage_errors("hip_cylinders_a").is_empty(),"the loaded leg is finished: "+error+str(stages.stage_errors("hip_cylinders_a")))
 	await reload("a finished leg on the rig")
-	stages=Stages.new(game)
-	for stage in ["hip_cylinders_a","left_leg_dock"]:
-		error=stages.complete(stage)
-		expect(error.is_empty(),"the loaded leg goes on through "+stage+": "+error)
-	await reload("a docked leg")
-	expect(game.model.assemblies[LEG].parent=="pelvis" and Stages.new(game).stage_errors("right_leg_build").is_empty(),"the docked leg loads ready for the right leg")
+	expect(Stages.new(game).stage_errors("hip_cylinders_a").is_empty(),"the finished leg loads ready for the hip cylinders")
+	end("LEG_SAVE")
+
+func end(tag: String) -> void:
 	game.free();Save.delete(PATH)
 	var passed: bool=checks.all(func(c):return c.passed)
-	print("LEG_SAVE ","PASS " if passed else "FAIL ",checks.size()," checks")
+	print(tag," ","PASS " if passed else "FAIL ",checks.size()," checks")
 	quit(0 if passed else 1)
 
 func filled(sid: String) -> bool:return not str(game.model.assemblies[LEG].slots[sid]).is_empty()

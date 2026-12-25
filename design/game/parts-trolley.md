@@ -1,8 +1,9 @@
 # Parts trolley
 
 Packet TR1, 2026-12-25. Optional help: every pickup and every step works without it, exactly as before.
-**In the game** as `game/workshop/scripts/parts_trolley.gd` (cart, load, push, save) and `pick_lights.gd` (lamps), drawn in plain boxes until its
-[look run](handoff/swarm/TR1-look-brief.md). Tests: `parts_trolley_*_test`; what they can't show is how it feels to push.
+**In the game** as `game/workshop/scripts/parts_trolley.gd` (cart, load, push, save) and `pick_lights.gd` (lamps), drawn with its
+[own model](../../models/parts-trolley/NOTES.md) (the game's copy: `assets/rig-kit/parts_trolley.glb`; after a new build of the model, copy it
+over). Its casters swivel, trail and roll as it is pushed. Tests: `parts_trolley_*_test`; what they can't show is how it feels to push.
 
 **Why:** pockets already hold the small parts, so nearly every long walk today fetches **one hand part**. On the real
 steps, trips before = hand pieces ([measured](#measured)). The trolley takes the walk away and keeps the piece.

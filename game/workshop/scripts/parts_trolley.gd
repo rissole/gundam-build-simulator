@@ -7,6 +7,8 @@ extends "res://scripts/equipment.gd"
 const Names = preload("res://scripts/player_names.gd")
 const Hold = preload("res://scripts/equipment_button.gd")
 const Sounds = preload("res://scripts/rig_sounds.gd")
+const RigKit = preload("res://scripts/rig_kit.gd")
+const MODEL := "parts_trolley"
 ## Backed against the shelving: a wider slit there would be one more narrow gap
 ## in the hall (tests/kit/layout_limits.gd).
 const HOME := Vector3(8.15,0,-.58)
@@ -22,6 +24,9 @@ const RACK_ROOM := Vector3(3.0,1.0,.45)
 const RACK_LOW := .20
 const RACK_TOP := 1.26
 const HOLE := .02
+## How far an arm reaches down: under the part on it, and at its pin.
+const ARM_THICK := .02
+const ARM_PIN := .05
 const LONG_PARTS := 4
 const FIT := .005
 const BAR_Y := 1.02
@@ -45,6 +50,8 @@ const GLIDE_PACE := .7
 ## Caught by an edge no more than this, it is walked aside clear of it, this fast.
 const CAUGHT := .08
 const ASIDE := .5
+## A caster this near straight back to front (radians) starts to swing round.
+const SWING := PI-.1
 ## Seconds it rolls on for once let go.
 const ROLL_ON := .25
 const FLOOR_STEP := .03
@@ -71,6 +78,8 @@ var _attitudes: Dictionary = {}
 var _rotations: Dictionary = {}
 var _looks: Dictionary = {}
 var _arms: Array[Node3D] = []
+## Its four casters: {"swivel", "wheel"}, the wheel behind its swivel's axis.
+var casters: Array[Dictionary] = []
 var _ghost: MeshInstance3D
 var _fits_colour: StandardMaterial3D
 var _full_colour: StandardMaterial3D
@@ -107,34 +116,52 @@ func setup(workshop: Node3D) -> void:
 	game.model.changed.connect(func():_dirty = true)
 	_solidify()
 
+## The model (models/parts-trolley, its GLB copied to assets/rig-kit): the frame in one
+## piece, and by themselves the rack's arms, the bars, their lamps' lenses and the casters.
 func _draw() -> void:
-	var steel: Material = game.material(Color("506971"),.4)
-	var dark: Material = game.material(Color("253b45"))
-	var grey: Material = game.material(Color("49626a"),.35)
-	for id in DECKS:
-		game.box(body,Vector3(0,DECKS[id].y-.02,DECK_Z),Vector3(HALF.x*2,.04,.62),steel)
-	for x in [-.62,.62]:
-		for z in [DECK_Z-.29,DECK_Z+.29]:
-			game.box(body,Vector3(x,.48,z),Vector3(.045,.72,.045),dark)
-			var wheel := MeshInstance3D.new();var tyre := CylinderMesh.new()
-			tyre.top_radius = .06;tyre.bottom_radius = .06;tyre.height = .04;tyre.material = dark
-			wheel.mesh = tyre;wheel.rotation.x = PI/2;wheel.position = Vector3(x*.93,.06,z*.95);body.add_child(wheel)
-	# The rack's two uprights, and the arms each long part lies on.
-	for x in [-.45,.45]:game.box(body,Vector3(x,.70,RACK_Z-.02),Vector3(.05,1.04,.04),dark)
-	for i in LONG_PARTS:
-		var pair := Node3D.new();body.add_child(pair);_arms.append(pair)
-		for x in [-.45,.45]:game.box(pair,Vector3(x,-.01,RACK_Z+.09),Vector3(.05,.02,.20),grey)
-	for end in [-1,1]:
-		for z in [DECK_Z-.24,DECK_Z+.24]:game.box(body,Vector3(end*(HALF.x-.025),(BAR_Y+DECKS.top.y)/2,z),Vector3(.03,BAR_Y-DECKS.top.y,.03),dark)
-		var bar: MeshInstance3D = game.box(body,Vector3(end*(HALF.x-.025),BAR_Y,DECK_Z),Vector3(.04,.04,.52),game.material(Color("bc9447"),.3))
+	_shown("Body",body).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for i in LONG_PARTS:_arms.append(_shown("Arms_%d"%(i+1),body,"Arms_1"))
+	for i in 2:
+		var end: int = [-1,1][i]
+		var bar := _shown("Bar_%d"%i,body,"Bar_0")
 		Hold.set_hold_handler(bar,_hold.bind(end));bars[end] = bar
-		var lamp: MeshInstance3D = game.box(body,Vector3(end*(HALF.x-.025),BAR_Y+.035,DECK_Z),Vector3(.03,.03,.09),_glow(Color("5fe08a")))
-		lamp.visible = false;lamps.append(lamp)
+		var lamp := RigKit.lens(body,MODEL,"Lamp_%d"%i,RigKit.at(MODEL,"Lamp_%d"%i))
+		lamp.material_override = _glow(Color("5fe08a"));lamp.visible = false;lamps.append(lamp)
+	for i in 4:
+		# Its two brake pedals on the side away from the rack, whose lowest arms they would meet.
+		var swivel := _shown("Swivel_%d"%i,body,"Swivel_%d"%(i%2))
+		casters.append({"swivel":swivel,"wheel":_shown("Wheel_%d"%i,swivel,"Wheel_0")})
 	# Its painted place on the floor.
 	var paint: Material = game.material(Color("d8d2bd"))
 	for side in [-1,1]:
 		for line in [[Vector3(0,.006,side*.455),Vector3(1.6,.004,.04)],[Vector3(side*.78,.006,0),Vector3(.04,.004,.95)]]:
 			game.box(game,HOME+line[0],line[1],paint)
+
+## One node of the model where it rests, drawn with `as_node`'s mesh: equal ones share one.
+func _shown(node: String, under: Node3D, as_node: String = node) -> MeshInstance3D:
+	var at := RigKit.at(MODEL,node)
+	if under != body:at = RigKit.at(MODEL,str(under.name)).affine_inverse()*at
+	var shown := RigKit.add(under,MODEL,as_node,at);shown.name = node
+	return shown
+
+## The casters trail behind the way each is taken and their wheels roll that far. Taken
+## back the way it came, a caster swings round, as a real one does.
+func _trail(from: Transform3D, to: Transform3D, yaw: float) -> void:
+	for i in casters.size():
+		var swivel: Node3D = casters[i].swivel
+		var wheel: Node3D = casters[i].wheel
+		var step: Vector3 = to.basis.inverse()*(to*swivel.position-from*swivel.position)
+		# The cart turns over a wheel that stands still.
+		var heading: float = swivel.rotation.y-yaw
+		var gone := Vector2(step.x,step.z).length()
+		if gone > .00001:
+			var way := atan2(-step.z,step.x)
+			var off := wrapf(heading-way,-PI,PI)
+			if absf(off) > SWING:off = SWING*(1.0 if i%2==0 else -1.0)
+			var left := 2*atan(tan(off/2)*exp(-gone/-wheel.position.x))
+			wheel.rotation.z = fposmod(wheel.rotation.z-gone*(cos(off)+cos(left))/2/(swivel.position.y+wheel.position.y),TAU)
+			heading = way+left
+		swivel.rotation.y = wrapf(heading,-PI,PI)
 
 static func _glow(colour: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -317,11 +344,18 @@ func _load_box(at: String, more: Variant = null) -> Variant:
 
 func _solidify() -> void:
 	var long: Array = cargo.filter(func(entry):return entry.at=="rack")
-	for i in _arms.size():_arms[i].position.y = RACK_LOW+(long[i].cell[0]*HOLE if i < long.size() else i*.24)
+	for i in _arms.size():
+		_arms[i].position.y = RACK_LOW+(long[i].cell[0]*HOLE if i < long.size() else i*.24)
+		_arms[i].visible = i < long.size() or not long.any(func(entry):return _in_way(_arms[i].position.y,entry))
 	for at in ["top","rack"]:
 		var box: Variant = _load_box(at)
 		_solids[at].disabled = box == null
 		if box != null:_box_solid(at,box)
+
+## Whether an idle pair of arms at this height would stand in a rack part or its arms.
+func _in_way(height: float, entry: Dictionary) -> bool:
+	var part := _box_of(entry)
+	return height > part.position.y-ARM_PIN and height < maxf(part.end.y+ARM_THICK,part.position.y+ARM_PIN)
 
 func _box_solid(id: String, box: AABB) -> void:
 	_solids[id].shape.size = box.size;_solids[id].position = box.get_center()
@@ -690,6 +724,7 @@ func _depth(pose: Transform3D, ignored: Array[RID]) -> float:
 
 func _move(from: Transform3D, to: Transform3D, yaw: float) -> void:
 	_stand(to)
+	_trail(from,to,yaw)
 	if grip==0:return
 	game.player.global_position = _feet
 	game.player.rotate_y(yaw)

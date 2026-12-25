@@ -1,6 +1,6 @@
 extends RefCounted
-## The rig kit's models (models/rig-kit, the GLBs the game uses copied to
-## assets/rig-kit), and the one paint of everything drawn for a rig. Each mesh
+## The rig kit's models (models/rig-kit and the parts trolley's, models/parts-trolley;
+## the GLBs the game uses copied to assets/rig-kit), and the one paint of everything drawn for a rig. Each mesh
 ## node of a kit GLB is folded into one surface whose vertex colour carries the
 ## palette, so kit models, handles and built structure (rig_builder.gd) all draw
 ## with one shared material (rig_finish.gdshader). Lamp lenses stay their own
