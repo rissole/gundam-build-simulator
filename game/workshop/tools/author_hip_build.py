@@ -600,7 +600,7 @@ class Hip:
         doc = self.doc
         definition = self.assembly("hip_keel", "Hip keel", "PV-105", "PV-105__001", [box([0, 0, 0], [.40, .80, .45])], "equipment", ["support"])
         doc.item("PV-105__001", "pv-105", "PV-105", "support:keel_slide")
-        manifold = self.part("hip_keel", "manifold", "PV-400", [0, .30, 0], [box([0, 0, 0], [.26, .14, .30])], ["root"], group="keel")
+        manifold = self.part("hip_keel", "manifold", "PV-400", [0, .30, 0], [box([0, 0, 0], [.26, .14, .30])], ["root"], group="keel", sight_depth=.28)
         # The keel run in on the slide retires the slide-out stop. With the
         # manifold in, the page is done wherever the drawer is, so pushing it
         # back in tracks "Run the keel in", not this page's "pull it out".

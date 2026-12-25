@@ -5633,7 +5633,8 @@
       "root"
      ],
      "label": "PV-400 · Hip hydraulic manifold",
-     "merge_group": "keel"
+     "merge_group": "keel",
+     "sight_depth": 0.28
     }
    },
    "milestones": {
