@@ -56,6 +56,7 @@ func setup() -> void:
 	if not rotations.is_empty():
 		hall = hall.duplicate();hall.rotations = hall.rotations.merged(rotations)
 	for column in game.leg_content.get("hip_kit_columns",[]):_column(column)
+	_cart_base(game.leg_content.get("hip_kit_columns",[]))
 	for column in hall.end_bays:_column(column)
 	_hardware_bank(hall.fasteners)
 	# The orientation room's rack stands apart, so it can hide with the room.
@@ -207,6 +208,21 @@ func _draw_empty() -> void:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.set_meta("section",key[0])
 		add_child(node,true)
+
+## The hip cylinders' cart is one piece: a base under all its shelves.
+func _cart_base(columns: Array) -> void:
+	if columns.is_empty():return
+	var low := Vector3(INF,0,INF)
+	var high := Vector3(-INF,.14,-INF)
+	for column in columns:
+		low = low.min(Vector3(column.x0,0,column.z0))
+		high = high.max(Vector3(column.x1,.14,column.z1))
+	var body := StaticBody3D.new()
+	body.name = "KitCart"
+	body.collision_layer = PhysicsLayers.WORLD
+	add_child(body)
+	game.box(self,(low+high)/2,high-low,steel)
+	_collision(body,(low+high)/2,high-low)
 
 ## An open end bay: a plinth, and the rail on the shelving's end that its part
 ## stands against.

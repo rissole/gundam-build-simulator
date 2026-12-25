@@ -159,9 +159,10 @@ def shelved():
 
 
 # ------------------------------------------------------------- the waiting rack
-# Halfway between the benches and the rig, its face to the east: two 1.8 m bays, the first
-# nearer the gantry, on the left of the player in front of it.
-RACK = dict(at=(8.38, 5.75), size=(.65, 3.6), height=2.05, bay=1.8)
+# Halfway between the benches and the rig, its face to the east: south of where the crane's
+# platform lands with the foot loads and steps off, east of the hip socket stand's hand wheel.
+# Two 1.72 m bays, the first nearer the gantry, on the left of the player in front of it.
+RACK = dict(at=(8.38, 7.9), size=(.65, 3.44), height=2.05, bay=1.72)
 # Finished piece: its place's room (across, up, in) from the models, bay, shelf height, across from the bay's left end, and
 # the sub-assemblies that wait there, left to right.
 WAIT = {

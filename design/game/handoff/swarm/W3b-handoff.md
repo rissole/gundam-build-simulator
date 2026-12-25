@@ -3,7 +3,8 @@
 Branch `swarm/W3`. Tables: `game/workshop/tools/core_storage.py`. Plan: [plan.md](../../workshop-upper-body/plan.md), first slice.
 
 **Built:** aisle 2 deep; 23 columns with tall bays (`T`, `t`) and small-drawer cabinets (`m`); six more screws in the bank; all 770 pieces stocked
-from `core-parts.json`; the waiting rack with 23 places; trolley home and parking kept clear.
+from `core-parts.json`; the waiting rack with 23 places at (8.38, 7.90); trolley home and parking kept clear. Keep x 7.4 to 11, z 3.8 to 6.1 free: the crane's platform
+lands and steps off there after the foot's trips. The socket stand's hand wheel is worked from x 6.7 to 8.
 
 ## For other packets
 

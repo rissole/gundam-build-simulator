@@ -1985,7 +1985,7 @@ work=(-11.6,-3.2,5.3,13.)
 new={'lift':(lift,1.),'sockets':(rect(-4.12,3.15,1.60,2.8),2.4),
      'armour':((-10.65,-5.35,13.80,15.40),2.9),
      'lead':((-8.65,-3.35,16.4,17.50),2.1),
-     'door':(rect(8.38,5.75,.65,3.6),2.05),
+     'door':(rect(8.38,7.9,.65,3.44),2.05),
      'thigh L':(rect(-10.05,3.15,1.25,2.76),2.96),
      'thigh R':(rect(-8.,3.15,1.25,2.76),2.96),
      'thigh fronts':((20.76,25.08,19.4,20.4),3.),
@@ -2461,7 +2461,7 @@ def floor(after):
             map_label(*centre(new[k][0]),t,11)
         for i,z in enumerate([32.4,35.2]):map_label(2.8,z,'B'+str(i),11)
         for z,t in [(29.72,'BP'),(37.55,'CH')]:map_label(-12.55,z,t,10)
-        map_label(8.38,5.75,'D',11)
+        map_label(8.38,7.9,'D',11)
         a,b,c,d=future_site
         svg.append(f'<rect x="{X(a)}" y="{Y(c)}" width="{(b-a)*m}" height="{(d-c)*m}" stroke="{dim}" stroke-dasharray="6 6" fill="none"/>')
         map_label(6.5,48.7,'Future armour only',18,dim)
@@ -2581,7 +2581,7 @@ def stages():
             path=chestpath
         elif i==1:
             area(rect(3.25,13.255,.94,1.81),aqua)
-            map_label(8.38,5.75,'D',11)
+            map_label(8.38,7.9,'D',11)
             path=corepath
         else:
             area(rect(3.25,13,5.98,1.71),violet)

@@ -106,7 +106,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 Swarm packet W3b. All 770 pieces of the power core are stocked: door parts in the open half of aisle 2, coil and heart parts in its new back half,
 the shell in aisle 3's back half, and the core's screws in the bank. An empty rack for its finished pieces stands between the workbenches and the hip
 rig. The core's build steps aren't in the game yet, so nothing uses these parts; the prepared core stays. Three of the foot's cabinets turned from
-aisle 2's end wall onto its right side, about 2 m further back.
+aisle 2's end wall onto its right side, about 2 m further back. The hip cylinders' cart by the workbenches now has a solid base under its shelves.
 
 All four: **Load** "Left-foot frame" (`./play.command -- --stage=foot`). They show as soon as the stage loads; there is no manual step to reach.
 

@@ -124,21 +124,21 @@ for face, (a, b) in spans.items():
     s = aisle[int(face[0])]
     x = s['x1'] if face[1] == 'E' else round(s['x0']-.6, 3)
     clash += [(face, f) for z0, z1, x0, f in built if f and abs(x0-x) < .01 and z0 < -a-1e-6 and z1 > -b+1e-6]
-check('no part of today moves', not clash, clash)
+check('no core shelf takes the place of one of today\'s parts', not clash, clash)
 check('aisles stay 2.85 m', all(s['width'] >= 2.85 for s in HALL['sections']))
 
 # ------------------------------------------------------- waiting places
-# One rack of two 1.8 m bays between the benches and the rig, its face to the east (core_storage.py).
+# One rack of two bays between the benches and the rig, its face to the east (core_storage.py).
 rack_z1 = RACK['at'][1]+RACK['size'][1]/2
 places, solid = {}, []
 for name, ((w, h, d), bay, y, x, builds) in WAIT.items():
     for i in range(len(builds)):
         a = x+i*(w+.03)
         solid.append((name, bay, a, a+w, y, y+h, d))
-        places[name, i+1] = (RACK['at'][0], y, round(rack_z1-1.8*bay-a-w/2, 3))
+        places[name, i+1] = (RACK['at'][0], y, round(rack_z1-RACK['bay']*bay-a-w/2, 3))
 meet = [(p[0], q[0]) for p, q in combinations(solid, 2) if p[1] == q[1] and min(p[3], q[3]) > max(p[2], q[2])+1e-6
         and min(p[5], q[5]) > max(p[4], q[4])+1e-6]
-spill = [p[0] for p in solid if p[2] < .03 or p[3] > 1.77 or p[5] > RACK['height']-.05 or p[6] > .65]
+spill = [p[0] for p in solid if p[2] < .03 or p[3] > RACK['bay']-.03 or p[5] > RACK['height']-.05 or p[6] > .65]
 want = dict(coil=4, lead=4, door=1, heart=1, lid=1)
 proud = [(p['build'], p['finished'], p['size']) for p in core_storage.rack_places() if p['over'] > 0]
 check('every finished piece, from its models, fits its place', not proud, proud)
@@ -171,6 +171,30 @@ near += [(k, o) for k, q in NEW.items() for o, r in {**Z.KEEP_CLEAR, **Z.AISLES}
          if gap(q, r) < -1e-6 and not (k.startswith('trolley') and o.startswith('trolley'))]
 near += [(k, s) for k, q in NEW.items() for s, (x, z) in STANDS.items() if gap(q, rect(x, z, .7, .7)) < .1]
 check('floor pieces keep 0.75 m walkways', not near, near[:5] or {k: [round(v, 2) for v in q] for k, q in NEW.items()})
+
+# The hall's plan leaves out what the crane brings: each load standing in its store, and the
+# rider's 1.52 m platform where it hangs low, with the 2 m it steps off over.
+low_crane = {}
+for key, route in LAYOUT['crane']['ride']['routes'].items():
+    task = LAYOUT['crane']['tasks'][key]
+    points = list(task['magnetic_points'].values())
+    lift = [sum(p[i] for p in points)/len(points) for i in range(3)]
+    side, across = route['side'], 1.52*sum(abs(v) for v in route['side'])
+    x, _, z = task['source_pose']['position']
+    low_crane[key, 'load'] = rect(x, z, *[2*Z.LOAD_RADIUS.get(key, Z.LOAD_RADIUS[''])]*2)
+    for end in ('source_pose', 'receiver_pose'):
+        x, y, z = [a+b for a, b in zip(task[end]['position'], lift)]
+        if y+route['deck_y'] < RACK['height']:
+            q = rect(x+side[0]*(route['offset']+1), z+side[2]*(route['offset']+1), across+2*abs(side[0]), across+2*abs(side[2]))
+            low_crane[key, end.split('_')[0]+' platform'] = q
+
+
+def crane_meets(q):
+    return [(*k, round(gap(q, r), 2)) for k, r in low_crane.items() if gap(q, r) < (.75 if k[1] == 'load' else 0)]
+
+
+check('the rack stands clear of the crane\'s loads and its platform', not crane_meets(NEW['waiting rack']), crane_meets(NEW['waiting rack']))
+check('... and its first place, where the platform steps off after the foot, would fail', crane_meets(rect(8.38, 5.75, .65, 3.6)))
 
 # ------------------------------------------------------------------ crane
 # The dock's place comes from the chest: its seat and the core's seat in it.
