@@ -14,8 +14,6 @@ const STRIP := 1.2 # Nothing of the wall steel stands further out, metres.
 const BUILDING := ["floor","wall_","roof","truss","crane_column","crane_base","crane_runway"]
 const HEADROOM := 1.9
 const STEP := .1 # Metres between two poses of a crane trip, turning counted at the load's edge.
-## The deck on this trip hangs outside the east wall at the pickup, whatever the steel.
-const THROUGH_WALL := ["right_arm_store"]
 const STEEL := 1 << 19 # A layer of its own, so a trip's sweep meets the wall steel and nothing else.
 const Sweep = preload("res://scripts/motion_sweep.gd")
 var game: Node
@@ -147,7 +145,7 @@ func trips(stage: String) -> void:
 			var hit := Sweep.sweep(root.get_world_3d().direct_space_state,groups,samples,func(weight: float) -> Transform3D:return from.interpolate_with(to,weight),STEEL,[] as Array[RID])
 			if not hit.is_empty():met["%s: %s at %s"%[key,hit.error,str(from.interpolate_with(to,float(hit.index)/samples).origin.snappedf(.1))]] = true
 	crane._select_route(keep);crane._refresh()
-	expect(outside.keys().all(func(key):return key in THROUGH_WALL),"%s: no other ridden trip hangs its deck in a wall %s"%[stage,str(outside.keys())])
+	expect(outside.is_empty(),"%s: no ridden trip hangs its deck in a wall %s"%[stage,str(outside.keys())])
 	expect(flown > 0 and ridden > 0 and met.is_empty(),"%s: none of %d crane trips, %d of them ridden, meets the wall steel at %d poses %s"%[stage,flown,ridden,poses,str(met.keys().slice(0,8))])
 
 ## The platform as one trip hangs it, and a rider standing in the middle of its deck.
