@@ -302,7 +302,7 @@ func motion_error(next_angle: float,next_struts: Array) -> String:
 	var groups=[{"shapes":shapes,"margin":.0001,"error":"Clear the moving backpack ({collider})."},
 		{"shapes_at":func(frame: Transform3D,p: float)->Array:return strut_solids(frame,[lerpf(struts[0],next_struts[0],p),lerpf(struts[1],next_struts[1],p)]),"margin":.0001,"error":"Clear the backpack strut ({collider})."},
 		{"shapes_at":func(frame: Transform3D,_p: float)->Array:return _crane().rig_solids(frame,Vector3.UP*.06*tension) if rigged() else [],"margin":.001,"error":"Clear the backpack rigging ({collider})."},
-		{"shapes_at":func(frame: Transform3D,p: float)->Array:return service_solids(frame,lerpf(angle,next_angle,p)),"margin":.0001,"error":"Clear the protected backpack services ({collider})."}]
+		{"shapes_at":func(frame: Transform3D,p: float)->Array:return service_solids(frame,lerpf(angle,next_angle,p)),"margin":.0001,"error":"Clear the backpack hoses ({collider})."}]
 	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(Sweep.steps(from,to,3,.01),ceili(maxf(absf(next_struts[0]-struts[0]),absf(next_struts[1]-struts[1]))*350)),func(p: float)->Transform3D:return from.interpolate_with(to,p),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 
 func physics(delta: float) -> void:
