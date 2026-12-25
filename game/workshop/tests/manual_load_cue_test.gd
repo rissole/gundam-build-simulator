@@ -48,6 +48,9 @@ func unready(step: String, id: String, off: Dictionary, ready: Dictionary, shown
 	expect(jig.ghost.visible and marker_near(Marker.bounds_of(jig.ghost)),step+": and the machine's stop is shown, the cone over it")
 	await supply(jig,ready)
 
+## From a stand where the foot hides the place, the prompt says to step aside.
+func hidden(_step: String, _station: String) -> void:pass
+
 func set_on(step: String, build: String, station: String, route: Array, pose: Callable, taken: Callable) -> void:
 	expect(page()==step,step+" is the page ("+page()+")")
 	var body: Node3D=game.bodies[build]
@@ -68,6 +71,7 @@ func set_on(step: String, build: String, station: String, route: Array, pose: Ca
 	driver.look(pose.call().origin+Vector3(3,0,0));await frames(20)
 	expect(cue.sources.is_empty() and cue.placements()==[{"build":build,"station":station}],step+": in hand, its place on the cradle is the only cue (%s)"%[cue.placements()])
 	expect(cue.assembly_ghost.visible and cue.assembly_ghost.global_transform.is_equal_approx(pose.call()) and marker_near(Marker.bounds_of(cue.assembly_ghost)),step+": the place glows in the pose the cradle holds it in, the cone over it from beyond reach")
+	await hidden(step,station)
 	# Walked to the place, as a two-hand part has to be: green, and a click sets it.
 	var at: Vector3=game.stations[station].global_position
 	var arrived: bool=true

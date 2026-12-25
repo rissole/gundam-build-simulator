@@ -203,7 +203,7 @@ static func clear_approach_cache() -> void:
 ## (lowered in), and, for a seat that faces sideways or down (a sole part with
 ## the foot rolled on its side, under a clamp), lined up beside it and pushed in
 ## level. A straight slide with no turn needs no padding: a close fit passes (the
-## ankle ring between the pitch stops, 0.4 mm a side), real overlap does not.
+## ankle ring against its pitch stop), real overlap does not.
 static func _drops(body: CollisionObject3D, destination: Transform3D, excluded: Array[RID], mask: int, key: Array, frame: int) -> Array[Transform3D]:
 	if _drop_cache.get("key",[]) == key and frame-int(_drop_cache.frame) < DROP_CACHE_FRAMES:return _drop_cache.drops
 	var drops: Array[Transform3D] = []
