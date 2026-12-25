@@ -43,7 +43,7 @@ number (H-36140, H-12050, H-12040) unchanged.
 | LG-260-L / LG-260-R | **LG-260-A / LG-260-B** | Already in the thigh GLB |
 | LG-345, LG-346, LG-460 ("handed", qty 2) | **-A outer / -B inner** | Mirror pairs on one leg that swap on the right leg, like FA-100-A/-B |
 | LG-100, 110, 120, 210, 215, 220, 225, 240, 242, 244, 250, 320, 325, 410, 415 | **same number + -L** | The right leg uses -R. The game already labels LG-100-L and LG-120-L |
-| LG-340, LG-450 (one object each) | **Prepared assemblies** of LG-341…344 + LG-347…354, and LG-451…455 | Split into parts in the knee-cylinder and thruster model runs |
+| LG-340, LG-450 (one object each) | **Prepared assemblies** of LG-341…344 + LG-347…365, and LG-451…455 | Split into parts in the knee-cylinder and thruster model runs |
 
 The four shin-flange bolts H-36090 and washers W-36 are now leg rows. The foot
 CSV must drop its "Shin flange" rows (foot author).
@@ -69,7 +69,7 @@ CSV must drop its "Shin flange" rows (foot author).
    step, and D01 checks "roll 0, lowered" as an interlock.
 4. **Bench batches, on the normal workbenches** (user decision, 2026-12-24: no
    dedicated fixtures).
-   - Both knee cylinders: 7 pages, one cylinder per bench
+   - Both knee cylinders: 11 pages each, 49 pieces, rod first; each is pinned into the leg before the next
      ([fit](#knee-cylinders-on-the-workbench)).
    - Both thruster units: 6 pages, one per bench. Each retaining ring LG-441 goes on
      before the nozzle, because the bell is wider than the ring.
@@ -125,7 +125,7 @@ left leg
 ├─ thigh frame ─ LG-110-L fork, LG-120-L spar
 │  ├─ hip end ─ LG-125 collar halves ×2, LG-240-L / 242-L / 244-L carriers
 │  ├─ knee drive, upper ─ LG-345-A/-B brackets, upper LG-P95280 pins + LG-K95 keepers
-│  │  └─ knee cylinders ×2 [bench] ─ LG-341…344, LG-347…354 (barrel half and rod half)
+│  │  └─ knee cylinders ×2 [bench] ─ LG-341…344, LG-347…365 (barrel half and rod half)
 │  ├─ thigh services ─ LG-250-L block, LG-255 U-loop + LG-256 clips, LG-500 manifold,
 │  │                   LG-501-L, LG-503-L, LG-510, LG-520-A/-B/-C, LG-230 guard; LG-502-A/-B hoses
 │  ├─ knee crossover ─ LG-504 feed hoses, LG-511 harness (flexible, across the open rear knee)

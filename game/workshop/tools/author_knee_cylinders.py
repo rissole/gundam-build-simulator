@@ -281,7 +281,7 @@ def document():
         hung = f"{side}_cylinder"
         slots[hung] = dict(assembly=C, milestone="ready", snap_position=[r(turn(m, [0, ROD_MIDDLE, 0])[k] + t[k]) for k in range(3)], snap_rotation_degrees=euler(m),
                            target_position=[r(turn(m, [0, MIDDLE, 0])[k] + t[k]) for k in range(3)],
-                           label="Knee cylinder", requires=[*armour.BRACKET_ON(f"{side}_upper"), *armour.BRACKET_ON(f"{side}_lower")], **rear_up)
+                           label=f"{side.capitalize()} knee cylinder", requires=[*armour.BRACKET_ON(f"{side}_upper"), *armour.BRACKET_ON(f"{side}_lower")], **rear_up)
         fitted = []
         for end, group, number in zip(("upper", "lower"), ("thigh_frame", "shin_frame"), pins):
             def bounds(name):

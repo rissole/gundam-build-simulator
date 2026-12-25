@@ -24,6 +24,8 @@ func cylinders() -> void:
 	if not error.is_empty():return
 	expect(asks("outer_cylinder")=="fit" and asks("inner_cylinder")=="fit","both pages open on the cylinder, the walkways LOW already: "+asks("outer_cylinder"))
 	for side in FIT:
+		var first: String=game.model.fit_first(game.model.slot_definition(LEG,game.model.next_connection(LEG,side+"_cylinder/upper_bolt")))
+		expect(first=="Fit the %s knee cylinder first."%side,side+": what closes the knee asks for the cylinder by name: "+first)
 		if not await fitted_by_hand(side):return
 	expect(rail.action_error("roll-").is_empty(),"with every eye pinned the leg may turn: "+rail.action_error("roll-"))
 	expect(asks("inner_cylinder")=="done" and asks("outer_front_stay")=="fit","the front calf stays are next: "+asks("outer_front_stay"))

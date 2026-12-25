@@ -27,6 +27,11 @@ static func fill(game: Node, owner: String, permitted: Array = [], limit: int = 
 			var uid = ""
 			var own: Dictionary = game.model.items.get(spec.get("pose_source",""),{})
 			if own.get("kind","") == spec.accepts and own.owner.is_empty() and own.location != "installed":uid = spec.pose_source
+			# A second copy of a build takes the stock made for it, not another leg's.
+			for candidate in game.model.items:
+				if not uid.is_empty():break
+				var twin: Dictionary = game.model.items[candidate]
+				if twin.source_id == spec.pose_source and twin.kind == spec.accepts and twin.owner.is_empty() and twin.location != "installed":uid = candidate
 			for candidate in game.model.items:
 				if not uid.is_empty():break
 				var item: Dictionary = game.model.items[candidate]

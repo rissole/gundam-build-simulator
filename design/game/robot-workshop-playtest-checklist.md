@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Knee cylinders — 2026-12-25](#knee-cylinders--2026-12-25): 5 open (both built from 49 pieces on a workbench, then pinned into the leg; new text)
 - [Hardware bank and aisle 3 — 2026-12-25](#hardware-bank-and-aisle-3--2026-12-25): 2 open (shared fasteners in one bank of three drawer sizes; no new text)
 - [Engine cradle and front stays — 2026-12-25](#engine-cradle-and-front-stays--2026-12-25): 6 open (turned over in the build; walkways carry you to the bolts; front stays from under the leg)
 - [Left calf by hand — 2026-12-25](#left-calf-by-hand--2026-12-25): 4 open (side stays, both side shells and hatches fitted by hand; new storage to judge)
@@ -126,6 +127,32 @@ Both items: **Load** "Left-foot frame" (`./play.command -- --stage=foot`). They 
 - [ ] **Go to** the end wall of aisle 1. **Judge:** do the empty bays look like shelving waiting for parts, and is it as bright as the front half?
 
 New text: aisle headers "Leg drives" and "Legs". The wall lettering "01 / PARTS + WORKBENCHES" keeps its words and hangs higher.
+
+## Knee cylinders — 2026-12-25
+
+Swarm packet L4, slices 2 and 3. Each knee cylinder is built from its bare rod on a workbench, 48 pieces on eleven pages, then carried up a
+walkway and pinned into the four brackets with 8 pieces more. Left-leg construction now has 59 steps, was 35: the cylinders are 22 to 45,
+and the old 22 to 35 are 46 to 59. The thigh stays, knee guards and calf shells wait for the pins.
+
+All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 21 steps come first. The rods lie in aisle 1's back half from
+the start, so a cylinder can be built before any of them.
+
+- [ ] **Load** the stage above. **Go to** STEP 22 OF 59, "Rod seal and gland" (before it, the cue asks for the bare rod on a workbench).
+  **Judge:** is it clear that the works go together on the rod, and that the barrel comes later?
+- [ ] **Load** the same. **Go to** STEP 27 OF 59, "Check valve". **Judge:** do the poppet, spring and plug read as a valve going together?
+- [ ] **Load** the same. **Go to** STEP 29 OF 59, "Eye bearings". **Judge:** is it clear that the cylinder has to be tilted half a turn first?
+- [ ] **Load** the same. **Go to** STEP 33 OF 59, "Outer knee cylinder". **Judge:** does carrying it up the walkway's stair and dropping it into the brackets feel good?
+- [ ] **Load** the same. **Go to** STEP 34 OF 59, "Rod seal and gland" of the second cylinder. **Judge:** is building the second one the same way still fun, or too much of the same?
+
+New text:
+- Pages: "Rod seal and gland", "Piston rings", "Barrel", "Rod eye", "Valve block", "Check valve", "Position sensor", "Eye bearings", "Lock collar",
+  "Index rail", "Index pin", "Outer knee cylinder", "Inner knee cylinder", each with one goal line
+- Parts: "Knee cylinder barrel", "Knee gland nut", "Knee cylinder rod", "Knee rod eye", "Knee eye bearing", "Eye bearing ring", "Knee valve block",
+  "Rod-eye lock collar", "Rod wiper", "Position sensor", "Knee index rail", "Knee index pin", "Piston wear ring", "Position magnet ring", "Piston seal",
+  "Rod seal", "Gland O-ring", "Check-valve poppet", "Check-valve spring", "Check-valve plug", "Valve port plug", "Valve port seal", "Grease nipple",
+  "Knee cylinder pin", "Knee pin keeper"
+- Refusals: "Tilt the knee cylinder instead." (its TURN dial), "Pin the outer knee cylinder before moving the leg." and the same for the inner one (the leg rig's lift and roll)
+- Cue: "Tilt the stand"
 
 ## Knee brackets — 2026-12-25
 

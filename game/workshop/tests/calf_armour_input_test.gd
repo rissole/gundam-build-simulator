@@ -216,6 +216,7 @@ func supplied(tasks: Array=["shin","fork","spar","engine_cradle","inner_cheek"])
 		if error.is_empty():
 			stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return not on_calf(sid) and not sid.begins_with("kneecap_bracket")))
 			error=stages._shut_latches(LEG)
+			if error.is_empty() and task=="engine_cradle":error=stages._knee_cylinders()
 			for fixture in braces.fixtures:
 				if error.is_empty() and fixture.owner==LEG and fixture.spec.milestone==task+"_secured":error=stages.command(braces,"engage:"+fixture.id)
 		if error.is_empty():error=stages._park()

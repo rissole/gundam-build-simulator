@@ -2678,7 +2678,7 @@
       5.6651,
       0.47
      ],
-     "label": "Knee cylinder",
+     "label": "Outer knee cylinder",
      "requires": [
       "outer_upper_bracket/bolt_1",
       "outer_upper_bracket/bolt_2",
@@ -2901,7 +2901,7 @@
       5.6651,
       0.47
      ],
-     "label": "Knee cylinder",
+     "label": "Inner knee cylinder",
      "requires": [
       "inner_upper_bracket/bolt_1",
       "inner_upper_bracket/bolt_2",
