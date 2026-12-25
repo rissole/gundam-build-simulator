@@ -69,7 +69,7 @@ Neck mount,ring,Ring nut,wind,bench,2,20
 Neck mount,foot,Foot and key,mallet,bench,4,47
 Neck mount,plates,Walls,bolts,bench,7,110
 Neck mount,tray,Cable tray,slide,bench,3,25
-Neck mount,sides,Side plates,bolts,bench,22,186
+Neck mount,sides,Side plates,"crane, then bolts",bench,22,216
 Neck mount,cover,Underside cover,turn,bench,3,25
 Neck mount,strap,Earth strap,bolts,bench,3,21
 Neck mount,frontkey,Front key,press,bench,3,25
@@ -481,7 +481,8 @@ The chest,,Plug in the cockpit's two cables,plug,lift down,0,20
 "Screen panel, and the main screen beside it",m-hang,Onto the door,hang,lift down,1,45
 The chest,,Shut the cockpit door,swing down,lift down,0,6
 Skeleton,tiebuild,Front ties,screw in,bench,10,132
-Skeleton,ties,Ties on,wind,lift down,4,56
+Skeleton,ties,Ties on,"crane, then bolts",lift down,4,136
+Skeleton,wind,Wind the ties,wind,lift down,0,36
 Chest front,r1,Egg-crate frame,slide,stand,5,120
 Chest front,r2,Posts,torque wrench,stand,8,85
 Chest front,r3,Inner web,"mallet, then wrench",stand,9,86
@@ -621,9 +622,9 @@ Chest top,r2,Roof screws,torque wrench,stand,8,46
 Chest top,c1,Collar,set down,stand,4,127
 Chest top,c2,Collar corners,mallet,stand,12,82
 Chest top,c3,Collar bolts,torque wrench,stand,10,56
-Chest top,n1,Nose frame,slide together,stand,4,49
-Chest top,n4,Buffers,pull through,stand,2,16
-Chest top,n5,Nose on,torque wrench,stand,4,26
+Chest top,n4,Nose back plate,pull through,stand,3,32
+Chest top,n5,Back plate on,torque wrench,stand,4,26
+Chest top,n1,Nose frame,slide together,stand,3,33
 Chest top,n2,Nose plate,lower over,stand,1,46
 Chest top,n3,Nose screws,torque wrench,stand,4,26
 Chest top,m1,Onto the chest,crane,lift down,0,66

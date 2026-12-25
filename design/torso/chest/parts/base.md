@@ -82,7 +82,7 @@ Nothing. Screws, nuts, washers and pins come from the drawers.
 
 ## Others need to know
 
-- **Workshop:** 32 pieces are over 1 m long, so racks beside the lift; drawers for 14 kinds of hardware. No stand: it is built on the lift. The crane lifts 27 pieces.
+- **Workshop:** 32 pieces are over 1 m long, so racks beside the lift; drawers for 14 kinds of hardware. No stand: it is built on the lift. The crane lifts 11 pieces, the floor hoist 10.
 - **Modelling:** real dovetails, fork, wedges, T-slot and nut window. The heaviest piece is a side beam, about 350 kg.
 - **Dock:** cables can pass through four rings, Ø90: (±0.80, 0) in the flange, (±0.84, −0.90) in the rear floor. Each cross beam has two rows of M20 threads; the dock uses the inner row in front, the outer row behind.
 - **Skeleton:** the rear taper pins come in from behind at \|X\| 1.11, straight through where the spine legs stand. The spine heads have a groove for them, open to the inside, Z12.47..12.535.

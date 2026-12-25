@@ -173,7 +173,7 @@ for p in P:
     if p.pn in ("CH-202", "CH-273"): HEADER(p)
     if p.pn == "CH-202": p.cut += [rod((x, y, 12.895), Z, .04, .005, m=10) for x, y, _ in LD]
 bolt("lid", "lids", LD, neg(Z), 10, 40, "holds a header lid"); HEADER(P[-1]); P[-1].apart = (.30, -.35, .20)
-# ---- 27, 28 front ties ----
+# ---- 27 to 29 front ties; whole.py's sling() tries their way in on the crane ----
 def flat(t0, t1): return bar(T(t0), T(t1), .12, .07, Y)
 def flush(t): p = T(t); return [bore((p[0], 1.05, p[2]), Y, .07, 24), cbore((p[0], 1.094, p[2]), neg(Y), 24, .03)]
 add("CH-281", "Lower tie bar", "tiebuild", [flat(-.05, 1.10), rod(T(1.10), U, .12, .018)], "lower half of a front tie; its stud has an ordinary thread", "screws into the turnbuckle", "the bench", cut=flush(0), mirror="x", apart=(.05, .45, -.15))
@@ -212,7 +212,8 @@ PAGES = [
  Page("cable", "Cable line", "pull", "lift down", "Pull the cable line through first.", "Feed a line in at a power hole and pull it out on top of the beam, where the neck will stand.", waits=["back"], kind="test", extra=25),
  Page("lids", "Spine covers", BOLT, "lift down", "Close the spine first.", "The column and header close. The skeleton is one clean shape."),
  Page("tiebuild", "Front ties", "screw in", "bench", "Put the front ties together first.", "Turn the middle: both bars creep in at once.", waits=[]),
- Page("ties", "Ties on", "wind", "lift down", "Bolt the front ties first.", "Bolt each end, then wind the turnbuckle until it stops. The frame is square and the way in is shut.", waits=["tiebuild", "railland"], extra=30),
+ Page("ties", "Ties on", "crane, then bolts", "lift down", "Bolt the front ties first.", "2.6 m of tie hangs from one strap, just above its middle, and leans where you push it. In at both notches, a bolt at each end, and the crane lets go.", waits=["tiebuild", "railland"], kind="move", extra=110),
+ Page("wind", "Wind the ties", "wind", "lift down", "Wind both front ties tight first.", "Turn each turnbuckle until it stops, then jam its two nuts. The frame is square and the way in is shut.", kind="move", extra=30),
 ]
 IDS = [p.id for p in PAGES]
 def later(pid): return {p.pn for p in P if IDS.index(p.page) > IDS.index(pid)}

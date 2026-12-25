@@ -80,9 +80,9 @@ Two halves and a tunnel, on three rolling stands. The tunnel can be built at any
 | Collar | set down | 4 straight segments | |
 | Collar corners | mallet | 8 pins; 4 corners drop over them | The ring closes |
 | Collar bolts | torque wrench | 10, up through ring and roof | |
-| Nose frame | slide together | Back plate, 2 sides, stiffener | A box without a lid |
-| Buffers | pull through | 2 rubber feet; they lean on the front rail | |
-| Nose on | torque wrench | 4 long bolts through the spacers | |
+| Nose back plate | pull through | Back plate, 38 kg; 2 rubber feet, they lean on the front rail | |
+| Back plate on | torque wrench | 4 long bolts through the spacers | Something to build the nose on |
+| Nose frame | slide together | 2 sides, stiffener, 18 kg each | A box without a lid |
 | Nose plate | lower over | 1 folded plate | The top gets its face |
 | Nose screws | torque wrench | 4, from below | |
 | Onto the chest | crane | Four posts rise through four rings | |

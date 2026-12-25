@@ -22,8 +22,8 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | --- | --- | --- | --- | --- | --- | --- |
 | [Base](parts/base.md) | Waist flange, feet, legs, track and deck, from an empty lift | Lift, up | 36 | 215 | 60 | 50 |
 | [Rubber mounts](parts/mounts.md) | Four; each catches and holds a corner of the cockpit | Bench | 15 | 132 | 19 | 22 |
-| [Skeleton](parts/skeleton.md) | Ribs, spine, shoulder beam, rails, front ties | Lift, down | 28 | 274 | 67 | 61 |
-| [Neck mount](parts/neck.md) | The fixed seat of the head | Bench | 16 | 80 | 34 | 16 |
+| [Skeleton](parts/skeleton.md) | Ribs, spine, shoulder beam, rails, front ties | Lift, down | 29 | 274 | 67 | 63 |
+| [Neck mount](parts/neck.md) | The fixed seat of the head | Bench | 16 | 80 | 34 | 17 |
 | [Core dock and power](parts/dock.md) | The core's cradle, breakers and cables | Lift, up | 37 | 333 | 82 | 44 |
 | [Core frame](parts/coreframe.md) | Gunmetal frame, ivory side plates and sill round the core's door; two corner covers | Stand, then lift, up | 23 | 210 | 62 | 30 |
 | [Shoulder sockets](parts/sockets.md) | The bearings the arms hang from | Bench | 37 | 284 | 59 | 58 |
@@ -41,7 +41,7 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | [Top and collar](parts/armour.md) | Closes the chest round the neck | Stand | 18 | 114 | 37 | 21 |
 | [Back plates](parts/armour.md) | Two, hooked on the shoulder beam | Stand | 14 | 92 | 29 | 14 |
 | [Belly](parts/belly.md) | Sliding plates, panel, side covers | Bench | 29 | 242 | 81 | 38 |
-| **All** | | | **509** | **4058** | **978** | **646** |
+| **All** | | | **510** | **4058** | **978** | **649** |
 <!-- /whole -->
 
 - **Minutes** count handling the pieces, not walking to the shelves or looking. Length is not a limit. The second of a pair is counted in full.
@@ -53,7 +53,7 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 **The default order,** minutes in brackets, chest steps in bold:
 
 <!-- order: written by parts/whole.py -->
-Base: First beam to Spine nuts (25) → Rubber mounts: Base to Test stud, 1 of 4 (5) → Base: Ledge brackets to Rail screws and stops (13) → Rubber mounts: Base to Test stud, 3 of 4 (14) → Base: Plank bearers to Gap strips (12) → Neck mount: Nest of webs to Window (15) → Rubber mounts: Onto the deck to Deck screws (4) → Skeleton: Rib feet to Rib caps (26) → Cockpit wheels (15) → Skeleton: Front ribs to Spine covers (32) → Neck mount: Over to the lift to Neck on (2) → Core dock and power: Neck cable to Cockpit coils (10) → **Bring the skeleton up** → Core dock and power: Shoes to Switch, lamp and earth (26) → Cockpit floor: Ends of the floor to Side rails (3) → Cockpit floor: Ears (2) → Cockpit floor: Cross beams (1) → Cockpit floor: Ears on to Floor hatch (9) → Core frame: Side skins to Corner buffer (8) → Core dock and power: Junction box to First light (8) → Core frame: Hook rods to Side plates (18) → **Send it down again** → Shoulder sockets, 1 of 2 (29) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Cockpit cage (24) → Shoulder sockets, 1 of 2 (29) → Back plates (14) → Pedals (10) → Pilot's sticks: First bearing to Grip, 1 of 2 (10) → Pilot's seat: Back hoop and guide blocks to Tug test (6) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Pilot's seat: Reel on the back to Strut feet (8) → Cockpit door: Rod and piston to Fill with gas (4) → Pilot's seat: Seat onto its guides to Floor screws (11) → Pilot's sticks: Second stick (0) → Pilot's sticks: First bearing to Grip, 1 of 2 (10) → Pilot's sticks: Rail screws to Plug in (3) → Cockpit door: Posts and keys to Throw the bolts (14) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Cockpit door: Latch cover to Shut the door (11) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Screens: Main screen's frame to Sheet, seal and glass (7) → **Ride the cockpit in** → **Plug in the cockpit's two cables** → Screens: Lower panel to Upper panel (4) → Screens: Onto the door (1) → **Shut the cockpit door** → Skeleton: Front ties to Ties on (3) → Chest front: Egg-crate frame to Shoulder and brow (14) → Intakes, 1 of 2 (20) → Chest front: Left frame to Bolts behind the intakes (24) → Intakes, 1 of 2 (20) → **Stand the intakes on the front's stands** → **Press the intakes in** → Hatch (21) → Belly: Inner slide to First pull (17) → Core frame: Cover plates to Cover key (4) → Top and collar (21) → Belly: Top plate to Pull bar (7) → Belly: Cover ribs to Cover sheets (4) → **Bring the chest up** → **Try the intakes and the hatch** → Belly: Hang the rails to Cover hangers (4) → Belly: Side covers on to Hang the top plate (4) → **Fly the chest to the waist** → **Four waist bolts** → **Two service plugs** → Core frame: Corner covers (1) → Belly: Pull the belly down (0).
+Base: First beam to Spine nuts (25) → Rubber mounts: Base to Test stud, 1 of 4 (5) → Base: Ledge brackets to Rail screws and stops (13) → Rubber mounts: Base to Test stud, 3 of 4 (14) → Base: Plank bearers to Gap strips (12) → Neck mount: Nest of webs to Window (15) → Rubber mounts: Onto the deck to Deck screws (4) → Skeleton: Rib feet to Rib caps (26) → Cockpit wheels (15) → Skeleton: Front ribs to Spine covers (32) → Neck mount: Over to the lift to Neck on (2) → Core dock and power: Neck cable to Cockpit coils (10) → **Bring the skeleton up** → Core dock and power: Shoes to Switch, lamp and earth (26) → Cockpit floor: Ends of the floor to Side rails (3) → Cockpit floor: Ears (2) → Cockpit floor: Cross beams (1) → Cockpit floor: Ears on to Floor hatch (9) → Core frame: Side skins to Corner buffer (8) → Core dock and power: Junction box to First light (8) → Core frame: Hook rods to Side plates (18) → **Send it down again** → Shoulder sockets, 1 of 2 (29) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Cockpit cage (24) → Shoulder sockets, 1 of 2 (29) → Back plates (14) → Pedals (10) → Pilot's sticks: First bearing to Grip, 1 of 2 (10) → Pilot's seat: Back hoop and guide blocks to Tug test (6) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Pilot's seat: Reel on the back to Strut feet (8) → Cockpit door: Rod and piston to Fill with gas (4) → Pilot's seat: Seat onto its guides to Floor screws (11) → Pilot's sticks: Second stick (0) → Pilot's sticks: First bearing to Grip, 1 of 2 (10) → Pilot's sticks: Rail screws to Plug in (3) → Cockpit door: Posts and keys to Throw the bolts (14) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Cockpit door: Latch cover to Shut the door (11) → Screens: Frame and corner keys to First light, 1 of 4 (10) → Screens: Main screen's frame to Sheet, seal and glass (7) → **Ride the cockpit in** → **Plug in the cockpit's two cables** → Screens: Lower panel to Upper panel (4) → Screens: Onto the door (1) → **Shut the cockpit door** → Skeleton: Front ties to Wind the ties (5) → Chest front: Egg-crate frame to Shoulder and brow (14) → Intakes, 1 of 2 (20) → Chest front: Left frame to Bolts behind the intakes (24) → Intakes, 1 of 2 (20) → **Stand the intakes on the front's stands** → **Press the intakes in** → Hatch (21) → Belly: Inner slide to First pull (17) → Core frame: Cover plates to Cover key (4) → Top and collar (21) → Belly: Top plate to Pull bar (7) → Belly: Cover ribs to Cover sheets (4) → **Bring the chest up** → **Try the intakes and the hatch** → Belly: Hang the rails to Cover hangers (4) → Belly: Side covers on to Hang the top plate (4) → **Fly the chest to the waist** → **Four waist bolts** → **Two service plugs** → Core frame: Corner covers (1) → Belly: Pull the belly down (0).
 <!-- /order -->
 
 ## What comes ready-made
@@ -129,7 +129,7 @@ This is the approved order, with the new steps in it. Each numbered step mounts 
 | 4 | Build the cockpit on its track, wheels, floor, cage; hang its door; fit seat, two sticks, pedals | By hand and bolts | — |
 | 5 | **Ride it in.** At the very end it drops 5 cm onto four rubber mounts, which latch | Pilot's sticks: pull both back | New |
 | 6 | Plug in the cockpit's two cables. From inside, two panels in each side window, then the main screen on the inner door. Climb out and shut the door | By hand | 4 |
-| 7 | Two ties across the front | Bolts, 4 | 2 |
+| 7 | Fly the two ties in across the front, a bolt at each end, then wind their turnbuckles tight | Crane, bolts, 4, then wind | 2 |
 | 8 | Fly the chest front in, one big piece; four hooks drop over the front rail | Crane | 3 |
 | 9 | Reach in through each intake for two bolts, then roll the intake with its ochre grille up on a stand and push it in over them | Bolts, 4, crane to the stand, then a push | 7 |
 | 10 | Hang the hatch and pull it shut by its ochre handle | Grab and pull | New |
@@ -211,9 +211,10 @@ obeyed, and obeying them always gets the step done.
 | Cockpit cables | Cockpit in, lift down | "Plug in both cockpit cables first." |
 | Side screens; main screen | Cockpit in | "Fit both side screens first." "Fit the main screen first." |
 | Cockpit door shut | All three screens, nobody inside | "Shut the cockpit door first." |
-| Front ties | Cockpit in | "Bolt the front ties first." |
-| Chest front; its bolts | Cockpit cables, ties, door shut; chest front | "Hook on the chest front first." "Tighten the bolts in both intakes first." |
-| Grilles | Intake bolts | "Press in both intake grilles first." |
+| Front ties; winding them | Cockpit in; both ties bolted, crane off | "Bolt the front ties first." "Wind both front ties tight first." |
+| Chest front; its bolts | Cockpit cables, ties wound, door shut; chest front | "Hook on the chest front first." "Tighten the bolts in both intakes first." |
+| Intakes onto the rolling stands | Chest front, so its stands are empty; both intakes built | "Lift both intakes onto the rolling stands first." |
+| Grilles | Intake bolts, intakes on the stands | "Press in both intake grilles first." |
 | Hatch | Intake bolts, nobody in the hatchway | "Hang the hatch and pull it shut first." |
 | Top; its bolts | Back plates, hatch; top | "Lower the top on first." "Bolt the top down first." |
 | **Lift up**, once the core frame is on | Grilles, the top's bolts, nobody on it or under the chest | "Bring the chest up first." |
@@ -229,7 +230,7 @@ obeyed, and obeying them always gets the step done.
 - **Anyone on the lift,** in the frame or in the cockpit: "Step off the lift." **Anyone inside the yellow line:** "Step out from under the chest." Both also stop it while it moves.
 - **You can't shut yourself in.** Pulling the inner door to from the pilot's seat: "Climb out of the cockpit first." Pulling the hatch down on yourself: "Step out of the hatchway first."
 - **The round gauge comes out before the lift moves or the chest flies.** It stands behind the lift on its own stand, with its nose in the core's way in. It goes in only while the chest is up on the lift, for the dock's tests and to try the intakes and the hatch.
-- **Neck mount and shoulder sockets stay on the crane until their bolts are tight:** their weight hangs out past their seat. The crane lets go only then: "Bolt the neck to the shoulder beam first." "Bolt the shoulder socket to the beam first."
+- **Neck mount and shoulder sockets stay on the crane until their bolts are tight:** their weight hangs out past their seat. So does each front tie, which rests on nothing. The crane lets go only then: "Bolt the neck to the shoulder beam first." "Bolt the shoulder socket to the beam first." "Bolt the front ties first."
 - **While the chest hangs on the crane** nothing comes off it and the lift stays up: "Set the chest down first." Once it stands on the robot, the pendant's lamp is out and it offers nothing: the deck left
   with the chest, so the floor plate stays up over the pit. Belly plates and panel come off only at the lift.
 - **To undo:** "Unhook the crane first." "Take the under-chest panel off first." The belly plates come off outside one first: "Take the top belly plate off first."

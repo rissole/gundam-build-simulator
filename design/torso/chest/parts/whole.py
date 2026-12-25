@@ -16,14 +16,14 @@ ORDER = [("base", "first..spinenut"), ("mounts", "base..stud", 1), ("base", "bra
          ("sockets", "rim..power", 1), ("screens", "s-frame..s-test", 1), ("cage", "c1..c15"), ("sockets", "rim..power", 1), ("backs", "b1..m1"),
          ("pedals", "piston..heel"), ("sticks", "bearing..grip", 1), ("seat", "blocks..tug"), ("screens", "s-frame..s-test", 1), ("seat", "reelon..feet"), ("door", "piston..charge"), ("seat", "drop..bolt"),
          ("sticks", "second..second"), ("sticks", "bearing..grip", 1), ("sticks", "rail..live"), ("door", "posts..throw"), ("screens", "s-frame..s-test", 1), ("door", "cover..shut"), ("screens", "s-frame..s-test", 1), ("screens", "m-frame..m-glass", 1),
-         ("Ride the cockpit in", "pilot's sticks", "cockpit", 20), ("Plug in the cockpit's two cables", "plug", "lift down", 20), ("screens", "s-lower..s-upper"), ("screens", "m-hang..m-hang"), ("Shut the cockpit door", "swing down", "lift down", 6), ("skeleton", "tiebuild..ties"),
+         ("Ride the cockpit in", "pilot's sticks", "cockpit", 20), ("Plug in the cockpit's two cables", "plug", "lift down", 20), ("screens", "s-lower..s-upper"), ("screens", "m-hang..m-hang"), ("Shut the cockpit door", "swing down", "lift down", 6), ("skeleton", "tiebuild..wind"),
          ("front", "r1..r12"), ("intake", "frame..seal", 1), ("front", "l1..m2"), ("intake", "frame..seal", 1), ("Stand the intakes on the front's stands", "crane", "stand", 110), ("Press the intakes in", "push", "lift down", 60), ("hatch", "hooks..shut"), ("belly", "inner..pull0"), ("coreframe", "k1..k4"), ("top", "f1..m2"), ("belly", "ptop..bar"), ("belly", "cribs..cover"),
          ("Bring the chest up", PEND, "lift", 15), ("Try the intakes and the hatch", "push", "lift up", 30), ("belly", "hang..chang"), ("belly", "covers..htop"), ("Fly the chest to the waist", "crane", "waist", 120), ("Four waist bolts", "torque wrench", "waist", 64), ("Two service plugs", "plug", "waist", 20), ("coreframe", "m1..m1"), ("belly", "down..down")]
 # What a page or chest step waits for outside its own sub-assembly, as on the direction page. "sub.page" or a step's title.
 CROSS = {"skeleton.feet": ["mounts.deck", "base.seals"], "neck.carry": ["skeleton.lids"], "dock.neck": ["neck.land"], "Bring the skeleton up": ["dock.coil"], "dock.shoes": ["Bring the skeleton up"], "coreframe.l1": ["dock.power"], "coreframe.m1": ["Four waist bolts"], "Send it down again": ["base.seals"],
          "sockets.side": ["coreframe.l6"], "backs.m1": ["sockets.bolt"], "floor.f1": ["wheels.w12"], "cage.c1": ["floor.f14"], "pedals.carry": ["cage.c15"], "seat.carry": ["cage.c15"], "sticks.rail": ["cage.c15"], "door.plates": ["cage.c15"],
          "Ride the cockpit in": ["coreframe.l6", "door.shut", "seat.bolt", "sticks.live", "pedals.heel"], "Plug in the cockpit's two cables": ["Ride the cockpit in"], "screens.s-lower": ["Ride the cockpit in"], "screens.m-hang": ["Ride the cockpit in"],
-         "Shut the cockpit door": ["screens.m-hang", "screens.s-upper"], "skeleton.ties": ["Ride the cockpit in"], "front.m1": ["Plug in the cockpit's two cables", "Shut the cockpit door", "skeleton.ties"], "Stand the intakes on the front's stands": ["front.m1", "intake.seal"], "Press the intakes in": ["front.m2", "Stand the intakes on the front's stands"],
+         "Shut the cockpit door": ["screens.m-hang", "screens.s-upper"], "skeleton.ties": ["Ride the cockpit in"], "front.m1": ["Plug in the cockpit's two cables", "Shut the cockpit door", "skeleton.wind"], "Stand the intakes on the front's stands": ["front.m1", "intake.seal"], "Press the intakes in": ["front.m2", "Stand the intakes on the front's stands"],
          "hatch.hang": ["front.m2"], "top.m1": ["backs.m1", "hatch.shut"], "Bring the chest up": ["Press the intakes in", "top.m2"], "Try the intakes and the hatch": ["Bring the chest up"], "belly.hang": ["Bring the chest up"], "belly.covers": ["Bring the chest up"],
          "belly.panel": ["Bring the chest up"], "Fly the chest to the waist": ["belly.htop", "belly.covers", "belly.panel"], "Four waist bolts": ["Fly the chest to the waist"], "Two service plugs": ["Fly the chest to the waist"], "belly.down": ["Four waist bolts"]}
 LIFT = {"Bring the skeleton up": 1, "Send it down again": 0, "Bring the chest up": 1}
@@ -95,12 +95,12 @@ def outside(S, done, me, share=1):
             n, g = w.split("."); k = next(p for p in S[n].pages if p.id == g); ok = done[n, g] >= times(n, S[n], k)
         if not ok: bad.append(f"{me} comes before {w}")
     return bad
-# What is finished and then moved without the crane: the page or chest step it moves on, what of it was built by then, how many of them that draws. STAND: it rolls there on a stand and is pushed off it.
-UNITS = {"mounts.carry": ("mounts", "base..stud", 1), "seat.carry": ("seat", "blocks..sit", 1), "pedals.carry": ("pedals", "piston..treads", 1), "sticks.hang": ("sticks", "bearing..grip", 1), "coreframe.m1": ("coreframe", "k1..k4", 2),
-         "screens.s-lower": ("screens", "s-frame..s-test", 1), "screens.m-hang": ("screens", "m-frame..m-glass", 1), "belly.panel": ("belly", "pan..pan", 1),
-         "belly.hbottom": ("belly", "pbottom..bar", 1), "belly.hmiddle": ("belly", "pmiddle..pmiddle", 1), "belly.htop": ("belly", "ptop..ptop", 1), "Press the intakes in": ("intake", "frame..seal", 1)}
-STAND = {"Press the intakes in"}
-STAYS = {"base.down", "floor.f8", "coreframe.l1", "front.t4", "belly.down", "Ride the cockpit in", "Plug in the cockpit's two cables", "Shut the cockpit door", "Try the intakes and the hatch", "Four waist bolts", "Two service plugs"}      # moves on the lift, its wheels, its stands or its rails, or nothing is carried
+# How finished things leave the place they were built in. Pages say it themselves by `where` and `waits`; LEAVES names the step for what waits for a page of another sub-assembly or a chest step.
+MADE = ("bench", "stand", "floor")
+LEAVES = {"wheels": "floor.f7", "intake": "Stand the intakes on the front's stands", **dict.fromkeys(("floor", "cage", "seat", "sticks", "pedals", "door"), "Ride the cockpit in")}
+WHEELED = {"front.t4", "Ride the cockpit in"}                  # rolls there itself, on its stand or on the cockpit's own wheels
+TO_LIFT = {"sockets.ringlip"}                                  # still by hand, and known: the shoulder's ring halves, on a page that is being redesigned; delete this with it
+STAYS = {"base.down", "floor.f8", "coreframe.l1", "belly.down", "skeleton.wind", "Press the intakes in", "Plug in the cockpit's two cables", "Shut the cockpit door", "Try the intakes and the hatch", "Four waist bolts", "Two service plugs"}      # a move on the lift, its wheels, its rails or the stand the crane set it on, or nothing is carried
 LIFTED = 6                                                     # that many pieces in a row by crane or by hoist, no more; then something else
 def lifts(S):
     """How the heavy pieces come, in the default order: the longest runs of crane or hoist without a break by the other, the trolley or ten minutes of lighter work."""
@@ -117,15 +117,37 @@ def lifts(S):
                 else: light += u*kit.seconds(p)
     c = collections.Counter(); [c.update({w: k}) for w, k, _ in runs]; print("\nHeavy pieces: "+", ".join(f"{k} by {w}" for w, k in c.most_common())+"; longest runs: "+", ".join(f"{k} by {w} from {at}" for w, k, at in sorted(runs, key=lambda r: -r[1])[:6]))
     return [f"{k} pieces in a row by {w} from {at}, over {LIFTED}" for w, k, at in runs if w != "trolley" and k > LIFTED]
+def goes(S):
+    """What was built in one place and goes on in another: (page or step it goes on at, control, sub-assembly, pages that built it). Read off the pages: where two things meet, the one that isn't there yet moves, or the lighter one."""
+    out, steps = [], {**{f"{n}.{g.id}": g.control for n, s in S.items() for g in s.pages}, **{o[0]: o[1] for o in ORDER if o[0] not in S}}
+    for n, s in S.items():
+        group = {}; rough = {g.id: sum(math.prod(p.size)*kit.density(p)*len(p.placed) for p in s.on(g)) for g in s.pages}
+        for i, g in enumerate(s.pages):
+            here = "lift" if g.where.startswith("lift") else g.where; met = sorted({id(group[w]): group[w] for w in s.waits(i)}.values(), key=lambda t: (t[0] != here, -sum(rough[p] for p in t[1])))
+            out += [(f"{n}.{g.id}", g.control, n, t[1]) for t in met[bool(met) and met[0][0] == here:] if t[0] in MADE]
+            all_ = (here, [p for t in met for p in t[1]]+[g.id]); group.update({p: all_ for p in all_[1]})
+        left = [p for w, on in {id(t): t for t in group.values()}.values() if w in MADE for p in on]
+        if left: at = LEAVES.get(n, ""); out.append((at or f"{n}: nothing says how it leaves its place, put it in LEAVES", steps.get(at, ""), n, left))
+    return out
+def heaviest(s, pages):
+    """The heaviest single thing among what these pages built: (kg, how many things, its first number). Pieces whose boxes come within 4 mm hang together."""
+    q = [(z, p) for p in s.pieces if p.page in pages for z in p.placed]; m = {id(p): kit.kg(p)*p.share for _, p in q}; lump = list(range(len(q)))
+    for i, (a, _) in enumerate(q):
+        for j, (b, _) in enumerate(q[:i]):
+            if lump[i] != lump[j] and all(a.lo[k]-.004 < b.hi[k] and b.lo[k]-.004 < a.hi[k] for k in range(3)): old, new = lump[i], lump[j]; lump = [new if v == old else v for v in lump]
+    t = {v: sum(m[id(p)] for w, (_, p) in zip(lump, q) if w == v) for v in set(lump)}; v = max(t, key=t.get); return t[v], len(t), next(z.key for w, (z, _) in zip(lump, q) if w == v)
 def units(S):
-    """The same for what is finished before it is carried: (where, kg) of each unit, and what is wrong. A page or step that moves something without the crane has to be in UNITS or STAYS."""
-    bad, got = [], {}; moves = [(f"{n}.{g.id}", g.control) for n, s in S.items() for g in s.pages if g.kind in ("carry", "move")]+[(o[0], o[1]) for o in ORDER if o[0] not in S]
-    for at, control in moves:
-        if "crane" in control or control == PEND or at in STAYS: continue
-        if at not in UNITS: bad.append(f"{at} moves something and nobody weighed it: put it in UNITS"); continue
-        n, pages, k = UNITS[at]; ids = [g.id for g in S[n].pages]; a, b = [ids.index(x) for x in pages.split("..")]; on = [p for p in S[n].pieces if p.page in ids[a:b+1]]; m = got[at] = sum(kit.kg(p)*len(p.placed)*p.share for p in on)/k
-        if at not in STAND and m > kit.BY_HAND: bad.append(f"{at}: what {S[n].pages[a].title.lower()} to {S[n].pages[b].title.lower()} built weighs {m:.0f} kg and is moved by hand")
-    bad += [f"{at} is in UNITS or STAYS and moves nothing" for at in (*UNITS, *STAYS) if at not in dict(moves)]; print("\nFinished units moved by hand or off a stand: "+", ".join(f"{a} {m:.0f} kg" for a, m in sorted(got.items(), key=lambda t: -t[1])))
+    """The same for what is finished before it goes on: over 60 kg the page's or step's own control has to name the crane or the hoist, or the thing rolls."""
+    bad, got, on = [], {}, goes(S); there = {t[0] for t in on}
+    for at, control, n, pages in on:
+        if "nothing says" in at: bad.append(at)
+        if "crane" in control or at in WHEELED: continue
+        m, k, first = heaviest(S[n], pages); got[at] = max(m, got.get(at, 0)); most = kit.ON_HOIST if "hoist" in control else kit.BY_HAND
+        if m > most and at not in TO_LIFT: bad.append(f"{at}: {'one of '*(k > 1)}what {n} {pages[0]} to {pages[-1]} built ({first} and what is on it) weighs {m:.0f} kg, and its control, \"{control}\", names nothing that lifts it")
+    moves = {**{f"{n}.{g.id}": g.control for n, s in S.items() for g in s.pages if g.kind in ("carry", "move")}, **{o[0]: o[1] for o in ORDER if o[0] not in S}}
+    bad += [f"{at} moves something and nobody weighed it: put it in STAYS or LEAVES" for at, c in moves.items() if "crane" not in c and c != PEND and at not in there | STAYS | WHEELED]
+    bad += [f"{at} is in STAYS, WHEELED or LEAVES and isn't there or moves nothing" for at in {*STAYS, *WHEELED, *LEAVES.values()}-{*moves, *there}]+[f"{at} is in TO_LIFT and weighs {got.get(at, 0):.0f} kg" for at in TO_LIFT if got.get(at, 0) <= kit.BY_HAND]
+    print(f"\nFinished things that go on somewhere else: {len(on)}, {sum('crane' in t[1] for t in on)} by crane; the others: "+", ".join(f"{a} {m:.0f} kg{' by hoist'*('hoist' in c)}{' STILL BY HAND'*(a in TO_LIFT)}" for a, m, c in sorted({(a, got[a], c) for a, c, *_ in on if a in got}, key=lambda t: -t[1])))
     return bad
 def weigh(S):
     """Nothing over 60 kg is lifted by hand, nothing over 125 kg or too big stands on the trolley, nothing over 400 kg hangs on the hoist."""
@@ -235,17 +257,21 @@ def supports(S):
     return bad
 SLING = (1.77, (.85, -.66), 13.26, 15.50, 1.80)      # the side covers' crane sling: two straps hooked under the rolled top edge at |X|, at these Y, up from the edge to a bar 2.0 m long above everything; it comes in from this far outside
 def sling(S):
-    """The side covers hang on the crane under the shoulder: its straps and bar pass everything that is on the chest by then, from outside to home and 60 mm down and in to unhook, with 20 mm of air."""
-    x, ys, z, top, far = SLING; mid = sum(ys)/2; hit = {}
+    """What hangs close to other parts passes them with its straps, from outside to home, and the straps with 20 mm of air (they are drawn that much thicker). The side covers, under the shoulder: straps and bar only. A front tie on the crane, from 0.6 m in front: one strap choked round the turnbuckle, held by the upper bar's shoulders, up in front of the rail to the hook."""
+    hit = {}; wall = lambda shape, name: kit._Wall(shape, name); placed = lambda n, u: [(n, q) for q in [q for p in u.pieces for q in p.placed]+(kit.across(u) if u.second == "mirror" else [])]
+    def tried(what, gear, there, far, n):
+        for g in gear:
+            for m, q in there:
+                for i in range(n+1):
+                    o = tuple(v*i/n for v in far)
+                    if kit.meet(g, q, o, 200): hit[what, g.key, q.key] = f"{what}, {g.key}, meets {m} {q.key} {q.piece.name} {math.hypot(*o):.2f} m from home"; break
+    x, ys, z, top, far = SLING; mid = sum(ys)/2; U, T = importlib.import_module("skeleton").U, importlib.import_module("skeleton").T; on = [t for n, u in S.items() if n not in ("belly", "screens") for t in placed(n, u)]
+    bare = [(n, q) for n, q in on if n not in ("front", "intake", "hatch", "top") and q.piece.page not in ("tiebuild", "ties")]
     for s in (1, -1):
-        gear = [kit._Wall(kit.box(*sorted((s*(x-.045), s*(x+.045))), y-.07, y+.07, z, top), f"strap at Y{y}") for y in ys]+[kit._Wall(kit.box(*sorted((s*(x-.05), s*(x+.05))), mid-1.02, mid+1.02, top, top+.12), "bar")]
-        for n, u in S.items():
-            for q in ([q for p in u.pieces for q in p.placed]+(kit.across(u) if u.second == "mirror" else []) if n not in ("belly", "screens") else []):
-                if s*(q.lo[0]+q.hi[0]) < 0 or q.hi[2] < z: continue
-                for g in gear:
-                    for i in range(37):
-                        o = (s*far*i/36, 0, 0)
-                        if (g.key, q.key) not in hit and kit.meet(g, q, o, 200): hit[g.key, q.key] = f"the side cover's sling, {g.key}, meets {n} {q.key} {q.piece.name} {far*i/36:.2f} m from home"
+        side = lambda ps: [(n, q) for n, q in ps if s*(q.lo[0]+q.hi[0]) >= 0]
+        tried("the side cover's sling", [wall(kit.box(*sorted((s*(x-.045), s*(x+.045))), y-.07, y+.07, z, top), f"strap at Y{y}") for y in ys]+[wall(kit.box(*sorted((s*(x-.05), s*(x+.05))), mid-1.02, mid+1.02, top, top+.12), "bar")], [t for t in side(on) if t[1].hi[2] >= z], (s*far, 0, 0), 36)
+        a, u, h = [(s*v[0], *v[1:]) for v in (T(1.335), U, T(1.36))]
+        tried("a front tie on the crane", [wall(kit.rod(a, u, .05, .061), "loop"), wall(kit.bar((h[0], 1.128, 13.93), (h[0], 1.17, 15.90), .09, .046, (0, 1, 0)), "strap"), wall(kit.box(h[0]-.15, h[0]+.15, 1.02, 1.32, 15.90, 16.30), "hook")]+[q for p in S["skeleton"].pieces if p.page == "tiebuild" for q in p.placed if s*q.lo[0] > 0], bare, (0, .6, 0), 30)
     return list(hit.values())
 # Which cable each clip holds, by the clip's number; the combs hold a flat row where they stand on the flange.
 CLIPS = [(r"CH-195(@\d)?", "CH-193"), (r"CH-195@coil", "CH-191"), (r"CH-195@f\d", "CH-193-F"), (r"CH-195@p\d", "CH-906-E"), (r"CH-195@lp\d", "CH-906-E@l"), (r"CH-906-J(@1)?", "CH-906-H")]

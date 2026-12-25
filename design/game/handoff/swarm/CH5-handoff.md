@@ -13,9 +13,12 @@ Branches `swarm/CH5` (this one) and `swarm/A3` (paused at `d6675628`, clean). De
 
 **On GitHub:** run 51789256424 on `d17a0ea3` is green: review and all five routine parts; diagnostics skipped. The commit after it only adds this line and isn't pushed.
 
-**After the review** ("merge after fixes"; the recheck is still to come):
+**After the review and its recheck** (both "merge after fixes"; the recheck's fixes haven't been reviewed yet):
 
-- **Finished units over 60 kg.** `units` in `whole.py` weighs whatever is moved without the crane. Side cover, 106 kg: crane. Intake, 154 kg: the crane sets it on an empty rolling stand of the front (new chest step "Stand the intakes on the front's stands"), then it is pushed off the forks. `sling` in `whole.py` tries the cover's straps against the chest; with A3 on top it tries them past the new shoulder by itself.
+- **The check reads the pages itself.** `goes` in `whole.py` finds everything built in one place that goes on in another, or that joins something heavier at the same bench: 57 cases. `units` weighs each separate thing and refuses one over 60 kg unless that page's control names the crane or the hoist, or it rolls (`WHEELED`). The old pages put back are refused: ties 158 kg, neck foot 94, and five more tries.
+- **What it found, settled:** each front tie, 158 kg, flies in on one strap round its turnbuckle (page "Ties on", then a new page "Wind the ties"); `sling` tries tie, strap and hook against the chest. The neck, 1.7 t, is set down on its foot by the bench's crane. The top's nose, 91 kg, is no longer finished first: its back plate goes on (38 kg), then the rest. Top as a whole 2.0 t, back plates 393 kg each: crane already. Seat 59, side screen 59, main screen 44, pedals 13, stick 9: by hand. The neck's flange screws no longer ask to turn 850 kg over.
+- **What it found, still wrong:** the shoulder socket's ring halves, 318 kg each, on `sockets.ringlip`. A3's page, let off by `TO_LIFT` in `whole.py`.
+- **Finished units over 60 kg, from the first review.** Side cover, 106 kg: crane. Intake, 154 kg: the crane sets it on an empty rolling stand of the front (new chest step "Stand the intakes on the front's stands"), then it is pushed off the forks. `sling` in `whole.py` tries the cover's straps against the chest; with A3 on top it tries them past the new shoulder by itself.
 - **Parts trolley:** README.md and the leg engine's README say loading without lifting and sliding across are still to be built, and that reach at the raised lift is unchecked.
 - **base.csv:** the eight numbers name one way each; `kit.check` refuses a tool and a carry that disagree.
 - **Weights:** 400,000 points between 50 and 70 kg; glass, plastic, nylon and copper no longer count as steel.
@@ -26,6 +29,8 @@ Branches `swarm/CH5` (this one) and `swarm/A3` (paused at `d6675628`, clean). De
 - A side screen panel and the seat weigh 59 kg each, right under the limit, and are carried by hand.
 - **Workshop's `homes.csv` is still the old one.** `list-sizes.json` is measured again and agrees with the lists, but `plan.py` then stops: "('chest armour', 'r', 'no room')", one rack slot too few on that job's shelves (`FACES`). Until the Workshop lead makes room, C-12030, C-12040, C-12050 and CH-323 and CH-343, right and left, have no home, and CH-908 has an old one.
 - The front's rolling stands, the floor hoist and the cover's sling hooks have no model and no place in the hall.
+- What the neck stands on at the bench while its ring nut and bottom plate go on from below. Work turned over on a bench isn't checked anywhere.
+- By hand estimate only: about 5 kg of push to lean a tie and press it home; the bench crane's reach over the neck.
 - `sockets.trial` says "lift the handle: the whole socket comes with it"; that is over 2 t. It is A3's page, so not changed here.
 - The pictures still say "M12 × 40 screw" where the lists say "socket screw"; step 6 redraws them.
 
@@ -37,7 +42,7 @@ In the A3 worktree. `hubmotor.py`, `turn.py` and `sockets.py` are A3's alone; CH
    - `parts/whole.py`: one spot, in `main`. Keep both: CH5's `w = weigh(S)+units(S)...` line, then A3's `joints.holes` line that runs `more` for `("turn", "sockets")`.
    - `parts/whole.csv` and `direction.md`: take A3's. The hand-written text of `direction.md` merges without conflict once the parts between `<!-- ... written by -->` marks are left out; those get regenerated. Don't lose CH5's sentence on the 11 kg corner cover.
 2. `CAP12 = "C"` in `turn.py` and `hubmotor.py`. `sockets.py` has none of its own: it takes `turn.cap`.
-3. `kit.py`: delete `TO_RENAME` and its use in `check`.
+3. `kit.py`: delete `TO_RENAME` and its use in `check`. `whole.py`: give `turn` and `hubmotor` a step in `LEAVES`; what `turn` builds weighs 561 kg, so that step needs the crane. Put the ring halves, 318 kg each, on the crane or hoist and empty `TO_LIFT`.
 4. `HEAVY`: add 816 (Drum, 84 kg) to the trolley, and to the same row in `parts/README.md`. With that nothing else in the shoulder weighs wrong, and no run of crane or hoist is too long (tried).
 5. Tables: `kit.table` for every sub-assembly, `dock.tidy()`; then `whole.py fit`, `coreframe.py tests`, `model_runs.py`. About 20 minutes. New numbers in `turn` and `hubmotor` need a place in `model_runs.py`.
 6. `python3 NAME.py draw` for turn, hubmotor, sockets, base, skeleton, neck, dock, front, belly, seat. Scan the pictures for home paths.

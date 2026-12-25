@@ -87,4 +87,5 @@ tiebuild,Front ties,screw in,bench,N-36,M36 nut,2,67x54x41,steel,jams against th
 tiebuild,Front ties,screw in,bench,CH-283,Turnbuckle,2,239x116x70,steel,turning it pulls both bars together and squares the frame; a window shows both threads,"right-hand thread below, left-hand above",the two studs,hand,hand,
 tiebuild,Front ties,screw in,bench,CH-284,Left-hand lock nut,2,59x48x38,steel,the same at the upper end; a groove round it marks the left-hand thread,M36 left-hand thread,its thread,torque wrench,pocket,
 tiebuild,Front ties,screw in,bench,CH-282,Upper tie bar,2,1262x353x70,steel,"upper half; its stud has a left-hand thread, marked by a groove",screws into the turnbuckle,the bench,hand,trolley,
-ties,Ties on,wind,lift down,H-24100,M24 × 100 screw,4,124x36x36,steel,"holds a tie's end, head sunk level with the tie",M24 thread,"its thread, turned in by hand",torque wrench,pocket,
+ties,Ties on,"crane, then bolts",lift down,H-24100,M24 × 100 screw,4,124x36x36,steel,"holds a tie's end, head sunk level with the tie",M24 thread,"its thread, turned in by hand",torque wrench,pocket,
+wind,Wind the ties,wind,lift down,,,,,,,,,,,
