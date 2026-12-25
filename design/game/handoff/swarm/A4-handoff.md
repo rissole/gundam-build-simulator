@@ -1,6 +1,6 @@
 # A4: the mast. Handoff
 
-Branch `swarm/A4`. **Done:** the rig's design, [mast.md](../../rig-redesign/mast.md); its solids and checks, [mast.py](../../rig-redesign/mast.py) (`python3 design/game/rig-redesign/mast.py`, 90 s; `pictures` draws the
+Branch `swarm/A4`. **Done:** the rig's design, [mast.md](../../rig-redesign/mast.md); its solids and checks, [mast.py](../../rig-redesign/mast.py) (`python3 design/game/rig-redesign/mast.py`, about 70 s; `pictures` draws the
 three pictures and the two painter's guides); the [painting prompt](../../rig-redesign/concepts/mast-prompt.txt), ready to run. The arm lead took every interface into `design/arms/parts/README.md` on `swarm/A3`.
 
 **To do, in this order**
