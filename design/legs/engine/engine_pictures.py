@@ -8,7 +8,7 @@ TURN = {"LG-625": 15, "LG-606": 10, "D-12025": 15, "LG-638": 30, "H-16040": 30, 
 def inside(q, x, y, z):
     t = TURN.get(q.piece.pn)
     if t: x, y = y*math.sin(math.radians(t)), y*math.cos(math.radians(t))
-    return all(l <= v <= h for l, v, h in zip(q.lo, (x, y, z), q.hi)) and q.depth((x, y, z)) > -.0003
+    return all(l <= v <= h for l, v, h in zip(q.lo, (x, y, z), q.hi)) and q.depth((x, y, z)) > 0
 def squeezed(q, z, deg): return z if q.piece.pn != "LG-620" or not deg else -.098+(z+.098)*180/156      # the spring between guide (w -98) and plug (w 82, 58 when open)
 def rows(put, y): return [q for q in put if q.lo[1] <= y <= q.hi[1] or q.piece.pn in TURN]
 ALL = [p for p in E.SUB.pieces if p.page != "x"]+E.bell
@@ -19,7 +19,7 @@ def cutaway(path, k=1.25):
     for j in range(H):
         y = (h1-j*k)/1000; row = rows(put, y)
         for i in range(W):
-            z = (z0+i*k)/1000; x = .032 if (y > .062 and z < -.166 and not (.150 < y < .2835 and -.2165 < z < -.1935)) else .0004      # up the leg, through a valve, its needle and feed pipe; else the middle
+            z = (z0+i*k+.31)/1000; x = .032 if (y > .062 and z < -.166 and not (.150 < y < .2835 and -.2165 < z < -.1935)) else .0004      # up the leg, through a valve, its needle and feed pipe; else the middle
             for q in row:
                 if q.lo[2] <= z <= q.hi[2] and inside(q, x, y, z):
                     own[i, j] = q; px[i, j] = kit.COL[q.piece.mat]; spots.setdefault(q.piece.pn, []).append((i, j)); break
@@ -75,7 +75,7 @@ def crank(path):
         for j in range(H):
             y = (h1-j*k)/1000; row = [q for q in rows(put, y) if q.piece.pn != "LG-635"]
             for i in range(W):
-                z = (z0+i*k)/1000; x = .032 if y > .062 and z < -.166 else .0004
+                z = (z0+i*k+.31)/1000; x = .032 if y > .062 and z < -.166 else .0004
                 q = next((q for q in row if q.lo[2] <= z <= q.hi[2] and inside(q, x, y, squeezed(q, z, deg))), None)
                 if q: own[i, j] = q; mv = q.piece.pn in E.CRANK+E.CON+E.SLIDE; b = kit.COL[q.piece.mat]; px[i, j] = (242, 183, 5) if mv else tuple(int(a*.35+150) for a in b)
         for (i, j), q in own.items():
