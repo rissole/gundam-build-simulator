@@ -1,0 +1,34 @@
+Repaint the first image as a finished industrial-design concept sheet, 1536×1024, of an 18-metre robot and its new arms.
+The first image fixes the page: keep every panel, view, crop, label and outline exactly where it is and the size it is.
+Print only the words already there.
+
+FRONT, SIDE and BACK: the head, chest, tall backpack boosters, waist, hips and legs are finished approved art: keep them as they are. Only the
+arms, from pauldron to fist, are plain blocks there. SIDE shows the robot's left, facing the page's left; the few flat grey patches
+round the arm in it, and the plain dark patch between the two bells in BACK, are gaps to paint as the robot's own dark frame and plates.
+LEFT ARM is all blocks, seen from low in front of the robot's left: paint it as the same approved robot from images 2, 3 and 5, with its real head,
+crest, chest intake, hatch, waist, hip guards and booster, in the pose and place of the blocks. ELBOW shows the left elbow
+from behind and outside; HAND shows the left hand opened, from in front and outside. All six panels show the same arm. Left and right arms mirror.
+
+Give the block arms the robot's own finished surface without moving their outline or changing how many big pieces they have.
+Each arm hangs straight, angled out from the body exactly as the blocks show. Keep each of these: the pauldron's round gunmetal neck, a ribbed drum
+between chest and pauldron, turning about the shoulder joint; the round dark cover cap that shows in the notch of the pauldron's lower edge; a thin round gunmetal
+ring across the top of the upper arm, just under the pauldron, where it turns; the elbow, which bends at two geared axles: on each side TWO round dark caps, one above the other,
+joined by a dark link plate; the wrist's short dark soft boot, a ribbed rubber sleeve from the end of the forearm to the wrist, with a slim dark neck below it; four fingers of three segments, a thumb of two segments on its own base; a light plate on the back of the hand.
+
+The arms are the hero: heavy, powerful, built to lift tonnes. Power comes from size, big clean planes and thick metal, not
+from small detail. Crisp angular facets, wide chamfers, deep dark gaps that show gunmetal frame, hex bolts in recessed wells in small groups at
+corners, one or two flush access hatches. No greebles, loose cables, thin pipes, antennas, weapons, blades, shields, nozzles, vents or fins that aren't in the blocks.
+
+Materials, as in image 4: thick satin warm off-white #D2C8BC plate, matching the robot exactly and not tanner or greyer; gunmetal
+#4C4C4B frame, joints and fingers; bare steel, a little lighter, only on sliding rods and pins; safety ochre #D4861D only where the blocks are
+ochre; one or two tiny plain red #C2332A bars on the forearm. Light edge wear. Crisp render, soft studio light, white background in every panel, thin navy
+frames. LEFT ARM is the dramatic one: low camera, strong form shadows, rim light along the pauldron's and forearm's edges. An original design: no known robot, no logo,
+emblem, people or scenery.
+
+ARM A, CLOSED ARMOUR: the arm of image 2, resolved. A fighter's arm, sealed. One massive faceted box sits on the shoulder, thick walled, its outer corners
+capped in ochre top and bottom, one flush square hatch on its outer face. One solid upper-arm block. One solid eight-sided gauntlet, broad just below the elbow and drawn in at the wrist,
+with an ochre bar on its front and rear outer corners and one dark slot on its front and back. Machinery shows only in the gaps: at the shoulder notch,
+the elbow and the wrist.
+
+- ELBOW: a short dark joint between two clean blocks of armour, on each side two stepped round caps one above the other on their link plate. No rams, no rods.
+- HAND: gunmetal fingers like carved blocks, flat-ended tips, one broad off-white plate on the back of the hand.

@@ -1,0 +1,41 @@
+Repaint the first image as a finished industrial-design concept sheet, 1536×1024, of an 18-metre robot and its new arms.
+The first image fixes the page: keep every panel, view, crop, label and outline exactly where it is and the size it is.
+Print only the words already there.
+
+FRONT, SIDE and BACK: the head, chest, tall backpack boosters, waist, hips and legs are finished approved art: keep them as they are. Only the
+arms, from pauldron to fist, are plain blocks there. SIDE shows the robot's left, facing the page's left; the few flat grey patches
+round the arm in it, and the plain dark patch between the two bells in BACK, are gaps to paint as the robot's own dark frame and plates.
+LEFT ARM is all blocks, seen from low in front of the robot's left: paint it as the same approved robot from images 2, 3 and 5, with its real head,
+crest, chest intake, hatch, waist, hip guards and booster, in the pose and place of the blocks. ELBOW shows the left elbow
+from behind and outside; HAND shows the left hand opened, from in front and outside. All six panels show the same arm. Left and right arms mirror.
+
+Give the block arms the robot's own finished surface without moving their outline or changing how many big pieces they have.
+Each arm hangs straight, angled out from the body exactly as the blocks show. Keep each of these: the pauldron's round gunmetal neck, a ribbed drum
+between chest and pauldron, turning about the shoulder joint; the round dark cover cap that shows in the notch of the pauldron's lower edge; a thin round gunmetal
+ring across the top of the upper arm, just under the pauldron, where it turns; the elbow, which bends at two geared axles: on each side TWO round dark caps, one above the other,
+joined by a dark link plate; the slim bare round wrist neck; four fingers of three segments, a thumb of two segments on its own base; a light plate on the back of the hand.
+
+The arms are the hero: heavy, powerful, built to lift tonnes. Power comes from size, big clean planes and thick metal, not
+from small detail. Crisp angular facets, wide chamfers, deep dark gaps that show gunmetal frame, hex bolts in recessed wells in small groups at
+corners, one or two flush access hatches. No greebles, loose cables, thin pipes, antennas, weapons, blades, shields, nozzles, vents or fins that aren't in the blocks.
+
+Materials, as in image 4: thick satin warm off-white #D2C8BC plate, matching the robot exactly and not tanner or greyer; gunmetal
+#4C4C4B frame, joints and fingers; bare steel, a little lighter, only on sliding rods and pins; safety ochre #D4861D only where the blocks are
+ochre; one or two tiny plain red #C2332A bars on the forearm. Light edge wear. Crisp render, soft studio light, white background in every panel, thin navy
+frames. LEFT ARM is the dramatic one: low camera, strong form shadows, rim light along the pauldron's and forearm's edges. An original design: no known robot, no logo,
+emblem, people or scenery.
+
+ARM B, OPEN RAMS: a working machine's arm, like a great excavator's, with armour only where it takes a blow. Wherever something moves, the armour is cut open and you
+see it work. Every ram has one job: a thick gunmetal barrel with a stepped gland, a bare steel rod, and a forked eye with a pin at each end. Chunky and few, like
+the robot's knee cylinders. Never thin, never a bundle of pipes.
+
+- Pauldron: a thick roof and outer wall standing on two armoured legs, front and rear, each with an ochre foot. The space under it is
+  open: a diagonal gunmetal brace, the big round clamp ring of the shoulder joint, and three short stout rams that move the arm, each hung from a thin neck at its upper end.
+- Upper arm: armour on the front and sides only. The back is open, with two big rams side by side running down it.
+- ELBOW: those two rams push on two forked gunmetal ears that stand out behind the elbow's middle link. The elbow is bare: on each side two round bearings, one above the
+  other, each with an ochre ring, and between them two meshing gears with a few big teeth.
+- Forearm: a short, thick, broad eight-sided armour block over the upper half only, one deep slot in its outer side with one ram lying in it. It stops well above the hand.
+- Wrist: at the end of the armour one thick gunmetal ring that turns. It carries exactly TWO rams, one behind the wrist and one on its outer side. Both come out of the
+  forearm through the ring and end in forked ears on the hand, level with the wrist. Between them a short dark cone and the slim bright bare neck. No other rams at the wrist.
+- HAND: a bare gunmetal hand: round steel hinge pins at every knuckle, a small off-white plate high on the back of the hand and one on each first finger segment. Below the
+  plate lie four short stout push rods, half sunk in grooves in the back of the hand, one to each finger's knuckle: each pushes its finger closed.

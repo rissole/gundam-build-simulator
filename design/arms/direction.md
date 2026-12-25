@@ -1,6 +1,6 @@
 # Left arm: how it is built (checkpoint 1)
 
-**Status:** waits for the user's yes. Nothing is detailed, modelled or playable yet. The right arm mirrors the left. The three looks (closed armour, open rams, great gauntlet) are the Look lead's sheets; everything here fits all three.
+**Status:** approved. **User, 2026-12-25: "Arm C+B, 1A, 2A / mast is great design!"** So: the great gauntlet's forearm and hand under the open shoulder ([sheets](../visual-design/arm-sheets.md)), the shoulder turns (1A), and the arm is built hanging from the mast (2A). Where a table below still compares options, the chosen one rules. Not detailed, modelled or playable yet. The right arm mirrors the left.
 
 **In short:** you hang a bare arm bone from a mast and build downwards. The arm stays bent at the elbow, so the forearm, wrist and hand are built standing on the floor. You plug in the oil and watch the elbow move for the first time, put your hand in a glove and the robot's fist closes with yours. Then the crane carries the arm up into the chest.
 
@@ -20,7 +20,7 @@ The robot fits its own head in a later set piece. With the shoulder as designed,
 | What changes in the chest | The shoulder socket's box, below. No part already modelled | Nothing |
 | What the robot can never do | – | Raise a hand above its chest or touch its face |
 
-**If you don't answer:** we plan for 1A and keep the shoulder models on hold. Adding it later would mean remaking them.
+**Chosen: 1A.**
 
 ### 2. How is the arm held while you build it?
 
@@ -35,7 +35,7 @@ The robot fits its own head in a later set piece. With the shoulder as designed,
 | Floor | About 3 × 6 m, 8.8 m tall | 2 × 9 m, and a second stand for the right arm: [25 m²](../game/handoff/swarm/F3-space.md) and [nine shelf places](../game/workshop-reorganise-plan.md) that the workshop needs |
 | Work to make | New mast; today's rig, its rails and the right arm's stand go | New supports for the thicker arm, and a roll ring |
 
-**If you don't answer:** we plan for 2A and build nothing yet.
+**Chosen: 2A.**
 
 ## Numbers
 
@@ -142,7 +142,7 @@ No two neighbours share a control, and there are no levers. **New** controls joi
 - **Workshop:** a place for the mast (3 × 6 m, 8.8 m clear, a crane way out at the top); drawers for about 400 part numbers; a pauldron of 2.25 × 1.90 × 2.40.
 - **Look:** the forearm's front edge starts about 0.7 below the elbow's middle; the upper arm's round seam sits 1.58 to 1.74 below the ball, under the motors' lower ends, and its armour starts at 1.78; in look B the bare wrist is 0.48 thick, with ram ears 0.50 from its middle; in A and C the ears are at 0.36, under a soft boot 0.86 across.
 - **Integration:** both arms now come from one loop as 22 supplied pieces each. The arm rig finds its balance from supplied pieces alone.
-- **Chest:** nothing until question 1 is answered.
+- **Chest:** the socket changes as listed under the turning joint.
 
 ## Checks
 
