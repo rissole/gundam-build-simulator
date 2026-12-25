@@ -34,6 +34,7 @@ const LEVER_DEGREES = 70.0
 const RACK_TRAVEL = .0816814
 const IDLER_PITCH_RADIUS = .182
 const COG_PITCH_RADIUS = .156
+const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 const CYAN = Color("3fe4ff")
 const RED = Color("ff3b30")
 const GREEN = Color("35e07a")
@@ -247,7 +248,7 @@ func _build_visuals() -> void:
 		var wall := Color("d6d8d2")
 		var t: float = a.wall
 		_stand_in(annex_root,"Shell",Vector3((a.x0+a.x1)/2,floor_y-t/2,(a.z0+a.z1)/2),Vector3(a.x1-a.x0,t,a.z1-a.z0),Color("9ea6a4"))
-		_stand_in(annex_root,"ShellCeiling",Vector3((a.x0+a.x1)/2,a.ceiling+t/2,(a.z0+a.z1)/2),Vector3(a.x1-a.x0,t,a.z1-a.z0),Color("58666b"))
+		_stand_in(annex_root,"ShellCeiling",Vector3((a.x0+a.x1)/2,a.ceiling+t/2,(a.z0+a.z1)/2),Vector3(a.x1-a.x0,t,a.z1-a.z0),Color(SLATE))
 		for z in [a.z0-t/2,a.z1+t/2]:_stand_in(annex_root,"ShellWall",Vector3((a.x0+a.x1)/2,(floor_y+a.ceiling)/2,z),Vector3(a.x1-a.x0,a.ceiling-floor_y,t),wall)
 		_stand_in(annex_root,"ShellWall",Vector3(a.x0-t/2,(floor_y+a.ceiling)/2,(a.z0+a.z1)/2),Vector3(t,a.ceiling-floor_y,a.z1-a.z0),wall)
 	parts.flicker = annex.find_child("FlickerStrip",true,false) if annex != null else null
@@ -255,7 +256,7 @@ func _build_visuals() -> void:
 	if door_scene != null:add_child(door_scene)
 	var d: Dictionary = spec.door
 	parts.leaf = _take(door_scene,"Leaf",leaf)
-	if parts.leaf == null:parts.leaf = _stand_in(leaf,"Leaf",_closed_leaf(),Vector3(d.leaf,d.y1-d.y0,d.z1-d.z0),Color("58666b"))
+	if parts.leaf == null:parts.leaf = _stand_in(leaf,"Leaf",_closed_leaf(),Vector3(d.leaf,d.y1-d.y0,d.z1-d.z0),Color(SLATE))
 	parts.lamp = door_scene.find_child("Lamp",true,false) if door_scene != null else null
 	if parts.lamp == null:parts.lamp = _stand_in(self,"Lamp",Vector3(d.x0-.05,d.y1+.19,(d.z0+d.z1)/2),Vector3(.1,.1,.1),RED)
 	_lamp_material = StandardMaterial3D.new()
@@ -267,7 +268,7 @@ func _build_visuals() -> void:
 	if lock != null:annex_root.add_child(lock)
 	var h: Array = spec.lock.housing
 	if lock == null:
-		_stand_in(annex_root,"Housing",Vector3((h[0]+h[1])/2,(h[4]+h[5])/2,(h[2]+h[3])/2),Vector3(h[1]-h[0],h[5]-h[4],h[3]-h[2]),Color("58666b"))
+		_stand_in(annex_root,"Housing",Vector3((h[0]+h[1])/2,(h[4]+h[5])/2,(h[2]+h[3])/2),Vector3(h[1]-h[0],h[5]-h[4],h[3]-h[2]),Color(SLATE))
 	parts.pin = lock.find_child("Pin",true,false) if lock != null else _stand_in(annex_root,"Pin",Vector3(-14.64,6.14,5.10),Vector3(.12,.04,.04),Color("c8322a"))
 	parts.lever = lock.find_child("Lever",true,false) if lock != null else _stand_in(annex_root,"Lever",Vector3(-14.67,5.92,5.65),Vector3(.22,.05,.05),Color("c8322a"))
 	parts.pin_axis = lock.find_child("PinAxis",true,false) if lock != null else null
@@ -277,7 +278,7 @@ func _build_visuals() -> void:
 	if props != null:annex_root.add_child(props)
 	var lectern: Dictionary = spec.lectern
 	if props == null:
-		_stand_in(annex_root,"Lectern",Vector3(lectern.x,floor_y+lectern.size[1]/2,lectern.z),_vec(lectern.size),Color("58666b"))
+		_stand_in(annex_root,"Lectern",Vector3(lectern.x,floor_y+lectern.size[1]/2,lectern.z),_vec(lectern.size),Color(SLATE))
 	parts.orientation_manual = _take(props,"OrientationManual",annex_root)
 	if parts.orientation_manual == null:parts.orientation_manual = _stand_in(annex_root,"OrientationManual",Vector3(lectern.x,floor_y+lectern.size[1]+.01,lectern.z),Vector3(.21,.01,.3),Color("e8e6df"))
 	var balcony := _model("balcony")
@@ -386,7 +387,7 @@ func _build_lights() -> void:
 		var light := OmniLight3D.new()
 		light.position = _vec(at)
 		light.omni_range = 8.0
-		light.light_energy = 1.1
+		light.light_energy = .8
 		light.light_color = Color("e9f2f7")
 		light.shadow_enabled = false
 		annex_root.add_child(light)

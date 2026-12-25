@@ -51,7 +51,12 @@ void fragment() {
 	float deck = marks(0.6, COLOR.a) * step(0.9, model_normal.y);
 	float panel = marks(0.8, COLOR.a) * step(0.12, min(UV2.x, UV2.y));
 	float chips = smoothstep(0.90, 0.96, grain) * step(0.95, COLOR.a);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// The browser's renderer hands over vertex colours already linear.
+	vec3 paint = COLOR.rgb;
+#else
 	vec3 paint = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, COLOR.rgb));
+#endif
 	// Rubber is one flat black: no paint grain, no sheen.
 	vec3 color = paint * mix(mix(0.84, 1.04, grain), 1.0, rubber);
 	color = mix(color, vec3(0.34, 0.36, 0.34), chips * 0.65);

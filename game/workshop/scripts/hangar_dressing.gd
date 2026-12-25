@@ -13,7 +13,11 @@ extends RefCounted
 ## roofs that keep the key out. Compatibility draws at most 32 all-round lamps a
 ## frame and 8 a mesh.
 const KEY = 0.5
+## Compatibility adds a shadowed light to the finished picture, past the screen's
+## colour curve, where the same energy burns the floor out.
+const KEY_COMPATIBILITY = 0.045
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
+const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 ## A layer no lamp lights: the deep aisles' roofs, right above their lamps.
 const UNLIT_LAYER = 1 << 19
 # Inner faces: axis, plane, inward sign.
@@ -67,10 +71,10 @@ func _environment(env: Environment, key: DirectionalLight3D) -> void:
 	env.ssao_light_affect = .25
 	# From high in the south-east: it lights the gantry's and rigs' hall side.
 	key.rotation_degrees = Vector3(-59,143,0)
-	key.light_energy = KEY
+	key.light_energy = KEY_COMPATIBILITY if RenderingServer.get_current_rendering_method() == "gl_compatibility" else KEY
 	key.light_color = Color("fff6ea")
 	key.shadow_opacity = 1.0
-	key.light_angular_distance = 1.2
+	key.shadow_blur = 2.0
 
 ## What the hall gives back to its surfaces, painted once: bright lamp rows
 ## overhead, pale walls with darker frames round the horizon, the floor below.
@@ -85,9 +89,9 @@ func _hall_sky() -> Sky:
 			var color: Color
 			if up > 28.0:
 				var lamp: bool = fposmod(around*8.0,1.0) < .55 and fposmod(up,20.0) < 9.0
-				color = Color("ffffff") if lamp else Color("d9dbdd")
+				color = Color("ffffff") if lamp else Color("dcdddf")
 			elif up > -6.0:
-				color = Color("8f979d") if fposmod(around*12.0,1.0) < .12 else Color("e4e2e1")
+				color = Color("8f979d") if fposmod(around*12.0,1.0) < .12 else Color("eceaea")
 			else:color = Color("bab5b2")
 			image.set_pixel(x,y,color)
 	image.generate_mipmaps()
@@ -99,24 +103,24 @@ func _hall_sky() -> Sky:
 
 func _materials() -> void:
 	var concrete = _noise_texture()
-	for i in 4:mats["slab%d" % i] = Surfaces.concrete(_mat(["bab5b3","b7b2b0","bcb7b5","b8b4b2"][i],.6))
+	for i in 4:mats["slab%d" % i] = Surfaces.concrete(_mat(["b3adac","b1abaa","b5afae","b2acab"][i],.6))
 	mats.joint = _mat("7d7a79",.95)
-	mats.epoxy = Surfaces.concrete(_mat("b4afad",.55),5.0)
+	mats.epoxy = Surfaces.concrete(_mat("b1abaa",.55),5.0)
 	mats.line = _mat("f8a407",.7)
-	mats.dado = _triplanar(_mat("c3c1c0",.88),concrete,null,.3)
-	mats.cladding = _triplanar(_mat("d2cfcf",.8),null,_rib_texture(false),1.0/.6)
-	mats.upper = _mat("d2cfcf",.85)
+	mats.dado = _triplanar(_mat("d6d2d2",.88),concrete,null,.3)
+	mats.cladding = _triplanar(_mat("e6e2e2",.8),null,_rib_texture(false),1.0/.6)
+	mats.upper = _mat("e6e2e2",.85)
 	mats.glazing = _mat("30383e",.3,0,"c3d6e2",.8)
-	mats.mullion = _mat("5c6977",.6)
-	mats.truss = Surfaces.coating(_mat("5c6977",.6))
-	mats.deck = _triplanar(_mat("d6d5d5",.8),null,_rib_texture(false),1.0/.8)
+	mats.mullion = _mat(SLATE,.6)
+	mats.truss = Surfaces.coating(_mat(SLATE,.6))
+	mats.deck = _triplanar(_mat("e6e4e4",.8),null,_rib_texture(false),1.0/.8)
 	mats.fixture = _mat("393e44",.6)
 	mats.lens = _mat("202020",.3,0,"fff3dc",1.0)
 	mats.led = _mat("202020",.3,0,"f1f6fa",1.0)
 	mats.door = _triplanar(_mat("9aa5ab",.7),null,_rib_texture(true),1.0)
-	mats.frame = _mat("5c6977",.6)
+	mats.frame = _mat(SLATE,.6)
 	mats.hazard = _triplanar(_mat("ffffff",.6),hazard_texture(),null,1.0/.4)
-	mats.panel = _mat("5c6977",.6)
+	mats.panel = _mat(SLATE,.6)
 	mats.status = _mat("0a2010",.4,0,"3cf06e",1.0)
 	mats.amber = _mat("201404",.4,0,"ffb040",1.0)
 	# Muted and matte so fire points read as building fabric, not interactables.
@@ -144,7 +148,7 @@ func _noise_texture() -> ImageTexture:
 	var image = Image.create_empty(128,128,false,Image.FORMAT_RGB8)
 	for y in 128:
 		for x in 128:
-			var v = lerpf(.86,1.0,source.get_pixel(x,y).r)
+			var v = lerpf(.94,1.0,source.get_pixel(x,y).r)
 			image.set_pixel(x,y,Color(v,v,v))
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)

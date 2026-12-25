@@ -20,7 +20,7 @@ const FINISH = preload("res://scripts/gantry_finish.gdshader")
 ## finish (gantry_finish.gdshader's; 4, matte rubber, is rig_finish.gdshader's
 ## alone), chamfer. From graphite down they are for rigs (rig_builder.gd, rig_kit.gd).
 const ROLES := {
-	"frame": ["58666b",0,.012],      # slate structure
+	"frame": ["5d6a78",0,.012],      # slate structure: the one slate of the whole hall
 	"foundation": ["39464b",0,.006], # base plates, foot plates, grout pads
 	"deck": ["465359",2,.002],       # deck plates, treads, leaves
 	"rail": ["bb893b",1,.005],       # ochre: fixed rails and stairs

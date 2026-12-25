@@ -16,6 +16,7 @@ static func maps() -> Dictionary:
 	var rough = Image.create_empty(SIZE,SIZE,false,Image.FORMAT_RGB8)
 	var normal = Image.create_empty(SIZE,SIZE,false,Image.FORMAT_RGB8)
 	var paint = Image.create_empty(SIZE,SIZE,false,Image.FORMAT_RGB8)
+	var coat = Image.create_empty(SIZE,SIZE,false,Image.FORMAT_RGB8)
 	for y in SIZE:
 		for x in SIZE:
 			var cloud = broad.get_pixel(x,y).r
@@ -23,7 +24,7 @@ static func maps() -> Dictionary:
 			# Pale sealed concrete: faint patches, fine aggregate, gentle parallel scuffs.
 			# World mapping keeps their scale independent of each slab's size.
 			var scuff = pow(maxf(0.0,sin(TAU*y/16.0)),16.0)*smoothstep(.45,.7,cloud)
-			var value = clampf(.89+cloud*.12+grit*.03-scuff*.02,.85,1.0)
+			var value = clampf(.93+cloud*.07+grit*.02-scuff*.01,.9,1.0)
 			albedo.set_pixel(x,y,Color(value,value,value))
 			var polish = smoothstep(.35,.67,cloud)
 			var r = clampf(.88-polish*.52+grit*.06+scuff*.10,.3,.96)
@@ -34,7 +35,10 @@ static func maps() -> Dictionary:
 			normal.set_pixel(x,y,Color(n.x,n.y,n.z))
 			var coating = .84+cloud*.12+grit*.04
 			paint.set_pixel(x,y,Color(coating,coating,coating))
-	var sources = {"albedo":albedo,"roughness":rough,"normal":normal,"paint":paint}
+			# The same wear for materials that multiply by it: about 1, as painted.
+			var film = .94+cloud*.06+grit*.02
+			coat.set_pixel(x,y,Color(film,film,film))
+	var sources = {"albedo":albedo,"roughness":rough,"normal":normal,"paint":paint,"coat":coat}
 	for entry in sources:
 		var source: Image = sources[entry]
 		source.generate_mipmaps()
@@ -52,10 +56,9 @@ static func coating(mat: StandardMaterial3D, tile_metres: float = 1.5) -> Standa
 	var textures = maps()
 	# Local mapping: painted equipment can move without sliding through its wear.
 	_mapping(mat,tile_metres,false)
-	mat.albedo_texture = textures.paint
-	mat.roughness = .85
-	mat.roughness_texture = textures.roughness
-	mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	mat.albedo_texture = textures.coat
+	# One even sheen: patches of gloss read as camouflage under a bright hall.
+	mat.roughness = .6
 	mat.normal_enabled = true;mat.normal_texture = textures.normal;mat.normal_scale = .18
 	return mat
 

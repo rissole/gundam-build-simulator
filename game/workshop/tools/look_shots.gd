@@ -5,8 +5,12 @@ extends SceneTree
 ## The launch, stage preparation, camera, light and quality settings are the player's own.
 ## A place is where a player's feet stand, so every picture is a view the game can give.
 ## A place with an eye and a fov instead matches a painted view exactly.
+## "take" fetches a part from its shelf with E first and keeps it in the hands: the manual's
+## cue then shows where it goes. "cue" holds the pulsing glows halfway, so pictures compare.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
+const PlayerDriver = preload("res://tests/kit/player_driver.gd")
+const CueMarker = preload("res://scripts/manual_cue_marker.gd")
 const SIZE = Vector2i(1600,900)
 ## Frames after which a view counts as settled: volumetric fog blends over about ten.
 const SETTLE_FRAMES = 14
@@ -96,6 +100,7 @@ func take(place: Dictionary, stage: String) -> void:
 	var player: CharacterBody3D = game.player
 	var feet := feet_of(place)
 	game.set_process(true);game.set_physics_process(true)
+	if place.has("take"):await fetch(place.take)
 	if feet != Vector3.INF:
 		player.global_position = feet
 		player.velocity = Vector3.ZERO
@@ -123,6 +128,7 @@ func take(place: Dictionary, stage: String) -> void:
 	while steady < SETTLE_FRAMES and frames < MAX_FRAMES:
 		if feet != Vector3.INF:player.global_position = Vector3(feet.x,player.global_position.y,feet.z)
 		aim(place)
+		if place.has("cue"):hold_pulse()
 		if steady == SETTLE_FRAMES-1 and not place.has("hud"):
 			# The aim outline is the crosshair's; the manual's own glows stay.
 			game.set_process(false)
@@ -153,6 +159,26 @@ func close_panels(place: Dictionary) -> void:
 		"manual":game.hud.browser.close_browser()
 		"paused":game.set_paused(false)
 		"stages":game.hud.stage_picker.close_picker()
+
+func fetch(family: String) -> void:
+	var driver := PlayerDriver.new(game)
+	var bin: Node3D = game.bins[game.storage.by_family[family]]
+	var stand: Vector3 = bin.global_transform*Vector3(0,0,1.3)
+	game.camera.fov = field_of_view
+	driver.stage_pose("at the shelf of "+family,Vector3(stand.x,.01,stand.z));await physics_frame;await physics_frame
+	driver.look(bin.global_transform*Vector3(0,.13,.27));await driver.frames(4)
+	driver.tap(KEY_E);await driver.frames(20)
+	print("FETCH\t",family,"\t",game.model.held_item(),"\t",bin.global_position)
+
+func hold_pulse() -> void:
+	for mesh in game.find_children("*","MeshInstance3D",true,false):
+		var glow: Material = mesh.material_override
+		if not glow is ShaderMaterial or glow.shader != CueMarker.GLOW or glow.has_meta("held"):continue
+		glow.set_meta("held",true)
+		var levels: Array = ["dim_alpha","bright_alpha"].map(func(name):
+			var level = glow.get_shader_parameter(name)
+			return level if level != null else RenderingServer.shader_get_parameter_default(CueMarker.GLOW.get_rid(),name))
+		for name in ["dim_alpha","bright_alpha"]:glow.set_shader_parameter(name,(levels[0]+levels[1])/2)
 
 ## Where the player stands for this place; INF leaves them where the stage put them.
 func feet_of(place: Dictionary) -> Vector3:

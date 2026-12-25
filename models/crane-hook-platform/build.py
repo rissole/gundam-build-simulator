@@ -99,7 +99,7 @@ def finish(name, rgb, metal=0, rough=.45, glow=0):
 
 
 gold = finish("Safety yellow", "f6ad22", .06, .36)
-steel = finish("Slate enamel", "586a80", .24)
+steel = finish("Slate enamel", "5d6a78", .24)
 black = finish("Graphite", "31363e", .12)
 alloy = finish("Machined steel", "b3b9bf", .7, .32)
 lens = finish("Work lamp", "ffe9bd", 0, .25, .75)

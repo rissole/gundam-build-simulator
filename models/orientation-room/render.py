@@ -123,7 +123,7 @@ def render(name, source):
         rack = -26 if name=='old-spawn' else json.loads((HERE/'placement-changes.json').read_text()).get('rack',{}).get('x',-26)
         workshop(rack)
         for x in (-31,-24,-17):
-            light(dict(id='existing',type='omni',color='#e9f2f7',energy=1.1,range=8,position=(x,9.1,3.2)))
+            light(dict(id='existing',type='omni',color='#e9f2f7',energy=.8,range=8,position=(x,9.1,3.2)))
         if name=='mid-room':
             bpy.data.objects["OrientationManual"].hide_render = True
         else:
