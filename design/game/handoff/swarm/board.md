@@ -31,7 +31,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | [P4](P4.md) the core from single pieces: latch, heart, coils | Build Sequence, with builders | on main: 770 pieces, 154 part numbers, 87 pages; reviewer "Merge", "Launch all nine". User, 2026-12-25: "Core springs A", the latch's springs stay in sight | `224e0c83` | |
 | M2 the core's nine models | Astra, Modelling accepted | on main, all nine; [for the game](../../../torso/core/for-the-game.md) | `d0551aca` (squashed) | |
 | C-I1 the core's parts in the game | Integration | finishes, stock screws, parts and models; no room or steps yet | `swarm/C1` | the core's place comes from W1c |
-| M3 the chest's models | Modelling writes briefs, Astra models | briefs for runs 1 to 5 of 17 | `swarm/M3` | |
+| M3 the chest's models | Modelling writes briefs, Astra models | tool and briefs for runs 1 to 5 of 17 ready; runs 1 and 2 queued behind W1c, 3 to 5 wait for a look at run 1. Before run 6: exact shoulder balls. Before 9 and 10: finishes for clear and blue glass, leather, motor green (Look) | `cad17ba0`, never push, squash | |
+| CH3 one number, one shape | Build Sequence | after CH2's fixes: 83 chest numbers cover a mirrored pair (13 in runs 1 to 5), and CH-170, 195, 660, 867, 883, 977-F have two shapes. List: `swarm/M3`, `M3-handoff.md` | | CH2 |
 | L2 turning the leg over | Integration | accepted, on main (batch 2); four small refusals go to L1b slice 2 | `a394415c` | |
 | [L3](L3.md) engine cradle, front stays, first turnover in the build | Integration | **on main** (batch 4), tests and stage sequence green. Leg build tables updated to match | `b9659a3b` | |
 | T2 the rear-up trip tests in half the time | Integration | on main (80 s and 61 s on GitHub) | `9e9f8582` | |
