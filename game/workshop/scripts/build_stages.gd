@@ -668,7 +668,7 @@ func _leg_build(side: String) -> String:
 		# there goes on, never before; the rest once the leg is front up again.
 		var rear_up: bool=crane.tasks[trip].get("leg_pose","")=="rear_up"
 		if rear_up:supply_rig(crane,false)
-		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up))
+		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up and not sid in THIGH_RUNS))
 		error=_shut_latches(owner)
 		if error.is_empty() and rear_up:error=_knee_cylinders()
 		if not error.is_empty():return error

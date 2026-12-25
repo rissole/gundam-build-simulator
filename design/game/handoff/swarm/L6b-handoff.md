@@ -15,6 +15,7 @@ Branch `swarm/L6b`. **Plays:** Left-leg construction, 67 pages (was 63): 36 "Fee
 ## How it works
 - `scripts/line_couplings.gd`: nuts follow the hand wheels' gesture (`rig_controls.gd`), clockwise on. Until the mouse moves, the grip ring circles by itself.
   `front_up` ends wait for the leg as it lies when built; the rest wait for the leg rear up, as their run does. A nut half wound isn't saved: it loads undone.
+- Stages work them too: `build_stages.gd` `_thigh_runs`, each end from its own walkway (`walkway` in the coupling's data). Tests get the runs from `cradle_trip`.
 - The inner thigh plate waits for all 13, and names the first one open (`gate_refusal`).
 - Tests: `thigh_lines_input_test`, `line_couplings_input_test`, `hose_ends_input_test`, and the outer hoses in `manifold_input_test`.
 
