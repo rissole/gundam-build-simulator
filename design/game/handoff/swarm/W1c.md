@@ -1,6 +1,7 @@
 # W1c: the workshop plan, third round (Astra)
 
-**Don't launch yet:** waits for BP3's final part lists in `../BP1/design/torso/backpack/parts/`. Rules of [W1](W1.md) and [W1b](W1b.md) stand. Write only in `design/game/workshop-upper-body/`.
+**Launched 2026-12-25.** Parts lists, read only: backpack `../BP1/design/torso/backpack/parts/storage.csv` (count, size, weight, place), `whole.csv` (page order, where each page is built) and "Limits for others" in its `direction.md`; chest `../M3/design/torso/chest/parts/*.csv` (use this copy, not `../CH1`, which is being edited); core `design/torso/core/core-components.csv`.
+Rules of [W1](W1.md) and [W1b](W1b.md) stand. Write only in `design/game/workshop-upper-body/`.
 
 A reviewer checked round 2. Machine layout: accept with fixes. Storage: once more.
 
@@ -18,6 +19,8 @@ A reviewer checked round 2. Machine layout: accept with fixes. Storage: once mor
 6. **Boosters from BP3's lists,** each engine counted. **Arms and head at the chest's density,** 15 numbers a column, with 30% growth.
 7. **Hardware near its use.** 130 of the chest's 134 hardware numbers aren't used by the core, and 83 serve one list. Chest hardware goes at aisle 6's mouth, or aisle 5's for the armour stand. One home a number still holds. Expected: lift 45.8 → 26 m, dock 55.3 → 38, track 36.3 → 22, armour stand 53.6 → 37.
 8. **Leave leg and foot stock where it is** at the mouths of aisles 1, 2 and 5: moving it back 4 to 10 m isn't needed and adds 8 to 21 m a trip.
-9. Slice 1 is being built already ([W2](W2.md)): aisle 3 deep and one hardware bank at its mouth. Start your slices after it.
+9. Slice 1 is in the game ([W2](W2.md)): aisle 3 deep and one hardware bank at its mouth. Read `game/workshop/assets/workshop-layout.json` again and start your slices after it. The left knee cylinders are taking the places aisle 1 keeps for them; leave those free.
+10. **New since round 2:** the backpack's loose floor stands, hoists, rig inserts, bell cradles and three rides (its "Limits for others"); 18 more chest part numbers; the chest's armour stand has clamps that hold a plate while it is screwed.
+11. **The core is built into the game next.** Make its place (stands, benches, shelves, ride) one slice that can be built before anything of the chest, list it first, and give exact positions.
 
 plan.py must draw the same files on every run, and its checks must include 1 to 7.
