@@ -15,7 +15,7 @@ Slice 1 is finished on `swarm/L4` and ready to merge. Start with [L4-plan.md](L4
 
 - **Aim** (`targeting.gd`): a ready control on the work (only the roll ring's pin and the harness latches) beats a hole that can't take the part yet, but only when the aim is nearer to it than to any hole. `connection_discovery_test` has both sides.
 - **Stage runner** (`build_stages.gd` `_leg_build`): after a rear-up trip it fits only the rear-up slots (`fitting_only`), turns the leg front up, then fits the rest. A new slot fitted rear up needs `fitting_only`.
-- **Geometry review:** stands ride a walkway that has moved, and a page whose objectives raise one is judged from up there. The 5 findings are gone with no known-findings entry. Parts made too big on purpose (lower bracket, kneecap bracket) still fail it.
+- **Geometry review:** stands ride a walkway that has moved, and a page whose objectives raise one is judged from up there. The 5 findings are gone with no known-findings entry. A lower bracket made too big on purpose fails from every stand. The kneecap bracket is judged weakly: 8 of 32 samples, all from the LOW walkways. Made 0.4 m wider it failed, 0.16 m deeper it passed, and the reviewer's own oversized ones never failed. A walkway move the rig refuses is only printed in the snapshot's log.
 - **Rear thigh stays:** `leg_armour_gantry_test` skips the upper brackets' coarse boxes only while the stay is under 2 cm off its seat; `leg_armour_test` clears the real triangles along the same way in.
 
 ## Slice 2: what to know
@@ -33,8 +33,8 @@ Piston seals and wear ring on LG-343; rod seal and O-ring in the gland LG-342; a
 
 ## Test times
 `leg_armour_input_test` supplies the cradle's trip (the leg set in each pose), since `rear_up_ride_test` and `rear_up_return_test` work it by hand. `rest()` keeps the aim and cues off in frames with nothing to aim at; use it in new input tests.
-On GitHub (ceed3279): `leg_armour_input_test` 86 s (was 173 s, then over the 180 s limit), `rear_up_ride_test` 64 s (was 123 s, then over the limit), `rear_up_return_test` 68 s (was 105 s).
-Still near the limit, and not touched here: `foot_rig_refusals_test` 170 s, `leg_turnover_input_test` 168 s, `calf_armour_input_test` 153 s.
+On GitHub, two runs: `leg_armour_input_test` 86 and 100 s (was 173 s, then over the 180 s limit), `rear_up_ride_test` 64 and 53 s (was 123 s, then over the limit), `rear_up_return_test` 68 and 50 s (was 105 s).
+Still near the limit, and not touched here: `foot_rig_refusals_test` 170 s, `leg_turnover_input_test` 168 s, `calf_armour_input_test` 153 and 109 s.
 A click that fits a part takes about 0.27 s of game time beside a nearly finished leg. Worth a look by whoever next does performance.
 
 ## Not proven

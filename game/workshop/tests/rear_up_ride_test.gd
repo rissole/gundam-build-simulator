@@ -149,9 +149,6 @@ func throw_walkway(side: String, notch: int, label: String) -> bool:
 	expect(rail.get("gallery_"+side)==float(notch),"%s: the walkway gets there (%.2f) %s"%[label,rail.get("gallery_"+side),rail.blocked_reason])
 	return rail.get("gallery_"+side)==float(notch)
 
-## Walks along the floor the player is on to the nearest places that really see the
-## connection, and clicks. `enough`: how many of them, 0.1 m apart, there must be (0: a part
-## held up in front of the player, which hides its own seat).
 ## A knee bracket's four washers and bolts, from pockets.
 func bracket_bolts(bracket: String) -> bool:
 	for n in range(1,5):
@@ -160,6 +157,9 @@ func bracket_bolts(bracket: String) -> bool:
 			if not await walked_fit("%s/%s_%d"%[bracket,part[0],n]):return false
 	return true
 
+## Walks along the floor the player is on to the nearest places that really see the
+## connection, and clicks. `enough`: how many of them, 0.1 m apart, there must be (0: a part
+## held up in front of the player, which hides its own seat).
 func walked_fit(sid: String, enough: int = 10, settle_ticks: int = 3) -> bool:
 	var here: Vector3=game.player.global_position
 	var within:=floor_places(sid);var stands: Array=within.filter(func(feet):return enough==0 or open_view(feet,sid,scene))
