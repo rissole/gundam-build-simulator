@@ -47,8 +47,15 @@ static func fitted(text: String, face: Font, cap: float, room: float) -> float:
 	return minf(cap,room/maxf(width(text,face),.001))
 
 ## Pixels between the middle of a centred line's box and the middle of its capitals.
-static func _drop(face: Font) -> float:
+static func drop(face: Font) -> float:
 	return (face.get_ascent(GLYPH)-face.get_descent(GLYPH))/2-capitals(face)*GLYPH/2
+
+## The part of a line that is ink, from a comma's tail to the capitals' tops, in
+## the label's own frame. Its AABB is the typeface's line, half as high again.
+static func ink(label: Label3D) -> AABB:
+	var line := label.get_aabb()
+	var cap: float = capitals(label.font)*label.font_size*label.pixel_size
+	return AABB(Vector3(line.position.x,-cap*.8,0),Vector3(line.size.x,cap*1.3,0))
 
 ## One printed line centred on `at`, facing +Z of `parent` (turned by `basis`).
 static func words(parent: Node3D, text: String, at: Vector3, cap: float, colour: Color = CREAM, face: Font = SIGN, basis: Basis = Basis.IDENTITY) -> Label3D:
@@ -57,7 +64,7 @@ static func words(parent: Node3D, text: String, at: Vector3, cap: float, colour:
 	label.font = face
 	label.font_size = GLYPH
 	label.pixel_size = cap/capitals(face)/GLYPH
-	label.offset = Vector2(0,_drop(face))
+	label.offset = Vector2(0,drop(face))
 	label.modulate = colour
 	dress(label)
 	label.transform = Transform3D(basis,at)
@@ -95,7 +102,7 @@ static func stencil(parent: Node3D, text: String, at: Vector3, cap: float, colou
 	mesh.pixel_size = cap/capitals(STENCIL)/64
 	mesh.depth = 0.0
 	mesh.curve_step = 2.0
-	mesh.offset = Vector2(0,_drop(STENCIL)*64/GLYPH)
+	mesh.offset = Vector2(0,drop(STENCIL)*64/GLYPH)
 	mesh.text = text
 	var node := MeshInstance3D.new()
 	node.name = "Stencil"

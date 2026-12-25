@@ -274,7 +274,7 @@ func hardware_aim() -> void:
 		var bin: Node3D = game.bins[game.storage.by_family[drawer.family]]
 		var boxes: Array = []
 		for sign in [bin.get_node("PartImage")]+bin.find_children("*","Label3D",true,false):
-			var box: AABB = sign.transform*sign.get_aabb()
+			var box: AABB = sign.transform*(preload("res://scripts/lettering.gd").ink(sign) if sign is Label3D else sign.get_aabb())
 			boxes.append(Rect2(box.position.x,box.position.y,box.size.x,box.size.y))
 		var front := Rect2(-drawer.w/2,-drawer.h/2,drawer.w,drawer.h)
 		for i in boxes.size():

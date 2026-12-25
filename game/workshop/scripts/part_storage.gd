@@ -145,11 +145,13 @@ func _aisle(section: Dictionary) -> void:
 	solid.collision_layer = PhysicsLayers.WORLD
 	add_child(solid,true)
 	_collision(solid,Vector3(section.cx,middle,z),Vector3(section.width+.16,top-bottom,.08))
-	var sign := Lettering.enamel(self,Vector3(section.cx,middle,z+.03),Vector2(1.6,.45))
-	Lettering.words(sign,str(int(section.n)),Vector3(-.60,0,Lettering.ENAMEL),.27)
-	var title: String = section.title.to_upper()
-	Lettering.words(sign,title,Vector3(.13,.068,Lettering.ENAMEL),Lettering.fitted(title,Lettering.SIGN,.15,1.13))
-	Lettering.words(sign,section.codes,Vector3(.13,-.118,Lettering.ENAMEL),.075,Lettering.CREAM,Lettering.PLAIN)
+	# Lettered on both faces where people walk behind it.
+	for side in [1] if hung else [1,-1]:
+		var sign := Lettering.enamel(self,Vector3(section.cx,middle,z+side*.03),Vector2(1.6,.45),Basis(Vector3.UP,0.0 if side>0 else PI))
+		Lettering.words(sign,str(int(section.n)),Vector3(-.60,0,Lettering.ENAMEL),.27)
+		var title: String = section.title.to_upper()
+		Lettering.words(sign,title,Vector3(.13,.068,Lettering.ENAMEL),Lettering.fitted(title,Lettering.SIGN,.15,1.13))
+		Lettering.words(sign,section.codes,Vector3(.13,-.118,Lettering.ENAMEL),.075,Lettering.CREAM,Lettering.PLAIN)
 
 func _column(column: Dictionary, parent: Node3D = self) -> void:
 	var frame := Node3D.new()

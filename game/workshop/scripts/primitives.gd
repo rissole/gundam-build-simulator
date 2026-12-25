@@ -66,6 +66,7 @@ func sign_text(parent: Node3D, text: String, pos: Vector3, font_size: int = 36, 
 	label.pixel_size = pixel_size/2.0
 	label.modulate = color
 	label.font = Lettering.SIGN
+	label.offset = Vector2(0,Lettering.drop(Lettering.SIGN)*label.font_size/Lettering.GLYPH)
 	Lettering.dress(label)
 	parent.add_child(label)
 	return label

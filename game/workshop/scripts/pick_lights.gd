@@ -145,8 +145,9 @@ func _fill(lamps: MultiMesh, at: Array[Transform3D]) -> void:
 	for i in at.size():lamps.set_instance_transform(i,at[i])
 	lamps.visible_instance_count = at.size()
 
-## Just over the label: a shelf's front edge, or the top of a drawer's own front.
+## Clear of the number: a shelf's front edge, over a drawer's label, or the lip a
+## bank drawer is pulled by.
 static func _lamp_at(bin: Node3D) -> Vector3:
-	if bin.has_meta("front"):return Vector3(0,bin.get_meta("front").y/2-.008,.285)
+	if bin.has_meta("front"):return Vector3(0,.012-bin.get_meta("front").y/2,.288)
 	if bin.get_meta("drawer",false):return Vector3(0,bin.find_child("PartID",false,false).position.y+.06,.292)
 	return Vector3(0,.008,.30)
