@@ -11,7 +11,7 @@ func run() -> void:
 func pipes() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game);pace=4
-	if not dock(carrier) or not supplied(["shin","fork","spar"]) or not knee_done():return
+	if not dock(carrier) or not await supplied(["shin","fork","spar"]) or not knee_done():return
 	expect(asks("propellant_pipes")=="fit","the leg rear up and the walkways in, the page starts with the pipes: "+asks("propellant_pipes"))
 	if not await carried_in("propellant_pipes","lg-503-l") or not await carried_in("hydraulic_pipes","lg-501-l"):return
 	expect(asks("propellant_pipes")=="done","both pairs in, their page is done: "+asks("propellant_pipes"))

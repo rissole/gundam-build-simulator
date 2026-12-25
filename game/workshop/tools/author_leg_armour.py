@@ -139,8 +139,8 @@ REAR_UP = (dict(machine="leg_rail", state=dict(lifted=True, roll=180)), "Roll th
 CLAMPS = [f"clamp_{n}/bolt_1" for n in range(1, 5)]
 def _couplings():
     """What the player joins at each run's ends (scripts/line_couplings.gd). `box` holds the end's own
-    closed shells, which come out of the model; `axis` is the way back off it, `back` how far, `turn` how
-    many turns that takes, `aim` a point seen from where it is worked. The nuts and the collar are worked
+    closed shells, which come out of the model; `axis` is the way back off it, `back` how far (the hoses
+    bend close behind their ends), `turn` how many turns that takes, `aim` a point seen from where it is worked. The nuts and the collar are worked
     with the leg rear up, as their run goes on. The knee cylinders hide the hose ends and leads from
     there: `front_up`, they are joined from the floor under the knee."""
     out = {}
@@ -159,12 +159,12 @@ def _couplings():
         x = span(s, .1449, .1715)
         for n, y in ((1, 6.86), (2, 6.80)):
             add(f"{side}_nut_{n}", slot, part, f"{side}_nuts", "nut", f"{side.capitalize()} hose nut", "Tighten the hose nuts",
-                [x[0], y - .0155, .379], [x[1], y + .0155, .411], [s, 0, 0], .02, [s * .16, y, .411], 2)
+                [x[0], y - .0155, .379], [x[1], y + .0155, .411], [s, 0, 0], .012, [s * .16, y, .411], 2)
     for side, s, slot, part in sides:
         x = span(s, .209, .2955)
         for n, y in ((1, 6.3), (2, 6.245)):
             add(f"{side}_end_{n}", slot, part, "hose_ends", "push", f"{side.capitalize()} hose end", "Push the hose ends on",
-                [x[0], y - .0165, .513], [x[1], y + .0165, .5455], [-s, 0, 0], .03, [s * .222, y, .545], front_up=True)
+                [x[0], y - .0165, .513], [x[1], y + .0165, .5455], [-s, 0, 0], .018, [s * .222, y, .545], front_up=True)
     for side, s, slot, part in sides:
         x = span(s, .3015, .3405)
         add(f"{side}_lead", "thigh_harness", "LG-510__001", "sensor_leads", "plug", f"{side.capitalize()} sensor lead", "Plug in the sensor leads",

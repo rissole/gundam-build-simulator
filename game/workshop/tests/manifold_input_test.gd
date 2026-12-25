@@ -75,13 +75,18 @@ func worked(id: String, on: bool = true, finish: bool = true) -> bool:
 	if not clear.is_empty():stands=clear
 	stands.sort_custom(func(a,b):return a.distance_to(here)<b.distance_to(here))
 	var verb: String=lines.VERBS[spec.kind][0 if on or lines.drawn[id]<1 else 1]
-	for feet in stands.slice(0,5):
+	# Round whatever is in the way: a few places apart, until the end comes to hand.
+	var tried: Array=[]
+	for feet in stands:
+		if tried.size()==6:break
+		if tried.any(func(at_feet):return at_feet.distance_to(feet)<.35):continue
+		tried.append(feet)
 		game.set_process(false);await driver.walk(feet,240,.05,2);game.set_process(true)
 		# Stood still first: the ends are 3 cm apart.
 		await frames(8);driver.look(lines.point(id));await frames(3)
-		if game.target.get("action","")!=id:print("COUPLING_AIM %s off by %.3f, target %s, %s"%[id,game.targeting.off_aim(lines.point(id)),game.target.get("action",game.target.get("type","")),_said(prompt())])
-		if game.target.get("controller")!=lines or game.target.get("action","")!=id:continue
 		var p: Dictionary=prompt()
+		if game.target.get("controller")!=lines or game.target.get("action","")!=id or p.name.is_empty():
+			print("COUPLING_AIM %s not from %s (walked to %s): %s"%[id,feet.snapped(Vector3.ONE*.01),game.player.global_position.snapped(Vector3.ONE*.01),_said(p)]);continue
 		expect(p.name==spec.label and p.verb==verb and p.key==("Hold E" if nut else "E") and p.detail.is_empty(),"%s: the prompt is its name and one action: %s"%[id,_said(p)])
 		if nut:await wound_by_hand(id,1.0 if on else -1.0,finish)
 		else:

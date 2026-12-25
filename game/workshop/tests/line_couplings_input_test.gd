@@ -11,7 +11,7 @@ func run() -> void:
 func ride_up() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game);pace=4
-	if not dock(carrier) or not supplied(["shin","fork","spar"]) or not knee_done():return
+	if not dock(carrier) or not await supplied(["shin","fork","spar"]) or not knee_done():return
 	stages._fill(LEG,["propellant_pipes","hydraulic_pipes","thigh_harness"])
 	expect(couplings().request("harness_ring").is_empty() and asks("inner_hoses")=="gallery_l:high","the pipes and harness on, the page asks for the walkway up: "+asks("inner_hoses"))
 	var lever: Vector3=rail.kit.stand("walkway_l")

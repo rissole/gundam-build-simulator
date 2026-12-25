@@ -10,7 +10,7 @@ func run() -> void:
 func ends() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game);pace=4
-	if not dock(carrier) or not supplied(["shin","fork","spar"]) or not knee_done():return
+	if not dock(carrier) or not await supplied(["shin","fork","spar"]) or not knee_done():return
 	stages._fill(LEG,["propellant_pipes","hydraulic_pipes","thigh_harness","inner_hoses"]+stages._slots(LEG,["outer_front_stay","inner_front_stay"]))
 	var error: String=stages._shut_latches(LEG)
 	var lines:=couplings()

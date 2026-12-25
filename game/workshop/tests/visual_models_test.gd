@@ -428,13 +428,13 @@ func loose_ends(data: Dictionary) -> void:
 				if a!=b:edges[[minf(a.x,b.x),maxf(a.x,b.x),a+b]] = int(edges.get([minf(a.x,b.x),maxf(a.x,b.x),a+b],0))+1
 		expect(faces.size()>=90 and edges.values().all(func(n):return n%2==0),"%s comes out whole and closed: %d triangles, %d open edges"%[id,faces.size()/3,edges.values().filter(func(n):return n%2==1).size()])
 		var axis := Vector3(spec.axis[0],spec.axis[1],spec.axis[2]);var box: AABB = end.transform*end.mesh.get_aabb()
-		var tree: TriangleMesh = body.mesh.generate_triangle_mesh();var into: Transform3D = body.transform.affine_inverse()
+		# In centimetres: rounding loses short lines against triangles this small.
+		var tree := TriangleMesh.new();tree.create_from_faces(Transform3D(Basis.from_scale(Vector3.ONE*100),Vector3.ZERO)*body.transform*body.mesh.get_faces())
 		var across := axis.cross(Vector3.UP if absf(axis.y)<.5 else Vector3.RIGHT)
-		for back in [0.0,float(spec.back)]:
-			var held := range(-4,5).any(func(n):
-				var at: Vector3 = box.get_center()+axis*(back+box.size.dot(axis.abs())*n/9.0)
-				return [across,axis.cross(across)].any(func(way):return not tree.intersect_segment(into*(at+way*.012),into*(at-way*.012)).is_empty()))
-			expect(held,"%s has its own pipe or cable through it, %d mm back"%[id,roundi(back*1000)])
+		var round := func(back: float, n: int) -> bool:
+			var at: Vector3 = (box.get_center()+axis*(back+box.size.dot(axis.abs())*n/9.0))*100
+			return [across,axis.cross(across)].any(func(way):return not tree.intersect_segment(at+way*1.3,at-way*1.3).is_empty() or not tree.intersect_segment(at-way*1.3,at+way*1.3).is_empty())
+		expect(range(-4,5).any(func(n):return round.call(0.0,n)) and range(-4,1).all(func(n):return round.call(float(spec.back),n)),"%s has its own pipe, hose or cable through it, home and pulled back"%id)
 	expect(left_over.values().all(func(n):return n==0),"every triangle of a run is in its body or one of its ends: "+str(left_over))
 	print("LOOSE_ENDS %d ends in %.0f ms"%[ends.size(),(Time.get_ticks_usec()-started)/1000.0])
 
