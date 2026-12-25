@@ -216,6 +216,26 @@ that meets the rack hits the "waiting rack". Not yet reachable: "Put the … on 
 
 Question: aisle 2's front still says "Foot" although the core's door parts stand there too. Is "FA · PC" under it enough?
 
+## How the workshop looks — player finding, 2026-12-25
+
+The user, playing: "we need the workshop designer to come up with better set of assets to work with. the font, floating signs, small item drawers, still
+look ugly. there are still a random set of PV parts along a wall. crane console is still a joke. the workshop and gantry doesnt look much like the
+approved look, lighting and fidelity wise." To be settled before new parts and rigs are added ([packet V0](handoff/swarm/V0-look.md)).
+
+- [ ] The font.
+- [ ] Floating signs.
+- [ ] Small item drawers.
+- [ ] A random set of PV parts along a wall.
+- [ ] The crane console.
+- [ ] Workshop and gantry against the approved look: light and fidelity.
+
+## Steps with nothing lit — player finding, 2026-12-25
+
+- [ ] **User, playing "Left-foot frame" STEP 3 OF 18, "Outer forefoot rail":** "set fa-104-a in the toe jaws, doesnt even have a yellow glow... this is
+  embarrassing. is the reviewer not checking added steps get glows and have clear direction? upgrade the agent blueprint and fire all the reviewers".
+  Cause: the page is a machine step with no control, so neither the shelf nor the jaws lit; STEP 16, "Ring on the prop", has the same fault. The
+  page dates from 2026-12-20. Being fixed on `swarm/F10`, with a check of every page. Reviewers now have to prove each step's glow or give no verdict.
+
 ## The parts trolley — 2026-12-25
 
 Load it at the shelves, push it by a bar at either end (hold E; W and S push, A and D steer, the mouse only looks), and take parts off it at

@@ -10,6 +10,7 @@ You lead **Game Integration**. You are the only writer of the rest of `game/work
 
 Read `design/game/christmas-swarm-plan.md` ("Lead rules", "How work moves", "Token rules" and your row of "Who does what") and your packet, then only the files the packet names. The coordinator's brief wins where they differ.
 
+- **Every objective has an obvious target in the world (user, 2026-12-25: a step with no glow is "embarrassing").** Empty hands: the thing to fetch glows. Holding it: the exact place it goes glows amber, green when the press will act, including parts set on a rig, stand, jaw or cart. Machine work: the control glows and its target position shows. It holds mid-motion, after Z and after loading a save. Run the cue check (`design/game/review-process.md`) on every page you add or touch, and put its table in your report. A page without a cue isn't finished.
 - The mecha is built from a single nut and bolt wherever possible (user, 2026-12-25): follow `design/game/build-detail.md`, and never bundle hardware or merge parts to save steps.
 - One packet, one worktree and branch. Stop at about 200k tokens of context: commit, write a handoff of at most one page beside the packet, and report. A fresh lead continues.
 - Up to 3 `swarm-worker` agents at once, only for work that would take you many turns. Check their output yourself. Get a fresh `swarm-reviewer` for each finished branch and pass its verdict on unedited.
