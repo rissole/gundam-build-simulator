@@ -24,9 +24,20 @@ conduit on the columns, window light in shafts on wall and floor, a satin floor 
   orientation stair's landing, so the west legs at z 1 and 10 start above it. Other stages were not checked.
 - The browser has no sun, haze, glow, reflections or probe, and has not been looked at with this shell.
 
-**Not done**
-1. Pictures judged and tuned: see the state below.
-2. The stop: a before (`game-navy.jpg`) and after sheet as JPG for the coordinator, with draw calls and triangles before and after.
-3. After the user's yes: every place, the browser, routine tests, frame cost against main on one machine, a fresh `swarm-reviewer`.
+**State:** three rounds of pictures; `c49ccc16` is the version shown to the coordinator (run 51784992549, kept 3 days). `hall-front`: median 72
+(main 48), 1274 + 804 draw calls (main 1329 + 877), 0.68 + 0.69 M triangles (main 0.61 + 0.61). `hall-nw` draws more in shadow: 1662 (main 1313).
+
+**Still short of the painting, in order**
+1. The floor carries a soft sheen and faint reflections, not the painting's clear streaks under each lamp. No sun reaches it: the sun's panes
+   land on the east wall and the door. A steeper `WindowSun` would put them on the floor, over the work bays.
+2. The mullions' shadows break up on the east columns into light and dark patches. Fewer bars, or a softer `shadow_blur`, would calm them.
+3. The wash on the north wall and south wall shows a hard-edged round top: soften its cone or aim it lower.
+4. Lamps read as discs from the floor; the painting's bells are bigger. Black parts on the leg rig are dark: check bolts there.
+5. The crane bridge has no weight beside the new trusses. It is the crane packet's.
+
+**Next, after the user has seen it**
+1. Their notes, then the list above.
+2. Every place, the browser, amber cue and green pilot (`held-amber`, `held-green`), the column stops in every stage, routine tests, frame time
+   against main on one machine, a fresh `swarm-reviewer`.
 
 **Known from before:** the geometry review fails on stage `orientation` (four "Build the drive cog" reach checks), and main fails the same way.
