@@ -1,7 +1,126 @@
 {
  "places": [
   {
+   "id": "hall-front",
+   "title": "Hall from the parts hall",
+   "stage": "foot",
+   "look": [
+    10,
+    6,
+    22
+   ],
+   "eye": [
+    -3.4,
+    1.65,
+    0.5
+   ],
+   "fov": 75,
+   "painted": true
+  },
+  {
+   "id": "hall-corner",
+   "title": "Hall from the north-east corner",
+   "stage": "foot",
+   "look": [
+    2,
+    5.5,
+    22
+   ],
+   "eye": [
+    25,
+    1.65,
+    0.8
+   ],
+   "fov": 75,
+   "painted": true
+  },
+  {
+   "id": "gantry",
+   "title": "Gantry from the floor",
+   "stage": "foot",
+   "look": [
+    12.6,
+    8.4,
+    28.5
+   ],
+   "eye": [
+    9.2,
+    1.65,
+    17.6
+   ],
+   "fov": 75,
+   "painted": true
+  },
+  {
+   "id": "aisle",
+   "title": "Parts aisle 2",
+   "stage": "foot",
+   "look": [
+    6,
+    1.85,
+    -6
+   ],
+   "eye": [
+    6.75,
+    1.65,
+    2.3
+   ],
+   "fov": 65,
+   "painted": true
+  },
+  {
+   "id": "drawers",
+   "title": "Drawers in aisle 2",
+   "stage": "foot",
+   "look": [
+    7.55,
+    1.28,
+    -4.95
+   ],
+   "eye": [
+    6.35,
+    1.5,
+    -4.95
+   ],
+   "fov": 62,
+   "painted": true
+  },
+  {
+   "id": "crane-call",
+   "title": "Crane console from the side",
+   "stage": "foot",
+   "look": [
+    6.9,
+    1.55,
+    23.7
+   ],
+   "eye": [
+    10.4,
+    1.65,
+    20.3
+   ],
+   "fov": 62,
+   "painted": true
+  },
+  {
    "id": "spawn",
+   "title": "Where a stage starts",
+   "stage": "foot",
+   "look": [
+    -6,
+    1.65,
+    -6
+   ],
+   "eye": [
+    -6,
+    1.65,
+    3.4
+   ],
+   "fov": 75,
+   "painted": true
+  },
+  {
+   "id": "spawn-hud",
    "title": "Where a stage starts, HUD on",
    "stage": "foot",
    "hud": "play"
@@ -689,6 +808,21 @@
     23.9,
     0,
     3.2
+   ],
+   "look": [
+    25.5,
+    1.0,
+    3.9
+   ]
+  },
+  {
+   "id": "wall-foot-bay-east",
+   "title": "East wall of the foot bay, from between the workbenches",
+   "stage": "foot",
+   "feet": [
+    22,
+    0,
+    3.1
    ],
    "look": [
     25.5,

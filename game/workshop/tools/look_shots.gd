@@ -4,6 +4,7 @@ extends SceneTree
 ##   -- --stage=<id> --places=<id,id,...> --out=<folder> [--check]
 ## The launch, stage preparation, camera, light and quality settings are the player's own.
 ## A place is where a player's feet stand, so every picture is a view the game can give.
+## A place with an eye and a fov instead matches a painted view exactly.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
 const SIZE = Vector2i(1600,900)
@@ -15,6 +16,8 @@ var game: Node
 var out := ""
 var check := false
 var rows: Array = []
+var eye_height := 0.0
+var field_of_view := 0.0
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -57,6 +60,8 @@ func run() -> void:
 	# From here only this script moves the player.
 	game.automated_test = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	eye_height = game.camera.position.y
+	field_of_view = game.camera.fov
 	await settle_stock()
 	print("LOOK_READY ",stage," ",int((Time.get_ticks_msec()-started)/1000.0)," s")
 	root.disable_3d = false
@@ -89,15 +94,17 @@ func settle_stock() -> void:
 func take(place: Dictionary, stage: String) -> void:
 	var began := Time.get_ticks_msec()
 	var player: CharacterBody3D = game.player
+	var feet := feet_of(place)
 	game.set_process(true);game.set_physics_process(true)
-	if place.has("feet"):
-		player.global_position = point(place.feet)
+	if feet != Vector3.INF:
+		player.global_position = feet
 		player.velocity = Vector3.ZERO
 		PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)
 	game.player_controller.crouch_on = place.get("crouch",false)
 	game.player_controller.update_crouch(place.get("crouch",false),1.0)
-	if place.has("look"):game.automation.look_at_point(point(place.look))
+	aim(place)
 	await physics_frame;await physics_frame
+	aim(place)
 	var row := {"id":place.id,"title":place.title,"stage":stage,"standing":standing(place),"meets":meets()}
 	game.hud.visible = place.has("hud")
 	match str(place.get("hud","")):
@@ -114,9 +121,8 @@ func take(place: Dictionary, stage: String) -> void:
 	var frames := 0
 	# Pipelines compile while frames are drawn: count only frames that compiled nothing.
 	while steady < SETTLE_FRAMES and frames < MAX_FRAMES:
-		if place.has("look"):
-			if place.has("feet"):player.global_position = Vector3(place.feet[0],player.global_position.y,place.feet[2])
-			game.automation.look_at_point(point(place.look))
+		if feet != Vector3.INF:player.global_position = Vector3(feet.x,player.global_position.y,feet.z)
+		aim(place)
 		if steady == SETTLE_FRAMES-1 and not place.has("hud"):
 			# The aim outline is the crosshair's; the manual's own glows stay.
 			game.set_process(false)
@@ -148,6 +154,18 @@ func close_panels(place: Dictionary) -> void:
 		"paused":game.set_paused(false)
 		"stages":game.hud.stage_picker.close_picker()
 
+## Where the player stands for this place; INF leaves them where the stage put them.
+func feet_of(place: Dictionary) -> Vector3:
+	if place.has("feet"):return point(place.feet)
+	return Vector3(place.eye[0],0,place.eye[2]) if place.has("eye") else Vector3.INF
+
+func aim(place: Dictionary) -> void:
+	var camera: Camera3D = game.camera
+	if not place.get("crouch",false):camera.position = Vector3(0,eye_height,0)
+	camera.fov = place.get("fov",field_of_view)
+	if place.has("eye"):camera.global_position = point(place.eye)
+	if place.has("look"):game.automation.look_at_point(point(place.look))
+
 func point(at: Array) -> Vector3:
 	return Vector3(at[0],at[1],at[2])
 
@@ -161,15 +179,16 @@ func pipelines() -> int:
 
 ## "yes", or why no player could stand here: inside something, or nothing underfoot.
 func standing(place: Dictionary) -> String:
-	if not place.has("feet"):return "yes"
+	var feet := feet_of(place)
+	if feet == Vector3.INF:return "yes"
 	var space := (game.player as Node3D).get_world_3d().direct_space_state
 	var body := PhysicsShapeQueryParameters3D.new()
 	var capsule := CapsuleShape3D.new();capsule.radius = .24;capsule.height = 1.0 if place.get("crouch",false) else 1.6
 	body.shape = capsule;body.collision_mask = game.WORLD_MASK;body.exclude = [game.player.get_rid()]
-	body.transform.origin = point(place.feet)+Vector3.UP*(capsule.height*.5+.08)
+	body.transform.origin = feet+Vector3.UP*(capsule.height*.5+.08)
 	var inside := space.intersect_shape(body,4).map(func(hit):return str(hit.collider.name))
 	if not inside.is_empty():return "no, inside "+", ".join(inside)
-	var down := PhysicsRayQueryParameters3D.create(point(place.feet)+Vector3.UP*.3,point(place.feet)+Vector3.DOWN*.3,game.WORLD_MASK,[game.player.get_rid()])
+	var down := PhysicsRayQueryParameters3D.create(feet+Vector3.UP*.3,feet+Vector3.DOWN*.3,game.WORLD_MASK,[game.player.get_rid()])
 	return "no, no floor underfoot" if space.intersect_ray(down).is_empty() else "yes"
 
 ## The first thing in the middle of the view, and how far away.

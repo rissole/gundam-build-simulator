@@ -19,6 +19,24 @@ includes the table of objectives; a missing cue is must-fix, always. No table, n
 is no proof of a cue. The check that walks every page and asks the live guidance what is lit is being built (packet F10); until it is on main,
 probe each step.
 
+## Pictures for anything that changes how the game looks
+
+A branch that changes how anything looks isn't reviewed without pictures of the running game (2026-12-25). They are made on GitHub, so
+no window opens on the user's Mac. Every place is photographed on the branch and on main:
+
+```sh
+gh workflow run look.yml --ref swarm/<packet>                          # every place
+gh workflow run look.yml --ref swarm/<packet> -f only="spawn foot-rig" # some
+gh run watch <run> --exit-status; gh run download <run> -n pictures --dir <scratch>
+```
+
+- Read `index.md` first: file, place, where the player stands, draw calls and triangles. `compare-*.jpg` puts main on the left and the
+  branch on the right; `sheet-*.jpg` is an overview. Judge from the full-size PNGs. Pictures are kept 3 days.
+- **New equipment brings its own places:** add them to `game/workshop/tools/look_places.json` (where the player's feet are, what they look at),
+  one from 2 m and one from working distance. `look_shots.py shoot --check --only <id> --out <scratch>` says, with no window, whether a
+  player fits there and what the view meets.
+- What a picture can and can't show is under "Look pictures" in [TESTING.md](../../game/workshop/tests/TESTING.md#look-pictures).
+
 ## Reviewer brief (the lead pastes this)
 
 ```
@@ -32,7 +50,8 @@ Review branch <branch> in <worktree> against main. Follow design/game/review-pro
 2. Read the diff (git diff main...HEAD) and the author's report.
    First the direction table: every objective of every new or changed page,
    by running the live guidance (see "Direction first").
-3. Judge look from the author's screenshots, and every new or changed player
+3. Judge look from the look run's pictures ("Pictures for anything that
+   changes how the game looks"; no pictures, no look verdict), and every new or changed player
    string run_review lists against AGENTS.md "Player-facing text". Propose
    rewordings; the author applies them. Strings don't go to the user.
 4. Only if a doubt remains that only play can settle, run at most the tier-3
