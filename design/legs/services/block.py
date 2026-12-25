@@ -138,6 +138,7 @@ def lines():
     flat = {f"{n} {part}": (pts, WAY if part not in ("upper", "lower") else 3.5) for n, w in ways_in.items() for part, pts in w.items() if part != "slide_out"}
     flat = {k: v for k, v in flat.items()}; cable = {"cable": (lead[1:4], 10)}
     bad += [b for b in apart({**flat, **cable}) if not any(b.split(" and ")[0].startswith(n+" ") and b.split(" and ")[1].startswith(n+" ") for n in LINES)]
+    long = {f"long screw {x} {z}": ([(x, 688, z), (x, 513, z)], 4.4) for x in SX for m in MOD for z in MOD[m][3]}; bad += [b for b in apart({**flat, **long, "click": ([(-61, 532, SZ), (-61, 592, SZ)], 6)}) if ("long screw" in b.split(" and ")[0]) != ("long screw" in b.split(" and ")[1])]
     for d in (0, TRAVEL):
         for x in (-146, -22):
             for l in LINES.values():

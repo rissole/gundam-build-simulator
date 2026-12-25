@@ -11,7 +11,7 @@ k2,Relief valve,"drop in, spin the cap down",bench,OR-050,Round seal Ø50,1,54x5
 k2,Relief valve,"drop in, spin the cap down",bench,LG-756,Manifold cap,1,54x54x15,stainless steel,Shuts the relief valve in,Threads into the body,Its thread,hex key,pocket,
 k3,Shock damper,"stack, squeeze down",bench,LG-754,Damper piston,1,40x40x15,hardened steel,"Oil pushes it back when the knee is jolted, so the shock dies in the springs",Held in by springs and cap,Tight on its seal,hand,pocket,
 k3,Shock damper,"stack, squeeze down",bench,OR-040,Round seal Ø40,1,40x40x3,rubber,Keeps the oil in front of the piston,Squeezed between piston and body,Lies in the piston's groove,hand,pocket,
-k3,Shock damper,"stack, squeeze down",bench,LG-755,Cup spring,7,35x35x2,spring steel,"Eight thin steel cups, set mouth to mouth and back to back, make one very stiff spring",Shut in by the cap,Lies on the one before,hand,pocket,
+k3,Shock damper,"stack, squeeze down",bench,LG-755,Cup spring,8,35x35x2,spring steel,"Eight steel cups, set mouth to mouth and back to back, make one very stiff spring",Shut in by the cap,Lies on the one before,hand,pocket,
 k3,Shock damper,"stack, squeeze down",bench,OR-050,Round seal Ø50,1,54x54x2,rubber,Seals the cap,Squeezed under the cap's rim,Lies on its step,hand,pocket,
 k3,Shock damper,"stack, squeeze down",bench,LG-756,Manifold cap,1,54x54x15,stainless steel,Presses the cup springs together,Threads into the body,Its thread,hex key,pocket,
 k4,Port elbows,wind in until it faces out,bench,OR-016,Round seal Ø16,2,16x16x2,rubber,Seals an elbow,Squeezed in the elbow's hole,Lies in the elbow's groove,hand,pocket,
@@ -22,9 +22,10 @@ f1,Flame traps,"drop in, spanner",bench,LG-766,Flame trap,2,22x16x16,sintered br
 f1,Flame traps,"drop in, spanner",bench,R-16,Wave ring Ø16,2,17x17x2,spring steel,"Keeps the trap down on its seal, hot or cold",Shut in by the cap,Lies on the trap,hand,pocket,
 f1,Flame traps,"drop in, spanner",bench,G-10002,Copper ring Ø20,2,24x24x1,copper,Seals the cap,Squeezed under the cap,Lies on its step,hand,pocket,
 f1,Flame traps,"drop in, spanner",bench,LG-767,Trap cap,2,24x24x14,stainless steel,Shuts the trap in; it comes out here to be cleaned,Threads into the body,Its thread,spanner,pocket,
-f2,Turret,push in from below,bench,LG-768,Turret,1,115x60x45,cast titanium,The knee's hoses and cable plug in here,Two screws from below,Stands on the body,hand,hand,
-f2,Turret,push in from below,bench,LG-769,Turret lead,1,111x49x21,rubber and copper,Leads power and data through the turret to the shin's harness,Shut in when the turret goes on the body,Tight in both holes,hand,pocket,Loom: two potted contact sets on a short cable
-f2,Turret,push in from below,bench,G-10003,Copper ring Ø22,2,23x23x1,copper,Seals a hose seat,Squeezed under the seat,Lies in the port,hand,pocket,
-f2,Turret,push in from below,bench,LG-770,Hose seat,2,26x26x11,stainless steel,A knee hose screws on here,Threads into the turret,Its thread,spanner,pocket,
-f3,Turret on,"turn it over, two long screws",bench,OR-013,Round seal Ø13,2,14x14x2,rubber,Keeps a line tight where it crosses into the turret,Squeezed under the turret,Lies in its groove,hand,pocket,
-f3,Turret on,"turn it over, two long screws",bench,H-08135,Long screw M8×135,2,140x14x14,steel,"Holds the turret, out of sight from below",Threads in the turret,Its thread,hex key,pocket,
+f2,Turret,"lay in, push on from outside",bench,LG-768,Turret,1,115x60x45,cast titanium,The knee's hoses and cable plug in here,Two screws from below,Stands on the body,hand,hand,
+f2,Turret,"lay in, push on from outside",bench,LG-769,Turret cable,1,91x29x10,rubber and copper,Leads power and data through the turret to the shin's harness,Shut in when the turret goes on the body,Lies in the turret's hollow,hand,pocket,Loom: a short soft cable with plugs moulded on
+f2,Turret,"lay in, push on from outside",bench,LG-771,Turret contact,2,21x21x15,plastic and gold contacts,"The knee's harness plugs in on one side, the shin's on the other",Clicks into its hole,Tight in its hole,hand,pocket,"Sealed contact set, 21 mm"
+f2,Turret,"lay in, push on from outside",bench,G-10003,Copper ring Ø22,2,23x23x1,copper,Seals a hose seat,Squeezed under the seat,Lies in the port,hand,pocket,
+f2,Turret,"lay in, push on from outside",bench,LG-770,Hose seat,2,26x26x11,stainless steel,A knee hose screws on here,Threads into the turret,Its thread,spanner,pocket,
+f3,Turret screws,"turn it over, two long screws",bench,OR-013,Round seal Ø13,2,14x14x2,rubber,Keeps a line tight where it crosses into the turret,Squeezed under the turret,Lies in its groove,hand,pocket,
+f3,Turret screws,"turn it over, two long screws",bench,H-08135,Long screw M8×135,2,140x14x14,steel,"Holds the turret, out of sight from below",Threads in the turret,Its thread,hex key,pocket,

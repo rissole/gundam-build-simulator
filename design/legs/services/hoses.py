@@ -19,7 +19,7 @@ PAGES = [
     Page("k3", "Hose", "push and twist", "bench", "Push the hose onto its coupler first.", "The bend guard hangs on the hose, then the coupler's ribbed tail goes in."),
     Page("k4", "Bend guard", "push a wire staple", "bench", "Pin the bend guard to the hose coupler first.", "The guard slides back over the joint; one wire staple goes through both and nothing can pull apart. Two bands go round the hose."),
     Page("k5", "Union nut", "tap in", "bench", "Tap the nipple into the hose first.", "Ferrule, nut, nipple: the nut spins freely but can never come off again. A gauze thimble goes in its mouth."),
-    Page("k6", "Three more", "one sweep, or from the store", "bench", "Finish all four knee hoses first.", "Two left, two right. Build them in one sweep, or take them finished.", kind="choice")]
+    Page("k6", "The other three", "one sweep, or from the store", "bench", "Finish all four knee hoses first.", "Two left, two right. Build them in one sweep, or take them finished.", kind="choice")]
 def path(n):
     pts, r = c.ROUTES[n]; pts = [pts[0], (pts[1][0], *pts[0][1:]), *pts[2:]]; return c.fillet(pts, [.034 if n[-1] == "2" else r, r, r])
 def hose(n):
@@ -46,7 +46,7 @@ def hose(n):
         Piece("LG-781", "Release collar", "k1", [K(.5, 10, 14), K(10, 13, 14, r2=12)], "Holds the balls in; pulled back, it lets them out", "Slides on the coupler body between spring and ring", "Its spring", cut=[K(0, 3.5, 11.2), K(3, 7.1, 9.65), K(7, 14, 11.3)], way=[off(25)], mat="yellow", made="aluminium", carry="pocket", apart=off(110)),
         Piece("R-19", "Spring ring Ø19", "k1", [K(2.3, 3.3, 10.9, 9)], "Keeps the collar on", "Snaps into the coupler body's groove", "Its own spring", way=[off(20)], mat="steel", made="spring steel", carry="pocket", tool="ring pliers", apart=off(135)),
         Piece("LG-784", "Bend guard", "k3", [K(16.9, 62, 12), H(k(62), e, 22, 20.7)], "Stops the hose kinking where it leaves the coupler and squeezes it onto its tail", "Slides over the coupler body; a wire staple locks both", "Hangs on the hose", cut=guardcut+staple(-14, 14, .85), mat="steel", made="stainless steel", carry="pocket", apart=off(20)),
-        Piece("LG-783-"+n[-1], "Knee hose", "k3", add, "Carries oil past the bending knee", "Pushed over a ribbed tail at each end", "Tight on the coupler's tail", cut=cut, mat="rubber", made="rubber", apart=(0, 0, 0)),
+        Piece("LG-783-"+{"o1": "1", "o2": "2", "i1": "3", "i2": "4"}[n[3:]], "Knee hose", "k3", add, "Carries oil past the bending knee", "Pushed over a ribbed tail at each end", "Tight on the coupler's tail", cut=cut, mat="rubber", made="rubber", apart=(0, 0, 0)),
         Piece("LG-785", "Wire staple", "k4", staple(-6.5, 11, .8)+[L(k2(19, -12.8*math.cos(math.radians(a)), 12.8*math.sin(math.radians(a))), k2(19, -12.8*math.cos(math.radians(a+17)), 12.8*math.sin(math.radians(a+17))), .8, 10) for a in range(-59, 51, 17)], "Locks guard and coupler body together", "Pushed through both", "Tight in its holes", way=[tuple(-.03*g for g in u)], mat="steel", made="spring steel", carry="pocket", apart=tuple(-.04*g+h for g, h in zip(u, off(35)))),
         Piece("LG-799@hose", "Band", "k4", [band(.28*size)], "Keeps the hose from rubbing on its neighbour", "Springs shut round the hose", "Its own spring", mat="frame", made="spring steel", carry="pocket", apart=(0, -.05, 0)),
         Piece("LG-799@hose2", "Band", "k4", [band(.72*size)], "Keeps the hose from rubbing on its neighbour", "Springs shut round the hose", "Its own spring", mat="frame", made="spring steel", carry="pocket", apart=(0, -.05, 0)),
@@ -57,6 +57,7 @@ def hose(n):
         Piece("OR-015", "Nipple seal", "k5", [T(-10, -8.85, 8.3, 6.7)], "Seals the nipple in the manifold", "Lies in the nipple's groove", "Tight in its groove", way=[off(-30)], carry="pocket", apart=off(-148), **rubber)]
 FITS = [("LG-780", "LG-783-1", "the tail swells the hose"), ("LG-780", "LG-783-2", "the tail swells the hose"), ("LG-788", "LG-783-1", "the tail swells the hose"), ("LG-788", "LG-783-2", "the tail swells the hose"), ("LG-784", "LG-783-1", "the guard squeezes the hose"), ("LG-784", "LG-783-2", "the guard squeezes the hose"),
         ("LG-786", "LG-783-1", "the ferrule squeezes the hose"), ("LG-786", "LG-783-2", "the ferrule squeezes the hose"), ("LG-780", "R-19", "the ring springs over the body's edge"), ("OR-014", "LG-780", "the seal bends into its groove")]
+FITS += [(*(x.replace("783-1", "783-3").replace("783-2", "783-4") for x in f[:2]), f[2]) for f in FITS if "LG-783" in f[0]+f[1]]
 def sub(n):
     s = -1 if n[3] == "o" else 1; r = [-.40, -.12] if s < 0 else [.12, .40]
     return Sub("hoses", "Knee hose "+n[3:], (780, 799), [*r, -.56, -.37, 6.2, 6.9], PAGES, hose(n), fits=FITS, units=4, view=(30, 15), borne={"LG-784"})
