@@ -117,7 +117,7 @@ ROUTINE = (
     'platform_kit_test',  # Every stair a hidden ramp, walked up and down with W and Shift+W; rails; walkway drop bars (rig redesign 2B).
     'parts_trolley_cart_test',  # The leg cart with its leg stops short of a parked parts trolley, by the player's keys.
     'parts_trolley_floor_test',  # The parts trolley run with Shift into shelves and ramps, mashed about in corners and brought out, reached from a bench, saved from the menu and launched again.
-    'parts_trolley_input_test',  # The parts trolley by keys and mouse: loaded at the hall, pushed to the benches, a part taken off and fitted, walls, a shelf stop, and undo.
+    'parts_trolley_input_test',  # The parts trolley by keys and mouse: loaded at the hall, pushed to the benches, a part taken off and fitted, walls, a shelf stop, and undo back to its place or its shelf.
     'parts_trolley_machines_test',  # The foot rig, mobile platform, hip rig drawer, crane and work lift stop short of a parked parts trolley and name it.
     'parts_trolley_test',  # The parts trolley's packing, model rules, saves, lamps and its clear place.
     'pockets_model_test',

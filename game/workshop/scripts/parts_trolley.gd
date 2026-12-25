@@ -49,9 +49,13 @@ const ASIDE := .5
 const ROLL_ON := .25
 const FLOOR_STEP := .03
 const NEAR := 4.0
+## Metres it may have been moved since a part came off it, for undo to put that part back.
+const STILL_THERE := 8.0
 
 ## One entry per place: {"at": "top"|"low"|"rack", "cell": [x, z] or [hole, 0], "kind", "uids"}.
 var cargo: Array = []
+## Where each part taken off it lay, and where it stood then, for undo: uid -> {"at", "cell", "stood": [x, z]}.
+var taken: Dictionary = {}
 var revision := 0
 var body: AnimatableBody3D
 var bars: Dictionary = {}
@@ -213,12 +217,15 @@ func _nearest_open(at: String, cell: Vector2i, cells: Vector2i) -> Variant:
 func free_hole(kind: String, on: Array = cargo) -> int:
 	var lies := attitude(kind,"rack")
 	if lies.is_empty():return -1
-	var others: Array = on.filter(func(entry):return entry.at=="rack")
-	if others.size() >= LONG_PARTS:return -1
 	for i in floori((RACK_TOP-RACK_LOW-lies.size.y+FIT)/HOLE)+1:
-		var low := RACK_LOW+i*HOLE
-		if not others.any(func(entry):return RACK_LOW+entry.cell[0]*HOLE < low+lies.size.y+HOLE and RACK_LOW+entry.cell[0]*HOLE+attitude(entry.kind,"rack").size.y+HOLE > low+FIT):return i
+		if _hole_open(kind,i,on):return i
 	return -1
+
+func _hole_open(kind: String, hole: int, on: Array = cargo) -> bool:
+	var others: Array = on.filter(func(entry):return entry.at=="rack")
+	var low := RACK_LOW+hole*HOLE
+	var high: float = low+attitude(kind,"rack").size.y+HOLE
+	return others.size() < LONG_PARTS and not others.any(func(entry):return RACK_LOW+entry.cell[0]*HOLE < high and RACK_LOW+entry.cell[0]*HOLE+attitude(entry.kind,"rack").size.y+HOLE > low+FIT)
 
 ## Any place for one more of a kind: [at, cell], or [] when the trolley is full for it.
 func room_for(kind: String) -> Array:
@@ -267,6 +274,9 @@ func _reconcile() -> void:
 	var here: Array = game.model.uids_at("trolley")
 	var kept := {}
 	var changed := false
+	# Back on its shelf or on here, a part's old place is forgotten.
+	for uid in taken.keys():
+		if game.model.items[uid].location in ["bin","trolley"]:taken.erase(uid)
 	for entry in cargo:
 		var stay: Array = entry.uids.filter(func(uid):return uid in here and not kept.has(uid) and game.model.items[uid].kind==entry.kind)
 		if stay.size() != entry.uids.size():entry.uids = stay;changed = true
@@ -473,11 +483,25 @@ func request(action: String) -> String:
 		var uid := action.trim_prefix("take:")
 		if not holders.has(uid):return "Look for the part on its shelf."
 		var from: Transform3D = holders[uid].global_transform
+		var lay: Dictionary = cargo.filter(func(entry):return uid in entry.uids)[0]
 		error = game.model.unload_trolley(uid)
 		if not error.is_empty():return error
+		taken[uid] = {"at":lay.at,"cell":lay.cell,"stood":[global_position.x,global_position.z]}
 		_reconcile();game.components.hold_at(uid,from)
 	game.hud.refresh()
 	return ""
+
+## An undone part goes back where it lay on the trolley: false, for its shelf, where that
+## place is no longer free or the trolley has been pushed away since.
+func take_back(uid: String) -> bool:
+	var lay: Dictionary = taken.get(uid,{})
+	if lay.is_empty() or Vector2(global_position.x-lay.stood[0],global_position.z-lay.stood[1]).length() > STILL_THERE:return false
+	if lay.at=="rack" and not _hole_open(game.model.items[uid].kind,lay.cell[0]) or not _why_not(uid,lay.at,lay.cell).is_empty():return false
+	game.model.set_item_location(uid,"trolley")
+	_add(uid,lay.at,lay.cell)
+	game.model.changed.emit()
+	_reconcile();_say("thud",-14)
+	return true
 
 ## The ghost of the part in hand where a click would set it down.
 func _process(_delta: float) -> void:
@@ -723,11 +747,11 @@ func manual_sources(kind: String) -> Array[Dictionary]:
 	return result
 
 func capture() -> Dictionary:
-	return {"at":[global_position.x,global_position.z,global_rotation.y],"load":cargo.duplicate(true)}
+	return {"at":[global_position.x,global_position.z,global_rotation.y],"load":cargo.duplicate(true),"taken":taken.duplicate(true)}
 
 func apply(data: Dictionary) -> void:
 	if grip != 0:_let_go()
-	speed = 0.0;spin = 0.0;cargo = []
+	speed = 0.0;spin = 0.0;cargo = [];taken = {}
 	var at: Variant = data.get("at")
 	var placed: bool = at is Array and at.size()==3 and at.all(func(value):return (value is float or value is int) and is_finite(value))
 	_stand(Transform3D(Basis(Vector3.UP,float(at[2])),Vector3(at[0],0,at[1])) if placed else Transform3D(Basis.IDENTITY,HOME))
@@ -741,4 +765,9 @@ func apply(data: Dictionary) -> void:
 			if cell[0] < 0 or cell[0]*HOLE > RACK_TOP-RACK_LOW:continue
 		elif not _open(entry.at,Vector2i(cell[0],cell[1]),attitude(kind,entry.at).cells):continue
 		cargo.append({"at":entry.at,"cell":cell,"kind":kind,"uids":entry.uids.slice(0,stack_limit(kind,entry.at))})
+	var known: Variant = data.get("taken",{})
+	for uid in known if known is Dictionary else {}:
+		var lay: Variant = known[uid]
+		if not game.model.items.has(uid) or not lay is Dictionary or not lay.get("at","") in ["top","low","rack"]:continue
+		if [lay.get("cell"),lay.get("stood")].all(func(pair):return pair is Array and pair.size()==2):taken[uid] = {"at":lay.at,"cell":[int(lay.cell[0]),int(lay.cell[1])],"stood":lay.stood}
 	_reconcile();_sync();_settle = true

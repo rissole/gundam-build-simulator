@@ -55,7 +55,7 @@ lower deck from a standing player. They wait until the user has played it, unles
 
 | Case | What happens |
 | --- | --- |
-| Undo | As today: a small part to your pocket, a hand part loose before its own shelf. It doesn't come back to the trolley by itself |
+| Undo | A small part goes to your pocket, as today. A hand part that came off the trolley goes back where it lay on it, if that place is still free and the trolley still stands there (within 8 m of where it stood then); else loose before its own shelf, as today. Saves keep it |
 | Save and load | Place, direction and load are kept. Older saves load with it at home, empty |
 | Stage start, Restart | At home, empty |
 | In the way of a crane or machine | It is solid: the machine stops short and says "Move the parts trolley clear.", then goes on when it is. Tried with the foot rig, leg cart, mobile platform, hip rig drawer, crane, crane console and work lift |

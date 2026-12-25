@@ -708,7 +708,7 @@ func undo_build() -> void:
 		refresh_assembly_collision(owner)
 	else:
 		var uid: String = result.step.uid
-		if model.items[uid].location == "loose":_spawn_loose(uid,true)
+		if model.items[uid].location == "loose" and not equipment.get_equipment("parts_trolley").take_back(uid):_spawn_loose(uid,true)
 	for id in model.assemblies:components.sync(id)
 
 ## Slots authored with "undo_to":"hands" return the same identity to free hands,
