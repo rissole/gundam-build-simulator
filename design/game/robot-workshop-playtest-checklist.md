@@ -323,7 +323,7 @@ sink into the floor once it has left, its title board too. The STRUCTURAL STOCK 
 - [ ] **Load** "Hip cylinders, left" (`./play.command -- --stage=hip_cylinders_a`). **Go to** STEP 1 OF 27, "Rod" (shows as soon as the stage loads).
   **Judge:** do you walk straight to the right shelf?
 - [ ] **Load** the same. **Go to** STEP 3 OF 27, "Rod eye". **Judge:** is the walk from bench to shelf fine, with the trolley or without?
-- [ ] **Load** "Left-leg construction" (`./play.command -- --stage=left_leg_build`). **Go to** STEP 50 OF 63, "Front calf stays". **Judge:** are the two
+- [ ] **Load** "Left-leg construction" (`./play.command -- --stage=left_leg_build`). **Go to** STEP 53 OF 67, "Front calf stays". **Judge:** are the two
   stays easy to find in aisle 5?
 - [ ] **Load** "Robot structure complete" (`./play.command -- --stage=complete`). **Go to** nothing: it shows as soon as the stage loads.
   **Judge:** does the floor look clear of leftovers?
@@ -373,9 +373,13 @@ All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 35 
 
 - [ ] **Load** the stage above. **Go to** STEP 36 OF 67, "Feed manifold and outer hoses". **Judge:** taking a hose nut in hand, is it clear at once that you circle the mouse?
 - [ ] **Load** the same. **Go to** STEP 50 OF 67, "Thigh pipes". **Judge:** do the long pipes read as pushed into the service block, or just laid on?
+- [ ] **Load** the same. **Go to** STEP 51 OF 67, "Thigh harness". **Judge:** is it clear that the collar has to be turned once the harness is plugged in?
 - [ ] **Load** the same. **Go to** STEP 52 OF 67, "Inner hoses". **Judge:** four nuts in a row here: satisfying, or a chore?
 - [ ] **Load** the same. **Go to** STEP 54 OF 67, "Hose ends and sensor leads". **Judge:** from the floor under the knee, can you find all six ends without hunting?
 - [ ] **Load** the same. **Go to** the same step, one hose end pushed on. **Judge:** a loose end stands only 6 mm back; can you see at a glance which are still off?
+
+- [x] **Fixed (cue walk, 2026-12-26):** STEP 52, "Inner hoses", lit the lever up the stair while the hoses were still in their drawer, so the player had to come
+  back down for them. The drawer glows first now, then the lever (`line_couplings_input_test`). No text changed.
 
 New text:
 - Parts: "Hydraulic pipe pair", "Propellant pipe pair", "Outer knee hose pair", "Inner knee hose pair", "Thigh harness"

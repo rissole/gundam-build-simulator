@@ -19,7 +19,10 @@ Branch `swarm/L6b`. **Plays:** Left-leg construction, 67 pages (was 63): 36 "Fee
   `front_up` ends wait for the leg as it lies when built; the rest wait for the leg rear up, as their run does. A nut half wound isn't saved: it loads undone.
 - Stages work them too: `build_stages.gd` `_thigh_runs`, each end from its own walkway (`walkway` in the coupling's data). Tests get the runs from `cradle_trip`.
 - The inner thigh plate waits for all 13, and names the first one open (`gate_refusal`).
-- Tests: `thigh_lines_input_test`, `line_couplings_input_test`, `hose_ends_input_test`, and the outer hoses in `manifold_input_test`.
+- Tests: `thigh_lines_input_test`, `line_couplings_input_test`, `coupling_undo_input_test`, `hose_ends_input_test`, and the outer hoses in `manifold_input_test`.
+- The trip up a walkway fetches past hand work done up there (`equipment.gd` `manual_by_hand()`): "Inner hoses" lit the lever, then sent the player back down for
+  the hoses. Only pocket parts can wait behind such work: a nut can't be turned with the hands full.
+- The cue walk (`tests/kit/manual_walk.gd`) joins the ends one at a time; the left leg is walked in five parts, split at pages 24, 44, 54 and 61.
 
 ## For L6c
 - The cable guard (LG-230) covers the channel between the hose ends. Check they still show from the floor with it on (`worked` in `manifold_input_test.gd` counts the places).
