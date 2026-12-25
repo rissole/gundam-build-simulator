@@ -225,7 +225,7 @@ func _distant_mesh(model: String, original: Mesh) -> Mesh:
 		builder.block("shoe",Vector3(0,.016,.2525),Vector3(.09,.032,.095),"foundation","floor")
 	elif model=="bay_shell":
 		builder.block("plinth",Vector3(0,.075,-.05),Vector3(.8,.15,.50),"frame","floor")
-		builder.block("back",Vector3(0,1.05,-.294),Vector3(.8,1.8,.012),"foundation","plinth")
+		builder.block("back",Vector3(0,1.05,-.294),Vector3(.8,1.8,.012),"frame","plinth")
 		builder.block("cap",Vector3(0,2.025,-.001),Vector3(.8,.15,.598),"frame","back")
 	elif model.begins_with("front_"):
 		var card := Kit.at(model,"Card").origin
@@ -233,19 +233,31 @@ func _distant_mesh(model: String, original: Mesh) -> Mesh:
 		var height := width/(3 if model=="front_b3" else 2)
 		var pull := _pull_height(size.y,card.y-height/2)
 		builder.block("front",Vector3(0,0,.009),Vector3(size.x,size.y,.018),"frame","cabinet")
-		builder.block("holder",Vector3(0,card.y,.020),Vector3(width+.007,height+.007,.004),"metal","front")
+		builder.block("holder",Vector3(0,card.y,.0195),Vector3(width+.007,height+.007,.004),"metal","front")
+		builder.block("field",Vector3(0,card.y,.0205),Vector3(width,height,.004),"foundation","holder")
 		builder.block("pull",Vector3(0,pull,.030),Vector3(minf(.24,size.x*.44),minf(.029,size.y*.13),.024),"pad","front")
 	elif model.begins_with("deck_"):
 		builder.block("lip",Vector3(0,-.033,0),Vector3(size.x,.054,.58),"frame","web")
 		builder.block("mat",Vector3(0,-.003,0),Vector3(size.x-.05,.006,.55),"pad","lip")
 	elif model=="clip_200":
-		builder.block("clip",Vector3(0,0,.0005),Vector3(.208,.108,.002),"metal","lip")
+		builder.block("clip",Vector3(0,0,0),Vector3(.208,.108,.002),"metal","lip")
+		builder.block("field",Vector3(0,.001,.0005),Vector3(.200,.103,.002),"foundation","clip")
+	elif model=="divider_166":
+		builder.block("sheet",Vector3(0,.83,-.012),Vector3(size.x,1.66,.552),"frame","web")
+		builder.block("edge",Vector3(0,.83,.272),Vector3(size.x,1.66,.016),"pad","sheet")
+	elif model=="rack_arm":
+		builder.block("plate",Vector3(0,-.028,-.002),Vector3(.044,.064,.016),"metal","web")
+		builder.block("beam",Vector3(0,-.011,.280),Vector3(.044,.014,.550),"frame","plate")
+		for x in [-.0148,.0148]:
+			builder.block("web",Vector3(x,-.038,.146),Vector3(.008,.040,.280),"frame","beam")
+		builder.block("mat",Vector3(0,-.002,.278),Vector3(.030,.004,.540),"pad","beam")
+		builder.block("stop",Vector3(0,-.003,.556),Vector3(.044,.030,.008),"frame","beam")
 	elif model.begins_with("end_panel_"):
 		builder.block("pressing",original.get_aabb().get_center(),size,"frame","web")
-	elif model in ["rack_strip","rack_arm","divider_166","bar_80","bar_160"]:
+	elif model in ["rack_strip","bar_80","bar_160"]:
 		builder.block("support",original.get_aabb().get_center(),size,"frame","web")
 	elif model.begins_with("cabinet_"):
-		builder.block("carcass",original.get_aabb().get_center(),size,"foundation","plinth")
+		builder.block("carcass",original.get_aabb().get_center(),size,"frame","plinth")
 	else:return null
 	return builder.baked_mesh()
 
@@ -288,7 +300,7 @@ func _fitting_mesh(model: String) -> Mesh:
 		# The shin harness stands above the back. Leave the top open.
 		var shell := Builder.new()
 		shell.block("plinth",Vector3(0,.075,-.05),Vector3(.8,.15,.50),"frame","floor")
-		shell.block("back",Vector3(0,1.125,-.294),Vector3(.8,1.95,.012),"foundation","plinth")
+		shell.block("back",Vector3(0,1.125,-.294),Vector3(.8,1.95,.012),"frame","plinth")
 		return shell.baked_mesh()
 	if model=="end_panel_120":
 		# Extend the two pressings through the middle of their flat fields.
