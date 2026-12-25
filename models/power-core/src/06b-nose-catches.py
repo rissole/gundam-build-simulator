@@ -14,7 +14,7 @@ tag = '06b-nose-catches'
 work = dest/'work'/tag
 work.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(root/'models/kit/src'))
-from skin import skin, material
+from skin import skin, material, corner_normals
 with open(root/'design/torso/core/core-components.csv', encoding='utf-8-sig') as f:
     parts = {row['part_id']:row for row in csv.DictReader(f)}
 
@@ -219,7 +219,7 @@ def latch():
     keeper = extrude(profile,-30,30)
     edit(keeper,1,lambda e: abs(e.verts[0].co.y-e.verts[1].co.y)<.01)
     for y in (-20,20):
-        mill(keeper,radial(42.5,y,[(4.5,388),(4.5,394.3),(10.2,400)]))
+        mill(keeper,radial(42.5,y,[(10.2,388),(4.5,393.7),(4.5,400)]))   # countersunk from inside
     repeat_catch(228,keeper,'Chrome')
 
     # Cut the channel from solid stock. Leave a relieved roof above the eye
@@ -247,12 +247,31 @@ def latch():
     edit(hook,.65,lambda e: abs(e.verts[0].co.y-e.verts[1].co.y)<.01)
     repeat_catch(234,hook,'Chrome',pivot)
 
+def round_wire(mesh,axis):
+    # skin() breaks every edge past 30 degrees: shade the six-sided wire round instead,
+    # keep its ends crisp, and leave it worn all over with no dark corners.
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.normal_update()
+    for e in bm.edges:
+        e.smooth = e.calc_face_angle()<1.2 and not any(abs(f.normal.dot(axis))>.9999 for f in e.link_faces)
+    normals = corner_normals(bm)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.normals_split_custom_set(normals)
+    colour = mesh.color_attributes['COLOR_0'].data
+    for p in mesh.polygons:
+        wear = .08 if abs(p.normal.dot(axis))>.9999 else 1
+        for i in p.loop_indices:
+            x,y = mesh.vertices[mesh.loops[i].vertex_index].co[:2]
+            colour[i].color = (wear,0,.12+.21*wear+.09*sin(x*34+y*57),1)
+
 def spring():
     # Six helical turns, closed and ground on the two bearing faces.
-    n, m = 384, 8
+    n, m = 96, 6          # sixteen sections a turn, a six-sided wire
     v,f = [],[]
     for i in range(n+1):
-        t = i/64
+        t = i/16
         h = .25+2.16*t+(24.5-6*2.16)*min(1,max(0,(t-1)/4))
         tangent = polar(1,360*t+90)
         pitch = 2.16 if t<1 or t>5 else 2.16+(24.5-6*2.16)/4
@@ -270,6 +289,7 @@ def spring():
     aim = rot('Y',-56.7)@rot('Z',-90)
     o.data.transform(M.Translation(base)@aim)
     copy = finish(235,o,'Chrome',base,'PC-112')
+    round_wire(o.data,polar(1,56.7))
     for y in stations:
         if y!=370:
             copy(xyz(y=y-370))
@@ -529,8 +549,8 @@ def sizes():
         measure(228,xyz(x,370,300),-Z,300-(x+7.7))
         measure(228,xyz(x,370,265),Z,5.7)
     for y in (350,390):
-        hole(228,42.5,391,y,9)
-        hole(228,42.5,397.9,y,16.2)
+        hole(228,42.5,397,y,9)
+        hole(228,42.5,390.1,y,16.2)
     bounds(233,(None,337.5,None),(None,402.5,None))
     for a,d in ((50,-1),(60,1)):
         surface(233,polar(375,a,379),polar(d,a+90))
