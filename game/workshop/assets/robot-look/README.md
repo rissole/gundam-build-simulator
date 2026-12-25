@@ -101,7 +101,7 @@ design, so there a same-id instance maps within 0.35 m. New parts of the leg
 models (no game part) become left-leg attachments with the hardware they own;
 the hip's front guards become a pelvis attachment (see below).
 
-## Registered (2026-12-22)
+## Registered (2026-12-25)
 
 The foot is not registered here. Since the FA-02 identity switch its model GLBs
 are the foot's sources: `assets/foot-fa02/` holds byte copies of the frame,
@@ -120,11 +120,15 @@ the right leg.
 | `hip-armour-front` | 41 (PV-502 ×4, PV-505, PV-510-L/R, PV-511 ×2 and their hardware) | 0 | 22 (front guards) | 0 | 0 |
 | `hip-armour-rear` | 85 (every panel and screw) | 0 | 0 | 0 | 0 |
 | `hip-frame` (11a-1 frame and keel, 11a-2 sockets and services) | 23 (PV-100, PV-102-L/R, PV-103, PV-104 ×4, PV-105, PV-110-L, PV-110-R, PV-115 ×2, PV-401 ×2, 4 outrigger bolt stacks) | 0 (both hands authored) | 0 | 0 | 136 |
-| `shin-left` (3D-03 r3) | 1 (LG-100; the right leg's also draws LG-513) | 1 | 0 | 0 | 20 (calf stays LG-480 ×2, LG-482-L, LG-483-L and their bolts) |
+| `shin-left` (3D-03 r3) | 21 (LG-100, the calf stays and their hardware; the right leg's also draws LG-513) | 1 | 0 | 20 | 0 |
 | `spar-left` (3D-03 brief 3) | 21 (LG-120 with its rear lug drawn on it; the collar, front lugs and their hardware) | 1 | 0 | 0 | 0 |
-| `knee-left` (3D-02 knee r8) | 62 (LG-110, LG-130, LG-135, LG-140, LG-150, fork bolts and washers, and the knee armour fitted by hand) | 15 | 9 | 56 | 4 |
+| `knee-left` (3D-02 knee r8) | 66 (LG-110, LG-130, LG-135, LG-140, LG-150 and their hardware, and the knee armour fitted by hand) | 19 | 9 | 56 | 0 |
 | `thigh-armour-left` (r13) | 64 | 0 | 35 | 99 | 0 |
-| `calf-armour-left` (r3) | 0 | 0 | 63 | 63 | 0 |
+| `calf-armour-left` (r3) | 26 (both side shells, their hatches and hardware) | 0 | 37 | 63 | 0 |
+| `cradle-left` (3D-03 brief 2) | 9 (LG-440 with its heat shield, and its hardware) | 0 | 36 | 54 | 0 |
+| `knee-drive-left` + `knee-cylinder` (3D-03 brief 4) | 101 (brackets, both cylinders from the first one's models, pins and hardware) | 0 | 0 | 150 | 0 |
+| `service-block` (3D-03 brief 6a) | 20 (LG-250-L, LG-255, LG-256 ×2 and their hardware) | 0 | 0 | 20 | 0 |
+| `thigh-channel`, `knee-crossover` (3D-03 brief 6a) | 18 (LG-500, LG-505 and their hardware) | 0 | 0 | 18 | 35 |
 
 The hip build (`tools/author_hip_build.py`) uses the PV-01 armour layout since
 2026-12-22: brackets, hinges, caps, plates, skirts and both bands at the models'
@@ -171,8 +175,8 @@ Per instance in `visual-models.json` → `unmapped`. By part number:
   0.15 m (another bolt circle), PV-H36120 ×16 and W-36 ×16 at 0.05–0.18 m (12
   bolts would match but not their washers), PV-H24080 ×32 and W-24 ×32 at
   0.07–0.5 m or with no game fastener near (outriggers, pedestal, baseplate).
-- **knee-left**: Cap screw hardware H-12050 ×2, W-12 ×2 (game `LG-H12050`/`LG-W12`):
-  game instances nearby.
+- **thigh-channel**, **knee-crossover**: the thigh's pipes, hoses, harness, clamps and
+  cable guard, and the two crossovers, until each one's step is built (`LATER` in the script).
 
 Known issues of what is mapped:
 

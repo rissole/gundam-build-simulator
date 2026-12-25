@@ -32,8 +32,8 @@ MODEL = ASSETS / "robot-look" / "knee-cylinder.glb"
 DRIVE = ASSETS / "robot-look" / "knee-drive-left.glb"
 C = "knee_cylinder"
 BUILDS = ("knee_1", "knee_2")
-# The chapter page the first cylinder's pages follow.
-AFTER = "Feed manifold"
+# The chapter page each cylinder's pages follow: its own lower bracket is on by then.
+AFTER = ("Cradle and knee bracket, outer side", "Inner lower knee bracket")
 KINDS = {
     "LG-341": ("Knee cylinder barrel", "two_hand"),
     "LG-342": ("Knee gland nut", "pocket"),
@@ -337,8 +337,9 @@ def with_steps(text, appended=None):
     appended = appended or json.loads(armour.PATH.read_text())["assembly_patches"][OWNER]["manual_append"]
     titles = [p["title"] for p in armour.runtime_pages() + appended]
     steps = [s for s in json.loads(rest.rstrip(",")[:-1]) if s[0] not in BUILDS and not (s[0] == OWNER and s[1] >= len(titles))]
-    at = steps.index([OWNER, titles.index(AFTER)]) + 1
-    steps[at:at] = [step for k, build in enumerate(BUILDS) for step in [[build, n] for n in range(len(PAGES))] + [[OWNER, len(titles) + k]]]
+    for k, build in enumerate(BUILDS):
+        at = steps.index([OWNER, titles.index(AFTER[k])]) + 1
+        steps[at:at] = [[build, n] for n in range(len(PAGES))] + [[OWNER, len(titles) + k]]
     lines[index] = head + '"steps": ' + json.dumps(steps) + "}" + ("," if rest.endswith(",") else "")
     return "\n".join(lines)
 

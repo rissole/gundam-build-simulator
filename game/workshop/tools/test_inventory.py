@@ -165,6 +165,8 @@ ROUTINE = (
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
+    'service_block_input_test',  # The leg's service block, clips and service loop carried up the walkways and bolted on by hand, front up.
+    'manifold_input_test',  # The feed manifold and the inner lower knee bracket ridden up to HIGH and bolted on by hand, the leg rear up.
 )
 
 DIAGNOSTIC = (
@@ -244,6 +246,8 @@ STAGED = {
     'hip_cylinder_aim_visibility_test': 'hip_cylinders_a',
     'knee_cylinder_bench_test': 'left_leg_build',
     'knee_cylinder_fit_test': 'left_leg_build',
+    'service_block_input_test': 'left_leg_build',
+    'manifold_input_test': 'left_leg_build',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
     'foot_rig_dock_input_test': 'left_leg_build',

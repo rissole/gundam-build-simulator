@@ -735,6 +735,7 @@ func _placement(owner: String, sid: String, spec: Dictionary, passing: Array) ->
 	# too, for what they show, but aren't the page's own.
 	var at_seat := Vector3(game.components.slot_point(owner,sid))
 	var own := passing.filter(func(stand):return page_deck.is_empty() or str(body_nodes[cbody[stand[4]]].name).begins_with(page_deck))
+	if not page_deck.is_empty():own.append_array(_closer(owner,sid,at_seat,own))
 	# A walkway lies on one side of the seat: as many places as another part has all round.
 	var picked := _spread(at_seat,own,BEARINGS if page_deck.is_empty() else BEARINGS*4)
 	var beside: Array = _spread(at_seat,passing.filter(func(stand):return not stand in own)) if own.size() < passing.size() else []
@@ -766,6 +767,27 @@ func _placement(owner: String, sid: String, spec: Dictionary, passing: Array) ->
 	game.player.global_transform = keep_player
 	game.camera.rotation.x = keep_pitch
 	return {"samples":samples,"candidates":own.size(),"deck":page_deck,"ms":(Time.get_ticks_usec()-t0)/1000.0,"seat":seat}
+
+## The walk grid's places are CELL apart, and a person stands between them too. With none on the
+## walkway in reach standing, the steps from its nearest ones towards the seat: on the same deck,
+## a person fits, in reach and sight.
+func _closer(owner: String, sid: String, point: Vector3, near: Array) -> Array:
+	if near.any(func(stand):return is_equal_approx(float(stand[3]),eye)):return []
+	var receivers: Array = game.components.receiving_bodies(owner,sid)
+	var found: Array = []
+	for stand in near:
+		var foot := Vector3(stand[0],stand[1],stand[2])
+		var step_in := Vector3(point.x-foot.x,0,point.z-foot.z).normalized()*.05
+		for k in range(1,int(CELL/.05)+1):
+			var at: Vector3 = foot+step_in*k
+			var probe := PhysicsRayQueryParameters3D.create(at+Vector3.UP*.4,at+Vector3.DOWN*.1,game.WORLD_MASK,_excluded())
+			var ground := space.intersect_ray(probe)
+			if ground.is_empty() or absf(ground.position.y-foot.y) > .02 or not capsule_clear(at,1.0):break
+			var from: Vector3 = at+Vector3(0,eye,0)
+			if from.distance_to(point) > reach or not game.targeting.can_see(point,receivers,game.components.service_access(owner,sid),game.components.sight_depth(owner,sid),from):continue
+			found.append([snappedf(at.x,.001),snappedf(at.y,.001),snappedf(at.z,.001),eye,stand[4]])
+			break
+	return found
 
 ## What a reviewer needs when a seat refuses from everywhere: what the part
 ## overlaps sitting in its seat (unpadded, so resting contact is absent), and

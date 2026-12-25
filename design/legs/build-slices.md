@@ -42,6 +42,9 @@ Slices 2–4 need only their own brief, so models and game work can overlap. Sli
   slice 2 (A15–A18).
 - Slice 3 fits the hanger rails (C05) with no engines in. When slice 6 adds the engines, C05
   moves after E05, because the rails hide a ring bolt.
+- C04 and K02 come after the outer cylinder, V01 with C02: each manifold's bolts show from
+  one side each and only from HIGH, so four walkway rides do for two brackets and two
+  manifolds, two before the first cylinder and two after it.
 - Until slice 5 there are no pinned cylinders to hold the knee. A00 then needs only the
   flange bolts and the axle cap, and the game treats the knee as held.
 - `structural_ready` gates docking today. Each slice adds its own last steps to it.

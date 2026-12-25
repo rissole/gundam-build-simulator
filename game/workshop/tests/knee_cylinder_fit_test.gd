@@ -16,7 +16,7 @@ func cylinders() -> void:
 	bind();driver=PlayerDriver.new(game);pace=4
 	if not dock(carrier) or not supplied(["shin","fork","spar"]):return
 	var error: String=stages._transfer(CRADLE)
-	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with(CRADLE+"/") or sid.contains("er_bracket") or sid.begins_with("feed_manifold")))
+	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with(CRADLE+"/") or sid.contains("er_bracket") or sid.contains("_manifold")))
 	if error.is_empty():error=stages._park()
 	for side in ["gallery_l","gallery_r"]:
 		if error.is_empty():error=stages.gallery_to(rail,side,1)
@@ -29,9 +29,7 @@ func cylinders() -> void:
 		if not await fitted_by_hand(side):return
 		if side=="outer":wrong_side_first()
 	expect(rail.action_error("roll-").is_empty(),"with every eye pinned the leg may turn: "+rail.action_error("roll-"))
-	expect(opened()=="left_leg: Knee manifold" and asks("inner_cylinder")=="done" and asks("knee_manifold")=="gallery_l:high","only now is the knee manifold next: %s %s"%[opened(),asks("knee_manifold")])
-	stages._fill(LEG,stages._slots(LEG,["knee_manifold"]))
-	expect(opened()=="left_leg: Front calf stays" and asks("outer_front_stay")=="fit","then the front calf stays: %s %s"%[opened(),asks("outer_front_stay")])
+	expect(opened()=="left_leg: Front calf stays" and asks("inner_cylinder")=="done" and asks("outer_front_stay")=="fit","only now are the front calf stays next: %s %s"%[opened(),asks("outer_front_stay")])
 	stages._fill(LEG,stages._slots(LEG,["outer_front_stay","inner_front_stay"]))
 	error=stages.turn_front_up(rail)
 	expect(error.is_empty() and opened()=="left_leg: Thigh stays","supplied, the leg front up again, the thigh stays follow with the walkways still LOW: %s %s"%[error,opened()])
