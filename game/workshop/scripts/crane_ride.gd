@@ -710,11 +710,16 @@ func drive(input: Vector3, delta: float) -> void:
 	var step: Vector3 = velocity*dt
 	var from: Transform3D = crane._beam_pose()
 	var floor_y := DECK_REST-_deck_offset().y
-	if from.origin.y+step.y < floor_y:step.y = floor_y-from.origin.y;velocity.y = 0
+	var grounded := ""
+	if from.origin.y+step.y < floor_y:
+		step.y = floor_y-from.origin.y;velocity.y = 0
+		# Under some loads the platform is the first to stand on the floor.
+		if input.y < 0 and crane._crane_owned():grounded = "Raise the crane platform off the floor."
 	var ceiling: float = _ceiling()
 	if from.origin.y+step.y > ceiling:step.y = ceiling-from.origin.y;velocity.y = 0
 	var landed := _floor_error(step)
 	if not landed.is_empty():
+		grounded = landed
 		step.y = minf(0,FLOOR_GAP-_load_low());velocity.y = 0
 		if step.y > -.0001:step.y = 0
 	# Judged by the way the keys push: the velocity's first tick points at 45 degrees.
@@ -724,20 +729,20 @@ func drive(input: Vector3, delta: float) -> void:
 		blocked_reason = error;velocity = Vector3(0,velocity.y,0)
 		# Held Space still rises at what stops the way across.
 		if step.y <= 0 or way.is_zero_approx() or not _move(Vector3.UP*step.y,Vector3.ZERO).is_empty():velocity.y = 0
-	elif not landed.is_empty():blocked_reason = landed
-	_hold_reason(input)
+	_hold_reason(input,grounded)
 
 ## A stopped hook creeps on up to what stops it, in steps that are clear, and a
 ## swaying view turns the push a little: the reason stays up while the same push
-## has not carried the hook on.
+## has not carried the hook on. The floor's own reason waits for it to go: the two
+## took turns while a load on the floor was pushed at something.
 const SAME_PUSH := .9
 const CARRIED_ON := .1
 var _refused := {}
-func _hold_reason(input: Vector3) -> void:
+func _hold_reason(input: Vector3, grounded: String) -> void:
 	var push := input.normalized();var at: Vector3 = crane._beam_pose().origin
 	if not blocked_reason.is_empty():_refused = {"reason":blocked_reason,"push":push,"at":at}
 	elif not _refused.is_empty() and push.dot(_refused.push) >= SAME_PUSH and (at-_refused.at).dot(push) < CARRIED_ON:blocked_reason = _refused.reason
-	else:_refused = {}
+	else:_refused = {};blocked_reason = grounded
 
 ## The highest the hook goes.
 func _ceiling() -> float:return float(crane.config.spec.get("overhead_y",23))-1.2
@@ -768,7 +773,8 @@ func _blocked(step: Vector3) -> String:
 ## a step that ends at it: only this holds a load up there away from its receiver.
 func _floor_error(step: Vector3) -> String:
 	if step.y >= 0 or not crane._crane_owned() or _load_low()+step.y >= FLOOR_GAP-.0002:return ""
-	return "Raise the %s off the floor." % Names.inline(crane._load_title(crane.task))
+	# The manual calls a prepared load by its bare name: "head baseplate".
+	return "Raise the %s off the floor." % crane._load_name().trim_prefix("prepared ")
 
 ## The lowest solid of the carried load, with what its rig carries, in the world;
 ## INF for a load without solids. Measured once per shape of the load and turn.
