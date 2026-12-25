@@ -9910,7 +9910,8 @@
           "x1": -11.5,
           "z0": -8.85,
           "z1": -1.05,
-          "spine": "x0"
+          "spine": "x0",
+          "fitted": "both"
         },
         {
           "id": "head_back",
@@ -9918,21 +9919,24 @@
           "x1": -8.65,
           "z0": -8.85,
           "z1": -8.25,
-          "spine": "z0"
+          "spine": "z0",
+          "fitted": "both"
         },
         {
           "id": "divider_1",
           "x0": -8.65,
           "x1": -7.45,
           "z0": -8.85,
-          "z1": -1.05
+          "z1": -1.05,
+          "fitted": "both"
         },
         {
           "id": "divider_2",
           "x0": -4.6,
           "x1": -3.4,
           "z0": -8.85,
-          "z1": -1.05
+          "z1": -1.05,
+          "fitted": "west"
         },
         {
           "id": "hip_2_back",
@@ -10061,7 +10065,8 @@
           "z0": -21.65,
           "z1": -8.85,
           "spine": "x0",
-          "joins": "z1"
+          "joins": "z1",
+          "fitted": "both"
         },
         {
           "id": "legs_east",
@@ -10070,7 +10075,8 @@
           "z0": -21.65,
           "z1": -8.85,
           "spine": "x1",
-          "joins": "z1"
+          "joins": "z1",
+          "fitted": "both"
         },
         {
           "id": "legs_back",
@@ -10078,7 +10084,8 @@
           "x1": -4.6,
           "z0": -21.65,
           "z1": -21.05,
-          "spine": "z0"
+          "spine": "z0",
+          "fitted": "both"
         }
       ],
       "columns": [
@@ -10301,7 +10308,8 @@
           "z0": -1.85,
           "z1": -1.05,
           "facing": "west",
-          "right_end": true
+          "right_end": true,
+          "paired_end": true
         },
         {
           "section": "foot_2",
@@ -10969,7 +10977,9 @@
           "x1": -4.0,
           "z0": -1.85,
           "z1": -1.05,
-          "facing": "west"
+          "facing": "west",
+          "right_end": true,
+          "paired_end": true
         },
         {
           "section": "limbs_torso",
@@ -11014,7 +11024,11 @@
           "x1": -4.0,
           "z0": -6.65,
           "z1": -5.05,
-          "facing": "west"
+          "facing": "west",
+          "levels": [
+            0.21,
+            1.05
+          ]
         },
         {
           "section": "limbs_torso",
@@ -11029,7 +11043,11 @@
           "x1": -4.0,
           "z0": -8.25,
           "z1": -6.65,
-          "facing": "west"
+          "facing": "west",
+          "levels": [
+            0.21,
+            1.05
+          ]
         },
         {
           "section": "limbs_torso",
@@ -11043,7 +11061,8 @@
           "x1": -4.0,
           "z0": -9.85,
           "z1": -8.25,
-          "facing": "west"
+          "facing": "west",
+          "open_top": true
         },
         {
           "section": "limbs_torso",
@@ -11064,7 +11083,9 @@
           "x1": -7.45,
           "z0": -1.85,
           "z1": -1.05,
-          "facing": "east"
+          "facing": "east",
+          "left_end": true,
+          "covered_end": true
         },
         {
           "section": "limbs_torso",
@@ -11111,7 +11132,12 @@
           "x1": -7.45,
           "z0": -5.05,
           "z1": -4.25,
-          "facing": "east"
+          "facing": "east",
+          "levels": [
+            0.21,
+            0.81,
+            1.35
+          ]
         },
         {
           "section": "limbs_torso",
@@ -11188,7 +11214,9 @@
           "x1": -8.05,
           "z0": -1.85,
           "z1": -1.05,
-          "facing": "west"
+          "facing": "west",
+          "right_end": true,
+          "paired_end": true
         },
         {
           "section": "head",
@@ -11247,7 +11275,8 @@
           "x1": -8.05,
           "z0": -8.25,
           "z1": -6.65,
-          "facing": "west"
+          "facing": "west",
+          "left_end": true
         },
         {
           "section": "head",
@@ -11262,7 +11291,8 @@
           "x1": -8.75,
           "z0": -8.85,
           "z1": -8.25,
-          "facing": "south"
+          "facing": "south",
+          "right_end": true
         },
         {
           "section": "head",
@@ -11292,7 +11322,8 @@
           "x1": -10.35,
           "z0": -8.85,
           "z1": -8.25,
-          "facing": "south"
+          "facing": "south",
+          "left_end": true
         },
         {
           "section": "head",
@@ -11306,7 +11337,8 @@
           "x1": -11.5,
           "z0": -2.65,
           "z1": -1.05,
-          "facing": "east"
+          "facing": "east",
+          "left_end": true
         },
         {
           "section": "head",
@@ -11382,7 +11414,8 @@
           "x1": -11.5,
           "z0": -8.25,
           "z1": -7.45,
-          "facing": "east"
+          "facing": "east",
+          "right_end": true
         },
         {
           "section": "foot_2",
@@ -12633,7 +12666,11 @@
           "x1": -7.45,
           "z0": -12.25,
           "z1": -9.85,
-          "facing": "east"
+          "facing": "east",
+          "levels": [
+            0.21,
+            0.99
+          ]
         },
         {
           "section": "legs",
@@ -12708,7 +12745,8 @@
           "x1": -7.45,
           "z0": -21.05,
           "z1": -19.45,
-          "facing": "east"
+          "facing": "east",
+          "right_end": true
         },
         {
           "section": "legs",
@@ -12830,7 +12868,8 @@
           "x1": -4.0,
           "z0": -21.05,
           "z1": -20.25,
-          "facing": "west"
+          "facing": "west",
+          "left_end": true
         },
         {
           "section": "legs",
@@ -12845,7 +12884,8 @@
           "x1": -5.625,
           "z0": -21.65,
           "z1": -21.05,
-          "facing": "south"
+          "facing": "south",
+          "left_end": true
         },
         {
           "section": "legs",
@@ -12861,7 +12901,8 @@
           "x1": -4.825,
           "z0": -21.65,
           "z1": -21.05,
-          "facing": "south"
+          "facing": "south",
+          "right_end": true
         }
       ],
       "panel_lean_degrees": 9,
@@ -14021,7 +14062,10 @@
       "furniture": {
         "sections": [
           "foot_2",
-          "core_works"
+          "core_works",
+          "head",
+          "limbs_torso",
+          "legs"
         ],
         "drawers": {
           "m": [
@@ -14193,6 +14237,13 @@
           "L": [
             0.21,
             1.11
+          ],
+          "X": [
+            0.21,
+            1.11
+          ],
+          "P": [
+            0.21
           ],
           "t": [
             0.21

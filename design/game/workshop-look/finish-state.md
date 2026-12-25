@@ -5,11 +5,12 @@ Resume with [brief](finish-look.md) and [kit](kit.md). Slice 0 and teleporter ar
 ## In hand and next
 1. Lettering reviewed and fixed. The lead confirmed signs, cards, drawers and step panel fit the paintings at 614f109f.
    Independent verdict “merge after fixes”. Lead fixes below merged with aisle 2 at 0bd76843. Keep them.
-2. Independent review “merge after fixes”. Tests and stage check green on 0bd76843. Drawers match the painting.
-   Corrections a2d7e1ff pushed, tests pending. Inspect the right end, tall dividers, low shelves and approaches from both ends.
-3. 2e53027d tests and stage check green. Independent review “merge after fixes”. Rails, posts, toes and silhouette match.
-   **First next turn** inspect corrected floor and gantry-deck pictures and results. Resolve findings before slice 4.
-4. Remaining storage, bank, card holders and waiting rack. Audit large parts and aim. Rebake sheets when stocking changes.
+2–3. Batch 20 combines main, storage corrections a2d7e1ff and gantry corrections 4a9e7943. Both original reviews
+were “merge after fixes”. **First next turn** handle the batch pictures, tests, every-stage check and independent
+recheck. Check tall stock from both ends, paired right end, floor view and gantry-deck, then the slice 4 results.
+4. West storage in hand. Next finish aisles 1 (foot_1 and leg_drives), 3 (hip_1 and core_shell), 4 (hip_2).
+   Keep neighbours and whole-build rest heights. Audit the oversized stock in kit.md before fitting. Preserve the
+   open FA-100 tips, find room for the PV panels and long arms, retire the last old boxes and rebake compact cards.
 5. Lift keys, ropes, bench stands and crane. Check controls at 2 m. Leave working core keys until undo stops naming Back.
 6. Gantry feet, braces, bolted joints, hinges and masts. Inspect both levels and posts.
 7. Shaped low stands and V4g finish. Check support, stowage and the finished robot hall.
@@ -21,38 +22,35 @@ Whole numbers on gates. Retain 8.4 m HIP and 20.6 m ROPE ACCESS. Lead updated sm
 Repeated title, row and caption → compact title beside STEP n OF m, opaque slate and goal once. Keep rows and captions
 that add part numbers or quantities (322 hidden before review). Long procedure buttons wrap to fit all ten affected pages.
 Lead added all-page manual tests. Selected slot amber → cream to reserve amber for cues. HUD and manual glyphs → drawn icons.
-[Checklist](../robot-workshop-playtest-checklist.md#workshop-lettering--2026-12-26) records wording. No new text in slices 2–3.
+[Checklist](../robot-workshop-playtest-checklist.md#workshop-lettering--2026-12-26) records wording. No new text in slices 2–4.
 Run author_lettering.py with GODOT_BIN after import. 445 cards on 12 sheets. One 20 mm em for names, up to two lines.
 Small bank cards omit names. Smallest number 22 mm, about 9 px at 1.5 m, 900p, 75°. Sheets cut off at 14 m.
 Floor borders 100 mm, stripes 120 mm. Muted colours mixed halfway toward concrete, foot stays slate.
 
-## Aisle 2 · 07793628
-See author_workshop_blockout.py aisle_furniture and part_storage.gd. The 43 columns in foot_2 and core_works share 53 shells.
-All 169 families keep neighbours. Same 692 solids and crane data. GLBs from models/workshop/output in assets/rig-kit.
-PC-503 proved first. Invisible 25 mm box supplies both contours. Model carries pull and holder. Card markers place print.
-Compact fronts take 300 mm cards. Lamp beside pull. Keep d drawers within 200 mm with sill up 25 mm and spare row shorter.
-Tall pairs share a deck and divider. The paired right end now uses one 1.185 m pressing. Extend its centre to keep bolt sizes.
-The 2e53027d cut wrongly hid nine exposed parts. Compare corner rays to finite, continuous backs only for stock inside a bay.
-Never cut end stands, overhangs or high views. The triangle regression failed on the old cut. FA-101 now checks the switch
-across aisles because the FA-100-A tip overhangs the mouth and must remain drawn.
-All missed centre rays reached the unit solid. Score the direction to the part at its own opening alongside the label aim.
-Keep the front reach and sightline checks and every solid. Reviewer grid in foot, 35 stocked parts × 28 looks, correct/wrong
-712/47 before, 796/25 on main, 919/13 now. Remaining wrong offers cross the narrow divided bays at steep angles.
+## Aisle 2 and gantry
+Aisle 2 (foot_2 and core_works) uses the S1/S2 kit in assets/rig-kit. Keep the invisible 25 mm contact proxy for
+outline and glow. Shorter blank d row keeps the bottom centre at .4. One 1.185 m end pressing spans a paired run.
+Never cull end stands, exposed tips, tall loads or high views. Only hide enclosed stock if all corner rays cross
+one real continuous sheet. FA-101 switches across aisles. FA-100-A must stay drawn over the mouth.
+The shelf pickup stays at the opening. Keep sightlines, reach and solids. 919 right, 13 wrong of 980 in aisle 2.
+Gantry 4a9e7943 keeps all solids, transforms and handrails including their old crossing. Lower rails and sockets
+start 800 mm from the west axle, right wings uncut. All four pass 361 angles with 5 mm clearance. Check finish 5
+grating both sides, 40% slab nosing and anchor relief through 10 m. 419/65740 floor, 288/45577 deck.
 
-Passed core_storage, parts_hall, manual_pickup_cue, deep_aisles_input, parts_trolley_input, targeting_candidates and shelf_storage.
-
-## Gantry · corrections after 2e53027d
-The chip mask mottled both sides of the decks. Finish 5 now uses even steel and close grating. Check top and underside.
-Yellow nosing takes 40% of slab depth, 80 mm on a 200 mm slab. Stencils sit 1 mm off the remaining web, centred vertically.
-The new sweep failed on both old left wings. Mid tubes, toes and sockets now start 800 mm from the west axle. Keep the
-original handrails including their crossing. Both right runs clear uncut. All four pass 361 angles with a 5 mm allowance.
-Keeping the anchor meshes at distance added 2 draws / 816 triangles from the floor. Check their shader relief across 10 m.
-No new words, solids or transforms. Gantry costs flat vs a2d7e1ff in all eight views and both deck probes. Floor 419/65740,
-gantry-deck (look_places.json) 288/45577 and earlier deck probe 400/152832. Verify shading in pictures, GPU timing unknown.
-Passed gantry_layout, gantry_dressing, gantry_grip, gantry_fronts, workshop_surfaces, access_lift, rope_access,
-crane_gantry, crane_controls and crane_ride_clearance. Headless costs use frustum, layer and distance tests for surfaces,
-labels and whole storage batches by bounds. Excludes other MultiMeshes, passes, UI and engine batching.
-
-## Storage estimates · foot stage calls / triangles after a2d7e1ff
-Aisle 852/455534, drawers 1354/902172, spawn 904/426242. See a2d7e1ff for costs with and without the old cut.
-Hall-front 1234/694711, hall-corner 1869/1025203, crane-call 259/191045, crane-bay 325/233195.
+## Storage 4a · compared with 4a9e7943
+Aisles 5 (limbs_torso and legs), 6 (head), both end bays, fasteners and waiting rack. Same family arrays, stock,
+692 authored solids and stand places. Max move 200 mm. Harness stands through an open top. Check the low shelf under
+LG-510, the two head panels, SH-110 at the posts, lamps by the small bank pulls and the rack mats in pictures.
+Stored shell back position used to scale the world position by .3 too. Apply the offset in shell space. The expanded
+sightline check failed on the false backs in both hip aisles and core_shell. Test card centres and part aims separately.
+First look at printed centres 437/437. Grid of 28 looks × 154 stocked shelves in core_storage_test against main
+4da5fc16. Correct 3160 → 4018, wrong 152 → 78. Every section improved. Keep thresholds by section and aisle 2 total.
+3.2 m batches on costly rows. Swap detail at 3.4–3.6 m. Check transitions in play. Never change the card, glow or solid.
+Headless frustum estimates in foot, calls/triangles. Count surfaces, labels and storage batches by actual bounds.
+Other MultiMeshes, UI, batching and extra passes excluded. GPU cost unknown. All 18 views within 5%.
+Hall-front 1238/697663, hall-corner 1795/1006679, spawn 763/368798, aisle 833/378296, drawers 1356/888660.
+Aisle-limbs 612/260370, aisle-head 471/195122, deep-legs 150/79746. Hardware 858/470476, close 685/380914.
+Core-rack 1262/806390. Gantry, both deck views, crane-call, crane-bay, foot-rig-front and wall-foot-bay-east flat.
+Passed core_storage, parts_hall, targeting_candidates, manual_pickup_cue, deep_aisles_input, deep_aisles_longest_input,
+parts_trolley_input, shelf_storage, crane_ride_clearance, empty_stands, layout and lettering --check. Walking pair
+75.8 s, crane and empty stands 135.1 s incl 104.3 s building fixtures. Both groups exceeded the 60 s warning.

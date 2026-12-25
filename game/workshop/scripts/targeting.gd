@@ -69,8 +69,14 @@ func update_target() -> void:
 				if slot.get("assembly","") != game.model.assemblies[held].definition or not game.model.assemblies[owner].slots[sid].is_empty():continue
 				candidates.append({"type":"mount","owner":owner,"build":held,"mount":sid,"point":game.mount_point(sid,owner,held),"radius":0.30})
 
+	# The furthest possible bin point (top of the standing harness)
+	# is under 3 m from its origin. Skip transforming distant rows.
+	var eye: Vector3 = game.camera.global_position
+	var far_bin := float(game.SNAP_DISCOVERY_RANGE)+3.0
 	for kind in game.bins:
-		var point: Vector3 = _bin_point(game.bins[kind])
+		var bin: Node3D = game.bins[kind]
+		if eye.distance_squared_to(bin.global_position)>far_bin*far_bin:continue
+		var point: Vector3 = _bin_point(bin)
 		if game.camera.global_position.distance_squared_to(point) <= game.SNAP_DISCOVERY_RANGE*game.SNAP_DISCOVERY_RANGE:
 			candidates.append({"type":"bin","kind":kind,"point":point,"radius":0.35})
 	for uid in game.loose:
@@ -217,9 +223,14 @@ static func connection_rank(aimed: bool, ready: bool, cued: bool, meant: bool) -
 func _bin_point(bin: Node3D) -> Vector3:
 	if not bin.has_meta("front"):
 		var label := bin.global_transform*Vector3(0,_bin_height(bin),.27)
-		if not bin.has_meta("stock_centre"):return label
 		var local_eye := bin.to_local(game.camera.global_position)
 		if local_eye.z<=.30 or local_eye.z>game.SNAP_DISCOVERY_RANGE:return label
+		# A shelf card hangs below the lip. Its printed centre can be
+		# closer to the drawer below than to the usual pickup point.
+		if bin.has_meta("print_centre"):
+			var card := bin.to_global(bin.get_meta("print_centre"))
+			if aim_score(card,.35)<aim_score(label,.35):label = card
+		if not bin.has_meta("stock_centre"):return label
 		var centre: Vector3 = bin.get_meta("stock_centre")
 		var opening: Vector2 = bin.get_meta("opening")
 		# Score the direction to the display part at the mouth of this

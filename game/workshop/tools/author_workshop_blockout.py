@@ -323,7 +323,7 @@ def end_bays(armour, units):
 
 
 def aisle_furniture(hall):
-    """S1 sized openings in aisle 2. Keep the original family arrays and the
+    """S1 openings in the fitted runs. Keep the original family arrays and the
     solid runs (including the other face of each shared divider) intact."""
     # Source dimensions in models/workshop/workshop.py, in metres.
     small = [((i % 3-1)*.25, round(1.8375-.225*(i//3), 4)) for i in range(21)]
@@ -333,9 +333,9 @@ def aisle_furniture(hall):
     # new blank row, and raise the sill by the same amount.
     deep = [(0, .4), (0, 1.275), (0, 1.725)]
     hall["furniture"] = dict(
-        sections=["foot_2", "core_works"],
+        sections=["foot_2", "core_works", "head", "limbs_torso", "legs"],
         drawers=dict(m=small, c=compact, d=deep), spare_y=.8375,
-        shelves=dict(s=[.21, .81, 1.41], L=[.21, 1.11], t=[.21]))
+        shelves=dict(s=[.21, .81, 1.41], L=[.21, 1.11], X=[.21, 1.11], P=[.21], t=[.21]))
     old = dict(m=[(d["x"], d["y"]) for d in hall["small_cabinet"]],
                c=[((i % 2-.5)*.4, .3*(1+i//2)) for i in range(12)],
                d=[(0, y) for y in hall["drawer_centres"]])
@@ -351,11 +351,29 @@ def aisle_furniture(hall):
     runs = {}
     for c in hall["columns"]:
         if c["section"] in hall["furniture"]["sections"]:
-            runs.setdefault(c["facing"], []).append(c)
-    for facing, run in runs.items():
+            line = c["section"] if c["facing"] == "south" else c["x0"]
+            runs.setdefault((line, c["facing"]), []).append(c)
+            # Preserve headroom below the rolled cap, including the upper mat.
+            if set(c["families"]) & {"LG-320-L", "LG-325-L"}:
+                c["levels"] = [.21, 1.05]
+            if "LG-330" in c["families"]:
+                c["levels"] = [.21, .81, 1.35]
+            if "LG-510" in c["families"]:
+                # 715 mm below, 950 mm above, measured on the tilted harnesses.
+                c["levels"] = [.21, .99]
+            if "LG-512" in c["families"]:
+                c["open_top"] = True
+            if "levels" in c:
+                before = hall["shelves" if c["type"] == "s" else "decks"]
+                assert all(abs(a-b) <= .200001 for a, b in zip(before, c["levels"]))
+    for (_, facing), run in runs.items():
         axis = "x" if facing == "south" else "z"
         run.sort(key=lambda c: c[axis+"0"], reverse=facing == "east")
         run[0]["left_end"] = run[-1]["right_end"] = True
+        if facing == "west":
+            run[-1]["paired_end"] = True
+        if facing == "east" and run[0]["section"] == "limbs_torso":
+            run[0]["covered_end"] = True
         half = False
         for c in run:
             if half:
@@ -366,9 +384,9 @@ def aisle_furniture(hall):
                 half = True
         assert not half
     for unit in hall["units"]:
-        if unit["id"].startswith("core_works_"):
+        if unit["id"].startswith(("core_works_", "legs_")) or unit["id"] in ("head_back", "outer_west", "divider_1"):
             unit["fitted"] = "both"
-        elif unit["id"] in ("divider_4", "divider_5"):
+        elif unit["id"] in ("divider_2", "divider_4", "divider_5"):
             unit["fitted"] = "east" if unit["id"] == "divider_4" else "west"
 
 

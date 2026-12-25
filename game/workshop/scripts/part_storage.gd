@@ -17,6 +17,7 @@ const Signs = preload("res://scripts/primitives.gd")
 const Builder = preload("res://scripts/rig_builder.gd")
 const Kit = preload("res://scripts/rig_kit.gd")
 var fittings := {}
+var fitting_batches := []
 var proxies := {}
 var backs := {}
 var stock_boxes := {}
@@ -212,21 +213,70 @@ func _fit(section: String, model: String, pose: Transform3D) -> void:
 
 func _draw_fittings() -> void:
 	var meshes := {}
+	var distant := {}
 	for section in fittings:
 		for model in fittings[section]:
-			var poses: Array = fittings[section][model]
-			var batch := MultiMesh.new()
-			batch.transform_format = MultiMesh.TRANSFORM_3D
 			if not meshes.has(model):meshes[model] = _fitting_mesh(model)
-			batch.mesh = meshes[model]
-			batch.instance_count = poses.size()
-			for i in poses.size():batch.set_instance_transform(i,poses[i])
-			var node := MultiMeshInstance3D.new()
-			node.name = section+"_"+model
-			node.multimesh = batch
-			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			node.set_meta("visual_only",true)
-			add_child(node)
+			if not distant.has(model):distant[model] = _distant_mesh(model,meshes[model])
+			# A single bounding box along a 13 m run keeps even the
+			# far end at full detail behind the camera. Group the
+			# expensive rows in lengths of four pitches instead.
+			var groups := {}
+			for pose: Transform3D in fittings[section][model]:
+				var group := 0
+				if model in ["upright","bay_shell","deck_160","front_d"]:
+					group = floori(-pose.origin.z/3.2)
+				groups.get_or_add(group,[]).append(pose)
+			for group in groups:
+				_repeat(section,model,groups[group],meshes[model],distant[model])
+
+func _repeat(section: String, model: String, poses: Array, full: Mesh, low: Mesh) -> void:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = full
+	batch.instance_count = poses.size()
+	var box := full.get_aabb()
+	var bounds: AABB = poses[0]*box
+	for i in poses.size():
+		batch.set_instance_transform(i,poses[i])
+		bounds = bounds.merge(poses[i]*box)
+	var node := MultiMeshInstance3D.new()
+	node.name = section+"_"+model
+	node.multimesh = batch
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.set_meta("visual_only",true)
+	add_child(node,true)
+	fitting_batches.append({"section":section,"model":model,"poses":poses,"bounds":bounds,
+		"batch":batch,"full":full,"low":low})
+
+## Keep every opening, closed sheet, pull and mat in the distance. Omit
+## bolt heads, slots, hook returns and chamfers. Print is a separate batch.
+func _distant_mesh(model: String, original: Mesh) -> Mesh:
+	var builder := Builder.new()
+	var size := original.get_aabb().size
+	if model=="upright":
+		builder.block("web",Vector3(0,1.05,0),Vector3(.005,1.8,.57),"frame","shoe")
+		builder.block("post",Vector3(0,.975,.2925),Vector3(.05,1.95,.015),"frame","web")
+		builder.block("shoe",Vector3(0,.016,.2525),Vector3(.09,.032,.095),"foundation","floor")
+	elif model=="bay_shell":
+		builder.block("plinth",Vector3(0,.075,-.05),Vector3(.8,.15,.50),"frame","floor")
+		builder.block("back",Vector3(0,1.05,-.294),Vector3(.8,1.8,.012),"foundation","plinth")
+		builder.block("cap",Vector3(0,2.025,-.001),Vector3(.8,.15,.598),"frame","back")
+	elif model.begins_with("front_"):
+		var card := Kit.at(model,"Card").origin
+		var width := _card_width(model)
+		var height := width/(3 if model=="front_b3" else 2)
+		var pull := _pull_height(size.y,card.y-height/2)
+		builder.block("front",Vector3(0,0,.009),Vector3(size.x,size.y,.018),"frame","cabinet")
+		builder.block("holder",Vector3(0,card.y,.020),Vector3(width+.007,height+.007,.004),"metal","front")
+		builder.block("pull",Vector3(0,pull,.030),Vector3(minf(.24,size.x*.44),minf(.029,size.y*.13),.024),"pad","front")
+	elif model.begins_with("deck_"):
+		builder.block("lip",Vector3(0,-.033,0),Vector3(size.x,.054,.58),"frame","web")
+		builder.block("mat",Vector3(0,-.003,0),Vector3(size.x-.05,.006,.55),"pad","lip")
+	elif model.begins_with("cabinet_"):
+		builder.block("carcass",original.get_aabb().get_center(),size,"foundation","plinth")
+	else:return null
+	return builder.baked_mesh()
 
 func _contact(bin: StaticBody3D, at: Vector3, size: Vector3) -> void:
 	_collision(bin,at,size)
@@ -240,6 +290,12 @@ func _contact(bin: StaticBody3D, at: Vector3, size: Vector3) -> void:
 	source.layers = 0
 	source.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+func _card_width(model: String) -> float:
+	return {"front_m":.20,"front_m2":.20,"front_b2":.16,"front_b3":.114}.get(model,.30)
+
+func _pull_height(height: float, lower: float) -> float:
+	return (lower-.004-height/2+minf(.01,height*.042))/2
+
 func _kit_drawer(frame: Node3D, section: String, family, at: Vector3, model: String) -> void:
 	var face := Vector3.BACK*.245
 	_fit(section,model,frame.transform.translated_local(at+face))
@@ -249,12 +305,20 @@ func _kit_drawer(frame: Node3D, section: String, family, at: Vector3, model: Str
 	bin.set_meta("front",Vector2(size.x,size.y))
 	_contact(bin,Vector3(0,0,.27-FRONT/2),Vector3(size.x,size.y,FRONT))
 	var card := Kit.at(model,"Card").origin
-	var width := .20 if model.begins_with("front_m") else .30
-	_card(bin,section,family,face+card+Vector3.BACK*.001,width)
+	var small := model=="front_b3"
+	var width := _card_width(model)
+	_card(bin,section,family,face+card+Vector3.BACK*.001,width,small)
 	# The pull is centred between the holder and the bottom return.
-	bin.set_meta("pull_y",(card.y-width/4-.004-size.y/2+minf(.01,size.y*.042))/2)
+	var lower := card.y-width/(6 if small else 4)
+	bin.set_meta("pull_y",_pull_height(size.y,lower))
 
 func _fitting_mesh(model: String) -> Mesh:
+	if model=="open_shell":
+		# The shin harness stands above the back. Leave the top open.
+		var shell := Builder.new()
+		shell.block("plinth",Vector3(0,.075,-.05),Vector3(.8,.15,.50),"frame","floor")
+		shell.block("back",Vector3(0,1.125,-.294),Vector3(.8,1.95,.012),"foundation","plinth")
+		return shell.baked_mesh()
 	if model=="end_panel_120":
 		# Extend the two pressings through the middle of their flat fields.
 		# The edge returns, beads and bolt heads keep their original size.
@@ -286,34 +350,35 @@ func _fitted_column(column: Dictionary, frame: Node3D, width: float) -> void:
 	var pose := frame.transform
 	var kind: String = column.type
 	var tall := kind=="t"
+	var levels: Array = column.get("levels",hall.furniture.shelves.get(kind,[]))
 	if not column.get("shared_deck",false):
 		var span := .8 if tall else width
 		var bay := pose.translated_local(Vector3.RIGHT*(span-width)/2)
 		for i in roundi(span/.8):
 			var shell := bay.translated_local(Vector3.RIGHT*(.4+.8*i-span/2))
-			_fit(section,"bay_shell",shell)
+			_fit(section,"open_shell" if column.get("open_top",false) else "bay_shell",shell)
 			if absf(shell.basis.z.x)>.99:
-				_back((shell*Vector3.FORWARD*.30).x,shell.origin.z-.4,shell.origin.z+.4)
+				_back((shell*(Vector3.FORWARD*.30)).x,shell.origin.z-.4,shell.origin.z+.4)
 		for side in [-1,1]:
 			var end: bool = column.get("left_end" if side<0 else "right_end",false)
 			var seam := bay.translated_local(Vector3.RIGHT*side*span/2)
 			if side<0 or end:_fit(section,"upright",seam)
-			if end:
+			if end and not (side<0 and column.get("covered_end",false)):
 				# The paired run presents a single end to the cross aisle.
 				# The fastener bank covers the opposite end.
-				var paired: bool = column.section=="foot_2" and column.facing=="west" and side>0
+				var paired: bool = column.get("paired_end",false) and side>0
 				var depth := -.30 if paired else -.0075
 				_fit(section,"end_panel_120" if paired else "end_panel_60",seam*Transform3D(Basis(Vector3.UP,side*PI/2),Vector3(side*.0025,0,depth)))
-		if column.label:
+		if column.label and not column.get("open_top",false):
 			# Low relief on the rolled cap, inside the clear aisle line.
 			var plate := Signs.plate(frame,column.label,Vector3(0,2.025,.298),.9 if width>1 else .6)
 			plate.scale = Vector3(1,.8,.1)
 		if hall.furniture.drawers.has(kind):
 			_cabinet(column,frame)
 			return
-		for level in hall.furniture.shelves[kind]:
+		for level in levels:
 			var deck := bay.translated_local(Vector3.UP*level)
-			_fit(section,"deck_160" if span>1 else "deck_80",deck)
+			_fit(section,"deck_%d"%roundi(span*100),deck)
 			if level>.8:
 				for i in roundi(span/.8):
 					_fit(section,"strip",deck.translated_local(Vector3(.4+.8*i-span/2,-.064,.276)))
@@ -321,11 +386,12 @@ func _fitted_column(column: Dictionary, frame: Node3D, width: float) -> void:
 				_fit(section,"divider_166",deck)
 				# Seat the hook lips flush with the aisle side of the posts.
 				_fit(section,"bar_80",deck.translated_local(Vector3(0,.45,-.006)))
-	var levels: Array = hall.furniture.shelves[kind]
+			elif kind=="P":
+				_fit(section,"bar_160",deck.translated_local(Vector3(0,.45,-.006)))
 	for i in column.families.size():
 		if column.families[i]!=null:
 			var ceiling: float = levels[i+1]-.06 if i+1<levels.size() else 1.95
-			_shelf(frame,section,column.families[i],levels[i],width,tall,ceiling)
+			_shelf(frame,section,column.families[i],levels[i],width,tall,ceiling,kind=="P")
 
 func _cabinet(column: Dictionary, frame: Node3D) -> void:
 	var kind: String = column.type
@@ -341,17 +407,22 @@ func _cabinet(column: Dictionary, frame: Node3D) -> void:
 		var model := "front_m2" if kind=="m" and i>=21 else "front_"+kind
 		_kit_drawer(frame,section,column.families[i] if i<column.families.size() else null,at,model)
 
-func _shelf(frame: Node3D, section: String, family: String, level: float, width: float, tall: bool, ceiling: float) -> void:
+func _stock_aim(bin: Node3D, prop: MeshInstance3D, width: float, height: float) -> void:
+	# Sight the actual stock centre through the opening. The filled unit
+	# solid is for handling, so the pickup point stays at the front.
+	bin.set_meta("stock_centre",(prop.transform*prop.mesh.get_aabb()).get_center())
+	bin.set_meta("opening",Vector2(width/2-.005,height))
+
+func _shelf(frame: Node3D, section: String, family: String, level: float, width: float, tall: bool, ceiling: float, panel: bool) -> void:
 	var kind: String = by_family[family]
 	var bin := _new_bin(frame,kind,section,Vector3.UP*level,false)
 	var pose := frame.transform*bin.transform
 	_contact(bin,Vector3(0,-.03,.002),Vector3(width-.009,.06,.58))
 	var prop := _display(bin,kind,family,width)
-	# Sight the actual stock centre through the opening. The filled unit
-	# solid is for handling, so the pickup point stays at the front.
-	bin.set_meta("stock_centre",(prop.transform*prop.mesh.get_aabb()).get_center())
-	bin.set_meta("opening",Vector2(width/2-.005,ceiling-level))
-	if tall:
+	_stock_aim(bin,prop,width,ceiling-level)
+	if panel:
+		_panel_rail(bin,prop,width-.005)
+	if tall or panel:
 		bin.set_meta("stands",(prop.transform*prop.mesh.get_aabb()).end.y)
 		_bar(section,pose,Vector3(0,.015,.261),Vector3(width-.009,.03,.018))
 	var rail: Array = hall.rails.get(family,[])
@@ -377,6 +448,9 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 	frame.rotation.y = YAW[column.facing]
 	parent.add_child(frame)
 	var width: float = column.x1-column.x0 if column.face in ["back","end"] else column.z1-column.z0
+	if column.type=="F":
+		_end_bay(column,frame,width)
+		return
 	if column.section in hall.furniture.sections:
 		_fitted_column(column,frame,width)
 		return
@@ -387,17 +461,12 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 		"c":levels = COMPACT_CENTRES
 		"L","X":levels = hall.decks
 		"P","T","t":levels = [hall.decks[0]]
-		"F":levels = [BAY_DECK]
 	if column.type=="m":
 		_small_cabinet(column,frame,width)
 		return
 	if column.families.all(func(family):return family==null):
 		_empty_bay(column,frame.transform,width,levels)
 		frame.free()
-		return
-	if column.type=="F":
-		_bay(frame,width)
-		_bin(frame,column.families[0],column.section,Vector3(0,BAY_DECK,0),width,"F")
 		return
 	# Thin sheet sides give a standard shelf 795 mm clear for the braces.
 	var sheet := .018 if drawer else .0025
@@ -426,6 +495,10 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 			if column.get("rests",{}).has(str(i)):_rest(frame,column.rests[str(i)],levels[i],width,column.section)
 			continue
 		_bin(frame,column.families[i],column.section,Vector3(0,levels[i],0),width,column.type)
+		if not drawer and parent==self:
+			var bin: Node3D = game.bins[by_family[column.families[i]]]
+			var ceiling: float = levels[i+1]-.04 if i+1<levels.size() else 2.05
+			_stock_aim(bin,bin.get_node("ShelfPart"),width,ceiling-levels[i])
 
 ## A deck whole builds lie on (the knee cylinders' rods): solid, with the part's label, but no bin.
 func _rest(frame: Node3D, family: String, level: float, width: float, section: String) -> void:
@@ -475,16 +548,32 @@ func _draw_empty() -> void:
 		node.set_meta("section",key[0])
 		add_child(node,true)
 
-## An open end bay: a plinth, and the rail on the shelving's end that its part
-## stands against.
-func _bay(frame: Node3D, width: float) -> void:
+## Freestanding end plinths. Keep both the load-dependent standing
+## collider and the exact two fixed solids of the old end bay.
+func _end_bay(column: Dictionary, frame: Node3D, width: float) -> void:
+	var section: String = column.section
+	var family: String = column.families[0]
 	var body := StaticBody3D.new()
 	body.name = "EndBay"
 	body.collision_layer = PhysicsLayers.WORLD
 	frame.add_child(body)
-	for piece in [[Vector3(0,(BAY_DECK-.04)/2,0),Vector3(width-.005,BAY_DECK-.04,BAY_DEPTH)],[Vector3(0,1.4,-.213),Vector3(width-.1,.08,.024)]]:
-		game.box(frame,piece[0],piece[1],steel)
-		_collision(body,piece[0],piece[1])
+	_collision(body,Vector3(0,.06,0),Vector3(width-.005,.12,BAY_DEPTH))
+	_collision(body,Vector3(0,1.4,-.213),Vector3(width-.1,.08,.024))
+	var bin := _new_bin(frame,by_family[family],section,Vector3.UP*BAY_DECK,false)
+	_contact(bin,Vector3(0,-.02,0),Vector3(width-.005,.04,BAY_DEPTH))
+	var prop := _display(bin,by_family[family],family,width)
+	var part := prop.transform*prop.mesh.get_aabb()
+	bin.set_meta("stands",part.end.y)
+	_collision(bin,part.get_center(),part.size)
+	bin.get_child(-1).name = "Standing"
+	var pose := frame.transform
+	_bar(section,pose,Vector3(0,.05,0),Vector3(width-.05,.10,.40))
+	_fit(section,"deck_160",pose*Transform3D(Basis.from_scale(Vector3((width-.005)/1.595,1,BAY_DEPTH/.58)),bin.position))
+	var rail := Transform3D(Basis.from_scale(Vector3((width-.10)/1.6,1,1)),Vector3(0,1.4,-.508))
+	_fit(section,"bar_160",pose*rail)
+	var clip := Vector3(0,-.06,BAY_DEPTH/2)
+	_fit(section,"clip_200",pose.translated_local(bin.position+clip))
+	_card(bin,section,family,clip+Kit.at("clip_200","Card").origin,.20)
 
 ## The hardware bank on the end of the shelving: a closed cabinet of drawers in
 ## three sizes, set edge to edge. Its bins say how big their front is, so they
@@ -498,13 +587,8 @@ func _hardware_bank(bank: Dictionary) -> void:
 	var back: float = bank.z0-frame.position.z
 	var middle := (back+.27)/2
 	var depth := .27-back
-	var low: float = bank.drawers.map(func(d):return d.y-d.h/2).min()-.004
-	game.box(frame,Vector3(0,(low+bank.header)/2,(back+.27-FRONT)/2),Vector3(width-.036,bank.header-low,depth-FRONT),dark)
-	for side in [-1,1]:game.box(frame,Vector3(side*(width-.018)/2,(low+hall.height)/2,middle),Vector3(.018,hall.height-low,depth),steel)
-	game.box(frame,Vector3(0,low/2,middle),Vector3(width,low,depth),steel)
-	game.box(frame,Vector3(0,hall.height-.025,middle),Vector3(width,.05,depth),steel)
-	game.box(frame,Vector3(0,(bank.header+hall.height-.05)/2,middle),Vector3(width-.036,hall.height-.05-bank.header,depth),steel)
-	Signs.plate(frame,"FASTENERS",Vector3(0,(bank.header+hall.height-.05)/2,.27),.9)
+	_fit("fasteners","bank_body",frame.transform)
+	Signs.plate(frame,"FASTENERS",Vector3(0,1.95,.298),.9)
 	var body := StaticBody3D.new()
 	body.name = "HardwareBankBody"
 	body.collision_layer = PhysicsLayers.WORLD
@@ -512,10 +596,8 @@ func _hardware_bank(bank: Dictionary) -> void:
 	# Just behind the fronts, so a sightline ends on the drawer aimed at.
 	_collision(body,Vector3(0,hall.height/2,middle-.0025),Vector3(width,hall.height,depth-.005))
 	for drawer in bank.drawers:
-		if drawer.family!=null:
-			_front_drawer(frame,drawer)
-			continue
-		for piece in _front(drawer):_still("fasteners",piece[2],frame.transform,Vector3(drawer.x,drawer.y,0)+piece[0],piece[1])
+		var model: String = {"large":"front_b1","medium":"front_b2","small":"front_b3"}[drawer.size]
+		_kit_drawer(frame,"fasteners",drawer.family,Vector3(drawer.x,drawer.y,0),model)
 
 ## A cabinet of 21 small drawers over two wide ones, set edge to edge and taken by
 ## their fronts, like the hardware bank's.
@@ -534,7 +616,7 @@ func _small_cabinet(column: Dictionary, frame: Node3D, width: float) -> void:
 func _front(drawer: Dictionary) -> Array:
 	return [[Vector3(0,0,.27-FRONT/2),Vector3(drawer.w,drawer.h,FRONT),steel],[Vector3(0,.012-drawer.h/2,.278),Vector3(drawer.w*.4,.008,.016),dark]]
 
-func _front_drawer(frame: Node3D, drawer: Dictionary, section: String = "fasteners") -> void:
+func _front_drawer(frame: Node3D, drawer: Dictionary, section: String) -> void:
 	var kind: String = by_family[drawer.family]
 	var bin := _new_bin(frame,kind,section,Vector3(drawer.x,drawer.y,0),true)
 	bin.set_meta("front",Vector2(drawer.w,drawer.h))
@@ -544,9 +626,7 @@ func _front_drawer(frame: Node3D, drawer: Dictionary, section: String = "fastene
 	# The outline and the manual's glow trace the front alone: with the lip and a
 	# label board in it, a front this small would be all outline.
 	game.box(bin,front[1][0],front[1][1],dark).set_meta("visual_only",true)
-	var small: bool = drawer.size=="small"
-	var width := .12 if small else .30 if drawer.size=="large" else .20 if drawer.h>.15 else .16
-	_card(bin,section,drawer.family,Vector3(0,.009,.272),width,small)
+	_card(bin,section,drawer.family,Vector3(0,.009,.272),.20)
 
 func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: float, column_type: String) -> void:
 	var drawer := column_type in ["d","c"]
@@ -561,21 +641,14 @@ func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: f
 		game.box(bin,pos,size,steel)
 		game.box(bin,Vector3(0,-.09 if compact else -.155,.285),Vector3(.12 if compact else .21,.025 if compact else .033,.03),dark)
 	else:
-		var bay := column_type=="F"
-		var size := Vector3(width-.005,.04,BAY_DEPTH if bay else .56)
-		var deck := Vector3(0,-.02,0 if bay else .01)
+		var size := Vector3(width-.005,.04,.56)
+		var deck := Vector3(0,-.02,.01)
 		_collision(bin,deck,size)
 		game.box(bin,deck,size,steel)
 		var prop := _display(bin,kind,family,width)
 		if column_type=="P":
 			_panel_rail(bin,prop,size.x)
 			bin.set_meta("stands",(prop.transform*prop.mesh.get_aabb()).end.y)
-		elif column_type=="F":
-			# Solid while it stands there; nothing else closes an open bay.
-			var part := prop.transform*prop.mesh.get_aabb()
-			bin.set_meta("stands",part.end.y)
-			_collision(bin,part.get_center(),part.size)
-			bin.get_child(-1).name = "Standing"
 		elif column_type in ["T","t"]:
 			bin.set_meta("stands",(prop.transform*prop.mesh.get_aabb()).end.y)
 			game.box(bin,Vector3(0,.015,.27),Vector3(size.x,.03,.02),steel) # Its toe stop.
@@ -584,7 +657,7 @@ func _bin(parent: Node3D, family: String, section: String, at: Vector3, width: f
 	if drawer:
 		_card(bin,section,family,Vector3(0,.02 if compact else .055,.272),.20 if compact else .30)
 	else:
-		_card(bin,section,family,Vector3(0,-.055,BAY_DEPTH/2+.002 if column_type=="F" else .292),.20)
+		_card(bin,section,family,Vector3(0,-.055,.292),.20)
 
 func _new_bin(parent: Node3D, kind: String, section: String, at: Vector3, drawer: bool) -> StaticBody3D:
 	var bin := StaticBody3D.new()
@@ -651,6 +724,13 @@ func _cull_stock() -> void:
 	var eye := camera.global_position
 	if eye==last_eye:return
 	last_eye = eye
+	for item in fitting_batches:
+		if not item.low:continue
+		var bounds: AABB = item.bounds
+		var distance := eye.distance_squared_to(eye.clamp(bounds.position,bounds.end))
+		var batch: MultiMesh = item.batch
+		if distance>3.6*3.6 and batch.mesh==item.full:batch.mesh = item.low
+		elif distance<3.4*3.4 and batch.mesh==item.low:batch.mesh = item.full
 	for prop: MeshInstance3D in stock_boxes:
 		var layer := 0 if eye.y>.15 and eye.y<1.95 and _behind_back(eye,stock_boxes[prop]) else 1
 		if prop.layers!=layer:prop.layers = layer
@@ -674,14 +754,24 @@ func _panel_rail(bin: Node3D, prop: MeshInstance3D, width: float) -> void:
 	# Keep the rail on the bin so it remains when the last panel is collected.
 	var panel := prop.mesh.get_aabb()
 	var contact := Vector3(panel.get_center().x,panel.position.y+panel.size.y*2/3,panel.end.z)
-	var rail: MeshInstance3D = game.box(bin,prop.transform*(contact+Vector3.BACK*.02),Vector3(width,.06,.04),steel)
+	var shoe := Builder.painted(Builder.plain_box(Vector3(width,.06,.04)),"pad")
+	var rail := _member(bin,shoe,prop.transform*(contact+Vector3.BACK*.02))
 	rail.name = "PanelRail"
 	rail.basis = prop.basis
+	var section: String = bin.get_meta("section")
+	if section in hall.furniture.sections:
+		var pose := bin.global_transform
+		var tip := prop.transform*(contact+Vector3.BACK*.04)
+		var reach := tip.z+.288
+		if reach>0:
+			for side in [-1,1]:
+				_bar(section,pose,Vector3(side*width*.32,tip.y,tip.z-reach/2),Vector3(.025,.04,reach))
 
 ## One opaque quad per place. Keep it out of the bin subtree so both the
 ## pickup outline and the manual glow see just the same front as before.
 func _card(bin: Node3D, section: String, family: String, at: Vector3, width: float, small := false) -> void:
 	var size := Vector2(width,width/(3 if small else 2))
+	bin.set_meta("print_centre",at)
 	bin.set_meta("card",Rect2(Vector2(at.x,at.y)-size/2,size))
 	var pose := Transform3D(Basis.from_scale(Vector3(size.x,size.y,1)),at)
 	cards.get_or_add(section,{})[family] = bin.global_transform*pose

@@ -259,7 +259,7 @@ func deep_aisles() -> void:
 	var parts := {"L":4,"X":4,"P":3,"t":3,"s":5,"c":26,"d":8}
 	for column in hall.columns.filter(func(c):return c.families.all(func(f):return f==null)):
 		var box := AABB(Vector3(column.x0,0,column.z0),Vector3(column.x1-column.x0,2.1,column.z1-column.z0)).grow(-.0005)
-		if column.section in ["foot_2","core_works"]:
+		if column.section in hall.furniture.sections:
 			expect(not boxes.any(func(t):return box.has_point(t.origin)),"The fitted bay has no old box at "+str(box.position))
 			continue
 		var drawn: int = boxes.filter(func(t):return box.has_point(t.origin)).size()
@@ -271,12 +271,20 @@ func deep_aisles() -> void:
 ## divided deck. Count all fronts, including blank holders, at their pitch.
 func fitted_bays() -> void:
 	var counts := {}
-	for section in ["foot_2","core_works"]:
+	expect(hall.furniture.sections==["foot_2","core_works","head","limbs_torso","legs"],"All five sections fitted")
+	for section in hall.furniture.sections+["fasteners"]:
 		var group: Dictionary = game.storage.fittings[section]
 		for model in group:
-			var batch: MultiMesh = game.storage.get_node(section+"_"+model).multimesh
-			counts[model] = counts.get(model,0)+batch.instance_count
-			expect(batch.instance_count==group[model].size() and batch.mesh.get_surface_count()==1,section+" repeats "+model+" in one surface")
+			var instances := []
+			var shared: Mesh
+			for run in game.storage.fitting_batches:
+				if run.section!=section or run.model!=model:continue
+				if shared==null:shared = run.full
+				expect(run.batch.instance_count==run.poses.size() and run.full==shared and shared.get_surface_count()==1,
+					section+" repeats "+model+" in one surface")
+				instances.append_array(run.poses)
+			if section in ["foot_2","core_works"]:counts[model] = counts.get(model,0)+instances.size()
+			expect(instances.size()==group[model].size() and group[model].all(func(pose):return instances.has(pose)),section+" draws all "+model)
 	expect(counts.bay_shell==53 and counts.upright==44 and counts.end_panel_60==5 and counts.end_panel_120==1,"Aisle 2 has three continuous runs of bays with closed ends "+str(counts))
 	var panel: Mesh = game.storage.get_node("foot_2_end_panel_120").multimesh.mesh
 	var end: AABB = game.storage.fittings.foot_2.end_panel_120.front()*panel.get_aabb()
@@ -285,7 +293,7 @@ func fitted_bays() -> void:
 	expect(counts.divider_166==2 and counts.bar_80==2 and counts.strip==48,"Tall bays divided and retained, upper shelves lit")
 	var missing := []
 	for column in hall.columns:
-		if column.section not in ["foot_2","core_works"]:continue
+		if column.section not in hall.furniture.sections:continue
 		var group: Dictionary = game.storage.fittings[column.section]
 		var frame := Transform3D(Basis(Vector3.UP,game.storage.YAW[column.facing]),Vector3((column.x0+column.x1)/2,0,(column.z0+column.z1)/2))
 		var tall: bool = column.type=="t"
@@ -304,10 +312,28 @@ func fitted_bays() -> void:
 				for i in 21:wanted.front_m.append(Vector3((i%3-1)*.25,1.8375-.225*(i/3),.245))
 		elif tall:
 			wanted = {"deck_80":[Vector3.UP*.21],"divider_166":[Vector3.UP*.21],"bar_80":[Vector3(0,.66,-.006)]}
+		elif column.type=="P":
+			wanted = {"deck_160":[Vector3.UP*.21],"bar_160":[Vector3(0,.66,-.006)]}
+		elif column.type=="X":
+			wanted.deck_240 = [Vector3.UP*.21,Vector3.UP*(.99 if "LG-510" in column.families else 1.11)]
 		elif column.type=="s":
-			wanted.deck_80 = [Vector3.UP*.21,Vector3.UP*.81,Vector3.UP*1.41]
+			var top := 1.35 if "LG-330" in column.families else 1.41
+			wanted.deck_80 = [Vector3.UP*.21,Vector3.UP*.81,Vector3.UP*top]
+		elif "LG-320-L" in column.families or "LG-325-L" in column.families:
+			wanted.deck_160 = [Vector3.UP*.21,Vector3.UP*1.05]
 		else:
 			wanted.deck_160 = [Vector3.UP*.21,Vector3.UP*1.11]
+		if column.section in ["legs","limbs_torso","head"] and column.type not in ["c","d"]:
+			var levels: Array = column.get("levels",hall.furniture.shelves[column.type])
+			for i in column.families.size():
+				if column.families[i]==null:continue
+				var bin: Node3D = game.bins[game.storage.by_family[column.families[i]]]
+				var part: MeshInstance3D = bin.get_node("ShelfPart")
+				var box := drawn_box(part,bin.transform*part.transform)
+				var ceiling: float = levels[i+1]-.06 if i+1<levels.size() else 3.2 if column.get("open_top",false) else 1.95
+				var span: float = column.x1-column.x0 if column.face=="back" else column.z1-column.z0
+				expect(absf(box.position.y-levels[i])<.001 and box.end.y<=ceiling and box.size.x<=span-.005 and box.size.z<=.576,
+					column.families[i]+" rests clear of the next lip, web and cap "+str(box))
 		for model in wanted:
 			for point in wanted[model]:
 				if not group[model].any(func(p):return p.origin.is_equal_approx(frame*point)):
@@ -361,6 +387,8 @@ func hardware_stock() -> void:
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))
+	var bank: Dictionary = game.storage.fittings.fasteners
+	expect(bank.bank_body.size()==1 and bank.front_b1.size()==4 and bank.front_b2.size()==20 and bank.front_b3.size()==48,"All 72 bank fronts, including spares")
 	expect(sizes=={"large":4,"medium":20,"small":48},"The bank has drawers of three sizes: "+str(sizes))
 	expect(tight.is_empty(),"Every shared fastener's whole stock fits its drawer: "+str(tight))
 
@@ -446,7 +474,7 @@ func panel_racks() -> void:
 	var locations := {}
 	for family in ["PD-100-A","PD-100-B","HD-110","HD-100","HD-120","PV-520"]:
 		var column: Dictionary = column_of(family)
-		locations[family] = Vector3((column.x0+column.x1)/2,.35,(column.z0+column.z1)/2)
+		locations[family] = Vector3((column.x0+column.x1)/2,.35 if family=="PV-520" else .21,(column.z0+column.z1)/2)
 	expect(game.storage.find_children("PanelRail","MeshInstance3D",true,false).size()==5,"Four single-panel racks, and the shin harness stood against a fifth")
 	for family in locations:
 		var bin: Node3D = game.bins[game.storage.by_family[family]]
@@ -518,13 +546,11 @@ func geometry() -> void:
 			var box: AABB = pose*AABB(Vector3.ONE*-.5,Vector3.ONE)
 			if box.end.y>3.2001 or game.stations.values().any(func(station):return distance_to_box(station.global_position,box)<.54999):errors.append("empty bay "+str(box))
 			obstacles.append(box)
-	for section in game.storage.fittings:
-		for model in game.storage.fittings[section]:
-			var mesh: Mesh = game.storage.get_node(section+"_"+model).multimesh.mesh
-			for pose in game.storage.fittings[section][model]:
-				var box: AABB = pose*mesh.get_aabb()
-				if box.end.y>3.2001 or game.stations.values().any(func(station):return distance_to_box(station.global_position,box)<.54999):errors.append(model+" "+str(box))
-				obstacles.append(box)
+	for run in game.storage.fitting_batches:
+		for pose in run.poses:
+			var box: AABB = pose*run.full.get_aabb()
+			if box.end.y>3.2001 or game.stations.values().any(func(station):return distance_to_box(station.global_position,box)<.54999):errors.append(run.model+" "+str(box))
+			obstacles.append(box)
 	expect(errors.is_empty(),"All hall meshes and solids but the aisle signs respect 3.2 m height, and all the stand spheres: "+str(errors))
 	for aisle in hall.sections:
 		var region := AABB(Vector3(aisle.x0,.02,aisle.z0),Vector3(aisle.x1-aisle.x0,2.36,aisle.z1-aisle.z0)).grow(-.0001)

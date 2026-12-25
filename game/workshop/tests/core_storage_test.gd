@@ -11,6 +11,7 @@ func run() -> void:
 	await frames(2)
 	drawer_proof()
 	drawn_stock()
+	card_aim()
 	shelf_aim()
 	shelf_views()
 	aimed()
@@ -81,10 +82,8 @@ func drawn_stock() -> void:
 		if node.name=="ShelfPart":_obstacle(node.mesh,node.global_transform,node)
 		elif node.layers!=0:_obstacle(node.mesh,node.global_transform)
 	# MultiMesh buffers aren't readable on the dummy renderer.
-	for section in hall_node.fittings:
-		for model in hall_node.fittings[section]:
-			var mesh: Mesh = hall_node.get_node(section+"_"+model).multimesh.mesh
-			for pose in hall_node.fittings[section][model]:_obstacle(mesh,pose)
+	for run in hall_node.fitting_batches:
+		for pose in run.poses:_obstacle(run.full,pose)
 	var cube := BoxMesh.new()
 	for poses in hall_node.empty.values():
 		for pose in poses:_obstacle(cube,pose)
@@ -109,19 +108,60 @@ func drawn_stock() -> void:
 		if eye.y>hall.height:
 			for kind in hall_node.shelf_kinds:
 				if game.bins[kind].get_node("ShelfPart").layers==0:missed.append([kind,eye])
+	# Visit both sides of every stocked run. A layer cut must have a
+	# real mesh between the eye and the part. Back-wall and end displays
+	# have no closed side sheet and always stay on.
+	var visited := {}
+	for kind in hall_node.shelf_kinds:
+		var bin: Node3D = game.bins[kind]
+		var section: String = bin.get_meta("section")
+		if section=="orientation" or game.model.count_at(kind,"bin")==0:continue
+		var prop: MeshInstance3D = bin.get_node("ShelfPart")
+		visited[section] = true
+		for distance in [1.5,-1.5]:
+			var eye := bin.to_global(Vector3(0,1.64-bin.global_position.y,distance))
+			game.camera.global_position = eye
+			hall_node._cull_stock()
+			if prop.layers==0 and (distance>0 or _sees_stock(eye,prop)):missed.append([kind,eye])
+	expect(visited.size()==10,"Checked closed backs and open sides throughout the parts hall")
 	expect(seen.size()==targets.size() and missed.is_empty(),"Visible stock around closed backs and end bays: seen %s, missing %s"%[seen.keys(),missed])
 	game.camera.transform = original
 	scenery.clear()
 	triangles.clear()
 
+func card_aim() -> void:
+	var missed := []
+	var totals := {}
+	for kind in game.bins:
+		var bin: Node3D = game.bins[kind]
+		var section: String = bin.get_meta("section")
+		if section=="orientation" or game.model.count_at(kind,"bin")==0:continue
+		var family: String = game.model.definitions.parts[kind].family
+		var centre: Vector3 = game.storage.cards[section][family].origin
+		var feet := centre+bin.global_basis.z*1.15
+		feet.y = .01
+		game.automation.place_player(feet)
+		game.camera.position.y = 1.63
+		game.automation.look_at_point(centre)
+		game._update_target()
+		totals[section] = totals.get(section,0)+1
+		if game.target.get("kind","")!=kind or game.targeting.offered_key!="E":
+			missed.append([kind,game.target.get("kind","")])
+	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
+		"leg_drives":28,"core_works":54,"core_shell":48,"legs":9,"fasteners":14}
+	expect(totals==stocked and missed.is_empty(),"First aim at each stocked card: %s missed %s"%[totals,missed.slice(0,10)])
+
 func shelf_aim() -> void:
-	var right := 0
-	var wrong := 0
-	var looks := 0
-	var misses := []
+	# Foot stage on main (4da5fc16), same 28 looks per stocked shelf.
+	const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
+		"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[380,21,448],
+		"core_shell":[343,18,392],"legs":[129,7,196]}
+	var totals := {}
 	for kind in game.storage.shelf_kinds:
 		var bin: Node3D = game.bins[kind]
-		if bin.get_meta("section") not in ["foot_2","core_works"] or game.model.count_at(kind,"bin")==0:continue
+		var section: String = bin.get_meta("section")
+		if section=="orientation" or game.model.count_at(kind,"bin")==0:continue
+		var count: Array = totals.get_or_add(section,[0,0,0])
 		var prop: MeshInstance3D = bin.get_node("ShelfPart")
 		var centre := (prop.global_transform*prop.mesh.get_aabb()).get_center()
 		var card: Vector3 = game.storage.aim_point(bin)
@@ -133,14 +173,18 @@ func shelf_aim() -> void:
 				game.camera.position.y = 1.63
 				game.automation.look_at_point(centre)
 				game._update_target()
-				looks += 1
+				count[2] += 1
 				if game.targeting.offered_key=="E":
-					if game.target.get("kind","")==kind:
-						right += 1
-						continue
-					if not game.target.is_empty():wrong += 1
-				misses.append([kind,distance,side,game.target.get("kind","")])
-	expect(looks==980 and right>=919 and wrong<=13,"Aim at shelf centres: %d/%d right, %d wrong, first misses %s"%[right,looks,wrong,misses.slice(0,4)])
+					count[0 if game.target.get("kind","")==kind else 1] += 1
+	print("SHELF_AIM ",totals)
+	for section in MAIN:
+		var result: Array = totals[section]
+		var before: Array = MAIN[section]
+		expect(result[2]==before[2] and result[0]>=before[0] and result[1]<=before[1],
+			"Aim at shelf centres %s: %s vs %s on main"%[section,result,before])
+	var right: int = totals.foot_2[0]+totals.core_works[0]
+	var wrong: int = totals.foot_2[1]+totals.core_works[1]
+	expect(right>=919 and wrong<=13,"Aisle 2 shelf centres: %d/980 right, %d wrong"%[right,wrong])
 
 func shelf_views() -> void:
 	var door: MeshInstance3D = game.bins["pc-514"].get_node("ShelfPart")
@@ -242,16 +286,27 @@ func waiting_rack() -> void:
 	game.builds = {}
 	game.bodies = {}
 	game.config.builds = builds
-	# The rack's own solids; the hangar isn't built here.
-	var solid := StaticBody3D.new()
-	solid.collision_layer = PhysicsLayers.WORLD
-	game.add_child(solid)
-	for piece in layout.workshop.solids:
-		if not piece.id.begins_with("core_rack_") or not piece.get("solid",true):continue
-		game.storage._collision(solid,AssemblyRuntime.vec(piece.position),AssemblyRuntime.vec(piece.size))
+	# Use the same folded decks, load pads and solids as the hall.
+	var rack := preload("res://scripts/workshop_blockout.gd").new()
+	game.add_child(rack)
+	var pieces: Array = layout.workshop.solids.filter(func(piece):return piece.id.begins_with("core_rack_"))
+	rack.setup(game,{"groups":{},"plates":{},"solids":pieces})
+	var decks := []
+	var pads := 0
+	for id: String in rack.pieces:
+		var piece: Dictionary = rack.pieces[id]
+		var visual: MeshInstance3D = piece.visual
+		expect(visual.mesh is ArrayMesh and visual.mesh.get_surface_count()==1,id+" uses the rack finish")
+		if id.begins_with("core_rack_pad_"):pads += 1
+		if id.begins_with("core_rack_deck_"):
+			decks.append(visual.mesh)
+			var box: AABB = visual.transform*visual.mesh.get_aabb()
+			expect(box.get_center().is_equal_approx(piece.body.position) and box.size.is_equal_approx(piece.shape.shape.size),
+				id+" mat and rolled lip fit their solid")
+	expect(pads==23 and decks.size()==7 and decks.all(func(mesh):return mesh==decks[0]),"Seven repeated decks and all 23 places")
 	for build in builds:
 		if build!=whole:game.builds[build.id] = build
-	game.runtime.register_node(whole.id,solid)
+	game.runtime.register_node(whole.id,rack)
 	var waiting: Array = builds.filter(func(b):return places.has(b.id))
 	for build in waiting:game.components.make_build(build.id)
 	var children: Array = builds.filter(func(b):return b!=whole and not places.has(b.id))
