@@ -204,6 +204,11 @@ func run() -> void:
 		expect(evaluate(leg,axle).current==-1,"the "+leg+" knee axle driven home completes its page")
 	for id in pins.locked:pins.locked[id]=true
 	for id in latches.shut:latches.shut[id]=true
+	# Every coil layer wound and every lead and cap lock shut.
+	var winder=machine(preload("res://scripts/coil_winder.gd"),"coil_winder")
+	for owner in game.model.assemblies:
+		winder._read_definition(str(owner),game.runtime.definition(owner).get("slots",{}))
+		for sid in game.model.assemblies[owner].slots:winder.supplied(str(owner),str(sid))
 	game.model.assemblies.arm_cassette.location="support:cassette_station"
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"
