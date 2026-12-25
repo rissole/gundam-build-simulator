@@ -38,12 +38,12 @@ Each sub-assembly has its own page with every piece, how it is held and the pict
 | [Cockpit door](parts/door.md) | Hinges, gas springs, latch, seal | Bench | 30 | 199 | 54 | 29 |
 | [Screens](parts/screens.md) | Four side panels and the main screen | Bench | 21 | 413 | 36 | 52 |
 | [Intakes](parts/intake.md) | Ochre grille, vanes, filter, fan | Bench | 28 | 300 | 73 | 40 |
-| [Hatch](parts/hatch.md) | Armoured door, opener, catch | Bench | 29 | 174 | 65 | 26 |
+| [Hatch](parts/hatch.md) | Armoured door, opener, catch | Bench | 29 | 176 | 65 | 26 |
 | [Chest front](parts/armour.md) | Two armour boxes and the way in | Stand | 28 | 221 | 72 | 39 |
 | [Top and collar](parts/armour.md) | Closes the chest round the neck | Stand | 18 | 114 | 37 | 22 |
 | [Back plates](parts/armour.md) | Two, hooked on the shoulder beam | Stand | 14 | 92 | 29 | 15 |
 | [Belly](parts/belly.md) | Sliding plates, panel, side covers | Bench | 29 | 242 | 81 | 38 |
-| **All** | | | **546** | **4469** | **1034** | **729** |
+| **All** | | | **546** | **4471** | **1034** | **729** |
 <!-- /whole -->
 
 - **Minutes** count handling the pieces, not walking to the shelves or looking. Length is not a limit. The second of a pair is counted in full.

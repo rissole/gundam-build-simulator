@@ -649,7 +649,7 @@ Hatch,recess,Ochre recesses,press in,bench,2,24
 Hatch,armour-bolts,Bolts from behind,"crane, then wrench",bench,12,146
 Hatch,catch-in,Catch into the frame,"bolts, long wrench",bench,4,26
 Hatch,springs,Two big springs,lay in,bench,6,52
-Hatch,rods,Rods and swan necks,"push through, then pin",bench,10,80
+Hatch,rods,Rods and swan necks,"push through, then pin",bench,12,98
 Hatch,handles,Two bars,hold and screw,bench,8,54
 Hatch,try-catch,Try the catch,pull,bench,0,16
 Hatch,wind,Wind the springs,"wind, long pull",bench,4,66
@@ -659,7 +659,7 @@ Hatch,back,Back plate,"bolts, all round",bench,11,72
 Hatch,seal,Seal and red knob,press,bench,2,20
 Hatch,gear,The fixed gear,four small bolts,lift down,5,35
 Hatch,hang,Hang the hatch,crane,lift down,5,99
-Hatch,links,Two links,"push through, spring ring",lift down,4,44
+Hatch,links,Swan necks to the chest,"push through, spring ring",lift down,4,44
 Hatch,shut,Pull it shut,pull down,lift down,0,18
 "Belly, under-chest panel and side covers",inner,Inner slide,screw in,bench,12,96
 "Belly, under-chest panel and side covers",middle,Middle slide,slide,bench,20,146

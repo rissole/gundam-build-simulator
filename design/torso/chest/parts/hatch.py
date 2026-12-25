@@ -1,6 +1,6 @@
 """The sternum hatch, shut, in robot axes. `python3 hatch.py [draw]`; the hooks and the whole swing are checked at the end.
 Everything is given in the hatch's own frame: (x, s, t) with x to the robot's right, s down the hatch from the hinge line, t outwards from the rim of the chest's tunnel. The frame leans 4 degrees."""
-import math, os, sys
+import itertools, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit
 from kit import Piece, box, rod, bar, ball, _unit
@@ -86,27 +86,34 @@ SLOT = lambda s0: [B(*sorted((s*WX, s*(WX+.0125))), s0-.0045, s0+.0045, 0, .2) f
 for k, s0 in enumerate(RIBS): add(f"CH-890-A@{k}", "Cross rib", "frame", mvs(rt, s0), "Stops the armour from bending", "tongue and wedge", "The stand", [DN(.0), vec(0, 0, -.0)], cut=SLOT(s0)+[B(a, b, s0-.015, s0+.015, .07, .1258) for a, b in PKT], mat="frame", carry="hand", made="aluminium")
 HS = .134                                                                       # the head rib carries the roller on two hollow saddles; the links pass under it
 add("CH-890-D", "Head rib", "frame", [B(-.4995, .4995, .118, .150, .074, .120), *[B(*sorted((s*.499, s*.566)), HS-.012, HS+.012, .074, .086) for s in (1, -1)], *[B(*sorted((s*.3565, s*.4000)), .098, .1185, .074, .098) for s in (1, -1)]], "Joins the posts at the top and carries the roller in its two saddles", "tongue and wedge", "The posts' tongue holes", [(0, 0, 0)], cut=SLOT(HS)+[ox(-1, 1, .0502)]+[B(*sorted((s*.468, s*.4940)), .1, .16, .07, .0860) for s in (1, -1)]+[B(-.345, .345, .123, .145, .07, .114)], mat="frame", carry="hand", made="aluminium")
-ALLR = [HS, *RIBS]
+ALLR = [HS, *RIBS]; GROOVE = 1.525                                                    # the groove holds the spring while it is still long: 1.12 m, a cap and two nuts
 for s, n in ((1, "r"), (-1, "l")):
-    sx = lambda a, b: sorted((s*a, s*b)); add(f"CH-899-{n.upper()}", "Side post", "frame", [B(*sx(.500, .540), .108, 1.695, .0140, .0905)], "One long side of the hatch's frame", "tongue and wedge", "The ribs' tongues", [(s*.08, 0, 0)], cut=[B(-1, 1, q-.0123, q+.0123, .0737, .0863) for q in ALLR]+[B(*sx(.49, .5277), 0, .3702, 0, .0725), B(*sx(.49, .5100), .37, 1.27, 0, .0725)], mat="frame", carry="two-hand", made="aluminium")
+    sx = lambda a, b: sorted((s*a, s*b)); add(f"CH-899-{n.upper()}", "Side post", "frame", [B(*sx(.500, .540), .108, 1.695, .0140, .0905)], "One long side of the hatch's frame", "tongue and wedge", "The ribs' tongues", [(s*.08, 0, 0)], cut=[B(-1, 1, q-.0123, q+.0123, .0737, .0863) for q in ALLR]+[B(*sx(.49, .5277), 0, .3702, 0, .0725), B(*sx(.49, .5100), .37, GROOVE, 0, .0725)], mat="frame", carry="two-hand", made="aluminium")
     for k, s0 in enumerate(ALLR): add(f"CH-890-C@{n}{k}", "Wedge", "wedges", [loft(*[[H.pt(x, s0+y, t) for x, y in ((s*(WX+.0002), -.0043), (s*(WX+w), -.0043), (s*(WX+w), .0043), (s*(WX+.0002), .0043))] for t, w in ((.050, .0123), (.0955, .0095))])], "Driven through the tongue, it pulls the post tight", "wedge", "A tap", [DN(.06)], mat="yellow", carry="pocket", tool="mallet")
 # --- hinge arms, lifting springs, swan-neck links ---------------------------------------------------------------------------
 LX, PT, PS = .4815, .043, .247; FE, FD = .056, math.radians(-10); FS, FT = -FE*math.cos(FD), FE*math.sin(FD)      # link and spring lie at |x| LX; the link's lower pin at (PS, PT) when shut; its upper one on the chest, FE from the hinge line
+def linkage(d):
+    """Hatch opened by d degrees: how far the rods have moved, how the link has turned in the hatch, the pull's lever arm about the hinge, the rod's pull for one unit in the link."""
+    L = math.hypot(PS-FS, PT-FT); a = FD+math.radians(d); fs, ft = -FE*math.cos(a), FE*math.sin(a); s = fs+math.sqrt(L*L-(PT-ft)**2); u = ((s-fs)/L, (PT-ft)/L)
+    return s-PS, math.degrees(math.atan2(PT-ft, s-fs)-math.atan2(PT-FT, PS-FS)), u[0]*ft-u[1]*fs, u[0]
+SPRING = dict(rate=75e3, shut=18400, wire=.0135, coils=59); OPEN = 94                 # N/m of one spring, its push with the hatch shut, its wire, all its coils (57 of them work); the angle at which the hatch stops
+SEAT, SHUT = .3704, .870; LEVEL = SHUT+linkage(OPEN)[0]; FREE = SHUT+SPRING["shut"]/SPRING["rate"]; CAP = SEAT+SHUT+.0002      # where the spring stands, and how long it is: hatch shut, level, not yet wound
+FOOT = PS+.040+linkage(OPEN)[0]                                                    # the arm's foot begins where the fork ends with the hatch level: that is the stop
 for s, n in ((1, "r"), (-1, "l")):
     sx = lambda a, b: sorted((s*a, s*b)); bx = lambda a, b, *q: B(*sx(a, b), *q); al = lambda s0, l, r, r0=0: R((s*LX, s0, PT), (0, 1, 0), l, r, r0); w = (s*.15, 0, 0)
-    add(f"CH-888-{n.upper()}", "Hinge arm", "arms", [R((sx(.4945, .5275)[0], 0, 0), X1, .033, .027), slab(*sx(.4945, .5275), [(0, .027), (0, -.020), (.0278, -.003), (.055, .0148), (.055, .042)]), slab(*sx(.4945, .5275), [(.054, .0148), (.14, .0148), (.14, .0715), (.10, .0715), (.054, .0415)]), bx(.5035, .5275, .139, .370, .0148, .0715), bx(.4545, .5275, .350, .370, .0148, .0715)], "Reaches over the seal to the hinge line; its foot is the spring's seat", "bolt", "It lies in the post's step", [vec(0, -.40, 0)], mat="frame", carry="hand",
+    add(f"CH-888-{n.upper()}", "Hinge arm", "arms", [R((sx(.4945, .5275)[0], 0, 0), X1, .033, .027), slab(*sx(.4945, .5275), [(0, .027), (0, -.020), (.0278, -.003), (.055, .0148), (.055, .042)]), slab(*sx(.4945, .5275), [(.054, .0148), (.14, .0148), (.14, .0715), (.10, .0715), (.054, .0415)]), bx(.5035, .5275, .139, .370, .0148, .0715), bx(.4545, .5275, FOOT, .370, .0148, .0715), bx(.4605, .504, .222, .328, .0148, .0268)], "Reaches over the seal to the hinge line; its foot is the spring's seat and the hatch's stop, the fork slides on its shelf", "bolt", "It lies in the post's step", [vec(0, -.40, 0)], mat="frame", carry="hand",
         cut=[R((-1, 0, 0), X1, 2, SR+.0005), R((s*.5009, 0, 0), (s, 0, 0), .2, .0141), al(.3, .1, .0065)])
     add(f"CH-883@h{n}", "Bush", "arms", [R((s*.511-.010, 0, 0), X1, .020, .014, SR+.0002)], "The hatch swings on this", "press", "A tight hole", [w], mat="brass", carry="pocket", tool="mallet", made="bronze")
-    add(f"CH-889-C@{n}", "Lifting spring", "springs", [al(.3704, .820, .0280, .0145)], "Pushed together by the hatch coming down, it carries the hatch's weight going up", "seat and cap", "The post's groove", [DN(.12)], mat="yellow", carry="hand", made="spring wire, 13.5 mm")
-    add(f"CH-889-D@{n}", "Guide tube", "springs", [al(.3704, .790, .0135, .0068)], "Keeps the long spring from bowing out", "seat", "It lies in the spring", [(0, 0, 0)], mat="steel", carry="hand", made="aluminium")
-    add(f"CH-889-E@{n}", "Spring cap", "springs", [al(1.1906, .014, .0268)], "Passes the spring's push to the rod", "nut", "The spring's end", [DN(.12)], cut=[al(1.1, .2, .0065)], mat="steel", carry="pocket")
-    add(f"CH-889-F@{n}", "Pull rod", "rods", [al(PS+.0265, 1.1365, .006)], "Pulls the link; the long thread lets the spring be wound up", "thread", "Seat, tube and cap", [vec(0, -1.35, 0)], mat="steel", carry="hand")
-    add(f"CH-889-G@{n}", "Rod fork", "rods", [bx(LX-.021, LX-.011, PS-.016, PS+.025, PT-.016, PT+.016), bx(LX+.011, LX+.021, PS-.016, PS+.025, PT-.016, PT+.016), bx(LX-.021, LX+.021, PS+.024, PS+.040, PT-.016, PT+.016)], "Joins rod and link; when the hatch is level it rests on the arm and stops it", "thread", "The rod's thread", [vec(0, -.045, -.12), vec(0, -.045, 0)], cut=[R((-1, PS, PT), X1, 2, .0081), al(PS+.02, .1, .0061)], mat="frame", carry="hand")
-    NECK = [(FS, FT), (-.022, .0205), (.012, .0265), (.060, .0285), (.120, .032), (PS, PT)]
-    add(f"CH-889-H@{n}", "Swan-neck link", "rods", [bar(H.pt(s*LX, *a), H.pt(s*LX, *b), .020, .020, up=vec(0, 0, 1)) for a, b in zip(NECK, NECK[1:])]+[R((sx(LX-.010, LX+.010)[0], *q), X1, .020, r) for q, r in ((NECK[0], .020), (NECK[1], .010), (NECK[2], .010), (NECK[3], .010), (NECK[4], .010), (NECK[5], .016))], "Pulls the hatch up from a pin on the chest; its bend goes round the hinge pin", "pin", "The fork", [vec(0, -.40, 0)], cut=[R((-1, FS, FT), X1, 2, .0141), R((-1, PS, PT), X1, 2, .0082)], mat="yellow", carry="hand")
-    add(f"CH-883@k{n}", "Bush", "rods", [R((sx(LX-.010, LX+.010)[0], FS, FT), X1, .020, .014, SR+.0002)], "The link turns on the chest's pin", "press", "A tight hole", [(-s*.05, 0, 0)], mat="brass", carry="pocket", tool="mallet", made="bronze")
-    add(f"D-16042@{n}", "pin", "rods", [R((sx(LX-.021, LX+.021)[0], PS, PT), X1, .042, .008)], "Joins link and fork", "press", "A tap with the mallet", [(-s*.06, 0, 0)], carry="pocket", tool="mallet", mat="steel")
-    for k in range(2): add(f"N-12@{n}{k}", "nut", "wind", [al(1.2048+.0102*k, .010, .011, .0061)], ("Winds the spring up", "Locks the first nut")[k], "thread", "The rod's thread", [vec(0, .19, 0)], carry="pocket", tool="torque wrench", mat="yellow")
+    add(f"CH-889-C@{n}", "Lifting spring", "springs", [al(SEAT, SHUT, .0280, .0145)], "Pushed together by the hatch coming down, it carries the hatch's weight going up", "seat and cap", "The post's groove", [DN(.12)], mat="yellow", carry="hand", made="spring wire, 13.5 mm, wound hot")
+    add(f"CH-889-D@{n}", "Guide tube", "springs", [al(SEAT, SHUT-.030, .0135, .0068)], "Keeps the long spring from bowing out", "seat", "It lies in the spring", [(0, 0, 0)], mat="steel", carry="hand", made="aluminium")
+    add(f"CH-889-E@{n}", "Spring cap", "springs", [al(CAP, .014, .0268)], "Passes the spring's push to the rod", "nut", "The spring's end", [DN(.12)], cut=[al(CAP-.1, .2, .0065)], mat="steel", carry="pocket")
+    add(f"CH-889-F@{n}", "Pull rod", "rods", [al(PS+.0265, SHUT+.3165, .006)], "Pulls the link; the long thread lets the spring be wound up", "thread", "Seat, tube and cap", [vec(0, -1.45, 0)], mat="steel", carry="hand")
+    add(f"CH-889-G@{n}", "Rod fork", "rods", [bx(LX-.021, LX-.011, PS-.016, PS+.025, PT-.016, PT+.016), bx(LX+.011, LX+.021, PS-.016, PS+.025, PT-.016, PT+.016), bx(LX-.021, LX+.021, PS+.024, PS+.040, PT-.016, PT+.016)], "Joins rod and link, and slides on the arm's shelf; when the hatch is level it rests against the arm's foot and stops it", "thread", "The rod's thread", [vec(0, -.075, -.12), vec(0, -.075, 0)], cut=[R((-1, PS, PT), X1, 2, .0081), al(PS+.02, .1, .0061)], mat="frame", carry="hand")
+    NECK = [(FS, FT), (-.022, .0225), (.012, .0285), (.060, .0305), (.120, .034), (PS, PT)]
+    for k in (0, 1): bk = sx(LX-.010*(1-k), LX+.010*k); add(f"CH-889-H@{n}{k}", "Swan-neck link", "rods", [bar(H.pt(sum(bk)/2, *a), H.pt(sum(bk)/2, *b), .010, .024, up=vec(0, 0, 1)) for a, b in zip(NECK, NECK[1:])]+[R((bk[0], *q), X1, .010, r) for q, r in ((NECK[0], .020), (NECK[1], .012), (NECK[2], .012), (NECK[3], .012), (NECK[4], .012), (NECK[5], .016))], "Pulls the hatch up from a pin on the chest; its bend goes round the hinge pin. Two lie side by side: if one breaks, the other holds alone", "pin", "The fork", [vec(0, -.40, 0)], cut=[R((-1, FS, FT), X1, 2, .0141), R((-1, PS, PT), X1, 2, .0082)], mat="yellow", carry="hand")
+    add(f"CH-883@k{n}", "Bush", "rods", [R((sx(LX-.010, LX+.010)[0], FS, FT), X1, .020, .014, SR+.0002)], "The two links turn on the chest's pin", "press", "A tight hole", [(-s*.05, 0, 0)], mat="brass", carry="pocket", tool="mallet", made="bronze")
+    add(f"D-16042@{n}", "pin", "rods", [R((sx(LX-.021, LX+.021)[0], PS, PT), X1, .042, .008)], "Joins links and fork", "press", "A tap with the mallet", [(-s*.06, 0, 0)], carry="pocket", tool="mallet", mat="steel")
+    for k in range(2): add(f"N-12@{n}{k}", "nut", "wind", [al(CAP+.0142+.0102*k, .010, .011, .0061)], ("Winds the spring up", "Locks the first nut")[k], "thread", "The rod's thread", [vec(0, FREE-SHUT, 0)], carry="pocket", tool="torque wrench", mat="yellow")
 _12 = kit.screwno(12, 35); screw(_12, "arms", [(.540, .170, .046), (.540, .270, .046)], 12, (-1, 0, 0), .035, ["CH-899-R", "CH-899-L", "CH-888-R", "CH-888-L"], mirror="x", job="Holds the hinge arm in the post")
 def plate(s0, s1, top=False, bot=False):
     a0, a1 = (.14, .04) if top else (s0, s0); b0, b1 = (1.64, 1.74) if bot else (s1, s1); q = [B(-.5, .5, a0, b0, .138, .150)]; two = lambda f: [loft([H.pt(*c) for c in f], [H.pt(c[0], c[1], c[2]-.012) for c in f])]
@@ -144,7 +151,7 @@ add("CH-894-C", "Wires", "lamp", line([(.40, 1.703, .0504), (.40, 1.685, .066), 
 _a, _b = H.pt(-.31, .128, .060), H.pt(-.303, .080, .062); next(p for p in P if p.pn == "CH-887-D").cut.append(rod([p-.1*(q-p) for p, q in zip(_a, _b)], [q-p for p, q in zip(_a, _b)], 1.2*math.dist(_a, _b), .0045))      # the motor's wires go in through a hole of their own
 FITS += [("CH-894-C", q, "soft wires, threaded past") for q in ("CH-887-D", "CH-885-A", "CH-895-A", "CH-885-B", "CH-882@r", "CH-881-A", "CH-894-A")]
 FITS += [("CH-896", b, "earlier: the gear is on the chest before the hatch comes") for b in ("CH-887-C@r", "CH-887-D", "CH-889-B", "CH-883@o1", "CH-883@o0", "R-18@p", "CH-887-B")]
-add("CH-895-A", "Back plate", "back", [B(-.587, .587, .0605, 1.7365, .0045, .0138)], "Closes the works in; only the hooks, the red lever and the switch's button come through", "bolt", "It lies on the posts", [DN(.12)], mat="cockpit", carry="two-hand", made="sandwich: two light-metal skins on honeycomb, solid at the rim, 9 mm",
+add("CH-895-A", "Back plate", "back", [B(-.587, .587, .0605, 1.7365, .0045, .0138)], "Closes the works in; only the hooks, the red lever and the switch's button come through", "bolt", "It lies on the posts", [DN(.12)], mat="cockpit", carry="two-hand", made="sandwich: two light-metal skins on honeycomb, solid at the rim and round the ten screws, 9 mm",
     cut=[*[B(s*.30-.017, s*.30+.017, 1.588, 1.682, -.1, .1) for s in (1, -1)], B(-.011, .011, 1.565, 1.620, -.1, .1), R((.40, 1.7085, -.1), IN, .2, .0045), R((-.485, .335, -.1), IN, .2, .005), *[B(*sorted((s*.4405, s*.4995)), .05, .070, .0, .1) for s in ()]]+
     [B(*q, -.1, .0079) for q in ((-.5828, .5828, .0762, .0938), (-.5828, .5828, 1.7132, 1.7308), (-.5828, -.5652, .09, 1.72), (.5652, .5828, .09, 1.72))]+[ox(-.4500, .4500, .0508)])      # and a shallow trough behind the roller
 fits("CH-895-A", "CH-881-B", "the hooks are lifted by hand to pass their slots") if 0 else None
@@ -187,17 +194,17 @@ PAGES = [G("hooks", "One shaft, five hubs", "slide and pin", "Pin the hooks, arm
     G("armour-bolts", "Bolts from behind", "crane, then wrench", "Tighten the armour bolts first.", "The crane takes both straps, turns the hatch over and lays it on its face across two trestles: twelve holes in the ribs, not one in the face. After the last bolt the straps come off", extra=80),
     G("catch-in", "Catch into the frame", "bolts, long wrench", "Bolt the catch shaft into the frame first.", "The handle arms go down through their slots", ["recess", "armour-bolts", "hooks-ends"]),
     G("springs", "Two big springs", "lay in", "Lay both lifting springs in the posts first.", "Two yellow springs as long as your arm, a tube inside each", ["arms", "armour-bolts"]),
-    G("rods", "Rods and swan necks", "push through, then pin", "Pin both links to their pull rods first.", "A rod slides through arm, tube, spring and cap; a yellow link bent like a swan's neck hangs on its fork"),
+    G("rods", "Rods and swan necks", "push through, then pin", "Pin the swan-neck links to their pull rods first.", "A rod slides through arm, tube, spring and cap; two yellow links bent like swans' necks hang side by side on its fork"),
     G("handles", "Two bars", "hold and screw", "Screw on both handle bars first.", "One turns, one stays"),
     G("try-catch", "Try the catch", "pull", "Pull the handle and try the hooks first.", "Handle out: both hooks and the inside lever rise. Let go: clack", kind="test", extra=10),
-    G("wind", "Wind the springs", "wind, long pull", "Wind both springs up first.", "The cap creeps along and the coils close up, until the fork sits against the arm. The second nut locks the first", ["rods"], extra=40),
+    G("wind", "Wind the springs", "wind, long pull", "Wind both springs up first.", "The cap creeps along by a hand's length and the coils close up, until the fork sits against the arm. The second nut locks the first", ["rods"], extra=40),
     G("opener-in", "Opener into the frame", "torque wrench", "Bolt the opener into the frame first.", "The roller settles into its saddles along the top edge", ["armour-bolts", "pinion"]),
     G("lamp", "Switch and lamp", "plug", "Fit the switch, lamp and wires first.", "Press the button: green", ["opener-in", "try-catch"]),
     G("back", "Back plate", "bolts, all round", "Bolt on the hatch's back plate first.", "Only hooks, lever and button come through"),
     G("seal", "Seal and red knob", "press", "Press in the seal and screw on the red knob first.", "A black line all round"),
     G("gear", "The fixed gear", "four small bolts", "Bolt the hinge gear to the chest front first.", "A yellow gear that can't turn", [], where="lift down"),
     G("hang", "Hang the hatch", "crane", "Hang the hatch and push in both hinge pins first.", "The crane goes on holding it level", ["seal", "gear", "wind"], where="lift down", extra=60),
-    G("links", "Two links", "push through, spring ring", "Pin both links to the chest first.", "The eyes line up while the crane holds the hatch level. Lower the hook: the springs take over and the hatch stays up", where="lift down", extra=10),
+    G("links", "Swan necks to the chest", "push through, spring ring", "Pin the swan-neck links to the chest first.", "The eyes line up while the crane holds the hatch level. Lower the hook: the springs take over and the hatch stays up", where="lift down", extra=10),
     G("shut", "Pull it shut", "pull down", "Pull the hatch shut first.", "It comes down slowly. Click, clack. Its lamp stays dark until the chest has power", kind="test", where="lift down", extra=12)]
 order = [g.id for g in PAGES]; P.sort(key=lambda p: order.index(p.page))
 # --- the chest front as boxes: rim of the way in, lugs, strikers, its roller, the plates beside it and the top above --------------
@@ -205,23 +212,45 @@ STR = [R((s*.30-.03, 1.670, -.0185), X1, .06, .008) for s in (1, -1)]; LEG = [B(
 RIM = [B(*sorted((s*.560, s*.600)), .06, 1.784, -.06, 0) for s in (1, -1)]+[B(-.6, .6, 1.704, 1.784, -.06, 0), B(-.6, .6, .060, .100, -.04, 0)]
 FIXED = RIM+STR+LEG+lugs+[rod((-.40, 2.06, 14.60), X1, .80, .05), box(.62, 2.4, 1.12, 2.30, 12.55, 14.80), box(-2.4, -.62, 1.12, 2.30, 12.55, 14.80), box(-.59, .59, 1.14, 2.10, 14.67, 14.80), rod((-.56, 2.015, 14.36), (-1, 0, 0), .03, .014)]
 SUB = kit.Sub("hatch", "Hatch", (881, 899), (-.601, .601, 1.90, 2.30, 12.82, 14.68), PAGES, P, fits=FITS, fixed=FIXED, view=(28, 18))
-def linkage(d):
-    """Hatch opened by d degrees: how far the rods have moved, how the link has turned in the hatch, the pull's lever arm about the hinge, the rod's pull for one unit in the link."""
-    L = math.hypot(PS-FS, PT-FT); a = FD+math.radians(d); fs, ft = -FE*math.cos(a), FE*math.sin(a); s = fs+math.sqrt(L*L-(PT-ft)**2); u = ((s-fs)/L, (PT-ft)/L)
-    return s-PS, math.degrees(math.atan2(PT-ft, s-fs)-math.atan2(PT-FT, PS-FS)), u[0]*ft-u[1]*fs, u[0]
-SPRING = dict(rate=75e3, shut=18400)                                               # N/m of one spring, and its push with the hatch shut
 ON_CHEST = ("CH-896", "H-08035", "CH-898", "R-18@h", "R-18@k", "CH-897")
+def middle(q, n=9000):
+    """A piece's true middle, from a grid of about n points inside its box."""
+    e = [h-l for l, h in zip(q.lo, q.hi)]; c = (e[0]*e[1]*e[2]/n)**(1/3); k = [max(3, min(90, round(v/c))) for v in e]; at = [[l+(i+.5)*v/m for i in range(m)] for l, v, m in zip(q.lo, e, k)]
+    g = [p for p in itertools.product(*at) if q.depth(p) > 0]; return [sum(v)/len(g) for v in zip(*g)] if g else [(a+b)/2 for a, b in zip(q.lo, q.hi)]
 def sums():
-    """The hatch's weight from its parts' own volumes, its middle, and what is left over between weight and springs at every angle."""
+    """The hatch's weight and its true middle from its parts' own volumes, and what is left over between weight and springs at every angle."""
     W = S = T_ = 0
     for p in P:
         if p.pn.startswith(ON_CHEST): continue
         k = 8.85 if p.pn.startswith("CH-889-C") else kit.kg(p)                      # a spring is drawn as a tube: weigh its 7.9 m of 13.5 mm wire
-        for q in p.placed: c = [(a+b)/2-o for a, b, o in zip(q.lo, q.hi, H.o)]; W += k; S += k*sum(a*b for a, b in zip(c, vec(0, 1, 0))); T_ += k*sum(a*b for a, b in zip(c, vec(0, 0, 1)))
+        for q in p.placed: c = [a-o for a, o in zip(middle(q) if k > .25 else [(a+b)/2 for a, b in zip(q.lo, q.hi)], H.o)]; W += k; S += k*sum(a*b for a, b in zip(c, vec(0, 1, 0))); T_ += k*sum(a*b for a, b in zip(c, vec(0, 0, 1)))
     S /= W; T_ /= W; left = []
-    for d in range(0, 95):
+    for d in range(0, OPEN+1):
         ds, _, arm, u = linkage(d); a = math.radians(d-4); g = W*9.81*(S*math.sin(a)+T_*math.cos(a)); f = SPRING["shut"]-SPRING["rate"]*ds; left.append((2*f/u*arm-g, d, g, f))
-    lo, hi = min(left), max(left); print(f"  Weight {W:.0f} kg, its middle {S:.3f} m from the hinge; level it pulls {left[-4][2]:.0f} Nm. Springs less weight: {lo[0]:.0f} Nm at {lo[1]} deg to {hi[0]:.0f} Nm at {hi[1]} deg; one spring pushes {left[0][3]/1000:.1f} kN shut, {left[-1][3]/1000:.1f} kN level, stroke {linkage(94)[0]*1000:.0f} mm"); return left
+    lo, hi = min(left), max(left); w = SPRING["wire"]; D = .056-w; c = D/w; tau = 8*SPRING["shut"]*D/math.pi/w**3
+    print(f"  Weight {W:.0f} kg, its middle {S:.3f} m down and {T_:.3f} m out from the hinge; level it pulls {left[-1][2]:.0f} Nm. Springs less weight: {lo[0]:.0f} Nm at {lo[1]} deg to {hi[0]:.0f} Nm at {hi[1]} deg; one spring pushes {left[0][3]/1000:.1f} kN shut, {left[-1][3]/1000:.1f} kN level, stroke {linkage(OPEN)[0]*1000:.0f} mm")
+    print(f"  Spring {FREE*1000:.0f} mm long unwound, {LEVEL*1000:.0f} level, {SHUT*1000:.0f} shut: {(FREE-LEVEL)*1000:.0f} mm of winding; coil gaps when shut {(SHUT-SPRING['coils']*w)/(SPRING['coils']-1)*1000:.1f} mm; coil ratio {c:.2f}; shut {tau*(1+.5/c)/1e6:.0f} MPa, {tau*((4*c-1)/(4*c-4)+.615/c)/1e6:.0f} with the full curvature factor")
+    return [f"springs and weight differ by {q[0]:.0f} Nm at {q[1]} deg" for q in (lo, hi) if abs(q[0]) > 60]
+def states():
+    """What the drawn places don't show: the fork stops the hatch at OPEN degrees and there the links' eyes meet their pins; the unwound spring, and the wound one with the hatch level, fit the frame, and the rod reaches through the first nut. Finer than the kit's 1.5 mm."""
+    keep, kit.TOL = kit.TOL, .0002; bad = []; one = {p.pn: p.placed[0] for p in P}; ds = linkage(OPEN)[0]; before = [p for p in P if order.index(p.page) <= order.index("wind") and not p.pn.startswith(("CH-889", "N-12", "D-16042"))]
+    def al(x, s0, l, r, r0=0): return R((x, s0, PT), (0, 1, 0), l, r, r0)
+    for n, x, arm in (("r", LX, "CH-888-R"), ("l", -LX, "CH-888-L")):
+        fork, foot = one["CH-889-G@"+n], one[arm]; touch = math.inf      # slide the fork's lower faces down the hatch, point by point, until one is inside the arm
+        for i, j in itertools.product(range(-10, 11), range(-7, 8)):
+            c = lambda s: H.pt(x+.0021*i, s, PT+.0021*j); end = next((s/1e4 for s in range(2900, 2300, -5) if fork.depth(c(s/1e4)) > 0), None); m = 0
+            while end and m < .090 and foot.depth(c(end+m)) <= 0: m += max(1e-5, -foot.depth(c(end+m)))
+            if end and m < .090: touch = min(m-(PS+.040-end), touch)
+        stop = next((d/10 for d in range(600, 1200) if linkage(d/10)[0] >= touch-1e-4), None); print(f"  {arm}: the fork meets the foot after {touch*1000:.1f} mm, the links' eyes need {ds*1000:.1f}; the hatch stops at {stop} deg")
+        if stop is None or abs(stop-OPEN) > .6 or abs(touch-ds) > .0005: bad.append(f"{arm}: no stop at {OPEN} deg, or the links' eyes miss their pins by {abs(touch-ds)*1000:.1f} mm")
+        for what, l in (("unwound", FREE), ("wound, level", LEVEL)):
+            e = SEAT+l+.0002; own = [("spring", al(x, SEAT, l, .0280, .0145)), ("cap", al(x, e, .014, .0268)), ("first nut", al(x, e+.0142, .010, .011)), ("second nut", al(x, e+.0244, .010, .011))]
+            for name, q in own+[("rod", al(x, PS+.0265+ds, SHUT+.3165, .006))]:
+                for p in before:
+                    for o in p.placed:
+                        if kit.meet(kit._Wall(q, name), o, budget=2500): bad.append(f"{what}: {name} meets {o.key}")
+            if PS+.0265+ds+SHUT+.3165 < e+.0142+.010: bad.append(f"{what}: the rod does not reach through its first nut")
+    kit.TOL = keep; print("  Stop, unwound and wound springs: "+("fit" if not bad else "")); [print("  FAIL", b) for b in bad]; return bad
 def turning():
     """The hooks lifted 15 degrees inside the finished hatch; then the hatch from shut to open, against the chest front and the fixed gear."""
     every = [q for p in P for q in p.placed]; ok = {frozenset(f[:2]) for f in FITS if not f[2].startswith("earlier")}; bad = set(); walls = [kit._Wall(w, f"neighbour {i+1}") for i, w in enumerate(FIXED)]; soft = {"CH-894-C", "CH-897"}
@@ -233,11 +262,12 @@ def turning():
     for d in (3, 6, 9, 12, 15): go([Spin(q, ax, (1, 0, 0), -d) for q in C], rest+(walls if d == 15 else []), f"handle {d} deg")
     free = min(kit.math.inf, *[0 if kit.meet(Spin(q, ax, (1, 0, 0), -15), w) else 1 for q in C if "881-B" in q.key for w in walls[len(RIM):len(RIM)+2]]); print("  Hooks clear of the strikers when lifted:", bool(free))
     still = walls+[q for q in every if q.key in ("CH-896", "CH-898@hr", "CH-898@hl", "CH-898@kr", "CH-898@kl", "R-18@hr", "R-18@hl", "R-18@kr", "R-18@kl") or q.key.startswith("H-08035")]; move = [q for q in every if q.key not in {s.key for s in still} and q.key not in soft]; top = 0
-    LINK = [q for q in move if q.key[:-1] in ("CH-889-H@", "CH-883@k")]; ROD = [q for q in move if q.key.startswith(("CH-889-E", "CH-889-F", "CH-889-G", "D-16042", "N-12"))]; BODY = [q for q in move if q not in LINK+ROD and not q.key.startswith("CH-889-C")]
-    for d in [2, 4, 7, 10]+list(range(16, 95, 6)):
+    LINK = [q for q in move if q.key.startswith(("CH-889-H@", "CH-883@k"))]; ROD = [q for q in move if q.key.startswith(("CH-889-E", "CH-889-F", "CH-889-G", "D-16042", "N-12"))]; BODY = [q for q in move if q not in LINK+ROD and not q.key.startswith("CH-889-C")]
+    for d in [2, 4, 7, 10]+list(range(16, OPEN+1, 6)):
         S = [Spin(Spin(q, ax, (1, 0, 0), -15) if q in C and d < 8 else q, H.o, (1, 0, 0), d) for q in BODY]; ds, dphi = linkage(d)[:2]; v = vec(0, ds, 0)
         rods = [Spin(kit.Placed(q.piece, tuple(a+b for a, b in zip(q.off, v)), q.flip), H.o, (1, 0, 0), d) for q in ROD]; links = [Spin(q, H.pt(0, FS, FT), (1, 0, 0), d+dphi) for q in LINK]
         go(S, still, f"swing {d} deg"); go(rods, still+S, f"swing {d} deg"); go(links, still+S+rods, f"swing {d} deg"); S += rods+links; top = max(top, max(q.hi[2] for q in S))
+    if top > 14.85: bad.add(f"the open hatch reaches Z{top:.3f}, over 14.85")
     print(f"  Highest point in the swing Z{top:.3f}; hooks and swing: "+("clear" if not bad else "")); [print("  FAIL", b) for b in sorted(bad)[:40]]; return bad
 def pictures():
     def at(x=0, s=0, t=0): v = vec(0, s, t); return (x, v[1], v[2])
@@ -252,12 +282,13 @@ def pictures():
         ("3  The opener, in the order they line up (the tube lifted off)", (28, 24), {"CH-885-A": at(-.75), **g("H-06016", at(-.86)), "CH-885-C": at(-.52), **{p.pn: at((-.46 if "885-D" in p.pn else -.42)+.09*int(p.pn.split("@")[1][0])) for p in P if p.pn[:8] in ("CH-885-D", "CH-885-E")},
             "CH-885-B": at(-.12), "CH-886-A": at(), **{p.pn: at((.06 if "886-B" in p.pn else .09)+.055*int(p.pn[-1])) for p in P if p.pn[:8] in ("CH-886-B", "CH-886-C")}, "CH-886-D": at(.28), "CH-886-E": at(.33), "CH-887-A": at(.42), "D-06036@cup": at(.42, .10), "CH-887-B": at(.52), "CH-887-C@l": at(-.55, .10), "CH-883@o0": at(.42, .13), "CH-883@o1": at(.46, .13), "CH-887-C@r": at(.34, .13), "CH-887-D": at(0, -.25), **g("H-06012", at(0, -.13)),
             "CH-889-A": at(.66, 0, .10), "CH-889-B": at(.74), "R-18@p": at(.82)}, .66),
-        ("4  What carries the hatch: arm, spring and link of the right side", (118, 20), {"CH-899-R": at(.45), _12+"@arms0": at(.62), _12+"@arms1": at(.62), "CH-888-R": at(.24), "CH-883@hr": at(.24, -.07), "CH-889-C@r": at(-.06), "CH-889-D@r": at(-.24), "CH-889-E@r": at(-.06, .10), "N-12@r0": at(-.06, .16), "N-12@r1": at(-.06, .20), "CH-889-F@r": at(-.42), "CH-889-G@r": at(-.42, -.10), "D-16042@r": at(-.52, -.16), "CH-889-H@r": at(-.42, -.24), "CH-883@kr": at(-.52, -.24), "CH-898@kr": at(-.70, -.24), "R-18@kr": at(-.22, -.24)}, .62),
+        ("4  What carries the hatch: arm, spring and link of the right side", (118, 20), {"CH-899-R": at(.45), _12+"@arms0": at(.62), _12+"@arms1": at(.62), "CH-888-R": at(.24), "CH-883@hr": at(.24, -.07), "CH-889-C@r": at(-.06), "CH-889-D@r": at(-.24), "CH-889-E@r": at(-.06, .10), "N-12@r0": at(-.06, .16), "N-12@r1": at(-.06, .20), "CH-889-F@r": at(-.42), "CH-889-G@r": at(-.42, -.10), "D-16042@r": at(-.52, -.16), "CH-889-H@r0": at(-.42, -.24), "CH-889-H@r1": at(-.34, -.24), "CH-883@kr": at(-.52, -.24), "CH-898@kr": at(-.70, -.24), "R-18@kr": at(-.22, -.24)}, .62),
         ("5  Closing up, and hanging it on the chest, seen from behind", (208, 18), {**{n: at() for n in ("CH-881-A", "CH-890-A", "CH-899-R", "CH-899-L", "CH-890-D", "CH-887-D")}, "CH-894-A": at(0, 0, -.12), "CH-894-B": at(0, 0, -.12), "CH-894-C": at(0, 0, -.12), "CH-897": at(0, 0, -.22), "CH-895-A": at(1.45), "H-08025": at(1.45, 0, -.10), "CH-895-C": at(1.45, 0, -.24), "CH-896": at(.10, -.18, -.05), "H-08035": at(-.02, -.18, -.05), "CH-898@hr": at(-.10, -.10, -.05), "CH-898@hl": at(.10, -.10, -.05), "R-18@hr": at(.08, -.10, -.05), "R-18@hl": at(-.08, -.10, -.05)}, .62)])
     from PIL import Image
     a, b = os.path.join(os.environ.get("TMPDIR", "/tmp"), "h.jpg"), os.path.join(kit.HERE, "hatch-together.jpg"); on = {p.pn for p in P} - {p.pn for p in P if p.pn.startswith(ON_CHEST)}
     kit.draw(SUB, b, 0, names=False, size=(1000, 1100), view=(28, 14)); kit.draw(SUB, a, 0, only=on, names=False, size=(1000, 1100), view=(208, 14), title="and from inside"); w = Image.new("RGB", (2000, 1100)); w.paste(Image.open(b), (0, 0)); w.paste(Image.open(a), (1000, 0)); w.save(b, quality=84); os.remove(a)
 if __name__ == "__main__":
-    quick = "quick" in sys.argv; quick and kit.check(SUB); sums(); turning()
+    quick = "quick" in sys.argv; quick and kit.check(SUB); wrong = [*sums(), *states(), *turning()]
     if "draw" in sys.argv: pictures(); sys.argv.remove("draw")
-    if not quick: kit.main(SUB)
+    if not quick: kit.main(SUB, wrong)
+    sys.exit(bool(wrong))
