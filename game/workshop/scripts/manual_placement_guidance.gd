@@ -29,6 +29,7 @@ const MAX_SOURCES = 8
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Storage = preload("res://scripts/part_storage.gd")
+const Rack = preload("res://scripts/waiting_rack.gd")
 ## Metres from the eye to the nearest destination within which the turn cue shows.
 const TURN_RANGE = 3.5
 ## Within this sine of straight behind, either way round is about as short:
@@ -124,7 +125,8 @@ func clear() -> void:
 ## Destinations for the held part on the tracked step's current objective:
 ## {"owner","sid"} for a component, {"owner","sid","build"} for a held assembly
 ## and {"station","build"} for the step's own build. Before the step's own
-## build is on a stand, {"pickup","build"} cues the build where it lies.
+## build is on a stand, {"pickup","build"} cues the build where it lies, and
+## {"home","build"} where another one in the hands goes back to.
 func placements() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var step: Dictionary = game.manual_progress.tracked()
@@ -152,6 +154,15 @@ func placements() -> Array[Dictionary]:
 		elif not other.is_empty():
 			_moved = other
 			result.append({"pickup":other,"build":other})
+		return result
+	# The step's own build waits to be hung up and the hands hold another, taken out of
+	# its way: that one goes home (coil_winder.gd carried() takes the click).
+	if not held_build.is_empty() and builds is Dictionary and builds.has(owner) and builds.has(held_build) and str(game.model.assemblies[owner].get("location",""))=="loose":
+		var room: bool = game.components.set_down_pose(held_build)!=null
+		_moved = held_build if room else ""
+		var station := "" if room else _free_station(held_build)
+		if room and not Rack.has(held_build):result.append({"home":held_build,"build":held_build})
+		elif not station.is_empty():result.append({"station":station,"build":held_build})
 		return result
 	if not game.interactable_assembly(owner):return result
 	var slots := objective_slots(step)
@@ -533,6 +544,7 @@ func _clears_stand(build: String) -> String:
 		if id==build or not benches.has(_bench_of(id)):continue
 		var score: float = game.camera.global_position.distance_to(game.bodies[id].global_position)
 		if game.model.assemblies[id].slots.values().any(func(uid):return str(uid).is_empty()):score += 1000
+		if game.components.set_down_pose(id)==null:score += 2000
 		if score<best_score:
 			best = id
 			best_score = score
@@ -700,6 +712,7 @@ func _previewed(placement: Dictionary) -> bool:
 	if placement.has("trolley"):return target.get("action","")=="take:"+placement.trolley
 	# Aiming at the build to pick it up: its pickup outline takes over.
 	if placement.has("pickup"):return target.get("type","")=="assembly" and target.get("build","")==placement.build
+	if placement.has("home"):return target.get("action","")=="put:"+placement.home
 	if not is_instance_valid(game.ghost) or not game.ghost.visible:return false
 	if placement.has("station"):return target.get("type","")=="prep" and target.get("station","")==placement.station
 	if placement.has("build"):return target.get("type","")=="mount" and target.get("owner","")==placement.owner and target.get("mount","")==placement.sid
@@ -726,6 +739,7 @@ func _show_assembly(placement: Dictionary) -> void:
 		var visual = child.get_meta("body_visual")
 		child.visible = is_instance_valid(visual) and visual.visible
 	if placement.has("pickup"):assembly_ghost.global_transform = game.assembly_node(build).global_transform
+	elif placement.has("home"):assembly_ghost.global_transform = game.components.set_down_pose(build)
 	elif placement.has("station"):assembly_ghost.global_transform = game.stations[placement.station].global_transform*(game.station_hold(build) if game.has_method("station_hold") else Transform3D.IDENTITY)
 	else:assembly_ghost.global_transform = game.runtime.mount_pose(placement.owner,placement.sid,build)
 	assembly_ghost.visible = true
