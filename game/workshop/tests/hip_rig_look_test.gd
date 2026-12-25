@@ -27,11 +27,6 @@ const MOUNTS := {"keel":["pull_arm"],"stand_l":["wheel_plate"],"stand_r":["wheel
 ## Lifted out or turned, a socket passes these only below the floor line: its
 ## lugs reach 0.065 m under the floor with the pivot 1.1 m up.
 const WELL := ["well_floor"]
-## Where the shared kit's models may lie in one plane, in one paint: a deck's two
-## edge beams, rail posts (with their clamps and rails) and toe boards meeting at
-## a corner.
-const CORNERS := [["_beam_x","_beam_z"],["_rail_x","_rail_z"]]
-const AT_CORNERS := ["_beam_","_rail_","_post_","_plate","_nosing_"]
 const CELL := .12
 var hip: Node3D
 var supports: Node
@@ -310,15 +305,12 @@ func _meet(a: Dictionary, b: Dictionary) -> bool:
 	return range(3).all(func(i):return a.lower[i]<=b.upper[i] and b.lower[i]<=a.upper[i])
 
 func coplanar() -> void:
-	var found: Dictionary={};var corners:=0
-	var kit: Array=drawn_groups().reduce(func(all,g):return all+g,[]).filter(func(b):return b.id.contains("gallery"))
+	var found: Dictionary={}
 	for t in [0.0,1.0]:
 		pose(t,t,t)
 		var planes: Dictionary={}
 		for mesh in _meshes():
-			var arrays: Array=mesh.mesh.surface_get_arrays(0);var paint: PackedColorArray=arrays[Mesh.ARRAY_COLOR];var order: PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
 			for tri in Audit.triangles(mesh):
-				tri.paint=paint[order[tri.triangle*3]]
 				tri.lower=tri.vertices[0].min(tri.vertices[1]).min(tri.vertices[2]);tri.upper=tri.vertices[0].max(tri.vertices[1]).max(tri.vertices[2])
 				var n: Vector3=tri.normal;var d: float=n.dot(tri.vertices[0])
 				if n.y<-.99 and tri.vertices[0].y<.002:continue # what stands on the floor
@@ -345,20 +337,9 @@ func coplanar() -> void:
 					for p in overlap.polygon:middle+=p/overlap.polygon.size()
 					if _covered(middle,a.normal,planes):continue
 					var key: String="%s %s facing %s near %s"%[a.path,"itself" if a.path==b.path else b.path,str(a.normal.snappedf(.1)),str((middle-Look.ORIGIN).snappedf(.02))]
-					# Two pieces of one paint sharing a corner of the kit's own models.
-					if a.path==b.path and a.paint.is_equal_approx(b.paint) and _kit_corner(kit,middle):corners+=1;continue
 					found[key]="%.1f cm2"%(overlap.area*10000)
 	hip.sync();supports._pose()
-	print("HIP_RIG_LOOK shared kit faces in one plane and one paint: ",corners)
 	expect(found.is_empty(),"no two drawn faces lie in one plane"+brief(found))
-
-static func _kit_corner(kit: Array, at: Vector3) -> bool:
-	var ids: Array=kit.filter(func(box):return box.aabb.grow(.002).has_point(at) and _holds(box,at)).map(func(box):return box.id)
-	return ids.all(func(id):return AT_CORNERS.any(func(word):return id.contains(word))) and CORNERS.any(func(pair):return ids.any(func(id):return id.contains(pair[0])) and ids.any(func(id):return id.contains(pair[1])))
-
-static func _holds(box: Dictionary, at: Vector3) -> bool:
-	var d: Vector3=at-box.c
-	return range(3).all(func(k):return absf(d.dot(box.a[k]))<=box.h[k]+.002)
 
 ## Rig faces lying in the plane of a robot face, facing the same way.
 func flush(robot: Dictionary, frame: Transform3D) -> Dictionary:

@@ -3,7 +3,8 @@ extends "res://tests/kit/stage_section.gd"
 ## itself (playtest 2026-12-24: the lever named the core prop, the core prop the
 ## ankle pins). The stage runner works both feet through the whole cycle, from
 ## the core prop still up to the empty right-foot rig home, the left leg built
-## here and the rest in foot_rig_refusals_dock_test; before each of its
+## here, its dock and the right leg in foot_rig_refusals_dock_test, the right
+## leg's turnover and dock in foot_rig_refusals_right_dock_test; before each of its
 ## controls, and half way through each foot rig move, every foot rig control
 ## that says no must name one that would move now, or work done by hand or by
 ## the crane. The cradle's rear clamps and the crane's own lines about the foot
@@ -295,9 +296,9 @@ func walk(first: String, last: String, turned: Array = []) -> void:
 		if not error.is_empty():break
 		judge(each+" done")
 
-func verdict(tag: String) -> void:
+func verdict(tag: String, turned: bool = true) -> void:
 	expect(seen.size()>40,"%d refusals heard"%seen.size())
-	expect(followed>100,"%d refusals of the turnover followed until the control went"%followed)
+	if turned:expect(followed>100,"%d refusals of the turnover followed until the control went"%followed)
 	expect(bad.is_empty(),"every refusal names something to do now:\n  "+"\n  ".join(bad.keys().map(func(text):return text+" ("+bad[text]+")")))
 	finish(tag)
 

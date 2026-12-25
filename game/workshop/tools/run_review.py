@@ -607,7 +607,7 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
     fits = not machine and any(o.get("op") in ("fit", "seat") for o in objectives)
     stage = stages[0] if stages else ""
     if machines & RIG_MACHINES and stage == "left_leg_build":
-        return ROUTINE + "leg_rig_input_test  (every leg and foot rig control by desktop input)"
+        return ROUTINE + "leg_rig_input_test leg_rig_dock_input_test  (every leg and foot rig control by desktop input)"
     if machines & RIG_MACHINES and stage == "right_leg_build":
         return "leg_rig_input_right_test is a diagnostic (the user's request only); else by hand from --stage=right_leg_build"
     if not machine and "FA-100__001" in page.get("slots", []):

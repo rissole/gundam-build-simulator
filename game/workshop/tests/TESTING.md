@@ -440,10 +440,10 @@ manual-objective ghosts, lower-front queries and occupancy, and v3 at-rest saves
 are covered. The save fixture observes every registry motion transition, including
 an interrupted table trip after a newly completed support stroke; v1/v2 snapshots
 are rejected. `rail_endpoint` checks exact, single-install RISE arrival at 60 Hz.
-`leg_ride_dock` and `leg_ride_dock_right` ride the leg cart out the whole lane and
-dock the leg by desktop input: refusals, boarding at a run, a stop, stepping off, saves
-loaded on the step, the button's two holds, lowering, and (left) taking the leg off
-again. The middles of the long tower strokes and of the ride home are supplied.
+`leg_ride_out` and `leg_ride_out_right` ride the leg cart out the whole lane by desktop
+input: refusals, boarding at a run, a stop, stepping off, saves loaded on the step.
+`leg_ride_dock` and `leg_ride_dock_right` go on from the bay: the button's two holds,
+lowering, the ride home, and (left) taking the leg off again. The middles of the long tower strokes and of the ride home are supplied.
 `foot_rig_dock_input`, `foot_rig_home_input` and `foot_rig_pallet_input` (kit
 `foot_rig_input_section.gd`) run the foot rig's buttons, lever and ring from stop to
 stop at their own speed, nothing supplied in between: the foot from its cradle to the
@@ -451,8 +451,9 @@ leg, the empty rig home, the pallet fetched. The first also stops a lift by a pr
 obstacle and walking off. In all of them at least 60% of
 the load's box (rays against collision shapes, the part above the floor) stays in
 sight from the post; the old console's stand fails the same measure. They also sweep the
-ring's whole turn, with the foot, empty and with the pallet. `foot_rig_refusals` has the
-stage runner work both feet through the cycle and checks that no refusal of the foot rig
+ring's whole turn, with the foot, empty and with the pallet. `foot_rig_refusals` (with
+`_dock` and `_right_dock`, one cycle in three parts) has the stage runner work both feet
+through the cycle and checks that no refusal of the foot rig
 or the leg clamp handles names a control that is refused itself. With each leg built it
 also walks the turnover: in every state on the way rear up and back, controls let go part way
 and a brace drawn back included, it does what each refused control says until that control goes.

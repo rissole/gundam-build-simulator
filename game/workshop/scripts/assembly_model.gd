@@ -690,6 +690,9 @@ func _undo(assembly: String, child_destination: String, support_id: String) -> D
 		if not error.is_empty():return {"ok":false,"error":error}
 		if not support_occupant(support_id).is_empty():return {"ok":false,"error":occupied_error(support_id)}
 	elif not support_id.is_empty():return {"ok":false,"error":"Undo this step by hand."}
+	# On its parent, it keeps every piece its place there needs (integrity_errors).
+	if not a.parent.is_empty() and step.slot in definitions.assemblies[a.definition].get("milestones",{}).get(slot_definition(a.parent,a.parent_slot).milestone,[]):
+		return {"ok":false,"error":"Leave the %s on." % Names.inline(_slot_name(slot))}
 	if step.action == "mount" and support_id.is_empty() and child_destination != "loose" and not child_destination.begins_with("station:"):
 		return {"ok":false,"error":"Choose a free output station or loose destination."}
 	if step.action == "mount" and child_destination.begins_with("station:"):
