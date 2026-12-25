@@ -26,9 +26,11 @@ void fragment() {
 	vec3 color = paint.rgb * mix(0.93, 1.06, tone) * mix(0.90, 1.05, smoothstep(0.86, 0.98, broad));
 	float dust = max(facing.y, 0.0) * 0.35;
 	color = mix(color, vec3(0.20, 0.23, 0.27), dust);
-	ALBEDO = color;
-	EMISSION = color * hall_light(place, normalize(facing)) * (1.0 - metal * 0.5);
-	METALLIC = metal * (1.0 - dust);
-	SPECULAR = 0.4;
+	// The lamps hang below the roof's steel and light none of it.
+	float fill = mix(1.0, 0.4, smoothstep(15.0, 23.0, place.y));
+	ALBEDO = color * fill;
+	EMISSION = color * hall_light(place, normalize(facing)) * 0.45;
+	METALLIC = metal * (1.0 - dust) * fill;
+	SPECULAR = 0.35 * fill;
 	ROUGHNESS = clamp(gloss + 0.1 + dust, 0.3, 0.95);
 }

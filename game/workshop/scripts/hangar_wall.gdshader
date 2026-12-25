@@ -3,10 +3,10 @@ render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://scripts/hangar_light.gdshaderinc"
 
 // Coil-coated steel sheet, and the flat panels below it. The mesh gives the ribs
-// their outline up close; this rounds them, with one soft lit side and one dark.
-// With distance the ribs lie down and their two sides fade into one even blue before
-// they are a few pixels wide, so a far wall never breaks into stripes or shimmers.
-// The coat is satin and no brighter than its paint: a wet one flashes white on every rib.
+// their outline up close; this rounds them, with a lit side, a dark side and a glint
+// down each crown. The shading is averaged over a pixel's width, so ribs stay crisp
+// without shimmer until one is about two pixels wide, and only then fade to one blue.
+// Little of the hall's fill reaches a wall: dark until a lamp or the sun lands on it.
 uniform vec4 paint : source_color;
 uniform vec4 plinth : source_color;
 uniform float plinth_height = 1.0;
@@ -17,6 +17,8 @@ uniform sampler2D grain_map : source_color, filter_linear_mipmap_anisotropic, re
 const float RIB = 0.4;
 const float DEEP = 0.08;
 const float CROWN = 0.295;
+// From flat pans and crowns, 0.6, to a plain wave, 1.
+const float SOFT = 0.7;
 varying vec3 place;
 varying vec3 inward;
 varying float ribbed;
@@ -54,32 +56,47 @@ void fragment() {
 	vec3 color = paint.rgb * mix(0.90, 1.10, tone) * mix(0.86, 1.08, broad);
 
 	vec3 normal = inward;
+	float glint = 0.0;
 	if (flat_panel) {
-		color *= 0.78;
+		color *= 0.6;
 	} else {
-		float seen = 1.0 - smoothstep(0.014, 0.085, pixel_along);
-		float around = 6.28318 * (along - CROWN) / RIB;
-		// From flat pans and crowns up close to a plain wave far off.
-		float soft = mix(1.0, 0.62, seen);
-		float x = clamp((cos(around) - 0.2 + soft) / (2.0 * soft), 0.0, 1.0);
-		float height = x * x * (3.0 - 2.0 * x);
-		float slope = -3.0 * x * (1.0 - x) / soft * sin(around) * 6.28318 / RIB * DEEP;
-		normal = normalize(inward - axis * slope * 0.55 * seen);
+		float height = 0.0;
+		float slope = 0.0;
+		for (int i = 0; i < 4; i++) {
+			float turn = (along - CROWN) / RIB + (float(i) - 1.5) * 0.25 * pixel_along / RIB;
+			float x = clamp((cos(6.28318 * turn) - 0.2 + SOFT) / (2.0 * SOFT), 0.0, 1.0);
+			height += x * x * (3.0 - 2.0 * x) * 0.25;
+			slope -= 1.5 * x * (1.0 - x) * sin(6.28318 * turn);
+			float off = (fract(turn + 0.44) - 0.5) / 0.07;
+			glint += exp(-off * off) * 0.25;
+		}
+		float seen = 1.0 - smoothstep(0.13, 0.22, pixel_along);
+		height = mix(0.45, height, seen);
+		slope *= seen;
+		// No two ribs hold the light quite alike.
+		float rib = floor((along - CROWN) / RIB + 0.5);
+		float whole = fract(sin(rib * 127.1) * 43758.5);
+		float part = fract(sin(rib * 311.7 + cell.y * 74.7) * 43758.5);
+		glint = mix(0.12, glint * mix(0.2, 1.8, part), seen);
+		normal = normalize(inward - axis * slope * 0.5);
 		// Pans lie in the ribs' shade and hold the dust.
-		color *= mix(0.80, mix(0.52, 1.08, height), seen);
+		color *= mix(0.10, 1.0, height) * (1.0 + 0.35 * slope);
+		color *= 1.0 + (whole * 0.6 + part * 0.4 - 0.5) * 0.7 * seen;
 	}
 	color *= 1.0 - 0.45 * line(along, wide, 0.02, pixel_along);
 	color *= 1.0 - 0.5 * line(place.y - dado, tall, 0.04, pixel);
 	float screws = line(along + 0.095, RIB, 0.035, pixel_along) * line(place.y, 4.0, 0.035, pixel);
-	color = mix(color, vec3(0.20, 0.25, 0.32), screws * 0.7);
+	color = mix(color, vec3(0.12, 0.17, 0.24), screws * 0.7);
 	// Dirt thickens toward the floor.
 	color *= mix(0.72, 1.0, smoothstep(0.0, 6.0, place.y));
 	float low = 1.0 - smoothstep(plinth_height, plinth_height + pixel, place.y);
 	color = mix(color, plinth.rgb * mix(0.9, 1.05, broad), low);
-	ALBEDO = color;
-	EMISSION = color * hall_light(place, normal);
+	float fill = 0.45 * mix(1.0, 0.4, smoothstep(15.0, 23.0, place.y));
+	vec3 light = hall_light(place, normal);
+	ALBEDO = color * fill;
+	EMISSION = color * light + vec3(0.35, 0.68, 1.0) * glint * (light * 0.14 + 0.05 * fill);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normal, 0.0)).xyz);
 	METALLIC = 0.0;
-	SPECULAR = 0.35;
-	ROUGHNESS = mix(0.62 - 0.08 * broad, 0.85, low);
+	SPECULAR = 0.12;
+	ROUGHNESS = mix(0.7, 0.9, low);
 }

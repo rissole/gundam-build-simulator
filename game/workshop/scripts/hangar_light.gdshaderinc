@@ -34,5 +34,5 @@ vec3 hall_light(vec3 place, vec3 normal) {
 		sun = shaft(place.x + place.y, 10.6, 0.1, 4.1) * smoothstep(3.0, 9.0, place.y) * (1.0 - smoothstep(14.0, 20.0, place.y));
 	}
 	sun *= max(dot(normal, vec3(-0.577, 0.577, -0.577)), 0.0);
-	return LAMP_TINT * rake * 3.4 + SUN_TINT * sun * 3.2;
+	return LAMP_TINT * rake * 2.0 + SUN_TINT * sun * 7.0;
 }

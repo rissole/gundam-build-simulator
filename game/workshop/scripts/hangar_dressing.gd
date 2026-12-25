@@ -13,19 +13,19 @@ extends RefCounted
 ## Everything here is visual: the blockout floor and wall solids keep their
 ## collision, and nothing enters a bay, route or the crane envelope.
 ## Compatibility draws at most 32 spots and 32 all-round lamps a frame and 8 a mesh,
-## so floor and walls come in slabs and panels. It has no haze, glow or probe.
+## so floor and walls come in slabs and panels. It has no glow or probe.
 const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 ## The hall's own colours, all of them here; `ink` is the wall lettering's.
 ## Equipment keeps the kit's palette (platform_kit.gd ROLES).
-const PAINT = {"wall":"20457a","plinth":"3c4753","floor":"343f50","joint":"1c232a","roof":"1c3a62",
-	"frame":"465b73","girt":"2b5288","door":"264d80","leaf":"33485f","duct":"a3adb6","ink":"c4cfd8"}
-const AMBIENT = .6
-const KEY = .3
+const PAINT = {"wall":"12407f","plinth":"3c4753","floor":"343f50","joint":"1c232a","roof":"102c56",
+	"frame":"465b73","girt":"163a70","door":"10335f","leaf":"2a3c50","duct":"a3adb6","ink":"c4cfd8"}
+const AMBIENT = .52
+const KEY = .34
 ## Compatibility adds a shadowed light to the finished picture, past the screen's
 ## colour curve, where the same energy burns the floor out.
 const KEY_COMPATIBILITY = 0.2
 ## Window light on equipment, from each side.
-const WINDOWS = .22
+const WINDOWS = .25
 ## Structure above this casts no shadow from the key: from up there it only lays wide
 ## washes over the floor. Everything a player walks past keeps its own.
 const SHADOW_CEILING = 6.0
@@ -100,15 +100,8 @@ func _environment(env: Environment, key: DirectionalLight3D) -> void:
 	env.glow_intensity = .5
 	env.glow_bloom = 0.0
 	env.glow_hdr_threshold = 1.05
-	# Air enough to see the sun come in and the far end stand back.
-	env.volumetric_fog_enabled = not browser
-	env.volumetric_fog_density = .005
-	env.volumetric_fog_albedo = Color("9db4c8")
-	env.volumetric_fog_emission = Color.BLACK
-	env.volumetric_fog_length = 64.0
-	env.volumetric_fog_anisotropy = .5
-	env.volumetric_fog_ambient_inject = .3
-	env.volumetric_fog_gi_inject = 0.0
+	# No haze: in a hall this deep it lays grey over every dark thing past ten metres.
+	env.volumetric_fog_enabled = false
 	# The key stands for all the lamps overhead: steep, so tops, sides and undersides differ.
 	key.rotation_degrees = Vector3(-62,147,0)
 	key.light_energy = KEY_COMPATIBILITY if browser else KEY
@@ -116,13 +109,11 @@ func _environment(env: Environment, key: DirectionalLight3D) -> void:
 	key.shadow_opacity = .85
 	key.shadow_blur = 2.0
 	key.shadow_caster_mask = 0xffffffff & ~Shell.LAYER
-	key.light_volumetric_fog_energy = 0.0
 	for side in [-1,1]:
 		var window := DirectionalLight3D.new();window.name = "WindowLight"
 		window.rotation_degrees = Vector3(-24,side*78,0)
 		window.light_energy = WINDOWS;window.light_color = Color("dce9f6")
 		window.light_specular = 2.0;window.light_cull_mask = 1
-		window.light_volumetric_fog_energy = 0.0
 		root.add_child(window,true)
 
 ## What the hall gives back to its surfaces, painted once: a dark roof with lamp
@@ -156,7 +147,7 @@ func _hall_sky() -> Sky:
 func _materials() -> void:
 	mats.slab = ShaderMaterial.new();mats.slab.shader = preload("res://scripts/hangar_floor.gdshader")
 	var slab := {"paint":Color(PAINT.floor),"lamp":WARM,"sky":Color("b4d6f4"),"grain_map":Surfaces.maps().albedo,
-		"cloud_map":Surfaces.maps().roughness,"lamps":PackedVector2Array(_high_bay_places()),"lamp_height":LAMP_HEIGHT}
+		"cloud_map":Surfaces.maps().roughness,"lamps":LAMPS,"lamp_height":LAMP_HEIGHT}
 	for key in slab:mats.slab.set_shader_parameter(key,slab[key])
 	mats.joint = _mat(PAINT.joint,.95)
 	mats.epoxy = Surfaces.concrete(_mat(PAINT.floor,.40),5.0)
@@ -176,10 +167,12 @@ func _materials() -> void:
 	mats.pipe = _steel("3c6f95",.35,.2)
 	mats.conduit = _steel("8b949c",.4,.6)
 	mats.bolt = _mat("6f7f90",.5,.4)
-	mats.deck = _triplanar(_mat(PAINT.roof,.6,.2),null,_rib_texture(),1.0/.5)
+	mats.deck = _triplanar(_mat(PAINT.roof,.7),null,_rib_texture(),1.0/.5)
+	mats.deck.metallic_specular = .15
 	mats.fixture = _mat("2b3036",.5,.3)
+	mats.shade = _mat("56616c",.42,.35)
 	mats.lens = _mat("202020",.3,0,"fff1d8",2.6)
-	mats.reflector = _mat("8a8578",.6,0,"ffe2b4",.42)
+	mats.reflector = _mat("8a8578",.6,0,"ffd9a4",.5)
 	mats.led = _mat("202020",.3,0,"f1f6fa",1.2)
 	mats.hazard = _triplanar(_mat("ffffff",.6),hazard_texture(),null,1.0/.4)
 	mats.panel = _mat(SLATE,.5,.2)
@@ -394,32 +387,33 @@ func _services() -> void:
 		_box(_wall_at(wall,along-.4,2.35,.38+.015),_wall_size(wall,.08,.08,.03),mats.status)
 		_box(_wall_at(wall,along+1.6,1.25,.08+.05),_wall_size(wall,.4,.7,.1),mats.fire)
 
-## The general lighting: three rows of high-bays between the trusses. Each pools its
-## own light; the ground between the rows stays darker.
-const LAMP_HEIGHT := 24.1
+## The general lighting: three rows of high-bays between the trusses, hung on stems
+## below them and .2 m above the crane's bridge. Each pools its own light; the ground
+## between the rows stays darker.
+const LAMP_HEIGHT := 23.5
+const LAMPS := Vector4(-7,-2,13,8) # The first one's x and z, and the steps to the next.
+const ROOF := 24.96
 const WARM := Color("ffe6c2")
-func _high_bay_places() -> Array:
-	var places: Array = []
-	for x in [-7.0,6.0,19.0]:
-		for z in [-2.0,6.0,14.0,22.0,30.0]:places.append(Vector2(x,z))
-	return places
-
 func _high_bays() -> void:
 	var shades: Array = []
-	for place in _high_bay_places():
-		var at := Vector3(place.x,LAMP_HEIGHT,place.y)
-		shades.append(_scaled(at,Vector3.ONE*1.7))
+	for i in 15:
+		var at := Vector3(LAMPS.x+LAMPS.z*floori(i/5.0),LAMP_HEIGHT,LAMPS.y+LAMPS.w*(i%5))
+		shades.append(_scaled(at,Vector3.ONE*1.5))
 		_spot(at,Vector3.DOWN,15,1.25,at.y,WARM)
 	_shades(shades)
 
-## A spun shade 1 m wide and a third as deep, its rim at the origin: dark outside, a
-## pale bowl inside with the lens set up in it, so it reads as a lamp from the floor.
-const SHADE = [[.5,0.0],[.49,.05],[.40,.15],[.24,.24],[.13,.28],[.13,.40],[.04,.40],[.04,.52]]
-const BOWL = [[.485,.0],[.475,.05],[.385,.14],[.23,.215]]
+## A spun shade 1 m wide, its rim at the origin, under a gear case half as tall again:
+## tall, so from the floor its dark side shows above the pale bowl and the lens in it.
+const SHADE = [[.45,0.0],[.5,0.0],[.5,.05],[.45,.18],[.35,.31],[.21,.41],[.16,.44],[.16,.66],[.11,.72],[0.0,.72]]
+const BOWL = [[.455,.0],[.42,.14],[.32,.27],[.2,.36]]
 func _shades(transforms: Array) -> void:
-	_multi(_lathe(SHADE,false),transforms,mats.fixture)
+	_multi(_lathe(SHADE,false),transforms,mats.shade)
 	_multi(_lathe(BOWL,true),transforms,mats.reflector)
-	_multi(_lathe([[.25,.205],[.0,.19]],true),transforms,mats.lens)
+	_multi(_lathe([[.29,.27],[.0,.22]],true),transforms,mats.lens)
+	var stem := CylinderMesh.new();stem.top_radius = .035;stem.bottom_radius = .035;stem.height = 1;stem.radial_segments = 6;stem.rings = 0
+	_multi(stem,transforms.map(func(place):
+		var foot: float = place.origin.y+.7*place.basis.y.length()
+		return _scaled(Vector3(place.origin.x,(foot+ROOF)/2,place.origin.z),Vector3(1,ROOF-foot,1))),mats.shade)
 
 func _lathe(profile: Array, inside: bool) -> ArrayMesh:
 	const SIDES = 20
@@ -444,10 +438,10 @@ func _bay_lamps(bays: Array) -> void:
 			var f = (i+.5)/n
 			var at = Vector3(bay[1]+lx*f if lx >= lz else (bay[1]+bay[2])/2,LAMP_HEIGHT,bay[3]+lz*f if lz > lx else (bay[3]+bay[4])/2)
 			var reach: float = maxf(lx/(n if lx >= lz else 1),lz/(n if lz > lx else 1))/2
-			shades.append(_scaled(at,Vector3.ONE*.9))
+			shades.append(_scaled(at,Vector3.ONE))
 			_spot(at,Vector3.DOWN,rad_to_deg(atan((reach+1.0)/at.y)),.55,at.y,WARM)
 	for x in [10.0,16.0]:
-		var at := Vector3(x,24.1,30.0)
+		var at := Vector3(x,LAMP_HEIGHT,30.0)
 		shades.append(_scaled(at,Vector3.ONE*1.2))
 		_spot(at,Vector3(13,9,31)-at,24,.55,15.5,WARM)
 	_shades(shades)
@@ -460,7 +454,6 @@ func _spot(at: Vector3, direction: Vector3, half_angle: float, light: float, lan
 	lamp.light_color = color
 	lamp.spot_range = reach;lamp.spot_attenuation = 2.0
 	lamp.spot_angle = half_angle;lamp.spot_angle_attenuation = 1.0
-	lamp.light_volumetric_fog_energy = .15
 	root.add_child(lamp)
 	return lamp
 
