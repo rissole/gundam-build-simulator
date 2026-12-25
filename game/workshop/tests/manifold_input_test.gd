@@ -46,10 +46,23 @@ func manifolds() -> void:
 func ridden(sid: String, kind: String, side: String) -> bool:
 	expect(asks(sid)=="gallery_%s:high"%side,"%s: the page asks for the walkway up: %s"%[sid,asks(sid)])
 	var lever: Vector3=rail.kit.stand("walkway_"+side)
-	if not await take_from_bin(kind) or not await up_stair(side,Vector3(lever.x,0,lever.z)) or not await throw_walkway(side,2,"up over the leg"):return false
+	if not await lit_once_up(sid,kind,side) or not await take_from_bin(kind,false) or not await up_stair(side,Vector3(lever.x,0,lever.z)) or not await throw_walkway(side,2,"up over the leg"):return false
 	expect(on_deck(side,3.2) and asks(sid)=="fit","%s: ridden up with it in the hands: %s"%[sid,asks(sid)])
 	await look_again()
 	return await seated(sid)
+
+## The page lights the walkway's lever until the walkway is up, then the part's shelf. Tried with the
+## walkway supplied up and back, so the ride itself is still the player's.
+## Not checked on the ride up, so no proof these two pages guide it well: "Feed manifold" and "Inner lower knee bracket" light the walkway before the shelf (packet F10's to settle).
+func lit_once_up(sid: String, kind: String, side: String) -> bool:
+	game.manual_progress.pin(LEG,game.runtime.definition(LEG).manual.find_custom(func(page):return sid in page.get("slots",[])))
+	var error: String=stages.gallery_to(rail,"gallery_"+side,2)
+	await frames(2)
+	expect(error.is_empty() and asks(sid)=="fit" and glows(kind),"%s: with the walkway up, its page lights the shelf with %s: %s %s"%[sid,kind,asks(sid),error])
+	if error.is_empty():error=stages.gallery_to(rail,"gallery_"+side,1)
+	await frames(2)
+	expect(error.is_empty() and asks(sid)=="gallery_%s:high"%side,"%s: and with it down again, the lever: %s %s"%[sid,asks(sid),error])
+	return error.is_empty()
 
 func down(sid: String, side: String) -> bool:
 	expect(asks(sid)=="gallery_%s:low"%side,"%s: bolted, the page asks for the walkway down: %s"%[sid,asks(sid)])

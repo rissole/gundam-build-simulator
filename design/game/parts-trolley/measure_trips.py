@@ -117,7 +117,7 @@ def merged_content():
         primitives.update(overlay.get("sources", {}))
     mirrors = dict(robot.get("mirror_sources", {}))
     mirrors.update(hip.get("mirror_sources", {}))
-    return data, items, owners, primitives, mirrors, foot["foot_glbs"], hip["kit_columns"]
+    return data, items, owners, primitives, mirrors, foot["foot_glbs"], []
 
 
 # ------------------------------------------------------------------ part sizes

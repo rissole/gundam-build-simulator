@@ -23,6 +23,6 @@
 		"0.25 m service_crane/CraneLoad_R-LG-100__001 | service_crane/CraneLoad_LG-100__001 at [-9.9, 20.6]",
 		"0.13 m right_lift/FloorAnchoredLiftGuides | BayTowerBase_rightCollision at [18.1, 29.2]"
 	],
-	"islands": 76,
+	"islands": 74,
 	"narrow_gaps": 21
 }

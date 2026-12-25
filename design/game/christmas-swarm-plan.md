@@ -1,5 +1,12 @@
 # Christmas swarm plan: the rest of the legs, torso, arms and head
 
+**Christmas Swarm coordinator** — On launch, resume, compaction or quota
+reset, read [Current shift](handoff/swarm/board.md#current-shift) in the
+main checkout and follow [Dispatch and recovery](#dispatch-and-recovery)
+before assigning work. Keep both paths in the swarm goal and every handoff.
+When compacting, preserve priorities, paused packets, open decisions,
+outstanding jobs, review and publishing restrictions, and the next action.
+
 Structure agreed with the user, 2026-12-24. **Open since 2026-12-24** ([board](handoff/swarm/board.md)). It opened when the left thigh's
 hip end (H01–H03) merged. The user decided on 2026-12-24 that the swarm finishes the
 legs, rather than waiting for them. Delete this file when the
@@ -22,13 +29,56 @@ hands-on build and a tidy workshop.
 | **Reviewers** | Opus | Nothing | A verdict on one branch or packet |
 | **Workers** | Sonnet | Nothing; they work on their lead's branch | Bounded tasks from a written brief |
 
+## Dispatch and recovery
+
+The coordinator uses **Current shift** at the top of the main checkout's
+[board](handoff/swarm/board.md) as working memory. Keep it under one screen.
+Replace stale entries whenever priority, ownership, a decision or a gate
+changes. Update before a long wait, compaction, handover or quota cutoff.
+The packet rows carry details. The latest user decision wins over old notes.
+
+1. **Recover first.** On start, resume, reset or compaction, read Current
+   shift and relevant rows and handoffs. Check `git worktree list`, branch
+   tips, local changes including untracked files, live agents, Astra jobs
+   and CI by commit. Mark stale “running” rows interrupted. Resume from the
+   last verified step. Never duplicate a job or assume a reset stopped it.
+   Preserve dirty work. Check for overlapping paths including generators
+   and outputs. Give one lead the shared files, sequence both changes and
+   regenerate from reconciled sources. Never discard another writer's work.
+2. **Check before dispatch.** At each batch of reports or launches run
+   `python3 models/tools/claude_run_stats.py` once in the main checkout.
+   Match the active session and roles to the packets. Check context against
+   the role limits below. Missing stats are unknown, not permission to
+   assume an agent stopped. Give each new brief a packet, specific files,
+   one testable outcome, stop condition, wait plan and remaining budget.
+3. **Finish first.** Default to two active delivery packets across all
+   departments, including design and implementation. A packet stays active
+   through its workers, Astra work, tests, fixes and independent review.
+   Count separate deliverables separately even under one umbrella. A
+   waiting packet can release its slot after checkpointing and standing
+   down its agents. Reacquire a slot to resume. Queue approvals. When an
+   urgent request arrives, name what pauses, obtain its checkpoint, then
+   reassign capacity. If capacity is free, use it. Record any user-directed
+   exception and when it ends. Keep the rough-play gate and detail standard.
+4. **Protect the window.** Record a known reset time with timezone from
+   actual usage information. Never infer quota from weighted tokens.
+   In the last 45 minutes before a known reset, or on a low-usage warning,
+   finish checks, reviews, safe merges and handoffs. Defer fresh scope.
+   If timing is unknown keep packets restartable throughout. On reset
+   reassess the queue. Measure playable outcomes verified, interruptions
+   without a handoff and time lost to limits each window.
+
 ### Team size
 
-- Each lead may run up to **3 Sonnet workers** at once, and start its own reviewers.
-- Each reviewer may also run up to **3 Sonnets**, for example to check a part table while
-  it judges the look.
-- Keep to 2 reviewers at once per lead. With all five departments full that is 60 agents,
-  just under Claude Code's default limit of 64.
+- Start with the lead alone. Add helpers only for substantial independent
+  work. A lead can use up to three Sonnet workers and two reviewers, and
+  a reviewer up to three Sonnets. The four-builder limit below still applies.
+  All are ceilings within the dispatch and machine limits.
+- For settled modelling, layout, repetitive data checks, generator work,
+  tests or profiling, consider a bounded Astra brief before opening another
+  long Claude task. Use only authorised scopes and tools. Keep the single
+  queue, separate worktree, review and existing permissions. Claude retains
+  design decisions, acceptance and integration.
 
 ### Lead rules
 
@@ -79,7 +129,9 @@ A handoff is a **commit hash and a file path**, never a chat summary. Packets li
   coordinator. One line per packet: owner, state, commit, blocked on.
 - **Worktrees:** one branch, `swarm/<packet>`, and one worktree per packet. A `.blend` can't be
   merged, so one job edits each file at a time. At most eight worktrees at once (about 0.8 GB
-  each); the coordinator removes each one after its merge.
+  each). At or above eight, open no new worktree. Finish existing packets
+  and retire only verified integrated, clean, idle trees after checking
+  downstream dependencies and any squash merges. Preserve needed branches.
 - **Merging:** the coordinator merges in batches and runs `stage_sequence_test` once per
   batch, [on GitHub](#tests-on-github). Expensive diagnostics still need the user's request.
 
@@ -172,7 +224,7 @@ Measured on this project's subagents, 14 to 24 December 2026 (268 agents), weigh
 price ratios: 63% of spend was rereading history, 20% writing it to the cache and 17% output.
 The 32 agents that ran over 200 turns were 12% of agents and half the spend.
 
-- **Short lives.** One agent does one packet. At about 200k context it
+- **Short lives.** One lead does one packet. At about 200k context it
   finishes the current step, commits, writes a handoff and stops. A fresh agent continues.
   Agents have reached 150k after a median of only 20 turns, so size packets to fit and keep
   outputs small: that buys more work per agent than frequent handoffs do. The 200k is an
@@ -194,13 +246,30 @@ The 32 agents that ran over 200 turns were 12% of agents and half the spend.
 - **Reviewers are one-shot.** One branch, one verdict, then stop; none stays on call. For the
   recheck, reuse the same reviewer only if it is under about 100k context. Otherwise start a
   fresh one with the findings and the fix diff.
-- **Team sizes are ceilings.** Every agent starts at about 50k tokens. Add a Sonnet only for
+- **Team sizes are ceilings.** Initial context varies with the role. Add a Sonnet only for
   work that would take its parent many turns, never for a quick lookup.
 
-**Checking.** Agents can't judge their own context size reliably, so the coordinator runs
-`python3 models/tools/claude_run_stats.py` when it is already awake for a report, and tells
-anyone marked `HAND OFF` to finish the step and hand over. That includes itself. After the
-pilot, `--days N` gives turns, average context and spend per role for adjusting these limits.
+### Handoffs and waits
+
+- The coordinator checks the stats at the dispatch points above. Leads
+  also check their own row at step boundaries and before delegating or
+  waiting. Use the `Ctx now` column and match the task name. For lead, coordinator
+  and general worker, prepare the handoff at 160k and stop taking new work.
+  At about 200k finish the smallest safe checkpoint and hand over. Builders
+  prepare at 96k and stop at 120k, reviewers at 80k and 100k. The coordinator
+  alerts the parent for nested agents. A reviewer with gaps returns
+  “not finished”. A worker reports to its lead within its write permissions.
+- The coordinator refreshes Current shift before compacting or passing
+  control to a fresh session. After compaction follow Dispatch and recovery.
+  Never restart the whole swarm just to refresh one conversation.
+- Before a long CI, worker or Astra wait, checkpoint coherent edits and
+  record the branch, commit, dirty paths, job ID, result location, outstanding
+  checks and exact next action. Arrange one completion notification to the
+  owner. If the lead is large, transfer follow-up to the coordinator before
+  standing down. A fresh lead can read the result and only the failing
+  output. No polling, keep-alive calls or duplicate test runs.
+- If a context measurement is unavailable, finish one bounded step, leave
+  a handoff and report the uncertainty. Never guess remaining capacity.
 
 ## Order of work
 
@@ -393,7 +462,7 @@ Checked against the Claude Code documentation for version 2.1.357. Check again a
   reviewers (`model: opus`; leads `effort: xhigh`), and one for workers (`model: sonnet`).
   Each lead's definition names its part of this plan and the documents it reads.
 - Give each definition only the tools its role needs, and leave out unrelated connectors.
-  Check that this lowers the 50k starting context, which every turn rereads.
+  Measure the initial context again when changing agent tools.
 - Leads create worktrees with `git worktree add`. Automatic isolation for a subagent's own
   subagents isn't documented.
 - The board and packets carry the state, so work can pick up after a restart.

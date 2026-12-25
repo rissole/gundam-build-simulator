@@ -114,14 +114,18 @@ def extend(trial, kinds, pelvis, layout, diagram):
     services=[]
     for n,side in enumerate([-1,1],1):
         uid=f"CH-SERVICE__{n:03}"
-        source(uid,[side*.86,1.95,0],[tube([0,0,0],.045,0,.12,"x"),tube([side*.06,0,0],.06,0,.025,"x"),strut([0,0,0],[-side*.06,.19,.10],.025)],False)
+        # Outside the hip's waist band (its face at X 1.10), where a player on the
+        # hip gallery sees and reaches it: the hip closes over the waist's inside.
+        # The plug sits on the band and its lead runs up into the chest frame's foot.
+        at=[side*1.15,1.75,.62]
+        source(uid,at,[tube([side*.01,0,0],.045,0,.12,"x"),tube([-side*.035,0,0],.06,0,.03,"x"),strut([side*.05,0,0],[side*.05,.47,.28],.025)],False)
         services.append(connection(f"chest/service_{n}","ch-service",uid,hardware,requires_crane_clear="chest"))
-        # Waist receiving bores and chest tail are prepared fixed context, each
-        # owned by the physical assembly carrying it.
+        # The band's face behind the plug (the manual's picture only), and the collar
+        # under the frame's foot that takes the lead.
         receiving=f"PV-C-SERVICE__{n:03}"
-        source(receiving,[side*.80,1.95,0],[tube([0,0,0],.065,.046,.08,"x")],False)
+        source(receiving,[side*1.07,1.75,.62],[box([0,0,0],[.06,.26,.30])],False)
         trial["context_sources"].append(receiving);pelvis["context_sources"].append(receiving)
-        source(f"CH-TAIL__{n:03}",[0,0,0],[strut([side*.80,.12,.25],[side*.80,.04,.10],.025)])
+        source(f"CH-TAIL__{n:03}",[0,0,0],[tube([side*1.20,.05,.90],.045,.026,.06)])
     crane, rig = "service_crane", "module_supports"
     def operate(machine, command, task=None):
         record = dict(op="operate", machine=machine, command=command)

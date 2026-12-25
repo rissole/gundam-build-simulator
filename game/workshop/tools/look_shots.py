@@ -79,6 +79,23 @@ def plan(args):
     print("main_drawn=" + str(bool(main)).lower())
 
 
+def run_until_done(command, log):
+    """The exit code and output. The software renderer can hang while quitting a heavy stage
+    (core_coils, 25 Dec 2026) after every picture is saved, so it gets 30 seconds to leave."""
+    with log.open("w") as sink:
+        game = subprocess.Popen(command, stdout=sink, stderr=subprocess.STDOUT)
+        while game.poll() is None:
+            time.sleep(1)
+            if "\nLOOK_OK" in log.read_text(errors="replace"):
+                try:
+                    game.wait(30)
+                except subprocess.TimeoutExpired:
+                    game.kill()
+                    game.wait()
+                    return 0, log.read_text(errors="replace")
+    return game.returncode, log.read_text(errors="replace")
+
+
 def run_godot(places, out, check):
     out.mkdir(parents=True, exist_ok=True)
     failed = False
@@ -91,13 +108,12 @@ def run_godot(places, out, check):
                 ("--rendering-method", "gl_compatibility") if os.environ.get("LOOK_BROWSER") else
                 ("--rendering-method", "forward_plus", "--rendering-driver", "metal" if MAC else "vulkan"))]
         command += ["--", f"--stage={stage}", f"--places={ids}", f"--out={out}"] + (["--check"] if check else [])
-        result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        (out / f"log-{stage}-{ids.split(',')[0]}.txt").write_text(result.stdout)
-        print("\n".join(line for line in result.stdout.splitlines()
+        code, log = run_until_done(command, out / f"log-{stage}-{ids.split(',')[0]}.txt")
+        print("\n".join(line for line in log.splitlines()
                         if line.startswith(("SHOT", "SKIPPED", "CHECK", "LOOK_", "Vulkan", "Metal", "ERROR", "SCRIPT ERROR"))), flush=True)
-        if result.returncode or "LOOK_OK" not in result.stdout:
+        if code or "LOOK_OK" not in log:
             failed = True
-            print(f"FAILED {stage}: exit {result.returncode}\n" + "\n".join(result.stdout.splitlines()[-30:]))
+            print(f"FAILED {stage}: exit {code}\n" + "\n".join(log.splitlines()[-30:]))
     sys.exit(1 if failed else 0)
 
 

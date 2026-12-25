@@ -114,30 +114,25 @@ class FootKitSlots(unittest.TestCase):
 
 class HipKitSlots(unittest.TestCase):
     def setUp(self):
-        self.parts = {}
-        for line, table in hip.HIP_KIT_SLOTS.items():
-            for t, fams in table:
-                for f in fams:
-                    if f:
-                        self.parts[hip.key_of(f)] = dict(carry_class={"d": "pocket", "s": "hand", "L": "two_hand"}[t])
-        self.families = {line: [f for _, fams in table for f in fams if f] for line, table in hip.HIP_KIT_SLOTS.items()}
+        carry = {"d": "pocket", "c": "hand", "s": "hand", "t": "two_hand", "L": "two_hand", "X": "two_hand", "T": "two_hand", "P": "two_hand"}
+        self.parts = {hip.key_of(f): dict(carry_class=carry[t]) for t, fams in hip.HIP_KIT_SLOTS for f in fams if f}
+        self.families = [f for _, fams in hip.HIP_KIT_SLOTS for f in fams if f and f not in (*hip.LEG_STOCK, *hip.RESTS)]
 
     def test_the_table_reproduces_itself(self):
-        for line, table in hip.HIP_KIT_SLOTS.items():
-            self.assertEqual(hip.kit_modules(self.parts, self.families, line), [(t, list(f)) for t, f in table])
+        self.assertEqual(hip.kit_modules(self.parts, self.families), [[t, list(f)] for t, f in hip.HIP_KIT_SLOTS])
 
     def test_new_and_leaving_families_move_no_other_bin(self):
-        before = slots_of(hip.kit_modules(self.parts, self.families, "rig"))
+        before = slots_of(hip.kit_modules(self.parts, self.families))
         self.parts[hip.key_of("PV-998")] = dict(carry_class="two_hand")
-        self.parts[hip.key_of("PV-997")] = dict(carry_class="pocket")
-        changed = dict(self.families, rig=[f for f in self.families["rig"] if f != "PV-104"] + ["PV-998", "PV-997"])
-        after = slots_of(hip.kit_modules(self.parts, changed, "rig"))
+        self.parts[hip.key_of("PV-997")] = dict(carry_class="hand")
+        changed = [f for f in self.families if f != "PV-104"] + ["PV-998", "PV-997"]
+        after = slots_of(hip.kit_modules(self.parts, changed))
         self.assertEqual({f: s for f, s in after.items() if f not in ("PV-998", "PV-997")},
                          {f: s for f, s in before.items() if f != "PV-104"})
-        # The pocket part fills the last drawer module's free slot; the large
-        # one starts a new deck at the end of the line.
-        self.assertEqual(after["PV-997"], (1, 1))
-        self.assertEqual(after["PV-998"][0], len(hip.HIP_KIT_SLOTS["rig"]))
+        # The hand part fills the last shelf module's free slot; the large one
+        # starts a new deck at the end of the line.
+        self.assertEqual(after["PV-997"], (7, 2))
+        self.assertEqual(after["PV-998"][0], len(hip.HIP_KIT_SLOTS))
 
 
 if __name__ == "__main__":

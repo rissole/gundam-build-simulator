@@ -141,7 +141,7 @@ func stage_errors(stage: String) -> Array[String]:
 			var batch: Array=CYLINDERS["left" if owner=="left_leg" else "right"]
 			for build in batch:
 				var named: String="the "+CYLINDER_ORDINALS[build]+" hip cylinder"
-				if stage.begins_with("hip_cylinders"):_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put "+named+"'s bare barrel back on its rack.")
+				if stage.begins_with("hip_cylinders"):_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put "+named+"'s bare barrel back on its shelf.")
 				else:_need(errors,model.assemblies[build].location.begins_with("station:") and model.milestone(build,"ready"),"Build "+named+" on a workbench.")
 			var foot="foot" if owner=="left_leg" else "right_foot"
 			_need(errors,model.milestone(owner,"structural_ready"),"Complete "+owner+" structural construction.")

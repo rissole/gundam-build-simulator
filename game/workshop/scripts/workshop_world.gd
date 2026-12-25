@@ -55,7 +55,6 @@ func build() -> void:
 	preload("res://scripts/hangar_dressing.gd").new(game).build(env,sun)
 	_hangar_wayfinding()
 	_make_preparation_area()
-	_look_review_display()
 
 func _hangar_wayfinding() -> void:
 	# Wall-mounted zone lettering establishes scale and orientation without
@@ -68,45 +67,6 @@ func _hangar_wayfinding() -> void:
 	rear.rotation.y = PI
 
 const BENCH = preload("res://assets/fabrication-bench.glb")
-const VisualModels = preload("res://scripts/visual_models.gd")
-
-## Temporary look-review display (look demo 0c): the detailed left thigh armour
-## on a stand-in spar column at eye level, on the west wall between the fire point
-## and the south-west crane column (the orientation stair occupies the wall from
-## z 5 to 16.6). Remove when the thigh is integrated into the build.
-func _look_review_display() -> void:
-	var body := StaticBody3D.new()
-	body.name = "LookReviewThigh"
-	body.set_meta("player_name","thigh model")
-	body.collision_layer = PhysicsLayers.WORLD
-	game.add_child(body)
-	# The armour is in leg-local metres (glTF: +X inner, +Y up, -Z forward,
-	# plates Z 5.73-8.51 m). Lower it so the plates start 0.5 m above the floor
-	# and turn it so the front plate faces east, into the hangar.
-	body.position = Vector3(-12.0,0,32.1)
-	body.basis = Basis(Vector3.UP,-PI/2)
-	# The same kit-finished meshes as the leg's visual model (visual-models.json).
-	var armour: Node3D = VisualModels.build_attachment(VisualModels.registry(),{"id":"look-review-thigh","source":"thigh-armour-left"})
-	armour.position = Vector3(0,.5-5.73,0)
-	body.add_child(armour)
-	# Stand-in for the spar the brackets bolt to (the spar is not remodelled yet).
-	var column := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(.62,2.8,.52)
-	column.mesh = box
-	var metal := StandardMaterial3D.new()
-	metal.albedo_color = Color("3a3a39")
-	metal.metallic = .6
-	metal.roughness = .5
-	column.material_override = metal
-	column.position = Vector3(0,1.4,0)
-	body.add_child(column)
-	var col := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(2.2,3.4,2.1)
-	col.shape = shape
-	col.position = Vector3(-.075,1.7,0)
-	body.add_child(col)
 
 func _bench_solid(body: StaticBody3D, at: Vector3, size: Vector3, angle := 0.0) -> void:
 	var col := CollisionShape3D.new()
