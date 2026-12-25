@@ -128,7 +128,7 @@ func outer() -> bool:
 ## E at the part's shelf or bay, from the aisle in front of it.
 func take_from_bin(kind: String) -> bool:
 	var bin: Node3D=game.bins[kind]
-	var point: Vector3=bin.global_transform*Vector3(0,.13,.27)
+	var point: Vector3=game.storage.aim_point(bin)
 	driver.stage_pose(kind,Vector3(point.x,.01,point.z)+bin.global_basis.z*1.25);await frames(2)
 	driver.look(point);await frames(3)
 	var said: String="%s %s"%[game.hud.target_label.text,game.target]
@@ -209,7 +209,7 @@ func drawn_once() -> void:
 
 ## Supplied: everything on the leg before the calf's pages, the harness latched
 ## and every brace home, and none of the calf or the kneecap bracket.
-func supplied(tasks: Array=["shin","fork","spar","inner_cheek","engine_cradle"]) -> bool:
+func supplied(tasks: Array=["shin","fork","spar","engine_cradle","inner_cheek"]) -> bool:
 	var braces=game.equipment.get_equipment("joint_restraints")
 	for task in tasks:
 		var error: String=stages._transfer(task)

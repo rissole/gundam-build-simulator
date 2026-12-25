@@ -44,7 +44,8 @@ static func fill(game: Node, owner: String, permitted: Array = [], limit: int = 
 				result = game.model.install_supported(owner,sid,uid,support)
 			else:
 				if game.model.definitions.parts[item.kind].carry_class == "pocket":
-					if item.location != "pocket":game.model.transfer(item.kind,"bin","pocket",uid)
+					# A full pocket takes no more: one of its own goes in instead.
+					if item.location != "pocket" and game.model.transfer(item.kind,"bin","pocket",uid).is_empty():uid = game.model.find_item(item.kind,"pocket")
 				else:_check(game.model.carry_item(uid),"carry "+uid)
 				result = game.model.install(owner,sid,uid)
 			if not result.ok:

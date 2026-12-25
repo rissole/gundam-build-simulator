@@ -7,6 +7,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Hardware bank and aisle 3 — 2026-12-25](#hardware-bank-and-aisle-3--2026-12-25): 2 open (shared fasteners in one bank of three drawer sizes; no new text)
 - [Engine cradle and front stays — 2026-12-25](#engine-cradle-and-front-stays--2026-12-25): 6 open (turned over in the build; walkways carry you to the bolts; front stays from under the leg)
 - [Left calf by hand — 2026-12-25](#left-calf-by-hand--2026-12-25): 4 open (side stays, both side shells and hatches fitted by hand; new storage to judge)
 - [Turning the leg over by hand — 2026-12-25](#turning-the-leg-over-by-hand--2026-12-25): 3 open (hip clamp hand wheel, lift chain and roll ring; refusals reworded)
@@ -99,6 +100,20 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Findings](#findings): 0 open
 
 
+## Hardware bank and aisle 3 — 2026-12-25
+
+Swarm packet W2. The fasteners used by more than one section now share one bank of drawers in three sizes at the mouth of aisles 2 and 3, where
+the Fasteners cabinet stood. W-36, H-12040, H-24070 and H-36140 moved in from aisles 2 and 5. Aisle 3 runs back as far as aisles 1 and 5, with
+empty bays and no sign.
+
+- [ ] **Load** "Left-foot ankle and pitch drive" (`./play.command -- --stage=actuator`). **Go to** the bank marked FASTENERS as soon as the stage
+  loads, and take W-12 (small drawer), H-12040 (medium) and H-24070 (large), standing and then crouched. **Judge:** is the small drawer as easy to
+  hit and to read as the others?
+- [ ] **Load** "Hip frame" (`./play.command -- --stage=hip_frame`). **Go to** the bank as soon as the stage loads.
+  **Judge:** does it look like part of the shelving, or do its 64 empty drawers look unfinished?
+
+New text: none. The bank keeps the sign "FASTENERS"; its small drawers show the part number without the name.
+
 ## Deep parts-hall aisles — 2026-12-25
 
 Swarm packet F6b. Aisles 1 and 5 run deeper, with empty bays ready for the knee cylinders, engines and other parts to come. The aisle signs hang
@@ -112,19 +127,34 @@ Both items: **Load** "Left-foot frame" (`./play.command -- --stage=foot`). They 
 
 New text: aisle headers "Leg drives" and "Legs". The wall lettering "01 / PARTS + WORKBENCHES" keeps its words and hangs higher.
 
+## Knee brackets — 2026-12-25
+
+Swarm packet L4, slice 1. The four brackets that will hold the knee cylinders go on by hand, 36 pieces with their washers and bolts.
+Nothing hangs from them yet. Left-leg construction now has 35 steps, was 33.
+
+All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 17 steps come first.
+
+- [ ] **Load** the stage above. **Go to** STEP 18 OF 35, "Upper knee brackets". **Judge:** is bolting both brackets on from the floor comfortable?
+- [ ] **Load** the same. **Go to** STEP 20 OF 35, "Cradle and knee bracket, inner side". **Judge:** is carrying the bracket up on the walkway and
+  fitting it there clear without help?
+
+New text:
+- Parts: "Outer upper knee bracket", "Inner upper knee bracket", "Outer lower knee bracket", "Inner lower knee bracket"
+- Pages: "Upper knee brackets"; "Fasten the Engine cradle" → "Cradle and knee bracket, inner side" and "Cradle and knee bracket, outer side"
+
 ## Engine cradle and front stays — 2026-12-25
 
 Swarm packet L3. The left leg's engine cradle now comes in by crane with its heat shield on and takes four bolts, and both front calf stays
 go on from the floor under the leg. The leg is turned rear up for this and back again, the first time the turnover is part of the build.
 
-All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 22 steps come first.
+All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 18 steps come first.
 
-- [ ] **Load** the stage above. **Go to** STEP 23 OF 33, "Deliver the Engine cradle". **Judge:** is turning the leg over a good moment now that it has a purpose?
-- [ ] **Load** the same. **Go to** STEP 24 OF 33, "Fasten the Engine cradle". **Judge:** is it clear that the walkway carries you up to the bolts?
+- [ ] **Load** the stage above. **Go to** STEP 19 OF 35, "Deliver the Engine cradle". **Judge:** is turning the leg over a good moment now that it has a purpose?
+- [ ] **Load** the same. **Go to** STEP 20 OF 35, "Cradle and knee bracket, inner side". **Judge:** is it clear that the walkway carries you up to the bolts?
 - [ ] **Load** the same. **Go to** the same step. **Judge:** can you find the two bolts at the foot end? The cradle hides them from most places,
   though the click works from anywhere in reach.
 - [ ] **Load** the same. **Go to** the same step, one walkway at HIGH. **Judge:** can you crawl off its stair end when crouched? By sum the gap is 1 cm too tall.
-- [ ] **Load** the same. **Go to** STEP 25 OF 33, "Front calf stays". **Judge:** is bolting from under the leg comfortable?
+- [ ] **Load** the same. **Go to** STEP 22 OF 35, "Front calf stays". **Judge:** is bolting from under the leg comfortable?
 - [ ] **Load** "Left-leg docking" (`./play.command -- --stage=left_leg_dock`). **Go to** the leg as it docks. **Judge:** do the engine rings and hanger rails
   that now appear there look right? Nobody has looked at them; on the right leg the whole cradle appears.
 
@@ -140,14 +170,14 @@ Swarm packet L1b. The left calf's side stays, both side shells and both hatches 
 appearing at docking. The front stays and front plate still appear there: the stays' bolts show only from under the
 leg turned rear up, and the braces are in the plate's way.
 
-All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 22 steps come first.
+All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 18 steps come first.
 
 - [ ] **Load** the stage above. **Go to** the parts hall as soon as it loads, by the legs aisle. **Judge:** do the two calf shells
   look right lying on top of the shelves? The floor has room for only one of them clear of the head parts.
-- [ ] **Load** the same. **Go to** STEP 26 OF 33, "Calf stays". **Judge:** is carrying the tall stays from the shelf ends comfortable?
-- [ ] **Load** the same. **Go to** STEP 30 OF 33, "Deliver the Outer calf shell". **Judge:** is it clear from the page how to hand the leg
+- [ ] **Load** the same. **Go to** STEP 28 OF 35, "Calf stays". **Judge:** is carrying the tall stays from the shelf ends comfortable?
+- [ ] **Load** the same. **Go to** STEP 32 OF 35, "Deliver the Outer calf shell". **Judge:** is it clear from the page how to hand the leg
   from its leg clamps to the hip and foot clamps?
-- [ ] **Load** the same. **Go to** STEP 32 OF 33, "Outer calf hatch". **Judge:** is it clear how to give the leg back to its clamps?
+- [ ] **Load** the same. **Go to** STEP 34 OF 35, "Outer calf hatch". **Judge:** is it clear how to give the leg back to its clamps?
 
 New text:
 - Parts and places: "Outer calf stay", "Inner calf stay", "Inner calf shell", "Inner calf hatch", "Outer calf shell", "Outer calf hatch",

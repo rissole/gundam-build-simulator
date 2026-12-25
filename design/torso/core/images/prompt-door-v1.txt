@@ -1,0 +1,26 @@
+Repaint the first image, a plain block drawing of a page, as a finished industrial-design concept sheet, 1536×1024. The first image fixes the page: keep the position, size, angle, outline and number
+of every solid, every panel, label and leader. The blocks are placeholders for surface only. Never move an outline, add a piece or remove one.
+
+The object is the rear end of the sealed power unit of an 18-metre industrial robot, our own design: a drum about as long as a person is tall, closed by a round hinged pressure door like those on autoclaves,
+vacuum chambers and submarines. It must look enormously strong: a thick machined slab of a door, seated in a deep well in a heavy ring, locked by one massive lever in its middle that drives eight steel bolts
+outwards at once, like a vault. Nothing else stands on the door's face.
+
+The lever is a heavy forged hatch handle, like those on autoclaves and submarine hatches, never a flat bar or a thin rod: a big round boss with a large hex nut, a thick tapering arm hollowed along its back like a girder,
+and a fat round ribbed grip with a collar at its end. Rounded forged edges, a rough cast skin under worn paint, bright metal where hands have polished it.
+
+Materials, matching the second, third and fourth images: door, ring, hinges and bolt guides in machined gunmetal #4C4C4B with fine turning marks, broad chamfers and crisp edges; the eight sliding bolts in bright bare steel; black rubber
+seal rings on the door's inner face; shell in thick satin warm off-white #D2C8BC; coils of dull heavy copper; safety ochre #D4861D only on the lever's arm and grip, the grab bars and the two small pads on the shell; the lever's boss is dark steel and its nut bare steel. Light edge wear, a little grease near the
+bolts. No screens, wires, extra bolts, warning text or symbols.
+
+Light: soft, low, cool studio light on dark charcoal panels, so every part reads clearly. The amber glass of the heart is the only bright thing: warm, steady, deep, like hot metal behind a furnace window. It spills a little onto the bore
+and the door's edge. No rays, halo, flare, smoke or sparks.
+
+OPEN: the door stands swung open on its two hinge barrels at the left of the ring, its inner face towards us with two seal rings and eight dark window openings in a circle. The ring's deep empty well shows, and in its centre the heart's
+hollow back end: amber glass with one ochre bar across it. Copper coils and the open off-white shell run away to the right.
+
+SHUT: the door sits flush in its well. In its middle the lever's dark boss on a steel disc, the ends of eight curved slots showing round it; eight steel bolts run out from the disc through square guides into the ring, evenly spaced; the heavy lever points to four o'clock. Eight amber windows, all alike, glow dimly round the disc.
+The top of the door is bare. The closed off-white drum runs away behind.
+
+DOCKED: the same shut door seen straight on, home in a dark square opening in the robot's back among plain dark plates, one big dark hex bolt at the ring's top, bottom, left and right.
+
+Print only the words in the first image, only where they stand there, spelled exactly. White page, thin navy frames. No people, logo, emblem, scenery or known robot.

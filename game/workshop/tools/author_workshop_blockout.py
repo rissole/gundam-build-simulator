@@ -127,8 +127,8 @@ FASTENER_COLOUR = "#aab6b8"
 # across the back, down the west side, then on into the next aisle. A kit fed
 # by its author (the foot's frame-up kit, the hip rig's kit) fills the run
 # from its start and the hall's own stock from its end, so neither moves a
-# bin when the other gains or loses a family (fixed bin slots). The fasteners
-# cap stands on the mouth of the divider between the foot and hip aisles.
+# bin when the other gains or loses a family (fixed bin slots). The hardware
+# bank stands on the mouth of the divider between the foot and hip aisles.
 GROUPS = [("foot", ["foot_1", "foot_2"]), ("hip", ["hip_1", "hip_2"]), ("limbs_torso", ["limbs_torso"]), ("head", ["head"])]
 FASTENER_DIVIDER = ("foot_2", "hip_1")
 
@@ -138,13 +138,13 @@ FASTENER_DIVIDER = ("foot_2", "hip_1")
 # cabinet of 12 drawers; ("L", [low, high]) large-part bay, 2 columns wide, 2
 # decks; ("P", [panel]) upright panel rack, 2 columns wide, low deck only.
 HALL_STOCK = {
- "foot": [("L",["FA-605-L","FA-605-R"],"Main input harness"),("d",["FA-305","H-24120","FA-222-A"],"Heel pads + foot fitting"),("d",["H-24070"],None),("s",["FA-220-A","FA-220-B","FA-221-A"],None),
+ "foot": [("L",["FA-605-L","FA-605-R"],"Main input harness"),("d",["FA-305","H-24120","FA-222-A"],"Heel pads + foot fitting"),("d",[None,None,None],None),("s",["FA-220-A","FA-220-B","FA-221-A"],None),
           # FA-02 part numbers (fa02-identity-switch-plan.md §5).
-          ("d",["FA-527-A","FA-528","FA-529-B"],"Pitch actuator"),("d",["FA-529-A","FA-530","H-12040"],None),("s",["FA-525-A","FA-525-B","FA-526-A"],None),
+          ("d",["FA-527-A","FA-528","FA-529-B"],"Pitch actuator"),("d",["FA-529-A","FA-530",None],None),("s",["FA-525-A","FA-525-B","FA-526-A"],None),
           ("s",["FA-510-A","FA-511-A","FA-512-A"],"Pitch actuator"),("s",["FA-514-A","FA-516-A","FA-517-A"],None),("s",["FA-518-A","FA-519-A","FA-521-A"],None),
           ("d",["FA-515-A","FA-520-A","FA-522-A"],None),("d",["FA-523-A","FA-524-B","FA-524-A"],None)],
  "hip": [("L",["PV-120",None],None),("L",["PV-130",None],None),("s",["PV-P60220"],None),("d",["PV-H12060","PV-H24140"],None)],
- "limbs_torso": [("c",["LG-H24100","H-36090","W-36","LG-521","LG-155"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140","LG-460-B"],None),("s",["LG-513","LG-125","LG-330"],None),("s",["LG-240-L","LG-242-L"],None),
+ "limbs_torso": [("c",["LG-H24100","H-36090",None,"LG-521","LG-155"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140","LG-460-B"],None),("s",["LG-513","LG-125","LG-330"],None),("s",["LG-240-L","LG-242-L"],None),
                  ("d",["CH-100","CH-H36160","CH-W36"],"Chest"),("d",["BP-100","BP-K40","BP-K60"],"Backpack"),("d",["BP-P40","BP-P60"],None)],
  "head": [("P",["HD-110"],"Head shells"),("P",["HD-100"],None),("L",["HD-120",None],"Sensors"),
           ("d",["HD-130","HD-140","HD-M24160"],"Head hardware"),("d",["HD-M10080","HD-M10160","HD-M12100"],None),("d",["HD-M12160","HD-W24"],None)],
@@ -154,7 +154,20 @@ HALL_STOCK = {
 PAULDRON_STOCK = [("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons"),("P",["PD-100-A"],None),("L",["PD-100-B",None],None),
                   ("L",["SH-120","SH-130"],"Shoulders"),("L",["SH-100-A","SH-100-B"],None),("s",["SH-110-L","SH-110-R"],None),
                   ("d",["SH-H24240","SH-P40","SH-K40"],None),("d",["SH-W24"],None)]
-FASTENERS = ["W-12","W-24","H-12030","H-12050"]
+# The hardware bank (W2, 2026-12-25): every fastener the player fetches for more
+# than one section has its one home here, and no bin elsewhere. A fastener only
+# one section fetches stays beside that section's parts. S-24090 does too: the hip's
+# come captive on its panels, so only the legs' are fetched.
+# Three sizes of drawer: `clear` is the room inside (across, up, in), `rows` the
+# rows of that size, bottom size first. A size fills left to right from its row
+# nearest the middle (`from_top`), append-only like the bins: None is an empty drawer.
+HARDWARE = [
+ dict(size="large", clear=[.54,.25,.35], across=2, pitch=.28, rows=2, from_top=True, families=["H-24070","H-36140"]),
+ dict(size="medium", clear=[.27,.12,.17], across=4, pitch=.14, rows=5, from_top=True, families=["H-12030","H-12040","H-12050","W-24","W-36"]),
+ dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]),
+]
+SHARED = [f for d in HARDWARE for f in d["families"] if f]
+BANK_PLINTH, BANK_SHEET = .14, .018   # under the lowest drawers; each side
 WIDTHS = {"L":2, "P":2, "X":3}   # columns a module takes; every other one takes one
 # The longest hand part (LG-512, 2.47 m, carried upright) passes under anything
 # this high however the player looks: the aisle signs and the deep aisles' roof.
@@ -162,7 +175,8 @@ CARRY_CLEAR = 3.4
 # Deep aisles (F6, 2026-12-25): the wall behind the aisle opens and its shelving
 # runs on under a low roof, so every section's parts have room from the start.
 # A deep half has one section's name over it; making another aisle deep is one
-# more entry here (test_workshop_layout.py makes all six deep). Its bins lead
+# more entry here (test_workshop_layout.py makes all six deep). `title` None
+# hangs no sign. Its bins lead
 # away from the opening, append-only like the rest: `west` starts at the
 # opening, `east` after the bins that stood on the end wall (_runs). ("X", [low,
 # high]) is a bay for long parts, 3 columns wide. Every family named here has
@@ -179,6 +193,8 @@ DEEP_AISLES = {
           ("c",["LG-342","LG-344","LG-347","LG-348","LG-349","LG-350","LG-351","LG-352","LG-354","LG-P95280","LG-K95",None]),
           ("L",["LG-451","LG-455-B"]),("P",["LG-441"]),("s",["LG-450","LG-453","LG-455-A"])],
     east=[("L",["LG-452",None]),("c",["LG-454","LG-506-A"])]),
+ # Nothing is planned here yet, so no name hangs over it.
+ "hip_1": dict(id="hip_deep", title=None, codes=None, colour="#5f9bd1", west=[], east=[]),
  "limbs_torso": dict(id="legs", title="Legs", codes="LG", colour=LEGS_COLOUR,
     west=[("L",["LG-444",None]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B",None])],
     east=[]),
@@ -265,9 +281,26 @@ def deep_half(a, deep, columns, stocked):
     return room, section, units, bins
 
 
+def hardware_bank(x0, x1):
+    """The bank's drawers, by their fronts: x from the bank's middle, y up from the floor."""
+    out = dict(x0=x0, x1=x1, z0=MOUTH_Z, z1=round(MOUTH_Z+END_BAY,3), colour=FASTENER_COLOUR,
+               clear={d["size"]: d["clear"] for d in HARDWARE}, drawers=[])
+    inside, y = x1-x0-2*BANK_SHEET, BANK_PLINTH
+    for size in HARDWARE:
+        across, rows, w, h = size["across"], size["rows"], inside/size["across"], size["pitch"]
+        assert size["clear"][0] < w and size["clear"][1] < h and size["clear"][2] < END_BAY and len(size["families"]) <= across*rows, ("hardware drawer", size["size"])
+        for i in range(across*rows):
+            row = rows-1-i//across if size["from_top"] else i//across
+            out["drawers"].append(dict(size=size["size"], family=(size["families"]+[None]*across*rows)[i],
+                                       x=r((i%across-(across-1)/2)*w), y=r(y+(row+.5)*h), w=r(w-.009), h=r(h-.008)))
+        y += rows*h
+    out["header"] = r(y)
+    return out
+
+
 def end_bays(armour, units):
     """Bays on the mouth ends of the shelving for parts too tall for a shelf, one
-    part each, facing the open floor in front of the hall (like the fasteners)."""
+    part each, facing the open floor in front of the hall (like the hardware bank)."""
     out = []
     for uid, bays in armour["end_bays"].items():
         unit = next(u for u in units if u["id"] == uid)
@@ -312,7 +345,7 @@ def parts_hall():
     out["hall"] = dict(x0=HALL_X0, x1=round(x,3), z0=WALL_Z, z1=MOUTH_Z)
     # Kits from their authors: the foot's frame-up kit (foot-build-content.json)
     # and the hip rig's (hip-workshop.json hall_modules).
-    foot = [k["family"] for k in json.loads((ASSETS / "foot-build-content.json").read_text())["kit"]]
+    foot = [k["family"] for k in json.loads((ASSETS / "foot-build-content.json").read_text())["kit"] if k["family"] not in SHARED]
     hip = json.loads((ASSETS / "hip-workshop.json").read_text())
     armour = json.loads((ASSETS / "leg-armour.json").read_text())
     wiring = json.loads((ASSETS / "leg-wiring.json").read_text())
@@ -363,10 +396,10 @@ def parts_hall():
         if column["type"] == "P" and column["families"][0]:
             # Panel fronts face source -Z. Turn them toward the aisle and lean back.
             out["rotations"][column["families"][0]] = wiring.get("rack_rotations", {}).get(column["families"][0], [out["panel_lean_degrees"],180,0])
-    # Fasteners end cap on the mouth of the divider between the foot and hip aisles, facing south.
+    # The hardware bank on the mouth of the divider between the foot and hip aisles, facing south.
     west, east = (aisles[i] for i in FASTENER_DIVIDER)
     d1 = next(u for u in out["units"] if u["x0"] == east["x1"] and u["x1"] == west["x0"])
-    out["fasteners"] = dict(x0=d1["x0"], x1=d1["x1"], z0=MOUTH_Z, z1=round(MOUTH_Z+0.35,3), families=FASTENERS, colour=FASTENER_COLOUR)
+    out["fasteners"] = hardware_bank(d1["x0"], d1["x1"])
     # Workbenches: the worker stands south (+Z) of the bench, facing north.
     def bench(n, x0, z0, letters, ids):
         stations = []
@@ -397,7 +430,7 @@ def parts_hall():
     out["starts"] = [dict(build=b["id"], x=b["home"][0], z=b["home"][2]) for b in builds]
     out["stands"] = [dict(id=side+"_pauldron_store", x=x, z=z, w=1.2, d=1.3)
                      for side, (x,z) in STORES.items()]
-    families = [f for col in out["columns"]+out["end_bays"] for f in col["families"] if f]+FASTENERS
+    families = [f for col in out["columns"]+out["end_bays"] for f in col["families"] if f]+SHARED
     assert len(set(families)) == len(families), "Duplicate parts hall family"
     assert all(f in out["rotations"] for col in out["columns"] if col["type"] in ("L","X")
                for f in col["families"] if f), "Missing large-part storage rotation"
@@ -745,10 +778,10 @@ def contract():
         # Neighbours that are both deep stand back to back, like the hall's
         # aisles, with no wall between their shelving.
         walls = room["walls"]
-        # Pieces that meet a neighbour's stop half a millimetre short, and the
-        # wall over the opening sits 1 mm inside the wall's faces: flush,
-        # rounding leaves a coplanar sliver.
-        a0, a1 = (x0 if "west" in walls else x0+.0005), (x1 if "east" in walls else x1-.0005)
+        # Pieces stop half a millimetre short of the side wall or neighbour they
+        # meet, and the wall over the opening sits 1 mm inside the wall's faces:
+        # flush, rounding leaves a coplanar sliver.
+        a0, a1 = x0+.0005, x1-.0005
         bounds(f"wall_z-9_over_{key}",a0,a1,top,25,-9.149,-8.851,"wall")
         bounds(f"floor_{key}",x0-w if "west" in walls else a0,x1+w if "east" in walls else a1,-.3,0,z0-w,-9,"floor")
         if "west" in walls:bounds(f"wall_{key}_west",x0-w,x0,0,top+.2,z0-w,-9.15,"wall")

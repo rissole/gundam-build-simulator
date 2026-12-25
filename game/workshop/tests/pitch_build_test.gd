@@ -68,7 +68,7 @@ func start_axis(axis: String, reset := false) -> void:
 
 func collect_kind(kind: String) -> void:
 	var bin: Node3D = game.bins[kind]
-	var point := bin.global_transform*Vector3(0,.13,.27)
+	var point: Vector3 = game.storage.aim_point(bin)
 	var feet := point+bin.global_basis.z*1.1
 	feet.y = .025
 	await player_driver().stage_aim("pitch stock "+kind,point,feet)

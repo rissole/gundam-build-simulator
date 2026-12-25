@@ -46,13 +46,13 @@ so the core's pressure door may reach Y−1.46 (|X| up to 0.65, Z11.30..12.60). 
 | --- | --- | --- | --- | --- | --- |
 | Core axis | Core | X0, Z11.95, along Y | Body Ø0.84, Y−1.03..+0.57 | — | No |
 | Nose | Core | Y+0.57..+0.65 | Ø0.18, with one key at +X, 0.02 proud × 0.04 wide | Socket Y+0.58..+0.72, bore Ø0.19 | No |
-| Rear flange | Core | Y−1.14..−1.03 | Ø0.94, notched at the two lower diagonals for the guides | Seats on the dock ring at Y−1.03; core ends at Y−1.16 | No |
+| Rear flange | Core | Y−1.14..−1.03 | Ø0.94, notched at all four diagonals: guides use the lower two, the crane's yoke the upper two | Seats on the dock ring at Y−1.03; core ends at the door lever's nut, Y−1.28 | Rear end, notches |
 | Dock | Chest | X±0.56, Y−1.16..+0.72, Z11.43..12.45 | Ring Y−1.03..−0.95; structure ends at Y−1.15, the two rear service faces at Y−1.16 | 0.10 to the cockpit capsule, 0.16 to the waist-bolt windows, 0.34 to the closed backpack | Only the last clearance |
 | Guides | Chest, keys on core | Contact at X±0.30, Z11.65 | Two T keys: 0.04 wide at −X, 0.06 wide at +X; channels Y−1.10..+0.55 | Unequal widths and the +X nose key both stop a rolled core | Widths recorded from the game |
 | Retention | Core | Radius 0.445 at top, bottom, left, right | Four captive M16, driven forward from Y−1.16 | — | No |
 | Rear services | Chest | (±0.50, −1.16, 12.18) | +X interlock, −X isolation | Outside the flange | No |
-| Lifting points | Core | Front (±0.30, +0.15, 12.27); rear (0, −1.16, 12.17) | Front pair takes the removable bridge | — | No |
-| Door room | Core | X±0.65, Y−1.46..−1.16, Z11.30..12.60 | 0.30 deep | 0.04 to the closed backpack | New |
+| Lifting points | Core, crane | Front pads 46.8° above level on each side, Y+0.05..+0.25, faces at radius 0.455; line at (0, +0.15, 12.53). Rear: no pad; the crane's yoke hooks the flange's upper notches, line at (0, −1.245, 12.50) | Both ends slide on forward 0.14 m, and the yoke leaves 0.14 m back, then up at Y≤−1.18. Yoke within \|X\| 0.47, up to Z12.59 | 0.06 behind the chest frame, 0.30 inside the backpack rails | Yes |
+| Door room | Core | Shut: X±0.47, Y−1.28..−1.14, Z11.48..12.42. Open, with the backpack off: X−0.71..+0.40, back to Y−1.95 | Keep X±0.65, Y−1.46..−1.16, Z11.30..12.60 free with the backpack shut | Shut: 0.22 to the closed backpack. Open: 0.01 inside the chest opening's left edge (X−0.72), so nothing may line it | Yes |
 | Way in | Chest keeps clear | X±0.65, Z11.30..12.60, Y≤−1.15 | Straight along +Y; chest opening X±0.72, Z11.40..12.55 | 0.05 over the waist band, 0.10 under the spine header, 0.15 to the backpack frame. Rear plates go on after the core; its lifting line rises between the frame rails (1.52 apart) | Frame is new |
 
 The chest's rear plates overhang the core by 0.34 m. The backpack must cover this opening from the back, and
