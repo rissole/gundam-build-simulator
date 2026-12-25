@@ -240,9 +240,8 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			return ""
 		"core_guide":return stages._commands(m,["bolt:0","bolt:1","bolt:2","bolt:3"]) if command=="secure_bolts" else stages.command(m,command)
 		"backpack_hinge":
-			var work: Dictionary={"extend_struts":["strut:0","strut:1"],"lock_struts":["lock:0","lock:1"],"release_struts":["take_weight","lock:0","lock:1"],
-				"close":["close"],"engage_latches":["latch:0","latch:1"],"close_covers":["cover:0","cover:1"]}
-			return stages._commands(m,work[command])
+			# What the page lights, in its order: a ridden pack asks nothing of the crane.
+			return stages._commands(m,m.manual_control_actions(objective))
 	if command=="fasten":
 		for sid in objective.slots:
 			var error: String=m.request("fasten:"+sid)
