@@ -203,7 +203,7 @@ func access(check_approach: bool = true) -> String:
 	if not policy_error.is_empty():return policy_error
 	var body: Node3D = game.assembly_node(owner)
 	if not game._visible(game.target.point,receiving_bodies(owner,game.target.sid),service_access(owner,game.target.sid),sight_depth(owner,game.target.sid)):
-		return "Turn the stand" if game.targeting.turn_would_expose(game.target.point,owner) else "View obstructed"
+		return game.targeting.turn_request(owner) if game.targeting.turn_would_expose(game.target.point,owner) else "View obstructed"
 	if check_approach and is_instance_valid(held_body):return game._carry_placement_error(slot_pose(game.target.owner,game.target.sid),held_body,body)
 	return ""
 
@@ -541,6 +541,7 @@ func interact(all_stock: bool = false) -> void:
 			if not carry_error.is_empty():game.hud.toast(carry_error);return
 			var body: WorkshopPart = game.bodies[owner]
 			body.reparent(game)
+			game.square_benches(owner)
 			body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC;body.freeze = true
 			body.linear_velocity = Vector3.ZERO;body.angular_velocity = Vector3.ZERO
 			body.held = true;body.gravity_scale = 0

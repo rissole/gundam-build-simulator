@@ -424,7 +424,7 @@ func _free_station(build: String) -> String:
 		var node: Node3D = game.stations[station]
 		if game.has_method("station_accepts") and not game.station_accepts(station,build):continue
 		if game.has_method("station_error") and not game.station_error(station,build).is_empty():continue
-		if not SolidHandling.fits_station(game.bodies[build],node,game.station_hold(build) if game.has_method("station_hold") else Transform3D.IDENTITY):continue
+		if not SolidHandling.fits_station(game.bodies[build],node,game.station_hold(build) if game.has_method("station_hold") else Transform3D.IDENTITY,not game.has_method("station_turns") or game.station_turns(build)):continue
 		if game.model.assemblies.keys().any(func(id):return id!=build and game.model.assemblies[id].location=="station:"+station):continue
 		var distance: float = game.camera.global_position.distance_squared_to(node.global_position)
 		if distance<best_distance:
@@ -490,7 +490,7 @@ func update() -> void:
 	if _has_bounds and not aimed:cue_marker.point_at(_bounds)
 	if turning:_show_turn()
 
-## The TURN dial to cue while every destination faces away on its stand.
+## The TURN dial (TILT, under work that only rolls) to cue while every destination faces away on its stand.
 func turn_controls() -> Array:
 	if turn_station.is_empty():return []
 	var stands = game.equipment.get_equipment("work_stands")
