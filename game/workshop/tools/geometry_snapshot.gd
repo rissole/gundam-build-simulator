@@ -501,7 +501,18 @@ func reach_record(point: Vector3, allowed: Array, body_hit: bool, depth: float, 
 	var out := {"tested":tested,"passing":passing,"nearest":snappedf(best,.001) if best < INF else -1.0,"stands":stands,
 		"blockers":top.slice(0,4).map(func(k):return [k,blockers[k]])}
 	if passing == 0:out["platform"] = _platform_reach(point,allowed,body_hit,depth)
+	if passing == 0 and out.platform.is_empty():out["ropes"] = _rope_reach(point,allowed,body_hit,depth)
 	return out
+
+## The gantry ropes a player hanging on them reaches and sees `point` from, by the
+## game's own prediction (rope_access.gd serves(): straight down, or swung against
+## what is in front). It is the one that lights those ropes for the manual's work.
+func _rope_reach(point: Vector3, allowed: Array, body_hit: bool, depth: float) -> Array:
+	var rope: Node = game.equipment.get_equipment("rope_access")
+	if rope == null:return []
+	return rope.stations.keys().filter(func(id):
+		rope._prediction_budget = 1
+		return rope.serves(id,{"point":point,"allowed":allowed,"body_hit":body_hit,"depth":depth}))
 
 ## Places on the mobile platform's deck that reach and see `point`, for an
 ## aim point no walkable stand serves (hip_reach_audit_test's rule): its base

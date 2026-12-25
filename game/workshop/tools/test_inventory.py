@@ -114,6 +114,8 @@ ROUTINE = (
     'manual_completion_test',
     'manual_control_guidance_test',
     'manual_placement_guidance_test',
+    'keel_manifold_input_test',  # The hip manifold from its shelf into the pulled-out keel by real input (2026-12-25: its housing hid the seat from everywhere).
+    'adapter_stand_input_test',  # The roll adapter lit on its table, taken by E, a stand lit and clicked onto (2026-12-25: every stand refused it).
     'placement_approach_test',  # F01's rail reaches its green seat from stands round the Foot cradle; refusals name things (playtest 2026-12-23).
     'sole_placement_test',  # P04's heel pad clicks in with the foot rolled: parts pushed in level under a clamp (geometry review, 2026-12-23).
     'manual_load_cue_test',  # A build set on a machine by hand (foot F03, K02) glows where it lies, then its place glows and turns green (playtest 2026-12-25).
@@ -183,18 +185,22 @@ ROUTINE = (
     'foot_rig_refusals_dock_test',  # The same through the left leg's dock and the right leg's build.
     'foot_rig_refusals_right_dock_test',  # The same with the right leg turned over and docked.
     'knee_cylinder_fit_test',  # Both finished knee cylinders carried up the walkways and pinned into the leg by hand; unpinned, they hold the leg still.
+    'keeper_rope_input_test',  # Both backpack hinges' pins and keepers lit and fitted from the rear ropes by keys and mouse (2026-12-26: the keepers were hidden from everywhere).
+    'drive_keeper_input_test',  # Shoulder drive 1's lower keeper, the same from a front rope.
     'backpack_struts_input_test',  # "Attach the backpack struts" from the rear ropes by keys and mouse; stands for the page's nine known reach findings.
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
     # Split from the coil suites.
     'rack_last_coil_input_test',  # The last untouched coil at the rack: built by hand, undone and swapped, parts taken off the floor and the trolley, refused by name.
+    'coil_bench_room_input_test',  # Room on the benches: what to move glows, then where it goes; never a stand in the locked room.
     'coil_cap_input_test',  # The earth cap built and locked by drag; its locks and a supplied lead's saved and reloaded.
     'coil_winding_save_input_test',  # The inner layer part wound, saved and reloaded by real input, then stopped at twelve.
     'coil_terminals_input_test',  # The first coil's two terminals pushed in and screwed down by real input.
     'coil_undo_input_test',  # Z at a coil's winding dial, wound or part wound, its stand's TILT or a lead's lock knob undoes that build, not the manual's step.
     'service_block_input_test',  # The leg's service block, clips and service loop carried up the walkways and bolted on by hand, front up.
     'chest_services_input_test',  # Both chest service plugs from their drawer to the hip's side from the rear ropes, by keys and mouse; the manual goes on.
+    'walkway_fetch_input_test',  # The left leg's pages up on a walkway light the part's shelf first, and the lever once it is in hand; the lever thrown with it held (2026-12-25).
     'manifold_input_test',  # The feed manifold and the inner lower knee bracket ridden up to HIGH and bolted on by hand, the leg rear up.
     'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
 )
@@ -249,6 +255,7 @@ STAGED = {
     'coil_second_input_test': 'core_coils',
     'coil_winder_finish_input_test': 'core_coils',
     'coil_leads_input_test': 'core_coils',
+    'coil_bench_room_input_test': 'core_coils',
     'coil_cap_input_test': 'core_coils',
     'coil_winding_save_input_test': 'core_coils',
     'coil_terminals_input_test': 'core_coils',
@@ -294,6 +301,9 @@ STAGED = {
     'knee_cylinder_bench_test': 'left_leg_build',
     'knee_cylinder_fit_test': 'left_leg_build',
     'service_block_input_test': 'left_leg_build',
+    'walkway_fetch_input_test': 'left_leg_build',
+    'adapter_stand_input_test': 'actuator',
+    'keel_manifold_input_test': 'hip_frame',
     'manifold_input_test': 'left_leg_build',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
@@ -308,6 +318,8 @@ STAGED = {
     'foot_rig_ghost_test': 'left_leg_build',
     'foot_rig_ghost_dock_test': 'hip_cylinders_a',
     'backpack_struts_input_test': 'backpack',
+    'keeper_rope_input_test': 'backpack',
+    'drive_keeper_input_test': 'left_arm',
     'chest_services_input_test': 'chest',
     'foot_rig_ghost_right_test': 'right_leg_build',
     'foot_rig_ghost_cradle_test': 'foot_sole',
@@ -362,3 +374,37 @@ FULL_MESHES = (
     'parts_hall_test',
     'visual_models_test',
 )
+
+
+# Every manual page shows the player where to go (tests/kit/manual_walk.gd): one
+# routine case a stage, from its staged save, long stages in page ranges. A page
+# or objective never reached fails. Stages new to build-stages.json go here too.
+CUE_WALKS = {
+    'cue_foot': 'foot',
+    'cue_actuator': 'actuator',
+    'cue_foot_drives': 'foot_drives',
+    'cue_foot_sole': 'foot_sole',
+    'cue_hip_frame': 'hip_frame',
+    'cue_hip_waist': 'hip_waist',
+    'cue_hip_armour': 'hip_armour',
+    'cue_pelvis': 'pelvis',
+    'cue_left_leg_build_1': 'left_leg_build:1:24',
+    'cue_left_leg_build_2': 'left_leg_build:25:44',
+    'cue_left_leg_build_3': 'left_leg_build:45:9999',
+    'cue_hip_cylinders_a': 'hip_cylinders_a',
+    'cue_left_leg_dock': 'left_leg_dock',
+    'cue_right_leg_build': 'right_leg_build',
+    'cue_hip_cylinders_b': 'hip_cylinders_b',
+    'cue_right_leg_dock': 'right_leg_dock',
+    'cue_chest': 'chest',
+    'cue_core_coils': 'core_coils',
+    'cue_core': 'core',
+    'cue_backpack': 'backpack',
+    'cue_left_arm': 'left_arm',
+    'cue_right_arm': 'right_arm',
+    'cue_pauldrons': 'pauldrons',
+    'cue_head': 'head',
+    'cue_head_sensors': 'head_sensors',
+}
+ROUTINE += tuple(CUE_WALKS)
+STAGED |= {name: walk.split(':')[0] for name, walk in CUE_WALKS.items()}

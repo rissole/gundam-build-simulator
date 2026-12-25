@@ -2,6 +2,9 @@ extends RefCounted
 ## Aim scoring, sightlines, discovery, access, prompts and placement previews.
 var game: Node
 const Names = preload("res://scripts/player_names.gd")
+## How far up or down a rope a clear view is looked for, and in what steps (metres).
+const ROPE_LOOK_STEP := .2
+const ROPE_LOOKS := 10
 var pickup_surfaces = preload("res://scripts/pickup_surfaces.gd").new()
 var pickup_bodies: Dictionary = {}
 ## The interact key the visible prompt offers ("E", "Hold E" or ""). E explains a
@@ -510,16 +513,29 @@ func _machine_place() -> bool:
 	return game.target.get("type","") == "prep" and game.stations[game.target.get("station","prep")].has_meta("accepts_builds")
 
 ## What stands between the player's eye and `point`, and what to do about it.
-func sight_refusal(point: Vector3) -> String:
-	var query := PhysicsRayQueryParameters3D.create(game.camera.global_position,point,game.WORLD_MASK)
+func sight_refusal(point: Vector3, allowed: Array = [], allow_body_hit: bool = false, depth: float = 0.065) -> String:
+	var eye: Vector3 = game.camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(eye,point,game.WORLD_MASK)
 	var excluded: Array[RID] = [game.player.get_rid()]
 	for body in game.bodies.values():
 		if body.held:excluded.append(body.get_rid())
 	if is_instance_valid(game.components.held_body):excluded.append(game.components.held_body.get_rid())
+	if allow_body_hit:
+		for receiver in allowed:
+			if is_instance_valid(receiver) and receiver is CollisionObject3D:excluded.append(receiver.get_rid())
 	query.exclude = excluded
 	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
-	var blocker: String = "" if hit.is_empty() else Names.obstacle(game.model,hit.collider)
-	return "Step to one side for a clear view." if blocker.is_empty() else "Step to one side: the %s is in the way." % Names.inline(blocker)
+	var blocker: String = "" if hit.is_empty() else Names.inline(Names.seen(game.model,hit))
+	var registry = game.get("equipment")
+	var rope = registry.get_equipment("rope_access") if registry != null and registry.has_method("get_equipment") else null
+	if rope == null or not rope.attached():return "Step to one side for a clear view." if blocker.is_empty() else "Step to one side: the %s is in the way." % blocker
+	# On a gantry rope the player only goes up and down: the nearer way that shows it.
+	for step in range(1,ROPE_LOOKS+1):
+		for way in [-1,1]:
+			var from: Vector3 = eye+Vector3.UP*way*step*ROPE_LOOK_STEP
+			if from.distance_to(point) > game.REACH or not can_see(point,allowed,allow_body_hit,depth,from):continue
+			return ("Go lower" if way < 0 else "Go higher")+(" for a clear view." if blocker.is_empty() else " to see past the %s." % blocker)
+	return "Try another rope for a clear view." if blocker.is_empty() else "Try another rope: the %s is in the way." % blocker
 
 func access(allowed: Array = [], check_approach: bool = true) -> String:
 	if game.target.is_empty(): return "Aim near a part, bin, or mounting point."
@@ -531,7 +547,7 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 		var gate_error: String = EquipmentRegistry.gate_error(game,game.target.get("owner",""),game.target.get("mount",""))
 		if not gate_error.is_empty():return gate_error
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH: return "Out of reach"
-	if not can_see(game.target.point,allowed,target_allows_body_hit()): return sight_refusal(game.target.point)
+	if not can_see(game.target.point,allowed,target_allows_body_hit()): return sight_refusal(game.target.point,allowed,target_allows_body_hit())
 	if game.target.type == "equipment":return EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action,game.target.get("performs",{}))
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]
@@ -599,7 +615,7 @@ func snap_guidance_message() -> String:
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return "Move closer to attach"
 	if game.target.get("discovery_obstructed",false) or not can_see(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth()):
 		if game.target.get("type","") == "component" and turn_would_expose(game.target.point,game.target.owner):return turn_request(game.target.owner)
-		return "Connection is obstructed"
+		return sight_refusal(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth())
 	return "Aim at the highlighted connection to attach"
 
 ## A connection hidden behind its own work on a workbench stand, on the far side

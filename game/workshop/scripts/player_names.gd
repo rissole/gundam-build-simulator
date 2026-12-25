@@ -136,6 +136,21 @@ static func body(model, node: Node) -> String:
 	if node is WorkshopPart and not node.kind.is_empty():return part(model,node.kind)
 	return ""
 
+## What a sight ray `hit`: the piece of a build it met ("chest frame"), not the whole robot
+## that piece is on; else as obstacle().
+static func seen(model, hit: Dictionary) -> String:
+	var collider = hit.get("collider") as CollisionObject3D
+	if collider != null and int(hit.get("shape",-1)) >= 0 and int(hit.shape) < _shape_count(collider):
+		var solid: Object = collider.shape_owner_get_owner(collider.shape_find_owner(int(hit.shape)))
+		var uid: String = str(solid.get_meta("physical_uid",solid.get_meta("source_uid",""))) if solid != null else ""
+		if not uid.is_empty() and model.items.has(uid):return part(model,model.items[uid].kind)
+	return obstacle(model,hit.get("collider"))
+
+static func _shape_count(collider: CollisionObject3D) -> int:
+	var count := 0
+	for owner in collider.get_shape_owners():count += collider.shape_owner_get_shape_count(owner)
+	return count
+
 ## The player's name for a collider, or "" when nothing names it.
 static func obstacle(model, collider: Object) -> String:
 	if not collider is Node:return ""

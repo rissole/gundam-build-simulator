@@ -44,6 +44,7 @@ func services() -> void:
 func plug(sid: String) -> bool:
 	driver.select_kind(KIND);await frames(2)
 	expect(game.manual_placement_guidance.placements().any(func(goal):return goal.get("sid","")==sid),sid+" glows for the plug in hand")
+	if sid.ends_with("1"):await told_the_way(sid)
 	var missed: String=await aim(game.components.slot_point(HIP,sid),func():return game.target.get("sid","")==sid)
 	expect(missed.is_empty(),"%s is in reach and sight on the rope: %s"%[sid,missed])
 	if not missed.is_empty():return false
@@ -51,3 +52,15 @@ func plug(sid: String) -> bool:
 	var on: bool=not str(game.model.assemblies[HIP].slots[sid]).is_empty()
 	expect(on,"a click fits "+sid+": "+str(game.hud.target_label.text))
 	return on
+
+## Too high to see the plug's seat, the prompt says which way to go and what is in front, and
+## that way does show it.
+func told_the_way(sid: String) -> void:
+	var point: Vector3=game.components.slot_point(HIP,sid)
+	await hang_at(point,1.0);driver.look(point);await frames(4)
+	var said: String=game.hud.target_label.text.replace("\n"," | ")
+	expect(game.target.get("sid","")==sid and "Go lower to see past the" in said,"from above the prompt sends the player down: "+said)
+	driver.key(KEY_C)
+	await until(func():return game.targeting.can_see(point,game.targeting.target_receivers(),true,game.targeting.target_sight_depth()),400)
+	driver.key(KEY_C,false);await rest(10);driver.look(point);await frames(4)
+	expect(not "Go lower" in game.hud.target_label.text and game.camera.global_position.y>point.y-1.0,"and lower down it shows: %s, %.2f m above"%[game.hud.target_label.text.replace("\n"," | "),game.camera.global_position.y-point.y])

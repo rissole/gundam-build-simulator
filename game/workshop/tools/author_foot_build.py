@@ -838,7 +838,11 @@ ADAPTER_REGIONS = {
     'trunnions': ([-.1, -.22, -.23], [.1, .05, .23]),
     'hub_flange': ([-.19, -.17, -.15], [.19, -.13, .15]),
     'frame': ([-.19, -.13, -.15], [.19, .23, .15]),
-    'rear_bracket': ([.05, .02, .1], [.33, .3, .35]),
+    # In two, its rounded top apart: one box's far corner reached 552 mm from the
+    # stand's middle, past the 550 a workbench stand turns, and no stand took the
+    # adapter (2026-12-25; the metal reaches 541).
+    'rear_bracket': ([.05, .02, .1], [.33, .28, .35]),
+    'rear_bracket_top': ([.05, .28, .1], [.33, .3, .35]),
     'plate': ([-.27, .23, -.23], [.29, .315, .23]),
     'boss': ([-.11, .3, -.08], [.11, .34, .07]),
     'tab': ([.29, .23, -.23], [.37, .36, -.1]),

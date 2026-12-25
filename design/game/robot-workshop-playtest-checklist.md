@@ -86,7 +86,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Control cues through models — 2026-10-31](#control-cues-through-models--2026-10-31): 2 open
 - [Aim point audit — 2026-10-31](#aim-point-audit--2026-10-31): 6 open
 - [Backpack struts would not extend — 2026-10-31](#backpack-struts-would-not-extend--2026-10-31): 4 open
-- [Backpack hinge pins obstructed — 2026-10-31](#backpack-hinge-pins-obstructed--2026-10-31): 2 open
+- [Backpack hinge pins obstructed — 2026-10-31](#backpack-hinge-pins-obstructed--2026-10-31): 1 open
 - [Pockets not saved — 2026-10-31](#pockets-not-saved--2026-10-31): 1 open
 - [Held-part destination glow — 2026-10-31](#held-part-destination-glow--2026-10-31): 5 open
 - [Recheck sweep passed — 2026-10-31](#recheck-sweep-passed--2026-10-31): 0 open
@@ -4487,13 +4487,13 @@ The hip slice is built; see [crane hook ride: hip slice](#crane-hook-ride-hip-sl
   passes. A new check in the diagnostic `backpack_delivery_test` aims at each pin
   through the real targeting path from the outer rear rope's hanging position.
   **Not run** (diagnostics need an explicit request).
-- [ ] **Open, access design:** keepers sit on the inboard pin ends. The probe found
-  them visible crouched at the front edge of the open backpack's top (about
-  1.8 m), but from no hanging rope pose, so no rope glows for them. Backpack hinge
-  access remains the [open challenge](gantry-v2/overhead-access.md#decisions-and-open-items-user-2026-10-27).
+- [x] **Keepers (F10, 2026-12-26):** nothing could fit them: the aim point was the
+  keeper's middle, behind the bracket from every floor and rope. They now aim at
+  their lower rear rim, so the rope that serves a pin also lights and serves its
+  keeper. Shoulder drive 1's lower keeper, left and right, had the same fault and
+  the same cure. `keeper_rope_input_test` fits all of them by keys and mouse.
 - [ ] In game: hang beside the open backpack from an outer rear rope, near hinge
-  height, and fit each hinge pin; then fit its keeper. Note where the keeper
-  could be reached from.
+  height, and fit each hinge pin, then its keeper.
 
 ## Pockets not saved — 2026-10-31
 

@@ -120,8 +120,11 @@ def extend(trial, chest, layout, kinds, diagram):
             target.append(connection(sid,"bp-"+name+"-pin",uid,req,at,shapes,undo_requires_support="crane_rigging",target_offset=[side*.008,0,0]))
             keeper=f"BP-K{family}__{n:03}"
             shape=dict(shape="ring_plate",center=[0,0,0],outer=radius+.008,inner=radius-.006,length=.006,axis="x",start_degrees=35,end_degrees=325)
+            # The hinge keeper's middle hides behind the bracket from every rope: aim at
+            # its rim below and behind, which the pin's own rope shows.
+            seen=dict(target_offset=[0,-.025,.027]) if name=="hinge" else {}
             target.append(connection(f"backpack/{name}_keeper_{n}","bp-"+name+"-keeper",keeper,[sid],
-                [side*(x-groove),y,z],[shape],undo_requires_support="crane_rigging"))
+                [side*(x-groove),y,z],[shape],undo_requires_support="crane_rigging",**seen))
     # Both struts depend on the complete hinge pair, not loop iteration order.
     for sid in struts:
         if "_pin_" in sid:slots[sid]["requires"]=list(hinge)

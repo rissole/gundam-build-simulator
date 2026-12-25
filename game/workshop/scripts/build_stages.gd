@@ -291,10 +291,14 @@ func jog(controller: Node, action: String, limit: int = 1600) -> String:
 	if not error.is_empty():return step+": "+error
 	_observe(controller,action)
 	controller.set_jog(action)
+	var stuck: int=0
 	for tick in range(limit):
 		_access_physics()
 		controller.physics(.1)
 		if controller.jog_settled():break
+		# Only the gantry moves beside it here: anything else in its way stays there.
+		stuck=0 if str(controller.blocked_reason).is_empty() or _equipment("workshop_access").moving else stuck+1
+		if stuck>=20:break
 	var settled: bool=controller.jog_settled();var held: String=controller.blocked_reason
 	controller.set_jog("")
 	return "" if settled else step+": The jog did not reach its stop."+("" if held.is_empty() else " "+held)
