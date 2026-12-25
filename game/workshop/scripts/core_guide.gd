@@ -249,7 +249,7 @@ func motion_error(from: float,to: float) -> String:
 	var shapes: Array[Dictionary]=[];var body=game.runtime.node(spec.uid)
 	Sweep.collect_shapes(body,body.global_transform.affine_inverse(),shapes);shapes.append_array(transport_shapes())
 	var ignored: Array[RID]=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(body,ignored)
-	var groups: Array=[{"shapes":shapes,"margin":0.0001,"error":"Clear the guided core path ({collider})."},{"shapes_at":func(frame: Transform3D,_p: float)->Array:return rig_solids(frame,rig),"margin":.001,"error":"Clear the core rigging path ({collider})."}]
+	var groups: Array=[{"shapes":shapes,"margin":0.0001,"error":"Clear the core's path ({collider})."},{"shapes_at":func(frame: Transform3D,_p: float)->Array:return rig_solids(frame,rig),"margin":.001,"error":"Clear the core rigging path ({collider})."}]
 	_with_platform(groups,ignored,func(frame: Transform3D,_p: float)->Transform3D:return beam_pose(frame,rig))
 	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(1,ceili(absf(to-from)/.01)),func(p: float)->Transform3D:return load_pose(lerpf(from,to,p)),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 

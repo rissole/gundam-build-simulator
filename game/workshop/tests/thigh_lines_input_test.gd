@@ -13,7 +13,7 @@ func pipes() -> void:
 	bind();driver=PlayerDriver.new(game);pace=4
 	if not dock(carrier) or not await supplied(["shin","fork","spar"]) or not knee_done():return
 	expect(asks("propellant_pipes")=="fit","the leg rear up and the walkways in, the page starts with the pipes: "+asks("propellant_pipes"))
-	# Both shelves glow, so either pair may come first. Taken in the page's own order they always worked;
+	# The nearer shelf glows, so either pair may come first. Taken in the page's own order they always worked;
 	# the hydraulic pair first found its place dark and the propellant shelf lit (2026-12-26).
 	await frames(4)
 	expect(glows("lg-503-l"),"the propellant pair's shelf glows beside the hydraulic pair's")

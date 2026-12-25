@@ -673,7 +673,7 @@ def document():
     ]
     # The runs, both cylinders in. The pipes and the harness go in from the inner walkway at LOW, beside the
     # service block's own pipes; the inner hoses and the pipes' nuts are one ride.
-    # `parts` in one `fit`: both shelves glow, so either may be in the hands first (2026-12-26).
+    # `parts` in one `fit`: the nearer shelf glows, so either may be in the hands first (2026-12-26).
     def runs_page(title, goal, parts, step, ends=()):
         done = dict(all=[dict(owner=OWNER, slot=s) for s in parts] + [dict(machine="line_couplings", state={g: JOINED[g]}) for g in ends])
         operate = lambda command, **extra: dict(op="operate", machine="leg_rail", command=command, completed_by=done, **extra)

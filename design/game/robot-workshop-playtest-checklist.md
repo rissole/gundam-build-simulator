@@ -381,7 +381,7 @@ All in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 35 
 - [x] **Fixed (cue walk, 2026-12-26):** STEP 52, "Inner hoses", lit the lever up the stair while the hoses were still in their drawer, so the player had to come
   back down for them. The drawer glows first now, then the lever (`line_couplings_input_test`). No text changed.
 - [x] **Fixed (review, 2026-12-26):** STEP 50, "Thigh pipes": with the hydraulic pair taken first, its place stayed dark and the propellant shelf glowed, which
-  can't be taken with full hands. Both shelves glow now, and either pair's place (`thigh_lines_input_test`). STEP 36 had the same with the hoses picked
+  can't be taken with full hands. The nearer shelf glows, and either pair's place (`thigh_lines_input_test`). STEP 36 had the same with the hoses picked
   before the manifold's bolts were in (`manifold_input_test`).
 - Rows, old → new: "Fasten LG-265-L + LG-266-L" → "Fit LG-265-L, LG-266-L", and the same wherever two parts carried in both hands share a row
 
@@ -4561,7 +4561,7 @@ console glows, as the foot rig's does. Met by anything else, the text is as befo
 | Old | New, when the crane is in the way |
 | --- | --- |
 | Clear the core rigging path. | The crane blocks the core rigging path. Move the crane clear. |
-| Clear the guided core path. | The crane blocks the guided core path. Move the crane clear. |
+| Clear the guided core path. | The crane blocks the core's path. Move the crane clear. |
 | Clear the folding core rig. | The crane blocks the folding core rig. Move the crane clear. |
 | Clear the moving backpack. | The crane blocks the moving backpack. Move the crane clear. |
 | Clear the backpack strut. | The crane blocks the backpack strut. Move the crane clear. |
@@ -4577,8 +4577,8 @@ is named as the part it is, not as the crane:
 
 | Old | New |
 | --- | --- |
-| Clear the guided core path. (a hip cylinder left on the floor there) | The hip cylinder blocks the guided core path. Move the hip cylinder clear. |
-| The crane blocks the guided core path. Move the crane clear. (a leg beam on its stand) | The right structural shin blocks the guided core path. Move the right structural shin clear. |
+| Clear the guided core path. (a hip cylinder left on the floor there) | The hip cylinder blocks the core's path. Move the hip cylinder clear. |
+| The crane blocks the core's path. Move the crane clear. (a leg beam on its stand) | The right structural shin blocks the core's path. Move the right structural shin clear. |
 | Structural shin · right hand (inside a sentence; upper-leg beam and main input harness too) | right structural shin |
 | Clear the protected backpack services. | Clear the backpack hoses. |
 

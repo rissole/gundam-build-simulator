@@ -80,8 +80,8 @@ static func fit_text(parts: Dictionary, kinds: Array, where: String = "") -> Str
 		var kind := order[0]
 		var n := int(counts[kind])
 		result = ("Fit "+str(parts[kind].title)) if n == 1 else ("Fit %d × %s"%[n,parts[kind].family])
-	# A washer and its screw. Two parts carried in both hands are only fitted.
-	elif order.size() == 2 and counts[order[0]] == counts[order[1]] and str(parts[order[1]].get("carry_class","")) != "two_hand":
+	# A washer and its screw. Two parts carried in the hands are only fitted.
+	elif order.size() == 2 and counts[order[0]] == counts[order[1]] and str(parts[order[1]].get("carry_class","")) == "pocket":
 		var n := int(counts[order[0]])
 		var a := str(parts[order[0]].family)
 		var b := str(parts[order[1]].family)
