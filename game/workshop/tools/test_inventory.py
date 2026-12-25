@@ -113,6 +113,7 @@ ROUTINE = (
     'orientation_test',
     'part_variants_test',
     'deep_aisles_input_test',  # The parts hall's deep aisles on foot: in, a two-handed part from its shelf, on to the end wall, back out.
+    'deep_aisles_longest_input_test',  # The same for the longest hand part, from and to the hall's front.
     'parts_hall_test',
     'pickup_surfaces_test',
     'pitch_model_test',
@@ -290,6 +291,7 @@ STAGED = {
     'clamp_beams_test': 'foot_sole',
     'clamp_beams_return_test': 'right_leg_build',
     'deep_aisles_input_test': 'foot',
+    'deep_aisles_longest_input_test': 'foot',
     'platform_kit_test': 'foot',
     'rig_support_chain_test': 'foot',
     'rig_handle_models_test': 'foot',

@@ -184,8 +184,10 @@ once per change of inputs (`--no-refresh` skips it).
   for `--stage foot`, the rigs-at-home state its ratchet describes.
 
 Known findings live in `tests/geometry_review_known.json` (stage -> finding key
--> reason); a full-stage run fails when a listed one no longer fires, so the
-list only shrinks. `tests/test_geometry_review.py` (routine) checks the rules
+-> reason); a run that judges a listed one and finds it gone fails, and
+`review_rules.py` refuses a new entry or stage, so the list only shrinks. It holds
+the backpack struts page, worked from the ropes, which the check doesn't model
+(`backpack_struts_input_test` does the page by input). `tests/test_geometry_review.py` (routine) checks the rules
 on hand-made snapshots.
 
 Proofs (2026-12-23, `git worktree` of the old commits with these two tools

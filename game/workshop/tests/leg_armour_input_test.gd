@@ -372,23 +372,6 @@ func rail_refuses(reason: String) -> bool:
 	if said!=reason:print("the foot clamp says ",said)
 	return said==reason
 
-## Supplied: the engine cradle, the knee brackets and the front stays, and the leg as the manual
-## leaves it: front up again, held by its ends, its own clamps open, both walkways LOW. The trip
-## itself is worked by hand in rear_up_ride_test and rear_up_return_test, so the leg is set in
-## each pose rather than moved there.
-func cradle_trip() -> bool:
-	var rail=game.equipment.get_equipment("leg_rail")
-	var error: String=stages.hold_by_ends(rail)
-	await supply(rail,{"roll_height_m":rail._lift_max(),"roll_deg":180.0})
-	var on: Array=game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with("engine_cradle") or sid.contains("_front_stay") or sid.contains("er_bracket"))
-	stages._fill(LEG,on)
-	if error.is_empty():error=stages._knee_cylinders()
-	await supply(rail,{"roll_height_m":0.0,"roll_deg":0.0,"gallery_l":"low","gallery_r":"low"})
-	driver.stage_pose("floor",Vector3(8,.1,6));await frames(4)
-	var off: Array=on.filter(func(sid):return not filled(sid))
-	expect(error.is_empty() and off.is_empty() and rail.roll_deg==0,"supplied: the engine cradle's trip: "+error+str(off))
-	return error.is_empty() and off.is_empty()
-
 ## Supplied: foot, shin, fork, and the upper-leg beam with its flange bolts and
 ## braces, and none of the armour.
 func beam(stops_by_hand: bool = true) -> bool:

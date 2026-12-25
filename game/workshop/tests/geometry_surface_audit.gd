@@ -86,6 +86,15 @@ static func inspect(meshes: Array[MeshInstance3D], plane_tolerance: float = 0.00
 				findings.append(evidence)
 	return findings
 
+## One mesh's triangles where it stands: vertices, normal, box, surface and index.
+static func triangles(instance: MeshInstance3D) -> Array[Dictionary]:
+	var data := _placed(instance, {})
+	_read(data)
+	var result: Array[Dictionary] = []
+	for group in data.groups:
+		result.append_array(group.triangles)
+	return result
+
 # Authored meshes concatenate small fittings into large surfaces. Keep adjacent
 # triangles together and reject only whole groups outside the other bounds.
 static func _groups(triangles: Array[Dictionary]) -> Array[Dictionary]:
