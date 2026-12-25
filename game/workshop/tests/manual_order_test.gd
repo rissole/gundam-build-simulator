@@ -77,26 +77,32 @@ func opened(strays: Dictionary) -> Dictionary:
 		if not strays[id].has(fault):strays[id].append(fault)
 	return due
 
-## Of several identical builds the player picks up the last, and the manual
-## follows that one through all its pages.
+## Of several identical builds the player builds the last, the others hung bare on
+## workbenches before it, and the manual follows that one through all its pages. On
+## the way one of the others gets its first page, and the game is loaded again.
 func hung(open: Dictionary) -> Dictionary:
-	if int(open.page)!=0 or str(game.model.assemblies[open.owner].location)!="loose":return open
-	var kind: String=game.model.assemblies[open.owner].definition
-	var free: Array=progress._order.filter(func(row):return row.chapter.id==open.chapter.id and int(row.page)==0 and game.model.assemblies[row.owner].definition==kind and str(game.model.assemblies[row.owner].location)=="loose")
-	if free.size()<2:return open
-	var build: String=free[-1].owner
-	game.model.assemblies[build].location="station:"+build
+	var twins: Array=progress._order.filter(func(row):return row.chapter.id==open.chapter.id and int(row.page)==0 and game.model.assemblies[row.owner].definition==game.model.assemblies[open.owner].definition).map(func(row):return row.owner)
+	if twins.size()<2:return open
+	var first: Array=progress._tracked_slots(progress._manual(open.owner)[0])
+	var build: String=open.owner
+	if int(open.page)==0 and twins.all(func(id):return str(game.model.assemblies[id].location)=="loose"):
+		twins.sort();build=twins[-1]
+		game.model.assemblies[build].location="station:"+build;progress.refresh()
+		expect(progress.tracked().get("owner")==build,"%s, picked up before its twins, is the one the manual goes on with: %s"%[build,named(progress.tracked())])
+		game.model.assemblies[build].location="loose";progress.refresh()
+		for id in twins:game.model.assemblies[id].location="station:"+id
+		progress.refresh()
+		game.model.assemblies[build].slots[first[0]]="supplied"
+	elif int(open.page)==3:
+		for id in twins:
+			if first.all(func(sid):return str(game.model.assemblies[id].slots[sid]).is_empty()):
+				for sid in first:game.model.assemblies[id].slots[sid]="supplied"
+				break
+	elif int(open.page)%3==2:progress._claims.clear()
+	else:return open
 	progress.refresh()
-	expect(progress.tracked().get("owner")==build,"%s, picked up before its twins, is the one the manual goes on with: %s"%[build,named(progress.tracked())])
-	# Nor does another rod, hung on a workbench before it but still bare, take its place.
-	game.model.assemblies[open.owner].location="station:"+str(open.owner)
-	var part: String=progress._tracked_slots(open.definition)[0]
-	game.model.assemblies[build].slots[part]="supplied"
-	progress._claims.erase(build);progress.refresh()
-	expect(progress.tracked().get("owner")==build,"%s, begun, comes before %s, bare on a workbench: %s"%[build,open.owner,named(progress.tracked())])
-	game.model.assemblies[build].slots[part]="";game.model.assemblies[open.owner].location="loose"
-	progress.refresh()
-	return progress._find(build,0)
+	expect(progress.tracked().get("owner")==build,"%s, the furthest built, stays the one the manual goes on with: %s"%[build,named(progress.tracked())])
+	return progress._find(build,int(open.page))
 
 func named(row: Dictionary) -> String:
 	return "nothing" if row.is_empty() else "%s %d %s"%[row.owner,row.index,row.title]

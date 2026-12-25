@@ -145,7 +145,8 @@ the start, so a cylinder can be built before any of them.
 - [ ] **Load** the same. **Go to** STEP 34 OF 59, "Rod seal and gland" of the second cylinder. **Judge:** is building the second one the same way still fun, or too much of the same?
 
 - [x] **Fixed (review):** with the leg still held by its hip and foot clamps, the manual jumped from STEP 52 to 56, past the inner calf shell; and
-  a player who began with the other rod was sent back to the first page after three pages. `manual_order_test` follows the whole manual for both.
+  a player who began with the other rod, or hung both and built the second, was sent back to the first page. `manual_order_test` follows
+  the whole manual with the last rod built first, the others hung beside it and a load on the way.
 
 New text:
 - Pages: "Rod seal and gland", "Piston rings", "Barrel", "Rod eye", "Valve block", "Check valve", "Position sensor", "Eye bearings", "Lock collar",

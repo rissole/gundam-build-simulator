@@ -3,7 +3,7 @@ extends RefCounted
 ## the build or a machine's manual state changes, then emits `updated`.
 ## Builds of one definition are interchangeable: a chapter's steps for the same
 ## page of such builds name an order ("1 of 2"), not a build. Each refresh binds
-## them to builds in the order the player started them.
+## them to builds, the furthest built first.
 signal updated
 const Objectives = preload("res://scripts/manual_objectives.gd")
 
@@ -12,8 +12,8 @@ var pinned: Dictionary = {}:
 	set(value):pinned = value;_tracked = null
 ## tracked() is read several times a frame; it only changes on refresh or a pin.
 var _tracked = null
-## Interchangeable builds in the order they were first started. Not saved: a
-## reload claims the started builds in authored order.
+## Interchangeable builds in the order they were picked up. Not saved: it only
+## decides between builds equally far on.
 var _claims: Array[String] = []
 ## Authored step key -> the build it currently names.
 var _bound: Dictionary = {}
@@ -205,7 +205,7 @@ func refresh() -> void:
 		var state := "ready"
 		if done[i]:state = "done"
 		elif _locked(row,i,done,finished):state = "locked"
-		elif _started(row,evaluation,waiting):state = "in_progress"
+		elif _started(row,evaluation,waiting and not _pinned(row)):state = "in_progress"
 		if state in ["ready","in_progress"]:waiting = true
 		_status[_key(str(row.owner),int(row.page))] = state
 		_evaluation[_key(str(row.owner),int(row.page))] = evaluation
@@ -240,6 +240,9 @@ func pin(owner: String, page: int) -> void:
 	var row := _find(owner,page)
 	pinned = {"authored":str(row.get("authored",owner)),"page":page}
 	_update()
+
+func _pinned(row: Dictionary) -> bool:
+	return str(pinned.get("authored","")) == str(row.authored) and int(pinned.get("page",-1)) == int(row.page)
 
 func unpin() -> void:
 	pinned = {}
@@ -299,30 +302,34 @@ func _interchangeable_groups() -> Array[Array]:
 			if by_page[group].size() > 1:groups.append([int(str(group).get_slice("#",1)),by_page[group]])
 	return groups
 
-## All pages of a build go together: the player who begins with the other rod stays on it
-## to the end. One with parts in comes before a bare one picked up, whichever was first.
+## All pages of a build go together, the furthest built first: the manual never goes back
+## to a twin only just begun, in play or after a load. Between equals, the one picked up first.
 func _rebind() -> void:
 	_bound.clear()
 	var groups := _interchangeable_groups()
-	var begun: Dictionary = {}
+	var parts: Dictionary = {}
+	var pages: Dictionary = {}
 	for group in groups:
-		for owner in group[1]:begun[owner] = maxi(begun.get(owner,0),_begun(str(owner),_manual(str(owner))[group[0]]))
-	for owner in begun:
-		if begun[owner] == 0:_claims.erase(owner)
+		for owner in group[1]:
+			var filled: Dictionary = game.model.assemblies[owner].slots
+			var slots := _tracked_slots(_manual(str(owner))[group[0]])
+			var fitted := slots.filter(func(sid):return not str(filled.get(sid,"")).is_empty()).size()
+			# Finished pages up to the first unfinished one.
+			if fitted == slots.size() and pages.get(owner,0) == int(group[0]):pages[owner] = int(group[0])+1
+			parts[owner] = int(parts.get(owner,0))+fitted
+	for owner in parts:
+		var untouched: bool = parts[owner] == 0 and str(game.model.assemblies[owner].location) == "loose"
+		if untouched:_claims.erase(owner)
 		elif not _claims.has(owner):_claims.append(owner)
 	for group in groups:
 		var members: Array = group[1]
-		var order: Array = []
-		for stage in [2,1]:order.append_array(_claims.filter(func(owner):return members.has(owner) and begun[owner] == stage))
-		order.append_array(members.filter(func(owner):return begun[owner] == 0))
+		var place: Dictionary = {}
+		for i in members.size():
+			var claim := _claims.find(members[i])
+			place[members[i]] = [-pages.get(members[i],0),-parts[members[i]],claim if claim >= 0 else _claims.size(),i]
+		var order := members.duplicate()
+		order.sort_custom(func(a,b):return place[a] < place[b])
 		for i in members.size():_bound[_key(str(members[i]),int(group[0]))] = order[i]
-
-## 2 with a part of this page in, or fitted to its parent; 1 bare, in hand or on a
-## workbench; 0 untouched. The rod itself is in from the start and says nothing.
-func _begun(owner: String, page: Dictionary) -> int:
-	var assembly: Dictionary = game.model.assemblies[owner]
-	if not str(assembly.parent).is_empty() or _tracked_slots(page).any(func(sid):return not str(assembly.slots.get(sid,"")).is_empty()):return 2
-	return 0 if str(assembly.location) == "loose" else 1
 
 func _manual(owner: String) -> Array:
 	if not game.model.assemblies.has(owner):return []

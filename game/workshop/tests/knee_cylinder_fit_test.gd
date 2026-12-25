@@ -67,6 +67,11 @@ func inner_shell_first() -> void:
 	for page in pages.slice(titles.find("Thigh stays"),titles.find("Deliver the Inner calf shell")):
 		for sid in page.slots:on[sid]="supplied"
 	expect(rail.release==5 and rail.headstock==1 and opened()=="left_leg: Deliver the Inner calf shell","the leg still out of its clamps, the inner calf shell follows the calf stays: "+opened())
+	# Pinned, the outer shell's page is the one in progress, its rig rows ticked.
+	var outer:=titles.find("Deliver the Outer calf shell")
+	game.manual_progress.pinned={"authored":LEG,"page":outer}
+	expect(opened()=="left_leg: Deliver the Outer calf shell" and game.manual_progress.status(LEG,outer)=="in_progress","pinned, the outer calf shell's page is in progress: %s %s"%[opened(),game.manual_progress.status(LEG,outer)])
+	game.manual_progress.pinned={}
 	for sid in kept:on[sid]=kept[sid]
 	game.manual_progress.refresh()
 

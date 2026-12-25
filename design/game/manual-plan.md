@@ -42,11 +42,10 @@ not use "quest" or "quest log" in the game; that was only the user's analogy
 - **Identical builds are interchangeable (2026-10-28):** chapter steps for the
   same page of several builds sharing a definition (the two heel pads) name an
   order, "Prepare a heel pad (1 of 2)", never a build. `manual_progress.gd`
-  binds them on every refresh in the order the player started the builds
-  (picked up, hung at a station or a part fitted), all pages of a build together; an
-  untouched build releases its steps.
-  Pins hold the step, not the build. The order is not saved; a reload claims
-  started builds in authored order. A chapter sets `"distinct": true` to opt
+  binds them on every refresh, all pages of a build together, the furthest built
+  first (2026-12-25): hanging or beginning a twin never sends the manual back, nor
+  does loading a save. Between builds equally far on, the one picked up first; that
+  order is not saved. Pins hold the step, not the build. A chapter sets `"distinct": true` to opt
   out. Such builds carry the same label ("Heel pad"), never A/B. Positions
   they mount into (heel positions 1 and 2) are real places and keep numbers.
 - **Out of scope:** location objectives and in-world waypoints (a future
