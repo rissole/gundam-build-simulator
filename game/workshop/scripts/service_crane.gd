@@ -226,6 +226,10 @@ func controls() -> Array[Dictionary]:
 func console_entries() -> Array[Dictionary]:
 	return [control_entry(console_node,"ride:teleport","Crane console",.28,{"point":console_node.global_position,"input":"use","verb":command_label("ride_call"),"success_toast":false})]
 
+## A machine stopped by the crane lights the console that takes it away.
+func refusal_controls(reason: String) -> Array[Dictionary]:
+	return console_entries() if reason == EquipmentRegistry.Motion.CRANE_IN_THE_WAY else []
+
 func console_access_error() -> String:
 	if game.camera.global_position.distance_to(console_node.global_position)>game.REACH:return "Move within reach of the crane console."
 	if not game._visible(console_node.global_position,[]):return "Move to see the crane console."
