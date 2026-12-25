@@ -35,6 +35,11 @@ bracing and the leg at z 10 ran through the orientation stair's rail and lights.
 floor at (-13.4, 0, 19), is drawn through the west column's foot. Move it in `models/orientation-room/build.py` line 782 and regenerate, or start
 that column's plate clear of it. The headroom check now skips shelf tops; that edit has not been run.
 
+## Judged from pictures
+Last look round: runs 51791410057 (cues beside main) and `f3978f7b`'s three. Held amber and green stand out as well as main's or better. The lit
+green ring and pilot were duller than main's, so `primitives.gd` now glows at .75, not .4: **not pictured yet**, look at `mushroom-lower`.
+No shimmer in the paired pictures. Still short of the painting: sky and clouds in the windows, brighter cores in the shafts, crisper roof steel.
+
 ## Next
 1. **Wall steel is solid now, and three routine cases fail for it** (run 51787664898): `hangar_shell_clear_test` (expected: `Panel B`, above),
    `crane_ride_clearance_test` and `rear_up_ride_test` (probably the solids; not looked into). Settle these first.
