@@ -12,7 +12,7 @@ Millimetres; r from the axis, **d = depth behind the seat** (Y = −1.06 − d/1
 As on an autoclave: one shaft, one cam plate, a ring of bolts.
 
 - **Lever to bolts.** The lever turns a shaft in a bronze bush. A slotted disc, on the same long key as the lever, turns with it. Each bolt's tail carries a roller in one of the disc's eight curved slots, so all eight slide out together, 50 mm.
-- **Back up by itself.** Eight return springs push the bolts in. That turns the disc, and the lever goes back up, against its own weight.
+- **Back up by itself.** Eight return springs push the bolts in. They stay in sight, without sleeves (user, 2026-12-25: "Core springs A"). That turns the disc, and the lever goes back up, against its own weight.
 - **The snatch is real.** It can't sit between disc and plate: the bolts' tails sweep that space. It sits in a pocket in the plate's front face, under the front cover: two sprung struts push on a crank on the shaft's front end.
   At 51° before shut they point straight at the shaft; past that they push it home. Let go above 43.5° and the lever rises; below, it runs home (sums without friction). For the last 12.5° the slots are plain arcs: the return springs lose their hold and it lands hard (28 Nm).
 - **Hinges.** Each barrel holds two pins pushed apart by one spring. A finger stud through a slot in the barrel stops each pin. **Pinch the two studs of a barrel together** and both pins go in flush; let go and they snap out 8 mm.
