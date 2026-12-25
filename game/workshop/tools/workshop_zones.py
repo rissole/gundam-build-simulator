@@ -41,13 +41,13 @@ ZONES = {
     "parts_hall": dict(title="Parts hall", rank=0, rects=[(-12.1, 12.2, -8.85, -.6)]),
     "staging": dict(title="Staging", rank=0, rects=[(12.6, 25.85, -8.85, .2)]),
     "stores": dict(title="Module stores", rank=0, rects=[(-11.4, -3.2, 1.2, 15.8)]),
-    "assembly_stores": dict(title="Assembly stores", rank=0, rects=[(-13.85, -2.1, 23.6, 38.85)]),
+    "assembly_stores": dict(title="Assembly stores", rank=0, rects=[(-13.85, -2.1, 23.6, 38.85), (-2.1, 3.3, 28.2, 38.85)]),
     "structural_stock": dict(title="Structural stock", rank=0, rects=[(-11.4, -2.1, 17.4, 23.6)]),
     "foot": dict(title="Foot Bay", rank=1, rects=[(8.85, 25.85, 1.2, 6.7), (8.85, 12.0, 6.7, 7.8), (17.6, 25.85, 6.7, 7.8)]),
     "module": dict(title="Heavy Module Bay", rank=1, rects=[(-2.1, 8.75, 1.2, 21.2)]),
     "limb": dict(title="Limb Bay", rank=2, rects=[(10.6, 18.8, 7.8, 21.2), (12.0, 17.6, 6.7, 7.8)]),
     "leg_parking": dict(title="Leg parking", rank=2, rects=[(18.8, 25.85, 7.8, 21.2)]),
-    "assembly": dict(title="Final Assembly Bay", rank=3, rects=[(-2.1, 25.85, 22.2, 38.85)]),
+    "assembly": dict(title="Final Assembly Bay", rank=3, rects=[(-2.1, 25.85, 22.2, 28.2), (3.3, 25.85, 28.2, 38.85)]),
     "entrance": dict(title="Entrance", rank=0, rects=[(-13.85, -11.4, 1.2, 23.6), (-11.4, -9.4, 15.8, 17.4)]),
 }
 # Anchors (x, z): the point each zone's equipment is placed from, so moving or
@@ -63,9 +63,9 @@ ANCHORS = {
     "structural_stock": (-10.5, 18.5), # the left shin rack
     "arms": (14.1, -8.35),             # arm parking: the parked cassette's shoulder
     "torso_stores": (-7, 27.5),        # the chest store (5.8 m wide, 5.2 m tall); core and backpack south of it
-    "head_stores": (-4.6, 9.05),        # the head top store, clear of the right pauldron's platform; the other head stores south of it
+    "head_stores": (-.7, 33.5),        # the head sides' store, behind the gantry between the left lift and the torso stores; the other head stores round it
     "right_foot": (20.0, -6.0),        # the right foot's store, in the staging area
-    "pauldrons": (-5.5, 5.5),          # the left pauldron's stand, clear of the hangar spawn (-6, 3.4)
+    "pauldrons": (-.9, 31.45),         # the left pauldron's stand, north of the head stores
 }
 
 
@@ -104,6 +104,8 @@ def _spawn():
 SX, SZ = _spawn()
 KEEP_CLEAR = {
     "hangar_spawn": (SX - 1.0, SX + 1.0, SZ - 1.0, SZ + 1.0),
+    # The chest's build lift, at (-7.4, 10.4), and the work round it.
+    "chest_lift": (-11.6, -3.2, 5.3, 13.0),
     # The parts trolley (1.30 x 0.70): its home in front of the hall, where no end bay may stand,
     # its way past the parked arm rig, and its parking by the benches and by the core's rig.
     "trolley_home": (7.35, 8.95, -1.05, -.05), "trolley_way": (12.6, 16.3, -.45, .2),
@@ -212,10 +214,10 @@ SOLID_UNITS = [
     ("backpack_store", "backpack_store", "assembly_stores"),
     ("arm_cassette", "arm_cassette", "staging"), ("arm_park_pedestal_", "arm_cassette", "staging"),
     ("right_arm_store", "right_arm_store", "staging"),
-    ("left_pauldron_store", "pauldron_stores", "stores"), ("right_pauldron_store", "pauldron_stores", "stores"),
-    ("head_baseplate_store", "head_baseplate_store", "stores"), ("head_left_store", "head_left_store", "stores"),
-    ("head_right_store", "head_right_store", "stores"), ("head_top_store", "head_top_store", "stores"),
-    ("head_crown_store", "head_crown_store", "stores"),
+    ("left_pauldron_store", "pauldron_stores", "assembly_stores"), ("right_pauldron_store", "pauldron_stores", "assembly_stores"),
+    ("head_baseplate_store", "head_baseplate_store", "assembly_stores"), ("head_left_store", "head_left_store", "assembly_stores"),
+    ("head_right_store", "head_right_store", "assembly_stores"), ("head_top_store", "head_top_store", "assembly_stores"),
+    ("head_crown_store", "head_crown_store", "assembly_stores"),
     ("gantry_", "gantry", "assembly"),
     ("wing_", "gantry_access", "assembly"), ("rope_", "gantry_access", "assembly"),
 ]
@@ -310,7 +312,7 @@ def units(layout, hip):
     unit("cradle_rack", "foot").add((min(xs) - .1, max(xs) + .1, min(zs) - .1, max(zs) + .1), .6)
 
     for stand in hall["stands"]:  # the pauldrons standing on them reach past their posts
-        unit("pauldron_stores", "stores").add(rect(stand["x"], stand["z"], stand["w"], stand["d"]), 1.0)
+        unit("pauldron_stores", "assembly_stores").add(rect(stand["x"], stand["z"], stand["w"], stand["d"]), 1.0)
     plate = layout["crane"]["tasks"].get("inner_cheek")
     if plate:  # upright on its posts, lying along z (leg-armour.json)
         at = plate["source_pose"]["position"]

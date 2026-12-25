@@ -9,12 +9,13 @@ import math
 import workshop_zones
 from robot_datums import SHOULDER_X
 
-# Both stands in the module stores west of the Heavy Module Bay (reorganise
-# 2026-12-22: they stood in front of the parts hall). Each ride platform hangs
-# outboard of its pauldron (left west, right east), clear of the other stand
-# and of the head stores; the walk from the orientation stair to the hangar
-# spawn passes west and north of them.
-STORES = {"left": workshop_zones.at("pauldrons"), "right": workshop_zones.at("pauldrons", -3.3, 1.8)}
+# Both stands behind the gantry, west of the robot's way out (W7, 2026-12-26:
+# the chest's build lift took their ground in the module stores). Each ride
+# platform hangs outboard of its pauldron (left west, right east), so the right
+# one stands a row further north, with only its platform beside it.
+STORES = {"left": workshop_zones.at("pauldrons"), "right": workshop_zones.at("pauldrons", -.4, -2.1)}
+# Both go round the left lift on its west side, the right one's platform too.
+WEST_OF_LIFT = {"left": -1.9, "right": -4.6}
 
 
 def pose(at):
@@ -38,7 +39,7 @@ def routes(layout):
             magnetic_points=points, handle_points=points,
             spreader_points=[[sign*.14, 0, -.85], [sign*.14, 0, .85]],
             source_pose=pose(source), receiver_pose=pose(seat),
-            **plan(source, seat, lift=[up(17.25)], approach=[up(2.95), up(1.6), [0, 0, 0]],
+            **plan(source, seat, lift=[up(17.25), [round(WEST_OF_LIFT[side]-source_x, 6), 17.25, 0]], approach=[up(2.95), up(1.6), [0, 0, 0]],
                    order="lane", lane_z=lane_z),
             approach=dict(axis=[0, -1, 0], distance=1.60), rig_clearance=1.20,
             sweep_rig=True, exact_receiver=True, sweep_radius=1.2, up_y=20.53,

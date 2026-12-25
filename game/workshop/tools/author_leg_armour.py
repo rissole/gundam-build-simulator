@@ -277,8 +277,8 @@ PLATES = {
     "outer_hoses": dict(part="LG-502-A", bolts=[], requires=[*FASTENED("knee_manifold"), *PINNED("outer", "upper", "lower")], group="flex", across=True, cells=HOSE, step="V03", waits_on=[], rear_up=True, aim=[-.2, 6.65, .46]),
     "inner_hoses": dict(part="LG-502-B", bolts=[], requires=[*FASTENED("knee_manifold"), *PINNED("inner", "upper", "lower"), "thigh_harness"], group="flex", across=True, cells=mirrored(HOSE), step="V04", waits_on=[], rear_up=True, aim=[.2, 6.65, .46]),
 }
-# The crane plates' stands in the module stores, one island behind the right
-# pauldron's (layout_limits.json), each plate turned as it hangs or lies on the
+# The crane plates' stands in the module stores, one island west of the hangar
+# spawn and north of the chest lift's ground (KEEP_CLEAR in workshop_zones.py), each plate turned as it hangs or lies on the
 # leg: the inner one along its two posts, the three for the hanging leg upright
 # beside it, in the order they go: each one's cables hang where the last one stood. `points`: lifting points, on the
 # model's own faces. `contacts`: the posts' tops. The hanging leg's plates come
@@ -296,7 +296,7 @@ STANDS = dict(
     engine_cradle=dict(support="engine_cradle_stand", place="Engine cradle stand", position=[-8.05, 2.82, -6.0], on="divider_1", leg_pose="rear_up", travel=7.7,
                        points=dict(cradle_outer=[-.49, 3.34, .95], cradle_inner=[.49, 3.34, .95]),
                        contacts=[[x, y, .351] for x in (-.235, .235) for y in (2.88, 4.03)], clearance=1.4, side=[-1, 0, 0], offset=4.15),
-    inner_cheek=dict(support="thigh_plate_stand", place="Thigh plate stand", position=[-8.5, 1.05, 9.36],
+    inner_cheek=dict(support="thigh_plate_stand", place="Thigh plate stand", position=[-8.325, 1.05, 3.15],
                      points=dict(plate_near=[.805, 6.3, -.155], plate_far=[.914, 7.9, -.079]),
                      contacts=[[.787, 6.85, .819], [.795, 8.0, .835]], approach_out=.35, clamps="either"),
     # On top of the parts hall's shelving, over its own stay (`on`: the shelving
@@ -310,15 +310,15 @@ STANDS = dict(
     outer_shell=dict(support="outer_shell_stand", place="Outer calf shell stand", position=[-8.05, 2.9, -2.75], on="divider_1",
                      points=dict(shell_near=[-.81, 2.6, -.352], shell_far=[-.81, 3.7, -.352]),
                      contacts=[[-.9, 2.6, 1.048], [-.9, 4.2, 1.048]], approach_out=-.7, clearance=.6, side=[-1, 0, 0], offset=3.15, clamps="open"),
-    outer_cheek=dict(support="outer_thigh_plate_stand", place="Outer thigh plate stand", at=[-7.83, 10.16],
+    outer_cheek=dict(support="outer_thigh_plate_stand", place="Outer thigh plate stand", at=[-7.655, 3.95],
                      points=dict(plate_front=[-1.149, 8.2, 0], plate_rear=[-.993, 8.2, .6]), normal=[-1, 0, 0],
                      posts=[[-.8, .02], [-.8, .45]], out=[[-.5, .9, 0], [-.5, 0, 0]],
                      rig=[-.75, 0, 0], clearance=1.3, spreader=[[0, 0, -.3], [0, 0, .3]], side=[0, 0, 1], offset=3.7, deck_y=-1.35, lamps=[[-1.75, 7.06, -.6], [-1.75, 7.06, -1.2]]),
-    rear_inner_plate=dict(support="rear_inner_plate_stand", place="Inner rear plate stand", at=[-7.83, 9.38],
+    rear_inner_plate=dict(support="rear_inner_plate_stand", place="Inner rear plate stand", at=[-7.655, 3.17],
                           points=dict(plate_left=[.3, 8.1, .935], plate_right=[.6, 8.1, .935]), normal=[0, 0, 1],
                           posts=[[.4, .8], [.66, .76]], out=[[0, .9, .5], [0, 0, .5]],
                           rig=[.25, 0, .45], clearance=1.6, spreader=[[-.15, 0, 0], [.15, 0, 0]], side=[-1, 0, 0], offset=3.1, deck_y=-1.45, lamps=[[.2, 7.06, 1.58], [.85, 7.06, 1.58]]),
-    rear_outer_plate=dict(support="rear_outer_plate_stand", place="Outer rear plate stand", at=[-7.83, 8.99],
+    rear_outer_plate=dict(support="rear_outer_plate_stand", place="Outer rear plate stand", at=[-7.655, 2.78],
                           points=dict(plate_left=[-.7, 8.1, .935], plate_right=[-.35, 8.1, .935]), normal=[0, 0, 1],
                           posts=[[-.7, .78], [-.45, .78]], out=[[.5, 0, .5], [0, 0, .5]],
                           rig=[.4, 0, .55], clearance=1.6, spreader=[[-.18, 0, 0], [.18, 0, 0]], side=[-1, 0, 0], offset=3.2, deck_y=-1.45, lamps=[[-.95, 7.06, 1.58], [-.2, 7.06, 1.58]]),
