@@ -288,7 +288,7 @@ block by the workbenches are gone. The hip cylinders' parts stand together at ai
 takes the parts for three cylinders; the barrels go by hand. The thigh display by the west wall is gone. PV-505 and PV-520 moved to bays in aisle 4
 that fit them; the outer calf hatch and the front calf stays moved from aisle 3's end to aisle 5. The waist's four 2.2 m plates
 stuck out through aisle 4's end panel; they lie in longer bays now, with the moving bands over the ring halves. The posts a crane load stood on
-sink into the floor once it has left, its title board too.
+sink into the floor once it has left, its title board too. The STRUCTURAL STOCK sign goes with the last of the six leg racks.
 
 - [ ] **Load** "Hip cylinders, left" (`./play.command -- --stage=hip_cylinders_a`). **Go to** STEP 1 OF 27, "Rod" (shows as soon as the stage loads).
   **Judge:** do you walk straight to the right shelf?

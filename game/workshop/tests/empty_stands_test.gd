@@ -7,6 +7,7 @@ const Save = preload("res://scripts/workshop_save.gd")
 ## Used again after their load leaves, so they stay for the finished robot.
 const KEPT: Array[String] = ["CraneRack_foot_cradle","right_foot_store"]
 const RACK := "leg_shin_rack"
+const ZONE := "STRUCTURAL STOCK"
 const SHIN := "LG-100__001"
 ## Sections that ran to their end: a script error stops one without failing a check.
 var ran: Array[String] = []
@@ -60,7 +61,7 @@ func gone(support: String) -> bool:
 func fresh() -> void:
 	await open("")
 	var down: Array = stands().keys().filter(func(support):return not up(support))
-	expect(stands().size() == 24 and down.is_empty(),"a fresh workshop: all 24 stands are up and solid: %d, not up %s"%[stands().size(),str(down)])
+	expect(stands().size() == 25 and down.is_empty(),"a fresh workshop: all 24 stands and the zone sign are up and solid: %d, not up %s"%[stands().size(),str(down)])
 	ran.append("fresh")
 
 func round_trip() -> void:
@@ -85,6 +86,7 @@ func round_trip() -> void:
 	await frames(40)
 	var fallen: Array = standing.filter(func(support):return support != RACK and not up(support))
 	expect(gone(RACK),"half a second later the shin's rack is gone, its title board too")
+	expect(up(ZONE),"its zone's sign stays for the five racks still in use")
 	expect(fallen.is_empty(),"and every other stand is still up: "+str(fallen))
 
 	# Lifted back off with the player standing where the rack was.
@@ -102,7 +104,14 @@ func round_trip() -> void:
 	game.player_controller.spawn(game.SPAWN)
 	await frames(10)
 	expect(gone(RACK),"and it waits for a loose part lying where a post goes")
+	var trolley: Node3D = game.equipment.get_equipment("parts_trolley")
+	var parked: Transform3D = trolley.global_transform
+	trolley.global_position = Vector3(stand.solids[0].at.origin.x,parked.origin.y,stand.solids[0].at.origin.z)
+	await frames(3)
 	lying.free()
+	await frames(10)
+	expect(gone(RACK),"and for the parts trolley parked there")
+	trolley.global_transform = parked
 	await frames(3)
 	expect(stand.solid and met(RACK) == posts(RACK) and stand.depth > .5 and stand.depth < 1.0,"the spot clear, the posts are solid and rising: depth "+str(stand.depth))
 	await frames(40)
@@ -134,7 +143,7 @@ func finished() -> void:
 	expect(shown.keys().all(func(group):return group in KEPT) and solid.keys().all(func(group):return group in KEPT),"at complete only posts that are used again are visible or solid: shown %s, solid %s"%[str(shown.keys()),str(solid.keys())])
 	var signs: Dictionary = game.leg_layout.blockout.signs
 	var lit: Array = signs.keys().filter(func(text):return signs[text][0].visible)
-	expect("CHEST" not in lit and "BACKPACK" not in lit and lit.size() == signs.size()-2,"the chest and backpack stores' signs are down and the hall's others stay: "+str(lit))
+	expect("CHEST" not in lit and "BACKPACK" not in lit and ZONE not in lit and lit.size() == signs.size()-3,"the chest and backpack stores' signs and the emptied leg racks' zone sign are down and the hall's others stay: "+str(lit))
 	var titles: Array = game.leg_layout.rack_signs.keys().filter(func(task):return game.leg_layout.rack_signs[task].visible)
 	titles.sort()
 	# The heavy rack's bearing title has no posts under it, so no stand takes it.
