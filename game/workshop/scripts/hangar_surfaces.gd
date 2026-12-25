@@ -21,7 +21,7 @@ static func maps() -> Dictionary:
 		for x in SIZE:
 			var cloud = broad.get_pixel(x,y).r
 			var grit = grain.get_pixel(x,y).r
-			# Pale sealed concrete: fine aggregate, the faintest patches and scuffs.
+			# Sealed concrete: fine aggregate, the faintest patches and scuffs.
 			# World mapping keeps their scale independent of each slab's size.
 			var scuff = pow(maxf(0.0,sin(TAU*y/16.0)),16.0)*smoothstep(.45,.7,cloud)
 			var value = clampf(.955+cloud*.02+grit*.03-scuff*.008,.93,1.0)
@@ -50,6 +50,8 @@ static func concrete(mat: StandardMaterial3D, tile_metres: float = 4.0) -> Stand
 	_mapping(mat,tile_metres,true)
 	# Power-floated and sealed: smooth, one even sheen (the material's own).
 	mat.albedo_texture = textures.albedo
+	# A faint sheen: at full strength the far floor fades into the walls.
+	mat.metallic_specular = .35
 	return mat
 
 static func coating(mat: StandardMaterial3D, tile_metres: float = 1.5) -> StandardMaterial3D:

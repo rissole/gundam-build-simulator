@@ -1,8 +1,6 @@
 extends RefCounted
-## The hangar's surfaces and light: the approved pictures' look
-## (design/game/rig-redesign/concepts/hero-*.jpg). A pale painted hall under
-## bright, soft, even light. A static pale sky, seen by nothing but the
-## materials, gives every surface its ambient light and every metal something
+## The hangar's surfaces and light: a blue hall (SHADES) under bright, soft, even
+## light. A static pale sky, seen by nothing but the materials, gives every surface its ambient light and every metal something
 ## to reflect; one shadowed key gives the contact shadows. Both renderers draw
 ## the same. Colours are authored as painted: under full light the linear tone
 ## mapping shows them as they are, so a lamp's lens stays at or below 1.0.
@@ -12,10 +10,18 @@ extends RefCounted
 ## The fittings only glow. The one other light is the deep aisles' lamps, under
 ## roofs that keep the key out. Compatibility draws at most 32 all-round lamps a
 ## frame and 8 a mesh.
+## The hall's own colours, all of them here. `steel` is the roof's; `ink` the wall
+## lettering. Equipment keeps the kit's palette (platform_kit.gd ROLES).
+const SHADES = {
+	"navy": {"wall":"364a5e","plinth":"232e39","floor":"666c73","joint":"3d4146","roof":"3c4c5b","steel":"5d6a78","door":"50647a","ink":"c4cfd8"},
+	"blue": {"wall":"6990b0","plinth":"34495c","floor":"747b82","joint":"474c52","roof":"5f82a0","steel":"41566a","door":"86a5be","ink":"eef3f7"},
+}
+## The user is choosing between the two: try the other with -- --hall=blue.
+const SHADE = "navy"
 const KEY = 0.58
 ## Compatibility adds a shadowed light to the finished picture, past the screen's
 ## colour curve, where the same energy burns the floor out.
-const KEY_COMPATIBILITY = 0.06
+const KEY_COMPATIBILITY = 0.07
 ## Structure above this casts no shadow: from up there it only lays wide washes over
 ## the floor. Everything a player walks past keeps its own, tight at its feet.
 const SHADOW_CEILING = 6.0
@@ -35,6 +41,11 @@ var mats: Dictionary = {}
 
 func _init(workshop: Node) -> void:
 	game = workshop
+
+static func shade() -> Dictionary:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--hall="):return SHADES.get(arg.trim_prefix("--hall="),SHADES[SHADE])
+	return SHADES[SHADE]
 
 func build(env: Environment, key: DirectionalLight3D) -> void:
 	root = Node3D.new();root.name = "HangarDressing";game.add_child(root)
@@ -62,7 +73,7 @@ func build(env: Environment, key: DirectionalLight3D) -> void:
 	_walkway_strips(blockout)
 
 func _environment(env: Environment, key: DirectionalLight3D) -> void:
-	env.background_color = Color("cbc5c6")
+	env.background_color = Color(shade().wall)
 	env.sky = _hall_sky()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 1.0
@@ -84,7 +95,8 @@ func _environment(env: Environment, key: DirectionalLight3D) -> void:
 	key.shadow_blur = 1.2
 
 ## What the hall gives back to its surfaces, painted once: bright lamp rows
-## overhead, pale walls with darker frames round the horizon, the floor below.
+## overhead, daylight with darker frames round the horizon, the floor below. It
+## stays pale whatever the walls are, so dark metal has something to show against.
 ## Only its average reaches matt paint; metal shows the bands.
 func _hall_sky() -> Sky:
 	const SIZE = Vector2i(256,128)
@@ -98,8 +110,8 @@ func _hall_sky() -> Sky:
 				var lamp: bool = fposmod(around*8.0,1.0) < .55 and fposmod(up,20.0) < 9.0
 				color = Color("ffffff") if lamp else Color("b4b6b8")
 			elif up > -6.0:
-				color = Color("a2a8ad") if fposmod(around*12.0,1.0) < .10 else Color("ffffff")
-			else:color = Color("b9b6b4")
+				color = Color("8f9aa5") if fposmod(around*12.0,1.0) < .10 else Color("f6faff")
+			else:color = Color("aeb3b8")
 			image.set_pixel(x,y,color)
 	image.generate_mipmaps()
 	var panorama = PanoramaSkyMaterial.new();panorama.panorama = ImageTexture.create_from_image(image)
@@ -109,26 +121,31 @@ func _hall_sky() -> Sky:
 	return sky
 
 func _materials() -> void:
-	for i in 4:mats["slab%d" % i] = Surfaces.concrete(_mat(["9c9392","9a9190","9e9594","9b9291"][i],.42))
-	mats.joint = _mat("5f5c5b",.95)
-	mats.epoxy = Surfaces.concrete(_mat("9b9291",.42),5.0)
+	var paint: Dictionary = shade()
+	# Slabs differ a touch, as poured.
+	for i in 4:
+		mats["slab%d" % i] = Surfaces.concrete(_mat(paint.floor,.45))
+		mats["slab%d" % i].albedo_color = Color(paint.floor)*[1.0,.985,1.015,.993][i]
+	mats.joint = _mat(paint.joint,.95)
+	mats.epoxy = Surfaces.concrete(_mat(paint.floor,.45),5.0)
 	mats.line = _mat("f8a407",.7)
 	mats.wall = ShaderMaterial.new();mats.wall.shader = preload("res://scripts/hangar_wall.gdshader")
-	mats.glazing = _mat("30383e",.3,0,"c3d6e2",.8)
-	mats.mullion = _mat(SLATE,.6)
-	mats.truss = Surfaces.coating(_mat(SLATE,.6))
-	mats.deck = _triplanar(_mat("e4e4e3",.8),null,_rib_texture(false),1.0/.8)
+	mats.wall.set_shader_parameter("paint",Color(paint.wall));mats.wall.set_shader_parameter("plinth",Color(paint.plinth))
+	mats.glazing = _mat("30383e",.3,0,"cfe2ef",.9)
+	mats.mullion = _mat(paint.steel,.6)
+	mats.truss = Surfaces.coating(_mat(paint.steel,.6))
+	mats.deck = _triplanar(_mat(paint.roof,.8),null,_rib_texture(false),1.0/.8)
 	mats.fixture = _mat("393e44",.6)
 	mats.lens = _mat("202020",.3,0,"fff3dc",1.0)
 	mats.led = _mat("202020",.3,0,"f1f6fa",1.0)
-	mats.door = _triplanar(_mat("9aa5ab",.7),null,_rib_texture(true),1.0)
+	mats.door = _triplanar(_mat(paint.door,.7),null,_rib_texture(true),1.0)
 	mats.frame = _mat(SLATE,.6)
 	mats.hazard = _triplanar(_mat("ffffff",.6),hazard_texture(),null,1.0/.4)
 	mats.panel = _mat(SLATE,.6)
 	mats.status = _mat("0a2010",.4,0,"3cf06e",1.0)
 	mats.amber = _mat("201404",.4,0,"ffb040",1.0)
 	# Muted and matte so fire points read as building fabric, not interactables.
-	mats.fire = _mat("a3685f",.85)
+	mats.fire = _mat("8c4d45",.85)
 	mats.tray = _mat("6f7778",.45,.6)
 	mats.duct = _mat("9aa1a2",.35,.7)
 
@@ -247,7 +264,7 @@ func _dado_runs(wall: String) -> Array:
 		if run[1] > at:result.append([at,run[1]])
 	return result
 
-## A deep aisle of the parts hall: the same sealed floor and precast walls as
+## A deep aisle of the parts hall: the same sealed floor and painted walls as
 ## the hall in front, a steel frame round its opening and one light strip under
 ## its low roof. A side has no wall where the next aisle is deep too.
 ## Two shadowless all-round lamps stand for the strip; they fall off as a line
