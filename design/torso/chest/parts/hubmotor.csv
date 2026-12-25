@@ -1,0 +1,35 @@
+page,title,control,where,part_no,name,count,size_mm,material,job,joint,held_until_then_by,tool,carry,ready_made_because
+m1,Motor housing,press,bench,CH-480,Motor housing,1,300x300x84,cast aluminium,"Holds the coils and one end of the rotor, and carries the motor","Its flange bolts to the turning plate, its lip fits in the plate's bore",Stands on the bench on its lip,hand,two-hand,
+m1,Motor housing,press,bench,CH-481,Shaft seal,1,84x84x6,rubber in a steel ring,Keeps the gears' grease out of the motor,"Pressed in the housing, its lip runs on the rotor",Tight in its bore,hand,pocket,
+m1,Motor housing,press,bench,CH-482,Bearing 65×100,1,100x100x18,bearing steel,Lets the rotor turn,Pressed in the housing,Tight in its bore,mallet,hand,"Sealed bearing, 100 mm"
+m2,Twelve coils,click on,bench,CH-483,Coil core,1,210x210x32,stacked iron sheets,Its teeth lead the coils' pull to the rotor,"Its rib fits a groove in the housing, so it can't turn",Rests on the housing's step,hand,two-hand,
+m2,Twelve coils,click on,bench,CH-484,Copper coil,12,51x31x19,copper wire on a plastic frame,Pulls the magnets past it when it has power,Clicks onto its tooth,Its own clip,hand,pocket,"Wound on a machine and baked in lacquer, 51 mm"
+m2,Twelve coils,click on,bench,CH-485,Contact ring,1,200x200x28,copper bars in plastic,Joins the twelve coils in three groups; its post brings the current in,Pushed onto the coils' pins,Tight on the pins,hand,hand,
+m3,Rotor,slide,bench,CH-486,Rotor,1,146x128x128,steel,The part that turns,Runs in two bearings,Its lower end in the bearing,hand,two-hand,
+m3,Rotor,slide,bench,CH-487,Magnet,10,34x27x8,"magnet, nickel-plated",The coils pull on it,Slides into its slot,Clings to the iron,hand,pocket,"One pressed and magnetised block, 34 mm"
+m3,Rotor,slide,bench,CH-488,Magnet cover,1,126x126x6,brass,Keeps the magnets in their slots,Trapped under the upper bearing,Lies on the rotor,hand,pocket,
+m3,Rotor,slide,bench,CH-482,Bearing 65×100,1,100x100x18,bearing steel,Lets the rotor turn,Pressed on the rotor,Tight on the rotor,mallet,hand,"Sealed bearing, 100 mm"
+m4,Brake housing,bolts,bench,CH-489,Brake housing,1,248x248x79,cast iron,Holds the rotor's upper bearing; the brake works in its bowl,Four screws into the motor housing,Sits on the bearing,hand,two-hand,
+m4,Brake housing,bolts,bench,H-08025,M8 × 25 screw,4,33x12x12,steel,Joins the two housings,Threads in the motor housing's wall,Its thread,torque wrench,pocket,
+m5,Brake disc,lay in,bench,CH-490,Release fork,1,182x167x12,spring steel,"Pushed in, its two humps lift the brake plate off the disc",Lies between housing and brake plate,Lies in the bowl,hand,hand,
+m5,Brake disc,lay in,bench,CH-491,Brake disc,1,124x124x8,steel with brake lining on both faces,Turns with the rotor until it is pinched,Slides on the rotor's six ribs,Its fit on the ribs,hand,pocket,
+m5,Brake disc,lay in,bench,CH-492,Guide bush,4,17x12x12,bronze,Keeps the plate from turning and sets its free travel,Trapped under the brake magnet,Stands in a pocket,hand,pocket,
+m5,Brake disc,lay in,bench,CH-493,Brake plate,1,168x168x7,steel,Pinches the disc against the housing,Slides on four guide bushes,Lies on the disc,hand,hand,
+m5,Brake disc,lay in,bench,CH-494,Brake spring,4,18x9x9,spring steel,"Pushes the plate down: no power, brake on",Trapped between plate and magnet,Stands in the plate's pocket,hand,pocket,
+m6,Brake magnet,squeeze and screw,bench,CH-495,Brake coil,1,114x114x9,copper wire on a plastic frame,Turns the brake magnet on,Pushed into the magnet's groove,Tight in the groove,hand,hand,"Wound on a machine and baked in lacquer, 114 mm"
+m6,Brake magnet,squeeze and screw,bench,CH-496,Brake magnet,1,168x168x20,soft iron,Pulls the plate up off the disc when it has power,"Four screws, down on the guide bushes","Your palm, against the springs",hand,hand,
+m6,Brake magnet,squeeze and screw,bench,H-06040,M6 × 40 screw,4,46x9x9,steel,Holds the brake magnet down,Threads in the brake housing,Its thread,torque wrench,pocket,
+m6,Brake magnet,squeeze and screw,bench,CH-497,Release button,1,52x38x20,steel,Press it and the brake lets go,Thread M6 in the release fork,Its thread,hand,pocket,
+m7,Sensor and plug,plug in,bench,CH-498,Angle sensor,1,108x108x15,sealed electronics,Tells how far the rotor has turned,Two screws to the brake magnet; its inner ring grips the rotor,Its fit on the rotor,hand,hand,"Sealed sensor, 108 mm"
+m7,Sensor and plug,plug in,bench,H-06012,M6 × 12 screw,2,18x9x9,steel,Holds the angle sensor,Threads in the brake magnet,Its thread,torque wrench,pocket,
+m7,Sensor and plug,plug in,bench,CH-499,Plug socket,1,86x60x41,sealed contacts with three short leads,Power and signals come in here,Two screws in the brake housing's rim,Its body in the hole,hand,hand,"Sealed socket with its leads, 94 mm"
+m7,Sensor and plug,plug in,bench,H-06012,M6 × 12 screw,2,19x15x9,steel,Holds the plug socket,Threads in the brake housing's rim,Its thread,torque wrench,pocket,
+m8,End cap,push and twist,bench,OR-240,Round seal Ø240,1,247x247x3,rubber,Keeps water out,Squeezed under the end cap,Tight in the cap's groove,hand,pocket,
+m8,End cap,push and twist,bench,CH-489-A,End cap,1,248x248x28,aluminium,Shuts the brake in; holds the cable tube,"Three hooks under the rim's lugs, then a click",Its lip in the rim,hand,hand,
+m9,Shaft and sun gear,nut,bench,CH-486-A,Hollow shaft,1,307x57x57,hardened steel,Brings the turning to the sun gear; the arm's cable goes through it,"Six ribs in the rotor, a spring ring under its collar",Its collar in the rotor,hand,hand,
+m9,Shaft and sun gear,nut,bench,R-57,Spring ring Ø57,1,60x60x1,spring steel,Keeps the hollow shaft in the rotor,Snaps in the rotor's groove,Its own spring,hand,pocket,
+m9,Shaft and sun gear,nut,bench,CH-486-B,Sun gear,1,100x99x55,"hardened steel, coppered",Drives the shoulder's three planet gears,"Six ribs on the hollow shaft, a nut in front","Its fit on the ribs, whose ends stop it",hand,hand,
+m9,Shaft and sun gear,nut,bench,CH-486-C,Gear nut,1,61x53x9,steel,Holds the sun gear,Thread M48 on the hollow shaft; a nylon ring in it grips,Its thread,torque wrench,pocket,
+m9,Shaft and sun gear,nut,bench,CH-489-B,Cable tube,1,318x35x35,hard plastic,"Stands still while the shaft turns round it, so nothing rubs on the arm's cable",Clicks into the end cap,Its end in the cap,hand,hand,
+m10,Bench power,switch on,bench,,,,,,,,,,,
+m11,Onto the shoulder,bolts,bench,H-12030,M12 × 30 screw,6,42x18x18,steel,Holds the motor on the turning plate,Threads in the turning plate,Its thread,torque wrench,pocket,
