@@ -784,6 +784,15 @@ washers and bolts). The old `foot-fa01.glb` and its merge tool
 are gone (design/game/fa02-identity-switch-plan.md). After an FA-02 re-export,
 rerun the author chain above, `render_part_images.py`, and the headless import.
 
+The power core's 770 pieces are data and models only, not in the running game yet:
+`tools/author_core_parts.py` writes `assets/power-core/core-parts.json` (every
+piece's model, seat, sub-assembly and order, from
+[the design](../../design/torso/core/for-the-game.md)), copies the model GLBs and,
+through `author_core_hardware.py`, makes the plain screws and dowels.
+`scripts/core_parts.gd` reads them. `PLACE` in the generator is the only spot that
+will hold floor positions. `tools/core_hole_check.py` checks every screw against
+the holes in the models (15 s).
+
 FA-01 source identities were allocated by the checked-in [semantic role registry](../../models/foot-fa01/src/source-identities.json), not generation order; `tools/fa02_identity_map.py` maps them onto the FA-02 ids; its `--check` is the id contract (model ids keep their map rows, and the ids still pending are listed in `STILL_PENDING`), and `--audit` reruns the FA-01 rebuild. New roles need explicit unused IDs; existing IDs remain fixed. Hardware connections name their bolt/washer pairs. Scenario `instance_id` identifies a physical item, while optional `source_id` identifies reusable geometry (defaulting to `instance_id` for existing scenarios). Slot `pose_source` still selects the receiving geometry and orientation independently of the consumed item.
 
 Check identity stability and the foot sources independently of gameplay:
