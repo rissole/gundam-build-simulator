@@ -166,7 +166,7 @@ func drawn_stock() -> void:
 			game.camera.global_position = eye
 			hall_node._cull_stock()
 			if prop.layers==0 and (distance>0 or _sees_stock(eye,prop)):missed.append([kind,eye])
-	expect(visited.size()==10,"Checked closed backs and open sides throughout the parts hall")
+	expect(visited.size()==11,"Checked closed backs and open sides throughout the parts hall")
 	expect(seen.size()==targets.size() and missed.is_empty(),"Visible stock around closed backs and end bays: seen %s, missing %s"%[seen.keys(),missed])
 	# Whoever stands in front of a shelf sees what lies on it, in every aisle.
 	var gone := []
@@ -203,10 +203,12 @@ func card_aim() -> void:
 		game.automation.look_at_point(centre)
 		game._update_target()
 		totals[section] = totals.get(section,0)+1
-		if game.target.get("kind","")!=kind or game.targeting.offered_key!="E":
+		# What only a machine lifts offers no key; its prompt names the machine.
+		var key := "" if game.model.definitions.parts[kind].carry_class=="equipment" else "E"
+		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":28,"core_works":54,"core_shell":48,"legs":9,"fasteners":14}
+		"leg_drives":28,"core_works":54,"core_shell":48,"legs":9,"chest":128,"fasteners":25}
 	expect(totals==stocked and missed.is_empty(),"First aim at each stocked card: %s missed %s"%[totals,missed.slice(0,10)])
 
 func shelf_aim() -> void:
