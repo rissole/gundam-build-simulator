@@ -64,7 +64,9 @@ func physics(_delta: float) -> void:
 func _room() -> String:
 	var at := _location(PREPARED)
 	if at == "support:core_store":return RIG
-	if at == "support:bulky_fixture":return STAND
+	# Older saves can have the core already delivered when the second rail
+	# goes on. Give any supported shell the same stand, even on reload.
+	if at == "support:bulky_fixture" or game.model.assemblies[PREPARED].parent == "chest":return STAND
 	var crane = game.equipment.get_equipment("service_crane") if game.equipment != null else null
 	if crane == null or at != "support:"+crane.support or crane.task != "core_store":return ""
 	var core: Vector3 = game.runtime.node(PREPARED).global_position

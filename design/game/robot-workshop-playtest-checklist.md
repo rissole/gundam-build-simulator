@@ -277,6 +277,8 @@ Review changes
 
 ## Power core shell — 2026-12-26
 
+New refusal on 27 December at the crane before the shell is complete — “Finish the core shell first.” This applies to forward pickup only. A core already on the magnets can still return. Older saves with the core delivered first move the shell to its stand intact.
+
 A new stage: the first half of the power core's shell, built by hand on the heavy module rig. Tests with real keys and mouse are green and pictures inspected; not played.
 
 All items: **Load** "Power core shell" (`./play.command -- --stage=core_shell`).

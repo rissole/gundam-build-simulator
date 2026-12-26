@@ -526,6 +526,10 @@ func action_error(action: String) -> String:
 		if raised:return "Press Down or choose a destination."
 		if attached_count()>0 and attached_count()!=required_ends:return "Attach all %d magnetic connectors first."%required_ends
 		if attached_count()==required_ends:
+			# A prerequisite may have been undone since the magnets engaged.
+			if station=="source" and _waiting(task):
+				var held := _start_error(config.spec)
+				if not held.is_empty():return held
 			if station=="source" and config.spec.has("source_equipment"):
 				var source_error: String=_source_station().source_error(uid)
 				if source_error.is_empty():source_error=_source_station().lift_error(uid)
@@ -537,7 +541,9 @@ func action_error(action: String) -> String:
 	if action == "pickup":
 		var next: String = next_route() if _empty() else ""
 		if next.is_empty():return "Finish the current manual page first." if _empty() else "Set the load down before collecting another."
-		if next == task:return action_error("go:"+_pickup_role(next))
+		if next == task:
+			var held := "" if next == reacquire else _start_error(config.spec)
+			return action_error("go:"+_pickup_role(next)) if held.is_empty() else held
 		if not raised:return "Raise the crane before travelling to another location."
 		return "" if next == reacquire else _ready_error(next)
 	if action == "down":
@@ -1263,15 +1269,17 @@ func _waiting(key: String) -> bool:
 	var at: String = _record(game.model,spec.load_uid).location
 	return at == "support:"+spec.source_support or at == "station:"+spec.source_support and game.model.milestone(spec.load_uid,"ready")
 
+## A receiver may hold back starting a delivery without refusing one under way.
+func _start_error(spec: Dictionary) -> String:
+	var receiver: Node = game.equipment.get_equipment(spec.get("receiver_equipment",""))
+	return receiver.start_error(spec.load_uid) if receiver != null and receiver.has_method("start_error") else ""
+
 ## Why a route cannot start now: a receiver's start rule, its receiver, the
 ## connection's prerequisites, then its source equipment (the arm cassette must be at the station).
 func _ready_error(key: String) -> String:
 	var spec: Dictionary = tasks[key]
-	# A receiver may hold back starting a delivery without refusing one under way.
-	var receiver: Node = game.equipment.get_equipment(spec.get("receiver_equipment",""))
-	if receiver != null and receiver.has_method("start_error"):
-		var held: String = receiver.start_error(spec.load_uid)
-		if not held.is_empty():return held
+	var held := _start_error(spec)
+	if not held.is_empty():return held
 	var error: String = _receiver_error(spec)
 	if error.is_empty() and game.stations.has(spec.source_support):
 		if not game.model.milestone(spec.load_uid,"ready"):return "Finish the calf engine on Workbench 2."

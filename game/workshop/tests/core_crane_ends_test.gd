@@ -45,6 +45,9 @@ func shell_trip() -> void:
 	expect(game.model.milestone("power_core","ready") and shell.global_transform.is_equal_approx(saddles.places[saddles.RIG]),"the finished shell stands on the rig")
 	for action in ["task:core_store","go:source","down"]:expect(command(crane,action),"the empty crane: "+action)
 	supply_rig(crane,true)
+	var first: Dictionary = game.model.undo("power_core")
+	expect(first.ok and crane.action_error("up")==game.equipment.get_equipment("module_supports").SHELL_FIRST,"undo after engaging the magnets still holds the pickup")
+	Staging.fill(game,"power_core")
 	var seen: Array=[];var nearest:=INF
 	for leg in [["up","go:receiver","down"],["up","go:source","down"]]:
 		for action in leg:
@@ -61,7 +64,12 @@ func shell_trip() -> void:
 		var place: String=saddles.STAND if there else saddles.RIG
 		expect(game.model.assemblies.core.location==("support:bulky_fixture" if there else "support:core_store"),"the core is down: "+game.model.assemblies.core.location)
 		expect(saddles._location()=="support:"+place and shell.global_transform.is_equal_approx(saddles.places[place]),"and the shell stands at "+place+": "+saddles._location())
-		if there:await on_the_stand(shell,saddles)
+		if there:
+			await on_the_stand(shell,saddles)
+			expect(game.model.undo("power_core").ok and not game.model.milestone("power_core","ready"),"remove a piece before returning the core to storage")
+		else:
+			expect(not game.model.milestone("power_core","ready"),"the return still works with an unfinished shell")
+			Staging.fill(game,"power_core")
 	expect(seen==["support:"+saddles.RIG,"support:"+saddles.STAND,"support:"+saddles.RIG],"it changes places once each way: "+str(seen))
 	expect(nearest>5.0,"and the core never comes within 5 m of it: %.2f"%nearest)
 	expect(game.model.assemblies.power_core.slots==pieces and game.model.integrity_errors().is_empty(),"with every piece it had")
