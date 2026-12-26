@@ -35,7 +35,7 @@ Branch `swarm/CM1`, with main's batch 30 merged. The local branches `swarm/M3` (
 - **One number kept:** CH-738, 739 (straps), 190 to 193, 193-F, 469, 524, 906-E (cables, wires). They bend either way; every place has its own mesh, so the piece in the hand takes the shape of the place it goes to.
 - **Second units that are mirrored** (turn, sockets, intake) have their leads CH-824, 829, 846, 847, 879-D as a mirrored mesh in the same file.
 - `CH-675` is counted 4 in `parts.csv`; only the two lower screens have one, so the game has 2.
-- `L-12016` is new in the stock and took the free place beside L-06012 in aisle 6; `C-12030` left it.
+- `L-12016` is new in the stock and took the free drawer beside L-06012 in aisle 6, which the plan (`aisle-6.json`) doesn't name yet; `C-12030` left it.
 
 ## Beams on the lift
 
