@@ -590,6 +590,8 @@ func cradle_trip(owner: String = "left_leg") -> bool:
 	on+=stages.THIGH_RUNS
 	stages._fill(owner,on)
 	if error.is_empty():error=stages._join_couplings(owner)
+	if error.is_empty():error=stages._bench_engine()
+	if error.is_empty():error=stages._fit_engines()
 	await supply(rail,{"roll_height_m":0.0,"roll_deg":0.0,"gallery_l":"low","gallery_r":"low"})
 	if error.is_empty():error=stages._join_couplings(owner)
 	driver.stage_pose("floor",Vector3(8,.1,6));await frames(4)

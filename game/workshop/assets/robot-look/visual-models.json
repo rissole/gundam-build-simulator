@@ -4047,6 +4047,10 @@
    "LG-506-B__001": "new part",
    "LG-512__001": "new part"
   },
+  "cradle-left": {
+   "LG-441__001": "replaced by the engine's own retaining ring",
+   "LG-441__002": "replaced by the engine's own retaining ring"
+  },
   "thigh-channel": {
    "H-12030__027": "hardware of unmapped LG-520-A__001",
    "H-12030__028": "hardware of unmapped LG-520-A__001",

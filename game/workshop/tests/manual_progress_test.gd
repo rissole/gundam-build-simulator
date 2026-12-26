@@ -163,6 +163,8 @@ func run() -> void:
 		if not seen.has(key):unresolved.append(key)
 	expect(dupes.is_empty() and bad.is_empty() and unresolved.is_empty(),"every chapter step references an existing page once; dupes "+joined(dupes)+" bad "+joined(bad)+" unresolved "+joined(unresolved))
 	var skip: Dictionary = {}
+	for build in game.leg_content.builds:
+		if build.has("prepared"):skip[build.id]=true
 	var branches = game.leg_content.get("prepared_branches",{})
 	if branches is Dictionary:
 		for id in branches:

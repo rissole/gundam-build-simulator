@@ -55,8 +55,10 @@ def turn(m, p):
 
 
 def quaternion(side):
+    # libm varies in the last bit across macOS and Linux. Quantise the
+    # JSON quaternion well below glTF float precision for a stable GLB.
     half = LEAN / 2
-    lean = [math.sin(half), 0, 0, math.cos(half)]
+    lean = [round(math.sin(half), 12), 0, 0, round(math.cos(half), 12)]
     if SEATS[side][1] > 0:
         return lean
     x, _, _, w = lean  # times half a turn about its own axis
@@ -132,15 +134,15 @@ def document():
     operate = lambda command, **extra: dict(op="operate", machine="leg_rail", command=command, **extra)
     up = ("headstock:grip", "clamps:release", "lift:up", "roll:180")
 
-    def page(title, goal, ids, step, *groups):
+    def page(title, goal, ids, step, *groups, galleries="rl"):
         done = dict(all=[dict(owner=OWNER, slot=s) for s in ids])
         shown = [uids[s] for s in ids if s in uids]
         view = dict(title=title, sources=shown or ["LG-440__001"], context=["LG-440__001"] if shown else [], offsets={}, direction=[1, 1, 1], up=[0, 1, 0], context_padding=.08)
         work = dict(title=title, goal=goal, slots=ids, view="components", step_id=step, context_sources=["LG-440__001"], diagram_views=[view])
         if groups:
-            work["objectives"] = [operate(c, completed_by=done) for c in up] + [operate(f"gallery_{side}:high", hide_when_met=True, completed_by=done) for side in "rl"] + [dict(op="fit", slots=list(g)) for g in groups]
-            if step == "C05":
-                work["objectives"] += [operate(f"gallery_{side}:low", requires_state=done, completed_by=dict(owner=OWNER, slot="outer_front_stay")) for side in "rl"]
+            work["objectives"] = [operate(c, completed_by=done) for c in up] + [operate(f"gallery_{side}:high", hide_when_met=True, completed_by=done) for side in galleries] + [dict(op="fit", slots=list(g)) for g in groups]
+            if step.startswith("C05"):
+                work["objectives"] += [operate(f"gallery_{side}:low", requires_state=done, completed_by=dict(any=[dict(machine="leg_rail", state=dict(roll=0)), dict(owner="pelvis", slot=OWNER)])) for side in galleries]
         else:
             from author_crane_ride import ride_pickup, ride, phase
             task = ids[0]
@@ -156,7 +158,8 @@ def document():
         page("Upper engine bolts", "Fit a W-24 washer and an LG-H24100 bolt in each hole in the upper ring.", upper, "E02", upper),
         page("Lower calf engine", "Crane the second engine from the stand into the seat nearest the foot.", ["lower_engine"], "E04"),
         page("Lower engine bolts", "Fit a W-24 washer and an LG-H24100 bolt in each hole in the lower ring.", lower, "E05", lower),
-        page("Shroud hanger rails", "Bolt a rail to each side of the engine cradle.", [*rails, *screws], "C05", rails, screws),
+        page("Outer hanger rail", "Bolt the outer hanger rail to the engine cradle.", [rails[0], *screws[:4]], "C05a", rails[:1], screws[:4], galleries="r"),
+        page("Inner hanger rail", "Bolt the inner hanger rail to the engine cradle.", [rails[1], *screws[4:]], "C05b", rails[1:], screws[4:], galleries="l"),
     ]
     milestones = knee["assembly_patches"][OWNER]["set"]["milestones"]
     ready = milestones["structural_ready"]
@@ -199,7 +202,7 @@ def crane_tasks(layout, data, park):
         # LG-453 flange clamp shoulders. Both cables stay over their own side.
         points = {f"flange_{j}": [hand*.433, r(.75-root_y), 0] for j, hand in enumerate((-1, 1))}
         beam = [[p[0]*(-1 if yaw else 1), 0, 0] for p in points.values()]
-        crane["tasks"][key] = dict(payload="assembly", title=side.capitalize()+" calf engine", source_support=support, support="crane_rigging",
+        crane["tasks"][key] = dict(payload="assembly", title=side.capitalize()+" calf engine", source_support=support, support="crane_rigging", source_station=i == 1,
             owner=OWNER, slot=key, load_uid=f"leg_engine_{i}", secured=dict(milestone=key+"_secured"), receiver_equipment="leg_rail",
             leg_pose="rear_up", sign=False, up_y=6.88, console_position=data["crane"]["console"], park_position=list(park), overhead_y=23.,
             endpoint_ids=["magnet_a","magnet_b"], magnetic_normal=[0,1,0], magnetic_points=points, spreader_points=beam,
@@ -251,7 +254,7 @@ def _pages():
     return len(titles), titles.index(SPLIT_AFTER)
 
 
-def two_chapters(text, count=5):
+def two_chapters(text, count=6):
     """manual-chapters.json with this file's pages and the leg's pages after SPLIT_AFTER in a chapter of their own,
     after the engine's (author_engine_build.py puts that one in)."""
     lines = text.split("\n")

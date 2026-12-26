@@ -790,6 +790,18 @@ func index_engine() -> String:
 	work.drag("both:"+span.stands[0],Vector2(PI-span.turn,PI/2-span.tilt)/work.SENSITIVITY)
 	return _equipment("service_crane")._ready_error("upper_engine")
 
+func _fit_engines() -> String:
+	var crane = _equipment("service_crane")
+	for task in ["upper_engine","lower_engine"]:
+		var error := _transfer(task)
+		if not error.is_empty():return error
+		supply_rig(crane,false)
+		_fill("left_leg",hand_slots("left_leg").filter(func(sid):return sid.begins_with(task+"/") or sid.begins_with("hanger_rail_")))
+		if not crane.secured():return "Secure the "+task+" on the left leg."
+		error=_park()
+		if not error.is_empty():return error
+	return ""
+
 func _leg_build(side: String, calf := false) -> String:
 	var owner=side+"_leg";var crane=_equipment("service_crane")
 	# The left foot was built on the foot rig; only the right foot rides the
@@ -805,14 +817,9 @@ func _leg_build(side: String, calf := false) -> String:
 	var carrier=_equipment("foot_carrier");var rail=_equipment("leg_rail")
 	var trips := leg_trips(side)
 	if calf:
-		for task in ["upper_engine","lower_engine"]:
-			error=_transfer(task)
-			if not error.is_empty():return error
-			supply_rig(crane,false)
-			_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)))
-			if not crane.secured():return "Secure the "+task+" on the left leg."
-			error=_park()
-			if not error.is_empty():return error
+		error=_fit_engines()
+		if not error.is_empty():return error
+		_fill(owner,_slots(owner,["outer_front_stay","inner_front_stay"]))
 		error=turn_front_up(rail)
 		if error.is_empty():
 			_fill(owner,hand_slots(owner))
@@ -829,7 +836,7 @@ func _leg_build(side: String, calf := false) -> String:
 		# there goes on, never before; the rest once the leg is front up again.
 		var rear_up: bool=crane.tasks[trip].get("leg_pose","")=="rear_up"
 		if rear_up:supply_rig(crane,false)
-		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up and not sid in THIGH_RUNS))
+		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up and not sid in THIGH_RUNS and not (side=="left" and sid.contains("_front_stay"))))
 		error=_shut_latches(owner)
 		if error.is_empty() and rear_up:error=_knee_cylinders()
 		if not error.is_empty():return error

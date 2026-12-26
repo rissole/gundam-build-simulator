@@ -17,6 +17,10 @@ func back() -> void:
 	var error: String=stages._transfer(CRADLE)
 	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with(CRADLE+"/") or sid.contains("_lower_bracket") or sid.contains("_manifold")))
 	if error.is_empty():error=stages._park()
+	if error.is_empty():error=stages._knee_cylinders()
+	if error.is_empty():error=stages._thigh_runs()
+	if error.is_empty():error=stages._bench_engine()
+	if error.is_empty():error=stages._fit_engines()
 	# The player rode both walkways back down to LOW.
 	for side in ["gallery_l","gallery_r"]:
 		if error.is_empty():error=stages.gallery_to(rail,side,1)

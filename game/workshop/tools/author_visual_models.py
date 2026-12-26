@@ -448,7 +448,9 @@ def build(bounds):
         drawn |= twins
         if sid == "cradle-left":
             # Both engines already include their own retaining rings.
-            drawn |= {"LG-441__001", "LG-441__002"}
+            for ring in ("LG-441__001", "LG-441__002"):
+                drawn.add(ring)
+                unmapped.setdefault(sid, {})[ring] = "replaced by the engine's own retaining ring"
         if sid in ATTACH:
             attached = {b for b, r in rows[sid].items() if r["status"] == "new" and not HARDWARE.match(r["part_id"]) and b not in drawn and sid not in LATER}
             for base, row in rows[sid].items():

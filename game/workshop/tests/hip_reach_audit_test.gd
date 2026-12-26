@@ -35,7 +35,7 @@ func run() -> void:
 		var done: String=stages.complete(st)
 		expect(done.is_empty(),st+" completes: "+done)
 	stages.observer=null
-	for st in ["pelvis","left_leg_build"]:expect(stages.complete(st).is_empty(),st+" completes")
+	for st in ["pelvis","left_leg_build","leg_engine","left_calf"]:expect(stages.complete(st).is_empty(),st+" completes")
 	stages.observer=self
 	stage="hip_cylinders_a"
 	expect(stages._hip_cylinders("left").is_empty(),"batch A builds on the workbenches")

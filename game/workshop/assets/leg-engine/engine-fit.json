@@ -2637,39 +2637,29 @@
      ]
     },
     {
-     "title": "Shroud hanger rails",
-     "goal": "Bolt a rail to each side of the engine cradle.",
+     "title": "Outer hanger rail",
+     "goal": "Bolt the outer hanger rail to the engine cradle.",
      "slots": [
       "hanger_rail_1",
-      "hanger_rail_2",
       "hanger_rail_1/washer_1",
       "hanger_rail_1/bolt_1",
       "hanger_rail_1/washer_2",
-      "hanger_rail_1/bolt_2",
-      "hanger_rail_2/washer_1",
-      "hanger_rail_2/bolt_1",
-      "hanger_rail_2/washer_2",
-      "hanger_rail_2/bolt_2"
+      "hanger_rail_1/bolt_2"
      ],
      "view": "components",
-     "step_id": "C05",
+     "step_id": "C05a",
      "context_sources": [
       "LG-440__001"
      ],
      "diagram_views": [
       {
-       "title": "Shroud hanger rails",
+       "title": "Outer hanger rail",
        "sources": [
         "LG-444__001",
-        "LG-444__002",
         "W-24__T013",
         "H-24090__T001",
         "W-24__T014",
-        "H-24090__T002",
-        "W-24__T015",
-        "H-24090__T003",
-        "W-24__T016",
-        "H-24090__T004"
+        "H-24090__T002"
        ],
        "context": [
         "LG-440__001"
@@ -2701,7 +2691,32 @@
          },
          {
           "owner": "left_leg",
-          "slot": "hanger_rail_2"
+          "slot": "hanger_rail_1/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/bolt_2"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "clamps:release",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1"
          },
          {
           "owner": "left_leg",
@@ -2718,6 +2733,210 @@
          {
           "owner": "left_leg",
           "slot": "hanger_rail_1/bolt_2"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "lift:up",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/bolt_2"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "roll:180",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/bolt_2"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_r:high",
+       "hide_when_met": true,
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/bolt_2"
+         }
+        ]
+       }
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "hanger_rail_1"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "hanger_rail_1/washer_1",
+        "hanger_rail_1/bolt_1",
+        "hanger_rail_1/washer_2",
+        "hanger_rail_1/bolt_2"
+       ]
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_r:low",
+       "requires_state": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_1/bolt_2"
+         }
+        ]
+       },
+       "completed_by": {
+        "any": [
+         {
+          "machine": "leg_rail",
+          "state": {
+           "roll": 0
+          }
+         },
+         {
+          "owner": "pelvis",
+          "slot": "left_leg"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "Inner hanger rail",
+     "goal": "Bolt the inner hanger rail to the engine cradle.",
+     "slots": [
+      "hanger_rail_2",
+      "hanger_rail_2/washer_1",
+      "hanger_rail_2/bolt_1",
+      "hanger_rail_2/washer_2",
+      "hanger_rail_2/bolt_2"
+     ],
+     "view": "components",
+     "step_id": "C05b",
+     "context_sources": [
+      "LG-440__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Inner hanger rail",
+       "sources": [
+        "LG-444__002",
+        "W-24__T015",
+        "H-24090__T003",
+        "W-24__T016",
+        "H-24090__T004"
+       ],
+       "context": [
+        "LG-440__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "objectives": [
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "headstock:grip",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "hanger_rail_2"
          },
          {
           "owner": "left_leg",
@@ -2746,27 +2965,7 @@
         "all": [
          {
           "owner": "left_leg",
-          "slot": "hanger_rail_1"
-         },
-         {
-          "owner": "left_leg",
           "slot": "hanger_rail_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_2"
          },
          {
           "owner": "left_leg",
@@ -2795,27 +2994,7 @@
         "all": [
          {
           "owner": "left_leg",
-          "slot": "hanger_rail_1"
-         },
-         {
-          "owner": "left_leg",
           "slot": "hanger_rail_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_2"
          },
          {
           "owner": "left_leg",
@@ -2844,77 +3023,7 @@
         "all": [
          {
           "owner": "left_leg",
-          "slot": "hanger_rail_1"
-         },
-         {
-          "owner": "left_leg",
           "slot": "hanger_rail_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_2/washer_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_2/bolt_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_2/washer_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_2/bolt_2"
-         }
-        ]
-       }
-      },
-      {
-       "op": "operate",
-       "machine": "leg_rail",
-       "command": "gallery_r:high",
-       "hide_when_met": true,
-       "completed_by": {
-        "all": [
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_2"
          },
          {
           "owner": "left_leg",
@@ -2944,27 +3053,7 @@
         "all": [
          {
           "owner": "left_leg",
-          "slot": "hanger_rail_1"
-         },
-         {
-          "owner": "left_leg",
           "slot": "hanger_rail_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_2"
          },
          {
           "owner": "left_leg",
@@ -2988,17 +3077,12 @@
       {
        "op": "fit",
        "slots": [
-        "hanger_rail_1",
         "hanger_rail_2"
        ]
       },
       {
        "op": "fit",
        "slots": [
-        "hanger_rail_1/washer_1",
-        "hanger_rail_1/bolt_1",
-        "hanger_rail_1/washer_2",
-        "hanger_rail_1/bolt_2",
         "hanger_rail_2/washer_1",
         "hanger_rail_2/bolt_1",
         "hanger_rail_2/washer_2",
@@ -3008,85 +3092,12 @@
       {
        "op": "operate",
        "machine": "leg_rail",
-       "command": "gallery_r:low",
-       "requires_state": {
-        "all": [
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_2/washer_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_2/bolt_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_2/washer_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_2/bolt_2"
-         }
-        ]
-       },
-       "completed_by": {
-        "owner": "left_leg",
-        "slot": "outer_front_stay"
-       }
-      },
-      {
-       "op": "operate",
-       "machine": "leg_rail",
        "command": "gallery_l:low",
        "requires_state": {
         "all": [
          {
           "owner": "left_leg",
-          "slot": "hanger_rail_1"
-         },
-         {
-          "owner": "left_leg",
           "slot": "hanger_rail_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_1"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/washer_2"
-         },
-         {
-          "owner": "left_leg",
-          "slot": "hanger_rail_1/bolt_2"
          },
          {
           "owner": "left_leg",
@@ -3107,8 +3118,18 @@
         ]
        },
        "completed_by": {
-        "owner": "left_leg",
-        "slot": "outer_front_stay"
+        "any": [
+         {
+          "machine": "leg_rail",
+          "state": {
+           "roll": 0
+          }
+         },
+         {
+          "owner": "pelvis",
+          "slot": "left_leg"
+         }
+        ]
        }
       }
      ]

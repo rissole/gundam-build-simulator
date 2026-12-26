@@ -662,7 +662,7 @@ func _record(model: AssemblyModel = null, identity: String = "") -> Dictionary:
 	return m.assemblies[id] if m.assemblies.has(id) else m.items[id]
 
 func _transfer(from: String, to: String) -> String:
-	if assembly_payload and game.stations.has(source_support):
+	if config.spec.get("source_station",false):
 		if from == source_support:
 			var error: String = game.model.station_to_support(uid,from,to)
 			if error.is_empty():load_body.reparent(game)
@@ -1271,6 +1271,11 @@ func _waiting(key: String) -> bool:
 
 ## A receiver may hold back starting a delivery without refusing one under way.
 func _start_error(spec: Dictionary) -> String:
+	if spec.get("source_station",false) and _record(game.model,spec.load_uid).location=="station:"+spec.source_support:
+		if not game.model.milestone(spec.load_uid,"ready"):return "Finish the calf engine on Workbench 2."
+		var crank: Node = game.equipment.get_equipment("engine_crank")
+		if not crank.engines[spec.load_uid].made.has("index") or not game.runtime.node(spec.load_uid).global_transform.is_equal_approx(Layout.authored_pose(spec.source_pose)):
+			return "Turn and tilt the bell upright on Workbench 2."
 	var receiver: Node = game.equipment.get_equipment(spec.get("receiver_equipment",""))
 	return receiver.start_error(spec.load_uid) if receiver != null and receiver.has_method("start_error") else ""
 
@@ -1281,11 +1286,6 @@ func _ready_error(key: String) -> String:
 	var held := _start_error(spec)
 	if not held.is_empty():return held
 	var error: String = _receiver_error(spec)
-	if error.is_empty() and game.stations.has(spec.source_support):
-		if not game.model.milestone(spec.load_uid,"ready"):return "Finish the calf engine on Workbench 2."
-		var crank: Node = game.equipment.get_equipment("engine_crank")
-		if not crank.engines[spec.load_uid].made.has("index") or not game.runtime.node(spec.load_uid).global_transform.is_equal_approx(Layout.authored_pose(spec.source_pose)):
-			return "Turn and tilt the bell upright on Workbench 2."
 	if error.is_empty():error = _slot_gate_error(spec)
 	if error.is_empty() and spec.get("receiver_support","").is_empty() and not spec.has("guided_receiver") and not spec.slot.is_empty():
 		for required in game.model.slot_definition(spec.owner,spec.slot).get("requires",[]):
