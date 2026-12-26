@@ -49,7 +49,7 @@ const EYE := .041
 ## Slack: where along a leg its forged hook starts, how high over the face a lying link's middle stays,
 ## and how steeply the hook can rise into its eye without coming under that.
 const HOOK_FROM := .237
-const LIE := .013
+const LIE := .016
 const HOOK_RISE := .2
 ## The hook may be this far beside the part's balance point, this much lower than the tight chain, and sink on.
 const BESIDE := .22
@@ -317,10 +317,12 @@ func _ask(actions: Array, refusal: String) -> String:
 
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if gripped or not _asked.has(reason):return result
-	if _asked[reason].has("push"):result.append(_bar())
+	# Another machine asks for it to be rolled away in the same words (chest_lift.gd, equipment_motion.gd).
+	var asked: Array = ["push"] if reason.begins_with("Roll the floor hoist") else _asked.get(reason,[])
+	if gripped or asked.is_empty():return result
+	if asked.has("push"):result.append(_bar())
 	for entry in controls():
-		if entry.action != "push" and _asked[reason].has(entry.get("manual_command",entry.action)):result.append(entry)
+		if entry.action != "push" and asked.has(entry.get("manual_command",entry.action)):result.append(entry)
 	return result
 
 func _bar() -> Dictionary:
@@ -458,11 +460,13 @@ func _ground(at: Vector3, far: float) -> float:
 func _tops(far: float) -> Array:
 	return _corners(_box(load_uid),.03).map(func(corner):return _ray(_hang()*corner+Vector3.UP*.05,_hang()*corner+Vector3.DOWN*far))
 
-## The first of `tops` that could roll or turn away with a part on it: any machine, or a loose thing. The chest lift's plate is floor.
+## The first of `tops` that could roll or turn away with a part on it: any machine, or a loose thing. The chest lift's
+## plate and the edge of its pit are floor.
 func _rolls(tops: Array) -> Object:
+	var lift: Node = game.equipment.get_equipment("chest_lift")
 	for top in tops:
-		if top.is_empty() or top.collider == game.equipment.get_equipment("chest_lift").plate:continue
-		var node: Node = top.collider
+		var node: Node = top.get("collider")
+		if node == null or node == lift.plate or lift.is_ancestor_of(node) and not node is AnimatableBody3D:continue
 		if node is AnimatableBody3D or node is RigidBody3D:return node
 		while node != null and not node.get("equipment_id") is String:node = node.get_parent()
 		if node != null:return top.collider
@@ -598,7 +602,7 @@ func _in_the_way(pose: Transform3D, rise: float) -> String:
 func _clear_of(against: Object) -> String:
 	if against == game.player or against == carried_body():return "Step clear of the hoist's arm."
 	var named: String = Names.obstacle(game.model,against)
-	return _ask(["push"],"Roll the floor hoist clear of the %s."%(Names.inline(named) if not named.is_empty() else "shelf"))
+	return "Roll the floor hoist clear of the %s."%(Names.inline(named) if not named.is_empty() else "shelf")
 
 func _drive(delta: float) -> void:
 	var heavy := _heavy()
@@ -905,16 +909,20 @@ func _say(sound: String, volume: float) -> void:
 func saves_in_motion() -> bool:return true
 
 func capture() -> Dictionary:
+	if _dirty:_reconcile()
 	var stands: Array = []
 	for uid in laid:
 		var at: Transform3D = laid[uid];stands.append({"uid":uid,"at":[at.origin.x,at.origin.y,at.origin.z,at.basis.get_euler().y]})
 	return {"version":1,"at":[global_position.x,global_position.z,global_rotation.y],"height":height,"load":load_uid,"seated":seated,"turned":_yaw_from,"laid":stands}
 
-func validate(saved: Variant, _candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+func validate(saved: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	if not PoseCodec.same_keys(saved,["version","at","height","load","seated","turned","laid"]) or saved.version != 1:return ["Invalid floor hoist snapshot."]
 	if not PoseCodec.number(saved.height) or saved.height < data.hook[0]-.001 or saved.height > data.hook[1]+.001:return ["Floor hoist height exceeds its limits."]
 	if not saved.at is Array or saved.at.size() != 3 or not saved.at.all(PoseCodec.number) or not PoseCodec.number(saved.turned) or not saved.laid is Array:return ["Invalid floor hoist place."]
 	if not saved.laid.all(func(stand):return stand is Dictionary and stand.get("uid") is String and stand.get("at") is Array and stand.at.size() == 4 and stand.at.all(PoseCodec.number)):return ["Invalid floor hoist load."]
+	if not saved.load is String or not saved.seated is bool or saved.seated and saved.load.is_empty():return ["Invalid floor hoist load."]
+	if not saved.load.is_empty() and not saved.laid.any(func(stand):return stand.uid == saved.load):return ["Invalid floor hoist load."]
+	if candidate != null and candidate.uids_at("support:"+SUPPORT) != ([saved.load] if not saved.load.is_empty() else []):return ["The floor hoist's load isn't the one on its hook."]
 	return []
 
 func apply(saved: Dictionary) -> void:
@@ -924,5 +932,6 @@ func apply(saved: Dictionary) -> void:
 	_stand(Transform3D(Basis(Vector3.UP,saved.at[2]),Vector3(saved.at[0],0,saved.at[1])))
 	height = saved.height;load_uid = saved.load;seated = saved.seated;_yaw_from = saved.turned;laid = {}
 	for stand in saved.laid:laid[stand.uid] = Transform3D(Basis(Vector3.UP,stand.at[3]),Vector3(stand.at[0],stand.at[1],stand.at[2]))
+	_swung_at = global_transform;_lean = 0.0
 	if laid.has(load_uid):_bob = laid[load_uid].origin;_yaw = laid[load_uid].basis.get_euler().y
 	_reconcile();_pose()

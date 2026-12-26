@@ -66,6 +66,7 @@ func on_the_plate() -> void:
 	var block: Transform3D=hoist.laid[uid];hoist.laid[uid].origin.z+=6;hoist._reconcile()
 	hoist._stand(Transform3D(Basis.IDENTITY,place+Vector3(0,0,.8)));await frames(4)
 	await down_refused("Roll the floor hoist off the lift.")
+	expect(game.equipment.refusal_controls("Roll the floor hoist off the lift.").any(func(entry):return entry.controller==hoist and entry.action=="push"),"the push bar glows")
 	hoist.laid[uid]=block;hoist._reconcile()
 
 func down_refused(why: String) -> void:

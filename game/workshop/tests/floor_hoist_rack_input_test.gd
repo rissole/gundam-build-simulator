@@ -70,6 +70,7 @@ func in_and_up() -> void:
 	expect((hoist.bodies[uid].get_node("Part").global_transform.origin as Vector3).distance_to(shown.origin)<.02 and hoist.bodies[uid].get_node("Part").global_basis.is_equal_approx(shown.basis),"where the rack showed it, as it lay")
 	await pump(func():return not said.is_empty(),4)
 	expect(said==["Roll the floor hoist clear of the chest rack."] and told(said[0]),"the arm stops under the beam and says why: "+str(said))
+	expect(game.manual_control_guidance._lit_entries({}).map(func(entry):return entry.action)==["push"],"the push bar glows")
 	expect(hoist.height+.30<BEAM and not hoist.seated and hoist._gap()>.02,"the foot hangs %.3f m over what it lay on"%hoist._gap())
 	said.clear()
 

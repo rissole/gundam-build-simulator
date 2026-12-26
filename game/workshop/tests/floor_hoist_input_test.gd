@@ -114,6 +114,11 @@ func asks_up(action: String, why: String, named: String) -> void:
 func saved() -> void:
 	var before: Dictionary=Roundtrip.state(game);var file:=FileAccess.open(path,FileAccess.WRITE)
 	file.store_string(JSON.stringify(game.save.snapshot(),"",false,true));file.close()
+	var good: Dictionary=JSON.parse_string(JSON.stringify(hoist.capture(),"",false,true))
+	expect(hoist.validate(good,game.model).is_empty(),"what it saves it takes back: "+str(hoist.validate(good,game.model)))
+	for wrong in [{"load":5},{"load":"CH-107__001"},{"seated":"no"},{"seated":null}]:
+		expect(not hoist.validate(good.merged(wrong,true)).is_empty(),"a save with %s is refused"%wrong)
+	expect(not hoist.validate(good.merged({"load":"","seated":false},true),game.model).is_empty(),"and one whose hook doesn't hold what the model says")
 	var other: Node=await Roundtrip.boot_isolated(self,path)
 	var there: Node3D=other.equipment.get_equipment("floor_hoist")
 	expect(there.load_uid==uid and not there.seated and there._sling.visible and other.model.items[uid].location=="support:floor_hoist","loaded, the block hangs from the hook")
