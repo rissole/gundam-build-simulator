@@ -48,7 +48,8 @@ static func fill(game: Node, owner: String, permitted: Array = [], limit: int = 
 			if spec.get("support_required",false) or item.location.begins_with("support:"):
 				var from: String = item.location.trim_prefix("support:")
 				var support: String = spec.get("source_supports",[from])[0]
-				if from != support:_check(game.model.transfer_supported_item(uid,from,support),"transfer "+uid)
+				if game.model.support_definitions.get(support,{}).get("place","") == "trolley":_check(game.model.slide_part(uid,item.location,"trolley"),"load "+uid)
+				elif from != support:_check(game.model.transfer_supported_item(uid,from,support),"transfer "+uid)
 				result = game.model.install_supported(owner,sid,uid,support)
 			else:
 				if game.model.definitions.parts[item.kind].carry_class == "pocket":

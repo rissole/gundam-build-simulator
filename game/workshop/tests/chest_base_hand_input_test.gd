@@ -5,7 +5,7 @@ extends "res://tests/kit/bed_input.gd"
 const BASE := "chest_base"
 const BED := "chest_lift_bed"
 ## Pages this test builds by hand.
-const PAGES := ["Key blocks"]
+const PAGES := ["Key blocks","Key block screws","Dovetail screws","Shear keys"]
 
 func _initialize() -> void:call_deferred("run")
 

@@ -1,6 +1,7 @@
 extends "res://tests/kit/core_bench_input.gd"
 ## A build on a bed the player walks round (the core's rig, the chest lift): each piece
 ## fetched and put in by real input, from the first floor that sees its place.
+const RoundTrip = preload("res://tests/kit/save_roundtrip.gd")
 ## Where the player last stood with a clear view: tried first.
 var stand: Vector3
 
@@ -13,12 +14,13 @@ func cue() -> Dictionary:
 	return {"work":game.manual_placement_guidance.current_objective(game.manual_progress.tracked()).get("command",""),
 		"fetch":game.manual_placement_guidance.pickup_sources(),"place":game.manual_placement_guidance.placements()}
 
-func aim_from_floor(label: String, point: Callable, seen: Callable) -> bool:
+## From `places`, or the floors round the bed.
+func aim_from_floor(label: String, point: Callable, seen: Callable, places: Array = []) -> bool:
 	if stand != Vector3.ZERO:
 		await aim(label,point.call(),stand)
 		if seen.call():return true
 	var told := {}
-	for feet in floors(point.call()):
+	for feet in places if not places.is_empty() else floors(point.call()):
 		var probe := PhysicsShapeQueryParameters3D.new()
 		probe.shape = CapsuleShape3D.new();probe.shape.radius = .3;probe.shape.height = 1.7
 		probe.transform = Transform3D(Basis.IDENTITY,feet+Vector3.UP*.95);probe.collision_mask = PhysicsLayers.WORLD
@@ -51,3 +53,15 @@ func put(build: String, sid: String) -> void:
 	expect(game.ghost.visible and game.ghost_material.albedo_color.is_equal_approx(game.SNAP_READY_COLOR),sid+": its ghost is green")
 	click();await frames(3)
 	expect(filled(build,sid),sid+": a click fits it "+toast())
+
+## A save made now, loaded into a fresh workshop: nothing differs. Returns what else `check`
+## says of the twin.
+func saves(what: String, check := Callable()) -> void:
+	var path := "user://bed-input-%d.json"%OS.get_process_id()
+	var error: String = RoundTrip.Save.new(game,path).write(game.save.snapshot())
+	expect(error.is_empty(),what+" saves: "+error)
+	if not error.is_empty():return
+	var twin: Node = await RoundTrip.boot_isolated(self,path)
+	var differs: Array[String] = RoundTrip.differences(RoundTrip.state(game),RoundTrip.state(twin))
+	expect(differs.is_empty() and (not check.is_valid() or check.call(twin)),what+" loads as it was: "+str(differs).left(400))
+	twin.get_parent().free();DirAccess.remove_absolute(path)

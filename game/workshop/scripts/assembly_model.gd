@@ -490,6 +490,18 @@ func carry_supported_item(uid: String, support_id: String) -> String:
 	changed.emit()
 	return ""
 
+## Where what a support holds is. One with a `place` holds several, and that is their
+## location: the parts trolley's top deck.
+func _place_of(support_id: String) -> String:
+	return str(support_definitions.get(support_id,{}).get("place","support:"+support_id))
+
+## Between a shelf and the parts trolley's deck, for a part too heavy for the hands.
+func slide_part(uid: String, from: String, to: String) -> String:
+	if not items.has(uid) or items[uid].location != from:return "Look for the part on its shelf."
+	_set_location(uid,to)
+	changed.emit()
+	return ""
+
 ## The parts trolley (parts_trolley.gd): a plain place, like the bin.
 func load_trolley(uid: String) -> String:
 	if not items.has(uid) or items[uid].location != "held":return "Pick up a part first."
@@ -562,6 +574,7 @@ func machine_takes(kind: String) -> bool:
 
 ## "Lift the ‹part› with the crane." for parts hands cannot carry.
 func _machine_move(verb: String, kind: String) -> String:
+	if verb == "Lift" and definitions.parts[kind].get("carry","") == "trolley":return "Roll the parts trolley up to the %s." % _part_name(kind)
 	return "%s the %s with the %s." % [verb,_part_name(kind),Names.inline(Names.handler(self,kind))]
 
 ## "Set down the ‹held part or build› first."
@@ -642,7 +655,7 @@ func placement_error(assembly: String, slot: String, uid: String, support_id: St
 	else:
 		if not items.has(uid) or items[uid].kind != s.accepts:return "Compatible next component: "+definitions.parts[s.accepts].title
 		if not support_id.is_empty():
-			return "" if items[uid].location == "support:"+support_id else "Put the %s on %s first." % [_part_name(items[uid].kind),_support_name(support_id)]
+			return "" if items[uid].location == _place_of(support_id) else "Put the %s on %s first." % [_part_name(items[uid].kind),_support_name(support_id)]
 		if definitions.parts[s.accepts].carry_class == "equipment":return "Move the %s with the %s." % [Names.inline(Names.part(self,s.accepts)),Names.inline(Names.handler(self,s.accepts,"",s.get("source_supports",[])))]
 		var required_location = "pocket" if definitions.parts[s.accepts].carry_class == "pocket" else "held"
 		if items[uid].location != required_location:return ("Collect " if required_location == "pocket" else "Carry ")+definitions.parts[s.accepts].title+" first."
@@ -696,7 +709,7 @@ func undo_to_hands(assembly: String) -> Dictionary:
 
 func undo_supported(assembly: String, support_id: String) -> Dictionary:
 	if support_id.is_empty():return {"ok":false,"error":"Choose a handling support."}
-	return _undo(assembly,"support:"+support_id,support_id)
+	return _undo(assembly,_place_of(support_id),support_id)
 
 func _undo(assembly: String, child_destination: String, support_id: String) -> Dictionary:
 	if not assemblies.has(assembly):return {"ok":false,"error":"Select a build manual first."}
@@ -825,7 +838,7 @@ func integrity_errors() -> Array[String]:
 			if occupied_supports.has(item.location):errors.append("Equipment support is occupied.")
 			occupied_supports[item.location] = true
 		# Stock that names its machine (`carry`) waits for it on its shelf, or where the floor hoist set it down.
-		elif definitions.parts[item.kind].carry_class == "equipment" and item.location != "installed" and not (item.location in ["bin","floor"] and definitions.parts[item.kind].has("carry")):errors.append("Equipment component must remain supported.")
+		elif definitions.parts[item.kind].carry_class == "equipment" and item.location != "installed" and not (item.location in ["bin","floor"] and definitions.parts[item.kind].has("carry")) and not (item.location == "trolley" and definitions.parts[item.kind].get("carry","") == "trolley"):errors.append("Equipment component must remain supported.")
 	for id in assemblies:
 		var a: Dictionary = assemblies[id]
 		if a.location.begins_with("support:"):

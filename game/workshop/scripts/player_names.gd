@@ -35,7 +35,7 @@ const SCENERY = [
 ## Equipment supports by id (or id prefix ending "_"), as the player knows the
 ## machine or place: the crane carries, the toe carriage holds the forefoot.
 const SUPPORTS = [
-	["floor_hoist","floor hoist"],
+	["floor_hoist","floor hoist"],["parts_trolley","parts trolley"],
 	["crane_rigging","crane"],["foot_jig","Foot cradle"],["foot_cradle_pad","Foot cradle"],["foot_prop","core prop"],
 	["foot_carriage","toe carriage"],["foot_carrier","foot rig"],["foot_rig_pallet","sole pallet"],
 	["pallet_rest","pallet rest"],["leg_holder","leg holder"],["keel_slide","keel slide"],["socket_stand_","socket stand"],

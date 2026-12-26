@@ -438,7 +438,7 @@ func _snap_valid(candidate: Dictionary, type: String, owner: String, sid: String
 	match type:
 		"component":
 			if not memo.has("uid|"):memo["uid|"] = game.components.selected_uid(game.selected_kind)
-			var uid: String = memo["uid|"]
+			var uid: String = game.components.part_for(owner,sid) if game.components.off_trolley(owner,sid) else memo["uid|"]
 			return not uid.is_empty() and game.components.placement_error(owner,candidate.sid,uid).is_empty()
 		"mount":
 			return game.model.assemblies[candidate.build].location == "held" and game.model.placement_error(owner,candidate.mount,candidate.build).is_empty()
@@ -551,7 +551,7 @@ func present_target(access_error: String) -> void:
 		"component":
 			var spec = game.model.slot_definition(game.target.owner,game.target.sid)
 			caption = game.components.title(spec.accepts)
-			var selected: String = game.components.selected_uid(game.selected_kind)
+			var selected: String = game.components.part_for(game.target.owner,game.target.sid)
 			if game.components.slot_presentation(game.target.owner,game.target.sid).get("selected_caption",false) and game.model.items.has(selected):caption = game.components.title(game.model.items[selected].kind)
 			detail = game.components.placement_error(game.target.owner,game.target.sid,selected)
 			# The wrong part: the one line names the right one, so no title.
@@ -676,7 +676,7 @@ func update_ghost(access_result: Variant = null) -> void:
 	game.ghost_material.albedo_color = game.SNAP_DISTANT_COLOR if distant else game.SNAP_READY_COLOR
 	game.ghost_material.no_depth_test = not game.target.get("discovery_only",false) and game.target.get("type","") == "component" and game.components.slot_presentation(game.target.owner,game.target.sid).get("ghost_no_depth_test",true)
 	if game.target.get("type","") == "component":
-		if not game.components.placement_error(game.target.owner,game.target.sid,game.components.selected_uid(game.selected_kind)).is_empty():return
+		if not game.components.placement_error(game.target.owner,game.target.sid,game.components.part_for(game.target.owner,game.target.sid)).is_empty():return
 		if not distant and not (game.components.access() if access_result == null else access_result).is_empty():return
 		game.ghost.mesh = game.source[game.model.slot_definition(game.target.owner,game.target.sid).pose_source].mesh
 		game.ghost.global_transform = game.components.slot_pose(game.target.owner,game.target.sid)
@@ -694,7 +694,7 @@ func update_ghost(access_result: Variant = null) -> void:
 
 func snap_guidance_message() -> String:
 	if game.target.get("type","") == "component":
-		var reason: String = game.components.placement_error(game.target.owner,game.target.sid,game.components.selected_uid(game.selected_kind))
+		var reason: String = game.components.placement_error(game.target.owner,game.target.sid,game.components.part_for(game.target.owner,game.target.sid))
 		if not reason.is_empty():return reason
 	var equipment_error: String = game.equipment_access_error(game.target.get("owner",game.target.get("build","")))
 	if not equipment_error.is_empty():return equipment_error

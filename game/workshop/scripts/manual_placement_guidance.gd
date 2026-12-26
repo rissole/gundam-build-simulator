@@ -181,6 +181,10 @@ func placements() -> Array[Dictionary]:
 		return result
 	var uid: String = game.components.selected_uid(game.selected_kind)
 	if not uid.is_empty():result = _destinations(owner,slots,uid,false)
+	# A heavy part on the parts trolley counts as in hand.
+	if result.is_empty() and not game.model.hands_occupied():
+		for sid in slots:
+			if _off_trolley(game.model.slot_definition(owner,str(sid))):result.append_array(_destinations(owner,[sid],game.components.part_for(owner,str(sid)),false))
 	if result.is_empty():result = _taken_early(step)
 	# A part the objective takes, waiting in another pocket, counts as in hand:
 	# the one that goes in next, which the action bar marks (next_pocket()).
@@ -225,7 +229,7 @@ func open_connections() -> Dictionary:
 		var sid := str(entry)
 		if not str(assembly.slots.get(sid,"")).is_empty():continue
 		var slot: Dictionary = game.model.slot_definition(owner,sid)
-		if not slot.has("accepts") or slot.has("assembly") or slot.get("support_required",false) or _carry(slot.accepts)=="equipment":continue
+		if not slot.has("accepts") or slot.has("assembly") or (not _off_trolley(slot) and (slot.get("support_required",false) or _carry(slot.accepts)=="equipment")):continue
 		if _prerequisites_met(assembly,slot,{}):result[owner+"/"+sid] = str(slot.accepts)
 	return result
 
@@ -271,7 +275,7 @@ func _destinations(owner: String, slots: Array, what: String, build: bool) -> Ar
 			if not game.model.placement_error(owner,sid,what).is_empty():continue
 			result.append({"owner":owner,"sid":sid,"build":what})
 		else:
-			if definition.get("accepts","")!=game.model.items[what].kind:continue
+			if definition.get("accepts","")!=game.model.items.get(what,{}).get("kind"):continue
 			if not game.components.placement_error(owner,sid,what).is_empty():continue
 			result.append({"owner":owner,"sid":sid})
 		if result.size()==MAX_COMPONENTS:break
@@ -318,6 +322,8 @@ func batch_slots(step: Dictionary) -> Array[Dictionary]:
 		# A machine state already right (an open clamp) is no step between.
 		elif not (i<ticked.size() and bool(ticked[i])):break
 	return result
+
+func _off_trolley(slot: Dictionary) -> bool:return slot.get("source_supports",[]).has("parts_trolley")
 
 func _climbs(objective: Dictionary) -> bool:
 	if objective.get("op","")!="operate" or game.get("equipment") == null:return false
@@ -402,9 +408,11 @@ func pickup_sources() -> Array[Dictionary]:
 	var hand_kinds := {}
 	var hand_builds := {}
 	var hand_wanted := {}
+	var heavy := {}
 	for sid in specs:
 		var slot: Dictionary = specs[sid]
 		var what := str(slot.get("assembly",slot.get("accepts","")))
+		if in_current.has(sid) and _off_trolley(slot) and _prerequisites_met(assembly,slot,{}):heavy[what] = int(heavy.get(what,0))+1
 		var carry := "hand" if slot.has("assembly") else _carry(what)
 		if carry=="equipment":continue
 		if carry=="pocket":
@@ -418,6 +426,7 @@ func pickup_sources() -> Array[Dictionary]:
 		if not ready.has(sid):continue
 		if slot.has("assembly"):hand_builds[what] = str(slot.get("milestone",""))
 		else:hand_kinds[what] = true
+	if not heavy.is_empty() and not game.model.hands_occupied():found.append_array(game.equipment.get_equipment("parts_trolley").heavy_sources(heavy))
 	var eye: Vector3 = game.camera.global_position
 	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _holds(hand_wanted) and _taken_early(step).is_empty():
 		var candidates: Array[Dictionary] = []
@@ -730,7 +739,8 @@ func _merge(box: AABB) -> void:
 func _previewed(placement: Dictionary) -> bool:
 	var target: Dictionary = game.target
 	# Aiming at a source to take from it: its pickup outline takes over.
-	if placement.has("bin"):return target.get("type","")=="bin" and target.get("kind","")==placement.bin
+	if placement.has("bin"):return (target.get("type","")=="bin" and target.get("kind","")==placement.bin) or target.get("on_stock","")==placement.bin
+	if placement.has("push"):return str(target.get("action","")).begins_with("push:") and target.get("node")==placement.node
 	if placement.has("loose"):return target.get("type","")=="loose" and target.get("uid","")==placement.loose
 	if placement.has("trolley"):return target.get("action","")=="take:"+placement.trolley
 	# Aiming at the build to pick it up: its pickup outline takes over.

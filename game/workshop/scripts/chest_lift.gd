@@ -229,7 +229,7 @@ func _last_piece() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if _base_at() != BED or game.model.hands_occupied() or not game.model.milestone(BASE,"ready"):return result
 	var last: Dictionary = game.model.assemblies[BASE].history.back() if not game.model.assemblies[BASE].history.is_empty() else {}
-	if last.is_empty() or game.model.slot_definition(BASE,last.slot).get("support_required",false):return result
+	if last.is_empty() or (game.model.slot_definition(BASE,last.slot).get("support_required",false) and not game.components.off_trolley(BASE,last.slot)):return result
 	var body: Node3D = game.runtime.node(BASE)
 	if game.camera.global_position.distance_to(body.global_position) > game.SNAP_DISCOVERY_RANGE:return result
 	var hit: Dictionary = game.targeting.pickup_surfaces.aim_hit(body,game.camera,game.SNAP_DISCOVERY_RANGE)

@@ -27,11 +27,16 @@ PAGES = {
               ("Second beam", 1, "Crane the second side beam from the chest rack onto the chest lift.", [.7, .8, 1], [0, 1, 0])],
     "keys": [("Key blocks", 4, "Set a key block over each of the chest lift's four keys.", [.7, .8, 1], [0, 1, 0])],
     "cross": [("First cross beam", 1, "Crane the first cross beam from the chest rack into the side beams.", [.7, .8, 1], [0, 1, 0]),
-              ("Second cross beam", 1, "Crane the second cross beam from the chest rack into the side beams.", [.7, .8, 1], [0, 1, 0])],
+              ("Second cross beam", 1, "Crane the second cross beam from the chest rack into the side beams.", [.7, .8, 1], [0, 1, 0]),
+              ("Keel", 1, "Slide the keel between the cross beams from the parts trolley.", [.7, .8, 1], [0, 1, 0]),
+              ("Flange floors", 2, "Slide both flange floors into the steps round the keel.", [.7, .8, 1], [0, 1, 0])],
+    "flange": [("Key block screws", 8, "Screw down the key blocks, two screws in each.", [.7, .8, 1], [0, 1, 0]),
+               ("Dovetail screws", 6, "Screw the dovetails of the cross beams and the keel together.", [.7, .8, 1], [0, 1, 0])],
+    "shear": [("Shear keys", 4, "Set a shear key into each keyway outside the side beams.", [1, .5, .6], [0, 1, 0])],
 }
 # Where the player aims, off a piece's middle, in its own frame: what sinks into its place is
 # aimed at where it still shows.
-AIMS = {"ch-103": [0, .08, 0]}
+AIMS = {"ch-103": [0, .08, 0], "h-20060": [0, .035, 0]}
 LIFT, RIGGING = "chest_lift_bed", "crane_rigging"
 # A support nobody sees: a stage that starts later passed the base over (scripts/chest_lift.gd).
 # `kept_out` tells the manual and the crane why it isn't there.
@@ -64,6 +69,8 @@ def yaw(source):
 
 # The milestone that says a piece the crane brought lies in its place: its keys hold it there.
 CRANES_SET = "%s_set"
+# What slides off the parts trolley's top deck into its place (parts_trolley.gd "Heavy parts").
+TROLLEY = "parts_trolley"
 assert list(CRANES) == [task for number in POINTS for task in chest_racks.TRIPS[number]]
 # Solids, as [x0, x1, y0, y1, z0, z1] in a piece's own frame, open where the lift's keys come up
 # through it, so the crane's sweep and the hand pass them and stop at a piece set down askew.
@@ -118,6 +125,8 @@ def document():
             slot = {"accepts": kind, "label": chest["parts"][kind]["title"], "pose_source": uid, "requires": list(before)}
             if uid in flown and uid != ROOT_UID:
                 slot.update(support_required=True, source_supports=[RIGGING], undo_requires_support=RIGGING)
+            if chest["parts"][kind].get("carry") == "trolley":
+                slot.update(support_required=True, source_supports=[TROLLEY])
             if kind in AIMS:
                 slot["target_offset"] = AIMS[kind]
             slots[uid] = slot
@@ -158,6 +167,7 @@ def document():
             "items": [dict(items[uid], location="support:" + waits[uid] if uid in waits else "bin") for uid in used],
             "sources": {uid: chest["sources"][uid] for uid in used},
             "supports": {PASSED: {"assemblies": [BUILD], "assembly_ids": [BUILD], "kept_out": "passed_over"}, LIFT: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
+                         TROLLEY: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "trolley"], "place": "trolley"},
                          first: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
                          **{support: {"parts": [items[uid]["kind"]], "item_ids": [uid]} for uid, support in waits.items()}},
             "crane_rigging": {"assemblies": [BUILD], "assembly_ids": [BUILD], "parts": sorted({items[uid]["kind"] for uid in waits}), "item_ids": list(waits)},

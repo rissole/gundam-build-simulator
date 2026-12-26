@@ -4,6 +4,9 @@ extends "res://scripts/equipment.gd"
 ## and no other pickup knows about it. A part on it is at the model location
 ## "trolley"; where it lies is this script's `cargo`. Local frame: length along x,
 ## the side rack toward +z, a push bar at each end.
+## A part too heavy for the hands (`carry` "trolley") lies alone or in a low pile on the
+## top deck. It slides on from its shelf and off into its place on the work, each time with
+## the trolley beside it: "Heavy parts" below.
 const Names = preload("res://scripts/player_names.gd")
 const Hold = preload("res://scripts/equipment_button.gd")
 const Sounds = preload("res://scripts/rig_sounds.gd")
@@ -28,6 +31,13 @@ const HOLE := .02
 const ARM_THICK := .02
 const ARM_PIN := .05
 const LONG_PARTS := 4
+## A heavy part may overhang the deck this wide, this many to a pile; what it slides from
+## or into is no further than BESIDE from the deck's edge.
+const HEAVY_WIDE := .66
+const HEAVY_PILE := 2
+const BESIDE := 1.1
+const SUPPORT := "parts_trolley"
+const SLIDE := 1.2
 const FIT := .005
 const BAR_Y := 1.02
 ## Metres the pusher stands behind the bar, and walks at (player_controller.gd).
@@ -94,6 +104,9 @@ var _rolled := 0.0
 var _turned_off := 0.0
 var _dirty := true
 var _settle := true
+## Heavy parts on their way, uid -> {"from", "rise", "t"} and for one going into the work
+## {"shown", "fitted"}: the piece drawn on the way and the one hidden till it lies there.
+var _slides: Dictionary = {}
 
 func setup(workshop: Node3D) -> void:
 	game = workshop;equipment_id = "parts_trolley";name = "PartsTrolley"
@@ -184,6 +197,9 @@ func attitude(kind: String, at: String) -> Dictionary:
 	var shelf := Basis.from_euler(turn*PI/180)
 	var found := {}
 	var best := INF
+	if heavy(kind):
+		if at=="top":found = _flat(box)
+		if at=="top" or not is_long(kind):_attitudes[key] = found;return found
 	for tip in [Basis.IDENTITY,Basis(Vector3.RIGHT,PI/2),Basis(Vector3.BACK,PI/2)]:
 		for yaw in [0.0,PI/2]:
 			var basis: Basis = (Basis(Vector3.UP,yaw)*tip*shelf).orthonormalized()
@@ -202,6 +218,20 @@ func attitude(kind: String, at: String) -> Dictionary:
 	_attitudes[key] = found
 	return found
 
+## A heavy part lies on its broadest side, its own upright up if it can, its length along the deck.
+func _flat(box: AABB) -> Dictionary:
+	var found := {}
+	var best := INF
+	for tip in [Basis.IDENTITY,Basis(Vector3.RIGHT,PI/2),Basis(Vector3.BACK,PI/2)]:
+		for yaw in [0.0,PI/2]:
+			var basis: Basis = (Basis(Vector3.UP,yaw)*tip).orthonormalized()
+			var size: Vector3 = (Transform3D(basis,Vector3.ZERO)*box).size
+			if size.x+FIT < size.z or size.x > CELLS.x*CELL+FIT or size.z > HEAVY_WIDE:continue
+			if size.y < best-FIT:
+				best = size.y
+				found = {"basis":basis,"size":size,"cells":Vector2i(ceili((size.x-FIT)/CELL),mini(CELLS.y,ceili((size.z-FIT)/CELL)))}
+	return found
+
 ## A part as the game draws it, in its own frame: {"mesh", "transform", "box"}.
 func _drawn(uid: String) -> Dictionary:
 	if not _looks.has(uid):
@@ -218,6 +248,7 @@ func is_long(kind: String) -> bool:
 func stack_limit(kind: String, at: String) -> int:
 	var lies := attitude(kind,at)
 	if at=="rack" or lies.is_empty() or lies.size.y > .25*minf(lies.size.x,lies.size.z):return 1
+	if heavy(kind):return HEAVY_PILE
 	return maxi(1,floori((DECKS[at].room+FIT)/lies.size.y))
 
 func _entry_at(at: String, cell: Array) -> Dictionary:
@@ -333,7 +364,7 @@ func _sync() -> void:
 	for uid in wanted:
 		if not holders.has(uid):
 			var holder := Node3D.new();body.add_child(holder);holder.add_child(game._mesh(uid));holders[uid] = holder
-		holders[uid].transform = wanted[uid]
+		if not _slides.has(uid):holders[uid].transform = wanted[uid]
 	_solidify()
 
 func _load_box(at: String, more: Variant = null) -> Variant:
@@ -371,6 +402,8 @@ func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var bar := _bar_entry()
 	var aim := _aim_entry()
+	var shelf := _shelf_entry()
+	if not shelf.is_empty():result.append(shelf)
 	if not bar.is_empty():
 		var eye: Vector3 = game.camera.global_position
 		var on_bar: bool = game.targeting.aim_score(bar.point,.06) != INF
@@ -420,6 +453,7 @@ func _aim_entry() -> Dictionary:
 	if held.is_empty() and build.is_empty():
 		if met.is_empty():return {}
 		var uid: String = met.uids.back()
+		if heavy(met.kind):return _heavy_entry(met.kind,uid,to_global(at_point))
 		return control_entry(holders[uid],"take:"+uid,game.components.title(met.kind),.3,{"point":to_global(at_point),"input":"pickup","allowed":[body],"allow_body_hit":true})
 	var kind: String = game.model.items[held].kind if not held.is_empty() else ""
 	if deck.is_empty():
@@ -463,6 +497,7 @@ func action_error(action: String) -> String:
 		"push":return "" if grip != 0 or not game.model.hands_occupied() else game.model.set_down_first()
 		"take":return "" if not game.model.hands_occupied() else game.model.set_down_first()
 		"store":return _store_error(action)
+		"load","back","fit":return _slide_error(action)
 	return "Unknown parts trolley control."
 
 func _store_error(action: String) -> String:
@@ -522,8 +557,207 @@ func request(action: String) -> String:
 		if not error.is_empty():return error
 		taken[uid] = {"at":lay.at,"cell":lay.cell,"stood":[global_position.x,global_position.z]}
 		_reconcile();game.components.hold_at(uid,from)
+	elif what=="load":
+		var kind := action.trim_prefix("load:")
+		var uid: String = game.model.find_item(kind,"bin")
+		var from: Transform3D = _on_shelf(kind).global_transform
+		var room := room_for(kind)
+		game.model.slide_part(uid,"bin","trolley")
+		_add(uid,room[0],room[1]);_send(uid,from,.03);_reconcile()
+	elif what=="back":
+		error = game.model.slide_part(action.trim_prefix("back:"),"trolley","bin")
+		_reconcile();_say("thud",-14)
+	elif what=="fit":error = slide_in(action.get_slice(":",1),action.get_slice(":",2),heavy_piece(game.model.slot_definition(action.get_slice(":",1),action.get_slice(":",2)).accepts))
 	game.hud.refresh()
+	if not error.is_empty():return error
 	return ""
+
+# ---------------------------------------------------------------- heavy parts
+
+## Whether the trolley is the machine for a kind.
+func heavy(kind: String) -> bool:
+	return game.model.support_definitions.get(SUPPORT,{}).get("parts",[]).has(kind)
+
+## The heavy piece of a kind that lies on top of its pile here, or "".
+func heavy_piece(kind: String) -> String:
+	for entry in cargo:
+		if entry.kind==kind and heavy(kind):return entry.uids.back()
+	return ""
+
+func _on_shelf(kind: String) -> Node3D:
+	var bin: Variant = game.bins.get(kind)
+	if not is_instance_valid(bin) or not (bin as Node3D).is_visible_in_tree() or int(game.storage.stock_counts.get(kind,0)) <= 0:return null
+	return (bin as Node3D).get_node_or_null("ShelfPart")
+
+## Metres over the floor from the deck's edge to a box in the hall.
+func _off(box: AABB) -> float:
+	var near := to_local(global_position.clamp(box.position,box.end))-Vector3(0,0,DECK_Z)
+	return Vector2(maxf(0,absf(near.x)-HALF.x),maxf(0,absf(near.z)-CELLS.y*CELL/2)).length()
+
+func _off_shelf(kind: String) -> float:
+	var shown := _on_shelf(kind)
+	return INF if shown == null else _off(shown.global_transform*(_drawn(game.type_sources[kind]).box as AABB))
+
+## Why a heavy part can't slide into a connection from where the trolley stands, or "".
+func away_error(owner: String, sid: String) -> String:
+	var kind: String = game.model.slot_definition(owner,sid).accepts
+	var box: AABB = game.components.slot_pose(owner,sid)*(_drawn(game.type_sources[kind]).box as AABB)
+	return "" if _off(box) <= BESIDE else _roll_up(owner)
+
+func _roll_up(owner: String) -> String:return "Roll the parts trolley up to the %s."%Names.inline(Names.assembly(game.model,owner))
+
+## The heavy part on its shelf the player aims at.
+func _shelf_entry() -> Dictionary:
+	for kind in game.model.support_definitions.get(SUPPORT,{}).get("parts",[]):
+		var shown := _on_shelf(kind)
+		if shown == null:continue
+		var bin: Node3D = game.bins[kind]
+		var point: Vector3 = game.targeting._bin_point(bin)
+		if game.camera.global_position.distance_to(point) > game.REACH+.5 or bin.global_basis.z.dot(game.camera.global_position-bin.global_position) <= 0 or game.targeting.aim_score(point,.35) == INF:continue
+		return control_entry(shown,"load:"+kind,game.components.title(kind),.35,{"point":point,"allowed":[bin,body],"allow_body_hit":true,"on_stock":kind,"outline":true,"verb":"Slide on"})
+	return {}
+
+## The heavy part on the deck the player aims at: into its place beside the work, back beside its shelf.
+func _heavy_entry(kind: String, uid: String, point: Vector3) -> Dictionary:
+	var extra := {"point":point,"allowed":[body],"allow_body_hit":true,"outline":true}
+	for place in _places(kind):
+		if away_error(place[0],place[1]).is_empty():return control_entry(holders[uid],"fit:%s:%s"%place,game.components.title(kind),.3,extra.merged({"verb":"Slide in"}))
+	if game.bins.has(kind) and _off_home(kind) <= BESIDE:return control_entry(holders[uid],"back:"+uid,game.components.title(kind),.3,extra.merged({"verb":"Put back"}))
+	return {}
+
+func _off_home(kind: String) -> float:
+	var bin: Node3D = game.bins[kind]
+	return _off(AABB(bin.global_position,Vector3.ZERO))
+
+## The connections that could take a heavy kind now, wherever the trolley stands: [owner, slot].
+func _places(kind: String) -> Array:
+	var result: Array = []
+	var uid := heavy_piece(kind)
+	for owner in game.model.assemblies:
+		if not game.interactable_assembly(owner):continue
+		var slots: Dictionary = game.model.assemblies[owner].slots
+		for sid in slots:
+			if not str(slots[sid]).is_empty() or not game.components.off_trolley(owner,sid) or game.model.slot_definition(owner,sid).accepts != kind:continue
+			if game.components.placement_error(owner,sid,uid).is_empty():result.append([owner,sid])
+	return result
+
+func _slide_error(action: String) -> String:
+	if game.model.hands_occupied():return game.model.set_down_first()
+	if not _slides.is_empty():return "Wait for the %s to lie still."%Names.inline(Names.part(game.model,game.model.items[_slides.keys()[0]].kind))
+	match action.get_slice(":",0):
+		"load":
+			var kind := action.trim_prefix("load:")
+			if _on_shelf(kind) == null:return "Look for the part on its shelf."
+			var room := room_for(kind)
+			if room.is_empty():return "Clear the parts trolley's top deck first."
+			if _off_shelf(kind) > BESIDE:return game.model._machine_move("Lift",kind)
+			return _why_not(game.model.find_item(kind,"bin"),room[0],room[1])
+		"fit":
+			var owner := action.get_slice(":",1);var sid := action.get_slice(":",2)
+			var error: String = game.equipment_access_error(owner)
+			if error.is_empty():error = away_error(owner,sid)
+			return error if not error.is_empty() else game.components.placement_error(owner,sid,heavy_piece(game.model.slot_definition(owner,sid).accepts))
+	return ""
+
+## A heavy part goes off the deck into its place; the model has it there at once.
+func slide_in(owner: String, sid: String, uid: String) -> String:
+	if not _slides.is_empty():return _slide_error("back:")
+	if not holders.has(uid):return "Load the part on the parts trolley."
+	var from: Transform3D = holders[uid].global_transform
+	var result: Dictionary = game.model.install_supported(owner,sid,uid,SUPPORT)
+	if not result.ok:return result.error
+	_reconcile();game.components.sync(owner)
+	var fitted: MeshInstance3D = _fitted(owner,uid)
+	if fitted != null:
+		var shown: MeshInstance3D = game._mesh(uid);add_child(shown);shown.top_level = true
+		fitted.visible = false;_regroup(owner)
+		_send(uid,from,.18);_slides[uid].merge({"owner":owner,"sid":sid,"shown":shown,"fitted":fitted})
+		_draw_slides(0.0)
+	return ""
+
+func _fitted(owner: String, uid: String) -> MeshInstance3D:
+	for piece in game.assembly_node(owner).get_children():
+		if piece.get_meta("component_uid","")==uid:return piece
+	return null
+
+func _regroup(owner: String) -> void:
+	var node: Node3D = game.assembly_node(owner)
+	if node.has_meta("assembly_render_group"):node.get_meta("assembly_render_group").refresh()
+
+## Z takes a heavy part off the work again, back onto the deck.
+func undo(owner: String) -> Dictionary:
+	if not game.model.assemblies.has(owner) or game.model.assemblies[owner].history.is_empty():return {"handled":false,"error":""}
+	var step: Dictionary = game.model.assemblies[owner].history.back()
+	if not game.components.off_trolley(owner,step.slot):return {"handled":false,"error":""}
+	var kind: String = game.model.items[step.uid].kind
+	var error: String = game.equipment_access_error(owner)
+	if error.is_empty() and not _slides.is_empty():error = _slide_error("back:")
+	if error.is_empty():error = away_error(owner,step.slot)
+	if error.is_empty() and room_for(kind).is_empty():error = "Clear the parts trolley's top deck first."
+	if not error.is_empty():return {"handled":true,"error":error}
+	var from: Transform3D = game.components.slot_pose(owner,step.slot)
+	var room := room_for(kind)
+	var result: Dictionary = game.model.undo_supported(owner,SUPPORT)
+	if not result.ok:return {"handled":true,"error":result.error}
+	_add(step.uid,room[0],room[1]);_send(step.uid,from,.18);_reconcile()
+	game.components.sync(owner);game.hud.refresh()
+	return {"handled":true,"error":""}
+
+func _send(uid: String, from: Transform3D, rise: float) -> void:
+	_slides[uid] = {"from":from,"rise":rise,"t":0.0}
+	_say("scrape",-16)
+
+## Each on its way: a little up, across, and down.
+func _draw_slides(delta: float) -> void:
+	for uid in _slides.keys():
+		var slide: Dictionary = _slides[uid]
+		var node: Node3D = slide.shown if slide.has("shown") else holders.get(uid)
+		if not is_instance_valid(node) or (slide.has("shown") and not is_instance_valid(slide.fitted)):
+			if slide.has("shown") and is_instance_valid(slide.shown):slide.shown.queue_free()
+			_slides.erase(uid);continue
+		slide.t = minf(1.0,slide.t+delta/SLIDE)
+		var to: Transform3D = _resting(uid) if not slide.has("shown") else game.components.slot_pose(slide.owner,slide.sid)
+		var from: Transform3D = slide.from
+		# Alike either way up: it needn't roll over for it.
+		if from.basis.y.dot(to.basis.y) < -.5:from.basis = from.basis*Basis(Vector3.BACK,PI)
+		var across := smoothstep(.18,.82,float(slide.t))
+		var way := Transform3D(Basis(from.basis.get_rotation_quaternion().slerp(to.basis.get_rotation_quaternion(),across)),from.origin.lerp(to.origin,across))
+		var high: float = maxf(from.origin.y,to.origin.y)+slide.rise
+		way.origin.y = lerpf(lerpf(from.origin.y,high,smoothstep(0.0,.22,float(slide.t))),to.origin.y,smoothstep(.78,1.0,float(slide.t)))
+		node.global_transform = way*(_drawn(uid).transform as Transform3D) if slide.has("shown") else way
+		if slide.t < 1.0:continue
+		_slides.erase(uid);_say("thud",-10)
+		if slide.has("shown"):slide.shown.queue_free();slide.fitted.visible = true;_regroup(slide.owner)
+		else:node.global_transform = to
+
+func _resting(uid: String) -> Transform3D:
+	for entry in cargo:
+		if uid in entry.uids:return global_transform*_pose(entry,entry.uids.find(uid),uid)
+	return holders[uid].global_transform
+
+## The bars glow while a refusal asks for the trolley (manual_control_guidance.gd).
+func refusal_controls(reason: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if reason.begins_with("Roll the parts trolley") and grip==0:result.assign([_bar(1),_bar(-1)])
+	return result
+
+## Where the manual sends the player for heavy kinds (kind -> pieces it still takes): the
+## part on its shelf, and the trolley until it stands beside it.
+func heavy_sources(wanted: Dictionary) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var beside := false
+	for kind in wanted:
+		var here := int(kinds().get(kind,0))
+		if here >= wanted[kind] or (here > 0 and (not _loading() or room_for(kind).is_empty())):continue
+		var shown := _on_shelf(kind)
+		if shown == null:continue
+		result.append({"bin":kind,"node":shown,"point":shown.global_transform*(_drawn(game.type_sources[kind]).box as AABB).get_center()})
+		beside = beside or _off_shelf(kind) <= BESIDE
+	if not result.is_empty() and grip==0 and not beside:
+		var eye: Vector3 = game.camera.global_position
+		var bar := _bar(1 if eye.distance_to(bars[1].global_position) < eye.distance_to(bars[-1].global_position) else -1)
+		result.append({"push":true,"node":bar.node,"point":bar.point})
+	return result
 
 ## An undone part goes back where it lay on the trolley: false, for its shelf, where that
 ## place is no longer free or the trolley has been pushed away since.
@@ -538,8 +772,9 @@ func take_back(uid: String) -> bool:
 	return true
 
 ## The ghost of the part in hand where a click would set it down.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_ghost.visible = false
+	if not _slides.is_empty() and not game.paused:_draw_slides(delta)
 	if _spot.is_empty() or game.paused or game.target.get("controller")!=self or not str(game.target.action).begins_with("store:"):return
 	var uid: String = game.model.held_item()
 	if uid.is_empty() or _spot.cell[0] < 0:return
@@ -584,7 +819,7 @@ func physics(delta: float) -> void:
 		ahead = float(keys.movement_pressed(KEY_W))-float(keys.movement_pressed(KEY_S))
 		turn = float(keys.movement_pressed(KEY_A))-float(keys.movement_pressed(KEY_D))
 		var top := RUN if keys.movement_pressed(KEY_SHIFT) else WALK
-		var full := minf(PICK_UP+PER_PIECE*pieces(),HEAVIEST)
+		var full := HEAVIEST if cargo.any(func(entry):return heavy(entry.kind)) else minf(PICK_UP+PER_PIECE*pieces(),HEAVIEST)
 		# `speed` is along the cart's own +x, whichever end pushes.
 		speed = move_toward(speed,forward*ahead*top,delta*maxf(top,absf(speed))/full)
 		spin = move_toward(spin,turn*TURN,delta*TURN/(full*.6))
