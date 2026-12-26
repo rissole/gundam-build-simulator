@@ -180,7 +180,9 @@ func reloaded() -> void:
 	Save.delete(path)
 	expect(error.is_empty() and game != null,"the finished hall saves and loads: "+error)
 	if game == null:return
-	var left: Array = stands().keys().filter(func(support):return not gone(support))
+	# The hand-built shell waits on the core's stand (KEPT): that one isn't empty.
+	expect(game.model.assemblies.power_core.location == "support:core_shell_stand" and not gone("core_store"),"loaded, the core's stand still carries the shell")
+	var left: Array = stands().keys().filter(func(support):return not gone(support) and support != "core_store")
 	expect(left.is_empty(),"loaded, every empty stand is simply down: "+str(left))
 	expect(game.player.global_position.distance_to(stood) < .1,"the player saved where a post stood is put back there: "+str(game.player.global_position))
 	ran.append("reloaded")

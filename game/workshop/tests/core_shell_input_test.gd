@@ -121,8 +121,9 @@ func on_its_stand() -> void:
 	stand = Vector3.ZERO
 	await frames(6)
 	expect(at(SHELL) == "support:"+Saddles.STAND and game.runtime.node(SHELL).global_transform.is_equal_approx(saddles.places[Saddles.STAND]),"with the prepared core on the rig the shell stands on the stand: "+at(SHELL))
-	var last: String = game.model.assemblies[SHELL].history.back()
-	await undo()
+	var last: String = game.model.assemblies[SHELL].history.back().slot
+	expect(await aim_from_floor("beside the stand, at the shell",func():return middle(SHELL),func():return target().get("undoes","") == SHELL and key_line() == "Z Undo"),"the shell can be aimed at on the stand and offers Z "+shown()+" / "+key_line())
+	driver.tap(KEY_Z);await frames(4)
 	expect(not filled(SHELL,last) and at(SHELL) == "support:"+Saddles.STAND,"Z takes off its last piece there: "+last+" "+toast())
 	await put(last)
 	expect(game.model.milestone(SHELL,"ready"),"and it is whole again")
@@ -134,6 +135,7 @@ func keel_rails() -> void:
 	var home: Transform3D = game.bodies[SHELL].global_transform
 	await frames(60)
 	expect(game.bodies[SHELL].global_transform.is_equal_approx(home),"the bare rail stands still on its shelf")
+	expect(game.components.shelf_of(SHELL) == game.bins["pc-201"],"and that is its own place on the shelf, not the floor in front "+str(home.origin))
 	expect((await cue()).work == "template:core","INSERT is the first thing to do")
 	expect(saddles.station_error() == Saddles.INSERT_FIRST and saddles.refusal_controls(Saddles.INSERT_FIRST).size() == 1,"without the core supports the saddles refuse, and INSERT lights")
 	await insert()

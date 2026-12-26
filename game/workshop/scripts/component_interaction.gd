@@ -542,6 +542,11 @@ func _on_shelf(owner: String) -> Node3D:
 	var bin: Node3D = game.bins.get(definition(owner).slots[definition(owner).root_slot].accepts)
 	return bin.get_node_or_null("ShelfPart") if bin != null else null
 
+## Whether `owner` is still the bare first piece its shelf shows: that place is always its
+## own, and its box may cut the shelf it lies on.
+func _bare_on_shelf(owner: String) -> bool:
+	return _on_shelf(owner) != null and game.model.assemblies[owner].history.is_empty()
+
 ## The shelf a build's bare first piece stands on, or null when it is anywhere else.
 func shelf_of(owner: String) -> Node3D:
 	var shown := _on_shelf(owner)
@@ -624,6 +629,7 @@ func _lowered(solids: Array[CollisionShape3D], pose: Transform3D, far: float, ot
 func _room_at_home(owner: String) -> Variant:
 	looks += 1
 	var home := home_pose(owner)
+	if _bare_on_shelf(owner):return home
 	var body: WorkshopPart = game.bodies[owner]
 	var box: AABB = home*SolidHandling.bounds(body)
 	var along := Vector3.RIGHT if box.size.x > box.size.z else Vector3.BACK
@@ -731,7 +737,7 @@ func place_loose(builds: Array, stood: Dictionary = {}) -> void:
 					pose = _lowered(solids,pose,.3,others) if _fits(solids,pose,others) else null
 			elif turn == 1:
 				# Lying on its shelf it touches it.
-				if _fits(solids,home_pose(build).translated(Vector3.UP*.001),others):pose = home_pose(build)
+				if _bare_on_shelf(build) or _fits(solids,home_pose(build).translated(Vector3.UP*.001),others):pose = home_pose(build)
 			else:
 				_set_down.erase(build)
 				pose = set_down_pose(build)

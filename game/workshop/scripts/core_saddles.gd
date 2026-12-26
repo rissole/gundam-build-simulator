@@ -87,6 +87,20 @@ func _place(body: Node3D, pose: Transform3D) -> void:
 	body.force_update_transform()
 	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,pose)
 
+## Finished, the shell has no open connection to aim at, and the manual has gone on to
+## the coils: aimed at itself, Z still takes its last piece off.
+func controls() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not _location().begins_with("support:") or not game.model.milestone(BUILD,"ready") or game.model.hands_occupied():return result
+	var body: Node3D = game.bodies[BUILD]
+	if game.camera.global_position.distance_to(body.global_position) > game.SNAP_DISCOVERY_RANGE+2.0:return result
+	var hit: Dictionary = game.targeting.pickup_surfaces.aim_hit(body,game.camera,game.SNAP_DISCOVERY_RANGE)
+	if hit.is_empty():return result
+	result.append(control_entry(body,"undo_shell",game.build_label(BUILD),.05,{"point":hit.point,"allowed":[body],"allow_body_hit":true,"undoes":BUILD,"held_key":"Z","verb":"Undo"}))
+	return result
+
+func action_error(action: String) -> String:return "" if action == "undo_shell" else super(action)
+
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func manual_subject(_objective: Dictionary) -> String:return "Heavy module rig"
 func command_label(_action: String, _task: String = "") -> String:return "set the narrow keel rail on the saddles"
