@@ -418,6 +418,20 @@ New player text (object to any in play):
   - "Pick up the bare <build> first." / "Pick up the <build> first." (guards; no way to see them in play is known)
 - Rack prompts (new): "Finished coil" / "Finished lead" with "E" "Swap"; a build's name with "Click" "Place".
 
+## Chest's largest parts on floor racks — 2026-12-26
+
+Three racks by the chest, core and backpack stands hold the 39 pieces that don't fit aisle 6. Two build trestles wait by the chest lift. The six leg members now stand on one floor frame. The pieces can't be lifted yet: the chest's build steps, the floor hoist and its crane trips are separate work.
+
+Load "Left-foot frame" (`./play.command -- --stage=foot`). All of it shows as soon as the stage loads.
+
+- [ ] **Go to** the racks around the chest stand, west of the lifts. **Judge:** can you find a part by its number without crouching?
+- [ ] **Go to** the leg members, north of those racks. **Judge:** does the floor frame look like one stand, or is it in your way?
+- [ ] **Go to** the trestles beside the chest lift. **Judge:** are they in your way there?
+
+New text: 27 part cards in the shelf cards' form (number and name). A carried part that hits one is refused by "chest rack" or "trestle". No signs.
+
+Automated: `chest_racks_test`, `workshop_smoke_test` (70 islands, 10 narrow gaps). Pictures of the running game: `racks-*` in `look_places.json`.
+
 ## Chest parts on their shelves — 2026-12-26
 
 Swarm packet I1. 656 of the chest's 695 pieces are stocked: its own parts in the back half of aisle 6, behind the shoulders and head, and its screws in

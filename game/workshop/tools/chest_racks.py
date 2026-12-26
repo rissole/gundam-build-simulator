@@ -12,6 +12,7 @@ from functools import lru_cache
 import chest_storage
 
 BED = .28          # the underside of what lies on bearers
+LOW_BED = .20      # of the tall rail halves, on rubber on the skid itself: the hoist lifts them by the top
 GROUP = .12        # between two numbers
 PIECE = .10        # between two pieces of one number, and between lines
 PLY = .04          # between two plates of a pair
@@ -30,7 +31,8 @@ RACKS = {
 # Row A's lines of stock (z), either side of the rail the tall pieces stand against.
 NORTH, RAIL_Z, SOUTH = (33.19, 33.63), 33.685, 33.735
 NORTH_LINE = [("CH-221", LIES), ("CH-227", LIES), ("CH-101", ALONG), ("CH-102", AS_BUILT), ("CH-211", AS_BUILT)]
-SOUTH_LINE = ["CH-356", "CH-131", "CH-132", "CH-205-L", "CH-205-R", "CH-206-L", "CH-206-R", "CH-231", "CH-202"]
+SOUTH_LINE = ["CH-356", "CH-131", "CH-132", "CH-205-L", "CH-205-R", "CH-206-L", "CH-206-R", "CH-202"]
+BACKPACK_EAST = -5.75   # the backpack's stand, a walkway south of the row
 PAIRS = {"CH-227", "CH-101", "CH-102", "CH-107"}   # one on top of the other
 LEANS = {"CH-205-L": .72, "CH-205-R": .72, "CH-206-L": .72, "CH-206-R": .72, "CH-231": 1.30}  # the rail's height over the bed
 HOIST_BAY = (-5.99, -4.60)
@@ -107,7 +109,11 @@ def row_a():
         lean = dict(lean=r(BED + LEANS[number])) if number in LEANS else {}
         out.append(place(number, "chest_rack_a", "south", stock, AS_BUILT, "bearers", bearers=[r(-w * .3), r(w * .3)], **lean))
         at += n * w + (n - 1) * PIECE + GROUP
-    assert at - GROUP <= x1
+    # The rail halves are the hoist's. Only south of the row's east end has it room to stand.
+    w, h, d = turned("CH-231", AS_BUILT)
+    xs = [x1 - .10 - w / 2 - k * (w + PIECE) for k in range(parts()["CH-231"]["count"])]
+    assert at <= min(xs) - w / 2 and min(xs) - .45 > BACKPACK_EAST, "the hoist's way in"
+    out.append(place("CH-231", "chest_rack_a", "south", [[x, LOW_BED, SOUTH + d / 2] for x in xs], AS_BUILT, "bearers", bearers=[r(-w * .3), r(w * .3)], lean=r(LOW_BED + LEANS["CH-231"])))
     return out
 
 
@@ -149,7 +155,9 @@ def rack_b2():
         for number in behind:
             turn = AS_BUILT if number == "CH-127" else ALONG
             w, h, d = turned(number, turn)
-            out.append(place(number, "chest_rack_b2", "south", [[x, BED, z + d / 2]], turn, "bearers", bearers=[-.42, .42] if number == "CH-127" else [-.70, .70]))
+            out.append(place(number, "chest_rack_b2", "south", [[x, BED, z + d / 2]], turn, "bearers", bearers=[-.42, .42] if number == "CH-127" else [-.70, .70],
+                             # One band lies behind the other: each is taken at its own card.
+                             **({} if number == "CH-127" else dict(aside=-.32 if number.endswith("L") else .32))))
             z += d + PIECE
         assert z - PIECE <= z1 + 1e-3, front
         at += wide + GROUP

@@ -17,6 +17,8 @@ const RAIL := .08
 const POST := .06
 ## A card on the skid leans back to be read from above.
 const LEAN := -35.0
+## Not aisle 6's "chest": its sign lamp (pick_lights.gd) must not send anyone there for these.
+const SECTION := "chest_racks"
 var storage: Node
 var data: Dictionary
 ## kind -> {bin, props, solids, packing, stock (the pieces' poses in the world, the next to go first), card}
@@ -82,7 +84,8 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 		if place.facing == "north":z1 = float(data.rail_z)-.025
 		else:z0 = float(data.rail_z)+.025
 	var under: float = place.stock.map(func(at):return at[1]).min()
-	var deep := BEARER if place.bed == "bearers" else BEARER-.02
+	# On the low bed the rubber is on the skid itself.
+	var deep: float = minf(BEARER if place.bed == "bearers" else BEARER-.02,under-PAD-TOP)
 	var seen := {}
 	for at in place.stock:
 		for dx in place.bearers:
@@ -91,8 +94,8 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 			seen[x] = true
 			var key := "%s_%.3f_%.2f_%.2f"%[place.bed,x,z0,under]
 			if not bearers.has(key):
-				bearers[key] = "bearer_"+key
-				_member(bearers[key],Vector3(x,under-PAD-deep/2,(z0+z1)/2),Vector3(.07,deep,z1-z0),"frame","rail_0" if place.bed == "bearers" else "beam_front")
+				bearers[key] = "bearer_"+key if deep > .001 else "rail_1"
+				if deep > .001:_member(bearers[key],Vector3(x,under-PAD-deep/2,(z0+z1)/2),Vector3(.07,deep,z1-z0),"frame","rail_0" if place.bed == "bearers" else "beam_front")
 			var half: float = place.size[2]/2
 			_build.block("pad_%s_%.3f"%[id,x],Vector3(x,under-PAD/2,at[2]),Vector3(.056,PAD,half*2-.03),"pad",bearers[key])
 			# A stop before what could slide off, where the rack has the room.
@@ -160,11 +163,11 @@ func _bin(frame: Node3D, rack: Dictionary, place: Dictionary) -> Transform3D:
 	var turn := Basis(Vector3.UP,PI) if north else Basis.IDENTITY
 	# Taken from its rack's edge, wherever its pieces stand behind it.
 	var edge: float = rack.bounds[2]+.27 if north else rack.bounds[3]-.27
-	var bin: StaticBody3D = storage._new_bin(frame,place.kind,"chest",Vector3.ZERO,false)
+	var bin: StaticBody3D = storage._new_bin(frame,place.kind,SECTION,Vector3.ZERO,false)
 	bin.basis = turn
 	var size := AssemblyRuntime.vec(place.size)
 	var stock: Array[Vector3] = [];stock.assign(place.stock.map(func(at):return AssemblyRuntime.vec(at)))
-	var record := {"bin":bin,"props":[],"solids":[],"packing":null,"stock":stock,"edge":edge,"size":size}
+	var record := {"bin":bin,"props":[],"solids":[],"packing":null,"stock":stock,"edge":edge,"size":size,"aside":float(place.get("aside",0.0))}
 	var mesh: MeshInstance3D = storage.game._mesh(storage.game.type_sources[place.kind])
 	var basis := turn.inverse()*Basis.from_euler(AssemblyRuntime.vec(place.turn)*PI/180.0)
 	var bounds: AABB = Transform3D(basis,Vector3.ZERO)*mesh.mesh.get_aabb()
@@ -183,14 +186,14 @@ func _bin(frame: Node3D, rack: Dictionary, place: Dictionary) -> Transform3D:
 		var high: float = stock[0].y-stock[1].y-size.y
 		for dx in place.bearers:storage._member(strips,Builder.painted(Builder.plain_box(Vector3(.056,high,size.z-.06)),"pad"),turn.inverse()*Vector3(dx,0,0)-Vector3.UP*high/2)
 		record.packing = strips
-	bin.set_meta("stands",size.y);bin.set_meta("deck_x",0.0)
+	bin.set_meta("stands",size.y);bin.set_meta("deck_x",(turn.inverse()*Vector3(-record.aside,0,0)).x)
 	bin.set_meta("opening",Vector2(size.x/2,size.y+.12))
 	# Its card: on the skid's face, or on the shelf's beam.
 	var width := .16 if place.bed == "slot" else .20
 	var high: bool = place.bed == "deck"
 	var xs: Array = stock.map(func(at):return at.x)
 	var middle: float = (xs.min()+xs.max())/2
-	if rack.id == "chest_rack_b2" and not north and place.number != "CH-127":middle += -.32 if place.number.ends_with("L") else .32
+	middle += record.aside
 	var out := Vector3(0,0,-1.0 if north else 1.0)
 	var face: float = rack.bounds[2] if north else rack.bounds[3]
 	var clip := Transform3D(turn if high else turn*Basis(Vector3.RIGHT,deg_to_rad(LEAN)),Vector3(middle,1.27 if high else .17,face)+out*(.004 if high else .040))
@@ -210,7 +213,7 @@ func restock(kind: String, count: int) -> void:
 	var stock: Array[Vector3] = record.stock
 	var next: int = clampi(stock.size()-count,0,stock.size()-1)
 	var bin: Node3D = record.bin
-	bin.position = Vector3(stock[next].x,stock[next].y,record.edge)
+	bin.position = Vector3(stock[next].x+record.aside,stock[next].y,record.edge)
 	var back := bin.basis.inverse()
 	for k in stock.size():
 		var here: bool = k < count
