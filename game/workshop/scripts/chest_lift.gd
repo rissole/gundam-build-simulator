@@ -241,6 +241,14 @@ func _last_piece() -> Array[Dictionary]:
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	return controls().filter(func(entry):return entry.action == "up") if reason == RAISE_FIRST else ([] as Array[Dictionary])
 
+# In the manual the crane's trips to it ask for Up while it is down (author_chest_build.py).
+const MANUAL_COMMANDS = ["up"]
+func manual_commands() -> Array:return MANUAL_COMMANDS
+func command_label(action: String, _task: String = "") -> String:return "Raise the lift" if action == "up" else ""
+func manual_subject(_objective: Dictionary) -> String:return "Chest lift"
+func manual_state() -> Dictionary:return {"raised":_at_stop(1)}
+func manual_effect(objective: Dictionary) -> Dictionary:return {"raised":true} if objective.get("command","") == "up" else {}
+
 func action_error(action: String) -> String:
 	if action in ["up","down"]:return _obstruction(1 if action == "up" else -1)
 	if action == "undo_base":return ""
@@ -281,12 +289,9 @@ func _way_out() -> Dictionary:
 
 func _beside_ladder(body: Object) -> String:
 	var named: String = Names.obstacle(game.model,body)
-	if named == Names.EQUIPMENT.parts_trolley:return "Roll the parts trolley away from the pit ladder."
-	if named == Names.EQUIPMENT.mobile_platform:return "Move the mobile platform away from the pit ladder."
 	if named == Names.EQUIPMENT.service_crane:return Motion.CRANE_IN_THE_WAY
-	if body is CollisionObject3D and body.collision_layer & PhysicsLayers.LOOSE_PARTS and not named.is_empty():
-		return "Move the loose %s away from the pit ladder."%Names.inline(named)
-	return "Clear the floor beside the pit ladder."
+	var away: String = Motion.away(game.model,body,"pit ladder")
+	return away if not away.is_empty() else "Clear the floor beside the pit ladder."
 
 ## Whether the player stands in the pit, on the lowered plate or the frame.
 func in_pit() -> bool:

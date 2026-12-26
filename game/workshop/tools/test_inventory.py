@@ -24,6 +24,7 @@ ROUTINE = (
     'crane_ride_pauldrons_test',  # Both pauldrons ridden from behind the gantry to the shoulders (crane ride clearance).
     'crane_ride_head_test',  # The head's five pieces ridden from behind the gantry to the Heavy Module Bay (crane ride clearance).
     'chest_base_input_test',  # Both of the chest's side beams flown onto its lift by real input; saves, undo and the lift's refusals on the way.
+    'chest_base_refusals_input_test',  # What the beams' crane trips say with the lift lowered, the gantry in the way, or a trolley where the platform lands, by real input.
     'chest_lift_ground_test',  # Nothing stands in the chest lift's ground in any stage of the picker.
     'chest_lift_guard_input_test',  # What stops the chest lift and the open pit's edge; a save on its moving plate.
     'floor_hoist_edge_input_test',  # A part on the floor hoist swung onto low crates, the mobile platform and the parts trolley: never inside, S and the pump take it off, not stood on what rolls.
@@ -88,6 +89,7 @@ ROUTINE = (
     'chest_base_trolley_input_test',  # The chest base's keel and flange floors from their shelves over the parts trolley into the base by real input.
     'chest_base_legs_input_test',  # The chest base's hand-built leg pages, from the feet's pins to the tie rods, by real input.
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift, and Z.
+    'leg_engine_storage_test',  # Aisles 1 and 5: both calf engines' parts on their shelves, each seen and taken by real input (EN2).
     'core_shell_input_test',  # The core shell by real input: INSERT, the narrow keel rail onto the saddles and off, all three pages, refusals, undo, save and load.
     'core_clamps_input_test',  # The core's lid clamps by real input: INSERT, the grip, Down and Up, every refusal, and what the backpack and the crane wait for.
     'core_crane_ends_test',  # The crane's bridge and yoke on the core: on from behind the flange, clear in its notches, over the rig and into the chest.
@@ -189,6 +191,7 @@ ROUTINE = (
     'wrong_part_refusal_test',  # Every page's pocket parts clicked with each lookalike: the refusal names the right part (playtest 2026-12-24).
     'wrong_part_input_test',  # The wrong screw at a highlighted hole on the live game: prompt, click, card mark, lit control.
     'test_chest_parts',
+    'test_leg_engine_parts',
     'test_core_parts',
     'test_foot_sources',  # FA-02 identity contract, part frames and placeholders (fa02-identity-switch-plan.md §8).
     'test_play_command',
@@ -317,6 +320,7 @@ STAGED = {
     'chest_base_trolley_input_test': 'chest_base',
     'chest_base_hand_input_test': 'chest_base',
     'chest_base_legs_input_test': 'chest_base',
+    'chest_base_refusals_input_test': 'chest_base',
     'chest_lift_ground_test': 'foot',
     'chest_lift_guard_input_test': 'foot',
     'chest_lift_input_test': 'foot',

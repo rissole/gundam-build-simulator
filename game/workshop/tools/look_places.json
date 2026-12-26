@@ -906,6 +906,111 @@
    ]
   },
   {
+   "id": "shelf-engine-bulkhead",
+   "title": "Calf engine: bulkhead, injector ring and small drawers, aisle 1",
+   "stage": "foot",
+   "feet": [
+    11.0,
+    0,
+    -15.4
+   ],
+   "look": [
+    8.45,
+    1.1,
+    -16.8
+   ]
+  },
+  {
+   "id": "shelf-engine-chamber",
+   "title": "Calf engine: chamber and its seal, aisle 1",
+   "stage": "foot",
+   "feet": [
+    11.0,
+    0,
+    -19.4
+   ],
+   "look": [
+    8.45,
+    1.0,
+    -20.2
+   ]
+  },
+  {
+   "id": "shelf-engine-bells",
+   "title": "Calf engine: bell shells, clamp halves and belt wire, aisle 1",
+   "stage": "foot",
+   "feet": [
+    9.3,
+    0,
+    -12.4
+   ],
+   "look": [
+    11.9,
+    1.1,
+    -11.4
+   ]
+  },
+  {
+   "id": "shelf-engine-bands",
+   "title": "Calf engine: belt, collar bands and retaining ring, aisle 1",
+   "stage": "foot",
+   "feet": [
+    9.3,
+    0,
+    -16.4
+   ],
+   "look": [
+    11.9,
+    1.1,
+    -16.8
+   ]
+  },
+  {
+   "id": "shelf-engine-covers",
+   "title": "Calf engine: head cover, inner wall and plug, aisle 1",
+   "stage": "foot",
+   "feet": [
+    9.5,
+    0,
+    -19.2
+   ],
+   "look": [
+    11.9,
+    1.0,
+    -20.5
+   ]
+  },
+  {
+   "id": "shelf-engine-end",
+   "title": "Calf engine: bricks, looms and thin rings, aisle 1's end wall",
+   "stage": "foot",
+   "feet": [
+    10.175,
+    0,
+    -19.2
+   ],
+   "look": [
+    10.175,
+    1.0,
+    -21.35
+   ]
+  },
+  {
+   "id": "shelf-engine-liner",
+   "title": "Calf engine: heat blanket and bronze liner, aisle 5",
+   "stage": "foot",
+   "feet": [
+    -5.2,
+    0,
+    -16.4
+   ],
+   "look": [
+    -7.75,
+    1.0,
+    -17.0
+   ]
+  },
+  {
    "id": "deep-foot-1",
    "title": "Leg drives, behind aisle 1",
    "stage": "foot",

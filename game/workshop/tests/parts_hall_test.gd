@@ -12,7 +12,7 @@ const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_tor
 ## What more than one of the foot, the hip, the legs and the power core has fetched,
 ## and the core's other screws.
 const Core = preload("res://scripts/core_parts.gd")
-const SHARED = ["H-06016","H-06020","H-08030","H-10020","H-10025","H-10040","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","W-12","W-16","W-20","W-24","W-36"]
+const SHARED = ["H-06016","H-06020","H-06050","H-08025","H-08030","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
@@ -102,6 +102,8 @@ func sections_of(family: String) -> Array:
 	if family in SHARED:return ["fasteners"]
 	# The chest's own screws, pins and seals stand with it, whatever their number starts with.
 	if column_of(family).get("section","")=="chest":return ["chest"]
+	# So do the calf engine's, in aisle 1.
+	if Core.data(Core.ENGINE).parts.has(family.to_lower()) and not family.begins_with("LG-"):return ["leg_drives"]
 	if family in ["H-24060","H-24120","S-12050"]:return PREFIX.FA
 	if family in ["H-36090","H-24090","S-36140","S-24090"]:return PREFIX.LG
 	return PREFIX.get(family.get_slice("-",0),[])
@@ -167,7 +169,8 @@ func stock() -> void:
 		var column: Dictionary = column_of(part.family)
 		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m"] or part.family in SHARED
 		# The chest's long pocket strips stand on a shelf; its small drawers have a cabinet of their own.
-		if section=="chest":drawer = column.type in ["c","m","h"]
+		# So do the calf engine's thin seals.
+		if section=="chest" or Core.data(Core.ENGINE).parts.has(kind) and section!="fasteners":drawer = column.type in ["c","m","h"]
 		if bins.has(kind) or game.bins.get(kind)!=node or section not in allowed:errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind+" drawer")
 		var light := Lights._lamp_at(node)
@@ -200,6 +203,8 @@ func stock() -> void:
 			# thinnest) and the leg's service block (0.544 m) may overhang the
 			# 0.54 m shelf by up to 1 cm.
 			var half_depth: float = .281 if kind in ["pv-530-l","pv-530-r","lg-250-l"] and prop.has_meta("visual_model") else .271
+			# The calf engine's bronze liner on its side is 0.574 m deep; its rack is 0.576.
+			if kind=="lg-642":half_depth = .2871
 			if bounds.position.z<-half_depth or bounds.end.z>half_depth:errors.append(kind+" deeper than its shelf")
 		bins[kind] = true
 	expect(obscured.is_empty(),"Every printed card clears its pick lamp: "+str(obscured.slice(0,8)))
@@ -326,6 +331,8 @@ func fitted_bays() -> void:
 			wanted = {"deck_80":[Vector3.UP*.21],"divider_166":[Vector3.UP*.21],"bar_80":[Vector3(0,.66,-.006)]}
 		elif column.type=="P":
 			wanted = {"deck_160":[Vector3.UP*.21],"bar_160":[Vector3(0,.66,-.006)]}
+			# The bronze liner on its side is as deep as its rack: no bar across it.
+			if "LG-642" in column.families:wanted.erase("bar_160")
 		elif column.type=="T":
 			wanted = {"deck_80":[Vector3.UP*.21],"bar_80":[Vector3(0,.66,-.006)]}
 		elif column.type in ["w","f","g"]:
@@ -527,6 +534,52 @@ func hardware_aim() -> void:
 			game._update_target()
 			if game.target.get("action","")!="turn:prep4":lost.append("%d, %.1f: %s"%[turn,out,str(game.target.get("kind",game.target.get("type","none")))])
 	expect(lost.is_empty(),"A control in front of the bank keeps the aim out to its edge: "+str(lost))
+
+## The drawn part's faces cut down to a box in `frame`: what of the part is in it.
+func inside(prop: MeshInstance3D, frame: Transform3D, box: AABB) -> PackedVector3Array:
+	var found := PackedVector3Array()
+	var sides: Array[Plane] = []
+	for axis in 3:
+		var way := Vector3.ZERO;way[axis] = 1
+		sides.append(Plane(way,box.end[axis]));sides.append(Plane(-way,-box.position[axis]))
+	var points: PackedVector3Array = frame.affine_inverse()*prop.global_transform*prop.mesh.get_faces()
+	for i in range(0,points.size(),3):
+		var piece := points.slice(i,i+3)
+		for side in sides:
+			if not piece.is_empty():piece = Geometry3D.clip_polygon(piece,side)
+		found.append_array(piece)
+	return found
+
+## Every rail a part leans on is over its deck, and the part touches its face and isn't in it: rubber
+## 5 mm thick, upright behind a part that leans 6 to 10 degrees. And nothing in a panel rack is in its bars.
+func rails() -> void:
+	# The shin harness and the core's PC-215 aren't flat behind: their rails stand further off.
+	const HOLLOW := ["lg-512","pc-215"]
+	var wrong := []
+	var seen := 0
+	for kind in game.bins:
+		var bin: Node3D = game.bins[kind]
+		if not bin.has_node("ShelfPart"):continue
+		for rail in [bin.get_node_or_null("PanelRail"),bin.get_node_or_null("LeanRail")]:
+			if rail==null:continue
+			seen += 1
+			var panel: bool = rail.name=="PanelRail"
+			var face: Transform3D = rail.global_transform*(Transform3D(Basis(Vector3.UP,PI),Vector3.FORWARD*.02) if panel else Transform3D.IDENTITY)
+			var half := Vector2(rail.get_meta("width")/2,.03 if panel else .015)
+			var gap := INF
+			for point in inside(bin.get_node("ShelfPart"),face,AABB(Vector3(-half.x,-half.y,-.6),Vector3(half.x*2,half.y*2,1.2))):gap = minf(gap,point.z)
+			if gap<-.0026 or gap>(.13 if kind in HOLLOW else .005) or bin.to_local(face.origin).y<half.y:wrong.append("%s %s: %.1f mm off, %.0f mm up"%[kind,rail.name,gap*1000,bin.to_local(face.origin).y*1000])
+	expect(seen>40 and wrong.is_empty(),"All %d rails parts lean on are over their decks, touching the part and not in it: %s"%[seen,str(wrong)])
+	var cut := []
+	for family in ["PD-100-A","HD-110","HD-100","PV-520","LG-441","LG-455-B","LG-642"]:
+		var prop: MeshInstance3D = game.bins[game.storage.by_family[family]].get_node("ShelfPart")
+		var around: AABB = prop.global_transform*prop.mesh.get_aabb()
+		for batch in game.storage.fitting_batches:
+			if batch.model not in ["steel","bar_160"]:continue
+			for pose: Transform3D in batch.poses:
+				var box: AABB = batch.full.get_aabb()
+				if around.intersects(pose*box) and inside(prop,pose,box.grow(-.003)).size()>0:cut.append("%s in a bar at %s"%[family,str(pose.origin)])
+	expect(cut.is_empty(),"The panel racks' bars pass clear of what stands in them: "+str(cut))
 
 func panel_racks() -> void:
 	# Each on its column's low deck, at the column's centre.
@@ -863,6 +916,7 @@ func run() -> void:
 	stock()
 	hip_cylinder_kit()
 	hardware_stock()
+	rails()
 	panel_racks()
 	deep_aisles()
 	carried_clear()

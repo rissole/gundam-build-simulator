@@ -18,7 +18,7 @@ t2,Crank stands,torque wrench,head up,W-10,Washer M10,4,20x20x2,steel,Spreads th
 t2,Crank stands,torque wrench,head up,H-10030,Bolt M10×30,4,40x15x15,steel,Holds the stand,Threads in the bulkhead,Its thread,torque wrench,pocket,
 t2,Crank stands,torque wrench,head up,D-06018,Dowel 6×18,2,18x6x6,hardened steel,"One is the crank's stop, shut and at full throttle; the other sets the motor true",Driven into the stand,Tight in its hole,mallet,pocket,
 t3,Crankshaft,lay in,head up,LG-610,Connecting rod,1,58x50x16,forged steel,Turns the crank's circle into the rod's up and down,"Pinned in the fork, capped round the crank",Its pin,hand,hand,
-t3,Crankshaft,lay in,head up,LG-611,Connecting rod pin,1,42x12x12,hardened steel,The hinge between fork and connecting rod,A spring ring at each end,Tight in the fork,hand,pocket,
+t3,Crankshaft,lay in,head up,LG-611,Connecting rod pin,1,42x12x12,hardened steel,The hinge between fork and connecting rod,"A spring ring at each end, in a groove of the pin",Tight in the fork,hand,pocket,
 t3,Crankshaft,lay in,head up,R-12,Spring ring Ø12,2,19x19x1,spring steel,Keeps the pin in,Snaps into the pin's groove,Its own spring,hand,pocket,
 t3,Crankshaft,lay in,head up,LG-612,Crankshaft,1,118x44x44,forged steel,"Pushes and pulls the throttle rod: five twelfths of a turn opens the engine, back again shuts it",Two bearings under caps,Lies in both stands and in the connecting rod,hand,hand,
 t3,Crankshaft,lay in,head up,B-20042,Bearing 20×42,2,42x42x12,bearing steel,Lets the crank turn under the engine's full push,"Pressed on the crank before that goes in, clamped by a cap",Tight on the shaft,hand,pocket,"Sealed ball bearing, 42 mm"
@@ -35,7 +35,7 @@ t6,Metering valves,long screws,head up,LG-616,Metering valve,2,121x84x54,machine
 t6,Metering valves,long screws,head up,H-08140,Screw M8×140,4,148x12x12,steel,Holds the valve through its whole height,Threads in the bulkhead,Its thread,torque wrench,pocket,
 t7,Needles,screw down until they touch,head up,LG-618,Needle,2,78x24x24,bronze,Shuts the feed on its seat and opens it in step with the plug,"Threads into the yoke, turned from above",Its thread,hand,pocket,
 t7,Needles,screw down until they touch,head up,LG-619,Valve plug,2,40x35x12,steel,Closes the valve once its needle is set,Threads into the valve,Its thread,torque wrench,pocket,
-e4,Spring and plug,squeeze with the nut,bell up,LG-620,Plug spring,1,180x146x146,spring steel,Shuts the engine by itself when the power goes,"Squeezed between guide and plug: 200 mm long when free, 180 shut, 157 open",Stands on the rod guide's flange,hand,hand,
+e4,Spring and plug,squeeze with the nut,bell up,LG-620,Plug spring,1,180x148x148,spring steel,Shuts the engine by itself when the power goes,"Squeezed between guide and plug: 200 mm long when free, 180 shut, 157 open",Stands on the rod guide's flange,hand,hand,
 e4,Spring and plug,squeeze with the nut,bell up,LG-622,Plug ring,2,393x393x8,carbon plastic,"Seals the plug in the copper wall, like a piston ring",Sprung over the plug into its groove before the plug goes in,Its own spring,hand,hand,
 e4,Spring and plug,squeeze with the nut,bell up,LG-621,Plug,1,380x380x81,titanium,"Opens and shuts the throat: up it seals the engine, down it lets the fire out",One big nut on the throttle rod,Stands on the spring,hand,two-hand,
 e4,Spring and plug,squeeze with the nut,bell up,N-36,Nut M36,1,62x54x29,steel,Pulls the plug down onto the rod and squeezes the spring,Thread on the throttle rod,Its thread,torque wrench,pocket,
@@ -52,7 +52,7 @@ e8,Open and shut,turn and let go,bell up,,,,,,,,,,,
 e9,Retaining ring,slide on,bell up,LG-441,Engine retaining ring,1,860x860x65,steel,Holds the engine in the leg's cradle,"Six big bolts, once the engine is in the leg",Rests on the chamber's flange,hand,trolley,
 b1,Bronze liner,wrap,bench,LG-642,Bronze liner,1,770x770x574,bronze,The fire's own wall: it spreads the heat along the whole bell,Trapped between the two shells,Hangs on the bench stand,hand,two-hand,
 b1,Bronze liner,wrap,bench,LG-643,Heat blanket,2,620x620x320,ceramic felt,Keeps the liner's heat off the shells,Trapped between liner and shell,Two tapes round the liner,hand,hand,
-b2,Bell shells,close from both sides,bench,LG-644,Bell shell,2,712x712x544,titanium,Half of the bell's outside; carries the load of the jet to the chamber,"Clamp at the neck, two collar bands",A tongue and groove along its seams,hand,two-hand,
+b2,Bell shells,close from both sides,bench,LG-644,Bell shell,2,712x712x544,titanium,Half of the bell's outside; carries the load of the jet to the chamber,"Clamp at the neck, two collar bands",Its seams butt against the other half's,hand,two-hand,
 b3,Collar bands,bolts across,bench,LG-455-A,Front collar band half,2,774x704x50,steel,Squeezes the two shells shut on the liner,"Two bolts, one from each side",Hugs the bell,hand,hand,
 b3,Collar bands,bolts across,bench,LG-455-B,Rear collar band half,2,842x772x50,steel,Squeezes the two shells shut on the liner,"Two bolts, one from each side",Hugs the bell,hand,hand,
 b3,Collar bands,bolts across,bench,W-12,Washer M12,4,24x24x2,steel,Spreads the bolt's pull,Under its bolt,Lies on the band's ear,hand,pocket,
@@ -70,7 +70,7 @@ e13,Ignition,screw in and plug,head up,LG-633,Igniter box,1,92x70x48,plastic,Mak
 e13,Ignition,screw in and plug,head up,H-06016,Screw M6×16,2,22x9x9,steel,Holds the igniter box,Threads in the bulkhead,Its thread,torque wrench,pocket,
 e13,Ignition,screw in and plug,head up,LG-634,Contact post,1,41x28x18,plastic,Brings power in from the valve block,One screw from its top,Stands on the bulkhead,hand,pocket,"Sealed connector, 41 mm"
 e13,Ignition,screw in and plug,head up,H-06050,Screw M6×50,1,56x9x9,steel,Holds the contact post,Threads in the bulkhead,Its thread,torque wrench,pocket,
-e13,Ignition,screw in and plug,head up,LG-635,Loom,1,365x293x85,rubber,"Joins box, motor, both igniters and the contact post",Five plugs,Its plugs,hand,hand,"Loom: soft cable with its plugs on, coiled to the size of a fist"
+e13,Ignition,screw in and plug,head up,LG-635,Loom,1,365x318x85,rubber,"Joins box, motor, both igniters and the contact post",Five plugs,Its plugs,hand,hand,"Loom: soft cable with its plugs on, coiled to the size of a fist"
 e14,Head cover,"cover, then six bolts",head up,LG-638,Cover post,6,146x28x24,steel,Carries the head cover's bolts,Threads into the bulkhead,Its thread,hand,hand,
 e14,Head cover,"cover, then six bolts",head up,OR-374,Round seal Ø374,1,376x376x4,rubber,Keeps dust out of the works,Squeezed inside the head cover,Lies in the bulkhead's groove,hand,pocket,
 e14,Head cover,"cover, then six bolts",head up,LG-639,Head cover,1,415x400x155,cast titanium,Closes the works in,Six bolts to its posts,Rests on the bulkhead's edge,hand,two-hand,

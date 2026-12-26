@@ -277,10 +277,7 @@ func controls() -> Array[Dictionary]:
 ## The control a refusal names glows while it is fresh.
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	var named: Dictionary = {RAISE_FIRST:"kit:up",OVER_FIRST:"kit:bar",ASIDE_FIRST:"kit:bar"}
-	if named.has(reason):return _entry(named[reason])
-	var platform: Node = game.equipment.get_equipment("mobile_platform")
-	if platform == null or reason != _away(platform):return []
-	return platform.controls().filter(func(entry):return entry.action == "operate")
+	return _entry(named[reason]) if named.has(reason) else ([] as Array[Dictionary])
 
 func _entry(action: String) -> Array[Dictionary]:
 	return controls().filter(func(entry):return entry.action == action)

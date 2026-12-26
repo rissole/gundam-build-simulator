@@ -144,6 +144,10 @@ func controls() -> Array[Dictionary]:
 		result.append(control_entry(call_button,"call","Call platform down",.14,{"point":call_button.global_position,"allowed":[base]}))
 	return result
 
+## Its Operate button glows while a refusal asks for the platform to be moved.
+func refusal_controls(reason: String) -> Array[Dictionary]:
+	return controls().filter(func(entry):return entry.action == "operate") if reason.begins_with("Move the mobile platform") else ([] as Array[Dictionary])
+
 func operate_access_error() -> String:
 	if rider() == null:return "Step onto the platform to operate it."
 	if game.camera.global_position.distance_to(operate_button.global_position)>game.REACH:return "Move within reach of the platform control."
