@@ -18,7 +18,9 @@ func run() -> void:
 		if manual[page].title not in PAGES:
 			if not manual[page].slots.is_empty():Staging.fill(game,BASE,manual[page].slots);await frames(6)
 			continue
-		for sid in manual[page].slots:await put(BASE,sid)
+		for sid in manual[page].slots:
+			await put(BASE,sid)
+			if not filled(BASE,sid):finish("CHEST_BASE_HAND_INPUT");return
 		expect(page_done(BASE,page),manual[page].title+" is done")
 	await undone()
 	finish("CHEST_BASE_HAND_INPUT")

@@ -26,6 +26,9 @@ PAGES = {
               ("Second beam", 1, "Crane the second side beam from the chest rack onto the chest lift.", [.7, .8, 1], [0, 1, 0])],
     "keys": [("Key blocks", 4, "Set a key block over each of the chest lift's four keys.", [.7, .8, 1], [0, 1, 0])],
 }
+# Where the player aims, off a piece's middle, in its own frame: what sinks into its place is
+# aimed at where it still shows.
+AIMS = {"ch-103": [0, .08, 0]}
 LIFT, RIGGING = "chest_lift_bed", "crane_rigging"
 # A support nobody sees: a stage that starts later passed the base over (scripts/chest_lift.gd).
 # `kept_out` tells the manual and the crane why it isn't there.
@@ -45,11 +48,20 @@ CRANES = {"side_beam_1": (ROOT_UID, "First side beam", RACK[0]),
 # The milestone that says a piece the crane brought lies in its place: its keys hold it there.
 CRANES_SET = "%s_set"
 assert list(CRANES) == chest_racks.TRIPS["CH-101"]
-# A side beam's solid, as [x0, x1, z0, z1] in its own frame, open where the lift's keys come
-# up through it, so the crane's sweep passes them and stops at a beam set down askew. Its
-# underside stands 2 mm clear of what it lies on.
-BEAM = [[-.17, .04, -.75, .75], [.15, .17, -.75, .75], [.04, .15, .335, .75], [.04, .15, -.165, .165], [.04, .15, -.75, -.335]]
-SOLIDS = {"ch-101": [dict(type="box", position=[round((a+b)/2, 4), .001, round((c+d)/2, 4)], size=[round(b-a, 4), .098, round(d-c, 4)]) for a, b, c, d in BEAM]}
+# Solids, as [x0, x1, y0, y1, z0, z1] in a piece's own frame, open where the lift's keys come up
+# through it, so the crane's sweep and the hand pass them and stop at a piece set down askew.
+# An underside stands 2 mm clear of what it lies on.
+BEAM = [[x0, x1, -.048, .05, z0, z1] for x0, x1, z0, z1 in
+        [[-.17, .04, -.75, .75], [.15, .17, -.75, .75], [.04, .15, .335, .75], [.04, .15, -.165, .165], [.04, .15, -.75, -.335]]]
+KEY_BLOCK = [[-.075, .075, .045, .08, -.13, .13], [-.06, -.043, -.078, .045, -.085, .085], [.043, .06, -.078, .045, -.085, .085],
+             [-.043, .043, -.078, .045, -.085, -.063], [-.043, .043, -.078, .045, .063, .085]]
+
+
+def solid(boxes):
+    return [dict(type="box", position=[round((b[k]+b[k+1])/2, 4) for k in (0, 2, 4)], size=[round(b[k+1]-b[k], 4) for k in (0, 2, 4)]) for b in boxes]
+
+
+SOLIDS = {"ch-101": solid(BEAM), "ch-103": solid(KEY_BLOCK)}
 
 
 def ride(task, command, **extra):
@@ -87,6 +99,8 @@ def document():
             slot = {"accepts": kind, "label": chest["parts"][kind]["title"], "pose_source": uid, "requires": list(before)}
             if uid in flown and uid != ROOT_UID:
                 slot.update(support_required=True, source_supports=[RIGGING], undo_requires_support=RIGGING)
+            if kind in AIMS:
+                slot["target_offset"] = AIMS[kind]
             slots[uid] = slot
             if uid in flown:
                 objectives += trip(flown[uid], None if uid == ROOT_UID else uid)

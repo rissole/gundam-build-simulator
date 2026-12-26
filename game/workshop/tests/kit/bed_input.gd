@@ -17,6 +17,7 @@ func aim_from_floor(label: String, point: Callable, seen: Callable) -> bool:
 	if stand != Vector3.ZERO:
 		await aim(label,point.call(),stand)
 		if seen.call():return true
+	var told := {}
 	for feet in floors(point.call()):
 		var probe := PhysicsShapeQueryParameters3D.new()
 		probe.shape = CapsuleShape3D.new();probe.shape.radius = .3;probe.shape.height = 1.7
@@ -24,6 +25,9 @@ func aim_from_floor(label: String, point: Callable, seen: Callable) -> bool:
 		if not game.get_world_3d().direct_space_state.intersect_shape(probe,1).is_empty():continue
 		await aim(label,point.call(),feet)
 		if seen.call():stand = feet;return true
+		var said: String = shown().replace("\n"," / ") if not shown().is_empty() else str(target().get("sid",target().get("action","nothing")))
+		if not told.has(said):told[said] = feet
+	print("never seen ",label," at ",point.call(),": ",told)
 	return false
 
 ## Fetches a piece, sees its place glow, aims at it from the floor and clicks it in.
