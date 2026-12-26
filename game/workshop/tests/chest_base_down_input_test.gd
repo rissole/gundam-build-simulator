@@ -14,7 +14,7 @@ func run() -> void:
 	var manual: Array = game.runtime.definition(BASE).manual
 	var down: int = manual.find_custom(func(row):return row.title == "Send it down")
 	for page in down:
-		if page == down-1:expect(chest_lift.action_error("down") == "Finish the chest base before you lower the chest_lift.","without its last screws it stays up: "+chest_lift.action_error("down"))
+		if page == down-1:expect(chest_lift.action_error("down") == "Finish the chest base before you lower the lift.","without its last screws it stays up: "+chest_lift.action_error("down"))
 		if not manual[page].slots.is_empty():Staging.fill(game,BASE,manual[page].slots);await frames(6)
 	await sent_down(down)
 	if not chest_lift._at_stop(-1):finish("CHEST_BASE_DOWN_INPUT");return

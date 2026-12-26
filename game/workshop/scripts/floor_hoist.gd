@@ -32,6 +32,7 @@ const PICK_UP := [.7,1.3]
 const TURN := [1.0,.6]
 const LOCK := .15
 const FLOOR_STEP := .03
+const SLOT := .015
 ## The handle's stops in degrees over from upright, degrees a pixel, and degrees a second it can be moved.
 const HANDLE := [8.0,58.0]
 const HANDLE_PIXEL := .22
@@ -82,6 +83,8 @@ const HOME_IN := .012
 const HOME_OUT := .05
 ## Metres over the floor from its place within which the work speaks of its line, not of coming nearer.
 const AT_WORK := .8
+## Within which a part from above is turned straight for its place, and lets the place show through it.
+const TURN_BY := 1.5
 const CART_NEAR := 5.0
 ## A part let down from above comes over its place this share of its way up.
 const OVER_IT := .6
@@ -826,6 +829,11 @@ func _slide(step: Vector3) -> Vector3:
 	return feet+there+rest
 
 func _floored(at: Vector3, level: float) -> bool:
+	if _flat_at(at,level):return true
+	# A slot as narrow as the one round the lift's plate is no hole: there is floor on both sides of it.
+	return [Vector3(SLOT,0,0),Vector3(0,0,SLOT)].any(func(side):return _flat_at(at+side,level) and _flat_at(at-side,level))
+
+func _flat_at(at: Vector3, level: float) -> bool:
 	var hit := _ray(Vector3(at.x,level+.25,at.z),Vector3(at.x,level-.25,at.z))
 	return not hit.is_empty() and absf(hit.position.y-level) <= FLOOR_STEP
 
@@ -889,7 +897,7 @@ func _find_place() -> void:
 			least = away;var out := _out_of(entry[0],entry[1])
 			_place = {"owner":entry[0],"sid":entry[1],"to":to,"way":out.normalized(),"far":out.length()}
 	if was.get("sid","") != _place.get("sid",""):_came_out = true
-	if not _place.is_empty() and not home_in() and _flat(_place.to.origin-_hang().origin).length() < AT_WORK:game.components.hung_body = bodies.get(load_uid)
+	if not _place.is_empty() and not home_in() and _flat(_place.to.origin-_hang().origin).length() < TURN_BY:game.components.hung_body = bodies.get(load_uid)
 
 func _down() -> bool:return not _place.is_empty() and _place.way.y > .5
 func _along(at: Transform3D) -> float:return (at.origin-_place.to.origin).dot(_place.way)
@@ -932,10 +940,10 @@ func _into() -> Array[RID]:
 	return result
 
 ## The turn a hand gives the hanging part, from the hoist's own: straight to the one with which the hoist stands
-## outside a level way in; else a quarter.
+## outside a level way in, or at work over its place to the one it goes in by; else a quarter.
 func _turned_for() -> float:
-	if not _place.is_empty() and not _down():
-		var stood := atan2(_place.way.x,_place.way.z)
+	if not _place.is_empty() and (not _down() or _flat(_place.to.origin-_hang().origin).length() < TURN_BY):
+		var stood := atan2(_place.way.x,_place.way.z) if not _down() else global_rotation.y
 		var wanted := wrapf(_place.to.basis.get_euler().y-stood,-PI,PI)
 		if absf(wrapf(wanted-_yaw_from,-PI,PI)) > .2:return wanted
 	return wrapf(_yaw_from+PI/2,-PI,PI)

@@ -4,6 +4,9 @@ extends "res://tests/chest_base_hoist_input_test.gd"
 ## Supplied: the pages before and the drive from the aisle to the lift.
 var first:=true
 var part:="leg post"
+var off:=.6
+## What the hoist says when it rolls in as it first hangs there, "" where that depends on the way in.
+var too_low:="Pump the %s up over its place."
 
 func run() -> void:
 	if page_title=="Rear feet":page_title="Leg posts"
@@ -26,7 +29,7 @@ func bring(sid: String, last: bool) -> bool:
 	first=false
 	var home: Transform3D=hoist._home_in(BASE,sid,uid)
 	# In front of its place and too low; then over it.
-	await stood(home.origin+out*.6,out,home.origin.y+hoist._reach(uid)+.1)
+	await stood(home.origin+out*off,out,home.origin.y+hoist._reach(uid)+.1)
 	expect(hoist._depth(hoist.global_transform)==0.0,"the hoist has room beside the lift at %s: %s"%[hoist.global_position,hoist._met])
 	lit=await cue()
 	expect(lit.fetch.is_empty() and lit.place.any(func(row):return row.get("sid","")==sid),"%s: its place glows with the post on the hook: %s"%[sid,str(lit).left(300)])
@@ -35,9 +38,10 @@ func bring(sid: String, last: bool) -> bool:
 		expect((await asks(sid,round)).contains("Turn the %s."%part),"hanging across, the place says to turn it: "+shown())
 		await aim("turn:",eyes,beside());await driver.tap(KEY_E);await ticks(240)
 	expect(absf(hoist._askew(hoist._hang()))<.05,"turned, it hangs as it goes in: %.2f"%hoist._askew(hoist._hang()))
-	said.clear();await push(KEY_W,func():return not said.is_empty(),240)
-	expect(said==["Pump the %s up over its place."%part],"rolled in too low, the hoist says so: "+str(said))
-	expect((await asks(sid,round)).contains("Pump the %s up over its place."%part),"and so does the place: "+shown())
+	if not too_low.is_empty():
+		said.clear();await push(KEY_W,func():return not said.is_empty(),240)
+		expect(said==[too_low%part],"rolled in too low, the hoist says so: "+str(said))
+		expect((await asks(sid,round)).contains(too_low%part),"and so does the place: "+shown())
 	await push(KEY_S,func():return hoist._flat(hoist._beside(hoist._hang())).length()>.55,240)
 	await pump(func():return hoist._along(hoist._hang())>.30,12)
 	said.clear();await ticks(120)

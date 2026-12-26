@@ -6,7 +6,7 @@ const AT_LIFT:=Vector3(-10.3,0,9.4)
 var trolley: Node3D
 
 func run() -> void:
-	page_title="Track beams";part="track beam"
+	page_title="Track beams";part="track beam";off=1.0;too_low=""
 	await super()
 
 func named() -> String:return "CHEST_BASE_BEAMS_INPUT"
@@ -18,8 +18,11 @@ func bring(sid: String, last: bool) -> bool:
 	return await super(sid,last)
 
 ## From the front the two in front, from the rear the two behind: between the arms there is no way in.
-func way_in(sid: String) -> Vector3:return Vector3(0,0,signf(game.components.slot_point(BASE,sid).z-10.0))
-func before(sid: String) -> Vector3:return Vector3(-7.4,.05,10.4+way_in(sid).z*1.6)
+## Behind, the hoist's mast passes inside the rear foot, so it comes in from the middle, at an angle.
+func way_in(sid: String) -> Vector3:
+	var at: Vector3=game.components.slot_point(BASE,sid)
+	return Vector3.FORWARD if at.z<10.0 else Vector3.BACK.rotated(Vector3.UP,-signf(at.x+7.4)*deg_to_rad(18))
+func before(sid: String) -> Vector3:return Vector3(-7.4,.05,10.4+signf(way_in(sid).z)*1.6)
 
 ## All four on the trolley, two of each hand, and the trolley at the lift.
 func loaded(sid: String) -> bool:

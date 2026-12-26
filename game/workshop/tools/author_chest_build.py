@@ -52,7 +52,7 @@ PAGES = {
     "tnuts": [("T-nuts", 6, "Push three T-nuts up into the slot under each ledge.", [1, -.4, .6], [0, 1, 0])],
     "ledgepins": [("Ledge pins", 4, "Drive a long pin through the rails and the bracket at each end of the ledges.", [1, .5, .6], [0, 1, 0])],
     "arms": [("Track arms", [2, 8, 10], "Set the front spacers, push the tongue of a track arm up into each ledge and screw them on.", [1, -.3, -.8], [0, 1, 0])],
-    "beams": [("Track beams", 4, "Lower the track beams onto the arms with the floor hoist.", [1, .8, -.8], [0, 1, 0])],
+    "beams": [("Track beams", 4, "Lower the track beams onto the arms with the floor hoist. Bring the rear two in at an angle, between the rear feet.", [1, .8, -.8], [0, 1, 0])],
     "gauge": [("Gauge bars", 2, "Drop both gauge bars into the slots of the track beams.", [.6, .8, -1], [0, 1, 0])],
     "rails2": [("Track rails", [2, 2, 2], "Lay the rails on both track beams.", [1, .8, -.8], [0, 1, 0])],
     "railbolts": [("Rail screws", 10, "Screw the rails down from below, through arm and beam.", [1, -.6, -.8], [0, 1, 0]),

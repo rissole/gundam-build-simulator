@@ -2203,7 +2203,7 @@ def chest_base_tasks(layout, data, park):
         # deeper in the rack: its platform hangs farther round, clear of the rack beside it.
         # `wait`: where it hangs for the rider, its spreader clear of the teleporter's pad.
         turn, offset, wait = {"side_beam_1":(35,2.6,[-.15,.035,2.0]),"side_beam_2":(45,2.9,[.02,.035,2.1]),
-                              "cross_beam_1":(55,3.3,[.02,.035,2.1]),"cross_beam_2":(50,2.9,[.02,.035,2.1]),"front_floor":(55,3.3,[.02,.035,2.1])}.get(
+                              "cross_beam_1":(55,3.3,[.02,.035,2.1]),"cross_beam_2":(50,2.9,[.02,.035,2.1]),"front_floor":(80,2.3,[.02,.035,2.1])}.get(
                                   # The spine's hangs over the walkway south of row A, between the crane's column and the backpack's stand.
                                   key,(180-math.degrees(math.asin((-10.3-source[0])/2.6)),2.6,[-.15,.035,2.0]))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
