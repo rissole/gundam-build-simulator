@@ -42,10 +42,12 @@ Facts about the parts, shelves and frame: [EN1-handoff.md](EN1-handoff.md). Desi
 
 Only `fcc1f5c5` from `swarm/LK1` was cherry-picked as `1d9206c8`. Bright machined steel on the moving works, milled faces and lighter castings come from `author_leg_engine.py` and `robot_kit_finish.gd`. No lamps. The four changed GLBs (fire, head, shell, turned) match A byte for byte. Against the checkpoint `8a57d4e3`, 22 primitive material assignments changed and geometry, binary buffers and node transforms are identical. `test_leg_engine_parts` passed all six checks again, including regeneration.
 
-### Recovery checkpoint
+### Evidence for independent review
 
-- The data/text review and generator checks passed. The 27-page audit (`test_leg_engine_parts`) passed. `leg_engine_arc_test` followed the arc through each of six seats and clicked each part into place. Shorten repeat checks after its runtime warning and rerun.
-- The loaded trolley trip passed 57 checks, including two clicked placements from the shelf stock. The manual cue unit test passed 74 checks. Recheck the orientation cog side view. Both screw seats are hidden at the old mark. A partial turn exposes the nearer one, which then wins the aim.
+- Batch 31 (`b12b9815`) is merged. The engine author uses the shared `glb_io.subset`, lathe and hardware origins. The regenerated engine parts and build agree with the new washer and nut frames. The N-36 nut centre stays in place as its local solid moves 14.5 mm and its frame moves back by the same distance. All engine GLBs still match look A byte for byte. The workshop layout also passed its generator check.
+- `test_leg_engine_parts` passed all six checks after the merge, covering 406 pieces, 75 part numbers, generated files and the 27 pages. `leg_engine_arc_test` passed 88 checks in 19.2 s, including a click at all six seats. Side positions now check the sightline directly to save time. `orientation_test` passed 107 checks, including two hidden screw seats, a partial turn and one accessible seat.
+- Before the batch 31 merge, `leg_engine_trolley_test` passed 57 checks. The trolley starts beside the shelf. The pickup positions are staged. The test loads all twelve bricks, pushes them to the benches and walks the first two over from the trolley to fit them by click. `manual_placement_guidance_test` passed 74 checks. The local data and text review passed before look A.
+- The review scope includes the bench and crank pages, stand guidance and refusals on other builds, completed build labels, stackable hardware, shelf aiming, trolley pickup and the chosen finish. Read the pushed commit’s GitHub run for the routine suites, three `cue_leg_engine` walks and geometry before independent review. No rendered inspection or player test in this recovery pass.
 
 ### Changes to player text for the coordinator
 
