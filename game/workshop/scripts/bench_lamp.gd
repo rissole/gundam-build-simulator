@@ -14,7 +14,7 @@ const HEAD = Vector3(1.05,2.72,1.1)
 const GLASS = .042  # The lens, in front of the head's joint.
 const TINT = Color("fff1dc")
 ## What lands on work AWAY metres off that faces the lamp; the hall's own lamps give about 1.
-const LIGHT = 3.0
+const LIGHT = 1.8
 const AWAY = 1.8
 const REACH = 4.0
 const SPREAD = 28.0
@@ -38,7 +38,7 @@ func setup(bench: Dictionary, side: int) -> void:
 	light.position.z = -GLASS
 	light.light_color = TINT;light.shadow_enabled = false
 	light.spot_range = REACH;light.spot_attenuation = 2.0
-	light.light_specular = .6;light.spot_angle = SPREAD;light.spot_angle_attenuation = 1.0
+	light.light_specular = .45;light.spot_angle = SPREAD;light.spot_angle_attenuation = 1.0
 	light.light_energy = LIGHT*AWAY*AWAY/pow(1-pow(AWAY/REACH,4),2)
 	head.add_child(light)
 	shine([])

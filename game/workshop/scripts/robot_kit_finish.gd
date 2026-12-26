@@ -28,9 +28,9 @@ const FINISHES = {
 	"K.MotorGreen": ["3a5e4b", .08, .45, .8],
 	# Only in the game, for work done close by hand (tools/author_leg_engine.py): less metal than
 	# K.Steel and K.Frame, which mirror the dark hall, so these show their own colour in it.
-	"K.Machined": ["dcdad3", .50, .30, .2],
-	"K.Milled": ["8f8e89", .60, .42, .3],
-	"K.Cast": ["6f6f6b", .45, .50, .5],
+	"K.Machined": ["d6d4cd", .50, .36, .2],
+	"K.Milled": ["6c6b67", .60, .45, .3],
+	"K.Cast": ["626260", .45, .50, .5],
 }
 ## Glass: its opacity. The models export it solid (design/torso/core/for-the-game.md).
 const CLEAR = {"K.CoreGlass": .35, "K.Glass": .2}
