@@ -49,9 +49,16 @@ func slots() -> void:
 		var prop: MeshInstance3D = bin.get_node("ShelfPart")
 		var box := prop.transform*prop.mesh.get_aabb()
 		var room: Vector2 = bin.get_meta("opening")
-		if box.position.y<-.002 or box.end.y>room.y or box.position.x<-room.x or box.end.x>room.x or box.position.z<-.29 or box.end.z>.30:
-			out.append("%s %s in %s"%[kind,str(box),str(room)])
+		if _stands_out(box,room):
+			# A leaning round part's own box has corners the part hasn't.
+			var points: PackedVector3Array = prop.transform*prop.mesh.get_faces()
+			box = AABB(points[0],Vector3.ZERO)
+			for point in points:box = box.expand(point)
+			if _stands_out(box,room):out.append("%s %s in %s"%[kind,str(box),str(room)])
 	expect(out.is_empty(),"Every shelved chest part stands inside its place: "+str(out))
+
+func _stands_out(box: AABB, room: Vector2) -> bool:
+	return box.position.y<-.002 or box.end.y>room.y or box.position.x<-room.x or box.end.x>room.x or box.position.z<-.29 or box.end.z>.30
 
 ## Aimed at from the middle of the aisle, standing and crouched, each place offers its own part.
 func looked_at() -> void:

@@ -78,6 +78,7 @@ ROUTINE = (
     'rack_lead_input_test',  # The same for the leads and earth cap.
     'chest_racks_test',  # The chest's 39 largest pieces on their floor racks: each on its rack, offered from a walkway, room for the hoist, the pile going down piece by piece (W8).
     'chest_storage_test',  # Aisle 6's new half: every chest part on its shelf taken by real input from the aisle, the machine's ones refused by name (I1).
+    'leg_engine_storage_test',  # Aisles 1 and 5: both calf engines' parts on their shelves, each seen and taken by real input (EN2).
     'core_shell_input_test',  # The core shell by real input: INSERT, the narrow keel rail onto the saddles and off, all three pages, refusals, undo, save and load.
     'core_clamps_input_test',  # The core's lid clamps by real input: INSERT, the grip, Down and Up, every refusal, and what the backpack and the crane wait for.
     'core_crane_ends_test',  # The crane's bridge and yoke on the core: on from behind the flange, clear in its notches, over the rig and into the chest.
