@@ -41,22 +41,35 @@ There before, seen on the same pages and still plain: the prepared core, its sta
 - **Stages:** `core_coils` and `core` start with the shell finished on the rig and the core's inserts on.
 - **Solids:** the rails have one box turned 45 degrees, the skin and rims five each round the bend (`author_core_build.py`). The pads' faces stand at R.448, 1 mm clear of the rails and of the prepared core's keys (both R.447).
 - **On its shelf** the bare rail is aimed at like stock (`shelf_of()`), and is named as the rail until a second piece is on.
-### Where the five points stand (code at a6ee39d4)
+### Where it stands (code at 97708ee1, main merged)
 
-1. **Order: changed, the shell's pages not proven.** `core` waits for `chest` and `core_shell` (`author_core_build.py`). INSERT already on no longer starts the core's page: `hide_when_met` in `author_core.py`, left out of `started` in `manual_objectives.gd`. `manual_order_test` passes (80). The next shell page, the skin's and rear rim's glow and Z are not proven: `core_shell_input_test` stops at check 30, "E at the shelf takes pc-202", with no prompt from any stand.
-2. **Delivery: cause fixed, its test not proven.** The shell left the rig only on its own tick, so a crane stepped alone came down on it. `core_crane_ends_test` passes (42). `core_delivery_test` hit its 180 s limit before printing a check; give it `--timeout 600`. Not compared with main. `stage_sequence_test` failed on 9c88df5e and has not run since.
-3. **Tests:** `core_clamps_input_test` (58) and `core_pages_lit_test` (71) pass, both now from stage `core_shell`. `core_build_content_test` failed "the playable core data configures" and "every piece to fetch is on the core shelves"; edited, not rerun. `cue_core_shell` is new and has never run.
-4. **Trip to the stand and back: holds by crane commands** in `core_crane_ends_test`, with a save and load on the stand. The real-input part, Z and a refit there (`on_its_stand()` in `core_shell_input_test`), was never reached.
-5. **Open:** layout limits not run on these commits; no cue table; `run_review.py` passed its data and text rules only, before a6ee39d4, without regressions or geometry.
+The whole routine set and the review are green on GitHub: run 51877322044, with `core_delivery_test`, `cylinder_bench_room_input_test`, `core_build_content_test` and `empty_stands_test`. Layout at stage `core_shell`: 64 islands, 9 gaps. `run_review.py` ran there with geometry and without its own regressions. `stage_sequence_test` has not passed on this branch; it was started again on the last commit.
 
-The passes under 2, 3 and 4 came before a6ee39d4 and were not repeated.
+- **All three pages play by hand** in `core_shell_input_test` (166 checks): rails, skin, rims, a save and load, Z, and the trip to the core's stand with Z and a refit there.
+- **`pc-202` at the shelf** was a wrong expectation: Z sets a carried part down in front of its shelf, as everywhere. The part glows there and E takes it; `fetch()` in `core_bench_input.gd` now does that.
+- **Fixed in the game, the bare rail after a load:** its box cuts its own shelf, so `place_loose()` found no room and laid it on the floor in front. Its shelf place now always counts as its own (`_bare_on_shelf()`), which also fixed `cylinder_bench_room_input_test`.
+- **Fixed in the game, Z on the finished shell:** the manual has gone on to the coils and nothing on the shell could be aimed at, so Z did nothing. Aimed at while the rig or stand holds it, it now offers "Z Undo" (`controls()` in `core_saddles.gd`).
+- **`empty_stands_test`:** after a load the core's stand stays up because the shell stands on it; the test checks that and that every other stand is down.
 
-- **Still failing after its fix:** `cylinder_bench_room_input_test`, "two were set down and stand still": `power_core` on its shelf still counts in `stands_still()`, so `shelf_of()` is not finding it there. Not traced.
-- **Edited, not rerun:** `manual_objectives_test`, `manual_completion_test`, `manual_walk_test`, `manual_placement_guidance_test`, `stage_picker_test`, `core_storage_test`, `empty_stands_test` (it now lets `core_store` stay up at the end, for the shell).
-- **GitHub on 9c88df5e:** 51870745192 failed in all five parts and the review; 51870744172 (`stage_sequence_test`) failed. Many of those start from later stages whose saves could not be made.
+**Cue check** (`cue_core_shell`, stage `core_shell`, 4 saves loaded; "places" is how many of the row's places were lit with the part in hand):
+
+| Page | Row | Glows with empty hands | Places |
+| --- | --- | --- | --- |
+| Keel rails | 1 | INSERT | control |
+| Keel rails | 2 | narrow keel rail | 1 of 1 |
+| Keel rails | 3 | PC-202 | 1 of 1 |
+| Bottom skin | 1 | PC-203, W-12, H-12040 | 1 of 1 |
+| Bottom skin | 2 | W-12, H-12040 | 2 of 2 |
+| Bottom skin | 3 | H-12040 | 2 of 2 |
+| End rims | 1 | PC-204, PC-206, PC-F8016 | 1 of 1 |
+| End rims | 2 | PC-205, PC-206, PC-F8016 | 1 of 1 |
+| End rims | 3 | PC-206, PC-F8016 | 2 of 2 |
+| End rims | 4 | PC-F8016 | 2 of 2 |
+
+- **New prompt:** "Core shell", "Z Undo", at the finished shell.
 - **New player texts of the shell:** "Set the narrow keel rail, then the wide keel rail, on the heavy module rig.", "Lay the bottom skin over both keel rails and bolt it down.", "Stand a bottom rim at each end of the bottom skin and fasten both rims with the rim cramps.", "Press INSERT to fit the core supports first.", "Take the narrow keel rail off the heavy module rig first.", "Undo the core shell and take the narrow keel rail off the heavy module rig first."
 
-**Next step:** find why `pc-202`'s shelf gives no prompt in `core_shell_input_test`. On GitHub the test got past it; since then `STAGED` starts it from the saved `core_shell` stage, so compare that with the stage made in the same run.
+**Next step:** read the `stage_sequence_test` run, then a fresh review of the branch.
 
 Still from before, for the lid: clamps join the manual with a second command beside `clear`; Down and the swing wait for the laid lid. **Stands:** buttons and grip from (4.68, 12.15); with the arms aside, (3.95, 11.45).
 
