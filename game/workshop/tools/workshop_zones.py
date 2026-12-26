@@ -361,6 +361,16 @@ def units(layout, hip):
 
     mp = W["mobile_platform"]
     unit("mobile_platform", "module").add(rect(mp["parking"][0], mp["parking"][2], mp["size"][0], mp["size"][1]), 1.5)
+    # Parked raised, its frame stands over the plate; the pit is closed and walked over.
+    lift = W["chest_lift"]
+    ox, _, oz = lift["origin"]
+    boxes = [box for box in lift["solids"]["head"] if box[3] >= 0]
+    unit("chest_lift", "stores", "Chest lift").add((ox + min(b[0] for b in boxes), ox + max(b[1] for b in boxes),
+                                                    oz + min(b[4] for b in boxes), oz + max(b[5] for b in boxes)), 1.15)
+    px, _, pz = lift["poses"]["power"]
+    boxes = lift["solids"]["power"]
+    unit("chest_lift", "stores").add((ox + px + min(b[0] for b in boxes), ox + px + max(b[1] for b in boxes),
+                                      oz + pz + min(b[4] for b in boxes), oz + pz + max(b[5] for b in boxes)), 2.95)
     c = W["crane"]["console"]
     unit("crane_console", "assembly").add(rect(c[0], c[2], 1.2, 1.2), 1.3)
     for side, e in W["elevators"].items():

@@ -390,17 +390,36 @@ func _tray_runs(wall: String) -> Array:
 	var recess: Array = game.leg_layout.layout().workshop.orientation.tray_recess
 	return [[runs[0][0],recess[0]],[recess[1],runs[0][1]]]
 
+## `area` of the floor (x and z) without `hole`, in up to four pieces.
+static func _round_hole(area: Rect2, hole: Rect2) -> Array[Rect2]:
+	var cut := area.intersection(hole)
+	if not cut.has_area():return [area]
+	var pieces: Array[Rect2] = [
+		Rect2(area.position,Vector2(cut.position.x-area.position.x,area.size.y)),
+		Rect2(cut.end.x,area.position.y,area.end.x-cut.end.x,area.size.y),
+		Rect2(cut.position.x,area.position.y,cut.size.x,cut.position.y-area.position.y),
+		Rect2(cut.position.x,cut.end.y,cut.size.x,area.end.y-cut.end.y)]
+	return pieces.filter(func(piece):return piece.size.x > .001 and piece.size.y > .001)
+
 func _floor(bays: Array) -> void:
 	# 4 m slabs with 15 mm sawcut joints over a darker base.
-	_box(Vector3(6,-.1,15),Vector3(40,.16,48),mats.joint)
+	# Both stop at the chest lift's pit.
+	var gap: Array = game.leg_layout.layout().workshop.chest_lift.hole
+	var hole := Rect2(gap[0],gap[2],gap[1]-gap[0],gap[3]-gap[2])
+	for part: Rect2 in _round_hole(Rect2(-14,-9,40,48),hole):
+		_box(Vector3(part.get_center().x,-.1,part.get_center().y),Vector3(part.size.x,.16,part.size.y),mats.joint)
 	var slab := BoxMesh.new();slab.size = Vector3(3.985,.08,3.985)
 	for ix in 10:
 		for iz in 12:
 			# One mesh for all, so Forward+ draws them together. On the shell's layer, so
 			# the window light passes over them to the equipment.
-			var node := MeshInstance3D.new();node.name = "Slab";node.mesh = slab;node.material_override = mats.slab
-			node.position = Vector3(-12+ix*4,-.04,-7+iz*4);node.layers = Shell.LAYER
-			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;root.add_child(node,true)
+			var whole := Rect2(Vector2(-12+ix*4,-7+iz*4)-Vector2.ONE*3.985/2,Vector2.ONE*3.985)
+			for part: Rect2 in _round_hole(whole,hole):
+				var node := MeshInstance3D.new();node.name = "Slab";node.mesh = slab;node.material_override = mats.slab
+				if part != whole:
+					node.mesh = BoxMesh.new();node.mesh.size = Vector3(part.size.x,.08,part.size.y)
+				node.position = Vector3(part.get_center().x,-.04,part.get_center().y);node.layers = Shell.LAYER
+				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;root.add_child(node,true)
 	# A painted yellow border round each work bay, 3 mm proud: under the 4 mm
 	# cassette pads. The parts hall's own aisles need none. It is on the floor's layer:
 	# the window light, meant for equipment, made it outshine the manual's amber.

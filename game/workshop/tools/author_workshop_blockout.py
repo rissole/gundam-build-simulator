@@ -709,6 +709,31 @@ def core_rack():
                 places=[{k: p[k] for k in ("name", "build", "position", "size", "rest", "home", "home_rotation_degrees")} for p in core_storage.rack_places()])
 
 
+CHEST_LIFT = [-7.4, 0, 10.4]
+CHEST_LIFT_SPEC = Path(__file__).resolve().parents[3] / "models" / "rigs" / "chest-lift" / "spec.json"
+
+
+def chest_lift():
+    """The lift the chest is built on: a frame on two screw columns over a plate that goes down with it into a pit.
+
+    Poses and solids are the models' own (models/rigs/chest-lift/spec.json), in the lift's frame, metres. It parks
+    raised, its plate closing the pit. The frame meets the plate `meet` under the frame's height."""
+    spec = json.loads(CHEST_LIFT_SPEC.read_text())
+    x, _, z = CHEST_LIFT
+    a, b, c, d = spec["floor"]["hole"]
+    up, down = spec["poses"]["up"], spec["poses"]["down"]
+    solids = {name[5:]: part["space"] for name, part in spec["parts"].items() if name != "lift_pendant"}
+    # The strips let into the floor are paint-thin; only the stops at their ends stand up.
+    solids["ground"] = [box for box in solids["ground"] if box[3] > .05]
+    inner = spec["parts"]["lift_pit"]["empty"][0]
+    return dict(origin=CHEST_LIFT, hole=[r(x + a), r(x + b), r(z + c), r(z + d)], solids=solids,
+                poses={name[5:]: at[:3] for name, at in up.items()}, pendant_yaw=up["lift_pendant"][3],
+                head=[down["lift_head"][1], up["lift_head"][1]], meet=r(down["lift_head"][1] - down["lift_plate"][1]),
+                pit=[inner[0], inner[1], inner[4], inner[5]], pit_floor=inner[2],
+                ladder=dict(x=1.28, width=.36, out=[1.28, 0, -1.95]),
+                speed=.12, cable=5.0)
+
+
 def leg_holder_rail():
     """The leg rig (design/game/leg-holder-and-gantry-grip.md, Revision 3.2):
     a transfer table carrying a mastless bogie and both galleries, one outboard
@@ -821,6 +846,7 @@ def contract():
         parts_hall=parts_hall(),
         core_rack=core_rack(),
         orientation=orientation(),
+        chest_lift=chest_lift(),
         mobile_platform=dict(size=[1.6,3.6], deck_size=[1.2,2.2], heights=[.45,2.4],
                              speed=.8, lift_speed=.5, parking=[MOBILE_PARKING[0],0,MOBILE_PARKING[1]]),
         crane=dict(runways=[-12.5,25.3], columns=[-7,1,19,37],
@@ -907,7 +933,12 @@ def contract():
                 for i,x in enumerate([x0+.04,x1-.04]):box(name+"_"+edge+"_post"+str(i),[x,y+.51,(a[2]+a[3])/2],[.08,1.02,.08],"yellow",parent)
 
     # Shell, flush crossings, marked reservations and a single expanded crane.
-    box("floor",[6,-.15,15],[40,.3,48],"floor")
+    # The floor is open over the chest lift's pit (chest_lift()).
+    x0,x1,z0,z1 = data["chest_lift"]["hole"]
+    bounds("floor",x1,26,-.3,0,-9,39,"floor")
+    bounds("floor_west",-14,x0,-.3,0,-9,39,"floor")
+    bounds("floor_front",x0,x1,-.3,0,-9,z0,"floor")
+    bounds("floor_rear",x0,x1,-.3,0,z1,39,"floor")
     # The west wall keeps the orientation room's doorway open; the room's door
     # leaf closes it.
     door = data["orientation"]["door"]
