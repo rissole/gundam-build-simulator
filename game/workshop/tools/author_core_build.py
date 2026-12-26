@@ -54,6 +54,11 @@ REEL = [
 # point at the axis, 45 degrees off the piece's own X and Y.
 PIN_ROLL = 45
 PIN_KINDS = ("pc-315", "pc-322")
+# The keel rails lie turned like that too, their heads flat on the rig's pads.
+RAIL_KINDS = ("pc-201", "pc-202")
+# Bent about the core's axis: one upright box would fill the trough the washers and
+# cramps are fitted from, and stand in the rig's pads.
+ARC_KINDS = ("pc-203", "pc-204", "pc-205")
 # Build -> label. The finished ones' homes are their places on the waiting rack and
 # the loose parts' shelves are the hall's: core_storage.py says where, nothing here does.
 LABELS = {SHELL: "Core shell", **{"core_coil_%d" % n: "Coil %d" % n for n in range(1, 5)},
@@ -132,6 +137,23 @@ def square_box(path, node_name):
             "size": clean([b - a for a, b in zip(low, high)]), "rotation_degrees": [0, 0, PIN_ROLL]}
 
 
+def arc_boxes(path, node_name, position, count=5):
+    """A bent plate's collision boxes, side by side round the core's axis, each flat on
+    the inside of the bend at its middle."""
+    seen = [(math.hypot(x + position[0], y + position[1]), math.atan2(x + position[0], -y - position[1]), z)
+            for x, y, z in vertices(path, node_name)]
+    inner, outer = min(r for r, _, _ in seen), max(r for r, _, _ in seen)
+    first, last = min(a for _, a, _ in seen), max(a for _, a, _ in seen)
+    low, high = min(z for _, _, z in seen), max(z for _, _, z in seen)
+    clean = lambda values: [round(v, 5) + 0.0 for v in values]  # noqa: E731
+    step, middle, boxes = (last - first) / count, (inner + outer) / 2, []
+    for i in range(count):
+        at = first + step * (i + .5)
+        boxes.append({"type": "box", "position": clean([middle * math.sin(at) - position[0], -middle * math.cos(at) - position[1], (low + high) / 2]),
+                      "size": clean([2 * outer * math.tan(step / 2), outer - inner, high - low]), "rotation_degrees": [0, 0, round(math.degrees(at), 2) + 0.0]})
+    return boxes
+
+
 def manual(owner, definition):
     pages, fitted = [], [definition["root_slot"]]
     slots = definition["slots"]
@@ -179,7 +201,7 @@ def shell(core):
     # Everything stands on the first rail, so it is the last piece undone.
     slots["PC-202__001"] = dict(slots["PC-202__001"], requires=[SHELL_ROOT])
     made = {key: value for key, value in whole.items() if key != "carry_class"}
-    return dict(made, pages=pages, slots=slots, root_slot=SHELL_ROOT, frame_source=SHELL_ROOT, milestones={"ready": list(slots)},
+    return dict(made, title="Core shell", pages=pages, slots=slots, root_slot=SHELL_ROOT, frame_source=SHELL_ROOT, milestones={"ready": list(slots)},
                 work_locations=["station", "support"], only_station=SADDLES)
 
 
@@ -218,9 +240,12 @@ def document():
             kinds[kind] = dict(core["parts"][kind])
     for item in records:
         kind, record = item["kind"], sources[item["source_id"]]
-        if PIN_KINDS[0] <= kind <= PIN_KINDS[1]:
+        if PIN_KINDS[0] <= kind <= PIN_KINDS[1] or kind in RAIL_KINDS:
             path = ROOT / core["models"][record["model"]].removeprefix("res://")
             kinds[kind]["collision_shapes"] = [square_box(path, record["node"])]
+        elif kind in ARC_KINDS:
+            path = ROOT / core["models"][record["model"]].removeprefix("res://")
+            kinds[kind]["collision_shapes"] = arc_boxes(path, record["node"], record["position"])
     kinds["pc-307"]["collision_shapes"] = [{"type": "box", "position": [0, 0, 0], "size": [.48, .48, .101]}]
 
     assemblies = {}

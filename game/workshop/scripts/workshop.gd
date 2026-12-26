@@ -247,6 +247,7 @@ func _place_player_and_stock() -> void:
 	storage = preload("res://scripts/part_storage.gd").new(self)
 	add_child(storage)
 	storage.setup()
+	components.stand_on_shelves()
 	# After the hall's shelving exists, so a saved spot it now fills is seen.
 	save.place_builds()
 	save.place_player()
@@ -446,6 +447,8 @@ func build_label(id: String) -> String:
 	for build in config.builds:
 		if build.id == id:
 			var definition: Dictionary = model.definitions.assemblies[build.definition]
+			# Made on one machine only, it is just its first piece until a second is on.
+			if definition.has("only_station") and model.assemblies[id].history.is_empty():return model.definitions.parts[definition.slots[definition.root_slot].accepts].title
 			var family: String = definition.get("part_id",model.definitions.parts[definition.slots[definition.root_slot].accepts].family)
 			return family+" · "+build.get("label",definition.get("title",id))
 	if model.assemblies.has(id):return model.definitions.assemblies[model.assemblies[id].definition].get("title",id)

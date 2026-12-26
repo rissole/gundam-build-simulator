@@ -521,9 +521,8 @@ func place_at_home(owner: String) -> void:
 func home_pose(owner: String) -> Transform3D:
 	if Rack.has(owner):return Rack.pose(game,owner)
 	# A first piece with a place in the parts hall stands as that shelf shows it.
-	if game.builds[owner].get("home_shelf",false):
-		var kind: String = game.runtime.definition(owner).slots[game.runtime.definition(owner).root_slot].accepts
-		var shown: Node3D = game.bins[kind].get_node("ShelfPart")
+	var shown: Node3D = _on_shelf(owner)
+	if shown != null:
 		return shown.global_transform*game.runtime.local_slot_pose(owner,String(game.runtime.definition(owner).root_slot)).affine_inverse()
 	# Homes locate the starting piece, which may be offset from the
 	# assembly frame. A recovered build can also have parts below it.
@@ -535,6 +534,25 @@ func home_pose(owner: String) -> Transform3D:
 	var top: float = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall.benches[0].top
 	pose.origin.y += maxf(0,top-(pose*SolidHandling.bounds(game.bodies[owner])).position.y)
 	return pose
+
+## The shelf's own display of a build's bare first piece, or null: it has no place among
+## the parts, or the shelves don't stand yet.
+func _on_shelf(owner: String) -> Node3D:
+	if not game.builds[owner].get("home_shelf",false):return null
+	var bin: Node3D = game.bins.get(definition(owner).slots[definition(owner).root_slot].accepts)
+	return bin.get_node_or_null("ShelfPart") if bin != null else null
+
+## The shelf a build's bare first piece stands on, or null when it is anywhere else.
+func shelf_of(owner: String) -> Node3D:
+	var shown := _on_shelf(owner)
+	if shown == null or game.model.assemblies[owner].location != "loose":return null
+	return shown.get_parent() if game.bodies[owner].global_position.distance_to(home_pose(owner).origin) < .05 else null
+
+## Once the shelves stand: every bare first piece with a place there goes into it.
+func stand_on_shelves() -> void:
+	for owner in game.builds:
+		var assembly: Dictionary = game.model.assemblies[owner]
+		if _on_shelf(owner) != null and assembly.location == "loose" and assembly.parent.is_empty() and assembly.history.is_empty():place_at_home(owner)
 
 ## Where `owner` goes back to from the hands: its home, or beside it when what is fitted has
 ## made it too long or deep for that. A finished hip cylinder is twice its bare barrel, so

@@ -19,6 +19,8 @@ func run() -> void:
 	saddles = game.equipment.get_equipment("core_saddles")
 	supports = game.equipment.get_equipment("module_supports")
 	await keel_rails()
+	# Without both rails on the rig nothing after them can be fitted.
+	if not page_done(SHELL,0):finish("CORE_SHELL_INPUT");return
 	for page in [1,2]:
 		for sid in game.runtime.definition(SHELL).manual[page].objectives.map(func(row):return row.slots).reduce(func(a,b):return a+b,[]):await put(sid)
 		expect(page_done(SHELL,page),"page %d is done"%(page+1))
@@ -78,8 +80,13 @@ func put(sid: String) -> void:
 	var held: String = game.model.held_item()
 	if held.is_empty() or game.model.items[held].kind != kind:
 		if not await fetch(kind):return
+	var here := func(row):return row.get("owner","") == SHELL and row.get("sid","") == sid
 	var lit := await cue()
-	expect(lit.place.any(func(row):return row.get("owner","") == SHELL and row.get("sid","") == sid),sid+": its place glows with the part in hand "+str(lit.place).left(160))
+	# The manual turns to a new page by itself, in its own time: 3 s at most.
+	for wait in 60:
+		if lit.place.any(here):break
+		lit = await cue()
+	expect(lit.place.any(here),sid+": its place glows with the part in hand "+str(lit.place).left(160))
 	var seen := await aim_from_floor("beside the rig, at "+sid,func():return game.components.slot_point(SHELL,sid),func():
 		var found := target()
 		return found.get("type","") == "component" and found.get("owner","") == SHELL and found.get("sid","") == sid and game.automation.access_error().is_empty())
@@ -89,7 +96,9 @@ func put(sid: String) -> void:
 	click();await frames(3)
 	expect(filled(SHELL,sid),sid+": a click fits it "+toast())
 
+## Z takes the last piece off the build whose manual is open.
 func undo() -> void:
+	game.hud.open_manual(SHELL)
 	driver.tap(KEY_Z);await frames(4)
 
 func saved(what: String) -> void:
@@ -114,7 +123,7 @@ func keel_rails() -> void:
 	expect(lit.work == "load" and lit.fetch.any(func(row):return row.get("build","") == SHELL),"then the narrow keel rail glows on its shelf "+str(lit).left(200))
 	expect(await aim_rail(),"the rail can be aimed at on its shelf: "+shown())
 	driver.tap(KEY_E);await frames(3)
-	expect(at(SHELL) == "held","E takes it "+toast())
+	expect(at(SHELL) == "held","E takes it "+toast()+" "+game.automation.access_error()+" "+str(target()).left(400))
 	lit = await cue()
 	expect(lit.place.any(func(row):return row.get("station","") == Saddles.RIG),"with it in hand the saddles glow")
 	expect(["prep","wing"].all(func(id):return not game.station_accepts(id,SHELL)),"no bench stand takes it")

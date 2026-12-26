@@ -1070,7 +1070,8 @@ def contract():
             for z in [-.35,.75]:
                 box(parent+f"_post_{x}_{z}",[x,.785,z],[.10,.33,.12],parent=parent)
                 key=parent+f"_saddle_{x}_{z}";group(key,parent=parent,at=[0,1.3,z],rotation=[0,0,135 if x<0 else -135])
-                box(key+"_pad",[0,.467,0],[.065,.04,.16],"yellow",key)
+                # A millimetre under the keel rails' heads (R.447): the first rail is set down on two.
+                box(key+"_pad",[0,.468,0],[.065,.04,.16],"yellow",key)
             if parent=="core_store":box(parent+f"_leg_{x}",[x,.295,.2],[.18,.59,1.35],"dark",parent)
     # The lid clamps over the core are models (scripts/core_clamps.gd).
 
