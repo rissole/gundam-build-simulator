@@ -12,7 +12,7 @@
 		"0.63 m orientation/Balcony | crane_base_-12_5_19Solid at [-12.3, 18.3]",
 		"0.13 m right_lift/FloorAnchoredLiftGuides | BayTowerBase_rightCollision at [18.1, 29.2]"
 	],
-	"islands": 68,
+	"islands": 65,
 	"machines": {
 		"chest_lift": 2
 	},

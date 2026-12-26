@@ -1915,31 +1915,31 @@
   },
   {
    "id": "racks-chest-beam",
-   "title": "Chest rack A, north side",
+   "title": "Chest rack A, front",
    "stage": "foot",
-   "feet": [-8.9, 0, 32.0],
-   "look": [-8.3, 0.4, 33.6]
+   "feet": [-7.6, 0, 31.6],
+   "look": [-7.9, 0.4, 33.6]
   },
   {
    "id": "racks-chest-spine",
-   "title": "Chest rack A, tall pieces from the south-west",
+   "title": "Chest rack A, tall pieces from the south",
    "stage": "foot",
-   "feet": [-10.9, 0, 35.6],
-   "look": [-8.2, 0.8, 33.9]
+   "feet": [-9.0, 0, 35.6],
+   "look": [-10.2, 0.7, 33.9]
   },
   {
    "id": "racks-chest-hoist",
    "title": "Chest rack B1, hoist bay and slots",
    "stage": "foot",
-   "feet": [-5.2, 0, 22.4],
-   "look": [-6.2, 0.7, 25.0]
+   "feet": [-7.9, 0, 24.0],
+   "look": [-10.6, 0.7, 25.4]
   },
   {
    "id": "racks-chest-plates",
-   "title": "Chest rack B2 between its walkways",
+   "title": "Chest racks B2 and C from the chest's side",
    "stage": "foot",
-   "feet": [-8.0, 0, 25.5],
-   "look": [-10.4, 0.2, 25.1]
+   "feet": [-8.4, 0, 30.0],
+   "look": [-10.6, 0.6, 30.2]
   },
   {
    "id": "racks-leg-stock",
@@ -1950,10 +1950,10 @@
   },
   {
    "id": "racks-trestles",
-   "title": "Build trestles by the lift",
+   "title": "Build trestles behind rack B1",
    "stage": "foot",
-   "feet": [-4.6, 0, 15.6],
-   "look": [-6.2, 0.6, 14.1]
+   "feet": [-13.2, 0, 22.4],
+   "look": [-11.9, 0.6, 24.8]
   }
  ]
 }

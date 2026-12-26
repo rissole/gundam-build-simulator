@@ -1,6 +1,6 @@
 extends Node3D
-## The chest's largest pieces on three low racks in the assembly stores, and its
-## build trestles where they wait by the lift (workshop-layout.json chest_racks and
+## The chest's largest pieces on four low racks in the assembly stores, bolted into
+## one L (each drawn in its own axes and turned), and its build trestles where they wait (workshop-layout.json chest_racks and
 ## chest_trestles, from tools/chest_racks.py). A number is one bin (part_storage.gd)
 ## with every piece of it in sight: the next one to go is the bin's ShelfPart, and
 ## the bin goes on to the piece after it as they leave.
@@ -40,12 +40,13 @@ func _member(id: String, at: Vector3, size: Vector3, role: String, by: String) -
 func _rack(rack: Dictionary, places: Array) -> void:
 	var x0: float = rack.bounds[0];var x1: float = rack.bounds[1];var z0: float = rack.bounds[2];var z1: float = rack.bounds[3]
 	var frame := Node3D.new();frame.name = str(rack.id).to_pascal_case()
+	frame.rotation.y = deg_to_rad(rack.turn)
 	add_child(frame)
 	_body = StaticBody3D.new();_body.name = frame.name+"Solid";_body.collision_layer = PhysicsLayers.WORLD
 	_body.set_meta("player_name","chest rack")
 	frame.add_child(_body)
 	_build.begin(frame)
-	var rails: Array[float] = [z0+RAIL/2,(z0+z1)/2,z1-RAIL/2]
+	var rails: Array[float] = [z0+RAIL/2,float(rack.get("rail_z",(z0+z1)/2)),z1-RAIL/2]
 	for k in 3:
 		_member("rail_%d"%k,Vector3((x0+x1)/2,TOP-DEEP/2,rails[k]),Vector3(x1-x0,DEEP,RAIL),"frame","tie_0")
 	var bays: int = ceili((x1-x0)/1.7)
@@ -62,12 +63,17 @@ func _rack(rack: Dictionary, places: Array) -> void:
 			if plated:_build.block("splice_%d_%d"%[k,side],Vector3(x,TOP-DEEP/2,face+side*.003),Vector3(.26,.08,.006),"foundation","rail_%d"%(0 if side < 0 else 2))
 			for dx in ([-.09,.09] if plated else [0.0]):
 				for dy in [-.025,.025]:_build.bolt(Vector3(x+dx,TOP-DEEP/2+dy,face+side*(.006 if plated else 0.0)),Vector3(0,0,side),.8)
+	# Flanges fill the gap to the next rack, so all four stand as one frame.
+	for join in rack.joins:
+		var id := "join_%.2f"%join[1]
+		_member(id,Vector3(join[0],TOP-DEEP/2,join[1]),Vector3(.02,DEEP-.02,.16),"foundation","rail_1")
+		for dy in [-.028,.028]:_build.bolt(Vector3(join[0]-.01,TOP-DEEP/2+dy,join[2]),Vector3(-1,0,0),.8)
 	var cards: Array[Dictionary] = []
 	var bearers := {}
 	for place in places:
 		_bed(rack,place,bearers)
 		cards.append({"number":place.number,"pose":_bin(frame,rack,place)})
-	if places.any(func(place):return place.has("lean")):_lean_rails(places.filter(func(place):return place.has("lean")))
+	if places.any(func(place):return place.has("lean")):_lean_rails(places.filter(func(place):return place.has("lean")),rack.rail_z)
 	if places.any(func(place):return place.bed == "deck"):_hoist_bay(rack)
 	_build.finish()
 	_draw_cards(frame,cards,Vector3((x0+x1)/2,0,(z0+z1)/2))
@@ -79,10 +85,10 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 	if place.bed == "slot":
 		for at in place.stock:_build.box("bed_%s_%.2f"%[id,at[0]],Vector3(at[0],(TOP+at[1])/2,(z0+z1)/2),Vector3(.09,at[1]-TOP,z1-z0),"pad","rail_1")
 		return
-	# In the row of two lines a bearer ends over the middle rail.
-	if rack.id == "chest_rack_a":
-		if place.facing == "north":z1 = float(data.rail_z)-.025
-		else:z0 = float(data.rail_z)+.025
+	# In a rack of two lines a bearer ends over the middle rail.
+	if rack.has("rail_z"):
+		if place.facing == "front":z1 = float(rack.rail_z)-.025
+		else:z0 = float(rack.rail_z)+.025
 	var under: float = place.stock.map(func(at):return at[1]).min()
 	# On the low bed the rubber is on the skid itself.
 	var deep: float = minf(BEARER if place.bed == "bearers" else BEARER-.02,under-PAD-TOP)
@@ -99,14 +105,14 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 			var half: float = place.size[2]/2
 			_build.block("pad_%s_%.3f"%[id,x],Vector3(x,under-PAD/2,at[2]),Vector3(.056,PAD,half*2-.03),"pad",bearers[key])
 			# A stop before what could slide off, where the rack has the room.
-			var out: float = -1.0 if place.facing == "north" else 1.0
+			var out: float = -1.0 if place.facing == "front" else 1.0
 			var edge: float = at[2]+out*half
-			if rack.id == "chest_rack_a" and absf((rack.bounds[2] if out < 0 else rack.bounds[3])-edge) > .045:
+			if rack.has("rail_z") and absf((rack.bounds[2] if out < 0 else rack.bounds[3])-edge) > .045:
 				_build.box("stop_%s_%.3f"%[id,x],Vector3(x,under+.012,edge+out*.017),Vector3(.056,.064,.03),"moving",bearers[key])
 
-## The rail between the row's two lines: tall pieces stand against its rubber, a finger either side of each.
-func _lean_rails(places: Array) -> void:
-	var z: float = data.rail_z
+## The rail between a rack's two lines: tall pieces stand against its rubber, a finger either side of each.
+func _lean_rails(places: Array, z: float) -> void:
+	var out: float = -1.0 if places[0].facing == "front" else 1.0
 	var levels := {}
 	for place in places:levels.get_or_add(place.lean,[]).append(place)
 	var posts := {}
@@ -121,11 +127,11 @@ func _lean_rails(places: Array) -> void:
 		for y in [level,.28+.25]:
 			var id := "lean_%.2f_%.2f"%[level,y]
 			_member(id,Vector3((ends[0]+ends[1])/2,y,z),Vector3(ends[1]-ends[0],.05,.044),"frame","post_%.2f"%snappedf(ends[0],.01))
-			_build.block(id+"_face",Vector3((ends[0]+ends[1])/2,y,z+.035),Vector3(ends[1]-ends[0]-POST-.01,.04,.026),"pad",id)
+			_build.block(id+"_face",Vector3((ends[0]+ends[1])/2,y,z+out*.035),Vector3(ends[1]-ends[0]-POST-.01,.04,.026),"pad",id)
 		var gaps: Array[float] = [edges[0]-.026]
 		for k in range(1,edges.size()-1,2):gaps.append((edges[k]+edges[k+1])/2)
 		gaps.append(edges[-1]+.026)
-		for k in gaps.size():_build.box("finger_%.2f_%d"%[level,k],Vector3(gaps[k],level,z+.10),Vector3(.022,.04,.16),"moving","lean_%.2f_%.2f"%[level,level])
+		for k in gaps.size():_build.box("finger_%.2f_%d"%[level,k],Vector3(gaps[k],level,z+out*.10),Vector3(.022,.04,.16),"moving","lean_%.2f_%.2f"%[level,level])
 	for x in posts:
 		var top: float = posts[x]+.06
 		_member("post_%.2f"%x,Vector3(x,(TOP+top)/2,z),Vector3(POST,top-TOP,POST),"frame","rail_1")
@@ -136,8 +142,8 @@ func _lean_rails(places: Array) -> void:
 func _hoist_bay(rack: Dictionary) -> void:
 	var z0: float = rack.bounds[2];var z1: float = rack.bounds[3]
 	var a: float = data.hoist_bay[0]+POST/2;var b: float = data.hoist_bay[1]-POST/2
-	for k in int(data.slots)+1:
-		var x: float = data.hoist_bay[0]-.02-float(data.slot)*k
+	for k in data.hoops.size():
+		var x: float = data.hoops[k]
 		var hoop := [Vector3(x,TOP-.01,z0+.05),Vector3(x,.58,z0+.05),Vector3(x,.62,z0+.09),Vector3(x,.62,z1-.09),Vector3(x,.58,z1-.05),Vector3(x,TOP-.01,z1-.05)]
 		_build.polyline("hoop_%d"%k,hoop,.012,"rail","rail_0")
 		storage._collision(_body,Vector3(x,(TOP+.632)/2,(z0+z1)/2),Vector3(.024,.632-TOP,z1-z0-.076))
@@ -159,7 +165,7 @@ func _hoist_bay(rack: Dictionary) -> void:
 
 ## One bin for a number. Returns its card's pose.
 func _bin(frame: Node3D, rack: Dictionary, place: Dictionary) -> Transform3D:
-	var north: bool = place.facing == "north"
+	var north: bool = place.facing == "front"
 	var turn := Basis(Vector3.UP,PI) if north else Basis.IDENTITY
 	# Taken from its rack's edge, wherever its pieces stand behind it.
 	var edge: float = rack.bounds[2]+.27 if north else rack.bounds[3]-.27

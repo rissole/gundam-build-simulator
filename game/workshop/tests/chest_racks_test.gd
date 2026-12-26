@@ -13,6 +13,8 @@ func run() -> void:
 	await frames(2)
 	var data: Dictionary = game.storage.racks.data
 	var supply: Dictionary = Core.data(Core.CHEST)
+	# Each rack lies in its own axes, turned.
+	var frame := func(rack: String) -> Transform3D:return game.storage.racks.get_node(rack.to_pascal_case()).global_transform
 	var pieces := 0
 	var wrong := []
 	for place in data.places:
@@ -22,7 +24,7 @@ func run() -> void:
 		if bin==null or game.model.count_at(place.kind,"bin")!=place.stock.size() or not place.number in supply.floor:wrong.append(place.number);continue
 		var bounds: Array = data.racks.filter(func(r):return r.id==place.rack)[0].bounds
 		for k in place.stock.size():
-			var box: AABB = held.props[k].global_transform*held.props[k].mesh.get_aabb()
+			var box: AABB = frame.call(place.rack).affine_inverse()*held.props[k].global_transform*held.props[k].mesh.get_aabb()
 			var on: bool = absf(box.position.y-place.stock[k][1])<.003 and box.position.x>bounds[0]-.01 and box.end.x<bounds[1]+.01 and box.position.z>bounds[2]-.01 and box.end.z<bounds[3]+.01
 			if not on or not held.props[k].visible:wrong.append([place.number,k,box])
 	expect(data.places.size()==27 and pieces==39 and wrong.is_empty(),"27 numbers, 39 pieces, each lying on its own rack: %d, %d %s"%[data.places.size(),pieces,str(wrong.slice(0,4))])
@@ -49,8 +51,9 @@ func run() -> void:
 	for place in data.places.filter(func(p):return p.number in HOISTED):
 		var bounds: Array = data.racks.filter(func(r):return r.id==place.rack)[0].bounds
 		for at in place.stock:
-			var z0: float = bounds[2]-HOIST_GROUND if place.facing=="north" else bounds[3]+.005
-			var ground := Rect2(at[0]-HOIST_WIDE/2,z0,HOIST_WIDE,HOIST_GROUND-.005)
+			var z0: float = bounds[2]-HOIST_GROUND if place.facing=="front" else bounds[3]+.005
+			var room: AABB = frame.call(place.rack)*AABB(Vector3(at[0]-HOIST_WIDE/2,0,z0),Vector3(HOIST_WIDE,1,HOIST_GROUND-.005))
+			var ground := Rect2(room.position.x,room.position.z,room.size.x,room.size.z)
 			for r in rects:
 				if ground.intersects(Rect2(r.rect[0],r.rect[2],r.rect[1]-r.rect[0],r.rect[3]-r.rect[2])):shut.append([place.number,r.name]);break
 	expect(shut.is_empty(),"The floor hoist has its ground before all it takes: "+str(shut))
@@ -60,7 +63,7 @@ func run() -> void:
 	for left in [4,3,2,1,0,4]:
 		racks.restock("ch-131",left)
 		var held: Dictionary = racks.stocked["ch-131"]
-		var stand: Array = held.props.filter(func(p):return p.visible).map(func(p):return snappedf((p.global_transform*p.mesh.get_aabb()).get_center().x,.01))
+		var stand: Array = held.props.filter(func(p):return p.visible).map(func(p):return snappedf((frame.call("chest_rack_a").affine_inverse()*p.global_transform*p.mesh.get_aabb()).get_center().x,.01))
 		var want: Array = held.stock.slice(4-left).map(func(p):return snappedf(p.x,.01))
 		if stand!=want or held.solids.filter(func(s):return not s.disabled).size()!=left:steps.append([left,stand,want])
 	expect(steps.is_empty(),"Pieces leave one by one, the rest stay put: "+str(steps))
