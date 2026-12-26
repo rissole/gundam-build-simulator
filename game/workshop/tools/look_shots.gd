@@ -127,7 +127,6 @@ func beside(place: Dictionary) -> Dictionary:
 	if not _swung.is_empty():_swing(stands,_swung,[0,0]);_swung = ""
 	if not place.has("by"):return place
 	var station: String = str(game.model.assemblies[place.by].location).trim_prefix("station:")
-	if not game.stations.has(station):return place
 	var at: Vector3 = game.stations[station].global_position
 	var here := place.duplicate()
 	here.feet = [at.x+place.feet[0],place.feet[1],at.z+place.feet[2]]
@@ -177,6 +176,7 @@ func work_to(place: Dictionary, stage: String) -> String:
 	return ""
 
 func take(place: Dictionary, stage: String) -> void:
+	if place.has("by") and not game.stations.has(str(game.model.assemblies[place.by].location).trim_prefix("station:")):skip(place,"%s hangs on no workbench stand"%place.by);return
 	place = beside(place)
 	var began := Time.get_ticks_msec()
 	var player: CharacterBody3D = game.player
