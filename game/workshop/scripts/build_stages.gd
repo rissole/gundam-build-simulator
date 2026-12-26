@@ -586,10 +586,8 @@ func _core_shell() -> String:
 ## and put back finished in its place on the waiting rack.
 func _core_coils() -> String:
 	for build in CORE_BUILDS:
-		var free: Array=CORE_STANDS.filter(func(stand):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+stand) and game.station_error(stand,build).is_empty())
-		if free.is_empty():return "Clear a workbench stand for the "+CORE_BUILDS[build]+"."
-		var error: String=game.automation.suspend_at_station(build,free[0])
-		if not error.is_empty():return build+": "+error
+		var error: String=_on_stand(build)
+		if not error.is_empty():return error
 		_fill(build)
 		if not game.model.milestone(build,"ready"):return build+": the supplied pieces are not complete."
 		error=game.model.move_assembly(build,"loose")
@@ -627,10 +625,19 @@ func fill_whole(build: String, permitted: Array = []) -> String:
 		var wanted: String=model.slot_definition(build,open[0]).assembly
 		var free: Array=game.builds.keys().filter(func(id):return model.assemblies[id].definition==wanted and model.assemblies[id].parent.is_empty())
 		if free.is_empty():return build+": nothing left to set in as "+open[0]
-		var error: String=fill_whole(free[0])
+		var error: String=_on_stand(free[0])
+		if error.is_empty():error=fill_whole(free[0])
 		if error.is_empty():error=_mount_cylinder(free[0],build,open[0])
 		if not error.is_empty():return error
 	return ""
+
+## A build hung on a free workbench stand, unless it hangs on one.
+func _on_stand(build: String) -> String:
+	if str(game.model.assemblies[build].location).begins_with("station:"):return ""
+	var free: Array=CORE_STANDS.filter(func(stand):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+stand) and game.station_error(stand,build).is_empty())
+	if free.is_empty():return "Clear a workbench stand for the "+Names.inline(Names.assembly(game.model,build))+"."
+	var error: String=game.automation.suspend_at_station(build,free[0])
+	return "" if error.is_empty() else build+": "+error
 
 ## A ready cylinder carried from its bench into its slot (supplied progress never mounts assemblies).
 func _mount_cylinder(build: String, owner: String, slot: String) -> String:
