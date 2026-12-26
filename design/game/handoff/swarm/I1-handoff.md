@@ -1,22 +1,29 @@
-# I1 handoff: the chest's first stage is data; not yet on shelves, not yet loaded by the game
+# I1 handoff: aisle 6 is written, not yet run in Godot; the assembly check is being written
 
-Branch `swarm/I1`, not pushed (push when slice 2 stands). Slice 1 is done, slices 2 and 3 are not started.
+Branch `swarm/I1`, not pushed: **the last commit is work in progress and the game probably doesn't start on it** (no `lettering/chest.png` yet). Sits on W7 at 956bcb55; merge `swarm/W7` again only when it is pushed and green.
 
-## Done
-`tools/author_chest_parts.py [--check]` (7 s) writes `assets/chest/chest-parts.json` and copies the models; its docstring explains the fields. `author_chest_hardware.py` turns screws, washers, nuts, pins and one seal on the core's lathe (`author_core_hardware.py`, `build()` now takes tables; the core's file is byte for byte the same). `test_chest_parts` checks counts against the design's CSVs, seats, order and current files.
+## Proven
+- Chest data: 695 pieces, 169 numbers, 107 pages. `test_chest_parts`, `test_core_parts`, `core_parts_test`, `chest_content_test` and `core_storage_test` passed **before** the shelves; since then `test_chest_parts` again (then `floor` was added; `--check` is clean).
+- Layout data: `test_workshop_layout` (10, with a new one: every chest number stands where the plan puts it), `author_workshop_blockout.py --check`, `core_slice.py` and `clear_ways.py` pass.
+- **No GDScript below has been parsed or run,** nor has `tests/chest_storage_test.gd`. Layout limits, crane sweeps and the lift ground were not measured after the change. The deep half adds nothing to the open floor, but measure it.
 
-- 628 pieces, 150 numbers, 107 page entries from "First beam" to "Neck on". Seats come from the models' own copies; hardware's from the design's solids; the four mounts are placed by `MOUNTS`.
-- **The eight model files hold this stage and nothing else,** so copying them whole loads nothing for later. 8.8 MB, with hardware 9.6 MB. The next stage: add its sub-assemblies to `STAGE`, move `LAST`.
-- **19 numbers, 67 pieces, have no model** (the script prints them): CH-101, 102, 104 (the first beams, cross beams, keel: **pages 1 and 3 of the stage**), 130, 139, 140, 203, 261, 262, 302, 303, 305, 306, 307, 311, 358, 366, 372, and OR-280, a square frame seal. Most are in Modelling's plain "Flat and straight" and "Round" runs.
-- Model against design, by box: seven numbers are over 5 mm, CH-243 by 16. `models/chest/src/placed.py` checks their holes; nobody has looked at the boxes.
-- `kg` is the model's volume by the design's density. The design's `carry` decides the class; trolley, hoist and crane are `equipment`.
+## Next, in this order
+1. `author_lettering.py` (needs Godot and Pillow; add `GODOT_BIN`), then `--import`; commit `lettering/`, `part-images/` and their `.import` files. Its card sheets may show four core images re-baked from today's core models (PC-218, 228, 235, 252); that is right.
+2. `run_regressions.py --only chest_storage_test core_storage_test parts_hall_test test_workshop_layout deep_aisles_input_test chest_lift_ground_test core_parts_test chest_content_test`, then the layout limits.
+3. Start-up time and web size against 956bcb55: `CoreParts.load_sources()` now loads the chest's 10.6 MB of models too. Not measured.
+4. Push for GitHub's tests.
 
-## Slice 2: aisle 6 and the parts on it
-1. `author_workshop_blockout.py`: `DEEP_AISLES["head"]` from [aisle-6.json](../../workshop-upper-body/aisle-6.json) `bays`, west and east; `deep_half()` lays only empty bays at the back, so `back` is new. New kinds `h w f g k l R`, clear sizes in `workshop-upper-body/lists.py` `FURNITURE`; `m` is `core_storage.KINDS`. The bank's 14 numbers go beside `core_storage.SCREWS`. All 150 numbers have a place in the file; `parts_hall()` asserts that stocked ⊆ planned.
-2. Generalise `core_storage.shelved()`/`standing()` to take a data file, and `scripts/core_parts.gd` to take a parts path (`PARTS`, `ALIASES`, the static caches), then `_apply_core_stock` in `workshop_content.gd` for both. Merge kinds only where `shared_kinds` doesn't name one.
-3. **Decide first: 28 machine-only numbers stand on aisle 6's shelves** (CH-106, 111, 120, 129, 133, 135, 136, 138, 201, 204, 212, 214, 222, 224, 233, 236, 243, 244, 251, 272, 351, 352, 353, 361, 365 with their R and L). `assembly_model.gd` line 79 refuses an `equipment` part without a `support`. Proposal: let an `equipment` kind that has `carry` stand in a bin, and refuse the hand with `_machine_move` ("Move the rib foot with the floor hoist."). The 25 floor numbers need supports or the same rule. So "takeable by real input" holds for pocket, hand and two-hand parts only, until the hoist, lift and trolley of R1 are in.
-4. Input test after `core_storage_test`: every hand part taken from its place, card, lit when asked for. `lift_ground` and the layout limits stay as they are.
-5. Load cost: measure start-up and web size before and after; `CoreParts.load_sources()` loads all its models at start. Not measured yet; the baseline is commit 956bcb55.
+## How the shelves work
+- `tools/chest_storage.py` reads `workshop-upper-body/aisle-6.json`; only numbers with pieces are stocked. Kinds `h k w f g l R` are in `core_storage.KINDS`, `between()` stands a plate in an upright slot. `part_storage.gd` builds them from the existing kit; `front_h` is the bank's small front drawn taller, `cabinet_h` a plain closed box. Nobody has looked at either.
+- `core_parts.gd` reads both parts files (`FILES`); `_apply_core_stock` stocks both.
+- What only a machine lifts (a kind with `carry`) stands on a shelf; its prompt says "Lift the … with the floor hoist." (new text; also parts trolley, crane). The hoist and trolley aren't in the game, and no step asks for these parts yet.
+- **Departures from the plan, for the Workshop lead:** CH-139 (780 long) stands in the empty tall bay, a shelf opens 750; N-36 has a drawer in aisle 6, aisle 1 has none yet; only two of the four CH-111 and CH-201 fit their place (`FEW`), the shelf shows one either way.
+- **27 numbers, 39 pieces, stand on the open floor in the plan** (`floor` in the data; the first beams are among them). They are not stocked: they need rows and supports on ground W7 is changing.
 
-## Slice 3: the assembly check
-`order` and `ways` hold what it needs: seat every piece of `order` in the running game, compare with `sources`, then test each arrival along `ways` against what is there, on the meshes. Leave out pairs in `fits`; `design/torso/chest/parts/squeezes.csv` says how deep a squeeze goes. Bench pages (neck, mounts) are drawn in place, so their seats hold; on the bench they are the same offsets. Expect gaps where the 19 numbers belong.
+## Models
+- 101, 102, 104, 203 are in (from aeb9d3a9). 15 numbers, 58 pieces, stand in as plain boxes and cylinders (`standins.glb`), listed under `waiting`: CH-130 139 140 261 262 302 303 305 306 307 311 358 366 372, OR-280.
+- `chest_round_01` had no commit in worktree M3 at f4fef22e. When it has: copy glb, blend and jpg into `models/chest`, run `author_chest_parts.py`, `render_part_images.py`, `author_workshop_blockout.py`, `author_lettering.py`, import. A stand-in goes by itself once its number has a model.
+- **OR-280 has no run. It needs one:** the neck window's seal (page `neck/window`), a flat rubber frame 360 × 320 × 4 mm round a 280-wide opening, `K.Rubber`, origin and place as `design/torso/chest/parts/neck.py` line 67. The lathe can't turn it.
+
+## Assembly check
+A swarm-worker is writing `tools/chest_assembly_check.py` (its brief: seats free, ways in clear, every piece visible, on the meshes; waiting numbers skipped). Unfinished when this was written, not committed, no result yet. It writes its findings to a scratch file, `chest-assembly.txt`, and its report has to be picked up by the coordinator. The check in the running game (seats against `sources`) isn't started.

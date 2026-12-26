@@ -5,14 +5,14 @@
 Every piece of the sub-assemblies in STAGE gets its own item, seat, way in and place in
 the build order. Inputs: the design's own pieces and default order (design/torso/chest/parts:
 kit.py, whole.py), and the models (models/chest/output), whose copies already stand in the
-finished chest. A number without a model is listed under `waiting` and printed; nothing
-stands in for it. The pages and sub-assembly definitions come with the manual's packet.
+finished chest. A number without a model is listed under `waiting` and printed, and a plain
+box or cylinder of its size stands in for it (standins.glb). The pages and sub-assembly definitions come with the manual's packet.
 
 Metres in the robot's frame, Godot axes: design (X, Y, Z) is (X, Z, -Y).
 
 - `models`: the GLBs, only those this stage uses; `sources`: a piece's model, node and finished pose.
 - `parts`: kinds, with `kg` and the design's way to carry them (`carry`); `shared_kinds` the game had already.
-- `items`: stock. `ways`: a piece's way in, offsets from its seat, the last leg first; straight in.
+- `items`: stock; `floor`: the numbers that stand on the open floor in the workshop's plan, with no place in the game yet. `ways`: a piece's way in, offsets from its seat, the last leg first; straight in.
 - `order`: the design's pages in its default order, each with its pieces in the order they go on.
   `unit` tells the four cockpit mounts apart. `fits`: numbers meant to overlap (press fits, seals).
 - `waiting`: numbers still without a model.
@@ -54,6 +54,10 @@ CARRY = {"pocket": "pocket", "hand": "hand", "two-hand": "two_hand", "trolley": 
 FINISH = {"rubber": ("black rubber", "K.Rubber")}      # hardware is bare steel but for the seals
 
 
+STANDINS = {}                                          # number -> (size, round axis), as plain() meets them
+SQUARE = {"CH-303", "CH-139", "CH-366", "CH-261", "OR-280"}        # whatever two of its sides say
+
+
 def flat(v): return [neat(c, 6) for c in v]
 
 
@@ -90,6 +94,42 @@ def litres(data, blob, mesh):
 def weight(piece, node=None):
     """Kilograms to two digits: the model's volume, or the design's solids on a coarse grid."""
     return float("%.2g" % (node["litres"]() * kit.density(piece) if node and "litres" in node else kit.kg(piece, 12000)))
+
+
+def plain(number, q):
+    """The stand-in for a piece without a model: (its size, its round axis or None, how it is turned) in Godot axes."""
+    size = [neat(q.hi[0] - q.lo[0], 4), neat(q.hi[2] - q.lo[2], 4), neat(q.hi[1] - q.lo[1], 4)]
+    if number not in STANDINS:
+        alike = [i for i in range(3) if abs(size[i - 1] - size[i - 2]) < .02 * size[i - 1]]
+        STANDINS[number] = size, None if number in SQUARE or not alike else max(alike, key=lambda i: abs(size[i] - size[i - 1]))
+    own, axis = STANDINS[number]
+    turns = [IDENTITY, about(1, 90), about(0, 90), about(2, 90), mul(about(1, 90), about(0, 90)), mul(about(0, 90), about(1, 90))]
+    return own, axis, min(turns, key=lambda A: sum(abs(sum(abs(A[i][k]) * own[k] for k in range(3)) - size[i]) for i in range(3)))
+
+
+def standins():
+    """standins.glb: a plain box or cylinder a number, its middle at the origin."""
+    doc = dict(asset=dict(version="2.0", generator="author_chest_parts.py"), scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], materials=[], accessors=[], bufferViews=[], buffers=[{}]); blob = bytearray(); paints = {}
+    def add(raw, **entry):
+        doc["bufferViews"].append(dict(buffer=0, byteOffset=len(blob), byteLength=len(raw))); blob.extend(raw); blob.extend(b"\0" * (-len(blob) % 4))
+        doc["accessors"].append(dict(bufferView=len(doc["bufferViews"]) - 1, **entry)); return len(doc["accessors"]) - 1
+    for number, (size, axis) in STANDINS.items():
+        k = 1 if axis is None else axis; i, j = (k + 1) % 3, (k + 2) % 3; n = 4 if axis is None else 24
+        rim = [(1, 1), (-1, 1), (-1, -1), (1, -1)] if n == 4 else [(math.cos(math.tau * t / n), math.sin(math.tau * t / n)) for t in range(n)]
+        def at(p, end): v = [0] * 3; v[i], v[j], v[k] = p[0] * size[i] / 2, p[1] * size[j] / 2, end * size[k] / 2; return v
+        faces = [[at(p, 1) for p in rim], [at(p, -1) for p in reversed(rim)]] + [[at(rim[t], -1), at(rim[(t + 1) % n], -1), at(rim[(t + 1) % n], 1), at(rim[t], 1)] for t in range(n)]
+        points, normals, index = [], [], []
+        for face in faces:
+            a, b = ([face[m][c] - face[0][c] for c in range(3)] for m in (1, 2)); out = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; long = math.hypot(*out)
+            index += [len(points) + v for t in range(1, len(face) - 1) for v in (0, t, t + 1)]; points += face; normals += [[c / long for c in out]] * len(face)
+        paint = "K.Rubber" if number.startswith("OR") or number in ("CH-302", "CH-303") else "K.Steel"
+        if paint not in paints: paints[paint] = len(doc["materials"]); doc["materials"].append(dict(name=paint))
+        pack = lambda rows, form: b"".join(struct.pack(form, *r) for r in rows)  # noqa: E731
+        doc["meshes"].append(dict(name=number, primitives=[dict(attributes=dict(POSITION=add(pack(points, "<3f"), componentType=5126, count=len(points), type="VEC3", min=[min(p[c] for p in points) for c in range(3)], max=[max(p[c] for p in points) for c in range(3)]), NORMAL=add(pack(normals, "<3f"), componentType=5126, count=len(normals), type="VEC3")),
+                                                                 indices=add(struct.pack(f"<{len(index)}H", *index), componentType=5123, count=len(index), type="SCALAR"), material=paints[paint])]))
+        doc["scenes"][0]["nodes"].append(len(doc["nodes"])); doc["nodes"].append(dict(name=number, mesh=len(doc["meshes"]) - 1, extras=dict(instance_id=number, part_id=number)))
+    doc["buffers"][0]["byteLength"] = len(blob); head = json.dumps(doc, separators=(",", ":")).encode(); head += b" " * (-len(head) % 4)
+    return struct.pack("<4s2I", b"glTF", 2, 28 + len(head) + len(blob)) + struct.pack("<I4s", len(head), b"JSON") + head + struct.pack("<I4s", len(blob), b"BIN\0") + bytes(blob)
 
 
 def in_unit(n, A, at, way):
@@ -156,9 +196,12 @@ def author():
                 number = kit.short(piece.pn); first.setdefault(number, (name, piece))
                 for q in piece.placed:
                     if number not in found and (not re.match(r"(H|C|L|W|N|D|R|P|OR)-", number) or pose(piece, q) is None):
-                        waiting.setdefault(number, [piece.name, 0, name])[1] += 1; continue
-                    node, A, at = pose(piece, q)
-                    miss.append((round(1000 * box_miss(node, A, at, q), 1), number))
+                        waiting.setdefault(number, [piece.name, 0, name])[1] += 1
+                        own, _, A = plain(number, q); half = [v / 2 for v in own]; at = [(a + b) / 2 for a, b in zip(q.lo, q.hi)]
+                        node, at = dict(model="standins", node=number, finish="black rubber" if number.startswith("OR") else "machined steel", low=[-v for v in half], high=half), godot(at)
+                    else:
+                        node, A, at = pose(piece, q)
+                        miss.append((round(1000 * box_miss(node, A, at, q), 1), number))
                     way = [godot([w[i] * q.flip[i] for i in range(3)]) for w in piece.way[:-1]]
                     if name == "mounts": A, at, way = in_unit(unit, A, at, way)
                     count[number] += 1
@@ -176,11 +219,12 @@ def author():
     parts = {k.lower(): v for k, v in kinds.items()}; audit_standard_hardware(parts)
     fits = sorted({tuple(sorted(kit.short(v) for v in f[:2])) for s in SUBS.values() for f in s.fits})
     doc = dict(version=1, about="Generated by game/workshop/tools/author_chest_parts.py; do not edit.",
-               models={m: f"res://assets/chest/{m if m == 'hardware' else m.replace('chest_', '')}.glb" for m in sorted(used)}, shared_kinds=SHARED, parts=parts,
+               models={m: f"res://assets/chest/{m if m in ('hardware', 'standins') else m.replace('chest_', '')}.glb" for m in sorted(used)}, shared_kinds=SHARED, parts=parts,
                items=[dict(instance_id=u, source_id=u, part_id=s["family"], kind=SHARED.get(s["family"], s["family"].lower())) for u, s in sources.items()],
+               floor=sorted({f[0] for f in json.loads((ROOT / "design/game/workshop-upper-body/aisle-6.json").read_text())["floor"]} & {s["family"] for s in sources.values()}),
                sources=sources, ways=ways, order=order, fits=[list(f) for f in fits],
                waiting=[dict(number=k, name=v[0], count=v[1], sub=v[2], kg=weight(first[k][1]), carry=first[k][1].carry, size=[neat(s, 3) for s in first[k][1].size]) for k, v in waiting.items()])
-    return doc, sorted(miss, reverse=True), {OUT / (m.replace("chest_", "") + ".glb"): files[m].read_bytes() for m in used if m != "hardware"} | {OUT / "hardware.glb": hardware.build(profiles)}
+    return doc, sorted(miss, reverse=True), {OUT / (m.replace("chest_", "") + ".glb"): files[m].read_bytes() for m in used if m not in ("hardware", "standins")} | {OUT / "hardware.glb": hardware.build(profiles)} | ({OUT / "standins.glb": standins()} if STANDINS else {})
 
 
 def main():

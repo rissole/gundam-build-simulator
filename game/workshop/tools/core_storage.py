@@ -39,7 +39,18 @@ KINDS = {
     "t": (.5, [(0, 350, 390, 1700, 560)]),
     "m": (1, [((i % 3-1)*250, 1840-225*(i//3), 235, 205, 520) for i in range(21)]
           + [(x, 262, 365, 205, 520) for x in (-190, 190)]),
+    # The chest's (chest_storage.py), from the same kit. h: 60 small drawers. k: half shelves. w, f and
+    # g: upright slots between sheets, two tiers of five, five and eight full height. l: a long shelf
+    # with four levels. R: five tiers of long arms. Places from the floor up, left to right.
+    "h": (1, [((i % 5-2)*150, 225+150*(i//5), 135, 100, 520) for i in range(60)]),
+    "k": (1, [((i % 2-.5)*380, (210, 810, 1410)[i//2], 370, 530, 560) for i in range(6)]),
+    "w": (1, [((i % 5-2)*152, (210, 1110)[i//5], 142, 820, 560) for i in range(10)]),
+    "f": (1, [((i-2)*152, 210, 142, 1700, 560) for i in range(5)]),
+    "g": (1, [((i-3.5)*94.8, 210, 86, 1700, 560) for i in range(8)]),
+    "l": (2, [(0, 210+430*i, 1540, 370, 560) for i in range(4)]),
+    "R": (3, [(0, 210+345*i, 2350, 285, 560) for i in range(5)]),
 }
+DRAWERS, SLOTS = "mch", "wfg"
 # Face -> first depth into the hall, then the furniture from there back. Append-only, like the
 # hall's own bins: a None is an empty place.
 STOCK = {
@@ -143,18 +154,32 @@ def standing(size, count, room):
     return best and best[1]
 
 
-def shelved():
-    """{part number: standing()} for every core part on an open shelf."""
-    count = Counter(i["part_id"] for i in data()["items"])
+def between(size, room):
+    """How a plate stands in an upright slot: its thin way across, as deep in as goes, held by the sheets."""
+    best = None
+    for angles, basis in axis_turns():
+        w, h, d = [sum(abs(basis[i][k])*size[k] for k in range(3)) for i in range(3)]
+        if w+10 <= room[0] and h+30 <= room[1] and d <= min(room[2]-20, 540):
+            score = (-round(w), round(d))
+            if best is None or score > best[0]:
+                best = score, dict(rotation=angles, lean=0, front=[round(w), round(h)], whole=False, rail=None)
+    return best and best[1]
+
+
+def shelved(doc=None, stock=None, only=None, few={}):
+    """{part number: standing()} for every part on an open shelf: the core's, or another section's
+    `stock` [(kind, numbers)] of parts data `doc`, `only` those numbers. `few`: how many of a number fit,
+    where that isn't all of them; the shelf shows one either way."""
+    doc, stock = doc or data(), stock or [v for _, bays in STOCK.values() for v in bays]
+    count = Counter(i["part_id"] for i in doc["items"])
     out = {}
-    for _, stock in STOCK.values():
-        for kind, fams in stock:
-            if kind in "mc":
-                continue
-            for family, (_, _, *room) in zip(fams, KINDS[kind][1]):
-                if family:
-                    size = ON_THE_SHELF.get(family) or [1000*v for v in data()["parts"][family.lower()]["collision_shapes"][0]["size"]]
-                    out[family] = standing(size, count[family], room)
+    for kind, fams in stock:
+        if kind in DRAWERS:
+            continue
+        for family, (_, _, *room) in zip(fams, KINDS[kind][1]):
+            if family and (only is None or family in only):
+                size = ON_THE_SHELF.get(family) or [1000*v for v in doc["parts"][family.lower()]["collision_shapes"][0]["size"]]
+                out[family] = between(size, room) if kind in SLOTS else standing(size, min(count[family], few.get(family, 99)), room)
     return out
 
 

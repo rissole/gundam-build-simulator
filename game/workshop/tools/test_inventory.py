@@ -74,6 +74,7 @@ ROUTINE = (
     'coil_second_input_test',  # With a coil finished, the last coil winds at three turns a second and its outer layer page ticks.
     'rack_coil_input_test',  # The waiting rack by real input, coils: bare tubes lift bare, one clicked back bare, a finished coil swapped for by E and clicked back.
     'rack_lead_input_test',  # The same for the leads and earth cap.
+    'chest_storage_test',  # Aisle 6's new half: every chest part on its shelf taken by real input from the aisle, the machine's ones refused by name (I1).
     'core_storage_test',  # The power core's shelves and waiting rack: every part taken by real input, each finished piece on and off its place (W3b).
     'hip_build_content_test',
     'hip_build_drive_test',

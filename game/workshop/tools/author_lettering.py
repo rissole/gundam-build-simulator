@@ -217,7 +217,7 @@ def bake(prefix, check):
         for family in column['families'] + list(column.get('rests', {}).values()):
             if family:
                 wide = column['type'] == 'd' or (column['type'] == 'c' and column['section'] in hall['furniture']['sections'])
-                orders[column['section']][family] = 300 if wide else 200
+                orders[column['section']][family] = 300 if wide else 120 if column['type'] in ('h', 'w', 'f', 'g') else 200
     for drawer in hall['fasteners']['drawers']:
         if drawer['family']:
             orders['fasteners'][drawer['family']] = {'small': 120, 'medium': 160, 'large': 300}[drawer['size']]

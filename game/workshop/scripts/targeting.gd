@@ -460,7 +460,9 @@ func present_target(access_error: String) -> void:
 			var pocket: bool = game.model.definitions.parts[game.target.kind].carry_class == "pocket"
 			caption = game.components.title(game.target.kind)
 			detail = "%d available" % count
-			if count > 0 and (pocket or not game.model.hands_occupied()):
+			if count > 0 and game.model.definitions.parts[game.target.kind].carry_class == "equipment":
+				detail = game.model._machine_move("Lift",game.target.kind)
+			elif count > 0 and (pocket or not game.model.hands_occupied()):
 				action_key = "E"
 				action_label = "Take" if pocket else "Carry"
 				usable = true

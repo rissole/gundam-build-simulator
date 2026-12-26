@@ -76,7 +76,8 @@ func configure(data: Dictionary, scenario: Dictionary) -> Array[String]:
 			if not supports.has(support_id) or not supports[support_id].get("parts",[]).has(part.kind) or (supports[support_id].has("item_ids") and not supports[support_id].item_ids.has(part.instance_id)):errors.append("Incompatible initial part support: "+part.instance_id)
 			if occupied.has(location):errors.append("Equipment support is occupied: "+location)
 			occupied.append(location)
-		elif data.parts.has(part.kind) and data.parts[part.kind].get("carry_class","") == "equipment":errors.append("Equipment part requires a support: "+part.instance_id)
+		# A kind that names its machine (`carry`) may wait on a shelf for it.
+		elif data.parts.has(part.kind) and data.parts[part.kind].get("carry_class","") == "equipment" and not data.parts[part.kind].has("carry"):errors.append("Equipment part requires a support: "+part.instance_id)
 	for definition in data.assemblies.values():
 		for slot in definition.slots.values():
 			for support_id in slot.get("source_supports",[]):

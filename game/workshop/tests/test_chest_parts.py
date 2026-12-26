@@ -32,9 +32,10 @@ class ChestParts(unittest.TestCase):
             with open(DESIGN / f"{sub}.csv", encoding="utf-8") as rows:
                 for row in csv.DictReader(rows):
                     if row["part_no"] and (sub, row["page"]) in pages: want[row["part_no"].split("@")[0]] += int(row["count"]) * UNITS.get(sub, 1)
-        have = Counter(i["part_id"] for i in self.data["items"]) + Counter({w["number"]: w["count"] for w in self.data["waiting"]})
+        have = Counter(i["part_id"] for i in self.data["items"])
         self.assertEqual({k: (want[k], have[k]) for k in want.keys() | have.keys() if want[k] != have[k]}, {})
-        self.assertEqual(set(i["part_id"] for i in self.data["items"]) & set(w["number"] for w in self.data["waiting"]), set())
+        plain = Counter(s["family"] for s in self.data["sources"].values() if s["model"] == "standins")
+        self.assertEqual(plain, {w["number"]: w["count"] for w in self.data["waiting"]}, "a stand-in for each number without a model, and for no other")
 
     def test_every_item_has_a_kind_a_model_and_one_seat(self):
         data = self.data
