@@ -170,6 +170,9 @@ def manual(owner, definition):
                 groups.append([sid])
         sources = [slots[sid]["pose_source"] for sid in wanted]
         context = [slots[sid]["pose_source"] for sid in fitted]
+        if (owner, title) == (SHELL, "Keel rails"):
+            # This page sets the first rail down too, so its picture shows both going on.
+            sources, context = context + sources, []
         objectives = [{"op": "fit", "slots": group} for group in groups]
         if (owner, title) in WINDER:
             command, proof = WINDER[(owner, title)]
