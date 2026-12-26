@@ -150,14 +150,20 @@ func _stock_body(item_uid: String) -> AnimatableBody3D:
 	stock_bodies[item_uid] = body
 	return body
 
+const Finish = preload("res://scripts/crane_finish.gd")
+
+func _member(parent: Node3D, kind: String) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.mesh = Finish.mesh(kind)
+	parent.add_child(part)
+	return part
+
 func _make_rig() -> void:
-	var steel = game.material(Color("e8b46b"),.45)
-	var dark = game.material(Color("263a43"),.45)
 	var green = game.material(Color("7cc7a7"),.25)
 	beam = Node3D.new();beam.name = "LoweredMagneticBeam";add_child(beam)
 	rig_bar = Node3D.new();rig_bar.name = "Spreader";beam.add_child(rig_bar)
 	for member in ["Left","Right","Front","Back","Cross"]:
-		game.box(rig_bar,Vector3.ZERO,Vector3.ONE,steel).name = member
+		_member(rig_bar,"long" if member in ["Left","Right"] else "across").name = member
 	_configure_rig_bar()
 	var all_ends: Array=END_IDS.duplicate();var all_points: Array=POINT_IDS.duplicate()
 	for spec in tasks.values():
@@ -166,11 +172,11 @@ func _make_rig() -> void:
 		for id in spec.magnetic_points:
 			if id not in all_points:all_points.append(id)
 	for id in all_ends:
-		var end = game.box(self,Vector3.ZERO,Vector3(.12,.09,.12),steel);end.name = id;end_nodes[id] = end
-		cables[id] = game.box(self,Vector3.ZERO,Vector3(.025,1,.025),dark)
+		var end = _member(self,"magnet");end.name = id;end_nodes[id] = end
+		cables[id] = _member(self,"cable")
 	for id in all_points:
 		var marker = game.box(self,Vector3.ZERO,Vector3(.17,.012,.17),green);marker.name = id;markers[id] = marker
-	mast_cable = game.box(self,Vector3.ZERO,Vector3(.035,1,.035),dark)
+	mast_cable = _member(self,"mast")
 
 func _make_console(at: Vector3, yaw: float) -> void:
 	teleporter = preload("res://scripts/crane_teleporter.gd").new();add_child(teleporter);teleporter.setup(at,yaw)
@@ -1278,7 +1284,7 @@ func _landed_undo_error(key: String) -> String:
 func _configure_rig_bar() -> void:
 	if not is_instance_valid(rig_bar):return
 	rig_bar.visible=true
-	for end in end_nodes.values():end.mesh.size=Vector3(.12,.09,.12)
+	for end in end_nodes.values():end.mesh = Finish.mesh("magnet")
 	var bounds := spreader_bounds(config)
 	rig_center = bounds.get_center().z
 	rig_bar.position = Vector3(0,0,rig_center)
@@ -1311,10 +1317,11 @@ func size_spreader(size: Vector3) -> void:
 	var z := minf(.18,size.z*.3)
 	for side in [-1,1]:
 		var upright: MeshInstance3D = rig_bar.get_node("Left" if side < 0 else "Right")
-		upright.mesh.size = Vector3(x,size.y,size.z)
+		upright.scale = Vector3(x,size.y,size.z)
 		upright.position.x = side*(size.x-x)/2
 		var rail: MeshInstance3D = rig_bar.get_node("Front" if side < 0 else "Back")
-		rail.mesh.size = Vector3(size.x-2*x,size.y,z)
+		rail.scale = Vector3(size.x-2*x,size.y,z)
 		rail.position.z = side*(size.z-z)/2
 	var cross: MeshInstance3D = rig_bar.get_node("Cross")
-	cross.mesh.size = Vector3(size.x-2*x,size.y,z) if size.z > size.x else Vector3(x,size.y,size.z-2*z)
+	cross.mesh = Finish.mesh("across" if size.z > size.x else "long")
+	cross.scale = Vector3(size.x-2*x,size.y,z) if size.z > size.x else Vector3(x,size.y,size.z-2*z)

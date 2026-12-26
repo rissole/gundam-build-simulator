@@ -93,7 +93,7 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	_convex(base,points)
 	# The chassis carries this control when the platform is away from parking.
 	_solid(base,Vector3(.69,.49,1.05),Vector3(.10,.80,.12))
-	call_button = preload("res://scripts/equipment_button.gd").make(game,base,Vector3(.78,.87,1.05),"↓",PI/2)
+	call_button = preload("res://scripts/equipment_button.gd").lift_key(base,Vector3(.78,.87,1.05),PI/2,"down")
 	drive_controls = preload("res://scripts/platform_drive_controls.gd").new();add_child(drive_controls);drive_controls.setup(self)
 	_make_parking_mark()
 	_pose()

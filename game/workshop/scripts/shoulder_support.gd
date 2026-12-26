@@ -168,7 +168,7 @@ func refresh_rig() -> void:
 			var id: String=crane.END_IDS[end_index];end_index+=1
 			if crane.endpoints[id].state=="attached":
 				var p=crane.POINT_IDS.find(crane.endpoints[id].point)
-				crane.end_nodes[id].mesh.size=Vector3(.08,.10,.10)
+				crane.end_nodes[id].mesh = preload("res://scripts/crane_finish.gd").mesh("shoulder")
 				crane.end_nodes[id].global_transform=Transform3D(frame.basis,frame*Vector3(-.72 if p%2==0 else .72,.10,.75 if p<2 else 4.40))
 		elif entry.rig_kind=="suspension":
 			# Endpoint identity is independent of its selected attachment face.

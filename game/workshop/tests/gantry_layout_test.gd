@@ -24,6 +24,20 @@ func run() -> void:
 		if record.has("guard_floor"):guards.append(record)
 	expect(guards.size()==51,"clearance probes include all dressed handrails and folding guards")
 	_check_contract()
+	expect(world.pieces.keys().all(func(id):return not id.begins_with("gantry_brace_")),"No stepped brace bodies")
+	var knees := []
+	for x in ["8.8","17.2"]:
+		var id: String = "gantry_knee_"+x
+		var knee: Dictionary = world.pieces[id]
+		var mesh: Mesh = knee.visual.mesh
+		knees.append(mesh)
+		var at: Transform3D = knee.shape.global_transform
+		expect(at.is_equal_approx(knee.visual.global_transform) and mesh.get_aabb().size.is_equal_approx(knee.shape.shape.size)
+			and at.basis.y.z<-.37 and at.basis.y.y>.92 and knee.visual.visibility_range_end==0 and not mesh.has_meta("far_profile"),
+			id+" is one inclined solid and a permanent fitted rolled section")
+		expect(bounds(id).intersects(bounds("gantry_column_"+x)) and bounds(id).intersects(bounds("gantry_foot_"+x)),
+			id+" bears against foot and column")
+	expect(knees[0]==knees[1] and knees[0].get_surface_count()==1,"Both rakes reuse one finished mesh")
 	_check_panels()
 	_check_walkways()
 	_check_upper_loop()
@@ -273,10 +287,20 @@ func _check_guard_sweep() -> void:
 						var box := AABB(points[0],Vector3.ZERO)
 						for point in points:box = box.expand(point)
 						moving[id] = box
+			var collisions := {}
+			# Rotation is about Y. The leaf's lowest vertex and the
+			# highest knuckle have the same Y at every intermediate angle.
+			var bearing: MeshInstance3D = world.pieces["wing_support_"+tag+"_arm"].visual
+			var top: float = (bearing.global_transform*bearing.mesh.get_aabb()).end.y
+			var leaf: MeshInstance3D = world.pieces[wing+"_floor"].visual
+			var low := (leaf.transform*leaf.mesh.get_aabb()).position.y
+			for pose in poses:
+				var frame: Transform3D = pose[wing]
+				if not frame.basis.y.is_equal_approx(Vector3.UP) or frame.origin.y+low<top-.00001:
+					collisions[wing] = "hinge above leaf underside"
 			# Both rectangles stay upright. Check separation in both sets
 			# of horizontal axes. All fixed corners are within 2 m of the
 			# axle, so 5 mm covers the half-step arc (2 m * 0.125 degrees).
-			var collisions := {}
 			for i in poses.size():
 				var frame: Transform3D = poses[i][wing]
 				var inverse := frame.affine_inverse()

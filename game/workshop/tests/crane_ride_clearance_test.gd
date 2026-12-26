@@ -58,6 +58,7 @@ const WAY_OPEN := {
 func run() -> void:
 	if not await start("foot"):finish_as("CRANE_RIDE_CLEARANCE");return
 	bind()
+	_check_knees()
 	var known: Dictionary=KNOWN.duplicate()
 	for end in KNOWN_HIP:known[end]=HIP_GALLERIES
 	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key not in OWN_STAGE),"foot",known)
@@ -84,3 +85,31 @@ func fill_to_cradle() -> bool:
 		if not error.is_empty():expect(false,"the left foot's frame-up reaches C01: "+error);return false
 	expect(crane.next_route()=="foot_cradle","C01 is the next pickup: "+crane.next_route())
 	return crane.next_route()=="foot_cradle"
+
+## Only the continuous knees bridge gaps in the old stepped solids.
+## Test the entire bay behind each mast against the loads along every
+## authored leg, including routes with known clashes elsewhere.
+func _check_knees() -> void:
+	var keep: String = crane.task
+	var blocked := []
+	var count := 0
+	for key in crane.tasks:
+		crane._select_route(key)
+		var bounds := AABB()
+		for item in crane.load_geometry().shapes:
+			var box = MotionSweep.local_bounds(item.shape)
+			if box==null:continue
+			var local: AABB = item.transform*box
+			bounds = local if bounds==AABB() else bounds.merge(local)
+		for i in range(1,crane.route.size()):
+			var a: Transform3D = crane.route[i-1]
+			var b: Transform3D = crane.route[i]
+			var sweep: AABB = (a*bounds).merge(b*bounds)
+			if not a.basis.is_equal_approx(b.basis):
+				# A sphere encloses every intervening orientation.
+				sweep = AABB(a.origin,Vector3.ZERO).expand(b.origin).grow((bounds.get_center().abs()+bounds.size/2).length())
+			for x in [8.8,17.2]:
+				if sweep.intersects(AABB(Vector3(x-.2,0,31.4),Vector3(.4,2.87,1.48))):blocked.append([key,i])
+			count+=1
+	crane._select_route(keep)
+	expect(count>0 and blocked.is_empty(),"Knee bays clear of "+str(count)+" crane load strokes "+str(blocked))
