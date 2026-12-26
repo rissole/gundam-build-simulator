@@ -89,6 +89,8 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 	if rack.has("rail_z"):
 		if place.facing == "front":z1 = float(rack.rail_z)-.025
 		else:z0 = float(rack.rail_z)+.025
+		# Pieces one behind the other lie on one bearer, over the middle rail to the far side.
+		if place.has("about"):z0 = rack.bounds[2]+.01;z1 = rack.bounds[3]-.01
 	var under: float = place.stock.map(func(at):return at[1]).min()
 	# On the low bed the rubber is on the skid itself.
 	var deep: float = minf(BEARER if place.bed == "bearers" else BEARER-.02,under-PAD-TOP)
@@ -96,19 +98,19 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 	for at in place.stock:
 		for dx in place.bearers:
 			var x: float = at[0]+dx
-			if seen.has(x):continue
-			seen[x] = true
+			if seen.has(Vector2(x,at[2])):continue
+			seen[Vector2(x,at[2])] = true
 			var key := "%s_%.3f_%.2f_%.2f"%[place.bed,x,z0,under]
 			if not bearers.has(key):
 				bearers[key] = "bearer_"+key if deep > .001 else "rail_1"
 				if deep > .001:_member(bearers[key],Vector3(x,under-PAD-deep/2,(z0+z1)/2),Vector3(.07,deep,z1-z0),"frame","rail_0" if place.bed == "bearers" else "beam_front")
 			var half: float = place.size[2]/2
-			_build.block("pad_%s_%.3f"%[id,x],Vector3(x,under-PAD/2,at[2]),Vector3(.056,PAD,half*2-.03),"pad",bearers[key])
+			_build.block("pad_%s_%.3f_%.2f"%[id,x,at[2]],Vector3(x,under-PAD/2,at[2]),Vector3(.056,PAD,half*2-.03),"pad",bearers[key])
 			# A stop before what could slide off, where the rack has the room.
 			var out: float = -1.0 if place.facing == "front" else 1.0
 			var edge: float = at[2]+out*half
 			if rack.has("rail_z") and absf((rack.bounds[2] if out < 0 else rack.bounds[3])-edge) > .045:
-				_build.box("stop_%s_%.3f"%[id,x],Vector3(x,under+.012,edge+out*.017),Vector3(.056,.064,.03),"moving",bearers[key])
+				_build.box("stop_%s_%.3f_%.2f"%[id,x,at[2]],Vector3(x,under+.012,edge+out*.017),Vector3(.056,.064,.03),"moving",bearers[key])
 
 ## The rail between a rack's two lines: tall pieces stand against its rubber, a finger either side of each.
 func _lean_rails(places: Array, z: float) -> void:
@@ -173,13 +175,15 @@ func _bin(frame: Node3D, rack: Dictionary, place: Dictionary) -> Transform3D:
 	bin.basis = turn
 	var size := AssemblyRuntime.vec(place.size)
 	var stock: Array[Vector3] = [];stock.assign(place.stock.map(func(at):return AssemblyRuntime.vec(at)))
-	var record := {"bin":bin,"props":[],"solids":[],"packing":null,"stock":stock,"edge":edge,"size":size,"aside":float(place.get("aside",0.0))}
+	var record := {"bin":bin,"props":[],"solids":[],"packing":null,"stock":stock,"edge":edge,"size":size,"aside":float(place.get("aside",0.0)),"trips":place.get("trips",[]),"lying":[]}
 	var mesh: MeshInstance3D = storage.game._mesh(storage.game.type_sources[place.kind])
 	var basis := turn.inverse()*Basis.from_euler(AssemblyRuntime.vec(place.turn)*PI/180.0)
 	record.turns = [];record.seats = []
 	for k in stock.size():
 		# `over`: that piece goes into the chest turned over about its own z, and lies here so.
 		var lies := basis*Basis(Vector3.BACK,PI) if place.get("over",-1) == k else basis
+		# `about`: that one lies half a turn round.
+		if place.get("about",-1) == k:lies = basis*Basis(Vector3.UP,PI)
 		var bounds: AABB = Transform3D(lies,Vector3.ZERO)*mesh.mesh.get_aabb()
 		record.turns.append(lies);record.seats.append(-Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z))
 	for k in stock.size():
@@ -215,12 +219,31 @@ func _bin(frame: Node3D, rack: Dictionary, place: Dictionary) -> Transform3D:
 	restock(place.kind,stock.size())
 	return card
 
+## The crane's own loads still lying at a number's place, the next to go first.
+func _lying(record: Dictionary) -> Array:
+	var tasks: Dictionary = Layout.layout().crane.tasks
+	return record.trips.map(func(trip):return tasks[trip]).filter(func(task):
+		var model: AssemblyModel = storage.game.model
+		return str(model.assemblies.get(task.load_uid,model.items.get(task.load_uid,{})).get("location","")) == "support:"+task.source_support).map(func(task):return task.load_uid)
+
+## Their bodies, which the crane keeps.
+func loads(kind: String) -> Array:
+	if not stocked.has(kind) or stocked[kind].lying.is_empty():return []
+	var crane: Node = storage.game.equipment.get_equipment("service_crane") if storage.game.get("equipment") != null else null
+	return stocked[kind].lying.map(func(uid):return crane._stock_body(uid)) if crane != null else []
+
+## After a change of the model: the bin goes on to the next load as the crane takes one.
+func refresh() -> void:
+	for kind in stocked:
+		if not stocked[kind].trips.is_empty() and _lying(stocked[kind]) != stocked[kind].lying:restock(kind,storage.stock_counts.get(kind,0))
+
 ## `count` pieces of a kind are left: they stand where they stood, and the bin is at the next one.
 func restock(kind: String, count: int) -> void:
 	if not stocked.has(kind):return
 	var record: Dictionary = stocked[kind]
 	var stock: Array[Vector3] = record.stock
-	var next: int = clampi(stock.size()-count,0,stock.size()-1)
+	record.lying = _lying(record)
+	var next: int = clampi(stock.size()-maxi(count,record.lying.size()),0,stock.size()-1)
 	var bin: Node3D = record.bin
 	bin.position = Vector3(stock[next].x+record.aside,stock[next].y,record.edge)
 	var back := bin.basis.inverse()

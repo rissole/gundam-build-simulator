@@ -122,6 +122,13 @@
       "you_do": "Deliver the chest, bolt it to the waist and connect services."
     },
     {
+      "id": "chest_base",
+      "title": "Chest base",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Crane both side beams onto the chest lift."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

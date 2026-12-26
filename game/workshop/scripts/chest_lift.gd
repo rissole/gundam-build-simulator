@@ -1,4 +1,4 @@
-extends "res://scripts/equipment.gd"
+extends CraneParticipant
 ## The lift the chest is built on (models/rigs/chest-lift): a frame on two screw
 ## columns, over a steel plate that closes its pit. It parks raised. Going down,
 ## the frame meets the plate (the rubber rings touch) and takes it down with it;
@@ -49,6 +49,14 @@ const CABLE_RADIUS = .009
 const READY = Color("7fd47a")
 const DARK = Color("2f383c")
 const HELD = Color("e0503c")
+
+## The base built on the frame, and where it is: on the frame, or its first beam on the
+## chest's rack (tools/author_chest_build.py).
+const BASE := "chest_base"
+const BED := "chest_lift_bed"
+const RACK := "chest_beam_rack_1"
+const FIRST_BEAM := "Set the first side beam on the chest lift first."
+const FINISH_FIRST := "Finish the chest base before you lower the lift."
 
 var data: Dictionary
 var head: AnimatableBody3D
@@ -116,6 +124,33 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	_hum = _sound(head);_hum.stream = RigSounds.stream("hum")
 	_knock = _sound(head)
 	_pose()
+	game.model.changed.connect(_sync_base)
+	_sync_base.call_deferred()
+
+func _base_at() -> String:return str(game.model.assemblies.get(BASE,{}).get("location","")).trim_prefix("support:")
+
+## The base lies where the crane's trips say, and goes with the frame. On the magnets
+## the crane moves it. A stage that passed it over keeps it out of sight.
+func _sync_base() -> void:
+	var at := _base_at()
+	var out: bool = not str(game.model.kept_out(BASE)).is_empty()
+	var body: AnimatableBody3D = game.runtime.node(BASE) if at in [BED,RACK] or out else null
+	var trip: Dictionary = preload("res://scripts/hangar_layout.gd").layout().crane.tasks.get("side_beam_1",{})
+	if not is_instance_valid(body) or trip.is_empty():return
+	var pose: Transform3D = preload("res://scripts/hangar_layout.gd").authored_pose(trip.receiver_pose if at == BED else trip.source_pose)
+	if at == BED:pose.origin.y += height-float(data.head[1])
+	var layer := 0 if out else PhysicsLayers.LOOSE_PARTS
+	if body.visible != out and body.collision_layer == layer and body.global_transform.is_equal_approx(pose):return
+	body.visible = not out;body.collision_layer = layer
+	body.global_transform = pose;body.force_update_transform()
+	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,pose)
+
+# The crane's trips ----------------------------------------------------------
+func start_error(uid: String = "") -> String:
+	if moving or not _at_stop(1):return RAISE_FIRST
+	return "" if uid in ["",BASE] or _base_at() == BED else FIRST_BEAM
+func receiving_error(uid: String = "", _destination: String = "") -> String:return start_error(uid)
+func seat_holds(_uid: String = "") -> bool:return true
 
 func _body(body: PhysicsBody3D, title: String) -> PhysicsBody3D:
 	body.name = title;body.collision_layer = PhysicsLayers.WORLD;body.collision_mask = 0
@@ -191,6 +226,14 @@ func controls() -> Array[Dictionary]:
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	return controls().filter(func(entry):return entry.action == "up") if reason == RAISE_FIRST else ([] as Array[Dictionary])
 
+# In the manual the crane's trips to it ask for Up while it is down (author_chest_build.py).
+const MANUAL_COMMANDS = ["up"]
+func manual_commands() -> Array:return MANUAL_COMMANDS
+func command_label(action: String, _task: String = "") -> String:return "Raise the lift" if action == "up" else ""
+func manual_subject(_objective: Dictionary) -> String:return "Chest lift"
+func manual_state() -> Dictionary:return {"raised":_at_stop(1)}
+func manual_effect(objective: Dictionary) -> Dictionary:return {"raised":true} if objective.get("command","") == "up" else {}
+
 func action_error(action: String) -> String:
 	if action in ["up","down"]:return _obstruction(1 if action == "up" else -1)
 	if action != "climb":return super(action)
@@ -230,12 +273,9 @@ func _way_out() -> Dictionary:
 
 func _beside_ladder(body: Object) -> String:
 	var named: String = Names.obstacle(game.model,body)
-	if named == Names.EQUIPMENT.parts_trolley:return "Roll the parts trolley away from the pit ladder."
-	if named == Names.EQUIPMENT.mobile_platform:return "Move the mobile platform away from the pit ladder."
 	if named == Names.EQUIPMENT.service_crane:return Motion.CRANE_IN_THE_WAY
-	if body is CollisionObject3D and body.collision_layer & PhysicsLayers.LOOSE_PARTS and not named.is_empty():
-		return "Move the loose %s away from the pit ladder."%Names.inline(named)
-	return "Clear the floor beside the pit ladder."
+	var away: String = Motion.away(game.model,body,"pit ladder")
+	return away if not away.is_empty() else "Clear the floor beside the pit ladder."
 
 ## Whether the player stands in the pit, on the lowered plate or the frame.
 func in_pit() -> bool:
@@ -293,6 +333,7 @@ func _obstruction(run: int) -> String:
 
 func _in_the_way(run: int) -> String:
 	if _at_stop(run):return ""
+	if run < 0 and _base_at() == BED:return FINISH_FIRST
 	var next := move_toward(height,float(data.head[1 if run > 0 else 0]),CLEAR)
 	var meet: float = data.meet
 	var error := _on_plate() if run < 0 else ""
@@ -391,6 +432,7 @@ func pit_error(footprint: AABB, pose: Transform3D) -> String:
 
 func _pose() -> void:
 	head.position.y = height
+	_sync_base()
 	plate.position.y = minf(0.0,height-float(data.meet))
 	_pose_pendant(0.0)
 	if game.get("equipment") != null:game.equipment.carrier_moved(equipment_id)

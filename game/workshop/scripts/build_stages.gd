@@ -171,6 +171,9 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,_equipment("foot_jig").beams_stop()=="down","Let the clamp beams draw down.")
 			_location(errors,"sole_pallet","support:pallet_rest")
 			_location(errors,"chest","support:chest_store")
+		"chest_base":
+			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_need(errors,_equipment("chest_lift").start_error().is_empty(),"Raise the chest lift.")
 		"core_shell":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
@@ -245,6 +248,7 @@ func complete(stage: String) -> String:
 		"left_leg_dock":return _leg_dock("left")
 		"right_leg_dock":return _leg_dock("right")
 		"chest":return _chest()
+		"chest_base":return _pass_base_over()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
@@ -573,6 +577,13 @@ func _hip_cylinders(side: String) -> String:
 		var error: String=_bench_build(build,"the "+CYLINDER_ORDINALS[build]+" hip cylinder")
 		if not error.is_empty():return error
 	return ""
+
+## The robot still gets its prepared chest, so later stages go on without the base:
+## its beams leave their rack, and the manual and the crane pass them over.
+func _pass_base_over() -> String:
+	var model=game.model
+	_fill("chest_base")
+	return model.transfer_supported_assembly("chest_base",str(model.assemblies.chest_base.location).trim_prefix("support:"),"chest_passed")
 
 ## The core's shell, as far as it is built by hand, on the heavy module rig.
 func _core_shell() -> String:

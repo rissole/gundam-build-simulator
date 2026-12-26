@@ -10,6 +10,7 @@ A rack is written in its own axes, x along it and z into it from its front. Row 
 the others are turned a quarter: their x is the hall's z, their z the hall's -x, their front faces east.
 """
 import json
+import math
 from functools import lru_cache
 
 import chest_storage
@@ -45,7 +46,12 @@ FRONT_LINE = [("CH-221", LIES), ("CH-227", LIES), ("CH-211", AS_BUILT)]
 BACK_LINE = ["CH-356", "CH-205-L", "CH-205-R", "CH-206-L", "CH-206-R", "CH-132", "CH-131", "CH-202"]
 # A module, or its rider, taken low and straight off its stand crosses these: nothing stands higher there.
 LOW_RIDES = [((-7.86, -4.20, 33.19, 34.18), 1.04)]
-PAIRS = {"CH-227", "CH-101", "CH-102", "CH-107"}   # one on top of the other
+PAIRS = {"CH-227", "CH-102", "CH-107"}   # one on top of the other
+# One behind the other on long bearers, so nothing lies between them on the crane's way up. The second
+# (`about`) lies half a turn round, as it goes on the chest lift.
+BESIDE = {"CH-101"}
+# What the crane's own trips take (author_chest_build.py), in the order the pieces lie: those aren't stock.
+TRIPS = {"CH-101": ["side_beam_1", "side_beam_2"]}
 LEANS = {"CH-205-L": .72, "CH-205-R": .72, "CH-206-L": .72, "CH-206-R": .72, "CH-231": 1.30}  # the rail's height over the bed
 HOIST_BAY = (23.93, 25.32)
 UPPER = 1.38       # the bottom plate's underside: a sling and a lift clear over the feet below it
@@ -79,7 +85,7 @@ def parts():
             for i in range(3):
                 lo[i] = min(lo[i], shape["position"][i] - shape["size"][i] / 2)
                 hi[i] = max(hi[i], shape["position"][i] + shape["size"][i] / 2)
-        out[number] = dict(kind=kind, count=count[number], size=[hi[i] - lo[i] for i in range(3)], carry=data["parts"][kind]["carry"])
+        out[number] = dict(kind=kind, count=count[number], size=[hi[i] - lo[i] for i in range(3)], foot=[(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2], carry=data["parts"][kind]["carry"])
     return out
 
 
@@ -91,6 +97,7 @@ def turned(number, turn):
 def place(number, rack, facing, stock, turn, bed, **extra):
     part = parts()[number]
     assert len(stock) == part["count"], (number, "a place for every piece")
+    extra.update(dict(trips=TRIPS[number]) if number in TRIPS else {})
     return dict(number=number, kind=part["kind"], rack=rack, facing=facing, size=[r(v) for v in turned(number, turn)], turn=turn,
                 stock=[[r(v) for v in at] for at in stock], bed=bed, **extra)
 
@@ -106,7 +113,7 @@ def row(rack, numbers, at, back, **extra):
     out, side = [], 1 if back else -1
     for number, turn in numbers:
         w, h, d = turned(number, turn)
-        n = 1 if number in PAIRS else parts()[number]["count"]
+        n = 1 if number in PAIRS | BESIDE else parts()[number]["count"]
         tall = number in LEANS
         # The beam and all of row A's back line stand by the walkway or the rail, the rest amid their line.
         edge = z1 if back else z0
@@ -116,8 +123,9 @@ def row(rack, numbers, at, back, **extra):
         bed = LOW_BED if number == "CH-231" else BED
         # The strap goes round the beam two metres apart, outside its bearers.
         bearers = [-.65, .65] if number == "CH-221" else [r(-w*.3), r(w*.3)]
-        lean = dict(lean=r(bed+LEANS[number])) if tall else {}
-        out.append(place(number, rack, "back" if back else "front", pile(number, xs[0], z, h) if number in PAIRS else [[x, bed, z] for x in xs], turn, "bearers", bearers=bearers, **lean))
+        more = dict(lean=r(bed+LEANS[number])) if tall else dict(about=1) if number in BESIDE else {}
+        stock = pile(number, xs[0], z, h) if number in PAIRS else [[xs[0], bed, z-side*k*(d+PIECE)] for k in range(2)] if number in BESIDE else [[x, bed, z] for x in xs]
+        out.append(place(number, rack, "back" if back else "front", stock, turn, "bearers", bearers=bearers, **more))
         at += n*w+(n-1)*PIECE+GROUP
     assert at-GROUP <= x1+1e-6, (rack, "longer than its rack")
     return out
@@ -181,6 +189,21 @@ def rack_b2():
         assert z - PIECE <= z1 + 1e-3, front
         at += wide + GROUP
     assert at - GROUP <= x1 + 1e-6
+    return out
+
+
+def lies(number):
+    """Where a number's own frame stands in the hall, piece by piece, the next to go first: [position, turn about y]."""
+    row = next(p for p in rows()["places"] if p["number"] == number)
+    assert row["turn"][0] == row["turn"][2] == 0 and "over" not in row, number
+    out = []
+    for k, (x, y, z) in enumerate(row["stock"]):
+        turn = TURN[row["rack"]]
+        x, z = (x, z) if turn == 0 else (-z, x)
+        yaw = turn + row["turn"][1] + (180 if row.get("about") == k else 0)
+        # Its solid's middle and underside stand there; its frame lies this far from them.
+        a, (mx, my, mz) = math.radians(yaw), parts()[number]["foot"]
+        out.append([[r(x-mx*math.cos(a)-mz*math.sin(a)), r(y-my), r(z+mx*math.sin(a)-mz*math.cos(a))], yaw])
     return out
 
 

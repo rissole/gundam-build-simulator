@@ -45,7 +45,7 @@ Held = what holds it before it is fixed. Screws go in with the torque wrench.
 | 23 | Rails | Lay in | 6 | Own weight | Two lanes, one dip each |
 | 24 | Rail screws, stops | Wrench, up | 10, 2 stops, 2 screws | Thread | No heads on top |
 | 25 | Plank bearers | Hook on, screw | 2, 4 screws | Hand, then screws | A lip along each track |
-| 26 | Side floors | Slide across from the trolley | 4 strips | Lie on the arms | Floor each side |
+| 26 | Side floors | Lift over, lay in | 4 strips | Lie on the arms | Floor each side |
 | 27 | Side floor screws | Wrench, up | 8 | Thread | – |
 | 28 | Rear floors | Slide, press | 2, 4 rubber cable rings | Slot in the spine head | An edge vanishes; rings pop in |
 | 29 | Front floor | Crane, screws | Floor, step edge, 4 screws | Lies on the gauge bars | The front closes |
@@ -62,7 +62,8 @@ The player chooses: front legs (8 to 12) or spine legs (13 to 15) first, 18 or 1
 
 ## The floor without the dock
 
-- Planks are 20 mm steel. A 100 kg person bends one by about 0.5 mm (hand sum, simple beam).
+- What lies up at 2.1 m, side floors, rear floors, planks, rear plank and kerb, is **aluminium**: 23 to 42 kg each, so two hands lift it. In steel it was 67 to 122 kg.
+- Planks are 20 mm thick. A 100 kg person bends one by about 1.5 mm (hand sum, simple beam).
 - Three planks lie on the bearers. The rear plank lies on the rear floors, under the kerb. None touches the dock's space.
 - Before the lift moves, the widest hole is **60 mm**. The kerb keeps tools off the core.
 

@@ -15,6 +15,7 @@ const LEG_ARMOUR = "res://assets/leg-armour.json"
 const KNEE_CYLINDERS = "res://assets/knee-cylinders.json"
 const CORE_BUILD = "res://assets/power-core/core-build.json"
 const ENGINE_BUILD = "res://assets/leg-engine/engine-build.json"
+const CHEST_BUILD = "res://assets/chest/chest-build.json"
 
 static func scenario() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/heel-pads.json"))
@@ -103,6 +104,7 @@ static func load_workshop() -> Dictionary:
 	_apply_knee_cylinders(data,leg_content)
 	_apply_core(data,leg_content)
 	_apply_core(data,leg_content,ENGINE_BUILD)
+	_apply_chest(data,leg_content)
 	config.parts.append_array(leg_content.parts)
 	config.builds.append_array(leg_content.get("builds",[]))
 	config.builds.append_array(room.builds)
@@ -184,6 +186,19 @@ static func _apply_core(data: Dictionary, content: Dictionary, file := CORE_BUIL
 	content.supports.merge(core.supports)
 	content.parts.append_array(core.items)
 	content.builds = content.get("builds",[])+core.builds
+
+## The chest's base, as far as it can be built on the chest lift
+## (tools/author_chest_build.py). Drawn from CoreParts' models, as the core is.
+static func _apply_chest(data: Dictionary, content: Dictionary) -> void:
+	var chest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHEST_BUILD))
+	apply_definitions(data,chest)
+	content.core_sources.merge(chest.sources)
+	content.supports.merge(chest.supports)
+	for field in chest.crane_rigging:
+		content.supports.crane_rigging[field] = content.supports.crane_rigging.get(field,[])+chest.crane_rigging[field]
+	content.equipment.parts.merge(chest.crane_parts,true)
+	content.parts.append_array(chest.items)
+	content.parents.append_array(chest.parents)
 
 ## Leg armour fitted by hand and by crane: its plates, their bolts, the crane
 ## plate's stand and the left leg's added slots and pages.

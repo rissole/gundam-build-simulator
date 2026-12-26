@@ -89,6 +89,7 @@ func run() -> void:
 	machine(preload("res://scripts/core_guide.gd"),"core_guide")
 	machine(preload("res://scripts/core_clamps.gd"),"core_clamps")
 	machine(preload("res://scripts/core_saddles.gd"),"core_saddles")
+	machine(preload("res://scripts/chest_lift.gd"),"chest_lift")
 	machine(preload("res://scripts/knee_ram.gd"),"knee_ram")
 	machine(preload("res://scripts/shin_latches.gd"),"shin_latches").real.specs = game.leg_content.equipment.shin_latches
 	machine(preload("res://scripts/line_couplings.gd"),"line_couplings").real.specs = game.leg_content.equipment.line_couplings

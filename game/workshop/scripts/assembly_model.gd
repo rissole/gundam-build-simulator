@@ -505,6 +505,12 @@ func unload_trolley(uid: String) -> String:
 	changed.emit()
 	return ""
 
+## Why a build is kept out of the workshop: "passed_over" by a stage that starts after it;
+## "" for one that is there.
+func kept_out(id: String) -> String:
+	var at: String = str(assemblies.get(id,{}).get("location",""))
+	return str(support_definitions.get(at.trim_prefix("support:"),{}).get("kept_out","")) if at.begins_with("support:") else ""
+
 func transfer_supported_assembly(id: String, from_support: String, to_support: String) -> String:
 	if not assemblies.has(id):return "Unknown build."
 	if not assemblies[id].parent.is_empty() or assemblies[id].location != "support:"+from_support:return "Put the %s on %s first." % [Names.inline(Names.assembly(self,id)),_support_name(from_support)]

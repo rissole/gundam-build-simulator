@@ -233,7 +233,7 @@ func _find_tracked() -> Dictionary:
 	return {}
 
 func complete() -> bool:
-	return not _order.is_empty() and _status.values().all(func(state):return state == "done")
+	return not _order.is_empty() and _order.all(func(row):return game.model.kept_out(str(row.owner)) == "passed_over" or status(str(row.owner),int(row.page)) == "done")
 
 ## A pin holds the build's own page, whichever of its twins gets further. Until one is
 ## picked up for it, it holds the step, and so the twin picked up.
@@ -349,6 +349,7 @@ func _manual(owner: String) -> Array:
 	return manual if manual is Array else []
 
 func _locked(row: Dictionary, index: int, done: Array, finished: Dictionary) -> bool:
+	if game.model.kept_out(str(row.owner)) == "passed_over":return true
 	var after: Array = row.chapter.get("after",[]) if row.chapter.get("after") is Array else []
 	for id in after:
 		if not bool(finished.get(str(id),false)):return true
