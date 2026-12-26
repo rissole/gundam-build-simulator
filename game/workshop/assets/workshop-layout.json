@@ -23483,13 +23483,45 @@
         "parent": "knee_axis_8.8",
         "position": [
           0,
-          0,
+          0.16,
           0
         ],
         "size": [
-          0.34,
-          2.4476927911811153,
+          0.24,
+          2.767692791181115,
           0.24
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "gantry_seat_mast_8.8",
+        "parent": "",
+        "position": [
+          8.8,
+          2.52,
+          31.422
+        ],
+        "size": [
+          0.4,
+          0.6,
+          0.044
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "gantry_seat_foot_8.8",
+        "parent": "",
+        "position": [
+          8.8,
+          0.322,
+          32.345
+        ],
+        "size": [
+          0.4,
+          0.044,
+          0.3
         ],
         "material": "steel",
         "solid": true
@@ -23531,13 +23563,45 @@
         "parent": "knee_axis_17.2",
         "position": [
           0,
-          0,
+          0.16,
           0
         ],
         "size": [
-          0.34,
-          2.4476927911811153,
+          0.24,
+          2.767692791181115,
           0.24
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "gantry_seat_mast_17.2",
+        "parent": "",
+        "position": [
+          17.2,
+          2.52,
+          31.422
+        ],
+        "size": [
+          0.4,
+          0.6,
+          0.044
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "gantry_seat_foot_17.2",
+        "parent": "",
+        "position": [
+          17.2,
+          0.322,
+          32.345
+        ],
+        "size": [
+          0.4,
+          0.044,
+          0.3
         ],
         "material": "steel",
         "solid": true

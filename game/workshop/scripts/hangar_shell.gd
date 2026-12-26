@@ -345,7 +345,7 @@ func _door() -> void:
 	var hood := [Vector2(0,.47),Vector2(.05,.19),Vector2(.13,.073),Vector2(.26,0),
 		Vector2(.84,0),Vector2(.97,.073),Vector2(1.05,.19),Vector2(1.1,.47)]
 	_publish([Transform3D(Basis.IDENTITY,Vector3(centre,20.8,38.28))],_roll_profile(width,hood),"frame:Hood")
-	for x in [2.32,23.68]:box("purlin:D",Vector3(x,21.35,38.56),Vector3(.14,1.1,.56))
+	for x in [2.32,23.68]:box("purlin:D",Vector3(x,21.35,38.57),Vector3(.14,1.08,.54))
 	# Reduction motor on the east guide, duplex roller chain to the drum.
 	box("frame:D",Vector3(23.40,18.54,38.50),Vector3(.64,.68,.38))
 	rod("purlin:Motor",Vector3(23.4,18.54,38.50),Vector3(22.51,18.54,38.50),.182)
