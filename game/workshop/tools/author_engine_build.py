@@ -6,7 +6,7 @@
 Reads engine-parts.json (author_leg_engine.py: pieces, poses, the design's page order) and writes the
 definition `leg_engine` and those of its sub-assemblies (SUBS: what is put together on a stand of
 another bench and set in whole), their slots, manual pages, sources and builds, and the `leg_engine`
-chapter of manual-chapters.json, the last one. scripts/workshop_content.gd `_apply_core` loads it. The
+chapter of manual-chapters.json, in the left leg's build (author_engine_fit.py). scripts/workshop_content.gd `_apply_core` loads it. The
 engine hangs on a workbench's long hold, the bell's end to the player and the hand knob's side up;
 TURN swings it half round for the pages worked on its head.
 """
@@ -240,16 +240,16 @@ def document():
 
 
 def chapters(doc, steps):
-    """manual-chapters.json with the engine's chapter as its last."""
-    lines = CHAPTERS.read_text().split("\n")
+    """manual-chapters.json with the engine's chapter; author_engine_fit.py puts it between the leg's two."""
+    import author_engine_fit as fit
+    lines = fit.one_chapter(CHAPTERS.read_text()).split("\n")
     for at, line in enumerate(lines):
         if line.lstrip().startswith('{"id": "%s"' % CHAPTER):
-            del lines[at:at + 2]; lines[at - 1] = lines[at - 1].rstrip(","); break
+            del lines[at:at + 2]; break
     last = next(i for i, line in enumerate(lines) if line.startswith("  ]"))       # the end of `chapters`
-    previous = json.loads("".join(lines[last - 2:last]))["id"]
-    lines[last - 1] += ","
-    lines[last:last] = ['    {"id": "%s", "title": "%s", "after": ["%s"], "twins": %s,' % (CHAPTER, TITLE, previous, json.dumps([build["id"] for build in doc["builds"]])), '     "steps": ' + json.dumps([[owner + "_1", page] for owner, page in steps]) + "}"]
-    return "\n".join(lines)
+    lines[last - 1] = lines[last - 1].rstrip(",") + ","
+    lines[last:last] = ['    {"id": "%s", "title": "%s", "after": ["%s"], "twins": %s,' % (CHAPTER, TITLE, fit.CHAPTER, json.dumps([build["id"] for build in doc["builds"]])), '     "steps": ' + json.dumps([[owner + "_1", page] for owner, page in steps]) + "}"]
+    return fit.two_chapters("\n".join(lines))
 
 
 def main():

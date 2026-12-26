@@ -283,6 +283,8 @@ def units(layout, hip):
         bench = unit(b["id"], "foot", b["title"])
         bench.add((b["x0"], b["x1"], b["z0"], b["z1"]), b["top"])
 
+    stand = W["engine_stand"]
+    unit("engine_stand", "limb").add(rect(stand["position"][0], stand["position"][2], .94, .94), 1.45)
     eq = hip["equipment"]
     galleries = unit("hip_galleries", "module")
     for p in eq["platforms"]:

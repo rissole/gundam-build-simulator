@@ -1360,7 +1360,7 @@ def chapter_document(data):
     # dependency. Batch B is built on the workbenches once the left dock has
     # mounted batch A off them. Each dock needs its leg and its batch.
     insert_before("left_leg_dock", chapter("hip_cylinders_a", delivery_after))
-    set_after("left_leg_dock", ["left_leg_build", "hip_cylinders_a"])
+    set_after("left_leg_dock", ["left_calf", "hip_cylinders_a"])
     insert_before("right_leg_dock", chapter("hip_cylinders_b", ["left_leg_dock"]))
     set_after("right_leg_dock", ["right_leg_build", "hip_cylinders_b"])
     # Gantry-side armour pages join each dock after its last robot pelvis page.

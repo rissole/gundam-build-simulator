@@ -15,6 +15,7 @@ const LEG_ARMOUR = "res://assets/leg-armour.json"
 const KNEE_CYLINDERS = "res://assets/knee-cylinders.json"
 const CORE_BUILD = "res://assets/power-core/core-build.json"
 const ENGINE_BUILD = "res://assets/leg-engine/engine-build.json"
+const ENGINE_FIT = "res://assets/leg-engine/engine-fit.json"
 const CHEST_BUILD = "res://assets/chest/chest-build.json"
 
 static func scenario() -> Dictionary:
@@ -104,6 +105,7 @@ static func load_workshop() -> Dictionary:
 	_apply_knee_cylinders(data,leg_content)
 	_apply_core(data,leg_content)
 	_apply_core(data,leg_content,ENGINE_BUILD)
+	_apply_engine_fit(data,leg_content)
 	_apply_chest(data,leg_content)
 	config.parts.append_array(leg_content.parts)
 	config.builds.append_array(leg_content.get("builds",[]))
@@ -175,6 +177,14 @@ static func _apply_leg_wiring(data: Dictionary, content: Dictionary) -> void:
 	content.sources.merge(wiring.sources,true)
 	content.parts.append_array(wiring.items)
 	content.equipment["shin_latches"] = wiring.latches
+
+## Both calf engines into the left leg, the second one finished (tools/author_engine_fit.py).
+static func _apply_engine_fit(data: Dictionary, content: Dictionary) -> void:
+	var fit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ENGINE_FIT))
+	apply_definitions(data,fit)
+	content.sources.merge(fit.sources,true)
+	content.parts.append_array(fit.items)
+	content.builds = content.get("builds",[])+fit.builds
 
 ## The power core's buildable coils, leads and earth cap, with their homes on
 ## the waiting rack (tools/author_core_build.py). Their models are CoreParts' own, so they

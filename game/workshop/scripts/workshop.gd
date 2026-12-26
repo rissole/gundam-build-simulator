@@ -639,7 +639,16 @@ func refresh_assembly_collision(owner: String) -> void:
 ## The pieces of a top build that are solid: whose, what shape and where on it.
 func _wanted_solids(root: String) -> Array[Dictionary]:
 	var wanted: Array[Dictionary] = []
+	# A build of hundreds of pieces (a calf engine) counts as few solids once it is mounted.
+	var few: Dictionary = {}
+	for member in runtime.descendants(root):
+		var shapes: Array = runtime.definition(member).get("mounted_shapes",[])
+		if member == root or shapes.is_empty():continue
+		for inner in runtime.descendants(member):few[inner] = true
+		wanted.append({"uid":str(model.assemblies[member].slots[runtime.definition(member).root_slot]),"profile":shapes,"bounds":AABB(),
+			"transform":runtime.node(root).global_transform.affine_inverse()*runtime.node(member).global_transform})
 	for piece in runtime.visual_pieces(root):
+		if few.has(piece.owner):continue
 		var visual: MeshInstance3D = piece.visual
 		var uid: String = visual.get_meta("component_uid","")
 		var profile: Array = []

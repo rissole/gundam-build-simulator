@@ -67,6 +67,7 @@ func setup() -> void:
 	racks = preload("res://scripts/chest_racks.gd").new()
 	add_child(racks)
 	racks.setup(self)
+	add_child(preload("res://scripts/engine_stand.gd").new(self))
 	_draw_fittings()
 	_see_steel()
 	refresh()

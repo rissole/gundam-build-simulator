@@ -13392,7 +13392,7 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
+            "LG-444",
             "LG-460-A"
           ],
           "x0": -8.05,
@@ -14949,6 +14949,11 @@
           90
         ],
         "LG-353": [
+          0,
+          0,
+          90
+        ],
+        "LG-444": [
           0,
           0,
           90
@@ -18022,6 +18027,36 @@
             0,
             -90,
             -90
+          ]
+        }
+      ]
+    },
+    "engine_stand": {
+      "position": [
+        24.5,
+        0,
+        9.2
+      ],
+      "rim": 0.75,
+      "inside": 0.7,
+      "places": [
+        {
+          "name": "Calf engine",
+          "build": "calf_engine",
+          "position": [
+            24.5,
+            0.35,
+            9.2
+          ],
+          "size": [
+            0.86,
+            1.1,
+            0.86
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
           ]
         }
       ]

@@ -515,7 +515,8 @@ def parts_hall():
     # Each deep aisle's new half.
     out["deep"] = []
     knee = json.loads((ASSETS / "knee-cylinders.json").read_text())
-    stocked = armour.get("hall_bays", [])+wiring.get("hall_bays", [])+knee["hall_bays"]
+    engines = json.loads((ASSETS / "leg-engine" / "engine-fit.json").read_text())
+    stocked = armour.get("hall_bays", [])+wiring.get("hall_bays", [])+knee["hall_bays"]+engines["hall_bays"]
     planned = [f for deep in DEEP_AISLES.values() for side in ("west","east","back") for _, families in deep.get(side, []) for f in families]
     assert set(stocked) <= set(planned), ("no place kept in a deep aisle", set(stocked)-set(planned))
     for aisle, deep in DEEP_AISLES.items():
@@ -544,6 +545,7 @@ def parts_hall():
     out["end_bays"] = end_bays(armour, out["units"])
     out["rotations"].update(wiring["kit_rotations"])
     out["rotations"].update(knee["kit_rotations"])
+    out["rotations"].update(engines["kit_rotations"])
     for column in out["columns"]:
         if column["type"] == "P" and column["families"][0]:
             # Panel fronts face source -Z. Turn them toward the aisle and lean back.
@@ -886,6 +888,7 @@ def contract():
                            locks={"yaw":[0,1.37,-.70],"lean":[.92,1.70,0]}),
         parts_hall=parts_hall(),
         core_rack=core_rack(),
+        engine_stand=json.loads((ASSETS / "leg-engine" / "engine-fit.json").read_text())["stand"],
         chest_racks=chest_racks.rows(),
         chest_trestles=chest_racks.trestles(),
         orientation=orientation(),

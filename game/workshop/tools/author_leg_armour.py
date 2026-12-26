@@ -783,10 +783,10 @@ def runtime_pages():
     return data["assemblies"][OWNER]["manual"]
 
 
-def chapters(count, docked):
+def chapters(count, docked, text):
     """manual-chapters.json (hand-formatted) with this overlay's pages: the last
     `docked` of them in the docking chapter, the rest at the end of the build."""
-    lines = CHAPTERS.read_text().split("\n")
+    lines = text.split("\n")
     base = len(runtime_pages())
     pages = [[OWNER, base + n] for n in range(count)]
 
@@ -813,14 +813,17 @@ def main():
     import author_leg_prototype as leg
     leg.catalogue_images(args.check, data["parts"], data["items"], data["sources"], {})
     encoded = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
-    import author_knee_cylinders as knee  # its pages go back in among these
+    # The knee cylinders' and the engines' pages go back in among these.
+    import author_engine_fit as engines
+    import author_knee_cylinders as knee
     appended = data["assembly_patches"][OWNER]["manual_append"]
-    manual = knee.with_steps(chapters(len(appended), data["docked_pages"]), appended)
+    if not args.check:
+        PATH.write_text(encoded)
+    manual = engines.two_chapters(knee.with_steps(chapters(len(appended), data["docked_pages"], engines.one_chapter(CHAPTERS.read_text())), appended))
     if args.check:
         assert PATH.read_text() == encoded, "Regenerate leg-armour.json with author_leg_armour.py"
         assert CHAPTERS.read_text() == manual, "Regenerate manual-chapters.json with author_leg_armour.py"
     else:
-        PATH.write_text(encoded)
         CHAPTERS.write_text(manual)
     print(f"LEG_ARMOUR PASS: {len(data['items'])} items, {len(data['assembly_patches'][OWNER]['add_slots'])} slots; byte equality={args.check}")
 

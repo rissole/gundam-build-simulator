@@ -352,12 +352,14 @@ def main():
     import author_leg_prototype as leg
     leg.catalogue_images(args.check, data["parts"], data["items"], data["sources"], {})
     encoded = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
-    manual = with_steps(armour.CHAPTERS.read_text())
+    import author_engine_fit as engines
+    if not args.check:
+        PATH.write_text(encoded)
+    manual = engines.two_chapters(with_steps(engines.one_chapter(armour.CHAPTERS.read_text())))
     if args.check:
         assert PATH.read_text() == encoded, "Regenerate knee-cylinders.json with author_knee_cylinders.py"
         assert armour.CHAPTERS.read_text() == manual, "Regenerate manual-chapters.json with author_knee_cylinders.py"
     else:
-        PATH.write_text(encoded)
         armour.CHAPTERS.write_text(manual)
     print(f"KNEE_CYLINDERS PASS: {len(data['items'])} items, {len(data['sources'])} sources; byte equality={args.check}")
 
