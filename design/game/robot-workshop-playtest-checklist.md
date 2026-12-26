@@ -7,7 +7,8 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 On main since 26 Dec 11:52. **Load:** "Left-foot frame" (`./play.command -- --stage=foot`); the first three show as soon as the stage loads.
 
-- [ ] "the workshop blue is still too bright, it looks like something from a carnival": walls, columns and trusses are dark slate now. **Judge:** is the hall dark and grey enough?
+- [x] "the workshop blue is still too bright, it looks like something from a carnival": walls, columns and trusses are dark slate. **Wall colour accepted** (user, 2026-12-26: "i like the workshop wall colour"). Don't change it.
+- [ ] "the floor needs to be darker" (user, 2026-12-26): darker slab, joints and lamp streaks on `swarm/look`; not on main yet. **Judge:** is it dark enough?
 - [ ] "the roller door the robot would theoretically exit the gantry from is gone too": a 21.5 m roller shutter fills the wall behind the gantry. **Judge:** does it read as the door the robot leaves by?
 - [ ] "there are still these awful 4 diagonal rectangular prisms on the back of the gantry": one bolted I-beam strut behind each column instead; walk behind the gantry. **Judge:** do the two struts look right?
 - [ ] "the elevators on the gantry still look like scripted block models": real models for both lifts, tests green, in review; not on main yet.
@@ -196,6 +197,7 @@ crane's landing painted on the floor in front. Real keys and mouse are tested an
   the next step?
 - [ ] Same stage: from the pad the button is bright, and dark when something stands where the crane would land. Is that enough to tell
   you it won't work before you press?
+- [x] One teleporter or a second at the far end: "one teleporter is enough" (user, 2026-12-26).
 - [ ] Same stage: does the painted landing in front of the pad say where the crane will come down?
 
 Changed text (old → new), object in play if any is wrong:
@@ -1081,8 +1083,8 @@ at each phase). To judge in play:
 - [ ] Jump off part way through picking up or landing a load, then teleport back. Is it
   clear that Space or C carries on?
 - [ ] Do you find the console when the platform is out of reach, from the marker alone?
-- [ ] Question: the console works from the floor only when you walk to it. From the far
-  end of the parts hall that is a long walk; is one console enough?
+- [x] Question: the console works from the floor only when you walk to it. From the far
+  end of the parts hall that is a long walk; is one console enough? Answered: "one teleporter is enough" (user, 2026-12-26).
 - [ ] Question: undo (Z) can no longer send the crane back for a load it has landed by
   a ridden trip; it says to leave the load in place. Is that right?
 
