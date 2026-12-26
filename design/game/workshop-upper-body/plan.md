@@ -14,11 +14,11 @@ Metres; x east, z toward the gantry. Aisle 6W is the west side of aisle 6, 6B it
 ## What there is to store
 | | Part numbers | Pieces | Columns of 0.80 m |
 |---|---:|---:|---:|
-| Chest, core frame included | 973 | 4,056 | 84 |
+| Chest, core frame included | 1,033 | 4,471 | 91 |
 | Boosters | 665 | 4,243 | 75 |
 | Four leg engines | 75 | 812 | 30 |
 
-Many screws are shared, so these are 1,658 different numbers: 1,388 on new shelves, 43 in the hardware bank and 227 on the floor (376 pieces). Of those on the floor 78 numbers are for the crane and 149 are large plates and rings carried by hand. Sizes and weights are measured from each part's own solids: the smallest box round it, or the coil for a cable. An independent sample of six thin parts agreed within 6%.
+Many screws are shared, so these are 1,718 different numbers: 1,450 on new shelves, 43 in the hardware bank and 225 on the floor (372 pieces). Of those on the floor 74 numbers are for the crane; the rest are large plates and rings. Sizes and weights are measured from each part's own solids: the smallest box round it, or the coil for a cable. An independent sample of six thin parts agreed within 6%.
 - **Screws.** What two sections share goes in the bank at aisle 3's mouth while its drawers last; four numbers don't fit and go with their section. One section's own screws are at the mouth of its first aisle.
 - **Small parts:** whatever is under 150 mm has a drawer of its own. Plates stand in upright slots, bars lie on long arms, and one place holds one part number.
 - **Heavy parts:** whatever weighs over 25 kg stands low, its floor under 0.75 m.
@@ -62,10 +62,14 @@ Checked by [core_slice.py](core_slice.py), which reads the same tables, the fini
 Each one can be played when it is in. Old stock stays until its replacement can be used.
 1. **The leg engines' shelves.** No building: bays in aisles 1 and 5 that are empty today. [Packet](../handoff/swarm/W5.md).
 2. **Aisles 4 and 6 go deep,** to −21.65: two entries in `DEEP_AISLES`. The two bins on 4's end wall and six on 6's turn onto the east sides. The chest's screws, frame and cockpit get their shelves.
-3. **The chest's place.** The lift (−7.4, 10.4) needs x −11.6 to −3.2, z 5.3 to 13. So the thigh plate stand becomes two, at (−10.05, 3.15) and (−8, 3.15), with the front plates at z 19.9. The ready-made head and shoulders move to the free ends of the rows behind the gantry, x 10.4 to 19.2, z 33.6 to 38.1; the crane takes them back at 12 m, 0.75 clear.
-   **Not proven for the ridden crane** (V4p): that check swept the loads, not the platform the player rides, which hangs 3.3 to 5.25 to one side of each. On these spots the right pauldron's lands on the head baseplate and the baseplate's on the left pauldron. The spots, the sides and all seven trips need their own study, and a ride of about 80 m where the head's is about 10. In: socket stand S, armour clamps, lead bed, rows C0, C1 and CH.
+3. **The chest's place.** The lift (−7.4, 10.4) needs x −11.6 to −3.2, z 5.3 to 13. **That ground is free in the game (W7):**
+   - The ready-made head and shoulders stand behind the gantry, x −1.9 to 2.9, z 28.7 to 35.9, between the torso stores and the left lift: right pauldron (−1.3, 29.35), left pauldron (−0.9, 31.45), the baseplate close against it (0.43, 31.45), sides back to back (−0.7, 33.5), top (2.0, 33.6), crown (1.3, 36.3). The spots first planned, x 10.4 to 19.2, stood in front of the robot's way out.
+   - Each piece rises straight up and goes round the left lift's west side: x −2.5 for the head at 6 m, −1.9 and −4.6 for the left and right pauldron at 18.7 m. The head's ride platforms hang 5.25 west, the pauldrons' 3.65 west (left) and east (right). All seven trips are ridden in the tests.
+   - The left leg's thigh plate stand is at (−9.28, 3.15), west of the outer calf stay's end bay (x −8.05), so the player walks straight out with the stay. The right leg's needs a new place when those plates come: (−10.05, 3.15) overlaps this one, and (−8.0, 3.15) shuts that bay in. The front plates go at z 19.9.
+   - In: socket stand S, armour clamps, lead bed, rows C0, C1 and CH.
 4. **The chest's armour shelves** in aisles 3 and 4, and the ready-made chest goes when the built one lands.
-5. **Aisles 8 and 9 open behind staging,** at x 18.275 and 22.325, z −8.85 to −21.65, with the booster engines and tops, stand E at (−0.9, 3.4), the engine cart, the service bed and rows BP, B0, B1, P0 and P1. The ways out are at x 17.4, between the arm cassette and the foot store, and x 21.65, past the ready-made right arm, which stands in front of part of aisle 9 until slice 7.
+5. **Aisles 8 and 9 open behind staging,** at x 18.275 and 22.325, z −8.85 to −21.65, with the booster engines and tops, stand E at (−0.9, 2.4), the engine cart, the service bed and rows BP, B0, B1, P0 and P1. The ways out are at x 17.4, between the arm cassette and the foot store, and x 21.65, past the ready-made right arm, which stands in front of part of aisle 9 until slice 7.
+   **Two things to settle first:** rows BP, B0 and B1 east of x −2.3 want the ground of the ready-made head and shoulders, and P0 and P1 cross the robot's way out (x 8.5 to 17.5). Either the rows give up that length or the stock in them is used up in time.
 6. **The booster frame's shelves** in aisle 2, the bell cradles, the frame's and tops' inserts and their crane rides. The ready-made backpack goes.
 7. **Arms and head.** Aisle 7 opens and 7 to 9 run on to −27.25. The arm cassette and the ready-made right arm give up their floor.
 
@@ -81,8 +85,11 @@ Each one can be played when it is in. Old stock stays until its replacement can 
 - **For Build Sequence:** 102 part numbers marked as carried by hand weigh over 60 kg by their volume, up to 367 kg (CH-932-A). Shelves put the heavy ones low; whether a hand or a hoist takes them is that lead's choice.
 - **Full size on the floor:** lift 3.3 × 2.6 with a 1.2 × 3.6 track, socket stand 1.6 × 2.8 × 2.4 with a folding bench, armour clamps 5.3 × 1.6 × 2.9, lead bed 5.3 × 1.1 × 2.1, engine cart 1.4 square, turntable 1.75, nose stand 1.9 square, trestles 1.0 × 1.8, service bed 6 × 1.2.
 - **Booster bench work** uses the four workbenches, free by then. Turntable, nose stand and trestles take turns at E: the older plan's spot at the service bed was twice as far. The cart stays at the service bed, for its hoist.
-- **Open, for the Workshop lead: the socket stand is too narrow here.** While it turns it needs 2.2 m of free width, not 1.6 ([equipment without a model](../../torso/chest/parts/README.md#equipment-without-a-model)).
-- **Open, for the Workshop lead: the trestles' place while the neck stands on them.** They are planned at E; the neck needs the crane over them on pages 4, 7 and 10 ([the neck's build](../../torso/chest/parts/neck.md#the-build)), and the shoulders' cups and the hatch need it too.
+- **Socket stand S** stands at (-0.975, 5.65), 2.2 wide, the width it needs while it turns, in the free strip between the west walkway and the hip's stands. At its first spot only 1.8 was free.
+- **Trestles N** have a place of their own under the crane, x -4.62 to -3.62, z 1.5 to 4.1, with the neck's foot on its timbers behind them. The booster stand E moved 1.0 north, to (-0.9, 2.4), for its turntable and nose stand.
+- **Floor hoist:** home at (-3.9, 13.5), 0.75 clear all round.
+- **Aisle 6 for the generator,** bay by bay, with what the first chest stage takes: [aisle-6.json](aisle-6.json), written by `plan.py`.
+- The walks in the table above are from before the chest's last lists and these moves; `plan.py` prints today's.
 
 **Smallest gaps** on the crane's trips: chest 0.950, core 0.234, bells 0.180, frame 0.105, tops 0.115 (tipping 0.220), chest beams 0.150, booster pieces 0.574, long channels 0.105, a nose from E 0.850. Local gaps of 0.08 at the crown and 0.09 at the engine's waist need 40 and 30 mm of trim: a target for Modelling. The rope stops, boom positions and ride decks are in `plan.py`.
 **Limits kept:** 76 free-standing items when planned (limit 85 then; V4p took two away and lowered it to 80) and at most 18 narrow gaps (25), aisles 8 and 9, stand E and the engine cart included.

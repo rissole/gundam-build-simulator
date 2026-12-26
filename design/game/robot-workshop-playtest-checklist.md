@@ -7,7 +7,8 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 On main since 26 Dec 11:52. **Load:** "Left-foot frame" (`./play.command -- --stage=foot`); the first three show as soon as the stage loads.
 
-- [ ] "the workshop blue is still too bright, it looks like something from a carnival": walls, columns and trusses are dark slate now. **Judge:** is the hall dark and grey enough?
+- [x] "the workshop blue is still too bright, it looks like something from a carnival": walls, columns and trusses are dark slate. **Wall colour accepted** (user, 2026-12-26: "i like the workshop wall colour"). Don't change it.
+- [ ] "the floor needs to be darker" (user, 2026-12-26): darker slab, joints and lamp streaks on `swarm/look`; not on main yet. **Judge:** is it dark enough?
 - [ ] "the roller door the robot would theoretically exit the gantry from is gone too": a 21.5 m roller shutter fills the wall behind the gantry. **Judge:** does it read as the door the robot leaves by?
 - [ ] "there are still these awful 4 diagonal rectangular prisms on the back of the gantry": one bolted I-beam strut behind each column instead; walk behind the gantry. **Judge:** do the two struts look right?
 - [ ] "the elevators on the gantry still look like scripted block models": real models for both lifts, tests green, in review; not on main yet.
@@ -17,6 +18,8 @@ From the review of aisles 1, 3 and 4 (batch 22), small, not fixed:
 - [ ] FA-102 (1.35 m) and PV-511 (0.78 m) are wider than the gap between their shelf posts (1.27 and 0.75 m): pulled straight out they cross a post.
 - [ ] FA-401-L cuts through the gate post beside it (before the new shelving too).
 - [ ] PV-102-R gives no E from one spot, (2.3, -6.75), where the old shelf did; 28 other spots work.
+- [ ] New texts on the crane ride: "Steer the crane round the left lift.", "Raise the crane over the head baseplate." (names whatever stands in the way), "The crane hits the head baseplate. Send it back."
+- [x] **Lift landings (user, 2026-12-26): no safety gates.** The four upper landings stay open to the shaft when the car is elsewhere (a fall of about 1 m).
 
 ## Open now (as of 2026-12-18)
 
@@ -171,6 +174,15 @@ The lead found the gates, plates and screen theme fit the hall in the first pict
 | Prepared two-camera / range-sensor carrier | Camera and sensor carrier |
 | M16 × 30 low-head bolt | M16 × 30 low head bolt |
 
+## Head and pauldron stands behind the gantry — 2026-12-26
+
+They made room for the chest's build lift. All seven rides pass their tests by the ride's own controls; not played.
+- [ ] **Load:** "Pauldron fitting" (`./play.command -- --stage=pauldrons`). **Go to:** the first step, as the stage loads.
+  **Judge:** is it clear how to steer round the left lift to the pauldron and back?
+- Text, by crane: into a lift or its shaft, "The crane hits the work lift. Send it back." or nothing → "Steer the crane round
+  the left lift." Into a load on its stand or a build in a rig, "Move the component out of the travel area." → "Raise the crane
+  over the head baseplate.", or "The crane hits the head baseplate. Send it back." where it can't go over.
+
 ## Crane teleporter — 2026-12-26
 
 "do a combo of A and C. a pad you stand on, with a waist-high rail and large operation button" (user, 2026-12-25,
@@ -185,6 +197,7 @@ crane's landing painted on the floor in front. Real keys and mouse are tested an
   the next step?
 - [ ] Same stage: from the pad the button is bright, and dark when something stands where the crane would land. Is that enough to tell
   you it won't work before you press?
+- [x] One teleporter or a second at the far end: "one teleporter is enough" (user, 2026-12-26).
 - [ ] Same stage: does the painted landing in front of the pad say where the crane will come down?
 
 Changed text (old → new), object in play if any is wrong:
@@ -1070,8 +1083,8 @@ at each phase). To judge in play:
 - [ ] Jump off part way through picking up or landing a load, then teleport back. Is it
   clear that Space or C carries on?
 - [ ] Do you find the console when the platform is out of reach, from the marker alone?
-- [ ] Question: the console works from the floor only when you walk to it. From the far
-  end of the parts hall that is a long walk; is one console enough?
+- [x] Question: the console works from the floor only when you walk to it. From the far
+  end of the parts hall that is a long walk; is one console enough? Answered: "one teleporter is enough" (user, 2026-12-26).
 - [ ] Question: undo (Z) can no longer send the crane back for a load it has landed by
   a ridden trip; it says to leave the load in place. Is that right?
 

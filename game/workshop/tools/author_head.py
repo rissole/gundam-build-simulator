@@ -18,16 +18,20 @@ def _store(y, dx=0, dz=0):
     return [x, y, z]
 
 
-# The head stores stand in a line in the module stores, west of the Heavy
-# Module Bay (reorganise 2026-12-22: they stood around the hip rig): top,
-# the two sides back to back, baseplate, crown.
-# Each piece a walkway from the next (the game measures 0.74 m at the
-# narrowest: the pieces' collision is a little wider than this spacing).
-PIECES = [("head_baseplate", "Head baseplate", 15.40, .60, _store(.60, 0, 4.68)),
-          ("head_left", "Left wraparound side", 15.52, .85, _store(.73, 0, 2.24)),
-          ("head_right", "Right wraparound side", 15.52, .85, _store(.73, .02, 2.24)),
-          ("head_top", "Structural head top", 16.96, .85, _store(-.71)),
-          ("head_crown", "Decorative head crown", 17.20, .85, _store(-.95, 0, 6.74))]
+# The head stores stand with the pauldrons' behind the gantry, between the torso
+# stores and the left lift, west of the robot's way out (W7, 2026-12-26: the
+# chest's build lift took their ground in the module stores): the baseplate
+# close against the left pauldron, the two sides back to back beside the top, the
+# crown. A walkway round each of those, and
+# every ride platform comes down west of them all.
+PIECES = [("head_baseplate", "Head baseplate", 15.40, .60, _store(.60, 1.13, -2.05)),
+          ("head_left", "Left wraparound side", 15.52, .85, _store(.73)),
+          ("head_right", "Right wraparound side", 15.52, .85, _store(.73, .02)),
+          ("head_top", "Structural head top", 16.96, .85, _store(-.71, 2.7, .1)),
+          ("head_crown", "Decorative head crown", 17.20, .85, _store(-.95, 2.0, 2.8))]
+
+# The crossing to the rig passes the left lift on its west side.
+WEST_OF_LIFT = -2.5
 
 
 def pose(at):return dict(position=list(at), rotation_degrees=[0,0,0])
@@ -122,7 +126,7 @@ def routes(layout):
         transfer.update(title=title+" to Heavy Module Bay",owner=uid,slot="",source_support=uid+"_store",
             receiver_support="bulky_fixture",receiver_equipment="module_supports",receiver_contact=True,
             secured=dict(milestone=""),source_pose=pose(store),receiver_pose=pose(source),rig_adapter=uid+"_receiver",
-            **plan(store,source,lift=[up(6-store[1])],approach=[up(6-source[1]),up(approach),[0,0,0]],order="xz"),up_y=9)
+            **plan(store,source,lift=[up(6-store[1]),[round(WEST_OF_LIFT-store[0],6),6-store[1],0]],approach=[up(6-source[1]),up(approach),[0,0,0]],order="zx"),up_y=9)
         layout["crane"]["tasks"][uid+"_to_fixture"]=transfer
 
 

@@ -2416,7 +2416,7 @@ def delivery_inputs(layout, data):
 
 def module_store_rides(rides):
     """Rides for the module stores (reorganise 2026-12-22). From a head store
-    the platform hangs west of the load, over the lane beside the stores, and
+    the platform hangs west of the load, clear of every other store there, and
     lands west of the rig. From the rig to the robot, the backpack's and head
     pieces' platforms hang south of the rig at their old offsets: east of it
     they hung over the hip gallery's east deck and stalled the pickup. The
