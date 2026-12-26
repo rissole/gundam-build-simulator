@@ -30,20 +30,33 @@ There before, seen on the same pages and still plain: the prepared core, its sta
 4. **`built`** listing the real slots in place of the supplied milestone, and the backpack's gate asking for the thrown door lever too.
 5. **Stage and data:** the core filled instead of craned in `build_stages.gd _core`, `core_store` and its trip removed, the captive bolts drawn only once the ring is on ([F4](F4-stages.md), section 1).
 
-## The shell's first three pages: playable, the manual's order wrong
+## The shell's first three pages
 
 29 pieces, build `power_core`, station and support `core_saddles`, stage and chapter `core_shell`.
 
 - **Data:** `author_core_build.py` (`shell()`, `shelf_home()`, `PAGES`) writes the build, its supports and the chapter. `only_station` keeps it off the benches (`station_accepts()`); `home_shelf` stands the bare rail as its shelf shows it (`home_pose()`).
 - **Rig:** `scripts/core_saddles.gd`. The bare rail lies on the station and E takes it; with a second piece on, the support holds it; undone to the bare rail it goes back to the station (`support_to_station()` in `assembly_model.gd`).
-- **Stopgap for the prepared core:** support `core_shell_stand` is the same place as `core_store`. The shell stands there once the crane has the prepared core past half way to the rig, and returns with it; `empty_stands.gd` keeps the stand up. Parts can still be fitted there, so nothing is a dead end. It goes once the core is finished by hand.
+- **Stopgap for the prepared core:** support `core_shell_stand` is the same place as `core_store`. It moves on the crane's own `changed` signal. The shell stands there once the crane has the prepared core past half way to the rig, and returns with it; `empty_stands.gd` keeps the stand up. Parts can still be fitted there, so nothing is a dead end. It goes once the core is finished by hand.
 - **Refusals:** INSERT, the rig's lift and the crane name the rail or shell in the way (`module_supports.gd`).
 - **Stages:** `core_coils` and `core` start with the shell finished on the rig and the core's inserts on.
 - **Solids:** the rails have one box turned 45 degrees, the skin and rims five each round the bend (`author_core_build.py`). The pads' faces stand at R.448, 1 mm clear of the rails and of the prepared core's keys (both R.447).
 - **On its shelf** the bare rail is aimed at like stock (`shelf_of()`), and is named as the rail until a second piece is on.
-- **Test:** `core_shell_input_test`, real input. All 29 pieces go on by hand; 4 of 150 checks fail, from one cause: with a shell page done, the manual goes to "Bring the core to the heavy module rig" (`chest`, second page), not the next shell page. So the bottom skin and the rear rim don't glow until fitted, and Z with nothing aimed at finds no shell to undo. The `core` chapter waits only for `chest`; whether it should wait for `core_shell` is open.
-- **Failing:** `core_delivery_test`: the crane coming down stops with "Move the loose PC-201 · Narrow keel rail out of the travel area." Not traced; not run before these changes, so it may be older.
-- **Not done:** `core_build_content_test` (146 pieces, 10 builds), the three tests that start at stage `core` and press INSERT, the shell pages in `core_pages_lit_test`, the check of the shell's trip to the prepared core's stand and back, layout limits, smoke, and tests that list stages or equipment (`manual_completion_test`, `manual_objectives_test`, `manual_walk_test`, `manual_gantry_audit.gd`, `stage_picker_test`).
+### Where the five points stand (code at a6ee39d4)
+
+1. **Order: changed, the shell's pages not proven.** `core` waits for `chest` and `core_shell` (`author_core_build.py`). INSERT already on no longer starts the core's page: `hide_when_met` in `author_core.py`, left out of `started` in `manual_objectives.gd`. `manual_order_test` passes (80). The next shell page, the skin's and rear rim's glow and Z are not proven: `core_shell_input_test` stops at check 30, "E at the shelf takes pc-202", with no prompt from any stand.
+2. **Delivery: cause fixed, its test not proven.** The shell left the rig only on its own tick, so a crane stepped alone came down on it. `core_crane_ends_test` passes (42). `core_delivery_test` hit its 180 s limit before printing a check; give it `--timeout 600`. Not compared with main. `stage_sequence_test` failed on 9c88df5e and has not run since.
+3. **Tests:** `core_clamps_input_test` (58) and `core_pages_lit_test` (71) pass, both now from stage `core_shell`. `core_build_content_test` failed "the playable core data configures" and "every piece to fetch is on the core shelves"; edited, not rerun. `cue_core_shell` is new and has never run.
+4. **Trip to the stand and back: holds by crane commands** in `core_crane_ends_test`, with a save and load on the stand. The real-input part, Z and a refit there (`on_its_stand()` in `core_shell_input_test`), was never reached.
+5. **Open:** layout limits not run on these commits; no cue table; `run_review.py` passed its data and text rules only, before a6ee39d4, without regressions or geometry.
+
+The passes under 2, 3 and 4 came before a6ee39d4 and were not repeated.
+
+- **Still failing after its fix:** `cylinder_bench_room_input_test`, "two were set down and stand still": `power_core` on its shelf still counts in `stands_still()`, so `shelf_of()` is not finding it there. Not traced.
+- **Edited, not rerun:** `manual_objectives_test`, `manual_completion_test`, `manual_walk_test`, `manual_placement_guidance_test`, `stage_picker_test`, `core_storage_test`, `empty_stands_test` (it now lets `core_store` stay up at the end, for the shell).
+- **GitHub on 9c88df5e:** 51870745192 failed in all five parts and the review; 51870744172 (`stage_sequence_test`) failed. Many of those start from later stages whose saves could not be made.
+- **New player texts of the shell:** "Set the narrow keel rail, then the wide keel rail, on the heavy module rig.", "Lay the bottom skin over both keel rails and bolt it down.", "Stand a bottom rim at each end of the bottom skin and fasten both rims with the rim cramps.", "Press INSERT to fit the core supports first.", "Take the narrow keel rail off the heavy module rig first.", "Undo the core shell and take the narrow keel rail off the heavy module rig first."
+
+**Next step:** find why `pc-202`'s shelf gives no prompt in `core_shell_input_test`. On GitHub the test got past it; since then `STAGED` starts it from the saved `core_shell` stage, so compare that with the stage made in the same run.
 
 Still from before, for the lid: clamps join the manual with a second command beside `clear`; Down and the swing wait for the laid lid. **Stands:** buttons and grip from (4.68, 12.15); with the arms aside, (3.95, 11.45).
 
