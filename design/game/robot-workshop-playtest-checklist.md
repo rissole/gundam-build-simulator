@@ -5,10 +5,12 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 ## Workshop look, played by the user 2026-12-26
 
-- [ ] "the workshop blue is still too bright, it looks like something from a carnival": darker, greyer steel; with Astra.
-- [ ] "the elevators on the gantry still look like scripted block models": real models for both lifts; with Astra.
-- [ ] "there are still these awful 4 diagonal rectangular prisms on the back of the gantry": the stepped braces behind both columns go; with Astra.
-- [ ] "the roller door the robot would theoretically exit the gantry from is gone too": it was replaced by four panelled leaves when the hall turned blue; the roller door comes back; with Astra.
+On main since 26 Dec 11:52. **Load:** "Left-foot frame" (`./play.command -- --stage=foot`); the first three show as soon as the stage loads.
+
+- [ ] "the workshop blue is still too bright, it looks like something from a carnival": walls, columns and trusses are dark slate now. **Judge:** is the hall dark and grey enough?
+- [ ] "the roller door the robot would theoretically exit the gantry from is gone too": a 21.5 m roller shutter fills the wall behind the gantry. **Judge:** does it read as the door the robot leaves by?
+- [ ] "there are still these awful 4 diagonal rectangular prisms on the back of the gantry": one bolted I-beam strut behind each column instead; walk behind the gantry. **Judge:** do the two struts look right?
+- [ ] "the elevators on the gantry still look like scripted block models": real models for both lifts, tests green, in review; not on main yet.
 
 From the review of aisles 1, 3 and 4 (batch 22), small, not fixed:
 

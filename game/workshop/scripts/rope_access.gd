@@ -170,20 +170,19 @@ func working_anchor(id: String) -> Vector3:
 
 func _build_station(id: String) -> void:
 	var node = Node3D.new();add_child(node)
-	var gold = StandardMaterial3D.new();gold.albedo_color=Color("bb893b")
-	var line_material = StandardMaterial3D.new();line_material.albedo_color=Color("df9e71")
 	var gate = StaticBody3D.new();node.add_child(gate);gate.collision_layer=PhysicsLayers.WORLD;gate.collision_mask=PhysicsLayers.PLAYER
 	gate.name="RopeGate"
 	var shape = CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=Vector3(.9,1.1,.06);gate.add_child(shape)
-	var bar = _box(gate,Vector3(0,.42,0),Vector3(.9,.09,.06),gold)
-	var clip = _box(node,Vector3.ZERO,Vector3(.12,.18,.12),gold)
-	var recall = _box(node,Vector3.ZERO,Vector3(.10,.10,.10),gold)
-	var end = _box(node,Vector3.ZERO,Vector3(.10,.16,.10),gold)
-	var line = _box(node,Vector3.ZERO,Vector3(.018,1,.018),line_material)
-	fixtures[id]={"root":node,"gate":gate,"shape":shape,"bar":bar,"clip":clip,"recall":recall,"end":end,"line":line}
+	var bar := _part(gate,"gate")
+	bar.position.y = .42
+	bar.scale.x = .9
+	fixtures[id]={"root":node,"gate":gate,"shape":shape,"bar":bar,"clip":_part(node,"clip"),
+		"recall":_part(node,"recall"),"end":_part(node,"end"),"line":_part(node,"line")}
 
-func _box(parent: Node3D, at: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
-	var node=MeshInstance3D.new();node.mesh=BoxMesh.new();node.mesh.size=size;node.material_override=material;parent.add_child(node);node.position=at
+func _part(parent: Node3D, kind: String) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = preload("res://scripts/control_finish.gd").mesh(kind)
+	parent.add_child(node)
 	return node
 
 func _line(node: MeshInstance3D, from: Vector3, to: Vector3) -> void:
@@ -203,7 +202,7 @@ func physics(_delta: float) -> void:
 		var width=maxf(.001,span.y-span.x)
 		if not is_equal_approx(f.shape.shape.size.x,width):
 			f.shape.shape.size.x=width
-			f.bar.mesh.size.x=width
+			f.bar.scale.x=width
 		f.gate.global_position=gate_point(id)+side*(span.x+span.y)*.5
 		f.gate.global_rotation.y=atan2(toward.x,toward.z)
 		f.gate.collision_layer=0 if gate_passable(id) else PhysicsLayers.WORLD

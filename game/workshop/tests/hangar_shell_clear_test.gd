@@ -28,6 +28,7 @@ func run() -> void:
 		game = await boot_workshop(stage)
 		steel = game.get_node("HangarDressing/HangarSteel");steel.collision_layer |= STEEL
 		await frames(4)
+		if stage=="foot":_finish()
 		var building := building_nodes()
 		solids(stage,building);drawn(stage,building);trips(stage);machines(stage);headroom(stage,building)
 		game.free();await frames(2)
@@ -172,3 +173,30 @@ func headroom(stage: String, building: Array) -> void:
 				var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from,from+Vector3.DOWN*HEADROOM,1))
 				if not hit.is_empty() and hit.normal.y > .7 and hit.collider not in building and not path_of(hit.collider).begins_with("PartsHall"):low["%s at %s"%[path_of(hit.collider),str(hit.position.snappedf(.1))]] = true
 	expect(low.is_empty(),"%s: decks beside the wall steel keep %.1f m of headroom %s"%[stage,HEADROOM,str(low.keys().slice(0,8))])
+
+
+func _finish() -> void:
+	const Hall = preload("res://scripts/hangar_dressing.gd")
+	var hall := game.get_node("HangarDressing")
+	var paint: Color = hall.get_node("CladdingE0").material_override.get_shader_parameter("paint")
+	expect(paint.is_equal_approx(Color(Hall.WALL_PAINT[Hall.WALL_FINISH])),"Selected steel on the hall cladding")
+	for key in Hall.WALL_PAINT:
+		var swatch := Color(Hall.WALL_PAINT[key])
+		expect(swatch.s<=.45 and swatch.v<.45 and swatch.b>swatch.g and swatch.g>swatch.r,"Dark blue-grey wall swatch "+key)
+	var curtain: MultiMeshInstance3D = hall.get_node("ShelldoorCurtain")
+	var profile := curtain.multimesh.mesh.get_aabb()
+	var hood: MultiMeshInstance3D = hall.get_node("ShellframeHood")
+	var seal: MultiMeshInstance3D = hall.get_node("Shellseal")
+	var chain: MultiMeshInstance3D = hall.get_node("ShellsealChain")
+	var envelope := AABB(Vector3(2.25,0,38.27),Vector3(21.5,21.9,.58))
+	var door := shapes().filter(func(n):return n.shape.size.is_equal_approx(envelope.size) and n.global_position.is_equal_approx(envelope.get_center()))
+	expect(door.size()==1 and not hall.has_node("Shelldoor"),"Same door solid, no sliding leaves")
+	expect(curtain.multimesh.instance_count==51 and profile.size.is_equal_approx(Vector3(21.5,.4,.06)) and curtain.multimesh.mesh.get_faces().size()==54,"One repeated curved full-width interlocking slat")
+	var outside := []
+	for node in [curtain,hood,seal,chain,hall.get_node("ShellframeD"),hall.get_node("ShellpurlinD"),hall.get_node("ShellconduitDoor"),hall.get_node("ShellframeDrive"),hall.get_node("ShellpurlinMotor")]:
+		var batch: MultiMesh = node.multimesh
+		for i in batch.instance_count:
+			var at: Transform3D = node.get_meta("poses")[i]
+			if not envelope.grow(.0001).encloses(at*batch.mesh.get_aabb()):outside.append(node.name)
+			if node==curtain and not at.origin.is_equal_approx(Vector3(13,.4+i*.4,38.71)):outside.append(i)
+	expect(outside.is_empty(),"Slats meet both neighbours and all drive hardware fits the original solid "+str(outside.slice(0,4)))

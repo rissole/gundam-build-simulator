@@ -20,6 +20,11 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 		var visual: MeshInstance3D
 		if entry.id.begins_with("core_rack_"):
 			visual = _rack_piece(parent,entry)
+		elif entry.id in ["crane_bridge","crane_trolley"] or entry.id.begins_with("crane_base_"):
+			visual = MeshInstance3D.new()
+			visual.mesh = preload("res://scripts/crane_finish.gd").mesh("base" if entry.id.begins_with("crane_base_") else entry.id)
+			visual.position = AssemblyRuntime.vec(entry.position)
+			parent.add_child(visual)
 		else:
 			visual = game.box(parent,AssemblyRuntime.vec(entry.position),AssemblyRuntime.vec(entry.size),materials[entry.material])
 		visual.name = entry.id;visual.visible = not entry.get("hidden",false)

@@ -117,6 +117,7 @@ func setup(owner_crane: Node3D) -> void:
 	spec = resolve(layout.crane,layout.workshop)
 	top_level = true
 	root = Model.instantiate()
+	preload("res://scripts/crane_finish.gd").platform_parts(root)
 	for part in root.find_children("*","",true,false):part.owner = null
 	add_child(root)
 	platform = root.get_node("Platform")

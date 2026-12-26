@@ -17026,6 +17026,32 @@
           0
         ]
       },
+      "knee_axis_8.8": {
+        "parent": "",
+        "position": [
+          8.8,
+          1.39,
+          31.89
+        ],
+        "rotation_degrees": [
+          -22.58385252065636,
+          0,
+          0
+        ]
+      },
+      "knee_axis_17.2": {
+        "parent": "",
+        "position": [
+          17.2,
+          1.39,
+          31.89
+        ],
+        "rotation_degrees": [
+          -22.58385252065636,
+          0,
+          0
+        ]
+      },
       "gantry_jaw_l_fore": {
         "parent": "",
         "position": [
@@ -23321,65 +23347,49 @@
         "solid": true
       },
       {
-        "id": "gantry_brace_8.8_0",
-        "parent": "",
+        "id": "gantry_knee_8.8",
+        "parent": "knee_axis_8.8",
         "position": [
-          8.8,
-          0.5,
-          32.7
+          0,
+          0.16,
+          0
         ],
         "size": [
-          0.35,
-          0.65,
-          0.35
+          0.24,
+          2.767692791181115,
+          0.24
         ],
         "material": "steel",
         "solid": true
       },
       {
-        "id": "gantry_brace_8.8_1",
+        "id": "gantry_seat_mast_8.8",
         "parent": "",
         "position": [
           8.8,
-          1.15,
-          32.38
+          2.52,
+          31.422
         ],
         "size": [
-          0.35,
-          0.65,
-          0.35
+          0.4,
+          0.6,
+          0.044
         ],
         "material": "steel",
         "solid": true
       },
       {
-        "id": "gantry_brace_8.8_2",
+        "id": "gantry_seat_foot_8.8",
         "parent": "",
         "position": [
           8.8,
-          1.8,
-          32.06
+          0.322,
+          32.345
         ],
         "size": [
-          0.35,
-          0.65,
-          0.35
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "gantry_brace_8.8_3",
-        "parent": "",
-        "position": [
-          8.8,
-          2.45,
-          31.740000000000002
-        ],
-        "size": [
-          0.35,
-          0.65,
-          0.35
+          0.4,
+          0.044,
+          0.3
         ],
         "material": "steel",
         "solid": true
@@ -23417,65 +23427,49 @@
         "solid": true
       },
       {
-        "id": "gantry_brace_17.2_0",
-        "parent": "",
+        "id": "gantry_knee_17.2",
+        "parent": "knee_axis_17.2",
         "position": [
-          17.2,
-          0.5,
-          32.7
+          0,
+          0.16,
+          0
         ],
         "size": [
-          0.35,
-          0.65,
-          0.35
+          0.24,
+          2.767692791181115,
+          0.24
         ],
         "material": "steel",
         "solid": true
       },
       {
-        "id": "gantry_brace_17.2_1",
+        "id": "gantry_seat_mast_17.2",
         "parent": "",
         "position": [
           17.2,
-          1.15,
-          32.38
+          2.52,
+          31.422
         ],
         "size": [
-          0.35,
-          0.65,
-          0.35
+          0.4,
+          0.6,
+          0.044
         ],
         "material": "steel",
         "solid": true
       },
       {
-        "id": "gantry_brace_17.2_2",
+        "id": "gantry_seat_foot_17.2",
         "parent": "",
         "position": [
           17.2,
-          1.8,
-          32.06
+          0.322,
+          32.345
         ],
         "size": [
-          0.35,
-          0.65,
-          0.35
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "gantry_brace_17.2_3",
-        "parent": "",
-        "position": [
-          17.2,
-          2.45,
-          31.740000000000002
-        ],
-        "size": [
-          0.35,
-          0.65,
-          0.35
+          0.4,
+          0.044,
+          0.3
         ],
         "material": "steel",
         "solid": true
