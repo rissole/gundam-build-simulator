@@ -10,21 +10,12 @@
 		"0.55 m hip_rig/Galleries | AnimatableBody3D at [5.3, 13.6]",
 		"0.08 m orientation/Balcony | wall at [-13.7, 17.1]",
 		"0.63 m orientation/Balcony | crane_base_-12_5_19Solid at [-12.3, 18.3]",
-		"0.34 m service_crane/CraneLoad_LG-100__001 | service_crane/CraneLoad_LG-100__001 at [-11.0, 18.8]",
-		"0.34 m service_crane/CraneLoad_LG-100__001 | service_crane/CraneLoad_LG-100__001 at [-10.0, 18.8]",
-		"0.34 m service_crane/CraneLoad_R-LG-100__001 | service_crane/CraneLoad_R-LG-100__001 at [-8.5, 19.5]",
-		"0.24 m service_crane/CraneLoad_R-LG-100__001 | service_crane/CraneLoad_LG-110__001 at [-8.2, 19.5]",
-		"0.16 m service_crane/CraneLoad_R-LG-100__001 | service_crane/CraneLoad_LG-100__001 at [-9.8, 19.6]",
-		"0.19 m service_crane/CraneLoad_R-LG-110__001 | service_crane/CraneLoad_LG-110__001 at [-6.4, 19.7]",
-		"0.18 m service_crane/CraneLoad_R-LG-110__001 | service_crane/CraneLoad_LG-120__001 at [-4.6, 19.8]",
-		"0.10 m service_crane/CraneLoad_R-LG-120__001 | service_crane/CraneLoad_LG-120__001 at [-3.5, 19.9]",
-		"0.25 m service_crane/CraneLoad_R-LG-100__001 | service_crane/CraneLoad_LG-100__001 at [-9.9, 20.6]",
 		"0.13 m right_lift/FloorAnchoredLiftGuides | BayTowerBase_rightCollision at [18.1, 29.2]"
 	],
-	"islands": 73,
+	"islands": 65,
 	"machines": {
 		"chest_lift": 2
 	},
 	"machines_why": "The chest can't be built without its lift, whose frame and power pack each stand on the floor.",
-	"narrow_gaps": 19
+	"narrow_gaps": 10
 }

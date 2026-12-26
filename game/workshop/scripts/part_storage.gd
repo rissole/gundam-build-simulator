@@ -32,6 +32,8 @@ var shelf_kinds: Array[String] = []
 ## The kinds in bays you see through: open arms, or places between the framed dividers.
 var see_through: Array[String] = []
 var stock_counts: Dictionary = {}
+## The chest's largest pieces, on the open floor (chest_racks.gd).
+var racks: Node3D
 
 func _init(workshop: Node) -> void:
 	game = workshop
@@ -62,6 +64,9 @@ func setup() -> void:
 	game.add_child(rack)
 	for column in room.columns:_column(column,rack)
 	_draw_cards(rack)
+	racks = preload("res://scripts/chest_racks.gd").new()
+	add_child(racks)
+	racks.setup(self)
 	_draw_fittings()
 	_see_steel()
 	refresh()
@@ -785,5 +790,6 @@ func refresh() -> void:
 		stock_counts[kind] = count
 		var prop = game.bins[kind].get_node_or_null("ShelfPart")
 		if prop:prop.visible = count>0
+		if racks != null:racks.restock(kind,count)
 		var standing: CollisionShape3D = game.bins[kind].get_node_or_null("Standing")
 		if standing:standing.disabled = count==0

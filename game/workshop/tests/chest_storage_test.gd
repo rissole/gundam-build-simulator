@@ -36,12 +36,9 @@ func homes() -> void:
 	var pieces := 0
 	var absent := []
 	for item in supply.items:
-		if supply.floor.has(item.part_id):
-			if game.model.items.has(item.instance_id):absent.append(item.instance_id)
-			continue
-		pieces += 1
+		if not supply.floor.has(item.part_id):pieces += 1
 		if not game.model.items.has(item.instance_id) or game.model.items[item.instance_id].location!="bin":absent.append(item.instance_id)
-	expect(pieces==656 and absent.is_empty(),"656 pieces are stock, and none of what stands on the open floor is: %d %s"%[pieces,str(absent.slice(0,5))])
+	expect(pieces==656 and absent.is_empty(),"656 pieces are stock, and so is all that stands on the open floor (chest_racks_test): %d %s"%[pieces,str(absent.slice(0,5))])
 
 ## Every part on an open shelf stands inside its own place, on its floor, clear of the sheets beside it.
 func slots() -> void:

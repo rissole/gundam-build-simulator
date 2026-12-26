@@ -293,7 +293,7 @@ func knee_slots() -> Array:
 func core_stock() -> Array:
 	const Core = preload("res://scripts/core_parts.gd")
 	var chest: Dictionary = Core.data(Core.CHEST)
-	return Core.data().items+chest.items.filter(func(item):return not chest.floor.has(item.part_id))
+	return Core.data().items+chest.items
 
 ## The core's coils, leads and earth cap: their own stock, and a first piece in each build.
 func core_builds() -> Dictionary:

@@ -451,6 +451,18 @@ New text:
   another machine.
 - On the chest lift's Down: "Roll the floor hoist off the lift.", "Lift the <part> off the lift with the floor hoist."
 
+## Chest's largest parts on floor racks — 2026-12-26
+
+Four racks, bolted into one L west of the chest and core stands, hold the 39 pieces that don't fit aisle 6. The two build trestles wait behind the north rack. The six leg members stand on one floor frame. The pieces can't be lifted yet: the chest's build steps, the floor hoist and its crane trips are separate work.
+
+Load "Left-foot frame" (`./play.command -- --stage=foot`). It shows as soon as the stage loads.
+
+- [ ] **Go to** the racks along the west side, past the leg members. **Judge:** can you find a part by its number without crouching?
+
+New texts, 27 part cards in the shelf cards' form: CH-101 CH-101 · Side beam; CH-102 CH-102 · Cross beam; CH-105 CH-105 · Flange floor; CH-107 CH-107 · Rear foot; CH-127 CH-127 · Front floor; CH-131 CH-131 · Spine block; CH-132 CH-132 · Spine head; CH-134 CH-134 · Rear plank; CH-137 CH-137 · Front strip; CH-202 CH-202 · Header half; CH-205-L CH-205-L · Rear rib fork; CH-205-R CH-205-R · Rear rib fork; CH-206-L CH-206-L · Front rib post; CH-206-R CH-206-R · Front rib post; CH-211 CH-211 · Spine foot; CH-221 CH-221 · Beam channel; CH-227 CH-227 · Beam back plate; CH-231 CH-231 · Rail channel; CH-241-L CH-241-L · Top band, left; CH-241-R CH-241-R · Top band, right; CH-354 CH-354 · Top plate; CH-355 CH-355 · Flange; CH-356 CH-356 · Spoke; CH-363 CH-363 · Bottom plate; CH-364 CH-364 · Front plate; CH-367-L CH-367-L · Side plate; CH-367-R CH-367-R · Side plate. A carried part that hits something here is refused by "chest rack" or "trestle". No signs.
+
+Automated: `chest_racks_test`, `workshop_smoke_test` (67 islands, 10 narrow gaps). Pictures of the running game: `racks-*` in `look_places.json`.
+
 ## Chest parts on their shelves — 2026-12-26
 
 Swarm packet I1. 656 of the chest's 695 pieces are stocked: its own parts in the back half of aisle 6, behind the shoulders and head, and its screws in
