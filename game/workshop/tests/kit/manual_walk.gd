@@ -280,6 +280,11 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 	var verb:=command.get_slice(":",0);var arg:=command.trim_prefix(verb+":")
 	match id:
 		"service_crane":return await _ride(m,command)
+		"chest_lift":
+			if command not in ["up","down"]:return "unknown chest lift command "+command
+			var error: String=game.equipment.control_error(m,command)
+			if error.is_empty():stages.supply_chest_height(m,command)
+			return error
 		"foot_jig":
 			if verb in ["clamps","toe"]:return stages.command(m,verb)
 			return stages.jog(m,verb+("+" if int(m.COMMAND_DIRECTION[command])>0 else "-"))

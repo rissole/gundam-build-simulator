@@ -591,6 +591,14 @@ func _base_up_to(milestone: String) -> String:
 	_fill("chest_base",game.runtime.definition("chest_base").milestones[milestone])
 	return "" if model.milestone("chest_base",milestone) else "chest_base: the supplied pieces are not complete."
 
+## The pendant is a held control. Supply its end position for stage setup and
+## the cue walk. chest_base_down_input_test drives the full stroke by hand.
+func supply_chest_height(lift: Node, command: String) -> void:
+	_observe(lift,command)
+	var state: Dictionary = lift.capture()
+	state.height = lift.data.head[1 if command=="up" else 0]
+	lift.apply(state)
+
 ## The robot still gets its prepared chest, so later stages go on without the base:
 ## its beams leave their rack, and the manual and the crane pass them over.
 func _pass_base_over() -> String:
@@ -601,8 +609,7 @@ func _pass_base_over() -> String:
 	var parked: Dictionary = lift.capture()
 	_fill("chest_base",game.runtime.definition("chest_base").milestones.floored)
 	if not model.milestone("chest_base","floored"):return "chest_base: the supplied floor is incomplete."
-	_observe(lift,"down")
-	lift.apply(parked.merged({"height":lift.data.head[0]},true))
+	supply_chest_height(lift,"down")
 	_fill("chest_base")
 	lift.apply(parked)
 	if not model.milestone("chest_base","ready"):return "chest_base: the supplied top fittings are incomplete."
