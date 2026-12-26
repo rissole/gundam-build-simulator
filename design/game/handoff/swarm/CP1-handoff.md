@@ -61,7 +61,7 @@ Branch `swarm/CP1`, on `swarm/CL1`. **State: slice A (data) is committed. No pag
 - `chest_lift_ground_test` keeps the lift's ground empty in every stage: this stage is its first exception.
 
 ## Checks
-See the end of this page's commit message for what ran. Not run on this Mac, for want of a free Godot slot: everything that needs the game. `author_lettering.py --check` needs an import first.
+On 3e0eafc2, slice A: `base.py` passes; `author_chest_parts.py --check` and `author_workshop_blockout.py --check` pass; `chest_assembly_check.py` over all 107 pages exits 0, with only the two causes already known (`neck/cover`, `skeleton/ribcovers`). The routine suite runs on GitHub, run 51891731200: read its result first, above all `chest_storage_test`, since six numbers on the shelves are now lifted by hand. Not run on this Mac: anything in Godot (both slots were taken) and `author_lettering.py --check`, which stopped for want of its catalogue in this fresh worktree.
 
 ## New texts
 None yet. Page goals and refusals come with the pages; `base.py` has a refusal for each ("Drive in the leg wedges first.").
