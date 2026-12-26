@@ -189,7 +189,8 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 	var started := false
 	var current := -1
 	for i in objectives.size():
-		if ticked[i]:started = true
+		# A state that is usually already right says nothing of the page.
+		if ticked[i]:started = started or not (objectives[i] is Dictionary and bool(objectives[i].get("hide_when_met",false)))
 		elif current < 0:current = i
 		if objectives[i] is Dictionary:
 			var op := str(objectives[i].get("op",""))

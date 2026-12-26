@@ -20349,7 +20349,8 @@
             {
               "op": "operate",
               "machine": "module_supports",
-              "command": "template:core"
+              "command": "template:core",
+              "hide_when_met": true
             },
             {
               "op": "operate",

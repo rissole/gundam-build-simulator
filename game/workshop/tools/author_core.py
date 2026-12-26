@@ -92,7 +92,8 @@ def extend(trial, chest, layout, diagram):
         return [operate(crane, "up")]
     chest["manual"] += [dict(title="Bring the core to the heavy module rig", view="components", slots=[],
         goal="Fit the matching inserts, then crane it onto the rig.",
-        objectives=[operate(rig, "template:core")] + crane_to("core_store") + park()),
+        # The shell's first page has usually fitted them.
+        objectives=[dict(operate(rig, "template:core"), hide_when_met=True)] + crane_to("core_store") + park()),
         dict(title="Deliver and guide the core", view="components", slots=["core"],
         goal="Crane the core into the chest's rear dock.",
         # Hidden unless the clamps were left over the core: then they come first.

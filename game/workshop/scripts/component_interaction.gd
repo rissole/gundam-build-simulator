@@ -688,10 +688,11 @@ func put_home(owner: String) -> String:
 	game.refresh_assembly_collision(owner)
 	return ""
 
-## Whether a build off the waiting rack was set down and stands still where it was put.
+## Whether a build off the waiting rack was set down and stands still where it was put,
+## not on the shelf it starts from.
 func stands_still(build: String) -> bool:
 	var assembly: Dictionary = game.model.assemblies[build]
-	return assembly.parent.is_empty() and assembly.location == "loose" and game.bodies[build].freeze and not Rack.has(build)
+	return assembly.parent.is_empty() and assembly.location == "loose" and game.bodies[build].freeze and not Rack.has(build) and shelf_of(build) == null
 
 ## Every one of them, for the save: {build: pose}, posed as PoseCodec does.
 func standing() -> Dictionary:

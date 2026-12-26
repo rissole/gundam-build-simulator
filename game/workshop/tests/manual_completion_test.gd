@@ -179,6 +179,7 @@ func run() -> void:
 	# Guided receivers have an arrival before the actual mounting operation.
 	var guide=machine(preload("res://scripts/core_guide.gd"),"core_guide")
 	machine(preload("res://scripts/core_clamps.gd"),"core_clamps")
+	machine(preload("res://scripts/core_saddles.gd"),"core_saddles")
 	front.set_front("upper",1.0)
 	guide.spec={"capture":0.85,"travel":2.2};guide.travel=0.85
 	crane.task="core";crane.station="receiver";crane.raised=false

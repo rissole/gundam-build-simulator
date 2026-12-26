@@ -134,6 +134,7 @@ func run() -> void:
 	commands["joint_restraints"] = preload("res://scripts/passive_joint_restraints.gd").command_ids(layout.restraints)
 	commands["shin_latches"] = preload("res://scripts/shin_latches.gd").MANUAL_COMMANDS
 	commands["core_clamps"] = preload("res://scripts/core_clamps.gd").MANUAL_COMMANDS
+	commands["core_saddles"] = preload("res://scripts/core_saddles.gd").MANUAL_COMMANDS
 	commands["coil_winder"] = preload("res://scripts/coil_winder.gd").MANUAL_COMMANDS
 	commands["knee_ram"] = preload("res://scripts/knee_ram.gd").command_ids()
 	var couplings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json")).couplings

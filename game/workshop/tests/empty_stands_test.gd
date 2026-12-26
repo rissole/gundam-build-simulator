@@ -5,7 +5,8 @@ extends "res://tests/kit/stage_section.gd"
 ## on the rack's spot; the finished robot's hall, saved and reloaded.
 const Save = preload("res://scripts/workshop_save.gd")
 ## Used again after their load leaves, so they stay for the finished robot.
-const KEPT: Array[String] = ["CraneRack_foot_cradle","right_foot_store"]
+## The core's stand holds the hand-built shell until the core is finished by hand (core_saddles.gd).
+const KEPT: Array[String] = ["CraneRack_foot_cradle","right_foot_store","core_store"]
 const RACK := "leg_shin_rack"
 const SHIN := "LG-100__001"
 ## Sections that ran to their end: a script error stops one without failing a check.
