@@ -9,6 +9,7 @@
   that leaves or joins a kit never moves another bin.
 """
 import sys
+import json
 import unittest
 from pathlib import Path
 
@@ -82,9 +83,18 @@ class DeepAisles(unittest.TestCase):
         today, then = stocked(self.build(blockout.DEEP_AISLES)), stocked(data)
         self.assertEqual(set(today), set(then))
         moved = {f for f in today if today[f] != then[f]}
-        # Only what stood on the four old end walls moves.
-        walls = {f for c in self.build(blockout.DEEP_AISLES)["parts_hall"]["columns"] if c["face"] == "back" for f in c["families"] if f}
+        # Only what stood on the old end walls moves; a deep aisle's own end wall is behind them.
+        walls = {f for c in self.build(blockout.DEEP_AISLES)["parts_hall"]["columns"] if c["face"] == "back" and c["z1"] > blockout.WALL_Z for f in c["families"] if f}
         self.assertEqual(moved, walls)
+
+    def test_the_chest_stands_where_the_plan_puts_it(self):
+        import chest_storage
+        plan = json.loads(chest_storage.PLAN.read_text())["bays"]
+        columns = [c for c in json.loads(blockout.PATH.read_text())["workshop"]["parts_hall"]["columns"] if c["section"] == "chest"]
+        at = {f: (c["face"], c["z1"] if c["face"] != "back" else "end wall", c["type"], i) for c in columns for i, f in enumerate(c["families"]) if f}
+        want = {f: (side, b["z"], b["kind"], i) for side, bays in plan.items() for b in bays for i, f in enumerate(b["families"]) if f in at}
+        self.assertEqual({f: (at[f], want.get(f)) for f in at if at[f] != want.get(f) and f not in ("N-36", "CH-139")}, {})
+        self.assertEqual(set(at), set(chest_storage.stocked()))
 
 
 def slots_of(modules):

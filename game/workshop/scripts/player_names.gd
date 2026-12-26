@@ -132,6 +132,9 @@ static func handler(model, kind: String = "", definition: String = "", source_su
 		var held: Dictionary = model.support_definitions[support_id]
 		if (not kind.is_empty() and held.get("parts",[]).has(kind)) or (not definition.is_empty() and held.get("assemblies",[]).has(definition)):
 			found.append(support(support_id))
+	# Stock that waits on a shelf names its machine itself, but its prompt doesn't until the machine takes it (targeting.gd).
+	if found.is_empty() and model.definitions.parts.get(kind,{}).has("carry"):
+		return {"trolley":"parts trolley","hoist":"floor hoist"}.get(model.definitions.parts[kind].carry,"crane")
 	# Equipment-class loads go to and from their stores on the crane.
 	return "crane" if found.is_empty() or "crane" in found or found.all(func(name):return name.ends_with("store") or name.ends_with("rack")) else found[0]
 

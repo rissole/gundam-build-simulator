@@ -1,11 +1,14 @@
 extends RefCounted
 ## The power core's pieces: res://assets/power-core/core-parts.json
-## (tools/author_core_parts.py) over its model GLBs. A piece's mesh is its model
+## (tools/author_core_parts.py) over its model GLBs, and in the same form the chest's
+## (CHEST, tools/author_chest_parts.py), whose frame is the robot's own. A piece's mesh is its model
 ## with the kit's finishes, one Mesh resource for every copy, so the piece in the
 ## hand, on the bench and in the finished core is the same model.
 ## Frame: metres, origin on the core's axis, X the player's side on the rig, Y up,
 ## -Z the core's nose. Where that frame stands in the hangar is `place`.
 const PARTS = "res://assets/power-core/core-parts.json"
+const CHEST = "res://assets/chest/chest-parts.json"
+const FILES = [PARTS,CHEST]
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Finish = preload("res://scripts/robot_kit_finish.gd")
@@ -13,17 +16,23 @@ const Finish = preload("res://scripts/robot_kit_finish.gd")
 ## "sources"): the wound inner layer, whose own id there is a reel's stock item.
 const ALIASES = {"PC-307__wound":"PC-307__001"}
 
-static var _data = null
+static var _data: Dictionary = {}
 static var _models: Dictionary = {}
 static var _wholes: Dictionary = {}
 
-## core-parts.json, parsed once.
-static func data() -> Dictionary:
-	if _data == null:_data = JSON.parse_string(FileAccess.get_file_as_string(PARTS))
-	return _data
+## A parts file, parsed once.
+static func data(path := PARTS) -> Dictionary:
+	if not _data.has(path):_data[path] = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return _data[path]
 
-## A source's record in core-parts.json.
-static func source_record(uid: String) -> Dictionary:return data().sources[ALIASES.get(uid,uid)]
+## The parts file a source is in.
+static func file(uid: String) -> String:
+	for path in FILES:
+		if data(path).sources.has(ALIASES.get(uid,uid)):return path
+	return ""
+
+## A source's record in its parts file.
+static func source_record(uid: String) -> Dictionary:return data(file(uid)).sources[ALIASES.get(uid,uid)]
 
 ## A piece's finished pose in the core's frame.
 static func seat(uid: String) -> Transform3D:
@@ -34,9 +43,10 @@ static func seat(uid: String) -> Transform3D:
 
 ## {node: [{name, mesh, offset}]} of one model GLB: a piece's own mesh, and for a
 ## winding its twelve turns, each in the piece's frame.
-static func model(id: String) -> Dictionary:
-	if _models.has(id):return _models[id]
-	var scene: Node = load(data().models[id]).instantiate()
+static func model(id: String, path := PARTS) -> Dictionary:
+	var glb: String = data(path).models[id]
+	if _models.has(glb):return _models[glb]
+	var scene: Node = load(glb).instantiate()
 	var found := {}
 	for node in scene.get_children():
 		if not node.get_meta("extras",{}).has("instance_id"):continue
@@ -44,7 +54,7 @@ static func model(id: String) -> Dictionary:
 		_collect(node,Transform3D.IDENTITY,meshes)
 		found[String(node.get_meta("extras").instance_id)] = {"pose":(node as Node3D).transform,"pieces":meshes}
 	scene.free()
-	_models[id] = found
+	_models[glb] = found
 	return found
 
 static func _collect(node: Node, pose: Transform3D, into: Array) -> void:
@@ -55,13 +65,13 @@ static func _collect(node: Node, pose: Transform3D, into: Array) -> void:
 ## The finished meshes of a piece, in its own frame: one, or a winding's turns.
 static func pieces(uid: String) -> Array:
 	var record: Dictionary = source_record(uid)
-	return model(record.model)[record.node].pieces.map(func(piece):
+	return model(record.model,file(uid))[record.node].pieces.map(func(piece):
 		return {"name":piece.name,"mesh":VisualModels.finished_mesh(piece.mesh,piece.offset)})
 
 ## The whole piece as one mesh: what the hand, the bench and the core draw.
 static func mesh(uid: String) -> Mesh:
 	var record: Dictionary = source_record(uid)
-	var key: String = record.model+"/"+record.node
+	var key: String = file(uid)+"/"+record.model+"/"+record.node
 	if not _wholes.has(key):
 		var parts := pieces(uid)
 		if parts.size() == 1:_wholes[key] = parts[0].mesh
@@ -78,7 +88,8 @@ static func mesh(uid: String) -> Mesh:
 ## Records as workshop_world.gd keeps them (foot_sources.gd): {uid: {mesh, transform, family}}.
 static func load_sources() -> Dictionary:
 	var out := {}
-	for uid in data().sources:out[uid] = {"mesh":mesh(uid),"transform":seat(uid),"family":data().sources[uid].family}
+	for path in FILES:
+		for uid in data(path).sources:out[uid] = {"mesh":mesh(uid),"transform":seat(uid),"family":data(path).sources[uid].family}
 	return out
 
 ## A full reel of copper strip, along Z: plain cylinders {material, radius, z0, z1}
@@ -111,9 +122,10 @@ static func add_sources(destination: Dictionary, records: Dictionary) -> void:
 			"transform":Transform3D(Basis(Quaternion(q[0],q[1],q[2],q[3])),Vector3(p[0],p[1],p[2])),
 			"small":maxf(size.x,maxf(size.y,size.z)) < LegSourceGeometry.SMALL_SIZE}
 
-## The core's pieces as the workshop's sources, and what each kind's shelf shows.
+## The core's and the chest's pieces as the workshop's sources, and what each kind's shelf shows.
 ## A record or shelf something else already fills stays.
 static func add_stock(sources: Dictionary, shown: Dictionary) -> void:
 	sources.merge(load_sources())
-	for item in data().items:
-		if not shown.has(item.kind):shown[item.kind] = item.source_id
+	for path in FILES:
+		for item in data(path).items:
+			if not shown.has(item.kind):shown[item.kind] = item.source_id

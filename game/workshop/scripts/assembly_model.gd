@@ -76,7 +76,8 @@ func configure(data: Dictionary, scenario: Dictionary) -> Array[String]:
 			if not supports.has(support_id) or not supports[support_id].get("parts",[]).has(part.kind) or (supports[support_id].has("item_ids") and not supports[support_id].item_ids.has(part.instance_id)):errors.append("Incompatible initial part support: "+part.instance_id)
 			if occupied.has(location):errors.append("Equipment support is occupied: "+location)
 			occupied.append(location)
-		elif data.parts.has(part.kind) and data.parts[part.kind].get("carry_class","") == "equipment":errors.append("Equipment part requires a support: "+part.instance_id)
+		# A kind that names its machine (`carry`) may wait on a shelf for it.
+		elif data.parts.has(part.kind) and data.parts[part.kind].get("carry_class","") == "equipment" and not data.parts[part.kind].has("carry"):errors.append("Equipment part requires a support: "+part.instance_id)
 	for definition in data.assemblies.values():
 		for slot in definition.slots.values():
 			for support_id in slot.get("source_supports",[]):
@@ -549,6 +550,10 @@ func _transfer_supported(uid: String, from_support: String, to_support: String, 
 func _part_name(kind: String) -> String:
 	return Names.inline(Names.part(self,kind)) if not kind.is_empty() else "part"
 
+## Whether a machine in the workshop takes this kind of part yet.
+func machine_takes(kind: String) -> bool:
+	return support_definitions.values().any(func(support):return support.get("parts",[]).has(kind))
+
 ## "Lift the ‹part› with the crane." for parts hands cannot carry.
 func _machine_move(verb: String, kind: String) -> String:
 	return "%s the %s with the %s." % [verb,_part_name(kind),Names.inline(Names.handler(self,kind))]
@@ -813,7 +818,8 @@ func integrity_errors() -> Array[String]:
 			if not error.is_empty():errors.append(error)
 			if occupied_supports.has(item.location):errors.append("Equipment support is occupied.")
 			occupied_supports[item.location] = true
-		elif definitions.parts[item.kind].carry_class == "equipment" and item.location != "installed":errors.append("Equipment component must remain supported.")
+		# Stock that names its machine (`carry`) waits on its shelf for it.
+		elif definitions.parts[item.kind].carry_class == "equipment" and item.location != "installed" and not (item.location == "bin" and definitions.parts[item.kind].has("carry")):errors.append("Equipment component must remain supported.")
 	for id in assemblies:
 		var a: Dictionary = assemblies[id]
 		if a.location.begins_with("support:"):

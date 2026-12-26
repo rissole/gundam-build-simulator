@@ -41,6 +41,16 @@ func ray_hit(body: Node3D, origin: Vector3, direction: Vector3, maximum: float) 
 		best = {"point":point,"distance":distance}
 	return best
 
+## How far off a ray meets one mesh set at `pose`; INF where it passes.
+func mesh_hit(mesh: Mesh, pose: Transform3D, origin: Vector3, direction: Vector3) -> float:
+	var inverse := pose.affine_inverse()
+	if mesh.get_aabb().intersects_ray(inverse*origin,inverse.basis*direction) == null:return INF
+	var triangles := _triangles(mesh)
+	if triangles == null:return INF
+	queries += 1
+	var hit: Dictionary = triangles.intersect_ray(inverse*origin,inverse.basis*direction)
+	return INF if hit.is_empty() else origin.distance_to(pose*hit.position)
+
 func aim_hit(body: Node3D, camera: Camera3D, maximum: float) -> Dictionary:
 	var origin = camera.global_position
 	var forward = -camera.global_basis.z

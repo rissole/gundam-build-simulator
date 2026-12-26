@@ -77,12 +77,13 @@ func update_target() -> void:
 	# is under 3 m from its origin. Skip transforming distant rows.
 	var eye: Vector3 = game.camera.global_position
 	var far_bin := float(game.SNAP_DISCOVERY_RANGE)+3.0
+	var straight_ahead := _straight_ahead()
 	for kind in game.bins:
 		var bin: Node3D = game.bins[kind]
 		if eye.distance_squared_to(bin.global_position)>far_bin*far_bin:continue
 		# The back of the adjoining cabinet cannot offer its contents.
 		if bin.global_basis.z.dot(eye-bin.global_position)<=0:continue
-		var point: Vector3 = _bin_point(bin)
+		var point: Vector3 = straight_ahead.point if straight_ahead.get("bin")==bin else _bin_point(bin)
 		if game.camera.global_position.distance_squared_to(point) <= game.SNAP_DISCOVERY_RANGE*game.SNAP_DISCOVERY_RANGE:
 			candidates.append({"type":"bin","kind":kind,"point":point,"radius":0.35})
 	for uid in game.loose:
@@ -232,6 +233,37 @@ static func connection_rank(aimed: bool, ready: bool, cued: bool, meant: bool) -
 	if aimed and cued:return 1
 	if meant:return 2
 	return 3 if aimed else 4
+
+## In a bay you see through (open arms, framed dividers) a look at one part passes the front of
+## another's place. The stock or card the look meets first is meant: {bin, point}, the point where
+## the look enters the bay. None where it meets steel first, anything stands before the bay, or the
+## bay is out of reach.
+func _straight_ahead() -> Dictionary:
+	var found := {}
+	var nearest := INF
+	for kind in game.storage.see_through if game.get("storage") != null else []:
+		if not game.bins.has(kind):continue
+		var bin: Node3D = game.bins[kind]
+		var to_bin: Transform3D = bin.global_transform.affine_inverse()
+		var eye: Vector3 = to_bin*game.camera.global_position
+		var way: Vector3 = to_bin.basis*-game.camera.global_basis.z
+		if way.z > -.01 or eye.z <= .30 or eye.z > game.SNAP_DISCOVERY_RANGE:continue
+		var entry := eye+way*(.30-eye.z)/way.z
+		var bay: Vector2 = bin.get_meta("bay")
+		if entry.x < bay.x or entry.x > bay.y:continue
+		var at: float = (bin.get_meta("print_centre").z-eye.z)/way.z
+		var hit := eye+way*at
+		if not bin.get_meta("card").has_point(Vector2(hit.x,hit.y)):
+			var met: Dictionary = pickup_surfaces.ray_hit(bin.get_node("ShelfPart"),game.camera.global_position,-game.camera.global_basis.z,game.SNAP_DISCOVERY_RANGE)
+			if met.is_empty():continue
+			at = met.distance
+		if at < nearest:
+			nearest = at
+			found = {"bin":bin,"point":bin.global_transform*entry}
+	if found.is_empty() or found.point.distance_to(game.camera.global_position) > game.REACH or not can_see(found.point,[found.bin]):return {}
+	for steel in found.bin.get_meta("steel"):
+		if pickup_surfaces.mesh_hit(steel[0],steel[1],game.camera.global_position,-game.camera.global_basis.z)<nearest:return {}
+	return found
 
 ## Where a bin is aimed at. A hardware bank's drawer: wherever on its own front the
 ## player looks, since the next one's middle can be nearer than a board's height.
@@ -473,7 +505,10 @@ func present_target(access_error: String) -> void:
 			var pocket: bool = game.model.definitions.parts[game.target.kind].carry_class == "pocket"
 			caption = game.components.title(game.target.kind)
 			detail = "%d available" % count
-			if count > 0 and (pocket or not game.model.hands_occupied()):
+			if count > 0 and game.model.definitions.parts[game.target.kind].carry_class == "equipment":
+				# In stock before its machine is: just the name.
+				detail = game.model._machine_move("Lift",game.target.kind) if game.model.machine_takes(game.target.kind) else ""
+			elif count > 0 and (pocket or not game.model.hands_occupied()):
 				action_key = "E"
 				action_label = "Take" if pocket else "Carry"
 				usable = true

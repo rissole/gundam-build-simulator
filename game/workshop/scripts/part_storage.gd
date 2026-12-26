@@ -7,6 +7,9 @@ const YAW = {"east":PI/2, "west":-PI/2, "south":0.0, "north":PI}
 ## deck's height and depth.
 const BAY_DECK = .16
 const BAY_DEPTH = .44
+## Upright slots, their stock edge on: how high over the deck the bar across them stands, with their number cards on it.
+const SLOTS = ["f","g"]
+const SLOT_BAR = .89
 ## The hardware bank's drawer fronts: how thick they are.
 const FRONT = .025
 var hall: Dictionary
@@ -26,6 +29,8 @@ var game: Node
 var images: Dictionary = {}
 var drawer_kinds: Array[String] = []
 var shelf_kinds: Array[String] = []
+## The kinds in bays you see through: open arms, or places between the framed dividers.
+var see_through: Array[String] = []
 var stock_counts: Dictionary = {}
 
 func _init(workshop: Node) -> void:
@@ -58,6 +63,7 @@ func setup() -> void:
 	for column in room.columns:_column(column,rack)
 	_draw_cards(rack)
 	_draw_fittings()
+	_see_steel()
 	refresh()
 
 func _unit(unit: Dictionary) -> void:
@@ -188,7 +194,7 @@ func _draw_fittings() -> void:
 			var groups := {}
 			for pose: Transform3D in fittings[section][model]:
 				var group := 0
-				if model in ["upright","bay_shell","deck_160","deck_80","front_d","front_c"]:
+				if model in ["upright","bay_shell","deck_160","deck_80","front_d","front_c","front_h","divider_166"]:
 					group = floori(-pose.origin.z/2.4)
 				groups.get_or_add(group,[]).append(pose)
 			for group in groups:
@@ -214,6 +220,25 @@ func _repeat(section: String, model: String, poses: Array, full: Mesh, low: Mesh
 	fitting_batches.append({"section":section,"model":model,"poses":poses,"bounds":bounds,
 		"batch":batch,"full":full,"low":low})
 
+## The decks, arms, sheets and bars of each bay you see through, on its bins as "steel":
+## [mesh, pose], what stops a look before the stock behind (targeting.gd).
+func _see_steel() -> void:
+	var bays := {}
+	for kind in see_through:
+		var bin: Node3D = game.bins[kind]
+		var bay: Vector2 = bin.get_meta("bay")
+		var middle: Vector3 = bin.global_transform*Vector3((bay.x+bay.y)/2,0,0)
+		var key := Vector2(middle.x,middle.z).snappedf(.01)
+		if not bays.has(key):
+			var room: AABB = Transform3D(bin.global_basis,Vector3(middle.x,0,middle.z))*AABB(Vector3((bay.x-bay.y)/2-.02,0,-.30),Vector3(bay.y-bay.x+.04,3.2,.60))
+			bays[key] = []
+			for batch in fitting_batches:
+				if not batch.bounds.intersects(room):continue
+				var box: AABB = batch.full.get_aabb()
+				for pose in batch.poses:
+					if room.intersects(pose*box):bays[key].append([batch.full,pose])
+		bin.set_meta("steel",bays[key])
+
 ## Keep every opening, closed sheet, pull and mat in the distance. Omit
 ## bolt heads, slots, hook returns and chamfers. Print is a separate batch.
 func _distant_mesh(model: String, original: Mesh) -> Mesh:
@@ -228,10 +253,10 @@ func _distant_mesh(model: String, original: Mesh) -> Mesh:
 		builder.block("back",Vector3(0,1.05,-.294),Vector3(.8,1.8,.012),"frame","plinth")
 		builder.block("cap",Vector3(0,2.025,-.001),Vector3(.8,.15,.598),"frame","back")
 	elif model.begins_with("front_"):
-		var card := Kit.at(model,"Card").origin
+		var card := _card_at(model)
 		var width := _card_width(model)
-		var height := width/(3 if model=="front_b3" else 2)
-		var pull := _pull_height(size.y,card.y-height/2)
+		var height := width/(3 if model in SMALL_FRONTS else 2)
+		var pull := _pull_height(size.y,card.y-height/2,model)
 		builder.block("front",Vector3(0,0,.009),Vector3(size.x,size.y,.018),"frame","cabinet")
 		builder.block("holder",Vector3(0,card.y,.0195),Vector3(width+.007,height+.007,.004),"metal","front")
 		builder.block("field",Vector3(0,card.y,.0205),Vector3(width,height,.004),"foundation","holder")
@@ -274,9 +299,32 @@ func _contact(bin: StaticBody3D, at: Vector3, size: Vector3) -> void:
 	source.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _card_width(model: String) -> float:
-	return {"front_m":.20,"front_m2":.20,"front_b2":.16,"front_b3":.114}.get(model,.30)
+	return {"front_m":.20,"front_m2":.20,"front_b2":.16,"front_b3":.114,"front_h":.114}.get(model,.30)
 
-func _pull_height(height: float, lower: float) -> float:
+## The kit's smallest front, and the taller one made from it for the chest's 60 drawers a bay.
+const SMALL_FRONTS = ["front_b3","front_h"]
+const TALL_FRONT = Vector2(.141,.142)
+func _card_at(model: String) -> Vector3:
+	return Kit.at("front_b3","Card").origin+Vector3.UP*.040 if model=="front_h" else Kit.at(model,"Card").origin
+
+## Drawn out through its flat field: the card goes up with the top edge, the pull stays under it.
+func _tall_front() -> Mesh:
+	var original := Kit.mesh("front_b3",Kit.parts("front_b3"))
+	var wide := TALL_FRONT.x/original.get_aabb().size.x
+	var front := ArrayMesh.new()
+	for surface in original.get_surface_count():
+		var arrays := original.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in points.size():
+			points[i].x *= wide
+			points[i].y += .040 if points[i].y>-.0165 else -.040 if points[i].y<-.0268 else -.018
+		arrays[Mesh.ARRAY_VERTEX] = points
+		front.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		front.surface_set_material(surface,original.surface_get_material(surface))
+	return front
+
+func _pull_height(height: float, lower: float, model := "") -> float:
+	if model=="front_h":return -.040
 	return (lower-.004-height/2+minf(.01,height*.042))/2
 
 func _kit_drawer(frame: Node3D, section: String, family, at: Vector3, model: String) -> void:
@@ -284,16 +332,16 @@ func _kit_drawer(frame: Node3D, section: String, family, at: Vector3, model: Str
 	_fit(section,model,frame.transform.translated_local(at+face))
 	if family==null:return
 	var bin := _new_bin(frame,by_family[family],section,at,true)
-	var size := Kit.mesh(model,Kit.parts(model)).get_aabb().size
+	var size := Vector3(TALL_FRONT.x,TALL_FRONT.y,0) if model=="front_h" else Kit.mesh(model,Kit.parts(model)).get_aabb().size
 	bin.set_meta("front",Vector2(size.x,size.y))
 	_contact(bin,Vector3(0,0,.27-FRONT/2),Vector3(size.x,size.y,FRONT))
-	var card := Kit.at(model,"Card").origin
-	var small := model=="front_b3"
+	var card := _card_at(model)
+	var small := model in SMALL_FRONTS
 	var width := _card_width(model)
 	_card(bin,section,family,face+card+Vector3.BACK*.001,width,small)
 	# The pull is centred between the holder and the bottom return.
 	var lower := card.y-width/(6 if small else 4)
-	bin.set_meta("pull_y",_pull_height(size.y,lower))
+	bin.set_meta("pull_y",_pull_height(size.y,lower,model))
 
 func _fitting_mesh(model: String) -> Mesh:
 	if model=="open_shell":
@@ -302,6 +350,11 @@ func _fitting_mesh(model: String) -> Mesh:
 		shell.block("plinth",Vector3(0,.075,-.05),Vector3(.8,.15,.50),"frame","floor")
 		shell.block("back",Vector3(0,1.125,-.294),Vector3(.8,1.95,.012),"frame","plinth")
 		return shell.baked_mesh()
+	if model=="front_h":return _tall_front()
+	if model=="cabinet_h":
+		var closed := Builder.new()
+		closed.block("carcass",Vector3(0,1.05,-.024),Vector3(.756,1.806,.53),"frame","plinth")
+		return closed.baked_mesh()
 	if model=="end_panel_120":
 		# Extend the two pressings through the middle of their flat fields.
 		# The edge returns, beads and bolt heads keep their original size.
@@ -380,14 +433,28 @@ func _fitted_column(column: Dictionary, frame: Node3D, width: float) -> void:
 				for i in roundi(span/.8):
 					_fit(section,"strip",deck.translated_local(Vector3((.4+.8*i-span/2)*clear_span/span,-.064,.276)))
 			if tall:_fit(section,"divider_166",deck)
-			if tall or kind in ["T","P"]:
-				_fit(section,"bar_160" if kind=="P" else "bar_80",deck.translated_local(Vector3(0,.45,-.006)))
-	for i in levels.size():
+			# Sheets between places side by side, as high as the room over this shelf.
+			var across: Array = hall.furniture.across.get(kind,[])
+			var above: Array = levels.filter(func(other):return other>level)
+			var sheet := Basis.from_scale(Vector3(1,((above[0]-.06 if not above.is_empty() else 1.95)-level)/1.66,1))
+			for i in range(1,across.size()):
+				_fit(section,"divider_166",deck*Transform3D(sheet,Vector3((across[i-1]+across[i])/2,0,0)))
+			if tall or kind in ["T","P","f","g"]:
+				_fit(section,"bar_160" if kind=="P" else "bar_80",deck.translated_local(Vector3(0,SLOT_BAR,-.010) if kind in SLOTS else Vector3(0,.45,-.006)))
+	var beside: Array = hall.furniture.across.get(kind,[0.0])
+	for i in levels.size()*beside.size():
+		var row := i/beside.size()
 		if column.get("rests",{}).has(str(i)):
 			_rest(frame,column.rests[str(i)],levels[i],width,section)
 		elif i<column.families.size() and column.families[i]!=null:
-			var ceiling: float = levels[i+1]-.06 if i+1<levels.size() else 3.2 if column.get("open_top",false) else 1.95
-			_shelf(frame,column,i,width,ceiling)
+			var ceiling: float = levels[row+1]-.06 if row+1<levels.size() else 3.2 if column.get("open_top",false) else 1.95
+			var place: float = beside[1]-beside[0] if beside.size()>1 else width
+			var x: float = beside[i%beside.size()]
+			_shelf(frame,column,i,place,ceiling,Vector3(x,levels[row],0))
+			if column.get("arms",false) or beside.size()>1:
+				var kind_here: String = by_family[column.families[i]]
+				game.bins[kind_here].set_meta("bay",Vector2(-width/2-x,width/2-x))
+				see_through.append(kind_here)
 
 ## The rear wall spans 2.85 m. Continue the shell behind the last side
 ## panel and close the odd width beside the rear bay with a pressed face.
@@ -428,13 +495,12 @@ func _stock_aim(bin: Node3D, prop: MeshInstance3D, width: float, height: float) 
 	bin.set_meta("stock_centre",(prop.transform*prop.mesh.get_aabb()).get_center())
 	bin.set_meta("opening",Vector2(width/2-.005,height))
 
-func _shelf(frame: Node3D, column: Dictionary, index: int, width: float, ceiling: float) -> void:
+func _shelf(frame: Node3D, column: Dictionary, index: int, width: float, ceiling: float, at: Vector3) -> void:
 	var family: String = column.families[index]
 	var section: String = column.section
-	var levels: Array = column.get("levels",hall.furniture.shelves[column.type])
-	var level: float = levels[index]
+	var level := at.y
 	var kind: String = by_family[family]
-	var bin := _new_bin(frame,kind,section,Vector3.UP*level,false)
+	var bin := _new_bin(frame,kind,section,at,false)
 	var pose := frame.transform*bin.transform
 	var span: float = column.get("span",width)
 	var dx: float = column.get("deck_x",0)
@@ -452,7 +518,7 @@ func _shelf(frame: Node3D, column: Dictionary, index: int, width: float, ceiling
 		for side in [-1,1]:
 			_bar(section,pose,Vector3(side*.32,.68,-.288+(depth-.015)/2),Vector3(.03,.035,depth-.015))
 		_bar(section,pose,Vector3(0,.68,box.position.z-.0075),Vector3(.86,.045,.015),"rubber")
-	if column.type in ["P","T","t"]:
+	if column.type in ["P","T","t","f","g"]:
 		bin.set_meta("stands",(prop.transform*prop.mesh.get_aabb()).end.y)
 		_bar(section,pose,Vector3(0,.015,.261),Vector3(width-.009,.03,.018))
 	var rail: Array = hall.rails.get(family,[])
@@ -472,8 +538,12 @@ func _shelf(frame: Node3D, column: Dictionary, index: int, width: float, ceiling
 	if column.get("arms",false):
 		# Span the centre arm with a shoe for the full illustrated card.
 		_bar(section,pose,Vector3(0,-.03,.2895),Vector3(.21,.06,.005))
-	_fit(section,"clip_200",pose.translated_local(clip))
-	_card(bin,section,family,clip+Kit.at("clip_200","Card").origin,.20)
+	# A slot narrower than the shelf card has a small one, on the deck's lip.
+	var print := minf(.114,width-.006) if width<.21 else .20
+	if column.type in SLOTS:clip = Vector3(dx,SLOT_BAR,.2935)
+	elif width<.21:clip.y = -.035
+	_fit(section,"clip_200",pose.translated_local(clip)*Transform3D(Basis.from_scale(Vector3(print/.20,print/3/.10 if width<.21 else 1.0,1)),Vector3.ZERO))
+	_card(bin,section,family,clip+Kit.at("clip_200","Card").origin,print,width<.21)
 
 func _column(column: Dictionary, parent: Node3D = self) -> void:
 	var frame := Node3D.new()
@@ -589,7 +659,7 @@ func _display(bin: Node3D, kind: String, family: String, width: float, stock_x :
 	var bounds_world := prop.global_transform*prop.mesh.get_aabb()
 	var local := bin.transform*prop.transform*prop.mesh.get_aabb()
 	if bin.get_meta("section")!="orientation" and absf(bin.global_basis.z.x)>.99 \
-			and absf(local.position.x-deck_x)<width/2 and absf(local.end.x-deck_x)<width/2 \
+			and absf(local.position.x-bin.position.x-deck_x)<width/2 and absf(local.end.x-bin.position.x-deck_x)<width/2 \
 			and local.position.z>-.288 and local.end.z<.30 \
 			and bounds_world.position.y>.15 and bounds_world.end.y<1.95:
 		stock_boxes[prop] = bounds_world
@@ -699,8 +769,9 @@ func _draw_cards(rack: Node3D) -> void:
 		parent.add_child(node)
 
 ## The middle of what the player aims at to take from a bin: the board on its
-## front, or a bank drawer's whole front.
+## front, a bank drawer's whole front, or in a bay you see through its card.
 static func aim_point(bin: Node3D) -> Vector3:
+	if bin.has_meta("bay"):return bin.global_transform*bin.get_meta("print_centre")
 	return bin.global_transform*Vector3(0,0.0 if bin.has_meta("front") else .13,.27)
 
 func refresh() -> void:

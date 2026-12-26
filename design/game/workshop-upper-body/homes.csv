@@ -564,9 +564,9 @@ BP-744,Socket disc,2,98x98x51,0.368,pocket,booster frame,2E,-11.45,h,1,14
 BP-745,Dust plug,2,30x30x22,0.013,pocket,booster frame,2E,-11.45,h,1,27
 BP-746,Grip bar,2,187x14x14,0.225,hand,booster frame,2E,-11.45,h,1,22
 BP-747,Grip strip,2,184x184x6,0.024,pocket,booster frame,2E,-13.05,m,1,1
-C-12030,M12 × 30 socket screw,28,42x18x18,0.05,pocket,chest screws,6W,-8.25,h,1,15
-C-12040,M12 × 40 socket screw,30,52x18x18,0.059,pocket,chest screws,6W,-8.25,h,1,24
-C-12050,M12 × 50 socket screw,184,62x18x18,0.069,pocket,chest screws,6W,-8.25,h,1,12
+C-12030,M12 × 30 socket screw,28,42x18x18,0.05,pocket,chest screws,6W,-8.25,h,1,28
+C-12040,M12 × 40 socket screw,30,52x18x18,0.059,pocket,chest screws,6W,-8.25,h,1,29
+C-12050,M12 × 50 socket screw,184,62x18x18,0.069,pocket,chest screws,6W,-8.25,h,1,30
 CH-101,Side beam,2,1500x340x100,326.3,crane,floor,beams,,crane,2,
 CH-102,Cross beam,2,1560x360x100,378.906,crane,floor,beams,,crane,2,
 CH-103,Key block,4,260x160x150,22.58,hand,chest frame,6W,-16.25,k,1,3
@@ -679,7 +679,7 @@ CH-201,Rib foot,4,781x246x220,242.226,hoist,chest frame,6E,-15.45,l,1,1
 CH-202,Header half,2,1320x280x230,192.589,crane,floor,beams,,crane,2,
 CH-203,Lower rib channel,4,573x227x220,61.044,trolley,chest frame,6E,-14.25,t,1,1
 CH-204-L,Rib knee,2,612x292x220,189.175,hoist,chest frame,6E,-10.65,s,1,1
-CH-204-R,Rib knee,2,612x292x220,189.175,hoist,chest frame,6B,end wall,s,1,1
+CH-204-R,Rib knee,2,612x292x220,189.175,hoist,chest frame,6E,-11.45,s,1,1
 CH-205-L,Rear rib fork,1,1020x260x220,174.239,crane,floor,beams,,crane,1,
 CH-205-R,Rear rib fork,1,1020x260x220,174.239,crane,floor,beams,,crane,1,
 CH-206-L,Front rib post,1,1020x260x220,199.468,crane,floor,beams,,crane,1,
@@ -691,7 +691,7 @@ CH-212,Column side,2,1230x280x120,112.415,trolley,chest frame,6W,-17.85,f,2,1
 CH-213,Column rung,2,450x230x30,21.331,hand,chest frame,6W,-15.45,c,1,5
 CH-214,Column head,1,450x280x230,115.163,trolley,chest frame,6W,-17.05,k,1,1
 CH-221,Beam channel,1,3060x440x410,834.648,crane,floor,beams,,crane,1,
-CH-222,Shoulder block,2,440x380x320,265.451,hoist,chest frame,6E,-11.45,s,1,1
+CH-222,Shoulder block,2,440x380x320,265.451,hoist,chest frame,6B,end wall,s,1,1
 CH-223,Beam web,4,380x380x30,23.531,hand,chest frame,6W,-16.25,k,1,4
 CH-224,Neck pad,1,900x280x80,150.816,hoist,chest frame,6W,-18.65,f,1,3
 CH-225,Wedge,2,230x47x28,1.737,hand,chest frame,6W,-12.25,m,1,13
@@ -1175,7 +1175,7 @@ CH-852,Corner key,8,84x24x16,0.146,pocket,chest armour,3E,-14.65,h,1,40
 CH-853,Pull strap,2,80x34x20,0.182,pocket,chest armour,3E,-14.65,h,1,41
 CH-855,Vane bush,12,16x16x12,0.013,pocket,chest armour,3E,-14.65,h,1,44
 CH-857,Vane arm,8,99x22x8,0.067,pocket,chest armour,3E,-14.65,h,1,45
-CH-858,Vane,6,794x110x14,4.223,two-hand,chest armour,4E,-17.05,g,1,2
+CH-858,Vane,6,794x110x14,4.223,two-hand,chest armour,3W,-15.45,g,1,8
 CH-859,Catch nose,8,21x18x18,0.019,pocket,chest armour,3E,-14.65,h,1,54
 CH-860,Catch spring,8,15x15x6,0.005,pocket,chest armour,3E,-14.65,h,1,55
 CH-861,Catch cap,8,19x19x6,0.015,pocket,chest armour,3E,-14.65,h,1,56
@@ -1247,7 +1247,7 @@ CH-890-C,Wedge,14,46x12x9,0.033,pocket,chest armour,3E,-15.45,h,1,30
 CH-890-D,Head rib,1,1132x52x46,2.406,hand,chest armour,4E,-17.85,g,1,5
 CH-891-A,Rubber sheet,1,1490x990x6,9.902,two-hand,floor,C1,,by hand,1,
 CH-892-A,"Armour, top",1,1200x558x147,20.593,two-hand,chest armour,3B,end wall,L,1,2
-CH-892-B,"Armour, middle",1,1200x559x147,24.246,two-hand,chest armour,5E,-13.85,L,1,2
+CH-892-B,"Armour, middle",1,1200x559x147,24.246,two-hand,chest armour,5E,-15.45,L,1,1
 CH-892-C,"Armour, bottom",1,1200x580x147,23.816,two-hand,chest armour,5E,-15.45,L,1,2
 CH-893-A,Handle recess,2,560x150x70,1.453,hand,chest armour,3E,-19.45,w,1,5
 CH-893-B,Handle bar,2,400x22x22,1.243,hand,chest armour,3E,-15.45,h,1,36
@@ -1291,7 +1291,7 @@ CH-910-R,Lower side plate,1,916x766x146,37.925,two-hand,floor,C1,,by hand,1,
 CH-911-L,Upper side plate,1,832x768x170,31.725,two-hand,floor,C1,,by hand,1,
 CH-911-R,Upper side plate,1,832x768x170,31.725,two-hand,floor,C1,,by hand,1,
 CH-912-L,Shoulder plate,1,977x614x196,23.804,two-hand,chest armour,5E,-13.85,L,1,1
-CH-912-R,Shoulder plate,1,977x614x196,23.804,two-hand,chest armour,5E,-17.05,L,1,2
+CH-912-R,Shoulder plate,1,977x614x196,23.804,two-hand,chest armour,5E,-13.85,L,1,2
 CH-913-L,Lower face plate,1,1504x898x194,56.569,two-hand,floor,C1,,by hand,1,
 CH-913-R,Lower face plate,1,1504x898x194,56.569,two-hand,floor,C1,,by hand,1,
 CH-914-L,Upper face plate,1,1650x779x229,48.667,two-hand,floor,C1,,by hand,1,
@@ -1428,7 +1428,7 @@ CH-982-R,"Ochre frame, outer",1,1079x129x45,12.243,two-hand,chest armour,3W,-15.
 CH-983-L,"Ochre frame, top",1,758x149x45,8.392,two-hand,chest armour,3E,-19.45,w,1,3
 CH-983-R,"Ochre frame, top",1,758x149x45,8.392,two-hand,chest armour,3E,-20.25,w,1,10
 CH-984-L,"Ochre frame, inner",1,1047x139x45,10.941,two-hand,chest armour,4E,-17.05,g,1,1
-CH-984-R,"Ochre frame, inner",1,1047x139x45,10.941,two-hand,chest armour,3W,-15.45,g,1,8
+CH-984-R,"Ochre frame, inner",1,1047x139x45,10.941,two-hand,chest armour,4E,-17.05,g,1,2
 CH-985-L,Lower vane rail,1,339x37x29,1.847,hand,chest armour,3E,-14.65,h,1,43
 CH-985-R,Lower vane rail,1,339x37x29,1.847,hand,chest armour,3E,-14.65,h,1,42
 CH-986-L,Upper vane rail,1,345x39x39,1.776,hand,chest armour,3E,-14.65,h,1,47
@@ -1448,7 +1448,7 @@ CH-993-R,Front corner,1,424x283x180,53.705,two-hand,chest armour,3E,-17.85,m,1,2
 CH-994-L,Rear corner,1,495x212x180,40.529,two-hand,chest armour,3E,-18.65,c,1,3
 CH-994-R,Rear corner,1,495x212x180,40.529,two-hand,chest armour,3E,-18.65,c,1,2
 CH-995-L,Nose side plate,1,960x660x55,18.145,hand,chest armour,5E,-17.05,L,1,1
-CH-995-R,Nose side plate,1,960x660x55,18.145,hand,chest armour,5E,-15.45,L,1,1
+CH-995-R,Nose side plate,1,960x660x55,18.145,hand,chest armour,5E,-17.05,L,1,2
 CH-996-L,Bottom strap,1,152x130x8,1.119,hand,chest armour,3E,-17.05,m,1,21
 CH-996-R,Bottom strap,1,152x130x8,1.119,hand,chest armour,3E,-17.05,m,1,20
 CH-997-L,Middle strap,1,282x154x36,2.627,hand,chest armour,3E,-17.85,m,1,2
@@ -1456,79 +1456,79 @@ CH-997-R,Middle strap,1,282x154x36,2.627,hand,chest armour,3E,-17.85,m,1,1
 CH-998-L,Top arm,1,479x110x70,13.625,hand,chest armour,3E,-16.25,h,1,22
 CH-998-R,Top arm,1,479x110x70,13.625,hand,chest armour,3E,-16.25,h,1,21
 D-04028,Pin 4×28,2,28x4x4,0.003,pocket,booster screws,8E,-9.85,m,1,11
-D-04030,Ø4 × 30 pin,5,30x4x4,0.003,pocket,chest screws,6W,-9.05,h,1,36
+D-04030,Ø4 × 30 pin,5,30x4x4,0.003,pocket,chest screws,6W,-9.05,h,1,49
 D-06018,Dowel 6×18,8,18x6x6,0.004,pocket,leg engines,1W,-17.85,h,1,7
-D-06020,Ø6 × 20 pin,15,20x6x6,0.005,pocket,chest screws,6W,-8.25,h,1,14
-D-06022,Ø6 × 22 pin,2,22x6x6,0.005,pocket,chest screws,6W,-8.25,h,1,49
-D-06025,Ø6 × 25 pin,2,25x6x6,0.006,pocket,chest screws,6W,-9.05,h,1,35
-D-06030,Ø6 × 30 pin,26,30x6x6,0.007,pocket,chest screws,6W,-9.05,h,1,7
-D-06036,Ø6 × 36 pin,6,36x6x6,0.008,pocket,chest screws,6W,-9.05,h,1,19
+D-06020,Ø6 × 20 pin,15,20x6x6,0.005,pocket,chest screws,6W,-8.25,h,1,23
+D-06022,Ø6 × 22 pin,2,22x6x6,0.005,pocket,chest screws,6W,-8.25,h,1,24
+D-06025,Ø6 × 25 pin,2,25x6x6,0.006,pocket,chest screws,6W,-9.05,h,1,50
+D-06030,Ø6 × 30 pin,26,30x6x6,0.007,pocket,chest screws,6W,-9.05,h,1,41
+D-06036,Ø6 × 36 pin,6,36x6x6,0.008,pocket,chest screws,6W,-9.05,h,1,42
 D-06040,Dowel 6×40,8,40x6x6,0.009,pocket,booster screws,8E,-9.85,m,1,21
 D-08020,Ø8 × 20 pin,25,20x8x8,0.008,pocket,shared,bank,,small,1,
 D-08025,Dowel 8×25,14,25x8x8,0.01,pocket,booster screws,8E,-9.85,m,1,13
 D-08030,Ø8 × 30 pin,12,30x8x8,0.012,pocket,shared,bank,,small,1,
-D-08040,Ø8 × 40 pin,12,40x8x8,0.016,pocket,chest screws,6W,-8.25,h,1,13
-D-08045,Ø8 × 45 pin,4,45x8x8,0.017,pocket,chest screws,6W,-9.05,h,1,33
-D-08050,Ø8 × 50 pin,2,50x8x8,0.02,pocket,chest screws,6W,-9.05,h,1,12
+D-08040,Ø8 × 40 pin,12,40x8x8,0.016,pocket,chest screws,6W,-8.25,h,1,25
+D-08045,Ø8 × 45 pin,4,45x8x8,0.017,pocket,chest screws,6W,-9.05,h,1,43
+D-08050,Ø8 × 50 pin,2,50x8x8,0.02,pocket,chest screws,6W,-9.05,h,1,44
 D-08060,Dowel 8×60,16,60x8x8,0.024,pocket,booster screws,8E,-9.85,m,1,17
 D-10024,Dowel 10×24,32,24x10x10,0.015,pocket,booster screws,8E,-9.85,m,1,22
 D-10030,Dowel 10×30,2,30x10x10,0.018,pocket,booster screws,8E,-9.05,m,1,7
 D-10032,Pin 10×32,2,32x10x10,0.02,pocket,booster screws,8E,-9.85,m,1,12
 D-108040,Key 10×8×40,9,40x10x8,0.025,pocket,booster screws,8E,-9.85,m,1,3
-D-12022,Ø12 × 22 pin,4,22x12x12,0.019,pocket,chest screws,6W,-9.05,h,1,11
+D-12022,Ø12 × 22 pin,4,22x12x12,0.019,pocket,chest screws,6W,-9.05,h,1,45
 D-12024,Dowel 12×24,32,24x12x12,0.021,pocket,booster screws,8E,-9.85,m,1,23
 D-12025,Dowel 12×25,48,25x12x12,0.022,pocket,leg engines,1W,-17.85,h,1,25
 D-12040,Dowel 12×40,8,40x12x12,0.036,pocket,booster screws,8E,-9.05,m,1,12
 D-12045,Pin 12×45,4,45x12x12,0.04,pocket,booster screws,8E,-9.85,m,1,8
 D-12050,Dowel 12×50,16,50x12x12,0.045,pocket,booster screws,8E,-9.85,m,1,19
-D-12080,Ø12 × 80 pin,10,80x12x12,0.07,pocket,chest screws,6W,-8.25,h,1,51
+D-12080,Ø12 × 80 pin,10,80x12x12,0.07,pocket,chest screws,6W,-8.25,h,1,16
 D-12150,Pin 12×150,2,150x12x12,0.133,pocket,booster screws,8E,-9.85,m,1,10
-D-16042,Ø16 × 42 pin,2,42x16x16,0.066,pocket,chest screws,6W,-9.05,h,1,22
-D-16060,Ø16 × 60 pin,10,60x16x16,0.096,pocket,chest screws,6W,-8.25,h,1,33
-D-16080,Ø16 × 80 pin,16,80x16x16,0.127,pocket,chest screws,6W,-9.05,h,1,1
+D-16042,Ø16 × 42 pin,2,42x16x16,0.066,pocket,chest screws,6W,-9.05,h,1,36
+D-16060,Ø16 × 60 pin,10,60x16x16,0.096,pocket,chest screws,6W,-8.25,h,1,17
+D-16080,Ø16 × 80 pin,16,80x16x16,0.127,pocket,chest screws,6W,-9.05,h,1,37
 D-16100,Dowel 16×100,8,100x16x16,0.156,pocket,booster screws,8E,-9.05,m,1,21
-D-16250,Ø16 × 250 pin,4,250x16x16,0.399,hand,chest screws,6W,-8.25,h,1,10
+D-16250,Ø16 × 250 pin,4,250x16x16,0.399,hand,chest screws,6W,-8.25,h,1,18
 D-20055,Dowel 20×55,2,55x20x20,0.134,pocket,booster screws,8E,-9.85,m,1,18
-D-20060,Ø20 × 60 pin,2,60x20x20,0.147,pocket,chest screws,6W,-8.25,h,1,28
-D-20080,Ø20 × 80 pin,4,80x20x20,0.198,pocket,chest screws,6W,-8.25,h,1,6
-D-201,Lock pin,2,140x40x40,0.456,pocket,chest screws,6W,-8.25,h,1,57
-D-20100,Ø20 × 100 pin,4,100x20x20,0.247,pocket,chest screws,6W,-9.05,h,1,5
-D-20110,Ø20 × 110 pin,4,110x20x20,0.269,pocket,chest screws,6W,-8.25,h,1,32
-D-20170,Ø20 × 170 pin,6,170x20x20,0.422,pocket,chest screws,6W,-8.25,h,1,56
+D-20060,Ø20 × 60 pin,2,60x20x20,0.147,pocket,chest screws,6W,-8.25,h,1,19
+D-20080,Ø20 × 80 pin,4,80x20x20,0.198,pocket,chest screws,6W,-8.25,h,1,20
+D-201,Lock pin,2,140x40x40,0.456,pocket,chest screws,6W,-8.25,h,1,10
+D-20100,Ø20 × 100 pin,4,100x20x20,0.247,pocket,chest screws,6W,-9.05,h,1,38
+D-20110,Ø20 × 110 pin,4,110x20x20,0.269,pocket,chest screws,6W,-8.25,h,1,11
+D-20170,Ø20 × 170 pin,6,170x20x20,0.422,pocket,chest screws,6W,-8.25,h,1,12
 D-20190,Dowel 20×190,10,190x20x20,0.474,hand,booster screws,8E,-10.65,v,1,10
-D-20240,Ø20 × 240 pin,6,240x20x20,0.598,hand,chest screws,6W,-8.25,h,1,22
-D-20260,Ø20 × 260 pin,4,260x20x20,0.647,hand,chest screws,6W,-8.25,h,1,25
+D-20240,Ø20 × 240 pin,6,240x20x20,0.598,hand,chest screws,6W,-8.25,h,1,13
+D-20260,Ø20 × 260 pin,4,260x20x20,0.647,hand,chest screws,6W,-8.25,h,1,14
 D-20300,Dowel 20×300,2,300x20x20,0.747,pocket,booster screws,8E,-10.65,v,1,13
 D-24040,Dowel 24×40,4,40x24x24,0.13,pocket,booster screws,8E,-9.85,m,1,20
 D-24090,Dowel 24×90,16,90x24x23,0.316,pocket,booster screws,8E,-9.05,m,1,20
-D-30150,Ø30 × 150 pin,4,150x30x30,0.824,hand,chest screws,6W,-9.05,h,1,26
-D-30220,Ø30 × 220 pin,8,220x30x30,1.216,hand,chest screws,6W,-8.25,h,1,18
-D-30440,Ø30 × 440 pin,2,440x30x30,2.46,hand,chest screws,6W,-8.25,h,1,19
-D-40105,Ø40 × 105 pin,6,105x40x40,1.022,hand,chest screws,6W,-8.25,h,1,53
+D-30150,Ø30 × 150 pin,4,150x30x30,0.824,hand,chest screws,6W,-9.05,h,1,39
+D-30220,Ø30 × 220 pin,8,220x30x30,1.216,hand,chest screws,6W,-8.25,h,1,15
+D-30440,Ø30 × 440 pin,2,440x30x30,2.46,hand,chest screws,6W,-8.25,h,1,6
+D-40105,Ø40 × 105 pin,6,105x40x40,1.022,hand,chest screws,6W,-8.25,h,1,7
 D-40120,Ø40 × 120 pin,4,120x40x40,1.179,hand,chest screws,6W,-8.25,h,1,8
-D-40210,Drift pin,4,210x40x40,1.988,hand,chest screws,6W,-8.25,h,1,16
-D-40270,Ø40 × 270 pin,4,270x40x40,2.67,hand,chest screws,6W,-9.05,h,1,2
+D-40210,Drift pin,4,210x40x40,1.988,hand,chest screws,6W,-8.25,h,1,9
+D-40270,Ø40 × 270 pin,4,270x40x40,2.67,hand,chest screws,6W,-9.05,h,1,40
 G-01,Grease nipple,12,20x9x9,0.011,pocket,shared,bank,,small,1,
-H-06010,M6 × 10 screw,10,16x9x9,0.005,pocket,chest screws,6W,-9.05,h,1,34
+H-06010,M6 × 10 screw,10,16x9x9,0.005,pocket,chest screws,6W,-9.05,h,1,56
 H-06012,M6 × 12 screw,184,18x9x9,0.006,pocket,shared,bank,,small,1,
 H-06016,M6 × 16 screw,371,22x9x9,0.007,pocket,shared,bank,,medium,1,
 H-06020,M6 × 20 screw,47,26x9x9,0.007,pocket,shared,bank,,small,1,
 H-06025,M6 × 25 screw,101,31x9x9,0.009,pocket,shared,bank,,small,1,
-H-06030,M6 × 30 screw,24,36x9x9,0.01,pocket,chest screws,6W,-9.05,h,1,6
-H-06035,M6 × 35 screw,6,41x9x9,0.011,pocket,chest screws,6W,-9.05,h,1,32
-H-06040,M6 × 40 screw,38,46x9x9,0.012,pocket,chest screws,6W,-8.25,h,1,30
+H-06030,M6 × 30 screw,24,36x9x9,0.01,pocket,chest screws,6W,-9.05,h,1,57
+H-06035,M6 × 35 screw,6,41x9x9,0.011,pocket,chest screws,6W,-9.05,h,1,58
+H-06040,M6 × 40 screw,38,46x9x9,0.012,pocket,chest screws,6W,-8.25,h,1,56
 H-06050,M6 × 50 screw,24,56x9x9,0.014,pocket,shared,bank,,small,1,
 H-06060,M6 × 60 screw,32,66x9x9,0.016,pocket,shared,bank,,small,1,
-H-06080,M6 × 80 screw,2,86x9x9,0.021,pocket,chest screws,6W,-9.05,h,1,23
-H-08012,M8 × 12 screw,2,20x12x12,0.012,pocket,chest screws,6W,-9.05,h,1,17
+H-06080,M6 × 80 screw,2,86x9x9,0.021,pocket,chest screws,6W,-9.05,h,1,59
+H-08012,M8 × 12 screw,2,20x12x12,0.012,pocket,chest screws,6W,-9.05,h,1,60
 H-08016,M8 × 16 screw,102,24x12x12,0.014,pocket,shared,bank,,small,1,
 H-08020,M8 × 20 screw,69,28x12x12,0.015,pocket,shared,bank,,small,1,
 H-08025,M8 × 25 screw,206,33x13x13,0.018,pocket,shared,bank,,medium,1,
 H-08030,M8 × 30 screw,34,38x12x12,0.019,pocket,shared,bank,,small,1,
 H-08035,M8 × 35 screw,6,43x12x12,0.021,pocket,shared,bank,,small,1,
 H-08040,M8 × 40 screw,32,48x12x12,0.023,pocket,shared,bank,,small,1,
-H-08050,M8 × 50 screw,27,58x12x12,0.027,pocket,chest screws,6W,-8.25,h,1,29
-H-08060,M8 × 60 screw,8,68x12x12,0.031,pocket,chest screws,6W,-8.25,h,1,31
+H-08050,M8 × 50 screw,27,58x12x12,0.027,pocket,chest screws,6W,-8.25,h,1,57
+H-08060,M8 × 60 screw,8,68x12x12,0.031,pocket,chest screws,6W,-8.25,h,1,58
 H-08090,Screw M8×90,2,96x12x12,0.04,pocket,booster screws,8E,-9.85,m,1,14
 H-08100,Screw M8×100,16,108x12x12,0.047,pocket,booster screws,8E,-9.05,m,1,5
 H-08140,Screw M8×140,16,148x12x12,0.062,pocket,leg engines,1W,-17.85,h,1,18
@@ -1539,10 +1539,10 @@ H-10030,M10 × 30 screw,24,40x15x15,0.032,pocket,shared,bank,,small,1,
 H-10035,M10 × 35 screw,63,45x15x15,0.036,pocket,booster screws,8E,-9.05,m,1,1
 H-10040,M10 × 40 screw,66,50x15x15,0.039,pocket,shared,bank,,medium,1,
 H-10050,M10 × 50 screw,96,60x15x15,0.045,pocket,shared,bank,,medium,1,
-H-10060,M10 × 60 screw,62,70x15x15,0.051,pocket,chest screws,6W,-8.25,h,1,35
-H-10075,M10 × 75 screw,16,85x15x15,0.06,pocket,chest screws,6W,-9.05,h,1,21
-H-10080,M10 × 80 screw,6,90x15x15,0.063,pocket,chest screws,6W,-9.05,h,1,29
-H-10090,M10 × 90 screw,2,100x15x15,0.07,pocket,chest screws,6W,-9.05,h,1,24
+H-10060,M10 × 60 screw,62,70x15x15,0.051,pocket,chest screws,6W,-8.25,h,1,59
+H-10075,M10 × 75 screw,16,85x15x15,0.06,pocket,chest screws,6W,-9.05,h,1,51
+H-10080,M10 × 80 screw,6,90x15x15,0.063,pocket,chest screws,6W,-9.05,h,1,52
+H-10090,M10 × 90 screw,2,100x15x15,0.07,pocket,chest screws,6W,-9.05,h,1,53
 H-10100,Screw M10×100,4,108x14x14,0.071,pocket,booster screws,8E,-9.85,m,1,9
 H-12025,Screw M12×25,16,37x18x18,0.045,pocket,booster screws,8E,-9.05,m,1,19
 H-12030,Screw M12×30,20,39x20x17,0.044,pocket,shared,bank,,stays,1,
@@ -1551,46 +1551,46 @@ H-12040,Screw M12×40,202,52x20x18,0.061,pocket,shared,bank,,stays,1,
 H-12060,M12 × 60 screw,24,72x18x18,0.078,pocket,shared,bank,,medium,1,
 H-12070,Screw M12×70,4,79x17x17,0.079,pocket,booster screws,8E,-9.05,m,1,18
 H-12080,M12 × 80 screw,88,92x18x18,0.095,pocket,shared,bank,,medium,1,
-H-12090,M12 × 90 screw,14,102x18x18,0.104,pocket,chest screws,6W,-8.25,h,1,5
-H-12100,M12 × 100 screw,4,112x17x17,0.111,pocket,chest screws,6W,-8.25,h,1,20
-H-12120,M12 × 120 screw,8,132x18x18,0.131,pocket,chest screws,6W,-9.05,h,1,30
+H-12090,M12 × 90 screw,14,102x18x18,0.104,pocket,chest screws,6W,-8.25,h,1,60
+H-12100,M12 × 100 screw,4,112x17x17,0.111,pocket,chest screws,6W,-8.25,h,1,51
+H-12120,M12 × 120 screw,8,132x18x18,0.131,pocket,chest screws,6W,-9.05,h,1,54
 H-12130,Screw M12×130,12,142x18x18,0.14,hand,booster screws,8E,-9.85,m,1,2
-H-12150,M12 × 150 screw,4,162x18x18,0.158,pocket,chest screws,6W,-9.05,h,1,28
+H-12150,M12 × 150 screw,4,162x18x18,0.158,pocket,chest screws,6W,-9.05,h,1,55
 H-12160,Screw M12×160,2,172x18x18,0.166,pocket,booster screws,8E,-10.65,v,1,1
 H-12290,Screw M12×290,6,299x17x17,0.274,pocket,booster screws,8E,-10.65,v,1,9
-H-16030,M16 × 30 screw,8,46x24x24,0.103,pocket,chest screws,6W,-9.05,h,1,25
+H-16030,M16 × 30 screw,8,46x24x24,0.103,pocket,chest screws,6W,-9.05,h,1,46
 H-16040,M16 × 40 screw,32,56x23x23,0.118,pocket,leg engines,1W,-17.85,h,1,4
-H-16050,M16 × 50 screw,50,66x24x24,0.135,pocket,chest screws,6W,-8.25,h,1,17
+H-16050,M16 × 50 screw,50,66x24x24,0.135,pocket,chest screws,6W,-8.25,h,1,52
 H-16055,Screw M16×55,24,71x24x24,0.146,pocket,booster screws,8E,-9.05,m,1,16
 H-16060,M16 × 60 screw,38,76x24x24,0.15,pocket,shared,bank,,medium,1,
-H-16080,M16 × 80 screw,18,96x24x24,0.184,pocket,chest screws,6W,-8.25,h,1,9
-H-16100,M16 × 100 screw,24,116x23x23,0.213,pocket,chest screws,6W,-8.25,h,1,26
-H-16120,M16 × 120 screw,18,136x24x24,0.247,pocket,chest screws,6W,-8.25,h,1,23
-H-16150,M16 × 150 screw,8,166x24x24,0.296,pocket,chest screws,6W,-9.05,h,1,27
-H-16160,M16 × 160 screw,10,176x24x24,0.31,pocket,chest screws,6W,-8.25,h,1,11
+H-16080,M16 × 80 screw,18,96x24x24,0.184,pocket,chest screws,6W,-8.25,h,1,53
+H-16100,M16 × 100 screw,24,116x23x23,0.213,pocket,chest screws,6W,-8.25,h,1,54
+H-16120,M16 × 120 screw,18,136x24x24,0.247,pocket,chest screws,6W,-8.25,h,1,55
+H-16150,M16 × 150 screw,8,166x24x24,0.296,pocket,chest screws,6W,-9.05,h,1,47
+H-16160,M16 × 160 screw,10,176x24x24,0.31,pocket,chest screws,6W,-8.25,h,1,46
 H-20060,M20 × 60 screw,38,80x30x30,0.261,pocket,shared,bank,,large,1,
-H-20100,M20 × 100 screw,8,120x29x29,0.357,pocket,chest screws,6W,-8.25,h,1,58
-H-20120,M20 × 120 screw,10,140x30x29,0.403,pocket,chest screws,6W,-8.25,h,1,21
-H-20160,M20 × 160 screw,18,180x30x30,0.508,pocket,chest screws,6W,-8.25,h,2,1
+H-20100,M20 × 100 screw,8,120x29x29,0.357,pocket,chest screws,6W,-8.25,h,1,47
+H-20120,M20 × 120 screw,10,140x30x29,0.403,pocket,chest screws,6W,-8.25,h,1,48
+H-20160,M20 × 160 screw,18,180x30x30,0.508,pocket,chest screws,6W,-8.25,h,2,49
 H-24050,Bolt M24×50,32,74x35x35,0.365,hand,leg engines,1W,-17.85,h,1,23
 H-24100,M24 × 100 screw,18,124x36x36,0.548,pocket,shared,bank,,large,1,
-H-24140,M24 × 140 screw,4,164x36x36,0.681,pocket,chest screws,6W,-8.25,h,1,7
+H-24140,M24 × 140 screw,4,164x36x36,0.681,pocket,chest screws,6W,-8.25,h,1,41
 H-24170,Screw M24×170,12,194x36x35,0.789,hand,booster screws,8E,-10.65,v,1,11
-H-24200,M24 × 200 screw,8,224x35x35,0.885,pocket,chest screws,6W,-8.25,h,1,60
-H-24300,M24 × 300 screw,8,324x35x35,1.254,pocket,chest screws,6W,-8.25,h,2,3
-L-06012,M6 × 12 low screw,12,16x10x10,0.005,pocket,chest screws,6W,-8.25,h,1,38
-L-06016,M6 × 16 low screw,10,20x10x10,0.006,pocket,chest screws,6W,-8.25,h,1,40
-L-06020,M6 × 20 low screw,6,24x10x10,0.007,pocket,chest screws,6W,-8.25,h,1,47
-L-08012,M8 × 12 low screw,18,18x13x13,0.01,pocket,chest screws,6W,-8.25,h,1,36
-L-08020,M8 × 20 low screw,6,26x13x13,0.013,pocket,chest screws,6W,-8.25,h,1,48
-L-08030,M8 × 30 low screw,4,36x13x13,0.018,pocket,chest screws,6W,-8.25,h,1,37
-L-08040,M8 × 40 low screw,14,46x13x13,0.021,pocket,chest screws,6W,-8.25,h,1,42
-L-08050,M8 × 50 low screw,12,56x13x13,0.025,pocket,chest screws,6W,-8.25,h,1,41
-L-10025,M10 × 25 low screw,8,32x16x16,0.026,pocket,chest screws,6W,-8.25,h,1,39
-L-10045,M10 × 45 low screw,4,52x16x16,0.039,pocket,chest screws,6W,-8.25,h,1,45
-L-10060,M10 × 60 low screw,2,67x16x16,0.048,pocket,chest screws,6W,-8.25,h,1,44
-L-10085,M10 × 85 low screw,4,92x16x16,0.063,pocket,chest screws,6W,-8.25,h,1,43
-L-16090,M16 × 90 low screw,4,101x25x25,0.186,pocket,chest screws,6W,-8.25,h,1,46
+H-24200,M24 × 200 screw,8,224x35x35,0.885,pocket,chest screws,6W,-8.25,h,1,42
+H-24300,M24 × 300 screw,8,324x35x35,1.254,pocket,chest screws,6W,-8.25,h,2,43
+L-06012,M6 × 12 low screw,12,16x10x10,0.005,pocket,chest screws,6W,-8.25,h,1,45
+L-06016,M6 × 16 low screw,10,20x10x10,0.006,pocket,chest screws,6W,-8.25,h,1,36
+L-06020,M6 × 20 low screw,6,24x10x10,0.007,pocket,chest screws,6W,-8.25,h,1,37
+L-08012,M8 × 12 low screw,18,18x13x13,0.01,pocket,chest screws,6W,-8.25,h,1,38
+L-08020,M8 × 20 low screw,6,26x13x13,0.013,pocket,chest screws,6W,-8.25,h,1,39
+L-08030,M8 × 30 low screw,4,36x13x13,0.018,pocket,chest screws,6W,-8.25,h,1,40
+L-08040,M8 × 40 low screw,14,46x13x13,0.021,pocket,chest screws,6W,-8.25,h,1,31
+L-08050,M8 × 50 low screw,12,56x13x13,0.025,pocket,chest screws,6W,-8.25,h,1,32
+L-10025,M10 × 25 low screw,8,32x16x16,0.026,pocket,chest screws,6W,-8.25,h,1,33
+L-10045,M10 × 45 low screw,4,52x16x16,0.039,pocket,chest screws,6W,-8.25,h,1,34
+L-10060,M10 × 60 low screw,2,67x16x16,0.048,pocket,chest screws,6W,-8.25,h,1,35
+L-10085,M10 × 85 low screw,4,92x16x16,0.063,pocket,chest screws,6W,-8.25,h,1,26
+L-16090,M16 × 90 low screw,4,101x25x25,0.186,pocket,chest screws,6W,-8.25,h,1,27
 LG-441,Engine retaining ring,4,860x860x65,84.255,trolley,leg engines,1E,-16.25,P,1,1
 LG-453,Nozzle clamp half,8,659x659x43,15.921,hand,leg engines,1E,-9.85,L,1,2
 LG-454,Valve block,4,216x130x68,2.836,hand,leg engines,1E,-19.45,m,1,6
@@ -1639,23 +1639,23 @@ LG-642,Bronze liner,4,770x770x574,50.401,two-hand,engine blankets,5W,-17.85,P,2,
 LG-643,Heat blanket,8,620x620x320,0.36,hand,engine blankets,5W,-14.65,L,4,1
 LG-644,Bell shell,8,712x712x544,33.964,two-hand,leg engines,1E,-9.85,L,4,1
 LG-645,Joint ring,4,411x411x6,0.497,hand,leg engines,1B,end wall,w,1,1
-N-08,M8 nut,32,15x15x6,0.006,pocket,chest screws,6W,-9.05,h,1,15
+N-08,M8 nut,32,15x15x6,0.006,pocket,chest screws,6W,-9.05,h,1,48
 N-10,M10 nut,16,20x17x8,0.014,pocket,shared,bank,,small,1,
 N-12,Nut M12,24,21x18x10,0.017,pocket,booster screws,8E,-9.05,m,1,22
 N-16,M16 nut,26,28x27x13,0.037,pocket,shared,bank,,small,1,
 N-20,M20 nut,10,35x30x16,0.078,pocket,shared,bank,,small,1,
-N-24,M24 nut,15,42x36x19,0.125,pocket,chest screws,6W,-8.25,h,1,34
+N-24,M24 nut,15,42x36x19,0.125,pocket,chest screws,6W,-8.25,h,1,21
 N-36,M36 nut,9,64x55x29,0.42,pocket,leg engines,1W,-17.85,h,1,3
-OR-008,Seal ring 8,2,12x12x2,0.0,pocket,chest screws,6W,-9.05,h,1,14
-OR-010,Seal ring 10,11,17x17x3,0.001,pocket,chest screws,6W,-8.25,h,1,59
+OR-008,Seal ring 8,2,12x12x2,0.0,pocket,chest screws,6W,-9.05,h,1,29
+OR-010,Seal ring 10,11,17x17x3,0.001,pocket,chest screws,6W,-8.25,h,1,4
 OR-016,Seal ring 16,4,24x24x4,0.001,pocket,shared,bank,,small,1,
-OR-020,Seal ring 20,2,20x20x2,0.0,pocket,chest screws,6W,-9.05,h,1,13
+OR-020,Seal ring 20,2,20x20x2,0.0,pocket,chest screws,6W,-9.05,h,1,30
 OR-024,Round seal Ø24,8,24x24x4,0.001,pocket,leg engines,1W,-17.85,h,1,15
 OR-026,Seal ring 26,21,31x31x3,0.001,pocket,shared,bank,,small,1,
 OR-028,Round seal Ø28,4,28x28x3,0.001,pocket,booster screws,8E,-9.05,m,1,13
 OR-037,Round seal Ø37,8,37x37x4,0.002,pocket,booster screws,8E,-9.05,m,1,8
 OR-038,Round seal Ø38,4,37x37x4,0.002,pocket,booster screws,8E,-9.05,m,1,10
-OR-050,Round seal Ø50,2,53x53x2,0.001,pocket,chest screws,6W,-9.05,h,1,3
+OR-050,Round seal Ø50,2,53x53x2,0.001,pocket,chest screws,6W,-9.05,h,1,21
 OR-066,Round seal Ø66,2,66x66x4,0.003,pocket,booster screws,8E,-9.05,m,1,14
 OR-068,Round seal Ø68,2,69x69x4,0.004,pocket,booster screws,8E,-9.05,m,1,9
 OR-072,Round seal Ø72,4,72x72x3,0.002,pocket,booster screws,8E,-9.05,m,1,4
@@ -1681,31 +1681,31 @@ OR-552,Round seal Ø552,4,552x552x3,0.037,hand,booster screws,8E,-11.45,L,1,2
 OR-590,Round seal Ø590,4,596x596x4,0.036,hand,leg engines,1W,-19.45,L,1,2
 OR-672,Round seal Ø672,2,672x672x4,0.026,pocket,booster screws,8E,-11.45,L,1,1
 OR-754,Ring seal,2,762x762x5,0.159,pocket,floor,C1,,by hand,2,
-OR-828,Rubber face,4,41x32x18,0.013,pocket,chest screws,6W,-8.25,h,1,52
+OR-828,Rubber face,4,41x32x18,0.013,pocket,chest screws,6W,-8.25,h,1,5
 OR-884,Round seal Ø884,2,888x888x4,0.049,hand,floor,P0,,by hand,2,
 OR-890,Round seal Ø890,2,894x894x4,0.036,pocket,floor,P1,,by hand,2,
 OR-898,Round seal Ø898,2,898x898x4,0.352,hand,floor,P0,,by hand,2,
 OR-956,Round seal Ø956,4,960x960x4,0.075,pocket,floor,P1,,by hand,4,
-P-02012,Ø2 × 12 split pin,4,12x2x2,0.0,pocket,chest screws,6W,-9.05,h,1,16
-P-02016,Ø2 × 16 split pin,8,16x2x2,0.0,pocket,chest screws,6W,-9.05,h,1,18
-P-03020,Ø3 × 20 split pin,2,20x3x3,0.001,pocket,chest screws,6W,-9.05,h,1,9
+P-02012,Ø2 × 12 split pin,4,12x2x2,0.0,pocket,chest screws,6W,-9.05,h,1,31
+P-02016,Ø2 × 16 split pin,8,16x2x2,0.0,pocket,chest screws,6W,-9.05,h,1,32
+P-03020,Ø3 × 20 split pin,2,20x3x3,0.001,pocket,chest screws,6W,-9.05,h,1,33
 P-03025,Split pin 3×25,6,25x3x3,0.001,pocket,booster screws,8E,-9.05,m,1,23
-P-06070,Ø6 × 70 split pin,4,70x6x6,0.016,pocket,chest screws,6W,-8.25,h,1,27
-R-10,Spring ring Ø10,16,17x17x1,0.001,pocket,chest screws,6W,-9.05,h,1,8
+P-06070,Ø6 × 70 split pin,4,70x6x6,0.016,pocket,chest screws,6W,-8.25,h,1,1
+R-10,Spring ring Ø10,16,17x17x1,0.001,pocket,chest screws,6W,-9.05,h,1,34
 R-100,Spring ring Ø100,8,102x102x2,0.043,pocket,booster screws,8E,-9.85,m,1,15
 R-110,Spring ring Ø110,2,119x119x4,0.082,pocket,booster screws,8E,-9.05,m,1,17
 R-12,Spring ring Ø12,16,19x19x1,0.002,pocket,shared,bank,,small,1,
 R-120,Ø120 spring ring,2,134x134x4,0.097,pocket,chest screws,6W,-9.85,m,1,1
-R-14,Spring ring Ø14,2,23x23x1,0.003,pocket,chest screws,6W,-9.05,h,1,31
+R-14,Spring ring Ø14,2,23x23x1,0.003,pocket,chest screws,6W,-9.05,h,1,35
 R-16,Spring ring Ø16,11,23x23x2,0.003,pocket,shared,bank,,small,1,
-R-18,Spring ring Ø18,5,25x25x2,0.004,pocket,chest screws,6W,-9.05,h,1,20
-R-20,Spring ring Ø20,8,26x26x1,0.003,pocket,chest screws,6W,-9.05,h,1,10
-R-25,Spring ring Ø25,2,34x34x1,0.005,pocket,chest screws,6W,-9.05,h,1,4
+R-18,Spring ring Ø18,5,25x25x2,0.004,pocket,chest screws,6W,-9.05,h,1,26
+R-20,Spring ring Ø20,8,26x26x1,0.003,pocket,chest screws,6W,-9.05,h,1,27
+R-25,Spring ring Ø25,2,34x34x1,0.005,pocket,chest screws,6W,-9.05,h,1,28
 R-282,Spring ring Ø282,2,285x285x3,0.168,hand,booster screws,8E,-10.65,v,1,14
-R-40,Spring ring Ø40,20,51x51x2,0.013,pocket,chest screws,6W,-8.25,h,1,55
+R-40,Spring ring Ø40,20,51x51x2,0.013,pocket,chest screws,6W,-8.25,h,1,2
 R-44,Spring ring Ø44,5,54x54x3,0.023,pocket,shared,bank,,small,1,
 R-50,Spring ring Ø50,2,58x58x3,0.021,pocket,booster screws,8E,-9.85,m,1,5
-R-57,Spring ring Ø57,2,59x59x2,0.007,pocket,chest screws,6W,-8.25,h,1,50
+R-57,Spring ring Ø57,2,59x59x2,0.007,pocket,chest screws,6W,-8.25,h,1,3
 R-62,Spring ring Ø62,4,67x67x1,0.011,pocket,booster screws,8E,-9.05,m,1,3
 R-732,Big spring ring,2,747x747x7,3.008,hand,floor,C1,,by hand,2,
 R-80,Spring ring Ø80,4,83x83x2,0.049,pocket,booster screws,8E,-9.05,m,1,11
@@ -1716,4 +1716,4 @@ W-16,M16 washer,56,30x30x3,0.012,pocket,shared,bank,,small,1,
 W-20,M20 washer,14,40x40x3,0.021,pocket,shared,bank,,small,1,
 W-24,M24 washer,43,44x44x4,0.033,pocket,shared,bank,,stays,1,
 W-36,M36 washer,6,65x65x6,0.112,pocket,shared,bank,,stays,1,
-W-401,Thrust washer,12,67x67x2,0.041,pocket,chest screws,6W,-8.25,h,1,54
+W-401,Thrust washer,12,67x67x2,0.041,pocket,chest screws,6W,-8.25,h,1,22

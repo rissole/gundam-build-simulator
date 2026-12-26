@@ -106,7 +106,7 @@ def name_lines(name, font):
 
 
 def card(family, entry, geometry, width):
-    small = width == 120
+    small = width in (90, 120)
     height = 96 if small else 144
     image = Image.new('RGB', (288, height), '#423d38')
     draw = ImageDraw.Draw(image)
@@ -117,6 +117,10 @@ def card(family, entry, geometry, width):
             for radius, offset, color in [(6, 1, '#655f54'), (5, -1, '#fff7e7'), (4, 0, '#b2aa9d')]:
                 draw.ellipse((x-radius, y+offset-radius, x+radius, y+offset+radius), color)
             draw.line((x-3, y+1, x+3, y-1), '#534f48', 2)
+    if width == 90:
+        # A slot of eight is 89 mm wide: the number alone, read from the aisle's middle.
+        centre(image, type_mask(family, NUMBER, 256, 62), 144, 48, INK)
+        return image.resize((216, 72), Image.Resampling.LANCZOS)
     picture = thumbnail(entry, geometry)
     picture.thumbnail((74, height-32), Image.Resampling.LANCZOS)
     image.paste(picture, (53-picture.width//2, (height-picture.height)//2), picture)
@@ -217,7 +221,7 @@ def bake(prefix, check):
         for family in column['families'] + list(column.get('rests', {}).values()):
             if family:
                 wide = column['type'] == 'd' or (column['type'] == 'c' and column['section'] in hall['furniture']['sections'])
-                orders[column['section']][family] = 300 if wide else 200
+                orders[column['section']][family] = 300 if wide else 90 if column['type'] == 'g' else 120 if column['type'] in ('h', 'w', 'f') else 200
     for drawer in hall['fasteners']['drawers']:
         if drawer['family']:
             orders['fasteners'][drawer['family']] = {'small': 120, 'medium': 160, 'large': 300}[drawer['size']]

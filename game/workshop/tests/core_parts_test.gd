@@ -22,25 +22,29 @@ func models() -> void:
 	var sources: Dictionary = Core.load_sources()
 	var bare: Array = []
 	var off: Array = []
-	for uid in sources:
-		var record: Dictionary = Core.data().sources[uid]
-		var mesh: Mesh = sources[uid].mesh
-		if mesh == null or mesh.get_surface_count() == 0:bare.append(uid);continue
-		for surface in mesh.get_surface_count():
-			var material: Material = mesh.surface_get_material(surface)
-			if material == null or not Finish.FINISHES.has(material.resource_name) or material != Finish.material(material.resource_name):bare.append(uid)
-		if record.model == "hardware":continue
-		# The coils' and leads' later copies stand a whole number of 0.32 m steps behind the file's.
-		var pose: Transform3D = Core.model(record.model)[record.node].pose
-		var gap: Vector3 = sources[uid].transform.origin-pose.origin
-		if record.model == "coil":gap.z -= .32*roundf(gap.z/.32)
-		if gap.length() > SEAT or not sources[uid].transform.basis.is_equal_approx(pose.basis):off.append(uid)
-	expect(sources.size() == 770 and bare.is_empty(),"every piece draws a model in the kit's finishes: "+str(bare.slice(0,4)))
-	expect(off.is_empty(),"every seat lies on its model within 0.5 mm: "+str(off.slice(0,4)))
+	for path in Core.FILES:
+		var records: Dictionary = Core.data(path).sources
+		for uid in records:
+			var record: Dictionary = records[uid]
+			var mesh: Mesh = sources[uid].mesh
+			if mesh == null or mesh.get_surface_count() == 0:bare.append(uid);continue
+			for surface in mesh.get_surface_count():
+				var material: Material = mesh.surface_get_material(surface)
+				if material == null or not Finish.FINISHES.has(material.resource_name) or material != Finish.material(material.resource_name):bare.append(uid)
+			# A copy the chest's file doesn't draw has its first one's node; its seat is the design's.
+			if record.model in ["hardware","standins"] or (path == Core.CHEST and record.node != uid):continue
+			# The coils' and leads' later copies stand a whole number of 0.32 m steps behind the file's.
+			var pose: Transform3D = Core.model(record.model,path)[record.node].pose
+			var gap: Vector3 = sources[uid].transform.origin-pose.origin
+			if record.model == "coil":gap.z -= .32*roundf(gap.z/.32)
+			if gap.length() > SEAT or not sources[uid].transform.basis.is_equal_approx(pose.basis):off.append(uid)
+	expect(sources.size() == 770+695 and bare.is_empty(),"every piece of the core and the chest draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
+	expect(off.is_empty(),"every seat lies on its model within 0.5 mm: %d %s"%[off.size(),str(off.slice(0,12))])
 	var seen := {}
 	var split: Array = []
 	for uid in sources:
-		var key: String = Core.data().sources[uid].model+"/"+Core.data().sources[uid].node
+		var path: String = Core.file(uid)
+		var key: String = path+Core.data(path).sources[uid].model+"/"+Core.data(path).sources[uid].node
 		if seen.has(key) and seen[key] != sources[uid].mesh:split.append(uid)
 		seen[key] = sources[uid].mesh
 	expect(split.is_empty() and seen.size() < sources.size(),"copies share one mesh")

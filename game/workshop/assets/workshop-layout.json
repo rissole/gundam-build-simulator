@@ -9936,6 +9936,20 @@
           "z1": -8.25,
           "cx": -6.025,
           "sign_z": -8.63
+        },
+        {
+          "id": "chest",
+          "n": 6,
+          "title": "Chest",
+          "codes": "CH",
+          "colour": "#b39a56",
+          "width": 2.85,
+          "x0": -11.5,
+          "x1": -8.65,
+          "z0": -21.05,
+          "z1": -8.25,
+          "cx": -10.075,
+          "sign_z": -8.63
         }
       ],
       "units": [
@@ -9946,14 +9960,6 @@
           "z0": -8.85,
           "z1": -1.05,
           "spine": "x0"
-        },
-        {
-          "id": "head_back",
-          "x0": -11.5,
-          "x1": -8.65,
-          "z0": -8.85,
-          "z1": -8.25,
-          "spine": "z0"
         },
         {
           "id": "divider_1",
@@ -10106,6 +10112,32 @@
           "id": "legs_back",
           "x0": -7.45,
           "x1": -4.6,
+          "z0": -21.65,
+          "z1": -21.05,
+          "spine": "z0"
+        },
+        {
+          "id": "chest_west",
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -21.65,
+          "z1": -8.85,
+          "spine": "x0",
+          "joins": "z1"
+        },
+        {
+          "id": "chest_east",
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -21.65,
+          "z1": -8.85,
+          "spine": "x1",
+          "joins": "z1"
+        },
+        {
+          "id": "chest_back",
+          "x0": -11.5,
+          "x1": -8.65,
           "z0": -21.65,
           "z1": -21.05,
           "spine": "z0"
@@ -11380,29 +11412,26 @@
           "x1": -8.05,
           "z0": -8.25,
           "z1": -6.65,
-          "facing": "west",
-          "left_end": true
+          "facing": "west"
         },
         {
           "section": "head",
-          "face": "back",
+          "face": "east",
           "type": "s",
           "families": [
             "SH-110-L",
             "SH-110-R"
           ],
           "label": null,
-          "x0": -9.55,
-          "x1": -8.75,
-          "z0": -8.85,
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -9.05,
           "z1": -8.25,
-          "facing": "south",
-          "right_end": true,
-          "return_right": 0.1
+          "facing": "west"
         },
         {
           "section": "head",
-          "face": "back",
+          "face": "east",
           "type": "d",
           "families": [
             "SH-H24240",
@@ -11410,27 +11439,25 @@
             "SH-K40"
           ],
           "label": null,
-          "x0": -10.35,
-          "x1": -9.55,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south"
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -9.85,
+          "z1": -9.05,
+          "facing": "west"
         },
         {
           "section": "head",
-          "face": "back",
+          "face": "east",
           "type": "d",
           "families": [
             "SH-W24"
           ],
           "label": null,
-          "x0": -11.15,
-          "x1": -10.35,
-          "z0": -8.85,
-          "z1": -8.25,
-          "facing": "south",
-          "left_end": true,
-          "return_left": 0.35
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -10.65,
+          "z1": -9.85,
+          "facing": "west"
         },
         {
           "section": "head",
@@ -11521,8 +11548,7 @@
           "x1": -11.5,
           "z0": -8.25,
           "z1": -7.45,
-          "facing": "east",
-          "right_end": true
+          "facing": "east"
         },
         {
           "section": "foot_2",
@@ -13038,6 +13064,806 @@
           "return_right": 0.225
         },
         {
+          "section": "chest",
+          "face": "west",
+          "type": "h",
+          "label": null,
+          "families": [
+            "P-06070",
+            null,
+            null,
+            null,
+            null,
+            "D-30440",
+            null,
+            "D-40120",
+            "D-40210",
+            null,
+            null,
+            null,
+            "D-20240",
+            "D-20260",
+            "D-30220",
+            null,
+            null,
+            "D-16250",
+            "D-20060",
+            "D-20080",
+            null,
+            null,
+            "D-06020",
+            null,
+            "D-08040",
+            null,
+            null,
+            "C-12030",
+            "C-12040",
+            "C-12050",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "H-24140",
+            null,
+            null,
+            null,
+            null,
+            "H-16160",
+            null,
+            "H-20120",
+            "H-20160",
+            null,
+            "H-12100",
+            "H-16050",
+            "H-16080",
+            "H-16100",
+            "H-16120",
+            "H-06040",
+            "H-08050",
+            "H-08060",
+            null,
+            "H-12090"
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -9.05,
+          "z1": -8.25,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "h",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "N-36",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -9.85,
+          "z1": -9.05,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "m",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "OR-280",
+            null
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -10.65,
+          "z1": -9.85,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "w",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "OR-400",
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -11.45,
+          "z1": -10.65,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "h",
+          "label": null,
+          "families": [
+            "CH-304",
+            null,
+            null,
+            null,
+            "CH-124",
+            "CH-302",
+            "CH-303",
+            "CH-305",
+            "CH-306",
+            "CH-307",
+            "CH-309",
+            "CH-310",
+            "CH-311",
+            "CH-312",
+            "CH-313",
+            "CH-262",
+            null,
+            "CH-357",
+            "CH-366",
+            "CH-368",
+            "CH-372",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -12.25,
+          "z1": -11.45,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "m",
+          "label": null,
+          "families": [
+            "CH-108",
+            "CH-112",
+            "CH-114",
+            "CH-115-R",
+            "CH-115-L",
+            "CH-117",
+            "CH-119",
+            "CH-123",
+            "CH-140",
+            "CH-301",
+            "CH-308",
+            "CH-314",
+            "CH-225",
+            "CH-232",
+            "CH-234",
+            "CH-271",
+            null,
+            "CH-374",
+            "CH-375",
+            null,
+            null,
+            "CH-236",
+            null
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -13.05,
+          "z1": -12.25,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "m",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "CH-110-R",
+            "CH-110-L"
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -13.85,
+          "z1": -13.05,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "m",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "CH-207-R",
+            "CH-207-L"
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -14.65,
+          "z1": -13.85,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "m",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "CH-252-R",
+            "CH-252-L"
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -15.45,
+          "z1": -14.65,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "c",
+          "label": null,
+          "families": [
+            "CH-226-R",
+            "CH-226-L",
+            "CH-235",
+            "CH-242",
+            "CH-213",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -16.25,
+          "z1": -15.45,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "k",
+          "label": null,
+          "families": [
+            "CH-113-R",
+            "CH-113-L",
+            "CH-103",
+            "CH-223",
+            "CH-358",
+            "CH-371"
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -17.05,
+          "z1": -16.25,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "k",
+          "label": null,
+          "families": [
+            "CH-214",
+            null,
+            "CH-373",
+            null,
+            null,
+            null
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -17.85,
+          "z1": -17.05,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "f",
+          "label": null,
+          "families": [
+            "CH-212",
+            null,
+            "CH-104",
+            "CH-106",
+            "CH-116"
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -18.65,
+          "z1": -17.85,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "f",
+          "label": null,
+          "families": [
+            "CH-120-R",
+            "CH-120-L",
+            "CH-224",
+            null,
+            null
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -19.45,
+          "z1": -18.65,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "g",
+          "label": null,
+          "families": [
+            "CH-138",
+            "CH-118-R",
+            "CH-118-L",
+            "CH-121",
+            "CH-122",
+            "CH-126",
+            "CH-125-R",
+            "CH-125-L"
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -20.25,
+          "z1": -19.45,
+          "facing": "east"
+        },
+        {
+          "section": "chest",
+          "face": "west",
+          "type": "g",
+          "label": null,
+          "families": [
+            "CH-136",
+            "CH-133-R",
+            "CH-133-L",
+            "CH-128",
+            "CH-129",
+            "CH-135",
+            "CH-244",
+            "CH-272"
+          ],
+          "x0": -12.1,
+          "x1": -11.5,
+          "z0": -21.05,
+          "z1": -20.25,
+          "facing": "east",
+          "right_end": true
+        },
+        {
+          "section": "chest",
+          "face": "east",
+          "type": "s",
+          "label": null,
+          "families": [
+            "CH-204-L",
+            null,
+            null
+          ],
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -11.45,
+          "z1": -10.65,
+          "facing": "west"
+        },
+        {
+          "section": "chest",
+          "face": "east",
+          "type": "s",
+          "label": null,
+          "families": [
+            "CH-204-R",
+            null,
+            null
+          ],
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -12.25,
+          "z1": -11.45,
+          "facing": "west"
+        },
+        {
+          "section": "chest",
+          "face": "east",
+          "type": "s",
+          "label": null,
+          "families": [
+            "CH-243",
+            null,
+            null
+          ],
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -13.05,
+          "z1": -12.25,
+          "facing": "west"
+        },
+        {
+          "section": "chest",
+          "face": "east",
+          "type": "s",
+          "label": null,
+          "families": [
+            "CH-261",
+            null,
+            null
+          ],
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -13.85,
+          "z1": -13.05,
+          "facing": "west"
+        },
+        {
+          "section": "chest",
+          "face": "east",
+          "type": "t",
+          "label": null,
+          "families": [
+            "CH-111"
+          ],
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -14.25,
+          "z1": -13.85,
+          "facing": "west",
+          "shared_deck": true
+        },
+        {
+          "section": "chest",
+          "face": "east",
+          "type": "t",
+          "label": null,
+          "families": [
+            "CH-203"
+          ],
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -14.65,
+          "z1": -14.25,
+          "facing": "west"
+        },
+        {
+          "section": "chest",
+          "face": "east",
+          "type": "t",
+          "label": null,
+          "families": [
+            null
+          ],
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -15.05,
+          "z1": -14.65,
+          "facing": "west",
+          "shared_deck": true
+        },
+        {
+          "section": "chest",
+          "face": "east",
+          "type": "t",
+          "label": null,
+          "families": [
+            "CH-139"
+          ],
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -15.45,
+          "z1": -15.05,
+          "facing": "west"
+        },
+        {
+          "section": "chest",
+          "face": "east",
+          "type": "l",
+          "label": null,
+          "families": [
+            "CH-201",
+            "CH-361",
+            null,
+            null
+          ],
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -17.05,
+          "z1": -15.45,
+          "facing": "west"
+        },
+        {
+          "section": "chest",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -18.65,
+          "z1": -17.05,
+          "facing": "west"
+        },
+        {
+          "section": "chest",
+          "face": "east",
+          "type": "R",
+          "label": null,
+          "families": [
+            "CH-233",
+            "CH-251",
+            "CH-130",
+            "CH-362",
+            null
+          ],
+          "x0": -8.65,
+          "x1": -8.05,
+          "z0": -21.05,
+          "z1": -18.65,
+          "facing": "west",
+          "arms": true,
+          "left_end": true
+        },
+        {
+          "section": "chest",
+          "face": "back",
+          "type": "g",
+          "label": null,
+          "families": [
+            "CH-273",
+            null,
+            null,
+            "CH-351",
+            "CH-352",
+            "CH-353",
+            "CH-365",
+            null
+          ],
+          "x0": -11.275,
+          "x1": -10.475,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south",
+          "left_end": true,
+          "return_left": 0.225
+        },
+        {
+          "section": "chest",
+          "face": "back",
+          "type": "g",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": -10.475,
+          "x1": -9.675,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south"
+        },
+        {
+          "section": "chest",
+          "face": "back",
+          "type": "s",
+          "label": null,
+          "families": [
+            "CH-222",
+            null,
+            null
+          ],
+          "x0": -9.675,
+          "x1": -8.875,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south",
+          "right_end": true,
+          "return_right": 0.225
+        },
+        {
           "section": "foot_1",
           "face": "east",
           "type": "s",
@@ -13726,6 +14552,261 @@
           -84.0,
           180.0,
           180.0
+        ],
+        "OR-400": [
+          0,
+          0,
+          -90
+        ],
+        "CH-113-R": [
+          0,
+          0,
+          0
+        ],
+        "CH-113-L": [
+          0,
+          0,
+          0
+        ],
+        "CH-103": [
+          0,
+          -90,
+          0
+        ],
+        "CH-223": [
+          0,
+          0,
+          0
+        ],
+        "CH-358": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-371": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-214": [
+          0,
+          0,
+          -90
+        ],
+        "CH-373": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-212": [
+          0,
+          0,
+          0
+        ],
+        "CH-104": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-106": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-116": [
+          -90,
+          0,
+          0
+        ],
+        "CH-120-R": [
+          -90,
+          0,
+          0
+        ],
+        "CH-120-L": [
+          -90,
+          0,
+          0
+        ],
+        "CH-224": [
+          0,
+          0,
+          -90
+        ],
+        "CH-138": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-118-R": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-118-L": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-121": [
+          -90,
+          0,
+          0
+        ],
+        "CH-122": [
+          -90,
+          0,
+          0
+        ],
+        "CH-126": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-125-R": [
+          -90,
+          0,
+          0
+        ],
+        "CH-125-L": [
+          -90,
+          0,
+          0
+        ],
+        "CH-136": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-133-R": [
+          0,
+          0,
+          -90
+        ],
+        "CH-133-L": [
+          0,
+          0,
+          -90
+        ],
+        "CH-128": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-129": [
+          0,
+          0,
+          -90
+        ],
+        "CH-135": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-244": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-272": [
+          0,
+          -90,
+          0
+        ],
+        "CH-204-L": [
+          0,
+          0,
+          -90
+        ],
+        "CH-204-R": [
+          0,
+          0,
+          -90
+        ],
+        "CH-243": [
+          -90,
+          0,
+          0
+        ],
+        "CH-261": [
+          0,
+          0,
+          -90
+        ],
+        "CH-111": [
+          0.0,
+          -90.0,
+          6.0
+        ],
+        "CH-203": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-139": [
+          -84.0,
+          180.0,
+          90.0
+        ],
+        "CH-201": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-361": [
+          -90,
+          0,
+          0
+        ],
+        "CH-233": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "CH-251": [
+          0,
+          0,
+          0
+        ],
+        "CH-130": [
+          0,
+          0,
+          -90
+        ],
+        "CH-362": [
+          0,
+          0,
+          0
+        ],
+        "CH-273": [
+          0,
+          0,
+          -90
+        ],
+        "CH-351": [
+          -90,
+          0,
+          0
+        ],
+        "CH-352": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-353": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-365": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-222": [
+          0,
+          0,
+          0
         ]
       },
       "hall": {
@@ -14052,8 +15133,18 @@
           "z1": -8.85,
           "roof": 3.4,
           "walls": [
-            "west",
             "east"
+          ]
+        },
+        {
+          "aisle": "head",
+          "x0": -12.1,
+          "x1": -8.05,
+          "z0": -21.65,
+          "z1": -8.85,
+          "roof": 3.4,
+          "walls": [
+            "west"
           ]
         }
       ],
@@ -14192,6 +15283,18 @@
           1.0596,
           -0.0952
         ],
+        "CH-111": [
+          0.6346,
+          -0.0966
+        ],
+        "CH-139": [
+          0.5128,
+          -0.0191
+        ],
+        "CH-233": [
+          0.1593,
+          -0.0166
+        ],
         "PV-207": [
           0.7645,
           -0.0567
@@ -14215,7 +15318,8 @@
           "leg_drives",
           "core_works",
           "core_shell",
-          "legs"
+          "legs",
+          "chest"
         ],
         "drawers": {
           "m": [
@@ -14375,6 +15479,248 @@
               0,
               1.725
             ]
+          ],
+          "h": [
+            [
+              -0.3,
+              0.225
+            ],
+            [
+              -0.15,
+              0.225
+            ],
+            [
+              0.0,
+              0.225
+            ],
+            [
+              0.15,
+              0.225
+            ],
+            [
+              0.3,
+              0.225
+            ],
+            [
+              -0.3,
+              0.375
+            ],
+            [
+              -0.15,
+              0.375
+            ],
+            [
+              0.0,
+              0.375
+            ],
+            [
+              0.15,
+              0.375
+            ],
+            [
+              0.3,
+              0.375
+            ],
+            [
+              -0.3,
+              0.525
+            ],
+            [
+              -0.15,
+              0.525
+            ],
+            [
+              0.0,
+              0.525
+            ],
+            [
+              0.15,
+              0.525
+            ],
+            [
+              0.3,
+              0.525
+            ],
+            [
+              -0.3,
+              0.675
+            ],
+            [
+              -0.15,
+              0.675
+            ],
+            [
+              0.0,
+              0.675
+            ],
+            [
+              0.15,
+              0.675
+            ],
+            [
+              0.3,
+              0.675
+            ],
+            [
+              -0.3,
+              0.825
+            ],
+            [
+              -0.15,
+              0.825
+            ],
+            [
+              0.0,
+              0.825
+            ],
+            [
+              0.15,
+              0.825
+            ],
+            [
+              0.3,
+              0.825
+            ],
+            [
+              -0.3,
+              0.975
+            ],
+            [
+              -0.15,
+              0.975
+            ],
+            [
+              0.0,
+              0.975
+            ],
+            [
+              0.15,
+              0.975
+            ],
+            [
+              0.3,
+              0.975
+            ],
+            [
+              -0.3,
+              1.125
+            ],
+            [
+              -0.15,
+              1.125
+            ],
+            [
+              0.0,
+              1.125
+            ],
+            [
+              0.15,
+              1.125
+            ],
+            [
+              0.3,
+              1.125
+            ],
+            [
+              -0.3,
+              1.275
+            ],
+            [
+              -0.15,
+              1.275
+            ],
+            [
+              0.0,
+              1.275
+            ],
+            [
+              0.15,
+              1.275
+            ],
+            [
+              0.3,
+              1.275
+            ],
+            [
+              -0.3,
+              1.425
+            ],
+            [
+              -0.15,
+              1.425
+            ],
+            [
+              0.0,
+              1.425
+            ],
+            [
+              0.15,
+              1.425
+            ],
+            [
+              0.3,
+              1.425
+            ],
+            [
+              -0.3,
+              1.575
+            ],
+            [
+              -0.15,
+              1.575
+            ],
+            [
+              0.0,
+              1.575
+            ],
+            [
+              0.15,
+              1.575
+            ],
+            [
+              0.3,
+              1.575
+            ],
+            [
+              -0.3,
+              1.725
+            ],
+            [
+              -0.15,
+              1.725
+            ],
+            [
+              0.0,
+              1.725
+            ],
+            [
+              0.15,
+              1.725
+            ],
+            [
+              0.3,
+              1.725
+            ],
+            [
+              -0.3,
+              1.875
+            ],
+            [
+              -0.15,
+              1.875
+            ],
+            [
+              0.0,
+              1.875
+            ],
+            [
+              0.15,
+              1.875
+            ],
+            [
+              0.3,
+              1.875
+            ]
           ]
         },
         "spare_y": 0.8375,
@@ -14400,6 +15746,64 @@
           ],
           "t": [
             0.21
+          ],
+          "k": [
+            0.21,
+            0.81,
+            1.41
+          ],
+          "w": [
+            0.21,
+            1.11
+          ],
+          "f": [
+            0.21
+          ],
+          "g": [
+            0.21
+          ],
+          "l": [
+            0.21,
+            0.64,
+            1.07,
+            1.5
+          ],
+          "R": [
+            0.21,
+            0.555,
+            0.9,
+            1.245,
+            1.59
+          ]
+        },
+        "across": {
+          "k": [
+            -0.19,
+            0.19
+          ],
+          "w": [
+            -0.304,
+            -0.152,
+            0.0,
+            0.152,
+            0.304
+          ],
+          "f": [
+            -0.304,
+            -0.152,
+            0.0,
+            0.152,
+            0.304
+          ],
+          "g": [
+            -0.3318,
+            -0.237,
+            -0.1422,
+            -0.0474,
+            0.0474,
+            0.1422,
+            0.237,
+            0.3318
           ]
         },
         "forward": {
@@ -14449,7 +15853,7 @@
           },
           {
             "size": "large",
-            "family": null,
+            "family": "H-20060",
             "x": -0.291,
             "y": 0.28,
             "w": 0.573,
@@ -14457,7 +15861,7 @@
           },
           {
             "size": "large",
-            "family": null,
+            "family": "H-24100",
             "x": 0.291,
             "y": 0.28,
             "w": 0.573,
@@ -14553,7 +15957,7 @@
           },
           {
             "size": "medium",
-            "family": null,
+            "family": "H-06016",
             "x": 0.4365,
             "y": 1.05,
             "w": 0.282,
@@ -14561,7 +15965,7 @@
           },
           {
             "size": "medium",
-            "family": null,
+            "family": "H-06020",
             "x": -0.4365,
             "y": 0.91,
             "w": 0.282,
@@ -14569,7 +15973,7 @@
           },
           {
             "size": "medium",
-            "family": null,
+            "family": "H-08030",
             "x": -0.1455,
             "y": 0.91,
             "w": 0.282,
@@ -14577,7 +15981,7 @@
           },
           {
             "size": "medium",
-            "family": null,
+            "family": "H-10020",
             "x": 0.1455,
             "y": 0.91,
             "w": 0.282,
@@ -14585,7 +15989,7 @@
           },
           {
             "size": "medium",
-            "family": null,
+            "family": "H-10025",
             "x": 0.4365,
             "y": 0.91,
             "w": 0.282,
@@ -14593,7 +15997,7 @@
           },
           {
             "size": "medium",
-            "family": null,
+            "family": "H-10040",
             "x": -0.4365,
             "y": 0.77,
             "w": 0.282,
@@ -14601,7 +16005,7 @@
           },
           {
             "size": "medium",
-            "family": null,
+            "family": "H-16060",
             "x": -0.1455,
             "y": 0.77,
             "w": 0.282,
@@ -14657,7 +16061,7 @@
           },
           {
             "size": "small",
-            "family": null,
+            "family": "W-16",
             "x": 0.07275,
             "y": 1.435,
             "w": 0.1365,
@@ -14665,7 +16069,7 @@
           },
           {
             "size": "small",
-            "family": null,
+            "family": "W-20",
             "x": 0.21825,
             "y": 1.435,
             "w": 0.1365,
@@ -18447,12 +19851,12 @@
         "id": "wall_z-9",
         "parent": "",
         "position": [
-          -10.95,
+          -12.975,
           12.5,
           -9.0
         ],
         "size": [
-          5.799999999999999,
+          1.75,
           25,
           0.3000000000000007
         ],
@@ -18460,7 +19864,7 @@
         "solid": true
       },
       {
-        "id": "wall_z-9_1",
+        "id": "wall_z-9_2",
         "parent": "",
         "position": [
           -1.975,
@@ -18476,7 +19880,7 @@
         "solid": true
       },
       {
-        "id": "wall_z-9_4",
+        "id": "wall_z-9_5",
         "parent": "",
         "position": [
           19.025,
@@ -18489,6 +19893,86 @@
           0.3000000000000007
         ],
         "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_z-9_over_head",
+        "parent": "",
+        "position": [
+          -10.075,
+          14.2,
+          -9.0
+        ],
+        "size": [
+          4.048999999999998,
+          21.6,
+          0.29799999999999827
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "floor_head",
+        "parent": "",
+        "position": [
+          -10.22525,
+          -0.15,
+          -15.475
+        ],
+        "size": [
+          4.349499999999999,
+          0.3,
+          12.95
+        ],
+        "material": "floor",
+        "solid": true
+      },
+      {
+        "id": "wall_head_west",
+        "parent": "",
+        "position": [
+          -12.25,
+          1.8,
+          -15.55
+        ],
+        "size": [
+          0.3000000000000007,
+          3.6,
+          12.799999999999999
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_head_back",
+        "parent": "",
+        "position": [
+          -10.075,
+          1.8,
+          -21.799999999999997
+        ],
+        "size": [
+          4.048999999999998,
+          3.6,
+          0.3000000000000007
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "roof_head",
+        "parent": "",
+        "position": [
+          -10.075,
+          3.5,
+          -15.399999999999999
+        ],
+        "size": [
+          4.048999999999998,
+          0.20000000000000018,
+          12.499999999999998
+        ],
+        "material": "dark",
         "solid": true
       },
       {
@@ -18511,32 +19995,16 @@
         "id": "floor_limbs_torso",
         "parent": "",
         "position": [
-          -6.025,
+          -5.874750000000001,
           -0.15,
           -15.475
         ],
         "size": [
-          4.650000000000001,
+          4.3495,
           0.3,
           12.95
         ],
         "material": "floor",
-        "solid": true
-      },
-      {
-        "id": "wall_limbs_torso_west",
-        "parent": "",
-        "position": [
-          -8.200000000000001,
-          1.8,
-          -15.55
-        ],
-        "size": [
-          0.3000000000000007,
-          3.6,
-          12.799999999999999
-        ],
-        "material": "wall",
         "solid": true
       },
       {

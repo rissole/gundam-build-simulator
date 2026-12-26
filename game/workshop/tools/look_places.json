@@ -966,6 +966,81 @@
    ]
   },
   {
+   "id": "deep-chest-sign",
+   "title": "Chest parts, from aisle 6's opening",
+   "stage": "foot",
+   "feet": [
+    -10.075,
+    0,
+    -6.4
+   ],
+   "look": [
+    -10.075,
+    1.7,
+    -15
+   ]
+  },
+  {
+   "id": "deep-chest",
+   "title": "Chest parts, down the middle",
+   "stage": "foot",
+   "feet": [
+    -10.075,
+    0,
+    -9.6
+   ],
+   "look": [
+    -10.075,
+    1.4,
+    -21
+   ]
+  },
+  {
+   "id": "deep-chest-west",
+   "title": "Chest shelves, west side",
+   "stage": "foot",
+   "feet": [
+    -9.3,
+    0,
+    -16.5
+   ],
+   "look": [
+    -11.5,
+    1.1,
+    -15.2
+   ]
+  },
+  {
+   "id": "deep-chest-east",
+   "title": "Chest shelves, east side",
+   "stage": "foot",
+   "feet": [
+    -10.9,
+    0,
+    -13.5
+   ],
+   "look": [
+    -8.65,
+    1.1,
+    -12.2
+   ]
+  },
+  {
+   "id": "deep-chest-back",
+   "title": "Chest shelves, back wall",
+   "stage": "foot",
+   "feet": [
+    -10.075,
+    0,
+    -19.0
+   ],
+   "look": [
+    -10.075,
+    1.1,
+    -21.4
+   ]
+  },
+  {
    "id": "drawers-1m5",
    "title": "Drawer cabinet from 1.5 m",
    "stage": "foot",

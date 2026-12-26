@@ -32,6 +32,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Chest service plugs — 2026-12-25](#chest-service-plugs--2026-12-25): 1 open (both plugs moved to the hip's sides, where a rear rope reaches them; no new text)
 - [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
+- [Chest parts on their shelves — 2026-12-26](#chest-parts-on-their-shelves--2026-12-26): 1 open (142 part numbers in aisle 6 and the bank; 1 sign, new part names)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Thigh pipes, hoses and harness — 2026-12-25](#thigh-pipes-hoses-and-harness--2026-12-25): 5 open (five runs fitted and 13 ends joined by hand; nuts wound with the mouse; new text)
 - [Service block and manifolds — 2026-12-25](#service-block-and-manifolds--2026-12-25): 4 open (block, loop and both manifolds bolted on by hand; two more walkway rides; new text)
@@ -416,6 +417,23 @@ New player text (object to any in play):
   - "Put the loose core parts back on their shelves first." → "Undo the <part> on another build first." (swap; no way to see it in play is known)
   - "Pick up the bare <build> first." / "Pick up the <build> first." (guards; no way to see them in play is known)
 - Rack prompts (new): "Finished coil" / "Finished lead" with "E" "Swap"; a build's name with "Click" "Place".
+
+## Chest parts on their shelves — 2026-12-26
+
+Swarm packet I1. 656 of the chest's 695 pieces are stocked: its own parts in the back half of aisle 6, behind the shoulders and head, and its screws in
+the bank. The other 39, the big beams among them, have no place yet. The chest's build steps aren't in the game, so nothing uses these parts; the
+prepared chest stays. Tested with real keys, not played.
+
+- [ ] **Load** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to** the back half of aisle 6, second-last bay on the left, where eight long
+  rails stand upright side by side; it shows as soon as the stage loads. Stand in the middle of the aisle, find the inner rail CH-121 by its card and
+  take it. **Judge:** can you tell the eight apart from there, and do you get the one you looked at?
+
+New text:
+- Aisle sign "Chest", with "CH" under it (aisle 6, back half).
+- Number and name on the cards and prompts of 139 chest parts, such as "CH-121 · Inner rail". The narrowest cards, in the bays of eight, have only
+  the number.
+- "Lift the … with the parts trolley.", "… floor hoist." or "… crane." for the 31 parts too heavy to carry. No prompt shows it until that machine takes
+  chest parts; until then theirs is just the name.
 
 ## Power core on its shelves — 2026-12-25
 

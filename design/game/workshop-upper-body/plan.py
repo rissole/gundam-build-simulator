@@ -305,6 +305,29 @@ for name in FACES:
             s.remove(p)
     if '--jobs' in sys.argv:
         print(name, len(where), 'numbers', sum(FURNITURE[k][0]*n for k, n in have.items()), 'columns', dict(have))
+# Screw drawers read from the top left like a catalogue: kind, diameter, length.
+def catalogue(k):
+    kind, n = k.split('-')
+    return 'H L C N W D P R OR'.split().index(kind), *((int(n[:2]), int(n[2:])) if len(n) == 5 else (int(n), 0))
+for f, j in [b[1:3] for b in bays if b[0] == 'chest screws' and b[3] == 'h']:
+    r = 0
+    for k in sorted((k for k, (kind, i, ps) in place_of.items() if kind == 'h' and ps[0][:2] == (f, j)), key=catalogue):
+        n = len(place_of[k][2])
+        assert r//5 == (r+n-1)//5, (k, 'its drawers are not side by side')
+        place_of[k] = 'h', 0, [(f, j, 5*(11-q//5)+q%5) for q in range(r, r+n)]
+        r += n
+# A left part and its right one stand side by side: the right one changes places with a neighbour of the left.
+other = lambda k: k[:-1]+{'L': 'R', 'R': 'L'}.get(k[-1], '') if k[-2:] in ('-L', '-R') else ''
+beside = lambda p, q: p[0] == q[0] and abs(p[1]-q[1]) <= 1
+apart = [k for k in place_of if k.endswith('-R') and other(k) in place_of and not beside(place_of[k][2][0], place_of[other(k)][2][0])]
+for k in apart[:]:
+    kind, i, ps = place_of[k]
+    swap = next((n for n, (kd, j, q) in place_of.items() if (kd, j, len(q)) == (kind, i, len(ps)) and other(n) not in place_of
+                 and (parts[n]['kg'] > HEAVY) == (parts[k]['kg'] > HEAVY) and beside(q[0], place_of[other(k)][2][0])), None)
+    if swap:
+        place_of[k], place_of[swap] = place_of[swap], place_of[k]
+        apart.remove(k)
+test('left and right side by side in aisle 6; still apart elsewhere:', not any(place_of[k][2][0][0][0] == '6' for k in apart), apart)
 test('every number has one home', set(place_of) | set(drawers) | set(floor_only) == set(parts) and
      len(place_of)+len(drawers)+len(floor_only) == len(parts), f'{len(place_of)} on new shelves, {len(drawers)} in the bank, {len(floor_only)} on the floor')
 seen = Counter((f, j, kind, i, n) for kind, i, ps in place_of.values() for f, j, n in ps)
