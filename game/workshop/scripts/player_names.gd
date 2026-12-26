@@ -12,7 +12,7 @@ const EQUIPMENT = {
 	"right_shoulder":"shoulder stand","leg_rail":"leg rail","left_lift":"work lift","right_lift":"work lift",
 	"left_shelf":"lift shelf","right_shelf":"lift shelf","service_crane":"crane","foot_carrier":"foot rig",
 	"joint_restraints":"joint brace","workshop_access":"gantry","mobile_platform":"mobile platform",
-	"rope_access":"rope rig","work_stands":"workbench stand","hip_rig":"hip rig","sole_pallets":"sole pallet","knee_ram":"knee ram","shin_latches":"harness clamp","line_couplings":"pipe coupling","parts_trolley":"parts trolley","chest_lift":"chest lift",
+	"rope_access":"rope rig","work_stands":"workbench stand","hip_rig":"hip rig","sole_pallets":"sole pallet","knee_ram":"knee ram","shin_latches":"harness clamp","line_couplings":"pipe coupling","parts_trolley":"parts trolley","chest_lift":"chest lift","floor_hoist":"floor hoist",
 	"coil_winder":"coil winder","engine_crank":"hand knob",
 	"core_clamps":"lid clamps","core_saddles":"heavy module rig",
 }
@@ -35,6 +35,7 @@ const SCENERY = [
 ## Equipment supports by id (or id prefix ending "_"), as the player knows the
 ## machine or place: the crane carries, the toe carriage holds the forefoot.
 const SUPPORTS = [
+	["floor_hoist","floor hoist"],
 	["crane_rigging","crane"],["foot_jig","Foot cradle"],["foot_cradle_pad","Foot cradle"],["foot_prop","core prop"],
 	["foot_carriage","toe carriage"],["foot_carrier","foot rig"],["foot_rig_pallet","sole pallet"],
 	["pallet_rest","pallet rest"],["leg_holder","leg holder"],["keel_slide","keel slide"],["socket_stand_","socket stand"],

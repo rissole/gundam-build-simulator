@@ -726,6 +726,8 @@ def core_rack():
 
 
 CHEST_LIFT = [-7.4, 0, 10.4]
+# x, z and turn in degrees.
+FLOOR_HOIST = [-8.40, 24.63, 90]
 CHEST_LIFT_SPEC = Path(__file__).resolve().parents[3] / "models" / "rigs" / "chest-lift" / "spec.json"
 
 
@@ -748,6 +750,29 @@ def chest_lift():
                 pit=[inner[0], inner[1], inner[4], inner[5]], pit_floor=inner[2],
                 ladder=dict(x=1.28, width=.36, out=[1.28, 0, -1.95]),
                 speed=.12, cable=5.0)
+
+
+def floor_hoist():
+    """The floor hoist (models/rigs/chest-hoist): where it stands, what is solid of it, its travel and its loads.
+
+    Solids are x0, x1, y0, y1, z0, z1 in the machine's frame; `mast` rises half as far as `carriage`, whose heights
+    count from the hook's seat. Eyes are in the part's own frame (design/torso/chest/parts/eyes.csv less its place),
+    `normal` the face they stand on. `copies`: a copy that goes in turned over hangs by the face that is then on top.
+    Its home is just before rack B1, the hook low and pointing at it: joined to the rack, it is no island of its own."""
+    foot = lambda up: dict(kg=201, normal=[0, up, 0], eyes=[[.016, up * .04, .083], [.016, up * .04, .243]])
+    return dict(home=FLOOR_HOIST, hook=[.40, 2.75], reach=1.55, stroke=.12,
+                solids=dict(base=[[-.45, .45, .02, .20, -.65, .30], [-.40, .40, .18, .48, .20, .58],
+                                  [-.345, -.22, .10, 1.95, -.62, -.40], [.22, .345, .10, 1.95, -.62, -.40],
+                                  [-.37, .37, .95, 1.054, .54, .614], [.13, .27, .48, .78, .38, .54],
+                                  [-.255, -.165, .48, 1.02, .435, .525]],
+                            mast=[[-.31, .31, 1.85, 1.93, -.61, -.40]],
+                            carriage=[[-.15, .15, -.10, .26, -.68, -.53], [-.05, .05, .16, .30, -1.61, -.625],
+                                      [-.035, .035, -.035, .17, -1.60, -1.50]]),
+                loads={"ch-222": dict(kg=266, normal=[0, 0, 1], eyes=[[.005, -.17, .19], [.005, .17, .19]]),
+                       "ch-107": foot(1) | dict(copies={"CH-107__002": foot(-1)}),
+                       "ch-363": dict(kg=172, normal=[0, 1, 0], eyes=[[-.192, .0125, .0125], [.192, .0125, .0125]]),
+                       "ch-367-l": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]]),
+                       "ch-367-r": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]])})
 
 
 def leg_holder_rail():
@@ -865,6 +890,7 @@ def contract():
         chest_trestles=chest_racks.trestles(),
         orientation=orientation(),
         chest_lift=chest_lift(),
+        floor_hoist=floor_hoist(),
         mobile_platform=dict(size=[1.6,3.6], deck_size=[1.2,2.2], heights=[.45,2.4],
                              speed=.8, lift_speed=.5, parking=[MOBILE_PARKING[0],0,MOBILE_PARKING[1]]),
         crane=dict(runways=[-12.5,25.3], columns=[-7,1,19,37],

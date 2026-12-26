@@ -550,9 +550,9 @@ func _transfer_supported(uid: String, from_support: String, to_support: String, 
 func _part_name(kind: String) -> String:
 	return Names.inline(Names.part(self,kind)) if not kind.is_empty() else "part"
 
-## Whether a machine in the workshop takes this kind of part yet.
+## Whether a machine in the workshop can take this kind of part off its shelf.
 func machine_takes(kind: String) -> bool:
-	return support_definitions.values().any(func(support):return support.get("parts",[]).has(kind))
+	return support_definitions.values().any(func(support):return support.get("parts",[]).has(kind) and not support.get("out_of_reach",[]).has(kind))
 
 ## "Lift the ‹part› with the crane." for parts hands cannot carry.
 func _machine_move(verb: String, kind: String) -> String:
@@ -818,8 +818,8 @@ func integrity_errors() -> Array[String]:
 			if not error.is_empty():errors.append(error)
 			if occupied_supports.has(item.location):errors.append("Equipment support is occupied.")
 			occupied_supports[item.location] = true
-		# Stock that names its machine (`carry`) waits on its shelf for it.
-		elif definitions.parts[item.kind].carry_class == "equipment" and item.location != "installed" and not (item.location == "bin" and definitions.parts[item.kind].has("carry")):errors.append("Equipment component must remain supported.")
+		# Stock that names its machine (`carry`) waits for it on its shelf, or where the floor hoist set it down.
+		elif definitions.parts[item.kind].carry_class == "equipment" and item.location != "installed" and not (item.location in ["bin","floor"] and definitions.parts[item.kind].has("carry")):errors.append("Equipment component must remain supported.")
 	for id in assemblies:
 		var a: Dictionary = assemblies[id]
 		if a.location.begins_with("support:"):

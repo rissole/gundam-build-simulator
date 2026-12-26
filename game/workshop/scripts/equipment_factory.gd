@@ -41,7 +41,8 @@ func _init(workshop: Node) -> void:
 		_row("core_clamps",preload("res://scripts/core_clamps.gd"),28,28,_setup_core_clamps),
 		_row("core_saddles",preload("res://scripts/core_saddles.gd"),29,29,_setup_core_clamps),
 		_row("chest_lift",preload("res://scripts/chest_lift.gd"),30,30,_setup_with_layout),
-		_row("engine_crank",preload("res://scripts/engine_crank.gd"),31,31,_setup_plain),
+		_row("floor_hoist",preload("res://scripts/floor_hoist.gd"),31,31,_setup_with_layout),
+		_row("engine_crank",preload("res://scripts/engine_crank.gd"),32,32,_setup_plain),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 
