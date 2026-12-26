@@ -53,9 +53,13 @@ OUT = HERE.parent / "assets" / "chest"
 REST = OUT / "rest"
 
 # What stands in the game: a sub-assembly up to and with this page, None for all of it.
+# NOT TESTED: the way in of every piece that still waits in REST. After adding a page here, run
+# `python3 game/workshop/tools/chest_assembly_check.py` before its step is built. A waiting piece is
+# not in the web pack either: no step may ask for one that isn't in STOCK.
 STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids"}
 # Numbers whose kind the game has already, and the catalogue's own.
 SHARED = {"W-12": "w-12", "W-24": "washer", "W-36": "lg-w36"}
+POCKET_KG = 3.5                 # the design pockets by size; heavier than this goes in the hand
 CARRY = {"pocket": "pocket", "hand": "hand", "two-hand": "two_hand", "trolley": "equipment", "hoist": "equipment", "crane": "equipment"}
 # One number in the design, but its right one is no left one and wouldn't fit there: -R and -L here.
 # The other mirrored pairs are cables, wires and straps, which bend either way: one kind, each place with its own mesh.
@@ -296,7 +300,8 @@ def kind(number, piece, mesh):
     spec = hardware.spec(kit.short(piece.pn), piece) if mesh.model == "hardware" else None; row = LIST[mesh.number]; name = re.sub(r"(?<=\d) x (?=\d)", " \u00d7 ", row["name"])
     size = [b - a for a, b in zip(mesh.low, mesh.high)]
     kg = mesh.solid()[0] * kit.density(piece) if mesh.model != "hardware" else kit.kg(piece, 12000)
-    return dict(family=number, variant="chest", title=f"{number} \u00b7 {name}", short_title=name, finish=row["finish"], carry_class=CARRY[piece.carry], carry=piece.carry, kg=float("%.2g" % kg),
+    carry = "hand" if piece.carry == "pocket" and kg > POCKET_KG else piece.carry
+    return dict(family=number, variant="chest", title=f"{number} \u00b7 {name}", short_title=name, finish=row["finish"], carry_class=CARRY[carry], carry=carry, kg=float("%.2g" % kg),
                 collision_shapes=[dict(type="box", position=[neat((a + b) / 2) for a, b in zip(mesh.low, mesh.high)], size=[neat(v) for v in size])],
                 **({"standard_hardware": spec} if spec else {}))
 
