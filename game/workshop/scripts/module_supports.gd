@@ -34,6 +34,7 @@ const LEGS_FIRST="Secure both legs at the hip first."
 ## trip for the core in the chest, and a core lifts only once it is built.
 const CHEST_FIRST="Bolt the chest to the waist first."
 const CORE_UNBUILT="Finish the power core first."
+const SHELL_FIRST="Finish the core shell first."
 ## Hook stroke: 0 closed (pin in, hook on the horn top) → 1 open. The pin
 ## sits 0.05 m in a keeper lug and withdraws 0.07 m, 0.02 m clear of it.
 const HOOK_LIFT=.10
@@ -316,9 +317,10 @@ func legs_secured() -> bool:
 		if not game.model.milestone("pelvis",leg+"_secured") or controls==null or not controls.group_ready(leg+"_neutral"):return false
 	return true
 
-## Starting a chest trip waits for both legs; a chest already lifted, or being
-## returned, is not held up (the crane asks this only before a pickup).
+## Only the pickup waits for the shell. The core's inserts are needed to
+## build it, and a load already lifted must still be able to come back.
 func start_error(assembly: String) -> String:
+	if assembly=="core" and not game.model.milestone("power_core","ready"):return SHELL_FIRST
 	return order_error(assembly) if assembly in ["chest","backpack"] else ""
 
 func receiving_error(assembly: String="pelvis", destination: String="pelvis_gantry") -> String:

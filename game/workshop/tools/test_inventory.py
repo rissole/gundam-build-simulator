@@ -98,6 +98,7 @@ ROUTINE = (
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift, and Z.
     'leg_engine_storage_test',  # Aisles 1 and 5: both calf engines' parts on their shelves, each seen and taken by real input (EN2).
     'core_shell_input_test',  # The core shell by real input: INSERT, the narrow keel rail onto the saddles and off, all three pages, refusals, undo, save and load.
+    'core_recovery_test',  # Shell before the crane, backpack inserts after it, including saves with a partial or finished shell trapped on the rig.
     'core_clamps_input_test',  # The core's lid clamps by real input: INSERT, the grip, Down and Up, every refusal, and what the backpack and the crane wait for.
     'core_crane_ends_test',  # The crane's bridge and yoke on the core: on from behind the flange, clear in its notches, over the rig and into the chest.
     'core_pages_lit_test',  # The core's delivery pages ridden end to end: every objective has a control or target lit on every frame.
@@ -310,6 +311,7 @@ STAGED = {
     'core_crane_ends_test': 'core',
     'core_clamps_input_test': 'core_shell',
     'core_shell_input_test': 'core_shell',
+    'core_recovery_test': 'core_shell',
     'hangar_shell_clear_test': 'foot',
     'core_build_content_test': 'core_coils',
     'coil_winder_input_test': 'core_coils',
