@@ -505,8 +505,8 @@ func unload_trolley(uid: String) -> String:
 	changed.emit()
 	return ""
 
-## A build kept out of the workshop: not there yet ("waiting"), or left out by a stage that
-## starts after it ("passed_over"); "" for one that is there.
+## Why a build is kept out of the workshop: "passed_over" by a stage that starts after it;
+## "" for one that is there.
 func kept_out(id: String) -> String:
 	var at: String = str(assemblies.get(id,{}).get("location",""))
 	return str(support_definitions.get(at.trim_prefix("support:"),{}).get("kept_out","")) if at.begins_with("support:") else ""

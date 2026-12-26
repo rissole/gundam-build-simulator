@@ -50,13 +50,11 @@ const READY = Color("7fd47a")
 const DARK = Color("2f383c")
 const HELD = Color("e0503c")
 
-## The base built on the frame, and where it is: on the frame, in the crane's rack, or
-## kept out of sight until its stage stands it there (tools/author_chest_build.py).
+## The base built on the frame, and where it is: on the frame, or its first beam on the
+## chest's rack (tools/author_chest_build.py).
 const BASE := "chest_base"
 const BED := "chest_lift_bed"
 const RACK := "chest_beam_rack_1"
-const YARD := "chest_yard"
-const RAISE_FIRST := "Raise the chest lift first."
 const FIRST_BEAM := "Set the first side beam on the chest lift first."
 const FINISH_FIRST := "Finish the chest base before you lower the lift."
 
@@ -64,8 +62,6 @@ var data: Dictionary
 var head: AnimatableBody3D
 var plate: AnimatableBody3D
 var pendant: Node3D
-var _rack: StaticBody3D
-var _spacers: Node3D
 var ladder: Node3D
 var boom: AnimatableBody3D
 ## The boom's turn from its front, in radians.
@@ -128,53 +124,24 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	_hum = _sound(head);_hum.stream = RigSounds.stream("hum")
 	_knock = _sound(head)
 	_pose()
-	_beam_rack()
-	game.model.changed.connect(_sync_rack)
-	_sync_rack()
 	game.model.changed.connect(_sync_base)
-	game.model.changed.connect(_deliver_base,CONNECT_DEFERRED)
 	_sync_base.call_deferred()
 
 func _base_at() -> String:return str(game.model.assemblies.get(BASE,{}).get("location","")).trim_prefix("support:")
 
-## What the side beams lie on until the chest's own racks stand there (swarm/W8): two
-## bearers under the pair, and spacers between that go when the upper beam does. It
-## stands only while the base is in the workshop.
-func _beam_rack() -> void:
-	_rack = _body(StaticBody3D.new(),"ChestBeamRack");_rack.set_meta("player_name","chest beam rack")
-	_spacers = Node3D.new();_rack.add_child(_spacers)
-	var trips: Dictionary = preload("res://scripts/hangar_layout.gd").layout().crane.tasks
-	var low: Vector3 = _vec(trips.side_beam_2.source_pose.position)-position
-	var high: Vector3 = _vec(trips.side_beam_1.source_pose.position)-position
-	for along in [-.5,.5]:
-		for block in [[_rack,0.0,low.y-.05,.44],[_spacers,low.y+.05,high.y-.05,.30]]:
-			var drawn := MeshInstance3D.new();drawn.mesh = BoxMesh.new();drawn.mesh.size = Vector3(.12,block[2]-block[1],block[3])
-			drawn.mesh.material = game.material(Color("4a545e"));drawn.position = Vector3(low.x+along,(block[1]+block[2])/2,low.z)
-			block[0].add_child(drawn)
-		_solids(_rack,[[low.x+along-.06,low.x+along+.06,0,low.y-.05,low.z-.22,low.z+.22]])
-func _sync_rack() -> void:
-	var here: bool = game.model.assemblies.has(BASE) and str(game.model.kept_out(BASE)).is_empty()
-	_rack.visible = here;_rack.collision_layer = PhysicsLayers.WORLD if here else 0
-	_spacers.visible = _base_at() == RACK
-
-## Once the chest hangs, the base's beams come to their rack.
-func _deliver_base() -> void:
-	if _base_at() != YARD or not game.model.milestone("pelvis","chest_connected"):return
-	game.model.set_item_location("CH-101__002","support:chest_beam_rack_2")
-	game.model.transfer_supported_assembly(BASE,YARD,RACK)
-
 ## The base lies where the crane's trips say, and goes with the frame. On the magnets
-## the crane moves it.
+## the crane moves it. A stage that passed it over keeps it out of sight.
 func _sync_base() -> void:
 	var at := _base_at()
-	var body: AnimatableBody3D = game.runtime.node(BASE) if at in [BED,RACK,YARD] else null
+	var out: bool = not str(game.model.kept_out(BASE)).is_empty()
+	var body: AnimatableBody3D = game.runtime.node(BASE) if at in [BED,RACK] or out else null
 	var trip: Dictionary = preload("res://scripts/hangar_layout.gd").layout().crane.tasks.get("side_beam_1",{})
 	if not is_instance_valid(body) or trip.is_empty():return
 	var pose: Transform3D = preload("res://scripts/hangar_layout.gd").authored_pose(trip.receiver_pose if at == BED else trip.source_pose)
 	if at == BED:pose.origin.y += height-float(data.head[1])
-	var layer := 0 if at == YARD else PhysicsLayers.LOOSE_PARTS
-	if body.visible == (at != YARD) and body.collision_layer == layer and body.global_transform.is_equal_approx(pose):return
-	body.visible = at != YARD;body.collision_layer = layer
+	var layer := 0 if out else PhysicsLayers.LOOSE_PARTS
+	if body.visible != out and body.collision_layer == layer and body.global_transform.is_equal_approx(pose):return
+	body.visible = not out;body.collision_layer = layer
 	body.global_transform = pose;body.force_update_transform()
 	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,pose)
 

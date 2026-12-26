@@ -576,7 +576,7 @@ func _hip_cylinders(side: String) -> String:
 ## its beams leave their rack, and the manual and the crane pass them over.
 func _pass_base_over() -> String:
 	var model=game.model
-	model.set_item_location("CH-101__002","bin")
+	_fill("chest_base")
 	return model.transfer_supported_assembly("chest_base",str(model.assemblies.chest_base.location).trim_prefix("support:"),"chest_passed")
 
 ## The core's shell, as far as it is built by hand, on the heavy module rig.

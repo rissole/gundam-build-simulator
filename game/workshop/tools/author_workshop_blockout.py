@@ -2191,9 +2191,9 @@ def chest_base_tasks(layout, data, park):
             console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=1.5,up_y=6.9,
             source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=.5),
             **plan(source,seat,lift=[up(r(5.0-source[1]))],approach=[[0,r(5.0-seat[1]),0],[0,.5,0],[0,0,0]]))
-        # The rider hangs over the free floor north-east of the rack, a low step up, and
-        # before the lift's corner, the open side clear of the pendant's post.
-        layout["crane"]["ride"]["routes"][key] = dict(side=[.5,0,-.866025],offset=2.6,deck_y=r(.07-source[1]-.05-1.5),boarding_offset=[.02,.035,2.1],
+        # The rider hangs over the free floor north-east of the rack, a low step up, clear of
+        # the rack beside it, and before the lift's corner, the open side clear of the pendant's post.
+        layout["crane"]["ride"]["routes"][key] = dict(side=[.707107,0,-.707107],offset=2.9,deck_y=r(.07-source[1]-.05-1.5),boarding_offset=[.02,.035,2.1],
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=.85),lamp_offsets=[[r(x-seat[0]),-.09,.58] for x in (-7.7,-7.1)])  # On the lift frame's front bar, between the beams.
         if key in order:order.remove(key)
         order.insert(order.index("core_store"),key)
