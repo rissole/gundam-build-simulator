@@ -292,7 +292,9 @@ func knee_slots() -> Array:
 ## The power core's, the chest's and the calf engine's loose parts, on the hall's shelves.
 func core_stock() -> Array:
 	const Core = preload("res://scripts/core_parts.gd")
-	return Core.FILES.reduce(func(all,path):return all+Core.data(path).items,[])
+	var items: Array = []
+	for path in Core.FILES:items.append_array(Core.data(path).items)
+	return items
 
 ## The core's coils, leads and earth cap: their own stock, and a first piece in each build.
 func core_builds() -> Dictionary:
