@@ -75,7 +75,11 @@ As accepted: leg rear up, walkway low, both hands. The engine hangs from the pla
 
 ## Ready-made
 
-Fist-sized and sealed, as a hangar buys them: two ball bearings (42 mm), throttle motor (104), two igniters (125), igniter box (92), contact post (41), contact plug (55), and the loom, a soft cable coiled to a fist. **Everything else is built.** Plain large pieces remain because they are one casting or one spun sheet in a real engine: bulkhead, chamber, head cover, bronze liner. The retaining ring is the cradle's finished part.
+Fist-sized and sealed, as a hangar buys them: two ball bearings (42 mm), throttle motor (104), two igniters (125), igniter box (92), contact post (41), contact plug (55), and the loom, a soft cable coiled to a fist. **Everything else is built.**
+
+**The loom, LG-635** (settled 2026-12-26). *Finish:* black rubber, as every lead on the boosters, so a cable looks the same all over the robot; ochre stays for what a hand works. *Joint:* one moulded plug on top of the igniter box, from which all four cables leave, and a push-on plug at each other end: motor, two igniters, contact post. Drawn before as four loose cables with four plugs on the box, it was not one piece and had eight ends, not the five its page names. One plug on the box also means one push there instead of four alike.
+
+Plain large pieces remain because they are one casting or one spun sheet in a real engine: bulkhead, chamber, head cover, bronze liner. The retaining ring is the cradle's finished part.
 
 ## Models
 
