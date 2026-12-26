@@ -5,6 +5,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
+**26 Dec ~18:25: batch 29 on main (calf engine's parts, EN1 c11a39d6, all runs green, review fixes in).** Pages follow on `swarm/EN3` in the same worktree. LG-628 and LG-441 need the parts trolley before their pages.
+
 **26 Dec ~18:00.** Skeleton and neck design final: local `swarm/R1` a510668d, `CH11-handoff.md` (178 actions, fit12 passes; CH-251 and 252 need their models again, "Changed shapes"). The base's builder (CP4, then `swarm/CP5`) goes on into the skeleton after the base. Engine storage `swarm/EN1` 23e55cdd reviewed: two rail fixes come as one commit from `swarm/EN3`, cherry-pick, then main; review copy `.claude/worktrees/REV`, delete after. M10 splits the boosters' barrel in two runs; M3u round small parts.
 
 **26 Dec ~17:40: batch 28 on main (floor hoist, FH1 3aaefe41, all runs green, two reviews).** Astra's `boosters_thrust_forged` PASS on local `swarm/M7` (6754604f). M3u: the 144 round small chest parts with looser limits for small parts.
