@@ -260,7 +260,7 @@ func deep_aisles() -> void:
 ## divided deck. Count all fronts, including blank holders, at their pitch.
 func fitted_bays() -> void:
 	var counts := {}
-	expect(hall.furniture.sections.size()==10 and hall.sections.all(func(a):return a.id in hall.furniture.sections),"All ten sections fitted")
+	expect(hall.furniture.sections.size()==11 and hall.sections.all(func(a):return a.id in hall.furniture.sections),"All eleven sections fitted")
 	for section in hall.furniture.sections+["fasteners","orientation"]:
 		var group: Dictionary = game.storage.fittings[section]
 		for model in group:
