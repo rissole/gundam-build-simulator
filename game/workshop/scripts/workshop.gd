@@ -598,23 +598,36 @@ func refresh_assembly_collision(owner: String) -> void:
 			body.collision_mask = WORLD_MASK if member == root else 0
 		if member != root and not _solids(body).is_empty():same = false
 	if same:return
+	# Each solid put on or off a body costs as much as all it holds, so a piece whose solids
+	# still stand as they were made keeps them: a click adds one piece to hundreds.
+	var kept: Dictionary = {}
+	if _solids(carrier) == carrier.get_meta("solids_made",[null]):
+		var before: Dictionary = {}
+		for piece in carrier.get_meta("solids_wanted",[]):before[piece.uid] = piece
+		for piece in wanted:
+			if not piece.uid.is_empty() and before.has(piece.uid) and _same_solids([piece],[before[piece.uid]]):kept[piece.uid] = true
+	# Out of the physics world a body takes all its solids at the cost of one.
+	var world: RID = PhysicsServer3D.body_get_space(carrier.get_rid())
+	var whole: bool = world.is_valid() and wanted.size()-kept.size() > 8
+	if whole:PhysicsServer3D.body_set_space(carrier.get_rid(),RID())
 	for member in runtime.descendants(root):
 		var body: CollisionObject3D = runtime.node(member)
 		for made in _solids(body):
+			if member == root and kept.has(made[0].get_meta("physical_uid","")):continue
 			body.remove_child(made[0])
 			made[0].queue_free()
 		body.set_meta("collision_revision",int(body.get_meta("collision_revision",0))+1)
-	var index = 0
 	for piece in wanted:
+		if kept.has(piece.uid):continue
 		for entry in SolidHandling.authored_shapes(piece.profile,piece.bounds):
 			var col = CollisionShape3D.new()
-			col.name = "CollisionShape3D" if index == 0 else "AssemblySolid%d"%index
+			if not carrier.has_node("CollisionShape3D"):col.name = "CollisionShape3D"
 			col.shape = entry.shape
 			col.transform = piece.transform*entry.transform
 			col.set_meta("assembly_collision",true)
 			col.set_meta("physical_uid",piece.uid)
 			carrier.add_child(col)
-			index += 1
+	if whole:PhysicsServer3D.body_set_space(carrier.get_rid(),world)
 	carrier.set_meta("solids_wanted",wanted)
 	carrier.set_meta("solids_made",_solids(carrier))
 	carrier.set_meta("collision_revision",int(carrier.get_meta("collision_revision",0))+1)

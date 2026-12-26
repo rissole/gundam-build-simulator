@@ -35,7 +35,8 @@ static func authored_shapes(profile: Array, fallback: AABB) -> Array[Dictionary]
 	return result
 
 ## A round bar or cone along its own Y (`radius` at the near end, `far` at the other), or
-## with a `bore` a ring of wedges, open through its middle.
+## with a `bore` (`bore_far` at the other end) a ring of wedges, open through its middle; `arc` is
+## the first side and how many of them a half shell has.
 static func _ring(primitive: Dictionary) -> Array[Dictionary]:
 	const SIDES := 16
 	var made: Array[Dictionary] = []
@@ -43,11 +44,12 @@ static func _ring(primitive: Dictionary) -> Array[Dictionary]:
 	var half: float = primitive.height/2.0
 	var corner := func(side: int, radius: float, y: float) -> Vector3:return Vector3(cos(TAU*side/SIDES)*radius,y,sin(TAU*side/SIDES)*radius)
 	var bore: float = primitive.get("bore",0.0)
-	for side in (SIDES if bore > 0 else 1):
+	var arc: Array = primitive.get("arc",[0,SIDES]) if bore > 0 else [0,1]
+	for side in range(arc[0],arc[0]+arc[1]):
 		var points := PackedVector3Array()
 		for at in ([side,side+1] if bore > 0 else range(SIDES)):
 			points.append(corner.call(at,primitive.radius,-half));points.append(corner.call(at,primitive.get("far",primitive.radius),half))
-			if bore > 0:points.append(corner.call(at,bore,-half));points.append(corner.call(at,bore,half))
+			if bore > 0:points.append(corner.call(at,bore,-half));points.append(corner.call(at,primitive.get("bore_far",bore),half))
 		var shape := ConvexPolygonShape3D.new();shape.points = points
 		made.append({"shape":shape,"transform":pose})
 	return made

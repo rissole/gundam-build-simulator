@@ -19,7 +19,10 @@ Facts about the parts, shelves and frame: [EN1-handoff.md](EN1-handoff.md). Desi
   hand knob is dragged; its moves (`MOVES`) are the manual's objectives, saved with the angle. With the nut on (`nut`) the spring shuts it when let go. The
   head cover waits until that has been tried, since it shuts the knob in. Moving pieces are `render: separate`.
 - **Solid shapes:** `engine-parts.json` `solids`, from the design's own shapes, on each slot. Rings are hollow (`"type": "ring"` in
-  `solid_handling.gd`), so looks go through them. In the hand a part is still one box.
+  `solid_handling.gd`), so looks go through them, and half shells only have their own half (`arc`). Slices run together within 3 mm (`SMOOTH`): the finished
+  engine has 2300 solids. In the hand a part is still one box.
+- **A click's cost:** `workshop.gd` `refresh_assembly_collision()` now keeps the solids of pieces that haven't changed and makes many at once outside the physics
+  world. Before that, a bolt on the finished engine froze the game for four seconds. `stale_solids()` (`tests/kit/save_roundtrip.gd`) compares with solids made afresh.
 - **Stage fill:** `build_stages.gd` `fill_whole()` fills a build and sets in each sub-assembly as soon as it can.
 - **Tests:** `leg_engine_bench_test`, `leg_engine_throttle_test`, `leg_engine_chamber_test`, `leg_engine_bell_test`, `leg_engine_head_test`: every place by real input;
   `tests/kit/leg_engine_bench.gd` builds any run of pages, the ones before supplied. `cue_leg_engine*`, `test_leg_engine_parts`, `leg_engine_storage_test`.

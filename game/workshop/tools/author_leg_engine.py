@@ -137,11 +137,45 @@ def turn(q):
     return [list(r) for r in zip(*(godot(q.turn(v)) for v in ((1, 0, 0), (0, 0, 1), (0, -1, 0))))]
 
 
+SIDES = 16                                           # of a ring, as scripts/solid_handling.gd _ring() cuts it
+SMOOTH = .003                                        # metres a merged slice may stray from the design's profile
+
+
+def merged(slices):
+    """The slices of a turned piece run together while one straight side follows them all, outside and in."""
+    out = []
+    for o, d, *cut in slices:
+        a = sum((x - y) * z for x, y, z in zip(o, out[-1][0][0], d)) if out else 0
+        if out and out[-1][0][1] == d and abs(cut[0] + a - out[-1][-1][3]) < .0002 and math.dist(o, [x + a * y for x, y in zip(out[-1][0][0], d)]) < .0002:
+            run = out[-1] + [[out[-1][0][0], d, cut[0] + a, cut[1] + a, *cut[2:]]]; first, last = run[0], run[-1]
+            def off(at, value, near, far): return abs(near + (far - near) * (at - first[2]) / (last[3] - first[2]) - value)  # noqa: B023
+            if bool(first[6]) == bool(last[6]) and all(max(off(c[2], c[4], first[4], last[5]), off(c[3], c[5], first[4], last[5]), off(c[2], c[6], first[6], last[7]), off(c[3], c[7], first[6], last[7])) < SMOOTH for c in run):
+                out[-1] = run; continue
+        out.append([[o, d, *cut]])
+    return [[*run[0][:3], run[-1][3], run[0][4], run[-1][5], run[0][6], run[-1][7]] for run in out]
+
+
+def arc(ring, inside, A, at):
+    """The sides of a ring that the piece really fills, for half shells: {} for all of them, else first side and how many."""
+    x, y = (math.radians(v) for v in ring.get("rotation_degrees", [0, 0, 0])[:2]); half = ring["height"] / 2; full = []
+    for side in range(SIDES):
+        hit = False
+        for u, v, w in ((u, v, w) for u in (.2, .5, .8) for v in (-.6, 0, .6) for w in (.25, .5, .75)):
+            k = (v + 1) / 2; out, bore = ring["radius"] + (ring["far"] - ring["radius"]) * k, ring["bore"] + (ring.get("bore_far", ring["bore"]) - ring["bore"]) * k
+            r = bore + (out - bore) * w; t = math.tau * (side + u) / SIDES; p = (math.cos(t) * r, v * half, math.sin(t) * r)
+            p = (p[0], p[1] * math.cos(x) - p[2] * math.sin(x), p[1] * math.sin(x) + p[2] * math.cos(x)); p = (p[0] * math.cos(y) + p[2] * math.sin(y), p[1], -p[0] * math.sin(y) + p[2] * math.cos(y))
+            if inside([a + b for a, b in zip(act(A, [a + b for a, b in zip(p, ring["position"])]), at)]): hit = True; break
+        full.append(hit)
+    if all(full) or not any(full): return {}
+    first = next(i for i in range(SIDES) if full[i] and not full[i - 1]); count = next(n for n in range(1, SIDES) if not full[(first + n) % SIDES])
+    return dict(arc=[first, count]) if count == sum(full) else {}
+
+
 def solids(piece, q, A, at):
     """The piece's solids in its model's own frame, the round ones hollow where the design bores them out."""
     def local(p, way=False): return act([list(r) for r in zip(*A)], godot(q.turn(p)) if way else [a - b for a, b in zip(godot(q.put(p)), at)])
 
-    out = []
+    out, slices = [], []
     for s in piece.add:
         if not hasattr(s, "rod"):
             points = sorted({tuple(neat(c, 4) for c in local(v)) for f in s.faces for v in (f[1] if f[0] == "soft" else f)}); sides = [sorted({p[i] for p in points}) for i in range(3)]
@@ -152,15 +186,20 @@ def solids(piece, q, A, at):
         for c in piece.cut:
             if not hasattr(c, "rod") or c.bore: continue        # a groove leaves the middle
             u, v, m, a = c.rod; gap = [y - x for x, y in zip(o, u)]; t = kit._dot(gap, d); same = kit._dot(v, d)
-            if abs(same) > .9999 and math.dist(gap, [t * x for x in d]) < .0005: bores.append((min(t, t + same * m), max(t, t + same * m), min(a, c.far)))
-        axis = local(d, True); turn_x, turn_y = math.degrees(math.acos(max(-1, min(1, axis[1])))), math.degrees(math.atan2(axis[0], axis[2])) if math.hypot(axis[0], axis[2]) > 1e-6 else 0
-        stops = sorted({0, n} | {t for a, b, _ in bores for t in (a, b) if 0 < t < n})
+            if abs(same) > .9999 and math.dist(gap, [t * x for x in d]) < .0005: bores.append((t, a, t + same * m, c.far) if same > 0 else (t + same * m, c.far, t, a))
+        stops = sorted({0, n} | {t for a, _, b, _ in bores for t in (a, b) if 0 < t < n})
         for a, b in zip(stops, stops[1:]):
-            bore = max([s.bore] + [c for u, v, c in bores if u <= (a + b) / 2 <= v]); near, end = (r + (far - r) * t / n for t in (a, b))
-            if b - a < .0004 or bore > min(near, end) - .0004: continue
-            middle = local([x + y * (a + b) / 2 for x, y in zip(o, d)]); shape = dict(type="ring", position=flat(middle), height=neat(b - a), radius=neat(near), far=neat(end), bore=neat(bore if bore > .3 * max(near, end) else 0))
-            if turn_x > .01: shape["rotation_degrees"] = [neat(turn_x, 2), neat(turn_y, 2), 0]
-            out.append(shape)
+            wide = lambda t: max([s.bore] + [x + (y - x) * (t - u) / (v - u) for u, x, v, y in bores if u <= (a + b) / 2 <= v]); near, end = (r + (far - r) * t / n for t in (a, b))  # noqa: B023,E731
+            if b - a < .0004 or wide((a + b) / 2) > min(near, end) - .0004: continue
+            hollow = wide((a + b) / 2) > max(.3 * max(near, end), .006)
+            slices.append([o, d, a, b, near, end, wide(a) * hollow, wide(b) * hollow])
+    for o, d, a, b, near, end, bore, wide in merged(slices):
+        axis = local(d, True); turn_x, turn_y = math.degrees(math.acos(max(-1, min(1, axis[1])))), math.degrees(math.atan2(axis[0], axis[2])) if math.hypot(axis[0], axis[2]) > 1e-6 else 0
+        shape = dict(type="ring", position=flat(local([x + y * (a + b) / 2 for x, y in zip(o, d)])), height=neat(b - a), radius=neat(near), far=neat(end), bore=neat(bore))
+        if neat(wide) != neat(bore): shape["bore_far"] = neat(wide)
+        if turn_x > .01: shape["rotation_degrees"] = [neat(turn_x, 2), neat(turn_y, 2), 0]
+        if bore: shape.update(arc(shape, lambda p: q.depth((p[0], -p[2], p[1])) > 0, A, at))
+        out.append(shape)
     return out
 
 

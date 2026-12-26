@@ -5,5 +5,7 @@ func run() -> void:
 	await begin()
 	await build_pages("Belt","Valve block")
 	expect(game.model.milestone(BUILD,"ready"),"every page done leaves the engine ready")
+	var stale: Array = Roundtrip.stale_solids(game).filter(func(line):return str(line).begins_with(BUILD))
+	expect(stale.is_empty(),"built piece by piece, its solids are what its pieces make from nothing: "+str(stale))
 	await lifted()
 	finish("LEG_ENGINE_HEAD")
