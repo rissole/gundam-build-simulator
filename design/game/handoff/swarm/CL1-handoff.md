@@ -1,6 +1,6 @@
 # CL1 handoff: the chest's build lift in the game
 
-Branch `swarm/CL1`. Slice A is built: the lift stands in the hall, parked raised, and runs by hand from its pendant.
+Branch `swarm/CL1`. Slices A and B are built: the lift stands in the hall, parked raised, runs by hand from its pendant, is saved, and stops for what is in its way.
 
 ## What is there
 - **Machine:** `game/workshop/scripts/chest_lift.gd`, id `chest_lift`. Numbers, solids and poses come from
@@ -14,28 +14,31 @@ Branch `swarm/CL1`. Slice A is built: the lift stands in the hall, parked raised
   and is refused with "Clear the floor beside the pit ladder."
 - **Test:** `chest_lift_input_test` (real input, about 50 s). `tests/kit/lift_ground.gd` leaves the lift's own bodies out.
 
-## Failing, needs a decision
-`workshop_smoke_test`, layout limits: 76 islands, limit 74. The raised frame and the post with its pack are two new things on the
-floor. `tests/layout_limits.json` is "lower only", so it was left alone. Either two islands go elsewhere (Workshop), or the
-coordinator allows 76 for this machine. Every other check there passes, narrow gaps included (20).
-Passing here: `chest_lift_input_test`, `chest_lift_ground_test`, `gantry_layout_test`.
+## Slice B: saving, stops, boom (26 December)
+- **Layout limit:** `tests/layout_limits.json` `machines` lets the lift add its own two islands; no other machine, never more.
+- **Saved:** height and the boom's turn, live also while it runs; a rider is saved where they stand on it. A stage start reloads
+  the workshop, so the lift is raised and the player is on the floor.
+- **Stops:** `_obstruction` (3 cm ahead). On the closed plate the parts trolley, the mobile platform, the crane or a loose part
+  over the edge refuses Down from the start. While held up the lamps are red and the reason is a toast; let go, they are green.
+  Pressing E on a refused button gives no toast, only the prompt (the 28 October rule).
+- **Open pit:** the trolley stops at the edge by its own floor check, the mobile platform by `pit_error` ("Raise the chest lift
+  first."). A load flown on the crane stops at the hall's floor, never in the pit.
+- **Boom:** turns after the hand from -15 to 180 degrees and stays there; to its front when a load on the crane is within 4.5 m.
+- **Tests:** `chest_lift_guard_input_test` (30 checks, about 50 s) besides the two from slice A.
+
+## Not proven
+- The boom going to its front for the crane: nothing brings a load here yet.
+- "Step out from under the lift frame." by play: raised, the frame leaves 0.72 m, so nobody gets under it. Only its words are tested.
+- The crane's load over the frame is a box standing in for it.
 
 ## Decided (coordinator, 26 December)
 It parks raised, always, before and after its stage. No sliding leaves. It never moves by itself.
 
-## Next steps, in this order
-1. **Saving.** Nothing is saved: a loaded game has the lift raised. A save made in the pit puts the player under the closed
-   plate, where the ladder can't be aimed at. Capture height, or set the player on the floor on load. Starting a stage in a
-   running game must raise it too. `saves_in_motion()` true.
-2. **Obstruction stops.** The frame and plate stop for nothing yet: loose parts, the parts trolley, the mobile platform and the
-   crane's load. Check that the trolley (`parts_trolley.gd` `_floored`) and `mobile_work_platform.gd` `drive` stop at the
-   open pit. Red lamp while held. Refusals: "Step out from under the lift frame.", "Move the loose <part> off the lift.",
-   "Roll the parts trolley off the lift.", "Move the mobile platform off the lift.", "Move the crane clear."
-3. **Boom turning by hand:** it points at the hand while the pendant is held and stays where it was left; to the front when the
-   crane comes with a load. Today the boom stands still and only the cable follows.
-4. Picture places in `tools/look_places.json` (raised, lowered, pit, pendant), then a look at the shots. No picture has been
-   taken of it in the game.
-5. `run_review.py`, then a fresh reviewer.
+## Next steps
+1. Read the pictures `chest-lift*` (`tools/look_places.json`), then a fresh reviewer.
+2. The chest's own steps on the lift.
 
 ## For the user, later
-- [ ] New text: "Chest lift" with Raise and Lower, "Pit ladder" with Climb out, "Clear the floor beside the pit ladder."
+- [ ] New text: "Chest lift" with Raise and Lower, "Pit ladder" with Climb out, "Clear the floor beside the pit ladder.",
+  "Step out from under the lift frame.", "Step clear of the lift frame.", "Move the loose <part> off the lift.", "Roll the parts trolley off the
+  lift.", "Move the mobile platform off the lift.", "Raise the chest lift first."
