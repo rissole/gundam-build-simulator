@@ -21,6 +21,8 @@ var _unsure := []
 var _unplaced: Array[RID] = []
 var game: Node
 var held_body: WorkshopPart
+## What hangs on the floor hoist over its own place: like the part in hand, it doesn't hide the place.
+var hung_body: CollisionObject3D
 var presentation: Dictionary = {}
 var markers: Array[Dictionary] = []
 # Local target bounds move with their assembly, including authored targets that
@@ -124,6 +126,24 @@ func selected_uid(kind: String) -> String:
 	if not held.is_empty():return held
 	return game.model.find_item(kind,"pocket")
 
+## What brings a part too heavy for the hands and puts it in, rolled there by the player: the
+## parts trolley or the floor hoist, else null. Both answer the calls below.
+const MOVERS = ["parts_trolley","floor_hoist"]
+static func mover_id(slot: Dictionary) -> String:
+	for id in slot.get("source_supports",[]):
+		if id in MOVERS:return id
+	return ""
+
+func mover(owner: String, sid: String) -> Node:
+	var id := mover_id(game.model.slot_definition(owner,sid))
+	return null if id.is_empty() else game.equipment.get_equipment(id)
+
+## What would go in at a connection: what the hands or the pocket hold, or the heavy part
+## on the machine that brings it.
+func part_for(owner: String, sid: String) -> String:
+	var brings := mover(owner,sid)
+	return selected_uid(game.selected_kind) if brings == null else brings.piece_for(owner,sid)
+
 ## With a `view` (Targeting), owners and connections its scoring pass would
 ## drop are skipped here: `view.component_owner(owner)` filters owners and
 ## `view.component_in_view` / `view.discovered` keep only points inside the aim
@@ -176,7 +196,7 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 			if eye.distance_squared_to(point) > range_squared:continue
 			if view != null and aimed and not view.component_in_view(owner,point,record.radius):continue
 			# Preserve feedback for a wrong variant; selection only affects ranking.
-			result.append({"type":"component","owner":owner,"sid":sid,"point":point,"radius":record.radius,"compatible":d.accepts == selected})
+			result.append({"type":"component","owner":owner,"sid":sid,"point":point,"radius":record.radius,"compatible":d.accepts == selected or (not mover_id(d).is_empty() and not part_for(owner,sid).is_empty())})
 	return result
 
 ## How far in front of a logical point the receiver surface may sit. The default
@@ -208,20 +228,24 @@ func receiving_bodies(owner: String, sid: String = "") -> Array:
 
 func access(check_approach: bool = true) -> String:
 	if game.target.get("discovery_only",false):return game._snap_guidance_message()
-	var wrong := wrong_part(game.target.owner,game.target.sid,selected_uid(game.selected_kind))
+	var wrong := wrong_part(game.target.owner,game.target.sid,part_for(game.target.owner,game.target.sid))
 	if not wrong.is_empty():return wrong.error
 	var equipment_error: String = game.equipment_access_error(game.target.owner)
 	if not equipment_error.is_empty():return equipment_error
 	var gate_error: String = EquipmentRegistry.gate_error(game,game.target.owner,game.target.sid)
 	if not gate_error.is_empty():return gate_error
+	var brings := mover(game.target.owner,game.target.sid)
+	if brings != null:
+		var away: String = brings.away_error(game.target.owner,game.target.sid)
+		if not away.is_empty():return away
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return "Out of reach"
 	var owner: String = game.target.owner
 	var policy_error: String = game.model.assembly_access_error(owner,game.target.sid)
 	if not policy_error.is_empty():return policy_error
 	var body: Node3D = game.assembly_node(owner)
 	if not game._visible(game.target.point,receiving_bodies(owner,game.target.sid),service_access(owner,game.target.sid),sight_depth(owner,game.target.sid)):
-		if game.targeting.turn_would_expose(game.target.point,owner):return game.targeting.turn_request(owner)
-		if game.targeting.tilt_would_expose(game.target.point,owner,sight_depth(owner,game.target.sid)):return "Tilt the stand"
+		var request: String = game.targeting.stand_request(game.target.point,owner,sight_depth(owner,game.target.sid))
+		if not request.is_empty():return request
 		return game.targeting.sight_refusal(game.target.point,receiving_bodies(owner,game.target.sid),service_access(owner,game.target.sid),sight_depth(owner,game.target.sid))
 	if check_approach and is_instance_valid(held_body):return game._carry_placement_error(slot_pose(game.target.owner,game.target.sid),held_body,body)
 	return ""
@@ -259,11 +283,16 @@ func placement_error(owner: String, sid: String, uid: String) -> String:
 	var a: Dictionary = game.model.assemblies[owner]
 	if a.parent.is_empty() and game.model.items.has(uid) and game.model.items[uid].kind in presentation.get(a.definition,{}).get("parent_hardware",[]):
 		return "Mount the %s on its carrier first." % preload("res://scripts/player_names.gd").inline(preload("res://scripts/player_names.gd").assembly(game.model,owner))
+	var brings := mover(owner,sid)
+	if brings != null:
+		if game.model.hands_occupied():return game.model.set_down_first()
+		if uid.is_empty() and str(a.slots[sid]).is_empty():return brings.fetch_error(owner,sid)
+		return game.model.placement_error(owner,sid,uid,brings.equipment_id)
 	return game.model.placement_error(owner,sid,uid)
 
 func attach() -> void:
 	var t: Dictionary = game.target
-	var item = selected_uid(game.selected_kind)
+	var item = part_for(t.owner,t.sid)
 	var wrong := wrong_part(t.owner,t.sid,item)
 	if not wrong.is_empty():
 		game.hud.toast(wrong.error)
@@ -274,6 +303,10 @@ func attach() -> void:
 	if not error.is_empty():game.hud.toast(error);return
 	error = placement_error(t.owner,t.sid,item)
 	if not error.is_empty():game.hud.toast(error);return
+	if mover(t.owner,t.sid) != null:
+		error = mover(t.owner,t.sid).slide_in(t.owner,t.sid,item)
+		if not error.is_empty():game.hud.toast(error)
+		game.hud.refresh();return
 	var result: Dictionary = game.model.install(t.owner,t.sid,item)
 	if not result.ok:game.hud.toast(result.error);return
 	if is_instance_valid(held_body):held_body.queue_free();held_body = null

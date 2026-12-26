@@ -307,8 +307,11 @@ def supports(S):
         for q in find(a):
             if not any(min(q.hi[i], c.hi[i])-max(q.lo[i], c.lo[i]) >= deep and all(min(q.hi[j], c.hi[j])-max(q.lo[j], c.lo[j]) > 0 for j in range(3) if j != i) for c in find(b)): bad.append(f"{q.key} doesn't reach {b}")
     return bad
+STAND_TURNS = [("land", "bands"), ("bandpins", "railbuild")]       # beam, bands and front rail use the skeleton's two floor stands one after the other
 def trestles(S):
-    """The neck at the bench: on every page its centre is between the two trestles, and nothing that goes on meets them. The foot and its straps come up from below, past everything."""
+    """The floor stands' turns. The neck at the bench: on every page its centre is between the two trestles, and nothing that goes on meets them. The foot and its straps come up from below, past everything."""
+    k = S["skeleton"]; ids = [g.id for g in k.pages]; before = lambda p: {p}.union(*[before(w) for w in k.waits(ids.index(p))])
+    late = [f"skeleton.{new} can start while the two floor stands still carry what {off} takes away" for off, new in STAND_TURNS if off not in before(new)]
     N = importlib.import_module("neck"); s = S["neck"]; bad, on, step = [f"neck.{g.id}: the crane has to lift the nest or the foot" for g in s.pages if g.id in ("plates", "footup") and not lifter(g.control, "crane")], [], [g.id for g in s.pages]; wall = lambda bs, n: [kit._Wall(b, n) for b in bs]
     for g in s.pages[:step.index("carry")]:
         early = step.index(g.id) < step.index("plates"); top = wall(N.trestles(14.875 if early else 14.85), "a trestle")+wall(N.shoes(14.875) if early else [], "a shoe"); new = [q for p in s.pieces if p.page == g.id for q in p.placed if g.id != "foot"]
@@ -320,10 +323,10 @@ def trestles(S):
         on += new
         if g.id != "foot": bad += [f"neck on its trestles, page {g.id}: {b}" for b in topples(on, top, (0, 0, -1), .004)]
         if g.id == "footup": bad += [f"neck: a strap meets {q.key} {q.piece.name}" for q in on if any(kit.meet(w, q, (0, 0, 0), 400) for w in wall(N.STRAPS, "a strap"))]
-    return bad
+    return bad+late
 SLING = (1.77, (.85, -.66), 13.26, 15.50, 1.80)      # the side covers' crane sling: two straps hooked under the rolled top edge at |X|, at these Y, up from the edge to a bar 2.0 m long above everything; it comes in from this far outside
 def sling(S):
-    """What hangs close to other parts passes them with its straps, from outside to home, and the straps with 20 mm of air (they are drawn that much thicker). The side covers, under the shoulder: straps and bar only. A front tie on the crane, from 0.6 m in front: one strap choked round the turnbuckle, held by the upper bar's shoulders, up in front of the rail to the hook."""
+    """What hangs close to other parts passes them with its straps, from outside to home, and the straps with 20 mm of air (they are drawn that much thicker). The side covers, under the shoulder: straps and bar only. A front tie on the floor hoist, which stands in front with its hook 2.70 up, from 0.6 m in front: one strap choked round the turnbuckle, held by the upper bar's shoulders, up in front of the rail to the hook."""
     hit = {}; wall = lambda shape, name: kit._Wall(shape, name); placed = lambda n, u: [(n, q) for q in [q for p in u.pieces for q in p.placed]+(kit.across(u) if u.second == "mirror" else [])]
     def tried(what, gear, there, far, n):
         for g in gear:
@@ -337,7 +340,7 @@ def sling(S):
         side = lambda ps: [(n, q) for n, q in ps if s*(q.lo[0]+q.hi[0]) >= 0]
         tried("the side cover's sling", [wall(kit.box(*sorted((s*(x-.045), s*(x+.045))), y-.07, y+.07, z, top), f"strap at Y{y}") for y in ys]+[wall(kit.box(*sorted((s*(x-.05), s*(x+.05))), mid-1.02, mid+1.02, top, top+.12), "bar")], [t for t in side(on) if t[1].hi[2] >= z], (s*far, 0, 0), 36)
         a, u, h = [(s*v[0], *v[1:]) for v in (T(1.335), U, T(1.36))]
-        tried("a front tie on the crane", [wall(kit.rod(a, u, .05, .061), "loop"), wall(kit.bar((h[0], 1.128, 13.93), (h[0], 1.17, 15.90), .09, .046, (0, 1, 0)), "strap"), wall(kit.box(h[0]-.15, h[0]+.15, 1.02, 1.32, 15.90, 16.30), "hook")]+[q for p in S["skeleton"].pieces if p.page == "tiebuild" for q in p.placed if s*q.lo[0] > 0], bare, (0, .6, 0), 30)
+        tried("a front tie on the hoist", [wall(kit.rod(a, u, .05, .061), "loop"), wall(kit.bar((h[0], 1.128, 13.93), (h[0], 1.17, 15.08), .09, .046, (0, 1, 0)), "strap"), wall(kit.box(h[0]-.05, h[0]+.05, 1.12, 1.24, 15.06, 15.20), "hook"), wall(kit.box(h[0]-.07, h[0]+.07, 1.10, 2.12, 15.20, 15.38), "hoist's arm")]+[q for p in S["skeleton"].pieces if p.page == "tiebuild" for q in p.placed if s*q.lo[0] > 0], bare, (0, .6, 0), 30)
     return list(hit.values())
 # Which cable each clip holds, by the clip's number; the combs hold a flat row where they stand on the flange.
 CLIPS = [(r"CH-195(@\d)?", "CH-193"), (r"CH-195@coil", "CH-191"), (r"CH-195@f\d", "CH-193-F"), (r"CH-195@p\d", "CH-906-E"), (r"CH-195@lp\d", "CH-906-E@l"), (r"CH-906-J(@1)?", "CH-906-H")]
@@ -399,6 +402,94 @@ def tips(S):
 def alone(n):
     """One sub-assembly's own check: its pieces against each other, their ways in, its room and its moving parts."""
     return [f"{n}: {b}" for b in kit.check(importlib.import_module(n).SUB, quiet=True)]
+SEAT_UP = 1.10                                                  # the trolley's deck is 0.86 up: you tip one end of a part, half its weight, up to a seat this high and push the rest after it; higher, and the crane or the hoist brings it
+def held(S, n, s, p, page):
+    """One of the crane's parts on its magnets: steel under each face, the load's middle, and magnets, rods and beam clear of what is built, from above to home."""
+    look, pts = kit.magnets_of(p.pn); face, tall, share, near = kit.MAGNET; q = p.placed[0]; m = kit.kg(p); pn, bad = kit.short(p.pn), []; k = max(range(3), key=lambda i: abs(look[i])); u, v = [i for i in range(3) if i != k]
+    if p.carry != "crane": bad.append(f"{pn} comes by {p.carry}, its magnets are the crane's")
+    to = lambda q, t: tuple(a*f+o for a, f, o in zip(t, q.flip, q.off)); at = [to(q, t) for t in pts]; G = [g for g in (tuple(q.lo[i]+(q.hi[i]-q.lo[i])*(c[i]+.5)/40 for i in range(3)) for c in ((a, b, c) for a in range(40) for b in range(40) for c in range(40))) if q.depth(g) > 0]; c = [sum(g[i] for g in G)/len(G) for i in range(3)]; c[:2] = kit.MIDDLE.get(pn, c[:2])
+    off = math.dist(*[[w[u], w[v]] for w in ([sum(a[i] for a in at)/len(at) for i in range(3)], c)]); least = 1
+    if off > near+.0005: bad.append(f"{pn}: its magnets stand {off*1000:.0f} mm off the middle of its weight")
+    for n_, a in enumerate(at):
+        steel = lambda x, y, z: q.depth([a[i]+look[i]*z+(x if i == u else y if i == v else 0) for i in range(3)]) > 0; spots = [(face*((i+.5)/16-.5), face*((j+.5)/16-.5)) for i in range(16) for j in range(16)]; rise = next((r/1000 for r in range(int(kit.SLACK*1000)+1) if not any(steel(x, y, r/1000+.001) for x, y in spots)), 0)
+        if rise: a = at[n_] = tuple(v+rise*w for v, w in zip(a, look)); pts = [tuple((v-o)*f for v, f, o in zip(b, q.flip, q.off)) for b in at]      # the finished face lies this much lower than this shape
+        least = min(least, sum(steel(x, y, -.002) for x, y in spots)/len(spots))
+        if any(steel(x, y, z) for x, y in spots for z in (.004, .02, .05, .085)): bad.append(f"{pn}: something of its own stands in a magnet's place")
+    if least < share: bad.append(f"{pn}: only {100*least:.0f} % of a magnet's face on steel")
+    built = s.pieces[:s.pieces.index(p)]; order = [g.id for g in s.pages]; there = [r for t in s.pieces if order.index(t.page) < order.index(p.page) or t.page == p.page and t in built for r in t.placed]
+    if n == "skeleton": there = [r for t in (t for j in ("base", "mounts") for t in S[j].pieces) for r in t.placed]+there
+    if p.page in STANDS_: there = [r for t in built if t.page == p.page for r in t.placed]
+    hit = set()
+    for q in p.placed:
+        there_ = there+p.placed[:p.placed.index(q)]; g = kit.gear([to(q, t) for t in pts], tuple(a*f for a, f in zip(look, q.flip)))
+        for a, b in zip(p.way, [*p.way[1:], (0, 0, 0)]):
+            for i in range(9):
+                o = [a_+(b_-a_)*i/8 for a_, b_ in zip(a, b)]; o = tuple(x*f for x, f in zip(o, q.flip))
+                for t in g: hit |= {f"{pn}, on its way in {math.hypot(*o):.2f} from home, its {t.key} meets {r.key} {r.piece.name}" for r in there_ if kit.meet(t, r, o, 200)}
+    bad += sorted(hit)[:3]
+    return bad, [pn, p.name, n, p.page, "magnets on", "magnets off", "crane", "magnet", len(pts), f"{face:.2f} x {face:.2f}", "; ".join("%.3f %.3f %.3f" % t for t in at), f"{m/len(at):.0f}", f"no thread; {100*least:.0f} % of a face on steel as drawn", round(m), "", ""]
+def flown(S, n, page, name, many, by, how, made, host, at, words):
+    """A finished unit on its magnets or straps: the load's middle between them, steel under each face, and nothing in the gear's way at home and 0.3 m above it."""
+    s = S[n]; order = [g.id for g in s.pages]; mine = lambda q: many == 1 or q.lo[0]+q.hi[0] > 0; unit = [q for p in s.pieces if p.page in made for q in p.placed if mine(q)]; bad = []; M, c = 0, [0, 0, 0]
+    for q in unit:
+        G = [[q.lo[i]+(q.hi[i]-q.lo[i])*(t[i]+.5)/22 for i in range(3)] for t in ((a, b, c_) for a in range(22) for b in range(22) for c_ in range(22))]; G = [g for g in G if q.depth(g) > 0] or [[(a+b)/2 for a, b in zip(q.lo, q.hi)]]; m = kit.kg(q.piece); M += m
+        g = [sum(g[i] for g in G)/len(G) for i in range(3)]; g[:2] = kit.MIDDLE.get(kit.short(q.key), g[:2]); c = [a+m*b for a, b in zip(c, g)]
+    c = [v/M for v in c]; gear, least, wall = [], 1, lambda b, t: kit._Wall(b, t); own = [q for q in unit if kit.short(q.key) in (host or ())]; steel = lambda p: any(q.depth(p) > 0 for q in own)
+    if how == "magnet":
+        off = math.dist([sum(a[i] for a in at)/len(at) for i in (0, 1)], c[:2]); spots = [(kit.MAGNET[0]*((i+.5)/16-.5), kit.MAGNET[0]*((j+.5)/16-.5)) for i in range(16) for j in range(16)]; up = []
+        if off > kit.MAGNET[3]+.0005: bad.append(f"{name}: its magnets stand {off*1000:.0f} mm off the middle of its weight, X {c[0]:.3f} Y {c[1]:.3f}")
+        for a in at: rise = next((r/1000 for r in range(int(kit.SLACK*1000)+1) if not any(steel((a[0]+x, a[1]+y, a[2]+r/1000+.001)) for x, y in spots)), 0); up.append((*a[:2], a[2]+rise)); least = min(least, sum(steel((a[0]+x, a[1]+y, a[2]+rise-.002)) for x, y in spots)/len(spots))
+        if least < kit.MAGNET[2]: bad.append(f"{name}: only {100*least:.0f} % of a magnet's face on steel")
+        gear = kit.gear(up, (0, 0, 1))
+    elif name == "Shoulder beam":
+        x, long = kit.BAR; top = max(q.hi[2] for q in unit)
+        if abs(c[0]) > kit.MAGNET[3]: bad.append(f"{name}: its middle stands {1000*c[0]:.0f} mm beside the lifting bar's")
+        for e in (1, -1): gear += [wall(kit.box(e*x-.025, e*x+.025, y, y+.006, 14.17, top+.02), "strap") for y in (-1.112, -.648)]+[wall(kit.box(e*x-.03, e*x+.03, c[1]-.03, c[1]+.03, top+.25, top+long), "chain")]
+        gear.append(wall(kit.box(-x-.10, x+.10, c[1]-.06, c[1]+.06, top+long, top+long+.12), "lifting bar"))
+    there = [q for t in s.pieces if order.index(t.page) < order.index(page) and t.page not in made for q in t.placed] if n == "skeleton" else []
+    if n == "neck" and page == "land": there = [q for p in S["skeleton"].pieces if p.page not in ("tiebuild", "ties", "wind") for q in p.placed]
+    if n == "skeleton": there += [q for j in ("base", "mounts") for t in S[j].pieces for q in t.placed]
+    hit = {f"{name}, {up_:.1f} m above its place: its {g.key} meets {r.key} {r.piece.name}" for up_ in (0, .3) for g in gear for r in there+unit*(how == "magnet") if kit.meet(g, r, (0, 0, up_ if r not in unit else 0), 200)}
+    bad += sorted(hit)[:4]; on = {"magnet": ("magnets on", "magnets off"), "bar": ("hung on the bar", "off the bar"), "strap": ("strap on", "strap off")}[how]
+    return bad, ["", name, n, page, *on, by, how, len(at), f"{kit.MAGNET[0]:.2f} x {kit.MAGNET[0]:.2f}" if at else "", "; ".join("%.3f %.3f %.3f" % a for a in at), f"{M/len(at):.0f}" if at else "", words+(f"; {100*least:.0f} % of a face on steel as drawn" if at else ""), round(M), "", ""]
+STANDS_ = ("beam", "bands", "railbuild")                        # the skeleton's pages built on the floor stands, with nothing of the lift near
+def eyes(S):
+    """kit.EYES and kit.MAGNETS against the pieces: metal round every thread, the hook over the middle of the weight, the load of an eye, what closes the thread later, and no trolley where the seat is too high for it. Writes eyes.csv and lift-actions.csv."""
+    import csv; bad, rows, work = [], [], collections.defaultdict(lambda: [0]*5); first = [(n, S[n]) for n in ("base", "skeleton", "neck")]; every = [q for s in S.values() for p in s.pieces for q in p.placed]
+    for n, s in first:
+        lifted = {p.pn for p in s.pieces if kit.heavy(p.pn) in ("hoist", "crane") or p.carry in ("hoist", "crane")}
+        for p in s.pieces:
+            pn = kit.short(p.pn); base = kit.eyed(pn); page = next(g for g in s.pages if g.id == p.page); once = pn == kit.BY_HAND_ONCE
+            up = min(q.lo[2] for q in p.placed)-{"lift up": 10.30, "lift down": 12.40}.get(page.where, 13.85) if n == "neck" or page.where.startswith("lift") else .80
+            if p.carry == "trolley" and up > SEAT_UP: bad.append(f"{pn} {p.name} comes on the trolley, but sits {up:.2f} up, over {SEAT_UP}")
+            if p.pn in lifted and base not in kit.EYES and base not in kit.NO_EYE and not kit.magnets_of(pn): bad.append(f"{pn} comes by {p.carry}, but has neither eye, magnet nor strap in kit")
+            if base in kit.NO_EYE: work[n, p.page][0] += len(p.placed); work[n, p.page][3] += len(p.placed); rows.append([pn, p.name, n, p.page, "comes in it", "with the hook", p.carry, "", 0, "", "", "", kit.NO_EYE[base], round(kit.kg(p)), "", ""]); continue
+            if kit.magnets_of(pn): w = work[n, p.page]; k = len(p.placed); w[0] += k; w[3] += k; wrong, row = held(S, n, s, p, page); bad += wrong; rows.append(row); continue
+            if base not in kit.EYES: continue
+            by, d, look, pts = kit.EYES[base]; w = work[n, p.page]; k = len(p.placed); w[0] += k; w[1] += 2*len(pts) if once else 0; w[2] += len(pts)*k*(base in kit.PLUGGED); w[3] += k; w[4] += 2*len(pts)*k; num, deep, straight, angled = kit.EYE[d]; q = p.placed[0]; m = kit.kg(p); top = max(a.hi[2] for a in p.add);
+            if by != p.carry: bad.append(f"{pn} comes by {p.carry}, its eyes are for the {by}")
+            G = [g for g in (tuple(q.lo[i]+(q.hi[i]-q.lo[i])*(k[i]+.5)/20 for i in range(3)) for k in ((a, b, c) for a in range(20) for b in range(20) for c in range(20))) if q.depth(g) > 0]; c = [sum(g[i] for g in G)/len(G) for i in range(3)]
+            at = [tuple(v*w+o for v, w, o in zip((*t[:2], top if len(t) < 3 else t[2]), q.flip, q.off)) for t in pts]; flat = [i for i in range(3) if not look[i]]; off = max(abs(sum(t[i] for t in at)/len(at)-c[i]) for i in flat)
+            half = math.dist(*[[t[i] for i in flat] for t in at])/2 if len(at) > 1 else 0; slant = math.degrees(math.asin(max(0, half-.012)/.34 if by == "hoist" else abs(kit.BAR[0]-half)/kit.BAR[1])); each = m/len(at)/math.cos(math.radians(slant))
+            if off > .04: bad.append(f"{pn}: its eyes stand {off*1000:.0f} mm off the middle of its weight")
+            if slant > 45 or each > (angled if slant > 1 else straight): bad.append(f"{pn}: {each:.0f} kg on an M{d} eye at {slant:.0f} degrees")
+            thread = kit.threads(base) or [((*t[:2], top if len(t) < 3 else t[2]), look, d) for t in pts]; least = 9; open_ = 0; cover, naked = set(), set()
+            for q in p.placed:
+                for t, l, _ in thread:
+                    a = (*t[:2], top if t[2] is None else t[2]); u = [i for i in range(3) if not l[i]]
+                    for k in range(8):
+                        for z in (.001, .007, deep-.006, deep, deep+.002):
+                            b = [a[i]-l[i]*z for i in range(3)]; b[u[0]] += (d/2000+.004)*math.cos(k*math.pi/4); b[u[1]] += (d/2000+.004)*math.sin(k*math.pi/4); least = min(least, q.depth([b[i]*q.flip[i]+q.off[i] for i in range(3)]) if q.piece is p else 9)
+                    over = next((r.key for z in (.0015, .012, .03, *[.012*k for k in range(4, 84)]) for b in [[(a[i]+l[i]*z)*q.flip[i]+q.off[i] for i in range(3)]] for r in every if r is not q and not r.key.startswith("L-12016") and all(r.lo[i] <= b[i] <= r.hi[i] for i in range(3)) and r.depth(b) > 0), None); cover |= {over}-{None}; open_ += not over; naked |= {l} if not over else set()
+            if least <= 0: bad.append(f"{pn}: less than 4 mm of metal beside or under an eye's thread")
+            if naked-set(kit.PLUGGED.get(base, ())) and base not in kit.BARE: bad.append(f"{pn}: {open_} of its threads look at open air in the finished chest, without a plug")
+            if base in kit.PLUGGED and not open_: bad.append(f"{pn} has plugs, but all its threads lie under {sorted(cover)}")
+            rows.append([pn, p.name, n, p.page, "by hand on the first, then fitted" if once else "comes fitted", "by hand on the first, then with the hook" if once else "with the hook", by, num, len(pts), f"M{d} x {deep*1000:.0f}", "; ".join("%.3f %.3f %.3f" % t for t in at), f"{each:.0f} of {angled if slant > 1 else straight}", ("closed by L-12016" if base in kit.PLUGGED else "under "+" ".join(sorted(cover)[:3])+(f"; {kit.BARE[base]}" if naked else "") if cover else kit.BARE.get(base, "")), round(m), "; ".join("%.3f %.3f %.3f" % t for t, l, _ in thread if l != look), "__001 by the upper set, __002, turned over, by the second" if base in kit.TURNED else ""])
+    for u in kit.UNITS: work[u[0], u[1]][0] += u[3]; work[u[0], u[1]][3] += u[3]; wrong, row = flown(S, *u); bad += wrong; rows.append(row)
+    with open(os.path.join(kit.HERE, "eyes.csv"), "w", newline="", encoding="utf-8") as f: w = csv.writer(f, lineterminator="\n"); w.writerow("part_no,name,list,page,eye_in,eye_out,lifted_by,eye_no,eyes,thread,where_x_y_z,kg_on_each_of_allowed,thread_afterwards_or_other_gear,kg,second_set_on_its_underside,which_piece_hangs_by_which".split(",")); w.writerows(rows)
+    with open(os.path.join(kit.HERE, "lift-actions.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n"); w.writerow("list,page,lifts,hook_or_magnets_on,let_go,eyes_by_hand,plugs_by_hand,bar_on_and_off,actions,with_every_eye_by_hand,which_threads".split(",")); T = [[n, g.id, a, a, a, b, c, r, 2*a+b+c+r, 2*a+e+c+r, "; ".join(f"{kit.short(p.pn)}__001 upper set, __002 the set on its underside, which then lies on top" for p in s.on(g) if kit.eyed(p.pn) in kit.TURNED)] for n, s in first for g in s.pages for a, b, c, d, e in [work.get((n, g.id), [0]*5)] for r in [2*((n, g.id) in kit.BAR_PAGES)] if a]; T.append(["all", "", *[sum(r[i] for r in T) for i in range(2, 10)], ""]); w.writerows(T); print("Lifts and actions by hand:", dict(zip("lifts hook_on let_go eyes plugs bar actions with_every_eye_by_hand".split(), T[-1][2:10])))
+    print(f"Lifting eyes: {sum(bool(r[6]) and bool(r[0]) for r in rows)} parts, {len(bad)} wrong"); return bad
 def main():
     S = subs(); own, hard, ready, md = set(), collections.Counter(), [], []; bad = []; tot = collections.Counter()
     print(f"{'':10} pieces numbers pages minutes  states")
@@ -424,9 +515,10 @@ def main():
     home = {kit.short(p.pn) for s in S.values() for p in s.pieces if (m := re.match(r"CH-(\d{3})", p.pn)) and kit.within(s.numbers, m[1])}
     bad += [f"{p.pn} in {n} is outside its numbers and no other sub-assembly has it" for n, s in S.items() for p in s.pieces if p.pn.startswith("CH-") and kit.short(p.pn) not in home]
     for n, s in S.items():                    # a parts list is written by its own NAME.py: say so when that wasn't run after a change
-        with open(os.path.join(HERE, n+".csv"), encoding="utf-8") as f: listed = {r["part_no"] for r in csv.DictReader(f)}-{""}
+        with open(os.path.join(HERE, n+".csv"), encoding="utf-8") as f: listed = {r["part_no"] for r in csv.DictReader(f) if not r["part_no"].startswith("E-")}-{""}
         if odd := sorted(listed ^ {kit.short(p.pn) for p in s.pieces+s.lefts}): bad.append(f"{n}.csv is out of date ({', '.join(odd[:4])}): run {n}.py")
     if "turns" in sys.argv: bad += turnovers(S)
+    if "eyes" in sys.argv: bad += eyes(S)
     if "fit" in sys.argv:
         import shapes
         pairs, twins = shapes.look(S); bad += [f"{k} {name} is {what}" for k, name, what, _ in pairs]+[f"{a} {x} and {b} {y} are the same shape" for a, x, b, y in twins]; print(f"\nOne number, one shape: {len(pairs)} numbers with two shapes or a wrong side, {len(twins)} shapes with two numbers")

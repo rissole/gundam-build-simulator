@@ -130,8 +130,9 @@ def lifting_post(o):
         (263, 61), (274, jaw), (338, jaw), (349, 61),
         (364, 61), (391, 53), (413, 51), (570, 51),
         (592, 53), (609, 58), (622, 68), (628, 76),
-        (633, 80), (699, 80), (711, 76), (725, 62),
-        (730, 49), (730, 33), (726, 29), (722, 29), (719, 26)])
+        # Flat and whole on top: the crane's magnet stands there.
+        (633, 80), (694, 80), (698, 77), (704, 77), (708, 80),
+        (725, 80), (730, 75)])
     r.holes(o)
     finish_edges(o, 2230)
 
@@ -355,6 +356,7 @@ def return_spring(o):
 
 r.as_drawn(307, 'Ground bearing ball fitted to the cam dimple and latch bore')
 r.as_drawn(302, 'Both pad faces carry load and the skirt surrounds the entire rim')
+r.plain(261, 'The crane\'s magnet stands on the whole top', '+Z')
 r.plain(366, 'The full underside bears on the bottom plate between the two fixing tabs', '-Z')
 r.coil(306, 'Four turns of 1.4 mm wire between the latch pocket and click ball')
 r.coil(311, 'Six turns of 1.5 mm wire between the slide and end cap')

@@ -456,6 +456,10 @@ func held_build() -> String:
 func build_prepared(owner: String) -> bool:
 	return model.milestone(owner,"prepared")
 
+## Whether all of a build is on, whichever name its parent takes it by.
+func build_finished(owner: String) -> bool:
+	return build_prepared(owner) or model.milestone(owner,"ready")
+
 func build_complete(owner: String) -> bool:
 	var assembly: Dictionary = model.assemblies[owner]
 	return not assembly.parent.is_empty() and model.milestone(assembly.parent,assembly.parent_slot+"_secured")

@@ -70,7 +70,7 @@ func supply_pages(before: Array, to_come: Array) -> void:
 		if not step.definition.slots.is_empty():
 			var error: String = stages.fill_whole(build,step.definition.slots)
 			expect(error.is_empty(),"setup: "+step.definition.title+" "+error)
-	# A supplied knob or nut brings its page's turns with it; the pages to come make their own.
+	# A supplied knob screw or final chamber pin brings its page's turns with it; the pages to come make their own.
 	for step in to_come:
 		for objective in step.definition.objectives:crank().engines[BUILD].made.erase(objective.get("command",""))
 	work_on(BUILD)
@@ -170,6 +170,8 @@ func grasped() -> bool:
 		if lifts():break
 		tried.append(told())
 	expect(lifts(),"aiming at "+build+" targets it: "+"; ".join(tried))
+	var whole: bool = game.model.assemblies[build].slots.values().all(func(uid):return not str(uid).is_empty())
+	if target().get("type","") == "assembly":expect(("Unfinished" in shown()) != whole,build+" is called unfinished only while it is: "+shown().replace("\n"," | "))
 	driver.tap(KEY_E)
 	await frames(3)
 	expect(at(build) == "held","E lifts it off the bench: "+at(build)+" "+toast())

@@ -9,10 +9,10 @@ extends "res://scripts/equipment.gd"
 const RigSounds = preload("res://scripts/rig_sounds.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const Names = preload("res://scripts/player_names.gd")
-## Command -> {"to": the end it turns to (1 open), "after": the move before it, "sprung": whether
-## the spring has to be in}.
-const MOVES := {"open":{"to":1.0,"after":"","sprung":false},"shut":{"to":0.0,"after":"open","sprung":false},
-	"throttle":{"to":1.0,"after":"","sprung":true},"let_go":{"to":0.0,"after":"throttle","sprung":true}}
+## Command -> {"to": the end it turns to (1 open), "after": the move before it, "throat": whether
+## the throat and its chamber have to be in}.
+const MOVES := {"open":{"to":1.0,"after":"","throat":false},"shut":{"to":0.0,"after":"open","throat":false},
+	"throttle":{"to":1.0,"after":"","throat":true},"let_go":{"to":0.0,"after":"throttle","throat":true}}
 const LABELS := {"open":"Turn the hand knob open","shut":"Turn the hand knob shut","throttle":"Turn the hand knob open","let_go":"Let go of the hand knob"}
 const UNTRIED := "Open the throat with the hand knob and let go first."
 ## Radians a pixel, as the stand dials; how near an end it goes the rest of the way by itself;
@@ -72,9 +72,16 @@ func _filled(build: String, sid: String) -> bool:
 
 ## Whether the plug's nut holds the spring down, so that it pushes the engine shut.
 func sprung(build: String) -> bool:return engines[build].spec.has("nut") and _filled(build,engines[build].spec.nut)
-## The knob is on and in reach: the head cover isn't over it. The motor turns along.
-func turns(build: String) -> bool:
-	return engines[build].spec.knob.all(func(sid):return _filled(build,sid)) and not covered(build)
+func _connected(build: String) -> bool:
+	var spec: Dictionary = engines[build].spec
+	var fitted := func(sid):return _filled(build,sid)
+	return spec.knob.all(fitted) and spec.linkage.all(fitted)
+
+## The spring works as soon as its nut is on. Only the secured chamber can prove the throat.
+func _secured(build: String) -> bool:
+	return sprung(build) and engines[build].spec.throat.all(func(sid):return _filled(build,sid))
+
+func turns(build: String) -> bool:return _connected(build) and not covered(build)
 func covered(build: String) -> bool:return engines[build].spec.has("cover") and _filled(build,engines[build].spec.cover)
 
 func opened(build: String) -> float:return engines[build].angle/deg_to_rad(engines[build].spec.open)
@@ -90,7 +97,7 @@ func _turn_to(build: String, angle: float) -> void:
 	var made: Dictionary = engine.made
 	for name in MOVES:
 		var move: Dictionary = MOVES[name]
-		if engine.angle == move.to*open and (move.after.is_empty() or made.has(move.after)) and (not move.sprung or sprung(build)):made[name] = true
+		if engine.angle == move.to*open and (move.after.is_empty() or made.has(move.after)) and (not move.throat or _secured(build)):made[name] = true
 	if engine.angle in [0.0,open]:_sound("clunk" if engine.angle > 0.0 or not sprung(build) else "clack",build)
 
 func _sound(name: String, build: String) -> void:
@@ -135,22 +142,28 @@ func _mesh(build: String, sid: String) -> MeshInstance3D:
 		if child is MeshInstance3D and child.get_meta("slot_id","") == sid:return child
 	return null
 
-## With the crank out nothing holds the throttle: it is where the parts go in, and to be tried again.
+## Undo only invalidates the moves that relied on the piece that came off.
 func _model_changed() -> void:
 	for build in engines:
-		if _filled(build,engines[build].spec.crank[0]):continue
-		engines[build].angle = 0.0;engines[build].made = {}
+		var engine: Dictionary = engines[build]
+		if not _connected(build):
+			engine.angle = 0.0
+			engine.made.clear()
+		elif engine.made.has("throttle") and not _secured(build):
+			engine.made.erase("throttle")
+			engine.made.erase("let_go")
 
 func supplied(owner: String, slot: String) -> void:
 	if not engines.has(owner):return
 	var spec: Dictionary = engines[owner].spec
 	if slot == spec.knob.back():engines[owner].made.merge({"open":true,"shut":true},true)
-	if slot == spec.get("nut",""):engines[owner].made.merge({"throttle":true,"let_go":true},true)
+	if slot in spec.throat and _secured(owner):engines[owner].made.merge({"throttle":true,"let_go":true},true)
 
 ## The cover shuts the knob in, so the throat has been opened and let go before.
 func placement_error(owner: String, slot: String) -> String:
 	if not engines.has(owner) or slot != engines[owner].spec.get("cover","") or engines[owner].made.has("let_go"):return ""
-	return UNTRIED
+	# Let the model name the missing hardware before asking for the test.
+	return UNTRIED if _secured(owner) else ""
 
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	if reason != UNTRIED:return []

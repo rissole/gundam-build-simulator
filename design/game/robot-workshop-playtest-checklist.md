@@ -3,6 +3,10 @@
 Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 
+## Assembly recovery feedback, 2026-12-26
+
+The player questioned the value of Z now that fitting is constrained and asked how much work removing it saves. Keep physical releases, lift-off and recovery independent of the keyboard shortcut. The power core must be able to leave its rig in both build orders before retiring Z. A separate pause-menu action for loose parts remains an option.
+
 ## Workshop look, played by the user 2026-12-26
 
 On main since 26 Dec 11:52. **Load:** "Left-foot frame" (`./play.command -- --stage=foot`); the first three show as soon as the stage loads.
@@ -35,8 +39,8 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Floor hoist — 2026-12-26](#floor-hoist--2026-12-26): 2 open (how it feels in hand; a rear foot out of its rack unaided; new text)
 - [Chest's largest parts on floor racks — 2026-12-26](#chests-largest-parts-on-floor-racks--2026-12-26): 1 open (find a part by its number; 27 cards)
 - [Chest lift — 2026-12-26](#chest-lift--2026-12-26): 2 open (its weight, the way out of the pit; new texts)
-- [Calf engine on the workbench — 2026-12-26](#calf-engine-on-the-workbench--2026-12-26): 8 open (all 203 pieces by hand on 27 pages, the last stage before the finished robot; new text)
-- [Chest base — 2026-12-26](#chest-base--2026-12-26): 3 open (both side beams flown onto the chest lift; new texts)
+- [Calf engine on the workbench — 2026-12-26](#calf-engine-on-the-workbench--2026-12-26): 8 open (203 pieces on 27 pages, with a trolley for carbon bricks, the last stage before the finished robot; new text)
+- [Chest base — 2026-12-26](#chest-base--2026-12-26): 10 open (215 pieces across three chest base chapters)
 - [Calf engine parts on their shelves — 2026-12-26](#calf-engine-parts-on-their-shelves--2026-12-26): 1 open (75 part numbers in aisles 1 and 5 and the bank; new part names)
 - [Chest parts on their shelves — 2026-12-26](#chest-parts-on-their-shelves--2026-12-26): 1 open (142 part numbers in aisle 6 and the bank; 1 sign, new part names)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
@@ -234,15 +238,42 @@ New text, to object to in play: "Chest lift" Raise / Lower, "Pit ladder" Climb o
 
 ## Chest base — 2026-12-26
 
-A new stage: the first two beams of the chest, flown with the crane from the chest rack onto the raised chest lift. Both lie on the rack side by side from a new game on; the stages after this one go on without them. Tests with real keys and mouse are green and pictures inspected; not played.
+The whole base of the chest is a build now, 215 pieces on 49 pages: the crane flies the beams, the spine and the front floor, the floor hoist hangs the rear feet, posts and track beams, the parts trolley brings the keel, floors, front feet and treads, and the hands do the rest. At the end the floor over your head goes down with the lift and you walk on it. The stages after it go on without it. Tested with real keys and mouse as the branch's report says; not played.
 
-All items: **Load** "Chest base" (`./play.command -- --stage=chest_base`).
+**Load** "Chest base" (`./play.command -- --stage=chest_base`):
 
-- [ ] **Go to** CHEST BASE · STEP 1 OF 2, "First beam": it shows as soon as the stage loads. Ride the crane to the chest rack and take the beam that glows. **Judge:** did you find the way there without help? The straight way is shut; the crane's panel says to steer round the left lift.
+- [ ] **Go to** CHEST BASE · STEP 1 OF 10, "First beam": it shows as soon as the stage loads. Ride the crane to the chest rack and take the beam that glows. **Judge:** did you find the way there without help? The straight way is shut; the crane's panel says to steer round the left lift.
 - [ ] Same step: land the beam on the chest lift. **Judge:** is it clear where the beam goes, and when it is down?
-- [ ] **Go to** STEP 2 OF 2, "Second beam". **Judge:** is a second trip with the same moves still fun?
+- [ ] **Go to** STEP 2 OF 10, "Second beam". **Judge:** is a second trip with the same moves still fun?
+- [ ] **Go to** STEP 6 OF 10, "Keel": roll the parts trolley to the shelf and slide the keel on, then into the base. **Judge:** did you know what to do with the trolley without help?
 
-New text, to object to in play: "Chest base", "Crane both side beams onto the chest lift.", "First beam", "Crane the first side beam from the chest rack onto the chest lift.", "Second beam", "Crane the second side beam from the chest rack onto the chest lift.", "Raise the chest lift first.", "Set the first side beam on the chest lift first.", "Finish the chest base before you lower the lift.", and on a beam in the rack "Lift the side beam with the crane." From the review: "Chest lift: Raise the lift" (new, in the step while the lift is down), "Open the upper gantry." → "Steer the crane round the left lift." (only where the load lies beside the gantry, not behind its opening), "Roll the parts trolley away from the chest lift." (new; the same for the floor hoist and the chest rack), "Move the mobile platform away from the chest lift.", "Move the loose … away from the chest lift.".
+**Load** "Chest base legs" (`./play.command -- --stage=chest_base_legs`):
+
+- [ ] **Go to** CHEST BASE LEGS · STEP 1 OF 20, "Rear feet": it shows as soon as the stage loads. Hang a foot on the floor hoist, turn it and roll it in. **Judge:** is it plain how high and which way round the foot has to hang?
+- [ ] **Go to** STEP 5 OF 20, "Leg posts": the posts stand in aisle 6. **Judge:** is driving a post out of the aisle and lowering it over its blade a good moment, or a chore by the fourth?
+- [ ] **Go to** STEP 10 OF 20, "First spine block". **Judge:** are six crane trips in a row too many?
+
+**Load** "Chest base floor" (`./play.command -- --stage=chest_base_floor`):
+
+- [ ] **Go to** CHEST BASE FLOOR · STEP 2 OF 19, "Track beams": trolley first, then the hoist takes them off its deck. **Judge:** did the change from trolley to hoist make sense?
+- [ ] **Go to** STEP 5 OF 19, "Rail screws". **Judge:** does work over your head at 2 m feel good or tiring?
+- [ ] **Go to** STEP 16 OF 19, "Send it down". **Judge:** does the floor coming down to be walked on feel like a reward?
+
+New text, to object to in play:
+
+- Stages and chapters: "Chest base", "Chest base legs", "Chest base floor"; "Lay the beams, keel and floor of the chest's base on the chest lift.", "Stand the four legs, the spine and the ledges on the chest's base.", "Build the cockpit's track and floor over your head, then lower them."
+- Pages: every title and goal in `chest_base` of `game/workshop/tools/author_chest_build.py` (`PAGES`), such as "Leg posts", "Lower a leg post over the blade of each leg shoe with the floor hoist."
+- Lift: "Raise the chest lift first.", "Lower the chest lift first.", "Set the first side beam on the chest lift first.", "Finish the chest base before you lower the lift.", "Step out from under the chest base.", "Chest lift: Raise the lift", "Chest lift: Lower the lift".
+- Trolley: "Load the … on the parts trolley.", "Roll the parts trolley up to the …", "Clear the parts trolley's top deck first.", "Wait for the … to lie still.", "Pump the … off the parts trolley, or unhook it."; verbs "Slide on", "Slide in", "Put back".
+- Floor hoist: "Hook the … on the floor hoist.", "Take the … on the hook to its own side.", "Roll the … up to the …", "Roll the … up to its place.", "Turn the …", "Pump the … up to its place.", "Lower the … to its place.", "Roll the … in line with its place.", "Roll the … in.", "Pump the … up over its place.", "Lower the … in.", "Unhook the …, or pump it up."; verb "Turn".
+- Crane: on a load in the rack "Lift the … with the crane."; "Open the upper gantry." → "Steer the crane round the left lift." (only where the load lies beside the gantry, not behind its opening); "Roll the parts trolley away from the chest lift." (the same for the floor hoist and the chest rack), "Move the mobile platform away from the chest lift.", "Move the loose … away from the chest lift.".
+
+Review changes
+
+- Track beams · “Lower the track beams onto the arms with the floor hoist.” → “Bring the track beams by trolley, then lower them onto the arms with the floor hoist.”
+- Track beams · new “Angle the hoist between the rear feet for the rear beams.”
+- Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
+- New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
 ## Power core shell — 2026-12-26
 
@@ -488,7 +519,7 @@ It is a chapter and a stage of its own, "Calf engine", the last before the finis
 workbench; plug, chamber and bell are put together on another, carried over and set in. The crank turns: the knob draws the throttle back, and once
 the big spring is in it snaps shut when you let go. Either of the two of each first piece on the shelves will do. Tested with real keys, not played.
 
-All in "Calf engine" (`./play.command -- --stage=leg_engine`):
+All in the “Calf engine” chapter of "Calf engine" (`./play.command -- --stage=leg_engine`):
 
 - [ ] **Load** the stage. **Go to** STEP 1 OF 27, "Rod guide"; it shows as soon as the stage loads. **Judge:** do you find the bulkhead and hang it on a
   workbench without looking for the way?
@@ -508,6 +539,19 @@ New text:
 - What is put together on its own: "Plug", "Chamber", "Bell".
 - Prompt "Hand knob"; rows "Turn the hand knob open", "Turn the hand knob shut", "Let go of the hand knob". Refusals "Screw the hand knob on first.", "Take
   the head cover off first." and, at the head cover, "Open the throat with the hand knob and let go first."
+
+Review changes
+
+- Rod guide · “Bolt the rod guide into the bulkhead, then press both guide bushes into the guide.” → “Fit the rod guide to the bulkhead, press in both guide bushes, then bolt down the guide.”
+- Throttle rod · “Turn the engine half round. Slide the throttle rod through both bushes, then lock the yoke on the rod with the spring ring.” → “Turn the engine until the injectors face away. Slide the throttle rod through both bushes, then lock the yoke on the rod with the spring ring.”
+- Spring and plug · “Turn the engine back. Stand the spring round the rod guide, set the plug over it and pull the plug down with the big nut.” → “Turn the engine until the injectors face you. Stand the spring round the rod guide, set the plug over it and pull the plug down with the big nut.”
+- Carbon lining · “Stand the twelve carbon bricks round the injectors, spring the hoop round them, then lay the throat ring on them.” → “Bring all twelve carbon bricks on the parts trolley. Stand the bricks round the injectors, fit the hoop and lay the throat ring on top.”
+- Chamber · “Set the chamber over the bricks. Turn the engine side on and roll it with TILT to drive the twelve pins in all round.” → “Set the chamber over the bricks. Turn the engine side on, then tilt the engine to drive in all twelve pins.”
+- Open and shut · “Roll the engine until the hand knob's side is up. Turn the knob to open the throat, then let go: the spring shuts it.” → “Tilt the engine until the hand knob is on top. Turn the hand knob to open the throat, then let go to close the throat.”
+- Retaining ring · “Turn the bell's end to you and slide the retaining ring onto the chamber.” → “Turn the chamber's open end towards you and slide the retaining ring onto the chamber.”
+- Belt · “Turn the engine half round. Spring the belt wire into the chamber's groove, then push the belt on over it.” → “Turn the engine until the crank faces you. Spring the belt wire into the chamber's groove, then push the belt on over it.”
+- The player chose option A on 26 December, brighter metal only. Keep the original workbench lighting.
+- Completed assemblies no longer say “Unfinished”. H-24050 and LG-638 shelf prompts changed from “Carry” to “Take”.
 
 ## Calf engine parts on their shelves — 2026-12-26
 

@@ -104,9 +104,9 @@ func needed() -> Dictionary:
 			seen[owner+"/"+sid] = true
 			var slot: Dictionary = game.model.slot_definition(owner,sid)
 			var kind := str(slot.get("accepts",""))
-			if kind.is_empty() or slot.get("support_required",false) or not game.bins.has(kind):continue
+			if kind.is_empty() or (slot.get("support_required",false) and not trolley.heavy(kind)) or not game.bins.has(kind):continue
 			var carry := str(parts[kind].get("carry_class","hand"))
-			if carry=="equipment":continue
+			if carry=="equipment" and not trolley.heavy(kind):continue
 			if int(have.get(kind,0)) > 0:have[kind] -= 1;continue
 			if int(stock.get(kind,0)) <= 0:continue
 			if carry=="pocket":

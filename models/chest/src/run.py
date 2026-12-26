@@ -39,8 +39,8 @@ def facts(run, work, log):
         if l.startswith('FACT '): _, pn, t = l.rstrip().split(' ', 2); more.setdefault(pn, []).append('  '+t)
     said = subprocess.run([sys.executable, 'models/chest/src/design.py', 'facts', run], capture_output=True, text=True); out = []
     if said.returncode: raise SystemExit('NO  design.py facts: '+said.stderr[-400:])
-    for block in re.split(r'\n(?=CH-)', said.stdout.strip()): out += [block, *more.pop(block.split(' ')[0], ['  NO  not measured']), '']
-    open(f'{work}/facts.txt', 'w', encoding='utf-8').write('\n'.join(out)); print(f'facts.txt: {len(out)//2 and sum(o.startswith("CH-") for o in out)} parts, {sum(map(len, out))//1000} KB'+(f', left over {list(more)}' if more else ''))
+    for block in re.split(r'\n(?=CH-|OR-)', said.stdout.strip()): out += [block, *more.pop(block.split(' ')[0], ['  NO  not measured']), '']
+    open(f'{work}/facts.txt', 'w', encoding='utf-8').write('\n'.join(out)); print(f'facts.txt: {len(out)//2 and sum(o.startswith(("CH-", "OR-")) for o in out)} parts, {sum(map(len, out))//1000} KB'+(f', left over {list(more)}' if more else ''))
 
 
 def main():
@@ -59,7 +59,7 @@ def main():
         try: code = subprocess.run(['sandbox-exec', '-p', fence(run), BLENDER, '--background', '--factory-startup', '--python-exit-code', '1', '--python', *call], stdout=f, stderr=subprocess.STDOUT, timeout=2400).returncode
         except subprocess.TimeoutExpired: code = 'stopped after 40 minutes'
     if how == 'start' and not code: facts(run, work, log)
-    lines = [l.rstrip()[:260].replace(ROOT+'/', '') for l in open(log, errors='replace') if re.match(r'(ok |NO |PASS|FAIL|LOOK|CH-|    CH-|    \d)|.*(Error|line \d+, in)', l)]
+    lines = [l.rstrip()[:260].replace(ROOT+'/', '') for l in open(log, errors='replace') if re.match(r'(ok |NO |PASS|FAIL|LOOK|CH-|OR-|    CH-|    \d)|.*(Error|line \d+, in)', l)]
     print(*lines[:SHOW], sep='\n')
     if len(lines) > SHOW: print(f'... {len(lines)-SHOW} more in {log}')
     print(f'{time.time()-t:.0f} s, Blender ended with {code}'); raise SystemExit(bool(code))

@@ -8,6 +8,7 @@ extends SceneTree
 ## "first" lists what the player does before the picture (stand, look, press E); "holding" is the part it must give.
 ## "page" is a manual page's title: the stage's work is done as the manual tracks it up to that page, or to its
 ## objective "row" (from 0; what is already done is passed), as the cue walk does it. "by" a build: feet and look are measured from the stand it hangs on, "turned" there by TURN and TILT. "wound" sets how far a pipe or hose end is on, 0 to 1.
+## "trolley" stands the parts trolley at x, z and turn ("at") with heavy kinds on its deck ("load").
 ## "lift" is how high the chest lift's frame stands (1.0, parked, without it).
 ## "blocked" is a point where something solid, unseen, stands in the way, for a control that shows what it refuses.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
@@ -138,6 +139,15 @@ func _swing(stands: Node, station: String, turned: Array) -> void:
 	var stand: Dictionary = stands.spans[station] if stands.spans.has(station) else stands.stands[station]
 	stand.turn = deg_to_rad(turned[0]);stand.tilt = deg_to_rad(turned[1]);stands._pose(station)
 
+## The parts trolley where a place wants it, with heavy parts from their shelves on it.
+func set_trolley(wanted: Dictionary) -> void:
+	if wanted.is_empty():return
+	var trolley: Node3D = game.equipment.get_equipment("parts_trolley")
+	for uid in game.model.uids_at("trolley"):game.model.set_item_location(uid,"bin")
+	for kind in wanted.get("load",[]):game.model.slide_part(game.model.find_item(kind,"bin"),"bin","trolley")
+	trolley._reconcile();trolley._stand(Transform3D(Basis(Vector3.UP,deg_to_rad(wanted.at[2])),Vector3(wanted.at[0],0,wanted.at[1])))
+	game.storage.refresh()
+
 ## The manual's own walk (tests/kit/manual_walk.gd), kept from place to place.
 var _walk: RefCounted
 func walk_of(stage: String) -> RefCounted:
@@ -189,6 +199,7 @@ func take(place: Dictionary, stage: String) -> void:
 	var lift: Node = game.equipment.get_equipment("chest_lift")
 	if lift != null:lift.apply({"version":1,"height":float(place.get("lift",1.0)),"boom":0.0})
 	set_hoist(place.get("hoist",{}))
+	set_trolley(place.get("trolley",{}))
 	player.global_position = feet
 	player.velocity = Vector3.ZERO
 	PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)

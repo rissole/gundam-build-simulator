@@ -275,7 +275,7 @@ func placed(owner: String, sid: String) -> void:
 	if crank!=null and crank.engines.has(owner):
 		var spec: Dictionary=crank.engines[owner].spec
 		if sid==spec.knob.back():crank.engines[owner].made={}
-		elif sid==spec.get("nut",""):for move in ["throttle","let_go"]:crank.engines[owner].made.erase(move)
+		elif sid in spec.throat:for move in ["throttle","let_go"]:crank.engines[owner].made.erase(move)
 	var ram=stages._equipment("knee_ram")
 	if ram!=null and sid==ram.SLOT and ram.rams.has(owner):ram.rams[owner].driven=0.0
 
@@ -285,6 +285,11 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 	var verb:=command.get_slice(":",0);var arg:=command.trim_prefix(verb+":")
 	match id:
 		"service_crane":return await _ride(m,command)
+		"chest_lift":
+			if command not in ["up","down"]:return "unknown chest lift command "+command
+			var error: String=game.equipment.control_error(m,command)
+			if error.is_empty():stages.supply_chest_height(m,command)
+			return error
 		"foot_jig":
 			if verb in ["clamps","toe"]:return stages.command(m,verb)
 			return stages.jog(m,verb+("+" if int(m.COMMAND_DIRECTION[command])>0 else "-"))

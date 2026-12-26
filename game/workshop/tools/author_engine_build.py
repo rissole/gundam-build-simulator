@@ -47,10 +47,10 @@ BELL, HEAD, SIDE = dict(direction=[.45, 1, -.5], up=[0, 0, -1]), dict(direction=
 
 # page -> (goal, the end it is worked from).
 PAGES = {
-    "e1": ("Bolt the rod guide into the bulkhead, then press both guide bushes into the guide.", BELL),
+    "e1": ("Fit the rod guide to the bulkhead, press in both guide bushes, then bolt down the guide.", BELL),
     "e2": ("Lay the three round seals in their grooves, then bolt the injector ring and the inner wall over the seals.", BELL),
     "e3": ("Screw the eighteen injectors into the injector ring.", BELL),
-    "t1": ("Turn the engine half round. Slide the throttle rod through both bushes, then lock the yoke on the rod with the spring ring.", HEAD),
+    "t1": ("Turn the engine until the injectors face away. Slide the throttle rod through both bushes, then lock the yoke on the rod with the spring ring.", HEAD),
     "t2": ("Bolt both crank stands down, then drive a pin into each stand.", HEAD),
     "t3": ("Pin the connecting rod to the throttle rod, lay the crankshaft in the stands and slide a bearing onto each end.", HEAD),
     "t4": ("Screw down both bearing caps and the connecting rod cap, then screw the hand knob onto the crankshaft.", HEAD),
@@ -58,18 +58,18 @@ PAGES = {
     "t6": ("Lay a seal for each metering valve, screw both valves down over the seals, then press a needle sleeve into each valve.", HEAD),
     "t7": ("Screw a needle through each valve into the yoke, then close each valve with its plug.", HEAD),
     "p1": ("Hang the plug on another workbench and spring both plug rings into its grooves.", SIDE),
-    "e4": ("Turn the engine back. Stand the spring round the rod guide, set the plug over it and pull the plug down with the big nut.", BELL),
+    "e4": ("Turn the engine until the injectors face you. Stand the spring round the rod guide, set the plug over it and pull the plug down with the big nut.", BELL),
     "e5": ("Set the plug face on the plug, screw its eight bolts down, then snap the nose cap in.", BELL),
-    "e6": ("Stand the twelve carbon bricks round the injectors, spring the hoop round them, then lay the throat ring on them.", BELL),
+    "e6": ("Bring all twelve carbon bricks on the parts trolley. Stand the bricks round the injectors, fit the hoop and lay the throat ring on top.", BELL),
     "c1": ("Hang the chamber on another workbench and lay the round seal in the groove at its end.", SIDE),
-    "e7": ("Set the chamber over the bricks. Turn the engine side on and roll it with TILT to drive the twelve pins in all round.", BELL),
-    "e8": ("Roll the engine until the hand knob's side is up. Turn the knob to open the throat, then let go: the spring shuts it.", dict(direction=[-1, .35, -.5], up=[0, 0, -1])),
-    "e9": ("Turn the bell's end to you and slide the retaining ring onto the chamber.", BELL),
+    "e7": ("Set the chamber over the bricks. Turn the engine side on, then tilt the engine to drive in all twelve pins.", BELL),
+    "e8": ("Tilt the engine until the hand knob is on top. Turn the hand knob to open the throat, then let go to close the throat.", dict(direction=[-1, .35, -.5], up=[0, 0, -1])),
+    "e9": ("Turn the chamber's open end towards you and slide the retaining ring onto the chamber.", BELL),
     "b1": ("Hang the bronze liner on another workbench and wrap both heat blankets round it.", SIDE),
     "b2": ("Close the two bell shells round the blankets.", SIDE),
     "b3": ("Bolt the front collar band round the bell, then the rear one.", SIDE),
     "e10": ("Lay the joint ring in the chamber, set the bell on it, then bolt both clamp halves round the joint.", BELL),
-    "e11": ("Turn the engine half round. Spring the belt wire into the chamber's groove, then push the belt on over it.", HEAD),
+    "e11": ("Turn the engine until the crank faces you. Spring the belt wire into the chamber's groove, then push the belt on over it.", HEAD),
     "e12": ("Slide the throttle motor onto the free end of the crank and screw it down.", HEAD),
     "e13": ("Screw in both igniters, the igniter box and the contact post, then plug the loom into all of them.", HEAD),
     "e14": ("Screw in the six cover posts, lay the round seal, then bolt the head cover to the posts.", HEAD),
@@ -93,11 +93,12 @@ NEEDS = {
     "LG-609": ["R-44"], "W-10": ["~LG-609"], "H-10030": ["~W-10"], "D-06018": ["~LG-609"],
     "LG-610": ["R-44"], "LG-611": ["LG-610"], "R-12": ["LG-611"], "LG-612": ["H-10030", "LG-610"], "B-20042": ["LG-612"],
     "LG-613": ["~B-20042"], "H-08030": ["~LG-613"], "LG-614": ["LG-612"], "LG-615": ["H-08030", "D-06018"],
-    "H-08025": ["LG-614"], "H-08025__EA003": ["LG-615"],
+    # The knob screw puts the crank to work. First retain both ends of the connecting rod.
+    "H-08025": ["LG-614"], "H-08025__EA003": ["LG-615", "R-12", "H-08025__EA001", "H-08025__EA002"],
     "OR-024": [ROOT_SLOT], "LG-616": ["~OR-024", "R-44"], "H-08140": ["~LG-616"], "LG-617": ["~LG-616"],
     "LG-618": ["~LG-617"], "LG-619": ["~LG-618"],
     # The crank holds the rod while the nut pulls. The throat ring is narrower than the plug's face.
-    "LG-622": ["LG-621"], "LG-620": ["H-10025", "LG-607"], "plug": ["LG-620", "H-10050"], "N-36": ["plug", "H-08025__EA003", "H-08025__EA001", "H-08025__EA002"],
+    "LG-622": ["LG-621"], "LG-620": ["H-10025", "LG-607"], "plug": ["LG-620", "H-10050"], "N-36": ["plug", "H-08025__EA003"],
     "LG-623": ["N-36"], "H-24050": ["LG-623"], "LG-624": ["LG-623"],
     "LG-625": ["H-10050"], "LG-626": ["LG-625"], "LG-627": ["LG-626", "LG-606", "LG-623"],
     "OR-590": ["LG-628"], "chamber": ["LG-627"], "D-12025": ["chamber"], "LG-441": ["chamber"],
@@ -109,7 +110,7 @@ NEEDS = {
     "LG-630": ["H-08030"], "H-08025__EA004": ["LG-630"], "H-08025__EA005": ["LG-630"],
     "LG-632": ["LG-604"], "LG-633": [ROOT_SLOT], "H-06016": ["LG-633"], "LG-634": [ROOT_SLOT], "H-06050": ["LG-634"],
     "LG-635": ["LG-630", "LG-632", "LG-633", "LG-634"],
-    "LG-638": [ROOT_SLOT], "OR-374": [ROOT_SLOT], "LG-639": ["N-36", "LG-638", "OR-374", "LG-635", "LG-619", "H-08025", "H-08140", "H-06016", "H-06050"], "H-16040": ["LG-639"],
+    "LG-638": [ROOT_SLOT], "OR-374": [ROOT_SLOT], "LG-639": ["D-12025", "LG-638", "OR-374", "LG-635", "LG-619", "H-08025", "H-08140", "H-06016", "H-06050"], "H-16040": ["LG-639"],
     "OR-026": ["LG-639"], "LG-640": ["~OR-026"], "OR-026__EA003": ["~LG-640"], "OR-026__EA004": ["~LG-640"], "LG-641": ["LG-639"],
     "LG-454": ["OR-026", "LG-641", "H-16040"], "W-12__EA007": ["LG-454"], "W-12__EA008": ["LG-454"], "W-12__EA009": ["LG-454"], "W-12__EA010": ["LG-454"],
 }
@@ -117,7 +118,7 @@ NEEDS = {
 AIM = {
     "OR-412": [0, -.111, -.206], "OR-470": [0, -.111, -.235], "OR-536": [0, -.111, -.268],
     "LG-604": [0, -.084, -.23], "LG-605": [0, .054, -.2], "LG-607": [0, -.19, 0], "LG-611": [0, -.207, -.021],
-    "LG-626": [0, .06, -.287], "OR-590": [-.298, -.096, 0], "LG-441": [0, .1, -.38], "LG-645": [0, .126, -.202],
+    "LG-620": [0, .07, -.0665], "LG-626": [0, .06, -.287], "OR-590": [-.298, -.096, 0], "LG-441": [0, .1, -.38], "LG-645": [0, .126, -.202],
     "LG-455-B__EA001": [0, .612, -.375],
     "LG-631": [.314, -.04, 0], "LG-629": [.319, -.055, 0],
     "LG-641": [0, -.215, -.262],
@@ -191,6 +192,9 @@ def document():
         for group in ("crank", "rod", "slide"): throttle[group] = [uid for uid in throttle[group] if uid in used]
         throttle["slide"] += [sub for sub in ("plug",) if sub in used]
         throttle["knob"] = [uid for uid in throttle["crank"] if family(uid) in ("LG-615", "H-08025")]
+        if not owner:
+            throttle["linkage"] = throttle["rod"] + copies["LG-611"] + copies["R-12"]
+            throttle["throat"] = copies["LG-627"] + ["chamber"] + copies["D-12025"]
         for name, number in (("nut", "N-36"), ("cover", "LG-639")): throttle.update({name: copies[number][0]} if number in copies else {})
         moving = throttle["crank"] + throttle["rod"] + throttle["slide"]
         for uid in used:

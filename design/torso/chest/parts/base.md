@@ -50,7 +50,7 @@ Held = what holds it before it is fixed. Screws go in with the torque wrench.
 | 28 | Rear floors | Slide, press | 2, 4 rubber cable rings | Slot in the spine head | An edge vanishes; rings pop in |
 | 29 | Front floor | Crane, screws | Floor, step edge, 4 screws | Lies on the gauge bars | The front closes |
 | 30 | Floor planks | Slide | 3 | Trapped by the next page | Each pushes the last along |
-| 31 | Rear plank and kerb | Set down | 1 + 2 | Own weight | The last hole closes |
+| 31 | Rear plank and kerb | Push in, set down | 1 + 2 | Own weight | The last hole closes |
 | 32 | Kerb screws | Wrench | 8 | Thread | Rattle stops |
 | 33 | **Send it down** | Pendant | – | – | Your ceiling becomes the floor. Walk on it |
 | 34 | Spine dowels | Mallet | 4 | Tight holes | Bright pegs, waiting |

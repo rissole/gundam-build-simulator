@@ -1,4 +1,4 @@
-extends "res://tests/kit/core_bench_input.gd"
+extends "res://tests/kit/bed_input.gd"
 ## The core shell by real input from the floors the player stands on: INSERT, the
 ## narrow keel rail from its shelf onto the saddles and off again, every piece of the
 ## three pages by hand, the refusals on the way, undo down to the bare rail, save and load.
@@ -9,7 +9,6 @@ const NARROW := "PC-201__001"
 const WIDE := "PC-202__001"
 var saddles: Node
 var supports: Node
-var stand: Vector3
 
 func _initialize() -> void:call_deferred("run")
 
@@ -22,7 +21,7 @@ func run() -> void:
 	# Without both rails on the rig nothing after them can be fitted.
 	if not page_done(SHELL,0):finish("CORE_SHELL_INPUT");return
 	for page in [1,2]:
-		for sid in game.runtime.definition(SHELL).manual[page].objectives.map(func(row):return row.slots).reduce(func(a,b):return a+b,[]):await put(sid)
+		for sid in game.runtime.definition(SHELL).manual[page].objectives.map(func(row):return row.slots).reduce(func(a,b):return a+b,[]):await put(SHELL,sid)
 		expect(page_done(SHELL,page),"page %d is done"%(page+1))
 	expect(game.build_label(SHELL) == "Core shell","the finished shell goes by its name alone: "+game.build_label(SHELL))
 	await saved("the finished shell")
@@ -32,11 +31,6 @@ func run() -> void:
 func tracked() -> Dictionary:
 	var step: Dictionary = game.manual_progress.tracked()
 	return step if step.get("owner","") == SHELL else {}
-
-func cue() -> Dictionary:
-	await frames(3)
-	return {"work":game.manual_placement_guidance.current_objective(game.manual_progress.tracked()).get("command",""),
-		"fetch":game.manual_placement_guidance.pickup_sources(),"place":game.manual_placement_guidance.placements()}
 
 ## INSERT, wherever on the floor in front of it the prompt names it.
 func insert() -> void:
@@ -66,42 +60,8 @@ func floors(point: Vector3) -> Array:
 	found.sort_custom(func(a,b):return a.distance_squared_to(point) < b.distance_squared_to(point))
 	return found
 
-func aim_from_floor(label: String, point: Callable, seen: Callable) -> bool:
-	if stand != Vector3.ZERO:
-		await aim(label,point.call(),stand)
-		if seen.call():return true
-	for feet in floors(point.call()):
-		var probe := PhysicsShapeQueryParameters3D.new()
-		probe.shape = CapsuleShape3D.new();probe.shape.radius = .3;probe.shape.height = 1.7
-		probe.transform = Transform3D(Basis.IDENTITY,feet+Vector3.UP*.95);probe.collision_mask = PhysicsLayers.WORLD
-		if not game.get_world_3d().direct_space_state.intersect_shape(probe,1).is_empty():continue
-		await aim(label,point.call(),feet)
-		if seen.call():stand = feet;return true
-	return false
-
 func aim_saddles() -> bool:
 	return await aim_from_floor("beside the rig, at the saddles",func():return saddles.places[Saddles.RIG].origin,func():return target().get("type","") == "prep" and target().get("station","") == Saddles.RIG)
-
-func put(sid: String) -> void:
-	var kind: String = game.model.slot_definition(SHELL,sid).accepts
-	var held: String = game.model.held_item()
-	if held.is_empty() or game.model.items[held].kind != kind:
-		if not await fetch(kind):return
-	var here := func(row):return row.get("owner","") == SHELL and row.get("sid","") == sid
-	var lit := await cue()
-	# The manual turns to a new page by itself, in its own time: 3 s at most.
-	for wait in 60:
-		if lit.place.any(here):break
-		lit = await cue()
-	expect(lit.place.any(here),sid+": its place glows with the part in hand "+str(lit.place).left(160))
-	var seen := await aim_from_floor("beside the rig, at "+sid,func():return game.components.slot_point(SHELL,sid),func():
-		var found := target()
-		return found.get("type","") == "component" and found.get("owner","") == SHELL and found.get("sid","") == sid and game.automation.access_error().is_empty())
-	expect(seen,sid+": in sight and in reach from the floor beside the rig "+shown())
-	if not seen:return
-	expect(game.ghost.visible and game.ghost_material.albedo_color.is_equal_approx(game.SNAP_READY_COLOR),sid+": its ghost is green")
-	click();await frames(3)
-	expect(filled(SHELL,sid),sid+": a click fits it "+toast())
 
 ## Z takes the last piece off the build whose manual is open.
 func undo() -> void:
@@ -130,7 +90,7 @@ func on_its_stand() -> void:
 	expect(await aim_from_floor("beside the stand, at the shell",func():return middle(SHELL),func():return target().get("undoes","") == SHELL and key_line() == "Z Undo"),"the shell can be aimed at on the stand and offers Z "+shown()+" / "+key_line())
 	driver.tap(KEY_Z);await frames(4)
 	expect(not filled(SHELL,last) and at(SHELL) == "support:"+Saddles.STAND,"Z takes off its last piece there: "+last+" "+toast())
-	await put(last)
+	await put(SHELL,last)
 	expect(game.model.milestone(SHELL,"ready"),"and it is whole again")
 	game.model.assemblies.core.location = "support:core_store";supports.source_release = 1.0;supports._pose()
 	await frames(6)
@@ -164,10 +124,10 @@ func keel_rails() -> void:
 	driver.tap(KEY_E);await frames(3)
 	expect(at(SHELL) == "held","and E takes it off again "+toast())
 	expect(await aim_saddles(),"back at the saddles");click();await frames(4)
-	await put(WIDE)
+	await put(SHELL,WIDE)
 	expect(at(SHELL) == "support:"+Saddles.RIG and page_done(SHELL,0),"with the wide rail on, the rig holds both and page 1 is done: "+at(SHELL))
 	expect(not game.model.move_assembly(SHELL,"held").is_empty(),"the pair can't be carried off")
 	await saved("both rails")
 	await undo()
 	expect(at(SHELL) == "station:"+Saddles.RIG and not filled(SHELL,WIDE),"undone, the narrow rail lies loose on the saddles: "+at(SHELL)+" "+toast())
-	await put(WIDE)
+	await put(SHELL,WIDE)

@@ -17,9 +17,11 @@ Metres in the engine's own frame, Godot axes: design (s, t, w) is (s, w, -t), so
   (SolidHandling.authored_shapes): rings are hollow, and bolt holes aren't there. In the hand it is the box in `parts`.
 - `throttle`: the pieces the crank turns, swings and slides, and how.
 - `shared_kinds`: numbers whose kind the game had already. Those the chest brought draw its own model.
+
+`dress` gives the game's copies the finishes a bench needs: the works bright, the faces they work on
+between, the castings a step lighter.
 """
 import argparse
-import json
 import math
 import re
 import struct
@@ -34,8 +36,9 @@ ROOT = HERE.parents[2]
 MODELS = ROOT / "models"
 sys.path[:0] = [str(HERE), str(ROOT / "design/legs/engine")]
 import author_chest_hardware as turned  # noqa: E402
+import author_core_hardware as lathe  # noqa: E402
 from author_core_parts import IDENTITY, about, act, from_quaternion, godot, mul, neat, text, to_quaternion, upright  # noqa: E402
-from glb_io import encode, read  # noqa: E402
+from glb_io import encode, read, subset  # noqa: E402
 from standard_hardware import audit_standard_hardware  # noqa: E402
 import kit  # noqa: E402
 
@@ -58,37 +61,38 @@ SHARED = {n: n.lower() for n in ("W-12", "H-12030", "H-12040", "N-36", "H-06016"
 CHEST = {"W-12", "N-36", "H-06016", "H-08030", "H-10025"}          # drawn with the chest's own model
 # "trolley": the chamber and the retaining ring go by hand like the finished engine, which the leg's step carries in both.
 CARRY = {"pocket": "pocket", "hand": "hand", "two-hand": "two_hand", "trolley": "two_hand", "crane": "equipment"}
+POCKET = {"H-24050", "LG-638"}                       # by hand in the design; eight and six on a page, and lighter than the M24 screws the game pockets
 OLD = {"thruster-unit": ("LG-453", "LG-455-A", "LG-455-B"), "engine-rings": ("LG-441",)}      # models/leg-3d03, the first copy
 HARDWARE = re.compile(r"(H|W|N|D|R|B|OR)-\d")
 TURNED = re.compile(r"(R|B|OR)-\d")
+
+# What the crank moves, and what carries it: bright all over. Bolts, bands, belt and hoop keep K.Steel.
+WORKS = ("LG-607", "LG-608", "LG-610", "LG-611", "LG-612", "LG-614", "LG-619", "B-20042")
+BRIGHT = {"K.Steel": "K.Machined", "K.Chrome": "K.Machined"}
+CAST = {"K.Frame": "K.Cast", "K.Steel": "K.Milled"}                         # a casting, and the faces cut on it: the works stand out on them
+CASTINGS = ("cast titanium", "machined aluminium")
 
 
 def flat(v): return [neat(c, 6) for c in v]
 
 
-def subset(path, keep):
-    """A GLB with only the nodes `keep` names (node -> instance id), at the origin, and only their data."""
-    data, blob = read(path); out = dict(asset=data["asset"], scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], materials=[], accessors=[], bufferViews=[], buffers=[{}]); raw = bytearray(); paints = {}
-
-    def accessor(index):
-        a = dict(data["accessors"][index]); view = dict(data["bufferViews"][a["bufferView"]]); start = view.get("byteOffset", 0)
-        raw.extend(b"\0" * (-len(raw) % 4)); view["byteOffset"] = len(raw); raw.extend(blob[start:start + view["byteLength"]])
-        out["bufferViews"].append(view); a["bufferView"] = len(out["bufferViews"]) - 1; out["accessors"].append(a); return len(out["accessors"]) - 1
-
+def dress(raw, made):
+    """The GLB with its finishes changed as BRIGHT and CAST say; `made` is number -> what the design makes it of."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "model.glb"; path.write_bytes(raw); data, blob = read(path)
+    names = [m["name"] for m in data["materials"]]; changed = False
     for node in data["nodes"]:
-        if node["name"] not in keep: continue
-        mesh = data["meshes"][node["mesh"]]; faces = []
-        for p in mesh["primitives"]:
-            if p["material"] not in paints:
-                paint = {k: v for k, v in data["materials"][p["material"]].items() if k != "pbrMetallicRoughness"}
-                plain = data["materials"][p["material"]].get("pbrMetallicRoughness", {}); assert not any("Texture" in k for k in plain), path
-                paints[p["material"]] = len(out["materials"]); out["materials"].append(dict(paint, pbrMetallicRoughness=plain))
-            faces.append(dict(p, attributes={k: accessor(v) for k, v in p["attributes"].items()}, indices=accessor(p["indices"]), material=paints[p["material"]]))
-        out["meshes"].append(dict(name=mesh["name"], primitives=faces)); out["scenes"][0]["nodes"].append(len(out["nodes"]))
-        out["nodes"].append(dict(name=keep[node["name"]], mesh=len(out["meshes"]) - 1, extras=dict(node["extras"], instance_id=keep[node["name"]])))
-    assert len(out["nodes"]) == len(keep), (path, keep)
-    out["buffers"][0]["byteLength"] = len(raw) + -len(raw) % 4
-    return encode(out, bytes(raw))
+        if "mesh" not in node: continue
+        number = node["extras"]["part_id"]; new = BRIGHT if number in WORKS else CAST if made.get(number) in CASTINGS else {}
+        for p in data["meshes"][node["mesh"]]["primitives"]:
+            if not (want := new.get(names[p["material"]])): continue
+            if want not in names: data["materials"].append(dict(data["materials"][p["material"]], name=want)); names.append(want)
+            p["material"] = names.index(want); changed = True
+    if not changed: return raw
+    used = sorted({p["material"] for m in data["meshes"] for p in m["primitives"]}); data["materials"] = [data["materials"][i] for i in used]
+    for m in data["meshes"]:
+        for p in m["primitives"]: p["material"] = used.index(p["material"])
+    return encode(data, blob)
 
 
 def shape(data, blob, mesh):
@@ -226,7 +230,8 @@ def author():
     files["hardware"] = subset(MODELS / "hardware/output/leg-engine.glb", {n: n for n in steel})
     first = {}
     for p in pieces: first.setdefault(kit.short(p.pn), p)
-    files["turned"] = turned.lathe.build(**dict(zip(("turn", "finish", "sides"), ({n: v[i] for n, v in spun.items()} for i in range(3)))) if (spun := {n: profile(n, first[n]) for n in sorted(numbers) if TURNED.match(n)}) else {}, taken={}, generator="author_leg_engine.py")
+    files["turned"] = lathe.build(**dict(zip(("turn", "finish", "sides"), ({n: v[i] for n, v in spun.items()} for i in range(3)))) if (spun := {n: profile(n, first[n]) for n in sorted(numbers) if TURNED.match(n)}) else {}, taken={}, generator="author_leg_engine.py")
+    files = {m: dress(raw, {n: p.made for n, p in first.items()}) for m, raw in files.items()}
     places = {m: OUT / f"{m}.glb" for m in files}; places["chest_hardware"] = HERE.parent / "assets/chest/hardware.glb"
     for model, path in places.items():
         with tempfile.TemporaryDirectory() as folder:
@@ -248,8 +253,8 @@ def author():
             if number.startswith("H-"): at, axis = turned.pose("screw", piece)
             else: at, axis = turned.pose("ring", piece)
             if number.startswith(("W-", "D-", "N-")) and node["low"][1] == 0: at = [a - b * rods[0][2] / 2 for a, b in zip(at, axis)]      # the model stands on its end
-            A = upright(godot(q.turn(axis)))
-            return node, mul(A, about(1, 90)) if number == "N-36" else A, godot(q.put(at))      # the nut's corners as drawn
+            A, at = upright(godot(q.turn(axis))), godot(q.put(at))
+            return min(((node, B, at) for B in ([A, mul(A, about(1, 90))] if number.startswith("N-") else [A])), key=lambda t: round(spread(*t, q), 4))      # a nut's corners as drawn
         if len(found[number]) == len(placed[number]):
             free = [n for n in found[number] if id(n) not in taken]
             node = min(free, key=lambda n: (round(spread(n, n["A"], n["at"], q), 4), proud(n, n["A"], n["at"], q))); taken.add(id(node)); return node, node["A"], node["at"]
@@ -272,7 +277,7 @@ def author():
             if number in kinds or number in SHARED: continue
             size = [b - a for a, b in zip(node["low"], node["high"])]; dense = next((d for k, d in kit.DENSITY if k in piece.made), 7800)
             spec = steel_spec(number, piece)
-            kinds[number] = dict(family=number, variant="leg-engine", title=f"{number} \u00b7 {named(piece)}", short_title=named(piece), finish=node["finish"] or ("black rubber" if number.startswith("OR-") else "machined steel"), carry_class=CARRY[piece.carry], carry=piece.carry,
+            kinds[number] = dict(family=number, variant="leg-engine", title=f"{number} \u00b7 {named(piece)}", short_title=named(piece), finish=node["finish"] or ("black rubber" if number.startswith("OR-") else "machined steel"), carry_class="pocket" if number in POCKET else CARRY[piece.carry], carry=piece.carry,
                                  kg=float("%.2g" % (node["volume"] * dense)), collision_shapes=[dict(type="box", position=[neat((a + b) / 2) for a, b in zip(node["low"], node["high"])], size=[neat(v) for v in size])], **({"standard_hardware": spec} if spec else {}))
         order.append(dict(sub=sub, page=page.id, title=page.title, control=page.control, where=page.where, waits=subs[sub].waits(next(i for i, g in enumerate(subs[sub].pages) if g is page)), slots=slots))
     parts = {k.lower(): v for k, v in kinds.items()}; audit_standard_hardware(parts)
@@ -298,7 +303,7 @@ def named(piece):
 def steel_spec(number, piece):
     """The `standard_hardware` record of a bolt, washer, nut or dowel."""
     if not HARDWARE.match(number) or TURNED.match(number): return None
-    return turned.spec(number, piece)[2]
+    return turned.spec(number, piece)
 
 
 def main():

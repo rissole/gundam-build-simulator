@@ -20,6 +20,8 @@ BANK = dict(large=["H-20060", "H-24100"], medium=["H-06016", "H-06020", "H-08030
 
 # What the plan's boxes let in and the kit's shelves don't: this many stand there, not all four.
 FEW = {"CH-111": 2, "CH-201": 2}
+# These the floor hoist takes off their shelf by the top: they stand upright.
+PLUMB = {"CH-111"}
 
 
 @lru_cache(None)
@@ -37,6 +39,10 @@ def bays():
     spare = out["west"][1][1]
     assert set(plan["elsewhere"]) == {"N-36"} and spare[21] is None
     spare[21] = "N-36"
+    # The plan was drawn before the low plug screw: it takes the free place beside the other low screws.
+    low = next(fams for _, fams in out["west"] if "L-06012" in fams); at = low.index("L-06012") - 1
+    assert low[at] is None
+    low[at] = "L-12016"
     # The gap strips are 780 long and a shelf is open for 750: they stand in the empty tall bay instead.
     shelf, tall = out["back"][2][1], next(fams for kind, fams in out["east"] if fams == [None])
     shelf[shelf.index("CH-139")], tall[0] = None, "CH-139"
@@ -55,4 +61,4 @@ def stocked():
 
 
 def shelved():
-    return core_storage.shelved(data(), [v for side in bays().values() for v in side], set(stocked()), FEW)
+    return core_storage.shelved(data(), [v for side in bays().values() for v in side], set(stocked()), FEW, PLUMB)

@@ -9,7 +9,7 @@ surface point of one mesh, inside the other, lies from the other's surface, so t
 Pairs in `fits` may go as deep as squeezes.csv says. Each hit is asked of the design's own solids too
 (kit.deepest): the design has it too = Build Sequence's, only the mesh has it = Modelling's.
 `ways` are walked from the first offset to the last, then the seat: kit.py's order, which the generator keeps.
-Numbers under `waiting` are left out, as movers and as obstacles. Exit 1 on anything not in KNOWN.
+Exit 1 on anything not in KNOWN. Only what stands in the game is tried, not chest-rest.json.
 --self: moves one piece 5 mm and swaps two pages in memory, and shows that both are found.
 """
 import argparse
@@ -37,7 +37,8 @@ AIM = .6                            # free length of a line of sight
 SPOTS = sorted(((u / 100, v / 100) for u in (-48, -40, -25, -12, 0, 12, 25, 40, 48) for v in (-48, -40, -25, -12, 0, 12, 25, 40, 48)), key=lambda s: math.hypot(*s))      # across a face, the middle first
 # Confirmed findings somebody else has to fix: "sub/page NUMBER NUMBER" (moving, hit) or "sub/page NUMBER view|no way": why.
 KNOWN = {"neck/cover CH-371 OR-400": "Build Sequence: the seal is placed before the cover it rides in, so the cover comes up through it (design 5.5 mm)",
-         "skeleton/ribcovers H-10040 CH-203": "Build Sequence: the design's solids overlap 1.5 mm too, at its own tolerance; the meshes 1.9 mm"}
+         "skeleton/ribcovers H-10040 CH-203": "Build Sequence: the design's solids overlap 1.5 mm too, at its own tolerance; the meshes 1.9 mm",
+         "skeleton/posts P-06070 CH-261": "Modelling: the split pin is drawn with its legs already bent, so they brush the hole on the way in (2.9 mm)"}
 
 # Off the lift, then carried on: (sub, page of the carry): (pages whose pieces move, None = all of the sub's off-lift ones; the design's move)
 CARRIES = {("mounts", "carry"): (None, None), ("neck", "carry"): (None, None), ("skeleton", "land"): (("beam",), "Beam lands"),
@@ -292,9 +293,8 @@ def offsets(way):
 
 class Chest:
     def __init__(s, data):
-        s.data = data; s.waiting = {w["number"] for w in data["waiting"]}; meshes = {}; files = {}; s.inst = {}; s.skipped = Counter()
+        s.data = data; meshes = {}; files = {}; s.inst = {}
         for uid, src in data["sources"].items():
-            if src["family"] in s.waiting: s.skipped[src["family"]] += 1; continue
             model, node = src["model"], src["node"]
             if (model, node) not in meshes:
                 if model not in files: files[model] = read(ROOT / "game" / "workshop" / data["models"][model].replace("res://", ""))
@@ -309,7 +309,7 @@ class Chest:
     def design(s):
         """uid: the design's own placed piece, for asking it the same question."""
         out = {}
-        for entry, (name, page, units) in zip(s.data["order"], gen.pages()):
+        for entry, (name, page, units) in zip(s.data["order"], (p[:3] for p in gen.pages() if p[3])):
             if (entry["sub"], entry["page"]) != (name, page.id): break
             slots = list(entry["slots"])
             for unit in units:
@@ -326,7 +326,7 @@ class Chest:
 
     def jobs(s):
         """(pools of instances in the order they arrive, the things to try against them)."""
-        pools = defaultdict(list); jobs = []; offs = defaultdict(list)      # offs: (sub, unit, where) -> [(page, inst)]
+        pools = defaultdict(list); jobs = []; offs = defaultdict(list); gone_by = Counter()      # offs: (sub, unit, where, how many finished things have left there) -> [(page, inst)]
         ways = s.data["ways"]; moves = {m[0]: m[2](0) for m in gen.SUBS["skeleton"].moves}
         for number, entry in enumerate(s.data["order"]):
             name, page, where = entry["sub"], entry["page"], entry["where"]; label = f"{name}/{page}"; units = entry.get("unit", [0])
@@ -338,11 +338,11 @@ class Chest:
                     for p, i in gone:
                         jobs.append(dict(kind="carry", page=label, number=number, uid=i.uid, pool="on", n=len(pools["on"]), way=[way]))
                     offs[key] = [t for t in offs[key] if t not in gone]
+                    if gone and not offs[key]: gone_by[key[0], key[2]] += 1
                     pools["on"] += [i for _, i in gone]
             per = len(entry["slots"]) // len(units)
             for at, uid in enumerate(entry["slots"]):
-                if uid not in s.inst: continue
-                lift = where.startswith("lift"); key = "on" if lift else (name, units[at // per] if name == "mounts" else 0, where)
+                lift = where.startswith("lift"); key = "on" if lift else (name, units[at // per] if name == "mounts" else 0, where, gone_by[name, where])
                 jobs.append(dict(kind="piece", page=label, number=number, uid=uid, pool=key, n=len(pools[key]), way=ways.get(uid)))
                 pools[key].append(s.inst[uid])
                 if not lift: offs[key].append((page, s.inst[uid]))
@@ -496,15 +496,14 @@ def self_test(data):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0]); ap.add_argument("--page", help="SUB/PAGE"); ap.add_argument("--piece", help="UID")
     ap.add_argument("--jobs", type=int, default=min(6, os.cpu_count() or 1)); ap.add_argument("--self", action="store_true")
-    args = ap.parse_args(); start = time.time(); data = json.loads(gen.PATH.read_text())
+    args = ap.parse_args(); start = time.time(); data = json.loads((gen.OUT / "chest-parts.json").read_text())
     if args.self: sys.exit(self_test(data))
     chest = Chest(data)
     keep = lambda j: (not args.page or j["page"] == args.page) and (not args.piece or j["uid"] == args.piece)      # noqa: E731
     found, tried = run(chest, keep, args.jobs)
-    if not tried: sys.exit("Nothing to check: no such page or piece (waiting pieces are left out)")
+    if not tried: sys.exit("Nothing to check: no such page or piece")
     new, rows = report(chest, found)
     print(f"\n{tried} seats, ways and carries of {len(chest.inst)} pieces on {len(data['order'])} pages: {len(found)} findings, {len(rows)} causes, {new} not in KNOWN; {time.time() - start:.0f} s")
-    if chest.skipped or chest.waiting: print(f"Left out, waiting for a model ({sum(w['count'] for w in data['waiting'])} pieces): " + ", ".join(f"{w['number']} {w['name']} x{w['count']}" for w in data["waiting"]))
     if chest.left and not args.page and not args.piece: print("Built off the chest and never brought to it: " + ", ".join(chest.left))
     sys.exit(bool(new))
 

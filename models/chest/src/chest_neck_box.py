@@ -257,6 +257,8 @@ def long_web(o):
             bay(o, 'x', face, depth, rect(a, b, 15040, 15275), n)
         bay(o, 'x', face, depth, rect(265, 402, 14915, 15275), n)
     plate(o)
+    for y in (-.427, -.043):                    # no bevel beside the lifting threads: the edge is narrower than an eye's foot
+        r.join(o, r.solid('box', .238, .262, y-.025, y+.025, 15.311, 15.315, on=o))
     # Bed and cap, bolted ends and the horizontal half-lap seats.
     bearing(o, lambda p, v:
             (abs(v.z) > .9999 and
@@ -272,6 +274,8 @@ def cross_web(o):
         for a, b in pair(286, 412):
             bay(o, 'y', face, depth, rect(a, b, 14915, 15275), n)
     plate(o)
+    # No bevel beside the lifting thread: the edge is narrower than an eye's foot.
+    r.join(o, r.solid('box', -.025, .025, .218, .242, 15.311, 15.315, on=o))
     # The short clearance notch over the cable tray does not bear.
     bearing(o, lambda p, v: abs(v.z) > .9999 and
             min(abs(p.z - h) for h in (14.875, 15.095, 15.315)) < .0001)

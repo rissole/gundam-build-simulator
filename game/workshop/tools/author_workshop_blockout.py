@@ -434,6 +434,8 @@ def aisle_furniture(hall):
                 assert c["type"] == "t"
                 c["shared_deck"] = True
                 half = False
+                # The floor hoist takes this bay's part out: no keeper before it (part_storage.gd).
+                if set(c["families"]) & chest_storage.PLUMB:c["hoisted"] = run[run.index(c)-1]["half_bar"] = True
             elif c["type"] == "t":
                 half = True
         assert not half
@@ -759,9 +761,10 @@ def floor_hoist():
 
     Solids are x0, x1, y0, y1, z0, z1 in the machine's frame; `mast` rises half as far as `carriage`, whose heights
     count from the hook's seat. Eyes are in the part's own frame (design/torso/chest/parts/eyes.csv less its place),
-    `normal` the face they stand on. `copies`: a copy that goes in turned over hangs by the face that is then on top.
+    `normal` the face they stand on; `pin`: no eyes, the lift pin through its own cross hole, so far under that face. `copies`: a copy that goes in turned over hangs by the face that is then on top.
     Its home is just before rack B1, the hook low and pointing at it: joined to the rack, it is no island of its own."""
-    foot = lambda up: dict(kg=201, normal=[0, up, 0], eyes=[[.016, up * .04, .083], [.016, up * .04, .243]])
+    stock = chest_storage.data()["parts"]
+    foot = lambda up: dict(kg=stock["ch-107"]["kg"], normal=[0, up, 0], eyes=[[.016, up * .04, .083], [.016, up * .04, .243]])
     return dict(home=FLOOR_HOIST, hook=[.40, 2.75], reach=1.55, stroke=.12,
                 solids=dict(base=[[-.45, .45, .02, .20, -.65, .30], [-.40, .40, .18, .48, .20, .58],
                                   [-.345, -.22, .10, 1.95, -.62, -.40], [.22, .345, .10, 1.95, -.62, -.40],
@@ -772,6 +775,9 @@ def floor_hoist():
                                       [-.035, .035, -.035, .17, -1.60, -1.50]]),
                 loads={"ch-222": dict(kg=266, normal=[0, 0, 1], eyes=[[.005, -.17, .19], [.005, .17, .19]]),
                        "ch-107": foot(1) | dict(copies={"CH-107__002": foot(-1)}),
+                       "ch-111": dict(kg=stock["ch-111"]["kg"], normal=[0, 1, 0], eyes=[[0, .475, 0]], pin=.085),
+                       "ch-120-r": dict(kg=stock["ch-120-r"]["kg"], normal=[0, 1, 0], eyes=[[0, .055, 0]]),
+                       "ch-120-l": dict(kg=stock["ch-120-l"]["kg"], normal=[0, 1, 0], eyes=[[0, .055, 0]]),
                        "ch-363": dict(kg=172, normal=[0, 1, 0], eyes=[[-.192, .0125, .0125], [.192, .0125, .0125]]),
                        "ch-367-l": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]]),
                        "ch-367-r": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]])})
@@ -2189,20 +2195,24 @@ def chest_base_tasks(layout, data, park):
     order = layout["crane"]["order"]
     for spec in build["cranes"]:
         key, source, seat = spec["task"], spec["position"], spec["seat"]
-        assembly = spec["load_uid"] == spec["owner"]
+        assembly, straight = spec["load_uid"] == spec["owner"], spec.get("straight", .5)
         layout["crane"]["tasks"][key] = dict(title=spec["title"],payload="assembly" if assembly else "part",load_uid=spec["load_uid"],owner=spec["owner"],slot=spec["slot"],
             source_support=spec["support"],support="crane_rigging",receiver_equipment="chest_lift",**(dict(receiver_support="chest_lift_bed") if assembly else {}),
-            secured=dict(milestone=spec["secured"]),endpoint_ids=["magnet_a","magnet_b"],magnetic_points=spec["points"],rack_contacts=[],sign=False,
+            secured=dict(milestone=spec["secured"]),endpoint_ids=["magnet_a","magnet_b"][:len(spec["points"])],magnetic_points=spec["points"],rack_contacts=[],sign=False,
             console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=1.5,up_y=6.9,
-            source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=.5),
-            **plan(source,seat,lift=[up(r(5.0-source[1]))],approach=[[0,r(5.0-seat[1]),0],[0,.5,0],[0,0,0]]))
+            source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=straight),
+            **plan(source,seat,lift=[up(r(5.0-source[1]))],approach=[[0,r(5.0-seat[1]),0],[0,straight,0],[0,0,0]]))
         # The rider hangs over the free floor north-east of the rack, a low step up, and before
         # the lift's corner, the open side clear of the pendant's post. The second beam lies
         # deeper in the rack: its platform hangs farther round, clear of the rack beside it.
         # `wait`: where it hangs for the rider, its spreader clear of the teleporter's pad.
-        side, offset, wait = ([.573576,0,-.819152],2.6,[-.15,.035,2.0]) if assembly else ([.707107,0,-.707107],2.9,[.02,.035,2.1])
+        turn, offset, wait = {"side_beam_1":(35,2.6,[-.15,.035,2.0]),"side_beam_2":(45,2.9,[.02,.035,2.1]),
+                              "cross_beam_1":(55,3.3,[.02,.035,2.1]),"cross_beam_2":(50,2.9,[.02,.035,2.1]),"front_floor":(80,2.3,[.02,.035,2.1])}.get(
+                                  # The spine's hangs over the walkway south of row A, between the crane's column and the backpack's stand.
+                                  key,(180-math.degrees(math.asin((-10.3-source[0])/2.6)),2.6,[-.15,.035,2.0]))
+        side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
         layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-.05-1.5),boarding_offset=wait,
-            pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=.85),lamp_offsets=[[r(x-seat[0]),-.09,.58] for x in (-7.7,-7.1)])  # On the lift frame's front bar, between the beams.
+            pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)),lamp_offsets=[[r(x-seat[0]),-.09,.58] for x in (-7.7,-7.1)])  # On the lift frame's front bar, between the beams.
         if key in order:order.remove(key)
         order.insert(order.index("core_store"),key)
     layout["crane"]["aside"] = [spec["task"] for spec in build["cranes"]]  # service_crane.gd _passes_aside

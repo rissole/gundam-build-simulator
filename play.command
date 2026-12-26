@@ -27,7 +27,7 @@ for number, stage in enumerate(data["stages"], 1):
     if stage["group"] != current:
         current = stage["group"]
         print(f"\n{groups[current]}", file=out)
-    print(f"  {stage['id']:<16}{number:>2}. {stage['title']}", file=out)
+    print(f"  {stage['id']:<17}{number:>2}. {stage['title']}", file=out)
 sys.exit(2 if chosen else 3)
 PYTHON
     # 0: a known stage, so launch it; 3: the list was asked for.

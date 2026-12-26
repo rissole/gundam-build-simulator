@@ -220,34 +220,56 @@ ONE_HAND, BY_HAND, ON_TROLLEY, ON_HOIST = 25, 60, 125, 350
 HEAVY = {f"CH-{n}": way for way, ns in {
     "two-hand": "129 133 134 136 137 171 207 226 235 242 252 273 821 842 902-A 907 919-H 923 924 927 993 994",
     "trolley": "104 105 106 138 153 203 212 233 272 281 282 361 364 365 803 919-A 922 932-B 938 992",
-    "hoist": "802 812 813 816 107 120 111 201 204 222 224 231 243 251 351 352 353 363 367 901 902-C 903 905 908 917 919-B 919-C 919-E 929 930 931 933-D",
-    "crane": "202 206 211 214 236 244 261 354 355 932-A"}.items() for n in ns.split()}
+    "hoist": "802 812 813 816 107 120 111 201 204 214 222 224 227 231 236 243 251 351 352 353 363 367 901 902-C 903 905 908 917 919-B 919-C 919-E 929 930 931 933-D",
+    "crane": "202 206 211 244 261 354 355 932-A"}.items() for n in ns.split()}
 # --- lifting eyes: one table for floor hoist and crane, first stage (base, skeleton, neck). `whole.py eyes` checks it and writes eyes.csv; chest_machines.py hangs the hoist's loads by it. ---
-# The player screws eyes in and out by hand once, on the first CH-101 (BY_HAND_ONCE). From then on they come fitted, with the part off its shelf, and leave with the hook in one action; STAY names those that stay in for a second flight, UNITS the finished units they carry. Places are in the robot, on the piece as drawn; without a height: its highest face.
+# The crane lifts with magnets, MAGNETS below: no eye, no thread. The player screws eyes in and out by hand once, on the first CH-107 (BY_HAND_ONCE). From then on they come fitted, with the part off its shelf, and leave with the hook in one action; UNITS names the finished units and what carries them. Places are in the robot, on the piece as drawn; without a height: its highest face.
 # Two eyes hang on a two-legged chain, the hoist's own (legs 0.34) or the crane's (legs 1.0, one of them shortened for 205). One eye hangs straight.
 EYE = {12: ("E-12020", .020, 340, 240), 16: ("E-16027", .027, 700, 500), 24: ("E-24036", .036, 1800, 1270)}      # M: number, thread's length, kg straight, kg an eye on a chain up to 45 degrees (DIN 580)
 UP_, BACK_, DOWN_ = (0, 0, 1), (0, -1, 0), (0, 0, -1)                    # the way an eye looks
 EYES = {pn: (by, d, look, pts) for by, d, look, rows in (
-    ("hoist", 12, UP_, {"CH-107": [(1.056, -.763), (1.056, -.603)], "CH-120": [(.635, -.054)], "CH-201": [(1.300, 1.000)], "CH-204": [(1.517, 1.000)], "CH-231": [(.7725, -1.183), (.9875, -1.183)],
+    ("hoist", 12, UP_, {"CH-107": [(1.056, -.763), (1.056, -.603)], "CH-120": [(.635, -.054)], "CH-201": [(1.300, 1.000)], "CH-204": [(1.517, 1.000)], "CH-214": [(-.150, -.940), (.150, -.940)], "CH-227": [(.653, -1.080), (1.037, -1.080)], "CH-231": [(.7725, -1.183), (.9875, -1.183)], "CH-236": [(.880, -1.440)],
         "CH-351": [(.250, -.427), (.250, -.043)], "CH-352": [(0, .230)], "CH-353": [(-.192, 0), (.192, 0)], "CH-363": [(-.192, -.110), (.192, -.110)], "CH-367": [(.468, -.459), (.468, -.075)]}),
-    ("hoist", 12, BACK_, {"CH-222": [(1.517, -1.06, 14.26), (1.517, -1.06, 14.54)], "CH-224": [(-.192, -1.02, 14.55), (.192, -1.02, 14.55)]}),      # the beam lies with its open back up
-    ("crane", 12, UP_, {"CH-101": [(.833, -.300), (.833, .300)], "CH-102": [(-.300, .575), (.300, .575)], "CH-127": [(-.300, .985), (.300, .985)], "CH-131": [(1.200, -1.060, 11.74), (1.200, -.860, 11.74)], "CH-132": [(1.200, -1.060), (1.200, -.860)],
-        "CH-202": [(.413, -.960, 12.73), (.913, -.960, 12.73)], "CH-205": [(1.470, -.625), (1.600, -.760, 14.10)], "CH-206": [(1.425, 1.000), (1.655, 1.000)], "CH-211": [(-.150, -.960), (.150, -.960)], "CH-214": [(-.150, -.940), (.150, -.940)], "CH-236": [(.880, -1.390, 14.54)], "CH-244": [(1.540, -.144), (1.540, .456)], "CH-261": [(1.150, .650)],
-        "CH-227": [(.845, -1.080)], "CH-241-R": [(1.542, -.155), (1.542, .445)], "CH-241-L": [(-1.542, -.155), (-1.542, .445)], "CH-354": [(-.300, -.262), (.300, -.262)]}),
-    ("crane", 16, UP_, {"CH-356": [(-.110, 0), (.110, 0)]}), ("crane", 24, UP_, {"CH-355": [(-.270, -.270), (.270, .270)]})) for pn, pts in rows.items()}
-THREADED = {"CH-355"}                                       # its M24 threads for the head are there anyway
-TURNED = {"CH-107": (11.30, DOWN_), "CH-227": (14.18, DOWN_), "CH-244": (14.74, DOWN_)}                         # one of the two lies the other way up, so the underside has the same threads
-NO_EYE = {"CH-111": "the hoist's lift pin, through its own cross hole", "CH-251": "two 50 mm straps round it, 0.192 either side of its middle, on the hoist's chain", "CH-243": "one 50 mm strap round its thick end, at |X| 1.257, on the hoist's hook", "CH-221": "two 50 mm straps round it, 2.0 m apart on the crane's bar"}
-UNITS = [("skeleton", "land", "Shoulder beam", None, "two 50 mm straps round it, 2.0 m apart on the crane's bar; they turn it upright too"), ("skeleton", "bandpins", "Top bands", "CH-241-R", "one at a time, by the two eyes in its top"), ("skeleton", "railland", "Front rail", None, "two 50 mm straps round it, 2.0 m apart on the crane's bar"),
-         ("neck", "plates", "Nest of webs", "CH-355", "four eyes; they stay in"), ("neck", "land", "Neck", "CH-355", "the same four eyes; out when the last screw is tight")]
-BY_HAND_ONCE = "CH-101"                                     # on the first of the two the player screws both eyes in and out; every other eye comes fitted
-STAY = {"CH-241": "bandpins", "CH-355": "land"}             # eyes that stay in when the hook goes, until this page: the band flies once more, the flange carries nest and neck and comes with all four
-PLUGGED = {"CH-231": [UP_], "CH-367": [UP_]}                # which threads get a plug, by hand: those that still look at open air in the finished chest. The rest lie under a later part within a metre
-BARE = {"CH-355": "the head's bolts", "CH-356": "under the head", "CH-236": "behind the backpack's hook", "CH-261": "stays open, the post's own lifting thread", "CH-107": "underside, towards the lift", "CH-244": "right through the plate, open underneath", "CH-227": "underside of the beam, in front of the rail"}      # threads that stay open without a plug, and why
+    ("hoist", 12, BACK_, {"CH-222": [(1.545, -1.06, 14.23), (1.545, -1.06, 14.57)], "CH-224": [(-.160, -1.02, 14.55), (.160, -1.02, 14.55)]}),      # the beam lies with its open back up
+    ("crane", 16, UP_, {"CH-356": [(-.110, 0), (.110, 0)]})) for pn, pts in rows.items()}
+# The crane's magnets: the middle of each one's face on the piece as drawn, in the robot. The face lies on one plane, at least 75 % of it on steel on the finished model (`eyes_on_models.py`); it may bridge a bolt hole, not a recess under its middle. The load's middle lies between two, or under one, at most 20 mm off.
+MAGNET = (.12, .09, .75, .020)                               # its square face, its height, the least share on steel, how far off the load's middle may lie
+MAGNETS = {pn: (look, pts) for look, rows in (
+    (UP_, {"CH-101": [(.830, -.680, 11.40), (.830, .680, 11.40)], "CH-102": [(-.400, .570, 11.40), (.400, .570, 11.40)], "CH-127": [(0, .770, 12.40), (0, 1.200, 12.40)], "CH-131": [(1.200, -1.040, 11.74), (1.200, -.880, 11.74)], "CH-132": [(1.200, -.960, 12.70)],
+        "CH-202": [(.400, -.960, 12.722), (1.000, -.960, 12.722)], "CH-205": [(1.470, -.710, 14.18), (1.600, -.710, 14.10)], "CH-206": [(1.540, 1.000, 14.585)], "CH-211": [(-.145, -.960, 13.09), (.145, -.960, 13.09)],
+        "CH-241-R": [(1.540, -.160, 14.842), (1.540, .480, 14.842)], "CH-241-L": [(-1.540, -.160, 14.842), (-1.540, .480, 14.842)], "CH-244": [(1.540, -.140, 14.757), (1.540, .460, 14.757)], "CH-261": [(1.150, .650, 15.43)],
+        "CH-354": [(0, -.740, 15.333), (0, .350, 15.340)], "CH-355": [(0, -.330, 15.384), (0, .330, 15.384)]}),
+    (BACK_, {"CH-221": [(-.500, -.673, 14.40), (.500, -.673, 14.40)]}),      # inside, on its front wall: it lies with its open back up
+    ) for pn, pts in rows.items()}
+def magnets_of(pn): return MAGNETS.get(short(pn)) or MAGNETS.get(re.sub(r"-[RL]$", "", short(pn)))
+def gear(at, look, apart=.75):                               # 0.75: over the leg heads beside the first spine block
+    """What the crane has over a load on magnets at these places: magnet, its holder, the rod up, and the beam over them all."""
+    out = []; k = max(range(3), key=lambda i: abs(look[i]))
+    def block(p, half, a, b): lo, hi = [v-half for v in p], [v+half for v in p]; lo[k], hi[k] = sorted((p[k]+a*look[k], p[k]+b*look[k])); return _Wall(box(lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]), "magnet")
+    for p in at: out += [block(p, MAGNET[0]/2, .001, MAGNET[1]), block(p, .05, MAGNET[1], .19), block(p, .02, .19, apart)]
+    lo, hi = [min(p[i] for p in at)-.10 for i in range(3)], [max(p[i] for p in at)+.10 for i in range(3)]; top = max(p[k]*look[k] for p in at); lo[k], hi[k] = sorted((look[k]*(top+apart), look[k]*(top+apart+.20)))
+    return out+[_Wall(box(lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]), "crane's beam")]
+MIDDLE = {"CH-354": (0, -.190)}                             # the middle of the finished model's weight, X Y, where a recess moves it more than 10 mm from this shape's
+SLACK = .015                                                # how much fuller than the finished model a shape here may be under a magnet
+TURNED = {"CH-107": (11.30, DOWN_), "CH-227": (14.18, DOWN_)}                         # one of the two lies the other way up, so the underside has the same threads: both sets on both pieces, __001 hangs by the upper one, __002 by this
+NO_EYE = {"CH-111": "the hoist's lift pin, through its own cross hole", "CH-251": "two 50 mm straps round it, 0.195 either side of its middle, on the hoist's chain", "CH-243": "one 50 mm strap round its thick end, at |X| 1.257, its loop 0.12 over the bracket, on the hoist's hook; the hoist stands in front of the chest for the front pair, behind it for the rear pair"}
+# The finished units: list, page they fly on, name, how many, machine, gear, the pages they are made on, the part under the magnets, its places on the robot (look up; the last copies stand mirrored), and in words. BAR: the lifting bar, two chains 1.0 long at 0.50 either side of its middle; fetched and put back on each of its pages.
+BAR, BAR_PAGES = (.50, 1.0), {("neck", "spoke"), ("neck", "footup"), ("skeleton", "land")}
+UNITS = [("skeleton", "land", "Shoulder beam", 1, "crane", "bar", ("beam",), None, (), "two 50 mm straps round it at 0.50 either side of its middle, on the lifting bar; they turn it upright too"),
+         ("skeleton", "bandpins", "Top band with its lugs", 2, "crane", "magnet", ("bands",), ("CH-241-R",), ((1.520, -.270, 14.842), (1.520, .480, 14.842)), "one at a time; the lugs move the middle, so not the band's own two places; the left band mirrored"),
+         ("skeleton", "railland", "Front rail", 1, "crane", "magnet", ("railbuild",), ("CH-251",), ((-1.340, 1.040, 15.12), (1.340, 1.040, 15.12)), "one magnet near each end, beside the riser"),
+         ("skeleton", "ties", "Front tie", 2, "hoist", "strap", ("tiebuild",), None, (), "one 50 mm strap round its turnbuckle, on the hoist's hook"),
+         ("neck", "plates", "Nest of webs", 1, "crane", "magnet", ("nest", "flange", "flangebolts", "spoke", "ring"), ("CH-354",), ((.355, .395, 15.340), (-.335, -.530, 15.333)), "on the top plate, one in its front right corner, one behind on the left, past the flange"),
+         ("neck", "footup", "Foot, turned over", 1, "crane", "bar", ("foot",), None, (), "two shackles in its outer M24 holes, on the lifting bar"),
+         ("neck", "footup", "Foot, pulled up", 1, "crane", "bar", ("foot",), None, (), "two 30 mm straps under it, either side of its key, on the lifting bar"),
+         ("neck", "land", "Neck", 1, "crane", "magnet", ("nest", "flange", "flangebolts", "spoke", "ring", "foot", "plates", "tray", "sides", "footup", "cover", "strap", "frontkey", "window"), ("CH-354", "CH-355"), ((0, -.640, 15.333), (0, .330, 15.384)), "one on the top plate behind, one in the flange's groove in front; off when the last screw in the beam is tight")]
+BY_HAND_ONCE = "CH-107"                                     # on the first of the two the player screws both eyes in and out; every other eye comes fitted
+PLUGGED = {"CH-367": [UP_]}                # which threads get a plug, by hand: those that still look at open air in the finished chest. The rest lie under a later part within a metre
+BARE = {"CH-356": "under the head", "CH-236": "on the lip's top, under the backpack", "CH-107": "underside, towards the lift", "CH-227": "underside of the beam, in front of the rail"}      # threads that stay open without a plug, and why
 def eyed(pn): pn = short(pn); return pn if pn in EYES else re.sub(r"-[RL]$", "", pn)      # CH-908 stands for CH-908-R and CH-908-L too
 def threads(pn):
     """(place on the face, the way the eye looks, M) of each thread cut for a lifting eye; no height: None."""
-    if pn not in EYES or pn in THREADED: return []
+    if pn not in EYES: return []
     _, d, look, pts = EYES[pn]; t = [((*p, None)[:3], look, d) for p in pts]; return t+[((*p[:2], TURNED[pn][0]), TURNED[pn][1], d) for p in pts if pn in TURNED]
 def eyes_of(pn):
     """An eye's number, name, how many at a time, size and machine, or None."""
@@ -311,10 +333,13 @@ def check(sub, quiet=False, pick=()):
     for q in every:
         if any(q.lo[i] < sub.room[2*i]-TOL or q.hi[i] > sub.room[2*i+1]+TOL for i in range(3)): bad.append(f"{q.key} {q.piece.name} leaves its room: {[round(v, 3) for v in q.lo+q.hi]}")
     by = {p.id: p for p in sub.pages}; down, walls = [], [_Wall(w, f"neighbour {i+1}") for i, w in enumerate(sub.fixed)]; clash = set()
+    need = {}
+    for k, g in enumerate(sub.pages): need[g.id] = {g.id}.union(*[need.get(w, set()) for w in sub.waits(k)])
+    gone = lambda old, new: any(old in need[g.id] and g.id in need[new] and g.where.startswith("lift") for g in sub.pages)      # built at the same place, but on the lift by now
     for page in sub.pages:                                       # build it in order: each piece along its way in, then at rest
         for q in [q for p in sub.on(page) for q in p.placed]:
             way = [tuple(o[i]*q.flip[i] for i in range(3)) for o in q.piece.way]
-            off = not page.where.startswith("lift"); there = [b for b in down if not (off and by[b.piece.page].where != page.where)]      # what is built off the lift goes together clear of what already stands elsewhere; at rest it is checked against that too
+            off = not page.where.startswith("lift"); there = [b for b in down if not (off and (by[b.piece.page].where != page.where or gone(b.piece.page, page.id)))]      # what is built off the lift goes together clear of what already stands elsewhere; at rest it is checked against that too
             near = [b for b in there if all(q.lo[i]-.001 < b.hi[i] and b.lo[i]-.001 < q.hi[i] for i in range(3))]
             if len(way) == 1 and near and not laid(q.piece): bad.append(f"{q.key} {q.piece.name} has no way in, but goes against {near[0].key}")
             for o in [*_steps(way), (0, 0, 0)]:
@@ -365,7 +390,7 @@ def table(sub, path=None):
         for g in sub.pages:
             for p in [q for p in sub.on(g) for q in ([p, twin[p.pn]] if p.pn in twin else [p])] or [None]:
                 w.writerow([g.id, g.title, g.control, g.where]+([short(p.pn), p.name, len(p.placed), "x".join(f"{v*1000:.0f}" for v in p.size), p.made, p.job, p.joint, p.holds, p.tool, p.carry, p.ready] if p else [""]*11)+([{"R": "right", "L": "left"}[short(p.pn)[-1]] if p and p.hands else ""] if pair else []))
-                if p and (e := eyes_of(p.pn)): w.writerow([g.id, g.title, g.control, g.where, e[0], e[1], e[2], e[3], "forged steel", f"workshop gear: the {'floor hoist' if e[4] == 'hoist' else 'crane'} takes {short(p.pn)} by it", e[1].split()[0]+" thread", "on the first beam in and out by hand; on the second it comes fitted and leaves with the hook" if short(p.pn) == BY_HAND_ONCE else "comes fitted, all four" if short(p.pn) == "CH-355" else "comes fitted, stays in when the hook goes" if eyed(p.pn).startswith("CH-241") else "comes fitted, leaves with the hook", "hand", "pocket", "used again and again"]+[""]*pair)
+                if p and (e := eyes_of(p.pn)): w.writerow([g.id, g.title, g.control, g.where, e[0], e[1], e[2], e[3], "forged steel", f"workshop gear: the {'floor hoist' if e[4] == 'hoist' else 'crane'} takes {short(p.pn)} by it", e[1].split()[0]+" thread", "on the first foot in and out by hand; on the second it comes fitted and leaves with the hook" if short(p.pn) == BY_HAND_ONCE else "comes fitted, all four" if short(p.pn) == "CH-355" else "comes fitted, stays in when the hook goes" if eyed(p.pn).startswith("CH-241") else "comes fitted, leaves with the hook", "hand", "pocket", "used again and again"]+[""]*pair)
 
 # --- drawings ------------------------------------------------------------------------------------------------------
 def draw(sub, path, apart=1.0, only=None, view=None, size=(1536, 1150), title=None, names=True, extra=(), fit=.62):
@@ -403,9 +428,16 @@ def _turn():
             except OSError: f.close()
         time.sleep(.5)
 if os.path.dirname(os.path.abspath(sys.argv[0])) == HERE and __import__("multiprocessing").parent_process() is None: TURN = _turn()      # taken before the file's own checks begin
+def page_says(sub):
+    """The page's own count and its controls against the data."""
+    f = os.path.join(HERE, sub.name+".md")
+    if sub.name not in ("skeleton", "neck") or not os.path.exists(f): return []
+    t = open(f, encoding="utf-8").read(); c = counts(sub); m = re.search(r"(\d+) pieces, (\d+) part numbers.*?(\d+) pages, about (\d+) minutes", t); want = (c["pieces"], c["numbers"], c["pages"], round(c["minutes"])); bad = [] if m and tuple(map(int, m.groups())) == want else [f"{sub.name}.md's first line should say {want}"]
+    rows = {int(r[0]): r[1].strip().lower() for r in re.findall(r"^\| (\d+) \| [^|]+ \| ([^|]+) \|", t, re.M)}
+    return bad+[f"{sub.name}.md page {i+1}: control is {rows.get(i+1)}, the data says {p.control}" for i, p in enumerate(sub.pages) if rows.get(i+1) != p.control.lower()]
 def main(sub, more=()):
     """more: what else the sub-assembly's own file found wrong."""
     if "pick" in sys.argv: sys.exit(bool(check(sub, pick=sys.argv[sys.argv.index("pick")+1:])))
-    bad = [*check(sub), *more]; table(sub)
+    bad = [*check(sub), *more, *(said := page_says(sub))]; table(sub); print(*("  "+b for b in said), sep="\n")
     if "draw" in sys.argv: draw(sub, os.path.join(HERE, sub.name+"-apart.jpg")); draw(sub, os.path.join(HERE, sub.name+"-together.jpg"), 0, names=False, size=(1100, 900))
     sys.exit(bool(bad))

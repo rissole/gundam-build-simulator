@@ -25,6 +25,8 @@ def measure(D, piece):
     """What the design draws, in metres: kind, thread d, length L, head radius R, head height h, hex?, bore, and where: the seat under the head and the way the shank points."""
     kind = piece.pn.split('-')[0]; kind = {'C': 'H'}.get(kind, kind); segs, cones = [], []; line = None; hexed = kind == 'N'; add, cut = D.solids(piece)
     if kind not in KINDS: return None
+    if any(a[0] == 'moved' for a in add):                                 # drawn in one place, standing in another: measured where it is drawn; where it stands is asked only of the shape
+        add = [a[1] if a[0] == 'moved' else a for a in add]; cut = [a[1] if a[0] == 'moved' else a for a in cut]
     tools = [q for a in add if a[0] == 'cut' for q in a[2]]+list(cut); add = [a[1] if a[0] == 'cut' else a for a in add]
     for a in add+tools:                                                   # the line it all stands on
         if a[0] == 'turn': line = Vector(a[1]), Vector(a[2]).normalized(); break
