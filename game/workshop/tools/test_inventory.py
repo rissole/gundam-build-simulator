@@ -88,6 +88,7 @@ ROUTINE = (
     'core_crane_ends_test',  # The crane's bridge and yoke on the core: on from behind the flange, clear in its notches, over the rig and into the chest.
     'core_pages_lit_test',  # The core's delivery pages ridden end to end: every objective has a control or target lit on every frame.
     'core_storage_test',  # The power core's shelves and waiting rack: every part taken by real input, each finished piece on and off its place (W3b).
+    'shelf_aim_test',  # Every stocked shelf: a first look at its card takes it, and 28 looks at its middle (split from core_storage_test).
     'hip_build_content_test',
     'hip_build_drive_test',
     'hip_order_freedom_test',

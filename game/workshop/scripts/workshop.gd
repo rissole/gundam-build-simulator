@@ -606,28 +606,32 @@ func refresh_assembly_collision(owner: String) -> void:
 		for piece in carrier.get_meta("solids_wanted",[]):before[piece.uid] = piece
 		for piece in wanted:
 			if not piece.uid.is_empty() and before.has(piece.uid) and _same_solids([piece],[before[piece.uid]]):kept[piece.uid] = true
-	# Out of the physics world a body takes all its solids at the cost of one.
-	var world: RID = PhysicsServer3D.body_get_space(carrier.get_rid())
-	var whole: bool = world.is_valid() and wanted.size()-kept.size() > 8
-	if whole:PhysicsServer3D.body_set_space(carrier.get_rid(),RID())
-	for member in runtime.descendants(root):
-		var body: CollisionObject3D = runtime.node(member)
-		for made in _solids(body):
-			if member == root and kept.has(made[0].get_meta("physical_uid","")):continue
-			body.remove_child(made[0])
-			made[0].queue_free()
-		body.set_meta("collision_revision",int(body.get_meta("collision_revision",0))+1)
+	var made: Array[CollisionShape3D] = []
 	for piece in wanted:
 		if kept.has(piece.uid):continue
 		for entry in SolidHandling.authored_shapes(piece.profile,piece.bounds):
 			var col = CollisionShape3D.new()
-			if not carrier.has_node("CollisionShape3D"):col.name = "CollisionShape3D"
 			col.shape = entry.shape
 			col.transform = piece.transform*entry.transform
 			col.set_meta("assembly_collision",true)
 			col.set_meta("physical_uid",piece.uid)
-			carrier.add_child(col)
-	if whole:PhysicsServer3D.body_set_space(carrier.get_rid(),world)
+			made.append(col)
+	for member in runtime.descendants(root):
+		var body: CollisionObject3D = runtime.node(member)
+		var gone: Array = _solids(body).map(func(solid):return solid[0]).filter(func(col):return member != root or not kept.has(col.get_meta("physical_uid","")))
+		var added: Array[CollisionShape3D] = made if member == root else ([] as Array[CollisionShape3D])
+		# Out of the physics world a body changes all its solids at the cost of one.
+		var world: RID = PhysicsServer3D.body_get_space(body.get_rid())
+		var many: bool = world.is_valid() and gone.size()+added.size() > 8
+		if many:PhysicsServer3D.body_set_space(body.get_rid(),RID())
+		for col in gone:
+			body.remove_child(col)
+			col.queue_free()
+		for col in added:
+			if not body.has_node("CollisionShape3D"):col.name = "CollisionShape3D"
+			body.add_child(col)
+		if many:PhysicsServer3D.body_set_space(body.get_rid(),world)
+		body.set_meta("collision_revision",int(body.get_meta("collision_revision",0))+1)
 	carrier.set_meta("solids_wanted",wanted)
 	carrier.set_meta("solids_made",_solids(carrier))
 	carrier.set_meta("collision_revision",int(carrier.get_meta("collision_revision",0))+1)
