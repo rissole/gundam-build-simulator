@@ -7,10 +7,10 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 **Codex weekly guard, including after compaction.** Every worker and coordinator checks `~/.local/share/christmas-swarm/PAUSE` and adjacent `status.json` before dispatch, merge or new scope and at least every 15 minutes while working. Bound waits. Relay the guard in all briefs. Hold work when `checkpoint_now` is true or the sample is missing, expired or older than 15 minutes. The probe uses the lower of fresh session and live weekly readings, and warns if another interval’s drop plus one point could reach the reserve. A sticky PAUSE or actual weekly remaining at or below 35% stops new work immediately. Alert everyone, finish only the smallest safe write, preserve staged and dirty edits and jobs. No killing, forced commits, merges or cleanup. Record each packet's refs, changes, checks, jobs, blockers and exact next action here. Report and end turns. No automatic restart on reset. Resume only by explicit direction and after checking the guard and dispatch procedure.
 
-27 Dec, 09:31 AEDT. [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). User resumed with 35% weekly reserve. At 09:32, 72% session remaining, reset 2 Jan 2027 09:49 AEDT. Live showed 100% with a later reset. Seven worktrees. Preserve A4 and F10b-review edits. Main has local undo retirement 0e329806 above green batch 34.
+27 Dec, 09:44 AEDT. [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). User resumed with 35% weekly reserve. At 09:32, 72% session remaining, reset 2 Jan 2027 09:49 AEDT. Live showed 100% with a later reset. Six worktrees. No active jobs. Preserve A4 and F10b-review edits. Local main includes undo retirement 0e329806 and the text checker fix for “Restock” d797b000. Latest CI is batch 34.
 
-- L6c Integration on `swarm/L6c` from 0e329806, first V08. Check the three clamp blocks and twelve fasteners before the crossovers and guard. No L9 until player feedback.
-- M17 Modelling on `swarm/M7` from 7e8db815, local only. Tank ring, inner wall, outer wall and intake sleeve BP-565/566/568/587. BP-303/304 follow separately. One Blender. No game changes.
+- **Batch 35, local main cfaf46af.** [L6c V08](L6c-handoff.md) reviewed and merged. Three clamps and twelve fasteners across two walkway heights. Input and guidance passed, zero failures in 141 geometry findings, eight existing walkability warnings. Logs in `/private/tmp/swarm35-verification.tgz`. Retired L6c worktree and merged branch. No push or stage sequence run. Next V10 and V12 before V09, then V14 and engine connections. No L9 until player feedback.
+- M17 complete on local `swarm/M7` eb0a299b. Never push. Groups 08–10 added the tank, intake, cradle and claw. Refined the rail bores, 31 positions checked over 155°. Coordinator matched 1,163 distinct GLB nodes to 471 of 559 numbers and 1,996 of 2,345 pieces. No jobs or game changes. See M17-handoff.md in M7, then M15 for remaining drawings. The gallery predates the bore fix.
 
 - **Batch 32 on main a0f93ea5.** EN3 798723d9 and CP5 44f20c14 passed independent re-review. The combined build passed the stage sequence 51953634688 at 964cfa97. Only CI timings changed afterwards, routine checks and review passed 51955278887. Checkpoint data, 30 stages, 76 engine and chest pages and 621 stock items reconciled. Player checks remain open. Retired REV and three merged branch names.
 - **Batch 33 on main c165d250.** Game Integration resolved the [core-first deadlock](assembly-undo.md). Eight targeted cases, independent review, routine 51958688792 and stage 51958688160 passed. Retired CP1 and both merged branches. The subsequent [undo removal](assembly-undo.md) retires Z and keeps supported machine returns. Pause-menu recovery remains optional.
@@ -145,7 +145,7 @@ Coordinator replaces this block as work changes. Follow [Dispatch and recovery](
 | L6a service block, U-loop, manifolds | Integration | on main; left leg 63 steps; stage check green (run 51741656613). Each arrives as one lump: single-piece proposal for Build Sequence in `L6-handoff.md` | `c4cd6d35` | |
 | L6b thigh pipes, hoses, harness | Integration | merged with F10 in batch 11 | `b968167f` | |
 | L5 | Integration | EN3 and EN4 merged | 03cd8813 | |
-| L6c–L9 | Integration | L6c starting, L7–9 waiting | `swarm/L6c` | L9 needs finished left leg played |
+| L6c–L9 | Integration | V08 merged, V10 and V12 next, L7–9 waiting | `cfaf46af` | L9 needs finished left leg played |
 
 ## Slots on this Mac
 
