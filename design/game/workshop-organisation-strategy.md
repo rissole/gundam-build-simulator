@@ -50,6 +50,8 @@ reshaping them.
    - crane trips: pickup, landing and seat spots clear
      (`crane_ride_clearance_test`);
    - every build target visible (the aim visibility tests);
+   - **exception (user, 2026-12-26): the chest lift may add two islands,** its
+     frame and its power pack; nothing else may, and it lapses with the lift
    - **new: clutter limits as counts that can only go down,** not an area
      budget. Walk-height equipment covers only ~14% of the floor, yet the
      2026-12-22 measure found ~101–109 separate islands and 34–58 gaps of
