@@ -1978,6 +1978,85 @@
    ]
   },
   {
+   "id": "floor-hoist",
+   "title": "Floor hoist at its home, from 3 m",
+   "stage": "foot",
+   "feet": [
+    -6.7,
+    0,
+    22.5
+   ],
+   "look": [
+    -9.0,
+    0.9,
+    24.6
+   ]
+  },
+  {
+   "id": "floor-hoist-controls",
+   "title": "Floor hoist's pump, valve and bar, from behind the bar",
+   "stage": "foot",
+   "feet": [
+    -7.2,
+    0,
+    24.43
+   ],
+   "look": [
+    -8.0,
+    0.75,
+    24.63
+   ]
+  },
+  {
+   "id": "floor-hoist-slack",
+   "title": "Floor hoist, a shoulder block hooked, its chain slack",
+   "stage": "foot",
+   "feet": [
+    -3.8,
+    0,
+    10.1
+   ],
+   "look": [
+    -4.2,
+    0.55,
+    11.2
+   ],
+   "hoist": {
+    "at": [
+     -4.2,
+     12.75,
+     0
+    ],
+    "height": 0.66,
+    "load": "CH-222__001",
+    "stands": true
+   }
+  },
+  {
+   "id": "floor-hoist-load",
+   "title": "Floor hoist, a shoulder block hanging",
+   "stage": "foot",
+   "feet": [
+    -3.0,
+    0,
+    9.0
+   ],
+   "look": [
+    -4.2,
+    1.0,
+    11.4
+   ],
+   "hoist": {
+    "at": [
+     -4.2,
+     12.75,
+     0
+    ],
+    "height": 1.5,
+    "load": "CH-222__001"
+   }
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",
@@ -2036,8 +2115,16 @@
    "id": "racks-chest-hoist",
    "title": "Chest rack B1, hoist bay and slots",
    "stage": "foot",
-   "feet": [-7.9, 0, 24.0],
-   "look": [-10.6, 0.7, 25.4]
+   "feet": [
+    -8.7,
+    0,
+    26.0
+   ],
+   "look": [
+    -10.7,
+    0.6,
+    24.9
+   ]
   },
   {
    "id": "racks-chest-plates",

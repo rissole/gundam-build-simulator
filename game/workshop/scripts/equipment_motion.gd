@@ -91,6 +91,7 @@ static func describe(equipment: Node, hit: Dictionary) -> Dictionary:
 		# A dock button runs its tower one way only: move what can move.
 		if hit_name == Names.EQUIPMENT.mobile_platform and str(equipment.get("jog")).begins_with("rise"):message = "Move the mobile platform clear."
 		elif hit_name == Names.EQUIPMENT.parts_trolley:message = "Move the parts trolley clear."
+		elif hit_name == Names.EQUIPMENT.floor_hoist:message = "Roll the floor hoist clear."
 		# Left hanging over the leg by a rider who got off: its console, which then glows, flies it to its next trip.
 		elif hit_name == Names.EQUIPMENT.service_crane and machine != hit_name:message = CRANE_IN_THE_WAY
 		else:

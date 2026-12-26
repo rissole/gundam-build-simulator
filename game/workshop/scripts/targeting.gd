@@ -180,6 +180,8 @@ func update_target() -> void:
 		# With a part selected, a nearby connection owns that object's focus instead
 		# of trading places with its center as the geometric scores fluctuate.
 		if candidate.type == "assembly" and focused_connections.has(candidate.build):continue
+		# Stock a machine is at is taken by the machine (floor_hoist.gd).
+		if candidate.type == "bin" and scored.any(func(other):return other.candidate.get("on_stock","") == candidate.kind):continue
 		# A lock knob aimed at is meant, not the build it sits on (coil_winder.gd).
 		if candidate.type == "assembly" and scored.any(func(other):return other.candidate.get("on_build","") == candidate.build):continue
 		var score: float = entry.score
@@ -500,7 +502,7 @@ func present_target(access_error: String) -> void:
 	match game.target.type:
 		"equipment":
 			caption = game.target.label
-			pickup_target = game.target.get("input","") == "pickup"
+			pickup_target = game.target.get("input","") == "pickup" or game.target.get("outline",false)
 			detail = EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action,game.target.get("performs",{}))
 			usable = detail.is_empty()
 			if usable and game.target.get("input","")=="drag":
@@ -510,7 +512,7 @@ func present_target(access_error: String) -> void:
 				action_key = "Click" if game.target.get("input","") == "place" else ("Hold E" if preload("res://scripts/equipment_button.gd").hold_handler(game.target).is_valid() else "E")
 				# In hand, a bar you drive with other keys shows those.
 				action_key = str(game.target.get("held_key",action_key))
-				action_label = "Carry" if pickup_target else ("Place" if game.target.get("input","") == "place" else str(game.target.get("verb","Use")))
+				action_label = "Carry" if game.target.get("input","") == "pickup" else ("Place" if game.target.get("input","") == "place" else str(game.target.get("verb","Use")))
 		"bin":
 			pickup_target = true
 			var count: int = game.model.count_at(game.target.kind,"bin")
