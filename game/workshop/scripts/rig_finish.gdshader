@@ -71,6 +71,13 @@ void fragment() {
 	float tread = band(min(cell.x, cell.y) * 0.085, 0.004, pixel) * detail_visibility * deck;
 	color *= 1.0 + tread * 0.18;
 	rough = mix(rough, mix(rough, 0.78 - tread * 0.18, 0.65), deck);
+	// The screw's V counts complete turns. Filter the thread to the
+	// same mean steel colour before its pitch falls below two pixels.
+	if (UV2.y < -0.5) {
+		float phase = 6.283185 * UV.y;
+		float relief = 1.0 - smoothstep(0.15, 0.5, fwidth(UV.y));
+		color *= 1.0 + relief * (0.47 * cos(phase) + 0.21 * sin(phase * 2.0));
+	}
 	ALBEDO = color;
 	METALLIC = mix(chips * 0.25, 0.72, steel);
 	ROUGHNESS = mix(mix(0.54 + rough * 0.10, mix(0.34, 0.55, rough), steel), 0.96, rubber);

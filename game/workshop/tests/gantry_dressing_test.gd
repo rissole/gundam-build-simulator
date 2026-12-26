@@ -84,10 +84,10 @@ func run() -> void:
 	for node in dressing.additions:
 		if not _within(node.mesh,node.get_parent().mesh.get_aabb()):outside.append(String(node.name))
 		triangles+=_triangles(node.mesh)
-	expect(runs==51 and decks==34,"47 runs, four folding guards, 32 decks and two lift floors: %d %d"%[runs,decks])
+	expect(runs==51 and decks==28,"47 runs, four folding guards and 28 generated slabs, plus four kit thresholds and two cars checked separately: %d %d"%[runs,decks])
 	expect(outside.is_empty(),"every replacement respects its slab or rail envelope, including recessed fasteners: "+str(outside))
 	expect(bad_faces.is_empty(),"all generated faces have clockwise front winding, nonzero area and outward normals: "+str(bad_faces))
-	expect(triangles<30000,"complete gantry/access/lift treatment stays below 30000 triangles: "+str(triangles))
+	expect(triangles<30000,"generated gantry/access steel stays below 30000 triangles: "+str(triangles))
 	expect(dressing.materials.size()==6 and dressing.additions.size()==4 and dressing.labels.size()==4,"six shared finishes, four combined fastener meshes and four level stencils; no per-fastener nodes")
 	for node in dressing.labels:
 		var h: Vector3=node.get_parent().mesh.get_aabb().size/2
@@ -126,12 +126,24 @@ func run() -> void:
 	for i in lifts.size():
 		var lift: Node3D=lifts[i]
 		expect(lift.capture()==states[i],"art pass leaves lift state and stops unchanged")
-		for level in [8.4,20.6]:
+		_check_lift_meshes(world,lift)
+		for level in lift.stops:
 			lift.height=level;lift._pose()
 			var escaped: Array=[]
-			for record in dressing.records:
-				if not lift.is_ancestor_of(record.visual):continue
-				if record.visual.transform!=record.transform or record.visual.get_parent()!=record.parent:escaped.append(record.id)
+			_check_key_sight(lift)
+			var car: MeshInstance3D = lift.deck.get_node("lift_"+lift.lift_name+"_car")
+			if car.global_position!=lift.global_position+Vector3.UP*level:escaped.append(car.name)
+			for j in 2:
+				var frame: Node3D = lift._guide_carriages[j]
+				var shoe: Node3D = frame.get_node("lift_"+lift.lift_name+"_carriage_"+str(j))
+				var carrier: MultiMeshInstance3D = lift.finish.chains[j]
+				var cable_end: Vector3 = carrier.transform*Lift.Finish.link_pose(carrier.multimesh.instance_count-1,frame.position.y).origin
+				var guide: Array = lift.layout_options.guide_positions[j]
+				var terminal := Vector3(guide[0]+signf(guide[0])*.018,minf(level+.2,20)+.038,guide[1]+.059)
+				if not cable_end.is_equal_approx(terminal):escaped.append(carrier.name)
+				if not shoe.global_position.is_equal_approx(lift.global_position+Vector3.UP*minf(level+.2,20)):escaped.append(shoe.name)
+			for door in lift.side_gates:
+				if door.disabled==door.get_meta("visual").visible:escaped.append("gate")
 			expect(escaped.is_empty(),"lift detailing follows original carriage and guides at "+str(level))
 	_check_selective_motion(world)
 	_check_walkway_lights(game,world,access)
@@ -478,3 +490,96 @@ func _hit(mesh: Mesh, from: Vector3, to: Vector3) -> Variant:
 			var hit: Variant=Geometry3D.segment_intersects_triangle(from,to,v[indices[i]],v[indices[i+1]],v[indices[i+2]])
 			if hit is Vector3 and (result==null or from.distance_squared_to(hit)<from.distance_squared_to(result)):result=hit
 	return result
+
+## In the carrier frame the vertex envelope is invariant for the whole
+## stroke. gantry_layout sweeps the solids against scenery. Here include
+## the cage below its rail, the corner connections and the open drive bay.
+func _check_lift_meshes(world, lift: WorkAccessLift) -> void:
+	const Kit = preload("res://scripts/rig_kit.gd")
+	const Finish = preload("res://scripts/lift_finish.gd")
+	var side: String = lift.lift_name
+	var fixed: MeshInstance3D = lift.get_node("lift_"+side+"_fixed")
+	var triangles := _triangles(fixed.mesh)
+	var car: MeshInstance3D = lift.deck.get_node("lift_"+side+"_car")
+	var spaces := [AABB(Vector3(-1.30,-.12,-1.30),Vector3(2.60,.12,2.60)),
+		AABB(Vector3(-1.30,0,-1.30),Vector3(2.60,1.10,.08))]
+	for sign_x in [-1,1]:
+		for sign_z in [-1,1]:
+			spaces.append(AABB(Vector3(1.26*sign_x,.55,1.025*sign_z)-Vector3(.04,.55,.275),Vector3(.08,1.10,.55)))
+	var panel := AssemblyRuntime.vec(lift.layout_options.panel_position)
+	spaces.append(AABB(panel-Vector3(.18,1.10,.08),Vector3(.36,.84,.16)))
+	var stationary := [AABB(Vector3(1.30,0,-.75),Vector3(1.20,.152,1.50))]
+	for i in lift.stops.size():
+		var post = lift.layout_options.call_posts[i]
+		if post!=null:
+			var y: float = 0 if i==0 else lift.stops[i]
+			stationary.append(AABB(Vector3(post[0]-.04,y,post[1]-.04),Vector3(.08,lift.stops[i]+.85-y,.08)))
+	var errors := []
+	for i in 2:
+		var guide: Array = lift.layout_options.guide_positions[i]
+		var at := Vector3(guide[0],0,guide[1])
+		spaces.append(AABB(at+Vector3(-.115,0,-.19),Vector3(.23,.8,.22)))
+		spaces.append(AABB(at*.92-Vector3(.15,0,.15),Vector3(.30,.24,.30)))
+		stationary.append(AABB(at-Vector3(.05,0,.10),Vector3(.1,20.2,.18)))
+		stationary.append(AABB(at-Vector3(.07,0,.275),Vector3(.14,.25,.55)))
+		if side=="right":stationary.append(AABB(at+Vector3(-.15,20,-.04),Vector3(.10,.2,.12)))
+		var frame: Node3D = lift._guide_carriages[i]
+		var shoe: MeshInstance3D = frame.get_node("lift_"+side+"_carriage_"+str(i))
+		_check_envelope(shoe,[AABB(at+Vector3(-.105,-.2,-.30),Vector3(.21,.4,.39)),
+			AABB(at+Vector3(-.07,0,-.14),Vector3(.14,.70,.06))],errors)
+		triangles += _triangles(shoe.mesh)
+		var chain: MultiMeshInstance3D = lift.finish.chains[i]
+		triangles += _triangles(chain.multimesh.mesh)*chain.multimesh.instance_count
+		if chain.multimesh.instance_count!=Finish.LINKS:errors.append("missing links")
+		for height in [.15,8.4,19.8,20.6]:
+			for j in Finish.LINKS:
+				var pose := Finish.link_pose(j,minf(height+.2,20))
+				var bounds: AABB = chain.transform*pose*chain.multimesh.mesh.get_aabb()
+				if not AABB(at+Vector3(-.03,0,.048),Vector3(.06,20.2,.020)).encloses(bounds):errors.append("link")
+		var id := "lift_"+side+"_"+str(lift.stops[i+1])+"_landing_floor"
+		var pad: Dictionary = world.pieces[id]
+		triangles += _triangles(pad.visual.mesh)
+		if not _piece_bounds(pad).grow(.001).encloses(pad.visual.global_transform*pad.visual.mesh.get_aabb()):errors.append(id)
+	for door in lift.side_gates+[lift.gate]:
+		var visual: MeshInstance3D = door.get_meta("visual")
+		triangles += _triangles(visual.mesh)
+		var bounds: AABB = AABB(door.position-door.shape.size/2,door.shape.size)
+		bounds.size.y=bounds.end.y
+		bounds.position.y=0
+		if not bounds.grow(.001).encloses(visual.transform*visual.mesh.get_aabb()):errors.append(visual.name)
+	triangles += _triangles(car.mesh)
+	expect(triangles<39000,side+" complete lift kit including gates, both landing plates and articulated links: "+str(triangles))
+	_check_envelope(car,spaces,errors)
+	_check_envelope(fixed,stationary,errors)
+	expect(errors.is_empty(),side+" lift kit fits the car, gates, drives, chains, guides and landing solids "+str(errors.slice(0,5)))
+	expect(car.mesh==Kit.mesh(car.name,car.name) and lift.get_node("FloorAnchoredLiftGuides").get_child_count()==4,
+		side+" single kit car and two bare pairs of guide solids")
+
+func _check_envelope(node: MeshInstance3D, spaces: Array, errors: Array) -> void:
+	for vertex in node.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var point: Vector3 = node.transform*vertex
+		var fits := false
+		for box: AABB in spaces:
+			if box.grow(.0006).has_point(point):
+				fits=true
+				break
+		if not fits:
+			errors.append([node.name,point])
+			return
+
+# Check the triangle surface, not the collision box spanning an open cage.
+func _check_key_sight(lift: WorkAccessLift) -> void:
+	var missed := []
+	for entry in lift._buttons:
+		var key: MeshInstance3D = entry.node
+		var target := key.global_position
+		var eye := target+key.global_basis.z*.75+Vector3.UP*.55
+		if key.get_parent()==lift.deck:
+			eye = lift.deck.global_position+Vector3.UP*1.63
+		for mesh: MeshInstance3D in lift.find_children("lift_*","MeshInstance3D",true,false):
+			if not mesh.is_visible_in_tree():continue
+			var a := mesh.to_local(eye)
+			var b := mesh.to_local(target)
+			if mesh.mesh.get_aabb().intersects_segment(a,b)==null:continue
+			if _hit(mesh.mesh,a,b) is Vector3:missed.append([entry.action,mesh.name])
+	expect(missed.is_empty(),lift.lift_name+" key sight lines at "+str(lift.height)+" "+str(missed))

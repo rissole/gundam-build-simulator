@@ -51,8 +51,10 @@ func build(blockout: Node3D, lifts: Array = []) -> void:
 		var role: String = "deck" if piece.spec.material=="deck" else "rail" if piece.spec.material=="yellow" else "frame"
 		if id.begins_with("gantry_bearing_") or id.ends_with("_rod"):role="metal"
 		if id.begins_with("gantry_foot_"):role="foundation"
+		if not lifts.is_empty() and id.begins_with("lift_") and id.ends_with("_landing_floor"):continue
 		_replace(visual,id,role)
-	for lift: Node3D in lifts:_lift(lift)
+	for lift: Node3D in lifts:
+		if lift.finish:preload("res://scripts/lift_finish.gd").landings(blockout,lift)
 	_stencils(blockout)
 
 static func selected(id: String) -> bool:
@@ -131,9 +133,6 @@ func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 			for z in [layout.w-layout.z,layout.w+layout.z]:
 				pockets.append({"rect":Rect2(Vector2(z,x)-Vector2.ONE*.07,Vector2.ONE*.14),"depth":.03})
 		recesses["1+"]=pockets
-	if column:
-		# Forward Z- face coordinates are (X,Y), relative to the visual centre.
-		recesses["2-"]=[{"rect":Rect2(-.21,1.68-visual.position.y,.42,.45),"depth":.003}]
 	var key = role+"/"+str(size)+"/"+str(bevel)+"/"+str(recesses)
 	var span := role=="rail" and (id.contains("_rail") or id.begins_with("outer_inner_") or id.begins_with("hinge_front_guard_right_"))
 	var folding := id.ends_with("_guard") and id.begins_with("rear_")
@@ -157,10 +156,12 @@ func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 	elif post:key += "/post"
 	var davit := id.begins_with("rope_davit_") or id.begins_with("rope_boom_") or "_davit_pier_" in id
 	var pulley := "reverse" if id.begins_with("rope_boom_") or "_front_r_" in id else "davit"
+	if column:key += "/mast"
 	if knee:key += "/knee"
 	if davit:key += "/"+pulley
 	if not meshes.has(key):
-		if knee:meshes[key]=_knee(size)
+		if column:meshes[key]=preload("res://scripts/gantry_mast.gd").new().build()
+		elif knee:meshes[key]=_knee(size)
 		elif davit:meshes[key] = preload("res://scripts/control_finish.gd").mesh(pulley,size)
 		elif role=="deck":meshes[key]=Geometry.deck(size)
 		elif span or folding:meshes[key]=Geometry.guard(size,floor_y,stations,Platform.TUBE,Platform.RAIL_MID,Platform.TOE,setback)
@@ -171,7 +172,7 @@ func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 		"transform":visual.transform,"parent":visual.get_parent(),"visible":visual.visible,
 		"role":role,"recesses":recesses})
 	if span or folding:records.back().guard_floor = floor_y
-	visual.mesh=meshes[key];visual.material_override=null if davit or knee else materials[role]
+	visual.mesh=meshes[key];visual.material_override=null if davit or knee or column else materials[role]
 	if foot:_anchors(visual)
 	if column:_cover_screws(visual)
 
@@ -212,9 +213,6 @@ func _add_hardware(parent: MeshInstance3D, surface: SurfaceTool, title: String) 
 	var node = MeshInstance3D.new();node.name=title
 	if not meshes.has(title):meshes[title]=surface.commit()
 	node.mesh=meshes[title]
-	# The 18 mm cover screws are down to a pixel. The larger anchors
-	# continue in the foundation shader on the walls and floor of each pocket.
-	node.visibility_range_end = 10.0
 	# Hardware is opaque and stays in the recessed face. Use one simple shared
 	# material: these meshes use cylinder UVs, not the frame's metric face UVs.
 	if not materials.has("fastener"):
@@ -222,22 +220,6 @@ func _add_hardware(parent: MeshInstance3D, surface: SurfaceTool, title: String) 
 		materials.fastener=mat
 	node.material_override=materials.fastener
 	parent.add_child(node);additions.append(node)
-
-func _lift(lift: Node3D) -> void:
-	# Only solids' linked visuals. Buttons, screens,
-	# signs, cargo and transient controller visibility remain owned by the lift.
-	var pending: Array[Node] = [lift]
-	while not pending.is_empty():
-		var node: Node = pending.pop_back()
-		for child in node.get_children():pending.append(child)
-		if not node is CollisionShape3D or not node.has_meta("visual"):continue
-		var visual: MeshInstance3D = node.get_meta("visual")
-		if not visual.mesh is BoxMesh:continue
-		var size: Vector3 = visual.mesh.size
-		var role = "frame"
-		if visual.get_parent()==lift.deck and size.x>2 and size.z>2 and size.y<.2:role="deck"
-		elif visual.material_override is StandardMaterial3D and visual.material_override.albedo_color==Color("bb893b"):role="rail"
-		_replace(visual,String(lift.name)+"/"+String(node.get_path()),role)
 
 func _stencils(blockout: Node3D) -> void:
 	for side in ["left","right"]:
