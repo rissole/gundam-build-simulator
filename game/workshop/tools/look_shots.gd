@@ -204,6 +204,8 @@ func take(place: Dictionary, stage: String) -> void:
 	row.place = place
 	row.drawn_by = "%s, %s (%s) on %s" % [Engine.get_version_info().string,RenderingServer.get_current_rendering_method(),
 		RenderingServer.get_current_rendering_driver_name(),RenderingServer.get_video_adapter_name()]
+	if place.id=="hall-front":
+		row.wall_hsv = await wall_hsv(picture)
 	var file := FileAccess.open(out.path_join(place.id+".json"),FileAccess.WRITE)
 	if file == null:fail("Cannot write in "+out);return
 	file.store_string(JSON.stringify(row,"\t"));file.close()
@@ -298,3 +300,36 @@ func meets() -> String:
 	var hit := camera.get_world_3d().direct_space_state.intersect_ray(ray)
 	if hit.is_empty():return "nothing"
 	return "%s at %.1f m" % [hit.collider.name,camera.global_position.distance_to(hit.position)]
+
+
+## Measure the captured PNG, before JPEG compression. The mask uses the
+## same shader and depth test so equipment, windows and gaps don't count.
+func wall_hsv(picture: Image) -> Dictionary:
+	var wall: ShaderMaterial = game.get_node("HangarDressing/CladdingE0").material_override
+	wall.set_shader_parameter("wall_mask",true)
+	await RenderingServer.frame_post_draw
+	var mask := root.get_texture().get_image()
+	wall.set_shader_parameter("wall_mask",false)
+	var total := 0
+	var lit := 0
+	var above := 0
+	var peak := 0.0
+	var sum_s := 0.0
+	var sum_v := 0.0
+	for y in picture.get_height():
+		for x in picture.get_width():
+			var tag := mask.get_pixel(x,y)
+			var bright := tag.r>.96 and tag.b>.96 and tag.g<.04
+			if not bright and not (tag.g>.96 and tag.b<.04 and tag.r<.04):continue
+			var c := picture.get_pixel(x,y)
+			total+=1
+			peak=maxf(peak,c.s)
+			if c.s>.45:above+=1
+			if bright:
+				lit+=1
+				sum_s+=c.s
+				sum_v+=c.v
+	var stats := {"wall_pixels":total,"lit_pixels":lit,"max_s":peak,"above_045":above,
+		"lit_mean_s":sum_s/maxi(1,lit),"lit_mean_v":sum_v/maxi(1,lit)}
+	print("WALL_HSV ",stats)
+	return stats

@@ -4,6 +4,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 // Painted structural steel, mapped by place so bars of any length keep one grain:
 // a satin coat that varies a little from bar to bar and gathers dust on its upper faces.
+uniform bool shutter = false;
 uniform vec4 paint : source_color;
 uniform float gloss = 0.42;
 uniform float metal = 0.25;
@@ -26,6 +27,13 @@ void fragment() {
 	vec3 color = to_light(paint.rgb) * mix(0.93, 1.06, tone) * mix(0.90, 1.05, smoothstep(0.86, 0.98, broad));
 	float dust = max(facing.y, 0.0) * 0.35;
 	color = mix(color, vec3(0.20, 0.23, 0.27), dust);
+	if (shutter) {
+		float lip = abs(fract(place.y / 0.4 + 0.5) - 0.5) * 0.4;
+		float grain = texture(grain_map, place.xy * vec2(1.2, 3.8)).r;
+		float wear = smoothstep(0.88, 0.99, grain) * (1.0 - smoothstep(0.018, 0.056, lip));
+		color *= mix(0.52, 1.0, smoothstep(0.0, 0.042, lip));
+		color = mix(color, vec3(0.31, 0.33, 0.34), wear * 0.48);
+	}
 	// The lamps hang below the roof's steel and light none of it.
 	float fill = mix(1.0, 0.55, smoothstep(15.0, 23.0, place.y));
 	ALBEDO = to_shown(color * fill);

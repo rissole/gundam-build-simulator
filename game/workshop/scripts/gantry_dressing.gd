@@ -3,7 +3,7 @@ extends RefCounted
 ## Decks retain the slab envelope. Guard runs drop from the existing
 ## hand tube to the deck, stopping at every authored cut in the rail.
 ## Existing MeshInstance nodes, parents, visual offsets, visibility, colliders,
-## supports and controller references survive. No process loop or new lights.
+## supports and controller references survive. No new lights.
 const Geometry = preload("res://scripts/gantry_mesh.gd")
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
 const FINISH = preload("res://scripts/gantry_finish.gdshader")
@@ -18,6 +18,25 @@ var labels: Array[MeshInstance3D] = []
 var materials: Dictionary = {}
 var meshes: Dictionary = {}
 var jambs := {}
+var detail := []
+
+## Collect after assembly. Measure distance to the nearest point on
+## the long bridge, so the end trucks stay detailed at either runway.
+func collect_detail(game: Node) -> void:
+	for node: MeshInstance3D in game.find_children("*","MeshInstance3D",true,false):
+		if node.mesh==null or not node.mesh.has_meta("far_profile"):continue
+		var box := node.mesh.get_aabb()
+		var near := 7.5 if box.size.x>10 or node.name=="crane_trolley" else 4.0
+		detail.append([node,node.mesh,node.mesh.get_meta("far_profile"),box,near])
+
+func update_detail(eye: Vector3) -> void:
+	for item in detail:
+		var node: MeshInstance3D = item[0]
+		var box: AABB = node.global_transform*item[3]
+		var distance := eye.distance_to(eye.clamp(box.position,box.end))
+		if distance>item[4]+.25 and node.mesh==item[1]:node.mesh = item[2]
+		elif distance<item[4] and node.mesh==item[2]:node.mesh = item[1]
+
 
 func build(blockout: Node3D, lifts: Array = []) -> void:
 	_materials()
@@ -78,12 +97,38 @@ func _stations(visual: MeshInstance3D, size: Vector3, ends: bool, setback: float
 		if not filled:stations.append(offset)
 	return stations
 
+## One rolled I section. Both ends run into the mast and the foot, whose
+## plates cover the joints.
+func _knee(size: Vector3) -> ArrayMesh:
+	var b = preload("res://scripts/rig_builder.gd").new()
+	b.block("web",Vector3.ZERO,Vector3(.024,size.y,size.z-.04),"frame","seat")
+	for side in [-1,1]:
+		b.block("flange",Vector3.BACK*(size.z/2-.01)*side,Vector3(size.x,size.y,.020),"frame","web")
+		for across in [-1,1]:
+			b.gusset("cheek",Vector3(across*.012,side*(size.y/2-(.12 if side<0 else .30)),0),Vector3.RIGHT*across,-Vector3.UP*side,.105,.215,.018,"frame","web")
+	return b.baked_mesh()
+
+## A plate bolted flat on the mast or the foot; the bolts stand in its solid.
+func _seat(size: Vector3) -> ArrayMesh:
+	var b = preload("res://scripts/rig_builder.gd").new()
+	var out := Vector3.BACK if size.z<size.y else Vector3.UP
+	var deep := absf(size.dot(out))
+	var thick := deep-.012*1.4
+	var plate := size-out*(deep-thick)
+	b.box("plate",out*(thick-deep)/2,plate,"foundation","mast",Basis.IDENTITY,.004)
+	for x in [-.16,.16]:
+		for along in ([-.24,0.0,.24] if out==Vector3.BACK else [-.10,.10]):
+			b.bolt(Vector3(x,0,0)+(Vector3.UP if out==Vector3.BACK else Vector3.BACK)*along+out*(thick-deep/2),out,1.4)
+	return b.baked_mesh()
+
 func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 	if not visual.mesh is BoxMesh:return
 	var original: BoxMesh = visual.mesh
 	var size: Vector3 = original.size
 	var recesses: Dictionary = {}
 	var bevel = .002 if role=="deck" else .001 if role=="metal" else .006 if role=="rail" else .012
+	var knee := id.begins_with("gantry_knee_")
+	var seat := id.begins_with("gantry_seat_")
 	var foot = id.begins_with("gantry_foot_")
 	var column = id.begins_with("gantry_column_")
 	if foot:
@@ -119,8 +164,16 @@ func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 	var stations := _stations(visual,size,ends,setback) if span or folding else []
 	if span or folding:key += "/guard/"+str(floor_y)+"/"+str(stations)+"/"+str(setback)
 	elif post:key += "/post"
+	var davit := id.begins_with("rope_davit_") or id.begins_with("rope_boom_") or "_davit_pier_" in id
+	var pulley := "reverse" if id.begins_with("rope_boom_") or "_front_r_" in id else "davit"
+	if knee:key += "/knee"
+	if seat:key += "/seat"
+	if davit:key += "/"+pulley
 	if not meshes.has(key):
-		if role=="deck":meshes[key]=Geometry.deck(size)
+		if knee:meshes[key]=_knee(size)
+		elif seat:meshes[key]=_seat(size)
+		elif davit:meshes[key] = preload("res://scripts/control_finish.gd").mesh(pulley,size)
+		elif role=="deck":meshes[key]=Geometry.deck(size)
 		elif span or folding:meshes[key]=Geometry.guard(size,floor_y,stations,Platform.TUBE,Platform.RAIL_MID,Platform.TOE,setback)
 		elif post:meshes[key]=Geometry.upright(size,Platform.TUBE)
 		elif not recesses.is_empty() or id.begins_with("gantry_jaw_"):meshes[key]=Geometry.box(size,bevel,recesses)
@@ -129,7 +182,7 @@ func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 		"transform":visual.transform,"parent":visual.get_parent(),"visible":visual.visible,
 		"role":role,"recesses":recesses})
 	if span or folding:records.back().guard_floor = floor_y
-	visual.mesh=meshes[key];visual.material_override=materials[role]
+	visual.mesh=meshes[key];visual.material_override=null if davit or knee or seat else materials[role]
 	if foot:_anchors(visual)
 	if column:_cover_screws(visual)
 
@@ -192,8 +245,6 @@ func _lift(lift: Node3D) -> void:
 		var visual: MeshInstance3D = node.get_meta("visual")
 		if not visual.mesh is BoxMesh:continue
 		var size: Vector3 = visual.mesh.size
-		# The existing control stand is intentionally outside this art pass.
-		if size.is_equal_approx(Vector3(.36,.52,.12)):continue
 		var role = "frame"
 		if visual.get_parent()==lift.deck and size.x>2 and size.z>2 and size.y<.2:role="deck"
 		elif visual.material_override is StandardMaterial3D and visual.material_override.albedo_color==Color("bb893b"):role="rail"
