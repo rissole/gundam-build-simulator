@@ -2,11 +2,14 @@ extends RefCounted
 ## Shop lifts only. Models are in the local frames of the actual carriers.
 ## One surface per GLB through the same loader and finish as the storage kit.
 const Kit = preload("res://scripts/rig_kit.gd")
+const Distance = preload("res://scripts/lift_distance.gd")
 static var _fixed := {}
 
 static func mount(parent: Node3D, part: String) -> MeshInstance3D:
 	var model := "lift_"+part
-	return Kit.add(parent,model,model)
+	var node := Kit.add(parent,model,model)
+	if part in ["side","rear"]:Distance.attach(node.mesh,part,parent.get_parent())
+	return node
 
 static func fit(node: MeshInstance3D, part: String) -> void:
 	var model := "lift_"+part
@@ -49,6 +52,7 @@ static func landings(world: Node3D, lift: Node3D) -> void:
 			pieces.append(surface.commit())
 		_fixed[side]=pieces
 	fixed.mesh=_fixed[side][0]
+	Distance.attach(fixed.mesh,"fixed",lift)
 	for i in pads.size():
 		pads[i].mesh=_fixed[side][i+1]
 		pads[i].material_override=null
@@ -61,11 +65,13 @@ const RADIUS := .018
 const PITCH := .05
 const LINKS := 204
 var chains: Array[MultiMeshInstance3D] = []
+var fine: Array[MultiMesh] = []
+var plain: Array[MultiMesh] = []
 var _last := -1.0
 
 func install(lift: Node3D) -> void:
 	mount(lift,lift.lift_name+"_fixed")
-	mount(lift.deck,lift.lift_name+"_car")
+	Distance.attach(mount(lift.deck,lift.lift_name+"_car").mesh,"car",lift)
 	var link := BoxMesh.new()
 	link.size=Vector3(.016,.046,.016)
 	var paint := StandardMaterial3D.new()
@@ -73,7 +79,7 @@ func install(lift: Node3D) -> void:
 	paint.roughness=.58
 	link.material=paint
 	for i in lift._guide_carriages.size():
-		mount(lift._guide_carriages[i],lift.lift_name+"_carriage_"+str(i))
+		Distance.attach(mount(lift._guide_carriages[i],lift.lift_name+"_carriage_"+str(i)).mesh,"shoe",lift,i)
 		var guide: Array = lift.layout_options.guide_positions[i]
 		var chain := MultiMeshInstance3D.new()
 		chain.name="CableCarrier"+str(i)
@@ -86,6 +92,21 @@ func install(lift: Node3D) -> void:
 		chain.multimesh.instance_count=LINKS
 		lift.add_child(chain)
 		chains.append(chain)
+		fine.append(chain.multimesh)
+		var strip := MultiMesh.new()
+		strip.transform_format=MultiMesh.TRANSFORM_3D
+		strip.mesh=link
+		strip.instance_count=3
+		plain.append(strip)
+
+func detail(eye: Vector3) -> void:
+	for i in chains.size():
+		var chain := chains[i]
+		var local := chain.to_local(eye)
+		var y := clampf(local.y,(_last+.063+FEED+PI*RADIUS-LINKS*PITCH)/2-RADIUS,maxf(FEED,_last+.063))
+		var distance := local.distance_to(Vector3.UP*y)
+		if distance>12.25 and chain.multimesh!=plain[i]:chain.multimesh=plain[i]
+		elif distance<12 and chain.multimesh!=fine[i]:chain.multimesh=fine[i]
 
 static func _pin(i: int, shoe: float) -> Vector3:
 	var terminal := shoe+.063
@@ -108,4 +129,11 @@ func follow(shoe: float) -> void:
 	_last=shoe
 	for i in LINKS:
 		var pose := link_pose(i,shoe)
-		for chain in chains:chain.multimesh.set_instance_transform(i,pose)
+		for links in fine:links.set_instance_transform(i,pose)
+	var bottom := (_pin(0,shoe).y+_pin(LINKS,shoe).y+PI*RADIUS-LINKS*PITCH)/2-RADIUS
+	for links in plain:
+		for i in 2:
+			var end := _pin(i*LINKS,shoe)
+			var origin := Vector3(end.x,(end.y+bottom)/2,0)
+			links.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3(1,(end.y-bottom)/.046,1)),origin))
+		links.set_instance_transform(2,Transform3D(Basis.from_scale(Vector3(2.25,.35,1)),Vector3.UP*(bottom+.008)))

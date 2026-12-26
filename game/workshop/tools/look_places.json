@@ -452,6 +452,20 @@
    ]
   },
   {
+   "id": "rope-rear",
+   "title": "Rear davit and suspended reel from the upper walkway",
+   "stage": "foot",
+   "feet": [11.85, 20.6, 31.35],
+   "look": [11.20, 21.64, 30.18]
+  },
+  {
+   "id": "wing-bearing",
+   "title": "Lower wing pivot and shaft bracket from the hall",
+   "stage": "foot",
+   "feet": [7.15, 0, 21.25],
+   "look": [5, 7.9, 24.1]
+  },
+  {
    "id": "rope-station",
    "title": "Rope station on the upper deck",
    "stage": "foot",

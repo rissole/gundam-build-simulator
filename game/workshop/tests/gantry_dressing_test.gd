@@ -148,6 +148,7 @@ func run() -> void:
 	_check_selective_motion(world)
 	_check_walkway_lights(game,world,access)
 	_check_fixed_deck_faces(world)
+	_check_distance(game,dressing,lifts)
 	var passed=checks.all(func(check):return check.passed)
 	write_evidence("res://verification/gantry-dressing.json",{"scope":"actual authored blockout; visual envelopes, recess geometry, collision identity and supplied intermediate equipment poses; no rendered or player acceptance","records":dressing.records.size(),"triangles":triangles,"unique_meshes":dressing.meshes.size(),"materials":dressing.materials.size(),"checks":checks})
 	print("GANTRY_DRESSING ","PASS " if passed else "FAIL ",checks.size()," checks")
@@ -583,3 +584,70 @@ func _check_key_sight(lift: WorkAccessLift) -> void:
 			if mesh.mesh.get_aabb().intersects_segment(a,b)==null:continue
 			if _hit(mesh.mesh,a,b) is Vector3:missed.append([entry.action,mesh.name])
 	expect(missed.is_empty(),lift.lift_name+" key sight lines at "+str(lift.height)+" "+str(missed))
+
+# Compare the paint actually visible from both the aisle and the landing.
+# The wire stays open: count coverage as well as colour on common hits.
+func _check_distance(game: Node, dressing, lifts: Array) -> void:
+	var seen := {}
+	var bad := []
+	dressing.collect_detail(game)
+	for item in dressing.detail:
+		var full: Mesh = item[1]
+		if not full.has_meta("detail_range") or seen.has(full):continue
+		seen[full]=true
+		_compare_profiles(item[0].name,full,item[2],bad)
+	for kind in ["clip","recall"]:
+		var mesh := preload("res://scripts/control_finish.gd").mesh(kind)
+		_compare_profiles(kind,mesh,mesh.get_meta("far_profile"),bad)
+	for lift in lifts:
+		for level in lift.stops:
+			lift.height=level
+			lift._pose()
+			var rig = lift.finish
+			rig.detail(Vector3.ONE*100)
+			for i in rig.chains.size():
+				var chain: MultiMeshInstance3D = rig.chains[i]
+				if chain.multimesh!=rig.plain[i] or chain.multimesh.mesh!=rig.fine[i].mesh:bad.append("carrier paint")
+			rig.detail(lift.global_position+Vector3.UP*level)
+			for i in rig.chains.size():
+				if rig.chains[i].multimesh!=rig.fine[i]:bad.append("carrier return")
+	expect(seen.size()>=10 and bad.is_empty(),"Both lift profiles and rope controls keep their outline, openings and colours: %d %s"%[seen.size(),bad])
+
+func _compare_profiles(id: String, near_mesh: Mesh, far_mesh: Mesh, bad: Array) -> void:
+	var box := near_mesh.get_aabb()
+	var other := far_mesh.get_aabb()
+	if not box.grow(.002).encloses(other) or not other.grow(.002).encloses(box):
+		bad.append([id,box,other])
+	var profiles := []
+	for mesh in [near_mesh,far_mesh]:
+		profiles.append([mesh.generate_triangle_mesh(),mesh.surface_get_arrays(0)])
+	for axis in [0,2]:
+		var u: int = 2-axis
+		var count := 0
+		var missing := 0
+		var error := 0.0
+		var worst := []
+		for i in 24:
+			for j in 24:
+				var start := box.position
+				start[u]+=box.size[u]*(i+.5)/24
+				start.y+=box.size.y*(j+.5)/24
+				start[axis]=box.end[axis]+.1
+				var dir := Vector3.ZERO
+				dir[axis]=-1
+				var paints := []
+				for profile in profiles:
+					var hit: Dictionary=profile[0].intersect_ray(start,dir)
+					if hit.is_empty():continue
+					var arrays: Array=profile[1]
+					var index: int=arrays[Mesh.ARRAY_INDEX][hit.face_index*3]
+					var tint: Color=arrays[Mesh.ARRAY_COLOR][index]
+					paints.append(Vector3(tint.r,tint.g,tint.b))
+				if paints.size()==1:missing+=1
+				if paints.size()!=2:continue
+				count+=1
+				var delta: float=paints[0].distance_to(paints[1])
+				error+=delta
+				if worst.is_empty() or delta>worst[0]:worst=[delta,start,paints]
+		if count==0 or error/maxi(count,1)>.08 or missing>58:
+			bad.append([id,axis,count,missing,snappedf(error/maxi(count,1),.001),worst])

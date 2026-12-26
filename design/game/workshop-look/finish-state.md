@@ -4,11 +4,11 @@ Resume with [brief](finish-look.md) and [kit](kit.md). Keep the teleporter and s
 1–4. Reviewed on main. Keep shell * (Vector3.FORWARD * .30), all-part visibility, every card on first aim,
    emissive fixture and distant_colours. Test colour and outline at any detail change. Keep the 361-angle
    guard sweep, chip-free tread, 40% nosing, full-distance anchors and the mushroom button.
-5. Controls and crane merged at 62f92ba9. Read the independent review of these and the hall fixes first on return.
+5. Controls and crane merged at 62f92ba9. Check the independent review of controls and hall when it arrives.
    Keep the approved teleporter, platform controls, lift caps and all aim points.
 6. Player fixes merged with main at ccabbba3. Lead reports tests and every-stage green and accepts slate,
    one roller shutter and both rolled rear knees. Measured lit wall S .35, V .32, maximum S .41.
-   Lift integration, column inserts and hoist source in hand. See below. No new player text.
+   Lifts and column inserts merged at b02950b4. Hoists and wing hardware in hand. No new player text.
 7. Shaped low stands and V4g finish. Known store jaw overlaps are separate. Do not relocate the stands.
 8. Door brought forward. Finish cables and truss joints, inspect hall and ceiling, reconcile every kit line.
 B612 at 12, 15, 20 and 26. Saira Condensed on plates and cards, Saira Stencil One on steel. Whole aisle numbers.
@@ -19,40 +19,42 @@ author_lettering.py after import makes 445 cards on 12 sheets, names at 20 mm, s
 Keep 25 mm drawer proxies for glow, outline and aim. Hide only enclosed stock with all rays through a real back.
 Keep all 167 bay addresses. Move ≤200 mm via author_workshop_blockout.py. Preserve first-rail notches and
 the PV stock offsets. S1/S2 by section. Check all aisles against main at both near and distant detail.
-## Gantry and lift handoff
-Keep WALL_FINISH slate, the 21.5 m shutter and two fitted knee solids. No layout edits here.
-Rebuild lifts.py before commit. Copy all 13 lift GLBs to game/workshop/assets/rig-kit and import.
-The supplied first export still has a fixed chain. The new export leaves the guide channel open for
-204 moving links per drive. Game supplies the existing key boxes. Both cars, gates, shelf jaws and
-telescoping shoes retain their carriers. The last 600 mm is car travel above the shoe stop.
-Left rear ties at wing supports, right ties at lift header. Left front is freestanding on its sole.
-No adjacent solid there for a tie across the shaft. Check the new render, especially at the top.
-The two main piers now share a recessed threaded shaft, conduits, clips, yellow cover and webs.
-## Remaining block shapes seen on gantry-deck or found in its assembly
-- Hip grip machine behind the walk. Crosshead, both projecting arms, bearing heads, noses, brackets,
-  dowels and four jaw sets (posts, open and closed keepers, bosses, fingers, rods and handles).
-- Opening wings. Hinge blocks, left shaft brackets, right corner tower and arms, raised masts and ties.
-- Access drives and joints. Finger slides, hip apron, links and rear folding bridge pivots, rope exit west
-  post, lift header and its two posts, exit support. Retain accepted rails, stencils and mushroom.
-- Rope hoists still use the old visuals. Build hoist.py and review its sheet before mounting reels, keys,
-  hangers, davits and rear booms. Check rear reach and shared arms. Gate, line and hook stay game-owned.
-- Floor by the gantry. Low stands, store jaws and adjacent rig finishes belong to slice 7.
-Extend sweeps before more steel. Check leg and hip work sight lines to parts, pins, ghosts and cues.
-## Checks and cost
-Python syntax, dry recipes and bounds checked. First export passed vertex envelopes and 30 key rays.
-417384 link poses checked offline. Godot slot busy. Import metadata prepared, engine checks pending.
-Run access_lift_test, wide_elevators_test, gantry_layout_test, gantry_dressing_test, workshop_surfaces_test,
-shelf_storage_test and rope_access_test. Verify the rebuilt meshes and remeasure before acceptance.
-Foot stage estimates only. Prior headless totals plus frustum counts from first GLBs and changed primitives.
-Real wire, rack teeth and chains raise triangles. No distance cut. Optimise after the rebuilt measurements.
-View | ccabbba3 calls / triangles | Estimate
+## Slice 6 handoff
+Keep the lift controls, 13 GLBs, moving carriages and doors from b02950b4. Lead reports seven cases green.
+Keep the shelf cargo body fix in wide_elevators_test. Await pictures and full test results.
+The 12 supplied hoist GLBs are copied into rig-kit with imports. Each boom uses its drawing size,
+including the shared front forks. Return brackets reach the right and rear arms. The clip, hanger
+and recall key follow the gate frame. Keep gate, hook, line, controls and prompts game-owned.
+Rebuild hoist.py for the turned pivot and tapered arm, refresh hoist_*.glb in rig-kit, import and retest.
+Build hip_grip.py and inspect hip_grip.jpg. Fourteen GLBs cover 39 solids at their existing centres.
+Use members() for the mapping and local 180° Y turn. Sheet shows locked left and parked right.
+Hip is source only. Keep the current drawings until the exports are checked. On integration sweep the
+independent pin, lever and finger poses. Verify part, pin, glow and ghost rays on both legs and hip.
+Wing shafts, hinge bearings, corner tower, ties, lift header, exit supports, slides and bridge pivots
+use the existing drawing envelopes. Check the hip link and apron joints and tower connections next.
+Floor stands and store jaws belong to slice 7. No checklist or text changes this turn.
+## Cost and verification
+Lift and reel detail switches at 12 m with 25 cm hysteresis. Flat diamond strips keep the openings.
+Three lengths replace the links at distance and follow the same motor stroke. Profile tests compare
+paint, outside bounds and coverage. Keep the two-slot limit across worktrees.
+Seven local cases green on supplied exports. gantry_grip, gantry_dressing, access_lift, workshop_surfaces,
+rope_access, gantry_layout and wide_elevators. Both Python scripts passed syntax and dry recipe checks only.
+Foot stage headless frustum counts with the supplied exports. Remeasure after Blender and check the 760k limit.
+Reels, boom steel and brackets cost most on the bridge and jaw cameras. Hangers add one call per visible reel
+to keep them out of the aim and glow mesh. All eight usual views unchanged or cheaper in triangles except crane-bay.
+View | b02950b4 calls / triangles | Current
 ---|---:|---:
-hall-front | 1222 / 721265 | 1192 / 794153
-gantry | 443 / 88792 | 427 / 147330
-gantry-deck | 310 / 61969 | 295 / 117625
-crane-bay | 335 / 245375 | 322 / 281567
-roller-door | 672 / 174832 | 647 / 246890
-lift-call-left / right | 955 / 791580, 310 / 208140 | 940 / 826616, 286 / 276420
-lift-call-close | 367 / 228468 | 354 / 263592
-lift-panel | 2437 / 1854233 | 2437 / 1880169
-rope-station | 360 / 84328 | 347 / 122070
+hall-front | 1174 / 788821 | 1186 / 755493
+gantry | 418 / 140240 | 425 / 126080
+gantry-deck | 286 / 109963 | 286 / 81611
+gantry-floor | 612 / 196776 | 624 / 185568
+gantry-joint | 124 / 26034 | 124 / 26126
+gantry-jaw | 179 / 40454 | 184 / 50682
+gantry-back | 2760 / 1983333 | 2761 / 1960593
+rope-station | 338 / 118140 | 341 / 116520
+crane-bridge | 331 / 69820 | 343 / 94164
+crane-bay | 313 / 276833 | 313 / 276925
+lift-call-right | 276 / 267740 | 276 / 242584
+lift-call-left | 897 / 798978 | 897 / 798978
+lift-call-close | 345 / 259666 | 345 / 259666
+lift-panel | 2390 / 1838355 | 2390 / 1838355

@@ -19,6 +19,7 @@ var materials: Dictionary = {}
 var meshes: Dictionary = {}
 var jambs := {}
 var detail := []
+var carriers := []
 
 ## Collect after assembly. Measure distance to the nearest point on
 ## the long bridge, so the end trucks stay detailed at either runway.
@@ -27,9 +28,11 @@ func collect_detail(game: Node) -> void:
 		if node.mesh==null or not node.mesh.has_meta("far_profile"):continue
 		var box := node.mesh.get_aabb()
 		var near := 7.5 if box.size.x>10 or node.name=="crane_trolley" else 4.0
+		near=node.mesh.get_meta("detail_range",near)
 		detail.append([node,node.mesh,node.mesh.get_meta("far_profile"),box,near])
 
 func update_detail(eye: Vector3) -> void:
+	for carrier in carriers:carrier.detail(eye)
 	for item in detail:
 		var node: MeshInstance3D = item[0]
 		var box: AABB = node.global_transform*item[3]
@@ -52,9 +55,11 @@ func build(blockout: Node3D, lifts: Array = []) -> void:
 		if id.begins_with("gantry_bearing_") or id.ends_with("_rod"):role="metal"
 		if id.begins_with("gantry_foot_"):role="foundation"
 		if not lifts.is_empty() and id.begins_with("lift_") and id.ends_with("_landing_floor"):continue
-		_replace(visual,id,role)
+		_replace(visual,id,role,AssemblyRuntime.vec(piece.spec.size))
 	for lift: Node3D in lifts:
-		if lift.finish:preload("res://scripts/lift_finish.gd").landings(blockout,lift)
+		if lift.finish:
+			carriers.append(lift.finish)
+			preload("res://scripts/lift_finish.gd").landings(blockout,lift)
 	_stencils(blockout)
 
 static func selected(id: String) -> bool:
@@ -115,7 +120,7 @@ func _knee(size: Vector3) -> ArrayMesh:
 				b.bolt(end+Vector3(.137*across,0,.072*z),-Vector3.UP*side,1.75)
 	return b.baked_mesh()
 
-func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
+func _replace(visual: MeshInstance3D, id: String, role: String, solid_size: Vector3) -> void:
 	if not visual.mesh is BoxMesh:return
 	var original: BoxMesh = visual.mesh
 	var size: Vector3 = original.size
@@ -155,15 +160,25 @@ func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 	if span or folding:key += "/guard/"+str(floor_y)+"/"+str(stations)+"/"+str(setback)
 	elif post:key += "/post"
 	var davit := id.begins_with("rope_davit_") or id.begins_with("rope_boom_") or "_davit_pier_" in id
-	var pulley := "reverse" if id.begins_with("rope_boom_") or "_front_r_" in id else "davit"
+	var pulley := "reverse" if "rear" in id or "_front_r_" in id else "davit"
+	var support := id.begins_with("wing_support_") or id.begins_with("rope_exit_lift_") \
+		or id in ["wing_corner_right","rope_exit_west_post","rope_exit_support"] \
+		or (id.begins_with("wing_") and (id.ends_with("_mast") or id.ends_with("_tie_member")))
+	if support:key += "/support"
+	var drive := ""
+	if role=="deck":
+		if id.begins_with("finger_"):drive="slide"
+		elif id.begins_with("rear_inner_") or id.begins_with("rear_outer_"):drive="bearing"
+		key+=drive
 	if column:key += "/mast"
 	if knee:key += "/knee"
-	if davit:key += "/"+pulley
+	if davit:key += "/"+pulley+str(solid_size)
 	if not meshes.has(key):
 		if column:meshes[key]=preload("res://scripts/gantry_mast.gd").new().build()
+		elif support:meshes[key]=preload("res://scripts/gantry_mast.gd").new().support(id,size)
 		elif knee:meshes[key]=_knee(size)
-		elif davit:meshes[key] = preload("res://scripts/control_finish.gd").mesh(pulley,size)
-		elif role=="deck":meshes[key]=Geometry.deck(size)
+		elif davit:meshes[key] = preload("res://scripts/hoist_finish.gd").member(id,solid_size,size)
+		elif role=="deck":meshes[key]=Geometry.deck(size,drive)
 		elif span or folding:meshes[key]=Geometry.guard(size,floor_y,stations,Platform.TUBE,Platform.RAIL_MID,Platform.TOE,setback)
 		elif post:meshes[key]=Geometry.upright(size,Platform.TUBE)
 		elif not recesses.is_empty() or id.begins_with("gantry_jaw_"):meshes[key]=Geometry.box(size,bevel,recesses)
@@ -172,7 +187,7 @@ func _replace(visual: MeshInstance3D, id: String, role: String) -> void:
 		"transform":visual.transform,"parent":visual.get_parent(),"visible":visual.visible,
 		"role":role,"recesses":recesses})
 	if span or folding:records.back().guard_floor = floor_y
-	visual.mesh=meshes[key];visual.material_override=null if davit or knee or column else materials[role]
+	visual.mesh=meshes[key];visual.material_override=null if davit or knee or column or support else materials[role]
 	if foot:_anchors(visual)
 	if column:_cover_screws(visual)
 

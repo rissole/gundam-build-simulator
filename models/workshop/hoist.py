@@ -10,6 +10,7 @@ front arms share their first 650 mm with the neighbouring davit.
 """
 import json
 import sys
+from math import cos, sin, tau
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -92,30 +93,45 @@ def recall():
 def pier(size):
     p = Part()
     a,h,b = [n/2 for n in size]
-    p.box("deep_slate",(0,-h+.012,0),(2*a,.024,2*b),.003)
+    p.box("deep_slate",(0,-h+.012,0),(2*a,.024,2*b))
     p.rod("slate",(0,-h+.024,0),(0,h-.06,0),.62*a,12)
     for i in SIGNS:
         p.prism("slate",[(i*.46*a,-h+.024),(i*.98*a,-h+.024),
                          (i*.46*a,-h+.115)],"z",-.006,.006)
         for j in SIGNS:
             p.bolt((i*.74*a,-h+.024,j*.74*b),Y,.008,.005)
-    p.box("ochre",(0,h-.078,0),(a*1.75,.038,b*1.75),.004)
-    p.rod("steel",(0,h-.060,0),(0,h,0),.023,10)
+    # Split slewing bearing with a stepped oil seal, cap and four studs.
+    p.lathe("ochre",(0,h-.121,0),Y,[(0,a*.65),(.026,a*.84),(.060,a*.84),
+              (.068,a),(.080,a)],10)
+    p.lathe("deep_slate",(0,h-.041,0),Y,[(0,a*.62),(.012,a*.62)],8)
+    p.lathe("steel",(0,h-.029,0),Y,[(0,.022),(.009,.022),(.012,.035),(.029,.035)],8)
+    for i in range(4):
+        t = tau*i/4
+        p.bolt((cos(t)*a*.81,h-.041,sin(t)*a*.81),Y,.006,.007)
     return p
 
 
 def arm(size):
     p = Part()
     a,h,b = [n/2 for n in size]
-    start = -a+(.650 if size[0]>1 else 0)
-    finish = a-h
-    # Stop the forks on the tip end plate. The underside is recessed over
-    # the round pier socket, which is always at the other end.
-    if size[0] < 1:
-        p.rod("deep_slate",(start+h,-h,0),(start+h,h,0),h*.95,12)
-    p.box("slate",((start+finish)/2,0,0),(finish-start,1.56*h,.016),.003)
-    for sign in SIGNS:
-        p.box("ochre",((start+finish)/2,sign*.86*h,0),(finish-start,.28*h,1.82*b),.002)
+    # Visible span between the cap and head, with the shared segment
+    # removed on the long fork. The pivot itself belongs to the pier.
+    start = -a+(.65 if size[0]>1 else 2*h)
+    end = a-2*h
+    knee = start+.29*(end-start)
+    for s in SIGNS:
+        z = s*b*.59
+        p.prism("slate",[(start,-.82*h),(knee,-.82*h),(end,-.40*h),
+                          (end,.70*h),(start,.70*h)],"z",z-.005,z+.005)
+        p.prism("deep_slate",[(start,-.79*h),(knee,.58*h),(start,.58*h)],
+                "z",s*b*.72-.003,s*b*.72+.003)
+    p.box("ochre",((start+end)/2,.85*h,0),(end-start,.30*h,1.75*b))
+    p.prism("ochre",[(start,-h),(knee,-h),(end,-.57*h),(end,-.4*h),
+                       (knee,-.82*h),(start,-.82*h)],"z",-b*.85,b*.85)
+    for x in (start+.008,end-.008):
+        p.box("slate",(x,.006,0),(.016,h*1.13,1.63*b))
+        for s in SIGNS:
+            p.bolt((x,.006,s*.8*b),(0,0,s),.007,.006)
     return p
 
 

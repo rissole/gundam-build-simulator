@@ -172,6 +172,24 @@ func boarding_solids() -> void:
 		blockout.pieces[record.id]={"body":body,"spec":record}
 	blockout._index_pieces()
 
+func check_hoist_frames() -> void:
+	const Kit = preload("res://scripts/rig_kit.gd")
+	var errors := []
+	for step in 37:
+		blockout.apply_frames(access.frames_at({"20.6":step/36.0}))
+		rope.physics(0)
+		for id in rope.stations:
+			var f: Dictionary=rope.fixtures[id]
+			var toward: Vector3=rope.deck_direction(id)
+			var side := Vector3(toward.z,0,-toward.x)
+			var centre: Vector3=rope.gate_point(id)+side*.34+Vector3.UP*.45+toward*.12
+			if not f.clip.global_position.is_equal_approx(centre) or not f.recall.global_position.is_equal_approx(centre+Vector3.UP*.25):errors.append(id)
+			if not f.hanger.global_transform.is_equal_approx(f.clip.global_transform) or not f.clip.global_basis.z.is_equal_approx(-toward):errors.append(id)
+			if f.clip.mesh!=Kit.mesh("hoist_clip","hoist_clip") or f.recall.mesh!=Kit.mesh("hoist_recall","hoist_recall"):errors.append(id)
+	blockout.apply_frames(access.frames_at(access.values()))
+	rope.physics(0)
+	expect(errors.is_empty(),"Twelve reels, hangers and recall keys keep station poses through the leaf sweep "+str(errors.slice(0,3)))
+
 func check_panel_clearance() -> void:
 	var envelopes: Array[AABB]=[]
 	for bank in access.get_children():
@@ -209,6 +227,7 @@ func run() -> void:
 	rope=Rope.new();game.add_child(rope);rope.setup(game,blockout);game.equipment.register(rope)
 	obstacle(Vector3(13,-.1,27),Vector3(30,.2,20))
 	boarding_solids()
+	check_hoist_frames()
 	check_panel_clearance()
 	obstacle(Vector3(9.3,8.3,24.75),Vector3(2,.2,1))
 	await frames(2)
