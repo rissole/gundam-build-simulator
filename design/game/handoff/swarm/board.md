@@ -5,6 +5,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
+**26 Dec ~18:00.** Skeleton and neck design final: local `swarm/R1` a510668d, `CH11-handoff.md` (178 actions, fit12 passes; CH-251 and 252 need their models again, "Changed shapes"). The base's builder (CP4, then `swarm/CP5`) goes on into the skeleton after the base. Engine storage `swarm/EN1` 23e55cdd reviewed: two rail fixes come as one commit from `swarm/EN3`, cherry-pick, then main; review copy `.claude/worktrees/REV`, delete after. M10 splits the boosters' barrel in two runs; M3u round small parts.
+
 **26 Dec ~17:40: batch 28 on main (floor hoist, FH1 3aaefe41, all runs green, two reviews).** Astra's `boosters_thrust_forged` PASS on local `swarm/M7` (6754604f). M3u: the 144 round small chest parts with looser limits for small parts.
 
 **26 Dec ~17:15, user: step creators have no token limit ("ignore the 200k limit completely"); free disk space from old branches when they are done.** Worktrees V1 and M2 removed (branch `swarm/M2` kept in git), merged branch names deleted; after every merge remove its worktree and branch. CP4 and EN2 told: name the commit to review, then go on (`swarm/CP5` base pages, `swarm/EN3` engine pages). Boosters: Astra on `boosters_thrust_forged`, M9 draws frame B's depth into 02, 11a, 11b. M3v makes the last 189 small chest parts. CH12 finds the rear CH-243's way in. FH1: hint to lower the hook at the rack, three tests running, then CI and main.
