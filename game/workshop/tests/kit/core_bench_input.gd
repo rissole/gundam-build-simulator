@@ -255,6 +255,10 @@ func fetch(kind: String) -> bool:
 	if bin == null:
 		expect(false,kind+" has a shelf place")
 		return false
+	# Z sets a carried part down in front of its shelf, which is then empty.
+	if game.model.count_at(kind,"bin") == 0:
+		for uid in game.loose:
+			if game.loose[uid].kind == kind:return await fetch_lying(uid)
 	var point: Vector3 = game.storage.aim_point(bin)
 	# The drawers are close set: stand then crouch, straight on then to a side,
 	# until the prompt names this one.
@@ -282,8 +286,24 @@ func fetch(kind: String) -> bool:
 	expect(got,"E at the shelf takes "+kind+": "+shown()+" "+toast())
 	return got
 
+## The loose part `uid` taken by E from the floor beside it, where it glows.
+func fetch_lying(uid: String) -> bool:
+	var body: Node3D = game.loose[uid]
+	await frames(30)
+	expect(game.manual_placement_guidance.pickup_sources().any(func(row):return row.get("loose","") == uid),uid+": lying on the floor it glows "+str(game.manual_placement_guidance.pickup_sources()).left(200))
+	var point := func():return (body.global_transform*SolidHandling.bounds(body)).get_center()
+	for away in [Vector3(0,0,1.2),Vector3(0,0,-1.2),Vector3(1.2,0,0),Vector3(-1.2,0,0),Vector3(.9,0,.9),Vector3(-.9,0,.9)]:
+		await aim("on the floor beside "+uid,point.call(),Vector3(point.call().x+away.x,.025,point.call().z+away.z))
+		if target().get("uid","") == uid and not shown().is_empty():break
+	expect(target().get("uid","") == uid,uid+": aimed at where it lies "+str(point.call())+" "+str(target()).left(200))
+	driver.tap(KEY_E)
+	await frames(3)
+	var got: bool = game.model.held_item() == uid
+	expect(got,"E takes "+uid+" off the floor: "+shown()+" "+toast())
+	return got
+
 ## Whether the prompt is `kind`'s shelf or drawer.
-func names(kind: String) -> bool:return shown().to_lower().get_slice("\n",0).get_slice(" ",0) == kind
+func names(kind: String) -> bool:return shown().to_lower().get_slice("\n",0).get_slice(" ",0) == str(game.model.definitions.parts[kind].get("family",kind)).to_lower()
 
 func stand_up() -> void:
 	if not game.crouched:return

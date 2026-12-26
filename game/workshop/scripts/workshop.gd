@@ -248,6 +248,7 @@ func _place_player_and_stock() -> void:
 	storage = preload("res://scripts/part_storage.gd").new(self)
 	add_child(storage)
 	storage.setup()
+	components.stand_on_shelves()
 	# After the hall's shelving exists, so a saved spot it now fills is seen.
 	save.place_builds()
 	save.place_player()
@@ -469,6 +470,9 @@ func build_label(id: String) -> String:
 	for build in config.builds:
 		if build.id == id:
 			var definition: Dictionary = model.definitions.assemblies[build.definition]
+			if model.bare_piece(id):return model.definitions.parts[definition.slots[definition.root_slot].accepts].title
+			# Its first piece's number is not its own.
+			if definition.has("only_station"):return build.label
 			var family: String = definition.get("part_id",model.definitions.parts[definition.slots[definition.root_slot].accepts].family)
 			return family+" · "+build.get("label",definition.get("title",id))
 	if model.assemblies.has(id):return model.definitions.assemblies[model.assemblies[id].definition].get("title",id)
@@ -497,6 +501,9 @@ func station_accepts(station: String, build: String) -> bool:
 	var node: Node3D = stations.get(station)
 	# A stand in the part of the workshop that is shut away can't be walked to.
 	if node == null or not node.is_visible_in_tree():return false
+	# A build made on one machine only (the core shell) goes on no bench.
+	var only := str(runtime.definition(build).get("only_station",""))
+	if not only.is_empty() and only != station:return false
 	if node.has_meta("bench_span") and bool(node.get_meta("bench_span")) != bool(runtime.definition(build).get("bench_span",false)):return false
 	return not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds")
 

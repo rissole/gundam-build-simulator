@@ -169,14 +169,20 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,_equipment("foot_jig").beams_stop()=="down","Let the clamp beams draw down.")
 			_location(errors,"sole_pallet","support:pallet_rest")
 			_location(errors,"chest","support:chest_store")
+		"core_shell":
+			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
 		"core_coils":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
+			_location(errors,"power_core","support:core_saddles")
 			for build in CORE_BUILDS:
 				_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put the bare "+CORE_BUILDS[build]+" back on the waiting rack.")
 		"core":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
+			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
 		"backpack":
 			var guide=_equipment("core_guide")
 			_need(errors,guide.active and guide.secured() and is_equal_approx(guide.travel,guide.spec.travel) and model.assemblies.core.parent=="chest" and not guide.moving,"Retain and connect the seated core before releasing its crane.")
@@ -234,6 +240,7 @@ func complete(stage: String) -> String:
 		"left_leg_dock":return _leg_dock("left")
 		"right_leg_dock":return _leg_dock("right")
 		"chest":return _chest()
+		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
 		"backpack":return _backpack()
@@ -561,6 +568,14 @@ func _hip_cylinders(side: String) -> String:
 		if not error.is_empty():return error
 	return ""
 
+## The core's shell, as far as it is built by hand, on the heavy module rig.
+func _core_shell() -> String:
+	var error=command(_equipment("module_supports"),"template:core")
+	if error.is_empty():error=game.automation.suspend_at_station("power_core","core_saddles")
+	if not error.is_empty():return error
+	_fill("power_core")
+	return "" if game.model.milestone("power_core","ready") else "power_core: the supplied pieces are not complete."
+
 ## The core's coils, leads and earth cap, each built on a free workbench stand
 ## and put back finished in its place on the waiting rack.
 func _core_coils() -> String:
@@ -810,9 +825,7 @@ func _chest() -> String:
 
 func _core() -> String:
 	var guide=_equipment("core_guide");var crane=_equipment("service_crane")
-	var error=command(_equipment("module_supports"),"template:core")
-	if not error.is_empty():return error
-	error=_transfer("core_store")
+	var error=_transfer("core_store")
 	if not error.is_empty():return error
 	error=_park()
 	if not error.is_empty():return error

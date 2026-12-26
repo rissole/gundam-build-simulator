@@ -57,6 +57,7 @@ class Registry extends RefCounted:
 class Runtime extends RefCounted:
 	var piece: MeshInstance3D
 	func descendants(_owner: String) -> Array:return []
+	func definition(_owner: String) -> Dictionary:return {}
 	func visual_pieces(_owner: String) -> Array:return [{"visual":piece,"transform":Transform3D.IDENTITY}]
 	func mount_pose(_owner: String,_sid: String,_child: String) -> Transform3D:return Transform3D(Basis.IDENTITY,Vector3(0,2,0))
 class World extends Node3D:

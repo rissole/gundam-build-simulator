@@ -1070,13 +1070,10 @@ def contract():
             for z in [-.35,.75]:
                 box(parent+f"_post_{x}_{z}",[x,.785,z],[.10,.33,.12],parent=parent)
                 key=parent+f"_saddle_{x}_{z}";group(key,parent=parent,at=[0,1.3,z],rotation=[0,0,135 if x<0 else -135])
-                box(key+"_pad",[0,.467,0],[.065,.04,.16],"yellow",key)
+                # A millimetre under the keel rails' heads (R.447): the first rail is set down on two.
+                box(key+"_pad",[0,.468,0],[.065,.04,.16],"yellow",key)
             if parent=="core_store":box(parent+f"_leg_{x}",[x,.295,.2],[.18,.59,1.35],"dark",parent)
-    for z in [-.35,.75]:
-        key=f"bulky_jaw_core_{z}";group(key,parent="bulky_insert_core",at=[0,1.77,z])
-        box(key+"_contact",[0,0,0],[.12,.10,.15],"yellow",key)
-        box(key+"_arm",[-.28,0,0],[.56,.10,.10],parent=key)
-        box(key+"_back",[-.55,-.48,0],[.10,.96,.10],parent=key)
+    # The lid clamps over the core are models (scripts/core_clamps.gd).
 
     group("bulky_insert_backpack",parent="bulky_frame",enabled=False)
     group("backpack_store",at=[STORAGE["backpack"][0],0,STORAGE["backpack"][1]])
@@ -2309,10 +2306,10 @@ def delivery_inputs(layout, data):
             approach=[up(.18),up(.18),[0,0,0]],order="xz"),
         approach=dict(axis=[0,-1,0],distance=.18))
     core_common=dict(payload="assembly",load_uid="core",rig_adapter="core_guide",support="crane_rigging",endpoint_ids=["magnet_a","magnet_b"],
-        magnetic_points={"core_front":[0,.58,-.15],"core_aft":[0,.22,1.16]},
+        magnetic_points={"core_front":[0,.58,-.15],"core_aft":[0,.545,1.245]},
         point_ends={"core_front":"magnet_a","core_aft":"magnet_b"},endpoint_labels={"magnet_a":"forward magnetic connector","magnet_b":"aft magnetic connector"},
-        handle_points={"core_front":[.42,.32,-.15],"core_aft":[0,.22,1.16]},
-        spreader_points=[[0,0,-.65],[0,0,.65]],rig_center_offset=[0,0,.095],rig_clearance=1.17,up_y=20.22,rack_contacts=[],
+        handle_points={"core_front":[.42,.32,-.15],"core_aft":[0,.545,1.245]},
+        spreader_points=[[0,0,-.65],[0,0,.65]],rig_center_offset=[0,0,.0525],rig_clearance=1.17,up_y=20.22,rack_contacts=[],
         console_position=data["crane"]["console"],overhead_y=23.,park_position=list(park))
     # The core guide's entry, 2.2 m behind the core's docked axis.
     core_entry=[robot["core_axis"][0],robot["core_axis"][1],r(robot["core_axis"][2]+2.2)]

@@ -140,7 +140,7 @@ func placements() -> Array[Dictionary]:
 	# A workbench build not yet started lies loose (on its bench or wherever it
 	# was set down); nothing fits until it hangs on a stand, so cue the build.
 	var builds = game.get("builds")
-	if held_build.is_empty() and builds is Dictionary and builds.has(owner) and str(game.model.assemblies[owner].get("location",""))=="loose":
+	if held_build.is_empty() and builds is Dictionary and builds.has(owner) and not game.runtime.definition(owner).has("only_station") and str(game.model.assemblies[owner].get("location",""))=="loose":
 		var first := _clears_stand(owner) if _free_station(owner).is_empty() else ""
 		_moved = first
 		if first.is_empty():first = owner

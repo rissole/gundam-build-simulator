@@ -71,6 +71,8 @@ func needed(support: String, load: String) -> bool:
 	var record: Dictionary = game.model.assemblies[load] if game.model.assemblies.has(load) else game.model.items.get(load,{})
 	var at: String = record.get("location","")
 	if at == "support:"+support:return true
+	# The core's stand holds the hand-built shell while the prepared core is away.
+	if support == "core_store" and str(game.model.assemblies.get("power_core",{}).get("location","")) == "support:core_shell_stand":return true
 	var crane = game.equipment.get_equipment("service_crane") if game.equipment != null else null
 	return crane != null and at == "support:"+crane.support and crane.tasks.get(crane.task,{}).get("source_support","") == support
 

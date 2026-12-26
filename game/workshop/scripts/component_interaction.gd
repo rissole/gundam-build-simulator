@@ -513,11 +513,17 @@ func place_at_home(owner: String) -> void:
 	body.global_transform = home_pose(owner)
 	body.linear_velocity = Vector3.ZERO
 	body.angular_velocity = Vector3.ZERO
+	# Leaning on its shelf like the stock beside it, it stays as put.
+	if game.builds[owner].get("home_shelf",false):body.stand_still(body.global_transform)
 
 ## Where a build stands when it is put back: on the waiting rack, or where its bare
 ## piece first lay.
 func home_pose(owner: String) -> Transform3D:
 	if Rack.has(owner):return Rack.pose(game,owner)
+	# A first piece with a place in the parts hall stands as that shelf shows it.
+	var shown: Node3D = _on_shelf(owner)
+	if shown != null:
+		return shown.global_transform*game.runtime.local_slot_pose(owner,String(game.runtime.definition(owner).root_slot)).affine_inverse()
 	# Homes locate the starting piece, which may be offset from the
 	# assembly frame. A recovered build can also have parts below it.
 	var root := String(definition(owner).root_slot)
@@ -528,6 +534,30 @@ func home_pose(owner: String) -> Transform3D:
 	var top: float = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall.benches[0].top
 	pose.origin.y += maxf(0,top-(pose*SolidHandling.bounds(game.bodies[owner])).position.y)
 	return pose
+
+## The shelf's own display of a build's bare first piece, or null: it has no place among
+## the parts, or the shelves don't stand yet.
+func _on_shelf(owner: String) -> Node3D:
+	if not game.builds[owner].get("home_shelf",false):return null
+	var bin: Node3D = game.bins.get(definition(owner).slots[definition(owner).root_slot].accepts)
+	return bin.get_node_or_null("ShelfPart") if bin != null else null
+
+## Whether `owner` is still the bare first piece its shelf shows: that place is always its
+## own, and its box may cut the shelf it lies on.
+func _bare_on_shelf(owner: String) -> bool:
+	return _on_shelf(owner) != null and game.model.assemblies[owner].history.is_empty()
+
+## The shelf a build's bare first piece stands on, or null when it is anywhere else.
+func shelf_of(owner: String) -> Node3D:
+	var shown := _on_shelf(owner)
+	if shown == null or game.model.assemblies[owner].location != "loose":return null
+	return shown.get_parent() if game.bodies[owner].global_position.distance_to(home_pose(owner).origin) < .05 else null
+
+## Once the shelves stand: every bare first piece with a place there goes into it.
+func stand_on_shelves() -> void:
+	for owner in game.builds:
+		var assembly: Dictionary = game.model.assemblies[owner]
+		if _on_shelf(owner) != null and assembly.location == "loose" and assembly.parent.is_empty() and assembly.history.is_empty():place_at_home(owner)
 
 ## Where `owner` goes back to from the hands: its home, or beside it when what is fitted has
 ## made it too long or deep for that. A finished hip cylinder is twice its bare barrel, so
@@ -599,6 +629,7 @@ func _lowered(solids: Array[CollisionShape3D], pose: Transform3D, far: float, ot
 func _room_at_home(owner: String) -> Variant:
 	looks += 1
 	var home := home_pose(owner)
+	if _bare_on_shelf(owner):return home
 	var body: WorkshopPart = game.bodies[owner]
 	var box: AABB = home*SolidHandling.bounds(body)
 	var along := Vector3.RIGHT if box.size.x > box.size.z else Vector3.BACK
@@ -663,10 +694,11 @@ func put_home(owner: String) -> String:
 	game.refresh_assembly_collision(owner)
 	return ""
 
-## Whether a build off the waiting rack was set down and stands still where it was put.
+## Whether a build off the waiting rack was set down and stands still where it was put,
+## not on the shelf it starts from.
 func stands_still(build: String) -> bool:
 	var assembly: Dictionary = game.model.assemblies[build]
-	return assembly.parent.is_empty() and assembly.location == "loose" and game.bodies[build].freeze and not Rack.has(build)
+	return assembly.parent.is_empty() and assembly.location == "loose" and game.bodies[build].freeze and not Rack.has(build) and shelf_of(build) == null
 
 ## Every one of them, for the save: {build: pose}, posed as PoseCodec does.
 func standing() -> Dictionary:
@@ -705,7 +737,7 @@ func place_loose(builds: Array, stood: Dictionary = {}) -> void:
 					pose = _lowered(solids,pose,.3,others) if _fits(solids,pose,others) else null
 			elif turn == 1:
 				# Lying on its shelf it touches it.
-				if _fits(solids,home_pose(build).translated(Vector3.UP*.001),others):pose = home_pose(build)
+				if _bare_on_shelf(build) or _fits(solids,home_pose(build).translated(Vector3.UP*.001),others):pose = home_pose(build)
 			else:
 				_set_down.erase(build)
 				pose = set_down_pose(build)

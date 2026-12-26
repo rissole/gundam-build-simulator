@@ -14,6 +14,7 @@ const EQUIPMENT = {
 	"joint_restraints":"joint brace","workshop_access":"gantry","mobile_platform":"mobile platform",
 	"rope_access":"rope rig","work_stands":"workbench stand","hip_rig":"hip rig","sole_pallets":"sole pallet","knee_ram":"knee ram","shin_latches":"harness clamp","line_couplings":"pipe coupling","parts_trolley":"parts trolley",
 	"coil_winder":"coil winder",
+	"core_clamps":"lid clamps","core_saddles":"heavy module rig",
 }
 ## Scenery by the first word its id contains; order matters ("gantry_jaw" is gantry).
 const SCENERY = [
@@ -37,7 +38,7 @@ const SUPPORTS = [
 	["crane_rigging","crane"],["foot_jig","Foot cradle"],["foot_cradle_pad","Foot cradle"],["foot_prop","core prop"],
 	["foot_carriage","toe carriage"],["foot_carrier","foot rig"],["foot_rig_pallet","sole pallet"],
 	["pallet_rest","pallet rest"],["leg_holder","leg holder"],["keel_slide","keel slide"],["socket_stand_","socket stand"],
-	["core_guide","core guide"],["arm_cassette","arm rig"],["cassette_","arm rig park"],["bulky_fixture","heavy module rig"],
+	["core_guide","core guide"],["arm_cassette","arm rig"],["cassette_","arm rig park"],["bulky_fixture","heavy module rig"],["core_saddles","heavy module rig"],["core_shell_stand","core stand"],
 	["heavy_rack_","heavy-part rack"],["leg_queue_","leg parking"],["leg_","leg rack"],["pelvis_gantry","gantry"],
 	["left_","lift shelf"],["right_arm_store","arm store"],["right_","lift shelf"],
 ]
@@ -84,6 +85,7 @@ static var _size: RegEx = RegEx.create_from_string("^[MØ]?\\d+(\\s*[×/]\\s*\\d
 static func assembly(model, id: String) -> String:
 	if not model.assemblies.has(id):return id
 	var definition: Dictionary = model.definitions.assemblies.get(model.assemblies[id].definition,{})
+	if model.bare_piece(id):return part(model,definition.slots[definition.root_slot].accepts)
 	return str(definition.get("short_title",short(str(definition.get("title",id)))))
 
 ## The machine or place a support id stands for ("crane", "toe carriage").
