@@ -1810,7 +1810,7 @@
    "id": "thigh-pipes",
    "title": "Thigh pipes and harness, from the inner walkway",
    "stage": "left_leg_build",
-   "page": "Inner hoses",
+   "page": "Inner hoses and rear clamp",
    "feet": [
     12.36,
     1.55,
@@ -1844,8 +1844,8 @@
    "id": "hose-nut-wound",
    "title": "Inner hose nut half wound",
    "stage": "left_leg_build",
-   "page": "Inner hoses",
-   "row": 7,
+   "page": "Inner hoses and rear clamp",
+   "row": 8,
    "wound": {
     "inner_nut_2": 0.5
    },

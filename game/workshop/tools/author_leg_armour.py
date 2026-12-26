@@ -75,6 +75,9 @@ KINDS = {
     "LG-502-B": ("Inner knee hose pair", "pocket"),
     "LG-503-L": ("Propellant pipe pair", "two_hand"),
     "LG-510": ("Thigh harness", "two_hand"),
+    "LG-520-A": ("Upper pipe clamp", "pocket"),
+    "LG-520-B": ("Lower pipe clamp", "pocket"),
+    "LG-520-C": ("Rear pipe clamp", "pocket"),
     "H-24090": ("M24 × 90 bolt", "pocket"),
     "S-36140": ("M36 × 140 captive screw", "pocket"),
 }
@@ -177,6 +180,8 @@ def _couplings():
 
 
 COUPLINGS = _couplings()
+PIPE_CLAMPS = ["upper_pipe_clamp", "lower_pipe_clamp", "rear_pipe_clamp"]
+CLAMPS_SECURED = [f"{sid}/bolt_{n}" for sid in PIPE_CLAMPS for n in (1, 2)]
 RUNS = ["hydraulic_pipes", "propellant_pipes", "thigh_harness", "outer_hoses", "inner_hoses"]
 JOINED = {group: sum(c["group"] == group for c in COUPLINGS.values()) for group in dict.fromkeys(c["group"] for c in COUPLINGS.values())}
 KNEE_PAGE = dict(title="Retain the knee axle", milestone="fork_secured", before="joint_restraints",
@@ -184,7 +189,8 @@ KNEE_PAGE = dict(title="Retain the knee axle", milestone="fork_secured", before=
 PLATES = {
     "outer_stay": dict(part="LG-265-L", bolts=["H-24090"], requires=["outer_lug/bolt_1", "outer_lug/bolt_2", *PINNED("outer", "upper", "lower")], group="thigh_armour_brackets",
                        cells=([6.618, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.064, .28, .40, .579]), step="A03", waits_on=[]),
-    "inner_stay": dict(part="LG-266-L", bolts=["H-24090"], requires=["inner_lug/bolt_1", "inner_lug/bolt_2", *PINNED("inner", "upper", "lower"), "hydraulic_pipes"], group="thigh_armour_brackets",
+    # The inner stay crosses the upper clamp's insertion path.
+    "inner_stay": dict(part="LG-266-L", bolts=["H-24090"], requires=["inner_lug/bolt_1", "inner_lug/bolt_2", *PINNED("inner", "upper", "lower"), "hydraulic_pipes", "upper_pipe_clamp/bolt_1", "upper_pipe_clamp/bolt_2"], group="thigh_armour_brackets",
                        cells=([6.618, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.064, .28, .46, .617]), step="A04", waits_on=[]),
     "rear_outer_stay": dict(part="LG-270-L", bolts=["H-24090"], requires=["spar", *FLANGE, *BRACKET_ON("outer_upper")], group="thigh_armour_brackets", docked=True,
                             cells=([6.629, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.405, .50, .62, .828]), step="A01", waits_on=["V09"]),
@@ -192,7 +198,7 @@ PLATES = {
                             cells=([6.629, 6.80, 7.0, 7.25, 7.5, 7.82, 7.998], [.405, .50, .62, .828]), step="A02", waits_on=["V09"]),
     "inner_cheek": dict(part="LG-215-L", bolts=["S-36140"], requires=["collar_1/bolt_1", "collar_1/bolt_2", "collar_2/bolt_1", "collar_2/bolt_2", "inner_stay/bolt_1", "inner_stay/bolt_2", "service_loop",
                                   # Behind the plate these two show from nowhere on the inner walkway.
-                                  "knee_manifold/bolt_3", "knee_manifold/bolt_4", *RUNS], group="thigh_armour_shell",
+                                  "knee_manifold/bolt_3", "knee_manifold/bolt_4", *RUNS, *CLAMPS_SECURED], group="thigh_armour_shell",
                         cells=([5.751, 6.0, 6.3, 6.65, 7.0, 7.4, 7.8, 8.1, 8.3, 8.506], [-.227, -.10, .15, .45, .70, .889]), step="A07",
                         waits_on=["A00"], state=(dict(machine="line_couplings", state=JOINED), "Push the hose ends on first.")),
     "outer_cheek": dict(part="LG-210-L", bolts=["S-36140", "S-24090"], requires=["outer_stay/bolt_1", "outer_stay/bolt_2"], group="thigh_armour_shell", docked=True,
@@ -278,6 +284,14 @@ PLATES = {
                           aim=[.345, 7.876, -.14]),
     "outer_hoses": dict(part="LG-502-A", bolts=[], requires=[*FASTENED("knee_manifold"), *PINNED("outer", "upper", "lower")], group="flex", across=True, cells=HOSE, step="V03", waits_on=[], rear_up=True, aim=[-.2, 6.65, .46]),
     "inner_hoses": dict(part="LG-502-B", bolts=[], requires=[*FASTENED("knee_manifold"), *PINNED("inner", "upper", "lower"), "thigh_harness"], group="flex", across=True, cells=mirrored(HOSE), step="V04", waits_on=[], rear_up=True, aim=[.2, 6.65, .46]),
+    # V08, brief 06a. Two blocks close over the propellant lines and harness,
+    # the lower side block over the hydraulic pair. The rear block seats from above.
+    "upper_pipe_clamp": dict(part="LG-520-A", bolts=["H-12030"], requires=["thigh_harness"], group="thigh_services",
+                             cells=([7.80, 7.88, 7.92], [-.10, .0, .10, .21]), step="V08", waits_on=[], rear_up=True),
+    "lower_pipe_clamp": dict(part="LG-520-B", bolts=["H-12030"], requires=["hydraulic_pipes"], group="thigh_services",
+                             cells=([7.01, 7.03, 7.07, 7.1], [-.25, -.21, -.13, -.09]), step="V08", waits_on=[], rear_up=True),
+    "rear_pipe_clamp": dict(part="LG-520-C", bolts=["H-12030"], requires=["thigh_harness"], group="thigh_services", across=True,
+                            cells=([7.11, 7.15, 7.25], [.15, .19, .27, .31]), step="V08", waits_on=[], rear_up=True),
 }
 # The crane plates' stands in the module stores, one island north of the chest lift's ground
 # (KEEP_CLEAR in workshop_zones.py) and west of the way out of the outer calf stay's end bay, each plate turned as it hangs or lies on the
@@ -345,7 +359,7 @@ KIT_ROTATIONS = {"LG-265-L": [0, 0, 90], "LG-266-L": [-90, 180, 90], "LG-270-L":
                  "LG-501-L": [0, 90, 0], "LG-503-L": [84, 0, 90], "LG-510": [45, 0, 90]}
 # Stocked now, in the places aisles 1 and 5 keep for them (author_workshop_blockout.py DEEP_AISLES).
 HALL_BAYS = ["LG-345-A", "LG-345-B", "LG-346-A", "LG-346-B", "LG-250-L", "LG-255", "LG-460-A", "LG-480",
-             "LG-501-L", "LG-502-A", "LG-502-B", "LG-503-L", "LG-510"]
+             "LG-501-L", "LG-502-A", "LG-502-B", "LG-503-L", "LG-510", "LG-520-A", "LG-520-B", "LG-520-C"]
 
 
 def r(v):
@@ -680,9 +694,31 @@ def document():
     runs = [
         runs_page("Thigh pipes", "Push both pipe pairs into the service block's pipes from the inner walkway.", ["propellant_pipes", "hydraulic_pipes"], "V02"),
         runs_page("Thigh harness", "Plug the harness into the service block and turn its collar.", ["thigh_harness"], "V06", ["harness_ring"]),
-        ridden_up("Inner hoses", "Carry the inner hoses up on the walkway. Tighten the pipe nuts, then fit the hoses and tighten their nuts.",
-                  "l", "inner_hoses", [], "V04", "knee_manifold", ["upper_engine"], runs=([], ["inner_nuts"], ["pipe_nuts"])),
     ]
+    # The rear clamp's recessed bolts need HIGH. Take its hardware on
+    # the hoses' ride. The two side clamps face the walkway back at LOW.
+    hoses_page = ridden_up("Inner hoses and rear clamp", "Tighten the pipe nuts, fit the inner hoses, bolt on the rear clamp and tighten the hose nuts.",
+                           "l", "inner_hoses", ["rear_pipe_clamp", *fasteners("rear_pipe_clamp")], "V04", "knee_manifold",
+                           ["upper_engine"], runs=([], ["inner_nuts"], ["pipe_nuts"]))
+    hoses_page["diagram_views"][0]["sources"] = [uids["inner_hoses"]]
+    side_clamps = ["upper_pipe_clamp", "lower_pipe_clamp"]
+    clamp_page = runs_page("Thigh pipe clamps", "Bolt the upper and lower clamps over the pipes and harness.",
+                           side_clamps + [s for sid in side_clamps for s in fasteners(sid)], "V08")
+    clamp_page["context_sources"] = []
+    clamp_page["diagram_views"] = []
+    # Show each washer and bolt backed out along the model's fastening axis.
+    for sid in PIPE_CLAMPS:
+        is_rear = sid == "rear_pipe_clamp"
+        target = hoses_page if is_rear else clamp_page
+        around = [uids[s] for s in (["hydraulic_pipes"] if sid == "lower_pipe_clamp" else ["propellant_pipes", "thigh_harness"])]
+        target["context_sources"] = target["context_sources"] + around
+        offsets = {}
+        for s in fasteners(sid):
+            back = .065 if "/bolt_" in s else .025
+            offsets[uids[s]] = [0, 0, back] if is_rear else [back, 0, 0]
+        target["diagram_views"].append(dict(title=KINDS[PLATES[sid]["part"]][0],
+            sources=[uids[s] for s in [sid, *fasteners(sid)]], context=around, offsets=offsets,
+            direction=[.65, .3, 1] if is_rear else [1, .3, .65], up=[0, 1, 0], context_padding=.08))
     # The leg front up again. From the walkways the knee cylinders stand before these; from the floor they are in the open.
     ends = page("Hose ends and sensor leads", "Push both hoses onto each knee cylinder and plug in both sensor leads, from the floor under the knee.", [],
                 [dict(op="operate", machine="line_couplings", command=g) for g in ("hose_ends", "sensor_leads")], ["LG-100__001"], step_id="V07")
@@ -707,6 +743,8 @@ def document():
                   rig=[(c, {}) for c in rear_up])[:1],
         *sides,
         *runs,
+        hoses_page,
+        clamp_page,
         front_stays,
         ends,
         page("Thigh stays", "Bolt a stay to each side of the upper-leg beam.", stays + bolts, [dict(op="fit", slots=stays), dict(op="fit", slots=bolts)], beam, step_id="A03"),

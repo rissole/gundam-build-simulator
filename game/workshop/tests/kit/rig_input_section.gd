@@ -587,7 +587,7 @@ func cradle_trip(owner: String = "left_leg") -> bool:
 	var on: Array=game.model.definitions.assemblies[owner].slots.keys().filter(func(sid):return sid.begins_with("engine_cradle") or sid.contains("_front_stay") or sid.contains("er_bracket") or sid.contains("_manifold"))
 	stages._fill(owner,on)
 	if error.is_empty():error=stages._knee_cylinders()
-	on+=stages.THIGH_RUNS
+	on+=stages.THIGH_RUNS+stages._slots(owner,stages.PIPE_CLAMPS)
 	stages._fill(owner,on)
 	if error.is_empty():error=stages._join_couplings(owner)
 	if error.is_empty():error=stages._bench_engine()

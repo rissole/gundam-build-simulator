@@ -760,10 +760,11 @@ func _shut_latches(owner: String) -> String:
 	return _join_couplings(owner)
 
 const THIGH_RUNS := ["outer_hoses","propellant_pipes","hydraulic_pipes","thigh_harness","inner_hoses"]
+const PIPE_CLAMPS := ["upper_pipe_clamp","lower_pipe_clamp","rear_pipe_clamp"]
 ## The left thigh's pipes, hoses and harness, the leg rear up and both knee cylinders in, and
 ## what is joined at their ends up there, each from the walkway it shows from.
 func _thigh_runs() -> String:
-	_fill("left_leg",THIGH_RUNS)
+	_fill("left_leg",THIGH_RUNS+_slots("left_leg",PIPE_CLAMPS))
 	return _join_couplings("left_leg",true)
 
 ## Every end of `owner`'s fitted pipes, hoses and leads that can be joined as the leg lies.

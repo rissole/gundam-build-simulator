@@ -9,7 +9,7 @@ func run() -> void:
 
 func taken_back() -> void:
 	if not await readied():return
-	stages._fill(LEG,["inner_hoses"])
+	stages._fill(LEG,stages._slots(LEG,["inner_hoses","rear_pipe_clamp"]))
 	var error: String=stages.gallery_to(rail,"gallery_l",2)
 	for id in ["pipe_nut_1","pipe_nut_2","inner_nut_1"]:
 		if error.is_empty():error=couplings().request(id)

@@ -34,6 +34,7 @@ const PATHS={"outer_stay":[Vector3(-.6,0,0)],"inner_stay":[Vector3(.6,0,0)],"inn
 	"feed_manifold":[Vector3(0,.12,0),Vector3(0,0,.8)],"knee_manifold":[Vector3(0,0,.8)],
 	# The runs, off the way their models come off (design/legs/model-briefs/06a-thigh-services.md, check 2).
 	"hydraulic_pipes":[Vector3(.566,0,.566)],"propellant_pipes":[Vector3(0,0,.8)],"thigh_harness":[Vector3(0,0,.8)],"outer_hoses":[Vector3(0,0,.3)],"inner_hoses":[Vector3(0,0,.3)],
+	"upper_pipe_clamp":[Vector3(.5,0,0)],"lower_pipe_clamp":[Vector3(.5,0,0)],"rear_pipe_clamp":[Vector3(0,0,.5)],
 	"outer_front_stay":[Vector3(0,0,-1.0)],"inner_front_stay":[Vector3(0,0,-1.0)],
 	"outer_calf_stay":[Vector3(-.5,0,0)],"inner_calf_stay":[Vector3(.5,0,0)],"inner_shell":[Vector3(.6,0,0),Vector3(0,0,-2.0)],
 	"inner_hatch":[Vector3(.4,0,0)],"inner_hatch_pin":[Vector3(0,1.1,0)],
@@ -104,8 +105,12 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 	expect(needs("outer_shell").has("outer_calf_stay/bolt_1") and needs("outer_shell").has("outer_calf_stay/bolt_2") and not needs("outer_shell").has("inner_shell"),"the outer calf shell waits for its own stay's bolts, not for the inner side")
 	for shell in ["inner_shell","outer_shell"]:expect(range(1,5).all(func(n):return needs(shell).has("engine_cradle/bolt_%d"%n)),"the %s covers the engine cradle's bolts, so it waits for them"%shell)
 	var rear: Array=added.keys().filter(func(sid):return added[sid].get("fitting_only",false))
+	for prefix in ["upper_pipe_clamp", "lower_pipe_clamp", "rear_pipe_clamp"]:
+		for n in [1,2]:
+			var bolt: String=prefix+"/bolt_"+str(n)
+			expect(needs("inner_cheek").has(bolt) and (prefix!="upper_pipe_clamp" or needs("inner_stay").has(bolt)),bolt+" before the inner armour")
 	const RUNS:=["hydraulic_pipes","propellant_pipes","thigh_harness","outer_hoses","inner_hoses"]
-	expect(rear.size()==59 and rear.all(func(sid):return (sid.begins_with("engine_cradle/") or sid.contains("_front_stay") or sid.contains("_lower_bracket") or sid.contains("_manifold") or sid in RUNS) and added[sid].requires_state=={"machine":"leg_rail","state":{"lifted":true,"roll":180.0}}),"only the cradle's bolts and washers, the lower knee brackets, both manifolds and the front stays are fitted rear up: "+str(rear))
+	expect(rear.size()==74 and rear.all(func(sid):return (sid.begins_with("engine_cradle/") or sid.contains("_front_stay") or sid.contains("_lower_bracket") or sid.contains("_manifold") or sid.contains("_pipe_clamp") or sid in RUNS) and added[sid].requires_state=={"machine":"leg_rail","state":{"lifted":true,"roll":180.0}}),"only the cradle's bolts and washers, the lower knee brackets, both manifolds, the thigh lines and clamps and the front stays are fitted rear up: "+str(rear))
 	expect(range(1,5).all(func(n):return needs("outer_hatch").has("outer_shell/bolt_%d"%n)) and needs("outer_hatch_pin").has("outer_hatch"),"and its hatch for its screws")
 	expect(range(1,5).all(func(n):return needs("inner_hatch").has("inner_shell/bolt_%d"%n)) and needs("inner_hatch_pin").has("inner_hatch"),"the hatch hangs on the fastened shell, then takes its pin")
 	for n in [1,2]:
