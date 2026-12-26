@@ -1,0 +1,938 @@
+extends "res://scripts/equipment.gd"
+## The floor hoist (models/rigs/chest-hoist): a counterbalanced stacker rolled by its
+## push bar, pumped up stroke by stroke and let down with a valve knob. Its hook takes
+## a heavy part by its eyes with a chain sling and stands it on any flat ground.
+## Front is -z. Numbers, solids and loads: workshop-layout.json workshop.floor_hoist
+## (author_workshop_blockout.py floor_hoist()). A part on the hook is at the model
+## location "support:floor_hoist", one set down at "floor"; where it stands is `laid`.
+## A part on a shelf is taken from there if it lies eyes up with room over it for the
+## sling and the arm: where its bin shows it (part_storage.gd "ShelfPart") is `waiting`.
+const RigKit = preload("res://scripts/rig_kit.gd")
+const RigSounds = preload("res://scripts/rig_sounds.gd")
+const Hold = preload("res://scripts/equipment_button.gd")
+const Names = preload("res://scripts/player_names.gd")
+const SUPPORT := "floor_hoist"
+const PAINTS := {"yellow":"marking","steel":"worn"}
+## It turns about its front wheels, which don't swivel.
+const AXLE := -.50
+const BAR := Vector3(0,1.03,.59)
+const PUMP := Vector3(.20,.48,.46)
+const VALVE := Vector3(-.21,.48,.48)
+const NEAR := 4.0
+## What it covers of the floor.
+const ROUND := AABB(Vector3(-.45,0,-.65),Vector3(.90,1,1.26))
+## Metres behind the bar the pusher stands, how far a brush may push them off that, and the least room.
+const STAND_OFF := .52
+const ARM := .40
+const ELBOW := .30
+## Metres a second and seconds to full speed: empty, and with a part on the hook.
+const WALK := [2.0,1.1]
+const RUN := [2.9,1.4]
+const PICK_UP := [.7,1.3]
+const TURN := [1.0,.6]
+const LOCK := .15
+const FLOOR_STEP := .03
+## The handle's stops in degrees over from upright, degrees a pixel, and degrees a second it can be moved.
+const HANDLE := [8.0,58.0]
+const HANDLE_PIXEL := .22
+const HANDLE_PACE := [170.0,95.0]
+## The knob's full turn in degrees, degrees a pixel, metres a second wide open, and the last stretch eased.
+const KNOB := 150.0
+const KNOB_PIXEL := .5
+const SINK := .32
+const EASE := .10
+## The sling: ring to leg, a leg's length, a leg's root beside the middle, and an eye's height.
+const RING := .044
+const LEG := .340
+const ROOT := .012
+const EYE := .041
+## Slack: where along a leg its forged hook starts, how high over the face a lying link's middle stays,
+## and how steeply the hook can rise into its eye without coming under that.
+const HOOK_FROM := .237
+const LIE := .016
+const HOOK_RISE := .2
+## The hook may be this far beside the part's balance point, this much lower than the tight chain, and sink on.
+const BESIDE := .22
+const SLACK := .16
+## The arm's top over the hook's seat, and how far a part on a shelf must be lifted to be drawn out.
+const OVER := .30
+const FREE := .06
+## Seconds a held key may push at something before the reason shows, and what a swinging part keeps of its speed.
+const HELD_UP := .35
+const BOUNCE := .25
+const DAMPING := 1.3
+const SWING_MOST := .30
+const YAW_PULL := 5.0
+const YAW_DAMPING := 2.2
+const CLEAR := .004
+## How far into the part its own hull stays under it, how much of its lean a part gets back in a second,
+## and how far the machine has to get before a reason goes.
+const SKIN := .001
+const LEAN_BACK := 2.5
+const GOT_AWAY := .03
+const READY := Color("5fe08a")
+
+var data: Dictionary
+var body: AnimatableBody3D
+var parts: Dictionary = {}
+var solids: Dictionary = {}
+## The hook seat's height; the inner mast rises half as far.
+var height := .4
+var speed := 0.0
+var spin := 0.0
+var gripped := false
+var pumping := false
+var lowering := false
+## The handle's angle over from upright and where the hand wants it; the knob's opening in degrees.
+var stroke := 8.0
+var pull := 8.0
+var opening := 0.0
+var blocked_reason := ""
+var moving: bool:
+	get:return speed != 0.0 or spin != 0.0 or lowering or pumping
+## Where each part it set down stands: uid -> its balance point's transform, eyes up.
+var laid: Dictionary = {}
+## The next part of each kind it can take off a shelf: uid -> the same.
+var waiting: Dictionary = {}
+var bodies: Dictionary = {}
+var load_uid := ""
+## On the hook but standing on the ground, the chain slack.
+var seated := false
+var _bob := Vector3.ZERO
+var _drift := Vector2.ZERO
+var _yaw := 0.0
+var _yaw_speed := 0.0
+var _yaw_from := 0.0
+## Where the machine was when the part was last moved, and how much of the chain's lean the part has: 0 upright.
+var _swung_at := Transform3D.IDENTITY
+var _lean := 0.0
+var _feet := Vector3.ZERO
+var _dirty := true
+var _of_kind: Dictionary = {}
+var _counted := -1
+var _sling: Node3D
+## Each leg's pieces for the slack chain: node, how far down the leg its middle is.
+var _links: Dictionary = {}
+var _laid_for: Dictionary = {}
+var _eyes: Array[MeshInstance3D] = []
+var _belts: Array[MeshInstance3D] = []
+var _mark: Node3D
+var _glow: Dictionary = {}
+var _voices: Dictionary = {}
+var _rolled := 0.0
+var _pressed := 0.0
+var _why := ""
+var _held_why := ""
+var _got := 0.0
+var _asked: Dictionary = {}
+
+func setup(workshop: Node3D, layout: Node) -> void:
+	game = workshop;equipment_id = "floor_hoist";name = "FloorHoist"
+	data = layout.layout().workshop.floor_hoist
+	height = data.hook[0]
+	game.model.support_definitions[SUPPORT] = {"parts":data.loads.keys(),"out_of_reach":data.loads.keys()}
+	body = AnimatableBody3D.new();body.name = "FloorHoistBody";body.sync_to_physics = false
+	body.collision_layer = PhysicsLayers.WORLD;body.collision_mask = 0
+	body.set_meta("player_name","floor hoist");add_child(body)
+	for model in [["base",Vector3.ZERO],["mast",Vector3.ZERO],["carriage",Vector3.ZERO],["pump",PUMP],["valve",VALVE]]:_draw("floor_hoist_"+model[0],model[1])
+	for group in data.solids:
+		solids[group] = []
+		for box in data.solids[group]:
+			var solid := CollisionShape3D.new();solid.shape = BoxShape3D.new()
+			solid.shape.size = Vector3(box[1]-box[0],box[3]-box[2],box[5]-box[4])
+			body.add_child(solid)
+			solids[group].append({"node":solid,"at":Vector3(box[0]+box[1],box[2]+box[3],box[4]+box[5])/2})
+	Hold.set_hold_handler(parts.Bar,_push);Hold.set_hold_handler(parts.Handle,_pump);Hold.set_hold_handler(parts.Knob,_lower)
+	for colour in {"ready":READY,"far":Color(game.SNAP_DISTANT_COLOR,1)}.keys():
+		var paint := StandardMaterial3D.new();paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		paint.albedo_color = READY if colour == "ready" else Color(game.SNAP_DISTANT_COLOR,1);_glow[colour] = paint
+	var strap := BoxMesh.new();strap.size = Vector3(.028,1,.004);strap.material = game.material(Color("1c2025"),0.0)
+	for i in 4:
+		var belt := MeshInstance3D.new();belt.mesh = strap;belt.name = "Belt_%d"%i;body.add_child(belt);_belts.append(belt)
+	_sling = Node3D.new();_sling.name = "Sling";add_child(_sling);_sling.top_level = true
+	RigKit.add(_sling,"chain_sling","Ring")
+	for leg in ["Leg_L","Leg_R"]:_split(RigKit.add(_sling,"chain_sling",leg,RigKit.at("chain_sling",leg)))
+	for i in 2:
+		var eye := RigKit.add(self,"eye_bolt","Eye");eye.top_level = true;eye.name = "Eye_%d"%i;_eyes.append(eye)
+	_mark = Node3D.new();_mark.name = "Landing";add_child(_mark);_mark.top_level = true
+	for i in 4:
+		var strip := MeshInstance3D.new();strip.mesh = BoxMesh.new();strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;_mark.add_child(strip)
+	game.model.changed.connect(func():_dirty = true)
+	_stand(_home(data.home));_pose()
+
+static func _home(at: Array) -> Transform3D:return Transform3D(Basis(Vector3.UP,deg_to_rad(at[2])),Vector3(at[0],0,at[1]))
+
+func _draw(model: String, at: Vector3) -> void:
+	# A caster's wheel goes round with its fork, a needle and a hook with what carries them.
+	var root := Node3D.new();root.name = model;root.position = at;body.add_child(root);parts[model] = root
+	for node in RigKit.parts(model):
+		var under: Node3D = parts["Caster_"+node.right(1)] if str(node).begins_with("Roller_") else root
+		var rest := RigKit.at(model,node)
+		if under != root:rest = RigKit.at(model,under.name).affine_inverse()*rest
+		parts[node] = RigKit.add(under,model,node,rest,[],PAINTS)
+	for node in parts:
+		if parts[node] is MeshInstance3D and node in ["Base","Mast","Carriage"]:parts[node].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+# The load --------------------------------------------------------------------
+func _kind(uid: String) -> String:return game.model.items[uid].kind if game.model.items.has(uid) else ""
+func _named(uid: String) -> String:return Names.inline(Names.part(game.model,_kind(uid)))
+## Its weight and its eyes: a copy that goes in turned over has its own.
+func _spec(uid: String) -> Dictionary:
+	var row: Dictionary = data.loads[_kind(uid)]
+	return row.get("copies",{}).get(uid,row)
+static func _vec(at: Array) -> Vector3:return Vector3(at[0],at[1],at[2])
+
+## Half the way between its eyes, along the sling.
+func _half(uid: String) -> float:
+	var eyes: Array = _spec(uid).eyes
+	return _vec(eyes[0]).distance_to(_vec(eyes[-1]))/2
+
+## From the hook's seat down to the face the eyes stand on, the chain tight.
+func _reach(uid: String) -> float:
+	return RING+sqrt(LEG*LEG-pow(_half(uid)-ROOT,2))+EYE
+
+## The part in the frame of its balance point: y out of the face with the eyes, x along the sling.
+func _slung(uid: String) -> Transform3D:
+	var spec := _spec(uid);var up := _vec(spec.normal)
+	var a := _vec(spec.eyes[0]);var b := _vec(spec.eyes[-1])
+	var along := (b-a).normalized() if a != b else up.cross(Vector3.UP if absf(up.y) < .9 else Vector3.RIGHT).normalized()
+	return Transform3D(Basis(along,up,along.cross(up)),(a+b)/2).affine_inverse()
+
+## The part's own box round, in the balance point's frame.
+func _box(uid: String) -> AABB:
+	var box: Variant = null;var slung := _slung(uid)
+	for shape in game.model.definitions.parts[_kind(uid)].collision_shapes:
+		var one: AABB = slung*AABB(_vec(shape.position)-_vec(shape.size)/2,_vec(shape.size))
+		box = one if box == null else box.merge(one)
+	return box
+
+func _body_of(uid: String) -> AnimatableBody3D:
+	if bodies.has(uid):return bodies[uid]
+	var made := AnimatableBody3D.new();made.name = "Load_"+uid;made.sync_to_physics = false
+	made.collision_layer = PhysicsLayers.WORLD;made.collision_mask = 0
+	made.set_meta("player_name",_named(uid));made.set_meta("hoist_load",uid)
+	add_child(made);made.top_level = true
+	var slung := _slung(uid)
+	var held := Node3D.new();held.transform = slung;held.name = "Part";made.add_child(held);held.add_child(game._mesh(uid))
+	var solid := CollisionShape3D.new();solid.shape = BoxShape3D.new();var box := _box(uid)
+	solid.shape.size = box.size;solid.position = box.get_center();made.add_child(solid)
+	bodies[uid] = made
+	return made
+
+## The copies of each kind it can take, in the model's order: the model has thousands of other things.
+func _copies() -> Dictionary:
+	if _counted != game.model.items.size():
+		_counted = game.model.items.size();_of_kind = {}
+		for kind in data.loads:_of_kind[kind] = []
+		for uid in game.model.items:
+			if _of_kind.has(_kind(uid)):_of_kind[_kind(uid)].append(uid)
+	return _of_kind
+
+## Keeps to what the model says: a part gone elsewhere is forgotten, one with no place here is back on its shelf.
+func _reconcile() -> void:
+	_dirty = false
+	var here: Array = game.model.uids_at("floor")+game.model.uids_at("support:"+SUPPORT)
+	for uid in here.filter(func(gone):return not laid.has(gone)):
+		here.erase(uid);game.model.set_item_location(uid,"bin")
+		if game.storage != null:game.storage.refresh()
+	for uid in bodies.keys():
+		if not uid in here:bodies[uid].free();bodies.erase(uid)
+	for uid in laid.keys():
+		if not uid in here:laid.erase(uid)
+	if not load_uid.is_empty() and (not load_uid in here or game.model.items[load_uid].location == "floor"):load_uid = "";seated = false
+	for uid in here:_set_body(uid,laid[uid])
+	_look_on_shelves()
+
+## What stands on the shelves within its means: a kind's next piece where its bin shows it.
+func _look_on_shelves() -> void:
+	waiting = {}
+	var beyond: Array = []
+	for kind in _copies():
+		beyond.append(kind)
+		var shown := _shelf_part(kind);var next: int = _of_kind[kind].find_custom(func(uid):return game.model.items[uid].location == "bin")
+		if shown == null or next < 0:continue
+		var uid: String = _of_kind[kind][next]
+		var at := shown.global_transform*_slung(uid).affine_inverse()
+		if at.basis.y.y < .999:continue
+		var up := _ray(at.origin+Vector3.UP*.02,at.origin+Vector3.UP*(_reach(uid)+OVER+FREE))
+		if up.is_empty():waiting[uid] = at;beyond.pop_back()
+	game.model.support_definitions[SUPPORT].out_of_reach = beyond
+
+func _shelf_part(kind: String) -> Node3D:
+	var bin: Variant = game.bins.get(kind)
+	return (bin as Node3D).get_node_or_null("ShelfPart") if is_instance_valid(bin) else null
+
+func _stands(uid: String) -> Transform3D:return laid[uid] if laid.has(uid) else waiting[uid]
+
+func _set_body(uid: String, at: Transform3D) -> void:
+	var moved := _body_of(uid);moved.global_transform = at;moved.force_update_transform()
+	PhysicsServer3D.body_set_state(moved.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,at)
+
+func hook() -> Vector3:return to_global(Vector3(0,height,-float(data.reach)))
+
+## The part nearest under the hook, or "": of two in one bay, the one the hook is at.
+func _under() -> String:
+	var best := "";var least := INF
+	for uid in laid.keys()+waiting.keys():
+		var off := hook()-_stands(uid).origin;var away := _flat(off).length()
+		if uid == load_uid or away > 1.6:continue
+		away += absf(off.y-_reach(uid))
+		if away < least:least = away;best = uid
+	return best
+
+static func _flat(at: Vector3) -> Vector2:return Vector2(at.x,at.z)
+
+func _hook_error(uid: String) -> String:
+	var off := hook()-_stands(uid).origin
+	if _flat(off).length() > BESIDE:return _ask(["push"],"Roll the hook over the %s."%_named(uid))
+	if off.y > _reach(uid)+.002:return _ask(["lower"],"Lower the hook to the %s."%_named(uid))
+	if off.y < _reach(uid)-SLACK-.02:return _ask(["pump"],"Pump the hook up over the %s."%_named(uid))
+	return ""
+
+# Controls --------------------------------------------------------------------
+func _at(model: String, node: String) -> Vector3:return parts[model].global_transform*RigKit.at(model,node).origin
+
+func controls() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if gripped or game.camera.global_position.distance_to(to_global(Vector3(0,.9,-.5))) > NEAR:return result
+	var spun := {"allowed":[body],"allow_body_hit":true,"input":"spin","drag_target":self}
+	var stood := to_local(game.player.global_position)
+	if stood.z > .2:result.append(_bar())
+	if height < float(data.hook[1])-.001:result.append(control_entry(parts.Handle,"pump","Floor hoist",.09,spun.merged({"point":parts.Handle.global_transform*Vector3(0,.47,0),"verb":"Pump"})))
+	if height > float(data.hook[0])+.001 and not (seated and _slack() >= SLACK-.001):result.append(control_entry(parts.Knob,"lower","Floor hoist",.07,spun.merged({"point":parts.Knob.global_transform*Vector3(0,.02,0),"verb":"Lower"})))
+	var uid := load_uid if not load_uid.is_empty() else _under()
+	if not uid.is_empty():
+		var verb := "unhook" if uid == load_uid else "hook"
+		var part: Node3D = bodies[uid] if bodies.has(uid) else _shelf_part(_kind(uid))
+		var extra := {"point":(bodies[uid].global_transform if bodies.has(uid) else _stands(uid))*Vector3(0,.03,0),"allowed":[part,body],"allow_body_hit":true,
+			"verb":"Unhook" if uid == load_uid else "Hook on","outline":true,"manual_command":verb}
+		if not bodies.has(uid):extra.merge({"allowed":[game.bins[_kind(uid)],body],"on_stock":_kind(uid)},true)
+		result.append(control_entry(part,verb+":"+uid,game.components.title(_kind(uid)),.2,extra))
+	return result
+
+## A refusal that names controls to use: they glow while it is fresh (manual_control_guidance.gd).
+func _ask(actions: Array, refusal: String) -> String:
+	_asked[refusal] = actions
+	return refusal
+
+func refusal_controls(reason: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	# Another machine asks for it to be rolled away in the same words (chest_lift.gd, equipment_motion.gd).
+	var asked: Array = ["push"] if reason.begins_with("Roll the floor hoist") else _asked.get(reason,[])
+	if gripped or asked.is_empty():return result
+	if asked.has("push"):result.append(_bar())
+	for entry in controls():
+		if entry.action != "push" and asked.has(entry.get("manual_command",entry.action)):result.append(entry)
+	return result
+
+func _bar() -> Dictionary:
+	var a := to_global(BAR-Vector3(.28,0,0));var b := to_global(BAR+Vector3(.28,0,0));var eye: Vector3 = game.camera.global_position
+	var near := (a+b)/2 if gripped else Geometry3D.get_closest_points_between_segments(a,b,eye,eye-game.camera.global_basis.z*NEAR)[0]
+	var extra := {"point":near,"verb":"Push","allowed":[body],"allow_body_hit":true,"kit":self,"kit_id":"bar","stands":true}
+	if gripped:extra.held_key = "W A S D"
+	return control_entry(parts.Bar,"push","Floor hoist",.12,extra)
+
+## The aim and prompt while the bar is in hand (targeting.gd).
+func entry_for(_id: String) -> Dictionary:return _bar()
+
+func action_error(action: String) -> String:
+	if game.paused:return "Resume the workshop first."
+	var uid := action.get_slice(":",1)
+	match action.get_slice(":",0):
+		"push":
+			if not gripped and game.model.hands_occupied():return game.model.set_down_first()
+			return _ask(["pump","unhook"],"Pump the %s off the floor, or unhook it."%_named(load_uid)) if seated else ""
+		"pump","lower":return game.model.set_down_first() if game.model.hands_occupied() else ""
+		"hook":
+			if not load_uid.is_empty():return _ask(["unhook"],"Unhook the %s first."%_named(load_uid))
+			if not laid.has(uid) and not waiting.has(uid):return "Unknown floor hoist control."
+			return game.model.set_down_first() if game.model.hands_occupied() else _hook_error(uid)
+		"unhook":return "" if seated else _ask(["lower"],"Lower the %s to the floor first."%_named(load_uid))
+	return "Unknown floor hoist control."
+
+func request(action: String) -> String:
+	var error := action_error(action)
+	if not error.is_empty():return error
+	var uid := action.get_slice(":",1)
+	match action.get_slice(":",0):
+		"hook":
+			laid[uid] = _stands(uid);waiting.erase(uid);_set_body(uid,laid[uid])
+			load_uid = uid;seated = true;_bob = laid[uid].origin;_drift = Vector2.ZERO;_yaw_speed = 0.0
+			_yaw = (laid[uid] as Transform3D).basis.get_euler().y;_yaw_from = wrapf(_yaw-global_rotation.y,-PI,PI)
+			game.model.set_item_location(uid,"support:"+SUPPORT);_say("clack",-8)
+		"unhook":
+			load_uid = "";seated = false
+			game.model.set_item_location(uid,"floor");_say("clack",-12)
+		_:return ""
+	game.model.changed.emit();_pose();game.hud.refresh()
+	return ""
+
+func _push(held: bool, _delta: float) -> void:
+	if held and not gripped:
+		if not action_error("push").is_empty():return
+		gripped = true;game.player.add_collision_exception_with(body);_say("clack",-16)
+	elif not held and gripped:_let_go()
+
+func _let_go() -> void:
+	gripped = false;blocked_reason = "";_pressed = 0.0;game.player.remove_collision_exception_with(body);_say("clack",-18)
+
+func _pump(held: bool, _delta: float) -> void:
+	if held and not pumping:pull = stroke
+	pumping = held
+	if not held:blocked_reason = ""
+
+func _lower(held: bool, _delta: float) -> void:
+	lowering = held
+	if not held:
+		if opening > 5:_say("tick",-12)
+		opening = 0.0;blocked_reason = ""
+
+## The mouse while E holds the handle or the knob: away from you is the stroke, to the left opens the valve.
+func drag(action: String, motion: Vector2, _reset := false) -> void:
+	if action == "pump":pull = clampf(pull-motion.y*HANDLE_PIXEL,HANDLE[0],HANDLE[1])
+	elif action == "lower":opening = clampf(opening-motion.x*KNOB_PIXEL,0.0,KNOB)
+
+# Motion ----------------------------------------------------------------------
+func _heavy() -> int:return 1 if not load_uid.is_empty() and not seated else 0
+func _slack() -> float:return _reach(load_uid)-(height-_bob.y) if not load_uid.is_empty() else 0.0
+
+func physics(delta: float) -> void:
+	if _dirty:_reconcile()
+	if game.paused:return
+	_work_pump(delta);_work_valve(delta);_drive(delta);_swing(delta)
+	_pose()
+
+func _work_pump(delta: float) -> void:
+	if not pumping:return
+	var from := stroke
+	var next := move_toward(stroke,pull,HANDLE_PACE[_heavy()]*delta)
+	if next > from:
+		var whole := sin(deg_to_rad(HANDLE[1]))-sin(deg_to_rad(HANDLE[0]))
+		var rise: float = float(data.stroke)*(sin(deg_to_rad(next))-sin(deg_to_rad(from)))/whole
+		rise = minf(rise,float(data.hook[1])-height)
+		blocked_reason = _in_the_way(global_transform,rise)
+		if not blocked_reason.is_empty():pull = stroke;return
+		height += rise
+		if seated and _slack() <= 0.0:
+			seated = false;_say("thud",-14)
+	if from < HANDLE[1]-1 and next >= HANDLE[1]-1:_say("clunk",-18)
+	stroke = next
+
+func _work_valve(delta: float) -> void:
+	if not lowering or opening < 6.0:blocked_reason = "" if lowering else blocked_reason;return
+	var sink := SINK*pow(opening/KNOB,1.5)
+	var room: float = height-float(data.hook[0])
+	if seated:room = minf(room,SLACK-_slack())
+	elif not load_uid.is_empty():
+		var gap := _gap()
+		if gap <= CLEAR:
+			blocked_reason = _ground_error()
+			if blocked_reason.is_empty():_seat()
+			return
+		room = minf(room,gap)
+	var fall := minf(minf(sink,maxf(.012,room/EASE*SINK*.5))*delta,maxf(room,0.0))
+	if fall <= 0.0:return
+	blocked_reason = _in_the_way(global_transform,-fall)
+	if blocked_reason.is_empty():height -= fall
+
+## How far the hanging part is over what is under it.
+func _gap() -> float:
+	var box := _box(load_uid);var least := 1.0
+	for corner in _corners(box,.02):least = minf(least,_ground(_hang()*corner,1.0))
+	least = minf(least,_ground(_hang()*Vector3(box.get_center().x,box.position.y,box.get_center().z),1.0))
+	return least
+
+static func _corners(box: AABB, inside: float) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	for x in [box.position.x+inside,box.end.x-inside]:
+		for z in [box.position.z+inside,box.end.z-inside]:result.append(Vector3(x,box.position.y,z))
+	return result
+
+func _ray(from: Vector3, to: Vector3) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(from,to,PhysicsLayers.WORLD_MASK,_own(true))
+	return get_world_3d().direct_space_state.intersect_ray(query)
+
+func _ground(at: Vector3, far: float) -> float:
+	var hit := _ray(at+Vector3.UP*.05,at+Vector3.DOWN*far)
+	return far if hit.is_empty() else at.y-hit.position.y
+
+## Where a hanging part comes down: the hit under each of its corners, {} where there is nothing.
+func _tops(far: float) -> Array:
+	return _corners(_box(load_uid),.03).map(func(corner):return _ray(_hang()*corner+Vector3.UP*.05,_hang()*corner+Vector3.DOWN*far))
+
+## The first of `tops` that could roll or turn away with a part on it: any machine, or a loose thing. The chest lift's
+## plate and the edge of its pit are floor.
+func _rolls(tops: Array) -> Object:
+	var lift: Node = game.equipment.get_equipment("chest_lift")
+	for top in tops:
+		var node: Node = top.get("collider")
+		if node == null or node == lift.plate or lift.is_ancestor_of(node) and not node is AnimatableBody3D:continue
+		if node is AnimatableBody3D or node is RigidBody3D:return node
+		while node != null and not node.get("equipment_id") is String:node = node.get_parent()
+		if node != null:return top.collider
+	return null
+
+func _ground_error() -> String:
+	var tops := _tops(.2);var rolls := _rolls(tops)
+	var named := Names.inline(Names.obstacle(game.model,rolls)) if rolls != null else ""
+	if not named.is_empty():return _ask(["push"],"Roll the %s off the %s."%[_named(load_uid),named])
+	var level := _hang().origin.y+_box(load_uid).position.y
+	if rolls == null and tops.all(func(top):return not top.is_empty() and level-top.position.y <= .03):return ""
+	return _ask(["push"],"Roll the %s over flat floor."%_named(load_uid))
+
+func _seat() -> void:
+	seated = true;_bob = Vector3(_bob.x,_bob.y-_gap(),_bob.z);_drift = Vector2.ZERO;_yaw_speed = 0.0
+	laid[load_uid] = _hang();_say("thud",-6)
+
+## The hanging part upright under the chain, without its tilt.
+func _hang() -> Transform3D:return Transform3D(Basis(Vector3.UP,_yaw),_bob)
+
+func _swing(delta: float) -> void:
+	if load_uid.is_empty():return
+	var from := _swung_at;_swung_at = global_transform
+	if seated:laid[load_uid] = _hang();_lean = 0.0;return
+	var top := hook();var reach := _reach(load_uid)
+	var off := _flat(_bob-top)
+	_drift += (-off*9.8/(reach+.15)-_drift*DAMPING)*delta
+	off = (off+_drift*delta).limit_length(SWING_MOST)
+	var goal := global_rotation.y+_yaw_from
+	_yaw_speed += (wrapf(goal-_yaw,-PI,PI)*YAW_PULL-_yaw_speed*YAW_DAMPING)*delta
+	var was := _hang();var stuck := _load_depth(was)
+	var free := _hung(_flat(top)+off,_yaw+_yaw_speed*delta)
+	if not _swings_to(free,was.origin.y,stuck):
+		# At something's side it goes only where the machine takes it: _drive and the pump found that way clear.
+		_drift *= -BOUNCE;_yaw_speed *= -BOUNCE
+		var taken := global_transform*from.affine_inverse()*was
+		if not _swings_to(_hung(_flat(taken.origin),taken.basis.get_euler().y),was.origin.y,stuck):_bob = was.origin
+	laid[load_uid] = _hang();_find_lean(delta)
+
+## The part hanging at the chain's whole length, its balance point over `at`.
+func _hung(at: Vector2, yaw: float) -> Transform3D:
+	var top := hook();var reach := _reach(load_uid);var off := at-_flat(top)
+	return Transform3D(Basis(Vector3.UP,yaw),Vector3(at.x,top.y-sqrt(maxf(reach*reach-off.length_squared(),.01)),at.y))
+
+## Moves the part to `to`, or up to `high` over it if it comes down on something there: it slides on that, the chain slack.
+func _swings_to(to: Transform3D, high: float, stuck: float) -> bool:
+	if _load_depth(to) > stuck:
+		var low := to.origin.y
+		if high <= low or _load_depth(to.translated(Vector3.UP*(high-low))) > stuck:return false
+		for i in 7:
+			var middle := (low+high)/2
+			if _load_depth(to.translated(Vector3.UP*(middle-to.origin.y))) > stuck:low = middle
+			else:high = middle
+		to.origin.y = high
+	_bob = to.origin;_yaw = to.basis.get_euler().y
+	return true
+
+## As it is drawn: leaning with the chain, but not into what it is beside or on.
+func _drawn(lean: float) -> Transform3D:
+	var chain := (hook()-_bob).normalized()
+	return Transform3D(Basis(Quaternion(Vector3.UP,Vector3.UP.slerp(chain,lean) if lean > 0.0 else Vector3.UP))*Basis(Vector3.UP,_yaw),_bob)
+
+func _find_lean(delta: float) -> void:
+	var most := 0.0 if _bob.y > _hung(_flat(_bob),_yaw).origin.y+.002 else minf(_lean+LEAN_BACK*delta,1.0)
+	while most > .01 and _load_depth(_drawn(most)) > 0.0:most *= .6
+	_lean = most if most > .01 else 0.0
+
+func _own(player := false) -> Array[RID]:
+	var own: Array[RID] = [body.get_rid()]
+	if gripped or player:own.append(game.player.get_rid())
+	if bodies.has(load_uid):own.append(bodies[load_uid].get_rid())
+	return own
+
+## The solids it moves with, at `pose` and `rise` higher: [box, transform], and true for the part on the hook.
+func _hulls(pose: Transform3D, rise: float) -> Array:
+	var result: Array = []
+	for group in solids:
+		var up: float = 0.0 if group == "base" else (height+rise-float(data.hook[0]))/2 if group == "mast" else height+rise
+		for solid in solids[group]:
+			if is_zero_approx(rise) or group != "base":result.append([solid.node.shape.size-Vector3.ONE*.01,pose*Transform3D(Basis.IDENTITY,solid.at+Vector3.UP*up+(Vector3.UP*.04 if solid.at.y < .15 else Vector3.ZERO))])
+	if not load_uid.is_empty() and not seated:result.append(_load_hull(pose*global_transform.affine_inverse()*_hang(),rise))
+	return result
+
+func _load_hull(at: Transform3D, rise := 0.0) -> Array:
+	var box := _box(load_uid)
+	return [box.size-Vector3.ONE*SKIN*2,at.translated(Vector3.UP*rise)*Transform3D(Basis.IDENTITY,box.get_center()),true]
+
+func _load_depth(at: Transform3D) -> float:return _deep([_load_hull(at)])
+
+## How deep it would stand in what is there, and in `_met` the first of it.
+var _met: Object
+var _brushed: Object
+func _depth(pose: Transform3D, rise := 0.0) -> float:return _deep(_hulls(pose,rise))
+
+func _deep(hulls: Array) -> float:
+	_met = null
+	var deepest := 0.0;var space := get_world_3d().direct_space_state;var own := _own()
+	for hull in hulls:
+		var query := PhysicsShapeQueryParameters3D.new();var shape := BoxShape3D.new();shape.size = hull[0]
+		query.shape = shape;query.transform = hull[1];query.collision_mask = PhysicsLayers.ALL;query.exclude = own
+		if hull.size() > 2:shape.margin = 0.0
+		var hits := space.intersect_shape(query,1)
+		if hits.is_empty() and hull.size() > 2:hits = _edge_hits(hull,own)
+		if hits.is_empty():continue
+		if _met == null:_met = hits[0].collider
+		var pairs := space.collide_shape(query,8);deepest = maxf(deepest,.0001)
+		for i in range(0,pairs.size(),2):deepest = maxf(deepest,pairs[i].distance_to(pairs[i+1]))
+	return deepest
+
+## The physics rounds the edges of its boxes, by up to a centimetre: the part's own edges are run past them as rays, which see them sharp.
+func _edge_hits(hull: Array, own: Array[RID]) -> Array[Dictionary]:
+	var result: Array[Dictionary] = [];var space := get_world_3d().direct_space_state
+	for along in 3:
+		for side in 4:
+			var from: Vector3 = hull[0]/2
+			if side & 1:from[(along+1)%3] *= -1
+			if side & 2:from[(along+2)%3] *= -1
+			var to := from;to[along] *= -1
+			var query := PhysicsRayQueryParameters3D.create(hull[1]*from,hull[1]*to,PhysicsLayers.ALL,own);query.hit_from_inside = true
+			var hit := space.intersect_ray(query)
+			if not hit.is_empty():return [hit] as Array[Dictionary]
+	return result
+
+func _in_the_way(pose: Transform3D, rise: float) -> String:
+	# Up, a finger's breadth is kept: the hulls are a little smaller than the machine.
+	var deep := _depth(pose,rise+(.012 if rise > 0.0 else 0.0))
+	if deep <= 0.0:return ""
+	var against := _met
+	var stuck := _depth(pose,0.0)
+	if stuck > 0.0 and deep <= stuck:return ""
+	return _clear_of(against)
+
+func _clear_of(against: Object) -> String:
+	if against == game.player or against == carried_body():return "Step clear of the hoist's arm."
+	var named: String = Names.obstacle(game.model,against)
+	return "Roll the floor hoist clear of the %s."%(Names.inline(named) if not named.is_empty() else "shelf")
+
+func _drive(delta: float) -> void:
+	var heavy := _heavy()
+	if gripped:
+		var keys: Object = game.player_controller
+		if seated or not game.player.is_on_floor() and game.player.global_position.y > .3:game.desktop_input.release_control();return
+		var ahead := float(keys.movement_pressed(KEY_W))-float(keys.movement_pressed(KEY_S))
+		var turn := float(keys.movement_pressed(KEY_A))-float(keys.movement_pressed(KEY_D))
+		var top: float = (RUN if keys.movement_pressed(KEY_SHIFT) else WALK)[heavy]
+		speed = move_toward(speed,ahead*top,delta*maxf(top,absf(speed))/PICK_UP[heavy])
+		spin = move_toward(spin,turn*TURN[heavy],delta*TURN[heavy]/(PICK_UP[heavy]*.7))
+	else:
+		speed = move_toward(speed,0.0,delta*WALK[0]/LOCK);spin = move_toward(spin,0.0,delta*TURN[0]/LOCK)
+	if speed == 0.0 and spin == 0.0:
+		if gripped:_step_in(delta);_free()
+		return
+	var stuck := _depth(global_transform);_why = ""
+	var before := global_transform
+	for way in [[1.0,spin],[.6,.5],[.6,-.5],[1.0,0.0],[0.0,spin],[.3,0.0]]:
+		if way[0] == 0.0 and spin == 0.0:continue
+		if way[0] == .6 and (absf(speed) < .2 or spin != 0.0 or _depth(_moved(speed*delta*2,0.0)) == 0.0):continue
+		if not _try(speed*way[0]*delta,way[1]*delta,stuck):continue
+		if way[0] < .6:_bump()
+		if way[1] == 0.0:spin = 0.0
+		if not gripped:return
+		_step_in(delta);_got += before.origin.distance_to(global_position)+absf(way[1]*delta)
+		if _pressed == 0.0 or _got > GOT_AWAY:_free()
+		else:_press(delta)
+		return
+	_bump();spin = 0.0;_got = 0.0
+	if gripped:_press(delta)
+
+func _free() -> void:_pressed = 0.0;_got = 0.0;blocked_reason = ""
+
+## Creeping up to a thing and off it again is still being held up by it.
+func _press(delta: float) -> void:
+	if not _why.is_empty():_held_why = _why
+	_pressed += delta
+	if _pressed > HELD_UP:blocked_reason = _held_why
+
+func _bump() -> void:
+	if absf(speed) > .6:_say("clunk",-10)
+	speed = 0.0
+
+## Its place after rolling `along` and turning about its front wheels.
+func _moved(along: float, yaw: float) -> Transform3D:
+	var axle := to_global(Vector3(0,0,AXLE));var basis := (Basis(Vector3.UP,yaw)*global_basis).orthonormalized()
+	return Transform3D(basis,axle-basis.z*along-basis*Vector3(0,0,AXLE))
+
+func _try(along: float, yaw: float, stuck: float) -> bool:
+	var from := global_transform;var to := _moved(along,yaw)
+	var deep := _depth(to)
+	if deep > 0.0 and (stuck <= 0.0 or deep >= stuck):return _held_by(_clear_of(_met))
+	for wheel in [Vector3(-.395,0,AXLE),Vector3(.395,0,AXLE),Vector3(-.33,0,.47),Vector3(.33,0,.47)]:
+		if not _floored(to*wheel,0.0):return _held_by(_no_floor(to))
+	if gripped:
+		var feet: Vector3 = game.player.global_position
+		_feet = _slide(to*(from.affine_inverse()*feet)-feet)
+		var was := _strain(from,feet);var now := _strain(to,_feet)
+		if (now.x > 0.0 and now.x > was.x+.0005) or (now.y > ARM and now.y > was.y+.0005) or not _floored(_feet,feet.y):
+			return _held_by(_clear_of(_brushed) if _brushed != null else _no_floor(to))
+	_trail(from,to,along)
+	_stand(to)
+	if gripped:game.player.global_position = _feet;game.player.rotate_y(yaw);_place_player()
+	_rolled += absf(along)
+	if _rolled > .7:_rolled = 0.0;_say("tick",-24)
+	return true
+
+## The first reason of a tick is the one for the way the keys ask.
+func _held_by(reason: String) -> bool:
+	if _why.is_empty():_why = reason
+	return false
+
+func _no_floor(to: Transform3D) -> String:
+	var open: String = game.equipment.get_equipment("chest_lift").pit_error(ROUND,to)
+	return "Roll the floor hoist over flat floor." if open.is_empty() else open
+
+func _strain(pose: Transform3D, feet: Vector3) -> Vector2:
+	var stood: Vector3 = pose.affine_inverse()*feet
+	return Vector2(.61+ELBOW-stood.z,Vector2(stood.x,stood.z-BAR.z-STAND_OFF).length())
+
+## Where a step takes the pusher, slid along what they brush against.
+func _slide(step: Vector3) -> Vector3:
+	var hit := KinematicCollision3D.new();var at: Transform3D = game.player.global_transform.translated(Vector3.UP*.02)
+	var feet: Vector3 = game.player.global_position
+	_brushed = null
+	if not game.player.test_move(at,step,hit):return feet+step
+	_brushed = hit.get_collider()
+	var there: Vector3 = hit.get_travel()*Vector3(1,0,1);var rest: Vector3 = hit.get_remainder().slide(hit.get_normal())*Vector3(1,0,1)
+	if game.player.test_move(at.translated(there),rest,hit):rest = hit.get_travel()*Vector3(1,0,1)
+	return feet+there+rest
+
+func _floored(at: Vector3, level: float) -> bool:
+	var hit := _ray(Vector3(at.x,level+.25,at.z),Vector3(at.x,level-.25,at.z))
+	return not hit.is_empty() and absf(hit.position.y-level) <= FLOOR_STEP
+
+func _step_in(delta: float) -> void:
+	var feet: Vector3 = game.player.global_position;var place := to_global(Vector3(0,0,BAR.z+STAND_OFF));place.y = feet.y
+	var step := (place-feet).limit_length(2.8*delta)
+	if step.length() < .002:return
+	var next := _slide(step)
+	if next.distance_to(place) <= feet.distance_to(place):game.player.global_position = next;_place_player()
+
+func _place_player() -> void:
+	PhysicsServer3D.body_set_state(game.player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,game.player.global_transform)
+
+func _stand(at: Transform3D) -> void:
+	global_transform = at;body.force_update_transform()
+	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
+
+## The front wheels roll, the casters swing round behind the way they are taken.
+func _trail(from: Transform3D, to: Transform3D, along: float) -> void:
+	var turned := wrapf(to.basis.get_euler().y-from.basis.get_euler().y,-PI,PI)
+	for side in [["L",-1.0],["R",1.0]]:
+		var wheel: Node3D = parts["Wheel_"+side[0]];wheel.rotation.x = fposmod(wheel.rotation.x-(along+side[1]*turned*.395)/.095,TAU)
+		var caster: Node3D = parts["Caster_"+side[0]]
+		var step: Vector3 = to.basis.inverse()*(to*caster.position-from*caster.position);var gone := Vector2(step.x,step.z).length()
+		if gone < .00001:continue
+		caster.rotation.y = lerp_angle(caster.rotation.y-turned,atan2(-step.x,-step.z),1-exp(-gone/.05))
+		var roller: Node3D = parts["Roller_"+side[0]];roller.rotation.x = fposmod(roller.rotation.x-gone/.06,TAU)
+
+# What is drawn ---------------------------------------------------------------
+func _pose() -> void:
+	var mast: float = (height-float(data.hook[0]))/2
+	parts.floor_hoist_mast.position.y = mast;parts.floor_hoist_carriage.position.y = height
+	for group in solids:
+		for solid in solids[group]:solid.node.position = solid.at+Vector3.UP*(0.0 if group == "base" else mast if group == "mast" else height)
+	parts.Handle.rotation.x = -deg_to_rad(stroke);parts.Plunger.position.y = .24-.05*sin(deg_to_rad(stroke))
+	parts.Knob.rotation.y = deg_to_rad(opening);parts.Brake.rotation.x = -deg_to_rad(30) if gripped else 0.0
+	var share := clampf(float(_spec(load_uid).kg)/500.0,0,1)*clampf(1-maxf(_slack(),0)/.02,0,1) if not load_uid.is_empty() else 0.0
+	parts.Needle.basis = parts.Needle.basis.slerp(Basis(Vector3(0,1,1).normalized(),-share*deg_to_rad(270)*.5)*Basis(Vector3(0,1,1).normalized(),-share*deg_to_rad(270)*.5),.2).orthonormalized()
+	var over := 1.885+mast
+	for i in 4:
+		var x := -.125 if i < 2 else .125;var low: float = .60 if i%2 == 0 else height+.25
+		_belts[i].position = Vector3(x,(low+over)/2,-.514 if i%2 == 0 else -.586);_belts[i].scale.y = over-low
+	_pose_load()
+
+func _pose_load() -> void:
+	var near := load_uid if not load_uid.is_empty() else _under()
+	var hooked := not load_uid.is_empty()
+	_sling.visible = hooked;_mark.visible = hooked and not seated
+	for eye in _eyes:eye.visible = not near.is_empty()
+	if near.is_empty() or hooked and not (laid.has(near) and bodies.has(near)):return
+	var at := _stands(near);var top := hook()
+	if hooked:
+		var chain := (top-_bob).normalized()
+		if not seated:at = _drawn(_lean)
+		_set_body(near,at)
+		# The ring stays on the hook; each leg goes to its own eye, straight if that takes its whole length.
+		_sling.global_transform = Transform3D(Basis(Quaternion(Vector3.UP,chain))*Basis(Vector3.UP,_yaw),top)
+		for side in [["Leg_L",-1.0],["Leg_R",1.0]]:
+			var leg: MeshInstance3D = _sling.get_node(side[0])
+			var root: Vector3 = at.affine_inverse()*(_sling.global_transform*Vector3(side[1]*ROOT,-RING,0))
+			_pose_leg(leg,at,root,Vector3(side[1]*_half(near),EYE,0),side[1])
+	var ready: bool = hooked or _hook_error(near).is_empty()
+	for i in 2:
+		_eyes[i].global_transform = at*Transform3D(Basis.IDENTITY,Vector3(_half(near)*(i*2-1),0,0))
+		_eyes[i].material_override = null if hooked else _glow.ready if ready else _glow.far
+	if _mark.visible:_pose_mark(near)
+
+## The leg's axis in its own mesh: the models' legs are drawn 32 degrees apart from straight down.
+static func _axis(side: float) -> Vector3:return Vector3(side*sin(deg_to_rad(32)),-cos(deg_to_rad(32)),0)
+
+## A leg's mesh cut into its separate closed pieces, once: the links, and everything from HOOK_FROM on as its hook.
+func _split(leg: MeshInstance3D) -> void:
+	var arrays: Array = leg.mesh.surface_get_arrays(0);var axis := _axis(-1.0 if leg.name == "Leg_L" else 1.0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX];var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	# Vertices at one place are one, and a triangle joins its three.
+	var places := {};var of := PackedInt32Array()
+	for vertex in vertices:of.append(places.get_or_add(Vector3i((vertex*100000).round()),places.size()))
+	var joined := PackedInt32Array(range(places.size()))
+	var first := func(one: int) -> int:
+		while joined[one] != one:one = joined[one]
+		return one
+	for i in indices.size():
+		if i%3 > 0:
+			var from: int = first.call(of[indices[i]]);joined[from] = first.call(of[indices[i-i%3]])
+	var boxes := {}
+	for i in vertices.size():
+		var piece: int = first.call(of[i])
+		boxes[piece] = (boxes[piece] as AABB).expand(vertices[i]) if boxes.has(piece) else AABB(vertices[i],Vector3.ZERO)
+	var groups := {}
+	for piece in boxes:
+		var down: float = boxes[piece].get_center().dot(axis)
+		groups[piece] = "Hook" if down > HOOK_FROM else "Link_%03d"%roundi(down*1000)
+	var made := {}
+	for i in indices:
+		var group: String = groups[first.call(of[i])]
+		if not made.has(group):made[group] = {"index":{},"data":[PackedVector3Array(),PackedVector3Array(),PackedColorArray(),PackedInt32Array()]}
+		var one: Dictionary = made[group];var data_of: Array = one.data
+		if not one.index.has(i):
+			one.index[i] = data_of[0].size();data_of[0].append(vertices[i]);data_of[1].append(arrays[Mesh.ARRAY_NORMAL][i]);data_of[2].append(arrays[Mesh.ARRAY_COLOR][i])
+		data_of[3].append(one.index[i])
+	var links: Array = []
+	for group in made:
+		var surface: Array = [];surface.resize(Mesh.ARRAY_MAX);var data_of: Array = made[group].data
+		surface[Mesh.ARRAY_VERTEX] = data_of[0];surface[Mesh.ARRAY_NORMAL] = data_of[1];surface[Mesh.ARRAY_COLOR] = data_of[2];surface[Mesh.ARRAY_INDEX] = data_of[3]
+		var mesh := ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,surface);mesh.surface_set_material(0,leg.mesh.surface_get_material(0))
+		var node := MeshInstance3D.new();node.name = group;node.mesh = mesh;node.cast_shadow = leg.cast_shadow;node.visible = false
+		leg.add_child(node)
+		if group != "Hook":links.append([node,mesh.get_aabb().get_center().dot(axis)])
+	links.sort_custom(func(a,b):return a[1] < b[1])
+	_links[leg.name] = {"whole":leg.mesh,"links":links,"hook":leg.get_node("Hook")}
+
+## From `root` on the ring to `eye`, both in the frame of the part (y = 0 its face with the eyes).
+## Taking its whole length, the leg is one mesh; slack, its pieces lie along the line it hangs in.
+func _pose_leg(leg: MeshInstance3D, at: Transform3D, root: Vector3, eye: Vector3, side: float) -> void:
+	var made: Dictionary = _links[leg.name]
+	var key := [at,root,eye]
+	if _laid_for.has(leg.name) and range(3).all(func(i):return _laid_for[leg.name][i].is_equal_approx(key[i])):return
+	_laid_for[leg.name] = key
+	var slack := root.distance_to(eye) < LEG-.0005
+	leg.mesh = null if slack else made.whole
+	for node in leg.get_children():node.visible = slack
+	var axis := _axis(side)
+	if not slack:
+		# Seen from the sling, as it is when tight.
+		var to: Vector3 = _sling.global_transform.affine_inverse()*(at*eye)-Vector3(side*ROOT,-RING,0)
+		leg.transform = Transform3D(Basis(Quaternion(axis,to.normalized())),Vector3(side*ROOT,-RING,0))
+		return
+	leg.global_transform = at
+	# The hook is stiff: it leads into the eye the way the chain comes, and the links take up the rest.
+	var into := (eye-root).normalized();var chord := into;var line: PackedVector3Array
+	var apart := root.distance_to(eye);var stiff := LEG-HOOK_FROM
+	# How far off the straight way the hook can point and still be reached by the links.
+	var most := acos(clampf((apart*apart+stiff*stiff-HOOK_FROM*HOOK_FROM)/(2*apart*stiff),-1.0,1.0))
+	# The line is made longer by what the straight links cut off its corners.
+	var reach := HOOK_FROM;var places := PackedVector3Array();places.resize(made.links.size())
+	for i in 10:
+		var up := minf(into.y,HOOK_RISE);var level := Vector3(into.x,0,into.z).normalized()
+		into = level*sqrt(1-up*up)+Vector3.UP*up
+		if chord.angle_to(into) > most:into = chord.slerp(into,most/chord.angle_to(into))
+		line = _hanging(root,eye-into*stiff,reach)
+		var sum := 0.0;var from := root
+		for n in places.size():
+			places[n] = _on(line,made.links[n][1]*reach/HOOK_FROM);sum += from.distance_to(places[n]);from = places[n]
+		reach = maxf(reach+HOOK_FROM-sum-from.distance_to(line[-1]),HOOK_FROM)
+		into = into.lerp((line[-1]-line[-5]).normalized(),.5).normalized()
+	line.append(eye)
+	# Lying, a piece's width stays level.
+	var across: Vector3 = at.basis.inverse()*_sling.global_basis.z;across = Vector3(across.x,0,across.z).normalized()
+	for n in places.size():
+		var link: Array = made.links[n];var middle: float = link[1]*reach/HOOK_FROM
+		var along := (_on(line,middle+.013)-_on(line,middle-.013)).normalized()
+		across = (across-along*across.dot(along)).normalized()
+		link[0].transform = _turned(axis,along,across,places[n],link[1])
+	var end := (eye-line[-2]).normalized()
+	made.hook.transform = _turned(axis,end,(across-end*across.dot(end)).normalized(),eye,LEG)
+
+## A piece that was `down` the straight leg, its axis now `along`, its width still `across`.
+static func _turned(axis: Vector3, along: Vector3, across: Vector3, place: Vector3, down: float) -> Transform3D:
+	var basis := Basis(along,across.cross(along),across)*Basis(axis,Vector3.BACK.cross(axis),Vector3.BACK).transposed()
+	return Transform3D(basis,place-basis*(axis*down))
+
+static func _on(line: PackedVector3Array, along: float) -> Vector3:
+	for i in line.size()-1:
+		var step := line[i].distance_to(line[i+1])
+		if along <= step or i == line.size()-2:return line[i].lerp(line[i+1],along/step) if step > 0 else line[i]
+		along -= step
+	return line[0]
+
+## The line `length` long hanging between two points over the face: sagging, lying on the face where
+## it would go into it, and bowed to the side if that is still too short.
+static func _hanging(from: Vector3, to: Vector3, length: float) -> PackedVector3Array:
+	var side := Vector3.UP.cross(Vector3(to.x-from.x,0,to.z-from.z)).normalized()
+	var line := PackedVector3Array();line.resize(25)
+	var lay := func(sag: float, bow: float) -> float:
+		var sum := 0.0
+		for i in line.size():
+			var t := float(i)/(line.size()-1)
+			var point := from.lerp(to,t)+side*bow*sin(PI*t)
+			point.y = maxf(point.y-sag*4*t*(1-t),LIE)
+			line[i] = point
+			if i > 0:sum += line[i-1].distance_to(point)
+		return sum
+	var bowed: bool = lay.call(1.0,0.0) < length
+	var low := 0.0;var high := .3 if bowed else 1.0
+	for i in 20:
+		var middle := (low+high)/2
+		if lay.call(1.0 if bowed else middle,middle if bowed else 0.0) < length:low = middle
+		else:high = middle
+	return line
+
+## A frame on the ground under the hanging part: green where it can stand.
+func _pose_mark(uid: String) -> void:
+	var box := _box(uid);var gap := _ground(_hang()*Vector3(box.get_center().x,box.position.y,box.get_center().z),3.0)
+	_mark.visible = gap < 2.9
+	var tops := _tops(3.0);var level := _hang().origin.y+box.position.y-gap
+	var flat: bool = _rolls(tops) == null and tops.all(func(top):return not top.is_empty() and absf(top.position.y-level) < .03)
+	_mark.global_transform = Transform3D(Basis(Vector3.UP,_yaw),_hang()*Vector3(0,box.position.y,0)+Vector3.DOWN*(gap-.004))
+	for i in 4:
+		var strip: MeshInstance3D = _mark.get_child(i);var side := -1.0 if i%2 == 0 else 1.0;var middle := box.get_center()
+		strip.mesh.size = Vector3(box.size.x+.06,.004,.025) if i < 2 else Vector3(.025,.004,box.size.z+.01)
+		strip.position = Vector3(middle.x,0,middle.z+side*(box.size.z/2+.0175)) if i < 2 else Vector3(middle.x+side*(box.size.x/2+.0175),0,middle.z)
+		strip.material_override = _glow.ready if flat else _glow.far
+
+func _say(sound: String, volume: float) -> void:
+	if not _voices.has(sound):
+		var player := AudioStreamPlayer3D.new();player.stream = RigSounds.stream(sound);player.unit_size = 4;player.max_distance = 25
+		player.position.y = .6;add_child(player);_voices[sound] = player
+	_voices[sound].volume_db = volume;_voices[sound].pitch_scale = randf_range(.94,1.06);_voices[sound].play()
+
+# Saving ----------------------------------------------------------------------
+func saves_in_motion() -> bool:return true
+
+func capture() -> Dictionary:
+	# A part the model took off the hook this tick is no load any more (_reconcile).
+	var held := load_uid if game.model.items.has(load_uid) and game.model.items[load_uid].location == "support:"+SUPPORT else ""
+	var stands: Array = []
+	for uid in laid:
+		var at: Transform3D = laid[uid];stands.append({"uid":uid,"at":[at.origin.x,at.origin.y,at.origin.z,at.basis.get_euler().y]})
+	return {"version":1,"at":[global_position.x,global_position.z,global_rotation.y],"height":height,"load":held,"seated":seated and not held.is_empty(),"turned":_yaw_from,"laid":stands}
+
+func validate(saved: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+	if not PoseCodec.same_keys(saved,["version","at","height","load","seated","turned","laid"]) or saved.version != 1:return ["Invalid floor hoist snapshot."]
+	if not PoseCodec.number(saved.height) or saved.height < data.hook[0]-.001 or saved.height > data.hook[1]+.001:return ["Floor hoist height exceeds its limits."]
+	if not saved.at is Array or saved.at.size() != 3 or not saved.at.all(PoseCodec.number) or not PoseCodec.number(saved.turned) or not saved.laid is Array:return ["Invalid floor hoist place."]
+	if not saved.laid.all(func(stand):return stand is Dictionary and stand.get("uid") is String and stand.get("at") is Array and stand.at.size() == 4 and stand.at.all(PoseCodec.number)):return ["Invalid floor hoist load."]
+	if not saved.load is String or not saved.seated is bool or saved.seated and saved.load.is_empty():return ["Invalid floor hoist load."]
+	if not saved.load.is_empty() and not saved.laid.any(func(stand):return stand.uid == saved.load):return ["Invalid floor hoist load."]
+	if candidate != null and candidate.uids_at("support:"+SUPPORT) != ([saved.load] if not saved.load.is_empty() else []):return ["The floor hoist's load isn't the one on its hook."]
+	return []
+
+func apply(saved: Dictionary) -> void:
+	if not validate(saved).is_empty():return
+	if gripped:_let_go()
+	speed = 0.0;spin = 0.0;pumping = false;lowering = false;opening = 0.0;blocked_reason = "";_drift = Vector2.ZERO;_yaw_speed = 0.0
+	_stand(Transform3D(Basis(Vector3.UP,saved.at[2]),Vector3(saved.at[0],0,saved.at[1])))
+	height = saved.height;load_uid = saved.load;seated = saved.seated;_yaw_from = saved.turned;laid = {}
+	for stand in saved.laid:laid[stand.uid] = Transform3D(Basis(Vector3.UP,stand.at[3]),Vector3(stand.at[0],stand.at[1],stand.at[2]))
+	_swung_at = global_transform;_lean = 0.0
+	if laid.has(load_uid):_bob = laid[load_uid].origin;_yaw = laid[load_uid].basis.get_euler().y
+	_reconcile();_pose()

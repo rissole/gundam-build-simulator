@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chest_storage  # noqa: E402  aisle 6's new half
+import chest_racks  # noqa: E402  the chest's largest pieces, on the open floor
 import core_storage  # noqa: E402  the power core's shelves and waiting rack
 import foot_sources as fs  # noqa: E402  FA-02 foot frames, bounds and crane points
 import workshop_zones as zones  # noqa: E402  zone grid and anchors
@@ -723,6 +724,8 @@ def core_rack():
 
 
 CHEST_LIFT = [-7.4, 0, 10.4]
+# x, z and turn in degrees.
+FLOOR_HOIST = [-8.40, 24.63, 90]
 CHEST_LIFT_SPEC = Path(__file__).resolve().parents[3] / "models" / "rigs" / "chest-lift" / "spec.json"
 
 
@@ -745,6 +748,29 @@ def chest_lift():
                 pit=[inner[0], inner[1], inner[4], inner[5]], pit_floor=inner[2],
                 ladder=dict(x=1.28, width=.36, out=[1.28, 0, -1.95]),
                 speed=.12, cable=5.0)
+
+
+def floor_hoist():
+    """The floor hoist (models/rigs/chest-hoist): where it stands, what is solid of it, its travel and its loads.
+
+    Solids are x0, x1, y0, y1, z0, z1 in the machine's frame; `mast` rises half as far as `carriage`, whose heights
+    count from the hook's seat. Eyes are in the part's own frame (design/torso/chest/parts/eyes.csv less its place),
+    `normal` the face they stand on. `copies`: a copy that goes in turned over hangs by the face that is then on top.
+    Its home is just before rack B1, the hook low and pointing at it: joined to the rack, it is no island of its own."""
+    foot = lambda up: dict(kg=201, normal=[0, up, 0], eyes=[[.016, up * .04, .083], [.016, up * .04, .243]])
+    return dict(home=FLOOR_HOIST, hook=[.40, 2.75], reach=1.55, stroke=.12,
+                solids=dict(base=[[-.45, .45, .02, .20, -.65, .30], [-.40, .40, .18, .48, .20, .58],
+                                  [-.345, -.22, .10, 1.95, -.62, -.40], [.22, .345, .10, 1.95, -.62, -.40],
+                                  [-.37, .37, .95, 1.054, .54, .614], [.13, .27, .48, .78, .38, .54],
+                                  [-.255, -.165, .48, 1.02, .435, .525]],
+                            mast=[[-.31, .31, 1.85, 1.93, -.61, -.40]],
+                            carriage=[[-.15, .15, -.10, .26, -.68, -.53], [-.05, .05, .16, .30, -1.61, -.625],
+                                      [-.035, .035, -.035, .17, -1.60, -1.50]]),
+                loads={"ch-222": dict(kg=266, normal=[0, 0, 1], eyes=[[.005, -.17, .19], [.005, .17, .19]]),
+                       "ch-107": foot(1) | dict(copies={"CH-107__002": foot(-1)}),
+                       "ch-363": dict(kg=172, normal=[0, 1, 0], eyes=[[-.192, .0125, .0125], [.192, .0125, .0125]]),
+                       "ch-367-l": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]]),
+                       "ch-367-r": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]])})
 
 
 def leg_holder_rail():
@@ -858,8 +884,11 @@ def contract():
                            locks={"yaw":[0,1.37,-.70],"lean":[.92,1.70,0]}),
         parts_hall=parts_hall(),
         core_rack=core_rack(),
+        chest_racks=chest_racks.rows(),
+        chest_trestles=chest_racks.trestles(),
         orientation=orientation(),
         chest_lift=chest_lift(),
+        floor_hoist=floor_hoist(),
         mobile_platform=dict(size=[1.6,3.6], deck_size=[1.2,2.2], heights=[.45,2.4],
                              speed=.8, lift_speed=.5, parking=[MOBILE_PARKING[0],0,MOBILE_PARKING[1]]),
         crane=dict(runways=[-12.5,25.3], columns=[-7,1,19,37],
@@ -2144,6 +2173,7 @@ def armour_tasks(layout, data, park):
         group.insert(group.index(after)+1,key)
         after = key
     _plate_stand_frame(layout["crane"]["tasks"])
+    _leg_stock_frame(layout["crane"]["tasks"])
 
 
 def chest_base_tasks(layout, data, park):
@@ -2187,6 +2217,30 @@ def _plate_stand_frame(tasks):
     tasks["outer_cheek"]["rack_ties"] = [
         dict(center=[r(x), r(y/2), r((front+back)/2)], size=[w, y, r(back-front)]),
         dict(center=[r((x+near[0])/2), r(y/2), r((near[1]+front)/2)], size=[r(x-near[0]), y, w])]
+
+
+# The leg stock's row: each stand's stretch of the shared floor beam (x), end to end.
+LEG_STOCK_ROW = dict(shin=(-11.30, -9.75), right_shin=(-9.75, -8.10), fork=(-8.10, -6.375), right_fork=(-6.375, -4.60), spar=(-4.60, -3.55), right_spar=(-3.55, -2.55))
+LEG_STOCK_BEAM_Z = 19.50
+
+
+def _leg_stock_frame(tasks):
+    """The six leg members' posts stand on one low floor frame, so they are one row:
+    a foot under each stand's posts along the leg, and its stretch of the beam across
+    them all. The left shin stands furthest out and has a second beam under its
+    front brackets. A stand sinks with its own foot and beam (empty_stands.gd)."""
+    y, w = FRAME["height"], .16
+    for key, (x0, x1) in LEG_STOCK_ROW.items():
+        task = tasks[key]
+        at, half = task["source_pose"]["position"], task.get("rack_post", .22)/2
+        posts = [(at[0]+c[0], at[2]+c[1]) for c in task["rack_contacts"]]
+        front, back = min(p[1] for p in posts), max(p[1] for p in posts)
+        across = [LEG_STOCK_BEAM_Z]+([front-.27] if key == "shin" else [])
+        z0, z1 = min([front-half]+[z-w/2 for z in across]), max(back+half, LEG_STOCK_BEAM_Z+w/2)
+        feet = sorted({r(p[0]) for p in posts}) if back-front < .1 else [r(at[0])]
+        assert all(x0 <= x-w/2 and x+w/2 <= x1 for x in feet) and z0 < LEG_STOCK_BEAM_Z < z1, (key, "off the leg stock's row")
+        task["rack_ties"] = [dict(center=[r((x0+x1)/2), r(y/2), r(z)], size=[r(x1-x0), y, w]) for z in across]
+        task["rack_ties"] += [dict(center=[x, r(y/2), r((z0+z1)/2)], size=[w, r(y-.004), r(z1-z0)]) for x in feet]
 
 
 def _on_shelving(hall, spec):

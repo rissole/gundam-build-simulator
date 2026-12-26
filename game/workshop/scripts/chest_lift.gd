@@ -17,6 +17,7 @@ const Motion = preload("res://scripts/equipment_motion.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Names = preload("res://scripts/player_names.gd")
 const Hangar = preload("res://scripts/hangar_dressing.gd")
+const RAISE_FIRST := "Raise the chest lift first."
 ## Two lamps meet over it, so it takes the hall's deeper yellow: the brighter ones burn out here.
 const PAINTS := {"yellow":"marking","steel":"worn"}
 ## Seconds from rest to full speed, and from full speed to rest.
@@ -254,6 +255,10 @@ func controls() -> Array[Dictionary]:
 		result.append(control_entry(ladder,"climb","Pit ladder",.25,{"point":global_transform*at,"verb":"Climb out"}))
 	return result
 
+## Its open pit stops what has wheels; the button that closes it glows.
+func refusal_controls(reason: String) -> Array[Dictionary]:
+	return controls().filter(func(entry):return entry.action == "up") if reason == RAISE_FIRST else ([] as Array[Dictionary])
+
 func action_error(action: String) -> String:
 	if action in ["up","down"]:return _obstruction(1 if action == "up" else -1)
 	if action != "climb":return super(action)
@@ -414,6 +419,8 @@ func _refusal(body: Object, run: int, other: String) -> String:
 	var named: String = Names.obstacle(game.model,body)
 	if named == Names.EQUIPMENT.parts_trolley:return "Roll the parts trolley off the lift."
 	if named == Names.EQUIPMENT.mobile_platform:return "Move the mobile platform off the lift."
+	if named == Names.EQUIPMENT.floor_hoist:return "Roll the floor hoist off the lift."
+	if body is Node and body.has_meta("hoist_load"):return "Lift the %s off the lift with the floor hoist."%named
 	if named == Names.EQUIPMENT.service_crane:return Motion.CRANE_IN_THE_WAY
 	if body is CollisionObject3D and body.collision_layer & (PhysicsLayers.LOOSE_PARTS | PhysicsLayers.ASSEMBLIES) and not named.is_empty():
 		return "Move the loose %s off the lift."%Names.inline(named)
@@ -428,15 +435,17 @@ func _on_plate() -> String:
 	query.shape = BoxShape3D.new();query.shape.size = Vector3(area.size.x,STANDING,area.size.z)
 	query.transform = plate.global_transform*Transform3D(Basis.IDENTITY,Vector3(area.get_center().x,.02+STANDING/2,area.get_center().z))
 	query.exclude = _own();query.collision_mask = PhysicsLayers.WORLD | PhysicsLayers.LOOSE_PARTS | PhysicsLayers.ASSEMBLIES
-	var loose := ""
+	var loose := "";var machine := ""
 	for hit in get_world_3d().direct_space_state.intersect_shape(query,32):
 		var body: CollisionObject3D = hit.collider
 		if body == carried_body() or _lies_on_plate(body):continue
 		var error := _refusal(body,-1,"")
-		# A machine is named before what lies on it.
-		if not error.is_empty() and body.collision_layer & PhysicsLayers.WORLD:return error
-		if not error.is_empty():loose = error
-	return loose
+		# The floor hoist's part takes the hoist away with it; else a machine is named before what lies on it.
+		if not error.is_empty() and body.has_meta("hoist_load"):return error
+		if error.is_empty():continue
+		if body.collision_layer & PhysicsLayers.WORLD:machine = error
+		else:loose = error
+	return loose if machine.is_empty() else machine
 
 ## Why a machine on wheels can't stand at `pose`: its footprint is over the open pit.
 func pit_error(footprint: AABB, pose: Transform3D) -> String:
@@ -447,7 +456,7 @@ func pit_error(footprint: AABB, pose: Transform3D) -> String:
 	for corner in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,1)]:
 		var at := pose*(footprint.position+footprint.size*Vector3(corner.x,0,corner.y))
 		wheels.append(Vector2(at.x,at.z))
-	return "" if Geometry2D.intersect_polygons(pit,wheels).is_empty() else "Raise the chest lift first."
+	return "" if Geometry2D.intersect_polygons(pit,wheels).is_empty() else RAISE_FIRST
 
 func _pose() -> void:
 	head.position.y = height

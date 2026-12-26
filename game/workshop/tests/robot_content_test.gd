@@ -293,8 +293,7 @@ func knee_slots() -> Array:
 func core_stock() -> Array:
 	const Core = preload("res://scripts/core_parts.gd")
 	var chest: Dictionary = Core.data(Core.CHEST)
-	var built: Array = chest_build().items.map(func(item):return item.instance_id)
-	return Core.data().items+chest.items.filter(func(item):return not chest.floor.has(item.part_id) or built.has(item.instance_id))
+	return Core.data().items+chest.items
 
 ## The chest's base, as far as it can be built (tools/author_chest_build.py).
 func chest_build() -> Dictionary:

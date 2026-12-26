@@ -157,7 +157,7 @@ func drawn_stock() -> void:
 	for kind in hall_node.shelf_kinds:
 		var bin: Node3D = game.bins[kind]
 		var section: String = bin.get_meta("section")
-		if section=="orientation" or game.model.count_at(kind,"bin")==0:continue
+		if section in ["orientation","chest_racks"] or game.model.count_at(kind,"bin")==0:continue
 		var prop: MeshInstance3D = bin.get_node("ShelfPart")
 		visited[section] = true
 		for distance in [1.5,-1.5]:
@@ -192,7 +192,7 @@ func card_aim() -> void:
 	for kind in game.bins:
 		var bin: Node3D = game.bins[kind]
 		var section: String = bin.get_meta("section")
-		if section=="orientation" or game.model.count_at(kind,"bin")==0:continue
+		if section in ["orientation","chest_racks"] or game.model.count_at(kind,"bin")==0:continue
 		var family: String = game.model.definitions.parts[kind].family
 		var centre: Vector3 = game.storage.cards[section][family].origin
 		var feet := centre+bin.global_basis.z*1.15

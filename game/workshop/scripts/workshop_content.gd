@@ -134,15 +134,14 @@ static func load_workshop() -> Dictionary:
 
 ## The power core's and the chest's loose parts, on their shelves (tools/core_storage.py,
 ## chest_storage.py). Last, so a kind or piece a build overlay already brought keeps that
-## overlay's record. What the plan stands on the open floor (`floor`) has no place yet.
+## overlay's record. The chest's largest stand on the open floor (chest_racks.gd).
 static func _apply_core_stock(data: Dictionary, config: Dictionary) -> void:
 	var brought := {}
 	for part in config.parts:brought[part.instance_id] = true
 	for path in CoreParts.FILES:
 		var stock: Dictionary = CoreParts.data(path)
-		var floor_stock: Array = stock.get("floor",[])
 		data.parts.merge(stock.parts.duplicate(true))
-		config.parts.append_array(stock.items.filter(func(item):return not brought.has(item.instance_id) and not floor_stock.has(item.part_id)).duplicate(true))
+		config.parts.append_array(stock.items.filter(func(item):return not brought.has(item.instance_id)).duplicate(true))
 
 ## The hip is built from parts on the heavy module rig (hip-build-design.md):
 ## its child assemblies are parents on rig supports, the cartridges are builds.

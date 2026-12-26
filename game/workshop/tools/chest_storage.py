@@ -5,8 +5,7 @@ which bay holds which number, for the whole chest; only what assets/chest/chest-
 stocked, the other places wait. `author_workshop_blockout.py` builds the shelves from here, with the
 kinds of furniture and the way a part stands from core_storage.py.
 
-The largest pieces stand on the open floor in the plan (`floor`): they have no place in the game yet,
-and `workshop_content.gd` leaves them out of the stock.
+The largest pieces stand on the open floor (`floor`): chest_racks.py gives them their racks.
 """
 import json
 from functools import lru_cache

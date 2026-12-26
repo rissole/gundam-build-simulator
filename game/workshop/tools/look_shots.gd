@@ -102,6 +102,23 @@ func settle_stock() -> void:
 		if game.loose.values().all(func(body):return not is_instance_valid(body) or body.freeze or body.sleeping):
 			stock_settled = true;return
 
+## The floor hoist at its home, or where a place wants it: "at" x, z and turn, the hook's "height", the part on it
+## ("load"), which hangs, or "stands" on the floor with its chain slack.
+func set_hoist(wanted: Dictionary) -> void:
+	var hoist: Node3D = game.equipment.get_equipment("floor_hoist")
+	if hoist == null:return
+	var at: Array = wanted.get("at",hoist.data.home);var uid: String = wanted.get("load","");var laid := []
+	if not hoist.load_uid.is_empty():
+		var was: String = hoist.load_uid
+		hoist.load_uid = "";game.model.set_item_location(was,"bin")
+	hoist.height = float(wanted.get("height",hoist.data.hook[0]));hoist._stand(hoist._home(at))
+	if not uid.is_empty():
+		game.model.set_item_location(uid,"support:floor_hoist")
+		var low: float = -hoist._box(uid).position.y if wanted.has("stands") else hoist.height-hoist._reach(uid)
+		laid = [{"uid":uid,"at":[hoist.hook().x,low,hoist.hook().z,deg_to_rad(at[2])]}]
+	game.model.changed.emit()
+	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":0.0,"laid":laid})
+
 ## The manual's own walk (tests/kit/manual_walk.gd), kept from place to place.
 var _walk: RefCounted
 func walk_of(stage: String) -> RefCounted:
@@ -150,6 +167,7 @@ func take(place: Dictionary, stage: String) -> void:
 		if not problem.is_empty():skip(place,problem);return
 	var lift: Node = game.equipment.get_equipment("chest_lift")
 	if lift != null:lift.apply({"version":1,"height":float(place.get("lift",1.0)),"boom":0.0})
+	set_hoist(place.get("hoist",{}))
 	player.global_position = feet
 	player.velocity = Vector3.ZERO
 	PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)

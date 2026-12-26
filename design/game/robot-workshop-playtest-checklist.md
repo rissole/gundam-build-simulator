@@ -32,6 +32,8 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Chest service plugs — 2026-12-25](#chest-service-plugs--2026-12-25): 1 open (both plugs moved to the hip's sides, where a rear rope reaches them; no new text)
 - [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
+- [Floor hoist — 2026-12-26](#floor-hoist--2026-12-26): 2 open (how it feels in hand; a rear foot out of its rack unaided; new text)
+- [Chest's largest parts on floor racks — 2026-12-26](#chests-largest-parts-on-floor-racks--2026-12-26): 1 open (find a part by its number; 27 cards)
 - [Chest lift — 2026-12-26](#chest-lift--2026-12-26): 2 open (its weight, the way out of the pit; new texts)
 - [Chest base — 2026-12-26](#chest-base--2026-12-26): 3 open (both side beams flown onto the chest lift; new texts)
 - [Chest parts on their shelves — 2026-12-26](#chest-parts-on-their-shelves--2026-12-26): 1 open (142 part numbers in aisle 6 and the bank; 1 sign, new part names)
@@ -444,6 +446,39 @@ New player text (object to any in play):
   - "Put the loose core parts back on their shelves first." → "Undo the <part> on another build first." (swap; no way to see it in play is known)
   - "Pick up the bare <build> first." / "Pick up the <build> first." (guards; no way to see them in play is known)
 - Rack prompts (new): "Finished coil" / "Finished lead" with "E" "Swap"; a build's name with "Click" "Place".
+
+## Floor hoist — 2026-12-26
+
+A hand-pushed hoist for the chest's heavy parts. Tested with real keys and mouse; not played. It stands before the low rack west of the chest
+stand, its hook pointing at the two rear feet. It takes both of them (CH-107), the bottom plate over them (CH-363) and the two side plates beside
+them (CH-367-L, -R).
+
+- [ ] **Load** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to** the yellow and slate hoist before the low rack; it stands there as
+  soon as the stage loads. Take its bar (hold E, W A S D) and back it out, pump the handle (hold E, mouse up and down), let the hook down with the
+  black knob (hold E, turn with the mouse). **Judge:** does it feel like a heavy machine you have in hand, or like work?
+- [ ] The same stage and place: pump the hook over the rear feet, roll in, hook the upper foot on, draw it out and stand it on the floor. **Judge:**
+  could you tell what to do next at every moment without help?
+
+New text:
+- "Floor hoist" with Push, Pump, Lower; the part's name with Hook on, Unhook.
+- On the prompt: "Roll the hook over the <part>.", "Lower the hook to the <part>.", "Pump the hook up over the <part>.", "Lower the <part> to the floor
+  first.", "Pump the <part> off the floor, or unhook it."
+- When something stops it: "Roll the floor hoist clear of the <thing>.", "Step clear of the hoist's arm.", "Roll the floor hoist over flat floor.",
+  "Roll the <part> over flat floor.", "Roll the <part> off the <machine>." over the parts trolley, the mobile platform or anything else that can move,
+  "Raise the chest lift first." at the open pit (as for the mobile platform), "Roll the floor hoist clear." from another machine.
+- On the chest lift's Down: "Roll the floor hoist off the lift.", "Lift the <part> off the lift with the floor hoist."
+
+## Chest's largest parts on floor racks — 2026-12-26
+
+Four racks, bolted into one L west of the chest and core stands, hold the 39 pieces that don't fit aisle 6. The two build trestles wait behind the north rack. The six leg members stand on one floor frame. The floor hoist lifts five of them (CH-107 twice, CH-363, CH-367-L and -R; see "Floor hoist"); the rest wait for the chest's build steps and crane trips.
+
+Load "Left-foot frame" (`./play.command -- --stage=foot`). It shows as soon as the stage loads.
+
+- [ ] **Go to** the racks along the west side, past the leg members. **Judge:** can you find a part by its number without crouching?
+
+New texts, 27 part cards in the shelf cards' form: CH-101 CH-101 · Side beam; CH-102 CH-102 · Cross beam; CH-105 CH-105 · Flange floor; CH-107 CH-107 · Rear foot; CH-127 CH-127 · Front floor; CH-131 CH-131 · Spine block; CH-132 CH-132 · Spine head; CH-134 CH-134 · Rear plank; CH-137 CH-137 · Front strip; CH-202 CH-202 · Header half; CH-205-L CH-205-L · Rear rib fork; CH-205-R CH-205-R · Rear rib fork; CH-206-L CH-206-L · Front rib post; CH-206-R CH-206-R · Front rib post; CH-211 CH-211 · Spine foot; CH-221 CH-221 · Beam channel; CH-227 CH-227 · Beam back plate; CH-231 CH-231 · Rail channel; CH-241-L CH-241-L · Top band, left; CH-241-R CH-241-R · Top band, right; CH-354 CH-354 · Top plate; CH-355 CH-355 · Flange; CH-356 CH-356 · Spoke; CH-363 CH-363 · Bottom plate; CH-364 CH-364 · Front plate; CH-367-L CH-367-L · Side plate; CH-367-R CH-367-R · Side plate. A carried part that hits something here is refused by "chest rack" or "trestle". No signs.
+
+Automated: `chest_racks_test`, `workshop_smoke_test` (67 islands, 10 narrow gaps). Pictures of the running game: `racks-*` in `look_places.json`.
 
 ## Chest parts on their shelves — 2026-12-26
 
