@@ -129,7 +129,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 ## Workshop lettering — 2026-12-26
 
 The player approved the blue metal hall and the lettering painting. The complaint covered the old font, floating signs,
-small drawers, crane console and gantry detail. [Finish progress](workshop-look/finish-state.md) tracks the remaining work.
+small drawers, crane console and gantry detail. [Machines and finish](workshop-look/machines.md) records what each piece keeps.
 The lead found the gates, plates and screen theme fit the hall in the first pictures. Revised lettering still needs pictures and independent review.
 
 - Kept the aisle names, numbers and codes, FASTENERS, Foot kit, CHEST, BACKPACK, ARM PARKING, LEG CART,

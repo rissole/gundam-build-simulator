@@ -175,7 +175,46 @@ func headroom(stage: String, building: Array) -> void:
 	expect(low.is_empty(),"%s: decks beside the wall steel keep %.1f m of headroom %s"%[stage,HEADROOM,str(low.keys().slice(0,8))])
 
 
+func _primer() -> void:
+	var mat: StandardMaterial3D=game.stock_primer()
+	var slate := Color(preload("res://scripts/platform_kit.gd").ROLES.frame[0])
+	var grey := mat.albedo_color
+	expect(grey.s<.05 and grey.get_luminance()>slate.get_luminance() and grey.get_luminance()<slate.get_luminance()+.09,
+		"Neutral stock just above slate")
+	expect(mat.roughness>=.9 and mat.metallic==0 and mat.metallic_specular<.2 and not mat.emission_enabled,"Matt stock primer")
+	# The shelf shows one example per kind. Exercise both PV-302 copies
+	# through the pickup mesh factory as well as checking the shelf.
+	var stock := []
+	var wrong := []
+	var shelf_sources: Array = game.type_sources.values()
+	for uid in game.PRIMED_HIP_PARTS:
+		var part: MeshInstance3D=game._mesh(uid)
+		var placeholder: bool = part.mesh == game.source[uid].mesh
+		if placeholder != (part.material_override == mat):
+			wrong.append(uid)
+		part.free()
+		if uid in shelf_sources:stock.append(uid)
+	for owner in game.runtime.nodes:
+		if owner.begins_with("head_") or owner.ends_with("_pauldron"):
+			stock.append_array(game.runtime.definition(owner).get("context_sources",[]))
+	var seen := {}
+	for node in game.find_children("*","MeshInstance3D",true,false):
+		var uid: String=node.get_meta("source_uid","")
+		if uid not in stock:
+			if node.material_override==mat:wrong.append(node.name)
+			continue
+		if node.mesh == game.source[uid].mesh:
+			if node.material_override != mat:wrong.append(uid)
+			seen[uid] = true
+		else:
+			if node.material_override == mat:wrong.append(uid)
+			if node.has_meta("visual_model"):seen[uid] = true
+	var missing := stock.filter(func(id):return not seen.has(id))
+	expect(wrong.is_empty() and missing.is_empty(),"Primer on all stand-ins only: %s missing %s" % [wrong,missing])
+
+
 func _finish() -> void:
+	_primer()
 	const Hall = preload("res://scripts/hangar_dressing.gd")
 	var hall := game.get_node("HangarDressing")
 	var paint: Color = hall.get_node("CladdingE0").material_override.get_shader_parameter("paint")

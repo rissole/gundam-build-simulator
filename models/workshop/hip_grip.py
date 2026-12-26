@@ -42,6 +42,7 @@ def crosshead(p, a, h, b):
 
 def arm(p,a,h,b):
     # Longitudinal shear webs, tapered lower returns and root doublers.
+    # Keep the covers full length. The end plates sit between their returns.
     p.box('deep_slate',(0,h-.016,0),(2*a,.032,2*b),.006)
     p.box('deep_slate',(0,-h+.016,0),(2*a,.032,2*b),.006)
     for s in SIGNS:
@@ -51,7 +52,7 @@ def arm(p,a,h,b):
         for z in (-1.39,-.72,0,.72,1.39):
             p.box('slate',(s*.161,0,z),(.062,.256,.021),.004)
         p.rod('steel',(s*.157,-.052,-b+.036),(s*.157,-.052,b-.036),.014)
-        p.box('slate',(0,0,s*(b-.018)),(.438,.30,.036),.007)
+        p.box('slate',(0,0,s*(b-.019)),(.438,.30,.034),.007)
         for x in SIGNS:
             for y in SIGNS:
                 p.bolt((x*.183,y*.085,s*(b-.036)),(0,0,-s),.018,.014)
@@ -79,7 +80,7 @@ def head(p,a,h,b):
 def nose(p,a,h,b):
     # Exact 140 x 330 horn seat. Recess the sides below the pad.
     p.prism('yellow',[(-b,h-.022),(-b,-.005),(-.072,-h),(b,-h),(b,h-.022)],
-            'x',-a,a,.006)
+            'x',-a+.002,a-.002,.006)
     p.box('steel',(0,h-.011,-.025),(2*a,.022,.33),.001)
     for s in SIGNS:
         p.box('graphite',(s*(a-.004),-.005,0),(.008,.046,.18),.003)
@@ -95,7 +96,7 @@ def bracket(p,a,h,b):
 
 
 def post(p,a,h,b):
-    p.lathe('steel',(0,-h,0),Y,[(0,.036),(.02,.036),(.024,.027),
+    p.lathe('steel',(0,-h,0),Y,[(.002,.036),(.02,.036),(.024,.027),
             (2*h-.019,.027),(2*h-.015,.038),(2*h,.038)],16)
     p.lathe('deep_slate',(0,-h,0),Y,[(0,.04),(.048,.04),(.059,.031)],12)
     # The fixed keeper bears against the collar below the rotating bush.

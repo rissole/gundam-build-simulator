@@ -102,20 +102,21 @@ def car(d):
                 p.bolt((s*x,.05,v), (s,0,0), .009, .033)
             with p.frame(move(s*x,0,end*(abs(u)+z)/2) @ rot(Y,90)):
                 screen(p, (z-abs(u))/2-.012, .101, 1.03)
-                p.box("ochre", (0,.057,0), (z-abs(u),.114,.021), .003)
+                p.box("ochre", (0,.059,0), (z-abs(u),.114,.021), .003)
     with p.frame(move(0,0,-z)):
         screen(p, x-.012, .105, 1.032)
-        p.box("ochre", (0,.058,0), (2*x,.116,.018), .003)
+        p.box("ochre", (0,.060,0), (2*x,.116,.018), .003)
     # Leave the car panel and all caps to control_finish.gd.
     x, y, z = d["panel_position"]
     with p.frame(move(x,0,z)):
         # Slotted channel, return flanges, folded shelf and two pressed webs.
         h = y-.26
         p.box("deep_slate",(0,.016,0),(.176,.032,.142),.005)
-        p.box("slate",(0,h/2,-.030),(.084,h,.014),.002)
+        # Seat the channel inside both plates without reaching either outer face.
+        p.box("slate",(0,h/2,-.030),(.084,h-.004,.014),.002)
         for side in SIGNS:
-            p.box("slate",(side*.037,h/2,.004),(.011,h,.061),.002)
-            p.box("steel",(side*.031,h/2,.032),(.016,h,.007))
+            p.box("slate",(side*.037,h/2,.004),(.011,h-.004,.061),.002)
+            p.box("steel",(side*.031,h/2,.032),(.016,h-.004,.007))
             p.prism("slate",[(side*.037,h-.135),(side*.121,h-.018),
                               (side*.037,h-.018)],"z",-.032,.027,.003)
             for off in SIGNS:
@@ -131,7 +132,9 @@ def car(d):
             # Inboard cheek slides on the projecting blade. Keep the rack centre free.
             p.box("slate", (s*.092,.4,-.080), (.030,.8,.182), .005)
             p.box("bronze", (s*.073,.4,-.109), (.008,.787,.052), .001)
-            for h in (.042,.748):
+            # The band overhangs the cheek by 4 and 2 mm. Start it 6 mm up
+            # so neither lower 45-degree bevel shares the cheek's plane.
+            for h in (.046,.748):
                 p.box("yellow", (s*.091,h,-.080), (.036,.080,.196), .005)
                 for off in (-.132,-.030):
                     p.bolt((s*.109,h,off), (s,0,0), .009,.004)
@@ -148,10 +151,12 @@ def guide(p, top, out):
     # Folded web, two bright roller tracks, toothed rack and a recessed
     # twin-link cable chain down the back. No cap across the open guide.
     p.box("deep_slate", (0,top/2,.024), (.088,top,.048), .004)
+    # Stagger the three end faces within the sole and head. The track
+    # keeps its 50 mm running face and covers both rollers at both stops.
     for sign in SIGNS:
-        end = .048 if sign==out else .070
-        p.box("slate", (sign*.042,top/2,(end-.075)/2), (.012,top,end+.075), .002)
-        p.box("steel", (sign*.041,top/2,-.048), (.018,top,.032), .002)
+        end = .046 if sign==out else .068
+        p.box("slate", (sign*.042,top/2,(end-.075)/2), (.012,top-.002,end+.075), .002)
+        p.box("steel", (sign*.041,top/2,-.048), (.018,top-.006,.032), .002)
     p.box("graphite", (0,top/2,-.038), (.04,top-.2,.080))
     for i in range(round((top-.2)/.050)):
         y = .10+(i+.5)*.050
@@ -161,10 +166,11 @@ def guide(p, top, out):
     # cable carrier between the mid-height feed and the moving motor.
     for sign in SIGNS:
         if sign!=out:
-            p.box("steel",(sign*.033,top/2,.066),(.006,top,.008))
+            p.box("steel",(sign*.033,top/2,.066),(.006,top-.006,.008))
     for h in (4.05,8.05,10.15,12.05,16.05,20.10):
         for sign in SIGNS:
-            p.box("slate",(sign*.041,h,.025),(.018,.181,.045),.002)
+            # Leave the head proud of its joint and the rear web clear.
+            p.box("slate",(sign*.041,h,.024),(.014,.181,.041),.002)
             for delta in (-.059,.059):
                 p.bolt((sign*.045,h+delta,.023),(sign,0,0),.012,.005)
     # The rack stops short of the pinion. Elastomer stop on the base,
@@ -186,7 +192,7 @@ def carriage(x,z):
                 p.lathe("steel", (s*.063,h,-.071), Z,
                         [(0,.013),(.035,.013),(.035,.010),(.042,.010)], 10)
             p.box("deep_slate",(s*.062,.006,-.098),(.014,.386,.055),.003)
-            p.box("steel",(s*.061,.35,-.109),(.016,.70,.054),.003)
+            p.box("steel",(s*.061,.35,-.109),(.014,.70,.054),.003)
         p.box("slate", (0,.35,-.124), (.112,.70,.028), .003)
         # Enclosed rack drive, reduction cover, hub and finned motor.
         p.lathe("yellow", (-.049,0,-.20), X,
@@ -221,7 +227,7 @@ def fixed(name, d):
         # no adjacent beam within its shaft and bears on the sole alone.
         if name == "right":
             with p.frame(move(x,20.156,z)):
-                p.box("deep_slate",(-.10,0,.025),(.10,.062,.061),.003)
+                p.box("deep_slate",(-.099,0,.025),(.098,.062,.061),.003)
                 p.box("slate",(-.141,0,.025),(.018,.086,.107),.002)
                 for dy in (-.029,.029):
                     p.bolt((-.132,dy,.025),X,.010,.006)
@@ -235,9 +241,9 @@ def fixed(name, d):
         bottom = level if i else 0
         h = level+.85-bottom
         with p.frame(move(post[0],bottom,post[1])):
-            p.box("slate",(0,h/2,0),(.064,h,.064),.009)
+            p.box("slate",(0,h/2,0),(.064,h-.004,.064),.009)
             for y in (.035,h-.032):
-                p.box("deep_slate",(0,y,0),(.080,.064,.080),.004)
+                p.box("deep_slate",(0,y,0),(.080,.064,.076),.004)
                 p.bolt((0,y,-.034),(0,0,-1),.010,.006)
             p.rod("rubber",(0,.056,-.032),(0,h-.056,-.032),.007)
     # Side-entry wedge follows the actual ramp hull. Stop each landing at its
@@ -272,10 +278,13 @@ def fixed(name, d):
         with p.frame(move(x,y,z)):
             p.box("deep_slate",(0,-b/2+.009,0),(a,.018,c),.002)
             for end in SIGNS:
-                p.box("slate",(end*(a/2-.009),-.006,0),(.018,b-.048,c-.016),.002)
+                # The inner return fits behind the yellow fold. Retain the
+                # inside bolt plane as well as the full outer landing edge.
+                inset = .002 if end == -s else 0
+                p.box("slate",(end*(a/2-.009-inset/2),-.006,0),(.018-inset,b-.048,c-.016),.002)
                 for off in (-.71,-.38,0,.38,.71):
                     p.bolt((end*(a/2-.018),0,off),(-end,0,0),.012,.008)
-            p.box("deck",(s*.0015,b/2-.017,0),(a-.003,.026,c),.002)
+            p.box("deck",(s*.0015,b/2-.017,0),(a-.003,.026,c-.004),.002)
             p.box("yellow",(-s*(a/2-.014),b/2-.019,0),(.028,.038,c),.002)
             for i in range(-10,11):
                 p.box("slate",(s*.014,b/2-.002,i*.069),(a-.040,.004,.012))
@@ -293,7 +302,7 @@ def shelf(d):
             p.prism("deep_slate", [(-.11,-.6),(.11,-.6),(.06,-.24),
                                    (.12,-b),(-.12,-b),(-.06,-.24)],
                     "x", x+sign*.029-.006,x+sign*.029+.006,.002)
-        p.box("slate",(x,-.32,0),(.056,.56,.016))
+        p.box("slate",(x,-.319,0),(.056,.558,.016))
         p.box("deep_slate",(x,-.595,0),(.070,.010,.24))
         for off in SIGNS:
             p.bolt((x,-.59,off*.076),Y)

@@ -359,7 +359,7 @@ func make_leg_context() -> void:
 			mesh.transform=game.source[uid].transform
 			if owner.begins_with("head_") or owner.ends_with("_pauldron"):
 				if mesh.mesh==game.source[uid].mesh:
-					mesh.material_override=game.material(Color("cecac1"),.22)
+					mesh.material_override=game.stock_primer()
 			else:mesh.material_override=steel
 			# Concave collision keeps exact circles; render tessellation varies by size.
 			# Always the blockout source, never a swapped-in detailed model (visual_models.gd).

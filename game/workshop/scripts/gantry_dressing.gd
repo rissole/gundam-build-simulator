@@ -57,7 +57,8 @@ func build(blockout: Node3D, lifts: Array = []) -> void:
 		if id.begins_with("gantry_foot_"):role="foundation"
 		if not lifts.is_empty() and id.begins_with("lift_") and id.ends_with("_landing_floor"):continue
 		_replace(visual,id,role,AssemblyRuntime.vec(piece.spec.size))
-		if id=="rope_exit_floor" or id.begins_with("rope_exit_front_") or id.begins_with("rope_exit_rear_"):
+		# The whole rear walk hangs a few metres under the hip lamps, which burn it out.
+		if id.begins_with("rope_") and piece.spec.position[1] > 19 and piece.spec.position[2] > 26:
 			visual.layers=preload("res://scripts/hangar_dressing.gd").REAR_WALK
 	for lift: Node3D in lifts:
 		if lift.finish:

@@ -338,6 +338,18 @@ const PRIMED_HIP_PARTS := [
 	"PV-310__001","PV-320__001"
 ]
 
+# A separate shared material so changing the primer never dulls the shop
+# palette or replaces paint on a detailed robot model.
+var _primer: StandardMaterial3D
+
+func stock_primer() -> StandardMaterial3D:
+	if _primer==null:
+		_primer=StandardMaterial3D.new()
+		_primer.albedo_color=Color("777978")
+		_primer.roughness=.96
+		_primer.metallic_specular=.12
+	return _primer
+
 func _mesh(uid: String) -> MeshInstance3D:
 	var mesh = MeshInstance3D.new()
 	uid = source_uid(uid)
@@ -350,7 +362,7 @@ func _mesh(uid: String) -> MeshInstance3D:
 	# Neutral primer only on unmodelled stock. Keep imported robot paint,
 	# source geometry, aim points and all ghost/cue overlays intact.
 	if mesh.mesh==source[uid].mesh and uid in PRIMED_HIP_PARTS:
-		mesh.material_override=material(Color("b8b7b0"),.36)
+		mesh.material_override=stock_primer()
 	# Small generated hardware: its shadow is a few pixels but costs a full
 	# shadow-pass draw. The imported foot never sets this, so its batching is unchanged.
 	if source[uid].get("small",false):mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

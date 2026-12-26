@@ -135,7 +135,7 @@ def clamp(x, bottom):
         pin(steel, (x, -.372, z), .007, .008, front)
     pin(chrome, (x - .058, -.354, bottom + .025), .007, .144)
     pin(iron, (x - .058, -.354, bottom + .101), .018, .011)
-    pin(grip, (x - .058, -.354, bottom - .10), .019, .119)
+    pin(grip, (x - .058, -.354, bottom - .10), .019, .115)
     for z in [bottom - .047, bottom - .153]:
         pin(paint, (x - .058, -.354, z), .02, .012)
 

@@ -69,7 +69,7 @@ def deck(p, top):
 def posts(p, sx):
     x = sx*POST_X
     for z in POST_Z:
-        p.prism("slate", corners(x, z, .020, .020, .0025), "y", LOW-.006, TOP-THICK+.002)
+        p.prism("slate", corners(x, z, .020, .018, .0025), "y", LOW-.006, TOP-THICK+.002)
         # Foot buried against the underside of the skin. Bolt up into it
         # from inside the fold, keeping the entire packing face clear.
         inward = 1 if z == POST_Z[0] else -1
@@ -93,7 +93,7 @@ def upright(p, x):
     lo, hi = RACK_Y
     # A recessed web backs both rows. Each land connects the two flanges,
     # leaving a 10 mm square mouth and 9 mm of reveal on either side.
-    p.box("deep_slate", (x, (lo+hi-.003)/2, RACK_Z), (.032, hi-lo-.003, .012))
+    p.box("deep_slate", (x, (lo+hi-.001)/2, RACK_Z), (.032, hi-lo-.005, .012))
     for s in (-1, 1):
         edge = RACK_Z+s*.020
         land = RACK_Z+s*.005

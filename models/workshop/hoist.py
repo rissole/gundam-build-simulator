@@ -119,17 +119,19 @@ def arm(size):
     start = -a+(.65 if size[0]>1 else 2*h)
     end = a-2*h
     knee = start+.29*(end-start)
+    # The first diaphragm starts 2 mm inside the web. Bury the gusset another 2 mm.
+    gusset = start+.004
     for s in SIGNS:
         z = s*b*.59
         p.prism("slate",[(start,-.82*h),(knee,-.82*h),(end,-.40*h),
                           (end,.70*h),(start,.70*h)],"z",z-.005,z+.005)
-        p.prism("deep_slate",[(start,-.79*h),(knee,.58*h),(start,.58*h)],
+        p.prism("deep_slate",[(gusset,-.79*h),(knee,.58*h),(gusset,.58*h)],
                 "z",s*b*.72-.003,s*b*.72+.003)
     p.box("ochre",((start+end)/2,.85*h,0),(end-start,.30*h,1.75*b))
     p.prism("ochre",[(start,-h),(knee,-h),(end,-.57*h),(end,-.4*h),
                        (knee,-.82*h),(start,-.82*h)],"z",-b*.85,b*.85)
     for x in (start+.008,end-.008):
-        p.box("slate",(x,.006,0),(.016,h*1.13,1.63*b))
+        p.box("slate",(x,.006,0),(.012,h*1.13,1.63*b))
         for s in SIGNS:
             p.bolt((x,.006,s*.8*b),(0,0,s),.007,.006)
     return p

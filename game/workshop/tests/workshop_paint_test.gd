@@ -45,11 +45,6 @@ func run() -> void:
 	print("WORKSHOP_PAINT ","PASS " if passed else "FAIL ",checks.size()," checks")
 	quit(0 if passed else 1)
 
-# Keep a location for every Blender repair, including each resized instance
-# of the imported hoist arm. Never exempt a whole model, material or pair.
-# Entries disappear as assets are rebuilt. No generated repairs are deferred.
-const DEFERRED := "res://tests/kit/blender_faces.txt"
-
 func _description(issue: Array) -> String:
 	var box: AABB=issue[2]
 	var normal: Vector3=issue[3]
@@ -58,19 +53,8 @@ func _description(issue: Array) -> String:
 		normal.snapped(Vector3.ONE*.01),issue[4]]
 
 func _report() -> void:
-	var known := {}
-	for line in FileAccess.get_file_as_string(DEFERRED).split("\n",false):
-		known[line]=known.get(line,0)+1
-	var found := 0
-	for issue in problems:
-		var line := _description(issue)
-		if known.get(line,0)>0:
-			known[line]-=1
-			continue
-		print("PAINT ",line)
-		found+=1
-	print("Shared faces ",problems.size(),", previously logged in Blender assets ",problems.size()-found)
-	expect(found==0,"No unrecorded paint overlaps (%d)"%found)
+	for issue in problems:print("PAINT ",_description(issue))
+	expect(problems.is_empty(),"No two paints share a face (%d)"%problems.size())
 
 func _model(file: String) -> void:
 	var model = load("res://assets/"+file).instantiate()

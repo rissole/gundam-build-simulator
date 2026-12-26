@@ -9,7 +9,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform vec4 paint : source_color;
 uniform vec4 lamp : source_color;
 uniform vec4 sky : source_color;
-uniform float streak = 0.3;
+uniform float streak = 0.2;
 uniform float window = 0.05;
 uniform sampler2D grain_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cloud_map : filter_linear_mipmap_anisotropic, repeat_enable;
