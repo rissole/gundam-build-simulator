@@ -394,7 +394,9 @@ func _way_down_error() -> String:
 		var next := landing_index() if phase == "fly" else maxi(landing_index(),ceili(crane.path-.001))
 		for i in range(next,crane.route.size()):frames.append(crane.route[i])
 	if not _left_near(frames):return ""
-	var place: String = Names.inline(crane.Layout.place_title(crane.place_of("receiver" if loaded else "source")))
+	var place: String = crane.Layout.place_title(crane.place_of("receiver" if loaded else "source"))
+	# "the chest lift", but "the Heavy Module Bay": a name in capitals keeps them.
+	if place.substr(1) == place.substr(1).to_lower():place = Names.inline(place)
 	for i in frames.size()-1:
 		if loaded:
 			crane._sweep(frames[i],frames[i+1])
@@ -574,10 +576,12 @@ func _boarding_beam(data: Dictionary) -> Transform3D:
 	return Transform3D(Basis.IDENTITY,_boarding(data)-_deck_offset(data))
 
 ## The trip the teleporter brings the player to: the one the hook is on, while it
-## holds a load, a magnet is in hand or its load can still be fetched; else the
-## next one. With no load left, the hook where it is.
+## holds a load, a magnet is in hand or its load can still be fetched and the
+## manual wasn't turned to another; else the next one. With no load left, the hook where it is.
 func trip() -> String:
 	if not crane._empty():return crane.task
+	var turned: String = crane.turned_to()
+	if ridden(turned):return turned
 	if flying() and crane._waiting(crane.task) and crane._ready_error(crane.task).is_empty():return crane.task
 	var next: String = crane.next_trip()
 	return next if ridden(next) else crane.task

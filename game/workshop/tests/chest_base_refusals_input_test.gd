@@ -16,6 +16,7 @@ func run() -> void:
 	await lift_first()
 	var error: String=await teleport_to_crane()
 	expect(error.is_empty() and ride.rider()!=null,"the teleporter puts the rider aboard: "+error)
+	await turned_while_aboard()
 	await board();pickup=ride._pickup_beam().origin
 	await round_the_lift()
 	await place_hook(pickup+Vector3.UP*.8)
@@ -138,6 +139,18 @@ func core_without_beams() -> void:
 	expect(crane.next_trip()=="core_store","and the crane with it, the beams still on the rack: "+crane.next_trip())
 	manual.unpin();manual.refresh()
 	expect(crane.next_trip()=="side_beam_1","turned back, it goes for the beam: "+crane.next_trip())
+
+## Aboard for the beam already, the manual turned to the core: the empty hook follows it, there and back.
+func turned_while_aboard() -> void:
+	var manual: RefCounted=game.manual_progress
+	expect(crane.task=="side_beam_1" and ride.flying(),"aboard for the first beam: "+crane.task)
+	for turn in [["chest",1,"core_store"],["chest_base",0,"side_beam_1"]]:
+		manual.pin(turn[0],turn[1]);manual.refresh();await frames(4)
+		expect(page()==[turn[0],turn[1]] and ride.trip()==turn[2],"the manual turned to %s, the teleporter goes for its load: %s, %s"%[turn[2],page(),ride.trip()])
+		var error: String=await teleport_to_crane()
+		expect(error.is_empty() and crane.task==turn[2] and ride.flying() and ride.rider()!=null,"and brings the rider there: %s, %s"%[crane.task,error])
+	manual.unpin();manual.refresh();await frames(4)
+	expect(crane.task=="side_beam_1" and ride.trip()=="side_beam_1","unpinned, it stays with the beam: "+ride.trip())
 
 func page() -> Array:
 	var step: Dictionary=game.manual_progress.tracked()

@@ -1126,17 +1126,33 @@ func next_trip() -> String:
 	if _route_memo_depth>0:_route_memo = result
 	return result
 
+## The trip the manual's page asks for, while its load still waits; else "".
+func _page_trip() -> String:
+	var progress: Variant = game.get("manual_progress")
+	var page: Dictionary = progress.tracked() if progress != null else {}
+	if page.is_empty() or progress.status(str(page.owner),int(page.page)) == "locked":return ""
+	var asked: String = page.definition.get("machine_scope",{}).get("service_crane",{}).get("task","")
+	return asked if tasks.has(asked) and _waiting(asked) else ""
+
 ## The crane.aside trip builds (the chest's base) keep nobody waiting: with the manual on another
 ## trip whose load waits, the crane goes for that one.
 func _passes_aside() -> bool:
-	var progress: Variant = game.get("manual_progress")
-	var page: Dictionary = progress.tracked() if progress != null else {}
-	if page.is_empty() or progress.status(str(page.owner),int(page.page)) == "locked":return false
-	var asked: String = page.definition.get("machine_scope",{}).get("service_crane",{}).get("task","")
-	return tasks.has(asked) and asked not in Layout.layout().crane.get("aside",[]) and _waiting(asked)
+	var asked := _page_trip()
+	return not asked.is_empty() and asked not in Layout.layout().crane.get("aside",[])
+
+## The trip an empty crane already on its way leaves its own for: the manual was turned from an
+## aside trip to another that can go, or back. "" keeps the one under way.
+func turned_to() -> String:
+	var aside: Array = Layout.layout().crane.get("aside",[])
+	if aside.is_empty() or not _empty():return ""
+	var asked := _page_trip()
+	if asked.is_empty() or (asked in aside) == (task in aside):return ""
+	return asked if _ready_error(asked).is_empty() else ""
 
 func _choose_route() -> String:
-	if (station != "park" or str(motion).begins_with("go:")) and tasks.has(task) and _waiting(task) and _ready_error(task).is_empty():return task
+	if (station != "park" or str(motion).begins_with("go:")) and tasks.has(task) and _waiting(task) and _ready_error(task).is_empty():
+		var turned := turned_to()
+		return task if turned.is_empty() else turned
 	var aside: Array = Layout.layout().crane.get("aside",[])
 	if not aside.is_empty() and not _passes_aside():aside = []
 	for step in Layout.layout().crane.get("order",tasks.keys()):
