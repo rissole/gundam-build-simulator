@@ -78,13 +78,15 @@ func update_target() -> void:
 	var eye: Vector3 = game.camera.global_position
 	var far_bin := float(game.SNAP_DISCOVERY_RANGE)+3.0
 	var straight_ahead := _straight_ahead()
-	for kind in game.bins:
-		var bin: Node3D = game.bins[kind]
-		if eye.distance_squared_to(bin.global_position)>far_bin*far_bin:continue
+	var bins: Dictionary = game.bins
+	for kind in bins:
+		var bin: Node3D = bins[kind]
+		var stands: Transform3D = bin.global_transform
+		if eye.distance_squared_to(stands.origin)>far_bin*far_bin:continue
 		# The back of the adjoining cabinet cannot offer its contents.
-		if bin.global_basis.z.dot(eye-bin.global_position)<=0:continue
+		if stands.basis.z.dot(eye-stands.origin)<=0:continue
 		var point: Vector3 = straight_ahead.point if straight_ahead.get("bin")==bin else _bin_point(bin)
-		if game.camera.global_position.distance_squared_to(point) <= game.SNAP_DISCOVERY_RANGE*game.SNAP_DISCOVERY_RANGE:
+		if eye.distance_squared_to(point) <= game.SNAP_DISCOVERY_RANGE*game.SNAP_DISCOVERY_RANGE:
 			candidates.append({"type":"bin","kind":kind,"point":point,"radius":0.35})
 		# What a rack keeps for the crane is aimed at by its card or itself, whichever of them.
 		var loads: Array = game.storage.racks.loads(kind)

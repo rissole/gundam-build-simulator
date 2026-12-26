@@ -11,10 +11,7 @@ func filter_candidates(candidates: Array[Dictionary]) -> Array[Dictionary]:
 	# Only drawers in discovery range are candidates; away from the shelves there
 	# is nothing to filter (the per-frame common case on rigs and rides).
 	if not candidates.any(func(entry):return entry.type == "bin"):return candidates
-	# One inventory pass, not one full recount for every drawer. Build this from
-	# current state so collection, return and supplied staging need no cache invalidation.
-	var stocked: Dictionary = game.model.kinds_at("bin")
-	return candidates.filter(func(entry):return entry.type != "bin" or stocked.has(entry.kind) or entry.has("load"))
+	return candidates.filter(func(entry):return entry.type != "bin" or entry.has("load") or game.model.count_at(entry.kind,"bin") > 0)
 
 ## The supplied right foot came built: nothing undoes it, so Z there is silent.
 func undo_locked(owner: String) -> bool:
