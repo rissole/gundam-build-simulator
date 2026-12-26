@@ -207,7 +207,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":28,"core_works":54,"core_shell":47,"legs":9,"chest":128,"fasteners":25}
+		"leg_drives":86,"core_works":54,"core_shell":47,"legs":11,"chest":128,"fasteners":33}
 	expect(totals==stocked and missed.is_empty(),"First aim at each stocked card: %s missed %s"%[totals,missed.slice(0,10)])
 
 func shelf_aim() -> void:
@@ -215,12 +215,16 @@ func shelf_aim() -> void:
 	# without the narrow keel rail's, a build since then (core_shell_input_test aims at it).
 	const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
 		"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[380,21,448],
-		"core_shell":[343,18,364],"legs":[129,7,196]}
+		"core_shell":[343,18,364],"legs":[129,7,196],
+		# As first stocked (EN2); the wrong ones are looks from aside across its narrow ring slots.
+		"leg_engine":[561,68,756]}
 	var totals := {}
 	for kind in game.storage.shelf_kinds:
 		var bin: Node3D = game.bins[kind]
 		var section: String = bin.get_meta("section")
 		if section=="orientation" or game.model.count_at(kind,"bin")==0:continue
+		# The calf engine's stand between the leg's: counted by themselves.
+		if Core.data(Core.ENGINE).parts.has(kind):section = "leg_engine"
 		var count: Array = totals.get_or_add(section,[0,0,0])
 		var prop: MeshInstance3D = bin.get_node("ShelfPart")
 		var centre := (prop.global_transform*prop.mesh.get_aabb()).get_center()

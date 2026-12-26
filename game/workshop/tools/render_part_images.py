@@ -7,7 +7,7 @@ node_offset re-bases the GLB mesh (fa02-identity-switch-plan.md §3.9). Kit
 materials (K.*) take the kit's base colours (robot_kit_finish.gd); the FA-01
 placeholders keep their own. A kind whose instance is still a placeholder draws
 a modelled FA-02 instance of the same kind when there is one.
-The power core's and the chest's kinds bake from their models the same way.
+The power core's, the chest's and the calf engine's kinds bake from their models the same way.
 """
 import json, math, struct, sys
 from pathlib import Path
@@ -81,9 +81,9 @@ for kind,uid in source.items():
     name,node=nodes[uid];gltf,binary=glbs[name]
     offset=fs.record(uid)['node_offset']
     bake(kind,gltf,binary,[(node['mesh'],lambda p:tuple(a+b for a,b in zip(fs.rotate(offset['quaternion'],p),offset['position'])))])
-# The power core's and the chest's kinds (author_core_parts.py, author_chest_parts.py), each from its own model node and, for a winding, its turns.
+# The power core's, the chest's and the calf engine's kinds (author_core_parts.py, author_chest_parts.py, author_leg_engine.py), each from its own model node and, for a winding, its turns.
 count=len(source)
-for path in ('power-core/core-parts.json','chest/chest-parts.json'):
+for path in ('power-core/core-parts.json','chest/chest-parts.json','leg-engine/engine-parts.json'):
     core=json.loads((ASSETS/path).read_text());count+=len(core['parts'])
     files={name:read(ASSETS/path.removeprefix('res://assets/')) for name,path in core['models'].items()}
     first={}

@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chest_storage  # noqa: E402  aisle 6's new half
 import chest_racks  # noqa: E402  the chest's largest pieces, on the open floor
+import leg_engine_storage  # noqa: E402  the calf engines, in aisles 1 and 5
 import core_storage  # noqa: E402  the power core's shelves and waiting rack
 import foot_sources as fs  # noqa: E402  FA-02 foot frames, bounds and crane points
 import workshop_zones as zones  # noqa: E402  zone grid and anchors
@@ -169,8 +170,8 @@ PAULDRON_STOCK = [("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons"),("P",["PD-100-
 # nearest the middle (`from_top`), append-only like the bins: None is an empty drawer.
 HARDWARE = [
  dict(size="large", clear=[.54,.25,.35], across=2, pitch=.28, rows=2, from_top=True, families=["H-24070","H-36140"]+chest_storage.BANK["large"]),
- dict(size="medium", clear=[.27,.12,.17], across=4, pitch=.14, rows=5, from_top=True, families=["H-12030","H-12040","H-12050","W-24","W-36"]+core_storage.SCREWS+chest_storage.BANK["medium"]),
- dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]),
+ dict(size="medium", clear=[.27,.12,.17], across=4, pitch=.14, rows=5, from_top=True, families=["H-12030","H-12040","H-12050","W-24","W-36"]+core_storage.SCREWS+chest_storage.BANK["medium"]+leg_engine_storage.BANK["medium"]),
+ dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]+leg_engine_storage.BANK["small"]),
 ]
 SHARED = [f for d in HARDWARE for f in d["families"] if f]
 BANK_PLINTH, BANK_SHEET = .14, .018   # under the lowest drawers; each side
@@ -200,16 +201,17 @@ DEEP_AISLES = {
  "foot_1": dict(id="leg_drives", title="Leg drives", codes="LG", colour=LEGS_COLOUR,
     west=[("L",["LG-341","LG-343"]),("L",["LG-346-A","LG-346-B"]),("L",["LG-353",None]),("s",["LG-340","LG-345-A","LG-345-B"]),
           ("c",["LG-342","LG-344","LG-347","LG-348","LG-349","LG-350","LG-351","LG-352","LG-354","LG-P95280","LG-K95",None]),
-          ("L",["LG-451","LG-455-B"]),("P",["LG-441"]),("s",["LG-450","LG-453","LG-455-A"]),
+          *leg_engine_storage.WEST,
           # The knee cylinders' works.
-          ("c",["LG-355","LG-356","LG-357","LG-358","LG-359","LG-360","LG-361","LG-362","LG-363","LG-364","LG-365",None])],
-    east=[("L",["LG-452",None]),("c",["LG-454","LG-506-A"])]),
+          ("c",["LG-355","LG-356","LG-357","LG-358","LG-359","LG-360","LG-361","LG-362","LG-363","LG-364","LG-365",None]),
+          *leg_engine_storage.WEST_BACK],
+    east=leg_engine_storage.EAST, back=leg_engine_storage.BACK),
  # The power core's bench parts, then its shell (core_storage.py).
  "foot_2": dict(id="core_works", title="Power core", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["2W"][1], east=[]),
  "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1], east=[]),
  "limbs_torso": dict(id="legs", title="Legs", codes="LG", colour=LEGS_COLOUR,
-     west=[("L",["LG-444","LG-460-A"]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B","LG-480"])],
-     east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L",None]),("c",["LG-502-A","LG-502-B",None])]),
+     west=[("L",["LG-444","LG-460-A"]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B","LG-480"]),*leg_engine_storage.LEGS],
+     east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L",None]),("c",["LG-502-A","LG-502-B","LG-506-A"])]),
  # The chest's screws and frame (chest_storage.py), its end wall too.
  "head": chest_storage.deep(),
 }
@@ -517,7 +519,7 @@ def parts_hall():
     planned = [f for deep in DEEP_AISLES.values() for side in ("west","east","back") for _, families in deep.get(side, []) for f in families]
     assert set(stocked) <= set(planned), ("no place kept in a deep aisle", set(stocked)-set(planned))
     for aisle, deep in DEEP_AISLES.items():
-        room, section, units, bins = deep_half(aisles[aisle], deep, out["columns"], stocked+core_storage.families()+chest_storage.stocked())
+        room, section, units, bins = deep_half(aisles[aisle], deep, out["columns"], stocked+core_storage.families()+chest_storage.stocked()+leg_engine_storage.stocked())
         out["deep"].append(room); out["sections"].append(section); out["units"] += units; out["columns"] += bins
         # Whole builds lying on a deck kept for them, not stock in a bin (part_storage.gd).
         for column, planned_here in zip([c for c in bins if c["face"] == "west"], deep["west"]):
@@ -546,7 +548,7 @@ def parts_hall():
         if column["type"] == "P" and column["families"][0]:
             # Panel fronts face source -Z. Turn them toward the aisle and lean back.
             out["rotations"][column["families"][0]] = wiring.get("rack_rotations", {}).get(column["families"][0], [out["panel_lean_degrees"],180,0])
-    shelved = core_storage.shelved() | chest_storage.shelved()
+    shelved = core_storage.shelved() | chest_storage.shelved() | leg_engine_storage.shelved()
     assert all(shelved.values()), ("no way to stand on its shelf", [f for f, stands in shelved.items() if not stands])
     out["rotations"].update({f: stands["rotation"] for f, stands in shelved.items()})
     # The rail a leaning part rests on: how high, and how far back of its middle.

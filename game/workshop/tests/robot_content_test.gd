@@ -289,11 +289,12 @@ func knee() -> Dictionary:
 func knee_slots() -> Array:
 	return knee().assembly_patches.left_leg.add_slots.keys()
 
-## The power core's and the chest's loose parts, on the hall's shelves.
+## The power core's, the chest's and the calf engine's loose parts, on the hall's shelves.
 func core_stock() -> Array:
 	const Core = preload("res://scripts/core_parts.gd")
-	var chest: Dictionary = Core.data(Core.CHEST)
-	return Core.data().items+chest.items
+	var items: Array = []
+	for path in Core.FILES:items.append_array(Core.data(path).items)
+	return items
 
 ## The chest's base, as far as it can be built (tools/author_chest_build.py).
 func chest_build() -> Dictionary:
@@ -316,7 +317,7 @@ func run() -> void:
 	for harness_first in [false, true]:
 		var t = robot_content()
 		# Plus the orientation room's five: hub, gear ring, power cell and two screws.
-		expect(t.model.items.size() == 1639+added().size()+core_stock().size() and t.content.parts.size() == 903+added().size()+core_builds().items.size()+chest_build().items.size(), "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 374 robot identities, the hip build's 524, 5 orientation identities, the left leg's armour and wiring and the power core's and the chest's parts")
+		expect(t.model.items.size() == 1639+added().size()+core_stock().size() and t.content.parts.size() == 903+added().size()+core_builds().items.size()+chest_build().items.size(), "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 374 robot identities, the hip build's 524, 5 orientation identities, the left leg's armour and wiring and the power core's, the chest's and the calf engine's parts")
 		expect(t.model.items.values().filter(func(record): return record.kind == "washer").size() == 244+washers()+core_stock().filter(func(item): return item.kind == "washer").size(), "The M24 washers share one stock type across feet, legs and hips")
 		if not harness_first:
 			coverage(t)

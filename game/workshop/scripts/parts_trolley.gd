@@ -276,7 +276,11 @@ func _middle(entry: Dictionary, index: int) -> Vector3:
 	var lies := attitude(entry.kind,entry.at)
 	var size: Vector3 = lies.size
 	if entry.at=="rack":return Vector3(0,RACK_LOW+entry.cell[0]*HOLE+size.y/2,RACK_Z+size.z/2)
-	return Vector3(-CELLS.x*CELL/2+(entry.cell[0]+lies.cells.x/2.0)*CELL,DECKS[entry.at].y+size.y*(index+.5),DECK_Z-CELLS.y*CELL/2+(entry.cell[1]+lies.cells.y/2.0)*CELL)
+	# A part up to FIT wider than its cells keeps off the frame at the deck's edge.
+	var deck := Vector2(CELLS)*CELL
+	var spare := ((deck-Vector2(size.x,size.z))/2).max(Vector2.ZERO)
+	var middle := (Vector2(entry.cell[0],entry.cell[1])*CELL+Vector2(lies.cells)*CELL/2-deck/2).clamp(-spare,spare)
+	return Vector3(middle.x,DECKS[entry.at].y+size.y*(index+.5),DECK_Z+middle.y)
 
 func _pose(entry: Dictionary, index: int, uid: String) -> Transform3D:
 	var basis: Basis = attitude(entry.kind,entry.at).basis

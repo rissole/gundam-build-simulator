@@ -444,7 +444,7 @@ func _fitted_column(column: Dictionary, frame: Node3D, width: float) -> void:
 			var sheet := Basis.from_scale(Vector3(1,((above[0]-.06 if not above.is_empty() else 1.95)-level)/1.66,1))
 			for i in range(1,across.size()):
 				_fit(section,"divider_166",deck*Transform3D(sheet,Vector3((across[i-1]+across[i])/2,0,0)))
-			if tall or kind in ["T","P","f","g"]:
+			if tall or kind in ["T","P","f","g"] and not (kind=="P" and _lies(column.families[0])):
 				_fit(section,"bar_160" if kind=="P" else "bar_80",deck.translated_local(Vector3(0,SLOT_BAR,-.010) if kind in SLOTS else Vector3(0,.45,-.006)))
 	var beside: Array = hall.furniture.across.get(kind,[0.0])
 	for i in levels.size()*beside.size():
@@ -513,7 +513,7 @@ func _shelf(frame: Node3D, column: Dictionary, index: int, width: float, ceiling
 	var prop := _display(bin,kind,family,span,column.get("stock_x",0.0),dx)
 	_stock_aim(bin,prop,span,ceiling-level)
 	bin.set_meta("deck_x",dx)
-	if column.type=="P":_panel_rail(bin,prop,width-.005)
+	if column.type=="P" and not hall.rails.has(family) and not _lies(family):_panel_rail(bin,prop,width-.005)
 	# Upright plates on the upper decks need a keeper across the front
 	# and a padded stop behind them, even when they stand above the cap.
 	if family in ["FA-300","FA-301","FA-403-L","FA-404-L","PV-103"]:
@@ -532,6 +532,7 @@ func _shelf(frame: Node3D, column: Dictionary, index: int, width: float, ceiling
 		var support := Node3D.new()
 		support.name = "LeanRail"
 		support.position = Vector3(0,rail[0],rail[1])
+		support.set_meta("width",width-.01)
 		bin.add_child(support)
 		var tip := pose*support.transform
 		_bar(section,tip,Vector3(0,0,-.02),Vector3(width-.01,.03,.03))
@@ -716,6 +717,10 @@ func _behind_back(eye: Vector3, box: AABB) -> bool:
 			if lo>span.x+.001 and hi<span.y-.001:return true
 	return false
 
+## A panel rack's part on its side leans on no rail, and is as deep as the rack: no bar keeps it in.
+func _lies(family: Variant) -> bool:
+	return family!=null and is_equal_approx(absf(hall.rotations.get(family,[0,0,0])[0]),90.0)
+
 func _panel_rail(bin: Node3D, prop: MeshInstance3D, width: float) -> void:
 	# The rear (+Z in source space) bears on the rail two thirds of the way up.
 	# Keep the rail on the bin so it remains when the last panel is collected.
@@ -724,6 +729,7 @@ func _panel_rail(bin: Node3D, prop: MeshInstance3D, width: float) -> void:
 	var shoe := Builder.painted(Builder.plain_box(Vector3(width,.06,.04)),"pad")
 	var rail := _member(bin,shoe,prop.transform*(contact+Vector3.BACK*.02))
 	rail.name = "PanelRail"
+	rail.set_meta("width",width)
 	rail.basis = prop.basis
 	var section: String = bin.get_meta("section")
 	var pose := bin.global_transform

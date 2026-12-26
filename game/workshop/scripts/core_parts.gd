@@ -1,14 +1,16 @@
 extends RefCounted
 ## The power core's pieces: res://assets/power-core/core-parts.json
 ## (tools/author_core_parts.py) over its model GLBs, and in the same form the chest's
-## (CHEST, tools/author_chest_parts.py), whose frame is the robot's own. A piece's mesh is its model
+## (CHEST, tools/author_chest_parts.py), whose frame is the robot's own, and the calf engine's
+## (ENGINE, tools/author_leg_engine.py), whose bell opens to +Y. A piece's mesh is its model
 ## with the kit's finishes, one Mesh resource for every copy, so the piece in the
 ## hand, on the bench and in the finished core is the same model.
 ## Frame: metres, origin on the core's axis, X the player's side on the rig, Y up,
 ## -Z the core's nose. Where that frame stands in the hangar is `place`.
 const PARTS = "res://assets/power-core/core-parts.json"
 const CHEST = "res://assets/chest/chest-parts.json"
-const FILES = [PARTS,CHEST]
+const ENGINE = "res://assets/leg-engine/engine-parts.json"
+const FILES = [PARTS,CHEST,ENGINE]
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Finish = preload("res://scripts/robot_kit_finish.gd")
