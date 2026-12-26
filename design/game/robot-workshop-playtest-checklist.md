@@ -448,6 +448,7 @@ New text:
 - "Floor hoist" with Push, Pump, Lower; the part's name with Hook on, Unhook.
 - On the prompt: "Roll the hook over the <part>.", "Lower the hook to the <part>.", "Pump the hook up over the <part>.", "Lower the <part> to the floor
   first.", "Pump the <part> off the floor, or unhook it."
+- With the hook too high at a rack or anything else it fits under: "Lower the hook to roll under the <thing>." and, aimed at the part, "Lower the hook, then roll it over the <part>."
 - When something stops it: "Roll the floor hoist clear of the <thing>.", "Step clear of the hoist's arm.", "Roll the floor hoist over flat floor.",
   "Roll the <part> over flat floor.", "Roll the <part> off the <machine>." over the parts trolley, the mobile platform or anything else that can move,
   "Raise the chest lift first." at the open pit (as for the mobile platform), "Roll the floor hoist clear." from another machine.
