@@ -8,6 +8,7 @@ extends SceneTree
 ## "first" lists what the player does before the picture (stand, look, press E); "holding" is the part it must give.
 ## "page" is a manual page's title: the stage's work is done as the manual tracks it up to that page, or to its
 ## objective "row" (from 0; what is already done is passed), as the cue walk does it. "wound" sets how far a pipe or hose end is on, 0 to 1.
+## "lift" is how high the chest lift's frame stands (1.0, parked, without it).
 ## "blocked" is a point where something solid, unseen, stands in the way, for a control that shows what it refuses.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
@@ -147,6 +148,8 @@ func take(place: Dictionary, stage: String) -> void:
 	if place.has("first"):
 		var problem := await prepare(place)
 		if not problem.is_empty():skip(place,problem);return
+	var lift: Node = game.equipment.get_equipment("chest_lift")
+	if lift != null:lift.apply({"version":1,"height":float(place.get("lift",1.0)),"boom":0.0})
 	player.global_position = feet
 	player.velocity = Vector3.ZERO
 	PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)
