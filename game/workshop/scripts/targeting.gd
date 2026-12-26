@@ -235,8 +235,9 @@ static func connection_rank(aimed: bool, ready: bool, cued: bool, meant: bool) -
 	return 3 if aimed else 4
 
 ## In a bay you see through (open arms, framed dividers) a look at one part passes the front of
-## another's place. The first stock or card straight ahead is meant: {bin, point}, the point where
-## the look enters the bay.
+## another's place. The stock or card the look meets first is meant: {bin, point}, the point where
+## the look enters the bay. None where it meets steel first, anything stands before the bay, or the
+## bay is out of reach.
 func _straight_ahead() -> Dictionary:
 	var found := {}
 	var nearest := INF
@@ -259,6 +260,9 @@ func _straight_ahead() -> Dictionary:
 		if at < nearest:
 			nearest = at
 			found = {"bin":bin,"point":bin.global_transform*entry}
+	if found.is_empty() or found.point.distance_to(game.camera.global_position) > game.REACH or not can_see(found.point,[found.bin]):return {}
+	for steel in found.bin.get_meta("steel"):
+		if pickup_surfaces.mesh_hit(steel[0],steel[1],game.camera.global_position,-game.camera.global_basis.z)<nearest:return {}
 	return found
 
 ## Where a bin is aimed at. A hardware bank's drawer: wherever on its own front the

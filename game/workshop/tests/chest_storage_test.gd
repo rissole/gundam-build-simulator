@@ -15,6 +15,9 @@ func run() -> void:
 	slots()
 	looked_at()
 	long_parts()
+	from_the_next_aisle()
+	straight_looks()
+	await past_a_build()
 	for kind in chest:
 		if not kind in ["h-06016","w-16","h-20060"] and game.bins[kind].get_meta("section")!="chest":continue
 		taken(kind)
@@ -71,6 +74,7 @@ func looked_at() -> void:
 
 ## Standing 1.2 to 2 m off and looking at a long part, anywhere along it where nothing stands
 ## before it: the shelf offers that part, not the one the look passes over. The hip panels' rack too.
+## Only where the look enters the bay within reach: further off, a neighbour in reach keeps its E.
 func long_parts() -> void:
 	scenery.clear()
 	for node in game.storage.find_children("ShelfPart","MeshInstance3D",true,false):
@@ -98,13 +102,105 @@ func long_parts() -> void:
 					game.automation.place_player(feet)
 					game.camera.position.y = 1.63
 					game.automation.look_at_point(at)
-					if _first_seen(at)!=prop:continue
+					var eye := bin.to_local(game.camera.global_position)
+					if eye.distance_to(eye.lerp(bin.to_local(at),(eye.z-.30)/(eye.z-bin.to_local(at).z)))>game.REACH or _first_seen(at)!=prop:continue
 					game._update_target()
 					looks[kind] += 1
 					if game.target.get("kind","")!=kind:missed.append("%s at %s m, %s aside, %s along: %s"%[kind,far,side,part,game.target.get("kind","")])
 	print("LONG_PARTS ",looks)
 	for line in missed:print("  ",line)
 	expect(missed.is_empty() and looks.values().all(func(n):return n>0),"A long part looked at is the one offered: %d missed %s"%[missed.size(),str(missed.slice(0,6))])
+
+## The thigh stays by the hip panels' rack, seen from their own aisle: the panels two aisles on,
+## behind the closed backs, don't take the look.
+func from_the_next_aisle() -> void:
+	var missed := []
+	for kind in ["lg-266-l","lg-271-l"]:
+		var bin: Node3D = game.bins[kind]
+		var card: Vector3 = bin.to_global(bin.get_meta("print_centre"))
+		for turn in [0.0,.35]:
+			game.automation.place_player(Vector3(card.x,.01,card.z)+bin.global_basis.z*1.3)
+			game.automation.look_at_point(card+Vector3.UP*turn)
+			game._update_target()
+			if game.target.get("kind","")!=kind or game.targeting.offered_key!="E":missed.append("%s %s up: %s '%s'"%[kind,turn,game.target.get("kind",""),game.targeting.offered_key])
+	expect(missed.is_empty(),"The thigh stays answer from aisle 5, not the panels behind the backs: "+str(missed))
+
+## In the bays seen through, the rule for a look straight ahead changes the answer only to what the
+## look meets first: a deck, arm, sheet or bar before the stock leaves it as it was.
+func straight_looks() -> void:
+	var rule: Array[String] = game.storage.see_through
+	var none: Array[String] = []
+	var cards := []
+	for kind in rule:cards.append([game.bins[kind],game.bins[kind].global_transform.affine_inverse()])
+	var looks := 0
+	var changed := 0
+	var wrong := []
+	for kind in ["pv-540","ch-113-l","ch-214","ch-120-l","ch-138","ch-130"]:
+		var bin: Node3D = game.bins[kind]
+		var card: Vector3 = bin.to_global(bin.get_meta("print_centre"))
+		for far in [1.0,1.6]:
+			for side in [-.5,0.0,.5]:
+				var feet := card+bin.global_basis*Vector3(side,0,far)
+				feet.y = .01
+				game.automation.place_player(feet)
+				game.camera.position.y = 1.63
+				for dx in [-.15,0.0,.15]:
+					for dy in [-.5,-.3,-.05,0.0,.05,.2,.35,.5]:
+						game.automation.look_at_point(card+bin.global_basis*Vector3(dx,dy,0))
+						looks += 1
+						var ahead: Dictionary = game.targeting._straight_ahead()
+						if ahead.is_empty():continue
+						game.storage.see_through = none
+						game._update_target()
+						var before := [game.target.get("kind",""),game.targeting.offered_key]
+						game.storage.see_through = rule
+						game._update_target()
+						if before==[game.target.get("kind",""),game.targeting.offered_key]:continue
+						changed += 1
+						var eye: Vector3 = game.camera.global_position
+						var way: Vector3 = -game.camera.global_basis.z
+						var first := _first_seen(eye+way*4.0)
+						var seen: String = str(first.get_parent().get_meta("bin_kind")) if first!=null else ""
+						for entry in cards:
+							var from: Vector3 = entry[1]*eye
+							var along: Vector3 = entry[1].basis*way
+							var hit: Vector3 = from+along*((entry[0].get_meta("print_centre").z-from.z)/along.z)
+							if from.z>.3 and along.z<0 and entry[0].get_meta("card").has_point(Vector2(hit.x,hit.y)):seen = entry[0].get_meta("bin_kind")
+						if game.target.get("kind","")!=seen:wrong.append("%s %s m %s aside, %s %s: %s for %s, met %s"%[kind,far,side,dx,dy,game.target.get("kind",""),before[0],seen])
+	print("STRAIGHT_LOOKS ",looks," looks, ",changed," changed")
+	expect(changed>0 and wrong.is_empty(),"A look at bare steel keeps its answer: %d of %d changed, %d wrongly %s"%[changed,looks,wrong.size(),str(wrong.slice(0,6))])
+
+## A build at waist height before the arm racks is picked from every look that picked it without the rule.
+func past_a_build() -> void:
+	var rule: Array[String] = game.storage.see_through
+	var none: Array[String] = []
+	var body: Node3D = game.bodies.junction_box
+	var place: Transform3D = body.global_transform
+	var location: String = game.model.assemblies.junction_box.location
+	game.model.assemblies.junction_box.location = "loose"
+	for kind in ["pv-540","ch-130"]:
+		var bin: Node3D = game.bins[kind]
+		var spot: Vector3 = bin.global_transform*Vector3(0,0,.7)
+		body.global_position = Vector3(spot.x,.9,spot.z)
+		await frames(2)
+		var middle: Vector3 = body.global_transform*preload("res://scripts/solid_handling.gd").bounds(body).get_center()
+		var feet: Vector3 = bin.global_transform*Vector3(0,0,1.9)
+		feet.y = .01
+		game.automation.place_player(feet)
+		game.camera.position.y = 1.63
+		var picked := [0,0]
+		for dx in range(-3,4):
+			for dy in range(-3,4):
+				game.automation.look_at_point(middle+bin.global_basis*Vector3(dx*.08,dy*.08,0))
+				if game.targeting.pickup_surfaces.ray_hit(body,game.camera.global_position,-game.camera.global_basis.z,6.0).is_empty():continue
+				for i in 2:
+					game.storage.see_through = [none,rule][i]
+					game._update_target()
+					if game.target.get("build","")=="junction_box" and game.targeting.offered_key=="E":picked[i] += 1
+		expect(picked[0]>5 and picked[1]==picked[0],"A build before %s is picked from as many looks: %d of %d"%[kind,picked[1],picked[0]])
+	game.model.assemblies.junction_box.location = location
+	body.global_transform = place
+	await frames(1)
 
 ## The shelf part a look at `at` meets first, on the real meshes; null where a deck, arm or sheet does.
 func _first_seen(at: Vector3) -> Node:

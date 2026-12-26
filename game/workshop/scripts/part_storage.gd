@@ -63,6 +63,7 @@ func setup() -> void:
 	for column in room.columns:_column(column,rack)
 	_draw_cards(rack)
 	_draw_fittings()
+	_see_steel()
 	refresh()
 
 func _unit(unit: Dictionary) -> void:
@@ -218,6 +219,25 @@ func _repeat(section: String, model: String, poses: Array, full: Mesh, low: Mesh
 	parent.add_child(node,true)
 	fitting_batches.append({"section":section,"model":model,"poses":poses,"bounds":bounds,
 		"batch":batch,"full":full,"low":low})
+
+## The decks, arms, sheets and bars of each bay you see through, on its bins as "steel":
+## [mesh, pose], what stops a look before the stock behind (targeting.gd).
+func _see_steel() -> void:
+	var bays := {}
+	for kind in see_through:
+		var bin: Node3D = game.bins[kind]
+		var bay: Vector2 = bin.get_meta("bay")
+		var middle: Vector3 = bin.global_transform*Vector3((bay.x+bay.y)/2,0,0)
+		var key := Vector2(middle.x,middle.z).snappedf(.01)
+		if not bays.has(key):
+			var room: AABB = Transform3D(bin.global_basis,Vector3(middle.x,0,middle.z))*AABB(Vector3((bay.x-bay.y)/2-.02,0,-.30),Vector3(bay.y-bay.x+.04,3.2,.60))
+			bays[key] = []
+			for batch in fitting_batches:
+				if not batch.bounds.intersects(room):continue
+				var box: AABB = batch.full.get_aabb()
+				for pose in batch.poses:
+					if room.intersects(pose*box):bays[key].append([batch.full,pose])
+		bin.set_meta("steel",bays[key])
 
 ## Keep every opening, closed sheet, pull and mat in the distance. Omit
 ## bolt heads, slots, hook returns and chamfers. Print is a separate batch.
