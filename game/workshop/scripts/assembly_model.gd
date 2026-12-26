@@ -492,7 +492,7 @@ func carry_supported_item(uid: String, support_id: String) -> String:
 
 ## Where what a support holds is. One with a `place` holds several, and that is their
 ## location: the parts trolley's top deck.
-func _place_of(support_id: String) -> String:
+func place_of(support_id: String) -> String:
 	return str(support_definitions.get(support_id,{}).get("place","support:"+support_id))
 
 ## Between a shelf and the parts trolley's deck, for a part too heavy for the hands.
@@ -655,7 +655,7 @@ func placement_error(assembly: String, slot: String, uid: String, support_id: St
 	else:
 		if not items.has(uid) or items[uid].kind != s.accepts:return "Compatible next component: "+definitions.parts[s.accepts].title
 		if not support_id.is_empty():
-			return "" if items[uid].location == _place_of(support_id) else "Put the %s on %s first." % [_part_name(items[uid].kind),_support_name(support_id)]
+			return "" if items[uid].location == place_of(support_id) else "Put the %s on %s first." % [_part_name(items[uid].kind),_support_name(support_id)]
 		if definitions.parts[s.accepts].carry_class == "equipment":return "Move the %s with the %s." % [Names.inline(Names.part(self,s.accepts)),Names.inline(Names.handler(self,s.accepts,"",s.get("source_supports",[])))]
 		var required_location = "pocket" if definitions.parts[s.accepts].carry_class == "pocket" else "held"
 		if items[uid].location != required_location:return ("Collect " if required_location == "pocket" else "Carry ")+definitions.parts[s.accepts].title+" first."
@@ -709,7 +709,7 @@ func undo_to_hands(assembly: String) -> Dictionary:
 
 func undo_supported(assembly: String, support_id: String) -> Dictionary:
 	if support_id.is_empty():return {"ok":false,"error":"Choose a handling support."}
-	return _undo(assembly,_place_of(support_id),support_id)
+	return _undo(assembly,place_of(support_id),support_id)
 
 func _undo(assembly: String, child_destination: String, support_id: String) -> Dictionary:
 	if not assemblies.has(assembly):return {"ok":false,"error":"Select a build manual first."}

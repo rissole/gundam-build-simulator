@@ -735,6 +735,8 @@ func _judge(owner: String, sid: String) -> void:
 	if not page in seen_pages:seen_pages.append(page)
 	# The winder fits it: no hand carries it there or reaches for it.
 	if spec.get("wound",false):return
+	# Nor what only the crane sets down: its rider works it from the platform.
+	if spec.get("source_supports",[]) == ["crane_rigging"]:return
 	var kind := str(spec.accepts)
 	var definition: Dictionary = game.model.definitions.parts.get(kind,{})
 	var carried: bool = str(definition.get("carry_class","")) != "pocket"

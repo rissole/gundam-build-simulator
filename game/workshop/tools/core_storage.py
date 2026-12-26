@@ -121,18 +121,18 @@ def degrees(basis):
     return [round(math.degrees(v), 3)+0. for v in (x, y, z)]
 
 
-def standing(size, count, room):
+def standing(size, count, room, plumb=False):
     """How a part stands on an open shelf: its broad face to the aisle, leaning back when it is thin.
 
     All `count` copies fit behind or beside it, 30 mm round the lot and 10 mm apart. Returns
     dict(rotation, lean, front, whole, rail): `front` is what the aisle sees (across, up) of the broad
-    face, `whole` whether that is all of it. None if nothing fits.
+    face, `whole` whether that is all of it. None if nothing fits. `plumb`: it stands as built, for a hoist.
     """
     best = None
     for angles, basis in axis_turns():
         w, h, d = [sum(abs(basis[i][k])*size[k] for k in range(3)) for i in range(3)]
-        for lean in LEANS:
-            if (lean == 0) != (d >= h/3):
+        for lean in [0] if plumb and basis[1][1] == 1 else [] if plumb else LEANS:
+            if not plumb and (lean == 0) != (d >= h/3):
                 continue
             c, s = math.cos(math.radians(lean)), math.sin(math.radians(lean))
             tall, deep, pitch = h*c+d*s, h*s+d*c, d/c+10
@@ -166,7 +166,7 @@ def between(size, room):
     return best and best[1]
 
 
-def shelved(doc=None, stock=None, only=None, few={}):
+def shelved(doc=None, stock=None, only=None, few={}, plumb=()):
     """{part number: standing()} for every part on an open shelf: the core's, or another section's
     `stock` [(kind, numbers)] of parts data `doc`, `only` those numbers. `few`: how many of a number fit,
     where that isn't all of them; the shelf shows one either way."""
@@ -179,7 +179,7 @@ def shelved(doc=None, stock=None, only=None, few={}):
         for family, (_, _, *room) in zip(fams, KINDS[kind][1]):
             if family and (only is None or family in only):
                 size = ON_THE_SHELF.get(family) or [1000*v for v in doc["parts"][family.lower()]["collision_shapes"][0]["size"]]
-                out[family] = between(size, room) if kind in SLOTS else standing(size, min(count[family], few.get(family, 99)), room)
+                out[family] = between(size, room) if kind in SLOTS else standing(size, min(count[family], few.get(family, 99)), room, family in plumb)
     return out
 
 

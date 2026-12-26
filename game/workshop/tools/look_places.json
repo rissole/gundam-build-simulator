@@ -1907,6 +1907,35 @@
    "look": [-7.2, 0.8, 10.4]
   },
   {
+   "id": "chest-keel-trolley",
+   "title": "The keel on the parts trolley at the chest lift, its place between the cross beams",
+   "stage": "chest_base",
+   "page": "Keel",
+   "row": 0,
+   "trolley": {"at": [-7.4, 8.85, 0], "load": ["ch-104"]},
+   "feet": [-5.2, 0, 7.9],
+   "look": [-7.4, 0.9, 9.9]
+  },
+  {
+   "id": "chest-floors-trolley",
+   "title": "Both flange floors on the parts trolley at the chest lift, the keel in",
+   "stage": "chest_base",
+   "page": "Flange floors",
+   "row": 0,
+   "trolley": {"at": [-7.4, 8.85, 0], "load": ["ch-105", "ch-105"]},
+   "feet": [-5.2, 0, 7.9],
+   "look": [-7.4, 0.9, 9.9]
+  },
+  {
+   "id": "chest-flange-done",
+   "title": "The flange screwed together, the keyways outside still empty",
+   "stage": "chest_base",
+   "page": "Shear keys",
+   "row": 0,
+   "feet": [-4.6, 0, 12.4],
+   "look": [-7.2, 0.9, 10.4]
+  },
+  {
    "id": "floor-hoist",
    "title": "Floor hoist at its home, from 3 m",
    "stage": "foot",

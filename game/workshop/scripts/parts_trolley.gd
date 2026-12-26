@@ -584,6 +584,11 @@ func heavy_piece(kind: String) -> String:
 		if entry.kind==kind and heavy(kind):return entry.uids.back()
 	return ""
 
+func piece_for(owner: String, sid: String) -> String:return heavy_piece(game.model.slot_definition(owner,sid).accepts)
+
+func fetch_error(owner: String, sid: String) -> String:
+	return "Load the %s on the parts trolley."%Names.inline(Names.part(game.model,game.model.slot_definition(owner,sid).accepts))
+
 func _on_shelf(kind: String) -> Node3D:
 	var bin: Variant = game.bins.get(kind)
 	if not is_instance_valid(bin) or not (bin as Node3D).is_visible_in_tree() or int(game.storage.stock_counts.get(kind,0)) <= 0:return null
@@ -603,6 +608,9 @@ func away_error(owner: String, sid: String) -> String:
 	var kind: String = game.model.slot_definition(owner,sid).accepts
 	var box: AABB = game.components.slot_pose(owner,sid)*(_drawn(game.type_sources[kind]).box as AABB)
 	return "" if _off(box) <= BESIDE else _roll_up(owner)
+
+## For the glow at a connection: green waits for the aim here (targeting.gd's own ghost).
+func lets_in(_owner: String, _sid: String) -> bool:return false
 
 func _roll_up(owner: String) -> String:return "Roll the parts trolley up to the %s."%Names.inline(Names.assembly(game.model,owner))
 
@@ -637,7 +645,7 @@ func _places(kind: String) -> Array:
 		if not game.interactable_assembly(owner):continue
 		var slots: Dictionary = game.model.assemblies[owner].slots
 		for sid in slots:
-			if not str(slots[sid]).is_empty() or not game.components.off_trolley(owner,sid) or game.model.slot_definition(owner,sid).accepts != kind:continue
+			if not str(slots[sid]).is_empty() or game.components.mover(owner,sid) != self or game.model.slot_definition(owner,sid).accepts != kind:continue
 			if game.components.placement_error(owner,sid,uid).is_empty():result.append([owner,sid])
 	return result
 
@@ -688,7 +696,7 @@ func _regroup(owner: String) -> void:
 func undo(owner: String) -> Dictionary:
 	if not game.model.assemblies.has(owner) or game.model.assemblies[owner].history.is_empty():return {"handled":false,"error":""}
 	var step: Dictionary = game.model.assemblies[owner].history.back()
-	if not game.components.off_trolley(owner,step.slot):return {"handled":false,"error":""}
+	if game.components.mover(owner,step.slot) != self:return {"handled":false,"error":""}
 	var kind: String = game.model.items[step.uid].kind
 	var error: String = game.equipment_access_error(owner)
 	if error.is_empty() and not _slides.is_empty():error = _slide_error("back:")
@@ -741,11 +749,15 @@ func refusal_controls(reason: String) -> Array[Dictionary]:
 	if reason.begins_with("Roll the parts trolley") and grip==0:result.assign([_bar(1),_bar(-1)])
 	return result
 
-## Where the manual sends the player for heavy kinds (kind -> pieces it still takes): the
-## part on its shelf, and the trolley until it stands beside it.
-func heavy_sources(wanted: Dictionary) -> Array[Dictionary]:
+## Where the manual sends the player for what these open connections take: the part on its
+## shelf, and the trolley until it stands beside it.
+func heavy_sources(owner: String, sids: Array) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var beside := false
+	var wanted := {}
+	for sid in sids:
+		var takes: String = game.model.slot_definition(owner,sid).accepts
+		wanted[takes] = int(wanted.get(takes,0))+1
 	for kind in wanted:
 		var here := int(kinds().get(kind,0))
 		if here >= wanted[kind] or (here > 0 and (not _loading() or room_for(kind).is_empty())):continue

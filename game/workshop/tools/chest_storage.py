@@ -20,6 +20,8 @@ BANK = dict(large=["H-20060", "H-24100"], medium=["H-06016", "H-06020", "H-08030
 
 # What the plan's boxes let in and the kit's shelves don't: this many stand there, not all four.
 FEW = {"CH-111": 2, "CH-201": 2}
+# These the floor hoist takes off their shelf by the top: they stand upright.
+PLUMB = {"CH-111"}
 
 
 @lru_cache(None)
@@ -55,4 +57,4 @@ def stocked():
 
 
 def shelved():
-    return core_storage.shelved(data(), [v for side in bays().values() for v in side], set(stocked()), FEW)
+    return core_storage.shelved(data(), [v for side in bays().values() for v in side], set(stocked()), FEW, PLUMB)

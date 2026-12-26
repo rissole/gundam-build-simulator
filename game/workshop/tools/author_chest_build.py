@@ -21,7 +21,8 @@ OUT = ROOT / "assets" / "chest" / "chest-build.json"
 BUILD, ROOT_UID, SUB = "chest_base", "CH-101__001", "base"
 # Page of the plan -> its manual pages: (title, pieces, goal, view direction, view up). In
 # `order`'s order; the next ones join here. The manual follows one crane trip a page
-# (scripts/manual_objectives.gd `machine_scope`), so a page with two loads is two.
+# (scripts/manual_objectives.gd `machine_scope`), so a page with two loads is two. A list of
+# pieces is what goes on after what: each piece of the second lot waits for the nearest of the first.
 PAGES = {
     "first": [("First beam", 1, "Crane the first side beam from the chest rack onto the chest lift.", [.7, .8, 1], [0, 1, 0]),
               ("Second beam", 1, "Crane the second side beam from the chest rack onto the chest lift.", [.7, .8, 1], [0, 1, 0])],
@@ -33,6 +34,15 @@ PAGES = {
     "flange": [("Key block screws", 8, "Screw down the key blocks, two screws in each.", [.7, .8, 1], [0, 1, 0]),
                ("Dovetail screws", 6, "Screw the dovetails of the cross beams and the keel together.", [.7, .8, 1], [0, 1, 0])],
     "shear": [("Shear keys", 4, "Set a shear key into each keyway outside the side beams.", [1, .5, .6], [0, 1, 0])],
+    "feet": [("Rear feet", 2, "Roll a rear foot onto the shear keys on each side with the floor hoist.", [1, .5, .6], [0, 1, 0]),
+             ("Front feet", [2, 2], "Slide a front foot's tongue into each rear foot from the parts trolley and pin it.", [1, .5, -.6], [0, 1, 0])],
+    "footbolts": [("Foot bolts", 8, "Screw both feet to the side beam on each side.", [1, .5, .6], [0, 1, 0])],
+    "shoes": [("Leg shoes", [4, 4], "Peg a leg shoe onto each end of the feet and screw it down.", [1, .7, .6], [0, 1, 0])],
+    "posts": [("Leg posts", 4, "Lower a leg post over the blade of each leg shoe with the floor hoist.", [1, .5, .6], [0, 1, 0])],
+    "wedges": [("Leg wedges", 4, "Drive a wedge through each leg post and its shoe's blade.", [1, .5, .6], [0, 1, 0])],
+    "heads": [("Leg heads", [4, 4], "Drop a head into each leg post and stand a rib tenon in it.", [1, .7, .6], [0, 1, 0])],
+    "headbolts": [("Leg head bolts", [4, 4], "Bolt each rib tenon to its leg head, with a washer under the bolt.", [1, .5, .6], [0, 1, 0])],
+    "rods": [("Tie rods", [2, 2], "Screw a tie rod into each rear foot and pin it.", [1, .6, 1], [0, 1, 0])],
 }
 # Where the player aims, off a piece's middle, in its own frame: what sinks into its place is
 # aimed at where it still shows.
@@ -71,6 +81,8 @@ def yaw(source):
 CRANES_SET = "%s_set"
 # What slides off the parts trolley's top deck into its place (parts_trolley.gd "Heavy parts").
 TROLLEY = "parts_trolley"
+# What hangs on the floor hoist goes into the work along its slot's `way` (floor_hoist.gd "Into the work").
+HOIST = "floor_hoist"
 assert list(CRANES) == [task for number in POINTS for task in chest_racks.TRIPS[number]]
 # Solids, as [x0, x1, y0, y1, z0, z1] in a piece's own frame, open where the lift's keys come up
 # through it, so the crane's sweep and the hand pass them and stop at a piece set down askew.
@@ -114,25 +126,37 @@ def document():
     played = []
     for page in pages:
         rest = list(page["slots"])
-        for title, count, *view in PAGES[page["page"]]:
-            played.append((title, rest[:count], *view))
-            del rest[:count]
+        for title, lots, *view in PAGES[page["page"]]:
+            took = []
+            for count in lots if isinstance(lots, list) else [lots]:
+                took.append(rest[:count])
+                del rest[:count]
+            played.append((title, took, *view))
         assert not rest or page is pages[-1], page["page"]   # the last one may still be growing
-    for title, shown, goal, direction, up in played:
+    shared = set(chest["shared_kinds"].values())   # the workshop's own: workshop_content.gd has them
+    kind_of = lambda uid: chest["parts"].get(items[uid]["kind"], {})
+    away = lambda a, b: math.dist(chest["sources"][a]["position"], chest["sources"][b]["position"])
+    for title, lots, goal, direction, up in played:
         wanted, objectives = [], []
-        for uid in shown:
+        shown = [uid for lot in lots for uid in lot]
+        for lot, uid in [(n, uid) for n, lot in enumerate(lots) for uid in lot]:
             kind = items[uid]["kind"]
-            slot = {"accepts": kind, "label": chest["parts"][kind]["title"], "pose_source": uid, "requires": list(before)}
+            under = [min(lots[lot-1], key=lambda other: away(uid, other))] if lot else []
+            slot = {"accepts": kind, "label": kind_of(uid).get("title", ""), "pose_source": uid, "requires": list(before) + under}
+            if kind in shared:
+                del slot["label"]
             if uid in flown and uid != ROOT_UID:
                 slot.update(support_required=True, source_supports=[RIGGING], undo_requires_support=RIGGING)
-            if chest["parts"][kind].get("carry") == "trolley":
+            if kind_of(uid).get("carry") == "trolley":
                 slot.update(support_required=True, source_supports=[TROLLEY])
+            if kind_of(uid).get("carry") == "hoist":
+                slot.update(support_required=True, source_supports=[HOIST], way=chest["ways"][uid][-1])
             if kind in AIMS:
                 slot["target_offset"] = AIMS[kind]
             slots[uid] = slot
             if uid in flown:
                 objectives += trip(flown[uid], None if uid == ROOT_UID else uid)
-            elif objectives and objectives[-1]["op"] == "fit":
+            elif objectives and objectives[-1]["op"] == "fit" and uid != lots[lot][0]:
                 objectives[-1]["slots"].append(uid)
             else:
                 objectives.append({"op": "fit", "slots": [uid]})
@@ -147,7 +171,7 @@ def document():
         fitted += shown
         before = shown
     used = list(slots)
-    kinds = sorted({items[uid]["kind"] for uid in used})
+    kinds = sorted({items[uid]["kind"] for uid in used} - shared)
     definition = {"title": "Chest base", "root_slot": ROOT_UID, "frame_source": ROOT_UID, "carry_class": "equipment",
                   "milestones": {"ready": used, "beams": pages[0]["slots"], **{CRANES_SET % task: [uid] for uid, task in flown.items()}},
                   "work_locations": ["support"], "render_groups": True, "slots": slots, "manual": manual}
@@ -168,6 +192,7 @@ def document():
             "sources": {uid: chest["sources"][uid] for uid in used},
             "supports": {PASSED: {"assemblies": [BUILD], "assembly_ids": [BUILD], "kept_out": "passed_over"}, LIFT: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
                          TROLLEY: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "trolley"], "place": "trolley"},
+                         HOIST: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "hoist"]},   # floor_hoist.gd adds the rest
                          first: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
                          **{support: {"parts": [items[uid]["kind"]], "item_ids": [uid]} for uid, support in waits.items()}},
             "crane_rigging": {"assemblies": [BUILD], "assembly_ids": [BUILD], "parts": sorted({items[uid]["kind"] for uid in waits}), "item_ids": list(waits)},

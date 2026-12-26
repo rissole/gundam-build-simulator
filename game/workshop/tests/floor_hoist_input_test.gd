@@ -96,19 +96,14 @@ func carry() -> void:
 	expect(hoist._mark.visible and hoist._mark.get_child(0).material_override==hoist._glow.ready,"the ground under it is marked green")
 	await frames(240)
 	expect(hoist._flat(hoist._bob-hoist.hook()).length()<.01,"it comes to rest under the hook")
-	await asks_up("unhook:","Lower the shoulder block to the floor first.","lower")
+	await aim("turn:",eyes,beside_block())
+	expect(shown().contains("Turn"),"in the air it can only be turned: "+shown())
 	var stood: Vector3=hoist.global_position;var most:=[0.0]
 	await push(KEY_S,func():
 		most[0]=maxf(most[0],hoist._flat(hoist._bob-hoist.hook()).length())
 		return hoist.global_position.distance_to(stood)>.8)
 	expect(hoist.global_position.distance_to(stood)>.7 and most[0]>.02,"it swings %.2f m behind the hook on the way"%most[0])
 	await frames(300)
-
-func asks_up(action: String, why: String, named: String) -> void:
-	await aim(action,eyes,beside_block())
-	expect(shown().contains(why),"it asks: "+shown());await frames(50)
-	var lit: Array=game.manual_control_guidance._lit_entries({})
-	expect(lit.size()==1 and lit[0].action==named,"and %s glows: %s"%[named,lit.map(func(entry):return entry.action)])
 
 ## Saved with the block in the air; a second workshop loads it hanging from the same hook.
 func saved() -> void:

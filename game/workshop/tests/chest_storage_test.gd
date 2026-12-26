@@ -238,9 +238,11 @@ func taken(kind: String) -> void:
 		"equipment":
 			var machine: String = {"trolley":"parts trolley","hoist":"floor hoist"}.get(supply.parts[kind].carry,"crane")
 			var says: String = game.model.carry_item(game.model.find_item(kind,"bin"))
-			expect(not is_instance_valid(held) and game.model.count_at(kind,"bin")==before and says.ends_with(" with the %s."%machine),"Hands leave %s to the %s: %s"%[kind,machine,says])
-			# No machine takes it yet: the prompt is its name, and E is silent.
-			expect(game.hud.text==game.components.title(kind) and game.hud.said.is_empty(),"Only its name on %s: %s / %s"%[kind,game.hud.text,game.hud.said])
+			var named: bool = says.begins_with("Roll the parts trolley up to the ") if machine=="parts trolley" else says.ends_with(" with the %s."%machine)
+			expect(not is_instance_valid(held) and game.model.count_at(kind,"bin")==before and named,"Hands leave %s to the %s: %s"%[kind,machine,says])
+			# Where no machine takes it yet the prompt is its name alone; else it says what to bring. E is silent.
+			var brings: String = "\n"+says if game.model.machine_takes(kind) else ""
+			expect(game.hud.text==game.components.title(kind)+brings and game.hud.said.is_empty(),"The prompt on %s: %s / %s"%[kind,game.hud.text,game.hud.said])
 		"pocket":
 			expect(game.model.count_at(kind,"bin")<before and game.model.pockets.has(kind),"E pockets "+kind)
 			game.model.clear_pocket(game.model.pockets.find(kind))

@@ -22,7 +22,7 @@ func aim(action: String, where: Callable, feet: Vector3) -> bool:
 	await driver.stage_aim(action,where.call(),feet);await frames(4)
 	driver.look(where.call());await frames(4)
 	var offered: bool=str(game.target.get("action","")).begins_with(action)
-	expect(offered,"%s is offered: %s"%[action,shown()])
+	expect(offered,"%s is offered: %s"%[action,shown() if offered else "%s, aimed at %s %s"%[shown(),game.target.get("type",""),game.target.get("action",game.target.get("uid",""))]])
 	return offered
 
 func bar() -> Vector3:return hoist.to_global(hoist.BAR+Vector3(.1,0,0))

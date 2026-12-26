@@ -5,7 +5,7 @@ extends "res://tests/kit/bed_input.gd"
 const BASE := "chest_base"
 const BED := "chest_lift_bed"
 ## Page title -> how many pieces one trip brings.
-const PAGES := {"Keel":1,"Flange floors":2}
+const PAGES := {"Keel":1,"Flange floors":2,"Front feet":2}
 ## Where the trolley stands at the lift: before its frame, long side to it.
 const AT_LIFT := Vector3(-7.4,0,8.85)
 var trolley: Node3D
@@ -18,12 +18,14 @@ func run() -> void:
 	trolley = game.equipment.get_equipment("parts_trolley")
 	expect(game.model.transfer_supported_assembly(BASE,at(BASE).trim_prefix("support:"),BED).is_empty(),"the first beam lies on the lift")
 	var manual: Array = game.runtime.definition(BASE).manual
-	for page in manual.size():
+	for page in manual.map(func(row):return row.title).find(PAGES.keys().back())+1:
 		if not PAGES.has(manual[page].title):
 			if not manual[page].slots.is_empty():Staging.fill(game,BASE,manual[page].slots);await frames(6)
 			continue
-		await bring(manual[page].slots,PAGES[manual[page].title])
-		if not filled(BASE,manual[page].slots.back()):break
+		var heavy: Array = manual[page].slots.filter(func(sid):return game.components.mover(BASE,sid) == trolley)
+		await bring(heavy,PAGES[manual[page].title])
+		if not filled(BASE,heavy.back()):break
+		Staging.fill(game,BASE,manual[page].slots);await frames(6)
 		expect(page_done(BASE,page),manual[page].title+" is done")
 	finish("CHEST_BASE_TROLLEY_INPUT")
 

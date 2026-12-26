@@ -124,15 +124,23 @@ func selected_uid(kind: String) -> String:
 	if not held.is_empty():return held
 	return game.model.find_item(kind,"pocket")
 
-## Whether a connection takes a part too heavy for the hands, straight off the parts trolley.
-func off_trolley(owner: String, sid: String) -> bool:
-	return game.model.slot_definition(owner,sid).get("source_supports",[]).has("parts_trolley")
+## What brings a part too heavy for the hands and puts it in, rolled there by the player: the
+## parts trolley or the floor hoist, else null. Both answer the calls below.
+const MOVERS = ["parts_trolley","floor_hoist"]
+static func mover_id(slot: Dictionary) -> String:
+	for id in slot.get("source_supports",[]):
+		if id in MOVERS:return id
+	return ""
 
-## What a click would put in at a connection: what the hands or the pocket hold, or the
-## heavy part on the parts trolley.
+func mover(owner: String, sid: String) -> Node:
+	var id := mover_id(game.model.slot_definition(owner,sid))
+	return null if id.is_empty() else game.equipment.get_equipment(id)
+
+## What would go in at a connection: what the hands or the pocket hold, or the heavy part
+## on the machine that brings it.
 func part_for(owner: String, sid: String) -> String:
-	if not off_trolley(owner,sid):return selected_uid(game.selected_kind)
-	return game.equipment.get_equipment("parts_trolley").heavy_piece(game.model.slot_definition(owner,sid).accepts)
+	var brings := mover(owner,sid)
+	return selected_uid(game.selected_kind) if brings == null else brings.piece_for(owner,sid)
 
 ## With a `view` (Targeting), owners and connections its scoring pass would
 ## drop are skipped here: `view.component_owner(owner)` filters owners and
@@ -186,7 +194,7 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 			if eye.distance_squared_to(point) > range_squared:continue
 			if view != null and aimed and not view.component_in_view(owner,point,record.radius):continue
 			# Preserve feedback for a wrong variant; selection only affects ranking.
-			result.append({"type":"component","owner":owner,"sid":sid,"point":point,"radius":record.radius,"compatible":d.accepts == selected or (d.has("source_supports") and not part_for(owner,sid).is_empty() and off_trolley(owner,sid))})
+			result.append({"type":"component","owner":owner,"sid":sid,"point":point,"radius":record.radius,"compatible":d.accepts == selected or (not mover_id(d).is_empty() and not part_for(owner,sid).is_empty())})
 	return result
 
 ## How far in front of a logical point the receiver surface may sit. The default
@@ -224,8 +232,9 @@ func access(check_approach: bool = true) -> String:
 	if not equipment_error.is_empty():return equipment_error
 	var gate_error: String = EquipmentRegistry.gate_error(game,game.target.owner,game.target.sid)
 	if not gate_error.is_empty():return gate_error
-	if off_trolley(game.target.owner,game.target.sid):
-		var away: String = game.equipment.get_equipment("parts_trolley").away_error(game.target.owner,game.target.sid)
+	var brings := mover(game.target.owner,game.target.sid)
+	if brings != null:
+		var away: String = brings.away_error(game.target.owner,game.target.sid)
 		if not away.is_empty():return away
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return "Out of reach"
 	var owner: String = game.target.owner
@@ -272,10 +281,11 @@ func placement_error(owner: String, sid: String, uid: String) -> String:
 	var a: Dictionary = game.model.assemblies[owner]
 	if a.parent.is_empty() and game.model.items.has(uid) and game.model.items[uid].kind in presentation.get(a.definition,{}).get("parent_hardware",[]):
 		return "Mount the %s on its carrier first." % preload("res://scripts/player_names.gd").inline(preload("res://scripts/player_names.gd").assembly(game.model,owner))
-	if off_trolley(owner,sid):
+	var brings := mover(owner,sid)
+	if brings != null:
 		if game.model.hands_occupied():return game.model.set_down_first()
-		if uid.is_empty() and str(a.slots[sid]).is_empty():return "Load the %s on the parts trolley." % Names.inline(Names.part(game.model,game.model.slot_definition(owner,sid).accepts))
-		return game.model.placement_error(owner,sid,uid,"parts_trolley")
+		if uid.is_empty() and str(a.slots[sid]).is_empty():return brings.fetch_error(owner,sid)
+		return game.model.placement_error(owner,sid,uid,brings.equipment_id)
 	return game.model.placement_error(owner,sid,uid)
 
 func attach() -> void:
@@ -291,8 +301,8 @@ func attach() -> void:
 	if not error.is_empty():game.hud.toast(error);return
 	error = placement_error(t.owner,t.sid,item)
 	if not error.is_empty():game.hud.toast(error);return
-	if off_trolley(t.owner,t.sid):
-		error = game.equipment.get_equipment("parts_trolley").slide_in(t.owner,t.sid,item)
+	if mover(t.owner,t.sid) != null:
+		error = mover(t.owner,t.sid).slide_in(t.owner,t.sid,item)
 		if not error.is_empty():game.hud.toast(error)
 		game.hud.refresh();return
 	var result: Dictionary = game.model.install(t.owner,t.sid,item)

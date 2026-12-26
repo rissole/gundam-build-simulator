@@ -16,7 +16,8 @@ func run() -> void:
 	# Each rack lies in its own axes, turned.
 	var frame := func(rack: String) -> Transform3D:return game.storage.racks.get_node(rack.to_pascal_case()).global_transform
 	# What a build takes from its rack isn't stock: the crane's own beams lie there (chest_base_input_test), the rack draws no second copy.
-	var base := ["ch-101"]
+	var build: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/chest/chest-build.json"))
+	var base: Array = build.cranes.map(func(trip):return game.model.items[build.parents[0].base if trip.load_uid==build.parents[0].id else trip.load_uid].kind)
 	var pieces := 0
 	var wrong := []
 	for place in data.places:

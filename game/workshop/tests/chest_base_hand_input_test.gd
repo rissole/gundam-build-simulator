@@ -5,7 +5,7 @@ extends "res://tests/kit/bed_input.gd"
 const BASE := "chest_base"
 const BED := "chest_lift_bed"
 ## Pages this test builds by hand.
-const PAGES := ["Key blocks","Key block screws","Dovetail screws","Shear keys"]
+var pages := ["Key blocks","Key block screws","Dovetail screws","Shear keys"]
 
 func _initialize() -> void:call_deferred("run")
 
@@ -14,16 +14,20 @@ func run() -> void:
 	adopt(await boot_workshop("chest_base"))
 	expect(game.model.transfer_supported_assembly(BASE,at(BASE).trim_prefix("support:"),BED).is_empty(),"the first beam lies on the lift")
 	var manual: Array = game.runtime.definition(BASE).manual
-	for page in manual.size():
-		if manual[page].title not in PAGES:
+	var last := manual.map(func(page):return page.title).rfind_custom(func(title):return title in pages)
+	for page in last+1:
+		if manual[page].title not in pages:
 			if not manual[page].slots.is_empty():Staging.fill(game,BASE,manual[page].slots);await frames(6)
 			continue
 		for sid in manual[page].slots:
-			await put(BASE,sid)
-			if not filled(BASE,sid):finish("CHEST_BASE_HAND_INPUT");return
+			if game.components.mover(BASE,sid) != null:Staging.fill(game,BASE,[sid]);await frames(6)
+			else:await put(BASE,sid)
+			if not filled(BASE,sid):finish(named());return
 		expect(page_done(BASE,page),manual[page].title+" is done")
 	await undone()
-	finish("CHEST_BASE_HAND_INPUT")
+	finish(named())
+
+func named() -> String:return "CHEST_BASE_HAND_INPUT"
 
 ## Z takes the last piece off again, and it goes back in.
 func undone() -> void:

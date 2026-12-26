@@ -32,6 +32,8 @@ const Storage = preload("res://scripts/part_storage.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
 ## Metres from the eye to the nearest destination within which the turn cue shows.
 const TURN_RANGE = 3.5
+const READY = Color("5fe08a")
+const ComponentInteraction = preload("res://scripts/component_interaction.gd")
 ## Within this sine of straight behind, either way round is about as short:
 ## the arc keeps the way it showed rather than flip as the player shifts.
 const TURN_DECISIVE = 0.2
@@ -39,6 +41,8 @@ var game: Node
 var material: ShaderMaterial
 ## The same glow, faint and steady, for destinations on the far side.
 var faint_material: ShaderMaterial
+## And green, while what brings the part lets it in from where it is (the floor hoist).
+var ready_material: ShaderMaterial
 ## The stand whose work must turn to bring every destination round, or "", and
 ## the way (+1 the dial's positive way, -1 the other).
 var turn_station := ""
@@ -94,6 +98,8 @@ func setup(workshop: Node) -> void:
 		game.model.changed.connect(func():_stocked.clear())
 		_keep_stock = true
 	material = Marker.glow_material()
+	ready_material = Marker.glow_material()
+	ready_material.set_shader_parameter("glow_color",READY)
 	faint_material = Marker.glow_material()
 	faint_material.set_shader_parameter("dim_alpha",0.05)
 	faint_material.set_shader_parameter("bright_alpha",0.05)
@@ -181,10 +187,13 @@ func placements() -> Array[Dictionary]:
 		return result
 	var uid: String = game.components.selected_uid(game.selected_kind)
 	if not uid.is_empty():result = _destinations(owner,slots,uid,false)
-	# A heavy part on the parts trolley counts as in hand.
-	if result.is_empty() and not game.model.hands_occupied():
+	# A heavy part on the parts trolley or the floor hoist counts as in hand.
+	if result.is_empty():
 		for sid in slots:
-			if _off_trolley(game.model.slot_definition(owner,str(sid))):result.append_array(_destinations(owner,[sid],game.components.part_for(owner,str(sid)),false))
+			if not _brought(game.model.slot_definition(owner,str(sid))) or game.model.hands_occupied():continue
+			for found in _destinations(owner,[sid],game.components.part_for(owner,str(sid)),false):
+				found.ready = game.components.mover(owner,str(sid)).lets_in(owner,str(sid))
+				result.append(found)
 	if result.is_empty():result = _taken_early(step)
 	# A part the objective takes, waiting in another pocket, counts as in hand:
 	# the one that goes in next, which the action bar marks (next_pocket()).
@@ -229,7 +238,7 @@ func open_connections() -> Dictionary:
 		var sid := str(entry)
 		if not str(assembly.slots.get(sid,"")).is_empty():continue
 		var slot: Dictionary = game.model.slot_definition(owner,sid)
-		if not slot.has("accepts") or slot.has("assembly") or (not _off_trolley(slot) and (slot.get("support_required",false) or _carry(slot.accepts)=="equipment")):continue
+		if not slot.has("accepts") or slot.has("assembly") or (not _brought(slot) and (slot.get("support_required",false) or _carry(slot.accepts)=="equipment")):continue
 		if _prerequisites_met(assembly,slot,{}):result[owner+"/"+sid] = str(slot.accepts)
 	return result
 
@@ -323,7 +332,7 @@ func batch_slots(step: Dictionary) -> Array[Dictionary]:
 		elif not (i<ticked.size() and bool(ticked[i])):break
 	return result
 
-func _off_trolley(slot: Dictionary) -> bool:return slot.get("source_supports",[]).has("parts_trolley")
+func _brought(slot: Dictionary) -> bool:return not ComponentInteraction.mover_id(slot).is_empty()
 
 func _climbs(objective: Dictionary) -> bool:
 	if objective.get("op","")!="operate" or game.get("equipment") == null:return false
@@ -412,7 +421,7 @@ func pickup_sources() -> Array[Dictionary]:
 	for sid in specs:
 		var slot: Dictionary = specs[sid]
 		var what := str(slot.get("assembly",slot.get("accepts","")))
-		if in_current.has(sid) and _off_trolley(slot) and _prerequisites_met(assembly,slot,{}):heavy[what] = int(heavy.get(what,0))+1
+		if in_current.has(sid) and _brought(slot) and _prerequisites_met(assembly,slot,{}):heavy.get_or_add(ComponentInteraction.mover_id(slot),[]).append(sid)
 		var carry := "hand" if slot.has("assembly") else _carry(what)
 		if carry=="equipment":continue
 		if carry=="pocket":
@@ -426,7 +435,8 @@ func pickup_sources() -> Array[Dictionary]:
 		if not ready.has(sid):continue
 		if slot.has("assembly"):hand_builds[what] = str(slot.get("milestone",""))
 		else:hand_kinds[what] = true
-	if not heavy.is_empty() and not game.model.hands_occupied():found.append_array(game.equipment.get_equipment("parts_trolley").heavy_sources(heavy))
+	if not heavy.is_empty() and not game.model.hands_occupied():
+		for machine in heavy:found.append_array(game.equipment.get_equipment(machine).heavy_sources(owner,heavy[machine]))
 	var eye: Vector3 = game.camera.global_position
 	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _holds(hand_wanted) and _taken_early(step).is_empty():
 		var candidates: Array[Dictionary] = []
@@ -629,7 +639,7 @@ func update() -> void:
 		var ghost: MeshInstance3D = component_ghosts[used]
 		ghost.mesh = game.source[game.model.slot_definition(placement.owner,placement.sid).pose_source].mesh
 		ghost.global_transform = game.slot_pose(placement.owner,placement.sid)
-		ghost.material_override = faint_material if turning else material
+		ghost.material_override = faint_material if turning else ready_material if placement.get("ready",false) else material
 		ghost.visible = true
 		_merge(ghost.global_transform*ghost.mesh.get_aabb())
 		used += 1
@@ -740,6 +750,7 @@ func _previewed(placement: Dictionary) -> bool:
 	var target: Dictionary = game.target
 	# Aiming at a source to take from it: its pickup outline takes over.
 	if placement.has("bin"):return (target.get("type","")=="bin" and target.get("kind","")==placement.bin) or target.get("on_stock","")==placement.bin
+	if placement.has("hook"):return str(target.get("action","")).ends_with(":"+placement.hook)
 	if placement.has("push"):return str(target.get("action","")).begins_with("push:") and target.get("node")==placement.node
 	if placement.has("loose"):return target.get("type","")=="loose" and target.get("uid","")==placement.loose
 	if placement.has("trolley"):return target.get("action","")=="take:"+placement.trolley

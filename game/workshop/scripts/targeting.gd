@@ -438,7 +438,7 @@ func _snap_valid(candidate: Dictionary, type: String, owner: String, sid: String
 	match type:
 		"component":
 			if not memo.has("uid|"):memo["uid|"] = game.components.selected_uid(game.selected_kind)
-			var uid: String = game.components.part_for(owner,sid) if game.components.off_trolley(owner,sid) else memo["uid|"]
+			var uid: String = game.components.part_for(owner,sid) if game.components.mover(owner,sid) != null else memo["uid|"]
 			return not uid.is_empty() and game.components.placement_error(owner,candidate.sid,uid).is_empty()
 		"mount":
 			return game.model.assemblies[candidate.build].location == "held" and game.model.placement_error(owner,candidate.mount,candidate.build).is_empty()
