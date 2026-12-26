@@ -191,6 +191,10 @@ static func allowed(game: Node, limits: Dictionary, own: Dictionary) -> Dictiona
 		if game.equipment.get_equipment(id) != null:out[id] = mini(int(limits.machines[id]),int(own.get(id,0)))
 	return out
 
+## How many islands they add in this measurement: a set limit of a test rises by this.
+static func machine_islands(game: Node, result: Dictionary) -> int:
+	return allowed(game,baseline(),result.own).values().reduce(func(sum,count):return sum+count,0)
+
 static func _neighbours(a: int, b: int, d: float, near_d: Dictionary, walls: Dictionary) -> bool:
 	for c in near_d.get(a,{}):
 		if c != b and near_d[a][c] < d and near_d.get(b,{}).get(c,INF) < d:return false
