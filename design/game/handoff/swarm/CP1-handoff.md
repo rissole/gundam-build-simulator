@@ -1,6 +1,6 @@
 # CP1: the chest's base becomes playable
 
-Branch `swarm/CP1`, on `swarm/CL1`. **State: slice A (data) is committed. No page is playable yet: slices B to D are planned here, not begun.** The first lead reached the context limit while reading in; what follows saves that reading.
+Branch `swarm/CP1`, from main (the chest lift and its shelves are there since f0fc758a). **State: slice A (data) is committed. No page is playable yet: slices B to D are planned here, not begun.** The first lead reached the context limit while reading in; what follows saves that reading.
 
 ## Slice A: data
 - `base.py`, `base.csv`, `base.md`, `kit.py`, `eyes.csv`, `lift-actions.csv` are taken unchanged from R1's 2ea1c560, so a later merge of R1 meets the same text. The skeleton's and neck's own files are not taken.
@@ -52,6 +52,13 @@ Branch `swarm/CP1`, on `swarm/CL1`. **State: slice A (data) is committed. No pag
 - **Three new hand motions in one script** (mallet, turn in, quarter turn) instead of buttons; the rest exists. The mallet and the turn are this plan's proposal: nobody has played them.
 - **Order of work:** first; keys, flange, shear with plain placing; cross; then the hand motions; feet, posts, beams once FH1 is merged. In `order` cross waits for keys, feet for shear.
 - **Counts to keep** (`lift-actions.csv`): first 8, cross 4, feet 4, posts 8, spine 12, beams 8, front 2.
+
+## Still changing in the design
+A review changed two things in the base; they come in `CH8-handoff.md` on `swarm/R1`, section "Changes in the base" (not there yet on 26 December). Build the other pages first.
+- **CH-134, rear plank** (`rearplank`): probably slides in from behind like the planks, not over the top.
+- **C-12030, the mount screws through the aluminium floor,** become C-12040. They belong to the cockpit mounts' pages, not the base's.
+
+Then take `base.py`, `base.csv` and what else that page names from R1 again and run `author_chest_parts.py`.
 
 ## Look at first
 - **The crane has magnets, no chain or hook.** Put its `magnetic_points` on top of the eyes and draw the eyes on the piece; a hook needs a model and the user's yes, since the crane is accepted.
