@@ -13,6 +13,10 @@ var span_of := {}
 var entries: Array[Dictionary] = []
 const Finish = preload("res://scripts/control_finish.gd")
 var dark: Material
+const Lamp = preload("res://scripts/bench_lamp.gd")
+## Each bench's work lamp -> the stations it lights.
+var lamps := {}
+var _look := 0.0
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -24,6 +28,26 @@ func setup(workshop: Node) -> void:
 		if bench.has("span"):
 			spans[bench.span.id] = {"stands":bench.stations.map(func(spec):return spec.id),"turn":0.0,"tilt":0.0}
 			for spec in bench.stations:span_of[spec.id] = bench.span.id
+		_lamp(bench)
+
+## A lamp for every bench that meets another end to end, where they meet.
+func _lamp(bench: Dictionary) -> void:
+	for other in preload("res://scripts/workshop_world.gd").benches():
+		var side := 1 if other.x0 == bench.x1 else -1 if other.x1 == bench.x0 else 0
+		if side == 0 or other.z0 != bench.z0:continue
+		var lamp := Lamp.new();add_child(lamp);lamp.setup(bench,side)
+		lamps[lamp] = bench.stations.map(func(spec):return spec.id)+[bench.span.id]
+
+## Work comes and goes by hand, crane, load and stage start: look for it five times a second.
+func physics(delta: float) -> void:
+	_look -= delta
+	if _look > 0:return
+	_look = .2
+	var held := {}
+	for build in game.model.assemblies.values():
+		if str(build.location).begins_with("station:"):held[build.location.trim_prefix("station:")] = true
+	for lamp in lamps:
+		lamp.shine(lamps[lamp].filter(func(id):return held.has(id)).map(func(id):return game.stations[id].global_position))
 
 func _part(parent: Node3D, kind: String, at: Vector3) -> MeshInstance3D:
 	var node := MeshInstance3D.new()

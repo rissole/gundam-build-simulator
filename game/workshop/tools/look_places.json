@@ -2287,6 +2287,17 @@
    "turned": [180, 0]
   },
   {
+   "id": "engine-lamp",
+   "title": "Calf engine under its bench's lamp, from the walkway",
+   "stage": "leg_engine",
+   "page": "Valve block",
+   "row": 0,
+   "feet": [-1.6, 0, 3.0],
+   "look": [0.6, 0.45, 0.5],
+   "by": "leg_engine_1",
+   "turned": [180, 0]
+  },
+  {
    "id": "engine-valves",
    "title": "Calf engine: the head cover on, the valve block to come",
    "stage": "leg_engine",
