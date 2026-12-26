@@ -66,13 +66,8 @@ const SWING := PI-.1
 const ROLL_ON := .25
 const FLOOR_STEP := .03
 const NEAR := 4.0
-## Metres it may have been moved since a part came off it, for undo to put that part back.
-const STILL_THERE := 8.0
-
 ## One entry per place: {"at": "top"|"low"|"rack", "cell": [x, z] or [hole, 0], "kind", "uids"}.
 var cargo: Array = []
-## Where each part taken off it lay, and where it stood then, for undo: uid -> {"at", "cell", "stood": [x, z]}.
-var taken: Dictionary = {}
 var revision := 0
 var body: AnimatableBody3D
 var bars: Dictionary = {}
@@ -336,9 +331,6 @@ func _reconcile() -> void:
 	var here: Array = game.model.uids_at("trolley")
 	var kept := {}
 	var changed := false
-	# Back on its shelf or on here, a part's old place is forgotten.
-	for uid in taken.keys():
-		if game.model.items[uid].location in ["bin","trolley"]:taken.erase(uid)
 	for entry in cargo:
 		var stay: Array = entry.uids.filter(func(uid):return uid in here and not kept.has(uid) and game.model.items[uid].kind==entry.kind)
 		if stay.size() != entry.uids.size():entry.uids = stay;changed = true
@@ -559,10 +551,8 @@ func request(action: String) -> String:
 		var uid := action.trim_prefix("take:")
 		if not holders.has(uid):return "Look for the part on its shelf."
 		var from: Transform3D = holders[uid].global_transform
-		var lay: Dictionary = cargo.filter(func(entry):return uid in entry.uids)[0]
 		error = game.model.unload_trolley(uid)
 		if not error.is_empty():return error
-		taken[uid] = {"at":lay.at,"cell":lay.cell,"stood":[global_position.x,global_position.z]}
 		_reconcile();game.components.hold_at(uid,from)
 	elif what=="load":
 		var kind := action.trim_prefix("load:")
@@ -711,27 +701,6 @@ func _regroup(owner: String) -> void:
 	var node: Node3D = game.assembly_node(owner)
 	if node.has_meta("assembly_render_group"):node.get_meta("assembly_render_group").refresh()
 
-## Z takes a heavy part off the work again, back onto the deck.
-func undo(owner: String) -> Dictionary:
-	if not game.model.assemblies.has(owner) or game.model.assemblies[owner].history.is_empty():return {"handled":false,"error":""}
-	var step: Dictionary = game.model.assemblies[owner].history.back()
-	if game.components.mover(owner,step.slot) != self:return {"handled":false,"error":""}
-	var kind: String = game.model.items[step.uid].kind
-	var error: String = game.equipment_access_error(owner)
-	if error.is_empty() and game.model.slot_definition(owner,step.slot).get("fitting_only",false):
-		error = game.equipment.slot_state_error(owner,step.slot)
-	if error.is_empty() and not _slides.is_empty():error = _slide_error("back:")
-	if error.is_empty():error = away_error(owner,step.slot)
-	if error.is_empty() and room_for(kind).is_empty():error = "Clear the parts trolley's top deck first."
-	if not error.is_empty():return {"handled":true,"error":error}
-	var from: Transform3D = game.components.slot_pose(owner,step.slot)
-	var room := room_for(kind)
-	var result: Dictionary = game.model.undo_supported(owner,SUPPORT)
-	if not result.ok:return {"handled":true,"error":result.error}
-	_add(step.uid,room[0],room[1]);_send(step.uid,from,.18);_reconcile()
-	game.components.sync(owner);game.hud.refresh()
-	return {"handled":true,"error":""}
-
 func _send(uid: String, from: Transform3D, rise: float) -> void:
 	_slides[uid] = {"from":from,"rise":rise,"t":0.0}
 	_say("scrape",-16)
@@ -788,18 +757,6 @@ func heavy_sources(owner: String, sids: Array) -> Array[Dictionary]:
 func _near_bar() -> Dictionary:
 	var eye: Vector3 = game.camera.global_position
 	return _bar(1 if eye.distance_to(bars[1].global_position) < eye.distance_to(bars[-1].global_position) else -1)
-
-## An undone part goes back where it lay on the trolley: false, for its shelf, where that
-## place is no longer free or the trolley has been pushed away since.
-func take_back(uid: String) -> bool:
-	var lay: Dictionary = taken.get(uid,{})
-	if lay.is_empty() or Vector2(global_position.x-lay.stood[0],global_position.z-lay.stood[1]).length() > STILL_THERE:return false
-	if lay.at=="rack" and not _hole_open(game.model.items[uid].kind,lay.cell[0]) or not _why_not(uid,lay.at,lay.cell).is_empty():return false
-	game.model.set_item_location(uid,"trolley")
-	_add(uid,lay.at,lay.cell)
-	game.model.changed.emit()
-	_reconcile();_say("thud",-14)
-	return true
 
 ## The ghost of the part in hand where a click would set it down.
 func _process(delta: float) -> void:
@@ -1053,11 +1010,11 @@ func manual_sources(kind: String) -> Array[Dictionary]:
 	return result
 
 func capture() -> Dictionary:
-	return {"at":[global_position.x,global_position.z,global_rotation.y],"load":cargo.duplicate(true),"taken":taken.duplicate(true)}
+	return {"at":[global_position.x,global_position.z,global_rotation.y],"load":cargo.duplicate(true),"taken":{}}
 
 func apply(data: Dictionary) -> void:
 	if grip != 0:_let_go()
-	speed = 0.0;spin = 0.0;cargo = [];taken = {}
+	speed = 0.0;spin = 0.0;cargo = []
 	var at: Variant = data.get("at")
 	var placed: bool = at is Array and at.size()==3 and at.all(func(value):return (value is float or value is int) and is_finite(value))
 	_stand(Transform3D(Basis(Vector3.UP,float(at[2])),Vector3(at[0],0,at[1])) if placed else Transform3D(Basis.IDENTITY,HOME))
@@ -1071,9 +1028,4 @@ func apply(data: Dictionary) -> void:
 			if cell[0] < 0 or cell[0]*HOLE > RACK_TOP-RACK_LOW:continue
 		elif not _open(entry.at,Vector2i(cell[0],cell[1]),attitude(kind,entry.at).cells):continue
 		cargo.append({"at":entry.at,"cell":cell,"kind":kind,"uids":entry.uids.slice(0,stack_limit(kind,entry.at))})
-	var known: Variant = data.get("taken",{})
-	for uid in known if known is Dictionary else {}:
-		var lay: Variant = known[uid]
-		if not game.model.items.has(uid) or not lay is Dictionary or not lay.get("at","") in ["top","low","rack"]:continue
-		if [lay.get("cell"),lay.get("stood")].all(func(pair):return pair is Array and pair.size()==2):taken[uid] = {"at":lay.at,"cell":[int(lay.cell[0]),int(lay.cell[1])],"stood":lay.stood}
 	_reconcile();_sync();_settle = true

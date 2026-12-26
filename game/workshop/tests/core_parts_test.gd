@@ -128,10 +128,6 @@ func builds() -> void:
 	expect(refused.is_empty() and fitted == 770,"all 770 pieces go in, page by page: %d, %s" % [fitted,str(refused.slice(0,4))])
 	expect(model.milestone(whole.id,"ready"),"the finished core is ready")
 	await mounted_seats(core,model,order)
-	var last: String = core.assemblies.power_core.pages.back().slots.back()
-	var undone := 0
-	while not model.assemblies[whole.id].history.is_empty() and model.undo(whole.id).ok:undone += 1
-	expect(model.assemblies[whole.id].history.is_empty() and undone == core.assemblies.power_core.slots.size(),"the core comes apart again from %s back" % last)
 
 ## The finished core as the game would hang it together: every sub-assembly mounted
 ## by the workshop's own runtime, root piece to root piece, down to the last screw.

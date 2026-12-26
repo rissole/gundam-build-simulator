@@ -86,9 +86,8 @@ var task = ""
 var assembly_payload = false
 var receiver_support = ""
 # Routes are hidden: an empty crane serves the first ready load in crane.order, and
-# travels to it from its current beam pose. Undo can request one route back.
+# travels to it from its current beam pose.
 var travel_from: Variant = null
-var reacquire = ""
 ## with_route_memo(): the shared next route while a scope is open.
 var _route_memo: Variant = null
 var _route_memo_depth := 0
@@ -347,7 +346,7 @@ func command_label(action: String, route: String = "") -> String:
 		"go:park":return "Move to "+TITLES.park
 		"pickup":
 			var key: String = route if not route.is_empty() else next_route()
-			return "Move to "+Layout.place_title(place_of(_pickup_role(key),key)) if not key.is_empty() else ""
+			return "Move to "+Layout.place_title(place_of("source",key)) if not key.is_empty() else ""
 	if action in ["go:receiver","go:source"]:return "Move to "+Layout.place_title(place_of(action.get_slice(":",1),route))
 	return ""
 
@@ -543,10 +542,10 @@ func action_error(action: String) -> String:
 		var next: String = next_route() if _empty() else ""
 		if next.is_empty():return "Finish the current manual page first." if _empty() else "Set the load down before collecting another."
 		if next == task:
-			var held := "" if next == reacquire else _start_error(config.spec)
-			return action_error("go:"+_pickup_role(next)) if held.is_empty() else held
+			var held := _start_error(config.spec)
+			return action_error("go:source") if held.is_empty() else held
 		if not raised:return "Raise the crane before travelling to another location."
-		return "" if next == reacquire else _ready_error(next)
+		return _ready_error(next)
 	if action == "down":
 		if station=="source" and config.spec.has("source_equipment"):
 			var source_error: String=_source_station().source_error(uid)
@@ -628,14 +627,13 @@ func request(action: String) -> String:
 		if next != task:
 			# The empty beam travels from where it hangs to the next load.
 			travel_from = _beam_pose();_select_route(next);station = "park"
-		action = "go:"+_pickup_role(next)
+		action = "go:source"
 	if action == "stop":moving = false
 	elif action == "resume":moving = true;blocked_reason = ""
 	elif action == "stow":endpoints[hand_payload()] = {"state":"stowed","point":""}
 	elif action.begins_with("pick:") or action.begins_with("detach:"):endpoints[action.get_slice(":",1)] = {"state":"held","point":""}
 	elif action.begins_with("attach:"):
 		endpoints[hand_payload()] = {"state":"attached","point":action.get_slice(":",1)};release_pending = false
-		if reacquire == task:reacquire = ""
 	else:
 		if action=="up" and _guided_live():_guide().depart()
 		if action == "up" and _installed() and attached_count()==required_ends and not config.spec.get("receiver_contact",false):
@@ -767,7 +765,7 @@ func _beam_undo_error() -> String:
 	if raised or not motion.is_empty() or station != "receiver" or attached_count()!=required_ends:return "Attach the magnetic connectors first."
 	if hardware_count()>0:return _retention_block(true)
 	if not slot.is_empty() and receiver_support.is_empty():
-		var gate: String=game.equipment.undo_gate_error(load_owner,slot)
+		var gate: String=game.equipment.removal_gate_error(load_owner,slot)
 		if not gate.is_empty():return gate
 	if config.spec.has("source_equipment"):return _source_station().reacquire_error(uid)
 	# Only the heavy module rig judges lifting off its receiving support: the arm
@@ -775,13 +773,10 @@ func _beam_undo_error() -> String:
 	if config.spec.get("receiver_equipment","")=="module_supports":return _receiver_station().reacquire_error(uid)
 	return ""
 
-func undo(subject: String) -> Dictionary:
-	return _journey_undo(subject)
-
 func _undo_beam() -> String:
 	if not receiver_support.is_empty():return _transfer(receiver_support,support)
 	var previous: Transform3D=load_body.global_transform
-	var result: Dictionary = game.model.undo_supported(load_owner,support)
+	var result: Dictionary = game.model.undo_supported(load_owner,support,slot)
 	if not result.ok:return result.error
 	if assembly_payload:load_body.reparent(game);load_body.global_transform=previous
 	else:game.components.sync(load_owner)
@@ -929,7 +924,7 @@ func physics(delta: float) -> void:
 func _refresh_signature() -> Array:
 	if not is_instance_valid(load_body):return []
 	var guide = _guide()
-	return [game.paused,moving,motion,progress,station,raised,blocked_reason,task,uid,travel_from,reacquire,release_pending,
+	return [game.paused,moving,motion,progress,station,raised,blocked_reason,task,uid,travel_from,release_pending,
 		endpoints,load_pose(),load_body.global_transform,_beam_pose(),
 		guide.get("active") if guide != null else null,guide.get("rig") if guide != null else null]
 
@@ -1159,13 +1154,11 @@ func _connection_name() -> String:
 ## this does not add a second progress count or change who may release.
 func _retention_block(lifting: bool) -> String:
 	var name := _connection_name()
-	if lifting:return "Unfasten %s first."%name
+	if lifting:return "Leave %s in place."%name
 	return "Fasten %s first."%name
 
-## The route a stage command sends an empty crane on: an undo's reacquire,
-## else the next trip.
 func next_route() -> String:
-	return reacquire if reacquire in tasks else next_trip()
+	return next_trip()
 
 ## The next trip a rider flies: the load the crane is collecting (travelling to
 ## it or over it), while that still waits and can go; otherwise the first step
@@ -1236,10 +1229,6 @@ func with_route_memo(work: Callable) -> Variant:
 	_route_memo_depth -= 1
 	if _route_memo_depth == 0:_route_memo = null
 	return result
-
-## An undo reacquires its load where it is installed; other pickups are at the source.
-func _pickup_role(key: String) -> String:
-	return "receiver" if not key.is_empty() and key == reacquire else "source"
 
 ## The active load as a sentence names it: "knee fork".
 func _load_name() -> String:
@@ -1322,7 +1311,6 @@ func apply(data: Dictionary) -> void:
 	# A reload starts with empty hands: an end being carried goes back to its stow.
 	for id in endpoints:
 		if endpoints[id].state == "held":endpoints[id] = {"state":"stowed","point":""}
-	reacquire = data.get("reacquire","")
 	release_pending = bool(data.get("release_pending",false))
 	travel_from = Codec.to_pose(data.travel_from) if not data.get("travel_from",[]).is_empty() else null
 	if ride != null:ride.apply(data.get("ride",{}))
@@ -1346,33 +1334,6 @@ func _slot_gate_error(spec: Dictionary) -> String:
 	if not str(spec.get("receiver_support","")).is_empty() or str(spec.get("slot","")).is_empty():return ""
 	if not str(game.model.assemblies[spec.owner].slots[spec.slot]).is_empty():return ""
 	return game.equipment.slot_state_error(spec.owner,spec.slot)
-
-func _journey_undo(subject: String) -> Dictionary:
-	if not game.model.assemblies.has(subject):return {"handled":false,"error":""}
-	# The dial still targets the engine until the crane takes its weight.
-	if subject==uid and config.spec.get("source_station",false) and attached_count()>0 and not _installed():
-		return {"handled":true,"error":AssemblyModel.LAND_ENGINE}
-	var history: Array = game.model.assemblies[subject].history
-	if history.is_empty():return {"handled":false,"error":""}
-	var sid: String = history.back().slot
-	var spec: Dictionary = game.model.slot_definition(subject,sid)
-	if spec.get("undo_requires_support","") != support:return {"handled":false,"error":""}
-	var active_security: Array = game.leg_content.robot.security_slots.get(task,[])
-	if subject!=load_owner or sid not in active_security:
-		for key in tasks:
-			if tasks[key].owner==subject and sid in game.leg_content.robot.security_slots.get(key,[]):reacquire = key
-		# A rider cannot lift a landed load back off (crane_ride._route_hold).
-		if ride != null and ride.ridden(reacquire):return {"handled":true,"error":_landed_undo_error(reacquire)}
-		return {"handled":true,"error":"Attach the crane before undoing this connection."}
-	# Nor once the magnets are off: they engage only at a pickup. The bolts stay in.
-	if ride != null and ride.ridden(task) and (raised or station != "receiver" or attached_count() == 0):return {"handled":true,"error":_landed_undo_error(task)}
-	if attached_count()!=required_ends or raised or not motion.is_empty() or station != "receiver" or not _receiver_error().is_empty():return {"handled":true,"error":"Attach the crane before removing retention."}
-	if assembly_payload and game.model.assemblies[uid].slots.values().any(func(value):return not value.is_empty()):return {"handled":true,"error":"Remove dependent construction before undoing this module’s structural retention."}
-	if sid == slot:return {"handled":true,"error":_landed_undo_error(task) if ride != null and ride.ridden(task) else "Lift the %s off its seat first." % _load_name()}
-	return {"handled":false,"error":""}
-
-func _landed_undo_error(key: String) -> String:
-	return "Leave the %s in place. The crane cannot take it back." % PlayerNames.inline(PlayerNames.short(_load_title(key)))
 
 func _configure_rig_bar() -> void:
 	if not is_instance_valid(rig_bar):return

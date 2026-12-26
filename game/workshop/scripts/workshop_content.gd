@@ -184,8 +184,6 @@ static func _apply_engine_fit(data: Dictionary, content: Dictionary) -> void:
 	apply_definitions(data,fit)
 	content.sources.merge(fit.sources,true)
 	content.parts.append_array(fit.items)
-	for task in ["upper_engine","lower_engine"]:
-		content.robot.security_slots[task] = fit.assembly_patches.left_leg.set.milestones[task+"_secured"]
 	for field in fit.crane_rigging:content.supports.crane_rigging[field].append_array(fit.crane_rigging[field])
 	for build in content.builds:
 		if build.id in fit.homes:build.merge(fit.homes[build.id],true)
@@ -225,7 +223,6 @@ static func _apply_leg_armour(data: Dictionary, content: Dictionary) -> void:
 	content.supports.merge(armour.supports,true)
 	for field in armour.crane_rigging:content.supports.crane_rigging[field].append_array(armour.crane_rigging[field])
 	content.equipment.parts.merge(armour.crane_parts,true)
-	content.robot.security_slots.merge(armour.security_slots,true)
 
 ## The left knee's two cylinders, built from parts on the workbench
 ## (tools/author_knee_cylinders.py).

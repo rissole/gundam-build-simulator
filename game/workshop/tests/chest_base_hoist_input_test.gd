@@ -1,7 +1,7 @@
 extends "res://tests/kit/floor_hoist_section.gd"
 ## What the floor hoist brings to the chest's base, by real input: a rear foot hooked on at
 ## the chest rack, turned by hand as it hangs, let down level with its place, rolled in from
-## the side till it is home, and unhooked; Z hooks it on again. Supplied: the pages before,
+## the side till it is home, and unhooked. Supplied: the pages before,
 ## and the drive from the rack to the lift (floor_hoist_rack_input_test and its section have
 ## the way out of the rack).
 const RoundTrip=preload("res://tests/kit/save_roundtrip.gd")
@@ -99,11 +99,6 @@ func bring(sid: String, last: bool) -> bool:
 	await let_down(func():return hoist._slack()>.05)
 	await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
 	expect(hoist.load_uid.is_empty() and game.model.assemblies[BASE].slots[sid]==uid and game.model.items[uid].location=="installed","unhooked, it is fitted: "+shown())
-	if last:
-		game.hud.manual_id=BASE;await driver.tap(KEY_Z);await frames(5)
-		expect(hoist.load_uid==uid and hoist.home_in() and game.model.assemblies[BASE].slots[sid].is_empty(),"Z hooks it on again where it stands: "+game.hud.toast_label.text)
-		await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
-		expect(game.model.assemblies[BASE].slots[sid]==uid,"and off again")
 	said.clear();await push(KEY_S,func():return hoist.hook().distance_to(home.origin)>1.2,300)
 	expect(hoist.hook().distance_to(home.origin)>1.1 and said.is_empty(),"and the hoist rolls away empty: "+str(said))
 	return game.model.assemblies[BASE].slots[sid]==uid

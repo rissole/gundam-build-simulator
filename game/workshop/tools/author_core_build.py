@@ -29,7 +29,7 @@ SHELL, SHELL_ROOT, SHELL_PAGES = "power_core", "PC-201__001", 3
 SADDLES, SPARE_STAND = "core_saddles", "core_shell_stand"
 LAYOUT = ASSETS / "workshop-layout.json"
 PART_IDS = {"core_coil": "PC-130", "core_lead": "PC-131"}
-# Wound by the winder, so a layer is one part that is undone back into stock.
+# Wound by the winder, so a layer is one part.
 # The outer one is never in the hand: the winder's first turn takes it. Its slot
 # says so (`wound`): no hand prompt asks for it, no geometry review places it.
 WINDING = ("pc-307", "pc-309")
@@ -201,7 +201,7 @@ def shell(core):
     whole = core["assemblies"][SHELL]
     pages = whole["pages"][:SHELL_PAGES]
     slots = {sid: whole["slots"][sid] for page in pages for sid in page["slots"]}
-    # Everything stands on the first rail, so it is the last piece undone.
+    # Everything stands on the first rail.
     slots["PC-202__001"] = dict(slots["PC-202__001"], requires=[SHELL_ROOT])
     made = {key: value for key, value in whole.items() if key != "carry_class"}
     return dict(made, title="Core shell", pages=pages, slots=slots, root_slot=SHELL_ROOT, frame_source=SHELL_ROOT, milestones={"ready": list(slots)},
@@ -262,8 +262,6 @@ def document():
                 made["pose_source"] = WOUND_SOURCE
             if sid in AIM:
                 made["target_offset"] = AIM[sid]
-            if kind in WINDING:
-                made["undo_to"] = "bin"
             if kind == OUTER:
                 made["wound"] = True
             if kind in LOCK_KINDS:

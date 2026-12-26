@@ -378,14 +378,6 @@ func hand_turn(kind: String) -> float:
 		if is_nan(first):first = seat[2]
 	return 0.0 if is_nan(first) else first
 
-## Removing a fitted component into the hands needs the same reach and a clear
-## sightline; the fitted component itself may stand in front of the connection.
-func removal_access(owner: String, sid: String) -> String:
-	var point: Vector3 = slot_point(owner,sid)
-	if game.camera.global_position.distance_to(point) > game.REACH:return "Out of reach"
-	if not game._visible(point,receiving_bodies(owner,sid),true):return game.targeting.sight_refusal(point,receiving_bodies(owner,sid),true)
-	return ""
-
 func drop(to_bin: bool = false) -> void:
 	var uid: String = game.model.release_item("bin" if to_bin else "loose")
 	if uid.is_empty():return
@@ -835,7 +827,7 @@ func interact(all_stock: bool = false) -> void:
 		"assembly":
 			var owner: String = target.build
 			var assembly: Dictionary = game.model.assemblies[owner]
-			if not assembly.parent.is_empty():game.hud.toast("The assembly is mounted. Undo its installation in the parent manual.");return
+			if not assembly.parent.is_empty():game.hud.toast("Leave the %s mounted." % Names.inline(Names.assembly(game.model,owner)));return
 			if assembly.location == "held":return
 			# A fixture may hold a build on its station.
 			var held_by: String = game.equipment.busy_reason("build:"+owner)

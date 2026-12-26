@@ -25,12 +25,9 @@ func pipes() -> void:
 	expect(asks("thigh_harness")=="harness_ring","the harness in, its page asks for the collar: "+asks("thigh_harness"))
 	if not await worked("harness_ring"):return
 	expect(asks("thigh_harness")=="done","and is done: "+asks("thigh_harness"))
-	var said: Dictionary=game.equipment.undo(LEG)
-	expect(filled("thigh_harness") and said.error=="Turn back the harness collar first.","undo names the collar: "+str(said))
 	if not await worked("harness_ring",false):return
-	driver.tap(KEY_Z);await frames(6)
-	expect(not filled("thigh_harness") and game.model.held_item()=="LG-510__001","Z takes the harness off into the hands: "+game.model.held_item())
-	if not await seated("thigh_harness") or not await worked("harness_ring"):return
+	expect(game.model.assemblies[LEG].slots.thigh_harness=="LG-510__001","Opening the collar preserves the harness identity")
+	if not await worked("harness_ring"):return
 	expect(asks("thigh_harness")=="done" and game.model.integrity_errors().is_empty(),"and it goes back: "+str(game.model.integrity_errors()))
 
 ## A part taken from its shelf in both hands, walked off, up the inner side's stair and fitted.

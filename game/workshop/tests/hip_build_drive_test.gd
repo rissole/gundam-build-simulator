@@ -80,13 +80,8 @@ func socket_turnover() -> void:
 	expect(command(hip,"turn:socket_stand_l"),"the stand turns the socket upright")
 	expect(hip.source_error("socket_l").is_empty() and offered("socket_l"),"the upright socket is the next trip: "+crane.next_route())
 	expect(not hip.placement_error("socket_l","liner").is_empty(),"bowl work is refused once the socket is upright")
-	# A part removed after the turn: the stand turns back bowl-up to refit it.
-	expect(game.model.undo("socket_l").ok,"a catch comes off the upright socket")
-	game.components.sync("socket_l")
-	expect(hip.source_error("socket_l")=="Fit the liner and catches first." and not offered("socket_l"),"the unprepared socket cannot fly: "+hip.source_error("socket_l"))
 	expect(command(hip,"turn:socket_stand_l") and hip.stands.socket_stand_l==0.0,"the stand turns back bowl-up")
-	stages._fill("socket_l")
-	expect(command(hip,"turn:socket_stand_l") and offered("socket_l"),"refitted and upright again, the socket is the next trip: "+crane.next_route())
+	expect(command(hip,"turn:socket_stand_l") and offered("socket_l"),"upright again, the socket is the next trip: "+crane.next_route())
 
 ## The yoke and cradle are pre-dressed on the floor rack; the cradle and the
 ## yoke's ring bolts wait for the yoke to be on the hip.
@@ -141,7 +136,6 @@ func bench_batch() -> void:
 	stages._fill("cyl_1",["index_pin"])
 	expect(not game.model.assemblies.cyl_1.slots.index_pin.is_empty(),"the index pin goes in once its rail is fitted")
 	expect(Names.work_place(game.model,"cyl_2")=="workbench" and game.model.assembly_access_error("cyl_2","rod")=="Put the hip cylinder on the workbench first.","a loose cartridge's refusal names the workbench, not a stand: "+game.model.assembly_access_error("cyl_2","rod"))
-	expect(game.undo_station("cyl_2").ends_with("_span") and game.undo_station("cyl_2")!="bench_1_span" and not game.undo_station("roll_drive").ends_with("_span") and game.undo_station("roll_drive") not in ["prep","prep2"],"an unmounted cartridge goes back to a free long hold, other work to a free stand on another bench: %s, %s"%[game.undo_station("cyl_2"),game.undo_station("roll_drive")])
 	stages._fill("cyl_1")
 	expect(game.model.milestone("cyl_1","ready") and game.equipment.busy_reason("build:cyl_1").is_empty() and SolidHandling.fits_station(body,span,game.station_hold("cyl_1")),"the finished cartridge is free to lift and still fits its hold")
 

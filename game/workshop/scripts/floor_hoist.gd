@@ -1016,24 +1016,6 @@ func heavy_sources(owner: String, sids: Array) -> Array[Dictionary]:
 func _cart_far(owner: String, sid: String) -> bool:
 	return _flat(_cart().global_position-game.components.slot_point(owner,sid)).length() > CART_NEAR
 
-## Z over a part it fitted last hooks it on again where it stands.
-func undo(owner: String) -> Dictionary:
-	if not game.model.assemblies.has(owner) or game.model.assemblies[owner].history.is_empty():return {"handled":false,"error":""}
-	var step: Dictionary = game.model.assemblies[owner].history.back()
-	if game.components.mover(owner,step.slot) != self:return {"handled":false,"error":""}
-	var uid: String = step.uid;var at: Variant = _home_in(owner,step.slot,uid)
-	if game.model.hands_occupied():return {"handled":true,"error":game.model.set_down_first()}
-	if not load_uid.is_empty():return {"handled":true,"error":_ask(["unhook"],"Unhook the %s first."%_named(load_uid))}
-	laid[uid] = at
-	var error := _hook_error(uid)
-	if error.is_empty():error = game.equipment_access_error(owner)
-	if not error.is_empty():laid.erase(uid);return {"handled":true,"error":error}
-	var result: Dictionary = game.model.undo_supported(owner,SUPPORT)
-	if not result.ok:laid.erase(uid);return {"handled":true,"error":result.error}
-	_take(uid);game.components.sync(owner);_find_place();_came_out = false
-	_reconcile();_pose();game.hud.refresh()
-	return {"handled":true,"error":""}
-
 func _take(uid: String) -> void:
 	load_uid = uid;seated = true;_bob = laid[uid].origin;_drift = Vector2.ZERO;_yaw_speed = 0.0
 	_yaw = (laid[uid] as Transform3D).basis.get_euler().y;_yaw_from = wrapf(_yaw-global_rotation.y,-PI,PI);_say("clack",-8)

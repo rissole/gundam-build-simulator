@@ -7,6 +7,22 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 The player questioned the value of Z now that fitting is constrained and asked how much work removing it saves. Keep physical releases, lift-off and recovery independent of the keyboard shortcut. The power core must be able to leave its rig in both build orders before retiring Z. A separate pause-menu action for loose parts remains an option.
 
+### Assembly recovery changes, 2026-12-27
+
+The [removal plan](handoff/swarm/assembly-undo.md) keeps machine returns before fastening. Earlier Z questions are retired without a player verdict. Loose-part recovery in the pause menu remains an option.
+
+- Pause controls “Z Undo”, completed chest base and core shell “Undo”, return-to-hands toast and all Z-only refusals → removed.
+- “Recovery and undo” → “Recovery”. Both leg pages replace crane teardown with “Before fitting the shin, open the foot clamp, raise the clamp lift and tip the foot upright.” The shin connection drops “Undo it before separating foot and shin.”
+- Both hip pages “Reacquire support and recover” → “Lower the unfastened leg”. The Z sequence → “Before fitting hip retention, hold Lower on the tower to take the leg off.” The existing Lower prompt is available immediately after seating.
+- “Undo the core shell…” → “Take the narrow keel rail off the heavy module rig first.” for the bare rail, “Finish the core shell first.” for a partial shell, or “Crane the power core into the chest first.” for a finished shell.
+- “Undo the outer layer…” → “Restock the outer strip first.” “Undo the ‹part› on another build first.” → “Return the ‹part› to stock first.”
+- Instructions to detach mounted builds → “Leave the ‹build› mounted.” or “Leave the ‹build› on the ‹parent›.” “Undo the ‹build› down to its first piece first.” → “Leave the ‹build› on its support.”
+- “Remove the ‹part› first.”, “Unfasten ‹load› first.” and similar retention and gate refusals → “Leave the ‹part› in place.” New support guards include “Seat the load first.” and “Check the load connection.”
+- “Remove the keel bolts first.” → “Leave the keel bolted in place.” “Remove hip retention first.” → “Fit the hip retention and lock pins first.” or “Release the leg clamps first.” “Remove the leg’s later parts first.” → “Leave the foot on the leg.”
+- Requests to remove dependent construction → “Leave the chest on the hip.”, “Leave the hip assembly on the gantry.” or “Keep the hip hooks closed.” Shoulder retention removal → “Leave the arm on the shoulder.” “Close the backpack, or undo its connections first.” → “Close the backpack first.”
+- “Remove the backpack before working on the core.” → “Leave the core behind the backpack.” “Remove the sole carrier to raise the prop.” → “Keep the prop below the sole carrier.” “Take the head cover off first.” → “Leave the covered crank in place.”
+- Requests to remove closures or a service harness → “Leave the magnetic connectors off the ‹receiver›.” or “Leave the arm on the shoulder.”
+
 ## Workshop look, played by the user 2026-12-26
 
 On main since 26 Dec 11:52. **Load:** "Left-foot frame" (`./play.command -- --stage=foot`); the first three show as soon as the stage loads.
@@ -692,12 +708,12 @@ All four: **Load** "Left-foot frame" (`./play.command -- --stage=foot`).
 - [ ] **Go to** the same step, load the rail and push the trolley to the foot. **Judge:** is it plain that the gold glow on it means "take this one"?
 - [ ] **Go to** the way past the foot cradle to the benches, with the trolley. **Judge:** is it roomy enough? The way is
   1.75 m wide since the arm rig's floor rails lost 0.7 m of unused length (was 1.05); the leg rig's plinth still leaves 5 cm.
-- [ ] **Go to** the same step, fit the rail off the trolley, then press Z. **Judge:** is it clear that the rail went back to the trolley?
+- **Retired with Z, 2026-12-27.** **Go to** the same step, fit the rail off the trolley, then press Z. **Judge:** is it clear that the rail went back to the trolley?
 - [ ] **Load** "Left-leg docking" (`./play.command -- --stage=left_leg_dock`). **Go to** STEP 3 OF 21, "Fasten retaining half 1". **Judge:** do bolts go in without a hitch?
 - [ ] **Load** "Backpack delivery" (`./play.command -- --stage=backpack`). **Go to** STEP 4 OF 6, "Attach the backpack struts". **Judge:** can you find and work the struts from the ropes? Skip it if the tall boosters come first.
 - [ ] **Load** "Left-foot frame". **Go to** STEP 1 OF 18, "Outer rear rail", as it loads; push the trolley, then pull it back. **Judge:** do the casters look right as they swing round?
 - [ ] **Go to** the same step, put the rail on the side rack. **Judge:** does it look odd that the empty arms vanish where a part takes their place?
-- [ ] **Load** "Left-foot hinge, drives and wiring" (`./play.command -- --stage=foot_drives`). **Go to** STEP 2 OF 34, "Lever clevis"; skip it, wind the forefoot on, press Z.
+- **Retired with Z, 2026-12-27.** **Load** "Left-foot hinge, drives and wiring" (`./play.command -- --stage=foot_drives`). **Go to** STEP 2 OF 34, "Lever clevis"; skip it, wind the forefoot on, press Z.
   **Judge:** is it clear why Z refuses?
 - [ ] **Load** "Hip frame" (`./play.command -- --stage=hip_frame`), as it loads. **Judge:** do the gallery corners still flicker?
 
@@ -1023,7 +1039,7 @@ parts the player fits at the leg rig. Checked headlessly; not seen in play.
   height did you use?
 - [ ] Aim at each clamp's latch and press E: is the swing visible, and is the
   latch easy to hit beside its bolt?
-- [ ] Undo a clamp with its latch shut, then open the latch and undo again.
+- **Retired with Z, 2026-12-27.** Undo a clamp with its latch shut, then open the latch and undo again.
 - [ ] The harness's strapped bundle stays on the docked leg until its branches
   connect in later steps. Does it look deliberate?
 - [ ] A clamp off the leg shows its latch shut; bolted on, it starts open.
@@ -1207,7 +1223,7 @@ yet played by a person.
 - [ ] Riding them in: over the open upper gantry, down beside the leg, then the
   last 0.5 m level. The crossing must follow the lane in front of the gantry;
   cutting the corner stops at the gantry.
-- [ ] A landed crane plate and its screws can't be undone (as with every crane load).
+- **Retired with Z, 2026-12-27.** A landed crane plate and its screws can't be undone (as with every crane load).
 - [ ] Three crane trips in a row at the gantry: too much of the same?
 - [ ] The stays float off the upper-leg beam (0.28 m): they fit the planned beam
   model, not today's stand-in. Not hidden on purpose.
@@ -1267,7 +1283,7 @@ Checked by automated tests (`crane_controls_test`: view, reach and aim on every 
   leave the controls?
 - [ ] From the far edge of a pickup or landing ring the panel can cover up to about a
   seventh of the load or its place. Does that bother you?
-- [ ] Z on a bolt after you release the magnets now leaves the load where it is, even
+- **Retired with Z, 2026-12-27.** Z on a bolt after you release the magnets now leaves the load where it is, even
   with the crane still over it. Is that right?
 
 Text, old → new:
@@ -1321,7 +1337,7 @@ at each phase). To judge in play:
 - [ ] Do you find the console when the platform is out of reach, from the marker alone?
 - [x] Question: the console works from the floor only when you walk to it. From the far
   end of the parts hall that is a long walk; is one console enough? Answered: "one teleporter is enough" (user, 2026-12-26).
-- [ ] Question: undo (Z) can no longer send the crane back for a load it has landed by
+- **Retired with Z, 2026-12-27.** Question: undo (Z) can no longer send the crane back for a load it has landed by
   a ridden trip; it says to leave the load in place. Is that right?
 
 Text, old → new:
@@ -2540,8 +2556,8 @@ Cut with the jig: "Cylinder jig: Set neutral / Release neutral / Open clamps / C
 The 296 text-rule hits are down to 17: 10 hip cylinder-jig strings the hip-cylinders branch removes on merge, and 7 menu and save notices (pause menu, stage picker, save notice) that are status, not instructions, kept as false positives for the lead to confirm. About 150 hits were developer diagnostics (save validation, model invariants, asserts, stage-runner checks) that no player sees: the rules now skip them (`tools/player_text.py` `DEV_FUNCS`), and they are not reworded. A question ("Restart this build from the beginning?") now counts as asking for a choice. Rewording follows AGENTS.md (one reason plus a next action, named things, no "aft"), so it needed no approval sheet (user, 2026-12-23); object in play to anything below. "‹…›" is a name filled in by the game.
 
 - [ ] Do the new refusals read right in play, and is each next action true where you meet it?
-- [ ] Silent now (nothing to do, so no text): Z with nothing to undo, Z on the supplied right foot and on the released orientation door lock (like S14); drop with empty hands; a Stop key with nothing moving (the press does nothing, no refusal); the pocket-return key (the pocket bar shows it). OK?
-- [ ] Cut as success toasts the result already shows: "Undid the last action in ‹manual›.", "Undid the last installation with equipment support.", "Returned %d pieces to their drawer.", and the crane console's "The crane stops automatically at its destination." OK?
+- [ ] Silent now (nothing to do, so no text): drop with empty hands; a Stop key with nothing moving (the press does nothing, no refusal); the pocket-return key (the pocket bar shows it). OK?
+- [ ] Cut as success toasts the result already shows: "Returned %d pieces to their drawer.", and the crane console's "The crane stops automatically at its destination." OK?
 
 **Foot cradle and foot rig**
 - "The foot is on the sole support." → "The foot is on the sole support. Use the foot rig."
@@ -5791,7 +5807,7 @@ workshop) and later `./play.command -- --stage=pelvis`.
 - [ ] Holding a part shows "For: <step> · <chapter>". Useful or noise?
 - [ ] Hip assembly delivery (`--stage=pelvis` is past it; start fresh or after the foot): pins, crane trip and gantry jaws are each a checklist item.
 - [ ] Left leg: **Deliver the foot** is a new crane step before docking. Then docking, shin, flange (release and park), fork, axle, beam.
-- [ ] Z undoes in the build you aim at, otherwise in the current step's build.
+- **Retired with Z, 2026-12-27.** Z undoes in the build you aim at, otherwise in the current step's build.
 - [ ] Steps not yet converted still show prose. Note the worst ones to convert next.
 
 ## Stages

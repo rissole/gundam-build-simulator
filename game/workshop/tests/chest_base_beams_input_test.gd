@@ -1,6 +1,6 @@
 extends "res://tests/chest_base_posts_input_test.gd"
 ## The base's track beams by real input: slid from their shelf onto the parts trolley, hooked off its
-## deck by the floor hoist beside the lift, lowered onto the arms, let go; Z hooks the last one on again.
+## deck by the floor hoist beside the lift, lowered onto the arms, let go.
 ## Supplied: the pages before, and the drives.
 const AT_LIFT:=Vector3(-10.3,0,9.4)
 var trolley: Node3D

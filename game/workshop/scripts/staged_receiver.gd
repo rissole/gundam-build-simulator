@@ -207,13 +207,13 @@ func _seat_holds() -> bool:
 
 func rig_error(action: String, _point: String) -> String:
 	if action=="detach" and not retained() and not _seat_holds():return "Fit all receiver retention before releasing a magnetic connector."
-	if action=="attach" and spec.closure_slots.any(func(sid):return _has([sid])):return "Remove the closures of "+_title()+" before refitting the magnetic connectors."
+	if action=="attach" and spec.closure_slots.any(func(sid):return _has([sid])):return "Leave the magnetic connectors off the "+_title().to_lower()+"."
 	return ""
 
 func departure_error() -> String:
 	if not _attached() and (retained() or _seat_holds()):return ""
 	if rigged() and not spec.retention_slots.any(func(sid):return _has([sid])) and not spec.closure_slots.any(func(sid):return _has([sid])):return ""
-	return "Remove its retention with the crane attached first."
+	return "Leave the %s in place." % _title().to_lower()
 
 func placement_error(owner: String, sid: String) -> String:
 	if owner!=spec.owner:return ""
@@ -227,15 +227,3 @@ func placement_error(owner: String, sid: String) -> String:
 
 func access_error(owner: String) -> String:
 	return "Seat the payload before working on it." if owner==spec.uid and not active else ""
-
-func undo(owner: String) -> Dictionary:
-	if owner!=spec.owner or game.model.assemblies[owner].history.is_empty():return {"handled":false,"error":""}
-	var sid: String=game.model.assemblies[owner].history.back().slot
-	if sid in spec.get("captive_slots",[]):
-		if not active or spec.closure_slots.any(func(slot):return _has([slot])):return {"handled":true,"error":"Open the closures before releasing a captive fastener."}
-		var result: Dictionary=game.model.undo_supported(owner,game.model.slot_definition(owner,sid).source_supports[0])
-		if result.ok:game.components.sync(owner)
-		return {"handled":true,"error":"" if result.ok else result.error}
-	if sid in spec.closure_slots and released_operations.values().any(func(value):return value):return {"handled":true,"error":"Re-engage the local restraints of "+_title()+" before opening its closures for correction."}
-	if sid in spec.retention_slots and not rigged():return {"handled":true,"error":"Lower the matching crane and attach every end before removing retention."}
-	return {"handled":false,"error":""}

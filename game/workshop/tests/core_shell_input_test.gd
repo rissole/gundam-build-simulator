@@ -1,7 +1,7 @@
 extends "res://tests/kit/bed_input.gd"
 ## The core shell by real input from the floors the player stands on: INSERT, the
 ## narrow keel rail from its shelf onto the saddles and off again, every piece of the
-## three pages by hand, the refusals on the way, undo down to the bare rail, save and load.
+## three pages by hand, the refusals on the way, save and load.
 const Saddles = preload("res://scripts/core_saddles.gd")
 const Save = preload("res://scripts/workshop_save.gd")
 const SHELL := "power_core"
@@ -63,11 +63,6 @@ func floors(point: Vector3) -> Array:
 func aim_saddles() -> bool:
 	return await aim_from_floor("beside the rig, at the saddles",func():return saddles.places[Saddles.RIG].origin,func():return target().get("type","") == "prep" and target().get("station","") == Saddles.RIG)
 
-## Z takes the last piece off the build whose manual is open.
-func undo() -> void:
-	game.hud.open_manual(SHELL)
-	driver.tap(KEY_Z);await frames(4)
-
 func saved(what: String) -> void:
 	var before := [at(SHELL),game.model.assemblies[SHELL].slots.duplicate(),game.runtime.node(SHELL).global_transform]
 	var path := "user://core_shell_input_test.json"
@@ -79,19 +74,14 @@ func saved(what: String) -> void:
 	expect(at(SHELL) == before[0] and game.model.assemblies[SHELL].slots == before[1] and game.runtime.node(SHELL).global_transform.is_equal_approx(before[2]),what+" stands as it was saved: "+at(SHELL))
 
 ## The prepared core on the rig (setup: as the crane leaves it) sends the shell to the
-## stand; there Z takes its last screw off, and a click puts it back.
+## stand intact.
 func on_its_stand() -> void:
 	expect(game.equipment.get_equipment("core_clamps").action_error("kit:bar") == game.equipment.get_equipment("core_clamps").CORE_FIRST,"the lid clamps keep off the shell on the rig")
 	game.model.assemblies.core.location = "support:bulky_fixture";supports.source_release = 0.0;supports._pose()
 	stand = Vector3.ZERO
 	await frames(6)
 	expect(at(SHELL) == "support:"+Saddles.STAND and game.runtime.node(SHELL).global_transform.is_equal_approx(saddles.places[Saddles.STAND]),"with the prepared core on the rig the shell stands on the stand: "+at(SHELL))
-	var last: String = game.model.assemblies[SHELL].history.back().slot
-	expect(await aim_from_floor("beside the stand, at the shell",func():return middle(SHELL),func():return target().get("undoes","") == SHELL and key_line() == "Z Undo"),"the shell can be aimed at on the stand and offers Z "+shown()+" / "+key_line())
-	driver.tap(KEY_Z);await frames(4)
-	expect(not filled(SHELL,last) and at(SHELL) == "support:"+Saddles.STAND,"Z takes off its last piece there: "+last+" "+toast())
-	await put(SHELL,last)
-	expect(game.model.milestone(SHELL,"ready"),"and it is whole again")
+	expect(game.model.milestone(SHELL,"ready"),"and it is still whole")
 	game.model.assemblies.core.location = "support:core_store";supports.source_release = 1.0;supports._pose()
 	await frames(6)
 	expect(at(SHELL) == "support:"+Saddles.RIG,"the core back on its stand, the shell is back on the rig: "+at(SHELL))
@@ -118,7 +108,7 @@ func keel_rails() -> void:
 	expect(await aim_saddles(),"the saddles can be aimed at from the floor: "+shown())
 	click();await frames(4)
 	expect(at(SHELL) == "station:"+Saddles.RIG and game.runtime.node(SHELL).global_transform.is_equal_approx(saddles.places[Saddles.RIG]),"a click lays it on the saddles: "+at(SHELL)+" "+toast())
-	expect(supports.action_error("template:chest") == Saddles.OFF_FIRST and supports.receiving_error("core","bulky_fixture") == Saddles.RAIL_FIRST,"INSERT and the crane name the rail in the way")
+	expect(supports.action_error("template:chest") == Saddles.RAIL_FIRST and supports.receiving_error("core","bulky_fixture") == Saddles.RAIL_FIRST,"INSERT and the crane name the rail in the way")
 	await saved("the bare rail on the saddles")
 	expect(await aim_from_floor("at the rail on the saddles",func():return game.runtime.node(SHELL).global_position,func():return target().get("type","") == "assembly"),"it can be aimed at there "+shown())
 	driver.tap(KEY_E);await frames(3)
@@ -128,6 +118,3 @@ func keel_rails() -> void:
 	expect(at(SHELL) == "support:"+Saddles.RIG and page_done(SHELL,0),"with the wide rail on, the rig holds both and page 1 is done: "+at(SHELL))
 	expect(not game.model.move_assembly(SHELL,"held").is_empty(),"the pair can't be carried off")
 	await saved("both rails")
-	await undo()
-	expect(at(SHELL) == "station:"+Saddles.RIG and not filled(SHELL,WIDE),"undone, the narrow rail lies loose on the saddles: "+at(SHELL)+" "+toast())
-	await put(SHELL,WIDE)

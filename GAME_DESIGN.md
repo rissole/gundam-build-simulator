@@ -123,11 +123,9 @@ Feedback should distinguish incompatible parts, missing prerequisites, and out-o
 
 Recommended presentation refinement: show names alongside IDs and scope suggestions to the targeted assembly/connection. Make clear when a completed subassembly is needed. A long unfiltered list of every available part in the entire foot would be difficult to use.
 
-## Undo and completion
+## Assembly recovery and completion
 
-Undo applies to build actions through a simple history. It does not rewind general walking, carrying, or storage organisation. Arbitrary mechanical disassembly was proposed earlier; the user's selected approach is simple build-history undo.
-
-The exact history scope across multiple builds, return location for undone pieces, and behavior when a subassembly has already been installed into a parent still need implementation rules. Undo must preserve part counts and dependency validity.
+Fitted parts stay in place. The model records build history for progress, saves and supported equipment operations. Only a machine that supports an unfastened load may take it back where the route permits. Keep stock identities, prerequisites and retention intact. New builds need a way forward from every permitted placement order.
 
 Completing a significant assembly produces a sound and glow. Functional demonstrations, actuator motion tests, extra reward systems, and elaborate completion cinematics are not required for this baseline.
 
@@ -161,7 +159,7 @@ The full foot retains all 516 fastener pieces. Each small-part pocket can hold 2
 
 ## Open details and record maintenance
 
-Godot is selected for the playable workshop. Its [README](game/workshop/README.md) records implemented control bindings, carry classifications, reach, undo behavior and current limits. These are prototype defaults rather than locked full-game tuning. The supported-foot and expanded leg workshops have separate local saves. Full-game progression and replenishment rules remain open.
+Godot is selected for the playable workshop. Its [README](game/workshop/README.md) records implemented control bindings, carry classifications, reach, recovery behavior and current limits. These are prototype defaults rather than locked full-game tuning. The supported-foot and expanded leg workshops have separate local saves. Full-game progression and replenishment rules remain open.
 
 Update this file when gameplay decisions are accepted. Keep proposals visibly separate from agreed rules. Update the robot specifications only when the robot itself changes. Import or optimization work must preserve the source assets and inventory unless a later decision explicitly changes them.
 
@@ -187,13 +185,13 @@ Subsequent feedback: the user is fairly happy with the heel-pad demo and wants t
 
 Prove that separation with another differently structured subassembly on the same station before expanding to the full foot. A second identical pad helps assess organisation and independent progress, but by itself does not prove that the construction system supports other kinds of machinery. This generic-system work has not been implemented in the feedback pass.
 
-The desktop-first, future-AR direction also requires separating gameplay actions from input and presentation. Collection, selection, carrying, placement, and undo should operate on shared assembly/inventory state. Desktop camera targeting and carry poses are input-specific choices; later AR targeting and tracked poses should invoke the same rules. Keep physical identities, capacity, prerequisites, connection reach, and completion independent of keyboard bindings, HUD widgets, and headset APIs. This is an architectural direction for the next implementation pass, not a claim that the current demo already provides those boundaries.
+The desktop-first, future-AR direction also requires separating gameplay actions from input and presentation. Collection, selection, carrying, placement, and equipment returns should operate on shared assembly/inventory state. Desktop camera targeting and carry poses are input-specific choices; later AR targeting and tracked poses should invoke the same rules. Keep physical identities, capacity, prerequisites, connection reach, and completion independent of keyboard bindings, HUD widgets, and headset APIs. This is an architectural direction for the next implementation pass, not a claim that the current demo already provides those boundaries.
 
 ## Two-pad workshop implementation
 
 Increments 1 and 2 introduced the two-pad regression scene, which contains both heel pads and 24 hardware pieces, with shared hardware stock and two interchangeable preparation stations. Either prepared pad fits either compatible heel position. The parent foot owns seating and fastening; each child retains its four sleeves and physical identity.
 
-The shared assembly model reads authored types, slots, prerequisites, milestones, and manual references. The parent and child manuals retain independent pages and show model-based illustrations. Looking at another build does not replace the selected manual. Undo acts on the selected manual; installed children must be detached through parent history before their internal preparation can be undone. Mount undo uses a free preparation station and explains when none is available.
+The shared assembly model reads authored types, slots, prerequisites, milestones, and manual references. The parent and child manuals retain independent pages and show model-based illustrations. Looking at another build does not replace the selected manual.
 
 The original single-pad loop remained a regression scenario until 2026-10-25. The construction model is independent of desktop input. The actuator extension is described below; local save/load is implemented as described below, while AR support remains a later increment. See the [workshop README](game/workshop/README.md) for controls and verification.
 
@@ -204,14 +202,14 @@ Increment 3 adds the complete pitch actuator and its installation to the default
 
 FA-513 starts on the floor beside preparation C; the player picks up the motor and suspends it at the empty station. The exposed drive is built first, supported by the preparation fixture. FA-510 is added after the rod, on page 7. Rear-access motor screws and exterior radial retainer screws secure the drive before the caps close it. Fourteen authored child pages cover drive modules, shaft/rod retention, sensors, guide/seals, cap closure, both eyes, and the handoff. The parent manual covers base/ring clevises, their washers and bolts, seating the completed child, and both eye-pin keeper stacks. Prerequisites require internal work before closure and both secured clevises before mounting. Each physical build retains its manual page and progress.
 
-The compact action bar now represents ten persistent small-part pockets independently of the selected manual. Each stack holds up to 20 copies. Shelf components and whole assemblies use the assisted solid grip separately from those pockets. The first six pages need no barrel or transparency. The fitted barrel stays opaque: subsequent motor fastening uses the open rear, and retainer fastening uses exterior lands. Once the caps are secured, the assembly hides explicitly enclosed meshes, including in its placement preview; undo restores those internals without making the barrel translucent. Authored diagram geometry is cached across progress changes and normal play is capped at 60 FPS. Generous slot previews remain, with no precision threading or torque minigame.
+The compact action bar now represents ten persistent small-part pockets independently of the selected manual. Each stack holds up to 20 copies. Shelf components and whole assemblies use the assisted solid grip separately from those pockets. The first six pages need no barrel or transparency. The fitted barrel stays opaque: subsequent motor fastening uses the open rear, and retainer fastening uses exterior lands. Once the caps are secured, the assembly hides explicitly enclosed meshes, including in its placement preview. Authored diagram geometry is cached across progress changes and normal play is capped at 60 FPS. Generous slot previews remain, with no precision threading or torque minigame.
 
-Headless verification covers the actuator's complete build/install/undo path through the desktop adapter, source transforms and physics. Rendered review inspects changed manual stages and interfaces separately. The original single- and two-pad regressions remain available. Human assessment of cabinet layout, manual readability and the longer collecting loop is still needed. The later save/resume increment preserves progress in the default supported-foot workshop. The later scale playtest below motivates evaluating supported foot handling before further content expansion.
+Headless verification covers the actuator's complete build/install path through the desktop adapter, source transforms and physics. Rendered review inspects changed manual stages and interfaces separately. The original single- and two-pad regressions remain available. Human assessment of cabinet layout, manual readability and the longer collecting loop is still needed. The later save/resume increment preserves progress in the default supported-foot workshop. The later scale playtest below motivates evaluating supported foot handling before further content expansion.
 
 
 ## Pockets and wall storage rebuild
 
-The action bar is the source of truth for collected small items. E loads up to 20 available copies into an existing matching pocket or an empty pocket, then selects it. If all ten pockets are occupied by other types, E replaces the selected stack and returns those identities to their drawer. An empty drawer does not clear or change another pocket. B clears the selected stack anywhere. Undo returns small pieces to a suitable pocket or their drawer without replacing existing stock.
+The action bar is the source of truth for collected small items. E loads up to 20 available copies into an existing matching pocket or an empty pocket, then selects it. If all ten pockets are occupied by other types, E replaces the selected stack and returns those identities to their drawer. An empty drawer does not clear or change another pocket. B clears the selected stack anywhere.
 
 Cabinets sit against the wall with two low rows. Every drawer has its source part ID, cached source-mesh image, optional name, and available quantity. Small stock never exists as loose scene meshes or physics bodies. Hand-sized components remain on shelves and can be picked up with E and set down with Q. Installed small parts and valid attachment previews retain source geometry.
 
@@ -310,9 +308,9 @@ Preserve the specified interfaces: integral leg/arm balls seat in torso sockets 
 Evaluate a supported foot bay using the existing pad and pitch-actuator content before expanding the foot inventory. Retain the satisfying pockets, small preparation and pad-carry loop. Compare a fixed accessible pose with a deliberately repositioned fixture; test conveyance only after installation access feels good. The local save/resume increment below supports longer play sessions before further full-foot expansion.
 
 - Map every current installation slot to a usable work pose and standing/platform position. Verify actual connection reach, view/approach obstruction, upward sole access and outboard pitch hardware. A nearby fixture control must not make a distant connection attachable.
-- Verify support through frame growth, fixture movement, mounted children, undo and transfer. Fixture/pallet/scaffold are workshop equipment, not additional copies of robot inventory. Progress and manual position follow the physical build, independently of station or support.
-- Distinguish **prepared**, **positioned by equipment**, **seated**, and **secured**. Positioning alone must not fill retention slots, award completion or permit premature release. Undo returns an unsecured module to suitable support without losing its physical identities or requiring it to be hand-carried.
-- For future implemented changes, run the affected placement, ownership, mounted-transform, collision and undo checks. During fixture movement, children must remain attached between input and physics ticks. Loading/unloading must not duplicate bodies or allow equipment to bypass scenery.
+- Verify support through frame growth, fixture movement, mounted children and transfer. Fixture/pallet/scaffold are workshop equipment, not additional copies of robot inventory. Progress and manual position follow the physical build, independently of station or support.
+- Distinguish **prepared**, **positioned by equipment**, **seated**, and **secured**. Positioning alone must not fill retention slots, award completion or permit premature release. Where supported, the machine returns an unsecured module to suitable support without losing its physical identities or requiring it to be hand-carried.
+- For future implemented changes, run the affected placement, ownership, mounted-transform, collision and equipment return checks. During fixture movement, children must remain attached between input and physics ticks. Loading/unloading must not duplicate bodies or allow equipment to bypass scenery.
 - Human playtesting should assess whether the supported foot feels substantial, whether its connections are accessible without wrestling with the workpiece, and whether transport adds a satisfying scale transition without dominating construction. Rendered manual review remains separate and runs when explicitly requested.
 
 Before authoring later stages, detail the next component's actual parts and interfaces. Resolve fixture contact points, supported handoff rules, useful equipment controls, working heights and bay clearances through this prototype. Neither a physical load calculation nor a full crane simulation is required by the proposed gameplay.
@@ -325,7 +323,7 @@ The default 135-piece workshop keeps its existing child builds and adds a visibl
 
 Once both pads and the pitch actuator are secured, the upright foot can transfer 6.2 m along floor rails to a handoff area and return. This is a supported transport prototype; final robot hoists and elevators remain future work. Equipment moves at a controlled rate, stops for path obstructions, and pauses with the game. The foot retains its existing assembly identity and mounted children throughout.
 
-Placement and undo on the foot are available only while it is stationary in the work bay. The player must reach and see each real connection; equipment controls do not extend fastening reach. Construction on independent preparation stations remains available. The parent overview explains the bay controls and secured-transfer requirement without adding supplies to its component list.
+Placement on the foot is available only while it is stationary in the work bay. The player must reach and see each real connection; equipment controls do not extend fastening reach. Construction on independent preparation stations remains available. The parent overview explains the bay controls and secured-transfer requirement without adding supplies to its component list.
 
 Headless verification covers equipment behavior and the existing build rules. The user accepted the current workshop playtest after the refinements below on 2026-10-22. This records a human playtest, not a new rendered manual review.
 
@@ -414,7 +412,7 @@ foot at dispatch and player construction of the remaining structural leg. Its
 [implementation and acceptance ledger](design/game/history/leg-workshop-m3-plan.md)
 tracks the supported handoff, full construction, retention and holder release.
 On 2026-10-24 the user removed full reverse-sequence verification; existing
-supported undo remains for correcting mistakes. The user accepted the leg-bay
+supported equipment recovery remains for correcting mistakes. The user accepted the leg-bay
 equipment trials on 2026-10-23 and described the leg-to-robot journey as largely
 satisfying on 2026-10-24, requesting better measurement planning before
 expanding the workshop.

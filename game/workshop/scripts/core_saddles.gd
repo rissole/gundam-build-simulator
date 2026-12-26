@@ -17,7 +17,6 @@ const MANUAL_COMMANDS := [LOAD]
 const INSERT_FIRST := "Press INSERT to fit the core supports first."
 const LOWER_FIRST := "Lower the heavy module rig first."
 const CORE_FIRST := "Crane the power core into the chest first."
-const OFF_FIRST := "Undo the core shell and take the narrow keel rail off the heavy module rig first."
 const RAIL_FIRST := "Take the narrow keel rail off the heavy module rig first."
 var supports: Node3D
 ## Place -> where the shell's first rail lies there.
@@ -50,7 +49,11 @@ func station_error(_build: String = "") -> String:
 	if supports.moving or supports.height != 0:return LOWER_FIRST
 	return "" if _location(PREPARED) == "support:core_store" or game.model.assemblies[PREPARED].parent == "chest" else CORE_FIRST
 
-## The rig holds more than a bare rail; undone down to that, the rail is loose again.
+func clearance_error() -> String:
+	if lies_loose():return RAIL_FIRST
+	return CORE_FIRST if game.model.milestone(BUILD,"ready") else "Finish the core shell first."
+
+## The rig holds the shell once the second rail is on.
 func _model_changed() -> void:
 	var bare: bool = game.model.assemblies[BUILD].history.is_empty()
 	if lies_loose() and not bare:game.model.station_to_support(BUILD,RIG,RIG)
@@ -88,20 +91,6 @@ func _place(body: Node3D, pose: Transform3D) -> void:
 	body.global_transform = pose
 	body.force_update_transform()
 	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,pose)
-
-## Finished, the shell has no open connection to aim at, and the manual has gone on to
-## the coils: aimed at itself, Z still takes its last piece off.
-func controls() -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	if not _location().begins_with("support:") or not game.model.milestone(BUILD,"ready") or game.model.hands_occupied():return result
-	var body: Node3D = game.bodies[BUILD]
-	if game.camera.global_position.distance_to(body.global_position) > game.SNAP_DISCOVERY_RANGE+2.0:return result
-	var hit: Dictionary = game.targeting.pickup_surfaces.aim_hit(body,game.camera,game.SNAP_DISCOVERY_RANGE)
-	if hit.is_empty():return result
-	result.append(control_entry(body,"undo_shell",game.build_label(BUILD),.05,{"point":hit.point,"allowed":[body],"allow_body_hit":true,"undoes":BUILD,"held_key":"Z","verb":"Undo"}))
-	return result
-
-func action_error(action: String) -> String:return "" if action == "undo_shell" else super(action)
 
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func manual_subject(_objective: Dictionary) -> String:return "Heavy module rig"

@@ -53,7 +53,7 @@ func calf() -> void:
 	expect(error.is_empty() and crane._ready_error("inner_shell").is_empty(),"latched again, the shell may come: "+error+crane._ready_error("inner_shell"))
 	if not await ride_route("inner_shell",13.0):return
 	expect(filled("inner_shell") and not crane.secured(),"the stay holds the shell before its screws")
-	expect(game.equipment.control_error(latches,"clamp_2")=="Carry on with the build: the inner calf shell can't come off.","the shell holds the latches behind it shut: "+game.equipment.control_error(latches,"clamp_2"))
+	expect(game.equipment.control_error(latches,"clamp_2")=="Leave the inner calf shell in place.","the shell holds the latches behind it shut: "+game.equipment.control_error(latches,"clamp_2"))
 	var refused: String=game.model.placement_error(LEG,"inner_hatch","LG-460-B__001")
 	expect(refused=="Fit the W-36 washer first.","the hatch waits for the shell's screws: "+refused)
 	scene=await looked(NEAR)
@@ -72,12 +72,6 @@ func calf() -> void:
 	if not in_sight("inner_hatch_pin",scene) or not await bolt("inner_hatch_pin",scene):return
 	expect(asks("inner_hatch")=="done" and rail_refuses("Seat the outer calf shell with the crane."),"the hatch's page is done; the outer shell is next")
 	expect(crouched.is_empty(),"everything on the calf goes on standing: "+str(crouched))
-
-	# Undo takes the pin and hatch off into the hands, and they go on again.
-	for sid in ["inner_hatch_pin/bolt_1","inner_hatch_pin/washer_1","inner_hatch_pin"]:
-		if not await undo(sid):return
-	expect(game.model.held_item()=="LG-461__002","the hinge pin comes off into the hands: "+game.model.held_item())
-	if not await fit("inner_hatch_pin",30) or not await bolt("inner_hatch_pin"):return
 	drawn_once(23)
 
 ## The outer shell and hatch: the hip and foot clamps hold the leg while the crane

@@ -9949,8 +9949,7 @@
       "outer_cylinder/lower_bolt"
      ],
      "label": "LG-265-L · Outer thigh stay",
-     "merge_group": "thigh_armour_brackets",
-     "undo_to": "hands"
+     "merge_group": "thigh_armour_brackets"
     },
     "outer_stay/washer_1": {
      "accepts": "washer",
@@ -10019,8 +10018,7 @@
       "hydraulic_pipes"
      ],
      "label": "LG-266-L · Inner thigh stay",
-     "merge_group": "thigh_armour_brackets",
-     "undo_to": "hands"
+     "merge_group": "thigh_armour_brackets"
     },
     "inner_stay/washer_1": {
      "accepts": "washer",
@@ -10094,7 +10092,6 @@
      ],
      "label": "LG-270-L · Outer rear thigh stay",
      "merge_group": "thigh_armour_brackets_docked",
-     "undo_to": "hands",
      "access_policy": "mounted",
      "requires_state": {
       "all": [
@@ -10803,7 +10800,6 @@
      ],
      "label": "LG-271-L · Inner rear thigh stay",
      "merge_group": "thigh_armour_brackets_docked",
-     "undo_to": "hands",
      "access_policy": "mounted",
      "requires_state": {
       "all": [
@@ -11516,7 +11512,6 @@
      "source_supports": [
       "crane_rigging"
      ],
-     "undo_requires_support": "crane_rigging",
      "requires_state": {
       "machine": "line_couplings",
       "state": {
@@ -11542,8 +11537,7 @@
       0.003,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_cheek/bolt_1": {
      "accepts": "s-36140",
@@ -11557,8 +11551,7 @@
       0.018,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_cheek/washer_2": {
      "accepts": "lg-w36",
@@ -11572,8 +11565,7 @@
       0.003,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_cheek/bolt_2": {
      "accepts": "s-36140",
@@ -11587,8 +11579,7 @@
       0.018,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_cheek/washer_3": {
      "accepts": "lg-w36",
@@ -11602,8 +11593,7 @@
       0.003,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_cheek/bolt_3": {
      "accepts": "s-36140",
@@ -11617,8 +11607,7 @@
       0.018,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_cheek/washer_4": {
      "accepts": "lg-w36",
@@ -11632,8 +11621,7 @@
       0.003,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_cheek/bolt_4": {
      "accepts": "s-36140",
@@ -11647,8 +11635,7 @@
       0.018,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "outer_cheek": {
      "accepts": "lg-210-l",
@@ -11663,7 +11650,6 @@
      "source_supports": [
       "crane_rigging"
      ],
-     "undo_requires_support": "crane_rigging",
      "access_policy": "mounted",
      "requires_state": {
       "all": [
@@ -11929,8 +11915,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/bolt_1": {
      "accepts": "s-36140",
@@ -12070,8 +12055,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/washer_2": {
      "accepts": "lg-w36",
@@ -12211,8 +12195,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/bolt_2": {
      "accepts": "s-36140",
@@ -12352,8 +12335,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/washer_3": {
      "accepts": "lg-w36",
@@ -12493,8 +12475,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/bolt_3": {
      "accepts": "s-36140",
@@ -12634,8 +12615,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/washer_4": {
      "accepts": "lg-w36",
@@ -12775,8 +12755,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/bolt_4": {
      "accepts": "s-36140",
@@ -12916,8 +12895,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/washer_5": {
      "accepts": "washer",
@@ -13057,8 +13035,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/bolt_5": {
      "accepts": "s-24090",
@@ -13198,8 +13175,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/washer_6": {
      "accepts": "washer",
@@ -13339,8 +13315,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/bolt_6": {
      "accepts": "s-24090",
@@ -13480,8 +13455,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/washer_7": {
      "accepts": "washer",
@@ -13621,8 +13595,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/bolt_7": {
      "accepts": "s-24090",
@@ -13762,8 +13735,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/washer_8": {
      "accepts": "washer",
@@ -13903,8 +13875,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cheek/bolt_8": {
      "accepts": "s-24090",
@@ -14044,8 +14015,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_inner_plate": {
      "accepts": "lg-225-l",
@@ -14064,7 +14034,6 @@
      "source_supports": [
       "crane_rigging"
      ],
-     "undo_requires_support": "crane_rigging",
      "access_policy": "mounted",
      "requires_state": {
       "all": [
@@ -14330,8 +14299,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_inner_plate/bolt_1": {
      "accepts": "s-36140",
@@ -14471,8 +14439,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_inner_plate/washer_2": {
      "accepts": "lg-w36",
@@ -14612,8 +14579,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_inner_plate/bolt_2": {
      "accepts": "s-36140",
@@ -14753,8 +14719,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_inner_plate/washer_3": {
      "accepts": "lg-w36",
@@ -14894,8 +14859,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_inner_plate/bolt_3": {
      "accepts": "s-36140",
@@ -15035,8 +14999,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_inner_plate/washer_4": {
      "accepts": "lg-w36",
@@ -15176,8 +15139,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_inner_plate/bolt_4": {
      "accepts": "s-36140",
@@ -15317,8 +15279,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_outer_plate": {
      "accepts": "lg-220-l",
@@ -15341,7 +15302,6 @@
      "source_supports": [
       "crane_rigging"
      ],
-     "undo_requires_support": "crane_rigging",
      "access_policy": "mounted",
      "requires_state": {
       "all": [
@@ -15607,8 +15567,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_outer_plate/bolt_1": {
      "accepts": "s-36140",
@@ -15748,8 +15707,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_outer_plate/washer_2": {
      "accepts": "lg-w36",
@@ -15889,8 +15847,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_outer_plate/bolt_2": {
      "accepts": "s-36140",
@@ -16030,8 +15987,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_outer_plate/washer_3": {
      "accepts": "lg-w36",
@@ -16171,8 +16127,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_outer_plate/bolt_3": {
      "accepts": "s-36140",
@@ -16312,8 +16267,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_outer_plate/washer_4": {
      "accepts": "lg-w36",
@@ -16453,8 +16407,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "rear_outer_plate/bolt_4": {
      "accepts": "s-36140",
@@ -16594,8 +16547,7 @@
        }
       ]
      },
-     "state_refusal": "Finish docking the left leg first.",
-     "undo_requires_support": "crane_rigging"
+     "state_refusal": "Finish docking the left leg first."
     },
     "outer_cover": {
      "accepts": "lg-330",
@@ -16608,8 +16560,7 @@
       "fork/bolt_4"
      ],
      "label": "LG-330 · Knee bearing cover",
-     "merge_group": "knee_guards",
-     "undo_to": "hands"
+     "merge_group": "knee_guards"
     },
     "outer_cover/washer_1": {
      "accepts": "w-12",
@@ -16734,8 +16685,7 @@
       "fork/bolt_4"
      ],
      "label": "LG-330 · Knee bearing cover",
-     "merge_group": "knee_guards",
-     "undo_to": "hands"
+     "merge_group": "knee_guards"
     },
     "inner_cover/washer_1": {
      "accepts": "w-12",
@@ -16861,8 +16811,7 @@
       "outer_cylinder/lower_bolt"
      ],
      "label": "LG-320-L · Outer knee guard",
-     "merge_group": "knee_guards",
-     "undo_to": "hands"
+     "merge_group": "knee_guards"
     },
     "outer_guard/washer_1": {
      "accepts": "washer",
@@ -16932,8 +16881,7 @@
       "inner_cylinder/lower_bolt"
      ],
      "label": "LG-325-L · Inner knee guard",
-     "merge_group": "knee_guards",
-     "undo_to": "hands"
+     "merge_group": "knee_guards"
     },
     "inner_guard/washer_1": {
      "accepts": "washer",
@@ -17003,7 +16951,6 @@
      ],
      "label": "LG-310 · Kneecap bracket",
      "merge_group": "shin_frame",
-     "undo_to": "hands",
      "requires_state": {
       "machine": "joint_restraints",
       "state": {
@@ -17133,8 +17080,7 @@
       "cap/screw_2"
      ],
      "label": "LG-155 · Knee stop",
-     "merge_group": "thigh_frame",
-     "undo_to": "hands"
+     "merge_group": "thigh_frame"
     },
     "outer_stop/washer_1": {
      "accepts": "washer",
@@ -17200,8 +17146,7 @@
       "cap/screw_2"
      ],
      "label": "LG-155 · Knee stop",
-     "merge_group": "thigh_frame",
-     "undo_to": "hands"
+     "merge_group": "thigh_frame"
     },
     "inner_stop/washer_1": {
      "accepts": "washer",
@@ -17270,8 +17215,7 @@
       "fork/bolt_4"
      ],
      "label": "LG-125 · Neck collar half",
-     "merge_group": "thigh_frame",
-     "undo_to": "hands"
+     "merge_group": "thigh_frame"
     },
     "collar_1/washer_1": {
      "accepts": "washer",
@@ -17342,8 +17286,7 @@
       "fork/bolt_4"
      ],
      "label": "LG-125 · Neck collar half",
-     "merge_group": "thigh_frame",
-     "undo_to": "hands"
+     "merge_group": "thigh_frame"
     },
     "collar_2/washer_1": {
      "accepts": "washer",
@@ -17414,8 +17357,7 @@
       "fork/bolt_4"
      ],
      "label": "LG-240-L · Outer hip lug",
-     "merge_group": "thigh_frame",
-     "undo_to": "hands"
+     "merge_group": "thigh_frame"
     },
     "outer_lug/washer_1": {
      "accepts": "washer",
@@ -17484,8 +17426,7 @@
       "fork/bolt_4"
      ],
      "label": "LG-242-L · Inner hip lug",
-     "merge_group": "thigh_frame",
-     "undo_to": "hands"
+     "merge_group": "thigh_frame"
     },
     "inner_lug/washer_1": {
      "accepts": "washer",
@@ -17558,8 +17499,7 @@
      "support_required": true,
      "source_supports": [
       "crane_rigging"
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "engine_cradle/washer_1": {
      "accepts": "lg-w36",
@@ -17582,8 +17522,7 @@
       0.0,
       0.0,
       0.003
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "engine_cradle/bolt_1": {
      "accepts": "h-36140",
@@ -17606,8 +17545,7 @@
       0.0,
       0.0,
       0.018
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "engine_cradle/washer_2": {
      "accepts": "lg-w36",
@@ -17630,8 +17568,7 @@
       0.0,
       0.0,
       0.003
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "engine_cradle/bolt_2": {
      "accepts": "h-36140",
@@ -17654,8 +17591,7 @@
       0.0,
       0.0,
       0.018
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "engine_cradle/washer_3": {
      "accepts": "lg-w36",
@@ -17678,8 +17614,7 @@
       0.0,
       0.0,
       0.003
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "engine_cradle/bolt_3": {
      "accepts": "h-36140",
@@ -17702,8 +17637,7 @@
       0.0,
       0.0,
       0.018
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "engine_cradle/washer_4": {
      "accepts": "lg-w36",
@@ -17726,8 +17660,7 @@
       0.0,
       0.0,
       0.003
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "engine_cradle/bolt_4": {
      "accepts": "h-36140",
@@ -17750,8 +17683,7 @@
       0.0,
       0.0,
       0.018
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "outer_upper_bracket": {
      "accepts": "lg-345-a",
@@ -17764,8 +17696,7 @@
       "fork/bolt_4"
      ],
      "label": "LG-345-A · Outer upper knee bracket",
-     "merge_group": "thigh_frame",
-     "undo_to": "hands"
+     "merge_group": "thigh_frame"
     },
     "outer_upper_bracket/washer_1": {
      "accepts": "washer",
@@ -17890,8 +17821,7 @@
       "fork/bolt_4"
      ],
      "label": "LG-345-B · Inner upper knee bracket",
-     "merge_group": "thigh_frame",
-     "undo_to": "hands"
+     "merge_group": "thigh_frame"
     },
     "inner_upper_bracket/washer_1": {
      "accepts": "washer",
@@ -18013,7 +17943,6 @@
      ],
      "label": "LG-346-A · Outer lower knee bracket",
      "merge_group": "shin_frame",
-     "undo_to": "hands",
      "requires_state": {
       "machine": "leg_rail",
       "state": {
@@ -18216,7 +18145,6 @@
      ],
      "label": "LG-346-B · Inner lower knee bracket",
      "merge_group": "shin_frame",
-     "undo_to": "hands",
      "requires_state": {
       "machine": "leg_rail",
       "state": {
@@ -18423,7 +18351,6 @@
      ],
      "label": "LG-480 · Front calf stay",
      "merge_group": "shin_frame",
-     "undo_to": "hands",
      "requires_state": {
       "machine": "leg_rail",
       "state": {
@@ -18538,7 +18465,6 @@
      ],
      "label": "LG-480 · Front calf stay",
      "merge_group": "shin_frame",
-     "undo_to": "hands",
      "requires_state": {
       "machine": "leg_rail",
       "state": {
@@ -18656,8 +18582,7 @@
       "outer_lower_bracket/bolt_4"
      ],
      "label": "LG-482-L · Outer calf stay",
-     "merge_group": "shin_frame",
-     "undo_to": "hands"
+     "merge_group": "shin_frame"
     },
     "outer_calf_stay/washer_1": {
      "accepts": "washer",
@@ -18734,8 +18659,7 @@
       "inner_lower_bracket/bolt_4"
      ],
      "label": "LG-483-L · Inner calf stay",
-     "merge_group": "shin_frame",
-     "undo_to": "hands"
+     "merge_group": "shin_frame"
     },
     "inner_calf_stay/washer_1": {
      "accepts": "washer",
@@ -18812,7 +18736,6 @@
      "source_supports": [
       "crane_rigging"
      ],
-     "undo_requires_support": "crane_rigging",
      "requires_state": {
       "machine": "shin_latches",
       "state": {
@@ -18833,8 +18756,7 @@
       0.003,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_shell/bolt_1": {
      "accepts": "s-36140",
@@ -18848,8 +18770,7 @@
       0.018,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_shell/washer_2": {
      "accepts": "lg-w36",
@@ -18863,8 +18784,7 @@
       0.003,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_shell/bolt_2": {
      "accepts": "s-36140",
@@ -18878,8 +18798,7 @@
       0.018,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_shell/washer_3": {
      "accepts": "lg-w36",
@@ -18893,8 +18812,7 @@
       0.003,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_shell/bolt_3": {
      "accepts": "s-36140",
@@ -18908,8 +18826,7 @@
       0.018,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_shell/washer_4": {
      "accepts": "lg-w36",
@@ -18923,8 +18840,7 @@
       0.003,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_shell/bolt_4": {
      "accepts": "s-36140",
@@ -18938,8 +18854,7 @@
       0.018,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "inner_hatch": {
      "accepts": "lg-460-b",
@@ -18950,8 +18865,7 @@
       "inner_shell/bolt_3",
       "inner_shell/bolt_4"
      ],
-     "label": "LG-460-B · Inner calf hatch",
-     "undo_to": "hands"
+     "label": "LG-460-B · Inner calf hatch"
     },
     "inner_hatch_pin": {
      "accepts": "lg-461",
@@ -18959,8 +18873,7 @@
      "requires": [
       "inner_hatch"
      ],
-     "label": "LG-461 · Hatch hinge pin",
-     "undo_to": "hands"
+     "label": "LG-461 · Hatch hinge pin"
     },
     "inner_hatch_pin/washer_1": {
      "accepts": "w-12",
@@ -19006,8 +18919,7 @@
      "support_required": true,
      "source_supports": [
       "crane_rigging"
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "outer_shell/washer_1": {
      "accepts": "lg-w36",
@@ -19021,8 +18933,7 @@
       -0.003,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "outer_shell/bolt_1": {
      "accepts": "s-36140",
@@ -19036,8 +18947,7 @@
       -0.018,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "outer_shell/washer_2": {
      "accepts": "lg-w36",
@@ -19051,8 +18961,7 @@
       -0.003,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "outer_shell/bolt_2": {
      "accepts": "s-36140",
@@ -19066,8 +18975,7 @@
       -0.018,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "outer_shell/washer_3": {
      "accepts": "lg-w36",
@@ -19081,8 +18989,7 @@
       -0.003,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "outer_shell/bolt_3": {
      "accepts": "s-36140",
@@ -19096,8 +19003,7 @@
       -0.018,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "outer_shell/washer_4": {
      "accepts": "lg-w36",
@@ -19111,8 +19017,7 @@
       -0.003,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "outer_shell/bolt_4": {
      "accepts": "s-36140",
@@ -19126,8 +19031,7 @@
       -0.018,
       0.0,
       0.0
-     ],
-     "undo_requires_support": "crane_rigging"
+     ]
     },
     "outer_hatch": {
      "accepts": "lg-460-a",
@@ -19138,8 +19042,7 @@
       "outer_shell/bolt_3",
       "outer_shell/bolt_4"
      ],
-     "label": "LG-460-A · Outer calf hatch",
-     "undo_to": "hands"
+     "label": "LG-460-A · Outer calf hatch"
     },
     "outer_hatch_pin": {
      "accepts": "lg-461",
@@ -19147,8 +19050,7 @@
      "requires": [
       "outer_hatch"
      ],
-     "label": "LG-461 · Hatch hinge pin",
-     "undo_to": "hands"
+     "label": "LG-461 · Hatch hinge pin"
     },
     "outer_hatch_pin/washer_1": {
      "accepts": "w-12",
@@ -19187,8 +19089,7 @@
       "fork/bolt_4"
      ],
      "label": "LG-250-L · Leg service block",
-     "merge_group": "thigh_services",
-     "undo_to": "hands"
+     "merge_group": "thigh_services"
     },
     "service_block/washer_1": {
      "accepts": "washer",
@@ -19313,8 +19214,7 @@
       "fork/bolt_4"
      ],
      "label": "LG-256 · Service loop clip",
-     "merge_group": "thigh_services",
-     "undo_to": "hands"
+     "merge_group": "thigh_services"
     },
     "upper_clip/washer_1": {
      "accepts": "w-12",
@@ -19383,8 +19283,7 @@
       "fork/bolt_4"
      ],
      "label": "LG-256 · Service loop clip",
-     "merge_group": "thigh_services",
-     "undo_to": "hands"
+     "merge_group": "thigh_services"
     },
     "lower_clip/washer_1": {
      "accepts": "w-12",
@@ -19455,8 +19354,7 @@
       "lower_clip/bolt_1",
       "lower_clip/bolt_2"
      ],
-     "label": "LG-255 · Service loop",
-     "undo_to": "hands"
+     "label": "LG-255 · Service loop"
     },
     "feed_manifold": {
      "accepts": "lg-505",
@@ -19470,7 +19368,6 @@
      ],
      "label": "LG-505 · Feed manifold",
      "merge_group": "calf_internal",
-     "undo_to": "hands",
      "requires_state": {
       "machine": "leg_rail",
       "state": {
@@ -19677,7 +19574,6 @@
      ],
      "label": "LG-500 · Knee manifold",
      "merge_group": "thigh_services",
-     "undo_to": "hands",
      "requires_state": {
       "machine": "leg_rail",
       "state": {
@@ -19892,7 +19788,6 @@
       0.0129,
       -0.3321
      ],
-     "undo_to": "hands",
      "requires_state": {
       "machine": "leg_rail",
       "state": {
@@ -19931,7 +19826,6 @@
       0.8805,
       -0.3266
      ],
-     "undo_to": "hands",
      "requires_state": {
       "machine": "leg_rail",
       "state": {
@@ -19960,7 +19854,6 @@
       0.9097,
       -0.3456
      ],
-     "undo_to": "hands",
      "requires_state": {
       "machine": "leg_rail",
       "state": {
@@ -19988,7 +19881,6 @@
       0.0975,
       -0.0025
      ],
-     "undo_to": "hands",
      "requires_state": {
       "machine": "leg_rail",
       "state": {
@@ -20017,7 +19909,6 @@
       0.0975,
       -0.0025
      ],
-     "undo_to": "hands",
      "requires_state": {
       "machine": "leg_rail",
       "state": {
@@ -45757,93 +45648,6 @@
    ]
   }
  ],
- "security_slots": {
-  "engine_cradle": [
-   "engine_cradle",
-   "engine_cradle/washer_1",
-   "engine_cradle/bolt_1",
-   "engine_cradle/washer_2",
-   "engine_cradle/bolt_2",
-   "engine_cradle/washer_3",
-   "engine_cradle/bolt_3",
-   "engine_cradle/washer_4",
-   "engine_cradle/bolt_4"
-  ],
-  "inner_cheek": [
-   "inner_cheek",
-   "inner_cheek/washer_1",
-   "inner_cheek/bolt_1",
-   "inner_cheek/washer_2",
-   "inner_cheek/bolt_2",
-   "inner_cheek/washer_3",
-   "inner_cheek/bolt_3",
-   "inner_cheek/washer_4",
-   "inner_cheek/bolt_4"
-  ],
-  "inner_shell": [
-   "inner_shell",
-   "inner_shell/washer_1",
-   "inner_shell/bolt_1",
-   "inner_shell/washer_2",
-   "inner_shell/bolt_2",
-   "inner_shell/washer_3",
-   "inner_shell/bolt_3",
-   "inner_shell/washer_4",
-   "inner_shell/bolt_4"
-  ],
-  "outer_shell": [
-   "outer_shell",
-   "outer_shell/washer_1",
-   "outer_shell/bolt_1",
-   "outer_shell/washer_2",
-   "outer_shell/bolt_2",
-   "outer_shell/washer_3",
-   "outer_shell/bolt_3",
-   "outer_shell/washer_4",
-   "outer_shell/bolt_4"
-  ],
-  "outer_cheek": [
-   "outer_cheek",
-   "outer_cheek/washer_1",
-   "outer_cheek/bolt_1",
-   "outer_cheek/washer_2",
-   "outer_cheek/bolt_2",
-   "outer_cheek/washer_3",
-   "outer_cheek/bolt_3",
-   "outer_cheek/washer_4",
-   "outer_cheek/bolt_4",
-   "outer_cheek/washer_5",
-   "outer_cheek/bolt_5",
-   "outer_cheek/washer_6",
-   "outer_cheek/bolt_6",
-   "outer_cheek/washer_7",
-   "outer_cheek/bolt_7",
-   "outer_cheek/washer_8",
-   "outer_cheek/bolt_8"
-  ],
-  "rear_inner_plate": [
-   "rear_inner_plate",
-   "rear_inner_plate/washer_1",
-   "rear_inner_plate/bolt_1",
-   "rear_inner_plate/washer_2",
-   "rear_inner_plate/bolt_2",
-   "rear_inner_plate/washer_3",
-   "rear_inner_plate/bolt_3",
-   "rear_inner_plate/washer_4",
-   "rear_inner_plate/bolt_4"
-  ],
-  "rear_outer_plate": [
-   "rear_outer_plate",
-   "rear_outer_plate/washer_1",
-   "rear_outer_plate/bolt_1",
-   "rear_outer_plate/washer_2",
-   "rear_outer_plate/bolt_2",
-   "rear_outer_plate/washer_3",
-   "rear_outer_plate/bolt_3",
-   "rear_outer_plate/washer_4",
-   "rear_outer_plate/bolt_4"
-  ]
- },
  "hall_modules": [
   [
    "d",

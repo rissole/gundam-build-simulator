@@ -114,9 +114,8 @@ var kit: RigControls
 var quill_goal: float = -1.0
 var jog_rate: float = 1.0
 ## Transient, never saved: the way the tower last ran (1 up, -1 down, 0 not
-## since loading), and whether the seated leg is being taken off its hip.
+## since loading).
 var tower_run: int = 0
-var taking_off := false
 var ghost: Node3D
 var load_geometry = Sweep.RigidGeometry.new()
 
@@ -485,7 +484,7 @@ func kit_error(id: String, direction: int) -> String:
 ## released, or is being taken off. 0 while the seated leg's own work is next.
 func kit_way(id: String) -> int:
 	if _lane_of(id)!=lane:return 0
-	if engaged and _mounted():return -1 if taking_off else 0
+	if engaged and _mounted():return -1 if retention_state()=="none" else 0
 	if tilt_deg<=EPS and rise_m<=EPS:return 1
 	if _at_dock():return -1
 	# Let go part way, an empty tower can always go back down.
@@ -500,7 +499,7 @@ func _tower_kit_error(id: String, direction: int) -> String:
 	var way: int=kit_way(id)
 	if way==0:return _seated_next()
 	if direction==-way:return "Raise the tower first." if way>0 else "Lower the tower first."
-	if way>0 and _mounted() and not _hung_armour(active_assembly).is_empty():return "Remove the %s first."%_hung_armour(active_assembly)
+	if way>0 and _mounted() and not _hung_armour(active_assembly).is_empty():return "Leave the %s in place."%_hung_armour(active_assembly)
 	return action_error(KIT[id][0 if way>0 else 1])
 
 ## What a leg seated in its hip still waits for before its tower may move.
@@ -893,7 +892,7 @@ func action_error(action: String) -> String:
 			if reason.is_empty():reason=_cylinder_error()
 			if not reason.is_empty():return reason
 		"rise-":
-			if engaged and _mounted() and retention_state()!="none":return "Remove hip retention first."
+			if engaged and _mounted() and retention_state()!="none":return _seated_next()
 		"rise+":
 			if engaged and _mounted():return "Lower the tower instead."
 		"clamps":return _clamp_error()
@@ -1101,14 +1100,14 @@ func _jog_tick(delta: float) -> void:
 ## Arrival at the top of RISE installs the supported leg exactly once.
 func _seat() -> void:
 	var result: Dictionary=game.model.install_supported(receiver,receiver_slot,active_assembly,support)
-	if result.ok:game.runtime.mount(receiver,receiver_slot,active_assembly);game.refresh_assembly_collision(receiver);taking_off=false
+	if result.ok:game.runtime.mount(receiver,receiver_slot,active_assembly);game.refresh_assembly_collision(receiver)
 	else:blocked_reason=result.error
 	changed.emit()
 
-## LOWER from the top: the supported undo, only with no hip retention fitted.
+## LOWER takes the seated leg off only before the first retention part goes on.
 func _unseat() -> String:
 	var previous: Transform3D=game.runtime.node(active_assembly).global_transform
-	var result: Dictionary=game.model.undo_supported(receiver,support)
+	var result: Dictionary=game.model.undo_supported(receiver,support,receiver_slot)
 	if not result.ok:return result.error
 	game.runtime.node(active_assembly).reparent(game);game.runtime.node(active_assembly).global_transform=previous
 	game.refresh_assembly_collision(receiver);game.refresh_assembly_collision(active_assembly)
@@ -1134,7 +1133,7 @@ func _service_tick(delta: float) -> void:
 	if is_equal_approx(release,service_goal):
 		release=service_goal;service_goal=-1.0
 		# Released at the dock, the hip carries the leg; the strongback stays.
-		if release==5 and _mounted():engaged=false;taking_off=false
+		if release==5 and _mounted():engaged=false
 		elif release==0 and not engaged and _mounted() and _at_dock():engaged=true
 		_sync_moving();_pose()
 	_refresh();changed.emit()
@@ -1396,8 +1395,6 @@ func _refresh() -> void:
 
 func _model_changed() -> void:
 	load_geometry.invalidate()
-	# Hip work fitted again: the leg is staying after all.
-	if taking_off and retention_state()!="none":taking_off=false
 	_refresh()
 
 ## Explicit articulation of the carried leg (braces) invalidates cached copies.
@@ -1459,19 +1456,6 @@ func access_error(owner: String) -> String:
 	if owner in [active_assembly,receiver] and moving:return "Wait for the leg rig to lock."
 	if owner==active_assembly and game.model.assemblies[owner].parent.is_empty() and not at_station():return "Return the leg to the build station first."
 	return ""
-
-func undo(owner: String) -> Dictionary:
-	# The hip clamp holds the leg by its beam.
-	if owner==active_assembly and headstock>EPS and not game.model.assemblies[owner].history.is_empty() and game.model.assemblies[owner].history.back().slot=="spar":
-		return {"handled":true,"error":_first("Open the hip clamp to take off the upper-leg beam.","hip",-1)}
-	if owner==receiver and not game.model.assemblies[owner].history.is_empty():
-		var sid: String=game.model.assemblies[owner].history.back().slot
-		if sid==active_assembly and engaged and _mounted():
-			taking_off=true;_refresh()
-			return {"handled":true,"error":"Lower the tower to take off the %s."%sid.replace("_"," ")}
-		for build in LEGS:
-			if sid in game.runtime.definition(receiver).milestones[build+"_secured"] and not supports_seated(build):return {"handled":true,"error":"Close the leg clamps before removing the hip retention."}
-	return {"handled":false,"error":""}
 
 ## Plates that go on the hanging leg wait for the rig to be out from under it.
 func placement_error(owner: String, sid: String) -> String:
@@ -1580,7 +1564,7 @@ func apply(data: Dictionary) -> void:
 	headstock=state.headstock;tail_carriage=state.tail_carriage;tail_quill=state.tail_quill;tail_latched=state.latched
 	gallery_l=state.gallery_l;gallery_r=state.gallery_r
 	jog="";jog_done=false;drag={};table_goal=-1.0;service_goal=-1.0;head_goal=-1.0;tail_plan=[];tail_stroke="";gallery_goal={};quill_goal=-1.0;jog_rate=1.0
-	tower_run=0;taking_off=false
+	tower_run=0
 	# Clamps part-way run on to the nearer end, where kit_value has their handle.
 	if release>0 and release<5:service_goal=0.0 if release<2.5 else 5.0
 	blocked_reason="";_sync_moving();_pose()

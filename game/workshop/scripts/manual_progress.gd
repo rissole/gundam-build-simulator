@@ -165,7 +165,7 @@ func reference_steps() -> Array[Dictionary]:
 
 func reference_title() -> String:
 	var reference: Dictionary = _data.get("reference",{}) if _data.get("reference") is Dictionary else {}
-	return str(reference.get("title","Recovery and undo"))
+	return str(reference.get("title","Recovery"))
 
 func refresh() -> void:
 	_tracked = null

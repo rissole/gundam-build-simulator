@@ -142,7 +142,25 @@ func prepared_foot(t: Dictionary) -> void:
 		var root: String = model.definitions.assemblies[model.assemblies[owner].definition].get("root_slot","")
 		expect(model.assemblies[owner].slots.keys().all(func(sid): return sid == root or model.assemblies[owner].slots[sid] == ""), "Prepared boundary leaves every " + owner + " connection empty")
 
+## Count each physical build, including repeated uses of one recipe. Roots
+## and supplied pieces already occupy slots and cannot serve as free stock.
+func stock_coverage(model: AssemblyModel) -> void:
+	var available := {}
+	for part in model.items.values():
+		if part.owner.is_empty():available[part.kind] = available.get(part.kind,0)+1
+	var count := 0
+	for owner in model.assemblies:
+		var slots: Dictionary = model.assemblies[owner].slots
+		for sid in slots:
+			var spec: Dictionary = model.slot_definition(owner,sid)
+			if not spec.has("accepts"):continue
+			count += 1
+			if slots[sid].is_empty():available[spec.accepts] = available.get(spec.accepts,0)-1
+	var short := available.keys().filter(func(kind):return available[kind]<0)
+	expect(short.is_empty(),"%d physical part slots have enough stock by kind, shortages %s"%[count,str(short)])
+
 func coverage(t: Dictionary) -> void:
+	stock_coverage(t.model)
 	var layout = document("workshop-layout.json")
 	for task in layout.crane.tasks.values():
 		if task.get("payload","")=="assembly":
@@ -218,8 +236,6 @@ func complete_leg(t: Dictionary, harness_first: bool) -> void:
 	expect(model.milestone("left_leg", "structural_ready"), "All leg connections establish structural readiness")
 	for task in ["shin", "fork", "spar"]:
 		expect(model.milestone("left_leg", task + "_secured"), task + " explicit secured milestone is complete")
-		for sid in t.content.robot.security_slots[task]:
-			expect(model.slot_definition("left_leg", sid).undo_requires_support == "crane_rigging", "Recovery declares real crane assistance: " + sid)
 
 func complete_retention(t: Dictionary) -> void:
 	var model: AssemblyModel = t.model
@@ -243,55 +259,7 @@ func complete_retention(t: Dictionary) -> void:
 	# The three hip cylinders are now cartridges built on the workbenches: 27 parts in place of three PV-200s.
 	expect(owned(model)==954+added().size()-2+398+core_builds().builds.size()+chest_build().parents.size(), "Both prepared feet (871) and completed left leg/hip own 954 physical identities and the left leg's armour, wiring, both engines (four roots apiece counted separately), knee cylinders (their rods aside) and the core builds' and the chest base's first pieces; wider stock remains available: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(), "Complete mounted child graph preserves physical ownership")
-	for sid in t.data.assemblies.pelvis.milestones.left_leg_secured:
-		if sid != "left_leg": expect(model.slot_definition("pelvis", sid).undo_requires_support == "leg_holder", "Retention recovery declares reacquired rail support: " + sid)
-
-func recover(t: Dictionary) -> void:
-	var model: AssemblyModel = t.model
-	while model.assemblies.pelvis.history.size() > 1:
-		var step: Dictionary = model.assemblies.pelvis.history.back()
-		var sid: String = step.slot
-		if sid in ["ring_1", "ring_2"]:
-			var uid: String = model.assemblies.pelvis.slots[sid]
-			expect(model.undo_to_hands("pelvis").ok and model.held_item() == uid, "Half recovery preserves actual interchangeable UID " + uid)
-			expect(model.store_carried_item(uid, "left_shelf_0").is_empty(), "Recovered half returns through lift shelf")
-			expect(model.carry_supported_item(uid, "left_shelf_0").is_empty(), "Recovered half can be unloaded at ground level")
-			model.release_item("loose")
-		else:
-			expect(model.undo("pelvis").ok, "Reverse retention hardware " + sid)
-	expect(model.undo_supported("pelvis", "leg_holder").ok and model.assemblies.left_leg.location == "support:leg_holder", "Empty retention permits supported seat recovery to real rail")
-	expect(model.integrity_errors().is_empty(), "Supported parent recovery preserves ownership")
-	while not model.assemblies.left_leg.history.is_empty():
-		var previous_count: int = model.assemblies.left_leg.history.size()
-		var step: Dictionary = model.assemblies.left_leg.history.back()
-		var spec: Dictionary = model.slot_definition("left_leg",step.slot)
-		var uid: String = step.uid
-		if spec.get("support_required",false):
-			var support: String = spec.source_supports[0]
-			expect(model.undo_supported("left_leg",support).ok,"Reverse supported connection " + step.slot)
-			if uid=="leg_engine_2":
-				expect(model.transfer_supported_assembly(uid,support,"engine_stand").is_empty(),"The second engine returns to its stand")
-			elif uid=="leg_engine_1":
-				expect(model.support_to_station(uid,support,"bench_2_span").is_empty(),"The built engine returns to Workbench 2")
-			elif model.items.has(uid):
-				var rack: String = t.content.equipment.parts[uid].support
-				expect(model.transfer_supported_item(uid,support,rack).is_empty(),"Recovered original component returns to its rack " + uid)
-		elif spec.has("assembly"):
-			expect(model.undo("left_leg","loose").ok and model.assemblies[uid].parent.is_empty() and model.milestone(uid,"ready"),"A knee cylinder comes off its brackets still built "+uid)
-		elif model.definitions.parts[spec.accepts].carry_class in ["hand","two_hand"]:
-			expect(spec.get("undo_to","") == "hands","Hand component declares removal at its actual connection " + step.slot)
-			expect(model.undo_to_hands("left_leg").ok and model.held_item() == uid,"Structural recovery returns the exact consumed hand identity " + uid)
-			model.release_item("loose")
-		else:
-			expect(model.undo("left_leg").ok,"Reverse structural hardware " + step.slot)
-		if model.assemblies.left_leg.history.size() == previous_count:
-			expect(false,"Structural recovery must make progress at " + step.slot)
-			break
-	expect(model.assemblies.foot.location == "support:foot_carrier" and model.assemblies.foot.parent.is_empty(),"Full reverse returns the same prepared foot to its carrier")
-	# The recovered cartridges stay built (27 parts in three cylinder assemblies).
-	# So do both knee cylinders, 48 parts on each rod.
-	expect(owned(model) == 898+96+398+core_builds().builds.size()+chest_build().parents.size(),"Local left-leg recovery preserves both feet's 871 identities, three built cartridges, both engines, both knee cylinders and the core builds' and the chest base's first pieces: "+str(owned(model)))
-	expect(model.integrity_errors().is_empty(),"Full structural reverse preserves physical inventory ownership")
+	expect(not model.undo_supported("pelvis","leg_holder","left_leg").ok,"The retained leg stays seated")
 
 ## Washers of the left leg's armour and wiring, in the shared M24 (or M12) stock.
 func washers(kind := "washer") -> int:
@@ -358,7 +326,6 @@ func run() -> void:
 		prepared_foot(t)
 		complete_leg(t, harness_first)
 		complete_retention(t)
-		recover(t)
 	var passed = checks.all(func(check): return check.passed)
 	write_evidence("res://verification/robot-content-audit.json", {"passed": passed, "checks": checks, "manuals": manifests, "asset_hashes": {"definitions": FileAccess.get_sha256("res://assets/robot-definitions.json"), "content": FileAccess.get_sha256("res://assets/robot-content.json")}})
 	print("ROBOT_CONTENT_AUDIT ", "PASS" if passed else "FAIL", " ", checks.size(), " checks")

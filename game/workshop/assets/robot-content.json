@@ -3309,11 +3309,6 @@
           0.06,
           0.025,
           0.025
-        ],
-        "protected_slots": [
-          "cylinder_1",
-          "cylinder_1/upper_pin",
-          "cylinder_1/lower_pin"
         ]
       },
       "left_hip_2": {
@@ -3341,11 +3336,6 @@
           0.06,
           0.025,
           0.025
-        ],
-        "protected_slots": [
-          "cylinder_2",
-          "cylinder_2/upper_pin",
-          "cylinder_2/lower_pin"
         ]
       },
       "left_hip_3": {
@@ -3373,11 +3363,6 @@
           0.06,
           0.025,
           0.025
-        ],
-        "protected_slots": [
-          "cylinder_3",
-          "cylinder_3/upper_pin",
-          "cylinder_3/lower_pin"
         ]
       },
       "right_hip_1": {
@@ -3405,11 +3390,6 @@
           0.06,
           0.025,
           0.025
-        ],
-        "protected_slots": [
-          "right/cylinder_1",
-          "right/cylinder_1/upper_pin",
-          "right/cylinder_1/lower_pin"
         ]
       },
       "right_hip_2": {
@@ -3437,11 +3417,6 @@
           0.06,
           0.025,
           0.025
-        ],
-        "protected_slots": [
-          "right/cylinder_2",
-          "right/cylinder_2/upper_pin",
-          "right/cylinder_2/lower_pin"
         ]
       },
       "right_hip_3": {
@@ -3469,11 +3444,6 @@
           0.06,
           0.025,
           0.025
-        ],
-        "protected_slots": [
-          "right/cylinder_3",
-          "right/cylinder_3/upper_pin",
-          "right/cylinder_3/lower_pin"
         ]
       }
     },
@@ -3493,7 +3463,7 @@
       "clear_zones": [
         {
           "zone": "chest_rear_work",
-          "error": "Remove the backpack before working on the core."
+          "error": "Leave the core behind the backpack."
         }
       ],
       "claims": [
@@ -5462,206 +5432,7 @@
       "chest.head_right",
       "chest.head_top",
       "chest.head_crown"
-    ],
-    "security_slots": {
-      "shin": [
-        "shin",
-        "ankle/W-36__021",
-        "ankle/H-36090__001",
-        "ankle/W-36__022",
-        "ankle/H-36090__002",
-        "ankle/W-36__023",
-        "ankle/H-36090__003",
-        "ankle/W-36__024",
-        "ankle/H-36090__004"
-      ],
-      "fork": [
-        "fork",
-        "axle",
-        "cap",
-        "cap/washer_1",
-        "cap/screw_1",
-        "cap/washer_2",
-        "cap/screw_2"
-      ],
-      "spar": [
-        "spar",
-        "fork/washer_1",
-        "fork/bolt_1",
-        "fork/washer_2",
-        "fork/bolt_2",
-        "fork/washer_3",
-        "fork/bolt_3",
-        "fork/washer_4",
-        "fork/bolt_4"
-      ],
-      "right_shin": [
-        "shin",
-        "ankle/W-36__021",
-        "ankle/H-36090__001",
-        "ankle/W-36__022",
-        "ankle/H-36090__002",
-        "ankle/W-36__023",
-        "ankle/H-36090__003",
-        "ankle/W-36__024",
-        "ankle/H-36090__004"
-      ],
-      "right_fork": [
-        "fork",
-        "axle",
-        "cap",
-        "cap/washer_1",
-        "cap/screw_1",
-        "cap/washer_2",
-        "cap/screw_2"
-      ],
-      "right_spar": [
-        "spar",
-        "fork/washer_1",
-        "fork/bolt_1",
-        "fork/washer_2",
-        "fork/bolt_2",
-        "fork/washer_3",
-        "fork/bolt_3",
-        "fork/washer_4",
-        "fork/bolt_4"
-      ],
-      "chest": [
-        "chest",
-        "chest/washer_1",
-        "chest/bolt_1",
-        "chest/washer_2",
-        "chest/bolt_2",
-        "chest/washer_3",
-        "chest/bolt_3",
-        "chest/washer_4",
-        "chest/bolt_4"
-      ],
-      "backpack": [
-        "backpack",
-        "backpack/hinge_pin_1",
-        "backpack/hinge_keeper_1",
-        "backpack/hinge_pin_2",
-        "backpack/hinge_keeper_2",
-        "backpack/strut_pin_1",
-        "backpack/strut_keeper_1",
-        "backpack/strut_pin_2",
-        "backpack/strut_keeper_2"
-      ],
-      "left_arm": [
-        "left_arm",
-        "left_arm/ring_front",
-        "left_arm/ring_rear",
-        "left_arm/washer_1",
-        "left_arm/bolt_1",
-        "left_arm/washer_2",
-        "left_arm/bolt_2",
-        "left_arm/washer_3",
-        "left_arm/bolt_3",
-        "left_arm/washer_4",
-        "left_arm/bolt_4",
-        "left_arm/brace",
-        "left_arm/brace_1_pin",
-        "left_arm/brace_1_keeper",
-        "left_arm/brace_2_pin",
-        "left_arm/brace_2_keeper",
-        "left_arm/drive_1",
-        "left_arm/drive_1_a_pin",
-        "left_arm/drive_1_a_keeper",
-        "left_arm/drive_1_b_pin",
-        "left_arm/drive_1_b_keeper",
-        "left_arm/drive_2",
-        "left_arm/drive_2_a_pin",
-        "left_arm/drive_2_a_keeper",
-        "left_arm/drive_2_b_pin",
-        "left_arm/drive_2_b_keeper",
-        "left_arm/drive_3",
-        "left_arm/drive_3_a_pin",
-        "left_arm/drive_3_a_keeper",
-        "left_arm/drive_3_b_pin",
-        "left_arm/drive_3_b_keeper"
-      ],
-      "right_arm": [
-        "right_arm",
-        "right_arm/ring_front",
-        "right_arm/ring_rear",
-        "right_arm/washer_1",
-        "right_arm/bolt_1",
-        "right_arm/washer_2",
-        "right_arm/bolt_2",
-        "right_arm/washer_3",
-        "right_arm/bolt_3",
-        "right_arm/washer_4",
-        "right_arm/bolt_4",
-        "right_arm/brace",
-        "right_arm/brace_1_pin",
-        "right_arm/brace_1_keeper",
-        "right_arm/brace_2_pin",
-        "right_arm/brace_2_keeper",
-        "right_arm/drive_1",
-        "right_arm/drive_1_a_pin",
-        "right_arm/drive_1_a_keeper",
-        "right_arm/drive_1_b_pin",
-        "right_arm/drive_1_b_keeper",
-        "right_arm/drive_2",
-        "right_arm/drive_2_a_pin",
-        "right_arm/drive_2_a_keeper",
-        "right_arm/drive_2_b_pin",
-        "right_arm/drive_2_b_keeper",
-        "right_arm/drive_3",
-        "right_arm/drive_3_a_pin",
-        "right_arm/drive_3_a_keeper",
-        "right_arm/drive_3_b_pin",
-        "right_arm/drive_3_b_keeper"
-      ],
-      "left_pauldron": [
-        "left_pauldron",
-        "left_pauldron/bolt_1",
-        "left_pauldron/bolt_2",
-        "left_pauldron/bolt_3",
-        "left_pauldron/bolt_4"
-      ],
-      "right_pauldron": [
-        "right_pauldron",
-        "right_pauldron/bolt_1",
-        "right_pauldron/bolt_2",
-        "right_pauldron/bolt_3",
-        "right_pauldron/bolt_4"
-      ],
-      "head_baseplate": [
-        "head_baseplate",
-        "hd-w24/001",
-        "hd-m24160/001",
-        "hd-w24/002",
-        "hd-m24160/002",
-        "hd-w24/003",
-        "hd-m24160/003",
-        "hd-w24/004",
-        "hd-m24160/004"
-      ],
-      "head_left": [
-        "head_left",
-        "hd-m12100/001",
-        "hd-m12100/002"
-      ],
-      "head_right": [
-        "head_right",
-        "hd-m12100/003",
-        "hd-m12100/004"
-      ],
-      "head_top": [
-        "head_top",
-        "hd-m12160/001",
-        "hd-m12160/002",
-        "hd-m12160/003",
-        "hd-m12160/004"
-      ],
-      "head_crown": [
-        "head_crown",
-        "hd-m12100/005",
-        "hd-m12100/006"
-      ]
-    }
+    ]
   },
   "sources": {
     "PV-110__001": {

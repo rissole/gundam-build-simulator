@@ -2,7 +2,7 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## The chest's base on its lift, by real input: both beams (CH-101) lie on the chest's rack,
 ## say how they are moved, and ride onto the raised chest lift. On the first trip the
 ## rider gets off and on beside the rack and beside the lift, a save with the beam on
-## the magnets comes back the same, the beam comes down as it lay, and Z and the lift's
+## the magnets comes back the same, the beam comes down as it lay, and the lift's
 ## Down are tried on it; the second is flown end to end.
 const RoundTrip = preload("res://tests/kit/save_roundtrip.gd")
 const BEAMS := ["side_beam_1","side_beam_2"]
@@ -148,13 +148,10 @@ func saves(what: String) -> void:
 	expect(differs.is_empty() and other.ride.carrying()==ride.carrying() and (not ride.carrying() or other.ride.load_frame.is_equal_approx(ride.load_frame) and other.ride._move(Vector3(0,.1,0)).is_empty()),"and loads the same, a beam on the magnets free to fly on: "+"; ".join(differs).left(300))
 	twin.get_parent().free();DirAccess.remove_absolute(path)
 
-## On the frame the first beam stays: Z does nothing to it, and Down on the pendant
+## With the first beam in place, Down on the pendant
 ## says what the lift waits for.
 func stays_put() -> void:
 	ride.controls_ui.shut()
-	var stood: Transform3D=game.runtime.node("chest_base").global_transform
-	driver.tap(KEY_Z);await frames(5)
-	expect(base().location=="support:chest_lift_bed" and game.runtime.node("chest_base").global_transform.is_equal_approx(stood),"Z leaves the first beam where the crane set it: "+game.hud.toast_label.text)
 	var post: Vector3=hoist.to_global(hoist.boom.position)*Vector3(1,0,1)
 	var button: Vector3=hoist.pendant.global_transform*hoist.RigKit.at("lift_pendant","Down").origin
 	await driver.stage_aim("in front of the lift's pendant",button,post+(hoist._rest.origin-hoist.boom.position)*Vector3(1,0,1)*2.0)

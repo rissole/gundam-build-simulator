@@ -1,7 +1,7 @@
 extends "res://tests/kit/core_bench_input.gd"
 ## Winding the first coil's inner layer by real input, from two pages supplied
 ## (design/torso/core/coil.md): the strip clipped on by hand, the TURN dial held,
-## let go, and the layer undone and clipped on again. Saved part wound and wound
+## then let go. Saved part wound and wound
 ## to twelve: coil_winding_save_input_test. Getting there: coil_winder_input_test.
 const COIL = "core_coil_1"
 
@@ -13,7 +13,6 @@ func run() -> void:
 	await tipped()
 	await first_turns()
 	await sleeve_waits()
-	await undo_the_layer()
 	finish("COIL_WINDING_INPUT")
 
 ## The reel and strip as they lie to the coil.
@@ -68,15 +67,3 @@ func sleeve_waits() -> void:
 	await refused(COIL,page_slots(COIL,3)[0],"Hold TURN to wind the inner layer first.")
 	driver.tap(KEY_Q)
 	await frames(10)
-
-func undo_the_layer() -> void:
-	var sid: String = page_slots(COIL,2)[0]
-	var item: String = game.model.assemblies[COIL].slots[sid]
-	await aim("at the front of the bench, at the coil",middle(COIL),front("prep"))
-	driver.tap(KEY_Z)
-	await frames(4)
-	expect(not filled(COIL,sid) and game.model.items[item].location == "bin" and not game.loose.has(item),"Z takes the whole layer off, back to the reel's shelf")
-	expect(winder.turns_of(COIL,"inner") == 0.0 and turns_drawn(COIL,"inner") == 0 and not winder._reels.has(COIL),"the turns, reel and strip are gone")
-	await at_dial("prep")
-	expect(target().get("action","") == "turn:prep","the dial is a drag again: "+str(target().get("action","")))
-	await fit(COIL,sid)

@@ -229,7 +229,7 @@ def document():
             if kind in shared:
                 del slot["label"]
             if uid in flown and uid != ROOT_UID:
-                slot.update(support_required=True, source_supports=[RIGGING], undo_requires_support=RIGGING)
+                slot.update(support_required=True, source_supports=[RIGGING])
             if kind_of(uid).get("carry") == "trolley":
                 slot.update(support_required=True, source_supports=[TROLLEY])
             if kind_of(uid).get("carry") == "hoist":

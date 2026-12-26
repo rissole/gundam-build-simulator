@@ -77,7 +77,7 @@ def extend(trial, chest, layout, diagram):
     for name in ["bulky_fixture","crane_rigging"]:
         trial["supports"][name]["assemblies"].append("core");trial["supports"][name]["assembly_ids"].append("core")
     chest["slots"]["core"]=dict(assembly="core",milestone="prepared",requires=[],label=core["title"],pose_source="CH-CORE-DOCK__001",snap_position=[0,.65,0],
-        support_required=True,source_supports=["core_guide"],undo_requires_support="core_guide",access_policy="mounted",secured_equipment="core_guide")
+        support_required=True,source_supports=["core_guide"],access_policy="mounted",secured_equipment="core_guide")
     chest["milestones"]["core_seated"]=["core"]
     crane, rig, guide = "service_crane", "module_supports", "core_guide"
     def operate(machine, command, task=None):
@@ -111,7 +111,7 @@ def extend(trial, chest, layout, diagram):
     # backpack covers it (author_backpack.py).
     trial["equipment"]["core_guide"]=dict(owner="chest",uid="core",slot="core",support="core_guide",travel=2.20,capture=.85,
         requires=[dict(milestone="pelvis:chest_secured",error="Retain the chest on the gantry with both waist lock pins in before core delivery.")],
-        clear_zones=[dict(zone="chest_rear_work",error="Remove the backpack before working on the core.")],
+        clear_zones=[dict(zone="chest_rear_work",error="Leave the core behind the backpack.")],
         claims=[dict(zone="chest_rear_work",**{"while":"unsecured"})],
         panel=[1.9,-.30,1.80],seat=[0,.65,0],bolts=bolts,connection=[.50,.88,1.16],isolation=[-.50,.88,1.16],
         front_point="core_front",aft_point="core_aft",rig=dict(full_center=[0,1.75,.60],aft_center=[0,1.39,1.35],

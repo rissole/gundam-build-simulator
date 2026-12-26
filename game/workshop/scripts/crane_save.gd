@@ -9,7 +9,7 @@ const SAVED_KEYS = ["version","station","raised","motion","progress","moving","b
 static func capture(crane) -> Dictionary:
 	var result = {"version":crane.VERSION,"station":crane.station,"raised":crane.raised,"motion":crane.motion,"progress":crane.progress,"moving":crane.moving,"blocked_reason":crane.blocked_reason,"endpoints":crane.endpoints.duplicate(true)}
 	result["task"] = crane.task
-	result["reacquire"] = crane.reacquire
+	result["reacquire"] = "" # Reserved for older snapshots.
 	result["release_pending"] = crane.release_pending
 	result["travel_from"] = Codec.pose(crane.travel_from) if crane.travel_from != null else []
 	# A hook held in free flight by its rider: its pose, or the carried load's.

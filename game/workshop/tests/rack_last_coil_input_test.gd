@@ -1,6 +1,6 @@
 extends "res://tests/kit/core_bench_input.gd"
 ## The waiting rack's offer on the last untouched coil, by real aim and keys: it
-## lifts bare and is built by hand and, undone, is swapped, with the parts the
+## lifts bare and is built by hand or swapped, with the parts the
 ## shelves are short of taken from the floor and the parts trolley, never off
 ## another build; full pockets refuse it by the part's name. Three finished coils
 ## are supplied.
@@ -30,20 +30,19 @@ func last_coil() -> void:
 	expect(winder.offered() == LAST,"the last untouched coil lifts bare off its stand, with a finished one on offer")
 	await hang(LAST,"prep4")
 	var first: String = page_slots(LAST,0)[0]
+	var bare: Dictionary = game.model.capture().duplicate(true)
 	await fit(LAST,first)
 	await lift(LAST)
 	expect(game.held_build() == LAST and filled(LAST,first),"its first piece is on it")
 	await expect_no_swap(LAST,"once it is started, no finished coil is offered")
 	await hang(LAST,"prep4")
-	driver.tap(KEY_Z)
+	expect(game.model.restore(bare).is_empty(),"Reload the untouched build to try the swap branch")
+	game.components.sync(LAST)
 	await frames(6)
-	expect(game.model.assemblies[LAST].history.is_empty(),"Z takes the piece off again: "+toast())
-	expect(game.loose.size() == 1,"and leaves it lying in the workshop")
 	await swap_from_the_floor()
 	await set_on_rack(LAST)
 
-## With one cheek ring on the floor, the other on the parts trolley and the piece
-## Z left lying, no shelf has the coil's parts: the swap takes them from there.
+## With one cheek ring on the floor, the other on the parts trolley, the shelf is empty: the swap takes them from there.
 func swap_from_the_floor() -> void:
 	var ring: String = await leave_on_floor("pc-304")
 	var other: String = game.model.find_item("pc-304","bin")
@@ -56,7 +55,7 @@ func swap_from_the_floor() -> void:
 	var fitted: Dictionary = {}
 	for build in [BUILT,SPARE,SETUP]:fitted[build] = game.model.assemblies[build].slots.duplicate()
 	await swap(LAST,"Finished coil")
-	expect([ring,other].all(func(uid):return game.model.items[uid].owner == LAST) and game.loose.is_empty(),"both rings and the piece Z left are on it, none left lying")
+	expect([ring,other].all(func(uid):return game.model.items[uid].owner == LAST) and game.loose.is_empty(),"both rings are on it, none left lying")
 	expect(not game.equipment.get_equipment("parts_trolley").carries_kind("pc-304"),"the trolley's ring is gone from it")
 	expect([BUILT,SPARE,SETUP].all(func(build):return game.model.assemblies[build].slots == fitted[build]),"no other coil lost a part")
 
@@ -65,7 +64,7 @@ func swap_from_the_floor() -> void:
 func refusals(ring: String) -> void:
 	game.model.set_item_location(ring,"installed")
 	await aim_place(LAST)
-	var reason := "Undo the cheek ring on another build first."
+	var reason := "Return the cheek ring to stock first."
 	expect(target().get("action","") == "swap:"+LAST and shown() == "Finished coil\n"+reason and key_line().is_empty(),"short a ring, the prompt says so: "+shown().replace("\n"," | ")+" / "+key_line())
 	driver.tap(KEY_E)
 	await frames(3)

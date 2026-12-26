@@ -572,7 +572,6 @@
      "source_supports": [
       "crane_rigging"
      ],
-     "undo_requires_support": "crane_rigging",
      "requires_state": {
       "machine": "leg_rail",
       "state": {
@@ -614,7 +613,6 @@
      "source_supports": [
       "crane_rigging"
      ],
-     "undo_requires_support": "crane_rigging",
      "requires_state": {
       "machine": "leg_rail",
       "state": {
@@ -661,8 +659,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "upper_engine/bolt_1": {
      "accepts": "lg-m24-100",
@@ -685,8 +682,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "upper_engine/washer_2": {
      "accepts": "washer",
@@ -709,8 +705,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "upper_engine/bolt_2": {
      "accepts": "lg-m24-100",
@@ -733,8 +728,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "upper_engine/washer_3": {
      "accepts": "washer",
@@ -757,8 +751,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "upper_engine/bolt_3": {
      "accepts": "lg-m24-100",
@@ -781,8 +774,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "upper_engine/washer_4": {
      "accepts": "washer",
@@ -805,8 +797,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "upper_engine/bolt_4": {
      "accepts": "lg-m24-100",
@@ -829,8 +820,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "upper_engine/washer_5": {
      "accepts": "washer",
@@ -853,8 +843,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "upper_engine/bolt_5": {
      "accepts": "lg-m24-100",
@@ -877,8 +866,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "upper_engine/washer_6": {
      "accepts": "washer",
@@ -901,8 +889,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "upper_engine/bolt_6": {
      "accepts": "lg-m24-100",
@@ -925,8 +912,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "lower_engine/washer_1": {
      "accepts": "washer",
@@ -949,8 +935,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "lower_engine/bolt_1": {
      "accepts": "lg-m24-100",
@@ -973,8 +958,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "lower_engine/washer_2": {
      "accepts": "washer",
@@ -997,8 +981,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "lower_engine/bolt_2": {
      "accepts": "lg-m24-100",
@@ -1021,8 +1004,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "lower_engine/washer_3": {
      "accepts": "washer",
@@ -1045,8 +1027,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "lower_engine/bolt_3": {
      "accepts": "lg-m24-100",
@@ -1069,8 +1050,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "lower_engine/washer_4": {
      "accepts": "washer",
@@ -1093,8 +1073,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "lower_engine/bolt_4": {
      "accepts": "lg-m24-100",
@@ -1117,8 +1096,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "lower_engine/washer_5": {
      "accepts": "washer",
@@ -1141,8 +1119,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "lower_engine/bolt_5": {
      "accepts": "lg-m24-100",
@@ -1165,8 +1142,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "lower_engine/washer_6": {
      "accepts": "washer",
@@ -1189,8 +1165,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "lower_engine/bolt_6": {
      "accepts": "lg-m24-100",
@@ -1213,8 +1188,7 @@
       }
      },
      "state_refusal": "Roll the leg rear up first.",
-     "fitting_only": true,
-     "undo_requires_support": "crane_rigging"
+     "fitting_only": true
     },
     "hanger_rail_1": {
      "accepts": "lg-444",
@@ -1234,7 +1208,6 @@
       "lower_engine/bolt_5",
       "lower_engine/bolt_6"
      ],
-     "undo_to": "hands",
      "merge_group": "calf_internal",
      "requires_state": {
       "machine": "leg_rail",
@@ -1356,7 +1329,6 @@
       "lower_engine/bolt_5",
       "lower_engine/bolt_6"
      ],
-     "undo_to": "hands",
      "merge_group": "calf_internal",
      "requires_state": {
       "machine": "leg_rail",

@@ -63,20 +63,19 @@ def extend(trial, chest, arms, kinds, diagram):
             trial["sources"][source_uid]=dict(family=source_uid.split("__")[0],position=parent_point(origin),rotation_degrees=rotation,primitives=shapes)
         # `target` is the exposed aim point in the part frame. The default
         # bounds centre of nested hardware lies inside its neighbours.
-        def part(name, key, shapes, requires, origin=(0,0,0), structural=True, target=None):
+        def part(name, key, shapes, requires, origin=(0,0,0), target=None):
             serial[key]=serial.get(key,0)+1
             source_uid="SH-"+key.upper()+f"__{serial[key]:03}"
             source(source_uid,shapes,origin)
             sid=root+name
             trial["parts"].append(dict(instance_id=source_uid,source_id=source_uid,part_id=kinds["sh-"+key]["family"],kind="sh-"+key,location="bin"))
             slots[sid]=dict(accepts="sh-"+key,pose_source=source_uid,requires=list(requires),label=kinds["sh-"+key]["title"],access_policy="mounted")
-            if structural:slots[sid]["undo_requires_support"]="crane_rigging"
             if target is not None:slots[sid]["target_offset"]=list(target)
             return sid
         seat="SH-"+side.upper()+"-SEAT__001"
         source(seat,[dict(shape="sphere",center=[0,0,0],radius=.34)])
         slots[uid]=dict(assembly=uid,milestone="prepared",requires=[],pose_source=seat,label="Prepared "+side+" arm",
-            support_required=True,source_supports=["crane_rigging"],undo_requires_support="crane_rigging",access_policy="mounted")
+            support_required=True,source_supports=["crane_rigging"],access_policy="mounted")
         rings=[]
         for front in [True,False]:
             shapes=[]
@@ -164,7 +163,7 @@ def extend(trial, chest, arms, kinds, diagram):
         source(fixed,[tube(bulk,.038,.023,.08),link(bulk,[sign*.40,-.15,-.08],.022)])
         chest["context_sources"].append(fixed)
         path=[bulk,[sign*.56,bulk[1],bulk[2]],channel(.45,14.46),channel(.52,13.45),[sign*.56,.26,1.10],tail]
-        service=part("service","service",[link(a,b,.017) for a,b in zip(path,path[1:])]+[tube(p,.022,0,.08) for p in [bulk,tail]],retention+bracing+drives,tuple(path[1]),False)
+        service=part("service","service",[link(a,b,.017) for a,b in zip(path,path[1:])]+[tube(p,.022,0,.08) for p in [bulk,tail]],retention+bracing+drives,tuple(path[1]))
         def page(title, goal, ids, objectives, note=None):
             record = dict(title=side.title()+" shoulder: "+title, goal=goal, slots=list(ids), objectives=objectives, view="components",
                 diagram_views=[diagram(side.title()+" shoulder "+title,[slots[s]["pose_source"] for s in ids])])
@@ -193,7 +192,6 @@ def extend(trial, chest, arms, kinds, diagram):
         structure=[uid]+retention+bracing+drives
         chest["milestones"][uid+"_retained"]=structure
         chest["milestones"][uid+"_connected"]=structure+[service]
-        trial["robot"]["security_slots"][uid]=structure
         trial["robot"]["controlled_mount_slots"].append("chest."+uid)
         # The arm rig's crane sweep may touch only the deliberate lower pad/saddle
         # contact; folded clamp geometry is swept before source ownership transfers.

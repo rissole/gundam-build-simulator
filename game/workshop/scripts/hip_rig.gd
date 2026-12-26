@@ -369,11 +369,11 @@ func _slide_error(direction: int) -> String:
 			if not error.is_empty():return error
 			if not game.model.milestone("keel","prepared"):return "Fit the manifold first."
 	elif not game.model.assemblies.keel.parent.is_empty():
-		if _keel_bolted():return "Remove the keel bolts first."
+		if _keel_bolted():return "Leave the keel bolted in place."
 		# Pulling out takes the keel back onto the carriage: it must be the
-		# hip's last step (Z removes the steps after it).
+		# hip's last step.
 		var history: Array=game.model.assemblies.pelvis.history
-		if not history.is_empty() and history.back().slot!="keel":return "Remove the %s first." % game.equipment._gate_label("pelvis",str(history.back().slot))
+		if not history.is_empty() and history.back().slot!="keel":return "Leave the %s in place." % game.equipment._gate_label("pelvis",str(history.back().slot))
 	return ""
 
 func _keel_bolted() -> bool:
@@ -593,7 +593,7 @@ func _seat_keel() -> bool:
 func _unseat_keel() -> String:
 	var hit: Dictionary=_slide_hit(0.0,EquipmentMotion.ahead(0.0,1.0,SLIDE_SPEED/60.0,float(spec.slide.travel)),true)
 	if not hit.is_empty():return str(hit.error)
-	var result: Dictionary=game.model.undo_supported("pelvis","keel_slide")
+	var result: Dictionary=game.model.undo_supported("pelvis","keel_slide","keel")
 	return "" if result.ok else str(result.error)
 
 ## Home, a plug couples; drawn past its last 15 mm it uncouples. A seated
@@ -778,12 +778,6 @@ func placement_error(owner: String, sid: String) -> String:
 		if game.model.assemblies[owner].location=="support:"+stand and not stands[stand]<=0.0:return "Turn the socket stand bowl-up first."
 	if owner=="keel" and game.model.assemblies.keel.location=="support:keel_slide" and not (slide_goal>.5 and is_equal_approx(slide,1.0)):return "Pull the keel slide out first."
 	return ""
-
-func undo(owner: String) -> Dictionary:
-	if owner!="pelvis":return {"handled":false,"error":""}
-	var history: Array=game.model.assemblies.pelvis.history
-	if history.is_empty() or history.back().slot!="keel":return {"handled":false,"error":""}
-	return {"handled":true,"error":"Pull the keel slide out to remove the keel."}
 
 # Crane source and receiver ------------------------------------------------
 func source_error(uid: String = "") -> String:

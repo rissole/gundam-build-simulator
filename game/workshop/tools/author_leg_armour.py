@@ -534,9 +534,7 @@ def document():
         if "aim" in plate:
             slots[sid]["target_offset"] = [r(v - o) for v, o in zip(plate["aim"], origin)]
         if crane:
-            slots[sid].update(support_required=True, source_supports=["crane_rigging"], undo_requires_support="crane_rigging")
-        else:
-            slots[sid]["undo_to"] = "hands"
+            slots[sid].update(support_required=True, source_supports=["crane_rigging"])
         gate = dict(requires_state=plate["state"][0], state_refusal=plate["state"][1]) if "state" in plate else {}
         stay = dict(requires_state=REAR_UP[0], state_refusal=REAR_UP[1], fitting_only=True) if plate.get("rear_up") else {}
         slots[sid].update(gate if crane else {**gate, **stay})
@@ -571,9 +569,6 @@ def document():
                     # Its own draw group: the plates bolted at the rig are finished long before.
                     slots[other].update(access_policy="mounted", merge_group=plate["group"] + "_docked", requires_state=json.loads(json.dumps(hung)), state_refusal="Finish docking the left leg first.")
         if crane:  # like the leg's other crane members, unbolted only with the crane on it
-            for other in slots:
-                if other.startswith(sid + "/"):
-                    slots[other]["undo_requires_support"] = "crane_rigging"
             local = lambda p: [r(p[k] - origin[k]) for k in range(3)]
             low = [min(p[1] for t in triangles for p in t)]
             if "at" in crane:  # upright on posts under its lowest edges
@@ -764,7 +759,6 @@ def document():
         supports=supports,
         crane_rigging=dict(parts=[key_of(PLATES[sid]["part"]) for sid in STANDS], item_ids=[uids[sid] for sid in STANDS]),
         crane_parts=crane_parts, cranes=cranes,
-        security_slots={sid: milestones[sid + "_secured"] for sid in STANDS},
         hall_modules=[[t, f] for t, f in HALL], kit_rotations=KIT_ROTATIONS, end_bays=END_BAYS, hall_bays=HALL_BAYS,
         docked_pages=len(docked_pages),
         couplings=COUPLINGS,

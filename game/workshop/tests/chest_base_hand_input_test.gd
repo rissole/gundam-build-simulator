@@ -30,20 +30,9 @@ func run() -> void:
 			else:await put(BASE,sid)
 			if not filled(BASE,sid):finish(named());return
 		expect(page_done(BASE,page),manual[page].title+" is done")
-	await undone()
 	finish(named())
 
 func named() -> String:return "CHEST_BASE_HAND_INPUT"
-
-## Z takes the last piece off again, and it goes back in.
-func undone() -> void:
-	var last: String = game.model.assemblies[BASE].history.back().slot
-	# Built to its end it has no open connection to aim at: then the base itself offers Z.
-	var whole: bool = game.model.milestone(BASE,"ready")
-	expect(await aim_from_floor("round the lift, at the last piece",func():return game.components.slot_point(BASE,last),func():return key_line().contains("Z Undo") if whole else target().get("owner","") == BASE),"the last piece offers Z "+shown()+" "+key_line())
-	driver.tap(KEY_Z);await frames(4)
-	expect(not filled(BASE,last),"Z takes it off: "+toast())
-	await put(BASE,last)
 
 ## A ring of standing places round the lift's frame, nearest the point first.
 func floors(point: Vector3) -> Array:

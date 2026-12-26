@@ -66,7 +66,7 @@ var speed := 0.0
 ## How often each one-shot has sounded (tests read this).
 var cues := {"tick":0,"clunk":0,"snap":0}
 var sounds := {}
-## A hold that finished its layer or was undone waits for a fresh press.
+## Finishing a layer requires a fresh press for the next one.
 var _spent := false
 var _turn_meshes: Dictionary = {}
 var _slot_meshes: Dictionary = {}
@@ -242,14 +242,6 @@ func busy_reason(subject: String) -> String:
 		if wound > 0.0 and wound < TURNS:return "Hold TURN to wind the %s layer first."%layer
 	return ""
 
-## Undo takes a whole layer off in the model; a hold in progress stops and waits
-## for a fresh press, or it would put the strip straight back.
-func undo(owner: String) -> Dictionary:
-	if holding == owner:
-		_halt()
-		_spent = true
-	return {"handled":false,"error":""}
-
 func supplied(owner: String, sid: String) -> void:
 	if coils.has(owner):
 		for layer in LAYERS:
@@ -275,7 +267,7 @@ func controls() -> Array[Dictionary]:
 		var station := _stand_of(build)
 		if station.is_empty() or due(build).is_empty() or work == null:continue
 		var dial: Node3D = work.stands[station].dial
-		result.append(control_entry(dial,"wind:"+station,"Stand %s turn"%stands[station].letter,.078,{"point":dial.global_position,"verb":"Wind","undoes":build}))
+		result.append(control_entry(dial,"wind:"+station,"Stand %s turn"%stands[station].letter,.078,{"point":dial.global_position,"verb":"Wind"}))
 	for build in locked:
 		# Finished, its knobs rest: aimed at anywhere, it lifts.
 		if not str(game.model.assemblies[build].location).begins_with("station:") or finished(build):continue
@@ -284,13 +276,13 @@ func controls() -> Array[Dictionary]:
 			var knob := _slot_mesh(build,lock.knob)
 			if knob == null:continue
 			result.append(control_entry(knob,"lock:%s/%s"%[build,lock.name],"Lock knob",.05,
-				{"input":"drag","point":knob.global_transform*knob.mesh.get_aabb().get_center(),"allowed":[game.assembly_node(build)],"on_build":build,"undoes":build}))
+				{"input":"drag","point":knob.global_transform*knob.mesh.get_aabb().get_center(),"allowed":[game.assembly_node(build)],"on_build":build}))
 	var shown := _on_rack()
 	if shown.is_empty():return result
 	var hit: Variant = _aimed_at(shown)
 	if hit == null:return result
 	var build: String = shown.build
-	var extra := {"point":hit,"allowed":[game.bodies[build]],"allow_body_hit":true,"undoes":build}
+	var extra := {"point":hit,"allowed":[game.bodies[build]],"allow_body_hit":true}
 	if shown.swap:
 		extra.verb = "Swap"
 		result.append(control_entry(rack_piece,"swap:"+build,SPARE[game.model.assemblies[build].definition],.05,extra))
@@ -401,7 +393,7 @@ func _halt() -> void:
 func _take_outer(build: String) -> String:
 	if game.model.hands_occupied():return game.model.set_down_first()
 	var uid: String = game.model.find_item(OUTER,"bin")
-	if uid.is_empty():return "Undo the outer layer on another coil first."
+	if uid.is_empty():return "Restock the outer strip first."
 	var error: String = game.model.carry_item(uid)
 	if not error.is_empty():return error
 	var result: Dictionary = game.model.install(build,coils[build].outer,uid)
@@ -514,7 +506,7 @@ func _short(build: String) -> String:
 	for kind in needed:
 		var part := Names.inline(Names.part(game.model,kind))
 		var free: int = game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket")+_lying(kind,needed[kind]).size()
-		if free < needed[kind]:return "Undo the %s on another build first."%part
+		if free < needed[kind]:return "Return the %s to stock first."%part
 		if game.model.definitions.parts[kind].carry_class == "pocket" and game.model.pocket_for(kind) < 0 and not game.model.pockets.has(""):return "Empty a pocket for the %s first."%part
 	return ""
 

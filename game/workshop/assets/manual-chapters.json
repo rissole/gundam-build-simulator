@@ -88,7 +88,7 @@
     "arm_delivery": {"title": "Open both gantries and crane the arm to its shoulder", "machines": ["service_crane", "workshop_access"], "first": ["chest", 11]}
   },
   "reference": {
-    "title": "Recovery and undo",
-    "steps": [["left_leg", 13, "Left leg: supported construction recovery"], ["pelvis", 12, "Left hip: reacquire support and recover"], ["right_leg", 14, "Right leg: supported construction recovery"], ["pelvis", 24, "Right hip: reacquire support and recover"]]
+    "title": "Recovery",
+    "steps": [["left_leg", 13, "Left leg: supported construction recovery"], ["pelvis", 12, "Left hip: lower the unfastened leg"], ["right_leg", 14, "Right leg: supported construction recovery"], ["pelvis", 24, "Right hip: lower the unfastened leg"]]
   }
 }

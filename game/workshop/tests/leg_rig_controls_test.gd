@@ -90,14 +90,6 @@ func refusal(action: String, contains: String, label: String) -> void:
 	var error: String=rail.action_error(action)
 	expect(error.contains(contains),label+", got "+error)
 
-## What Undo says with the upper-leg beam fitted last.
-func beam_undo() -> String:
-	var history: Array=game.model.assemblies.left_leg.history
-	history.append({"slot":"spar"})
-	var error: String=rail.undo("left_leg").error
-	history.pop_back()
-	return error
-
 func settle() -> void:
 	for step in range(600):
 		if not rail.moving:break
@@ -237,7 +229,6 @@ func run() -> void:
 	head("grip")
 	expect(rail.kit_error("lift",1)=="Release the leg clamps first." and rail.kit_error("clamps_left",-1).is_empty() and rail.kit_error("hip",-1).is_empty(),"held at both ends, the chain lifts the leg once its clamps are open; the hip clamp still opens")
 	expect(rail.headstock==1 and rail._heads_gripping(),"the headstock closes its cup on the ball")
-	expect(beam_undo()=="Open the hip clamp to take off the upper-leg beam.","the hip clamp keeps the beam on: "+beam_undo())
 	refusal("lift+","Release the leg clamps","lift needs the clamps released")
 	refusal("lever","Open the hip clamp","the table needs the heads parked")
 	refusal("lift+","Release the leg clamps","turnover before release is refused")
@@ -273,7 +264,6 @@ func run() -> void:
 	jog("roll+")
 	refusal("lift-","front up first","lowering needs the roll back at 0")
 	expect(["hip","clamps_left","lift"].all(func(id):return rail.kit_error(id,1 if id=="clamps_left" else -1)=="Roll the leg front up first.") and rail.kit_error("roll",-1).is_empty(),"rolled over, every control on the way back sends the player to the ring, and the ring goes")
-	expect(beam_undo()=="Roll the leg front up first.","rear up, taking off the beam starts at the ring too: "+beam_undo())
 	expect(rail.roll_deg==180,"ROLL runs to its 180 stop")
 	var rolled: Transform3D=rail.snapshot_pose(rail._state()).frame
 	expect(is_equal_approx(rolled.origin.y,lying.origin.y+1.25) and rolled.basis.is_equal_approx(Basis(Vector3.RIGHT,PI/2)*Basis(Vector3.UP,PI)),"rolled 180 about the leg axis at 3.6 m")
@@ -360,7 +350,7 @@ func run() -> void:
 	expect(samples>20 and tilt_first and rail.tilt_deg==90 and rail.rise_m==spec.dock_rise,"the tower stands the leg up, then lifts it to the exact top stop: samples %d tilt_first %s tilt %.2f rise %.3f %s"%[samples,str(tilt_first),rail.tilt_deg,rail.rise_m,rail.blocked_reason])
 	tick(5);rail.set_jog("")
 	expect(installs.count==1 and game.model.assemblies.left_leg.parent=="pelvis","the second hold installs exactly once")
-	expect(rail.kit_way("tower_left")==0 and rail.kit_error("tower_left",0)=="Fit the hip retention and lock pins first.","seated, the dock button waits for the retention: "+rail.kit_error("tower_left",0))
+	expect(rail.kit_way("tower_left")==-1 and rail.kit_verb("tower_left")=="Lower" and rail.kit_error("tower_left",0).is_empty(),"Lower is available directly after seating")
 	refusal("clamps","hip retention","RELEASE needs complete retention")
 	var where: String=game.model.items.ring1.location
 	var ring=func(on: bool) -> void:
@@ -369,12 +359,9 @@ func run() -> void:
 		if on:game.model.assemblies.pelvis.history.append({"slot":"ring"})
 		else:game.model.assemblies.pelvis.history.pop_back()
 		game.model.changed.emit();rail._model_changed()
-	# A retention part fitted and taken back leaves the leg seated: only Z on
-	# the leg itself starts it down.
-	ring.call(true);ring.call(false)
-	expect(rail.retention_state()=="none" and rail.kit_way("tower_left")==0 and rail.kit_verb("tower_left")!="Lower" and rail.kit_error("tower_left",0)=="Fit the hip retention and lock pins first.","a ring fitted and taken back does not offer to lower the leg: %d %s"%[rail.kit_way("tower_left"),rail.kit_error("tower_left",0)])
-	expect(rail.undo("pelvis").handled and rail.kit_way("tower_left")==-1 and rail.kit_verb("tower_left")=="Lower","Z on the leg does")
-	pins.locked=true;ring.call(true)
+	ring.call(true)
+	expect(rail.kit_way("tower_left")==0 and rail.kit_error("tower_left",0)=="Fit the hip retention and lock pins first.","Partial retention blocks Lower")
+	pins.locked=true
 	expect(rail.kit_error("tower_left",0)=="Release the leg clamps first." and rail.kit_error("cart",-1)=="Release the leg clamps first.","refitted instead, button and cart both name the clamps: %s / %s"%[rail.kit_error("tower_left",0),rail.kit_error("cart",-1)])
 	expect(rail.kit_error("tower_left",0)=="Release the leg clamps first.","retained, it waits for the clamps: "+rail.kit_error("tower_left",0))
 	game.manual_control_guidance=Guide.new(rail,{"command":"clamps:release"});rail._refresh()

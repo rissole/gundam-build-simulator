@@ -39,7 +39,6 @@ func _initialize() -> void:
 	model.move_assembly("pad_1","held")
 	expect(not model.move_assembly("pad_2","held").is_empty(),"Shared hand capacity rejects a second held assembly")
 	expect(model.install("foot","heel_2","pad_1").ok,"Prepared child accepts opposite compatible parent position")
-	expect(not model.undo("pad_1").ok,"Mounted child cannot undo internal work")
 	expect(not model.install("foot","heel_1","pad_1").ok,"A child cannot have two parents or positions")
 	model.move_assembly("pad_2","held")
 	expect(model.install("foot","heel_1","pad_2").ok,"Remaining child mounts independently")
@@ -51,15 +50,6 @@ func _initialize() -> void:
 	expect(not model.install("foot","heel_2/washer_0",washer).ok,"One physical washer cannot occupy two slots")
 	expect(model.install("foot","heel_1/bolt_0",bolt).ok,"Correct local fastening dependencies allow installation")
 	expect(model.integrity_errors().is_empty(),"Interleaved child and parent operations conserve identity")
-	model.undo("foot")
-	expect(model.items[bolt].location=="pocket","Undo returns the exact bolt")
-	model.undo("foot")
-	expect(model.items[washer].location=="pocket","Undo restores a matching or empty pocket")
-	var undo_mount = model.undo("foot","station:two")
-	expect(undo_mount.ok and model.assemblies.pad_2.location=="station:two" and model.milestone("pad_2","prepared"),"Detaching child retains all internal components")
-	expect(not model.undo("foot","station:two").ok and model.assemblies.foot.slots.heel_2=="pad_1","Occupied undo destination rejects the entire transaction")
-	expect(model.undo("foot","station:one").ok,"Other child detaches into a free station")
-	expect(model.integrity_errors().is_empty(),"Nested undo maintains valid ownership")
 	# A different recipe with a different number of slots uses the unchanged engine.
 	var alternate = {"version":1,"parts":definitions.parts.duplicate(true),"assemblies":{
 		"widget":{"root_slot":"housing","slots":{"housing":{"accepts":"pad"},"ring":{"accepts":"washer","requires":["housing"]},"retainer":{"accepts":"bolt","requires":["ring"]}},"milestones":{"ready":["housing","ring","retainer"]},"work_locations":["station"]},

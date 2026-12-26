@@ -497,7 +497,7 @@ parts["lg-main-input"]["collision_shapes"] = input_collision
 slot(leg_slots, "main_input", "lg-main-input", "FA-605__001", flange_slots,
      snap_position=list(input_position),
      target_offset=[a-b for a, b in zip(plug_center, input_position)])
-page(leg_pages, "Connect the shin disconnect", "Seat FA-605 in the FA-604 socket and plug its upper end into LG-100. Undo it before separating foot and shin.", ["main_input"], ["LG-V-DISCONNECT", "FA-604__001"])
+page(leg_pages, "Connect the shin disconnect", "Seat FA-605 in the FA-604 socket and plug its upper end into LG-100.", ["main_input"], ["LG-V-DISCONNECT", "FA-604__001"])
 bearings = []
 for n in (1, 2):
     bearings.append(slot(leg_slots, f"bearing_{n}", "lg-knee-bearing", f"LG-130__{n:03}", flange_slots))
@@ -813,15 +813,6 @@ def robot_documents(check=False):
     for task, secured in security.items():
         trial_leg["slots"][task]["source_supports"] = [crane]
         trial_leg["milestones"][task + "_secured"] = list(secured)
-        for sid in secured:
-            trial_leg["slots"][sid]["undo_requires_support"] = crane
-    for sid in trial_pelvis["slots"]:
-        if sid != "left_leg":
-            trial_pelvis["slots"][sid]["undo_requires_support"] = rail
-    for sid in ("ring_1", "ring_2"):
-        trial_pelvis["slots"][sid]["undo_to"] = "hands"
-    for sid in ("main_input", "bearing_1", "bearing_2", "thrust_1", "thrust_2", "axle", "cap"):
-        trial_leg["slots"][sid]["undo_to"] = "hands"
     # The cap goes on an axle driven home by the hand ram (knee_ram.gd).
     trial_leg["slots"]["cap"].update(requires_state=dict(machine="knee_ram", state={"left_leg": "home"}), state_refusal="Drive the knee axle home first.")
     pages = []
@@ -878,7 +869,7 @@ def robot_documents(check=False):
     page(pages, "Fasten the Upper-leg beam flange", "", spar_slots[1:], ["LG-110__001", "LG-120__001"], goal="Bolt the beam flange, slide both flange braces home, then release the magnets.", objectives=[dict(op="fit", slots=list(spar_slots[1:]))] + engage("beam") + deepcopy(RELEASE), note=dict(at=0, text="Bolt from the hip side with M24 × 100, not the hip's M24 × 140."))
     # The turnover is parked with no control (rig redesign B4-B7): no rear work.
     pages.append(dict(title="Structural leg ready", view="prepared", slots=[], body="To park, pull back the foot clamp and push the table lever to the far left (PARK)."))
-    pages.append(dict(title="Supported construction recovery", view="overview", slots=[], body="To remove a part, attach the crane to it before Z takes out its hardware, newest first. Unplug FA-605 before removing the shin. Detach the crane only once the part is back on its rig."))
+    pages.append(dict(title="Supported construction recovery", view="overview", slots=[], body="Before fitting the shin, open the foot clamp, raise the clamp lift and tip the foot upright."))
     # Foot T06 (leg holder Revision 3.2: one pallet), after the left leg's
     # release page: the docking chapter lists it; the right leg drops it.
     page(pages, "Recover the sole pallet", "", [], goal="Hand sole pallet #1 back to the foot rig and send it home.", objectives=[
@@ -934,7 +925,7 @@ def robot_documents(check=False):
             dict(op="operate", machine="leg_rail", command="table:build"),
             dict(op="operate", machine="leg_rail", command="clamps:grab_right"),
         ]))
-    pages.append(dict(title="Reacquire support and recover", view="overview", slots=[], body="To take this leg off: drive the empty leg cart to the bay, raise the tower and close the leg clamps. Press Z to take off the hip retention, newest first, and pull both cylinder lock pins. Then open the lower gantry and lower the tower."))
+    pages.append(dict(title="Lower the unfastened leg", view="overview", slots=[], body="Before fitting hip retention, hold Lower on the tower to take the leg off."))
     trial_pelvis["manual"] = pages
     for definition in (trial_leg, trial_pelvis):
         for step in definition["manual"]:
@@ -959,7 +950,7 @@ def robot_documents(check=False):
         info["delivery_support"] = task["support"]
         info["stock_position"] = list(task["source_pose"]["position"])
     trial = dict(version=1, parts=deepcopy(stock), parents=deepcopy(content["parents"]), supports=added_supports, equipment=equipment,
-        robot=dict(staged_slots={"left_leg": [], "pelvis": []}, playable_slots={"left_leg": list(leg_slots), "pelvis": list(pelvis_slots)}, controlled_mount_slots=["left_leg.foot", "pelvis.left_leg"], security_slots=security))
+        robot=dict(staged_slots={"left_leg": [], "pelvis": []}, playable_slots={"left_leg": list(leg_slots), "pelvis": list(pelvis_slots)}, controlled_mount_slots=["left_leg.foot", "pelvis.left_leg"]))
     trial_parts = {"lg-knee-axle": deepcopy(parts["lg-knee-axle"])}
     trial_parts["lg-knee-axle"]["handling"] = dict(rotation_degrees=[90, 90, 0])
     # The transport contacts are the frames' own faces, not drives, armor or
@@ -1107,7 +1098,6 @@ def audit_robot(documents):
     assert trial["robot"]["staged_slots"] == {"left_leg": [], "right_leg": [], "pelvis": []}
     for task in ("shin", "fork", "spar"):
         assert recipes["left_leg"]["slots"][task]["source_supports"] == [CRANE_SUPPORT]
-        assert all(recipes["left_leg"]["slots"][sid]["undo_requires_support"] == CRANE_SUPPORT for sid in trial["robot"]["security_slots"][task])
 
 
 if __name__ == "__main__":

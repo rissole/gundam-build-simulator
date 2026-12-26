@@ -136,8 +136,6 @@ func hip_trip() -> bool:
 ## Released on the hip, the next trip needs another spreader: the crane goes
 ## straight to its boarding spot.
 func next_trip() -> void:
-	# An undo of the delivered hip once kept every later trip away.
-	crane.reacquire="pelvis"
 	var next: String=ride.trip()
 	expect(next!="pelvis" and ride.ridden(next),"the console serves the trip after the hip: "+next)
 	var error: String=await teleport_to_crane()

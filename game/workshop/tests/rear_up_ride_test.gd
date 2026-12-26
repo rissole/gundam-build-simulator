@@ -44,7 +44,6 @@ func trip() -> void:
 	for side in SIDES:
 		if not await bolted_down(side):return
 	expect(crane.secured() and crouched.is_empty(),"four washers and four bolts secure the cradle, all fitted standing: "+str(crouched))
-	refuses_undo("rear up")
 	expect(asks(HOLES[0])=="done" and asks(HOLES[3])=="done" and asks("feed_manifold")=="gallery_r:high" and asks("outer_front_stay")=="fit","both walkways down again, their pages done (rear_up_return_test): %s, %s"%[asks(HOLES[0]),asks("outer_front_stay")])
 	drawn_cradle()
 
@@ -203,11 +202,6 @@ func places_near(point: Vector3) -> Array[Vector3]:
 			body.transform=Transform3D(Basis.IDENTITY,feet+Vector3(0,.95,0))
 			if space.intersect_shape(body,1).is_empty():found.append(feet)
 	return found
-
-## A ridden load stays where it landed, so its bolts do: neither undo sends the player to the crane.
-func refuses_undo(at: String) -> void:
-	var said: Dictionary=game.equipment.undo(LEG)
-	expect(said.handled and said.error=="Leave the engine cradle in place. The crane cannot take it back.",at+", undo says the cradle stays: "+str(said))
 
 func fly_legs(legs: Array, label: String) -> bool:
 	if not await super(legs,label):return false

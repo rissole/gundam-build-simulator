@@ -10,7 +10,7 @@ extends RefCounted
 ##   green    from some floor the player fits on, within reach and in sight, the
 ##            place turns ready with the part in hand, or asks for the stand's turn;
 ##   control  machine work glows a visible control the machine accepts now.
-## It looks again after the first and the middle piece, after Z, and after the
+## It looks again after the first and the middle piece, and after the
 ## machines are saved and loaded. Supplied progress between looks, never player
 ## evidence: nobody walks here and no press is made.
 const Staging=preload("res://scripts/supplied_progress.gd")
@@ -92,10 +92,10 @@ func look() -> void:
 	_busy=false
 
 ## One page's hand work, a piece at a time: looked at before the first piece,
-## after Z took it back, after the first and halfway; every piece's place is tried.
+## after the first and halfway; every piece's place is tried.
 func work_page(owner: String, page: int, allowed: Array) -> void:
 	_busy=true
-	var tried_undo:=false
+	var tried_first:=false
 	var guard:=0
 	while guard<400:
 		guard+=1
@@ -125,11 +125,8 @@ func work_page(owner: String, page: int, allowed: Array) -> void:
 			if put==0:continue
 			placed(owner,sid)
 			moved=true;sync()
-			if not tried_undo and before>1:
-				tried_undo=true
-				if undo(owner):
-					probe("after Z")
-					Staging.fill(game,owner,[sid],1);sync()
+			if not tried_first and before>1:
+				tried_first=true
 				if _hand_work():probe("one in")
 			elif before==open.size() and open.find(sid)==open.size()/2 and _hand_work():probe("half in")
 		if not moved:break
@@ -523,15 +520,6 @@ func put_back() -> void:
 		while not kind.is_empty() and not game.model.find_item(kind,"pocket").is_empty():game.model.transfer(kind,"pocket","bin")
 	game.model.set_block_signals(false)
 	place._stocked.clear()
-
-## The player's Z on `owner`. True when it took the last piece back.
-func undo(owner: String) -> bool:
-	var steps: int=game.model.assemblies[owner].history.size()
-	var was: String=game.hud.manual_id
-	game.target={};game.hud.manual_id=owner
-	game.undo_build();game.hud.manual_id=was
-	put_back();sync()
-	return game.model.assemblies[owner].history.size()<steps
 
 func _open(owner: String, sid: String) -> bool:return str(game.model.assemblies[owner].slots.get(sid,"-")).is_empty()
 func _ready(owner: String, sid: String) -> bool:

@@ -84,16 +84,6 @@ func mount(owner: String, sid: String, child: String) -> bool:
 	game.refresh_assembly_collision(owner)
 	return true
 
-func detach(owner: String, destination: String) -> Dictionary:
-	var result: Dictionary = game.model.undo(owner,"station:"+destination)
-	if result.ok:
-		var body: Node3D = game.assembly_node(result.step.uid)
-		body.reparent(game)
-		body.position = Vector3(7,3,0)
-		game.refresh_assembly_collision(owner)
-		game.refresh_assembly_collision(result.step.uid)
-	return result
-
 func create_body(owner: String, index: int) -> void:
 	var a: Dictionary = game.model.assemblies[owner]
 	var d: Dictionary = game.model.definitions.assemblies[a.definition]
@@ -194,13 +184,14 @@ func run() -> void:
 	game.components.sync("core_a")
 	expect(SolidHandling.shapes(game.assembly_node("core_a")).size() == 2,"A pocket-sized slot can explicitly author a solid collision proxy")
 	expect(mount("frame_a","left","core_b") and mount("frame_a","right","core_a"),"Interchangeable namespaced child copies retain swapped identities")
-	expect(mount("carrier_a","frame","frame_a") and mount("bay_a","carrier","carrier_a"),"Three successive mounts form core → frame → carrier → bay")
+	expect(mount("carrier_a","frame","frame_a"),"Frame seats in the carrier")
+	var ready: Dictionary=game.model.capture().duplicate(true)
+	expect(mount("bay_a","carrier","carrier_a"),"Three successive mounts form core → frame → carrier → bay")
 	var authored_carrier_pose: Transform3D = game.assembly_node("bay_a").global_transform*Transform3D(Basis(Vector3.BACK,deg_to_rad(25)),Vector3(0,0.8,0))
 	var authored_motor_pose = authored_carrier_pose*Transform3D(Basis.IDENTITY,Vector3(-0.2,-0.3,0))
 	expect(game.assembly_node("carrier_a").global_transform.is_equal_approx(authored_carrier_pose) and game.assembly_node("carrier_a").get_child(0).global_transform.is_equal_approx(authored_motor_pose),"Authored child frame and offset starter mesh match independent expected poses after mounting")
 
-	expect(not game.model.undo("frame_a").ok,"Deep child undo cannot silently invalidate mounted ancestors")
-	expect(game.model.assembly_access_error("frame_a","left").begins_with("Take the "),"Mounted internal work is locked by the explicit default access policy")
+	expect(game.model.assembly_access_error("frame_a","left").begins_with("Leave the "),"Mounted internal work is locked by the explicit default access policy")
 	game.model.definitions.assemblies.frame.access_policy = "mounted"
 	game.model.definitions.assemblies.frame.work_locations.append("fixture")
 	expect(game.model.assembly_access_error("frame_a","left").is_empty(),"Authored mounted access traverses to the stationary outer owner")
@@ -245,17 +236,8 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://verification/nested-runtime"))
 	await capture_view("01-nested-front",Vector3(5,7,8),Vector3(0,3.8,0))
 	await capture_view("02-nested-rear",Vector3(-5,6,-6),Vector3(0,3.8,0))
-	expect(detach("bay_a","out").ok and game.model.milestone("carrier_a","ready"),"Undo detaches the same complete nested assembly to an output station")
-	expect(game.model.move_assembly("carrier_a","held").is_empty(),"Detached complete tree can be picked up without losing children")
-	expect(game.model.install("bay_b","carrier","carrier_a").ok,"The same prepared tree installs into a different receiving parent")
-	game.runtime.mount("bay_b","carrier","carrier_a")
-	game.refresh_assembly_collision("bay_a")
-	game.refresh_assembly_collision("bay_b")
-	expect(SolidHandling.shapes(bay).size() == 1 and game.model.assemblies.core_b.parent == "frame_a","Reinstallation transfers all solids and preserves deep single ownership")
-	expect(game.model.integrity_errors().is_empty(),"Nested mount, undo, pickup and reinstallation conserve every identity")
-	# Exercise the actual workshop adapter against non-foot owners as well as the
-	# shared runtime: undo selects an available station, targeting discovers the
-	# real destination owner, and attach routes that owner through the tree.
+	expect(game.model.restore(ready).is_empty(),"Reload the prepared tree before mounting")
+	expect(game.model.move_assembly("carrier_a","station:out_adapter").is_empty(),"Set the intact carrier on the stand")
 	var output = Node3D.new()
 	game.add_child(output)
 	output.position = Vector3(-3,12,0)
@@ -264,9 +246,9 @@ func run() -> void:
 	game.hud.manual_id = "bay_b"
 	game.active_build = "carrier_a"
 	game.automation.select_build("carrier_a")
-	game.undo_build()
-	expect(SolidHandling.shapes(game.assembly_node("bay_b")).size() == 1,"Workshop mount undo removes detached descendant solids from the old owner")
-	expect(game.model.assemblies.carrier_a.location == "station:out_adapter","Workshop undo resolves a non-foot parent history and returns its nested child")
+	game.suspend_build("carrier_a","out_adapter")
+	game.refresh_assembly_collision("bay_a")
+	expect(game.model.integrity_errors().is_empty(),"Reload preserves nested ownership")
 	var carried: WorkshopPart = game.assembly_node("carrier_a")
 	game.camera.global_position = carried.global_position+Vector3(0,0,1.5)
 	game.camera.look_at(carried.global_position)

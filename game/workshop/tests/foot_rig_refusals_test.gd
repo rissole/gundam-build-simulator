@@ -36,7 +36,7 @@ const NAMED=[["Raise the foot rig","foot_carrier","up",1],["Lower the foot rig",
 	["Raise the leg","leg_rail","lift",1],["Lower the leg with the foot clamp lift","leg_rail","lift",-1],
 	["Roll the leg rear up","leg_rail","roll",1],["Roll the leg front up","leg_rail","roll",-1]]
 ## Refusals that name the work itself, by hand or by the crane.
-const WORK=["Pin both ankle drives first.","Fit all six sole pads first.","Finish the foot first.","Bolt the shin flange first.","Remove the leg's later parts first.",
+const WORK=["Pin both ankle drives first.","Fit all six sole pads first.","Finish the foot first.","Bolt the shin flange first.","Leave the foot on the leg.",
 	"Set the load down and stow the connectors first.","Detach the crane first.","Stow the empty pallet first.","Crane the prepared foot onto the foot rig first.",
 	"Seat the foot on the leg rig first.","Dock the leg in the hip first.","Open the lower gantry first.","Fit the hip retention and lock pins first.",
 	"Return the leg to the build station first.","Take the leg off the station first.","Leave the pallet on the foot clamp.",

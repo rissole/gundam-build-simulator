@@ -197,7 +197,7 @@ def extend(trial,chest,kinds,layout,diagram):
         source(uid,[at[0],round(at[1]+4.10,6),at[2]],shapes)
         trial["parts"].append(dict(instance_id=uid,source_id=uid,part_id=kinds[kind]["family"],kind=kind,location="bin"))
         sid=uid.lower().replace("__","/")
-        slots[sid]=dict(accepts=kind,pose_source=uid,requires=requires,label=kinds[kind]["title"],access_policy="mounted",undo_requires_support="crane_rigging")
+        slots[sid]=dict(accepts=kind,pose_source=uid,requires=requires,label=kinds[kind]["title"],access_policy="mounted")
         if target is not None:slots[sid]["target_offset"]=list(target)
         return sid
     crane, fixture = "service_crane", "module_supports"
@@ -315,7 +315,7 @@ def extend(trial,chest,kinds,layout,diagram):
         seat="HD-"+uid.upper()+"-SEAT__001";source(seat,[0,4.10,0],[box([0,0,0],[.01,.01,.01])])
         if uid=="head_crown":hand_pieces(trial,chest,kinds,diagram,source,page)
         requires=(["left_pauldron/front","left_pauldron/rear","right_pauldron/front","right_pauldron/rear"] if uid=="head_baseplate" else connected if uid in ["head_left","head_right"] else chest["milestones"]["head_mask_retained"] if uid=="head_crown" else retained["head_left"]+retained["head_right"])
-        slots[uid]=dict(assembly=uid,milestone="prepared",requires=list(requires),pose_source=seat,label=title,support_required=True,source_supports=["crane_rigging"],undo_requires_support="crane_rigging",secured_by=[],access_policy="mounted")
+        slots[uid]=dict(assembly=uid,milestone="prepared",requires=list(requires),pose_source=seat,label=title,support_required=True,source_supports=["crane_rigging"],secured_by=[],access_policy="mounted")
         name=title.lower()
         deliver_note=("Lower 24 cm; the front key rejects a reversed piece." if uid=="head_baseplate" else
             "Lower 18 cm onto the two unequal keyed prongs." if uid=="head_crown" else
@@ -358,7 +358,7 @@ def extend(trial,chest,kinds,layout,diagram):
         trial["equipment"]["receivers"][uid+"_receiver"]=dict(title=title,uid=uid,owner="chest",slot=uid,seat=pose([0,4.10,0]),crane_task=uid,
             keyed=uid in ["head_baseplate","head_crown"],requires=receiver_requires,clear_zones=clear_zones,rig_zone=uid+"_rig",retention_slots=hardware+([loom] if uid=="head_baseplate" else []),
             closure_slots=(["head_left","head_right"] if uid=="head_baseplate" else ["head_top"] if uid!="head_top" else []),rig=dict(normals=normals))
-        trial["robot"]["security_slots"][uid]=retained[uid];trial["robot"]["controlled_mount_slots"].append("chest."+uid)
+        trial["robot"]["controlled_mount_slots"].append("chest."+uid)
         trial["parents"].append(dict(id=uid,definition=uid,label=title,location="support:"+uid+"_store",home=store))
         trial["supports"][uid+"_store"]=dict(assemblies=[uid],assembly_ids=[uid])
         for support in ["crane_rigging","bulky_fixture"]:
@@ -392,7 +392,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
             trial["supports"][support]=dict(parts=[kind],item_ids=[uid])
             slots[sid].update(support_required=True,source_supports=[support])
         if kinds[kind]["carry_class"]=="two_hand":
-            slots[sid]["undo_to"]="hands";kinds[kind]["collision_shapes"]=proxies(shapes)
+            kinds[kind]["collision_shapes"]=proxies(shapes)
         return sid
     def bolt(kind,uid,at,length,requires,captive=False):
         return add(kind,uid,point(*at),[tube([0,0,length/2],.004 if captive else .005,0,length,[0,0,1]),

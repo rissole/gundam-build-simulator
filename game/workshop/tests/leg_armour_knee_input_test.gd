@@ -23,7 +23,7 @@ func run() -> void:
 	var single: Array=pieces.filter(func(mesh):return mesh.layers!=0).map(func(mesh):return mesh.get_meta("slot_id"))
 	expect(pieces.size()==19 and merged.call()==3 and single==["inner_cheek"],"the finished armour draws as three merged meshes and the inner plate: %d merged, single %s"%[merged.call(),str(single)])
 	var stale: Array=preload("res://tests/kit/save_roundtrip.gd").stale_solids(game)
-	expect(stale.is_empty(),"after every plate, bolt and undo each build's solids are what its parts make afresh: "+str(stale))
+	expect(stale.is_empty(),"after every plate and bolt each build's solids are what its parts make afresh: "+str(stale))
 	finish_as("LEG_ARMOUR_KNEE_INPUT")
 
 ## Supplied: the hip end, both thigh stays and, by its crane trip, the inner plate.

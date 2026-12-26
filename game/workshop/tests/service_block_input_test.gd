@@ -35,10 +35,7 @@ func services() -> void:
 		if not await seated(clip) or not await bolted(clip,[1,2],"w-12","h-12030"):return
 	if not await carried("service_loop","lg-255"):return
 	expect(asks("service_loop")=="done","the loop hangs in both clips, its page done: "+asks("service_loop"))
-	if not await undo("service_loop"):return
-	expect(not game.model.held_item().is_empty() and asks("service_loop")=="fit","undone, the loop comes off into the hands")
-	if not await onto("r","service_loop") or not await seated("service_loop"):return
-	expect(game.model.integrity_errors().is_empty(),"and goes in again: "+str(game.model.integrity_errors()))
+	expect(game.model.integrity_errors().is_empty(),"ownership is intact: "+str(game.model.integrity_errors()))
 
 ## A part taken from its shelf in both hands, walked off, up the inner side's stair and fitted.
 func carried(sid: String, kind: String) -> bool:

@@ -255,7 +255,6 @@ func fetch(kind: String) -> bool:
 	if bin == null:
 		expect(false,kind+" has a shelf place")
 		return false
-	# Z sets a carried part down in front of its shelf, which is then empty.
 	if game.model.count_at(kind,"bin") == 0:
 		for uid in game.loose:
 			if game.loose[uid].kind == kind:return await fetch_lying(uid)

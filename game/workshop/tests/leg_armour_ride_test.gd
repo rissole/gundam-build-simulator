@@ -27,6 +27,5 @@ func run() -> void:
 	expect(not crane.secured(),"two screws are not enough")
 	stages._fill(LEG,stages.hand_slots(LEG,true))
 	expect(crane.secured(),"eight washers and screws secure the outer plate")
-	driver.tap(KEY_Z);await frames(2)
 	expect(filled("outer_cheek/bolt_8"),"a landed crane plate keeps its screws: the crane cannot take it back")
 	finish_as("LEG_ARMOUR_RIDE")

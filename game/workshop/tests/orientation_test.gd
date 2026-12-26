@@ -219,10 +219,8 @@ func run() -> void:
 	var at_lock=Vector3(-15.3,floor_y,5.4)
 	expect(await aim(game,"pin",at_lock)=="","the lock pin is in reach and unobstructed from the room")
 	expect(await aim(game,"lever",at_lock)=="Lock pin out","the lever is aimed at from the room and refuses with one reason")
-	expect(room.undo("door_lock")=={"handled":false,"error":""},"an unpinned cog can still be undone")
 	var pin_out: Vector3=room.parts.pin.global_position
 	expect(room.request("pin").is_empty() and room.pin and is_equal_approx(room.parts.pin.global_position.x-pin_out.x,room.PIN_TRAVEL),"the pin goes in, toward the wall")
-	expect(room.undo("door_lock").get("error","")=="Pull the lock pin first","a pinned cog cannot be undone")
 	await settle(game)
 	expect(game.manual_control_guidance.objective.get("command","")=="open","the lever is cued next")
 	var grip=func():return (room.parts.lever.global_transform*room.parts.lever.get_aabb().get_center()) if room.parts.lever is VisualInstance3D else room.parts.lever.global_position
@@ -239,7 +237,6 @@ func run() -> void:
 	expect(game.manual_control_guidance.objective.get("command","")=="take:robot","the robot manual is cued")
 	expect(room.hidden_part()=="" and game.leg_layout.visible,"opening the door shows the hangar")
 	expect(room.controls().all(func(entry):return entry.action not in ["pin","lever"]),"a released lock offers no controls")
-	expect(room.undo("door_lock").handled and room.undo("door_lock").get("error","").is_empty(),"a released lock cannot be undone, silently")
 	var mid: Vector3=room._closed_leaf()
 	var annex_side: Vector3=mid+Vector3(-1.5,0,0)
 	var hangar_side: Vector3=mid+Vector3(1.5,0,0)

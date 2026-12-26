@@ -180,12 +180,6 @@ func open_error(owner: String) -> String:
 		if specs[id].owner==owner and not made[id]:return "%s the %s first."%[JOIN[specs[id].kind],str(specs[id].label).to_lower()]
 	return ""
 
-func undo(owner: String) -> Dictionary:
-	var history: Array=game.model.assemblies[owner].history
-	if history.is_empty():return {"handled":false,"error":""}
-	var on: Array=specs.keys().filter(func(id):return specs[id].owner==owner and made[id] and history.back().slot==specs[id].slot)
-	return {"handled":not on.is_empty(),"error":"" if on.is_empty() else _name_next(on,PART)}
-
 func _of(command: String) -> Array:return specs.keys().filter(func(id):return specs[id].group==command)
 func _count(command: String) -> int:return _of(command).filter(func(id):return made[id]).size()
 func manual_commands() -> Array:

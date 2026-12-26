@@ -17,6 +17,7 @@ Status: **accepted** = the user said so; **checked** = routine suites only; **aw
 player response pending. Newest first; full narratives in the
 [2026-12-18 archive](history/workshop-state-20261218.md).
 
+- **Assembly recovery (2026-12-27).** [Player undo retired](handoff/swarm/assembly-undo.md). The tower lowers an unfastened leg directly. [Text changes](robot-workshop-playtest-checklist.md#assembly-recovery-feedback-2026-12-26) have no player verdict yet.
 - **Aisle 2's storage and the gantry's rails (look pass slices 2 and 3, 2026-12-26):** kit shelving, slate drawers and strip lights in aisle 2 (`scripts/part_storage.gd`, models in `assets/rig-kit/`); a part on a shelf is skipped only behind a real closed back, and aiming at the part itself works beside its card (`targeting.gd`). Gantry: double rails, toe boards, grating, yellow edges (`gantry_dressing.gd`, `gantry_mesh.gd`); its solids, controls and movement are unchanged. Checked, look judged by independent reviews. **Awaiting playtest.** Aisles 5 and 6, the fastener bank and the core's waiting rack follow the same kit since batch 21; distant shelving is drawn simpler in the same colours (`_distant_mesh`, checked by `core_storage_test`). Aisles 1, 3 and 4 and the orientation room's rack follow it since batch 22: all storage is on the kit. A light bar needs a deck above it (`core_storage_test`).
 - **Workshop lettering (look pass slice 1, 2026-12-26):** B612 on every screen, Saira on plates and stencils, steel aisle gates with screwed signs, illustrated cards for all parts, drawn icons, worn floor paint (`scripts/part_storage.gd`, `gantry_dressing.gd`, `screen_icons.gd`; sheets baked by `tools/author_lettering.py`). A one-action step panel drops its row only when the goal already says every number. Checked, look judged by an independent review. **Awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#workshop-lettering--2026-12-26)); browser build not looked at.
 - **Crane teleporter (2026-12-26):** a pad to stand on with a waist-high rail and one large button (user: "a combo of A and C"). Checked, **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#crane-teleporter--2026-12-26)).
@@ -50,7 +51,7 @@ player response pending. Newest first; full narratives in the
 - **Leg clamp handles (2026-12-24):** the clamp levers and their posts on the leg cart are gone. Each strongback carries a two-handed sprung handle under its beam's foot end: pull down past its centre and it snaps over, and the clamps run by themselves in 2 s (8.3 before). Closing the right one still makes the right leg active. Save shape unchanged. Guarded by `leg_clamp_handle_test` and `leg_clamp_handle_right_test`; **awaiting playtest** ([as built](rig-redesign/controls.md#clamp-handle-leg-clamps), [checklist](robot-workshop-playtest-checklist.md#playtest-2026-12-24-rig-looks)).
 - **Leg rig hand controls (rig redesign step 3, 2026-12-23):** the leg rig's boxes, keys and taps are gone: a grab handle on the foot clamp's fork arm, jog levers for the foot clamp lift (its own row now), the leg cart, each tower and each strongback's clamps, and selectors for the table and each walkway (moved to the stair head), one lamp each, each glowing when cued (A6). NEXT LEG is cut (the right clamps lever's grab selects the right leg); the turnover and hip clamp are parked with no control; the heavy module rig's UP/STOP/DOWN are hidden and INSERT shows once both legs dock. Struts on clevis lugs: leg rig floating pieces 10 → 0. Saves keep shape 4 (new tailstock state `lowered`). Follow-up: both walkways rest at STOW (B7), the module rig panel stays hidden until INSERT, the stage runner opens the fork the player's way, verb-rule rewording. The 12 braces are hand slides (grab handle on the shoe, snap and lock; BRACE keys gone). Not built: rig-kit GLBs, the structure look pass. The playtest's missing "leg control box" was a cue fault (the boxes never glowed and the cone pointed at the bay); fixed and guarded by `leg_dock_cue_test`. Checked; new strings listed ([checklist](robot-workshop-playtest-checklist.md#leg-rig-hand-controls--2026-12-23)).
 - **Pickups in one trip (2026-12-23):** player finding: the cone sent you washer → fit → screws → fit. Now every bin the step's hand work needs glows at once (all pocket kinds, plus one hand part or build when the current objective takes one, up to the page's next machine objective), the cone points at the nearest, a bin drops out once its part is carried, and with everything carried the cone moves to where it goes. Within a page only; no text or save change. Checked: `manual_placement_guidance_test`, `manual_pickup_cue_test` (the hip pedestal with its washers and bolts, and the leg ankle washers and bolts, each one trip by desktop input); **awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#pickups-in-one-trip--2026-12-23)).
-- **Wording backlog cleared (2026-12-23):** the text rules' 296 hits are down to 17 (10 hip cylinder-jig strings that the hip-cylinders branch removes, and 7 menu and save notices kept as false positives). Refusals now give one reason and a next action that names the part, place or machine; "aft" became "rear"; Z with nothing to undo, drop with empty hands and Stop with nothing moving are silent, and four success toasts the result already shows are cut. Developer diagnostics (save validation, invariants, asserts, stage runner) are skipped by the rules rather than reworded. Checked (`run_review`, named tests); old → new by rig in the [checklist](robot-workshop-playtest-checklist.md#wording-backlog-cleared--2026-12-23) for the user to object in play.
+- **Wording backlog cleared (2026-12-23):** the text rules' 296 hits are down to 17 (10 hip cylinder-jig strings that the hip-cylinders branch removes, and 7 menu and save notices kept as false positives). Refusals now give one reason and a next action that names the part, place or machine; "aft" became "rear"; Drop with empty hands and Stop with nothing moving are silent, and four success toasts the result already shows are cut. Developer diagnostics (save validation, invariants, asserts, stage runner) are skipped by the rules rather than reworded. Checked (`run_review`, named tests); old → new by rig in the [checklist](robot-workshop-playtest-checklist.md#wording-backlog-cleared--2026-12-23) for the user to object in play.
 - **Faster branch reviews, tier 2 (2026-12-23):** `python3 game/workshop/tools/geometry_review.py --stage S [--pages foot:0 …]` (run by `run_review.py` per affected stage) snapshots the stage headlessly and checks it: placement through the game's own target, ghost and click checks from stands all round each hand-carried seat; reach and sight from the walkable floor; a walk grid from the spawn (decks reached, stair ramps ≤ 41° and flush); kit handle sweeps; `rig_support_chain_test`. About 10–20 s a stage, cached after. Proved on F01 at `18bafc0` and the hip galleries before `1a8d91c` ([TESTING.md](../../game/workshop/tests/TESTING.md#geometry-review-tier-2)). It found hip_frame's **Central pedestal** refused from every stand (its seat rests exactly on the parked keel's top); fixed: the last 5 mm into a seat counts only real overlap (`SolidHandling.seat_contact`). It also found the foot_sole parts (P03, P04, P06, P08) refused everywhere under the rear clamp; fixed: a seat nothing can come down onto takes the part pushed in level from beside it (`sole_placement_test`). Shared-code diffs review the foot stage as a canary (`--broad`: foot to right_leg_dock). Checked.
 - **Every manual page is walked on GitHub (2026-12-26):** the routine cases `cue_<stage>` follow the manual of every stage and fail when the next part, place or control isn't lit and reachable (`CUE_WALKS` in `tools/test_inventory.py`; a stage without one fails `runner_contracts`). Six dead ends or wrong cues it found are fixed ([checklist](robot-workshop-playtest-checklist.md#steps-with-nothing-lit--player-finding-2026-12-25)). Not yet looked at: the same after save and load.
 - **Pictures of the running game (2026-12-25):** `python3 game/workshop/tools/look_shots.py photograph --out <scratch>/shots` draws a pushed branch and main from the same places on GitHub, with no window on the Mac ([how](review-process.md#pictures-for-anything-that-changes-how-the-game-looks)). A branch that changes the look isn't reviewed without them.
@@ -240,9 +241,11 @@ the manual "Deploy web build" action.
   Do not run every diagnostic or use diagnostics as automatic fallback.
 - **Where answers go.** Put decisions in the existing component documents and the
   shared plan. Keep temporary evidence outside the design-document tree.
-- **Preserve:** the robot workshop's scale, supported handling and local
-  correction. Reversing is for correcting mistakes; full teardown is outside
-  acceptance. Keep the head-on-neck sequence.
+- **Assembly recovery.** Fitted parts stay fitted. Do not implement player undo
+  or require a teardown in a new build or its tests. Keep history for progress,
+  saves and equipment. Before fastening, preserve supported returns where the
+  machine permits them. Check the actual seat, support, occupancy, gates and
+  retention. Keep the head-on-neck sequence.
 - **Riding is shared.** Anything the player stands on carries them and the load in
   their hands as it moves (`EquipmentRegistry.physics`). Equipment treats its rider
   and hand load as part of its moving envelope (`WorkshopEquipment.passengers()`),
@@ -273,8 +276,8 @@ Shared features for the hip, leg and foot build designs. The frame-up hip
   itself; never lift-off, return or reacquire) and `SuppliedProgress.fill`.
   Equipment-driven seats (leg rig, foot rig) and stage-runner direct requests are
   not gated. **Holds:** while a gated slot is filled, a control may not leave a
-  state its gate needs, and an undo (or crane lift-off) may not empty a slot it
-  names, even on another owner. The refusal is "Remove the <slot label> first."
+  state its gate needs, and crane lift-off may not empty a slot it
+  names, even on another owner. The refusal is "Leave the <slot label> in place."
   A machine declares what each control leaves with `action_effect(action)` (null
   = may change) or `neutral_action(action)`. Module supports, captive controls,
   joint restraints and the leg rig have overrides, and `workshop_smoke_test` checks
@@ -286,12 +289,12 @@ Shared features for the hip, leg and foot build designs. The frame-up hip
   `"render": "separate"` (a moving part) never batches, even when it is installed
   after setup. A slot's `"merge_group"` names its group. Such a group merges only
   once its last member slot is installed, in any order. Until then its members
-  batch by cell, and an undo reopens the group. GLB `merge_group` tags without slot
+  batch by cell, and loading an earlier state reopens the group. GLB `merge_group` tags without slot
   data still merge at once.
 - **Nested crane mounts** already existed: core, arms, pauldrons and head into the
   chest, which is mounted in the pelvis. The hip yaw and lean mounts are the same
-  case. `access_policy: mounted` on a child *definition* now also allows undo, not
-  only placement. A mounted owner's own frame has no shapes, so a non-exact route
+  case. `access_policy: mounted` on a child *definition* allows placement
+  and supported lift-off. A mounted owner's own frame has no shapes, so a non-exact route
   into one may opt in with `"mate_top_level": true` to allow contact with the
   top-level compound within 0.30 m of the receiver (and connector aim through it);
   by default only the owner's own body is exempt. Every seat still holds its

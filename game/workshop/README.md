@@ -192,7 +192,7 @@ step (`RIDE` in the panel script: stand on it, hold E on the bar, W and S drive 
 2 m/s; both the right walkway and that lane's own must be stowed, and the rider is
 swept with the cart); one held **dock button** on each **bay tower** (up to 0.10 m
 short of the hip, a second press seats the leg; the same button lowers the empty
-tower, or the leg once Z on it marks it as coming off);
+tower or the unfastened leg);
 and one sprung **leg clamps** handle under each strongback's beam (`CLAMP_HANDLE` in the panel
 script; hold E and pull the mouse down past its centre, and the clamps run by themselves). The empty holder only moves released (struts folded). The foot rig's **Next**
 runs to the seat and **Back** to dispatch in one tap (**Stop** halts either). At
@@ -420,11 +420,6 @@ and deliver the hip assembly first. The original leg-only journey's evidence is
    crane takes that empty pallet to its rest, and the right leg follows the
    same steps with the supplied right foot, landed on its own pallet.
 
-Use **Z** to correct mistakes, subject to the existing support and dependency
-guards. Before undoing hip retention, bring the empty holder back under the leg
-(ride the cart to the bay, raise the tower) and close the leg clamps. To select a completed build, press **N** and turn
-off **Suggested only**.
-
 ## Collecting and building
 
 1. Follow the numbered aisles from **Foot** (1–2, nearest the Foot Bay) through **Hip** (3–4), **Limbs & torso** (5) and **Head** (6). Each kit (the foot's frame-up parts, the hip rig's parts) starts at its first aisle's mouth. Each drawer and shelf shows its part ID, image, name and count. The **Fasteners** cabinet between aisles 2 and 3 holds W-12, W-24, H-12030 and H-12050.
@@ -437,15 +432,16 @@ off **Suggested only**.
 8. Use **E on the foot bay controls** to select **Upright**, **Sole left** or **Sole right**. The mechanical cradle turns the supported foot gradually. Walk around it and use the ramp/platform to reach the exposed connections.
 9. After securing both pads and the pitch actuator, choose **Upright**. The crane collects the finished foot from the fixture for the leg build. Clear people and loose components from equipment paths; an obstruction stops the equipment until the path is clear. Opening the pause menu also pauses equipment movement.
 
-## Assembly and undo
+## Assembly and recovery
 
-**Undo follows the selected manual.** Mounted children must be detached through
-the parent history before editing their internals. A detached child returns
-intact to a free workbench stand. Small undone parts return to their matching
-or an empty pocket; if neither has space, they return to their drawer. Undo never
-replaces another stack. Larger components normally drop in front of their shelf.
-Slots authored to return to hands, such as the hip retaining halves, return the
-unfastened component to your hands.
+Fitted parts stay fitted. Before you fit retention, the machine supporting a load
+may still be able to return it. For example, hold the tower button to lower a
+newly seated leg. Once fastening starts, finish the retention and lock pins,
+release the leg clamps, then lower the empty tower. A ridden crane leaves a
+landed load in place.
+
+For loose hand parts, follow the manual highlight and press **E** to pick up
+the part. Saving and reloading returns loose hand parts to stock.
 
 **Placement follows physical compatibility and access.** Any compatible ready
 connection can be built, including on another page or assembly. Aiming and adding
@@ -526,7 +522,6 @@ Backpack hinge access remains an open design challenge.
 | Tab | Show/hide the current step panel |
 | M | Open/close the manual; Escape also closes it. ↑/↓ select a step, Enter tracks it |
 | Page Up / Page Down | Scroll steps that still use prose |
-| Z | Undo the latest action in the aimed build, otherwise in the current step's build |
 | Escape | Open grouped controls, Resume, Reset to stage…, New workshop (Restart build in stage runs; asks for confirmation) or Quit |
 
 Each of the ten pockets holds one small-part type, with up to 20 copies per stack. Assemblies and shelf components are carried separately using the assisted grip. Attachment reach is initially 2.35 m from the camera/player to the actual connection, and pad connections use a 15 cm targeting radius; actuator component targets use 24 cm. These are tunable prototype values.
@@ -536,7 +531,7 @@ Each of the ten pockets holds one small-part type, with up to 20 copies per stac
 - Metre-scale source geometry: the preserved 745-mesh foot, with 135 active identities in the foot build, plus procedural leg, hip assembly, torso, arm and head blockouts.
 - One final-assembly hangar hosts the whole build: parts hall and workbenches, foot bay, gantry, indexed leg holder, personnel lifts with shelves, mobile platform, service crane and module fixtures. Equipment preserves real support ownership while players fit reachable hardware.
 - Firm two-handed carrying. A collision-aware kinematic grip follows the camera without a spring or angular momentum. Translation is swept against scenery and turning checks intermediate orientations. Dropping restores normal rigid-body physics. Placement still checks the swept approach and destination against scenery and loose obstacles.
-- Each workbench stand turns and tilts independently. Its orientation resets on reload. The foot uses a mechanically supported cradle with controlled work positions and an access platform/ramp; the crane collects it from the fixture. Equipment movement preserves mounted child poses and physical identities; parent construction and undo wait until it is stationary in the assembly bay.
+- Each workbench stand turns and tilts independently. Its orientation resets on reload. The foot uses a mechanically supported cradle with controlled work positions and an access platform/ramp; the crane collects it from the fixture. Equipment movement preserves mounted child poses and physical identities; parent construction waits until it is stationary in the assembly bay.
 - Reachable pickup and collection targets under the crosshair get a thin contour; fixed equipment keeps its Operate prompt without a contour. Up to four recently focused objects reuse hidden contours, which inherit their source meshes' motion and visibility. Geometry, material and assembly changes invalidate the relevant cache; stable focus avoids hierarchy scans and renderer transform updates. Compact world prompts follow the object and use keyboard keycaps; obstacles hide both. With no part selected, unfinished builds keep one whole-assembly pickup prompt. With a selected part, nearby connections take priority; E still picks up their containing assembly. Aiming at the whole in-progress workpiece uses its cached bounds to reveal a compatible, ready destination in yellow within 6 m. The prompt asks you to move closer or aim at the highlighted connection; precise, reachable aim turns it green. Yellow guidance alone never permits attachment. Scenery, missing prerequisites and moving equipment suppress distant guidance. A valid green attachment preview stands on its own, while blocked or incompatible actions retain explanatory feedback. Placement never outlines the entire receiving assembly. Prompt and preview share one approach check per update; actual clicks recheck collision, and settled carried parts skip redundant rotation sweeps.
 - Translucent in-game manual, notification and inventory panels; opaque pause/help and manual-browser windows with the workshop visible around them. The compact ten-pocket bar uses square cards with readable IDs, functional variants and counts. Hand and two-hand components are centered by their geometry, with size-aware forward clearance and solid collision.
 - Toggle crouch (C) movement with a lower camera/collision capsule and an overhead clearance check before standing.
@@ -546,12 +541,11 @@ Each of the ten pockets holds one small-part type, with up to 20 copies per stac
 - Interchangeable matching hardware. The chosen socket supplies the destination, while the installed object retains its physical identity.
 - Preview and installed rendering use the receiving slot's source mesh and pose together. Some source fasteners bake their orientation into their vertices, so reusing another instance's mesh with only a new node transform gives an incorrect fit. The consumed physical identity remains in the assembly model and visual metadata.
 - Suspended and mounted assemblies use static freeze mode to follow their parent through continuous rotation. Pickup restores the collision-aware carrying mode; dropping restores dynamic physics.
-- A shared, input-independent assembly model for slot prerequisites, compatible types/variants, milestones, unique ownership, and undo. Two pad instances use one authored definition; their parent owns the seating and fastening slots.
+- A shared, input-independent assembly model for slot prerequisites, compatible types/variants, milestones, unique ownership, and supported returns. Two pad instances use one authored definition; their parent owns the seating and fastening slots.
 - Independent mounting-point order, a ghost preview, reach/occlusion checks, and explicit failure feedback.
 - A filesystem-style manual browser with expandable build folders, step progress and clickable breadcrumbs. It pauses play, reuses the existing diagram viewports and preserves each selected page.
-- Authored diagrams retain their meshes when only installation progress changes. The actuator housing stays opaque throughout construction; the remaining motor fastening uses the open rear, and retainer fastening uses exterior lands. Once both caps are secured, the actuator hides explicitly enclosed components; undo restores them without making the housing translucent. Exterior fittings remain visible, including the radial retainer screws. Ordinary gameplay is capped at 60 FPS.
+- Authored diagrams retain their meshes when only installation progress changes. The actuator housing stays opaque throughout construction; the remaining motor fastening uses the open rear, and retainer fastening uses exterior lands. Once both caps are secured, the actuator hides explicitly enclosed components. Exterior fittings remain visible, including the radial retainer screws. Ordinary gameplay is capped at 60 FPS.
 - A parent foot manual and three independent child manual sessions, with authored steps, remembered pages, model-based illustrations, automatic progress, and completion sound/glow.
-- Manual-scoped build undo: small hardware returns to pockets or its drawer; undoing a mounting action returns the prepared child to an empty station. Walking, carrying, and storage arrangement are not rewound.
 
 ## Verification
 
@@ -598,23 +592,23 @@ are no longer kept in Git. Fresh visual approval requires a new local capture
 and inspection of the affected scope.
 
 - [Manual page audit](tests/pockets_workshop_test.gd): runtime page views across the heel-pad and pitch builds, covering step-only lists, quantities, prepared assemblies, instruction references, unique installation coverage and available stock. Overview/readiness pages have no component shopping list.
-- [Pocket model audit](tests/pockets_model_test.gd): ten stacks of 20, top-up, full-bar replacement, clearing, empty-drawer atomicity, undo overflow and exact physical identities.
+- [Pocket model audit](tests/pockets_model_test.gd): ten stacks of 20, top-up, full-bar replacement, clearing, empty-drawer atomicity, and exact physical identities.
 - [Power core's storage](tests/core_storage_test.gd) takes every core part by real input and puts every finished sub-assembly on and off the waiting rack.
 - [Parts hall](tests/parts_hall_test.gd) checks family assignments, clearances, shelf pickup, workbench controls and pauldron routes in isolation.
 - [Pocket workshop audit](tests/pockets_workshop_test.gd): all ten number keys, immediate hotbar counts, manual independence, drawer/shelf images and IDs, three drawer heights, clearing away from storage, separate carrying, scrolling and layout. Hotbar/catalogue images use no live 3D viewports.
 
-- [Pitch model audit](tests/pitch_model_test.gd): inventory counts, manual construction order, cap dependencies, carrying exclusivity, long-part recovery, and combined 135-piece completion.
-- [Part compatibility audit](tests/part_variants_test.gd): pooled stock, both copies at opposite compatible endpoints, exact identity on undo/reinstall, incompatible variants at ready connections, and actual imported geometry equivalence.
-- [Pitch desktop audit](tests/pitch_build_test.gd): Collects and fits all 90 additions around the starting motor through desktop controls, compares actual installed vertices against the source at every construction page, previews all fitted child meshes and installs the completed actuator with all 18 mounting parts, checks station/foot rotation, and undoes the parent installation while retaining child progress. It also checks the housing-free first step, enclosed-part visibility, complete preview visibility and recovery on reopening the housing.
+- [Pitch model audit](tests/pitch_model_test.gd): inventory counts, manual construction order, cap dependencies, carrying exclusivity, and combined 135-piece completion.
+- [Part compatibility audit](tests/part_variants_test.gd): pooled stock, both copies at opposite compatible endpoints, exact installed identity, incompatible variants at ready connections, and actual imported geometry equivalence.
+- [Pitch desktop audit](tests/pitch_build_test.gd): Collects and fits all 90 additions around the starting motor through desktop controls, compares actual installed vertices against the source at every construction page, previews all fitted child meshes and installs the completed actuator with all 18 mounting parts, and checks station/foot rotation. It also checks the housing-free first step, enclosed-part visibility and complete preview visibility.
 
 - [Diagram cache audit](tests/manual_diagram_cache_test.gd): 10 checks; authored figures reuse their panels and meshes through progress changes, while changed views and automatic diagrams still refresh.
 
-- [Original state regression](tests/state_test.gd): 57 checks through the new model, including independent order, finite stock, pocket clearing/refilling, identity, completion, and full undo.
-- [Generic model audit](tests/assembly_model_test.gd): 45 checks including invalid references/cycles, duplicate ownership, incompatible variants, shared stock, nested undo, and a separate three-slot recipe with a differently named parent. The alternate recipe is a state-level fixture, not new playable content.
+- [Original state regression](tests/state_test.gd): checks independent order, finite stock, pocket clearing/refilling, identity and completion.
+- [Generic model audit](tests/assembly_model_test.gd): 45 checks including invalid references/cycles, duplicate ownership, incompatible variants, shared stock, nested mounting, and a separate three-slot recipe with a differently named parent. The alternate recipe is a state-level fixture, not new playable content.
 - [Pickup outline cache](tests/interaction_outline_test.gd): retained contours, continuous inherited motion, nested part changes, transparency, bounded eviction and source/manager cleanup without a renderer.
 - [Centered carrying](tests/centered_carry_test.gd): off-origin geometry, continuous camera rotation, large components and real wall obstruction.
 - [Geometry audit regression](tests/geometry_surface_audit_test.gd): known harness failure, near-coplanar faces, valid contacts, transformed meshes, indexed/unindexed triangles and conservative occlusion checks.
-- [Supported model](tests/supported_model_test.gd): named support ownership, authorized transfers, equipment-only handling, mounted undo and atomic rejection.
+- [Supported model](tests/supported_model_test.gd): named support ownership, authorized transfers, equipment-only handling, supported lift-off and atomic rejection.
 - [Robot content](tests/robot_content_test.gd): robot stock, playable slots, crane-task sources and the complete leg and hip graph.
 - [Stage contracts](tests/stage_contract_test.gd) cover orchestration and handover routinely; [stage sequence](tests/stage_sequence_test.gd) retains the complete build as a named diagnostic.
 - [Leg content](tests/leg_content_test.gd): complete structural recipe, stock identities, compatible swaps, unique manual coverage and actual source geometry at the ankle, knee and hip interfaces.
@@ -694,7 +688,7 @@ manual-independent placement with suggested manuals, and repeatable asset repair
 The final headless suite passed 17 cases / 1,790 checks; source tools passed 11 Python
 tests and a real Blender reordered-generation audit of all 745 identities.
 Inspected renderer evidence covered five child pages, all three parent installation
-pages, both pads through rotation and undo, the suggestion browser, and a synthetic
+pages, both pads through rotation, the suggestion browser, and a synthetic
 four-level assembly with a large hollow frame. Source geometry was unchanged by
 compaction: all 745 instances matched, while the GLB fell from 68.36 to 60.09 MB.
 Its detailed report and images are no longer kept in Git; these historical
@@ -708,7 +702,7 @@ For a focused repair, append `-- --review-pages=pitch-04,foot-06` to the capture
 
 The workshop delivers the foot build and the robot's structural blockout: hip assembly, both legs, torso, arms and head. Detailed powered mechanisms, armor and AR remain future work. Manual saving is implemented (see [workshop state](../../design/game/workshop-state.md)).
 
-The reusable construction model owns prerequisites, inventory, carrying capacity, milestones and undo. `component_interaction.gd` projects arbitrary authored component slots into desktop collection, grip, placement, and service views. Pad connections retain their established four-opening adapter. The generic model supports the new content without requiring pad-shaped rules.
+The reusable construction model owns prerequisites, inventory, carrying capacity, milestones and supported returns. `component_interaction.gd` projects arbitrary authored component slots into desktop collection, grip, placement, and service views. Pad connections retain their established four-opening adapter. The generic model supports the new content without requiring pad-shaped rules.
 
 Carried collision uses structural primitive compounds; authored fixed receiving frames can use exact mesh openings. Internal work uses an explicit assisted service policy, while scenery and carried-part approaches remain solid. It does not simulate threading, torque, load dynamics or every internal insertion. Powered articulation and services beyond the main ankle disconnect remain outside this structural milestone. The user accepted the earlier foot-workshop playtest on 2026-10-22 and the leg-bay equipment trials on 2026-10-23. Human playtest acceptance of the robot workshop remains separate. No rendered review was requested. Laptop temperature and on-screen frame time still need measurement during normal play; the detailed foot remains a substantial rendering cost.
 
@@ -947,7 +941,7 @@ connection targets, rather than collision bounds. Bounds move with the assembly;
 model changes invalidate the geometry cache. Articulated and forwarded child
 connections are evaluated live, as are prerequisites, ownership, variant feedback,
 reach and obstruction. `targeting_candidates_test` compares discovery with an
-exhaustive reference, including motion, mounting, installation and undo.
+exhaustive reference, including motion, mounting, installation and equipment returns.
 
 One connection answers for each aim (`targeting.gd` `connection_rank`): one aimed
 at and ready for the selected part, then one aimed at that the manual highlights,
@@ -971,7 +965,7 @@ The existing authored enclosure rules also remove enclosed pieces from batches.
 
 Changes invalidate only affected groups. Original pieces render while CPU-only
 merge/LOD work runs on worker threads; finished resources are installed on the main
-thread only if their installed-piece signature is still current. Undo cannot apply
+thread only if their installed-piece signature is still current. Reload cannot apply
 a stale completed representation. Derived caches retain only current group inputs,
 not every historical partial assembly. Mirrored meshes retain their LOD thresholds
 and regenerate welded shadow geometry with matching surface topology.
@@ -979,7 +973,7 @@ and regenerate welded shadow geometry with matching surface topology.
 The rendering decision is part of the
 [component design process](../../.agents/skills/gundam-component-pipeline/SKILL.md#rendering-contract-for-construction-games).
 The foot check is intentionally **outside standard regressions**. It is a cheap,
-opt-in fixture (no workshop boot), covering grouping, closure/undo, transforms,
+opt-in fixture (no workshop boot), covering grouping, closure/reload, transforms,
 outlines and mirror LOD/shadow preservation:
 
 ```sh

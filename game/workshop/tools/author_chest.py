@@ -94,7 +94,7 @@ def extend(trial, kinds, pelvis, layout, diagram):
     slots=pelvis["slots"]
     source("CH-SEAT__001",[0,2.1,0],[box([0,.05,0],[2,.1,1.5])],False)
     slots["chest"]=dict(assembly="chest",milestone="prepared",requires=[],pose_source="CH-SEAT__001",snap_position=[0,2.1,0],
-                        label="Prepared chest and cockpit",support_required=True,source_supports=["crane_rigging"],undo_requires_support="crane_rigging")
+                        label="Prepared chest and cockpit",support_required=True,source_supports=["crane_rigging"])
     def part(key,family,title):
         kinds[key]=dict(family=family,variant=key,title=family+" · "+title,short_title=title,carry_class="pocket")
     part("ch-w36","CH-W36","M36 waist washer")
@@ -109,8 +109,8 @@ def extend(trial, kinds, pelvis, layout, diagram):
         w=f"CH-W36__{n:03}";b=f"CH-H36160__{n:03}"
         source(w,[x,2.203,z],[tube([0,0,0],.033,.019,.006)],False)
         source(b,[x,2.206,z],[tube([0,-.08,0],.018,0,.16),tube([0,.018,0],.027,0,.036)],False)
-        ws=connection(f"chest/washer_{n}","ch-w36",w,["chest"],undo_requires_support="crane_rigging")
-        hardware += [ws,connection(f"chest/bolt_{n}","ch-m36-160",b,[ws],undo_requires_support="crane_rigging",target_offset=[0,.036,0])]
+        ws=connection(f"chest/washer_{n}","ch-w36",w,["chest"])
+        hardware += [ws,connection(f"chest/bolt_{n}","ch-m36-160",b,[ws],target_offset=[0,.036,0])]
     services=[]
     for n,side in enumerate([-1,1],1):
         uid=f"CH-SERVICE__{n:03}"
@@ -161,7 +161,6 @@ def extend(trial, kinds, pelvis, layout, diagram):
         [f"PV-C-SERVICE__{n:03}",f"CH-TAIL__{n:03}"],offsets={f"CH-TAIL__{n:03}":[0,2.1,0]}) for n in [1,2]]
     pelvis["milestones"]["chest_secured"]=["chest"]+hardware
     pelvis["milestones"]["chest_connected"]=["chest"]+hardware+services
-    trial["robot"]["security_slots"]["chest"]=["chest"]+hardware
     trial["robot"]["controlled_mount_slots"].append("pelvis.chest")
     trial["robot"]["playable_slots"]["pelvis"]=list(slots)
     return chest

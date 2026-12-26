@@ -114,11 +114,6 @@ func fitted_by_hand(side: String) -> bool:
 	if not filled(hung):return false
 	var held: String="Pin the %s knee cylinder before moving the leg."%side
 	expect(rail.action_error("roll-")==held and rail.action_error("lift-")==held,side+": unpinned, it holds the leg where it is: "+rail.action_error("roll-"))
-	if side=="inner":
-		driver.tap(KEY_Z);await frames(4)
-		expect(not filled(hung) and str(game.model.assemblies[build].location).begins_with("station:"),side+": Z takes it out again, back to a free bench: "+str(game.model.assemblies[build].location))
-		error=stages._mount_cylinder(build,LEG,hung)
-		expect(error.is_empty(),side+": supplied, dropped in again: "+error)
 	scene=await looked(NEAR)
 	driver.stage_pose("back on the walkway",up);await frames(4)
 	for end in ["upper","lower"]:
@@ -129,12 +124,4 @@ func fitted_by_hand(side: String) -> bool:
 		if end=="upper":
 			expect(rail.action_error("roll-")==held,side+": nor with one eye pinned: "+rail.action_error("roll-"))
 			if side=="outer":await saved([1,1],func(loaded):return str(loaded.model.assemblies[LEG].slots[hung])==build and loaded.model.assemblies[build].parent==LEG and not str(loaded.model.assemblies[LEG].slots[hung+"/upper_bolt"]).is_empty() and str(loaded.model.assemblies[LEG].slots[hung+"/lower_pin"]).is_empty(),"one eye pinned")
-	if side=="outer":return true
-	# Newest first, back to the bare eye; then the cylinder itself goes back to a bench.
-	for sid in game.model.assemblies[LEG].history.map(func(step):return str(step.slot)).filter(func(sid):return sid.begins_with(hung)).slice(-1):
-		driver.look(game.components.slot_point(LEG,sid));await frames(3)
-		driver.tap(KEY_Z);await frames(3)
-		expect(not filled(sid),side+": Z takes the newest piece off again: "+sid)
-		game.model.stock_pocket("h-12030");driver.select_kind("h-12030");await frames(2)
-		if not await walked_fit(sid,10):return false
 	return true

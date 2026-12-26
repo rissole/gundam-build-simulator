@@ -109,27 +109,14 @@ func deliver_backpack() -> bool:
 	if not command(crane,"up") or not command(crane,"go:park"):return false
 	if not command(pack,"cover:0") or not command(pack,"cover:1"):return false
 	expect(not pack.request("latch:0").is_empty(),"latched backpack cannot reopen without the crane")
-	# Local supported correction: reopen, isolate both service runs, undo and
-	# refit one strut keeper, preserving its physical identity, then close again.
+	# Reopen and close with both service runs still fitted.
 	if not command(pack,"cover:0") or not command(pack,"cover:1"):return false
 	if not command(crane,"go:receiver") or not command(crane,"down"):return false
 	supply_rig(crane,true)
 	if not command(pack,"take_weight") or not command(pack,"latch:0") or not command(pack,"latch:1") or not command(pack,"open"):return false
 	if not command(pack,"lock:0") or not command(pack,"lock:1"):return false
 	supply_rig(crane,false)
-	for i in range(2):
-		expect(not game.equipment.undo("chest").handled,"independently locked open backpack permits service removal")
-		expect(game.model.undo("chest").ok,"same service identity returns for correction")
-	game.components.sync("chest")
 	supply_rig(crane,true)
-	if not command(pack,"take_weight") or not command(pack,"lock:0") or not command(pack,"lock:1"):return false
-	var keeper: String=game.model.assemblies.chest.slots["backpack/strut_keeper_2"]
-	expect(not game.equipment.undo("chest").handled,"reacquired crane permits strut keeper correction")
-	expect(game.model.undo("chest").ok,"strut keeper returns without detaching the backpack")
-	game.components.sync("chest");fit_backpack(["backpack/strut_keeper_2"])
-	expect(game.model.assemblies.chest.slots["backpack/strut_keeper_2"]==keeper,"keeper correction reinstalls the same physical identity")
-	if not command(pack,"lock:0") or not command(pack,"lock:1"):return false
-	supply_rig(crane,false);fit_backpack(pack.spec.service_slots);supply_rig(crane,true)
 	if not command(pack,"take_weight") or not command(pack,"lock:0") or not command(pack,"lock:1") or not command(pack,"close"):return false
 	if not command(pack,"latch:0") or not command(pack,"latch:1"):return false
 	supply_rig(crane,false)

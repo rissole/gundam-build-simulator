@@ -216,7 +216,7 @@ func request(action: String) -> String:
 	else:
 		if _record().parent==spec.owner:
 			var previous=game.runtime.node(spec.uid).global_transform
-			var result: Dictionary=game.model.undo_supported(spec.owner,spec.support)
+			var result: Dictionary=game.model.undo_supported(spec.owner,spec.support,spec.slot)
 			if not result.ok:return result.error
 			game.runtime.node(spec.uid).reparent(game);game.runtime.node(spec.uid).global_transform=previous
 			game.refresh_assembly_collision(spec.owner)
@@ -347,9 +347,6 @@ func _pose() -> void:
 
 func status_text() -> String:
 	return "CORE GUIDE / "+("awaiting crane" if not active else "moving" if moving else "seated" if is_equal_approx(travel,spec.travel) else "captured stop" if is_equal_approx(travel,spec.capture) else "rear approach")+"\n"+(blocked_reason if not blocked_reason.is_empty() else "%d / 4 captive bolts · %s"%[bolts.count(true),"connected" if connected else "isolated"])
-func undo(owner: String) -> Dictionary:
-	if owner==spec.owner and not game.model.assemblies[owner].history.is_empty() and game.model.assemblies[owner].history.back().slot==spec.slot:return {"handled":true,"error":"Loosen the core's bolts, then use Return at the core guide."}
-	return {"handled":false,"error":""}
 func capture() -> Dictionary:return {"version":1,"active":active,"rig":rig,"rig_goal":rig_goal,"travel":travel,"goal":goal,"moving":moving,"bolts":bolts.duplicate(),"connected":connected}
 
 func validate_crane(crane: Dictionary, model: AssemblyModel, state: Dictionary={}) -> Array[String]:

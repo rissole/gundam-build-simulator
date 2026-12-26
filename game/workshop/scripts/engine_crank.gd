@@ -142,7 +142,7 @@ func _mesh(build: String, sid: String) -> MeshInstance3D:
 		if child is MeshInstance3D and child.get_meta("slot_id","") == sid:return child
 	return null
 
-## Undo only invalidates the moves that relied on the piece that came off.
+## Keep only the moves supported by the current build.
 func _model_changed() -> void:
 	for build in engines:
 		var engine: Dictionary = engines[build]
@@ -178,7 +178,7 @@ func controls() -> Array[Dictionary]:
 		var knob := _mesh(build,engines[build].spec.knob[0])
 		if knob == null:continue
 		result.append(control_entry(knob,"crank:"+build,"Hand knob",.05,
-			{"input":"drag","point":_grip(build,knob),"allowed":[game.assembly_node(build)],"on_build":build,"on_work":true,"undoes":build}))
+			{"input":"drag","point":_grip(build,knob),"allowed":[game.assembly_node(build)],"on_build":build,"on_work":true}))
 	return result
 
 ## The knob's rim on the player's side.
@@ -192,7 +192,7 @@ func _grip(build: String, knob: MeshInstance3D) -> Vector3:
 func action_error(action: String) -> String:
 	var build := action.trim_prefix("crank:")
 	if not engines.has(build):return "Unknown engine control."
-	if covered(build):return "Take the head cover off first."
+	if covered(build):return "Leave the covered crank in place."
 	return "" if turns(build) else "Screw the hand knob on first."
 
 func request(action: String) -> String:return action_error(action)

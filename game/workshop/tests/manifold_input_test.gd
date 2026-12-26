@@ -45,8 +45,7 @@ func manifolds() -> void:
 	if not await down("inner_lower_bracket","l"):return
 	expect(asks("inner_lower_bracket")=="done" and asks("knee_manifold")=="done" and rail.kit_error("roll",-1).is_empty(),"all four pages stay done and the leg may turn: %s %s"%[asks("inner_lower_bracket"),asks("knee_manifold")])
 	error=stages.turn_front_up(rail)
-	var turned: Dictionary=game.equipment.undo(LEG)
-	expect(error.is_empty() and asks("feed_manifold")=="done" and filled("feed_manifold/bolt_4") and turned.error=="Raise the leg and roll it rear up first.","front up again it stays on, and undo names the rig: %s %s"%[error,str(turned)])
+	expect(error.is_empty() and asks("feed_manifold")=="done" and filled("feed_manifold/bolt_4"),"the manifold stays fastened after turning front up")
 
 func couplings() -> Node:return game.equipment.get_equipment("line_couplings")
 

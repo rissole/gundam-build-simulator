@@ -1,7 +1,7 @@
 extends "res://tests/kit/bed_input.gd"
 ## What the parts trolley brings to the chest's base, by real input: the heavy part slides
 ## from its shelf onto the top deck, the trolley is pushed to the lift, and the part slides
-## into its place; Z slides it back. What the crane and the hands bring is supplied here.
+## into its place. What the crane and the hands bring is supplied here.
 const BASE := "chest_base"
 const BED := "chest_lift_bed"
 ## Page title -> how many pieces one trip brings.
@@ -69,20 +69,17 @@ func bring(sids: Array, load: int) -> void:
 		expect(seen,sid+": in sight and in reach beside the trolley "+shown())
 		if not seen:return
 		expect(game.ghost.visible and game.ghost_material.albedo_color.is_equal_approx(game.SNAP_READY_COLOR),sid+": its ghost is green")
-		click();await frames(100)
-		expect(filled(BASE,sid),sid+": a click slides it in "+toast())
-	# Z slides the last one back on; aimed at on the deck, E slides it in again.
-	var last: String = sids.back()
-	uid = game.model.assemblies[BASE].slots[last]
-	driver.tap(KEY_Z);await frames(100)
-	expect(not filled(BASE,last) and game.model.items[uid].location == "trolley","Z slides it back onto the trolley: "+toast())
-	stand = Vector3.ZERO
-	var again := await aim_from_floor("the part on the deck",func():return trolley.holders[uid].global_transform*Vector3.ZERO,func():return str(target().get("action","")).begins_with("fit:") and key_line().contains("Slide in"),deck_floors())
-	expect(again,"aimed at on the deck it offers E: "+shown()+" "+key_line())
-	if again:await refit(last,uid)
-	expect(filled(BASE,last),"and lies in its place again: "+toast())
+		if sid == sids.back():
+			uid = trolley.piece_for(BASE,sid)
+			stand = Vector3.ZERO
+			var offered := await aim_from_floor("the part on the deck",func():return trolley.holders[uid].global_position,func():return str(target().get("action","")).begins_with("fit:") and key_line().contains("Slide in"),deck_floors())
+			expect(offered,"aimed at on the deck it offers E: "+shown()+" "+key_line())
+			if offered:await slide(sid,uid)
+		else:
+			click();await frames(100)
+		expect(filled(BASE,sid),sid+": the part slides in "+toast())
 
-func refit(_sid: String, _uid: String) -> void:
+func slide(_sid: String, _uid: String) -> void:
 	driver.tap(KEY_E);await frames(100)
 
 ## The trolley set where a player would push it; pushing is parts_trolley_input_test's.

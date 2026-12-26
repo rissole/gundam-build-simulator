@@ -5551,7 +5551,7 @@
         },
         {
           "title": "Connect the shin disconnect",
-          "body": "Seat FA-605-L in the FA-604 socket and plug its upper end into LG-100-L. Undo it before separating foot and shin.",
+          "body": "Seat FA-605-L in the FA-604 socket and plug its upper end into LG-100-L.",
           "slots": [
             "main_input"
           ],

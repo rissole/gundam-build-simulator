@@ -543,7 +543,7 @@ func action_error(action: String) -> String:
 		if action=="prop+":
 			if stop=="prep":return "The prop is at PREP; lower it instead."
 			if not sole_parked():return _carrier()._first("Lower the foot rig first.","lift-")
-			if _filled(FOOT,"FA-300__001"):return "Remove the sole carrier to raise the prop."
+			if _filled(FOOT,"FA-300__001"):return "Keep the prop below the sole carrier."
 			if ring_seated() and stop=="pin_line":return "The ring is pinned; retract the prop."
 			return ""
 		if stop=="retracted":return "The prop is retracted; raise it instead."
@@ -969,15 +969,6 @@ func placement_error(owner: String, sid: String) -> String:
 func busy_reason(subject: String) -> String:
 	if subject in ["foot_transfer","crane",FOOT] and moving:return beams_held if not beams_held.is_empty() else "Wait for the foot cradle to stop."
 	return ""
-
-## The ring and forefoot, once joined, stay joined: no player action undoes
-## them, so Z there does nothing and says nothing (user rule, 2026-12-23: a
-## line with nothing for the player to do is dropped).
-func undo(owner: String) -> Dictionary:
-	if owner==FOOT and not game.model.assemblies[FOOT].history.is_empty():
-		var sid: String = game.model.assemblies[FOOT].history.back().slot
-		if sid in [RING,FOREFOOT]:return {"handled":true,"error":""}
-	return {"handled":false,"error":""}
 
 # ------------------------------------------------------------------ crane station role
 ## The cradle lands on the upright jig with nothing moving.

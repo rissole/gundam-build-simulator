@@ -149,7 +149,6 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
         trial["supports"][rack]={"parts":[accepted]}
         uid=PREFIX+left_leg["slots"][key]["pose_source"]
         trial["equipment"]["parts"][uid]=dict(owner="right_leg",slot=key,support=rack,delivery_support="crane_rigging")
-        trial["robot"]["security_slots"]["right_"+key]=list(trial["robot"]["security_slots"][key])
     # Mirror the hip work as an independent branch of the pelvis manual.
     original_slots=deepcopy(pelvis["slots"])
     mirrored_pelvis=reflect_recipe(pelvis,"Hip assembly · hip installation")
@@ -199,7 +198,6 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
     for key,record in list(locks.items()):
         new=deepcopy(record);new["slot"]=slot_names[record["slot"]]
         new["requires"]=[slot_names[sid] for sid in record["requires"]]
-        new["protected_slots"]=[slot_names[sid] for sid in record["protected_slots"]]
         new["group"]="right_leg_neutral";new["support_assembly"]="right_leg"
         new["position"]=vector(new["position"]);new["axis"]=vector(new["axis"])
         new["label"]="Right "+new["label"][:1].lower()+new["label"][1:]

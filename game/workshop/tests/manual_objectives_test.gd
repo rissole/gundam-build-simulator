@@ -211,7 +211,7 @@ func run() -> void:
 	# are released last, on this page.
 	var ankle_last: Dictionary=ankle.objectives.back()
 	expect(ankle_last.get("command","")=="ride_release" and ankle.objectives.filter(func(o):return o.get("machine","")=="service_crane").size()==1,"the ankle flange page ends with the magnets' release, got "+str(ankle.objectives.map(func(o):return o.get("command",o.get("op","")))))
-	crane.task = "pelvis";crane.uid = "pelvis";crane.config = {"spec":crane.tasks.pelvis};crane.reacquire = ""
+	crane.task = "pelvis";crane.uid = "pelvis";crane.config = {"spec":crane.tasks.pelvis}
 	crane.station = "park";crane.raised = true;crane.motion = "";crane.moving = false
 	crane.endpoints.a.state = "stowed";crane.endpoints.b.state = "stowed"
 	# The hip's rig trips (sockets, bearing, yoke, cradle) are delivered first:

@@ -69,7 +69,7 @@ show at any distance and draw through walls and equipment; only offscreen
 controls go uncued. The thin contour appears only where the control is in plain
 view. Cues do not grant reach or bypass prerequisites: operating the control
 still checks reach and sight. Pickup and obstruction outlines have
-priority. Completion, undo, restaging, reload, pause and changing the tracked
+priority. Completion, equipment returns, restaging, reload, pause and changing the tracked
 step clear or refresh the cue. Hiding the manual panel keeps the tracked step.
 This is a narrow physical-control exception to the deferred waypoint system.
 
@@ -252,8 +252,7 @@ is in the linked finding; visibility/reach and player acceptance remain separate
    `scripts/manual_progress.gd`, `manual_progress_test` checks every action page is
    in exactly one chapter). Current step panel (diffui option A) and manual view
    (option C) replace the browser, suggestions, build cycling and parent/child
-   navigation (`manual_panel_test`). Z undoes in the aimed build, else the current
-   step's. No rendered review has run.
+   navigation (`manual_panel_test`). Recovery pages describe machine controls. No rendered review has run.
    Story pages (2026-12-19, the FAB-1 Supervisor Manual): a chapter with `story`
    (`[{title, paragraphs, image}]`) instead of `steps` is read only in the full-screen
    manual, in authored order before the tracked chapters (`manual_progress.contents()`).

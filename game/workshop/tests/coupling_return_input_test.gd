@@ -1,11 +1,11 @@
 extends "res://tests/line_couplings_input_test.gd"
 ## The inner hoses' nuts taken back, on the live game by real input, up on the inner side's walkway: a
-## save with one nut half wound, what undo names, and a nut loosened and tightened again.
+## save with one nut half wound, and a nut loosened and tightened again.
 
 func run() -> void:
 	await taken_back()
 	preload("res://scripts/workshop_save.gd").delete(PATH)
-	finish_as("COUPLING_UNDO_INPUT")
+	finish_as("COUPLING_RETURN_INPUT")
 
 func taken_back() -> void:
 	if not await readied():return
@@ -22,7 +22,5 @@ func taken_back() -> void:
 		var lines=loaded.equipment.get_equipment("line_couplings")
 		return lines.made.inner_nut_1 and lines.made.pipe_nut_2 and lines.made.harness_ring and not lines.made.inner_nut_2 and not lines.made.inner_end_1,"one nut half wound, the player up on the walkway")
 	if not await worked("inner_nut_2"):return
-	var said: Dictionary=game.equipment.undo(LEG)
-	expect(filled("inner_hoses") and said.error=="Loosen the inner hose nut first.","undo names the nut: "+str(said))
 	if not await worked("inner_nut_1",false) or not await worked("inner_nut_1"):return
 	expect(asks("inner_hoses")=="gallery_l:low","tight again, the page goes on: "+asks("inner_hoses"))

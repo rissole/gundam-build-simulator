@@ -400,7 +400,7 @@ passing. The fixture setup is supplied state, not evidence of player access.
 
 | Previous cases / assertions | Routine replacement or retained diagnostic |
 | --- | --- |
-| assembly_model, state, pitch_model, pockets_model, supported_model | Retained unchanged as routine model suites: inventory, dependency cycles, wrong variants, exact identity, supported transfers, atomic rejection and undo. |
+| assembly_model, state, pitch_model, pockets_model, supported_model | Routine model suites: inventory, dependency cycles, wrong variants, exact identity, supported transfers, atomic rejection and supported returns. |
 | robot_content, leg_content, part_variants, source_assets | Routine data/source coverage retained. Robot content now consumes the production content loader. |
 | zone_register, geometry_surface_audit, interaction_outline, manual_diagram_cache | Routine small fixtures retained; geometry algorithm coverage does not imply a whole-workshop surface audit. |
 | nested_runtime, centered_carry, access_lift, mobile_platform, wide_elevators | Routine real-physics fixtures retained. Shared equipment fixture extracted into `kit/equipment_fixture.gd`; no dependency on the wide-access test body. |
@@ -418,7 +418,7 @@ passing. The fixture setup is supplied state, not evidence of player access.
 
 New staging_policy exercises production right-foot preparation with a real model,
 checks preservation of left-foot source stock, candidate filtering and foot-carrier
-undo at the fixture versus after departure. It found the shared right-pad recipe's
+transfer. It found the shared right-pad recipe's
 fallback consuming left sleeves; mirrored fallback now stays in authored mirrored
 stock. Presentation collaborators are inert only in this model-focused fixture.
 
@@ -478,7 +478,7 @@ geometry and a small supplied leg/hip model. It preserves the legacy endpoint
 pose comparisons and checks physical hold/drag/tap controls, the foot support's
 spread-then-slide hand mapping and speed limit, turnover stops and cyclic roll
 detents, lever notches and retargeting, travel interlocks, both end stops, and
-RISE/LOWER seating and supported undo. The nested child's node, mesh and physics
+RISE/LOWER seating and supported unseating. The nested child's node, mesh and physics
 poses follow every intermediate tilt between input and physics ticks. Clamp
 release/reversal/reacquisition, empty return, NEXT LEG, condition lamps, fixed
 manual-objective ghosts, lower-front queries and occupancy, and v3 at-rest saves
@@ -512,7 +512,7 @@ machine's ghost to its own rows. A test of what machines connect while they are 
 with `launch_fixture`: the one-call boot hid this fault.
 `knee_ram_input` and `knee_ram_input_right` click the knee axle in from the walkway and swing it home
 by keys, reading the view, reach, drive, pitch and the cap's gate. `knee_ram_stops` lets go, pauses,
-stands behind the bar, reloads and undoes, and presses Z with the ram drawn, swinging and easing back.
+stands behind the bar and reloads with the ram drawn.
 `knee_ram_carry` picks the right axle up away from the leg, holds it turned for that leg, offers it from
 every spot on its walkway, and saves and reloads there. They start at the recipes `left_knee_axle` and `right_knee_axle`.
 `leg_clamp_handle` and `leg_clamp_handle_right` throw the leg clamps' sprung handle by

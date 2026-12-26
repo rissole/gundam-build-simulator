@@ -130,7 +130,6 @@ func in_the_way(_build: String, _station: String) -> String:return ""
 ## that control waits for itself while it can't move.
 func gate_refusal(reason: String) -> String:return reason
 func access_error(_owner: String) -> String:return ""
-func undo(_owner: String) -> Dictionary:return {"handled":false,"error":""}
 func hand_payload() -> String:return ""
 func drop() -> Dictionary:return {"handled":false,"error":""}
 func busy_reason(_subject: String) -> String:return ""

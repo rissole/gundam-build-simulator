@@ -48,7 +48,7 @@ var EQUIPMENT: Array:
 		return equipment_factory.ids()
 var zones: RefCounted
 var hands: RefCounted
-## Supplied-branch undo rules and stock placement.
+## Stock placement.
 var journey: RefCounted
 var leg_content: Dictionary = {}
 var leg_layout: Node3D
@@ -519,17 +519,6 @@ func station_accepts(station: String, build: String) -> bool:
 	if node.has_meta("bench_span") and bool(node.get_meta("bench_span")) != bool(runtime.definition(build).get("bench_span",false)):return false
 	return not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds")
 
-## The free workbench station an unmounted `build` goes back to: one that takes
-## it (a hip cylinder only a bench's long hold, other work only a stand) and is
-## not refused while a cartridge or the bench's stands are busy. "" if none.
-func undo_station(build: String) -> String:
-	for station in stations:
-		if stations[station].has_meta("accepts_builds"):continue
-		if not build.is_empty() and (not station_accepts(station,build) or not station_error(station,build).is_empty()):continue
-		if model.assemblies.values().any(func(a):return a.location == "station:"+station):continue
-		return station
-	return ""
-
 ## Where `build` hangs in its station's frame: the definition's `station_hold`
 ## (the hip cylinder is held at mid-length, lying along the bench), else at its
 ## own origin.
@@ -761,7 +750,7 @@ func _spawn_loose(uid: String, at_output: bool = false) -> void:
 	var hit = get_world_3d().direct_space_state.intersect_ray(query)
 	item.global_position = hit.position+hit.normal*0.09 if not hit.is_empty() else desired
 
-## Pickup and loose undo output share the aisle side of the item's shelf.
+## Pickup and fall recovery share the aisle side of the item's shelf.
 func _place_at_bin(item: WorkshopPart) -> void:
 	var bounds := SolidHandling.bounds(item)
 	var center := Vector3(0,maxf(.2,bounds.size.y/2),maxf(.65,.33+bounds.size.z/2))
@@ -771,55 +760,6 @@ func deposit() -> void:
 	# The pocket bar shows the pieces go; an empty pocket offers nothing. No toast
 	# either way (AGENTS.md "Player-facing text", rules 4 and 5).
 	model.clear_pocket()
-
-func undo_build() -> void:
-	# A control on a build, or on its stand, names it in "undoes" (coil_winder.gd, work_stands.gd).
-	var owner: String = hud.manual_id
-	for key in ["undoes","build","owner"]:
-		if model.assemblies.has(str(target.get(key,""))):owner = str(target[key])
-	var assisted: Dictionary = equipment.undo(owner)
-	# The undone part moving is the confirmation; a step nothing can undo is
-	# silent (user, 2026-12-23, S14: no status line on Z).
-	if assisted.handled:
-		if not assisted.error.is_empty():hud.toast(assisted.error)
-		return
-	if journey != null and journey.undo_locked(owner):return
-	if model.assemblies.has(owner) and model.assemblies[owner].history.is_empty():return
-	var equipment_error = equipment_access_error(owner)
-	if not equipment_error.is_empty():hud.toast(equipment_error);return
-	if _undo_to_hands(owner):return
-	var mounted: String = model.assemblies[owner].history.back().uid if model.assemblies.has(owner) and not model.assemblies[owner].history.is_empty() and model.assemblies[owner].history.back().action == "mount" else ""
-	var destination = undo_station(mounted)
-	if not mounted.is_empty() and destination.is_empty():
-		hud.toast("Clear a %s before undoing the mount." % ("workbench" if runtime.definition(mounted).get("bench_span",false) else "workbench stand"));return
-	var result = model.undo(owner,"station:"+destination)
-	if not result.ok:hud.toast(result.error);return
-	if result.step.action == "mount":
-		suspend_build(result.step.uid,destination)
-		refresh_assembly_collision(owner)
-	else:
-		var uid: String = result.step.uid
-		if model.items[uid].location == "loose" and not equipment.get_equipment("parts_trolley").take_back(uid):_spawn_loose(uid,true)
-	components.sync_all(model.assemblies.keys())
-
-## Slots authored with "undo_to":"hands" return the same identity to free hands,
-## after the ordinary reach and sightline checks for that connection.
-func _undo_to_hands(owner: String) -> bool:
-	if not model.assemblies.has(owner) or model.assemblies[owner].history.is_empty():return false
-	var sid: String = model.assemblies[owner].history.back().slot
-	if model.slot_definition(owner,sid).get("undo_to","") != "hands":return false
-	var error: String = hands.error()
-	if error.is_empty():error = components.removal_access(owner,sid)
-	if not error.is_empty():hud.toast(error);return true
-	var uid: String = model.assemblies[owner].slots[sid]
-	var pose: Transform3D = components.slot_pose(owner,sid)
-	var result: Dictionary = model.undo_to_hands(owner)
-	if not result.ok:hud.toast(result.error);return true
-	components.sync(owner)
-	components.hold_at(uid,pose)
-	hud.refresh()
-	hud.toast("Returned "+components.title(model.items[uid].kind)+" to your hands.",true)
-	return true
 
 func _state_changed() -> void:
 	if hud:hud.refresh()

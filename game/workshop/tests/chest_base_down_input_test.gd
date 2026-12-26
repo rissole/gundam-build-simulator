@@ -34,11 +34,10 @@ func run() -> void:
 	await saves("the finished base in its pit",func(twin):return twin.equipment.get_equipment("chest_lift").height == chest_lift.height)
 	await up_again(down)
 	expect(game.equipment.state_gate_errors().is_empty(),"the installed top hardware may rise with the floor")
-	expect(game.equipment.undo(BASE).get("error","")=="Lower the chest lift first.","lower the lift to undo a gap strip")
 	finish("CHEST_BASE_DOWN_INPUT")
 
 ## Keep the trolley and aim still, change only the height of the tread's place.
-func refit(sid: String, uid: String) -> void:
+func slide(sid: String, uid: String) -> void:
 	var action: String=target().action
 	var lowered: Dictionary=chest_lift.capture()
 	chest_lift.apply(lowered.merged({"height":chest_lift.data.head[1]},true));await frames(6)

@@ -349,21 +349,6 @@ func busy_reason(subject: String) -> String:
 		if rams[leg].out:return "Wait for the knee ram to fold away."
 	return ""
 
-## An axle not yet home comes back to the hands past its ram, which hangs right
-## in front of it and then folds away.
-func undo(owner: String) -> Dictionary:
-	if not rams.has(owner) or not rams[owner].out:return {"handled":false,"error":""}
-	var ram: Dictionary = rams[owner]
-	# Out of the bore the axle would be in the way of a ram still moving.
-	if kit.held_id() == ram.id:return {"handled":true,"error":"Let go of the knee ram first."}
-	if not ram.blow.is_empty() or not kit.own[ram.id].still():return {"handled":true,"error":"Let the knee ram hang still first."}
-	var history: Array = game.model.assemblies[owner].history
-	if history.is_empty() or history.back().slot != SLOT:return {"handled":false,"error":""}
-	for body in [ram.bar,ram.beam]:body.collision_layer = 0
-	game._undo_to_hands(owner)
-	for body in [ram.bar,ram.beam]:body.collision_layer = PhysicsLayers.WORLD
-	return {"handled":true,"error":""}
-
 # ------------------------------------------------------------------ saves
 func capture() -> Dictionary:
 	var driven := {}

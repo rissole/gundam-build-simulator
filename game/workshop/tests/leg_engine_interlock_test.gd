@@ -8,21 +8,20 @@ func run() -> void:
 	check_return(false,"spring alone")
 	await supply_pages(all.slice(12,14),[])
 	check_return(false,"throat ring without the chamber")
-	await supply_pages(all.slice(14,16),[])
 	var engine: Dictionary = crank().engines[BUILD]
-	expect(engine.made.has("let_go"),"supplying the last chamber pin supplies the test")
-
-	var undo: Dictionary = game.model.undo(BUILD)
-	expect(undo.ok and undo.step.slot.begins_with("D-12025"),"undo a chamber pin")
-	if undo.ok:
-		expect(not engine.made.has("throttle") and not engine.made.has("let_go"),"undo cancels the throat test")
-		expect(game.model.next_connection(BUILD,engine.spec.cover) == undo.step.slot,"the head cover waits for that pin")
-		check_return(false,"one chamber pin short")
-		var result: Dictionary = game.model.install(BUILD,undo.step.slot,undo.step.uid)
-		expect(result.ok,"refit the chamber pin")
-		expect(crank().placement_error(BUILD,engine.spec.cover) == crank().UNTRIED,"refitting a pin by hand needs a new test")
-		check_return(true,"chamber secured")
-		expect(crank().placement_error(BUILD,engine.spec.cover).is_empty(),"the throat test releases the cover")
+	var chamber: Array = all[15].definition.slots.duplicate()
+	var pin: String = chamber.pop_back()
+	expect(pin.begins_with("D-12025"),"the last chamber pin")
+	await supply_pages(all.slice(14,15),[])
+	expect(Stages.new(game).fill_whole(BUILD,chamber).is_empty(),"supply the chamber except for the last pin")
+	expect(game.model.next_connection(BUILD,engine.spec.cover) == pin,"the head cover waits for that pin")
+	check_return(false,"one chamber pin short")
+	var kind: String = game.model.slot_definition(BUILD,pin).accepts
+	game.model.stock_pocket(kind)
+	expect(game.model.install(BUILD,pin,game.model.find_item(kind,"pocket")).ok,"fit the last chamber pin")
+	expect(crank().placement_error(BUILD,engine.spec.cover) == crank().UNTRIED,"fitting a pin by hand needs a test")
+	check_return(true,"chamber secured")
+	expect(crank().placement_error(BUILD,engine.spec.cover).is_empty(),"the throat test releases the cover")
 	finish("LEG_ENGINE_INTERLOCK")
 
 func check_return(credit: bool, when: String) -> void:

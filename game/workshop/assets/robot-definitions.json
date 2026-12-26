@@ -5800,9 +5800,7 @@
           "requires": [
             "left_leg"
           ],
-          "label": "PV-120 · Hip retaining ring half",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands"
+          "label": "PV-120 · Hip retaining ring half"
         },
         "ring_2": {
           "accepts": "pv-ring-half",
@@ -5810,9 +5808,7 @@
           "requires": [
             "left_leg"
           ],
-          "label": "PV-120 · Hip retaining ring half",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands"
+          "label": "PV-120 · Hip retaining ring half"
         },
         "ring/washer_1": {
           "accepts": "washer",
@@ -5825,8 +5821,7 @@
             0,
             -0.003,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "ring/bolt_1": {
           "accepts": "pv-m24-140",
@@ -5839,8 +5834,7 @@
             0,
             -0.026,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "ring/washer_2": {
           "accepts": "washer",
@@ -5853,8 +5847,7 @@
             0,
             -0.003,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "ring/bolt_2": {
           "accepts": "pv-m24-140",
@@ -5867,8 +5860,7 @@
             0,
             -0.026,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "ring/washer_3": {
           "accepts": "washer",
@@ -5881,8 +5873,7 @@
             0,
             -0.003,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "ring/bolt_3": {
           "accepts": "pv-m24-140",
@@ -5895,8 +5886,7 @@
             0,
             -0.026,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "ring/washer_4": {
           "accepts": "washer",
@@ -5909,8 +5899,7 @@
             0,
             -0.003,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "ring/bolt_4": {
           "accepts": "pv-m24-140",
@@ -5923,8 +5912,7 @@
             0,
             -0.026,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "stop_half_1": {
           "accepts": "pv-stop-half",
@@ -5942,9 +5930,7 @@
             "ring/washer_4",
             "ring/bolt_4"
           ],
-          "label": "PV-130 · Hip stop-cage half",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands"
+          "label": "PV-130 · Hip stop-cage half"
         },
         "stop_half_2": {
           "accepts": "pv-stop-half",
@@ -5962,9 +5948,7 @@
             "ring/washer_4",
             "ring/bolt_4"
           ],
-          "label": "PV-130 · Hip stop-cage half",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands"
+          "label": "PV-130 · Hip stop-cage half"
         },
         "stop/washer_1": {
           "accepts": "w-12",
@@ -5973,8 +5957,7 @@
             "stop_half_1",
             "stop_half_2"
           ],
-          "label": "W-12 · M12 washer",
-          "undo_requires_support": "leg_holder"
+          "label": "W-12 · M12 washer"
         },
         "stop/bolt_1": {
           "accepts": "pv-m12-60",
@@ -5983,7 +5966,6 @@
             "stop/washer_1"
           ],
           "label": "PV-H12060 · M12 × 60 stop-cage screw",
-          "undo_requires_support": "leg_holder",
           "target_offset": [
             0,
             0,
@@ -5997,8 +5979,7 @@
             "stop_half_1",
             "stop_half_2"
           ],
-          "label": "W-12 · M12 washer",
-          "undo_requires_support": "leg_holder"
+          "label": "W-12 · M12 washer"
         },
         "stop/bolt_2": {
           "accepts": "pv-m12-60",
@@ -6007,7 +5988,6 @@
             "stop/washer_2"
           ],
           "label": "PV-H12060 · M12 × 60 stop-cage screw",
-          "undo_requires_support": "leg_holder",
           "target_offset": [
             0,
             0,
@@ -6021,8 +6001,7 @@
             "stop_half_1",
             "stop_half_2"
           ],
-          "label": "W-12 · M12 washer",
-          "undo_requires_support": "leg_holder"
+          "label": "W-12 · M12 washer"
         },
         "stop/bolt_3": {
           "accepts": "pv-m12-60",
@@ -6031,7 +6010,6 @@
             "stop/washer_3"
           ],
           "label": "PV-H12060 · M12 × 60 stop-cage screw",
-          "undo_requires_support": "leg_holder",
           "target_offset": [
             0,
             0,
@@ -6045,8 +6023,7 @@
             "stop_half_1",
             "stop_half_2"
           ],
-          "label": "W-12 · M12 washer",
-          "undo_requires_support": "leg_holder"
+          "label": "W-12 · M12 washer"
         },
         "stop/bolt_4": {
           "accepts": "pv-m12-60",
@@ -6055,7 +6032,6 @@
             "stop/washer_4"
           ],
           "label": "PV-H12060 · M12 × 60 stop-cage screw",
-          "undo_requires_support": "leg_holder",
           "target_offset": [
             0,
             0,
@@ -6078,8 +6054,6 @@
             "stop/bolt_4"
           ],
           "label": "PV-200 · Complete hip cylinder cartridge",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_position": [
             -1.8800000000000001,
             -0.6,
@@ -6093,8 +6067,6 @@
             "cylinder_1"
           ],
           "label": "PV-P60220 · Hip eye pin with captive keeper",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_offset": [
             0,
             0,
@@ -6108,8 +6080,6 @@
             "cylinder_1/upper_pin"
           ],
           "label": "PV-P60220 · Hip eye pin with captive keeper",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_offset": [
             0,
             0,
@@ -6132,8 +6102,6 @@
             "stop/bolt_4"
           ],
           "label": "PV-200 · Complete hip cylinder cartridge",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_position": [
             -0.7100000000000002,
             -0.6,
@@ -6147,8 +6115,6 @@
             "cylinder_2"
           ],
           "label": "PV-P60220 · Hip eye pin with captive keeper",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_offset": [
             0,
             0,
@@ -6162,8 +6128,6 @@
             "cylinder_2/upper_pin"
           ],
           "label": "PV-P60220 · Hip eye pin with captive keeper",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_offset": [
             0,
             0,
@@ -6186,8 +6150,6 @@
             "stop/bolt_4"
           ],
           "label": "PV-200 · Complete hip cylinder cartridge",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_position": [
             -0.7099999999999997,
             -0.6,
@@ -6201,8 +6163,6 @@
             "cylinder_3"
           ],
           "label": "PV-P60220 · Hip eye pin with captive keeper",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_offset": [
             0,
             0,
@@ -6216,8 +6176,6 @@
             "cylinder_3/upper_pin"
           ],
           "label": "PV-P60220 · Hip eye pin with captive keeper",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_offset": [
             0,
             0,
@@ -6246,9 +6204,7 @@
           "requires": [
             "right_leg"
           ],
-          "label": "PV-120 · Hip retaining ring half",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands"
+          "label": "PV-120 · Hip retaining ring half"
         },
         "right/ring_2": {
           "accepts": "pv-ring-half",
@@ -6256,9 +6212,7 @@
           "requires": [
             "right_leg"
           ],
-          "label": "PV-120 · Hip retaining ring half",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands"
+          "label": "PV-120 · Hip retaining ring half"
         },
         "right/ring/washer_1": {
           "accepts": "washer",
@@ -6271,8 +6225,7 @@
             0,
             -0.003,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "right/ring/bolt_1": {
           "accepts": "pv-m24-140",
@@ -6285,8 +6238,7 @@
             0,
             -0.026,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "right/ring/washer_2": {
           "accepts": "washer",
@@ -6299,8 +6251,7 @@
             0,
             -0.003,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "right/ring/bolt_2": {
           "accepts": "pv-m24-140",
@@ -6313,8 +6264,7 @@
             0,
             -0.026,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "right/ring/washer_3": {
           "accepts": "washer",
@@ -6327,8 +6277,7 @@
             0,
             -0.003,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "right/ring/bolt_3": {
           "accepts": "pv-m24-140",
@@ -6341,8 +6290,7 @@
             0,
             -0.026,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "right/ring/washer_4": {
           "accepts": "washer",
@@ -6355,8 +6303,7 @@
             0,
             -0.003,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "right/ring/bolt_4": {
           "accepts": "pv-m24-140",
@@ -6369,8 +6316,7 @@
             0,
             -0.026,
             0
-          ],
-          "undo_requires_support": "leg_holder"
+          ]
         },
         "right/stop_half_1": {
           "accepts": "pv-stop-half",
@@ -6388,9 +6334,7 @@
             "right/ring/washer_4",
             "right/ring/bolt_4"
           ],
-          "label": "PV-130 · Hip stop-cage half",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands"
+          "label": "PV-130 · Hip stop-cage half"
         },
         "right/stop_half_2": {
           "accepts": "pv-stop-half",
@@ -6408,9 +6352,7 @@
             "right/ring/washer_4",
             "right/ring/bolt_4"
           ],
-          "label": "PV-130 · Hip stop-cage half",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands"
+          "label": "PV-130 · Hip stop-cage half"
         },
         "right/stop/washer_1": {
           "accepts": "w-12",
@@ -6419,8 +6361,7 @@
             "right/stop_half_1",
             "right/stop_half_2"
           ],
-          "label": "W-12 · M12 washer",
-          "undo_requires_support": "leg_holder"
+          "label": "W-12 · M12 washer"
         },
         "right/stop/bolt_1": {
           "accepts": "pv-m12-60",
@@ -6429,7 +6370,6 @@
             "right/stop/washer_1"
           ],
           "label": "PV-H12060 · M12 × 60 stop-cage screw",
-          "undo_requires_support": "leg_holder",
           "target_offset": [
             0,
             0,
@@ -6443,8 +6383,7 @@
             "right/stop_half_1",
             "right/stop_half_2"
           ],
-          "label": "W-12 · M12 washer",
-          "undo_requires_support": "leg_holder"
+          "label": "W-12 · M12 washer"
         },
         "right/stop/bolt_2": {
           "accepts": "pv-m12-60",
@@ -6453,7 +6392,6 @@
             "right/stop/washer_2"
           ],
           "label": "PV-H12060 · M12 × 60 stop-cage screw",
-          "undo_requires_support": "leg_holder",
           "target_offset": [
             0,
             0,
@@ -6467,8 +6405,7 @@
             "right/stop_half_1",
             "right/stop_half_2"
           ],
-          "label": "W-12 · M12 washer",
-          "undo_requires_support": "leg_holder"
+          "label": "W-12 · M12 washer"
         },
         "right/stop/bolt_3": {
           "accepts": "pv-m12-60",
@@ -6477,7 +6414,6 @@
             "right/stop/washer_3"
           ],
           "label": "PV-H12060 · M12 × 60 stop-cage screw",
-          "undo_requires_support": "leg_holder",
           "target_offset": [
             0,
             0,
@@ -6491,8 +6427,7 @@
             "right/stop_half_1",
             "right/stop_half_2"
           ],
-          "label": "W-12 · M12 washer",
-          "undo_requires_support": "leg_holder"
+          "label": "W-12 · M12 washer"
         },
         "right/stop/bolt_4": {
           "accepts": "pv-m12-60",
@@ -6501,7 +6436,6 @@
             "right/stop/washer_4"
           ],
           "label": "PV-H12060 · M12 × 60 stop-cage screw",
-          "undo_requires_support": "leg_holder",
           "target_offset": [
             0,
             0,
@@ -6524,8 +6458,6 @@
             "right/stop/bolt_4"
           ],
           "label": "PV-200 · Complete hip cylinder cartridge",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_position": [
             1.8800000000000001,
             -0.6,
@@ -6554,8 +6486,6 @@
             "right/cylinder_1"
           ],
           "label": "PV-P60220 · Hip eye pin with captive keeper",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_offset": [
             0,
             0,
@@ -6584,8 +6514,6 @@
             "right/cylinder_1/upper_pin"
           ],
           "label": "PV-P60220 · Hip eye pin with captive keeper",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_offset": [
             0,
             0,
@@ -6623,8 +6551,6 @@
             "right/stop/bolt_4"
           ],
           "label": "PV-200 · Complete hip cylinder cartridge",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_position": [
             0.7100000000000002,
             -0.6,
@@ -6653,8 +6579,6 @@
             "right/cylinder_2"
           ],
           "label": "PV-P60220 · Hip eye pin with captive keeper",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_offset": [
             0,
             0,
@@ -6683,8 +6607,6 @@
             "right/cylinder_2/upper_pin"
           ],
           "label": "PV-P60220 · Hip eye pin with captive keeper",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_offset": [
             0,
             0,
@@ -6722,8 +6644,6 @@
             "right/stop/bolt_4"
           ],
           "label": "PV-200 · Complete hip cylinder cartridge",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_position": [
             0.7099999999999997,
             -0.6,
@@ -6752,8 +6672,6 @@
             "right/cylinder_3"
           ],
           "label": "PV-P60220 · Hip eye pin with captive keeper",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_offset": [
             0,
             0,
@@ -6782,8 +6700,6 @@
             "right/cylinder_3/upper_pin"
           ],
           "label": "PV-P60220 · Hip eye pin with captive keeper",
-          "undo_requires_support": "leg_holder",
-          "undo_to": "hands",
           "target_offset": [
             0,
             0,
@@ -6819,8 +6735,7 @@
           "support_required": true,
           "source_supports": [
             "crane_rigging"
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "chest/washer_1": {
           "accepts": "ch-w36",
@@ -6828,8 +6743,7 @@
           "requires": [
             "chest"
           ],
-          "label": "CH-W36 · M36 waist washer",
-          "undo_requires_support": "crane_rigging"
+          "label": "CH-W36 · M36 waist washer"
         },
         "chest/bolt_1": {
           "accepts": "ch-m36-160",
@@ -6838,7 +6752,6 @@
             "chest/washer_1"
           ],
           "label": "CH-H36160 · M36 × 160 waist bolt",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0.036,
@@ -6851,8 +6764,7 @@
           "requires": [
             "chest"
           ],
-          "label": "CH-W36 · M36 waist washer",
-          "undo_requires_support": "crane_rigging"
+          "label": "CH-W36 · M36 waist washer"
         },
         "chest/bolt_2": {
           "accepts": "ch-m36-160",
@@ -6861,7 +6773,6 @@
             "chest/washer_2"
           ],
           "label": "CH-H36160 · M36 × 160 waist bolt",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0.036,
@@ -6874,8 +6785,7 @@
           "requires": [
             "chest"
           ],
-          "label": "CH-W36 · M36 waist washer",
-          "undo_requires_support": "crane_rigging"
+          "label": "CH-W36 · M36 waist washer"
         },
         "chest/bolt_3": {
           "accepts": "ch-m36-160",
@@ -6884,7 +6794,6 @@
             "chest/washer_3"
           ],
           "label": "CH-H36160 · M36 × 160 waist bolt",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0.036,
@@ -6897,8 +6806,7 @@
           "requires": [
             "chest"
           ],
-          "label": "CH-W36 · M36 waist washer",
-          "undo_requires_support": "crane_rigging"
+          "label": "CH-W36 · M36 waist washer"
         },
         "chest/bolt_4": {
           "accepts": "ch-m36-160",
@@ -6907,7 +6815,6 @@
             "chest/washer_4"
           ],
           "label": "CH-H36160 · M36 × 160 waist bolt",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0.036,
@@ -7939,10 +7846,10 @@
           "procedure": "leg_return"
         },
         {
-          "title": "Reacquire support and recover",
+          "title": "Lower the unfastened leg",
           "view": "overview",
           "slots": [],
-          "body": "To take this leg off: drive the empty leg cart to the bay, raise the tower and close the leg clamps. Press Z to take off the hip retention, newest first, and pull both cylinder lock pins. Then open the lower gantry and lower the tower."
+          "body": "Before fitting hip retention, hold Lower on the tower to take the leg off."
         },
         {
           "title": "Seat the leg in the hip assembly",
@@ -8626,10 +8533,10 @@
           "procedure": "leg_return"
         },
         {
-          "title": "Reacquire support and recover",
+          "title": "Lower the unfastened leg",
           "view": "overview",
           "slots": [],
-          "body": "To take this leg off: drive the empty leg cart to the bay, raise the tower and close the leg clamps. Press Z to take off the hip retention, newest first, and pull both cylinder lock pins. Then open the lower gantry and lower the tower."
+          "body": "Before fitting hip retention, hold Lower on the tower to take the leg off."
         },
         {
           "title": "Bring the chest to the heavy module rig",
@@ -9240,7 +9147,6 @@
           "source_supports": [
             "core_guide"
           ],
-          "undo_requires_support": "core_guide",
           "access_policy": "mounted",
           "secured_equipment": "core_guide"
         },
@@ -9259,7 +9165,6 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "undo_requires_support": "crane_rigging",
           "access_policy": "mounted",
           "mounted_motion": "backpack_hinge",
           "secured_equipment": "backpack_hinge"
@@ -9272,7 +9177,6 @@
           ],
           "label": "BP-P60 · 60 mm hinge pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             -0.008,
             0,
@@ -9287,7 +9191,6 @@
           ],
           "label": "BP-K60 · 60 mm hinge-pin keeper",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             -0.025,
@@ -9305,7 +9208,6 @@
           ],
           "label": "BP-P40 · 40 mm strut-base pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             -0.008,
             0,
@@ -9319,8 +9221,7 @@
             "backpack/strut_pin_1"
           ],
           "label": "BP-K40 · 40 mm strut-pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "backpack/hinge_pin_2": {
           "accepts": "bp-hinge-pin",
@@ -9330,7 +9231,6 @@
           ],
           "label": "BP-P60 · 60 mm hinge pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0.008,
             0,
@@ -9345,7 +9245,6 @@
           ],
           "label": "BP-K60 · 60 mm hinge-pin keeper",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             -0.025,
@@ -9363,7 +9262,6 @@
           ],
           "label": "BP-P40 · 40 mm strut-base pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0.008,
             0,
@@ -9377,8 +9275,7 @@
             "backpack/strut_pin_2"
           ],
           "label": "BP-K40 · 40 mm strut-pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "backpack/service_1": {
           "accepts": "bp-service",
@@ -9422,7 +9319,6 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "undo_requires_support": "crane_rigging",
           "access_policy": "mounted"
         },
         "left_arm/ring_front": {
@@ -9433,7 +9329,6 @@
           ],
           "label": "SH-100-A · Front keyed ring half",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             -0.5,
             0,
@@ -9448,7 +9343,6 @@
           ],
           "label": "SH-100-B · Rear relieved ring half",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0.5,
             0,
@@ -9464,7 +9358,6 @@
           ],
           "label": "SH-W24 · M24 shoulder washer",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -9479,7 +9372,6 @@
           ],
           "label": "SH-H24240 · M24 × 240 shoulder bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -9495,7 +9387,6 @@
           ],
           "label": "SH-W24 · M24 shoulder washer",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -9510,7 +9401,6 @@
           ],
           "label": "SH-H24240 · M24 × 240 shoulder bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -9526,7 +9416,6 @@
           ],
           "label": "SH-W24 · M24 shoulder washer",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -9541,7 +9430,6 @@
           ],
           "label": "SH-H24240 · M24 × 240 shoulder bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -9557,7 +9445,6 @@
           ],
           "label": "SH-W24 · M24 shoulder washer",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -9572,7 +9459,6 @@
           ],
           "label": "SH-H24240 · M24 × 240 shoulder bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -9596,7 +9482,6 @@
           ],
           "label": "SH-110-L · Left keyed neutral service brace",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0.16,
@@ -11018,7 +10903,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             -0.09,
             0,
@@ -11032,8 +10916,7 @@
             "left_arm/brace_1_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "left_arm/brace_2_pin": {
           "accepts": "sh-pin",
@@ -11043,7 +10926,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0.09,
             0,
@@ -11057,8 +10939,7 @@
             "left_arm/brace_2_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "left_arm/drive_1": {
           "accepts": "sh-drive",
@@ -11072,7 +10953,6 @@
           ],
           "label": "SH-120 · Shoulder screw-drive cartridge",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "collision_shapes": [
             {
               "type": "convex",
@@ -11705,7 +11585,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             -0.09,
             0,
@@ -11719,8 +11598,7 @@
             "left_arm/drive_1_a_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "left_arm/drive_1_b_pin": {
           "accepts": "sh-pin",
@@ -11730,7 +11608,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             -0.09,
             0,
@@ -11745,7 +11622,6 @@
           ],
           "label": "SH-K40 · Ø40 pin keeper",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0.004,
             0.025,
@@ -11764,7 +11640,6 @@
           ],
           "label": "SH-120 · Shoulder screw-drive cartridge",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "collision_shapes": [
             {
               "type": "convex",
@@ -12397,7 +12272,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             -0.09,
             0,
@@ -12411,8 +12285,7 @@
             "left_arm/drive_2_a_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "left_arm/drive_2_b_pin": {
           "accepts": "sh-pin",
@@ -12422,7 +12295,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0.09,
             0,
@@ -12436,8 +12308,7 @@
             "left_arm/drive_2_b_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "left_arm/drive_3": {
           "accepts": "sh-drive",
@@ -12451,7 +12322,6 @@
           ],
           "label": "SH-120 · Shoulder screw-drive cartridge",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "collision_shapes": [
             {
               "type": "convex",
@@ -13084,7 +12954,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0.09,
             0,
@@ -13098,8 +12967,7 @@
             "left_arm/drive_3_a_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "left_arm/drive_3_b_pin": {
           "accepts": "sh-pin",
@@ -13109,7 +12977,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0.09,
             0,
@@ -13123,8 +12990,7 @@
             "left_arm/drive_3_b_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "left_arm/service": {
           "accepts": "sh-service",
@@ -14331,7 +14197,6 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "undo_requires_support": "crane_rigging",
           "access_policy": "mounted"
         },
         "right_arm/ring_front": {
@@ -14342,7 +14207,6 @@
           ],
           "label": "SH-100-A · Front keyed ring half",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0.5,
             0,
@@ -14357,7 +14221,6 @@
           ],
           "label": "SH-100-B · Rear relieved ring half",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             -0.5,
             0,
@@ -14373,7 +14236,6 @@
           ],
           "label": "SH-W24 · M24 shoulder washer",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -14388,7 +14250,6 @@
           ],
           "label": "SH-H24240 · M24 × 240 shoulder bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -14404,7 +14265,6 @@
           ],
           "label": "SH-W24 · M24 shoulder washer",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -14419,7 +14279,6 @@
           ],
           "label": "SH-H24240 · M24 × 240 shoulder bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -14435,7 +14294,6 @@
           ],
           "label": "SH-W24 · M24 shoulder washer",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -14450,7 +14308,6 @@
           ],
           "label": "SH-H24240 · M24 × 240 shoulder bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -14466,7 +14323,6 @@
           ],
           "label": "SH-W24 · M24 shoulder washer",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -14481,7 +14337,6 @@
           ],
           "label": "SH-H24240 · M24 × 240 shoulder bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -14505,7 +14360,6 @@
           ],
           "label": "SH-110-R · Right keyed neutral service brace",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0.16,
@@ -15927,7 +15781,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0.09,
             0,
@@ -15941,8 +15794,7 @@
             "right_arm/brace_1_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "right_arm/brace_2_pin": {
           "accepts": "sh-pin",
@@ -15952,7 +15804,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             -0.09,
             0,
@@ -15966,8 +15817,7 @@
             "right_arm/brace_2_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "right_arm/drive_1": {
           "accepts": "sh-drive",
@@ -15981,7 +15831,6 @@
           ],
           "label": "SH-120 · Shoulder screw-drive cartridge",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "collision_shapes": [
             {
               "type": "convex",
@@ -16614,7 +16463,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0.09,
             0,
@@ -16628,8 +16476,7 @@
             "right_arm/drive_1_a_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "right_arm/drive_1_b_pin": {
           "accepts": "sh-pin",
@@ -16639,7 +16486,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0.09,
             0,
@@ -16654,7 +16500,6 @@
           ],
           "label": "SH-K40 · Ø40 pin keeper",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             -0.004,
             0.025,
@@ -16673,7 +16518,6 @@
           ],
           "label": "SH-120 · Shoulder screw-drive cartridge",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "collision_shapes": [
             {
               "type": "convex",
@@ -17306,7 +17150,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0.09,
             0,
@@ -17320,8 +17163,7 @@
             "right_arm/drive_2_a_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "right_arm/drive_2_b_pin": {
           "accepts": "sh-pin",
@@ -17331,7 +17173,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             -0.09,
             0,
@@ -17345,8 +17186,7 @@
             "right_arm/drive_2_b_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "right_arm/drive_3": {
           "accepts": "sh-drive",
@@ -17360,7 +17200,6 @@
           ],
           "label": "SH-120 · Shoulder screw-drive cartridge",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "collision_shapes": [
             {
               "type": "convex",
@@ -17993,7 +17832,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             -0.09,
             0,
@@ -18007,8 +17845,7 @@
             "right_arm/drive_3_a_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "right_arm/drive_3_b_pin": {
           "accepts": "sh-pin",
@@ -18018,7 +17855,6 @@
           ],
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             -0.09,
             0,
@@ -18032,8 +17868,7 @@
             "right_arm/drive_3_b_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "right_arm/service": {
           "accepts": "sh-service",
@@ -19242,7 +19077,6 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "undo_requires_support": "crane_rigging",
           "secured_by": [
             "left_pauldron/bolt_1",
             "left_pauldron/bolt_2",
@@ -19259,7 +19093,6 @@
           ],
           "label": "PD-H20120-A · M20 carrier bolt / long shoe",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19274,7 +19107,6 @@
           ],
           "label": "PD-H20120-A · M20 carrier bolt / long shoe",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19289,7 +19121,6 @@
           ],
           "label": "PD-H20120-B · M20 carrier bolt / short shoe",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19304,7 +19135,6 @@
           ],
           "label": "PD-H20120-B · M20 carrier bolt / short shoe",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19321,8 +19151,7 @@
             "left_pauldron/bolt_4"
           ],
           "label": "PD-100-A · Front upper closure panel",
-          "access_policy": "mounted",
-          "undo_to": "hands"
+          "access_policy": "mounted"
         },
         "left_pauldron/rear": {
           "accepts": "pd-rear",
@@ -19334,8 +19163,7 @@
             "left_pauldron/bolt_4"
           ],
           "label": "PD-100-B · Rear upper closure panel",
-          "access_policy": "mounted",
-          "undo_to": "hands"
+          "access_policy": "mounted"
         },
         "right_pauldron": {
           "assembly": "right_pauldron",
@@ -19349,7 +19177,6 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "undo_requires_support": "crane_rigging",
           "secured_by": [
             "right_pauldron/bolt_1",
             "right_pauldron/bolt_2",
@@ -19366,7 +19193,6 @@
           ],
           "label": "PD-H20120-A · M20 carrier bolt / long shoe",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19381,7 +19207,6 @@
           ],
           "label": "PD-H20120-A · M20 carrier bolt / long shoe",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19396,7 +19221,6 @@
           ],
           "label": "PD-H20120-B · M20 carrier bolt / short shoe",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19411,7 +19235,6 @@
           ],
           "label": "PD-H20120-B · M20 carrier bolt / short shoe",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19428,8 +19251,7 @@
             "right_pauldron/bolt_4"
           ],
           "label": "PD-100-A · Front upper closure panel",
-          "access_policy": "mounted",
-          "undo_to": "hands"
+          "access_policy": "mounted"
         },
         "right_pauldron/rear": {
           "accepts": "pd-rear",
@@ -19441,8 +19263,7 @@
             "right_pauldron/bolt_4"
           ],
           "label": "PD-100-B · Rear upper closure panel",
-          "access_policy": "mounted",
-          "undo_to": "hands"
+          "access_policy": "mounted"
         },
         "head_baseplate": {
           "assembly": "head_baseplate",
@@ -19459,7 +19280,6 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "undo_requires_support": "crane_rigging",
           "secured_by": [
             "hd-w24/001",
             "hd-m24160/001",
@@ -19479,8 +19299,7 @@
             "head_baseplate"
           ],
           "label": "HD-W24 · M24 / 4 mm washer",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "hd-m24160/001": {
           "accepts": "hd-m24-160",
@@ -19490,7 +19309,6 @@
           ],
           "label": "HD-M24160 · M24 × 160 neck bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0.04,
@@ -19504,8 +19322,7 @@
             "head_baseplate"
           ],
           "label": "HD-W24 · M24 / 4 mm washer",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "hd-m24160/002": {
           "accepts": "hd-m24-160",
@@ -19515,7 +19332,6 @@
           ],
           "label": "HD-M24160 · M24 × 160 neck bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0.04,
@@ -19529,8 +19345,7 @@
             "head_baseplate"
           ],
           "label": "HD-W24 · M24 / 4 mm washer",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "hd-m24160/003": {
           "accepts": "hd-m24-160",
@@ -19540,7 +19355,6 @@
           ],
           "label": "HD-M24160 · M24 × 160 neck bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0.04,
@@ -19554,8 +19368,7 @@
             "head_baseplate"
           ],
           "label": "HD-W24 · M24 / 4 mm washer",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "hd-m24160/004": {
           "accepts": "hd-m24-160",
@@ -19565,7 +19378,6 @@
           ],
           "label": "HD-M24160 · M24 × 160 neck bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0.04,
@@ -19586,8 +19398,7 @@
             "hd-m24160/004"
           ],
           "label": "HD-130 · Central power/data loom",
-          "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging"
+          "access_policy": "mounted"
         },
         "head_left": {
           "assembly": "head_left",
@@ -19610,7 +19421,6 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "undo_requires_support": "crane_rigging",
           "secured_by": [
             "hd-m12100/001",
             "hd-m12100/002"
@@ -19625,7 +19435,6 @@
           ],
           "label": "HD-M12100 · M12 × 100 side bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19640,7 +19449,6 @@
           ],
           "label": "HD-M12100 · M12 × 100 side bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19668,7 +19476,6 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "undo_requires_support": "crane_rigging",
           "secured_by": [
             "hd-m12100/003",
             "hd-m12100/004"
@@ -19683,7 +19490,6 @@
           ],
           "label": "HD-M12100 · M12 × 100 side bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19698,7 +19504,6 @@
           ],
           "label": "HD-M12100 · M12 × 100 side bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19722,7 +19527,6 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "undo_requires_support": "crane_rigging",
           "secured_by": [
             "hd-m12160/001",
             "hd-m12160/002",
@@ -19739,7 +19543,6 @@
           ],
           "label": "HD-M12160 · M12 × 160 top bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19754,7 +19557,6 @@
           ],
           "label": "HD-M12160 · M12 × 160 top bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19769,7 +19571,6 @@
           ],
           "label": "HD-M12160 · M12 × 160 top bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19784,7 +19585,6 @@
           ],
           "label": "HD-M12160 · M12 × 160 top bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -19802,8 +19602,7 @@
             "hd-m12160/004"
           ],
           "label": "HD-120 · Prepared two-camera / range-sensor carrier",
-          "access_policy": "mounted",
-          "undo_to": "hands"
+          "access_policy": "mounted"
         },
         "hd-m8/001": {
           "accepts": "hd-m8",
@@ -19901,8 +19700,7 @@
             "hd-service/001"
           ],
           "label": "HD-100 · Front faceplate",
-          "access_policy": "mounted",
-          "undo_to": "hands"
+          "access_policy": "mounted"
         },
         "hd-m10080/001": {
           "accepts": "hd-m10-80",
@@ -19971,8 +19769,7 @@
             "hd-m10080/004"
           ],
           "label": "HD-110 · Samurai mask",
-          "access_policy": "mounted",
-          "undo_to": "hands"
+          "access_policy": "mounted"
         },
         "hd-m10160/001": {
           "accepts": "hd-m10-160",
@@ -20016,7 +19813,6 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "undo_requires_support": "crane_rigging",
           "secured_by": [
             "hd-m12100/005",
             "hd-m12100/006"
@@ -20031,7 +19827,6 @@
           ],
           "label": "HD-M12100 · M12 × 100 side bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -20046,7 +19841,6 @@
           ],
           "label": "HD-M12100 · M12 × 100 side bolt",
           "access_policy": "mounted",
-          "undo_requires_support": "crane_rigging",
           "target_offset": [
             0,
             0,
@@ -25506,7 +25300,6 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "undo_requires_support": "crane_rigging",
           "collision_shapes": [
             {
               "type": "box",
@@ -26381,8 +26174,7 @@
             0,
             0.004,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "ankle/H-36090__001": {
           "accepts": "lg-m36-90",
@@ -26400,8 +26192,7 @@
             0,
             0.065,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "ankle/W-36__022": {
           "accepts": "lg-w36",
@@ -26419,8 +26210,7 @@
             0,
             0.004,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "ankle/H-36090__002": {
           "accepts": "lg-m36-90",
@@ -26438,8 +26228,7 @@
             0,
             0.065,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "ankle/W-36__023": {
           "accepts": "lg-w36",
@@ -26457,8 +26246,7 @@
             0,
             0.004,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "ankle/H-36090__003": {
           "accepts": "lg-m36-90",
@@ -26476,8 +26264,7 @@
             0,
             0.065,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "ankle/W-36__024": {
           "accepts": "lg-w36",
@@ -26495,8 +26282,7 @@
             0,
             0.004,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "ankle/H-36090__004": {
           "accepts": "lg-m36-90",
@@ -26514,8 +26300,7 @@
             0,
             0.065,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "main_input": {
           "accepts": "lg-main-input-right",
@@ -26541,7 +26326,6 @@
             0.4491873999999999,
             0.21988020000000003
           ],
-          "undo_to": "hands",
           "collision_shapes": [
             {
               "type": "capsule",
@@ -27106,8 +26890,7 @@
             0.061,
             0,
             0
-          ],
-          "undo_to": "hands"
+          ]
         },
         "bearing_2": {
           "accepts": "lg-knee-bearing",
@@ -27127,8 +26910,7 @@
             -0.061,
             0,
             0
-          ],
-          "undo_to": "hands"
+          ]
         },
         "thrust_1": {
           "accepts": "lg-knee-thrust",
@@ -27142,8 +26924,7 @@
             0.039,
             0,
             0
-          ],
-          "undo_to": "hands"
+          ]
         },
         "thrust_2": {
           "accepts": "lg-knee-thrust",
@@ -27157,8 +26938,7 @@
             -0.039,
             0,
             0
-          ],
-          "undo_to": "hands"
+          ]
         },
         "fork": {
           "accepts": "lg-knee-fork",
@@ -27172,7 +26952,6 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "undo_requires_support": "crane_rigging",
           "collision_shapes": [
             {
               "type": "box",
@@ -29549,8 +29328,6 @@
             0,
             0
           ],
-          "undo_requires_support": "crane_rigging",
-          "undo_to": "hands",
           "hand_turn_deg": 180
         },
         "cap": {
@@ -29565,8 +29342,6 @@
             0,
             0
           ],
-          "undo_requires_support": "crane_rigging",
-          "undo_to": "hands",
           "requires_state": {
             "machine": "knee_ram",
             "state": {
@@ -29586,8 +29361,7 @@
             -0.003,
             0,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "cap/screw_1": {
           "accepts": "h-12050",
@@ -29600,8 +29374,7 @@
             -0.014,
             0,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "cap/washer_2": {
           "accepts": "w-12",
@@ -29614,8 +29387,7 @@
             -0.003,
             0,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "cap/screw_2": {
           "accepts": "h-12050",
@@ -29628,8 +29400,7 @@
             -0.014,
             0,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "spar": {
           "accepts": "lg-thigh-spar-right",
@@ -29646,7 +29417,6 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "undo_requires_support": "crane_rigging",
           "collision_shapes": [
             {
               "type": "box",
@@ -30577,8 +30347,7 @@
             0,
             0.003,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "fork/bolt_1": {
           "accepts": "lg-m24-100",
@@ -30591,8 +30360,7 @@
             0,
             0.026,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "fork/washer_2": {
           "accepts": "washer",
@@ -30605,8 +30373,7 @@
             0,
             0.003,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "fork/bolt_2": {
           "accepts": "lg-m24-100",
@@ -30619,8 +30386,7 @@
             0,
             0.026,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "fork/washer_3": {
           "accepts": "washer",
@@ -30633,8 +30399,7 @@
             0,
             0.003,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "fork/bolt_3": {
           "accepts": "lg-m24-100",
@@ -30647,8 +30412,7 @@
             0,
             0.026,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "fork/washer_4": {
           "accepts": "washer",
@@ -30661,8 +30425,7 @@
             0,
             0.003,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         },
         "fork/bolt_4": {
           "accepts": "lg-m24-100",
@@ -30675,8 +30438,7 @@
             0,
             0.026,
             0
-          ],
-          "undo_requires_support": "crane_rigging"
+          ]
         }
       },
       "milestones": {
@@ -31884,7 +31646,7 @@
           "title": "Supported construction recovery",
           "view": "overview",
           "slots": [],
-          "body": "To remove a part, attach the crane to it before Z takes out its hardware, newest first. Unplug FA-605-R before removing the shin. Detach the crane only once the part is back on its rig."
+          "body": "Before fitting the shin, open the foot clamp, raise the clamp lift and tip the foot upright."
         },
         {
           "title": "Empty pallet",
@@ -37166,7 +36928,7 @@
             "title": "Supported construction recovery",
             "view": "overview",
             "slots": [],
-            "body": "To remove a part, attach the crane to it before Z takes out its hardware, newest first. Unplug FA-605-L before removing the shin. Detach the crane only once the part is back on its rig."
+            "body": "Before fitting the shin, open the foot clamp, raise the clamp lift and tip the foot upright."
           },
           {
             "title": "Recover the sole pallet",
@@ -37294,93 +37056,18 @@
           "set": {
             "source_supports": [
               "crane_rigging"
-            ],
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "ankle/W-36__021": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "ankle/H-36090__001": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "ankle/W-36__022": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "ankle/H-36090__002": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "ankle/W-36__023": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "ankle/H-36090__003": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "ankle/W-36__024": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "ankle/H-36090__004": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "main_input": {
-          "set": {
-            "undo_to": "hands"
-          }
-        },
-        "bearing_1": {
-          "set": {
-            "undo_to": "hands"
-          }
-        },
-        "bearing_2": {
-          "set": {
-            "undo_to": "hands"
-          }
-        },
-        "thrust_1": {
-          "set": {
-            "undo_to": "hands"
-          }
-        },
-        "thrust_2": {
-          "set": {
-            "undo_to": "hands"
+            ]
           }
         },
         "fork": {
           "set": {
             "source_supports": [
               "crane_rigging"
-            ],
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "axle": {
-          "set": {
-            "undo_requires_support": "crane_rigging",
-            "undo_to": "hands"
+            ]
           }
         },
         "cap": {
           "set": {
-            "undo_requires_support": "crane_rigging",
-            "undo_to": "hands",
             "requires_state": {
               "machine": "knee_ram",
               "state": {
@@ -37388,71 +37075,6 @@
               }
             },
             "state_refusal": "Drive the knee axle home first."
-          }
-        },
-        "cap/washer_1": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "cap/screw_1": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "cap/washer_2": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "cap/screw_2": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "spar": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "fork/washer_1": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "fork/bolt_1": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "fork/washer_2": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "fork/bolt_2": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "fork/washer_3": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "fork/bolt_3": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "fork/washer_4": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
-          }
-        },
-        "fork/bolt_4": {
-          "set": {
-            "undo_requires_support": "crane_rigging"
           }
         }
       }

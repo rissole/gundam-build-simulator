@@ -88,7 +88,7 @@ func build(root: Control) -> void:
 		[["Q"],"Unclip rope / set down component"],[["B"],"Clear selected pocket"]]))
 	grid.add_child(_control_group("Build & rotate",[
 		[["LMB"],"Attach at the preview"],[["~Drag","LMB"],"Stand controls · Turn / Tilt"],
-		[["~Double-click","LMB"],"Reset one stand axis"],		[["Z"],"Undo (aimed build, else the current step's)"]]))
+		[["~Double-click","LMB"],"Reset one stand axis"]]))
 	grid.add_child(_control_group("Manual & menu",[
 		[["M","~Manual ·","Tab"],"Hide panel"],[["Esc"],"Pause / resume"]]))
 	session_label = hud.label("",12,hud.muted)

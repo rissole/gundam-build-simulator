@@ -24,7 +24,7 @@ func run() -> void:
 	quit(0 if passed else 1)
 
 ## Data and the assembly model only: pages cover each slot once and can be
-## followed in order; a wound layer undone goes back to stock.
+## followed in order.
 func pages(data: Dictionary) -> void:
 	var model := AssemblyModel.new()
 	# The shell's washers and bolts are the workshop's own standard hardware.
@@ -52,11 +52,6 @@ func pages(data: Dictionary) -> void:
 		used += 1+model.assemblies[build.id].history.size()
 		model.move_assembly(build.id,"loose")
 	expect(used == 146 and data.items.all(func(item):return model.items[item.instance_id].owner != ""),"the ten builds use every piece")
-	model.move_assembly("core_coil_1","station:prep")
-	var outer: String = model.assemblies.core_coil_1.slots["PC-309__001"]
-	while not model.assemblies.core_coil_1.slots["PC-309__001"].is_empty():
-		if not model.undo("core_coil_1").ok:break
-	expect(model.items[outer].location == "bin","an undone wound layer goes back to stock, never loose")
 
 ## A slot and its manual page name a mesh by a source id of their own: an item's
 ## id draws that item, and the inner winding's stock is a reel.

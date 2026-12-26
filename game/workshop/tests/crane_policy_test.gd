@@ -49,7 +49,7 @@ func retention(game: Node, crane: Node) -> void:
 	var lift: String=crane.action_error("up")
 	expect(not crane.secured() and crane.hardware_count()==1,"one fitted fastener is still incomplete retention")
 	expect(detach=="Fasten the structural shin first.","early release names the connection and the manual")
-	expect(lift=="Unfasten the structural shin first.","early lift says what to undo")
+	expect(lift=="Leave the structural shin in place.","early lift keeps the shin seated")
 	for sid in game.runtime.definition("left_leg").milestones.shin_secured:
 		if str(game.model.assemblies.left_leg.slots[sid]).is_empty():game.model.assemblies.left_leg.slots[sid]="fitted"
 	expect(crane.secured() and crane.action_error("detach:"+crane.END_IDS[0]).is_empty(),"finished retention allows the existing release")
@@ -149,11 +149,7 @@ func run() -> void:
 	crane.motion="";crane.moving=false;crane.station="source";crane.raised=false
 	crane.endpoints.a.state="attached"
 	expect(not crane.request("up").is_empty() and not crane.moving,"partial rig rejects lifting")
-	crane.reacquire="pelvis"
-	expect(crane.next_route()=="pelvis" and crane._pickup_role("pelvis")=="receiver","undo reacquires exact load at receiver")
-	# A rider cannot lift a landed load back off: a reacquire must never keep
-	# the crane platform from the next trip.
-	expect(crane.next_trip()=="foot_cradle","the rider's next trip ignores the reacquire: "+crane.next_trip())
+	expect(crane.next_route()=="foot_cradle" and crane.next_trip()=="foot_cradle","Rider and stage advance to the next available trip")
 	game.paused=true
 	expect(not crane.request("resume").is_empty(),"paused workshop rejects commands")
 	retention(game,crane)

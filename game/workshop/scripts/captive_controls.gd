@@ -90,14 +90,6 @@ func group_ready(group: String, data: Dictionary = {}) -> bool:
 		if not states.get(id,false):return false
 	return found
 
-func undo(owner: String) -> Dictionary:
-	var history: Array=game.model.assemblies[owner].history
-	if history.is_empty():return {"handled":false,"error":""}
-	for id in specs:
-		var spec: Dictionary=specs[id]
-		if spec.owner==owner and locked[id] and history.back().slot in spec.protected_slots:return {"handled":true,"error":"Grab with the leg rig and pull the lock pin first."}
-	return {"handled":false,"error":""}
-
 func capture() -> Dictionary:return {"version":1,"locked":locked.duplicate()}
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:

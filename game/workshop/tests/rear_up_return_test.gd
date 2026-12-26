@@ -1,7 +1,7 @@
 extends "res://tests/rear_up_ride_test.gd"
 ## The way back from the engine cradle's trip on the live game (the way out:
 ## rear_up_ride_test), from the cradle supplied bolted down on the leg, rear up: both front
-## stays carried in under the leg and bolted on there, undone and fitted again, then the
+## stays carried in under the leg and bolted on there, then the
 ## leg rolled front up with the ring and lowered with the chain. On the way: the leg asked
 ## for rear up again when it was turned back too soon, and what waits for it to come down.
 const STAYS=["outer_front_stay","inner_front_stay"]
@@ -44,14 +44,12 @@ func back() -> void:
 	expect(asks(HOLES[0])=="done","a walkway stowed later isn't asked for again: "+asks(HOLES[0]))
 	var against: Array=game.equipment.state_gate_errors()
 	expect(against.is_empty() and game.model.milestone(LEG,"engine_cradle_secured"),"and the bolts are no contradiction there: "+str(against))
-	var turned: Dictionary=game.equipment.undo(LEG)
-	expect(turned.handled and turned.error=="Raise the leg and roll it rear up first." and filled(STAYS[0]+"/bolt_1"),"undo leaves a front stay on until the leg is rear up again: "+str(turned))
 	expect(crane.next_route()=="inner_cheek" and asks("outer_stay")=="fit","the thigh is next: "+crane.next_route())
 	expect(latches.action_error("clamp_2").is_empty(),"and works again with the leg on its hip and foot clamps: "+latches.action_error("clamp_2"))
 	drawn_cradle()
 
 ## Both front stays from their bay, carried off, in under the leg from its foot end, held up
-## and bolted by real aim from the floor there; undone and fitted again. Turned back too soon,
+## and bolted by real aim from the floor there. Turned back too soon,
 ## the leg is asked for rear up again.
 func front_stays() -> bool:
 	scene=await looked(NEAR)
@@ -68,7 +66,4 @@ func front_stays() -> bool:
 		driver.stage_pose("at the leg's foot end",Vector3(rail.index_x+(-1.3 if sid.begins_with("outer") else 1.3),.1,10.4));await frames(6)
 		if not await walked_fit(sid,0,20):return false
 		if not in_sight(sid,scene) or not await bolt(sid,scene):return false
-	for id in ["/bolt_2","/washer_2","/bolt_1","/washer_1",""]:
-		if not await undo(STAYS[1]+id):return false
-	expect(not game.model.held_item().is_empty(),"undone, the stay comes off into the hands")
-	return await fit(STAYS[1],30) and await bolt(STAYS[1],scene)
+	return true

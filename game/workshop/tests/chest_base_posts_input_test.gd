@@ -1,6 +1,6 @@
 extends "res://tests/chest_base_hoist_input_test.gd"
 ## The base's leg posts by real input: hung on the hoist's lift pin where they stand in aisle 6, the
-## first one driven out into the aisle, lowered over the blade of its shoe, let go; Z hooks it on again.
+## first one driven out into the aisle, lowered over the blade of its shoe, let go.
 ## Supplied: the pages before and the drive from the aisle to the lift.
 var first:=true
 var part:="leg post"
@@ -56,11 +56,6 @@ func bring(sid: String, last: bool) -> bool:
 	await let_down(func():return hoist._slack()>.05)
 	await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
 	expect(hoist.load_uid.is_empty() and game.model.assemblies[BASE].slots[sid]==uid and game.model.items[uid].location=="installed","unhooked, it is fitted: "+shown())
-	if last:
-		game.hud.manual_id=BASE;await driver.tap(KEY_Z);await frames(5)
-		expect(hoist.load_uid==uid and hoist.home_in() and game.model.assemblies[BASE].slots[sid].is_empty(),"Z hooks it on again where it stands: "+game.hud.toast_label.text)
-		await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
-		expect(game.model.assemblies[BASE].slots[sid]==uid,"and off again")
 	said.clear();await push(KEY_S,func():return hoist._flat(hoist.hook()-home.origin).length()>1.2,300)
 	expect(hoist._flat(hoist.hook()-home.origin).length()>1.1 and said.is_empty(),"and the hoist rolls away empty: "+str(said))
 	return game.model.assemblies[BASE].slots[sid]==uid

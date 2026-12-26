@@ -783,9 +783,7 @@ func collect_and_hang() -> void:
 	button(true)
 	button(false)
 	expect(not game.model.assemblies.roll_drive.slots[slot].is_empty(),"Fit a washer on the workbench through the preview")
-	var undo: Dictionary = game.model.undo("roll_drive")
-	game.components.sync("roll_drive")
-	expect(undo.ok and game.model.assemblies.roll_drive.slots[slot].is_empty() and game.model.integrity_errors().is_empty(),"Undo restores the washer without disturbing the build")
+	expect(game.model.integrity_errors().is_empty(),"Fitting on a bench preserves ownership")
 	for index in AssemblyModel.POCKET_SLOTS:game.model.clear_pocket(index)
 
 func finished_builds() -> void:

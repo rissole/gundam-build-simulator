@@ -204,7 +204,6 @@ func handle(event: InputEvent) -> void:
 					if not error.is_empty():game.hud.toast(error)
 				else:game.drop_selected()
 			KEY_B: game.deposit()
-			KEY_Z: game.undo_build()
 			KEY_TAB: game.hud.toggle_panel()
 			KEY_PAGEUP: game.hud.body_scroll.scroll_vertical -= 140
 			KEY_PAGEDOWN: game.hud.body_scroll.scroll_vertical += 140

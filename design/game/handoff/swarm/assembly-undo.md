@@ -1,11 +1,23 @@
 # Assembly undo and loose-part recovery
 
-Requested for the Christmas swarm on 26 Dec 2026. Part 1 assigned to Game Integration in batch 33. See [Current shift](board.md#current-shift).
-The player wants to reduce the work of building and testing undo for each
-new component now that placements are constrained. The coordinator should
-review this before the next major milestone and record the decision on the
-[board](board.md#current-shift). Game Integration owns implementation.
-Coordinate changes to shared tests and generators with EN3 and CP5.
+## Implementation, 27 Dec 2026
+
+Batch 33 fixed the core ordering problem. The follow-up removed player Z,
+hand disassembly, teardown instructions and the associated authoring fields.
+Build history still records progress and supports saves. A machine can take
+back an unfastened load only at its own connection when that seat is the
+latest step. The leg tower offers Lower immediately after seating. Fitting
+the first retention part blocks removal.
+
+The stock audit covered 2,841 physical part slots with no shortage by kind.
+The model completed 1,240 manual rows. Targeted checks covered core recovery,
+both leg docks, lowering and reseating the left leg, retention, saves, coil
+handling and the chest trolley. These checks leave physical approaches and
+other machine orders unverified. No rendered review or player verdict.
+
+See the [board](board.md#current-shift) and
+[player text changes](../../robot-workshop-playtest-checklist.md#assembly-recovery-changes-2026-12-27).
+Section 3 remains an optional proposal.
 
 ## 1. Fix the power core ordering problem first
 

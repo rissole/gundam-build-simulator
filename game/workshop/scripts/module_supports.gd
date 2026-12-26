@@ -380,9 +380,9 @@ func seat_holds(assembly: String="pelvis") -> bool:
 func reacquire_error(assembly: String="pelvis") -> String:
 	if assembly!="pelvis" and game.model.assemblies[assembly].location=="support:bulky_fixture":return source_error(assembly)
 	if assembly=="chest":
-		if game.model.assemblies.chest.slots.values().any(func(value):return not value.is_empty()):return "Remove dependent chest construction before lifting the chest."
+		if game.model.assemblies.chest.slots.values().any(func(value):return not value.is_empty()):return "Leave the chest on the hip."
 		return "" if support_secured() else "Keep the hold-down hooks closed and both waist lock pins in."
-	if gantry_work_fitted():return "Remove dependent gantry construction before lifting the hip assembly."
+	if gantry_work_fitted():return "Leave the hip assembly on the gantry."
 	if not jaws.all(func(value):return is_equal_approx(value,1)):return "Attach all four connectors and open the hold-down hooks first."
 	return "" if waist_ready() else "Insert both waist lock pins before lifting."
 
@@ -395,7 +395,7 @@ func action_error(action: String) -> String:
 		var order: String=order_error(selected)
 		if not order.is_empty():return order
 		var shell: Node=game.equipment.get_equipment("core_saddles")
-		if shell!=null and selected!="core" and shell.on_rig():return shell.OFF_FIRST
+		if shell!=null and selected!="core" and shell.on_rig():return shell.clearance_error()
 		if moving or height!=0 or not game.model.support_occupant("bulky_fixture").is_empty():return "Empty, lower and stop the heavy module rig before exchanging inserts."
 		var crane=game.equipment.get_equipment("service_crane")
 		if crane.attached_count()>0 or not crane.motion.is_empty():return "Park the empty crane before exchanging inserts."
@@ -431,11 +431,11 @@ func action_error(action: String) -> String:
 		if opening:
 			var crane=game.equipment.get_equipment("service_crane")
 			if crane.uid!="pelvis" or crane.attached_count()!=4 or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return "Reattach all four magnetic connectors first."
-			if gantry_work_fitted():return "Remove the parts fitted on the gantry first."
+			if gantry_work_fitted():return "Keep the hip hooks closed."
 		return game.hands.error(equipment_id)
 	if action not in ["advance","return"]:return "Unknown heavy module rig command."
 	var shell: Node=game.equipment.get_equipment("core_saddles")
-	if shell!=null and shell.on_rig():return shell.OFF_FIRST
+	if shell!=null and shell.on_rig():return shell.clearance_error()
 	if moving:return "Stop the rig before changing direction."
 	if jaws!=jaw_goals:return "Resume the stopped hook at its handle."
 	if source_release!=0 and not game.model.support_occupant("bulky_fixture").is_empty():return "Close the rig clamps before adjusting the occupied rig."

@@ -63,8 +63,9 @@ automatic review of the entire workshop.
 
 For a new handling flow or substantial workshop-equipment change, review one
 representative journey early: find the part, recognize its handling mode, operate
-the equipment, observe supported movement, reach and secure the connection, then
-undo or return it.
+the equipment, observe supported movement, reach and secure the connection. Where a machine can return an unfastened
+load, check that branch before fastening and verify that retention blocks it.
+Fitted parts stay fitted. Never add a player undo path or require Z for recovery.
 Exercise the actual aim/input route; direct controller calls cover a different
 layer. Check normal application launch when scenario selection or startup changes.
 
@@ -100,7 +101,7 @@ an actual fit/function difference, verified against geometry and interfaces. A
 different name and a different pickup point require a different part number. Use
 functional variant names consistently across storage, pockets, instructions and
 placement feedback; keep source instance numbers internal. Test swapped copies,
-wrong variants at ready slots, and undo when changing compatibility. For the wider
+wrong variants at ready slots, and installed identity when changing compatibility. For the wider
 component-design-to-model workflow, use
 [gundam-component-pipeline](../gundam-component-pipeline/SKILL.md).
 
@@ -115,7 +116,7 @@ targets and manual references through the existing shared model. Update generato
 as well as generated assets. Keep stations recipe-independent and gameplay state
 independent of desktop bindings. Parent manuals own child mounting and retention;
 child manuals own their internal construction. Distinguish prepared, seated and
-secured states, including undo across that boundary.
+secured states, including which operations secure the load.
 
 ## Audit every affected manual page
 
@@ -150,7 +151,7 @@ mounted, kinematic mode while carried and dynamic physics when dropped. When
 attachment, physics or mounted geometry changes, exercise
 continuous rotation **between input and physics ticks**, not only a single pose
 change followed by settling. Check child body, mesh and physics poses through
-rotation, reset, pickup, mounting, undo and reinstallation, including multiple
+rotation, reset, pickup, mounting and supported returns, including multiple
 mounted children. Preserve solid carrying and scenery obstruction checks.
 
 ## Rendered construction review, when explicitly requested
@@ -183,7 +184,7 @@ comparison and retained approval establish their applicability.
 
 Run checks appropriate to the changes: inventory/ownership/dependency validation,
 normal collection and placement, reach/occlusion, independent order, shared stock,
-carrying, rotation and nested undo as affected. Prefer regressions that reproduce
+carrying, rotation and nested support transfers as affected. Prefer regressions that reproduce
 a reported failure and compare real geometry/state over tests of generated wording.
 
 When visual review was explicitly requested, keep a per-page result with page/build/
