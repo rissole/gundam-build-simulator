@@ -24,6 +24,7 @@ BUILD, ROOT_UID, SUB = "chest_base", "CH-101__001", "base"
 PAGES = {
     "first": [("First beam", 1, "Crane the first side beam from the chest rack onto the chest lift.", [.7, .8, 1], [0, 1, 0]),
               ("Second beam", 1, "Crane the second side beam from the chest rack onto the chest lift.", [.7, .8, 1], [0, 1, 0])],
+    "keys": [("Key blocks", 4, "Set a key block over each of the chest lift's four keys.", [.7, .8, 1], [0, 1, 0])],
 }
 LIFT, RIGGING = "chest_lift_bed", "crane_rigging"
 # A support nobody sees: a stage that starts later passed the base over (scripts/chest_lift.gd).

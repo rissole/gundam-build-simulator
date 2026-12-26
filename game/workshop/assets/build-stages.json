@@ -126,7 +126,7 @@
       "title": "Chest base",
       "group": "torso",
       "modules": ["chest"],
-      "you_do": "Crane both side beams onto the chest lift."
+      "you_do": "Build the chest's base on the chest lift."
     },
     {
       "id": "core_shell",

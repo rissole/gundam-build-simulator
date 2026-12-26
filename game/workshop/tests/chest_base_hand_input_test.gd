@@ -1,0 +1,43 @@
+extends "res://tests/kit/bed_input.gd"
+## The hand-built pages of the chest's base, by real input from the floor round the raised
+## chest lift: every piece from its shelf or drawer into its place. What the crane, the
+## hoist and the trolley bring is supplied here; their own tests bring it.
+const BASE := "chest_base"
+const BED := "chest_lift_bed"
+## Pages this test builds by hand.
+const PAGES := ["Key blocks"]
+
+func _initialize() -> void:call_deferred("run")
+
+func run() -> void:
+	started = Time.get_ticks_msec()
+	adopt(await boot_workshop("chest_base"))
+	expect(game.model.transfer_supported_assembly(BASE,at(BASE).trim_prefix("support:"),BED).is_empty(),"the first beam lies on the lift")
+	var manual: Array = game.runtime.definition(BASE).manual
+	for page in manual.size():
+		if manual[page].title not in PAGES:
+			if not manual[page].slots.is_empty():Staging.fill(game,BASE,manual[page].slots);await frames(6)
+			continue
+		for sid in manual[page].slots:await put(BASE,sid)
+		expect(page_done(BASE,page),manual[page].title+" is done")
+	await undone()
+	finish("CHEST_BASE_HAND_INPUT")
+
+## Z takes the last piece off again, and it goes back in.
+func undone() -> void:
+	var last: String = game.model.assemblies[BASE].history.back().slot
+	expect(await aim_from_floor("round the lift, at the last piece",func():return game.components.slot_point(BASE,last),func():return key_line().contains("Z Undo")),"the last piece offers Z "+shown()+" "+key_line())
+	driver.tap(KEY_Z);await frames(4)
+	expect(not filled(BASE,last),"Z takes it off: "+toast())
+	await put(BASE,last)
+
+## A ring of standing places round the lift's frame, nearest the point first.
+func floors(point: Vector3) -> Array:
+	var found: Array = []
+	var middle: Vector3 = game.equipment.get_equipment("chest_lift").global_position
+	for out in [.45,.7,1.0]:
+		for x in [-1.03-out,-.8,-.4,0.0,.4,.8,1.03+out]:
+			for z in [-.75-out,-.5,-.25,0.0,.25,.5,.75+out]:
+				if absf(x) > 1.03 or absf(z) > .75:found.append(Vector3(middle.x+x,.05,middle.z+z))
+	found.sort_custom(func(a,b):return a.distance_squared_to(point) < b.distance_squared_to(point))
+	return found
