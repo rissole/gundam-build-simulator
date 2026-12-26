@@ -31,8 +31,9 @@ LIFT, RIGGING = "chest_lift_bed", "crane_rigging"
 YARD, RACKS = "chest_yard", {"side_beam_1": "chest_beam_rack_1", "side_beam_2": "chest_beam_rack_2"}
 # With the lift raised, chest-parts.json's own frame stands here in the hall.
 STANDS = [-7.4, -10.3, 10.4]
-# Balance points on a beam's top, in its own frame (design/torso/chest/eyes.csv).
-POINTS = {"beam_near": [.003, .05, .3], "beam_far": [.003, .05, -.3]}
+# The magnets' places on a beam's top, in its own frame: on the middle rib, the widest flat
+# steel without a hole or a pocket (.10 across, the magnet is .12), the load's middle between them.
+POINTS = {"beam_near": [0, .05, .485], "beam_far": [0, .05, -.485]}
 # Crane loads: task -> (piece, title, middle of its place in the rack).
 CRANES = {"side_beam_1": (ROOT_UID, "First side beam", [-6.15, .42, 33.41]),
           "side_beam_2": ("CH-101__002", "Second side beam", [-6.15, .28, 33.41])}

@@ -37,7 +37,7 @@
 "crane_parts":{
 "CH-101__002":{"owner":"chest_base","slot":"CH-101__002","support":"chest_beam_rack_2","stock_position":[-6.15,0.28,33.41],"delivery_support":"crane_rigging"}},
 "cranes":[
-{"task":"side_beam_1","title":"First side beam","load_uid":"chest_base","owner":"chest_base","slot":"","support":"chest_beam_rack_1","position":[-6.15,0.42,33.41],"rotation":[0,90,0],"seat":[-6.57,1.05,10.4],"seat_rotation":[0,0,0],"points":{"beam_near":[0.003,0.05,0.3],"beam_far":[0.003,0.05,-0.3]}},
-{"task":"side_beam_2","title":"Second side beam","load_uid":"CH-101__002","owner":"chest_base","slot":"CH-101__002","support":"chest_beam_rack_2","position":[-6.15,0.28,33.41],"rotation":[0,90,0],"seat":[-8.23,1.05,10.4],"seat_rotation":[0,180,0],"points":{"beam_near":[0.003,0.05,0.3],"beam_far":[0.003,0.05,-0.3]}}],
+{"task":"side_beam_1","title":"First side beam","load_uid":"chest_base","owner":"chest_base","slot":"","support":"chest_beam_rack_1","position":[-6.15,0.42,33.41],"rotation":[0,90,0],"seat":[-6.57,1.05,10.4],"seat_rotation":[0,0,0],"points":{"beam_near":[0,0.05,0.485],"beam_far":[0,0.05,-0.485]}},
+{"task":"side_beam_2","title":"Second side beam","load_uid":"CH-101__002","owner":"chest_base","slot":"CH-101__002","support":"chest_beam_rack_2","position":[-6.15,0.28,33.41],"rotation":[0,90,0],"seat":[-8.23,1.05,10.4],"seat_rotation":[0,180,0],"points":{"beam_near":[0,0.05,0.485],"beam_far":[0,0.05,-0.485]}}],
 "parents":[
 {"id":"chest_base","definition":"chest_base","label":"Chest base","base":"CH-101__001","location":"support:chest_yard","home":[-6.15,0.42,33.41],"home_rotation_degrees":[0,90,0]}]}
