@@ -5,6 +5,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
+**26 Dec, batch 26 (CL1 + I1, `swarm/CL1` 70b95e37):** reviewed, no must-fix. Merge waits for (1) runs 51890088576 and 51890088330 green, (2) the user's yes to the chest lift's 2 extra floor islands (asked; a recorded rule, only the user changes it). Playtest entries ready: `scratchpad/batch26.py`. Small things for later: `chest_lift.gd:219` misses parts under 15 cm at the ladder's exit; `workshop_smoke_test.gd:5` allows 21 gaps, 20 measured.
+**No other islands allowance:** racks, floor hoist and trestles join existing storage (W8b on `swarm/W8`). FH2 finishes the hoist on `swarm/FH1`; the hoist's 33 shared faces are fixed on `swarm/R1`, then the GLBs go to FH1. Chest fit check (36 min) all pass before CH7's last changes: rerun after CH7.
+
 Coordinator replaces this block as work changes. Follow [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery) after every restart or compaction.
 
 - **Window:** 25 Dec 22:47 to 26 Dec 08:47 AEDT (user: 10 hours). Last limit reset 22:20; the next reset time isn't confirmed. **From 08:02: only reviews, merges and handoffs.** **Window closed 08:47.** Running past it, at the user's request to finish the look pass: slice 2's review, slice 3's pictures, tests and review. Nothing else is open. Unsaved: `swarm/A4` (mast sketches, paused). The user also wants the same discipline before any known reset.
