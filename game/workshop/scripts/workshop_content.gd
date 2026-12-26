@@ -184,6 +184,8 @@ static func _apply_engine_fit(data: Dictionary, content: Dictionary) -> void:
 	apply_definitions(data,fit)
 	content.sources.merge(fit.sources,true)
 	content.parts.append_array(fit.items)
+	for task in ["upper_engine","lower_engine"]:
+		content.robot.security_slots[task] = fit.assembly_patches.left_leg.set.milestones[task+"_secured"]
 	for field in fit.crane_rigging:content.supports.crane_rigging[field].append_array(fit.crane_rigging[field])
 	for build in content.builds:
 		if build.id in fit.homes:build.merge(fit.homes[build.id],true)

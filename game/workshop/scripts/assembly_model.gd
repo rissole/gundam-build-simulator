@@ -8,6 +8,8 @@ var items: Dictionary = {}
 var assemblies: Dictionary = {}
 const POCKET_SLOTS = 10
 const STACK_LIMIT = 20
+const FINISH_ENGINE = "Finish the calf engine on Workbench 2."
+const LAND_ENGINE = "Land the calf engine with the crane."
 var pockets: Array[String] = []
 var selected_pocket: int = 0
 var expected_ids: Array = []
@@ -554,6 +556,7 @@ func transfer_supported_assembly(id: String, from_support: String, to_support: S
 ## takes a build set on it onto the support of the same machine.
 func station_to_support(id: String, station: String, support_id: String) -> String:
 	if not assemblies.has(id) or assemblies[id].location != "station:"+station:return "Set the %s on its station first." % Names.inline(Names.assembly(self,id))
+	if support_id=="crane_rigging" and definitions.assemblies[assemblies[id].definition].get("crane_when_ready",false) and not milestone(id,"ready"):return FINISH_ENGINE
 	var error = support_error(id,support_id)
 	if not error.is_empty():return error
 	if not support_occupant(support_id).is_empty():return occupied_error(support_id)
@@ -740,6 +743,7 @@ func _undo(assembly: String, child_destination: String, support_id: String) -> D
 	if not assemblies.has(assembly):return {"ok":false,"error":"Select a build manual first."}
 	var a: Dictionary = assemblies[assembly]
 	if a.history.is_empty():return {"ok":false,"error":"Fit a part before undoing."}
+	if a.location=="support:crane_rigging" and definitions.assemblies[a.definition].get("crane_when_ready",false):return {"ok":false,"error":LAND_ENGINE}
 	var step: Dictionary = a.history.back()
 	var slot = slot_definition(assembly,step.slot)
 	# The same policy that let the step happen (slot, else definition) lets it reverse.

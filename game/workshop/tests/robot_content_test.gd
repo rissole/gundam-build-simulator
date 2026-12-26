@@ -53,6 +53,7 @@ func _stage_slot(model: AssemblyModel, owner: String, sid: String) -> bool:
 		var engine := "leg_engine_1" if sid=="upper_engine" else "leg_engine_2"
 		if sid=="upper_engine":
 			if not model.move_assembly(engine,"station:bench_2_span").is_empty():return false
+			expect(model.station_to_support(engine,"bench_2_span","crane_rigging")==AssemblyModel.FINISH_ENGINE and model.assemblies[engine].location=="station:bench_2_span","The crane cannot lift an incomplete engine off Workbench 2")
 			if not fill(model,engine,model.assemblies[engine].slots.keys()):return false
 			if not model.station_to_support(engine,"bench_2_span","crane_rigging").is_empty():return false
 		elif not model.transfer_supported_assembly(engine,"engine_stand","crane_rigging").is_empty():return false
