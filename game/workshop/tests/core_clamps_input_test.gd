@@ -10,7 +10,7 @@ var lid: Node
 var crane: Node
 
 func run() -> void:
-	if not await begin("core"):return
+	if not await begin("core_shell"):return
 	supports=game.equipment.get_equipment("module_supports")
 	lid=game.equipment.get_equipment("core_clamps")
 	crane=game.equipment.get_equipment("service_crane")

@@ -342,6 +342,8 @@ def chapters(doc):
                 del lines[at:at + 2]
                 break
     at = next(i for i, line in enumerate(lines) if line.lstrip().startswith('{"id": "core",'))
+    # The prepared core comes through the same rig, so its delivery waits for the shell.
+    lines[at] = '    {"id": "core", "title": "Core delivery", "after": ["chest", "core_shell"],'
     shell_steps = [[SHELL, i] for i in range(len(doc["assemblies"][SHELL]["manual"]))]
     lines[at:at] = [text for chapter, name, order in (("core_shell", "Power core shell", shell_steps), ("core_coils", "Power core coils", steps(doc)))
                     for text in ('    {"id": "%s", "title": "%s", "after": ["chest"],' % (chapter, name), '     "steps": ' + json.dumps(order) + "},")]

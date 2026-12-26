@@ -182,6 +182,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
+			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
 		"backpack":
 			var guide=_equipment("core_guide")
 			_need(errors,guide.active and guide.secured() and is_equal_approx(guide.travel,guide.spec.travel) and model.assemblies.core.parent=="chest" and not guide.moving,"Retain and connect the seated core before releasing its crane.")

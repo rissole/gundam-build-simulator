@@ -34,6 +34,12 @@ func setup(workshop: Node3D, heavy_rig: Node3D) -> void:
 	station.set_meta("work_volume",Vector3.ONE*3.0);station.set_meta("work_radius",1.5)
 	game.stations[RIG] = station
 	game.model.changed.connect(_model_changed)
+	_connect_crane.call_deferred()
+
+## The shell makes room as the crane moves, before it comes down on either place.
+func _connect_crane() -> void:
+	var crane = game.equipment.get_equipment("service_crane") if game.equipment != null else null
+	if crane != null:crane.changed.connect(func():if not game.paused:_sync())
 
 func _location(id: String = BUILD) -> String:return str(game.model.assemblies[id].location)
 func lies_loose() -> bool:return _location() == "station:"+RIG

@@ -266,10 +266,10 @@ DIAGNOSTIC = (
 # it (tests/kit/stage_fixtures.gd, made once per run) instead of each staging
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
-    'core_pages_lit_test': 'core',
+    'core_pages_lit_test': 'core_shell',
     'core_crane_ends_test': 'core',
-    'core_clamps_input_test': 'core',
-    'core_shell_input_test': 'core',
+    'core_clamps_input_test': 'core_shell',
+    'core_shell_input_test': 'core_shell',
     'hangar_shell_clear_test': 'foot',
     'core_build_content_test': 'core_coils',
     'coil_winder_input_test': 'core_coils',
@@ -445,6 +445,7 @@ CUE_WALKS = {
     'cue_right_leg_dock_1': 'right_leg_dock:1:10',
     'cue_right_leg_dock_2': 'right_leg_dock:11:9999',
     'cue_chest': 'chest',
+    'cue_core_shell': 'core_shell',
     'cue_core_coils': 'core_coils',
     'cue_core': 'core',
     'cue_backpack': 'backpack',

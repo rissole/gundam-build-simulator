@@ -2,6 +2,8 @@ extends "res://tests/kit/stage_section.gd"
 ## The crane's bridge and yoke on the core, from its stand over the rig into the
 ## chest: the yoke comes on from behind the flange and leaves the same way, its
 ## fingers stand in the flange's upper notches, and the whole trip runs clear.
+## The finished shell gives up the rig to it and stands on its stand meanwhile.
+const Save = preload("res://scripts/workshop_save.gd")
 var guide: Node
 var crane: Node
 
@@ -9,7 +11,8 @@ func run() -> void:
 	if not await start("core"):return
 	guide=game.equipment.get_equipment("core_guide");crane=game.equipment.get_equipment("service_crane")
 	model_fit()
-	expect(command(game.equipment.get_equipment("module_supports"),"template:core"),"the core's inserts go on")
+	expect(game.equipment.get_equipment("module_supports").template=="core","the shell left the core's inserts on the rig")
+	await shell_trip()
 	expect(stages._transfer("core_store").is_empty() and stages._park().is_empty(),"the crane brings the core to the rig")
 	expect(stages.command(crane,"pickup").is_empty() and settle(crane) and stages.command(crane,"down").is_empty() and settle(crane),"the crane comes back down over the core")
 	await frames(3)
@@ -32,6 +35,46 @@ func run() -> void:
 	print("CORE_CRANE_ENDS ","PASS " if checks.all(func(c):return c.passed) else "FAIL ",checks.size()," checks")
 	var ok: bool=checks.all(func(c):return c.passed)
 	game.free();quit(0 if ok else 1)
+
+## The prepared core comes to the rig and goes back to its stand: the shell is always
+## on the other of the two, whole, in the pose it was built in or the same on the stand.
+func shell_trip() -> void:
+	var saddles: Node=game.equipment.get_equipment("core_saddles")
+	var shell: Node3D=game.runtime.node("power_core");var core: Node3D=game.runtime.node("core")
+	var pieces: Dictionary=game.model.assemblies.power_core.slots.duplicate()
+	expect(game.model.milestone("power_core","ready") and shell.global_transform.is_equal_approx(saddles.places[saddles.RIG]),"the finished shell stands on the rig")
+	for action in ["task:core_store","go:source","down"]:expect(command(crane,action),"the empty crane: "+action)
+	supply_rig(crane,true)
+	var seen: Array=[];var nearest:=INF
+	for leg in [["up","go:receiver","down"],["up","go:source","down"]]:
+		for action in leg:
+			var error: String=crane.request(action)
+			expect(error.is_empty(),"with the core on, the crane takes "+action+": "+error)
+			for tick in 1600:
+				if not crane.moving:break
+				stages._access_physics();crane.physics(.1)
+				nearest=minf(nearest,shell.global_position.distance_to(core.global_position))
+				if seen.is_empty() or seen.back()!=saddles._location():seen.append(saddles._location())
+			expect(not crane.moving and crane.blocked_reason.is_empty(),action+" runs through: "+crane.blocked_reason)
+		var there: bool=leg.has("go:receiver")
+		await frames(3)
+		var place: String=saddles.STAND if there else saddles.RIG
+		expect(game.model.assemblies.core.location==("support:bulky_fixture" if there else "support:core_store"),"the core is down: "+game.model.assemblies.core.location)
+		expect(saddles._location()=="support:"+place and shell.global_transform.is_equal_approx(saddles.places[place]),"and the shell stands at "+place+": "+saddles._location())
+		if there:await on_the_stand(shell,saddles)
+	expect(seen==["support:"+saddles.RIG,"support:"+saddles.STAND,"support:"+saddles.RIG],"it changes places once each way: "+str(seen))
+	expect(nearest>5.0,"and the core never comes within 5 m of it: %.2f"%nearest)
+	expect(game.model.assemblies.power_core.slots==pieces and game.model.integrity_errors().is_empty(),"with every piece it had")
+	supply_rig(crane,false)
+	expect(stages._park().is_empty(),"the crane lets go of the core and parks")
+
+func on_the_stand(shell: Node3D, saddles: Node) -> void:
+	var path:="user://core_crane_ends_test.json"
+	game.save=Save.new(game,path)
+	expect(game.save.save_now().is_empty() and game.save.load_saved(),"it saves and loads with the core on the rig "+str(Save.notice))
+	Save.delete(path)
+	await frames(6)
+	expect(saddles._location()=="support:"+saddles.STAND and shell.global_transform.is_equal_approx(saddles.places[saddles.STAND]),"and the shell stands there after: "+saddles._location())
 
 ## The core's stage from here on (build_stages.gd _core).
 func dock_core() -> String:

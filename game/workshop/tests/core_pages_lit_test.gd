@@ -1,6 +1,6 @@
 extends "res://tests/kit/crane_ride_check.gd"
-## The core's delivery pages played from the console and the rig's INSERT button,
-## asking the game's own guidance on every frame what it lights: each objective
+## The core's delivery pages played from the rig's INSERT button, which the shell's
+## first page asks for, and the console, asking the game's own guidance on every frame what it lights: each objective
 ## has a control or a target lit from its first frame to its last, in motion, after
 ## a reload and with the clamps in the way. Prints one row per objective.
 const Roundtrip = preload("res://tests/kit/save_roundtrip.gd")
@@ -13,12 +13,13 @@ var supports: Node
 var lid: Node
 
 func run() -> void:
-	if not await begin("core"):return
+	if not await begin("core_shell"):return
 	bind()
 	guide=game.equipment.get_equipment("core_guide");supports=game.equipment.get_equipment("module_supports");lid=game.equipment.get_equipment("core_clamps")
 	process_frame.connect(_sample)
 	sampling=true
 	await insert()
+	await shell_and_coils()
 	var error: String=stages.gantry_front("upper",true)
 	expect(error.is_empty(),"setup: the upper gantry is open: "+error)
 	if await ride_route("core_store",NAN,Vector3(3.0,0,0)):
@@ -49,6 +50,8 @@ func _sample() -> void:
 	entries.append_array(cue._performing_entries())
 	var held: Dictionary=game.desktop_input.held_control()
 	var target: bool=cue.machine.manual_target(cue.objective)!=null
+	# The rail's own trip to the saddles: its shelf, then the saddles.
+	if not game.manual_placement_guidance.machine_load(now.tracked).is_empty():target=not game.manual_placement_guidance.pickup_sources().is_empty() or not game.manual_placement_guidance.placements().is_empty()
 	if not entries.is_empty():
 		row.control+=1
 		for entry in entries:row.names[str(entry.get("label",entry.action)).get_slice(":",0)]=true
@@ -63,7 +66,7 @@ func table() -> void:
 	for key in order:
 		var row: Dictionary=rows[key]
 		print("LIT ",key," | frames ",row.frames," | control ",row.control," ",row.names.keys()," | target ",row.target," | green ",row.green," | dark ",row.dark," ",row.dark_when)
-		if key.begins_with("chest 1") or key.begins_with("chest 2") or key.begins_with("chest 3"):expect(row.dark<=2,key+" is lit throughout: dark %d of %d frames"%[row.dark,row.frames])
+		if ["power_core 0","chest 1","chest 2","chest 3"].any(func(page):return key.begins_with(page)):expect(row.dark<=2,key+" is lit throughout: dark %d of %d frames"%[row.dark,row.frames])
 
 func insert_entry() -> Dictionary:
 	for entry in supports.controls():
@@ -78,6 +81,20 @@ func insert() -> void:
 	driver.stage_aim("in front of INSERT",insert_entry().point,Vector3(-1.05,.05,12.0));await frames(4)
 	driver.tap(KEY_E);await frames(6)
 	expect(supports.template=="core","E fits them")
+
+## Setup: the shell and the coils built by hand (core_shell_input_test, coil_*_input_test).
+## The manual then asks for the core, with INSERT's work already done.
+func shell_and_coils() -> void:
+	await frames(10)
+	expect(rows.has("power_core 0.1 load"),"with the inserts on, the manual asks for the narrow keel rail: "+str(order))
+	sampling=false
+	for stage in ["core_shell","core_coils"]:
+		var error: String=await stages.complete(stage)
+		expect(error.is_empty(),"setup: "+stage+": "+error)
+	await frames(10)
+	var now:=step()
+	expect(not now.is_empty() and now.tracked.owner=="chest" and int(now.tracked.page)==1 and game.manual_control_guidance.objective.get("command","")=="ride_call","then for the core, by the crane's console: %s %s"%[now.get("key",""),game.manual_control_guidance.objective.get("command","")])
+	sampling=true
 
 ## Saved with the clamps left part-way over the core, the workshop loads as it was and still lights them.
 func reloaded() -> void:

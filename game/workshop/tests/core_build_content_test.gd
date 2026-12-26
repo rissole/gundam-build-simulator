@@ -1,11 +1,13 @@
 extends "res://tests/kit/harness.gd"
-## The buildable coils, leads and earth cap (assets/power-core/core-build.json,
-## tools/author_core_build.py): every piece has stock and one page, each build
-## goes together in page order, the finished poses are core-parts.json's, and the
-## core_coils stage leaves the nine builds finished at home for Core delivery.
+## The core's shell, as far as it is built by hand, and its coils, leads and earth cap
+## (assets/power-core/core-build.json, tools/author_core_build.py): every piece has
+## stock and one page, each build goes together in page order, the finished poses are
+## core-parts.json's, and the core_coils stage leaves the shell on the heavy module rig
+## and the nine bench builds finished at home for Core delivery.
 const Core = preload("res://scripts/core_parts.gd")
 const Stages = preload("res://scripts/build_stages.gd")
 const BUILD = "res://assets/power-core/core-build.json"
+const SHELL = "power_core"
 const INNER = "PC-307__001"
 const REEL = "PC-307__reel"
 const WOUND = "PC-307__wound"
@@ -28,7 +30,8 @@ func pages(data: Dictionary) -> void:
 	var errors: Array = model.configure(data,{"version":1,"parts":data.items,"parents":[],"builds":data.builds})
 	expect(errors.is_empty(),"the playable core data configures: "+str(errors.slice(0,4)))
 	if not errors.is_empty():return
-	expect(data.items.size() == 117 and data.builds.size() == 9,"117 pieces make nine builds")
+	expect(data.items.size() == 146 and data.builds.size() == 10,"146 pieces make ten builds")
+	expect(data.items.filter(func(item):return model.assemblies[SHELL].slots.has(item.instance_id)).size() == 29,"29 of them the shell")
 	var used := 0
 	for build in data.builds:
 		var definition: Dictionary = data.assemblies[build.definition]
@@ -45,7 +48,7 @@ func pages(data: Dictionary) -> void:
 		expect(error.is_empty() and model.milestone(build.id,"ready"),build.id+" goes together in page order "+error)
 		used += 1+model.assemblies[build.id].history.size()
 		model.move_assembly(build.id,"loose")
-	expect(used == 117 and data.items.all(func(item):return model.items[item.instance_id].owner != ""),"the nine builds use every piece")
+	expect(used == 146 and data.items.all(func(item):return model.items[item.instance_id].owner != ""),"the ten builds use every piece")
 	model.move_assembly("core_coil_1","station:prep")
 	var outer: String = model.assemblies.core_coil_1.slots["PC-309__001"]
 	while not model.assemblies.core_coil_1.slots["PC-309__001"].is_empty():
@@ -125,13 +128,15 @@ func stage(data: Dictionary) -> void:
 		var definition: Dictionary = data.assemblies[build.definition]
 		if not game.model.milestone(build.id,"ready"):unfinished.append(build.id)
 		var body: Node3D = game.bodies[build.id]
-		if not preload("res://scripts/waiting_rack.gd").holds(game,build.id):astray.append("%s %s" % [build.id,str(body.global_position)])
+		if build.id != SHELL and not preload("res://scripts/waiting_rack.gd").holds(game,build.id):astray.append("%s %s" % [build.id,str(body.global_position)])
 		var frame: Transform3D = Core.seat(definition.slots[definition.root_slot].pose_source)
 		for sid in definition.slots:
 			var expected: Transform3D = frame.affine_inverse()*Core.seat(definition.slots[sid].pose_source)
 			if not game.runtime.local_slot_pose(build.id,sid).is_equal_approx(expected):misplaced.append(build.id+"/"+sid)
-	expect(unfinished.is_empty(),"all nine builds are finished "+str(unfinished))
-	expect(astray.is_empty(),"and stand in their places on the waiting rack "+str(astray))
+	expect(unfinished.is_empty(),"all ten builds are finished "+str(unfinished))
+	expect(astray.is_empty(),"the nine from the benches stand in their places on the waiting rack "+str(astray))
+	var saddles: Node = game.equipment.get_equipment("core_saddles")
+	expect(game.model.assemblies[SHELL].location == "support:"+saddles.RIG and game.bodies[SHELL].global_transform.is_equal_approx(saddles.places[saddles.RIG]),"and the shell on the heavy module rig: "+str(game.model.assemblies[SHELL].location))
 	expect(misplaced.is_empty(),"finished poses match core-parts.json "+str(misplaced.slice(0,4)))
 	var reels: Array = []
 	for build in data.builds.filter(func(record):return record.definition == "core_coil"):
