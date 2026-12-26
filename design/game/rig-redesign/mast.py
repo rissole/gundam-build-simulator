@@ -81,17 +81,52 @@ def cart(f0, prop=True):
         f += box(-w, w, f0+a, f0+b, .22, top-.02, YEL)+box(-w, w, f0+a, f0+b, top-.02, top, RUB)
     return f+[q for s in (1, -1) for q in K.G.beam((s*.36, f0+2.00, .21), (s*.36, f0+2.23, 1.0), .05, .05, SLATE)]+tube((-.42, f0+2.25, 1.02), (1, 0, 0), [(0, .022), (.84, .022)], RUB, 10)
 def capstan(B, g): a = math.radians(g); d = (math.cos(a), math.sin(a), 0); return tube((d[0]*.40, d[1]*.40, B-1.66), d, [(0, .03), (.95, .03)], STEEL, 10)+tube((d[0]*1.10, d[1]*1.10, B-1.66), d, [(0, .042), (.40, .042)], RUB, 10)
+# Straight arm. Each removable end shoe has a blind socket for the bar.
+# Sign along f, cuff strut centre, distance to the near face of the seat.
+ENDS = {"front": (1, .95, 1.08), "rear": (-1, .80, 1.00)}
+INSERT = .040
+
+def tie_parts():
+    def seat(sign, near):
+        # Square steel shoe with a 16-sided blind bore. The 100 mm end of
+        # the bar steps down to a 70 mm spigot at the mouth of the bore.
+        def ring(depth, radius=None):
+            points = []
+            for i in range(16):
+                angle = sign * math.pi*i/8
+                x,z = math.cos(angle), -math.sin(angle)
+                r = radius or .10/max(abs(x),abs(z))
+                points.append((-.24+r*x, sign*(near+depth), -6.86+r*z))
+            return points
+        return K.loft([ring(.10),ring(0),ring(0,.035),ring(INSERT,.035)], DEEP)
+
+    front = ENDS["front"][2]
+    origin = -ENDS["rear"][2]-INSERT
+    stations = [(0, .035),(INSERT, .035),(INSERT, .05),
+                (-.75-origin, .05),(-.75-origin, .08),(.90-origin, .08),(.90-origin, .05),
+                (front-origin, .05),(front-origin, .035),(front+INSERT-origin, .035)]
+    parts = {"bar": tube((-.24, origin, -6.86), (0,1,0), stations, YEL, 16)}
+    for end, (sign, r, near) in ENDS.items():
+        parts["seat "+end] = seat(sign,near)
+        parts["holder "+end] = K.G.beam((-.24, sign*r, -6.86), (0, sign*r, -5.36), .06, .03, YEL)
+        parts["pin "+end] = tube((0, sign*.56, -5.40), (0,sign,0),
+                                      [(0,.02),(r-.48,.02),(r-.48,.05),(r-.46,.05)], STEEL, 10)
+    return parts
+
 def tiebar():
-    """On the straight arm: the bar through the fist, a rod each side up to the cuff (the front one clears the thumb), a crane seat at each end."""
-    f = tube((-.24, -1.0, -6.86), (0, 1, 0), [(0, .05), (.25, .05), (.25, .08), (1.90, .08), (1.90, .05), (2.05, .05)], YEL, 12)
-    for s, r in ((1, .95), (-1, .80)): f += K.G.beam((-.24, s*r, -6.86), (0, s*r, -5.36), .06, .05, YEL)+tube((0, s*.56, -5.40), (0, s, 0), [(0, .02), (r-.48, .02), (r-.48, .05), (r-.46, .05)], STEEL, 10)+box(-.34, -.14, *sorted((s*(r+.13 if s > 0 else 1.0), s*(r+.23 if s > 0 else 1.10))), -6.96, -6.76, DEEP)
-    return f
+    return [face for part in tie_parts().values() for face in part]
+
 def glove(side, f=GLOVE[1]):
     x = side*GLOVE[0]; c = move(box(-.05, .05, -.05, .05, .02, .92, SLATE)+box(-.15, .15, -.15, .15, 0, .03, DEEP)+box(-.13, .13, -.12, .12, .92, 1.0, DEEP, .01), (x, f, 0))
     h = P.mp(P.hand(False, 25), lambda p: (x-side*(p[1]*.26), f+p[0]*.26, 1.02-(p[2]+1.0)*.24)); return c+h+tube((x, f, 1.0), (0, 0, 1), [(0, .075), (.10, .06)], RUB, 12)
 # ---- the arm, A3's frozen interfaces as blocks -------------------------------------------------------
 GM, GD, IV, OC = P.GM, P.GD, P.IV, P.OC
-def bone(): return P.ball((0, 0, 0), .338, STEEL)+tube((0, 0, -.28), (0, 0, -1), [(0, .11), (.17, .11)], STEEL)+box(-.15, .15, -.15, .15, -1.55, -.45, GD)+box(-.25, .25, -.25, .25, -1.58, -1.55, GM)+box(.08, .20, -.33, .33, -.86, -.78, GM)+[q for sign in (-1,1) for q in box(.262,.300,*sorted((sign*.31, sign*.41)),-1.215,-.745,GD)]+tube((.15, 0, -1.07), (1, 0, 0), [(0, .30), (.41, .30)], GD, 20)
+def lifting_lugs():
+    # AR-169 bears on a plate against the box, from A3 bone.py lift().
+    return {end: box(0,.148,*sorted((sign*.150,sign*.168)), -.898,-.742,GM)
+                 + box(.08,.20,*sorted((sign*.168,sign*.33)), -.86,-.78,GM)
+            for end,(sign,_,_) in ENDS.items()}
+def bone(): return P.ball((0, 0, 0), .338, STEEL)+tube((0, 0, -.28), (0, 0, -1), [(0, .11), (.17, .11)], STEEL)+box(-.15, .15, -.15, .15, -1.55, -.45, GD)+box(-.25, .25, -.25, .25, -1.58, -1.55, GM)+[q for lug in lifting_lugs().values() for q in lug]+[q for sign in (-1,1) for q in box(.262,.300,*sorted((sign*.31, sign*.41)),-1.215,-.745,GD)]+tube((.15, 0, -1.07), (1, 0, 0), [(0, .30), (.41, .30)], GD, 20)
 def axes():
     for g, h in ((100, 145), (180, 225), (260, 305)):
         a = (.46*math.cos(math.radians(g)), .46*math.sin(math.radians(g)), -.64); b = (.34*math.cos(math.radians(h)), .34*math.sin(math.radians(h)), -1.5); yield a, b
@@ -223,7 +258,7 @@ def steps(s=1):
     ("21 open the jaws, from the crane's deck", lambda: RIG(B3)+A(ALL, B3, 0)+rigging(s), (DECK_X, 0), B3+DECK_H, [(.95, .30, B3+.30), (.60, .30, B3-.05)], [(.45, .10, B3-.22)]),
     ]
 # ---- lift gear. Boxes are x0,x1,f0,f1,h0,h1 relative to the shoulder centre. ----
-def yoke(side, stowed=False, gripping=True):
+def yoke(side, stowed=False, gripping=True, travel=1.):
     """Hang on the east side of the mast. Only the four extensions change for the second arm."""
     boxes = {
         "upright": (-1.43, -1.27, -.10, .10, -.60, 1.56),
@@ -236,18 +271,23 @@ def yoke(side, stowed=False, gripping=True):
     lo, hi = sorted(side*x for x in LEG)
     if stowed:
         lo, hi = -.915, -.88
+    # Close toes under the lugs before lifting 10 mm to the shoulder.
+    # The stays pay out to the flat tops of the seats at the same time.
+    travel = travel if gripping and not stowed else 0.
+    toe = .62-.38*min(2*travel,1)
+    rise = .010*max(2*travel-1,0)
+    shoe_top = -.66-6.04*travel
     for sign in (-1, 1):
         suffix = " front" if sign>0 else " rear"
         f0, f1 = sorted((sign*.64, sign*.72))
         boxes["arm"+suffix] = (-1.75, hi, f0, f1, -.66, -.56)
         boxes["leg"+suffix] = (lo, hi, f0, f1, -.93, -.56)
-        toe = .24 if gripping and not stowed else .62
-        boxes["toe"+suffix] = (lo, hi, *sorted((sign*toe, sign*.72)), -.93, -.86)
+        boxes["toe"+suffix] = (lo, hi, *sorted((sign*toe, sign*.72)), -.93+rise, -.87+rise)
         line_f = 1.13 if sign>0 else -1.05
-        x = -.90 if stowed else -.24*side
-        boxes["stay arm"+suffix] = (-1.75, x+.02, line_f-.04, line_f+.04, -.66, -.56)
-        if gripping and not stowed:
-            boxes["stay"+suffix] = (x-.02, x+.02, line_f-.02, line_f+.02, -6.76, -.60)
+        x = -.92 if stowed else -.24*side
+        boxes["stay arm"+suffix] = (-1.75, x+.04, line_f-.04, line_f+.04, -.66, -.56)
+        boxes["shoe"+suffix] = (x-.04, x+.04, line_f-.04, line_f+.04, shoe_top-.06, shoe_top)
+        boxes["stay"+suffix] = (x-.02, x+.02, line_f-.02, line_f+.02, shoe_top, -.60)
     return boxes
 
 def rigging(side):
@@ -291,16 +331,97 @@ def departure(side):
         "limb": lower,
         "hand": palm, "tie": bar,
     }
-    extended = yoke(side, gripping=False)
-    for name,old in folded.items():
-        new = extended[name]
-        extended[name] = tuple((min if i%2==0 else max)(a,b) for i,(a,b) in enumerate(zip(old,new)))
+    def stroke(a,b):
+        return {k:tuple((min if i%2==0 else max)(low,high)
+                        for i,(low,high) in enumerate(zip(a[k],b[k]))) for k in a}
+    ready = yoke(side, gripping=False)
     yield "lower", folded, (0,0,FLIGHT), pickup
-    yield "extend", extended, pickup, pickup
-    yield "engage", deployed, pickup, pickup
+    yield "extend", stroke(folded,ready), pickup, pickup
+    yield "engage", stroke(ready,deployed), pickup, pickup
     yield "drop", {**deployed, **load}, pickup, dropped
     yield "advance", {**deployed, **load}, dropped, clear
     yield "rise", {**deployed, **load}, clear, high
+
+def contact_checks(gap):
+    """Measure the mating faces, including the commanded movement before loading."""
+    tie = tie_parts()
+    def vertices(part):
+        return {tuple(round(v,8) for v in p) for face in part for p in face[0]}
+    shaft = envelope(tie["bar"])
+    # Full matching rings at both ends of each socket. A bounding-box
+    # intersection alone could pass with the spigot missing or off axis.
+    for end,(sign,_,_) in ENDS.items():
+        shared = vertices(tie["bar"]) & vertices(tie["seat "+end])
+        planes = sorted({sign*p[1] for p in shared})
+        matches = len(planes)==2 and all(sum(sign*p[1]==y for p in shared)==16 for y in planes)
+        depth = planes[-1]-planes[0] if matches else 0.
+        gap(end+" socket engagement",depth,.040-1.e-8)
+        if not matches or not math.isclose(depth,.040):
+            raise AssertionError(f"{end} spigot misses its seat")
+    # Exclude only the specified magnetic contact face from the approach
+    # clearance. Check each shoe against the remaining tie parts as well.
+    pieces = arm([part for part in ALL if part!="tie"],0,0)
+    for end in ENDS:
+        shoe = yoke(1)["shoe "+end]
+        raised = yoke(1, travel=0)["shoe "+end]
+        path = (*shoe[:5], raised[5])
+        others = pieces+[q for k,faces in tie.items() if k!="seat "+end for q in faces]
+        gap(end+" magnetic shoe to remaining load",min(separation(path,envelope([q])) for q in others))
+    def overlap(a,b,axis):
+        return min(a[axis+1],b[axis+1])-max(a[axis],b[axis])
+    for side in (1,-1):
+        def bound(part):
+            q = envelope(part)
+            return q if side>0 else (-q[1],-q[0],*q[2:])
+        for end in ENDS:
+            # Only the projecting ledge receives a toe. AR-169's backing
+            # plate extends 38 mm lower, inboard of the toe path.
+            faces = lifting_lugs()[end]
+            ledge = [q for q in faces if max(abs(p[1]) for p in q[0])>.17]
+            lug = bound(ledge)
+            seat = bound(tie["seat "+end])
+            name = ("Left " if side>0 else "Right ")+end
+            # Check that each load path reaches the hook on both arms.
+            residual = 0.
+            for i in range(21):
+                phase = i/20
+                gear = yoke(side,travel=phase)
+                shoe,stay,toe = [gear[k+" "+end] for k in ("shoe","stay","toe")]
+                chain = ("hook","beam","upright","rail")
+                paths = (chain+("stay arm "+end,"stay "+end,"shoe "+end),
+                         chain+("arm "+end,"leg "+end,"toe "+end))
+                for path in paths:
+                    for a,b in zip(path,path[1:]):
+                        residual = max(residual, separation(gear[a],gear[b]))
+                # The entire line end must be on the magnet. The magnet
+                # lands flat inside the receiver, never beside or below it.
+                for axis in (0,2):
+                    residual = max(residual, shoe[axis]-stay[axis],stay[axis+1]-shoe[axis+1],
+                                   seat[axis]-shoe[axis],shoe[axis+1]-seat[axis+1])
+                residual = max(residual, abs(stay[4]-shoe[5]), abs(shoe[4]-seat[5]-6.04*(1-phase)),
+                               abs(lug[4]-toe[5]-.01*min(1,2*(1-phase))))
+                if phase>=.50:
+                    residual = max(residual, .035-overlap(lug,toe,0),.090-overlap(lug,toe,2))
+            if residual>1.e-8:
+                raise AssertionError(f"{name} load path misses contact by {residual:.6f} m")
+            print(name+" grip reaches seat and lug, 21 positions")
+            # Shaft, two holders and two pins carry the load into the cuff.
+            # Test the shaft centre at each holder and the pin axis through it.
+            holder = tie["holder "+end]
+            pin = bound(tie["pin "+end])
+            for ring in (holder[-2][0],holder[-1][0]):
+                x,y,z = (sum(axis)/len(ring) for axis in zip(*ring))
+                x *= side
+                if z < -6:
+                    connected = (abs(x-side*(shaft[0]+shaft[1])/2)<1.e-8
+                                 and abs(z-(shaft[4]+shaft[5])/2)<1.e-8
+                                 and shaft[2]<y<shaft[3])
+                else:
+                    # At t=5.40 the pin runs along f through the top of the strut.
+                    connected = (abs(x-(pin[0]+pin[1])/2)<1.e-8 and pin[2]<y<pin[3]
+                                 and abs((pin[4]+pin[5])/2-z+.04)<1.e-8)
+                if not connected:
+                    raise AssertionError(name+" holder disconnected")
 
 def departure_checks(gap):
     structure = frame()+step()+driver()+carriage(B_TOP)+glove(-1)+glove(1)
@@ -323,9 +444,9 @@ def departure_checks(gap):
                 obstacles = fixed
                 if phase in ("lower","extend","engage"):
                     obstacles = fixed+closed
-                    # The toes seat intentionally under AR-169, the stays on
-                    # the cuff bar. Their engagement is checked by interface.
-                    if phase!="engage" or not name.startswith(("toe ", "stay ")):
+                    # Toe and shoe strokes reach their actual bearing faces.
+                    # Test those contacts separately below.
+                    if phase!="engage" or not name.startswith(("toe ", "shoe ")):
                         d = min(separation(swept,sweep(q,(0,0,B_TOP),(0,0,B_TOP))) for q in body)
                         clearances.append((d,name+" to arm"))
                 elif phase!="drop" or name!="ball and neck":
@@ -401,6 +522,7 @@ def checks():
     gap("Ball clear of bell", DROP-.338-.11)
     gap("Ball through faceted bell", .35*math.cos(math.pi/28)*math.cos(math.radians(5))-.338, .008)
     gap("Ball past rear bracket", .40-.338)
+    contact_checks(gap)
     departure_checks(gap)
     # A sampled point-to-point test missed a toe cutting the rear motor.
     # Instead bound both cylinder sections by capsules. Subtract a full step
