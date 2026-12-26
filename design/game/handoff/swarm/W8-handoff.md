@@ -54,7 +54,7 @@ What W8c found on paper, nothing changed:
 - The hoist's parts must also lie eyes up; `core_storage.standing()` turns parts for looks. Wait for CH8's list of hoist parts before building it.
 
 ## Next
-1. The reviewer; the run on GitHub named in the report.
+1. The reviewer. Runs 51896486770 (routine) and 51896486531 (stage sequence) passed; pictures: run 51896516848.
 2. Aisle 6 (above), then FH1's hoist at its home.
 
 ## Not proven

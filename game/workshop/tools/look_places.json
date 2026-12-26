@@ -1917,8 +1917,8 @@
    "id": "racks-chest-beam",
    "title": "Chest rack A, front",
    "stage": "foot",
-   "feet": [-7.6, 0, 31.6],
-   "look": [-7.9, 0.4, 33.6]
+   "feet": [-9.3, 0, 31.2],
+   "look": [-8.2, 0.4, 33.6]
   },
   {
    "id": "racks-chest-spine",
