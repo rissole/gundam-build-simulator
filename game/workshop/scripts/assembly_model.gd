@@ -535,6 +535,10 @@ func _transfer_supported(uid: String, from_support: String, to_support: String, 
 func _part_name(kind: String) -> String:
 	return Names.inline(Names.part(self,kind)) if not kind.is_empty() else "part"
 
+## Whether a machine in the workshop takes this kind of part yet.
+func machine_takes(kind: String) -> bool:
+	return support_definitions.values().any(func(support):return support.get("parts",[]).has(kind))
+
 ## "Lift the ‹part› with the crane." for parts hands cannot carry.
 func _machine_move(verb: String, kind: String) -> String:
 	return "%s the %s with the %s." % [verb,_part_name(kind),Names.inline(Names.handler(self,kind))]

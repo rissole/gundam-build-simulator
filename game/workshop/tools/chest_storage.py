@@ -36,8 +36,8 @@ def bays():
     out = {side: [(b["kind"], list(b["families"])) for b in plan["bays"][side]] for side in ("west", "east", "back")}
     # The plan keeps the M36 nut with the leg engines in aisle 1, which has no shelf for it yet.
     spare = out["west"][1][1]
-    assert set(plan["elsewhere"]) == {"N-36"} and spare[36] is None
-    spare[36] = "N-36"
+    assert set(plan["elsewhere"]) == {"N-36"} and spare[21] is None
+    spare[21] = "N-36"
     # The gap strips are 780 long and a shelf is open for 750: they stand in the empty tall bay instead.
     shelf, tall = out["back"][2][1], next(fams for kind, fams in out["east"] if fams == [None])
     shelf[shelf.index("CH-139")], tall[0] = None, "CH-139"

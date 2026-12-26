@@ -326,7 +326,7 @@ func fitted_bays() -> void:
 			# Upright slots between sheets.
 			wanted = {"deck_80":[Vector3.UP*.21],"divider_166":[]}
 			if column.type=="w":wanted.deck_80.append(Vector3.UP*1.11)
-			else:wanted.bar_80 = [Vector3(0,.66,-.006)]
+			else:wanted.bar_80 = [Vector3(0,1.1,-.006)]
 			for deck in wanted.deck_80:
 				if column.type=="g":
 					for i in 7:wanted.divider_166.append(deck+Vector3((i-3)*.0948,0,0))

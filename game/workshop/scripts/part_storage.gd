@@ -7,6 +7,9 @@ const YAW = {"east":PI/2, "west":-PI/2, "south":0.0, "north":PI}
 ## deck's height and depth.
 const BAY_DECK = .16
 const BAY_DEPTH = .44
+## Upright slots, their stock edge on: how high over the deck the bar across them stands, with their number cards on it.
+const SLOTS = ["f","g"]
+const SLOT_BAR = .89
 ## The hardware bank's drawer fronts: how thick they are.
 const FRONT = .025
 var hall: Dictionary
@@ -415,7 +418,7 @@ func _fitted_column(column: Dictionary, frame: Node3D, width: float) -> void:
 			for i in range(1,across.size()):
 				_fit(section,"divider_166",deck*Transform3D(sheet,Vector3((across[i-1]+across[i])/2,0,0)))
 			if tall or kind in ["T","P","f","g"]:
-				_fit(section,"bar_160" if kind=="P" else "bar_80",deck.translated_local(Vector3(0,.45,-.006)))
+				_fit(section,"bar_160" if kind=="P" else "bar_80",deck.translated_local(Vector3(0,SLOT_BAR if kind in SLOTS else .45,-.006)))
 	var beside: Array = hall.furniture.across.get(kind,[0.0])
 	for i in levels.size()*beside.size():
 		var row := i/beside.size()
@@ -509,8 +512,9 @@ func _shelf(frame: Node3D, column: Dictionary, index: int, width: float, ceiling
 		# Span the centre arm with a shoe for the full illustrated card.
 		_bar(section,pose,Vector3(0,-.03,.2895),Vector3(.21,.06,.005))
 	# A slot narrower than the shelf card has a small one, on the deck's lip.
-	var print := minf(.114,width-.012) if width<.21 else .20
-	if width<.21:clip.y = -.035
+	var print := minf(.114,width-.006) if width<.21 else .20
+	if column.type in SLOTS:clip = Vector3(dx,SLOT_BAR,.2975)
+	elif width<.21:clip.y = -.035
 	_fit(section,"clip_200",pose.translated_local(clip)*Transform3D(Basis.from_scale(Vector3(print/.20,print/3/.10 if width<.21 else 1.0,1)),Vector3.ZERO))
 	_card(bin,section,family,clip+Kit.at("clip_200","Card").origin,print,width<.21)
 
