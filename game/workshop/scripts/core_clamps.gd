@@ -31,6 +31,8 @@ const SWING_SPEED := .3
 ## the arms aside. World metres.
 const POST := Vector3(4.15,0,12.20)
 const BUTTONS := {"at":Vector3(.03,1.04,0),"lean":40.0}
+## How much the kit's 0.63 m control post is stretched (rig_controls.gd takes up to this).
+const POST_STRETCH := 1.2
 const STAND := Vector3(4.68,.05,12.15)
 const ASIDE_STAND := Vector3(3.95,.05,11.45)
 ## How far off the buttons a rise runs on.
@@ -115,19 +117,10 @@ func buttons_frame() -> Transform3D:
 func _buttons() -> void:
 	var post := Node3D.new();post.name = "ClampPost";rig.add_child(post);post.global_transform = Transform3D(Basis.IDENTITY,POST)
 	var face: Transform3D = buttons_frame()
-	var shape := RigShape.new()
-	var square := func(half: float, y: float) -> Array:return [Vector3(-half,y,-half),Vector3(half,y,-half),Vector3(half,y,half),Vector3(-half,y,half)]
-	shape.prism(square.call(.14,0.0),Vector3(0,.02,0),"deep_slate")
-	for x in [-.105,.105]:
-		for z in [-.105,.105]:shape.rod(Vector3(x,.02,z),Vector3(x,.034,z),.012,"steel",6)
-	# The column runs up to a neck that spreads to the raked housing's underside.
-	shape.prism(square.call(.05,.02),Vector3(0,.76,0),"slate")
-	var to_post: Transform3D = post.global_transform.affine_inverse()*face
-	shape.loft(square.call(.05,.78),[Vector3(.09,0,-.12),Vector3(.09,0,.12),Vector3(-.09,0,.12),Vector3(-.09,0,-.12)].map(func(at):return to_post*at),"slate")
-	shape.commit(post,"ClampPost")
+	_post_look(post,post.global_transform.affine_inverse()*face)
 	_solid(post,[[Vector3(.10,.80,.10),Vector3(0,.40,0)],[Vector3(.28,.02,.28),Vector3(0,.01,0)]])
 	var box := Node3D.new();box.name = "LiftButtons";rig.add_child(box);box.global_transform = face
-	RigKit.add(box,"lift_buttons","LiftButtons")
+	RigKit.add(box,"lift_buttons","LiftButtons").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_solid(box,[[Vector3(.23,.07,.46),Vector3(0,.035,0)]])
 	var lens: MeshInstance3D = RigKit.lens(box,"lift_buttons","Lamp")
 	for id in ["up","down"]:
@@ -135,6 +128,23 @@ func _buttons() -> void:
 			"pair":"down" if id == "up" else "up","cap":"Cap"+id.capitalize(),"hand":"Hand"+id.capitalize(),"leash":LEASH,"radius":.10,"stand":STAND}
 		if id == "up":spot.merge({"lamp":true,"lamp_node":lens})
 		kit.add(spot)
+
+## The kit's post on its bolted foot, a neck up to the plate the buttons' box
+## (`box`, in the post's frame) is bolted to, and their cable down the back of it
+## into the floor duct that runs to the rig.
+func _post_look(post: Node3D, box: Transform3D) -> void:
+	var shape := RigShape.new()
+	var top: float = .63*POST_STRETCH
+	# The kit's duct runs out behind its post: here toward the rig.
+	shape.mesh(RigKit.mesh("control_post",["ControlPost","Duct"]),Transform3D(Basis(Vector3.UP,PI)*Basis.from_scale(Vector3(1,POST_STRETCH,1)),Vector3.ZERO))
+	shape.loft([Vector3(-.05,top,-.05),Vector3(.05,top,-.05),Vector3(.05,top,.05),Vector3(-.05,top,.05)],
+		[Vector3(.06,-.024,-.09),Vector3(.06,-.024,.09),Vector3(-.06,-.024,.09),Vector3(-.06,-.024,-.09)].map(func(at):return box*at),"slate")
+	shape.box(box*Transform3D(Basis.IDENTITY,Vector3(0,-.012,0)),Vector3(.20,.024,.38),"deep_slate")
+	var gland: Vector3 = box*Vector3(0,-.05,-.155)
+	shape.rod(box*Vector3(0,-.024,-.155),gland,.018,"steel")
+	shape.tube([gland,gland+Vector3(-.01,-.10,0),Vector3(-.066,top-.08,0),Vector3(-.066,.24,0),Vector3(-.062,.13,.12),Vector3(-.05,.02,.24)],.012,"rubber")
+	for y in [.30,.58]:shape.box(Transform3D(Basis.IDENTITY,Vector3(-.064,y,0)),Vector3(.036,.022,.11),"steel")
+	shape.commit(post,"ClampPost").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 # -------------------------------------------------------------------- solids
 func own_bodies() -> Array:return solids.map(func(solid):return solid.body)
