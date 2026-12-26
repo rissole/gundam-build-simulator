@@ -215,11 +215,7 @@ func milestone(assembly: String, name: String) -> bool:
 	if required.is_empty():return definitions.assemblies[a.definition].get("supplied_milestones",[]).has(name)
 	return required.all(func(s):return not a.slots[s].is_empty())
 
-func count_at(kind: String, location: String) -> int:
-	var n = 0
-	for uid in uids_at(location):
-		if items[uid].get("kind","") == kind:n += 1
-	return n
+func count_at(kind: String, location: String) -> int:return uids_of(kind,location).size()
 
 func pocket_count() -> int:
 	return uids_at("pocket").size()
@@ -228,8 +224,8 @@ func find_item(kind: String, location: String) -> String:
 	# Authored order, as the full scan gave: the index keeps insertion order per location.
 	var found := ""
 	var first := INF
-	for uid in uids_at(location):
-		if items[uid].get("kind","") == kind and _order.get(uid,0) < first:found = uid;first = _order.get(uid,0)
+	for uid in uids_of(kind,location):
+		if _order.get(uid,0) < first:found = uid;first = _order.get(uid,0)
 	return found
 
 # ---------------------------------------------------------------- location index
@@ -239,6 +235,9 @@ func find_item(kind: String, location: String) -> String:
 ## it. A stale entry (a caller wrote item.location directly) is detected on
 ## read and rebuilds the index; added identities are detected by count.
 var _where: Dictionary = {}
+## The same by kind, location → kind → {uid: true}: a look along the shelves asks for one
+## kind after another, never for the thousands beside it.
+var _kinds: Dictionary = {}
 var _where_count := -1
 var _order: Dictionary = {}
 
@@ -246,10 +245,16 @@ func _set_location(uid: String, to: String) -> void:
 	var item: Dictionary = items[uid]
 	if _where_count == items.size():
 		var from: String = item.location
-		if _where.has(from):_where[from].erase(uid)
-		if not _where.has(to):_where[to] = {}
-		_where[to][uid] = true
+		if _where.has(from):
+			_where[from].erase(uid)
+			_kinds[from].get(item.kind,{}).erase(uid)
+		_index(uid,item.kind,to)
 	item.location = to
+
+func _index(uid: String, kind: String, location: String) -> void:
+	if not _where.has(location):_where[location] = {};_kinds[location] = {}
+	_where[location][uid] = true
+	_kinds[location].get_or_add(kind,{})[uid] = true
 
 ## Test and fixture staging: moves an item without the model's rules, keeping
 ## the location index current. Gameplay goes through the rule-checked methods.
@@ -259,12 +264,10 @@ func set_item_location(uid: String, to: String) -> void:
 
 ## Rebuilds the index; callers that edit item locations directly call this.
 func reindex() -> void:
-	_where.clear();_order.clear()
+	_where.clear();_kinds.clear();_order.clear()
 	var n := 0
 	for uid in items:
-		var location: String = str(items[uid].get("location",""))
-		if not _where.has(location):_where[location] = {}
-		_where[location][uid] = true
+		_index(uid,str(items[uid].get("kind","")),str(items[uid].get("location","")))
 		_order[uid] = n;n += 1
 	_where_count = items.size()
 
@@ -277,17 +280,14 @@ func uids_at(location: String) -> Array:
 			reindex();found = _where.get(location,{});break
 	return found.keys()
 
-## The kinds of the items at `location`: one pass with uids_at's index check.
-func kinds_at(location: String) -> Dictionary:
+## The items of one kind at `location`, with uids_at's index check for them alone.
+func uids_of(kind: String, location: String) -> Array:
 	if _where_count != items.size():reindex()
-	var kinds: Dictionary = {}
-	for uid in _where.get(location,{}):
+	var found: Dictionary = _kinds.get(location,{}).get(kind,{})
+	for uid in found:
 		if not items.has(uid) or items[uid].get("location","") != location:
-			reindex();kinds.clear()
-			for fresh in _where.get(location,{}):kinds[items[fresh].kind] = true
-			return kinds
-		kinds[items[uid].kind] = true
-	return kinds
+			reindex();found = _kinds.get(location,{}).get(kind,{});break
+	return found.keys()
 
 func selected_kind() -> String:
 	return pockets[selected_pocket]
@@ -347,7 +347,7 @@ func stock_pocket(kind: String) -> Dictionary:
 	selected_pocket = index
 	var taken = 0
 	var space = STACK_LIMIT-pocket_size(index)
-	var stock: Array = uids_at("bin").filter(func(uid):return items[uid].kind == kind)
+	var stock: Array = uids_of(kind,"bin")
 	stock.sort_custom(func(a,b):return _order.get(a,0) < _order.get(b,0))
 	for uid in stock:
 		var item: Dictionary = items[uid]

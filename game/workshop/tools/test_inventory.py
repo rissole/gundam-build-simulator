@@ -91,6 +91,7 @@ ROUTINE = (
     'core_pages_lit_test',  # The core's delivery pages ridden end to end: every objective has a control or target lit on every frame.
     'core_storage_test',  # The power core's shelves and waiting rack: every part taken by real input, each finished piece on and off its place (W3b).
     'shelf_aim_test',  # Every stocked shelf: a first look at its card takes it, and 28 looks at its middle (split from core_storage_test).
+    'shelf_aim_deep_test',  # The other half of those looks: the hips', the limbs', the core shell's and the legs' shelves.
     'hip_build_content_test',
     'hip_build_drive_test',
     'hip_order_freedom_test',
