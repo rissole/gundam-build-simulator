@@ -189,7 +189,7 @@
       "title": "Calf engine",
       "group": "legs",
       "modules": [],
-      "you_do": "Build a calf engine on a workbench: bulkhead, injectors, throttle rod and crank."
+      "you_do": "Build a calf engine on a workbench: injectors, throttle, chamber and bell."
     },
     {
       "id": "complete",

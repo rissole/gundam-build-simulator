@@ -207,7 +207,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":85,"core_works":54,"core_shell":47,"legs":11,"chest":128,"fasteners":33}
+		"leg_drives":83,"core_works":54,"core_shell":47,"legs":10,"chest":128,"fasteners":33}
 	expect(totals==stocked and missed.is_empty(),"First aim at each stocked card: %s missed %s"%[totals,missed.slice(0,10)])
 
 func shelf_aim() -> void:
@@ -217,7 +217,7 @@ func shelf_aim() -> void:
 		"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[380,21,448],
 		"core_shell":[343,18,364],"legs":[129,7,196],
 		# As stocked (EN3), without what begins a build; the wrong ones are looks from aside across its narrow ring slots.
-		"leg_engine":[572,34,728]}
+		"leg_engine":[551,35,644]}
 	var totals := {}
 	for kind in game.storage.shelf_kinds:
 		var bin: Node3D = game.bins[kind]

@@ -3,6 +3,7 @@ extends RefCounted
 ## Fastenings and rig attachments are supplied (Staging.fill / supplied rig state);
 ## this is never playtest evidence and never a save.
 const Staging=preload("res://scripts/supplied_progress.gd")
+const Names=preload("res://scripts/player_names.gd")
 ## Stage ids, titles and player-facing descriptions live in assets/build-stages.json,
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
@@ -215,7 +216,7 @@ func stage_errors(stage: String) -> Array[String]:
 		_need(errors,model.milestone("chest","head_sensors_connected"),"Connect the sensor carrier power/data.")
 		_need(errors,_equipment("head_crown_receiver").state=="released" and game.zones.holder("head_crown_rig").is_empty(),"Release and stow the final crown magnetic connectors.")
 	if stage=="leg_engine":
-		for build in LEG_ENGINES:_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put the bare bulkhead back on its shelf.")
+		for build in game.builds.keys().filter(func(id):return str(id).begins_with("leg_engine")):_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put the bare "+Names.inline(Names.assembly(model,build))+" back on its shelf.")
 	if stage=="complete":_need(errors,LEG_ENGINES.any(func(build):return model.milestone(build,"ready")),"Finish the calf engine.")
 	if stage in ["right_arm","pauldrons","head","head_sensors","leg_engine","complete"]:
 		_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every arm magnetic connector.")
@@ -608,8 +609,28 @@ func _bench_build(build: String, named: String) -> String:
 		if free.is_empty():return "Clear a workbench for "+named+"."
 		var error: String=game.automation.suspend_at_station(build,free[0])
 		if not error.is_empty():return build+": "+error
-	_fill(build)
-	return "" if game.model.milestone(build,"ready") else build+": the supplied cylinder is not ready."
+	var error: String=fill_whole(build)
+	if not error.is_empty():return error
+	return "" if game.model.milestone(build,"ready") else build+": the supplied build is not ready."
+
+## A build's pieces, `permitted` ones or all, and its sub-assemblies, each filled and set in as soon
+## as what it needs is on.
+func fill_whole(build: String, permitted: Array = []) -> String:
+	var model: AssemblyModel=game.model
+	while true:
+		_fill(build,permitted)
+		var open: Array=model.assemblies[build].slots.keys().filter(func(sid):
+			var spec: Dictionary=model.slot_definition(build,sid)
+			return spec.has("assembly") and str(model.assemblies[build].slots[sid]).is_empty() and (permitted.is_empty() or sid in permitted) \
+				and spec.requires.all(func(id):return not str(model.assemblies[build].slots[id]).is_empty()))
+		if open.is_empty():return ""
+		var wanted: String=model.slot_definition(build,open[0]).assembly
+		var free: Array=game.builds.keys().filter(func(id):return model.assemblies[id].definition==wanted and model.assemblies[id].parent.is_empty())
+		if free.is_empty():return build+": nothing left to set in as "+open[0]
+		var error: String=fill_whole(free[0])
+		if error.is_empty():error=_mount_cylinder(free[0],build,open[0])
+		if not error.is_empty():return error
+	return ""
 
 ## A ready cylinder carried from its bench into its slot (supplied progress never mounts assemblies).
 func _mount_cylinder(build: String, owner: String, slot: String) -> String:

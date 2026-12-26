@@ -35,7 +35,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Floor hoist — 2026-12-26](#floor-hoist--2026-12-26): 2 open (how it feels in hand; a rear foot out of its rack unaided; new text)
 - [Chest's largest parts on floor racks — 2026-12-26](#chests-largest-parts-on-floor-racks--2026-12-26): 1 open (find a part by its number; 27 cards)
 - [Chest lift — 2026-12-26](#chest-lift--2026-12-26): 2 open (its weight, the way out of the pit; new texts)
-- [Calf engine on the workbench — 2026-12-26](#calf-engine-on-the-workbench--2026-12-26): 4 open (its first ten pages by hand, the last stage before the finished robot; new text)
+- [Calf engine on the workbench — 2026-12-26](#calf-engine-on-the-workbench--2026-12-26): 8 open (all 203 pieces by hand on 27 pages, the last stage before the finished robot; new text)
 - [Calf engine parts on their shelves — 2026-12-26](#calf-engine-parts-on-their-shelves--2026-12-26): 1 open (75 part numbers in aisles 1 and 5 and the bank; new part names)
 - [Chest parts on their shelves — 2026-12-26](#chest-parts-on-their-shelves--2026-12-26): 1 open (142 part numbers in aisle 6 and the bank; 1 sign, new part names)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
@@ -470,29 +470,37 @@ Automated: `chest_racks_test`, `workshop_smoke_test` (67 islands, 10 narrow gaps
 
 ## Calf engine on the workbench — 2026-12-26
 
-Swarm packet EN3. A calf engine is built from its bulkhead on a workbench, piece by piece, every screw by itself. It is a chapter and a stage of its own,
-"Calf engine", the last before the finished robot; nothing else waits for it yet. Its first ten pages are in: 91 pieces, from the rod guide to the
-crank, turned by its hand knob, and both needles. Either of the two bulkheads in aisle 1 will do. Tested with real keys, not played.
+Swarm packet EN3. A calf engine is built whole, from its bare bulkhead to the valve block, piece by piece, every screw by itself: 203 pieces on 27 pages.
+It is a chapter and a stage of its own, "Calf engine", the last before the finished robot; nothing else waits for it yet. The engine hangs on one
+workbench; plug, chamber and bell are put together on another, carried over and set in. The crank turns: the knob draws the throttle back, and once
+the big spring is in it snaps shut when you let go. Either of the two of each first piece on the shelves will do. Tested with real keys, not played.
 
 All in "Calf engine" (`./play.command -- --stage=leg_engine`):
 
-- [ ] **Load** the stage. **Go to** STEP 1 OF 10, "Rod guide"; it shows as soon as the stage loads. **Judge:** do you find the bulkhead and hang it on a
+- [ ] **Load** the stage. **Go to** STEP 1 OF 27, "Rod guide"; it shows as soon as the stage loads. **Judge:** do you find the bulkhead and hang it on a
   workbench without looking for the way?
-- [ ] **Load** the same. **Go to** STEP 4 OF 10, "Throttle rod". **Judge:** is it clear that the engine has to be turned half round with TURN first?
-- [ ] **Load** the same. **Go to** STEP 6 OF 10, "Crankshaft". **Judge:** can you see how the crank will push the rod?
-- [ ] **Load** the same. **Go to** STEP 8 OF 10, "Turn the crank". **Judge:** does the hand knob turn the way you pull it?
+- [ ] **Load** the same. **Go to** STEP 4 OF 27, "Throttle rod". **Judge:** is it clear that the engine has to be turned half round with TURN first?
+- [ ] **Load** the same. **Go to** STEP 6 OF 27, "Crankshaft". **Judge:** can you see how the crank will push the rod?
+- [ ] **Load** the same. **Go to** STEP 8 OF 27, "Turn the crank". **Judge:** does the hand knob turn the way you pull it?
+- [ ] **Load** the same. **Go to** STEP 11 OF 27, "Plug rings". **Judge:** is it clear that the plug goes on another workbench and is carried over after?
+- [ ] **Load** the same. **Go to** STEP 16 OF 27, "Chamber". **Judge:** is rolling the engine with TILT to reach all twelve pins good work or a chore?
+- [ ] **Load** the same. **Go to** STEP 17 OF 27, "Open and shut". **Judge:** do you see the throat open and hear the spring snap it shut?
+- [ ] **Load** the same. **Go to** STEP 22 OF 27, "Bell on". **Judge:** does carrying the finished bell over and setting it in feel like a big moment?
 
 New text:
-- Stage and chapter "Calf engine", with "Build a calf engine on a workbench: bulkhead, injectors, throttle rod and crank."
-- Pages: "Rod guide", "Injector ring", "Injectors", "Throttle rod", "Crank stands", "Crankshaft", "Bearing caps", "Turn the crank",
-  "Metering valves", "Needles", each with one goal line.
-- Prompt "Hand knob" and the rows "Turn the hand knob open", "Turn the hand knob shut". Refusal "Screw the hand knob on first."
+- Stage and chapter "Calf engine", with "Build a calf engine on a workbench: injectors, throttle, chamber and bell."
+- Page titles: "Rod guide", "Injector ring", "Injectors", "Throttle rod", "Crank stands", "Crankshaft", "Bearing caps", "Turn the crank", "Metering
+  valves", "Needles", "Plug rings", "Spring and plug", "Plug face", "Carbon lining", "Chamber seal", "Chamber", "Open and shut", "Retaining ring",
+  "Bronze liner", "Bell shells", "Collar bands", "Bell on", "Belt", "Throttle motor", "Ignition", "Head cover", "Valve block", each with one goal line.
+- What is put together on its own: "Plug", "Chamber", "Bell".
+- Prompt "Hand knob"; rows "Turn the hand knob open", "Turn the hand knob shut", "Let go of the hand knob". Refusals "Screw the hand knob on first.", "Take
+  the head cover off first." and, at the head cover, "Open the throat with the hand knob and let go first."
 
 ## Calf engine parts on their shelves — 2026-12-26
 
 Swarm packet EN2. All 406 pieces of both engines of one calf are stocked: in the back half of aisle 1, behind the foot's shelves; the heat blankets
 and bronze liners in aisle 5's back half; the shared screws, washers and small seals in the bank; the M36 nuts among the chest's drawers in aisle 6.
-The engine's build steps aren't in the game, so nothing uses these parts yet. Tested with real keys, not played.
+The engine's build uses them (Calf engine on the workbench). Tested with real keys, not played.
 
 - [ ] **Load** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to** the back half of aisle 1, the cabinet of small drawers in the middle of
   the left side; it shows as soon as the stage loads. Find the needle LG-618 by its card and take it. **Judge:** do you find it without reading
@@ -501,7 +509,7 @@ The engine's build steps aren't in the game, so nothing uses these parts yet. Te
 New text:
 - Number and name on the cards and prompts of 68 engine parts, such as "LG-601 · Bulkhead", "LG-618 · Needle", "OR-412 · Round seal Ø412",
   "R-44 · Spring ring Ø44", "B-20042 · Bearing 20 × 42". Screws, washers and pins are named as the ones there are: "H-10050 · M10 × 50 screw".
-- The chamber LG-628 and the retaining ring LG-441 are too heavy to carry: their prompt is just the name until the parts trolley takes them.
+- The chamber LG-628 and the retaining ring LG-441 (67 and 58 kg) go in both hands, as the finished engine does in the leg's step.
 
 ## Chest parts on their shelves — 2026-12-26
 

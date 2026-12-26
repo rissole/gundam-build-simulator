@@ -1,7 +1,9 @@
 extends "res://tests/chest_storage_test.gd"
 ## The calf engines' parts in the parts hall (tools/leg_engine_storage.py): every number in its
 ## one place in aisle 1, aisle 5 or the hardware bank, seen from the aisle standing and crouched,
-## and taken there by real input; what only the parts trolley carries shows its name.
+## and taken there by real input.
+
+const BEGIN = ["lg-601","lg-621","lg-628","lg-642"]
 
 func run() -> void:
 	setup()
@@ -10,8 +12,8 @@ func run() -> void:
 	homes()
 	await frames(2)
 	slots()
-	# Both bulkheads begin a build: they stand on their shelf themselves (leg_engine_bench_test).
-	chest.erase("lg-601")
+	# These begin a build: both of each stand on their shelf themselves (tests/kit/leg_engine_bench.gd).
+	for kind in BEGIN:chest.erase(kind)
 	looked_at()
 	long_parts()
 	rings_from_aside()
@@ -47,4 +49,4 @@ func homes() -> void:
 	var elsewhere := chest.filter(func(kind):return not game.bins.has(kind) or game.bins[kind].get_meta("section") not in (["chest"] if kind=="n-36" else ["leg_drives","legs","fasteners"]))
 	expect(chest.size()==75 and elsewhere.is_empty(),"75 engine numbers each have their one home, in aisle 1, aisle 5 or the bank: %d %s"%[chest.size(),str(elsewhere)])
 	var absent: Array = supply.items.filter(func(item):return not game.model.items.has(item.instance_id) or game.model.items[item.instance_id].location!="bin").map(func(item):return item.instance_id)
-	expect(supply.items.size()==406 and absent==["LG-601__EA001","LG-601__EB001"],"Both engines' 406 pieces are stock, but for the bulkheads their builds begin with: %d %s"%[supply.items.size(),str(absent.slice(0,5))])
+	expect(supply.items.size()==406 and absent.size()==8 and absent.all(func(uid):return game.model.items[uid].kind in BEGIN),"Both engines' 406 pieces are stock, but for the eight their builds begin with: %d %s"%[supply.items.size(),str(absent.slice(0,5))])

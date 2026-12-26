@@ -7,7 +7,7 @@ extends SceneTree
 ## A place with an eye and a fov instead matches a painted view exactly.
 ## "first" lists what the player does before the picture (stand, look, press E); "holding" is the part it must give.
 ## "page" is a manual page's title: the stage's work is done as the manual tracks it up to that page, or to its
-## objective "row" (from 0; what is already done is passed), as the cue walk does it. "wound" sets how far a pipe or hose end is on, 0 to 1.
+## objective "row" (from 0; what is already done is passed), as the cue walk does it. "turned" swings its workbench round. "wound" sets how far a pipe or hose end is on, 0 to 1.
 ## "lift" is how high the chest lift's frame stands (1.0, parked, without it).
 ## "blocked" is a point where something solid, unseen, stands in the way, for a control that shows what it refuses.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
@@ -119,6 +119,16 @@ func set_hoist(wanted: Dictionary) -> void:
 	game.model.changed.emit()
 	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":0.0,"laid":laid})
 
+## What hangs on a workbench swung round as TURN and TILT do it: "turned" is the station and degrees each way.
+var _swung := ""
+func set_stand(wanted: Array) -> void:
+	var stands: Node = game.equipment.get_equipment("work_stands")
+	for at in [[_swung,0,0],wanted]:
+		if at.is_empty() or at[0].is_empty():continue
+		var stand: Dictionary = stands.spans[at[0]] if stands.spans.has(at[0]) else stands.stands[at[0]]
+		stand.turn = deg_to_rad(at[1]);stand.tilt = deg_to_rad(at[2]);stands._pose(at[0])
+	_swung = wanted[0] if not wanted.is_empty() else ""
+
 ## The manual's own walk (tests/kit/manual_walk.gd), kept from place to place.
 var _walk: RefCounted
 func walk_of(stage: String) -> RefCounted:
@@ -168,6 +178,7 @@ func take(place: Dictionary, stage: String) -> void:
 	var lift: Node = game.equipment.get_equipment("chest_lift")
 	if lift != null:lift.apply({"version":1,"height":float(place.get("lift",1.0)),"boom":0.0})
 	set_hoist(place.get("hoist",{}))
+	set_stand(place.get("turned",[]))
 	player.global_position = feet
 	player.velocity = Vector3.ZERO
 	PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)

@@ -70,8 +70,8 @@
      "steps": [["chest", 47], ["chest", 48], ["chest", 49]]},
     {"id": "face", "title": "Face and crown", "after": ["head_sensors"],
      "steps": [["chest", 50], ["chest", 51], ["chest", 52], ["chest", 53], ["chest", 54], ["chest", 55], ["chest", 56]]},
-    {"id": "leg_engine", "title": "Calf engine", "after": ["face"], "twins": ["leg_engine_1", "leg_engine_2"],
-     "steps": [["leg_engine_1", 0], ["leg_engine_1", 1], ["leg_engine_1", 2], ["leg_engine_1", 3], ["leg_engine_1", 4], ["leg_engine_1", 5], ["leg_engine_1", 6], ["leg_engine_1", 7], ["leg_engine_1", 8], ["leg_engine_1", 9]]}
+    {"id": "leg_engine", "title": "Calf engine", "after": ["face"], "twins": ["leg_engine_1", "leg_engine_2", "leg_engine_plug_1", "leg_engine_plug_2", "leg_engine_chamber_1", "leg_engine_chamber_2", "leg_engine_bell_1", "leg_engine_bell_2"],
+     "steps": [["leg_engine_1", 0], ["leg_engine_1", 1], ["leg_engine_1", 2], ["leg_engine_1", 3], ["leg_engine_1", 4], ["leg_engine_1", 5], ["leg_engine_1", 6], ["leg_engine_1", 7], ["leg_engine_1", 8], ["leg_engine_1", 9], ["leg_engine_plug_1", 0], ["leg_engine_1", 10], ["leg_engine_1", 11], ["leg_engine_1", 12], ["leg_engine_chamber_1", 0], ["leg_engine_1", 13], ["leg_engine_1", 14], ["leg_engine_1", 15], ["leg_engine_bell_1", 0], ["leg_engine_bell_1", 1], ["leg_engine_bell_1", 2], ["leg_engine_1", 16], ["leg_engine_1", 17], ["leg_engine_1", 18], ["leg_engine_1", 19], ["leg_engine_1", 20], ["leg_engine_1", 21]]}
   ],
   "procedures": {
     "leg_delivery": {"title": "Jog the leg to its hip", "machines": ["leg_rail", "workshop_access"], "first": ["pelvis", 1]},

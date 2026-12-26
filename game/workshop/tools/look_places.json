@@ -2172,7 +2172,8 @@
    "page": "Crank stands",
    "row": 0,
    "feet": [21.5, 0, 5.6],
-   "look": [21.9, 1.62, 4.6]
+   "look": [21.9, 1.62, 4.6],
+   "turned": ["bench_1_span", 180, 0]
   },
   {
    "id": "engine-crank",
@@ -2181,7 +2182,8 @@
    "page": "Crankshaft",
    "row": 4,
    "feet": [21.6, 0, 5.5],
-   "look": [21.9, 1.62, 4.7]
+   "look": [21.9, 1.62, 4.7],
+   "turned": ["bench_1_span", 180, 0]
   },
   {
    "id": "engine-knob",
@@ -2190,7 +2192,65 @@
    "page": "Bearing caps",
    "row": 4,
    "feet": [22.3, 0, 5.5],
-   "look": [21.9, 1.62, 4.7]
+   "look": [21.9, 1.62, 4.7],
+   "turned": ["bench_1_span", 180, 0]
+  },
+  {
+   "id": "engine-plug",
+   "title": "Calf engine: the plug on its own bench, a ring to go on",
+   "stage": "leg_engine",
+   "page": "Plug rings",
+   "row": 2,
+   "feet": [19.95, 0, 5.6],
+   "look": [19.95, 1.45, 4.4]
+  },
+  {
+   "id": "engine-bricks",
+   "title": "Calf engine: carbon bricks round the injectors",
+   "stage": "leg_engine",
+   "page": "Carbon lining",
+   "row": 12,
+   "feet": [22.2, 0, 5.6],
+   "look": [21.9, 1.62, 4.3]
+  },
+  {
+   "id": "engine-pins",
+   "title": "Calf engine: the chamber on, turned side on for its pins",
+   "stage": "leg_engine",
+   "page": "Chamber",
+   "row": 1,
+   "feet": [21.9, 0, 5.7],
+   "look": [21.9, 1.62, 4.4],
+   "turned": ["bench_1_span", 83, 0]
+  },
+  {
+   "id": "engine-bell",
+   "title": "Calf engine: the bell on its own bench, a collar band to go on",
+   "stage": "leg_engine",
+   "page": "Collar bands",
+   "row": 0,
+   "feet": [19.95, 0, 5.8],
+   "look": [19.95, 1.45, 4.4]
+  },
+  {
+   "id": "engine-whole",
+   "title": "Calf engine: bell and belt on, turned to its head for the motor",
+   "stage": "leg_engine",
+   "page": "Throttle motor",
+   "row": 0,
+   "feet": [21.5, 0, 5.8],
+   "look": [21.9, 1.62, 4.6],
+   "turned": ["bench_1_span", 180, 0]
+  },
+  {
+   "id": "engine-valves",
+   "title": "Calf engine: the head cover on, the valve block to come",
+   "stage": "leg_engine",
+   "page": "Valve block",
+   "row": 0,
+   "feet": [21.6, 0, 5.7],
+   "look": [21.9, 1.62, 4.6],
+   "turned": ["bench_1_span", 180, 0]
   }
  ]
 }

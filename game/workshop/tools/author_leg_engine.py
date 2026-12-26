@@ -56,7 +56,8 @@ ENGINES = "AB"                                       # the two in one calf
 # Numbers whose kind the game has already: the leg's own three, and the chest's four.
 SHARED = {n: n.lower() for n in ("W-12", "H-12030", "H-12040", "N-36", "H-06016", "H-08030", "H-10025")}
 CHEST = {"W-12", "N-36", "H-06016", "H-08030", "H-10025"}          # drawn with the chest's own model
-CARRY = {"pocket": "pocket", "hand": "hand", "two-hand": "two_hand", "trolley": "equipment", "crane": "equipment"}
+# "trolley": the chamber and the retaining ring go by hand like the finished engine, which the leg's step carries in both.
+CARRY = {"pocket": "pocket", "hand": "hand", "two-hand": "two_hand", "trolley": "two_hand", "crane": "equipment"}
 OLD = {"thruster-unit": ("LG-453", "LG-455-A", "LG-455-B"), "engine-rings": ("LG-441",)}      # models/leg-3d03, the first copy
 HARDWARE = re.compile(r"(H|W|N|D|R|B|OR)-\d")
 TURNED = re.compile(r"(R|B|OR)-\d")

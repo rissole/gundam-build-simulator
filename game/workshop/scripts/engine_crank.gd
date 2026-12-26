@@ -14,6 +14,7 @@ const Names = preload("res://scripts/player_names.gd")
 const MOVES := {"open":{"to":1.0,"after":"","sprung":false},"shut":{"to":0.0,"after":"open","sprung":false},
 	"throttle":{"to":1.0,"after":"","sprung":true},"let_go":{"to":0.0,"after":"throttle","sprung":true}}
 const LABELS := {"open":"Turn the hand knob open","shut":"Turn the hand knob shut","throttle":"Turn the hand knob open","let_go":"Let go of the hand knob"}
+const UNTRIED := "Open the throat with the hand knob and let go first."
 ## Radians a pixel, as the stand dials; how near an end it goes the rest of the way by itself;
 ## how fast the spring throws it shut.
 const SENSITIVITY := .006
@@ -71,10 +72,10 @@ func _filled(build: String, sid: String) -> bool:
 
 ## Whether the plug's nut holds the spring down, so that it pushes the engine shut.
 func sprung(build: String) -> bool:return engines[build].spec.has("nut") and _filled(build,engines[build].spec.nut)
-## The knob is on and turns the crank, and no motor has taken over.
+## The knob is on and in reach: the head cover isn't over it. The motor turns along.
 func turns(build: String) -> bool:
-	var spec: Dictionary = engines[build].spec
-	return spec.knob.all(func(sid):return _filled(build,sid)) and not (spec.has("motor") and _filled(build,spec.motor))
+	return engines[build].spec.knob.all(func(sid):return _filled(build,sid)) and not covered(build)
+func covered(build: String) -> bool:return engines[build].spec.has("cover") and _filled(build,engines[build].spec.cover)
 
 func opened(build: String) -> float:return engines[build].angle/deg_to_rad(engines[build].spec.open)
 
@@ -112,8 +113,8 @@ func _draw(build: String) -> void:
 	if engine.angle != engine.drawn:
 		engine.drawn = engine.angle;engine.solid = false
 		for sid in _moving(build):
-			var mesh := _mesh(build,sid)
-			if mesh != null:mesh.transform = game.runtime.local_slot_pose(build,sid)
+			var piece := _piece(build,sid)
+			if piece != null:piece.transform = game.runtime.local_slot_pose(build,sid)
 	elif not engine.solid and not _held(build):
 		engine.solid = true
 		game.refresh_assembly_collision(build)
@@ -121,6 +122,13 @@ func _draw(build: String) -> void:
 func _moving(build: String) -> Array:
 	var spec: Dictionary = engines[build].spec
 	return (spec.crank+spec.rod+spec.slide).filter(func(sid):return _filled(build,sid))
+
+## What moves for a slot: its drawn piece, or the whole sub-assembly set in there (the plug).
+func _piece(build: String, sid: String) -> Node3D:
+	if game.model.slot_definition(build,sid).has("assembly"):
+		var child: String = game.model.assemblies[build].slots[sid]
+		return game.runtime.node(child) if not child.is_empty() else null
+	return _mesh(build,sid)
 
 func _mesh(build: String, sid: String) -> MeshInstance3D:
 	for child in game.runtime.node(build).get_children():
@@ -139,6 +147,15 @@ func supplied(owner: String, slot: String) -> void:
 	if slot == spec.knob.back():engines[owner].made.merge({"open":true,"shut":true},true)
 	if slot == spec.get("nut",""):engines[owner].made.merge({"throttle":true,"let_go":true},true)
 
+## The cover shuts the knob in, so the throat has been opened and let go before.
+func placement_error(owner: String, slot: String) -> String:
+	if not engines.has(owner) or slot != engines[owner].spec.get("cover","") or engines[owner].made.has("let_go"):return ""
+	return UNTRIED
+
+func refusal_controls(reason: String) -> Array[Dictionary]:
+	if reason != UNTRIED:return []
+	return controls().filter(func(entry):return not engines[entry.on_build].made.has("let_go"))
+
 # ------------------------------------------------------------------ the knob
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -147,7 +164,7 @@ func controls() -> Array[Dictionary]:
 		var knob := _mesh(build,engines[build].spec.knob[0])
 		if knob == null:continue
 		result.append(control_entry(knob,"crank:"+build,"Hand knob",.05,
-			{"input":"drag","point":_grip(build,knob),"allowed":[game.assembly_node(build)],"on_build":build,"undoes":build}))
+			{"input":"drag","point":_grip(build,knob),"allowed":[game.assembly_node(build)],"on_build":build,"on_work":true,"undoes":build}))
 	return result
 
 ## The knob's rim on the player's side.
@@ -161,6 +178,7 @@ func _grip(build: String, knob: MeshInstance3D) -> Vector3:
 func action_error(action: String) -> String:
 	var build := action.trim_prefix("crank:")
 	if not engines.has(build):return "Unknown engine control."
+	if covered(build):return "Take the head cover off first."
 	return "" if turns(build) else "Screw the hand knob on first."
 
 func request(action: String) -> String:return action_error(action)
@@ -200,7 +218,8 @@ func manual_control_actions(_objective: Dictionary) -> Array:
 	var build := str(game.manual_progress.tracked().get("owner",""))
 	return ["crank:"+build] if engines.has(build) else []
 
-## The knob, and the stand's TURN dial while the crank's end faces away from the player.
+## The knob, and the stand's TURN dial or TILT wheel while the crank's end or the knob's side
+## faces away from the player.
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var result := super(objective)
 	for entry in result.duplicate():
@@ -208,8 +227,11 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 		var frame: Transform3D = game.assembly_node(build).global_transform
 		var spec: Dictionary = engines[build].spec
 		var head: Vector3 = frame.basis*(AssemblyRuntime.vec(spec.shaft)-AssemblyRuntime.vec(spec.pin)).normalized()
-		if head.dot((game.camera.global_position-frame.origin).normalized()) > -.1:continue
-		var dial: Dictionary = game.equipment.get_equipment("work_stands").turn_control(str(game.model.assemblies[build].location).trim_prefix("station:"))
+		var side: Vector3 = frame.basis*AssemblyRuntime.vec(spec.axis)
+		var toward: Vector3 = (game.camera.global_position-frame.origin).normalized()
+		var stands: Node = game.equipment.get_equipment("work_stands")
+		var station: String = str(game.model.assemblies[build].location).trim_prefix("station:")
+		var dial: Dictionary = stands.turn_control(station) if head.dot(toward) < -.1 else stands.tilt_control(station) if side.dot(toward) < -.2 else {}
 		if not dial.is_empty():result.append(dial)
 	return result
 
@@ -224,8 +246,8 @@ func refresh_ghost() -> void:
 	var parts: Array = [];var frame: Transform3D = game.runtime.node(build).global_transform
 	for group in ["crank","rod","slide"]:
 		for sid in engines[build].spec[group]:
-			var mesh := _mesh(build,sid)
-			if mesh != null:parts.append({"node":mesh,"pose":frame*motion(build,group,goal)*game.runtime.local_slot_pose(build,sid,false)})
+			var piece := _piece(build,sid)
+			if piece != null:parts.append({"node":piece,"pose":frame*motion(build,group,goal)*game.runtime.local_slot_pose(build,sid,false)})
 	ghost.show_parts(parts,"%s %s"%[build,guide.objective.command])
 	RigTarget.show_ready(ghost.material,is_equal_approx(engines[build].angle,goal))
 

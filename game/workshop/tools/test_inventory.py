@@ -216,7 +216,10 @@ ROUTINE = (
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
     'leg_engine_bench_test',  # A calf engine from its bare bulkhead to the crank's first turn by real input: every place seen from the bench's front, turned only where the page says so; saved and lifted.
-    'leg_engine_throttle_test',  # The same engine's metering valves and needles, from the crank on.
+    'leg_engine_throttle_test',  # The same engine from its metering valves to the carbon lining; the plug's rings go on at the next bench and it is carried over.
+    'leg_engine_chamber_test',  # Its chamber sealed, carried over and pinned all round; the throat opened by the knob and shut by its spring; saved.
+    'leg_engine_bell_test',  # Its bell from the bare liner on the next bench to the clamp round its joint.
+    'leg_engine_head_test',  # Its belt, motor, ignition, cover and valve block; the finished engine lifted.
     # Split from the coil suites.
     'rack_last_coil_input_test',  # The last untouched coil at the rack: built by hand, undone and swapped, parts taken off the floor and the trolley, refused by name.
     'coil_bench_room_input_test',  # Room on the benches: what to move glows, then where it goes; never a stand in the locked room.
@@ -481,7 +484,9 @@ CUE_WALKS = {
     'cue_pauldrons': 'pauldrons',
     'cue_head': 'head',
     'cue_head_sensors': 'head_sensors',
-    'cue_leg_engine': 'leg_engine',
+    'cue_leg_engine_1': 'leg_engine:1:9',
+    'cue_leg_engine_2': 'leg_engine:10:17',
+    'cue_leg_engine_3': 'leg_engine:18:9999',
 }
 ROUTINE += tuple(CUE_WALKS)
 STAGED |= {name: walk.split(':')[0] for name, walk in CUE_WALKS.items()}
