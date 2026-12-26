@@ -12,6 +12,7 @@ func run() -> void:
 	slots()
 	looked_at()
 	long_parts()
+	rings_from_aside()
 	for kind in chest:
 		taken(kind)
 		if chest.find(kind)%20==0:await frames(1)
@@ -19,6 +20,25 @@ func run() -> void:
 	print("LEG_ENGINE_STORAGE ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free()
 	quit(0 if passed else 1)
+
+## The thin rings stand edge on between framed sheets: a look through one's middle, from well aside
+## too, is at that ring, not at the next one seen through it.
+func rings_from_aside() -> void:
+	var missed := []
+	var looks := 0
+	for kind in ["or-412","or-470","or-536","lg-622","lg-645","or-374"]:
+		var bin: Node3D = game.bins[kind]
+		var at: Vector3 = bin.get_node("ShelfPart").global_transform*bin.get_node("ShelfPart").mesh.get_aabb().get_center()
+		for side in [-.5,-.25,.25,.5]:
+			for up in [-.06,.06]:
+				var feet: Vector3 = bin.global_transform*Vector3(side,0,1.45);feet.y = .01
+				game.automation.place_player(feet)
+				game.camera.position.y = 1.63
+				game.automation.look_at_point(at+Vector3.UP*up)
+				game._update_target()
+				looks += 1
+				if game.target.get("kind","")!=kind:missed.append("%s %s aside: %s"%[kind,side,game.target.get("kind","")])
+	expect(missed.is_empty(),"A thin ring looked at from aside is the one offered: %d of %d looks missed %s"%[missed.size(),looks,str(missed)])
 
 func homes() -> void:
 	# The M36 nut has its drawer among the chest's, in aisle 6.

@@ -253,15 +253,27 @@ func _straight_ahead() -> Dictionary:
 		if entry.x < bay.x or entry.x > bay.y:continue
 		var at: float = (bin.get_meta("print_centre").z-eye.z)/way.z
 		var hit := eye+way*at
+		var thin := false
 		if not bin.get_meta("card").has_point(Vector2(hit.x,hit.y)):
-			var met: Dictionary = pickup_surfaces.ray_hit(bin.get_node("ShelfPart"),game.camera.global_position,-game.camera.global_basis.z,game.SNAP_DISCOVERY_RANGE)
-			if met.is_empty():continue
-			at = met.distance
+			var stock: MeshInstance3D = bin.get_node("ShelfPart")
+			var met: Dictionary = pickup_surfaces.ray_hit(stock,game.camera.global_position,-game.camera.global_basis.z,game.SNAP_DISCOVERY_RANGE)
+			var box := stock.mesh.get_aabb()
+			thin = box.size[box.size.min_axis_index()] < .01
+			if not met.is_empty():at = met.distance
+			# A thin ring on edge is looked at through its middle as well.
+			elif thin:
+				var through: Variant = (stock.global_transform*box).intersects_ray(game.camera.global_position,-game.camera.global_basis.z)
+				if through == null:continue
+				at = game.camera.global_position.distance_to(through)
+			else:continue
 		if at < nearest:
 			nearest = at
-			found = {"bin":bin,"point":bin.global_transform*entry}
+			found = {"bin":bin,"point":bin.global_transform*entry,"thin":thin}
 	if found.is_empty() or found.point.distance_to(game.camera.global_position) > game.REACH or not can_see(found.point,[found.bin]):return {}
 	for steel in found.bin.get_meta("steel"):
+		# From aside the framed sheets beside a thin ring's slot cross its middle: they are looked past.
+		var sheet: Vector3 = (steel[1]*steel[0].get_aabb()).size
+		if found.thin and sheet[sheet.min_axis_index()] < .01:continue
 		if pickup_surfaces.mesh_hit(steel[0],steel[1],game.camera.global_position,-game.camera.global_basis.z)<nearest:return {}
 	return found
 
