@@ -14,6 +14,12 @@ Branch `swarm/CL1`. Slice A is built: the lift stands in the hall, parked raised
   and is refused with "Clear the floor beside the pit ladder."
 - **Test:** `chest_lift_input_test` (real input, about 50 s). `tests/kit/lift_ground.gd` leaves the lift's own bodies out.
 
+## Failing, needs a decision
+`workshop_smoke_test`, layout limits: 76 islands, limit 74. The raised frame and the post with its pack are two new things on the
+floor. `tests/layout_limits.json` is "lower only", so it was left alone. Either two islands go elsewhere (Workshop), or the
+coordinator allows 76 for this machine. Every other check there passes, narrow gaps included (20).
+Passing here: `chest_lift_input_test`, `chest_lift_ground_test`, `gantry_layout_test`.
+
 ## Decided (coordinator, 26 December)
 It parks raised, always, before and after its stage. No sliding leaves. It never moves by itself.
 
