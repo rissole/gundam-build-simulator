@@ -799,7 +799,8 @@ func integrity_errors() -> Array[String]:
 			if not error.is_empty():errors.append(error)
 			if occupied_supports.has(item.location):errors.append("Equipment support is occupied.")
 			occupied_supports[item.location] = true
-		elif definitions.parts[item.kind].carry_class == "equipment" and item.location != "installed":errors.append("Equipment component must remain supported.")
+		# Stock that names its machine (`carry`) waits on its shelf for it.
+		elif definitions.parts[item.kind].carry_class == "equipment" and item.location != "installed" and not (item.location == "bin" and definitions.parts[item.kind].has("carry")):errors.append("Equipment component must remain supported.")
 	for id in assemblies:
 		var a: Dictionary = assemblies[id]
 		if a.location.begins_with("support:"):

@@ -476,7 +476,7 @@ def gaps(q, known={}):
                 if len(found) > 23: break
             if found: out.append(np.array(found))
         known[id(k)] = (k, out)                                                         # k is held, so that its id stays its own
-    return [g*q.flip+np.array(q.off) for g in known[id(k)][1]]
+    return [g@np.array([swing(q, e) for e in np.eye(3)])+np.array(q.off) for g in known[id(k)][1]]
 
 
 def plugged(t, q, R, at, mirror):
@@ -524,7 +524,7 @@ class Run:
     def __init__(r, name, only=None):
         r.name = name; ALL[:] = D.near(name, only); bpy.ops.wm.read_factory_settings(use_empty=True); r.scene = bpy.context.scene
         with bpy.data.libraries.load(os.path.join(ROOT, 'models/kit/kit.blend')) as (src, dst): dst.materials = [m for m in src.materials if m.startswith('K.') and m not in EXTRA]
-        r.group = bpy.data.collections.new(name); r.scene.collection.children.link(r.group); r.parts = {}; r.bad = []; r.relieved = set(); r.through = {}; r.why = {}; r.drawn = {}; r.bare = True
+        r.group = bpy.data.collections.new(name); r.scene.collection.children.link(r.group); r.parts = {}; r.bad = []; r.relieved = set(); r.through = {}; r.why = {}; r.drawn = {}; r.coils = {}; r.bare = True
         for pn in only or D.RUN[name]:
             p = r.parts[pn] = Part(pn); m = p.solid.copy(); m.name = pn; o = bpy.data.objects.new(pn, m); r.group.objects.link(o); o.location = p.at; m.materials.append(r.stuff(D.finish(p.piece)[1]))
             off = max(abs(q) for q in (p.q.depth(tuple(v)) for v in points(p.solid)+p.at))
@@ -539,7 +539,7 @@ class Run:
         try: make(o)
         except Exception as e:
             t = e.__traceback__; at = 0
-            while t: at = t.tb_lineno if 'models/chest/src/chest_' in t.tb_frame.f_code.co_filename else at; t = t.tb_next
+            while t: at = t.tb_lineno if os.path.basename(t.tb_frame.f_code.co_filename) == r.name+'.py' else at; t = t.tb_next
             r.swap(o, r.parts[pn].solid.copy()); r.bad.append(f'{pn}: its function broke at line {at}: {type(e).__name__}: {e}')
     def local(r, o, p): return Vector([p[i]-r.parts[o.name].at[i] for i in range(3)])
     def body(r, o):
@@ -592,6 +592,11 @@ class Run:
     def as_drawn(r, pn, why):
         """Say why a part is right as the design draws it, with broken edges only: a turned pin, a plain sleeve. Three a run at most. Printed with the result."""
         r.drawn[full(pn)] = why; assert len(r.drawn) < 4, 'three parts a run may stay as drawn'
+
+    def coil(r, pn, why):
+        """A spring the design draws as a plain sleeve: wound wire can't keep the sleeve's faces. It must fill the sleeve's box to .4 mm on every side and stay inside the sleeve. Springs only. Printed with the result."""
+        assert 'spring' in r.parts[full(pn)].piece.name.lower(), f'coil {pn}: only for a spring'
+        r.coils[full(pn)] = why
 
     def turn(r, pn, axis):
         """A part whose copies face each other and look the same every way in the design: the half turn, about X, Y or Z, that makes the second from the first."""
@@ -668,10 +673,10 @@ class Run:
         if len(shut) > len(was): bad.append(f'{pn}: {len(shut)} pocket{"s" if len(shut) > 1 else ""} shut in on all sides, nobody can see {"them" if len(shut) > 1 else "it"}, the design has {len(was)}: at {[[round(float(v), 3) for v in q+Vector(p.at)] for q in shut[:3]]}')
         n, most = triangles(m), budget or r.limit(pn)
         if n > most: bad.append(f'{pn}: {n} triangles, at most {most}')
-        if r.bare and pn not in r.drawn:
+        if r.bare and pn not in r.drawn and pn not in r.coils:
             n = form(m, p.solid, size, small)
             if n < FORM: bad.append(f'{pn}: still the block-out, only {100*n:.0f}% of its surface has any form (at least {100*FORM:.0f})')
-        if not .35 < volume(m)/p.v < 1.3: bad.append(f'{pn}: {100*volume(m)/p.v:.0f}% of the design\'s volume')
+        if not (.08 if pn in r.coils else .35) < volume(m)/p.v < 1.3: bad.append(f'{pn}: {100*volume(m)/p.v:.0f}% of the design\'s volume')
         if r.bare:
             most = max(.070, .45*sorted(p.piece.size)[1]); why = r.why.get(pn, ('', ''))[1]
             wide = [b for b in bare(m, [i for i, k in enumerate(m.materials) if i and k and k.name == 'K.Steel'], scratch(size)) if b[0] > most*(FLOOR if b[3] else 1)+.003 and b[2] not in why.split()]
@@ -682,6 +687,13 @@ class Run:
             P, _, near = dots(p.solid, min(.014, max(.0015, size/90))); e = min(edge(size), .15*small); raw = p.fill(False); w = (near > e) & (from_corner(raw, P) > 2.2*e); bpy.data.meshes.remove(raw); P, near = P[w], near[w]; was = tree(p.solid); w = np.array([was.find_nearest(Vector(q))[3] < 1e-4 for q in P], bool) if len(P) else []; p.lost = len(P)-int(np.sum(w)); P, near = P[w], near[w]      # a point the search can't even find on the design itself says nothing
             w, seat = r.kept(p, P); p.dots, p.seat, p.near = P[w], seat[w], near[w]; p.under = r.under(p); p.walls = r.walls(p)
         off = np.array([t.find_nearest(Vector(q))[3] for q in p.dots]); slack = KEEP if size > .06 else .0004; far = off > slack
+        if pn in r.coils:
+            a, b = points(m), points(p.solid); gap = 1000*max(abs(a.min(0)-b.min(0)).max(), abs(a.max(0)-b.max(0)).max()); s = tree(p.solid); out = 0.
+            for q in a:
+                at, n, _, d = s.find_nearest(Vector(q))
+                if (Vector(q)-at).dot(n) > 0: out = max(out, 1000*d)
+            if gap > .4 or out > .4: bad.append(f'{pn}: the coil misses the sleeve\'s box by {gap:.1f} mm and leaves the sleeve by {out:.1f} mm, at most .4 each')
+            print(f'    {pn}: wound wire in the design\'s sleeve, box to {gap:.2f} mm, out of it by {out:.2f} mm: {r.coils[pn]}'); far &= False
         if pn in r.relieved:
             for k in set(p.seat)-{-1}:
                 left = 1-far[p.seat == k].mean()

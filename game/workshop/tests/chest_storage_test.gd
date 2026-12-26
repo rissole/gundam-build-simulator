@@ -2,14 +2,14 @@ extends "res://tests/core_storage_test.gd"
 ## The chest's first stage in the parts hall (tools/chest_storage.py): every number in
 ## its place in aisle 6 or the hardware bank, seen between its neighbours, and taken from
 ## the aisle by real input; what only a machine lifts says which one.
-var stock: Dictionary
+var supply: Dictionary
 var chest: Array = []
 
 func run() -> void:
 	setup()
-	stock = Core.data(Core.CHEST)
-	for kind in stock.parts:
-		if not stock.floor.has(stock.parts[kind].family):chest.append(kind)
+	supply = Core.data(Core.CHEST)
+	for kind in supply.parts:
+		if not supply.floor.has(supply.parts[kind].family):chest.append(kind)
 	homes()
 	await frames(2)
 	slots()
@@ -31,8 +31,8 @@ func homes() -> void:
 	expect(chest.size()==139 and homeless.is_empty() and elsewhere.is_empty(),"139 chest numbers each have their one home, in aisle 6 or the bank: %d %s %s"%[chest.size(),str(homeless),str(elsewhere)])
 	var pieces := 0
 	var absent := []
-	for item in stock.items:
-		if stock.floor.has(item.part_id):
+	for item in supply.items:
+		if supply.floor.has(item.part_id):
 			if game.model.items.has(item.instance_id):absent.append(item.instance_id)
 			continue
 		pieces += 1
@@ -82,7 +82,7 @@ func taken(kind: String) -> void:
 	var held = game.components.held_body
 	match _carry(kind):
 		"equipment":
-			var machine: String = {"trolley":"parts trolley","hoist":"floor hoist"}.get(stock.parts[kind].carry,"crane")
+			var machine: String = {"trolley":"parts trolley","hoist":"floor hoist"}.get(supply.parts[kind].carry,"crane")
 			var says: String = game.model.carry_item(game.model.find_item(kind,"bin"))
 			expect(not is_instance_valid(held) and game.model.count_at(kind,"bin")==before and says.ends_with(" with the %s."%machine),"Hands leave %s to the %s: %s"%[kind,machine,says])
 		"pocket":
