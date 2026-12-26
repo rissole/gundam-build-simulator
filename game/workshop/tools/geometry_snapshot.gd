@@ -270,9 +270,11 @@ func _floor_bounds() -> AABB:
 	if not annex.is_empty():
 		var at: Dictionary = annex.annex
 		return AABB(Vector3(at.x0,at.floor-1,at.z0),Vector3(at.x1-at.x0,1,at.z1-at.z0))
-	var floor_body: Node = game.find_child("floorSolid",true,false)
 	var out := AABB()
-	if floor_body is CollisionObject3D:
+	# The hall's floor lies in four pieces round the chest lift's pit.
+	for id in ["floor","floor_west","floor_front","floor_rear"]:
+		var floor_body: Node = game.find_child(id+"Solid",true,false)
+		if not floor_body is CollisionObject3D:continue
 		for child in floor_body.get_children():
 			if child is CollisionShape3D:
 				var box: AABB = child.global_transform*child.shape.get_debug_mesh().get_aabb()
