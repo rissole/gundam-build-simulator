@@ -68,6 +68,9 @@ const WAYS:=[Vector2i(1,0),Vector2i(0,-1),Vector2i(-1,0),Vector2i(0,1)]
 func way_over(from: Vector3, goal: Vector3, near: int, clear: Callable) -> Array:
 	var first:=Vector2i(roundi(from.x/GRID),roundi(from.z/GRID))
 	var last:=Vector2i(roundi(goal.x/GRID),roundi(goal.z/GRID))
+	# Include a deep-aisle shelf when the route goes there, without searching the
+	# full depth of the hall on short trips between the benches.
+	var north:=mini(-24,mini(first.y,last.y)-2)
 	var came:={};var queue: Array=[]
 	for going in 4:came[Vector3i(first.x,first.y,going)]=null;queue.append(Vector3i(first.x,first.y,going))
 	var found: Variant=null
@@ -79,7 +82,7 @@ func way_over(from: Vector3, goal: Vector3, near: int, clear: Callable) -> Array
 		for going in 4:
 			var next: Vector2i=cell+(WAYS[going] if going==at.z else Vector2i.ZERO)
 			var state:=Vector3i(next.x,next.y,going)
-			if came.has(state) or absi(next.x)>96 or next.y<-24 or next.y>56:continue
+			if came.has(state) or absi(next.x)>96 or next.y<north or next.y>56:continue
 			if (absi(next.x-first.x)>=near or absi(next.y-first.y)>=near) and not clear.call(next,going,at.z):continue
 			came[state]=at;queue.append(state)
 	var way: Array=[]
@@ -133,3 +136,36 @@ func push_to(goal: Vector3, limit: int=2400) -> bool:
 func standing(places: Array) -> Array:
 	var person:=AABB(Vector3(-.3,.1,-.3),Vector3(.6,1.6,.6))
 	return places.filter(func(at):return trolley._overlap(person,Transform3D(Basis.IDENTITY,at),PhysicsLayers.ALL,[game.player.get_rid()] as Array[RID])==null)
+
+## E on a piece on the trolley, from the first free floor round it that offers it.
+func take_off(kind: String, wanted: String = "") -> String:
+	if not trolley.carries_kind(kind):expect(false,kind+" is on the trolley");return ""
+	var stacks: Array=trolley.cargo.filter(func(held):return held.kind==kind)
+	var match_uid: Array=stacks.filter(func(stack):return wanted.is_empty() or stack.uids.back()==wanted)
+	if match_uid.is_empty():expect(false,kind+" is available at the manual's cue");return ""
+	var entry: Dictionary=match_uid.front()
+	var middle: Vector3=trolley._box_of(entry).get_center()
+	var uid: String=entry.uids.back()
+	var sources: Array=game.manual_placement_guidance._part_sources(kind)
+	expect(sources.size()==stacks.size() and sources==trolley.manual_sources(kind) and sources.any(func(source):return source.get("trolley","")==uid),"out of the hall the manual points at the %s on it"%kind)
+	for at in standing([beside(middle.x,1.35),beside(1.35,0),beside(-1.35,0)] if entry.at=="rack" else [beside(middle.x,-1.3),beside(1.45,0),beside(-1.45,0),beside(middle.x,1.4)]):
+		await driver.stage_aim("beside the trolley",trolley.to_global(middle),at,6)
+		if aimed("take:"+uid):break
+	expect(aimed("take:"+uid) and game.targeting.offered_key=="E" and game.manual_placement_guidance._previewed({"trolley":uid}),"the %s is offered, the manual's glow at rest: %s"%[kind,str(game.target.get("action",""))])
+	driver.tap(KEY_E);await frames(4)
+	expect(game.model.held_item()==uid and is_instance_valid(game.components.held_body) and not trolley.holders.has(uid),"E takes the %s in the hands"%kind)
+	return uid if game.model.held_item()==uid else ""
+
+## Walked with it in the hands, aimed at its place in the build and clicked in.
+func fit(owner: String, sid: String, uid: String, from: Vector3) -> bool:
+	if not await walk_to(from):return false
+	var there: Vector3=game.components.slot_point(owner,sid)
+	driver.look(there)
+	for tick in 60:
+		await frames(1)
+		if game.target.get("sid","")==sid and game.automation.access_error().is_empty():break
+	expect(game.target.get("sid","")==sid and game.automation.access_error().is_empty(),"%s is offered in %s: %s"%[sid,owner,game.hud.target_label.text.replace("\n"," | ")])
+	driver.click();driver.click(MOUSE_BUTTON_LEFT,false,false);await frames(4)
+	var fitted: bool=game.model.assemblies[owner].slots[sid]==uid
+	expect(fitted and game.model.held_item().is_empty(),"a click fits it: "+str(game.model.assemblies[owner].slots[sid]))
+	return fitted

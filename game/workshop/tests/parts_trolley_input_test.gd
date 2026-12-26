@@ -85,35 +85,6 @@ func journey(what: String, goal: Vector3) -> void:
 	expect(trolley.pieces()==on and trolley.cargo.all(func(entry):return trolley.holders[entry.uids[0]].global_position.distance_to(trolley.global_position)<1.3),"with its load on it")
 	await let_go()
 
-## E on a piece on the trolley, from the first free floor round it that offers it.
-func take_off(kind: String) -> String:
-	if not trolley.carries_kind(kind):expect(false,kind+" is on the trolley");return ""
-	var entry: Dictionary=trolley.cargo.filter(func(held):return held.kind==kind)[0]
-	var middle: Vector3=trolley._box_of(entry).get_center()
-	var uid: String=entry.uids.back()
-	expect(trolley.manual_sources(kind).size()==1 and game.manual_placement_guidance._part_sources(kind)[0].get("trolley","")==uid,"out of the hall the manual points at the %s on it"%kind)
-	for at in standing([beside(middle.x,1.35),beside(1.35,0),beside(-1.35,0)] if entry.at=="rack" else [beside(middle.x,-1.3),beside(1.45,0),beside(-1.45,0),beside(middle.x,1.4)]):
-		await driver.stage_aim("beside the trolley",trolley.to_global(middle),at,6)
-		if aimed("take:"+uid):break
-	expect(aimed("take:"+uid) and game.targeting.offered_key=="E" and game.manual_placement_guidance._previewed({"trolley":uid}),"the %s is offered, the manual's glow at rest: %s"%[kind,str(game.target.get("action",""))])
-	driver.tap(KEY_E);await frames(4)
-	expect(game.model.held_item()==uid and is_instance_valid(game.components.held_body) and not trolley.holders.has(uid),"E takes the %s in the hands"%kind)
-	return uid if game.model.held_item()==uid else ""
-
-## Walked with it in the hands, aimed at its place in the build and clicked in.
-func fit(owner: String, sid: String, uid: String, from: Vector3) -> bool:
-	if not await walk_to(from):return false
-	var there: Vector3=game.components.slot_point(owner,sid)
-	driver.look(there)
-	for tick in 60:
-		await frames(1)
-		if game.target.get("sid","")==sid and game.automation.access_error().is_empty():break
-	expect(game.target.get("sid","")==sid and game.automation.access_error().is_empty(),"%s is offered in %s: %s"%[sid,owner,game.hud.target_label.text.replace("\n"," | ")])
-	driver.click();driver.click(MOUSE_BUTTON_LEFT,false,false);await frames(4)
-	var fitted: bool=game.model.assemblies[owner].slots[sid]==uid
-	expect(fitted and game.model.held_item().is_empty(),"a click fits it: "+str(game.model.assemblies[owner].slots[sid]))
-	return fitted
-
 ## Z at the part just fitted: back on the trolley, where it lay.
 func undo_back(owner: String, sid: String, uid: String) -> bool:
 	var lay: Dictionary=trolley.taken[uid]

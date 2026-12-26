@@ -58,6 +58,7 @@ SHARED = {n: n.lower() for n in ("W-12", "H-12030", "H-12040", "N-36", "H-06016"
 CHEST = {"W-12", "N-36", "H-06016", "H-08030", "H-10025"}          # drawn with the chest's own model
 # "trolley": the chamber and the retaining ring go by hand like the finished engine, which the leg's step carries in both.
 CARRY = {"pocket": "pocket", "hand": "hand", "two-hand": "two_hand", "trolley": "two_hand", "crane": "equipment"}
+POCKET = {"H-24050", "LG-638"}                       # by hand in the design; eight and six on a page, and lighter than the M24 screws the game pockets
 OLD = {"thruster-unit": ("LG-453", "LG-455-A", "LG-455-B"), "engine-rings": ("LG-441",)}      # models/leg-3d03, the first copy
 HARDWARE = re.compile(r"(H|W|N|D|R|B|OR)-\d")
 TURNED = re.compile(r"(R|B|OR)-\d")
@@ -272,7 +273,7 @@ def author():
             if number in kinds or number in SHARED: continue
             size = [b - a for a, b in zip(node["low"], node["high"])]; dense = next((d for k, d in kit.DENSITY if k in piece.made), 7800)
             spec = steel_spec(number, piece)
-            kinds[number] = dict(family=number, variant="leg-engine", title=f"{number} \u00b7 {named(piece)}", short_title=named(piece), finish=node["finish"] or ("black rubber" if number.startswith("OR-") else "machined steel"), carry_class=CARRY[piece.carry], carry=piece.carry,
+            kinds[number] = dict(family=number, variant="leg-engine", title=f"{number} \u00b7 {named(piece)}", short_title=named(piece), finish=node["finish"] or ("black rubber" if number.startswith("OR-") else "machined steel"), carry_class="pocket" if number in POCKET else CARRY[piece.carry], carry=piece.carry,
                                  kg=float("%.2g" % (node["volume"] * dense)), collision_shapes=[dict(type="box", position=[neat((a + b) / 2) for a, b in zip(node["low"], node["high"])], size=[neat(v) for v in size])], **({"standard_hardware": spec} if spec else {}))
         order.append(dict(sub=sub, page=page.id, title=page.title, control=page.control, where=page.where, waits=subs[sub].waits(next(i for i, g in enumerate(subs[sub].pages) if g is page)), slots=slots))
     parts = {k.lower(): v for k, v in kinds.items()}; audit_standard_hardware(parts)

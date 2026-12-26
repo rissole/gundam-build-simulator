@@ -143,8 +143,7 @@ func tilt_control(id: String) -> Dictionary:
 		if entry.action == "tilt:"+id:return entry
 	return {}
 
-## The stand whose work last asked to be tilted (targeting.gd turn_request() and
-## tilt_would_expose()): its wheel glows with that refusal while the work hangs there.
+## The stand whose work last asked to be tilted (targeting.gd stand_request()): its wheel glows with that refusal while the work hangs there.
 var tilt_asked := ""
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -155,25 +154,13 @@ func refusal_controls(reason: String) -> Array[Dictionary]:
 ## work about (right-handed), or a positive TILT where work only rolls. The tilt
 ## and the bench's own pose tip it.
 func turn_axis(id: String) -> Vector3:
-	var station: Node3D = game.stations[id]
-	var bench: Basis = station.get_parent().global_basis if station.get_parent() is Node3D else Basis.IDENTITY
-	if not rolling(id).is_empty():return (bench*Vector3.RIGHT).normalized()
+	if not rolling(id).is_empty():return tilt_axis(id)
 	var tilt: float = spans[id].tilt if spans.has(id) else stands[id].tilt
-	return (bench*(Basis(Vector3.RIGHT,tilt)*Vector3.UP)).normalized()
+	return (_bench(id)*(Basis(Vector3.RIGHT,tilt)*Vector3.UP)).normalized()
 
-## Which way TURN brings `points` on stand `id`'s work round to face `eye`: the
-## sine of the angle about the turn axis from their mean outward direction to
-## the eye. Positive means the dial's positive way; near zero they face the eye
-## or face straight away, where either way is as short.
-func turn_bias(id: String, points: Array, eye: Vector3) -> float:
-	var axis := turn_axis(id)
-	var pivot: Vector3 = game.stations[id].global_position
-	var outward := Vector3.ZERO
-	for point in points:
-		var offset: Vector3 = point-pivot
-		offset -= axis*offset.dot(axis)
-		if offset.length() > .001:outward += offset.normalized()
-	var toward: Vector3 = eye-pivot
-	toward -= axis*toward.dot(axis)
-	if outward.length() < .001 or toward.length() < .001:return 0.0
-	return outward.normalized().cross(toward.normalized()).dot(axis)
+## The same for a positive TILT.
+func tilt_axis(id: String) -> Vector3:return (_bench(id)*Vector3.RIGHT).normalized()
+
+func _bench(id: String) -> Basis:
+	var bench: Node = game.stations[id].get_parent()
+	return bench.global_basis if bench is Node3D else Basis.IDENTITY

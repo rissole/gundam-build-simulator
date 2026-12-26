@@ -901,14 +901,6 @@ func turn_hint() -> void:
 	stands.drag("turn:prep4",Vector2(.3/stands.SENSITIVITY,0))
 	expect((station.global_transform*held).distance_to(pivot+Basis(axis,.3)*(probe-pivot))<.001,"A positive turn spins the work about turn_axis(), through the station, even tilted")
 	stands.drag("turn:prep4",Vector2(-.3/stands.SENSITIVITY,0))
-	var eye := pivot+Vector3(0,.3,1.5)
-	var behind := pivot+Vector3(.25,0,-.3)
-	var bias: float = stands.turn_bias("prep4",[behind],eye)
-	var flat := func(v: Vector3) -> Vector3:return v-axis*v.dot(axis)
-	var before: float = flat.call(behind-pivot).angle_to(flat.call(eye-pivot))
-	var after: float = flat.call(Basis(axis,signf(bias)*.2)*(behind-pivot)).angle_to(flat.call(eye-pivot))
-	expect(absf(bias)>.2 and after<before,"turn_bias() names the short way round to the eye")
-	expect(absf(stands.turn_bias("prep4",[pivot-(eye-pivot)*.2],eye))<.05,"Straight behind, either way is as short")
 	expect(stands.turn_control("prep4").get("action","")=="turn:prep4" and stands.turn_control("nope").is_empty(),"Each stand names its TURN dial for the manual's cue")
 
 func run() -> void:

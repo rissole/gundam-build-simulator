@@ -223,6 +223,8 @@ ROUTINE = (
     'leg_engine_throttle_test',  # The same engine from its metering valves to the carbon lining; the plug's rings go on at the next bench and it is carried over.
     'leg_engine_chamber_test',  # Its chamber sealed, carried over and pinned all round; the throat opened by the knob and shut by its spring; saved.
     'leg_engine_bell_test',  # Its bell from the bare liner on the next bench to the clamp round its joint.
+    'leg_engine_trolley_test',  # The twelve carbon bricks on one parts trolley, from aisle 1 to the engine on the bench.
+    'leg_engine_arc_test',  # The manual's turn arc on the half-built engine, followed by the TURN dial alone from either side until each place is in sight.
     'leg_engine_head_test',  # Its belt, motor, ignition, cover and valve block; the finished engine lifted.
     # Split from the coil suites.
     'rack_last_coil_input_test',  # The last untouched coil at the rack: built by hand, undone and swapped, parts taken off the floor and the trolley, refused by name.
@@ -342,6 +344,7 @@ STAGED = {
     'parts_trolley_look_test': 'foot',
     'parts_trolley_floor_test': 'foot',
     'parts_trolley_input_test': 'foot',
+    'leg_engine_trolley_test': 'foot',
     'parts_trolley_machines_test': 'left_leg_build',
     'parts_trolley_cart_test': 'left_leg_dock',
     'foot_rig_test': 'actuator',

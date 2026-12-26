@@ -170,6 +170,8 @@ func grasped() -> bool:
 		if lifts():break
 		tried.append(told())
 	expect(lifts(),"aiming at "+build+" targets it: "+"; ".join(tried))
+	var whole: bool = game.model.assemblies[build].slots.values().all(func(uid):return not str(uid).is_empty())
+	if target().get("type","") == "assembly":expect(("Unfinished" in shown()) != whole,build+" is called unfinished only while it is: "+shown().replace("\n"," | "))
 	driver.tap(KEY_E)
 	await frames(3)
 	expect(at(build) == "held","E lifts it off the bench: "+at(build)+" "+toast())

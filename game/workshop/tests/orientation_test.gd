@@ -163,13 +163,16 @@ func run() -> void:
 	expect(screw_cue==["prep5",true,true],"a screw in hand, every seat facing away: turn arc and the TURN dial cued: "+str(screw_cue))
 	expect(await refused_click_holds(game) and game.model.assemblies.drive_cog.slots["H-12025__001"].is_empty(),"clicking the hidden screw seat fits nothing and leaves the stand still")
 	# Off to the side one screw seat is in view: aiming at the hidden one still shows the arc.
+	var stands=game.equipment.get_equipment("work_stands")
+	var part_turn:=.5
+	stands.drag("turn:prep5",Vector2(part_turn/stands.SENSITIVITY,0))
+	await physics_frame
 	var side_feet:=Vector3(-22.65,spec.annex.floor+.03,1.65)
 	await preload("res://tests/kit/player_driver.gd").new(game).stage_aim("hidden screw seat",game.components.slot_point("drive_cog","H-12025__001"),side_feet,20)
-	var side_seen:Array=["H-12025__001","H-12025__002"].map(func(sid):return game.targeting.turn_needed("drive_cog",sid,game.components.slot_point("drive_cog",sid)))
-	expect(side_seen==[true,false] and game.target.get("sid","")=="H-12025__001" and game.manual_placement_guidance.turn_station=="prep5" and game.manual_cue_marker.arc.visible,"one seat in view, aiming at the hidden one: the turn arc shows: "+str([side_seen,game.target.get("sid",""),game.manual_cue_marker.arc.visible]))
+	var side_seen:Array=["H-12025__001","H-12025__002"].map(func(sid):return game.targeting.can_see(game.components.slot_point("drive_cog",sid),game.components.receiving_bodies("drive_cog",sid),game.components.service_access("drive_cog",sid),game.components.sight_depth("drive_cog",sid)))
+	expect(side_seen==[false,true] and game.target.get("sid","")=="H-12025__001" and game.manual_placement_guidance.turn_station=="prep5" and game.manual_cue_marker.arc.visible,"one seat in view, aiming at the hidden one: the turn arc shows: "+str([side_seen,game.target.get("sid",""),game.manual_cue_marker.arc.visible]))
 	game.model.transfer("h-12025","pocket","bin")
-	var stands=game.equipment.get_equipment("work_stands")
-	stands.drag("turn:prep5",Vector2(PI/stands.SENSITIVITY,0))
+	stands.drag("turn:prep5",Vector2((PI-part_turn)/stands.SENSITIVITY,0))
 	await physics_frame
 	expect(seen.call("H-12025__001") and seen.call("H-12025__002"),"turning the stand brings both screw seats round")
 	game.automation.fill("drive_cog",-1,["H-12025__001","H-12025__002"])
