@@ -22,17 +22,18 @@ RUNS = [
  ("chest_front", "The right half's armour (the left half is mirrored by script)", "908-R 909-R 910-R 911-R 912-R 913-R 914-R 915-R 916-R 917-R"),
  ("chest_intake", "The right intake's ochre frame and filter drawer (the left ones are mirrored by script), vanes, catches", "981 982 983 984 852 853 857 858 859 862 864 868 869 873 879-K"),
  ("chest_fan", "The fan's motor, hub, blades and arms", "870 872 876 877 878-A 878-B 879-A"),
- ("chest_hatch", "Hatch armour, both handles, catch, hinge arm", "892-A 892-B 892-C 893-A 893-B 893-C 881-A 881-B 881-C 881-D 884 888 895-A 895-B 896"),
+ ("chest_hatch", "Hatch armour, both handles, catch, hinge arm", "892-A 892-B 892-C 893-A 893-B 893-C 881-A 881-B 881-C 881-D 884 895-A 895-B"),
  ("chest_top_backs", "Roof, collar, right back plate's skins, hook arm (left skins by script)", "930 931 932-A 932-B 992 993 994 929 933-D 933-A 939-R 940-R 941-R 938 943"),
  ("chest_belly", "Belly and panel skins, lower cover; catch arm, lever, tab, hooks", "951-A 951-B 951-C 977-A 978-A 977-G 973-A 973-D 973-E 974-A 964"),
  ("chest_core_frame", "Core frame round the core's door: ivory skins, gunmetal plates, window rims, clamp bar, hanger, cover key (left skins and plates by script)", "335 333 345 323 343 325 326 327 330 321 338 346 347 334 344"),
  ("chest_brackets", "Shoulder socket: tongue head and saddle of its root; bridge, clevises, plug arm and spine that hold its motors", "805 801 834 835 838 831 833"),
  ("chest_neck_box", "The neck's foot, its pins, and the plates and webs of the box between shoulders and head (the left side plate is mirrored by script)", "361 368 367 365 364 354 363 351 352 353 374"),
- ("chest_front_fittings", "The front's rail hook, cam, hatch striker, hinge lug and rain bar", "907 918-A 919-F 920 919-H"),
+ ("chest_front_fittings", "The front's rail hook, cam, hatch striker, hinge lug and rain bar", "907 918-A 919-F 919-H"),
  ("chest_belly_catch", "The belly's catch block and bolt, spring drum, upper cover skin", "971 972 970-B 978-B"),
  ("chest_filter", "The fan's coils, nose plate and guard; filter, stone mesh and wire spring", "871 878-C 879-B 879-G 879-H 879-J"),
  ("chest_beams", "The base's and skeleton's welded box sections and channels, the front's hook rail (left rib post by script)", "111 202 206-R 221 231 251"),
- ("chest_opener", "Clutch and gear carrier of the hatch's opener: waits for its redesign", "885-E 887-A"),
+ ("chest_opener", "The hatch's opener: gears with real teeth, clutch, shaft, the dark roller round it; the pinion and the hinge gear it climbs", "885-B 885-C 885-D 885-E 886-A 886-B 886-C 886-D 886-E 887-A 887-B 887-C 887-D 889-A 889-B 896"),
+ ("chest_hatch_lift", "What carries the hatch: hinge arm and lug, big spring with rod, fork and swan necks, posts and ribs", "888-R 920 889-H 889-G 889-F 889-E 889-D 889-C 899-R 890-D 890-A 890-C 898 883"),
  # Flat parts, one shared brief (model-briefs/30-flat.md) and the facts run.py draws: what the player sees and handles most first
  ("chest_plates_01", "The deck of the base: floors, treads, kerb, their bearers and track beams", "105 127 136 137 133 138 129 134 128 135 125 116 120"),
  ("chest_plates_02", "The skeleton's plates and covers; hatches of the neck's underside", "212 227 223 233 241 244 271 272 273 281 282 213 371 373 235 236"),
@@ -49,10 +50,12 @@ RUNS = [
  ("chest_plates_13", "The screens' frames, backs and feed bars", "651 652 681 682 658 683 663 664 666 684 667 685 669 686 605"),
  ("chest_plates_14", "The cockpit's leather; small parts of seat, sticks and pedals", "572 573 574 576 578 784 779-C 779-D 759 766 732 743 745"),
  ("chest_plates_15", "The core frame's strips, ribs and posts", "324-A 324-B 336-A 336-B 336-C 336-D 337-A 337-B 339 331 332 328"),
- ("chest_plates_16", "The dock's copper: bars, comb, box, socket", "181 182 183 188 185 186 187 193-B 193-C 198-A 198-D 199 461 463 366"),
+ ("chest_plates_16", "The dock's copper: bars, comb, box, socket", "181 182 183 188 185 186 187 193-B 193-C 198-A 198-D 199 461 463"),
  ("chest_plates_17", "The hub's motor and brake; ring, planet and keys of the shoulder", "483 484 486 487 486-A 489 489-A 490 499 817 819 844 845 414"),
- ("chest_plates_18", "Rubber strips and edges", "139 161 349-A 349-B 349-C 349-D 349-E 349-F 895-C 918-C 918-D 928 944"),
+ ("chest_plates_18", "Rubber strips and edges", "161 349-A 349-B 349-C 349-D 349-E 349-F 895-C 918-C 918-D 928 944"),
  ("chest_plates_19", "Damping sheets, seals, buffers, caps of rubber", "919-D 945-A 945-B 945-C 349-H 475 606 670 687 825 891-A 948 962"),
+ ("chest_small_shapes", "Bar spring; the arm's stop blocks with their rubber faces; the dust lip of the shoulder's ball", "957 828 OR-828 843"),
+ ("chest_round_01", "First stage: tie rod, lifting post, ring nut, rubber, springs, cable tray", "130 139 140 261 262 302 303 305 306 307 311 358 366 372"),
 ]
 FAMILY = [("Mirrored lefts", "The right one, mirrored", lambda k, n, q, every: k.endswith("-L") and k[:-1]+"R" in every),
           ("Cables, straps, wires", "Swept along a line: section, line, ends", lambda k, n, q, every: re.search(r" length$|^(Web|Leg|Lap|Shoulder|Pull|Battery) strap$|belt$|[Ww]ires?$|\b[Ll]ead$", n)),
@@ -70,9 +73,9 @@ def sort():
             if p.ready: (leads.add(k[3:]) if p.ready.startswith("Lead") else sealed.setdefault(k[3:], (n, p.name)))
     runs, used, bad = [], {}, []; bearing = lambda name: re.search(r"[Bb]earing|[Bb]all$", name)
     for f, what, ids in RUNS:
-        ids = [k for k, (n, name) in sealed.items() if n in ids[7:].split() and not bearing(name) and not k.endswith("-L")] if ids.startswith("sealed:") else [k if k in own else k+"-R" for k in ids.split()]      # of a mirrored pair the right one is modelled
-        bad += [f"{f}: CH-{k} doesn't exist" for k in ids if k not in own]+[f"CH-{k} is in {used[k]} and {f}" for k in ids if k in used]; used.update({k: f for k in ids}); runs.append((f, what, ids))
-    hard |= {k for k, (n, name) in sealed.items() if bearing(name)}; rest = [k for k in own if k not in used and k not in hard]; fam = collections.OrderedDict((t[0], []) for t in FAMILY)
+        ids = [k for k, (n, name) in sealed.items() if n in ids[7:].split() and not bearing(name) and not k.endswith("-L")] if ids.startswith("sealed:") else [k if k in own or k in hard else k+"-R" for k in ids.split()]      # of a mirrored pair the right one is modelled
+        bad += [f"{f}: CH-{k} doesn't exist" for k in ids if k not in own and k not in hard]+[f"CH-{k} is in {used[k]} and {f}" for k in ids if k in used]; used.update({k: f for k in ids}); runs.append((f, what, ids))
+    hard |= {k for k, (n, name) in sealed.items() if bearing(name)}; hard -= set(used); rest = [k for k in own if k not in used and k not in hard]; fam = collections.OrderedDict((t[0], []) for t in FAMILY)
     for k in rest: fam[next(t[0] for t in FAMILY if k in leads and t[0].startswith("Cables") or t[2](k, own[k][0], own[k][1], own))].append(k)
     return own, hard, used, runs, fam, bad
 def ranges(ks):

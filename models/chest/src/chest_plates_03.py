@@ -165,6 +165,9 @@ def top_lug(o):
     # 9 mm remains between each end flute and the cheek recess.
     for side,y in [('-Y',660), ('+Y',840)]:
         mill(o, side, y, (1423,1477,14868,15041), 12, 22, 3, 15)
+    # A gusset carries the pull from the web into the foot, between its screws.
+    r.join(o, build(('hull', [(x/1000,y/1000,z/1000) for x,z in ((1486,14862),(1513,14862),(1513,14866),(1490,14889),(1486,14889))
+                              for y in (744,756)]), r.parts[o.name].at))
     finish(o, ('-Z',14850), ('+Z',15120))
 
 
@@ -268,6 +271,7 @@ r.shape(121, inner_rail)
 r.shape(122, outer_rear)
 r.shape(123, outer_front)
 r.shape(362, cross_key)
+r.together(242, 'the band lies on the stands before its lugs come')
 r.shape(242, top_lug)
 r.shape(225, column_wedge)
 r.shape(117, tee_nut)
@@ -278,4 +282,4 @@ r.shape(108, shear_key)
 r.shape(375, front_key)
 r.shape(312, end_cap)
 r.shape(357, spoke_key)
-r.finish()
+r.finish(grow={'CH-242':.013})

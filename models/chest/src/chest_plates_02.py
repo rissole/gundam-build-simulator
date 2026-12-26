@@ -130,6 +130,12 @@ def rail_cover(o):
     room(o, '+Y', -1335, (800,960,12920,13522), 8, 24, [0,0,39,39], quality=11)
     room(o, '+Y', -1335, (800,960,13712,14248), 8, 24, 41, quality=11)
     room(o, '+Y', -1335, (800,960,14444,14626), 7, 25, [36,36,0,0], quality=10)
+    # The lip over the rail's open top, 10 thick: two shallow trays with
+    # a rib between them, in line with the web's middle.
+    for x0, x1, clip in ((782,872,[0,0,24,0]), (888,978,[0,0,0,24])):
+        room(o, '+Z', 14660, (x0,x1,-1312,-1118), 3.5, 15, draft=2)
+    # Under the lip, inside the rail's channel, one stiffening rib.
+    r.join(o, r.solid('box', .876, .884, -1.336, -1.150, 14.643, 14.6515, on=o))
     seats(o, ('+Y', -1335))
     sharp(o)
 
@@ -145,8 +151,8 @@ def top_band(o):
     recess(o, plane('-Z',14825), [(1496,-564), (1584,-564), (1627,-521),
            (1627,508), (1562,573), (1562,668), (1478,668), (1453,643),
            (1453,-521)], 7.5, 26, 3, 9)
-    room(o, '-Z', 14825, (1485,1622,730,966), 7, 22, [0,0,43,0])
-    room(o, '-Z', 14825, (1480,1564,-769,-626), 7, 18)
+    room(o, '-Z', 14825, (1485,1622,826,966), 7, 22, [0,0,43,0])
+    room(o, '-Z', 14825, (1452,1512,-769,-626), 7, 18)
     room(o, '+X', 1670, (-731,1000,14756,14834), 8, 21, [0,25,0,25], quality=9)
     room(o, '-X', 1410, (-539,533,14756,14834), 8, 21, [25,0,25,0], quality=9)
     room(o, '-X', 1410, (768,1002,14755,14785), 7, 12)
@@ -501,4 +507,4 @@ r.shape(213, column_rung)
 r.shape(371, underside_cover)
 r.shape(223, beam_web)
 r.shape(373, window_cover)
-r.finish()
+r.finish(budgets={'CH-371':1400})
