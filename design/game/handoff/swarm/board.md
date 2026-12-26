@@ -5,6 +5,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
+**26 Dec ~16:20: batch 27 on main (chest floor racks, W8 45de0e99, all runs green, review fixes in).** FH3 `swarm/FH1` fixes the hoist's three review faults and moves it to [-8.40, 24.63, 90]; then a short recheck and main. CP3 `swarm/CP1` flies the two beams; its rack fixture is replaced by `chest_racks` at the merge; chest pieces CH-241-L, 131, 202 need a prompt when aimed at directly. CH11 `swarm/R1` skeleton and neck crane lifts; base final in `CH10-handoff.md`. M3y `swarm/M3` briefs `chest_opener`, `chest_hatch_lift`. **Models still open:** those 30 parts, lifting bar, about 200 small scripted numbers (hardware, springs, cables, gears).
+
 **26 Dec ~15:10, running (packet / branch):** CP2 `swarm/CP1` stage `chest_base`, pages `first` and `keys` only. FH2 `swarm/FH1` finishes the floor hoist (home provisional, one island red on purpose). W8c `swarm/W8` moves the racks out of the crane rides and joins them to stands (fresh boot 70 islands, 10 gaps; core stage must reach 66); then a reviewer. CH9 `swarm/R1` crane lifts by magnets. M3z `swarm/M3` last model briefs, threads for the 15 hoist parts; Astra on `chest_filter`.
 **Decided by the coordinator:** the accepted crane keeps its magnets, no hook; eyes and threads only for hoist parts; for the few parts without a flat place one steel lifting bar with chains hangs from the magnets. **Sets 01 to 19 of the flat parts all PASS.** Batch 26 on main (f0fc758a), main's run green.
 **Next when a slot is free:** reviewers for W8, FH1, CP1; merge order W8, FH1 (set hoist home from W8's handoff), CP1; then CP3 (cross, flange, shear and on); leg engine look review and its Integration packet.
