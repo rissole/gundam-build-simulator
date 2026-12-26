@@ -15,9 +15,9 @@ Build Sequence decided on the crane. The first engine weighs at least 502.8 kg b
 
 ## 2. Supply the second engine assembled on its stand from the start
 
-Build Sequence chose one full bench build followed by two installations. Repeating all 27 pages adds little variety. EN4 must change staging, storage and handling together. Keep the first 203 EA identities loose and preinstall the 203 EB identities, including the three children. No loose duplicates, substitute manual progress or extra LG-450 stock. Verify shared hardware and every stage start.
+Build Sequence chose one full bench build followed by two installations. Repeating all 27 pages adds little variety. EN4 changes staging, storage and handling together. Keep the first 203 EA identities loose and preinstall the 203 EB identities, including the three children. No loose duplicates, substitute manual progress or extra LG-450 stock. Verify shared hardware and every stage start.
 
-Check the proposed stand at (24.5, 9.2) as a crane source. A 700 mm opening supports the 704 mm flange by only 2 mm per side. Try a 640 mm bore and verify head clearance. The first engine goes to the upper seat and the second to the lower seat.
+The original position at (24.5, 9.2) left a narrow gap. The stand now adjoins Workbench 1 at (23.64, 4.4). The 640 mm opening clears the 636 mm head and the pads support the chamber shoulder. See the [installation handoff](EN4-handoff.md). The first engine goes to the upper seat and the second to the lower seat.
 
 ## 3. How should heavy parts move during the build?
 
