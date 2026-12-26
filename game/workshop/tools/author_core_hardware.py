@@ -53,20 +53,20 @@ TURNED = {"PC-F12X25": flush(.012, .025, .024, .007, .008), "PC-F8X16": flush(.0
           "PC-D12X25": dowel(.012, .025)}
 
 
-def point(ring, i):
+def point(ring, i, sides=SIDES):
     radius, y, hexagonal = ring
-    a = 2 * math.pi * i / SIDES
+    a = 2 * math.pi * i / sides
     if hexagonal:               # `radius` is half the width across the flats
         radius /= math.cos((a % (math.pi / 3)) - math.pi / 6)
     return (radius * math.cos(a), y, radius * math.sin(a))
 
 
-def turned(profile):
+def turned(profile, sides=SIDES):
     """Positions, normals and triangles, wound counterclockwise seen from outside."""
     P, N, T = [], [], []
     for a, b in zip(profile, profile[1:]):
-        for i in range(SIDES):
-            quad = [point(a, i), point(b, i), point(b, i + 1), point(a, i + 1)]
+        for i in range(sides):
+            quad = [point(a, i, sides), point(b, i, sides), point(b, i + 1, sides), point(a, i + 1, sides)]
             faces = [f for f in ((0, 2, 1), (0, 3, 2)) if len({tuple(round(c, 7) for c in quad[k]) for k in f}) == 3]
             for f in faces:
                 p = [quad[k] for k in f]
@@ -95,8 +95,9 @@ def weld(P, N, T):
     return out
 
 
-def build():
-    doc = dict(asset=dict(version="2.0", generator="author_core_hardware.py"), scene=0, scenes=[dict(nodes=[])],
+def build(turn=TURNED, taken=TAKEN, finish={}, sides={}, generator="author_core_hardware.py"):
+    """The GLB of plain hardware; author_chest_hardware.py turns the chest's with its own tables."""
+    doc = dict(asset=dict(version="2.0", generator=generator), scene=0, scenes=[dict(nodes=[])],
                nodes=[], meshes=[], materials=[], accessors=[], bufferViews=[], buffers=[{}])
     blob = bytearray()
     names = {}
@@ -127,7 +128,7 @@ def build():
 
     width = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
     many = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4)
-    for kind, (path, name, shift) in TAKEN.items():
+    for kind, (path, name, shift) in taken.items():
         data, binary = read(ASSETS / path)
         source = next(n for n in data["nodes"] if n.get("extras", {}).get("instance_id", n["name"]) == name)
 
@@ -140,8 +141,8 @@ def build():
 
         node(kind, [dict(attributes={k: copy(v) for k, v in sorted(p["attributes"].items())}, indices=copy(p["indices"]),
                          material=material(data["materials"][p["material"]]["name"])) for p in data["meshes"][source["mesh"]]["primitives"]], shift)
-    for kind, profile in TURNED.items():
-        P, N, T = weld(*turned(profile))
+    for kind, profile in turn.items():
+        P, N, T = weld(*turned(profile, sides.get(kind, SIDES)))
         pack = lambda rows, form: b"".join(struct.pack(form, *row) for row in rows)  # noqa: E731
         uv = [((p[0] + p[2]) * 4, p[1] * 4) for p in P]            # the kit's detail, 4 repeats a metre
         axis = [[min(p[c] for p in P) for c in range(3)], [max(p[c] for p in P) for c in range(3)]]
@@ -149,7 +150,7 @@ def build():
                                          NORMAL=accessor(pack(N, "<3f"), "VEC3", 5126, len(P)),
                                          POSITION=accessor(pack(P, "<3f"), "VEC3", 5126, len(P), *axis),
                                          TEXCOORD_0=accessor(pack(uv, "<2f"), "VEC2", 5126, len(P))),
-                         indices=accessor(pack([(i,) for i in T], "<H"), "SCALAR", 5123, len(T)), material=material("K.Frame"))])
+                         indices=accessor(pack([(i,) for i in T], "<H"), "SCALAR", 5123, len(T)), material=material(finish.get(kind, "K.Frame")))])
     doc["buffers"][0]["byteLength"] = len(blob) + (-len(blob) % 4)
     return encode(doc, bytes(blob))
 
