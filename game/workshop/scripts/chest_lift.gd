@@ -4,8 +4,9 @@ extends "res://scripts/equipment.gd"
 ## the frame meets the plate (the rubber rings touch) and takes it down with it;
 ## coming up it leaves the plate flush with the floor. It runs only while Up or
 ## Down is held on the pendant, which comes along in the hand as far as its cable
-## goes, so the player can ride the plate. A ladder in the pit's wall is the way
-## out for whoever stands on the lowered plate.
+## goes, so the player can ride the plate. The boom it hangs from turns after the
+## hand and stays where it was left. A ladder in the pit's wall is the way out for
+## whoever stands on the lowered plate. It stops short of whatever is in its way.
 ## Numbers and solids: workshop-layout.json workshop.chest_lift, in this node's
 ## frame (author_workshop_blockout.py chest_lift()).
 const RigKit = preload("res://scripts/rig_kit.gd")
@@ -14,6 +15,7 @@ const RigSounds = preload("res://scripts/rig_sounds.gd")
 const HoldButton = preload("res://scripts/equipment_button.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
+const Names = preload("res://scripts/player_names.gd")
 ## Seconds from rest to full speed, and from full speed to rest.
 const PICK_UP = .25
 const BRAKE = .3
@@ -26,16 +28,32 @@ const BUTTON_SINK = .005
 const BUTTON_RADIUS = .045
 ## The player's feet this far under the floor count as in the pit.
 const IN_PIT = .25
+## It stops this far before what is in its way.
+const CLEAR = .03
+## What stands on the closed plate is looked for this high above it.
+const STANDING = 1.0
+## The boom's turn from its front (to -z), kept over the lift's own ground, and how
+## fast the hand draws it round. Nearer the post than this, the hand gives no direction.
+const BOOM_TURN = [-15.0,180.0]
+const BOOM_FOLLOW = 4.0
+const BOOM_SPEED = 1.6
+const BOOM_NEAR = .3
+## A load the crane carries within this of the lift sends the boom to its front.
+const CRANE_NEAR = 4.5
 const CABLE_LINKS = 14
 const CABLE_RADIUS = .009
 const READY = Color("7fd47a")
 const DARK = Color("2f383c")
+const HELD = Color("e0503c")
 
 var data: Dictionary
 var head: AnimatableBody3D
 var plate: AnimatableBody3D
 var pendant: Node3D
 var ladder: Node3D
+var boom: AnimatableBody3D
+## The boom's turn from its front, in radians.
+var boom_yaw := 0.0
 ## The frame's height, and its speed as a share of the full speed, up positive.
 var height := 0.0
 var rate := 0.0
@@ -43,14 +61,22 @@ var moving: bool:
 	get:return rate != 0.0
 ## The way its held button runs it: 1 up, -1 down, 0 let go.
 var way := 0
+## Why it stands though a button is held.
+var blocked_reason := ""
 ## Its cable ran out in this hold: a fresh press takes it again.
 var _spent := false
 var _buttons: Dictionary = {}
 var _lamps: Array[MeshInstance3D] = []
 var _lit: Material
 var _dark: Material
+var _held: Material
+## This tick's obstruction by way, so the prompt and the motion ask once.
+var _asked: Dictionary = {}
+var _asked_at := -1
 var _cable: MultiMesh
 var _cable_out: Vector3
+## Where the pendant hangs: on the boom, and from there in the lift's frame.
+var _hang: Transform3D
 var _rest: Transform3D
 var _hum: AudioStreamPlayer3D
 var _knock: AudioStreamPlayer3D
@@ -61,8 +87,9 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	position = _vec(data.origin)
 	height = float(data.head[1])
 	_lit = game.material(READY,0.0,true);_dark = game.material(DARK,0.0)
+	_held = game.material(HELD,0.0,true)
 	var fixed := _body(StaticBody3D.new(),"ChestLiftFixed")
-	for model in ["pit","ground","power","boom"]:
+	for model in ["pit","ground","power"]:
 		var at := _vec(data.poses[model])
 		RigKit.add(fixed,"lift_"+model,str(model).capitalize(),Transform3D(Basis.IDENTITY,at))
 		_solids(fixed,data.solids[model],at)
@@ -73,6 +100,9 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	RigKit.add(plate,"lift_plate","Plate");_solids(plate,data.solids.plate)
 	RigKit.add(head,"lift_head","Head").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_solids(head,data.solids.head)
+	boom = _body(AnimatableBody3D.new(),"ChestLiftBoom")
+	boom.position = _vec(data.poses.boom)
+	RigKit.add(boom,"lift_boom","Boom");_solids(boom,data.solids.boom)
 	_pendant()
 	_hum = _sound(head);_hum.stream = RigSounds.stream("hum")
 	_knock = _sound(head)
@@ -117,21 +147,21 @@ func _pit(fixed: Node3D) -> void:
 
 func _pendant() -> void:
 	pendant = Node3D.new();pendant.name = "Pendant";add_child(pendant)
-	_rest = Transform3D(Basis(Vector3.UP,deg_to_rad(float(data.pendant_yaw))),_vec(data.poses.pendant))
-	pendant.transform = _rest
+	_hang = Transform3D(Basis(Vector3.UP,deg_to_rad(float(data.pendant_yaw))),_vec(data.poses.pendant)-boom.position)
 	RigKit.add(pendant,"lift_pendant","Pendant")
 	_lamps.append(RigKit.lens(pendant,"lift_pendant","Lamp"))
 	for run in {"Up":1,"Down":-1}:
 		var button := RigKit.add(pendant,"lift_pendant",run)
 		HoldButton.set_hold_handler(button,_hold.bind(1 if run == "Up" else -1))
 		_buttons[run] = button
-	_cable_out = _vec(data.poses.boom)+RigKit.at("lift_boom","Cable_Out").origin
 	var link := CylinderMesh.new();link.top_radius = CABLE_RADIUS;link.bottom_radius = CABLE_RADIUS
 	link.height = 1;link.radial_segments = 6;link.rings = 1
 	_cable = MultiMesh.new();_cable.transform_format = MultiMesh.TRANSFORM_3D;_cable.mesh = link
 	_cable.instance_count = CABLE_LINKS
 	var drawn := MultiMeshInstance3D.new();drawn.name = "PendantCable";drawn.multimesh = _cable
 	drawn.material_override = game.material(Color("1c2025"),0.0);add_child(drawn)
+	_turn_boom(0.0)
+	pendant.transform = _rest
 
 static func _vec(at: Array) -> Vector3:return Vector3(at[0],at[1],at[2])
 
@@ -148,7 +178,7 @@ func controls() -> Array[Dictionary]:
 	return result
 
 func action_error(action: String) -> String:
-	if action in ["up","down"]:return ""
+	if action in ["up","down"]:return _obstruction(1 if action == "up" else -1)
 	if action != "climb":return super(action)
 	if not in_pit():return "Climb out from the lowered plate."
 	var body := BoxShape3D.new();body.size = Vector3(.7,1.6,.7)
@@ -170,11 +200,11 @@ func in_pit() -> bool:
 	return feet.y < -IN_PIT and feet.x > pit[0] and feet.x < pit[1] and feet.z > pit[2] and feet.z < pit[3]
 
 func _hold(held: bool, _delta: float, run: int) -> void:
-	if not held:way = 0;_spent = false;return
+	if not held:way = 0;_spent = false;blocked_reason = "";motion_obstruction = {};return
 	if _spent:return
 	var post := global_transform*_vec(data.poses.power)
 	var reach := Vector2(game.camera.global_position.x-post.x,game.camera.global_position.z-post.z).length()
-	if reach > float(data.cable):way = 0;_spent = true;return
+	if reach > float(data.cable):way = 0;_spent = true;blocked_reason = "";return
 	if way == 0:_play("clack" if _at_stop(run) else "clunk")
 	way = run
 
@@ -189,6 +219,7 @@ func physics(delta: float) -> void:
 	rate = move_toward(rate,float(way),delta/(PICK_UP if way != 0 else BRAKE))
 	var run := int(signf(rate))
 	if run != 0:_travel(run,delta)
+	_follow_hand(delta)
 	_pose_pendant(delta)
 
 func _travel(run: int, delta: float) -> void:
@@ -196,6 +227,10 @@ func _travel(run: int, delta: float) -> void:
 	var left := absf(stop-height)
 	# It slows before a stop as it does when let go.
 	rate = run*minf(absf(rate),sqrt(2*left/(speed*BRAKE)))
+	blocked_reason = _obstruction(run)
+	if not blocked_reason.is_empty():
+		if absf(rate) > .2:_play("clunk")
+		rate = 0.0;return
 	var before := plate.position.y
 	height = move_toward(height,stop,absf(rate)*speed*delta)
 	if absf(stop-height) < AT_STOP:
@@ -204,11 +239,145 @@ func _travel(run: int, delta: float) -> void:
 	_pose()
 	if (before < 0) != (plate.position.y < 0):_play("clunk")
 
+## Why it can't go on, 1 up or -1 down, from where it stands; "" when the way is clear.
+func _obstruction(run: int) -> String:
+	if _asked_at != Engine.get_physics_frames():_asked = {};_asked_at = Engine.get_physics_frames()
+	if not _asked.has(run):
+		motion_obstruction = {}
+		_asked[run] = _in_the_way(run)
+	return _asked[run]
+
+func _in_the_way(run: int) -> String:
+	if _at_stop(run):return ""
+	var next := move_toward(height,float(data.head[1 if run > 0 else 0]),CLEAR)
+	var meet: float = data.meet
+	var error := _on_plate() if run < 0 else ""
+	# The frame by itself, over the plate: whoever stands on the frame goes along.
+	var from := maxf(height,meet);var to := maxf(next,meet)
+	if error.is_empty() and from != to:
+		var riding: Array[CollisionObject3D] = []
+		if EquipmentRegistry.rider_floor(game) == head:riding = _riders()
+		error = _sweep(run,from,to,[head],riding)
+	# Both together, with all that stands on them. Nothing is under the plate.
+	from = minf(height,meet);to = minf(next,meet)
+	if error.is_empty() and from != to:error = _sweep(run,from,to,[head,plate],passengers())
+	return error
+
+func _riders() -> Array[CollisionObject3D]:
+	var riding: Array[CollisionObject3D] = [game.player]
+	if carried_body() != null:riding.append(carried_body())
+	return riding
+
+func _own() -> Array[RID]:
+	var own: Array[RID] = []
+	Sweep.collect_rids(self,own)
+	return own
+
+func _sweep(run: int, from: float, to: float, bodies: Array, riding: Array[CollisionObject3D]) -> String:
+	var shapes: Array[Dictionary] = [];var inverse := global_transform.affine_inverse()
+	var ignored := _own()
+	for body in bodies:Sweep.collect_shapes(body,inverse,shapes)
+	for body in riding:
+		Sweep.collect_rids(body,ignored)
+		if run > 0:Sweep.collect_shapes(body,inverse,shapes)
+	# A little inside the solids, so what only touches their sides stops nothing.
+	var pose := func(p):return global_transform.translated(Vector3.UP*(lerpf(from,to,p)-height))
+	while true:
+		var hit: Dictionary = Motion.sweep(self,[{"shapes":shapes,"linear":true,"margin":-.002}],1,pose,ignored)
+		if hit.is_empty():return ""
+		var body: Object = hit.get("collider")
+		# A part lying anyhow on the plate moves with it, settled or not.
+		if not plate in bodies or not _lies_on_plate(body) or ignored.has(body.get_rid()):return _refusal(body,run,str(hit.error))
+		motion_obstruction = {}
+		ignored.append(body.get_rid())
+	return ""
+
+## A loose part lying on the plate and not over its edge.
+func _lies_on_plate(body: Object) -> bool:
+	if not body is WorkshopPart or not body.collision_layer & PhysicsLayers.LOOSE_PARTS or body == carried_body():return false
+	var area: AABB = cargo_decks()[0].bounds
+	var lies: AABB = plate.global_transform.affine_inverse()*body.global_transform*SolidHandling.bounds(body)
+	return lies.position.x > area.position.x and lies.end.x < area.end.x and lies.position.z > area.position.z and lies.end.z < area.end.z
+
+## One of the refusals for a `body` in its way; `other` for anything they don't name.
+func _refusal(body: Object, run: int, other: String) -> String:
+	if body == game.player or (body != null and body == carried_body()):
+		return "Step out from under the lift frame." if run < 0 else "Step clear of the lift frame."
+	var named: String = Names.obstacle(game.model,body)
+	if named == Names.EQUIPMENT.parts_trolley:return "Roll the parts trolley off the lift."
+	if named == Names.EQUIPMENT.mobile_platform:return "Move the mobile platform off the lift."
+	if named == Names.EQUIPMENT.service_crane:return Motion.CRANE_IN_THE_WAY
+	if body is CollisionObject3D and body.collision_layer & (PhysicsLayers.LOOSE_PARTS | PhysicsLayers.ASSEMBLIES) and not named.is_empty():
+		return "Move the loose %s off the lift."%Names.inline(named)
+	return other
+
+## What the closed plate can't take down with it: a machine or a build standing on it,
+## or a loose part lying half on the floor.
+func _on_plate() -> String:
+	if plate.position.y < 0:return ""
+	var area: AABB = cargo_decks()[0].bounds
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = BoxShape3D.new();query.shape.size = Vector3(area.size.x,STANDING,area.size.z)
+	query.transform = plate.global_transform*Transform3D(Basis.IDENTITY,Vector3(area.get_center().x,.02+STANDING/2,area.get_center().z))
+	query.exclude = _own();query.collision_mask = PhysicsLayers.WORLD | PhysicsLayers.LOOSE_PARTS | PhysicsLayers.ASSEMBLIES
+	var loose := ""
+	for hit in get_world_3d().direct_space_state.intersect_shape(query,32):
+		var body: CollisionObject3D = hit.collider
+		if body == carried_body() or _lies_on_plate(body):continue
+		var error := _refusal(body,-1,"")
+		# A machine is named before what lies on it.
+		if not error.is_empty() and body.collision_layer & PhysicsLayers.WORLD:return error
+		if not error.is_empty():loose = error
+	return loose
+
+## Why a machine on wheels can't stand at `pose`: its footprint is over the open pit.
+func pit_error(footprint: AABB, pose: Transform3D) -> String:
+	if plate.position.y >= 0:return ""
+	var hole: Array = data.hole
+	var pit := PackedVector2Array([Vector2(hole[0],hole[2]),Vector2(hole[1],hole[2]),Vector2(hole[1],hole[3]),Vector2(hole[0],hole[3])])
+	var wheels := PackedVector2Array()
+	for corner in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,1)]:
+		var at := pose*(footprint.position+footprint.size*Vector3(corner.x,0,corner.y))
+		wheels.append(Vector2(at.x,at.z))
+	return "" if Geometry2D.intersect_polygons(pit,wheels).is_empty() else "Raise the chest lift first."
+
 func _pose() -> void:
 	head.position.y = height
 	plate.position.y = minf(0.0,height-float(data.meet))
 	_pose_pendant(0.0)
 	if game.get("equipment") != null:game.equipment.carrier_moved(equipment_id)
+
+## The boom points at the hand that holds the pendant, and stays where it was left;
+## a load coming on the crane sends it to its front, out of the load's way.
+func _follow_hand(delta: float) -> void:
+	var goal := boom_yaw
+	if way != 0:
+		var hand: Vector3 = boom.get_parent().to_local(game.camera.global_position)-boom.position
+		if Vector2(hand.x,hand.z).length() > BOOM_NEAR:goal = atan2(-hand.x,-hand.z)
+	elif _crane_near():goal = 0.0
+	var low := deg_to_rad(BOOM_TURN[0]);var high := deg_to_rad(BOOM_TURN[1])
+	var middle := (low+high)/2
+	goal = clampf(wrapf(goal,middle-PI,middle+PI),low,high)
+	if is_equal_approx(goal,boom_yaw):return
+	var step := clampf((goal-boom_yaw)*(1-exp(-BOOM_FOLLOW*delta)),-BOOM_SPEED*delta,BOOM_SPEED*delta)
+	# Something as high as the boom stops it; the cable reaches on.
+	var next := Transform3D(Basis(Vector3.UP,boom_yaw+step),boom.position)
+	var ignored := _own()
+	for solid in boom.get_children():
+		if solid is CollisionShape3D and not Motion.overlap(self,solid.shape,global_transform*next*solid.transform,ignored).is_empty():
+			motion_obstruction = {};return
+	_turn_boom(boom_yaw+step)
+
+func _turn_boom(yaw: float) -> void:
+	boom_yaw = yaw;boom.rotation.y = yaw
+	_rest = boom.transform*_hang
+	_cable_out = boom.transform*RigKit.at("lift_boom","Cable_Out").origin
+
+func _crane_near() -> bool:
+	var crane = game.equipment.get_equipment("service_crane") if game.get("equipment") != null else null
+	if crane == null or not crane.moving or crane.attached_count() == 0:return false
+	var away: Vector3 = crane.current_load_pose().origin-global_position
+	return Vector2(away.x,away.z).length() < CRANE_NEAR
 
 ## In the hand while a button is held, else back on its hook under the boom.
 func _pose_pendant(delta: float) -> void:
@@ -217,7 +386,7 @@ func _pose_pendant(delta: float) -> void:
 	pendant.transform = pendant.transform.interpolate_with(goal,1-exp(-FOLLOW*delta))
 	for run in _buttons:
 		_buttons[run].position.z = -BUTTON_SINK if way == (1 if run == "Up" else -1) else 0.0
-	for lamp in _lamps:lamp.material_override = _dark if moving else _lit
+	for lamp in _lamps:lamp.material_override = _held if not blocked_reason.is_empty() else _dark if moving else _lit
 	if moving != _hum.playing:
 		if moving:_hum.play()
 		else:_hum.stop()
@@ -237,3 +406,23 @@ func carries(body: CollisionObject3D) -> bool:return body == plate or body == he
 func cargo_decks() -> Array[Dictionary]:
 	var box: Array = data.solids.plate[0]
 	return [{"body":plate,"bounds":AABB(Vector3(box[0],-.01,box[4]),Vector3(box[1]-box[0],.06,box[5]-box[4]))}]
+
+# Saving ---------------------------------------------------------------------
+func capture() -> Dictionary:return {"version":1,"height":height,"boom":boom_yaw}
+
+## The plate and whoever rides it are saved where they are.
+func saves_in_motion() -> bool:return true
+
+func validate(saved: Variant, _candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+	if not PoseCodec.same_keys(saved,["version","height","boom"]) or saved.version != 1:return ["Invalid chest lift snapshot."]
+	if not PoseCodec.number(saved.height) or saved.height < data.head[0] or saved.height > data.head[1]:return ["Chest lift height exceeds its limits."]
+	if not PoseCodec.number(saved.boom) or saved.boom < deg_to_rad(BOOM_TURN[0])-.001 or saved.boom > deg_to_rad(BOOM_TURN[1])+.001:return ["Chest lift boom exceeds its limits."]
+	return []
+
+func apply(saved: Dictionary) -> void:
+	if not validate(saved).is_empty():return
+	way = 0;_spent = false;rate = 0.0;blocked_reason = "";motion_obstruction = {};_asked = {}
+	height = saved.height
+	_turn_boom(saved.boom)
+	pendant.transform = _rest
+	_pose()

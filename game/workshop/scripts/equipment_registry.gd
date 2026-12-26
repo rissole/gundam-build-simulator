@@ -423,8 +423,8 @@ func save_capture(skipped: Array = []) -> Dictionary:
 		var moving: bool = equipment.get("moving") == true
 		var state: Dictionary = (_rest[id] if moving and _rest.has(id) and not equipment.saves_in_motion() else equipment.capture()).duplicate(true)
 		if moving and equipment.saves_in_motion():
-			state.moving = false
-			state.blocked_reason = ""
+			for still in [["moving",false],["blocked_reason",""]]:
+				if state.has(still[0]):state[still[0]] = still[1]
 		result[id] = state
 	return result
 

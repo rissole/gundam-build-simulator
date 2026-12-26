@@ -4,7 +4,6 @@ extends "res://tests/kit/stage_section.gd"
 ## the plate and the ride to the bottom; the lowered plate's edges; out by the
 ## ladder, refused while its way is blocked; Up in two holds; and the pendant's
 ## cable running out. Positions here are in the lift's frame.
-const EYE_TO := Vector3(-3.5,0,5.75)
 var driver: RefCounted
 var lift: Node3D
 
@@ -33,8 +32,11 @@ func closed_pit() -> void:
 		low = minf(low,feet().y);high = maxf(high,feet().y)
 	expect(low > -.03 and high < .03,"level with the floor, %.3f to %.3f"%[low,high])
 
+## Up to the pendant, which hangs where its boom was left.
 func to_pendant(button: String) -> void:
-	expect(await driver.walk(at(2.9,-3.9)) and await driver.walk(EYE_TO),"the player walks up to the pendant")
+	var out: Vector3 = lift._rest.origin-lift.boom.position;out.y = 0
+	var goal: Vector3 = (lift.global_position+lift.boom.position)*Vector3(1,0,1)+out*2.0
+	expect(await driver.walk(at(2.9,-3.9) if lift.boom_yaw < .7 else at(2.4,-2.6)) and await driver.walk(goal),"the player walks up to the pendant")
 	driver.look(button_point(button))
 	await driver.frames(3)
 	expect(str(game.target.get("action","")) == button.to_lower(),button+" is aimed at: "+str(game.target.get("action",""))+", "+shown())

@@ -211,7 +211,10 @@ func drive(input: Vector2, delta: float) -> void:
 	for body in passengers():Sweep.collect_shapes(body,from.affine_inverse(),shapes)
 	var hit = Nudge.move(self,shapes,destination,without_passengers(hardware()))
 	blocked_reason = hit.get("error","")
-	if hit.is_empty():
+	var chest_lift = game.equipment.get_equipment("chest_lift")
+	if hit.is_empty() and chest_lift != null:
+		blocked_reason = chest_lift.pit_error(AABB(Vector3(-spec.size[0]/2,0,-spec.size[1]/2),Vector3(spec.size[0],0,spec.size[1])),destination)
+	if blocked_reason.is_empty():
 		global_transform = destination
 		for wheel in wheels:
 			wheel.rotate_x(-(speed+turn_speed*wheel.position.x)*dt/TIRE_RADIUS)
