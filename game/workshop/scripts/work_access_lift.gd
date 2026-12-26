@@ -219,6 +219,14 @@ func _make_guides(steel: Material, yellow: Material) -> void:
 		drive.rotation.z = PI/2
 		carrier.add_child(drive)
 
+## What the car and its guides take of the hall, floor to the head of a person in the
+## car at its height or the top of the guides, in the world. Open air inside.
+const HEADROOM = 2.0
+func shaft() -> AABB:
+	var ground: Array = layout_options.get("shaft_size",[deck_size.x,deck_size.y])
+	var top: float = maxf(layout_options.get("guide_top",stops[-1]+1.4),height+HEADROOM)
+	return global_transform*AABB(Vector3(-ground[0]/2.0,0,-ground[1]/2.0),Vector3(ground[0],top,ground[1]))
+
 func _solid(parent: CollisionObject3D, at: Vector3, size: Vector3, mat: Material) -> CollisionShape3D:
 	var visual = game.box(parent,at,size,mat)
 	if size in [Vector3(.10,.30,.24),Vector3(.36,.52,.12),Vector3(.12,.52,.36)]:

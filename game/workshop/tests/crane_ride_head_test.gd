@@ -4,6 +4,10 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## held keys fly it. Their rides on from there are the journey diagnostic's.
 const ROUND := -2.5
 const HIGH := 6.0
+const CAR := {"head_left":1,"head_right":2}
+## What stops a piece taken low and straight. The two sides stand nested.
+const LIFT := "Steer the crane round the left lift."
+const TOLD := {"head_left":["Raise the crane over the right wraparound side.",LIFT]}
 const BASE: Array[String]=["head_baseplate","head_left","head_right","head_top"]
 
 func run() -> void:
@@ -29,7 +33,11 @@ func piece(uid: String) -> bool:
 	var key: String=uid+"_to_fixture"
 	var stand: Vector3=AssemblyRuntime.vec(crane.tasks[key].source_pose.position)
 	var by: Array[Vector2]=[Vector2(ROUND,stand.z),Vector2(ROUND,AssemblyRuntime.vec(crane.tasks[key].receiver_pose.position).z)]
-	if not await ride_route(key,NAN,Vector3.ZERO,HIGH,by):return false
+	# The left lift's car stands wherever its last rider left it.
+	var lift=game.equipment.get_equipment("left_lift");var stop: float=lift.stops[CAR.get(uid,0)]
+	lift.apply({"height":stop,"destination":stop,"moving":false})
+	var told: Array[String]=[];told.assign(TOLD.get(uid,[LIFT]))
+	if not await ride_route(key,NAN,Vector3.ZERO,HIGH,by,told):return false
 	return done(stages._transfer(uid),uid+" goes up to the robot")
 
 func done(error: String, label: String) -> bool:

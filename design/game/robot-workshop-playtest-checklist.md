@@ -176,6 +176,9 @@ The lead found the gates, plates and screen theme fit the hall in the first pict
 They made room for the chest's build lift. All seven rides pass their tests by the ride's own controls; not played.
 - [ ] **Load:** "Pauldron fitting" (`./play.command -- --stage=pauldrons`). **Go to:** the first step, as the stage loads.
   **Judge:** is it clear how to steer round the left lift to the pauldron and back?
+- Text, by crane: into a lift or its shaft, "The crane hits the work lift. Send it back." or nothing → "Steer the crane round
+  the left lift." Into a load on its stand or a build in a rig, "Move the component out of the travel area." → "Raise the crane
+  over the head baseplate.", or "The crane hits the head baseplate. Send it back." where it can't go over.
 
 ## Crane teleporter — 2026-12-26
 
