@@ -14,7 +14,7 @@ the hook hangs 1.55 m ahead.
 
 **States:** empty; hooked and slack (part stands, hook moves); hanging (part swings under the hook and turns after the machine).
 Pumping draws the chain tight, then the part comes up and swings in under the hook. Lowered onto flat ground it stands, the
-chain goes slack, and only then it can be unhooked. A frame on the ground shows where it will stand: green if it can.
+chain goes slack (each leg's links then lie at their true length, on the part's face), and only then it can be unhooked. A frame on the ground shows where it will stand: green if it can.
 
 **Refused:** rolling with the part hooked and standing; hooking from too high, too low or beside the part; unhooking in the
 air; setting down on an edge; anything in the way of machine, arm or part, up, down or along (it stops, never pushes).
@@ -47,14 +47,10 @@ Pictures: `floor-hoist`, `floor-hoist-controls`, `floor-hoist-slack`, `floor-hoi
 **Models:** `models/rigs/chest-hoist` is swarm/R1's commit 23dc2e4e, no shared faces; its GLBs are copied to `assets/rig-kit` (`hoist_*` as `floor_hoist_*`).
 
 **Next, seen in the pictures**
-- **The slack chain isn't slack.** `_pose_load()` draws each leg straight and shrinks it to fit (69 % at .12 slack), so its links get small. The
-  leg meshes (`chain_sling`, `Leg_L`, `Leg_R`) are separate closed links, .026 apart along the leg, the last .10 (from .237) the hook. Split each into
-  its connected pieces once; while slack, lay them along a hanging line of the true length (.340) from ring to eye that rests on the part's face
-  (radius .011), worked out only when the slack or the hook's place changes. Tight, keep the whole mesh. Then photograph `floor-hoist-slack` again.
 - **CH-222's eyes stand over its recess,** their threads bare in the air. The places come from swarm/R1's `eyes.csv`; the block has no boss there. For
   the modelling lead.
 
 **Open**
-- CH-107__002 goes in upside down (turned 180 degrees about z): it must hang by eyes on its other face. `loads` has one set of eyes a kind.
+- CH-107__002 goes in upside down (turned 180 degrees about z): it must hang by eyes on its other face. `loads` has one set of eyes a kind. Wanted: a set per copy in the row (default the one set), the upward face used, both copies checked in `floor_hoist_input_test`. Not started.
 - No manual step uses the hoist yet. A step cues it with `machine: floor_hoist` and `command: push, pump, lower, hook` or `unhook`.
 - New texts are in the playtest checklist, "Floor hoist".
