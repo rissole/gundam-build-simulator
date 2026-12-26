@@ -2,7 +2,6 @@ extends RefCounted
 ## The power core's waiting rack, between the benches and the rig: 23 named places
 ## (workshop-layout.json core_rack, from tools/core_storage.py), one for each
 ## finished sub-assembly. The rack itself is layout solids; this puts builds on it.
-## The second calf engine's stand (engine_stand.gd) is one more place.
 ##
 ## A build with a place has its home there: `home()` stands it in its place whenever
 ## components.place_at_home() would, so a new build, a loaded one and one that
@@ -14,15 +13,11 @@ const PlayerNames = preload("res://scripts/player_names.gd")
 ## {build id: {name, build, position (the middle of the place's floor), size, home_rotation_degrees}}.
 static func places() -> Dictionary:
 	var out := {}
-	for place in _all():out[place.build] = place
+	for place in Layout.layout().workshop.core_rack.places:out[place.build] = place
 	return out
 
-static func _all() -> Array:
-	var workshop: Dictionary = Layout.layout().workshop
-	return workshop.core_rack.places+workshop.engine_stand.places
-
 static func has(build: String) -> bool:
-	return _all().any(func(place):return place.build == build)
+	return Layout.layout().workshop.core_rack.places.any(func(place):return place.build == build)
 
 ## Where a build stands in its place: middle of the pad, resting on it, whatever is fitted so far.
 static func pose(game: Node, build: String) -> Transform3D:

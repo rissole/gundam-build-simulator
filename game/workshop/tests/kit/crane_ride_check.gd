@@ -76,7 +76,11 @@ func _part_sweep(part: String, from: Transform3D, to: Transform3D) -> String:
 	else:seated.append_array(crane._receiver_station().hardware)
 	var group: Dictionary={"shapes":crane.load_geometry().shapes,"margin":.001} if part=="load" else {"shapes_at":func(frame: Transform3D,_p: float) -> Array:return _hung(part,frame),"margin":.001}
 	return EquipmentRegistry.Motion.sweep(crane,[group],MotionSweep.steps(from,to,4.0,.04),func(p: float) -> Transform3D:return from.interpolate_with(to,p),ignored,PhysicsLayers.ALL,
-		func(frame: Transform3D) -> Array[RID]:return seated if frame.origin.distance_to(crane.receiver_pose.origin)<MATING else ignored).get("error","")
+		func(frame: Transform3D) -> Array[RID]:
+			if crane.config.spec.get("collar_shoes",false):
+				# The load (only) mates throughout the final stroke in the bore.
+				return seated if part=="load" and frame.origin.distance_to(crane.receiver_pose.origin)<=crane.approach_offset.length()+.001 else ignored
+			return seated if frame.origin.distance_to(crane.receiver_pose.origin)<MATING else ignored).get("error","")
 
 ## One part of what hangs from the hook with the load at `frame`, as world shapes.
 func _hung(part: String, frame: Transform3D) -> Array[Dictionary]:

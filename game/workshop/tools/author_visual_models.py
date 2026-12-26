@@ -446,6 +446,9 @@ def build(bounds):
         drawn = {b for ids in joined.values() for b in ids}
         twins = {b for b, r in rows[sid].items() if r["status"] != "mapped"} if sid in TWINS else set()
         drawn |= twins
+        if sid == "cradle-left":
+            # Both engines already include their own retaining rings.
+            drawn |= {"LG-441__001", "LG-441__002"}
         if sid in ATTACH:
             attached = {b for b, r in rows[sid].items() if r["status"] == "new" and not HARDWARE.match(r["part_id"]) and b not in drawn and sid not in LATER}
             for base, row in rows[sid].items():

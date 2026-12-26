@@ -31,7 +31,8 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void
 		# Hand work on a page that is not looked at moves nothing: no frame, and no second reading.
 		if stirred:sync()
 		var at:=current()
-		if at.is_empty() or str(at.step.chapter.id) not in chapters:break
+		if at.is_empty() or str(at.step.chapter.id) not in chapters:
+			break
 		var number:=_number(at)
 		if number>to or (number==to and int(at.index)>=row):break
 		looking=number>=from and number<=to
@@ -304,6 +305,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"captive_controls":return m.request(arg)
 		"knee_ram":m.rams[arg].driven=m.PROUD;return ""
 		"engine_crank":
+			if command=="index":return stages.index_engine()
 			m._turn_to(owner,TAU if m.MOVES[command].to>0 else 0.0)
 			return ""
 		"coil_winder":

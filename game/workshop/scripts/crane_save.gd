@@ -84,7 +84,7 @@ static func validate(crane, data: Variant, candidate: AssemblyModel = null, _wor
 	if (data.raised or not data.motion.is_empty()) and (held>0 or count>0 and count!=crane.required_ends):
 		return ["Crane moved with incomplete magnetic connectors."]
 	var item: Dictionary = crane._record(model)
-	var rack = item.location == "support:"+crane.source_support
+	var rack = item.location in ["support:"+crane.source_support,"station:"+crane.source_support]
 	var carried = crane._crane_owned(model)
 	var installed = crane._installed(model)
 	var delivered: bool=crane.assembly_payload and item.parent==spec.get("follow_owner","__none__")
@@ -166,6 +166,9 @@ static func declared_assembly_support(crane, identity: String, model: AssemblyMo
 	for entry in crane.tasks.values():
 		if entry.load_uid!=identity:
 			continue
+		# A bench-built assembly begins as hand stock before the crane takes it.
+		if model.definitions.assemblies[record.definition].get("crane_when_ready",false) and record.location in ["loose","held","station:"+entry.source_support]:
+			return true
 		if record.location=="support:"+entry.source_support or record.location=="support:"+entry.get("receiver_support",""):
 			return true
 		if record.parent==entry.get("follow_owner","__none__"):

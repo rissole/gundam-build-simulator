@@ -27,6 +27,8 @@
         "fork",
         "spar",
         "engine_cradle",
+        "upper_engine",
+        "lower_engine",
         "inner_cheek",
         "inner_shell",
         "outer_shell",
@@ -1960,6 +1962,76 @@
               0.58
             ]
           ]
+        },
+        "upper_engine": {
+          "side": [
+            1,
+            0,
+            0
+          ],
+          "offset": 3.8,
+          "deck_y": -1.5,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "lift_through": 2,
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.5,
+              0.1,
+              0
+            ],
+            [
+              0.5,
+              0.1,
+              0
+            ]
+          ]
+        },
+        "lower_engine": {
+          "side": [
+            -1,
+            0,
+            0
+          ],
+          "offset": 3.8,
+          "deck_y": -1.5,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "lift_through": 2,
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.5,
+              0.1,
+              0
+            ],
+            [
+              0.5,
+              0.1,
+              0
+            ]
+          ]
         }
       }
     },
@@ -2197,6 +2269,18 @@
         "supports": [
           "chest_lift_bed",
           "chest_base"
+        ]
+      },
+      "bench_2_span": {
+        "title": "Workbench 2",
+        "supports": [
+          "bench_2_span"
+        ]
+      },
+      "engine_stand": {
+        "title": "Engine stand",
+        "supports": [
+          "engine_stand"
         ]
       }
     },
@@ -9773,6 +9857,326 @@
             -7.4,
             2.08,
             9.415
+          ]
+        ]
+      },
+      "upper_engine": {
+        "payload": "assembly",
+        "title": "Upper calf engine",
+        "source_support": "bench_2_span",
+        "support": "crane_rigging",
+        "owner": "left_leg",
+        "slot": "upper_engine",
+        "load_uid": "leg_engine_1",
+        "secured": {
+          "milestone": "upper_engine_secured"
+        },
+        "receiver_equipment": "leg_rail",
+        "leg_pose": "rear_up",
+        "sign": false,
+        "up_y": 6.88,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_normal": [
+          0,
+          1,
+          0
+        ],
+        "magnetic_points": {
+          "collar_0": [
+            -0.406,
+            0.8575,
+            0
+          ],
+          "collar_1": [
+            0.406,
+            0.8575,
+            0
+          ]
+        },
+        "spreader_points": [
+          [
+            0.406,
+            0,
+            0
+          ],
+          [
+            -0.406,
+            0,
+            0
+          ]
+        ],
+        "rig_clearance": 1.25,
+        "sweep_rig": true,
+        "collar_shoes": true,
+        "rack_contacts": [],
+        "source_pose": {
+          "position": [
+            19.3,
+            1.3555,
+            4.4
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            14.1,
+            4.3601,
+            13.4479
+          ],
+          "rotation_degrees": [
+            12,
+            180,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -0.9781476007338057,
+            0.20791169081775934
+          ],
+          "distance": 0.55
+        },
+        "route_positions": [
+          [
+            19.3,
+            1.3555,
+            4.4
+          ],
+          [
+            19.3,
+            2.4555,
+            4.4
+          ],
+          [
+            19.3,
+            8.0,
+            4.4
+          ],
+          [
+            14.1,
+            8.0,
+            13.2279
+          ],
+          [
+            14.1,
+            4.8981,
+            13.3335
+          ],
+          [
+            14.1,
+            4.3601,
+            13.4479
+          ]
+        ],
+        "route_rotations": [
+          [
+            0,
+            180,
+            0
+          ],
+          [
+            0,
+            180,
+            0
+          ],
+          [
+            12,
+            180,
+            0
+          ],
+          [
+            12,
+            180,
+            0
+          ],
+          [
+            12,
+            180,
+            0
+          ],
+          [
+            12,
+            180,
+            0
+          ]
+        ]
+      },
+      "lower_engine": {
+        "payload": "assembly",
+        "title": "Lower calf engine",
+        "source_support": "engine_stand",
+        "support": "crane_rigging",
+        "owner": "left_leg",
+        "slot": "lower_engine",
+        "load_uid": "leg_engine_2",
+        "secured": {
+          "milestone": "lower_engine_secured"
+        },
+        "receiver_equipment": "leg_rail",
+        "leg_pose": "rear_up",
+        "sign": false,
+        "up_y": 6.88,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_normal": [
+          0,
+          1,
+          0
+        ],
+        "magnetic_points": {
+          "collar_0": [
+            -0.406,
+            0.8575,
+            0
+          ],
+          "collar_1": [
+            0.406,
+            0.8575,
+            0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.406,
+            0,
+            0
+          ],
+          [
+            0.406,
+            0,
+            0
+          ]
+        ],
+        "rig_clearance": 1.25,
+        "sweep_rig": true,
+        "collar_shoes": true,
+        "rack_contacts": [],
+        "source_pose": {
+          "position": [
+            23.64,
+            0.591,
+            4.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            14.1,
+            4.3601,
+            12.2979
+          ],
+          "rotation_degrees": [
+            -12,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -0.9781476007338057,
+            0.20791169081775934
+          ],
+          "distance": 0.55
+        },
+        "route_positions": [
+          [
+            23.64,
+            0.591,
+            4.4
+          ],
+          [
+            23.64,
+            1.691,
+            4.4
+          ],
+          [
+            23.64,
+            8.0,
+            4.4
+          ],
+          [
+            14.1,
+            8.0,
+            12.0779
+          ],
+          [
+            14.1,
+            4.8981,
+            12.1835
+          ],
+          [
+            14.1,
+            4.3601,
+            12.2979
+          ]
+        ],
+        "route_rotations": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -12,
+            0,
+            0
+          ],
+          [
+            -12,
+            0,
+            0
+          ],
+          [
+            -12,
+            0,
+            0
+          ],
+          [
+            -12,
+            0,
+            0
           ]
         ]
       }
@@ -19275,33 +19679,12 @@
     },
     "engine_stand": {
       "position": [
-        24.5,
+        23.64,
         0,
-        9.2
+        4.4
       ],
       "rim": 0.75,
-      "inside": 0.7,
-      "places": [
-        {
-          "name": "Calf engine",
-          "build": "calf_engine",
-          "position": [
-            24.5,
-            0.35,
-            9.2
-          ],
-          "size": [
-            0.86,
-            1.1,
-            0.86
-          ],
-          "home_rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        }
-      ]
+      "inside": 0.64
     },
     "chest_racks": {
       "racks": [

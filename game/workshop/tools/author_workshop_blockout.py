@@ -2429,6 +2429,8 @@ def delivery_inputs(layout, data):
         [r(s*(head["x"][0]+head["x"][1])/2),r(head["z"][1]-9.2),r(-(head["y"][0]+head["y"][1])/2)] for s in (-1,1)]
     hip_tasks(layout,data,park)
     armour_tasks(layout,data,park)
+    import author_engine_fit
+    author_engine_fit.crane_tasks(layout,data,park)
     chest_base_tasks(layout,data,park)
     chest_common=dict(payload="assembly",load_uid="chest",support="crane_rigging",
         endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],

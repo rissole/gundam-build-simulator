@@ -114,6 +114,8 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 		stand.turn = 0.0 if reset else wrapf(stand.turn+motion.x*SENSITIVITY,-PI,PI)
 	if axis in ["tilt","both"]:
 		stand.tilt = 0.0 if reset else wrapf(stand.tilt+motion.y*SENSITIVITY,-PI,PI)
+	var crank: Node = game.equipment.get_equipment("engine_crank")
+	if crank != null and spans.has(id):crank.index_bell(id,stand)
 	_pose(id)
 
 ## Poses the table, dial and wheel.

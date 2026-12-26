@@ -208,6 +208,14 @@ func _build_equipment_and_builds() -> void:
 	for build in config.builds:
 		components.make_build(build.id)
 	components.setup()
+	var prepared: Array = []
+	for build in config.builds:
+		if not build.has("prepared"):continue
+		prepared.append(build.id)
+		var held: Dictionary = model.assemblies[build.id]
+		if not held.parent.is_empty():runtime.mount(held.parent,held.parent_slot,build.id)
+		else:bodies[build.id].stand_still(preload("res://scripts/hangar_layout.gd").authored_pose(build))
+	if not prepared.is_empty():components.sync_all(prepared)
 	journey = preload("res://scripts/stock_policy.gd").new(self)
 	preload("res://scripts/supplied_progress.gd").prepare(self)
 	equipment_factory.build(EQUIPMENT.filter(func(id):return id != "foot_jig"))
@@ -647,7 +655,7 @@ func _wanted_solids(root: String) -> Array[Dictionary]:
 	var few: Dictionary = {}
 	for member in runtime.descendants(root):
 		var shapes: Array = runtime.definition(member).get("mounted_shapes",[])
-		if member == root or shapes.is_empty():continue
+		if shapes.is_empty() or member == root and not model.milestone(member,"ready"):continue
 		for inner in runtime.descendants(member):few[inner] = true
 		wanted.append({"uid":str(model.assemblies[member].slots[runtime.definition(member).root_slot]),"profile":shapes,"bounds":AABB(),
 			"transform":runtime.node(root).global_transform.affine_inverse()*runtime.node(member).global_transform})

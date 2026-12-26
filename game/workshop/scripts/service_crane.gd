@@ -9,6 +9,10 @@ const CraneRoute = preload("res://scripts/crane_route.gd")
 const CraneSave = preload("res://scripts/crane_save.gd")
 const PlayerNames = preload("res://scripts/player_names.gd")
 const VERSION = 2
+# The removable tips under the magnets sit on the two steel collar ears.
+# Their narrow toes pass outside the flared lip as the magnets withdraw.
+const COLLAR_SHOE := Vector3(.024,.085,.032)
+var shoes := {}
 const UPPER_WAIT = "Open the upper gantry (UPPER GANTRY panel at 20.6 m beside the left lift)."
 var END_IDS: Array = []
 var POINT_IDS: Array = []
@@ -42,7 +46,7 @@ var blocked_reason = ""
 var path: float:
 	get:return _path(station,raised,motion,progress)
 var endpoints: Dictionary = {}
-var load_body: AnimatableBody3D
+var load_body: PhysicsBody3D
 ## The load's sweep geometry (load_geometry), reused until it changes.
 var _geometry := Sweep.RigidGeometry.new()
 var stock_bodies: Dictionary = {}
@@ -130,7 +134,7 @@ func _make_load() -> void:
 	load_body = _stock_body(uid)
 	for spec in tasks.values():_stock_body(spec.load_uid)
 
-func _stock_body(item_uid: String) -> AnimatableBody3D:
+func _stock_body(item_uid: String) -> PhysicsBody3D:
 	if stock_bodies.has(item_uid):return stock_bodies[item_uid]
 	if game.model.assemblies.has(item_uid):
 		stock_bodies[item_uid]=game.runtime.node(item_uid)
@@ -173,6 +177,9 @@ func _make_rig() -> void:
 			if id not in all_points:all_points.append(id)
 	for id in all_ends:
 		var end = _member(self,"magnet");end.name = id;end_nodes[id] = end
+		var shoe: MeshInstance3D = game.box(end,Vector3.DOWN*(.045+COLLAR_SHOE.y/2),COLLAR_SHOE,game.material(Color("caa761"),.6))
+		shoe.name = "CollarShoe"
+		shoes[id] = shoe
 		cables[id] = _member(self,"cable")
 	for id in all_points:
 		var marker = game.box(self,Vector3.ZERO,Vector3(.17,.012,.17),green);marker.name = id;markers[id] = marker
@@ -501,7 +508,7 @@ func action_error(action: String) -> String:
 		if station == "receiver":
 			var receiver_error = _receiver_error()
 			if not receiver_error.is_empty():return receiver_error
-		if station=="source" and _record().location!="support:"+source_support or station=="receiver" and not _installed() and not _guided_live():return "Seat the %s here first." % _load_name()
+		if station=="source" and not _waiting(task) or station=="receiver" and not _installed() and not _guided_live():return "Seat the %s here first." % _load_name()
 		for end in endpoints.values():
 			if end.point == point:return "That point is occupied. Aim at the other marked point."
 		return _interaction_error(handle_position(point),[load_body,receiver_mating_body()])
@@ -642,6 +649,15 @@ func _record(model: AssemblyModel = null, identity: String = "") -> Dictionary:
 	return m.assemblies[id] if m.assemblies.has(id) else m.items[id]
 
 func _transfer(from: String, to: String) -> String:
+	if assembly_payload and game.stations.has(source_support):
+		if from == source_support:
+			var error: String = game.model.station_to_support(uid,from,to)
+			if error.is_empty():load_body.reparent(game)
+			return error
+		if to == source_support:
+			var error: String = game.model.support_to_station(uid,from,to)
+			if error.is_empty():game.suspend_build(uid,to)
+			return error
 	return game.model.transfer_supported_assembly(uid,from,to) if assembly_payload else game.model.transfer_supported_item(uid,from,to)
 
 func _placement_error() -> String:
@@ -716,7 +732,9 @@ func busy_reason(subject: String) -> String:
 		if attached_count()>0 or not motion.is_empty() and _crane_owned():return "Set the load down and stow the connectors first."
 		for key in tasks:
 			var spec: Dictionary = tasks[key]
-			if spec.get("receiver_support","").is_empty() and _record(game.model,spec.load_uid).location == "installed" and not game.model.milestone(spec.owner,spec.secured.milestone):return "Secure the "+spec.title+" before moving the rig."
+			if not spec.get("receiver_support","").is_empty():continue
+			var seated: bool = game.model.assemblies[spec.owner].slots[spec.slot] == spec.load_uid if spec.get("collar_shoes",false) else _record(game.model,spec.load_uid).location=="installed"
+			if seated and not game.model.milestone(spec.owner,spec.secured.milestone):return "Secure the "+spec.title+" before moving the rig."
 		return ""
 	if subject != "rail":return ""
 	if attached_count()>0:return "Detach and stow the crane cables before moving the leg rail."
@@ -956,7 +974,15 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 	# starting outside the mating zone must not reject permitted contact inside it.
 	var contacts = func(frame: Transform3D) -> Array[RID]:
 		var result: Array[RID] = ignored.duplicate()
-		if mating_body != null and frame.origin.distance_to(receiver_pose.origin)<.30:result.append(mating_body.get_rid())
+		if mating_body != null:
+			var offset := frame.origin-receiver_pose.origin
+			var mate := offset.length()<.30
+			if config.spec.get("collar_shoes",false):
+				# The engine enters the cradle's coarse solid before its shoulder
+				# seats. Allow only the aligned final slide down the bore.
+				var axis := approach_offset.normalized()
+				mate = offset.dot(axis)>=-.001 and offset.length()<=approach_offset.length()+.001 and offset.cross(axis).length()<.001 and frame.basis.is_equal_approx(receiver_pose.basis)
+			if mate:result.append(mating_body.get_rid())
 		return result
 	var samples: int = Sweep.steps(from,to,float(config.spec.get("sweep_radius",4)),.04)
 	var pose_at := func(weight: float) -> Transform3D:return from.interpolate_with(to,weight)
@@ -1001,7 +1027,12 @@ func rig_solids(frame: Transform3D,head_offset: Vector3=Vector3.ZERO) -> Array[D
 		var contact=_cable_position(frame,i)
 		pairs.append([anchor,contact,.025])
 		var end=BoxShape3D.new();end.size=Vector3(.12,.09,.12)
-		result.append({"shape":end,"world":_end_transform(frame,i),"rig_kind":"contact"})
+		var magnet := _end_transform(frame,i)
+		result.append({"shape":end,"world":magnet,"rig_kind":"contact"})
+		if config.spec.get("collar_shoes",false):
+			var toe := BoxShape3D.new()
+			toe.size = COLLAR_SHOE
+			result.append({"shape":toe,"world":magnet.translated_local(Vector3.DOWN*(.045+COLLAR_SHOE.y/2)),"rig_kind":"contact"})
 	for pair in pairs:
 		var direction: Vector3=pair[1]-pair[0]
 		var shape=BoxShape3D.new();shape.size=Vector3(pair[2],maxf(.001,direction.length()),pair[2])
@@ -1023,7 +1054,7 @@ func _refresh() -> void:
 	if braces!=null:braces.sync()
 	for spec in tasks.values():
 		if spec.load_uid == uid:continue
-		var body: AnimatableBody3D = stock_bodies[spec.load_uid]
+		var body: PhysicsBody3D = stock_bodies[spec.load_uid]
 		if spec.get("payload","")=="assembly":continue
 		var at_source = _record(game.model,spec.load_uid).location == "support:"+spec.source_support
 		body.visible = at_source;body.collision_layer = PhysicsLayers.LOOSE_PARTS if at_source else 0
@@ -1049,6 +1080,7 @@ func _refresh() -> void:
 	for index in range(required_ends):
 		var id: String = END_IDS[index]
 		var end: Dictionary = endpoints[id]
+		shoes[id].visible = config.spec.get("collar_shoes",false)
 		# Cable trolleys align over the selected marked point, so either stable
 		# endpoint can use either point without crossing the other load cable.
 		var anchor_index = POINT_IDS.find(end.point) if end.state == "attached" else index
@@ -1212,7 +1244,9 @@ func _empty() -> bool:
 	return attached_count()==0 and hand_payload().is_empty() and not _crane_owned()
 
 func _waiting(key: String) -> bool:
-	return _record(game.model,tasks[key].load_uid).location == "support:"+tasks[key].source_support
+	var spec: Dictionary = tasks[key]
+	var at: String = _record(game.model,spec.load_uid).location
+	return at == "support:"+spec.source_support or at == "station:"+spec.source_support and game.model.milestone(spec.load_uid,"ready")
 
 ## Why a route cannot start now: a receiver's start rule, its receiver, the
 ## connection's prerequisites, then its source equipment (the arm cassette must be at the station).
@@ -1224,6 +1258,11 @@ func _ready_error(key: String) -> String:
 		var held: String = receiver.start_error(spec.load_uid)
 		if not held.is_empty():return held
 	var error: String = _receiver_error(spec)
+	if error.is_empty() and game.stations.has(spec.source_support):
+		if not game.model.milestone(spec.load_uid,"ready"):return "Finish the calf engine on Workbench 2."
+		var crank: Node = game.equipment.get_equipment("engine_crank")
+		if not crank.engines[spec.load_uid].made.has("index") or not game.runtime.node(spec.load_uid).global_transform.is_equal_approx(Layout.authored_pose(spec.source_pose)):
+			return "Turn and tilt the bell upright on Workbench 2."
 	if error.is_empty():error = _slot_gate_error(spec)
 	if error.is_empty() and spec.get("receiver_support","").is_empty() and not spec.has("guided_receiver") and not spec.slot.is_empty():
 		for required in game.model.slot_definition(spec.owner,spec.slot).get("requires",[]):

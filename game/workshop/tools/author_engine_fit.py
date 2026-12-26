@@ -2,7 +2,7 @@
 E02, E04, E05 and C05), the finished engine's model (finished_engine.py), and the leg's build in two
 chapters with the engine's own between them.
 
-The engine the player builds (author_engine_build.py) goes in the upper seat. The second one, LG-450, stands
+The engine the player builds (author_engine_build.py) goes in the upper seat. The second one stands
 finished on its own stand (scripts/engine_stand.gd) and goes in the lower seat, turned half round. Six bolts
 through each engine's own ring, then both shroud hanger rails.
 
@@ -25,13 +25,13 @@ PATH = ASSETS / "leg-engine" / "engine-fit.json"
 GLB = ASSETS / "robot-look" / "calf-engine.glb"
 KNEE = ASSETS / "knee-cylinders.json"
 ENGINE = "leg_engine"
-SECOND = "calf_engine"  # its definition and its one build
-STAND = [24.5, 9.2]     # the second engine's, on the floor east of the leg rig
-RIM = .75               # the stand's height, under the engine's ring
+SECOND = "leg_engine_2"
+STAND = [23.64, 4.4]   # up against the east end of Workbench 1
+RIM = .75               # underside of the chamber shoulder
 SPLIT_AFTER = "Inner hoses"
 CALF = "left_calf"
 CALF_TITLE = "Left calf"
-KINDS = {"LG-450": ("Calf engine", "two_hand"), "LG-444": ("Shroud hanger rail", "two_hand")}
+KINDS = {"LG-444": ("Shroud hanger rail", "two_hand")}
 HALL_BAYS = ["LG-444"]
 KIT_ROTATIONS = {"LG-444": [0, 0, 90]}
 # Where an engine's frame goes in the leg's: its axis leans 12 degrees to the foot, and the lower one is turned
@@ -40,7 +40,7 @@ LEAN = math.radians(102)
 SEATS = dict(upper=([0, 4.0255, .8653], 1), lower=([0, 2.8755, .8653], -1))
 FINISHED = {"upper": "LG-450__001", "lower": "LG-450__002"}
 # The finished engine as few solids, along its own axis: from, to, radius there, radius at the far end.
-SOLID = [(-.355, -.02, .27, .32), (-.02, .13, .32, .32), (.045, .115, .43, .43), (.13, .22, .37, .24), (.22, .56, .24, .33), (.56, .72, .425, .425)]
+SOLID = [(-.355, -.02, .27, .318), (-.02, .13, .318, .318), (.05, .115, .43, .43), (.13, .22, .37, .24), (.22, .56, .24, .33), (.56, .72, .425, .425)]
 
 
 def frame(side):
@@ -74,8 +74,7 @@ def document():
     engine = json.loads((ASSETS / "leg-engine" / "engine-build.json").read_text())
     root = engine["sources"][engine["assemblies"][ENGINE]["root_slot"]]["position"]
     parts = {key_of(f): dict(family=f, variant="calf", title=f"{f} · {t}", short_title=t, carry_class=c) for f, (t, c) in KINDS.items()}
-    parts["lg-450"]["collision_shapes"] = solids()
-    ring = next(a for a, _, near, _ in SOLID if near == .43)
+    shoulder = .0515  # LG-628 flange underside relative to the chamber datum
     base = json.loads((ASSETS / "leg-prototype-definitions.json").read_text())["parts"]
     base.update(json.loads(armour.PATH.read_text())["parts"])
     items, sources, slots, uids, count = [], {}, {}, {}, {}
@@ -83,7 +82,7 @@ def document():
     drawn = dict(merge_group="calf_internal")
 
     def stock(uid, family):
-        items.append(dict(instance_id=uid, source_id=uid, part_id=family, kind=key_of(family), location="loose" if family == "LG-450" else "bin"))
+        items.append(dict(instance_id=uid, source_id=uid, part_id=family, kind=key_of(family), location="bin"))
 
     def tube(center, outer, inner, length, axis):
         return dict(shape="tube", center=[r(v) for v in center], outer=r(outer), inner=r(inner), length=r(length), axis=[r(v) for v in axis])
@@ -108,18 +107,13 @@ def document():
 
     # Once nothing else goes on under them: the cradle down, both cylinders and every run in.
     before = [*armour.CRADLE_SECURED, "inner_hoses", "outer_hoses", *armour.PINNED("outer", "upper", "lower"), *armour.PINNED("inner", "upper", "lower")]
-    for side, definition, origin in (("upper", ENGINE, root), ("lower", SECOND, [0, 0, 0])):
+    for side in SEATS:
+        origin = root
         m, at = frame(side)
-        slots[f"{side}_engine"] = dict(assembly=definition, milestone="ready", label=f"{side.capitalize()} calf engine", requires=before, **rear_up,
+        slots[f"{side}_engine"] = dict(assembly=ENGINE, milestone="ready", label=f"{side.capitalize()} calf engine",
+                                       requires=before if side == "upper" else [f"upper_engine/bolt_{n}" for n in range(1, 7)],
+                                       support_required=True, source_supports=["crane_rigging"], undo_requires_support="crane_rigging", **rear_up,
                                        snap_position=[r(turn(m, origin)[k] + at[k]) for k in range(3)], snap_rotation_degrees=euler(m), target_position=[r(v) for v in at])
-    second = FINISHED["lower"]
-    m, at = frame("lower")
-    sources[second] = dict(family="LG-450", position=at, rotation_degrees=euler(m),
-                           primitives=[tube([0, (a + b) / 2, 0], max(near, far), 0, b - a, [0, 1, 0]) for a, b, near, far in SOLID])
-    stock(second, "LG-450")
-    finished = dict(title="Calf engine", root_slot="engine", frame_source=second, carry_class="two_hand", interaction="components", work_locations=[], milestones=dict(ready=["engine"]),
-                    handling=dict(distance=1.1), slots=dict(engine=dict(accepts="lg-450", pose_source=second, requires=[], label="Calf engine")), manual=[])
-    build = dict(id=SECOND, definition=SECOND, label="Calf engine", base=second, home=[STAND[0], RIM, STAND[1]], home_rotation_degrees=[0, 0, 0])
     upper, lower = bolted("upper_engine", "LG-441__001", "LG-H24100", ["upper_engine"]), bolted("lower_engine", "LG-441__002", "LG-H24100", ["lower_engine"])
     # The rails go on over the lower engine's ring bolts.
     rails, screws = [], []
@@ -135,7 +129,6 @@ def document():
         rails.append(sid)
         screws += bolted(sid, uid, "H-24090", [sid])
 
-    seated = dict(owner="pelvis", slot=OWNER)
     operate = lambda command, **extra: dict(op="operate", machine="leg_rail", command=command, **extra)
     up = ("headstock:grip", "clamps:release", "lift:up", "roll:180")
 
@@ -143,26 +136,83 @@ def document():
         done = dict(all=[dict(owner=OWNER, slot=s) for s in ids])
         shown = [uids[s] for s in ids if s in uids]
         view = dict(title=title, sources=shown or ["LG-440__001"], context=["LG-440__001"] if shown else [], offsets={}, direction=[1, 1, 1], up=[0, 1, 0], context_padding=.08)
-        return dict(title=title, goal=goal, slots=ids, view="components", step_id=step, context_sources=["LG-440__001"], diagram_views=[view],
-                    objectives=[operate(c, completed_by=done) for c in up] + [operate("gallery_r:low", hide_when_met=True, completed_by=done)] + [dict(op="fit", slots=list(g)) for g in groups])
+        work = dict(title=title, goal=goal, slots=ids, view="components", step_id=step, context_sources=["LG-440__001"], diagram_views=[view])
+        if groups:
+            work["objectives"] = [operate(c, completed_by=done) for c in up] + [operate(f"gallery_{side}:high", hide_when_met=True, completed_by=done) for side in "rl"] + [dict(op="fit", slots=list(g)) for g in groups]
+            if step == "C05":
+                work["objectives"] += [operate(f"gallery_{side}:low", requires_state=done, completed_by=dict(owner=OWNER, slot="outer_front_stay")) for side in "rl"]
+        else:
+            from author_crane_ride import ride_pickup, ride, phase
+            task = ids[0]
+            released = phase(task, "released")
+            work.update(machine_scope=dict(service_crane=dict(task=task)), completed_by=dict(all=[dict(owner=OWNER, slot=task), released]),
+                        objectives=[operate(c, completed_by=released) for c in up] + ride_pickup(task) + [ride("ride_carry", task),
+                                    dict(op="seat", slot=task, task=task, via=dict(machine="service_crane", command="ride_seat"),
+                                         requires_state=phase(task, "arrived"), completed_by=released), ride("ride_release", task)])
+        return work
 
     pages = [
-        page("Upper calf engine", "Carry the engine you built from its workbench up onto the walkway and lower it into the upper engine seat, bell up.", ["upper_engine"], "E01", ["upper_engine"]),
-        page("Upper engine bolts", "Bolt the engine down through its ring: a washer and a bolt in each of the six holes.", upper, "E02", upper),
-        page("Lower calf engine", "Carry the second engine from its stand up onto the walkway and lower it into the lower engine seat, bell up.", ["lower_engine"], "E04", ["lower_engine"]),
-        page("Lower engine bolts", "Bolt the second engine down through its ring.", lower, "E05", lower),
+        page("Upper calf engine", "Crane the engine from Workbench 2 into the seat nearest the knee.", ["upper_engine"], "E01"),
+        page("Upper engine bolts", "Fit a W-24 washer and an LG-H24100 bolt in each hole in the upper ring.", upper, "E02", upper),
+        page("Lower calf engine", "Crane the second engine from the stand into the seat nearest the foot.", ["lower_engine"], "E04"),
+        page("Lower engine bolts", "Fit a W-24 washer and an LG-H24100 bolt in each hole in the lower ring.", lower, "E05", lower),
         page("Shroud hanger rails", "Bolt a rail to each side of the engine cradle.", [*rails, *screws], "C05", rails, screws),
     ]
     milestones = knee["assembly_patches"][OWNER]["set"]["milestones"]
     ready = milestones["structural_ready"]
     at = ready.index("outer_front_stay")
     ready[at:at] = list(slots)
+    for name, hardware in (("upper_engine", upper), ("lower_engine", lower)):
+        milestones[name + "_secured"] = [name, *hardware]
+        for sid in hardware:
+            slots[sid]["undo_requires_support"] = "crane_rigging"
     engine_patch = {ENGINE: dict(set=dict(mounted_shapes=solids(root[1])))}
-    return dict(version=1, about="Generated by tools/author_engine_fit.py", parts=parts, assemblies={SECOND: finished},
-                assembly_patches={OWNER: dict(set=dict(milestones=milestones), add_slots=slots, manual_append=pages), **engine_patch}, items=items, sources=sources, builds=[build],
+    return dict(version=1, about="Generated by tools/author_engine_fit.py", parts=parts, assemblies={},
+                assembly_patches={OWNER: dict(set=dict(milestones=milestones), add_slots=slots, manual_append=pages), **engine_patch}, items=items, sources=sources, builds=[],
+                crane_rigging=dict(assemblies=[ENGINE], assembly_ids=["leg_engine_1", SECOND]),
+                homes={SECOND: dict(position=[STAND[0], r(RIM - shoulder + root[1]), STAND[1]], rotation_degrees=[0, 0, 0])},
                 hall_bays=HALL_BAYS, kit_rotations=KIT_ROTATIONS,
-                stand=dict(position=[STAND[0], 0, STAND[1]], rim=RIM, inside=.70, places=[dict(
-                    name="Calf engine", build=SECOND, position=[STAND[0], r(RIM + SOLID[0][0] - ring), STAND[1]], size=[.86, 1.1, .86], home_rotation_degrees=[0, 0, 0])]))
+                stand=dict(position=[STAND[0], 0, STAND[1]], rim=RIM, inside=.64))
+
+
+def crane_tasks(layout, data, park):
+    """Both engines lift upright. Tip clear of the stand before flying to the bore."""
+    from author_engine_build import MIDDLE
+    from crane_routes import plan, up
+    fit = json.loads(PATH.read_text())
+    engine = json.loads((ASSETS / "leg-engine" / "engine-build.json").read_text())
+    root_y = engine["sources"][engine["assemblies"][ENGINE]["root_slot"]]["position"][1]
+    span = next(b["span"] for b in data["parts_hall"]["benches"] if b.get("span", {}).get("id") == "bench_2_span")
+    crane = layout["crane"]
+    group = next(step for step in crane["order"] if "engine_cradle" in step)
+    previous = "engine_cradle"
+    for i, side in enumerate(SEATS, 1):
+        key = side + "_engine"
+        support, place = ("bench_2_span", "Workbench 2") if i == 1 else ("engine_stand", "Engine stand")
+        start = [span["x"], r(span["y"] - MIDDLE + root_y), span["z"]] if i == 1 else fit["homes"][SECOND]["position"]
+        x, y, z = fit["assembly_patches"][OWNER]["add_slots"][key]["snap_position"]
+        seat = [r(data["rail"]["station_x"]-x), r(data["rail"]["roll_axis_y"]+z), r(data["rail"]["home_z"]-5.1+y)]
+        yaw = 180 if i == 1 else 0
+        upright, tipped = [0, yaw, 0], [12 if i == 1 else -12, yaw, 0]
+        out = [0, math.cos(math.radians(12)), -math.sin(math.radians(12))]
+        # Narrow extensions below the magnets reach the steel collar ears
+        # outside the bronze lip. Both cable anchors stay over their own side.
+        points = {f"collar_{j}": [hand*.406, r(.75-root_y), 0] for j, hand in enumerate((-1, 1))}
+        beam = [[p[0]*(-1 if yaw else 1), 0, 0] for p in points.values()]
+        crane["tasks"][key] = dict(payload="assembly", title=side.capitalize()+" calf engine", source_support=support, support="crane_rigging",
+            owner=OWNER, slot=key, load_uid=f"leg_engine_{i}", secured=dict(milestone=key+"_secured"), receiver_equipment="leg_rail",
+            leg_pose="rear_up", sign=False, up_y=6.88, console_position=data["crane"]["console"], park_position=list(park), overhead_y=23.,
+            endpoint_ids=["magnet_a","magnet_b"], magnetic_normal=[0,1,0], magnetic_points=points, spreader_points=beam,
+            rig_clearance=1.25, sweep_rig=True, collar_shoes=True, rack_contacts=[], source_pose=dict(position=start, rotation_degrees=upright),
+            receiver_pose=dict(position=seat, rotation_degrees=tipped), approach=dict(axis=[-v for v in out], distance=.55),
+            **plan(start, seat, lift=[up(1.1), up(r(8-start[1]))], rotations=dict(source=upright, lift=[upright,tipped], carry=tipped),
+                   approach=[[0,r(8-seat[1]),-.22], [r(.55*v) for v in out], [0,0,0]]))
+        crane["ride"]["routes"][key] = dict(side=[1 if i == 1 else -1,0,0],offset=3.8,deck_y=-1.5,boarding_offset=[1.,.035,2.72],lift_through=2,
+            pickup_capture=dict(radius=.55,height=1.1),landing_capture=dict(radius=.4,height=.85),lamp_offsets=[[-.5,.1,0],[.5,.1,0]])
+        crane["places"][support] = dict(title=place,supports=[support])
+        if key in group:group.remove(key)
+        group.insert(group.index(previous)+1,key)
+        previous = key
 
 
 # ---------------------------------------------------------------- the leg's two chapters

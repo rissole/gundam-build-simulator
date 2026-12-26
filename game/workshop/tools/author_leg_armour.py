@@ -668,7 +668,7 @@ def document():
         ridden_up("Cradle and knee bracket, outer side", "Carry the outer lower knee bracket up on the walkway and fit it, then bolt down the bracket and the outer side of the cradle and the knee manifold.",
                   "r", "outer_lower_bracket", [*fasteners("outer_lower_bracket"), *half("engine_cradle", "r"), *half("knee_manifold", "r")], "C02", "engine_cradle", again),
         ridden_up("Feed manifold and outer hoses", "Carry the feed manifold and the outer hoses up on the walkway and fit both. To tighten a hose nut, hold E, then circle the mouse clockwise.",
-                  "r", "feed_manifold", half("feed_manifold", "r"), "C04", "engine_cradle", runs=(["outer_hoses"], ["outer_nuts"], ())),
+                  "r", "feed_manifold", half("feed_manifold", "r"), "C04", "engine_cradle", ["upper_engine"], runs=(["outer_hoses"], ["outer_nuts"], ())),
         ridden_up("Inner lower knee bracket", "Carry the bracket up on the walkway and fit it, then bolt down the bracket and the inner side of the feed manifold.",
                   "l", "inner_lower_bracket", [*fasteners("inner_lower_bracket"), *half("feed_manifold", "l")], "K02", "engine_cradle", ["hydraulic_pipes"]),
     ]
@@ -684,7 +684,7 @@ def document():
         runs_page("Thigh pipes", "Push both pipe pairs into the service block's pipes from the inner walkway.", ["propellant_pipes", "hydraulic_pipes"], "V02"),
         runs_page("Thigh harness", "Plug the harness into the service block and turn its collar.", ["thigh_harness"], "V06", ["harness_ring"]),
         ridden_up("Inner hoses", "Carry the inner hoses up on the walkway. Tighten the pipe nuts, then fit the hoses and tighten their nuts.",
-                  "l", "inner_hoses", [], "V04", "knee_manifold", runs=([], ["inner_nuts"], ["pipe_nuts"])),
+                  "l", "inner_hoses", [], "V04", "knee_manifold", ["upper_engine"], runs=([], ["inner_nuts"], ["pipe_nuts"])),
     ]
     # The leg front up again. From the walkways the knee cylinders stand before these; from the floor they are in the open.
     ends = page("Hose ends and sensor leads", "Push both hoses onto each knee cylinder and plug in both sensor leads, from the floor under the knee.", [],

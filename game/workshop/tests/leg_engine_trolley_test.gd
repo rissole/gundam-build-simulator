@@ -1,7 +1,7 @@
 extends "res://tests/kit/parts_trolley_section.gd"
 ## The calf engine's carbon bricks. Start with the trolley parked at the back of aisle 1.
 ## Load all twelve by E and click, push the whole load back by the keys, then walk the first
-## two bricks over to Workbench 1 and fit them. Only the short pickups are staged.
+## two bricks over to Workbench 2 and fit them. Only the short pickups are staged.
 const ENGINE:="leg_engine_1"
 const BRICK:="lg-625"
 const PAGE:="Carbon lining"
@@ -15,7 +15,7 @@ func run() -> void:
 		if chapter.id == "leg_engine":chapter.after=[]
 	var pages: Array=game.runtime.definition(ENGINE).manual
 	var page: int=pages.map(func(p):return p.title).find(PAGE)
-	expect(game.automation.suspend_at_station(ENGINE,"bench_1_span").is_empty(),"setup: the engine hangs on Workbench 1")
+	expect(game.automation.suspend_at_station(ENGINE,"bench_2_span").is_empty(),"setup: the engine hangs on Workbench 2")
 	for before in page:
 		if not pages[before].slots.is_empty():expect(Stages.new(game).fill_whole(ENGINE,pages[before].slots).is_empty(),"setup: "+pages[before].title)
 	game.refresh_assembly_collision(ENGINE)
@@ -29,13 +29,13 @@ func run() -> void:
 		if not await put(BRICK,"top",-.4+.2*(brick%5),-.95):finish();return
 	expect(trolley.pieces()==12,"all twelve bricks lie on it: %d"%trolley.pieces())
 	if not await grab(1):finish();return
-	# Park in front of Workbench 2, leaving the approach to Workbench 1 clear.
-	var there:=await push_to(Vector3(19.25,0,5.75))
+	# Park in front of Workbench 1, leaving the approach to Workbench 2 clear.
+	var there:=await push_to(Vector3(21.9,0,5.75))
 	await let_go()
 	expect(there and trolley.pieces()==12,"all twelve wheeled from aisle 1 to the benches: "+str(trolley.global_position))
 	if not there:finish();return
 	for brick in 2:
 		expect(game.manual_placement_guidance.source.has("trolley"),"the manual sends the player to the loaded trolley for brick %d"%(brick+1))
 		var uid:=await take_off(BRICK,game.manual_placement_guidance.source.get("trolley",""))
-		if uid.is_empty() or not await fit(ENGINE,pages[page].slots[brick],uid,Vector3(21.9,0,5.4)):break
+		if uid.is_empty() or not await fit(ENGINE,pages[page].slots[brick],uid,Vector3(19.3,0,5.4)):break
 	finish()

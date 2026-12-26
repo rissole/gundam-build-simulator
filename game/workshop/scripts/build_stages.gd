@@ -34,7 +34,6 @@ const CYLINDER_ORDINALS = {"cyl_1":"first","cyl_2":"second","cyl_3":"third","cyl
 # Build -> the root part the start check and refusals name.
 const CORE_BUILDS = {"core_coil_1":"first core tube","core_coil_2":"second core tube","core_coil_3":"third core tube","core_coil_4":"fourth core tube",
 	"core_lead_1":"first lead jacket","core_lead_2":"second lead jacket","core_lead_3":"third lead jacket","core_lead_4":"fourth lead jacket","core_cap":"cap body"}
-const LEG_ENGINES = ["leg_engine_1","leg_engine_2"]
 const CORE_STANDS = ["prep","prep2","prep3","prep4","prep7","prep8","prep9","prep10"]
 var game: Node
 ## Optional diagnostic observer, told before each staged control and given each
@@ -140,6 +139,17 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,fixture.support_secured(),"Secure the gantry and both waist pins.")
 			_foot_handed_over(errors)
 			_need(errors,rail.active_assembly=="left_leg" and rail.can_construct(),"Select the left leg at the construction station.")
+		"leg_engine","left_calf":
+			_need(errors,rail.active_assembly=="left_leg" and rail._rear_up_next().is_empty(),"Roll the left leg rear up.")
+			_need(errors,model.milestone("left_leg","engine_cradle_secured") and THIGH_RUNS.all(func(sid):return not model.assemblies.left_leg.slots[sid].is_empty()),"Fit the engine cradle and thigh lines.")
+			_location(errors,"leg_engine_2","support:engine_stand")
+			_need(errors,model.milestone("leg_engine_2","ready"),"Finish the lower engine.")
+			if stage=="leg_engine":
+				for build in game.builds:
+					if str(build).begins_with("leg_engine") and str(build).ends_with("_1"):_location(errors,build,"loose")
+			else:
+				_location(errors,"leg_engine_1","station:bench_2_span")
+				_need(errors,crane._ready_error("upper_engine").is_empty(),"Turn the engine upright on Workbench 2.")
 		"hip_cylinders_a","hip_cylinders_b","left_leg_dock","right_leg_dock":
 			var owner="left_leg" if stage in ["hip_cylinders_a","left_leg_dock"] else "right_leg"
 			var batch: Array=CYLINDERS["left" if owner=="left_leg" else "right"]
@@ -214,21 +224,19 @@ func stage_errors(stage: String) -> Array[String]:
 			for side in ["left","right"]:
 				_need(errors,model.milestone("chest",side+"_pauldron_closed"),"Retain and close the "+side+" pauldron.")
 				_need(errors,_equipment(side+"_pauldron_receiver").operations_released(),"Release the "+side+" arm's joint and digit restraints.")
-		"head_sensors","leg_engine","complete":
+		"head_sensors","complete":
 			for uid in ["head_baseplate","head_left","head_right","head_top"]:
 				_need(errors,model.milestone("chest",uid+"_retained") and _equipment(uid+"_receiver").state=="released","Retain "+uid+" and release its magnetic connectors.")
 				_need(errors,game.zones.holder(uid+"_rig").is_empty(),"Stow every magnetic connector of "+uid+".")
 			_need(errors,model.milestone("chest","head_baseplate_connected"),"Connect and clip the central head loom.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
-	if stage in ["leg_engine","complete"]:
+	if stage=="complete":
 		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:
 			_need(errors,model.milestone("chest",uid+"_retained"),"Retain "+uid+".")
 		_need(errors,model.milestone("chest","head_sensors_connected"),"Connect the sensor carrier power/data.")
 		_need(errors,_equipment("head_crown_receiver").state=="released" and game.zones.holder("head_crown_rig").is_empty(),"Release and stow the final crown magnetic connectors.")
-	if stage=="leg_engine":
-		for build in game.builds.keys().filter(func(id):return str(id).begins_with("leg_engine")):_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put the bare "+Names.inline(Names.assembly(model,build))+" back on its shelf.")
-	if stage=="complete":_need(errors,LEG_ENGINES.any(func(build):return model.milestone(build,"ready")),"Finish the calf engine.")
-	if stage in ["right_arm","pauldrons","head","head_sensors","leg_engine","complete"]:
+		for side in ["upper","lower"]:_need(errors,model.milestone("left_leg",side+"_engine_secured"),"Secure the "+side+" calf engine.")
+	if stage in ["right_arm","pauldrons","head","head_sensors","complete"]:
 		_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every arm magnetic connector.")
 	# Supplied progress obeys slot state gates: no filled slot contradicts one.
 	errors.append_array(game.equipment.state_gate_errors())
@@ -267,7 +275,8 @@ func complete(stage: String) -> String:
 		"pauldrons":return _pauldrons()
 		"head":return _head()
 		"head_sensors":return _head_closure()
-		"leg_engine":return _bench_build("leg_engine_1","the calf engine")
+		"leg_engine":return _bench_engine()
+		"left_calf":return _leg_build("left",true)
 	return stage+": No completion is defined for the last stage."
 
 ## Runs earlier stages from a fresh workshop, yielding between their commands.
@@ -650,7 +659,7 @@ func _bench_build(build: String, named: String) -> String:
 	if not str(game.model.assemblies[build].location).begins_with("station:"):
 		# A long hold is free when nothing hangs there and neither of its
 		# bench's stands holds work (the hold's own refusal).
-		var free: Array=CYLINDER_BENCHES.filter(func(span):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+span) and game.station_error(span,build).is_empty())
+		var free: Array=CYLINDER_BENCHES.filter(func(span):return game.station_accepts(span,build) and game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+span) and game.station_error(span,build).is_empty())
 		if free.is_empty():return "Clear a workbench for "+named+"."
 		var error: String=game.automation.suspend_at_station(build,free[0])
 		if not error.is_empty():return build+": "+error
@@ -771,7 +780,17 @@ func _join_couplings(owner: String, from_walkways: bool = false) -> String:
 		if not error.is_empty():return id+": "+error
 	return ""
 
-func _leg_build(side: String) -> String:
+func _bench_engine() -> String:
+	var error := _bench_build("leg_engine_1","the calf engine")
+	return index_engine() if error.is_empty() else error
+
+func index_engine() -> String:
+	var work = _equipment("work_stands")
+	var span: Dictionary = work.spans.bench_2_span
+	work.drag("both:"+span.stands[0],Vector2(PI-span.turn,PI/2-span.tilt)/work.SENSITIVITY)
+	return _equipment("service_crane")._ready_error("upper_engine")
+
+func _leg_build(side: String, calf := false) -> String:
 	var owner=side+"_leg";var crane=_equipment("service_crane")
 	# The left foot was built on the foot rig; only the right foot rides the
 	# crane, on pallet #2, once empty pallet #1 has gone to its rest (3.3).
@@ -784,9 +803,25 @@ func _leg_build(side: String) -> String:
 		error=_park()
 		if not error.is_empty():return error
 	var carrier=_equipment("foot_carrier");var rail=_equipment("leg_rail")
-	error=dock_foot(carrier)
+	var trips := leg_trips(side)
+	if calf:
+		for task in ["upper_engine","lower_engine"]:
+			error=_transfer(task)
+			if not error.is_empty():return error
+			supply_rig(crane,false)
+			_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)))
+			if not crane.secured():return "Secure the "+task+" on the left leg."
+			error=_park()
+			if not error.is_empty():return error
+		error=turn_front_up(rail)
+		if error.is_empty():
+			_fill(owner,hand_slots(owner))
+			error=_shut_latches(owner)
+		if error.is_empty():error=back_to_clamps(rail)
+		trips=trips.slice(trips.find("engine_cradle")+1)
+	else:error=dock_foot(carrier)
 	if not error.is_empty():return error
-	for task in leg_trips(side):
+	for task in trips:
 		var trip: String=task if side=="left" else "right_"+task
 		error=_transfer(trip)
 		if not error.is_empty():return error
@@ -805,7 +840,11 @@ func _leg_build(side: String) -> String:
 			error=command(braces,"engage:"+fixture.id)
 			if not error.is_empty():return error
 		error=_park()
-		if error.is_empty() and rear_up and side=="left":error=_thigh_runs()
+		if error.is_empty() and rear_up and side=="left":
+			error=_thigh_runs()
+			for gallery in ["gallery_l","gallery_r"]:
+				if error.is_empty():error=gallery_to(rail,gallery,1)
+			return error
 		if error.is_empty():error=turn_front_up(rail)
 		if error.is_empty() and rear_up:
 			_fill(owner,hand_slots(owner))

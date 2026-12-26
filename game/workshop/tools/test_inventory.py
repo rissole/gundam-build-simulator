@@ -96,7 +96,7 @@ ROUTINE = (
     'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift, and Z.
-    'leg_engine_storage_test',  # Aisles 1 and 5: both calf engines' parts on their shelves, each seen and taken by real input (EN2).
+    'leg_engine_storage_test',  # Aisles 1 and 5: loose EA parts on their shelves, EB prepared on its stand.
     'core_shell_input_test',  # The core shell by real input: INSERT, the narrow keel rail onto the saddles and off, all three pages, refusals, undo, save and load.
     'core_clamps_input_test',  # The core's lid clamps by real input: INSERT, the grip, Down and Up, every refusal, and what the backpack and the crane wait for.
     'core_crane_ends_test',  # The crane's bridge and yoke on the core: on from behind the flange, clear in its notches, over the rig and into the chest.
@@ -238,7 +238,8 @@ ROUTINE = (
     'leg_engine_bell_test',  # Its bell from the bare liner on the next bench to the clamp round its joint.
     'leg_engine_trolley_test',  # The twelve carbon bricks on one parts trolley, from aisle 1 to the engine on the bench.
     'leg_engine_arc_test',  # The manual's turn arc on the half-built engine, followed by the TURN dial alone from either side until each place is in sight.
-    'leg_engine_head_test',  # Its belt, motor, ignition, cover and valve block; the finished engine lifted.
+    'calf_engine_ride_test',  # Ridden pickup, tipped approach, release and the ring screws on both real engines.
+    'leg_engine_head_test',  # Its belt, motor, ignition, cover and valve block, then TURN and TILT for crane pickup.
     # Split from the coil suites.
     'rack_last_coil_input_test',  # The last untouched coil at the rack: built by hand, undone and swapped, parts taken off the floor and the trolley, refused by name.
     'coil_bench_room_input_test',  # Room on the benches: what to move glows, then where it goes; never a stand in the locked room.
@@ -381,6 +382,7 @@ STAGED = {
     'leg_armour_knee_input_test': 'left_leg_build',
     'calf_armour_input_test': 'left_leg_build',
     'knee_bracket_input_test': 'left_leg_build',
+    'calf_engine_ride_test': 'left_calf',
     'rear_up_ride_test': 'left_leg_build',
     'rear_up_return_test': 'left_leg_build',
     'leg_save_test': 'left_leg_build',
@@ -494,13 +496,15 @@ CUE_WALKS = {
     'cue_left_leg_build_4': 'left_leg_build:35:44',
     'cue_left_leg_build_5': 'left_leg_build:45:48',
     'cue_left_leg_build_6': 'left_leg_build:49:50',
-    'cue_left_leg_build_7': 'left_leg_build:51:52',
-    'cue_left_leg_build_8': 'left_leg_build:53:54',
-    'cue_left_leg_build_9': 'left_leg_build:55:56',
-    'cue_left_leg_build_10': 'left_leg_build:57:59',
-    'cue_left_leg_build_11': 'left_leg_build:60:62',
-    'cue_left_leg_build_12': 'left_leg_build:63:64',
-    'cue_left_leg_build_13': 'left_leg_build:65:9999',
+    'cue_left_leg_build_7': 'left_leg_build:51:9999',
+    'cue_left_calf_1': 'left_calf:1:2',
+    'cue_left_calf_2': 'left_calf:3:5',
+    'cue_left_calf_3': 'left_calf:6:7',
+    'cue_left_calf_4': 'left_calf:8:9',
+    'cue_left_calf_5': 'left_calf:10:12',
+    'cue_left_calf_6': 'left_calf:13:15',
+    'cue_left_calf_7': 'left_calf:16:17',
+    'cue_left_calf_8': 'left_calf:18:9999',
     'cue_hip_cylinders_a': 'hip_cylinders_a',
     'cue_left_leg_dock_1': 'left_leg_dock:1:10',
     'cue_left_leg_dock_2': 'left_leg_dock:11:9999',

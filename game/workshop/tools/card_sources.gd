@@ -8,7 +8,11 @@ func _initialize() -> void:
 	LegSourceGeometry.add_sources(sources,content)
 	var kinds := {}
 	for item in content.parts:
-		kinds[item.kind] = item.get("source_id",item.instance_id)
+		# A shared fastener may also occur in a core or engine GLB. Keep a
+		# loaded leg source when the later instance lives outside this atlas.
+		var uid: String = item.get("source_id",item.instance_id)
+		if sources.has(kinds.get(item.kind,"")) and not sources.has(uid):continue
+		kinds[item.kind] = uid
 	var path := OS.get_cmdline_user_args()[0]
 	var geometry := FileAccess.open(path+".bin",FileAccess.WRITE)
 	var catalogue := {}

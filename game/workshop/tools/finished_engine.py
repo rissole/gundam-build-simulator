@@ -1,6 +1,6 @@
 """The finished calf engine as one model, assets/robot-look/calf-engine.glb: what shows of the built
-engine from outside and into its bell, from the engine's own models, one surface a finish. The second
-engine is this part (LG-450), and the right leg's two are drawn with it. Both nodes share one mesh and
+engine from outside and into its bell, from the engine's own models, one surface a finish. Only the right leg's
+two visual attachments use this mesh. The left uses both real builds. Both nodes share one mesh and
 stand where the engines go in the left leg's calf (author_engine_fit.py SEATS).
 """
 import json

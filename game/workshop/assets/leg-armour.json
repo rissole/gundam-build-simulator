@@ -22171,6 +22171,10 @@
           "state": {
            "roll": 0
           }
+         },
+         {
+          "owner": "left_leg",
+          "slot": "upper_engine"
          }
         ]
        }
@@ -23141,6 +23145,10 @@
           "state": {
            "roll": 0
           }
+         },
+         {
+          "owner": "left_leg",
+          "slot": "upper_engine"
          }
         ]
        }

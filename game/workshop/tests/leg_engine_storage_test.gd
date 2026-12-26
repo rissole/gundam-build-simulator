@@ -12,7 +12,7 @@ func run() -> void:
 	homes()
 	await frames(2)
 	slots()
-	# These begin a build: both of each stand on their shelf themselves (tests/kit/leg_engine_bench.gd).
+	# These begin a build: the first engine has these on the shelves (tests/kit/leg_engine_bench.gd).
 	for kind in BEGIN:chest.erase(kind)
 	looked_at()
 	long_parts()
@@ -49,4 +49,7 @@ func homes() -> void:
 	var elsewhere := chest.filter(func(kind):return not game.bins.has(kind) or game.bins[kind].get_meta("section") not in (["chest"] if kind=="n-36" else ["leg_drives","legs","fasteners"]))
 	expect(chest.size()==75 and elsewhere.is_empty(),"75 engine numbers each have their one home, in aisle 1, aisle 5 or the bank: %d %s"%[chest.size(),str(elsewhere)])
 	var absent: Array = supply.items.filter(func(item):return not game.model.items.has(item.instance_id) or game.model.items[item.instance_id].location!="bin").map(func(item):return item.instance_id)
-	expect(supply.items.size()==406 and absent.size()==8 and absent.all(func(uid):return game.model.items[uid].kind in BEGIN),"Both engines' 406 pieces are stock, but for the eight their builds begin with: %d %s"%[supply.items.size(),str(absent.slice(0,5))])
+	var loose: Array = absent.filter(func(uid):return "__EA" in uid)
+	var installed: Array = absent.filter(func(uid):return "__EB" in uid)
+	expect(supply.items.size()==406 and loose.size()==4 and loose.all(func(uid):return game.model.items[uid].kind in BEGIN),"The first engine's 203 pieces include four starters.")
+	expect(installed.size()==203 and installed.all(func(uid):return game.model.items[uid].location=="installed" and game.model.top_level(game.model.items[uid].owner)=="leg_engine_2"),"The second engine owns its own 203 pieces including every shared fastener.")

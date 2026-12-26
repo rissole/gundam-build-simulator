@@ -144,6 +144,8 @@ func whole(source: String, side: String) -> void:
 	var nodes: Dictionary=Models.source_nodes(registry,source)
 	# Both of the left knee's cylinders are built from the first one's models.
 	for name in nodes:
+		# Each engine includes its own retaining ring on both legs.
+		if source=="cradle-left" and name in ["LG-441__001","LG-441__002"]:continue
 		if source!="knee-cylinder" or side!=OWNER or not str(nodes[name].extras.motion_group).ends_with("_2"):times[name]=0
 	var drawn: Array=[]
 	for entry in registry.attachments:

@@ -79,6 +79,103 @@ class LegEngineParts(unittest.TestCase):
                             fitted.add(sid)
                 self.assertTrue(fitted.isdisjoint([crank["knob"][-1], crank["nut"], crank["cover"]]))
 
+    def test_one_bench_build_and_two_installations(self):
+        done = subprocess.run([sys.executable, str(GAME / "tools/author_engine_fit.py"), "--check"], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        engine = json.loads((GAME / "assets/leg-engine/engine-build.json").read_text())
+        stock = json.loads((GAME / "assets/leg-engine/engine-fit.json").read_text())
+        self.assertEqual(Counter(i["part_id"] for i in stock["items"]), Counter({"LG-444": 2, "W-24": 16, "LG-H24100": 12, "H-24090": 4}))
+        prepared = []
+        for build in engine["builds"]:
+            if build["id"].endswith("_1"):
+                self.assertNotIn("prepared", build)
+                self.assertIn("home_shelf", build)
+                continue
+            self.assertNotIn("home_shelf", build)
+            definition = engine["assemblies"][build["definition"]]
+            self.assertEqual(set(build["prepared"]) | {definition["root_slot"]}, set(definition["slots"]))
+            prepared.append(build["base"])
+            for sid, uid in build["prepared"].items():
+                kind = definition["slots"][sid].get("assembly")
+                if kind:
+                    self.assertEqual(uid, kind + "_2")
+                else:
+                    prepared.append(uid)
+        self.assertEqual(sorted(prepared), sorted(s for s in self.data["sources"] if "__EB" in s))
+        chapters = {c["id"]: c for c in json.loads((GAME / "assets/manual-chapters.json").read_text())["chapters"]}
+        self.assertEqual(chapters["leg_engine"]["after"], ["left_leg_build"])
+        self.assertNotIn("twins", chapters["leg_engine"])
+        self.assertEqual(chapters["left_calf"]["after"], ["leg_engine"])
+        added = stock["assembly_patches"]["left_leg"]
+        self.assertEqual(sorted(added["add_slots"]), sorted(s for p in added["manual_append"] for s in p["slots"]))
+        self.assertEqual(len(added["add_slots"]), 36)
+        models = json.loads((GAME / "assets/robot-look/visual-models.json").read_text())["attachments"]
+        self.assertEqual([m["assembly"] for m in models if m["source"] == "calf-engine"], ["right_leg"])
+        for body in (m for m in models if m["source"] == "cradle-left"):
+            self.assertTrue(all(not k.startswith("LG-441") for k in body["nodes"]))
+
+    def test_both_sloping_bores_their_holes_and_pickup(self):
+        """Check the installed models, including the head band, fasteners and both ears.
+        In each plane normal to the approach, the section stays the same throughout
+        the straight stroke. The engine and all its hardware must fit past each land.
+        """
+        from math import cos, dist, hypot, pi, radians
+        from author_engine_fit import ASSETS, PATH, SEATS, frame, turn
+        from author_leg_armour import model
+        from finished_engine import _read, rotated
+        files, parts = {}, {}
+        for key, source in self.data["sources"].items():
+            if "__EB" in key:
+                continue  # same meshes, turned half round in the second bore
+            name = source["model"]
+            if name not in files:
+                files[name] = read(GAME / self.data["models"][name].removeprefix("res://"))
+            data, binary = files[name]
+            node = next(n for n in data["nodes"] if n.get("extras", {}).get("instance_id") == source["node"])
+            parts[key] = [tuple(a + b for a, b in zip(rotated(source["quaternion"], p), source["position"]))
+                          for pr in data["meshes"][node["mesh"]]["primitives"] for p in _read(data, binary, pr["attributes"]["POSITION"])[0]]
+        profile = [(hypot(x, z), y) for piece in parts.values() for x, y, z in piece]
+        nose = max(r for r, y in profile if y < .04999)
+        self.assertAlmostEqual(nose, .318, places=5)
+        rim = max(r for r, y in profile)
+        self.assertAlmostEqual(rim, .430, places=5)
+        stock = json.loads(PATH.read_text())
+        self.assertGreater(stock["stand"]["inside"] / 2, nose + .0019)
+        self.assertGreater(stock["stand"]["rim"] - .0515 + min(y for _, y in profile), .3)
+        # Pad corners stay on the r349 shoulder, inboard of the r356 loose ring.
+        self.assertLess(hypot(.346, .065), .356)
+        self.assertLess(.346, max(hypot(x, z) for x, y, z in parts["LG-628__EA001"] if abs(y - .0515) < 1e-5))
+        cradle = model(ASSETS / "robot-look/cradle-left.glb")["LG-440__001"][0]
+        routes = json.loads((ASSETS / "workshop-layout.json").read_text())["crane"]["tasks"]
+        for side in SEATS:
+            task = routes[side + "_engine"]
+            self.assertGreaterEqual(task["approach"]["distance"], .50)
+            self.assertAlmostEqual(-task["approach"]["axis"][1], cos(radians(12)))
+            basis, center = frame(side)
+            into = lambda p: turn(list(zip(*basis)), [a - b for a, b in zip(p, center)])
+            # Allow for machined facets (128-sided bore), including vertices
+            # introduced at interruptions. The retaining ring stops on the land.
+            wall = [(hypot(x, z), y) for triangle in cradle for p in triangle for x, y, z in [into(p)]]
+            self.assertGreater(min(r for r, y in wall if -.33 < y < .05) * cos(pi / 128), nose + .0018)
+            self.assertGreater(min(r for r, y in wall if .051 < y < 1.25) * cos(pi / 128), rim)
+            for n in range(1, 7):
+                slot = stock["assembly_patches"]["left_leg"]["add_slots"][f"{side}_engine/washer_{n}"]
+                x, y, z = into(stock["sources"][slot["pose_source"]]["position"])
+                self.assertAlmostEqual(y, .115, places=4)
+                self.assertAlmostEqual(min(hypot(x - a, z - c) for a, b, c in parts["LG-441__EA001"] if b > .11499), .013, places=4)
+            root_y = self.data["sources"]["LG-601__EA001"]["position"][1]
+            for x, y, z in task["magnetic_points"].values():
+                # Check the paired 10 mm ear lands beneath each 24 x 32 toe,
+                # and the entire lip above them as the adapter slides off.
+                contact = y + root_y - .085
+                self.assertAlmostEqual(contact, .665, places=5)
+                for ear in ("LG-455-B__EA001", "LG-455-B__EA002"):
+                    faces = [a for a, b, c in parts[ear] if abs(b-contact) < .00001 and abs(c-z) < .01601 and abs(a-x) < .017]
+                    self.assertLess(min(faces), x - .012)
+                    self.assertGreater(max(faces), x + .012)
+                self.assertGreater(abs(x) - .012, max(r for r, h in profile if h > contact + .00001))
+        self.assertGreater(dist(SEATS["upper"][0], SEATS["lower"][0]) * cos(radians(12)), 2 * rim)
+
     def test_the_pages_of_the_build(self):
         """engine-build.json is current, its chapter goes through the design's pages in order, and each piece only waits for ones before it."""
         done = subprocess.run([sys.executable, str(GAME / "tools/author_engine_build.py"), "--check"], capture_output=True, text=True)

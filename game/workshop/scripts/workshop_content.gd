@@ -184,7 +184,9 @@ static func _apply_engine_fit(data: Dictionary, content: Dictionary) -> void:
 	apply_definitions(data,fit)
 	content.sources.merge(fit.sources,true)
 	content.parts.append_array(fit.items)
-	content.builds = content.get("builds",[])+fit.builds
+	for field in fit.crane_rigging:content.supports.crane_rigging[field].append_array(fit.crane_rigging[field])
+	for build in content.builds:
+		if build.id in fit.homes:build.merge(fit.homes[build.id],true)
 
 ## The power core's buildable coils, leads and earth cap, with their homes on
 ## the waiting rack (tools/author_core_build.py). Their models are CoreParts' own, so they

@@ -101,6 +101,23 @@ func configure(data: Dictionary, scenario: Dictionary) -> Array[String]:
 		var root: String = definitions.assemblies[build.definition].get("root_slot","")
 		if not root.is_empty():_set_part(build.base,build.id,root)
 		assemblies[build.id].location = build.get("location","fixture" if scenario_parents(scenario).has(build) else "loose")
+	# Factory assemblies occupy their real slots before any stock is offered.
+	# Like the root piece these are initial contents, never player actions.
+	for build in records:
+		for sid in build.get("prepared",{}):
+			var uid: String = build.prepared[sid]
+			if not assemblies[build.id].slots.has(sid) or not assemblies[build.id].slots[sid].is_empty():
+				return ["Invalid prepared slot: "+sid]
+			if slot_definition(build.id,sid).has("assembly"):
+				if not assemblies.has(uid) or not assemblies[uid].parent.is_empty() or top_level(build.id)==uid:
+					return ["Invalid prepared child: "+uid]
+				assemblies[build.id].slots[sid] = uid
+				assemblies[uid].parent = build.id
+				assemblies[uid].parent_slot = sid
+				assemblies[uid].location = "parent"
+			else:
+				if not items.has(uid) or not items[uid].owner.is_empty():return ["Invalid prepared part: "+uid]
+				_set_part(uid,build.id,sid)
 	expected_ids = items.keys()
 	errors.append_array(integrity_errors())
 	return errors
@@ -386,7 +403,7 @@ func held_item() -> String:
 
 ## Made on one machine only, a build is just its first piece until a second is on.
 func bare_piece(id: String) -> bool:
-	return definitions.assemblies.get(assemblies[id].definition,{}).has("only_station") and assemblies[id].history.is_empty()
+	return definitions.assemblies.get(assemblies[id].definition,{}).has("only_station") and assemblies[id].history.is_empty() and assemblies[id].slots.values().filter(func(uid):return not uid.is_empty()).size()==1
 
 func hands_occupied() -> bool:
 	return not held_item().is_empty() or assemblies.values().any(func(a):return a.location == "held")
@@ -410,6 +427,11 @@ func release_item(destination: String = "loose") -> String:
 func move_assembly(id: String, location: String) -> String:
 	if not assemblies.has(id):return "Unknown build."
 	if location not in ["held","loose"] and not location.begins_with("station:"):return "Invalid assembly destination."
+	var definition: Dictionary = definitions.assemblies[assemblies[id].definition]
+	if definition.get("crane_when_ready",false) and milestone(id,"ready"):
+		return "Move the %s with the crane." % Names.inline(Names.assembly(self,id))
+	if location.begins_with("station:") and definition.get("crane_when_ready",false) and definition.has("only_station") and location != "station:"+definition.only_station:
+		return "Set the %s on Workbench 2." % Names.inline(Names.assembly(self,id))
 	if assemblies[id].location == "fixture":return "Fit parts to the %s in place." % Names.inline(Names.assembly(self,id))
 	if assemblies[id].location.begins_with("support:") or definitions.assemblies[assemblies[id].definition].get("carry_class","") == "equipment":
 		var on: String = assemblies[id].location.trim_prefix("support:") if assemblies[id].location.begins_with("support:") else ""
@@ -543,7 +565,9 @@ func station_to_support(id: String, station: String, support_id: String) -> Stri
 ## where a hand can take it.
 func support_to_station(id: String, support_id: String, station: String) -> String:
 	if not assemblies.has(id) or assemblies[id].location != "support:"+support_id:return "Put the %s on %s first." % [Names.inline(Names.assembly(self,id)),_support_name(support_id)]
-	if not assemblies[id].history.is_empty():return "Undo the %s down to its first piece first." % Names.inline(Names.assembly(self,id))
+	var definition: Dictionary = definitions.assemblies[assemblies[id].definition]
+	var crane_return: bool = definition.get("crane_when_ready",false) and station == definition.only_station and support_id == "crane_rigging" and milestone(id,"ready")
+	if not assemblies[id].history.is_empty() and not crane_return:return "Undo the %s down to its first piece first." % Names.inline(Names.assembly(self,id))
 	for other in assemblies:
 		if assemblies[other].location == "station:"+station:return "Move the %s off that stand first." % Names.inline(Names.assembly(self,other))
 	assemblies[id].location = "station:"+station

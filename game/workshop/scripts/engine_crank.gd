@@ -13,7 +13,7 @@ const Names = preload("res://scripts/player_names.gd")
 ## the throat and its chamber have to be in}.
 const MOVES := {"open":{"to":1.0,"after":"","throat":false},"shut":{"to":0.0,"after":"open","throat":false},
 	"throttle":{"to":1.0,"after":"","throat":true},"let_go":{"to":0.0,"after":"throttle","throat":true}}
-const LABELS := {"open":"Turn the hand knob open","shut":"Turn the hand knob shut","throttle":"Turn the hand knob open","let_go":"Let go of the hand knob"}
+const LABELS := {"index":"Turn and tilt the bell upright for the crane","open":"Turn the hand knob open","shut":"Turn the hand knob shut","throttle":"Turn the hand knob open","let_go":"Let go of the hand knob"}
 const UNTRIED := "Open the throat with the hand knob and let go first."
 ## Radians a pixel, as the stand dials; how near an end it goes the rest of the way by itself;
 ## how fast the spring throws it shut.
@@ -146,6 +146,7 @@ func _mesh(build: String, sid: String) -> MeshInstance3D:
 func _model_changed() -> void:
 	for build in engines:
 		var engine: Dictionary = engines[build]
+		if engine.made.has("index") and not game.model.milestone(build,"ready"):engine.made.erase("index")
 		if not _connected(build):
 			engine.angle = 0.0
 			engine.made.clear()
@@ -211,11 +212,11 @@ func drag(action: String, motion_: Vector2, reset := false) -> void:
 	_turn_to(build,engines[build].angle+pull*SENSITIVITY)
 
 # ------------------------------------------------------------------ the manual
-func manual_commands() -> Array:return MOVES.keys()
+func manual_commands() -> Array:return LABELS.keys()
 func command_label(action: String, _task: String = "") -> String:return LABELS.get(action,"")
 ## Never matched: a move is done only by its `completed_by`.
 func manual_effect(objective: Dictionary) -> Dictionary:
-	return {"unproven":true} if MOVES.has(str(objective.get("command",""))) else {}
+	return {"unproven":true} if LABELS.has(str(objective.get("command",""))) else {}
 
 func manual_state() -> Dictionary:
 	var done: PackedStringArray = []
@@ -234,6 +235,13 @@ func manual_control_actions(_objective: Dictionary) -> Array:
 ## The knob, and the stand's TURN dial or TILT wheel while the crank's end or the knob's side
 ## faces away from the player.
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	if objective.get("command","") == "index":
+		var build: String = game.manual_progress.tracked().get("owner","")
+		if not engines.has(build):return []
+		var stands: Node = game.equipment.get_equipment("work_stands")
+		var station: String = game.runtime.definition(build).only_station
+		var dial: Dictionary = stands.turn_control(station) if absf(stands.spans[station].turn) < PI-.12 else stands.tilt_control(station)
+		return [dial]
 	var result := super(objective)
 	for entry in result.duplicate():
 		var build: String = entry.on_build
@@ -248,10 +256,28 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 		if not dial.is_empty():result.append(dial)
 	return result
 
-## All that moves, where the open step takes it.
+## The bell stands up in the one position in which the upper engine can lift
+## straight out, ports toward the knee. A small detent catches each dial.
+func index_bell(station: String, stand: Dictionary, restore := false) -> void:
+	for build in engines:
+		if game.model.assemblies[build].location != "station:"+station or not game.model.milestone(build,"ready"):continue
+		var made: Dictionary = engines[build].made
+		if restore or made.has("index") or absf(stand.turn)>PI-.12:stand.turn = -PI
+		if restore or made.has("index") or absf(stand.tilt-PI/2)<.12:stand.tilt = PI/2
+		if is_equal_approx(stand.turn,-PI) and is_equal_approx(stand.tilt,PI/2):
+			made["index"] = true
+			game.model.changed.emit()
+
 func refresh_ghost() -> void:
 	if not is_instance_valid(ghost):return
 	var guide = game.get("manual_control_guidance")
+	if guide is Object and guide.get("machine") == self and guide.objective.get("command","") == "index":
+		var engine: String = game.manual_progress.tracked().get("owner","")
+		var span: Node3D = game.stations[game.runtime.definition(engine).only_station]
+		var pose := Transform3D(Basis(Vector3.UP,PI),span.global_position + Vector3.DOWN*game.station_hold(engine).origin.y)
+		ghost.show_target(engine,pose)
+		RigTarget.show_ready(ghost.material,engines[engine].made.has("index"))
+		return
 	var move: Dictionary = MOVES.get(str(guide.objective.get("command","")),{}) if guide is Object and guide.get("machine") == self else {}
 	var build := str(game.manual_progress.tracked().get("owner","")) if not move.is_empty() else ""
 	if not engines.has(build) or not turns(build):ghost.clear();return
@@ -268,7 +294,7 @@ func refresh_ghost() -> void:
 func capture() -> Dictionary:
 	var saved := {}
 	for build in engines:
-		var made: Array = engines[build].made.keys();made.sort()
+		var made: Array = engines[build].made.keys().map(func(key):return str(key));made.sort()
 		saved[build] = {"angle":float(engines[build].angle),"made":made}
 	return {"engines":saved}
 
@@ -278,8 +304,9 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	for build in engines:
 		var saved: Variant = data.engines.get(build)
 		if not saved is Dictionary or not saved.get("angle") is float or not saved.get("made") is Array:return bad
-		if saved.angle < 0.0 or saved.angle > deg_to_rad(engines[build].spec.open)+.0001 or not saved.made.all(func(name):return MOVES.has(name)):return bad
+		if saved.angle < 0.0 or saved.angle > deg_to_rad(engines[build].spec.open)+.0001 or not saved.made.all(func(name):return LABELS.has(name)):return bad
 		var model: AssemblyModel = game.model if candidate == null else candidate
+		if "index" in saved.made and not model.milestone(build,"ready"):return bad
 		if (saved.angle > 0.0 or not saved.made.is_empty()) and str(model.assemblies[build].slots.get(engines[build].spec.crank[0],"")).is_empty():return bad
 	return []
 
@@ -289,3 +316,8 @@ func apply(data: Dictionary) -> void:
 		engines[build].made = {}
 		for name in data.engines[build].made:engines[build].made[str(name)] = true
 		engines[build].drawn = -1.0
+		if engines[build].made.has("index") and game.model.assemblies[build].location.begins_with("station:"):
+			var stands: Node = game.equipment.get_equipment("work_stands")
+			var station: String = game.runtime.definition(build).only_station
+			index_bell(station,stands.spans[station],true)
+			stands._pose(station)

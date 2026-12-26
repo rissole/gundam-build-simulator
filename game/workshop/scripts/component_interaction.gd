@@ -537,6 +537,8 @@ func make_build(owner: String) -> void:
 	visual.transform = game.runtime.local_slot_pose(owner,d.root_slot)
 	visual.set_meta("component_uid",uid);visual.set_meta("slot_id",d.root_slot)
 	body.add_collision_exception_with(game.player);game.player.add_collision_exception_with(body)
+	# Prepared trees are synced together once every child body exists.
+	if game.builds[owner].has("prepared"):return
 	game.refresh_assembly_collision(owner)
 	place_at_home(owner)
 

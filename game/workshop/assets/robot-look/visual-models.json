@@ -232,6 +232,11 @@
     }
    }
   },
+  "calf-engine": {
+   "path": "res://assets/robot-look/calf-engine.glb",
+   "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
+   "status": "the engine's own models as one (finished_engine.py), at both seats"
+  },
   "knee-crossover": {
    "path": "res://assets/robot-look/knee-crossover.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
@@ -768,6 +773,26 @@
    "node": "H-24090__024",
    "frame": "source"
   },
+  "H-24090__T001": {
+   "source": "cradle-left",
+   "node": "H-24090__030",
+   "frame": "source"
+  },
+  "H-24090__T002": {
+   "source": "cradle-left",
+   "node": "H-24090__029",
+   "frame": "source"
+  },
+  "H-24090__T003": {
+   "source": "cradle-left",
+   "node": "H-24090__032",
+   "frame": "source"
+  },
+  "H-24090__T004": {
+   "source": "cradle-left",
+   "node": "H-24090__031",
+   "frame": "source"
+  },
   "H-36140__A001": {
    "source": "cradle-left",
    "node": "H-36140__002",
@@ -1146,6 +1171,16 @@
     "W-12__016"
    ]
   },
+  "LG-444__001": {
+   "source": "cradle-left",
+   "node": "LG-444__001",
+   "frame": "source"
+  },
+  "LG-444__002": {
+   "source": "cradle-left",
+   "node": "LG-444__002",
+   "frame": "source"
+  },
   "LG-460-A__001": {
    "source": "calf-armour-left",
    "node": "LG-460-A__001",
@@ -1315,6 +1350,66 @@
   "LG-H24100__A004": {
    "source": "spar-left",
    "node": "LG-H24100__008",
+   "frame": "source"
+  },
+  "LG-H24100__T001": {
+   "source": "cradle-left",
+   "node": "LG-H24100__012",
+   "frame": "source"
+  },
+  "LG-H24100__T002": {
+   "source": "cradle-left",
+   "node": "LG-H24100__013",
+   "frame": "source"
+  },
+  "LG-H24100__T003": {
+   "source": "cradle-left",
+   "node": "LG-H24100__011",
+   "frame": "source"
+  },
+  "LG-H24100__T004": {
+   "source": "cradle-left",
+   "node": "LG-H24100__014",
+   "frame": "source"
+  },
+  "LG-H24100__T005": {
+   "source": "cradle-left",
+   "node": "LG-H24100__016",
+   "frame": "source"
+  },
+  "LG-H24100__T006": {
+   "source": "cradle-left",
+   "node": "LG-H24100__015",
+   "frame": "source"
+  },
+  "LG-H24100__T007": {
+   "source": "cradle-left",
+   "node": "LG-H24100__018",
+   "frame": "source"
+  },
+  "LG-H24100__T008": {
+   "source": "cradle-left",
+   "node": "LG-H24100__019",
+   "frame": "source"
+  },
+  "LG-H24100__T009": {
+   "source": "cradle-left",
+   "node": "LG-H24100__017",
+   "frame": "source"
+  },
+  "LG-H24100__T010": {
+   "source": "cradle-left",
+   "node": "LG-H24100__020",
+   "frame": "source"
+  },
+  "LG-H24100__T011": {
+   "source": "cradle-left",
+   "node": "LG-H24100__022",
+   "frame": "source"
+  },
+  "LG-H24100__T012": {
+   "source": "cradle-left",
+   "node": "LG-H24100__021",
    "frame": "source"
   },
   "LG-K95__001": {
@@ -3064,6 +3159,86 @@
    "node": "W-24__6416",
    "frame": "source"
   },
+  "W-24__T001": {
+   "source": "cradle-left",
+   "node": "W-24__062",
+   "frame": "source"
+  },
+  "W-24__T002": {
+   "source": "cradle-left",
+   "node": "W-24__063",
+   "frame": "source"
+  },
+  "W-24__T003": {
+   "source": "cradle-left",
+   "node": "W-24__061",
+   "frame": "source"
+  },
+  "W-24__T004": {
+   "source": "cradle-left",
+   "node": "W-24__064",
+   "frame": "source"
+  },
+  "W-24__T005": {
+   "source": "cradle-left",
+   "node": "W-24__066",
+   "frame": "source"
+  },
+  "W-24__T006": {
+   "source": "cradle-left",
+   "node": "W-24__065",
+   "frame": "source"
+  },
+  "W-24__T007": {
+   "source": "cradle-left",
+   "node": "W-24__068",
+   "frame": "source"
+  },
+  "W-24__T008": {
+   "source": "cradle-left",
+   "node": "W-24__069",
+   "frame": "source"
+  },
+  "W-24__T009": {
+   "source": "cradle-left",
+   "node": "W-24__067",
+   "frame": "source"
+  },
+  "W-24__T010": {
+   "source": "cradle-left",
+   "node": "W-24__070",
+   "frame": "source"
+  },
+  "W-24__T011": {
+   "source": "cradle-left",
+   "node": "W-24__072",
+   "frame": "source"
+  },
+  "W-24__T012": {
+   "source": "cradle-left",
+   "node": "W-24__071",
+   "frame": "source"
+  },
+  "W-24__T013": {
+   "source": "cradle-left",
+   "node": "W-24__074",
+   "frame": "source"
+  },
+  "W-24__T014": {
+   "source": "cradle-left",
+   "node": "W-24__073",
+   "frame": "source"
+  },
+  "W-24__T015": {
+   "source": "cradle-left",
+   "node": "W-24__076",
+   "frame": "source"
+  },
+  "W-24__T016": {
+   "source": "cradle-left",
+   "node": "W-24__075",
+   "frame": "source"
+  },
   "W-36__A001": {
    "source": "thigh-armour-left",
    "node": "W-36__010",
@@ -3331,20 +3506,39 @@
    "mirror": true
   },
   {
-   "id": "cradle-left",
-   "source": "cradle-left",
-   "assembly": "left_leg",
+   "id": "calf-engine-right",
+   "source": "calf-engine",
+   "assembly": "right_leg",
    "milestone": "structural_ready",
    "parent_assembly": "pelvis",
    "frame": "source",
    "slot": "shin",
+   "mirror": true
+  },
+  {
+   "id": "cradle-right",
+   "source": "cradle-left",
+   "assembly": "right_leg",
+   "milestone": "structural_ready",
+   "parent_assembly": "pelvis",
+   "frame": "source",
+   "slot": "shin",
+   "mirror": true,
    "nodes": [
+    "H-12040__009",
+    "H-12040__010",
+    "H-12040__011",
+    "H-12040__012",
     "H-24090__029",
     "H-24090__030",
     "H-24090__031",
     "H-24090__032",
-    "LG-441__001",
-    "LG-441__002",
+    "H-36140__002",
+    "H-36140__004",
+    "H-36140__006",
+    "H-36140__008",
+    "LG-440__001",
+    "LG-442__001",
     "LG-444__001",
     "LG-444__002",
     "LG-H24100__011",
@@ -3359,6 +3553,10 @@
     "LG-H24100__020",
     "LG-H24100__021",
     "LG-H24100__022",
+    "W-12__013",
+    "W-12__014",
+    "W-12__015",
+    "W-12__016",
     "W-24__061",
     "W-24__062",
     "W-24__063",
@@ -3374,18 +3572,12 @@
     "W-24__073",
     "W-24__074",
     "W-24__075",
-    "W-24__076"
+    "W-24__076",
+    "W-36__038",
+    "W-36__040",
+    "W-36__042",
+    "W-36__044"
    ]
-  },
-  {
-   "id": "cradle-right",
-   "source": "cradle-left",
-   "assembly": "right_leg",
-   "milestone": "structural_ready",
-   "parent_assembly": "pelvis",
-   "frame": "source",
-   "slot": "shin",
-   "mirror": true
   },
   {
    "id": "hip-front-guards",

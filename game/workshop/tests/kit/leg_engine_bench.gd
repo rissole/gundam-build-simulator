@@ -8,9 +8,9 @@ extends "res://tests/kit/core_bench_input.gd"
 const Roundtrip = preload("res://tests/kit/save_roundtrip.gd")
 const Stages = preload("res://scripts/build_stages.gd")
 const BUILD = "leg_engine_1"
-const SPAN = "bench_1_span"
+const SPAN = "bench_2_span"
 ## Where a sub-assembly hangs: the next bench's nearer stand.
-const STAND = "prep4"
+const STAND = "prep"
 ## Half the clear width of the shelves the first pieces stand on (tools/core_storage.py KINDS).
 const HALF_BAY = .795
 ## How the engine is turned (y) and rolled (x) on a page, as its text says, one move after another.
@@ -88,23 +88,17 @@ func told() -> String:
 	var now := target()
 	return "%s %s: %s"%[now.get("type",""),now.get("sid",now.get("build",now.get("station",now.get("kind","")))),game.automation.access_error()]
 
-## `id`'s bare first piece from its shelf to its bench; its twin lies beside it.
+## `id`'s bare first piece from its shelf to its bench.
 func hung(id := BUILD) -> bool:
 	work_on(id)
-	var twin: String = id.trim_suffix("1")+"2"
-	for other in [id,twin]:
-		expect(game.bodies[other].global_position.distance_to(game.components.home_pose(other).origin) < .02 and at(other) == "loose",other+": its first piece lies still on the shelf")
+	expect(game.bodies[id].global_position.distance_to(game.components.home_pose(id).origin) < .02 and at(id) == "loose",id+": its first piece lies still on the shelf")
 	var shelf: Node3D = game.bins[game.runtime.definition(id).slots[game.runtime.definition(id).root_slot].accepts]
-	var boxes: Array = [id,twin].map(func(other):return shelf.global_transform.affine_inverse()*game.bodies[other].global_transform*preload("res://scripts/solid_handling.gd").bounds(game.bodies[other]))
-	expect(not boxes[0].intersects(boxes[1]) and boxes.all(func(box):return box.position.x > -HALF_BAY and box.end.x < HALF_BAY),"the two stand clear of each other and of the shelf's posts: "+str(boxes))
-	var ways: Array = []
-	for other in [twin,id]:
-		var point := middle(other)
-		var feet: Vector3 = point+shelf.global_basis.z*1.35
-		await aim("in the aisle, at "+other,point,Vector3(feet.x,.025,feet.z))
-		ways.append(aimed("assembly","build",other))
-		if not ways[-1]:ways.append(told())
-	expect(ways == [true,true],"each first piece on the shelf is aimed at from the aisle: "+str(ways))
+	var box: AABB = shelf.global_transform.affine_inverse()*game.bodies[id].global_transform*preload("res://scripts/solid_handling.gd").bounds(game.bodies[id])
+	expect(box.position.x > -HALF_BAY and box.end.x < HALF_BAY,"the first piece stands clear of the shelf posts")
+	var point := middle(id)
+	var feet: Vector3 = point+shelf.global_basis.z*1.35
+	await aim("in the aisle, at "+id,point,Vector3(feet.x,.025,feet.z))
+	expect(aimed("assembly","build",id),"the first piece is aimed at from the aisle: "+told())
 	driver.tap(KEY_E)
 	await frames(3)
 	expect(at(id) == "held","E picks up "+id+": "+at(id))
@@ -147,7 +141,10 @@ func page_built(step: Dictionary) -> bool:
 					if sid.is_empty():return false
 					open.erase(sid)
 			"operate":
-				if not await knob_turned(str(objective.command),title):return false
+				if objective.command == "index":
+					await turn(Vector2(PI/2,0))
+					expect(crank().engines[BUILD].made.has("index"),"TILT holds the finished engine upright")
+				elif not await knob_turned(str(objective.command),title):return false
 	if title == saved_after:await saved()
 	return true
 
@@ -235,12 +232,13 @@ func saved() -> void:
 	var loaded: Node = await Roundtrip.boot_isolated(self,path)
 	var differences: Array = Roundtrip.differences(before,Roundtrip.state(loaded))
 	var there: Dictionary = loaded.model.assemblies[BUILD]
-	# A stand's angle isn't saved: the bell's end faces the player again, as when it was hung, with all that is set in it.
+	# Only an indexed engine locks the dials. Earlier work faces forward again.
+	var indexed: bool = crank().engines[BUILD].made.has("index")
 	var hung_on: Array = game.builds.keys().filter(func(id):return id == BUILD or game.model.assemblies[id].parent == BUILD)
-	differences = differences.filter(func(line):return not hung_on.any(func(id):return str(line).begins_with(id+" body moved")))
+	if not indexed:differences = differences.filter(func(line):return not hung_on.any(func(id):return str(line).begins_with(id+" body moved")))
 	var axis: Vector3 = (loaded.bodies[BUILD].global_basis*Vector3.UP).normalized()
-	expect(error.is_empty() and loaded.restored_save and differences.is_empty() and there.location == "station:"+SPAN and axis.z > .999
-		and there.slots.values().filter(func(uid):return not str(uid).is_empty()).size() == on(),"half built (%d pieces), it hangs there again after a load: %s %s"%[on(),error,"; ".join(differences)])
+	expect(error.is_empty() and loaded.restored_save and differences.is_empty() and there.location == "station:"+SPAN and (axis.y > .999 if indexed else axis.z > .999)
+		and there.slots.values().filter(func(uid):return not str(uid).is_empty()).size() == on(),"saved at %d pieces, it hangs there again after a load: %s %s"%[on(),error,"; ".join(differences)])
 	loaded.get_parent().free()
 	preload("res://scripts/workshop_save.gd").delete(path)
 	await frames(2)

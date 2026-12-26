@@ -49,6 +49,19 @@ func stage_slot(model: AssemblyModel, owner: String, sid: String) -> bool:
 func _stage_slot(model: AssemblyModel, owner: String, sid: String) -> bool:
 	if not model.assemblies[owner].slots[sid].is_empty(): return true
 	var spec: Dictionary = model.slot_definition(owner, sid)
+	if spec.get("assembly","") == "leg_engine":
+		var engine := "leg_engine_1" if sid=="upper_engine" else "leg_engine_2"
+		if sid=="upper_engine":
+			if not model.move_assembly(engine,"station:bench_2_span").is_empty():return false
+			if not fill(model,engine,model.assemblies[engine].slots.keys()):return false
+			if not model.station_to_support(engine,"bench_2_span","crane_rigging").is_empty():return false
+		elif not model.transfer_supported_assembly(engine,"engine_stand","crane_rigging").is_empty():return false
+		return model.install_supported(owner,sid,engine,"crane_rigging").ok
+	if str(spec.get("assembly","")).begins_with("leg_engine_"):
+		var piece: String = spec.assembly+"_1"
+		if not model.move_assembly(piece,"station:prep").is_empty():return false
+		if not fill(model,piece,model.assemblies[piece].slots.keys()):return false
+		return model.move_assembly(piece,"held").is_empty() and model.install(owner,sid,piece).ok
 	if spec.has("assembly") and spec.assembly in ["hip_cylinder","knee_cylinder"]:
 		# Any cartridge in any slot: the first free one, built on a workbench.
 		for child in ["cyl_1","cyl_2","cyl_3","cyl_4","cyl_5","cyl_6","knee_1","knee_2"]:
@@ -122,7 +135,7 @@ func prepared_foot(t: Dictionary) -> void:
 	# The orientation room's hub and the hip's frame-up roots (crossbeam,
 	# sockets, keel, yoke, cradle, six barrels) are their builds' roots, owned from the start.
 	var installed = owned(model)
-	expect(installed == 871+core_builds().builds.size()+chest_build().parents.size(), "Prepared boundary installs the left foot's 736 identities, the right foot's 135 and the core builds' and the chest base's first pieces: "+str(installed))
+	expect(installed == 871+199+core_builds().builds.size()+chest_build().parents.size(), "Prepared boundary installs the left foot's 736 identities, the right foot's 135, the prepared engine beyond its four roots and the core builds' and the chest base's first pieces: "+str(installed))
 	expect(model.assemblies.foot.location == "support:foot_jig" and model.assemblies.right_foot.location == "support:right_foot_store", "Prepared feet remain on their separate source supports")
 	for owner in ["left_leg", "right_leg", "pelvis", "chest"]:
 		var root: String = model.definitions.assemblies[model.assemblies[owner].definition].get("root_slot","")
@@ -132,7 +145,7 @@ func coverage(t: Dictionary) -> void:
 	var layout = document("workshop-layout.json")
 	for task in layout.crane.tasks.values():
 		if task.get("payload","")=="assembly":
-			expect(t.model.assemblies.has(task.load_uid) and t.model.support_error(task.load_uid,task.source_support).is_empty() and t.model.support_error(task.load_uid,task.support).is_empty(), "Assembly load has its own identity and compatible source/crane supports: "+task.load_uid)
+			expect(t.model.assemblies.has(task.load_uid) and (t.data.assemblies[t.model.assemblies[task.load_uid].definition].get("only_station","")==task.source_support or t.model.support_error(task.load_uid,task.source_support).is_empty()) and t.model.support_error(task.load_uid,task.support).is_empty(), "Assembly load has its own identity and compatible source/crane supports: "+task.load_uid)
 			continue
 		if not t.content.equipment.parts.has(task.load_uid):
 			# The ankle cradle is frame-up foot stock on its own bay pad.
@@ -159,7 +172,7 @@ func coverage(t: Dictionary) -> void:
 		var root: String = t.data.assemblies[owner].get("root_slot","")
 		expect(counts.size() == t.data.assemblies[owner].slots.size()-(0 if root.is_empty() else 1) and not counts.has(root) and counts.values().all(func(n): return n == 1), owner + " manual owns each installation slot exactly once")
 		total += counts.size()
-	expect(total == 555+wiring().items.size()+armour().items.size()+knee_slots().size(), "Both legs, pelvis and chest manuals cover exactly the 555 audited installation connections and the left leg's armour, wiring and knee cylinders (the hip's rig build adds 274, its gantry-side armour 20)")
+	expect(total == 555+wiring().items.size()+armour().items.size()+knee_slots().size()+engine_slots().size(), "Both legs, pelvis and chest manuals cover exactly the 555 audited installation connections and the left leg's armour, wiring, knee cylinders and both engines (the hip's rig build adds 274, its gantry-side armour 20)")
 	manifests.robot = {"pages": pages, "stock_count": t.model.items.size(), "staged_slots": t.content.robot.staged_slots}
 
 func reject_variant(model: AssemblyModel, owner: String, sid: String, uid: String) -> void:
@@ -200,8 +213,8 @@ func complete_leg(t: Dictionary, harness_first: bool) -> void:
 		expect(stage_slot(model, "left_leg", "main_input"), "Harness also fits after complete knee branch")
 	expect(fill(model, "left_leg", wires(false)), "The shin harness and its clamps fit")
 	expect(not model.milestone("left_leg", "structural_ready"), "The bolted structure alone is not ready without its armour")
-	expect(fill(model, "left_leg", armour().assembly_patches.left_leg.add_slots.keys()+knee_slots()), "The leg's armour and knee cylinders fit, by hand and by crane")
-	expect(model.milestone("left_leg", "structural_ready"), "All 50 leg connections establish structural readiness")
+	expect(fill(model, "left_leg", armour().assembly_patches.left_leg.add_slots.keys()+knee_slots()+engine_slots()), "The leg's armour, knee cylinders and engines fit, by hand and by crane")
+	expect(model.milestone("left_leg", "structural_ready"), "All leg connections establish structural readiness")
 	for task in ["shin", "fork", "spar"]:
 		expect(model.milestone("left_leg", task + "_secured"), task + " explicit secured milestone is complete")
 		for sid in t.content.robot.security_slots[task]:
@@ -227,7 +240,7 @@ func complete_retention(t: Dictionary) -> void:
 	expect(fill(model,"pelvis",t.data.assemblies.pelvis.milestones.left_leg_secured), "Remaining left hip cage and pinned cylinders fit")
 	expect(model.milestone("pelvis", "left_leg_secured"), "Complete left hip retention establishes structural security")
 	# The three hip cylinders are now cartridges built on the workbenches: 27 parts in place of three PV-200s.
-	expect(owned(model)==954+added().size()-2+core_builds().builds.size()+chest_build().parents.size(), "Both prepared feet (871) and completed left leg/hip own 954 physical identities and the left leg's armour, wiring, knee cylinders (their rods aside) and the core builds' and the chest base's first pieces; wider stock remains available: "+str(owned(model)))
+	expect(owned(model)==954+added().size()-2+398+core_builds().builds.size()+chest_build().parents.size(), "Both prepared feet (871) and completed left leg/hip own 954 physical identities and the left leg's armour, wiring, both engines (four roots apiece counted separately), knee cylinders (their rods aside) and the core builds' and the chest base's first pieces; wider stock remains available: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(), "Complete mounted child graph preserves physical ownership")
 	for sid in t.data.assemblies.pelvis.milestones.left_leg_secured:
 		if sid != "left_leg": expect(model.slot_definition("pelvis", sid).undo_requires_support == "leg_holder", "Retention recovery declares reacquired rail support: " + sid)
@@ -255,7 +268,11 @@ func recover(t: Dictionary) -> void:
 		if spec.get("support_required",false):
 			var support: String = spec.source_supports[0]
 			expect(model.undo_supported("left_leg",support).ok,"Reverse supported connection " + step.slot)
-			if model.items.has(uid):
+			if uid=="leg_engine_2":
+				expect(model.transfer_supported_assembly(uid,support,"engine_stand").is_empty(),"The second engine returns to its stand")
+			elif uid=="leg_engine_1":
+				expect(model.support_to_station(uid,support,"bench_2_span").is_empty(),"The built engine returns to Workbench 2")
+			elif model.items.has(uid):
 				var rack: String = t.content.equipment.parts[uid].support
 				expect(model.transfer_supported_item(uid,support,rack).is_empty(),"Recovered original component returns to its rack " + uid)
 		elif spec.has("assembly"):
@@ -272,7 +289,7 @@ func recover(t: Dictionary) -> void:
 	expect(model.assemblies.foot.location == "support:foot_carrier" and model.assemblies.foot.parent.is_empty(),"Full reverse returns the same prepared foot to its carrier")
 	# The recovered cartridges stay built (27 parts in three cylinder assemblies).
 	# So do both knee cylinders, 48 parts on each rod.
-	expect(owned(model) == 898+96+core_builds().builds.size()+chest_build().parents.size(),"Local left-leg recovery preserves both feet's 871 identities, three built cartridges both knee cylinders and the core builds' and the chest base's first pieces: "+str(owned(model)))
+	expect(owned(model) == 898+96+398+core_builds().builds.size()+chest_build().parents.size(),"Local left-leg recovery preserves both feet's 871 identities, three built cartridges, both engines, both knee cylinders and the core builds' and the chest base's first pieces: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(),"Full structural reverse preserves physical inventory ownership")
 
 ## Washers of the left leg's armour and wiring, in the shared M24 (or M12) stock.
@@ -281,7 +298,10 @@ func washers(kind := "washer") -> int:
 
 ## The left leg's overlays: its shin wiring, its armour and its knee cylinders.
 func added() -> Array:
-	return wiring().items+armour().items+knee().items
+	return wiring().items+armour().items+knee().items+document("leg-engine/engine-fit.json").items
+
+func engine_slots() -> Array:
+	return document("leg-engine/engine-fit.json").assembly_patches.left_leg.add_slots.keys()
 
 func knee() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/knee-cylinders.json"))
@@ -327,7 +347,7 @@ func run() -> void:
 			coverage(t)
 			for kind in ["washer", "w-12", "h-12050"]:
 				# The hip's 32 captive washers wait on their armour panels, not in the drawer.
-				var total: int = {"washer":204+washers(), "w-12":212+28+washers("w-12"), "h-12050":36}[kind]+core_stock().filter(func(item): return item.kind == kind).size()
+				var total: int = {"washer":204+washers(), "w-12":212+28+washers("w-12"), "h-12050":36}[kind]+core_stock().filter(func(item): return item.kind == kind and not str(item.instance_id).contains("__EB")).size()
 				expect(t.model.count_at(kind, "bin") == total, "Canonical drawer retains every physical copy: " + kind)
 				var pocket: Dictionary = t.model.stock_pocket(kind)
 				expect(pocket.ok and pocket.taken == mini(total,AssemblyModel.STACK_LIMIT) and t.model.pocket_size(pocket.index) == mini(total,AssemblyModel.STACK_LIMIT), "One drawer supplies one shared pocket stack: " + kind)
