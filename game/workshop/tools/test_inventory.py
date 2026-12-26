@@ -211,6 +211,7 @@ ROUTINE = (
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
+    'leg_engine_bench_test',  # A calf engine from its bare bulkhead by real input, page by page: every place seen from the bench's front, turned only where the page says so.
     # Split from the coil suites.
     'rack_last_coil_input_test',  # The last untouched coil at the rack: built by hand, undone and swapped, parts taken off the floor and the trolley, refused by name.
     'coil_bench_room_input_test',  # Room on the benches: what to move glows, then where it goes; never a stand in the locked room.
@@ -471,6 +472,7 @@ CUE_WALKS = {
     'cue_pauldrons': 'pauldrons',
     'cue_head': 'head',
     'cue_head_sensors': 'head_sensors',
+    'cue_leg_engine': 'leg_engine',
 }
 ROUTINE += tuple(CUE_WALKS)
 STAGED |= {name: walk.split(':')[0] for name, walk in CUE_WALKS.items()}

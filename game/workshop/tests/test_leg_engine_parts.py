@@ -62,6 +62,19 @@ class LegEngineParts(unittest.TestCase):
         for page in self.data["order"]:
             self.assertLessEqual(set(page["waits"]), done, page["page"]); done.add(page["page"])
 
+    def test_the_pages_of_the_build(self):
+        """engine-build.json is current, its pages are the design's first ones in order, and each piece only waits for ones before it."""
+        done = subprocess.run([sys.executable, str(GAME / "tools/author_engine_build.py"), "--check"], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        made = json.loads((GAME / "assets/leg-engine/engine-build.json").read_text()); engine = made["assemblies"]["leg_engine"]; on = [engine["root_slot"]]
+        for page, planned in zip(engine["manual"], self.data["order"]):
+            self.assertEqual((page["title"], sorted(on[:1] * (page is engine["manual"][0]) + page["slots"])), (planned["title"], sorted(planned["slots"])))
+            self.assertEqual([sid for o in page["objectives"] for sid in o.get("slots", [])], page["slots"])
+            for sid in page["slots"]:
+                self.assertTrue(engine["slots"][sid]["requires"] and set(engine["slots"][sid]["requires"]) <= set(on), sid); on.append(sid)
+        self.assertEqual(sorted(on), sorted(engine["slots"]))
+        self.assertEqual(sorted(i["instance_id"] for i in made["items"]), sorted(on + [u.replace("__EA", "__EB") for u in on]))
+
 
 if __name__ == "__main__":
     unittest.main()

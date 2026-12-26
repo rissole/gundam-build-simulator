@@ -296,9 +296,13 @@ func core_stock() -> Array:
 	for path in Core.FILES:items.append_array(Core.data(path).items)
 	return items
 
-## The core's coils, leads and earth cap: their own stock, and a first piece in each build.
+## The core's coils, leads and earth cap, and the calf engines: their own stock, and a first piece in each build.
 func core_builds() -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/power-core/core-build.json"))
+	var made := {"items":[],"builds":[]}
+	for path in ["power-core/core-build.json","leg-engine/engine-build.json"]:
+		var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/"+path))
+		made.items.append_array(file.items);made.builds.append_array(file.builds)
+	return made
 
 func wiring() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-wiring.json"))

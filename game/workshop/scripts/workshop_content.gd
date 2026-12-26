@@ -14,6 +14,7 @@ const LEG_WIRING = "res://assets/leg-wiring.json"
 const LEG_ARMOUR = "res://assets/leg-armour.json"
 const KNEE_CYLINDERS = "res://assets/knee-cylinders.json"
 const CORE_BUILD = "res://assets/power-core/core-build.json"
+const ENGINE_BUILD = "res://assets/leg-engine/engine-build.json"
 
 static func scenario() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/heel-pads.json"))
@@ -101,6 +102,7 @@ static func load_workshop() -> Dictionary:
 	_apply_leg_armour(data,leg_content)
 	_apply_knee_cylinders(data,leg_content)
 	_apply_core(data,leg_content)
+	_apply_core(data,leg_content,ENGINE_BUILD)
 	config.parts.append_array(leg_content.parts)
 	config.builds.append_array(leg_content.get("builds",[]))
 	config.builds.append_array(room.builds)
@@ -175,10 +177,10 @@ static func _apply_leg_wiring(data: Dictionary, content: Dictionary) -> void:
 ## The power core's buildable coils, leads and earth cap, with their homes on
 ## the waiting rack (tools/author_core_build.py). Their models are CoreParts' own, so they
 ## are kept apart from the leg's generated sources.
-static func _apply_core(data: Dictionary, content: Dictionary) -> void:
-	var core: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CORE_BUILD))
+static func _apply_core(data: Dictionary, content: Dictionary, file := CORE_BUILD) -> void:
+	var core: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	apply_definitions(data,core)
-	content.core_sources = core.sources
+	content.core_sources = content.get("core_sources",{}).merged(core.sources)
 	content.supports.merge(core.supports)
 	content.parts.append_array(core.items)
 	content.builds = content.get("builds",[])+core.builds

@@ -44,7 +44,7 @@ func run() -> void:
 	expect(picker.rows[0].kind=="saved" and picker.rows[picker.selected].id=="chest","from a stage run, the saved workshop is offered and the current stage selected")
 	var chest: Dictionary=Stages.info("chest")
 	expect(picker.preview_title.text==chest.title and picker.do_text.text==chest.you_do,"the preview shows the shared stage text")
-	expect(picker.preview_meta.text=="STAGE 16 OF 26 · TORSO","the preview places the stage in the build")
+	expect(picker.preview_meta.text=="STAGE 16 OF 27 · TORSO","the preview places the stage in the build")
 	picker.handle_key(KEY_DOWN);picker.handle_key(KEY_ENTER)
 	expect(game.chosen=="core_shell" and not picker.visible,"arrows move the selection and Enter starts the stage")
 	game.chosen=null;game.save.changed=true;picker.open_picker(false)

@@ -69,7 +69,9 @@
     {"id": "head_sensors", "title": "Head sensor fitting", "after": ["head"],
      "steps": [["chest", 47], ["chest", 48], ["chest", 49]]},
     {"id": "face", "title": "Face and crown", "after": ["head_sensors"],
-     "steps": [["chest", 50], ["chest", 51], ["chest", 52], ["chest", 53], ["chest", 54], ["chest", 55], ["chest", 56]]}
+     "steps": [["chest", 50], ["chest", 51], ["chest", 52], ["chest", 53], ["chest", 54], ["chest", 55], ["chest", 56]]},
+    {"id": "leg_engine", "title": "Calf engine", "after": ["face"], "twins": ["leg_engine_1", "leg_engine_2"],
+     "steps": [["leg_engine_1", 0], ["leg_engine_1", 1], ["leg_engine_1", 2], ["leg_engine_1", 3], ["leg_engine_1", 4], ["leg_engine_1", 5], ["leg_engine_1", 6]]}
   ],
   "procedures": {
     "leg_delivery": {"title": "Jog the leg to its hip", "machines": ["leg_rail", "workshop_access"], "first": ["pelvis", 1]},

@@ -21,6 +21,8 @@ static func authored_shapes(profile: Array, fallback: AABB) -> Array[Dictionary]
 				shape=ConvexPolygonShape3D.new();var vertices=PackedVector3Array()
 				for point in primitive.points:vertices.append(AssemblyRuntime.vec(point))
 				shape.points=vertices
+			"ring":
+				result.append_array(_ring(primitive));continue
 			"capsule":
 				shape = CapsuleShape3D.new()
 				shape.radius = primitive.radius
@@ -31,6 +33,24 @@ static func authored_shapes(profile: Array, fallback: AABB) -> Array[Dictionary]
 		var basis = Basis.from_euler(AssemblyRuntime.vec(primitive.get("rotation_degrees",[0,0,0]))*PI/180.0)
 		result.append({"shape":shape,"transform":Transform3D(basis,AssemblyRuntime.vec(primitive.get("position",[0,0,0])))})
 	return result
+
+## A round bar or cone along its own Y (`radius` at the near end, `far` at the other), or
+## with a `bore` a ring of wedges, open through its middle.
+static func _ring(primitive: Dictionary) -> Array[Dictionary]:
+	const SIDES := 16
+	var made: Array[Dictionary] = []
+	var pose := Transform3D(Basis.from_euler(AssemblyRuntime.vec(primitive.get("rotation_degrees",[0,0,0]))*PI/180.0),AssemblyRuntime.vec(primitive.position))
+	var half: float = primitive.height/2.0
+	var corner := func(side: int, radius: float, y: float) -> Vector3:return Vector3(cos(TAU*side/SIDES)*radius,y,sin(TAU*side/SIDES)*radius)
+	var bore: float = primitive.get("bore",0.0)
+	for side in (SIDES if bore > 0 else 1):
+		var points := PackedVector3Array()
+		for at in ([side,side+1] if bore > 0 else range(SIDES)):
+			points.append(corner.call(at,primitive.radius,-half));points.append(corner.call(at,primitive.get("far",primitive.radius),half))
+			if bore > 0:points.append(corner.call(at,bore,-half));points.append(corner.call(at,bore,half))
+		var shape := ConvexPolygonShape3D.new();shape.points = points
+		made.append({"shape":shape,"transform":pose})
+	return made
 
 static func shapes(body: CollisionObject3D) -> Array[CollisionShape3D]:
 	var result: Array[CollisionShape3D] = []

@@ -523,7 +523,7 @@ func home_pose(owner: String) -> Transform3D:
 	# A first piece with a place in the parts hall stands as that shelf shows it.
 	var shown: Node3D = _on_shelf(owner)
 	if shown != null:
-		return shown.global_transform*game.runtime.local_slot_pose(owner,String(game.runtime.definition(owner).root_slot)).affine_inverse()
+		return shown.global_transform.translated(shelf_aside(owner))*game.runtime.local_slot_pose(owner,String(game.runtime.definition(owner).root_slot)).affine_inverse()
 	# Homes locate the starting piece, which may be offset from the
 	# assembly frame. A recovered build can also have parts below it.
 	var root := String(definition(owner).root_slot)
@@ -534,6 +534,11 @@ func home_pose(owner: String) -> Transform3D:
 	var top: float = preload("res://scripts/hangar_layout.gd").layout().workshop.parts_hall.benches[0].top
 	pose.origin.y += maxf(0,top-(pose*SolidHandling.bounds(game.bodies[owner])).position.y)
 	return pose
+
+## Two builds' first pieces on one shelf stand side by side: how far off its middle.
+func shelf_aside(owner: String) -> Vector3:
+	var shown := _on_shelf(owner)
+	return shown.get_parent().global_basis.x*float(game.builds[owner].get("home_aside",0)) if shown != null else Vector3.ZERO
 
 ## The shelf's own display of a build's bare first piece, or null: it has no place among
 ## the parts, or the shelves don't stand yet.

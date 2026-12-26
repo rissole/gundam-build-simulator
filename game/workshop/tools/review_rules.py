@@ -170,8 +170,13 @@ def compose(source: Source) -> Content:
     apply_definitions(data, knee, problems)
     core = source.json("assets/power-core/core-build.json") or {}  # absent before the coils
     apply_definitions(data, core, problems)
+    engine = source.json("assets/leg-engine/engine-build.json") or {}  # absent before the calf engine
+    apply_definitions(data, engine, problems)
+    # The engine's shared screws are the chest's kinds, which the game stocks (scripts/core_parts.gd).
+    for kind, part in ((source.json("assets/chest/chest-parts.json") or {}).get("parts", {}) if engine else {}).items():
+        data["parts"].setdefault(kind, part)
     foot = source.json("assets/foot-build-content.json")
-    builds = config["builds"] + extension.get("builds", []) + hip.get("builds", []) + knee.get("builds", []) + room.get("builds", []) + core.get("builds", [])
+    builds = config["builds"] + extension.get("builds", []) + hip.get("builds", []) + knee.get("builds", []) + room.get("builds", []) + core.get("builds", []) + engine.get("builds", [])
     builds = [b for b in builds if b["id"] not in foot.get("remove_builds", [])] + foot.get("builds", [])
     parents = [config["parent"]] + extension["parents"] + room.get("parents", []) + hip.get("parents", [])
     instances = {record["id"]: record["definition"] for record in parents + builds}

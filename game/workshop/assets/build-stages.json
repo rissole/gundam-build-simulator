@@ -185,6 +185,13 @@
       "you_do": "Fit the sensors and faceplate, connect them, then crane on the crown."
     },
     {
+      "id": "leg_engine",
+      "title": "Calf engine",
+      "group": "legs",
+      "modules": [],
+      "you_do": "Build a calf engine on a workbench: bulkhead, injectors, throttle rod and crank."
+    },
+    {
       "id": "complete",
       "title": "Robot structure complete",
       "group": "finished",

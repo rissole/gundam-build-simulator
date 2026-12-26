@@ -31,6 +31,7 @@ const CYLINDER_ORDINALS = {"cyl_1":"first","cyl_2":"second","cyl_3":"third","cyl
 # Build -> the root part the start check and refusals name.
 const CORE_BUILDS = {"core_coil_1":"first core tube","core_coil_2":"second core tube","core_coil_3":"third core tube","core_coil_4":"fourth core tube",
 	"core_lead_1":"first lead jacket","core_lead_2":"second lead jacket","core_lead_3":"third lead jacket","core_lead_4":"fourth lead jacket","core_cap":"cap body"}
+const LEG_ENGINES = ["leg_engine_1","leg_engine_2"]
 const CORE_STANDS = ["prep","prep2","prep3","prep4","prep7","prep8","prep9","prep10"]
 var game: Node
 ## Optional diagnostic observer, told before each staged control and given each
@@ -202,18 +203,21 @@ func stage_errors(stage: String) -> Array[String]:
 			for side in ["left","right"]:
 				_need(errors,model.milestone("chest",side+"_pauldron_closed"),"Retain and close the "+side+" pauldron.")
 				_need(errors,_equipment(side+"_pauldron_receiver").operations_released(),"Release the "+side+" arm's joint and digit restraints.")
-		"head_sensors","complete":
+		"head_sensors","leg_engine","complete":
 			for uid in ["head_baseplate","head_left","head_right","head_top"]:
 				_need(errors,model.milestone("chest",uid+"_retained") and _equipment(uid+"_receiver").state=="released","Retain "+uid+" and release its magnetic connectors.")
 				_need(errors,game.zones.holder(uid+"_rig").is_empty(),"Stow every magnetic connector of "+uid+".")
 			_need(errors,model.milestone("chest","head_baseplate_connected"),"Connect and clip the central head loom.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
-	if stage=="complete":
+	if stage in ["leg_engine","complete"]:
 		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:
 			_need(errors,model.milestone("chest",uid+"_retained"),"Retain "+uid+".")
 		_need(errors,model.milestone("chest","head_sensors_connected"),"Connect the sensor carrier power/data.")
 		_need(errors,_equipment("head_crown_receiver").state=="released" and game.zones.holder("head_crown_rig").is_empty(),"Release and stow the final crown magnetic connectors.")
-	if stage in ["right_arm","pauldrons","head","head_sensors","complete"]:
+	if stage=="leg_engine":
+		for build in LEG_ENGINES:_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put the bare bulkhead back on its shelf.")
+	if stage=="complete":_need(errors,LEG_ENGINES.any(func(build):return model.milestone(build,"ready")),"Finish the calf engine.")
+	if stage in ["right_arm","pauldrons","head","head_sensors","leg_engine","complete"]:
 		_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every arm magnetic connector.")
 	# Supplied progress obeys slot state gates: no filled slot contradicts one.
 	errors.append_array(game.equipment.state_gate_errors())
@@ -249,6 +253,7 @@ func complete(stage: String) -> String:
 		"pauldrons":return _pauldrons()
 		"head":return _head()
 		"head_sensors":return _head_closure()
+		"leg_engine":return _bench_build("leg_engine_1","the calf engine")
 	return stage+": No completion is defined for the last stage."
 
 ## Runs earlier stages from a fresh workshop, yielding between their commands.

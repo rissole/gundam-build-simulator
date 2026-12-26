@@ -60,7 +60,7 @@ func update_target() -> void:
 			# In its own place in the parts hall it is aimed at like the stock beside it.
 			var shelf: Node3D = game.components.shelf_of(id)
 			if shelf != null:
-				candidates.append({"type":"assembly","build":id,"shelf":shelf,"point":_bin_point(shelf),"radius":0.35});continue
+				candidates.append({"type":"assembly","build":id,"shelf":shelf,"point":_bin_point(shelf)+game.components.shelf_aside(id),"radius":0.35});continue
 			candidates.append({"type":"assembly","build":id,"point":point,"radius":0.40})
 	if not held.is_empty():
 		for station in game.stations:

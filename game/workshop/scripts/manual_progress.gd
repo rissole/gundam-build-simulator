@@ -304,6 +304,9 @@ func _interchangeable_groups() -> Array[Array]:
 			var group := str(game.model.assemblies[owner].definition)+"#"+str(int(entry[1]))
 			if not by_page.has(group):by_page[group] = []
 			if not by_page[group].has(owner):by_page[group].append(owner)
+			# A chapter that builds one of several alike: whichever the player picks up.
+			for twin in chapter.get("twins",[]):
+				if game.model.assemblies.has(twin) and not by_page[group].has(twin):by_page[group].append(twin)
 		for group in by_page:
 			if by_page[group].size() > 1:groups.append([int(str(group).get_slice("#",1)),by_page[group]])
 	return groups

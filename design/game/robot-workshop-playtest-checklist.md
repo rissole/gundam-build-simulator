@@ -34,6 +34,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
 - [Chest's largest parts on floor racks — 2026-12-26](#chests-largest-parts-on-floor-racks--2026-12-26): 1 open (find a part by its number; 27 cards)
 - [Chest lift — 2026-12-26](#chest-lift--2026-12-26): 2 open (its weight, the way out of the pit; new texts)
+- [Calf engine on the workbench — 2026-12-26](#calf-engine-on-the-workbench--2026-12-26): 3 open (its first seven pages by hand, the last stage before the finished robot; new text)
 - [Calf engine parts on their shelves — 2026-12-26](#calf-engine-parts-on-their-shelves--2026-12-26): 1 open (75 part numbers in aisles 1 and 5 and the bank; new part names)
 - [Chest parts on their shelves — 2026-12-26](#chest-parts-on-their-shelves--2026-12-26): 1 open (142 part numbers in aisle 6 and the bank; 1 sign, new part names)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
@@ -443,6 +444,23 @@ Load "Left-foot frame" (`./play.command -- --stage=foot`). It shows as soon as t
 New texts, 27 part cards in the shelf cards' form: CH-101 CH-101 · Side beam; CH-102 CH-102 · Cross beam; CH-105 CH-105 · Flange floor; CH-107 CH-107 · Rear foot; CH-127 CH-127 · Front floor; CH-131 CH-131 · Spine block; CH-132 CH-132 · Spine head; CH-134 CH-134 · Rear plank; CH-137 CH-137 · Front strip; CH-202 CH-202 · Header half; CH-205-L CH-205-L · Rear rib fork; CH-205-R CH-205-R · Rear rib fork; CH-206-L CH-206-L · Front rib post; CH-206-R CH-206-R · Front rib post; CH-211 CH-211 · Spine foot; CH-221 CH-221 · Beam channel; CH-227 CH-227 · Beam back plate; CH-231 CH-231 · Rail channel; CH-241-L CH-241-L · Top band, left; CH-241-R CH-241-R · Top band, right; CH-354 CH-354 · Top plate; CH-355 CH-355 · Flange; CH-356 CH-356 · Spoke; CH-363 CH-363 · Bottom plate; CH-364 CH-364 · Front plate; CH-367-L CH-367-L · Side plate; CH-367-R CH-367-R · Side plate. A carried part that hits something here is refused by "chest rack" or "trestle". No signs.
 
 Automated: `chest_racks_test`, `workshop_smoke_test` (67 islands, 10 narrow gaps). Pictures of the running game: `racks-*` in `look_places.json`.
+
+## Calf engine on the workbench — 2026-12-26
+
+Swarm packet EN3. A calf engine is built from its bulkhead on a workbench, piece by piece, every screw by itself. It is a chapter and a stage of its own,
+"Calf engine", the last before the finished robot; nothing else waits for it yet. Its first seven pages are in: 77 pieces, from the rod guide to the
+bearing caps and the hand knob. Either of the two bulkheads in aisle 1 will do. Tested with real keys, not played.
+
+All in "Calf engine" (`./play.command -- --stage=leg_engine`):
+
+- [ ] **Load** the stage. **Go to** STEP 1 OF 7, "Rod guide"; it shows as soon as the stage loads. **Judge:** do you find the bulkhead and hang it on a
+  workbench without looking for the way?
+- [ ] **Load** the same. **Go to** STEP 4 OF 7, "Throttle rod". **Judge:** is it clear that the engine has to be turned half round with TURN first?
+- [ ] **Load** the same. **Go to** STEP 6 OF 7, "Crankshaft". **Judge:** can you see how the crank will push the rod?
+
+New text:
+- Stage and chapter "Calf engine", with "Build a calf engine on a workbench: bulkhead, injectors, throttle rod and crank."
+- Pages: "Rod guide", "Injector ring", "Injectors", "Throttle rod", "Crank stands", "Crankshaft", "Bearing caps", each with one goal line.
 
 ## Calf engine parts on their shelves — 2026-12-26
 

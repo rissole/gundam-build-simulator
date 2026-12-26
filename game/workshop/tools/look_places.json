@@ -2059,6 +2059,51 @@
    "stage": "foot",
    "feet": [-13.2, 0, 22.4],
    "look": [-11.9, 0.6, 24.8]
+  },
+  {
+   "id": "engine-guide",
+   "title": "Calf engine: the bulkhead on its bench, the rod guide's place lit",
+   "stage": "leg_engine",
+   "page": "Rod guide",
+   "row": 0,
+   "feet": [22.4, 0, 5.75],
+   "look": [21.9, 1.6, 4.3]
+  },
+  {
+   "id": "engine-ring",
+   "title": "Calf engine: injector ring and inner wall on, the bolts to come",
+   "stage": "leg_engine",
+   "page": "Injector ring",
+   "row": 5,
+   "feet": [22.2, 0, 5.6],
+   "look": [21.9, 1.62, 4.3]
+  },
+  {
+   "id": "engine-stands",
+   "title": "Calf engine: turned to its head, rod and yoke in",
+   "stage": "leg_engine",
+   "page": "Crank stands",
+   "row": 0,
+   "feet": [21.5, 0, 5.6],
+   "look": [21.9, 1.62, 4.6]
+  },
+  {
+   "id": "engine-crank",
+   "title": "Calf engine: crank in its stands, the bearings to come",
+   "stage": "leg_engine",
+   "page": "Crankshaft",
+   "row": 4,
+   "feet": [21.6, 0, 5.5],
+   "look": [21.9, 1.62, 4.7]
+  },
+  {
+   "id": "engine-knob",
+   "title": "Calf engine: caps on, the hand knob to come",
+   "stage": "leg_engine",
+   "page": "Bearing caps",
+   "row": 4,
+   "feet": [22.3, 0, 5.5],
+   "look": [21.9, 1.62, 4.7]
   }
  ]
 }
