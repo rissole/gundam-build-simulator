@@ -46,6 +46,11 @@ const RING := .044
 const LEG := .340
 const ROOT := .012
 const EYE := .041
+## Slack: where along a leg its forged hook starts, how high over the face a lying link's middle stays,
+## and how steeply the hook can rise into its eye without coming under that.
+const HOOK_FROM := .237
+const LIE := .013
+const HOOK_RISE := .2
 ## The hook may be this far beside the part's balance point, this much lower than the tight chain, and sink on.
 const BESIDE := .22
 const SLACK := .16
@@ -96,6 +101,9 @@ var _yaw_from := 0.0
 var _feet := Vector3.ZERO
 var _dirty := true
 var _sling: Node3D
+## Each leg's pieces for the slack chain: node, how far down the leg its middle is.
+var _links: Dictionary = {}
+var _laid_for: Dictionary = {}
 var _eyes: Array[MeshInstance3D] = []
 var _belts: Array[MeshInstance3D] = []
 var _mark: Node3D
@@ -131,7 +139,7 @@ func setup(workshop: Node3D, layout: Node) -> void:
 		var belt := MeshInstance3D.new();belt.mesh = strap;belt.name = "Belt_%d"%i;body.add_child(belt);_belts.append(belt)
 	_sling = Node3D.new();_sling.name = "Sling";add_child(_sling);_sling.top_level = true
 	RigKit.add(_sling,"chain_sling","Ring")
-	for leg in ["Leg_L","Leg_R"]:RigKit.add(_sling,"chain_sling",leg,RigKit.at("chain_sling",leg))
+	for leg in ["Leg_L","Leg_R"]:_split(RigKit.add(_sling,"chain_sling",leg,RigKit.at("chain_sling",leg)))
 	for i in 2:
 		var eye := RigKit.add(self,"eye_bolt","Eye");eye.top_level = true;eye.name = "Eye_%d"%i;_eyes.append(eye)
 	_mark = Node3D.new();_mark.name = "Landing";add_child(_mark);_mark.top_level = true
@@ -645,17 +653,140 @@ func _pose_load() -> void:
 		var chain := (top-_bob).normalized()
 		if not seated:at.basis = Basis(Quaternion(Vector3.UP,chain))*at.basis
 		_set_body(near,at)
-		# Slack, the ring stays on the hook and the legs reach the eyes with a shorter drop.
-		var half := _half(near);var drop := maxf(top.distance_to(_bob)-RING-EYE,.02)
+		# The ring stays on the hook; each leg goes to its own eye, straight if that takes its whole length.
 		_sling.global_transform = Transform3D(Basis(Quaternion(Vector3.UP,chain))*Basis(Vector3.UP,_yaw),top)
-		for leg in [["Leg_L",-1.0],["Leg_R",1.0]]:
-			var turned := atan2(half-ROOT,drop)-atan2(.192-ROOT,.3324-RING);var stretch := Vector2(half-ROOT,drop).length()/LEG
-			(_sling.get_node(leg[0]) as Node3D).transform = Transform3D(Basis(Vector3.BACK,leg[1]*turned)*Basis.IDENTITY.scaled(Vector3.ONE*minf(stretch,1.0)),RigKit.at("chain_sling",leg[0]).origin)
+		for side in [["Leg_L",-1.0],["Leg_R",1.0]]:
+			var leg: MeshInstance3D = _sling.get_node(side[0])
+			var root: Vector3 = at.affine_inverse()*(_sling.global_transform*Vector3(side[1]*ROOT,-RING,0))
+			_pose_leg(leg,at,root,Vector3(side[1]*_half(near),EYE,0),side[1])
 	var ready: bool = hooked or _hook_error(near).is_empty()
 	for i in 2:
 		_eyes[i].global_transform = at*Transform3D(Basis.IDENTITY,Vector3(_half(near)*(i*2-1),0,0))
 		_eyes[i].material_override = null if hooked else _glow.ready if ready else _glow.far
 	if _mark.visible:_pose_mark(near)
+
+## The leg's axis in its own mesh: the models' legs are drawn 32 degrees apart from straight down.
+static func _axis(side: float) -> Vector3:return Vector3(side*sin(deg_to_rad(32)),-cos(deg_to_rad(32)),0)
+
+## A leg's mesh cut into its separate closed pieces, once: the links, and everything from HOOK_FROM on as its hook.
+func _split(leg: MeshInstance3D) -> void:
+	var arrays: Array = leg.mesh.surface_get_arrays(0);var axis := _axis(-1.0 if leg.name == "Leg_L" else 1.0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX];var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	# Vertices at one place are one, and a triangle joins its three.
+	var places := {};var of := PackedInt32Array()
+	for vertex in vertices:of.append(places.get_or_add(Vector3i((vertex*100000).round()),places.size()))
+	var joined := PackedInt32Array(range(places.size()))
+	var first := func(one: int) -> int:
+		while joined[one] != one:one = joined[one]
+		return one
+	for i in indices.size():
+		if i%3 > 0:
+			var from: int = first.call(of[indices[i]]);joined[from] = first.call(of[indices[i-i%3]])
+	var boxes := {}
+	for i in vertices.size():
+		var piece: int = first.call(of[i])
+		boxes[piece] = (boxes[piece] as AABB).expand(vertices[i]) if boxes.has(piece) else AABB(vertices[i],Vector3.ZERO)
+	var groups := {}
+	for piece in boxes:
+		var down: float = boxes[piece].get_center().dot(axis)
+		groups[piece] = "Hook" if down > HOOK_FROM else "Link_%03d"%roundi(down*1000)
+	var made := {}
+	for i in indices:
+		var group: String = groups[first.call(of[i])]
+		if not made.has(group):made[group] = {"index":{},"data":[PackedVector3Array(),PackedVector3Array(),PackedColorArray(),PackedInt32Array()]}
+		var one: Dictionary = made[group];var data_of: Array = one.data
+		if not one.index.has(i):
+			one.index[i] = data_of[0].size();data_of[0].append(vertices[i]);data_of[1].append(arrays[Mesh.ARRAY_NORMAL][i]);data_of[2].append(arrays[Mesh.ARRAY_COLOR][i])
+		data_of[3].append(one.index[i])
+	var links: Array = []
+	for group in made:
+		var surface: Array = [];surface.resize(Mesh.ARRAY_MAX);var data_of: Array = made[group].data
+		surface[Mesh.ARRAY_VERTEX] = data_of[0];surface[Mesh.ARRAY_NORMAL] = data_of[1];surface[Mesh.ARRAY_COLOR] = data_of[2];surface[Mesh.ARRAY_INDEX] = data_of[3]
+		var mesh := ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,surface);mesh.surface_set_material(0,leg.mesh.surface_get_material(0))
+		var node := MeshInstance3D.new();node.name = group;node.mesh = mesh;node.cast_shadow = leg.cast_shadow;node.visible = false
+		leg.add_child(node)
+		if group != "Hook":links.append([node,mesh.get_aabb().get_center().dot(axis)])
+	links.sort_custom(func(a,b):return a[1] < b[1])
+	_links[leg.name] = {"whole":leg.mesh,"links":links,"hook":leg.get_node("Hook")}
+
+## From `root` on the ring to `eye`, both in the frame of the part (y = 0 its face with the eyes).
+## Taking its whole length, the leg is one mesh; slack, its pieces lie along the line it hangs in.
+func _pose_leg(leg: MeshInstance3D, at: Transform3D, root: Vector3, eye: Vector3, side: float) -> void:
+	var made: Dictionary = _links[leg.name]
+	var key := [at,root,eye]
+	if _laid_for.has(leg.name) and range(3).all(func(i):return _laid_for[leg.name][i].is_equal_approx(key[i])):return
+	_laid_for[leg.name] = key
+	var slack := root.distance_to(eye) < LEG-.0005
+	leg.mesh = null if slack else made.whole
+	for node in leg.get_children():node.visible = slack
+	var axis := _axis(side)
+	if not slack:
+		# Seen from the sling, as it is when tight.
+		var to: Vector3 = _sling.global_transform.affine_inverse()*(at*eye)-Vector3(side*ROOT,-RING,0)
+		leg.transform = Transform3D(Basis(Quaternion(axis,to.normalized())),Vector3(side*ROOT,-RING,0))
+		return
+	leg.global_transform = at
+	# The hook is stiff: it leads into the eye the way the chain comes, and the links take up the rest.
+	var into := (eye-root).normalized();var chord := into;var line: PackedVector3Array
+	var apart := root.distance_to(eye);var stiff := LEG-HOOK_FROM
+	# How far off the straight way the hook can point and still be reached by the links.
+	var most := acos(clampf((apart*apart+stiff*stiff-HOOK_FROM*HOOK_FROM)/(2*apart*stiff),-1.0,1.0))
+	# The line is made longer by what the straight links cut off its corners.
+	var reach := HOOK_FROM;var places := PackedVector3Array();places.resize(made.links.size())
+	for i in 10:
+		var up := minf(into.y,HOOK_RISE);var level := Vector3(into.x,0,into.z).normalized()
+		into = level*sqrt(1-up*up)+Vector3.UP*up
+		if chord.angle_to(into) > most:into = chord.slerp(into,most/chord.angle_to(into))
+		line = _hanging(root,eye-into*stiff,reach)
+		var sum := 0.0;var from := root
+		for n in places.size():
+			places[n] = _on(line,made.links[n][1]*reach/HOOK_FROM);sum += from.distance_to(places[n]);from = places[n]
+		reach = maxf(reach+HOOK_FROM-sum-from.distance_to(line[-1]),HOOK_FROM)
+		into = into.lerp((line[-1]-line[-5]).normalized(),.5).normalized()
+	line.append(eye)
+	# Lying, a piece's width stays level.
+	var across: Vector3 = at.basis.inverse()*_sling.global_basis.z;across = Vector3(across.x,0,across.z).normalized()
+	for n in places.size():
+		var link: Array = made.links[n];var middle: float = link[1]*reach/HOOK_FROM
+		var along := (_on(line,middle+.013)-_on(line,middle-.013)).normalized()
+		across = (across-along*across.dot(along)).normalized()
+		link[0].transform = _turned(axis,along,across,places[n],link[1])
+	var end := (eye-line[-2]).normalized()
+	made.hook.transform = _turned(axis,end,(across-end*across.dot(end)).normalized(),eye,LEG)
+
+## A piece that was `down` the straight leg, its axis now `along`, its width still `across`.
+static func _turned(axis: Vector3, along: Vector3, across: Vector3, place: Vector3, down: float) -> Transform3D:
+	var basis := Basis(along,across.cross(along),across)*Basis(axis,Vector3.BACK.cross(axis),Vector3.BACK).transposed()
+	return Transform3D(basis,place-basis*(axis*down))
+
+static func _on(line: PackedVector3Array, along: float) -> Vector3:
+	for i in line.size()-1:
+		var step := line[i].distance_to(line[i+1])
+		if along <= step or i == line.size()-2:return line[i].lerp(line[i+1],along/step) if step > 0 else line[i]
+		along -= step
+	return line[0]
+
+## The line `length` long hanging between two points over the face: sagging, lying on the face where
+## it would go into it, and bowed to the side if that is still too short.
+static func _hanging(from: Vector3, to: Vector3, length: float) -> PackedVector3Array:
+	var side := Vector3.UP.cross(Vector3(to.x-from.x,0,to.z-from.z)).normalized()
+	var line := PackedVector3Array();line.resize(25)
+	var lay := func(sag: float, bow: float) -> float:
+		var sum := 0.0
+		for i in line.size():
+			var t := float(i)/(line.size()-1)
+			var point := from.lerp(to,t)+side*bow*sin(PI*t)
+			point.y = maxf(point.y-sag*4*t*(1-t),LIE)
+			line[i] = point
+			if i > 0:sum += line[i-1].distance_to(point)
+		return sum
+	var bowed: bool = lay.call(1.0,0.0) < length
+	var low := 0.0;var high := .3 if bowed else 1.0
+	for i in 20:
+		var middle := (low+high)/2
+		if lay.call(1.0 if bowed else middle,middle if bowed else 0.0) < length:low = middle
+		else:high = middle
+	return line
 
 ## A frame on the ground under the hanging part: green where it can stand.
 func _pose_mark(uid: String) -> void:

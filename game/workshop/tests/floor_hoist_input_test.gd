@@ -54,6 +54,41 @@ func hook_it() -> void:
 	expect(game.interaction_outline.focused==hoist.bodies[uid],"aimed at, the block is outlined")
 	await hook_on(beside_block())
 	expect(hoist.action_error("push").begins_with("Pump the"),"standing, it isn't dragged")
+	slack_chain()
+
+## The slack chain keeps its length and lies on the block, not in it.
+func slack_chain() -> void:
+	var height: float=hoist.height;var at: Transform3D=hoist._stands(uid);var tight: float=at.origin.y+hoist._reach(uid)
+	for slack in [0.0,.06,.12,hoist.SLACK+.02]:
+		hoist.height=tight-slack;hoist._pose()
+		for side in [-1.0,1.0]:
+			var leg: MeshInstance3D=hoist._sling.get_node("Leg_L" if side<0 else "Leg_R")
+			var root: Vector3=at.affine_inverse()*(hoist._sling.global_transform*Vector3(side*hoist.ROOT,-hoist.RING,0))
+			var eye:=Vector3(side*hoist._half(uid),hoist.EYE,0)
+			var points: Array[Vector3]=[root];var low:=1.0
+			if leg.mesh==null:
+				var made: Dictionary=hoist._links[leg.name]
+				for link in made.links:points.append(at.affine_inverse()*(link[0].global_transform*link[0].mesh.get_aabb().get_center()))
+				points.append(at.affine_inverse()*(made.hook.global_transform*(hoist._axis(side)*hoist.HOOK_FROM)))
+				for node in leg.get_children():
+					var faces: PackedVector3Array=node.mesh.get_faces()
+					var bottom:=1.0
+					for vertex in faces:bottom=minf(bottom,(at.affine_inverse()*(node.global_transform*vertex)).y)
+					if bottom<0:print("UNDER %s %.4f"%[node.name,bottom])
+					low=minf(low,bottom)
+				var end: Vector3=at.affine_inverse()*(made.hook.global_transform*(hoist._axis(side)*hoist.LEG))
+				expect(end.distance_to(eye)<.001,"slack %.2f, the hook stays on its eye"%slack)
+			points.append(eye)
+			var length: float=0.0
+			for i in points.size()-1:length+=points[i].distance_to(points[i+1])
+			# Tight, the leg is its whole mesh, unshrunk.
+			if leg.mesh!=null:
+				expect(leg.transform.basis.get_scale().is_equal_approx(Vector3.ONE),"slack %.2f, the tight leg keeps its size"%slack)
+				length=hoist.LEG
+			print("CHAIN slack %.2f side %.0f: %.4f long, lowest %.4f, apart %.4f"%[slack,side,length,low,root.distance_to(eye)])
+			expect(absf(length-hoist.LEG)<hoist.LEG*.02,"slack %.2f, the leg is %.3f long"%[slack,length])
+			expect(low>-.0005,"slack %.2f, no link is under the block's face: %.4f"%[slack,low])
+	hoist.height=height;hoist._pose()
 
 func carry() -> void:
 	await pump(func():return hoist.laid[uid].origin.y>.38+.2)
