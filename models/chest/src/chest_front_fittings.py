@@ -7,7 +7,7 @@ import math
 
 
 r = Run('chest_front_fittings')
-r.relieve(907, '918-A', '919-F', 920)
+r.relieve(907, '918-A', '919-F')
 
 
 def sections(o, axis, rows, loop=False):
@@ -135,37 +135,6 @@ def rail_hook(o):
     crisp(o)
 
 
-def hinge_lug(o):
-    r.body(o)
-    for x, hand in ((420, 1), (560, -1)):
-        def toward_fork(line):
-            return [(x+hand*a, z) for a, z in line]
-
-        # Forging runs flush down the outside. Roll the inboard toe onto
-        # the plate and carry the same section under the higher arm.
-        root = arc(15.4, 14580.4, 2.4, 180, 270, 5)
-        ribs = []
-        # Run the heel past the diagonal trim, so the mitre cuts through
-        # the whole root instead of leaving a short vertical end face.
-        for y, top in ((1851, 14582.5), (1945, 14594), (2100, 14606)):
-            outline = [(0, 14576), (15.4, 14576)] + root[::-1] + [(13, top), (0, top)]
-            ribs.append((y, toward_fork(outline)))
-        r.join(o, sections(o, 'y', ribs))
-        # A second, larger washout at the change in height of the flange.
-        bend = arc(17, 14592, 4, 180, 270, 5)
-        fillet = [(11, 14586), (17, 14586)] + bend[::-1] + [(11, 14592)]
-        r.join(o, push(o, 'y', 1942, 2100, toward_fork(fillet)))
-        r.cut(o, push(o, 'z', 14554, 14610,
-                      [(x-hand*4.5, 1845), (x+hand*22.5, 1845), (x-hand*4.5, 1875)]))
-
-    # Keep a full crossbar between the screw pair and the radiused window.
-    r.cut(o, push(o, 'z', 14554, 14586, rectangle(462, 518, 1922, 1958, 11, 4)))
-    relief(o, 'z', 14560, 5, 470, 510, 1866, 1904, 10, draft=3)
-    broken(o, .002)
-    r.holes(o)
-    crisp(o)
-
-
 def cam(o):
     r.body(o)
     # Seven 32-point rings, including the lead and both rim breaks. Full
@@ -250,9 +219,8 @@ def rain_bar(o):
 
 
 r.shape(907, rail_hook)
-r.shape(920, hinge_lug)
 r.shape('918-A', cam)
 r.shape('919-F', striker)
 r.shape('919-H', rain_bar)
-r.finish(budgets={'CH-918-A': 560, 'CH-919-F': 1000, 'CH-920': 1500},
-         grow={'CH-919-F': .02, 'CH-920': .02})
+r.finish(budgets={'CH-918-A': 560, 'CH-919-F': 1000},
+         grow={'CH-919-F': .02})

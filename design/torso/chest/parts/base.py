@@ -140,7 +140,7 @@ add("H-12090@front", "M12 × 90 screw", "front", screw((.3, SILL[0], 12.345), Z,
 add("C-12050@front", "M12 × 50 screw", "front", screw((.3, SILL[1], 12.345), Z, .05, .012), "Holds the front floor down", "thread in the front floor", "thread", way=[(0, 0, -.25)], mirror="x", carry="pocket", tool=WRENCH, mat="yellow", apart=(0, 0, -.35), label=False)
 PK = 1.28/3
 add("CH-129", "Floor plank", "planks", [box(-.53, .53, .72-PK, .72, 12.45, 12.47), box(-.56, .56, .72-PK, .72, 12.458, 12.47)], "Floor over the place where the core dock goes later; carries a person on its own", "trapped between the step edge and the rear plank", "its ends ride on the bearers", way=[(0, -1.5, 0)], at=[(0, -PK*i, 0) for i in range(3)], carry="two-hand", mat="dark", made="aluminium tread plate, 20 mm", apart=(0, -.35, .62))
-add("CH-134", "Rear plank", "rearplank", [box(-.72, .72, -1.10, -.56, 12.45, 12.47)], "The last piece of floor; locks the planks in", "clamped under the kerb", "lies on both rear floors", way=[(0, -.3, .3), (0, 0, .3)], carry="two-hand", mat="dark", made="aluminium tread plate, 20 mm", apart=(0, -.60, .62), cut=[rod((s*.69, -1.07, 12.44), Z, .04, .006) for s in (1, -1)])
+add("CH-134", "Rear plank", "rearplank", [box(-.72, .72, -1.10, -.56, 12.45, 12.47)], "The last piece of floor; locks the planks in", "clamped under the kerb", "lies on both rear floors", way=[(0, -.6, 0)], carry="two-hand", mat="dark", made="aluminium tread plate, 20 mm", apart=(0, -.60, .62), cut=[rod((s*.69, -1.07, 12.44), Z, .04, .006) for s in (1, -1)])
 kcut = [box(.955, 1.055, -1.11, -1.03, 12.545, 12.61), *hole(SC, X, .08, .016)]+[c for x in (.69, .95) for c in hole((x, -1.07, 12.413), Z, .09, .012)]
 scarf = [c for x in (-.05, .05) for c in hole((x, -1.0875, 12.535), Y, .05, .012)]
 also(add("CH-135", "Kerb half", "rearplank", [box(.10, 1.08, -1.10, -1.04, 12.47, 12.60), box(-.10, .10, -1.10, -1.07, 12.47, 12.60), box(.72, 1.08, -1.10, -1.04, 12.45, 12.47)], "A low wall along the rear edge, so nothing rolls off onto the core; it also carries the rear plank", "laps its other half, two screws; one screw into each spine head", "stands on the floor plates", way=[(0, 0, .3)], carry="hand", mat="yellow", made="aluminium", apart=(.20, -.75, .85), cut=kcut+scarf), ((0, -2.14, 0), (-1, -1, 1)))
@@ -183,7 +183,7 @@ PAGES = [
  Page("rearfloor", "Rear floors", "slide and press", "lift up", "Slide in both rear floors first.", "Each edge disappears into a slot; four rubber rings pop into the cable holes", waits=["stripbolts", "spinenut"]),
  Page("front", "Front floor", "crane, then screws", "lift up", "Fit the front floor and its step edge first.", "The front closes"),
  Page("planks", "Floor planks", "slide", "lift up", "Slide in the three floor planks first.", "One pushes the next along like drawers, up to the yellow edge"),
- Page("rearplank", "Rear plank and kerb", "set down", "lift up", "Fit the rear plank and the kerb first.", "The last hole closes"),
+ Page("rearplank", "Rear plank and kerb", "push in, set down", "lift up", "Fit the rear plank and the kerb first.", "The last hole closes"),
  Page("kerb", "Kerb screws", "torque wrench", "lift up", "Tighten the kerb screws first.", "The floor stops rattling"),
  Page("down", "Send it down", "pendant: hold Down", "lift up", "Send the base down first.", "What you built overhead sinks and stops level with the floor. Walk out onto it", kind="move", extra=40),
  Page("dowels", "Spine dowels", "mallet", "lift down", "Drive in the four spine dowels first.", "Four bright pegs, waist high, wait for the frame"),

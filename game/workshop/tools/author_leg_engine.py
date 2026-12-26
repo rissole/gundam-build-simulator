@@ -22,7 +22,6 @@ Metres in the engine's own frame, Godot axes: design (s, t, w) is (s, w, -t), so
 between, the castings a step lighter.
 """
 import argparse
-import json
 import math
 import re
 import struct
@@ -37,8 +36,9 @@ ROOT = HERE.parents[2]
 MODELS = ROOT / "models"
 sys.path[:0] = [str(HERE), str(ROOT / "design/legs/engine")]
 import author_chest_hardware as turned  # noqa: E402
+import author_core_hardware as lathe  # noqa: E402
 from author_core_parts import IDENTITY, about, act, from_quaternion, godot, mul, neat, text, to_quaternion, upright  # noqa: E402
-from glb_io import encode, read  # noqa: E402
+from glb_io import encode, read, subset  # noqa: E402
 from standard_hardware import audit_standard_hardware  # noqa: E402
 import kit  # noqa: E402
 
@@ -74,31 +74,6 @@ CASTINGS = ("cast titanium", "machined aluminium")
 
 
 def flat(v): return [neat(c, 6) for c in v]
-
-
-def subset(path, keep):
-    """A GLB with only the nodes `keep` names (node -> instance id), at the origin, and only their data."""
-    data, blob = read(path); out = dict(asset=data["asset"], scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], materials=[], accessors=[], bufferViews=[], buffers=[{}]); raw = bytearray(); paints = {}
-
-    def accessor(index):
-        a = dict(data["accessors"][index]); view = dict(data["bufferViews"][a["bufferView"]]); start = view.get("byteOffset", 0)
-        raw.extend(b"\0" * (-len(raw) % 4)); view["byteOffset"] = len(raw); raw.extend(blob[start:start + view["byteLength"]])
-        out["bufferViews"].append(view); a["bufferView"] = len(out["bufferViews"]) - 1; out["accessors"].append(a); return len(out["accessors"]) - 1
-
-    for node in data["nodes"]:
-        if node["name"] not in keep: continue
-        mesh = data["meshes"][node["mesh"]]; faces = []
-        for p in mesh["primitives"]:
-            if p["material"] not in paints:
-                paint = {k: v for k, v in data["materials"][p["material"]].items() if k != "pbrMetallicRoughness"}
-                plain = data["materials"][p["material"]].get("pbrMetallicRoughness", {}); assert not any("Texture" in k for k in plain), path
-                paints[p["material"]] = len(out["materials"]); out["materials"].append(dict(paint, pbrMetallicRoughness=plain))
-            faces.append(dict(p, attributes={k: accessor(v) for k, v in p["attributes"].items()}, indices=accessor(p["indices"]), material=paints[p["material"]]))
-        out["meshes"].append(dict(name=mesh["name"], primitives=faces)); out["scenes"][0]["nodes"].append(len(out["nodes"]))
-        out["nodes"].append(dict(name=keep[node["name"]], mesh=len(out["meshes"]) - 1, extras=dict(node["extras"], instance_id=keep[node["name"]])))
-    assert len(out["nodes"]) == len(keep), (path, keep)
-    out["buffers"][0]["byteLength"] = len(raw) + -len(raw) % 4
-    return encode(out, bytes(raw))
 
 
 def dress(raw, made):
@@ -255,7 +230,7 @@ def author():
     files["hardware"] = subset(MODELS / "hardware/output/leg-engine.glb", {n: n for n in steel})
     first = {}
     for p in pieces: first.setdefault(kit.short(p.pn), p)
-    files["turned"] = turned.lathe.build(**dict(zip(("turn", "finish", "sides"), ({n: v[i] for n, v in spun.items()} for i in range(3)))) if (spun := {n: profile(n, first[n]) for n in sorted(numbers) if TURNED.match(n)}) else {}, taken={}, generator="author_leg_engine.py")
+    files["turned"] = lathe.build(**dict(zip(("turn", "finish", "sides"), ({n: v[i] for n, v in spun.items()} for i in range(3)))) if (spun := {n: profile(n, first[n]) for n in sorted(numbers) if TURNED.match(n)}) else {}, taken={}, generator="author_leg_engine.py")
     files = {m: dress(raw, {n: p.made for n, p in first.items()}) for m, raw in files.items()}
     places = {m: OUT / f"{m}.glb" for m in files}; places["chest_hardware"] = HERE.parent / "assets/chest/hardware.glb"
     for model, path in places.items():
@@ -278,8 +253,8 @@ def author():
             if number.startswith("H-"): at, axis = turned.pose("screw", piece)
             else: at, axis = turned.pose("ring", piece)
             if number.startswith(("W-", "D-", "N-")) and node["low"][1] == 0: at = [a - b * rods[0][2] / 2 for a, b in zip(at, axis)]      # the model stands on its end
-            A = upright(godot(q.turn(axis)))
-            return node, mul(A, about(1, 90)) if number == "N-36" else A, godot(q.put(at))      # the nut's corners as drawn
+            A, at = upright(godot(q.turn(axis))), godot(q.put(at))
+            return min(((node, B, at) for B in ([A, mul(A, about(1, 90))] if number.startswith("N-") else [A])), key=lambda t: round(spread(*t, q), 4))      # a nut's corners as drawn
         if len(found[number]) == len(placed[number]):
             free = [n for n in found[number] if id(n) not in taken]
             node = min(free, key=lambda n: (round(spread(n, n["A"], n["at"], q), 4), proud(n, n["A"], n["at"], q))); taken.add(id(node)); return node, node["A"], node["at"]
@@ -328,7 +303,7 @@ def named(piece):
 def steel_spec(number, piece):
     """The `standard_hardware` record of a bolt, washer, nut or dowel."""
     if not HARDWARE.match(number) or TURNED.match(number): return None
-    return turned.spec(number, piece)[2]
+    return turned.spec(number, piece)
 
 
 def main():

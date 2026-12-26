@@ -37,6 +37,10 @@ def bays():
     spare = out["west"][1][1]
     assert set(plan["elsewhere"]) == {"N-36"} and spare[21] is None
     spare[21] = "N-36"
+    # The plan was drawn before the low plug screw: it takes the free place beside the other low screws.
+    low = next(fams for _, fams in out["west"] if "L-06012" in fams); at = low.index("L-06012") - 1
+    assert low[at] is None
+    low[at] = "L-12016"
     # The gap strips are 780 long and a shelf is open for 750: they stand in the empty tall bay instead.
     shelf, tall = out["back"][2][1], next(fams for kind, fams in out["east"] if fams == [None])
     shelf[shelf.index("CH-139")], tall[0] = None, "CH-139"
