@@ -1,5 +1,7 @@
 extends "res://tests/kit/harness.gd"
 ## Exactly one fresh scene, no stage replay or equipment journey.
+## The same count with the core's inserts and clamps on, measured 2026-12-26: lower only.
+const CORE_ON:={"islands":75,"narrow_gaps":21}
 func _initialize() -> void:call_deferred("run")
 func run() -> void:
 	var game=instantiate_workshop(self)
@@ -134,6 +136,8 @@ func switched_equipment_counts(game: Node, limits: Script) -> void:
 	expect(counted.call("bulky_insert_core")>0 and counted.call("ClampPost")>0,"the layout count takes in the core's inserts and clamps once fitted")
 	expect(counted.call("bulky_insert_"+fitted)==0,"and leaves out the set they replace")
 	var result: Dictionary=limits.measure(limits.obstacles(game))
-	print("LAYOUT_LIMITS with the core's inserts and clamps on: %d islands, %d narrow gaps"%[result.islands,result.gaps.size()])
+	var most:="with the core's inserts and clamps on: %d islands (at most %d), %d narrow gaps (at most %d)"%[result.islands,CORE_ON.islands,result.gaps.size(),CORE_ON.narrow_gaps]
+	print("LAYOUT_LIMITS ",most)
+	expect(result.islands<=CORE_ON.islands and result.gaps.size()<=CORE_ON.narrow_gaps,most)
 	supports.template=fitted;supports._pose()
 	expect(counted.call("bulky_insert_"+fitted)>0 and counted.call("ClampPost")==0,"the first set counts again once it is back")
