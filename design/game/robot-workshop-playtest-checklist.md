@@ -422,6 +422,8 @@ New player text (object to any in play):
 
 Three racks by the chest, core and backpack stands hold the 39 pieces that don't fit aisle 6. Two build trestles wait by the chest lift. The six leg members now stand on one floor frame. The pieces can't be lifted yet: the chest's build steps, the floor hoist and its crane trips are separate work.
 
+**Not to be played yet:** the racks still move (W8-handoff.md).
+
 Load "Left-foot frame" (`./play.command -- --stage=foot`). All of it shows as soon as the stage loads.
 
 - [ ] **Go to** the racks around the chest stand, west of the lifts. **Judge:** can you find a part by its number without crouching?

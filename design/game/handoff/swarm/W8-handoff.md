@@ -2,6 +2,19 @@
 
 Branch `swarm/W8`, from 5785d128. This page is the settled design and the brief for whoever builds it. "Done" below says what exists.
 
+## Not ready to merge: the places below must change first
+Built and measured at 29076221: a fresh boot passes (70 islands, 10 narrow gaps). These tests, green on main, fail on the branch because of the new places:
+
+1. **The core stage goes over its own limit.** `core_clamps_input_test` allows 66 islands there and measures 71. The leg stock has left by then, so its saving is gone, and A, B1, B2 and the trestles stand on their own. **Earn the room at stands that are still there:** join A to the core or backpack stand, B1 and B2 to the chest stand or to each other by a real shared foot, and park the trestles and the hoist against a rack. The limit does not rise.
+2. **Row A's east end** stands where the rider's platform comes down for `head_top_to_fixture`: hook x 2.0, z 33.7, platform centre 5.25 west and .75 to each side, so x -4.0 to -2.5. The row must end west of about x -4.2. CH-231 stands exactly there now, and it also needs 2.01 clear to the south, east of the backpack stand (x -5.75).
+3. **B1's east end** is hit on the `head_baseplate_to_fixture` ride (hook x 1.16, z 26.7, platform x -4.85 to -3.35). **The hoist's home at x -4.11 is in the same path.** Both must end west of about x -5.0. FH1 must not take that home.
+4. **Trestles:** the walk round the plate stands (`leg_armour_ride_test`) stops at (-6.76, 14.05). Move them off that line.
+5. `robot_content_test` counts the pieces in the game: raise its number by the 39.
+
+`cue_head` and `crane_ride_head_test` fail too; expected to be 2 and 3, `cue_head` not looked into. Check places on paper against the head and pauldron rides (`crane.ride.routes`, side, offset 5.25) and against the core stage (`LAYOUT_STAGE`), not only the fresh boot. Then run: `core_clamps_input_test crane_ride_clearance_test crane_ride_head_test leg_armour_ride_test robot_content_test cue_head chest_racks_test workshop_smoke_test`.
+
+The steel, stock, cards and tests follow `tools/chest_racks.py`: moving a rack is its numbers there and a new layout.
+
 ## Why not the plan's row on edge
 The lifting eyes (`swarm/R1`, `design/torso/chest/parts/eyes.csv`) are on each part's top face as it is built in. A plate on end can't hang plumb from them, so **every crane piece lies or stands the way it is lifted, one level, open above.** Hoist pieces have an open front and the clear height below. Trolley pieces stand on edge in open slots. The floor was measured in the running game (`tools/layout_limits_report.gd`, fresh and `right_leg_build`): chest stand x -8.85 to -5.15, z 26.62 to 28.83; core z 30.65 to 32.44; backpack x -10.50 to -5.75, z 34.94 to 38.85.
 
@@ -56,7 +69,7 @@ Not measured: CH-243 (hoist, one strap) and CH-214, 236, 244, 261 (crane now: th
 
 ## Next
 1. Aisle 6's openings for the hoist (table above). Not started.
-2. `swarm/FH1`: set `FLOOR_HOIST = [-4.11, 25.32, 0]`. Its `FLOOR_HOIST_READY` place for CH-222 on the open floor adds an island and fails the limit, so step 1 comes first.
+2. `swarm/FH1`: the hoist's home is open again (point 3 above). Its `FLOOR_HOIST_READY` place for CH-222 on the open floor adds an island and fails the limit, so step 1 comes first.
 3. A fresh reviewer for this branch; new pictures of row A.
 
 ## Not proven
