@@ -88,7 +88,7 @@ class Piece:
     way: offsets it passes on its way in, ending where it sits, e.g. [(0,0,.2)]. joint: how it is held for good; holds: what holds it until then; job: what it does.
     carry: pocket, hand, two-hand, trolley, hoist or crane; what weighs over 25 kg and doesn't say so itself, and all over 60 kg, is listed in HEAVY, which wins. mat: a colour of COL. made: its material in words. ready: why it comes ready-made, for a sealed thing the size of a fist."""
     def __init__(s, pn, name, page, add, job, joint, holds, way=(), cut=(), at=((0, 0, 0),), mirror="", carry="hand", tool="hand", mat="frame", made="steel", ready="", apart=None, label=True, hands=False, alike=None):
-        s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut), job, joint, holds, heavy(pn) or carry, tool, mat, made, ready, label; s.hands, s.was, s.alike, s.share = hands, pn, alike, 1      # share: .5 for one piece to every two units
+        s.pn, s.name, s.page, s.add, s.cut, s.job, s.joint, s.holds, s.carry, s.tool, s.mat, s.made, s.ready, s.label = pn, name, page, list(add), list(cut)+eyecuts(pn, add), job, joint, holds, heavy(pn) or carry, tool, mat, made, ready, label; s.hands, s.was, s.alike, s.share = hands, pn, alike, 1      # share: .5 for one piece to every two units
         m = re.fullmatch(r"(H|C|L|W|N|D|R|P)-(\d\d)(\d{3})?", short(pn))     # shared hardware has one name everywhere; a cone-nosed drift pin isn't a dowel
         if m and not name.startswith("Drift"): d, n = int(m[2]), int(m[3] or 0); s.name = {"H": f"M{d} × {n} screw", "C": f"M{d} × {n} socket screw", "L": f"M{d} × {n} low screw", "W": f"M{d} washer", "N": f"M{d} nut", "D": f"Ø{d} × {n} pin", "R": f"Spring ring Ø{d}", "P": f"Ø{d} × {n} split pin"}[m[1]]
         if not s.ready and pn.startswith("CH-") and re.search(r"(cable|lead|wire|loom)s?$", name, re.I) and max(max(a.hi[i] for a in s.add)-min(a.lo[i] for a in s.add) for i in range(3)) > FIST: s.ready = "Lead: a cable with its plugs on, coiled to the size of a fist"
@@ -216,12 +216,56 @@ def ways(pieces, table):
 def laid(piece): return bool(getattr(piece, "turned", "")) or piece.ready.startswith("Lead") or piece.name.endswith(" length") or short(piece.pn).startswith("CH-199-")      # soft cables and their ends, made up in the hand: checked at rest only
 def seconds(piece): return {"pocket": 5, "hand": 9, "two-hand": 16, "trolley": 22, "hoist": 40, "crane": 55}[piece.carry]*len(piece.placed)
 # --- weight: over 25 kg takes both hands, over 60 kg nobody lifts it. Trolley: it lies at the height of the work and is slid or tipped across. Hoist: the wheeled floor hoist, pumped by hand. Crane: from above, with the pendant. ---
-ONE_HAND, BY_HAND, ON_TROLLEY, ON_HOIST = 25, 60, 125, 400
+ONE_HAND, BY_HAND, ON_TROLLEY, ON_HOIST = 25, 60, 125, 350
 HEAVY = {f"CH-{n}": way for way, ns in {
-    "two-hand": "171 207 226 235 242 252 273 821 842 902-A 907 919-H 923 924 927 993 994",
-    "trolley": "104 105 106 134 136 137 129 133 135 138 153 203 212 214 233 236 243 244 261 272 281 282 351 361 364 365 803 919-A 922 932-B 938 992",
-    "hoist": "802 812 813 816 107 120 111 201 204 222 224 251 352 353 354 355 363 367 901 902-C 903 905 908 917 919-B 919-C 919-E 929 930 931 933-D",
-    "crane": "202 206 211 932-A"}.items() for n in ns.split()}
+    "two-hand": "129 133 134 136 137 171 207 226 235 242 252 273 821 842 902-A 907 919-H 923 924 927 993 994",
+    "trolley": "104 105 106 138 153 203 212 233 272 281 282 361 364 365 803 919-A 922 932-B 938 992",
+    "hoist": "802 812 813 816 107 120 111 201 204 222 224 231 243 251 351 352 353 363 367 901 902-C 903 905 908 917 919-B 919-C 919-E 929 930 931 933-D",
+    "crane": "202 206 211 214 236 244 261 354 355 932-A"}.items() for n in ns.split()}
+# --- lifting eyes: one table for floor hoist and crane, first stage (base, skeleton, neck). `whole.py eyes` checks it and writes eyes.csv; chest_machines.py hangs the hoist's loads by it. ---
+# The player screws eyes in and out by hand once, on the first CH-101 (BY_HAND_ONCE). From then on they come fitted, with the part off its shelf, and leave with the hook in one action; STAY names those that stay in for a second flight, UNITS the finished units they carry. Places are in the robot, on the piece as drawn; without a height: its highest face.
+# Two eyes hang on a two-legged chain, the hoist's own (legs 0.34) or the crane's (legs 1.0, one of them shortened for 205). One eye hangs straight.
+EYE = {12: ("E-12020", .020, 340, 240), 16: ("E-16027", .027, 700, 500), 24: ("E-24036", .036, 1800, 1270)}      # M: number, thread's length, kg straight, kg an eye on a chain up to 45 degrees (DIN 580)
+UP_, BACK_, DOWN_ = (0, 0, 1), (0, -1, 0), (0, 0, -1)                    # the way an eye looks
+EYES = {pn: (by, d, look, pts) for by, d, look, rows in (
+    ("hoist", 12, UP_, {"CH-107": [(1.056, -.763), (1.056, -.603)], "CH-120": [(.635, -.054)], "CH-201": [(1.300, 1.000)], "CH-204": [(1.517, 1.000)], "CH-231": [(.7725, -1.183), (.9875, -1.183)],
+        "CH-351": [(.250, -.427), (.250, -.043)], "CH-352": [(0, .230)], "CH-353": [(-.192, 0), (.192, 0)], "CH-363": [(-.192, -.110), (.192, -.110)], "CH-367": [(.468, -.459), (.468, -.075)]}),
+    ("hoist", 12, BACK_, {"CH-222": [(1.517, -1.06, 14.26), (1.517, -1.06, 14.54)], "CH-224": [(-.192, -1.02, 14.55), (.192, -1.02, 14.55)]}),      # the beam lies with its open back up
+    ("crane", 12, UP_, {"CH-101": [(.833, -.300), (.833, .300)], "CH-102": [(-.300, .575), (.300, .575)], "CH-127": [(-.300, .985), (.300, .985)], "CH-131": [(1.200, -1.060, 11.74), (1.200, -.860, 11.74)], "CH-132": [(1.200, -1.060), (1.200, -.860)],
+        "CH-202": [(.413, -.960, 12.73), (.913, -.960, 12.73)], "CH-205": [(1.470, -.625), (1.600, -.760, 14.10)], "CH-206": [(1.425, 1.000), (1.655, 1.000)], "CH-211": [(-.150, -.960), (.150, -.960)], "CH-214": [(-.150, -.940), (.150, -.940)], "CH-236": [(.880, -1.390, 14.54)], "CH-244": [(1.540, -.144), (1.540, .456)], "CH-261": [(1.150, .650)],
+        "CH-227": [(.845, -1.080)], "CH-241-R": [(1.542, -.155), (1.542, .445)], "CH-241-L": [(-1.542, -.155), (-1.542, .445)], "CH-354": [(-.300, -.262), (.300, -.262)]}),
+    ("crane", 16, UP_, {"CH-356": [(-.110, 0), (.110, 0)]}), ("crane", 24, UP_, {"CH-355": [(-.270, -.270), (.270, .270)]})) for pn, pts in rows.items()}
+THREADED = {"CH-355"}                                       # its M24 threads for the head are there anyway
+TURNED = {"CH-107": (11.30, DOWN_), "CH-227": (14.18, DOWN_), "CH-244": (14.74, DOWN_)}                         # one of the two lies the other way up, so the underside has the same threads
+NO_EYE = {"CH-111": "the hoist's lift pin, through its own cross hole", "CH-251": "two 50 mm straps round it, 0.192 either side of its middle, on the hoist's chain", "CH-243": "one 50 mm strap round its thick end, at |X| 1.257, on the hoist's hook", "CH-221": "two 50 mm straps round it, 2.0 m apart on the crane's bar"}
+UNITS = [("skeleton", "land", "Shoulder beam", None, "two 50 mm straps round it, 2.0 m apart on the crane's bar; they turn it upright too"), ("skeleton", "bandpins", "Top bands", "CH-241-R", "one at a time, by the two eyes in its top"), ("skeleton", "railland", "Front rail", None, "two 50 mm straps round it, 2.0 m apart on the crane's bar"),
+         ("neck", "plates", "Nest of webs", "CH-355", "four eyes; they stay in"), ("neck", "land", "Neck", "CH-355", "the same four eyes; out when the last screw is tight")]
+BY_HAND_ONCE = "CH-101"                                     # on the first of the two the player screws both eyes in and out; every other eye comes fitted
+STAY = {"CH-241": "bandpins", "CH-355": "land"}             # eyes that stay in when the hook goes, until this page: the band flies once more, the flange carries nest and neck and comes with all four
+PLUGGED = {"CH-231": [UP_], "CH-367": [UP_]}                # which threads get a plug, by hand: those that still look at open air in the finished chest. The rest lie under a later part within a metre
+BARE = {"CH-355": "the head's bolts", "CH-356": "under the head", "CH-236": "behind the backpack's hook", "CH-261": "stays open, the post's own lifting thread", "CH-107": "underside, towards the lift", "CH-244": "right through the plate, open underneath", "CH-227": "underside of the beam, in front of the rail"}      # threads that stay open without a plug, and why
+def eyed(pn): pn = short(pn); return pn if pn in EYES else re.sub(r"-[RL]$", "", pn)      # CH-908 stands for CH-908-R and CH-908-L too
+def threads(pn):
+    """(place on the face, the way the eye looks, M) of each thread cut for a lifting eye; no height: None."""
+    if pn not in EYES or pn in THREADED: return []
+    _, d, look, pts = EYES[pn]; t = [((*p, None)[:3], look, d) for p in pts]; return t+[((*p[:2], TURNED[pn][0]), TURNED[pn][1], d) for p in pts if pn in TURNED]
+def eyes_of(pn):
+    """An eye's number, name, how many at a time, size and machine, or None."""
+    e = EYES.get(eyed(pn))
+    if e: d = e[1]; return EYE[d][0], f"M{d} lifting eye", len(e[3]), {12: "73x54x30", 16: "90x63x35", 24: "126x90x50"}[d], e[0]
+def eyecuts(pn, add):
+    out = [rod(tuple((max(a.hi[2] for a in add) if c is None else c)+.001*v for c, v in zip(p, look)), tuple(-v for v in look), EYE[d][1]+.004, d/2000) for p, look, d in threads(pn)]
+    for c in out: c.eye = True                               # joints.py asks nothing of it
+    return out
+def plugs(pieces):
+    """A low screw for each thread that stays open to view, turned in when the eye comes out."""
+    out = []
+    for p in pieces:
+        pn = short(p.pn)
+        for look in PLUGGED.get(eyed(pn), ()):
+            at = sorted({tuple(round((max(a.hi[2] for a in p.add) if c is None else c)*f+o, 6) for c, f, o in zip(t, q.flip, q.off)) for t, l, _ in threads(eyed(pn)) if l == look for q in p.placed}); a = at[0]; n = tuple(-v for v in look)
+            out.append(Piece(f"L-12016@{pn[3:]}{'u' if look == DOWN_ else ''}", "", p.page, [rod(a, n, .016, .006), rod(a, look, .0084, .0096)], "closes the thread the lifting eye came out of", "M12 thread", "its thread, turned in by hand", way=[tuple(.036*v for v in look)], at=[tuple(x-y for x, y in zip(b, a)) for b in at], tool="hex key", mat="dark", carry="pocket", label=False))
+    return out
 def heavy(pn): return HEAVY.get(short(pn)) or HEAVY.get(re.sub(r"-[RL]$", "", short(pn)))      # CH-908 stands for CH-908-R and CH-908-L too
 DENSITY = (("foam core", 500), ("foam", 300), ("leather", 300), ("aluminium section", 1100), ("aluminium", 2700), ("sandwich", 1500), ("circuit", 2000), ("rubber", 1200), ("bronze", 8800), ("paper", 150), ("copper in a plastic", 4000), ("copper", 8900), ("glass", 2500), ("plastic", 1200), ("nylon", 1150), ("woven wire", 4000))      # the first that fits: a panel of two 1.5 mm skins on foam, a pad of foam in leather, a hollow section drawn solid, all rounded up
 def kg(p, cells=90000):
@@ -321,6 +365,7 @@ def table(sub, path=None):
         for g in sub.pages:
             for p in [q for p in sub.on(g) for q in ([p, twin[p.pn]] if p.pn in twin else [p])] or [None]:
                 w.writerow([g.id, g.title, g.control, g.where]+([short(p.pn), p.name, len(p.placed), "x".join(f"{v*1000:.0f}" for v in p.size), p.made, p.job, p.joint, p.holds, p.tool, p.carry, p.ready] if p else [""]*11)+([{"R": "right", "L": "left"}[short(p.pn)[-1]] if p and p.hands else ""] if pair else []))
+                if p and (e := eyes_of(p.pn)): w.writerow([g.id, g.title, g.control, g.where, e[0], e[1], e[2], e[3], "forged steel", f"workshop gear: the {'floor hoist' if e[4] == 'hoist' else 'crane'} takes {short(p.pn)} by it", e[1].split()[0]+" thread", "on the first beam in and out by hand; on the second it comes fitted and leaves with the hook" if short(p.pn) == BY_HAND_ONCE else "comes fitted, all four" if short(p.pn) == "CH-355" else "comes fitted, stays in when the hook goes" if eyed(p.pn).startswith("CH-241") else "comes fitted, leaves with the hook", "hand", "pocket", "used again and again"]+[""]*pair)
 
 # --- drawings ------------------------------------------------------------------------------------------------------
 def draw(sub, path, apart=1.0, only=None, view=None, size=(1536, 1150), title=None, names=True, extra=(), fit=.62):

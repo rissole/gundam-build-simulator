@@ -1,0 +1,46 @@
+part_no,name,list,page,eye_in,eye_out,lifted_by,eye_no,eyes,thread,where_x_y_z,kg_on_each_of_allowed,thread_afterwards_or_other_gear,kg
+CH-101,Side beam,base,first,"by hand on the first, then fitted","by hand on the first, then with the hook",crane,E-12020,2,M12 x 20,0.833 -0.300 11.400; 0.833 0.300 11.400,171 of 240,under CH-118-L CH-118-R CH-136,327
+CH-102,Cross beam,base,cross,comes fitted,with the hook,crane,E-12020,2,M12 x 20,-0.300 0.575 11.400; 0.300 0.575 11.400,200 of 240,under CH-163 CH-164 CH-192,383
+CH-107,Rear foot,base,feet,comes fitted,with the hook,hoist,E-12020,2,M12 x 20,1.056 -0.763 11.380; 1.056 -0.603 11.380,103 of 240,"under CH-110-L CH-110-R; underside, towards the lift",201
+CH-111,Leg post,base,posts,comes in it,with the hook,hoist,,0,,,,"the hoist's lift pin, through its own cross hole",101
+CH-131,Spine block,base,spine,comes fitted,with the hook,crane,E-12020,2,M12 x 20,1.200 -1.060 11.740; 1.200 -0.860 11.740,91 of 240,under CH-131 CH-132,182
+CH-132,Spine head,base,spine,comes fitted,with the hook,crane,E-12020,2,M12 x 20,1.200 -1.060 12.700; 1.200 -0.860 12.700,143 of 240,under CH-202,285
+CH-120-R,Track beam,base,beams,comes fitted,with the hook,hoist,E-12020,1,M12 x 20,0.635 -0.054 12.330,81 of 340,under CH-457 D-20100,81
+CH-120-L,Track beam,base,beams,comes fitted,with the hook,hoist,E-12020,1,M12 x 20,-0.635 -0.054 12.330,81 of 340,under CH-457 D-20100,81
+CH-127,Front floor,base,front,comes fitted,with the hook,crane,E-12020,2,M12 x 20,-0.300 0.985 12.400; 0.300 0.985 12.400,99 of 240,under CH-454,189
+CH-201,Rib foot,skeleton,feet,comes fitted,with the hook,hoist,E-12020,1,M12 x 20,1.300 1.000 13.120,240 of 340,under CH-203,240
+CH-202,Header half,skeleton,header,comes fitted,with the hook,crane,E-12020,2,M12 x 20,0.413 -0.960 12.730; 0.913 -0.960 12.730,101 of 240,under CH-273,197
+CH-204-R,Rib knee,skeleton,knees,comes fitted,with the hook,hoist,E-12020,1,M12 x 20,1.517 1.000 13.860,191 of 340,under CH-205-L CH-207-R,191
+CH-204-L,Rib knee,skeleton,knees,comes fitted,with the hook,hoist,E-12020,1,M12 x 20,-1.517 1.000 13.860,191 of 340,under CH-205-R CH-207-L,191
+CH-205-R,Rear rib fork,skeleton,forks,comes fitted,with the hook,crane,E-12020,2,M12 x 20,1.470 -0.625 14.740; 1.600 -0.760 14.100,88 of 240,under CH-226-R CH-801,175
+CH-205-L,Rear rib fork,skeleton,forks,comes fitted,with the hook,crane,E-12020,2,M12 x 20,-1.470 -0.625 14.740; -1.600 -0.760 14.100,88 of 240,under CH-226-L,175
+CH-206-R,Front rib post,skeleton,front,comes fitted,with the hook,crane,E-12020,2,M12 x 20,1.425 1.000 14.740; 1.655 1.000 14.740,101 of 240,under CH-241-R,201
+CH-206-L,Front rib post,skeleton,front,comes fitted,with the hook,crane,E-12020,2,M12 x 20,-1.425 1.000 14.740; -1.655 1.000 14.740,101 of 240,under CH-241-L,201
+CH-211,Spine foot,skeleton,foot,comes fitted,with the hook,crane,E-12020,2,M12 x 20,-0.150 -0.960 13.090; 0.150 -0.960 13.090,114 of 240,under CH-213,227
+CH-214,Column head,skeleton,column,comes fitted,with the hook,crane,E-12020,2,M12 x 20,-0.150 -0.940 14.320; 0.150 -0.940 14.320,59 of 240,under CH-224,116
+CH-221,Beam channel,skeleton,beam,comes in it,with the hook,crane,,0,,,,"two 50 mm straps round it, 2.0 m apart on the crane's bar",898
+CH-222,Shoulder block,skeleton,beam,comes fitted,with the hook,hoist,E-12020,2,M12 x 20,1.517 -1.060 14.260; 1.517 -1.060 14.540,144 of 240,under CH-227,266
+CH-224,Neck pad,skeleton,beam,comes fitted,with the hook,hoist,E-12020,2,M12 x 20,-0.192 -1.020 14.550; 0.192 -1.020 14.550,90 of 240,under CH-227,152
+CH-227,Beam back plate,skeleton,back,comes fitted,with the hook,crane,E-12020,1,M12 x 20,0.845 -1.080 14.620,234 of 340,"under CH-231; underside of the beam, in front of the rail",234
+CH-231,Rail channel,skeleton,rails,comes fitted,with the hook,hoist,E-12020,2,M12 x 20,0.772 -1.183 14.650; 0.988 -1.183 14.650,141 of 240,closed by L-12016,271
+CH-236,Upper pad,skeleton,pads,comes fitted,with the hook,crane,E-12020,1,M12 x 20,0.880 -1.390 14.540,77 of 340,behind the backpack's hook,77
+CH-241-R,"Top band, right",skeleton,bands,comes fitted,with the hook on bandpins,crane,E-12020,2,M12 x 20,1.542 -0.155 14.850; 1.542 0.445 14.850,90 of 240,under CH-927,172
+CH-241-L,"Top band, left",skeleton,bands,comes fitted,with the hook on bandpins,crane,E-12020,2,M12 x 20,-1.542 -0.155 14.850; -1.542 0.445 14.850,90 of 240,under CH-927,172
+CH-243,Lifting bracket,skeleton,brackets,comes in it,with the hook,hoist,,0,,,,"one 50 mm strap round its thick end, at |X| 1.257, on the hoist's hook",81
+CH-244,Band floor,skeleton,floors,comes fitted,with the hook,crane,E-12020,2,M12 x 20,1.540 -0.144 14.765; 1.540 0.456 14.765,32 of 240,"under CH-241-L CH-241-R CH-802-R; right through the plate, open underneath",62
+CH-251,Front rail half,skeleton,railbuild,comes in it,with the hook,hoist,,0,,,,"two 50 mm straps round it, 0.192 either side of its middle, on the hoist's chain",300
+CH-261,Lifting post,skeleton,posts,comes fitted,with the hook,crane,E-12020,1,M12 x 20,1.150 0.650 15.430,85 of 340,"stays open, the post's own lifting thread",85
+CH-351,Long web,neck,nest,comes fitted,with the hook,hoist,E-12020,2,M12 x 20,0.250 -0.427 15.315; 0.250 -0.043 15.315,66 of 240,under CH-354,112
+CH-352,Cross web,neck,nest,comes fitted,with the hook,hoist,E-12020,1,M12 x 20,0.000 0.230 15.315,69 of 340,under CH-354,69
+CH-353,Spoke carrier,neck,nest,comes fitted,with the hook,hoist,E-12020,2,M12 x 20,-0.192 0.000 15.000; 0.192 0.000 15.000,25 of 240,under CH-356,43
+CH-354,Top plate,neck,flange,comes fitted,with the hook,crane,E-12020,2,M12 x 20,-0.300 -0.262 15.340; 0.300 -0.262 15.340,115 of 240,under CH-355,221
+CH-355,Flange,neck,flange,"comes fitted, all four",with the hook on land,crane,E-24036,2,M24 x 36,-0.270 -0.270 15.400; 0.270 0.270 15.400,118 of 1270,the head's bolts,220
+CH-356,Spoke,neck,spoke,comes fitted,with the hook,crane,E-16027,2,M16 x 27,-0.110 0.000 15.580; 0.110 0.000 15.580,253 of 500,under the head,504
+CH-363,Bottom plate,neck,plates,comes fitted,with the hook,hoist,E-12020,2,M12 x 20,-0.192 -0.110 14.875; 0.192 -0.110 14.875,102 of 240,under CH-353,172
+CH-367-R,Side plate,neck,sides,comes fitted,with the hook,hoist,E-12020,2,M12 x 20,0.468 -0.459 15.340; 0.468 -0.075 15.340,87 of 240,closed by L-12016,148
+CH-367-L,Side plate,neck,sides,comes fitted,with the hook,hoist,E-12020,2,M12 x 20,-0.468 -0.459 15.340; -0.468 -0.075 15.340,87 of 240,closed by L-12016,148
+,Shoulder beam,skeleton,land,comes in it,with the hook,crane,,0,,,,"two 50 mm straps round it, 2.0 m apart on the crane's bar; they turn it upright too",
+,Top bands,skeleton,bandpins,still in from its part,with the hook,crane,E-12020,2,,in CH-241-R,,"one at a time, by the two eyes in its top",
+,Front rail,skeleton,railland,comes in it,with the hook,crane,,0,,,,"two 50 mm straps round it, 2.0 m apart on the crane's bar",
+,Nest of webs,neck,plates,still in from its part,stays in,crane,E-24036,4,,in CH-355,,four eyes; they stay in,
+,Neck,neck,land,still in from its part,with the hook,crane,E-24036,4,,in CH-355,,the same four eyes; out when the last screw is tight,
