@@ -230,6 +230,11 @@ The 32 agents that ran over 200 turns were 12% of agents and half the spend.
   outputs small: that buys more work per agent than frequent handoffs do. The 200k is an
   estimate (rereading against the cost of a restart; 150k to 250k is about as good).
   Autocompact, set to 400k, is only the safety net.
+- **Step creators have no limit (user, 2026-12-26):** "increase the budget on the step creators,
+  ignore the 200k limit completely." Integration leads work on through as many slices as they
+  can, committing each and keeping the handoff current. They still print little and don't poll.
+  Finished work goes to review on its own commit while they continue on a new branch. The
+  limits below hold for every other role.
 - **Handoff file:** at most one page beside the packet: commit, what is done, what is next,
   decisions and why, dead ends, and the exact files to read. Never a transcript.
 - **Briefs name the files and line ranges to read.** Don't send an agent to explore what the
