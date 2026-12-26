@@ -35,7 +35,10 @@ Branch `swarm/CL1`. Slices A and B are built: the lift stands in the hall, parke
 It parks raised, always, before and after its stage. No sliding leaves. It never moves by itself.
 
 ## Next steps
-1. Read the pictures `chest-lift*` (`tools/look_places.json`), then a fresh reviewer.
+1. Look at the pictures `chest-lift*` (`tools/look_places.json`): taken in GitHub run 51880887335, nobody has judged them yet.
+   Correct what looks wrong in the lift's own drawing code, then a fresh reviewer.
+   `run_review.py` failed on `leg_armour_ride_test` (it walked through the lift) and the foot stage's reach check (it knew one floor
+   piece of four). Both are fixed and pass when run alone; the whole review has not been run again.
 2. The chest's own steps on the lift.
 
 ## For the user, later
