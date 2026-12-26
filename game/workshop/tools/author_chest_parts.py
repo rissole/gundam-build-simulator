@@ -12,7 +12,7 @@ Metres in the robot's frame, Godot axes: design (X, Y, Z) is (X, Z, -Y).
 
 - `models`: the GLBs, only those this stage uses; `sources`: a piece's model, node and finished pose.
 - `parts`: kinds, with `kg` and the design's way to carry them (`carry`); `shared_kinds` the game had already.
-- `items`: stock; `floor`: the numbers that stand on the open floor in the workshop's plan, with no place in the game yet. `ways`: a piece's way in, offsets from its seat, the last leg first; straight in.
+- `items`: stock; `floor`: the numbers that stand on the open floor in the workshop's plan, with no place in the game yet. `ways`: a piece's way in, offsets from its seat, from where it starts to the last before the seat; straight between them. Nothing in the game reads them yet.
 - `order`: the design's pages in its default order, each with its pieces in the order they go on.
   `unit` tells the four cockpit mounts apart. `fits`: numbers meant to overlap (press fits, seals).
 - `waiting`: numbers still without a model.
