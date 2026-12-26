@@ -21,6 +21,7 @@ func run() -> void:
 	hoist=game.equipment.get_equipment("floor_hoist");home=hoist.global_transform;uid=FEET[0]
 	await frames(5)
 	offered();quick()
+	await too_high()
 	await in_and_up();await out_and_down();await away()
 	uid=FEET[1];hoist._stand(home);await frames(4)
 	await in_and_up();await out_and_down()
@@ -54,6 +55,19 @@ func quick() -> void:
 func upright() -> bool:
 	var up: Vector3=hoist.bodies[uid].get_node("Part").global_basis.y
 	return up.y>.99 if uid==FEET[0] else up.y<-.99
+
+## Pumped up level with the deck, the arm can't go in: the bar and the foot both say to lower it, and that is enough.
+func too_high() -> void:
+	said.clear();await pump(func():return hoist.height>.99)
+	await push(KEY_W,func():return not said.is_empty(),300)
+	expect(said==["Lower the hook to roll under the chest rack."] and told(said[0]),"too high, the arm stops at the rack and says to lower it: "+str(said))
+	expect(game.manual_control_guidance._lit_entries({}).map(func(entry):return entry.action)==["lower"],"the lowering knob glows")
+	expect(over()>hoist.BESIDE and hoist._hook_error(uid)=="Lower the hook, then roll it over the rear foot.","the foot asks for the same: "+hoist._hook_error(uid))
+	said.clear();await let_down(func():return hoist.height<.8)
+	expect(hoist.height<.8 and said.is_empty(),"it goes down there: %.2f %s"%[hoist.height,said])
+	await push(KEY_W,func():return over()<hoist.BESIDE,300)
+	expect(over()<hoist.BESIDE and said.is_empty(),"and rolls in, %.2f m from the eyes %s"%[over(),said])
+	hoist._stand(home);await frames(4)
 
 func in_and_up() -> void:
 	said.clear();deepest=0.0

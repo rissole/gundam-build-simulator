@@ -284,10 +284,17 @@ static func _flat(at: Vector3) -> Vector2:return Vector2(at.x,at.z)
 
 func _hook_error(uid: String) -> String:
 	var off := hook()-_stands(uid).origin
-	if _flat(off).length() > BESIDE:return _ask(["push"],"Roll the hook over the %s."%_named(uid))
+	if _flat(off).length() > BESIDE:
+		if off.y > _reach(uid)+.002 and _covered(uid):return _ask(["lower","push"],"Lower the hook, then roll it over the %s."%_named(uid))
+		return _ask(["push"],"Roll the hook over the %s."%_named(uid))
 	if off.y > _reach(uid)+.002:return _ask(["lower"],"Lower the hook to the %s."%_named(uid))
 	if off.y < _reach(uid)-SLACK-.02:return _ask(["pump"],"Pump the hook up over the %s."%_named(uid))
 	return ""
+
+## Something lies over the part, too low for the arm to come in at this height.
+func _covered(uid: String) -> bool:
+	var off := hook()-_stands(uid).origin
+	return _deep(_hulls(global_transform.translated(Vector3(-off.x,0,-off.z)),0.0).slice(solids.base.size()+solids.mast.size())) > 0.0
 
 # Controls --------------------------------------------------------------------
 func _at(model: String, node: String) -> Vector3:return parts[model].global_transform*RigKit.at(model,node).origin
@@ -299,7 +306,7 @@ func controls() -> Array[Dictionary]:
 	var stood := to_local(game.player.global_position)
 	if stood.z > .2:result.append(_bar())
 	if height < float(data.hook[1])-.001:result.append(control_entry(parts.Handle,"pump","Floor hoist",.09,spun.merged({"point":parts.Handle.global_transform*Vector3(0,.47,0),"verb":"Pump"})))
-	if height > float(data.hook[0])+.001 and not (seated and _slack() >= SLACK-.001):result.append(control_entry(parts.Knob,"lower","Floor hoist",.07,spun.merged({"point":parts.Knob.global_transform*Vector3(0,.02,0),"verb":"Lower"})))
+	if height > float(data.hook[0])+.001 and not (seated and _slack() >= SLACK-.001):result.append(_knob(spun))
 	var uid := load_uid if not load_uid.is_empty() else _under()
 	if not uid.is_empty():
 		var verb := "unhook" if uid == load_uid else "hook"
@@ -310,6 +317,8 @@ func controls() -> Array[Dictionary]:
 		result.append(control_entry(part,verb+":"+uid,game.components.title(_kind(uid)),.2,extra))
 	return result
 
+func _knob(spun: Dictionary) -> Dictionary:return control_entry(parts.Knob,"lower","Floor hoist",.07,spun.merged({"point":parts.Knob.global_transform*Vector3(0,.02,0),"verb":"Lower"}))
+
 ## A refusal that names controls to use: they glow while it is fresh (manual_control_guidance.gd).
 func _ask(actions: Array, refusal: String) -> String:
 	_asked[refusal] = actions
@@ -319,6 +328,8 @@ func refusal_controls(reason: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	# Another machine asks for it to be rolled away in the same words (chest_lift.gd, equipment_motion.gd).
 	var asked: Array = ["push"] if reason.begins_with("Roll the floor hoist") else _asked.get(reason,[])
+	# At the bar the way on is already in hand, unless it is the knob.
+	if gripped and asked == ["lower"]:result.append(_knob({"allowed":[body],"allow_body_hit":true}))
 	if gripped or asked.is_empty():return result
 	if asked.has("push"):result.append(_bar())
 	for entry in controls():
@@ -601,8 +612,11 @@ func _in_the_way(pose: Transform3D, rise: float) -> String:
 
 func _clear_of(against: Object) -> String:
 	if against == game.player or against == carried_body():return "Step clear of the hoist's arm."
+	return "Roll the floor hoist clear of the %s."%_called(against)
+
+func _called(against: Object) -> String:
 	var named: String = Names.obstacle(game.model,against)
-	return "Roll the floor hoist clear of the %s."%(Names.inline(named) if not named.is_empty() else "shelf")
+	return Names.inline(named) if not named.is_empty() else "shelf"
 
 func _drive(delta: float) -> void:
 	var heavy := _heavy()
@@ -655,7 +669,10 @@ func _moved(along: float, yaw: float) -> Transform3D:
 func _try(along: float, yaw: float, stuck: float) -> bool:
 	var from := global_transform;var to := _moved(along,yaw)
 	var deep := _depth(to)
-	if deep > 0.0 and (stuck <= 0.0 or deep >= stuck):return _held_by(_clear_of(_met))
+	if deep > 0.0 and (stuck <= 0.0 or deep >= stuck):
+		if not _why.is_empty():return false
+		var against := _met
+		return _held_by(_ask(["lower"],"Lower the hook to roll under the %s."%_called(against)) if _fits_lower(to) else _clear_of(against))
 	for wheel in [Vector3(-.395,0,AXLE),Vector3(.395,0,AXLE),Vector3(-.33,0,.47),Vector3(.33,0,.47)]:
 		if not _floored(to*wheel,0.0):return _held_by(_no_floor(to))
 	if gripped:
@@ -670,6 +687,15 @@ func _try(along: float, yaw: float, stuck: float) -> bool:
 	_rolled += absf(along)
 	if _rolled > .7:_rolled = 0.0;_say("tick",-24)
 	return true
+
+## With an empty hook: let down where it stands, would it roll to `to`?
+func _fits_lower(to: Transform3D) -> bool:
+	if not load_uid.is_empty() or _deep(_hulls(to,0.0).slice(0,solids.base.size())) > 0.0:return false
+	var drop := .05
+	while height-drop >= float(data.hook[0]) and _depth(global_transform,-drop) == 0.0:
+		if _depth(to,-drop) == 0.0:return true
+		drop += .05
+	return false
 
 ## The first reason of a tick is the one for the way the keys ask.
 func _held_by(reason: String) -> bool:
