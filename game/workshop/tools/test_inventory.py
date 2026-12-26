@@ -221,6 +221,7 @@ ROUTINE = (
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
     'leg_engine_bench_test',  # A calf engine from its bare bulkhead to the crank's first turn by real input: every place seen from the bench's front, turned only where the page says so; saved and lifted.
     'leg_engine_throttle_test',  # The same engine from its metering valves to the carbon lining; the plug's rings go on at the next bench and it is carried over.
+    'leg_engine_interlock_test',  # Free spring return before the chamber is pinned, proof with it secured, undo and retest.
     'leg_engine_chamber_test',  # Its chamber sealed, carried over and pinned all round; the throat opened by the knob and shut by its spring; saved.
     'leg_engine_bell_test',  # Its bell from the bare liner on the next bench to the clamp round its joint.
     'leg_engine_trolley_test',  # The twelve carbon bricks on one parts trolley, from aisle 1 to the engine on the bench.

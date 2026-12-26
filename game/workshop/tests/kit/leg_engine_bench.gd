@@ -70,7 +70,7 @@ func supply_pages(before: Array, to_come: Array) -> void:
 		if not step.definition.slots.is_empty():
 			var error: String = stages.fill_whole(build,step.definition.slots)
 			expect(error.is_empty(),"setup: "+step.definition.title+" "+error)
-	# A supplied knob or nut brings its page's turns with it; the pages to come make their own.
+	# A supplied knob screw or final chamber pin brings its page's turns with it; the pages to come make their own.
 	for step in to_come:
 		for objective in step.definition.objectives:crank().engines[BUILD].made.erase(objective.get("command",""))
 	work_on(BUILD)

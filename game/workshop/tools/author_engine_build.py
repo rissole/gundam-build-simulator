@@ -93,11 +93,12 @@ NEEDS = {
     "LG-609": ["R-44"], "W-10": ["~LG-609"], "H-10030": ["~W-10"], "D-06018": ["~LG-609"],
     "LG-610": ["R-44"], "LG-611": ["LG-610"], "R-12": ["LG-611"], "LG-612": ["H-10030", "LG-610"], "B-20042": ["LG-612"],
     "LG-613": ["~B-20042"], "H-08030": ["~LG-613"], "LG-614": ["LG-612"], "LG-615": ["H-08030", "D-06018"],
-    "H-08025": ["LG-614"], "H-08025__EA003": ["LG-615"],
+    # The knob screw puts the crank to work. First retain both ends of the connecting rod.
+    "H-08025": ["LG-614"], "H-08025__EA003": ["LG-615", "R-12", "H-08025__EA001", "H-08025__EA002"],
     "OR-024": [ROOT_SLOT], "LG-616": ["~OR-024", "R-44"], "H-08140": ["~LG-616"], "LG-617": ["~LG-616"],
     "LG-618": ["~LG-617"], "LG-619": ["~LG-618"],
     # The crank holds the rod while the nut pulls. The throat ring is narrower than the plug's face.
-    "LG-622": ["LG-621"], "LG-620": ["H-10025", "LG-607"], "plug": ["LG-620", "H-10050"], "N-36": ["plug", "H-08025__EA003", "H-08025__EA001", "H-08025__EA002"],
+    "LG-622": ["LG-621"], "LG-620": ["H-10025", "LG-607"], "plug": ["LG-620", "H-10050"], "N-36": ["plug", "H-08025__EA003"],
     "LG-623": ["N-36"], "H-24050": ["LG-623"], "LG-624": ["LG-623"],
     "LG-625": ["H-10050"], "LG-626": ["LG-625"], "LG-627": ["LG-626", "LG-606", "LG-623"],
     "OR-590": ["LG-628"], "chamber": ["LG-627"], "D-12025": ["chamber"], "LG-441": ["chamber"],
@@ -109,7 +110,7 @@ NEEDS = {
     "LG-630": ["H-08030"], "H-08025__EA004": ["LG-630"], "H-08025__EA005": ["LG-630"],
     "LG-632": ["LG-604"], "LG-633": [ROOT_SLOT], "H-06016": ["LG-633"], "LG-634": [ROOT_SLOT], "H-06050": ["LG-634"],
     "LG-635": ["LG-630", "LG-632", "LG-633", "LG-634"],
-    "LG-638": [ROOT_SLOT], "OR-374": [ROOT_SLOT], "LG-639": ["N-36", "LG-638", "OR-374", "LG-635", "LG-619", "H-08025", "H-08140", "H-06016", "H-06050"], "H-16040": ["LG-639"],
+    "LG-638": [ROOT_SLOT], "OR-374": [ROOT_SLOT], "LG-639": ["D-12025", "LG-638", "OR-374", "LG-635", "LG-619", "H-08025", "H-08140", "H-06016", "H-06050"], "H-16040": ["LG-639"],
     "OR-026": ["LG-639"], "LG-640": ["~OR-026"], "OR-026__EA003": ["~LG-640"], "OR-026__EA004": ["~LG-640"], "LG-641": ["LG-639"],
     "LG-454": ["OR-026", "LG-641", "H-16040"], "W-12__EA007": ["LG-454"], "W-12__EA008": ["LG-454"], "W-12__EA009": ["LG-454"], "W-12__EA010": ["LG-454"],
 }
@@ -191,6 +192,9 @@ def document():
         for group in ("crank", "rod", "slide"): throttle[group] = [uid for uid in throttle[group] if uid in used]
         throttle["slide"] += [sub for sub in ("plug",) if sub in used]
         throttle["knob"] = [uid for uid in throttle["crank"] if family(uid) in ("LG-615", "H-08025")]
+        if not owner:
+            throttle["linkage"] = throttle["rod"] + copies["LG-611"] + copies["R-12"]
+            throttle["throat"] = copies["LG-627"] + ["chamber"] + copies["D-12025"]
         for name, number in (("nut", "N-36"), ("cover", "LG-639")): throttle.update({name: copies[number][0]} if number in copies else {})
         moving = throttle["crank"] + throttle["rod"] + throttle["slide"]
         for uid in used:

@@ -275,7 +275,7 @@ func placed(owner: String, sid: String) -> void:
 	if crank!=null and crank.engines.has(owner):
 		var spec: Dictionary=crank.engines[owner].spec
 		if sid==spec.knob.back():crank.engines[owner].made={}
-		elif sid==spec.get("nut",""):for move in ["throttle","let_go"]:crank.engines[owner].made.erase(move)
+		elif sid in spec.throat:for move in ["throttle","let_go"]:crank.engines[owner].made.erase(move)
 	var ram=stages._equipment("knee_ram")
 	if ram!=null and sid==ram.SLOT and ram.rams.has(owner):ram.rams[owner].driven=0.0
 

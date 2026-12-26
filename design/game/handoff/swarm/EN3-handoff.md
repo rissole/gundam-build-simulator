@@ -29,7 +29,7 @@ Facts about the parts, shelves and frame: [EN1-handoff.md](EN1-handoff.md). Desi
 - **Tests:** `leg_engine_bench_test`, `leg_engine_throttle_test`, `leg_engine_chamber_test`, `leg_engine_bell_test`, `leg_engine_head_test`: every place by real input;
   `tests/kit/leg_engine_bench.gd` builds any run of pages, the ones before supplied. `cue_leg_engine*`, `test_leg_engine_parts`, `leg_engine_storage_test`.
 - **Pictures:** `engine-*` places in `tools/look_places.json`; `turned` there swings a bench's work round.
-- **Outside EN3.** Keep EN4 paused. The user still has to decide how to carry the finished engine into the leg and whether the second one can arrive built. The two sets of stock remain. The player chose look A.
+- **Outside EN3.** Keep EN4 paused. Build Sequence chose the ridden crane for both installations and a second engine supplied assembled in EN4. See the calf engine checkpoint in the main checkout. Both sets of loose stock and the current bench controls remain for EN3. Heavy transfers between benches are still open. The player chose look A.
 
 ## Review fixes in `swarm/EN3` (REV)
 
@@ -48,6 +48,12 @@ Only `fcc1f5c5` from `swarm/LK1` was cherry-picked as `1d9206c8`. Bright machine
 - `test_leg_engine_parts` passed all six checks after the merge, covering 406 pieces, 75 part numbers, generated files and the 27 pages. `leg_engine_arc_test` passed 88 checks in 19.2 s, including a click at all six seats. Side positions now check the sightline directly to save time. `orientation_test` passed 107 checks, including two hidden screw seats, a partial turn and one accessible seat.
 - Before the batch 31 merge, `leg_engine_trolley_test` passed 57 checks. The trolley starts beside the shelf. The pickup positions are staged. The test loads all twelve bricks, pushes them to the benches and walks the first two over from the trolley to fit them by click. `manual_placement_guidance_test` passed 74 checks. The local data and text review passed before look A.
 - The review scope includes the bench and crank pages, stand guidance and refusals on other builds, completed build labels, stackable hardware, shelf aiming, trolley pickup and the chosen finish. Read the pushed commit’s GitHub run for the routine suites, three `cue_leg_engine` walks and geometry before independent review. No rendered inspection or player test in this recovery pass.
+
+### Independent review of e189d63d
+
+- The knob screw now waits for the connecting rod pin, both retaining rings and both screws on its cap. The crank checks the linkage when turning. The spring nut still waits for the knob screw. The head cover now also requires every chamber pin.
+- The spring returns the knob as soon as the nut is on. Step 17 only counts a turn and return once the throat ring, chamber and all twelve pins are fitted. Undoing a pin clears that test while preserving the first crank test. The supplier credits step 17 on the last chamber pin. The manual walker still makes the moves itself. Missing hardware uses the existing part-specific refusal before the existing instruction to try the knob. No new player text.
+- `test_leg_engine_parts` passed seven tests including each omitted pin, ring, cap and cap screw. `leg_engine_interlock_test` passed 42 checks, including the early turns, undo, hand refit and retest. `leg_engine_chamber_test` passed 53 checks including saving after step 17. `cue_leg_engine_2` passed two checks. Local setup for this late stage rebuilt three fixtures in 64.9 s. The combined chamber and cue run took 122.4 s and raised the 60 s warning. The cue rerun with those fixtures passed in 29.9 s.
 
 ### Changes to player text for the coordinator
 

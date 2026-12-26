@@ -65,6 +65,20 @@ class LegEngineParts(unittest.TestCase):
         for page in self.data["order"]:
             self.assertLessEqual(set(page["waits"]), done, page["page"]); done.add(page["page"])
 
+    def test_the_knob_cannot_drive_an_unretained_rod(self):
+        engine = json.loads((GAME / "assets/leg-engine/engine-build.json").read_text())["assemblies"]["leg_engine"]
+        crank = engine["crank"]
+        for missing in ("LG-611__EA001", "R-12__EA001", "R-12__EA002", "LG-614__EA001", "H-08025__EA001", "H-08025__EA002"):
+            with self.subTest(missing=missing):
+                self.assertIn(missing, crank["linkage"])
+                # All other pieces and complete sub-assemblies are available, in assembly order.
+                fitted = {engine["root_slot"]}
+                for page in engine["manual"]:
+                    for sid in page["slots"]:
+                        if sid != missing and set(engine["slots"][sid]["requires"]) <= fitted:
+                            fitted.add(sid)
+                self.assertTrue(fitted.isdisjoint([crank["knob"][-1], crank["nut"], crank["cover"]]))
+
     def test_the_pages_of_the_build(self):
         """engine-build.json is current, its chapter goes through the design's pages in order, and each piece only waits for ones before it."""
         done = subprocess.run([sys.executable, str(GAME / "tools/author_engine_build.py"), "--check"], capture_output=True, text=True)
