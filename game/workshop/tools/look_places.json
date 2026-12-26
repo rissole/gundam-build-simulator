@@ -2183,10 +2183,10 @@
   },
   {
    "id": "engine-guide",
-   "title": "Calf engine: the bulkhead on its bench, the rod guide's place lit",
+   "title": "Calf engine: the bulkhead on its bench, the rod guide's bolts to come",
    "stage": "leg_engine",
    "page": "Rod guide",
-   "row": 0,
+   "row": 1,
    "feet": [0.5, 0, 1.35],
    "look": [0, -0.05, 0],
    "by": "leg_engine_1"
@@ -2236,10 +2236,10 @@
   },
   {
    "id": "engine-plug",
-   "title": "Calf engine: the plug on its own bench, a ring to go on",
+   "title": "Calf engine: the finished plug on its own bench, to be carried over",
    "stage": "leg_engine",
-   "page": "Plug rings",
-   "row": 0,
+   "page": "Spring and plug",
+   "row": 1,
    "feet": [0.25, 0, 1.1],
    "look": [0, 0, 0],
    "by": "leg_engine_plug_1"
