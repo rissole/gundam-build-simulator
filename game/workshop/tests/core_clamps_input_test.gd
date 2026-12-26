@@ -115,7 +115,8 @@ func fit_inserts() -> void:
 	expect(supports.template=="core" and lid.fitted and lid.rig.is_visible_in_tree() and lid.lift==1 and lid.swing==1,"the clamps come with the inserts, raised and aside")
 	# What the core's page puts on the floor, on top of the stage as it starts (layout_limits.gd).
 	var layout: Dictionary=Limits.measure(Limits.obstacles(game))
-	expect(layout.islands<=ISLANDS and layout.gaps.size()<=GAPS,"with the inserts on: %d islands (at most %d), %d narrow gaps (at most %d) %s"%[layout.islands,ISLANDS,layout.gaps.size(),GAPS,layout.gaps.map(Limits._line)])
+	var most: int=ISLANDS+Limits.machine_islands(game,layout)
+	expect(layout.islands<=most and layout.gaps.size()<=GAPS,"with the inserts on: %d islands (at most %d), %d narrow gaps (at most %d) %s"%[layout.islands,most,layout.gaps.size(),GAPS,layout.gaps.map(Limits._line)])
 	print("CORE_LAYOUT ",layout.islands," ",layout.gaps.size())
 	expect(lid.crane_error().is_empty() and supports.receiving_error("core","bulky_fixture").is_empty(),"the crane may bring the core")
 	expect(await driver.walk(Vector3(1.5,.05,10.6)) and await driver.walk(Clamps.ASIDE_STAND),"a person walks from INSERT to the lid, now at "+str(game.player.global_position))

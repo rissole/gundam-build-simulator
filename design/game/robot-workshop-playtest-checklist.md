@@ -33,6 +33,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
 - [Floor hoist — 2026-12-26](#floor-hoist--2026-12-26): 2 open (rolled, pumped and let down by hand; the second waits for its racks; new text)
+- [Chest lift — 2026-12-26](#chest-lift--2026-12-26): 2 open (its weight, the way out of the pit; new texts)
 - [Chest parts on their shelves — 2026-12-26](#chest-parts-on-their-shelves--2026-12-26): 1 open (142 part numbers in aisle 6 and the bank; 1 sign, new part names)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Thigh pipes, hoses and harness — 2026-12-25](#thigh-pipes-hoses-and-harness--2026-12-25): 5 open (five runs fitted and 13 ends joined by hand; nuts wound with the mouse; new text)
@@ -215,6 +216,17 @@ They made room for the chest's build lift. All seven rides pass their tests by t
 - Text, by crane: into a lift or its shaft, "The crane hits the work lift. Send it back." or nothing → "Steer the crane round
   the left lift." Into a load on its stand or a build in a rig, "Move the component out of the travel area." → "Raise the crane
   over the head baseplate.", or "The crane hits the head baseplate. Send it back." where it can't go over.
+
+## Chest lift — 2026-12-26
+
+The yellow frame the chest will be built on, over a pit by the start of the parts hall, worked from a hanging control. No build step uses it yet. It parks raised and never moves by itself; its frame and power pack stand on the floor for good. Tests with real keys and mouse are green and pictures inspected; not played.
+
+All items: **Load** "Left-foot frame" (`./play.command -- --stage=foot`) and walk to the yellow frame; it stands there as soon as the stage loads.
+
+- [ ] Take the hanging control and press Lower, then Raise. **Judge:** does the frame move like something heavy?
+- [ ] Stand on the plate and press Lower, ride down, climb out by the ladder. **Judge:** was getting out of the pit clear without help?
+
+New text, to object to in play: "Chest lift" Raise / Lower, "Pit ladder" Climb out, "Climb out from the lowered plate.", "Step out from under the lift frame.", "Step clear of the lift frame.", "Raise the chest lift first.", "Roll the parts trolley off the lift.", "Move the mobile platform off the lift.", "Move the loose ‹part› off the lift.", and the same three with "away from the pit ladder.", "Clear the floor beside the pit ladder."
 
 ## Power core shell — 2026-12-26
 

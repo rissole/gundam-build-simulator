@@ -136,8 +136,7 @@ func switched_equipment_counts(game: Node, limits: Script) -> void:
 	expect(counted.call("bulky_insert_core")>0 and counted.call("ClampPost")>0,"the layout count takes in the core's inserts and clamps once fitted")
 	expect(counted.call("bulky_insert_"+fitted)==0,"and leaves out the set they replace")
 	var result: Dictionary=limits.measure(limits.obstacles(game))
-	var machines: Dictionary=limits.allowed(game,limits.baseline(),result.own)
-	var islands: int=CORE_ON.islands+machines.values().reduce(func(sum,count):return sum+count,0)
+	var islands: int=CORE_ON.islands+limits.machine_islands(game,result)
 	var most:="with the core's inserts and clamps on: %d islands (at most %d), %d narrow gaps (at most %d)"%[result.islands,islands,result.gaps.size(),CORE_ON.narrow_gaps]
 	print("LAYOUT_LIMITS ",most)
 	expect(result.islands<=islands and result.gaps.size()<=CORE_ON.narrow_gaps,most)
