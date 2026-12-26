@@ -5,6 +5,10 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
+**26 Dec ~15:10, running (packet / branch):** CP2 `swarm/CP1` stage `chest_base`, pages `first` and `keys` only. FH2 `swarm/FH1` finishes the floor hoist (home provisional, one island red on purpose). W8c `swarm/W8` moves the racks out of the crane rides and joins them to stands (fresh boot 70 islands, 10 gaps; core stage must reach 66); then a reviewer. CH9 `swarm/R1` crane lifts by magnets. M3z `swarm/M3` last model briefs, threads for the 15 hoist parts; Astra on `chest_filter`.
+**Decided by the coordinator:** the accepted crane keeps its magnets, no hook; eyes and threads only for hoist parts; for the few parts without a flat place one steel lifting bar with chains hangs from the magnets. **Sets 01 to 19 of the flat parts all PASS.** Batch 26 on main (f0fc758a), main's run green.
+**Next when a slot is free:** reviewers for W8, FH1, CP1; merge order W8, FH1 (set hoist home from W8's handoff), CP1; then CP3 (cross, flange, shear and on); leg engine look review and its Integration packet.
+
 **26 Dec, batch 26 (CL1 + I1, `swarm/CL1` 70b95e37):** reviewed, no must-fix. Runs 51890088576 and 51890088330 green, only `design/` differs on main. **On main**, the user said yes to the chest lift's 2 extra floor islands (asked; a recorded rule, only the user changes it). Playtest entries ready: `scratchpad/batch26.py`. Small things for later: `chest_lift.gd:219` misses parts under 15 cm at the ladder's exit; `workshop_smoke_test.gd:5` allows 21 gaps, 20 measured.
 **No other islands allowance:** racks, floor hoist and trestles join existing storage (W8b on `swarm/W8`). FH2 finishes the hoist on `swarm/FH1`; the hoist's 33 shared faces are fixed on `swarm/R1`, then the GLBs go to FH1. CH7 done (`2ea1c560` on R1, handoff `CH7-handoff.md`): eye and plug actions 364 -> 168, 39 numbers need threads by one shared drilling step once sets 17-19 are in; its fit check runs (`$TMPDIR/fit7.log`), one-shot review running.
 **CP1 (`swarm/CP1`, from CL1): stage `chest_base`, the chest's first playable pages.**
