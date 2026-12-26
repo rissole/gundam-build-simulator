@@ -8444,7 +8444,7 @@
         "support": "crane_rigging",
         "receiver_equipment": "chest_lift",
         "secured": {
-          "milestone": ""
+          "milestone": "side_beam_2_set"
         },
         "endpoint_ids": [
           "magnet_a",

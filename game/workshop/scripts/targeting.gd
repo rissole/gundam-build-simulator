@@ -86,8 +86,10 @@ func update_target() -> void:
 		var point: Vector3 = straight_ahead.point if straight_ahead.get("bin")==bin else _bin_point(bin)
 		if game.camera.global_position.distance_squared_to(point) <= game.SNAP_DISCOVERY_RANGE*game.SNAP_DISCOVERY_RANGE:
 			candidates.append({"type":"bin","kind":kind,"point":point,"radius":0.35})
-		# What a rack keeps for the crane is aimed at itself, whichever of them.
-		for load in game.storage.racks.loads(kind):
+		# What a rack keeps for the crane is aimed at by its card or itself, whichever of them.
+		var loads: Array = game.storage.racks.loads(kind)
+		if not loads.is_empty() and not candidates.is_empty() and candidates[-1].get("kind","") == kind:candidates[-1].load = loads[0]
+		for load in loads:
 			var met: Dictionary = pickup_surfaces.aim_hit(load,game.camera,game.SNAP_DISCOVERY_RANGE)
 			if not met.is_empty():candidates.append({"type":"bin","kind":kind,"point":met.point,"radius":0.35,"load":load})
 	for uid in game.loose:
@@ -457,8 +459,7 @@ func target_object() -> Node3D:
 		"equipment":return game.target.get("node",null)
 		"bin":
 			var bin: Node3D = game.bins[game.target.kind]
-			var loads: Array = game.storage.racks.loads(game.target.kind)
-			if not loads.is_empty():return game.target.get("load",loads[0])
+			if game.target.has("load"):return game.target.load
 			return bin.get_node("ShelfPart") if bin.has_node("ShelfPart") else bin
 		"loose":return game.loose[game.target.uid]
 		"assembly":return game.bodies[game.target.build]

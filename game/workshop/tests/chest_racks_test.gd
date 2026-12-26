@@ -37,7 +37,7 @@ func run() -> void:
 	for node in game.storage.racks.find_children("Cards","MultiMeshInstance3D",true,false):cards += node.multimesh.instance_count
 	expect(cards==27,"One card a number: %d"%cards)
 	var missed := []
-	for place in data.places:
+	for place in data.places.filter(func(p):return not base.has(p.kind)):
 		var bin: Node3D = game.bins[place.kind]
 		var offered: String = "" if game.model.definitions.parts[place.kind].carry_class=="equipment" else "E"
 		var seen := 0

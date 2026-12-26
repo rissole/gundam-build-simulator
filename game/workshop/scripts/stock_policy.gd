@@ -14,7 +14,7 @@ func filter_candidates(candidates: Array[Dictionary]) -> Array[Dictionary]:
 	# One inventory pass, not one full recount for every drawer. Build this from
 	# current state so collection, return and supplied staging need no cache invalidation.
 	var stocked: Dictionary = game.model.kinds_at("bin")
-	return candidates.filter(func(entry):return entry.type != "bin" or stocked.has(entry.kind) or not game.storage.racks.loads(entry.kind).is_empty())
+	return candidates.filter(func(entry):return entry.type != "bin" or stocked.has(entry.kind) or entry.has("load"))
 
 ## The supplied right foot came built: nothing undoes it, so Z there is silent.
 func undo_locked(owner: String) -> bool:

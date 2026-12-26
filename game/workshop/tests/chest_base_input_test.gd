@@ -28,6 +28,8 @@ func run() -> void:
 		var off: Vector3=game.components.slot_point("chest_base",SECOND)-game.runtime.node("chest_base").global_position
 		expect(place(SECOND)=="installed" and hoist.action_error("down")==FULL,"the second beam is on, and Down waits for the rest: "+place(SECOND))
 		expect(absf(off.x+1.66)<.2 and absf(off.y)<.1 and absf(off.z)<.8,"across the frame from the first: "+str(off))
+		expect(crane.busy_reason("rail").is_empty(),"on the lift's keys it holds up no other machine: "+crane.busy_reason("rail"))
+		await saves("both beams on the lift")
 		expect(page()==["power_core",0],"the base done as far as it goes, the manual goes on to the core: "+str(page()))
 	finish_as("CHEST_BASE_INPUT")
 
@@ -79,7 +81,7 @@ func first_beam() -> bool:
 	if not ride.carrying():return false
 	hangs_on_magnets("over the rack")
 	expect(ride.load_ghost.visible and not ride.ghost_ready,"its place on the lift shows")
-	await saved_in_the_air()
+	await saves("the beam in the air")
 	var land: Vector3=ride.landing().origin
 	var at: Vector3=ride.load_frame.origin;var high: float=maxf(at.y,land.y)
 	if not await fly_legs([[Vector3(at.x,high,at.z),"the rise with the beam"],[Vector3(land.x,high,land.z),"the way to the lift"],[land,"the descent to the landing"]],""):return false
@@ -128,16 +130,16 @@ func off_magnets() -> float:
 func hangs_on_magnets(where: String) -> void:
 	expect(off_magnets()<.01,where+" the beam hangs on its magnets: %.3f m"%off_magnets())
 
-## A save with the beam on the magnets loads the same, and flies on.
-func saved_in_the_air() -> void:
+## A save loads the same; with the beam on the magnets it flies on.
+func saves(what: String) -> void:
 	var path:="user://chest-base-%d.json"%OS.get_process_id()
 	var error: String=RoundTrip.Save.new(game,path).write(game.save.snapshot())
-	expect(error.is_empty(),"the beam in the air saves: "+error)
+	expect(error.is_empty(),what+" saves: "+error)
 	if not error.is_empty():return
 	var twin: Node=await RoundTrip.boot_isolated(self,path)
 	var differs: Array[String]=RoundTrip.differences(RoundTrip.state(game),RoundTrip.state(twin))
 	var other: Node=twin.equipment.get_equipment("service_crane")
-	expect(differs.is_empty() and other.ride.carrying() and other.ride.load_frame.is_equal_approx(ride.load_frame) and other.ride._move(Vector3(0,.1,0)).is_empty(),"and loads with it on the magnets, free to fly on: "+"; ".join(differs).left(300))
+	expect(differs.is_empty() and other.ride.carrying()==ride.carrying() and (not ride.carrying() or other.ride.load_frame.is_equal_approx(ride.load_frame) and other.ride._move(Vector3(0,.1,0)).is_empty()),"and loads the same, a beam on the magnets free to fly on: "+"; ".join(differs).left(300))
 	twin.get_parent().free();DirAccess.remove_absolute(path)
 
 ## On the frame the first beam stays: Z does nothing to it, and Down on the pendant
