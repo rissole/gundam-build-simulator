@@ -2,6 +2,13 @@
 
 Branch `swarm/I1`: swarm/W7 at 4b9963d0 (with main) is merged in and the generated files are current.
 
+## Left after the review's six fixes (26 Dec)
+All six are in the code. Not done, in this order:
+- Read GitHub's results for this branch: the tests with `stage_sequence_test`, and the pictures deep-chest, -west, -east, -back (run 51883019884, drawn at bf8e4902).
+- Judge on those pictures whether the slot cards on the bar, 1.1 m up, can be read from 2 m. In the bays of eight they are 89 mm wide, the small drawers' 114.
+- `layout_limits_report.gd` and `run_review.py` have not been run since the fixes; `author_lettering.py --check` has no result yet. Every other generator's `--check` passes.
+- Next packet: places for the 39 pieces without one, and shelf heights for the hoist.
+
 ## Proven
 - Chest data: 695 pieces, 169 numbers, 107 pages; 656 pieces of 142 numbers are stocked, 39 of 27 are not (below).
 - Passed on this Mac at the branch's head or on the same shelves: `test_chest_parts`, `test_core_parts`, `test_workshop_layout`, `core_parts_test` (now the chest's models and seats too), `chest_storage_test` (136 checks: every place seen from the aisle and taken by keys), `core_storage_test`, `parts_hall_test`, `deep_aisles_input_test` (tie rod CH-130 fetched from aisle 6 on foot), `chest_lift_ground_test`, `workshop_smoke_test`, `crane_ride_clearance_test`, `equipment_clearance_test`, `chest_content_test`. The other crane rides, `deep_aisles_longest_input_test` and `stage_sequence_test` are left to GitHub.
