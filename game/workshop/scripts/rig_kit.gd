@@ -67,10 +67,11 @@ static func at(model: String, node: String) -> Transform3D:
 	return _model(model)[node].at
 
 ## The mesh of `nodes` (one name, or several folded together in the frame of
-## the first), one surface in kit finish. `skip` leaves palette materials out.
-static func mesh(model: String, nodes, skip: Array = []) -> ArrayMesh:
+## the first), one surface in kit finish. `skip` leaves palette materials out;
+## `paints` gives one of them another role.
+static func mesh(model: String, nodes, skip: Array = [], paints: Dictionary = {}) -> ArrayMesh:
 	var names: Array = nodes if nodes is Array else [nodes]
-	var key := model+"/"+"+".join(names)+"/"+",".join(skip)
+	var key := model+"/"+"+".join(names)+"/"+",".join(skip)+"/"+str(paints)
 	if _meshes.has(key):return _meshes[key]
 	var record: Dictionary = _model(model)
 	var home: Transform3D = (record[names[0]].at as Transform3D).affine_inverse()
@@ -84,7 +85,7 @@ static func mesh(model: String, nodes, skip: Array = []) -> ArrayMesh:
 			if finish in skip:continue
 			var arrays: Array = source.surface_get_arrays(surface)
 			var base := vertices.size()
-			var tint := color(finish)
+			var tint := color(paints.get(finish,finish))
 			for vertex in arrays[Mesh.ARRAY_VERTEX]:
 				vertices.append(xform*vertex);colors.append(tint)
 			for normal in arrays[Mesh.ARRAY_NORMAL]:normals.append(xform.basis*normal)
@@ -99,9 +100,9 @@ static func mesh(model: String, nodes, skip: Array = []) -> ArrayMesh:
 
 ## Adds `nodes` of a kit model under `parent` at `xform` (their own frame).
 ## Small hardware casts no shadow.
-static func add(parent: Node3D, model: String, nodes, xform: Transform3D = Transform3D.IDENTITY, skip: Array = []) -> MeshInstance3D:
+static func add(parent: Node3D, model: String, nodes, xform: Transform3D = Transform3D.IDENTITY, skip: Array = [], paints: Dictionary = {}) -> MeshInstance3D:
 	var instance := MeshInstance3D.new();instance.name = str(nodes[0] if nodes is Array else nodes)
-	instance.mesh = mesh(model,nodes,skip);instance.transform = xform
+	instance.mesh = mesh(model,nodes,skip,paints);instance.transform = xform
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(instance)
 	return instance

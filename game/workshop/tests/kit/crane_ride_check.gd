@@ -246,7 +246,8 @@ func fly_legs(legs: Array, label: String) -> bool:
 ## at `cross_y`, and along the lane too, for a landing among the gantry's decks.
 ## `by`: floor points (x, z) the load goes round by on its way from its stand,
 ## then along the last one's z to its landing; the empty hook comes the same way back.
-func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, cross_y: float = 0.0, by: Array[Vector2] = []) -> bool:
+## `once_aloft` flies the lifted load elsewhere first.
+func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, cross_y: float = 0.0, by: Array[Vector2] = [], once_aloft: Callable = Callable()) -> bool:
 	var label: String=key+" ride: "
 	expect(crane.next_route()==key,label+"it is the next pickup: "+crane.next_route())
 	var error: String=await teleport_to_crane()
@@ -270,6 +271,7 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	await hold_key(KEY_SPACE,func():return ride.phase=="fly",1500)
 	expect(ride.carrying(),label+"held Space lifts the load off its source: "+ride.blocked_reason+" "+crane.blocked_reason)
 	if not ride.carrying():return false
+	if once_aloft.is_valid() and not await once_aloft.call():return false
 	var land: Vector3=ride.landing().origin
 	var at: Vector3=ride.load_frame.origin
 	var high: float=maxf(maxf(land.y,at.y),cross_y)

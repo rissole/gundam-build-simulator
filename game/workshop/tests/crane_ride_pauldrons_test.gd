@@ -1,8 +1,42 @@
 extends "res://tests/kit/crane_ride_check.gd"
 ## Both pauldrons ridden from their stands behind the gantry to the shoulders,
-## round the left lift's west side, every free leg swept as held keys fly it.
+## round the left lift's west side, every free leg swept as held keys fly it. The left
+## one first goes low past the chest lift's post, where its boom was left turned.
 const LANE := 13.0
 const HIGH := 18.7
+
+## The load as the crane's own sweep sees it, in the world.
+func load_bounds() -> AABB:
+	var whole: AABB;var first:=true
+	for entry in crane.load_geometry().shapes:
+		var part: AABB=ride.load_frame*(entry.transform as Transform3D)*MotionSweep.local_bounds(entry.shape)
+		whole=part if first else whole.merge(part);first=false
+	return whole
+
+## Flown at the lift's post with W held, in the game's own time, at the height of its boom,
+## which was left turned to that side: it is out of the way before the load is there.
+func past_the_chest_lift() -> bool:
+	var lift: Node3D=game.equipment.get_equipment("chest_lift")
+	var post: Vector3=lift.to_global(lift.boom.position)
+	lift._turn_boom(PI);await frames(2)
+	expect(lift.boom_yaw==PI and not lift._crane_near(),"with the load far off the chest lift's boom stays turned: %.2f"%lift.boom_yaw)
+	var there: AABB=lift.boom.global_transform*MotionSweep.local_bounds(lift.boom.get_child(lift.boom.get_child_count()-1).shape)
+	for solid in lift.boom.get_children():
+		if solid is CollisionShape3D:there=there.merge(solid.global_transform*MotionSweep.local_bounds(solid.shape))
+	var stand: Vector3=ride.load_frame.origin
+	if not await fly_legs([[Vector3(stand.x,HIGH,stand.z),"the rise"],[Vector3(post.x,HIGH,stand.z),"the way west"],[Vector3(post.x,HIGH,17),"the way to the chest lift"],[Vector3(post.x,post.y+.5,17),"the way down beside it"]],"left_pauldron, by the chest lift: "):return false
+	await board()
+	game.player.rotation.y=0
+	var stopped:=""
+	game.scripted_controls[KEY_W]=true
+	for tick in 900:
+		await frames(1)
+		if stopped.is_empty():stopped=ride.blocked_reason
+		if ride.load_frame.origin.z<post.z+1.65 or not stopped.is_empty():break
+	game.scripted_controls[KEY_W]=false;await frames(60)
+	expect(stopped.is_empty() and load_bounds().intersects(there),"W held flies the load through where the boom was: "+stopped+" "+str(ride.load_frame.origin))
+	expect(absf(lift.boom_yaw)<.05,"the boom has gone to its front: %.2f"%lift.boom_yaw)
+	return true
 
 func run() -> void:
 	if not await start("pauldrons"):finish_as("CRANE_RIDE_PAULDRONS");return
@@ -12,7 +46,7 @@ func run() -> void:
 		if not gantry_front("upper",true):break
 		var stand: Vector3=AssemblyRuntime.vec(crane.tasks[side[0]+"_pauldron"].source_pose.position)
 		var by: Array[Vector2]=[Vector2(side[1],stand.z),Vector2(side[1],LANE)]
-		if not await ride_route(side[0]+"_pauldron",NAN,Vector3.ZERO,HIGH,by):break
+		if not await ride_route(side[0]+"_pauldron",NAN,Vector3.ZERO,HIGH,by,past_the_chest_lift if side[0]=="left" else Callable()):break
 		var receiver=game.equipment.get_equipment(side[0]+"_pauldron_receiver")
 		stages._fill(receiver.spec.owner,receiver.spec.retention_slots)
 		stages._fill(receiver.spec.owner,receiver.spec.closure_slots)

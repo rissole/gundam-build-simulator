@@ -31,6 +31,7 @@ const ROLES := {
 	"graphite": ["31363e",4,.002],   # soft grips: knobs, rims, sleeves, mats
 	"pad": ["1c2025",4,.004],        # rubber: pads, hoses
 	"screw": ["969da3",3,.002],      # oiled lead screws
+	"worn": ["6f777d",3,.002],       # dull steel: edges and guides in the floor, pads that carry loads
 	"chrome": ["d5d9dc",3,.001],     # ground rods
 	"bronze": ["a9793a",3,.001],     # nuts and bushes
 	"stripe": ["222526",1,.001],     # the black of a hazard stripe

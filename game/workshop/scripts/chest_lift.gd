@@ -16,6 +16,9 @@ const HoldButton = preload("res://scripts/equipment_button.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Names = preload("res://scripts/player_names.gd")
+const Hangar = preload("res://scripts/hangar_dressing.gd")
+## The models' yellow and bright steel in the finish of the hall's other rails.
+const PAINTS := {"yellow":"rail","steel":"worn"}
 ## Seconds from rest to full speed, and from full speed to rest.
 const PICK_UP = .25
 const BRAKE = .3
@@ -38,7 +41,7 @@ const BOOM_TURN = [-15.0,180.0]
 const BOOM_FOLLOW = 4.0
 const BOOM_SPEED = 1.6
 const BOOM_NEAR = .3
-## A load the crane carries within this of the lift sends the boom to its front.
+## What hangs on the crane, this near the pit's middle or the post, sends the boom to its front.
 const CRANE_NEAR = 4.5
 const CABLE_LINKS = 14
 const CABLE_RADIUS = .009
@@ -91,18 +94,23 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	var fixed := _body(StaticBody3D.new(),"ChestLiftFixed")
 	for model in ["pit","ground","power"]:
 		var at := _vec(data.poses[model])
-		RigKit.add(fixed,"lift_"+model,str(model).capitalize(),Transform3D(Basis.IDENTITY,at))
+		var drawn := RigKit.add(fixed,"lift_"+model,str(model).capitalize(),Transform3D(Basis.IDENTITY,at),["yellow"] if model == "pit" else [],PAINTS)
+		if model != "power":drawn.layers = Hangar.Shell.LAYER
 		_solids(fixed,data.solids[model],at)
-	_lamps.append(RigKit.lens(fixed,"lift_power","Lamp",Transform3D(Basis.IDENTITY,_vec(data.poses.power))))
+	_lamps.append(RigKit.lens(fixed,"lift_power","Lamp",Transform3D(Basis.IDENTITY,_vec(data.poses.power))*RigKit.at("lift_power","Lamp")))
+	# The kerb is floor paint, as the bays' lines; what lies in the floor is lit as the floor is.
+	var kerb := RigKit.add(fixed,"lift_pit","Pit",Transform3D.IDENTITY,["steel","deep_slate","rubber"])
+	kerb.name = "Kerb";kerb.material_override = Hangar.floor_line(Color(Hangar.MARKING));kerb.layers = Hangar.Shell.LAYER
 	_pit(fixed)
 	plate = _body(AnimatableBody3D.new(),"ChestLiftPlate")
 	head = _body(AnimatableBody3D.new(),"ChestLiftFrame")
-	RigKit.add(plate,"lift_plate","Plate");_solids(plate,data.solids.plate)
-	RigKit.add(head,"lift_head","Head").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	RigKit.add(plate,"lift_plate","Plate",Transform3D.IDENTITY,[],PAINTS).layers = Hangar.Shell.LAYER
+	_solids(plate,data.solids.plate)
+	RigKit.add(head,"lift_head","Head",Transform3D.IDENTITY,[],PAINTS).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_solids(head,data.solids.head)
 	boom = _body(AnimatableBody3D.new(),"ChestLiftBoom")
 	boom.position = _vec(data.poses.boom)
-	RigKit.add(boom,"lift_boom","Boom");_solids(boom,data.solids.boom)
+	RigKit.add(boom,"lift_boom","Boom",Transform3D.IDENTITY,[],PAINTS);_solids(boom,data.solids.boom)
 	_pendant()
 	_hum = _sound(head);_hum.stream = RigSounds.stream("hum")
 	_knock = _sound(head)
@@ -149,9 +157,9 @@ func _pendant() -> void:
 	pendant = Node3D.new();pendant.name = "Pendant";add_child(pendant)
 	_hang = Transform3D(Basis(Vector3.UP,deg_to_rad(float(data.pendant_yaw))),_vec(data.poses.pendant)-boom.position)
 	RigKit.add(pendant,"lift_pendant","Pendant")
-	_lamps.append(RigKit.lens(pendant,"lift_pendant","Lamp"))
+	_lamps.append(RigKit.lens(pendant,"lift_pendant","Lamp",RigKit.at("lift_pendant","Lamp")))
 	for run in {"Up":1,"Down":-1}:
-		var button := RigKit.add(pendant,"lift_pendant",run)
+		var button := RigKit.add(pendant,"lift_pendant",run,RigKit.at("lift_pendant",run))
 		HoldButton.set_hold_handler(button,_hold.bind(1 if run == "Up" else -1))
 		_buttons[run] = button
 	var link := CylinderMesh.new();link.top_radius = CABLE_RADIUS;link.bottom_radius = CABLE_RADIUS
@@ -169,6 +177,7 @@ static func _vec(at: Array) -> Vector3:return Vector3(at[0],at[1],at[2])
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for run in _buttons:
+		if _at_stop(1 if run == "Up" else -1):continue
 		var button: MeshInstance3D = _buttons[run]
 		result.append(control_entry(button,str(run).to_lower(),"Chest lift",BUTTON_RADIUS,
 			{"point":pendant.global_transform*RigKit.at("lift_pendant",run).origin,"verb":"Raise" if run == "Up" else "Lower"}))
@@ -181,17 +190,47 @@ func action_error(action: String) -> String:
 	if action in ["up","down"]:return _obstruction(1 if action == "up" else -1)
 	if action != "climb":return super(action)
 	if not in_pit():return "Climb out from the lowered plate."
-	var body := BoxShape3D.new();body.size = Vector3(.7,1.6,.7)
-	var excluded: Array[RID] = [game.player.get_rid()]
-	if carried_body() != null:Sweep.collect_rids(carried_body(),excluded)
-	var at := global_transform*Transform3D(Basis.IDENTITY,_vec(data.ladder.out)+Vector3.UP*.95)
-	return "" if Motion.overlap(self,body,at,excluded).is_empty() else "Clear the floor beside the pit ladder."
+	var out := _way_out()
+	return "" if out.has("at") else _beside_ladder(out.get("body"))
 
 func request(action: String) -> String:
 	var refusal := action_error(action)
 	if refusal.is_empty() and action == "climb":
-		game.player_controller.arrive(global_transform*_vec(data.ladder.out),global_transform*_rest.origin)
+		game.player_controller.arrive(global_transform*(_way_out().at as Vector3),global_transform*_rest.origin)
 	return refusal
+
+## Where the ladder lets the player out, in the lift's frame: at its own top, else the
+## nearest free place round the pit, so nothing left at the ladder shuts anyone in.
+func _ways_out() -> Array[Vector3]:
+	var top := _vec(data.ladder.out);var pit: Array = data.pit;var off: float = pit[2]-top.z
+	var places: Array[Vector3] = []
+	for step in 5:
+		var x := lerpf(pit[0],pit[1],step/4.0);var z := lerpf(pit[2],pit[3],step/4.0)
+		places.append_array([Vector3(x,0,pit[2]-off),Vector3(x,0,pit[3]+off),Vector3(pit[0]-off,0,z),Vector3(pit[1]+off,0,z)])
+	places.sort_custom(func(a,b):return a.distance_squared_to(top) < b.distance_squared_to(top))
+	places.push_front(top)
+	return places
+
+## The first free one as "at", else the "body" that stands at the ladder's top.
+func _way_out() -> Dictionary:
+	var room := BoxShape3D.new();room.size = Vector3(.7,1.6,.7)
+	var excluded: Array[RID] = [game.player.get_rid()]
+	if carried_body() != null:Sweep.collect_rids(carried_body(),excluded)
+	var first: Object = null
+	for place in _ways_out():
+		var hit: Dictionary = Motion.overlap(self,room,global_transform*Transform3D(Basis.IDENTITY,place+Vector3.UP*.95),excluded)
+		if hit.is_empty():motion_obstruction = {};return {"at":place}
+		if first == null:first = hit.get("collider")
+	return {"body":first}
+
+func _beside_ladder(body: Object) -> String:
+	var named: String = Names.obstacle(game.model,body)
+	if named == Names.EQUIPMENT.parts_trolley:return "Roll the parts trolley away from the pit ladder."
+	if named == Names.EQUIPMENT.mobile_platform:return "Move the mobile platform away from the pit ladder."
+	if named == Names.EQUIPMENT.service_crane:return Motion.CRANE_IN_THE_WAY
+	if body is CollisionObject3D and body.collision_layer & PhysicsLayers.LOOSE_PARTS and not named.is_empty():
+		return "Move the loose %s away from the pit ladder."%Names.inline(named)
+	return "Clear the floor beside the pit ladder."
 
 ## Whether the player stands in the pit, on the lowered plate or the frame.
 func in_pit() -> bool:
@@ -205,7 +244,7 @@ func _hold(held: bool, _delta: float, run: int) -> void:
 	var post := global_transform*_vec(data.poses.power)
 	var reach := Vector2(game.camera.global_position.x-post.x,game.camera.global_position.z-post.z).length()
 	if reach > float(data.cable):way = 0;_spent = true;blocked_reason = "";return
-	if way == 0:_play("clack" if _at_stop(run) else "clunk")
+	if way == 0:_play("clunk")
 	way = run
 
 func _at_stop(run: int) -> bool:return absf(float(data.head[1 if run > 0 else 0])-height) < AT_STOP
@@ -373,11 +412,15 @@ func _turn_boom(yaw: float) -> void:
 	_rest = boom.transform*_hang
 	_cable_out = boom.transform*RigKit.at("lift_boom","Cable_Out").origin
 
+## The load on the hook, or the platform the player rides beside it. A ridden flight
+## moves both by itself: the crane is not `moving` then.
 func _crane_near() -> bool:
 	var crane = game.equipment.get_equipment("service_crane") if game.get("equipment") != null else null
-	if crane == null or not crane.moving or crane.attached_count() == 0:return false
-	var away: Vector3 = crane.current_load_pose().origin-global_position
-	return Vector2(away.x,away.z).length() < CRANE_NEAR
+	if crane == null:return false
+	var hanging: Array[Vector3] = []
+	if crane.attached_count() > 0:hanging.append(to_local(crane.current_load_pose().origin))
+	if crane.ride != null and crane.ride.flying():hanging.append(to_local(crane.ride._deck_world()))
+	return hanging.any(func(at):return minf(Vector2(at.x,at.z).length(),Vector2(at.x-boom.position.x,at.z-boom.position.z).length()) < CRANE_NEAR)
 
 ## In the hand while a button is held, else back on its hook under the boom.
 func _pose_pendant(delta: float) -> void:
@@ -385,7 +428,7 @@ func _pose_pendant(delta: float) -> void:
 	if way != 0:goal = global_transform.affine_inverse()*game.camera.global_transform*Transform3D(Basis.IDENTITY,IN_HAND)
 	pendant.transform = pendant.transform.interpolate_with(goal,1-exp(-FOLLOW*delta))
 	for run in _buttons:
-		_buttons[run].position.z = -BUTTON_SINK if way == (1 if run == "Up" else -1) else 0.0
+		_buttons[run].position.z = RigKit.at("lift_pendant",run).origin.z-(BUTTON_SINK if way == (1 if run == "Up" else -1) else 0.0)
 	for lamp in _lamps:lamp.material_override = _held if not blocked_reason.is_empty() else _dark if moving else _lit
 	if moving != _hum.playing:
 		if moving:_hum.play()
