@@ -73,7 +73,7 @@ PAGES = {
 }
 # Where the player aims, off a piece's middle, in its own frame: what sinks into its place is
 # aimed at where it still shows.
-AIMS = {"ch-103": [0, .08, 0], "h-20060": [0, .035, 0], "ch-112": [.085, 0, 0], "d-16250": [0, .14, 0], "h-20160": [0, .02, 0]}
+AIMS = {"ch-103": [0, .08, 0], "h-20060": [0, .035, 0], "ch-112": [.085, 0, 0], "d-16250": [0, .14, 0], "h-20160": [0, .02, 0], "ch-114": [0, .16, 0]}
 # In the window of its spine head: just inside the opening, over the sill that hides a washer from the floor. [up, out]
 WINDOW = {"lg-w36": [.05, .08], "n-36": [.03, .08]}
 LIFT, RIGGING = "chest_lift_bed", "crane_rigging"
@@ -134,6 +134,10 @@ CROSS_BEAM = [[-.66, .66, -.048, .05, -.18, .18], [-.78, -.66, .002, .05, -.13, 
 SPINE_BLOCK = [[x0, x1, -.193, .165, z0, z1] for x0, x1, z0, z1 in [[-.12, -.022, -.136, .136], [.022, .12, -.136, .136], [-.022, .022, -.136, -.022], [-.022, .022, .022, .136]]]
 SPINE_HEAD = [[x0, x1, -.298, -.121, z0, z1] for x0, x1, _, _, z0, z1 in SPINE_BLOCK] + [
     [-.12, .12, .0, .3, -.136, .136], [-.12, -.045, -.121, 0, -.136, .136], [-.045, .12, -.121, 0, -.136, -.045], [-.045, .12, -.121, 0, .045, .136]]
+# A leg head's plug stands in its post; its flange reaches out over the post's bolt.
+LEG_HEAD = [[-.13, .13, .045, .125, -.11, .11], [-.11, .01, -.125, .045, -.09, .09]]
+# The track beam lies on an arm's toe, beside its body; the tongue goes up into the ledge.
+TRACK_ARM = [[-.35, -.24, -.1, -.07, -.025, .025], [-.238, .09, -.1, .07, -.025, .025], [.09, .35, -.055, .09, -.025, .025], [.191, .249, .09, .1, -.025, .025]]
 KEY_BLOCK = [[-.075, .075, .045, .08, -.13, .13], [-.06, -.043, -.078, .045, -.085, .085], [.043, .06, -.078, .045, -.085, .085],
              [-.043, .043, -.078, .045, -.085, -.063], [-.043, .043, -.078, .045, .063, .085]]
 
@@ -159,7 +163,12 @@ def solid(boxes):
     return [dict(type="box", position=[round((b[k]+b[k+1])/2, 4) for k in (0, 2, 4)], size=[round(b[k+1]-b[k], 4) for k in (0, 2, 4)]) for b in boxes]
 
 
-SOLIDS = {"ch-101": solid(BEAM), "ch-102": solid(CROSS_BEAM), "ch-103": solid(KEY_BLOCK), "ch-131": solid(SPINE_BLOCK), "ch-132": solid(SPINE_HEAD)}
+def mirrored(boxes):
+    return [[-b[1], -b[0], *b[2:]] for b in boxes]
+
+
+SOLIDS = {"ch-101": solid(BEAM), "ch-102": solid(CROSS_BEAM), "ch-103": solid(KEY_BLOCK), "ch-131": solid(SPINE_BLOCK), "ch-132": solid(SPINE_HEAD),
+          "ch-113-r": solid(LEG_HEAD), "ch-113-l": solid(mirrored(LEG_HEAD)), "ch-118-r": solid(TRACK_ARM), "ch-118-l": solid(mirrored(TRACK_ARM))}
 # How far over its place a crane part comes down straight, if more than the crane's own half metre: over its rod.
 STRAIGHT = {"CH-131": 1.0, "CH-132": .9}
 

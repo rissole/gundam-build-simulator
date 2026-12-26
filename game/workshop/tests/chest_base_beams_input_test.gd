@@ -19,7 +19,7 @@ func bring(sid: String, last: bool) -> bool:
 
 ## From the front the two in front, from the rear the two behind: between the arms there is no way in.
 func way_in(sid: String) -> Vector3:return Vector3(0,0,signf(game.components.slot_point(BASE,sid).z-10.0))
-func before(sid: String) -> Vector3:return game.components.slot_point(BASE,sid)*Vector3(1,0,1)*Vector3(1,0,0)+Vector3(0,.05,10.4+way_in(sid).z*1.9)
+func before(sid: String) -> Vector3:return Vector3(-7.4,.05,10.4+way_in(sid).z*1.6)
 
 ## All four on the trolley, two of each hand, and the trolley at the lift.
 func loaded(sid: String) -> bool:
@@ -29,7 +29,8 @@ func loaded(sid: String) -> bool:
 		expect(lit.fetch.any(func(row):return row.get("bin","")==kind),kind+" glows on its shelf: "+str(lit.fetch).left(300))
 		expect(not lit.fetch.any(func(row):return row.has("hook")),"and asks for no hook there")
 		if kind=="ch-120-r":expect((await asks(sid,before(sid))).contains("Load the track beam on the parts trolley."),"the place says so: "+shown())
-		await roll(bin.global_position*Vector3(1,0,1)+out,atan2(-out.z,out.x)+PI/2)
+		# Beside the bay, so the shelf stays in view past it.
+		await roll((bin.global_position+bin.global_basis.x*1.1)*Vector3(1,0,1)+out,atan2(-out.z,out.x)+PI/2)
 		for n in 2:
 			await aim("load:"+kind,func():return game.targeting._bin_point(bin),bin.global_position*Vector3(1,0,1)+out*1.75+Vector3.UP*.05)
 			await driver.tap(KEY_E);await frames(100)

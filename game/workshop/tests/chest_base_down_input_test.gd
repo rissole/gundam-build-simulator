@@ -3,21 +3,21 @@ extends "res://tests/chest_base_trolley_input_test.gd"
 ## pit with the base on it, the walk onto the new floor, and what goes in from above: the spine's
 ## dowels, the treads from the parts trolley and their screws, the gap strips. Then up again with the
 ## player on it. What comes before is supplied.
-var lift: Node3D
+var chest_lift: Node3D
 
 func run() -> void:
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop("chest_base"))
-	trolley = game.equipment.get_equipment("parts_trolley");lift = game.equipment.get_equipment("chest_lift")
+	trolley = game.equipment.get_equipment("parts_trolley");chest_lift = game.equipment.get_equipment("chest_lift")
 	at_lift = Vector3(-7.4,0,8.45)
 	expect(game.model.transfer_supported_assembly(BASE,at(BASE).trim_prefix("support:"),BED).is_empty(),"the first beam lies on the lift")
 	var manual: Array = game.runtime.definition(BASE).manual
 	var down: int = manual.find_custom(func(row):return row.title == "Send it down")
 	for page in down:
-		if page == down-1:expect(lift.action_error("down") == "Finish the chest base before you lower the lift.","without its last screws it stays up: "+lift.action_error("down"))
+		if page == down-1:expect(chest_lift.action_error("down") == "Finish the chest base before you lower the chest_lift.","without its last screws it stays up: "+chest_lift.action_error("down"))
 		if not manual[page].slots.is_empty():Staging.fill(game,BASE,manual[page].slots);await frames(6)
 	await sent_down(down)
-	if not lift._at_stop(-1):finish("CHEST_BASE_DOWN_INPUT");return
+	if not chest_lift._at_stop(-1):finish("CHEST_BASE_DOWN_INPUT");return
 	await walked_on()
 	for page in range(down+1,manual.size()):
 		var heavy: Array = manual[page].slots.filter(func(sid):return game.components.mover(BASE,sid) == trolley)
@@ -26,14 +26,14 @@ func run() -> void:
 			if not filled(BASE,sid):await put(BASE,sid)
 			if not filled(BASE,sid):finish("CHEST_BASE_DOWN_INPUT");return
 		expect(page_done(BASE,page),manual[page].title+" is done")
-	await saves("the finished base in its pit",func(twin):return twin.equipment.get_equipment("chest_lift").height == lift.height)
+	await saves("the finished base in its pit",func(twin):return twin.equipment.get_equipment("chest_lift").height == chest_lift.height)
 	await up_again(down)
 	finish("CHEST_BASE_DOWN_INPUT")
 
-func button(run: String) -> Vector3:return lift.pendant.global_transform*preload("res://scripts/rig_kit.gd").at("lift_pendant",run).origin
+func button(run: String) -> Vector3:return chest_lift.pendant.global_transform*preload("res://scripts/rig_kit.gd").at("lift_pendant",run).origin
 
 func hold(run: String, done: Callable) -> void:
-	var post: Vector3 = lift.boom.global_position
+	var post: Vector3 = chest_lift.boom.global_position
 	await aim("the pendant's "+run,button(run),Vector3(post.x+.1,.05,post.z-1.6))
 	expect(shown().contains("Chest lift") and key_line().contains("Raise" if run == "Up" else "Lower"),run+" is offered at the pendant: "+shown()+" "+key_line())
 	driver.key(KEY_E)
@@ -47,14 +47,14 @@ func sent_down(down: int) -> void:
 	expect(step.get("owner","") == BASE and int(step.get("page",-1)) == down,"the manual comes to the trip down: "+str(step).left(120))
 	expect((await cue()).work == "down","and lights Down")
 	await aim("under the floor",Vector3(-7.4,1.5,9.0),Vector3(-7.4,.05,10.4))
-	expect(lift.action_error("down") == "Step out from under the chest base.","nobody is under it: "+lift.action_error("down"))
+	expect(chest_lift.action_error("down") == "Step out from under the chest base.","nobody is under it: "+chest_lift.action_error("down"))
 	var body: Node3D = game.runtime.node(BASE);var from := body.global_position.y
 	var worst := 0
 	var most := func():
 		worst = maxi(worst,Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000)
-		return lift._at_stop(-1)
+		return chest_lift._at_stop(-1)
 	await hold("Down",most)
-	expect(lift._at_stop(-1) and lift.blocked_reason.is_empty(),"held Down takes it all the way: %.2f %s"%[lift.height,lift.blocked_reason])
+	expect(chest_lift._at_stop(-1) and chest_lift.blocked_reason.is_empty(),"held Down takes it all the way: %.2f %s"%[chest_lift.height,chest_lift.blocked_reason])
 	expect(absf(from-body.global_position.y-2.1) < .01,"the base goes down with it: %.3f"%(from-body.global_position.y))
 	print("SAID most physics ms ",worst)
 	expect(page_done(BASE,down),"the page is done")
@@ -67,9 +67,9 @@ func walked_on() -> void:
 
 func up_again(down: int) -> void:
 	game.automation.place_player(Vector3(-7.4,.3,10.4),0.0);await frames(20)
-	expect(lift.action_error("up").is_empty(),"with the player on the floor Up runs: "+lift.action_error("up"))
-	await hold("Up",func():return lift._at_stop(1))
-	expect(lift._at_stop(1),"held Up brings it up again: "+lift.blocked_reason)
+	expect(chest_lift.action_error("up").is_empty(),"with the player on the floor Up runs: "+chest_lift.action_error("up"))
+	await hold("Up",func():return chest_lift._at_stop(1))
+	expect(chest_lift._at_stop(1),"held Up brings it up again: "+chest_lift.blocked_reason)
 	expect(page_done(BASE,down),"the trip down stays done")
 
 ## On the new floor and round the pit.

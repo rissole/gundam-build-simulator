@@ -889,7 +889,7 @@ func _find_place() -> void:
 			least = away;var out := _out_of(entry[0],entry[1])
 			_place = {"owner":entry[0],"sid":entry[1],"to":to,"way":out.normalized(),"far":out.length()}
 	if was.get("sid","") != _place.get("sid",""):_came_out = true
-	if not _place.is_empty() and _flat(_place.to.origin-_hang().origin).length() < AT_WORK:game.components.hung_body = bodies.get(load_uid)
+	if not _place.is_empty() and not home_in() and _flat(_place.to.origin-_hang().origin).length() < AT_WORK:game.components.hung_body = bodies.get(load_uid)
 
 func _down() -> bool:return not _place.is_empty() and _place.way.y > .5
 func _along(at: Transform3D) -> float:return (at.origin-_place.to.origin).dot(_place.way)
@@ -985,8 +985,11 @@ func heavy_sources(owner: String, sids: Array) -> Array[Dictionary]:
 		var node: Node3D = bodies[uid] if bodies.has(uid) else _shown(uid)
 		result.append({"hook":uid,"node":node,"point":_stands(uid).origin})
 		if gripped:break
-		# On the trolley still far from the work, the trolley comes first.
+		# On the trolley still far from the work, the trolley comes first, and what else it takes there.
 		if _on_cart(uid) and _cart_far(owner,sids[0]):
+			var rest: Array[Dictionary] = _cart().heavy_sources(owner,sids)
+			if not rest.is_empty():return rest
+			result.clear()
 			if _cart().grip == 0:result.append({"push":true,"node":_cart()._near_bar().node,"point":_cart()._near_bar().point})
 			break
 		# Beside it, what brings the hook onto it; else the bar.

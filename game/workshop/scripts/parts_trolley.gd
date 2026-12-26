@@ -623,14 +623,19 @@ func _roll_up(owner: String) -> String:return "Roll the parts trolley up to the 
 
 ## The heavy part on its shelf the player aims at.
 func _shelf_entry() -> Dictionary:
+	var found := {}
+	var best := INF
 	for kind in game.model.support_definitions.get(SUPPORT,{}).get("parts",[]):
 		var shown := _on_shelf(kind)
 		if shown == null:continue
 		var bin: Node3D = game.bins[kind]
 		var point: Vector3 = game.targeting._bin_point(bin)
-		if game.camera.global_position.distance_to(point) > game.REACH+.5 or bin.global_basis.z.dot(game.camera.global_position-bin.global_position) <= 0 or game.targeting.aim_score(point,.35) == INF:continue
-		return control_entry(shown,"load:"+kind,game.components.title(kind),.35,{"point":point,"allowed":[bin,body],"allow_body_hit":true,"on_stock":kind,"outline":true,"verb":"Slide on"})
-	return {}
+		if game.camera.global_position.distance_to(point) > game.REACH+.5 or bin.global_basis.z.dot(game.camera.global_position-bin.global_position) <= 0:continue
+		var off: float = game.targeting.aim_score(point,.35)
+		if off < best:
+			best = off
+			found = control_entry(shown,"load:"+kind,game.components.title(kind),.35,{"point":point,"allowed":[bin,body],"allow_body_hit":true,"on_stock":kind,"outline":true,"verb":"Slide on"})
+	return found
 
 ## The heavy part on the deck the player aims at: into its place beside the work, back beside its shelf.
 func _heavy_entry(kind: String, uid: String, point: Vector3) -> Dictionary:

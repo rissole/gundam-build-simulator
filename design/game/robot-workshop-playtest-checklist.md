@@ -233,15 +233,35 @@ New text, to object to in play: "Chest lift" Raise / Lower, "Pit ladder" Climb o
 
 ## Chest base — 2026-12-26
 
-A new stage: the first two beams of the chest, flown with the crane from the chest rack onto the raised chest lift. Both lie on the rack side by side from a new game on; the stages after this one go on without them. Tests with real keys and mouse are green and pictures inspected; not played.
+The whole base of the chest is a build now, 215 pieces on 49 pages: the crane flies the beams, the spine and the front floor, the floor hoist hangs the rear feet, posts and track beams, the parts trolley brings the keel, floors, front feet and treads, and the hands do the rest. At the end the floor over your head goes down with the lift and you walk on it. The stages after it go on without it. Tested with real keys and mouse as the branch's report says; not played.
 
-All items: **Load** "Chest base" (`./play.command -- --stage=chest_base`).
+**Load** "Chest base" (`./play.command -- --stage=chest_base`):
 
-- [ ] **Go to** CHEST BASE · STEP 1 OF 2, "First beam": it shows as soon as the stage loads. Ride the crane to the chest rack and take the beam that glows. **Judge:** did you find the way there without help? The straight way is shut; the crane's panel says to steer round the left lift.
+- [ ] **Go to** CHEST BASE · STEP 1 OF 10, "First beam": it shows as soon as the stage loads. Ride the crane to the chest rack and take the beam that glows. **Judge:** did you find the way there without help? The straight way is shut; the crane's panel says to steer round the left lift.
 - [ ] Same step: land the beam on the chest lift. **Judge:** is it clear where the beam goes, and when it is down?
-- [ ] **Go to** STEP 2 OF 2, "Second beam". **Judge:** is a second trip with the same moves still fun?
+- [ ] **Go to** STEP 2 OF 10, "Second beam". **Judge:** is a second trip with the same moves still fun?
+- [ ] **Go to** STEP 6 OF 10, "Keel": roll the parts trolley to the shelf and slide the keel on, then into the base. **Judge:** did you know what to do with the trolley without help?
 
-New text, to object to in play: "Chest base", "Crane both side beams onto the chest lift.", "First beam", "Crane the first side beam from the chest rack onto the chest lift.", "Second beam", "Crane the second side beam from the chest rack onto the chest lift.", "Raise the chest lift first.", "Set the first side beam on the chest lift first.", "Finish the chest base before you lower the lift.", and on a beam in the rack "Lift the side beam with the crane." From the review: "Chest lift: Raise the lift" (new, in the step while the lift is down), "Open the upper gantry." → "Steer the crane round the left lift." (only where the load lies beside the gantry, not behind its opening), "Roll the parts trolley away from the chest lift." (new; the same for the floor hoist and the chest rack), "Move the mobile platform away from the chest lift.", "Move the loose … away from the chest lift.".
+**Load** "Chest base legs" (`./play.command -- --stage=chest_base_legs`):
+
+- [ ] **Go to** CHEST BASE LEGS · STEP 1 OF 20, "Rear feet": it shows as soon as the stage loads. Hang a foot on the floor hoist, turn it and roll it in. **Judge:** is it plain how high and which way round the foot has to hang?
+- [ ] **Go to** STEP 5 OF 20, "Leg posts": the posts stand in aisle 6. **Judge:** is driving a post out of the aisle and lowering it over its blade a good moment, or a chore by the fourth?
+- [ ] **Go to** STEP 10 OF 20, "First spine block". **Judge:** are six crane trips in a row too many?
+
+**Load** "Chest base floor" (`./play.command -- --stage=chest_base_floor`):
+
+- [ ] **Go to** CHEST BASE FLOOR · STEP 2 OF 19, "Track beams": trolley first, then the hoist takes them off its deck. **Judge:** did the change from trolley to hoist make sense?
+- [ ] **Go to** STEP 5 OF 19, "Rail screws". **Judge:** does work over your head at 2 m feel good or tiring?
+- [ ] **Go to** STEP 16 OF 19, "Send it down". **Judge:** does the floor coming down to be walked on feel like a reward?
+
+New text, to object to in play:
+
+- Stages and chapters: "Chest base", "Chest base legs", "Chest base floor"; "Lay the beams, keel and floor of the chest's base on the chest lift.", "Stand the four legs, the spine and the ledges on the chest's base.", "Build the cockpit's track and floor over your head, then lower them."
+- Pages: every title and goal in `chest_base` of `game/workshop/tools/author_chest_build.py` (`PAGES`), such as "Leg posts", "Lower a leg post over the blade of each leg shoe with the floor hoist."
+- Lift: "Raise the chest lift first.", "Lower the chest lift first.", "Set the first side beam on the chest lift first.", "Finish the chest base before you lower the lift.", "Step out from under the chest base.", "Chest lift: Raise the lift", "Chest lift: Lower the lift".
+- Trolley: "Load the … on the parts trolley.", "Roll the parts trolley up to the …", "Clear the parts trolley's top deck first.", "Wait for the … to lie still.", "Pump the … off the parts trolley, or unhook it."; verbs "Slide on", "Slide in", "Put back".
+- Floor hoist: "Hook the … on the floor hoist.", "Take the … on the hook to its own side.", "Roll the … up to the …", "Roll the … up to its place.", "Turn the …", "Pump the … up to its place.", "Lower the … to its place.", "Roll the … in line with its place.", "Roll the … in.", "Pump the … up over its place.", "Lower the … in.", "Unhook the …, or pump it up."; verb "Turn".
+- Crane: on a load in the rack "Lift the … with the crane."; "Open the upper gantry." → "Steer the crane round the left lift." (only where the load lies beside the gantry, not behind its opening); "Roll the parts trolley away from the chest lift." (the same for the floor hoist and the chest rack), "Move the mobile platform away from the chest lift.", "Move the loose … away from the chest lift.".
 
 ## Power core shell — 2026-12-26
 

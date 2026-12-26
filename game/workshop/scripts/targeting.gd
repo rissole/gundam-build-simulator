@@ -381,7 +381,7 @@ func can_see(point: Vector3, allowed: Array = [], allow_body_hit: bool = false, 
 	var excluded: Array[RID] = [game.player.get_rid()]
 	for body in game.bodies.values():
 		if body.held:excluded.append(body.get_rid())
-	for body in [game.components.held_body,game.components.hung_body]:
+	for body in [game.components.held_body,game.components.get("hung_body")]:
 		if is_instance_valid(body):excluded.append(body.get_rid())
 	if allow_body_hit:
 		for receiver in allowed:
@@ -618,7 +618,7 @@ func sight_refusal(point: Vector3, allowed: Array = [], allow_body_hit: bool = f
 	var excluded: Array[RID] = [game.player.get_rid()]
 	for body in game.bodies.values():
 		if body.held:excluded.append(body.get_rid())
-	for body in [game.components.held_body,game.components.hung_body]:
+	for body in [game.components.held_body,game.components.get("hung_body")]:
 		if is_instance_valid(body):excluded.append(body.get_rid())
 	if allow_body_hit:
 		for receiver in allowed:

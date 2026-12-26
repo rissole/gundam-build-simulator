@@ -244,6 +244,8 @@ func taken(kind: String) -> void:
 	match _carry(kind):
 		"equipment":
 			var machine: String = {"trolley":"parts trolley","hoist":"floor hoist"}.get(supply.parts[kind].carry,"crane")
+			# What the hoist can't reach in its shelf comes to it on the trolley.
+			if supply.parts[kind].carry=="hoist" and game.model.support_definitions.parts_trolley.parts.has(kind):machine = "parts trolley"
 			var says: String = game.model.carry_item(game.model.find_item(kind,"bin"))
 			var named: bool = says.begins_with("Roll the parts trolley up to the ") if machine=="parts trolley" else says.ends_with(" with the %s."%machine)
 			expect(not is_instance_valid(held) and game.model.count_at(kind,"bin")==before and named,"Hands leave %s to the %s: %s"%[kind,machine,says])

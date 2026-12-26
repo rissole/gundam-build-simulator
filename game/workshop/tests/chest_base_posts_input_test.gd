@@ -6,7 +6,7 @@ var first:=true
 var part:="leg post"
 
 func run() -> void:
-	page_title="Leg posts"
+	if page_title=="Rear feet":page_title="Leg posts"
 	await super()
 
 func named() -> String:return "CHEST_BASE_POSTS_INPUT"

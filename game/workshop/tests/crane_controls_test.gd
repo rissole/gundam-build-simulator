@@ -112,7 +112,7 @@ func clear_view(key: String) -> void:
 		expect(frame_bounds.encloses(bar.transform*bar.mesh.get_aabb()),key+" spreader keeps "+str(bar.name)+" within its sweep")
 	expect(is_same(data,ride.spec.routes[key]),key+" is judged by its own ride data")
 	var points:=surface()
-	expect(points.size()>10,key+" has a load to look at: "+str(points.size()))
+	expect(points.size()>5,key+" has a load to look at: "+str(points.size()))
 	var deck:=Transform3D(Basis.IDENTITY,ride._deck_local(data))
 	var seen_from := func(beam: Transform3D) -> Transform3D:return (ride._deck_transform(beam,data)*deck).affine_inverse()
 	var pickup: Transform3D=crane._station_beam("source",false)

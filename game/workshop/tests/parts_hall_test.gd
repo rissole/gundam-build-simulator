@@ -328,7 +328,7 @@ func fitted_bays() -> void:
 				wanted.front_m = []
 				for i in 21:wanted.front_m.append(Vector3((i%3-1)*.25,1.8375-.225*(i/3),.245))
 		elif tall:
-			wanted = {"deck_80":[Vector3.UP*.21],"divider_166":[Vector3.UP*.21],"bar_80":[Vector3(0,.66,-.006)]}
+			wanted = {"deck_80":[Vector3.UP*.21],"divider_166":[Vector3.UP*.21],"bar_80":[Vector3(-.2 if column.get("half_bar",false) else 0.0,.66,-.006)]}
 		elif column.type=="P":
 			wanted = {"deck_160":[Vector3.UP*.21],"bar_160":[Vector3(0,.66,-.006)]}
 			# The bronze liner on its side is as deep as its rack: no bar across it.
