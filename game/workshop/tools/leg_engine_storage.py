@@ -12,6 +12,7 @@ from functools import lru_cache
 from itertools import permutations
 
 import core_storage
+from workshop_zones import euler_basis
 
 
 def lg(text): return [None if n == "-" else "LG-" + n if n[0].isdigit() else n for n in text.split()]
@@ -35,6 +36,8 @@ RACK = (1590, 1540, 560)                             # the clear room of an upri
 FEW = {"LG-644": 2}
 # The bronze liner lies on its side, as deep as the rack: 574 of its 590 mm.
 ON_ITS_SIDE = {"LG-642": [-90, 0, 0]}
+# Half rings stand on their two ends, not on their round backs.
+ARCHES = ("LG-453", "LG-455-A", "LG-455-B")
 
 
 @lru_cache(None)
@@ -62,6 +65,10 @@ def shelved():
         turned = ON_ITS_SIDE.get(family)
         stands = dict(rotation=turned) if turned else core_storage.standing(size(family), 1, RACK)
         out[family] = stands and dict(stands, rail=None)            # the rack has its own rail
+    for family in ARCHES:
+        lean = math.radians(out[family]["lean"]); c, n = math.cos(2 * lean), math.sin(2 * lean)
+        over, stood = [[-1, 0, 0], [0, -c, n], [0, n, c]], euler_basis(out[family]["rotation"])      # half a turn in the plane it leans in
+        out[family] = dict(out[family], rotation=core_storage.degrees([[sum(over[i][k] * stood[k][j] for k in range(3)) for j in range(3)] for i in range(3)]))
     return out
 
 
