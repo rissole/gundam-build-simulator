@@ -81,12 +81,13 @@ def car(d):
         for j in range(-10,11):
             for k in SIGNS:
                 with p.frame(move(i*bay+k*.185,-.003,j*.114) @ rot(Y, k*12)):
-                    p.box("steel", (0,0,0), (.28,.006,.009))
+                    p.box("slate", (0,0,0), (.28,.006,.009))
     for x in (-.87, 0, .87):
         p.box("slate", (x,-.110,0), (.087,.020,2*b-.04), .003)
     for sign in SIGNS:
         p.box("slate", (0,-.060,sign*(b-.016)), (2*a,.120,.032), .005)
-        p.box("slate", (sign*(a-.016),-.060,0), (.032,.120,2*b-.064), .004)
+        # 3 mm behind the yellow sill: shared faces flicker.
+        p.box("slate", (sign*(a-.019),-.0615,0), (.032,.117,2*b-.064), .004)
         p.box("yellow", (sign*(a-.018),-.029,0), (.036,.058,d["door_width"]), .003)
         for offset in (-1.13,-.82,.82,1.13):
             p.bolt((sign*(a-.004),-.065,offset), (sign,0,0), .012, .004)
@@ -149,7 +150,7 @@ def guide(p, top, out):
     p.box("deep_slate", (0,top/2,.024), (.088,top,.048), .004)
     for sign in SIGNS:
         end = .048 if sign==out else .070
-        p.box("slate", (sign*.043,top/2,(end-.075)/2), (.014,top,end+.075), .002)
+        p.box("slate", (sign*.042,top/2,(end-.075)/2), (.012,top,end+.075), .002)
         p.box("steel", (sign*.041,top/2,-.048), (.018,top,.032), .002)
     p.box("graphite", (0,top/2,-.038), (.04,top-.2,.080))
     for i in range(round((top-.2)/.050)):
@@ -259,7 +260,7 @@ def fixed(name, d):
             p.bolt((edge+side*t,.01,z-sign*.024),Y,.009,.007)
     for i in range(1,12):
         t = i*.10
-        p.prism("steel",[point(t-.011,.005),point(t),point(t+.011,.005)],
+        p.prism("slate",[point(t-.011,.005),point(t),point(t+.011,.005)],
                 "z",-.696,.696)
     for row in layout["solids"]:
         if not row["id"].startswith(f"lift_{name}_") or not row["id"].endswith("_landing_floor"):
@@ -274,10 +275,10 @@ def fixed(name, d):
                 p.box("slate",(end*(a/2-.009),-.006,0),(.018,b-.048,c-.016),.002)
                 for off in (-.71,-.38,0,.38,.71):
                     p.bolt((end*(a/2-.018),0,off),(-end,0,0),.012,.008)
-            p.box("deck",(0,b/2-.017,0),(a,.026,c),.002)
+            p.box("deck",(s*.0015,b/2-.017,0),(a-.003,.026,c),.002)
             p.box("yellow",(-s*(a/2-.014),b/2-.019,0),(.028,.038,c),.002)
             for i in range(-10,11):
-                p.box("steel",(s*.014,b/2-.002,i*.069),(a-.040,.004,.012))
+                p.box("slate",(s*.014,b/2-.002,i*.069),(a-.040,.004,.012))
     return p
 
 

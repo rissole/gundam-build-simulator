@@ -86,6 +86,15 @@ func install(lift: Node3D) -> void:
 		chain.position=Vector3(guide[0],0,guide[1]+.059)
 		chain.rotation.y=PI if guide[0]<0 else 0
 		chain.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Both guides see the same poses in local space, even on the
+		# mirrored mast. Only their distance choices are independent.
+		if i:
+			chain.multimesh=fine[0]
+			lift.add_child(chain)
+			chains.append(chain)
+			fine.append(fine[0])
+			plain.append(plain[0])
+			continue
 		chain.multimesh=MultiMesh.new()
 		chain.multimesh.transform_format=MultiMesh.TRANSFORM_3D
 		chain.multimesh.mesh=link
@@ -124,16 +133,29 @@ static func link_pose(i: int, shoe: float) -> Transform3D:
 	var y := (b-a).normalized()
 	return Transform3D(Basis(y.cross(Vector3.BACK),(b-a)/PITCH,Vector3.BACK),(a+b)/2)
 
+static func _return_start(shoe: float) -> float:
+	return (FEED-shoe-.063-PI*RADIUS+LINKS*PITCH)/2
+
+static func _straight_or_bend(i: int, shoe: float, start: float) -> Transform3D:
+	if (i+1)*PITCH<=start:
+		return Transform3D(Basis(Vector3.LEFT,Vector3.DOWN,Vector3.BACK),Vector3(-RADIUS,FEED-(i+.5)*PITCH,0))
+	if i*PITCH>=start+PI*RADIUS:
+		return Transform3D(Basis.IDENTITY,Vector3(RADIUS,shoe+.063-(LINKS-i-.5)*PITCH,0))
+	return link_pose(i,shoe)
+
 func follow(shoe: float) -> void:
 	if shoe==_last:return
+	var start := _return_start(shoe)
+	# Leave links on the fixed leg alone. On descent include those that
+	# have just come round the bend and must straighten one last time.
+	var first := 0 if _last<0 else floori(minf(start,_return_start(_last))/PITCH)
 	_last=shoe
-	for i in LINKS:
-		var pose := link_pose(i,shoe)
-		for links in fine:links.set_instance_transform(i,pose)
-	var bottom := (_pin(0,shoe).y+_pin(LINKS,shoe).y+PI*RADIUS-LINKS*PITCH)/2-RADIUS
-	for links in plain:
-		for i in 2:
-			var end := _pin(i*LINKS,shoe)
-			var origin := Vector3(end.x,(end.y+bottom)/2,0)
-			links.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3(1,(end.y-bottom)/.046,1)),origin))
-		links.set_instance_transform(2,Transform3D(Basis.from_scale(Vector3(2.25,.35,1)),Vector3.UP*(bottom+.008)))
+	for i in range(first,LINKS):
+		fine[0].set_instance_transform(i,_straight_or_bend(i,shoe,start))
+	var bottom := FEED-start-RADIUS
+	var links := plain[0]
+	for i in 2:
+		var end := _pin(i*LINKS,shoe)
+		var origin := Vector3(end.x,(end.y+bottom)/2,0)
+		links.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3(1,(end.y-bottom)/.046,1)),origin))
+	links.set_instance_transform(2,Transform3D(Basis.from_scale(Vector3(2.25,.35,1)),Vector3.UP*(bottom+.008)))

@@ -180,8 +180,10 @@ ROUTINE = (
     'state_test',
     'supported_model_test',
     'wide_elevators_test',
+    'lift_landings_test',
     'workshop_smoke_test',
     'workshop_surfaces_test',
+    'workshop_paint_test',
     'zone_register_test',
     # Last: GitHub deals the staged cases out in this order, and one put in the middle moves all those
     # after it to another part (the long stage fixtures then ran out of time together).

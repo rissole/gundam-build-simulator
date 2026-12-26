@@ -221,7 +221,7 @@ func _distant_mesh(model: String, original: Mesh) -> Mesh:
 	var size := original.get_aabb().size
 	if model=="upright":
 		builder.block("web",Vector3(0,1.05,0),Vector3(.005,1.8,.57),"frame","shoe")
-		builder.block("post",Vector3(0,.975,.2925),Vector3(.05,1.95,.015),"frame","web")
+		builder.block("post",Vector3(0,.991,.2925),Vector3(.05,1.918,.015),"frame","web")
 		builder.block("shoe",Vector3(0,.016,.2525),Vector3(.09,.032,.095),"foundation","floor")
 	elif model=="bay_shell":
 		builder.block("plinth",Vector3(0,.075,-.05),Vector3(.8,.15,.50),"frame","floor")
@@ -241,7 +241,7 @@ func _distant_mesh(model: String, original: Mesh) -> Mesh:
 		builder.block("mat",Vector3(0,-.003,0),Vector3(size.x-.05,.006,.55),"pad","lip")
 	elif model=="clip_200":
 		builder.block("clip",Vector3(0,0,0),Vector3(.208,.108,.002),"metal","lip")
-		builder.block("field",Vector3(0,.001,.0005),Vector3(.200,.103,.002),"foundation","clip")
+		builder.block("field",Vector3(0,.001,.001),Vector3(.200,.103,.002),"foundation","clip")
 	elif model=="divider_166":
 		builder.block("sheet",Vector3(0,.83,-.012),Vector3(size.x,1.66,.552),"frame","web")
 		builder.block("edge",Vector3(0,.83,.272),Vector3(size.x,1.66,.016),"pad","sheet")

@@ -77,7 +77,7 @@ func _rack_piece(parent: Node3D, entry: Dictionary) -> MeshInstance3D:
 				var cut := Basis(Vector3.UP,PI/2)*Basis.from_scale(scale)
 				builder._fold(deck,Transform3D(cut,-(cut*bounds.get_center())))
 			"post":
-				builder.box("post",Vector3.ZERO,size,"frame","floor")
+				builder.box("post",Vector3.UP*.009,size-Vector3.UP*.018,"frame","floor")
 				builder.block("shoe",Vector3(0,.018-size.y/2,0),Vector3(.06,.036,.06),"foundation","post")
 				for dy in [-1,1]:
 					builder.bolt(Vector3(.02,dy*(size.y/2-.07),0),Vector3.RIGHT,.82)

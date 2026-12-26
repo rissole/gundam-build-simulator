@@ -41,7 +41,10 @@ const SHADOW_CEILING = 6.0
 const BOARDS = [["W",4.0],["W",26.0],["E",3.0],["E",22.0],["E",31.0]]
 const Shell = preload("res://scripts/hangar_shell.gd")
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
-## A layer no lamp lights: the deep aisles' roofs, right above their lamps.
+# The rear walk is less than three metres from lamps aimed 15.5 m
+# down at the hip. Keep the ordinary high-bay, key and window light.
+const REAR_WALK := 1 << 17
+## Deep aisle roofs sit right above their lamps.
 const UNLIT_LAYER = 1 << 19
 # Inner faces: axis, plane, inward sign.
 const WALLS = {"W":["x",-13.85,1.0],"E":["x",25.85,-1.0],"S":["z",-8.85,1.0],"N":["z",38.85,-1.0]}
@@ -126,7 +129,7 @@ func _environment(env: Environment, key: DirectionalLight3D) -> void:
 		var window := DirectionalLight3D.new();window.name = "WindowLight"
 		window.rotation_degrees = Vector3(-24,side*78,0)
 		window.light_energy = WINDOWS;window.light_color = Color("dce9f6")
-		window.light_specular = 2.0;window.light_cull_mask = 1
+		window.light_specular = 2.0;window.light_cull_mask = 1 | REAR_WALK
 		root.add_child(window,true)
 
 ## What the hall gives back to its surfaces, painted once: a dark roof with lamp
@@ -499,7 +502,8 @@ func _bay_lamps(bays: Array) -> void:
 	for x in [10.0,16.0]:
 		var at := Vector3(x,LAMP_HEIGHT,30.0)
 		shades.append(_scaled(at,Vector3.ONE*1.2))
-		_spot(at,Vector3(13,9,31)-at,24,.55,15.5,WARM)
+		var hip := _spot(at,Vector3(13,9,31)-at,24,.55,15.5,WARM)
+		hip.light_cull_mask &= ~REAR_WALK
 	_shades(shades)
 
 ## `light` is what lands `landing` metres away, on a surface facing the lamp.

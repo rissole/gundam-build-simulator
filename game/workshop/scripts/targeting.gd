@@ -111,6 +111,15 @@ func update_target() -> void:
 			score = aim_score(candidate.point,candidate.radius)
 			if score == INF and candidate.type == "component":score = aim_score(candidate.point,candidate.radius+minf(0.02,candidate.radius*0.25))
 			if candidate.type == "bin" and score != INF and _drawer_hidden(game.bins[candidate.kind],candidate.point):continue
+		# A landing rail can mask the centre while leaving the rim of
+		# the 125 mm palm key exposed. Keep centre scoring and reach.
+		if score != INF and candidate.type == "equipment" and candidate.controller is WorkAccessLift and candidate.action.begins_with("stop"):
+			if game.camera.global_position.distance_to(candidate.point)<=game.REACH and not can_see(candidate.point):
+				for y in [.079,-.079]:
+					var face: Vector3 = candidate.node.to_global(Vector3(0,y,.003))
+					if can_see(face):
+						candidate.point = face
+						break
 		var connection = candidate.type in ["component","mount"]
 		var connection_visible = true
 		if candidate.type == "component" and score != INF:

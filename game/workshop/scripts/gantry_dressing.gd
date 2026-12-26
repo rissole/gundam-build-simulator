@@ -57,6 +57,8 @@ func build(blockout: Node3D, lifts: Array = []) -> void:
 		if id.begins_with("gantry_foot_"):role="foundation"
 		if not lifts.is_empty() and id.begins_with("lift_") and id.ends_with("_landing_floor"):continue
 		_replace(visual,id,role,AssemblyRuntime.vec(piece.spec.size))
+		if id=="rope_exit_floor" or id.begins_with("rope_exit_front_") or id.begins_with("rope_exit_rear_"):
+			visual.layers=preload("res://scripts/hangar_dressing.gd").REAR_WALK
 	for lift: Node3D in lifts:
 		if lift.finish:
 			carriers.append(lift.finish)

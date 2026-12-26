@@ -30,9 +30,9 @@ func _mast() -> void:
 	block("spine",Vector3(0,0,.123),Vector3(.6,10.5,.354),"frame","base")
 	for side in [-1,1]:
 		block("cheek",Vector3(side*.276,0,-.177),Vector3(.048,10.5,.246),"frame","spine")
-		block("runner",Vector3(side*.227,0,-.091),Vector3(.050,10.5,.074),"metal","spine")
+		block("runner",Vector3(side*.227,0,-.091),Vector3(.050,10.49,.074),"metal","spine")
 		for x in [.146,.183]:
-			tube("line",Vector3(x*side,-4.95,-.161),Vector3(x*side,5,-.161),.017,"pad","spine")
+			tube("line",Vector3(x*side,-4.94,-.161),Vector3(x*side,5,-.161),.017,"pad","spine")
 		for y in [-4.27,-2.60,-1.0,.6,2.2,3.8]:
 			block("clip",Vector3(side*.165,y,-.120),Vector3(.078,.048,.132),"screw","spine")
 		gusset("web",Vector3(side*.212,-4.69,-.054),Vector3.FORWARD,Vector3.UP,.22,.40,.026,"frame","cap")
@@ -60,7 +60,7 @@ func support(id: String, size: Vector3) -> ArrayMesh:
 		var wall := .023
 		for s in [-1,1]:
 			block("flange",Vector3.BACK*s*(half.z-wall/2),Vector3(size.x,size.y,wall),"frame","foot")
-			block("rib",Vector3.RIGHT*s*(half.x-.034),Vector3(.018,size.y,size.z-2*wall),"frame","foot")
+			block("rib",Vector3.RIGHT*s*(half.x-.034),Vector3(.018,size.y-.136,size.z-2*wall),"frame","foot")
 			block("cap",Vector3.UP*s*(half.y-.034),Vector3(size.x,.068,size.z-2*wall),"foundation","flange")
 		for h in range(4,int(size.y),4):
 			block("diaphragm",Vector3.UP*(h-half.y),Vector3(size.x,.025,size.z-2*wall),"screw","rib")

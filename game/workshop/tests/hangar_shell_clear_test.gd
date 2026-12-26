@@ -184,6 +184,26 @@ func _finish() -> void:
 		var swatch := Color(Hall.WALL_PAINT[key])
 		expect(swatch.s<=.45 and swatch.v<.45 and swatch.b>swatch.g and swatch.g>swatch.r,"Dark blue-grey wall swatch "+key)
 	var curtain: MultiMeshInstance3D = hall.get_node("ShelldoorCurtain")
+	var cheeks: MultiMesh = hall.get_node("ShellframeCheeks").multimesh
+	expect(cheeks.instance_count==120 and cheeks.mesh.get_faces().size()==36,"Paired tapered plates at all sixty top joints")
+	for side in ["E","W"]:
+		var returns := 0
+		for pose in hall.get_node("Shellgirt"+side).get_meta("poses"):
+			if pose.origin.y>17 and pose.origin.y<22 and absf(pose.origin.x)>13:returns+=1
+		expect(returns==8,"Window returns "+side)
+	for side in Hall.WALLS:
+		var cables: MultiMeshInstance3D=hall.get_node("Shellseal"+side)
+		expect(cables.multimesh.instance_count==(4 if side in ["W","N"] else 2),"Paired cables stop at openings on "+side)
+	var rear := 0
+	for record in game.gantry_dressing.records:
+		if record.id in ["rope_exit_floor","rope_exit_front_rail_1","rope_exit_rear_rail_0"] and record.visual.layers==Hall.REAR_WALK:rear+=1
+	expect(rear==3,"Rear deck and rails share local lamp mask")
+	var excluded := 0
+	for spot in hall.find_children("*","SpotLight3D",true,false):
+		if spot.light_cull_mask & Hall.REAR_WALK:continue
+		excluded+=1
+		expect(spot.position.z==30 and spot.position.x in [10.0,16.0] and spot.light_cull_mask & curtain.layers and spot.light_cull_mask & 1,"Only the hip lamps skip the walk and still light the hall")
+	expect(excluded==2,"Both final assembly lamps skip the walk")
 	var profile := curtain.multimesh.mesh.get_aabb()
 	var hood: MultiMeshInstance3D = hall.get_node("ShellframeHood")
 	var seal: MultiMeshInstance3D = hall.get_node("Shellseal")

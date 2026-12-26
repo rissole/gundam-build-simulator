@@ -9,8 +9,8 @@ Resume with [brief](finish-look.md) and [kit](kit.md). Keep the teleporter and s
 6. Player fixes merged with main at ccabbba3. Lead reports tests and every-stage green and accepts slate,
    one roller shutter and both rolled rear knees. Measured lit wall S .35, V .32, maximum S .41.
    Lifts and column inserts merged at b02950b4. Hoists, bolted struts and wing hardware merged at 49c536cf.
-7a. Head, pauldron and hip stores in hand. Keep positions from W7. Known store jaw overlaps are separate.
-8. Door brought forward. Finish cables and truss joints, inspect hall and ceiling, reconcile every kit line.
+7a. Head, pauldron and hip stores committed at b261b936. Keep positions from W7. Known store jaw overlaps are separate.
+8. Hall steel dressed. Check rear walk, ceiling, windows and shutter in pictures. Review 7b separately.
 B612 at 12, 15, 20 and 26. Saira Condensed on plates and cards, Saira Stencil One on steel. Whole aisle numbers.
 Keep 8.4 m HIP and 20.6 m ROPE ACCESS. Repeated heading → compact title beside STEP n OF m and goal once.
 Keep rows and captions adding numbers or quantities. Procedure buttons wrap. Selection amber → cream. Drawn icons.
@@ -20,7 +20,7 @@ Keep 25 mm drawer proxies for glow, outline and aim. Hide only enclosed stock wi
 Keep all 167 bay addresses. Move ≤200 mm via author_workshop_blockout.py. Preserve first-rail notches and
 the PV stock offsets. S1/S2 by section. Check all aisles against main at both near and distant detail.
 ## Gantry and stores
-Lead accepts the rebuilt hoist pivot and hip grip sheet. Seven tests passed on round 14, GitHub and pictures pending.
+Lead accepts the rebuilt hoist pivot and hip grip sheet. Round 15 GitHub and pictures pending.
 Keep the 13 lift and 12 hoist GLBs, moving carriage, chain, gates, game-owned hook and line, and shelf cargo fix.
 Keep the column drives, wing shafts, hinges, exit supports, slides, header and bridge pivots inside the existing solids.
 All 39 hip grip members now use the 14 exports from hip_grip.py. Inspect both hands at gantry-jaw and gantry-deck.
@@ -33,28 +33,27 @@ Use store ids and post sizes and spacing only. Keep stowage on EmptyStands, incl
 Keep the existing welded HipRigLook rack, its rail pads and gusseted cradle. No new route or collision shape.
 Neutral primer on stand-ins only. Follow the chest and arm designs for final models. No player text changes.
 7b next. Check the thigh and LG-512 supports and pad finishes on the remaining crane stores. No new robot shapes.
-## Slice 8 estimate
-Keep the shutter and 22 ribbed bays. Finish returns at windows and door guides in the existing sheet batch.
-Give the six trusses shaped gussets and fasteners at upper and lower joints. Reuse the frame and bolt batches.
-Connect trays to the boxes with bundled cable, drops, bends and clips. Split by wall for culling.
-Allow 2–4 extra calls at hall-front, 6–10 across the hall, mostly cables. Check hall-nw and hall-ceiling.
-## Cost and verification
-Keep the 12 m detail switch for stands, lifts and reels. At 16 m the workbenches retain all 175 holes,
-their steel backing and the original surfaces. Skip only bore walls and chamfers, saving 12,600 triangles each.
-Two Godots at most across all worktrees. Use pgrep -x Godot before launch.
-Final gantry_grip, gantry_dressing, gantry_layout and workshop_surfaces passed in 21.5 s.
-The 101 poses include the manual glow on all four handles. Launch foot because orientation hides the hall.
-hip_rig_look and empty_stands passed before the floor ties. Stage setup exceeded the 60 s warning.
-gantry_dressing checks each finished skid up, half down and stowed. Pictures and independent review still due.
-Foot frustum estimates. Extra calls come from one skid per visible store. The full grip adds 15,060 triangles.
-View | 49c536cf calls / triangles | Current
----|---:|---:
-hall-front | 1190 / 757293 | 1195 / 756429
-gantry | 429 / 127296 | 429 / 142356
-gantry-deck | 288 / 81659 | 288 / 96719
-gantry-floor | 628 / 187368 | 628 / 202428
-gantry-jaw | 184 / 51266 | 184 / 64498
-stands-head | 425 / 283104 | 430 / 297680
-stands-pauldron | 339 / 168488 | 342 / 174268
-rack-waist-bearing | 828 / 594360 | 828 / 594360
-hall-corner | 1686 / 1082319 | 1693 / 1100103
+## Landing review
+lift_landings_test drives W at each vacant stop, returns to the approach, checks E and calls the car.
+Both ground floors hold. All four upper stops let the player fall about 1.02 m in 52 ticks. No landing guard.
+Proposal only. Add a fixed interlocked gate at each upper edge, opening only for a stopped car level with it.
+Keep the call key on the walkway. Hold departure until the threshold clears and the gate closes.
+Left 8.4 m rail masks the key centre. Test visible edges of the face within the original reach and aim cone.
+The car, door, rails, collision and text stay as before. All six calls work. Independent play still due.
+## Shared faces
+workshop_paint_test checks CPU triangles within 0.5 mm, same facing, different paint, over 1 cm².
+[Blender repairs](../../../game/workshop/tests/kit/blender_faces.txt) gives each local position, extent, paint and area.
+It records 310 source patches plus 21 appearances of the same hoist arm ends after fitting. Retire rows as repaired.
+Outstanding lift exports include joint bolts, shoes, toe boards, landing ends and underside of shelf feet.
+Only the coordinator replaces lift GLBs. Keep generated profiles clear, including post ends and the 200 mm clip.
+## Slice 8 and cost
+Window and shutter returns, paired cables in the tray runs, cleats and riser boxes. Tapered cheeks at all
+60 upper joints and a continuous top chord. Bolt pairs at both ends share the old fastener count.
+Only the two hip task lamps skip the rear walk. Check rope-rear in pictures. Keep slate and shutter illumination.
+Keep the 12 m switch for stands, lifts and reels and 16 m workbench profiles with all 175 holes.
+Headless foot view estimates against b261b936, calls / triangles. Hall-front 1195 / 756429 → 1202 / 758817.
+Gantry 429 / 142356 → 434 / 144492. Gantry deck 288 / 96719 → 293 / 98831. Shutter 637 / 208626 → 644 / 211098.
+Shared chains with fixed links skipped. Local 1200-tick comparison 295 → 46 µs per follow(), separate from gameplay.
+Paint routine fails in 4.32 s on 68 old car and fixed patches. Read-only rebuilt exports pass against the listed repairs.
+Passed lift_landings, access_lift, wide_elevators, gantry_layout, gantry_dressing, workshop_surfaces, core_storage
+and hangar_shell_clear. The storage case took 61.2 s with another worktree active. Check pictures before accepting.

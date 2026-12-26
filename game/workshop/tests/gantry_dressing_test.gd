@@ -541,10 +541,14 @@ func _check_lift_meshes(world, lift: WorkAccessLift) -> void:
 		triangles += _triangles(shoe.mesh)
 		var chain: MultiMeshInstance3D = lift.finish.chains[i]
 		triangles += _triangles(chain.multimesh.mesh)*chain.multimesh.instance_count
+		if chain.multimesh!=lift.finish.fine[0]:errors.append("duplicate cable poses")
 		if chain.multimesh.instance_count!=Finish.LINKS:errors.append("missing links")
 		for height in [.15,8.4,19.8,20.6]:
 			for j in Finish.LINKS:
 				var pose := Finish.link_pose(j,minf(height+.2,20))
+				var h := minf(height+.2,20)
+				var fast := Finish._straight_or_bend(j,h,Finish._return_start(h))
+				if pose.origin.distance_to(fast.origin)>.00001 or pose.basis.y.distance_to(fast.basis.y)>.00005:errors.append("chain shortcut")
 				var bounds: AABB = chain.transform*pose*chain.multimesh.mesh.get_aabb()
 				if not AABB(at+Vector3(-.03,0,.048),Vector3(.06,20.2,.020)).encloses(bounds):errors.append("link")
 		var id := "lift_"+side+"_"+str(lift.stops[i+1])+"_landing_floor"
