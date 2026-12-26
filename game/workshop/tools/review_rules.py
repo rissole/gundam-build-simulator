@@ -599,6 +599,11 @@ def check_ratchets(base: Source, head: Source) -> list[Finding]:
             if new.get(key, 0) > old.get(key, 0):
                 found.append(Finding("ratchets", "tests/layout_limits.json", key, f"{old.get(key)} -> {new.get(key)}",
                                      "layout limits only go down"))
+        # What a named machine may add (the chest lift's two islands) never grows, and no other machine joins it.
+        for id, count in new.get("machines", {}).items() if "machines" in old else ():
+            if count > old["machines"].get(id, 0):
+                found.append(Finding("ratchets", "tests/layout_limits.json", id, f"{old['machines'].get(id, 0)} -> {count}",
+                                     "a machine's allowance needs the coordinator's decision"))
         # Gap lines move with the layout (layout_limits.gd rewrites them); only the counts ratchet.
     old, new = base.json("tests/equipment_clearance_deferred.json"), head.json("tests/equipment_clearance_deferred.json")
     if old is not None and new is not None and _leaves(new) > _leaves(old):

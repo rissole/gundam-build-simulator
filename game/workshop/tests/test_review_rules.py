@@ -184,6 +184,13 @@ class Ratchets(unittest.TestCase):
             self.assertIn(expected, found)
         self.assertEqual(rules.check_ratchets(base, base), [])
 
+    def test_a_machines_island_allowance_may_not_grow(self):
+        limits = lambda machines: self.Fake({"tests/layout_limits.json": {"islands": 74, "narrow_gaps": 1, "machines": machines},
+                                             "tests/player_text_exceptions.json": {"exceptions": []}})
+        grown = lambda new: [f.where for f in rules.check_ratchets(limits({"chest_lift": 2}), limits(new))]
+        self.assertEqual(grown({"chest_lift": 2}), [])
+        self.assertEqual(grown({"chest_lift": 3, "other": 1}), ["chest_lift", "other"])
+
     def test_known_geometry_findings_may_not_grow(self):
         known = lambda stages: self.Fake({"tests/geometry_review_known.json": {"about": "x", **stages},
                                           "tests/player_text_exceptions.json": {"exceptions": []}})

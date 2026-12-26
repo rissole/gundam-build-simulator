@@ -23,5 +23,9 @@
 		"0.13 m right_lift/FloorAnchoredLiftGuides | BayTowerBase_rightCollision at [18.1, 29.2]"
 	],
 	"islands": 74,
+	"machines": {
+		"chest_lift": 2
+	},
+	"machines_why": "The chest can't be built without its lift, whose frame and power pack each stand on the floor.",
 	"narrow_gaps": 20
 }
