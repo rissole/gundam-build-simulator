@@ -12,7 +12,7 @@ const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_tor
 ## What more than one of the foot, the hip, the legs and the power core has fetched,
 ## and the core's other screws.
 const Core = preload("res://scripts/core_parts.gd")
-const SHARED = ["H-06016","H-06020","H-08030","H-10020","H-10025","H-10040","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","W-12","W-16","W-20","W-24","W-36"]
+const SHARED = ["H-06016","H-06020","H-06050","H-08025","H-08030","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
@@ -102,6 +102,8 @@ func sections_of(family: String) -> Array:
 	if family in SHARED:return ["fasteners"]
 	# The chest's own screws, pins and seals stand with it, whatever their number starts with.
 	if column_of(family).get("section","")=="chest":return ["chest"]
+	# So do the calf engine's, in aisle 1.
+	if Core.data(Core.ENGINE).parts.has(family.to_lower()) and not family.begins_with("LG-"):return ["leg_drives"]
 	if family in ["H-24060","H-24120","S-12050"]:return PREFIX.FA
 	if family in ["H-36090","H-24090","S-36140","S-24090"]:return PREFIX.LG
 	return PREFIX.get(family.get_slice("-",0),[])
@@ -167,7 +169,8 @@ func stock() -> void:
 		var column: Dictionary = column_of(part.family)
 		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m"] or part.family in SHARED
 		# The chest's long pocket strips stand on a shelf; its small drawers have a cabinet of their own.
-		if section=="chest":drawer = column.type in ["c","m","h"]
+		# So do the calf engine's thin seals.
+		if section=="chest" or Core.data(Core.ENGINE).parts.has(kind) and section!="fasteners":drawer = column.type in ["c","m","h"]
 		if bins.has(kind) or game.bins.get(kind)!=node or section not in allowed:errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind+" drawer")
 		var light := Lights._lamp_at(node)
@@ -200,6 +203,8 @@ func stock() -> void:
 			# thinnest) and the leg's service block (0.544 m) may overhang the
 			# 0.54 m shelf by up to 1 cm.
 			var half_depth: float = .281 if kind in ["pv-530-l","pv-530-r","lg-250-l"] and prop.has_meta("visual_model") else .271
+			# The calf engine's bronze liner on its side is 0.574 m deep and fills its rack.
+			if kind=="lg-642":half_depth = .288
 			if bounds.position.z<-half_depth or bounds.end.z>half_depth:errors.append(kind+" deeper than its shelf")
 		bins[kind] = true
 	expect(obscured.is_empty(),"Every printed card clears its pick lamp: "+str(obscured.slice(0,8)))
@@ -534,7 +539,7 @@ func panel_racks() -> void:
 	for family in ["PD-100-A","PD-100-B","HD-110","HD-100","HD-120","PV-520"]:
 		var column: Dictionary = column_of(family)
 		locations[family] = Vector3((column.x0+column.x1)/2,.21,(column.z0+column.z1)/2)
-	expect(game.storage.find_children("PanelRail","MeshInstance3D",true,false).size()==5,"Four single-panel racks, and the shin harness stood against a fifth")
+	expect(game.storage.find_children("PanelRail","MeshInstance3D",true,false).size()==8,"Four single-panel racks, the shin harness stood against a fifth, and three for the calf engine's ring, band and liner")
 	for family in locations:
 		var bin: Node3D = game.bins[game.storage.by_family[family]]
 		var rail: MeshInstance3D = bin.get_node_or_null("PanelRail")

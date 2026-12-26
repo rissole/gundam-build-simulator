@@ -32,13 +32,14 @@ func models() -> void:
 				var material: Material = mesh.surface_get_material(surface)
 				if material == null or not Finish.FINISHES.has(material.resource_name) or material != Finish.material(material.resource_name):bare.append(uid)
 			# A copy the chest's file doesn't draw has its first one's node; its seat is the design's.
-			if record.model in ["hardware","standins"] or (path == Core.CHEST and record.node != uid):continue
+			# The engine's are matched to its models' own copies, but for the hardware and the halves turned round.
+			if record.model in ["hardware","standins","turned","chest_hardware","thruster-unit"] or (path == Core.CHEST and record.node != uid):continue
 			# The coils' and leads' later copies stand a whole number of 0.32 m steps behind the file's.
 			var pose: Transform3D = Core.model(record.model,path)[record.node].pose
 			var gap: Vector3 = sources[uid].transform.origin-pose.origin
 			if record.model == "coil":gap.z -= .32*roundf(gap.z/.32)
 			if gap.length() > SEAT or not sources[uid].transform.basis.is_equal_approx(pose.basis):off.append(uid)
-	expect(sources.size() == 770+695 and bare.is_empty(),"every piece of the core and the chest draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
+	expect(sources.size() == 770+695+406 and bare.is_empty(),"every piece of the core, the chest and the calf engine draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
 	expect(off.is_empty(),"every seat lies on its model within 0.5 mm: %d %s"%[off.size(),str(off.slice(0,12))])
 	var seen := {}
 	var split: Array = []
