@@ -1140,12 +1140,16 @@ def contract():
     for x in [8.8,17.2]:
         box(f"gantry_foot_{x}",[x,.15,31.7],[1.4,.3,1.6],"dark")
         box(f"gantry_column_{x}",[x,5.25,31.1],[.6,10.5,.6])
-        # A single knee, seated into the foot and the rear face of the
-        # mast. Its local Y is the rolling direction of the steel section.
-        rise, rake = 2.26, .94
+        # A single knee between a plate on the mast's rear face and one on the
+        # foot. Its local Y is the rolling direction of the steel section. It
+        # runs on past the leaning end, so both flanges reach the mast.
+        rise, rake, on = 2.26, .94, .32
         axis = group(f"knee_axis_{x}", at=(x, 1.39, 31.89),
                      rotation=(-math.degrees(math.atan2(rake, rise)), 0, 0))
-        box(f"gantry_knee_{x}", [0, 0, 0], [.34, math.hypot(rise, rake), .24], parent=axis)
+        length = math.hypot(rise, rake)
+        box(f"gantry_knee_{x}", [0, on/2, 0], [.24, length+on, .24], parent=axis)
+        box(f"gantry_seat_mast_{x}", [x, 2.52, 31.422], [.40, .60, .044])
+        box(f"gantry_seat_foot_{x}", [x, .322, 32.345], [.40, .044, .30])
     bounds("gantry_crosshead",8.5,17.5,10.5,11.1,30.8,31.4,"dark")
     gantry_grip(data,box,group)
 

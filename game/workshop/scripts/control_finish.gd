@@ -77,7 +77,7 @@ func _housing(kind: String, size: Vector3) -> void:
 			block("rim",Vector3(x,h.y-.003,.046),Vector3(width-.004,.006,.008),"metal","bearing")
 			tube("stud",Vector3(.151*side,0,h.z-.004),Vector3(.151*side,0,h.z),.006,"metal","case",6)
 		return
-	box("case",Vector3.DOWN*.004,size-Vector3.UP*.008,"foundation","post",Basis.IDENTITY,.008)
+	box("case",Vector3.DOWN*.004,size-Vector3(0,.008,.003),"foundation","post",Basis.IDENTITY,.008)
 	block("lid",Vector3.UP*(h.y-.004),Vector3(size.x*.97,.008,size.z*.97),"metal","case")
 	for side in [-1,1]:
 		var y: float = side*(h.y-.022)

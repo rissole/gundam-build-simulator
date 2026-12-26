@@ -109,7 +109,7 @@ func _check_knees() -> void:
 				# A sphere encloses every intervening orientation.
 				sweep = AABB(a.origin,Vector3.ZERO).expand(b.origin).grow((bounds.get_center().abs()+bounds.size/2).length())
 			for x in [8.8,17.2]:
-				if sweep.intersects(AABB(Vector3(x-.175,0,31.4),Vector3(.35,2.78,1.48))):blocked.append([key,i])
+				if sweep.intersects(AABB(Vector3(x-.2,0,31.4),Vector3(.4,2.87,1.48))):blocked.append([key,i])
 			count+=1
 	crane._select_route(keep)
 	expect(count>0 and blocked.is_empty(),"Knee bays clear of "+str(count)+" crane load strokes "+str(blocked))
