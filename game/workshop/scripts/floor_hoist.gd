@@ -108,6 +108,8 @@ var _swung_at := Transform3D.IDENTITY
 var _lean := 0.0
 var _feet := Vector3.ZERO
 var _dirty := true
+var _of_kind: Dictionary = {}
+var _counted := -1
 var _sling: Node3D
 ## Each leg's pieces for the slack chain: node, how far down the leg its middle is.
 var _links: Dictionary = {}
@@ -214,6 +216,15 @@ func _body_of(uid: String) -> AnimatableBody3D:
 	bodies[uid] = made
 	return made
 
+## The copies of each kind it can take, in the model's order: the model has thousands of other things.
+func _copies() -> Dictionary:
+	if _counted != game.model.items.size():
+		_counted = game.model.items.size();_of_kind = {}
+		for kind in data.loads:_of_kind[kind] = []
+		for uid in game.model.items:
+			if _of_kind.has(_kind(uid)):_of_kind[_kind(uid)].append(uid)
+	return _of_kind
+
 ## Keeps to what the model says: a part gone elsewhere is forgotten, one with no place here is back on its shelf.
 func _reconcile() -> void:
 	_dirty = false
@@ -232,19 +243,20 @@ func _reconcile() -> void:
 ## What stands on the shelves within its means: a kind's next piece where its bin shows it.
 func _look_on_shelves() -> void:
 	waiting = {}
-	for uid in game.model.uids_at("bin"):
-		var kind := _kind(uid)
-		if not data.loads.has(kind) or waiting.keys().any(func(other):return _kind(other) == kind):continue
-		var shown := _shelf_part(uid)
-		if shown == null:continue
+	var beyond: Array = []
+	for kind in _copies():
+		beyond.append(kind)
+		var shown := _shelf_part(kind);var next: int = _of_kind[kind].find_custom(func(uid):return game.model.items[uid].location == "bin")
+		if shown == null or next < 0:continue
+		var uid: String = _of_kind[kind][next]
 		var at := shown.global_transform*_slung(uid).affine_inverse()
 		if at.basis.y.y < .999:continue
 		var up := _ray(at.origin+Vector3.UP*.02,at.origin+Vector3.UP*(_reach(uid)+OVER+FREE))
-		if up.is_empty():waiting[uid] = at
-	game.model.support_definitions[SUPPORT].out_of_reach = data.loads.keys().filter(func(kind):return not waiting.keys().any(func(uid):return _kind(uid) == kind))
+		if up.is_empty():waiting[uid] = at;beyond.pop_back()
+	game.model.support_definitions[SUPPORT].out_of_reach = beyond
 
-func _shelf_part(uid: String) -> Node3D:
-	var bin: Variant = game.bins.get(_kind(uid))
+func _shelf_part(kind: String) -> Node3D:
+	var bin: Variant = game.bins.get(kind)
 	return (bin as Node3D).get_node_or_null("ShelfPart") if is_instance_valid(bin) else null
 
 func _stands(uid: String) -> Transform3D:return laid[uid] if laid.has(uid) else waiting[uid]
@@ -288,7 +300,7 @@ func controls() -> Array[Dictionary]:
 	var uid := load_uid if not load_uid.is_empty() else _under()
 	if not uid.is_empty():
 		var verb := "unhook" if uid == load_uid else "hook"
-		var part: Node3D = bodies[uid] if bodies.has(uid) else _shelf_part(uid)
+		var part: Node3D = bodies[uid] if bodies.has(uid) else _shelf_part(_kind(uid))
 		var extra := {"point":(bodies[uid].global_transform if bodies.has(uid) else _stands(uid))*Vector3(0,.03,0),"allowed":[part,body],"allow_body_hit":true,
 			"verb":"Unhook" if uid == load_uid else "Hook on","outline":true,"manual_command":verb}
 		if not bodies.has(uid):extra.merge({"allowed":[game.bins[_kind(uid)],body],"on_stock":_kind(uid)},true)
