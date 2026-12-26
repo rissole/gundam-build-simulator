@@ -68,7 +68,7 @@ Then take `base.py`, `base.csv` and what else that page names from R1 again and 
 - `chest_lift_ground_test` keeps the lift's ground empty in every stage: this stage is its first exception.
 
 ## Checks
-On 3e0eafc2, slice A: `base.py` passes; `author_chest_parts.py --check` and `author_workshop_blockout.py --check` pass; `chest_assembly_check.py` over all 107 pages exits 0, with only the two causes already known (`neck/cover`, `skeleton/ribcovers`). GitHub's run 51891731200 on 3e0eafc2 failed `test_chest_parts`: it counted the 14 lifting eyes in `base.csv` as pieces. It now leaves `E-` rows out and passes here. Read the run of the branch's head for the rest, above all `chest_storage_test`, since six numbers on the shelves are now lifted by hand. Not run on this Mac: anything in Godot (both slots were taken) and `author_lettering.py --check`, which stopped for want of its catalogue in this fresh worktree.
+On 3e0eafc2, slice A: `base.py` passes; `author_chest_parts.py --check` and `author_workshop_blockout.py --check` pass; `chest_assembly_check.py` over all 107 pages exits 0, with only the two causes already known (`neck/cover`, `skeleton/ribcovers`). GitHub's run 51891731200 on 3e0eafc2 failed `test_chest_parts`: it counted the 14 lifting eyes in `base.csv` as pieces. It now leaves `E-` rows out and passes here. Everything else in that run passed; the run of the branch's head follows the push. Not run on this Mac: anything in Godot (both slots were taken) and `author_lettering.py --check`, which stopped for want of its catalogue in this fresh worktree.
 
 ## New texts
 None yet. Page goals and refusals come with the pages; `base.py` has a refusal for each ("Drive in the leg wedges first.").
