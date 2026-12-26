@@ -29,6 +29,8 @@ var game: Node
 var images: Dictionary = {}
 var drawer_kinds: Array[String] = []
 var shelf_kinds: Array[String] = []
+## The kinds in bays you see through: open arms, or places between the framed dividers.
+var see_through: Array[String] = []
 var stock_counts: Dictionary = {}
 
 func _init(workshop: Node) -> void:
@@ -427,7 +429,12 @@ func _fitted_column(column: Dictionary, frame: Node3D, width: float) -> void:
 		elif i<column.families.size() and column.families[i]!=null:
 			var ceiling: float = levels[row+1]-.06 if row+1<levels.size() else 3.2 if column.get("open_top",false) else 1.95
 			var place: float = beside[1]-beside[0] if beside.size()>1 else width
-			_shelf(frame,column,i,place,ceiling,Vector3(beside[i%beside.size()],levels[row],0))
+			var x: float = beside[i%beside.size()]
+			_shelf(frame,column,i,place,ceiling,Vector3(x,levels[row],0))
+			if column.get("arms",false) or beside.size()>1:
+				var kind_here: String = by_family[column.families[i]]
+				game.bins[kind_here].set_meta("bay",Vector2(-width/2-x,width/2-x))
+				see_through.append(kind_here)
 
 ## The rear wall spans 2.85 m. Continue the shell behind the last side
 ## panel and close the odd width beside the rear bay with a pressed face.
@@ -742,8 +749,9 @@ func _draw_cards(rack: Node3D) -> void:
 		parent.add_child(node)
 
 ## The middle of what the player aims at to take from a bin: the board on its
-## front, or a bank drawer's whole front.
+## front, a bank drawer's whole front, or in a bay you see through its card.
 static func aim_point(bin: Node3D) -> Vector3:
+	if bin.has_meta("bay"):return bin.global_transform*bin.get_meta("print_centre")
 	return bin.global_transform*Vector3(0,0.0 if bin.has_meta("front") else .13,.27)
 
 func refresh() -> void:

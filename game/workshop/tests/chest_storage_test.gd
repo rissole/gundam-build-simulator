@@ -1,7 +1,7 @@
 extends "res://tests/core_storage_test.gd"
 ## The chest's first stage in the parts hall (tools/chest_storage.py): every number in
 ## its place in aisle 6 or the hardware bank, seen between its neighbours, and taken from
-## the aisle by real input; what only a machine lifts says which one.
+## the aisle by real input; what only a machine lifts shows its name until that machine takes it.
 var supply: Dictionary
 var chest: Array = []
 
@@ -14,6 +14,7 @@ func run() -> void:
 	await frames(2)
 	slots()
 	looked_at()
+	long_parts()
 	for kind in chest:
 		if not kind in ["h-06016","w-16","h-20060"] and game.bins[kind].get_meta("section")!="chest":continue
 		taken(kind)
@@ -68,6 +69,60 @@ func looked_at() -> void:
 	game.camera.position.y = 1.63
 	expect(missed.is_empty(),"Each chest part answers from the aisle: %d of %d looks missed %s"%[missed.size(),looks,str(missed.slice(0,12))])
 
+## Standing 1.2 to 2 m off and looking at a long part, anywhere along it where nothing stands
+## before it: the shelf offers that part, not the one the look passes over. The hip panels' rack too.
+func long_parts() -> void:
+	scenery.clear()
+	for node in game.storage.find_children("ShelfPart","MeshInstance3D",true,false):
+		if node.visible:_obstacle(node.mesh,node.global_transform,node)
+	for batch in game.storage.fitting_batches:
+		for pose in batch.poses:_obstacle(batch.full,pose)
+	var looks := {}
+	var missed := []
+	for kind in chest+["pv-540","pv-541","pv-550","pv-551"]:
+		var bin: Node3D = game.bins[kind]
+		if not bin.has_node("ShelfPart"):continue
+		var prop: MeshInstance3D = bin.get_node("ShelfPart")
+		var box := prop.mesh.get_aabb()
+		var axis := box.size.max_axis_index()
+		if box.size[axis]<.75:continue
+		looks[kind] = 0
+		for far in [1.2,1.6,2.0]:
+			for side in [-.6,0.0,.6]:
+				for part in [-.4,0.0,.4]:
+					var spot := box.get_center()
+					spot[axis] += part*box.size[axis]
+					var at := prop.global_transform*spot
+					var feet: Vector3 = bin.global_transform*Vector3(bin.to_local(at).x+side,0,.30+far)
+					feet.y = .01
+					game.automation.place_player(feet)
+					game.camera.position.y = 1.63
+					game.automation.look_at_point(at)
+					if _first_seen(at)!=prop:continue
+					game._update_target()
+					looks[kind] += 1
+					if game.target.get("kind","")!=kind:missed.append("%s at %s m, %s aside, %s along: %s"%[kind,far,side,part,game.target.get("kind","")])
+	print("LONG_PARTS ",looks)
+	for line in missed:print("  ",line)
+	expect(missed.is_empty() and looks.values().all(func(n):return n>0),"A long part looked at is the one offered: %d missed %s"%[missed.size(),str(missed.slice(0,6))])
+
+## The shelf part a look at `at` meets first, on the real meshes; null where a deck, arm or sheet does.
+func _first_seen(at: Vector3) -> Node:
+	var eye: Vector3 = game.camera.global_position
+	var beyond := at+(at-eye).normalized()*.3
+	var nearest := INF
+	var first: Node = null
+	for s in scenery:
+		if s[0].intersects_segment(eye,beyond)==null:continue
+		if not triangles.has(s[1]):triangles[s[1]] = s[1].generate_triangle_mesh()
+		var hit: Dictionary = triangles[s[1]].intersect_segment(s[2]*eye,s[2]*beyond)
+		if hit.is_empty():continue
+		var away: float = (s[2].affine_inverse()*hit.position).distance_to(eye)
+		if away<nearest:
+			nearest = away
+			first = s[3]
+	return first
+
 func _look(kind: String) -> void:
 	var bin: Node3D = game.bins[kind]
 	var at: Vector3 = game.storage.aim_point(bin)
@@ -85,6 +140,8 @@ func taken(kind: String) -> void:
 			var machine: String = {"trolley":"parts trolley","hoist":"floor hoist"}.get(supply.parts[kind].carry,"crane")
 			var says: String = game.model.carry_item(game.model.find_item(kind,"bin"))
 			expect(not is_instance_valid(held) and game.model.count_at(kind,"bin")==before and says.ends_with(" with the %s."%machine),"Hands leave %s to the %s: %s"%[kind,machine,says])
+			# No machine takes it yet: the prompt is its name, and E is silent.
+			expect(game.hud.text==game.components.title(kind) and game.hud.said.is_empty(),"Only its name on %s: %s / %s"%[kind,game.hud.text,game.hud.said])
 		"pocket":
 			expect(game.model.count_at(kind,"bin")<before and game.model.pockets.has(kind),"E pockets "+kind)
 			game.model.clear_pocket(game.model.pockets.find(kind))

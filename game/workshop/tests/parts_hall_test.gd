@@ -23,11 +23,15 @@ class Prompt extends CanvasLayer:
 	var key := ""
 	var action := ""
 	var quiet_errors := false
-	func present_target(_text,offered="",label="",_point=null,_valid=false):
+	var text := ""
+	var said := ""
+	func present_target(shown,offered="",label="",_point=null,_valid=false):
+		text = shown
 		key = offered
 		action = label
 	func handle_manual_browser_input(_event):return false
-	func toast(_message,_ok=false):pass
+	func toast(message,ok=false):
+		if ok or not quiet_errors:said = message
 	func refresh():pass
 
 var game: Fixture

@@ -202,7 +202,7 @@ func card_aim() -> void:
 		game.automation.look_at_point(centre)
 		game._update_target()
 		totals[section] = totals.get(section,0)+1
-		# What only a machine lifts offers no key; its prompt names the machine.
+		# What only a machine lifts offers no key.
 		var key := "" if game.model.definitions.parts[kind].carry_class=="equipment" else "E"
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
