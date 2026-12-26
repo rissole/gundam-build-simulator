@@ -724,8 +724,8 @@ def core_rack():
 
 CHEST_LIFT = [-7.4, 0, 10.4]
 # x, z and turn in degrees; the part's middle likewise.
-FLOOR_HOIST = [-4.2, 13.6, 0]
-FLOOR_HOIST_READY = [-4.2, 11.2, 0]
+FLOOR_HOIST = [-4.2, 14.8, 0]
+FLOOR_HOIST_READY = [-2.3, 9.8, 0]
 CHEST_LIFT_SPEC = Path(__file__).resolve().parents[3] / "models" / "rigs" / "chest-lift" / "spec.json"
 
 

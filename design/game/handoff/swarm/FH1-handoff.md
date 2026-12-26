@@ -27,3 +27,28 @@ air; setting down on an edge; anything in the way of machine, arm or part, up, d
   offered yet; one CH-222 lies on the floor by the hoist for now (`ready` in the row).
 
 **Model:** a part on the hook is at `support:floor_hoist`, one set down at `floor`; where it stands is the hoist's own data.
+
+## State (26 December, stopped at the context limit)
+Built: slices A and B, and of C saving, stops, prompts and the green or amber eyes and landing frame. Home is `[-4.2, 14.8, 0]` (coordinator).
+
+**Red on this branch**
+- `workshop_smoke_test`: 77 islands, limit 75 (narrow gaps 19, fine); with the core's inserts 79, at most 77. Left red on purpose:
+  the Workshop lead's final home must add none. The block lying ready counts as well as the hoist. Never raise the limit.
+- `workshop_paint_test`: 33 shared faces, for the modelling lead: base 22 (20 slate and steel, 2 rubber and steel; most are the hose
+  clamps' tabs on the side rails, |x| .33 to .35, y .195 to .204, z -.334, -.094, .116), mast 8, carriage 2, pump 1.
+
+**Known fault:** `ready` is `[-2.3, 9.8, 0]`, outside the lift's ground, and the hoist standing behind the block there could not be drawn
+back; nobody has looked at what is behind it. Pick another place, and prove the way there from the home by keys.
+
+**Next**
+1. A place for the ready block; `floor_hoist_input_test` then uses it instead of supplying one.
+2. Tests by real input still missing: a stop under and beside a solid with its text, the stop at the open pit's edge, a save through
+   `save_roundtrip.gd` (now only `capture` and `apply`), a part set down on the chest lift's plate.
+3. Pictures: no place in `tools/look_places.json` yet; nobody has seen the machine in the hall, nor the slack chain.
+4. `run_review.py`, then a fresh reviewer.
+
+## New texts
+"Floor hoist" with Push, Pump, Lower; the part's name with Hook on, Unhook. "Roll the hook over the <part>.", "Lower the hook to the
+<part>.", "Pump the hook up over the <part>.", "Pump the <part> off the floor, or unhook it.", "Lower the <part> to the floor first.",
+"Unhook the part on the floor hoist first.", "Roll the <part> over flat floor.", "Step clear of the hoist's arm.", "Roll the floor hoist
+clear of the <thing>.", "Roll the floor hoist clear."

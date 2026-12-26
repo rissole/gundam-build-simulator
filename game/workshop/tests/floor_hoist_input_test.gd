@@ -1,7 +1,9 @@
 extends "res://tests/kit/rig_input_section.gd"
 ## The floor hoist by real input: the bar taken and the hoist rolled over the part,
 ## pumped and let down by hand, the part hooked, lifted, carried, saved in the air,
-## set down elsewhere and let go. Supplied: the walks between its bar and its hook.
+## set down elsewhere and let go. Supplied: the walks between its bar and its hook, and
+## the block and the hoist behind it on the open floor by the chest lift, not where the
+## layout's `ready` puts the block: there the hoist could not be drawn back.
 const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
 const UID:="CH-222__001"
 var hoist: Node3D
@@ -15,6 +17,12 @@ func run() -> void:
 	await frames(5)
 	expect(game.model.items[UID].location=="floor" and hoist.laid.has(UID),"the shoulder block stands ready on the floor")
 	expect(hoist._depth(hoist.global_transform)==0.0,"its home is clear: "+str(hoist._met))
+	var home: Vector3=hoist.global_position
+	await push(KEY_S,func():return hoist.global_position.distance_to(home)>.3)
+	expect(hoist.global_position.distance_to(home)>.25,"it rolls out of its home")
+	hoist.laid[UID].origin=Vector3(-4.2,hoist.laid[UID].origin.y,11.2);hoist._reconcile()
+	hoist._stand(Transform3D(Basis.IDENTITY,hoist.laid[UID].origin*Vector3(1,0,1)+Vector3(0,0,2.4)));await frames(4)
+	expect(hoist._depth(hoist.global_transform)==0.0,"the floor behind the block is clear: "+str(hoist._met))
 	await roll();await hook_on();await carry();await set_down()
 	finish("FLOOR_HOIST")
 
