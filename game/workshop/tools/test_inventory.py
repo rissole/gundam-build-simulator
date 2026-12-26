@@ -179,6 +179,7 @@ ROUTINE = (
     'wrong_part_refusal_test',  # Every page's pocket parts clicked with each lookalike: the refusal names the right part (playtest 2026-12-24).
     'wrong_part_input_test',  # The wrong screw at a highlighted hole on the live game: prompt, click, card mark, lit control.
     'test_chest_parts',
+    'test_leg_engine_parts',
     'test_core_parts',
     'test_foot_sources',  # FA-02 identity contract, part frames and placeholders (fa02-identity-switch-plan.md §8).
     'test_play_command',
