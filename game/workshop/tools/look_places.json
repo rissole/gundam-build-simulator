@@ -1873,6 +1873,40 @@
    ]
   },
   {
+   "id": "chest-beams-rack",
+   "title": "Both side beams in their rack, as the player comes for the first",
+   "stage": "chest_base",
+   "feet": [-3.4, 0, 30.6],
+   "look": [-6.0, 0.4, 33.4]
+  },
+  {
+   "id": "chest-beam-air",
+   "title": "The first side beam on the magnets over the chest lift",
+   "stage": "chest_base",
+   "page": "First beam",
+   "row": 4,
+   "feet": [-2.2, 0, 14.4],
+   "look": [-6.2, 1.9, 9.9]
+  },
+  {
+   "id": "chest-beam-first",
+   "title": "The first side beam down on the chest lift",
+   "stage": "chest_base",
+   "page": "Second beam",
+   "row": 0,
+   "feet": [-4.2, 0, 13.0],
+   "look": [-7.2, 0.8, 10.4]
+  },
+  {
+   "id": "chest-beams-both",
+   "title": "Both side beams down on the chest lift, the magnets still on the second",
+   "stage": "chest_base",
+   "page": "Second beam",
+   "row": 5,
+   "feet": [-4.2, 0, 13.0],
+   "look": [-7.2, 0.8, 10.4]
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",

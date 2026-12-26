@@ -1,17 +1,46 @@
 # CP1: the chest's base becomes playable
 
-Branch `swarm/CP1`. **State (CP2): the stage `chest_base` loads with both side beams in their rack and the crane offers the first trip. No trip has been flown, so no page counts as playable yet.** `keys` is not begun. Scope now: pages `first` and `keys` only.
+Branch `swarm/CP1`. **State (CP3): both side beams fly from their rack onto the chest lift by real input (`chest_base_input_test`), and every row of both pages has its cue (`cue_chest_base`). Not played by a person.** `keys` is not begun.
 
 ## Next, in this order
-1. **Magnets.** `POINTS` in `author_chest_build.py` still has the old eye threads, so a magnet sits over a hole. Use R1's scan instead: design X Y 0.77 -0.38 and 0.91 0.40, in the beam's own frame (-.06, .05, .38) and (.08, .05, -.40). Check on the mesh that .12 x .12 lies on flat steel there; a tidier pair is welcome. Then run `author_chest_build.py` and `author_workshop_blockout.py`.
-2. **Fly both trips by real input** (`leg_armour_input_test`, `inner_cheek`, is the pattern). Not checked: the 90 degree turn on the way, the platform's side and offset beside the rack and the lift (copied from other trips), the landing 0.5 m straight down, the second beam's seat, save and load with a beam on the magnets, Z.
-3. **`keys`:** add it to `PAGES` (one manual page, four pieces, by hand). The mallet only as a last slice.
-4. Glow on part, place and control; sight and reach from the floor; a `chest_base_input_test` with its row in `test_inventory.py`; `run_review.py`; two pictures by `look_shots.py photograph`; the playtest checklist's section with the new texts below.
+1. **`keys`:** add it to `PAGES` in `tools/author_chest_build.py` (one manual page, four CH-103, by hand). The mallet only as a last slice.
+2. The next crane pages take their magnets from the table below.
+
+## For the merge
+- **swarm/W8, racks:** the beams' place is one row, `RACK` in `tools/author_chest_build.py`; take W8's `chest_racks` for it. The trips, the platform's height at the rack and the test follow. Then drop `_beam_rack` and `_sync_rack` from `scripts/chest_lift.gd`: four plain bearers that stand in for the rack.
+- **swarm/W8, `chest_storage_test`:** W8 replaces the same lines. Here a piece from the open floor is in the game only if `chest-build.json` lists it, and each listed one exactly once.
+
+## How the base comes and goes
+- A new game keeps it in the support `chest_yard`. Once the chest hangs, `chest_lift.gd` `_deliver_base` puts both beams in the rack.
+- A stage that starts after `chest_base` passes it over: `build_stages.gd` `_pass_base_over` puts it in `chest_passed`. The supports' `kept_out` ("waiting", "passed_over") is all the manual (`manual_progress.gd`) and the crane's save (`crane_save.gd`) ask, through `AssemblyModel.kept_out`.
+
+## Crane magnets of the base
+From R1 3093e74a, `CH10-handoff.md`, "Base: final crane lifts". **Own frame** is the part's node in its GLB: x, y up, z, the same for every copy. A magnet may bridge a bolt hole, with 75 % of its face or more on steel.
+
+| Part | kg | Magnets, own frame | On the robot, X Y Z | Borne | Off the middle |
+| --- | --- | --- | --- | --- | --- |
+| CH-101 | 327 | 0 0.050 ±0.680 | 0.830 ±0.680 11.400 | 87 % | 1 mm |
+| CH-102 | 383 | ±0.400 0.050 0 | ±0.400 0.570 11.400 | 95 % | 0 |
+| CH-127 | 189 | 0 0.020 ±0.215 | 0 0.770 12.400; 0 1.200 12.400 | 79 % | 2 mm |
+| CH-131 | 182 | 0 0.165 ±0.080 | 1.200 -1.040 11.740; 1.200 -0.880 11.740 | 98 % | 5 mm |
+| CH-132 | 286 | 0 0.300 0, one | 1.200 -0.960 12.700 | 97 % | 1 mm |
+
+- CH-127's stand in line with the robot's front, not across it, 10 mm over the plate's edge.
+- CH-131: the tie rod comes up between the magnets, 2 mm a side. The crane's beam hangs 0.75 over the face or higher; at 0.65 it meets the leg heads.
+- First eye by hand: CH-107 on `feet`. Its first foot's two eyes go in and out by hand, the second's come fitted.
+- Actions: `first` 4, `cross` 4, `feet` 8, `posts` 8, `spine` 12, `beams` 8, `front` 2; the base 46.
+
+## A crane trip onto the lift, what CP3 learned
+- `rig_clearance` 1.5: with less the platform would hang in the floor. The deck stands .07 over the floor at the rack, so the player steps on and off; at the lift .70 to .84, off only, and the crane teleporter brings the player back.
+- The platform stands north-east of the load (`side`), clear of the rack's row, of the pendant's post and, at the boarding place, of the upper gantry's band (z 22.8 to 24).
+- The way for the rider: in front of the gantry (z 20), west of the left lift, then north to the rack. Straight there, the ride says "Open the upper gantry."
+- The load keeps the turn it lay in all the way and turns the quarter evenly while C lands it.
+- A part's solid must be open where the lift's keys come up through it (`SOLIDS`), or the landing is refused.
 
 ## What CP2 built
 - `tools/author_chest_build.py` writes `chest-build.json` and the chapter; `chest_base_tasks` in `author_workshop_blockout.py` writes the trips `side_beam_1` and `side_beam_2` from its `cranes`. Order: chest build, then blockout.
 - The base is a **parent** (`content.parents`), not a build: the crane carries only those whole. The manual allows **one trip a page**, so the plan's page `first` is two manual pages, "First beam" and "Second beam".
-- A support holds one load: `chest_beam_rack_1`, `chest_beam_rack_2`, `chest_lift_bed`, and `chest_yard`, where a new game keeps the first beam unseen. The second waits in `bin` without a shelf. Only `build_stages.gd` `_stand_beams` puts them in the rack; later stages go on without the base.
+- A support holds one load: `chest_beam_rack_1`, `chest_beam_rack_2`, `chest_lift_bed`, and `chest_yard`, where a new game keeps the first beam unseen. The second waits in `bin` without a shelf. See "How the base comes and goes".
 - `chest_lift.gd` is now a `CraneParticipant`: it stands the base (`_sync_base`), holds back the trips until it is raised and the first beam is on, and refuses Down while the base lies on it.
 - A probe that loads the stage takes about 2 minutes on this Mac.
 
@@ -68,7 +97,6 @@ Branch `swarm/CP1`. **State (CP2): the stage `chest_base` loads with both side b
 
 ## Changes in the base (R1 10c1b9d5, `CH8-handoff.md`)
 - **Crane parts get no eyes and no threads: CH-101, 102, 127, 132.** Magnets on, magnets off. `eyes.csv` and `base.csv` still show eyes there: ignore them.
-- **CH-131, spine block, is open:** no flat .12 x .12 on its top. Build it last.
 - **The first eye by hand** moves to the hoist's first part, the first CH-107 (`feet`). Actions: first 4, feet 8, the rest as above, 46 in all.
 - **CH-134, rear plank,** slides in from behind on the rear floors, way `[[0, 0, 0.6]]`; control "push in, set down".
 - **Cockpit mounts (`mounts/deck`) take C-12040,** two a mount, 8 in all; C-12030 stays in `hubmotor` and `sockets`.
@@ -76,7 +104,6 @@ Branch `swarm/CP1`. **State (CP2): the stage `chest_base` loads with both side b
 Take the files that section names from R1 and run `author_chest_parts.py` before the pages they touch.
 
 ## Look at first
-- **CH-101 turns 90 degrees** between row and lift. `inner_cheek` changes its turn on the way too; not checked how a ridden flight shows that.
 - **Reach.** The frame stands .72 m off the plate, so nobody works from inside it: every place must be seen and reached from the floor round it. Not measured.
 
 ## Checks
@@ -85,4 +112,4 @@ CP2, on this Mac: `robot_content`, `stage_picker`, `chest_lift_ground`, `manual_
 On 3e0eafc2, slice A: `base.py` passes; `author_chest_parts.py --check` and `author_workshop_blockout.py --check` pass; `chest_assembly_check.py` over all 107 pages exits 0, with only the two causes already known (`neck/cover`, `skeleton/ribcovers`). GitHub's run 51891731200 on 3e0eafc2 failed `test_chest_parts`: it counted the 14 lifting eyes in `base.csv` as pieces. It now leaves `E-` rows out and passes here. Everything else in that run passed; the run of the branch's head follows the push. Not run on this Mac: anything in Godot (both slots were taken) and `author_lettering.py --check`, which stopped for want of its catalogue in this fresh worktree.
 
 ## New texts
-Stage: "Chest base", "Crane both side beams onto the chest lift." Pages: "Crane the first side beam from the chest beam rack onto the chest lift.", and the same for the second. Refusals: "Raise the chest lift first."; "Set the first side beam on the chest lift first."; "Finish the chest base before you lower the lift." None seen in play yet.
+In the [playtest checklist](../../robot-workshop-playtest-checklist.md#chest-base--2026-12-26).

@@ -33,6 +33,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
 - [Chest lift — 2026-12-26](#chest-lift--2026-12-26): 2 open (its weight, the way out of the pit; new texts)
+- [Chest base — 2026-12-26](#chest-base--2026-12-26): 3 open (both side beams flown onto the chest lift; new texts)
 - [Chest parts on their shelves — 2026-12-26](#chest-parts-on-their-shelves--2026-12-26): 1 open (142 part numbers in aisle 6 and the bank; 1 sign, new part names)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Thigh pipes, hoses and harness — 2026-12-25](#thigh-pipes-hoses-and-harness--2026-12-25): 5 open (five runs fitted and 13 ends joined by hand; nuts wound with the mouse; new text)
@@ -226,6 +227,20 @@ All items: **Load** "Left-foot frame" (`./play.command -- --stage=foot`) and wal
 - [ ] Stand on the plate and press Lower, ride down, climb out by the ladder. **Judge:** was getting out of the pit clear without help?
 
 New text, to object to in play: "Chest lift" Raise / Lower, "Pit ladder" Climb out, "Climb out from the lowered plate.", "Step out from under the lift frame.", "Step clear of the lift frame.", "Raise the chest lift first.", "Roll the parts trolley off the lift.", "Move the mobile platform off the lift.", "Move the loose ‹part› off the lift.", and the same three with "away from the pit ladder.", "Clear the floor beside the pit ladder."
+
+## Chest base — 2026-12-26
+
+A new stage: the first two beams of the chest, flown with the crane from their rack onto the raised chest lift. In a game built in order they come to their rack once the chest hangs on the robot; the stages after it go on without them. Tests with real keys and mouse are green; not played.
+
+All items: **Load** "Chest base" (`./play.command -- --stage=chest_base`).
+
+- [ ] **Go to** CHEST BASE · STEP 1 OF 2, "First beam": it shows as soon as the stage loads. Ride the crane to the rack and take the upper beam. **Judge:** did you find the way there without help? The straight way is shut by the upper gantry; the open one goes in front of it, past the left lift.
+- [ ] Same step: land the beam on the chest lift. **Judge:** does the beam's quarter turn as it comes down look right?
+- [ ] **Go to** STEP 2 OF 2, "Second beam". **Judge:** is a second trip with the same moves still fun?
+
+The rack is four plain bearers until the chest's own racks stand.
+
+New text, to object to in play: "Chest base", "Crane both side beams onto the chest lift.", "First beam", "Crane the first side beam from the chest beam rack onto the chest lift.", "Second beam", "Crane the second side beam from the chest beam rack onto the chest lift.", "Raise the chest lift first.", "Set the first side beam on the chest lift first.", "Finish the chest base before you lower the lift."
 
 ## Power core shell — 2026-12-26
 

@@ -63,6 +63,8 @@ var data: Dictionary
 var head: AnimatableBody3D
 var plate: AnimatableBody3D
 var pendant: Node3D
+var _rack: StaticBody3D
+var _spacers: Node3D
 var ladder: Node3D
 var boom: AnimatableBody3D
 ## The boom's turn from its front, in radians.
@@ -125,11 +127,34 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	_hum = _sound(head);_hum.stream = RigSounds.stream("hum")
 	_knock = _sound(head)
 	_pose()
+	_beam_rack()
+	game.model.changed.connect(_sync_rack)
+	_sync_rack()
 	game.model.changed.connect(_sync_base)
 	game.model.changed.connect(_deliver_base,CONNECT_DEFERRED)
 	_sync_base.call_deferred()
 
 func _base_at() -> String:return str(game.model.assemblies.get(BASE,{}).get("location","")).trim_prefix("support:")
+
+## What the side beams lie on until the chest's own racks stand there (swarm/W8): two
+## bearers under the pair, and spacers between that go when the upper beam does. It
+## stands only while the base is in the workshop.
+func _beam_rack() -> void:
+	_rack = _body(StaticBody3D.new(),"ChestBeamRack");_rack.set_meta("player_name","chest beam rack")
+	_spacers = Node3D.new();_rack.add_child(_spacers)
+	var trips: Dictionary = preload("res://scripts/hangar_layout.gd").layout().crane.tasks
+	var low: Vector3 = _vec(trips.side_beam_2.source_pose.position)-position
+	var high: Vector3 = _vec(trips.side_beam_1.source_pose.position)-position
+	for along in [-.5,.5]:
+		for block in [[_rack,0.0,low.y-.05,.44],[_spacers,low.y+.05,high.y-.05,.30]]:
+			var drawn := MeshInstance3D.new();drawn.mesh = BoxMesh.new();drawn.mesh.size = Vector3(.12,block[2]-block[1],block[3])
+			drawn.mesh.material = game.material(Color("4a545e"));drawn.position = Vector3(low.x+along,(block[1]+block[2])/2,low.z)
+			block[0].add_child(drawn)
+		_solids(_rack,[[low.x+along-.06,low.x+along+.06,0,low.y-.05,low.z-.22,low.z+.22]])
+func _sync_rack() -> void:
+	var here: bool = game.model.assemblies.has(BASE) and str(game.model.kept_out(BASE)).is_empty()
+	_rack.visible = here;_rack.collision_layer = PhysicsLayers.WORLD if here else 0
+	_spacers.visible = _base_at() == RACK
 
 ## Once the chest hangs, the base's beams come to their rack.
 func _deliver_base() -> void:
