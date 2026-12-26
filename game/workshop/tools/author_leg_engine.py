@@ -17,6 +17,9 @@ Metres in the engine's own frame, Godot axes: design (s, t, w) is (s, w, -t), so
   (SolidHandling.authored_shapes): rings are hollow, and bolt holes aren't there. In the hand it is the box in `parts`.
 - `throttle`: the pieces the crank turns, swings and slides, and how.
 - `shared_kinds`: numbers whose kind the game had already. Those the chest brought draw its own model.
+
+`dress` gives the game's copies the finishes a bench needs: the works bright, the faces they work on
+between, the castings a step lighter.
 """
 import argparse
 import json
@@ -62,6 +65,12 @@ OLD = {"thruster-unit": ("LG-453", "LG-455-A", "LG-455-B"), "engine-rings": ("LG
 HARDWARE = re.compile(r"(H|W|N|D|R|B|OR)-\d")
 TURNED = re.compile(r"(R|B|OR)-\d")
 
+# What the crank moves, and what carries it: bright all over. Bolts, bands, belt and hoop keep K.Steel.
+WORKS = ("LG-607", "LG-608", "LG-610", "LG-611", "LG-612", "LG-614", "LG-619", "B-20042")
+BRIGHT = {"K.Steel": "K.Machined", "K.Chrome": "K.Machined"}
+CAST = {"K.Frame": "K.Cast", "K.Steel": "K.Milled"}                         # a casting, and the faces cut on it: the works stand out on them
+CASTINGS = ("cast titanium", "machined aluminium")
+
 
 def flat(v): return [neat(c, 6) for c in v]
 
@@ -89,6 +98,25 @@ def subset(path, keep):
     assert len(out["nodes"]) == len(keep), (path, keep)
     out["buffers"][0]["byteLength"] = len(raw) + -len(raw) % 4
     return encode(out, bytes(raw))
+
+
+def dress(raw, made):
+    """The GLB with its finishes changed as BRIGHT and CAST say; `made` is number -> what the design makes it of."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "model.glb"; path.write_bytes(raw); data, blob = read(path)
+    names = [m["name"] for m in data["materials"]]; changed = False
+    for node in data["nodes"]:
+        if "mesh" not in node: continue
+        number = node["extras"]["part_id"]; new = BRIGHT if number in WORKS else CAST if made.get(number) in CASTINGS else {}
+        for p in data["meshes"][node["mesh"]]["primitives"]:
+            if not (want := new.get(names[p["material"]])): continue
+            if want not in names: data["materials"].append(dict(data["materials"][p["material"]], name=want)); names.append(want)
+            p["material"] = names.index(want); changed = True
+    if not changed: return raw
+    used = sorted({p["material"] for m in data["meshes"] for p in m["primitives"]}); data["materials"] = [data["materials"][i] for i in used]
+    for m in data["meshes"]:
+        for p in m["primitives"]: p["material"] = used.index(p["material"])
+    return encode(data, blob)
 
 
 def shape(data, blob, mesh):
@@ -227,6 +255,7 @@ def author():
     first = {}
     for p in pieces: first.setdefault(kit.short(p.pn), p)
     files["turned"] = turned.lathe.build(**dict(zip(("turn", "finish", "sides"), ({n: v[i] for n, v in spun.items()} for i in range(3)))) if (spun := {n: profile(n, first[n]) for n in sorted(numbers) if TURNED.match(n)}) else {}, taken={}, generator="author_leg_engine.py")
+    files = {m: dress(raw, {n: p.made for n, p in first.items()}) for m, raw in files.items()}
     places = {m: OUT / f"{m}.glb" for m in files}; places["chest_hardware"] = HERE.parent / "assets/chest/hardware.glb"
     for model, path in places.items():
         with tempfile.TemporaryDirectory() as folder:
