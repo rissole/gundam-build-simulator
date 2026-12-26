@@ -17,9 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 PARTS = ROOT / "assets" / "chest" / "chest-parts.json"
 OUT = ROOT / "assets" / "chest" / "chest-build.json"
 BUILD, ROOT_UID, SUB = "chest_base", "CH-101__001", "base"
-# Page -> (goal, view direction, view up). In `order`'s order; the next ones join here.
+# Page of the plan -> its manual pages: (title, pieces, goal, view direction, view up). In
+# `order`'s order; the next ones join here. The manual follows one crane trip a page
+# (scripts/manual_objectives.gd `machine_scope`), so a page with two loads is two.
 PAGES = {
-    "first": ("Crane both side beams from their rack onto the chest lift.", [.7, .8, 1], [0, 1, 0]),
+    "first": [("First beam", 1, "Crane the first side beam from the chest beam rack onto the chest lift.", [.7, .8, 1], [0, 1, 0]),
+              ("Second beam", 1, "Crane the second side beam from the chest beam rack onto the chest lift.", [.7, .8, 1], [0, 1, 0])],
 }
 LIFT, RIGGING = "chest_lift_bed", "crane_rigging"
 # Where a new game keeps the base's first beam: nowhere to be seen. Only the stage
@@ -57,12 +60,18 @@ def document():
     items = {item["instance_id"]: item for item in chest["items"]}
     flown = {uid: task for task, (uid, _, _) in CRANES.items()}
     slots, manual, fitted, before = {}, [], [], []
+    played = []
     for page in pages:
-        goal, direction, up = PAGES[page["page"]]
+        rest = list(page["slots"])
+        for title, count, *view in PAGES[page["page"]]:
+            played.append((title, rest[:count], *view))
+            del rest[:count]
+        assert not rest, page["page"]
+    for title, shown, goal, direction, up in played:
         wanted, objectives = [], []
-        for uid in page["slots"]:
+        for uid in shown:
             kind = items[uid]["kind"]
-            slot = {"accepts": kind, "label": chest["parts"][kind]["title"], "pose_source": uid, "requires": [] if uid == ROOT_UID else (before or [ROOT_UID])}
+            slot = {"accepts": kind, "label": chest["parts"][kind]["title"], "pose_source": uid, "requires": list(before)}
             if uid in flown and uid != ROOT_UID:
                 slot.update(support_required=True, source_supports=[RIGGING], undo_requires_support=RIGGING)
             slots[uid] = slot
@@ -74,10 +83,11 @@ def document():
                 objectives.append({"op": "fit", "slots": [uid]})
             if uid != ROOT_UID:
                 wanted.append(uid)
-        shown = page["slots"]
-        manual.append({"title": page["title"], "goal": goal, "slots": wanted, "view": "components", "objectives": objectives,
-                       **({"machine_scope": {"service_crane": {"task": flown[shown[-1]]}}} if shown[-1] in flown else {}),
-                       "diagram_views": [{"title": page["title"], "sources": shown, "context": list(fitted), "offsets": {},
+        assert len([uid for uid in shown if uid in flown]) < 2, title
+        manual.append({"title": title, "goal": goal, "slots": wanted, "view": "components", "objectives": objectives,
+                       **({"machine_scope": {"service_crane": {"task": flown[shown[0]]}},
+                           "completed_by": {"all": [{"machine": "service_crane", "task": flown[shown[0]], "phase": "released"}]}} if shown[0] in flown else {}),
+                       "diagram_views": [{"title": title, "sources": list(shown), "context": list(fitted), "offsets": {},
                                           "direction": direction, "up": up, "context_padding": .08}]})
         fitted += shown
         before = shown

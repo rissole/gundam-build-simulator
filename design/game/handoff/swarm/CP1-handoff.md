@@ -1,6 +1,19 @@
 # CP1: the chest's base becomes playable
 
-Branch `swarm/CP1`, from main (the chest lift and its shelves are there since f0fc758a). **State: slice A (data) is committed. No page is playable yet: slices B to D are planned here, not begun.** The first lead reached the context limit while reading in; what follows saves that reading.
+Branch `swarm/CP1`. **State (CP2): the stage `chest_base` loads with both side beams in their rack and the crane offers the first trip. No trip has been flown, so no page counts as playable yet.** `keys` is not begun. Scope now: pages `first` and `keys` only.
+
+## Next, in this order
+1. **Magnets.** `POINTS` in `author_chest_build.py` still has the old eye threads, so a magnet sits over a hole. Use R1's scan instead: design X Y 0.77 -0.38 and 0.91 0.40, in the beam's own frame (-.06, .05, .38) and (.08, .05, -.40). Check on the mesh that .12 x .12 lies on flat steel there; a tidier pair is welcome. Then run `author_chest_build.py` and `author_workshop_blockout.py`.
+2. **Fly both trips by real input** (`leg_armour_input_test`, `inner_cheek`, is the pattern). Not checked: the 90 degree turn on the way, the platform's side and offset beside the rack and the lift (copied from other trips), the landing 0.5 m straight down, the second beam's seat, save and load with a beam on the magnets, Z.
+3. **`keys`:** add it to `PAGES` (one manual page, four pieces, by hand). The mallet only as a last slice.
+4. Glow on part, place and control; sight and reach from the floor; a `chest_base_input_test` with its row in `test_inventory.py`; `run_review.py`; two pictures by `look_shots.py photograph`; the playtest checklist's section with the new texts below.
+
+## What CP2 built
+- `tools/author_chest_build.py` writes `chest-build.json` and the chapter; `chest_base_tasks` in `author_workshop_blockout.py` writes the trips `side_beam_1` and `side_beam_2` from its `cranes`. Order: chest build, then blockout.
+- The base is a **parent** (`content.parents`), not a build: the crane carries only those whole. The manual allows **one trip a page**, so the plan's page `first` is two manual pages, "First beam" and "Second beam".
+- A support holds one load: `chest_beam_rack_1`, `chest_beam_rack_2`, `chest_lift_bed`, and `chest_yard`, where a new game keeps the first beam unseen. The second waits in `bin` without a shelf. Only `build_stages.gd` `_stand_beams` puts them in the rack; later stages go on without the base.
+- `chest_lift.gd` is now a `CraneParticipant`: it stands the base (`_sync_base`), holds back the trips until it is raised and the first beam is on, and refuses Down while the base lies on it.
+- A probe that loads the stage takes about 2 minutes on this Mac.
 
 ## Slice A: data
 - `base.py`, `base.csv`, `base.md`, `kit.py`, `eyes.csv`, `lift-actions.csv` are taken unchanged from R1's 2ea1c560, so a later merge of R1 meets the same text. The skeleton's and neck's own files are not taken.
@@ -30,7 +43,7 @@ Branch `swarm/CP1`, from main (the chest lift and its shelves are there since f0
 
 | Page | From | Moved by | The player | Control that varies | Missing |
 |---|---|---|---|---|---|
-| first | row A | crane, 2 | screws two eyes into the first beam, flies it on, takes the eyes out; the second comes with its eyes, which leave with the hook | eye: turn with the mouse; crane | trips, eyes, turn of 90 degrees |
+| first | row A | crane, 2 | flies both beams on with the magnets, nothing else | crane | trips flown |
 | keys | aisle 6 | hands | CH-103 x4 over the lift's keys | **mallet**: three blows, the block sinks a step each | the mallet |
 | cross | row A, B1 | crane 2, then trolley 3 | lays both cross beams into the dovetails; slides keel and floor plates off the trolley | crane; trolley push | trips; trolley to slot |
 | flange | drawers | hands | 8 H-12090, 6 H-20060 | place | - |
@@ -51,24 +64,25 @@ Branch `swarm/CP1`, from main (the chest lift and its shelves are there since f0
 
 - **Three new hand motions in one script** (mallet, turn in, quarter turn) instead of buttons; the rest exists. The mallet and the turn are this plan's proposal: nobody has played them.
 - **Order of work:** first; keys, flange, shear with plain placing; cross; then the hand motions; feet, posts, beams once FH1 is merged. In `order` cross waits for keys, feet for shear.
-- **Counts to keep** (`lift-actions.csv`): first 8, cross 4, feet 4, posts 8, spine 12, beams 8, front 2.
+- **Counts to keep** (`lift-actions.csv`): first 4, cross 4, feet 8, posts 8, spine 12, beams 8, front 2.
 
-## Still changing in the design
-A review changed two things in the base; they come in `CH8-handoff.md` on `swarm/R1`, section "Changes in the base" (not there yet on 26 December). Build the other pages first.
-- **CH-134, rear plank** (`rearplank`): probably slides in from behind like the planks, not over the top.
-- **C-12030, the mount screws through the aluminium floor,** become C-12040. They belong to the cockpit mounts' pages, not the base's.
+## Changes in the base (R1 10c1b9d5, `CH8-handoff.md`)
+- **Crane parts get no eyes and no threads: CH-101, 102, 127, 132.** Magnets on, magnets off. `eyes.csv` and `base.csv` still show eyes there: ignore them.
+- **CH-131, spine block, is open:** no flat .12 x .12 on its top. Build it last.
+- **The first eye by hand** moves to the hoist's first part, the first CH-107 (`feet`). Actions: first 4, feet 8, the rest as above, 46 in all.
+- **CH-134, rear plank,** slides in from behind on the rear floors, way `[[0, 0, 0.6]]`; control "push in, set down".
+- **Cockpit mounts (`mounts/deck`) take C-12040,** two a mount, 8 in all; C-12030 stays in `hubmotor` and `sockets`.
 
-Then take `base.py`, `base.csv` and what else that page names from R1 again and run `author_chest_parts.py`.
+Take the files that section names from R1 and run `author_chest_parts.py` before the pages they touch.
 
 ## Look at first
-- **The crane has magnets, no chain or hook.** Put its `magnetic_points` on top of the eyes and draw the eyes on the piece; a hook needs a model and the user's yes, since the crane is accepted.
 - **CH-101 turns 90 degrees** between row and lift. `inner_cheek` changes its turn on the way too; not checked how a ridden flight shows that.
 - **Reach.** The frame stands .72 m off the plate, so nobody works from inside it: every place must be seen and reached from the floor round it. Not measured.
-- **The lift must refuse to go down** while the base is unfinished ("Tighten the kerb screws first."): `chest_lift.gd` knows no load yet.
-- `chest_lift_ground_test` keeps the lift's ground empty in every stage: this stage is its first exception.
 
 ## Checks
+CP2, on this Mac: `robot_content`, `stage_picker`, `chest_lift_ground`, `manual_objectives`, `manual_completion`, `manual_placement_guidance` and `core_parts` tests pass, and the three generators' `--check`. `stage_fixtures_late` failed once because two of the lead's own runs wrote one fixture file at the same time; the other run passed. No `run_review.py` yet. GitHub's run follows the push.
+
 On 3e0eafc2, slice A: `base.py` passes; `author_chest_parts.py --check` and `author_workshop_blockout.py --check` pass; `chest_assembly_check.py` over all 107 pages exits 0, with only the two causes already known (`neck/cover`, `skeleton/ribcovers`). GitHub's run 51891731200 on 3e0eafc2 failed `test_chest_parts`: it counted the 14 lifting eyes in `base.csv` as pieces. It now leaves `E-` rows out and passes here. Everything else in that run passed; the run of the branch's head follows the push. Not run on this Mac: anything in Godot (both slots were taken) and `author_lettering.py --check`, which stopped for want of its catalogue in this fresh worktree.
 
 ## New texts
-None yet. Page goals and refusals come with the pages; `base.py` has a refusal for each ("Drive in the leg wedges first.").
+Stage: "Chest base", "Crane both side beams onto the chest lift." Pages: "Crane the first side beam from the chest beam rack onto the chest lift.", and the same for the second. Refusals: "Raise the chest lift first."; "Set the first side beam on the chest lift first."; "Finish the chest base before you lower the lift." None seen in play yet.
