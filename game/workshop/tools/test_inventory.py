@@ -19,8 +19,22 @@ ROUTINE = (
     'crane_ride_hip_frame_test',  # The sockets' trips: ends and rides in hip_frame (crane ride clearance).
     'crane_ride_hip_waist_test',  # The bearing, yoke and cradle: ends and rides in hip_waist (crane ride clearance).
     'crane_ride_legs_test',  # The left leg's members' ends; the shin and fork ridden (crane ride clearance).
+    'crane_ride_arm_rig_test',  # The arm rig flown to the Limb Bay by the controls: ghost, lamps and held C over its receiver.
+    'crane_ride_arm_store_test',  # The right arm fetched from its store, ridden end to end (the deck hung outside the east wall).
+    'crane_ride_pauldrons_test',  # Both pauldrons ridden from behind the gantry to the shoulders (crane ride clearance).
+    'crane_ride_head_test',  # The head's five pieces ridden from behind the gantry to the Heavy Module Bay (crane ride clearance).
+    'chest_base_input_test',  # Both of the chest's side beams flown onto its lift by real input; saves and the lift's refusals on the way.
+    'chest_base_refusals_input_test',  # What the beams' crane trips say with the lift lowered, the gantry in the way, or a trolley where the platform lands, by real input.
+    'chest_lift_ground_test',  # Nothing stands in the chest lift's ground in any stage of the picker.
+    'chest_lift_guard_input_test',  # What stops the chest lift and the open pit's edge; a save on its moving plate.
+    'floor_hoist_edge_input_test',  # A part on the floor hoist swung onto low crates, the mobile platform and the parts trolley: never inside, S and the pump take it off, not stood on what rolls.
+    'floor_hoist_input_test',  # The floor hoist by real input: rolled, pumped, a part hooked, carried, saved and set down.
+    'floor_hoist_rack_input_test',  # A part hooked out of an open-fronted rack under a deck, drawn out touching nothing, stood on the floor.
+    'floor_hoist_stops_input_test',  # What stops the floor hoist: the player under its arm, the open pit, a crate; its part on the lift's plate.
+    'chest_lift_input_test',  # The chest lift by real input: Down held onto the plate, the ride, the ladder out, Up, the cable's end.
     'crane_ride_right_leg_test',  # The right leg's trips' ends; the right shin ridden (crane ride clearance).
-    'crane_teleport_test',  # The crane console brings the player aboard from every phase of the hip's trip, live and reloaded (softlock, playtest 2026-12-24).
+    'crane_teleporter_test',  # The teleporter walked onto from the hall by real keys, pressed, and the player on the crane; the rail stops who comes from behind; no waiting crane over the pad.
+    'crane_teleport_test',  # The crane teleporter brings the player aboard from every phase of the hip's trip, live and reloaded (softlock, playtest 2026-12-24).
     'crane_teleport_input_test',  # The report itself by real input: the shin picked up, a jump off at height, the console, E, and the shin landed.
     'crane_console_refusal_test',  # The console names the place its hook needs, and tells a rolling leg to go on (teleport review, 2026-12-24).
     'crane_controls_test',  # The platform's controls from the arrival spot on every trip: beside the rider, in reach, hiding neither load nor receiver (playtest 2026-12-24).
@@ -30,23 +44,24 @@ ROUTINE = (
     'foot_aim_visibility_test',  # Foot pages' aim points visible (FA-02 Phase 1 review).
     'leg_aim_visibility_test',  # Left leg's ankle and plug aims clear of the foot (FA-02 Phase 2 review); its ankle braces clear the foot (phase 3 review).
     'leg_armour_test',  # Left leg armour: order, coverage, each plate's path and its model (playtest 2026-12-24: it popped on).
-    'leg_armour_gantry_test',  # The plates fitted on the hanging leg: undo in play, way in, and real aim and clicks from the deck.
+    'leg_armour_gantry_test',  # The plates fitted on the hanging leg: way in, and real aim and clicks from the deck.
     'leg_armour_ride_test',  # The outer thigh plate ridden in to the hanging leg and screwed on from the decks.
     'leg_save_test',  # The left leg part-built, finished on the rig and docked through the game's own save and load.
     'leg_save_docked_test',  # leg_save_test's finished leg goes on to its dock, saved and loaded at both ends.
-    'shin_wiring_input_test',  # The shin's socket, harness, clamps and latches by real aim, clicks and E; refusals, undo and the clamp's drawn latch.
+    'shin_wiring_input_test',  # The shin's socket, harness, clamps and latches by real aim, clicks and E; refusals and the clamp's drawn latch.
     'calf_armour_input_test',  # The left calf's side stays, inner shell and inner hatch by real input, a half-fastened save, and what holds what.
     'knee_bracket_input_test',  # The knee cylinders' upper brackets, carried in under the beam and bolted on from the floor by hand.
     'rear_up_ride_test',  # The engine cradle's trip by hand: the left leg turned rear up, the ride, both walkways climbed and ridden HIGH, its bolts, saves on the hook and half bolted.
     'rear_up_return_test',  # The way back by hand: both front stays from under the leg, then the leg rolled front up and lowered.
     'leg_armour_input_test',  # The hip end, both thigh stays by hand and the inner plate by crane, by real input; part-built save.
-    'leg_armour_knee_input_test',  # Its second half: the knee's plates and the kneecap bracket, their undo and their merged drawing.
+    'leg_armour_knee_input_test',  # Its second half: the knee's plates and the kneecap bracket, their merged drawing.
     'leg_aim_visibility_right_test',  # The same for the right leg on the prepared right foot.
     'hip_cylinder_aim_visibility_test',  # Barrels carried onto the workbenches' long holds by the player; cartridge aims visible and in reach (playtest, 2026-12-22).
     'model_location_writes_test',
     'equipment_motion_test',
     'eye_bearing_access_test',
     'gantry_dressing_test',
+    'hangar_shell_clear_test',  # The hall's wall steel is clear of equipment, decks and crane trips in the foot stage.
     'gantry_fronts_test',
     'gantry_grip_test',
     'gantry_layout_test',
@@ -55,19 +70,40 @@ ROUTINE = (
     'held_control_test',
     'foot_jig_input_test',  # The foot jig's hand controls by real input, foot_drives to the hand-off (tactile controls pilot).
     'foot_prop_input_test',  # The core prop's hand chain by real input over its whole travel: PREP, then the hard stop at the pin line (K01-K04).
-    'joined_undo_test',  # Z on the forefoot once joined: what was fitted since comes off, what its place needs stays on.
     'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
     'core_build_content_test',  # Playable coils, leads and earth cap: stock, pages, poses, the core_coils stage.
     'core_parts_test',
     'coil_winder_input_test',  # The first coil's strip got on by real input: tube to stand, two pages, reel clipped on (refused while stand B holds work), what the reel holds.
-    'coil_winding_input_test',  # Its inner layer by real input: tipped, hold TURN, let go, the sleeve refused, undo and clip on again.
-    'coil_outer_input_test',  # The layer sleeve by hand, then the outer layer from stock by the first hold, undone and wound.
+    'coil_winding_input_test',  # Its inner layer by real input: tipped, hold TURN, let go, the sleeve refused.
+    'coil_outer_input_test',  # The layer sleeve by hand, then the outer layer from stock by the first hold, wound.
     'coil_winder_finish_input_test',  # Cover, shoe and straps by real input to the finished coil, all from the bench's front.
     'coil_leads_input_test',  # A lead built and locked by drag.
     'coil_second_input_test',  # With a coil finished, the last coil winds at three turns a second and its outer layer page ticks.
     'rack_coil_input_test',  # The waiting rack by real input, coils: bare tubes lift bare, one clicked back bare, a finished coil swapped for by E and clicked back.
     'rack_lead_input_test',  # The same for the leads and earth cap.
+    'chest_racks_test',  # The chest's 39 largest pieces on their floor racks: each on its rack, offered from a walkway, room for the hoist, the pile going down piece by piece (W8).
+    'chest_storage_test',  # Aisle 6's new half: every chest part on its shelf taken by real input from the aisle, the machine's ones refused by name (I1).
+    'chest_base_cross_input_test',  # The chest base's cross beams flown from the chest rack into the side beams by real input.
+    'chest_base_hoist_input_test',  # The chest base's rear feet hung on the floor hoist and rolled into the base by real input.
+    'chest_base_posts_input_test',  # The chest base's leg posts off their shelf in aisle 6 on the hoist's lift pin, out of the aisle, over their blades and home by real input.
+    'chest_base_trolley_input_test',  # The chest base's keel and flange floors from their shelves over the parts trolley into the base by real input.
+    'chest_base_legs_input_test',  # The chest base's hand-built leg pages, from the feet's pins to the tie rods, by real input.
+    'chest_base_track_input_test',  # The chest base's hand-built track pages, from the arms to the plank bearers, by real input.
+    'chest_base_beams_input_test',  # The chest base's track beams from their shelf over the parts trolley onto the hoist's hook and down onto the arms by real input.
+    'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
+    'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
+    'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
+    'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
+    'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift.
+    'leg_engine_storage_test',  # Aisles 1 and 5: loose EA parts on their shelves, EB prepared on its stand.
+    'core_shell_input_test',  # The core shell by real input: INSERT, the narrow keel rail onto the saddles and off, all three pages, refusals, save and load.
+    'core_recovery_test',  # Shell before the crane, backpack inserts after it, including saves with a partial or finished shell trapped on the rig.
+    'core_clamps_input_test',  # The core's lid clamps by real input: INSERT, the grip, Down and Up, every refusal, and what the backpack and the crane wait for.
+    'core_crane_ends_test',  # The crane's bridge and yoke on the core: on from behind the flange, clear in its notches, over the rig and into the chest.
+    'core_pages_lit_test',  # The core's delivery pages ridden end to end: every objective has a control or target lit on every frame.
     'core_storage_test',  # The power core's shelves and waiting rack: every part taken by real input, each finished piece on and off its place (W3b).
+    'shelf_aim_test',  # Every stocked shelf: a first look at its card takes it, and 28 looks at its middle (split from core_storage_test).
+    'shelf_aim_deep_test',  # The other half of those looks: the hips', the limbs', the core shell's and the legs' shelves.
     'hip_build_content_test',
     'hip_build_drive_test',
     'hip_order_freedom_test',
@@ -99,7 +135,7 @@ ROUTINE = (
     'knee_ram_input_test',  # The left knee axle driven home by hand: weak and whole swings, the view, the cap's gate, the ram coming and going.
     'knee_ram_input_right_test',  # The same on the right leg.
     'knee_ram_carry_test',  # The right axle held turned for its leg, in from every spot on its walkway; saved and reloaded there.
-    'knee_ram_stops_test',  # The ram let go, paused, stood in the way of, undone, saved and reloaded.
+    'knee_ram_stops_test',  # The ram let go, paused, stood in the way of, saved and reloaded.
     'brace_slide_input_test',  # Both ankle braces slid home by hand (grab handle, snap and lock), cued row by row (rig redesign ⑧).
     'hip_rig_cue_test',  # Every hip rig row on the normal path cued and worked by hand: wheels, keel slide, plugs, waist locks, screws (rig redesign step 4).
     'hip_rig_look_test',  # The hip rig's drawn structure passes through nothing along every stroke: sockets turned and lifted, keel on the drawer, handles, coplanar faces, budget (rig look).
@@ -114,6 +150,8 @@ ROUTINE = (
     'manual_completion_test',
     'manual_control_guidance_test',
     'manual_placement_guidance_test',
+    'keel_manifold_input_test',  # The hip manifold from its shelf into the pulled-out keel by real input (2026-12-25: its housing hid the seat from everywhere).
+    'adapter_stand_input_test',  # The roll adapter lit on its table, taken by E, a stand lit and clicked onto (2026-12-25: every stand refused it).
     'placement_approach_test',  # F01's rail reaches its green seat from stands round the Foot cradle; refusals name things (playtest 2026-12-23).
     'sole_placement_test',  # P04's heel pad clicks in with the foot rolled: parts pushed in level under a clamp (geometry review, 2026-12-23).
     'manual_load_cue_test',  # A build set on a machine by hand (foot F03, K02) glows where it lies, then its place glows and turns green (playtest 2026-12-25).
@@ -136,7 +174,7 @@ ROUTINE = (
     'platform_kit_test',  # Every stair a hidden ramp, walked up and down with W and Shift+W; rails; walkway drop bars (rig redesign 2B).
     'parts_trolley_cart_test',  # The leg cart with its leg stops short of a parked parts trolley, by the player's keys.
     'parts_trolley_floor_test',  # The parts trolley run with Shift into shelves and ramps, mashed about in corners and brought out, reached from a bench, saved from the menu and launched again.
-    'parts_trolley_input_test',  # The parts trolley by keys and mouse: loaded at the hall, pushed to the benches, a part taken off and fitted, walls, a shelf stop, and undo back to its place or its shelf.
+    'parts_trolley_input_test',  # The parts trolley by keys and mouse: loaded at the hall, pushed to the benches, a part taken off and fitted, walls, a shelf stop.
     'parts_trolley_machines_test',  # The foot rig, mobile platform, hip rig drawer, crane and work lift stop short of a parked parts trolley and name it.
     'parts_trolley_test',  # The parts trolley's packing, model rules, saves, lamps and its clear place.
     'parts_trolley_look_test',  # Its model: own nodes for what moves, parts lie on it with no gap, casters trail and roll, surfaces and triangles.
@@ -161,6 +199,8 @@ ROUTINE = (
     'targeting_candidates_test',
     'wrong_part_refusal_test',  # Every page's pocket parts clicked with each lookalike: the refusal names the right part (playtest 2026-12-24).
     'wrong_part_input_test',  # The wrong screw at a highlighted hole on the live game: prompt, click, card mark, lit control.
+    'test_chest_parts',
+    'test_leg_engine_parts',
     'test_core_parts',
     'test_foot_sources',  # FA-02 identity contract, part frames and placeholders (fa02-identity-switch-plan.md §8).
     'test_play_command',
@@ -174,8 +214,10 @@ ROUTINE = (
     'state_test',
     'supported_model_test',
     'wide_elevators_test',
+    'lift_landings_test',
     'workshop_smoke_test',
     'workshop_surfaces_test',
+    'workshop_paint_test',
     'zone_register_test',
     # Last: GitHub deals the staged cases out in this order, and one put in the middle moves all those
     # after it to another part (the long stage fixtures then ran out of time together).
@@ -183,21 +225,46 @@ ROUTINE = (
     'foot_rig_refusals_dock_test',  # The same through the left leg's dock and the right leg's build.
     'foot_rig_refusals_right_dock_test',  # The same with the right leg turned over and docked.
     'knee_cylinder_fit_test',  # Both finished knee cylinders carried up the walkways and pinned into the leg by hand; unpinned, they hold the leg still.
+    'keeper_rope_input_test',  # Both backpack hinges' pins and keepers lit and fitted from the rear ropes by keys and mouse (2026-12-26: the keepers were hidden from everywhere).
+    'drive_keeper_input_test',  # Shoulder drive 1's lower keeper, the same from a front rope.
     'backpack_struts_input_test',  # "Attach the backpack struts" from the rear ropes by keys and mouse; stands for the page's nine known reach findings.
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
+    'leg_engine_bench_test',  # A calf engine from its bare bulkhead to the crank's first turn by real input: every place seen from the bench's front, turned only where the page says so; saved and lifted.
+    'leg_engine_throttle_test',  # The same engine from its metering valves to the carbon lining; the plug's rings go on at the next bench and it is carried over.
+    'leg_engine_interlock_test',  # Free spring return before the chamber is pinned, proof with it secured and retest.
+    'leg_engine_chamber_test',  # Its chamber sealed, carried over and pinned all round; the throat opened by the knob and shut by its spring; saved.
+    'leg_engine_bell_test',  # Its bell from the bare liner on the next bench to the clamp round its joint.
+    'leg_engine_trolley_test',  # The twelve carbon bricks on one parts trolley, from aisle 1 to the engine on the bench.
+    'leg_engine_arc_test',  # The manual's turn arc on the half-built engine, followed by the TURN dial alone from either side until each place is in sight.
+    'calf_engine_ride_test',  # Ridden pickup, tipped approach, release and the ring screws on both real engines.
+    'leg_engine_head_test',  # Its belt, motor, ignition, cover and valve block, then TURN and TILT for crane pickup.
     # Split from the coil suites.
-    'rack_last_coil_input_test',  # The last untouched coil at the rack: built by hand, undone and swapped, parts taken off the floor and the trolley, refused by name.
+    'rack_last_coil_input_test',  # The last untouched coil at the rack: built by hand, swapped, parts taken off the floor and the trolley, refused by name.
+    'coil_bench_room_input_test',  # Room on the benches: what to move glows, then where it goes; never a stand in the locked room.
     'coil_cap_input_test',  # The earth cap built and locked by drag; its locks and a supplied lead's saved and reloaded.
     'coil_winding_save_input_test',  # The inner layer part wound, saved and reloaded by real input, then stopped at twelve.
     'coil_terminals_input_test',  # The first coil's two terminals pushed in and screwed down by real input.
-    'coil_undo_input_test',  # Z at a coil's winding dial, wound or part wound, its stand's TILT or a lead's lock knob undoes that build, not the manual's step.
     'service_block_input_test',  # The leg's service block, clips and service loop carried up the walkways and bolted on by hand, front up.
-    'manifold_input_test',  # The feed manifold and the inner lower knee bracket ridden up to HIGH and bolted on by hand, the leg rear up.
+    'chest_services_input_test',  # Both chest service plugs from their drawer to the hip's side from the rear ropes, by keys and mouse; the manual goes on.
+    'walkway_fetch_input_test',  # The left leg's pages up on a walkway light the part's shelf first, and the lever once it is in hand; the lever thrown with it held (2026-12-25).
+    'cylinder_bench_room_input_test',  # All four benches full of finished hip cylinders: the one to move glows, then its place on the parts table, or on the floor in front with that full (2026-12-26).
+    'cylinder_set_down_input_test',  # A cylinder out of the way comes down when the part under it is taken, a filled place passes its glow on, and a washer pocketed looks for no room (2026-12-26).
+    'save_player_place_test',  # The next launch puts the player where they saved: mid-hall, and where the parts trolley was before it was pushed (2026-12-26).
+    'foot_rig_crane_input_test',  # The foot rig stopped by the crane on the right leg's dock: its refusal lights the crane teleporter, whose E clears it (2026-12-26).
+    'coil_strap_tilt_input_test',  # A coil strap's seat under the winding from every place along the bench: it asks for the tilt, lights the wheel and then fits (2026-12-26).
+    'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
+    'manifold_input_test',  # The feed manifold, the outer hoses and the inner lower knee bracket ridden up to HIGH and fitted by hand, the leg rear up.
+    'thigh_lines_input_test',  # The thigh pipes and harness carried up to LOW and pushed in by hand, the harness off and on again.
+    'thigh_clamps_input_test',  # V08 from the two side clamp drawers through the last clamp bolt.
+    'line_couplings_input_test',  # The inner hoses' ride: their drawer lit before the lever up the stair, pipe and hose nuts wound on with the mouse.
+    'coupling_return_input_test',  # A hose nut half wound saved and reloaded; one loosened and tightened again.
+    'hose_ends_input_test',  # Hose ends and sensor leads pushed on from the floor under the knee, the leg front up.
 )
 
 DIAGNOSTIC = (
+    'hangar_shell_stages_test',  # hangar_shell_clear_test in every build stage.
     'hip_reach_audit_test',  # Expensive: reach and sight for every hip connection and rig control.
     'hip_order_probe_test',  # Expensive: two staged runs with the hip and first leg out of stage order.
     'foot_render_test',  # Cheap isolated fixture; explicitly opt-in, never routine.
@@ -240,6 +307,12 @@ DIAGNOSTIC = (
 # it (tests/kit/stage_fixtures.gd, made once per run) instead of each staging
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
+    'core_pages_lit_test': 'core_shell',
+    'core_crane_ends_test': 'core',
+    'core_clamps_input_test': 'core_shell',
+    'core_shell_input_test': 'core_shell',
+    'core_recovery_test': 'core_shell',
+    'hangar_shell_clear_test': 'foot',
     'core_build_content_test': 'core_coils',
     'coil_winder_input_test': 'core_coils',
     'coil_winding_input_test': 'core_coils',
@@ -247,10 +320,10 @@ STAGED = {
     'coil_second_input_test': 'core_coils',
     'coil_winder_finish_input_test': 'core_coils',
     'coil_leads_input_test': 'core_coils',
+    'coil_bench_room_input_test': 'core_coils',
     'coil_cap_input_test': 'core_coils',
     'coil_winding_save_input_test': 'core_coils',
     'coil_terminals_input_test': 'core_coils',
-    'coil_undo_input_test': 'core_coils',
     'rack_coil_input_test': 'core_coils',
     'rack_lead_input_test': 'core_coils',
     'rack_last_coil_input_test': 'core_coils',
@@ -259,10 +332,36 @@ STAGED = {
     'crane_ride_release_test': 'pelvis_seated',
     'crane_ride_routes_test': 'left_leg_build',
     'crane_ride_clearance_test': 'foot',
+    'chest_base_input_test': 'chest_base',
+    'chest_base_cross_input_test': 'chest_base',
+    'chest_base_hoist_input_test': 'chest_base',
+    'chest_base_posts_input_test': 'chest_base',
+    'chest_base_trolley_input_test': 'chest_base',
+    'chest_base_hand_input_test': 'chest_base',
+    'chest_base_track_input_test': 'chest_base',
+    'chest_base_beams_input_test': 'chest_base',
+    'chest_base_deck_input_test': 'chest_base',
+    'chest_base_down_input_test': 'chest_base',
+    'chest_base_ledges_input_test': 'chest_base',
+    'chest_base_spine_input_test': 'chest_base',
+    'chest_base_legs_input_test': 'chest_base',
+    'chest_base_refusals_input_test': 'chest_base',
+    'chest_lift_ground_test': 'foot',
+    'chest_lift_guard_input_test': 'foot',
+    'chest_lift_input_test': 'foot',
+    'floor_hoist_edge_input_test': 'foot',
+    'floor_hoist_input_test': 'foot',
+    'floor_hoist_rack_input_test': 'foot',
+    'floor_hoist_stops_input_test': 'foot',
     'crane_ride_hip_frame_test': 'hip_frame',
     'crane_ride_hip_waist_test': 'hip_waist',
     'crane_ride_legs_test': 'left_leg_build',
     'crane_ride_right_leg_test': 'right_leg_build',
+    'crane_ride_arm_rig_test': 'left_arm',
+    'crane_ride_arm_store_test': 'right_arm',
+    'crane_ride_pauldrons_test': 'pauldrons',
+    'crane_ride_head_test': 'head',
+    'crane_teleporter_test': 'pelvis',
     'crane_teleport_test': 'pelvis',
     'crane_teleport_input_test': 'left_leg_build',
     'crane_console_refusal_test': 'left_leg_dock',
@@ -271,6 +370,7 @@ STAGED = {
     'parts_trolley_look_test': 'foot',
     'parts_trolley_floor_test': 'foot',
     'parts_trolley_input_test': 'foot',
+    'leg_engine_trolley_test': 'foot',
     'parts_trolley_machines_test': 'left_leg_build',
     'parts_trolley_cart_test': 'left_leg_dock',
     'foot_rig_test': 'actuator',
@@ -282,6 +382,7 @@ STAGED = {
     'leg_armour_knee_input_test': 'left_leg_build',
     'calf_armour_input_test': 'left_leg_build',
     'knee_bracket_input_test': 'left_leg_build',
+    'calf_engine_ride_test': 'left_calf',
     'rear_up_ride_test': 'left_leg_build',
     'rear_up_return_test': 'left_leg_build',
     'leg_save_test': 'left_leg_build',
@@ -292,7 +393,20 @@ STAGED = {
     'knee_cylinder_bench_test': 'left_leg_build',
     'knee_cylinder_fit_test': 'left_leg_build',
     'service_block_input_test': 'left_leg_build',
+    'walkway_fetch_input_test': 'left_leg_build',
+    'cylinder_bench_room_input_test': 'hip_cylinders_a',
+    'cylinder_set_down_input_test': 'hip_cylinders_a',
+    'save_player_place_test': 'pelvis',
+    'foot_rig_crane_input_test': 'right_leg_build',
+    'coil_strap_tilt_input_test': 'core_coils',
+    'adapter_stand_input_test': 'actuator',
+    'keel_manifold_input_test': 'hip_frame',
     'manifold_input_test': 'left_leg_build',
+    'thigh_lines_input_test': 'left_leg_build',
+    'thigh_clamps_input_test': 'left_leg_build',
+    'line_couplings_input_test': 'left_leg_build',
+    'coupling_return_input_test': 'left_leg_build',
+    'hose_ends_input_test': 'left_leg_build',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
     'leg_rig_dock_input_test': 'left_leg_dock',
@@ -306,6 +420,9 @@ STAGED = {
     'foot_rig_ghost_test': 'left_leg_build',
     'foot_rig_ghost_dock_test': 'hip_cylinders_a',
     'backpack_struts_input_test': 'backpack',
+    'keeper_rope_input_test': 'backpack',
+    'drive_keeper_input_test': 'left_arm',
+    'chest_services_input_test': 'chest',
     'foot_rig_ghost_right_test': 'right_leg_build',
     'foot_rig_ghost_cradle_test': 'foot_sole',
     'leg_ride_dock_test': 'left_leg_dock',
@@ -333,7 +450,6 @@ STAGED = {
     'foot_jig_input_test': 'foot_drives',
     'wrong_part_input_test': 'foot_drives',
     'foot_prop_input_test': 'actuator',
-    'joined_undo_test': 'foot_drives',
     'manual_load_cue_test': 'foot',
     'manual_load_cue_ring_test': 'actuator',
     'manual_pickup_cue_test': 'foot',
@@ -347,6 +463,7 @@ STAGED = {
     'rig_support_chain_test': 'foot',
     'rig_handle_models_test': 'foot',
     'manual_order_test': 'foot',
+    'empty_stands_test': 'complete',
 }
 
 
@@ -358,3 +475,64 @@ FULL_MESHES = (
     'parts_hall_test',
     'visual_models_test',
 )
+
+
+# Every manual page shows the player where to go (tests/kit/manual_walk.gd): one
+# routine case a stage, from its staged save, long stages in page ranges. A page
+# or objective never reached fails. Stages new to build-stages.json go here too.
+CUE_WALKS = {
+    'cue_foot': 'foot',
+    'cue_actuator': 'actuator',
+    'cue_foot_drives_1': 'foot_drives:1:16',
+    'cue_foot_drives_2': 'foot_drives:17:9999',
+    'cue_foot_sole': 'foot_sole',
+    'cue_hip_frame': 'hip_frame',
+    'cue_hip_waist': 'hip_waist',
+    'cue_hip_armour': 'hip_armour',
+    'cue_pelvis': 'pelvis',
+    'cue_left_leg_build_1': 'left_leg_build:1:12',
+    'cue_left_leg_build_2': 'left_leg_build:13:24',
+    'cue_left_leg_build_3': 'left_leg_build:25:34',
+    'cue_left_leg_build_4': 'left_leg_build:35:44',
+    'cue_left_leg_build_5': 'left_leg_build:45:48',
+    'cue_left_leg_build_6': 'left_leg_build:49:50',
+    'cue_left_leg_build_7': 'left_leg_build:51:9999',
+    'cue_left_calf_1': 'left_calf:1:2',
+    'cue_left_calf_2': 'left_calf:3:6',
+    'cue_left_calf_3': 'left_calf:7:8',
+    'cue_left_calf_4': 'left_calf:9:10',
+    'cue_left_calf_5': 'left_calf:11:13',
+    'cue_left_calf_6': 'left_calf:14:16',
+    'cue_left_calf_7': 'left_calf:17:18',
+    'cue_left_calf_8': 'left_calf:19:9999',
+    'cue_hip_cylinders_a': 'hip_cylinders_a',
+    'cue_left_leg_dock_1': 'left_leg_dock:1:10',
+    'cue_left_leg_dock_2': 'left_leg_dock:11:9999',
+    'cue_right_leg_build': 'right_leg_build',
+    'cue_hip_cylinders_b': 'hip_cylinders_b',
+    'cue_right_leg_dock_1': 'right_leg_dock:1:10',
+    'cue_right_leg_dock_2': 'right_leg_dock:11:9999',
+    'cue_chest': 'chest',
+    'cue_chest_base': 'chest_base',
+    'cue_chest_base_legs_1': 'chest_base_legs:1:9',
+    'cue_chest_base_legs_2': 'chest_base_legs:10:9999',
+    'cue_chest_base_floor_1': 'chest_base_floor:1:9',
+    'cue_chest_base_floor_2': 'chest_base_floor:10:9999',
+    'cue_core_shell': 'core_shell',
+    'cue_core_coils_1': 'core_coils:1:11',
+    'cue_core_coils_2': 'core_coils:12:23',
+    'cue_core_coils_3': 'core_coils:24:32',
+    'cue_core_coils_4': 'core_coils:33:9999',
+    'cue_core': 'core',
+    'cue_backpack': 'backpack',
+    'cue_left_arm': 'left_arm',
+    'cue_right_arm': 'right_arm',
+    'cue_pauldrons': 'pauldrons',
+    'cue_head': 'head',
+    'cue_head_sensors': 'head_sensors',
+    'cue_leg_engine_1': 'leg_engine:1:9',
+    'cue_leg_engine_2': 'leg_engine:10:17',
+    'cue_leg_engine_3': 'leg_engine:18:9999',
+}
+ROUTINE += tuple(CUE_WALKS)
+STAGED |= {name: walk.split(':')[0] for name, walk in CUE_WALKS.items()}

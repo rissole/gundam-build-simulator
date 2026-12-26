@@ -15,32 +15,13 @@ func _initialize() -> void:
 
 func run() -> void:
 	var started := Time.get_ticks_msec()
-	var game = Fixture.new()
-	game.name = "SurfaceFixture"
-	root.add_child(game)
-	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/workshop-layout.json")).workshop
-	var world = Blockout.new()
-	world.name = "Blockout"
-	game.add_child(world)
-	world.setup(game, spec)
-	var lifts: Array = []
-	for side in spec.elevators:
-		var data: Dictionary = spec.elevators[side]
-		var lift = Lift.new()
-		lift.name = side
-		game.add_child(lift)
-		var stops: Array[float] = []
-		stops.assign(data.levels)
-		lift.setup(game, side, AssemblyRuntime.vec(data.origin), Vector2(data.size[0], data.size[1]), stops, data)
-		lifts.append(lift)
-	var platform = Platform.new()
-	platform.name = "MobilePlatform"
-	game.add_child(platform)
-	platform.setup(game, spec.mobile_platform)
-	var access = Access.new()
-	game.add_child(access)
-	access.setup(game, world)
-	Dressing.new().build(world, lifts)
+	var scene := build_scene()
+	var game = scene.game
+	var spec: Dictionary = scene.spec
+	var world = scene.world
+	var access = scene.access
+	var lifts: Array = scene.lifts
+	var platform = scene.platform
 	var meshes: Array[MeshInstance3D] = []
 	collect(game, meshes)
 	var poses: Array[Dictionary] = []
@@ -96,3 +77,32 @@ func collect(node: Node, meshes: Array[MeshInstance3D]) -> void:
 		meshes.append(node)
 	for child in node.get_children():
 		collect(child, meshes)
+
+func build_scene() -> Dictionary:
+	var game = Fixture.new()
+	game.name = "SurfaceFixture"
+	root.add_child(game)
+	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/workshop-layout.json")).workshop
+	var world = Blockout.new()
+	world.name = "Blockout"
+	game.add_child(world)
+	world.setup(game, spec)
+	var lifts: Array = []
+	for side in spec.elevators:
+		var data: Dictionary = spec.elevators[side]
+		var lift = Lift.new()
+		lift.name = side
+		game.add_child(lift)
+		var stops: Array[float] = []
+		stops.assign(data.levels)
+		lift.setup(game, side, AssemblyRuntime.vec(data.origin), Vector2(data.size[0], data.size[1]), stops, data)
+		lifts.append(lift)
+	var platform = Platform.new()
+	platform.name = "MobilePlatform"
+	game.add_child(platform)
+	platform.setup(game, spec.mobile_platform)
+	var access = Access.new()
+	game.add_child(access)
+	access.setup(game, world)
+	Dressing.new().build(world, lifts)
+	return {"game":game,"spec":spec,"world":world,"access":access,"lifts":lifts,"platform":platform}

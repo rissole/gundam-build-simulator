@@ -83,7 +83,7 @@ func departure_error() -> String:
 	if not motion.is_empty():return "Finish the backpack operation before moving the crane."
 	if _crane().attached_count()==0 and retained():return ""
 	if rigged() and angle==0 and struts==[0.0,0.0] and not _any(spec.hinge_slots+spec.strut_slots+spec.service_slots):return ""
-	return "Close the backpack, or undo its connections first."
+	return "Close the backpack first."
 func depart() -> void:
 	if _crane().attached_count()==2:
 		active=false
@@ -302,7 +302,7 @@ func motion_error(next_angle: float,next_struts: Array) -> String:
 	var groups=[{"shapes":shapes,"margin":.0001,"error":"Clear the moving backpack ({collider})."},
 		{"shapes_at":func(frame: Transform3D,p: float)->Array:return strut_solids(frame,[lerpf(struts[0],next_struts[0],p),lerpf(struts[1],next_struts[1],p)]),"margin":.0001,"error":"Clear the backpack strut ({collider})."},
 		{"shapes_at":func(frame: Transform3D,_p: float)->Array:return _crane().rig_solids(frame,Vector3.UP*.06*tension) if rigged() else [],"margin":.001,"error":"Clear the backpack rigging ({collider})."},
-		{"shapes_at":func(frame: Transform3D,p: float)->Array:return service_solids(frame,lerpf(angle,next_angle,p)),"margin":.0001,"error":"Clear the protected backpack services ({collider})."}]
+		{"shapes_at":func(frame: Transform3D,p: float)->Array:return service_solids(frame,lerpf(angle,next_angle,p)),"margin":.0001,"error":"Clear the backpack hoses ({collider})."}]
 	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(Sweep.steps(from,to,3,.01),ceili(maxf(absf(next_struts[0]-struts[0]),absf(next_struts[1]-struts[1]))*350)),func(p: float)->Transform3D:return from.interpolate_with(to,p),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 
 func physics(delta: float) -> void:
@@ -374,18 +374,6 @@ func placement_error(owner: String,sid: String) -> String:
 	if not _carried():return "Keep both magnetic connectors on during pin work."
 	if "strut_" in sid and struts[sid.right(1).to_int()-1]!=1:return "Extend this strut to its chest clevis first."
 	return ""
-func undo(owner: String) -> Dictionary:
-	if owner!=spec.owner or game.model.assemblies[owner].history.is_empty():return {"handled":false,"error":""}
-	var sid: String=game.model.assemblies[owner].history.back().slot
-	if sid!=spec.slot and not sid.begins_with("backpack/"):return {"handled":false,"error":""}
-	var error=""
-	if sid in spec.service_slots:error=placement_error(owner,sid)
-	elif sid==spec.slot:error="Raise the crane to lift the unfastened open backpack."
-	else:
-		error=placement_error(owner,sid)
-		if error.is_empty() and (_any(spec.service_slots) or locks.any(func(v):return v)):error="Disconnect both services and release both open locks before undoing retention."
-		if error.is_empty() and sid in spec.hinge_slots and (_any(spec.strut_slots) or struts!=[0.0,0.0]):error="Disconnect and retract both struts before undoing hinges."
-	return {"handled":not error.is_empty(),"error":error}
 func status_text() -> String:
 	return "BACKPACK / "+("awaiting delivery" if not active else "moving" if moving else "closed" if angle==1 else "open" if angle==0 else "stopped partway")+"\n"+(blocked_reason if not blocked_reason.is_empty() else "%d / 2 open locks · %d / 2 lower latches"%[locks.count(true),latches.count(true)])
 func capture() -> Dictionary:return {"version":1,"active":active,"angle":angle,"goal":goal,"tension":tension,"struts":struts.duplicate(),"strut_goals":strut_goals.duplicate(),"locks":locks.duplicate(),"latches":latches.duplicate(),"covers":covers.duplicate(),"motion":motion,"moving":moving}

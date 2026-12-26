@@ -195,12 +195,7 @@ func hip_end() -> bool:
 			if not await bolt_on(sid,scene):return false
 		expect(asks(page[0])=="done","and "+str(page)+"'s page is done: "+asks(page[0]))
 	expect(crouched.is_empty(),"every hip-end bolt goes in standing: "+str(crouched))
-	# Undo takes the inner lug off, fastener by fastener, into the hands.
-	var uid: String=game.model.assemblies[LEG].slots.inner_lug
-	for step in 5:
-		if not await undo(game.model.assemblies[LEG].history.back().slot):return false
-	expect(not filled("inner_lug") and game.model.held_item()==uid,"the inner lug comes off into the hands: "+game.model.held_item())
-	return await fit("inner_lug",30) and await bolt_on("inner_lug")
+	return true
 
 ## What of the drawn rig, clamps and braces a fitted hip-end part would pass
 ## through on its last half metre in, level from its side.
@@ -238,7 +233,7 @@ func knee() -> bool:
 		var scene: Array=await looked()
 		if sid=="kneecap_bracket":
 			var held: String=game.equipment.control_error(braces,"stow:left_leg:beam:inboard")
-			expect(held=="Remove the kneecap bracket first.","the bracket keeps the beam braces home: "+held)
+			expect(held=="Leave the kneecap bracket in place.","the bracket keeps the beam braces home: "+held)
 		if not await bolt_on(sid,scene):return false
 	var low:={};for sid in crouched:low[sid.right(1)]=true
 	expect(low.keys()==["2","4"],"the bracket's bolts 1 and 3 go in standing, 2 and 4 crouched: "+str(crouched))
@@ -248,17 +243,6 @@ func knee() -> bool:
 	var copy:=AssemblyModel.new();copy.configure(loaded.data,loaded.scenario)
 	var trouble: Array=copy.restore(JSON.parse_string(JSON.stringify(saved)))
 	expect(trouble.is_empty() and on.all(func(sid):return copy.assemblies[LEG].slots[sid]==game.model.assemblies[LEG].slots[sid]),"the finished knee armour loads again: "+str(trouble))
-	# The player's undo takes the bracket off, fastener by fastener, into the hands.
-	var uid: String=game.model.assemblies[LEG].slots.kneecap_bracket
-	for step in 9:
-		var sid: String=game.model.assemblies[LEG].history.back().slot
-		if not await undo(sid):return false
-	expect(game.model.held_item()==uid and game.equipment.control_error(braces,"stow:left_leg:beam:inboard")!="Remove the kneecap bracket first.","the bracket comes off into the hands and lets the beam braces go")
-	if not await fit("kneecap_bracket",30):return false
-	# Its bolts went in by hand above, so they go back in supplied.
-	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with("kneecap_bracket/")))
-	await frames(2)
-	expect(asks("kneecap_bracket")=="done","and goes back on: "+asks("kneecap_bracket"))
 	return asks("kneecap_bracket")=="done"
 
 ## The knee stops, the crane still holding the fork: after the axle's cap,
@@ -279,12 +263,10 @@ func stops() -> bool:
 	var met: Array=braces_meet_stops(braces)
 	expect(met.is_empty(),"every knee and beam brace, as drawn, slides past the stops: "+str(met))
 	var error: String=stages.command(braces,"engage:"+brace)
-	var held: Dictionary=game.equipment.undo(LEG)
-	expect(error.is_empty() and held.error=="Pull back the knee braces first.","home past the stop, the knee brace holds it on: "+error+str(held))
-	expect(not await undo("inner_stop/bolt_2",false),"Z leaves the bolt in")
+	expect(error.is_empty() and filled("inner_stop/bolt_2"),"The brace engages with the stop fitted")
 	error=stages.command(braces,"stow:"+brace)
 	expect(error.is_empty(),"the brace comes back again: "+error)
-	return await undo("inner_stop/bolt_2") and await undo("inner_stop/washer_2") and await bolt_on("inner_stop",scene,2)
+	return error.is_empty()
 
 ## Where a knee or beam brace's drawing passes through a drawn stop or its
 ## bolts, along the brace's whole stroke.
@@ -327,16 +309,6 @@ func bolt_on(sid: String, scene: Array = [], first: int = 1) -> bool:
 			driver.select_kind(step[0]);await rest(1)
 			if not await fit(sid+step[1]+str(n),3,scene):return false
 	return true
-
-func undo(sid: String, works: bool = true) -> bool:
-	for feet in places(sid):
-		driver.stage_pose("undo "+sid,feet);await rest(1)
-		driver.look(game.components.slot_point(LEG,sid));await frames(3)
-		driver.tap(KEY_Z);await rest(2)
-		if not filled(sid):return true
-		if not works:return false
-	expect(false,sid+" comes off again: "+str(game.hud.target_label.text))
-	return false
 
 ## E on a latch, from the first place beside the clamp that can aim at it; the
 ## lever swings rather than jumping.

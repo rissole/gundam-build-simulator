@@ -116,7 +116,7 @@ KEYWAY = box(.08, .1155, .57, .69, CZ-.034, CZ+.034); SLOT = box(-.074, .074, .6
 nose = lambda t: (0, .75+t, 0)
 add("CH-171", "Nose hub", "hub", [rod((0, .58, CZ), Y, .125, .14, .105), rod((0, .62, CZ), Y, .015, .19, .105)], "The socket the core's nose goes into; a groove on one side takes its key", "one screw into each arm", "slides over the sleeve", way=[(0, -.3, 0)], carry="hand", mat="dark", made="cast steel", apart=nose(-.30), cut=[KEYWAY, SLOT]+[c for a in DIAG for c in hole(pol(.165, a, .635), BK, 50, 12)]+[c for a in DIAG for c in hole(pol(.123, a, .711), BK, 25, 8)])
 P[-1].page = "cam"
-ringset("H-12050@hub", "M12 × 50 screw", "hub", lambda a: screw(pol(.165, a, .635), BK, 50, 12), DIAG, "Holds the hub; loose until the gauge has been through", "thread in the arm", "thread", way=[(0, .2, 0)], tool=W, mat="yellow", apart=nose(-.18))
+ringset("C-12050@hub", "M12 × 50 screw", "hub", lambda a: screw(pol(.165, a, .635), BK, 50, 12), DIAG, "Holds the hub; loose until the gauge has been through", "thread in the arm", "thread", way=[(0, .2, 0)], tool=W, mat="yellow", apart=nose(-.18))
 add("CH-172", "Nose ring", "cam", [arc(.0955, .1045, 20, 340, .58, .595)], "Leads the nose in; its mouth is a cone", "pressed into the hub", "tight in the hub", way=[(0, -.2, 0)], tool="mallet", mat="brass", made="bronze", apart=nose(-.42))
 TURN = 22.5; REST = .602
 cam = lambda t: (.065*t, TURN*min(1, t/.55))                                          # how far in, how far round: it turns on the first 36 mm, then goes straight

@@ -495,7 +495,7 @@ def brace_slide():
     r = Part()
     r.lathe("steel", (0, -.06, 0), (0, 1, 0), [(0, .009), (.075, .009)], 10)
     r.lathe("steel", (0, .012, 0), (0, 1, 0), [(0, .014), (.006, .014)], 10)
-    r.span("steel", (-.01, .015, -.004), (.01, .034, .004))
+    r.span("steel", (-.01, .015, -.003), (.01, .034, .003))
     r.torus("graphite", (0, .042, 0), (0, 0, 1), .022, .005, 20, 6)
     pin = obj("Pin", r, (.2175, y+.075, 0), base)
     obj("PinHand", None, (0, .042, 0), pin)
@@ -632,7 +632,7 @@ def hand_wheel(parent=None, at=(0, 0, 0), m=None):
         for sy in (-1, 1):
             p.bolt((sx*.048, sy*.048, .016), (0, 0, 1))
     p.lathe("deep_slate", (0, 0, .014), (0, 0, 1), [(0, .046), (.034, .046), (.046, .036)], 16)
-    p.span("deep_slate", (-.018, .06, 0), (.018, .214, .014), .002)
+    p.span("deep_slate", (-.018, .06, .002), (.018, .214, .014), .002)
     p.bolt((0, .1, .014), (0, 0, 1), .007, .005)
     p.span("slate", (-.024, .2, 0), (.024, .246, .036), .003)
     lamp_c, lamp_a = V(0, .222, .036), V(0, sin(radians(15)), cos(radians(15)))
@@ -830,7 +830,7 @@ def palm_button():
     p.span("deep_slate", (-w/2, 0, -w/2), (w/2, .014, w/2), .002)
     p.span("slate", (-w/2+.006, .013, -w/2+.006), (w/2-.006, h, w/2-.006), .008)
     p.ring_solid("yellow", (0, h-.002, 0), (0, 1, 0), [(0, .15), (.013, .15), (.02, .143)], .122, 24)
-    p.lathe("deep_slate", (0, h-.002, 0), (0, 1, 0), [(0, .1235), (.004, .1235)], 24)
+    p.lathe("deep_slate", (0, h-.004, 0), (0, 1, 0), [(0, .1235), (.006, .1235)], 24)
     k = w/2-.03
     for x, z in ((-k, -k), (-k, k), (k, k)):
         p.bolt((x, h, z), (0, 1, 0), .010, .006)
@@ -861,7 +861,7 @@ def lift_buttons():
     p.span("slate", (-w/2+.006, .011, -d/2+.006), (w/2-.006, h, d/2-.006), .008)
     for z in (-LIFT_CAP, LIFT_CAP):
         p.ring_solid("yellow", (0, h-.002, z), (0, 1, 0), [(0, .098), (.012, .098), (.018, .092)], .079, 20)
-        p.lathe("deep_slate", (0, h-.002, z), (0, 1, 0), [(0, .0805), (.004, .0805)], 20)
+        p.lathe("deep_slate", (0, h-.004, z), (0, 1, 0), [(0, .0805), (.006, .0805)], 20)
     for x in (-w/2+.022, w/2-.022):
         for z in (-d/2+.02, d/2-.02):
             p.bolt((x, h, z), (0, 1, 0), .009, .005)
@@ -1037,7 +1037,7 @@ def swing_ram():
     for s in (-1, 1):
         b.prism("yellow", [(z-.030, .03), (z+.018, .03), (z+.018, y+.016), (z-.018, y+.016)], 'x', s*.052-.007, s*.052+.007)
         b.lathe("rubber", (s*.064, y, z), (s, 0, 0), [(0, .0195), (.100, .0195), (.106, .015)], 10)
-    b.rod("graphite", (-.17, y, z), (.17, y, z), .0125, 12)
+    b.rod("graphite", (-.168, y, z), (.168, y, z), .0125, 12)
     ram = obj("Ram", b, (0, -RAM_R, 0), root)
     obj("Hand", None, (0, y, z), ram)
 
@@ -1062,7 +1062,7 @@ def ram_davit():
         for y in (-.140, -.040):
             p.bolt((x, y, DAVIT_FACE+.016), (0, 0, 1), .013, .009)
     # Wide enough to stand where the railing's middle post does, clamp and all.
-    p.span("slate", (-.06, -.150, DAVIT_FACE+.0005), (.06, DAVIT_HEAD, .054), .005)
+    p.span("slate", (-.06, -.150, DAVIT_FACE+.0025), (.06, DAVIT_HEAD, .054), .005)
     for s in (-1, 1):
         p.prism("slate", [(s*.059, -.150), (s*.125, -.150), (s*.059, -.014)], 'z', -.002, .012)
     p.span("deep_slate", (-.075, DAVIT_HEAD-.002, DAVIT_FACE), (.075, DAVIT_HEAD+.014, .062), .002)
@@ -1105,7 +1105,7 @@ def clatter_bar():
     p.span("slate", (-.70, -.115, 0), (.70, -.040, .014), .003)
     for s in (-1, 1):
         a, b = sorted((s*.692, s*.716))
-        p.span("deep_slate", (a, -.115, 0), (b, .034, .012))
+        p.span("deep_slate", (a+.002, -.115, .002), (b-.002, .034, .012))
         p.prism("yellow", [(0, -.045), (0, .030), (z-.012, y+.024), (z+.022, y+.024), (z+.022, y-.024), (z-.012, y-.024)], 'x', a, b)
         p.bolt((s*.66, -.060, .014), (0, 0, 1), .009, .006)
         p.bolt((s*.66, -.096, .014), (0, 0, 1), .009, .006)

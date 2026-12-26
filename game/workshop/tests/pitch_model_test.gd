@@ -46,11 +46,6 @@ func _initialize() -> void:
 		expect(model.install("pitch",sid,uid).ok,"Manual order is constructible: "+sid)
 		if sid == recipe.manual[0].slots[-1]:
 			expect(model.assemblies.pitch.slots["FA-510__001"].is_empty(),"Manual step one completes without the casing")
-		if sid == "FA-516__001":
-			var result = model.undo("pitch")
-			expect(result.ok and model.items[uid].location=="loose","Undo returns a long component to the output instead of pockets")
-			model.carry_item(uid)
-			expect(model.install("pitch",sid,uid).ok,"Recovered long component retains its identity")
 	expect(model.milestone("pitch","prepared"),"Prepared milestone covers the complete actuator")
 	expect(model.integrity_errors().is_empty(),"Complete child preserves ownership, hand and pocket invariants")
 	# Pitch variants are individually keyed even when their family is shared.

@@ -91,13 +91,6 @@ func open_error(owner: String) -> String:
 		if specs[id].owner==owner and not shut[id]:return "Close every harness clamp latch on the shin first."
 	return ""
 
-func undo(owner: String) -> Dictionary:
-	var history: Array=game.model.assemblies[owner].history
-	if history.is_empty():return {"handled":false,"error":""}
-	for id in specs:
-		if specs[id].owner==owner and shut[id] and history.back().slot in specs[id].protected_slots:return {"handled":true,"error":"Open the harness clamp's latch first."}
-	return {"handled":false,"error":""}
-
 func _shut_count() -> int:return shut.values().count(true)
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(_action: String, _task: String = "") -> String:return "Snap the latches shut"

@@ -134,7 +134,7 @@ pelvis  (root PV-100, staged on the rig; the crane load)
 
 The yaw and lean stacks are child assemblies built in place after mounting, as
 the chest's mounted children already are (`access_policy: mounted`). Each joint
-then has its own render frame and its own undo stack. This also takes about 130
+then has its own render frame and its own build history. This also takes about 130
 slots off the pelvis, which ends at about 370 slots against 71 today.
 
 ## Stations, supports and equipment
@@ -286,8 +286,8 @@ until the hip is on the gantry.
   and the 8.40 deck edge (Y +1.40), so LG-200 goes first.
 - **Rear window:** the jaws grip the horn ends at the housings' rear outer
   corners, in an open window at |X| > 1.62 that the rear side skirts leave clear
-  (the horn end shows in gunmetal). The jaws close at delivery; a cylinder undo
-  removes the rear side skirt first because it covers the rear cylinder.
+  (the horn end shows in gunmetal). The jaws close at delivery. Fit the rear
+  side skirt after the rear cylinder because the skirt covers the cylinder.
 
 ## State gates
 
@@ -630,8 +630,8 @@ deck (the game has no 11.20 waist deck).
   and 11 chest slots. So `robot_content_test`'s installation total of 261 grows by
   about 299.
 - **Cylinder slots.** The six slots change from `accepts: pv-cylinder` to
-  `assembly: hip_cylinder, milestone: ready`. Keep `pose_source` clocking,
-  `target_position` and `undo_requires_support: leg_holder`. Interchangeable
+  `assembly: hip_cylinder, milestone: ready`. Keep `pose_source` clocking
+  and `target_position`. Interchangeable
   children by definition already work (heel pads).
 - **New milestones:**
   - `frame_ready`;
@@ -754,7 +754,7 @@ It no longer requires the cylinders.
   gantry work fitted. Its "unset waist pins reject source lifting" check moves to a
   `hip_waist` start or pulls the pins first. Add "no lift before `rig_built`".
 - **Interchangeability** (`robot_content_test`): ring halves interchange by 180°,
-  washers pool, undo to hands returns the actual UID, supported recovery works.
+  washers pool, fitted hardware keeps its actual UID and supported recovery works.
   Cylinder interchange means any `hip_cylinder` build in any of the six slots.
   The installation total changes.
 - **Cylinder locks.** The checklist's "skip one cylinder lock" regressions become
@@ -803,7 +803,7 @@ Result: **PASS**.
 - stock and ownership audit;
 - wrong-variant rejection (L socket at R, guard L at R, S-24090 at a PV-H24080
   slot);
-- any `cyl_n` in any slot, and undo of a cylinder back to two-hand carry;
+- any `cyl_n` in any slot, with each cylinder keeping its physical identity;
 - state-gate refusals and holds;
 - the save cases above;
 - the bare-crossbeam leg regression;

@@ -215,6 +215,17 @@ func take_home(build: String) -> void:
 	expect(at(build) == "held",build+": E takes the bare one into the hands "+toast())
 	await caught_up(game.bodies[build])
 
+## Aims at the place that glows for the carried `build` off the rack, from the floor beside
+## it, until a click would set it down there. Returns the place.
+func aim_set_down(build: String) -> Transform3D:
+	var place: Transform3D = game.components.set_down_pose(build)
+	var middle_of: Vector3 = place*SolidHandling.bounds(game.bodies[build]).get_center()
+	for away in [Vector3(-1.3,0,0),Vector3(1.3,0,0),Vector3(0,0,1.3),Vector3(0,0,-1.3)]:
+		await aim("on the floor in front of the place",middle_of,Vector3(middle_of.x+away.x,.025,middle_of.z+away.z))
+		if target().get("action","") == "put:"+build and key_line() == "Click Place":break
+	expect(game.player.is_on_floor() and target().get("action","") == "put:"+build and key_line() == "Click Place","aimed at, its place takes it: "+str(target().get("action",target().get("type","")))+" "+shown().replace("\n"," | ")+" / "+key_line())
+	return place
+
 ## The carried build hung on `station` by a click from the bench's front.
 func hang(build: String, station: String) -> void:
 	await aim("at the front of the bench, at stand "+LETTERS.get(station,station),game.stations[station].global_position,front(station))
@@ -244,6 +255,9 @@ func fetch(kind: String) -> bool:
 	if bin == null:
 		expect(false,kind+" has a shelf place")
 		return false
+	if game.model.count_at(kind,"bin") == 0:
+		for uid in game.loose:
+			if game.loose[uid].kind == kind:return await fetch_lying(uid)
 	var point: Vector3 = game.storage.aim_point(bin)
 	# The drawers are close set: stand then crouch, straight on then to a side,
 	# until the prompt names this one.
@@ -271,8 +285,24 @@ func fetch(kind: String) -> bool:
 	expect(got,"E at the shelf takes "+kind+": "+shown()+" "+toast())
 	return got
 
+## The loose part `uid` taken by E from the floor beside it, where it glows.
+func fetch_lying(uid: String) -> bool:
+	var body: Node3D = game.loose[uid]
+	await frames(30)
+	expect(game.manual_placement_guidance.pickup_sources().any(func(row):return row.get("loose","") == uid),uid+": lying on the floor it glows "+str(game.manual_placement_guidance.pickup_sources()).left(200))
+	var point := func():return (body.global_transform*SolidHandling.bounds(body)).get_center()
+	for away in [Vector3(0,0,1.2),Vector3(0,0,-1.2),Vector3(1.2,0,0),Vector3(-1.2,0,0),Vector3(.9,0,.9),Vector3(-.9,0,.9)]:
+		await aim("on the floor beside "+uid,point.call(),Vector3(point.call().x+away.x,.025,point.call().z+away.z))
+		if target().get("uid","") == uid and not shown().is_empty():break
+	expect(target().get("uid","") == uid,uid+": aimed at where it lies "+str(point.call())+" "+str(target()).left(200))
+	driver.tap(KEY_E)
+	await frames(3)
+	var got: bool = game.model.held_item() == uid
+	expect(got,"E takes "+uid+" off the floor: "+shown()+" "+toast())
+	return got
+
 ## Whether the prompt is `kind`'s shelf or drawer.
-func names(kind: String) -> bool:return shown().to_lower().get_slice("\n",0).get_slice(" ",0) == kind
+func names(kind: String) -> bool:return shown().to_lower().get_slice("\n",0).get_slice(" ",0) == str(game.model.definitions.parts[kind].get("family",kind)).to_lower()
 
 func stand_up() -> void:
 	if not game.crouched:return

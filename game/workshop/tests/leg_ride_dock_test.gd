@@ -5,10 +5,10 @@ extends "res://tests/kit/rig_input_section.gd"
 ## rides the whole lane to the bay with a stop, a step off and saves on the way,
 ## and walks to the tower. Here, from the bay: docks the leg with held presses,
 ## lowers the empty tower and rides home. The left leg also starts back down
-## after Z. Supplied, besides what the stage lacks: the middles of the long
+## before retention. Supplied, besides what the stage lacks: the middles of the long
 ## strokes (tilt, rise, the empty lowering, most of the ride home), so each
 ## control is held at its start, its slow-down and its stop; the gantry and the
-## hip work between; the left leg's lowering and second seat after Z.
+## hip work between; the left leg's lowering and second seat before retention.
 ## Mechanical evidence only.
 const Save = preload("res://scripts/workshop_save.gd")
 const Ride = preload("res://scripts/leg_rig_panel.gd").RIDE
@@ -228,15 +228,13 @@ func dock_leg() -> bool:
 	await hold_button(id,"Seat","seat")
 	expect(rail.supports_seated(side()+"_leg") and game.model.assemblies[side()+"_leg"].parent=="pelvis","the second press seats the leg")
 	await let_go();await frames(10)
-	await refused(rail,"kit:"+id,"Fit the hip retention and lock pins first.","seated",true)
+	expect(rail.kit_verb(id)=="Lower" and rail.kit_error(id,0).is_empty(),"The seated leg can lower until retention starts")
 	await step_off()
 	return true
 
-## Z on the seated leg sends it back down on the same button.
+## The same button lowers the unfastened leg.
 func take_off() -> void:
 	var id: String="tower_"+side()
-	var undone: Dictionary=rail.undo("pelvis")
-	expect(undone.handled and undone.error=="Lower the tower to take off the "+side()+" leg.","undo names the tower: "+str(undone))
 	await hold_button(id,"Lower","take the leg off",func():return rail.rise_m<float(rail.spec.dock_rise)-.6)
 	await let_go();await frames(24)
 	expect(game.model.assemblies[side()+"_leg"].parent.is_empty() and rail.engaged,"the leg comes off the hip on the tower")

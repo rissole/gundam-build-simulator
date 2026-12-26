@@ -43,7 +43,8 @@ static func boot_isolated(tree: SceneTree, path: String) -> Node:
 
 ## Builds whose solids aren't what their parts make from nothing: one missing, left
 ## over or out of place. Every build is made again to compare (workshop.gd
-## refresh_assembly_collision keeps solids it finds unchanged).
+## refresh_assembly_collision keeps solids it finds unchanged), piece by piece: a kept one
+## stands before one made later.
 static func stale_solids(game: Node) -> Array:
 	var stale: Array = []
 	for id in game.model.assemblies:
@@ -59,4 +60,12 @@ static func stale_solids(game: Node) -> Array:
 	return stale
 
 static func _solids(body: Node) -> Array:
-	return body.get_children().filter(func(col):return col is CollisionShape3D and (body is WorkshopPart or col.has_meta("assembly_collision"))).map(func(col):return [str(col.get_meta("physical_uid","")),col.shape.get_debug_mesh().get_aabb(),col.transform])
+	var made: Dictionary = {}
+	for col in body.get_children():
+		if not col is CollisionShape3D or not (body is WorkshopPart or col.has_meta("assembly_collision")):continue
+		var uid := str(col.get_meta("physical_uid",""))
+		made.get_or_add(uid,[]).append([uid,col.shape.get_debug_mesh().get_aabb(),col.transform])
+	var uids: Array = made.keys();uids.sort()
+	var result: Array = []
+	for uid in uids:result.append_array(made[uid])
+	return result

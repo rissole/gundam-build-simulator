@@ -47,17 +47,17 @@ func wire() -> void:
 		if not await latch("clamp_%d"%n,true):return
 	expect(latches.open_error(LEG).is_empty(),"every latch is shut")
 
-	# Undo runs backwards: the last clamp's latch opens before its bolt comes out.
-	var last: Dictionary=game.equipment.undo(LEG)
-	expect(last.handled and last.error.contains("latch"),"a shut latch holds its bolt: "+last.error)
 	if not await latch("clamp_4",false):return
 	expect(not latches.open_error(LEG).is_empty(),"an open latch keeps the leg at the rig: "+latches.open_error(LEG))
-	expect(not game.equipment.undo(LEG).handled and game.model.undo(LEG).ok and not filled("clamp_4/bolt_1"),"with the latch open the bolt comes out")
 
 	var saved: Dictionary=JSON.parse_string(JSON.stringify(latches.capture()))
 	expect(latches.validate(saved).is_empty(),"the latches save: "+str(latches.validate(saved)))
 	saved.shut.clamp_4=true
-	expect(not latches.validate(saved).is_empty(),"a save can't hold a shut latch without its bolt")
+	var slots: Dictionary=game.model.assemblies[LEG].slots
+	var bolt: String=slots["clamp_4/bolt_1"]
+	slots["clamp_4/bolt_1"]=""
+	expect(not latches.validate(saved).is_empty(),"a save cannot hold a shut latch without the bolt")
+	slots["clamp_4/bolt_1"]=bolt
 
 ## Clamps on but not bolted and a wrong screw in the hand: a straight aim at a
 ## bolt hole names its washer, though the clamp's latch hangs close by.

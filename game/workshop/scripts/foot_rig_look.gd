@@ -174,7 +174,7 @@ func _statics(kit: Kit, carrier: Node3D, pit: Dictionary) -> void:
 	_ends = Vector3(Layout.layout().workshop.rail.table.z[0],z1,z0)
 	# The bogie's stop at the leg rig: a striped band across the guides.
 	var band_z: float = seat_z+body.z/2+float(BAND.past)
-	kit.stripes("band_rig",Vector3(x0,.0046,band_z),Vector3(BAND.reach,0,0),Vector3(0,0,-float(BAND.half)),.10,"floor")
+	kit.stripes("band_rig",Vector3(x0,.0046,band_z),Vector3(BAND.reach,0,0),Vector3(0,0,-float(BAND.half)),.10,"floor","marking")
 	# Pit lift: four posts beyond the clamp beams' ends, a screw beside each.
 	for row in rows.size():
 		var z: float = rows[row]

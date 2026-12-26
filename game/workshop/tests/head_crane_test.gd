@@ -48,20 +48,15 @@ func run() -> void:
 			var partial: Dictionary=crane.capture();partial.endpoints[crane.END_IDS[0]]={"state":"held","point":""};partial.endpoints[crane.END_IDS[1]]={"state":"stowed","point":""};crane.apply(partial)
 			expect(not left.receiving_error().is_empty(),"a detached end still held in the front opening must be stowed before shells")
 			supply_rig(crane,true)
+		elif uid=="head_right":
+			Staging.fill(game,"chest",retention.slice(0,-1))
+			var wrong="HD-M12160__001";game.model.transfer("hd-m12-160","bin","pocket",wrong)
+			expect(not game.model.install("chest",retention[-1],wrong).ok,"long M12 top bolt cannot replace an M12 side bolt")
+			Staging.fill(game,"chest",[retention[-1]])
 		else:Staging.fill(game,"chest",retention)
 		expect(receiver.retained() and receiver.rig_error("detach","").is_empty(),uid+" full retention permits rig release")
 		if uid=="head_right":
 			expect(not top.receiving_error().is_empty(),"one retained side cannot receive the roof")
-			var wrong="HD-M12160__001";game.model.transfer("hd-m12-160","bin","pocket",wrong)
-			var last: String=game.model.assemblies.chest.slots[retention[-1]]
-			supply_rig(crane,false)
-			expect(game.equipment.undo("chest").handled,"unsupported side-bolt correction is rejected")
-			supply_rig(crane,true)
-			expect(not game.equipment.undo("chest").handled and game.model.undo("chest").ok,"matching fully rigged crane permits one local side-bolt correction")
-			game.components.sync("chest")
-			expect(not game.model.install("chest",retention[-1],wrong).ok,"long M12 top bolt cannot replace an M12 side bolt")
-			expect(game.model.install("chest",retention[-1],last).ok,"correction reinstalls the same consumed side bolt identity")
-			game.components.sync("chest")
 		supply_rig(crane,false)
 		expect(receiver.state=="released" and game.zones.holder(uid+"_rig").is_empty(),uid+" released and stowed rig clears its zone")
 		if not command(crane,"up") or not command(crane,"go:park"):finish();return

@@ -149,7 +149,6 @@ func run() -> void:
 	expect(not braces.request("stow:"+fixture.id).is_empty(),"moving rig cannot disengage braces")
 	rail.moving=false
 	game.model.assemblies.left_leg.history.append({"slot":"shin"})
-	expect(braces.undo("left_leg").handled,"locked braces protect their physical attachment from undo")
 	var parent=Node3D.new();game.add_child(parent);game.runtime.node("left_leg").reparent(parent)
 	for angle in [.2,.6,1.1]:
 		parent.rotation=Vector3(angle,angle*.7,angle*.4);braces.sync_pose()

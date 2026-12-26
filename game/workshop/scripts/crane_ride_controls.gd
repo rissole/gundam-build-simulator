@@ -20,7 +20,7 @@ func setup(controller: Node3D) -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	reason = Label.new();panel.add_child(reason);reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	reason.add_theme_font_size_override("font_size",18)
+	reason.add_theme_font_size_override("font_size",15)
 	panel.hide()
 
 func open() -> String:

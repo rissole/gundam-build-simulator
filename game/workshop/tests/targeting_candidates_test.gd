@@ -71,10 +71,11 @@ func run():
 	compare(game,components,"wrong variant retains inspection candidates")
 	game.selected_kind="bolt";game.camera.position=Vector3(9,0,0)
 	expect(game.model.stock_pocket("bolt").ok,"stock actual model pocket")
+	var stocked: Dictionary=game.model.capture().duplicate(true)
 	expect(game.model.install("frame0","first","bolt0").ok,"install through actual model")
 	compare(game,components,"installation removes occupied slot and exposes dependent target")
-	expect(game.model.undo("frame0").ok,"undo through actual model")
-	compare(game,components,"undo restores prerequisite target while keeping blocked dependent context")
+	expect(game.model.restore(stocked).is_empty(),"reload stocked fixture")
+	compare(game,components,"reload restores prerequisite target while keeping blocked dependent context")
 	game.model.assemblies.frame0.location="held"
 	compare(game,components,"live ownership access hides unavailable assembly")
 	game.model.assemblies.frame0.location="fixture"

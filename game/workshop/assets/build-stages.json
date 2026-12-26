@@ -80,6 +80,20 @@
       "you_do": "Drive the foot to the leg rig, then crane on the leg."
     },
     {
+      "id": "leg_engine",
+      "title": "Calf engine",
+      "group": "legs",
+      "modules": [],
+      "you_do": "Build a calf engine on Workbench 2."
+    },
+    {
+      "id": "left_calf",
+      "title": "Left calf",
+      "group": "legs",
+      "modules": ["left_leg"],
+      "you_do": "Crane both engines into the left calf and fit the armour."
+    },
+    {
       "id": "hip_cylinders_a",
       "title": "Hip cylinders, left",
       "group": "legs",
@@ -120,6 +134,34 @@
       "group": "torso",
       "modules": ["chest"],
       "you_do": "Deliver the chest, bolt it to the waist and connect services."
+    },
+    {
+      "id": "chest_base",
+      "title": "Chest base",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Lay the beams, keel and floor of the chest's base on the chest lift."
+    },
+    {
+      "id": "chest_base_legs",
+      "title": "Chest base legs",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Stand the four legs, the spine and the ledges on the chest's base."
+    },
+    {
+      "id": "chest_base_floor",
+      "title": "Chest base floor",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the cockpit's track and floor over your head, then lower them."
+    },
+    {
+      "id": "core_shell",
+      "title": "Power core shell",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Lay the keel rails, bottom skin and end rims on the heavy module rig."
     },
     {
       "id": "core_coils",

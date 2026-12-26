@@ -300,10 +300,6 @@ func run(workshop: Node) -> void:
 	click()
 	expect(game.model.assemblies.foot.slots.pitch=="pitch","Mount the physical actuator once at both clevises")
 	if game.model.assemblies.foot.slots.pitch.is_empty():print("MOUNT_DIAGNOSTIC ",game.hud.toast_label.text);await conclude();return
-	# Z undoes in the aimed build, else the current step's; aim at the mounted actuator.
-	await aim(game.bodies.pitch.global_position)
-	key(KEY_Z)
-	expect(game.model.milestone("pitch","prepared"),"Mounted child internals are locked against undo")
 	if not await complete_page("foot",FOOT_D02):await conclude();return
 	expect(game.model.milestone("foot","pitch_secured"),"Both eye pins, keepers, washers and screws secure the actuator")
 	if swap_copies:
@@ -334,18 +330,6 @@ func run(workshop: Node) -> void:
 		if not await fixture_pose("upright"):await conclude();return
 	await review_checkpoint("foot","mounted")
 	expect(not game.model.milestone("foot","complete"),"Pitch completion does not complete the rest of the foot")
-	# Parent undo removes eight retention pieces, then returns the intact child.
-	for i in range(9):key(KEY_Z)
-	expect(build_state("pitch").pad_location=="prep" and game.model.milestone("pitch","prepared"),"Nested undo preserves all 91 child parts at a free station")
-	expect(game.model.assemblies.foot.slots["pitch/FA-220__001"]!="","Undoing the child mount retains its clevises")
-	game.hud.open_manual("pitch")
-	key(KEY_Z)
-	expect(not build_state("pitch").prepared(),"Detached child can resume editing in its own manual")
-	for i in range(30):
-		if not game.model.milestone("pitch","enclosed"):break
-		key(KEY_Z)
-	expect(not game.model.milestone("pitch","enclosed") and game.bodies.pitch.get_child(0).visible,"Undoing closure restores the hidden motor and internals")
-	expect(housing_is_opaque() and game.components.service_access("pitch"),"Undoing closure restores assisted end access with the housing still opaque")
 	expect(game.model.integrity_errors().is_empty(),"Final source ownership and dependencies remain valid")
 	await conclude()
 

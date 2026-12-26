@@ -22,7 +22,6 @@ func brackets() -> void:
 		game.components.collect(side[1]);await frames(4)
 		if not await walked_fit(bracket,10,30) or not await bracket_bolts(bracket):return
 	expect(asks("outer_upper_bracket")=="done","sixteen bolts and washers and both brackets, from the floor")
-	if not await undo("inner_upper_bracket/bolt_4") or not await walked_fit("inner_upper_bracket/bolt_4"):return
 
 ## Left for the player: the upper brackets too.
 func on_calf(sid: String) -> bool:return super.on_calf(sid) or sid.contains("_upper_bracket")

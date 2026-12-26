@@ -112,7 +112,7 @@ func trip(task: String) -> String:
 	var seat_y: float=ride._deck_world().y
 	if not await hold(KEY_SPACE,func():return ride.phase=="fly" and ride._deck_world().y>seat_y+1.0,600):return "empty hook lift-off: "+ride.blocked_reason
 	ride.controls_ui.shut()
-	game.player.global_position=crane.console_node.global_position+Vector3(0,0,.9);await frames(2)
+	game.player.global_position=PlayerDriver.on_pad(crane);await frames(2)
 	times[task]=Time.get_ticks_msec()-started
 	print("RIDDEN ",task," ",times[task]," ms")
 	return ""

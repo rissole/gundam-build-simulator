@@ -11,7 +11,6 @@ from standard_hardware import CATALOGUE
 def extend(trial, kinds, leg, pelvis, diagram):
     sources = trial["sources"]
     slots = pelvis["slots"]
-    support = "leg_holder"
     controls = trial["equipment"].setdefault("captive_controls", {})
 
     def part(key, family, title, carry, **extra):
@@ -34,7 +33,7 @@ def extend(trial, kinds, leg, pelvis, diagram):
     def connection(sid, key, uid, requires, **extra):
         slots[sid] = dict(accepts=key, pose_source=uid, requires=list(requires),
                           label=kinds.get(key, {}).get("title", "W-12 · M12 washer"),
-                          undo_requires_support=support, **extra)
+                          **extra)
         stock(uid, key)
         return sid
 
@@ -69,7 +68,7 @@ def extend(trial, kinds, leg, pelvis, diagram):
                 shapes.append(tube([x,y,-.014], .025, .0065, .028, [0,0,1]))
                 shapes.append(box([math.copysign(.47,x),y,-.014],[.06,.05,.028]))
         source(uid,"PV-130",[hip_x,-.71,0],shapes,[0,0 if half==1 else 180,0])
-        cage.append(connection(f"stop_half_{half}","pv-stop-half",uid,ring,undo_to="hands"))
+        cage.append(connection(f"stop_half_{half}","pv-stop-half",uid,ring))
     pages.append(page("Fit the hip stop cage", cage.copy(),
         "Fit both stop-cage halves around the retained neck.",
         [dict(op="fit", slots=list(cage))]))
@@ -121,7 +120,7 @@ def extend(trial, kinds, leg, pelvis, diagram):
         for sign in (-1,1):shapes.append(dict(shape="sphere",center=local([sign*.11,0,0]),radius=.02))
         source(uid,"PV-200",upper,shapes,euler)
         sid=connection(f"cylinder_{n}","pv-cylinder",uid,cage,
-                       undo_to="hands",target_position=[upper[0],upper[1],upper[2]+side*.12])
+                       target_position=[upper[0],upper[1],upper[2]+side*.12])
         pins=[]
         for end,at in [("upper",upper),("lower",lower)]:
             puid=f"PV-P60220__{(n-1)*2+(1 if end=='upper' else 2):03}"
@@ -129,7 +128,7 @@ def extend(trial, kinds, leg, pelvis, diagram):
             source(puid,"PV-P60220",at,[tube([0,0,0],.03,0,.22,[0,0,1]),
                    tube([0,0,side*.118],.045,0,.016,[0,0,1]),box([0,0,-side*.105],[.072,.012,.012])])
             pins.append(connection(f"cylinder_{n}/{end}_pin","pv-eye-pin",puid,
-                          [sid] if end=="upper" else [pins[0]],undo_to="hands",target_offset=[0,0,side*.13]))
+                          [sid] if end=="upper" else [pins[0]],target_offset=[0,0,side*.13]))
             # The hip's clevis cheeks and rests; the leg's lugs are part of its
             # beam (author_leg_prototype.py hip_lug).
             if end=="upper":
@@ -155,7 +154,7 @@ def extend(trial, kinds, leg, pelvis, diagram):
         controls[lock_id]=dict(owner="pelvis",slot=sid,label=f"Hip cylinder {n}",
              requires=pins,group="left_leg_neutral",support_assembly="left_leg",
              position=[.125,-length/2,0],axis=[1,0,0],stroke=.04,
-             size=[.06,.025,.025],protected_slots=[sid]+pins)
+             size=[.06,.025,.025])
     pelvis["milestones"]["left_leg_secured"]=list(slots)
     pelvis["milestones"]["structural_ready"]=list(slots)
     trial["context_sources"]=list(pelvis["context_sources"])+contact_sources

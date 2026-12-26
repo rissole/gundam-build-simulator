@@ -33,13 +33,6 @@ hatch,CH-894-C,CH-894-A,2.5,15,"soft wires, threaded past"
 hatch,CH-894-C,CH-882@r,1.5,5.5,"soft wires, threaded past"
 hatch,CH-894-C,CH-881-A,1.5,11.5,"soft wires, threaded past"
 hatch,CH-895-A,CH-894-C,1.5,6,"soft wires, threaded past"
-hatch,D-06024@0,CH-888-R,1.5,21,earlier: the gear is on the chest before the hatch comes
-hatch,D-06024@180,CH-888-R,1.5,10,earlier: the gear is on the chest before the hatch comes
-hatch,CH-896,CH-888-R,1.5,15.5,earlier: the gear is on the chest before the hatch comes
-hatch,CH-896,CH-889-B,1.5,5,earlier: the gear is on the chest before the hatch comes
-hatch,CH-896,CH-883@hr,1.5,3,earlier: the gear is on the chest before the hatch comes
-hatch,R-18@hr,CH-898@r,1.5,5,the ring opens to pass over the pin
-hatch,R-18@hl,CH-898@l,1.5,5,the ring opens to pass over the pin
 intake,CH-859@2,CH-858@0,1.5,6,turned aside: the vanes swing open to let this past
 intake,CH-859@3,CH-858@0,1.5,5,turned aside: the vanes swing open to let this past
 intake,CH-869@45,CH-868,1.5,3.5,the rubber's far lip squeezes through its hole
@@ -67,3 +60,14 @@ belly,CH-975-R,CH-977-E,1.5,9,"bench only: the peg passes through a clear hole, 
 belly,CH-975-L,CH-977-F@hook,1.5,9.5,pressed in
 belly,CH-975-L,CH-977-E,1.5,9,"bench only: the peg passes through a clear hole, checked when the panel goes on"
 belly,CH-978-E,CH-977-F,2,1.5,split nose squeezed by rubber
+hatch,CH-896,CH-887-C@r,1.5,24,earlier: the gear is on the chest before the hatch comes
+hatch,CH-896,CH-887-D,1.5,24,earlier: the gear is on the chest before the hatch comes
+hatch,CH-896,CH-889-B,1.5,24,earlier: the gear is on the chest before the hatch comes
+hatch,CH-896,CH-883@o1,1.5,24,earlier: the gear is on the chest before the hatch comes
+hatch,CH-896,CH-883@o0,1.5,24,earlier: the gear is on the chest before the hatch comes
+hatch,CH-896,R-18@p,1.5,24,earlier: the gear is on the chest before the hatch comes
+hatch,CH-896,CH-887-B,1.5,24,earlier: the gear is on the chest before the hatch comes
+hatch,R-18@hr,CH-898@hr,1.5,5,the ring opens to pass over the pin
+hatch,R-18@hl,CH-898@hl,1.5,5,the ring opens to pass over the pin
+hatch,R-18@kr,CH-898@kr,1.5,5,the ring opens to pass over the pin
+hatch,R-18@kl,CH-898@kl,1.5,5,the ring opens to pass over the pin

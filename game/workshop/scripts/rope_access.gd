@@ -170,20 +170,23 @@ func working_anchor(id: String) -> Vector3:
 
 func _build_station(id: String) -> void:
 	var node = Node3D.new();add_child(node)
-	var gold = StandardMaterial3D.new();gold.albedo_color=Color("bb893b")
-	var line_material = StandardMaterial3D.new();line_material.albedo_color=Color("df9e71")
 	var gate = StaticBody3D.new();node.add_child(gate);gate.collision_layer=PhysicsLayers.WORLD;gate.collision_mask=PhysicsLayers.PLAYER
 	gate.name="RopeGate"
 	var shape = CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=Vector3(.9,1.1,.06);gate.add_child(shape)
-	var bar = _box(gate,Vector3(0,.42,0),Vector3(.9,.09,.06),gold)
-	var clip = _box(node,Vector3.ZERO,Vector3(.12,.18,.12),gold)
-	var recall = _box(node,Vector3.ZERO,Vector3(.10,.10,.10),gold)
-	var end = _box(node,Vector3.ZERO,Vector3(.10,.16,.10),gold)
-	var line = _box(node,Vector3.ZERO,Vector3(.018,1,.018),line_material)
-	fixtures[id]={"root":node,"gate":gate,"shape":shape,"bar":bar,"clip":clip,"recall":recall,"end":end,"line":line}
+	var bar := _part(gate,"gate")
+	bar.position.y = .42
+	bar.scale.x = .9
+	var hanger := MeshInstance3D.new()
+	hanger.mesh = preload("res://scripts/hoist_finish.gd").hanger(id)
+	hanger.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(hanger)
+	fixtures[id]={"hanger":hanger,"root":node,"gate":gate,"shape":shape,"bar":bar,"clip":_part(node,"clip"),
+		"recall":_part(node,"recall"),"end":_part(node,"end"),"line":_part(node,"line")}
 
-func _box(parent: Node3D, at: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
-	var node=MeshInstance3D.new();node.mesh=BoxMesh.new();node.mesh.size=size;node.material_override=material;parent.add_child(node);node.position=at
+func _part(parent: Node3D, kind: String) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = preload("res://scripts/control_finish.gd").mesh(kind)
+	parent.add_child(node)
 	return node
 
 func _line(node: MeshInstance3D, from: Vector3, to: Vector3) -> void:
@@ -203,7 +206,7 @@ func physics(_delta: float) -> void:
 		var width=maxf(.001,span.y-span.x)
 		if not is_equal_approx(f.shape.shape.size.x,width):
 			f.shape.shape.size.x=width
-			f.bar.mesh.size.x=width
+			f.bar.scale.x=width
 		f.gate.global_position=gate_point(id)+side*(span.x+span.y)*.5
 		f.gate.global_rotation.y=atan2(toward.x,toward.z)
 		f.gate.collision_layer=0 if gate_passable(id) else PhysicsLayers.WORLD
@@ -214,6 +217,9 @@ func physics(_delta: float) -> void:
 		# the rear davit tip two metres beyond it.
 		f.clip.global_position=gate_point(id)+side*.34+Vector3.UP*.45+toward*.12
 		f.recall.global_position=f.clip.global_position+Vector3.UP*.25
+		f.clip.global_basis=Basis(-side,Vector3.UP,-toward)
+		f.recall.global_basis=f.clip.global_basis
+		f.hanger.global_transform=f.clip.global_transform
 		f.end.global_position=end_point(id)
 		f.end.visible=ropes[id].deployed and attachment!=id
 		var end: Vector3=game.player.global_position+Vector3.UP*HARNESS if attachment==id and is_instance_valid(game.get("player")) else end_point(id)
@@ -281,7 +287,7 @@ func let_go() -> void:
 
 func status_text() -> String:
 	if not attached():return ""
-	return "Rope · %s · %.1f m%s\n%s" % ["hanging" if hanging else "clipped",ropes[attachment].length, " · ducking under davit" if boarding_duck(game.player.global_position.y) else "", "Space ↑ / C ↓ (hold: faster) · WASD swing / hold into surface to brace" if hanging else "Space ↑ / C ↓ · step through your gate · Q unclip"]
+	return "Rope · %s · %.1f m%s\n%s" % ["hanging" if hanging else "clipped",ropes[attachment].length, " · ducking under davit" if boarding_duck(game.player.global_position.y) else "", "Space up / C down (hold: faster) · WASD swing / hold into surface to brace" if hanging else "Space up / C down · step through your gate · Q unclip"]
 
 func capture() -> Dictionary:
 	return {"version":2,"ropes":ropes.duplicate(true),"attachment":attachment,"hanging":hanging}

@@ -90,5 +90,4 @@ func install(kind: String, index: int) -> Dictionary:
 	var sid = "%s_%d" % [kind,index] if kind == "sleeve" else "%s/%s_%d" % [mount_slot,kind,index]
 	return model.install(owner,sid,find_item(kind,"pocket"))
 func mount(destination: String = "heel_1", owner: String = "foot") -> Dictionary:return model.install(owner,destination,build_id)
-func undo() -> Dictionary:return model.undo(parent_id if not parent_id.is_empty() else build_id,"station:prep")
 func integrity_errors() -> Array[String]:return model.integrity_errors()

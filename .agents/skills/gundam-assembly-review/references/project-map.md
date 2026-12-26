@@ -41,7 +41,7 @@ The current desktop project is `game/workshop/`:
 | `assets/pitch-actuator-definitions.json` | Generated actuator/parent recipe overlay |
 | `tools/author_pitch_actuator.py` | Authoritative pitch recipe generator; edit before regenerating JSON |
 | `assets/foot-fa02/` | The foot's sources: byte copies of the FA-02 model GLBs, `pending.glb` placeholders and `sources.json` part frames, all written by `tools/author_foot_sources.py`; loaded by `scripts/foot_sources.gd` |
-| `scripts/assembly_model.gd` | Input-independent slots, ownership, prerequisites, inventory and undo |
+| `scripts/assembly_model.gd` | Input-independent slots, ownership, prerequisites, inventory and supported returns |
 | `scripts/workshop_content.gd` | Scenario loading and slot-level recipe patch materialization |
 | `scripts/component_interaction.gd` | Generic targeting, geometry projection and component carrying |
 | `scripts/workshop.gd` | Bootstrap and public interaction facade |

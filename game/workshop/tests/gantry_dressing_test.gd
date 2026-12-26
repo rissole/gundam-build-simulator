@@ -27,6 +27,8 @@ func run() -> void:
 		lifts.append(lift)
 	_check_landing_fills(world,lifts,access)
 	_check_mirrored_access(world,access)
+	_bench_profiles()
+	_check_low_stands(world)
 	var before = _collision_state(game)
 	var original: Dictionary = {}
 	for id in world.pieces:
@@ -35,6 +37,7 @@ func run() -> void:
 	var states: Array=[]
 	for lift in lifts:states.append(lift.capture())
 	var dressing = Dressing.new();dressing.build(world,lifts)
+	_check_fittings(world,lifts)
 	expect(_collision_state(game)==before,"visual detailing changes no collision nodes, shapes, transforms, layers or masks")
 	expect(world.spec==spec,"authored layout data remains identical")
 	var changed: Array=[];var untouched: Array=[]
@@ -56,24 +59,57 @@ func run() -> void:
 		expect(not copy.is_empty() and copy.outline.mesh==handle.mesh and copy.outline.get_parent()==handle and handle.material_override is ShaderMaterial,"jaw control retains its outline on the detailed opaque mesh: "+id)
 	outline.free()
 	var outside: Array=[];var bad_faces: Array=[];var triangles=0
+	var grip_count := 0
+	var grip_faces := 0
+	var runs := 0
+	var decks := 0
+	var repeats := {}
 	for record in dressing.records:
 		var mesh: ArrayMesh=record.visual.mesh
-		if not _within(mesh,record.original_bounds):outside.append(record.id)
-		if not mesh.get_aabb().is_equal_approx(record.original_bounds):outside.append(record.id+" changed extents")
+		if record.has("guard_floor"):
+			runs += 1
+			_check_run(record)
+		if record.role=="deck":
+			decks += 1
+			var size: Vector3 = record.original_bounds.size
+			if repeats.has(size) and repeats[size]!=mesh:outside.append(record.id+" duplicate mesh")
+			repeats[size] = mesh
+			var h := size.y/2
+			var lip: Vector3 = Vector3(size.x/2,h-.40*size.y+.001,0)
+			var web := Vector3(size.x/2,lip.y-.002,0)
+			var rim_hit: Variant = _hit(mesh,lip+Vector3.RIGHT*.05,lip-Vector3.RIGHT*.05)
+			var web_hit: Variant = _hit(mesh,web+Vector3.RIGHT*.05,web-Vector3.RIGHT*.05)
+			if not rim_hit is Vector3 or not web_hit is Vector3 or not is_equal_approx(rim_hit.x,lip.x) or web_hit.x>lip.x-.007:
+				outside.append(record.id+" missing nosing or recessed web")
+		if not _within(mesh,_envelope(record)):outside.append(record.id)
+		if not record.has("guard_floor") and not mesh.get_aabb().is_equal_approx(record.original_bounds):outside.append(record.id+" changed extents")
 		if not _outward(mesh):bad_faces.append(record.id)
-		triangles+=_triangles(mesh)
+		if record.has("grip"):
+			grip_count+=1
+			grip_faces+=_triangles(mesh)
+		else:triangles+=_triangles(mesh)
 	for node in dressing.additions:
 		if not _within(node.mesh,node.get_parent().mesh.get_aabb()):outside.append(String(node.name))
 		triangles+=_triangles(node.mesh)
-	expect(outside.is_empty(),"every replacement vertex and recessed fastener stays inside its original visual envelope: "+str(outside))
+	expect(runs==51 and decks==28,"47 runs, four folding guards and 28 generated slabs, plus four kit thresholds and two cars checked separately: %d %d"%[runs,decks])
+	expect(outside.is_empty(),"every replacement respects its slab or rail envelope, including recessed fasteners: "+str(outside))
 	expect(bad_faces.is_empty(),"all generated faces have clockwise front winding, nonzero area and outward normals: "+str(bad_faces))
-	expect(triangles<30000,"complete gantry/access/lift treatment stays below 30000 triangles: "+str(triangles))
-	expect(dressing.materials.size()==6 and dressing.additions.size()==4 and dressing.labels.size()==7,"six shared finishes, four combined fastener meshes and seven stencils; no per-fastener nodes")
+	# The 39 retired sections used 11 x 28 and 28 x 44 triangles.
+	# Reserve their former share even when costing the imported kit separately.
+	expect(grip_count==39 and grip_faces<=16600,"complete hip grip kit, one drawing per solid: %d / %d"%[grip_count,grip_faces])
+	expect(triangles+1540<30000,"generated gantry/access steel stays below 30000 triangles: "+str(triangles))
+	expect(dressing.materials.size()==6 and dressing.additions.size()==4 and dressing.labels.size()==4,"six shared finishes, four combined fastener meshes and four level stencils; no per-fastener nodes")
 	for node in dressing.labels:
 		var h: Vector3=node.get_parent().mesh.get_aabb().size/2
-		expect(is_equal_approx(absf(node.position.z),h.z+.001) and not node.no_depth_test and node.shaded,"stencil remains 1 mm off its existing face and receives lighting")
+		var face: Variant = _hit(node.get_parent().mesh,Vector3(0,0,-h.z-.05),Vector3.ZERO)
+		var ink: AABB = node.transform*node.mesh.get_aabb()
+		expect(ink.position.y>-.1+.022 and ink.end.y<.1-.080,"full stencil fits between the lower flange and 80 mm nosing")
+		expect(face is Vector3 and is_equal_approx(node.position.z,face.z-.001) and node.basis.z.dot(Vector3.FORWARD)>.99 and not node.mesh.material.no_depth_test and node.mesh.material.shading_mode==BaseMaterial3D.SHADING_MODE_PER_PIXEL,"stencil faces out 1 mm off the deck and receives lighting")
+		expect(node.mesh.material.albedo_texture == preload("res://assets/lettering/signs.png") and node.get_meta("legend") in ["8.4 m HIP","20.6 m ROPE ACCESS"],"the stops named by the manual remain stencilled")
 	for x in ["8.8","17.2"]:
 		var base: MeshInstance3D=world.pieces["gantry_foot_"+x].visual
+		var pattern: Vector4 = base.material_override.get_shader_parameter("anchor_centres")
+		expect(pattern.is_equal_approx(Vector4(.5,.12,.575,-.025)),"distant anchor relief uses all four pocket centres")
 		for px in [-.5,.5]:
 			for pz in [-.6,.55]:
 				var hit: Variant=_hit(base.mesh,Vector3(px,1,pz),Vector3(px,-1,pz))
@@ -93,27 +129,133 @@ func run() -> void:
 		for record in dressing.records:
 			var visual: MeshInstance3D=record.visual
 			if visual.get_parent()!=record.parent or visual.transform!=record.transform:escaped.append(record.id)
-			var prior: AABB=visual.global_transform*record.original_bounds
+			var prior: AABB=visual.global_transform*_envelope(record)
 			var now: AABB=visual.global_transform*visual.mesh.get_aabb()
 			if not prior.grow(.00001).encloses(now):escaped.append(record.id+" world envelope")
 		expect(escaped.is_empty(),"detail remains inside moving wings/fingers/bridges/guards at phase "+str(phase)+": "+str(escaped))
 	for i in lifts.size():
 		var lift: Node3D=lifts[i]
 		expect(lift.capture()==states[i],"art pass leaves lift state and stops unchanged")
-		for level in [8.4,20.6]:
+		_check_lift_meshes(world,lift)
+		for level in lift.stops:
 			lift.height=level;lift._pose()
 			var escaped: Array=[]
-			for record in dressing.records:
-				if not lift.is_ancestor_of(record.visual):continue
-				if record.visual.transform!=record.transform or record.visual.get_parent()!=record.parent:escaped.append(record.id)
+			_check_key_sight(lift)
+			var car: MeshInstance3D = lift.deck.get_node("lift_"+lift.lift_name+"_car")
+			if car.global_position!=lift.global_position+Vector3.UP*level:escaped.append(car.name)
+			for j in 2:
+				var frame: Node3D = lift._guide_carriages[j]
+				var shoe: Node3D = frame.get_node("lift_"+lift.lift_name+"_carriage_"+str(j))
+				var carrier: MultiMeshInstance3D = lift.finish.chains[j]
+				var cable_end: Vector3 = carrier.transform*Lift.Finish.link_pose(carrier.multimesh.instance_count-1,frame.position.y).origin
+				var guide: Array = lift.layout_options.guide_positions[j]
+				var terminal := Vector3(guide[0]+signf(guide[0])*.018,minf(level+.2,20)+.038,guide[1]+.059)
+				if not cable_end.is_equal_approx(terminal):escaped.append(carrier.name)
+				if not shoe.global_position.is_equal_approx(lift.global_position+Vector3.UP*minf(level+.2,20)):escaped.append(shoe.name)
+			for door in lift.side_gates:
+				if door.disabled==door.get_meta("visual").visible:escaped.append("gate")
 			expect(escaped.is_empty(),"lift detailing follows original carriage and guides at "+str(level))
 	_check_selective_motion(world)
 	_check_walkway_lights(game,world,access)
 	_check_fixed_deck_faces(world)
+	_check_distance(game,dressing,lifts)
 	var passed=checks.all(func(check):return check.passed)
-	write_evidence("res://verification/gantry-dressing.json",{"scope":"actual authored blockout; visual envelopes, recess geometry, collision identity and supplied intermediate equipment poses; no rendered or player acceptance","records":dressing.records.size(),"triangles":triangles,"unique_meshes":dressing.meshes.size(),"materials":dressing.materials.size(),"checks":checks})
+	write_evidence("res://verification/gantry-dressing.json",{"scope":"actual authored blockout; visual envelopes, recess geometry, collision identity and supplied intermediate equipment poses; no rendered or player acceptance","records":dressing.records.size(),"triangles":triangles+grip_faces,"grip":grip_faces,"unique_meshes":dressing.meshes.size(),"materials":dressing.materials.size(),"checks":checks})
 	print("GANTRY_DRESSING ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)
+
+## A bound in the parent frame holds for the whole stroke. Test each
+## actual drawing, including the profiles used across the room.
+func _check_fittings(world, lifts: Array) -> void:
+	const Controls = preload("res://scripts/control_finish.gd")
+	const Crane = preload("res://scripts/crane_finish.gd")
+	var failures := []
+	for lift in lifts:
+		for entry in lift._buttons:
+			var node: MeshInstance3D = entry.node
+			expect(node.mesh is ArrayMesh and node.mesh.get_surface_count()==1 and entry.radius==.11,
+				lift.lift_name+" "+entry.action+" retains its own working face")
+			for mesh in [node.mesh,node.mesh.get_meta("far_profile")]:
+				if not _within(mesh,AABB(Vector3(-.12,-.09,-.0275),Vector3(.24,.18,.055))):failures.append(entry.action)
+	var limits := {"clip":Vector3(.12,.18,.12),"recall":Vector3(.10,.10,.10),"end":Vector3(.10,.16,.10),
+		"gate":Vector3(1,.09,.06),"line":Vector3(.018,1,.018)}
+	for kind in limits:
+		var part := Controls.mesh(kind)
+		for mesh in [part,part.get_meta("far_profile",part)]:
+			if not _within(mesh,AABB(-limits[kind]/2,limits[kind])):failures.append(kind)
+	for kind in ["turn","tilt"]:
+		var part := Controls.mesh(kind)
+		for mesh in [part,part.get_meta("far_profile")]:
+			for point in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				if Vector2(point.x,point.z).length()>.04601 or absf(point.y)>(.01851 if kind=="tilt" else .01451):
+					failures.append(kind)
+					break
+	var gear := {"magnet":Vector3(.12,.09,.12),"shoulder":Vector3(.08,.10,.10),
+		"mast":Vector3(.035,1,.035),"cable":Vector3(.025,1,.025),"long":Vector3.ONE,"across":Vector3.ONE}
+	for kind in gear:
+		if not _within(Crane.mesh(kind),AABB(-gear[kind]/2,gear[kind])):failures.append(kind)
+	var projections := {"crane_bridge":{},"crane_trolley":{}}
+	for id in projections:
+		var piece: Dictionary = world.pieces[id]
+		var size := AssemblyRuntime.vec(piece.spec.size)
+		var full: Mesh = piece.visual.mesh
+		for mesh in [full,full.get_meta("far_profile")]:
+			if not _within(mesh,AABB(-size/2,size)):failures.append(id)
+			# The bridge and trolley move together in Z. Project every
+			# triangle along trolley travel into the same YZ plane.
+			var faces: PackedVector3Array = mesh.get_faces()
+			for i in range(0,faces.size(),3):
+				var bounds := AABB(faces[i],Vector3.ZERO).expand(faces[i+1]).expand(faces[i+2])
+				var at: Vector3 = piece.visual.global_position+bounds.position
+				projections[id][Rect2(at.z,at.y,bounds.size.z,bounds.size.y)] = true
+	# Include both mixed detail pairs. Surface contact on the tracks is
+	# intended. Reject any penetration above ten micrometres.
+	for a: Rect2 in projections.crane_bridge:
+		for b: Rect2 in projections.crane_trolley:
+			if a.end.x>b.position.x+.00001 and b.end.x>a.position.x+.00001 and a.end.y>b.position.y+.00001 and b.end.y>a.position.y+.00001:
+				failures.append([a,b])
+	expect(failures.is_empty(),"Control sweeps, wires, retracting frame and full trolley travel: "+str(failures.slice(0,4)))
+
+## The hand tube retains its exact original bounds. The mid tube and toe
+## board must be directly below it, between the same cut ends. Rear guards
+## already have full-height moving envelopes and keep those unchanged.
+func _envelope(record: Dictionary) -> AABB:
+	var bounds: AABB = record.original_bounds
+	if record.has("guard_floor") and bounds.size.y<.1:
+		var deck := 0.0
+		if record.parent is TrackedBlockout:deck = 20.6 if record.transform.origin.y>20 else 8.4
+		return bounds.expand(Vector3(0,deck-record.transform.origin.y,0))
+	return bounds
+
+func _check_run(record: Dictionary) -> void:
+	var bounds := _envelope(record)
+	var size := bounds.size
+	var across := 2 if size.x>size.z else 0
+	var along := 2-across
+	var top := bounds.end.y-size[across]/2
+	var middle := bounds.position.y+.55
+	var mesh: ArrayMesh = record.visual.mesh
+	var crown := AABB(Vector3(0,top,0),Vector3.ZERO)
+	var knee := AABB(Vector3(0,middle,0),Vector3.ZERO)
+	var toe := Vector3.UP*(bounds.position.y+.08)
+	var board := AABB(toe,Vector3.ZERO)
+	for v in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if v.y>=top-size[across]/2-.00001:crown = crown.expand(v)
+		if absf(v.y-middle)<.025:knee = knee.expand(v)
+		if is_equal_approx(v.y,bounds.position.y+.152):board = board.expand(v)
+	var hand: AABB = record.original_bounds
+	if hand.size.y>.1:
+		hand.position.y = top-size[across]/2
+		hand.size.y = size[across]
+	var axis := Vector3.RIGHT if across==0 else Vector3.BACK
+	var start := bounds.position[along]
+	if record.id in ["wing_left_8.4_front_rail_0","wing_left_20.6_front_rail_0"]:
+		start = .80-record.transform.origin.x
+	expect(crown.is_equal_approx(hand) and is_equal_approx(knee.position[along],start)
+		and is_equal_approx(knee.end[along],bounds.end[along])
+		and is_equal_approx(board.position[along],start+.006) and is_equal_approx(board.end[along],bounds.end[along]-.006)
+		and knee.size[across]>.04 and knee.size.y>.04 and is_equal_approx(knee.get_center().y,middle)
+		and _hit(mesh,toe-axis*.1,toe+axis*.1) is Vector3,record.id+" has the original top, double tubes and toe board")
 
 func _check_fixed_deck_faces(world: Node3D) -> void:
 	var decks: Array=[]
@@ -134,10 +276,9 @@ func _check_walkway_lights(game: Node3D, world: Node3D, access: Node3D) -> void:
 	var before: Dictionary=_collision_state(game)
 	var lighting=preload("res://scripts/hangar_dressing.gd").new(game)
 	lighting._materials()
-	lighting._gantry_lights(world)
+	lighting._walkway_strips(world)
 	expect(_collision_state(game)==before,"under-deck fixtures add no collision or equipment bodies")
 	var fixtures: Array=[]
-	var pools=0
 	for id in world.pieces:
 		var deck: MeshInstance3D=world.pieces[id].visual
 		var housing=deck.get_node_or_null("WalkwayStripHousing")
@@ -149,11 +290,8 @@ func _check_walkway_lights(game: Node3D, world: Node3D, access: Node3D) -> void:
 		var lens_box: AABB=housing.transform*lens.transform*lens.mesh.get_aabb()
 		expect(is_equal_approx(housing_box.end.y,deck_box.position.y) and housing_box.position.x>deck_box.position.x and housing_box.end.x<deck_box.end.x and housing_box.position.z>deck_box.position.z and housing_box.end.z<deck_box.end.z,"strip is physically mounted within the underside of "+id)
 		expect(is_equal_approx(lens_box.end.y,housing_box.position.y) and lens.material_override.emission_enabled,"luminous strip meets the bottom of its housing: "+id)
-		var pool=housing.get_node_or_null("WalkwayDownlight")
-		if pool!=null:
-			pools+=1
-			expect(not pool.shadow_enabled and pool.position.y<lens.position.y,"working light emits below its attached fixture without another shadow caster: "+id)
-	expect(fixtures.size()==10 and pools==3,"upper perimeter additions carry mounted strips without adding more light sources")
+		expect(housing.find_children("*","Light3D",true,false).is_empty(),"the strip only glows: "+id)
+	expect(fixtures.size()==10,"upper perimeter additions carry mounted strips")
 	for phase in [0.0,.5,1.0]:
 		world.apply_frames(access.frames_at({"8.4":0.0,"20.6":phase,"rear":0.0}))
 		var detached: Array=[]
@@ -363,3 +501,235 @@ func _hit(mesh: Mesh, from: Vector3, to: Vector3) -> Variant:
 			var hit: Variant=Geometry3D.segment_intersects_triangle(from,to,v[indices[i]],v[indices[i+1]],v[indices[i+2]])
 			if hit is Vector3 and (result==null or from.distance_squared_to(hit)<from.distance_squared_to(result)):result=hit
 	return result
+
+## In the carrier frame the vertex envelope is invariant for the whole
+## stroke. gantry_layout sweeps the solids against scenery. Here include
+## the cage below its rail, the corner connections and the open drive bay.
+func _check_lift_meshes(world, lift: WorkAccessLift) -> void:
+	const Kit = preload("res://scripts/rig_kit.gd")
+	const Finish = preload("res://scripts/lift_finish.gd")
+	var side: String = lift.lift_name
+	var fixed: MeshInstance3D = lift.get_node("lift_"+side+"_fixed")
+	var triangles := _triangles(fixed.mesh)
+	var car: MeshInstance3D = lift.deck.get_node("lift_"+side+"_car")
+	var spaces := [AABB(Vector3(-1.30,-.12,-1.30),Vector3(2.60,.12,2.60)),
+		AABB(Vector3(-1.30,0,-1.30),Vector3(2.60,1.10,.08))]
+	for sign_x in [-1,1]:
+		for sign_z in [-1,1]:
+			spaces.append(AABB(Vector3(1.26*sign_x,.55,1.025*sign_z)-Vector3(.04,.55,.275),Vector3(.08,1.10,.55)))
+	var panel := AssemblyRuntime.vec(lift.layout_options.panel_position)
+	spaces.append(AABB(panel-Vector3(.18,1.10,.08),Vector3(.36,.84,.16)))
+	var stationary := [AABB(Vector3(1.30,0,-.75),Vector3(1.20,.152,1.50))]
+	for i in lift.stops.size():
+		var post = lift.layout_options.call_posts[i]
+		if post!=null:
+			var y: float = 0 if i==0 else lift.stops[i]
+			stationary.append(AABB(Vector3(post[0]-.04,y,post[1]-.04),Vector3(.08,lift.stops[i]+.85-y,.08)))
+	var errors := []
+	for i in 2:
+		var guide: Array = lift.layout_options.guide_positions[i]
+		var at := Vector3(guide[0],0,guide[1])
+		spaces.append(AABB(at+Vector3(-.115,0,-.19),Vector3(.23,.8,.22)))
+		spaces.append(AABB(at*.92-Vector3(.15,0,.15),Vector3(.30,.24,.30)))
+		stationary.append(AABB(at-Vector3(.05,0,.10),Vector3(.1,20.2,.18)))
+		stationary.append(AABB(at-Vector3(.07,0,.275),Vector3(.14,.25,.55)))
+		if side=="right":stationary.append(AABB(at+Vector3(-.15,20,-.04),Vector3(.10,.2,.12)))
+		var frame: Node3D = lift._guide_carriages[i]
+		var shoe: MeshInstance3D = frame.get_node("lift_"+side+"_carriage_"+str(i))
+		_check_envelope(shoe,[AABB(at+Vector3(-.105,-.2,-.30),Vector3(.21,.4,.39)),
+			AABB(at+Vector3(-.07,0,-.14),Vector3(.14,.70,.06))],errors)
+		triangles += _triangles(shoe.mesh)
+		var chain: MultiMeshInstance3D = lift.finish.chains[i]
+		triangles += _triangles(chain.multimesh.mesh)*chain.multimesh.instance_count
+		if chain.multimesh!=lift.finish.fine[0]:errors.append("duplicate cable poses")
+		if chain.multimesh.instance_count!=Finish.LINKS:errors.append("missing links")
+		for height in [.15,8.4,19.8,20.6]:
+			for j in Finish.LINKS:
+				var pose := Finish.link_pose(j,minf(height+.2,20))
+				var h := minf(height+.2,20)
+				var fast := Finish._straight_or_bend(j,h,Finish._return_start(h))
+				if pose.origin.distance_to(fast.origin)>.00001 or pose.basis.y.distance_to(fast.basis.y)>.00005:errors.append("chain shortcut")
+				var bounds: AABB = chain.transform*pose*chain.multimesh.mesh.get_aabb()
+				if not AABB(at+Vector3(-.03,0,.048),Vector3(.06,20.2,.020)).encloses(bounds):errors.append("link")
+		var id := "lift_"+side+"_"+str(lift.stops[i+1])+"_landing_floor"
+		var pad: Dictionary = world.pieces[id]
+		triangles += _triangles(pad.visual.mesh)
+		if not _piece_bounds(pad).grow(.001).encloses(pad.visual.global_transform*pad.visual.mesh.get_aabb()):errors.append(id)
+	for door in lift.side_gates+[lift.gate]:
+		var visual: MeshInstance3D = door.get_meta("visual")
+		triangles += _triangles(visual.mesh)
+		var bounds: AABB = AABB(door.position-door.shape.size/2,door.shape.size)
+		bounds.size.y=bounds.end.y
+		bounds.position.y=0
+		if not bounds.grow(.001).encloses(visual.transform*visual.mesh.get_aabb()):errors.append(visual.name)
+	triangles += _triangles(car.mesh)
+	expect(triangles<39000,side+" complete lift kit including gates, both landing plates and articulated links: "+str(triangles))
+	_check_envelope(car,spaces,errors)
+	_check_envelope(fixed,stationary,errors)
+	expect(errors.is_empty(),side+" lift kit fits the car, gates, drives, chains, guides and landing solids "+str(errors.slice(0,5)))
+	expect(car.mesh==Kit.mesh(car.name,car.name) and lift.get_node("FloorAnchoredLiftGuides").get_child_count()==4,
+		side+" single kit car and two bare pairs of guide solids")
+
+func _check_envelope(node: MeshInstance3D, spaces: Array, errors: Array) -> void:
+	for vertex in node.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var point: Vector3 = node.transform*vertex
+		var fits := false
+		for box: AABB in spaces:
+			if box.grow(.0006).has_point(point):
+				fits=true
+				break
+		if not fits:
+			errors.append([node.name,point])
+			return
+
+# Check the triangle surface, not the collision box spanning an open cage.
+func _check_key_sight(lift: WorkAccessLift) -> void:
+	var missed := []
+	for entry in lift._buttons:
+		var key: MeshInstance3D = entry.node
+		var target := key.global_position
+		var eye := target+key.global_basis.z*.75+Vector3.UP*.55
+		if key.get_parent()==lift.deck:
+			eye = lift.deck.global_position+Vector3.UP*1.63
+		for mesh: MeshInstance3D in lift.find_children("lift_*","MeshInstance3D",true,false):
+			if not mesh.is_visible_in_tree():continue
+			var a := mesh.to_local(eye)
+			var b := mesh.to_local(target)
+			if mesh.mesh.get_aabb().intersects_segment(a,b)==null:continue
+			if _hit(mesh.mesh,a,b) is Vector3:missed.append([entry.action,mesh.name])
+	expect(missed.is_empty(),lift.lift_name+" key sight lines at "+str(lift.height)+" "+str(missed))
+
+# Compare the paint actually visible from both the aisle and the landing.
+# The wire stays open: count coverage as well as colour on common hits.
+func _check_distance(game: Node, dressing, lifts: Array) -> void:
+	var seen := {}
+	var bad := []
+	dressing.collect_detail(game)
+	for item in dressing.detail:
+		var full: Mesh = item[1]
+		if not full.has_meta("detail_range") or seen.has(full):continue
+		seen[full]=true
+		_compare_profiles(item[0].name,full,item[2],bad)
+	for kind in ["clip","recall"]:
+		var mesh := preload("res://scripts/control_finish.gd").mesh(kind)
+		_compare_profiles(kind,mesh,mesh.get_meta("far_profile"),bad)
+	for lift in lifts:
+		for level in lift.stops:
+			lift.height=level
+			lift._pose()
+			var rig = lift.finish
+			rig.detail(Vector3.ONE*100)
+			for i in rig.chains.size():
+				var chain: MultiMeshInstance3D = rig.chains[i]
+				if chain.multimesh!=rig.plain[i] or chain.multimesh.mesh!=rig.fine[i].mesh:bad.append("carrier paint")
+			rig.detail(lift.global_position+Vector3.UP*level)
+			for i in rig.chains.size():
+				if rig.chains[i].multimesh!=rig.fine[i]:bad.append("carrier return")
+	expect(seen.size()>=16 and bad.is_empty(),"Low stands, lift profiles and rope controls keep their outline, openings and colours: %d %s"%[seen.size(),bad])
+
+func _compare_profiles(id: String, near_mesh: Mesh, far_mesh: Mesh, bad: Array) -> void:
+	var box := near_mesh.get_aabb()
+	var other := far_mesh.get_aabb()
+	if not box.grow(.002).encloses(other) or not other.grow(.002).encloses(box):
+		bad.append([id,box,other])
+	var profiles := []
+	for mesh in [near_mesh,far_mesh]:
+		profiles.append([mesh.generate_triangle_mesh(),mesh.surface_get_arrays(0)])
+	for axis in [0,2]:
+		var u: int = 2-axis
+		var count := 0
+		var missing := 0
+		var error := 0.0
+		var worst := []
+		for i in 24:
+			for j in 24:
+				var start := box.position
+				start[u]+=box.size[u]*(i+.5)/24
+				start.y+=box.size.y*(j+.5)/24
+				start[axis]=box.end[axis]+.1
+				var dir := Vector3.ZERO
+				dir[axis]=-1
+				var paints := []
+				for profile in profiles:
+					var hit: Dictionary=profile[0].intersect_ray(start,dir)
+					if hit.is_empty():continue
+					var arrays: Array=profile[1]
+					var index: int=arrays[Mesh.ARRAY_INDEX][hit.face_index*3]
+					var tint: Color=arrays[Mesh.ARRAY_COLOR][index]
+					paints.append(Vector3(tint.r,tint.g,tint.b))
+				if paints.size()==1:missing+=1
+				if paints.size()!=2:continue
+				count+=1
+				var delta: float=paints[0].distance_to(paints[1])
+				error+=delta
+				if worst.is_empty() or delta>worst[0]:worst=[delta,start,paints]
+		if count==0 or error/maxi(count,1)>.08 or missing>58:
+			bad.append([id,axis,count,missing,snappedf(error/maxi(count,1),.001),worst])
+
+## Inspect indexed faces. The two profiles share vertices, so the resource
+## AABB alone would still pass if the distant indices omitted a whole foot.
+func _bench_profiles() -> void:
+	const World = preload("res://scripts/workshop_world.gd")
+	var model := World.BENCH.instantiate()
+	for node: MeshInstance3D in model.find_children("*","MeshInstance3D"):
+		var full: ArrayMesh=node.mesh
+		World._bench_detail(full)
+		var far: ArrayMesh=full.get_meta("far_profile")
+		var bad := []
+		var total := 0
+		for i in full.get_surface_count():
+			var arrays := far.surface_get_arrays(i)
+			total+=arrays[Mesh.ARRAY_INDEX].size()/3
+			if full.surface_get_material(i)!=far.surface_get_material(i):bad.append(i)
+			var a := _indexed_bounds(full.surface_get_arrays(i))
+			var b := _indexed_bounds(arrays)
+			if not a.grow(.002).encloses(b) or not b.grow(.002).encloses(a):bad.append([i,a,b])
+		expect(bad.is_empty() and total<11000,"Across the hall every workbench material keeps its bounds and paint: "+str(total)+" "+str(bad))
+	model.free()
+
+func _indexed_bounds(arrays: Array) -> AABB:
+	var vertices: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+	var result := AABB(vertices[indices[0]],Vector3.ZERO)
+	for index in indices:result=result.expand(vertices[index])
+	return result
+
+func _check_low_stands(world: Node3D) -> void:
+	var stores := 0
+	var groups := {}
+	var skids := 0
+	var ties := 0
+	var bad_stands := []
+	for id: String in world.pieces:
+		if not ("_pauldron_store_" in id or id.begins_with("head_") and "_store_" in id):continue
+		var piece: Dictionary=world.pieces[id]
+		stores+=1
+		groups.get_or_add(id.get_slice("_store_",0),[]).append(piece)
+		var skid: MeshInstance3D=piece.visual.get_node_or_null("WeldedSkid")
+		if skid!=null:
+			skids+=1
+			ties+=_triangles(skid.mesh)/12
+			var bound: AABB=skid.global_transform*skid.get_aabb()
+			if absf(bound.position.y)>.0001 or absf(bound.end.y-.004)>.0001:bad_stands.append([id,bound])
+		var solid := AABB(-piece.shape.shape.size/2,piece.shape.shape.size)
+		if not piece.visual.global_transform.is_equal_approx(piece.shape.global_transform) or not piece.visual.mesh.has_meta("far_profile"):
+			bad_stands.append(id)
+			continue
+		for mesh in [piece.visual.mesh,piece.visual.mesh.get_meta("far_profile")]:
+			if not mesh.get_aabb().is_equal_approx(solid):bad_stands.append([id,mesh.get_aabb(),solid])
+	expect(skids==7 and ties==13,"Five single skids and two four-sided frames at floor level: %d / %d"%[skids,ties])
+	expect(stores==36 and bad_stands.is_empty(),"All seven stores keep post and pad extents: "+str(stores)+" "+str(bad_stands.slice(0,2)))
+
+	var motion=preload("res://scripts/empty_stands.gd").new()
+	for members in groups.values():
+		var store: Dictionary=motion._stand("",members)
+		for depth in [.5,1.0,0.0]:
+			store.depth=depth
+			motion._draw(store)
+			for part in members:
+				var skid: MeshInstance3D=part.visual.get_node_or_null("WeldedSkid")
+				if skid==null:continue
+				var bound: AABB=skid.global_transform*skid.get_aabb()
+				expect(skid.is_visible_in_tree()==(depth<1) and (depth==1 or absf(bound.end.y-.004*(1-depth))<.0001),
+					"Frame follows the store during stow and return at "+str(depth))
+	motion.free()

@@ -36,7 +36,7 @@ def finish(name, rgb, metal=0, rough=.45, glow=0):
 
 
 gold = finish("Safety yellow", "f6ad22", .06, .36)
-steel = finish("Slate enamel", "586a80", .24)
+steel = finish("Slate enamel", "5d6a78", .24)
 black = finish("Graphite", "31363e", .12)
 rubber = finish("Rubber", "1c2025", 0, .8)
 alloy = finish("Machined steel", "b3b9bf", .7, .32)
@@ -185,7 +185,7 @@ def chassis():
         p.box(black, (.697*s, .24, 1.097), (.134, .068, .021), .009)
         p.box(lens, (.697*s, .24, 1.107), (.098, .038, .014), .005)
     p.box(steel, (0,.21,1.146), (1.121,.313,.08), .009)
-    p.box(black, (0,.12,1.086), (1.16,.09,.14), .01)
+    p.box(black, (0,.12,1.087), (1.16,.09,.138), .01)
     p.box(gold, (.69,.541,1.05), (.094,.696,.096), .012)
     p.box(black, (.69,.87,1.05), (.132,.213,.265), .018)
     place("Chassis", p.mesh("Chassis"))

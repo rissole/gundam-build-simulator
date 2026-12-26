@@ -165,7 +165,7 @@ func reference_steps() -> Array[Dictionary]:
 
 func reference_title() -> String:
 	var reference: Dictionary = _data.get("reference",{}) if _data.get("reference") is Dictionary else {}
-	return str(reference.get("title","Recovery and undo"))
+	return str(reference.get("title","Recovery"))
 
 func refresh() -> void:
 	_tracked = null
@@ -233,7 +233,7 @@ func _find_tracked() -> Dictionary:
 	return {}
 
 func complete() -> bool:
-	return not _order.is_empty() and _status.values().all(func(state):return state == "done")
+	return not _order.is_empty() and _order.all(func(row):return game.model.kept_out(str(row.owner)) == "passed_over" or status(str(row.owner),int(row.page)) == "done")
 
 ## A pin holds the build's own page, whichever of its twins gets further. Until one is
 ## picked up for it, it holds the step, and so the twin picked up.
@@ -304,6 +304,9 @@ func _interchangeable_groups() -> Array[Array]:
 			var group := str(game.model.assemblies[owner].definition)+"#"+str(int(entry[1]))
 			if not by_page.has(group):by_page[group] = []
 			if not by_page[group].has(owner):by_page[group].append(owner)
+			# A chapter that builds one of several alike: whichever the player picks up.
+			for twin in chapter.get("twins",[]):
+				if game.model.assemblies.has(twin) and game.model.assemblies[twin].definition == game.model.assemblies[owner].definition and not by_page[group].has(twin):by_page[group].append(twin)
 		for group in by_page:
 			if by_page[group].size() > 1:groups.append([int(str(group).get_slice("#",1)),by_page[group]])
 	return groups
@@ -346,6 +349,7 @@ func _manual(owner: String) -> Array:
 	return manual if manual is Array else []
 
 func _locked(row: Dictionary, index: int, done: Array, finished: Dictionary) -> bool:
+	if game.model.kept_out(str(row.owner)) == "passed_over":return true
 	var after: Array = row.chapter.get("after",[]) if row.chapter.get("after") is Array else []
 	for id in after:
 		if not bool(finished.get(str(id),false)):return true

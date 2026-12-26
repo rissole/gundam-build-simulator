@@ -160,8 +160,9 @@ def plumbing(p):
 
 
 def arm(p):
-    p.lathe("yellow", (-.58, 0, 0), Y, [(.4, .052), (.403, .055), (.5385, .055), (.5396, .0535)], 24)
-    p.lathe("steel", (-.58, .539, 0), Y, [(0, .036), (.001, .036)], 16)
+    # Recess the pivot shoulder under the cap. Its steel face stays at 540 mm.
+    p.lathe("yellow", (-.58, 0, 0), Y, [(.4, .052), (.403, .055), (.5365, .055), (.5376, .0535)], 24)
+    p.lathe("steel", (-.58, .537, 0), Y, [(0, .036), (.003, .036)], 16)
     # Box girder, with a pressed-in panel on each flank and a rising lower chord.
     outer = [(-.552, .42), (-.155, .42), (-.1, .482), (-.093, .482),
              (-.093, .539), (-.10, .54), (-.156, .52), (-.552, .52)]
@@ -296,7 +297,10 @@ def bridge():
 
 
 if __name__ == "__main__":
+    argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     for name, build in [("core_clamps", clamps), ("core_yoke", yoke), ("core_bridge", bridge)]:
+        if argv and name not in argv:
+            continue
         kit.reset()
         build()
         bpy.context.view_layer.update()

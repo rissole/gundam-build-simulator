@@ -120,7 +120,8 @@ func run() -> void:
 	key(game,KEY_ESCAPE)
 	await settle(game)
 	expect(not browser.visible and not game.paused,"Esc closes the manual and returns to play")
-	expect(step_title(game)=="Basic movement" and game.hud.manual.visible and game.hud.chapter_line.text=="ORIENTATION · STEP 1 OF 3" and not game.hud.diagram.visible,"the panel shows the movement step, with no figure")
+	expect(step_title(game)=="Basic movement" and game.hud.manual.visible and game.hud.step_number.text=="STEP 1 OF 3" and not game.hud.diagram.visible,"the panel shows the movement step, with no figure")
+	expect(game.hud.objective_rows.get_child_count()==3,"the three distinct movement instructions stay in the panel")
 	expect(ticks(game)==[false,false,false],"no movement has counted yet")
 	# Each row ticks from real input, in any order.
 	key(game,KEY_C);key(game,KEY_C,false)
@@ -161,14 +162,22 @@ func run() -> void:
 	var screw_cue: Array=await turn_cue(game,"h-12025","H-12025__001")
 	expect(screw_cue==["prep5",true,true],"a screw in hand, every seat facing away: turn arc and the TURN dial cued: "+str(screw_cue))
 	expect(await refused_click_holds(game) and game.model.assemblies.drive_cog.slots["H-12025__001"].is_empty(),"clicking the hidden screw seat fits nothing and leaves the stand still")
-	# Off to the side one screw seat is in view: aiming at the hidden one still shows the arc.
-	var side_feet:=Vector3(-22.65,spec.annex.floor+.03,1.65)
-	await preload("res://tests/kit/player_driver.gd").new(game).stage_aim("hidden screw seat",game.components.slot_point("drive_cog","H-12025__001"),side_feet,20)
-	var side_seen:Array=["H-12025__001","H-12025__002"].map(func(sid):return game.targeting.turn_needed("drive_cog",sid,game.components.slot_point("drive_cog",sid)))
-	expect(side_seen==[true,false] and game.target.get("sid","")=="H-12025__001" and game.manual_placement_guidance.turn_station=="prep5" and game.manual_cue_marker.arc.visible,"one seat in view, aiming at the hidden one: the turn arc shows: "+str([side_seen,game.target.get("sid",""),game.manual_cue_marker.arc.visible]))
-	game.model.transfer("h-12025","pocket","bin")
+	# Both seats are still physically hidden off to the side. A partial turn
+	# exposes the nearer one. The two seats are closer than the aim radius,
+	# so the exposed, ready one wins even when looking at its hidden twin.
 	var stands=game.equipment.get_equipment("work_stands")
-	stands.drag("turn:prep5",Vector2(PI/stands.SENSITIVITY,0))
+	var side_feet:=Vector3(-22.65,spec.annex.floor+.03,1.65)
+	var side_driver:=PlayerDriver.new(game)
+	var side_seen:=func():return ["H-12025__001","H-12025__002"].map(func(sid):return game.targeting.can_see(game.components.slot_point("drive_cog",sid),game.components.receiving_bodies("drive_cog",sid),false,game.components.sight_depth("drive_cog",sid)))
+	await side_driver.stage_aim("hidden screw seat",game.components.slot_point("drive_cog","H-12025__001"),side_feet,20)
+	expect(side_seen.call()==[false,false] and game.target.get("sid","")=="H-12025__001" and game.manual_placement_guidance.turn_station=="prep5" and game.manual_cue_marker.arc.visible,"from the side the hidden seats still show the turn arc")
+	var part_turn:=.5
+	stands.drag("turn:prep5",Vector2(part_turn/stands.SENSITIVITY,0))
+	await physics_frame
+	await side_driver.stage_aim("partly turned cog",game.components.slot_point("drive_cog","H-12025__001"),side_feet,22)
+	expect(side_seen.call()==[false,true] and game.target.get("sid","")=="H-12025__002" and not game.manual_cue_marker.arc.visible,"the first seat in view takes the screw without a further turn")
+	game.model.transfer("h-12025","pocket","bin")
+	stands.drag("turn:prep5",Vector2((PI-part_turn)/stands.SENSITIVITY,0))
 	await physics_frame
 	expect(seen.call("H-12025__001") and seen.call("H-12025__002"),"turning the stand brings both screw seats round")
 	game.automation.fill("drive_cog",-1,["H-12025__001","H-12025__002"])
@@ -210,10 +219,8 @@ func run() -> void:
 	var at_lock=Vector3(-15.3,floor_y,5.4)
 	expect(await aim(game,"pin",at_lock)=="","the lock pin is in reach and unobstructed from the room")
 	expect(await aim(game,"lever",at_lock)=="Lock pin out","the lever is aimed at from the room and refuses with one reason")
-	expect(room.undo("door_lock")=={"handled":false,"error":""},"an unpinned cog can still be undone")
 	var pin_out: Vector3=room.parts.pin.global_position
 	expect(room.request("pin").is_empty() and room.pin and is_equal_approx(room.parts.pin.global_position.x-pin_out.x,room.PIN_TRAVEL),"the pin goes in, toward the wall")
-	expect(room.undo("door_lock").get("error","")=="Pull the lock pin first","a pinned cog cannot be undone")
 	await settle(game)
 	expect(game.manual_control_guidance.objective.get("command","")=="open","the lever is cued next")
 	var grip=func():return (room.parts.lever.global_transform*room.parts.lever.get_aabb().get_center()) if room.parts.lever is VisualInstance3D else room.parts.lever.global_position
@@ -230,7 +237,6 @@ func run() -> void:
 	expect(game.manual_control_guidance.objective.get("command","")=="take:robot","the robot manual is cued")
 	expect(room.hidden_part()=="" and game.leg_layout.visible,"opening the door shows the hangar")
 	expect(room.controls().all(func(entry):return entry.action not in ["pin","lever"]),"a released lock offers no controls")
-	expect(room.undo("door_lock").handled and room.undo("door_lock").get("error","").is_empty(),"a released lock cannot be undone, silently")
 	var mid: Vector3=room._closed_leaf()
 	var annex_side: Vector3=mid+Vector3(-1.5,0,0)
 	var hangar_side: Vector3=mid+Vector3(1.5,0,0)

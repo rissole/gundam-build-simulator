@@ -40,14 +40,7 @@ static func holds(game: Node, build: String) -> bool:
 ## Stands a loose build in its place. False when the rack has none for it.
 static func home(game: Node, build: String) -> bool:
 	if not has(build):return false
-	var body: WorkshopPart = game.bodies[build]
-	body.held = false
-	body.gravity_scale = 1
-	body.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
-	body.freeze = true
-	body.linear_velocity = Vector3.ZERO
-	body.angular_velocity = Vector3.ZERO
-	body.global_transform = pose(game,build)
+	game.bodies[build].stand_still(pose(game,build))
 	return true
 
 ## Sets a build down in its place from the player's hands, a bench or the floor.

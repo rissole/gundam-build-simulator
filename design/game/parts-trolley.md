@@ -60,7 +60,7 @@ lower deck from a standing player. They wait until the user has played it, unles
 | Undo | A small part goes to your pocket, as today. A hand part that came off the trolley goes back where it lay on it, if that place is still free and the trolley still stands there (within 8 m of where it stood then); else loose before its own shelf, as today. Saves keep it |
 | Save and load | Place, direction and load are kept. Older saves load with it at home, empty |
 | Stage start, Restart | At home, empty |
-| In the way of a crane or machine | It is solid: the machine stops short and says "Move the parts trolley clear.", then goes on when it is. Tried with the foot rig, leg cart, mobile platform, hip rig drawer, crane, crane console and work lift |
+| In the way of a crane or machine | It is solid: the machine stops short and says "Move the parts trolley clear.", then goes on when it is. Tried with the foot rig, leg cart, mobile platform, hip rig drawer, crane, crane teleporter and work lift |
 | Pushed against something | It stops and so do you. It never pushes parts, people or machines |
 | Part too big | The ghost stays amber; carry it by hand (10 of 368) |
 
@@ -73,7 +73,8 @@ transfer table moving under it, the gantry fronts, backpack hinge, arm and core 
 **Finished sub-assemblies** are carried by hand as today: one trip each, and carrying it over is the reward. A place for one on the
 top deck comes later, if players ask for it.
 
-**The kit cart** by the benches can't become this: it is 4.0 m of fixed shelving with permanent bins for the hip cylinders. It stays.
+**The hip cylinders' parts** are at aisle 3's mouth (V4p; they had a shelf by the benches). One trip takes all 27 parts for three cylinders. The bare
+barrels are builds, so they go by hand like any sub-assembly.
 
 ## The alternative, and why not
 

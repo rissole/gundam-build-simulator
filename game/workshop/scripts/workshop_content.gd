@@ -14,6 +14,9 @@ const LEG_WIRING = "res://assets/leg-wiring.json"
 const LEG_ARMOUR = "res://assets/leg-armour.json"
 const KNEE_CYLINDERS = "res://assets/knee-cylinders.json"
 const CORE_BUILD = "res://assets/power-core/core-build.json"
+const ENGINE_BUILD = "res://assets/leg-engine/engine-build.json"
+const ENGINE_FIT = "res://assets/leg-engine/engine-fit.json"
+const CHEST_BUILD = "res://assets/chest/chest-build.json"
 
 static func scenario() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/heel-pads.json"))
@@ -101,6 +104,9 @@ static func load_workshop() -> Dictionary:
 	_apply_leg_armour(data,leg_content)
 	_apply_knee_cylinders(data,leg_content)
 	_apply_core(data,leg_content)
+	_apply_core(data,leg_content,ENGINE_BUILD)
+	_apply_engine_fit(data,leg_content)
+	_apply_chest(data,leg_content)
 	config.parts.append_array(leg_content.parts)
 	config.builds.append_array(leg_content.get("builds",[]))
 	config.builds.append_array(room.builds)
@@ -130,14 +136,16 @@ static func load_workshop() -> Dictionary:
 
 	return {"data":data,"scenario":config,"content":leg_content}
 
-## The power core's loose parts, on their shelves (tools/core_storage.py). Last, so
-## a kind or piece a build overlay already brought keeps that overlay's record.
+## The power core's and the chest's loose parts, on their shelves (tools/core_storage.py,
+## chest_storage.py). Last, so a kind or piece a build overlay already brought keeps that
+## overlay's record. The chest's largest stand on the open floor (chest_racks.gd).
 static func _apply_core_stock(data: Dictionary, config: Dictionary) -> void:
-	var core: Dictionary = CoreParts.data()
-	data.parts.merge(core.parts.duplicate(true))
 	var brought := {}
 	for part in config.parts:brought[part.instance_id] = true
-	config.parts.append_array(core.items.filter(func(item):return not brought.has(item.instance_id)).duplicate(true))
+	for path in CoreParts.FILES:
+		var stock: Dictionary = CoreParts.data(path)
+		data.parts.merge(stock.parts.duplicate(true))
+		config.parts.append_array(stock.items.filter(func(item):return not brought.has(item.instance_id)).duplicate(true))
 
 ## The hip is built from parts on the heavy module rig (hip-build-design.md):
 ## its child assemblies are parents on rig supports, the cartridges are builds.
@@ -159,8 +167,6 @@ static func _apply_hip(data: Dictionary, content: Dictionary) -> void:
 		var rigging: Dictionary = content.supports.crane_rigging
 		rigging[field] = rigging.get(field,[])+hip.crane_rigging[field]
 	content.builds = content.get("builds",[])+hip.builds
-	content.hip_kit_columns = hip.kit_columns
-	content.hip_kit_rotations = hip.kit_rotations
 	content.equipment.hip_rig = hip.equipment
 	content.equipment.parts.merge(hip.crane_parts,true)
 
@@ -172,15 +178,39 @@ static func _apply_leg_wiring(data: Dictionary, content: Dictionary) -> void:
 	content.parts.append_array(wiring.items)
 	content.equipment["shin_latches"] = wiring.latches
 
+## Both calf engines into the left leg, the second one finished (tools/author_engine_fit.py).
+static func _apply_engine_fit(data: Dictionary, content: Dictionary) -> void:
+	var fit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ENGINE_FIT))
+	apply_definitions(data,fit)
+	content.sources.merge(fit.sources,true)
+	content.parts.append_array(fit.items)
+	for field in fit.crane_rigging:content.supports.crane_rigging[field].append_array(fit.crane_rigging[field])
+	for build in content.builds:
+		if build.id in fit.homes:build.merge(fit.homes[build.id],true)
+
 ## The power core's buildable coils, leads and earth cap, with their homes on
 ## the waiting rack (tools/author_core_build.py). Their models are CoreParts' own, so they
 ## are kept apart from the leg's generated sources.
-static func _apply_core(data: Dictionary, content: Dictionary) -> void:
-	var core: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CORE_BUILD))
+static func _apply_core(data: Dictionary, content: Dictionary, file := CORE_BUILD) -> void:
+	var core: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	apply_definitions(data,core)
-	content.core_sources = core.sources
+	content.core_sources = content.get("core_sources",{}).merged(core.sources)
+	content.supports.merge(core.supports)
 	content.parts.append_array(core.items)
 	content.builds = content.get("builds",[])+core.builds
+
+## The chest's base, as far as it can be built on the chest lift
+## (tools/author_chest_build.py). Drawn from CoreParts' models, as the core is.
+static func _apply_chest(data: Dictionary, content: Dictionary) -> void:
+	var chest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHEST_BUILD))
+	apply_definitions(data,chest)
+	content.core_sources.merge(chest.sources)
+	content.supports.merge(chest.supports)
+	for field in chest.crane_rigging:
+		content.supports.crane_rigging[field] = content.supports.crane_rigging.get(field,[])+chest.crane_rigging[field]
+	content.equipment.parts.merge(chest.crane_parts,true)
+	content.parts.append_array(chest.items)
+	content.parents.append_array(chest.parents)
 
 ## Leg armour fitted by hand and by crane: its plates, their bolts, the crane
 ## plate's stand and the left leg's added slots and pages.
@@ -188,11 +218,11 @@ static func _apply_leg_armour(data: Dictionary, content: Dictionary) -> void:
 	var armour: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LEG_ARMOUR))
 	apply_definitions(data,armour)
 	content.sources.merge(armour.sources,true)
+	content.equipment["line_couplings"] = armour.couplings
 	content.parts.append_array(armour.items)
 	content.supports.merge(armour.supports,true)
 	for field in armour.crane_rigging:content.supports.crane_rigging[field].append_array(armour.crane_rigging[field])
 	content.equipment.parts.merge(armour.crane_parts,true)
-	content.robot.security_slots.merge(armour.security_slots,true)
 
 ## The left knee's two cylinders, built from parts on the workbench
 ## (tools/author_knee_cylinders.py).

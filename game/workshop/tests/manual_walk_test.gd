@@ -60,6 +60,7 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	var walker: WalkMachine = game.equipment.get_equipment(machine_id)
 	walker.state.merge(walker.manual_effect(effect_objective),true)
 	if machine_id == "coil_winder":work_winder(walker,owner,effect_objective)
+	if machine_id == "engine_crank":walker.real.engines[owner].made[str(effect_objective.command)] = true
 	if walker != crane:return
 	sync_crane(crane)
 	# Lowering or landing a rigged load at its receiver sets it on that support.
@@ -86,13 +87,20 @@ func run() -> void:
 	supports.real.locks = {"yaw":false,"lean":false};supports.real.jaws.resize(4)
 	machine(preload("res://scripts/passive_joint_restraints.gd"),"joint_restraints")
 	machine(preload("res://scripts/core_guide.gd"),"core_guide")
+	machine(preload("res://scripts/core_clamps.gd"),"core_clamps")
+	machine(preload("res://scripts/core_saddles.gd"),"core_saddles")
+	machine(preload("res://scripts/chest_lift.gd"),"chest_lift")
 	machine(preload("res://scripts/knee_ram.gd"),"knee_ram")
 	machine(preload("res://scripts/shin_latches.gd"),"shin_latches").real.specs = game.leg_content.equipment.shin_latches
+	machine(preload("res://scripts/line_couplings.gd"),"line_couplings").real.specs = game.leg_content.equipment.line_couplings
 	machine(preload("res://scripts/backpack_hinge.gd"),"backpack_hinge")
 	machine(preload("res://scripts/hip_rig.gd"),"hip_rig").real.spec = game.leg_content.equipment.hip_rig
 	for side in ["left","right"]:machine(preload("res://scripts/shoulder_support.gd"),side+"_shoulder")
 	var winder := machine(preload("res://scripts/coil_winder.gd"),"coil_winder")
 	for build in game.model.assemblies:winder.real._read_definition(build,game.runtime.definition(build).get("slots",{}))
+	var crank := machine(preload("res://scripts/engine_crank.gd"),"engine_crank")
+	for build in game.model.assemblies:
+		if game.runtime.definition(build).has("crank"):crank.real.engines[build] = {"made":{}}
 	for id in game.leg_content.equipment.receivers:
 		machine(preload("res://scripts/staged_receiver.gd"),str(id)).real.spec = game.leg_content.equipment.receivers[id]
 	var progress = Progress.new(game)

@@ -35,6 +35,9 @@ func deliver_chest() -> bool:
 	if not command(crane,"resume") or not command(crane,"down"):return false
 	expect(game.model.assemblies.chest.parent=="pelvis","waist seat mounts the existing chest hierarchy")
 	expect(not crane.secured() and crane.action_error("detach:"+crane.END_IDS[0]).contains("retaining"),"seating alone cannot release the four lifting shoes")
+	if not command(crane,"up"):return false
+	expect(game.model.assemblies.chest.location=="support:crane_rigging" and game.model.assemblies.chest.parent.is_empty(),"An unfastened chest can lift off")
+	if not command(crane,"down"):return false
 	var washers: Array=game.runtime.definition("pelvis").milestones.chest_secured.filter(func(sid):return sid!="chest")
 	game.model.transfer("ch-w36","bin","pocket","CH-W36__004")
 	expect(game.model.install("pelvis","chest/washer_1","CH-W36__004").ok,"interchangeable fourth washer fits first waist corner")
@@ -46,28 +49,6 @@ func deliver_chest() -> bool:
 	if not command(crane,"up") or not command(crane,"go:park"):return false
 	Staging.fill(game,"pelvis",["chest/service_1","chest/service_2"])
 	expect(game.model.milestone("pelvis","chest_connected") and game.model.integrity_errors().is_empty(),"retained and serviced chest preserves unique ownership")
-	# Undo the two service plugs through the normal history, then reacquire the
-	# same four-ended crane before touching any structural retention.
-	for i in range(2):
-		expect(not game.equipment.undo("pelvis").handled,"chest service undo is independent of leg-holder retention")
-		expect(game.model.undo("pelvis").ok,"service plug returns to inventory for local correction")
-	game.components.sync("pelvis")
-	if not command(crane,"task:shin"):return false
-	expect(game.equipment.undo("pelvis").handled,"wrong crane task cannot bypass chest retention support")
-	if not command(crane,"task:chest") or not command(crane,"go:receiver") or not command(crane,"down"):return false
-	supply_rig(crane,true)
-	for i in range(8):
-		expect(not game.equipment.undo("pelvis").handled,"reacquired chest permits one retention undo")
-		expect(game.model.undo("pelvis").ok,"same waist hardware returns to inventory")
-	game.components.sync("pelvis")
-	if not command(crane,"up"):return false
-	expect(game.model.assemblies.chest.location=="support:crane_rigging" and game.model.assemblies.chest.parent.is_empty(),"supported correction removes only the chest from its parent")
-	if not command(crane,"down"):return false
-	Staging.fill(game,"pelvis",washers)
-	supply_rig(crane,false)
-	if not command(crane,"up") or not command(crane,"go:park"):return false
-	Staging.fill(game,"pelvis",["chest/service_1","chest/service_2"])
-	expect(game.model.integrity_errors().is_empty(),"correction and reinstall conserve every physical chest and hardware identity")
 	return true
 
 func finish() -> void:

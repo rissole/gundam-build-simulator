@@ -23,6 +23,15 @@ func run() -> void:
 	if not await start("foot"):finish();return
 	bind();driver=PlayerDriver.new(game)
 	in_front()
+	# All three faces stay on the original inclined frame and point
+	# at the same operating spots, including during deck reconfiguration.
+	var face: Node3D = ride.platform.get_node("ControlPanel")
+	expect(face.position.is_equal_approx(Vector3(-.14,1,-.54)) and is_equal_approx(face.rotation.x,deg_to_rad(-35)),"Original inclined bridge console")
+	for pair in [[ride.operate_cap,Vector3(-.14,0,.065)],[ride.upper_cap,Vector3(.16,0,.046)],[ride.magnets_cap,Vector3(-.41,0,.046)]]:
+		expect(pair[0].position.is_equal_approx(pair[1]) and pair[0].get_parent()==face and pair[0].mesh.get_surface_count()==1,
+			"Single finished cap on the original centre "+str(pair[1]))
+	var hook: MeshInstance3D = ride.root.get_node("HookBlock")
+	expect(hook.mesh.get_surface_count()==1 and AABB(Vector3(-.301,-.501,-.301),Vector3(.602,.502,.602)).encloses(hook.mesh.get_aabb()),"Sheave stays in the hook block")
 	for key in crane.tasks.keys():
 		if ride.ridden(key):clear_view(key)
 	crane.station="park";crane._select_route(ride.trip());ride._configure_route();crane._refresh();await frames(3)
@@ -81,7 +90,7 @@ func covered(points: PackedVector3Array) -> float:
 	return float(count)/maxi(1,points.size())
 
 ## Points over the load's faces, in its own frame.
-func surface() -> PackedVector3Array:
+func surface(spacing := .25) -> PackedVector3Array:
 	var cells := {}
 	for entry in crane.load_geometry().shapes:
 		var faces: PackedVector3Array=entry.shape.get_debug_mesh().get_faces() if entry.shape is ConvexPolygonShape3D or entry.shape is ConcavePolygonShape3D else PackedVector3Array()
@@ -90,7 +99,7 @@ func surface() -> PackedVector3Array:
 		for i in range(0,faces.size(),3):
 			for w in [Vector3(1,1,1)/3,Vector3(.8,.1,.1),Vector3(.1,.8,.1),Vector3(.1,.1,.8),Vector3(.45,.45,.1),Vector3(.1,.45,.45),Vector3(.45,.1,.45)]:
 				var p: Vector3=entry.transform*(faces[i]*w.x+faces[i+1]*w.y+faces[i+2]*w.z)
-				cells[Vector3i((p/.25).round())]=p
+				cells[Vector3i((p/spacing).round())]=p
 	return PackedVector3Array(cells.values())
 
 func clear_view(key: String) -> void:
@@ -98,13 +107,18 @@ func clear_view(key: String) -> void:
 	spot=ride.arrival_spot(key)
 	crane._select_route(key);crane.station="source";ride._configure_route()
 	var data: Dictionary=ride.route()
+	var frame_bounds := AABB(-crane.rig_size/2,crane.rig_size).grow(.0001)
+	for bar in crane.rig_bar.get_children():
+		expect(frame_bounds.encloses(bar.transform*bar.mesh.get_aabb()),key+" spreader keeps "+str(bar.name)+" within its sweep")
 	expect(is_same(data,ride.spec.routes[key]),key+" is judged by its own ride data")
 	var points:=surface()
+	# A spine block is barely a cell across. Resample small loads at a finer spacing.
+	if points.size()<=10:points=surface(.0625)
 	expect(points.size()>10,key+" has a load to look at: "+str(points.size()))
 	var deck:=Transform3D(Basis.IDENTITY,ride._deck_local(data))
 	var seen_from := func(beam: Transform3D) -> Transform3D:return (ride._deck_transform(beam,data)*deck).affine_inverse()
 	var pickup: Transform3D=crane._station_beam("source",false)
-	var source: Transform3D=crane.route[0];var seat: Transform3D=crane.route.back();var high: Transform3D=crane.route[crane.route.size()-3]
+	var source: Transform3D=crane.route[0];var seat: Transform3D=crane.route.back();var high: Transform3D=ride.landing()
 	var over: Array=[0.0,""];var edge: Array=[0.0,""]
 	var check := func(worst: Array, share: float, where: String) -> void:
 		if share>worst[0]:worst[0]=share;worst[1]=where
@@ -131,9 +145,8 @@ func clear_view(key: String) -> void:
 
 ## E at the console, kept down, then let go and pressed again.
 func arrival() -> void:
-	driver.stage_pose("at the crane console",crane.console_node.global_position*Vector3(1,0,1)+Vector3(0,.02,.9));await frames(4)
-	driver.look(crane.console_node.global_position)
-	driver.key(KEY_E);await frames(2)
+	await driver.aim_at_teleporter()
+	driver.key(KEY_E);await driver.sent()
 	expect(ride.rider()!=null,"E at the console stands the player on the platform")
 	for tick in 20:
 		var echo:=InputEventKey.new();echo.physical_keycode=KEY_E;echo.pressed=true;echo.echo=true

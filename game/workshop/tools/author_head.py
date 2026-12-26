@@ -18,16 +18,20 @@ def _store(y, dx=0, dz=0):
     return [x, y, z]
 
 
-# The head stores stand in a line in the module stores, west of the Heavy
-# Module Bay (reorganise 2026-12-22: they stood around the hip rig): top,
-# the two sides back to back, baseplate, crown.
-# Each piece a walkway from the next (the game measures 0.74 m at the
-# narrowest: the pieces' collision is a little wider than this spacing).
-PIECES = [("head_baseplate", "Head baseplate", 15.40, .60, _store(.60, 0, 4.68)),
-          ("head_left", "Left wraparound side", 15.52, .85, _store(.73, 0, 2.24)),
-          ("head_right", "Right wraparound side", 15.52, .85, _store(.73, .02, 2.24)),
-          ("head_top", "Structural head top", 16.96, .85, _store(-.71)),
-          ("head_crown", "Decorative head crown", 17.20, .85, _store(-.95, 0, 6.74))]
+# The head stores stand with the pauldrons' behind the gantry, between the torso
+# stores and the left lift, west of the robot's way out (W7, 2026-12-26: the
+# chest's build lift took their ground in the module stores): the baseplate
+# close against the left pauldron, the two sides back to back beside the top, the
+# crown. A walkway round each of those, and
+# every ride platform comes down west of them all.
+PIECES = [("head_baseplate", "Head baseplate", 15.40, .60, _store(.60, 1.13, -2.05)),
+          ("head_left", "Left wraparound side", 15.52, .85, _store(.73)),
+          ("head_right", "Right wraparound side", 15.52, .85, _store(.73, .02)),
+          ("head_top", "Structural head top", 16.96, .85, _store(-.71, 2.7, .1)),
+          ("head_crown", "Decorative head crown", 17.20, .85, _store(-.95, 2.0, 2.8))]
+
+# The crossing to the rig passes the left lift on its west side.
+WEST_OF_LIFT = -2.5
 
 
 def pose(at):return dict(position=list(at), rotation_degrees=[0,0,0])
@@ -122,7 +126,7 @@ def routes(layout):
         transfer.update(title=title+" to Heavy Module Bay",owner=uid,slot="",source_support=uid+"_store",
             receiver_support="bulky_fixture",receiver_equipment="module_supports",receiver_contact=True,
             secured=dict(milestone=""),source_pose=pose(store),receiver_pose=pose(source),rig_adapter=uid+"_receiver",
-            **plan(store,source,lift=[up(6-store[1])],approach=[up(6-source[1]),up(approach),[0,0,0]],order="xz"),up_y=9)
+            **plan(store,source,lift=[up(6-store[1]),[round(WEST_OF_LIFT-store[0],6),6-store[1],0]],approach=[up(6-source[1]),up(approach),[0,0,0]],order="zx"),up_y=9)
         layout["crane"]["tasks"][uid+"_to_fixture"]=transfer
 
 
@@ -193,7 +197,7 @@ def extend(trial,chest,kinds,layout,diagram):
         source(uid,[at[0],round(at[1]+4.10,6),at[2]],shapes)
         trial["parts"].append(dict(instance_id=uid,source_id=uid,part_id=kinds[kind]["family"],kind=kind,location="bin"))
         sid=uid.lower().replace("__","/")
-        slots[sid]=dict(accepts=kind,pose_source=uid,requires=requires,label=kinds[kind]["title"],access_policy="mounted",undo_requires_support="crane_rigging")
+        slots[sid]=dict(accepts=kind,pose_source=uid,requires=requires,label=kinds[kind]["title"],access_policy="mounted")
         if target is not None:slots[sid]["target_offset"]=list(target)
         return sid
     crane, fixture = "service_crane", "module_supports"
@@ -311,7 +315,7 @@ def extend(trial,chest,kinds,layout,diagram):
         seat="HD-"+uid.upper()+"-SEAT__001";source(seat,[0,4.10,0],[box([0,0,0],[.01,.01,.01])])
         if uid=="head_crown":hand_pieces(trial,chest,kinds,diagram,source,page)
         requires=(["left_pauldron/front","left_pauldron/rear","right_pauldron/front","right_pauldron/rear"] if uid=="head_baseplate" else connected if uid in ["head_left","head_right"] else chest["milestones"]["head_mask_retained"] if uid=="head_crown" else retained["head_left"]+retained["head_right"])
-        slots[uid]=dict(assembly=uid,milestone="prepared",requires=list(requires),pose_source=seat,label=title,support_required=True,source_supports=["crane_rigging"],undo_requires_support="crane_rigging",secured_by=[],access_policy="mounted")
+        slots[uid]=dict(assembly=uid,milestone="prepared",requires=list(requires),pose_source=seat,label=title,support_required=True,source_supports=["crane_rigging"],secured_by=[],access_policy="mounted")
         name=title.lower()
         deliver_note=("Lower 24 cm; the front key rejects a reversed piece." if uid=="head_baseplate" else
             "Lower 18 cm onto the two unequal keyed prongs." if uid=="head_crown" else
@@ -354,7 +358,7 @@ def extend(trial,chest,kinds,layout,diagram):
         trial["equipment"]["receivers"][uid+"_receiver"]=dict(title=title,uid=uid,owner="chest",slot=uid,seat=pose([0,4.10,0]),crane_task=uid,
             keyed=uid in ["head_baseplate","head_crown"],requires=receiver_requires,clear_zones=clear_zones,rig_zone=uid+"_rig",retention_slots=hardware+([loom] if uid=="head_baseplate" else []),
             closure_slots=(["head_left","head_right"] if uid=="head_baseplate" else ["head_top"] if uid!="head_top" else []),rig=dict(normals=normals))
-        trial["robot"]["security_slots"][uid]=retained[uid];trial["robot"]["controlled_mount_slots"].append("chest."+uid)
+        trial["robot"]["controlled_mount_slots"].append("chest."+uid)
         trial["parents"].append(dict(id=uid,definition=uid,label=title,location="support:"+uid+"_store",home=store))
         trial["supports"][uid+"_store"]=dict(assemblies=[uid],assembly_ids=[uid])
         for support in ["crane_rigging","bulky_fixture"]:
@@ -388,7 +392,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
             trial["supports"][support]=dict(parts=[kind],item_ids=[uid])
             slots[sid].update(support_required=True,source_supports=[support])
         if kinds[kind]["carry_class"]=="two_hand":
-            slots[sid]["undo_to"]="hands";kinds[kind]["collision_shapes"]=proxies(shapes)
+            kinds[kind]["collision_shapes"]=proxies(shapes)
         return sid
     def bolt(kind,uid,at,length,requires,captive=False):
         return add(kind,uid,point(*at),[tube([0,0,length/2],.004 if captive else .005,0,length,[0,0,1]),

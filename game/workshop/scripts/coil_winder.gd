@@ -66,7 +66,7 @@ var speed := 0.0
 ## How often each one-shot has sounded (tests read this).
 var cues := {"tick":0,"clunk":0,"snap":0}
 var sounds := {}
-## A hold that finished its layer or was undone waits for a fresh press.
+## Finishing a layer requires a fresh press for the next one.
 var _spent := false
 var _turn_meshes: Dictionary = {}
 var _slot_meshes: Dictionary = {}
@@ -182,6 +182,12 @@ func _work_on(station: String, build: String) -> String:
 		if id != build and str(game.model.assemblies[id].location) == "station:"+station:return id
 	return ""
 
+## A coil winds from a reel on its bench's other stand, and no long work may span the bench.
+func in_the_way(build: String, station: String) -> String:
+	if not coils.has(build) or not stands.has(station) or str(stands[station].partner).is_empty() or turns_of(build,"outer") >= TURNS:return ""
+	var other := _work_on(stands[station].partner,build)
+	return _work_on(stands[station].span,build) if other.is_empty() else other
+
 func _occupied(station: String, build: String) -> String:
 	var held := _work_on(station,build)
 	if held.is_empty():return ""
@@ -236,14 +242,6 @@ func busy_reason(subject: String) -> String:
 		if wound > 0.0 and wound < TURNS:return "Hold TURN to wind the %s layer first."%layer
 	return ""
 
-## Undo takes a whole layer off in the model; a hold in progress stops and waits
-## for a fresh press, or it would put the strip straight back.
-func undo(owner: String) -> Dictionary:
-	if holding == owner:
-		_halt()
-		_spent = true
-	return {"handled":false,"error":""}
-
 func supplied(owner: String, sid: String) -> void:
 	if coils.has(owner):
 		for layer in LAYERS:
@@ -269,7 +267,7 @@ func controls() -> Array[Dictionary]:
 		var station := _stand_of(build)
 		if station.is_empty() or due(build).is_empty() or work == null:continue
 		var dial: Node3D = work.stands[station].dial
-		result.append(control_entry(dial,"wind:"+station,"Stand %s turn"%stands[station].letter,.078,{"point":dial.global_position,"verb":"Wind","undoes":build}))
+		result.append(control_entry(dial,"wind:"+station,"Stand %s turn"%stands[station].letter,.078,{"point":dial.global_position,"verb":"Wind"}))
 	for build in locked:
 		# Finished, its knobs rest: aimed at anywhere, it lifts.
 		if not str(game.model.assemblies[build].location).begins_with("station:") or finished(build):continue
@@ -278,13 +276,13 @@ func controls() -> Array[Dictionary]:
 			var knob := _slot_mesh(build,lock.knob)
 			if knob == null:continue
 			result.append(control_entry(knob,"lock:%s/%s"%[build,lock.name],"Lock knob",.05,
-				{"input":"drag","point":knob.global_transform*knob.mesh.get_aabb().get_center(),"allowed":[game.assembly_node(build)],"on_build":build,"undoes":build}))
+				{"input":"drag","point":knob.global_transform*knob.mesh.get_aabb().get_center(),"allowed":[game.assembly_node(build)],"on_build":build}))
 	var shown := _on_rack()
 	if shown.is_empty():return result
 	var hit: Variant = _aimed_at(shown)
 	if hit == null:return result
 	var build: String = shown.build
-	var extra := {"point":hit,"allowed":[game.bodies[build]],"allow_body_hit":true,"undoes":build}
+	var extra := {"point":hit,"allowed":[game.bodies[build]],"allow_body_hit":true}
 	if shown.swap:
 		extra.verb = "Swap"
 		result.append(control_entry(rack_piece,"swap:"+build,SPARE[game.model.assemblies[build].definition],.05,extra))
@@ -318,7 +316,7 @@ func request(action: String) -> String:
 	if not error.is_empty():return error
 	match action.get_slice(":",0):
 		"swap":complete(action.get_slice(":",1))
-		"put":error = Rack.put(game,action.get_slice(":",1))
+		"put":error = game.components.put_home(action.get_slice(":",1))
 		_:return ""
 	game.hud.refresh()
 	return error
@@ -395,7 +393,7 @@ func _halt() -> void:
 func _take_outer(build: String) -> String:
 	if game.model.hands_occupied():return game.model.set_down_first()
 	var uid: String = game.model.find_item(OUTER,"bin")
-	if uid.is_empty():return "Undo the outer layer on another coil first."
+	if uid.is_empty():return "Restock the outer strip first."
 	var error: String = game.model.carry_item(uid)
 	if not error.is_empty():return error
 	var result: Dictionary = game.model.install(build,coils[build].outer,uid)
@@ -436,10 +434,12 @@ func offered() -> String:
 	var built: bool = game.config.builds.any(func(record):return record.id != build and record.definition == assembly.definition and finished(record.id))
 	return build if built else ""
 
-## The coil, lead or earth cap in the hands that goes back to its place by a
-## click, "" when none. One a finished copy is offered for takes the Swap.
+## The build in the hands that goes back to its place by a click, "" when none: a coil,
+## lead or earth cap (one a finished copy is offered for takes the Swap), or whatever
+## the manual has moved out of the step's way, which has its place where it first lay.
 func carried() -> String:
 	var build: String = game.held_build()
+	if _moved(build) and not Rack.has(build):return build
 	return build if Rack.has(build) and (coils.has(build) or locked.has(build)) and offered().is_empty() else ""
 
 ## What the carried build's own place takes or offers, {} when nothing:
@@ -451,17 +451,23 @@ func _on_rack() -> Dictionary:
 	if build.is_empty():return {}
 	# A bare piece's place is measured for the finished one it doesn't yet fill.
 	var box: AABB = _look(build).get_aabb() if swap else SolidHandling.bounds(game.bodies[build])
-	return {"build":build,"swap":swap,"box":box,"at":Rack.stand(build,box)}
+	var at: Variant = Rack.stand(build,box) if Rack.has(build) else game.components.set_down_pose(build)
+	return {} if at == null else {"build":build,"swap":swap,"box":box,"at":at}
 
 ## Where the crosshair meets what `_on_rack` returned, or null: its neighbours
 ## keep their own aim.
 func _aimed_at(shown: Dictionary) -> Variant:
 	return (shown.at*shown.box).grow(AIM_MARGIN).intersects_ray(game.camera.global_position,-game.camera.global_basis.z)
 
-## A finished one's place calls it from afar. One still to build belongs on a
-## bench, so its ghost waits for the aim.
+func _moved(build: String) -> bool:
+	var guidance = game.get("manual_placement_guidance")
+	return is_instance_valid(guidance) and guidance.moves(build)
+
+## A finished one's place calls it from afar, and one the manual has moved out of the
+## way. One still to build belongs on a bench, so its ghost waits for the aim; so does
+## the ghost off the rack, where the manual's own glow calls.
 func _calls(shown: Dictionary) -> bool:
-	if shown.swap or finished(shown.build):return true
+	if Rack.has(shown.build) and (shown.swap or finished(shown.build) or _moved(shown.build)):return true
 	var hit: Variant = _aimed_at(shown)
 	return hit != null and game.camera.global_position.distance_to(hit) <= game.REACH
 
@@ -500,7 +506,7 @@ func _short(build: String) -> String:
 	for kind in needed:
 		var part := Names.inline(Names.part(game.model,kind))
 		var free: int = game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket")+_lying(kind,needed[kind]).size()
-		if free < needed[kind]:return "Undo the %s on another build first."%part
+		if free < needed[kind]:return "Return the %s to stock first."%part
 		if game.model.definitions.parts[kind].carry_class == "pocket" and game.model.pocket_for(kind) < 0 and not game.model.pockets.has(""):return "Empty a pocket for the %s first."%part
 	return ""
 

@@ -198,7 +198,7 @@ func panel() -> String:
 	var hud = game.hud
 	if not hud.manual.visible:return "hidden"
 	var step: Dictionary = game.manual_progress.tracked()
-	var text := "%s — %s" % [hud.chapter_line.text,hud.page_title.text]
+	var text := "%s — %s" % [hud.step_number.text,hud.page_title.text]
 	if step.is_empty():return text
 	var definition: Dictionary = step.definition
 	var state: Dictionary = game.manual_progress.evaluation(str(step.owner),int(step.page))

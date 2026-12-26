@@ -48,7 +48,7 @@ var EQUIPMENT: Array:
 		return equipment_factory.ids()
 var zones: RefCounted
 var hands: RefCounted
-## Supplied-branch undo rules and stock placement.
+## Stock placement.
 var journey: RefCounted
 var leg_content: Dictionary = {}
 var leg_layout: Node3D
@@ -147,17 +147,7 @@ func _update_render_scale() -> void:
 	var display_scale := DisplayServer.screen_get_scale(window.current_screen)
 	window.scaling_3d_scale = 1.0 / maxf(display_scale, 1.0)
 
-## Browsers offer no system font fallback, so the default font's missing arrows
-## and symbols (↑ → ✓ ↻ ⚠ ▸) would render as boxes. Desktop keeps its system fonts.
-func _add_web_glyph_fallback() -> void:
-	if not OS.has_feature("web"):return
-	var base: Font = ThemeDB.fallback_font
-	var fallbacks: Array[Font] = base.fallbacks
-	fallbacks.append(load("res://assets/fonts/DejaVuSansMono.woff2"))
-	base.fallbacks = fallbacks
-
 func _ready() -> void:
-	_add_web_glyph_fallback()
 	_update_render_scale()
 	get_window().dpi_changed.connect(_update_render_scale)
 	# Player launches show a loading bar and yield a frame per step; automated
@@ -218,11 +208,20 @@ func _build_equipment_and_builds() -> void:
 	for build in config.builds:
 		components.make_build(build.id)
 	components.setup()
+	var prepared: Array = []
+	for build in config.builds:
+		if not build.has("prepared"):continue
+		prepared.append(build.id)
+		var held: Dictionary = model.assemblies[build.id]
+		if not held.parent.is_empty():runtime.mount(held.parent,held.parent_slot,build.id)
+		else:bodies[build.id].stand_still(preload("res://scripts/hangar_layout.gd").authored_pose(build))
+	if not prepared.is_empty():components.sync_all(prepared)
 	journey = preload("res://scripts/stock_policy.gd").new(self)
 	preload("res://scripts/supplied_progress.gd").prepare(self)
 	equipment_factory.build(EQUIPMENT.filter(func(id):return id != "foot_jig"))
 	gantry_dressing = preload("res://scripts/gantry_dressing.gd").new()
 	gantry_dressing.build(leg_layout.blockout,[equipment.get_equipment("left_lift"),equipment.get_equipment("right_lift")])
+	gantry_dressing.collect_detail(self)
 	# The parked crane hangs the rig of the first load that can go now, before
 	# the save baseline, so a fresh workshop starts with nothing unsaved.
 	equipment.get_equipment("service_crane").ride._match_rig()
@@ -257,7 +256,9 @@ func _place_player_and_stock() -> void:
 	storage = preload("res://scripts/part_storage.gd").new(self)
 	add_child(storage)
 	storage.setup()
+	components.stand_on_shelves()
 	# After the hall's shelving exists, so a saved spot it now fills is seen.
+	save.place_builds()
 	save.place_player()
 
 func _make_ghost() -> void:
@@ -341,6 +342,23 @@ func part_number(source_id: String) -> String:
 func has_equipment(id: String) -> bool:
 	return equipment_factory.has(id)
 
+const PRIMED_HIP_PARTS := [
+	"PV-300__001","PV-301__001","PV-302__001","PV-302__002","PV-303__001",
+	"PV-310__001","PV-320__001"
+]
+
+# A separate shared material so changing the primer never dulls the shop
+# palette or replaces paint on a detailed robot model.
+var _primer: StandardMaterial3D
+
+func stock_primer() -> StandardMaterial3D:
+	if _primer==null:
+		_primer=StandardMaterial3D.new()
+		_primer.albedo_color=Color("777978")
+		_primer.roughness=.96
+		_primer.metallic_specular=.12
+	return _primer
+
 func _mesh(uid: String) -> MeshInstance3D:
 	var mesh = MeshInstance3D.new()
 	uid = source_uid(uid)
@@ -350,6 +368,10 @@ func _mesh(uid: String) -> MeshInstance3D:
 	# still supplies aim points, ghosts and collision bounds.
 	if VisualModels.has_part_models(VisualModels.registry()):
 		VisualModels.apply_part(mesh,uid,part_number(uid),source[uid].transform)
+	# Neutral primer only on unmodelled stock. Keep imported robot paint,
+	# source geometry, aim points and all ghost/cue overlays intact.
+	if mesh.mesh==source[uid].mesh and uid in PRIMED_HIP_PARTS:
+		mesh.material_override=stock_primer()
 	# Small generated hardware: its shadow is a few pixels but costs a full
 	# shadow-pass draw. The imported foot never sets this, so its batching is unchanged.
 	if source[uid].get("small",false):mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -411,10 +433,11 @@ func _physics_process(delta: float) -> void:
 			loose[uid].linear_velocity = Vector3.ZERO
 	for id in bodies:
 		if model.assemblies[id].location == "loose" and bodies[id].global_position.y < -3:
-			components.place_at_home(id)
+			components.place_loose([id])
 
 func _process(_delta: float) -> void:
 	if not started:return
+	gantry_dressing.update_detail(camera.global_position)
 	# A drive mode keeps aim, prompts and cues; menus and panels block them.
 	if desktop_input.world_blocked():
 		manual_control_guidance.clear()
@@ -441,6 +464,10 @@ func held_build() -> String:
 func build_prepared(owner: String) -> bool:
 	return model.milestone(owner,"prepared")
 
+## Whether all of a build is on, whichever name its parent takes it by.
+func build_finished(owner: String) -> bool:
+	return build_prepared(owner) or model.milestone(owner,"ready")
+
 func build_complete(owner: String) -> bool:
 	var assembly: Dictionary = model.assemblies[owner]
 	return not assembly.parent.is_empty() and model.milestone(assembly.parent,assembly.parent_slot+"_secured")
@@ -455,6 +482,9 @@ func build_label(id: String) -> String:
 	for build in config.builds:
 		if build.id == id:
 			var definition: Dictionary = model.definitions.assemblies[build.definition]
+			if model.bare_piece(id):return model.definitions.parts[definition.slots[definition.root_slot].accepts].title
+			# Its first piece's number is not its own.
+			if definition.has("only_station"):return build.label
 			var family: String = definition.get("part_id",model.definitions.parts[definition.slots[definition.root_slot].accepts].family)
 			return family+" · "+build.get("label",definition.get("title",id))
 	if model.assemblies.has(id):return model.definitions.assemblies[model.assemblies[id].definition].get("title",id)
@@ -481,20 +511,13 @@ func slot_pose(owner: String, sid: String) -> Transform3D:
 ## A bench's long hold takes only `bench_span` builds, and its stands never do.
 func station_accepts(station: String, build: String) -> bool:
 	var node: Node3D = stations.get(station)
-	if node == null:return false
+	# A stand in the part of the workshop that is shut away can't be walked to.
+	if node == null or not node.is_visible_in_tree():return false
+	# A build made on one machine only (the core shell) goes on no bench.
+	var only := str(runtime.definition(build).get("only_station",""))
+	if not only.is_empty() and only != station:return false
 	if node.has_meta("bench_span") and bool(node.get_meta("bench_span")) != bool(runtime.definition(build).get("bench_span",false)):return false
 	return not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds")
-
-## The free workbench station an unmounted `build` goes back to: one that takes
-## it (a hip cylinder only a bench's long hold, other work only a stand) and is
-## not refused while a cartridge or the bench's stands are busy. "" if none.
-func undo_station(build: String) -> String:
-	for station in stations:
-		if stations[station].has_meta("accepts_builds"):continue
-		if not build.is_empty() and (not station_accepts(station,build) or not station_error(station,build).is_empty()):continue
-		if model.assemblies.values().any(func(a):return a.location == "station:"+station):continue
-		return station
-	return ""
 
 ## Where `build` hangs in its station's frame: the definition's `station_hold`
 ## (the hip cylinder is held at mid-length, lying along the bench), else at its
@@ -576,23 +599,40 @@ func refresh_assembly_collision(owner: String) -> void:
 			body.collision_mask = WORLD_MASK if member == root else 0
 		if member != root and not _solids(body).is_empty():same = false
 	if same:return
-	for member in runtime.descendants(root):
-		var body: CollisionObject3D = runtime.node(member)
-		for made in _solids(body):
-			body.remove_child(made[0])
-			made[0].queue_free()
-		body.set_meta("collision_revision",int(body.get_meta("collision_revision",0))+1)
-	var index = 0
+	# Each solid put on or off a body costs as much as all it holds, so a piece whose solids
+	# still stand as they were made keeps them: a click adds one piece to hundreds.
+	var kept: Dictionary = {}
+	if _solids(carrier) == carrier.get_meta("solids_made",[null]):
+		var before: Dictionary = {}
+		for piece in carrier.get_meta("solids_wanted",[]):before[piece.uid] = piece
+		for piece in wanted:
+			if not piece.uid.is_empty() and before.has(piece.uid) and _same_solids([piece],[before[piece.uid]]):kept[piece.uid] = true
+	var made: Array[CollisionShape3D] = []
 	for piece in wanted:
+		if kept.has(piece.uid):continue
 		for entry in SolidHandling.authored_shapes(piece.profile,piece.bounds):
 			var col = CollisionShape3D.new()
-			col.name = "CollisionShape3D" if index == 0 else "AssemblySolid%d"%index
 			col.shape = entry.shape
 			col.transform = piece.transform*entry.transform
 			col.set_meta("assembly_collision",true)
 			col.set_meta("physical_uid",piece.uid)
-			carrier.add_child(col)
-			index += 1
+			made.append(col)
+	for member in runtime.descendants(root):
+		var body: CollisionObject3D = runtime.node(member)
+		var gone: Array = _solids(body).map(func(solid):return solid[0]).filter(func(col):return member != root or not kept.has(col.get_meta("physical_uid","")))
+		var added: Array[CollisionShape3D] = made if member == root else ([] as Array[CollisionShape3D])
+		# Out of the physics world a body changes all its solids at the cost of one.
+		var world: RID = PhysicsServer3D.body_get_space(body.get_rid())
+		var many: bool = world.is_valid() and gone.size()+added.size() > 8
+		if many:PhysicsServer3D.body_set_space(body.get_rid(),RID())
+		for col in gone:
+			body.remove_child(col)
+			col.queue_free()
+		for col in added:
+			if not body.has_node("CollisionShape3D"):col.name = "CollisionShape3D"
+			body.add_child(col)
+		if many:PhysicsServer3D.body_set_space(body.get_rid(),world)
+		body.set_meta("collision_revision",int(body.get_meta("collision_revision",0))+1)
 	carrier.set_meta("solids_wanted",wanted)
 	carrier.set_meta("solids_made",_solids(carrier))
 	carrier.set_meta("collision_revision",int(carrier.get_meta("collision_revision",0))+1)
@@ -600,7 +640,16 @@ func refresh_assembly_collision(owner: String) -> void:
 ## The pieces of a top build that are solid: whose, what shape and where on it.
 func _wanted_solids(root: String) -> Array[Dictionary]:
 	var wanted: Array[Dictionary] = []
+	# A build of hundreds of pieces (a calf engine) counts as few solids once it is mounted.
+	var few: Dictionary = {}
+	for member in runtime.descendants(root):
+		var shapes: Array = runtime.definition(member).get("mounted_shapes",[])
+		if shapes.is_empty() or member == root and not model.milestone(member,"ready"):continue
+		for inner in runtime.descendants(member):few[inner] = true
+		wanted.append({"uid":str(model.assemblies[member].slots[runtime.definition(member).root_slot]),"profile":shapes,"bounds":AABB(),
+			"transform":runtime.node(root).global_transform.affine_inverse()*runtime.node(member).global_transform})
 	for piece in runtime.visual_pieces(root):
+		if few.has(piece.owner):continue
 		var visual: MeshInstance3D = piece.visual
 		var uid: String = visual.get_meta("component_uid","")
 		var profile: Array = []
@@ -701,7 +750,7 @@ func _spawn_loose(uid: String, at_output: bool = false) -> void:
 	var hit = get_world_3d().direct_space_state.intersect_ray(query)
 	item.global_position = hit.position+hit.normal*0.09 if not hit.is_empty() else desired
 
-## Pickup and loose undo output share the aisle side of the item's shelf.
+## Pickup and fall recovery share the aisle side of the item's shelf.
 func _place_at_bin(item: WorkshopPart) -> void:
 	var bounds := SolidHandling.bounds(item)
 	var center := Vector3(0,maxf(.2,bounds.size.y/2),maxf(.65,.33+bounds.size.z/2))
@@ -711,55 +760,6 @@ func deposit() -> void:
 	# The pocket bar shows the pieces go; an empty pocket offers nothing. No toast
 	# either way (AGENTS.md "Player-facing text", rules 4 and 5).
 	model.clear_pocket()
-
-func undo_build() -> void:
-	# A control on a build, or on its stand, names it in "undoes" (coil_winder.gd, work_stands.gd).
-	var owner: String = hud.manual_id
-	for key in ["undoes","build","owner"]:
-		if model.assemblies.has(str(target.get(key,""))):owner = str(target[key])
-	var assisted: Dictionary = equipment.undo(owner)
-	# The undone part moving is the confirmation; a step nothing can undo is
-	# silent (user, 2026-12-23, S14: no status line on Z).
-	if assisted.handled:
-		if not assisted.error.is_empty():hud.toast(assisted.error)
-		return
-	if journey != null and journey.undo_locked(owner):return
-	if model.assemblies.has(owner) and model.assemblies[owner].history.is_empty():return
-	var equipment_error = equipment_access_error(owner)
-	if not equipment_error.is_empty():hud.toast(equipment_error);return
-	if _undo_to_hands(owner):return
-	var mounted: String = model.assemblies[owner].history.back().uid if model.assemblies.has(owner) and not model.assemblies[owner].history.is_empty() and model.assemblies[owner].history.back().action == "mount" else ""
-	var destination = undo_station(mounted)
-	if not mounted.is_empty() and destination.is_empty():
-		hud.toast("Clear a %s before undoing the mount." % ("workbench" if runtime.definition(mounted).get("bench_span",false) else "workbench stand"));return
-	var result = model.undo(owner,"station:"+destination)
-	if not result.ok:hud.toast(result.error);return
-	if result.step.action == "mount":
-		suspend_build(result.step.uid,destination)
-		refresh_assembly_collision(owner)
-	else:
-		var uid: String = result.step.uid
-		if model.items[uid].location == "loose" and not equipment.get_equipment("parts_trolley").take_back(uid):_spawn_loose(uid,true)
-	components.sync_all(model.assemblies.keys())
-
-## Slots authored with "undo_to":"hands" return the same identity to free hands,
-## after the ordinary reach and sightline checks for that connection.
-func _undo_to_hands(owner: String) -> bool:
-	if not model.assemblies.has(owner) or model.assemblies[owner].history.is_empty():return false
-	var sid: String = model.assemblies[owner].history.back().slot
-	if model.slot_definition(owner,sid).get("undo_to","") != "hands":return false
-	var error: String = hands.error()
-	if error.is_empty():error = components.removal_access(owner,sid)
-	if not error.is_empty():hud.toast(error);return true
-	var uid: String = model.assemblies[owner].slots[sid]
-	var pose: Transform3D = components.slot_pose(owner,sid)
-	var result: Dictionary = model.undo_to_hands(owner)
-	if not result.ok:hud.toast(result.error);return true
-	components.sync(owner)
-	components.hold_at(uid,pose)
-	hud.refresh()
-	hud.toast("Returned "+components.title(model.items[uid].kind)+" to your hands.",true)
-	return true
 
 func _state_changed() -> void:
 	if hud:hud.refresh()
@@ -877,7 +877,6 @@ func run_stage(stage: String) -> String:
 func material(color: Color, metal: float = 0.0, emissive: bool = false) -> StandardMaterial3D:return primitives.material(color,metal,emissive)
 func box(parent: Node3D, pos: Vector3, dimensions: Vector3, mat: Material, solid: bool = false) -> MeshInstance3D:return primitives.box(parent,pos,dimensions,mat,solid)
 func sign_text(parent: Node3D, text: String, pos: Vector3, font_size: int = 36, color: Color = Color("d5e2df"), pixel_size: float = 0.008) -> Label3D:return primitives.sign_text(parent,text,pos,font_size,color,pixel_size)
-func sign_panel(parent: Node3D, text: String, pos: Vector3, size: Vector2, font_size: int = 64, pixel_size: float = 0.002, rotation_y: float = 0.0) -> Label3D:return primitives.sign_panel(parent,text,pos,size,font_size,pixel_size,rotation_y)
 func handle_desktop_input(event: InputEvent) -> void:desktop_input.handle(event)
 func _update_crouch(wants_crouch: bool, delta: float) -> void:player_controller.update_crouch(wants_crouch,delta)
 func _update_target() -> void:targeting.update_target()

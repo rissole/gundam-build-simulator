@@ -14,7 +14,7 @@
         0
       ],
       "color": "#fff7eb",
-      "energy": 7.2,
+      "energy": 1.8,
       "range": 5.2,
       "spot_angle": 28,
       "shadow": false,
@@ -48,7 +48,7 @@
         0
       ],
       "color": "#e3f5ff",
-      "energy": 7.0,
+      "energy": 1.8,
       "range": 5.9,
       "spot_angle": 48,
       "shadow": false,

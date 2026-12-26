@@ -8,6 +8,8 @@ var items: Dictionary = {}
 var assemblies: Dictionary = {}
 const POCKET_SLOTS = 10
 const STACK_LIMIT = 20
+const FINISH_ENGINE = "Finish the calf engine on Workbench 2."
+const LAND_ENGINE = "Land the calf engine with the crane."
 var pockets: Array[String] = []
 var selected_pocket: int = 0
 var expected_ids: Array = []
@@ -76,7 +78,8 @@ func configure(data: Dictionary, scenario: Dictionary) -> Array[String]:
 			if not supports.has(support_id) or not supports[support_id].get("parts",[]).has(part.kind) or (supports[support_id].has("item_ids") and not supports[support_id].item_ids.has(part.instance_id)):errors.append("Incompatible initial part support: "+part.instance_id)
 			if occupied.has(location):errors.append("Equipment support is occupied: "+location)
 			occupied.append(location)
-		elif data.parts.has(part.kind) and data.parts[part.kind].get("carry_class","") == "equipment":errors.append("Equipment part requires a support: "+part.instance_id)
+		# A kind that names its machine (`carry`) may wait on a shelf for it.
+		elif data.parts.has(part.kind) and data.parts[part.kind].get("carry_class","") == "equipment" and not data.parts[part.kind].has("carry"):errors.append("Equipment part requires a support: "+part.instance_id)
 	for definition in data.assemblies.values():
 		for slot in definition.slots.values():
 			for support_id in slot.get("source_supports",[]):
@@ -100,6 +103,23 @@ func configure(data: Dictionary, scenario: Dictionary) -> Array[String]:
 		var root: String = definitions.assemblies[build.definition].get("root_slot","")
 		if not root.is_empty():_set_part(build.base,build.id,root)
 		assemblies[build.id].location = build.get("location","fixture" if scenario_parents(scenario).has(build) else "loose")
+	# Factory assemblies occupy their real slots before any stock is offered.
+	# Like the root piece these are initial contents, never player actions.
+	for build in records:
+		for sid in build.get("prepared",{}):
+			var uid: String = build.prepared[sid]
+			if not assemblies[build.id].slots.has(sid) or not assemblies[build.id].slots[sid].is_empty():
+				return ["Invalid prepared slot: "+sid]
+			if slot_definition(build.id,sid).has("assembly"):
+				if not assemblies.has(uid) or not assemblies[uid].parent.is_empty() or top_level(build.id)==uid:
+					return ["Invalid prepared child: "+uid]
+				assemblies[build.id].slots[sid] = uid
+				assemblies[uid].parent = build.id
+				assemblies[uid].parent_slot = sid
+				assemblies[uid].location = "parent"
+			else:
+				if not items.has(uid) or not items[uid].owner.is_empty():return ["Invalid prepared part: "+uid]
+				_set_part(uid,build.id,sid)
 	expected_ids = items.keys()
 	errors.append_array(integrity_errors())
 	return errors
@@ -125,7 +145,7 @@ func assembly_access_error(assembly: String, slot: String = "") -> String:
 	var a: Dictionary = assemblies[assembly]
 	var d: Dictionary = definitions.assemblies[a.definition]
 	var policy: String = slot_definition(assembly,slot).get("access_policy",d.get("access_policy","independent"))
-	if not a.parent.is_empty() and policy != "mounted":return "Take the %s off before changing its parts." % Names.inline(Names.assembly(self,assembly))
+	if not a.parent.is_empty() and policy != "mounted":return "Leave the %s mounted." % Names.inline(Names.assembly(self,assembly))
 	var root: String = top_level(assembly)
 	if root.is_empty():return "Invalid assembly ownership."
 	var root_location: String = assemblies[root].location
@@ -214,11 +234,7 @@ func milestone(assembly: String, name: String) -> bool:
 	if required.is_empty():return definitions.assemblies[a.definition].get("supplied_milestones",[]).has(name)
 	return required.all(func(s):return not a.slots[s].is_empty())
 
-func count_at(kind: String, location: String) -> int:
-	var n = 0
-	for uid in uids_at(location):
-		if items[uid].get("kind","") == kind:n += 1
-	return n
+func count_at(kind: String, location: String) -> int:return uids_of(kind,location).size()
 
 func pocket_count() -> int:
 	return uids_at("pocket").size()
@@ -227,8 +243,8 @@ func find_item(kind: String, location: String) -> String:
 	# Authored order, as the full scan gave: the index keeps insertion order per location.
 	var found := ""
 	var first := INF
-	for uid in uids_at(location):
-		if items[uid].get("kind","") == kind and _order.get(uid,0) < first:found = uid;first = _order.get(uid,0)
+	for uid in uids_of(kind,location):
+		if _order.get(uid,0) < first:found = uid;first = _order.get(uid,0)
 	return found
 
 # ---------------------------------------------------------------- location index
@@ -238,6 +254,9 @@ func find_item(kind: String, location: String) -> String:
 ## it. A stale entry (a caller wrote item.location directly) is detected on
 ## read and rebuilds the index; added identities are detected by count.
 var _where: Dictionary = {}
+## The same by kind, location → kind → {uid: true}: a look along the shelves asks for one
+## kind after another, never for the thousands beside it.
+var _kinds: Dictionary = {}
 var _where_count := -1
 var _order: Dictionary = {}
 
@@ -245,10 +264,16 @@ func _set_location(uid: String, to: String) -> void:
 	var item: Dictionary = items[uid]
 	if _where_count == items.size():
 		var from: String = item.location
-		if _where.has(from):_where[from].erase(uid)
-		if not _where.has(to):_where[to] = {}
-		_where[to][uid] = true
+		if _where.has(from):
+			_where[from].erase(uid)
+			_kinds[from].get(item.kind,{}).erase(uid)
+		_index(uid,item.kind,to)
 	item.location = to
+
+func _index(uid: String, kind: String, location: String) -> void:
+	if not _where.has(location):_where[location] = {};_kinds[location] = {}
+	_where[location][uid] = true
+	_kinds[location].get_or_add(kind,{})[uid] = true
 
 ## Test and fixture staging: moves an item without the model's rules, keeping
 ## the location index current. Gameplay goes through the rule-checked methods.
@@ -258,12 +283,10 @@ func set_item_location(uid: String, to: String) -> void:
 
 ## Rebuilds the index; callers that edit item locations directly call this.
 func reindex() -> void:
-	_where.clear();_order.clear()
+	_where.clear();_kinds.clear();_order.clear()
 	var n := 0
 	for uid in items:
-		var location: String = str(items[uid].get("location",""))
-		if not _where.has(location):_where[location] = {}
-		_where[location][uid] = true
+		_index(uid,str(items[uid].get("kind","")),str(items[uid].get("location","")))
 		_order[uid] = n;n += 1
 	_where_count = items.size()
 
@@ -276,17 +299,14 @@ func uids_at(location: String) -> Array:
 			reindex();found = _where.get(location,{});break
 	return found.keys()
 
-## The kinds of the items at `location`: one pass with uids_at's index check.
-func kinds_at(location: String) -> Dictionary:
+## The items of one kind at `location`, with uids_at's index check for them alone.
+func uids_of(kind: String, location: String) -> Array:
 	if _where_count != items.size():reindex()
-	var kinds: Dictionary = {}
-	for uid in _where.get(location,{}):
+	var found: Dictionary = _kinds.get(location,{}).get(kind,{})
+	for uid in found:
 		if not items.has(uid) or items[uid].get("location","") != location:
-			reindex();kinds.clear()
-			for fresh in _where.get(location,{}):kinds[items[fresh].kind] = true
-			return kinds
-		kinds[items[uid].kind] = true
-	return kinds
+			reindex();found = _kinds.get(location,{}).get(kind,{});break
+	return found.keys()
 
 func selected_kind() -> String:
 	return pockets[selected_pocket]
@@ -346,7 +366,7 @@ func stock_pocket(kind: String) -> Dictionary:
 	selected_pocket = index
 	var taken = 0
 	var space = STACK_LIMIT-pocket_size(index)
-	var stock: Array = uids_at("bin").filter(func(uid):return items[uid].kind == kind)
+	var stock: Array = uids_of(kind,"bin")
 	stock.sort_custom(func(a,b):return _order.get(a,0) < _order.get(b,0))
 	for uid in stock:
 		var item: Dictionary = items[uid]
@@ -383,6 +403,10 @@ func held_item() -> String:
 	var held: Array = uids_at("held")
 	return held[0] if not held.is_empty() else ""
 
+## Made on one machine only, a build is just its first piece until a second is on.
+func bare_piece(id: String) -> bool:
+	return definitions.assemblies.get(assemblies[id].definition,{}).has("only_station") and assemblies[id].history.is_empty() and assemblies[id].slots.values().filter(func(uid):return not uid.is_empty()).size()==1
+
 func hands_occupied() -> bool:
 	return not held_item().is_empty() or assemblies.values().any(func(a):return a.location == "held")
 
@@ -405,11 +429,16 @@ func release_item(destination: String = "loose") -> String:
 func move_assembly(id: String, location: String) -> String:
 	if not assemblies.has(id):return "Unknown build."
 	if location not in ["held","loose"] and not location.begins_with("station:"):return "Invalid assembly destination."
+	var definition: Dictionary = definitions.assemblies[assemblies[id].definition]
+	if definition.get("crane_when_ready",false) and milestone(id,"ready"):
+		return "Move the %s with the crane." % Names.inline(Names.assembly(self,id))
+	if location.begins_with("station:") and definition.get("crane_when_ready",false) and definition.has("only_station") and location != "station:"+definition.only_station:
+		return "Set the %s on Workbench 2." % Names.inline(Names.assembly(self,id))
 	if assemblies[id].location == "fixture":return "Fit parts to the %s in place." % Names.inline(Names.assembly(self,id))
 	if assemblies[id].location.begins_with("support:") or definitions.assemblies[assemblies[id].definition].get("carry_class","") == "equipment":
 		var on: String = assemblies[id].location.trim_prefix("support:") if assemblies[id].location.begins_with("support:") else ""
 		return "Move the %s with the %s." % [Names.inline(Names.assembly(self,id)),Names.inline(Names.handler(self,"",assemblies[id].definition,[] if on.is_empty() else [on]))]
-	if not assemblies[id].parent.is_empty():return "Undo the %s in the %s manual first." % [Names.inline(Names.assembly(self,id)),Names.inline(Names.assembly(self,top_level(id)))]
+	if not assemblies[id].parent.is_empty():return "Leave the %s on the %s." % [Names.inline(Names.assembly(self,id)),Names.inline(Names.assembly(self,top_level(id)))]
 	if location == "held":
 		if not held_item().is_empty():return set_down_first()
 		for other in assemblies:
@@ -485,6 +514,18 @@ func carry_supported_item(uid: String, support_id: String) -> String:
 	changed.emit()
 	return ""
 
+## Where what a support holds is. One with a `place` holds several, and that is their
+## location: the parts trolley's top deck.
+func place_of(support_id: String) -> String:
+	return str(support_definitions.get(support_id,{}).get("place","support:"+support_id))
+
+## Between a shelf and the parts trolley's deck, for a part too heavy for the hands.
+func slide_part(uid: String, from: String, to: String) -> String:
+	if not items.has(uid) or items[uid].location != from:return "Look for the part on its shelf."
+	_set_location(uid,to)
+	changed.emit()
+	return ""
+
 ## The parts trolley (parts_trolley.gd): a plain place, like the bin.
 func load_trolley(uid: String) -> String:
 	if not items.has(uid) or items[uid].location != "held":return "Pick up a part first."
@@ -500,6 +541,12 @@ func unload_trolley(uid: String) -> String:
 	changed.emit()
 	return ""
 
+## Why a build is kept out of the workshop: "passed_over" by a stage that starts after it;
+## "" for one that is there.
+func kept_out(id: String) -> String:
+	var at: String = str(assemblies.get(id,{}).get("location",""))
+	return str(support_definitions.get(at.trim_prefix("support:"),{}).get("kept_out","")) if at.begins_with("support:") else ""
+
 func transfer_supported_assembly(id: String, from_support: String, to_support: String) -> String:
 	if not assemblies.has(id):return "Unknown build."
 	if not assemblies[id].parent.is_empty() or assemblies[id].location != "support:"+from_support:return "Put the %s on %s first." % [Names.inline(Names.assembly(self,id)),_support_name(from_support)]
@@ -509,10 +556,24 @@ func transfer_supported_assembly(id: String, from_support: String, to_support: S
 ## takes a build set on it onto the support of the same machine.
 func station_to_support(id: String, station: String, support_id: String) -> String:
 	if not assemblies.has(id) or assemblies[id].location != "station:"+station:return "Set the %s on its station first." % Names.inline(Names.assembly(self,id))
+	if support_id=="crane_rigging" and definitions.assemblies[assemblies[id].definition].get("crane_when_ready",false) and not milestone(id,"ready"):return FINISH_ENGINE
 	var error = support_error(id,support_id)
 	if not error.is_empty():return error
 	if not support_occupant(support_id).is_empty():return occupied_error(support_id)
 	assemblies[id].location = "support:"+support_id
+	changed.emit()
+	return ""
+
+## The way back: a bare first piece lies on its station again,
+## where a hand can take it.
+func support_to_station(id: String, support_id: String, station: String) -> String:
+	if not assemblies.has(id) or assemblies[id].location != "support:"+support_id:return "Put the %s on %s first." % [Names.inline(Names.assembly(self,id)),_support_name(support_id)]
+	var definition: Dictionary = definitions.assemblies[assemblies[id].definition]
+	var crane_return: bool = definition.get("crane_when_ready",false) and station == definition.only_station and support_id == "crane_rigging" and milestone(id,"ready")
+	if not assemblies[id].history.is_empty() and not crane_return:return "Leave the %s on its support." % Names.inline(Names.assembly(self,id))
+	for other in assemblies:
+		if assemblies[other].location == "station:"+station:return "Move the %s off that stand first." % Names.inline(Names.assembly(self,other))
+	assemblies[id].location = "station:"+station
 	changed.emit()
 	return ""
 
@@ -534,8 +595,14 @@ func _transfer_supported(uid: String, from_support: String, to_support: String, 
 func _part_name(kind: String) -> String:
 	return Names.inline(Names.part(self,kind)) if not kind.is_empty() else "part"
 
+## Whether a machine in the workshop can take this kind of part off its shelf.
+func machine_takes(kind: String) -> bool:
+	return support_definitions.values().any(func(support):return support.get("parts",[]).has(kind) and not support.get("out_of_reach",[]).has(kind))
+
 ## "Lift the ‹part› with the crane." for parts hands cannot carry.
 func _machine_move(verb: String, kind: String) -> String:
+	# What the floor hoist can't reach on its shelf comes to it on the trolley.
+	if verb == "Lift" and (definitions.parts[kind].get("carry","") == "trolley" or support_definitions.get("parts_trolley",{}).get("parts",[]).has(kind)):return "Roll the parts trolley up to the %s." % _part_name(kind)
 	return "%s the %s with the %s." % [verb,_part_name(kind),Names.inline(Names.handler(self,kind))]
 
 ## "Set down the ‹held part or build› first."
@@ -606,7 +673,7 @@ func placement_error(assembly: String, slot: String, uid: String, support_id: St
 	if s.has("assembly"):
 		if not assemblies.has(uid) or assemblies[uid].definition != s.assembly:return "Bring the %s for this connection." % Names.inline(_slot_name(s))
 		if uid == assembly or top_level(assembly) == uid:return "Mount the %s on a different build." % Names.inline(Names.assembly(self,uid))
-		if not assemblies[uid].parent.is_empty():return "Remove the %s from the %s first." % [Names.inline(Names.assembly(self,uid)),Names.inline(Names.assembly(self,assemblies[uid].parent))]
+		if not assemblies[uid].parent.is_empty():return "Leave the %s on the %s." % [Names.inline(Names.assembly(self,uid)),Names.inline(Names.assembly(self,assemblies[uid].parent))]
 		if assemblies[uid].location == "fixture":return "Build on the %s where it stands." % Names.inline(Names.assembly(self,uid))
 		if support_id.is_empty():
 			if definitions.assemblies[assemblies[uid].definition].get("carry_class","") == "equipment":return "Move the %s with the %s." % [Names.inline(Names.assembly(self,uid)),Names.inline(Names.handler(self,"",assemblies[uid].definition,s.get("source_supports",[])))]
@@ -616,7 +683,7 @@ func placement_error(assembly: String, slot: String, uid: String, support_id: St
 	else:
 		if not items.has(uid) or items[uid].kind != s.accepts:return "Compatible next component: "+definitions.parts[s.accepts].title
 		if not support_id.is_empty():
-			return "" if items[uid].location == "support:"+support_id else "Put the %s on %s first." % [_part_name(items[uid].kind),_support_name(support_id)]
+			return "" if items[uid].location == place_of(support_id) else "Put the %s on %s first." % [_part_name(items[uid].kind),_support_name(support_id)]
 		if definitions.parts[s.accepts].carry_class == "equipment":return "Move the %s with the %s." % [Names.inline(Names.part(self,s.accepts)),Names.inline(Names.handler(self,s.accepts,"",s.get("source_supports",[])))]
 		var required_location = "pocket" if definitions.parts[s.accepts].carry_class == "pocket" else "held"
 		if items[uid].location != required_location:return ("Collect " if required_location == "pocket" else "Carry ")+definitions.parts[s.accepts].title+" first."
@@ -651,53 +718,29 @@ func _set_part(uid: String, assembly: String, slot: String) -> void:
 	items[uid].owner = assembly
 	items[uid].slot = slot
 
-func undo(assembly: String, child_destination: String = "loose") -> Dictionary:
-	return _undo(assembly,child_destination,"")
-
-## Reverses the last step of a slot authored with "undo_to":"hands", returning
-## that same identity straight into the player's free hands.
-func undo_to_hands(assembly: String) -> Dictionary:
-	if not assemblies.has(assembly) or assemblies[assembly].history.is_empty():return {"ok":false,"error":"Fit a part before undoing."}
-	var step: Dictionary = assemblies[assembly].history.back()
-	if step.action != "install" or slot_definition(assembly,step.slot).get("undo_to","") != "hands":return {"ok":false,"error":"Undo this step from the build manual."}
-	if definitions.parts[items[step.uid].kind].carry_class not in ["hand","two_hand"]:return {"ok":false,"error":_machine_move("Remove",items[step.uid].kind)}
-	if hands_occupied():return {"ok":false,"error":set_down_first()}
-	var result: Dictionary = _undo(assembly,"loose","")
-	if not result.ok:return result
-	_set_location(step.uid,"held")
-	changed.emit()
-	return result
-
-func undo_supported(assembly: String, support_id: String) -> Dictionary:
-	if support_id.is_empty():return {"ok":false,"error":"Choose a handling support."}
-	return _undo(assembly,"support:"+support_id,support_id)
-
-func _undo(assembly: String, child_destination: String, support_id: String) -> Dictionary:
+## Only a machine can take back its own unfastened seat. A different latest
+## step (including another load using the same support) must stay untouched.
+func undo_supported(assembly: String, support_id: String, expected_slot: String) -> Dictionary:
 	if not assemblies.has(assembly):return {"ok":false,"error":"Select a build manual first."}
 	var a: Dictionary = assemblies[assembly]
-	if a.history.is_empty():return {"ok":false,"error":"Fit a part before undoing."}
+	if a.history.is_empty():return {"ok":false,"error":"Seat the load first."}
+	if a.location=="support:crane_rigging" and definitions.assemblies[a.definition].get("crane_when_ready",false):return {"ok":false,"error":LAND_ENGINE}
 	var step: Dictionary = a.history.back()
+	if not a.slots.has(expected_slot):return {"ok":false,"error":"Check the load connection."}
+	if step.slot != expected_slot:return {"ok":false,"error":"Leave the %s in place." % Names.inline(_slot_name(slot_definition(assembly,expected_slot)))}
 	var slot = slot_definition(assembly,step.slot)
 	# The same policy that let the step happen (slot, else definition) lets it reverse.
 	var policy: String = slot.get("access_policy",definitions.assemblies[a.definition].get("access_policy","independent"))
-	if not a.parent.is_empty() and policy!="mounted":return {"ok":false,"error":"Open the parent manual and undo installation before changing this child."}
-	if slot.get("support_required",false):
-		if support_id.is_empty() or not slot.get("source_supports",[]).has(support_id):
-			# The machine that seated it takes it off: "Take off the hip keel with the keel slide."
-			if Names.captive(slot.get("source_supports",[])):return {"ok":false,"error":"Carry on with the build: the %s can't come off." % Names.inline(_slot_name(slot))}
-			return {"ok":false,"error":"Take off the %s with the %s." % [Names.inline(_slot_name(slot)),Names.inline(Names.handler(self,str(slot.get("accepts","")),str(slot.get("assembly","")),slot.get("source_supports",[])))]}
-		var error = support_error(step.uid,support_id)
-		if not error.is_empty():return {"ok":false,"error":error}
-		if not support_occupant(support_id).is_empty():return {"ok":false,"error":occupied_error(support_id)}
-	elif not support_id.is_empty():return {"ok":false,"error":"Undo this step by hand."}
+	if not a.parent.is_empty() and policy!="mounted":return {"ok":false,"error":"Leave the %s mounted." % Names.inline(Names.assembly(self,assembly))}
+	if support_id.is_empty() or not slot.get("support_required",false) or not slot.get("source_supports",[]).has(support_id):
+		return {"ok":false,"error":"Leave the %s in place." % Names.inline(_slot_name(slot))}
+	var error = support_error(step.uid,support_id)
+	if not error.is_empty():return {"ok":false,"error":error}
+	if not support_occupant(support_id).is_empty():return {"ok":false,"error":occupied_error(support_id)}
 	# On its parent, it keeps every piece its place there needs (integrity_errors).
 	if not a.parent.is_empty() and step.slot in definitions.assemblies[a.definition].get("milestones",{}).get(slot_definition(a.parent,a.parent_slot).milestone,[]):
 		return {"ok":false,"error":"Leave the %s on." % Names.inline(_slot_name(slot))}
-	if step.action == "mount" and support_id.is_empty() and child_destination != "loose" and not child_destination.begins_with("station:"):
-		return {"ok":false,"error":"Choose a free output station or loose destination."}
-	if step.action == "mount" and child_destination.begins_with("station:"):
-		for other in assemblies.values():
-			if other.location == child_destination:return {"ok":false,"error":"Output station occupied. Clear it before undoing the mount."}
+	var child_destination := place_of(support_id)
 	a.history.pop_back()
 	a.slots[step.slot] = ""
 	if step.action == "mount":
@@ -705,16 +748,7 @@ func _undo(assembly: String, child_destination: String, support_id: String) -> D
 		assemblies[step.uid].parent_slot = ""
 		assemblies[step.uid].location = child_destination
 	else:
-		var item: Dictionary = items[step.uid]
-		if not support_id.is_empty():_set_location(step.uid,child_destination)
-		elif definitions.parts[item.kind].carry_class == "pocket":
-			var index = _available_pocket(item.kind)
-			_set_location(step.uid,"bin" if index < 0 else "pocket")
-			item.pocket = index
-			if index >= 0:pockets[index] = item.kind
-		# A wound layer is never loose in the hand: it goes back to stock whole.
-		elif slot.get("undo_to","") == "bin":_set_location(step.uid,"bin")
-		else:_set_location(step.uid,"loose")
+		_set_location(step.uid,child_destination)
 		items[step.uid].owner = ""
 		items[step.uid].slot = ""
 	changed.emit()
@@ -798,7 +832,8 @@ func integrity_errors() -> Array[String]:
 			if not error.is_empty():errors.append(error)
 			if occupied_supports.has(item.location):errors.append("Equipment support is occupied.")
 			occupied_supports[item.location] = true
-		elif definitions.parts[item.kind].carry_class == "equipment" and item.location != "installed":errors.append("Equipment component must remain supported.")
+		# Stock that names its machine (`carry`) waits for it on its shelf, or where the floor hoist set it down.
+		elif definitions.parts[item.kind].carry_class == "equipment" and item.location != "installed" and not (item.location in ["bin","floor"] and definitions.parts[item.kind].has("carry")) and not (item.location == "trolley" and support_definitions.get("parts_trolley",{}).get("parts",[]).has(item.kind)):errors.append("Equipment component must remain supported.")
 	for id in assemblies:
 		var a: Dictionary = assemblies[id]
 		if a.location.begins_with("support:"):

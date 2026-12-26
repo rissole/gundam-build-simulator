@@ -149,9 +149,8 @@ static func build(rail) -> void:
 		"detent":{"mount":column,"at":ROLL_HUB+ROLL_DETENT},"keep":leg_marks.bind(rail),"lamp":true,"stand_offset":Vector3(-.75,0,1.15)})
 	# LEG CART (approved name) stencilled on the cart's right side member,
 	# facing the table lever's side of the hangar; it rides the cart.
-	var stencil=Label3D.new();stencil.name="LegCartStencil";ride_mount.add_child(stencil)
-	stencil.text="LEG CART";stencil.font_size=40;stencil.pixel_size=.004;stencil.outline_size=0
-	stencil.modulate=Color("c8cec4");stencil.position=Vector3(2.256,.22,-1.0)-Vector3(RIDE.post.x,RIDE.y[1],RIDE.post.z);stencil.rotation.y=PI/2
+	var side := Vector3(float(rail.spec.holder.bogie.member[1])+.001,.22,-1.0)-Vector3(RIDE.post.x,RIDE.y[1],RIDE.post.z)
+	preload("res://scripts/primitives.gd").stencil(ride_mount,"LEG CART",side,.60,PI/2)
 	sync(rail)
 
 ## The hip clamp wheel's upright on the floor, its face the wheel's 0.155 m flange depth

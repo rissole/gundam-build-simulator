@@ -2,13 +2,17 @@ extends "res://tests/parts_hall_test.gd"
 ## The power core's place (tools/core_storage.py): every piece on its shelf with a
 ## face worth aiming at, taken from the aisle by real input; then the waiting rack:
 ## each finished sub-assembly stands in its own place, comes off it by hand and goes back.
-const Core = preload("res://scripts/core_parts.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
 
 func run() -> void:
 	setup()
 	shelves()
 	await frames(2)
+	drawer_proof()
+	distant_colours()
+	shelf_lights()
+	drawn_stock()
+	shelf_views()
 	aimed()
 	for family in ["PC-203","PC-501","PC-420","PC-207","PC-416"]:
 		await frames(1)
@@ -19,6 +23,180 @@ func run() -> void:
 	game.free()
 	quit(0 if passed else 1)
 
+func drawer_proof() -> void:
+	const Outline = preload("res://scripts/interaction_outline.gd")
+	var bin: Node3D = game.bins["pc-503"]
+	var at: Vector3 = game.storage.aim_point(bin)
+	expect(at.is_equal_approx(Vector3(7.58,1.8375,-4.90)) and game.storage.fittings.foot_2.front_m.any(
+		func(pose):return pose.origin.is_equal_approx(Vector3(7.605,1.8375,-4.90))),"PC-503 sits on the upper left of the door cabinet")
+	var pickup := Outline.new()
+	game.add_child(pickup)
+	game.interaction_outline = pickup
+	game.automation.place_player(Vector3(at.x,.01,at.z)+bin.global_basis.z*1.5)
+	game.automation.look_at_point(at)
+	game._update_target()
+	expect(game.target.get("kind","")=="pc-503" and game.targeting.offered_key=="E" and pickup.focused==bin,"PC-503 offers E and highlights from 1.5 m")
+	var glow := Outline.new()
+	glow.outline_material = preload("res://scripts/manual_cue_marker.gd").glow_material()
+	game.add_child(glow)
+	glow.focus(bin)
+	for cue in [pickup,glow]:
+		var faces: Array = cue.copies.values()
+		expect(faces.size()==1 and faces[0].source.layers==0 and faces[0].outline.layers!=0
+			and faces[0].outline.is_visible_in_tree() and faces[0].outline.material_override==cue.outline_material
+			and faces[0].outline.mesh.get_aabb().size.is_equal_approx(Vector3(.244,.219,.025)),
+			"PC-503 traces one 244 × 219 × 25 mm front for "+("pickup" if cue==pickup else "manual glow"))
+	glow.clear()
+	pickup.clear()
+
+## Compare layer switches to real mesh sightlines. Filled route colliders
+## cannot establish whether a player sees through or around a bay.
+var scenery := []
+var triangles := {}
+
+func _obstacle(mesh: Mesh, pose: Transform3D, stock: Node = null) -> void:
+	scenery.append([pose*mesh.get_aabb(),mesh,pose.affine_inverse(),stock])
+
+func _sees_stock(eye: Vector3, prop: MeshInstance3D) -> bool:
+	var faces := prop.mesh.get_faces()
+	var corridor := (prop.global_transform*prop.mesh.get_aabb()).expand(eye).grow(.001)
+	var nearby := scenery.filter(func(s):return s[3]!=prop and corridor.intersects(s[0]))
+	for i in range(0,faces.size(),maxi(1,faces.size()/60)):
+		var at := prop.global_transform*faces[i]
+		var blocked := false
+		for s in nearby:
+			if s[0].intersects_segment(eye,at)==null:continue
+			if not triangles.has(s[1]):triangles[s[1]] = s[1].generate_triangle_mesh()
+			if not triangles[s[1]].intersect_segment(s[2]*eye,s[2]*at).is_empty():
+				blocked = true
+				break
+		if not blocked:return true
+	return false
+
+## Walking up to a shelf swaps its plain distant mesh for the full one. Seen
+## from the front, both must have the same colours in the same places.
+func distant_colours() -> void:
+	var off := {}
+	var compared := {}
+	for item in game.storage.fitting_batches:
+		if item.low==null or compared.has(item.model):continue
+		compared[item.model] = true
+		var box: AABB = item.full.get_aabb()
+		var sum := 0.0
+		var count := 0
+		for i in 24:
+			for j in 24:
+				var at := Vector3(box.position.x+box.size.x*(i+.5)/24,box.position.y+box.size.y*(j+.5)/24,box.end.z+.1)
+				var near: Variant = _paint_at(item.full,at)
+				var far: Variant = _paint_at(item.low,at)
+				if near==null or far==null:continue
+				count += 1
+				sum += Vector3(near.r-far.r,near.g-far.g,near.b-far.b).length()
+		# Bolt heads and rims are left out in the distance; they reach .074.
+		if count==0 or sum/count>.08:off[item.model] = snappedf(sum/maxi(1,count),.001)
+	expect(compared.size()>=8 and off.is_empty(),"Distant storage keeps the near colours: %d compared, off %s"%[compared.size(),off])
+
+## A light bar sits under a deck. On the arm racks it once hung in the open.
+func shelf_lights() -> void:
+	var decks := []
+	var lights := []
+	for item in game.storage.fitting_batches:
+		if item.model.begins_with("deck_"):
+			for pose in item.poses:decks.append(pose*item.full.get_aabb())
+		elif item.model=="strip":
+			for pose in item.poses:lights.append(pose*item.full.get_aabb())
+	var loose := lights.filter(func(light): return not decks.any(func(deck): return deck.grow(.01).intersects(light)))
+	expect(lights.size()>20 and loose.is_empty(),"Every shelf light is carried by a deck: %d lights, loose %s"%[lights.size(),loose.map(func(box):return box.get_center())])
+
+func _paint_at(mesh: Mesh, from: Vector3) -> Variant:
+	if not triangles.has(mesh):triangles[mesh] = mesh.generate_triangle_mesh()
+	var hit: Dictionary = triangles[mesh].intersect_ray(from,Vector3.FORWARD)
+	if hit.is_empty():return null
+	var arrays := mesh.surface_get_arrays(0)
+	var corner: int = hit.face_index*3
+	if arrays[Mesh.ARRAY_INDEX]!=null and not arrays[Mesh.ARRAY_INDEX].is_empty():corner = arrays[Mesh.ARRAY_INDEX][corner]
+	return arrays[Mesh.ARRAY_COLOR][corner]
+
+func drawn_stock() -> void:
+	var original := game.camera.transform
+	var hall_node = game.storage
+	for node in hall_node.find_children("*","MeshInstance3D",true,false):
+		if not node.is_visible_in_tree() or node.mesh==null or node.has_meta("pickup_outline"):continue
+		if node.name=="ShelfPart":_obstacle(node.mesh,node.global_transform,node)
+		elif node.layers!=0:_obstacle(node.mesh,node.global_transform)
+	# MultiMesh buffers aren't readable on the dummy renderer.
+	for run in hall_node.fitting_batches:
+		for pose in run.poses:_obstacle(run.full,pose)
+	var missed := []
+	var seen := {}
+	# Walk across the mouths, around the east end and between adjoining
+	# runs. Repeat from elevated equipment and return at floor level.
+	var targets := ["lg-483-l","lg-482-l","fa-100-a","fa-100-b","fa-300","fa-401-l","lg-512","pv-103","pv-510-r","fa-101","pc-514","pc-307"]
+	for eye in [Vector3(-6,1.64,-1.6),Vector3(-6,1.64,-3),Vector3(-6.2,1.64,-7.5),
+			Vector3(-2,1.64,-2),Vector3(-1.6,1.64,-7.5),Vector3(14,1.64,.5),
+			Vector3(12.7,1.64,-6.7),Vector3(12.7,1.64,-8.2),Vector3(10.1,1.64,-21.9),
+			Vector3(10.1,1.64,-4),Vector3(6.1,1.64,-5),Vector3(6.1,1.64,-10),Vector3(6.1,1.64,-21.8),
+			Vector3(-6,2.2,-1.6),Vector3(-6,3,-5),Vector3(4,10,24),Vector3(10,19,-6),Vector3(-6,1.64,-1.6)]:
+		game.camera.global_position = eye
+		hall_node._cull_stock()
+		for kind in targets:
+			var prop: MeshInstance3D = game.bins[kind].get_node("ShelfPart")
+			if prop.global_position.distance_to(eye)>8:continue
+			if _sees_stock(eye,prop):
+				seen[kind] = true
+				if not prop.is_visible_in_tree() or prop.layers==0:missed.append([kind,eye])
+		if eye.y>hall.height:
+			for kind in hall_node.shelf_kinds:
+				if game.bins[kind].get_node("ShelfPart").layers==0:missed.append([kind,eye])
+	# Visit both sides of every stocked run. A layer cut must have a
+	# real mesh between the eye and the part. Back-wall and end displays
+	# have no closed side sheet and always stay on.
+	var visited := {}
+	for kind in hall_node.shelf_kinds:
+		var bin: Node3D = game.bins[kind]
+		var section: String = bin.get_meta("section")
+		if section in ["orientation","chest_racks"] or game.model.count_at(kind,"bin")==0:continue
+		var prop: MeshInstance3D = bin.get_node("ShelfPart")
+		visited[section] = true
+		for distance in [1.5,-1.5]:
+			var eye := bin.to_global(Vector3(0,1.64-bin.global_position.y,distance))
+			game.camera.global_position = eye
+			hall_node._cull_stock()
+			if prop.layers==0 and (distance>0 or _sees_stock(eye,prop)):missed.append([kind,eye])
+	expect(visited.size()==11,"Checked closed backs and open sides throughout the parts hall")
+	expect(seen.size()==targets.size() and missed.is_empty(),"Visible stock around closed backs and end bays: seen %s, missing %s"%[seen.keys(),missed])
+	# Whoever stands in front of a shelf sees what lies on it, in every aisle.
+	var gone := []
+	var faced := 0
+	for bin in game.bins.values():
+		var prop: MeshInstance3D = bin.get_node_or_null("ShelfPart")
+		if prop==null:continue
+		for distance in [.8,1.2,1.6]:
+			for side in [-1.0,0.0,1.0]:
+				var eye: Vector3 = bin.global_transform*Vector3(side,0,.3+distance)
+				eye.y = 1.64
+				game.camera.global_position = eye
+				hall_node._cull_stock()
+				faced += 1
+				if prop.layers==0:gone.append([bin.get_meta("section"),prop.get_parent().name,eye.snappedf(.01)])
+	expect(faced>1000 and gone.is_empty(),"Every shelf part is drawn from in front of it: %d of %d looks miss it, first %s"%[gone.size(),faced,gone.slice(0,3)])
+	game.camera.transform = original
+	scenery.clear()
+	triangles.clear()
+
+func shelf_views() -> void:
+	var door: MeshInstance3D = game.bins["pc-514"].get_node("ShelfPart")
+	# FA-100-A overhangs the end and must stay drawn. FA-101 sits
+	# wholly inside the same run and must still switch off behind it.
+	var tip: MeshInstance3D = game.bins["fa-100-a"].get_node("ShelfPart")
+	var rail: MeshInstance3D = game.bins["fa-101"].get_node("ShelfPart")
+	var coil: MeshInstance3D = game.bins["pc-307"].get_node("ShelfPart")
+	for visit in [[6.1,-5,true,false],[10.1,-5,false,true],[6.1,-13,true,false],[6.1,-5,true,false]]:
+		game.automation.place_player(Vector3(visit[0],.01,visit[1]))
+		game.storage._cull_stock()
+		expect(tip.layers==1 and (door.layers==1)==visit[2] and (coil.layers==1)==visit[2] and (rail.layers==1)==visit[3],
+			"Stock on both sides renders again on entry to "+str(visit.slice(0,2)))
+
 func core_bins() -> Array:
 	return game.bins.keys().filter(func(kind):return kind.begins_with("pc-") and game.model.count_at(kind,"bin")>0)
 
@@ -26,9 +204,10 @@ func core_bins() -> Array:
 func shelves() -> void:
 	var stocked: Array = Core.data().items.filter(func(item):return game.model.items[item.instance_id].location=="bin")
 	var homeless: Array = Core.data().parts.keys().filter(func(kind):return not game.bins.has(kind))
-	# Each coil, lead and cap starts from its own first piece, which waits on the rack.
-	var begun: int = game.config.builds.filter(func(build):return build.id.begins_with("core_")).size()
-	expect(begun==9 and stocked.size()==770-begun and homeless==["pc-309"] and hall.same_stock=={"PC-309":"PC-307"},"All 770 pieces are stocked or begin a build, each number in its place; the outer winding is on the inner one's reel: %d %s"%[stocked.size(),str(homeless)])
+	# Each coil, lead and cap starts from its own first piece, which waits on the rack, and
+	# the shell from its narrow keel rail, on its shelf.
+	var begun: int = game.config.builds.filter(func(build):return build.id.begins_with("core_") or build.id=="power_core").size()
+	expect(begun==10 and stocked.size()==770-begun and homeless==["pc-309"] and hall.same_stock=={"PC-309":"PC-307"},"All 770 pieces are stocked or begin a build, each number in its place; the outer winding is on the inner one's reel: %d %s"%[stocked.size(),str(homeless)])
 	var hidden := []
 	var loose := []
 	for kind in core_bins():
@@ -50,10 +229,13 @@ func shelves() -> void:
 func aimed() -> void:
 	var missed := []
 	var looks := 0
+	var stock := core_bins()
+	for kind in game.bins:
+		if kind not in stock and game.bins[kind].get_meta("section") in ["foot_2","core_works"] and game.model.count_at(kind,"bin")>0:stock.append(kind)
 	for crouched in [false,true]:
 		game.crouched = crouched
 		game.camera.position.y = .93 if crouched else 1.63
-		for kind in core_bins():
+		for kind in stock:
 			var bin: Node3D = game.bins[kind]
 			var front: Vector2 = bin.get_meta("front",Vector2.ZERO)
 			var at: Vector3 = game.storage.aim_point(bin)
@@ -65,7 +247,7 @@ func aimed() -> void:
 				if game.target.get("kind","")!=kind or game.targeting.offered_key!="E":missed.append("%s %s %s"%[kind,"crouched" if crouched else "standing",str(corner)])
 	game.crouched = false
 	game.camera.position.y = 1.63
-	expect(looks>600 and missed.is_empty(),"E takes every core part from the aisle: %d of %d looks missed %s"%[missed.size(),looks,str(missed.slice(0,6))])
+	expect(looks==1122 and missed.is_empty(),"E takes every core part and the shared foot stock from the aisle: %d of %d looks missed %s"%[missed.size(),looks,str(missed.slice(0,6))])
 
 func take(family: String) -> void:
 	var bin: Node3D = game.bins[game.storage.by_family[family]]
@@ -103,16 +285,27 @@ func waiting_rack() -> void:
 	game.builds = {}
 	game.bodies = {}
 	game.config.builds = builds
-	# The rack's own solids; the hangar isn't built here.
-	var solid := StaticBody3D.new()
-	solid.collision_layer = PhysicsLayers.WORLD
-	game.add_child(solid)
-	for piece in layout.workshop.solids:
-		if not piece.id.begins_with("core_rack_") or not piece.get("solid",true):continue
-		game.storage._collision(solid,AssemblyRuntime.vec(piece.position),AssemblyRuntime.vec(piece.size))
+	# Use the same folded decks, load pads and solids as the hall.
+	var rack := preload("res://scripts/workshop_blockout.gd").new()
+	game.add_child(rack)
+	var pieces: Array = layout.workshop.solids.filter(func(piece):return piece.id.begins_with("core_rack_"))
+	rack.setup(game,{"groups":{},"plates":{},"solids":pieces})
+	var decks := []
+	var pads := 0
+	for id: String in rack.pieces:
+		var piece: Dictionary = rack.pieces[id]
+		var visual: MeshInstance3D = piece.visual
+		expect(visual.mesh is ArrayMesh and visual.mesh.get_surface_count()==1,id+" uses the rack finish")
+		if id.begins_with("core_rack_pad_"):pads += 1
+		if id.begins_with("core_rack_deck_"):
+			decks.append(visual.mesh)
+			var box: AABB = visual.transform*visual.mesh.get_aabb()
+			expect(box.get_center().is_equal_approx(piece.body.position) and box.size.is_equal_approx(piece.shape.shape.size),
+				id+" mat and rolled lip fit their solid")
+	expect(pads==23 and decks.size()==7 and decks.all(func(mesh):return mesh==decks[0]),"Seven repeated decks and all 23 places")
 	for build in builds:
 		if build!=whole:game.builds[build.id] = build
-	game.runtime.register_node(whole.id,solid)
+	game.runtime.register_node(whole.id,rack)
 	var waiting: Array = builds.filter(func(b):return places.has(b.id))
 	for build in waiting:game.components.make_build(build.id)
 	var children: Array = builds.filter(func(b):return b!=whole and not places.has(b.id))

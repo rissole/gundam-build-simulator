@@ -80,13 +80,8 @@ func socket_turnover() -> void:
 	expect(command(hip,"turn:socket_stand_l"),"the stand turns the socket upright")
 	expect(hip.source_error("socket_l").is_empty() and offered("socket_l"),"the upright socket is the next trip: "+crane.next_route())
 	expect(not hip.placement_error("socket_l","liner").is_empty(),"bowl work is refused once the socket is upright")
-	# A part removed after the turn: the stand turns back bowl-up to refit it.
-	expect(game.model.undo("socket_l").ok,"a catch comes off the upright socket")
-	game.components.sync("socket_l")
-	expect(hip.source_error("socket_l")=="Fit the liner and catches first." and not offered("socket_l"),"the unprepared socket cannot fly: "+hip.source_error("socket_l"))
 	expect(command(hip,"turn:socket_stand_l") and hip.stands.socket_stand_l==0.0,"the stand turns back bowl-up")
-	stages._fill("socket_l")
-	expect(command(hip,"turn:socket_stand_l") and offered("socket_l"),"refitted and upright again, the socket is the next trip: "+crane.next_route())
+	expect(command(hip,"turn:socket_stand_l") and offered("socket_l"),"upright again, the socket is the next trip: "+crane.next_route())
 
 ## The yoke and cradle are pre-dressed on the floor rack; the cradle and the
 ## yoke's ring bolts wait for the yoke to be on the hip.
@@ -130,9 +125,7 @@ func bench_batch() -> void:
 	expect(game.station_error("bench_1_span","cyl_2")=="Move the hip cylinder off that bench first.","a taken long hold names the cartridge on it: "+game.station_error("bench_1_span","cyl_2"))
 	expect(game.model.move_assembly("cyl_3","station:prep3").is_empty(),"(model) cyl_3 set on stand C")
 	expect(game.station_error("bench_2_span","cyl_2")=="Move the hip cylinder off stand C first.","bench 2's long hold waits for stand C and names its work: "+game.station_error("bench_2_span","cyl_2"))
-	expect(game.model.move_assembly("cyl_3","loose").is_empty(),"(model) cyl_3 back on its rack")
-	var rack: Array=game.equipment.get_equipment("hip_rig").find_children("*","StaticBody3D",false,false).filter(func(b):return b.has_meta("player_name"))
-	expect(rack.size()==1+2*game.equipment.get_equipment("hip_rig").spec.barrel_rack.saddles.size() and rack.all(func(b):return Names.obstacle(game.model,b)=="barrel rack"),"refusals name the rack and its saddles \"barrel rack\", not the hip rig (%d bodies)"%rack.size())
+	expect(game.model.move_assembly("cyl_3","loose").is_empty(),"(model) cyl_3 back on its deck")
 	var stands=game.equipment.get_equipment("work_stands")
 	expect(stands.driven("prep2")=="bench_1_span" and stands.driven("prep3")=="prep3","bench 1's pods turn the cartridge; bench 2's turn their own stands")
 	stands.drag("tilt:prep2",Vector2(0,120))
@@ -143,7 +136,6 @@ func bench_batch() -> void:
 	stages._fill("cyl_1",["index_pin"])
 	expect(not game.model.assemblies.cyl_1.slots.index_pin.is_empty(),"the index pin goes in once its rail is fitted")
 	expect(Names.work_place(game.model,"cyl_2")=="workbench" and game.model.assembly_access_error("cyl_2","rod")=="Put the hip cylinder on the workbench first.","a loose cartridge's refusal names the workbench, not a stand: "+game.model.assembly_access_error("cyl_2","rod"))
-	expect(game.undo_station("cyl_2").ends_with("_span") and game.undo_station("cyl_2")!="bench_1_span" and not game.undo_station("roll_drive").ends_with("_span") and game.undo_station("roll_drive") not in ["prep","prep2"],"an unmounted cartridge goes back to a free long hold, other work to a free stand on another bench: %s, %s"%[game.undo_station("cyl_2"),game.undo_station("roll_drive")])
 	stages._fill("cyl_1")
 	expect(game.model.milestone("cyl_1","ready") and game.equipment.busy_reason("build:cyl_1").is_empty() and SolidHandling.fits_station(body,span,game.station_hold("cyl_1")),"the finished cartridge is free to lift and still fits its hold")
 
@@ -163,6 +155,12 @@ func roll_only() -> void:
 	stands.drag("both:bench_1_span",Vector2(120,120))
 	expect(stands.spans.bench_1_span.turn==0.0 and stands.spans.bench_1_span.tilt>.1 and absf((body.global_transform.basis*Vector3.DOWN).normalized().x)>.999,"a drag on the work itself only rolls it")
 	expect(stands.turn_control("bench_1_span").action=="tilt:prep" and stands.turn_axis("bench_1_span").distance_to(Vector3.RIGHT)<.001 and game.targeting.turn_request("cyl_1")=="Tilt the stand","the cue shows the TILT wheel and its axis")
+	stands.tilt_asked="prep3"
+	game.targeting.turn_request("cyl_1")
+	var asked: Array=stands.refusal_controls("Tilt the stand").map(func(entry):return entry.action)
+	expect(asked==["tilt:prep"],"that refusal lights this bench's wheel, not the one asked for before: "+str(asked))
+	stands.tilt_asked="prep3"
+	expect(stands.refusal_controls("Tilt the stand").is_empty(),"a stand its work has left lights nothing")
 	expect(SolidHandling.fits_station(body,span,game.station_hold("cyl_1"),false),"it fits within the bench's length")
 	var length: float=span.get_meta("work_length")
 	span.set_meta("work_length",1.0)

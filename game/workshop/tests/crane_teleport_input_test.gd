@@ -2,7 +2,7 @@ extends "res://tests/kit/crane_ride_section.gd"
 ## The player's report (playtest 2026-12-24) by real input: "i can pick up the
 ## leg, jump out of the crane, and then not be able to reach it again". The
 ## structural shin is picked up, the player walks off the platform at height,
-## walks to the crane console, presses E and lands the shin. Keys and mouse
+## walks to the crane teleporter, presses E and lands the shin. Keys and mouse
 ## only; the hook's long crossings are placed, their clearance is the ride
 ## tests'. Look and feel are the user's playtest.
 const OWNER := "left_leg"
@@ -43,7 +43,7 @@ func reload() -> bool:
 	game.set_paused(false);game.save.path="";game.save_path="";DirAccess.remove_absolute(file)
 	stages=Stages.new(game);bind();driver=PlayerDriver.new(game);pin_page()
 	expect(game.restored_save and ride.carrying() and ride.load_frame.is_equal_approx(hung) and game.player.global_position.distance_to(feet)<.1,"it loads as it was left")
-	expect(ride.out_of_reach() and marked()==crane.console_node,"the manual still points at the crane console: "+str(marked()))
+	expect(ride.out_of_reach() and marked()==crane.console_node,"the manual still points at the crane teleporter: "+str(marked()))
 	return game.restored_save and ride.carrying()
 
 func step() -> int:
@@ -65,15 +65,14 @@ func marked() -> Node3D:
 	return game.manual_control_guidance.marked
 
 func use_console() -> void:
-	driver.look(crane.console_node.global_position)
+	driver.look(crane.console_hand.global_position)
 	expect(game.target.get("action")=="ride:teleport" and game.targeting.offered_key=="E" and crane.action_error("ride:teleport").is_empty(),"the console offers E: "+str(game.target.get("action"))+" "+crane.action_error("ride:teleport"))
-	driver.tap(KEY_E);await frames(3)
+	await driver.press_teleporter()
 	expect(ride.rider()!=null,"E stands the player on the crane platform")
 
 func pick_up_shin() -> bool:
-	var console: Vector3=crane.console_node.global_position
-	driver.stage_pose("on the floor near the crane console",Vector3(5.5,.02,24.0));await frames(4)
-	expect(await driver.walk(Vector3(console.x,0,console.z+.9)),"the player walks to the crane console")
+	driver.stage_pose("on the floor near the crane teleporter",Vector3(5.5,.02,22.4));await frames(4)
+	expect(await driver.walk(PlayerDriver.on_pad(crane)),"the player walks to the crane teleporter")
 	expect(marked()==crane.console_node,"the manual points at the console: "+str(marked()))
 	await use_console()
 	expect(crane.task=="shin" and ride.phase=="fly","the platform waits with the shin's spreader")
@@ -113,12 +112,11 @@ func jump_off() -> void:
 		await frames(1)
 	expect(game.player.is_on_floor() and game.player.global_position.y<.2,"the player lands on the floor: "+str(game.player.global_position))
 	expect(ride.out_of_reach() and step()==CARRY,"the platform hangs out of reach with the shin on it")
-	expect(marked()==crane.console_node,"the manual points at the crane console, not the cap in the air: "+str(marked()))
+	expect(marked()==crane.console_node,"the manual points at the crane teleporter, not the cap in the air: "+str(marked()))
 
 func walk_back() -> bool:
 	var hung: Transform3D=ride.load_frame
-	var console: Vector3=crane.console_node.global_position
-	for point in [Vector3(-3.25,0,23.25),Vector3(-1.25,0,23.25),Vector3(.25,0,21.75),Vector3(5.5,0,21.75),Vector3(console.x,0,console.z+.9)]:
+	for point in [Vector3(-3.25,0,23.25),Vector3(-1.25,0,23.25),Vector3(.25,0,21.75),Vector3(5.5,0,21.75),PlayerDriver.on_pad(crane,1.4),PlayerDriver.on_pad(crane)]:
 		if not await driver.walk(point):
 			expect(false,"the player walks from the rack to the console: stopped at "+str(game.player.global_position));return false
 	expect(ride.load_frame.is_equal_approx(hung),"the shin hangs still while the player walks")
@@ -144,22 +142,16 @@ func land_shin() -> void:
 	crane.progress=maxf(crane.progress,.8) # the middle of the descent is the ride tests'
 	await press_until(KEY_C,func():return crane._installed() and crane.motion.is_empty())
 	expect(crane._installed() and game.model.assemblies[OWNER].slots.shin==crane.tasks.shin.load_uid,"held C lands the shin on the leg rig: "+ride.blocked_reason+" "+crane.blocked_reason)
-	if crane._installed():await release_and_undo()
+	if crane._installed():await release_and_fasten()
 
-## E at the magnet switch lets the seated shin go. The rider stays over it, a
-## bolt goes in and Z asks for it back: the magnets engage only at a pickup, so
-## the refusal may not ask for the crane (review, 2026-12-24).
-func release_and_undo() -> void:
+## E at the magnet switch lets the seated shin go.
+func release_and_fasten() -> void:
 	if not ride.controls_ui.is_open:driver.look(ride.operate_cap.global_position);driver.tap(KEY_E);await frames(2)
 	driver.look(ride.magnets_cap.global_position);driver.tap(KEY_E);await frames(2)
 	expect(crane.attached_count()==0 and crane._installed() and ride.controls_ui.is_open,"E at the magnet switch releases the seated shin")
 	driver.tap(KEY_Q);await frames(2)
-	var bolt: String=game.leg_content.robot.security_slots.shin[0]
+	var bolt: String=crane.fastener_slots[0]
 	stages._fill(OWNER,[bolt]);await frames(2)
 	var fitted: String=str(game.model.assemblies[OWNER].slots[bolt])
 	expect(not fitted.is_empty(),"a shin bolt is in: "+bolt)
 	expect(ride.request("magnets")=="Lower onto the lifting points first.","the magnets cannot take the shin again")
-	var undo: Dictionary=crane._journey_undo(OWNER)
-	expect(undo.handled and undo.error.begins_with("Leave the ") and undo.error.ends_with(" in place. The crane cannot take it back."),"Z says to leave the shin, not to attach the crane: "+str(undo.error))
-	driver.tap(KEY_Z);await frames(3)
-	expect(game.model.assemblies[OWNER].slots[bolt]==fitted and crane._installed(),"the bolt and the shin stay where they are")

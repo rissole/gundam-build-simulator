@@ -71,8 +71,9 @@ SOURCES = {
     "shin-services": ("models/leg-3d03/output/shin-services.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b; only the clamps are used until the branches connect"}),
     "spar-left": ("models/leg-3d03/output/spar-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 3; the third hip lug is drawn on it until its own step, and on the right leg every lug and the neck collar"}),
     "service-block": ("models/leg-3d03/output/service-block.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; the loop parked in its clips"}),
-    "thigh-channel": ("models/leg-3d03/output/thigh-channel.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; only the knee manifold is used until the pipes are built"}),
-    "knee-crossover": ("models/leg-3d03/output/knee-crossover.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; only the feed manifold is used until the hoses are built"}),
+    "thigh-channel": ("models/leg-3d03/output/thigh-channel.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; the cable guard waits for its build"}),
+    "calf-engine": ("game/workshop/assets/robot-look/calf-engine.glb", "leg", {"space": LEG_SPACE, "status": "the engine's own models as one (finished_engine.py), at both seats"}),
+    "knee-crossover": ("models/leg-3d03/output/knee-crossover.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; only the feed manifold is used until the crossovers are built"}),
     "hip-cylinder": ("models/hip-pv01/output/hip-pv01-cylinder.glb", "hip", {"space": "PV-200 cartridge-local metres (the hip_cylinder source space)", "status": "accepted",
                                                                             "installed": {"source": "hip-cylinder-lod1", "in": "pelvis"}}),
     "hip-cylinder-lod1": ("models/hip-pv01/output/hip-pv01-cylinder-lod1.glb", "hip", {"space": "as hip-cylinder (authored LOD1)", "status": "accepted"}),
@@ -89,7 +90,7 @@ SOURCES = {
                                                                        "offset": [0, -9.2, 0], "frame_offsets": {"hip_socket_l": [1.1, -9.2, 0], "hip_socket_r": [-1.1, -9.2, 0], "hip_keel": [0, -9.35, 0.1]}}),
 }
 ORDER = ["hip-cylinder", "hip-armour-front",
-         "hip-armour-rear", "hip-frame", "shin-socket", "shin-services-parked", "shin-services", "shin-left", "spar-left", "knee-left", "thigh-armour-left", "calf-armour-left", "cradle-left", "knee-drive-left", "knee-cylinder", "service-block", "thigh-channel", "knee-crossover"]
+         "hip-armour-rear", "hip-frame", "shin-socket", "shin-services-parked", "shin-services", "shin-left", "spar-left", "knee-left", "thigh-armour-left", "calf-armour-left", "cradle-left", "knee-drive-left", "knee-cylinder", "service-block", "thigh-channel", "knee-crossover", "calf-engine"]
 # Game part numbers that differ from a model's instance id, mapped by hand:
 # model instance -> game source.
 SAME_PART = {"LG-100-L__001": "LG-100__001", "LG-110-L__001": "LG-110__001", "LG-120-L__001": "LG-120__001", "LG-512__001_parked": "LG-512__001"}
@@ -103,7 +104,7 @@ DRAWN_WITH = {"LG-100-L__001": ["LG-513__001"],
 DRAWN_WITH.update(json.loads((PROJECT / "assets" / "leg-armour.json").read_text()).get("drawn_with", {}))
 # Models of two alike units whose parts share the first one's sources: the player builds
 # both on the left, so the second is drawn only where the right leg still shows them.
-TWINS = {"knee-cylinder"}
+TWINS = {"knee-cylinder", "calf-engine"}
 # Models with parts neither leg has yet: each stays out of the game until its own step is built.
 LATER = {"thigh-channel", "knee-crossover"}
 # Hip child assemblies with their own source frame (render_frame in the GLBs).
@@ -129,16 +130,16 @@ MIRROR_ASSEMBLIES = {"left_leg": "right_leg"}
 # The front guards (PV-500/501 with PV-503 pins) are craned on after both legs
 # dock (HG-*, no game stage yet): shown on the pelvis from then, visual-only.
 ATTACH = {"thigh-armour-left": LEG_ATTACHMENT, "knee-left": LEG_ATTACHMENT, "calf-armour-left": LEG_ATTACHMENT, "shin-left": LEG_ATTACHMENT, "cradle-left": LEG_ATTACHMENT,
-          "knee-drive-left": LEG_ATTACHMENT, "knee-cylinder": LEG_ATTACHMENT, "service-block": LEG_ATTACHMENT, "thigh-channel": LEG_ATTACHMENT, "knee-crossover": LEG_ATTACHMENT,
+          "knee-drive-left": LEG_ATTACHMENT, "knee-cylinder": LEG_ATTACHMENT, "service-block": LEG_ATTACHMENT, "thigh-channel": LEG_ATTACHMENT, "knee-crossover": LEG_ATTACHMENT, "calf-engine": LEG_ATTACHMENT,
           "hip-armour-front": {"assembly": "pelvis", "milestone": "right_leg_secured", "frame": "source"}}
-ATTACHMENT_IDS = {"knee-cylinder": "knee-cylinder-left", "hip-armour-front": "hip-front-guards"}
+ATTACHMENT_IDS = {"knee-cylinder": "knee-cylinder-left", "calf-engine": "calf-engine-left", "hip-armour-front": "hip-front-guards"}
 # Each attachment follows the leg slot its parts move with: armour by source,
 # knee parts by their motion_group.
-FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "shin-left": "shin", "cradle-left": "shin", "knee-cylinder": "spar", "service-block": "spar", "thigh-channel": "spar", "knee-crossover": "shin", "hip-armour-front": "frame"}
+FIXED_SLOT = {"thigh-armour-left": "spar", "calf-armour-left": "shin", "shin-left": "shin", "cradle-left": "shin", "knee-cylinder": "spar", "service-block": "spar", "thigh-channel": "spar", "knee-crossover": "shin", "calf-engine": "shin", "hip-armour-front": "frame"}
 SLOT_BY_MOTION = {"thigh": "spar", "shin": "shin"}
 OWNER_OF_WIRING = "left_leg"
 HARDWARE = re.compile(r"^(LG-|PV-)?[HWS]-?\d")
-CONTENT_SPACES = [("hip-workshop.json", "hip"), ("leg-prototype-content.json", "leg"), ("leg-armour.json", "leg"), ("leg-wiring.json", "leg"), ("knee-cylinders.json", "leg"), ("robot-content.json", "robot")]
+CONTENT_SPACES = [("hip-workshop.json", "hip"), ("leg-prototype-content.json", "leg"), ("leg-armour.json", "leg"), ("leg-wiring.json", "leg"), ("knee-cylinders.json", "leg"), ("leg-engine/engine-fit.json", "leg"), ("robot-content.json", "robot")]
 
 
 def normal(family):
@@ -435,7 +436,7 @@ def build(bounds):
     instances, unmapped, attachments = {}, {}, []
     # Left-leg armour fitted as real parts leaves the left attachment; the right
     # leg has no such parts yet, so its mirrored attachment still shows them.
-    fitted = {uid for name in ("leg-armour.json", "knee-cylinders.json") for uid in json.loads((PROJECT / "assets" / name).read_text())["sources"]}
+    fitted = {uid for name in ("leg-armour.json", "knee-cylinders.json", "leg-engine/engine-fit.json") for uid in json.loads((PROJECT / "assets" / name).read_text())["sources"]}
     mirror_nodes = {}
     right_only = []
     for sid in ORDER:
@@ -445,6 +446,11 @@ def build(bounds):
         drawn = {b for ids in joined.values() for b in ids}
         twins = {b for b, r in rows[sid].items() if r["status"] != "mapped"} if sid in TWINS else set()
         drawn |= twins
+        if sid == "cradle-left":
+            # Both engines already include their own retaining rings.
+            for ring in ("LG-441__001", "LG-441__002"):
+                drawn.add(ring)
+                unmapped.setdefault(sid, {})[ring] = "replaced by the engine's own retaining ring"
         if sid in ATTACH:
             attached = {b for b, r in rows[sid].items() if r["status"] == "new" and not HARDWARE.match(r["part_id"]) and b not in drawn and sid not in LATER}
             for base, row in rows[sid].items():
@@ -505,6 +511,11 @@ def build(bounds):
     for latch in wired["latches"].values():
         uid = latch["node"].split(".")[0]
         instances[uid].update(fitted_node=uid + ".body", fitted_in=OWNER_OF_WIRING)
+    # A fitted run shows without its loose ends: line_couplings.gd draws those.
+    cuts = collections.defaultdict(dict)
+    for key, end in json.loads((PROJECT / "assets" / "leg-armour.json").read_text())["couplings"].items():
+        cuts[end["model"]].setdefault(end["part"], {})[key] = end["box"]
+        instances[end["part"]].update(fitted_node=end["part"] + ".body", fitted_in=OWNER_OF_WIRING)
     for entry in attachments + right_only:
         if entry["assembly"] in MIRROR_ASSEMBLIES:
             twin = dict(entry, id=mirror_id(entry["id"]), assembly=MIRROR_ASSEMBLIES[entry["assembly"]], mirror=True)
@@ -515,7 +526,7 @@ def build(bounds):
             attachments.append(twin)
     sources = {}
     for sid, (_, _, fields) in SOURCES.items():
-        sources[sid] = {"path": "res://assets/robot-look/%s.glb" % sid, **fields}
+        sources[sid] = {"path": "res://assets/robot-look/%s.glb" % sid, **fields, **({"cuts": cuts[sid]} if sid in cuts else {})}
     order = {"thigh-armour-left": 0}
     attachments.sort(key=lambda e: (order.get(e["id"], 1), e["id"]))
     registry = {"version": 1, "sources": sources, "parts": {}, "instances": dict(sorted(instances.items())),

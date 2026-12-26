@@ -53,60 +53,38 @@ func build() -> void:
 	sun.directional_shadow_blend_splits = true
 	fill.queue_free()
 	preload("res://scripts/hangar_dressing.gd").new(game).build(env,sun)
-	_hangar_wayfinding()
 	_make_preparation_area()
-	_look_review_display()
-
-func _hangar_wayfinding() -> void:
-	# Wall-mounted zone lettering establishes scale and orientation without
-	# another layer of objects in the working aisles. Both sit above the cable
-	# tray: the north one beside the hangar door, the south one clear of the
-	# parts hall's aisle signs.
-	var ink = Color("b9c5c7")
-	game.sign_text(game,"01   /   PARTS + WORKBENCHES",Vector3(-3,6.0,-8.82),72,ink,.006)
-	var rear = game.sign_text(game,"02   /   FINAL ASSEMBLY",Vector3(-5.8,6.0,38.82),90,ink,.006)
-	rear.rotation.y = PI
 
 const BENCH = preload("res://assets/fabrication-bench.glb")
-const VisualModels = preload("res://scripts/visual_models.gd")
 
-## Temporary look-review display (look demo 0c): the detailed left thigh armour
-## on a stand-in spar column at eye level, on the west wall between the fire point
-## and the south-west crane column (the orientation stair occupies the wall from
-## z 5 to 16.6). Remove when the thigh is integrated into the build.
-func _look_review_display() -> void:
-	var body := StaticBody3D.new()
-	body.name = "LookReviewThigh"
-	body.set_meta("player_name","thigh model")
-	body.collision_layer = PhysicsLayers.WORLD
-	game.add_child(body)
-	# The armour is in leg-local metres (glTF: +X inner, +Y up, -Z forward,
-	# plates Z 5.73-8.51 m). Lower it so the plates start 0.5 m above the floor
-	# and turn it so the front plate faces east, into the hangar.
-	body.position = Vector3(-12.0,0,32.1)
-	body.basis = Basis(Vector3.UP,-PI/2)
-	# The same kit-finished meshes as the leg's visual model (visual-models.json).
-	var armour: Node3D = VisualModels.build_attachment(VisualModels.registry(),{"id":"look-review-thigh","source":"thigh-armour-left"})
-	armour.position = Vector3(0,.5-5.73,0)
-	body.add_child(armour)
-	# Stand-in for the spar the brackets bolt to (the spar is not remodelled yet).
-	var column := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(.62,2.8,.52)
-	column.mesh = box
-	var metal := StandardMaterial3D.new()
-	metal.albedo_color = Color("3a3a39")
-	metal.metallic = .6
-	metal.roughness = .5
-	column.material_override = metal
-	column.position = Vector3(0,1.4,0)
-	body.add_child(column)
-	var col := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(2.2,3.4,2.1)
-	col.shape = shape
-	col.position = Vector3(-.075,1.7,0)
-	body.add_child(col)
+## The 175 drillings in author_fabrication_bench.py have a dark steel
+## backing. Across the hall keep the exact perforations, backing and outer
+## edge, omitting only the internal walls and chamfers of the 28 mm bores.
+static func _bench_detail(mesh: ArrayMesh) -> void:
+	if mesh.has_meta("far_profile"):return
+	var distant := ArrayMesh.new()
+	for surface in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(surface)
+		var paint := mesh.surface_get_material(surface)
+		if paint.resource_name=="Ground steel":
+			var points: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+			var keep := PackedInt32Array()
+			var pattern := AABB(Vector3(-1.22,.739,-.32),Vector3(2.44,.062,.64))
+			for i in range(0,indices.size(),3):
+				var a := points[indices[i]]
+				var b := points[indices[i+1]]
+				var c := points[indices[i+2]]
+				if pattern.has_point(a) and pattern.has_point(b) and pattern.has_point(c):
+					if not is_equal_approx(a.y,b.y) or not is_equal_approx(a.y,c.y):continue
+				keep.append(indices[i])
+				keep.append(indices[i+1])
+				keep.append(indices[i+2])
+			arrays[Mesh.ARRAY_INDEX]=keep
+		distant.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		distant.surface_set_material(surface,paint)
+	mesh.set_meta("far_profile",distant)
+	mesh.set_meta("detail_range",16.0)
 
 func _bench_solid(body: StaticBody3D, at: Vector3, size: Vector3, angle := 0.0) -> void:
 	var col := CollisionShape3D.new()
@@ -138,7 +116,10 @@ func _make_preparation_area() -> void:
 		body.collision_layer = PhysicsLayers.WORLD
 		frame.add_child(body)
 		body.position = Vector3(x,floor_y,z)
-		body.add_child(BENCH.instantiate())
+		var model := BENCH.instantiate()
+		body.add_child(model)
+		for node: MeshInstance3D in model.find_children("*","MeshInstance3D"):
+			_bench_detail(node.mesh)
 		# Continuous support across the drill pattern. Leave the space under
 		# the drawer open, including for dropped parts and sightlines.
 		_bench_solid(body,Vector3(0,top-.035,0),Vector3(width,.07,depth))
@@ -375,7 +356,11 @@ func make_leg_context() -> void:
 		for uid in sources:
 			if drawn.has(game.model.source_uid(uid)):continue
 			var mesh=game._mesh(uid);context.add_child(mesh)
-			mesh.transform=game.source[uid].transform;mesh.material_override=steel
+			mesh.transform=game.source[uid].transform
+			if owner.begins_with("head_") or owner.ends_with("_pauldron"):
+				if mesh.mesh==game.source[uid].mesh:
+					mesh.material_override=game.stock_primer()
+			else:mesh.material_override=steel
 			# Concave collision keeps exact circles; render tessellation varies by size.
 			# Always the blockout source, never a swapped-in detailed model (visual_models.gd).
 			var exact=LegSourceGeometry.exact_mesh(game.leg_content,mesh.get_meta("source_uid"))

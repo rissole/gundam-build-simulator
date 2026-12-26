@@ -55,10 +55,6 @@ func install_slot(assembly: String, sid: String) -> void:
 	if swapped.has(source):
 		expect(uid != source and model.assemblies[assembly].slots[sid] == uid and model.items[uid].slot == sid, "Compatible copy retains consumed identity: " + sid)
 		expect(model.slot_definition(assembly, sid).pose_source == source, "Swapping stock preserves slot geometry source: " + sid)
-		var undone: Dictionary = model.undo(assembly)
-		var destination = "pocket" if model.definitions.parts[slot.accepts].carry_class == "pocket" else "loose"
-		expect(undone.ok and undone.step.uid == uid and model.items[uid].location == destination and model.assemblies[assembly].slots[sid].is_empty(), "Undo returns exact swapped identity: " + sid)
-		expect(collect(uid) and model.install(assembly, sid, uid).ok, "Reinstall recovered swapped copy: " + sid)
 		tested_swaps.append(source)
 	expect(model.integrity_errors().is_empty(), "Ownership and inventory remain valid after: " + sid)
 
@@ -134,9 +130,9 @@ func _initialize() -> void:
 		for sid in page.slots:
 			if sid == "pitch" or sid.begins_with("pitch/"): install_slot("foot", sid)
 	expect(model.milestone("foot", "pitch_secured"), "Swapped pins and keepers secure both mounting endpoints")
-	expect(tested_swaps.size() == SHARED_FAMILIES.size() * 2, "Every compatible physical copy installed at the opposite endpoint and undone")
+	expect(tested_swaps.size() == SHARED_FAMILIES.size() * 2, "Every compatible physical copy installed at the opposite endpoint")
 	expect(rejected_variants.size() == VARIANT_FAMILIES.size(), "Each incompatible variant family rejected at a ready connection")
-	expect(model.items.keys() == identities and model.items.size() == scenario.parts.size() and model.integrity_errors().is_empty(), "Full build and undo preserve every scenario identity and inventory total")
+	expect(model.items.keys() == identities and model.items.size() == scenario.parts.size() and model.integrity_errors().is_empty(), "Full build preserves every scenario identity and inventory total")
 	audit_geometry()
 	var passed: bool = checks.all(func(c): return c.passed)
 	print("PART_VARIANTS_AUDIT ", "PASS" if passed else "FAIL", " ", checks.size(), " checks")

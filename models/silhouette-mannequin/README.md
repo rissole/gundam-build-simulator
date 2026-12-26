@@ -22,7 +22,9 @@ The masses and proportions, not the surfaces:
   Y ±0.95, Z 13.30–15.50, tops near chin level and sloping down outboard; each
   arm hangs below its middle.
 - A dominant upper chest: 4.80 m wide around Z 14.8, front projecting to
-  Y +1.65, a flat top at Z 15.35 and a collar to Z 15.62 so the head sits down
+  Y +1.65 in this model, which is 2.85 m deep. **The chest is 3.80 m deep now,**
+  Y −1.50…+2.30 above Z 12.60 (user, 2026-12-25, "Chest 1B"); the model and its
+  pictures were not redrawn. Also a flat top at Z 15.35 and a collar to Z 15.62 so the head sits down
   into the body with no neck showing.
 - Narrow 2.20 m waist; 3.60 m hip armor with front guards down to Z 7.85.
 - Full limbs: upper arm 1.01 × 1.12, forearm 1.45, thigh 1.80, calf 1.65 wide
@@ -82,7 +84,7 @@ still use the earlier envelopes. Revising them to this silhouette involves:
 
 - moving the torso's shoulder sockets and crossmember ends to |X| 2.45, with
   the elbow and wrist landmarks and the workshop's arm alignment positions;
-- deepening the chest armor to Y +1.65, which moves the sternum hatch hinge,
+- deepening the chest armor to Y +2.30 in front and −1.50 behind, which moves the sternum hatch hinge,
   hatch sweep, cockpit entry patch and upper-chest deck forward;
 - the larger pauldron (top 0.10 m above the head base; 0.95 m inner gap to the
   helmet, up from 0.62) and its part, handling, delivery and the 16.4 m deck

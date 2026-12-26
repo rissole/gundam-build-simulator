@@ -82,8 +82,6 @@ def document():
         parts[key_of(family)].setdefault("collision_shapes", [dict(type="box", position=c, size=s) for c, s in solids])
         stock(node, family)
         slots[sid] = dict(accepts=key_of(family), pose_source=node, requires=requires, label=parts[key_of(family)]["title"], merge_group=group)
-        if parts[key_of(family)]["carry_class"] != "pocket":
-            slots[sid]["undo_to"] = "hands"
         uids[sid] = node
 
     count = [0]
@@ -134,8 +132,7 @@ def document():
             [([.0235, 0, -.018], [.047, .06, .072])], ["harness"], "shin_frame")
         fasten(sid, nodes)
         latches[sid] = dict(owner=OWNER, slot=sid, bolt=sid + "/bolt_1", model="shin-services", node=name + ".latch",
-                            pivot=[r(v) for v in godot(extras["latch_pivot"])], axis=[r(v) for v in godot(extras["latch_axis"])], open_deg=extras["latch_open_deg"],
-                            protected_slots=[sid, *fasteners(sid)])
+                            pivot=[r(v) for v in godot(extras["latch_pivot"])], axis=[r(v) for v in godot(extras["latch_axis"])], open_deg=extras["latch_open_deg"])
 
     def page(title, goal, step_id, page_slots, objectives, context, **extra):
         return dict(title=title, goal=goal, slots=page_slots, objectives=objectives, view="components", context_sources=context, step_id=step_id,

@@ -1,7 +1,7 @@
 extends "res://tests/kit/knee_ram_section.gd"
 ## The knee ram interrupted, on the left leg by real input: E let go while it is
 ## drawn, or once it swings; S already down when the bar is taken; a pause; the
-## player standing in its way; the axle taken out again half driven; other
+## player standing in its way; other
 ## machines meanwhile. Each time the axle is where the blows left it, nobody is
 ## stuck, and the ram can be taken up again. Then the save and load of every
 ## stage, and a real reload with the bar drawn.
@@ -42,8 +42,6 @@ func run() -> void:
 	await meanwhile()
 	await reapplied("a third in")
 	await reload()
-	await take_out()
-	await reapplied("started")
 	rec.driven = Ram.PROUD;ram._pose_axle(leg,true);await wait_ram(false);await reapplied("home")
 	finish_ram("KNEE_RAM_STOPS")
 
@@ -85,36 +83,3 @@ func meanwhile() -> void:
 	expect(ram.busy_reason("rail") == "Drive the knee axle home first." and not game.equipment.busy_reason("rail").is_empty(),"the leg rig waits for the axle")
 	var crane = game.equipment.get_equipment("service_crane")
 	expect(not game.equipment.control_error(crane,"up").is_empty(),"the crane keeps hold of the fork")
-
-## Z while the ram is drawn, swinging or easing back: refused, and the ram goes on
-## to hang still, the axle still in its bore.
-func undo_waits() -> void:
-	for how in ["drawn","swinging","easing back"]:
-		await rest_ram()
-		driver.look(own.grip_point());driver.key(KEY_E);await frames(1);await draw(60 if how == "swinging" else 200)
-		if how == "swinging":driver.key(KEY_S,false);await frames(8)
-		elif how == "easing back":driver.key(KEY_E,false);driver.key(KEY_S,false);await frames(8)
-		game.hud.toast_label.text = ""
-		driver.tap(KEY_Z);await frames(2)
-		var said: String = game.hud.toast_label.text
-		expect(ram.fitted(leg) and said == ("Let the knee ram hang still first." if how == "easing back" else "Let go of the knee ram first."),"Z with the ram "+how+" leaves the axle in and says what to do, got "+said)
-		# Eased back, so the axle is still short of home.
-		driver.key(KEY_E,false);driver.key(KEY_S,false);await frames(90);await rest_ram()
-		expect(own.still() and ram.standing(leg),"and the ram hangs still again")
-		rec.driven = Ram.BLOW;ram._pose_axle(leg,true);await frames(2)
-
-## Undo with the axle half in: it comes back to the hands, the ram folds away,
-## and the axle starts over from where the hand puts it.
-func take_out() -> void:
-	rec.driven = Ram.BLOW;ram._pose_axle(leg,true)
-	await wait_ram(true)
-	driver.stage_pose("taking the axle out",ram._stand(leg));driver.look(ram._axle_mesh(leg).global_position+Vector3(rec.side*.4,0,0));await frames(3)
-	await undo_waits()
-	driver.look(ram._axle_mesh(leg).global_position+Vector3(rec.side*.4,0,0));await frames(2)
-	driver.tap(KEY_Z);await frames(3)
-	expect(not ram.fitted(leg) and not game.model.held_item().is_empty() and rec.driven == 0.0,"Z takes the axle back into the hands ("+game.hud.toast_label.text+")")
-	var gone: float = await wait_ram(false)
-	expect(gone < 6.0,"the ram folds away (%.1f s)"%gone)
-	if await axle_in("the axle in again"):
-		await wait_ram(true)
-		expect(rec.driven == 0.0 and is_equal_approx(axle_x(),seat()+Ram.PROUD) and ram.standing(leg),"it starts over from the hand's place")

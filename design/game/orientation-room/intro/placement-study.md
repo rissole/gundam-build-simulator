@@ -33,7 +33,7 @@ For the individual scatter below the old pad intersects **Torso, Base, Panel C**
 | Arm B | -12.17…-11.47 | 18.04…18.36 | 0.39 |
 | Tool B | -11.90…-11.53 | 18.45…18.91 | 0.24 |
 | Panel A | -11.37…-11.08 | 17.19…17.30 | 0.09 |
-| Panel B | -13.60…-13.16 | 18.63…19.20 | 0.10 |
+| Panel B | -13.41…-12.97 | 18.63…19.20 | 0.10 |
 | Panel C | -13.13…-12.67 | 16.96…17.58 | 0.11 |
 
 **Pass · backup case.** Mount on the 0.08 lining, facing +X. Centre (-13.645, 1.30, 17.14), width along Z 0.70, depth 0.25, height 0.90. Front at (-13.52, 1.30, 17.14), 0.422 minimum from debris. Stand the 0.35 × 0.45 book upright with 0.12 depth, centre (-13.60, 1.30, 17.14), just behind flush glass. Keep the red rim shallow for the oblique approach. Put the pickup point on the pane. Leave no intervening opaque collider.

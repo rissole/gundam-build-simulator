@@ -277,15 +277,6 @@ func busy_reason(subject: String) -> String:
 func access_error(owner: String) -> String:
 	if moving and _fixture(active).owner==owner:return "Wait for the transport brace to reach its stop."
 	return ""
-func undo(owner: String) -> Dictionary:
-	var history: Array=game.model.assemblies[owner].history
-	if history.is_empty():return {"handled":false,"error":""}
-	for fixture in fixtures:
-		if fixture.owner!=owner or (not fixture.locked and fixture.progress==0):continue
-		var protected: Array=game.runtime.definition(owner).milestones[fixture.spec.milestone].duplicate()
-		protected.append(fixture.spec.attachment)
-		if history.back().slot in protected:return {"handled":true,"error":"Pull back the "+str(PAIR.get(str(fixture.spec.key),"braces"))+" first."}
-	return {"handled":false,"error":""}
 func status_text() -> String:return blocked_reason
 
 # ------------------------------------------------------------------ hand controls (rig_controls.gd)

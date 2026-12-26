@@ -28,6 +28,7 @@ func run() -> void:
 		game.equipment.register(lift);lifts[side] = lift
 		var shelf = Shelf.new();game.add_child(shelf);shelf.setup(game,lift,spec.shelf)
 		game.equipment.register(shelf);shelves[side] = shelf
+		_check_shelf_art(shelf)
 		expect(game.model.carry_item(side+"_panel").is_empty(),side+" supplied test panel held")
 		expect(shelf.capacity_error(side+"_panel").is_empty(),side+" accepts the full enlarged panel envelope")
 		var mesh: BoxMesh=game.source[side+"_panel"].mesh
@@ -78,6 +79,7 @@ func run() -> void:
 			expect(other.capture()==other_state,side+" movement leaves other elevator independent")
 			expect(lift.side_gates.all(func(gate):return gate.disabled==(int(gate.get_meta("side"))==int(lift.layout_options.door_sides[stop]))),side+" only the authored landing door opens")
 			var shelf: Node3D = shelves[side]
+			_check_shelf_art(shelf)
 			var body: Node3D = shelf.cargo[side+"_panel"]
 			expect(absf(body.global_position.y-(lift.height+.65+.60))<.0001,side+" cargo remains seated on shelf")
 			var query=PhysicsShapeQueryParameters3D.new();var full=BoxShape3D.new();full.size=Vector3(1.45,1.20,.35)
@@ -114,3 +116,26 @@ func run() -> void:
 	write_evidence("res://verification/wide-elevators.json",{"scope":"equipment-only; supplied test cargo","checks":checks})
 	print("WIDE_ELEVATORS ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)
+
+# The shelf GLB includes both folded legs. The adjustable pads and shanks
+# use the collision poses computed from the current cargo's contacts.
+func _check_shelf_art(shelf: Node3D) -> void:
+	var spaces: Array[AABB] = []
+	for child in shelf.get_children():
+		# Cargo standing on the shelf is a body too; its first child is its mesh.
+		if child is StaticBody3D and child.get_child(0) is CollisionShape3D:
+			var shape: CollisionShape3D = child.get_child(0)
+			spaces.append((child.transform*shape.transform*AABB(-shape.shape.size/2,shape.shape.size)).grow(.0001))
+	var fitted := spaces.size()==3 and shelf.surface.mesh is ArrayMesh
+	for point in shelf.surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if not spaces.any(func(space):return space.has_point(point)):
+			fitted=false
+			break
+	for jaw in shelf._clamps:
+		for i in [0,2]:
+			var part: MeshInstance3D = jaw.get_child(i)
+			var solid: CollisionShape3D = jaw.get_child(i+1).get_child(0)
+			var box: AABB = solid.global_transform*AABB(-solid.shape.size/2,solid.shape.size)
+			if not part.mesh is ArrayMesh or not box.grow(.0001).encloses(part.global_transform*part.mesh.get_aabb()):
+				fitted=false
+	expect(fitted,shelf.equipment_id+" shelf, both legs and all jaw parts inside their moving solids")

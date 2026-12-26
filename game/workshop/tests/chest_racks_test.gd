@@ -1,0 +1,79 @@
+extends "res://tests/core_storage_test.gd"
+## The chest's largest pieces on the open floor (tools/chest_racks.py): every piece on its
+## rack with its number on it, offered from a walkway, with room in front for the machine that
+## takes it, and leaving one by one from where it stands.
+const Limits = preload("res://tests/kit/layout_limits.gd")
+## The floor hoist: from its hook to its back wheels and a walkway behind, and its width.
+const HOIST_GROUND := 2.01
+const HOIST_WIDE := .90
+const HOISTED := ["CH-107","CH-363","CH-367-L","CH-367-R","CH-231"]
+
+func run() -> void:
+	setup()
+	await frames(2)
+	var data: Dictionary = game.storage.racks.data
+	var supply: Dictionary = Core.data(Core.CHEST)
+	# Each rack lies in its own axes, turned.
+	var frame := func(rack: String) -> Transform3D:return game.storage.racks.get_node(rack.to_pascal_case()).global_transform
+	# What a build takes from its rack isn't stock: the crane's own beams lie there (chest_base_input_test), the rack draws no second copy.
+	var build: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/chest/chest-build.json"))
+	var base: Array = build.cranes.map(func(trip):return game.model.items[build.parents[0].base if trip.load_uid==build.parents[0].id else trip.load_uid].kind)
+	var pieces := 0
+	var wrong := []
+	for place in data.places:
+		pieces += place.stock.size()
+		var bin: Node3D = game.bins.get(place.kind)
+		var held: Dictionary = game.storage.racks.stocked[place.kind]
+		var stock: int = 0 if base.has(place.kind) else place.stock.size()
+		if bin==null or game.model.count_at(place.kind,"bin")!=stock or not place.number in supply.floor:wrong.append(place.number);continue
+		var bounds: Array = data.racks.filter(func(r):return r.id==place.rack)[0].bounds
+		for k in place.stock.size():
+			var box: AABB = frame.call(place.rack).affine_inverse()*held.props[k].global_transform*held.props[k].mesh.get_aabb()
+			var on: bool = absf(box.position.y-place.stock[k][1])<.003 and box.position.x>bounds[0]-.01 and box.end.x<bounds[1]+.01 and box.position.z>bounds[2]-.01 and box.end.z<bounds[3]+.01
+			if base.has(place.kind):on = not held.props[k].visible and held.solids[k].disabled
+			elif not held.props[k].visible:on = false
+			if not on:wrong.append([place.number,k,box])
+	expect(data.places.size()==27 and pieces==39 and wrong.is_empty(),"27 numbers, 39 pieces, each lying on its own rack: %d, %d %s"%[data.places.size(),pieces,str(wrong.slice(0,4))])
+	var cards := 0
+	for node in game.storage.racks.find_children("Cards","MultiMeshInstance3D",true,false):cards += node.multimesh.instance_count
+	expect(cards==27,"One card a number: %d"%cards)
+	var missed := []
+	for place in data.places.filter(func(p):return not base.has(p.kind)):
+		var bin: Node3D = game.bins[place.kind]
+		var offered: String = "" if game.model.definitions.parts[place.kind].carry_class=="equipment" else "E"
+		var seen := 0
+		for away in [.45,.65]:
+			for high in [.13,clampf(place.size[1]*.6,.13,1.2)]:
+				var feet: Vector3 = bin.global_transform*Vector3(0,0,.27+away);feet.y = .01
+				game.automation.place_player(feet)
+				game.camera.position.y = 1.63
+				game.automation.look_at_point(bin.global_transform*Vector3(0,high,.27))
+				game._update_target()
+				if game.target.get("kind","")==place.kind and game.targeting.offered_key==offered:seen += 1
+		if seen==0:missed.append("%s: %s '%s'"%[place.number,game.target.get("kind",""),game.targeting.offered_key])
+	expect(missed.is_empty(),"Every number is offered from the walkway before it: "+str(missed))
+	var rects: Array = Limits.obstacles(game)
+	var shut := []
+	for place in data.places.filter(func(p):return p.number in HOISTED):
+		var bounds: Array = data.racks.filter(func(r):return r.id==place.rack)[0].bounds
+		for at in place.stock:
+			var z0: float = bounds[2]-HOIST_GROUND if place.facing=="front" else bounds[3]+.005
+			var room: AABB = frame.call(place.rack)*AABB(Vector3(at[0]-HOIST_WIDE/2,0,z0),Vector3(HOIST_WIDE,1,HOIST_GROUND-.005))
+			var ground := Rect2(room.position.x,room.position.z,room.size.x,room.size.z)
+			for r in rects:
+				if ground.intersects(Rect2(r.rect[0],r.rect[2],r.rect[1]-r.rect[0],r.rect[3]-r.rect[2])):shut.append([place.number,r.name]);break
+	expect(shut.is_empty(),"The floor hoist has its ground before all it takes: "+str(shut))
+	# Both header halves go one by one: the next is always the bin's own, the other stays where it stood.
+	var racks: Node3D = game.storage.racks
+	var steps := []
+	for left in [2,1,0,2]:
+		racks.restock("ch-202",left)
+		var held: Dictionary = racks.stocked["ch-202"]
+		var stand: Array = held.props.filter(func(p):return p.visible).map(func(p):return snappedf((frame.call("chest_rack_a").affine_inverse()*p.global_transform*p.mesh.get_aabb()).get_center().x,.01))
+		var want: Array = held.stock.slice(2-left).map(func(p):return snappedf(p.x,.01))
+		if stand!=want or held.solids.filter(func(s):return not s.disabled).size()!=left:steps.append([left,stand,want])
+	expect(steps.is_empty(),"Pieces leave one by one, the rest stay put: "+str(steps))
+	var passed := checks.all(func(c):return c.passed)
+	print("CHEST_RACKS ","PASS " if passed else "FAIL ",checks.size()," checks")
+	game.free()
+	quit(0 if passed else 1)

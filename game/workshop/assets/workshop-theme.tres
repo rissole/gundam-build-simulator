@@ -1,0 +1,22 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/B612-Regular.ttf" id="1"]
+[ext_resource type="FontFile" path="res://assets/fonts/B612-Bold.ttf" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+bg_color = Color(0.125, 0.176, 0.208, 0.97)
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[resource]
+default_font = ExtResource("1")
+default_font_size = 15
+Button/fonts/font = ExtResource("2")
+Label/colors/font_color = Color(0.965, 0.95, 0.9, 1)
+PanelContainer/styles/panel = SubResource("Panel")

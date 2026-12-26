@@ -13,7 +13,7 @@ class Fixture extends Node3D:
 
 func definitions() -> Dictionary:
 	var crane_slot := func(child: String, at: Array) -> Dictionary:
-		return {"assembly":child,"milestone":"prepared","support_required":true,"source_supports":["crane_rigging"],"undo_requires_support":"crane_rigging","snap_position":at}
+		return {"assembly":child,"milestone":"prepared","support_required":true,"source_supports":["crane_rigging"],"snap_position":at}
 	return {"version":1,"parts":{
 		"body_frame":{"family":"BODY","title":"Body frame","carry_class":"equipment"},
 		"yoke":{"family":"YOKE","title":"Yoke","carry_class":"equipment"},
@@ -88,17 +88,13 @@ func run() -> void:
 	expect(crane.receiver_mating_body() == game.runtime.node("body"),"a top-level receiver is its own mating body")
 	crane.free()
 
-	# Work inside the nested children while the crane seat holds.
+	var bare: Dictionary = game.model.capture()
+	expect(game.model.undo_supported("yoke","crane_rigging","cradle").ok and game.model.assemblies.cradle.location=="support:crane_rigging","The crane can take back an unfastened nested load")
+	expect(game.model.restore(bare).is_empty(),"Restore the seated cradle before fastening")
 	game.model.transfer("bolt","bin","pocket","bolt_1")
 	expect(game.model.install("yoke","bolt","bolt_1").ok,"a part fits the mounted yoke after its cradle")
 	expect(game.model.carry_item("plate_1").is_empty() and game.model.install("cradle","plate","plate_1").ok,"a part fits the cradle two mounts deep")
-	expect(game.model.undo("cradle").ok,"two-deep mounted work reverses under the same definition policy")
-	expect(not game.model.undo_supported("yoke","crane_rigging").ok,"the bolt keeps the cradle seated")
-	expect(game.model.undo("yoke").ok,"the yoke's own hardware comes out first")
-	var lift: Dictionary = game.model.undo_supported("yoke","crane_rigging")
-	expect(lift.ok and game.model.assemblies.cradle.location == "support:crane_rigging" and game.model.assemblies.cradle.parent.is_empty(),"the crane lifts the cradle back off the mounted yoke")
-	var reject: Dictionary = game.model.undo("yoke")
-	expect(not reject.ok,"the emptied yoke has nothing left to undo")
+	expect(not game.model.undo_supported("yoke","crane_rigging","cradle").ok,"the bolt keeps the cradle seated")
 	var strict := definitions()
 	strict.assemblies.yoke.erase("access_policy")
 	var model := AssemblyModel.new()

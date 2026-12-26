@@ -18,12 +18,13 @@ var origin: Vector3
 func _initialize() -> void:run.call_deferred()
 
 func run() -> void:
-	game=instantiate_workshop(self)
-	await frames(2)
+	# Orientation deliberately hides every gantry visual, including cues.
+	game=await boot_workshop("foot")
 	supports=game.equipment.get_equipment("module_supports")
 	blockout=game.leg_layout.blockout
 	origin=AssemblyRuntime.vec(Layout.layout().workshop.robot.origin)
 	layout_checks()
+	drawing_checks()
 	horn_seat_checks()
 	hook_stroke_checks()
 	hook_pair_checks()
@@ -83,6 +84,61 @@ func layout_checks() -> void:
 			var control: Dictionary=supports.controls().filter(func(entry):return entry.action=="jaw:"+str(supports.jaw_groups.find(key)))[0]
 			expect(game.targeting.can_see(control.point,control.allowed,true,.065,eye) and eye.distance_to(control.point)<2.35,key+" handle is in sight and reach from the rear leaf (%.2f m)"%eye.distance_to(control.point))
 	supports._pose()
+
+## Check the actual visual owners, including the separate pin and handle
+## transforms. A ray clear of a solid must remain clear of its drawing.
+func drawing_checks() -> void:
+	var members := []
+	var failures := []
+	for id: String in blockout.pieces:
+		if id=="gantry_crosshead" or id.begins_with("gantry_arm_") or id.begins_with("gantry_bearing_") or id.begins_with("gantry_jaw_"):
+			var part: Dictionary=blockout.pieces[id]
+			var mesh: Mesh=part.visual.mesh
+			var bounds := AABB(-part.shape.shape.size/2,part.shape.shape.size)
+			if not mesh is ArrayMesh or not bounds.is_equal_approx(mesh.get_aabb()):failures.append(id)
+			members.append(part)
+	# Use the manual's real outline pool and the controller's own targets.
+	var cues := []
+	for i in supports.jaw_groups.size():
+		var id: String=supports.jaw_groups[i]
+		var entry: Dictionary=supports.controls().filter(func(e):return e.action=="jaw:"+str(i))[0]
+		var handle: MeshInstance3D=blockout.pieces[id+"_handle"].visual
+		var glow=game.manual_control_guidance.outlines[i]
+		glow.focus(entry.node)
+		if entry.node!=handle or glow.copies.size()!=1:
+			failures.append([id,"cue owner"])
+			continue
+		var copy: MeshInstance3D=glow.copies.values()[0].outline
+		cues.append([handle,copy])
+	for tick in 101:
+		var stroke := tick*.01
+		blockout.apply_frames(supports.frames_at(0,0,[stroke,stroke,stroke,stroke]))
+		for part in members:
+			if not part.visual.global_transform.is_equal_approx(part.shape.global_transform):
+				failures.append([part.spec.id,tick])
+		for pair in cues:
+			if pair[0].mesh!=pair[1].mesh or not pair[0].global_transform.is_equal_approx(pair[1].global_transform) or not pair[1].is_visible_in_tree():
+				failures.append(["cue pose",tick])
+		if tick%10!=0:continue
+		for id in supports.jaw_groups:
+			var handle: MeshInstance3D=blockout.pieces[id+"_handle"].visual
+			var eye := Vector3(handle.global_position.x,10.03,28.0)
+			for suffix in ["_handle","_pin_rod","_finger"]:
+				var target: MeshInstance3D=blockout.pieces[id+suffix].visual
+				var ray := target.mesh.generate_triangle_mesh().intersect_segment(target.to_local(eye),Vector3.ZERO)
+				if ray.is_empty():failures.append([id,suffix,tick])
+				for other in members:
+					if other.visual==target:continue
+					var start: Vector3=other.visual.to_local(eye)
+					var end: Vector3=other.visual.to_local(target.global_position)
+					var half: Vector3=other.shape.shape.size/2
+					if AABB(-half,half*2).intersects_segment(start,end)!=null:continue
+					if other.visual.mesh.get_aabb().grow(.001).intersects_segment(start,end)==null:continue
+					if not other.visual.mesh.generate_triangle_mesh().intersect_segment(start,end).is_empty():
+						failures.append([other.spec.id,id,tick])
+	game.manual_control_guidance.clear()
+	supports._pose()
+	expect(members.size()==39 and failures.is_empty(),"39 grip drawings on their own solids throughout the stroke, pin and cue rays "+str(failures.slice(0,5)))
 
 ## The horns' undersides sit on the noses; the footprint is the design patch.
 func horn_seat_checks() -> void:

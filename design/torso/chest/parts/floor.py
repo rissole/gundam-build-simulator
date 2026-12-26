@@ -97,7 +97,7 @@ pieces = [
 ]
 MOUNTS = [box(min(s*a, s*b), max(s*a, s*b), y+c, y+d, 12.40, 12.50) for s in (-1, 1) for y in (-.30, .70) for a, b, c, d in ((.74, .80, -.08, .08), (.84, .90, -.08, .08), (.80, .84, -.08, -.02), (.80, .84, .02, .08))]      # each with its mouth for the stud
 fits = [("CH-466", "CH-465", "plug in its socket"), ("CH-469", "CH-468", "wire's nipple in the handle"), ("CH-477", "CH-476", "goes in tilted, tongue first"), ("CH-477", "CH-475", "its tongue goes in through the seal's notch"), ("CH-477", "CH-472", "goes in tilted, tongue first")]
-SUB = kit.Sub("floor", "Cockpit floor", (451, 489), (-.92, .92, -.56, 1.0, 12.46, 12.725), pages, pieces, fits=fits, fixed=wheels.TRACK+MOUNTS, mount=wheels.RIDE, view=(35, 30))
+SUB = kit.Sub("floor", "Cockpit floor", (451, 479), (-.92, .92, -.56, 1.0, 12.46, 12.725), pages, pieces, fits=fits, fixed=wheels.TRACK+MOUNTS, mount=wheels.RIDE, view=(35, 30))
 
 def cross(a, ways, b, fits=()):
     """Pieces of one file against pieces of another: where they end up, and along each group's way in."""

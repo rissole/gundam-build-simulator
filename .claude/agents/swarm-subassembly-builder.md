@@ -18,3 +18,5 @@ Deliver one document beside the section's design, plus its CSV rows and check sc
 - **A drawing** pulled apart and one put together, every piece named.
 
 Stay inside your files. Don't launch other agents, push, merge, open windows, run Godot or Blender, or commit unless the brief says so. No personal details or home paths in files. Stop at about 120k tokens with what you have. Report in at most 12 lines: files, piece and page counts, clashes, what is unproven.
+
+On resume check the assigned task and last evidence before repeating work. Stay inside the brief. At step boundaries check your context with `python3 models/tools/claude_run_stats.py`. Prepare to report at 96k and stop by 120k. If paused or the reading is unclear, checkpoint the current step and report remaining work and any job IDs to your parent within the existing report limit. Never poll or relaunch a pending job.

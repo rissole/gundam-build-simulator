@@ -255,7 +255,7 @@ PAGES = [Page("frame", "The ochre frame", "lay out", "bench", "Lay out the four 
     Page("guard", "Fan guard", "quarter turn", "bench", "Turn the fan guard onto the arms first.", "Click: safe to touch"),
     Page("wiring", "Pipe and plug", "plug", "bench", "Fit the cable pipe and plug first.", "Two wires go in, one plug comes out"),
     Page("drawer", "Filter drawer", "slide", "bench", "Slide in the filter drawer first.", "Mesh, paper, wire: then it drops in from the top", waits=["rods"]),
-    Page("seal", "Seal", "press", "bench", "Press the rubber seal into the frame first.", "A black line all round. Done: turn it over", waits=["frame-keys"])]
+    Page("seal", "Seal", "press", "bench", "Press the rubber seal into the frame first.", "A black line all round: done", waits=["frame-keys"])]
 for p in P:
     if p.page == "plate": p.page = "plate-runs"
 ids = [g.id for g in PAGES]; P.sort(key=lambda p: ids.index(p.page))

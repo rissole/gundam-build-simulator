@@ -50,9 +50,9 @@ Every page's `tell` line is in intake.py. The whole thing grows upwards from the
 | Fan guard | quarter turn | hooks | Guard | The arms | Safe to touch |
 | Pipe and plug | plug | thread, quarter turn | Cable pipe, wires, plug | The plate's thread | Two wires in, one plug out |
 | Filter drawer | slide | slide, spring wire | Mesh, filter, wire, drawer | The runs | Drops in from the top |
-| Seal | press | groove | Seal | Its groove | Done: turn it over |
+| Seal | press | groove | Seal | Its groove | Done |
 
-**Then on the chest:** tighten the two bolts through the open mouth, lift the intake in and press. The plug finds its socket and the four noses click.
+**Then on the chest:** tighten the two bolts through the open mouth. An intake weighs about 150 kg: the crane stands it on the forks of an empty rolling stand of the front ([how](README.md#how-the-heavy-parts-come)); roll it to the chest and push it off the forks into its hole. The plug finds its socket and the four noses click.
 
 **The second intake.** It is the mirror image, and goes faster. **Thirteen pieces come right and left** (`-R`, `-L`), each with its own place on the shelf: the four frame rails, the four walls, both vane rails, the vane motor's bracket, the link bar and the filter drawer.
 Everything else is the same part in both:
@@ -98,6 +98,7 @@ Everything else is the same part in both:
 
 ## Not proven
 
+- The push off the forks, perhaps 30 to 45 kg; pulling an intake out again needs the stand in front of it.
 - The noses' spring force: firm enough to hold, light enough to pull. The snap itself is allowed for, not simulated.
 - Vanes shut leave gaps of 5 to 25 mm at their ends: a shutter, not a seal.
 - Air flow, magnet pull, how the plug lines up, strength.

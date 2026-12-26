@@ -50,6 +50,9 @@ func run() -> void:
 	latches=machine(preload("res://scripts/shin_latches.gd"),"shin_latches")
 	latches.specs=game.leg_content.equipment.shin_latches
 	for id in latches.specs:latches.shut[id]=false
+	var couplings=machine(preload("res://scripts/line_couplings.gd"),"line_couplings")
+	couplings.specs=game.leg_content.equipment.line_couplings
+	for id in couplings.specs:couplings.made[id]=true
 	var supports=machine(preload("res://scripts/module_supports.gd"),"module_supports")
 	supports.locks={"yaw":true,"lean":true};supports.jaws.resize(4);supports.jaws.fill(0.0);supports.jaw_goals.resize(4);supports.jaw_goals.fill(0.0)
 	braces=machine(preload("res://scripts/passive_joint_restraints.gd"),"joint_restraints")
@@ -175,6 +178,8 @@ func run() -> void:
 	expect(page("pelvis",20).note==note,"mirrored cylinder receives the same lock note")
 	# Guided receivers have an arrival before the actual mounting operation.
 	var guide=machine(preload("res://scripts/core_guide.gd"),"core_guide")
+	machine(preload("res://scripts/core_clamps.gd"),"core_clamps")
+	machine(preload("res://scripts/core_saddles.gd"),"core_saddles")
 	front.set_front("upper",1.0)
 	guide.spec={"capture":0.85,"travel":2.2};guide.travel=0.85
 	crane.task="core";crane.station="receiver";crane.raised=false
@@ -182,11 +187,11 @@ func run() -> void:
 	crane.endpoints.a={"state":"attached","point":"core_front"};crane.endpoints.b={"state":"attached","point":"core_aft"}
 	# The ridden crane drives the core into its dock (user, 2026-12-19): the seat
 	# waits for the physical mounting, then the rider releases the magnets
-	# (call, ride on, engage, upper gantry, carry, seat, release).
-	expect(evaluate("chest",2).current==5 and not evaluate("chest",2).fits_complete,"captured core waits for the crane to drive it into its seat")
+	# (clamps clear, call, ride on, engage, upper gantry, carry, seat, release).
+	expect(evaluate("chest",2).current==6 and not evaluate("chest",2).fits_complete,"captured core waits for the crane to drive it into its seat")
 	crane.endpoints.a={"state":"stowed","point":""}
 	game.model.assemblies.chest.slots.core="core";guide.travel=2.2
-	expect(evaluate("chest",2).current==6,"seated core waits for the rider to release the magnets")
+	expect(evaluate("chest",2).current==7,"seated core waits for the rider to release the magnets")
 	crane.endpoints.b={"state":"stowed","point":""}
 	expect(evaluate("chest",2).current == -1,"released seated core completes its delivery")
 	front.set_front("upper",0.0)
@@ -209,6 +214,11 @@ func run() -> void:
 	for owner in game.model.assemblies:
 		winder._read_definition(str(owner),game.runtime.definition(owner).get("slots",{}))
 		for sid in game.model.assemblies[owner].slots:winder.supplied(str(owner),str(sid))
+	# The completed bench engine has passed the throttle check and indexed for lifting.
+	var crank=machine(preload("res://scripts/engine_crank.gd"),"engine_crank")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("crank"):
+			crank.engines[owner]={"made":{"open":true,"shut":true,"throttle":true,"let_go":true,"index":true} if owner=="leg_engine_1" else {}}
 	game.model.assemblies.arm_cassette.location="support:cassette_station"
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"
@@ -235,6 +245,7 @@ func run() -> void:
 	for index in 6:game.model.assemblies["cyl_"+str(index+1)].parent="pelvis"
 	for child in ["socket_l","socket_r","keel","yaw"]:game.model.assemblies[child].parent="pelvis"
 	game.model.assemblies.lean.parent="yaw"
+	game.model.assemblies.chest_base.location="support:chest_lift_bed"
 	progress=Progress.new(game)
 	var unfinished: Array[String]=[]
 	for chapter in progress.chapters():

@@ -39,7 +39,7 @@ Two halves and a tunnel, on three rolling stands. The tunnel can be built at any
 | Inner web | mallet, then wrench | Web knocked onto the shelves, 4 screws, 4 spacer tubes | A strong open box |
 | Rubber and pins | press on, mallet | 2 strips, 3 yellow pins | |
 | Rail hooks | torque wrench | 2 hooks, 2 bronze shoes, 4 bolts | |
-| **Intake lead** | drop in, clip up | Sleeve, copper pin and plug, one on the other in the hook's hole; steel strip over them; lead, 2 clips, plug, rubber bung | The strip snaps shut. Same plug as in the dock |
+| **Intake lead** | drop in, clip up | Sleeve, copper pin and plug, one on the other in the hook's hole; steel strip over them; lead, 2 clips, plug, 2 rubber bungs | The strip snaps shut. Same plug as in the dock |
 | Chin | slide | Slips under both webs; 2 cams | |
 | Lower side | quarter turn | Corner and side plate, held by the stand's clamps; 4 cams | |
 | Lower face | hang | Cheek strip; face plate drops onto its pin; 4 cams | Half of the intake's hole |
@@ -80,9 +80,9 @@ Two halves and a tunnel, on three rolling stands. The tunnel can be built at any
 | Collar | set down | 4 straight segments | |
 | Collar corners | mallet | 8 pins; 4 corners drop over them | The ring closes |
 | Collar bolts | torque wrench | 10, up through ring and roof | |
-| Nose frame | slide together | Back plate, 2 sides, stiffener | A box without a lid |
-| Buffers | pull through | 2 rubber feet; they lean on the front rail | |
-| Nose on | torque wrench | 4 long bolts through the spacers | |
+| Nose back plate | pull through | Back plate, 38 kg; 2 rubber feet, they lean on the front rail | |
+| Back plate on | torque wrench | 4 long bolts through the spacers | Something to build the nose on |
+| Nose frame | slide together | 2 sides, stiffener, 18 kg each | A box without a lid |
 | Nose plate | lower over | 1 folded plate | The top gets its face |
 | Nose screws | torque wrench | 4, from below | |
 | Onto the chest | crane | Four posts rise through four rings | |
@@ -104,9 +104,9 @@ The collar stays the approved eight-sided shape, so its segments are straight, n
 | Hook arm | lift on, wrench | Arm, 2 bolts | The arm that carries it all |
 | Feet | screw in by hand | Arm with its own thread, rubber foot; side buffer pulled through the inner post | One leans on the chest's leg, one on the backpack's lower pad: the plate hangs from its inner end and would swing |
 | Catch and crown | torque wrench | Bronze tooth, leaning plate, 4 bolts | |
-| Skins | lay on | 3 plates, held by the stand's clamps | |
+| Skins | hoist, lay on | The floor hoist takes the frame, 229 kg, off the stand by two straps, round the hook arm and round the top rib's outer end; the 3 plates go down on their faces in the stand's clamps, and the frame comes down on their backs. Nothing is turned over | Three clean plates |
 | Skin screws | torque wrench | 13, from inside | The joints close |
-| **Left plate**, 5 pages | wrench, press, wrench, by hand, wrench | The same bars turned over, its own skins | A pair |
+| **Left plate**, 5 pages | wrench, press, wrench, by hand, hoist | The same bars turned over, its own skins | A pair |
 | Hook on the pair | crane | Two bronze teeth fall into the beam | |
 
 ## What stops a mistake
@@ -121,7 +121,7 @@ The **intake's sockets** (52 mm) and the **hatch's socket** (28 mm): sealed conn
 
 ## Needs
 
-- **Workshop:** three rolling stands for the front (left, tunnel, right), one flat stand for the top and the back plates, open underneath. A small hoist for the larger plates. A sling set for the crane: threaded eyes for the front's hooks, plug-in pins for the top's rings; it comes off again. No eyes stay on the armour.
+- **Workshop:** three rolling stands for the front (left, tunnel, right; the outer two then carry the finished intakes to the chest, forks 1.10 m up), one flat stand for the top and the back plates, open underneath. A small hoist for the larger plates. A sling set for the crane: threaded eyes for the front's hooks, plug-in pins for the top's rings; it comes off again. No eyes stay on the armour.
 - **Modelling:** cams turn a quarter; hang pins and slots are real. Plates have true mitres with a 3 mm gap.
 - **Intake and hatch:** they get what [intake](intake.md) and [hatch](hatch.md) ask for: hole milled to 12 mm at its edge, socket at the back, slanted rim, four lug plates, two bar strikers, socket. Both were checked against the front, in place.
 - **Dock:** its front sockets stand on the top bands at (±1.49, +0.915). Nothing of the front hangs below the hooks' lips.

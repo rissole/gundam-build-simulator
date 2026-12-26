@@ -6,9 +6,10 @@ func run() -> void:
 	if not await start("pauldrons"):finish();return
 	var crane=game.equipment.get_equipment("service_crane")
 	var right=game.equipment.get_equipment("right_pauldron_receiver")
-	expect(game.model.undo("chest").ok,"supply an isolated right-shoulder service prerequisite counterexample")
+	var service: String=game.model.assemblies.chest.slots["right_arm/service"]
+	game.model.assemblies.chest.slots["right_arm/service"]=""
 	expect(not right.receiving_error().is_empty(),"receiver requires the shoulder-connected milestone")
-	Staging.fill(game,"chest",["right_arm/service"])
+	game.model.assemblies.chest.slots["right_arm/service"]=service
 	expect(right.receiving_error().is_empty(),"restored service satisfies the receiver milestone")
 	for side in ["left","right"]:
 		var uid=side+"_pauldron";var receiver=game.equipment.get_equipment(uid+"_receiver")
@@ -42,18 +43,11 @@ func run() -> void:
 		Staging.fill(game,"chest",[retention[3]])
 		expect(receiver.state=="retained" and receiver.rig_error("detach","").is_empty(),uid+" all four bolts permit rig release")
 		expect(not game.equipment.placement_error("chest",receiver.spec.closure_slots[0]).is_empty(),uid+" closure still waits for every attached end")
-		# One end removed: retention remains safe, correction does not.
+		# Retention holds through partial release.
 		var partial: Dictionary=crane.capture();partial.endpoints[crane.END_IDS[0]]={"state":"stowed","point":""};crane.apply(partial)
-		expect(game.equipment.undo("chest").handled,uid+" blocks retention undo under incomplete crane support")
+		expect(receiver.retained(),uid+" stays retained as the first end releases")
 		supply_rig(crane,false)
-		expect(receiver.state=="released" and game.equipment.undo("chest").handled,uid+" released carrier forbids unsupported bolt correction")
-		supply_rig(crane,true)
-		var last: String=game.model.assemblies.chest.slots[retention[3]]
-		expect(not game.equipment.undo("chest").handled and game.model.undo("chest").ok,uid+" matching fully attached crane permits local bolt correction")
-		game.components.sync("chest")
-		expect(receiver.state=="seated" and not receiver.rig_error("detach","").is_empty(),uid+" correction invalidates retention while preserving seating")
-		expect(game.equipment.placement_error("chest",retention[3]).is_empty() and game.model.install("chest",retention[3],last).ok,uid+" reinstalls the same bolt identity under support")
-		game.components.sync("chest");supply_rig(crane,false)
+		expect(receiver.state=="released",uid+" rig releases after fastening")
 		if not command(crane,"up") or not command(crane,"go:park"):finish();return
 		var panel_slots: Array=receiver.spec.closure_slots
 		# Either closure may go first; each retains its own four captive screws.
@@ -64,9 +58,7 @@ func run() -> void:
 			expect(receiver.request("release:"+operation.id).is_empty(),uid+" permits local release of "+operation.id)
 			var nodes: Dictionary=receiver.operation_nodes[operation.id]
 			expect(not nodes.visual.visible and nodes.collision.disabled,uid+" released "+operation.id+" removes its restraint solid")
-		expect(game.equipment.undo("chest").handled,uid+" correction waits for local restraints to re-engage")
 		for operation in receiver.spec.operations:expect(receiver.request("engage:"+operation.id).is_empty(),uid+" re-engages "+operation.id+" for local correction")
-		expect(not game.equipment.undo("chest").handled,uid+" restored restraints permit panel correction")
 		for operation in receiver.spec.operations:receiver.request("release:"+operation.id)
 	expect(stages.stage_errors("head").is_empty(),"head boundary requires both closed retained carriers, released restraints and parked crane")
 	expect(game.model.integrity_errors().is_empty(),"both deliveries preserve every physical identity and support owner")

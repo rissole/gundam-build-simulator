@@ -53,7 +53,7 @@ func calf() -> void:
 	expect(error.is_empty() and crane._ready_error("inner_shell").is_empty(),"latched again, the shell may come: "+error+crane._ready_error("inner_shell"))
 	if not await ride_route("inner_shell",13.0):return
 	expect(filled("inner_shell") and not crane.secured(),"the stay holds the shell before its screws")
-	expect(game.equipment.control_error(latches,"clamp_2")=="Carry on with the build: the inner calf shell can't come off.","the shell holds the latches behind it shut: "+game.equipment.control_error(latches,"clamp_2"))
+	expect(game.equipment.control_error(latches,"clamp_2")=="Leave the inner calf shell in place.","the shell holds the latches behind it shut: "+game.equipment.control_error(latches,"clamp_2"))
 	var refused: String=game.model.placement_error(LEG,"inner_hatch","LG-460-B__001")
 	expect(refused=="Fit the W-36 washer first.","the hatch waits for the shell's screws: "+refused)
 	scene=await looked(NEAR)
@@ -72,12 +72,6 @@ func calf() -> void:
 	if not in_sight("inner_hatch_pin",scene) or not await bolt("inner_hatch_pin",scene):return
 	expect(asks("inner_hatch")=="done" and rail_refuses("Seat the outer calf shell with the crane."),"the hatch's page is done; the outer shell is next")
 	expect(crouched.is_empty(),"everything on the calf goes on standing: "+str(crouched))
-
-	# Undo takes the pin and hatch off into the hands, and they go on again.
-	for sid in ["inner_hatch_pin/bolt_1","inner_hatch_pin/washer_1","inner_hatch_pin"]:
-		if not await undo(sid):return
-	expect(game.model.held_item()=="LG-461__002","the hinge pin comes off into the hands: "+game.model.held_item())
-	if not await fit("inner_hatch_pin",30) or not await bolt("inner_hatch_pin"):return
 	drawn_once(23)
 
 ## The outer shell and hatch: the hip and foot clamps hold the leg while the crane
@@ -125,15 +119,19 @@ func outer() -> bool:
 	return true
 
 ## E at the part's shelf or bay, from the aisle in front of it.
-func take_from_bin(kind: String) -> bool:
+## `sent_for`: the tracked page asks for it now. A page that asks for a machine first lights that instead.
+func take_from_bin(kind: String, sent_for: bool = true) -> bool:
 	var bin: Node3D=game.bins[kind]
 	var point: Vector3=game.storage.aim_point(bin)
 	driver.stage_pose(kind,Vector3(point.x,.01,point.z)+bin.global_basis.z*1.25);await frames(2)
+	if sent_for:expect(glows(kind),"the shelf with %s glows for its page"%kind)
 	driver.look(point);await frames(3)
 	var said: String="%s %s"%[game.hud.target_label.text,game.target]
 	driver.tap(KEY_E);await frames(4)
 	expect(not game.model.held_item().is_empty(),"E takes %s from its place: %s"%[kind,said])
 	return not game.model.held_item().is_empty()
+
+func glows(kind: String) -> bool:return shelf_glows(game,kind)
 
 ## Turned to the open floor in front of its place, the player walks off with the part.
 func walked_off(sid: String) -> bool:

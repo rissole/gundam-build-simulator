@@ -214,7 +214,7 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
 - The mouse is free, so the player looks up at the hip socket.
 - **As built:** cap centre at (8.4 left, 17.6 right; y 1.04; z 26.59), raked 29° toward the
   operator at z 25.75. It stops 0.10 m short of the hip; 16.7 s in all. Once a leg is seated
-  the button does nothing until the leg is retained and released, or Z starts taking it off.
+  the button lowers the leg until the first retention part goes on. Then it waits for full retention and clamp release.
 
 ### Foot rig: buttons, lever and ring
 
@@ -276,7 +276,7 @@ World metres, x east, y up, z towards the gantry. Positions are measured against
   davit clamped to the deck's outer edge at world z 14.5, 3.04 m out from the leg's centre line,
   where the railing's middle post stands. Folded, its arm lies back over the walkway, the bar 1.8 m above the deck.
 - **The step:** the axle goes in by hand and stands 0.30 m out. The ram swings over and comes down
-  by itself (2.4 s). The axle home, or taken out with Z, it folds away the same way.
+  by itself (2.4 s). Once the axle is home the ram folds away the same way.
 - **A swing:** the whole draw is 0.45 m in 1.1 s; let go, it lands 0.6 s later at 1.2 m/s and drives the
   axle 0.10 m in 0.15 s. The drive follows the blow's energy, so a half draw does about a quarter.
   It never drives past the seat.

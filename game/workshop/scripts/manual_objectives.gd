@@ -80,7 +80,8 @@ static func fit_text(parts: Dictionary, kinds: Array, where: String = "") -> Str
 		var kind := order[0]
 		var n := int(counts[kind])
 		result = ("Fit "+str(parts[kind].title)) if n == 1 else ("Fit %d × %s"%[n,parts[kind].family])
-	elif order.size() == 2 and counts[order[0]] == counts[order[1]]:
+	# A washer and its screw. Two parts carried in the hands are only fitted.
+	elif order.size() == 2 and counts[order[0]] == counts[order[1]] and str(parts[order[1]].get("carry_class","")) == "pocket":
 		var n := int(counts[order[0]])
 		var a := str(parts[order[0]].family)
 		var b := str(parts[order[1]].family)
@@ -188,7 +189,8 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 	var started := false
 	var current := -1
 	for i in objectives.size():
-		if ticked[i]:started = true
+		# A state that is usually already right says nothing of the page.
+		if ticked[i]:started = started or not (objectives[i] is Dictionary and bool(objectives[i].get("hide_when_met",false)))
 		elif current < 0:current = i
 		if objectives[i] is Dictionary:
 			var op := str(objectives[i].get("op",""))
@@ -372,6 +374,8 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 	if str(value.get("machine","")) == "coil_winder":
 		var wound: bool = value.get("winding") in ["inner","outer"] or value.get("locks") == "shut"
 		if value.size()!=3 or value.get("owner")!="@self" or not wound:found.append(prefix+"invalid winder evidence")
+	elif str(value.get("machine","")) == "engine_crank":
+		if value.size()!=3 or value.get("owner")!="@self" or str(value.get("turned","")).is_empty():found.append(prefix+"invalid throttle evidence")
 	elif value.has("state"):
 		if value.size()!=2 or not value.state is Dictionary or value.state.is_empty():found.append(prefix+"invalid completion state")
 	elif value.size()!=3 or value.get("machine")!="service_crane" or str(value.get("task","")).is_empty() or value.get("phase") not in ["arrived","delivered","released","parked"]:found.append(prefix+"invalid transport evidence")

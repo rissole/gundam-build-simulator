@@ -1,9 +1,7 @@
 extends CraneParticipant
 ## The heavy module rig's frame-up hip equipment (design/torso/hip-build-design.md):
 ## the side galleries and their stairs, the keel slide, two socket
-## turnover stands, the heavy-part rack, the hip cylinders' barrel rack (by the
-## workbenches they are built on) and the hip's captive couplings and captive
-## armour screws. One control operates one mechanism.
+## turnover stands, the heavy-part rack and the hip's captive couplings and captive armour screws. One control operates one mechanism.
 ## Every rig control is a hand control (rig redesign, design/game/rig-redesign/hip.md
 ## §2; rig_controls.gd): each socket stand's hand wheel turns its socket over
 ## (three turns, clockwise upright), the keel drawer's T-bar pulls the slide
@@ -67,16 +65,17 @@ var ghost: Node3D
 
 func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game=workshop;spec=definition;equipment_id="hip_rig"
-	var dark: Material=game.material(Color("263a43"),.4)
 	kit = RigControls.new();add_child(kit);kit.setup(game,self)
 	_galleries()
 	_slide()
+	# Named for the layout limits' list of gaps, where it waits beside the rig's foot.
+	var keel: Node3D=game.runtime.node("keel")
+	if keel!=null:keel.name="HipKeel"
 	for id in STANDS:_stand(id)
 	var centers: Dictionary={}
 	for id in STANDS:centers[id]=_v(spec.stands[id].center)
 	cradles=look.socket_stands(self,centers,stand_nodes)
 	_rack()
-	_barrel_rack(dark)
 	_plugs()
 	ghost=RigTarget.new(game.runtime);game.add_child(ghost)
 	game.model.changed.connect(sync)
@@ -168,24 +167,6 @@ func _rack() -> void:
 		_hardware_box(Vector3(at.x,pose.stand_height/2,at.z),Vector3(pose.stand_size[0],pose.stand_height,pose.stand_size[1]))
 		stands_at[id]={"at":Vector3(at.x,0,at.z),"size":Vector2(pose.stand_size[0],pose.stand_size[1]),"top":float(pose.stand_height)}
 	look.rack(self,stands_at)
-
-## The six bare barrels lie across a slate rack beside the workbenches, each in
-## a pair of black saddles that its tube rests between (blockout: one solid
-## body to the floor; the saddles collide so the barrels stay put).
-func _barrel_rack(black: Material) -> void:
-	var rack: Dictionary=spec.barrel_rack
-	var center: Vector3=_v(rack.center);var size: Vector3=_v(rack.size)
-	_named(game.box(self,center,size,game.material(Color("3d4f57"),.5),true))
-	for at in rack.saddles:
-		for side in [-1,1]:
-			_named(game.box(self,Vector3(center.x+at[0],size.y+.03,center.z+at[1]+side*.08),Vector3(.06,.06,.04),black,true))
-
-## The rack stands by the workbenches, not at the hip rig: refusals name it
-## "barrel rack" (player_names.gd), on its mesh and the body game.box made.
-func _named(mesh: MeshInstance3D) -> void:
-	mesh.set_meta("player_name","barrel rack")
-	var body: Node=get_child(get_child_count()-1)
-	if body is CollisionObject3D:body.set_meta("player_name","barrel rack")
 
 ## One plug per coupling, on the robot's hose tail where it couples (the
 ## coupling's slot and offset): a steel pin with a black ring, out 80 mm above
@@ -388,11 +369,11 @@ func _slide_error(direction: int) -> String:
 			if not error.is_empty():return error
 			if not game.model.milestone("keel","prepared"):return "Fit the manifold first."
 	elif not game.model.assemblies.keel.parent.is_empty():
-		if _keel_bolted():return "Remove the keel bolts first."
+		if _keel_bolted():return "Leave the keel bolted in place."
 		# Pulling out takes the keel back onto the carriage: it must be the
-		# hip's last step (Z removes the steps after it).
+		# hip's last step.
 		var history: Array=game.model.assemblies.pelvis.history
-		if not history.is_empty() and history.back().slot!="keel":return "Remove the %s first." % game.equipment._gate_label("pelvis",str(history.back().slot))
+		if not history.is_empty() and history.back().slot!="keel":return "Leave the %s in place." % game.equipment._gate_label("pelvis",str(history.back().slot))
 	return ""
 
 func _keel_bolted() -> bool:
@@ -612,7 +593,7 @@ func _seat_keel() -> bool:
 func _unseat_keel() -> String:
 	var hit: Dictionary=_slide_hit(0.0,EquipmentMotion.ahead(0.0,1.0,SLIDE_SPEED/60.0,float(spec.slide.travel)),true)
 	if not hit.is_empty():return str(hit.error)
-	var result: Dictionary=game.model.undo_supported("pelvis","keel_slide")
+	var result: Dictionary=game.model.undo_supported("pelvis","keel_slide","keel")
 	return "" if result.ok else str(result.error)
 
 ## Home, a plug couples; drawn past its last 15 mm it uncouples. A seated
@@ -797,12 +778,6 @@ func placement_error(owner: String, sid: String) -> String:
 		if game.model.assemblies[owner].location=="support:"+stand and not stands[stand]<=0.0:return "Turn the socket stand bowl-up first."
 	if owner=="keel" and game.model.assemblies.keel.location=="support:keel_slide" and not (slide_goal>.5 and is_equal_approx(slide,1.0)):return "Pull the keel slide out first."
 	return ""
-
-func undo(owner: String) -> Dictionary:
-	if owner!="pelvis":return {"handled":false,"error":""}
-	var history: Array=game.model.assemblies.pelvis.history
-	if history.is_empty() or history.back().slot!="keel":return {"handled":false,"error":""}
-	return {"handled":true,"error":"Pull the keel slide out to remove the keel."}
 
 # Crane source and receiver ------------------------------------------------
 func source_error(uid: String = "") -> String:

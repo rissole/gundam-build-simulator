@@ -60,7 +60,7 @@ Keep four concepts separate throughout the pipeline:
 | --- | --- |
 | Family (part ID) | Engineering part number; one compatible type per ID |
 | Compatible type/variant | What a slot accepts and inventory stacks together |
-| Physical instance ID | Unique identity retained through collection, placement and undo |
+| Physical instance ID | Unique identity retained through collection, placement and reload |
 | Installation slot/source | Destination, receiving context and expected oriented geometry |
 
 Identical interchangeable copies share one compatible type, storage category and
@@ -127,7 +127,7 @@ Do not overwrite a repaired gameplay asset with a stale whole-model export.
 ### Rendering contract for construction games
 
 Preserve every physical instance and authored source mesh. Runtime rendering is
-a derived representation of assembly state, never the inventory or undo record.
+a derived representation of assembly state, never the inventory or build history.
 Completion permits batching; screen size and interaction determine detail. A
 completed component must remain inspectable up close, and an unfinished distant
 one need not render every feature at maximum detail.
@@ -141,13 +141,13 @@ a finished proxy for an incomplete build or merge across an articulating joint.
 
 Use detailed batched geometry nearby and mesh LOD/combined representations farther
 away. Preserve LODs, normals, winding and shadow meshes when deriving mirrored
-assets. Cache derived groups, update only affected groups on install/undo, and
+assets. Cache derived groups, update only affected groups on installation or reload, and
 prepare expensive geometry outside the interactive frame. Keep the original
 representation visible until a valid replacement is ready. Bound caches and avoid
 enumerating every possible partial assembly. UI remains at native resolution.
 
 Verify representation changes with small fixtures for geometry, closure, motion,
-identity and undo. Performance/whole-scene checks are opt-in and stay outside
+identity and reload. Performance/whole-scene checks are opt-in and stay outside
 standard regressions; standard additions must be unit-style and explicitly scoped.
 For the current foot implementation, see
 `game/workshop/scripts/assembly_render_group.gd` and the workshop README.
@@ -189,8 +189,8 @@ remains separate. Compatible source meshes may have different rotations baked
 into their vertices. Swapping equivalent copies must preserve both correct
 installed geometry and the consumed physical identity.
 
-Integrate one complete collection → preparation → installation → undo loop before
-expanding the next branch. Exercise its actual player controls early, including
+Integrate one complete collection → preparation → installation loop before
+expanding the next branch. Fitted parts stay fitted. Check any supported machine return before fastening. Do not add player undo. Exercise its actual player controls early, including
 the transition between handwork and equipment where applicable. Resolve unclear
 handling or operation before multiplying the remaining part-specific actions.
 Reuse definitions for truly shared construction, while
@@ -201,7 +201,7 @@ keeping build progress and manual position attached to each physical assembly.
 Follow the assembly-review skill for the affected scope. In particular, verify
 stock conservation, unique slot coverage, valid prerequisites and ownership,
 compatible-copy swaps, wrong-variant rejection, inventory grouping, manual labels
-at normal HUD size, and undo/reinstallation of the same identities. When visual
+at normal HUD size, and preservation of the same identities on reload. When visual
 review is explicitly requested, inspect rendered interfaces rather than treating
 source agreement as proof of good fit.
 

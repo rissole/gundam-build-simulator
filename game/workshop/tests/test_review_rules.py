@@ -107,6 +107,8 @@ class TextCatch(unittest.TestCase):
         self.assertIn("text.pronoun", hits("Blocked. Pull it clear first."))
         self.assertIn("text.verb", hits("The foot cradle holds the joined part."))
         self.assertIn("text.verb", hits("Blocked."))
+        self.assertEqual(hits("Restock the outer strip first."), [])
+        self.assertIn("text.verb", hits("The outer strip needs restocking."))
         self.assertEqual(hits("Open the toe clamp to take off the forefoot frame."), [])
         self.assertEqual(hits("The rail hits the rear clamp. Try from another side."), [])
 
@@ -184,6 +186,13 @@ class Ratchets(unittest.TestCase):
             self.assertIn(expected, found)
         self.assertEqual(rules.check_ratchets(base, base), [])
 
+    def test_a_machines_island_allowance_may_not_grow(self):
+        limits = lambda machines: self.Fake({"tests/layout_limits.json": {"islands": 74, "narrow_gaps": 1, "machines": machines},
+                                             "tests/player_text_exceptions.json": {"exceptions": []}})
+        grown = lambda new: [f.where for f in rules.check_ratchets(limits({"chest_lift": 2}), limits(new))]
+        self.assertEqual(grown({"chest_lift": 2}), [])
+        self.assertEqual(grown({"chest_lift": 3, "other": 1}), ["chest_lift", "other"])
+
     def test_known_geometry_findings_may_not_grow(self):
         known = lambda stages: self.Fake({"tests/geometry_review_known.json": {"about": "x", **stages},
                                           "tests/player_text_exceptions.json": {"exceptions": []}})
@@ -239,6 +248,15 @@ class RunReviewPlan(unittest.TestCase):
         self.assertNotIn("crane_ride_hip_waist_test", kept)  # neither names it nor is staged at foot
         self.assertEqual(sorted(kept + rest), sorted(direct))
 
+    def test_every_manual_page_of_a_walked_stage_has_its_walk(self):
+        content = rules.compose(rules.Source())
+        walks = self.review.page_walks(content)
+        from test_inventory import CUE_WALKS
+        walked = {walk.split(":")[0] for walk in CUE_WALKS.values()}
+        missing = [page for page, stages in rules.page_stages(content).items() if walked & set(stages) and page not in walks]
+        self.assertEqual(missing, [])
+        self.assertEqual({name for names in walks.values() for name in names}, set(CUE_WALKS))
+
     def test_shared_code_takes_the_foot_canary_or_with_broad_the_demo_stages(self):
         source = rules.Source()
         content = rules.compose(source)
@@ -269,6 +287,26 @@ class RunReviewPlan(unittest.TestCase):
         self.assertEqual(result["status"], "FAIL")
         self.assertEqual([f["name"] for f in result["failed"]], ["foot"])
         self.assertIn("--pages foot:0", result["failed"][0]["repro"])
+
+    def test_a_walk_passes_only_when_the_runner_reported_it(self):
+        saved = self.review.TOOLS
+        with tempfile.TemporaryDirectory() as folder:
+            self.review.TOOLS = Path(folder)
+            try:
+                runner = Path(folder) / "run_regressions.py"
+                runner.write_text("raise SystemExit('no such display')\n")
+                crashed = self.review.run_regressions(["a_walk"], Path(folder) / "log")
+                cases = [{"name": "a_walk", "passed": True}, {"name": "b_walk", "passed": False}]
+                (Path(folder) / "results.json").write_text(json.dumps({"cases": cases}))
+                runner.write_text(f"print('REGRESSION_OUTPUT', {folder!r})\nraise SystemExit(1)\n")
+                partial = self.review.run_regressions(["a_walk", "b_walk", "c_walk"], Path(folder) / "log")
+            finally:
+                self.review.TOOLS = saved
+        self.assertEqual(crashed["status"], "FAIL")
+        self.assertEqual(self.review.walk_result("a_walk", crashed), "not run")
+        self.assertEqual([self.review.walk_result(n, partial) for n in ("a_walk", "b_walk", "c_walk")],
+                         ["pass", "FAIL", "not run"])
+        self.assertEqual(self.review.walk_result("a_walk", {"status": "SKIP"}), "not run")
 
 
 class GeneratedText(unittest.TestCase):

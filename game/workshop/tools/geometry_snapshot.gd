@@ -89,6 +89,8 @@ var grid_origin := Vector2.ZERO
 var grid_dims := Vector2i.ZERO
 var spawn := Vector3.ZERO
 var spawn_cell := -1
+## The orientation room's spec when the walk starts shut in it, else {}.
+var annex := {}
 ## Work decks the game declares, and personnel lifts joining their landings.
 var decks: Array = []
 var rides: Array = []
@@ -170,6 +172,8 @@ func _read_player() -> void:
 	capsule_query.shape = capsule_shape;capsule_query.collision_mask = game.WORLD_MASK
 	capsule_query.exclude = _excluded()
 	spawn = Vector3(game.SPAWN[0],game.SPAWN[1],game.SPAWN[2])
+	annex = _annex()
+	if not annex.is_empty():spawn = Vector3(annex.start[0],annex.start[1],annex.start[2])
 
 func _excluded() -> Array[RID]:
 	var out: Array[RID] = [game.player.get_rid()]
@@ -251,11 +255,26 @@ func _body_of(collider: Object) -> int:
 	return int(body_index.get(collider.get_instance_id(),-1)) if collider != null else -1
 
 # ------------------------------------------------------------------ walk grid
+## While the player is shut in the orientation room, the hangar put away, its
+## floor is all there is to walk.
+func _annex() -> Dictionary:
+	var room: Node = game.equipment.get_equipment("orientation")
+	return room.spec if room != null and room.hidden_part() == "hangar" else {}
+
+## [x low, x high, z low, z high] of the only room there is to walk, or [].
+func _room() -> Array:
+	return [] if annex.is_empty() else [annex.annex.x0,annex.annex.x1,annex.annex.z0,annex.annex.z1]
+
 ## The hangar floor's extent; every walkable place lies above it.
 func _floor_bounds() -> AABB:
-	var floor_body: Node = game.find_child("floorSolid",true,false)
+	if not annex.is_empty():
+		var at: Dictionary = annex.annex
+		return AABB(Vector3(at.x0,at.floor-1,at.z0),Vector3(at.x1-at.x0,1,at.z1-at.z0))
 	var out := AABB()
-	if floor_body is CollisionObject3D:
+	# The hall's floor lies in four pieces round the chest lift's pit.
+	for id in ["floor","floor_west","floor_front","floor_rear"]:
+		var floor_body: Node = game.find_child(id+"Solid",true,false)
+		if not floor_body is CollisionObject3D:continue
 		for child in floor_body.get_children():
 			if child is CollisionShape3D:
 				var box: AABB = child.global_transform*child.shape.get_debug_mesh().get_aabb()
@@ -501,7 +520,18 @@ func reach_record(point: Vector3, allowed: Array, body_hit: bool, depth: float, 
 	var out := {"tested":tested,"passing":passing,"nearest":snappedf(best,.001) if best < INF else -1.0,"stands":stands,
 		"blockers":top.slice(0,4).map(func(k):return [k,blockers[k]])}
 	if passing == 0:out["platform"] = _platform_reach(point,allowed,body_hit,depth)
+	if passing == 0 and out.platform.is_empty():out["ropes"] = _rope_reach(point,allowed,body_hit,depth)
 	return out
+
+## The gantry ropes a player hanging on them reaches and sees `point` from, by the
+## game's own prediction (rope_access.gd serves(): straight down, or swung against
+## what is in front). It is the one that lights those ropes for the manual's work.
+func _rope_reach(point: Vector3, allowed: Array, body_hit: bool, depth: float) -> Array:
+	var rope: Node = game.equipment.get_equipment("rope_access")
+	if rope == null:return []
+	return rope.stations.keys().filter(func(id):
+		rope._prediction_budget = 1
+		return rope.serves(id,{"point":point,"allowed":allowed,"body_hit":body_hit,"depth":depth}))
 
 ## Places on the mobile platform's deck that reach and see `point`, for an
 ## aim point no walkable stand serves (hip_reach_audit_test's rule): its base
@@ -705,6 +735,8 @@ func _judge(owner: String, sid: String) -> void:
 	if not page in seen_pages:seen_pages.append(page)
 	# The winder fits it: no hand carries it there or reaches for it.
 	if spec.get("wound",false):return
+	# Nor what only the crane sets down: its rider works it from the platform.
+	if spec.get("source_supports",[]) == ["crane_rigging"]:return
 	var kind := str(spec.accepts)
 	var definition: Dictionary = game.model.definitions.parts.get(kind,{})
 	var carried: bool = str(definition.get("carry_class","")) != "pocket"
@@ -931,7 +963,10 @@ func _teleport(body: WorkshopPart, at: Transform3D) -> void:
 func _sweep_mechanisms() -> void:
 	var kits: Array = game.find_children("*","Node3D",true,false).filter(func(node):
 		var script: Script = node.get_script()
-		return script != null and script.resource_path.ends_with("rig_controls.gd"))
+		# A machine that comes with a rig's inserts works nothing while they are off.
+		if script == null or not script.resource_path.ends_with("rig_controls.gd"):return false
+		var fitted: Variant = node.machine.get("fitted")
+		return not (fitted is bool and not fitted))
 	if str(args.get("inject","")) == "handle":
 		for kit in kits:
 			if kit.specs.keys().any(func(id):return _inject_block(kit,str(id))):break
@@ -1079,7 +1114,7 @@ func _structure() -> void:
 func _write(stage: String) -> void:
 	var walk := {"cell":CELL,"origin":[grid_origin.x,grid_origin.y],"dims":[grid_dims.x,grid_dims.y],"spawn":_v(spawn),"spawn_cell":spawn_cell,
 		"x":Array(cx).map(func(v):return snappedf(v,.001)),"y":Array(cy).map(func(v):return snappedf(v,.001)),"z":Array(cz).map(func(v):return snappedf(v,.001)),
-		"ny":Array(cny).map(func(v):return snappedf(v,.0001)),"body":Array(cbody),"reachable":Array(creach),"decks":decks,"rides":rides}
+		"ny":Array(cny).map(func(v):return snappedf(v,.0001)),"body":Array(cbody),"reachable":Array(creach),"decks":decks,"rides":rides,"room":_room()}
 	var player := {"radius":radius,"height":height,"capsule_y":capsule_y,"eye":eye,"crouch_eye":crouch_eye,"reach":reach,
 		"floor_max_angle_deg":rad_to_deg(floor_angle),"step":step,"floor_snap":game.player.floor_snap_length}
 	var report := {"version":VERSION,"stage":stage,"pages":wanted_pages,"pages_seen":seen_pages,"checks":checks_wanted,

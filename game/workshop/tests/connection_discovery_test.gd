@@ -78,9 +78,9 @@ func run():
 	# Proxy leniency cannot look through actual thick receiver material.
 	receiver_mesh.size.z = .16
 	aim(game,Vector3(-.25,0,1),Vector3(-.25,0,0))
-	expect(game.target.get("discovery_only",false) and game.hud.caption.contains("obstructed") and not game.ghost.visible,"Actual receiver material blocks the same shallow route and leaves only surface context")
+	expect(game.target.get("discovery_only",false) and game.hud.caption.contains("Step to one side") and not game.ghost.visible,"Actual receiver material blocks the same shallow route and leaves only surface context")
 	click(game)
-	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message.contains("obstructed"),"Click agrees that the actual receiver obstruction still prevents fitting")
+	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message.begins_with("Step to one side"),"Click agrees that the actual receiver obstruction still prevents fitting")
 	receiver_mesh.size.z = .10
 	var wall = StaticBody3D.new();wall.collision_layer = 1;game.add_child(wall)
 	var wall_shape = CollisionShape3D.new();var wall_box = BoxShape3D.new();wall_box.size = Vector3(2,2,.1);wall_shape.shape = wall_box;wall.add_child(wall_shape);wall.position.z = .5

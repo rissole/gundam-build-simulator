@@ -1,6 +1,7 @@
 extends "res://scripts/equipment.gd"
 ## Two shelf places share a two-hand capacity. Every stored UID remains model-owned.
 ## The shelf rides its carrier lift and reserves its cargo route on every lift move.
+const Finish = preload("res://scripts/lift_finish.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 var support_ids: Array = []
 var shelf: Dictionary
@@ -18,12 +19,18 @@ func setup(workshop: Node3D, platform: Node3D, options: Dictionary) -> void:
 	var steel = game.material(Color("506971"),.4)
 	var size = AssemblyRuntime.vec(shelf.get("size",[1.9,.08,.70]))
 	surface = game.box(self,Vector3.ZERO,size,steel,true)
-	for x in [-size.x/2+.12,size.x/2-.12]:game.box(self,Vector3(x,-.31,0),Vector3(.07,.58,size.z*.6),steel,true)
+	if lift.finish:Finish.fit(surface,"shelf")
+	for x in [-size.x/2+.12,size.x/2-.12]:
+		var foot = game.box(self,Vector3(x,-.31,0),Vector3(.07,.58,size.z*.6),steel,true)
+		if lift.finish:foot.free()
 	# Captive adjustable jaws stay on the shelf, parked when it is empty.
 	for i in 4:
 		var jaw = Node3D.new();add_child(jaw);_clamps.append(jaw)
-		game.box(jaw,Vector3.ZERO,Vector3(.035,1,.035),steel,true)
-		game.box(jaw,Vector3.ZERO,Vector3(.05,.035,.09),game.material(Color("bc9447"),.3),true)
+		var upright = game.box(jaw,Vector3.ZERO,Vector3(.035,1,.035),steel,true)
+		var pad = game.box(jaw,Vector3.ZERO,Vector3(.05,.035,.09),game.material(Color("bc9447"),.3),true)
+		if lift.finish:
+			Finish.fit(upright,"upright")
+			Finish.fit(pad,"pad")
 	sync()
 
 func occupants(model: AssemblyModel = null) -> Array[String]:
@@ -86,7 +93,8 @@ func _pose_clamps() -> void:
 		var pad = _clamps[i].get_child(2) as MeshInstance3D
 		var height = maxf(.04,point.y-.04)
 		upright.position = Vector3(point.x,.04+height/2,point.z+side*.065)
-		(upright.mesh as BoxMesh).size.y = height
+		if lift.finish:upright.scale.y = height
+		else:(upright.mesh as BoxMesh).size.y = height
 		var post_body = _clamps[i].get_child(1) as StaticBody3D
 		post_body.position = upright.position
 		(post_body.get_child(0).shape as BoxShape3D).size.y = height

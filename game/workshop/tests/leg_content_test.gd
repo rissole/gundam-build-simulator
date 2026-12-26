@@ -71,24 +71,14 @@ func run() -> void:
 	expect(model.assemblies.left_leg.location == "support:leg_holder", "Complete leg remains on its construction rail")
 	expect(model.install_supported("pelvis", "left_leg", "left_leg", "leg_holder").ok, "Rail seats ball in pelvis before ring retention")
 	expect(not model.milestone("pelvis", "left_leg_secured"), "Seated ball is distinct from retained leg")
+	expect(model.undo_supported("pelvis","leg_holder","left_leg").ok and model.milestone("left_leg","structural_ready") and model.assemblies.foot.parent=="left_leg","Rail recovers the unfastened leg intact")
+	expect(model.install_supported("pelvis","left_leg","left_leg","leg_holder").ok,"Same leg identity reseats")
 	complete("pelvis")
 	expect(model.milestone("pelvis", "left_leg_secured"), "Both ring halves and all bolts retain the leg")
 	for key in ["foot/washer", "left_leg/washer", "pelvis/washer", "pitch/w-12", "left_leg/w-12", "pitch/h-12050", "left_leg/h-12050"]:
-		expect(cross_build_swaps.has(key), "Cross-build compatible copies fit, undo and reinstall: " + key)
+		expect(cross_build_swaps.has(key), "Cross-build compatible copies fit: " + key)
 	expect(model.items.values().all(func(item): return item.location == "installed"), "Every one of 175 physical identities is installed exactly once")
 	expect(model.integrity_errors().is_empty(), "Completed ownership tree has no inventory or support leaks")
-	# Reverse real parent history; hardware can return to pockets, large halves
-	# return through ordinary component ownership. Finally the rail receives the same complete leg.
-	while model.assemblies.pelvis.history.size() > 1:
-		var sid: String = model.assemblies.pelvis.history.back().slot
-		var result = model.undo("pelvis")
-		expect(result.ok, "Parent retention reverses: " + sid)
-	expect(not model.undo("pelvis").ok, "Bare ball removal still requires rail support")
-	expect(model.undo_supported("pelvis", "leg_holder").ok, "Rail recovers the same complete leg")
-	expect(model.milestone("left_leg", "structural_ready") and model.assemblies.foot.parent == "left_leg", "Removal preserves nested structural work")
-	expect(model.install_supported("pelvis", "left_leg", "left_leg", "leg_holder").ok, "Same leg identity reseats")
-	complete("pelvis")
-	expect(model.integrity_errors().is_empty(), "Undo and reinstallation preserve all physical identities")
 	Geometry.add_sources(sources, content)
 	geometry_checks()
 	visual_identity_checks()
@@ -142,11 +132,7 @@ func complete(owner: String) -> void:
 			expect(result.ok, "Manual installs " + owner + "/" + sid + ": " + str(result.get("error", "")))
 			var kind: String = definition.get("accepts", "")
 			if result.ok and kind in ["washer", "w-12", "h-12050"] and uid != definition.pose_source:
-				var before: int = model.count_at(kind, "pocket")
 				expect(model.assemblies[owner].slots[sid] == uid and model.slot_definition(owner,sid).pose_source == definition.pose_source, "Cross-build fit separates consumed identity from source pose: " + owner + "/" + sid)
-				var undo: Dictionary = model.undo(owner)
-				expect(undo.ok and undo.step.uid == uid and model.items[uid].location == "pocket" and model.count_at(kind,"pocket") == before + 1, "Undo returns the exact cross-build copy once: " + owner + "/" + sid)
-				expect(model.install(owner,sid,uid).ok and model.count_at(kind,"pocket") == before, "Reinstall restores stock without duplication: " + owner + "/" + sid)
 				cross_build_swaps[owner + "/" + kind] = true
 
 func hits(uid: String, a: Vector3, b: Vector3) -> bool:

@@ -392,7 +392,7 @@ Retain `leg_holder` engagement throughout hip fastening. A seated state is model
 ownership plus exact mounted pose, not a remembered button press or stop number.
 
 Retain separate tap **RELEASE / REACQUIRE / UNSEAT / BUILD / PARK target** controls.
-PARK selects the X22 target; INDEX drives there. UNSEAT performs the supported undo
+PARK selects the X22 target; INDEX drives there. UNSEAT takes the leg off
 only after the holder has reacquired the load and retention is absent. It then
 permits reverse RISE, TILT, TRAVEL and INDEX; it does not auto-return to the bay.
 For the first leg slice, propose retaining the existing constrained support-head
@@ -477,7 +477,7 @@ dispatch and upright: “Return upright to dispatch before lowering.” The rece
 bolster stays engaged; ownership changes only at SEAT. Guarded obstacles wait
 and resume, with reverse jog available after E release. After seating, retain the
 existing 0..1 withdrawal stroke (.45 m, 2 s) as a guarded support service action.
-No leg motion until withdrawal is complete. BACK/UNSEAT may reacquire and undo
+No leg motion until withdrawal is complete. BACK/UNSEAT may reacquire and unseat the foot
 only at the matching home leg rig and while foot is still the last history entry;
 otherwise name the retained structural work that blocks reversal.
 

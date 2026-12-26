@@ -3,9 +3,12 @@ extends RefCounted
 ## Fastenings and rig attachments are supplied (Staging.fill / supplied rig state);
 ## this is never playtest evidence and never a save.
 const Staging=preload("res://scripts/supplied_progress.gd")
+const Names=preload("res://scripts/player_names.gd")
 ## Stage ids, titles and player-facing descriptions live in assets/build-stages.json,
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
+## How far the chest's base is built where each of its later stages starts (author_chest_build.py STAGES).
+const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs"}
 ## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do}]}
 static var DATA: Dictionary = _read()
 ## Every stage name, in build order.
@@ -136,16 +139,28 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,fixture.support_secured(),"Secure the gantry and both waist pins.")
 			_foot_handed_over(errors)
 			_need(errors,rail.active_assembly=="left_leg" and rail.can_construct(),"Select the left leg at the construction station.")
+		"leg_engine","left_calf":
+			_need(errors,rail.active_assembly=="left_leg" and rail._rear_up_next().is_empty(),"Roll the left leg rear up.")
+			_need(errors,model.milestone("left_leg","engine_cradle_secured") and THIGH_RUNS.all(func(sid):return not model.assemblies.left_leg.slots[sid].is_empty()),"Fit the engine cradle and thigh lines.")
+			_location(errors,"leg_engine_2","support:engine_stand")
+			_need(errors,model.milestone("leg_engine_2","ready"),"Finish the lower engine.")
+			if stage=="leg_engine":
+				for build in game.builds:
+					if str(build).begins_with("leg_engine") and str(build).ends_with("_1"):_location(errors,build,"loose")
+			else:
+				_location(errors,"leg_engine_1","station:bench_2_span")
+				_need(errors,crane._ready_error("upper_engine").is_empty(),"Turn the engine upright on Workbench 2.")
 		"hip_cylinders_a","hip_cylinders_b","left_leg_dock","right_leg_dock":
 			var owner="left_leg" if stage in ["hip_cylinders_a","left_leg_dock"] else "right_leg"
 			var batch: Array=CYLINDERS["left" if owner=="left_leg" else "right"]
 			for build in batch:
 				var named: String="the "+CYLINDER_ORDINALS[build]+" hip cylinder"
-				if stage.begins_with("hip_cylinders"):_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put "+named+"'s bare barrel back on its rack.")
+				if stage.begins_with("hip_cylinders"):_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put "+named+"'s bare barrel back on its shelf.")
 				else:_need(errors,model.assemblies[build].location.begins_with("station:") and model.milestone(build,"ready"),"Build "+named+" on a workbench.")
 			var foot="foot" if owner=="left_leg" else "right_foot"
 			_need(errors,model.milestone(owner,"structural_ready"),"Complete "+owner+" structural construction.")
 			_need(errors,_equipment("shin_latches").open_error(owner).is_empty(),"Shut "+owner+"'s harness clamp latches.")
+			_need(errors,_equipment("line_couplings").open_error(owner).is_empty(),"Join "+owner+"'s pipe couplings.")
 			_need(errors,_equipment("joint_restraints").required_error(owner).is_empty(),"Engage every transport brace on "+owner+".")
 			_need(errors,model.assemblies[foot].parent==owner,"Mount the prepared foot on "+owner+".")
 			_need(errors,rail.active_assembly==owner and rail.can_construct(),"Return the active "+owner+" leg rig to its construction pose.")
@@ -168,14 +183,28 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,_equipment("foot_jig").beams_stop()=="down","Let the clamp beams draw down.")
 			_location(errors,"sole_pallet","support:pallet_rest")
 			_location(errors,"chest","support:chest_store")
+		"chest_base":
+			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_need(errors,_equipment("chest_lift").start_error().is_empty(),"Raise the chest lift.")
+		"chest_base_legs","chest_base_floor":
+			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_need(errors,_equipment("chest_lift").start_error().is_empty(),"Raise the chest lift.")
+			_location(errors,"chest_base","support:chest_lift_bed")
+			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the earlier part of the chest base.")
+		"core_shell":
+			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
 		"core_coils":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
+			_location(errors,"power_core","support:core_saddles")
 			for build in CORE_BUILDS:
 				_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put the bare "+CORE_BUILDS[build]+" back on the waiting rack.")
 		"core":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
+			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
 		"backpack":
 			var guide=_equipment("core_guide")
 			_need(errors,guide.active and guide.secured() and is_equal_approx(guide.travel,guide.spec.travel) and model.assemblies.core.parent=="chest" and not guide.moving,"Retain and connect the seated core before releasing its crane.")
@@ -206,6 +235,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest",uid+"_retained"),"Retain "+uid+".")
 		_need(errors,model.milestone("chest","head_sensors_connected"),"Connect the sensor carrier power/data.")
 		_need(errors,_equipment("head_crown_receiver").state=="released" and game.zones.holder("head_crown_rig").is_empty(),"Release and stow the final crown magnetic connectors.")
+		for side in ["upper","lower"]:_need(errors,model.milestone("left_leg",side+"_engine_secured"),"Secure the "+side+" calf engine.")
 	if stage in ["right_arm","pauldrons","head","head_sensors","complete"]:
 		_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every arm magnetic connector.")
 	# Supplied progress obeys slot state gates: no filled slot contradicts one.
@@ -233,6 +263,10 @@ func complete(stage: String) -> String:
 		"left_leg_dock":return _leg_dock("left")
 		"right_leg_dock":return _leg_dock("right")
 		"chest":return _chest()
+		"chest_base":return _base_up_to("flange")
+		"chest_base_legs":return _base_up_to("legs")
+		"chest_base_floor":return _pass_base_over()
+		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
 		"backpack":return _backpack()
@@ -241,6 +275,8 @@ func complete(stage: String) -> String:
 		"pauldrons":return _pauldrons()
 		"head":return _head()
 		"head_sensors":return _head_closure()
+		"leg_engine":return _bench_engine()
+		"left_calf":return _leg_build("left",true)
 	return stage+": No completion is defined for the last stage."
 
 ## Runs earlier stages from a fresh workshop, yielding between their commands.
@@ -291,10 +327,14 @@ func jog(controller: Node, action: String, limit: int = 1600) -> String:
 	if not error.is_empty():return step+": "+error
 	_observe(controller,action)
 	controller.set_jog(action)
+	var stuck: int=0
 	for tick in range(limit):
 		_access_physics()
 		controller.physics(.1)
 		if controller.jog_settled():break
+		# Only the gantry moves beside it here: anything else in its way stays there.
+		stuck=0 if str(controller.blocked_reason).is_empty() or _equipment("workshop_access").moving else stuck+1
+		if stuck>=20:break
 	var settled: bool=controller.jog_settled();var held: String=controller.blocked_reason
 	controller.set_jog("")
 	return "" if settled else step+": The jog did not reach its stop."+("" if held.is_empty() else " "+held)
@@ -556,14 +596,54 @@ func _hip_cylinders(side: String) -> String:
 		if not error.is_empty():return error
 	return ""
 
+## The base on its lift, built as far as the next of its stages starts.
+func _base_up_to(milestone: String) -> String:
+	var model=game.model
+	var at: String=model.assemblies.chest_base.location
+	if at!="support:chest_lift_bed":
+		var error: String=model.transfer_supported_assembly("chest_base",at.trim_prefix("support:"),"chest_lift_bed")
+		if not error.is_empty():return "chest_base: "+error
+	_fill("chest_base",game.runtime.definition("chest_base").milestones[milestone])
+	return "" if model.milestone("chest_base",milestone) else "chest_base: the supplied pieces are not complete."
+
+## The pendant is a held control. Supply its end position for stage setup and
+## the cue walk. chest_base_down_input_test drives the full stroke by hand.
+func supply_chest_height(lift: Node, command: String) -> void:
+	_observe(lift,command)
+	var state: Dictionary = lift.capture()
+	state.height = lift.data.head[1 if command=="up" else 0]
+	lift.apply(state)
+
+## The robot still gets its prepared chest, so later stages go on without the base:
+## its beams leave their rack, and the manual and the crane pass them over.
+func _pass_base_over() -> String:
+	var model=game.model
+	# Supply the two working heights in order, then leave the empty lift parked
+	# as before. Filling at just one height leaves the top hardware in stock.
+	var lift := _equipment("chest_lift")
+	var parked: Dictionary = lift.capture()
+	_fill("chest_base",game.runtime.definition("chest_base").milestones.floored)
+	if not model.milestone("chest_base","floored"):return "chest_base: the supplied floor is incomplete."
+	supply_chest_height(lift,"down")
+	_fill("chest_base")
+	lift.apply(parked)
+	if not model.milestone("chest_base","ready"):return "chest_base: the supplied top fittings are incomplete."
+	return model.transfer_supported_assembly("chest_base",str(model.assemblies.chest_base.location).trim_prefix("support:"),"chest_passed")
+
+## The core's shell, as far as it is built by hand, on the heavy module rig.
+func _core_shell() -> String:
+	var error=command(_equipment("module_supports"),"template:core")
+	if error.is_empty():error=game.automation.suspend_at_station("power_core","core_saddles")
+	if not error.is_empty():return error
+	_fill("power_core")
+	return "" if game.model.milestone("power_core","ready") else "power_core: the supplied pieces are not complete."
+
 ## The core's coils, leads and earth cap, each built on a free workbench stand
 ## and put back finished in its place on the waiting rack.
 func _core_coils() -> String:
 	for build in CORE_BUILDS:
-		var free: Array=CORE_STANDS.filter(func(stand):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+stand) and game.station_error(stand,build).is_empty())
-		if free.is_empty():return "Clear a workbench stand for the "+CORE_BUILDS[build]+"."
-		var error: String=game.automation.suspend_at_station(build,free[0])
-		if not error.is_empty():return build+": "+error
+		var error: String=_on_stand(build)
+		if not error.is_empty():return error
 		_fill(build)
 		if not game.model.milestone(build,"ready"):return build+": the supplied pieces are not complete."
 		error=game.model.move_assembly(build,"loose")
@@ -579,12 +659,41 @@ func _bench_build(build: String, named: String) -> String:
 	if not str(game.model.assemblies[build].location).begins_with("station:"):
 		# A long hold is free when nothing hangs there and neither of its
 		# bench's stands holds work (the hold's own refusal).
-		var free: Array=CYLINDER_BENCHES.filter(func(span):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+span) and game.station_error(span,build).is_empty())
+		var free: Array=CYLINDER_BENCHES.filter(func(span):return game.station_accepts(span,build) and game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+span) and game.station_error(span,build).is_empty())
 		if free.is_empty():return "Clear a workbench for "+named+"."
 		var error: String=game.automation.suspend_at_station(build,free[0])
 		if not error.is_empty():return build+": "+error
-	_fill(build)
-	return "" if game.model.milestone(build,"ready") else build+": the supplied cylinder is not ready."
+	var error: String=fill_whole(build)
+	if not error.is_empty():return error
+	return "" if game.model.milestone(build,"ready") else build+": the supplied build is not ready."
+
+## A build's pieces, `permitted` ones or all, and its sub-assemblies, each filled and set in as soon
+## as what it needs is on.
+func fill_whole(build: String, permitted: Array = []) -> String:
+	var model: AssemblyModel=game.model
+	while true:
+		_fill(build,permitted)
+		var open: Array=model.assemblies[build].slots.keys().filter(func(sid):
+			var spec: Dictionary=model.slot_definition(build,sid)
+			return spec.has("assembly") and str(model.assemblies[build].slots[sid]).is_empty() and (permitted.is_empty() or sid in permitted) \
+				and spec.requires.all(func(id):return not str(model.assemblies[build].slots[id]).is_empty()))
+		if open.is_empty():return ""
+		var wanted: String=model.slot_definition(build,open[0]).assembly
+		var free: Array=game.builds.keys().filter(func(id):return model.assemblies[id].definition==wanted and model.assemblies[id].parent.is_empty())
+		if free.is_empty():return build+": nothing left to set in as "+open[0]
+		var error: String=_on_stand(free[0])
+		if error.is_empty():error=fill_whole(free[0])
+		if error.is_empty():error=_mount_cylinder(free[0],build,open[0])
+		if not error.is_empty():return error
+	return ""
+
+## A build hung on a free workbench stand, unless it hangs on one.
+func _on_stand(build: String) -> String:
+	if str(game.model.assemblies[build].location).begins_with("station:"):return ""
+	var free: Array=CORE_STANDS.filter(func(stand):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+stand) and game.station_error(stand,build).is_empty())
+	if free.is_empty():return "Clear a workbench stand for the "+Names.inline(Names.assembly(game.model,build))+"."
+	var error: String=game.automation.suspend_at_station(build,free[0])
+	return "" if error.is_empty() else build+": "+error
 
 ## A ready cylinder carried from its bench into its slot (supplied progress never mounts assemblies).
 func _mount_cylinder(build: String, owner: String, slot: String) -> String:
@@ -648,9 +757,53 @@ func _shut_latches(owner: String) -> String:
 		_observe(latches,id)
 		var error: String=latches.request(id)
 		if not error.is_empty():return id+": "+error
+	return _join_couplings(owner)
+
+const THIGH_RUNS := ["outer_hoses","propellant_pipes","hydraulic_pipes","thigh_harness","inner_hoses"]
+const PIPE_CLAMPS := ["upper_pipe_clamp","lower_pipe_clamp","rear_pipe_clamp"]
+## The left thigh's pipes, hoses and harness, the leg rear up and both knee cylinders in, and
+## what is joined at their ends up there, each from the walkway it shows from.
+func _thigh_runs() -> String:
+	_fill("left_leg",THIGH_RUNS+_slots("left_leg",PIPE_CLAMPS))
+	return _join_couplings("left_leg",true)
+
+## Every end of `owner`'s fitted pipes, hoses and leads that can be joined as the leg lies.
+func _join_couplings(owner: String, from_walkways: bool = false) -> String:
+	var couplings=_equipment("line_couplings");var rail=_equipment("leg_rail")
+	for id in couplings.specs:
+		if couplings.specs[id].owner!=owner or couplings.made[id] or not couplings.fitted(id):continue
+		if couplings.specs[id].get("front_up",false) and rail.roll_deg!=0:continue
+		var error: String=""
+		if from_walkways:error=gallery_to(rail,couplings.specs[id].walkway[0],int(couplings.specs[id].walkway[1]))
+		if not error.is_empty():return error
+		_observe(couplings,id)
+		error=couplings.request(id)
+		if not error.is_empty():return id+": "+error
 	return ""
 
-func _leg_build(side: String) -> String:
+func _bench_engine() -> String:
+	var error := _bench_build("leg_engine_1","the calf engine")
+	return index_engine() if error.is_empty() else error
+
+func index_engine() -> String:
+	var work = _equipment("work_stands")
+	var span: Dictionary = work.spans.bench_2_span
+	work.drag("both:"+span.stands[0],Vector2(PI-span.turn,PI/2-span.tilt)/work.SENSITIVITY)
+	return _equipment("service_crane")._ready_error("upper_engine")
+
+func _fit_engines() -> String:
+	var crane = _equipment("service_crane")
+	for task in ["upper_engine","lower_engine"]:
+		var error := _transfer(task)
+		if not error.is_empty():return error
+		supply_rig(crane,false)
+		_fill("left_leg",hand_slots("left_leg").filter(func(sid):return sid.begins_with(task+"/") or sid.begins_with("hanger_rail_")))
+		if not crane.secured():return "Secure the "+task+" on the left leg."
+		error=_park()
+		if not error.is_empty():return error
+	return ""
+
+func _leg_build(side: String, calf := false) -> String:
 	var owner=side+"_leg";var crane=_equipment("service_crane")
 	# The left foot was built on the foot rig; only the right foot rides the
 	# crane, on pallet #2, once empty pallet #1 has gone to its rest (3.3).
@@ -663,9 +816,28 @@ func _leg_build(side: String) -> String:
 		error=_park()
 		if not error.is_empty():return error
 	var carrier=_equipment("foot_carrier");var rail=_equipment("leg_rail")
-	error=dock_foot(carrier)
+	var trips := leg_trips(side)
+	# Some armour (such as both knee covers) already fits when the spar is in.
+	# Leave the whole Left calf chapter for the player at either engine start.
+	var later := {}
+	if side=="left" and not calf:
+		for chapter in game.manual_progress.chapters():
+			if chapter.id!="left_calf":continue
+			for page in chapter.steps:
+				for sid in page.definition.get("slots",[]):later[sid]=true
+	if calf:
+		error=_fit_engines()
+		if not error.is_empty():return error
+		_fill(owner,_slots(owner,["outer_front_stay","inner_front_stay"]))
+		error=turn_front_up(rail)
+		if error.is_empty():
+			_fill(owner,hand_slots(owner))
+			error=_shut_latches(owner)
+		if error.is_empty():error=back_to_clamps(rail)
+		trips=trips.slice(trips.find("engine_cradle")+1)
+	else:error=dock_foot(carrier)
 	if not error.is_empty():return error
-	for task in leg_trips(side):
+	for task in trips:
 		var trip: String=task if side=="left" else "right_"+task
 		error=_transfer(trip)
 		if not error.is_empty():return error
@@ -673,7 +845,7 @@ func _leg_build(side: String) -> String:
 		# there goes on, never before; the rest once the leg is front up again.
 		var rear_up: bool=crane.tasks[trip].get("leg_pose","")=="rear_up"
 		if rear_up:supply_rig(crane,false)
-		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up))
+		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up and not sid in THIGH_RUNS and not later.has(sid)))
 		error=_shut_latches(owner)
 		if error.is_empty() and rear_up:error=_knee_cylinders()
 		if not error.is_empty():return error
@@ -684,6 +856,11 @@ func _leg_build(side: String) -> String:
 			error=command(braces,"engage:"+fixture.id)
 			if not error.is_empty():return error
 		error=_park()
+		if error.is_empty() and rear_up and side=="left":
+			error=_thigh_runs()
+			for gallery in ["gallery_l","gallery_r"]:
+				if error.is_empty():error=gallery_to(rail,gallery,1)
+			return error
 		if error.is_empty():error=turn_front_up(rail)
 		if error.is_empty() and rear_up:
 			_fill(owner,hand_slots(owner))
@@ -783,9 +960,7 @@ func _chest() -> String:
 
 func _core() -> String:
 	var guide=_equipment("core_guide");var crane=_equipment("service_crane")
-	var error=command(_equipment("module_supports"),"template:core")
-	if not error.is_empty():return error
-	error=_transfer("core_store")
+	var error=_transfer("core_store")
 	if not error.is_empty():return error
 	error=_park()
 	if not error.is_empty():return error

@@ -170,10 +170,19 @@ def compose(source: Source) -> Content:
     apply_definitions(data, knee, problems)
     core = source.json("assets/power-core/core-build.json") or {}  # absent before the coils
     apply_definitions(data, core, problems)
+    engine = source.json("assets/leg-engine/engine-build.json") or {}  # absent before the calf engine
+    apply_definitions(data, engine, problems)
+    fit = source.json("assets/leg-engine/engine-fit.json") or {}  # absent before it went into the leg
+    apply_definitions(data, fit, problems)
+    # The engine's shared screws are the chest's kinds, which the game stocks (scripts/core_parts.gd).
+    for kind, part in ((source.json("assets/chest/chest-parts.json") or {}).get("parts", {}) if engine else {}).items():
+        data["parts"].setdefault(kind, part)
+    chest = source.json("assets/chest/chest-build.json") or {}  # absent before the chest's base
+    apply_definitions(data, chest, problems)
     foot = source.json("assets/foot-build-content.json")
-    builds = config["builds"] + extension.get("builds", []) + hip.get("builds", []) + knee.get("builds", []) + room.get("builds", []) + core.get("builds", [])
+    builds = config["builds"] + extension.get("builds", []) + hip.get("builds", []) + knee.get("builds", []) + room.get("builds", []) + core.get("builds", []) + engine.get("builds", []) + fit.get("builds", [])
     builds = [b for b in builds if b["id"] not in foot.get("remove_builds", [])] + foot.get("builds", [])
-    parents = [config["parent"]] + extension["parents"] + room.get("parents", []) + hip.get("parents", [])
+    parents = [config["parent"]] + extension["parents"] + room.get("parents", []) + hip.get("parents", []) + chest.get("parents", [])
     instances = {record["id"]: record["definition"] for record in parents + builds}
     chapters = (source.json("assets/manual-chapters.json") or {}).get("chapters", [])
     stages = source.json("assets/build-stages.json")
@@ -433,7 +442,7 @@ add adjust aim align attach back board bolt bring build call carry centre center
 collect connect crane crouch cut deliver detach disconnect dock drag drive drop engage enter extend face fasten feed fetch
 find finish fit fix flip follow free get give go grab grip guide hand hang hold hook insert install jump keep latch lay lead
 leave let lift line load lock look lower make mount move nudge open operate pack park pick pin place plug point press pull
-push put raise reach read rebuild re-engage release remove reopen replace reset rest resume retract return ride rig rise
+pump push put raise reach read rebuild re-engage release remove reopen replace reset rest restock resume retract return ride rig rise
 roll rotate run save seat secure see select send set settle shift slide slot spin stack stand start stay steer step stop store
 stow swap swing switch take tap tighten tilt tip try turn twist unbolt unclamp undo unhook unlatch unlock unload unpin use wait
 walk watch wear wire work
@@ -599,6 +608,11 @@ def check_ratchets(base: Source, head: Source) -> list[Finding]:
             if new.get(key, 0) > old.get(key, 0):
                 found.append(Finding("ratchets", "tests/layout_limits.json", key, f"{old.get(key)} -> {new.get(key)}",
                                      "layout limits only go down"))
+        # What a named machine may add (the chest lift's two islands) never grows, and no other machine joins it.
+        for id, count in new.get("machines", {}).items() if "machines" in old else ():
+            if count > old["machines"].get(id, 0):
+                found.append(Finding("ratchets", "tests/layout_limits.json", id, f"{old['machines'].get(id, 0)} -> {count}",
+                                     "a machine's allowance needs the coordinator's decision"))
         # Gap lines move with the layout (layout_limits.gd rewrites them); only the counts ratchet.
     old, new = base.json("tests/equipment_clearance_deferred.json"), head.json("tests/equipment_clearance_deferred.json")
     if old is not None and new is not None and _leaves(new) > _leaves(old):

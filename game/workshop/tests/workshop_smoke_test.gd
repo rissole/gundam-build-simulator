@@ -1,5 +1,7 @@
 extends "res://tests/kit/harness.gd"
 ## Exactly one fresh scene, no stage replay or equipment journey.
+## The same count with the core's inserts and clamps on, measured 2026-12-26: lower only.
+const CORE_ON:={"islands":67,"narrow_gaps":11}
 func _initialize() -> void:call_deferred("run")
 func run() -> void:
 	var game=instantiate_workshop(self)
@@ -37,16 +39,32 @@ func run() -> void:
 	expect(braces.fixtures.all(func(fixture):return fixture.node.get_parent()==crane.stock_bodies[game.model.slot_definition(fixture.owner,fixture.spec.attachment).pose_source]),"fresh braces attach to physical members instead of empty logical legs")
 	expect(preload("res://scripts/build_stages.gd").new(game).stage_errors("orientation").is_empty(),"actual startup satisfies fresh stage boundary")
 	# AGENTS.md "Player-facing text": world labels are short names, never sentences.
+	var decimal := RegEx.create_from_string("[0-9][.][0-9](?! m\\b)")  # a height in metres may have one
+	var fractions := []
 	var wordy:=[]
 	for node in game.find_children("*","Label3D",true,false):
+		if decimal.search(node.text):fractions.append(node.text)
 		var words:=Array(node.text.split(" ",false)).filter(func(w):return w not in ["·","/","×","—","+","&"])
 		if node.is_visible_in_tree() and (words.size()>6 or node.text.contains(". ") or node.text.ends_with(".")):wordy.append(node.text.replace("\n"," ⏎ "))
+	var print_regions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/lettering/regions.json"))
+	for sheet in print_regions.values():
+		for legend in sheet:
+			if decimal.search(legend):fractions.append(legend)
+	expect(fractions.is_empty(),"whole painted numbers on every world label, plate, card and stencil: "+str(fractions))
+	var gates: Array = game.storage.find_children("AisleSign","MeshInstance3D",true,false)
+	var faces := 0
+	for gate in gates:
+		for label in gate.find_children("*","Label3D",true,false):
+			if label.text.is_valid_int():faces+=1
+	expect(gates.size()==11 and faces==2*gates.size(),"both sides of all eleven gates carry an integer: %d gates, %d faces"%[gates.size(),faces])
 	expect(wordy.is_empty(),"world labels are short names, not sentences: "+str(wordy))
 	# Layout limits (organisation strategy rule 5): this boot has every piece
 	# of equipment at home; its islands and narrow gaps only go down.
-	var limits: Array=preload("res://tests/kit/layout_limits.gd").check(game)
+	const Limits=preload("res://tests/kit/layout_limits.gd")
+	var limits: Array=Limits.check(game)
 	print("LAYOUT_LIMITS ",limits[1])
 	expect(limits[0],limits[1])
+	switched_equipment_counts(game,Limits)
 	# Browser shader warm-up: never on automated boots; its samples cover cues that only draw on interaction.
 	var warmup=preload("res://scripts/shader_warmup.gd")
 	expect(not warmup.needed(game),"automated boots skip the browser shader warm-up")
@@ -106,3 +124,21 @@ static func faces_agree(mesh: Mesh) -> float:
 			total+=1
 			if face.dot(normals[indices[i]]+normals[indices[i+1]]+normals[indices[i+2]])>0:agree+=1
 	return float(agree)/maxf(1,total)
+
+## The count leaves out only what is switched off: an insert set counts, with
+## the machine it brings, from the moment it is fitted until it is put away.
+func switched_equipment_counts(game: Node, limits: Script) -> void:
+	var supports=game.equipment.get_equipment("module_supports")
+	var counted=func(prefix):return limits.obstacles(game).filter(func(r):return str(r.name).begins_with(prefix)).size()
+	var fitted: String=supports.template
+	expect(counted.call("bulky_insert_core")==0 and counted.call("ClampPost")==0,"the layout count leaves out inserts that are put away")
+	supports.template="core";supports._pose()
+	expect(counted.call("bulky_insert_core")>0 and counted.call("ClampPost")>0,"the layout count takes in the core's inserts and clamps once fitted")
+	expect(counted.call("bulky_insert_"+fitted)==0,"and leaves out the set they replace")
+	var result: Dictionary=limits.measure(limits.obstacles(game))
+	var islands: int=CORE_ON.islands+limits.machine_islands(game,result)
+	var most:="with the core's inserts and clamps on: %d islands (at most %d), %d narrow gaps (at most %d)"%[result.islands,islands,result.gaps.size(),CORE_ON.narrow_gaps]
+	print("LAYOUT_LIMITS ",most)
+	expect(result.islands<=islands and result.gaps.size()<=CORE_ON.narrow_gaps,most)
+	supports.template=fitted;supports._pose()
+	expect(counted.call("bulky_insert_"+fitted)>0 and counted.call("ClampPost")==0,"the first set counts again once it is back")

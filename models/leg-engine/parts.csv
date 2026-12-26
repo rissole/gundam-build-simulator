@@ -1,0 +1,76 @@
+part_id,name,subassembly,qty,drawn,finish,material,made_of,run,carry,size_mm
+LG-607,Throttle rod,engine,2,1,bright steel,K.Chrome,hardened steel,engine_head,two-hand,333x48x48
+LG-608,Yoke,engine,2,1,machined steel,K.Steel,forged steel,engine_head,hand,144x92x8
+R-44,Spring ring Ø44,engine,2,1,machined steel,K.Steel,spring steel,Plain hardware,pocket,51x51x2
+LG-609,Crank stand,engine,4,2,dark steel,K.Frame,cast titanium,engine_head,hand,168x93x24
+W-10,Washer M10,engine,8,4,machined steel,K.Steel,steel,Plain hardware,pocket,20x20x2
+H-10030,Bolt M10×30,engine,8,4,ochre,K.Ochre,steel,Plain hardware,pocket,40x15x15
+D-06018,Dowel 6×18,engine,4,2,bronze,K.Bronze,hardened steel,Plain hardware,pocket,18x6x6
+LG-610,Connecting rod,engine,2,1,machined steel,K.Steel,forged steel,engine_head,hand,58x50x16
+LG-611,Connecting rod pin,engine,2,1,bright steel,K.Chrome,hardened steel,engine_head,pocket,42x12x12
+R-12,Spring ring Ø12,engine,4,2,machined steel,K.Steel,spring steel,Plain hardware,pocket,19x19x1
+LG-612,Crankshaft,engine,2,1,machined steel,K.Steel,forged steel,engine_head,hand,118x44x44
+B-20042,Bearing 20×42,engine,4,2,machined steel,K.Steel,bearing steel,Plain hardware,pocket,42x42x12
+LG-613,Bearing cap,engine,4,2,dark steel,K.Frame,cast titanium,engine_head,pocket,84x27x18
+LG-614,Connecting rod cap,engine,2,1,machined steel,K.Steel,forged steel,engine_head,pocket,50x19x16
+H-08030,Screw M8×30,engine,8,4,ochre,K.Ochre,steel,Plain hardware,pocket,38x12x12
+H-08025,Screw M8×25,engine,10,5,ochre,K.Ochre,steel,Plain hardware,pocket,33x12x12
+LG-615,Hand knob,engine,2,1,ochre,K.Ochre,aluminium,engine_head,pocket,60x60x14
+OR-024,Round seal Ø24,engine,4,2,black rubber,K.Rubber,rubber,Plain hardware,pocket,24x24x4
+LG-617,Needle sleeve,engine,4,2,black rubber,K.Rubber,carbon plastic,engine_head,pocket,16x16x8
+LG-616,Metering valve,engine,4,2,dark steel,K.Frame,machined aluminium,engine_head,hand,121x84x54
+H-08140,Screw M8×140,engine,8,4,ochre,K.Ochre,steel,Plain hardware,pocket,148x12x12
+LG-618,Needle,engine,4,2,bronze,K.Bronze,bronze,engine_head,pocket,78x24x24
+LG-619,Valve plug,engine,4,2,machined steel,K.Steel,steel,engine_head,pocket,40x35x12
+LG-601,Bulkhead,engine,2,1,dark steel,K.Frame,cast titanium,engine_shell,two-hand,624x624x131
+LG-602,Rod guide,engine,2,1,dark steel,K.Frame,cast titanium,engine_fire,hand,192x192x132
+LG-603,Guide bush,engine,4,2,bronze,K.Bronze,bronze,engine_fire,pocket,80x80x30
+H-10025,Bolt M10×25,engine,12,6,ochre,K.Ochre,steel,Plain hardware,pocket,35x15x15
+OR-412,Round seal Ø412,engine,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,415x415x3
+OR-470,Round seal Ø470,engine,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,473x473x3
+OR-536,Round seal Ø536,engine,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,539x539x3
+LG-604,Injector ring,engine,2,1,machined steel,K.Steel,stainless steel,engine_fire,two-hand,568x568x34
+LG-605,Inner wall,engine,2,1,copper,K.Copper,copper,engine_fire,two-hand,408x408x140
+H-10050,Bolt M10×50,engine,24,12,ochre,K.Ochre,steel,Plain hardware,pocket,60x15x15
+LG-606,Injector,engine,36,18,bronze,K.Bronze,bronze,engine_fire,pocket,34x29x25
+LG-620,Plug spring,engine,2,1,ochre,K.Ochre,spring steel,engine_fire,hand,180x148x148
+LG-622,Plug ring,engine,4,2,black rubber,K.Rubber,carbon plastic,engine_simple,hand,393x393x8
+LG-621,Plug,engine,2,1,dark steel,K.Frame,titanium,engine_fire,two-hand,380x380x81
+N-36,Nut M36,engine,2,1,ochre,K.Ochre,steel,Plain hardware,pocket,62x54x29
+LG-623,Plug face,engine,2,1,dark steel,K.Frame,nickel alloy steel,engine_fire,two-hand,380x380x28
+H-24050,Bolt M24×50,engine,16,8,machined steel,K.Steel,steel,Plain hardware,hand,74x36x36
+LG-624,Nose cap,engine,2,1,machined steel,K.Steel,stainless steel,engine_fire,pocket,92x92x23
+LG-625,Carbon brick,engine,24,12,black rubber,K.Rubber,carbon composite,engine_fire,hand,146x139x58
+LG-626,Hoop,engine,2,1,machined steel,K.Steel,spring steel,engine_simple,hand,566x566x6
+LG-627,Throat ring,engine,2,1,black rubber,K.Rubber,carbon composite,engine_fire,two-hand,566x566x56
+OR-590,Round seal Ø590,engine,2,1,black rubber,K.Rubber,rubber,Plain hardware,hand,596x596x4
+LG-628,Chamber,engine,2,1,dark steel,K.Frame,cast titanium,engine_shell,trolley,704x704x246
+D-12025,Dowel 12×25,engine,24,12,bronze,K.Bronze,hardened steel,Plain hardware,pocket,27x18x12
+LG-441,Engine retaining ring,engine,2,1,dark steel,K.Frame,steel,no run yet,trolley,860x860x65
+LG-645,Joint ring,engine,2,1,copper,K.Copper,copper,engine_simple,hand,411x411x6
+LG-453,Nozzle clamp half,engine,4,2,machined steel,K.Steel,steel,no run yet,hand,744x660x43
+W-12,Washer M12,engine,20,10,machined steel,K.Steel,steel,Plain hardware,pocket,24x24x2
+H-12040,Bolt M12×40,engine,12,6,ochre,K.Ochre,steel,Plain hardware,pocket,48x20x17
+LG-631,Belt wire,engine,2,1,ochre,K.Ochre,spring steel,engine_simple,hand,627x627x3
+LG-629,Belt,engine,2,1,machined steel,K.Steel,steel,engine_shell,hand,636x636x30
+LG-630,Throttle motor,engine,2,1,motor green,K.MotorGreen,steel and copper,engine_head,hand,104x103x60
+LG-632,Igniter,engine,4,2,off-white,K.Ivory,ceramic,engine_head,pocket,114x75x50
+LG-633,Igniter box,engine,2,1,motor green,K.MotorGreen,plastic,engine_head,pocket,92x70x48
+H-06016,Screw M6×16,engine,4,2,ochre,K.Ochre,steel,Plain hardware,pocket,22x9x9
+LG-634,Contact post,engine,2,1,off-white,K.Ivory,plastic,engine_head,pocket,41x28x18
+H-06050,Screw M6×50,engine,2,1,ochre,K.Ochre,steel,Plain hardware,pocket,56x9x9
+LG-635,Loom,engine,2,1,black rubber,K.Rubber,rubber,engine_head,hand,365x318x85
+LG-638,Cover post,engine,12,6,machined steel,K.Steel,steel,engine_head,hand,146x28x24
+OR-374,Round seal Ø374,engine,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,376x376x4
+LG-639,Head cover,engine,2,1,dark steel,K.Frame,cast titanium,engine_shell,two-hand,415x400x155
+H-16040,Bolt M16×40,engine,12,6,machined steel,K.Steel,steel,Plain hardware,pocket,56x24x24
+OR-026,Round seal Ø26,engine,8,4,black rubber,K.Rubber,rubber,Plain hardware,pocket,26x26x3
+LG-640,Feed pipe,engine,4,2,copper,K.Copper,stainless steel,engine_head,pocket,82x34x34
+LG-641,Contact plug,engine,2,1,off-white,K.Ivory,plastic,engine_head,pocket,55x18x18
+LG-454,Valve block,engine,2,1,dark steel,K.Frame,machined aluminium,engine_shell,hand,216x130x68
+LG-642,Bronze liner,bell,2,1,bronze,K.Bronze,bronze,engine_shell,two-hand,770x770x574
+LG-643,Heat blanket,bell,4,2,off-white,K.Ivory,ceramic felt,engine_shell,hand,620x620x320
+LG-644,Bell shell,bell,4,2,dark steel,K.Frame,titanium,engine_shell,two-hand,712x712x544
+LG-455-A,Front collar band half,bell,4,2,machined steel,K.Steel,steel,no run yet,hand,774x704x50
+LG-455-B,Rear collar band half,bell,4,2,machined steel,K.Steel,steel,no run yet,hand,842x772x50
+H-12030,Bolt M12×30,bell,8,4,ochre,K.Ochre,steel,Plain hardware,pocket,38x20x17

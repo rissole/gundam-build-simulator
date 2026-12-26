@@ -69,7 +69,7 @@ show at any distance and draw through walls and equipment; only offscreen
 controls go uncued. The thin contour appears only where the control is in plain
 view. Cues do not grant reach or bypass prerequisites: operating the control
 still checks reach and sight. Pickup and obstruction outlines have
-priority. Completion, undo, restaging, reload, pause and changing the tracked
+priority. Completion, equipment returns, restaging, reload, pause and changing the tracked
 step clear or refresh the cue. Hiding the manual panel keeps the tracked step.
 This is a narrow physical-control exception to the deferred waypoint system.
 
@@ -252,8 +252,7 @@ is in the linked finding; visibility/reach and player acceptance remain separate
    `scripts/manual_progress.gd`, `manual_progress_test` checks every action page is
    in exactly one chapter). Current step panel (diffui option A) and manual view
    (option C) replace the browser, suggestions, build cycling and parent/child
-   navigation (`manual_panel_test`). Z undoes in the aimed build, else the current
-   step's. No rendered review has run.
+   navigation (`manual_panel_test`). Recovery pages describe machine controls. No rendered review has run.
    Story pages (2026-12-19, the FAB-1 Supervisor Manual): a chapter with `story`
    (`[{title, paragraphs, image}]`) instead of `steps` is read only in the full-screen
    manual, in authored order before the tracked chapters (`manual_progress.contents()`).
@@ -289,8 +288,8 @@ is in the linked finding; visibility/reach and player acceptance remain separate
    the right arm onto the arm rig, and releasing the leg rig. Machines with the
    manual API: crane, foot rig, heavy module rig, leg rig, hip cylinder lock pins,
    core guide, backpack, shoulders, guided receivers.
-   - Rules learnt: commands a guided machine adds to the crane console are
-     "Crane console: <verb phrase>" (e.g. "Take backpack weight"); a parked, empty
+   - Rules learnt: commands a guided machine adds to the crane teleporter are
+     "Crane teleporter: <verb phrase>" (e.g. "Take backpack weight"); a parked, empty
      crane cannot return to an installed load, so a step that needs the crane again
      ends with `detach` and a note instead of parking; a single connector can be
      released with `detach` + `point`; an `operate` objective may list the slots its

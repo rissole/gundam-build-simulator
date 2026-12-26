@@ -347,7 +347,7 @@ the table in code is `ROLES` in `platform_kit.gd`.
 
 | Role | Colour | Hex | From | Where |
 | --- | --- | --- | --- | --- |
-| Structure | Slate enamel | `#58666B` | Gantry frame | Columns, beams, frames, pedestal bodies, stair stringers, toe boards |
+| Structure | Slate enamel | `#5D6A78` | `t1-style.jpg` (the one slate of the hall, 2026-12-25) | Columns, beams, frames, pedestal bodies, stair stringers, toe boards |
 | Foundation | Deep slate | `#39464B` | Gantry foundation | Base plates, plinths, pit coping, anchor blocks, valve blocks |
 | Deck | Deck grey with grip plate | `#465359` | Gantry deck | Decks, treads, landings |
 | Moving member | Safety yellow | `#F6AD22` | Mobile platform | Carriages, arms, props, cradles, turnover rings, quills, lever shafts, toggle arms |
@@ -588,7 +588,7 @@ Astra when the review and correction matter.
 > same world as the attached approved yellow-and-slate scissor-lift cart.
 > Crisp industrial-design rendering, soft studio light, satin powder-coat
 > paint with light wear, plain light grey background unless stated. Colours:
-> fixed structure in slate blue-grey enamel (#58666B), base plates, plinths
+> fixed structure in slate blue-grey enamel (#5D6A78), base plates, plinths
 > and valve blocks in darker slate (#39464B); everything that moves in bright
 > safety yellow (#F6AD22); every hand grip and every pad that touches the
 > robot in black rubber (#31363E); fixed handrails in darker brass ochre

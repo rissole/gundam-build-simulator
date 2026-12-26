@@ -231,7 +231,7 @@ func _hand_controls() -> void:
 	kit.add({"id":"roll","type":"ring","label":"Foot roll","mount":roll_pivot,"at":roll_hub(),"basis":Basis(Vector3.UP,PI),
 		"radius":.1,"speed":float(spec.roll_speed),"range":[0.0,90.0],"detent":{"mount":self,"at":roll_detent()},"keep":foot_marks,
 		"lamp":true,"stand":Vector3(axis.x+1.5,.05,face_z+.15)})
-	game.sign_panel(self,"FOOT CRADLE",Vector3(axis.x+.25,1.22,face_z-.016),Vector2(.7,.16),26,.0015,PI)
+	preload("res://scripts/primitives.gd").stencil(self,"FOOT CRADLE",Vector3(axis.x,1.22,face_z-.001),.60,PI)
 	# H2: the chain hangs toward you from its post east of the pit, the hauling
 	# strand on the prop's side. The post and its shaft stand 0.5 m clear of
 	# the foot rolled 60° (equipment clearance). A 1.3 m/s haul is the prop's top speed.
@@ -543,7 +543,7 @@ func action_error(action: String) -> String:
 		if action=="prop+":
 			if stop=="prep":return "The prop is at PREP; lower it instead."
 			if not sole_parked():return _carrier()._first("Lower the foot rig first.","lift-")
-			if _filled(FOOT,"FA-300__001"):return "Remove the sole carrier to raise the prop."
+			if _filled(FOOT,"FA-300__001"):return "Keep the prop below the sole carrier."
 			if ring_seated() and stop=="pin_line":return "The ring is pinned; retract the prop."
 			return ""
 		if stop=="retracted":return "The prop is retracted; raise it instead."
@@ -970,15 +970,6 @@ func busy_reason(subject: String) -> String:
 	if subject in ["foot_transfer","crane",FOOT] and moving:return beams_held if not beams_held.is_empty() else "Wait for the foot cradle to stop."
 	return ""
 
-## The ring and forefoot, once joined, stay joined: no player action undoes
-## them, so Z there does nothing and says nothing (user rule, 2026-12-23: a
-## line with nothing for the player to do is dropped).
-func undo(owner: String) -> Dictionary:
-	if owner==FOOT and not game.model.assemblies[FOOT].history.is_empty():
-		var sid: String = game.model.assemblies[FOOT].history.back().slot
-		if sid in [RING,FOREFOOT]:return {"handled":true,"error":""}
-	return {"handled":false,"error":""}
-
 # ------------------------------------------------------------------ crane station role
 ## The cradle lands on the upright jig with nothing moving.
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
@@ -988,9 +979,6 @@ func receiving_error(_uid: String = "", _destination: String = "") -> String:
 	if prop_stop()!="retracted":return _first("Retract the core prop first.","prop-")
 	return ""
 func seat_holds(_uid: String = "") -> bool:return true
-## The right arm's trip to the arm rig passes over the cradle, lower than the
-## raised beams stand.
-func crossing_error(_uid: String = "") -> String:return beams_error(false)
 func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:
 	var data: Dictionary = capture() if state.is_empty() else state
 	if not is_zero_approx(float(data.roll_deg)):return ["Attached crane requires the foot cradle upright."]

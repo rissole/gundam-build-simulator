@@ -344,7 +344,7 @@ func _bed(z: Vector2, handle: Vector3) -> void:
 	for side in SIDES:
 		var strip: String = "drawer_strip"+side[1]
 		_b(strip,side[0],Vector2(.40,.48),Vector2(0,.0135),out,"foundation","floor")
-		stripes("drawer_band"+side[1],Vector3(side[0]*.44,.0148,(out.x+out.y)/2),Vector3(0,0,(out.y-out.x)/2),Vector3(.04,0,0),.09,strip)
+		stripes("drawer_band"+side[1],Vector3(side[0]*.44,.0148,(out.x+out.y)/2),Vector3(0,0,(out.y-out.x)/2),Vector3(.04,0,0),.09,strip,"marking")
 
 func _carriage(z: Vector2, handle: Vector3) -> void:
 	for side in SIDES:
@@ -489,7 +489,12 @@ func rack(parent: Node3D, stands: Dictionary) -> void:
 	begin(_node(parent,"HeavyRackLook"))
 	for id: String in stands:
 		var tag := "_"+id.trim_prefix("heavy_rack_")
-		_rack_stand(tag,stands[id].at,stands[id].size,stands[id].top)
+		var stand: Dictionary = stands[id]
+		_rack_stand(tag,stand.at,stand.size,stand.top)
+		if id == "heavy_rack_bearing":
+			# North rail, between the pad and the bottom of the rail.
+			var face: Vector3 = stand.at+Vector3(0,stand.top-.075,.015-stand.size.y/2)
+			preload("res://scripts/primitives.gd").plate(parent,"WAIST BEARING",face,.30,PI)
 	finish()
 
 func _rack_stand(tag: String, at: Vector3, plan: Vector2, top: float) -> void:

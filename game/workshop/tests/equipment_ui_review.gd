@@ -16,8 +16,8 @@ func run() -> void:
 	if "--platform-only" in OS.get_cmdline_user_args():
 		await capture_platform();finish(inputs);return
 	var crane = game.equipment.get_equipment("service_crane")
-	var point: Vector3 = crane.console_node.global_position
-	var eye = point+Vector3(0,.5,1.25)
+	var point: Vector3 = crane.console_hand.global_position
+	var eye: Vector3 = crane.teleporter.to_global(Vector3(0,1.75,.8))
 	await capture("01-crane-console",eye,point)
 	root.content_scale_size=Vector2i(1280,720);root.size=Vector2i(1280,720)
 	for id in ["left_lift","mobile_platform","leg_rail","foot_carrier","module_supports"]:

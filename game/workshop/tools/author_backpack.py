@@ -95,7 +95,7 @@ def extend(trial, chest, layout, kinds, diagram):
     slots=chest["slots"]
     slots["backpack"]=dict(assembly="backpack",milestone="prepared",requires=[],label=descriptor["title"],
         pose_source="BP-FRAME__001",snap_position=[0,2.8,1.2],support_required=True,source_supports=["crane_rigging"],
-        undo_requires_support="crane_rigging",access_policy="mounted",mounted_motion="backpack_hinge",secured_equipment="backpack_hinge")
+        access_policy="mounted",mounted_motion="backpack_hinge",secured_equipment="backpack_hinge")
     for key,family,title in [("bp-hinge-pin","BP-P60","60 mm hinge pin"),("bp-hinge-keeper","BP-K60","60 mm hinge-pin keeper"),
                              ("bp-strut-pin","BP-P40","40 mm strut-base pin"),("bp-strut-keeper","BP-K40","40 mm strut-pin keeper"),
                              ("bp-service","BP-SERVICE","Protected backpack service run")]:
@@ -117,11 +117,14 @@ def extend(trial, chest, layout, kinds, diagram):
             req=["backpack"] if name=="hinge" else list(hinge)
             # Aim at the outboard head: the shank's centre lies inside the
             # backpack eye, whose collision would hide it from every side.
-            target.append(connection(sid,"bp-"+name+"-pin",uid,req,at,shapes,undo_requires_support="crane_rigging",target_offset=[side*.008,0,0]))
+            target.append(connection(sid,"bp-"+name+"-pin",uid,req,at,shapes,target_offset=[side*.008,0,0]))
             keeper=f"BP-K{family}__{n:03}"
             shape=dict(shape="ring_plate",center=[0,0,0],outer=radius+.008,inner=radius-.006,length=.006,axis="x",start_degrees=35,end_degrees=325)
+            # The hinge keeper's middle hides behind the bracket from every rope: aim at
+            # its rim below and behind, which the pin's own rope shows.
+            seen=dict(target_offset=[0,-.025,.027]) if name=="hinge" else {}
             target.append(connection(f"backpack/{name}_keeper_{n}","bp-"+name+"-keeper",keeper,[sid],
-                [side*(x-groove),y,z],[shape],undo_requires_support="crane_rigging"))
+                [side*(x-groove),y,z],[shape],**seen))
     # Both struts depend on the complete hinge pair, not loop iteration order.
     for sid in struts:
         if "_pin_" in sid:slots[sid]["requires"]=list(hinge)
@@ -167,13 +170,13 @@ def extend(trial, chest, layout, kinds, diagram):
     chest["manual"][-5]["diagram_views"]=[diagram("Open backpack onto fixed hinge forks",context,["CH-BACKPACK-ROOT__001","CH-BACKPACK-ROOT__002"],offsets={uid:[0,2.8,1.2] for uid in context})]
     chest["milestones"]["backpack_retained"]=["backpack"]+hinge+struts
     chest["milestones"]["backpack_connected"]=["backpack"]+hinge+struts+services
-    trial["robot"]["security_slots"]["backpack"]=["backpack"]+hinge+struts
     trial["robot"]["controlled_mount_slots"].append("chest.backpack")
     trial["robot"]["playable_slots"]["chest"]=list(slots)
     # The seated backpack covers the chest's rear work area, which an unsecured
     # core keeps open (author_core.py).
     trial["equipment"]["backpack_hinge"]=dict(uid="backpack",owner="chest",slot="backpack",seat=[0,2.8,1.2],
-        requires=[dict(milestone="pelvis:chest_secured",error="Retain the chest on the gantry with both waist lock pins in first.")],
+        requires=[dict(milestone="pelvis:chest_secured",error="Retain the chest on the gantry with both waist lock pins in first."),
+            dict(milestone="chest:core_seated",error="Crane the power core into the chest first.")],
         clear_zones=[dict(zone="chest_rear_work",error="Finish core retention and connection before covering its rear work area.")],
         claims=[dict(zone="chest_rear_work",**{"while":"active"})],
         hinge_slots=hinge,strut_slots=struts,service_slots=services,

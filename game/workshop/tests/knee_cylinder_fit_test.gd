@@ -27,11 +27,24 @@ func cylinders() -> void:
 		expect(first=="Fit the %s knee cylinder first."%side,side+": what closes the knee asks for the cylinder by name: "+first)
 		asked_for(FIT[side][0])
 		if not await fitted_by_hand(side):return
-		if side=="outer":wrong_side_first()
+		if side=="outer":
+			wrong_side_first()
+			stages._fill(LEG,["outer_hoses"])
+			expect(stages._join_couplings(LEG).is_empty(),"supplied: the outer hoses, which go on before the other cylinder")
 	expect(rail.action_error("roll-").is_empty(),"with every eye pinned the leg may turn: "+rail.action_error("roll-"))
-	expect(opened()=="left_leg: Front calf stays" and asks("inner_cylinder")=="done" and asks("outer_front_stay")=="fit","only now are the front calf stays next: %s %s"%[opened(),asks("outer_front_stay")])
+	expect(opened()=="left_leg: Thigh pipes","the thigh's pipes, hoses and harness come next: "+opened())
+	stages._fill(LEG,stages.THIGH_RUNS+stages._slots(LEG,["rear_pipe_clamp"]))
+	error=stages._join_couplings(LEG)
+	expect(error.is_empty() and opened()=="left_leg: Thigh pipe clamps","the clamps follow the hoses")
+	stages._fill(LEG,stages._slots(LEG,stages.PIPE_CLAMPS))
+	expect(opened()=="leg_engine_1: Rod guide","the calf engine follows the clamps")
+	if error.is_empty():error=stages._bench_engine()
+	if error.is_empty():error=stages._fit_engines()
+	expect(error.is_empty() and opened()=="left_leg: Front calf stays" and asks("inner_cylinder")=="done" and asks("outer_front_stay")=="fit","only now are the front calf stays next: %s %s"%[opened(),asks("outer_front_stay")])
 	stages._fill(LEG,stages._slots(LEG,["outer_front_stay","inner_front_stay"]))
 	error=stages.turn_front_up(rail)
+	expect(error.is_empty() and opened()=="left_leg: Hose ends and sensor leads","front up again, the hose ends are next: %s %s"%[error,opened()])
+	error=stages._join_couplings(LEG)
 	expect(error.is_empty() and opened()=="left_leg: Thigh stays","supplied, the leg front up again, the thigh stays follow with the walkways still LOW: %s %s"%[error,opened()])
 	inner_shell_first()
 
@@ -103,11 +116,6 @@ func fitted_by_hand(side: String) -> bool:
 	if not filled(hung):return false
 	var held: String="Pin the %s knee cylinder before moving the leg."%side
 	expect(rail.action_error("roll-")==held and rail.action_error("lift-")==held,side+": unpinned, it holds the leg where it is: "+rail.action_error("roll-"))
-	if side=="inner":
-		driver.tap(KEY_Z);await frames(4)
-		expect(not filled(hung) and str(game.model.assemblies[build].location).begins_with("station:"),side+": Z takes it out again, back to a free bench: "+str(game.model.assemblies[build].location))
-		error=stages._mount_cylinder(build,LEG,hung)
-		expect(error.is_empty(),side+": supplied, dropped in again: "+error)
 	scene=await looked(NEAR)
 	driver.stage_pose("back on the walkway",up);await frames(4)
 	for end in ["upper","lower"]:
@@ -118,12 +126,4 @@ func fitted_by_hand(side: String) -> bool:
 		if end=="upper":
 			expect(rail.action_error("roll-")==held,side+": nor with one eye pinned: "+rail.action_error("roll-"))
 			if side=="outer":await saved([1,1],func(loaded):return str(loaded.model.assemblies[LEG].slots[hung])==build and loaded.model.assemblies[build].parent==LEG and not str(loaded.model.assemblies[LEG].slots[hung+"/upper_bolt"]).is_empty() and str(loaded.model.assemblies[LEG].slots[hung+"/lower_pin"]).is_empty(),"one eye pinned")
-	if side=="outer":return true
-	# Newest first, back to the bare eye; then the cylinder itself goes back to a bench.
-	for sid in game.model.assemblies[LEG].history.map(func(step):return str(step.slot)).filter(func(sid):return sid.begins_with(hung)).slice(-1):
-		driver.look(game.components.slot_point(LEG,sid));await frames(3)
-		driver.tap(KEY_Z);await frames(3)
-		expect(not filled(sid),side+": Z takes the newest piece off again: "+sid)
-		game.model.stock_pocket("h-12030");driver.select_kind("h-12030");await frames(2)
-		if not await walked_fit(sid,10):return false
 	return true

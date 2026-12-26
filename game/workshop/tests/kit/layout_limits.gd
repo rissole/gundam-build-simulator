@@ -5,7 +5,8 @@ extends RefCounted
 ##
 ## Method (fixed 2026-12-22; record any change with a new baseline):
 ## - Obstacles are the plan rectangles of every enabled collision shape of a
-##   physics body (not areas, not the player) in the walk band, WALK_LO to
+##   physics body (not areas, not the player, not a body on no collision
+##   layer: equipment switched off that way stops nobody) in the walk band, WALK_LO to
 ##   WALK_HI above the floor, clipped to the hangar's interior: the main hall
 ##   and each deep aisle behind the parts hall. Rectangles are exact shape
 ##   bounds: no raster, so no resolution to argue about. The wall is all that
@@ -17,6 +18,8 @@ extends RefCounted
 ##   wall) CLOSED to WALKWAY apart: too narrow to walk through, yet not closed
 ##   (foot_bay_audit's rule). Neighbouring: no third island (or the wall) lies
 ##   nearer to both, so a row of parts counts the gaps between neighbours only.
+## - The limit rises by the islands a machine named under "machines" is allowed,
+##   as far as that machine stands in the hall and makes them all by itself.
 ## workshop_smoke_test measures its fresh boot, where every piece of
 ## equipment stands at home; tools/layout_limits_report.gd measures any stage.
 const X0 := -13.85
@@ -43,7 +46,7 @@ static func obstacles(game: Node) -> Array:
 		for child in node.get_children():stack.append(child)
 		if not node is CollisionShape3D or node.shape == null or node.disabled:continue
 		var body := node.get_parent() as CollisionObject3D
-		if body == null or body is Area3D or body is CharacterBody3D:continue
+		if body == null or body is Area3D or body is CharacterBody3D or body.collision_layer == 0:continue
 		var box := _aabb(node)
 		if not (box.end.y > WALK_LO and box.position.y < WALK_HI):continue
 		if box.size.x > 30 or box.size.z > 30:continue
@@ -174,7 +177,23 @@ static func measure(rects: Array) -> Dictionary:
 			if near_d[root][c] < best[0] and walls.has(c) and walls[c][0] < best[0]:hidden = true;break
 		if not hidden:gaps.append(_gap_record(rects,best[0],best[1],-1))
 	gaps.sort_custom(func(p,q):return p.at[1] < q.at[1] if p.at[1] != q.at[1] else p.at[0] < q.at[0])
-	return {"islands":members.size(),"gaps":gaps}
+	# Islands made of one machine alone, by its equipment id.
+	var own: Dictionary = {}
+	for ids in members.values():
+		var owner: String = str(rects[ids[0]].name).get_slice("/",0)
+		if ids.all(func(i):return str(rects[i].name).get_slice("/",0) == owner):own[owner] = int(own.get(owner,0))+1
+	return {"islands":members.size(),"gaps":gaps,"own":own}
+
+## Islands the machines in the hall may add to the limit: {id: count}.
+static func allowed(game: Node, limits: Dictionary, own: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for id in limits.get("machines",{}):
+		if game.equipment.get_equipment(id) != null:out[id] = mini(int(limits.machines[id]),int(own.get(id,0)))
+	return out
+
+## How many islands they add in this measurement: a set limit of a test rises by this.
+static func machine_islands(game: Node, result: Dictionary) -> int:
+	return allowed(game,baseline(),result.own).values().reduce(func(sum,count):return sum+count,0)
 
 static func _neighbours(a: int, b: int, d: float, near_d: Dictionary, walls: Dictionary) -> bool:
 	for c in near_d.get(a,{}):
@@ -227,23 +246,27 @@ static func check(game: Node) -> Array:
 	var result: Dictionary = measure(obstacles(game))
 	var counts := {"islands":result.islands,"narrow_gaps":result.gaps.size()}
 	var limits: Dictionary = baseline()
+	var machines: Dictionary = allowed(game,limits,result.own)
+	var extra: int = machines.values().reduce(func(sum,count):return sum+count,0)
 	if OS.get_environment("WRITE_LAYOUT_LIMITS") == "1":
-		var raised: Array = ["islands","narrow_gaps"].filter(func(k):return counts[k] > int(limits[k]))
+		var raised: Array = ["islands","narrow_gaps"].filter(func(k):return counts[k]-(extra if k == "islands" else 0) > int(limits[k]))
 		if not raised.is_empty():
 			return [false,"layout limits: WRITE_LAYOUT_LIMITS refused: %s would rise (%d islands, %d narrow gaps)"%[", ".join(raised),counts.islands,counts.narrow_gaps]]
 		var file := FileAccess.open(BASELINE_PATH,FileAccess.WRITE)
-		file.store_string(JSON.stringify({"about":"Fresh-boot islands and narrow gaps (tests/kit/layout_limits.gd); lower only.","islands":counts.islands,"narrow_gaps":counts.narrow_gaps,
-			"gaps":result.gaps.map(_line)},"\t")+"\n")
+		file.store_string(JSON.stringify({"about":"Fresh-boot islands and narrow gaps (tests/kit/layout_limits.gd); lower only.","islands":counts.islands-extra,"narrow_gaps":counts.narrow_gaps,
+			"machines":limits.get("machines",{}),"machines_why":limits.get("machines_why",""),"gaps":result.gaps.map(_line)},"\t")+"\n")
 		file.close()
 		limits = baseline()
 	var notes: Array[String] = []
 	for key in ["islands","narrow_gaps"]:
-		if counts[key] > int(limits[key]):notes.append("%s %d over the limit %d"%[key,counts[key],int(limits[key])])
-		elif counts[key] < int(limits[key]):notes.append("%s %d under the limit %d: lower tests/layout_limits.json (WRITE_LAYOUT_LIMITS=1)"%[key,counts[key],int(limits[key])])
+		var limit: int = int(limits[key])+(extra if key == "islands" else 0)
+		if counts[key] > limit:notes.append("%s %d over the limit %d"%[key,counts[key],limit])
+		elif counts[key] < limit:notes.append("%s %d under the limit %d: lower tests/layout_limits.json (WRITE_LAYOUT_LIMITS=1)"%[key,counts[key],limit])
 	var listed: Dictionary = {}
 	for line in limits.get("gaps",[]):listed[_line_key(str(line))] = true
 	var new: Array = result.gaps.filter(func(g):return not listed.has(gap_key(g.a,g.b,g.at))).map(_line)
 	if not new.is_empty():notes.append("new gaps: "+"; ".join(new))
 	var message := "layout limits: %d islands, %d narrow gaps"%[counts.islands,counts.narrow_gaps]
+	for id in machines:message += ", %d of them allowed to the %s"%[machines[id],str(id).replace("_"," ")]
 	if not notes.is_empty():message += "; "+"; ".join(notes)
 	return [notes.is_empty(),message]

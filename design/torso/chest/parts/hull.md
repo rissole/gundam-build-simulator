@@ -120,7 +120,7 @@ Sealed and no bigger than a fist: three kinds of bearing, drive motor, brake mag
 
 ## Balance
 
-About 680 kg (wheels 60, floor 200, cage 420), its middle at Y+0.25: halfway between the axles at Y−0.40 and +0.90. The heaviest single pieces are an ear (29 kg) and the rear floor plate (25 kg). Seat, pilot, sticks, screens and door are not in this.
+About 1040 kg by its parts (wheels 65, floor 290, cage 685; it said 680 before), its middle at Y+0.25: halfway between the axles at Y−0.40 and +0.90. The heaviest single pieces are the cage's top rail (57 kg) and door sill (47 kg). Seat, pilot, sticks, screens and door are not in this.
 
 ## Not proven
 

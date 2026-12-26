@@ -592,7 +592,7 @@ func jog_error(action: String) -> String:
 				if withdrawal>EPS and withdrawal<1-EPS:return _first("Lower the foot rig first.","lift-")
 				if withdrawal<=EPS:
 					if _seat_holds_foot():
-						if _later_parts():return _first("Back the foot rig off the pallet first.","drive-") if _fork_holds() else "Remove the leg's later parts first."
+						if _later_parts():return _first("Back the foot rig off the pallet first.","drive-") if _fork_holds() else "Leave the foot on the leg."
 						if _fork_holds():return _clamp_open()
 					elif _fork_holds():return _clamp_open()
 					# T06: the fork opened low over the pallet; its lift raises it clear.
@@ -705,7 +705,7 @@ func _jog_tick(delta: float) -> void:
 	# Turning back before the shin: the foot returns onto the still-bolted support.
 	if jog=="turn-" and path>=last_phase-EPS and _seat_holds_foot():
 		var previous: Transform3D = game.runtime.node(assembly_id).global_transform
-		var result: Dictionary = game.model.undo_supported(receiving_assembly,spec.support)
+		var result: Dictionary = game.model.undo_supported(receiving_assembly,spec.support,slot)
 		if not result.ok:blocked_reason = result.error;_pose();return
 		game.runtime.node(assembly_id).reparent(game);game.runtime.node(assembly_id).global_transform = previous;game.refresh_assembly_collision(receiving_assembly)
 	var field: String = plan[0];var target: float = plan[1]
@@ -949,14 +949,6 @@ func busy_reason(subject: String) -> String:
 	if subject=="rail" and carrying():return "Seat the foot on the leg rig first."
 	if subject in ["rail",receiving_assembly] and moving:return "Wait for the foot rig to stop."
 	return ""
-
-func undo(subject: String) -> Dictionary:
-	# The left foot is built on the jig and armoured on the sole support at
-	# dispatch; once it leaves dispatch for the leg, the prepared foot stays assembled.
-	var foot_parts: Array = ["foot","ring","forefoot","adapter","pitch","roll_drive","toe_drive","junction_box"]
-	if subject in foot_parts and assembly_id=="foot" and (path>EPS or mounted()):return {"handled":true,"error":"Tip the foot upright first." if mounted() else "Drive the foot rig back to HANDOVER first."}
-	if subject == receiving_assembly and not game.model.assemblies[receiving_assembly].history.is_empty() and game.model.assemblies[receiving_assembly].history.back().slot == "foot":return {"handled":true,"error":"Tip the foot upright first."}
-	return {"handled":false,"error":""}
 
 ## Saved let go and stopped where it is (the save shape is unchanged: goal is
 ## the position, no hand-off runs on its own any more).

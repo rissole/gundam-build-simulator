@@ -87,33 +87,8 @@ func deliver_arms() -> bool:
 		supply_rig(crane,false)
 		if not command(crane,"up") or not command(crane,"go:park"):return false
 		expect(game.model.integrity_errors().is_empty(),uid+" delivery and retention conserve stock and assembly ownership")
-		if not await correct_shoulder(side):return false
 		if not gantry_front("lower",false):return false
 	return gantry_front("upper",false)
-
-func correct_shoulder(side: String) -> bool:
-	var crane=game.equipment.get_equipment("service_crane");var shoulder=game.equipment.get_equipment(side+"_shoulder")
-	var uid=side+"_arm";var keeper_slot=uid+"/drive_3_b_keeper"
-	var keeper: String=game.model.assemblies.chest.slots[keeper_slot]
-	var service: String=game.model.assemblies.chest.slots[uid+"/service"]
-	expect(not game.equipment.undo("chest").handled and game.model.undo("chest").ok,"isolated "+side+" service harness removes while retained shoulder carries the load")
-	# Supply the return to storage; hand pickup/reach remains human playtest.
-	expect(game.model.carry_item(service).is_empty() and game.model.release_item("bin")==service,"same disconnected harness returns to stock for local correction")
-	game.components.sync("chest")
-	expect(game.equipment.undo("chest").handled,"released "+side+" shoulder blocks retention undo without crane support")
-	if not command(crane,"go:receiver") or not command(crane,"down"):return false
-	supply_rig(crane,true)
-	expect(game.equipment.undo("chest").handled,"attached ends must take "+side+" arm weight before keeper correction")
-	if not command(shoulder,"take_weight"):return false
-	expect(not game.equipment.undo("chest").handled and game.model.undo("chest").ok,"four-ended crane permits supported "+side+" keeper correction")
-	game.components.sync("chest")
-	expect(not shoulder.brakes and game.model.assemblies[uid].parent=="chest","keeper correction invalidates brake confirmation while keeping the same seated arm")
-	fit_shoulder([keeper_slot])
-	expect(game.model.assemblies.chest.slots[keeper_slot]==keeper,"supported correction reinstalls the same "+side+" keeper identity")
-	if not command(shoulder,"check_brakes") or not command(shoulder,"transfer_weight"):return false
-	fit_shoulder(shoulder.spec.service_slots);supply_rig(crane,false)
-	if not command(crane,"up") or not command(crane,"go:park"):return false
-	return true
 
 func fit_shoulder(ids: Array) -> void:
 	for sid in ids:

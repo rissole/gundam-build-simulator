@@ -47,20 +47,6 @@ func run() -> void:
 	Staging.fill(game,"chest",mask.spec.retention_slots)
 	expect(mask.retained() and crown.receiving_error().is_empty(),"both mask uplift bolts permit the final crown")
 	await optical_checks("before crown")
-	# Correct this one mask locally, before the final crown closes its removal path.
-	var old_bolts: Array=[]
-	for sid in mask.spec.retention_slots:old_bolts.append(game.model.assemblies.chest.slots[sid])
-	for n in range(2):
-		expect(not game.equipment.undo("chest").handled and game.model.undo("chest").ok,"local mask correction removes an uplift bolt while its hooks support it")
-		game.components.sync("chest")
-	expect(mask.state=="hooked" and not game.model.hands_occupied(),"mask remains hands-free after both bolts are removed")
-	var result: Dictionary=game.model.undo_to_hands("chest")
-	expect(result.ok and game.model.held_item()=="HD-MASK__001" and mask.state=="idle","lift the same hooked mask clear into both hands")
-	game.components.sync("chest")
-	expect(not crown.receiving_error().is_empty(),"removing the mask reinstates the crown dependency")
-	expect(game.components.placement_error("chest","head_mask","HD-MASK__001").is_empty() and game.model.install("chest","head_mask","HD-MASK__001").ok,"refit the same physical mask onto its hooks")
-	game.components.sync("chest");Staging.fill(game,"chest",mask.spec.retention_slots)
-	for n in range(2):expect(game.model.assemblies.chest.slots[mask.spec.retention_slots[n]]==old_bolts[n],"mask correction preserves its original bolt identity")
 	var crane=game.equipment.get_equipment("service_crane");var fixture=game.equipment.get_equipment("module_supports")
 	if not command(fixture,"template:head_crown") or not transfer("head_crown_to_fixture"):finish();return
 	expect(game.model.assemblies.head_crown.location=="support:bulky_fixture","crown uses the shared upright saddles")

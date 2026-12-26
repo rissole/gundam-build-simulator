@@ -56,6 +56,16 @@ func manual_control_actions(objective: Dictionary) -> Array:
 ## readies the machine (manual_placement_guidance.gd machine_load()).
 func manual_load(_objective: Dictionary) -> Dictionary:return {}
 
+## Whether the player goes up with this objective: its control is up a stair or on
+## what moves. What goes on from there is then fetched first: the guidance lights
+## its shelves, and the control once the trip's parts are in hand
+## (manual_placement_guidance.gd batch_slots()).
+func manual_climbs(_objective: Dictionary) -> bool:return false
+
+## Whether `objective` is done by hand on the work itself, a part in the pocket or
+## not (a pipe's nut), so a trip up to it carries what goes on after it too.
+func manual_by_hand(_objective: Dictionary) -> bool:return false
+
 ## Why nothing here can serve the objective yet ("" when something can): the
 ## place of its manual_load refuses, or every control for it does. The control
 ## that reason names is cued instead (refusal_controls()).
@@ -114,11 +124,12 @@ func cue_entry(entry: Dictionary) -> Dictionary:return entry
 
 func physics(_delta: float) -> void:pass
 func placement_error(_owner: String, _slot: String) -> String:return ""
+## The build that keeps `build` from its next work here on `station`, to be moved first, or "".
+func in_the_way(_build: String, _station: String) -> String:return ""
 ## A slot gate's `reason` that names one of this machine's controls, or what
 ## that control waits for itself while it can't move.
 func gate_refusal(reason: String) -> String:return reason
 func access_error(_owner: String) -> String:return ""
-func undo(_owner: String) -> Dictionary:return {"handled":false,"error":""}
 func hand_payload() -> String:return ""
 func drop() -> Dictionary:return {"handled":false,"error":""}
 func busy_reason(_subject: String) -> String:return ""

@@ -11,14 +11,20 @@ const Rail = preload("res://scripts/indexed_leg_rail.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
+class Guide extends RefCounted:
+	var machine: Variant
+	var objective: Dictionary
+	func _init(at: Variant, asked: Dictionary) -> void:
+		machine=at;objective=asked
+	func fetching() -> bool:return false
+
 class Game extends "res://tests/kit/model_workshop.gd":
 	var camera: Camera3D
 	var player: CharacterBody3D
-	var manual_control_guidance = {"machine":null,"objective":{}}
+	var manual_control_guidance := Guide.new(null,{})
 	var primitives = preload("res://scripts/primitives.gd").new()
 	func material(color: Color, metal: float = 0.0, _emissive: bool = false) -> Material:return primitives.material(color,metal)
 	func box(parent: Node3D, at: Vector3, size: Vector3, mat: Material, solid: bool = false) -> MeshInstance3D:return primitives.box(parent,at,size,mat,solid)
-	func sign_panel(parent: Node3D, text: String, at: Vector3, size: Vector2, font: int, pixel: float, yaw: float = 0.0) -> Label3D:return primitives.sign_panel(parent,text,at,size,font,pixel,yaw)
 class Holder extends Node3D:
 	var cradle: Node3D
 class Access extends WorkshopEquipment:
@@ -83,14 +89,6 @@ func jog(action: String) -> void:
 func refusal(action: String, contains: String, label: String) -> void:
 	var error: String=rail.action_error(action)
 	expect(error.contains(contains),label+", got "+error)
-
-## What Undo says with the upper-leg beam fitted last.
-func beam_undo() -> String:
-	var history: Array=game.model.assemblies.left_leg.history
-	history.append({"slot":"spar"})
-	var error: String=rail.undo("left_leg").error
-	history.pop_back()
-	return error
 
 func settle() -> void:
 	for step in range(600):
@@ -231,7 +229,6 @@ func run() -> void:
 	head("grip")
 	expect(rail.kit_error("lift",1)=="Release the leg clamps first." and rail.kit_error("clamps_left",-1).is_empty() and rail.kit_error("hip",-1).is_empty(),"held at both ends, the chain lifts the leg once its clamps are open; the hip clamp still opens")
 	expect(rail.headstock==1 and rail._heads_gripping(),"the headstock closes its cup on the ball")
-	expect(beam_undo()=="Open the hip clamp to take off the upper-leg beam.","the hip clamp keeps the beam on: "+beam_undo())
 	refusal("lift+","Release the leg clamps","lift needs the clamps released")
 	refusal("lever","Open the hip clamp","the table needs the heads parked")
 	refusal("lift+","Release the leg clamps","turnover before release is refused")
@@ -267,7 +264,6 @@ func run() -> void:
 	jog("roll+")
 	refusal("lift-","front up first","lowering needs the roll back at 0")
 	expect(["hip","clamps_left","lift"].all(func(id):return rail.kit_error(id,1 if id=="clamps_left" else -1)=="Roll the leg front up first.") and rail.kit_error("roll",-1).is_empty(),"rolled over, every control on the way back sends the player to the ring, and the ring goes")
-	expect(beam_undo()=="Roll the leg front up first.","rear up, taking off the beam starts at the ring too: "+beam_undo())
 	expect(rail.roll_deg==180,"ROLL runs to its 180 stop")
 	var rolled: Transform3D=rail.snapshot_pose(rail._state()).frame
 	expect(is_equal_approx(rolled.origin.y,lying.origin.y+1.25) and rolled.basis.is_equal_approx(Basis(Vector3.RIGHT,PI/2)*Basis(Vector3.UP,PI)),"rolled 180 about the leg axis at 3.6 m")
@@ -304,14 +300,14 @@ func run() -> void:
 	rail.travel_z=spec.home_z;rail._pose();await physics_frame
 
 	# Ghost follows the objective's target, green once it is reached.
-	game.manual_control_guidance={"machine":rail,"objective":{"command":"travel:bay"}}
+	game.manual_control_guidance=Guide.new(rail,{"command":"travel:bay"})
 	rail._refresh();var ghost_pose: Transform3D=rail.ghost.global_transform
 	expect(rail.ghost.visible and ghost_pose.is_equal_approx(rail.objective_target()),"the travel objective shows its fixed target")
 	game.manual_control_guidance.machine=access;rail._refresh()
 	expect(not rail.ghost.visible,"another machine's objective hides the leg ghost")
-	game.manual_control_guidance={"machine":rail,"objective":{"command":"headstock:park"}};rail._refresh()
+	game.manual_control_guidance=Guide.new(rail,{"command":"headstock:park"});rail._refresh()
 	expect(rail.ghost.visible,"the headstock objective shows its target")
-	game.manual_control_guidance={"machine":rail,"objective":{"command":"travel:bay"}};rail._refresh()
+	game.manual_control_guidance=Guide.new(rail,{"command":"travel:bay"});rail._refresh()
 	rail.set_jog("travel+");tick()
 	expect(rail.travel_z>spec.home_z and rail.blocked_reason.is_empty(),"travel starts at once")
 	expect(rail.ghost.global_transform.is_equal_approx(ghost_pose),"the ghost stays fixed while travel moves")
@@ -354,7 +350,7 @@ func run() -> void:
 	expect(samples>20 and tilt_first and rail.tilt_deg==90 and rail.rise_m==spec.dock_rise,"the tower stands the leg up, then lifts it to the exact top stop: samples %d tilt_first %s tilt %.2f rise %.3f %s"%[samples,str(tilt_first),rail.tilt_deg,rail.rise_m,rail.blocked_reason])
 	tick(5);rail.set_jog("")
 	expect(installs.count==1 and game.model.assemblies.left_leg.parent=="pelvis","the second hold installs exactly once")
-	expect(rail.kit_way("tower_left")==0 and rail.kit_error("tower_left",0)=="Fit the hip retention and lock pins first.","seated, the dock button waits for the retention: "+rail.kit_error("tower_left",0))
+	expect(rail.kit_way("tower_left")==-1 and rail.kit_verb("tower_left")=="Lower" and rail.kit_error("tower_left",0).is_empty(),"Lower is available directly after seating")
 	refusal("clamps","hip retention","RELEASE needs complete retention")
 	var where: String=game.model.items.ring1.location
 	var ring=func(on: bool) -> void:
@@ -363,20 +359,17 @@ func run() -> void:
 		if on:game.model.assemblies.pelvis.history.append({"slot":"ring"})
 		else:game.model.assemblies.pelvis.history.pop_back()
 		game.model.changed.emit();rail._model_changed()
-	# A retention part fitted and taken back leaves the leg seated: only Z on
-	# the leg itself starts it down.
-	ring.call(true);ring.call(false)
-	expect(rail.retention_state()=="none" and rail.kit_way("tower_left")==0 and rail.kit_verb("tower_left")!="Lower" and rail.kit_error("tower_left",0)=="Fit the hip retention and lock pins first.","a ring fitted and taken back does not offer to lower the leg: %d %s"%[rail.kit_way("tower_left"),rail.kit_error("tower_left",0)])
-	expect(rail.undo("pelvis").handled and rail.kit_way("tower_left")==-1 and rail.kit_verb("tower_left")=="Lower","Z on the leg does")
-	pins.locked=true;ring.call(true)
+	ring.call(true)
+	expect(rail.kit_way("tower_left")==0 and rail.kit_error("tower_left",0)=="Fit the hip retention and lock pins first.","Partial retention blocks Lower")
+	pins.locked=true
 	expect(rail.kit_error("tower_left",0)=="Release the leg clamps first." and rail.kit_error("cart",-1)=="Release the leg clamps first.","refitted instead, button and cart both name the clamps: %s / %s"%[rail.kit_error("tower_left",0),rail.kit_error("cart",-1)])
 	expect(rail.kit_error("tower_left",0)=="Release the leg clamps first.","retained, it waits for the clamps: "+rail.kit_error("tower_left",0))
-	game.manual_control_guidance={"machine":rail,"objective":{"command":"clamps:release"}};rail._refresh()
+	game.manual_control_guidance=Guide.new(rail,{"command":"clamps:release"});rail._refresh()
 	var folded=rail.objective_target()
 	expect(folded is Dictionary and folded.member=="CradleStrut_L_shin" and rail.ghost.visible,"the release row shows the clamp arm folded away")
 	clamps();expect(rail.release==5 and not rail.engaged,"RELEASE at the dock leaves the holder empty")
 	expect(holder.cradle.pieces.CradleStrut_L_shin.visual.global_transform.origin.distance_to(folded.pose.origin)<.01,"the clamp arm folds to its ghost")
-	game.manual_control_guidance={"machine":null,"objective":{}};rail._refresh()
+	game.manual_control_guidance=Guide.new(null,{});rail._refresh()
 	expect(rail.kit_way("tower_left")==-1 and rail.kit_verb("tower_left")=="Lower","released, it lowers the empty tower")
 	# The empty tower started back up and let go can always go down again.
 	jog("rise-");expect(rail.kit_verb("tower_left")=="Raise","lowered, the empty tower can go back up to its leg")
@@ -388,17 +381,17 @@ func run() -> void:
 	access.opened=false
 	# The empty holder's moves still show a target: its strongback at the stop.
 	for command in ["lower","travel:home","table:build"]:
-		game.manual_control_guidance={"machine":rail,"objective":{"command":command}};rail._refresh()
+		game.manual_control_guidance=Guide.new(rail,{"command":command});rail._refresh()
 		var empty_target=rail.objective_target()
 		expect(empty_target is Dictionary and empty_target.member=="CradleBeam_L" and rail.ghost.visible,"the empty holder's "+command+" shows the strongback at its stop")
-	game.manual_control_guidance={"machine":rail,"objective":{"command":"lower"}};rail._refresh()
+	game.manual_control_guidance=Guide.new(rail,{"command":"lower"});rail._refresh()
 	var shown: Transform3D=rail.ghost.global_transform;var stood: Transform3D=holder.cradle.drawn("CradleBeam_L").global_transform
 	jog("rise-");expect(rail.tilt_deg==0 and rail.rise_m==0,"the empty holder lowers, then lies back on the bogie")
 	var lies: Transform3D=holder.cradle.drawn("CradleBeam_L").global_transform
 	expect(not lies.is_equal_approx(stood) and lies.origin.distance_to(shown.origin)<.01 and lies.basis.is_equal_approx(shown.basis),"the drawn strongback lies down where its ghost showed it")
 	var lowered=rail.objective_target()
 	expect(lowered is Dictionary and holder.cradle.pieces.CradleBeam_L.visual.global_transform.origin.distance_to(lowered.pose.origin)<.01,"the lowered strongback meets its ghost")
-	game.manual_control_guidance={"machine":null,"objective":{}};rail._refresh()
+	game.manual_control_guidance=Guide.new(null,{});rail._refresh()
 	jog("travel-");lever(spec.station_x)
 	expect(rail.at_home() and rail.release==5,"the folded empty holder returns home (empty-holder rule)")
 	# Foot T06 returns the pallet to the foot rig: tailstock IN, rig bolted, OPEN.

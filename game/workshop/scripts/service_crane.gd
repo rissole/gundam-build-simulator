@@ -9,6 +9,16 @@ const CraneRoute = preload("res://scripts/crane_route.gd")
 const CraneSave = preload("res://scripts/crane_save.gd")
 const PlayerNames = preload("res://scripts/player_names.gd")
 const VERSION = 2
+# Each removable adapter hangs outside the bell at x ±433 mm. At the
+# magnet switch its tongue reaches in to x ±335, bearing on BOTH steel
+# LG-453 ears where the chamber joins the bell. Retract before lifting away.
+const FLANGE_BAR := Vector3(.019,.5895,.040)
+const FLANGE_TOE := Vector3(.0885,.036,.040)
+const BAR_DROP := .045+FLANGE_BAR.y/2
+const TOE_DROP := .045+FLANGE_BAR.y-FLANGE_TOE.y/2
+const TOE_REACH := (FLANGE_BAR.x+FLANGE_TOE.x)/2
+var shoes := {}
+var tongues := {}
 const UPPER_WAIT = "Open the upper gantry (UPPER GANTRY panel at 20.6 m beside the left lift)."
 var END_IDS: Array = []
 var POINT_IDS: Array = []
@@ -42,7 +52,7 @@ var blocked_reason = ""
 var path: float:
 	get:return _path(station,raised,motion,progress)
 var endpoints: Dictionary = {}
-var load_body: AnimatableBody3D
+var load_body: PhysicsBody3D
 ## The load's sweep geometry (load_geometry), reused until it changes.
 var _geometry := Sweep.RigidGeometry.new()
 var stock_bodies: Dictionary = {}
@@ -54,8 +64,20 @@ var end_nodes: Dictionary = {}
 var cables: Dictionary = {}
 var markers: Dictionary = {}
 var mast_cable: MeshInstance3D
+## The one control on the floor: crane_teleporter.gd, its button, and the point
+## on it the player aims at.
+var teleporter: Node3D
 var console_node: MeshInstance3D
-var physical_status: Label3D
+var console_hand: Node3D
+## A press shows before the cut: the button goes down and the lamps flare for
+## this long, then the player stands on the crane platform.
+const SEND_SECONDS = .25
+## How often the button's light looks again at whether E would work.
+const LOOK_SECONDS = .1
+## Seconds left of a press, 0 with none under way.
+var sending := 0.0
+var _look_in := 0.0
+var _from_anywhere := false
 ## The rider platform on the hook; it drives the beam on ridden routes.
 var ride: Node3D
 
@@ -64,9 +86,8 @@ var task = ""
 var assembly_payload = false
 var receiver_support = ""
 # Routes are hidden: an empty crane serves the first ready load in crane.order, and
-# travels to it from its current beam pose. Undo can request one route back.
+# travels to it from its current beam pose.
 var travel_from: Variant = null
-var reacquire = ""
 ## with_route_memo(): the shared next route while a scope is open.
 var _route_memo: Variant = null
 var _route_memo_depth := 0
@@ -90,7 +111,7 @@ func setup(workshop: Node3D, scene_layout: Node3D, contract: Dictionary = {}) ->
 	var crane_spec: Dictionary = preload("res://scripts/hangar_layout.gd").layout().crane
 	tasks = crane_spec.tasks;task = crane_spec.task
 	_configure_task(contract)
-	_make_load();_make_rig();_make_console(contract.console_position)
+	_make_load();_make_rig();_make_console(contract.console_position,contract.get("console_yaw",0.0))
 	ride = preload("res://scripts/crane_ride.gd").new();add_child(ride);ride.setup(self)
 	# The platform's upper gantry switch works the workshop access gantry.
 	performs_for = ["workshop_access"]
@@ -118,7 +139,7 @@ func _make_load() -> void:
 	load_body = _stock_body(uid)
 	for spec in tasks.values():_stock_body(spec.load_uid)
 
-func _stock_body(item_uid: String) -> AnimatableBody3D:
+func _stock_body(item_uid: String) -> PhysicsBody3D:
 	if stock_bodies.has(item_uid):return stock_bodies[item_uid]
 	if game.model.assemblies.has(item_uid):
 		stock_bodies[item_uid]=game.runtime.node(item_uid)
@@ -138,14 +159,20 @@ func _stock_body(item_uid: String) -> AnimatableBody3D:
 	stock_bodies[item_uid] = body
 	return body
 
+const Finish = preload("res://scripts/crane_finish.gd")
+
+func _member(parent: Node3D, kind: String) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.mesh = Finish.mesh(kind)
+	parent.add_child(part)
+	return part
+
 func _make_rig() -> void:
-	var steel = game.material(Color("e8b46b"),.45)
-	var dark = game.material(Color("263a43"),.45)
 	var green = game.material(Color("7cc7a7"),.25)
 	beam = Node3D.new();beam.name = "LoweredMagneticBeam";add_child(beam)
 	rig_bar = Node3D.new();rig_bar.name = "Spreader";beam.add_child(rig_bar)
 	for member in ["Left","Right","Front","Back","Cross"]:
-		game.box(rig_bar,Vector3.ZERO,Vector3.ONE,steel).name = member
+		_member(rig_bar,"long" if member in ["Left","Right"] else "across").name = member
 	_configure_rig_bar()
 	var all_ends: Array=END_IDS.duplicate();var all_points: Array=POINT_IDS.duplicate()
 	for spec in tasks.values():
@@ -154,22 +181,19 @@ func _make_rig() -> void:
 		for id in spec.magnetic_points:
 			if id not in all_points:all_points.append(id)
 	for id in all_ends:
-		var end = game.box(self,Vector3.ZERO,Vector3(.12,.09,.12),steel);end.name = id;end_nodes[id] = end
-		cables[id] = game.box(self,Vector3.ZERO,Vector3(.025,1,.025),dark)
+		var end = _member(self,"magnet");end.name = id;end_nodes[id] = end
+		shoes[id] = game.box(end,Vector3.DOWN*BAR_DROP,FLANGE_BAR,game.material(Color("caa761"),.6))
+		shoes[id].name = "FlangeAdapter"
+		tongues[id] = game.box(end,Vector3.ZERO,FLANGE_TOE,game.material(Color("7b8286"),.8))
+		tongues[id].name = "FlangeTongue"
+		cables[id] = _member(self,"cable")
 	for id in all_points:
 		var marker = game.box(self,Vector3.ZERO,Vector3(.17,.012,.17),green);marker.name = id;markers[id] = marker
-	mast_cable = game.box(self,Vector3.ZERO,Vector3(.035,1,.035),dark)
+	mast_cable = _member(self,"mast")
 
-func _make_console(at: Vector3) -> void:
-	var dark = game.material(Color("263a43"),.4)
-	var yellow = game.material(Color("e8b46b"),.2)
-	game.box(self,at+Vector3(0,.48,0),Vector3(.18,.96,.18),dark,true)
-	game.box(self,at+Vector3(0,.06,0),Vector3(.65,.12,.65),dark,true)
-	console_node = game.box(self,at+Vector3(0,1.15,-.08),Vector3(.48,.40,.12),yellow)
-	console_node.name = "CentralCraneConsole"
-	game.sign_panel(self,"SERVICE CRANE",at+Vector3(0,1.65,.03),Vector2(.84,.28),32,.0018)
-	physical_status = game.sign_panel(self,"",at+Vector3(0,2.24,.03),Vector2(1.4,.4),28,.0015)
-	physical_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART;physical_status.width = 850
+func _make_console(at: Vector3, yaw: float) -> void:
+	teleporter = preload("res://scripts/crane_teleporter.gd").new();add_child(teleporter);teleporter.setup(at,yaw)
+	console_node = teleporter.button;console_hand = teleporter.hand
 
 ## The task's receiver, which takes the load at its own connection.
 func _guide() -> CraneParticipant:
@@ -224,11 +248,47 @@ func controls() -> Array[Dictionary]:
 ## The console's one control: the player stands on the crane platform, wherever
 ## it hangs (user, 2026-12-24).
 func console_entries() -> Array[Dictionary]:
-	return [control_entry(console_node,"ride:teleport","Crane console",.28,{"point":console_node.global_position,"input":"use","verb":command_label("ride_call"),"success_toast":false})]
+	return [control_entry(console_node,"ride:teleport","Crane teleporter",.28,{"point":console_hand.global_position,"input":"use","verb":command_label("ride_call"),"success_toast":false})]
+
+## A machine stopped by the crane lights the console that takes it away, however the machine
+## says the rest of it: "The crane blocks the foot rig. Move the crane clear.".
+func refusal_controls(reason: String) -> Array[Dictionary]:
+	return console_entries() if "Move the crane " in reason else []
+
+## E at the button. A second one while it goes down adds nothing.
+func _press_teleporter() -> String:
+	if sending > 0:return ""
+	var error: String = ride.action_error("teleport")
+	if error.is_empty():sending = SEND_SECONDS;teleporter.pressed = true
+	return error
+
+## What refuses the teleporter wherever the player stands: a press they were
+## given still sends them when they have stepped off the pad in it.
+func _way_error() -> String:
+	_from_anywhere = true
+	var error: String = ride.action_error("teleport")
+	_from_anywhere = false
+	return error
+
+func _teleporter_physics(delta: float) -> void:
+	if sending > 0:
+		sending = maxf(0,sending-delta)
+		if sending == 0:
+			teleporter.pressed = false
+			var error := _way_error()
+			if error.is_empty():ride.teleport()
+			else:game.hud.toast(error)
+	_look_in -= delta
+	if _look_in <= 0:
+		_look_in = LOOK_SECONDS
+		if not with_route_memo(_way_error).is_empty():teleporter.state = teleporter.State.REFUSED
+		else:teleporter.state = teleporter.State.READY if console_access_error().is_empty() else teleporter.State.IDLE
+	teleporter.physics(delta)
 
 func console_access_error() -> String:
-	if game.camera.global_position.distance_to(console_node.global_position)>game.REACH:return "Move within reach of the crane console."
-	if not game._visible(console_node.global_position,[]):return "Move to see the crane console."
+	if _from_anywhere:return ""
+	if game.camera.global_position.distance_to(console_hand.global_position)>game.REACH:return "Move within reach of the crane teleporter."
+	if not game._visible(console_hand.global_position,[]):return "Move to see the crane teleporter."
 	return ""
 
 func _interaction_error(point: Vector3, allowed: Array = []) -> String:
@@ -264,7 +324,7 @@ func cue_entry(entry: Dictionary) -> Dictionary:
 func manual_commands() -> Array:return MANUAL_COMMANDS
 
 ## The single player wording for a crane command. Places come from the route:
-## the console's prompt shows "ride_call" as is; the manual prefixes "Crane console: ".
+## the console's prompt shows "ride_call" as is; the manual prefixes "Crane teleporter: ".
 func command_label(action: String, route: String = "") -> String:
 	if action.begins_with("detach:"):return "Detach and stow the "+_point_label(action.get_slice(":",1),route)+" magnetic connector"
 	match action:
@@ -286,7 +346,7 @@ func command_label(action: String, route: String = "") -> String:
 		"go:park":return "Move to "+TITLES.park
 		"pickup":
 			var key: String = route if not route.is_empty() else next_route()
-			return "Move to "+Layout.place_title(place_of(_pickup_role(key),key)) if not key.is_empty() else ""
+			return "Move to "+Layout.place_title(place_of("source",key)) if not key.is_empty() else ""
 	if action in ["go:receiver","go:source"]:return "Move to "+Layout.place_title(place_of(action.get_slice(":",1),route))
 	return ""
 
@@ -312,7 +372,7 @@ func _point_label(point_id: String, route: String) -> String:
 
 func manual_subject(objective: Dictionary) -> String:
 	var command := str(objective.get("command",""))
-	return "Crane" if objective.get("op","") in ["connect","detach"] or command.begins_with("ride_") and command != "ride_call" else "Crane console"
+	return "Crane" if objective.get("op","") in ["connect","detach"] or command.begins_with("ride_") and command != "ride_call" else "Crane teleporter"
 
 func manual_state() -> Dictionary:
 	var state := {"task":task,"station":station,"raised":raised,"attached":attached_count(),"loaded":attached_count()>0,"held":not hand_payload().is_empty(),"called":called(),"hooked":_hooked(),"over":_over_landing()}
@@ -454,7 +514,7 @@ func action_error(action: String) -> String:
 		if station == "receiver":
 			var receiver_error = _receiver_error()
 			if not receiver_error.is_empty():return receiver_error
-		if station=="source" and _record().location!="support:"+source_support or station=="receiver" and not _installed() and not _guided_live():return "Seat the %s here first." % _load_name()
+		if station=="source" and not _waiting(task) or station=="receiver" and not _installed() and not _guided_live():return "Seat the %s here first." % _load_name()
 		for end in endpoints.values():
 			if end.point == point:return "That point is occupied. Aim at the other marked point."
 		return _interaction_error(handle_position(point),[load_body,receiver_mating_body()])
@@ -465,6 +525,11 @@ func action_error(action: String) -> String:
 		if raised:return "Press Down or choose a destination."
 		if attached_count()>0 and attached_count()!=required_ends:return "Attach all %d magnetic connectors first."%required_ends
 		if attached_count()==required_ends:
+			# An incomplete bench load no longer counts as waiting. A pickup
+			# must still pass the start check, while a return stays free.
+			if station=="source" and not _crane_owned():
+				var held := _start_error(config.spec)
+				if not held.is_empty():return held
 			if station=="source" and config.spec.has("source_equipment"):
 				var source_error: String=_source_station().source_error(uid)
 				if source_error.is_empty():source_error=_source_station().lift_error(uid)
@@ -476,9 +541,11 @@ func action_error(action: String) -> String:
 	if action == "pickup":
 		var next: String = next_route() if _empty() else ""
 		if next.is_empty():return "Finish the current manual page first." if _empty() else "Set the load down before collecting another."
-		if next == task:return action_error("go:"+_pickup_role(next))
+		if next == task:
+			var held := _start_error(config.spec)
+			return action_error("go:source") if held.is_empty() else held
 		if not raised:return "Raise the crane before travelling to another location."
-		return "" if next == reacquire else _ready_error(next)
+		return _ready_error(next)
 	if action == "down":
 		if station=="source" and config.spec.has("source_equipment"):
 			var source_error: String=_source_station().source_error(uid)
@@ -498,8 +565,6 @@ func action_error(action: String) -> String:
 		var destination = action.get_slice(":",1)
 		if destination not in STATIONS:return "Unknown crane location."
 		if destination != "park":
-			var crossing_error := _crossing_error()
-			if not crossing_error.is_empty():return crossing_error
 			var rail_error = _receiver_error()
 			if not rail_error.is_empty():return rail_error
 		if not raised:return "Raise the crane before travelling to another location."
@@ -545,6 +610,7 @@ func _auto_release() -> void:
 
 func request(action: String) -> String:
 	_route_memo = null
+	if action == "ride:teleport":return _press_teleporter()
 	if action.begins_with("ride:"):return ride.request(action.trim_prefix("ride:"))
 	var error = action_error(action)
 	if not error.is_empty():return error
@@ -561,14 +627,13 @@ func request(action: String) -> String:
 		if next != task:
 			# The empty beam travels from where it hangs to the next load.
 			travel_from = _beam_pose();_select_route(next);station = "park"
-		action = "go:"+_pickup_role(next)
+		action = "go:source"
 	if action == "stop":moving = false
 	elif action == "resume":moving = true;blocked_reason = ""
 	elif action == "stow":endpoints[hand_payload()] = {"state":"stowed","point":""}
 	elif action.begins_with("pick:") or action.begins_with("detach:"):endpoints[action.get_slice(":",1)] = {"state":"held","point":""}
 	elif action.begins_with("attach:"):
 		endpoints[hand_payload()] = {"state":"attached","point":action.get_slice(":",1)};release_pending = false
-		if reacquire == task:reacquire = ""
 	else:
 		if action=="up" and _guided_live():_guide().depart()
 		if action == "up" and _installed() and attached_count()==required_ends and not config.spec.get("receiver_contact",false):
@@ -596,6 +661,15 @@ func _record(model: AssemblyModel = null, identity: String = "") -> Dictionary:
 	return m.assemblies[id] if m.assemblies.has(id) else m.items[id]
 
 func _transfer(from: String, to: String) -> String:
+	if config.spec.get("source_station",false):
+		if from == source_support:
+			var error: String = game.model.station_to_support(uid,from,to)
+			if error.is_empty():load_body.reparent(game)
+			return error
+		if to == source_support:
+			var error: String = game.model.support_to_station(uid,from,to)
+			if error.is_empty():game.suspend_build(uid,to)
+			return error
 	return game.model.transfer_supported_assembly(uid,from,to) if assembly_payload else game.model.transfer_supported_item(uid,from,to)
 
 func _placement_error() -> String:
@@ -670,7 +744,9 @@ func busy_reason(subject: String) -> String:
 		if attached_count()>0 or not motion.is_empty() and _crane_owned():return "Set the load down and stow the connectors first."
 		for key in tasks:
 			var spec: Dictionary = tasks[key]
-			if spec.get("receiver_support","").is_empty() and _record(game.model,spec.load_uid).location == "installed" and not game.model.milestone(spec.owner,spec.secured.milestone):return "Secure the "+spec.title+" before moving the rig."
+			if not spec.get("receiver_support","").is_empty():continue
+			var seated: bool = game.model.assemblies[spec.owner].slots[spec.slot] == spec.load_uid if spec.get("flange_shoes",false) else _record(game.model,spec.load_uid).location=="installed"
+			if seated and not game.model.milestone(spec.owner,spec.secured.milestone):return "Secure the "+spec.title+" before moving the rig."
 		return ""
 	if subject != "rail":return ""
 	if attached_count()>0:return "Detach and stow the crane cables before moving the leg rail."
@@ -689,7 +765,7 @@ func _beam_undo_error() -> String:
 	if raised or not motion.is_empty() or station != "receiver" or attached_count()!=required_ends:return "Attach the magnetic connectors first."
 	if hardware_count()>0:return _retention_block(true)
 	if not slot.is_empty() and receiver_support.is_empty():
-		var gate: String=game.equipment.undo_gate_error(load_owner,slot)
+		var gate: String=game.equipment.removal_gate_error(load_owner,slot)
 		if not gate.is_empty():return gate
 	if config.spec.has("source_equipment"):return _source_station().reacquire_error(uid)
 	# Only the heavy module rig judges lifting off its receiving support: the arm
@@ -697,13 +773,10 @@ func _beam_undo_error() -> String:
 	if config.spec.get("receiver_equipment","")=="module_supports":return _receiver_station().reacquire_error(uid)
 	return ""
 
-func undo(subject: String) -> Dictionary:
-	return _journey_undo(subject)
-
 func _undo_beam() -> String:
 	if not receiver_support.is_empty():return _transfer(receiver_support,support)
 	var previous: Transform3D=load_body.global_transform
-	var result: Dictionary = game.model.undo_supported(load_owner,support)
+	var result: Dictionary = game.model.undo_supported(load_owner,support,slot)
 	if not result.ok:return result.error
 	if assembly_payload:load_body.reparent(game);load_body.global_transform=previous
 	else:game.components.sync(load_owner)
@@ -794,7 +867,9 @@ func _beam_pose() -> Transform3D:
 
 func physics(delta: float) -> void:
 	if game.paused:return
-	if ride != null:with_route_memo(func():ride.physics(delta))
+	if ride != null:
+		_teleporter_physics(delta)
+		with_route_memo(func():ride.physics(delta))
 	if moving:
 		motion_obstruction = {}
 		var next = minf(1,progress+delta/5.0)
@@ -849,7 +924,7 @@ func physics(delta: float) -> void:
 func _refresh_signature() -> Array:
 	if not is_instance_valid(load_body):return []
 	var guide = _guide()
-	return [game.paused,moving,motion,progress,station,raised,blocked_reason,task,uid,travel_from,reacquire,release_pending,
+	return [game.paused,moving,motion,progress,station,raised,blocked_reason,task,uid,travel_from,release_pending,
 		endpoints,load_pose(),load_body.global_transform,_beam_pose(),
 		guide.get("active") if guide != null else null,guide.get("rig") if guide != null else null]
 
@@ -908,7 +983,15 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 	# starting outside the mating zone must not reject permitted contact inside it.
 	var contacts = func(frame: Transform3D) -> Array[RID]:
 		var result: Array[RID] = ignored.duplicate()
-		if mating_body != null and frame.origin.distance_to(receiver_pose.origin)<.30:result.append(mating_body.get_rid())
+		if mating_body != null:
+			var offset := frame.origin-receiver_pose.origin
+			var mate := offset.length()<.30
+			if config.spec.get("flange_shoes",false):
+				# The engine enters the cradle's coarse solid before its shoulder
+				# seats. Allow only the aligned final slide down the bore.
+				var axis := approach_offset.normalized()
+				mate = offset.dot(axis)>=-.001 and offset.length()<=approach_offset.length()+.001 and offset.cross(axis).length()<.001 and frame.basis.is_equal_approx(receiver_pose.basis)
+			if mate:result.append(mating_body.get_rid())
 		return result
 	var samples: int = Sweep.steps(from,to,float(config.spec.get("sweep_radius",4)),.04)
 	var pose_at := func(weight: float) -> Transform3D:return from.interpolate_with(to,weight)
@@ -953,12 +1036,23 @@ func rig_solids(frame: Transform3D,head_offset: Vector3=Vector3.ZERO) -> Array[D
 		var contact=_cable_position(frame,i)
 		pairs.append([anchor,contact,.025])
 		var end=BoxShape3D.new();end.size=Vector3(.12,.09,.12)
-		result.append({"shape":end,"world":_end_transform(frame,i),"rig_kind":"contact"})
+		var magnet := _end_transform(frame,i)
+		result.append({"shape":end,"world":magnet,"rig_kind":"contact"})
+		if config.spec.get("flange_shoes",false):
+			var arm := BoxShape3D.new()
+			arm.size = FLANGE_BAR
+			result.append({"shape":arm,"world":magnet.translated_local(Vector3.DOWN*BAR_DROP),"rig_kind":"contact"})
+			var toe := BoxShape3D.new()
+			toe.size = FLANGE_TOE
+			result.append({"shape":toe,"world":magnet.translated_local(_toe_offset(i)),"rig_kind":"contact"})
 	for pair in pairs:
 		var direction: Vector3=pair[1]-pair[0]
 		var shape=BoxShape3D.new();shape.size=Vector3(pair[2],maxf(.001,direction.length()),pair[2])
 		result.append({"shape":shape,"world":Transform3D(Basis(Quaternion(Vector3.UP,direction.normalized())),(pair[0]+pair[1])/2),"rig_kind":"line","from":pair[0],"to":pair[1]})
 	return result
+
+func _toe_offset(index: int) -> Vector3:
+	return Vector3(-signf(points[index].x)*TOE_REACH,-TOE_DROP,0)
 
 func _line(mesh: MeshInstance3D, from: Vector3, to: Vector3, width: float) -> void:
 	var direction = to-from;var length = direction.length()
@@ -975,7 +1069,7 @@ func _refresh() -> void:
 	if braces!=null:braces.sync()
 	for spec in tasks.values():
 		if spec.load_uid == uid:continue
-		var body: AnimatableBody3D = stock_bodies[spec.load_uid]
+		var body: PhysicsBody3D = stock_bodies[spec.load_uid]
 		if spec.get("payload","")=="assembly":continue
 		var at_source = _record(game.model,spec.load_uid).location == "support:"+spec.source_support
 		body.visible = at_source;body.collision_layer = PhysicsLayers.LOOSE_PARTS if at_source else 0
@@ -1001,9 +1095,12 @@ func _refresh() -> void:
 	for index in range(required_ends):
 		var id: String = END_IDS[index]
 		var end: Dictionary = endpoints[id]
+		shoes[id].visible = config.spec.get("flange_shoes",false)
 		# Cable trolleys align over the selected marked point, so either stable
 		# endpoint can use either point without crossing the other load cable.
 		var anchor_index = POINT_IDS.find(end.point) if end.state == "attached" else index
+		tongues[id].visible = shoes[id].visible and end.state=="attached"
+		if tongues[id].visible:tongues[id].position = _toe_offset(anchor_index)
 		var anchor = beam.global_position+Vector3(points[anchor_index].x,0,points[anchor_index].y)
 		if config.spec.has("rig_clearance"):
 			var center=Vector3.ZERO
@@ -1027,8 +1124,6 @@ func _refresh() -> void:
 	var overhead: float=config.spec.get("overhead_y",20.6)
 	if layout!=null:layout.set_crane_anchor(Vector3(eye.x,overhead,eye.z))
 	_line(mast_cable,eye,Vector3(eye.x,overhead,eye.z),1)
-	# The crane sign is a station readout.
-	if is_instance_valid(physical_status):physical_status.text = status_text().get_slice("\n",0)
 	var adapter := _adapter()
 	if adapter!=null:adapter.refresh_rig()
 	if _guide()!=null:_guide().rig_changed()
@@ -1059,13 +1154,11 @@ func _connection_name() -> String:
 ## this does not add a second progress count or change who may release.
 func _retention_block(lifting: bool) -> String:
 	var name := _connection_name()
-	if lifting:return "Unfasten %s first."%name
+	if lifting:return "Leave %s in place."%name
 	return "Fasten %s first."%name
 
-## The route a stage command sends an empty crane on: an undo's reacquire,
-## else the next trip.
 func next_route() -> String:
-	return reacquire if reacquire in tasks else next_trip()
+	return next_trip()
 
 ## The next trip a rider flies: the load the crane is collecting (travelling to
 ## it or over it), while that still waits and can go; otherwise the first step
@@ -1080,10 +1173,37 @@ func next_trip() -> String:
 	if _route_memo_depth>0:_route_memo = result
 	return result
 
+## The trip the manual's page asks for, while its load still waits; else "".
+func _page_trip() -> String:
+	var progress: Variant = game.get("manual_progress")
+	var page: Dictionary = progress.tracked() if progress != null else {}
+	if page.is_empty() or progress.status(str(page.owner),int(page.page)) == "locked":return ""
+	var asked: String = page.definition.get("machine_scope",{}).get("service_crane",{}).get("task","")
+	return asked if tasks.has(asked) and _waiting(asked) else ""
+
+## The crane.aside trip builds (the chest's base) keep nobody waiting: with the manual on another
+## trip whose load waits, the crane goes for that one.
+func _passes_aside() -> bool:
+	var asked := _page_trip()
+	return not asked.is_empty() and asked not in Layout.layout().crane.get("aside",[])
+
+## The trip an empty crane already on its way leaves its own for: the manual was turned from an
+## aside trip to another that can go, or back. "" keeps the one under way.
+func turned_to() -> String:
+	var aside: Array = Layout.layout().crane.get("aside",[])
+	if aside.is_empty() or not _empty():return ""
+	var asked := _page_trip()
+	if asked.is_empty() or (asked in aside) == (task in aside):return ""
+	return asked if _ready_error(asked).is_empty() else ""
+
 func _choose_route() -> String:
-	if (station != "park" or str(motion).begins_with("go:")) and tasks.has(task) and _waiting(task) and _ready_error(task).is_empty():return task
+	if (station != "park" or str(motion).begins_with("go:")) and tasks.has(task) and _waiting(task) and _ready_error(task).is_empty():
+		var turned := turned_to()
+		return task if turned.is_empty() else turned
+	var aside: Array = Layout.layout().crane.get("aside",[])
+	if not aside.is_empty() and not _passes_aside():aside = []
 	for step in Layout.layout().crane.get("order",tasks.keys()):
-		var waiting: Array = (step if step is Array else [step]).filter(func(key):return _waiting(key))
+		var waiting: Array = (step if step is Array else [step]).filter(func(key):return key not in aside and _waiting(key))
 		if waiting.is_empty():continue
 		for key in waiting:
 			if _ready_error(key).is_empty():return key
@@ -1110,10 +1230,6 @@ func with_route_memo(work: Callable) -> Variant:
 	if _route_memo_depth == 0:_route_memo = null
 	return result
 
-## An undo reacquires its load where it is installed; other pickups are at the source.
-func _pickup_role(key: String) -> String:
-	return "receiver" if not key.is_empty() and key == reacquire else "source"
-
 ## The active load as a sentence names it: "knee fork".
 func _load_name() -> String:
 	return PlayerNames.inline(PlayerNames.short(_load_title(task))) if tasks.has(task) else "load"
@@ -1139,19 +1255,26 @@ func _empty() -> bool:
 	return attached_count()==0 and hand_payload().is_empty() and not _crane_owned()
 
 func _waiting(key: String) -> bool:
-	return _record(game.model,tasks[key].load_uid).location == "support:"+tasks[key].source_support
+	var spec: Dictionary = tasks[key]
+	var at: String = _record(game.model,spec.load_uid).location
+	return at == "support:"+spec.source_support or at == "station:"+spec.source_support and game.model.milestone(spec.load_uid,"ready")
+
+## A receiver may hold back starting a delivery without refusing one under way.
+func _start_error(spec: Dictionary) -> String:
+	if spec.get("source_station",false) and _record(game.model,spec.load_uid).location=="station:"+spec.source_support:
+		if not game.model.milestone(spec.load_uid,"ready"):return AssemblyModel.FINISH_ENGINE
+		var crank: Node = game.equipment.get_equipment("engine_crank")
+		if not crank.engines[spec.load_uid].made.has("index") or not game.runtime.node(spec.load_uid).global_transform.is_equal_approx(Layout.authored_pose(spec.source_pose)):
+			return "Turn and tilt the bell upright on Workbench 2."
+	var receiver: Node = game.equipment.get_equipment(spec.get("receiver_equipment",""))
+	return receiver.start_error(spec.load_uid) if receiver != null and receiver.has_method("start_error") else ""
 
 ## Why a route cannot start now: a receiver's start rule, its receiver, the
 ## connection's prerequisites, then its source equipment (the arm cassette must be at the station).
 func _ready_error(key: String) -> String:
 	var spec: Dictionary = tasks[key]
-	var crossing: String = _crossing_error(spec)
-	if not crossing.is_empty():return crossing
-	# A receiver may hold back starting a delivery without refusing one under way.
-	var receiver: Node = game.equipment.get_equipment(spec.get("receiver_equipment",""))
-	if receiver != null and receiver.has_method("start_error"):
-		var held: String = receiver.start_error(spec.load_uid)
-		if not held.is_empty():return held
+	var held := _start_error(spec)
+	if not held.is_empty():return held
 	var error: String = _receiver_error(spec)
 	if error.is_empty():error = _slot_gate_error(spec)
 	if error.is_empty() and spec.get("receiver_support","").is_empty() and not spec.has("guided_receiver") and not spec.slot.is_empty():
@@ -1181,12 +1304,13 @@ func placement_error(owner: String, sid: String) -> String:
 func apply(data: Dictionary) -> void:
 	_route_memo = null
 	motion_obstruction = {}
+	# A restored moment has no press under way.
+	sending = 0;teleporter.pressed = false
 	if data.task != task:_select_route(data.task)
 	station = data.station;raised = data.raised;motion = data.motion;progress = float(data.progress);moving = data.moving;blocked_reason = data.blocked_reason;endpoints = data.endpoints.duplicate(true)
 	# A reload starts with empty hands: an end being carried goes back to its stow.
 	for id in endpoints:
 		if endpoints[id].state == "held":endpoints[id] = {"state":"stowed","point":""}
-	reacquire = data.get("reacquire","")
 	release_pending = bool(data.get("release_pending",false))
 	travel_from = Codec.to_pose(data.travel_from) if not data.get("travel_from",[]).is_empty() else null
 	if ride != null:ride.apply(data.get("ride",{}))
@@ -1195,13 +1319,6 @@ func apply(data: Dictionary) -> void:
 func _station_title(at: String) -> String:
 	if at == "park":return TITLES[at]
 	return Layout.place_title(place_of(at))
-
-## Why a machine standing under a route (its crossing_equipment) keeps the
-## trip from starting, rather than holding the load part way.
-func _crossing_error(route: Dictionary = {}) -> String:
-	var spec: Dictionary = config.spec if route.is_empty() else route
-	var crossing := game.equipment.get_equipment(spec.get("crossing_equipment","")) as CraneParticipant
-	return "" if crossing==null else crossing.crossing_error(spec.load_uid)
 
 ## Whether a route's receiver accepts its load now; the active route by default.
 func _receiver_error(route: Dictionary = {}) -> String:
@@ -1218,34 +1335,10 @@ func _slot_gate_error(spec: Dictionary) -> String:
 	if not str(game.model.assemblies[spec.owner].slots[spec.slot]).is_empty():return ""
 	return game.equipment.slot_state_error(spec.owner,spec.slot)
 
-func _journey_undo(subject: String) -> Dictionary:
-	if not game.model.assemblies.has(subject):return {"handled":false,"error":""}
-	var history: Array = game.model.assemblies[subject].history
-	if history.is_empty():return {"handled":false,"error":""}
-	var sid: String = history.back().slot
-	var spec: Dictionary = game.model.slot_definition(subject,sid)
-	if spec.get("undo_requires_support","") != support:return {"handled":false,"error":""}
-	var active_security: Array = game.leg_content.robot.security_slots.get(task,[])
-	if subject!=load_owner or sid not in active_security:
-		for key in tasks:
-			if tasks[key].owner==subject and sid in game.leg_content.robot.security_slots.get(key,[]):reacquire = key
-		# A rider cannot lift a landed load back off (crane_ride._route_hold).
-		if ride != null and ride.ridden(reacquire):return {"handled":true,"error":_landed_undo_error(reacquire)}
-		return {"handled":true,"error":"Attach the crane before undoing this connection."}
-	# Nor once the magnets are off: they engage only at a pickup. The bolts stay in.
-	if ride != null and ride.ridden(task) and (raised or station != "receiver" or attached_count() == 0):return {"handled":true,"error":_landed_undo_error(task)}
-	if attached_count()!=required_ends or raised or not motion.is_empty() or station != "receiver" or not _receiver_error().is_empty():return {"handled":true,"error":"Attach the crane before removing retention."}
-	if assembly_payload and game.model.assemblies[uid].slots.values().any(func(value):return not value.is_empty()):return {"handled":true,"error":"Remove dependent construction before undoing this module’s structural retention."}
-	if sid == slot:return {"handled":true,"error":_landed_undo_error(task) if ride != null and ride.ridden(task) else "Lift the %s off its seat first." % _load_name()}
-	return {"handled":false,"error":""}
-
-func _landed_undo_error(key: String) -> String:
-	return "Leave the %s in place. The crane cannot take it back." % PlayerNames.inline(PlayerNames.short(_load_title(key)))
-
 func _configure_rig_bar() -> void:
 	if not is_instance_valid(rig_bar):return
 	rig_bar.visible=true
-	for end in end_nodes.values():end.mesh.size=Vector3(.12,.09,.12)
+	for end in end_nodes.values():end.mesh = Finish.mesh("magnet")
 	var bounds := spreader_bounds(config)
 	rig_center = bounds.get_center().z
 	rig_bar.position = Vector3(0,0,rig_center)
@@ -1278,10 +1371,11 @@ func size_spreader(size: Vector3) -> void:
 	var z := minf(.18,size.z*.3)
 	for side in [-1,1]:
 		var upright: MeshInstance3D = rig_bar.get_node("Left" if side < 0 else "Right")
-		upright.mesh.size = Vector3(x,size.y,size.z)
+		upright.scale = Vector3(x,size.y,size.z)
 		upright.position.x = side*(size.x-x)/2
 		var rail: MeshInstance3D = rig_bar.get_node("Front" if side < 0 else "Back")
-		rail.mesh.size = Vector3(size.x-2*x,size.y,z)
+		rail.scale = Vector3(size.x-2*x,size.y,z)
 		rail.position.z = side*(size.z-z)/2
 	var cross: MeshInstance3D = rig_bar.get_node("Cross")
-	cross.mesh.size = Vector3(size.x-2*x,size.y,z) if size.z > size.x else Vector3(x,size.y,size.z-2*z)
+	cross.mesh = Finish.mesh("across" if size.z > size.x else "long")
+	cross.scale = Vector3(size.x-2*x,size.y,z) if size.z > size.x else Vector3(x,size.y,size.z-2*z)

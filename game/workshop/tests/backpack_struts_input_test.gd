@@ -18,23 +18,32 @@ func run() -> void:
 
 ## The open backpack landed, its crane gone and its two hinges pinned, as the page before leaves it.
 func supplied() -> bool:
-	bind();driver=PlayerDriver.new(game);rope=game.equipment.get_equipment("rope_access");pack=game.equipment.get_equipment("backpack_hinge")
+	hang()
 	page=game.model.definitions.assemblies[OWNER].manual.filter(func(each):return each.title==TITLE)[0]
+	var error:=await landed()
+	stages._fill(OWNER,pack.spec.hinge_slots)
+	expect(error.is_empty() and pack.active and row()=="extend_struts","supplied: the open backpack hinged on the chest; the page asks for its struts: "+error+row())
+	return error.is_empty()
+
+func hang() -> void:
+	bind();driver=PlayerDriver.new(game);rope=game.equipment.get_equipment("rope_access");pack=game.equipment.get_equipment("backpack_hinge")
+
+## The crane's delivery up to its landing, and its rider gone up again.
+func landed() -> String:
 	var error: String=stages.command(game.equipment.get_equipment("module_supports"),"template:backpack")
 	if error.is_empty():error=stages._transfer("backpack_store")
 	if error.is_empty():error=stages._park()
 	if error.is_empty():error=stages._transfer("backpack")
-	if error.is_empty():
-		# Its rider lets go once it has landed, and Space takes the empty hook up: the open hinge holds the pack.
-		stages.supply_rig(crane,false)
-		await board()
-		var landed: float=ride._deck_world().y
-		await hold_key(KEY_SPACE,func():return ride.phase=="fly" and ride._deck_world().y>landed+4.0,900)
-		if ride.phase!="fly":error="the empty hook stays: "+ride.blocked_reason
-		ride.controls_ui.shut()
-	stages._fill(OWNER,pack.spec.hinge_slots)
-	expect(error.is_empty() and pack.active and row()=="extend_struts","supplied: the open backpack hinged on the chest; the page asks for its struts: "+error+row())
-	return error.is_empty()
+	return error if not error.is_empty() else await rider_away()
+
+## The rider lets go of what has landed, and Space takes the empty hook up: the work holds itself.
+func rider_away() -> String:
+	stages.supply_rig(crane,false)
+	await board()
+	var deck: float=ride._deck_world().y
+	await hold_key(KEY_SPACE,func():return ride.phase=="fly" and ride._deck_world().y>deck+4.0,900)
+	ride.controls_ui.shut()
+	return "" if ride.phase=="fly" else "the empty hook stays: "+ride.blocked_reason
 
 ## The row the page asks for now.
 func row() -> String:
@@ -58,13 +67,13 @@ func struts() -> void:
 
 ## Beside the rope's gate, E on its clip and out over the edge.
 func clip_in(id: String) -> bool:
-	var gate: Vector3=rope.gate_point(id);var deck: float=rope.deck_height(id)
-	driver.stage_pose("behind the rope's gate",Vector3(gate.x,deck+.02,gate.z+.9));await frames(6)
+	var gate: Vector3=rope.gate_point(id);var deck: float=rope.deck_height(id);var back: Vector3=rope.deck_direction(id)
+	driver.stage_pose("behind the rope's gate",Vector3(gate.x,deck+.02,gate.z)+back*.9);await frames(6)
 	driver.look(rope.fixtures[id].clip.global_position);await frames(3)
 	driver.tap(KEY_E);await frames(3)
 	expect(rope.attachment==id,"E clips in to "+id+": "+str(game.hud.target_label.text))
 	if rope.attachment!=id:return false
-	driver.look_angles(0.0);driver.key(KEY_W);await until(func():return rope.horizontal(game.player.global_position-rope.anchor(id)).length()<=.05,200);driver.key(KEY_W,false)
+	driver.look_angles(atan2(back.x,back.z));driver.key(KEY_W);await until(func():return rope.horizontal(game.player.global_position-rope.anchor(id)).length()<=.05,200);driver.key(KEY_W,false)
 	var out: float=rope.horizontal(game.player.global_position-rope.anchor(id)).length()
 	expect(out<=rope.SLACK+.02,"and W walks out under the davit: %.2f m from it, %s"%[out,str(game.player.global_position)])
 	return true
@@ -72,8 +81,8 @@ func clip_in(id: String) -> bool:
 func climb_out() -> bool:
 	var deck: float=rope.deck_height(rope.attachment)
 	driver.key(KEY_SPACE);await until(func():return game.player.global_position.y>=deck,600);driver.key(KEY_SPACE,false)
-	var gate: Vector3=rope.gate_point(rope.attachment)
-	driver.look_angles(PI);driver.key(KEY_W);await until(func():return game.player.global_position.z>gate.z+.5,200);driver.key(KEY_W,false);await frames(10)
+	var gate: Vector3=rope.gate_point(rope.attachment);var back: Vector3=rope.deck_direction(rope.attachment)
+	driver.look_angles(atan2(-back.x,-back.z));driver.key(KEY_W);await until(func():return (game.player.global_position-gate).dot(back)>.5,200);driver.key(KEY_W,false);await frames(10)
 	var on: String=rope.attachment
 	driver.tap(KEY_Q);await frames(3)
 	expect(not rope.attached() and game.player.is_on_floor() and absf(game.player.global_position.y-deck)<.1,"Space climbs %s, W steps through the gate and Q unclips: %s"%[on,str(game.player.global_position)])

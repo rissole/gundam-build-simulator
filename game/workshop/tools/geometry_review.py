@@ -196,8 +196,8 @@ def check_placement(snap: dict) -> list[dict]:
 # ------------------------------------------------------------------ reach
 def check_reach(snap: dict) -> list[dict]:
     """Every seat of the judged pages, every control the stage operates and
-    every kit handle: at least one walkable stand passes the game's reach and
-    sight test (stand or crouch). A kit handle's declared stand must be walkable."""
+    every kit handle: at least one walkable stand, or a player hanging on a
+    gantry rope, passes the game's reach and sight test. A kit handle's declared stand must be walkable."""
     out = []
     for seat in snap["seats"]:
         reach = seat.get("reach")
@@ -206,8 +206,10 @@ def check_reach(snap: dict) -> list[dict]:
         key = f"reach|{seat['owner']}|{seat['sid']}"
         if reach["passing"] == 0 and reach.get("platform"):
             out.append(finding("reach", "warn", key, f"{seat_label(seat)}: reached only from the mobile platform's deck, e.g. {stand_text(reach['platform'][0])}"))
+        elif reach["passing"] == 0 and reach.get("ropes"):
+            out.append(finding("reach", "pass", key, f"{seat_label(seat)}: from the ropes {', '.join(reach['ropes'])}"))
         elif reach["passing"] == 0:
-            out.append(finding("reach", "fail", key, f"{seat_label(seat)}: no walkable stand reaches and sees it (nearest eye {reach['nearest']:.2f} m; "
+            out.append(finding("reach", "fail", key, f"{seat_label(seat)}: no walkable stand or rope reaches and sees it (nearest eye {reach['nearest']:.2f} m; "
                                + ("in the way: " + ", ".join(f"{b[0].split('/')[-1]} x{b[1]}" for b in reach["blockers"]) if reach["blockers"] else "nothing walkable within reach") + ")",
                                point=seat["point"], blockers=reach["blockers"]))
         else:
@@ -225,8 +227,10 @@ def check_reach(snap: dict) -> list[dict]:
             continue
         if control["reach"]["passing"] == 0 and control["reach"].get("platform"):
             out.append(finding("reach", "warn", key, f"{label}: reached only from the mobile platform's deck"))
+        elif control["reach"]["passing"] == 0 and control["reach"].get("ropes"):
+            out.append(finding("reach", "pass", key, f"{label}: from the ropes {', '.join(control['reach']['ropes'])}"))
         elif control["reach"]["passing"] == 0:
-            out.append(finding("reach", "fail", key, f"{label}: no walkable stand reaches and sees it (nearest eye {control['reach']['nearest']:.2f} m)", point=control["point"]))
+            out.append(finding("reach", "fail", key, f"{label}: no walkable stand or rope reaches and sees it (nearest eye {control['reach']['nearest']:.2f} m)", point=control["point"]))
         else:
             out.append(finding("reach", "pass", key, label))
         if "stand" in control and not control.get("stand_walkable", True):
@@ -340,8 +344,12 @@ def check_walk(snap: dict) -> list[dict]:
     points = aim_points(snap)
     near = lambda p, places: any(math.dist(p, (grid.x[i], grid.y[i] + eye, grid.z[i])) <= reach for i in places for eye in eyes)
     walked = [i for i in range(len(grid.x)) if grid.reach[i]]
+    room = walk.get("room") or []  # shut in the orientation room, the hangar's stairs are put away
+    inside = lambda x, z: not room or room[0] <= x <= room[1] and room[2] <= z <= room[3]
     for deck in walk.get("decks", []):
         x0, x1, z0, z1 = deck["footprint"]
+        if not inside((x0 + x1) / 2, (z0 + z1) / 2):
+            continue
         on = grid.within(x0, x1, z0, z1, deck["top"])
         key = f"walk|deck|{deck['id']}"
         label = f"deck {deck['id'].split('/')[-1]} (top {deck['top']:.2f} m)"
@@ -356,6 +364,8 @@ def check_walk(snap: dict) -> list[dict]:
                            f"{label}: no stair, ramp or lift reaches it from the spawn" + (f"; {used} aim point(s) of these pages are within reach of it alone" if used else " (no aim point here uses it)")))
     for body, shape in ramps(snap):
         g = ramp_geometry(shape)
+        if not inside(g["high"][0], g["high"][2]):
+            continue
         key = f"walk|ramp|{body['id']}"
         label = f"ramp {body['id'].split('/')[-1]}"
         problems = []

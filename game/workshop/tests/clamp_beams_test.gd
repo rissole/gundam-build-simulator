@@ -20,8 +20,8 @@ extends "res://tests/kit/clamp_beams_section.gd"
 ##    TRAVEL past the raised beams; and the rolled cradle's added pieces
 ##    against the floor and the fixed frame. Nothing nearer than MIN_GAP but
 ##    the joints listed in JOINTS. The tightest gaps are printed.
-## 5. Crane routes against the beams' solids: down, no load touches them; up,
-##    only the right arm's trip does, and it will not start.
+## 5. Crane routes against the beams' solids: down, only the right foot's landing
+##    between them meets them; up, none does.
 ## 6. Saves written before the clamps open, with the beams held at the latch,
 ##    in mid swing and up all load with the beams at rest where they belong.
 ## The beams coming back down: clamp_beams_return_test.
@@ -193,7 +193,7 @@ func run() -> void:
 	for at in [[1.0,"Take the foot to the leg rig first."],[1.5,"Take the foot to the leg rig first."],[2.0,"Fit both feet to their legs first."]]:
 		await supply(carrier,{"path":at[0]})
 		await frames(20)
-		expect(jig.beams_stop()=="up" and not jig.moving and jig.crossing_error()==at[1],"the foot at path %.1f: the beams stand up, and a trip across the cradle hears \"%s\" (got \"%s\")"%[at[0],at[1],jig.crossing_error()])
+		expect(jig.beams_stop()=="up" and not jig.moving and jig.beams_error(false)==at[1],"the foot at path %.1f: the beams stand up, and what waits for them down hears \"%s\" (got \"%s\")"%[at[0],at[1],jig.beams_error(false)])
 	expect(game.equipment.placement_error("foot",armour).is_empty() and said(carrier,"drive-").is_empty(),"at the leg rig the armour no longer asks for the beams, and the foot may come back between them")
 	print_gaps("CLAMP_BEAMS")
 	await reload_kept()
@@ -234,21 +234,10 @@ func routes() -> void:
 	print("CLAMP_BEAMS_ROUTES up: ",hits.up," down: ",hits.down)
 	# Down, only the right foot's landing between the beams meets them: they
 	# stand up at rest from the first foot's hand-over until both feet are on
-	# their legs, so that landing always finds them up. Up, only the right
-	# arm's trip to the arm rig does: it names the cradle as a crossing and
-	# will not start until the beams are down for good.
+	# their legs, so that landing always finds them up. Up, no trip does: the
+	# right arm's flies down the bay over them (7 m since 2026-12-26).
 	expect(hits.down==["right_foot"],"beams down, only the right foot's landing between them meets them: "+str(hits.down))
-	expect(hits.up==["right_arm_store"],"beams up, only the right arm's trip meets them: "+str(hits.up))
-	var crossing: Array=crane.tasks.keys().filter(func(task):return str(crane.tasks[task].get("crossing_equipment",""))=="foot_jig")
-	expect(crossing==hits.up,"the trips that name the cradle as a crossing are the ones that meet its raised beams: "+str(crossing))
-	var crane_rest: Dictionary=crane.capture()
-	expect(crane.request("task:right_arm_store").is_empty() and crane.task=="right_arm_store","supplied: the crane's route is the right arm's")
-	for state in [[90.0,"Take the foot to the leg rig first."],[40.0,"Take the foot to the leg rig first."],[0.0,""]]:
-		jig.beams_deg=state[0]
-		var answers: Array=[crane._ready_error("right_arm_store"),crane.action_error("go:source"),crane.action_error("go:receiver")]
-		if state[1].is_empty():expect(not answers.any(func(answer):return "clamp beams" in answer or answer.begins_with("Take the foot") or answer.begins_with("Fit both feet")),"beams down, the right arm's trip does not ask for them: "+str(answers))
-		else:expect(answers.all(func(answer):return answer==state[1]),"beams at %d° over the waiting foot, the right arm's trip will not start: %s"%[state[0],str(answers)])
-	crane.apply(crane_rest)
+	expect(hits.up==[],"beams up, no trip's load meets them: "+str(hits.up))
 	jig.apply(jig.capture())
 	if struck!=null:
 		var hold: Dictionary=Motion.describe(crane,{"collider":struck})

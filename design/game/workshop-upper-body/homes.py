@@ -12,7 +12,7 @@ from lists import FURNITURE, HEAVY, LOW, cost, hardware, load, options, shelf
 JOBS = OrderedDict([
     ("chest frame", "base mounts skeleton neck dock coreframe"),
     ("cockpit", "wheels floor cage seat sticks pedals door screens"),
-    ("chest armour", "sockets backs front top intake hatch belly"),
+    ("chest armour", "hubmotor turn sockets backs front top intake hatch belly"),
     ("booster engines", "pump chamber thrust bell band"),
     ("booster frame", "spine arms swivel gears beam lines neck"),
     ("booster tops", "shells topframe fan fins nose brow"),

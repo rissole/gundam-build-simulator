@@ -18,6 +18,8 @@ func run() -> void:
 		var errors: Array[String]=stages.stage_errors(stage)
 		expect(errors.is_empty(),stage+" starts at its boundary: "+str(errors))
 		if not errors.is_empty():break
+		var standing: Array=preload("res://tests/kit/lift_ground.gd").standing(game)
+		expect(standing.is_empty(),stage+": nothing stands in the chest lift's ground: "+", ".join(standing))
 		if stage=="complete":
 			expect(not stages.complete(stage).is_empty(),"last stage has no completion yet")
 			break

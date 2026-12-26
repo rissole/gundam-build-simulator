@@ -1,7 +1,7 @@
 extends "res://tests/kit/core_bench_input.gd"
 ## The first coil's inner layer by the real hold, from three turns supplied: saved
 ## and reloaded part wound, then wound to twelve. The strip clipped on by hand,
-## letting go, the sleeve's refusal and undo: coil_winding_input_test.
+## letting go, the sleeve's refusal: coil_winding_input_test.
 const PATH = "user://coil-winding-save-test.json"
 const Save = preload("res://scripts/workshop_save.gd")
 const COIL = "core_coil_1"

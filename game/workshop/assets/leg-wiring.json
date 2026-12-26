@@ -607,8 +607,7 @@
       "ankle/H-36090__004"
      ],
      "label": "LG-513 · Shin socket",
-     "merge_group": "shin_frame",
-     "undo_to": "hands"
+     "merge_group": "shin_frame"
     },
     "socket/washer_1": {
      "accepts": "w-12",
@@ -736,8 +735,7 @@
       "socket/bolt_4"
      ],
      "label": "LG-512 · Shin harness",
-     "merge_group": "flex",
-     "undo_to": "hands"
+     "merge_group": "flex"
     },
     "clamp_1": {
      "accepts": "lg-521",
@@ -2371,12 +2369,7 @@
     0.0,
     -1.0
    ],
-   "open_deg": 90,
-   "protected_slots": [
-    "clamp_1",
-    "clamp_1/washer_1",
-    "clamp_1/bolt_1"
-   ]
+   "open_deg": 90
   },
   "clamp_2": {
    "owner": "left_leg",
@@ -2394,12 +2387,7 @@
     0.0,
     -1.0
    ],
-   "open_deg": 90,
-   "protected_slots": [
-    "clamp_2",
-    "clamp_2/washer_1",
-    "clamp_2/bolt_1"
-   ]
+   "open_deg": 90
   },
   "clamp_3": {
    "owner": "left_leg",
@@ -2417,12 +2405,7 @@
     0.0,
     -1.0
    ],
-   "open_deg": 90,
-   "protected_slots": [
-    "clamp_3",
-    "clamp_3/washer_1",
-    "clamp_3/bolt_1"
-   ]
+   "open_deg": 90
   },
   "clamp_4": {
    "owner": "left_leg",
@@ -2440,12 +2423,7 @@
     0.0,
     -1.0
    ],
-   "open_deg": 90,
-   "protected_slots": [
-    "clamp_4",
-    "clamp_4/washer_1",
-    "clamp_4/bolt_1"
-   ]
+   "open_deg": 90
   }
  },
  "hall_modules": [

@@ -168,7 +168,19 @@ func point_at(bounds: AABB) -> void:
 		var right := local.x >= 0
 		edge_arrow.position = Vector2(inset.end.x if right else inset.position.x,rect.get_center().y)
 		edge_arrow.rotation = 0.0 if right else PI
+	# Keep the bearing, but slide the arrow along the edge clear of the HUD.
+	var hud = game.get("hud")
+	var panel: Control = hud.get("manual") if hud != null else null
+	if is_instance_valid(panel) and panel.is_visible_in_tree():
+		edge_arrow.position = clear_panel(edge_arrow.position,inset,panel.get_global_rect())
 	edge_arrow.visible = true
+
+static func clear_panel(point: Vector2, inset: Rect2, panel: Rect2) -> Vector2:
+	var blocked := panel.grow(20)
+	if not blocked.has_point(point):return point
+	if is_equal_approx(point.x,inset.end.x) and blocked.end.y<=inset.end.y:
+		return Vector2(point.x,blocked.end.y)
+	return Vector2(blocked.position.x,inset.position.y)
 
 ## Shows the turn cue round the axis `axis` through `pivot` (a stand's TURN
 ## axis), just under `work`, the arc centred on the player's side. Its dashes

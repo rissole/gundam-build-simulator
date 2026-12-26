@@ -85,8 +85,8 @@ covered/locked before pedestrian crossing. The implemented crosswalk gates hinge
 at X8.4/17.6,Z20.5, outside the empty holder's X8.9..17.1 envelope. They swing
 outward to open and close along the crosswalk entrances, with swept collision
 checks. A separate ground occupancy interlock covers X8.9..17.1/Z20.5..30.6;
-entry from another direction stops the rail. The shared crane console is now at
-(7.8,0,22.8), clear of both the gate arc and the movable platform's parking berth.
+entry from another direction stops the rail. The shared crane teleporter is at
+(7.4,0,23.6), clear of both the gate arc and the movable platform's parking berth.
 
 **Equipment count:** one overhead crane/spreader; one transverse rail table;
 one leg rig; one removable arm rig; one adjustable heavy module rig with exchangeable
@@ -299,8 +299,8 @@ future saves. Never release the last load-bearing clamp just to change pose.
 | Load | Source support / access setting |
 | --- | --- |
 | Hip assembly | Hip datum (3.25,1.20,13); prepared bounds X±2.01/Y0.49..3.42 including the descending cylinder clevises/catches. Support the bridge's existing bearing patches and hold-down faces, leaving sockets and waist work open. Upper work uses the shared platform. |
-| Chest/cockpit | Seat datum (3.25,0.85,13); mapping `(3.25+X, 0.85+Z-11.30, 13-Y)`. Prepared bounds X0.51..5.99/Z11.80..14.35, top Y5.13. |
-| Bare chest service pose | Before cockpit insertion, shift the supported seat to (3.25,1.30,14.60), then tilt up to 60° forward about world X. Swept bounds X0.51..5.99/Y0.261..5.788/Z10.293..15.95. Return upright and to the normal seat before inserting the capsule. |
+| Chest/cockpit | Seat datum (3.25,0.85,13); mapping `(3.25+X, 0.85+Z-11.30, 13-Y)`. Prepared bounds of the supplied chest in the game: X0.51..5.99/Z11.80..14.35, top Y5.13. The [designed chest](../torso/chest/direction.md) is 5.98 wide and 3.80 deep: X0.26..6.24/Z10.70..14.50 on the same seat. |
+| Bare chest service pose | Before cockpit insertion, shift the supported seat to (3.25,1.30,14.60), then tilt up to 60° forward about world X. Swept bounds of the supplied chest X0.51..5.99/Y0.261..5.788/Z10.293..15.95; not worked out for the 3.80 m deep one. Return upright and to the normal seat before inserting the capsule. |
 | Cockpit insertion | Supported source dolly/fixture guides, 2.40 m forward approach and 0.05 m final lowering. The front approach reaches Z9.50. No tilting the loaded capsule. |
 | Core | Horizontal saddles under structural rings; preserve forward bridge and rear pad access. Use adjustable height/roll to expose connections, then lock for pickup. |
 | Backpack | Open 90°, face down on perimeter contacts, clear of nozzles, strut eyes and services. Transfer in that same restrained orientation. |
@@ -633,7 +633,7 @@ hardware allocations belong to the linked component specifications.
 | --- | --- | --- |
 | 1 — Hip assembly | Heavy Module Bay: build bridge, both socket housings, yaw/lean mechanism and neutral locks. Prepared envelope **4.02 W × 1.80 D × 2.93 H**, including the descending cylinder clevises and parking catches. Four structural lifting eyes; leave cylinders, rings and guards off. | Lower the PV-100 horn patches vertically onto the gantry noses at world Y **10.97** and close four pin-locked gantry jaws (Revision 3). Release crane only with structural support and waist locks confirmed. |
 | 2 — Both legs | Limb Bay: prepare each leg on the leg rig, with integral hip ball, leg-side lugs and service tail. Index to the appropriate lane; travel, tilt and raise. | Existing ring retention, split stop cage, three hydraulic cartridges/six eye pins, positive neutral locks and services. Keep rail support through this work; withdraw the empty leg rig, then close guards. Repeat on the other side. |
-| 3 — Chest/cockpit | Heavy Module Bay: upright frame with retained cockpit, refitted front ties, sockets and fixed neck. Current width **5.98 m**, depth **2.55 m**; height **4.28 m**, including the keyed neck tip. Four structural crane pads. | Seat at world Y **12.70** through **0.18 m** final lowering. Fit four M36 bolts/washers, verify support/waist locks, detach the magnetic connectors, connect side services and close connection areas. |
+| 3 — Chest/cockpit | Heavy Module Bay: upright frame with retained cockpit, refitted front ties, sockets and fixed neck. Width **5.98 m**, depth **3.80 m** (Y −1.50…+2.30, user 2026-12-25; the supplied chest in the game is still 2.55 m deep); height **4.28 m** with the keyed neck tip in the game, **4.32 m** [with armour on](../torso/upper-body-interfaces.md#what-the-workshop-and-gantry-must-allow). Four structural crane pads. | Seat at world Y **12.70** through **0.18 m** final lowering. Fit four M36 bolts/washers, verify support/waist locks, detach the magnetic connectors, connect side services and close connection areas. |
 | 4 — Power core | Heavy module rig: horizontal **Ø0.84 m** cartridge, **Ø0.94 m** rear flange, **1.81 m** total axial bounds. Crane supports the initial rear approach at world Y **13.35** axis height. | Advance **2.20 m** towards the front. At 0.32 m captured-guide engagement transfer forward support to the guide, then seat flange, secure four captive bolts and rear interlock before final crane release. |
 | 5 — Backpack | Heavy Module Bay: prepare **2.40 W × 2.80 H × 1.00 D** pack on perimeter supports in its 90° open orientation. Reuse crane and adjustable spreader. | Approach hinge 0.20 m high, lower, fit two hinge pins and two strut-base pins, lock both open struts, release crane and connect services. Reattach crane for controlled closure, seat both locators and latch. |
 | 6 — Both arms | Shared limb bay: connected upper arm, forearm and hand; shoulder armor off. Restrain elbow/wrist/digits. Crane lifts horizontal shoulder datum to world Y **9.60**, then performs the guided upending motion. | Align the ball **1.13 m** down/out from its seat, advance up/in, retain split ring, establish neutral restraint and complete actuation/services. Release crane from accessible pads; fit pauldron. Repeat opposite arm. |
@@ -828,6 +828,9 @@ Godot references: [renderer capabilities](https://docs.godotengine.org/en/stable
 [spatial audio](https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer3d.html).
 
 ### Implemented scope and evidence
+
+Replaced on 2026-12-26 by the blue steel hall (V4a): the browser's 32 spots at most, no haze; Forward+
+adds SSAO, SSR, a little glow and one probe of the bare hall. `hangar_dressing.gd` says what is there now.
 
 The spike enables Forward+ on desktop, SSAO, 48-step SSR, low-density volumetric
 fog and restrained glow. Two shadowed warm roof spots supplement the existing

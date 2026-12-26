@@ -37,11 +37,15 @@
     {"id": "pelvis_delivery", "title": "Hip assembly delivery", "after": ["hip_armour"],
      "steps": [["pelvis", 0]]},
     {"id": "left_leg_build", "title": "Left-leg construction", "after": ["pelvis_delivery"],
-     "steps": [["left_leg", 1], ["left_leg", 2], ["left_leg", 3], ["left_leg", 4], ["left_leg", 15], ["left_leg", 5], ["left_leg", 6], ["left_leg", 7], ["left_leg", 8], ["left_leg", 9], ["left_leg", 10], ["left_leg", 11], ["left_leg", 16], ["left_leg", 17], ["left_leg", 18], ["left_leg", 19], ["left_leg", 20], ["left_leg", 21], ["left_leg", 22], ["left_leg", 23], ["left_leg", 24], ["left_leg", 25], ["left_leg", 26], ["knee_1", 0], ["knee_1", 1], ["knee_1", 2], ["knee_1", 3], ["knee_1", 4], ["knee_1", 5], ["knee_1", 6], ["knee_1", 7], ["knee_1", 8], ["knee_1", 9], ["knee_1", 10], ["left_leg", 50], ["left_leg", 27], ["left_leg", 28], ["knee_2", 0], ["knee_2", 1], ["knee_2", 2], ["knee_2", 3], ["knee_2", 4], ["knee_2", 5], ["knee_2", 6], ["knee_2", 7], ["knee_2", 8], ["knee_2", 9], ["knee_2", 10], ["left_leg", 51], ["left_leg", 29], ["left_leg", 30], ["left_leg", 31], ["left_leg", 32], ["left_leg", 33], ["left_leg", 34], ["left_leg", 35], ["left_leg", 36], ["left_leg", 37], ["left_leg", 38], ["left_leg", 39], ["left_leg", 40], ["left_leg", 41], ["left_leg", 42]]},
+     "steps": [["left_leg", 1], ["left_leg", 2], ["left_leg", 3], ["left_leg", 4], ["left_leg", 15], ["left_leg", 5], ["left_leg", 6], ["left_leg", 7], ["left_leg", 8], ["left_leg", 9], ["left_leg", 10], ["left_leg", 11], ["left_leg", 16], ["left_leg", 17], ["left_leg", 18], ["left_leg", 19], ["left_leg", 20], ["left_leg", 21], ["left_leg", 22], ["left_leg", 23], ["left_leg", 24], ["left_leg", 25], ["left_leg", 26], ["knee_1", 0], ["knee_1", 1], ["knee_1", 2], ["knee_1", 3], ["knee_1", 4], ["knee_1", 5], ["knee_1", 6], ["knee_1", 7], ["knee_1", 8], ["knee_1", 9], ["knee_1", 10], ["left_leg", 55], ["left_leg", 27], ["left_leg", 28], ["knee_2", 0], ["knee_2", 1], ["knee_2", 2], ["knee_2", 3], ["knee_2", 4], ["knee_2", 5], ["knee_2", 6], ["knee_2", 7], ["knee_2", 8], ["knee_2", 9], ["knee_2", 10], ["left_leg", 56], ["left_leg", 29], ["left_leg", 30], ["left_leg", 31], ["left_leg", 32]]},
+    {"id": "leg_engine", "title": "Calf engine", "after": ["left_leg_build"],
+     "steps": [["leg_engine_1", 0], ["leg_engine_1", 1], ["leg_engine_1", 2], ["leg_engine_1", 3], ["leg_engine_1", 4], ["leg_engine_1", 5], ["leg_engine_1", 6], ["leg_engine_1", 7], ["leg_engine_1", 8], ["leg_engine_1", 9], ["leg_engine_plug_1", 0], ["leg_engine_1", 10], ["leg_engine_1", 11], ["leg_engine_1", 12], ["leg_engine_chamber_1", 0], ["leg_engine_1", 13], ["leg_engine_1", 14], ["leg_engine_1", 15], ["leg_engine_bell_1", 0], ["leg_engine_bell_1", 1], ["leg_engine_bell_1", 2], ["leg_engine_1", 16], ["leg_engine_1", 17], ["leg_engine_1", 18], ["leg_engine_1", 19], ["leg_engine_1", 20], ["leg_engine_1", 21]]},
+    {"id": "left_calf", "title": "Left calf", "after": ["leg_engine"],
+     "steps": [["left_leg", 57], ["left_leg", 58], ["left_leg", 59], ["left_leg", 60], ["left_leg", 61], ["left_leg", 62], ["left_leg", 33], ["left_leg", 34], ["left_leg", 35], ["left_leg", 36], ["left_leg", 37], ["left_leg", 38], ["left_leg", 39], ["left_leg", 40], ["left_leg", 41], ["left_leg", 42], ["left_leg", 43], ["left_leg", 44], ["left_leg", 45], ["left_leg", 46], ["left_leg", 47]]},
     {"id": "hip_cylinders_a", "title": "Hip cylinders, left", "after": ["left_foot_sole"],
      "steps": [["cyl_1", 0], ["cyl_1", 1], ["cyl_1", 2], ["cyl_1", 3], ["cyl_1", 4], ["cyl_1", 5], ["cyl_1", 6], ["cyl_1", 7], ["cyl_1", 8], ["cyl_2", 0], ["cyl_2", 1], ["cyl_2", 2], ["cyl_2", 3], ["cyl_2", 4], ["cyl_2", 5], ["cyl_2", 6], ["cyl_2", 7], ["cyl_2", 8], ["cyl_3", 0], ["cyl_3", 1], ["cyl_3", 2], ["cyl_3", 3], ["cyl_3", 4], ["cyl_3", 5], ["cyl_3", 6], ["cyl_3", 7], ["cyl_3", 8]]},
-    {"id": "left_leg_dock", "title": "Left-leg docking", "after": ["left_leg_build", "hip_cylinders_a"],
-     "steps": [["pelvis", 1], ["pelvis", 2], ["pelvis", 3], ["pelvis", 4], ["pelvis", 5], ["pelvis", 6], ["pelvis", 7], ["pelvis", 8], ["pelvis", 9], ["pelvis", 10], ["pelvis", 11], ["pelvis", 56], ["pelvis", 57], ["left_leg", 43], ["left_leg", 44], ["left_leg", 45], ["left_leg", 46], ["left_leg", 47], ["left_leg", 48], ["left_leg", 49], ["left_leg", 14]]},
+    {"id": "left_leg_dock", "title": "Left-leg docking", "after": ["left_calf", "hip_cylinders_a"],
+     "steps": [["pelvis", 1], ["pelvis", 2], ["pelvis", 3], ["pelvis", 4], ["pelvis", 5], ["pelvis", 6], ["pelvis", 7], ["pelvis", 8], ["pelvis", 9], ["pelvis", 10], ["pelvis", 11], ["pelvis", 56], ["pelvis", 57], ["left_leg", 48], ["left_leg", 49], ["left_leg", 50], ["left_leg", 51], ["left_leg", 52], ["left_leg", 53], ["left_leg", 54], ["left_leg", 14]]},
     {"id": "right_leg_build", "title": "Right-leg construction", "after": ["left_leg_dock"],
      "steps": [["right_leg", 15], ["right_leg", 1], ["right_leg", 2], ["right_leg", 3], ["right_leg", 4], ["right_leg", 5], ["right_leg", 6], ["right_leg", 7], ["right_leg", 8], ["right_leg", 9], ["right_leg", 10], ["right_leg", 11], ["right_leg", 12]]},
     {"id": "hip_cylinders_b", "title": "Hip cylinders, right", "after": ["left_leg_dock"],
@@ -50,9 +54,17 @@
      "steps": [["pelvis", 13], ["pelvis", 14], ["pelvis", 15], ["pelvis", 16], ["pelvis", 17], ["pelvis", 18], ["pelvis", 19], ["pelvis", 20], ["pelvis", 21], ["pelvis", 22], ["pelvis", 23], ["pelvis", 58], ["pelvis", 59]]},
     {"id": "chest", "title": "Chest delivery", "after": ["right_leg_dock"],
      "steps": [["pelvis", 25], ["pelvis", 26], ["pelvis", 27], ["pelvis", 28]]},
+    {"id": "chest_base", "title": "Chest base", "after": ["chest"],
+     "steps": [["chest_base", 0], ["chest_base", 1], ["chest_base", 2], ["chest_base", 3], ["chest_base", 4], ["chest_base", 5], ["chest_base", 6], ["chest_base", 7], ["chest_base", 8], ["chest_base", 9]]},
+    {"id": "chest_base_legs", "title": "Chest base legs", "after": ["chest_base"],
+     "steps": [["chest_base", 10], ["chest_base", 11], ["chest_base", 12], ["chest_base", 13], ["chest_base", 14], ["chest_base", 15], ["chest_base", 16], ["chest_base", 17], ["chest_base", 18], ["chest_base", 19], ["chest_base", 20], ["chest_base", 21], ["chest_base", 22], ["chest_base", 23], ["chest_base", 24], ["chest_base", 25], ["chest_base", 26], ["chest_base", 27], ["chest_base", 28], ["chest_base", 29]]},
+    {"id": "chest_base_floor", "title": "Chest base floor", "after": ["chest_base_legs"],
+     "steps": [["chest_base", 30], ["chest_base", 31], ["chest_base", 32], ["chest_base", 33], ["chest_base", 34], ["chest_base", 35], ["chest_base", 36], ["chest_base", 37], ["chest_base", 38], ["chest_base", 39], ["chest_base", 40], ["chest_base", 41], ["chest_base", 42], ["chest_base", 43], ["chest_base", 44], ["chest_base", 45], ["chest_base", 46], ["chest_base", 47], ["chest_base", 48]]},
+    {"id": "core_shell", "title": "Power core shell", "after": ["chest"],
+     "steps": [["power_core", 0], ["power_core", 1], ["power_core", 2]]},
     {"id": "core_coils", "title": "Power core coils", "after": ["chest"],
      "steps": [["core_coil_1", 0], ["core_coil_1", 1], ["core_coil_1", 2], ["core_coil_1", 3], ["core_coil_1", 4], ["core_coil_1", 5], ["core_coil_1", 6], ["core_coil_1", 7], ["core_lead_1", 0], ["core_lead_1", 1], ["core_cap", 0], ["core_coil_2", 0], ["core_coil_3", 0], ["core_coil_4", 0], ["core_coil_2", 1], ["core_coil_3", 1], ["core_coil_4", 1], ["core_coil_2", 2], ["core_coil_3", 2], ["core_coil_4", 2], ["core_coil_2", 3], ["core_coil_3", 3], ["core_coil_4", 3], ["core_coil_2", 4], ["core_coil_3", 4], ["core_coil_4", 4], ["core_coil_2", 5], ["core_coil_3", 5], ["core_coil_4", 5], ["core_coil_2", 6], ["core_coil_3", 6], ["core_coil_4", 6], ["core_coil_2", 7], ["core_coil_3", 7], ["core_coil_4", 7], ["core_lead_2", 0], ["core_lead_3", 0], ["core_lead_4", 0], ["core_lead_2", 1], ["core_lead_3", 1], ["core_lead_4", 1]]},
-    {"id": "core", "title": "Core delivery", "after": ["chest"],
+    {"id": "core", "title": "Core delivery", "after": ["chest", "core_shell"],
      "steps": [["chest", 1], ["chest", 2], ["chest", 3]]},
     {"id": "backpack", "title": "Backpack delivery", "after": ["core"],
      "steps": [["chest", 4], ["chest", 5], ["chest", 6], ["chest", 7], ["chest", 8], ["chest", 9]]},
@@ -76,7 +88,7 @@
     "arm_delivery": {"title": "Open both gantries and crane the arm to its shoulder", "machines": ["service_crane", "workshop_access"], "first": ["chest", 11]}
   },
   "reference": {
-    "title": "Recovery and undo",
-    "steps": [["left_leg", 13, "Left leg: supported construction recovery"], ["pelvis", 12, "Left hip: reacquire support and recover"], ["right_leg", 14, "Right leg: supported construction recovery"], ["pelvis", 24, "Right hip: reacquire support and recover"]]
+    "title": "Recovery",
+    "steps": [["left_leg", 13, "Left leg: supported construction recovery"], ["pelvis", 12, "Left hip: lower the unfastened leg"], ["right_leg", 14, "Right leg: supported construction recovery"], ["pelvis", 24, "Right hip: lower the unfastened leg"]]
   }
 }

@@ -164,8 +164,7 @@ func placement_error(owner: String, sid: String) -> String:
 ## reason while the condition fails, or while a machine it reads is moving.
 ## Gates refuse actions; they are not save invariants. A filled slot also holds
 ## its machines in that state (`_broken_gate`), unless the slot says
-## `fitting_only`: a bolt fitted on the raised, rolled leg lets it turn back, but
-## comes off only there (`undo`).
+## `fitting_only`: a bolt fitted on the raised, rolled leg lets it turn back.
 func slot_state_error(owner: String, sid: String) -> String:
 	if game == null or not game.model.assemblies.has(owner):return ""
 	var spec: Dictionary = game.model.slot_definition(owner,sid)
@@ -206,21 +205,7 @@ func _broken_gate(key: String, states: Dictionary) -> String:
 	for gate in _gate_index().get(key,[]):
 		if str(game.model.assemblies[gate.owner].slots[gate.slot]).is_empty():continue
 		if Objectives.proves(game,gate.condition) and not Objectives.proves(game,gate.condition,states):
-			var fixed := _fixed_on(gate.owner,gate.slot)
-			if not fixed.is_empty():return "Carry on with the build: the "+_gate_label(gate.owner,fixed)+" can't come off."
-			return "Remove the "+_gate_label(gate.owner,gate.slot)+" first."
-	return ""
-
-## `sid`, or the filled slot fitted over it, that the player can't take off
-## again (a landed crane load): a refusal must not ask for its removal.
-func _fixed_on(owner: String, sid: String) -> String:
-	var slots: Dictionary = game.model.assemblies[owner].slots
-	var over: Array[String] = [sid]
-	for each in over:
-		if game.model.slot_definition(owner,each).get("undo_requires_support","") == "crane_rigging":return each
-		for other in slots:
-			if other in over or str(slots[other]).is_empty():continue
-			if each in game.model.slot_definition(owner,str(other)).get("requires",[]):over.append(str(other))
+			return "Leave the "+_gate_label(gate.owner,gate.slot)+" in place."
 	return ""
 
 ## A control may not leave a state that a filled slot's gate depends on.
@@ -234,13 +219,9 @@ func state_hold_error(machine: Object, next_state: Dictionary) -> String:
 	after.merge(next_state,true)
 	return _broken_gate(id,{id:after})
 
-## Undoing `owner`'s last step (or emptying `sid`) may not empty a slot that a
-## filled gate names.
-func undo_gate_error(owner: String, sid: String = "") -> String:
-	if game == null or not game.model.assemblies.has(owner):return ""
-	var history: Array = game.model.assemblies[owner].history
-	if sid.is_empty() and history.is_empty():return ""
-	var named: String = owner+"/"+(sid if not sid.is_empty() else str(history.back().slot))
+## A machine must not lift a seat another filled slot depends on.
+func removal_gate_error(owner: String, sid: String) -> String:
+	var named: String = owner+"/"+sid
 	return _broken_gate("slot:"+named,{"slot:"+named:false})
 
 ## A slot's thing inside a refusal: its plain name, lower-cased as in a
@@ -314,21 +295,6 @@ func state_gate_errors() -> Array[String]:
 			if not Objectives.proves(game,gate.condition):errors.append("State gate fails for filled slot "+key+".")
 	return errors
 
-func undo(owner: String) -> Dictionary:
-	var gate: String = undo_gate_error(owner)
-	if not gate.is_empty():return {"handled":true,"error":gate}
-	for equipment in all():
-		var result: Dictionary = equipment.undo(owner)
-		if result.get("handled",false):return result
-	# What goes on only in one state comes off only there, or it couldn't go back on.
-	var history: Array = game.model.assemblies[owner].history if game != null and game.model.assemblies.has(owner) else []
-	if not history.is_empty() and game.model.slot_definition(owner,str(history.back().slot)).get("fitting_only",false):
-		gate = slot_state_error(owner,str(history.back().slot))
-		# Seated in its parent, the owner can't be brought back to that state.
-		if not gate.is_empty() and not str(game.model.assemblies[owner].parent).is_empty():
-			gate = "Leave the %s on." % Names.inline(Names.part(game.model,str(game.model.slot_definition(owner,str(history.back().slot)).accepts)))
-	return {"handled":not gate.is_empty(),"error":gate}
-
 ## The handling equipment's status is included for confirmation feedback.
 func drop() -> Dictionary:
 	for equipment in all():
@@ -337,6 +303,13 @@ func drop() -> Dictionary:
 			result["status"] = equipment.status_text()
 			return result
 	return {"handled":false,"error":""}
+
+## The build to move before `build` can be worked on on `station`, or "".
+func in_the_way(build: String, station: String) -> String:
+	for equipment in all():
+		var other: String = equipment.in_the_way(build,station)
+		if not other.is_empty():return other
+	return ""
 
 ## The controls a refusal names, whichever machine gave it.
 func refusal_controls(reason: String) -> Array[Dictionary]:
@@ -416,8 +389,8 @@ func save_capture(skipped: Array = []) -> Dictionary:
 		var moving: bool = equipment.get("moving") == true
 		var state: Dictionary = (_rest[id] if moving and _rest.has(id) and not equipment.saves_in_motion() else equipment.capture()).duplicate(true)
 		if moving and equipment.saves_in_motion():
-			state.moving = false
-			state.blocked_reason = ""
+			for still in [["moving",false],["blocked_reason",""]]:
+				if state.has(still[0]):state[still[0]] = still[1]
 		result[id] = state
 	return result
 
