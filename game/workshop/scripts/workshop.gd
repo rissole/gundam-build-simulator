@@ -449,8 +449,9 @@ func build_label(id: String) -> String:
 	for build in config.builds:
 		if build.id == id:
 			var definition: Dictionary = model.definitions.assemblies[build.definition]
-			# Made on one machine only, it is just its first piece until a second is on.
-			if definition.has("only_station") and model.assemblies[id].history.is_empty():return model.definitions.parts[definition.slots[definition.root_slot].accepts].title
+			if model.bare_piece(id):return model.definitions.parts[definition.slots[definition.root_slot].accepts].title
+			# Its first piece's number is not its own.
+			if definition.has("only_station"):return build.label
 			var family: String = definition.get("part_id",model.definitions.parts[definition.slots[definition.root_slot].accepts].family)
 			return family+" · "+build.get("label",definition.get("title",id))
 	if model.assemblies.has(id):return model.definitions.assemblies[model.assemblies[id].definition].get("title",id)

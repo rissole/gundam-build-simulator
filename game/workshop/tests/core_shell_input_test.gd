@@ -24,6 +24,7 @@ func run() -> void:
 	for page in [1,2]:
 		for sid in game.runtime.definition(SHELL).manual[page].objectives.map(func(row):return row.slots).reduce(func(a,b):return a+b,[]):await put(sid)
 		expect(page_done(SHELL,page),"page %d is done"%(page+1))
+	expect(game.build_label(SHELL) == "Core shell","the finished shell goes by its name alone: "+game.build_label(SHELL))
 	await saved("the finished shell")
 	await on_its_stand()
 	finish("CORE_SHELL_INPUT")
@@ -42,6 +43,10 @@ func insert() -> void:
 	var button: Dictionary = supports.controls().filter(func(entry):return entry.get("cycle_templates",false))[0]
 	await aim("in front of INSERT",button.point,Vector3(-1.05,.05,12.0))
 	driver.tap(KEY_E);await frames(4)
+
+## Whether the manual's cue is on INSERT.
+func insert_lit() -> bool:
+	return game.manual_control_guidance.asked_entries().any(func(entry):return entry.get("cycle_templates",false))
 
 func aim_rail() -> bool:
 	var body: Node3D = game.bodies[SHELL]
@@ -136,16 +141,18 @@ func keel_rails() -> void:
 	await frames(60)
 	expect(game.bodies[SHELL].global_transform.is_equal_approx(home),"the bare rail stands still on its shelf")
 	expect(game.components.shelf_of(SHELL) == game.bins["pc-201"],"and that is its own place on the shelf, not the floor in front "+str(home.origin))
-	expect((await cue()).work == "template:core","INSERT is the first thing to do")
+	expect((await cue()).work == "template:core" and insert_lit(),"INSERT is the first thing to do, and glows")
 	expect(saddles.station_error() == Saddles.INSERT_FIRST and saddles.refusal_controls(Saddles.INSERT_FIRST).size() == 1,"without the core supports the saddles refuse, and INSERT lights")
-	await insert()
-	expect(supports.template == "core","E at INSERT fits the core supports "+shown())
-	var lit := await cue()
-	expect(lit.work == "load" and lit.fetch.any(func(row):return row.get("build","") == SHELL),"then the narrow keel rail glows on its shelf "+str(lit).left(200))
 	expect(await aim_rail(),"the rail can be aimed at on its shelf: "+shown())
+	expect(shown() == "PC-201 · Narrow keel rail" and key_line() == "E Carry","there it is a part like any other: "+shown().replace("\n"," | ")+" / "+key_line())
 	driver.tap(KEY_E);await frames(3)
 	expect(at(SHELL) == "held","E takes it "+toast()+" "+game.automation.access_error()+" "+str(target()).left(400))
-	lit = await cue()
+	# Taken before INSERT is pressed (review 2026-12-26: nothing was lit then).
+	expect(insert_lit(),"with the rail in hand already, INSERT still glows")
+	expect(await aim_saddles() and shown() == "Heavy module rig\n"+Saddles.INSERT_FIRST,"the saddles send its bearer to INSERT: "+shown().replace("\n"," | "))
+	await insert()
+	expect(supports.template == "core" and at(SHELL) == "held","E at INSERT fits the core supports, the rail still in hand: "+shown())
+	var lit := await cue()
 	expect(lit.place.any(func(row):return row.get("station","") == Saddles.RIG),"with it in hand the saddles glow")
 	expect(["prep","wing"].all(func(id):return not game.station_accepts(id,SHELL)),"no bench stand takes it")
 	expect(await aim_saddles(),"the saddles can be aimed at from the floor: "+shown())

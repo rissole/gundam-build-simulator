@@ -85,8 +85,7 @@ static var _size: RegEx = RegEx.create_from_string("^[MØ]?\\d+(\\s*[×/]\\s*\\d
 static func assembly(model, id: String) -> String:
 	if not model.assemblies.has(id):return id
 	var definition: Dictionary = model.definitions.assemblies.get(model.assemblies[id].definition,{})
-	# Made on one machine only, it is just its first piece until a second is on.
-	if definition.has("only_station") and model.assemblies[id].history.is_empty():return part(model,definition.slots[definition.root_slot].accepts)
+	if model.bare_piece(id):return part(model,definition.slots[definition.root_slot].accepts)
 	return str(definition.get("short_title",short(str(definition.get("title",id)))))
 
 ## The machine or place a support id stands for ("crane", "toe carriage").

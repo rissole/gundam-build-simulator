@@ -103,7 +103,7 @@ func action_error(action: String) -> String:return "" if action == "undo_shell" 
 
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func manual_subject(_objective: Dictionary) -> String:return "Heavy module rig"
-func command_label(_action: String, _task: String = "") -> String:return "set the narrow keel rail on the saddles"
+func command_label(_action: String, _task: String = "") -> String:return "Set the narrow keel rail on the saddles"
 func manual_state() -> Dictionary:return {"loaded":_location().trim_prefix("station:").trim_prefix("support:") in places}
 func manual_effect(objective: Dictionary) -> Dictionary:return {"loaded":true} if objective.get("command","") == LOAD else {}
 func manual_control_actions(_objective: Dictionary) -> Array:return []

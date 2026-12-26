@@ -400,7 +400,8 @@ func action_error(action: String) -> String:
 		var clamps=game.equipment.get_equipment("core_clamps") if selected=="core" and template!=selected else null
 		var place: String=clamps.place_error() if clamps!=null else ""
 		if not place.is_empty():return place
-		return game.hands.error(equipment_id)
+		# A push of a button, done with a part in the arms too: the rail its supports are for.
+		return "" if game.model.hands_occupied() else game.hands.error(equipment_id)
 	if action=="stop":return ""  # a stop with nothing moving does nothing
 	if action.begins_with("lock:"):
 		var key=action.get_slice(":",1)

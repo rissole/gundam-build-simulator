@@ -473,7 +473,7 @@ func present_target(access_error: String) -> void:
 			pickup_target = true
 			caption = game.build_label(game.target.build)
 			# Only the exception is named: a finished assembly needs no label.
-			detail = "" if game.build_prepared(game.target.build) else "Unfinished"
+			detail = "" if game.build_prepared(game.target.build) or game.model.bare_piece(game.target.build) else "Unfinished"
 			if not game.model.hands_occupied():
 				action_key = "E"
 				action_label = "Carry"
@@ -489,6 +489,7 @@ func present_target(access_error: String) -> void:
 			else:detail = "Set down the %s first." % _in_hands()
 		"prep":
 			caption = Names.obstacle(game.model,game.stations[game.target.station]) if _machine_place() else "Workbench stand"
+			caption = caption.left(1).to_upper()+caption.substr(1)
 			usable = true
 		"mount":
 			caption = game.model.slot_definition(game.target.owner,game.target.mount).get("label",game.target.mount)
