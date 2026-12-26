@@ -144,12 +144,16 @@ func take_off(kind: String, wanted: String = "") -> String:
 	var match_uid: Array=stacks.filter(func(stack):return wanted.is_empty() or stack.uids.back()==wanted)
 	if match_uid.is_empty():expect(false,kind+" is available at the manual's cue");return ""
 	var entry: Dictionary=match_uid.front()
-	var middle: Vector3=trolley._box_of(entry).get_center()
+	var bounds: AABB=trolley._box_of(entry)
+	var middle:=bounds.get_center()
+	# The centre of a brick in a full row can be behind the next one.
+	if entry.at=="top":middle.y=bounds.end.y-minf(bounds.size.y*.1,.005)
 	var uid: String=entry.uids.back()
 	var sources: Array=game.manual_placement_guidance._part_sources(kind)
 	expect(sources.size()==stacks.size() and sources==trolley.manual_sources(kind) and sources.any(func(source):return source.get("trolley","")==uid),"out of the hall the manual points at the %s on it"%kind)
 	for at in standing([beside(middle.x,1.35),beside(1.35,0),beside(-1.35,0)] if entry.at=="rack" else [beside(middle.x,-1.3),beside(1.45,0),beside(-1.45,0),beside(middle.x,1.4)]):
 		await driver.stage_aim("beside the trolley",trolley.to_global(middle),at,6)
+		driver.look(trolley.to_global(middle))
 		if aimed("take:"+uid):break
 	expect(aimed("take:"+uid) and game.targeting.offered_key=="E" and game.manual_placement_guidance._previewed({"trolley":uid}),"the %s is offered, the manual's glow at rest: %s"%[kind,str(game.target.get("action",""))])
 	driver.tap(KEY_E);await frames(4)

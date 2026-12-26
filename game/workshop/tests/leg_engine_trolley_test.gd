@@ -29,7 +29,8 @@ func run() -> void:
 		if not await put(BRICK,"top",-.4+.2*(brick%5),-.95):finish();return
 	expect(trolley.pieces()==12,"all twelve bricks lie on it: %d"%trolley.pieces())
 	if not await grab(1):finish();return
-	var there:=await push_to(Vector3(20.5,0,7.2))
+	# Park in front of Workbench 2, leaving the approach to Workbench 1 clear.
+	var there:=await push_to(Vector3(19.25,0,5.75))
 	await let_go()
 	expect(there and trolley.pieces()==12,"all twelve wheeled from aisle 1 to the benches: "+str(trolley.global_position))
 	if not there:finish();return

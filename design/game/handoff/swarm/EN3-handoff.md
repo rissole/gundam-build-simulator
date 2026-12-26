@@ -29,7 +29,7 @@ Facts about the parts, shelves and frame: [EN1-handoff.md](EN1-handoff.md). Desi
 - **Tests:** `leg_engine_bench_test`, `leg_engine_throttle_test`, `leg_engine_chamber_test`, `leg_engine_bell_test`, `leg_engine_head_test`: every place by real input;
   `tests/kit/leg_engine_bench.gd` builds any run of pages, the ones before supplied. `cue_leg_engine*`, `test_leg_engine_parts`, `leg_engine_storage_test`.
 - **Pictures:** `engine-*` places in `tools/look_places.json`; `turned` there swings a bench's work round.
-- **Outside EN3.** Keep EN4 paused. The user still has to decide how to carry the finished engine into the leg and whether the second one can arrive built. The two sets of stock remain. The player chose look A. Apply only `fcc1f5c5` from `swarm/LK1`, without the lamps.
+- **Outside EN3.** Keep EN4 paused. The user still has to decide how to carry the finished engine into the leg and whether the second one can arrive built. The two sets of stock remain. The player chose look A.
 
 ## Review fixes in `swarm/EN3` (REV)
 
@@ -38,10 +38,14 @@ Facts about the parts, shelves and frame: [EN1-handoff.md](EN1-handoff.md). Desi
 - The manual audit found the first page previously asked the player to bolt down the guide before fitting the bushes. Its goal now matches the existing order. No changed part counts, prerequisites or page order.
 - The coordinator owns the checklist, board, state, shared generator reconciliation and merge. Review this commit before merging. Player feedback and rendered presentation are outstanding.
 
+### Look A
+
+Only `fcc1f5c5` from `swarm/LK1` was cherry-picked as `1d9206c8`. Bright machined steel on the moving works, milled faces and lighter castings come from `author_leg_engine.py` and `robot_kit_finish.gd`. No lamps. The four changed GLBs (fire, head, shell, turned) match A byte for byte. Against the checkpoint `8a57d4e3`, 22 primitive material assignments changed and geometry, binary buffers and node transforms are identical. `test_leg_engine_parts` passed all six checks again, including regeneration.
+
 ### Recovery checkpoint
 
 - The data/text review and generator checks passed. The 27-page audit (`test_leg_engine_parts`) passed. `leg_engine_arc_test` followed the arc through each of six seats and clicked each part into place. Shorten repeat checks after its runtime warning and rerun.
-- Recheck the trolley pickup from beside the shelf, the orientation cog's side view and the new manual cue checks. Then verify look A's generated models and all changes on the branch run before review.
+- The loaded trolley trip passed 57 checks, including two clicked placements from the shelf stock. The manual cue unit test passed 74 checks. Recheck the orientation cog side view. Both screw seats are hidden at the old mark. A partial turn exposes the nearer one, which then wins the aim.
 
 ### Changes to player text for the coordinator
 
