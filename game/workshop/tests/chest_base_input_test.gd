@@ -63,7 +63,7 @@ func quarter(frame: Transform3D) -> float:return rad_to_deg(frame.basis.get_eule
 func first_beam() -> bool:
 	var error: String=await teleport_to_crane()
 	expect(error.is_empty() and ride.rider()!=null and crane.task=="side_beam_1","the teleporter puts the rider aboard for the first beam: "+error)
-	await board();driver.look(ride.operate_cap.global_position);driver.tap(KEY_E);await frames(2)
+	await board();ride.controls_ui.shut();await frames(2);driver.look(ride.operate_cap.global_position);driver.tap(KEY_E);await frames(2)
 	expect(ride.controls_ui.is_open,"E at the platform's controls opens them")
 	var pickup: Vector3=ride._pickup_beam().origin
 	if not await fly_legs([[Vector3(ride.hook.x,CRUISE,ride.hook.z),"the rise"],[Vector3(ride.hook.x,CRUISE,ROUND_Z),"the turn before the gantry"],[Vector3(pickup.x,CRUISE,ROUND_Z),"the way round the left lift"],

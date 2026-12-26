@@ -1580,11 +1580,11 @@
         },
         "side_beam_1": {
           "side": [
-            0.707107,
+            0.5,
             0,
-            -0.707107
+            -0.866025
           ],
-          "offset": 2.9,
+          "offset": 2.6,
           "deck_y": -1.81,
           "boarding_offset": [
             0.02,
@@ -1862,7 +1862,7 @@
         ]
       },
       "chest_beam_rack": {
-        "title": "Chest beam rack",
+        "title": "Chest rack",
         "supports": [
           "chest_beam_rack_1",
           "chest_beam_rack_2"

@@ -22,8 +22,8 @@ BUILD, ROOT_UID, SUB = "chest_base", "CH-101__001", "base"
 # `order`'s order; the next ones join here. The manual follows one crane trip a page
 # (scripts/manual_objectives.gd `machine_scope`), so a page with two loads is two.
 PAGES = {
-    "first": [("First beam", 1, "Crane the first side beam from the chest beam rack onto the chest lift.", [.7, .8, 1], [0, 1, 0]),
-              ("Second beam", 1, "Crane the second side beam from the chest beam rack onto the chest lift.", [.7, .8, 1], [0, 1, 0])],
+    "first": [("First beam", 1, "Crane the first side beam from the chest rack onto the chest lift.", [.7, .8, 1], [0, 1, 0]),
+              ("Second beam", 1, "Crane the second side beam from the chest rack onto the chest lift.", [.7, .8, 1], [0, 1, 0])],
 }
 LIFT, RIGGING = "chest_lift_bed", "crane_rigging"
 # A support nobody sees: a stage that starts later passed the base over (scripts/chest_lift.gd).

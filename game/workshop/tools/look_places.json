@@ -1874,10 +1874,10 @@
   },
   {
    "id": "chest-beams-rack",
-   "title": "Both side beams in their rack, as the player comes for the first",
+   "title": "Both side beams on the chest rack, as the player comes for the first",
    "stage": "chest_base",
-   "feet": [-3.4, 0, 30.6],
-   "look": [-6.0, 0.4, 33.4]
+   "feet": [-8.1, 0, 30.1],
+   "look": [-10.4, 0.35, 31.9]
   },
   {
    "id": "chest-beam-air",
