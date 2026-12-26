@@ -433,27 +433,28 @@ New player text (object to any in play):
 
 ## Floor hoist — 2026-12-26
 
-A hand-pushed hoist for the chest's heavy parts, swarm packet FH1/FH2. Tested with real keys and mouse; not played. The racks its first parts come
-from are on another branch, so here it lifts nothing yet.
+A hand-pushed hoist for the chest's heavy parts. Tested with real keys and mouse; not played. It stands before the low rack west of the chest
+stand, its hook pointing at the two rear feet. It takes both of them (CH-107), the bottom plate over them (CH-363) and the two side plates beside
+them (CH-367-L, -R).
 
-- [ ] **Load** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to** the yellow and slate hoist south-east of the chest lift; it stands there
-  as soon as the stage loads. Take its bar (hold E, W A S D), pump the handle (hold E, mouse up and down), let the hook down with the black knob (hold
-  E, turn with the mouse). **Judge:** does it feel like a heavy machine you have in hand, or like work?
-- [ ] Once the racks are in, the same stage: take a rear foot (CH-107) out of the low rack and stand it on the floor. **Judge:** could you tell what to
-  do next at every moment without help?
+- [ ] **Load** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to** the yellow and slate hoist before the low rack; it stands there as
+  soon as the stage loads. Take its bar (hold E, W A S D) and back it out, pump the handle (hold E, mouse up and down), let the hook down with the
+  black knob (hold E, turn with the mouse). **Judge:** does it feel like a heavy machine you have in hand, or like work?
+- [ ] The same stage and place: pump the hook over the rear feet, roll in, hook the upper foot on, draw it out and stand it on the floor. **Judge:**
+  could you tell what to do next at every moment without help?
 
 New text:
 - "Floor hoist" with Push, Pump, Lower; the part's name with Hook on, Unhook.
 - On the prompt: "Roll the hook over the <part>.", "Lower the hook to the <part>.", "Pump the hook up over the <part>.", "Lower the <part> to the floor
   first.", "Pump the <part> off the floor, or unhook it."
 - When something stops it: "Roll the floor hoist clear of the <thing>.", "Step clear of the hoist's arm.", "Roll the floor hoist over flat floor.",
-  "Roll the <part> over flat floor.", "Raise the chest lift first." at the open pit (as for the mobile platform), "Roll the floor hoist clear." from
-  another machine.
+  "Roll the <part> over flat floor.", "Roll the <part> off the <machine>." over the parts trolley, the mobile platform or anything else that can move,
+  "Raise the chest lift first." at the open pit (as for the mobile platform), "Roll the floor hoist clear." from another machine.
 - On the chest lift's Down: "Roll the floor hoist off the lift.", "Lift the <part> off the lift with the floor hoist."
 
 ## Chest's largest parts on floor racks — 2026-12-26
 
-Four racks, bolted into one L west of the chest and core stands, hold the 39 pieces that don't fit aisle 6. The two build trestles wait behind the north rack. The six leg members stand on one floor frame. The pieces can't be lifted yet: the chest's build steps, the floor hoist and its crane trips are separate work.
+Four racks, bolted into one L west of the chest and core stands, hold the 39 pieces that don't fit aisle 6. The two build trestles wait behind the north rack. The six leg members stand on one floor frame. The floor hoist lifts five of them (CH-107 twice, CH-363, CH-367-L and -R; see "Floor hoist"); the rest wait for the chest's build steps and crane trips.
 
 Load "Left-foot frame" (`./play.command -- --stage=foot`). It shows as soon as the stage loads.
 

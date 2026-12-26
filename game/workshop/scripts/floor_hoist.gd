@@ -909,11 +909,12 @@ func _say(sound: String, volume: float) -> void:
 func saves_in_motion() -> bool:return true
 
 func capture() -> Dictionary:
-	if _dirty:_reconcile()
+	# A part the model took off the hook this tick is no load any more (_reconcile).
+	var held := load_uid if game.model.items.has(load_uid) and game.model.items[load_uid].location == "support:"+SUPPORT else ""
 	var stands: Array = []
 	for uid in laid:
 		var at: Transform3D = laid[uid];stands.append({"uid":uid,"at":[at.origin.x,at.origin.y,at.origin.z,at.basis.get_euler().y]})
-	return {"version":1,"at":[global_position.x,global_position.z,global_rotation.y],"height":height,"load":load_uid,"seated":seated,"turned":_yaw_from,"laid":stands}
+	return {"version":1,"at":[global_position.x,global_position.z,global_rotation.y],"height":height,"load":held,"seated":seated and not held.is_empty(),"turned":_yaw_from,"laid":stands}
 
 func validate(saved: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	if not PoseCodec.same_keys(saved,["version","at","height","load","seated","turned","laid"]) or saved.version != 1:return ["Invalid floor hoist snapshot."]

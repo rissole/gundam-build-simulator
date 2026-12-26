@@ -1877,14 +1877,14 @@
    "title": "Floor hoist at its home, from 3 m",
    "stage": "foot",
    "feet": [
-    -7.1,
+    -6.7,
     0,
-    13.0
+    22.5
    ],
    "look": [
-    -4.2,
+    -9.0,
     0.9,
-    14.6
+    24.6
    ]
   },
   {
@@ -1892,14 +1892,14 @@
    "title": "Floor hoist's pump, valve and bar, from behind the bar",
    "stage": "foot",
    "feet": [
-    -4.0,
+    -7.2,
     0,
-    16.0
+    24.43
    ],
    "look": [
-    -4.2,
+    -8.0,
     0.75,
-    15.2
+    24.63
    ]
   },
   {
@@ -2010,8 +2010,16 @@
    "id": "racks-chest-hoist",
    "title": "Chest rack B1, hoist bay and slots",
    "stage": "foot",
-   "feet": [-7.9, 0, 24.0],
-   "look": [-10.6, 0.7, 25.4]
+   "feet": [
+    -8.7,
+    0,
+    26.0
+   ],
+   "look": [
+    -10.7,
+    0.6,
+    24.9
+   ]
   },
   {
    "id": "racks-chest-plates",
