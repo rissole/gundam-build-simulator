@@ -3,6 +3,7 @@ extends "res://tests/chest_base_hoist_input_test.gd"
 ## first one driven out into the aisle, lowered over the blade of its shoe, let go; Z hooks it on again.
 ## Supplied: the pages before and the drive from the aisle to the lift.
 var first:=true
+var part:="leg post"
 
 func run() -> void:
 	page_title="Leg posts"
@@ -18,16 +19,10 @@ func bring(sid: String, last: bool) -> bool:
 		if found.has("hook"):uid=found.hook
 	expect(lit.fetch.any(func(found):return found.has("hook")) and lit.fetch.any(func(found):return found.has("push")),"%s: its part and the hoist's bar glow: %s"%[sid,str(lit.fetch).left(200)])
 	if uid.is_empty():return false
-	var out:=Vector3(signf(game.components.slot_point(BASE,sid).x+7.4),0,0);var aside:=Vector3(0,0,signf(game.components.slot_point(BASE,sid).z-10.4))
-	var round: Vector3=game.components.slot_point(BASE,sid)*Vector3(1,0,1)+out*.5+aside*.95+Vector3.UP*.05
-	expect((await asks(sid,round)).contains("Hook the leg post on the floor hoist."),"with nothing on the hook the place asks for it: "+shown())
-	var at: Transform3D=hoist._stands(uid);var front: Vector3=game.bins["ch-111"].global_basis.z
-	await stood(at.origin,front,at.origin.y+hoist._reach(uid))
-	expect(hoist._depth(hoist.global_transform)<.03 and hoist._hook_error(uid).is_empty(),"the hook is over the post on its shelf: %s %s"%[hoist._hook_error(uid),hoist._met])
-	expect(hoist._pin.visible and not hoist._eyes[0].visible,"the lift pin shows in its cross hole, no eyes")
-	await hook_on(beside())
+	var out:=way_in(sid);var round:=before(sid)
+	expect((await asks(sid,round)).contains("Hook the %s on the floor hoist."%part),"with nothing on the hook the place asks for it: "+shown())
+	await fetch()
 	if hoist.load_uid!=uid:return false
-	if first:await out_of_aisle(front)
 	first=false
 	var home: Transform3D=hoist._home_in(BASE,sid,uid)
 	# In front of its place and too low; then over it.
@@ -37,18 +32,18 @@ func bring(sid: String, last: bool) -> bool:
 	expect(lit.fetch.is_empty() and lit.place.any(func(row):return row.get("sid","")==sid),"%s: its place glows with the post on the hook: %s"%[sid,str(lit).left(300)])
 	for turn in 3:
 		if absf(hoist._askew(hoist._hang()))<=.3:break
-		expect((await asks(sid,round)).contains("Turn the leg post."),"hanging across, the place says to turn it: "+shown())
+		expect((await asks(sid,round)).contains("Turn the %s."%part),"hanging across, the place says to turn it: "+shown())
 		await aim("turn:",eyes,beside());await driver.tap(KEY_E);await ticks(240)
 	expect(absf(hoist._askew(hoist._hang()))<.05,"turned, it hangs as it goes in: %.2f"%hoist._askew(hoist._hang()))
 	said.clear();await push(KEY_W,func():return not said.is_empty(),240)
-	expect(said==["Pump the leg post up over its place."],"rolled in too low, the hoist says so: "+str(said))
-	expect((await asks(sid,round)).contains("Pump the leg post up over its place."),"and so does the place: "+shown())
+	expect(said==["Pump the %s up over its place."%part],"rolled in too low, the hoist says so: "+str(said))
+	expect((await asks(sid,round)).contains("Pump the %s up over its place."%part),"and so does the place: "+shown())
 	await push(KEY_S,func():return hoist._flat(hoist._beside(hoist._hang())).length()>.55,240)
 	await pump(func():return hoist._along(hoist._hang())>.30,12)
 	said.clear();await ticks(120)
 	await push(KEY_W,func():return hoist.lets_in(BASE,sid),300)
 	expect(hoist.lets_in(BASE,sid) and (await cue()).place.any(func(row):return row.sid==sid and row.get("ready",false)),"over its blade, its place turns green: %.2f up, %s, %s"%[hoist._along(hoist._hang()),hoist._beside(hoist._hang()),said])
-	expect((await asks(sid,round)).contains("Lower the leg post in."),"and says to lower it: "+shown())
+	expect((await asks(sid,round)).contains("Lower the %s in."%part),"and says to lower it: "+shown())
 	if last:await saved("the post over its blade")
 	await let_down(func():return hoist.seated,1200)
 	expect(hoist.home_in() and said.is_empty(),"let down, it goes home: %s %s"%[hoist._hang().origin-home.origin,said])
@@ -65,6 +60,22 @@ func bring(sid: String, last: bool) -> bool:
 	said.clear();await push(KEY_S,func():return hoist._flat(hoist.hook()-home.origin).length()>1.2,300)
 	expect(hoist._flat(hoist.hook()-home.origin).length()>1.1 and said.is_empty(),"and the hoist rolls away empty: "+str(said))
 	return game.model.assemblies[BASE].slots[sid]==uid
+
+## The side the hoist comes from, and where the player stands to look at the place.
+func way_in(sid: String) -> Vector3:return Vector3(signf(game.components.slot_point(BASE,sid).x+7.4),0,0)
+func before(sid: String) -> Vector3:
+	var at: Vector3=game.components.slot_point(BASE,sid)
+	return at*Vector3(1,0,1)+way_in(sid)*.5+Vector3(0,.05,signf(at.z-10.4)*.95)
+
+## Hung on the hoist where it waits.
+func fetch() -> void:
+	var at: Transform3D=hoist._stands(uid);var front: Vector3=game.bins["ch-111"].global_basis.z
+	await stood(at.origin,front,at.origin.y+hoist._reach(uid))
+	expect(hoist._depth(hoist.global_transform)<.03 and hoist._hook_error(uid).is_empty(),"the hook is over the post on its shelf: %s %s"%[hoist._hook_error(uid),hoist._met])
+	expect(hoist._pin.visible and not hoist._eyes[0].visible,"the lift pin shows in its cross hole, no eyes")
+	await hook_on(beside())
+	if hoist.load_uid!=uid:return
+	if first:await out_of_aisle(front)
 
 ## Pumped off its shelf, rolled back out of the bay and turned to face the way out of the aisle.
 func out_of_aisle(front: Vector3) -> void:

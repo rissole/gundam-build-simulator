@@ -126,7 +126,21 @@
       "title": "Chest base",
       "group": "torso",
       "modules": ["chest"],
-      "you_do": "Build the chest's base on the chest lift."
+      "you_do": "Lay the beams, keel and floor of the chest's base on the chest lift."
+    },
+    {
+      "id": "chest_base_legs",
+      "title": "Chest base legs",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Stand the four legs, the spine and the ledges on the chest's base."
+    },
+    {
+      "id": "chest_base_floor",
+      "title": "Chest base floor",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the cockpit's track and floor over your head, then lower them."
     },
     {
       "id": "core_shell",

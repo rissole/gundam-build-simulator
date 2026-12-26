@@ -1,8 +1,9 @@
 extends "res://tests/kit/crane_ride_check.gd"
-## The chest base's spine by real input: a block and a head from the chest rack's row A,
-## down over the first tie rod. What comes before, and the trips between, are supplied.
+## The chest base's last crane loads by real input: two spine blocks and a head from the chest rack's
+## row A down over their tie rods, and the front floor from the rack behind the lift onto the gauge
+## bars. What comes before, and the trips between, are supplied.
 const BASE := "chest_base"
-const TRIPS := {"spine_block_1":"CH-131__001","spine_block_4":"CH-131__004","spine_head_1":"CH-132__001"}
+const TRIPS := {"spine_block_1":"CH-131__001","spine_block_4":"CH-131__004","spine_head_1":"CH-132__001","front_floor":"CH-127__001"}
 ## West of the left lift, the platform south of the hook clear of the closed gantry.
 const ROUND_Z := 17.0
 
@@ -19,5 +20,5 @@ func run() -> void:
 		expect(crane.next_trip()==trip and crane._ready_error(trip).is_empty(),"the crane goes for it next: "+crane.next_trip()+" "+crane._ready_error(trip))
 		ends_clear([trip],BASE);ways_clear([trip],BASE)
 		if not await ride_route(trip,ROUND_Z):break
-		expect(game.model.items[uid].location=="installed" and game.model.assemblies[BASE].slots[uid]==uid,uid+" is on its rod")
+		expect(game.model.items[uid].location=="installed" and game.model.assemblies[BASE].slots[uid]==uid,uid+" is in its place")
 	finish_as("CHEST_BASE_SPINE_INPUT")

@@ -773,6 +773,8 @@ def floor_hoist():
                 loads={"ch-222": dict(kg=266, normal=[0, 0, 1], eyes=[[.005, -.17, .19], [.005, .17, .19]]),
                        "ch-107": foot(1) | dict(copies={"CH-107__002": foot(-1)}),
                        "ch-111": dict(kg=101, normal=[0, 1, 0], eyes=[[0, .475, 0]], pin=.085),
+                       "ch-120-r": dict(kg=70, normal=[0, 1, 0], eyes=[[0, .055, 0]]),
+                       "ch-120-l": dict(kg=70, normal=[0, 1, 0], eyes=[[0, .055, 0]]),
                        "ch-363": dict(kg=172, normal=[0, 1, 0], eyes=[[-.192, .0125, .0125], [.192, .0125, .0125]]),
                        "ch-367-l": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]]),
                        "ch-367-r": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]])})
@@ -2201,7 +2203,7 @@ def chest_base_tasks(layout, data, park):
         # deeper in the rack: its platform hangs farther round, clear of the rack beside it.
         # `wait`: where it hangs for the rider, its spreader clear of the teleporter's pad.
         turn, offset, wait = {"side_beam_1":(35,2.6,[-.15,.035,2.0]),"side_beam_2":(45,2.9,[.02,.035,2.1]),
-                              "cross_beam_1":(55,3.3,[.02,.035,2.1]),"cross_beam_2":(50,2.9,[.02,.035,2.1])}.get(
+                              "cross_beam_1":(55,3.3,[.02,.035,2.1]),"cross_beam_2":(50,2.9,[.02,.035,2.1]),"front_floor":(20,3.3,[.02,.035,2.1])}.get(
                                   # The spine's hangs over the walkway south of row A, between the crane's column and the backpack's stand.
                                   key,(180-math.degrees(math.asin((-10.3-source[0])/2.6)),2.6,[0,.035,2.0]))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]

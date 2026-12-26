@@ -129,6 +129,9 @@ func setup(workshop: Node3D, layout: Node) -> void:
 
 func _base_at() -> String:return str(game.model.assemblies.get(BASE,{}).get("location","")).trim_prefix("support:")
 
+## The base's body while it lies on the frame: it goes along.
+func _base_body() -> AnimatableBody3D:return game.runtime.node(BASE) as AnimatableBody3D if _base_at() == BED else null
+
 ## The base lies where the crane's trips say, and goes with the frame. On the magnets
 ## the crane moves it. A stage that passed it over keeps it out of sight.
 func _sync_base() -> void:
@@ -241,13 +244,13 @@ func _last_piece() -> Array[Dictionary]:
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	return controls().filter(func(entry):return entry.action == "up") if reason == RAISE_FIRST else ([] as Array[Dictionary])
 
-# In the manual the crane's trips to it ask for Up while it is down (author_chest_build.py).
-const MANUAL_COMMANDS = ["up"]
+# In the manual the crane's trips to it ask for Up while it is down, and the finished floor for Down (author_chest_build.py).
+const MANUAL_COMMANDS = ["up","down"]
 func manual_commands() -> Array:return MANUAL_COMMANDS
-func command_label(action: String, _task: String = "") -> String:return "Raise the lift" if action == "up" else ""
+func command_label(action: String, _task: String = "") -> String:return {"up":"Raise the lift","down":"Lower the lift"}.get(action,"")
 func manual_subject(_objective: Dictionary) -> String:return "Chest lift"
-func manual_state() -> Dictionary:return {"raised":_at_stop(1)}
-func manual_effect(objective: Dictionary) -> Dictionary:return {"raised":true} if objective.get("command","") == "up" else {}
+func manual_state() -> Dictionary:return {"raised":_at_stop(1),"lowered":_at_stop(-1)}
+func manual_effect(objective: Dictionary) -> Dictionary:return {"up":{"raised":true},"down":{"lowered":true}}.get(objective.get("command",""),{})
 
 func action_error(action: String) -> String:
 	if action in ["up","down"]:return _obstruction(1 if action == "up" else -1)
@@ -349,7 +352,7 @@ func _obstruction(run: int) -> String:
 
 func _in_the_way(run: int) -> String:
 	if _at_stop(run):return ""
-	if run < 0 and _base_at() == BED:return FINISH_FIRST
+	if run < 0 and _base_at() == BED and not game.model.milestone(BASE,"floored"):return FINISH_FIRST
 	var next := move_toward(height,float(data.head[1 if run > 0 else 0]),CLEAR)
 	var meet: float = data.meet
 	var error := _on_plate() if run < 0 else ""
@@ -357,12 +360,16 @@ func _in_the_way(run: int) -> String:
 	var from := maxf(height,meet);var to := maxf(next,meet)
 	if error.is_empty() and from != to:
 		var riding: Array[CollisionObject3D] = []
-		if EquipmentRegistry.rider_floor(game) == head:riding = _riders()
-		error = _sweep(run,from,to,[head],riding)
+		var floor := EquipmentRegistry.rider_floor(game)
+		if floor == head or floor != null and floor == _base_body():riding = _riders()
+		error = _sweep(run,from,to,_frame(),riding)
 	# Both together, with all that stands on them. Nothing is under the plate.
 	from = minf(height,meet);to = minf(next,meet)
-	if error.is_empty() and from != to:error = _sweep(run,from,to,[head,plate],passengers())
+	if error.is_empty() and from != to:error = _sweep(run,from,to,_frame()+[plate],passengers())
 	return error
+
+## The frame, with the base on it.
+func _frame() -> Array:return [head] if _base_body() == null else [head,_base_body()]
 
 func _riders() -> Array[CollisionObject3D]:
 	var riding: Array[CollisionObject3D] = [game.player]
@@ -372,6 +379,7 @@ func _riders() -> Array[CollisionObject3D]:
 func _own() -> Array[RID]:
 	var own: Array[RID] = []
 	Sweep.collect_rids(self,own)
+	if _base_body() != null:Sweep.collect_rids(_base_body(),own)
 	return own
 
 func _sweep(run: int, from: float, to: float, bodies: Array, riding: Array[CollisionObject3D]) -> String:
@@ -403,7 +411,8 @@ func _lies_on_plate(body: Object) -> bool:
 ## One of the refusals for a `body` in its way; `other` for anything they don't name.
 func _refusal(body: Object, run: int, other: String) -> String:
 	if body == game.player or (body != null and body == carried_body()):
-		return "Step out from under the lift frame." if run < 0 else "Step clear of the lift frame."
+		var frame := "lift frame" if _base_body() == null else "chest base"
+		return "Step out from under the %s."%frame if run < 0 else "Step clear of the %s."%frame
 	var named: String = Names.obstacle(game.model,body)
 	if named == Names.EQUIPMENT.parts_trolley:return "Roll the parts trolley off the lift."
 	if named == Names.EQUIPMENT.mobile_platform:return "Move the mobile platform off the lift."
@@ -511,7 +520,7 @@ func _pose_pendant(delta: float) -> void:
 		_cable.set_instance_transform(link,Transform3D(turn.scaled_local(Vector3(1,length,1)),(last+next)/2))
 		last = next
 
-func carries(body: CollisionObject3D) -> bool:return body == plate or body == head
+func carries(body: CollisionObject3D) -> bool:return body == plate or body == head or body != null and body == _base_body()
 
 func cargo_decks() -> Array[Dictionary]:
 	var box: Array = data.solids.plate[0]

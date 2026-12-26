@@ -7,7 +7,7 @@ const BED := "chest_lift_bed"
 ## Page title -> how many pieces one trip brings.
 const PAGES := {"Keel":1,"Flange floors":2,"Front feet":2}
 ## Where the trolley stands at the lift: before its frame, long side to it.
-const AT_LIFT := Vector3(-7.4,0,8.85)
+var at_lift := Vector3(-7.4,0,8.85)
 var trolley: Node3D
 
 func _initialize() -> void:call_deferred("run")
@@ -57,7 +57,7 @@ func bring(sids: Array, load: int) -> void:
 	stand = Vector3.ZERO
 	var early := await aim_from_floor("round the lift, at the place",func():return game.components.slot_point(BASE,sids[0]),func():return shown().contains("Roll the parts trolley up to the "))
 	expect(early,"without the trolley the place asks for it: "+shown())
-	await roll_to(AT_LIFT,0)
+	await roll_to(at_lift,0)
 	for sid in sids:
 		stand = Vector3.ZERO
 		var here := func():

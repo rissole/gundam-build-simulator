@@ -51,6 +51,7 @@
       "spine_block_4",
       "spine_head_1",
       "spine_head_2",
+      "front_floor",
       "core_store",
       "core",
       "backpack_store",
@@ -1925,6 +1926,40 @@
               0.58
             ]
           ]
+        },
+        "front_floor": {
+          "side": [
+            0.34202,
+            0,
+            -0.939693
+          ],
+          "offset": 3.3,
+          "deck_y": -1.78,
+          "boarding_offset": [
+            0.02,
+            0.035,
+            2.1
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.3,
+              -0.09,
+              0.58
+            ],
+            [
+              0.3,
+              -0.09,
+              0.58
+            ]
+          ]
         }
       }
     },
@@ -2153,7 +2188,8 @@
           "chest_spine_rack_3",
           "chest_spine_rack_4",
           "chest_head_rack_1",
-          "chest_head_rack_2"
+          "chest_head_rack_2",
+          "chest_floor_rack"
         ]
       },
       "chest_lift": {
@@ -9636,6 +9672,109 @@
             11.36
           ]
         ]
+      },
+      "front_floor": {
+        "title": "Front floor",
+        "payload": "part",
+        "load_uid": "CH-127__001",
+        "owner": "chest_base",
+        "slot": "CH-127__001",
+        "source_support": "chest_floor_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "front_floor_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "floor_front": [
+            0,
+            0.02,
+            0.215
+          ],
+          "floor_rear": [
+            0,
+            0.02,
+            -0.215
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -11.325,
+            0.3,
+            27.53
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            2.08,
+            9.415
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -11.325,
+            0.3,
+            27.53
+          ],
+          [
+            -11.325,
+            5.0,
+            27.53
+          ],
+          [
+            -7.4,
+            5.0,
+            9.415
+          ],
+          [
+            -7.4,
+            2.58,
+            9.415
+          ],
+          [
+            -7.4,
+            2.08,
+            9.415
+          ]
+        ]
       }
     },
     "aside": [
@@ -9648,7 +9787,8 @@
       "spine_block_3",
       "spine_block_4",
       "spine_head_1",
-      "spine_head_2"
+      "spine_head_2",
+      "front_floor"
     ]
   },
   "foot_carrier": {
@@ -19857,6 +19997,9 @@
           "bearers": [
             -0.42,
             0.42
+          ],
+          "trips": [
+            "front_floor"
           ]
         },
         {
@@ -21236,6 +21379,36 @@
             ]
           ],
           "pin": 0.085
+        },
+        "ch-120-r": {
+          "kg": 70,
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              0,
+              0.055,
+              0
+            ]
+          ]
+        },
+        "ch-120-l": {
+          "kg": 70,
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              0,
+              0.055,
+              0
+            ]
+          ]
         },
         "ch-363": {
           "kg": 172,

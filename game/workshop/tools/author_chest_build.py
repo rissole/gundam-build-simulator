@@ -51,10 +51,29 @@ PAGES = {
     "rails": [("Ledge rails", 4, "Hang a ledge rail on each side of the ledge brackets.", [1, .5, .6], [0, 1, 0])],
     "tnuts": [("T-nuts", 6, "Push three T-nuts up into the slot under each ledge.", [1, -.4, .6], [0, 1, 0])],
     "ledgepins": [("Ledge pins", 4, "Drive a long pin through the rails and the bracket at each end of the ledges.", [1, .5, .6], [0, 1, 0])],
+    "arms": [("Track arms", [2, 8, 10], "Set the front spacers, push the tongue of a track arm up into each ledge and screw them on.", [1, -.3, -.8], [0, 1, 0])],
+    "beams": [("Track beams", 4, "Lower the track beams onto the arms with the floor hoist.", [1, .8, -.8], [0, 1, 0])],
+    "gauge": [("Gauge bars", 2, "Drop both gauge bars into the slots of the track beams.", [.6, .8, -1], [0, 1, 0])],
+    "rails2": [("Track rails", [2, 2, 2], "Lay the rails on both track beams.", [1, .8, -.8], [0, 1, 0])],
+    "railbolts": [("Rail screws", 10, "Screw the rails down from below, through arm and beam.", [1, -.6, -.8], [0, 1, 0]),
+                  ("Wheel stops", [2, 2], "Screw a wheel stop on the rear end of each track beam.", [.6, .4, 1], [0, 1, 0])],
+    "bearers": [("Plank bearers", [2, 4], "Hook a plank bearer on the inside of each track and screw it on.", [.7, -.4, -1], [0, 1, 0])],
+    "strips": [("Side floors", 4, "Lay a front strip and a rear strip on the track arms at each side.", [1, .8, -.6], [0, 1, 0])],
+    "stripbolts": [("Side floor screws", 8, "Screw the side floors down from below.", [1, -.6, -.8], [0, 1, 0])],
+    "rearfloor": [("Rear floors", [2, 4], "Slide a rear floor into each spine head, then press the four cable rings in.", [.7, .8, 1], [0, 1, 0])],
+    "front": [("Front floor", 1, "Crane the front floor from the chest rack down onto the gauge bars.", [.5, .8, -1], [0, 1, 0]),
+              ("Step edge", [1, 4], "Set the step edge on the front floor and screw both down from below.", [.6, .5, -1], [0, 1, 0])],
+    "planks": [("Floor planks", 3, "Slide the three planks in from the rear along the plank bearers.", [.5, .9, 1], [0, 1, 0])],
+    "rearplank": [("Rear plank and kerb", [1, 2], "Push the rear plank in, then set both kerb halves on it.", [.5, .9, 1], [0, 1, 0])],
+    "kerb": [("Kerb screws", 8, "Screw the kerb halves together, to the spine heads and down to the rear floors.", [.7, .3, 1], [0, 1, 0])],
+    "down": [("Send it down", [], "Lower the lift: the floor over your head becomes the one you stand on.", [1, .7, -.8], [0, 1, 0])],
+    "dowels": [("Spine dowels", 4, "Drive two dowels into the top of each spine head.", [1, .9, .6], [0, 1, 0])],
+    "treads": [("Ledge treads", [2, 4], "Slide a tread onto each ledge from the parts trolley and screw it down.", [1, .9, -.4], [0, 1, 0])],
+    "seals": [("Gap strips", 4, "Press the gap strips in between the rails and the side floors.", [.5, 1, -.5], [0, 1, 0])],
 }
 # Where the player aims, off a piece's middle, in its own frame: what sinks into its place is
 # aimed at where it still shows.
-AIMS = {"ch-103": [0, .08, 0], "h-20060": [0, .035, 0], "ch-112": [.085, 0, 0], "d-16250": [0, .14, 0]}
+AIMS = {"ch-103": [0, .08, 0], "h-20060": [0, .035, 0], "ch-112": [.085, 0, 0], "d-16250": [0, .14, 0], "h-20160": [0, .02, 0]}
 # In the window of its spine head: just inside the opening, over the sill that hides a washer from the floor. [up, out]
 WINDOW = {"lg-w36": [.05, .08], "n-36": [.03, .08]}
 LIFT, RIGGING = "chest_lift_bed", "crane_rigging"
@@ -71,14 +90,16 @@ CRANES = {"side_beam_1": (ROOT_UID, "First side beam", "chest_beam_rack_1"),
           "cross_beam_2": ("CH-102__002", "Second cross beam", "chest_cross_rack_2"),
           **{"spine_block_%d" % n: ("CH-131__%03d" % n, "%s spine block" % nth, "chest_spine_rack_%d" % n) for n, nth in enumerate(("First", "Second", "Third", "Fourth"), 1)},
           "spine_head_1": ("CH-132__001", "First spine head", "chest_head_rack_1"),
-          "spine_head_2": ("CH-132__002", "Second spine head", "chest_head_rack_2")}
+          "spine_head_2": ("CH-132__002", "Second spine head", "chest_head_rack_2"),
+          "front_floor": ("CH-127__001", "Front floor", "chest_floor_rack")}
 # The magnets' places on a piece's top, in its own frame (CP1-handoff.md, "Crane magnets of the
 # base"): on steel, the load's middle between them.
 POINTS = {"CH-101": {"beam_near": [0, .05, .68], "beam_far": [0, .05, -.68]},
           "CH-102": {"beam_left": [-.4, .05, 0], "beam_right": [.4, .05, 0]},
           # The tie rod comes up between a block's two.
           "CH-131": {"block_front": [0, .165, -.08], "block_rear": [0, .165, .08]},
-          "CH-132": {"head": [0, .3, 0]}}
+          "CH-132": {"head": [0, .3, 0]},
+          "CH-127": {"floor_front": [0, .02, .215], "floor_rear": [0, .02, -.215]}}
 FLOWN = {number: chest_racks.lies(number) for number in POINTS}   # where they lie: [middle, turn]
 
 
@@ -99,6 +120,8 @@ CRANES_SET = "%s_set"
 TROLLEY = "parts_trolley"
 # What hangs on the floor hoist goes into the work along its slot's `way` (floor_hoist.gd "Into the work").
 HOIST = "floor_hoist"
+# They stand where the hoist can't roll: the trolley takes them off their shelf, the hoist off the trolley.
+RELAYED = ["ch-120-r", "ch-120-l"]
 assert list(CRANES) == [task for number in POINTS for task in chest_racks.TRIPS[number]]
 # Solids, as [x0, x1, y0, y1, z0, z1] in a piece's own frame, open where the lift's keys come up
 # through it, so the crane's sweep and the hand pass them and stop at a piece set down askew.
@@ -120,6 +143,16 @@ def outward(source, up, out):
     turn = math.radians(yaw(source))
     out = math.copysign(out, source["position"][0])
     return [round(out * math.cos(turn), 4), up, round(out * math.sin(turn), 4)]
+
+
+# The build stages and chapters the pages fall into: id -> (title, its last page, the milestone that page reaches).
+STAGES = {"chest_base": ("Chest base", "shear", "flange"), "chest_base_legs": ("Chest base legs", "ledgepins", "legs"),
+          "chest_base_floor": ("Chest base floor", None, "ready")}
+# While the base is up its underside is worked on; what goes in from above waits until it is down.
+UP = ["rearplank", "kerb"]
+DOWN = ["dowels", "treads", "seals"]
+GATES = {**{page: ({"machine": "chest_lift", "state": {"raised": True}}, "Raise the chest lift first.") for page in UP},
+         **{page: ({"machine": "chest_lift", "state": {"lowered": True}}, "Lower the chest lift first.") for page in DOWN}}
 
 
 def solid(boxes):
@@ -152,6 +185,7 @@ def document():
     items = {item["instance_id"]: item for item in chest["items"]}
     flown = {uid: task for task, (uid, _, _) in CRANES.items()}
     slots, manual, fitted, before = {}, [], [], []
+    ends, built = {last: milestone for _, last, milestone in STAGES.values()}, {}
     played = []
     for page in pages:
         rest = list(page["slots"])
@@ -160,12 +194,12 @@ def document():
             for count in lots if isinstance(lots, list) else [lots]:
                 took.append(rest[:count])
                 del rest[:count]
-            played.append((title, took, *view))
+            played.append((page["page"], title, took, *view))
         assert not rest or page is pages[-1], page["page"]   # the last one may still be growing
     shared = set(chest["shared_kinds"].values())   # the workshop's own: workshop_content.gd has them
     kind_of = lambda uid: chest["parts"].get(items[uid]["kind"], {})
     away = lambda a, b: math.dist(chest["sources"][a]["position"], chest["sources"][b]["position"])
-    for title, lots, goal, direction, up in played:
+    for name, title, lots, goal, direction, up in played:
         wanted, objectives = [], []
         shown = [uid for lot in lots for uid in lot]
         for lot, uid in [(n, uid) for n, lot in enumerate(lots) for uid in lot]:
@@ -182,6 +216,8 @@ def document():
                 slot.update(support_required=True, source_supports=[HOIST], way=chest["ways"][uid][-1])
             if kind in AIMS:
                 slot["target_offset"] = AIMS[kind]
+            if name in GATES:
+                slot["requires_state"], slot["state_refusal"] = GATES[name]
             if kind in WINDOW:
                 slot["target_offset"] = outward(chest["sources"][uid], *WINDOW[kind])
             slots[uid] = slot
@@ -197,17 +233,23 @@ def document():
             if uid != ROOT_UID:
                 wanted.append(uid)
         assert len([uid for uid in shown if uid in flown]) < 2, title
+        if not shown:   # The finished floor goes down; once something is fastened from above, it may come up again.
+            objectives.append({"op": "operate", "machine": "chest_lift", "command": "down"})
         manual.append({"title": title, "goal": goal, "slots": wanted, "view": "components", "objectives": objectives,
                        **({"machine_scope": {"service_crane": {"task": flown[shown[0]]}},
-                           "completed_by": {"all": [{"machine": "service_crane", "task": flown[shown[0]], "phase": "released"}]}} if shown[0] in flown else {}),
-                       "diagram_views": [{"title": title, "sources": list(shown), "context": list(fitted), "offsets": {},
+                           "completed_by": {"all": [{"machine": "service_crane", "task": flown[shown[0]], "phase": "released"}]}} if shown and shown[0] in flown else {}),
+                       **({} if shown else {"completed_by": {"any": [{"machine": "chest_lift", "state": {"lowered": True}}] + [{"owner": BUILD, "slot": uid} for uid in next(page["slots"] for page in pages if page["page"] == DOWN[0])]}}),
+                       "diagram_views": [{"title": title, "sources": list(shown) or list(fitted), "context": list(fitted) if shown else [], "offsets": {},
                                           "direction": direction, "up": up, "context_padding": .08}]})
         fitted += shown
-        before = shown
+        before = shown or before
+        for last, milestone in {**ends, UP[-1]: "floored"}.items():
+            if name == last:
+                built[milestone] = list(fitted)
     used = list(slots)
     kinds = sorted({items[uid]["kind"] for uid in used} - shared)
     definition = {"title": "Chest base", "root_slot": ROOT_UID, "frame_source": ROOT_UID, "carry_class": "equipment",
-                  "milestones": {"ready": used, "beams": pages[0]["slots"], **{CRANES_SET % task: [uid] for uid, task in flown.items()}},
+                  "milestones": {"ready": used, "beams": pages[0]["slots"], **built, **{CRANES_SET % task: [uid] for uid, task in flown.items()}},
                   "work_locations": ["support"], "render_groups": True, "slots": slots, "manual": manual}
     cranes = []
     for task, (uid, title, support) in CRANES.items():
@@ -225,7 +267,7 @@ def document():
             "items": [dict(items[uid], location="support:" + waits[uid] if uid in waits else "bin") for uid in used],
             "sources": {uid: chest["sources"][uid] for uid in used},
             "supports": {PASSED: {"assemblies": [BUILD], "assembly_ids": [BUILD], "kept_out": "passed_over"}, LIFT: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
-                         TROLLEY: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "trolley"], "place": "trolley"},
+                         TROLLEY: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "trolley" or kind in RELAYED], "place": "trolley"},
                          HOIST: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "hoist"]},   # floor_hoist.gd adds the rest
                          first: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
                          **{support: {"parts": [items[uid]["kind"]], "item_ids": [uid]} for uid, support in waits.items()}},
@@ -238,13 +280,22 @@ def document():
 
 
 def chapters(doc):
+    """One chapter a stage, each after the one before it."""
     lines = CHAPTERS.read_text().split("\n")
-    at = next((i for i, line in enumerate(lines) if line.lstrip().startswith('{"id": "%s"' % BUILD)), None)
-    if at is not None:
-        del lines[at:at + 2]
+    for stage in STAGES:
+        at = next((i for i, line in enumerate(lines) if line.lstrip().startswith('{"id": "%s"' % stage)), None)
+        if at is not None:
+            del lines[at:at + 2]
     at = next(i for i, line in enumerate(lines) if line.lstrip().startswith('{"id": "core_shell"'))
-    steps = [[BUILD, i] for i in range(len(doc["assemblies"][BUILD]["manual"]))]
-    lines[at:at] = ['    {"id": "%s", "title": "Chest base", "after": ["chest"],' % BUILD, '     "steps": ' + json.dumps(steps) + "},"]
+    definition = doc["assemblies"][BUILD]
+    made, after, count = [], "chest", 0
+    for stage, (title, _, milestone) in STAGES.items():
+        done = set(definition["milestones"][milestone])
+        until = max(i for i, page in enumerate(definition["manual"]) if done.issuperset(page["slots"]) and (page["slots"] or milestone == "ready")) + 1
+        steps = [[BUILD, i] for i in range(count, until)]
+        made += ['    {"id": "%s", "title": "%s", "after": ["%s"],' % (stage, title, after), '     "steps": ' + json.dumps(steps) + "},"]
+        after, count = stage, count + len(steps)
+    lines[at:at] = made
     return "\n".join(lines)
 
 
