@@ -84,6 +84,18 @@ ROUTINE = (
     'rack_lead_input_test',  # The same for the leads and earth cap.
     'chest_racks_test',  # The chest's 39 largest pieces on their floor racks: each on its rack, offered from a walkway, room for the hoist, the pile going down piece by piece (W8).
     'chest_storage_test',  # Aisle 6's new half: every chest part on its shelf taken by real input from the aisle, the machine's ones refused by name (I1).
+    'chest_base_cross_input_test',  # The chest base's cross beams flown from the chest rack into the side beams by real input.
+    'chest_base_hoist_input_test',  # The chest base's rear feet hung on the floor hoist and rolled into the base by real input.
+    'chest_base_posts_input_test',  # The chest base's leg posts off their shelf in aisle 6 on the hoist's lift pin, out of the aisle, over their blades and home by real input.
+    'chest_base_trolley_input_test',  # The chest base's keel and flange floors from their shelves over the parts trolley into the base by real input.
+    'chest_base_legs_input_test',  # The chest base's hand-built leg pages, from the feet's pins to the tie rods, by real input.
+    'chest_base_track_input_test',  # The chest base's hand-built track pages, from the arms to the plank bearers, by real input.
+    'chest_base_beams_input_test',  # The chest base's track beams from their shelf over the parts trolley onto the hoist's hook and down onto the arms by real input.
+    'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
+    'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
+    'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
+    'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
+    'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift, and Z.
     'leg_engine_storage_test',  # Aisles 1 and 5: both calf engines' parts on their shelves, each seen and taken by real input (EN2).
     'core_shell_input_test',  # The core shell by real input: INSERT, the narrow keel rail onto the saddles and off, all three pages, refusals, undo, save and load.
     'core_clamps_input_test',  # The core's lid clamps by real input: INSERT, the grip, Down and Up, every refusal, and what the backpack and the crane wait for.
@@ -320,6 +332,18 @@ STAGED = {
     'crane_ride_routes_test': 'left_leg_build',
     'crane_ride_clearance_test': 'foot',
     'chest_base_input_test': 'chest_base',
+    'chest_base_cross_input_test': 'chest_base',
+    'chest_base_hoist_input_test': 'chest_base',
+    'chest_base_posts_input_test': 'chest_base',
+    'chest_base_trolley_input_test': 'chest_base',
+    'chest_base_hand_input_test': 'chest_base',
+    'chest_base_track_input_test': 'chest_base',
+    'chest_base_beams_input_test': 'chest_base',
+    'chest_base_deck_input_test': 'chest_base',
+    'chest_base_down_input_test': 'chest_base',
+    'chest_base_ledges_input_test': 'chest_base',
+    'chest_base_spine_input_test': 'chest_base',
+    'chest_base_legs_input_test': 'chest_base',
     'chest_base_refusals_input_test': 'chest_base',
     'chest_lift_ground_test': 'foot',
     'chest_lift_guard_input_test': 'foot',
@@ -486,6 +510,10 @@ CUE_WALKS = {
     'cue_right_leg_dock_2': 'right_leg_dock:11:9999',
     'cue_chest': 'chest',
     'cue_chest_base': 'chest_base',
+    'cue_chest_base_legs_1': 'chest_base_legs:1:9',
+    'cue_chest_base_legs_2': 'chest_base_legs:10:9999',
+    'cue_chest_base_floor_1': 'chest_base_floor:1:9',
+    'cue_chest_base_floor_2': 'chest_base_floor:10:9999',
     'cue_core_shell': 'core_shell',
     'cue_core_coils': 'core_coils',
     'cue_core': 'core',

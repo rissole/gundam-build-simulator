@@ -144,6 +144,11 @@ func _hand_work() -> bool:return place.machine_load(current().step).is_empty() a
 # --------------------------------------------------------------- the looks
 func sync() -> void:
 	var t:=Time.get_ticks_usec()
+	# No frame goes by here: the racks and what the hoist sees on them follow the stock at once.
+	var hoist: Node3D=game.equipment.get_equipment("floor_hoist")
+	if hoist!=null and hoist._dirty:
+		if game.storage!=null:game.storage.refresh()
+		hoist._reconcile()
 	progress._queued=false;progress.refresh()
 	_t("refresh",t);t=Time.get_ticks_usec()
 	progress.updated.emit()
@@ -250,7 +255,7 @@ func lit() -> Array:
 func _shelves(at: Dictionary, state: String, sources: Array) -> void:
 	for found in sources:
 		if found.has("bin") and game.model.count_at(found.bin,"bin")<1:fault(at,state,"the cue sends the player to the empty shelf of "+str(found.bin))
-	if not sources.is_empty():row(at).fetch=", ".join(sources.map(func(found):return str(found.get("bin",found.get("loose",found.get("trolley",found.get("pickup","?")))))))
+	if not sources.is_empty():row(at).fetch=", ".join(sources.map(func(found):return str(found.get("bin",found.get("loose",found.get("trolley",found.get("pickup","parts trolley" if found.has("push") else "?")))))))
 
 func _why(owner: String, slots: Array) -> String:
 	var reasons:={}
@@ -312,6 +317,11 @@ func hold(owner: String, sid: String, state: String) -> void:
 	var at:=current()
 	if not looking or at.is_empty() or str(at.step.owner)!=owner:return
 	var kind:=str(game.model.slot_definition(owner,sid).accepts)
+	var brings: Node=game.components.mover(owner,sid)
+	if brings!=null:
+		if brings.equipment_id=="parts_trolley":_hold_on_trolley(at,owner,sid,kind,state)
+		elif brings.equipment_id=="floor_hoist":_hold_on_hoist(at,owner,sid,kind,state)
+		return
 	if place._carry(kind)=="equipment" or game.model.slot_definition(owner,sid).get("support_required",false):return
 	if game.model.count_at(kind,"bin")<1 and game.model.count_at(kind,"pocket")<1:fault(at,state,kind+" is out of stock");return
 	var t:=Time.get_ticks_usec()
@@ -330,6 +340,65 @@ func hold(owner: String, sid: String, state: String) -> void:
 	_t("green",t);t=Time.get_ticks_usec()
 	put_back()
 	_t("put_back",t)
+
+## A part too heavy for the hands, on the parts trolley beside the work: its place glows and some
+## stand takes it.
+func _hold_on_trolley(at: Dictionary, owner: String, sid: String, kind: String, state: String) -> void:
+	var cart: Node3D=game.equipment.get_equipment("parts_trolley")
+	var was: Transform3D=cart.global_transform
+	var uid: String=game.model.find_item(kind,"bin")
+	if uid.is_empty():fault(at,state,kind+" is out of stock");return
+	var error: String=game.model.slide_part(uid,"bin","trolley");cart._reconcile()
+	if not error.is_empty() or cart.heavy_piece(kind).is_empty():fault(at,state,"the trolley has no room for %s: '%s'"%[kind,error]);game.model.set_item_location(uid,"bin");return
+	if park_beside(game,owner,sid):
+		if place.placements().any(func(goal):return goal.get("sid","")==sid):row(at).place="lit"
+		else:fault(at,state,"with %s on the trolley its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,uid)])
+		_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid)
+	else:fault(at,state,"the trolley has no room beside the place of %s"%kind)
+	game.model.slide_part(uid,"trolley","bin");cart._reconcile();cart._stand(was)
+
+## Stands the parts trolley on the free floor nearest a connection. False when there is none.
+static func park_beside(workshop: Node, owner: String, sid: String) -> bool:
+	var cart: Node3D=workshop.equipment.get_equipment("parts_trolley")
+	var point: Vector3=workshop.components.slot_point(owner,sid)*Vector3(1,0,1)
+	var own: Array[RID]=cart._ignored()+([workshop.player.get_rid()] as Array[RID])
+	for out in 14:
+		for turn in 16:
+			var toward:=Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)
+			var pose:=Transform3D(Basis(Vector3.UP,atan2(-toward.x,-toward.z)),point+toward*(.7+out*.1))
+			if cart._depth(pose,own)>0.0 or not cart._floored(pose.origin,0.0):continue
+			cart._stand(pose)
+			if cart.away_error(owner,sid).is_empty():return true
+	return false
+
+## A part on the floor hoist's hook, in line with its place: the place glows, and some stand sees it.
+func _hold_on_hoist(at: Dictionary, owner: String, sid: String, kind: String, state: String) -> void:
+	var hoist: Node3D=game.equipment.get_equipment("floor_hoist")
+	var copies: Array=hoist._copies()[kind].filter(func(one):return game.model.items[one].location=="bin" and hoist._home_in(owner,sid,one)!=null)
+	if copies.is_empty():fault(at,state,kind+" is out of stock the right way up for "+sid);return
+	var uid: String=copies[0];var was: Dictionary=hoist.capture()
+	game.model.set_item_location(uid,"support:floor_hoist")
+	if hang_beside(game,owner,sid,uid):
+		if place.placements().any(func(goal):return goal.get("sid","")==sid):row(at).place="lit"
+		else:fault(at,state,"with %s on the hook its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,uid)])
+		_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid)
+	else:fault(at,state,"the floor hoist has no room beside the place of %s: %s"%[kind,hoist._met])
+	game.model.set_item_location(uid,"bin");hoist.apply(was)
+
+## Stands the floor hoist where the part on its hook hangs in line with a connection. False when it can't.
+static func hang_beside(workshop: Node, owner: String, sid: String, uid: String) -> bool:
+	var hoist: Node3D=workshop.equipment.get_equipment("floor_hoist")
+	var home: Transform3D=hoist._home_in(owner,sid,uid);var way: Vector3=hoist._out_of(owner,sid)
+	var at: Vector3=home.origin+way.normalized()*minf(.15,way.length()/2);var level:=absf(way.normalized().y)<.5
+	for turn in 16:
+		var back:=way.normalized().rotated(Vector3.UP,turn*TAU/16) if level else Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)
+		var yaw:=atan2(back.x,back.z);var foot: Vector3=at*Vector3(1,0,1)+back*float(hoist.data.reach)
+		hoist.apply({"version":1,"at":[foot.x,foot.z,yaw],"height":clampf(at.y+hoist._reach(uid),hoist.data.hook[0],hoist.data.hook[1]),"load":uid,"seated":false,
+			"turned":wrapf(home.basis.get_euler().y-yaw,-PI,PI),"laid":[{"uid":uid,"at":[at.x,at.y,at.z,home.basis.get_euler().y]}]})
+		hoist._find_place()
+		if hoist._depth(hoist.global_transform)<=0.0 and hoist.lets_in(owner,sid):return true
+		if level and turn==0:return false
+	return false
 
 func carry_build(id: String, check: Callable, at: Dictionary, state: String) -> void:
 	var was: String=game.model.assemblies[id].location
@@ -373,6 +442,9 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 		else:
 			why=game.components.access() if game.target.type=="component" else game.targeting.access(game.targeting.target_receivers())
 			if why.begins_with("Turn the stand") or why.begins_with("Tilt the stand"):why=""
+			# In line on the floor hoist's hook, the place is green and says how it goes on in.
+			var brings: Node=game.components.mover(game.target.owner,game.target.sid) if game.target.type=="component" else null
+			if brings!=null and brings.lets_in(game.target.owner,game.target.sid) and why==brings.away_error(game.target.owner,game.target.sid):why=""
 		if why.is_empty():ready=true;break
 		reasons[why]=int(reasons.get(why,0))+1
 	game.camera.global_transform=was

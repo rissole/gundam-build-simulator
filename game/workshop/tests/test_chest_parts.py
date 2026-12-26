@@ -35,8 +35,57 @@ class ChestParts(unittest.TestCase):
         with open(DESIGN.parents[3] / "models/chest/parts.csv", encoding="utf-8") as rows: cls.list = {r["part_id"]: r for r in csv.DictReader(rows)}
 
     def test_files_are_current(self):
-        done = subprocess.run([sys.executable, str(GAME / "tools/author_chest_parts.py"), "--check"], capture_output=True, text=True)
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        for tool in ("author_chest_parts.py", "author_chest_build.py"):
+            done = subprocess.run([sys.executable, str(GAME / "tools" / tool), "--check"], capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def test_every_base_piece_is_fitted_once_on_its_own_page(self):
+        data = json.loads((GAME / "assets/chest/chest-build.json").read_text())
+        base = data["assemblies"]["chest_base"]
+        chapters = json.loads((GAME / "assets/manual-chapters.json").read_text())["chapters"]
+        steps = [page for chapter in chapters for owner, page in chapter.get("steps", []) if owner == "chest_base"]
+        self.assertEqual(steps, list(range(len(base["manual"]))))
+        requested = [base["root_slot"]]  # the first beam travels as the build
+        for index, page in enumerate(base["manual"]):
+            places = [slot for action in page["objectives"] for slot in
+                      ([action["slot"]] if action["op"] == "seat" else action.get("slots", []))]
+            self.assertEqual(places, page["slots"], page["title"])
+            if places or not index:
+                self.assertEqual(page["diagram_views"][0]["sources"], places if index else [base["root_slot"]], page["title"])
+            for slot in places:
+                self.assertLessEqual(set(base["slots"][slot]["requires"]), set(requested), slot)
+                requested.append(slot)
+        design = [sid for page in self.data["order"] if page["sub"] == "base" for sid in page["slots"]]
+        self.assertEqual(requested, design)
+        self.assertCountEqual(requested, list(base["slots"]))
+        self.assertCountEqual(requested, [item["instance_id"] for item in data["items"]])
+        for item in data["items"]:
+            sid = item["instance_id"]
+            self.assertEqual(base["slots"][sid]["accepts"], item["kind"])
+            self.assertEqual(base["slots"][sid]["pose_source"], sid)
+            self.assertEqual(data["sources"][sid], self.data["sources"][sid])
+
+    def test_base_parallel_pages_and_joins(self):
+        base = json.loads((GAME / "assets/chest/chest-build.json").read_text())["assemblies"]["chest_base"]
+        pages = {page["title"]: page for page in base["manual"]}
+        top = ("Spine dowels", "Ledge treads", "Gap strips")
+        # Each branch starts at the same point and both sides must finish before the join.
+        for title, needed in {
+            "Leg shoes": ["Foot bolts"], "Tie rods": ["Foot bolts"],
+            "Ledge brackets": ["Leg head bolts"], "Rear floors": ["Side floor screws", "Spine nuts"],
+            "T-nuts": ["Ledge rails"], "Ledge pins": ["Ledge rails"], "Track arms": ["T-nuts", "Ledge pins"],
+            **{title: ["Kerb screws"] for title in top},
+        }.items():
+            own = set(pages[title]["slots"])
+            expected = {sid for name in needed for sid in pages[name]["slots"]}
+            for sid in own:
+                self.assertEqual(set(base["slots"][sid]["requires"]) - own, expected, sid)
+        conditions = pages["Send it down"]["completed_by"]["any"]
+        self.assertIn({"machine": "chest_lift", "state": {"lowered": True}}, conditions)
+        for title in top:
+            for sid in pages[title]["slots"]:
+                self.assertIn({"owner": "chest_base", "slot": sid}, conditions)
+                self.assertEqual(base["slots"][sid]["requires_state"], {"machine": "chest_lift", "state": {"lowered": True}})
 
     def test_every_piece_of_the_chest_is_in_one_of_the_two_files(self):
         have = Counter(plain(s["family"]) for data in (self.data, self.rest) for s in data["sources"].values())

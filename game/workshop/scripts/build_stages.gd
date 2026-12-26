@@ -7,6 +7,8 @@ const Names=preload("res://scripts/player_names.gd")
 ## Stage ids, titles and player-facing descriptions live in assets/build-stages.json,
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
+## How far the chest's base is built where each of its later stages starts (author_chest_build.py STAGES).
+const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs"}
 ## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do}]}
 static var DATA: Dictionary = _read()
 ## Every stage name, in build order.
@@ -174,6 +176,11 @@ func stage_errors(stage: String) -> Array[String]:
 		"chest_base":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,_equipment("chest_lift").start_error().is_empty(),"Raise the chest lift.")
+		"chest_base_legs","chest_base_floor":
+			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_need(errors,_equipment("chest_lift").start_error().is_empty(),"Raise the chest lift.")
+			_location(errors,"chest_base","support:chest_lift_bed")
+			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the earlier part of the chest base.")
 		"core_shell":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
@@ -248,7 +255,9 @@ func complete(stage: String) -> String:
 		"left_leg_dock":return _leg_dock("left")
 		"right_leg_dock":return _leg_dock("right")
 		"chest":return _chest()
-		"chest_base":return _pass_base_over()
+		"chest_base":return _base_up_to("flange")
+		"chest_base_legs":return _base_up_to("legs")
+		"chest_base_floor":return _pass_base_over()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
@@ -578,11 +587,38 @@ func _hip_cylinders(side: String) -> String:
 		if not error.is_empty():return error
 	return ""
 
+## The base on its lift, built as far as the next of its stages starts.
+func _base_up_to(milestone: String) -> String:
+	var model=game.model
+	var at: String=model.assemblies.chest_base.location
+	if at!="support:chest_lift_bed":
+		var error: String=model.transfer_supported_assembly("chest_base",at.trim_prefix("support:"),"chest_lift_bed")
+		if not error.is_empty():return "chest_base: "+error
+	_fill("chest_base",game.runtime.definition("chest_base").milestones[milestone])
+	return "" if model.milestone("chest_base",milestone) else "chest_base: the supplied pieces are not complete."
+
+## The pendant is a held control. Supply its end position for stage setup and
+## the cue walk. chest_base_down_input_test drives the full stroke by hand.
+func supply_chest_height(lift: Node, command: String) -> void:
+	_observe(lift,command)
+	var state: Dictionary = lift.capture()
+	state.height = lift.data.head[1 if command=="up" else 0]
+	lift.apply(state)
+
 ## The robot still gets its prepared chest, so later stages go on without the base:
 ## its beams leave their rack, and the manual and the crane pass them over.
 func _pass_base_over() -> String:
 	var model=game.model
+	# Supply the two working heights in order, then leave the empty lift parked
+	# as before. Filling at just one height leaves the top hardware in stock.
+	var lift := _equipment("chest_lift")
+	var parked: Dictionary = lift.capture()
+	_fill("chest_base",game.runtime.definition("chest_base").milestones.floored)
+	if not model.milestone("chest_base","floored"):return "chest_base: the supplied floor is incomplete."
+	supply_chest_height(lift,"down")
 	_fill("chest_base")
+	lift.apply(parked)
+	if not model.milestone("chest_base","ready"):return "chest_base: the supplied top fittings are incomplete."
 	return model.transfer_supported_assembly("chest_base",str(model.assemblies.chest_base.location).trim_prefix("support:"),"chest_passed")
 
 ## The core's shell, as far as it is built by hand, on the heavy module rig.

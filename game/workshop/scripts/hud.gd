@@ -289,7 +289,8 @@ func _fit_target() -> void:
 	if manual.visible and manual.get_parent() == root and point.y < manual.get_global_rect().end.y and point.y+panel_size.y > manual.global_position.y:
 		right_edge = minf(right_edge,manual.global_position.x-12.0)
 	# Labelled equipment keys need their neighbours visible while one is aimed.
-	var target_node: Node = game.target.get("node")
+	# Untyped: what the last press took may be gone by now.
+	var target_node = game.target.get("node")
 	if is_instance_valid(target_node) and target_node.has_meta("control_bank"):
 		var bank: Node = target_node.get_meta("control_bank")
 		var left = anchor.x;var right = anchor.x

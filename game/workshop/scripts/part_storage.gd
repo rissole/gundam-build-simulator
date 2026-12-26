@@ -32,6 +32,9 @@ var shelf_kinds: Array[String] = []
 ## The kinds in bays you see through: open arms, or places between the framed dividers.
 var see_through: Array[String] = []
 var stock_counts: Dictionary = {}
+## Kinds whose next copy waits till the last one is out of the bay (floor_hoist.gd).
+var kept_back: Dictionary = {}
+var _kept: Dictionary = {}
 ## The chest's largest pieces, on the open floor (chest_racks.gd).
 var racks: Node3D
 
@@ -84,22 +87,24 @@ func _unit(unit: Dictionary) -> void:
 	for solid in _around_rests(AABB(center+Vector3(0,0,joint/2)-(size-Vector3(.064,0,.064-joint))/2,size-Vector3(.064,0,.064-joint))):
 		_collision(body,solid.get_center(),solid.size)
 
-## A unit's solid, open over each deck that whole builds stand on (`rests`, on an aisle's west side only).
+## A unit's solid, open over each deck that whole builds stand on (`rests`) and each bay the floor hoist reaches into (`hoisted`).
 func _around_rests(whole: AABB) -> Array[AABB]:
 	var solids: Array[AABB] = [whole]
 	for column in hall.columns:
 		var x := (float(column.x0)+float(column.x1))/2
-		for level in column.get("rests",{}):
+		var open: Array = column.get("rests",{}).keys().map(func(level):return hall.decks[int(level)])
+		if column.get("hoisted",false):open.append(hall.furniture.shelves[column.type][0])
+		var west: bool = column.facing == "east"
+		for deck in open:
 			var next: Array[AABB] = []
 			for solid in solids:
 				if x<solid.position.x or x>solid.end.x or column.z0>=solid.end.z or column.z1<=solid.position.z:next.append(solid);continue
-				var deck: float = hall.decks[int(level)]
 				var a := maxf(solid.position.z,column.z0);var b := minf(solid.end.z,column.z1)
 				# Its back: a sheet, and whatever stands back to back with it.
-				var back: float = maxf(solid.position.x,column.x0)+.02
+				var back: float = maxf(solid.position.x,column.x0)+.02 if west else minf(solid.end.x,column.x1)-.02
 				for part in [[solid.position,Vector3(solid.end.x,solid.end.y,a)],[Vector3(solid.position.x,solid.position.y,b),solid.end],
 					[Vector3(solid.position.x,solid.position.y,a),Vector3(solid.end.x,deck-.001,b)],[Vector3(solid.position.x,hall.height-.05,a),Vector3(solid.end.x,solid.end.y,b)],
-					[Vector3(solid.position.x,deck,a),Vector3(back,hall.height-.05,b)]]:
+					[Vector3(solid.position.x if west else back,deck,a),Vector3(back if west else solid.end.x,hall.height-.05,b)]]:
 					var size: Vector3 = part[1]-part[0]
 					if size.x>.001 and size.y>.001 and size.z>.001:next.append(AABB(part[0],size))
 			solids = next
@@ -445,7 +450,10 @@ func _fitted_column(column: Dictionary, frame: Node3D, width: float) -> void:
 			for i in range(1,across.size()):
 				_fit(section,"divider_166",deck*Transform3D(sheet,Vector3((across[i-1]+across[i])/2,0,0)))
 			if tall or kind in ["T","P","f","g"] and not (kind=="P" and _lies(column.families[0])):
-				_fit(section,"bar_160" if kind=="P" else "bar_80",deck.translated_local(Vector3(0,SLOT_BAR,-.010) if kind in SLOTS else Vector3(0,.45,-.006)))
+				var bar := deck.translated_local(Vector3(0,SLOT_BAR,-.010) if kind in SLOTS else Vector3(0,.45,-.006))
+				# None before the bay beside this one, which the hoist takes its part out of.
+				if column.get("half_bar",false):bar = bar.translated_local(Vector3.LEFT*span/4)*Transform3D(Basis.from_scale(Vector3(.5,1,1)),Vector3.ZERO)
+				_fit(section,"bar_160" if kind=="P" else "bar_80",bar)
 	var beside: Array = hall.furniture.across.get(kind,[0.0])
 	for i in levels.size()*beside.size():
 		var row := i/beside.size()
@@ -523,6 +531,9 @@ func _shelf(frame: Node3D, column: Dictionary, index: int, width: float, ceiling
 		for side in [-1,1]:
 			_bar(section,pose,Vector3(side*.32,.68,-.288+(depth-.015)/2),Vector3(.03,.035,depth-.015))
 		_bar(section,pose,Vector3(0,.68,box.position.z-.0075),Vector3(.86,.045,.015),"rubber")
+	if column.get("hoisted",false):
+		var stands := prop.transform*prop.mesh.get_aabb()
+		_collision(bin,stands.get_center(),stands.size);bin.get_child(-1).name = "Standing"
 	if column.type in ["P","T","t","f","g"]:
 		bin.set_meta("stands",(prop.transform*prop.mesh.get_aabb()).end.y)
 		_bar(section,pose,Vector3(0,.015,.261),Vector3(width-.009,.03,.018))
@@ -792,11 +803,12 @@ func refresh() -> void:
 		if item.location == "bin":counts[item.kind] = counts.get(item.kind,0)+1
 	for kind in game.bins:
 		var count: int = counts.get(kind,0)
-		if stock_counts.get(kind,-1) == count:continue
+		if stock_counts.get(kind,-1) == count and _kept.has(kind) == kept_back.has(kind):continue
 		stock_counts[kind] = count
 		var prop = game.bins[kind].get_node_or_null("ShelfPart")
-		if prop:prop.visible = count>0
+		if prop:prop.visible = count>0 and not kept_back.has(kind)
 		if racks != null:racks.restock(kind,count)
 		var standing: CollisionShape3D = game.bins[kind].get_node_or_null("Standing")
-		if standing:standing.disabled = count==0
+		if standing:standing.disabled = count==0 or kept_back.has(kind)
+	_kept = kept_back.duplicate()
 	if racks != null:racks.refresh()

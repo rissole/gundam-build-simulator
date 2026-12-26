@@ -16,7 +16,8 @@ func run() -> void:
 	# Each rack lies in its own axes, turned.
 	var frame := func(rack: String) -> Transform3D:return game.storage.racks.get_node(rack.to_pascal_case()).global_transform
 	# What a build takes from its rack isn't stock: the crane's own beams lie there (chest_base_input_test), the rack draws no second copy.
-	var base := ["ch-101"]
+	var build: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/chest/chest-build.json"))
+	var base: Array = build.cranes.map(func(trip):return game.model.items[build.parents[0].base if trip.load_uid==build.parents[0].id else trip.load_uid].kind)
 	var pieces := 0
 	var wrong := []
 	for place in data.places:
@@ -62,14 +63,14 @@ func run() -> void:
 			for r in rects:
 				if ground.intersects(Rect2(r.rect[0],r.rect[2],r.rect[1]-r.rect[0],r.rect[3]-r.rect[2])):shut.append([place.number,r.name]);break
 	expect(shut.is_empty(),"The floor hoist has its ground before all it takes: "+str(shut))
-	# Four spine blocks go one by one: the next is always the bin's own, the others stay where they stood.
+	# Both header halves go one by one: the next is always the bin's own, the other stays where it stood.
 	var racks: Node3D = game.storage.racks
 	var steps := []
-	for left in [4,3,2,1,0,4]:
-		racks.restock("ch-131",left)
-		var held: Dictionary = racks.stocked["ch-131"]
+	for left in [2,1,0,2]:
+		racks.restock("ch-202",left)
+		var held: Dictionary = racks.stocked["ch-202"]
 		var stand: Array = held.props.filter(func(p):return p.visible).map(func(p):return snappedf((frame.call("chest_rack_a").affine_inverse()*p.global_transform*p.mesh.get_aabb()).get_center().x,.01))
-		var want: Array = held.stock.slice(4-left).map(func(p):return snappedf(p.x,.01))
+		var want: Array = held.stock.slice(2-left).map(func(p):return snappedf(p.x,.01))
 		if stand!=want or held.solids.filter(func(s):return not s.disabled).size()!=left:steps.append([left,stand,want])
 	expect(steps.is_empty(),"Pieces leave one by one, the rest stay put: "+str(steps))
 	var passed := checks.all(func(c):return c.passed)

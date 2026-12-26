@@ -30,7 +30,7 @@ func run() -> void:
 		expect(absf(off.x+1.66)<.2 and absf(off.y)<.1 and absf(off.z)<.8,"across the frame from the first: "+str(off))
 		expect(crane.busy_reason("rail").is_empty(),"on the lift's keys it holds up no other machine: "+crane.busy_reason("rail"))
 		await saves("both beams on the lift")
-		expect(page()==["power_core",0],"the base done as far as it goes, the manual goes on to the core: "+str(page()))
+		expect(page()==["chest_base",2],"and the manual goes on to what the hands do: "+str(page()))
 	finish_as("CHEST_BASE_INPUT")
 
 ## Every beam still on the rack lies on its bearers there, once, and aimed at says how it
