@@ -126,7 +126,9 @@ PIPE_503 = ([6.043, 6.10, 6.38, 6.62, 7.13, 7.22, 7.40, 7.80, 7.856], [-.16, -.0
 HARNESS = ([6.043, 6.12, 6.30, 6.60, 7.14, 7.28, 7.42, 7.86, 7.89], [-.341, -.20, -.10, 0, .18, .30, .391])
 HOSE = ([6.231, 6.32, 6.62, 6.76, 6.875], [-.295, -.235, -.175, -.145])
 CALF_STAY = ([2.367, 2.487, 3.16, 3.24, 3.34, 3.66, 4.01, 4.226], [-.339, -.095, .13, .205, .30, .87])
-CRADLE = ([2.212, 2.30, 2.70, 3.06, 3.20, 3.54, 3.85, 4.21, 4.46], [-.654, -.43, -.17, .17, .43, .654])
+# Keep the raised outer bosses outside both r445 engine recesses.
+# A wider cell falsely reaches into the flange adapters on the lower stroke.
+CRADLE = ([2.212, 2.30, 2.70, 3.06, 3.20, 3.54, 3.85, 4.21, 4.46], [-.654, -.447, -.17, .17, .447, .654])
 CRADLE_SECURED = ["engine_cradle"] + [f"engine_cradle/bolt_{n}" for n in range(1, 5)]
 FRONT_STAY = ([2.185, 2.305, 2.65, 3.0, 3.105, 3.345, 3.45, 3.80, 4.145, 4.265], [.262, .476])
 # Each covers these bolts, crosses the bracket on its way in, or closes the space its cylinder and pins

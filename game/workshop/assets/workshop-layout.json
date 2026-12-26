@@ -9896,32 +9896,32 @@
           0
         ],
         "magnetic_points": {
-          "collar_0": [
-            -0.406,
+          "flange_0": [
+            -0.433,
             0.8575,
             0
           ],
-          "collar_1": [
-            0.406,
+          "flange_1": [
+            0.433,
             0.8575,
             0
           ]
         },
         "spreader_points": [
           [
-            0.406,
+            0.433,
             0,
             0
           ],
           [
-            -0.406,
+            -0.433,
             0,
             0
           ]
         ],
         "rig_clearance": 1.25,
         "sweep_rig": true,
-        "collar_shoes": true,
+        "flange_shoes": true,
         "rack_contacts": [],
         "source_pose": {
           "position": [
@@ -10056,32 +10056,32 @@
           0
         ],
         "magnetic_points": {
-          "collar_0": [
-            -0.406,
+          "flange_0": [
+            -0.433,
             0.8575,
             0
           ],
-          "collar_1": [
-            0.406,
+          "flange_1": [
+            0.433,
             0.8575,
             0
           ]
         },
         "spreader_points": [
           [
-            -0.406,
+            -0.433,
             0,
             0
           ],
           [
-            0.406,
+            0.433,
             0,
             0
           ]
         ],
         "rig_clearance": 1.25,
         "sweep_rig": true,
-        "collar_shoes": true,
+        "flange_shoes": true,
         "rack_contacts": [],
         "source_pose": {
           "position": [

@@ -9,10 +9,16 @@ const CraneRoute = preload("res://scripts/crane_route.gd")
 const CraneSave = preload("res://scripts/crane_save.gd")
 const PlayerNames = preload("res://scripts/player_names.gd")
 const VERSION = 2
-# The removable tips under the magnets sit on the two steel collar ears.
-# Their narrow toes pass outside the flared lip as the magnets withdraw.
-const COLLAR_SHOE := Vector3(.024,.085,.032)
+# Each removable adapter hangs outside the bell at x ±433 mm. At the
+# magnet switch its tongue reaches in to x ±335, bearing on BOTH steel
+# LG-453 ears where the chamber joins the bell. Retract before lifting away.
+const FLANGE_BAR := Vector3(.019,.5895,.040)
+const FLANGE_TOE := Vector3(.0885,.036,.040)
+const BAR_DROP := .045+FLANGE_BAR.y/2
+const TOE_DROP := .045+FLANGE_BAR.y-FLANGE_TOE.y/2
+const TOE_REACH := (FLANGE_BAR.x+FLANGE_TOE.x)/2
 var shoes := {}
+var tongues := {}
 const UPPER_WAIT = "Open the upper gantry (UPPER GANTRY panel at 20.6 m beside the left lift)."
 var END_IDS: Array = []
 var POINT_IDS: Array = []
@@ -177,9 +183,10 @@ func _make_rig() -> void:
 			if id not in all_points:all_points.append(id)
 	for id in all_ends:
 		var end = _member(self,"magnet");end.name = id;end_nodes[id] = end
-		var shoe: MeshInstance3D = game.box(end,Vector3.DOWN*(.045+COLLAR_SHOE.y/2),COLLAR_SHOE,game.material(Color("caa761"),.6))
-		shoe.name = "CollarShoe"
-		shoes[id] = shoe
+		shoes[id] = game.box(end,Vector3.DOWN*BAR_DROP,FLANGE_BAR,game.material(Color("caa761"),.6))
+		shoes[id].name = "FlangeAdapter"
+		tongues[id] = game.box(end,Vector3.ZERO,FLANGE_TOE,game.material(Color("7b8286"),.8))
+		tongues[id].name = "FlangeTongue"
 		cables[id] = _member(self,"cable")
 	for id in all_points:
 		var marker = game.box(self,Vector3.ZERO,Vector3(.17,.012,.17),green);marker.name = id;markers[id] = marker
@@ -733,7 +740,7 @@ func busy_reason(subject: String) -> String:
 		for key in tasks:
 			var spec: Dictionary = tasks[key]
 			if not spec.get("receiver_support","").is_empty():continue
-			var seated: bool = game.model.assemblies[spec.owner].slots[spec.slot] == spec.load_uid if spec.get("collar_shoes",false) else _record(game.model,spec.load_uid).location=="installed"
+			var seated: bool = game.model.assemblies[spec.owner].slots[spec.slot] == spec.load_uid if spec.get("flange_shoes",false) else _record(game.model,spec.load_uid).location=="installed"
 			if seated and not game.model.milestone(spec.owner,spec.secured.milestone):return "Secure the "+spec.title+" before moving the rig."
 		return ""
 	if subject != "rail":return ""
@@ -977,7 +984,7 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 		if mating_body != null:
 			var offset := frame.origin-receiver_pose.origin
 			var mate := offset.length()<.30
-			if config.spec.get("collar_shoes",false):
+			if config.spec.get("flange_shoes",false):
 				# The engine enters the cradle's coarse solid before its shoulder
 				# seats. Allow only the aligned final slide down the bore.
 				var axis := approach_offset.normalized()
@@ -1029,15 +1036,21 @@ func rig_solids(frame: Transform3D,head_offset: Vector3=Vector3.ZERO) -> Array[D
 		var end=BoxShape3D.new();end.size=Vector3(.12,.09,.12)
 		var magnet := _end_transform(frame,i)
 		result.append({"shape":end,"world":magnet,"rig_kind":"contact"})
-		if config.spec.get("collar_shoes",false):
+		if config.spec.get("flange_shoes",false):
+			var arm := BoxShape3D.new()
+			arm.size = FLANGE_BAR
+			result.append({"shape":arm,"world":magnet.translated_local(Vector3.DOWN*BAR_DROP),"rig_kind":"contact"})
 			var toe := BoxShape3D.new()
-			toe.size = COLLAR_SHOE
-			result.append({"shape":toe,"world":magnet.translated_local(Vector3.DOWN*(.045+COLLAR_SHOE.y/2)),"rig_kind":"contact"})
+			toe.size = FLANGE_TOE
+			result.append({"shape":toe,"world":magnet.translated_local(_toe_offset(i)),"rig_kind":"contact"})
 	for pair in pairs:
 		var direction: Vector3=pair[1]-pair[0]
 		var shape=BoxShape3D.new();shape.size=Vector3(pair[2],maxf(.001,direction.length()),pair[2])
 		result.append({"shape":shape,"world":Transform3D(Basis(Quaternion(Vector3.UP,direction.normalized())),(pair[0]+pair[1])/2),"rig_kind":"line","from":pair[0],"to":pair[1]})
 	return result
+
+func _toe_offset(index: int) -> Vector3:
+	return Vector3(-signf(points[index].x)*TOE_REACH,-TOE_DROP,0)
 
 func _line(mesh: MeshInstance3D, from: Vector3, to: Vector3, width: float) -> void:
 	var direction = to-from;var length = direction.length()
@@ -1080,10 +1093,12 @@ func _refresh() -> void:
 	for index in range(required_ends):
 		var id: String = END_IDS[index]
 		var end: Dictionary = endpoints[id]
-		shoes[id].visible = config.spec.get("collar_shoes",false)
+		shoes[id].visible = config.spec.get("flange_shoes",false)
 		# Cable trolleys align over the selected marked point, so either stable
 		# endpoint can use either point without crossing the other load cable.
 		var anchor_index = POINT_IDS.find(end.point) if end.state == "attached" else index
+		tongues[id].visible = shoes[id].visible and end.state=="attached"
+		if tongues[id].visible:tongues[id].position = _toe_offset(anchor_index)
 		var anchor = beam.global_position+Vector3(points[anchor_index].x,0,points[anchor_index].y)
 		if config.spec.has("rig_clearance"):
 			var center=Vector3.ZERO

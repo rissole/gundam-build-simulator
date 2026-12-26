@@ -165,15 +165,19 @@ class LegEngineParts(unittest.TestCase):
                 self.assertAlmostEqual(min(hypot(x - a, z - c) for a, b, c in parts["LG-441__EA001"] if b > .11499), .013, places=4)
             root_y = self.data["sources"]["LG-601__EA001"]["position"][1]
             for x, y, z in task["magnetic_points"].values():
-                # Check the paired 10 mm ear lands beneath each 24 x 32 toe,
-                # and the entire lip above them as the adapter slides off.
-                contact = y + root_y - .085
-                self.assertAlmostEqual(contact, .665, places=5)
-                for ear in ("LG-455-B__EA001", "LG-455-B__EA002"):
-                    faces = [a for a, b, c in parts[ear] if abs(b-contact) < .00001 and abs(c-z) < .01601 and abs(a-x) < .017]
-                    self.assertLess(min(faces), x - .012)
-                    self.assertGreater(max(faces), x + .012)
-                self.assertGreater(abs(x) - .012, max(r for r, h in profile if h > contact + .00001))
+                # The two 14 mm steel pads on the flange clamp meet the
+                # tongue at w160.5. It retracts before passing the bands.
+                contact = y + root_y - .5895
+                self.assertAlmostEqual(contact, .1605, places=5)
+                for ear in ("LG-453__EA001", "LG-453__EA002"):
+                    top = [(round(a * (1 if x > 0 else -1), 5), round(abs(c-z), 5))
+                           for a, b, c in parts[ear] if abs(b-contact) < .00001]
+                    for end in (.006, .020):
+                        self.assertIn((.372, end), top)
+                        self.assertLess(min(a for a, c in top if a > .31 and c == end), .335)
+                self.assertGreater(abs(x) - .0095, max(r for r, h in profile if h > contact + .00001))
+                self.assertGreater(abs(x) - .0095 - .0885, max(r for r, h in profile if contact + .00001 < h < contact + .036))
+                self.assertGreater(contact, max(b for a, b, c in parts["LG-441__EA001"]) + .045)
         self.assertGreater(dist(SEATS["upper"][0], SEATS["lower"][0]) * cos(radians(12)), 2 * rim)
 
     def test_the_pages_of_the_build(self):

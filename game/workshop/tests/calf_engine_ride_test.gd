@@ -8,6 +8,17 @@ func run() -> void:
 		await exercise()
 	finish_as("CALF_ENGINE_RIDE")
 
+func engage(label: String) -> bool:
+	if not await super(label):return false
+	var into: Transform3D = game.bodies[crane.uid].global_transform.affine_inverse()
+	for id in crane.END_IDS:
+		var tongue: MeshInstance3D = crane.tongues[id]
+		var underside: Vector3 = into*(tongue.global_transform*(Vector3.DOWN*crane.FLANGE_TOE.y/2))
+		# The chamber datum is 107.5 mm above the bulkhead origin.
+		expect(tongue.is_visible_in_tree() and absf(absf(underside.x)-.37925)<.0001 and absf(underside.y-.268)<.0001 and absf(underside.z)<.0001,
+			label+id+" lands on both LG-453 ears: "+str(underside))
+	return true
+
 func exercise() -> void:
 	for key in ["upper_engine","lower_engine"]:
 		var uid: String = crane.tasks[key].load_uid

@@ -9,6 +9,6 @@ func run() -> void:
 	expect(stale.is_empty(),"built piece by piece, its solids are what its pieces make from nothing: "+str(stale))
 	expect(not game.model.move_assembly(BUILD,"held").is_empty(),"the finished engine needs the crane")
 	var crane = game.equipment.get_equipment("service_crane")
-	expect(game.bodies[BUILD].global_transform.is_equal_approx(crane.layout.crane_contract("upper_engine").source_pose),"the collar ears line up with the crane")
+	expect(game.bodies[BUILD].global_transform.is_equal_approx(crane.layout.crane_contract("upper_engine").source_pose),"the flange clamp shoulders line up with the crane")
 	await saved()
 	finish("LEG_ENGINE_HEAD")

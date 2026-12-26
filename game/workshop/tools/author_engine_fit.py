@@ -195,15 +195,15 @@ def crane_tasks(layout, data, park):
         yaw = 180 if i == 1 else 0
         upright, tipped = [0, yaw, 0], [12 if i == 1 else -12, yaw, 0]
         out = [0, math.cos(math.radians(12)), -math.sin(math.radians(12))]
-        # Narrow extensions below the magnets reach the steel collar ears
-        # outside the bronze lip. Both cable anchors stay over their own side.
-        points = {f"collar_{j}": [hand*.406, r(.75-root_y), 0] for j, hand in enumerate((-1, 1))}
+        # Slide past the bell and both bands before extending inward onto the
+        # LG-453 flange clamp shoulders. Both cables stay over their own side.
+        points = {f"flange_{j}": [hand*.433, r(.75-root_y), 0] for j, hand in enumerate((-1, 1))}
         beam = [[p[0]*(-1 if yaw else 1), 0, 0] for p in points.values()]
         crane["tasks"][key] = dict(payload="assembly", title=side.capitalize()+" calf engine", source_support=support, support="crane_rigging",
             owner=OWNER, slot=key, load_uid=f"leg_engine_{i}", secured=dict(milestone=key+"_secured"), receiver_equipment="leg_rail",
             leg_pose="rear_up", sign=False, up_y=6.88, console_position=data["crane"]["console"], park_position=list(park), overhead_y=23.,
             endpoint_ids=["magnet_a","magnet_b"], magnetic_normal=[0,1,0], magnetic_points=points, spreader_points=beam,
-            rig_clearance=1.25, sweep_rig=True, collar_shoes=True, rack_contacts=[], source_pose=dict(position=start, rotation_degrees=upright),
+            rig_clearance=1.25, sweep_rig=True, flange_shoes=True, rack_contacts=[], source_pose=dict(position=start, rotation_degrees=upright),
             receiver_pose=dict(position=seat, rotation_degrees=tipped), approach=dict(axis=[-v for v in out], distance=.55),
             **plan(start, seat, lift=[up(1.1), up(r(8-start[1]))], rotations=dict(source=upright, lift=[upright,tipped], carry=tipped),
                    approach=[[0,r(8-seat[1]),-.22], [r(.55*v) for v in out], [0,0,0]]))

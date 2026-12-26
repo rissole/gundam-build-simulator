@@ -77,7 +77,7 @@ func _part_sweep(part: String, from: Transform3D, to: Transform3D) -> String:
 	var group: Dictionary={"shapes":crane.load_geometry().shapes,"margin":.001} if part=="load" else {"shapes_at":func(frame: Transform3D,_p: float) -> Array:return _hung(part,frame),"margin":.001}
 	return EquipmentRegistry.Motion.sweep(crane,[group],MotionSweep.steps(from,to,4.0,.04),func(p: float) -> Transform3D:return from.interpolate_with(to,p),ignored,PhysicsLayers.ALL,
 		func(frame: Transform3D) -> Array[RID]:
-			if crane.config.spec.get("collar_shoes",false):
+			if crane.config.spec.get("flange_shoes",false):
 				# The load (only) mates throughout the final stroke in the bore.
 				return seated if part=="load" and frame.origin.distance_to(crane.receiver_pose.origin)<=crane.approach_offset.length()+.001 else ignored
 			return seated if frame.origin.distance_to(crane.receiver_pose.origin)<MATING else ignored).get("error","")
@@ -292,7 +292,13 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	await hold_key(KEY_C,func():return crane._installed() and crane.motion.is_empty(),1500)
 	expect(crane._installed(),label+"held C seats the load: "+ride.blocked_reason+" "+crane.blocked_reason)
 	if not crane._installed():return false
-	error=ride.request("magnets")
+	if crane.config.spec.get("flange_shoes",false):
+		var pilot = PlayerDriver.new(game)
+		pilot.look(ride.magnets_cap.global_position)
+		expect(game.target.get("action")=="ride:magnets" and game.target.get("label")=="Magnets · Release",label+"offers release")
+		pilot.tap(KEY_E);await frames(2)
+		expect(crane.END_IDS.all(func(id):return not crane.tongues[id].visible),label+"retracts both tongues before withdrawing")
+	else:error=ride.request("magnets")
 	expect(error.is_empty() and crane.attached_count()==0,label+"the platform's magnet switch lets the load go: "+error)
 	var seat_y: float=ride._deck_world().y
 	await hold_key(KEY_SPACE,func():return ride.phase=="fly" and ride._deck_world().y>seat_y+1.0,400)
