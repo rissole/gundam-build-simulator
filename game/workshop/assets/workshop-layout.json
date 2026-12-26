@@ -43,6 +43,8 @@
       "chest",
       "side_beam_1",
       "side_beam_2",
+      "cross_beam_1",
+      "cross_beam_2",
       "core_store",
       "core",
       "backpack_store",
@@ -1645,6 +1647,74 @@
               0.58
             ]
           ]
+        },
+        "cross_beam_1": {
+          "side": [
+            0.819152,
+            0,
+            -0.573576
+          ],
+          "offset": 3.3,
+          "deck_y": -1.81,
+          "boarding_offset": [
+            0.02,
+            0.035,
+            2.1
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.3,
+              -0.09,
+              0.58
+            ],
+            [
+              0.3,
+              -0.09,
+              0.58
+            ]
+          ]
+        },
+        "cross_beam_2": {
+          "side": [
+            0.766044,
+            0,
+            -0.642788
+          ],
+          "offset": 2.9,
+          "deck_y": -1.81,
+          "boarding_offset": [
+            0.02,
+            0.035,
+            2.1
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.3,
+              -0.09,
+              0.58
+            ],
+            [
+              0.3,
+              -0.09,
+              0.58
+            ]
+          ]
         }
       }
     },
@@ -1865,7 +1935,9 @@
         "title": "Chest rack",
         "supports": [
           "chest_beam_rack_1",
-          "chest_beam_rack_2"
+          "chest_beam_rack_2",
+          "chest_cross_rack_1",
+          "chest_cross_rack_2"
         ]
       },
       "chest_lift": {
@@ -8394,7 +8466,7 @@
           ],
           "rotation_degrees": [
             0,
-            0,
+            0.0,
             0
           ]
         },
@@ -8479,7 +8551,7 @@
         "up_y": 6.9,
         "source_pose": {
           "position": [
-            -10.69,
+            -10.63,
             0.33,
             31.84
           ],
@@ -8497,7 +8569,7 @@
           ],
           "rotation_degrees": [
             0,
-            180,
+            180.0,
             0
           ]
         },
@@ -8511,12 +8583,12 @@
         },
         "route_positions": [
           [
-            -10.69,
+            -10.63,
             0.33,
             31.84
           ],
           [
-            -10.69,
+            -10.63,
             5.0,
             31.84
           ],
@@ -8534,6 +8606,212 @@
             -8.23,
             1.05,
             10.4
+          ]
+        ]
+      },
+      "cross_beam_1": {
+        "title": "First cross beam",
+        "payload": "part",
+        "load_uid": "CH-102__001",
+        "owner": "chest_base",
+        "slot": "CH-102__001",
+        "source_support": "chest_cross_rack_1",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "cross_beam_1_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "beam_left": [
+            -0.4,
+            0.05,
+            0
+          ],
+          "beam_right": [
+            0.4,
+            0.05,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -11.44,
+            0.33,
+            31.73
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.05,
+            9.83
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -11.44,
+            0.33,
+            31.73
+          ],
+          [
+            -11.44,
+            5.0,
+            31.73
+          ],
+          [
+            -7.4,
+            5.0,
+            9.83
+          ],
+          [
+            -7.4,
+            1.55,
+            9.83
+          ],
+          [
+            -7.4,
+            1.05,
+            9.83
+          ]
+        ]
+      },
+      "cross_beam_2": {
+        "title": "Second cross beam",
+        "payload": "part",
+        "load_uid": "CH-102__002",
+        "owner": "chest_base",
+        "slot": "CH-102__002",
+        "source_support": "chest_cross_rack_2",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "cross_beam_2_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "beam_left": [
+            -0.4,
+            0.05,
+            0
+          ],
+          "beam_right": [
+            0.4,
+            0.05,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -11.04,
+            0.33,
+            31.73
+          ],
+          "rotation_degrees": [
+            0,
+            90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.05,
+            10.97
+          ],
+          "rotation_degrees": [
+            0,
+            180.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -11.04,
+            0.33,
+            31.73
+          ],
+          [
+            -11.04,
+            5.0,
+            31.73
+          ],
+          [
+            -7.4,
+            5.0,
+            10.97
+          ],
+          [
+            -7.4,
+            1.55,
+            10.97
+          ],
+          [
+            -7.4,
+            1.05,
+            10.97
           ]
         ]
       }
@@ -18597,7 +18875,7 @@
             [
               31.84,
               0.28,
-              10.69
+              10.63
             ]
           ],
           "bed": "bearers",
@@ -18629,19 +18907,24 @@
           "stock": [
             [
               31.73,
-              0.42,
+              0.28,
               11.44
             ],
             [
               31.73,
               0.28,
-              11.44
+              11.04
             ]
           ],
           "bed": "bearers",
           "bearers": [
             -0.468,
             0.468
+          ],
+          "about": 1,
+          "trips": [
+            "cross_beam_1",
+            "cross_beam_2"
           ]
         }
       ]
