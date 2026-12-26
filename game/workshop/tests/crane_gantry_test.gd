@@ -3,6 +3,7 @@ extends "res://tests/kit/harness.gd"
 const Production = preload("res://scripts/service_crane.gd")
 const CraneRoute = preload("res://scripts/crane_route.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
+const Ride = preload("res://scripts/crane_ride.gd")
 class World extends "res://tests/kit/model_workshop.gd":
 	var player: CharacterBody3D
 class Crane extends "res://scripts/service_crane.gd":
@@ -24,6 +25,10 @@ var ropes: Ropes
 var authored: Dictionary
 var content: Dictionary
 var perimeter: Array[AABB]=[]
+const DELIVERIES:=["pelvis","chest","core","backpack","left_arm","right_arm","left_pauldron","right_pauldron","head_baseplate","head_left","head_right","head_top","head_crown"]
+## The left lift from its floor to its head.
+const LIFT:=AABB(Vector3(.3,0,22.45),Vector3(3.2,22,3.2))
+var walks: Dictionary={"left_lift":LIFT}
 func _initialize() -> void:run.call_deferred()
 func select(key: String, loaded: bool=true) -> void:
 	var spec: Dictionary=authored.crane.tasks[key]
@@ -83,9 +88,15 @@ func geometry() -> void:
 			previous_rig=next_rig
 			previous=box
 		expect(rig_clear,key+" every spreader, connector and cable segment clears rear walkway/booms")
+	# No robot delivery, nor a trip from the stands behind the gantry, takes its
+	# load over people on the high walks or through the left lift.
+	for key in ["core_store","backpack_store","head_baseplate_to_fixture","head_left_to_fixture","head_right_to_fixture","head_top_to_fixture","head_crown_to_fixture"]+DELIVERIES:
+		select(key)
+		var hit: Array[String]=through_walks(key)
+		expect(hit.is_empty(),key+" goes round the high walks and the left lift: "+", ".join(hit))
 	# Every existing front delivery retains a central corridor, clear of the
-	# open leaves; no high rear excursion remains in any robot delivery.
-	for key in ["pelvis","chest","core","backpack","left_arm","right_arm","left_pauldron","right_pauldron","head_baseplate","head_left","head_right","head_top","head_crown"]:
+	# open leaves; none but the pauldrons, whose stands are there, goes behind the gantry.
+	for key in DELIVERIES:
 		select(key)
 		var crossed=false;var clear=true
 		var side_clear=true
@@ -98,11 +109,30 @@ func geometry() -> void:
 				# Outboard source moves at Z13 may span X5; only the fore/aft
 				# crossing enters the parked-leaf depth (Z16..24).
 				clear=clear and box.position.x>5.6 and box.end.x<20.4
-			expect(maxf(a.origin.z,b.origin.z)<=28.61,key+" has no rear-walkway route excursion")
+			if not key.ends_with("_pauldron"):expect(maxf(a.origin.z,b.origin.z)<=28.61,key+" has no rear-walkway route excursion")
 		var frame: Transform3D=crane.route.back()
 		expect(crossed and clear,key+" crosses front inside open-leaf corridor")
 		expect(side_clear,key+" loaded cable envelope clears the new fixed side walks and elevator bypass")
 		expect(not crane._upper_envelope(frame,crane._load_beam(frame),true).intersects(CraneRoute.upper_band()),key+" seated rig lets upper leaves close")
+
+## The 20.6 m walks, with 2 m for the people on them, and the left lift that the
+## load, its rig or the rider's platform sweeps on `key`'s trip. A trip may start
+## behind the gantry, but goes round it.
+func through_walks(key: String) -> Array[String]:
+	var payload=source_bounds(crane.config.spec.load_uid)
+	var data: Dictionary=authored.crane.ride.routes[key]
+	var before: Array[AABB]=[]
+	var found: Array[String]=[]
+	for frame in crane.route:
+		var deck: Vector3=crane._load_beam(frame).origin+AssemblyRuntime.vec(data.side)*float(data.offset)+Vector3.UP*float(data.deck_y)
+		var bodies: Array[AABB]=[frame*payload,crane._upper_envelope(frame,crane._load_beam(frame),true),
+			AABB(deck-Vector3(Ride.DECK_HALF,.1,Ride.DECK_HALF),Vector3(Ride.DECK_HALF*2,2,Ride.DECK_HALF*2))]
+		for n in before.size():
+			var swept: AABB=before[n].merge(bodies[n])
+			for name in walks:
+				if swept.intersects(walks[name]) and name not in found:found.append(name)
+		before=bodies
+	return found
 
 func interlocks() -> void:
 	select("pelvis")
@@ -149,7 +179,6 @@ func interlocks() -> void:
 		expect(access.front_closed("upper"),"player Close succeeds after crane clears the band")
 
 func empty_journeys() -> void:
-	var lift=AABB(Vector3(.3,0,22.45),Vector3(3.2,22,3.2))
 	for key in ["core_store","backpack_store","head_crown","left_arm","core","backpack"]:
 		select(key,false)
 		var pickup=crane._station_beam("source",true)
@@ -165,7 +194,7 @@ func empty_journeys() -> void:
 				var a: Vector3=route[i].origin;var b: Vector3=route[i+1].origin
 				var low=a.min(b);var high=a.max(b);low.y=0;high.y=23
 				var mast=AABB(low,high-low).grow(.2)
-				clear=clear and not mast.intersects(lift)
+				clear=clear and not mast.intersects(LIFT)
 				if perimeter.any(func(solid):return mast.intersects(solid)):side_clear=false
 			expect(clear,key+" empty mast avoids relocated left lift")
 			expect(side_clear,key+" empty mast avoids the fixed upper perimeter")
@@ -184,6 +213,8 @@ func empty_journeys() -> void:
 func run() -> void:
 	authored=Layout.layout();content=JSON.parse_string(FileAccess.get_file_as_string("res://assets/robot-content.json"))
 	for solid in authored.workshop.solids:
+		if solid.solid and solid.id.begins_with("rope_") and solid.id.ends_with("_floor"):
+			walks[solid.id]=AABB(AssemblyRuntime.vec(solid.position)-AssemblyRuntime.vec(solid.size)/2,AssemblyRuntime.vec(solid.size)+Vector3.UP*2)
 		if not solid.solid or not ["rope_side_","rope_corner_","rope_link_"].any(func(prefix):return solid.id.begins_with(prefix)):continue
 		perimeter.append(AABB(AssemblyRuntime.vec(solid.position)-AssemblyRuntime.vec(solid.size)/2,AssemblyRuntime.vec(solid.size)))
 	game=World.new();root.add_child(game);expect(game.setup().is_empty(),"real content configures")

@@ -1,7 +1,7 @@
 extends RefCounted
 ## The hall's steel: profiled sheet cladding on girts, laced columns under the crane
 ## runways, wind posts, bracing, roof trusses with gussets, purlins and rooflights,
-## the sliding door, duct, pipes and conduit. What stands out from a wall is solid too
+## the roller shutter, duct, pipes and conduit. What stands out from a wall is solid too
 ## (HangarSteel, one body of plain boxes), so no player, rig or crane load passes through it. Everything stays within .75 m of a
 ## wall, above 23.8 m, or inside the outline of the piece it dresses.
 ## Repeated bars are unit boxes and cylinders in a few MultiMeshes, one set a wall:
@@ -46,7 +46,8 @@ func build() -> void:
 	var cylinder := CylinderMesh.new();cylinder.top_radius = .5;cylinder.bottom_radius = .5;cylinder.height = 1;cylinder.radial_segments = 12;cylinder.rings = 0
 	var head: CylinderMesh = cylinder.duplicate();head.radial_segments = 6;head.cap_top = false # The end against the steel.
 	for key in rods:
-		var node := _publish(rods[key],head if key.begins_with("bolt") else cylinder,key)
+		var small: bool = key.begins_with("bolt") or key in ["seal:Chain","conduit:Door"]
+		var node := _publish(rods[key],head if small else cylinder,key)
 		if not key.begins_with("bolt"):continue
 		# The range is measured from the middle of the block.
 		var block := AABB(rods[key][0].origin,Vector3.ZERO)
@@ -57,6 +58,9 @@ func _publish(transforms: Array, mesh: Mesh, key: String) -> MultiMeshInstance3D
 	hall._multi(mesh,transforms,hall.mats[key.get_slice(":",0)])
 	var node: MultiMeshInstance3D = hall.root.get_child(-1)
 	node.name = "Shell"+key.replace(":","");node.layers = LAYER
+	# The dummy renderer discards MultiMesh transforms. Keep the submitted
+	# poses for headless bounds and coverage checks.
+	if DisplayServer.get_name()=="headless":node.set_meta("poses",transforms)
 	return node
 
 func box(key: String, at: Vector3, size: Vector3, basis: Basis = Basis.IDENTITY) -> void:
@@ -296,25 +300,71 @@ func _roof() -> void:
 			for side in [-1,1]:box("mullion:R",Vector3(at+side*1.0,24.93,z),Vector3(.1,.14,6.8))
 			for k in 5:box("mullion:R",Vector3(at,24.95,z-3.3+k*1.65),Vector3(2.0,.08,.07))
 
-## The hangar door: four sliding leaves of ribbed plate in steel frames, on a head rail.
+## One extruded profile per curtain slat. The rolled return is in shadow
+## under the next slat. +Z is into the north wall.
+func _roll_profile(width: float, profile: Array) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(1,profile.size()):
+		var a: Vector2 = profile[i-1]
+		var b: Vector2 = profile[i]
+		var normal := Vector3(0,b.y-a.y,a.x-b.x).normalized()
+		surface.set_normal(normal)
+		for point in [Vector3(-width/2,a.x,a.y),Vector3(width/2,a.x,a.y),Vector3(width/2,b.x,b.y),
+				Vector3(-width/2,a.x,a.y),Vector3(width/2,b.x,b.y),Vector3(-width/2,b.x,b.y)]:
+			surface.add_vertex(point)
+	surface.index()
+	return surface.commit()
+
 func _door() -> void:
-	for x in [2.6,23.4]:
-		beam("frame:D",Vector3(x,0,38.55),Vector3(x,21.7,38.55),Vector3.RIGHT,.7,.55,.05,.05)
-		box("hazard",Vector3(x,1.0,38.26),Vector3(.72,2.0,.04))
+	# Keep the existing collision from Z38.27 to 38.85, including the
+	# guides, drive and head box. The building still owns the back wall.
 	_solid("N",2.25,23.75,0,21.9,0,.58)
-	beam("frame:D",Vector3(2.25,21.45,38.55),Vector3(23.75,21.45,38.55),Vector3.UP,.8,.55,.06,.05)
-	for i in 4:
-		var left := 2.95+i*5.025;var middle := left+2.5125;var z := 38.78 if i%2 else 38.56
-		box("door",Vector3(middle,10.5,z),Vector3(5.0,20.9,.04))
-		for side in [-1,1]:box("frame:D",Vector3(middle+side*2.35,10.5,z-.09),Vector3(.32,20.9,.18))
-		for y in [.25,3.8,7.4,11.0,14.6,18.2,20.8]:box("frame:D",Vector3(middle,y,z-.08),Vector3(4.5,.3 if y > 1 else .5,.16))
-		var y := .8
-		while y < 20.5:
-			box("door",Vector3(middle,y,z-.04),Vector3(4.4,.22,.1));y += .5
-		box("rooflight",Vector3(middle,16.4,z-.1),Vector3(3.6,1.4,.02))
-		for k in 5:box("leaf",Vector3(middle-1.8+k*.9,16.4,z-.12),Vector3(.09,1.6,.05))
-		for edge in [15.65,17.15]:box("leaf",Vector3(middle,edge,z-.12),Vector3(3.7,.12,.05))
-	box("amber",Vector3(13,21.95,38.24),Vector3(.6,.3,.1))
+	var width: float = hall.DOOR.y-hall.DOOR.x
+	var centre: float = (hall.DOOR.x+hall.DOOR.y)/2
+	var profiles := [Vector2(0,.028),Vector2(.016,-.012),Vector2(.040,-.016),
+		Vector2(.063,.005),Vector2(.118,-.018),Vector2(.192,-.032),
+		Vector2(.269,-.026),Vector2(.342,-.009),Vector2(.384,.021),Vector2(.4,.028)]
+	var rows := []
+	for i in 51:rows.append(Transform3D(Basis.IDENTITY,Vector3(centre,.40+.40*i,38.71)))
+	_publish(rows,_roll_profile(width,profiles),"door:Curtain")
+	box("seal",Vector3(centre,.048,38.69),Vector3(width,.096,.19))
+	beam("frame:D",Vector3(2.25,.248,38.69),Vector3(23.75,.248,38.69),Vector3.UP,.304,.24,.052,.11)
+	for x in [2.6,23.4]:
+		# Lipped channels in front of the curtain, with replaceable
+		# striped guards at the two impact points.
+		box("frame:D",Vector3(x,10.4,38.55),Vector3(.70,20.8,.20))
+		for side in [-1,1]:
+			box("purlin:D",Vector3(x+side*.305,10.4,38.417),Vector3(.09,20.8,.066))
+		box("hazard",Vector3(x,1.2,38.36),Vector3(.70,2.40,.048))
+		for y in [.12,2.28,3.1,6.1,9.1,12.1,15.1]:
+			for side in [-1,1]:
+				var p := Vector3(x+side*.305,y,38.336 if y<2.4 else 38.384)
+				rod("conduit:Door",p,p+Vector3.FORWARD*.032,.042)
+	# The drum's rolled hood and two folded hems.
+	var hood := [Vector2(0,.47),Vector2(.05,.19),Vector2(.13,.073),Vector2(.26,0),
+		Vector2(.84,0),Vector2(.97,.073),Vector2(1.05,.19),Vector2(1.1,.47)]
+	_publish([Transform3D(Basis.IDENTITY,Vector3(centre,20.8,38.28))],_roll_profile(width,hood),"frame:Hood")
+	for x in [2.32,23.68]:box("purlin:D",Vector3(x,21.35,38.57),Vector3(.14,1.08,.54))
+	# Reduction motor on the east guide, duplex roller chain to the drum.
+	box("frame:D",Vector3(23.40,18.54,38.50),Vector3(.64,.68,.38))
+	rod("purlin:Motor",Vector3(23.4,18.54,38.50),Vector3(22.51,18.54,38.50),.182)
+	for i in 7:
+		var fin := Vector3(22.55+.068*i,18.54,38.50)
+		rod("frame:Drive",fin,fin+Vector3.RIGHT*.024,.208)
+	for y in [18.94,20.52]:
+		rod("frame:Drive",Vector3(23.4,y,38.33),Vector3(23.4,y,38.45),.236)
+		rod("purlin:Motor",Vector3(23.4,y,38.295),Vector3(23.4,y,38.33),.115)
+		for i in 12:
+			var angle := PI*(i+.5)/12
+			var at := Vector3(23.4+.25*cos(angle),y+.25*sin(angle)*signf(y-20),38.316)
+			rod("seal:Chain",at,at+Vector3.FORWARD*.042,.032)
+	for side in [-1,1]:
+		var x: float = 23.4+side*.25
+		box("purlin:D",Vector3(x,19.73,38.322),Vector3(.052,1.58,.024))
+		for i in 24:
+			var at := Vector3(x,18.94+(i+.5)*1.58/24,38.316)
+			rod("seal:Chain",at,at+Vector3.FORWARD*.042,.032)
 
 func _plate(wall: String, along: float, y: float, length: float, height: float) -> void:
 	wall_box("frame",wall,along,y,.04,Vector3(length,height,.08))

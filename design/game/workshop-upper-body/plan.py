@@ -537,7 +537,7 @@ def old_checks():
            'fork':load(1.18,1.4,2.,y=-.7,z=.72),
            'spar':load(.92,1.30,3.00,y=-.65,z=1.2)}.get(source,load(.60,.60,.60,y=-.30))
         if source in ('shin','fork','spar'):count+=1
-        for dx,dz,own in ([(-2.095,0,'thigh L'),(-.045,0,'thigh R')] if k in thigh else [(0,0,'')]):
+        for dx,dz,own in ([(-.77,0,'thigh L'),(1.28,0,'thigh R')] if k in thigh else [(0,0,'')]):
             path=[plus(p,(dx,0,dz)) if i<=1 else p for i,p in enumerate(route)]
             ride=rides.get(k)
             shapes=[q]+[load(.12,.12,.12,x,y-.06,z) for x,y,z in bearing]

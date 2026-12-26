@@ -4,7 +4,7 @@ extends "res://tests/kit/gantry_plates.gd"
 ## at the platform's switch, and a washer and screw of each size clicked in
 ## from the decks. Its stay is supplied. First the player walks, on held keys,
 ## from the leg rig's floor to the plate stands and all the way round them.
-const WALK=[Vector3(-7.0,0,11.3),Vector3(-7.0,0,8.9),Vector3(-7.2,0,5.9),Vector3(-10.0,0,5.9),Vector3(-10.0,0,11.3),Vector3(-7.0,0,11.3)]
+const WALK=[Vector3(-7.4,0,5.6),Vector3(-7.4,0,.9),Vector3(-10.8,0,.9),Vector3(-10.8,0,5.6),Vector3(-7.4,0,5.6)]
 
 func _initialize() -> void:
 	create_timer(100).timeout.connect(func():print("LEG_ARMOUR_RIDE FAIL timed out");quit(1))

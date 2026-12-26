@@ -219,8 +219,19 @@ func _make_guides(steel: Material, yellow: Material) -> void:
 		drive.rotation.z = PI/2
 		carrier.add_child(drive)
 
+## What the car and its guides take of the hall, floor to the head of a person in the
+## car at its height or the top of the guides, in the world. Open air inside.
+const HEADROOM = 2.0
+func shaft() -> AABB:
+	var ground: Array = layout_options.get("shaft_size",[deck_size.x,deck_size.y])
+	var top: float = maxf(layout_options.get("guide_top",stops[-1]+1.4),height+HEADROOM)
+	return global_transform*AABB(Vector3(-ground[0]/2.0,0,-ground[1]/2.0),Vector3(ground[0],top,ground[1]))
+
 func _solid(parent: CollisionObject3D, at: Vector3, size: Vector3, mat: Material) -> CollisionShape3D:
 	var visual = game.box(parent,at,size,mat)
+	if size in [Vector3(.10,.30,.24),Vector3(.36,.52,.12),Vector3(.12,.52,.36)]:
+		visual.mesh = preload("res://scripts/control_finish.gd").mesh("car" if parent==deck else "call",size)
+		visual.material_override = null
 	# Rail uprights end at the underside of the handrail. Only the visible
 	# joint changes; the accepted collision and passenger envelope stays intact.
 	if size.is_equal_approx(Vector3(.06,1.04,.06)):
@@ -246,10 +257,10 @@ func _solid(parent: CollisionObject3D, at: Vector3, size: Vector3, mat: Material
 	return shape
 
 func _button(parent: Node3D, at: Vector3, action: String, _mat: Material, yaw: float = NAN) -> void:
-	var caption = "↑" if action == "up" else "↓" if action == "down" else ""
+	var kind := action if action in ["up","down"] else "landing"
 	var title = lift_name.capitalize()+" lift · "+(action.capitalize() if action in ["up","down"] else "Call to this landing")
 	if is_nan(yaw):yaw = -PI/2 if side_gates.is_empty() else 0.0
-	var node = preload("res://scripts/equipment_button.gd").make(game,parent,at,caption,yaw,action == "up")
+	var node = preload("res://scripts/equipment_button.gd").lift_key(parent,at,yaw,kind)
 	_buttons.append(control_entry(node,action,title,.11,{"equipment_id":equipment_id,"title":title}))
 
 func controls() -> Array[Dictionary]:

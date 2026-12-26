@@ -45159,7 +45159,7 @@
    "slot": "inner_cheek",
    "support": "thigh_plate_stand",
    "stock_position": [
-    -8.325,
+    -9.65,
     1.05,
     3.15
    ],
@@ -45170,7 +45170,7 @@
    "slot": "outer_cheek",
    "support": "outer_thigh_plate_stand",
    "stock_position": [
-    -7.655,
+    -8.98,
     1.5774,
     3.95
    ],
@@ -45181,7 +45181,7 @@
    "slot": "rear_inner_plate",
    "support": "rear_inner_plate_stand",
    "stock_position": [
-    -7.655,
+    -8.98,
     1.4285,
     3.17
    ],
@@ -45192,7 +45192,7 @@
    "slot": "rear_outer_plate",
    "support": "rear_outer_plate_stand",
    "stock_position": [
-    -7.655,
+    -8.98,
     1.43,
     2.78
    ],
@@ -45307,7 +45307,7 @@
    "slot": "inner_cheek",
    "milestone": "inner_cheek_secured",
    "position": [
-    -8.325,
+    -9.65,
     1.05,
     3.15
    ],
@@ -45461,7 +45461,7 @@
    "slot": "outer_cheek",
    "milestone": "outer_cheek_secured",
    "position": [
-    -7.655,
+    -8.98,
     1.5774,
     3.95
    ],
@@ -45560,7 +45560,7 @@
    "slot": "rear_inner_plate",
    "milestone": "rear_inner_plate_secured",
    "position": [
-    -7.655,
+    -8.98,
     1.4285,
     3.17
    ],
@@ -45659,7 +45659,7 @@
    "slot": "rear_outer_plate",
    "milestone": "rear_outer_plate_secured",
    "position": [
-    -7.655,
+    -8.98,
     1.43,
     2.78
    ],

@@ -35,6 +35,7 @@ func run() -> void:
 	var states: Array=[]
 	for lift in lifts:states.append(lift.capture())
 	var dressing = Dressing.new();dressing.build(world,lifts)
+	_check_fittings(world,lifts)
 	expect(_collision_state(game)==before,"visual detailing changes no collision nodes, shapes, transforms, layers or masks")
 	expect(world.spec==spec,"authored layout data remains identical")
 	var changed: Array=[];var untouched: Array=[]
@@ -139,6 +140,58 @@ func run() -> void:
 	write_evidence("res://verification/gantry-dressing.json",{"scope":"actual authored blockout; visual envelopes, recess geometry, collision identity and supplied intermediate equipment poses; no rendered or player acceptance","records":dressing.records.size(),"triangles":triangles,"unique_meshes":dressing.meshes.size(),"materials":dressing.materials.size(),"checks":checks})
 	print("GANTRY_DRESSING ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)
+
+## A bound in the parent frame holds for the whole stroke. Test each
+## actual drawing, including the profiles used across the room.
+func _check_fittings(world, lifts: Array) -> void:
+	const Controls = preload("res://scripts/control_finish.gd")
+	const Crane = preload("res://scripts/crane_finish.gd")
+	var failures := []
+	for lift in lifts:
+		for entry in lift._buttons:
+			var node: MeshInstance3D = entry.node
+			expect(node.mesh is ArrayMesh and node.mesh.get_surface_count()==1 and entry.radius==.11,
+				lift.lift_name+" "+entry.action+" retains its own working face")
+			for mesh in [node.mesh,node.mesh.get_meta("far_profile")]:
+				if not _within(mesh,AABB(Vector3(-.12,-.09,-.0275),Vector3(.24,.18,.055))):failures.append(entry.action)
+	var limits := {"clip":Vector3(.12,.18,.12),"recall":Vector3(.10,.10,.10),"end":Vector3(.10,.16,.10),
+		"gate":Vector3(1,.09,.06),"line":Vector3(.018,1,.018)}
+	for kind in limits:
+		var part := Controls.mesh(kind)
+		for mesh in [part,part.get_meta("far_profile",part)]:
+			if not _within(mesh,AABB(-limits[kind]/2,limits[kind])):failures.append(kind)
+	for kind in ["turn","tilt"]:
+		var part := Controls.mesh(kind)
+		for mesh in [part,part.get_meta("far_profile")]:
+			for point in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				if Vector2(point.x,point.z).length()>.04601 or absf(point.y)>(.01851 if kind=="tilt" else .01451):
+					failures.append(kind)
+					break
+	var gear := {"magnet":Vector3(.12,.09,.12),"shoulder":Vector3(.08,.10,.10),
+		"mast":Vector3(.035,1,.035),"cable":Vector3(.025,1,.025),"long":Vector3.ONE,"across":Vector3.ONE}
+	for kind in gear:
+		if not _within(Crane.mesh(kind),AABB(-gear[kind]/2,gear[kind])):failures.append(kind)
+	var projections := {"crane_bridge":{},"crane_trolley":{}}
+	for id in projections:
+		var piece: Dictionary = world.pieces[id]
+		var size := AssemblyRuntime.vec(piece.spec.size)
+		var full: Mesh = piece.visual.mesh
+		for mesh in [full,full.get_meta("far_profile")]:
+			if not _within(mesh,AABB(-size/2,size)):failures.append(id)
+			# The bridge and trolley move together in Z. Project every
+			# triangle along trolley travel into the same YZ plane.
+			var faces: PackedVector3Array = mesh.get_faces()
+			for i in range(0,faces.size(),3):
+				var bounds := AABB(faces[i],Vector3.ZERO).expand(faces[i+1]).expand(faces[i+2])
+				var at: Vector3 = piece.visual.global_position+bounds.position
+				projections[id][Rect2(at.z,at.y,bounds.size.z,bounds.size.y)] = true
+	# Include both mixed detail pairs. Surface contact on the tracks is
+	# intended. Reject any penetration above ten micrometres.
+	for a: Rect2 in projections.crane_bridge:
+		for b: Rect2 in projections.crane_trolley:
+			if a.end.x>b.position.x+.00001 and b.end.x>a.position.x+.00001 and a.end.y>b.position.y+.00001 and b.end.y>a.position.y+.00001:
+				failures.append([a,b])
+	expect(failures.is_empty(),"Control sweeps, wires, retracting frame and full trolley travel: "+str(failures.slice(0,4)))
 
 ## The hand tube retains its exact original bounds. The mid tube and toe
 ## board must be directly below it, between the same cut ends. Rear guards
