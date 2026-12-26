@@ -2,7 +2,6 @@ extends "res://tests/parts_hall_test.gd"
 ## The power core's place (tools/core_storage.py): every piece on its shelf with a
 ## face worth aiming at, taken from the aisle by real input; then the waiting rack:
 ## each finished sub-assembly stands in its own place, comes off it by hand and goes back.
-const Core = preload("res://scripts/core_parts.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
 
 func run() -> void:

@@ -11,7 +11,8 @@ const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_tor
 
 ## What more than one of the foot, the hip, the legs and the power core has fetched,
 ## and the core's other screws.
-const SHARED = ["H-12030","H-12040","H-12050","H-24070","H-36140","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","W-12","W-24","W-36"]
+const Core = preload("res://scripts/core_parts.gd")
+const SHARED = ["H-06016","H-06020","H-08030","H-10020","H-10025","H-10040","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","W-12","W-16","W-20","W-24","W-36"]
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
@@ -95,6 +96,8 @@ func setup() -> void:
 
 func sections_of(family: String) -> Array:
 	if family in SHARED:return ["fasteners"]
+	# The chest's own screws, pins and seals stand with it, whatever their number starts with.
+	if column_of(family).get("section","")=="chest":return ["chest"]
 	if family in ["H-24060","H-24120","S-12050"]:return PREFIX.FA
 	if family in ["H-36090","H-24090","S-36140","S-24090"]:return PREFIX.LG
 	return PREFIX.get(family.get_slice("-",0),[])
@@ -157,6 +160,8 @@ func stock() -> void:
 		# too; elsewhere a drawer holds exactly the pocket parts.
 		var column: Dictionary = column_of(part.family)
 		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m"] or part.family in SHARED
+		# The chest's long pocket strips stand on a shelf; its small drawers have a cabinet of their own.
+		if section=="chest":drawer = column.type in ["c","m","h"]
 		if bins.has(kind) or game.bins.get(kind)!=node or section not in allowed:errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind+" drawer")
 		var light := Lights._lamp_at(node)
@@ -195,10 +200,12 @@ func stock() -> void:
 	expect(scaled.is_empty(),"Every shelf and bay displays its full-size source mesh. Scaled parts "+str(scaled))
 	# The orientation room's parts stay in its own rack; its hub starts on its bench.
 	var room: Dictionary = layout.workshop.orientation
-	var room_kinds: Array = game.type_sources.keys().filter(func(k):return game.model.definitions.parts[k].family.begins_with("OR-") or game.model.definitions.parts[k].family=="H-12025")
+	var room_kinds: Array = game.type_sources.keys().filter(func(k):return game.model.definitions.parts[k].family.begins_with("OR-1") or game.model.definitions.parts[k].family=="H-12025")
 	var hall_kinds: Array = game.type_sources.keys().filter(func(k):return k not in room_kinds)
 	# A coil's outer winding comes off the inner one's reel.
 	hall_kinds = hall_kinds.filter(func(k):return not hall.same_stock.has(game.model.definitions.parts[k].family))
+	# The chest's largest pieces stand on the open floor in the plan, with no place there yet.
+	hall_kinds = hall_kinds.filter(func(k):return game.model.definitions.parts[k].family not in Core.data(Core.CHEST).floor)
 	expect(bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location: missing "+str(hall_kinds.filter(func(k):return not bins.has(k))))
 	var racked: Array = ["or-110","or-120","h-12025"].filter(func(k):return game.bins.has(k) and game.bins[k].global_position.x<room.annex.x1 and game.bins[k].get_parent().get_parent().name=="OrientationRack")
 	expect(racked.size()==3 and room_kinds.all(func(k):return k in racked or k=="or-100"),"The orientation room's three stocked parts are in its own rack: "+str(racked))
@@ -233,7 +240,7 @@ func hip_cylinder_kit() -> void:
 ## shelved end to end on both sides and across the end wall, its own name over
 ## it, and its empty bays drawn as shelving with their decks or drawers.
 func deep_aisles() -> void:
-	expect(hall.deep.map(func(room):return room.aisle)==["foot_1","foot_2","hip_1","limbs_torso"],"Aisles 1, 2, 3 and 5 are deep")
+	expect(hall.deep.map(func(room):return room.aisle)==["foot_1","foot_2","hip_1","limbs_torso","head"],"Aisles 1, 2, 3, 5 and 6 are deep")
 	for room in hall.deep:
 		var front: Dictionary = hall.sections.filter(func(a):return a.id==room.aisle).front()
 		var half: Dictionary = hall.sections.filter(func(a):return a.id!=room.aisle and is_equal_approx(a.x0,front.x0)).front()
@@ -295,13 +302,16 @@ func fitted_bays() -> void:
 		var tall: bool = column.type=="t"
 		if tall:frame = frame.translated_local(Vector3.RIGHT*(-.2 if column.get("shared_deck",false) else .2))
 		var wanted := {}
-		if column.type in ["d","c","m"]:
+		if column.type in ["d","c","m","h"]:
 			wanted["cabinet_"+column.type] = [Vector3.ZERO]
 			if column.type=="d":
 				wanted.front_d = [Vector3(0,.4,.245),Vector3(0,.8375,.245),Vector3(0,1.275,.245),Vector3(0,1.725,.245)]
 			elif column.type=="c":
 				wanted.front_c = []
 				for i in 12:wanted.front_c.append(Vector3((i%2-.5)*.375,.3*(1+i/2),.245))
+			elif column.type=="h":
+				wanted.front_h = []
+				for i in 60:wanted.front_h.append(Vector3((i%5-2)*.15,.225+.15*(i/5),.245))
 			else:
 				wanted.front_m2 = [Vector3(-.1875,.2625,.245),Vector3(.1875,.2625,.245)]
 				wanted.front_m = []
@@ -312,6 +322,25 @@ func fitted_bays() -> void:
 			wanted = {"deck_160":[Vector3.UP*.21],"bar_160":[Vector3(0,.66,-.006)]}
 		elif column.type=="T":
 			wanted = {"deck_80":[Vector3.UP*.21],"bar_80":[Vector3(0,.66,-.006)]}
+		elif column.type in ["w","f","g"]:
+			# Upright slots between sheets.
+			wanted = {"deck_80":[Vector3.UP*.21],"divider_166":[]}
+			if column.type=="w":wanted.deck_80.append(Vector3.UP*1.11)
+			else:wanted.bar_80 = [Vector3(0,.66,-.006)]
+			for deck in wanted.deck_80:
+				if column.type=="g":
+					for i in 7:wanted.divider_166.append(deck+Vector3((i-3)*.0948,0,0))
+				else:
+					for i in 4:wanted.divider_166.append(deck+Vector3((i-1.5)*.152,0,0))
+		elif column.type=="k":
+			wanted = {"deck_80":[Vector3.UP*.21,Vector3.UP*.81,Vector3.UP*1.41],"divider_166":[Vector3.UP*.21,Vector3.UP*.81,Vector3.UP*1.41]}
+		elif column.type=="l":
+			wanted = {"deck_160":[Vector3.UP*.21,Vector3.UP*.64,Vector3.UP*1.07,Vector3.UP*1.5]}
+		elif column.type=="R":
+			wanted = {"rack_strip":[],"rack_arm":[]}
+			for x in [-.8,0,.8]:
+				wanted.rack_strip.append(Vector3(x,0,0))
+				for y in [.21,.555,.9,1.245,1.59]:wanted.rack_arm.append(Vector3(x,y,-.273))
 		elif "PV-540" in column.families or "PV-550" in column.families:
 			wanted = {"rack_strip":[],"rack_arm":[]}
 			for x in [-.8,0,.8]:
@@ -338,22 +367,25 @@ func fitted_bays() -> void:
 			var model: String = {"s":"deck_80","L":"deck_160","X":"deck_240"}[column.type]
 			wanted[model] = []
 			for y in decks:wanted[model].append(Vector3(x,y,0))
-		if column.type not in ["c","d","m"]:
+		if column.type not in ["c","d","m","h"]:
 			var levels: Array = column.get("levels",hall.furniture.shelves[column.type])
+			var across: Array = hall.furniture.across.get(column.type,[0.0])
 			for i in column.families.size():
 				if column.families[i]==null:continue
+				var row: int = i/across.size()
 				var bin: Node3D = game.bins[game.storage.by_family[column.families[i]]]
 				var part: MeshInstance3D = bin.get_node("ShelfPart")
 				var box := drawn_box(part,bin.transform*part.transform)
-				var ceiling: float = levels[i+1]-.06 if i+1<levels.size() else 3.2 if column.get("open_top",false) else 1.95
+				var ceiling: float = levels[row+1]-.06 if row+1<levels.size() else 3.2 if column.get("open_top",false) else 1.95
 				var span: float = column.x1-column.x0 if column.face=="back" else column.z1-column.z0
 				span = column.get("span",span)
-				var dx: float = column.get("deck_x",0)
+				if across.size()>1:span = across[1]-across[0]
+				var dx: float = column.get("deck_x",0)+across[i%across.size()]
 				var right := dx+span/2-.0025
 				if column.families[i] in ["FA-100-A","FA-100-B"]:
 					expect(column.rail_end and is_equal_approx(snappedf(box.end.x,.001),1.062),"Long tips through the relieved end")
 					right = 1.062
-				expect(absf(box.position.y-levels[i])<.001 and box.end.y<=ceiling and box.position.x>=dx-span/2+.0025 and box.end.x<=right and box.size.z<=.576,
+				expect(absf(box.position.y-levels[row])<.001 and box.end.y<=ceiling and box.position.x>=dx-span/2+.0025 and box.end.x<=right and box.size.z<=.576,
 					column.families[i]+" rests clear of the next lip, web and cap "+str(box))
 		for model in wanted:
 			for point in wanted[model]:
