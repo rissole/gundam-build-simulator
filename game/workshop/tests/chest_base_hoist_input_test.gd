@@ -37,6 +37,13 @@ func cue() -> Dictionary:
 
 func beside() -> Vector3:return hoist.to_global(Vector3(-.85,0,-.75))
 
+func hook_on(feet: Vector3) -> void:
+	await super(feet)
+	if hoist.load_uid!=uid:return
+	var lit := await cue()
+	expect(hoist.seated and not hoist.home_in() and not hoist.action_error("push").is_empty(),"hooked at stock, the load still needs pumping")
+	expect(not lit.place.is_empty() and not lit.place.any(func(row):return row.get("ready",false)),"at stock the destination is lit but not green: "+uid)
+
 ## The hoist stood at `at`, its front to -`back`, the part on its hook hanging `high` with its eyes.
 func stood(at: Vector3, back: Vector3, high: float) -> void:
 	hoist.height=high;hoist._stand(Transform3D(Basis(Vector3.UP,atan2(back.x,back.z)),at*Vector3(1,0,1)+back*float(hoist.data.reach)))

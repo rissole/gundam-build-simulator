@@ -195,7 +195,10 @@ def document():
     assert [page["page"] for page in pages] == list(PAGES)
     items = {item["instance_id"]: item for item in chest["items"]}
     flown = {uid: task for task, (uid, _, _) in CRANES.items()}
-    slots, manual, fitted, before = {}, [], [], []
+    slots, manual, fitted = {}, [], []
+    waits = {page["page"]: page["waits"] for page in pages}
+    top = [uid for page in pages if page["page"] in DOWN for uid in page["slots"]]
+    finished = {}
     ends, built = {last: milestone for _, last, milestone in STAGES.values()}, {}
     played = []
     for page in pages:
@@ -212,6 +215,11 @@ def document():
     kind_of = lambda uid: chest["parts"].get(items[uid]["kind"], {})
     away = lambda a, b: math.dist(chest["sources"][a]["position"], chest["sources"][b]["position"])
     for name, title, lots, goal, direction, up in played:
+        # Follow the kit's dependencies, including independent starts and joins.
+        # Only the pieces of a split page must follow the previous manual step.
+        before = finished.get(name)
+        if before is None:
+            before = [uid for wait in waits[name] for uid in finished[wait]]
         wanted, objectives = [], []
         shown = [uid for lot in lots for uid in lot]
         for lot, uid in [(n, uid) for n, lot in enumerate(lots) for uid in lot]:
@@ -252,11 +260,11 @@ def document():
                        **({"note": {"at": 0, "text": "Angle the hoist between the rear feet for the rear beams."}} if name == "beams" else {}),
                        **({"machine_scope": {"service_crane": {"task": flown[shown[0]]}},
                            "completed_by": {"all": [{"machine": "service_crane", "task": flown[shown[0]], "phase": "released"}]}} if shown and shown[0] in flown else {}),
-                       **({} if shown else {"completed_by": {"any": [{"machine": "chest_lift", "state": {"lowered": True}}] + [{"owner": BUILD, "slot": uid} for uid in next(page["slots"] for page in pages if page["page"] == DOWN[0])]}}),
+                       **({} if shown else {"completed_by": {"any": [{"machine": "chest_lift", "state": {"lowered": True}}] + [{"owner": BUILD, "slot": uid} for uid in top]}}),
                        "diagram_views": [{"title": title, "sources": list(shown) or list(fitted), "context": list(fitted) if shown else [], "offsets": {},
                                           "direction": direction, "up": up, "context_padding": .08}]})
         fitted += shown
-        before = shown or before
+        finished[name] = shown or before  # Down has no slots. Keep the kerb screws as prerequisites.
         for last, milestone in {**ends, UP[-1]: "floored"}.items():
             if name == last:
                 built[milestone] = list(fitted)

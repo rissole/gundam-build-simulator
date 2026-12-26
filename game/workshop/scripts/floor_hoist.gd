@@ -433,7 +433,7 @@ func action_error(action: String) -> String:
 		"push":
 			if not gripped and game.model.hands_occupied():return game.model.set_down_first()
 			if seated and not _cart_place().is_empty():return holds_cart()
-			return _ask(["pump","unhook"],("Unhook the %s, or pump it up." if home_in() else "Pump the %s off the floor, or unhook it.")%_named(load_uid)) if seated else ""
+			return _ask(["pump","unhook"],("Unhook the %s, or pump it up." if home_in() else "Pump the %s clear, or unhook it.")%_named(load_uid)) if seated else ""
 		"pump","lower":return game.model.set_down_first() if game.model.hands_occupied() else ""
 		"hook":
 			if not load_uid.is_empty():return _ask(["unhook"],"Unhook the %s first."%_named(load_uid))
@@ -962,7 +962,8 @@ func fetch_error(owner: String, sid: String) -> String:
 	return "Take the %s on the hook to its own side."%named if _kind(load_uid) == kind else "Hook the %s on the floor hoist."%named
 
 func lets_in(owner: String, sid: String) -> bool:
-	return _place.get("sid","") == sid and _place.owner == owner and (seated or _guided(_hang()))
+	# A freshly hooked load still rests on its rack, shelf or trolley.
+	return _place.get("sid","") == sid and _place.owner == owner and (home_in() or not seated and _guided(_hang()))
 
 ## What still keeps the part on the hook out of a connection. Never "": unhooking it there fits it.
 func away_error(owner: String, sid: String) -> String:

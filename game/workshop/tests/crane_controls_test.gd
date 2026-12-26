@@ -90,7 +90,7 @@ func covered(points: PackedVector3Array) -> float:
 	return float(count)/maxi(1,points.size())
 
 ## Points over the load's faces, in its own frame.
-func surface() -> PackedVector3Array:
+func surface(spacing := .25) -> PackedVector3Array:
 	var cells := {}
 	for entry in crane.load_geometry().shapes:
 		var faces: PackedVector3Array=entry.shape.get_debug_mesh().get_faces() if entry.shape is ConvexPolygonShape3D or entry.shape is ConcavePolygonShape3D else PackedVector3Array()
@@ -99,7 +99,7 @@ func surface() -> PackedVector3Array:
 		for i in range(0,faces.size(),3):
 			for w in [Vector3(1,1,1)/3,Vector3(.8,.1,.1),Vector3(.1,.8,.1),Vector3(.1,.1,.8),Vector3(.45,.45,.1),Vector3(.1,.45,.45),Vector3(.45,.1,.45)]:
 				var p: Vector3=entry.transform*(faces[i]*w.x+faces[i+1]*w.y+faces[i+2]*w.z)
-				cells[Vector3i((p/.25).round())]=p
+				cells[Vector3i((p/spacing).round())]=p
 	return PackedVector3Array(cells.values())
 
 func clear_view(key: String) -> void:
@@ -112,7 +112,9 @@ func clear_view(key: String) -> void:
 		expect(frame_bounds.encloses(bar.transform*bar.mesh.get_aabb()),key+" spreader keeps "+str(bar.name)+" within its sweep")
 	expect(is_same(data,ride.spec.routes[key]),key+" is judged by its own ride data")
 	var points:=surface()
-	expect(points.size()>5,key+" has a load to look at: "+str(points.size()))
+	# A spine block is barely a cell across. Resample small loads at a finer spacing.
+	if points.size()<=10:points=surface(.0625)
+	expect(points.size()>10,key+" has a load to look at: "+str(points.size()))
 	var deck:=Transform3D(Basis.IDENTITY,ride._deck_local(data))
 	var seen_from := func(beam: Transform3D) -> Transform3D:return (ride._deck_transform(beam,data)*deck).affine_inverse()
 	var pickup: Transform3D=crane._station_beam("source",false)

@@ -652,14 +652,19 @@ func _off_home(kind: String) -> float:
 ## The connections that could take a heavy kind now, wherever the trolley stands: [owner, slot].
 func _places(kind: String) -> Array:
 	var result: Array = []
+	var gated: Array = []
 	var uid := heavy_piece(kind)
 	for owner in game.model.assemblies:
 		if not game.interactable_assembly(owner):continue
 		var slots: Dictionary = game.model.assemblies[owner].slots
 		for sid in slots:
 			if not str(slots[sid]).is_empty() or game.components.mover(owner,sid) != self or game.model.slot_definition(owner,sid).accepts != kind:continue
-			if game.components.placement_error(owner,sid,uid).is_empty():result.append([owner,sid])
-	return result
+			if not game.components.placement_error(owner,sid,uid).is_empty():continue
+			if game.equipment.slot_state_error(owner,sid).is_empty():result.append([owner,sid])
+			else:gated.append([owner,sid])
+	# Prefer an open connection. A blocked one still needs its refusal on the
+	# aimed part when there is nowhere nearby the load can go.
+	return result+gated
 
 func _slide_error(action: String) -> String:
 	if game.model.hands_occupied():return game.model.set_down_first()
@@ -675,6 +680,8 @@ func _slide_error(action: String) -> String:
 		"fit":
 			var owner := action.get_slice(":",1);var sid := action.get_slice(":",2)
 			var error: String = game.equipment_access_error(owner)
+			# Called both to display the prompt and again by request() on E.
+			if error.is_empty():error = game.equipment.slot_state_error(owner,sid)
 			if error.is_empty():error = away_error(owner,sid)
 			return error if not error.is_empty() else game.components.placement_error(owner,sid,heavy_piece(game.model.slot_definition(owner,sid).accepts))
 	return ""

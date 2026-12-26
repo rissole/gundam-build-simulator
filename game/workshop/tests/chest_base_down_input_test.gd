@@ -35,6 +35,20 @@ func run() -> void:
 	expect(game.equipment.undo(BASE).get("error","")=="Lower the chest lift first.","lower the lift to undo a gap strip")
 	finish("CHEST_BASE_DOWN_INPUT")
 
+## Keep the trolley and aim still, change only the height of the tread's place.
+func refit(sid: String, uid: String) -> void:
+	var action: String=target().action
+	var lowered: Dictionary=chest_lift.capture()
+	chest_lift.apply(lowered.merged({"height":chest_lift.data.head[1]},true));await frames(6)
+	var refusal := "Lower the chest lift first."
+	expect(target().get("action","")==action and shown().contains(refusal) and not key_line().contains("Slide in"),"lift up, the tread refuses E: "+shown()+" "+key_line())
+	driver.tap(KEY_E);await frames(6)
+	expect(not filled(BASE,sid) and game.model.items[uid].location=="trolley","E leaves the tread on the deck")
+	expect(trolley.request(action)==refusal and not filled(BASE,sid),"the old Slide in request also checks the lift")
+	chest_lift.apply(lowered);await frames(6)
+	expect(target().get("action","")==action and key_line().contains("Slide in"),"lift down, the deck offers Slide in again: "+shown()+" "+key_line())
+	await super(sid,uid)
+
 func button(run: String) -> Vector3:return chest_lift.pendant.global_transform*preload("res://scripts/rig_kit.gd").at("lift_pendant",run).origin
 
 func hold(run: String, done: Callable) -> void:

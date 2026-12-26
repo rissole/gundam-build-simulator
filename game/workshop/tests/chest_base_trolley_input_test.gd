@@ -79,8 +79,11 @@ func bring(sids: Array, load: int) -> void:
 	stand = Vector3.ZERO
 	var again := await aim_from_floor("the part on the deck",func():return trolley.holders[uid].global_transform*Vector3.ZERO,func():return str(target().get("action","")).begins_with("fit:") and key_line().contains("Slide in"),deck_floors())
 	expect(again,"aimed at on the deck it offers E: "+shown()+" "+key_line())
-	if again:driver.tap(KEY_E);await frames(100)
+	if again:await refit(last,uid)
 	expect(filled(BASE,last),"and lies in its place again: "+toast())
+
+func refit(_sid: String, _uid: String) -> void:
+	driver.tap(KEY_E);await frames(100)
 
 ## The trolley set where a player would push it; pushing is parts_trolley_input_test's.
 func roll_to(at: Vector3, yaw: float) -> void:

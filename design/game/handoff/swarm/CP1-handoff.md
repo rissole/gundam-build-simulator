@@ -11,7 +11,7 @@ Branch `swarm/CP5` in worktree `CP1`. Resume from [Current shift](board.md#curre
 | `chest_base_floor` | track arms to gap strips, 19 | trolley then hoist 4 (track beams), crane 1 (front floor), the lift, trolley 2 (treads), hands |
 
 ## Where it is written
-- `tools/author_chest_build.py` writes `chest-build.json` and the chapters; then `tools/author_workshop_blockout.py` the crane's trips. `PAGES`: a page's `lots` go in one after the other, each piece of a later lot needs the nearest piece of the lot before. `STAGES`: the page each stage ends with, and the milestone it reaches (`build_stages.gd` `BASE_BUILT`, `_base_up_to`). `GATES`: pages worked only with the lift up, or only down.
+- `tools/author_chest_build.py` writes `chest-build.json` and the chapters, then `tools/author_workshop_blockout.py` the crane's trips. The kit's `waits` allow shoes or tie rods first, T-nuts or pins first, and any order above the lowered floor. Within a split kit page the manual steps stay in order. Each piece of a later lot needs the nearest piece of the lot before. `STAGES` names the page each stage ends with and its milestone (`build_stages.gd` `BASE_BUILT`, `_base_up_to`). `GATES` names pages worked only with the lift up or only down.
 - `AIMS`, `WINDOW`: where a place is aimed at when the part's middle is hidden. `SOLIDS`: hollow or stepped parts; the rest is a box round the part. **Look at both first when a place "isn't in sight" or a load is refused.**
 - A crane piece: `CRANES`, `POINTS` (magnets), `STRAIGHT` (how high over its place it comes down straight), `chest_racks.TRIPS`, and the platform's side in `chest_base_tasks`. `crane_ride_routes_test`, `crane_teleporter_test` and `crane_ride_clearance_test` judge it in every stage.
 
@@ -23,7 +23,7 @@ Branch `swarm/CP5` in worktree `CP1`. Resume from [Current shift](board.md#curre
 - What hangs over its own place doesn't hide it (`hung_body`).
 
 ## The lift
-Down is refused until the milestone `floored` (all pages to the kerb screws). The base carries its rider. The page "Send it down" stays done once a dowel is in. Each height condition is `fitting_only` so that fitting and undo need the working height, while an installed piece can travel. Later stage starts supply both heights to avoid leaving the dowels, treads and strips in stock.
+Down is refused until the milestone `floored` (all pages to the kerb screws). The base carries its rider. The page "Send it down" stays done once any top fitting is in. Each height condition is `fitting_only` so that fitting and undo need the working height, while an installed piece can travel. Later stage starts supply both heights to avoid leaving the dowels, treads and strips in stock.
 
 ## Crane magnets in the part's own frame
 Weights below are from the batch 31 game data. The magnet positions and offsets are from the lift design.
@@ -64,3 +64,5 @@ Local targeted runs passed the stage-list, runner, text and chest data checks. T
 After `7aadc62b`, the cue walk checks that the pendant is available and supplies the requested height. A single press cannot work a held control. Locally `cue_chest_base_floor_2` passed through Gap strips, including 15 save loads. `chest_base_down_input_test` passed 106 checks in 41 s including real pendant holds, rider motion and undo conditions. `core_shell_input_test` passed 170 checks. No restored-save warnings. The combined run took 168 s, over budget. Check the final branch commit's Workshop tests before review.
 
 Run 51945413130 on `aa2dc9e8` had one failure. The new D-16250 pin starts at the inner end, 125 mm from its old origin. Its target now sits on the outer rail opening. With earlier pages supplied in one batch, `chest_base_ledges_input_test` passed 135 checks in 21 s locally, including all four pins and undo. `cue_chest_base_legs_2` also passed. Together with fresh fixtures this took 103 s, over budget.
+
+Run 51947429543 passed on `d884d9c8`. Independent review added tests of the tread's E action at both heights and a stale request, the hook cue before pumping, every spine flight and the independent orders above. The crane panel test now samples small loads more finely to keep its original minimum. The hoist says “Pump the <part> clear, or unhook it.” at stock. Local chest data and text checks passed in 29 s. Check Workshop tests on the branch tip for the input results.

@@ -65,6 +65,28 @@ class ChestParts(unittest.TestCase):
             self.assertEqual(base["slots"][sid]["pose_source"], sid)
             self.assertEqual(data["sources"][sid], self.data["sources"][sid])
 
+    def test_base_parallel_pages_and_joins(self):
+        base = json.loads((GAME / "assets/chest/chest-build.json").read_text())["assemblies"]["chest_base"]
+        pages = {page["title"]: page for page in base["manual"]}
+        top = ("Spine dowels", "Ledge treads", "Gap strips")
+        # Each branch starts at the same point and both sides must finish before the join.
+        for title, needed in {
+            "Leg shoes": ["Foot bolts"], "Tie rods": ["Foot bolts"],
+            "Ledge brackets": ["Leg head bolts"], "Rear floors": ["Side floor screws", "Spine nuts"],
+            "T-nuts": ["Ledge rails"], "Ledge pins": ["Ledge rails"], "Track arms": ["T-nuts", "Ledge pins"],
+            **{title: ["Kerb screws"] for title in top},
+        }.items():
+            own = set(pages[title]["slots"])
+            expected = {sid for name in needed for sid in pages[name]["slots"]}
+            for sid in own:
+                self.assertEqual(set(base["slots"][sid]["requires"]) - own, expected, sid)
+        conditions = pages["Send it down"]["completed_by"]["any"]
+        self.assertIn({"machine": "chest_lift", "state": {"lowered": True}}, conditions)
+        for title in top:
+            for sid in pages[title]["slots"]:
+                self.assertIn({"owner": "chest_base", "slot": sid}, conditions)
+                self.assertEqual(base["slots"][sid]["requires_state"], {"machine": "chest_lift", "state": {"lowered": True}})
+
     def test_every_piece_of_the_chest_is_in_one_of_the_two_files(self):
         have = Counter(plain(s["family"]) for data in (self.data, self.rest) for s in data["sources"].values())
         want = {k: int(r["qty"]) // (2 if k in HALF else 1) for k, r in self.list.items()}
