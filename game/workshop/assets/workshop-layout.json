@@ -41,6 +41,8 @@
       "right_spar",
       "chest_store",
       "chest",
+      "side_beam_1",
+      "side_beam_2",
       "core_store",
       "core",
       "backpack_store",
@@ -1575,6 +1577,74 @@
               0.9
             ]
           ]
+        },
+        "side_beam_1": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 2.6,
+          "deck_y": -1.72,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.3,
+              0.1,
+              0.9
+            ],
+            [
+              0.3,
+              0.1,
+              0.9
+            ]
+          ]
+        },
+        "side_beam_2": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 2.6,
+          "deck_y": -1.72,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.3,
+              0.1,
+              0.9
+            ],
+            [
+              0.3,
+              0.1,
+              0.9
+            ]
+          ]
         }
       }
     },
@@ -1789,6 +1859,20 @@
         "title": "Engine cradle stand",
         "supports": [
           "engine_cradle_stand"
+        ]
+      },
+      "chest_beam_rack": {
+        "title": "Chest beam rack",
+        "supports": [
+          "chest_beam_rack_1",
+          "chest_beam_rack_2"
+        ]
+      },
+      "chest_lift": {
+        "title": "Chest lift",
+        "supports": [
+          "chest_lift_bed",
+          "chest_base"
         ]
       }
     },
@@ -8051,6 +8135,213 @@
             14.1,
             4.372,
             12.7361
+          ]
+        ]
+      },
+      "side_beam_1": {
+        "title": "First side beam",
+        "payload": "assembly",
+        "load_uid": "chest_base",
+        "owner": "chest_base",
+        "slot": "",
+        "source_support": "chest_beam_rack_1",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "receiver_support": "chest_lift_bed",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "beam_near": [
+            0.003,
+            0.05,
+            0.3
+          ],
+          "beam_far": [
+            0.003,
+            0.05,
+            -0.3
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 0.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -6.15,
+            0.42,
+            33.41
+          ],
+          "rotation_degrees": [
+            0,
+            90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -6.57,
+            1.05,
+            10.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -6.15,
+            0.42,
+            33.41
+          ],
+          [
+            -6.15,
+            5.0,
+            33.41
+          ],
+          [
+            -6.57,
+            5.0,
+            10.4
+          ],
+          [
+            -6.57,
+            1.55,
+            10.4
+          ],
+          [
+            -6.57,
+            1.05,
+            10.4
+          ]
+        ]
+      },
+      "side_beam_2": {
+        "title": "Second side beam",
+        "payload": "part",
+        "load_uid": "CH-101__002",
+        "owner": "chest_base",
+        "slot": "CH-101__002",
+        "source_support": "chest_beam_rack_2",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "beam_near": [
+            0.003,
+            0.05,
+            0.3
+          ],
+          "beam_far": [
+            0.003,
+            0.05,
+            -0.3
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 0.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -6.15,
+            0.28,
+            33.41
+          ],
+          "rotation_degrees": [
+            0,
+            90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.23,
+            1.05,
+            10.4
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -6.15,
+            0.28,
+            33.41
+          ],
+          [
+            -6.15,
+            5.0,
+            33.41
+          ],
+          [
+            -8.23,
+            5.0,
+            10.4
+          ],
+          [
+            -8.23,
+            1.55,
+            10.4
+          ],
+          [
+            -8.23,
+            1.05,
+            10.4
           ]
         ]
       }

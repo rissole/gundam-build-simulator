@@ -50,6 +50,8 @@
      "steps": [["pelvis", 13], ["pelvis", 14], ["pelvis", 15], ["pelvis", 16], ["pelvis", 17], ["pelvis", 18], ["pelvis", 19], ["pelvis", 20], ["pelvis", 21], ["pelvis", 22], ["pelvis", 23], ["pelvis", 58], ["pelvis", 59]]},
     {"id": "chest", "title": "Chest delivery", "after": ["right_leg_dock"],
      "steps": [["pelvis", 25], ["pelvis", 26], ["pelvis", 27], ["pelvis", 28]]},
+    {"id": "chest_base", "title": "Chest base", "after": ["chest"],
+     "steps": [["chest_base", 0]]},
     {"id": "core_shell", "title": "Power core shell", "after": ["chest"],
      "steps": [["power_core", 0], ["power_core", 1], ["power_core", 2]]},
     {"id": "core_coils", "title": "Power core coils", "after": ["chest"],

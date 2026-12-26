@@ -2146,6 +2146,29 @@ def armour_tasks(layout, data, park):
     _plate_stand_frame(layout["crane"]["tasks"])
 
 
+def chest_base_tasks(layout, data, park):
+    """The chest base's crane loads (author_chest_build.py `cranes`), from their rack
+    straight down onto the raised chest lift."""
+    from crane_routes import plan, up
+    build = json.loads((ASSETS / "chest" / "chest-build.json").read_text())
+    order = layout["crane"]["order"]
+    for spec in build["cranes"]:
+        key, source, seat = spec["task"], spec["position"], spec["seat"]
+        assembly = spec["load_uid"] == spec["owner"]
+        layout["crane"]["tasks"][key] = dict(title=spec["title"],payload="assembly" if assembly else "part",load_uid=spec["load_uid"],owner=spec["owner"],slot=spec["slot"],
+            source_support=spec["support"],support="crane_rigging",receiver_equipment="chest_lift",**(dict(receiver_support="chest_lift_bed") if assembly else {}),
+            secured=dict(milestone=""),endpoint_ids=["magnet_a","magnet_b"],magnetic_points=spec["points"],rack_contacts=[],sign=False,
+            console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=.5,up_y=6.9,
+            source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=.5),
+            **plan(source,seat,lift=[up(r(5.0-source[1]))],approach=[[0,r(5.0-seat[1]),0],[0,.5,0],[0,0,0]]))
+        layout["crane"]["ride"]["routes"][key] = dict(side=[0,0,1],offset=2.6,deck_y=-1.72,boarding_offset=[1.0,.035,2.72],
+            pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=.85),lamp_offsets=[[-.3,.1,.9],[.3,.1,.9]])
+        if key in order:order.remove(key)
+        order.insert(order.index("core_store"),key)
+    layout["crane"]["places"]["chest_beam_rack"] = dict(title="Chest beam rack",supports=[spec["support"] for spec in build["cranes"]])
+    layout["crane"]["places"]["chest_lift"] = dict(title="Chest lift",supports=["chest_lift_bed",build["parents"][0]["id"]])
+
+
 def _plate_stand_frame(tasks):
     """The thigh plates' posts stand on one low floor frame, so the four are one
     stand: a rail under the hanging leg's plates and a cross rail to the inner
@@ -2331,6 +2354,7 @@ def delivery_inputs(layout, data):
         [r(s*(head["x"][0]+head["x"][1])/2),r(head["z"][1]-9.2),r(-(head["y"][0]+head["y"][1])/2)] for s in (-1,1)]
     hip_tasks(layout,data,park)
     armour_tasks(layout,data,park)
+    chest_base_tasks(layout,data,park)
     chest_common=dict(payload="assembly",load_uid="chest",support="crane_rigging",
         endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],
         magnetic_points={f"chest_pad_{i}":[x,3.55,z] for i,(x,z) in enumerate([(x,z) for x in [-1.15,1.15] for z in [-.65,.65]],1)},

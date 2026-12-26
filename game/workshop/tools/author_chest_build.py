@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""The chest's buildable pages: its base, on the raised chest lift, as far as PAGES goes.
+
+Reads assets/chest/chest-parts.json and writes assets/chest/chest-build.json (the kinds,
+items, sources, definition, manual pages, supports and crane loads of those pages;
+scripts/workshop_content.gd `_apply_chest` loads it) and the `chest_base` chapter of
+manual-chapters.json. author_workshop_blockout.py takes `cranes` for the crane's trips.
+--check asserts both files are as written. Design: design/torso/chest/base.md.
+"""
+import argparse
+import json
+from pathlib import Path
+
+from author_core_build import CHAPTERS, dump, text
+
+ROOT = Path(__file__).resolve().parents[1]
+PARTS = ROOT / "assets" / "chest" / "chest-parts.json"
+OUT = ROOT / "assets" / "chest" / "chest-build.json"
+BUILD, ROOT_UID, SUB = "chest_base", "CH-101__001", "base"
+# Page -> (goal, view direction, view up). In `order`'s order; the next ones join here.
+PAGES = {
+    "first": ("Crane both side beams from their rack onto the chest lift.", [.7, .8, 1], [0, 1, 0]),
+}
+LIFT, RIGGING = "chest_lift_bed", "crane_rigging"
+# Where a new game keeps the base's first beam: nowhere to be seen. Only the stage
+# `chest_base` stands it, and the second, in their rack (scripts/chest_lift.gd).
+# A support holds one load, so each beam in the rack has its own.
+YARD, RACKS = "chest_yard", {"side_beam_1": "chest_beam_rack_1", "side_beam_2": "chest_beam_rack_2"}
+# With the lift raised, chest-parts.json's own frame stands here in the hall.
+STANDS = [-7.4, -10.3, 10.4]
+# Balance points on a beam's top, in its own frame (design/torso/chest/eyes.csv).
+POINTS = {"beam_near": [.003, .05, .3], "beam_far": [.003, .05, -.3]}
+# Crane loads: task -> (piece, title, middle of its place in the rack).
+CRANES = {"side_beam_1": (ROOT_UID, "First side beam", [-6.15, .42, 33.41]),
+          "side_beam_2": ("CH-101__002", "Second side beam", [-6.15, .28, 33.41])}
+RACK_TURN = [0, 90, 0]
+
+
+def ride(task, command, **extra):
+    return {"op": "operate", "machine": "service_crane", "command": command, "task": task, **extra,
+            "completed_by": {"machine": "service_crane", "task": task, "phase": "released"}}
+
+
+def trip(task, slot=None):
+    arrived = {"machine": "service_crane", "task": task, "phase": "arrived"}
+    land = ride(task, "ride_land", requires_state=arrived)
+    if slot:
+        land = {"op": "seat", "slot": slot, "task": task, "via": {"machine": "service_crane", "command": "ride_seat"},
+                "requires_state": arrived, "completed_by": land["completed_by"]}
+    return [ride(task, c) for c in ("ride_call", "ride_pickup", "ride_engage", "ride_carry")] + [land, ride(task, "ride_release")]
+
+
+def document():
+    chest = json.loads(PARTS.read_text())
+    pages = [page for page in chest["order"] if page["sub"] == SUB and page["page"] in PAGES]
+    assert [page["page"] for page in pages] == list(PAGES)
+    items = {item["instance_id"]: item for item in chest["items"]}
+    flown = {uid: task for task, (uid, _, _) in CRANES.items()}
+    slots, manual, fitted, before = {}, [], [], []
+    for page in pages:
+        goal, direction, up = PAGES[page["page"]]
+        wanted, objectives = [], []
+        for uid in page["slots"]:
+            kind = items[uid]["kind"]
+            slot = {"accepts": kind, "label": chest["parts"][kind]["title"], "pose_source": uid, "requires": [] if uid == ROOT_UID else (before or [ROOT_UID])}
+            if uid in flown and uid != ROOT_UID:
+                slot.update(support_required=True, source_supports=[RIGGING], undo_requires_support=RIGGING)
+            slots[uid] = slot
+            if uid in flown:
+                objectives += trip(flown[uid], None if uid == ROOT_UID else uid)
+            elif objectives and objectives[-1]["op"] == "fit":
+                objectives[-1]["slots"].append(uid)
+            else:
+                objectives.append({"op": "fit", "slots": [uid]})
+            if uid != ROOT_UID:
+                wanted.append(uid)
+        shown = page["slots"]
+        manual.append({"title": page["title"], "goal": goal, "slots": wanted, "view": "components", "objectives": objectives,
+                       **({"machine_scope": {"service_crane": {"task": flown[shown[-1]]}}} if shown[-1] in flown else {}),
+                       "diagram_views": [{"title": page["title"], "sources": shown, "context": list(fitted), "offsets": {},
+                                          "direction": direction, "up": up, "context_padding": .08}]})
+        fitted += shown
+        before = shown
+    used = list(slots)
+    kinds = sorted({items[uid]["kind"] for uid in used})
+    definition = {"title": "Chest base", "root_slot": ROOT_UID, "frame_source": ROOT_UID, "carry_class": "equipment",
+                  "milestones": {"ready": used, "beams": pages[0]["slots"]},
+                  "work_locations": ["support"], "render_groups": True, "slots": slots, "manual": manual}
+    cranes = []
+    for task, (uid, title, at) in CRANES.items():
+        seat = [round(a + b, 4) for a, b in zip(chest["sources"][uid]["position"], STANDS)]
+        cranes.append({"task": task, "title": title, "load_uid": BUILD if uid == ROOT_UID else uid, "owner": BUILD,
+                       "slot": "" if uid == ROOT_UID else uid, "support": RACKS[task], "position": at, "rotation": RACK_TURN,
+                       "seat": seat, "seat_rotation": [0, 0 if uid == ROOT_UID else 180, 0], "points": POINTS})
+    second = "CH-101__002"
+    return {"version": 1, "about": "Generated by tools/author_chest_build.py from chest-parts.json.",
+            "parts": {kind: chest["parts"][kind] for kind in kinds}, "assemblies": {BUILD: definition},
+            "items": [dict(items[uid], location="bin") for uid in used],
+            "sources": {uid: chest["sources"][uid] for uid in used},
+            "supports": {YARD: {"assemblies": [BUILD], "assembly_ids": [BUILD]}, LIFT: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
+                         RACKS["side_beam_1"]: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
+                         RACKS["side_beam_2"]: {"parts": ["ch-101"], "item_ids": [second]}},
+            "crane_rigging": {"assemblies": [BUILD], "assembly_ids": [BUILD], "parts": ["ch-101"], "item_ids": [second]},
+            "crane_parts": {second: {"owner": BUILD, "slot": second, "support": RACKS["side_beam_2"], "stock_position": CRANES["side_beam_2"][2], "delivery_support": RIGGING}},
+            "cranes": cranes,
+            # The crane carries it whole, as it does the chest and the core: a parent, not a bench build.
+            "parents": [{"id": BUILD, "definition": BUILD, "label": "Chest base", "base": ROOT_UID, "location": "support:" + YARD,
+                         "home": CRANES["side_beam_1"][2], "home_rotation_degrees": RACK_TURN}]}
+
+
+def chapters(doc):
+    lines = CHAPTERS.read_text().split("\n")
+    at = next((i for i, line in enumerate(lines) if line.lstrip().startswith('{"id": "%s"' % BUILD)), None)
+    if at is not None:
+        del lines[at:at + 2]
+    at = next(i for i, line in enumerate(lines) if line.lstrip().startswith('{"id": "core_shell"'))
+    steps = [[BUILD, i] for i in range(len(doc["assemblies"][BUILD]["manual"]))]
+    lines[at:at] = ['    {"id": "%s", "title": "Chest base", "after": ["chest"],' % BUILD, '     "steps": ' + json.dumps(steps) + "},"]
+    return "\n".join(lines)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    doc = document()
+    files = {OUT: text(doc), CHAPTERS: chapters(doc)}
+    if args.check:
+        stale = [path.name for path, raw in files.items() if not path.exists() or path.read_text() != raw]
+        assert not stale, "Regenerate with author_chest_build.py: " + ", ".join(stale)
+    else:
+        for path, raw in files.items():
+            path.write_text(raw)
+    print("CHEST_BUILD", len(doc["items"]), "pieces", "OK" if args.check else "written")
+
+
+if __name__ == "__main__":
+    main()
