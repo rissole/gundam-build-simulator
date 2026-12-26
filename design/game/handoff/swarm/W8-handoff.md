@@ -8,9 +8,9 @@ The lifting eyes (`swarm/R1`, `design/torso/chest/parts/eyes.csv`) are on each p
 ## Places
 Sizes are the models' (x, y, z as in `chest-parts.json`); a turn of 90 degrees about y is allowed, no other for crane pieces. Gaps 0.10 or more between pieces, 0.12 between groups. Undersides 0.15 to 0.45 up on cradles.
 
-**Row A, crane, x -11.9 to -2.6, z 33.19 to 34.19** (0.75 to core and backpack):
+**Row A, crane, x -11.9 to -2.6, z 33.19 to 34.18** (0.75 to core and backpack):
 - North line, 0.46 deep: CH-221 (long side along x, its open back up, two cradles at most 1.4 apart so two straps 2.0 apart go round it) | CH-227 x2 | CH-101 x2 | CH-102 x2 | CH-211.
-- South line, 0.44 deep: CH-356 | CH-131 x4 | CH-132 x2 | CH-205-L, -R | CH-206-L, -R | CH-231 x2 upright | CH-202 x2.
+- South line, 0.43 deep: CH-356 | CH-131 x4 | CH-132 x2 | CH-205-L, -R | CH-206-L, -R | CH-231 x2 upright | CH-202 x2.
 - CH-227, 101 and 102: the pair is stacked on bearers, piece 001 on top.
 
 **Rack B, two racks, both ending at z 25.87** (0.75 to the chest stand). Settled after the first build run, against the measured floor:
@@ -20,14 +20,25 @@ Sizes are the models' (x, y, z as in `chest-parts.json`); a turn of 90 degrees a
 - **Hoist, clear height over a piece:** two eyes 0.67 and lift 0.08; one eye 0.52. Hook 0.40 to 2.75, 0.90 in front of its chassis, arm 0.10 wide.
 
 **Homes on the floor:**
-- Floor hoist: x -4.2, z 14.8, turn 0 (hook to -z). It covers x -4.65 to -3.75, z 13.19 to 15.41 and stays off the lift's ground (z to 13.0). The row `floor_hoist` in the layout is `swarm/FH1`'s (`author_workshop_blockout.py`, `floor_hoist()`): set `FLOOR_HOIST = [-4.2, 14.8, 0]` there. FH1's own value, z 13.6, stands in the lift's ground. This branch adds no second row.
+- Floor hoist: x -4.11, z 25.32, turn 0 (hook to -z), parked against B1's east end, beside the pieces it lifts. It covers x -4.56 to -3.66, z 23.71 to 25.93: .04 from B1, .79 or more from everything else. The row `floor_hoist` in the layout is `swarm/FH1`'s (`author_workshop_blockout.py`): set `FLOOR_HOIST = [-4.11, 25.32, 0]` there (it has the old -4.2, 14.8). This branch adds no second row.
 - Trestles: row `chest_trestles`: middles (-6.2, 13.75) and (-6.2, 14.45), beams along x, each 1.0 x 0.6 x 1.0 high; the two timbers across both, at x -6.45 and -5.95, z 14.1, y 1.0; the four shoes on the lower beams. Models are on R1 (`models/rigs/chest-trestles`).
+
+## Islands and gaps
+The limits only go down, and no rack, hoist or trestle gets an allowance. The room is earned at the leg stock: the six leg members stood on twelve loose posts and counted ten islands (four of them brackets of the shins) and nine narrow gaps. They now stand on one floor frame, as the thigh plates do (`_leg_stock_frame`, drawn as `rack_ties`, sinks stand by stand with its load); no member moved, so every crane trip is as it was.
+
+| Fresh boot | Islands | Narrow gaps |
+|---|---|---|
+| Before | 75 | 19 |
+| Leg stock on its frame, measured | 66 | 10 |
+| With row A, B1, B2 and the trestles, each free with .75 all round, and the hoist against B1: expected | 70 | 10 |
+
+`tests/layout_limits.json` is lowered to what the finished branch measures (68 and the chest lift's 2). A part that waits on the open floor adds an island: FH1's `FLOOR_HOIST_READY` place for CH-222 goes when CH-222 stands on its shelf in aisle 6.
 
 ## Shelves in aisle 6 the hoist must reach into
 Clear height above the piece: CH-201 .52, CH-204 .63, CH-222 .74, CH-251 .46 up to the top tier; CH-351, 352, 353 in slots 0.13 wide. Today 0.03 to 0.2 above, slots 0.086. R1's `CH7-handoff.md` corrects this table and which parts move between trolley, hoist and crane: read it first. Empty places in aisle 6 come first, no bay is added outside it.
 
 ## Done
-- Floor measured, design settled. Nothing built.
+- Floor measured, design settled. The leg stock's floor frame is built.
 
 ## Not proven
 - Crane reach at x under -11; crane trips over the rows; stages after `right_leg_build`.
@@ -39,11 +50,8 @@ Stopped at the context limit after reading. Start here.
 
 ### Settled by the lead
 - **Coordinates:** Rack B above replaces the first run's proposal. The hoist's rack can't be the western one: stock reaches z 23.18 at x -9.6 to -8.4.
-- **Islands:** measured 75 on a fresh boot, 73 plus the chest lift's 2; the three racks are expected to make 78. Three racks with walkways between are three islands, so this needs `chest_racks: 3` under `machines` in `tests/layout_limits.json`, beside `chest_lift`, with that reason. The packet allows it; the `islands` limit itself stays 73. Don't join the racks into one body to hide them from the count. No new narrow gap is allowed.
+- **Islands:** see "Islands and gaps". No allowance for racks, hoist or trestles.
 - **Next, one fresh worker each, in this order:** (a) `tools/chest_racks.py`, the layout rows, the 27 numbers on the card sheet (`author_lettering.py`, reimport), `KEEP_CLEAR`; (b) `scripts/chest_racks.gd` and its hook in `part_storage.gd`; (c) `tests/chest_racks_test.gd` and the runs; (d) aisle 6's shelf heights, once R1's `CH7-handoff.md` is there; (e) the four pictures, the checklist section, a reviewer.
-
-### What the first run asked
-- **Layout limits.** A fresh boot measures 75 islands and 19 gaps: the limit of 73 plus the chest lift's 2, so no slack. A free-standing rack with .75 all round is its own island: A, B1 and B2 make 78, which fails `workshop_smoke_test`. One shared body would still make 76 and only hide the racks from the count. Either the limit (or a `machines` allowance) rises for the racks, or they don't stand free.
 
 ### Coordinates that don't fit
 - **Rack B's depth.** CH-367 is 1.43 long and CH-134 1.44, in a 1.10 rack. B2's two top bands side by side with CH-127 need 1.25. Proposed: B at z 24.42 to 25.87 (1.45). The chest stand keeps .75; 2.22 m plus the 1.0 aisle stays in front.

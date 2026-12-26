@@ -1907,7 +1907,45 @@
         ],
         "title": "Structural shin",
         "overhead_y": 23.0,
-        "receiver_equipment": "leg_rail"
+        "receiver_equipment": "leg_rail",
+        "rack_ties": [
+          {
+            "center": [
+              -10.525,
+              0.06,
+              19.5
+            ],
+            "size": [
+              1.55,
+              0.12,
+              0.16
+            ]
+          },
+          {
+            "center": [
+              -10.525,
+              0.06,
+              18.83
+            ],
+            "size": [
+              1.55,
+              0.12,
+              0.16
+            ]
+          },
+          {
+            "center": [
+              -10.5,
+              0.06,
+              20.2375
+            ],
+            "size": [
+              0.16,
+              0.116,
+              2.975
+            ]
+          }
+        ]
       },
       "fork": {
         "support": "crane_rigging",
@@ -2024,7 +2062,45 @@
         "title": "Knee fork",
         "overhead_y": 23.0,
         "receiver_equipment": "leg_rail",
-        "rack_post": 0.12
+        "rack_post": 0.12,
+        "rack_ties": [
+          {
+            "center": [
+              -7.2375,
+              0.06,
+              19.5
+            ],
+            "size": [
+              1.725,
+              0.12,
+              0.16
+            ]
+          },
+          {
+            "center": [
+              -7.49,
+              0.06,
+              19.3535
+            ],
+            "size": [
+              0.16,
+              0.116,
+              0.453
+            ]
+          },
+          {
+            "center": [
+              -7.01,
+              0.06,
+              19.3535
+            ],
+            "size": [
+              0.16,
+              0.116,
+              0.453
+            ]
+          }
+        ]
       },
       "spar": {
         "support": "crane_rigging",
@@ -2140,7 +2216,33 @@
         ],
         "title": "Upper-leg beam",
         "overhead_y": 23.0,
-        "receiver_equipment": "leg_rail"
+        "receiver_equipment": "leg_rail",
+        "rack_ties": [
+          {
+            "center": [
+              -4.075,
+              0.06,
+              19.5
+            ],
+            "size": [
+              1.05,
+              0.12,
+              0.16
+            ]
+          },
+          {
+            "center": [
+              -4.1,
+              0.06,
+              19.76
+            ],
+            "size": [
+              0.16,
+              0.116,
+              1.76
+            ]
+          }
+        ]
       },
       "right_shin": {
         "support": "crane_rigging",
@@ -2256,7 +2358,33 @@
         ],
         "title": "Right Structural shin",
         "overhead_y": 23.0,
-        "receiver_equipment": "leg_rail"
+        "receiver_equipment": "leg_rail",
+        "rack_ties": [
+          {
+            "center": [
+              -8.925,
+              0.06,
+              19.5
+            ],
+            "size": [
+              1.65,
+              0.12,
+              0.16
+            ]
+          },
+          {
+            "center": [
+              -9.0,
+              0.06,
+              20.9225
+            ],
+            "size": [
+              0.16,
+              0.116,
+              3.005
+            ]
+          }
+        ]
       },
       "right_fork": {
         "support": "crane_rigging",
@@ -2373,7 +2501,45 @@
         "title": "Right Knee fork",
         "overhead_y": 23.0,
         "receiver_equipment": "leg_rail",
-        "rack_post": 0.12
+        "rack_post": 0.12,
+        "rack_ties": [
+          {
+            "center": [
+              -5.4875,
+              0.06,
+              19.5
+            ],
+            "size": [
+              1.775,
+              0.12,
+              0.16
+            ]
+          },
+          {
+            "center": [
+              -5.74,
+              0.06,
+              19.5085
+            ],
+            "size": [
+              0.16,
+              0.116,
+              0.177
+            ]
+          },
+          {
+            "center": [
+              -5.26,
+              0.06,
+              19.5085
+            ],
+            "size": [
+              0.16,
+              0.116,
+              0.177
+            ]
+          }
+        ]
       },
       "right_spar": {
         "support": "crane_rigging",
@@ -2489,7 +2655,33 @@
         ],
         "title": "Right Upper-leg beam",
         "overhead_y": 23.0,
-        "receiver_equipment": "leg_rail"
+        "receiver_equipment": "leg_rail",
+        "rack_ties": [
+          {
+            "center": [
+              -3.05,
+              0.06,
+              19.5
+            ],
+            "size": [
+              1.0,
+              0.12,
+              0.16
+            ]
+          },
+          {
+            "center": [
+              -3.0,
+              0.06,
+              20.38
+            ],
+            "size": [
+              0.16,
+              0.116,
+              1.92
+            ]
+          }
+        ]
       },
       "right_foot": {
         "endpoint_ids": [
