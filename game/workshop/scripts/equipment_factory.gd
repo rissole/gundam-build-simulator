@@ -38,7 +38,9 @@ func _init(workshop: Node) -> void:
 		_row("parts_trolley",preload("res://scripts/parts_trolley.gd"),25,25,_setup_plain),
 		_row("coil_winder",preload("res://scripts/coil_winder.gd"),26,26,_setup_plain),
 		_row("line_couplings",preload("res://scripts/line_couplings.gd"),27,27,_setup_with_content),
-		_row("chest_lift",preload("res://scripts/chest_lift.gd"),28,28,_setup_with_layout),
+		_row("core_clamps",preload("res://scripts/core_clamps.gd"),28,28,_setup_core_clamps),
+		_row("core_saddles",preload("res://scripts/core_saddles.gd"),29,29,_setup_core_clamps),
+		_row("chest_lift",preload("res://scripts/chest_lift.gd"),30,30,_setup_with_layout),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 
@@ -89,6 +91,9 @@ func _setup_with_layout(item: Node3D, _id: String, _made: Dictionary) -> void:
 ## Equipment authored under its own id in the content's equipment section.
 func _setup_with_content(item: Node3D, id: String, _made: Dictionary) -> void:
 	item.setup(game,game.leg_content.equipment[id])
+
+func _setup_core_clamps(item: Node3D, _id: String, made: Dictionary) -> void:
+	item.setup(game,made.module_supports)
 
 func _setup_arm_cassette(item: Node3D, _id: String, _made: Dictionary) -> void:
 	item.setup(game,game.leg_layout.blockout,game.leg_content.equipment.arm_cassette)

@@ -248,6 +248,7 @@ func _place_player_and_stock() -> void:
 	storage = preload("res://scripts/part_storage.gd").new(self)
 	add_child(storage)
 	storage.setup()
+	components.stand_on_shelves()
 	# After the hall's shelving exists, so a saved spot it now fills is seen.
 	save.place_builds()
 	save.place_player()
@@ -333,6 +334,23 @@ func part_number(source_id: String) -> String:
 func has_equipment(id: String) -> bool:
 	return equipment_factory.has(id)
 
+const PRIMED_HIP_PARTS := [
+	"PV-300__001","PV-301__001","PV-302__001","PV-302__002","PV-303__001",
+	"PV-310__001","PV-320__001"
+]
+
+# A separate shared material so changing the primer never dulls the shop
+# palette or replaces paint on a detailed robot model.
+var _primer: StandardMaterial3D
+
+func stock_primer() -> StandardMaterial3D:
+	if _primer==null:
+		_primer=StandardMaterial3D.new()
+		_primer.albedo_color=Color("777978")
+		_primer.roughness=.96
+		_primer.metallic_specular=.12
+	return _primer
+
 func _mesh(uid: String) -> MeshInstance3D:
 	var mesh = MeshInstance3D.new()
 	uid = source_uid(uid)
@@ -342,6 +360,10 @@ func _mesh(uid: String) -> MeshInstance3D:
 	# still supplies aim points, ghosts and collision bounds.
 	if VisualModels.has_part_models(VisualModels.registry()):
 		VisualModels.apply_part(mesh,uid,part_number(uid),source[uid].transform)
+	# Neutral primer only on unmodelled stock. Keep imported robot paint,
+	# source geometry, aim points and all ghost/cue overlays intact.
+	if mesh.mesh==source[uid].mesh and uid in PRIMED_HIP_PARTS:
+		mesh.material_override=stock_primer()
 	# Small generated hardware: its shadow is a few pixels but costs a full
 	# shadow-pass draw. The imported foot never sets this, so its batching is unchanged.
 	if source[uid].get("small",false):mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -448,6 +470,9 @@ func build_label(id: String) -> String:
 	for build in config.builds:
 		if build.id == id:
 			var definition: Dictionary = model.definitions.assemblies[build.definition]
+			if model.bare_piece(id):return model.definitions.parts[definition.slots[definition.root_slot].accepts].title
+			# Its first piece's number is not its own.
+			if definition.has("only_station"):return build.label
 			var family: String = definition.get("part_id",model.definitions.parts[definition.slots[definition.root_slot].accepts].family)
 			return family+" · "+build.get("label",definition.get("title",id))
 	if model.assemblies.has(id):return model.definitions.assemblies[model.assemblies[id].definition].get("title",id)
@@ -476,6 +501,9 @@ func station_accepts(station: String, build: String) -> bool:
 	var node: Node3D = stations.get(station)
 	# A stand in the part of the workshop that is shut away can't be walked to.
 	if node == null or not node.is_visible_in_tree():return false
+	# A build made on one machine only (the core shell) goes on no bench.
+	var only := str(runtime.definition(build).get("only_station",""))
+	if not only.is_empty() and only != station:return false
 	if node.has_meta("bench_span") and bool(node.get_meta("bench_span")) != bool(runtime.definition(build).get("bench_span",false)):return false
 	return not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds")
 

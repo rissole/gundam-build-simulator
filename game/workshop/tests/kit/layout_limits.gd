@@ -5,7 +5,8 @@ extends RefCounted
 ##
 ## Method (fixed 2026-12-22; record any change with a new baseline):
 ## - Obstacles are the plan rectangles of every enabled collision shape of a
-##   physics body (not areas, not the player) in the walk band, WALK_LO to
+##   physics body (not areas, not the player, not a body on no collision
+##   layer: equipment switched off that way stops nobody) in the walk band, WALK_LO to
 ##   WALK_HI above the floor, clipped to the hangar's interior: the main hall
 ##   and each deep aisle behind the parts hall. Rectangles are exact shape
 ##   bounds: no raster, so no resolution to argue about. The wall is all that
@@ -45,7 +46,7 @@ static func obstacles(game: Node) -> Array:
 		for child in node.get_children():stack.append(child)
 		if not node is CollisionShape3D or node.shape == null or node.disabled:continue
 		var body := node.get_parent() as CollisionObject3D
-		if body == null or body is Area3D or body is CharacterBody3D:continue
+		if body == null or body is Area3D or body is CharacterBody3D or body.collision_layer == 0:continue
 		var box := _aabb(node)
 		if not (box.end.y > WALK_LO and box.position.y < WALK_HI):continue
 		if box.size.x > 30 or box.size.z > 30:continue

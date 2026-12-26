@@ -76,6 +76,10 @@ ROUTINE = (
     'coil_second_input_test',  # With a coil finished, the last coil winds at three turns a second and its outer layer page ticks.
     'rack_coil_input_test',  # The waiting rack by real input, coils: bare tubes lift bare, one clicked back bare, a finished coil swapped for by E and clicked back.
     'rack_lead_input_test',  # The same for the leads and earth cap.
+    'core_shell_input_test',  # The core shell by real input: INSERT, the narrow keel rail onto the saddles and off, all three pages, refusals, undo, save and load.
+    'core_clamps_input_test',  # The core's lid clamps by real input: INSERT, the grip, Down and Up, every refusal, and what the backpack and the crane wait for.
+    'core_crane_ends_test',  # The crane's bridge and yoke on the core: on from behind the flange, clear in its notches, over the rig and into the chest.
+    'core_pages_lit_test',  # The core's delivery pages ridden end to end: every objective has a control or target lit on every frame.
     'core_storage_test',  # The power core's shelves and waiting rack: every part taken by real input, each finished piece on and off its place (W3b).
     'hip_build_content_test',
     'hip_build_drive_test',
@@ -185,8 +189,10 @@ ROUTINE = (
     'state_test',
     'supported_model_test',
     'wide_elevators_test',
+    'lift_landings_test',
     'workshop_smoke_test',
     'workshop_surfaces_test',
+    'workshop_paint_test',
     'zone_register_test',
     # Last: GitHub deals the staged cases out in this order, and one put in the middle moves all those
     # after it to another part (the long stage fixtures then ran out of time together).
@@ -267,6 +273,10 @@ DIAGNOSTIC = (
 # it (tests/kit/stage_fixtures.gd, made once per run) instead of each staging
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
+    'core_pages_lit_test': 'core_shell',
+    'core_crane_ends_test': 'core',
+    'core_clamps_input_test': 'core_shell',
+    'core_shell_input_test': 'core_shell',
     'hangar_shell_clear_test': 'foot',
     'core_build_content_test': 'core_coils',
     'coil_winder_input_test': 'core_coils',
@@ -447,6 +457,7 @@ CUE_WALKS = {
     'cue_right_leg_dock_1': 'right_leg_dock:1:10',
     'cue_right_leg_dock_2': 'right_leg_dock:11:9999',
     'cue_chest': 'chest',
+    'cue_core_shell': 'core_shell',
     'cue_core_coils': 'core_coils',
     'cue_core': 'core',
     'cue_backpack': 'backpack',

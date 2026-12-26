@@ -180,6 +180,7 @@ func probe(state: String) -> void:
 			_shelves(at,state,place.pickup_sources())
 			return
 		seen.control=_control(at,state)
+		_load_first(at)
 		return
 	# Hand work: empty hands first.
 	var owner: String=str(step.owner)
@@ -220,6 +221,19 @@ func _other_order(at: Dictionary, slots: Array) -> void:
 		if goes and not (shelves.is_empty() and places.any(func(goal):return goal.get("sid","")==entry.sid)):fault(at,"taken first","holding %s, its place %s is not lit"%[kind,entry.sid])
 		elif not goes and place.pickup_sources().is_empty() and places.is_empty():fault(at,"taken first","holding %s, which cannot go in yet, nothing is lit"%kind)
 		put_back()
+
+## The build a later row of the page has the player set on a machine, taken before this
+## row's machine work: the work is still lit, and works with it in the hands (review
+## 2026-12-26: with the core's narrow rail taken before INSERT nothing was lit).
+func _load_first(at: Dictionary) -> void:
+	for objective in at.step.definition.objectives.slice(at.index+1):
+		var machine=game.equipment.get_equipment(str(objective.get("machine",""))) if objective.get("op","")=="operate" else null
+		var build: String=machine.manual_load(objective).get("build","") if machine!=null else ""
+		if build.is_empty() or game.model.assemblies[build].location!="loose":continue
+		if not game.model.move_assembly(build,"held").is_empty():continue
+		others+=1;sync()
+		_control(at,"holding the "+build)
+		game.model.move_assembly(build,"loose");sync()
 
 ## Everything lit now: shelves and things to fetch, places, and visible controls.
 func lit() -> Array:

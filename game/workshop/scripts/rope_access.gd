@@ -176,7 +176,11 @@ func _build_station(id: String) -> void:
 	var bar := _part(gate,"gate")
 	bar.position.y = .42
 	bar.scale.x = .9
-	fixtures[id]={"root":node,"gate":gate,"shape":shape,"bar":bar,"clip":_part(node,"clip"),
+	var hanger := MeshInstance3D.new()
+	hanger.mesh = preload("res://scripts/hoist_finish.gd").hanger(id)
+	hanger.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(hanger)
+	fixtures[id]={"hanger":hanger,"root":node,"gate":gate,"shape":shape,"bar":bar,"clip":_part(node,"clip"),
 		"recall":_part(node,"recall"),"end":_part(node,"end"),"line":_part(node,"line")}
 
 func _part(parent: Node3D, kind: String) -> MeshInstance3D:
@@ -213,6 +217,9 @@ func physics(_delta: float) -> void:
 		# the rear davit tip two metres beyond it.
 		f.clip.global_position=gate_point(id)+side*.34+Vector3.UP*.45+toward*.12
 		f.recall.global_position=f.clip.global_position+Vector3.UP*.25
+		f.clip.global_basis=Basis(-side,Vector3.UP,-toward)
+		f.recall.global_basis=f.clip.global_basis
+		f.hanger.global_transform=f.clip.global_transform
 		f.end.global_position=end_point(id)
 		f.end.visible=ropes[id].deployed and attachment!=id
 		var end: Vector3=game.player.global_position+Vector3.UP*HARNESS if attachment==id and is_instance_valid(game.get("player")) else end_point(id)

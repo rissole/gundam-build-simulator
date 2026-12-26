@@ -247,7 +247,8 @@ func fly_legs(legs: Array, label: String) -> bool:
 ## `by`: floor points (x, z) the load goes round by on its way from its stand,
 ## then along the last one's z to its landing; the empty hook comes the same way back.
 ## `once_aloft` flies the lifted load elsewhere first.
-func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, cross_y: float = 0.0, by: Array[Vector2] = [], once_aloft: Callable = Callable()) -> bool:
+## `told`: what stops the load, in turn, on its way there low and straight (straight_and_low).
+func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, cross_y: float = 0.0, by: Array[Vector2] = [], told: Array[String] = [], once_aloft: Callable = Callable()) -> bool:
 	var label: String=key+" ride: "
 	expect(crane.next_route()==key,label+"it is the next pickup: "+crane.next_route())
 	var error: String=await teleport_to_crane()
@@ -271,6 +272,7 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	await hold_key(KEY_SPACE,func():return ride.phase=="fly",1500)
 	expect(ride.carrying(),label+"held Space lifts the load off its source: "+ride.blocked_reason+" "+crane.blocked_reason)
 	if not ride.carrying():return false
+	if not told.is_empty() and not await straight_and_low(label,told):return false
 	if once_aloft.is_valid() and not await once_aloft.call():return false
 	var land: Vector3=ride.landing().origin
 	var at: Vector3=ride.load_frame.origin
@@ -301,6 +303,61 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	game.player.global_position=PlayerDriver.on_pad(crane);game.player.velocity=Vector3.ZERO
 	await frames(3)
 	return true
+
+## A rider who has not read the way round takes the load off its stand low and
+## straight to its landing. The ride stops it before anything solid and before a
+## lift's shaft, with each of `told` in turn, and nothing that hangs from the hook
+## has crossed either. Told to raise the crane, the rider does, and goes on. Then
+## the load goes back to over its stand.
+func straight_and_low(label: String, told: Array[String]) -> bool:
+	var from: Vector3=ride.load_frame.origin
+	var land: Vector3=ride.landing().origin
+	var step: Vector3=(Vector3(land.x,from.y,land.z)-from).limit_length(STEP)
+	var heard: Array[String]=[]
+	for rise in 60:
+		var error: String=await _push(step,ceili(Vector2(land.x-from.x,land.z-from.z).length()/STEP),label)
+		# Whether the crane can go over takes the ride some ticks to know.
+		for i in 240:
+			if error.is_empty() or error in told:break
+			error=ride._move(step)
+			if i%STEPS_PER_FRAME==STEPS_PER_FRAME-1:await frames(1)
+		if heard.is_empty() or heard.back()!=error:heard.append(error)
+		if not error.begins_with("Raise the crane") or not ride._move(Vector3.UP*STEP).is_empty():break
+		keep_aboard();await frames(1)
+	expect(heard==told,label+"low and straight, the ride stops it with "+str(told)+", got "+str(heard)+" at "+str(ride.load_frame.origin))
+	return await fly_to(Vector3(from.x,ride.load_frame.origin.y,from.z),label+"the way back") and await fly_to(from,label+"the way down over its stand")
+
+## Up to `count` steps, until the ride refuses one: its reason, "" when none.
+func _push(step: Vector3, count: int, label: String) -> String:
+	var crossed: Array[String]=[]
+	var error: String=""
+	for i in count:
+		var before: Transform3D=ride.load_frame
+		error=ride._move(step)
+		if not error.is_empty():break
+		for hit in _crossed(before,ride.load_frame):
+			if hit not in crossed:crossed.append(hit)
+		keep_aboard()
+		if i%STEPS_PER_FRAME==STEPS_PER_FRAME-1:await frames(1)
+	expect(crossed.is_empty(),label+"low and straight, nothing it carries crosses anything: "+"; ".join(crossed))
+	return error
+
+## What stands in the way of anything that hangs from the hook between two load
+## poses, and the lift shafts there: a car may come through at any height.
+func _crossed(from: Transform3D, to: Transform3D) -> Array[String]:
+	var result: Array[String]=[]
+	for part in MOVING:
+		var error: String=_part_sweep(part,from,to)
+		if not error.is_empty():result.append("the "+part+": "+error)
+	var moving: Array[Dictionary]=[]
+	for entry in crane.load_geometry().shapes:moving.append({"shape":entry.shape,"world":to*entry.transform})
+	for part in ["spreader","hanger","rider"]:moving.append_array(_hung(part,to))
+	for side in ["left","right"]:
+		var data: Dictionary=game.leg_layout.layout().workshop.elevators[side]
+		var size:=Vector3(data.shaft_size[0],float(data.guide_top),data.shaft_size[1])
+		var shaft:=AABB(AssemblyRuntime.vec(data.origin)-Vector3(size.x,0,size.z)/2,size)
+		if moving.any(func(entry):return (entry.world*MotionSweep.local_bounds(entry.shape)).intersects(shaft)):result.append("the "+side+" lift's shaft")
+	return result
 
 ## E at the platform's magnet switch, aimed from the deck as the rider does:
 ## the magnets clamp on and the drive stays open.

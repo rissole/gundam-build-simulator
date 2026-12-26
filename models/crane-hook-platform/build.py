@@ -270,20 +270,22 @@ def arc(u, v, start):
 def rails(deck):
     p = Part()
     top = RAIL_HEIGHT - TUBE
+    # Collars bear on the deck. Sink the tubes and toe boards into them.
+    seat = .002
     for s in SIGNS:
         z = s*EDGE
-        p.box(gold, (0, TOE_HEIGHT/2, z), (2*EDGE, TOE_HEIGHT, TOE_WIDTH))
-        path = [(EDGE, 0, z)]
+        p.box(gold, (0, (TOE_HEIGHT+seat)/2, z), (2*EDGE, TOE_HEIGHT-seat, TOE_WIDTH))
+        path = [(EDGE, seat, z)]
         for end, quadrant in [(1, 0), (-1, 1)]:
             path.extend((x, y, z) for x, y in arc(end*(EDGE-BEND), top-BEND, quadrant))
-        p.tube(path+[(-EDGE, 0, z)], Vector((0, 0, 1)), TUBE)
+        p.tube(path+[(-EDGE, seat, z)], Vector((0, 0, 1)), TUBE)
         p.pin(gold, (0, MID_HEIGHT, z), 0, MID_TUBE, 2*EDGE, 8)
         for end in SIGNS:
             x = end*EDGE
             p.pin(black, (x, MID_HEIGHT, z), 1, COLLAR_RADIUS, COLLAR_HEIGHT)
             p.pin(steel, (x, COLLAR_HEIGHT/2, z), 1, COLLAR_RADIUS, COLLAR_HEIGHT)
     x = -SIDE*EDGE
-    p.box(gold, (x, TOE_HEIGHT/2, 0), (TOE_WIDTH, TOE_HEIGHT, 2*EDGE))
+    p.box(gold, (x, (TOE_HEIGHT+seat)/2, 0), (TOE_WIDTH, TOE_HEIGHT-seat, 2*EDGE))
     # Narrow rails across the viewing side, with the lower rail below the lamp rays.
     for y in (.24, 1.07):
         p.pin(black, (x, y, 0), 2, .014, 2*EDGE, 8)

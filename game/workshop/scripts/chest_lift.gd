@@ -17,8 +17,8 @@ const Motion = preload("res://scripts/equipment_motion.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Names = preload("res://scripts/player_names.gd")
 const Hangar = preload("res://scripts/hangar_dressing.gd")
-## The models' yellow and bright steel in the finish of the hall's other rails.
-const PAINTS := {"yellow":"rail","steel":"worn"}
+## Two lamps meet over it, so it takes the hall's deeper yellow: the brighter ones burn out here.
+const PAINTS := {"yellow":"marking","steel":"worn"}
 ## Seconds from rest to full speed, and from full speed to rest.
 const PICK_UP = .25
 const BRAKE = .3

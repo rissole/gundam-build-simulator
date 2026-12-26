@@ -175,7 +175,46 @@ func headroom(stage: String, building: Array) -> void:
 	expect(low.is_empty(),"%s: decks beside the wall steel keep %.1f m of headroom %s"%[stage,HEADROOM,str(low.keys().slice(0,8))])
 
 
+func _primer() -> void:
+	var mat: StandardMaterial3D=game.stock_primer()
+	var slate := Color(preload("res://scripts/platform_kit.gd").ROLES.frame[0])
+	var grey := mat.albedo_color
+	expect(grey.s<.05 and grey.get_luminance()>slate.get_luminance() and grey.get_luminance()<slate.get_luminance()+.09,
+		"Neutral stock just above slate")
+	expect(mat.roughness>=.9 and mat.metallic==0 and mat.metallic_specular<.2 and not mat.emission_enabled,"Matt stock primer")
+	# The shelf shows one example per kind. Exercise both PV-302 copies
+	# through the pickup mesh factory as well as checking the shelf.
+	var stock := []
+	var wrong := []
+	var shelf_sources: Array = game.type_sources.values()
+	for uid in game.PRIMED_HIP_PARTS:
+		var part: MeshInstance3D=game._mesh(uid)
+		var placeholder: bool = part.mesh == game.source[uid].mesh
+		if placeholder != (part.material_override == mat):
+			wrong.append(uid)
+		part.free()
+		if uid in shelf_sources:stock.append(uid)
+	for owner in game.runtime.nodes:
+		if owner.begins_with("head_") or owner.ends_with("_pauldron"):
+			stock.append_array(game.runtime.definition(owner).get("context_sources",[]))
+	var seen := {}
+	for node in game.find_children("*","MeshInstance3D",true,false):
+		var uid: String=node.get_meta("source_uid","")
+		if uid not in stock:
+			if node.material_override==mat:wrong.append(node.name)
+			continue
+		if node.mesh == game.source[uid].mesh:
+			if node.material_override != mat:wrong.append(uid)
+			seen[uid] = true
+		else:
+			if node.material_override == mat:wrong.append(uid)
+			if node.has_meta("visual_model"):seen[uid] = true
+	var missing := stock.filter(func(id):return not seen.has(id))
+	expect(wrong.is_empty() and missing.is_empty(),"Primer on all stand-ins only: %s missing %s" % [wrong,missing])
+
+
 func _finish() -> void:
+	_primer()
 	const Hall = preload("res://scripts/hangar_dressing.gd")
 	var hall := game.get_node("HangarDressing")
 	var paint: Color = hall.get_node("CladdingE0").material_override.get_shader_parameter("paint")
@@ -184,6 +223,26 @@ func _finish() -> void:
 		var swatch := Color(Hall.WALL_PAINT[key])
 		expect(swatch.s<=.45 and swatch.v<.45 and swatch.b>swatch.g and swatch.g>swatch.r,"Dark blue-grey wall swatch "+key)
 	var curtain: MultiMeshInstance3D = hall.get_node("ShelldoorCurtain")
+	var cheeks: MultiMesh = hall.get_node("ShellframeCheeks").multimesh
+	expect(cheeks.instance_count==120 and cheeks.mesh.get_faces().size()==36,"Paired tapered plates at all sixty top joints")
+	for side in ["E","W"]:
+		var returns := 0
+		for pose in hall.get_node("Shellgirt"+side).get_meta("poses"):
+			if pose.origin.y>17 and pose.origin.y<22 and absf(pose.origin.x)>13:returns+=1
+		expect(returns==8,"Window returns "+side)
+	for side in Hall.WALLS:
+		var cables: MultiMeshInstance3D=hall.get_node("Shellseal"+side)
+		expect(cables.multimesh.instance_count==(4 if side in ["W","N"] else 2),"Paired cables stop at openings on "+side)
+	var rear := 0
+	for record in game.gantry_dressing.records:
+		if record.id in ["rope_exit_floor","rope_exit_front_rail_1","rope_exit_rear_rail_0"] and record.visual.layers==Hall.REAR_WALK:rear+=1
+	expect(rear==3,"Rear deck and rails share local lamp mask")
+	var excluded := 0
+	for spot in hall.find_children("*","SpotLight3D",true,false):
+		if spot.light_cull_mask & Hall.REAR_WALK:continue
+		excluded+=1
+		expect(spot.position.z==30 and spot.position.x in [10.0,16.0] and spot.light_cull_mask & curtain.layers and spot.light_cull_mask & 1,"Only the hip lamps skip the walk and still light the hall")
+	expect(excluded==2,"Both final assembly lamps skip the walk")
 	var profile := curtain.multimesh.mesh.get_aabb()
 	var hood: MultiMeshInstance3D = hall.get_node("ShellframeHood")
 	var seal: MultiMeshInstance3D = hall.get_node("Shellseal")

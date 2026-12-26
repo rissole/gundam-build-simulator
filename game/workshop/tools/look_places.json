@@ -452,6 +452,20 @@
    ]
   },
   {
+   "id": "rope-rear",
+   "title": "Rear davit and suspended reel from the upper walkway",
+   "stage": "foot",
+   "feet": [11.85, 20.6, 31.35],
+   "look": [11.20, 21.64, 30.18]
+  },
+  {
+   "id": "wing-bearing",
+   "title": "Lower wing pivot and shaft bracket from the hall",
+   "stage": "foot",
+   "feet": [7.15, 0, 21.25],
+   "look": [5, 7.9, 24.1]
+  },
+  {
    "id": "rope-station",
    "title": "Rope station on the upper deck",
    "stage": "foot",
@@ -1782,6 +1796,47 @@
     1.25,
     6.61
    ]
+  },
+  {
+   "id": "core-shell-bench",
+   "title": "Core shell: the heavy module rig as the player comes up to it",
+   "stage": "core_shell",
+   "feet": [-2.9, 0, 8.4],
+   "look": [1.6, 0.9, 12.8]
+  },
+  {
+   "id": "core-clamp-post",
+   "title": "Core shell: button post of the lid clamps, 1.5 m",
+   "stage": "core_shell",
+   "page": "Keel rails",
+   "row": 1,
+   "feet": [5.5, 0, 11.6],
+   "look": [4.15, 0.75, 12.2]
+  },
+  {
+   "id": "core-rails",
+   "title": "Core shell: both keel rails on the saddles",
+   "stage": "core_shell",
+   "page": "Bottom skin",
+   "row": 0,
+   "feet": [3.9, 0, 11.2],
+   "look": [3.1, 0.95, 13.2]
+  },
+  {
+   "id": "core-skin",
+   "title": "Core shell: the bottom skin on",
+   "stage": "core_shell",
+   "page": "Bottom skin",
+   "row": 1,
+   "feet": [3.9, 0, 11.2],
+   "look": [3.1, 0.95, 13.2]
+  },
+  {
+   "id": "core-shell-done",
+   "title": "Finished core shell on the heavy module rig",
+   "stage": "core_coils",
+   "feet": [3.9, 0, 11.2],
+   "look": [3.1, 0.95, 13.2]
   }
  ]
 }

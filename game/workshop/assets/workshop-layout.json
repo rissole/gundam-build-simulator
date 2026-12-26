@@ -3134,8 +3134,8 @@
           ],
           "core_aft": [
             0,
-            0.22,
-            1.16
+            0.545,
+            1.245
           ]
         },
         "point_ends": {
@@ -3154,8 +3154,8 @@
           ],
           "core_aft": [
             0,
-            0.22,
-            1.16
+            0.545,
+            1.245
           ]
         },
         "spreader_points": [
@@ -3173,7 +3173,7 @@
         "rig_center_offset": [
           0,
           0,
-          0.095
+          0.0525
         ],
         "rig_clearance": 1.17,
         "up_y": 20.22,
@@ -3281,8 +3281,8 @@
           ],
           "core_aft": [
             0,
-            0.22,
-            1.16
+            0.545,
+            1.245
           ]
         },
         "point_ends": {
@@ -3301,8 +3301,8 @@
           ],
           "core_aft": [
             0,
-            0.22,
-            1.16
+            0.545,
+            1.245
           ]
         },
         "spreader_points": [
@@ -3320,7 +3320,7 @@
         "rig_center_offset": [
           0,
           0,
-          0.095
+          0.0525
         ],
         "rig_clearance": 1.17,
         "up_y": 20.22,
@@ -17388,32 +17388,6 @@
           -135
         ]
       },
-      "bulky_jaw_core_-0.35": {
-        "parent": "bulky_insert_core",
-        "position": [
-          0,
-          1.77,
-          -0.35
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          0
-        ]
-      },
-      "bulky_jaw_core_0.75": {
-        "parent": "bulky_insert_core",
-        "position": [
-          0,
-          1.77,
-          0.75
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          0
-        ]
-      },
       "bulky_insert_backpack": {
         "parent": "bulky_frame",
         "position": [
@@ -22131,7 +22105,7 @@
         "parent": "bulky_insert_core_saddle_-0.35_-0.35",
         "position": [
           0,
-          0.467,
+          0.468,
           0
         ],
         "size": [
@@ -22163,7 +22137,7 @@
         "parent": "bulky_insert_core_saddle_-0.35_0.75",
         "position": [
           0,
-          0.467,
+          0.468,
           0
         ],
         "size": [
@@ -22211,7 +22185,7 @@
         "parent": "bulky_insert_core_saddle_0.35_-0.35",
         "position": [
           0,
-          0.467,
+          0.468,
           0
         ],
         "size": [
@@ -22243,7 +22217,7 @@
         "parent": "bulky_insert_core_saddle_0.35_0.75",
         "position": [
           0,
-          0.467,
+          0.468,
           0
         ],
         "size": [
@@ -22291,7 +22265,7 @@
         "parent": "core_store_saddle_-0.35_-0.35",
         "position": [
           0,
-          0.467,
+          0.468,
           0
         ],
         "size": [
@@ -22323,7 +22297,7 @@
         "parent": "core_store_saddle_-0.35_0.75",
         "position": [
           0,
-          0.467,
+          0.468,
           0
         ],
         "size": [
@@ -22387,7 +22361,7 @@
         "parent": "core_store_saddle_0.35_-0.35",
         "position": [
           0,
-          0.467,
+          0.468,
           0
         ],
         "size": [
@@ -22419,7 +22393,7 @@
         "parent": "core_store_saddle_0.35_0.75",
         "position": [
           0,
-          0.467,
+          0.468,
           0
         ],
         "size": [
@@ -22444,112 +22418,6 @@
           1.35
         ],
         "material": "dark",
-        "solid": true
-      },
-      {
-        "id": "bulky_jaw_core_-0.35_contact",
-        "parent": "bulky_jaw_core_-0.35",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "size": [
-          0.12,
-          0.1,
-          0.15
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "bulky_jaw_core_-0.35_arm",
-        "parent": "bulky_jaw_core_-0.35",
-        "position": [
-          -0.28,
-          0,
-          0
-        ],
-        "size": [
-          0.56,
-          0.1,
-          0.1
-        ],
-        "material": "steel",
-        "solid": true,
-        "visual_size": [
-          0.552,
-          0.08600000000000001,
-          0.08800000000000001
-        ]
-      },
-      {
-        "id": "bulky_jaw_core_-0.35_back",
-        "parent": "bulky_jaw_core_-0.35",
-        "position": [
-          -0.55,
-          -0.48,
-          0
-        ],
-        "size": [
-          0.1,
-          0.96,
-          0.1
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "bulky_jaw_core_0.75_contact",
-        "parent": "bulky_jaw_core_0.75",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "size": [
-          0.12,
-          0.1,
-          0.15
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "bulky_jaw_core_0.75_arm",
-        "parent": "bulky_jaw_core_0.75",
-        "position": [
-          -0.28,
-          0,
-          0
-        ],
-        "size": [
-          0.56,
-          0.1,
-          0.1
-        ],
-        "material": "steel",
-        "solid": true,
-        "visual_size": [
-          0.552,
-          0.08600000000000001,
-          0.08800000000000001
-        ]
-      },
-      {
-        "id": "bulky_jaw_core_0.75_back",
-        "parent": "bulky_jaw_core_0.75",
-        "position": [
-          -0.55,
-          -0.48,
-          0
-        ],
-        "size": [
-          0.1,
-          0.96,
-          0.1
-        ],
-        "material": "steel",
         "solid": true
       },
       {

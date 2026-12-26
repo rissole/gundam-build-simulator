@@ -95,7 +95,7 @@ func geometry() -> void:
 		var hit: Array[String]=through_walks(key)
 		expect(hit.is_empty(),key+" goes round the high walks and the left lift: "+", ".join(hit))
 	# Every existing front delivery retains a central corridor, clear of the
-	# open leaves.
+	# open leaves; none but the pauldrons, whose stands are there, goes behind the gantry.
 	for key in DELIVERIES:
 		select(key)
 		var crossed=false;var clear=true
@@ -109,6 +109,7 @@ func geometry() -> void:
 				# Outboard source moves at Z13 may span X5; only the fore/aft
 				# crossing enters the parked-leaf depth (Z16..24).
 				clear=clear and box.position.x>5.6 and box.end.x<20.4
+			if not key.ends_with("_pauldron"):expect(maxf(a.origin.z,b.origin.z)<=28.61,key+" has no rear-walkway route excursion")
 		var frame: Transform3D=crane.route.back()
 		expect(crossed and clear,key+" crosses front inside open-leaf corridor")
 		expect(side_clear,key+" loaded cable envelope clears the new fixed side walks and elevator bypass")
