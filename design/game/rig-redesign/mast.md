@@ -7,7 +7,7 @@ cassette, its rails and the right arm's stand. The arm's own numbers are in its 
 down, and it sinks straight.
 
 **Numbers:** [mast.py](mast.py) holds every solid and checks stands, reach, sight and moves with the player's real body (Ø0.52 × 1.7, eye 1.63, reach 2.35). Metres: **x** right as you look out along the forearm,
-**f** forward from the column, **h** up, 0 on the floor under the ball; **B** is the ball's height, **t** a distance down the arm from the ball. The mast is fixed for both arms. Mirror the limb and the lifting tools in x. The chain, step and buttons stay put. Use the glove on the palm side.
+**f** forward from the column, **h** up, 0 on the floor under the ball; **B** is the ball's height, **t** a distance down the arm from the ball. The mast is fixed for both arms. Mirror the limb and the lifting tools in x. The chain, step, buttons, side yoke and rider stay on the same sides. Use the glove on the palm side.
 
 The machine and sequence sketches predate the revised cart, jaw and glove geometry. Use the dimensions below for construction.
 
@@ -19,7 +19,7 @@ Slate `#5D6A78` stands still, yellow moves, black is held or touches the arm. It
 
 | Part | Solid | Moves | Fixed to |
 | --- | --- | --- | --- |
-| **Foundation plate** | x −1.60..1.95, f −1.80..1.20 and x ±1.02, f −2.55..−1.80, 0.02 proud, no step to trip on | – | Floor |
+| **Foundation plate** | x −1.66..1.95, f −1.80..1.20 and x ±1.02, f −2.55..−1.80, 0.02 proud, no step to trip on | – | Floor |
 | **Two uprights** | Boxes 0.36 × 0.40, x ±0.34..0.70, f −1.80..−1.40, h 0.06..8.50 (1:23). Feet 0.74 × 0.76 × 0.04, six anchors each, two gussets outside. **None in front:** the cart runs there | – | Plate |
 | **Rakers** | 0.20 × 0.18, from h 2.85 behind each upright to the floor at f −2.36 | – | Uprights, plate |
 | **Five cross beams, crown** | Beams 0.26 deep behind the uprights at h 0.55, 2.25, 3.95, 5.65, 7.35, with end plates. Crown 1.60 × 0.64, h 8.50..8.68, two sheaves Ø0.40 on top. Top of all 8.86 | Sheaves turn | Uprights |
@@ -32,7 +32,7 @@ Slate `#5D6A78` stands still, yellow moves, black is held or touches the arm. It
 | **Hoist** | Kit `chain_wheel` on a bevel box at (1.30, −1.24, 2.52), carried by a knee-braced arm from the right upright; its shaft goes through the upright to the leaf chains. The hand chain hangs to h 0.85 | – | Right upright |
 | **Oil** | Tank and pump between the rakers; hoses in a floor duct to the buttons' post, and up a drag chain between the uprights to the fork, where two hoses with couplings hang on clips | – | Plate, carriage |
 | **Oil buttons** | Kit `lift_buttons`, tipped 25° to you, on a post at (1.80, −1.15), h 0.95 | – | Plate |
-| **Low step** | Deck 0.82 × 1.15, h 0.51, left of the column, two treads over a hidden ramp (kit rules), ochre rail outside | – | Plate |
+| **Low step** | Deck 0.82 × 1.15, h 0.51, left of the column. At x −1.66..−0.84, including the braces, the inner edge leaves room for the left fist, two treads over a hidden ramp (kit rules), ochre rail outside | – | Plate |
 | **Arm cart** | 0.88 × 2.25. Low bed to h 0.22 with two removable trestles or one spine saddle, push bar at h 1.02. Four castors | Rolls freely, brakes when let go | Floor |
 | **Two gloves** | On kit posts at (±1.55, 4.25), h 0.92. The left arm uses the left glove, on its palm's side. Each has a hose loom to a floor duct | Fingers | Own feet |
 | **On hooks on the uprights' sides** | Capstan bar Ø0.06 × 1.1; draw screw (kit hand wheel on a screw 1.5 long, back plate); tie bar | Carried | – |
@@ -47,7 +47,7 @@ Slate `#5D6A78` stands still, yellow moves, black is held or touches the arm. It
 
 The foot pad extends 10 mm either side of the flange in t. The cam keeps the bone horizontal to B 1.90. From there to B 2.95 the head follows 90° × (1 − 3u² + 2u³), u = (B − 1.90) / 1.05, then pins vertical. The lowest corner stays above the trestles. Releasing the chain brakes the cam with the carriage. On the second trip, the spine bears on its rear flat. At 100° the bottom of the spine flange clears the pad by 60 mm for withdrawal.
 
-**Floor** Allow 3.65 × 7.25 with the bent arm and both glove bases, 8.86 tall. The split plate ends at x −1.60. The outer glove base reaches −1.70.
+**Floor** Allow 3.65 × 7.25 with the bent arm and both glove bases, 8.86 tall. The split plate ends at x −1.66. The outer glove base reaches −1.70.
 
 ## Working heights
 
@@ -88,7 +88,7 @@ Both arms alike. "Lit" is amber; "green" is the pose or thing that turns green. 
 | 18 | Pin the tie bar to the cuff. **Close the fist round it** | By hand, then **glove** | (∓1.72, 4.95) | Tie bar on its hook, pins and cuff holes, then glove and fist | Fist round the pinned bar |
 | 19 | Haul the arm to the top | Hand chain | As 4 | Chain; ghost of the head at 7.80 | As 4 |
 | 20 | Let the oil down: it sinks straight, the elbow's pin clicks | Oil Down | As 13 | Down | Arm straight |
-| 21 | Ride the crane up, take the arm with the tongs, open the jaws | Crane ride, then the two-handed handle, up | Crane's deck, 2.7 from the ball | As the crane does today; then the handle | Jaws open |
+| 21 | Take the arm with the crane and open the jaws | Crane ride, grip switch, then two-handed handle | West deck at (2.70, 0), h 5.68 | Pickup ghost, grip switch and four seats, then handle | Four seats loaded, then jaws open |
 
 **Rhythm:** no two neighbours share a control and there is no lever. Most used: chain and cart, three trips each, never next to each other. 7, 13 and 18 are the moments to remember; 4 and 20 are the big moves.
 
@@ -139,16 +139,27 @@ Use the aimed control’s prompt or one short error toast if the control has los
 
 ## How the arm leaves
 
-1. The crane's **tongs** descend over the open sides of the head. Legs occupy e +0.115..+0.150, |f| 0.64..0.72. Slide each toe to |f| 0.24, t 0.87..0.93. Take up the last 10 mm against AR-169 at t 0.86 under load. The 35 × 90 mm seats stay inboard of the AR-171 ears. Mirror e for the other side. Two lines take the tie bar's ends.
-2. The crane takes the weight. You open the jaws from its deck.
-3. The arm drops 0.50 out of the bell, straight down (its ball needs 0.45), the oil couplings pull apart with a hiss and spring back to their clips, then it goes 1 m forward and up.
-4. At the robot follow the [direction](../../arms/direction.md), steps 16 to 20. Tilt to 15°, hold the dock button, then secure the half rings and all four bolts before releasing the tongs. Use the motor buttons and pins. Remove both cuff pins and the detachable end holders before withdrawing the bare tie bar along its axis. Return the tools on the crane before the pauldron lift.
+**Pickup geometry.** A rigid C-shaped yoke hangs on the east side for both arms. The rear tong and the rear tie line must end below the jaw bracket. A line straight to the overhead beam would catch the bracket as the arm leaves. Dimensions below are relative to the ball. See `yoke()` in [mast.py](mast.py) for both hands.
+
+| Member | Position and job |
+| --- | --- |
+| Beam and upright | Beam centreline f 0, h +1.50..+1.68. A rigid upright at x −1.35, 0.16 × 0.20, carries the low rail at h −0.60. A keyed connection at the hook resists roll. |
+| Four crossarms | Three nested sections each. Stowed x −1.75..−0.88, t 0.56..0.66. The inner sections reach across under the forks after the crane stops. The shoulder arms are at f ±0.68 and the stays at f −1.05 and +1.13. Each member is 80 mm deep along f. |
+| Tongs | Short legs e +0.115..+0.150, absolute f 0.64..0.72. The toes enter at t 0.87..0.93, travelling from absolute f 0.62 to 0.24. Take up the last 10 mm against the undersides of AR-169 for two 35 × 90 mm seats. The toes clear both AR-171 ears. |
+| Stays | Pay down two Ø40 mm lines from the outer crossarms at e −0.24 to the seats on the cuff bar at t 6.76. Both wind in before the crossarms retract. |
+| Ride | West of the shoulder for both pickups. Use world side [−1, 0, 0] with offset 2.70. The beam origin is 1.68 above the ball, so `deck_y` is −3.80. At pickup the deck centre is (21.00, 5.68, −4.78) in world x, height, z. |
+
+1. Ride down with the crossarms stowed. At the pickup ghost, the grip switch extends the four arms with the toes retracted. Only when aligned do the toes slide under the lugs and the stays lower onto the bar. Light each seat green on contact. Load the yoke and lock the telescoping sections. Keep the jaw handle blocked until all four seats carry the arm.
+2. Open the mast jaws from the deck. Hold the lift control for the guided departure. Lower the arm 0.50 straight down. The couplings part and return to the carriage clips. Go 1.85 forward to z −2.93 while still low, then rise upright to ball height 15. A shorter run would bring the tie bar up through the bell.
+3. Travel west first to x 14.10 to clear the east crane column. Then travel to z 9.90, still upright. Keep the four stays and grips loaded. Make the release and travel stops resumable at each completed transition and save the exact pose while halted. If interrupted, the crane retains the load.
+4. The old upend point at (14.10, 9.90) ends the verified route. The right ride needs to change sides here before approaching the chest. Check the deck swing, 15° tilt, attachment to the existing approach and the four load paths through the chest bridge before accepting delivery.
+5. At the robot follow the [direction](../../arms/direction.md), steps 16 to 20. After docking, secure the half rings and all four bolts before releasing the tongs. Use the motor buttons and pins. Remove both cuff pins and the detachable end holders before withdrawing the bare tie bar along its axis. Return the tools on the crane before the pauldron lift.
 
 Closed round the bar the arm is 0.35 shorter than with an open hand, which helps over the bay towers.
 
 ## Where it stands
 
-Workshop owns the final site. This proposal replaces the early sketches. Hall x = 23.70 − x and z = −4.80 + f. The base, fixtures and bent arm span hall x 21.75..25.40, z −7.35..−0.10. Reserve 8.86 high at the mast. The step ends flush against the crane column footprint at z −6.60. Keep the rail and fasteners inside it. Check the actual column and floor lip before fabrication.
+Workshop owns the final site. This proposal replaces the early sketches. Hall x = 23.70 − x and z = −4.78 + f. The base, fixtures and bent arm span hall x 21.75..25.40, z −7.33..−0.08. Reserve 8.86 high at the mast. The step ends at z −6.58, 20 mm clear of the crane column. Keep the rail and fasteners inside this edge. Check the actual column and floor lip before fabrication.
 
 Reserve the loaded cart at (17.74, −1.465), bar towards the gantry. The cart control follows the parts trolley. Approach square to the mast. Flared guides take out at most 60 mm sideways as the cart advances. Two detents key the cart end to the fitted support set. Hand the measured aisle and cart paths to Workshop before allocating the remaining wall space.
 
@@ -158,9 +169,9 @@ Reserve the loaded cart at (17.74, −1.465), bar towards the gantry. The cart c
 
 Run these two numerical design checks from the repository root.
 
-- `python3 -B design/game/rig-redesign/mast.py` measures 27 representative positions per side, both load and control sight lines, standing room on the floor and step, capstan walk, contact and motion. The 54 sampled stands gave maximum reach 2.17 m and minimum free room 0.11 m. The cam sweep at 10 mm lift increments leaves 113 mm above the highest cart pad. The counterweight leaves 30 mm at the floor. Opening the jaws one degree at a time clears the sphere and neck with tangent contact closed. The swept toe box clears both the motor envelopes and the ears by at least 22 mm. Surface distances are estimates, capped at 100 mm.
-- `python3 -B design/game/rig-redesign/mast_place.py` substitutes the mast, two gloves and loaded cart in the workshop zone check. At the revised bay the loaded cart clears the pallet rest by 0.90 m. Including the overhanging ball, the elbow width and the operator, the trip to the first detent takes 7.3 m of travel and 165° of turning. Both end stops were checked. The three planned openings at aisles 7, 8 and 9 gave routes 2.73, 2.72 and 1.36 m wide in the grid study. The reach test leaves the crane deck to its own check. This layout study covers the staging floor.
+- `python3 -B design/game/rig-redesign/mast.py` measures 27 representative positions per side, both load and control sight lines, standing room on the floor and step, capstan walk, contact and motion. The 54 sampled stands gave maximum reach 2.17 m and minimum free room 0.13 m. The cam sweep at 10 mm lift increments leaves 113 mm above the highest cart pad. The counterweight leaves 30 mm at the floor. Opening the jaws one degree at a time clears the sphere and neck with tangent contact closed. The swept toe box clears both the motor envelopes and the ears by at least 22 mm. Surface distances are estimates, capped at 100 mm.
+- `python3 -B design/game/rig-redesign/mast_place.py` substitutes the mast, two gloves and loaded cart in the workshop zone check. At the revised bay the loaded cart clears the pallet rest by 0.90 m. Including the overhanging ball, the elbow width and the operator, the trip to the first detent takes 7.3 m of travel and 165° of turning. Both end stops were checked. The three planned openings at aisles 7, 8 and 9 gave routes 2.73, 2.72 and 1.39 m wide in the grid study. The swept load, deck and yoke check uses zone footprints and the workshop solids through the old upend point. At departure the fist clears the floor by 318 mm, the ball clears the head by 52 mm on the forward stroke and the tie clears it by 290 mm on the rise. The eastmost stowed section stays 400 mm off the wall.
 
-Use [the A3 interfaces](../../arms/parts/README.md#for-the-mast-packet-a4) on main. Recheck against actual arm pieces as they arrive. In particular, seat the motor at its real twist, test the forearm latch swing and confirm the front tie rod at f +0.95 against the finished thumb. Check the tongs past the chest bridge, the crane’s deck, both flights, the right foot’s trip, flexible oil lines and collision while the load is moving. Strength and feel remain open.
+Use [the A3 interfaces](../../arms/parts/README.md#for-the-mast-packet-a4) on main. Recheck against actual arm pieces as they arrive. In particular, seat the motor at its real twist, test the forearm latch swing and confirm the front tie rod at f +0.95 against the finished thumb. Check the tongs past the chest bridge, both final flights, rider sight and input on the real deck, the right foot’s trip, flexible oil lines and collision while the load is moving. Strength and feel remain open.
 
 For integration, use real aimed input for each handoff. Check the cue for the insert recesses, each prepared build, every loose fastener and each working control from both sides. A part or machine target glows amber and turns green only when the press will work. Test a stop and reload during each guided move, blocked slots and recovery, and an unfastened machine return followed by refusal after retention. Verify that the second arm starts with the correct empty cart and mast. No game, render or player check was run for this design.

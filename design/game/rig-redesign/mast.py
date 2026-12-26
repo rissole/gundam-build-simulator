@@ -15,11 +15,13 @@ K, box, tube, move = P.K, P.box, P.tube, P.K.move
 SLATE, DEEP, YEL, STEEL, RUB, OCH = (93, 106, 120), (57, 70, 75), (246, 173, 34), (179, 185, 191), (28, 32, 37), (187, 137, 59)
 EYE, REACH, BODY, TIGHT = 1.63, 2.35, .26, .10                              # and the least room round somebody standing
 B_LOAD, B_RING, B_WORK, B_TOP, DROP = .99, 3.00, 4.50, 7.80, .50
-BED, CART = .74, 2.25                                                        # the cart's roller height and length
+BED, CART = .74, 2.25                                                        # the cart's foot pad height and length
+LEAVE, FLIGHT = 1.85, 15.0                                                  # advance clear of open head, then rise
+DECK_X, DECK_H, BEAM_H = 2.70, -2.12, 1.68                                  # relative to ball, both arms
 JAW, EYE_R, LEG = (.17, .32), .105, (.115, .150)                               # the jaws' yellow half rings, t; the fork's eye round the stub; the tongs' width along x
 GLOVE = (1.55, 4.25)                                                         # the gloves' posts, x and f
-PLATE = [(-1.02, 1.02, -2.55, -1.80), (-1.60, 1.95, -1.80, 1.20)]            # the floor plate: a tail under the rakers, the rest under what you work at
-PLAN = {"uprights, rakers, tank": (-.98, .98, -2.52, -1.30), "carriage and fork, when low": (-.70, .70, -1.42, .13), "low step": (-1.60, -.78, -1.80, .10), "buttons' post": (1.65, 1.95, -1.30, -1.0),
+PLATE = [(-1.02, 1.02, -2.55, -1.80), (-1.66, 1.95, -1.80, 1.20)]            # the floor plate: a tail under the rakers, the rest under what you work at
+PLAN = {"uprights, rakers, tank": (-.98, .98, -2.52, -1.30), "carriage and fork, when low": (-.70, .70, -1.42, .13), "low step": (-1.66, -.84, -1.80, .10), "buttons' post": (1.65, 1.95, -1.30, -1.0),
         "glove 1": (GLOVE[0]-.15, GLOVE[0]+.15, GLOVE[1]-.15, GLOVE[1]+.15), "glove 2": (-GLOVE[0]-.15, -GLOVE[0]+.15, GLOVE[1]-.15, GLOVE[1]+.15)}   # what stands between ankle and head, for the hall's check
 def bolts(pts, r=.03, h=.03): return [q for p in pts for q in tube(p, (0, 0, 1), [(0, r), (h, r)], STEEL, 6)]
 def frame():
@@ -41,11 +43,11 @@ def driver():
     f += tube((1.30, -1.24, 2.52), (0, 1, 0), [(0, .16), (.05, .16)], YEL, 18)+[q for x in (1.157, 1.443) for q in tube((x, -1.215, .85), (0, 0, 1), [(0, .022), (1.67, .022)], STEEL, 6)]
     return f+box(1.75, 1.85, -1.20, -1.10, .02, .88, SLATE)+box(1.65, 1.95, -1.30, -1.00, .02, .05, DEEP)+K.pitch(box(1.685, 1.915, -1.38, -.92, .90, .97, DEEP, .01), -1.15, .9, -25)+K.pitch([q for y in (-1.26, -1.04) for q in tube((1.80, y, .97), (0, 0, 1), [(0, .075), (.05, .07)], RUB, 14)], -1.15, .9, -25)
 def step():
-    f = box(-1.60, -.78, -1.80, -.65, .43, .51, DEEP)+box(-1.60, -.78, -.67, -.62, .45, .515, YEL)+[q for x in (-1.55, -.88) for y in (-1.75, -.75) for q in box(x-.0, x+.10, y-.05, y+.05, .02, .43, SLATE)]
-    for i in (1, 2): f += box(-1.60, -.78, -.65+.36*(i-1), -.65+.36*i-.02, .51-.17*i-.04, .51-.17*i, DEEP)+box(-1.60, -.78, -.65+.36*i-.04, -.65+.36*i, .51-.17*i-.045, .51-.17*i+.005, YEL)
-    f += [q for x in (-1.60, -.82) for q in K.G.beam((x+.02, -.66, .40), (x+.02, .10, .06), .10, .04, SLATE)]
-    r = lambda a, b: K.G.beam(a, b, .048, .048, OCH)
-    return f+[q for y in (-1.775, -1.22, -.66) for q in r((-1.57, y, .51), (-1.57, y, 1.61))]+r((-1.57, -1.80, 1.61), (-1.57, -.64, 1.61))+r((-1.57, -1.80, 1.06), (-1.57, -.64, 1.06))
+    f = box(-1.66, -.84, -1.80, -.65, .43, .51, DEEP)+box(-1.66, -.84, -.67, -.62, .45, .515, YEL)+[q for x in (-1.61, -.94) for y in (-1.75, -.75) for q in box(x-.0, x+.10, y-.05, y+.05, .02, .43, SLATE)]
+    for i in (1, 2): f += box(-1.66, -.84, -.65+.36*(i-1), -.65+.36*i-.02, .51-.17*i-.04, .51-.17*i, DEEP)+box(-1.66, -.84, -.65+.36*i-.04, -.65+.36*i, .51-.17*i-.045, .51-.17*i+.005, YEL)
+    f += [q for x in (-1.56, -.94) for q in K.G.beam((x, -.66, .40), (x, .06, .06), .10, .04, SLATE)]
+    r = lambda a, b: K.G.beam(a, b, .024, .024, OCH)
+    return f+[q for y in (-1.775, -1.22, -.66) for q in r((-1.62, y, .51), (-1.62, y, 1.61))]+r((-1.62, -1.775, 1.61), (-1.62, -.64, 1.61))+r((-1.62, -1.775, 1.06), (-1.62, -.64, 1.06))
 def carriage(B):
     f = box(-.66, .66, -1.32, -1.20, B-.72, B+.58, YEL, .02)+[q for s in (1, -1) for z in (B-.62, B+.36) for q in box(*sorted((s*.44, s*.62)), -1.42, -1.32, z, z+.20, DEEP)]
     for s in (1, -1):
@@ -218,8 +220,122 @@ def steps(s=1):
     ("18 glove", lambda: RIG(B2)+A(LIMB+["hand", "shells", "tie"], B2, 90, HALF)+glove(-1)+glove(1), L(-1.72, 4.95), 0, O((-GLOVE[0], GLOVE[1], 1.15)), O(at((-.30, .70, -6.86), B2, 90), at(tip(0), B2, 90), at(tip(3), B2, 90))),
     ("19 haul to the top", lambda: RIG(6.5)+A(ALL, 6.5), (1.35, -.40), 0, [(1.157, -1.215, 1.5)], O((.62*s, 0, 6.5-2.2), at((1.08*s, 0, -4.2), 6.5, 90)) if s > 0 else [(.62, 0, 6.5-2.2), at((.93, 0, -4.2), 6.5, 90)]),
     ("20 let it sink straight", lambda: RIG(B3)+A(ALL, B3, 45), (1.55, -.35), 0, [(1.80, -1.20, .95)], [(.67, .2, B3-2.75), at((1.08 if s > 0 else .93, 0, -4.2), B3, 45)]),
-    ("21 open the jaws, from the crane's deck", lambda: RIG(B3)+A(ALL, B3, 0), (2.70, 0), B3-2.12, [(.95, .30, B3+.30), (.60, .30, B3-.05)], [(.45, .10, B3-.22)]),
+    ("21 open the jaws, from the crane's deck", lambda: RIG(B3)+A(ALL, B3, 0)+rigging(s), (DECK_X, 0), B3+DECK_H, [(.95, .30, B3+.30), (.60, .30, B3-.05)], [(.45, .10, B3-.22)]),
     ]
+# ---- lift gear. Boxes are x0,x1,f0,f1,h0,h1 relative to the shoulder centre. ----
+def yoke(side, stowed=False, gripping=True):
+    """Hang on the east side of the mast. Only the four extensions change for the second arm."""
+    boxes = {
+        "upright": (-1.43, -1.27, -.10, .10, -.60, 1.56),
+        "rail": (-1.43, -1.27, -1.10, 1.18, -.66, -.54),
+        "beam": (-1.43, .12, -.10, .10, 1.50, BEAM_H),
+        "hook": (-.35, .35, -.35, .35, BEAM_H, BEAM_H+.78),
+        "hanger": (0, DECK_X, -.80, .80, BEAM_H, BEAM_H+.78),
+        "posts and deck": (DECK_X-.83, DECK_X+.80, -.80, .80, DECK_H-.10, BEAM_H+.78)
+    }
+    lo, hi = sorted(side*x for x in LEG)
+    if stowed:
+        lo, hi = -.915, -.88
+    for sign in (-1, 1):
+        suffix = " front" if sign>0 else " rear"
+        f0, f1 = sorted((sign*.64, sign*.72))
+        boxes["arm"+suffix] = (-1.75, hi, f0, f1, -.66, -.56)
+        boxes["leg"+suffix] = (lo, hi, f0, f1, -.93, -.56)
+        toe = .24 if gripping and not stowed else .62
+        boxes["toe"+suffix] = (lo, hi, *sorted((sign*toe, sign*.72)), -.93, -.86)
+        line_f = 1.13 if sign>0 else -1.05
+        x = -.90 if stowed else -.24*side
+        boxes["stay arm"+suffix] = (-1.75, x+.02, line_f-.04, line_f+.04, -.66, -.56)
+        if gripping and not stowed:
+            boxes["stay"+suffix] = (x-.02, x+.02, line_f-.02, line_f+.02, -6.76, -.60)
+    return boxes
+
+def rigging(side):
+    # The rider stands inside the deck envelope. Draw only its inboard rail in the sight test.
+    parts = yoke(side)
+    del parts["posts and deck"]
+    parts["rail at rider"] = (DECK_X-.76, DECK_X-.64, -.76, .76, DECK_H, DECK_H+1.12)
+    return move([q for b in parts.values() for q in box(*b, DEEP)], (0,0,B_TOP))
+
+def envelope(shapes):
+    return tuple(x for axis in zip(*(p for face in shapes for p in face[0])) for x in (min(axis),max(axis)))
+
+def sweep(bounds, start, end):
+    # Exact union for an axis-aligned box translating along a single axis.
+    assert sum(a!=b for a,b in zip(start,end)) <= 1
+    return tuple(v+d for i,(a,b) in enumerate(zip(start,end)) for v,d in zip(bounds[2*i:2*i+2],sorted((a,b))))
+
+def separation(a,b):
+    return max(max(a[i]-b[i+1], b[i]-a[i+1]) for i in (0,2,4))
+
+def departure(side):
+    """Bounds for the whole stroke, including the return route in reverse."""
+    pickup = (0,0,B_TOP)
+    dropped = (0,0,B_TOP-DROP)
+    clear = (0,LEAVE,B_TOP-DROP)
+    high = (0,LEAVE,FLIGHT)
+    folded = yoke(side, True)
+    deployed = yoke(side)
+    # Split the straight arm by height. The shoulder sphere uses its design
+    # radius even though the low-poly illustration falls short at the equator.
+    limb = arm([part for part in ALL if part not in ("tie","hand")],0,0)
+    lower = envelope([q for q in limb if max(p[2] for p in q[0]) <= -.58])
+    palm, bar = envelope(hand()), envelope(tiebar())
+    if side<0:
+        lower = (-lower[1], -lower[0], *lower[2:])
+        palm = (-palm[1], -palm[0], *palm[2:])
+        bar = (-bar[1], -bar[0], *bar[2:])
+    load = {
+        "ball and neck": (-.338,.338,-.338,.338,-.45,.338),
+        "box": (-.15,.15,-.15,.15,-1.55,-.45),
+        "limb": lower,
+        "hand": palm, "tie": bar,
+    }
+    extended = yoke(side, gripping=False)
+    for name,old in folded.items():
+        new = extended[name]
+        extended[name] = tuple((min if i%2==0 else max)(a,b) for i,(a,b) in enumerate(zip(old,new)))
+    yield "lower", folded, (0,0,FLIGHT), pickup
+    yield "extend", extended, pickup, pickup
+    yield "engage", deployed, pickup, pickup
+    yield "drop", {**deployed, **load}, pickup, dropped
+    yield "advance", {**deployed, **load}, dropped, clear
+    yield "rise", {**deployed, **load}, clear, high
+
+def departure_checks(gap):
+    structure = frame()+step()+driver()+carriage(B_TOP)+glove(-1)+glove(1)
+    fixed = [envelope([q]) for q in structure]
+    closed = [envelope([q]) for q in head(B_TOP)]
+    opened = [envelope([q]) for q in head(B_TOP,0,80,90)]
+    # The lower crossarms sit below all jaw sectors. Only the upright
+    # comes up beside them. Include their changing width at mid-throw.
+    half_width = max(abs(p[0]) for angle in range(81) for q in head(0,0,angle) for p in q[0])
+    gap("Moving jaws beside yoke upright", -yoke(1)["upright"][1]-half_width)
+    for side in (1,-1):
+        limb = arm(ALL,0,0)
+        body = [envelope([q]) for q in limb]
+        if side<0:
+            body = [(-q[1],-q[0],*q[2:]) for q in body]
+        for phase, parts, start, end in departure(side):
+            clearances = []
+            for name, bounds in parts.items():
+                swept = sweep(bounds,start,end)
+                obstacles = fixed
+                if phase in ("lower","extend","engage"):
+                    obstacles = fixed+closed
+                    # The toes seat intentionally under AR-169, the stays on
+                    # the cuff bar. Their engagement is checked by interface.
+                    if phase!="engage" or not name.startswith(("toe ", "stay ")):
+                        d = min(separation(swept,sweep(q,(0,0,B_TOP),(0,0,B_TOP))) for q in body)
+                        clearances.append((d,name+" to arm"))
+                elif phase!="drop" or name!="ball and neck":
+                    # During the coaxial drop the sphere starts inside the bell.
+                    # Its bore, rear bracket and open jaw radii are checked separately.
+                    obstacles = fixed+opened
+                clearances.append((min(separation(swept,q) for q in obstacles),name))
+            distance, closest = min(clearances)
+            gap(f"{'Left' if side>0 else 'Right'} {phase} ({closest})",distance)
+
 STEPS = steps()
 # ---- checks --------------------------------------------------------------------------------------
 def checks():
@@ -283,8 +399,9 @@ def checks():
     low = min(p[2] for p in pts(arm(ALL, B_TOP, 0))); print("At the top: lowest %.2f, %.2f after the arm drops %.2f out of the head (its ball needs %.2f)" % (low, low-DROP, DROP, .338+.11))
     gap("Dropped arm above floor", low-DROP)
     gap("Ball clear of bell", DROP-.338-.11)
-    leg = [(x, s*y, B_TOP+z/20) for x in LEG for s in (1, -1) for y in (.64, .72) for z in range(-19, 12)]
-    gap("Crane tongs to head and fork", min(room(leg, pts(carriage(B_TOP)+head(B_TOP, 0, o, 0))) for o in range(0, 81, 5)))
+    gap("Ball through faceted bell", .35*math.cos(math.pi/28)*math.cos(math.radians(5))-.338, .008)
+    gap("Ball past rear bracket", .40-.338)
+    departure_checks(gap)
     # A sampled point-to-point test missed a toe cutting the rear motor.
     # Instead bound both cylinder sections by capsules. Subtract a full step
     # from the distance to the swept toe boxes to cover between samples.
@@ -300,7 +417,13 @@ def checks():
     gap("Toe sweep to motor envelopes", toe_room)
     gap("Toes below ears inside rear flange", .172-max(LEG))
     gap("Toe seating width", min(.20, max(LEG))-max(.08, min(LEG)), .034)
-    line = [(-.24, y, z/20) for y in (1.13, -1.05) for z in range(24, 190)]; gap("Lines at tie bar ends", room(line, fixed+pts(carriage(B_TOP)+head(B_TOP)+arm([w for w in ALL if w != "tie"], B_TOP, 0))))
+    gap("Toe seating depth", .33-yoke(1)["toe front"][2], .089)
+    grip = yoke(1)
+    for end in ("front","rear"):
+        lug = grip["stay "+end]
+        distance = min(separation(lug,envelope([q])) for q in arm([part for part in ALL if part!="tie"],0,0))
+        gap("Stay to arm "+end,distance)
+    line = [(-.24, y, z/20) for y in (1.13, -1.05) for z in range(21,145)]; gap("Lines at tie bar ends", room(line, fixed+pts(carriage(B_TOP)+head(B_TOP)+arm([w for w in ALL if w != "tie"], B_TOP, 0))))
     gap("Jaws opening under fork", min(room(pts([q for q in head(0, 0, o) if max(p[2] for p in q[0]) <= .001-JAW[0]]), pts(carriage(0))) for o in range(0, 81, 10)))
     man = lambda g, s: (1.35*math.cos(math.radians(g))+s*.45*math.sin(math.radians(g)), 1.35*math.sin(math.radians(g))-s*.45*math.cos(math.radians(g))); print("Capstan walk, bar at 50 to 130 degrees, either side of the bar: room %.2f; 80 in and 60 back is %.1f m" % (min(body(man(g, s), fixed) for g in range(50, 131, 5) for s in (1, -1)), 1.4*math.radians(140)))
     print("Uprights 1:%.0f, carriage top %.2f under the crown at 8.50, floor %.2f x %.2f, top %.2f" % (8.44/.36, B_TOP+.58, 3.65, 2.55+4.70, 8.86)); print("BAD: %d" % bad if bad else "all stands ok"); return bad

@@ -11,7 +11,7 @@ import heapq, math, os, sys
 import mast as M
 T = os.path.join(M.ROOT, "game/workshop"); sys.path.insert(0, os.path.join(T, "tools")); import workshop_zones as Z
 GONE, TRIPS = ("arm_cassette", "right_arm_store"), ("cassette", "right_arm_store")
-EAST = (23.70, -4.80)
+EAST = (23.70, -4.78)
 BAY = (17.30, 18.18, -2.60, -.33)                                               # the arm cart's place, its push bar toward the gantry
 MOUTHS = {7: 14.225, 8: 18.275, 9: 22.325}; HALF_MOUTH, BACK, WALL = 1.425, -8.85, 25.85
 def solids():
@@ -116,6 +116,39 @@ def stands(U, at):
         for name, _, (x, f), floor, *_ in M.steps(arm):
             if floor < 1: px, pz = at[0]-x, at[1]+f; out.append((min([WALL-px]+[math.hypot(max(q[0]-px, px-q[1], 0), max(q[2]-pz, pz-q[3], 0)) for q in obs])-M.BODY, name+(" (right arm)" if arm < 0 else "")))
     return sorted(out)
+def crane_way(U, at):
+    """Check both arm loads through the old upend point, upright throughout."""
+    # Zone footprints omit solids above the walking band. Include those too.
+    walls = [(k, (*q, 0, u.top)) for k,u in U.items() if not k.startswith("mast") for q in u.rects]
+    w = Z.load()[0]["workshop"]
+    for solid in w["solids"]:
+        if not solid.get("solid",True) or solid["id"].startswith(("arm_cassette", "arm_park_pedestal_", "right_arm_store")):
+            continue
+        lo, hi = Z.world_box(solid,w["groups"])
+        if hi[1] > 0 and hi[0] > 9:
+            walls.append((solid["id"], (lo[0],hi[0],lo[2],hi[2],lo[1],hi[1])))
+    def clearance(b):
+        return min([(WALL-b[1],"east wall"),(b[2]-BACK,"back wall"),(b[4],"floor"),
+                    (21.80-b[5],"crane limit")]+[(M.separation(b,q),k) for k,q in walls])
+    checks = []
+    for side in (1,-1):
+        route = list(M.departure(side))
+        _, parts, _, high = route[-1]
+        west = (at[0]-14.10, M.LEAVE, M.FLIGHT)
+        station = (west[0], 9.90-at[1], M.FLIGHT)
+        route.extend([("west",parts,high,west),("station",parts,west,station)])
+        for phase, pieces, start, end in route:
+            for name,b in pieces.items():
+                t = M.sweep(b,start,end)
+                bounds = (*world(t,at), t[4], t[5])
+                checks.append((*clearance(bounds), phase, name, side))
+    # The crane deck and load remain upright to this point. Receiver
+    # orientation and changing the deck side still need a gantry check.
+    for phases in (("lower","extend","engage","drop","advance","rise"), ("west","station")):
+        d, obstacle, phase, member, side = min(q for q in checks if q[2] in phases)
+        print(f"   crane {phase}: {member} to {obstacle} {d:.3f} m")
+    return min(checks)[0] >= .02-1.e-8
+
 def report(name, at, bay=BAY):
     new, U = hall_check(at, bay); print(f"{name}: ball over ({at[0]:.2f}, {at[1]:.2f})"); near = {}
     for k, v in new.items(): print("   AGAINST THE HALL'S RULES ", k, v)
@@ -125,7 +158,11 @@ def report(name, at, bay=BAY):
     print("   behind it %.2f to the back wall; %.2f to the east wall" % (min(r[2] for r in q)-BACK, WALL-max(r[1] for r in q)))
     w = {n: way(U, x) for n, x in MOUTHS.items()}; print("   ways out of the aisles behind: "+", ".join("%d %.2f wide" % p for p in w.items())); c = cart_way(U, at, bay)
     print("   arm cart from its bay to the head: "+("%.1f m, %d degrees turned" % c if c else "NO WAY")); s = stands(U, at); print("   tightest stands: "+"; ".join("%s %.2f" % (n, d) for d, n in s[:3]))
-    ok = not new and min(w.values()) >= Z.WALKWAY and c and s[0][0] >= .05; print("   "+("stands" if ok else "DOES NOT STAND")); return ok
+    # Test actual tread and rail limits as well as the zone rectangles.
+    step = world(M.envelope(M.step()), at)
+    column_gap = min(Z.gap(step, q) for q in U["crane_columns"].rects)
+    crane_ok = crane_way(U, at)
+    ok = not new and min(w.values()) >= Z.WALKWAY and c and s[0][0] >= .05 and column_gap >= .02-1.e-8 and crane_ok; print("   "+("stands" if ok else "DOES NOT STAND")); return ok
 def picture():
     from PIL import Image, ImageDraw, ImageFont
     _, U = hall_check(EAST); S = 50; X, Y = lambda x: (x-11.9)*S, lambda z: (z+10.6)*S+60; im = Image.new("RGB", (730, 900), (250, 249, 245)); d = ImageDraw.Draw(im); K = M.K; F = lambda n, b=0: ImageFont.truetype(K.FONT, n, index=b); INK = (30, 30, 30)
