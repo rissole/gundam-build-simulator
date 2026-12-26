@@ -310,10 +310,10 @@
 <rect x="418.27" y="450.50" width="22.26" height="62.30" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
 <rect x="462.02" y="467.30" width="1.96" height="26.60" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
 <rect x="359.19" y="459.09" width="13.86" height="5.88" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
-<rect x="111.95" y="450.78" width="7.00" height="38.64" fill="#e38365" stroke="#567183" stroke-width="0.4"/>
-<rect x="120.91" y="473.39" width="7.84" height="15.82" fill="#e38365" stroke="#567183" stroke-width="0.4"/>
-<rect x="120.77" y="468.00" width="8.12" height="4.76" fill="#e38365" stroke="#567183" stroke-width="0.4"/>
-<rect x="120.35" y="462.54" width="8.96" height="4.76" fill="#e38365" stroke="#567183" stroke-width="0.4"/>
+<rect x="93.40" y="450.78" width="7.00" height="38.64" fill="#e38365" stroke="#567183" stroke-width="0.4"/>
+<rect x="102.36" y="473.39" width="7.84" height="15.82" fill="#e38365" stroke="#567183" stroke-width="0.4"/>
+<rect x="102.22" y="468.00" width="8.12" height="4.76" fill="#e38365" stroke="#567183" stroke-width="0.4"/>
+<rect x="101.80" y="462.54" width="8.96" height="4.76" fill="#e38365" stroke="#567183" stroke-width="0.4"/>
 <rect x="498.00" y="568.80" width="84.00" height="116.20" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
 <rect x="498.00" y="594.00" width="11.90" height="85.40" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
 <rect x="498.00" y="569.50" width="7.70" height="24.50" fill="#d3dee1" stroke="#567183" stroke-width="0.4"/>
@@ -543,8 +543,8 @@
 <text x="134.00" y="939.56" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#15374a">B</text>
 <rect x="550.36" y="368.28" width="18.48" height="14.64" fill="#ffffff" stroke="none" stroke-width="0.85"/>
 <text x="559.60" y="379.56" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#15374a">A2</text>
-<rect x="111.39" y="462.78" width="18.48" height="14.64" fill="#ffffff" stroke="none" stroke-width="0.85"/>
-<text x="120.63" y="474.06" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#15374a">T</text>
+<rect x="92.84" y="462.78" width="18.48" height="14.64" fill="#ffffff" stroke="none" stroke-width="0.85"/>
+<text x="102.08" y="474.06" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#15374a">T</text>
 <rect x="250.76" y="890.48" width="18.48" height="14.64" fill="#ffffff" stroke="none" stroke-width="0.85"/>
 <text x="260.00" y="901.76" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#15374a">H</text>
 <rect x="607.00" y="116.00" width="14.00" height="6.00" fill="#15374a" stroke="#15374a" stroke-width="0.85"/>
