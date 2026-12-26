@@ -14,8 +14,14 @@ func run() -> void:
 	adopt(await boot_workshop("chest_base"))
 	expect(game.model.transfer_supported_assembly(BASE,at(BASE).trim_prefix("support:"),BED).is_empty(),"the first beam lies on the lift")
 	var manual: Array = game.runtime.definition(BASE).manual
+	var first := manual.find_custom(func(page):return page.title in pages)
 	var last := manual.map(func(page):return page.title).rfind_custom(func(title):return title in pages)
-	for page in last+1:
+	# Build the earlier pages in a single update. All the hardware and target
+	# checks in this section still go through normal input.
+	var supplied: Array = []
+	for page in first:supplied.append_array(manual[page].slots)
+	if not supplied.is_empty():Staging.fill(game,BASE,supplied);await frames(6)
+	for page in range(first,last+1):
 		if manual[page].title not in pages:
 			if not manual[page].slots.is_empty():Staging.fill(game,BASE,manual[page].slots);await frames(6)
 			continue

@@ -73,7 +73,9 @@ PAGES = {
 }
 # Where the player aims, off a piece's middle, in its own frame: what sinks into its place is
 # aimed at where it still shows.
-AIMS = {"ch-103": [0, .08, 0], "h-20060": [0, .035, 0], "ch-112": [.085, 0, 0], "d-16250": [0, .14, 0], "h-20160": [0, .02, 0], "ch-114": [0, .16, 0]}
+# The pin's origin is at the inner end, 1.022 m from centre. The opening in
+# the outer rail is at 1.230 + .050 m, 8 mm beyond the tapered pin's end.
+AIMS = {"ch-103": [0, .08, 0], "h-20060": [0, .035, 0], "ch-112": [.085, 0, 0], "d-16250": [0, .258, 0], "h-20160": [0, .02, 0], "ch-114": [0, .16, 0]}
 # In the window of its spine head: just inside the opening, over the sill that hides a washer from the floor. [up, out]
 WINDOW = {"lg-w36": [.05, .08], "n-36": [.03, .08]}
 LIFT, RIGGING = "chest_lift_bed", "crane_rigging"
