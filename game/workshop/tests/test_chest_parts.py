@@ -31,6 +31,7 @@ class ChestParts(unittest.TestCase):
         for sub in {o["sub"] for o in self.data["order"]}:
             with open(DESIGN / f"{sub}.csv", encoding="utf-8") as rows:
                 for row in csv.DictReader(rows):
+                    if row["part_no"].startswith("E-"): continue  # lifting eyes: workshop gear, used again, never a piece of the chest
                     if row["part_no"] and (sub, row["page"]) in pages: want[row["part_no"].split("@")[0]] += int(row["count"]) * UNITS.get(sub, 1)
         have = Counter(i["part_id"] for i in self.data["items"])
         self.assertEqual({k: (want[k], have[k]) for k in want.keys() | have.keys() if want[k] != have[k]}, {})
