@@ -328,7 +328,13 @@ func fitted_bays() -> void:
 				wanted.front_m = []
 				for i in 21:wanted.front_m.append(Vector3((i%3-1)*.25,1.8375-.225*(i/3),.245))
 		elif tall:
-			wanted = {"deck_80":[Vector3.UP*.21],"divider_166":[Vector3.UP*.21],"bar_80":[Vector3(-.2 if column.get("half_bar",false) else 0.0,.66,-.006)]}
+			# Both columns describe the same deck. The keeper ends at its divider so
+			# the hoist can draw the upright post out of the right half.
+			var short_bar: bool = column.get("half_bar",false) or column.get("hoisted",false)
+			wanted = {"deck_80":[Vector3.UP*.21],"divider_166":[Vector3.UP*.21],"bar_80":[Vector3(-.2 if short_bar else 0.0,.66,-.006)]}
+			if column.get("hoisted",false):
+				var bars: Array = group.bar_80.filter(func(p):return absf((frame.affine_inverse()*p.origin).x)<.4 and is_equal_approx((frame.affine_inverse()*p.origin).z,-.006))
+				expect(bars.size()==1 and is_equal_approx(bars[0].basis.x.length(),.5),"Only the neighbouring half of the hoist bay has a keeper")
 		elif column.type=="P":
 			wanted = {"deck_160":[Vector3.UP*.21],"bar_160":[Vector3(0,.66,-.006)]}
 			# The bronze liner on its side is as deep as its rack: no bar across it.

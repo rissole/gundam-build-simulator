@@ -18,8 +18,10 @@ func run() -> void:
 	expect(game.model.transfer_supported_assembly(BASE,game.model.assemblies[BASE].location.trim_prefix("support:"),"chest_lift_bed").is_empty(),"the first beam lies on the lift")
 	var manual: Array=game.runtime.definition(BASE).manual
 	var page: int=manual.find_custom(func(row):return row.title==page_title)
-	for before in page:
-		if not manual[before].slots.is_empty():Staging.fill(game,BASE,manual[before].slots);await frames(4)
+	# Supply the earlier pages in one model update, including the track arms.
+	var supplied: Array = []
+	for before in page:supplied.append_array(manual[before].slots)
+	if not supplied.is_empty():Staging.fill(game,BASE,supplied);await frames(4)
 	var slots: Array=manual[page].slots
 	for sid in slots:
 		if not await bring(sid,sid==slots[-1]):break

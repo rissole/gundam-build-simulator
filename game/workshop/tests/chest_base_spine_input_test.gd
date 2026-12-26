@@ -14,8 +14,10 @@ func run() -> void:
 	var manual: Array=game.runtime.definition(BASE).manual
 	for trip in TRIPS:
 		var uid: String=TRIPS[trip]
+		var supplied: Array = []
 		for page in manual.find_custom(func(row):return row.slots.has(uid)):
-			if not manual[page].slots.is_empty():Staging.fill(game,BASE,manual[page].slots)
+			supplied.append_array(manual[page].slots)
+		if not supplied.is_empty():Staging.fill(game,BASE,supplied)
 		await frames(6)
 		expect(crane.next_trip()==trip and crane._ready_error(trip).is_empty(),"the crane goes for it next: "+crane.next_trip()+" "+crane._ready_error(trip))
 		ends_clear([trip],BASE);ways_clear([trip],BASE)

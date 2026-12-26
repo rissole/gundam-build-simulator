@@ -711,6 +711,8 @@ func undo(owner: String) -> Dictionary:
 	if game.components.mover(owner,step.slot) != self:return {"handled":false,"error":""}
 	var kind: String = game.model.items[step.uid].kind
 	var error: String = game.equipment_access_error(owner)
+	if error.is_empty() and game.model.slot_definition(owner,step.slot).get("fitting_only",false):
+		error = game.equipment.slot_state_error(owner,step.slot)
 	if error.is_empty() and not _slides.is_empty():error = _slide_error("back:")
 	if error.is_empty():error = away_error(owner,step.slot)
 	if error.is_empty() and room_for(kind).is_empty():error = "Clear the parts trolley's top deck first."

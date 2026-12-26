@@ -3,9 +3,9 @@
 
 Reads assets/chest/chest-parts.json and writes assets/chest/chest-build.json (the kinds,
 items, sources, definition, manual pages, supports and crane loads of those pages;
-scripts/workshop_content.gd `_apply_chest` loads it) and the `chest_base` chapter of
+scripts/workshop_content.gd `_apply_chest` loads it) and all three base chapters of
 manual-chapters.json. author_workshop_blockout.py takes `cranes` for the crane's trips.
---check asserts both files are as written. Design: design/torso/chest/base.md.
+--check asserts both files are as written. Design: design/torso/chest/parts/base.md.
 """
 import argparse
 import json
@@ -13,7 +13,7 @@ import math
 from pathlib import Path
 
 import chest_racks
-from author_core_build import CHAPTERS, dump, text
+from author_core_build import CHAPTERS, text
 
 ROOT = Path(__file__).resolve().parents[1]
 PARTS = ROOT / "assets" / "chest" / "chest-parts.json"
@@ -52,7 +52,7 @@ PAGES = {
     "tnuts": [("T-nuts", 6, "Push three T-nuts up into the slot under each ledge.", [1, -.4, .6], [0, 1, 0])],
     "ledgepins": [("Ledge pins", 4, "Drive a long pin through the rails and the bracket at each end of the ledges.", [1, .5, .6], [0, 1, 0])],
     "arms": [("Track arms", [2, 8, 10], "Set the front spacers, push the tongue of a track arm up into each ledge and screw them on.", [1, -.3, -.8], [0, 1, 0])],
-    "beams": [("Track beams", 4, "Lower the track beams onto the arms with the floor hoist. Bring the rear two in at an angle, between the rear feet.", [1, .8, -.8], [0, 1, 0])],
+    "beams": [("Track beams", 4, "Bring the track beams by trolley, then lower them onto the arms with the floor hoist.", [1, .8, -.8], [0, 1, 0])],
     "gauge": [("Gauge bars", 2, "Drop both gauge bars into the slots of the track beams.", [.6, .8, -1], [0, 1, 0])],
     "rails2": [("Track rails", [2, 2, 2], "Lay the rails on both track beams.", [1, .8, -.8], [0, 1, 0])],
     "railbolts": [("Rail screws", 10, "Screw the rails down from below, through arm and beam.", [1, -.6, -.8], [0, 1, 0]),
@@ -66,7 +66,7 @@ PAGES = {
     "planks": [("Floor planks", 3, "Slide the three planks in from the rear along the plank bearers.", [.5, .9, 1], [0, 1, 0])],
     "rearplank": [("Rear plank and kerb", [1, 2], "Push the rear plank in, then set both kerb halves on it.", [.5, .9, 1], [0, 1, 0])],
     "kerb": [("Kerb screws", 8, "Screw the kerb halves together, to the spine heads and down to the rear floors.", [.7, .3, 1], [0, 1, 0])],
-    "down": [("Send it down", [], "Lower the lift: the floor over your head becomes the one you stand on.", [1, .7, -.8], [0, 1, 0])],
+    "down": [("Send it down", [], "Lower the chest floor into the pit.", [1, .7, -.8], [0, 1, 0])],
     "dowels": [("Spine dowels", 4, "Drive two dowels into the top of each spine head.", [1, .9, .6], [0, 1, 0])],
     "treads": [("Ledge treads", [2, 4], "Slide a tread onto each ledge from the parts trolley and screw it down.", [1, .9, -.4], [0, 1, 0])],
     "seals": [("Gap strips", 4, "Press the gap strips in between the rails and the side floors.", [.5, 1, -.5], [0, 1, 0])],
@@ -189,7 +189,7 @@ def trip(task, slot=None):
 
 def document():
     chest = json.loads(PARTS.read_text())
-    pages = [page for page in chest["order"] if page["sub"] == SUB and page["page"] in PAGES]
+    pages = [page for page in chest["order"] if page["sub"] == SUB]
     assert [page["page"] for page in pages] == list(PAGES)
     items = {item["instance_id"]: item for item in chest["items"]}
     flown = {uid: task for task, (uid, _, _) in CRANES.items()}
@@ -201,10 +201,11 @@ def document():
         for title, lots, *view in PAGES[page["page"]]:
             took = []
             for count in lots if isinstance(lots, list) else [lots]:
+                assert 0 < count <= len(rest), title
                 took.append(rest[:count])
                 del rest[:count]
             played.append((page["page"], title, took, *view))
-        assert not rest or page is pages[-1], page["page"]   # the last one may still be growing
+        assert not rest, page["page"]
     shared = set(chest["shared_kinds"].values())   # the workshop's own: workshop_content.gd has them
     kind_of = lambda uid: chest["parts"].get(items[uid]["kind"], {})
     away = lambda a, b: math.dist(chest["sources"][a]["position"], chest["sources"][b]["position"])
@@ -227,6 +228,7 @@ def document():
                 slot["target_offset"] = AIMS[kind]
             if name in GATES:
                 slot["requires_state"], slot["state_refusal"] = GATES[name]
+                slot["fitting_only"] = True  # The lift may travel once the part is fitted.
             if kind in WINDOW:
                 slot["target_offset"] = outward(chest["sources"][uid], *WINDOW[kind])
             slots[uid] = slot
@@ -245,6 +247,7 @@ def document():
         if not shown:   # The finished floor goes down; once something is fastened from above, it may come up again.
             objectives.append({"op": "operate", "machine": "chest_lift", "command": "down"})
         manual.append({"title": title, "goal": goal, "slots": wanted, "view": "components", "objectives": objectives,
+                       **({"note": {"at": 0, "text": "Angle the hoist between the rear feet for the rear beams."}} if name == "beams" else {}),
                        **({"machine_scope": {"service_crane": {"task": flown[shown[0]]}},
                            "completed_by": {"all": [{"machine": "service_crane", "task": flown[shown[0]], "phase": "released"}]}} if shown and shown[0] in flown else {}),
                        **({} if shown else {"completed_by": {"any": [{"machine": "chest_lift", "state": {"lowered": True}}] + [{"owner": BUILD, "slot": uid} for uid in next(page["slots"] for page in pages if page["page"] == DOWN[0])]}}),
@@ -256,6 +259,7 @@ def document():
             if name == last:
                 built[milestone] = list(fitted)
     used = list(slots)
+    assert len(used) == len(fitted), "A chest base slot occurs on multiple pages"
     kinds = sorted({items[uid]["kind"] for uid in used} - shared)
     definition = {"title": "Chest base", "root_slot": ROOT_UID, "frame_source": ROOT_UID, "carry_class": "equipment",
                   "milestones": {"ready": used, "beams": pages[0]["slots"], **built, **{CRANES_SET % task: [uid] for uid, task in flown.items()}},

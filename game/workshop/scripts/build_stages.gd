@@ -595,7 +595,17 @@ func _base_up_to(milestone: String) -> String:
 ## its beams leave their rack, and the manual and the crane pass them over.
 func _pass_base_over() -> String:
 	var model=game.model
+	# Supply the two working heights in order, then leave the empty lift parked
+	# as before. Filling at just one height leaves the top hardware in stock.
+	var lift := _equipment("chest_lift")
+	var parked: Dictionary = lift.capture()
+	_fill("chest_base",game.runtime.definition("chest_base").milestones.floored)
+	if not model.milestone("chest_base","floored"):return "chest_base: the supplied floor is incomplete."
+	_observe(lift,"down")
+	lift.apply(parked.merged({"height":lift.data.head[0]},true))
 	_fill("chest_base")
+	lift.apply(parked)
+	if not model.milestone("chest_base","ready"):return "chest_base: the supplied top fittings are incomplete."
 	return model.transfer_supported_assembly("chest_base",str(model.assemblies.chest_base.location).trim_prefix("support:"),"chest_passed")
 
 ## The core's shell, as far as it is built by hand, on the heavy module rig.

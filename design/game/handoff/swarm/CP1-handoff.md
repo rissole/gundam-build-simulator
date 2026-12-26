@@ -1,6 +1,8 @@
 # CP1, CP5: the chest's base, playable
 
-Branch `swarm/CP5` (the first two steps went to main as batch 30 from `swarm/CP1`). **State: all 215 pieces of the base are in the game, 49 pages in three stages; the finished floor goes down with the lift and is walked on. Not played by a person.** Results of the tests: last section.
+Branch `swarm/CP5` in worktree `CP1`. Resume from [Current shift](board.md#current-shift) and [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery) in the main checkout. Checkpoint `afd09f06`, batch 31 merge `c6e4383f`. Batch 30 included the first two pages.
+
+**All 215 pieces are in the game on 49 pages in three stages.** The finished floor goes down with the lift. No player verdict or rendered review for this packet.
 
 | Stage and chapter | Pages | Brought by |
 | --- | --- | --- |
@@ -21,16 +23,17 @@ Branch `swarm/CP5` (the first two steps went to main as batch 30 from `swarm/CP1
 - What hangs over its own place doesn't hide it (`hung_body`).
 
 ## The lift
-Down is refused until the milestone `floored` (all pages to the kerb screws). The base goes along, with whoever stands on it. The page "Send it down" stays done once a dowel is in, so the floor may come up again.
+Down is refused until the milestone `floored` (all pages to the kerb screws). The base carries its rider. The page "Send it down" stays done once a dowel is in. Each height condition is `fitting_only` so that fitting and undo need the working height, while an installed piece can travel. Later stage starts supply both heights to avoid leaving the dowels, treads and strips in stock.
 
-## Crane magnets, own frame of the part
+## Crane magnets in the part's own frame
+Weights below are from the batch 31 game data. The magnet positions and offsets are from the lift design.
 | Part | kg | Magnets | Off the middle |
 | --- | --- | --- | --- |
-| CH-101 | 327 | 0 0.050 ±0.680 | 1 mm |
-| CH-102 | 383 | ±0.400 0.050 0 | 0 |
-| CH-127 | 189 | 0 0.020 ±0.215 | 2 mm |
-| CH-131 | 182 | 0 0.165 ±0.080 | 5 mm |
-| CH-132 | 286 | 0 0.300 0, one | 1 mm |
+| CH-101 | 290 | 0 0.050 ±0.680 | 1 mm |
+| CH-102 | 320 | ±0.400 0.050 0 | 0 |
+| CH-127 | 140 | 0 0.020 ±0.215 | 2 mm |
+| CH-131 | 160 | 0 0.165 ±0.080 | 5 mm |
+| CH-132 | 260 | 0 0.300 0, one | 1 mm |
 
 - `rig_clearance` 1.5: with less the platform hangs in the floor. The deck is .07 over the floor at the rack, .70 to .84 at the lift: off only, the crane teleporter brings the player back.
 - The rider's way: west of the left lift, before the closed gantry, then north. Straight there the ride says "Steer the crane round the left lift."
@@ -41,8 +44,8 @@ Down is refused until the milestone `floored` (all pages to the kerb screws). Th
 ## How the later stages go on
 `build_stages.gd` `_pass_base_over` completes the base and puts it in the unseen support `chest_passed`; `kept_out` is all the manual and the crane's save ask.
 
-## Next: the skeleton and the neck, as their own stage
-From `swarm/R1` (`CH11-handoff.md`; copy files, no merge). The final models and every other chest part come with `swarm/CM1`; its handoff says how a kind gets a shelf and a step.
+## Next after review
+Stop at the base. For a later skeleton and neck packet see `swarm/R1` (`CH11-handoff.md`, copy files only). Final models came with batch 31. See [CM1](CM1-handoff.md) for assigning stock.
 
 ## Open
 - The mallet, the turned-in rod and the quarter turn of the T-nuts are plain placing now.
@@ -50,4 +53,10 @@ From `swarm/R1` (`CH11-handoff.md`; copy files, no merge). The final models and 
 - New texts and what to try: [playtest checklist](../../robot-workshop-playtest-checklist.md#chest-base--2026-12-26).
 
 ## Tests
+The audit matched all 60 kinds and 215 distinct physical slots against the design order, available items, source poses, objectives, diagrams and chapter boundaries. The three chapters use 29, 82 and 104 pieces including the first beam.
+
 Real input: `chest_base_input`, `_cross`, `_spine` (crane), `_trolley`, `_hoist`, `_posts`, `_beams`, `_hand`, `_legs`, `_ledges`, `_track`, `_deck` (hands), `_down`, `_refusals`; every row's cue: `cue_chest_base*`.
+
+Recovery from failed run 51934755261 moved the front-floor platform clear of the parked hoist. The rear track beams approach between the feet, turned to match their sockets. Aiming through the hanging load works within the turn distance. The hoist can cross a narrow seam with flat ground on both sides.
+
+Local targeted runs passed the stage-list, runner, text and chest data checks. The beam, spine and front floor, lift, crane clearance and parts hall tests passed before the final height rules and batched test setup. The lift test measured a rider's rise and fell from 111 s on the old CI run to 34 s locally. The fixtures and beam test exceeded 60 s locally. Compare the final commit's Workshop tests on GitHub before review, including `cue_chest_base_floor_2`, the height rules, undo and the later stage starts.

@@ -85,6 +85,8 @@ var _held: Material
 ## This tick's obstruction by way, so the prompt and the motion ask once.
 var _asked: Dictionary = {}
 var _asked_at := -1
+## The chest is rigid during travel. Each install or undo changes its collision revision.
+var _base_geometry := Sweep.RigidGeometry.new()
 var _cable: MultiMesh
 var _cable_out: Vector3
 ## Where the pendant hangs: on the boom, and from there in the lift's frame.
@@ -379,20 +381,36 @@ func _riders() -> Array[CollisionObject3D]:
 func _own() -> Array[RID]:
 	var own: Array[RID] = []
 	Sweep.collect_rids(self,own)
-	if _base_body() != null:Sweep.collect_rids(_base_body(),own)
+	var base := _base_body()
+	if base != null:
+		_base_geometry.read(base)
+		own.append_array(_base_geometry.rids)
 	return own
 
 func _sweep(run: int, from: float, to: float, bodies: Array, riding: Array[CollisionObject3D]) -> String:
 	var shapes: Array[Dictionary] = [];var inverse := global_transform.affine_inverse()
 	var ignored := _own()
-	for body in bodies:Sweep.collect_shapes(body,inverse,shapes)
+	var base := _base_body()
+	for body in bodies:
+		if body != base:Sweep.collect_shapes(body,inverse,shapes)
 	for body in riding:
 		Sweep.collect_rids(body,ignored)
 		if run > 0:Sweep.collect_shapes(body,inverse,shapes)
 	# A little inside the solids, so what only touches their sides stops nothing.
 	var pose := func(p):return global_transform.translated(Vector3.UP*(lerpf(from,to,p)-height))
+	var groups := [{"shapes":shapes,"linear":true,"margin":-.002}]
+	if base != null:
+		var local := inverse*base.global_transform
+		# Like a crane load, the base needs a detailed sweep only when something
+		# crosses its enclosing boxes. A box alone can never refuse the motion.
+		var group := {"shapes":_base_geometry.shapes,"frame":func(at):return at*local,"linear":true,"margin":-.002}
+		if not _base_geometry.proxy.is_empty():
+			var coarse := group.merged({"shapes":_base_geometry.proxy},true)
+			if Motion.sweep(self,groups+[coarse],1,pose,ignored).is_empty():return ""
+			motion_obstruction = {}
+		groups.append(group)
 	while true:
-		var hit: Dictionary = Motion.sweep(self,[{"shapes":shapes,"linear":true,"margin":-.002}],1,pose,ignored)
+		var hit: Dictionary = Motion.sweep(self,groups,1,pose,ignored)
 		if hit.is_empty():return ""
 		var body: Object = hit.get("collider")
 		# A part lying anyhow on the plate moves with it, settled or not.

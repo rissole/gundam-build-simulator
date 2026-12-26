@@ -971,8 +971,11 @@ func away_error(owner: String, sid: String) -> String:
 	if home_in():return _ask(["unhook"],"Unhook the %s."%named)
 	if _guided(_hang()):return _ask(["lower"],"Lower the %s in."%named) if _down() else _ask(["push"],"Roll the %s in."%named)
 	var beside := _beside(_hang())
-	if _flat(_hang().origin-_place.to.origin).length() > AT_WORK:return _ask(["push"],"Roll the %s up to the %s."%[named,Names.inline(Names.assembly(game.model,owner))])
-	if absf(_askew(_hang())) > PI/5:return _ask(["turn"],"Turn the %s."%named)
+	# The longer beams need to turn before the arms obstruct them. Offer the turn
+	# as soon as it can line up the part, including a diagonal approach from behind.
+	var away := _flat(_hang().origin-_place.to.origin).length()
+	if away >= (TURN_BY if _down() else AT_WORK):return _ask(["push"],"Roll the %s up to the %s."%[named,Names.inline(Names.assembly(game.model,owner))])
+	if absf(_askew(_hang())) > GUIDE_TURN:return _ask(["turn"],"Turn the %s."%named)
 	if _down():
 		if _along(_hang()) < _place.far*OVER_IT:return _ask(["pump"],"Pump the %s up over its place."%named)
 	elif beside.y > GUIDE_HIGH:return _ask(["lower"],"Lower the %s to its place."%named)

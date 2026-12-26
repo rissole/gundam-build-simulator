@@ -13,9 +13,12 @@ func run() -> void:
 	expect(game.model.transfer_supported_assembly(BASE,at(BASE).trim_prefix("support:"),BED).is_empty(),"the first beam lies on the lift")
 	var manual: Array = game.runtime.definition(BASE).manual
 	var down: int = manual.find_custom(func(row):return row.title == "Send it down")
-	for page in down:
-		if page == down-1:expect(chest_lift.action_error("down") == "Finish the chest base before you lower the lift.","without its last screws it stays up: "+chest_lift.action_error("down"))
-		if not manual[page].slots.is_empty():Staging.fill(game,BASE,manual[page].slots);await frames(6)
+	var supplied: Array = []
+	for page in down-1:supplied.append_array(manual[page].slots)
+	Staging.fill(game,BASE,supplied);await frames(6)
+	expect(chest_lift.action_error("down") == "Finish the chest base before you lower the lift.","without its last screws it stays up: "+chest_lift.action_error("down"))
+	Staging.fill(game,BASE,manual[down-1].slots);await frames(6)
+	expect(game.equipment.slot_state_error(BASE,manual[down+1].slots[0])=="Lower the chest lift first.","the dowels need the lowered floor")
 	await sent_down(down)
 	if not chest_lift._at_stop(-1):finish("CHEST_BASE_DOWN_INPUT");return
 	await walked_on()
@@ -28,6 +31,8 @@ func run() -> void:
 		expect(page_done(BASE,page),manual[page].title+" is done")
 	await saves("the finished base in its pit",func(twin):return twin.equipment.get_equipment("chest_lift").height == chest_lift.height)
 	await up_again(down)
+	expect(game.equipment.state_gate_errors().is_empty(),"the installed top hardware may rise with the floor")
+	expect(game.equipment.undo(BASE).get("error","")=="Lower the chest lift first.","lower the lift to undo a gap strip")
 	finish("CHEST_BASE_DOWN_INPUT")
 
 func button(run: String) -> Vector3:return chest_lift.pendant.global_transform*preload("res://scripts/rig_kit.gd").at("lift_pendant",run).origin
@@ -37,10 +42,22 @@ func hold(run: String, done: Callable) -> void:
 	await aim("the pendant's "+run,button(run),Vector3(post.x+.1,.05,post.z-1.6))
 	expect(shown().contains("Chest lift") and key_line().contains("Raise" if run == "Up" else "Lower"),run+" is offered at the pendant: "+shown()+" "+key_line())
 	driver.key(KEY_E)
+	var riding := run == "Up"
+	var start := Vector2.ZERO
+	if riding:
+		# The walk was checked above. Supply the standing place after taking the
+		# pendant so that aiming at the button doesn't move us off the floor.
+		await frames(3)
+		game.automation.place_player(Vector3(-7.4,.3,10.4),0.0);await frames(20)
+		expect(EquipmentRegistry.rider_floor(game) == game.runtime.node(BASE),"the chest floor supports the rider")
+		start = Vector2(game.player.global_position.y,chest_lift.height)
 	for i in 2400:
 		await frames(1)
 		if done.call():break
 	driver.key(KEY_E,false);await frames(10)
+	if riding:
+		var rise: float = chest_lift.height-start.y
+		expect(rise > 2.0 and absf(game.player.global_position.y-start.x-rise)<.03,"the rider rises with the chest floor")
 
 func sent_down(down: int) -> void:
 	var step: Dictionary = game.manual_progress.tracked()
@@ -49,15 +66,11 @@ func sent_down(down: int) -> void:
 	await aim("under the floor",Vector3(-7.4,1.5,9.0),Vector3(-7.4,.05,10.4))
 	expect(chest_lift.action_error("down") == "Step out from under the chest base.","nobody is under it: "+chest_lift.action_error("down"))
 	var body: Node3D = game.runtime.node(BASE);var from := body.global_position.y
-	var worst := 0
-	var most := func():
-		worst = maxi(worst,Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000)
-		return chest_lift._at_stop(-1)
-	await hold("Down",most)
+	await hold("Down",func():return chest_lift._at_stop(-1))
 	expect(chest_lift._at_stop(-1) and chest_lift.blocked_reason.is_empty(),"held Down takes it all the way: %.2f %s"%[chest_lift.height,chest_lift.blocked_reason])
 	expect(absf(from-body.global_position.y-2.1) < .01,"the base goes down with it: %.3f"%(from-body.global_position.y))
-	print("SAID most physics ms ",worst)
 	expect(page_done(BASE,down),"the page is done")
+	expect(game.equipment.state_gate_errors().is_empty(),"the fitted kerb and rear plank may go down")
 
 func walked_on() -> void:
 	await aim("in the hall",Vector3(-7.4,.5,10.4),Vector3(-7.4,.05,8.2))
