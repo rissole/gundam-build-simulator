@@ -34,6 +34,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
 - [Chest's largest parts on floor racks — 2026-12-26](#chests-largest-parts-on-floor-racks--2026-12-26): 1 open (find a part by its number; 27 cards)
 - [Chest lift — 2026-12-26](#chest-lift--2026-12-26): 2 open (its weight, the way out of the pit; new texts)
+- [Calf engine parts on their shelves — 2026-12-26](#calf-engine-parts-on-their-shelves--2026-12-26): 1 open (75 part numbers in aisles 1 and 5 and the bank; new part names)
 - [Chest parts on their shelves — 2026-12-26](#chest-parts-on-their-shelves--2026-12-26): 1 open (142 part numbers in aisle 6 and the bank; 1 sign, new part names)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Thigh pipes, hoses and harness — 2026-12-25](#thigh-pipes-hoses-and-harness--2026-12-25): 5 open (five runs fitted and 13 ends joined by hand; nuts wound with the mouse; new text)
@@ -442,6 +443,21 @@ Load "Left-foot frame" (`./play.command -- --stage=foot`). It shows as soon as t
 New texts, 27 part cards in the shelf cards' form: CH-101 CH-101 · Side beam; CH-102 CH-102 · Cross beam; CH-105 CH-105 · Flange floor; CH-107 CH-107 · Rear foot; CH-127 CH-127 · Front floor; CH-131 CH-131 · Spine block; CH-132 CH-132 · Spine head; CH-134 CH-134 · Rear plank; CH-137 CH-137 · Front strip; CH-202 CH-202 · Header half; CH-205-L CH-205-L · Rear rib fork; CH-205-R CH-205-R · Rear rib fork; CH-206-L CH-206-L · Front rib post; CH-206-R CH-206-R · Front rib post; CH-211 CH-211 · Spine foot; CH-221 CH-221 · Beam channel; CH-227 CH-227 · Beam back plate; CH-231 CH-231 · Rail channel; CH-241-L CH-241-L · Top band, left; CH-241-R CH-241-R · Top band, right; CH-354 CH-354 · Top plate; CH-355 CH-355 · Flange; CH-356 CH-356 · Spoke; CH-363 CH-363 · Bottom plate; CH-364 CH-364 · Front plate; CH-367-L CH-367-L · Side plate; CH-367-R CH-367-R · Side plate. A carried part that hits something here is refused by "chest rack" or "trestle". No signs.
 
 Automated: `chest_racks_test`, `workshop_smoke_test` (67 islands, 10 narrow gaps). Pictures of the running game: `racks-*` in `look_places.json`.
+
+## Calf engine parts on their shelves — 2026-12-26
+
+Swarm packet EN2. All 406 pieces of both engines of one calf are stocked: in the back half of aisle 1, behind the foot's shelves; the heat blankets
+and bronze liners in aisle 5's back half; the shared screws, washers and small seals in the bank; the M36 nuts among the chest's drawers in aisle 6.
+The engine's build steps aren't in the game, so nothing uses these parts yet. Tested with real keys, not played.
+
+- [ ] **Load** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to** the back half of aisle 1, the cabinet of small drawers in the middle of
+  the left side; it shows as soon as the stage loads. Find the needle LG-618 by its card and take it. **Judge:** do you find it without reading
+  every card?
+
+New text:
+- Number and name on the cards and prompts of 68 engine parts, such as "LG-601 · Bulkhead", "LG-618 · Needle", "OR-412 · Round seal Ø412",
+  "R-44 · Spring ring Ø44", "B-20042 · Bearing 20 × 42". Screws, washers and pins are named as the ones there are: "H-10050 · M10 × 50 screw".
+- The chamber LG-628 and the retaining ring LG-441 are too heavy to carry: their prompt is just the name until the parts trolley takes them.
 
 ## Chest parts on their shelves — 2026-12-26
 
