@@ -15,24 +15,29 @@ func run() -> void:
 	var supply: Dictionary = Core.data(Core.CHEST)
 	# Each rack lies in its own axes, turned.
 	var frame := func(rack: String) -> Transform3D:return game.storage.racks.get_node(rack.to_pascal_case()).global_transform
+	# What a build takes from its rack isn't stock: the crane's own beams lie there (chest_base_input_test), the rack draws no second copy.
+	var base := ["ch-101"]
 	var pieces := 0
 	var wrong := []
 	for place in data.places:
 		pieces += place.stock.size()
 		var bin: Node3D = game.bins.get(place.kind)
 		var held: Dictionary = game.storage.racks.stocked[place.kind]
-		if bin==null or game.model.count_at(place.kind,"bin")!=place.stock.size() or not place.number in supply.floor:wrong.append(place.number);continue
+		var stock: int = 0 if base.has(place.kind) else place.stock.size()
+		if bin==null or game.model.count_at(place.kind,"bin")!=stock or not place.number in supply.floor:wrong.append(place.number);continue
 		var bounds: Array = data.racks.filter(func(r):return r.id==place.rack)[0].bounds
 		for k in place.stock.size():
 			var box: AABB = frame.call(place.rack).affine_inverse()*held.props[k].global_transform*held.props[k].mesh.get_aabb()
 			var on: bool = absf(box.position.y-place.stock[k][1])<.003 and box.position.x>bounds[0]-.01 and box.end.x<bounds[1]+.01 and box.position.z>bounds[2]-.01 and box.end.z<bounds[3]+.01
-			if not on or not held.props[k].visible:wrong.append([place.number,k,box])
+			if base.has(place.kind):on = not held.props[k].visible and held.solids[k].disabled
+			elif not held.props[k].visible:on = false
+			if not on:wrong.append([place.number,k,box])
 	expect(data.places.size()==27 and pieces==39 and wrong.is_empty(),"27 numbers, 39 pieces, each lying on its own rack: %d, %d %s"%[data.places.size(),pieces,str(wrong.slice(0,4))])
 	var cards := 0
 	for node in game.storage.racks.find_children("Cards","MultiMeshInstance3D",true,false):cards += node.multimesh.instance_count
 	expect(cards==27,"One card a number: %d"%cards)
 	var missed := []
-	for place in data.places:
+	for place in data.places.filter(func(p):return not base.has(p.kind)):
 		var bin: Node3D = game.bins[place.kind]
 		var offered: String = "" if game.model.definitions.parts[place.kind].carry_class=="equipment" else "E"
 		var seen := 0

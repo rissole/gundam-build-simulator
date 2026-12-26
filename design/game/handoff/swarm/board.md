@@ -5,6 +5,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
+**26 Dec ~20:15.** **Batch 30 on main:** stage "Chest base" STEP 1 and 2 (`swarm/CP1` 00a5063d; runs 51924785415, 51924786262 green), branch and review copy deleted. Going on: `swarm/CP5` base pages (worktree CP1), `swarm/EN3` engine pages (EN1), **`swarm/CM1` all 1,034 finished chest models into the game's data (worktree M3; `swarm/M3` stays local, never pushed)**, boosters 11b spine box (M7, M12). Boosters PASS: thrust_forged, barrel_a, barrel_b, cross_a, cross_b. **Open for boosters:** the finished pair is one 9.4 t ride with no lifting points and no crane rating in the design; settle before its steps. **Look point:** some chest cables bend sharply, judge them in place.
+
 **26 Dec ~19:30.** Beam steps `swarm/CP1` b5625ba4 reviewed: three fixes (route message, trolley under the platform, Up cue) being made by the builder in `.claude/worktrees/REV`, then main. `swarm/CP5` base pages, `swarm/EN3` engine pages go on. Chest models: all but cables 34 and toothed 10 (M3t), `chest_small_shapes` PASS 97255a38. **For Build Sequence:** CH-957 is mirrored left, needs two numbers (-R, -L) before it gets a shelf. Boosters: `boosters_thrust_forged`, `boosters_barrel_a` PASS (dda4c485); next 02b barrel, 11a (M10).
 
 **26 Dec ~18:25: batch 29 on main (calf engine's parts, EN1 c11a39d6, all runs green, review fixes in).** Pages follow on `swarm/EN3` in the same worktree. LG-628 and LG-441 need the parts trolley before their pages.

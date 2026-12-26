@@ -17,7 +17,8 @@ func run() -> void:
 	body.free()
 	var tasks: Dictionary=game.equipment.get_equipment("service_crane").tasks
 	for key in tasks:
-		for end in ["source_pose","receiver_pose"]:
+		# What the lift itself receives (the chest's base) belongs on its frame.
+		for end in ["source_pose"] if tasks[key].get("receiver_equipment","")=="chest_lift" else ["source_pose","receiver_pose"]:
 			var at: Vector3=AssemblyRuntime.vec(tasks[key][end].position)
 			expect(not (at.x>LiftGround.X.x and at.x<LiftGround.X.y and at.z>LiftGround.Z.x and at.z<LiftGround.Z.y),key+" is neither fetched from the lift's ground nor set down there: "+str(at))
 	finish()

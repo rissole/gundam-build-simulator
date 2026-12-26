@@ -799,3 +799,4 @@ func refresh() -> void:
 		if racks != null:racks.restock(kind,count)
 		var standing: CollisionShape3D = game.bins[kind].get_node_or_null("Standing")
 		if standing:standing.disabled = count==0
+	if racks != null:racks.refresh()

@@ -240,6 +240,7 @@ func run() -> void:
 	for index in 6:game.model.assemblies["cyl_"+str(index+1)].parent="pelvis"
 	for child in ["socket_l","socket_r","keel","yaw"]:game.model.assemblies[child].parent="pelvis"
 	game.model.assemblies.lean.parent="yaw"
+	game.model.assemblies.chest_base.location="support:chest_lift_bed"
 	progress=Progress.new(game)
 	var unfinished: Array[String]=[]
 	for chapter in progress.chapters():

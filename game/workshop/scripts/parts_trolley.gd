@@ -734,6 +734,12 @@ func _move(from: Transform3D, to: Transform3D, yaw: float) -> void:
 	game.player.rotate_y(yaw)
 	_place_player()
 
+## The bars glow while a refusal asks for the trolley (manual_control_guidance.gd).
+func refusal_controls(reason: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if reason.begins_with("Roll the parts trolley") and grip==0:result.assign([_bar(1),_bar(-1)])
+	return result
+
 func _stand(at: Transform3D) -> void:
 	global_transform = at
 	body.force_update_transform()

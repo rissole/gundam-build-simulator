@@ -86,6 +86,12 @@ func update_target() -> void:
 		var point: Vector3 = straight_ahead.point if straight_ahead.get("bin")==bin else _bin_point(bin)
 		if game.camera.global_position.distance_squared_to(point) <= game.SNAP_DISCOVERY_RANGE*game.SNAP_DISCOVERY_RANGE:
 			candidates.append({"type":"bin","kind":kind,"point":point,"radius":0.35})
+		# What a rack keeps for the crane is aimed at by its card or itself, whichever of them.
+		var loads: Array = game.storage.racks.loads(kind)
+		if not loads.is_empty() and not candidates.is_empty() and candidates[-1].get("kind","") == kind:candidates[-1].load = loads[0]
+		for load in loads:
+			var met: Dictionary = pickup_surfaces.aim_hit(load,game.camera,game.SNAP_DISCOVERY_RANGE)
+			if not met.is_empty():candidates.append({"type":"bin","kind":kind,"point":met.point,"radius":0.35,"load":load})
 	for uid in game.loose:
 		if is_instance_valid(game.loose[uid]):candidates.append({"type":"loose","uid":uid,"pickup_body":game.loose[uid],"point":game.loose[uid].global_position,"radius":0.12})
 	if game.journey != null:candidates = game.journey.filter_candidates(candidates)
@@ -453,7 +459,7 @@ func _snap_valid(candidate: Dictionary, type: String, owner: String, sid: String
 func target_receivers() -> Array:
 	match game.target.get("type",""):
 		"equipment":return game.target.get("allowed",[])
-		"bin":return [game.bins[game.target.kind]]
+		"bin":return [game.bins[game.target.kind]]+game.storage.racks.loads(game.target.kind)
 		"assembly":return [game.bodies[game.target.build]]+([game.target.shelf] if game.target.has("shelf") else [])
 		"loose":return [game.loose[game.target.uid]]
 		"component":return game.components.receiving_bodies(game.target.owner,game.target.sid)
@@ -465,6 +471,7 @@ func target_object() -> Node3D:
 		"equipment":return game.target.get("node",null)
 		"bin":
 			var bin: Node3D = game.bins[game.target.kind]
+			if game.target.has("load"):return game.target.load
 			return bin.get_node("ShelfPart") if bin.has_node("ShelfPart") else bin
 		"loose":return game.loose[game.target.uid]
 		"assembly":return game.bodies[game.target.build]
@@ -515,7 +522,7 @@ func present_target(access_error: String) -> void:
 				action_label = "Carry" if game.target.get("input","") == "pickup" else ("Place" if game.target.get("input","") == "place" else str(game.target.get("verb","Use")))
 		"bin":
 			pickup_target = true
-			var count: int = game.model.count_at(game.target.kind,"bin")
+			var count: int = game.model.count_at(game.target.kind,"bin")+game.storage.racks.loads(game.target.kind).size()
 			var pocket: bool = game.model.definitions.parts[game.target.kind].carry_class == "pocket"
 			caption = game.components.title(game.target.kind)
 			detail = "%d available" % count
@@ -592,6 +599,7 @@ func target_sight_depth() -> float:
 
 func target_allows_body_hit() -> bool:
 	if game.target.has("pickup_body"):return false
+	if game.target.has("load"):return true
 	if game.target.get("type","") == "equipment":return game.target.get("allow_body_hit",false)
 	if game.target.get("type","") == "component":return game.components.service_access(game.target.owner,game.target.sid)
 	if game.target.get("type","") == "mount":return game.components.service_access(game.target.get("owner",game.default_parent_id()),game.target.mount)

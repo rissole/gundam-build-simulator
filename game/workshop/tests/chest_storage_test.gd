@@ -35,10 +35,16 @@ func homes() -> void:
 	expect(chest.size()==139 and homeless.is_empty() and elsewhere.is_empty(),"139 chest numbers each have their one home, in aisle 6 or the bank: %d %s %s"%[chest.size(),str(homeless),str(elsewhere)])
 	var pieces := 0
 	var absent := []
+	# Every piece is in the game once: stock on its shelf or rack, or a piece the base is built from.
+	var built: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/chest/chest-build.json")).items.map(func(item):return item.instance_id)
+	var held: Array = game.model.items.values().map(func(item):return item.source_id)
+	for id in built:
+		if built.count(id)!=1:absent.append(id)
 	for item in supply.items:
 		if not supply.floor.has(item.part_id):pieces += 1
-		if not game.model.items.has(item.instance_id) or game.model.items[item.instance_id].location!="bin":absent.append(item.instance_id)
-	expect(pieces==660 and absent.is_empty(),"660 pieces are stock, and so is all that stands on the open floor (chest_racks_test): %d %s"%[pieces,str(absent.slice(0,5))])
+		if held.count(item.instance_id)!=1 or not game.model.items.has(item.instance_id):absent.append(item.instance_id)
+		elif not built.has(item.instance_id) and game.model.items[item.instance_id].location!="bin":absent.append(item.instance_id)
+	expect(pieces==660 and absent.is_empty(),"660 pieces are stock on the shelves, and so is all on the racks (chest_racks_test) but the base's: %d %s"%[pieces,str(absent.slice(0,5))])
 
 ## Every part on an open shelf stands inside its own place, on its floor, clear of the sheets beside it.
 func slots() -> void:
