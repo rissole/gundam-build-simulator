@@ -6,7 +6,7 @@ Branch `swarm/W7`. x -11.6 to -3.2, z 5.3 to 13 is empty in every stage; Integra
 | Was in the lift's ground | Now, (x, z) |
 | --- | --- |
 | Right, left pauldron | (-1.3, 29.35), (-0.9, 31.45) |
-| Head baseplate, sides, top, crown | (1.25, 31.45), (-0.7, 33.5), (2.0, 33.6), (1.3, 36.3) |
+| Head baseplate, sides, top, crown | (0.43, 31.45), (-0.7, 33.5), (2.0, 33.6), (1.3, 36.3) |
 | Left leg's thigh plates | inner cheek (-8.325, 3.15), the three hanging plates beside it at x -7.655 |
 
 - Set by the anchors `head_stores` and `pauldrons` in `workshop_zones.py`, `PIECES` in `author_head.py`, `STORES` in `author_pauldrons.py`, `STANDS` in `author_leg_armour.py`. Regenerate in this order: blockout, leg armour, blockout, head, leg prototype.

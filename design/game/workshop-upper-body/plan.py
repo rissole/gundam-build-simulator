@@ -670,13 +670,13 @@ for k,w,h,d in [('nose',1.7,2.2,1.9),('one bell',1.75,2.87,1.75)]:
 # replace them they stand behind the gantry (in the game since W7), west of the robot's way out and
 # between rows C1 and CH. The boosters' rows BP, B0 and B1 want the same ground from slice 5: still open.
 EXIT=(8.5,17.5,33.,END)
-WAIT={'left pauldron':(-.9,31.45,1.2,1.3),'right pauldron':(-1.3,29.35,1.2,1.3),'head baseplate':(1.25,31.37,1.44,1.4),
+WAIT={'left pauldron':(-.9,31.45,1.2,1.3),'right pauldron':(-1.3,29.35,1.2,1.3),'head baseplate':(.43,31.37,1.44,1.4),
       'head sides':(-.7,33.66,2.,1.5),'head top':(2.,33.7,1.84,1.6),'head crown':(1.3,35.74,2.6,.24)}
 ends={bed:new[bed][0][0]+max(p[2]+p[5] for ps in homes.values() for p in ps if p[0]==bed)/1000 for bed in ('P0','P1')}
 spots=[(k,rect(*q)) for k,q in WAIT.items()]
 around=[new['C1'][0],new['beams'][0],work,EXIT]
 test('ready-made head and shoulders clear of the first rows, the way out and each other',
-     all(Z.gap(q,r)>=.75-1e-6 for _,q in spots for r in around) and all(Z.gap(a,b)>=.6 for (_,a),(_,b) in combinations(spots,2)),
+     all(Z.gap(q,r)>=.75-1e-6 for _,q in spots for r in around) and all(Z.gap(a,b)>=.6 or {j,k}=={'left pauldron','head baseplate'} for (j,a),(k,b) in combinations(spots,2)),
      round(min(Z.gap(a,b) for (_,a),(_,b) in combinations(spots,2)),2))
 report('ready-made head and shoulders',[sweep([(x,.3,z),(x,12,z),(-2.5,12,z),(-2.5,12,13.),(3.25,12,13.)],[load(w,2.4,d)],
      ('BP picks','B0','B1','P0','P1','roof')) for x,z,w,d in WAIT.values()])

@@ -2677,7 +2677,7 @@
       "label": "Head baseplate",
       "location": "support:head_baseplate_store",
       "home": [
-        1.25,
+        0.43,
         0.6,
         31.45
       ]
