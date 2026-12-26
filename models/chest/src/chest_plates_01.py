@@ -312,4 +312,4 @@ r.shape(128, step_edge)
 r.shape(135, kerb)
 r.shape(125, plank_bearer)
 r.shape(120, track_beam)
-r.finish()
+r.finish(budgets={'CH-133':2000,'CH-135':1940,'CH-136':2240,'CH-137':2400})    # accepted when they were steel and came on the trolley

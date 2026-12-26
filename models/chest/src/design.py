@@ -22,8 +22,11 @@ FOLDER, PREFIX = 'models/chest', 'CH-'           # what chest.py asks its design
 SUBS = whole.subs()
 OWN, HARD, USED, RUNS, FAMILY, _ = model_runs.sort()
 def both(pn): return re.sub('-[RL]$', '', pn)            # a mirrored pair is one drawing with two numbers, CH-110-R and CH-110-L: modelled once, as CH-110
-RUN = {name: list(dict.fromkeys('CH-'+both(k) for k in ids)) for name, _, ids in RUNS}
+RUN = {name: list(dict.fromkeys(k if k[0].isalpha() else 'CH-'+both(k) for k in ids)) for name, _, ids in RUNS}
 PIECES = [(n, p) for n, s in SUBS.items() for p in s.pieces]
+ON_HOIST = lambda pn: kit.EYES.get(kit.eyed(pn), ('hoist',))[0] == 'hoist'            # only the floor hoist lifts by eyes; the crane has magnets, so its parts get no threads, whatever kit.EYES still lists
+for _n, _p in PIECES+[(n, p) for n, s in SUBS.items() for p in s.lefts]:
+    if not ON_HOIST(_p.pn): _p.cut = [c for c in _p.cut if not hasattr(c, 'eye')]
 PLACED = [(n, q) for n, p in PIECES for q in p.placed]
 LEFTS = [(n, q) for n, s in SUBS.items() for p in s.lefts for q in p.placed]      # what only the second, mirrored unit of a sub-assembly has: the design draws one unit, so PLACED holds the right ones alone
 TWIN = {kit.short(q.piece.twin) for _, q in LEFTS}
@@ -37,7 +40,7 @@ def of(pn):
     return sorted(mine(PLACED), key=lambda t: t[1].flip != (1, 1, 1))+mine(LEFTS)
 
 
-def first(placed): return placed[0]              # the one that is modelled
+def first(placed): return next((p for p in placed if kit.short(p[1].key).endswith('-R')), placed[0])              # the one that is modelled: of a pair the right one, the left is its mirror image
 def near(run, only=None):
     """Whatever may touch a run's parts; the main screen is drawn on its bench. Where the run has lefts of a mirrored unit, that whole unit stands on its side too."""
     units = {n for pn in only or RUN[run] for n, q in LEFTS if both(kit.short(q.key)) == pn}
@@ -54,13 +57,14 @@ OTHER = {'CH-543': ('clear glass', 'K.Glass'), 'CH-542': ('off-white', 'K.Ivory'
 
 def finish(p):
     if p.mat == 'steel' and re.search('harden|chrom|polish|spring|nickel', p.made): return ('bright steel', 'K.Chrome')
+    if p.pn[:2] == 'R-': return ('bright steel', 'K.Chrome')                                          # spring rings are all alike, none is a handle
     if p.pn[:2] in ('H-', 'C-', 'L-', 'N-'): return FINISH['steel']                                    # screws and nuts are bare steel: ochre is for handles
     return OTHER.get(both(kit.short(p.pn))) or FINISH[p.mat]
 
 
 def soft(p):
     """What can't lose paint and show metal: no bright chips there."""
-    return bool(re.search('rubber|foam|leather|felt|woven|webbing', p.made))
+    return bool(re.search('rubber|foam|leather|felt|woven|webbing|cable', p.made))
 
 
 def budget(p):

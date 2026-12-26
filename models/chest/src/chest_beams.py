@@ -200,6 +200,9 @@ def front_rib_post(o):
     inner = [(1490, 13912), (1590, 13912), (1607, 13942), (1582, 14625),
              (1564, 14653), (1516, 14653), (1498, 14625), (1473, 13942)]
     r.cut(o, die(o, 'y', 902, 7, inner, radius=14))
+    # The crane's magnet stands on the plate across the tube, inside its weld.
+    r.join(o, *(fillet(o, 'x', 1440, 1640, y, 14585, s, 1) for y, s in [(920, 1), (1080, -1)]),
+           *(fillet(o, 'y', 920, 1080, x, 14585, s, 1) for x, s in [(1440, 1), (1640, -1)]))
     broken(o, .005)
     r.holes(o)
     ends(o, 13720, 14740)
@@ -266,33 +269,32 @@ def front_rail_half(o):
     tools = []
     for a, b, k in [(185, 594, [26, 30, 30, 26]), (686, 1390, 30)]:
         tools.append(pocket(o, 'y', 960, 32, a, b, 14985, 15095, k, slope=6, radius=20))
-    tools.append(pocket(o, 'y', 960, 14, 1440, 1550, 14985, 15095, 30))
-    for a, b, k in [(185, 540, 30), (745, 1262, [26, 42, 42, 26]), (1328, 1490, 32)]:
+    tools.append(pocket(o, 'y', 960, 14, 1430, 1536, 15002, 15078, 22))              # the end, 40 thinner, between the riser's jaws
+    tools.append(pocket(o, 'y', 1120, -10, 1426, 1482, 15002, 15078, 20))
+    for a, b, k in [(185, 540, 30), (745, 1262, [26, 42, 42, 26]), (1328, 1394, 26)]:
         tools.append(pocket(o, 'y', 1120, -32, a, b, 14985, 15095, k, slope=6,
                             radius=20 if a < 1328 else 0))
-    tools.append(pocket(o, 'y', 1120, -8, 1527, 1566, 14985, 15095, 12))
     for y, depth in [(960, 14), (1120, -14)]:
         tools.append(pocket(o, 'y', y, depth, -125, 130, 15062, 15100, 12))
     for z, sign, start in [(15120, -1, 125), (14960, 1, 180)]:
         tools.append(pocket(o, 'z', z, sign*10, start, 540, 990, 1090, 34))
         tools.append(pocket(o, 'z', z, sign*8, 580, 700, 985, 1028, 14))
-        tools.append(pocket(o, 'z', z, sign*5, 1478, 1560, 982, 1062, 22))
         # A crosswise tool runout separates the shoe lands from the lap.
         # Both edges clear the notch at 722 and the first shoe at 809.
         tools.append(pocket(o, 'z', z, sign*5, 739, 752, 945, 1135, 0))
-        tools.append(pocket(o, 'z', z, sign*6, 765, 1405, 1008, 1072, 0, radius=24))
+        tools.append(pocket(o, 'z', z, sign*6, 765, 1254, 1008, 1072, 0, radius=24))
     tools += [pocket(o, 'z', 15120, -8, -55, 55, 990, 1090, 26),
               pocket(o, 'z', 15040, 6, -55, 55, 990, 1090, 26),
               # Keep lands on both sides of the relief between the M16 and lap shoulder.
               pocket(o, 'z', 15040, 6, 114, 135, 985, 1095, 7),
-              pocket(o, 'x', 1580, -14, 990, 1090, 14990, 15090, 28),
+              pocket(o, 'x', 1555, -12, 990, 1080, 15004, 15076, 22),
               pocket(o, 'x', -150, 5, 990, 1090, 15060, 15100, 13),
               pocket(o, 'x', 150, 5, 990, 1090, 14980, 15020, 13)]
     r.cut(o, *tools)
     broken(o, .004)
     r.holes(o)
     r.paint(o, 'K.Steel', lambda p, n: p.x > .752 and abs(n.z) > .9999 and
-            (abs(p.z-15.120) < .00005 or abs(p.z-14.960) < .00005))
+            min(abs(p.z-z) for z in (15.120, 14.960, 15.100, 14.980)) < .00005)
 
 
 r.shape(221, beam_channel)

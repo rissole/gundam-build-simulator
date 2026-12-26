@@ -1,6 +1,6 @@
 # Neck: the head's fixed mount
 
-88 pieces, 35 part numbers (22 its own, 13 shared hardware), 17 pages, about 19 minutes by the kit's count. Pieces: [neck.csv](neck.csv), from [neck.py](neck.py). Numbers CH-351..375. The sizes others use: [the interfaces](README.md) and [the head](../../../head.md).
+92 pieces, 36 part numbers, 17 pages, about 21 minutes by the kit's count. Pieces: [neck.csv](neck.csv), from [neck.py](neck.py). Numbers CH-351..375. The sizes others use: [the interfaces](README.md) and [the head](../../../head.md).
 
 ![Pulled apart, in two parts](neck-apart.jpg)
 ![Together](neck-together.jpg)
@@ -24,19 +24,19 @@ Everything is at the workbench until page 16.
 
 **What it stands on:** the boosters' pair of trestles, free until the boosters are built. They stand on the floor at the bench, crosswise under the box: beams 0.10 wide at Y−0.58..−0.48 and +0.31..+0.41, tops about 1.0 m up. The neck's centre of mass, Y−0.07 to −0.16 from page to page, stays between them. Between them the ring nut and the underside cover come up, behind them the foot.
 
-- **Pages 1 to 6:** the two long webs, 112 kg each, stand across them on edges 24 mm wide. Four **shoes**, clipped on the beams, keep them upright: two cheeks 0.12 high and 28 mm apart, open at both ends, a star knob in the outer one. Each web slides off the trolley lengthwise, through the front shoe into the rear one, and the knobs press it plumb. The hoist holds the spoke carrier, 42 kg, by two M12 eyes in its top until its four screws are in: under it are 85 mm of air. The cross webs hang in the long webs' slots, which are open at the top; from page 2 on the top plate lies on all four and shuts the slots.
+- **Pages 1 to 6:** the two long webs, 112 kg each, stand across them on edges 24 mm wide. Four **shoes**, clipped on the beams, keep them upright: two cheeks 0.12 high and 28 mm apart, open at both ends, a star knob in the outer one. The floor hoist, standing at the robot's right or left, brings each web crosswise on two eyes in its top edge and lets it down from above into both its shoes; the knobs press it plumb. (The parts trolley can't: its deck is 0.14 lower than the beams.) The hoist holds the spoke carrier, 42 kg, by two M12 eyes in its top, 0.192 either side of the middle, until its four screws are in: under it are 85 mm of air. The cross webs hang in the long webs' slots, which are open at the top; from page 2 on the top plate lies on all four and shuts the slots.
 - **Page 7:** the crane lifts the nest, 1.4 t, and the four shoes come off. The floor hoist lays the bottom plate on the trestles and the nest comes down on it. It stays there until page 16. In the air the pull goes from the flange through spoke, ring nut and carrier into the long webs, and the cross webs hang in those: nothing pulls on the cross webs alone.
 - **Page 9:** the floor hoist brings each side plate, 149 kg, and holds it until its first screws are in.
 - **Page 10:** the foot, 112 kg with its key, can't carry the neck by itself: it lies wholly behind the centre, and only the side plates join the two. So the foot comes to the neck.
-  1. **Over:** page 6 leaves it upside down on its lugs, and the crane turns it. Two shackles in its outer M24 holes, on slings from the 2.0 m bar, lift its rear edge; it stands up on its front edge, hangs, and is laid down lugs up on the pair of timbers. They lie on the floor along its two long edges, so key and straps have room between them.
+  1. **Over:** page 6 leaves it upside down on its lugs, and the crane turns it. Two shackles in its outer M24 holes, on the chains of the lifting bar, lift its rear edge; it stands up on its front edge, hangs, and is laid down lugs up on the pair of timbers. They lie on the floor along its two long edges, so key and straps have room between them.
   2. **Up:** two 30 mm straps, one either side of the key, go under it and up to the bar. The crane brings it in from behind, cable hole to the rear, 0.2 m low, the straps passing outside the side plates, and pulls it up. The lugs' bevelled tops find their way between the plates, then each tooth its notch, and the foot stops against the plates' lower ends.
   3. **Pinned:** you stand beside the neck, the holes 0.9 m above the floor, and drive the pins in level from outside, nose first; a small screw keeps each in. Then the crane lets go.
-- **Pages 16 and 17:** the crane takes the neck by the flange's four threads for the head, and lets go when the last screw in the beam is tight.
+- **Pages 16 and 17:** the crane takes the neck by two magnets, one on the top plate and one in the flange's groove, and lets go when the last screw in the beam is tight.
 
 | | Page | Control | What goes on, and its joint | What holds it until then | What you see |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Nest of webs | Hoist, then bolts | Two long webs, slots up, off the trolley; the hoist lowers two cross webs, 70 kg each, into them, then the spoke carrier into the middle; 4 M12 | The four shoes; the laps carry the cross webs; the hoist, until the carrier's screws are in | Four plates, level on top: a cross-hatch |
-| 2 | Top and flange | Mallet | Top plate, flange, two dowels | The dowels | A round plate lands square |
+| 1 | Nest of webs | Hoist, then bolts | The hoist lowers two long webs into the shoes, slots up, then two cross webs, 70 kg each, into them, then the spoke carrier into the middle; 4 M12 | The four shoes; the laps carry the cross webs; the hoist, until the carrier's screws are in | Four plates, level on top: a cross-hatch |
+| 2 | Top and flange | Crane, then mallet | Top plate, 220 kg, and flange, 219 kg, on two magnets each; two dowels | The dowels | A round plate lands square |
 | 3 | Flange screws | Bolts | Four M16 from inside, up through the top plate; the sides are still open. Nothing is turned over: the work weighs 850 kg | Their thread | Heads nobody will see again |
 | 4 | Spoke | Crane | Spoke and its small key | The cone | It slides in and stops dead, flush |
 | 5 | Ring nut | Wind | Ring nut, one lock screw | Its thread | The last hair of gap closes |
@@ -45,7 +45,7 @@ Everything is at the workbench until page 16.
 | 8 | Cable tray | Slide | Brass tray, in under the rear wall; two M6 | It lies in the box | A gutter to the spoke |
 | 9 | Side plates | Hoist, then bolts | Two side plates, eight screws each | The floor hoist, until a plate's first screws are in | The box closes; behind it two ends reach down, with big holes |
 | 10 | Foot up | Crane, then mallet | The crane turns the foot over by two of its screw holes, then pulls it up between the plates in two straps; four pins, an M8 in each | The crane, until all four pins are in | A tooth slips up into its notch and the holes are in line; a thick yellow pin goes home, flush |
-| 11 | Underside cover | Turn | Seal and cover, a quarter turn; rubber bush in the spoke's top | Two lugs | Shut from below |
+| 11 | Underside cover | Turn | Cover, a quarter turn; then the seal, pressed from below into the step round its edge; rubber bush in the spoke's top | Two lugs | Shut from below |
 | 12 | Earth strap | Bolts | Copper strap, rear wall to foot, both screws from behind | The first screw | A copper bridge |
 | 13 | Front key | Press | Yellow key into the spoke, two M8 | A snug slot | The head's way on is clear |
 | 14 | Cable line (test) | Pull | A line, foot to spoke top | | It comes out at the top |
@@ -79,4 +79,4 @@ Nothing. Seals and the bush are plain rubber rings.
 - The cover's quarter turn: the kit moves pieces straight only.
 - Strength of the arm and the cone, of the foot, where only a hand sum says that 42CrMo4 holds the worst case, 530 of 650 MPa; what the head weighs.
 - Whether the crane reaches the trestles on pages 4, 7 and 10, and where they stand: the Workshop plans them at the booster stand.
-- The trestles, their shoes, the timbers, the straps, the shackles and the eyes for flange and carrier have no model.
+- The trestles, their shoes, the timbers, the straps, the shackles and the eyes M16 and M24 have no model.

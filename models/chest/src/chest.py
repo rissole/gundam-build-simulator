@@ -39,9 +39,11 @@ FLOOR = 1.7         # how much wider than any other flat the floor of a pocket m
 def scratch(size): return min(.0025, max(.0008, .01*size))  # m: a groove or pad shallower than this is no form: it leaves a flat bare
 def wall(size): return min(.006, max(.0015, .02*size))      # m: the thinnest wall; thinner only where the design itself is, and then half of that
 FORM = .05          # the share of a part's surface that must differ from the block-out by more than most of a scratch: under it nobody has shaped the part
+TOOTH = .001        # m: the least a tooth may be thick on a part given `teeth`, small modules are thinner than any wall
 FILM = 3e-5         # m2: how much metal of no thickness may be left, one side of it: slivers in corners
 BORE = .5           # the share of every hole's wall that stays, also of small ones, whose walls the even spread over a part misses
 UNDER = .0012       # m: how far from an edge the seat of a screw or washer starts to be watched
+EYE = {12: .015, 16: .0175, 24: .025}      # m: half the flange a lifting eye stands on (DIN 580)
 SEAT = .35          # and the share of it that still touches
 
 
@@ -499,7 +501,7 @@ def meets(q, W):
 
 
 ALL = []                    # every piece that stands near the run's, in its axes: Run fills it
-def full(pn): return str(pn) if str(pn).startswith(D.PREFIX) else D.PREFIX+str(pn)
+def full(pn): return str(pn) if str(pn)[0].isalpha() else D.PREFIX+str(pn)        # OR-828 is hardware, with a number of its own
 def swing(q, v): return q.turn(v) if hasattr(q, 'turn') else tuple(a*b for a, b in zip(v, q.flip))      # a direction of the piece as this copy stands
 def around(q, gap=.004): return [(n, b) for n, b in ALL if b is not q and all(q.lo[i]-gap < b.hi[i] and b.lo[i]-gap < q.hi[i] for i in range(3))]
 
@@ -548,12 +550,31 @@ class Run:
         """Give the object another mesh, in the finishes it had."""
         for k in o.data.materials: m.materials.append(k)
         old = o.data; o.data = m; m.name = o.name; bpy.data.meshes.remove(old)
+    def eyes(r, o):
+        """Drills the threads for the floor hoist's lifting eyes into a finished part, and says what is wrong with them on any copy as it stands in the robot: an eye needs steel under 85% of its flange, round the whole thread, and nothing in its way.
+        finish() does it for every part that has some, just before its check. Scripts shape the part as if there were no such threads; a pocket in the way is refused, not filled."""
+        p = r.parts[o.name]; which = [i for i, c in enumerate(p.piece.cut) if hasattr(c, 'eye')]; bad = []
+        if not which: return bad
+        cuts = bores(p.piece); assert len(cuts) == len(p.piece.cut)
+        if not hasattr(p, 'where'): p.where = p.places()
+        cut_all(o.data, lambda g: [p.face(build(cuts[i], p.home, True, g)) for i in which]); t = tree(o.data); turns = np.linspace(0, 2*math.pi, 25)[:-1]
+        for n, (_, q, R, at, mirror) in enumerate(p.where, 1):
+            if R is None: continue
+            for c in (c for c in q.piece.cut if hasattr(c, 'eye')):
+                a, d, long, rad = c.rod; F = np.array(q.flip, float); a, d = np.array(a)*F+q.off, np.array(d)*F; a = a+.001*d; e, f = (np.array(v) for v in D.kit._basis(tuple(d))[1:]); wide = EYE[round(2000*rad)]
+                metal = lambda deep, rings: np.mean([inside(t, ((a+d*u+w*(math.cos(g)*e+math.sin(g)*f)-np.array(at))@R)*((-1, 1, 1) if mirror else (1, 1, 1))) for u in deep for w in rings for g in turns])
+                foot, wall, way = metal((.001,), (rad+.0015, (rad+wide)/2, wide-.0007)), metal(np.linspace(.0015, long-.004, 7), (rad+.002,)), metal((-.0015, -.012, -.03), (.0005, wide)); name = f'the eye at {[round(1000*float(v)) for v in a]}'
+                print(f'    {o.name}: copy {n}, {name}: steel under {100*foot:.0f}% of its flange, round {100*wall:.0f}% of its thread')
+                if foot < .85: bad.append(f'{o.name}: copy {n}: {name} has steel under only {100*foot:.0f}% of its flange')
+                if wall < .999: bad.append(f'{o.name}: copy {n}: {name} has steel round only {100*wall:.0f}% of its thread')
+                if way > 0: bad.append(f'{o.name}: copy {n}: {name} has metal in its way')
+        return bad
     def holes(r, o):
         p = r.parts[o.name]
         R = p.frame() if (p.F > 0).all() else None
         if R is not None: turn(o.data, R)
-        cuts = bores(p.piece)
-        if p.piece.cut: cut_all(o.data, lambda f: [p.face(build(c, p.home, True, f, R)) for c in cuts])
+        cuts = [c for i, c in enumerate(bores(p.piece)) if i >= len(p.piece.cut) or not hasattr(p.piece.cut[i], 'eye')]
+        if cuts: cut_all(o.data, lambda f: [p.face(build(c, p.home, True, f, R)) for c in cuts])
         if R is not None: turn(o.data, R.T)
     def join(r, o, *tools): boolean(o.data, tools, 'UNION')
     def cut(r, o, *tools):
@@ -671,7 +692,7 @@ class Run:
         (n, shut), (most, was) = shells(m), shells(p.solid); most = max(1, most)
         if n > most: bad.append(f'{pn}: in {n} separate pieces, the design has {most}')
         if len(shut) > len(was): bad.append(f'{pn}: {len(shut)} pocket{"s" if len(shut) > 1 else ""} shut in on all sides, nobody can see {"them" if len(shut) > 1 else "it"}, the design has {len(was)}: at {[[round(float(v), 3) for v in q+Vector(p.at)] for q in shut[:3]]}')
-        n, most = triangles(m), budget or r.limit(pn)
+        n, most = triangles(m), (budget or r.limit(pn))+120*sum(hasattr(c, 'eye') for c in p.piece.cut)      # the threads for eyes come on top
         if n > most: bad.append(f'{pn}: {n} triangles, at most {most}')
         if r.bare and pn not in r.drawn and pn not in r.coils:
             n = form(m, p.solid, size, small)
@@ -708,8 +729,9 @@ class Run:
         for W in p.walls:
             left = np.mean([t.find_nearest(Vector(q))[3] < KEEP for q in W])
             if left < BORE: bad.append(f'{pn}: only {100*left:.0f}% of the wall of its hole at {[round(float(v), 3) for v in W.mean(0)+p.at]} is left, at least {100*BORE:.0f}: leave a boss round it')
-        slim = thin(m, p.solid, wall(size)); area = sum(a for *_, a in slim); foil = sum(a for f, _, a in slim if f < wall(size)/3)       # a third of the least and under: no allowance that grows with the part
-        if area > max(4*wall(size)**2, min(6e-4, .0004*size**2)) or foil > max(4*wall(size)**2, 1.2e-4): bad.append(f'{pn}: a wall only {1000*slim[0][0]:.1f} mm thick at {[round(float(v), 3) for v in np.array(slim[0][1])+p.at]}, {1e6*area:.0f} mm2 under {1000*wall(size):.1f}')
+        least = min(wall(size), TOOTH) if getattr(p, 'teeth', None) else wall(size)      # a tooth of module 1.1 is 1.1 mm wide at its tip
+        slim = thin(m, p.solid, least); area = sum(a for *_, a in slim); foil = sum(a for f, _, a in slim if f < least/3)       # a third of the least and under: no allowance that grows with the part
+        if area > max(4*least**2, min(6e-4, .0004*size**2)) or foil > max(4*least**2, 1.2e-4): bad.append(f'{pn}: a wall only {1000*slim[0][0]:.1f} mm thick at {[round(float(v), 3) for v in np.array(slim[0][1])+p.at]}, {1e6*area:.0f} mm2 under {1000*least:.1f}')
         shut = 0; rng = np.random.default_rng(1)                                         # nothing may stand in a hole
         for c in p.piece.cut:
             lo, hi = np.array(c.lo), np.array(c.hi); a = np.array([getattr(s, w) for s in p.piece.add for w in ('lo', 'hi')]); lo, hi = np.maximum(lo, a.min(0)), np.minimum(hi, a.max(0)); found = 0
@@ -770,7 +792,7 @@ class Run:
             if only and pn not in only: continue
             o = r[pn]
             if tuple(o.location) != tuple(Vector(p.at)) or o.rotation_euler[:] != (0, 0, 0) or o.scale[:] != (1, 1, 1): bad.append(f'{pn}: the object was moved; move its mesh instead')
-            got = r.tried(pn, o.data, (budgets or {}).get(pn), (grow or {}).get(pn, GROW)); bad += got; n = triangles(o.data); total += n; print(('NO  ' if got else 'ok  ')+f'{pn} {p.piece.name}: {n} triangles, {len(getattr(p, 'dots', ()))} kept points, {len(getattr(p, 'under', ()))} under screws{f', {p.lost} points left out' if getattr(p, 'lost', 0) else ''}{", relieved" if pn in r.relieved else ""}, {len(p.where)} places')
+            got = r.eyes(o); got += r.tried(pn, o.data, (budgets or {}).get(pn), (grow or {}).get(pn, GROW)); bad += got; n = triangles(o.data); total += n; print(('NO  ' if got else 'ok  ')+f'{pn} {p.piece.name}: {n} triangles, {len(getattr(p, 'dots', ()))} kept points, {len(getattr(p, 'under', ()))} under screws{f', {p.lost} points left out' if getattr(p, 'lost', 0) else ''}{", relieved" if pn in r.relieved else ""}, {len(p.where)} places')
             skin(o, fine=True, chips=not D.soft(p.piece))
         if only:                                                                        # a quick look while shaping: nothing is saved
             os.makedirs(os.path.join(ROOT, D.FOLDER, 'work', r.name), exist_ok=True); r.sheet(os.path.join(ROOT, D.FOLDER, 'work', r.name, 'only.png'), pick=only)
@@ -789,7 +811,7 @@ class Run:
                         if turned.name[-2:] != '-L': print(f'    {pn}: some copies are mirror images, not turned ones, under one number')
                     m = turned
                 no = D.kit.short(q.key); count[no] = i = count.get(no, 0)+1             # a left has a number of its own
-                if no[-2:] in ('-R', '-L') and mirror != (no[-2:] == '-L'): bad.append(f'{no}: {q.key} stands {"mirrored" if mirror else "as modelled"}, against its number')
+                if no[-2:] in ('-R', '-L') and no[:-1]+'RL'[no[-1] == 'R'] in csv and mirror != (no[-2:] == '-L'): bad.append(f'{no}: {q.key} stands {"mirrored" if mirror else "as modelled"}, against its number')
                 c = bpy.data.objects.new(f'{no}__{i:03d}', m); whole.objects.link(c); c.matrix_world = Matrix.Translation(t)@Matrix(R.tolist()).to_4x4()
                 for k, v in dict(instance_id=c.name, part_id=no, part_name=csv[no]['name'], finish=csv[no]['finish'], merge_group=no if total_of[no] == 1 else f'{no}_{i}', page=f'{sub}.{q.piece.page}', armor=False, provisional=False).items(): c[k] = v
         r.group.hide_render = True; path = os.path.join(ROOT, D.FOLDER, r.name+'.blend'); bpy.context.preferences.filepaths.save_version = 0

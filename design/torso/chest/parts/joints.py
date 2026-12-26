@@ -33,7 +33,7 @@ ONE_SIDE = {("CH-136", 12): "only one mount of four is drawn", ("CH-151", 9): "o
 OPEN = {("CH-132", 16): TURNED, ("CH-138", 10): TURNED, ("CH-138", 17): TURNED, ("CH-151", 9): TWIN, ("CH-157", 9): TURNED, ("CH-157", 11): TURNED, ("CH-157", 12): TURNED, ("CH-170", 11): TURNED, ("CH-455", 12): TURNED, ("CH-455", 20): TURNED,
         ("CH-456", 10): TURNED, ("CH-456", 20): TURNED, ("CH-457", 10): TURNED, ("CH-457", 16): TURNED, ("CH-458", 10): TWIN, ("CH-458", 12): TWIN, ("CH-505", 16): TWIN, ("CH-507", 11): TWIN, ("CH-510", 16): TWIN,
         ("CH-720", 6): TURNED, ("CH-720", 10): TURNED, ("CH-806", 12): TURNED, ("CH-806", 16): TURNED, ("CH-893-A", 17): TURNED, ("CH-953", 7): TURNED, ("CH-977-B", 9): TURNED,
-        ("CH-159", 16): "the core's four bolts", ("CH-198", 13): "the pins of the backpack's plug", ("CH-235", 24): "the backpack's bolts", ("CH-236", 24): "the backpack's bolts", ("CH-353", 12): "the floor hoist's two eyes", ("CH-355", 24): "the head's bolts", ("CH-622", 12): "the crane's lifting eyes",
+        ("CH-159", 16): "the core's four bolts", ("CH-198", 13): "the pins of the backpack's plug", ("CH-235", 24): "the backpack's bolts", ("CH-236", 24): "the backpack's bolts", ("CH-355", 24): "the head's bolts", ("CH-622", 12): "the crane's lifting eyes",
         ("CH-137", 12): "the front mounts' screws: only one mount of four is drawn", ("CH-173", 9): "the slots the shutter's pins run in", ("CH-174", 17): "the core's contacts reach through once the shutter has turned", ("CH-304", 25): "room for the deck screws' heads", ("CH-314", 25): "the wrench's way to the deck screws",
         ("CH-427", 21): "pockets round the shaft ends", ("CH-509", 10): "room behind the hinge seat's thread", ("CH-804", 20): "the crane's two eyes in the top lid; in the other the same two holes drain the box", ("CH-813", 10): "the grease's way in from its nipple", ("CH-907", 17): "the crane's threaded eyes"}
 def holes(S):
@@ -42,7 +42,9 @@ def holes(S):
     for n, q in every:
         k = short(q.key).removesuffix("-R").removesuffix("-L"); rows = []
         for i, r, pts in bores(q):
-            c = q.piece.cut[i]; o, d, _, _ = c.rod; rows.append([o, d, r, any(b.piece is not q.piece and b.depth(p) > 0 for p in pts for b in near(p)), pts[len(pts)//2]])
+            c = q.piece.cut[i]; o, d, _, _ = c.rod
+            if hasattr(c, "eye"): continue                      # a lifting eye's thread: kit.EYES, checked by `whole.py eyes`
+            rows.append([o, d, r, any(b.piece is not q.piece and b.depth(p) > 0 for p in pts for b in near(p)), pts[len(pts)//2]])
         for o, d, r, full, at in rows:
             if not any(d_/2000 <= r <= d_/2000+.0005 for d_ in SIZES): continue
             line = lambda a, e: abs(kit._dot(d, e)) > .999 and (lambda g: math.sqrt(max(0, kit._dot(g, g)-kit._dot(g, d)**2)))([x-y for x, y in zip(a, o)]) < .0005

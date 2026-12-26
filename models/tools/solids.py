@@ -100,7 +100,8 @@ def _round(v, world):
         rho, ends = v['rho'], [(c*k, s*k, v['gap']/2) for (c, s), k in zip(v['w'], (1, -1))]; how = []
         for r, turn in ((r1, 1), (r0, -1)):
             top = math.sqrt(max(0, r*r-rho*rho)); lo, hi = max(v['t0'], -top), min(v['t1'], top); how.append((lo == v['t0'], hi == v['t1'])); line += _arc(r, *[math.acos(q/r) for q in (lo, hi)][::turn])
-        if how[0] != how[1]: raise ValueError('a piece of a ball that ends on its bore outside and on a flat inside: add that corner')
+            if turn == 1 and how == [(how[0][0], True)] and math.sqrt(max(0, r0*r0-rho*rho)) < v['t1']: line.append((v['t1'], rho))      # its flat end runs in to the bore, the bore back to the inner ball
+        if how[0][0] != how[1][0] or how[1][1] and not how[0][1]: raise ValueError('a piece of a ball that ends on its bore outside and on a flat inside: add that corner')
     else: rho, ends = v['rho'], []; line = [(-t, q) for r, k in ((r1, 1), (r0, -1)) for t, q in _arc(r, 0, math.asin(rho/r))[::k]]
     far, wide = 2*r1, [min(t for t, _ in line)-r1, max(t for t, _ in line)+r1]
     # what lies beyond an end: points where b*c-a*s is less than half the gap

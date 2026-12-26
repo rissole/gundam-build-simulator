@@ -245,7 +245,6 @@ if build(211):
         cut(prism(1,[(s*253,12919),(s*233,12939),(s*253,12939)],-1029,-891))
         pad(0,rect(-1034,-886,12766,12914),250*s,s,4,14,1)
         bay(2,12730,14,rect(min(s*94,s*217),max(s*94,s*217),-1037,-883),16,1)
-        bay(2,13090,-14,rect(min(s*94,s*197),max(s*94,s*197),-1016,-904),14,2)
         bay(0,225*s,-14*s,rect(-1010,-910,12982,13058),14,1)
     pad(2,rect(-74,74,-1034,-886),13090,1,4,14,1)
     done(lambda p,n: abs(n.y)>.999 and abs(p.y+960)>114.95 or
@@ -325,8 +324,7 @@ if build(205):
     bay(0,1670,-12,rect(-798,-622,13746,13914))
     cut(shell([[(1675-(z-13908)*35/202+d,y,z)
                 for y,z in rounded(rect(-798,-622,13938,14078),16,2)] for d in (-12,4)]))
-    bay(2,14180,-14,rect(1430,1510,-800,-670),14,2)
-    bay(2,14100,-14,rect(1550,1620,-798,-622),14,2)
+    # Both tops stay whole: the crane's magnets stand on them.
     done(lambda p,n: abs(p.y+650)<.05 and n.y<-.999 and p.z>14180
          or p.z<13720.05 and n.z<-.999)
 
@@ -511,15 +509,19 @@ if build(252):
             for lo,hi in spans:
                 cut(prism(1-axis,[(w-4*s,14868),(w+12*s,14898),
                         (w+12*s,14924),(w-4*s,14948)],lo,hi))
-    bevel(2,lambda p,d: p.z>14959 or p.z<14758)
+    bevel(2,lambda p,d: p.z>14979 or p.z<14758)
     bevel(2,lambda p,d: abs(d.z)>.99 and p.z<14850)
     for y,s in ((1000,1),(1080,-1)):
         bay(1,y,10*s,rect(1484,1536,14771,14836),14,3)
     for x,s in ((1470,1),(1550,-1)):
         bay(0,x,10*s,rect(1014,1066,14771,14836),14,2)
         boss(0,x,10*s,1040,14785,22)
-    bay(2,14960,-12,rect(1469,1559,978,1073),16,2)
+    # The clasp: relief in the floor and roof of its mouth, a field in the back.
+    bay(2,14980,-10,rect(1462,1541,978,1076),16,2)
+    bay(2,15120,-4,rect(1468,1560,980,1074),14,3)
+    bay(0,1580,-9,rect(984,1096,14996,15084),18,3)
     done(lambda p,n: abs(p.z-14850)<.05 and n.z<-.999 or
+         abs(p.z-14980)<.05 and n.z>.999 or abs(p.z-15100)<.05 and n.z<-.999 or
          p.z<14849 and (abs(p.x-1510)>39.95 and abs(n.x)>.999 or
                         abs(p.y-1040)>39.95 and abs(n.y)>.999))
 

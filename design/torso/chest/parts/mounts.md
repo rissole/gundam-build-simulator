@@ -33,7 +33,7 @@ Four rubber feet on the chest's floor. The cockpit drops 5 cm onto them and each
 | 12 | Guide cone | Torque wrench | 1, 4 screws | Lies on the body | The works close |
 | 13 | **Test stud** | Push down, lift | – | – | Snap. Lift, and the whole mount comes up with it |
 | 14 | Onto the deck | Carry | – | – | Ring away from the track |
-| 15 | Deck screws | Torque wrench | 2 washers, 2 screws | Thread in the deck | Down through two wells in the cone |
+| 15 | Deck screws | Torque wrench | 2 washers, 2 screws M12 × 40 | Thread in the deck, 27 mm of its 40 | Down through two wells in the cone |
 
 1 to 13 are on the workbench. 14 and 15 need the lift **down**: up, the deck's top is 2.1 m high and out of sight.
 

@@ -20,7 +20,7 @@ Pieces and pages: [hatch.py](hatch.py), [hatch.csv](hatch.csv). Rules and room: 
 
 ## The build
 
-From "Bolts from behind" on, the hatch, over 60 kg by then, lies on its face across the neck's two trestles: the crane turns it over by the two straps that hold the plates. The bars and the handle are reached from below, between the trestles. On its way to the chest the crane turns it back. Every page's `tell` line is in hatch.py. Catch, opener and frame are three separate jobs, in any order.
+From "Bolts from behind" on, the hatch, over 60 kg by then, lies on its face across the neck's two trestles: the crane turns it over by the two straps that hold the plates. The handle is reached from below, between the trestles; the two bars lie 0.08 m outside them, one at each end, and are reached from the ends. On its way to the chest the crane turns it back. Every page's `tell` line is in hatch.py. Catch, opener and frame are three separate jobs, in any order.
 
 | Page | Control | Joint | What goes on | Held by | What you see |
 | --- | --- | --- | --- | --- | --- |

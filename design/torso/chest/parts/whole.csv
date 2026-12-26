@@ -50,26 +50,26 @@ Cockpit mount (one of four),try,First pull,pull,bench,0,48
 Cockpit mount (one of four),cone,Guide cone,torque wrench,bench,15,105
 Cockpit mount (one of four),stud,Test stud,"push down, then lift",bench,0,63
 Chest base,bearers,Plank bearers,"hook on, two screws",lift up,6,58
-Chest base,strips,Side floors,slide across,lift up,4,94
+Chest base,strips,Side floors,"lift over, lay in",lift up,4,70
 Chest base,stripbolts,Side floor screws,"torque wrench, upwards",lift up,8,46
-Chest base,rearfloor,Rear floors,slide and press,lift up,6,70
+Chest base,rearfloor,Rear floors,slide and press,lift up,6,58
 Chest base,front,Front floor,"crane, then screws",lift up,6,97
-Chest base,planks,Floor planks,slide,lift up,3,72
-Chest base,rearplank,Rear plank and kerb,set down,lift up,3,72
+Chest base,planks,Floor planks,slide,lift up,3,54
+Chest base,rearplank,Rear plank and kerb,"push in, set down",lift up,3,40
 Chest base,kerb,Kerb screws,torque wrench,lift up,8,46
 Chest base,down,Send it down,pendant: hold Down,lift up,0,46
 Chest base,dowels,Spine dowels,mallet,lift down,4,42
 Chest base,treads,Ledge treads,"torque wrench, down",lift down,6,70
 Chest base,seals,Gap strips,press in,lift down,4,26
-Neck mount,nest,Nest of webs,"hoist, then bolts",bench,9,190
-Neck mount,flange,Top and flange,mallet,bench,4,96
+Neck mount,nest,Nest of webs,"hoist, then bolts",bench,9,226
+Neck mount,flange,Top and flange,"crane, then mallet",bench,4,126
 Neck mount,flangebolts,Flange screws,bolts,bench,4,26
 Neck mount,spoke,Spoke,crane,bench,2,96
 Neck mount,ring,Ring nut,wind,bench,2,20
 Neck mount,foot,Foot and key,mallet,bench,4,47
 Neck mount,plates,Walls,"crane, then bolts",bench,11,160
 Neck mount,tray,Cable tray,slide,bench,3,25
-Neck mount,sides,Side plates,"hoist, then bolts",bench,18,166
+Neck mount,sides,Side plates,"hoist, then bolts",bench,22,186
 Neck mount,footup,Foot up,"crane, then mallet",bench,8,92
 Neck mount,cover,Underside cover,turn,bench,3,25
 Neck mount,strap,Earth strap,bolts,bench,3,21
@@ -78,14 +78,14 @@ Neck mount,cable,Cable line,pull,bench,0,26
 Neck mount,window,Window,bolts,bench,6,40
 Cockpit mount (one of four),carry,Onto the deck,carry,lift down,0,124
 Cockpit mount (one of four),deck,Deck screws,torque wrench,lift down,16,104
-Skeleton,feet,Rib feet,mallet,lift down,8,202
-Skeleton,header,Spine header,bolts,lift down,14,176
+Skeleton,feet,Rib feet,"hoist, then mallet",lift down,8,202
+Skeleton,header,Spine header,"crane, then bolts",lift down,14,176
 Skeleton,lower,Leaning ribs,slide,lift down,8,130
-Skeleton,knees,Knees,bolts,lift down,12,206
+Skeleton,knees,Knees,"hoist, then bolts",lift down,12,206
 Skeleton,forks,Rear forks,crane,lift down,4,134
-Skeleton,foot,Spine foot,bolts,lift down,17,141
-Skeleton,beam,Shoulder beam,slide,floor,14,255
-Skeleton,column,Spine column,bolts,lift down,17,150
+Skeleton,foot,Spine foot,"bolts, set in by crane",lift down,17,141
+Skeleton,column,Spine column,"hoist, then bolts",lift down,17,168
+Skeleton,beam,Shoulder beam,"pins, parts by hoist",floor,14,255
 Skeleton,land,The beam comes over,crane,lift down,0,76
 Skeleton,wedges,Wedges,mallet,lift down,2,24
 Skeleton,caps,Rib caps,bolts,lift down,8,68
@@ -101,20 +101,20 @@ Cockpit wheels: two drives and two plain wheels,w9,Brake,squeeze and screw,bench
 Cockpit wheels: two drives and two plain wheels,w10,Drive covers,snap on,bench,14,84
 Cockpit wheels: two drives and two plain wheels,w11,Plain wheels,press in,bench,8,46
 Cockpit wheels: two drives and two plain wheels,w12,Stub axle,nut and rings,bench,14,92
-Skeleton,front,Front ribs,slide,lift down,10,186
-Skeleton,back,Beam back,bolts,lift down,14,176
-Skeleton,rails,Backpack rails,hang,lift down,18,196
-Skeleton,floors,Band floors,set down,lift down,2,50
-Skeleton,bands,Top bands,bolts,bench,14,220
+Skeleton,front,Front ribs,"crane, then slide",lift down,10,186
+Skeleton,back,Beam back,"bolts, hung by hoist",lift down,14,146
+Skeleton,rails,Backpack rails,"hoist, hang on",lift down,18,166
+Skeleton,floors,Band floors,"crane, set down",lift down,2,116
+Skeleton,bands,Top bands,"bolts, bands by crane",floor,14,220
 Skeleton,bandpins,Bands on,crane,lift down,2,84
-Skeleton,brackets,Lifting brackets,bolts,lift down,12,134
-Skeleton,railbuild,Front rail,slide,floor,10,148
-Skeleton,railland,Rail on,crane,lift down,2,84
-Skeleton,blocks,Rail blocks,mallet,lift down,12,114
-Skeleton,pads,Backpack pads,bolts,lift down,20,212
-Skeleton,posts,Lifting posts,screw in,lift down,16,154
-Skeleton,ribcovers,Rib covers,bolts,lift down,12,82
 Skeleton,cable,Cable line,pull,lift down,0,31
+Skeleton,brackets,Lifting brackets,"bolts, hung by hoist",lift down,12,206
+Skeleton,railbuild,Front rail,"hoist, push together",floor,10,148
+Skeleton,railland,Rail on,crane,lift down,2,84
+Skeleton,ribcovers,Rib covers,bolts,lift down,12,82
+Skeleton,blocks,Rail blocks,mallet,lift down,12,114
+Skeleton,pads,Backpack pads,"hoist, then bolts",lift down,20,248
+Skeleton,posts,Lifting posts,"crane, then wind",lift down,16,286
 Skeleton,lids,Spine covers,bolts,lift down,12,122
 Neck mount,carry,Over to the lift,crane,lift down,0,66
 Neck mount,land,Neck on,bolts,lift down,8,46
@@ -544,7 +544,7 @@ The chest,,Plug in the cockpit's two cables,plug,lift down,0,20
 "Screen panel, and the main screen beside it",m-hang,Onto the door,hang,lift down,1,45
 The chest,,Shut the cockpit door,swing down,lift down,0,6
 Skeleton,tiebuild,Front ties,screw in,bench,10,132
-Skeleton,ties,Ties on,"crane, then bolts",lift down,4,136
+Skeleton,ties,Ties on,"hoist, then bolts",lift down,4,136
 Skeleton,wind,Wind the ties,wind,lift down,0,36
 Chest front,r1,Egg-crate frame,slide,stand,5,127
 Chest front,r2,Posts,torque wrench,stand,8,85

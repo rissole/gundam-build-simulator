@@ -20,7 +20,7 @@ CH-113-L,Leg head,base,2,2,machined steel,K.Steel,steel,chest_base_mounts,two-ha
 CH-114,Rib tenon,base,4,4,machined steel,K.Steel,steel,Flat and straight,hand,330x100x80
 W-24,M24 washer,base,40,32,machined steel,K.Steel,steel,Plain hardware,pocket,44x44x4
 H-24140,M24 × 140 screw,base,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,164x36x36
-CH-130,Tie rod,base,2,2,machined steel,K.Steel,"steel, M36 at both ends",Round,two-hand,1030x36x36
+CH-130,Tie rod,base,2,2,machined steel,K.Steel,"steel, M36 at both ends",chest_round_01,two-hand,1030x36x36
 CH-131,Spine block,base,4,4,dark steel,K.Frame,steel,chest_base_mounts,crane,390x280x240
 CH-132,Spine head,base,2,2,dark steel,K.Frame,steel,chest_base_mounts,crane,600x280x240
 W-36,M36 washer,base,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,66x66x6
@@ -48,36 +48,36 @@ CH-124,Wheel stop,base,2,2,machined steel,K.Steel,steel,Flat and straight,pocket
 CH-125-R,Plank bearer,base,1,1,machined steel,K.Steel,steel,chest_plates_01,two-hand,1280x218x50
 CH-125-L,Plank bearer,base,1,1,machined steel,K.Steel,steel,chest_plates_01,two-hand,1280x218x50
 C-12050,M12 × 50 socket screw,base,184,129,machined steel,K.Steel,steel,Plain hardware,pocket,62x18x18
-CH-136,Rear strip,base,2,2,dark steel,K.Frame,"steel, grip on both faces",chest_plates_01,trolley,930x320x40
-CH-137,Front strip,base,2,2,dark steel,K.Frame,"steel, grip on both faces",chest_plates_01,trolley,920x580x40
-CH-133-R,Rear floor,base,1,1,dark steel,K.Frame,"steel, grip on both faces",chest_plates_01,trolley,535x453x50
-CH-133-L,Rear floor,base,1,1,dark steel,K.Frame,"steel, grip on both faces",chest_plates_01,trolley,535x453x50
-CH-140,Cable ring,base,4,4,black rubber,K.Rubber,rubber,Round,pocket,128x128x30
+CH-136,Rear strip,base,2,2,dark steel,K.Frame,"aluminium, grip on both faces",chest_plates_01,two-hand,930x320x40
+CH-137,Front strip,base,2,2,dark steel,K.Frame,"aluminium, grip on both faces",chest_plates_01,two-hand,920x580x40
+CH-133-R,Rear floor,base,1,1,dark steel,K.Frame,"aluminium, grip on both faces",chest_plates_01,two-hand,535x453x50
+CH-133-L,Rear floor,base,1,1,dark steel,K.Frame,"aluminium, grip on both faces",chest_plates_01,two-hand,535x453x50
+CH-140,Cable ring,base,4,4,black rubber,K.Rubber,rubber,chest_round_01,pocket,128x128x30
 CH-127,Front floor,base,1,1,dark steel,K.Frame,"steel, grip on both faces",chest_plates_01,crane,1140x530x40
 CH-128,Step edge,base,1,1,ochre,K.Ochre,steel,chest_plates_01,two-hand,1120x70x50
-CH-129,Floor plank,base,3,3,dark steel,K.Frame,"steel tread plate, 20 mm",chest_plates_01,trolley,1120x427x20
-CH-134,Rear plank,base,1,1,dark steel,K.Frame,"steel tread plate, 20 mm",chest_plates_01,trolley,1440x540x20
-CH-135,Kerb half,base,2,2,ochre,K.Ochre,steel,chest_plates_01,trolley,1180x150x60
-CH-139,Gap strip,base,4,4,black rubber,K.Rubber,rubber,chest_plates_18,pocket,780x28x12
+CH-129,Floor plank,base,3,3,dark steel,K.Frame,"aluminium tread plate, 20 mm",chest_plates_01,two-hand,1120x427x20
+CH-134,Rear plank,base,1,1,dark steel,K.Frame,"aluminium tread plate, 20 mm",chest_plates_01,two-hand,1440x540x20
+CH-135,Kerb half,base,2,2,ochre,K.Ochre,aluminium,chest_plates_01,hand,1180x150x60
+CH-139,Gap strip,base,4,4,black rubber,K.Rubber,rubber,chest_round_01,pocket,780x28x12
 CH-301,Mount base,mounts,4,1,machined steel,K.Steel,steel,chest_base_mounts,hand,160x160x30
 D-08040,Ø8 × 40 pin,mounts,12,5,machined steel,K.Steel,steel,Plain hardware,pocket,40x8x8
-CH-302,Rubber pad,mounts,12,3,black rubber,K.Rubber,rubber bonded to a thin steel ring,Round,pocket,80x80x9
-CH-303,Dust skirt,mounts,4,1,ochre,K.Ochre,soft rubber,Round,pocket,85x85x28
+CH-302,Rubber pad,mounts,12,3,black rubber,K.Rubber,rubber bonded to a thin steel ring,chest_round_01,pocket,80x80x9
+CH-303,Dust skirt,mounts,4,1,ochre,K.Ochre,soft rubber,chest_round_01,pocket,85x85x28
 CH-304,Latch body,mounts,4,1,dark steel,K.Frame,steel,chest_base_mounts,hand,146x124x52
-CH-305,Centre bolt,mounts,4,1,ochre,K.Ochre,"steel, M24",Round,hand,46x40x40
-CH-306,Click spring,mounts,4,1,bright steel,K.Chrome,spring steel,Springs,pocket,7x6x6
-CH-307,Click ball,mounts,4,1,machined steel,K.Steel,bearing steel,Plain hardware,pocket,7x7x7
+CH-305,Centre bolt,mounts,4,1,ochre,K.Ochre,"steel, M24",chest_round_01,hand,46x40x40
+CH-306,Click spring,mounts,4,1,bright steel,K.Chrome,spring steel,chest_round_01,pocket,7x6x6
+CH-307,Click ball,mounts,4,1,machined steel,K.Steel,bearing steel,chest_round_01,pocket,7x7x7
 CH-308,Cam slide,mounts,4,1,machined steel,K.Steel,steel,chest_base_mounts,hand,162x82x9
 CH-309,Jaw,mounts,8,2,bright steel,K.Chrome,hardened steel,chest_base_mounts,pocket,30x26x11
 D-06020,Ø6 × 20 pin,mounts,15,5,ochre,K.Ochre,steel,Plain hardware,pocket,20x6x6
 CH-310,Flag sleeve,mounts,4,1,red,K.Red,steel,chest_base_mounts,pocket,24x22x9
-CH-311,Return spring,mounts,8,2,bright steel,K.Chrome,spring steel,Springs,pocket,26x8x8
+CH-311,Return spring,mounts,8,2,bright steel,K.Chrome,spring steel,chest_round_01,pocket,26x8x8
 CH-312,End cap,mounts,4,1,machined steel,K.Steel,steel,chest_plates_03,pocket,116x30x10
 H-06016,M6 × 16 screw,mounts,81,50,machined steel,K.Steel,steel,Plain hardware,pocket,22x9x9
 CH-313,Pull ring,mounts,4,1,ochre,K.Ochre,steel,chest_base_mounts,hand,70x60x20
 CH-314,Guide cone,mounts,4,1,machined steel,K.Steel,steel,chest_base_mounts,hand,156x124x10
 W-12,M12 washer,mounts,12,6,machined steel,K.Steel,steel,Plain hardware,pocket,24x24x2
-C-12030,M12 × 30 socket screw,mounts,28,12,machined steel,K.Steel,steel,Plain hardware,pocket,42x18x18
+C-12040,M12 × 40 socket screw,mounts,38,26,machined steel,K.Steel,steel,Plain hardware,pocket,52x18x18
 CH-201,Rib foot,skeleton,4,4,dark steel,K.Frame,cast steel,chest_skeleton_neck,hoist,670x457x220
 D-40210,Drift pin,skeleton,4,4,ochre,K.Ochre,steel,Plain hardware,hand,210x40x40
 CH-202,Header half,skeleton,2,2,dark steel,K.Frame,steel,chest_beams,crane,1320x280x230
@@ -97,7 +97,7 @@ CH-211,Spine foot,skeleton,1,1,dark steel,K.Frame,cast steel,chest_skeleton_neck
 W-16,M16 washer,skeleton,32,32,machined steel,K.Steel,steel,Plain hardware,pocket,30x30x3
 CH-212,Column side,skeleton,2,2,dark steel,K.Frame,steel,chest_plates_02,trolley,1230x280x120
 CH-213,Column rung,skeleton,2,2,dark steel,K.Frame,steel,chest_plates_02,hand,450x230x30
-CH-214,Column head,skeleton,1,1,dark steel,K.Frame,cast steel,chest_skeleton_neck,trolley,450x280x230
+CH-214,Column head,skeleton,1,1,dark steel,K.Frame,cast steel,chest_skeleton_neck,hoist,450x280x230
 CH-221,Beam channel,skeleton,1,1,dark steel,K.Frame,steel,chest_beams,crane,3060x440x410
 CH-222,Shoulder block,skeleton,2,2,dark steel,K.Frame,steel,chest_skeleton_neck,hoist,440x380x320
 D-30440,Ø30 × 440 pin,skeleton,2,2,ochre,K.Ochre,steel,Plain hardware,hand,440x30x30
@@ -108,29 +108,28 @@ CH-225,Wedge,skeleton,2,2,ochre,K.Ochre,steel,chest_plates_03,hand,230x47x28
 CH-226-R,Rib cap,skeleton,1,1,dark steel,K.Frame,steel,chest_skeleton_neck,two-hand,260x260x190
 CH-226-L,Rib cap,skeleton,1,1,dark steel,K.Frame,steel,chest_skeleton_neck,two-hand,260x260x190
 H-20120,M20 × 120 screw,skeleton,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,140x30x30
-CH-227,Beam back plate,skeleton,2,2,dark steel,K.Frame,steel,chest_plates_02,crane,1700x440x40
-CH-231,Rail channel,skeleton,2,2,dark steel,K.Frame,steel,chest_beams,crane,1950x295x240
+CH-227,Beam back plate,skeleton,2,2,dark steel,K.Frame,steel,chest_plates_02,hoist,1700x440x40
+CH-231,Rail channel,skeleton,2,2,dark steel,K.Frame,steel,chest_beams,hoist,1950x295x240
 W-20,M20 washer,skeleton,10,10,machined steel,K.Steel,steel,Plain hardware,pocket,37x37x3
 CH-232,Rail block,skeleton,6,6,dark steel,K.Frame,steel,chest_plates_03,hand,190x140x85
 D-20240,Ø20 × 240 pin,skeleton,6,6,ochre,K.Ochre,steel,Plain hardware,hand,240x20x20
-CH-233,Rail cover,skeleton,2,2,dark steel,K.Frame,steel,chest_plates_02,trolley,1950x240x25
+CH-233,Rail cover,skeleton,2,2,dark steel,K.Frame,steel,chest_plates_02,trolley,1960x260x240
 CH-234,Pad key,skeleton,4,4,machined steel,K.Steel,steel,chest_plates_03,hand,200x40x20
 CH-235,Lower pad,skeleton,2,2,dark steel,K.Frame,steel,chest_plates_02,two-hand,260x240x100
-CH-236,Upper pad,skeleton,2,2,dark steel,K.Frame,steel,chest_plates_02,trolley,450x240x100
+CH-236,Upper pad,skeleton,2,2,dark steel,K.Frame,steel,chest_plates_02,hoist,450x240x100
 H-16120,M16 × 120 screw,skeleton,18,18,machined steel,K.Steel,steel,Plain hardware,pocket,136x24x24
 CH-241-R,"Top band, right",skeleton,1,1,dark steel,K.Frame,steel,chest_plates_02,crane,1930x260x110
 CH-241-L,"Top band, left",skeleton,1,1,dark steel,K.Frame,steel,chest_plates_02,crane,1930x260x110
-CH-242,Top lug,skeleton,4,4,dark steel,K.Frame,steel,chest_plates_03,two-hand,270x180x80
-C-12040,M12 × 40 socket screw,skeleton,30,24,machined steel,K.Steel,steel,Plain hardware,pocket,52x18x18
+CH-242,Top lug,skeleton,4,4,dark steel,K.Frame,steel,chest_plates_03,two-hand,270x180x160
 D-20260,Ø20 × 260 pin,skeleton,4,4,ochre,K.Ochre,steel,Plain hardware,hand,260x20x20
-CH-243,Lifting bracket,skeleton,4,4,dark steel,K.Frame,steel,chest_skeleton_neck,trolley,600x180x140
-CH-244,Band floor,skeleton,2,2,dark steel,K.Frame,steel,chest_plates_02,trolley,1512x210x25
+CH-243,Lifting bracket,skeleton,4,4,dark steel,K.Frame,steel,chest_skeleton_neck,hoist,600x180x140
+CH-244,Band floor,skeleton,2,2,dark steel,K.Frame,steel,chest_plates_02,crane,1512x210x25
 H-16100,M16 × 100 screw,skeleton,24,16,machined steel,K.Steel,steel,Plain hardware,pocket,116x24x24
-CH-251,Front rail half,skeleton,2,2,dark steel,K.Frame,steel,chest_beams,hoist,1730x160x160
-CH-252-R,Rail riser,skeleton,1,1,dark steel,K.Frame,steel,chest_skeleton_neck,two-hand,203x170x160
-CH-252-L,Rail riser,skeleton,1,1,dark steel,K.Frame,steel,chest_skeleton_neck,two-hand,203x170x160
-CH-261,Lifting post,skeleton,4,4,machined steel,K.Steel,steel,Round,trolley,730x160x160
-CH-262,Slotted nut,skeleton,4,4,ochre,K.Ochre,steel,Round,pocket,55x48x29
+CH-251,Front rail half,skeleton,2,2,dark steel,K.Frame,steel,chest_beams,hoist,1705x160x160
+CH-252-R,Rail riser,skeleton,1,1,dark steel,K.Frame,steel,chest_skeleton_neck,two-hand,363x170x160
+CH-252-L,Rail riser,skeleton,1,1,dark steel,K.Frame,steel,chest_skeleton_neck,two-hand,363x170x160
+CH-261,Lifting post,skeleton,4,4,machined steel,K.Steel,steel,chest_round_01,crane,730x160x160
+CH-262,Slotted nut,skeleton,4,4,ochre,K.Ochre,steel,chest_round_01,pocket,55x48x29
 P-06070,Ø6 × 70 split pin,skeleton,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,70x6x6
 CH-271,Rib cover,skeleton,4,4,dark steel,K.Frame,steel,chest_plates_02,hand,470x220x179
 H-10040,M10 × 40 screw,skeleton,34,34,machined steel,K.Steel,steel,Plain hardware,pocket,50x15x15
@@ -140,16 +139,16 @@ CH-281,Lower tie bar,skeleton,2,2,dark steel,K.Frame,steel,chest_plates_02,troll
 CH-283,Turnbuckle,skeleton,2,2,ochre,K.Ochre,steel,chest_skeleton_neck,hand,239x116x70
 CH-284,Left-hand lock nut,skeleton,2,2,copper,K.Copper,steel,Round,pocket,59x48x38
 CH-282,Upper tie bar,skeleton,2,2,dark steel,K.Frame,steel,chest_plates_02,trolley,1262x353x70
-CH-351,Long web,neck,2,2,dark steel,K.Frame,steel,chest_neck_box,trolley,1380x440x24
+CH-351,Long web,neck,2,2,dark steel,K.Frame,steel,chest_neck_box,hoist,1380x440x24
 CH-352,Cross web,neck,2,2,dark steel,K.Frame,steel,chest_neck_box,hoist,880x440x24
 CH-353,Spoke carrier,neck,1,1,dark steel,K.Frame,steel,chest_neck_box,hoist,476x436x40
-CH-354,Top plate,neck,1,1,dark steel,K.Frame,steel,chest_neck_box,hoist,1380x910x25
+CH-354,Top plate,neck,1,1,dark steel,K.Frame,steel,chest_neck_box,crane,1380x910x25
 D-20060,Ø20 × 60 pin,neck,2,2,ochre,K.Ochre,steel,Plain hardware,pocket,60x20x20
-CH-355,Flange,neck,1,1,dark steel,K.Frame,forged steel,chest_skeleton_neck,hoist,880x880x60
+CH-355,Flange,neck,1,1,dark steel,K.Frame,forged steel,chest_skeleton_neck,crane,880x880x60
 H-16060,M16 × 60 screw,neck,12,8,machined steel,K.Steel,steel,Plain hardware,pocket,76x24x24
 CH-356,Spoke,neck,1,1,machined steel,K.Steel,forged steel,chest_skeleton_neck,crane,665x440x440
 CH-357,Spoke key,neck,1,1,ochre,K.Ochre,steel,chest_plates_03,pocket,40x30x30
-CH-358,Ring nut,neck,1,1,copper,K.Copper,bronze,Round,hand,390x390x35
+CH-358,Ring nut,neck,1,1,copper,K.Copper,bronze,chest_round_01,hand,390x390x35
 H-08050,M8 × 50 screw,neck,27,27,machined steel,K.Steel,steel,Plain hardware,pocket,58x12x12
 CH-361,Foot,neck,1,1,dark steel,K.Frame,"steel 42CrMo4, forged in one, quenched and tempered",chest_neck_box,trolley,960x300x185
 CH-362,Cross key,neck,1,1,ochre,K.Ochre,steel,chest_plates_03,hand,960x40x40
@@ -157,21 +156,22 @@ H-06040,M6 × 40 screw,neck,38,34,machined steel,K.Steel,steel,Plain hardware,po
 CH-363,Bottom plate,neck,1,1,dark steel,K.Frame,steel,chest_neck_box,hoist,1105x910x25
 CH-364,Front plate,neck,1,1,dark steel,K.Frame,steel,chest_neck_box,trolley,910x490x25
 CH-365,Rear plate,neck,1,1,dark steel,K.Frame,steel,chest_neck_box,trolley,910x440x25
-CH-366,Cable tray,neck,1,1,bronze,K.Bronze,brass sheet,chest_plates_16,hand,390x100x21
+CH-366,Cable tray,neck,1,1,bronze,K.Bronze,brass sheet,chest_round_01,hand,390x100x21
 H-06020,M6 × 20 screw,neck,10,6,machined steel,K.Steel,steel,Plain hardware,pocket,26x9x9
 CH-367-R,Side plate,neck,1,1,dark steel,K.Frame,steel,chest_neck_box,hoist,1430x680x25
 CH-367-L,Side plate,neck,1,1,dark steel,K.Frame,steel,chest_neck_box,hoist,1430x680x25
 CH-368,Foot pin,neck,4,4,ochre,K.Ochre,"steel 42CrMo4, quenched and tempered",chest_neck_box,hand,60x40x40
 H-08060,M8 × 60 screw,neck,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,68x12x12
-OR-400,Round seal,neck,1,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,401x401x8
 CH-371,Underside cover,neck,1,1,dark steel,K.Frame,steel,chest_plates_02,hand,424x401x34
-CH-372,Bore bush,neck,1,1,black rubber,K.Rubber,rubber,Round,pocket,124x124x25
+OR-400,Round seal,neck,1,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,401x401x8
+CH-372,Bore bush,neck,1,1,black rubber,K.Rubber,rubber,chest_round_01,pocket,124x124x25
 OR-280,Window seal,neck,1,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,360x320x4
 CH-373,Window cover,neck,1,1,off-white,K.Ivory,painted steel,chest_plates_02,hand,360x320x10
 H-08030,M8 × 30 screw,neck,18,15,machined steel,K.Steel,steel,Plain hardware,pocket,38x12x12
 CH-374,Earth strap,neck,1,1,copper,K.Copper,copper,chest_neck_box,pocket,290x40x4
 H-10020,M10 × 20 screw,neck,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,30x15x15
 CH-375,Front key,neck,1,1,ochre,K.Ochre,steel,chest_plates_03,hand,160x80x60
+L-12016,M12 × 16 low screw,neck,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,24x19x19
 CH-195,Magnet clip,dock,24,24,ochre,K.Ochre,"magnet in a steel cup, nylon jaws",chest_sealed_a,pocket,43x33x28
 CH-151,Shoe,dock,4,4,dark steel,K.Frame,steel,chest_dock,hand,160x160x130
 CH-152,Cradle,dock,2,2,dark steel,K.Frame,steel,chest_dock,crane,1104x517x64
@@ -202,7 +202,7 @@ CH-176,Contact block,dock,1,1,off-white,K.Ivory,glass-fibre plastic,chest_dock,p
 CH-178,Contact spring,dock,4,4,bright steel,K.Chrome,spring steel,Springs,pocket,41x18x18
 CH-177,Contact,dock,4,4,copper,K.Copper,"copper, silver on its tip",Round,pocket,70x18x18
 CH-181,Contact bar,dock,2,2,copper,K.Copper,copper,chest_plates_16,pocket,161x78x10
-R-12,Spring ring Ø12,dock,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,19x19x1
+R-12,Spring ring Ø12,dock,8,8,bright steel,K.Chrome,steel,Plain hardware,pocket,19x19x1
 CH-175,Shutter spring,dock,1,1,bright steel,K.Chrome,"spring steel, cone-shaped, so it folds flat",Springs,pocket,155x155x79
 CH-173,Cam sleeve,dock,1,1,bright steel,K.Chrome,hardened steel,chest_dock,pocket,210x210x110
 CH-174,Shutter,dock,1,1,ochre,K.Ochre,nylon,chest_dock,pocket,186x186x25
@@ -244,12 +244,12 @@ CH-198-D,Spring contact,dock,2,2,copper,K.Copper,"copper, slit into fingers, sil
 CH-198-E,Front socket,dock,2,2,ochre,K.Ochre,nylon,Round,pocket,180x64x64
 CH-196,Cable comb,dock,4,4,ochre,K.Ochre,nylon with magnets,chest_sealed_a,pocket,110x28x24
 CH-197,Socket sleeve,dock,2,2,machined steel,K.Steel,steel,Round,hand,314x140x140
-R-120,Ø120 spring ring,dock,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,136x136x4
+R-120,Ø120 spring ring,dock,2,2,bright steel,K.Chrome,steel,Plain hardware,pocket,136x136x4
 CH-198,Power socket,dock,2,2,copper,K.Copper,brass and nylon,chest_sealed_a,pocket,99x99x75
 CH-321,Clamp bar,coreframe,4,4,dark steel,K.Frame,"steel, 30 mm",chest_core_frame,two-hand,395x120x52
 CH-322-A,Long hook rod,coreframe,4,4,machined steel,K.Steel,"steel, Ø16, threaded",Round,hand,535x53x16
 CH-322-B,Short hook rod,coreframe,4,4,machined steel,K.Steel,"steel, Ø16, threaded",Round,hand,343x58x16
-N-16,M16 nut,coreframe,16,16,machined steel,K.Steel,steel,Plain hardware,pocket,27x23x13
+N-16,M16 nut,coreframe,20,20,machined steel,K.Steel,steel,Plain hardware,pocket,27x23x13
 CH-323-R,Frame plate,coreframe,1,1,dark steel,K.Frame,"aluminium forging: 10 mm web, edge and window ring 32 proud, ribs 28, gussets 16; gunmetal paint",chest_core_frame,two-hand,1300x1200x45
 CH-323-L,Frame plate,coreframe,1,1,dark steel,K.Frame,"aluminium forging: 10 mm web, edge and window ring 32 proud, ribs 28, gussets 16; gunmetal paint",chest_core_frame,two-hand,1300x1200x45
 CH-324-A,Long edge strip,coreframe,4,4,dark steel,K.Frame,"aluminium angle, 5 mm, gunmetal paint",chest_plates_15,hand,464x100x25
@@ -326,7 +326,7 @@ CH-495,Brake coil,hubmotor,2,1,copper,K.Copper,copper wire on a plastic frame,Ro
 CH-496,Brake magnet,hubmotor,2,1,motor green,K.MotorGreen,soft iron,Round,hand,168x168x20
 CH-497,Release button,hubmotor,2,1,ochre,K.Ochre,steel,Round,pocket,52x38x20
 CH-498,Angle sensor,hubmotor,2,1,dark steel,K.Frame,sealed electronics,Round,hand,108x108x15
-H-06012,M6 × 12 screw,hubmotor,161,91,machined steel,K.Steel,steel,Plain hardware,pocket,18x9x9
+H-06012,M6 × 12 screw,hubmotor,162,92,machined steel,K.Steel,steel,Plain hardware,pocket,18x9x9
 CH-499,Plug socket,hubmotor,2,1,dark steel,K.Frame,sealed contacts with three short leads,chest_plates_17,hand,86x60x41
 OR-240,Round seal Ø240,hubmotor,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,247x247x3
 CH-489-A,End cap,hubmotor,2,1,cockpit grey,K.Grey,aluminium,chest_plates_17,hand,248x248x28
@@ -335,6 +335,7 @@ R-57,Spring ring Ø57,hubmotor,2,1,bright steel,K.Chrome,spring steel,Plain hard
 CH-486-B,Sun gear,hubmotor,2,1,bronze,K.Bronze,"hardened steel, coppered",Toothed,hand,100x99x55
 CH-486-C,Gear nut,hubmotor,2,1,ochre,K.Ochre,steel,Toothed,pocket,61x53x9
 CH-489-B,Cable tube,hubmotor,2,1,off-white,K.Ivory,hard plastic,Round,hand,318x35x35
+C-12030,M12 × 30 socket screw,hubmotor,20,10,machined steel,K.Steel,steel,Plain hardware,pocket,42x18x18
 CH-803,Web,turn,2,1,dark steel,K.Frame,steel,chest_plates_08,trolley,1195x730x25
 CH-807,Inner race,turn,2,1,bright steel,K.Chrome,hardened steel,Round,two-hand,456x456x41
 CH-817,Toothed ring,turn,2,1,bright steel,K.Chrome,hardened steel,chest_plates_17,two-hand,420x420x60
@@ -347,8 +348,8 @@ CH-810,Ball,turn,48,24,bright steel,K.Chrome,hardened steel,Round,pocket,32x32x3
 CH-815,Filler plug,turn,2,1,dark steel,K.Frame,hardened steel,Round,pocket,47x33x33
 G-01,Grease nipple,turn,6,4,bronze,K.Bronze,brass,Plain hardware,pocket,11x9x9
 CH-827-R,Turning plate,turn,1,1,dark steel,K.Frame,forged steel,chest_plates_08,two-hand,685x550x22
-CH-828,Stop block,turn,6,3,ochre,K.Ochre,steel,Round,hand,65x55x41
-OR-828,Rubber face,turn,4,2,black rubber,K.Rubber,rubber,Plain hardware,pocket,41x36x33
+CH-828,Stop block,turn,6,3,ochre,K.Ochre,steel,chest_small_shapes,hand,65x55x41
+OR-828,Rubber face,turn,4,2,black rubber,K.Rubber,rubber,chest_small_shapes,pocket,41x36x33
 CH-818,Planet carrier,turn,2,1,dark steel,K.Frame,forged steel,Round,two-hand,310x310x76
 D-40105,Ø40 × 105 pin,turn,6,3,bright steel,K.Chrome,hardened steel,Plain hardware,hand,105x40x40
 W-401,Thrust washer,turn,12,6,copper,K.Copper,bronze,Plain hardware,pocket,68x68x2
@@ -376,7 +377,7 @@ OR-010,Seal ring 10,sockets,11,4,black rubber,K.Rubber,rubber,Plain hardware,poc
 H-10050,M10 × 50 screw,sockets,36,35,machined steel,K.Steel,steel,Plain hardware,pocket,55x47x15
 CH-841,Ring half,sockets,4,2,dark steel,K.Frame,forged steel,chest_shoulder,crane,945x615x184
 CH-842,Ring liner,sockets,4,2,copper,K.Copper,bronze,chest_shoulder,two-hand,702x457x148
-CH-843,Dust lip,sockets,4,2,black rubber,K.Rubber,rubber,Round,pocket,568x370x35
+CH-843,Dust lip,sockets,4,2,black rubber,K.Rubber,rubber,chest_small_shapes,pocket,568x370x35
 CH-844,Joint key,sockets,4,2,ochre,K.Ochre,steel,chest_plates_17,pocket,41x41x34
 H-08020,M8 × 20 screw,sockets,46,32,machined steel,K.Steel,steel,Plain hardware,pocket,34x21x16
 OR-754,Ring seal,sockets,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,764x739x203
@@ -538,7 +539,7 @@ CH-723,Spool,seat,1,1,machined steel,K.Steel,steel,Round,hand,58x56x56
 CH-729,Reel belt,seat,1,1,red,K.Red,woven belt with a steel yoke,"Cables, straps, wires",hand,318x156x79
 CH-724,Reel shaft,seat,1,1,machined steel,K.Steel,steel,Round,pocket,94x10x10
 CH-725,Ratchet wheel,seat,1,1,bright steel,K.Chrome,hardened steel,chest_seat,pocket,41x41x5
-R-10,Spring ring Ø10,seat,16,10,ochre,K.Ochre,spring steel,Plain hardware,pocket,17x17x1
+R-10,Spring ring Ø10,seat,16,10,bright steel,K.Chrome,spring steel,Plain hardware,pocket,17x17x1
 CH-726,Weighted pawl,seat,1,1,bronze,K.Bronze,steel,chest_seat,pocket,47x14x5
 CH-727,Clock spring,seat,1,1,bright steel,K.Chrome,spring steel strip,Springs,pocket,38x38x8
 CH-728,Spring cover,seat,1,1,ochre,K.Ochre,steel,Round,pocket,44x44x13
@@ -584,7 +585,7 @@ CH-749-B,Suit lead,seat,1,1,copper,K.Copper,braided cable with a plug,"Cables, s
 CH-751,Wall-side cheek,sticks,2,1,cockpit grey,K.Grey,aluminium,chest_sticks_pedals,hand,171x168x14
 CH-753,Ball bearing,sticks,4,2,machined steel,K.Steel,"bearing steel, sealed",Plain hardware,pocket,37x37x9
 CH-754,Pivot shaft,sticks,2,1,machined steel,K.Steel,steel,Round,hand,219x32x32
-R-20,Spring ring Ø20,sticks,8,5,ochre,K.Ochre,spring steel,Plain hardware,pocket,26x26x1
+R-20,Spring ring Ø20,sticks,8,5,bright steel,K.Chrome,spring steel,Plain hardware,pocket,26x26x1
 CH-760,Pillar,sticks,8,4,machined steel,K.Steel,steel,Round,pocket,156x14x14
 CH-761,Foot,sticks,8,4,bronze,K.Bronze,brass,Round,pocket,30x14x14
 D-12022,Ø12 × 22 pin,sticks,4,2,ochre,K.Ochre,steel,Plain hardware,pocket,22x12x12
@@ -777,49 +778,59 @@ D-06036,Ø6 × 36 pin,hatch,6,6,machined steel,K.Steel,steel,Plain hardware,pock
 CH-881-D,Handle arm,hatch,2,2,dark steel,K.Frame,steel,chest_hatch,hand,108x89x30
 CH-881-B,Hook,hatch,2,2,ochre,K.Ochre,steel,chest_hatch,hand,149x64x32
 CH-882,Catch spring,hatch,2,2,bright steel,K.Chrome,spring wire,Springs,pocket,159x37x32
-CH-883,Bush,hatch,6,6,bronze,K.Bronze,bronze,Round,pocket,28x28x20
+CH-883,Bush,hatch,8,8,bronze,K.Bronze,bronze,chest_hatch_lift,pocket,28x28x20
 CH-884,Shaft block,hatch,2,2,dark steel,K.Frame,steel,chest_hatch,hand,88x62x44
 CH-885-A,Opener motor,hatch,1,1,dark steel,K.Frame,steel,chest_sealed_b,hand,124x90x90
-CH-885-B,Ring gear,hatch,1,1,machined steel,K.Steel,steel,Toothed,hand,111x91x91
-CH-885-C,Motor gear,hatch,1,1,machined steel,K.Steel,steel,Toothed,pocket,27x20x20
-CH-885-D,Planet gear,hatch,9,9,bronze,K.Bronze,bronze,Toothed,pocket,25x25x20
+CH-885-B,Ring gear,hatch,1,1,machined steel,K.Steel,steel,chest_opener,hand,111x91x91
+CH-885-C,Motor gear,hatch,1,1,machined steel,K.Steel,steel,chest_opener,pocket,27x20x20
+CH-885-D,Planet gear,hatch,9,9,bronze,K.Bronze,bronze,chest_opener,pocket,25x25x20
 CH-885-E,Planet carrier,hatch,3,3,machined steel,K.Steel,steel,chest_opener,pocket,66x66x55
-CH-886-A,Clutch hub,hatch,1,1,machined steel,K.Steel,steel,Round,pocket,68x68x48
-CH-886-B,Bronze plate,hatch,3,3,bronze,K.Bronze,bronze,Round,pocket,68x68x4
-CH-886-C,Steel plate,hatch,3,3,machined steel,K.Steel,steel,Round,pocket,80x80x4
-CH-886-D,Cone spring,hatch,1,1,ochre,K.Ochre,spring steel,Springs,pocket,60x60x8
-CH-886-E,Clutch nut,hatch,1,1,bronze,K.Bronze,steel,Round,pocket,42x42x9
+CH-886-A,Clutch hub,hatch,1,1,machined steel,K.Steel,steel,chest_opener,pocket,68x68x48
+CH-886-B,Bronze plate,hatch,3,3,bronze,K.Bronze,bronze,chest_opener,pocket,68x68x4
+CH-886-C,Steel plate,hatch,3,3,machined steel,K.Steel,steel,chest_opener,pocket,80x80x4
+CH-886-D,Cone spring,hatch,1,1,ochre,K.Ochre,spring steel,chest_opener,pocket,60x60x8
+CH-886-E,Clutch nut,hatch,1,1,bronze,K.Bronze,steel,chest_opener,pocket,42x42x9
 CH-887-A,Clutch cup,hatch,1,1,dark steel,K.Frame,steel,chest_opener,hand,90x90x77
-CH-887-B,Opener shaft,hatch,1,1,machined steel,K.Steel,steel,Round,hand,534x18x18
-CH-887-C,Shaft disc,hatch,1,1,dark steel,K.Frame,steel,Round,pocket,91x91x20
-CH-887-D,Opener tube,hatch,1,1,dark steel,K.Frame,steel,Flat and straight,two-hand,895x109x100
-CH-888-R,Hinge arm,hatch,1,1,dark steel,K.Frame,steel,chest_hatch,two-hand,343x136x54
-CH-888-L,Hinge arm,hatch,1,1,dark steel,K.Frame,steel,chest_hatch,two-hand,343x136x54
-CH-889-A,Pinion key,hatch,1,1,ochre,K.Ochre,steel,Flat and straight,pocket,22x6x5
-CH-889-B,Pinion,hatch,1,1,machined steel,K.Steel,steel,Toothed,pocket,62x62x27
-R-18,Spring ring Ø18,hatch,3,3,machined steel,K.Steel,steel,Plain hardware,pocket,25x25x2
-CH-890-A,Cross rib,hatch,6,6,dark steel,K.Frame,steel,Flat and straight,hand,1132x62x44
-CH-890-B,Side post,hatch,2,2,dark steel,K.Frame,steel,Flat and straight,two-hand,1576x186x40
-CH-890-C,Wedge,hatch,12,12,ochre,K.Ochre,steel,Flat and straight,pocket,46x12x12
+CH-887-B,Opener shaft,hatch,1,1,machined steel,K.Steel,steel,chest_opener,hand,434x18x18
+CH-887-C,Tube disc,hatch,2,2,dark steel,K.Frame,aluminium,chest_opener,hand,91x91x44
+CH-887-D,Opener tube,hatch,1,1,dark steel,K.Frame,aluminium tube,chest_opener,two-hand,828x100x100
+CH-889-A,Pinion key,hatch,1,1,ochre,K.Ochre,steel,chest_opener,pocket,21x6x5
+CH-889-B,Pinion,hatch,1,1,machined steel,K.Steel,steel,chest_opener,pocket,62x62x24
+R-18,Spring ring Ø18,hatch,5,5,bright steel,K.Chrome,steel,Plain hardware,pocket,25x25x2
+CH-890-A,Cross rib,hatch,6,6,dark steel,K.Frame,aluminium,chest_hatch_lift,hand,1132x62x44
+CH-890-D,Head rib,hatch,1,1,dark steel,K.Frame,aluminium,chest_hatch_lift,hand,1132x55x48
+CH-899-R,Side post,hatch,1,1,dark steel,K.Frame,aluminium,chest_hatch_lift,two-hand,1588x187x40
+CH-899-L,Side post,hatch,1,1,dark steel,K.Frame,aluminium,chest_hatch_lift,two-hand,1588x187x40
+CH-890-C,Wedge,hatch,14,14,ochre,K.Ochre,steel,chest_hatch_lift,pocket,46x12x12
+CH-888-R,Hinge arm,hatch,1,1,dark steel,K.Frame,steel,chest_hatch_lift,hand,401x91x73
+CH-888-L,Hinge arm,hatch,1,1,dark steel,K.Frame,steel,chest_hatch_lift,hand,401x91x73
+H-12035,M12 × 35 screw,hatch,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,47x18x18
 CH-891-A,Rubber sheet,hatch,1,1,black rubber,K.Rubber,rubber,chest_plates_19,two-hand,1487x990x110
 CH-892-A,"Armour, top",hatch,1,1,dark steel,K.Frame,"aluminium armour plate, 12 mm",chest_hatch,two-hand,1200x563x179
 CH-892-B,"Armour, middle",hatch,1,1,dark steel,K.Frame,"aluminium armour plate, 12 mm",chest_hatch,two-hand,1200x568x186
 CH-892-C,"Armour, bottom",hatch,1,1,dark steel,K.Frame,"aluminium armour plate, 12 mm",chest_hatch,two-hand,1200x583x187
 CH-893-A,Handle recess,hatch,2,2,ochre,K.Ochre,aluminium,chest_hatch,hand,560x150x78
-H-10075,M10 × 75 screw,hatch,12,12,machined steel,K.Steel,steel,Plain hardware,pocket,86x18x15
-H-12060,M12 × 60 screw,hatch,20,20,machined steel,K.Steel,steel,Plain hardware,pocket,72x18x18
+H-10075,M10 × 75 screw,hatch,16,16,machined steel,K.Steel,steel,Plain hardware,pocket,86x18x15
+H-12060,M12 × 60 screw,hatch,16,16,machined steel,K.Steel,steel,Plain hardware,pocket,72x18x18
+CH-889-C,Lifting spring,hatch,2,2,ochre,K.Ochre,"spring wire, 13.5 mm, wound hot",chest_hatch_lift,hand,872x117x56
+CH-889-D,Guide tube,hatch,2,2,machined steel,K.Steel,aluminium,chest_hatch_lift,hand,840x86x27
+CH-889-E,Spring cap,hatch,2,2,machined steel,K.Steel,steel,chest_hatch_lift,pocket,54x54x18
+CH-889-G,Rod fork,hatch,2,2,dark steel,K.Frame,steel,chest_hatch_lift,hand,58x42x36
+CH-889-F,Pull rod,hatch,2,2,machined steel,K.Steel,steel,chest_hatch_lift,hand,1199x102x22
+CH-889-H,Swan-neck link,hatch,4,4,ochre,K.Ochre,steel,chest_hatch_lift,hand,341x68x10
+D-16042,Ø16 × 42 pin,hatch,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,42x16x16
 CH-893-B,Handle bar,hatch,2,2,ochre,K.Ochre,"steel, ochre",chest_hatch,hand,400x22x22
 CH-893-C,Bar foot,hatch,2,2,machined steel,K.Steel,steel,chest_hatch,pocket,56x54x40
 H-06080,M6 × 80 screw,hatch,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,86x13x9
 CH-894-A,Shut switch,hatch,1,1,dark steel,K.Frame,steel,chest_sealed_b,pocket,51x30x28
 CH-894-B,Shut lamp,hatch,1,1,dark steel,K.Frame,steel,chest_sealed_b,pocket,34x26x24
 CH-894-C,Wires,hatch,1,1,black rubber,K.Rubber,wire,"Cables, straps, wires",pocket,1621x937x131
-CH-895-A,Back plate,hatch,1,1,cockpit grey,K.Grey,"aluminium, 9 mm",chest_hatch,two-hand,1673x1174x126
+CH-895-A,Back plate,hatch,1,1,cockpit grey,K.Grey,"sandwich: two light-metal skins on honeycomb, solid at the rim and round the ten screws, 9 mm",chest_hatch,two-hand,1673x1174x126
 CH-895-B,Red knob,hatch,1,1,red,K.Red,plastic,chest_hatch,pocket,27x27x27
 CH-895-C,Rubber seal,hatch,1,1,black rubber,K.Rubber,rubber,chest_plates_18,hand,1651x1165x123
-D-06024,Ø6 × 24 pin,hatch,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,24x6x6
-CH-896,Hinge gear,hatch,1,1,ochre,K.Ochre,steel,chest_hatch,hand,112x112x27
-CH-898,Hinge pin,hatch,2,2,ochre,K.Ochre,steel,Round,hand,150x21x21
+CH-896,Hinge gear,hatch,1,1,ochre,K.Ochre,steel,chest_opener,hand,112x112x24
+H-08035,M8 × 35 screw,hatch,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,43x12x12
+CH-898,Hinge pin,hatch,4,4,ochre,K.Ochre,steel,chest_hatch_lift,hand,136x20x20
 CH-897,Hatch plug,hatch,1,1,ochre,K.Ochre,steel,chest_sealed_b,pocket,35x28x28
 CH-901,Middle web,front,2,2,dark steel,K.Frame,"aluminium plate, 30 mm",chest_plates_06,hoist,2684x967x30
 CH-902-A,Bottom shelf,front,2,2,dark steel,K.Frame,"aluminium plate, 20 mm",chest_plates_06,two-hand,906x823x20
@@ -873,8 +884,8 @@ CH-919-C,Tunnel roof,front,1,1,dark steel,K.Frame,"aluminium plate, 60 mm",chest
 CH-919-D,Damping sheet,front,1,1,black rubber,K.Rubber,"rubber, 5 mm",chest_plates_19,hand,1120x830x5
 CH-919-E,Sill plate,front,1,1,machined steel,K.Steel,ribbed steel,chest_plates_06,hoist,1120x880x40
 CH-919-F,Hatch striker,front,2,2,ochre,K.Ochre,steel,chest_front_fittings,pocket,88x70x43
-CH-920-R,Hinge lug,front,1,1,machined steel,K.Steel,steel,chest_front_fittings,hand,294x140x64
-CH-920-L,Hinge lug,front,1,1,machined steel,K.Steel,steel,chest_front_fittings,hand,294x140x64
+CH-920-R,Hinge lug,front,1,1,machined steel,K.Steel,steel,chest_hatch_lift,hand,307x130x115
+CH-920-L,Hinge lug,front,1,1,machined steel,K.Steel,steel,chest_hatch_lift,hand,307x130x115
 CH-919-H,Rain bar,front,1,1,machined steel,K.Steel,steel tube,chest_front_fittings,two-hand,800x100x100
 CH-919-J,Hatch socket,front,1,1,copper,K.Copper,sealed connector,chest_sealed_b,pocket,35x28x28
 CH-919-K,Blank plug,front,1,1,black rubber,K.Rubber,rubber,Round,pocket,35x28x28
@@ -946,7 +957,7 @@ CH-977-B,Panel bearer,belly,2,2,dark steel,K.Frame,aluminium,chest_plates_10,han
 CH-977-C,Cross stiffener,belly,1,1,dark steel,K.Frame,aluminium,chest_plates_10,hand,1440x133x40
 CH-977-E,Panel peg,belly,2,2,machined steel,K.Steel,steel,Round,pocket,230x17x17
 CH-977-G,Turn stud,belly,2,2,dark steel,K.Frame,steel,chest_belly,pocket,98x26x26
-R-14,Spring ring Ø14,belly,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,23x23x1
+R-14,Spring ring Ø14,belly,2,2,bright steel,K.Chrome,steel,Plain hardware,pocket,23x23x1
 CH-951-B,Middle skin,belly,1,1,off-white,K.Ivory,6 mm aluminium,chest_belly,two-hand,1852x500x212
 CH-954,Glide button,belly,4,4,black rubber,K.Rubber,nylon,Round,pocket,23x23x16
 CH-951-A,Bottom skin,belly,1,1,off-white,K.Ivory,6 mm aluminium,chest_belly,two-hand,1604x500x212
@@ -954,7 +965,7 @@ CH-955,Pull bar,belly,1,1,machined steel,K.Steel,steel,Round,hand,450x16x16
 CH-958,Pull strap,belly,1,1,ochre,K.Ochre,webbing,"Cables, straps, wires",hand,260x105x60
 CH-956,Bar ear,belly,2,2,dark steel,K.Frame,steel,chest_plates_10,hand,65x51x28
 H-06035,M6 × 35 screw,belly,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,41x21x9
-CH-957,Bar spring,belly,2,2,bright steel,K.Chrome,spring steel,Springs,pocket,20x15x6
+CH-957,Bar spring,belly,2,2,bright steel,K.Chrome,spring steel,chest_small_shapes,pocket,20x15x6
 CH-963,Inner slide,belly,2,2,machined steel,K.Steel,steel,chest_plates_12,two-hand,840x355x12
 CH-964-R,Pick-up hook,belly,2,2,ochre,K.Ochre,steel,chest_belly,hand,57x43x22
 CH-964-L,Pick-up hook,belly,2,2,ochre,K.Ochre,steel,chest_belly,hand,57x43x22

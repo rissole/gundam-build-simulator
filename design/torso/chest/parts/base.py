@@ -122,15 +122,15 @@ add("CH-125", "Plank bearer", "bearers", [box(.562, .580, -.56, .72, 12.24, 12.4
 add("C-12050", "M12 × 50 screw", "bearers", screw(BS[0], X, .05, .012), "Holds a plank bearer", "thread in the track beam", "thread", way=[(-.25, 0, 0)], mirror="x", at=((0, 0, 0), (0, .65, 0)), carry="pocket", tool=WRENCH, mat="yellow", apart=(-.30, 0, .10))
 
 # --- deck ----------------------------------------------------------------------------------------------------------
-flat = "steel, grip on both faces"
+flat = "steel, grip on both faces"; light = "aluminium, grip on both faces"      # what lies up at 2.1 m beside and behind the track is light enough for two hands
 STR = [(.95, AY[0]), (.95, AY[1]-.012), (.88, AY[1]+.012), (.95, AY[3])]
 strc = [c for x, y in STR for c in hole((x, y, 12.345), Z, .05, .012)]+[rod((x, y, 12.35), Z, .06, .006) for x, y in STR]      # threads right through, so the front strip can be turned over for the other side
 MT = [rod((.82, c+s*.055, 12.35), Z, .06, .006) for c in (-.30, .70) for s in (1, -1)]
-add("CH-136", "Rear strip", "strips", [box(.70, 1.02, -.60, .33, 12.36, 12.40)], "Floor beside the track; a cockpit mount screws into it", "screws from below, through the arms", "lies on two arms", way=[(0, 0, .5)], mirror="x", carry="trolley", mat="dark", made=flat, apart=(.10, -.10, .62), cut=strc+MT)
-add("CH-137", "Front strip", "strips", [box(.70, 1.02, .33, 1.25, 12.36, 12.40), box(1.02, 1.28, 1.115, 1.198, 12.36, 12.40)], "Floor beside the track, and round the front leg; the other mount screws into it", "screws from below, through the arms", "lies on three arms", way=[(0, 0, .5)], mirror="x", carry="trolley", mat="dark", made=flat, apart=(.10, .10, .62), cut=strc+MT+[box(1.015, 1.2, .88, 1.1149, 12.3, 12.5)])
+add("CH-136", "Rear strip", "strips", [box(.70, 1.02, -.60, .33, 12.36, 12.40)], "Floor beside the track; a cockpit mount screws into it", "screws from below, through the arms", "lies on two arms", way=[(0, 0, .5)], mirror="x", carry="two-hand", mat="dark", made=light, apart=(.10, -.10, .62), cut=strc+MT)
+add("CH-137", "Front strip", "strips", [box(.70, 1.02, .33, 1.25, 12.36, 12.40), box(1.02, 1.28, 1.115, 1.198, 12.36, 12.40)], "Floor beside the track, and round the front leg; the other mount screws into it", "screws from below, through the arms", "lies on three arms", way=[(0, 0, .5)], mirror="x", carry="two-hand", mat="dark", made=light, apart=(.10, .10, .62), cut=strc+MT+[box(1.015, 1.2, .88, 1.1149, 12.3, 12.5)])
 add("C-12050@strip", "M12 × 50 screw", "stripbolts", screw((.95, AY[0], 12.345), Z, .05, .012), "Holds a strip down", "thread in the strip", "thread", way=[(0, 0, -.25)], mirror="x", at=[(x-.95, y-AY[0], 0) for x, y in STR], carry="pocket", tool=WRENCH, mat="yellow", apart=(.10, 0, -.60), label=False)
 CABLE = (.84, -.90)
-add("CH-133", "Rear floor", "rearfloor", [box(.655, 1.02, -1.10, -.565, 12.40, 12.45), box(1.02, 1.108, -1.10, -.822, 12.40, 12.45)], "Closes the gap beside the spine leg", "its edge sits in a slot in the spine head; the kerb's screws hold it", "one edge in the slot, the other on the rear strip", way=[(-.12, -.6, 0), (-.12, 0, 0)], mirror="x", hands=True, carry="two-hand", mat="dark", made=flat, apart=(.10, -.62, .35),
+add("CH-133", "Rear floor", "rearfloor", [box(.655, 1.02, -1.10, -.565, 12.40, 12.45), box(1.02, 1.108, -1.10, -.822, 12.40, 12.45)], "Closes the gap beside the spine leg", "its edge sits in a slot in the spine head; the kerb's screws hold it", "one edge in the slot, the other on the rear strip", way=[(-.12, -.6, 0), (-.12, 0, 0)], mirror="x", hands=True, carry="two-hand", mat="dark", made=light, apart=(.10, -.62, .35),
     cut=[rod((*CABLE, 12.39), Z, .07, .056)]+[c for x in (.69, .95) for c in hole((x, -1.07, 12.413), Z, .09, .012)])
 also(add("CH-140", "Cable ring", "rearfloor", [rod((.80, 0, 11.376), Z, .024, .056, .045), rod((.80, 0, 11.40), Z, .006, .064, .045)], "Keeps the cables that come later off the sharp edge", "squeezed into its hole", "its own grip", way=[(0, 0, .2)], mirror="x", carry="pocket", mat="rubber", made="rubber", apart=(.55, 0, .20)),
      *[((s*.04, CABLE[1], 12.40+11.40), (s, 1, -1)) for s in (1, -1)])
@@ -139,11 +139,11 @@ add("CH-128", "Step edge", "front", [box(-.56, .56, .722, .772, 12.40, 12.47)], 
 add("H-12090@front", "M12 × 90 screw", "front", screw((.3, SILL[0], 12.345), Z, .09, .012), "Holds step edge, floor and gauge bar together", "thread in the step edge", "thread", way=[(0, 0, -.25)], mirror="x", carry="pocket", tool=WRENCH, mat="yellow", apart=(0, 0, -.35), label=False)
 add("C-12050@front", "M12 × 50 screw", "front", screw((.3, SILL[1], 12.345), Z, .05, .012), "Holds the front floor down", "thread in the front floor", "thread", way=[(0, 0, -.25)], mirror="x", carry="pocket", tool=WRENCH, mat="yellow", apart=(0, 0, -.35), label=False)
 PK = 1.28/3
-add("CH-129", "Floor plank", "planks", [box(-.53, .53, .72-PK, .72, 12.45, 12.47), box(-.56, .56, .72-PK, .72, 12.458, 12.47)], "Floor over the place where the core dock goes later; carries a person on its own", "trapped between the step edge and the rear plank", "its ends ride on the bearers", way=[(0, -1.5, 0)], at=[(0, -PK*i, 0) for i in range(3)], carry="two-hand", mat="dark", made="steel tread plate, 20 mm", apart=(0, -.35, .62))
-add("CH-134", "Rear plank", "rearplank", [box(-.72, .72, -1.10, -.56, 12.45, 12.47)], "The last piece of floor; locks the planks in", "clamped under the kerb", "lies on both rear floors", way=[(0, -.3, .3), (0, 0, .3)], carry="trolley", mat="dark", made="steel tread plate, 20 mm", apart=(0, -.60, .62), cut=[rod((s*.69, -1.07, 12.44), Z, .04, .006) for s in (1, -1)])
+add("CH-129", "Floor plank", "planks", [box(-.53, .53, .72-PK, .72, 12.45, 12.47), box(-.56, .56, .72-PK, .72, 12.458, 12.47)], "Floor over the place where the core dock goes later; carries a person on its own", "trapped between the step edge and the rear plank", "its ends ride on the bearers", way=[(0, -1.5, 0)], at=[(0, -PK*i, 0) for i in range(3)], carry="two-hand", mat="dark", made="aluminium tread plate, 20 mm", apart=(0, -.35, .62))
+add("CH-134", "Rear plank", "rearplank", [box(-.72, .72, -1.10, -.56, 12.45, 12.47)], "The last piece of floor; locks the planks in", "clamped under the kerb", "lies on both rear floors", way=[(0, -.6, 0)], carry="two-hand", mat="dark", made="aluminium tread plate, 20 mm", apart=(0, -.60, .62), cut=[rod((s*.69, -1.07, 12.44), Z, .04, .006) for s in (1, -1)])
 kcut = [box(.955, 1.055, -1.11, -1.03, 12.545, 12.61), *hole(SC, X, .08, .016)]+[c for x in (.69, .95) for c in hole((x, -1.07, 12.413), Z, .09, .012)]
 scarf = [c for x in (-.05, .05) for c in hole((x, -1.0875, 12.535), Y, .05, .012)]
-also(add("CH-135", "Kerb half", "rearplank", [box(.10, 1.08, -1.10, -1.04, 12.47, 12.60), box(-.10, .10, -1.10, -1.07, 12.47, 12.60), box(.72, 1.08, -1.10, -1.04, 12.45, 12.47)], "A low wall along the rear edge, so nothing rolls off onto the core; it also carries the rear plank", "laps its other half, two screws; one screw into each spine head", "stands on the floor plates", way=[(0, 0, .3)], carry="two-hand", mat="yellow", apart=(.20, -.75, .85), cut=kcut+scarf), ((0, -2.14, 0), (-1, -1, 1)))
+also(add("CH-135", "Kerb half", "rearplank", [box(.10, 1.08, -1.10, -1.04, 12.47, 12.60), box(-.10, .10, -1.10, -1.07, 12.47, 12.60), box(.72, 1.08, -1.10, -1.04, 12.45, 12.47)], "A low wall along the rear edge, so nothing rolls off onto the core; it also carries the rear plank", "laps its other half, two screws; one screw into each spine head", "stands on the floor plates", way=[(0, 0, .3)], carry="hand", mat="yellow", made="aluminium", apart=(.20, -.75, .85), cut=kcut+scarf), ((0, -2.14, 0), (-1, -1, 1)))
 P[-1].cut += [rod((x, -1.03, 12.535), BK, .08, .006) for x in (-.05, .05)]
 add("C-12050@kerb", "M12 × 50 screw", "kerb", screw((.05, -1.0875, 12.535), Y, .05, .012), "Clamps the two kerb halves together", "thread in the front half", "thread", way=[(0, -.2, 0)], mirror="x", carry="pocket", tool=WRENCH, mat="yellow", apart=(0, -1.0, .85), label=False)
 add("H-16080@kerb", "M16 × 80 screw", "kerb", screw(SC, X, .08, .016), "Ties the kerb to a spine leg", "thread in the spine head", "thread", way=[(0, 0, .15)], mirror="x", carry="pocket", tool=WRENCH, mat="yellow", apart=(.20, -.75, 1.05), label=False)
@@ -178,12 +178,12 @@ PAGES = [
  Page("rails2", "Rails", "lay in", "lift up", "Lay in the rails first.", "Two lanes a side, with one gap in each: the dips"),
  Page("railbolts", "Rail screws and stops", "torque wrench, upwards", "lift up", "Tighten the rail screws first.", "The top stays smooth: no screw heads in the wheels' way"),
  Page("bearers", "Plank bearers", "hook on, two screws", "lift up", "Fit both plank bearers first.", "A thin lip along the inside of each track"),
- Page("strips", "Side floors", "slide across", "lift up", "Lay the four side strips first.", "Floor on both sides of the track"),
+ Page("strips", "Side floors", "lift over, lay in", "lift up", "Lay the four side strips first.", "Floor on both sides of the track"),
  Page("stripbolts", "Side floor screws", "torque wrench, upwards", "lift up", "Tighten the strip screws first.", "Worked from underneath"),
  Page("rearfloor", "Rear floors", "slide and press", "lift up", "Slide in both rear floors first.", "Each edge disappears into a slot; four rubber rings pop into the cable holes", waits=["stripbolts", "spinenut"]),
  Page("front", "Front floor", "crane, then screws", "lift up", "Fit the front floor and its step edge first.", "The front closes"),
  Page("planks", "Floor planks", "slide", "lift up", "Slide in the three floor planks first.", "One pushes the next along like drawers, up to the yellow edge"),
- Page("rearplank", "Rear plank and kerb", "set down", "lift up", "Fit the rear plank and the kerb first.", "The last hole closes"),
+ Page("rearplank", "Rear plank and kerb", "push in, set down", "lift up", "Fit the rear plank and the kerb first.", "The last hole closes"),
  Page("kerb", "Kerb screws", "torque wrench", "lift up", "Tighten the kerb screws first.", "The floor stops rattling"),
  Page("down", "Send it down", "pendant: hold Down", "lift up", "Send the base down first.", "What you built overhead sinks and stops level with the floor. Walk out onto it", kind="move", extra=40),
  Page("dowels", "Spine dowels", "mallet", "lift down", "Drive in the four spine dowels first.", "Four bright pegs, waist high, wait for the frame"),
@@ -197,6 +197,7 @@ for p in P: p.apart = (p.apart[0], p.apart[1], p.apart[2]+LAYER.get(p.page, 0))
 LIFT = [box(*sorted((a*.72, a*1.0)), *sorted((b*.44, b*.72)), 11.20, 11.30) for a in (1, -1) for b in (1, -1)]+[box(*sorted((a*.881, a*.959)), *sorted((b*.191, b*.309)), 11.20, 11.42) for a in (1, -1) for b in (1, -1)]
 ROOM = (-1.36, 1.36, -1.12, 1.27, 11.29, 12.78)
 kit.ways(P, {'CH-117': "goes up into the rail's slot crosswise, then a quarter turn"})
+P += kit.plugs(P)
 SUB = Sub("base", "Chest base", (101, 149), ROOM, PAGES, P, fits=[("CH-140", "CH-101", "squeezed rubber"), ("CH-140", "CH-133", "squeezed rubber")]+[("CH-139", n, "squeezed rubber") for n in ("CH-122", "CH-123", "CH-136", "CH-137")], fixed=LIFT, view=(40, 22))
 
 def keep_clear():
