@@ -24,7 +24,7 @@ func run() -> void:
 	await stays_put()
 	expect(page()==["chest_base",1],"then to the second: "+str(page()))
 	await racked()
-	if await ride_route("side_beam_2",ROUND_Z):
+	if await ride_route("side_beam_2",ROUND_Z,Vector3.ZERO,0.0,[],[],second_ghost):
 		var off: Vector3=game.components.slot_point("chest_base",SECOND)-game.runtime.node("chest_base").global_position
 		expect(place(SECOND)=="installed" and hoist.action_error("down")==FULL,"the second beam is on, and Down waits for the rest: "+place(SECOND))
 		expect(absf(off.x+1.66)<.2 and absf(off.y)<.1 and absf(off.z)<.8,"across the frame from the first: "+str(off))
@@ -53,6 +53,12 @@ func racked() -> void:
 		expect(game.target.get("load")==body and said.contains("Lift the side beam with the crane."),"aimed at, it says how it goes: "+said.replace("\n"," / "))
 		driver.tap(KEY_E);await frames(3)
 		expect(body.global_transform.is_equal_approx(stands) and not game.model.hands_occupied(),"and hands leave it there")
+
+## The second beam's own place on the lift shows as the first's did.
+func second_ghost() -> bool:
+	await frames(3)
+	expect(ride.load_ghost.visible and ride.load_ghost.global_position.distance_to(ride.landing().origin)<.01 and ride.load_ghost.bounds().size.z>1.4,"the second beam's place on the lift shows: "+str(ride.load_ghost.bounds()))
+	return true
 
 func base() -> Dictionary:return game.model.assemblies.chest_base
 func place(uid: String) -> String:return str(game.model.items[uid].location)

@@ -58,6 +58,15 @@ static func _passable(equipment: Node, excluded: Array[RID]) -> Array[RID]:
 	result.append_array(rids)
 	return result
 
+## What takes away a thing that rolls or lies loose, standing at `place`; "" for anything else.
+static func away(model, body: Object, place: String) -> String:
+	var named: String = Names.obstacle(model,body)
+	if named in [Names.EQUIPMENT.parts_trolley,Names.EQUIPMENT.floor_hoist]:return "Roll the %s away from the %s."%[named,place]
+	if named == Names.EQUIPMENT.mobile_platform:return "Move the mobile platform away from the %s."%place
+	if named.is_empty() or not body is CollisionObject3D:return ""
+	if body.has_meta("hoist_load"):return "Lift the %s away from the %s with the floor hoist."%[Names.inline(named),place]
+	return "Move the loose %s away from the %s."%[Names.inline(named),place] if body.collision_layer & PARTS else ""
+
 const CRANE_IN_THE_WAY := "Move the crane clear."
 const HITS := "The %s hits the %s. Send it back."
 static func describe(equipment: Node, hit: Dictionary) -> Dictionary:

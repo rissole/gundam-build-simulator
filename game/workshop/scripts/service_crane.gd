@@ -1126,10 +1126,21 @@ func next_trip() -> String:
 	if _route_memo_depth>0:_route_memo = result
 	return result
 
+## The crane.aside trip builds (the chest's base) keep nobody waiting: with the manual on another
+## trip whose load waits, the crane goes for that one.
+func _passes_aside() -> bool:
+	var progress: Variant = game.get("manual_progress")
+	var page: Dictionary = progress.tracked() if progress != null else {}
+	if page.is_empty() or progress.status(str(page.owner),int(page.page)) == "locked":return false
+	var asked: String = page.definition.get("machine_scope",{}).get("service_crane",{}).get("task","")
+	return tasks.has(asked) and asked not in Layout.layout().crane.get("aside",[]) and _waiting(asked)
+
 func _choose_route() -> String:
 	if (station != "park" or str(motion).begins_with("go:")) and tasks.has(task) and _waiting(task) and _ready_error(task).is_empty():return task
+	var aside: Array = Layout.layout().crane.get("aside",[])
+	if not aside.is_empty() and not _passes_aside():aside = []
 	for step in Layout.layout().crane.get("order",tasks.keys()):
-		var waiting: Array = (step if step is Array else [step]).filter(func(key):return _waiting(key))
+		var waiting: Array = (step if step is Array else [step]).filter(func(key):return key not in aside and _waiting(key))
 		if waiting.is_empty():continue
 		for key in waiting:
 			if _ready_error(key).is_empty():return key

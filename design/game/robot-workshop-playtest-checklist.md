@@ -237,11 +237,11 @@ A new stage: the first two beams of the chest, flown with the crane from the che
 
 All items: **Load** "Chest base" (`./play.command -- --stage=chest_base`).
 
-- [ ] **Go to** CHEST BASE · STEP 1 OF 2, "First beam": it shows as soon as the stage loads. Ride the crane to the chest rack and take the beam that glows. **Judge:** did you find the way there without help? The straight way is shut by the upper gantry; the open one goes in front of it, past the left lift.
+- [ ] **Go to** CHEST BASE · STEP 1 OF 2, "First beam": it shows as soon as the stage loads. Ride the crane to the chest rack and take the beam that glows. **Judge:** did you find the way there without help? The straight way is shut; the crane's panel says to steer round the left lift.
 - [ ] Same step: land the beam on the chest lift. **Judge:** is it clear where the beam goes, and when it is down?
 - [ ] **Go to** STEP 2 OF 2, "Second beam". **Judge:** is a second trip with the same moves still fun?
 
-New text, to object to in play: "Chest base", "Crane both side beams onto the chest lift.", "First beam", "Crane the first side beam from the chest rack onto the chest lift.", "Second beam", "Crane the second side beam from the chest rack onto the chest lift.", "Raise the chest lift first.", "Set the first side beam on the chest lift first.", "Finish the chest base before you lower the lift.", and on a beam in the rack "Lift the side beam with the crane."
+New text, to object to in play: "Chest base", "Crane both side beams onto the chest lift.", "First beam", "Crane the first side beam from the chest rack onto the chest lift.", "Second beam", "Crane the second side beam from the chest rack onto the chest lift.", "Raise the chest lift first.", "Set the first side beam on the chest lift first.", "Finish the chest base before you lower the lift.", and on a beam in the rack "Lift the side beam with the crane." From the review: "Chest lift: Raise the lift" (new, in the step while the lift is down), "Open the upper gantry." → "Steer the crane round the left lift." (only where the load lies beside the gantry, not behind its opening), "Roll the parts trolley away from the chest lift." (new; the same for the floor hoist and the chest rack), "Move the mobile platform away from the chest lift.", "Move the loose … away from the chest lift.".
 
 ## Power core shell — 2026-12-26
 

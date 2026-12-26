@@ -88,6 +88,9 @@ def document():
                 slot.update(support_required=True, source_supports=[RIGGING], undo_requires_support=RIGGING)
             slots[uid] = slot
             if uid in flown:
+                if uid == ROOT_UID:  # Once it lies there, the lift stays up.
+                    objectives.append({"op": "operate", "machine": "chest_lift", "command": "up", "hide_when_met": True,
+                                       "completed_by": {"machine": "service_crane", "task": flown[uid], "phase": "released"}})
                 objectives += trip(flown[uid], None if uid == ROOT_UID else uid)
             elif objectives and objectives[-1]["op"] == "fit":
                 objectives[-1]["slots"].append(uid)

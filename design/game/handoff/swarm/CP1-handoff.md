@@ -34,7 +34,10 @@ From R1 3093e74a, `CH10-handoff.md`, "Base: final crane lifts". **Own frame** is
 ## A crane trip onto the lift, what CP3 learned
 - `rig_clearance` 1.5: with less the platform would hang in the floor. The deck stands .07 over the floor at the rack, so the player steps on and off; at the lift .70 to .84, off only, and the crane teleporter brings the player back.
 - The platform stands north-east of the load (`side`; the second beam's farther round, it lies deeper in the rack), clear of the rack beside it, of the pendant's post and, at the boarding place, of the upper gantry's band (z 22.8 to 24).
-- The way for the rider: in front of the gantry (z 20), west of the left lift, then north to the rack. Straight there, the ride says "Open the upper gantry."
+- The way for the rider: in front of the gantry (z 20), west of the left lift, then north to the rack. Straight there, the ride says "Steer the crane round the left lift." (`crane_ride.gd` `_way_round`: a place behind the gantry's line but beside its opening).
+- Before the crane comes down, at the rack and at the lift, `_way_down_error` looks for what rolls or lies loose where the platform or load lands, and names it. Fixed things are `ways_clear`'s business.
+- While the lift is down the first page's hidden row asks for it (`hide_when_met`), and its Up glows. The teleporter still works: nothing keeps the player from the crane.
+- `crane.aside` (all of `author_chest_build.py` `CRANES`): with the manual turned to another trip whose load waits, the crane passes these over, so the core never waits for the base.
 - The load keeps the turn it lay in all the way; what lies turned turns evenly while C lands it.
 - A part's solid must be open where the lift's keys come up through it (`SOLIDS`), or the landing is refused.
 
