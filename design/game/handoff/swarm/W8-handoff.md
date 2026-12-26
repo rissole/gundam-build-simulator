@@ -13,7 +13,7 @@ Hall axes, x and z. One L in the assembly stores' west half, bolted end to end b
 | A | -11.65 to -4.20 | 33.19 to 34.18 | north CH-221, 227 x2, 211; south 356, 205-L, -R, 206-L, -R, 132 x2, 131 x4, 202 x2 |
 
 - **Trestles:** against B1's back, x -12.54 to -11.54, z 24.0 to 25.3; 1.31 of lane to the wall.
-- **Floor hoist's home: `FLOOR_HOIST = [-8.80, 24.63, 90]`** (hook to the west), nose .04 from B1 before its own bay: x -10.01 to -7.79, z 24.18 to 25.08. No automatic crane route crosses it. The chest module flown low and straight at 1.1 m would; the ride has to tell the rider to raise the crane, not tried. It makes no island. `swarm/FH1` sets it and tries it; this branch has no hoist.
+- **Floor hoist's home: `FLOOR_HOIST = [-8.40, 24.63, 90]`** (the review moved it .40 east: at -8.80 its boom reached into B1) (hook to the west), nose .04 from B1 before its own bay: x -10.01 to -7.79, z 24.18 to 25.08. No automatic crane route crosses it. The chest module flown low and straight at 1.1 m would; the ride has to tell the rider to raise the crane, not tried. It makes no island. `swarm/FH1` sets it and tries it; this branch has no hoist.
 - Every crane piece lies or stands as it is lifted, open above, its middle at x -11.52 or further east. Magnets go on the flat tops, no eyes on crane pieces (CH8 on `swarm/R1`; not finished there).
 
 ## What limits them
@@ -61,3 +61,7 @@ What W8c found on paper, nothing changed:
 - CH-231 on the hoist: its top is at 2.15, the hook ends at 2.75.
 - Crane trips for the chest's own parts: none exist yet. The plan's booster rows B0, B1, P0, P1, BP must be planned again (`plan.py`).
 - `chest-parts.json` has the old carry classes and weights: `swarm/I1` brings them.
+
+## From the review
+- Aiming straight at CH-241-L, CH-131's third and fourth blocks or CH-202's second shows no prompt; their cards work. Fix with the chest's first steps.
+- The core stage has no room for one more island: the hoist must park with its hook low, joined to B1.
