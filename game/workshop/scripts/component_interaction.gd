@@ -21,6 +21,8 @@ var _unsure := []
 var _unplaced: Array[RID] = []
 var game: Node
 var held_body: WorkshopPart
+## What hangs on the floor hoist over its own place: like the part in hand, it doesn't hide the place.
+var hung_body: CollisionObject3D
 var presentation: Dictionary = {}
 var markers: Array[Dictionary] = []
 # Local target bounds move with their assembly, including authored targets that

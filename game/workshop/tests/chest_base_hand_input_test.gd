@@ -41,9 +41,10 @@ func undone() -> void:
 func floors(point: Vector3) -> Array:
 	var found: Array = []
 	var middle: Vector3 = game.equipment.get_equipment("chest_lift").global_position
+	# Straight in front of it too, as one stands before a window.
 	for out in [.45,.7,1.0]:
-		for x in [-1.03-out,-.8,-.4,0.0,.4,.8,1.03+out]:
-			for z in [-.75-out,-.5,-.25,0.0,.25,.5,.75+out]:
+		for x in [-1.03-out,-.8,-.4,0.0,.4,.8,1.03+out,point.x-middle.x]:
+			for z in [-.75-out,-.5,-.25,0.0,.25,.5,.75+out,point.z-middle.z]:
 				if absf(x) > 1.03 or absf(z) > .75:found.append(Vector3(middle.x+x,.05,middle.z+z))
 	found.sort_custom(func(a,b):return a.distance_squared_to(point) < b.distance_squared_to(point))
 	return found

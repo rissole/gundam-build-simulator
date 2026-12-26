@@ -28,7 +28,10 @@ func aim(action: String, where: Callable, feet: Vector3) -> bool:
 func bar() -> Vector3:return hoist.to_global(hoist.BAR+Vector3(.1,0,0))
 func handle() -> Vector3:return hoist.parts.Handle.global_transform*Vector3(0,.47,0)
 func knob() -> Vector3:return hoist.parts.Knob.global_transform*Vector3(0,.02,0)
-func eyes() -> Vector3:return (hoist.bodies[uid].global_transform if hoist.bodies.has(uid) else hoist._stands(uid))*Vector3(0,.03,0)
+func eyes() -> Vector3:
+	var bin: Node3D=game.bins[game.model.items[uid].kind]
+	if not hoist.bodies.has(uid) and bin.has_node("Standing"):return game.targeting._bin_point(bin)
+	return (hoist.bodies[uid].global_transform if hoist.bodies.has(uid) else hoist._stands(uid))*Vector3(0,.03,0)
 
 func push(code: Key, done: Callable, most := 600) -> void:
 	await aim("push",bar,behind())
@@ -67,7 +70,7 @@ func let_down(done: Callable, most := 900) -> void:
 func hook_on(feet: Vector3) -> void:
 	await aim("hook:",eyes,feet)
 	await driver.tap(KEY_E);await frames(5)
-	expect(hoist.load_uid==uid and hoist.seated and hoist._sling.visible,"one press brings the sling on: "+hoist.action_error("hook:"+uid))
+	expect(hoist.load_uid==uid and hoist.seated and hoist._sling.visible,"one press brings the sling on: %s %s %s %s"%[hoist.action_error("hook:"+uid),hoist.load_uid,game.hud.toast_label.text,shown()])
 
 func unhook(feet: Vector3) -> void:
 	await let_down(func():return hoist._slack()>.05)

@@ -6,26 +6,28 @@ extends "res://tests/kit/floor_hoist_section.gd"
 ## the way out of the rack).
 const RoundTrip=preload("res://tests/kit/save_roundtrip.gd")
 const BASE:="chest_base"
-const PAGE:="Rear feet"
+var page_title:="Rear feet"
 var said: Array[String]=[]
 
 func watch() -> void:
 	if not hoist.blocked_reason.is_empty() and not said.has(hoist.blocked_reason):said.append(hoist.blocked_reason)
 
 func run() -> void:
-	if not await begin(BASE):finish("CHEST_BASE_HOIST_INPUT");return
+	if not await begin(BASE):finish(named());return
 	hoist=game.equipment.get_equipment("floor_hoist")
 	expect(game.model.transfer_supported_assembly(BASE,game.model.assemblies[BASE].location.trim_prefix("support:"),"chest_lift_bed").is_empty(),"the first beam lies on the lift")
 	var manual: Array=game.runtime.definition(BASE).manual
-	var page: int=manual.find_custom(func(row):return row.title==PAGE)
+	var page: int=manual.find_custom(func(row):return row.title==page_title)
 	for before in page:
 		if not manual[before].slots.is_empty():Staging.fill(game,BASE,manual[before].slots);await frames(4)
 	var slots: Array=manual[page].slots
 	for sid in slots:
 		if not await bring(sid,sid==slots[-1]):break
-	expect(game.manual_progress.status(BASE,page)=="done",PAGE+" is done")
+	expect(game.manual_progress.status(BASE,page)=="done",page_title+" is done")
 	expect(game.model.integrity_errors().is_empty(),"the model holds")
-	finish("CHEST_BASE_HOIST_INPUT")
+	finish(named())
+
+func named() -> String:return "CHEST_BASE_HOIST_INPUT"
 
 func cue() -> Dictionary:
 	await frames(3)

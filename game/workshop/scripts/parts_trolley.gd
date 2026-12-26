@@ -498,7 +498,10 @@ func _place(kind: String, deck: String, point: Vector3) -> Dictionary:
 func action_error(action: String) -> String:
 	if game.paused:return "Resume the workshop first."
 	match action.get_slice(":",0):
-		"push":return "" if grip != 0 or not game.model.hands_occupied() else game.model.set_down_first()
+		"push":
+			if grip == 0 and game.model.hands_occupied():return game.model.set_down_first()
+			var hoist: Node = game.equipment.get_equipment("floor_hoist")
+			return hoist.holds_cart() if hoist != null else ""
 		"take":return "" if not game.model.hands_occupied() else game.model.set_down_first()
 		"store":return _store_error(action)
 		"load","back","fit":return _slide_error(action)
@@ -764,10 +767,13 @@ func heavy_sources(owner: String, sids: Array) -> Array[Dictionary]:
 		result.append({"bin":kind,"node":shown,"point":shown.global_transform*(_drawn(game.type_sources[kind]).box as AABB).get_center()})
 		beside = beside or _off_shelf(kind) <= BESIDE
 	if not result.is_empty() and grip==0 and not beside:
-		var eye: Vector3 = game.camera.global_position
-		var bar := _bar(1 if eye.distance_to(bars[1].global_position) < eye.distance_to(bars[-1].global_position) else -1)
+		var bar := _near_bar()
 		result.append({"push":true,"node":bar.node,"point":bar.point})
 	return result
+
+func _near_bar() -> Dictionary:
+	var eye: Vector3 = game.camera.global_position
+	return _bar(1 if eye.distance_to(bars[1].global_position) < eye.distance_to(bars[-1].global_position) else -1)
 
 ## An undone part goes back where it lay on the trolley: false, for its shelf, where that
 ## place is no longer free or the trolley has been pushed away since.

@@ -381,7 +381,8 @@ func can_see(point: Vector3, allowed: Array = [], allow_body_hit: bool = false, 
 	var excluded: Array[RID] = [game.player.get_rid()]
 	for body in game.bodies.values():
 		if body.held:excluded.append(body.get_rid())
-	if is_instance_valid(game.components.held_body):excluded.append(game.components.held_body.get_rid())
+	for body in [game.components.held_body,game.components.hung_body]:
+		if is_instance_valid(body):excluded.append(body.get_rid())
 	if allow_body_hit:
 		for receiver in allowed:
 			if not is_instance_valid(receiver):continue
@@ -617,7 +618,8 @@ func sight_refusal(point: Vector3, allowed: Array = [], allow_body_hit: bool = f
 	var excluded: Array[RID] = [game.player.get_rid()]
 	for body in game.bodies.values():
 		if body.held:excluded.append(body.get_rid())
-	if is_instance_valid(game.components.held_body):excluded.append(game.components.held_body.get_rid())
+	for body in [game.components.held_body,game.components.hung_body]:
+		if is_instance_valid(body):excluded.append(body.get_rid())
 	if allow_body_hit:
 		for receiver in allowed:
 			if is_instance_valid(receiver) and receiver is CollisionObject3D:excluded.append(receiver.get_rid())

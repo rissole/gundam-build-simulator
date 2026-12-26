@@ -43,10 +43,20 @@ PAGES = {
     "heads": [("Leg heads", [4, 4], "Drop a head into each leg post and stand a rib tenon in it.", [1, .7, .6], [0, 1, 0])],
     "headbolts": [("Leg head bolts", [4, 4], "Bolt each rib tenon to its leg head, with a washer under the bolt.", [1, .5, .6], [0, 1, 0])],
     "rods": [("Tie rods", [2, 2], "Screw a tie rod into each rear foot and pin it.", [1, .6, 1], [0, 1, 0])],
+    "spine": [("%s spine %s" % (nth, what), 1, "Crane the %s spine %s from the chest rack down over %s." % (nth.lower(), what, rod), [1, .6, 1], [0, 1, 0])
+              for nth, what, rod in (("First", "block", "the first tie rod"), ("Second", "block", "the second tie rod"), ("Third", "block", "the first tie rod"),
+                                     ("Fourth", "block", "the second tie rod"), ("First", "head", "the first tie rod"), ("Second", "head", "the second tie rod"))],
+    "spinenut": [("Spine nuts", [2, 2], "Set a washer and a nut on each tie rod through the window of its spine head.", [1, .4, .8], [0, 1, 0])],
+    "brackets": [("Ledge brackets", [4, 4], "Hold a ledge bracket to each leg head and screw it on.", [1, .5, .3], [0, 1, 0])],
+    "rails": [("Ledge rails", 4, "Hang a ledge rail on each side of the ledge brackets.", [1, .5, .6], [0, 1, 0])],
+    "tnuts": [("T-nuts", 6, "Push three T-nuts up into the slot under each ledge.", [1, -.4, .6], [0, 1, 0])],
+    "ledgepins": [("Ledge pins", 4, "Drive a long pin through the rails and the bracket at each end of the ledges.", [1, .5, .6], [0, 1, 0])],
 }
 # Where the player aims, off a piece's middle, in its own frame: what sinks into its place is
 # aimed at where it still shows.
-AIMS = {"ch-103": [0, .08, 0], "h-20060": [0, .035, 0]}
+AIMS = {"ch-103": [0, .08, 0], "h-20060": [0, .035, 0], "ch-112": [.085, 0, 0], "d-16250": [0, .14, 0]}
+# In the window of its spine head: just inside the opening, over the sill that hides a washer from the floor. [up, out]
+WINDOW = {"lg-w36": [.05, .08], "n-36": [.03, .08]}
 LIFT, RIGGING = "chest_lift_bed", "crane_rigging"
 # A support nobody sees: a stage that starts later passed the base over (scripts/chest_lift.gd).
 # `kept_out` tells the manual and the crane why it isn't there.
@@ -58,11 +68,17 @@ STANDS = [-7.4, -10.3, 10.4]
 CRANES = {"side_beam_1": (ROOT_UID, "First side beam", "chest_beam_rack_1"),
           "side_beam_2": ("CH-101__002", "Second side beam", "chest_beam_rack_2"),
           "cross_beam_1": ("CH-102__001", "First cross beam", "chest_cross_rack_1"),
-          "cross_beam_2": ("CH-102__002", "Second cross beam", "chest_cross_rack_2")}
+          "cross_beam_2": ("CH-102__002", "Second cross beam", "chest_cross_rack_2"),
+          **{"spine_block_%d" % n: ("CH-131__%03d" % n, "%s spine block" % nth, "chest_spine_rack_%d" % n) for n, nth in enumerate(("First", "Second", "Third", "Fourth"), 1)},
+          "spine_head_1": ("CH-132__001", "First spine head", "chest_head_rack_1"),
+          "spine_head_2": ("CH-132__002", "Second spine head", "chest_head_rack_2")}
 # The magnets' places on a piece's top, in its own frame (CP1-handoff.md, "Crane magnets of the
 # base"): on steel, the load's middle between them.
 POINTS = {"CH-101": {"beam_near": [0, .05, .68], "beam_far": [0, .05, -.68]},
-          "CH-102": {"beam_left": [-.4, .05, 0], "beam_right": [.4, .05, 0]}}
+          "CH-102": {"beam_left": [-.4, .05, 0], "beam_right": [.4, .05, 0]},
+          # The tie rod comes up between a block's two.
+          "CH-131": {"block_front": [0, .165, -.08], "block_rear": [0, .165, .08]},
+          "CH-132": {"head": [0, .3, 0]}}
 FLOWN = {number: chest_racks.lies(number) for number in POINTS}   # where they lie: [middle, turn]
 
 
@@ -91,15 +107,28 @@ BEAM = [[x0, x1, -.048, .05, z0, z1] for x0, x1, z0, z1 in
         [[-.17, .04, -.75, .75], [.15, .17, -.75, .75], [.04, .15, .335, .75], [.04, .15, -.165, .165], [.04, .15, -.75, -.335]]]
 # Its dovetails lie in the side beams, over the lift's pads.
 CROSS_BEAM = [[-.66, .66, -.048, .05, -.18, .18], [-.78, -.66, .002, .05, -.13, .13], [.66, .78, .002, .05, -.13, .13]]
+# A spine block and its head go down over the tie rod, 4 mm clear of the leg's head; the nut shows in the head's window.
+SPINE_BLOCK = [[x0, x1, -.193, .165, z0, z1] for x0, x1, z0, z1 in [[-.12, -.022, -.136, .136], [.022, .12, -.136, .136], [-.022, .022, -.136, -.022], [-.022, .022, .022, .136]]]
+SPINE_HEAD = [[x0, x1, -.298, -.121, z0, z1] for x0, x1, _, _, z0, z1 in SPINE_BLOCK] + [
+    [-.12, .12, .0, .3, -.136, .136], [-.12, -.045, -.121, 0, -.136, .136], [-.045, .12, -.121, 0, -.136, -.045], [-.045, .12, -.121, 0, .045, .136]]
 KEY_BLOCK = [[-.075, .075, .045, .08, -.13, .13], [-.06, -.043, -.078, .045, -.085, .085], [.043, .06, -.078, .045, -.085, .085],
              [-.043, .043, -.078, .045, -.085, -.063], [-.043, .043, -.078, .045, .063, .085]]
+
+
+def outward(source, up, out):
+    """A point up and out from the chest's middle line, in the piece's own frame."""
+    turn = math.radians(yaw(source))
+    out = math.copysign(out, source["position"][0])
+    return [round(out * math.cos(turn), 4), up, round(out * math.sin(turn), 4)]
 
 
 def solid(boxes):
     return [dict(type="box", position=[round((b[k]+b[k+1])/2, 4) for k in (0, 2, 4)], size=[round(b[k+1]-b[k], 4) for k in (0, 2, 4)]) for b in boxes]
 
 
-SOLIDS = {"ch-101": solid(BEAM), "ch-102": solid(CROSS_BEAM), "ch-103": solid(KEY_BLOCK)}
+SOLIDS = {"ch-101": solid(BEAM), "ch-102": solid(CROSS_BEAM), "ch-103": solid(KEY_BLOCK), "ch-131": solid(SPINE_BLOCK), "ch-132": solid(SPINE_HEAD)}
+# How far over its place a crane part comes down straight, if more than the crane's own half metre: over its rod.
+STRAIGHT = {"CH-131": 1.0, "CH-132": .9}
 
 
 def ride(task, command, **extra):
@@ -153,6 +182,8 @@ def document():
                 slot.update(support_required=True, source_supports=[HOIST], way=chest["ways"][uid][-1])
             if kind in AIMS:
                 slot["target_offset"] = AIMS[kind]
+            if kind in WINDOW:
+                slot["target_offset"] = outward(chest["sources"][uid], *WINDOW[kind])
             slots[uid] = slot
             if uid in flown:
                 if uid == ROOT_UID:  # Once it lies there, the lift stays up.
@@ -186,7 +217,7 @@ def document():
         seat = [round(a + b, 4) for a, b in zip(chest["sources"][uid]["position"], STANDS)]
         cranes.append({"task": task, "title": title, "load_uid": BUILD if uid == ROOT_UID else uid, "owner": BUILD,
                        "slot": "" if uid == ROOT_UID else uid, "secured": "" if uid == ROOT_UID else CRANES_SET % task, "support": support, "position": at, "rotation": [0, turn, 0],
-                       "seat": seat, "seat_rotation": [0, yaw(chest["sources"][uid]), 0], "points": POINTS[number(uid)]})
+                       "seat": seat, "seat_rotation": [0, yaw(chest["sources"][uid]), 0], "points": POINTS[number(uid)], **({"straight": STRAIGHT[number(uid)]} if number(uid) in STRAIGHT else {})})
     first, parts = CRANES["side_beam_1"][2], {task: load for task, load in CRANES.items() if load[0] != ROOT_UID and load[0] in slots}
     waits = {uid: support for uid, _, support in parts.values()}
     return {"version": 1, "about": "Generated by tools/author_chest_build.py from chest-parts.json.",

@@ -43,7 +43,8 @@ JOINS = {"chest_rack_b1": [[26.83, 10.13, 10.17], [26.83, 10.81, 10.86]],
          "chest_rack_c": [[33.18, 10.13, 10.17], [33.18, 10.505, 10.545], [33.18, 11.57, 11.53]]}
 A_FRONT = -10.0    # row A's front line begins beside rack C, whose end stands against the row
 FRONT_LINE = [("CH-221", LIES), ("CH-227", LIES), ("CH-211", AS_BUILT)]
-BACK_LINE = ["CH-356", "CH-205-L", "CH-205-R", "CH-206-L", "CH-206-R", "CH-132", "CH-131", "CH-202"]
+# The spine first, west of the backpack's stand: its rider hangs over the walkway south of the row.
+BACK_LINE = ["CH-131", "CH-132", "CH-205-L", "CH-205-R", "CH-206-L", "CH-206-R", "CH-356", "CH-202"]
 # A module, or its rider, taken low and straight off its stand crosses these: nothing stands higher there.
 LOW_RIDES = [((-7.86, -4.20, 33.19, 34.18), 1.04)]
 PAIRS = {"CH-227", "CH-107"}   # one on top of the other
@@ -52,7 +53,8 @@ PAIRS = {"CH-227", "CH-107"}   # one on top of the other
 BESIDE = {"CH-101", "CH-102"}
 CLOSE = .04        # between those two
 # What the crane's own trips take (author_chest_build.py), in the order the pieces lie: those aren't stock.
-TRIPS = {"CH-101": ["side_beam_1", "side_beam_2"], "CH-102": ["cross_beam_1", "cross_beam_2"]}
+TRIPS = {"CH-101": ["side_beam_1", "side_beam_2"], "CH-102": ["cross_beam_1", "cross_beam_2"],
+         "CH-131": ["spine_block_1", "spine_block_2", "spine_block_3", "spine_block_4"], "CH-132": ["spine_head_1", "spine_head_2"]}
 LEANS = {"CH-205-L": .72, "CH-205-R": .72, "CH-206-L": .72, "CH-206-R": .72, "CH-231": 1.30}  # the rail's height over the bed
 HOIST_BAY = (23.93, 25.32)
 UPPER = 1.38       # the bottom plate's underside: a sling and a lift clear over the feet below it
@@ -133,7 +135,7 @@ def row(rack, numbers, at, back, **extra):
 
 
 def row_a():
-    return row("chest_rack_a", FRONT_LINE, A_FRONT, False)+row("chest_rack_a", [(n, AS_BUILT) for n in BACK_LINE], RACKS["chest_rack_a"][0], True)
+    return row("chest_rack_a", FRONT_LINE, A_FRONT, False)+row("chest_rack_a", [(n, AS_BUILT) for n in BACK_LINE], RACKS["chest_rack_a"][0]+.03, True)
 
 
 def rack_c():

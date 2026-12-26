@@ -86,8 +86,11 @@ ROUTINE = (
     'chest_storage_test',  # Aisle 6's new half: every chest part on its shelf taken by real input from the aisle, the machine's ones refused by name (I1).
     'chest_base_cross_input_test',  # The chest base's cross beams flown from the chest rack into the side beams by real input.
     'chest_base_hoist_input_test',  # The chest base's rear feet hung on the floor hoist and rolled into the base by real input.
+    'chest_base_posts_input_test',  # The chest base's leg posts off their shelf in aisle 6 on the hoist's lift pin, out of the aisle, over their blades and home by real input.
     'chest_base_trolley_input_test',  # The chest base's keel and flange floors from their shelves over the parts trolley into the base by real input.
     'chest_base_legs_input_test',  # The chest base's hand-built leg pages, from the feet's pins to the tie rods, by real input.
+    'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
+    'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods by real input.
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift, and Z.
     'leg_engine_storage_test',  # Aisles 1 and 5: both calf engines' parts on their shelves, each seen and taken by real input (EN2).
     'core_shell_input_test',  # The core shell by real input: INSERT, the narrow keel rail onto the saddles and off, all three pages, refusals, undo, save and load.
@@ -317,8 +320,11 @@ STAGED = {
     'chest_base_input_test': 'chest_base',
     'chest_base_cross_input_test': 'chest_base',
     'chest_base_hoist_input_test': 'chest_base',
+    'chest_base_posts_input_test': 'chest_base',
     'chest_base_trolley_input_test': 'chest_base',
     'chest_base_hand_input_test': 'chest_base',
+    'chest_base_ledges_input_test': 'chest_base',
+    'chest_base_spine_input_test': 'chest_base',
     'chest_base_legs_input_test': 'chest_base',
     'chest_base_refusals_input_test': 'chest_base',
     'chest_lift_ground_test': 'foot',

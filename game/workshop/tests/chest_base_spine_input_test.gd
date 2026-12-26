@@ -1,0 +1,23 @@
+extends "res://tests/kit/crane_ride_check.gd"
+## The chest base's spine by real input: a block and a head from the chest rack's row A,
+## down over the first tie rod. What comes before, and the trips between, are supplied.
+const BASE := "chest_base"
+const TRIPS := {"spine_block_1":"CH-131__001","spine_block_4":"CH-131__004","spine_head_1":"CH-132__001"}
+## West of the left lift, the platform south of the hook clear of the closed gantry.
+const ROUND_Z := 17.0
+
+func run() -> void:
+	if not await start(BASE):finish_as("CHEST_BASE_SPINE_INPUT");return
+	bind()
+	expect(game.model.transfer_supported_assembly(BASE,"chest_beam_rack_1","chest_lift_bed").is_empty(),"the first side beam lies on the lift")
+	var manual: Array=game.runtime.definition(BASE).manual
+	for trip in TRIPS:
+		var uid: String=TRIPS[trip]
+		for page in manual.find_custom(func(row):return row.slots.has(uid)):
+			if not manual[page].slots.is_empty():Staging.fill(game,BASE,manual[page].slots)
+		await frames(6)
+		expect(crane.next_trip()==trip and crane._ready_error(trip).is_empty(),"the crane goes for it next: "+crane.next_trip()+" "+crane._ready_error(trip))
+		ends_clear([trip],BASE);ways_clear([trip],BASE)
+		if not await ride_route(trip,ROUND_Z):break
+		expect(game.model.items[uid].location=="installed" and game.model.assemblies[BASE].slots[uid]==uid,uid+" is on its rod")
+	finish_as("CHEST_BASE_SPINE_INPUT")
