@@ -25,7 +25,7 @@ const WALL_PAINT := {
 	"slate": "344454",
 	"blue": "304354",
 }
-const PAINT = {"wall":WALL_PAINT[WALL_FINISH],"plinth":"3c4753","floor":"1f2731","joint":"11161b","roof":"28343f",
+const PAINT = {"wall":WALL_PAINT[WALL_FINISH],"plinth":"3c4753","floor":"12171e","joint":"080a0d","roof":"28343f",
 	"frame":"465b73","girt":"354454","door":"55616a","purlin":"2a3c50","duct":"a3adb6"}
 const AMBIENT = .52
 const KEY = .34
