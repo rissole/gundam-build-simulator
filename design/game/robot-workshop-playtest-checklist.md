@@ -17,6 +17,7 @@ From the review of aisles 1, 3 and 4 (batch 22), small, not fixed:
 - [ ] FA-102 (1.35 m) and PV-511 (0.78 m) are wider than the gap between their shelf posts (1.27 and 0.75 m): pulled straight out they cross a post.
 - [ ] FA-401-L cuts through the gate post beside it (before the new shelving too).
 - [ ] PV-102-R gives no E from one spot, (2.3, -6.75), where the old shelf did; 28 other spots work.
+- [x] **Lift landings (user, 2026-12-26): no safety gates.** The four upper landings stay open to the shaft when the car is elsewhere (a fall of about 1 m).
 
 ## Open now (as of 2026-12-18)
 
