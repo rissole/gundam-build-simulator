@@ -228,6 +228,7 @@ func _straight_ahead() -> Dictionary:
 	var found := {}
 	var nearest := INF
 	for kind in game.storage.see_through if game.get("storage") != null else []:
+		if not game.bins.has(kind):continue
 		var bin: Node3D = game.bins[kind]
 		var to_bin: Transform3D = bin.global_transform.affine_inverse()
 		var eye: Vector3 = to_bin*game.camera.global_position
