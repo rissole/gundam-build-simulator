@@ -220,6 +220,21 @@ func controls() -> Array[Dictionary]:
 	if in_pit():
 		var at := Vector3(data.ladder.x,maxf(-.45,plate.position.y+.15),float(data.pit[2])+.015)
 		result.append(control_entry(ladder,"climb","Pit ladder",.25,{"point":global_transform*at,"verb":"Climb out"}))
+	result.append_array(_last_piece())
+	return result
+
+## Built as far as it goes, the base has no open connection to aim at and the manual has gone
+## on: aimed at itself, Z still takes off what the hands put on last.
+func _last_piece() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if _base_at() != BED or game.model.hands_occupied() or not game.model.milestone(BASE,"ready"):return result
+	var last: Dictionary = game.model.assemblies[BASE].history.back() if not game.model.assemblies[BASE].history.is_empty() else {}
+	if last.is_empty() or game.model.slot_definition(BASE,last.slot).get("support_required",false):return result
+	var body: Node3D = game.runtime.node(BASE)
+	if game.camera.global_position.distance_to(body.global_position) > game.SNAP_DISCOVERY_RANGE:return result
+	var hit: Dictionary = game.targeting.pickup_surfaces.aim_hit(body,game.camera,game.SNAP_DISCOVERY_RANGE)
+	if hit.is_empty():return result
+	result.append(control_entry(body,"undo_base",game.build_label(BASE),.05,{"point":hit.point,"allowed":[body],"allow_body_hit":true,"undoes":BASE,"held_key":"Z","verb":"Undo"}))
 	return result
 
 ## Its open pit stops what has wheels; the button that closes it glows.
@@ -228,6 +243,7 @@ func refusal_controls(reason: String) -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if action in ["up","down"]:return _obstruction(1 if action == "up" else -1)
+	if action == "undo_base":return ""
 	if action != "climb":return super(action)
 	if not in_pit():return "Climb out from the lowered plate."
 	var out := _way_out()
