@@ -32,3 +32,24 @@ Clear height above the piece: CH-201 .52, CH-204 .63, CH-222 .74, CH-251 .46 up 
 ## Not proven
 - Crane reach at x under -11; crane trips over the rows; stages after `right_leg_build`.
 - The plan's booster rows BP, B0, B1, P0, P1 clash with the moved stands and the exit: to be planned again before the boosters, `plan.py`.
+
+## Checkpoint: first build run (no code written)
+
+Stopped at the context limit after reading. Start here.
+
+### Needs a decision before this can pass
+- **Layout limits.** A fresh boot measures 75 islands and 19 gaps: the limit of 73 plus the chest lift's 2, so no slack. A free-standing rack with .75 all round is its own island: A, B1 and B2 make 78, which fails `workshop_smoke_test`. One shared body would still make 76 and only hide the racks from the count. Either the limit (or a `machines` allowance) rises for the racks, or they don't stand free.
+
+### Coordinates that don't fit
+- **Rack B's depth.** CH-367 is 1.43 long and CH-134 1.44, in a 1.10 rack. B2's two top bands side by side with CH-127 need 1.25. Proposed: B at z 24.42 to 25.87 (1.45). The chest stand keeps .75; 2.22 m plus the 1.0 aisle stays in front.
+- **B1's x.** Left shin stock (fresh boot) reaches z 22.48 at x -10.82 to -10.18, where a 2.25 hoist in front of B1 would stand. Proposed: B1 x -11.9 to -9.0, hoist bay at its west end. The hoist at the CH-367 slots may still overlap it by about .3: not checked.
+
+### Found for the build
+- Card sheet: `assets/lettering/chest.png` and `regions.json` hold none of the 27 floor numbers. Extend `tools/author_lettering.py`, regenerate, reimport.
+- Cards need their own MultiMesh per rack: joined to `storage.cards["chest"]`, the batch spans the hall and its 14 m `visibility_range_end` (from the batch middle) would likely hide them.
+- Bins: `storage._new_bin(parent,kind,"chest",at,false)`; a bin is offered only from its +Z side, so turn north-facing bins by PI. Name the next copy to be taken `ShelfPart` and move it down the places as the count drops; other copies are siblings. Hook it where `part_storage.refresh` sets `prop.visible`. The outline is a child of the mesh and follows it.
+- `chest-parts.json` still gives CH-354 and CH-355 to the hoist (this page and R1's eyes table say crane). B2 can satisfy both: nothing over them, middles within .85 of the front.
+- Every hoist piece here has two eyes: .67 plus .08 lift above it.
+- Turns: CH-107, CH-363, CH-354 yaw 90 (long side along x). CH-105, CH-137, CH-134 are flat as built: on the long edge, length along z. CH-364 is already upright: yaw 90.
+- The crane code clamps nothing; travel follows runways x -12.5 to 25.3 and z -8 to 38. Row A from x -11.9 is inside; the columns at x -12.5 are at z 19 and 37, clear of it.
+- Row A's and rack B's ground is empty in the fresh and `right_leg_build` measures apart from the shin and fork stock in front of B.
