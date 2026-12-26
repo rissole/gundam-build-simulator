@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chest_storage  # noqa: E402  aisle 6's new half
+import chest_racks  # noqa: E402  the chest's largest pieces, on the open floor
 import core_storage  # noqa: E402  the power core's shelves and waiting rack
 import foot_sources as fs  # noqa: E402  FA-02 foot frames, bounds and crane points
 import workshop_zones as zones  # noqa: E402  zone grid and anchors
@@ -858,6 +859,8 @@ def contract():
                            locks={"yaw":[0,1.37,-.70],"lean":[.92,1.70,0]}),
         parts_hall=parts_hall(),
         core_rack=core_rack(),
+        chest_racks=chest_racks.rows(),
+        chest_trestles=chest_racks.trestles(),
         orientation=orientation(),
         chest_lift=chest_lift(),
         mobile_platform=dict(size=[1.6,3.6], deck_size=[1.2,2.2], heights=[.45,2.4],

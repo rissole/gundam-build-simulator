@@ -253,6 +253,9 @@ def units(layout, hip):
             out[uid] = Unit(uid, zone, title)
         return out[uid]
 
+    import chest_racks
+    for uid, bounds in chest_racks.footprints().items():
+        unit(uid, "stores" if uid == "chest_trestles" else "assembly_stores").add(tuple(bounds), 1.4)
     for solid in W["solids"]:
         if not solid.get("solid", True):
             continue

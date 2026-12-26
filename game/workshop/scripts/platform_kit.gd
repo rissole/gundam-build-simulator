@@ -36,6 +36,7 @@ const ROLES := {
 	"bronze": ["a9793a",3,.001],     # nuts and bushes
 	"stripe": ["222526",1,.001],     # the black of a hazard stripe
 	"copper": ["aa6840",3,.001],     # windings
+	"wood": ["8f6b42",0,.003],       # the build trestles' timbers
 }
 ## Platform dimensions (language B6, kit R1/R3/S1/D1).
 const RAIL_TOP := 1.10

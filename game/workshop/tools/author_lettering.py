@@ -222,6 +222,9 @@ def bake(prefix, check):
             if family:
                 wide = column['type'] == 'd' or (column['type'] == 'c' and column['section'] in hall['furniture']['sections'])
                 orders[column['section']][family] = 300 if wide else 90 if column['type'] == 'g' else 120 if column['type'] in ('h', 'w', 'f') else 200
+    # The chest's racks on the open floor: a slot has the narrow card.
+    for place in workshop['chest_racks']['places']:
+        orders['chest'][place['number']] = 120 if place['bed'] == 'slot' else 200
     for drawer in hall['fasteners']['drawers']:
         if drawer['family']:
             orders['fasteners'][drawer['family']] = {'small': 120, 'medium': 160, 'large': 300}[drawer['size']]
