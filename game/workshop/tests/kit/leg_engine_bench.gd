@@ -201,8 +201,11 @@ func fitted(sid: String, title: String) -> bool:
 
 ## What is built in both hands, and back on its bench.
 func lifted() -> void:
-	var point := middle(BUILD)
-	await aim("in front of "+str(bench.title)+", at the engine",point,Vector3(point.x,.025,float(bench.z1)+.6))
+	# Its middle offers the next part's place; the bulkhead's rim is the engine itself.
+	for rim in [Vector3.ZERO,Vector3(.27,0,0),Vector3(-.27,0,0),Vector3(0,0,.27)]:
+		var point: Vector3 = middle(BUILD) if rim == Vector3.ZERO else game.bodies[BUILD].global_transform*rim
+		await aim("in front of "+str(bench.title)+", at the engine",point,Vector3(point.x,.025,float(bench.z1)+.6))
+		if aimed("assembly","build",BUILD):break
 	expect(aimed("assembly","build",BUILD),"aiming at the engine targets it: "+told())
 	driver.tap(KEY_E)
 	await frames(3)
