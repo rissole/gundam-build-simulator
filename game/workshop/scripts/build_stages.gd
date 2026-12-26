@@ -816,6 +816,14 @@ func _leg_build(side: String, calf := false) -> String:
 		if not error.is_empty():return error
 	var carrier=_equipment("foot_carrier");var rail=_equipment("leg_rail")
 	var trips := leg_trips(side)
+	# Some armour (such as both knee covers) already fits when the spar is in.
+	# Leave the whole Left calf chapter for the player at either engine start.
+	var later := {}
+	if side=="left" and not calf:
+		for chapter in game.manual_progress.chapters():
+			if chapter.id!="left_calf":continue
+			for page in chapter.steps:
+				for sid in page.definition.get("slots",[]):later[sid]=true
 	if calf:
 		error=_fit_engines()
 		if not error.is_empty():return error
@@ -836,7 +844,7 @@ func _leg_build(side: String, calf := false) -> String:
 		# there goes on, never before; the rest once the leg is front up again.
 		var rear_up: bool=crane.tasks[trip].get("leg_pose","")=="rear_up"
 		if rear_up:supply_rig(crane,false)
-		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up and not sid in THIGH_RUNS and not (side=="left" and sid.contains("_front_stay"))))
+		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up and not sid in THIGH_RUNS and not later.has(sid)))
 		error=_shut_latches(owner)
 		if error.is_empty() and rear_up:error=_knee_cylinders()
 		if not error.is_empty():return error

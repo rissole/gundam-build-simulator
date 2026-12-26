@@ -20,6 +20,8 @@ func engage(label: String) -> bool:
 	return true
 
 func exercise() -> void:
+	for sid in ["outer_front_stay","inner_front_stay","outer_cover","inner_cover"]:
+		expect(not filled(sid),"Left calf starts before "+sid)
 	for key in ["upper_engine","lower_engine"]:
 		var uid: String = crane.tasks[key].load_uid
 		var source: Transform3D = crane.layout.crane_contract(key).source_pose
