@@ -25,6 +25,7 @@ ROUTINE = (
     'crane_ride_head_test',  # The head's five pieces ridden from behind the gantry to the Heavy Module Bay (crane ride clearance).
     'chest_lift_ground_test',  # Nothing stands in the chest lift's ground in any stage of the picker.
     'chest_lift_guard_input_test',  # What stops the chest lift and the open pit's edge; a save on its moving plate.
+    'floor_hoist_edge_input_test',  # A part on the floor hoist swung onto low crates, the mobile platform and the parts trolley: never inside, S and the pump take it off, not stood on what rolls.
     'floor_hoist_input_test',  # The floor hoist by real input: rolled, pumped, a part hooked, carried, saved and set down.
     'floor_hoist_rack_input_test',  # A part hooked out of an open-fronted rack under a deck, drawn out touching nothing, stood on the floor.
     'floor_hoist_stops_input_test',  # What stops the floor hoist: the player under its arm, the open pit, a crate; its part on the lift's plate.
@@ -307,6 +308,7 @@ STAGED = {
     'chest_lift_ground_test': 'foot',
     'chest_lift_guard_input_test': 'foot',
     'chest_lift_input_test': 'foot',
+    'floor_hoist_edge_input_test': 'foot',
     'floor_hoist_input_test': 'foot',
     'floor_hoist_rack_input_test': 'foot',
     'floor_hoist_stops_input_test': 'foot',

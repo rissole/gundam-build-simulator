@@ -65,6 +65,11 @@ const SWING_MOST := .30
 const YAW_PULL := 5.0
 const YAW_DAMPING := 2.2
 const CLEAR := .004
+## How far into the part its own hull stays under it, how much of its lean a part gets back in a second,
+## and how far the machine has to get before a reason goes.
+const SKIN := .001
+const LEAN_BACK := 2.5
+const GOT_AWAY := .03
 const READY := Color("5fe08a")
 
 var data: Dictionary
@@ -98,6 +103,9 @@ var _drift := Vector2.ZERO
 var _yaw := 0.0
 var _yaw_speed := 0.0
 var _yaw_from := 0.0
+## Where the machine was when the part was last moved, and how much of the chain's lean the part has: 0 upright.
+var _swung_at := Transform3D.IDENTITY
+var _lean := 0.0
 var _feet := Vector3.ZERO
 var _dirty := true
 var _sling: Node3D
@@ -112,6 +120,8 @@ var _voices: Dictionary = {}
 var _rolled := 0.0
 var _pressed := 0.0
 var _why := ""
+var _held_why := ""
+var _got := 0.0
 var _asked: Dictionary = {}
 
 func setup(workshop: Node3D, layout: Node) -> void:
@@ -443,21 +453,50 @@ func _hang() -> Transform3D:return Transform3D(Basis(Vector3.UP,_yaw),_bob)
 
 func _swing(delta: float) -> void:
 	if load_uid.is_empty():return
-	if seated:laid[load_uid] = _hang();return
+	var from := _swung_at;_swung_at = global_transform
+	if seated:laid[load_uid] = _hang();_lean = 0.0;return
 	var top := hook();var reach := _reach(load_uid)
 	var off := _flat(_bob-top)
 	_drift += (-off*9.8/(reach+.15)-_drift*DAMPING)*delta
 	off = (off+_drift*delta).limit_length(SWING_MOST)
-	var was := _hang()
-	_bob = Vector3(top.x+off.x,top.y-sqrt(maxf(reach*reach-off.length_squared(),.01)),top.z+off.y)
 	var goal := global_rotation.y+_yaw_from
 	_yaw_speed += (wrapf(goal-_yaw,-PI,PI)*YAW_PULL-_yaw_speed*YAW_DAMPING)*delta
-	_yaw += _yaw_speed*delta
-	# Against something it stops and swings back, never into it.
-	if not _hang().is_equal_approx(was) and _load_depth(_hang()) > _load_depth(was):
-		_bob = Vector3(was.origin.x,_bob.y,was.origin.z);_yaw -= _yaw_speed*delta
+	var was := _hang();var stuck := _load_depth(was)
+	var free := _hung(_flat(top)+off,_yaw+_yaw_speed*delta)
+	if not _swings_to(free,was.origin.y,stuck):
+		# At something's side it goes only where the machine takes it: _drive and the pump found that way clear.
 		_drift *= -BOUNCE;_yaw_speed *= -BOUNCE
-	laid[load_uid] = _hang()
+		var taken := global_transform*from.affine_inverse()*was
+		if not _swings_to(_hung(_flat(taken.origin),taken.basis.get_euler().y),was.origin.y,stuck):_bob = was.origin
+	laid[load_uid] = _hang();_find_lean(delta)
+
+## The part hanging at the chain's whole length, its balance point over `at`.
+func _hung(at: Vector2, yaw: float) -> Transform3D:
+	var top := hook();var reach := _reach(load_uid);var off := at-_flat(top)
+	return Transform3D(Basis(Vector3.UP,yaw),Vector3(at.x,top.y-sqrt(maxf(reach*reach-off.length_squared(),.01)),at.y))
+
+## Moves the part to `to`, or up to `high` over it if it comes down on something there: it slides on that, the chain slack.
+func _swings_to(to: Transform3D, high: float, stuck: float) -> bool:
+	if _load_depth(to) > stuck:
+		var low := to.origin.y
+		if high <= low or _load_depth(to.translated(Vector3.UP*(high-low))) > stuck:return false
+		for i in 7:
+			var middle := (low+high)/2
+			if _load_depth(to.translated(Vector3.UP*(middle-to.origin.y))) > stuck:low = middle
+			else:high = middle
+		to.origin.y = high
+	_bob = to.origin;_yaw = to.basis.get_euler().y
+	return true
+
+## As it is drawn: leaning with the chain, but not into what it is beside or on.
+func _drawn(lean: float) -> Transform3D:
+	var chain := (hook()-_bob).normalized()
+	return Transform3D(Basis(Quaternion(Vector3.UP,Vector3.UP.slerp(chain,lean) if lean > 0.0 else Vector3.UP))*Basis(Vector3.UP,_yaw),_bob)
+
+func _find_lean(delta: float) -> void:
+	var most := 0.0 if _bob.y > _hung(_flat(_bob),_yaw).origin.y+.002 else minf(_lean+LEAN_BACK*delta,1.0)
+	while most > .01 and _load_depth(_drawn(most)) > 0.0:most *= .6
+	_lean = most if most > .01 else 0.0
 
 func _own(player := false) -> Array[RID]:
 	var own: Array[RID] = [body.get_rid()]
@@ -465,7 +504,7 @@ func _own(player := false) -> Array[RID]:
 	if bodies.has(load_uid):own.append(bodies[load_uid].get_rid())
 	return own
 
-## The solids it moves with, at `pose` and `rise` higher: [box, transform].
+## The solids it moves with, at `pose` and `rise` higher: [box, transform], and true for the part on the hook.
 func _hulls(pose: Transform3D, rise: float) -> Array:
 	var result: Array = []
 	for group in solids:
@@ -477,7 +516,7 @@ func _hulls(pose: Transform3D, rise: float) -> Array:
 
 func _load_hull(at: Transform3D, rise := 0.0) -> Array:
 	var box := _box(load_uid)
-	return [box.size-Vector3(.01,.02,.01),at*Transform3D(Basis.IDENTITY,box.get_center()+Vector3.UP*(rise+.011))]
+	return [box.size-Vector3.ONE*SKIN*2,at.translated(Vector3.UP*rise)*Transform3D(Basis.IDENTITY,box.get_center()),true]
 
 func _load_depth(at: Transform3D) -> float:return _deep([_load_hull(at)])
 
@@ -492,12 +531,28 @@ func _deep(hulls: Array) -> float:
 	for hull in hulls:
 		var query := PhysicsShapeQueryParameters3D.new();var shape := BoxShape3D.new();shape.size = hull[0]
 		query.shape = shape;query.transform = hull[1];query.collision_mask = PhysicsLayers.ALL;query.exclude = own
+		if hull.size() > 2:shape.margin = 0.0
 		var hits := space.intersect_shape(query,1)
+		if hits.is_empty() and hull.size() > 2:hits = _edge_hits(hull,own)
 		if hits.is_empty():continue
 		if _met == null:_met = hits[0].collider
 		var pairs := space.collide_shape(query,8);deepest = maxf(deepest,.0001)
 		for i in range(0,pairs.size(),2):deepest = maxf(deepest,pairs[i].distance_to(pairs[i+1]))
 	return deepest
+
+## The physics rounds the edges of its boxes, by up to a centimetre: the part's own edges are run past them as rays, which see them sharp.
+func _edge_hits(hull: Array, own: Array[RID]) -> Array[Dictionary]:
+	var result: Array[Dictionary] = [];var space := get_world_3d().direct_space_state
+	for along in 3:
+		for side in 4:
+			var from: Vector3 = hull[0]/2
+			if side & 1:from[(along+1)%3] *= -1
+			if side & 2:from[(along+2)%3] *= -1
+			var to := from;to[along] *= -1
+			var query := PhysicsRayQueryParameters3D.create(hull[1]*from,hull[1]*to,PhysicsLayers.ALL,own);query.hit_from_inside = true
+			var hit := space.intersect_ray(query)
+			if not hit.is_empty():return [hit] as Array[Dictionary]
+	return result
 
 func _in_the_way(pose: Transform3D, rise: float) -> String:
 	# Up, a finger's breadth is kept: the hulls are a little smaller than the machine.
@@ -529,20 +584,28 @@ func _drive(delta: float) -> void:
 		if gripped:_step_in(delta);_free()
 		return
 	var stuck := _depth(global_transform);_why = ""
+	var before := global_transform
 	for way in [[1.0,spin],[.6,.5],[.6,-.5],[1.0,0.0],[0.0,spin],[.3,0.0]]:
 		if way[0] == 0.0 and spin == 0.0:continue
 		if way[0] == .6 and (absf(speed) < .2 or spin != 0.0 or _depth(_moved(speed*delta*2,0.0)) == 0.0):continue
 		if not _try(speed*way[0]*delta,way[1]*delta,stuck):continue
 		if way[0] < .6:_bump()
 		if way[1] == 0.0:spin = 0.0
-		if gripped:_step_in(delta);_free()
+		if not gripped:return
+		_step_in(delta);_got += before.origin.distance_to(global_position)+absf(way[1]*delta)
+		if _pressed == 0.0 or _got > GOT_AWAY:_free()
+		else:_press(delta)
 		return
-	_bump();spin = 0.0
-	if not gripped:return
-	_pressed += delta
-	if _pressed > HELD_UP:blocked_reason = _why
+	_bump();spin = 0.0;_got = 0.0
+	if gripped:_press(delta)
 
-func _free() -> void:_pressed = 0.0;blocked_reason = ""
+func _free() -> void:_pressed = 0.0;_got = 0.0;blocked_reason = ""
+
+## Creeping up to a thing and off it again is still being held up by it.
+func _press(delta: float) -> void:
+	if not _why.is_empty():_held_why = _why
+	_pressed += delta
+	if _pressed > HELD_UP:blocked_reason = _held_why
 
 func _bump() -> void:
 	if absf(speed) > .6:_say("clunk",-10)
@@ -649,9 +712,8 @@ func _pose_load() -> void:
 	if near.is_empty() or hooked and not (laid.has(near) and bodies.has(near)):return
 	var at := _stands(near);var top := hook()
 	if hooked:
-		# Hanging, the part leans with the chain.
 		var chain := (top-_bob).normalized()
-		if not seated:at.basis = Basis(Quaternion(Vector3.UP,chain))*at.basis
+		if not seated:at = _drawn(_lean)
 		_set_body(near,at)
 		# The ring stays on the hook; each leg goes to its own eye, straight if that takes its whole length.
 		_sling.global_transform = Transform3D(Basis(Quaternion(Vector3.UP,chain))*Basis(Vector3.UP,_yaw),top)
