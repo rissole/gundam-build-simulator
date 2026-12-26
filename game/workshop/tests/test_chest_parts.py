@@ -70,7 +70,9 @@ class ChestParts(unittest.TestCase):
         off = {}
         for name, kind in self.kinds.items():
             row = self.list[plain(kind["family"])]; box = kind["collision_shapes"][0]
-            self.assertEqual((name, kind["short_title"].replace("\u00d7", "x"), kind["finish"], kind["carry"]), (kind["family"].lower(), row["name"].replace("\u00d7", "x"), row["finish"], row["carry"]))
+            # The list pockets by size; what weighs over 3.5 kg goes in the hand instead. Nothing else may differ.
+            carry = "hand" if row["carry"] == "pocket" and kind["kg"] > 3.5 else row["carry"]
+            self.assertEqual((name, kind["short_title"].replace("\u00d7", "x"), kind["finish"], kind["carry"]), (kind["family"].lower(), row["name"].replace("\u00d7", "x"), row["finish"], carry))
             low = 1000 * (box["position"][1] - box["size"][1] / 2); high = 1000 * box["size"][1] + low; spec = kind.get("standard_hardware", {})
             if spec.get("form") == "socket_cap_screw": wrong = abs(low + spec["length"]) > .1 or abs(high - spec["head_height"]) > .1      # the origin lies under its head
             elif "length" in spec: wrong = abs(high - low - spec["length"]) > .1
