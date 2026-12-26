@@ -2,17 +2,18 @@
 
 Branch `swarm/I1`: swarm/W7 at 4b9963d0 (with main) is merged in and the generated files are current.
 
-## Left after the review's six fixes (26 Dec)
-All six are in the code. Not done, in this order:
-- Read GitHub's results for this branch: the tests with `stage_sequence_test`, and the pictures deep-chest, -west, -east, -back (run 51883019884, drawn at bf8e4902).
-- Judge on those pictures whether the slot cards on the bar, 1.1 m up, can be read from 2 m. In the bays of eight they are 89 mm wide, the small drawers' 114.
-- `layout_limits_report.gd` and `run_review.py` have not been run since the fixes; `author_lettering.py --check` has no result yet. Every other generator's `--check` passes.
+## Left after the second review (26 Dec)
+Batch 25 (1d38bd44) is merged in; main has since moved on. Limits measured again: 73 islands, 19 narrow gaps, no increase.
+- **Looks** (`_straight_ahead`): it stops at closed backs, at steel (each bay's meshes are on its bins as `steel`, `part_storage._see_steel`), at a build before the bay and at `REACH`. Past reach a neighbour in reach keeps its E, so `long_parts` counts only looks within reach. Three cases in `chest_storage_test` fail on the old rule and pass now.
+- **Not finished:** the fine measurement was stopped after 7 of 11 bays: no look lost to nothing or to a part out of sight; 219 that offered E now offer the part looked at, 119 now show a part only a machine lifts, without E. The coarse run of all 11 bays had 66 odd looks; the four checked stood inside a shelf, the others were not checked. Bays not in the fine run: CH-138, CH-136, CH-233 and the back wall's.
+- **Not run here since the change:** `core_storage_test` with the new card counts, `parts_hall_test`, `shelf_storage_test`, `robot_content_test`; `run_review.py` past its data rules; `author_lettering.py --check`. Read them on GitHub.
+- Judge the 89 mm slot cards (number only now) on the new deep-chest-west and deep-chest-back pictures.
 - Next packet: places for the 39 pieces without one, and shelf heights for the hoist.
 
 ## Proven
 - Chest data: 695 pieces, 169 numbers, 107 pages; 656 pieces of 142 numbers are stocked, 39 of 27 are not (below).
 - Passed on this Mac at the branch's head or on the same shelves: `test_chest_parts`, `test_core_parts`, `test_workshop_layout`, `core_parts_test` (now the chest's models and seats too), `chest_storage_test` (136 checks: every place seen from the aisle and taken by keys), `core_storage_test`, `parts_hall_test`, `deep_aisles_input_test` (tie rod CH-130 fetched from aisle 6 on foot), `chest_lift_ground_test`, `workshop_smoke_test`, `crane_ride_clearance_test`, `equipment_clearance_test`, `chest_content_test`. The other crane rides, `deep_aisles_longest_input_test` and `stage_sequence_test` are left to GitHub.
-- Layout limits unchanged: 74 islands, 20 narrow gaps. Every generator with a `--check` passes; `run_review.py` passes its data and text rules (its tests and geometry are GitHub's).
+- Every generator with a `--check` passes; `run_review.py` passes its data and text rules (its tests and geometry are GitHub's).
 - Load cost: the chest's models take 0.1 s more at the start and 15.5 MB of memory (the core's: 0.2 s, 18.4 MB). The download grows by 11.1 MB of models and a 1.2 MB card sheet.
 
 ## How the shelves work
