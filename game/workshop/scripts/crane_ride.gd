@@ -787,6 +787,7 @@ func _blocked(step: Vector3) -> String:
 	var from: Transform3D = crane._beam_pose()
 	var to := from.translated(step)
 	var error := _floor_error(step)
+	if error.is_empty():error = _shaft_error(from,step)
 	if not error.is_empty():return error
 	if crane._crane_owned():
 		var next := load_frame.translated(step)
@@ -836,6 +837,8 @@ func _over(error: String, way: Vector3) -> String:
 	var hit: Dictionary = crane.motion_obstruction
 	var named := str(hit.get("scenery",""))
 	if hit.get("error","") != error or named.is_empty() or named in NEVER_OVER or way.is_zero_approx():return error
+	for lift in _lifts():
+		if lift.is_ancestor_of(hit.collider):return _round(lift)
 	var at: Vector3 = crane._beam_pose().origin
 	var known: Dictionary = _over_judged.get(named,{})
 	if known.is_empty() or known.task != crane.task or way.dot(known.way) < SAME_WAY or _flat(at,known.at) > SAME_PLACE or known.at.y-at.y > SAME_PLACE or not known.over and at.y-known.at.y > SAME_PLACE:
@@ -873,6 +876,46 @@ func _over_sweeps(obstacle: Node3D, way: Vector3) -> Variant:
 		var parts := ceili(leg[1].length()/OVER_SLICE)
 		for i in parts:sweeps.append([leg[0]+leg[1]*i/parts,leg[1]/parts])
 	return sweeps
+
+## A lift stands taller than the hook can take a platform or a load.
+func _round(lift: Node3D) -> String:return "Steer the crane round the %s lift." % lift.lift_name
+func _lifts() -> Array:return ["left_lift","right_lift"].map(func(id):return game.equipment.get_equipment(id)).filter(func(lift):return lift != null)
+
+## A shaft is open air between its guides, so no sweep meets it, and its car may
+## come through: nothing that hangs from the hook flies in, over the car or under it.
+## A hook that is in there already (an old save) can leave.
+const SHAFT_REACH := 12.0
+func _shaft_error(beam: Transform3D, step: Vector3) -> String:
+	for lift in _lifts():
+		var shaft: AABB = lift.shaft()
+		if _flat(beam.origin,shaft.get_center()) > SHAFT_REACH:continue
+		if _hangs_in(shaft,step) and not _hangs_in(shaft,Vector3.ZERO):return _round(lift)
+	return ""
+
+## Whether the load, its rig, the platform, its hanger or the rider is in `space`
+## once the hook has moved by `step`.
+func _hangs_in(space: AABB, step: Vector3) -> bool:
+	var beam: Transform3D = crane._beam_pose().translated(step)
+	var deck := _deck_transform(beam)
+	var hung: Array = platform_shapes_at(beam)
+	for part: MeshInstance3D in root.get_node("Hanger").find_children("*","MeshInstance3D",true,false):
+		if (deck*root.global_transform.affine_inverse()*part.global_transform*part.mesh.get_aabb()).intersects(space):return true
+	var adapter = crane._adapter() if crane._crane_owned() else null
+	if crane._crane_owned():
+		var frame := load_frame.translated(step)
+		var geometry: Sweep.RigidGeometry = crane.load_geometry()
+		var solids: Array[Dictionary] = (geometry.shapes if geometry.proxy.is_empty() else geometry.proxy).duplicate()
+		if adapter != null:solids.append_array(adapter.transport_shapes())
+		for entry in solids:hung.append({"shape":entry.shape,"world":frame*entry.transform})
+		if adapter != null:hung.append_array(adapter.rig_solids(frame,0))
+		elif crane.config.spec.has("spreader_points"):hung.append_array(crane.rig_solids(frame))
+	# An empty hook, and a load without lifting points of its own, has the plain bar.
+	if adapter == null and is_instance_valid(crane.rig_bar) and not (crane._crane_owned() and crane.config.spec.has("spreader_points")):
+		var bar := BoxShape3D.new();bar.size = crane.rig_size
+		hung.append({"shape":bar,"world":beam.translated(crane.rig_bar.position)})
+	return hung.any(func(entry):
+		var bounds = Sweep.local_bounds(entry.shape)
+		return bounds != null and (entry.world*(bounds as AABB)).intersects(space))
 
 ## Cables, spreader and platform must not cross a closed or closing upper leaf;
 ## leaves that have started to open let them through.

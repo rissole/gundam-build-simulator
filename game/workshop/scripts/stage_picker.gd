@@ -167,8 +167,8 @@ func _section(title: String) -> Label:
 func _input(event: InputEvent) -> void:
 	if not visible or hud.game.automated_test:return
 	if event is InputEventKey and event.pressed:
+		get_viewport().set_input_as_handled()  # First: Enter may replace the whole scene.
 		handle_key(event.physical_keycode)
-		get_viewport().set_input_as_handled()
 
 ## Keys while open; every other key is swallowed so play stays paused.
 func handle_key(key: int) -> void:

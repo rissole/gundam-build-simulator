@@ -17,6 +17,8 @@ From the review of aisles 1, 3 and 4 (batch 22), small, not fixed:
 - [ ] FA-102 (1.35 m) and PV-511 (0.78 m) are wider than the gap between their shelf posts (1.27 and 0.75 m): pulled straight out they cross a post.
 - [ ] FA-401-L cuts through the gate post beside it (before the new shelving too).
 - [ ] PV-102-R gives no E from one spot, (2.3, -6.75), where the old shelf did; 28 other spots work.
+- [ ] New texts on the crane ride: "Steer the crane round the left lift.", "Raise the crane over the head baseplate." (names whatever stands in the way), "The crane hits the head baseplate. Send it back."
+- [x] **Lift landings (user, 2026-12-26): no safety gates.** The four upper landings stay open to the shaft when the car is elsewhere (a fall of about 1 m).
 
 ## Open now (as of 2026-12-18)
 
@@ -201,6 +203,15 @@ The lead found the gates, plates and screen theme fit the hall in the first pict
 | Right keyed neutral service brace | Right service brace |
 | Prepared two-camera / range-sensor carrier | Camera and sensor carrier |
 | M16 × 30 low-head bolt | M16 × 30 low head bolt |
+
+## Head and pauldron stands behind the gantry — 2026-12-26
+
+They made room for the chest's build lift. All seven rides pass their tests by the ride's own controls; not played.
+- [ ] **Load:** "Pauldron fitting" (`./play.command -- --stage=pauldrons`). **Go to:** the first step, as the stage loads.
+  **Judge:** is it clear how to steer round the left lift to the pauldron and back?
+- Text, by crane: into a lift or its shaft, "The crane hits the work lift. Send it back." or nothing → "Steer the crane round
+  the left lift." Into a load on its stand or a build in a rig, "Move the component out of the travel area." → "Raise the crane
+  over the head baseplate.", or "The crane hits the head baseplate. Send it back." where it can't go over.
 
 ## Crane teleporter — 2026-12-26
 

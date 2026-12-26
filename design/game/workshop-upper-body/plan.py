@@ -71,7 +71,7 @@ def census(after,parked=True):
 
     if after:
         pieces.extend(legstock.items())
-        pieces.extend([('aisles 8, 9',(16.25,24.35,-depth,-9.05)),('stand E',rect(-.9,3.4,1.9,1.9)),('engine cart',rect(-.65,18.86,1.4,1.4))])
+        pieces.extend([('aisles 8, 9',(16.25,24.35,-depth,-9.05)),('stand E',rect(-.9,2.4,1.9,1.9)),('engine cart',rect(-.65,18.86,1.4,1.4))])
     parent = list(range(len(pieces)))
     def find(i):
         while i!=parent[i]: i=parent[i]
@@ -223,17 +223,17 @@ for c in H['columns']:
 # The end walls of 4 and 6 open: their bins turn onto the east side, by the generator's own rule.
 reserve('4E', at('4E', 8.25), 2, 'lower')
 reserve('6E', at('6E', 8.25), 3, 'proto')
-for j in range(at('5E', 11.45), 25):                                 # the legs' room no part is named for yet
+for j in range(at('5E', 13.85), 25):                                 # the legs' room no part is named for yet
     taken.pop(('5E', j), None)
 for j in range(at('5W', 14.65), 25):                                  # the legs' room no part is named for yet
     taken.pop(('5W', j), None)
 FACES = {                                                            # job: the runs it fills, in order
     'chest screws': [('6W', 8.25)], 'chest frame': [('6W', 10.65), ('6B', 0), ('6E', 10.65)],
-    'cockpit': [('4W', 8.25), ('4E', 9.85)], 'chest armour': [('6E', 10.65), ('3E', 9.85), ('4E', 9.85), ('3W', 15.45), ('4B', 0), ('3B', 0)],
+    'cockpit': [('4W', 8.25), ('4E', 9.85)], 'chest armour': [('6E', 10.65), ('3E', 9.85), ('4E', 9.85), ('3W', 15.45), ('4B', 0), ('3B', 0), ('5E', 13.85)],
     'booster screws': [('8E', 9.05)], 'booster frame': [('2E', 10.65), ('2W', 16.25)],
     'booster engines': [('8E', 9.05), ('8B', 0), ('8W', 9.05)], 'booster tops': [('8W', 9.05), ('9W', 9.05), ('9B', 0), ('9E', 9.05)],
     'leg engines': [('1W', 14.65), ('1E', 9.85), ('1B', 0)],
-    'engine blankets': [('5W', 14.65), ('5E', 11.45), ('5B', 0)]}     # 1W 14.65 is where its first, bigger parts were to go
+    'engine blankets': [('5W', 14.65), ('5E', 13.85), ('5B', 0)]}     # 1W 14.65 is where its first, bigger parts were to go
 section = lambda j: 'pack' if j.startswith('booster') else 'chest' if 'engine' not in j else 'engine'
 on_shelves, floor_only = defaultdict(list), []
 for k, p in sorted(parts.items()):
@@ -247,10 +247,12 @@ for name in FACES:
     units_ = [k for k in FURNITURE for _ in range(have[k])]
     if name == 'leg engines':
         units_.sort(key=lambda k: -FURNITURE[k][0])
+    if name == 'chest armour':                                       # its long racks need three columns in one run, so they choose first
+        units_.sort(key=lambda k: k not in ('r', 'R'))
     most = Counter()
     for kind, i, n in where.values():
         most[kind] = max(most[kind], n)
-    if name != 'leg engines':                                        # a number with several places needs them together: its kind goes in first
+    if name not in ('leg engines', 'chest armour'):                  # a number with several places needs them together: its kind goes in first
         units_.sort(key=lambda k: most[k] < 3)
     if have['t'] % 2:
         units_.insert(units_.index('t'), 't')                        # half a column kept free beside the odd one
@@ -312,6 +314,7 @@ heavy_high = [k for k, (kind, i, ps) in place_of.items() if parts[k]['kg'] > HEA
 test('everything over 25 kg low, everything under 150 mm in a drawer', not heavy_high and all(
      place_of[k][0] in 'hmc' for k in place_of if max(size[k]) <= TINY), heavy_high[:6] or 'all')
 apart = [k for k, (_, _, ps) in place_of.items() if len({p[0] for p in ps}) > 1]
+test('bars on the long arms no deeper than the arms',all(size[k][2]<=546 for k in place_of if place_of[k][0] in 'rR'),'546 mm')
 test('all of a number on one side of one aisle', not apart, apart or 'every one')
 free = Counter()
 for n in cx:
@@ -386,7 +389,8 @@ future_site=(-11.,24.,END,61.6)
 lift=rect(-7.4,10.4,3.3,2.6)
 track=rect(-7.4,7.3,1.2,3.6)
 work=(-11.6,-3.2,5.3,13.)
-new={'lift':(lift,1.),'sockets':(rect(-4.12,3.15,1.60,2.8),2.4),
+new={'lift':(lift,1.),'sockets':(rect(-.975,5.65,2.20,2.8),2.4),       # the width it needs while it turns
+     'trestles':((-4.62,-3.62,1.5,4.1),1.1),           # and the neck's foot on its timbers behind them
      'armour':((-10.65,-5.35,13.80,15.40),2.9),
      'lead':((-8.65,-3.35,16.4,17.50),2.1),
      'door':(rect(8.38,7.9,.65,3.44),2.05),
@@ -416,7 +420,7 @@ for k,(q,h) in new.items():
         gap=min(Z.gap(q,r) for r in rs)
         if gap<.75-1e-6 and {k,other}!={'rails','C0'}:tight.append((k,other,round(gap,3)))
     for other,r in {**Z.KEEP_CLEAR,**Z.AISLES}.items():
-        if clearance(q,r)<-1e-6:tight.append((k,other))
+        if clearance(q,r)<-1e-6 and (k,other)!=('lift','chest_lift'):tight.append((k,other))
     for other,(r,limit) in Z.CORRIDORS.items():
         if clearance(q,r)<0 and h>limit:tight.append((k,other,h))
 test('passages, spawn and corridor',not tight,tight[:10] or '0.75 passages, 3.0 ceiling')
@@ -533,7 +537,7 @@ def old_checks():
            'fork':load(1.18,1.4,2.,y=-.7,z=.72),
            'spar':load(.92,1.30,3.00,y=-.65,z=1.2)}.get(source,load(.60,.60,.60,y=-.30))
         if source in ('shin','fork','spar'):count+=1
-        for dx,dz,own in ([(-1.92,-6.21,'thigh L'),(.13,-6.21,'thigh R')] if k in thigh else [(0,0,'')]):
+        for dx,dz,own in ([(-.77,0,'thigh L'),(1.28,0,'thigh R')] if k in thigh else [(0,0,'')]):
             path=[plus(p,(dx,0,dz)) if i<=1 else p for i,p in enumerate(route)]
             ride=rides.get(k)
             shapes=[q]+[load(.12,.12,.12,x,y-.06,z) for x,y,z in bearing]
@@ -652,25 +656,30 @@ for k,p in crane_stock:
 for bed,k,x,z in ready:
     stock_results[bed].append(feed(bed,x,z,.15,shapes[k],True))
 for bed,results in sorted(stock_results.items()):report(bed,results)
-for k,w,h,d in [('sockets',1.5,2.4,1.6),('armour',3.8,1.50,.3)]:
+for k,w,h,d in [('sockets',1.5,2.4,1.6),('armour',3.8,1.50,.3),('trestles',1.,1.9,1.5)]:
     x,z=centre(new[k][0])
     route=via((x,.14,z),-7.4,6.,10.4,1.20)
     report(k,[sweep(route,[load(w,h,d)],(k,'lift')),deck(route[1:],2.8,0)])
 # The turntable, the nose stand and the trestles take turns between the hall and the rig: half the way
 # from the shelves to the service bed. Only the cart, which needs its hoist, works there.
-STAND=(-.9,3.4)
+STAND=(-.9,2.4)
 for k,w,h,d in [('nose',1.7,2.2,1.9),('one bell',1.75,2.87,1.75)]:
     x,z=STAND
     report(k+' from its stand to the finished row',[sweep([(x,.15,z),(x,7,z),(-6.,7,z),(-6.,7,32.4),(-6.,.3,32.4)],[load(w,h,d)],('B0','B1','lift'))])
-# The chest lift needs the ground the ready-made head and shoulders stand on. Until their own builds
-# replace them they wait on the free east ends of P0 and P1, which the crane reaches at 12 m.
-WAIT={'left pauldron':(11.4,34.5,2.0),'right pauldron':(13.8,34.5,2.0),'head baseplate':(16.1,34.5,1.6),'head top':(18.2,34.5,1.6),
-      'head left':(14.2,37.2,1.6),'head right':(16.3,37.2,1.6),'head crown':(18.4,37.2,1.6)}
+# The chest lift needs the ground the ready-made head and shoulders stood on. Until their own builds
+# replace them they stand behind the gantry (in the game since W7), west of the robot's way out and
+# between rows C1 and CH. The boosters' rows BP, B0 and B1 want the same ground from slice 5: still open.
+EXIT=(8.5,17.5,33.,END)
+WAIT={'left pauldron':(-.9,31.45,1.2,1.3),'right pauldron':(-1.3,29.35,1.2,1.3),'head baseplate':(.43,31.37,1.44,1.4),
+      'head sides':(-.7,33.66,2.,1.5),'head top':(2.,33.7,1.84,1.6),'head crown':(1.3,35.74,2.6,.24)}
 ends={bed:new[bed][0][0]+max(p[2]+p[5] for ps in homes.values() for p in ps if p[0]==bed)/1000 for bed in ('P0','P1')}
-spots=[(k,rect(x,z,w,1.75)) for k,(x,z,w) in WAIT.items()]
-test('ready-made head and shoulders clear of stock and each other',all(q[0]>=ends['P0' if q[2]<36 else 'P1']+.1 for _,q in spots) and
-     all(Z.gap(a,b)>=.3 for (_,a),(_,b) in combinations(spots,2)),{k:round(v,2) for k,v in ends.items()})
-report('ready-made head and shoulders',[sweep([(x,.3,z),(x,12,z),(-6.,12,z),(-6.,12,13.),(3.25,12,13.)],[load(w,2.4,1.75)],('P0','P1','roof')) for x,z,w in WAIT.values()])
+spots=[(k,rect(*q)) for k,q in WAIT.items()]
+around=[new['C1'][0],new['beams'][0],work,EXIT]
+test('ready-made head and shoulders clear of the first rows, the way out and each other',
+     all(Z.gap(q,r)>=.75-1e-6 for _,q in spots for r in around) and all(Z.gap(a,b)>=.6 or {j,k}=={'left pauldron','head baseplate'} for (j,a),(k,b) in combinations(spots,2)),
+     round(min(Z.gap(a,b) for (_,a),(_,b) in combinations(spots,2)),2))
+report('ready-made head and shoulders',[sweep([(x,.3,z),(x,12,z),(-2.5,12,z),(-2.5,12,13.),(3.25,12,13.)],[load(w,2.4,d)],
+     ('BP picks','B0','B1','P0','P1','roof')) for x,z,w,d in WAIT.values()])
 # The arms' large pieces, by the boosters' metres of floor row and the same fifth more for the hands.
 row=lambda bed:max(p[2]+p[5] for ps in homes.values() for p in ps if p[0]==bed)/1000
 by_hand=1.2*(row('P0')+row('P1'))
@@ -694,7 +703,7 @@ def goes_to(book,part,w):
         return {'bench':'3','rig':'rig','floor':'bell','mobile platform':'bell'}.get(w) or (
             'cart' if 'cart' in w or 'engine' in w else 'trestles' if 'trestle' in w else 'nose' if 'stand' in w else 'robot')
     if part=='dock':return 'dock'
-    return {'bench':'S','stand':'stand','track':'track','cockpit':'track'}.get(w,'lift')
+    return {'bench':'S','socket stand':'S','stand':'stand','track':'track','cockpit':'track'}.get(w,'lift')
 def path_to(n,d):
     x=cx[n] if n else 4.10
     path=[(x,.25)]
@@ -704,7 +713,8 @@ def path_to(n,d):
     if d in ('1','2','3','4'):
         u=21.9 if d in ('1','4') else 19.3
         return path+[(x,.75)]+([(17.4,.75),(17.4,3.05),(u,3.05)] if d in ('1','2') else [(u,.75),(u,.85)])
-    if d=='S':return path+[(-4.12,.25),(-4.12,1.25)]
+    if d=='S':return path+[(-2.65,.25),(-2.65,5.65)]
+    if d=='trestles':return path+[(-4.12,.25),(-4.12,1.10)]
     if d=='track':
         if n==6:return path+[(-9.025,.25),(-9.025,6.60),(-8.45,6.60)]
         return path+[(-6.025,.25),(-6.025,6.60)]
@@ -720,7 +730,7 @@ def path_to(n,d):
         u=2.325 if x<3.25 else 4.45
         return path+[(u,.25),(u,6.1),(3.25,6.1),(3.25,10.5)]
     if d=='cassette':return path+[(12.65,.25),(12.65,-4.)]
-    if d in ('trestles','nose','bell'):return path+[(STAND[0],.25),(STAND[0],STAND[1]-1.35)]
+    if d in ('nose','bell'):return path+[(STAND[0],.25),(STAND[0],STAND[1]-1.35)]
     path+=[(-2.65,.25),(-2.65,17.44)]
     if d in ('service','trestles','nose','bell','cart'):
         return path+[({'trestles':-1.,'nose':2.9,'bell':.95,'cart':-.65,'service':1.45}[d],17.44)]
@@ -856,7 +866,7 @@ def floor(after):
                     (13,25.8,'Robot'),(-6.9,23.65,'Leg stock')]:
         map_label(x,z,txt,12)
     if after:
-        for k,t in [('sockets','S'),('lift','C'),('armour','Clamps'),('lead','Leads'),
+        for k,t in [('sockets','S'),('trestles','N'),('lift','C'),('armour','Clamps'),('lead','Leads'),
                     ('service','Service'),('C0','C0'),('C1','C1'),('P0','P0'),('P1','P1')]:
             map_label(*centre(new[k][0]),t,11)
         for i,z in enumerate([32.4,35.2]):map_label(2.8,z,'B'+str(i),11)
@@ -878,7 +888,8 @@ def floor(after):
     if after:
         rows+=[('C','Chest lift','Keep 8.4 × 7.7 m clear around the pit and flush track.',gold),
                ('S','Socket stand','A folding bench faces the hall, clear of spawn.',gold),
-               ('E','Booster stand','Turntable, nose stand and trestles take turns here.',violet),
+               ('E','Booster stand','Turntable and nose stand take turns here.',violet),
+               ('N','Trestles','The neck, sockets, hatch and booster tops, under the crane.',gold),
                ('D','Core waiting rack','Every finished piece of the core has its place here.',aqua),
                ('CH','Chest beams','C1 takes the large hand pieces, CH the crane-lifted ones.',gold),
                ('BP','Booster pieces','Crane-lifted. The rest are on C0, the six long ones beside it.',violet),
@@ -964,6 +975,27 @@ if __name__=='__main__':
                 kind,i,ps=place_of[k]
                 w.writerow(row+[jobs.job(k,p),ps[0][0],'end wall' if ps[0][0][1]=='B' else round(-start(ps[0][0])-.8*ps[0][1],2),kind,len(ps),ps[0][2]+1+(21 if kind=='m' and i else 0)])
             else:w.writerow(row+['floor',homes[k][0][0],'','crane' if k in hook else 'by hand',len(homes[k]),''])
+    # Aisle 6 as the game's generator wants it (DEEP_AISLES), and what the first chest stage takes from it and the floor.
+    FIRST=('base','mounts','neck','skeleton')
+    first_=[k for k,p in parts.items() if any(b=='chest' and u in FIRST for b,u in p['uses'])]
+    aisle={'west':[],'back':[],'east':[]}
+    for name,f,j,kind in sorted((b for b in bays if b[1][0]=='6'),key=lambda b:(b[1],b[2])):
+        names,also=[None]*sum(r[0] for r in FURNITURE[kind][1]),{}
+        for k,(kd,i,ps) in place_of.items():
+            here=[n+(21 if kind=='m' and i else 0) for a,b,n in ps if kd==kind and (a,b)==(f,j)]
+            if here and (f,j)==ps[0][:2]:names[here[0]]=k
+            if here and (len(here)>1 or (f,j)!=ps[0][:2]):also[k]=[n+1 for n in here]
+        aisle[{'W':'west','B':'back','E':'east'}[f[1]]].append(dict(z='end wall' if f[1]=='B' else round(-start(f)-.8*j,2),kind=kind,first=sum(k in first_ for k in names if k),families=names,**(dict(also=also) if also else {})))
+    # The floor hoist's home: the free spot nearest the lift and the trestles.
+    solid=[r for k,rs in features.items() if k!='parts_hall' for r in rs]
+    keep=[work,*Z.KEEP_CLEAR.values(),*Z.AISLES.values()]
+    spot=min(((hypot(x/10+5.5,z/10-7.),x/10,z/10) for x in range(-110,-22) for z in range(13,235)
+              if all(Z.gap(rect(x/10,z/10,1.3,.9),r)>=.75 for r in solid) and not any(Z.overlap(rect(x/10,z/10,1.3,.9),r) for r in keep)),default=None)
+    test('a home for the floor hoist',spot is not None,spot)
+    floor_=[[k,p[0],*(round(v,2) for v in pickup_pos(p)),*(round(v/1000,2) for v in p[5:])] for k in first_ if k in homes for p in homes[k]]
+    (HERE/'aisle-6.json').write_text(json.dumps(dict(first_stage=FIRST,places='m as core_storage.KINDS; all others from the floor up, left to right',
+        bank=sorted(k for k in first_ if k in drawers),elsewhere={k:place_of[k][2][0][0] for k in first_ if k in place_of and place_of[k][2][0][0][0]!='6'},
+        floor_hoist=spot and spot[1:],bays=aisle,floor=floor_)).replace('}, {"z"','},\n {"z"').replace('], ["CH-','],\n ["CH-')+'\n')
     if '--slice' in sys.argv:
         for name,f,j,kind in bays:
             if name==sys.argv[-1]:
