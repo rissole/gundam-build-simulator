@@ -5,7 +5,8 @@ extends "res://tests/kit/stage_section.gd"
 ## on the rack's spot; the finished robot's hall, saved and reloaded.
 const Save = preload("res://scripts/workshop_save.gd")
 ## Used again after their load leaves, so they stay for the finished robot.
-const KEPT: Array[String] = ["CraneRack_foot_cradle","right_foot_store"]
+## The core's stand holds the hand-built shell until the core is finished by hand (core_saddles.gd).
+const KEPT: Array[String] = ["CraneRack_foot_cradle","right_foot_store","core_store"]
 const RACK := "leg_shin_rack"
 const SHIN := "LG-100__001"
 ## Sections that ran to their end: a script error stops one without failing a check.
@@ -179,7 +180,9 @@ func reloaded() -> void:
 	Save.delete(path)
 	expect(error.is_empty() and game != null,"the finished hall saves and loads: "+error)
 	if game == null:return
-	var left: Array = stands().keys().filter(func(support):return not gone(support))
+	# The hand-built shell waits on the core's stand (KEPT): that one isn't empty.
+	expect(game.model.assemblies.power_core.location == "support:core_shell_stand" and not gone("core_store"),"loaded, the core's stand still carries the shell")
+	var left: Array = stands().keys().filter(func(support):return not gone(support) and support != "core_store")
 	expect(left.is_empty(),"loaded, every empty stand is simply down: "+str(left))
 	expect(game.player.global_position.distance_to(stood) < .1,"the player saved where a post stood is put back there: "+str(game.player.global_position))
 	ran.append("reloaded")

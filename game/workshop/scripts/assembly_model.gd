@@ -384,6 +384,10 @@ func held_item() -> String:
 	var held: Array = uids_at("held")
 	return held[0] if not held.is_empty() else ""
 
+## Made on one machine only, a build is just its first piece until a second is on.
+func bare_piece(id: String) -> bool:
+	return definitions.assemblies.get(assemblies[id].definition,{}).has("only_station") and assemblies[id].history.is_empty()
+
 func hands_occupied() -> bool:
 	return not held_item().is_empty() or assemblies.values().any(func(a):return a.location == "held")
 
@@ -514,6 +518,17 @@ func station_to_support(id: String, station: String, support_id: String) -> Stri
 	if not error.is_empty():return error
 	if not support_occupant(support_id).is_empty():return occupied_error(support_id)
 	assemblies[id].location = "support:"+support_id
+	changed.emit()
+	return ""
+
+## The way back: a build undone down to its first piece lies on its station again,
+## where a hand can take it.
+func support_to_station(id: String, support_id: String, station: String) -> String:
+	if not assemblies.has(id) or assemblies[id].location != "support:"+support_id:return "Put the %s on %s first." % [Names.inline(Names.assembly(self,id)),_support_name(support_id)]
+	if not assemblies[id].history.is_empty():return "Undo the %s down to its first piece first." % Names.inline(Names.assembly(self,id))
+	for other in assemblies:
+		if assemblies[other].location == "station:"+station:return "Move the %s off that stand first." % Names.inline(Names.assembly(self,other))
+	assemblies[id].location = "station:"+station
 	changed.emit()
 	return ""
 

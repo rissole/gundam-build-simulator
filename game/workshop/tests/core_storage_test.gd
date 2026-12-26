@@ -207,14 +207,15 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":28,"core_works":54,"core_shell":48,"legs":9,"chest":128,"fasteners":25}
+		"leg_drives":28,"core_works":54,"core_shell":47,"legs":9,"chest":128,"fasteners":25}
 	expect(totals==stocked and missed.is_empty(),"First aim at each stocked card: %s missed %s"%[totals,missed.slice(0,10)])
 
 func shelf_aim() -> void:
-	# Foot stage on main (4da5fc16), same 28 looks per stocked shelf.
+	# Foot stage on main (4da5fc16), same 28 looks per stocked shelf; the core shell's
+	# without the narrow keel rail's, a build since then (core_shell_input_test aims at it).
 	const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
 		"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[380,21,448],
-		"core_shell":[343,18,392],"legs":[129,7,196]}
+		"core_shell":[343,18,364],"legs":[129,7,196]}
 	var totals := {}
 	for kind in game.storage.shelf_kinds:
 		var bin: Node3D = game.bins[kind]
@@ -279,9 +280,10 @@ func core_bins() -> Array:
 func shelves() -> void:
 	var stocked: Array = Core.data().items.filter(func(item):return game.model.items[item.instance_id].location=="bin")
 	var homeless: Array = Core.data().parts.keys().filter(func(kind):return not game.bins.has(kind))
-	# Each coil, lead and cap starts from its own first piece, which waits on the rack.
-	var begun: int = game.config.builds.filter(func(build):return build.id.begins_with("core_")).size()
-	expect(begun==9 and stocked.size()==770-begun and homeless==["pc-309"] and hall.same_stock=={"PC-309":"PC-307"},"All 770 pieces are stocked or begin a build, each number in its place; the outer winding is on the inner one's reel: %d %s"%[stocked.size(),str(homeless)])
+	# Each coil, lead and cap starts from its own first piece, which waits on the rack, and
+	# the shell from its narrow keel rail, on its shelf.
+	var begun: int = game.config.builds.filter(func(build):return build.id.begins_with("core_") or build.id=="power_core").size()
+	expect(begun==10 and stocked.size()==770-begun and homeless==["pc-309"] and hall.same_stock=={"PC-309":"PC-307"},"All 770 pieces are stocked or begin a build, each number in its place; the outer winding is on the inner one's reel: %d %s"%[stocked.size(),str(homeless)])
 	var hidden := []
 	var loose := []
 	for kind in core_bins():
@@ -321,7 +323,7 @@ func aimed() -> void:
 				if game.target.get("kind","")!=kind or game.targeting.offered_key!="E":missed.append("%s %s %s"%[kind,"crouched" if crouched else "standing",str(corner)])
 	game.crouched = false
 	game.camera.position.y = 1.63
-	expect(looks==1124 and missed.is_empty(),"E takes every core part and the shared foot stock from the aisle: %d of %d looks missed %s"%[missed.size(),looks,str(missed.slice(0,6))])
+	expect(looks==1122 and missed.is_empty(),"E takes every core part and the shared foot stock from the aisle: %d of %d looks missed %s"%[missed.size(),looks,str(missed.slice(0,6))])
 
 func take(family: String) -> void:
 	var bin: Node3D = game.bins[game.storage.by_family[family]]

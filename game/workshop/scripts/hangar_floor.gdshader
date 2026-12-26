@@ -9,8 +9,8 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform vec4 paint : source_color;
 uniform vec4 lamp : source_color;
 uniform vec4 sky : source_color;
-uniform float streak = 0.3;
-uniform float window = 0.05;
+uniform float streak = 0.1;
+uniform float window = 0.03;
 uniform sampler2D grain_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cloud_map : filter_linear_mipmap_anisotropic, repeat_enable;
 // Three rows of five lamps: the first one's x and z, the steps between, one height.
@@ -68,6 +68,6 @@ void fragment() {
 	ALBEDO = color;
 	vec3 mirrored = (to_light(lamp.rgb) * light * streak + to_light(sky.rgb) * glass * window) * mix(0.82, 1.08, fine);
 	EMISSION = up > 0.5 ? over(color, mirrored, 1.07) : vec3(0.0);
-	SPECULAR = 0.5;
+	SPECULAR = 0.3;
 	ROUGHNESS = 0.28 + 0.04 * wear;
 }

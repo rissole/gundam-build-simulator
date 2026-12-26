@@ -150,6 +150,14 @@ func _girts(wall: String, rows: Array) -> void:
 
 func _window(wall: String) -> void:
 	var middle: float = (WINDOW[0]+WINDOW[1])/2;var length: float = WINDOW[1]-WINDOW[0]
+	# Fold flat flashing over the exposed ends of the corrugations.
+	for side in [-1,1]:
+		var rim: float=19.3+side*2.03
+		wall_box("girt",wall,middle,rim,.014,Vector3(length,.018,.198))
+		wall_box("girt",wall,middle,rim+side*.06,.009,Vector3(length,.12,.018))
+		var jamb: float=middle+side*(length/2+.105)
+		wall_box("girt",wall,jamb,19.3,.012,Vector3(.018,4.08,.194))
+		wall_box("girt",wall,jamb+side*.055,19.3,.009,Vector3(.11,4.08,.018))
 	# The glass stands behind the sheet and casts nothing: the sun comes through.
 	var glass: MeshInstance3D = hall._wall_box(wall,WINDOW[0],WINDOW[1],WINDOW[2],WINDOW[3],-.2,.02,hall.mats.glazing)
 	glass.layers = LAYER;glass.name = "Glazing"+wall
@@ -273,17 +281,29 @@ func _crane_steel() -> void:
 ## gaps between the lamp rows.
 func _roof() -> void:
 	var low := 23.98;var high := 24.62;var bay := 1.98
+	var cheeks := []
+	var plate := preload("res://scripts/rig_kit_shape.gd").new()
+	plate.prism([Vector3(-.45,.14,-.01),Vector3(.45,.14,-.01),
+		Vector3(.29,-.19,-.01),Vector3(-.29,-.19,-.01)],Vector3.BACK*.02,"frame")
 	for z in TRUSSES:
 		var key: String = "frame:R%d" % (int(z)/16)
 		beam(key,Vector3(-13.8,low,z),Vector3(25.8,low,z),Vector3.UP,.36,.42,.05)
+		# Close the top chord beneath the purlins. Rivet each diagonal
+		# at both ends, with a pair of tapered cheek plates at the apex.
+		box(key,Vector3(6,high+.10,z),Vector3(39.6,.06,.26))
 		for i in 20:
 			var x := -13.8+i*bay;var up := i%2 == 0
 			bar(key,Vector3(x,low if up else high,z),Vector3(x+bay,high if up else low,z),Vector2(.2,.16))
 			if up:
 				for side in [-.22,.22]:
 					box(key,Vector3(x,low+.14,z+side),Vector3(.95,.55,.02))
-					for a in [-.34,-.11,.11,.34]:bolt(Vector3(x+a,low+.05,z+side*1.05),Vector3(0,0,signf(side)))
+					for a in [-.30,.30]:bolt(Vector3(x+a,low+.05,z+side*1.05),Vector3(0,0,signf(side)))
 				rod(key,Vector3(x,low,z),Vector3(x,high,z),.05)
+			else:
+				for side in [-1,1]:
+					cheeks.append(Transform3D(Basis.IDENTITY,Vector3(x,high-.07,z+side*.09)))
+					for a in [-.25,.25]:bolt(Vector3(x+a,high-.08,z+side*.1),Vector3.BACK*side)
+	_publish(cheeks,plate.tool.commit(),"frame:Cheeks")
 	var x := -13.0
 	while x < 25.8:
 		box("purlin",Vector3(x,24.86,15),Vector3(.09,.22,47.7));box("purlin",Vector3(x+.06,24.76,15),Vector3(.12,.02,47.7))
@@ -330,6 +350,11 @@ func _door() -> void:
 	_publish(rows,_roll_profile(width,profiles),"door:Curtain")
 	box("seal",Vector3(centre,.048,38.69),Vector3(width,.096,.19))
 	beam("frame:D",Vector3(2.25,.248,38.69),Vector3(23.75,.248,38.69),Vector3.UP,.304,.24,.052,.11)
+	# Wrap the cut wall edges into the backs of both guide channels.
+	for edge in [hall.DOOR.x,hall.DOOR.y]:
+		var side := -1 if edge==hall.DOOR.x else 1
+		box("girt:N",Vector3(edge+side*.055,10.4,38.84),Vector3(.11,20.8,.02))
+		box("girt:N",Vector3(edge+side*.01,10.4,38.74),Vector3(.02,20.8,.18))
 	for x in [2.6,23.4]:
 		# Lipped channels in front of the curtain, with replaceable
 		# striped guards at the two impact points.
@@ -389,7 +414,21 @@ func _services() -> void:
 	# What hangs at eye level hangs on flat steel over the ribs: the case at the foot of
 	# the orientation stair, the boards, the fire points.
 	_plate("W",17.14,1.3,.86,1.06)
+	# Paired insulated runs sit on the tray, broken at the shutter and stair.
+	for wall in hall.WALLS:
+		for run in hall._tray_runs(wall):
+			for d in [.105,.231]:
+				wall_box("seal",wall,(run[0]+run[1])/2,4.677,d,Vector3(run[1]-run[0],.054,.064))
+			var a: float = run[0]+1.0
+			while a<run[1]:
+				wall_box("tray",wall,a,4.686,.168,Vector3(.058,.072,.24))
+				a+=3.5
 	for item in hall.BOARDS:
+		var feed: float=item[1]-.30
+		wall_box("frame",item[0],feed,16.45,.155,Vector3(.39,.32,.24))
+		wall_box("tray",item[0],feed,16.45,.286,Vector3(.35,.28,.022))
+		for h in [6.1,9.6,13.1]:
+			wall_box("tray",item[0],feed,h,.146,Vector3(.096,.059,.078+(h-2.5)*.014))
 		_plate(item[0],item[1],1.6,1.4,2.0);_plate(item[0],item[1]+1.6,1.25,.56,.86)
 		for k in 4:
 			var along: float = item[1]-.3+k*.18

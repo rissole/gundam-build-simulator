@@ -4,15 +4,15 @@ extends "res://scripts/rig_builder.gd"
 static var shared := {}
 
 static func mesh(kind: String, size := Vector3.ZERO) -> ArrayMesh:
+	if kind in ["clip","recall"]:return preload("res://scripts/hoist_finish.gd").fixture(kind)
 	var key := [kind,size]
 	if not shared.has(key):
 		var tool = new()
 		match kind:
 			"tilt","turn":tool._wheel(kind=="tilt")
-			"davit","reverse":tool._davit(size,kind=="reverse")
 			"pod","car","call":tool._housing(kind,size)
 			"table":tool._table()
-			"clip","recall","end","line","gate":tool._rope(kind)
+			"end","line","gate":tool._rope(kind)
 			_:tool._key(kind)
 		var full: Mesh = tool.baked_mesh()
 		if kind not in ["line","pod"]:
@@ -38,8 +38,7 @@ func _profile(kind: String, bounds: AABB) -> void:
 		"tilt":
 			tube("rim",Vector3.DOWN*.006,Vector3.UP*.006,.046,"grip","pod",10)
 			tube("axle",Vector3.DOWN*.0185,Vector3.UP*.0185,.007,"chrome","fork",6)
-		"clip","recall":tube("reel",Vector3.DOWN*.5*size.y,Vector3.UP*.5*size.y,.5*size.x,"rail" if kind=="clip" else "metal","bar",6)
-		"davit","reverse","gate":block("arm",bounds.get_center(),size,"rail","anchor")
+		"gate":block("arm",bounds.get_center(),size,"rail","anchor")
 		"table":block("top",bounds.get_center(),size,"screw","pad")
 		"end":tube("hook",Vector3.UP*.078,Vector3.DOWN*.067,.036,"grip","rope",6)
 		_:block("post",bounds.get_center(),size,"frame","base")
@@ -117,16 +116,6 @@ func _wheel(tilt: bool) -> void:
 
 func _rope(kind: String) -> void:
 	match kind:
-		"clip":
-			# Bronze reel between two cheeks with a steel pivot.
-			tube("reel",Vector3.LEFT*.042,Vector3.RIGHT*.042,.044,"bronze","axle",12)
-			for x in [-1,1]:
-				tube("cheek",Vector3.RIGHT*x*.042,Vector3.RIGHT*x*.052,.060,"rail","axle",12)
-				tube("boss",Vector3.RIGHT*x*.052,Vector3.RIGHT*x*.060,.024,"chrome","cheek")
-			block("yoke",Vector3(0,-.070,0),Vector3(.102,.04,.054),"frame","reel")
-		"recall":
-			box("socket",Vector3.DOWN*.012,Vector3(.10,.076,.10),"frame","clip",Basis.IDENTITY,.009)
-			tube("button",Vector3.UP*.026,Vector3.UP*.05,.039,"metal","socket",12)
 		"end":
 			tube("ferrule",Vector3.UP*.038,Vector3.UP*.080,.025,"metal","line")
 			tube("swivel",Vector3.UP*.013,Vector3.UP*.038,.041,"rail","ferrule")
@@ -138,25 +127,3 @@ func _rope(kind: String) -> void:
 			tube("bar",Vector3.LEFT*.5,Vector3.RIGHT*.5,.026,"rail","jamb")
 			for side in [-1,1]:
 				block("clamp",Vector3.RIGHT*side*.47,Vector3(.06,.09,.06),"frame","bar")
-
-func _davit(size: Vector3, reverse: bool) -> void:
-	if size.y>size.x and size.y>size.z:
-		var post := size*Vector3(.76,1,.76)
-		# Its ends stop inside the sockets, not flush with them.
-		box("mast",Vector3.ZERO,post-Vector3.UP*.012,"frame","deck",Basis.IDENTITY,.005)
-		for side in [-1,1]:
-			block("socket",Vector3.UP*side*(size.y/2-.06),Vector3(size.x,.12,size.z),"rail","mast")
-	elif size.x>size.z:
-		block("tie",Vector3.ZERO,size*Vector3(1,.72,.34),"frame","mast")
-		for side in [-1,1]:
-			block("flange",Vector3.UP*size.y*.43*side,size*Vector3(1,.14,1),"rail","tie")
-	else:
-		# Twin plates carry the pulley. Both front davits point
-		# along the local Z axis, with the rear ones reaching back.
-		var reach := size.z/2
-		var z := (reach-size.y/2)*(-1 if reverse else 1)
-		for side in [-1,1]:
-			block("cheek",Vector3.RIGHT*size.x*.34*side,size*Vector3(.16,1,1),"rail","tie")
-		block("web",Vector3.FORWARD*size.y/2*signf(z),Vector3(.52*size.x,.048,size.z-size.y),"frame","tie")
-		tube("sheave",Vector3(-.26*size.x,0,z),Vector3(.26*size.x,0,z),.47*size.y,"grip","cheek",12)
-		tube("pin",Vector3(-.5*size.x,0,z),Vector3(.5*size.x,0,z),.022,"metal","sheave")

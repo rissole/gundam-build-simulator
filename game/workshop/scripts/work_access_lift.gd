@@ -27,12 +27,15 @@ var _gate_mesh: MeshInstance3D
 var _hardware: Array[RID] = []
 var layout_options: Dictionary = {}
 var side_gates: Array[CollisionShape3D] = []
+const Finish = preload("res://scripts/lift_finish.gd")
+var finish: Finish
 var _guide_carriages: Array[AnimatableBody3D] = []
 
 func setup(workshop: Node3D, id: String, origin: Vector3, size: Vector2, levels: Array[float], options: Dictionary = {}) -> void:
 	game = workshop;layout_options = options
 	equipment_id = id+"_lift"
 	lift_name = id
+	if options.has("guide_top") and options.get("side_doors",false):finish=Finish.new()
 	position = origin
 	deck_size = size
 	stops.assign(levels)
@@ -71,6 +74,7 @@ func setup(workshop: Node3D, id: String, origin: Vector3, size: Vector2, levels:
 		_make_side_landings(steel,yellow)
 	else:_make_ground_ramp(size,steel)
 	_make_guides(steel,yellow)
+	if finish:finish.install(self)
 	if layout_options.has("cantilever_beams"):
 		var beams: Dictionary = layout_options.cantilever_beams
 		for z in beams.z_positions:
@@ -127,7 +131,8 @@ func _make_side_landings(steel: Material, yellow: Material) -> void:
 				points.append(Vector3(side*(deck_size.x/2+1.2),0,z))
 			var ramp_shape = ConvexPolygonShape3D.new();ramp_shape.points=points
 			var collision = CollisionShape3D.new();collision.shape=ramp_shape;fixed.add_child(collision)
-			var mesh = MeshInstance3D.new();mesh.mesh=ramp_shape.get_debug_mesh();mesh.material_override=steel;fixed.add_child(mesh)
+			if not finish:
+				var mesh = MeshInstance3D.new();mesh.mesh=ramp_shape.get_debug_mesh();mesh.material_override=steel;fixed.add_child(mesh)
 		for index in range(stops.size()):
 			if not _door_side(index) in [0,side]:continue
 			_call_station(fixed,side,index,center-width/2-float(layout_options.get("door_call_margin",.1)),steel,yellow)
@@ -181,7 +186,7 @@ func _make_guides(steel: Material, yellow: Material) -> void:
 		var z: float = placement[1]
 		_solid(supports,Vector3(x,0.10,z),Vector3(0.10,0.20,0.55),steel)
 		_solid(supports,Vector3(x,top/2,z),Vector3(0.10,top,0.16),steel)
-		game.box(supports,Vector3(x,top/2,z-0.09),Vector3(0.04,top-0.20,0.02),yellow)
+		if not finish:game.box(supports,Vector3(x,top/2,z-0.09),Vector3(0.04,top-0.20,0.02),yellow)
 		var carrier: CollisionObject3D = deck
 		var shoe_y = .20
 		if layout_options.has("guide_top"):
@@ -199,15 +204,17 @@ func _make_guides(steel: Material, yellow: Material) -> void:
 			_solid(carriage,Vector3(x,.35,z-.08),Vector3(.12,.70,.12),steel)
 			_solid(deck,Vector3(x,.40,z-.08),Vector3(.22,.80,.22),steel)
 			var connector = _solid(deck,Vector3(x*.92,.12,z*.92),Vector3(.30,.24,.30),steel)
-			var connector_visual: MeshInstance3D = connector.get_meta("visual")
-			connector_visual.mesh.size = Vector3(.29,.23,.29);connector_visual.position.y += .005
+			if not finish:
+				var connector_visual: MeshInstance3D = connector.get_meta("visual")
+				connector_visual.mesh.size = Vector3(.29,.23,.29);connector_visual.position.y += .005
 		var shoe = _solid(carrier,Vector3(x,shoe_y,z-0.08),Vector3(.22,.40,.22),steel)
-		if layout_options.has("guide_top"):
+		if not finish and layout_options.has("guide_top"):
 			# The outer car sleeve shares this footprint at the lower stops.
 			# Keep the solid shoe, but recess its visual inside the sleeve.
 			var visual: MeshInstance3D = shoe.get_meta("visual")
 			visual.mesh.size = Vector3(.21,.396,.21);visual.position.y += .006
 		shoe.name = ("GuideCarriage_"+str(x)+"_"+str(z)) if layout_options.has("guide_positions") else ("GuideCarriageLeft" if x < 0 else "GuideCarriageRight")
+		if finish:continue
 		var drive = MeshInstance3D.new()
 		var pinion = CylinderMesh.new()
 		pinion.top_radius = 0.10
@@ -228,32 +235,40 @@ func shaft() -> AABB:
 	return global_transform*AABB(Vector3(-ground[0]/2.0,0,-ground[1]/2.0),Vector3(ground[0],top,ground[1]))
 
 func _solid(parent: CollisionObject3D, at: Vector3, size: Vector3, mat: Material) -> CollisionShape3D:
-	var visual = game.box(parent,at,size,mat)
+	var visual: MeshInstance3D
 	if size in [Vector3(.10,.30,.24),Vector3(.36,.52,.12),Vector3(.12,.52,.36)]:
+		visual = game.box(parent,at,size,mat)
 		visual.mesh = preload("res://scripts/control_finish.gd").mesh("car" if parent==deck else "call",size)
 		visual.material_override = null
-	# Rail uprights end at the underside of the handrail. Only the visible
-	# joint changes; the accepted collision and passenger envelope stays intact.
-	if size.is_equal_approx(Vector3(.06,1.04,.06)):
-		visual.mesh.size.y = 1.02;visual.position.y -= .01
-	elif is_equal_approx(size.y,.06):
-		if size.z>.1:visual.mesh.size.z -= .08
-		else:visual.mesh.size.x -= .16
-	elif is_equal_approx(size.y,1.0) and size.x>1.0:
-		visual.mesh.size.x -= .025
-	elif size.is_equal_approx(Vector3(.10,.20,.55)):
-		visual.mesh.size.x = .14
-	# Car wall and gate panels reach down to the car floor (decision C3); the
-	# accepted collision envelope stays as it is.
-	if is_equal_approx(size.y,1.0) and parent==deck:
-		visual.mesh.size.y = at.y+size.y/2;visual.position.y = visual.mesh.size.y/2
+	elif finish:
+		# Only the independently switched gates need a visual per shape.
+		if parent==deck and size.y==1.0:
+			visual=Finish.mount(deck,"rear" if size.x>1 else "side")
+			visual.position=Vector3(at.x,.56,at.z)
+	else:
+		visual=game.box(parent,at,size,mat)
+		# Rail uprights end at the underside of the handrail. Only the visible
+		# joint changes; the accepted collision and passenger envelope stays intact.
+		if size.is_equal_approx(Vector3(.06,1.04,.06)):
+			visual.mesh.size.y = 1.02;visual.position.y -= .01
+		elif is_equal_approx(size.y,.06):
+			if size.z>.1:visual.mesh.size.z -= .08
+			else:visual.mesh.size.x -= .16
+		elif is_equal_approx(size.y,1.0) and size.x>1.0:
+			visual.mesh.size.x -= .025
+		elif size.is_equal_approx(Vector3(.10,.20,.55)):
+			visual.mesh.size.x = .14
+		# Car wall and gate panels reach down to the car floor (decision C3); the
+		# accepted collision envelope stays as it is.
+		if is_equal_approx(size.y,1.0) and parent==deck:
+			visual.mesh.size.y = at.y+size.y/2;visual.position.y = visual.mesh.size.y/2
 	var shape = CollisionShape3D.new()
 	var box = BoxShape3D.new()
 	box.size = size
 	shape.shape = box
 	shape.position = at
 	parent.add_child(shape)
-	shape.set_meta("visual",visual)
+	if visual:shape.set_meta("visual",visual)
 	return shape
 
 func _button(parent: Node3D, at: Vector3, action: String, _mat: Material, yaw: float = NAN) -> void:
@@ -393,6 +408,7 @@ func _pose() -> void:
 	deck.position.y = height
 	for carriage in _guide_carriages:
 		carriage.position.y = minf(height+.20,float(layout_options.guide_top)-.20)
+	if finish:finish.follow(_guide_carriages[0].position.y)
 	var closed = not side_gates.is_empty() or moving or height > stops[0]+0.01
 	gate.disabled = not closed
 	_gate_mesh.visible = closed

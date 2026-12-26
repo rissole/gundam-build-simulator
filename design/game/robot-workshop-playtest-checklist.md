@@ -7,7 +7,8 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 On main since 26 Dec 11:52. **Load:** "Left-foot frame" (`./play.command -- --stage=foot`); the first three show as soon as the stage loads.
 
-- [ ] "the workshop blue is still too bright, it looks like something from a carnival": walls, columns and trusses are dark slate now. **Judge:** is the hall dark and grey enough?
+- [x] "the workshop blue is still too bright, it looks like something from a carnival": walls, columns and trusses are dark slate. **Wall colour accepted** (user, 2026-12-26: "i like the workshop wall colour"). Don't change it.
+- [ ] "the floor needs to be darker" (user, 2026-12-26): darker slab, joints and lamp streaks on `swarm/look`; not on main yet. **Judge:** is it dark enough?
 - [ ] "the roller door the robot would theoretically exit the gantry from is gone too": a 21.5 m roller shutter fills the wall behind the gantry. **Judge:** does it read as the door the robot leaves by?
 - [ ] "there are still these awful 4 diagonal rectangular prisms on the back of the gantry": one bolted I-beam strut behind each column instead; walk behind the gantry. **Judge:** do the two struts look right?
 - [ ] "the elevators on the gantry still look like scripted block models": real models for both lifts, tests green, in review; not on main yet.
@@ -17,12 +18,15 @@ From the review of aisles 1, 3 and 4 (batch 22), small, not fixed:
 - [ ] FA-102 (1.35 m) and PV-511 (0.78 m) are wider than the gap between their shelf posts (1.27 and 0.75 m): pulled straight out they cross a post.
 - [ ] FA-401-L cuts through the gate post beside it (before the new shelving too).
 - [ ] PV-102-R gives no E from one spot, (2.3, -6.75), where the old shelf did; 28 other spots work.
+- [ ] New texts on the crane ride: "Steer the crane round the left lift.", "Raise the crane over the head baseplate." (names whatever stands in the way), "The crane hits the head baseplate. Send it back."
+- [x] **Lift landings (user, 2026-12-26): no safety gates.** The four upper landings stay open to the shaft when the car is elsewhere (a fall of about 1 m).
 
 ## Open now (as of 2026-12-18)
 
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Power core on its rig — 2026-12-25](#power-core-on-its-rig--2026-12-25): 4 open (lid clamps with a grip and two buttons, the crane's yoke, INSERT now glows; new text)
 - [Crane teleporter — 2026-12-26](#crane-teleporter--2026-12-26): 4 open (the pad, rail and large button in place of the crane console; 2 questions; "console" is "teleporter" in 6 lines)
 - [Crane loads coming down — 2026-12-26](#crane-loads-coming-down--2026-12-26): 8 open (defects: the heavy module rig's jaws, a brace shoe, loads flown by hand through the leg rig, the arm rig's lifting points hidden, the chest and the head baseplate stopped at their ghosts' height; 2 to play: calf shells and lamps, thigh spar)
 - [Chest service plugs — 2026-12-25](#chest-service-plugs--2026-12-25): 1 open (both plugs moved to the hip's sides, where a rear rope reaches them; no new text)
@@ -126,10 +130,40 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Findings](#findings): 0 open
 
 
+## Power core on its rig — 2026-12-25
+
+The core's inserts now bring two lid clamps to the heavy module rig. Up and Down
+raise and press them; you swing them over the core and aside by the grip on the
+bar that joins them, walking it round. They come raised and aside and stay there
+until the core stands on the rig. The manual asks for them only when they were left
+over the core and the crane waits: the button or the grip glows, with a ghost of
+the bar where it goes. The crane lifts the core's rear with a yoke that slides into
+the rear ring from behind. INSERT glows on the pages that ask for it, and refuses
+while a platform stands where the button post comes up. On every crane trip the
+target is green only when holding C will act, and a refusal lights the control it
+names. Old saves don't load.
+
+All items: **Load** "Core delivery" (`./play.command -- --stage=core`).
+
+- [ ] **Go to** Core delivery, STEP 1 OF 3, "Bring the core to the heavy module rig"; press INSERT and crane the core onto the rig, then go round to the two buttons beside it. Hold E on the grip and walk it over the core and back. **Judge:** does the bar feel like something heavy you haul round?
+- [ ] **Go to** the same place, with the clamps over the core; press Down, then Up. **Judge:** is the press worth watching from there?
+- [ ] **Go to** Core delivery, STEP 2 OF 3, with the clamps left over the core. **Judge:** do the glow and the ghost of the bar tell you what to do?
+- [ ] **Go to** Core delivery, STEP 2 OF 3, "Deliver and guide the core"; watch the rear of the core as the crane takes hold. **Judge:** does the yoke read as hooking the ring?
+
+New text, to object to in play:
+
+- Control name "Lid clamps"; verbs "Swing", "Raise", "Press down", "Stop".
+- "Press Up to raise the clamps first.", "Swing the clamps over the lid first.", "Swing the clamps aside first.", "Raise the crane off the power core first."
+- "Step back from the clamps.", "Move the mobile platform away from the clamps.", "Clear the parts away from the clamps.", "Stay by the clamps while they move.", "Press Up to raise the clamps.", "Swing the clamps with their bar."
+- At INSERT and the crane: "Bolt the chest to the waist first.", "Crane the power core into the chest first.", "Fasten the power core's four bolts first.", "Connect the power core first.", "Finish the power core first."
+- "Set the power core on the heavy module rig first.", "Move the mobile platform away from the heavy module rig first."
+- Manual, only while the clamps are in the way: "Lid clamps: Raise the clamps and swing them aside".
+- Reworded, old → new: "Fit chest contact inserts" → "Press INSERT to fit the chest supports" (every set); "Secure captive flange bolts" → "Fasten the four bolts"; "Connect rear interlock" → "Connect the rear plug"; "Core: Secure / Release captive flange bolt" → "Core: Fasten / Loosen bolt"; "Core: Isolate rear interlock" → "Core: Disconnect rear plug"; and six core guide refusals in the same words.
+
 ## Workshop lettering — 2026-12-26
 
 The player approved the blue metal hall and the lettering painting. The complaint covered the old font, floating signs,
-small drawers, crane console and gantry detail. [Finish progress](workshop-look/finish-state.md) tracks the remaining work.
+small drawers, crane console and gantry detail. [Machines and finish](workshop-look/machines.md) records what each piece keeps.
 The lead found the gates, plates and screen theme fit the hall in the first pictures. Revised lettering still needs pictures and independent review.
 
 - Kept the aisle names, numbers and codes, FASTENERS, Foot kit, CHEST, BACKPACK, ARM PARKING, LEG CART,
@@ -194,6 +228,7 @@ crane's landing painted on the floor in front. Real keys and mouse are tested an
   the next step?
 - [ ] Same stage: from the pad the button is bright, and dark when something stands where the crane would land. Is that enough to tell
   you it won't work before you press?
+- [x] One teleporter or a second at the far end: "one teleporter is enough" (user, 2026-12-26).
 - [ ] Same stage: does the painted landing in front of the pad say where the crane will come down?
 
 Changed text (old → new), object in play if any is wrong:
@@ -1079,8 +1114,8 @@ at each phase). To judge in play:
 - [ ] Jump off part way through picking up or landing a load, then teleport back. Is it
   clear that Space or C carries on?
 - [ ] Do you find the console when the platform is out of reach, from the marker alone?
-- [ ] Question: the console works from the floor only when you walk to it. From the far
-  end of the parts hall that is a long walk; is one console enough?
+- [x] Question: the console works from the floor only when you walk to it. From the far
+  end of the parts hall that is a long walk; is one console enough? Answered: "one teleporter is enough" (user, 2026-12-26).
 - [ ] Question: undo (Z) can no longer send the crane back for a load it has landed by
   a ridden trip; it says to leave the load in place. Is that right?
 

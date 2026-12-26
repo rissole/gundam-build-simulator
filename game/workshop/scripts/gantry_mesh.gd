@@ -92,7 +92,7 @@ static func web_depth(size: Vector3) -> float:
 
 ## A folded perimeter section. The rim, recessed web and lower return are
 ## mitred at the corners. All folds go IN from the slab, including on fingers.
-static func deck(size: Vector3) -> ArrayMesh:
+static func deck(size: Vector3, drive := "") -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var h := size/2
@@ -131,7 +131,35 @@ static func deck(size: Vector3) -> ArrayMesh:
 		var half := Vector3(.026,.018,.026)
 		half[across] = h[across]-lip
 		_shell(surface,at,half,slate,[Vector3.DOWN,AXES[along],-AXES[along]])
+	if not drive.is_empty():
+		_drive(surface,h,web,drive)
 	return _finish(surface)
+
+## Slide tracks and folding bridge bearing covers live entirely in
+## the rolled web recess, including when a finger parks inside its leaf.
+static func _drive(surface: SurfaceTool,h: Vector3,web: float,kind: String) -> void:
+	var dark := Color(.38,.38,.38,.5)
+	var steel := Color(1.7,1.7,1.7,.5)
+	for side in [-1,1]:
+		var axis: Vector3 = Vector3.BACK*side
+		var center := axis*(h.z-web)+Vector3.DOWN*.028
+		if kind=="slide":
+			var faces := [axis,Vector3.UP,Vector3.DOWN,Vector3.LEFT,Vector3.RIGHT]
+			_shell(surface,center+axis*.003,Vector3(h.x-.046,.036,.003),dark,faces)
+			_shell(surface,center+axis*.008,Vector3(h.x-.07,.012,.002),steel,faces)
+			for s in [-1,1]:
+				_shell(surface,center+Vector3.RIGHT*s*(h.x-.129)+axis*.011,Vector3(.049,.029,.002),Color(1,1,1,.25),faces)
+		else:
+			for s in [-1,1]:
+				var hub: Vector3 = center+Vector3.RIGHT*s*(h.x-.064)
+				var cap := []
+				for i in 10:
+					var a := Vector3(cos(i*TAU/10),sin(i*TAU/10),0)*.043
+					var b := Vector3(cos((i+1)*TAU/10),sin((i+1)*TAU/10),0)*.043
+					_polygon(surface,[hub+a,hub+b,hub+b+axis*.008,hub+a+axis*.008],(a+b).normalized(),h,dark)
+					_polygon(surface,[hub+a+axis*.008,hub+b+axis*.008,hub+b*.55+axis*.013,hub+a*.55+axis*.013],axis,h,steel)
+					cap.append(hub+a*.55+axis*.013)
+				_polygon(surface,cap,axis,h,dark)
 
 ## Only the exposed faces of a folded channel or collar.
 static func _shell(surface: SurfaceTool, at: Vector3, half: Vector3, color: Color, faces: Array) -> void:

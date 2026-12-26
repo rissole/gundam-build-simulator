@@ -57,6 +57,35 @@ func build() -> void:
 
 const BENCH = preload("res://assets/fabrication-bench.glb")
 
+## The 175 drillings in author_fabrication_bench.py have a dark steel
+## backing. Across the hall keep the exact perforations, backing and outer
+## edge, omitting only the internal walls and chamfers of the 28 mm bores.
+static func _bench_detail(mesh: ArrayMesh) -> void:
+	if mesh.has_meta("far_profile"):return
+	var distant := ArrayMesh.new()
+	for surface in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(surface)
+		var paint := mesh.surface_get_material(surface)
+		if paint.resource_name=="Ground steel":
+			var points: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+			var keep := PackedInt32Array()
+			var pattern := AABB(Vector3(-1.22,.739,-.32),Vector3(2.44,.062,.64))
+			for i in range(0,indices.size(),3):
+				var a := points[indices[i]]
+				var b := points[indices[i+1]]
+				var c := points[indices[i+2]]
+				if pattern.has_point(a) and pattern.has_point(b) and pattern.has_point(c):
+					if not is_equal_approx(a.y,b.y) or not is_equal_approx(a.y,c.y):continue
+				keep.append(indices[i])
+				keep.append(indices[i+1])
+				keep.append(indices[i+2])
+			arrays[Mesh.ARRAY_INDEX]=keep
+		distant.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		distant.surface_set_material(surface,paint)
+	mesh.set_meta("far_profile",distant)
+	mesh.set_meta("detail_range",16.0)
+
 func _bench_solid(body: StaticBody3D, at: Vector3, size: Vector3, angle := 0.0) -> void:
 	var col := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -87,7 +116,10 @@ func _make_preparation_area() -> void:
 		body.collision_layer = PhysicsLayers.WORLD
 		frame.add_child(body)
 		body.position = Vector3(x,floor_y,z)
-		body.add_child(BENCH.instantiate())
+		var model := BENCH.instantiate()
+		body.add_child(model)
+		for node: MeshInstance3D in model.find_children("*","MeshInstance3D"):
+			_bench_detail(node.mesh)
 		# Continuous support across the drill pattern. Leave the space under
 		# the drawer open, including for dropped parts and sightlines.
 		_bench_solid(body,Vector3(0,top-.035,0),Vector3(width,.07,depth))
@@ -324,7 +356,11 @@ func make_leg_context() -> void:
 		for uid in sources:
 			if drawn.has(game.model.source_uid(uid)):continue
 			var mesh=game._mesh(uid);context.add_child(mesh)
-			mesh.transform=game.source[uid].transform;mesh.material_override=steel
+			mesh.transform=game.source[uid].transform
+			if owner.begins_with("head_") or owner.ends_with("_pauldron"):
+				if mesh.mesh==game.source[uid].mesh:
+					mesh.material_override=game.stock_primer()
+			else:mesh.material_override=steel
 			# Concave collision keeps exact circles; render tessellation varies by size.
 			# Always the blockout source, never a swapped-in detailed model (visual_models.gd).
 			var exact=LegSourceGeometry.exact_mesh(game.leg_content,mesh.get_meta("source_uid"))

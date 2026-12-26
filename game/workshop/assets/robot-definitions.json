@@ -20349,7 +20349,8 @@
             {
               "op": "operate",
               "machine": "module_supports",
-              "command": "template:core"
+              "command": "template:core",
+              "hide_when_met": true
             },
             {
               "op": "operate",
@@ -20446,6 +20447,12 @@
           ],
           "goal": "Crane the core into the chest's rear dock.",
           "objectives": [
+            {
+              "op": "operate",
+              "machine": "core_clamps",
+              "command": "clear",
+              "hide_when_met": true
+            },
             {
               "op": "operate",
               "machine": "service_crane",
@@ -24981,10 +24988,12 @@
       ],
       "slots": {},
       "supplied_milestones": [
-        "prepared"
+        "prepared",
+        "built"
       ],
       "milestones": {
-        "prepared": []
+        "prepared": [],
+        "built": []
       },
       "manual": [
         {

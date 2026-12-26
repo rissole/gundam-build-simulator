@@ -180,6 +180,7 @@ static func _apply_core(data: Dictionary, content: Dictionary) -> void:
 	var core: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CORE_BUILD))
 	apply_definitions(data,core)
 	content.core_sources = core.sources
+	content.supports.merge(core.supports)
 	content.parts.append_array(core.items)
 	content.builds = content.get("builds",[])+core.builds
 

@@ -14,6 +14,13 @@ var bolt_nodes: Array[Node3D]=[]
 var connection_nodes: Dictionary={}
 var bridge: Node3D
 var bridge_shapes: Array[Dictionary]=[]
+## The rear end's yoke: it comes down behind the flange, then slides forward into
+## the two upper notches, and leaves the same way. `hook` is how far on it is.
+const HOOK_TIME=.9
+const RigKit=preload("res://scripts/rig_kit.gd")
+var yoke: Node3D
+var yoke_shapes: Array[Dictionary]=[]
+var hook: float=-1.0
 
 func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game=workshop;spec=definition;equipment_id="core_guide"
@@ -28,14 +35,18 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 		bolt_nodes.append(node)
 	for key in ["connection","isolation"]:
 		connection_nodes[key]=game.box(game.runtime.node(spec.owner),AssemblyRuntime.vec(spec[key]),Vector3(.10,.10,.06),game.material(Color("e8b46b")))
-	bridge=Node3D.new();add_child(bridge)
-	var pieces: Array=spec.bridge.shapes
-	for piece in pieces:
-		game.box(bridge,AssemblyRuntime.vec(piece.at),AssemblyRuntime.vec(piece.size),game.material(Color("e8b46b")))
-		var shape=BoxShape3D.new();shape.size=AssemblyRuntime.vec(piece.size)
-		bridge_shapes.append({"shape":shape,"transform":Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(piece.at))})
+	bridge=Node3D.new();bridge.name="CraneBridge";add_child(bridge);RigKit.add(bridge,"core_bridge","Bridge")
+	yoke=Node3D.new();yoke.name="CraneYoke";add_child(yoke);RigKit.add(yoke,"core_yoke","Yoke")
+	bridge_shapes=_solids(spec.bridge.shapes);yoke_shapes=_solids(spec.yoke.shapes)
 	_watch_claims()
 	_pose()
+
+func _solids(pieces: Array) -> Array[Dictionary]:
+	var result: Array[Dictionary]=[]
+	for piece in pieces:
+		var shape=BoxShape3D.new();shape.size=AssemblyRuntime.vec(piece.size)
+		result.append({"shape":shape,"transform":Transform3D(Basis(Vector3.BACK,deg_to_rad(float(piece.get("turn",0)))),AssemblyRuntime.vec(piece.at))})
+	return result
 
 func _record(model: AssemblyModel=null) -> Dictionary:return (game.model if model==null else model).assemblies[spec.uid]
 ## A ridden core is driven into its dock by the crane: held C on the platform
@@ -92,8 +103,8 @@ func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	for entry in buttons:
 		var control=entry.duplicate();control.point=control.node.global_position;result.append(control)
-	for i in range(4):result.append(control_entry(bolt_nodes[i],"bolt:"+str(i),"Core: "+("Release" if bolts[i] else "Secure")+" captive flange bolt",.065,{"point":bolt_nodes[i].global_position}))
-	for key in connection_nodes:result.append(control_entry(connection_nodes[key],key,"Core: Connect rear interlock" if key=="connection" else "Core: Isolate rear interlock",.08,{"point":connection_nodes[key].global_position}))
+	for i in range(4):result.append(control_entry(bolt_nodes[i],"bolt:"+str(i),"Core: "+("Loosen" if bolts[i] else "Fasten")+" bolt",.065,{"point":bolt_nodes[i].global_position}))
+	for key in connection_nodes:result.append(control_entry(connection_nodes[key],key,"Core: Connect rear plug" if key=="connection" else "Core: Disconnect rear plug",.08,{"point":connection_nodes[key].global_position}))
 	return result
 
 const MANUAL_COMMANDS=["next:capture","next:seat","secure_bolts","connection"]
@@ -112,8 +123,8 @@ func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String="") -> String:
 	if action.begins_with("next:"):return "Next"
 	match action:
-		"secure_bolts":return "Secure captive flange bolts"
-		"connection":return "Connect rear interlock"
+		"secure_bolts":return "Fasten the four bolts"
+		"connection":return "Connect the rear plug"
 	return ""
 func manual_subject(objective: Dictionary) -> String:
 	var command := str(objective.get("command",""))
@@ -156,7 +167,7 @@ func rig_error(action: String, point: String) -> String:
 	if action=="detach":
 		if point==spec.front_point:
 			return "" if is_equal_approx(travel,spec.capture) and has_point(spec.aft_point) else "Keep the forward connector on until the guides capture the core."
-		return "" if (secured() or _ridden() and _seated()) and is_equal_approx(travel,spec.travel) else "Keep the rear connector on until the bolts and interlock are in."
+		return "" if (secured() or _ridden() and _seated()) and is_equal_approx(travel,spec.travel) else "Keep the rear connector on until the bolts are fastened and the rear plug is connected."
 	if point==spec.front_point and rig>0:return "Extend the forward connector at the captured stop first."
 	if point==spec.front_point and travel>spec.capture+.0001:return "Return to the captured-guide stop before refitting the forward magnetic connector."
 	return ""
@@ -173,12 +184,12 @@ func action_error(action: String) -> String:
 	if action.begins_with("bolt:"):
 		var index=action.get_slice(":",1).to_int()
 		if index<0 or index>=4:return "Unknown captive bolt."
-		if _record().parent!=spec.owner:return "Seat the core flange before operating its bolts."
-		if bolts[index] and connected:return "Isolate the rear interface before releasing any captive bolt."
+		if _record().parent!=spec.owner:return "Seat the core before fastening its bolts."
+		if bolts[index] and connected:return "Disconnect the rear plug before loosening the bolts."
 		if not has_point(spec.aft_point) and not _ridden():return "Refit the rear magnetic connector before changing core retention."
 		return ""
 	if action in ["connection","isolation"]:
-		if _record().parent!=spec.owner or not bolts.all(func(value):return value):return "Seat the core and secure all four captive bolts first."
+		if _record().parent!=spec.owner or not bolts.all(func(value):return value):return "Seat the core and fasten its four bolts first."
 		if action=="connection" and not has_point(spec.aft_point) and not _ridden():return "Keep the rear magnetic connector attached through rear connection."
 		return ""
 	if action not in ["advance","return"]:return "Unknown core guide command."
@@ -187,7 +198,7 @@ func action_error(action: String) -> String:
 	if crane.uid!=spec.uid or crane.task!=_crane_task() or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return "Lower the matching crane at the rear guide before operating insertion."
 	if not has_point(spec.aft_point):return "Keep the rear magnetic connector attached during guided movement."
 	if action=="advance":
-		if is_equal_approx(travel,spec.travel):return "Fasten the four captive bolts next."
+		if is_equal_approx(travel,spec.travel):return "Fasten the core's four bolts next."
 		if travel<spec.capture-.0001 and not has_point(spec.front_point):return "Fit both magnetic connectors before guide capture."
 		if travel>=spec.capture-.0001 and (has_point(spec.front_point) or not crane.hand_payload().is_empty()):return "Stow the forward magnetic connector before advancing."
 	else:
@@ -233,16 +244,20 @@ func rig_solids(frame: Transform3D, amount: float=0.0) -> Array[Dictionary]:
 		var contact=frame*AssemblyRuntime.vec(spec.rig.contacts[index])
 		var endpoint=contact if has_point(point) else anchor-Vector3.UP*spec.rig.stow_drop
 		pairs.append([anchor,endpoint])
-		if index==0 and not has_point(point):
-			var adapter=Transform3D(Basis.IDENTITY,endpoint-AssemblyRuntime.vec(spec.bridge.position))
-			for entry in bridge_shapes:result.append({"shape":entry.shape,"world":adapter*entry.transform})
+		if not has_point(point):
+			var adapter=Transform3D(Basis.IDENTITY,endpoint-AssemblyRuntime.vec(spec.bridge.position if index==0 else spec.yoke.position))
+			for entry in (bridge_shapes if index==0 else yoke_shapes):result.append({"shape":entry.shape,"world":adapter*entry.transform})
 	for pair in pairs:
 		var direction: Vector3=pair[1]-pair[0]
 		var shape=BoxShape3D.new();shape.size=Vector3(.025,maxf(.001,direction.length()),.025)
 		result.append({"shape":shape,"world":Transform3D(Basis(Quaternion(Vector3.UP,direction.normalized())),(pair[0]+pair[1])/2)})
 	return result
 
-func transport_shapes() -> Array[Dictionary]:return bridge_shapes if has_point(spec.front_point) else []
+func transport_shapes() -> Array[Dictionary]:
+	var result: Array[Dictionary]=[]
+	if has_point(spec.front_point):result.append_array(bridge_shapes)
+	if has_point(spec.aft_point):result.append_array(yoke_shapes)
+	return result
 func motion_error(from: float,to: float) -> String:
 	var shapes: Array[Dictionary]=[];var body=game.runtime.node(spec.uid)
 	Sweep.collect_shapes(body,body.global_transform.affine_inverse(),shapes);shapes.append_array(transport_shapes())
@@ -284,14 +299,33 @@ func physics(delta: float) -> void:
 			else:blocked_reason=result.error
 		moving=not is_equal_approx(travel,goal) and blocked_reason.is_empty()
 		_pose()
-	refresh_rig()
+	var on: float=1.0 if has_point(spec.aft_point) else 0.0
+	var sliding: bool=hook>=0 and hook!=on
+	hook=on if hook<0 else move_toward(hook,on,delta/HOOK_TIME)
+	if sliding and hook==on:_crane()._refresh()
+	else:refresh_rig()
+
+## The yoke where `hook` has it, its connector and cable with it.
+func _pose_yoke(crane: Node, amount: float) -> void:
+	var aft_end: String=crane.config.spec.point_ends[spec.aft_point]
+	var at: Vector3=AssemblyRuntime.vec(spec.yoke.position)
+	var core: Transform3D=game.runtime.node(spec.uid).global_transform
+	if hook==1 or hook<0 and has_point(spec.aft_point):yoke.global_transform=core;return
+	var anchor: Vector3=crane.beam.global_position+AssemblyRuntime.vec(spec.rig.full_anchors[1]).lerp(AssemblyRuntime.vec(spec.rig.aft_anchors[1]),amount)
+	var hanging:=Transform3D(Basis.IDENTITY,(crane.end_nodes[aft_end].global_position if hook<=0 else anchor-Vector3.UP*spec.rig.stow_drop)-at)
+	if hook<=0:yoke.global_transform=hanging;return
+	var behind:=core.translated_local(Vector3.BACK*float(spec.yoke.back))
+	yoke.global_transform=hanging.interpolate_with(behind,smoothstep(0.0,.6,hook)) if hook<.6 else behind.interpolate_with(core,smoothstep(.6,1.0,hook))
+	crane.end_nodes[aft_end].global_transform=Transform3D(Basis.IDENTITY,yoke.global_transform*at)
+	crane._line(crane.cables[aft_end],anchor,yoke.global_transform*at,1)
 
 func refresh_rig() -> void:
 	var crane=_crane()
-	bridge.visible=crane!=null and crane.uid==spec.uid
-	if not bridge.visible:return
+	bridge.visible=crane!=null and crane.uid==spec.uid;yoke.visible=bridge.visible
+	if not bridge.visible:hook=-1;return
 	var amount=rig if active and crane.task==_crane_task() else 0.0
 	crane.size_spreader(AssemblyRuntime.vec(spec.rig.full_size).lerp(AssemblyRuntime.vec(spec.rig.aft_size),amount))
+	_pose_yoke(crane,amount)
 	var end_id=""
 	for id in crane.endpoints:
 		if crane.endpoints[id].point==spec.front_point:end_id=id
@@ -314,7 +348,7 @@ func _pose() -> void:
 func status_text() -> String:
 	return "CORE GUIDE / "+("awaiting crane" if not active else "moving" if moving else "seated" if is_equal_approx(travel,spec.travel) else "captured stop" if is_equal_approx(travel,spec.capture) else "rear approach")+"\n"+(blocked_reason if not blocked_reason.is_empty() else "%d / 4 captive bolts · %s"%[bolts.count(true),"connected" if connected else "isolated"])
 func undo(owner: String) -> Dictionary:
-	if owner==spec.owner and not game.model.assemblies[owner].history.is_empty() and game.model.assemblies[owner].history.back().slot==spec.slot:return {"handled":true,"error":"Release the captive bolts, then use Return at the core guide."}
+	if owner==spec.owner and not game.model.assemblies[owner].history.is_empty() and game.model.assemblies[owner].history.back().slot==spec.slot:return {"handled":true,"error":"Loosen the core's bolts, then use Return at the core guide."}
 	return {"handled":false,"error":""}
 func capture() -> Dictionary:return {"version":1,"active":active,"rig":rig,"rig_goal":rig_goal,"travel":travel,"goal":goal,"moving":moving,"bolts":bolts.duplicate(),"connected":connected}
 
