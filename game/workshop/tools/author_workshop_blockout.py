@@ -2194,8 +2194,9 @@ def chest_base_tasks(layout, data, park):
         # The rider hangs over the free floor north-east of the rack, a low step up, and before
         # the lift's corner, the open side clear of the pendant's post. The second beam lies
         # deeper in the rack: its platform hangs farther round, clear of the rack beside it.
-        side, offset = ([.5,0,-.866025],2.6) if assembly else ([.707107,0,-.707107],2.9)
-        layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-.05-1.5),boarding_offset=[.02,.035,2.1],
+        # `wait`: where it hangs for the rider, its spreader clear of the teleporter's pad.
+        side, offset, wait = ([.573576,0,-.819152],2.6,[-.15,.035,2.0]) if assembly else ([.707107,0,-.707107],2.9,[.02,.035,2.1])
+        layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-.05-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=.85),lamp_offsets=[[r(x-seat[0]),-.09,.58] for x in (-7.7,-7.1)])  # On the lift frame's front bar, between the beams.
         if key in order:order.remove(key)
         order.insert(order.index("core_store"),key)
