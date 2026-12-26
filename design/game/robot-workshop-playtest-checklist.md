@@ -8,10 +8,10 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 On main since 26 Dec 11:52. **Load:** "Left-foot frame" (`./play.command -- --stage=foot`); the first three show as soon as the stage loads.
 
 - [x] "the workshop blue is still too bright, it looks like something from a carnival": walls, columns and trusses are dark slate. **Wall colour accepted** (user, 2026-12-26: "i like the workshop wall colour"). Don't change it.
-- [ ] "the floor needs to be darker" (user, 2026-12-26): darker slab, joints and lamp streaks on `swarm/look`; not on main yet. **Judge:** is it dark enough?
+- [ ] "the floor needs to be darker" (user, 2026-12-26): the slab is darker than the walls now and shines less; shows as soon as the stage loads. **Judge:** is it dark enough?
 - [ ] "the roller door the robot would theoretically exit the gantry from is gone too": a 21.5 m roller shutter fills the wall behind the gantry. **Judge:** does it read as the door the robot leaves by?
 - [ ] "there are still these awful 4 diagonal rectangular prisms on the back of the gantry": one bolted I-beam strut behind each column instead; walk behind the gantry. **Judge:** do the two struts look right?
-- [ ] "the elevators on the gantry still look like scripted block models": real models for both lifts, tests green, in review; not on main yet.
+- [ ] "the elevators on the gantry still look like scripted block models": both lifts, the hoists and the hip clamp are real models now. Walk to the lift left of the gantry and ride it up. **Judge:** do the elevators look like real machines?
 
 From the review of aisles 1, 3 and 4 (batch 22), small, not fixed:
 
@@ -213,6 +213,19 @@ They made room for the chest's build lift. All seven rides pass their tests by t
 - Text, by crane: into a lift or its shaft, "The crane hits the work lift. Send it back." or nothing → "Steer the crane round
   the left lift." Into a load on its stand or a build in a rig, "Move the component out of the travel area." → "Raise the crane
   over the head baseplate.", or "The crane hits the head baseplate. Send it back." where it can't go over.
+
+## Power core shell — 2026-12-26
+
+A new stage: the first half of the power core's shell, built by hand on the heavy module rig. Tests with real keys and mouse are green and pictures inspected; not played.
+
+All items: **Load** "Power core shell" (`./play.command -- --stage=core_shell`).
+
+- [ ] **Go to** POWER CORE SHELL · STEP 1 OF 3, "Keel rails": press INSERT, fetch both rails and set them on the rig. **Judge:** did you find where each rail goes without help?
+- [ ] **Go to** STEP 2 OF 3, "Bottom skin": lay the skin and bolt it down. **Judge:** does laying the curved skin feel like handling a big heavy sheet?
+- [ ] **Go to** STEP 3 OF 3, "End rims": stand both rims and close the rim cramps. **Judge:** are the cramps fun or fiddly?
+- [ ] The dark slab with the yellow INSERT button beside the rig is still an old box; on the look list.
+
+New text, to object to in play: "Core shell" (was "PC-201 · Core shell"), "Set the narrow keel rail, then the wide keel rail, on the heavy module rig.", "Lay the bottom skin over both keel rails and bolt it down.", "Stand a bottom rim at each end of the bottom skin and fasten both rims with the rim cramps.", "Finish the core shell's end rims."
 
 ## Crane teleporter — 2026-12-26
 
