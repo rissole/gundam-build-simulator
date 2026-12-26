@@ -45,7 +45,8 @@ CH-101 and 102 have the same box, middle and seats as before. Steel under the ma
 
 - **Modelling:** the split pin P-06070 is drawn with its legs already bent and brushes the lifting post on its way in (2.9 mm; two places, named in `chest_assembly_check.py`). The Vane motor CH-863 isn't quite its own mirror image: the second one stands 2.2 mm off.
 - **Model and design differ more than 13 mm in size** in eight numbers: `OTHER_SIZE` in `test_chest_parts.py`. The pressed ribs of CH-605 and the fan's ring CH-879-B are the largest.
-- **R-12, H-08025, H-10050, H-16040, W-10, H-10030, OR-026, H-06050** are numbers of the calf engine too. When such a page joins the stock, the chest's kind counts for both (`FILES` in `core_parts.gd`, first one wins); check their boxes agree.
+- **Build Sequence: OR-026 is two different seals.** The chest's (cockpit door, 5) is 26 inside and 31 outside; the calf engine's (8) is 26 outside. One needs another number before the door's pages join the stock, or both would come from one drawer.
+- R-12, H-08025, H-10050, H-16040, W-10, H-10030 and H-06050 are numbers of the calf engine too, and the same parts. When such a page joins the stock, the chest's kind counts for both (`FILES` in `core_parts.gd`, first one wins).
 - The rest is tested for its data, meshes and seats only. Its ways in are the design's; `chest_assembly_check.py` tests a page's once it is in the stock.
 - `design/torso/chest/parts` is at R1's last state. Where main had an older copy of the base (crane eyes, rear plank from above) the later one stands: magnets, plank pushed in.
 - **On a merge** never hand-merge `chest-parts.json`, `chest-rest.json`, `engine-parts.json`, the layout, cards or lettering: run their tools.
