@@ -754,8 +754,10 @@ def floor_hoist():
     """The floor hoist (models/rigs/chest-hoist): where it stands, what is solid of it, its travel and its loads.
 
     Solids are x0, x1, y0, y1, z0, z1 in the machine's frame; `mast` rises half as far as `carriage`, whose heights
-    count from the hook's seat. Eyes are in the part's own frame (design/torso/chest/parts/eyes.csv less its place).
+    count from the hook's seat. Eyes are in the part's own frame (design/torso/chest/parts/eyes.csv less its place),
+    `normal` the face they stand on. `copies`: a copy that goes in turned over hangs by the face that is then on top.
     Its home is just before rack B1, the hook low and pointing at it: joined to the rack, it is no island of its own."""
+    foot = lambda up: dict(kg=201, normal=[0, up, 0], eyes=[[.016, up * .04, .083], [.016, up * .04, .243]])
     return dict(home=FLOOR_HOIST, hook=[.40, 2.75], reach=1.55, stroke=.12,
                 solids=dict(base=[[-.45, .45, .02, .20, -.65, .30], [-.40, .40, .18, .48, .20, .58],
                                   [-.345, -.22, .10, 1.95, -.62, -.40], [.22, .345, .10, 1.95, -.62, -.40],
@@ -764,8 +766,8 @@ def floor_hoist():
                             mast=[[-.31, .31, 1.85, 1.93, -.61, -.40]],
                             carriage=[[-.15, .15, -.10, .26, -.68, -.53], [-.05, .05, .16, .30, -1.61, -.625],
                                       [-.035, .035, -.035, .17, -1.60, -1.50]]),
-                loads={"ch-222": dict(kg=266, normal=[0, 0, 1], eyes=[[-.023, -.14, .19], [-.023, .14, .19]]),
-                       "ch-107": dict(kg=201, normal=[0, 1, 0], eyes=[[.016, .04, -.029], [.016, .04, .355]]),
+                loads={"ch-222": dict(kg=266, normal=[0, 0, 1], eyes=[[.005, -.17, .19], [.005, .17, .19]]),
+                       "ch-107": foot(1) | dict(copies={"CH-107__002": foot(-1)}),
                        "ch-363": dict(kg=172, normal=[0, 1, 0], eyes=[[-.192, .0125, .0125], [.192, .0125, .0125]]),
                        "ch-367-l": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]]),
                        "ch-367-r": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]])})

@@ -176,7 +176,10 @@ func _draw(model: String, at: Vector3) -> void:
 # The load --------------------------------------------------------------------
 func _kind(uid: String) -> String:return game.model.items[uid].kind if game.model.items.has(uid) else ""
 func _named(uid: String) -> String:return Names.inline(Names.part(game.model,_kind(uid)))
-func _spec(uid: String) -> Dictionary:return data.loads[_kind(uid)]
+## Its weight and its eyes: a copy that goes in turned over has its own.
+func _spec(uid: String) -> Dictionary:
+	var row: Dictionary = data.loads[_kind(uid)]
+	return row.get("copies",{}).get(uid,row)
 static func _vec(at: Array) -> Vector3:return Vector3(at[0],at[1],at[2])
 
 ## Half the way between its eyes, along the sling.

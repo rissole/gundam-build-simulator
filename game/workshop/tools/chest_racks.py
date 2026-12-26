@@ -142,7 +142,9 @@ def rack_b1():
         w, h, d = turned(number, ALONG)
         z = z0 + .03 + d / 2
         assert w <= HOIST_BAY[1] - HOIST_BAY[0] - .15 and z - z0 <= .85, number
-        out.append(place(number, "chest_rack_b1", "front", pile(number, middle, z, h, bed), ALONG, "bearers" if bed == BED else "deck", bearers=[-.35, .35]))
+        # The second rear foot goes in turned over about its own length, and lies as it will hang.
+        over = dict(over=1) if number == "CH-107" else {}
+        out.append(place(number, "chest_rack_b1", "front", pile(number, middle, z, h, bed), ALONG, "bearers" if bed == BED else "deck", bearers=[-.35, .35], **over))
     assert UPPER - .10 - (BED + 2 * .08 + PLY) >= .75, "a sling and its lift over the rear feet"
     slots = {}
     for k, number in enumerate(SLOTS):

@@ -176,12 +176,15 @@ func _bin(frame: Node3D, rack: Dictionary, place: Dictionary) -> Transform3D:
 	var record := {"bin":bin,"props":[],"solids":[],"packing":null,"stock":stock,"edge":edge,"size":size,"aside":float(place.get("aside",0.0))}
 	var mesh: MeshInstance3D = storage.game._mesh(storage.game.type_sources[place.kind])
 	var basis := turn.inverse()*Basis.from_euler(AssemblyRuntime.vec(place.turn)*PI/180.0)
-	var bounds: AABB = Transform3D(basis,Vector3.ZERO)*mesh.mesh.get_aabb()
-	record.seat = -Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z)
+	record.turns = [];record.seats = []
+	for k in stock.size():
+		# `over`: that piece goes into the chest turned over about its own z, and lies here so.
+		var lies := basis*Basis(Vector3.BACK,PI) if place.get("over",-1) == k else basis
+		var bounds: AABB = Transform3D(lies,Vector3.ZERO)*mesh.mesh.get_aabb()
+		record.turns.append(lies);record.seats.append(-Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z))
 	for k in stock.size():
 		var prop: MeshInstance3D = mesh if k == 0 else mesh.duplicate()
 		prop.name = "ShelfPart" if k == 0 else "Stock%d"%k
-		prop.basis = basis
 		bin.add_child(prop);record.props.append(prop)
 		storage._collision(bin,Vector3.ZERO,size)
 		record.solids.append(bin.get_child(-1))
@@ -227,7 +230,7 @@ func restock(kind: String, count: int) -> void:
 		record.solids[k].disabled = not here
 		if not here:continue
 		var at: Vector3 = back*(stock[next+k]-bin.position)
-		record.props[k].position = at+record.seat
+		record.props[k].transform = Transform3D(record.turns[next+k],at+record.seats[next+k])
 		record.solids[k].position = at+Vector3.UP*record.size.y/2
 	var first: Vector3 = back*(stock[next]-bin.position)
 	if record.packing != null:
