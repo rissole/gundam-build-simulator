@@ -38,6 +38,7 @@ func _init(workshop: Node) -> void:
 		_row("parts_trolley",preload("res://scripts/parts_trolley.gd"),25,25,_setup_plain),
 		_row("coil_winder",preload("res://scripts/coil_winder.gd"),26,26,_setup_plain),
 		_row("line_couplings",preload("res://scripts/line_couplings.gd"),27,27,_setup_with_content),
+		_row("chest_lift",preload("res://scripts/chest_lift.gd"),28,28,_setup_with_layout),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 
