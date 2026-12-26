@@ -42,8 +42,9 @@ names; the part aimed at is outlined; its eyes are amber or green; the ground un
 Pictures: `floor-hoist`, `floor-hoist-controls`, `floor-hoist-slack`, `floor-hoist-load` in `tools/look_places.json`.
 
 **Red on this branch**
-- `workshop_smoke_test`: islands over the limit by the hoist's provisional home `[-4.2, 14.8, 0]`; W8 gives the final one. Never raise the limit.
-- `workshop_paint_test`: 33 shared faces in the models, being fixed elsewhere.
+- `workshop_smoke_test`: 76 islands (limit 75), 78 with the core's inserts (at most 77), by the hoist's provisional home `[-4.2, 14.8, 0]`; W8 gives the final one. Never raise the limit.
+
+**Models:** `models/rigs/chest-hoist` is swarm/R1's commit 23dc2e4e, no shared faces; its GLBs are copied to `assets/rig-kit` (`hoist_*` as `floor_hoist_*`).
 
 **Open**
 - CH-107__002 goes in upside down (turned 180 degrees about z): it must hang by eyes on its other face. `loads` has one set of eyes a kind.

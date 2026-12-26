@@ -44,10 +44,12 @@ def channel(p, side, inner=False):
            (web-.002, gap-.002), (web, gap-.006)]
     section = top + [(x, -z) for x, z in reversed(top)]
     p.prism(paint, [(side*x, z-.55) for x, z in section], 'y', low, high)
+    # The mast's strips stop short of the foot tie and the head plates.
+    bottom, top = (.273, 1.847) if inner else (low+.006, high-.006)
     for face in (-1, 1):
         for depth in ([gap+.001, half-.001] if inner else [gap+.001]):
-            p.box(M, (side*(.179 if inner else .27), (low+high)/2, -.55+face*depth),
-                  (.032 if inner else .045, high-low-.012, .004))
+            p.box(M, (side*(.179 if inner else .27), (bottom+top)/2, -.55+face*depth),
+                  (.032 if inner else .045, top-bottom, .004))
 
 
 def wheel(radius, width):
@@ -103,7 +105,7 @@ def chassis(p, i):
     p.rod(M, (i*.347, .095, -.5), (i*.443, .095, -.5), .012, 12)
     channel(p, i)
     rail(.2715, 1.9445, -.55, .097, .009, .14)
-    p.box(M, (i*.223, 1.945, -.55), (.006, .010, .136))
+    p.box(M, (i*.223, 1.9435, -.55), (.006, .013, .136))
     for z in (-.598, -.502):
         # Low heads in the channel cap.
         p.hexa(M, (.289*i, 1.946, z), Y, .012, .005, .003)
@@ -136,16 +138,16 @@ def ram(p, i):
 def plumbing(p, i):
     x = i*.318
     start, end = (.255, .40) if i > 0 else (-.26, .42)
-    path = [(start, .54, end), (start, .54, .34), (x, .54, .26),
+    path = [(start, .54, end-.003), (start, .54, .34), (x, .54, .26),
             (x, .54, .16), (x, .225, .16), (x, .225, -.411)]
     p.sweep(R, kit.fillet(path, .046, 4), .010, 8)
     for u, y, z, d in [(start, .54, end, -1), (x, .225, -.405, 1)]:
         p.lathe(M, (u, y, z), (0, 0, d), [(0, .013), (.027, .013),
                                            (.03, .0115), (.041, .0115)], 8)
     for z in (-.334, -.094, .116):
-        p.prism(M, [(i*u, v) for u, v in [(.304, .200), (.34, .200), (.34, .191),
-                                          (.352, .191), (.352, .200), (.345, .200),
-                                          (.345, .208), (.329, .208), (.329, .22),
+        p.prism(M, [(i*u, v) for u, v in [(.304, .203), (.343, .203), (.343, .191),
+                                          (.352, .191), (.352, .197), (.342, .197),
+                                          (.342, .208), (.329, .208), (.329, .22),
                                           (.307, .22), (.304, .216)]], 'z', z-.013, z+.013)
         p.rod(M, (x, .225, z-.009), (x, .225, z+.009), .013, 8)
         p.hexa(M, (i*.338, .207, z), Y, .006, .006, .003)
@@ -237,7 +239,7 @@ def hoist_base():
 
 def guide(p, i, y, foot=False):
     r, x, width = (.055, .265, .028) if foot else (.045, .176, .032)
-    root, tip = (.206, .302) if foot else (.110, .20)
+    root, tip = (.209, .302) if foot else (.110, .20)
     with p.frame(move(i*x, y, -.55)):
         axis = (i, 0, 0)
         d = width/2
@@ -379,7 +381,7 @@ def boom(p):
 def hoist_carriage():
     p = Part()
     p.box(A, (0, -.08, -.644), (.298, .04, .023), .003)
-    p.box(A, (0, .196, -.668), (.298, .072, .024), .003)
+    p.box(A, (0, .196, -.6665), (.298, .072, .021), .003)
     p.box(A, (0, .224, -.602), (.289, .015, .144), .003)
     p.box(A, (0, .193, -.541), (.291, .066, .017), .003)
     for i, _ in SIDES:
@@ -436,7 +438,7 @@ def pump_casting():
     p.rod(B, (.055, .06, -.02), (.055, .06, -.08), .012, 12)
     p.hexa(B, (.055, .06, -.06), (0, 0, -1), .014, .015, .003)
     p.rod(M, (-.085, .03, 0), (-.033, .03, 0), .009, 12)
-    p.hexa(M, (-.064, .03, 0), X, .013, .013, .003)
+    p.hexa(M, (-.067, .03, 0), X, .013, .013, .003)
     p.lathe(S, (-.047, 0, 0), Y, [(.018, .021), (.081, .021), (.09, .017)], 12)
     bolt(p, (-.047, .09, 0), Y, .014, .012)
     return p
