@@ -1,75 +1,28 @@
-extends "res://tests/kit/rig_input_section.gd"
-## The floor hoist by real input: the bar taken and the hoist rolled over the part,
-## pumped and let down by hand, the part hooked, lifted, carried, saved in the air,
-## set down elsewhere and let go. Supplied: the walks between its bar and its hook, and
-## the block and the hoist behind it on the open floor by the chest lift, not where the
-## layout's `ready` puts the block: there the hoist could not be drawn back.
+extends "res://tests/kit/floor_hoist_section.gd"
+## The floor hoist by real input on the open floor: rolled out of its home, its hook taken
+## over a shoulder block, the block hooked, lifted, carried, saved in the air and loaded in
+## a second workshop, set down elsewhere and let go. A refusal lights the control it names.
+## Supplied: the block on the floor, the hoist before it, and the walks between.
 const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
-const UID:="CH-222__001"
-var hoist: Node3D
-
-func shown() -> String:return game.hud.target_label.text+" / "+game.hud.target_action_label.text if game.hud.target_panel.visible else ""
-func behind() -> Vector3:return hoist.to_global(Vector3(0,0,1.15))
+const PLACE:=Vector3(-4.2,0,11.2)
+var path:="user://floor_hoist_%d.json"%OS.get_process_id()
 
 func run() -> void:
 	if not await begin("foot"):finish("FLOOR_HOIST");return
-	hoist=game.equipment.get_equipment("floor_hoist")
+	hoist=game.equipment.get_equipment("floor_hoist");uid="CH-222__001"
 	await frames(5)
-	expect(game.model.items[UID].location=="floor" and hoist.laid.has(UID),"the shoulder block stands ready on the floor")
 	expect(hoist._depth(hoist.global_transform)==0.0,"its home is clear: "+str(hoist._met))
 	var home: Vector3=hoist.global_position
 	await push(KEY_S,func():return hoist.global_position.distance_to(home)>.3)
 	expect(hoist.global_position.distance_to(home)>.25,"it rolls out of its home")
-	hoist.laid[UID].origin=Vector3(-4.2,hoist.laid[UID].origin.y,11.2);hoist._reconcile()
-	hoist._stand(Transform3D(Basis.IDENTITY,hoist.laid[UID].origin*Vector3(1,0,1)+Vector3(0,0,2.4)));await frames(4)
+	game.model.set_item_location(uid,"floor");hoist._reconcile()
+	expect(game.model.items[uid].location=="bin" and hoist.laid.is_empty(),"a part with no place on the floor is back on its shelf")
+	stand_part(PLACE)
+	hoist._stand(Transform3D(Basis.IDENTITY,PLACE+Vector3(0,0,2.4)));await frames(4)
 	expect(hoist._depth(hoist.global_transform)==0.0,"the floor behind the block is clear: "+str(hoist._met))
-	await roll();await hook_on();await carry();await set_down()
+	await roll();await hook_it();await carry();await saved();await set_down()
+	DirAccess.remove_absolute(path)
 	finish("FLOOR_HOIST")
-
-func aim(action: String, where: Callable, feet: Vector3) -> bool:
-	await driver.stage_aim(action,where.call(),feet);await frames(4)
-	driver.look(where.call());await frames(4)
-	var offered: bool=str(game.target.get("action","")).begins_with(action)
-	expect(offered,"%s is offered: %s"%[action,shown()])
-	return offered
-
-func bar() -> Vector3:return hoist.to_global(hoist.BAR+Vector3(.1,0,0))
-func handle() -> Vector3:return hoist.parts.Handle.global_transform*Vector3(0,.47,0)
-func knob() -> Vector3:return hoist.parts.Knob.global_transform*Vector3(0,.02,0)
-func block() -> Vector3:return hoist.bodies[UID].global_transform*Vector3(0,.03,0)
-
-func push(code: Key, done: Callable, most := 600) -> void:
-	await aim("push",bar,behind())
-	driver.key(KEY_E);await frames(3)
-	expect(hoist.gripped,"E takes the bar");driver.key(code)
-	for i in most:
-		await frames(1)
-		if done.call():break
-	driver.key(code,false);driver.key(KEY_E,false);await frames(20)
-	expect(not hoist.gripped and hoist.speed==0.0,"let go, it stands")
-
-func pump(done: Callable, most := 30) -> int:
-	if not await aim("pump",handle,behind()):return 0
-	driver.key(KEY_E);await frames(3);var strokes:=0
-	while strokes<most and not done.call():
-		await mouse_by(Vector2(0,-24),10,40);await mouse_by(Vector2(0,24),10,40);strokes+=1
-	driver.key(KEY_E,false);await frames(3)
-	return strokes
-
-## The mouse moved with E held, then time for the hand to follow.
-func mouse_by(step: Vector2, steps: int, wait: int) -> void:
-	for i in steps:
-		var event:=InputEventMouseMotion.new();event.relative=step;game.automation.send(event);await frames(1)
-	await frames(wait)
-
-func let_down(done: Callable, most := 900) -> void:
-	if not await aim("lower",knob,behind()):return
-	driver.key(KEY_E);await frames(3);await mouse_by(Vector2(-20,0),10,1)
-	for i in most:
-		await frames(1)
-		if done.call():break
-	driver.key(KEY_E,false);await frames(3)
-	expect(hoist.opening==0.0,"the knob springs shut")
 
 func roll() -> void:
 	var from: float=hoist.height
@@ -77,43 +30,65 @@ func roll() -> void:
 	var stood: Vector3=hoist.global_position
 	await push(KEY_S,func():return hoist.global_position.distance_to(stood)>.4)
 	expect(hoist.global_position.distance_to(stood)>.35,"S draws it back")
-	var goal: Vector3=hoist.laid[UID].origin
-	await push(KEY_W,func():return hoist._flat(goal-hoist.hook()).length()<.09)
-	expect(hoist._flat(goal-hoist.hook()).length()<hoist.BESIDE,"rolled over the block: %.2f m beside"%hoist._flat(goal-hoist.hook()).length())
+	await asks("hook:",eyes,PLACE+Vector3(.9,0,0),"Roll the hook over the shoulder block.","push")
+	await push(KEY_W,func():return hoist._flat(PLACE-hoist.hook()).length()<.09)
+	expect(hoist._flat(PLACE-hoist.hook()).length()<hoist.BESIDE,"rolled over the block: %.2f m beside"%hoist._flat(PLACE-hoist.hook()).length())
 
-func beside_block() -> Vector3:return block()*Vector3(1,0,1)+Vector3(1.15,0,.1)
+## Aimed at, a control says why it can't act, and the control the reason names glows. Its eyes are amber.
+func asks(action: String, where: Callable, feet: Vector3, why: String, named: String) -> void:
+	await aim(action,where,feet)
+	expect(shown().contains(why),"it asks: "+shown());await frames(50)
+	var lit: Array=game.manual_control_guidance._lit_entries({})
+	expect(lit.size()==1 and lit[0].action==named and lit[0].controller==hoist,"and %s glows: %s"%[named,lit.map(func(entry):return entry.action)])
+	expect(hoist._eyes[0].visible and hoist._eyes[0].material_override==hoist._glow.far,"the block's eyes are amber")
 
-func hook_on() -> void:
-	var error: String=hoist._hook_error(UID)
-	if error.begins_with("Lower"):await let_down(func():return hoist._hook_error(UID).is_empty())
-	elif error.begins_with("Pump"):await pump(func():return hoist._hook_error(UID).is_empty())
-	await aim("hook:",block,beside_block())
-	await driver.tap(KEY_E);await frames(5)
-	expect(hoist.load_uid==UID and hoist.seated and hoist._sling.visible,"one press brings the sling on: "+hoist.action_error("hook:"+UID))
+func beside_block() -> Vector3:return eyes()*Vector3(1,0,1)+Vector3(1.15,0,.1)
+
+func hook_it() -> void:
+	var error: String=hoist._hook_error(uid)
+	if error.begins_with("Lower"):await let_down(func():return hoist._hook_error(uid).is_empty())
+	elif error.begins_with("Pump"):await pump(func():return hoist._hook_error(uid).is_empty())
+	await frames(2)
+	expect(hoist._eyes[0].material_override==hoist._glow.ready,"the hook in its place, the eyes are green")
+	await aim("hook:",eyes,beside_block())
+	expect(game.interaction_outline.focused==hoist.bodies[uid],"aimed at, the block is outlined")
+	await hook_on(beside_block())
 	expect(hoist.action_error("push").begins_with("Pump the"),"standing, it isn't dragged")
 
 func carry() -> void:
-	await pump(func():return hoist.laid[UID].origin.y>.38+.2)
-	expect(not hoist.seated and hoist.laid[UID].origin.y>.55,"pumped up, the block hangs at %.2f"%hoist.laid[UID].origin.y)
+	await pump(func():return hoist.laid[uid].origin.y>.38+.2)
+	expect(not hoist.seated and hoist.laid[uid].origin.y>.55,"pumped up, the block hangs at %.2f"%hoist.laid[uid].origin.y)
+	expect(hoist._mark.visible and hoist._mark.get_child(0).material_override==hoist._glow.ready,"the ground under it is marked green")
 	await frames(240)
 	expect(hoist._flat(hoist._bob-hoist.hook()).length()<.01,"it comes to rest under the hook")
-	expect(hoist.action_error("unhook:"+UID).begins_with("Lower the"),"it isn't let go in the air")
-	var kept: Dictionary=hoist.capture()
-	expect(hoist.validate(kept).is_empty(),"its state is a valid save")
-	var parsed: Dictionary=JSON.parse_string(JSON.stringify(kept));hoist.apply(parsed);await frames(5)
-	expect(hoist.load_uid==UID and not hoist.seated and absf(hoist._bob.y-kept.laid[0].at[1])<.01,"loaded again, it hangs where it hung")
+	await asks_up("unhook:","Lower the shoulder block to the floor first.","lower")
 	var stood: Vector3=hoist.global_position;var most:=[0.0]
 	await push(KEY_S,func():
 		most[0]=maxf(most[0],hoist._flat(hoist._bob-hoist.hook()).length())
 		return hoist.global_position.distance_to(stood)>.8)
 	expect(hoist.global_position.distance_to(stood)>.7 and most[0]>.02,"it swings %.2f m behind the hook on the way"%most[0])
-	await frames(200)
+	await frames(300)
+
+func asks_up(action: String, why: String, named: String) -> void:
+	await aim(action,eyes,beside_block())
+	expect(shown().contains(why),"it asks: "+shown());await frames(50)
+	var lit: Array=game.manual_control_guidance._lit_entries({})
+	expect(lit.size()==1 and lit[0].action==named,"and %s glows: %s"%[named,lit.map(func(entry):return entry.action)])
+
+## Saved with the block in the air; a second workshop loads it hanging from the same hook.
+func saved() -> void:
+	var before: Dictionary=Roundtrip.state(game);var file:=FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(JSON.stringify(game.save.snapshot(),"",false,true));file.close()
+	var other: Node=await Roundtrip.boot_isolated(self,path)
+	var there: Node3D=other.equipment.get_equipment("floor_hoist")
+	expect(there.load_uid==uid and not there.seated and there._sling.visible and other.model.items[uid].location=="support:floor_hoist","loaded, the block hangs from the hook")
+	expect(there._bob.distance_to(hoist._bob)<.005 and there.bodies[uid].global_position.distance_to(hoist.bodies[uid].global_position)<.01,"where it hung: %s, %s"%[there._bob,hoist._bob])
+	var differing: Array=Roundtrip.differences(before,Roundtrip.state(other)).filter(func(line):return not line.begins_with("floor_hoist"))
+	expect(differing.is_empty(),"nothing else changed: "+str(differing.slice(0,3)))
+	other.get_parent().free()
 
 func set_down() -> void:
 	await let_down(func():return hoist.seated)
-	expect(hoist.seated and absf(hoist.laid[UID].origin.y-.38)<.01,"let down, it stands on the floor: %.3f"%hoist.laid[UID].origin.y)
-	await let_down(func():return hoist._slack()>.05)
-	await aim("unhook:",block,beside_block())
-	await driver.tap(KEY_E);await frames(5)
-	expect(hoist.load_uid.is_empty() and game.model.items[UID].location=="floor" and not hoist._sling.visible,"and is let go")
+	expect(hoist.seated and absf(hoist.laid[uid].origin.y-.38)<.01,"let down, it stands on the floor: %.3f"%hoist.laid[uid].origin.y)
+	await unhook(beside_block())
 	expect(game.model.integrity_errors().is_empty(),"the model holds")

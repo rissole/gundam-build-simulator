@@ -550,9 +550,9 @@ func _transfer_supported(uid: String, from_support: String, to_support: String, 
 func _part_name(kind: String) -> String:
 	return Names.inline(Names.part(self,kind)) if not kind.is_empty() else "part"
 
-## Whether a machine in the workshop takes this kind of part off its shelf yet.
+## Whether a machine in the workshop can take this kind of part off its shelf.
 func machine_takes(kind: String) -> bool:
-	return support_definitions.values().any(func(support):return support.get("parts",[]).has(kind) and not support.get("floor_only",false))
+	return support_definitions.values().any(func(support):return support.get("parts",[]).has(kind) and not support.get("out_of_reach",[]).has(kind))
 
 ## "Lift the ‹part› with the crane." for parts hands cannot carry.
 func _machine_move(verb: String, kind: String) -> String:

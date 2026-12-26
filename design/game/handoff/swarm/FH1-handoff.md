@@ -2,7 +2,8 @@
 
 ## Design
 A counterbalanced stacker, pushed and pumped by hand. Script `floor_hoist.gd`, id `floor_hoist`; numbers, solids, home and
-the part lying ready are one row, `floor_hoist()` in `author_workshop_blockout.py`. Front is -z; the hook hangs 1.55 m ahead.
+loads (weight and eyes of CH-222, 107, 363, 367-L and -R) are one row, `floor_hoist()` in `author_workshop_blockout.py`. Front is -z;
+the hook hangs 1.55 m ahead.
 
 | Control | By hand | What moves |
 |---|---|---|
@@ -19,36 +20,32 @@ chain goes slack, and only then it can be unhooked. A frame on the ground shows 
 air; setting down on an edge; anything in the way of machine, arm or part, up, down or along (it stops, never pushes).
 
 **Beside other machines**
-- Chest lift: its plate is floor while closed; over the open pit the hoist stops at the edge. A part set on the plate is an
-  obstacle to the lift (by name) and does not ride yet.
+- Chest lift: its plate is floor while closed; over the open pit the hoist stops at the edge. The hoist or its part on the
+  plate keeps the lift up, each by name; a part does not ride yet.
 - Trestles: any flat top that carries all four corners takes a part; nothing special is needed.
 - Trolley, crane, mobile platform: solids to each other.
-- Low shelves: the arm needs about 0.75 m over the part's top. Aisle 6's shelves don't give that, so a shelf part is not
-  offered yet; one CH-222 lies on the floor by the hoist for now (`ready` in the row).
+
+**Off a shelf:** the next part of a kind can be hooked where its bin shows it, eyes up, with room over it: `waiting` in the script. A shelf without
+that room doesn't promise the hoist on its prompt (`out_of_reach`). What a rack must give (`tests/floor_hoist_rack_input_test.gd` builds rack B1's
+bay so, at its real place, and there is room to draw back there):
+- `game.bins[kind]` with a child `ShelfPart` standing where the next copy lies, moved to the following copy as the count drops.
+- Solid decks and posts, and solid stock; a copy's own solid goes when it is taken.
+- .74 clear over the face with the eyes (two eyes .384 apart), or nothing at all. The hook reaches .90 past the chassis.
+- CH-107's eyes are .163 off its middle along its length, so the hook goes in that far beside the bay's middle.
 
 **Model:** a part on the hook is at `support:floor_hoist`, one set down at `floor`; where it stands is the hoist's own data.
 
-## State (26 December, stopped at the context limit)
-Built: slices A and B, and of C saving, stops, prompts and the green or amber eyes and landing frame. Home is `[-4.2, 14.8, 0]` (coordinator).
+## State (26 December, FH2)
+Built and tested by real input: rolled, pumped, let down; a part hooked, carried, saved in the air, set down; a part out of a rack under a deck; stops
+under and beside a solid, at the open pit, over the player's head, a hanging part at a crate, each with its reason. The reason lights the control it
+names; the part aimed at is outlined; its eyes are amber or green; the ground under a hanging part is marked.
+Pictures: `floor-hoist`, `floor-hoist-controls`, `floor-hoist-slack`, `floor-hoist-load` in `tools/look_places.json`.
 
 **Red on this branch**
-- `workshop_smoke_test`: 77 islands, limit 75 (narrow gaps 19, fine); with the core's inserts 79, at most 77. Left red on purpose:
-  the Workshop lead's final home must add none. The block lying ready counts as well as the hoist. Never raise the limit.
-- `workshop_paint_test`: 33 shared faces, for the modelling lead: base 22 (20 slate and steel, 2 rubber and steel; most are the hose
-  clamps' tabs on the side rails, |x| .33 to .35, y .195 to .204, z -.334, -.094, .116), mast 8, carriage 2, pump 1.
+- `workshop_smoke_test`: islands over the limit by the hoist's provisional home `[-4.2, 14.8, 0]`; W8 gives the final one. Never raise the limit.
+- `workshop_paint_test`: 33 shared faces in the models, being fixed elsewhere.
 
-**Known fault:** `ready` is `[-2.3, 9.8, 0]`, outside the lift's ground, and the hoist standing behind the block there could not be drawn
-back; nobody has looked at what is behind it. Pick another place, and prove the way there from the home by keys.
-
-**Next**
-1. A place for the ready block; `floor_hoist_input_test` then uses it instead of supplying one.
-2. Tests by real input still missing: a stop under and beside a solid with its text, the stop at the open pit's edge, a save through
-   `save_roundtrip.gd` (now only `capture` and `apply`), a part set down on the chest lift's plate.
-3. Pictures: no place in `tools/look_places.json` yet; nobody has seen the machine in the hall, nor the slack chain.
-4. `run_review.py`, then a fresh reviewer.
-
-## New texts
-"Floor hoist" with Push, Pump, Lower; the part's name with Hook on, Unhook. "Roll the hook over the <part>.", "Lower the hook to the
-<part>.", "Pump the hook up over the <part>.", "Pump the <part> off the floor, or unhook it.", "Lower the <part> to the floor first.",
-"Unhook the part on the floor hoist first.", "Roll the <part> over flat floor.", "Step clear of the hoist's arm.", "Roll the floor hoist
-clear of the <thing>.", "Roll the floor hoist clear."
+**Open**
+- CH-107__002 goes in upside down (turned 180 degrees about z): it must hang by eyes on its other face. `loads` has one set of eyes a kind.
+- No manual step uses the hoist yet. A step cues it with `machine: floor_hoist` and `command: push, pump, lower, hook` or `unhook`.
+- New texts are in the playtest checklist, "Floor hoist".

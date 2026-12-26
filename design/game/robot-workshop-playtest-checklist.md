@@ -32,6 +32,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Chest service plugs — 2026-12-25](#chest-service-plugs--2026-12-25): 1 open (both plugs moved to the hip's sides, where a rear rope reaches them; no new text)
 - [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
+- [Floor hoist — 2026-12-26](#floor-hoist--2026-12-26): 2 open (rolled, pumped and let down by hand; the second waits for its racks; new text)
 - [Chest parts on their shelves — 2026-12-26](#chest-parts-on-their-shelves--2026-12-26): 1 open (142 part numbers in aisle 6 and the bank; 1 sign, new part names)
 - [Power core on its shelves — 2026-12-25](#power-core-on-its-shelves--2026-12-25): 4 open (154 part numbers in aisles 2 and 3, an empty waiting rack; 2 signs, 2 refusals)
 - [Thigh pipes, hoses and harness — 2026-12-25](#thigh-pipes-hoses-and-harness--2026-12-25): 5 open (five runs fitted and 13 ends joined by hand; nuts wound with the mouse; new text)
@@ -417,6 +418,26 @@ New player text (object to any in play):
   - "Put the loose core parts back on their shelves first." → "Undo the <part> on another build first." (swap; no way to see it in play is known)
   - "Pick up the bare <build> first." / "Pick up the <build> first." (guards; no way to see them in play is known)
 - Rack prompts (new): "Finished coil" / "Finished lead" with "E" "Swap"; a build's name with "Click" "Place".
+
+## Floor hoist — 2026-12-26
+
+A hand-pushed hoist for the chest's heavy parts, swarm packet FH1/FH2. Tested with real keys and mouse; not played. The racks its first parts come
+from are on another branch, so here it lifts nothing yet.
+
+- [ ] **Load** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to** the yellow and slate hoist south-east of the chest lift; it stands there
+  as soon as the stage loads. Take its bar (hold E, W A S D), pump the handle (hold E, mouse up and down), let the hook down with the black knob (hold
+  E, turn with the mouse). **Judge:** does it feel like a heavy machine you have in hand, or like work?
+- [ ] Once the racks are in, the same stage: take a rear foot (CH-107) out of the low rack and stand it on the floor. **Judge:** could you tell what to
+  do next at every moment without help?
+
+New text:
+- "Floor hoist" with Push, Pump, Lower; the part's name with Hook on, Unhook.
+- On the prompt: "Roll the hook over the <part>.", "Lower the hook to the <part>.", "Pump the hook up over the <part>.", "Lower the <part> to the floor
+  first.", "Pump the <part> off the floor, or unhook it."
+- When something stops it: "Roll the floor hoist clear of the <thing>.", "Step clear of the hoist's arm.", "Roll the floor hoist over flat floor.",
+  "Roll the <part> over flat floor.", "Raise the chest lift first." at the open pit (as for the mobile platform), "Roll the floor hoist clear." from
+  another machine.
+- On the chest lift's Down: "Roll the floor hoist off the lift.", "Lift the <part> off the lift with the floor hoist."
 
 ## Chest parts on their shelves — 2026-12-26
 

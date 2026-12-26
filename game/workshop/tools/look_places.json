@@ -1873,6 +1873,85 @@
    ]
   },
   {
+   "id": "floor-hoist",
+   "title": "Floor hoist at its home, from 5 m",
+   "stage": "foot",
+   "feet": [
+    -0.9,
+    0,
+    12.3
+   ],
+   "look": [
+    -4.2,
+    0.9,
+    14.6
+   ]
+  },
+  {
+   "id": "floor-hoist-controls",
+   "title": "Floor hoist's pump, valve and bar, from behind the bar",
+   "stage": "foot",
+   "feet": [
+    -4.0,
+    0,
+    16.0
+   ],
+   "look": [
+    -4.2,
+    0.75,
+    15.2
+   ]
+  },
+  {
+   "id": "floor-hoist-slack",
+   "title": "Floor hoist, a shoulder block hooked, its chain slack",
+   "stage": "foot",
+   "feet": [
+    -3.2,
+    0,
+    11.3
+   ],
+   "look": [
+    -4.2,
+    0.6,
+    11.2
+   ],
+   "hoist": {
+    "at": [
+     -4.2,
+     12.75,
+     0
+    ],
+    "height": 0.66,
+    "load": "CH-222__001",
+    "stands": true
+   }
+  },
+  {
+   "id": "floor-hoist-load",
+   "title": "Floor hoist, a shoulder block hanging",
+   "stage": "foot",
+   "feet": [
+    -1.9,
+    0,
+    10.9
+   ],
+   "look": [
+    -4.2,
+    1.2,
+    11.9
+   ],
+   "hoist": {
+    "at": [
+     -4.2,
+     12.75,
+     0
+    ],
+    "height": 1.5,
+    "load": "CH-222__001"
+   }
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",
