@@ -13,10 +13,10 @@ Sizes are the models' (x, y, z as in `chest-parts.json`); a turn of 90 degrees a
 - South line, 0.44 deep: CH-356 | CH-131 x4 | CH-132 x2 | CH-205-L, -R | CH-206-L, -R | CH-231 x2 upright | CH-202 x2.
 - CH-227, 101 and 102: the pair is stacked on bearers, piece 001 on top.
 
-**Rack B, z 24.77 to 25.87** (0.75 to the chest stand; 2.5 m in front, z 22.2 to 24.77, is the hoist's and is a walkway):
-- B1, x -11.6 to -8.9, open to the north (-z). Hoist bay 1.3 wide: CH-107 x2 stacked at the bottom, CH-363 above, nothing over it. Then eight slots at least 0.13 clear: CH-367-L, -R (hoist, upright on the long edge, open above), CH-105 x2, CH-137 x2, CH-134, CH-364 (trolley, by hand).
-- Walkway 1.0 or more.
-- B2, x to -3.2, crane: CH-354 flat | CH-355 flat | CH-241-L and -R side by side with CH-127 beside them.
+**Rack B, two racks, both ending at z 25.87** (0.75 to the chest stand). Settled after the first build run, against the measured floor:
+- **B1, hoist and hands, x -7.5 to -4.6, z 24.42 to 25.87**, open to the north (-z), where nothing stands before z 22.21 (the hoist needs 2.01: chassis 1.26 and a walkway). Hoist bay 1.3 wide: CH-107 x2 stacked at the bottom, CH-363 above, nothing over it. Then eight slots at least 0.13 clear, 1.45 deep: CH-367-L, -R (hoist, upright on the long edge, open above), CH-105 x2, CH-137 x2, CH-134, CH-364 (trolley, by hand).
+- Walkway 0.97 between the two.
+- **B2, crane, x -11.9 to -8.47, z 24.27 to 25.87** (1.09 to the shin stock): CH-354 with CH-127 behind it (0.91 + 0.10 + 0.53), then CH-355 with CH-241-L and -R behind it (0.88 + 0.10 + 0.26 + 0.10 + 0.26); 0.12 between the groups.
 - **Hoist, clear height over a piece:** two eyes 0.67 and lift 0.08; one eye 0.52. Hook 0.40 to 2.75, 0.90 in front of its chassis, arm 0.10 wide.
 
 **Homes on the floor:**
@@ -37,7 +37,12 @@ Clear height above the piece: CH-201 .52, CH-204 .63, CH-222 .74, CH-251 .46 up 
 
 Stopped at the context limit after reading. Start here.
 
-### Needs a decision before this can pass
+### Settled by the lead
+- **Coordinates:** Rack B above replaces the first run's proposal. The hoist's rack can't be the western one: stock reaches z 23.18 at x -9.6 to -8.4.
+- **Islands:** measured 75 on a fresh boot, 73 plus the chest lift's 2; the three racks are expected to make 78. Three racks with walkways between are three islands, so this needs `chest_racks: 3` under `machines` in `tests/layout_limits.json`, beside `chest_lift`, with that reason. The packet allows it; the `islands` limit itself stays 73. Don't join the racks into one body to hide them from the count. No new narrow gap is allowed.
+- **Next, one fresh worker each, in this order:** (a) `tools/chest_racks.py`, the layout rows, the 27 numbers on the card sheet (`author_lettering.py`, reimport), `KEEP_CLEAR`; (b) `scripts/chest_racks.gd` and its hook in `part_storage.gd`; (c) `tests/chest_racks_test.gd` and the runs; (d) aisle 6's shelf heights, once R1's `CH7-handoff.md` is there; (e) the four pictures, the checklist section, a reviewer.
+
+### What the first run asked
 - **Layout limits.** A fresh boot measures 75 islands and 19 gaps: the limit of 73 plus the chest lift's 2, so no slack. A free-standing rack with .75 all round is its own island: A, B1 and B2 make 78, which fails `workshop_smoke_test`. One shared body would still make 76 and only hide the racks from the count. Either the limit (or a `machines` allowance) rises for the racks, or they don't stand free.
 
 ### Coordinates that don't fit
