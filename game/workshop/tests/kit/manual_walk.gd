@@ -271,6 +271,11 @@ func placed(owner: String, sid: String) -> void:
 				if sid==winder.coils[owner][layer]:winder._set_turns(owner,layer,0.0)
 		for lock in winder.locked.get(owner,[]):
 			if sid==lock.knob:winder._set_lock(owner,lock.name,0.0)
+	var crank=stages._equipment("engine_crank")
+	if crank!=null and crank.engines.has(owner):
+		var spec: Dictionary=crank.engines[owner].spec
+		if sid==spec.knob.back():crank.engines[owner].made={}
+		elif sid==spec.get("nut",""):for move in ["throttle","let_go"]:crank.engines[owner].made.erase(move)
 	var ram=stages._equipment("knee_ram")
 	if ram!=null and sid==ram.SLOT and ram.rams.has(owner):ram.rams[owner].driven=0.0
 
@@ -293,6 +298,9 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"shin_latches":return stages._shut_latches(owner)
 		"captive_controls":return m.request(arg)
 		"knee_ram":m.rams[arg].driven=m.PROUD;return ""
+		"engine_crank":
+			m._turn_to(owner,TAU if m.MOVES[command].to>0 else 0.0)
+			return ""
 		"coil_winder":
 			if command=="wind_outer":Staging.fill(game,owner,objective.slots)
 			if command.begins_with("wind_"):m._set_turns(owner,command.trim_prefix("wind_"),m.TURNS)

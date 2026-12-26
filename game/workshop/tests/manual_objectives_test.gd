@@ -136,6 +136,7 @@ func run() -> void:
 	commands["core_clamps"] = preload("res://scripts/core_clamps.gd").MANUAL_COMMANDS
 	commands["core_saddles"] = preload("res://scripts/core_saddles.gd").MANUAL_COMMANDS
 	commands["coil_winder"] = preload("res://scripts/coil_winder.gd").MANUAL_COMMANDS
+	commands["engine_crank"] = preload("res://scripts/engine_crank.gd").MOVES.keys()
 	commands["knee_ram"] = preload("res://scripts/knee_ram.gd").command_ids()
 	var couplings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json")).couplings
 	commands["line_couplings"] = couplings.values().map(func(spec):return spec.group)

@@ -214,6 +214,10 @@ func run() -> void:
 	for owner in game.model.assemblies:
 		winder._read_definition(str(owner),game.runtime.definition(owner).get("slots",{}))
 		for sid in game.model.assemblies[owner].slots:winder.supplied(str(owner),str(sid))
+	# Every engine's throttle tried, before and with its spring.
+	var crank=machine(preload("res://scripts/engine_crank.gd"),"engine_crank")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("crank"):crank.engines[owner]={"made":{"open":true,"shut":true,"throttle":true,"let_go":true}}
 	game.model.assemblies.arm_cassette.location="support:cassette_station"
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"

@@ -172,7 +172,11 @@ func run() -> void:
 				for item in value:skip[str(item)] = true
 			elif value is String:skip[value] = true
 	var covered: Dictionary = {}
-	for step in listed:covered[str(step.owner)+":"+str(int(step.page))] = true
+	for step in listed:
+		covered[str(step.owner)+":"+str(int(step.page))] = true
+		# A chapter that builds one of several alike covers the others' same pages.
+		for twin in progress._data.chapters.reduce(func(all,chapter):return all+chapter.get("twins",[]),[]):
+			if game.model.assemblies[twin].definition == game.model.assemblies[str(step.owner)].definition:covered[twin+":"+str(int(step.page))] = true
 	var missing: Array[String] = []
 	for owner in game.model.assemblies:
 		if skip.has(str(owner)):continue

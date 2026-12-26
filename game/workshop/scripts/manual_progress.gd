@@ -306,7 +306,7 @@ func _interchangeable_groups() -> Array[Array]:
 			if not by_page[group].has(owner):by_page[group].append(owner)
 			# A chapter that builds one of several alike: whichever the player picks up.
 			for twin in chapter.get("twins",[]):
-				if game.model.assemblies.has(twin) and not by_page[group].has(twin):by_page[group].append(twin)
+				if game.model.assemblies.has(twin) and game.model.assemblies[twin].definition == game.model.assemblies[owner].definition and not by_page[group].has(twin):by_page[group].append(twin)
 		for group in by_page:
 			if by_page[group].size() > 1:groups.append([int(str(group).get_slice("#",1)),by_page[group]])
 	return groups

@@ -40,7 +40,16 @@ PAGES = {
     "t2": ("Bolt both crank stands down, then drive a pin into each stand.", HEAD),
     "t3": ("Pin the connecting rod to the throttle rod, lay the crankshaft in the stands and slide a bearing onto each end.", HEAD),
     "t4": ("Screw down both bearing caps and the connecting rod cap, then screw the hand knob onto the crankshaft.", HEAD),
+    "t5": ("Turn the hand knob to its stop to draw the throttle rod back, then turn it shut again.", HEAD),
+    "t6": ("Lay a seal for each metering valve, screw both valves down over the seals, then press a needle sleeve into each valve.", HEAD),
+    "t7": ("Screw a needle through each valve into the yoke, then close each valve with its plug.", HEAD),
 }
+# Where a page's pieces go in another order than the design lists them, by number: a sleeve is
+# pressed in from the open end of a valve that already stands.
+ORDER = {"t6": ["OR-024", "LG-616", "H-08140", "LG-617"]}
+# A page worked on a machine (scripts/engine_crank.gd MOVES): its moves in order, and what its picture shows.
+MOVES = {"t5": ("open", "shut")}
+SHOWN = {"t5": ["LG-615", "LG-612", "LG-610", "LG-607", "LG-608", "LG-614"]}
 # What has to be on before a piece: numbers mean every copy, "~number" the nearest copy only,
 # "<" the copy before it. Only what the metal asks for; the pages give the order to read.
 NEEDS = {
@@ -52,6 +61,8 @@ NEEDS = {
     "LG-610": ["R-44"], "LG-611": ["LG-610"], "R-12": ["LG-611"], "LG-612": ["H-10030", "LG-610"], "B-20042": ["LG-612"],
     "LG-613": ["~B-20042"], "H-08030": ["~LG-613"], "LG-614": ["LG-612"], "LG-615": ["H-08030", "D-06018"],
     "H-08025": ["LG-614"], "H-08025__EA003": ["LG-615"],
+    "OR-024": [ROOT_SLOT], "LG-616": ["~OR-024", "R-44"], "H-08140": ["~LG-616"], "LG-617": ["~LG-616"],
+    "LG-618": ["~LG-617"], "LG-619": ["~LG-618"],
 }
 # Where to aim at a piece whose middle is a hole or behind something, in the design's frame (Godot axes), metres.
 AIM = {
@@ -64,6 +75,7 @@ def document():
     parts = json.loads(PARTS.read_text())
     order = [page for page in parts["order"] if page["page"] in PAGES]
     assert [p["page"] for p in order] == [p["page"] for p in parts["order"]][:len(order)] == list(PAGES), "the pages are the design's first ones"
+    for page in order: page["slots"] = sorted(page["slots"], key=lambda uid: ORDER.get(page["page"], [uid.split("__")[0]]).index(uid.split("__")[0]))
     used = [uid for page in order for uid in page["slots"]]
     kind = {item["instance_id"]: item["kind"] for item in parts["items"]}
     family = lambda uid: uid.split("__")[0]  # noqa: E731
@@ -84,11 +96,16 @@ def document():
             else: out += [need] if need in used else copies[need]
         return out
 
-    slots = {}
+    slots, throttle = {}, dict(parts["throttle"])     # the crank's own numbers, in the build's frame
+    for point in ("shaft", "pin"): throttle[point] = [round(a - b, 4) for a, b in zip(throttle[point], origin)]
+    for group in ("crank", "rod", "slide"): throttle[group] = [uid for uid in throttle[group] if uid in used]
+    throttle["knob"] = [uid for uid in throttle["crank"] if family(uid) in ("LG-615", "H-08025")]
+    moving = throttle["crank"] + throttle["rod"] + throttle["slide"]
     for uid in used:
         if uid == ROOT_SLOT:
             slots[uid] = dict(requires=[], accepts=kind[uid], pose_source=uid, label=label(uid), collision_shapes=parts["solids"][family(uid)]); continue
-        slots[uid] = dict(requires=needs(uid), accepts=kind[uid], pose_source=uid, label=label(uid), merge_group="engine")
+        slots[uid] = dict(requires=needs(uid), accepts=kind[uid], pose_source=uid, label=label(uid))
+        slots[uid].update(dict(render="separate") if uid in moving else dict(merge_group="engine"))
         if family(uid) in parts["solids"]: slots[uid]["collision_shapes"] = parts["solids"][family(uid)]
         if uid in AIM or family(uid) in AIM: slots[uid]["target"] = [round(a - b, 4) for a, b in zip(AIM.get(uid) or AIM[family(uid)], origin)]
     pages, fitted = [], [ROOT_SLOT]
@@ -97,11 +114,14 @@ def document():
         for uid in wanted:                            # one objective for each run of the same part
             if runs and kind[runs[-1][-1]] == kind[uid]: runs[-1].append(uid)
             else: runs.append([uid])
-        pages.append(dict(title=page["title"], goal=goal, slots=wanted, view="components", objectives=[dict(op="fit", slots=run) for run in runs],
-                          diagram_views=[dict(title=page["title"], sources=wanted, context=list(fitted), offsets={}, context_padding=.08, **end)]))
+        does = [dict(op="fit", slots=run) for run in runs]
+        does += [dict(op="operate", machine="engine_crank", command=move, completed_by=dict(machine="engine_crank", owner="@self", turned=move)) for move in MOVES.get(page["page"], ())]
+        shown = wanted or [uid for uid in fitted if family(uid) in SHOWN[page["page"]]]
+        pages.append(dict(title=page["title"], goal=goal, slots=wanted, view="components", objectives=does,
+                          diagram_views=[dict(title=page["title"], sources=shown, context=[uid for uid in fitted if uid not in shown], offsets={}, context_padding=.08, **end)]))
         fitted += wanted
     definition = dict(title=TITLE, carry_class="two_hand", interaction="components", root_slot=ROOT_SLOT, frame_source=ROOT_SLOT, work_locations=["station"],
-                      milestones=dict(ready=used), bench_span=True, station_hold=hold, render_groups=True, handling=dict(distance=1.1), slots=slots, manual=pages)
+                      milestones=dict(ready=used), bench_span=True, station_hold=hold, crank=throttle, render_groups=True, handling=dict(distance=1.1), slots=slots, manual=pages)
     return dict(version=1, about="Generated by tools/author_engine_build.py from engine-parts.json.",
                 parts={k: parts["parts"][k] for k in sorted({kind[u] for u in used}) if k in parts["parts"]}, assemblies={E: definition},
                 items=[dict(item, location="bin") for item in parts["items"] if item["instance_id"].replace("__EB", "__EA") in used], sources={uid: parts["sources"][uid] for uid in used},

@@ -247,6 +247,9 @@ func _use_target(shift: bool) -> void:
 func dragging() -> bool:
 	return not _drag.is_empty()
 
+## What the mouse is dragging, {"controller","action"}, or {}.
+func dragged() -> Dictionary:return _drag
+
 func _begin_drag(event: InputEventMouseButton) -> void:
 	var target: Dictionary = game.target
 	if game.targeting.aim_score(target.point,target.radius)==INF:return
