@@ -27,6 +27,8 @@ func run() -> void:
 		lifts.append(lift)
 	_check_landing_fills(world,lifts,access)
 	_check_mirrored_access(world,access)
+	_bench_profiles()
+	_check_low_stands(world)
 	var before = _collision_state(game)
 	var original: Dictionary = {}
 	for id in world.pieces:
@@ -57,6 +59,8 @@ func run() -> void:
 		expect(not copy.is_empty() and copy.outline.mesh==handle.mesh and copy.outline.get_parent()==handle and handle.material_override is ShaderMaterial,"jaw control retains its outline on the detailed opaque mesh: "+id)
 	outline.free()
 	var outside: Array=[];var bad_faces: Array=[];var triangles=0
+	var grip_count := 0
+	var grip_faces := 0
 	var runs := 0
 	var decks := 0
 	var repeats := {}
@@ -80,14 +84,20 @@ func run() -> void:
 		if not _within(mesh,_envelope(record)):outside.append(record.id)
 		if not record.has("guard_floor") and not mesh.get_aabb().is_equal_approx(record.original_bounds):outside.append(record.id+" changed extents")
 		if not _outward(mesh):bad_faces.append(record.id)
-		triangles+=_triangles(mesh)
+		if record.has("grip"):
+			grip_count+=1
+			grip_faces+=_triangles(mesh)
+		else:triangles+=_triangles(mesh)
 	for node in dressing.additions:
 		if not _within(node.mesh,node.get_parent().mesh.get_aabb()):outside.append(String(node.name))
 		triangles+=_triangles(node.mesh)
 	expect(runs==51 and decks==28,"47 runs, four folding guards and 28 generated slabs, plus four kit thresholds and two cars checked separately: %d %d"%[runs,decks])
 	expect(outside.is_empty(),"every replacement respects its slab or rail envelope, including recessed fasteners: "+str(outside))
 	expect(bad_faces.is_empty(),"all generated faces have clockwise front winding, nonzero area and outward normals: "+str(bad_faces))
-	expect(triangles<30000,"generated gantry/access steel stays below 30000 triangles: "+str(triangles))
+	# The 39 retired sections used 11 x 28 and 28 x 44 triangles.
+	# Reserve their former share even when costing the imported kit separately.
+	expect(grip_count==39 and grip_faces<=16600,"complete hip grip kit, one drawing per solid: %d / %d"%[grip_count,grip_faces])
+	expect(triangles+1540<30000,"generated gantry/access steel stays below 30000 triangles: "+str(triangles))
 	expect(dressing.materials.size()==6 and dressing.additions.size()==4 and dressing.labels.size()==4,"six shared finishes, four combined fastener meshes and four level stencils; no per-fastener nodes")
 	for node in dressing.labels:
 		var h: Vector3=node.get_parent().mesh.get_aabb().size/2
@@ -150,7 +160,7 @@ func run() -> void:
 	_check_fixed_deck_faces(world)
 	_check_distance(game,dressing,lifts)
 	var passed=checks.all(func(check):return check.passed)
-	write_evidence("res://verification/gantry-dressing.json",{"scope":"actual authored blockout; visual envelopes, recess geometry, collision identity and supplied intermediate equipment poses; no rendered or player acceptance","records":dressing.records.size(),"triangles":triangles,"unique_meshes":dressing.meshes.size(),"materials":dressing.materials.size(),"checks":checks})
+	write_evidence("res://verification/gantry-dressing.json",{"scope":"actual authored blockout; visual envelopes, recess geometry, collision identity and supplied intermediate equipment poses; no rendered or player acceptance","records":dressing.records.size(),"triangles":triangles+grip_faces,"grip":grip_faces,"unique_meshes":dressing.meshes.size(),"materials":dressing.materials.size(),"checks":checks})
 	print("GANTRY_DRESSING ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)
 
@@ -611,7 +621,7 @@ func _check_distance(game: Node, dressing, lifts: Array) -> void:
 			rig.detail(lift.global_position+Vector3.UP*level)
 			for i in rig.chains.size():
 				if rig.chains[i].multimesh!=rig.fine[i]:bad.append("carrier return")
-	expect(seen.size()>=10 and bad.is_empty(),"Both lift profiles and rope controls keep their outline, openings and colours: %d %s"%[seen.size(),bad])
+	expect(seen.size()>=16 and bad.is_empty(),"Low stands, lift profiles and rope controls keep their outline, openings and colours: %d %s"%[seen.size(),bad])
 
 func _compare_profiles(id: String, near_mesh: Mesh, far_mesh: Mesh, bad: Array) -> void:
 	var box := near_mesh.get_aabb()
@@ -651,3 +661,71 @@ func _compare_profiles(id: String, near_mesh: Mesh, far_mesh: Mesh, bad: Array) 
 				if worst.is_empty() or delta>worst[0]:worst=[delta,start,paints]
 		if count==0 or error/maxi(count,1)>.08 or missing>58:
 			bad.append([id,axis,count,missing,snappedf(error/maxi(count,1),.001),worst])
+
+## Inspect indexed faces. The two profiles share vertices, so the resource
+## AABB alone would still pass if the distant indices omitted a whole foot.
+func _bench_profiles() -> void:
+	const World = preload("res://scripts/workshop_world.gd")
+	var model := World.BENCH.instantiate()
+	for node: MeshInstance3D in model.find_children("*","MeshInstance3D"):
+		var full: ArrayMesh=node.mesh
+		World._bench_detail(full)
+		var far: ArrayMesh=full.get_meta("far_profile")
+		var bad := []
+		var total := 0
+		for i in full.get_surface_count():
+			var arrays := far.surface_get_arrays(i)
+			total+=arrays[Mesh.ARRAY_INDEX].size()/3
+			if full.surface_get_material(i)!=far.surface_get_material(i):bad.append(i)
+			var a := _indexed_bounds(full.surface_get_arrays(i))
+			var b := _indexed_bounds(arrays)
+			if not a.grow(.002).encloses(b) or not b.grow(.002).encloses(a):bad.append([i,a,b])
+		expect(bad.is_empty() and total<11000,"Across the hall every workbench material keeps its bounds and paint: "+str(total)+" "+str(bad))
+	model.free()
+
+func _indexed_bounds(arrays: Array) -> AABB:
+	var vertices: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+	var result := AABB(vertices[indices[0]],Vector3.ZERO)
+	for index in indices:result=result.expand(vertices[index])
+	return result
+
+func _check_low_stands(world: Node3D) -> void:
+	var stores := 0
+	var groups := {}
+	var skids := 0
+	var ties := 0
+	var bad_stands := []
+	for id: String in world.pieces:
+		if not ("_pauldron_store_" in id or id.begins_with("head_") and "_store_" in id):continue
+		var piece: Dictionary=world.pieces[id]
+		stores+=1
+		groups.get_or_add(id.get_slice("_store_",0),[]).append(piece)
+		var skid: MeshInstance3D=piece.visual.get_node_or_null("WeldedSkid")
+		if skid!=null:
+			skids+=1
+			ties+=_triangles(skid.mesh)/12
+			var bound: AABB=skid.global_transform*skid.get_aabb()
+			if absf(bound.position.y)>.0001 or absf(bound.end.y-.004)>.0001:bad_stands.append([id,bound])
+		var solid := AABB(-piece.shape.shape.size/2,piece.shape.shape.size)
+		if not piece.visual.global_transform.is_equal_approx(piece.shape.global_transform) or not piece.visual.mesh.has_meta("far_profile"):
+			bad_stands.append(id)
+			continue
+		for mesh in [piece.visual.mesh,piece.visual.mesh.get_meta("far_profile")]:
+			if not mesh.get_aabb().is_equal_approx(solid):bad_stands.append([id,mesh.get_aabb(),solid])
+	expect(skids==7 and ties==13,"Five single skids and two four-sided frames at floor level: %d / %d"%[skids,ties])
+	expect(stores==36 and bad_stands.is_empty(),"All seven stores keep post and pad extents: "+str(stores)+" "+str(bad_stands.slice(0,2)))
+
+	var motion=preload("res://scripts/empty_stands.gd").new()
+	for members in groups.values():
+		var store: Dictionary=motion._stand("",members)
+		for depth in [.5,1.0,0.0]:
+			store.depth=depth
+			motion._draw(store)
+			for part in members:
+				var skid: MeshInstance3D=part.visual.get_node_or_null("WeldedSkid")
+				if skid==null:continue
+				var bound: AABB=skid.global_transform*skid.get_aabb()
+				expect(skid.is_visible_in_tree()==(depth<1) and (depth==1 or absf(bound.end.y-.004*(1-depth))<.0001),
+					"Frame follows the store during stow and return at "+str(depth))
+	motion.free()

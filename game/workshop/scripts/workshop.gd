@@ -333,6 +333,11 @@ func part_number(source_id: String) -> String:
 func has_equipment(id: String) -> bool:
 	return equipment_factory.has(id)
 
+const PRIMED_HIP_PARTS := [
+	"PV-300__001","PV-301__001","PV-302__001","PV-302__002","PV-303__001",
+	"PV-310__001","PV-320__001"
+]
+
 func _mesh(uid: String) -> MeshInstance3D:
 	var mesh = MeshInstance3D.new()
 	uid = source_uid(uid)
@@ -342,6 +347,10 @@ func _mesh(uid: String) -> MeshInstance3D:
 	# still supplies aim points, ghosts and collision bounds.
 	if VisualModels.has_part_models(VisualModels.registry()):
 		VisualModels.apply_part(mesh,uid,part_number(uid),source[uid].transform)
+	# Neutral primer only on unmodelled stock. Keep imported robot paint,
+	# source geometry, aim points and all ghost/cue overlays intact.
+	if mesh.mesh==source[uid].mesh and uid in PRIMED_HIP_PARTS:
+		mesh.material_override=material(Color("b8b7b0"),.36)
 	# Small generated hardware: its shadow is a few pixels but costs a full
 	# shadow-pass draw. The imported foot never sets this, so its batching is unchanged.
 	if source[uid].get("small",false):mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -1,6 +1,7 @@
 extends Node3D
 ## Authored equipment frames and actual solids; shared by the live workshop and
 ## its mechanical harness. No inferred geometry or runtime coordinate overrides.
+const LowStand = preload("res://scripts/low_stand.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 var game: Node3D
 var spec: Dictionary
@@ -25,6 +26,11 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 			visual.mesh = preload("res://scripts/crane_finish.gd").mesh("base" if entry.id.begins_with("crane_base_") else entry.id)
 			visual.position = AssemblyRuntime.vec(entry.position)
 			parent.add_child(visual)
+		elif LowStand.matches(entry.id):
+			visual = MeshInstance3D.new()
+			visual.mesh = LowStand.member(entry.id,AssemblyRuntime.vec(entry.size))
+			visual.position = AssemblyRuntime.vec(entry.position)
+			parent.add_child(visual)
 		else:
 			visual = game.box(parent,AssemblyRuntime.vec(entry.position),AssemblyRuntime.vec(entry.size),materials[entry.material])
 		visual.name = entry.id;visual.visible = not entry.get("hidden",false)
@@ -39,6 +45,7 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 			var shape = CollisionShape3D.new();var box = BoxShape3D.new();box.size = AssemblyRuntime.vec(entry.size)
 			shape.shape = box;body.add_child(shape);piece.body = body;piece.shape = shape
 		pieces[entry.id] = piece
+	LowStand.join_feet(pieces)
 	_index_pieces()
 	# A store's plate inherits its support's pose and visibility, including stowage.
 	for id in spec.plates:

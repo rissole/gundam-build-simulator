@@ -4,6 +4,7 @@ extends RefCounted
 ## hand tube to the deck, stopping at every authored cut in the rail.
 ## Existing MeshInstance nodes, parents, visual offsets, visibility, colliders,
 ## supports and controller references survive. No new lights.
+const Grip = preload("res://scripts/grip_finish.gd")
 const Geometry = preload("res://scripts/gantry_mesh.gd")
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
 const FINISH = preload("res://scripts/gantry_finish.gdshader")
@@ -168,6 +169,9 @@ func _replace(visual: MeshInstance3D, id: String, role: String, solid_size: Vect
 	var stations := _stations(visual,size,ends,setback) if span or folding else []
 	if span or folding:key += "/guard/"+str(floor_y)+"/"+str(stations)+"/"+str(setback)
 	elif post:key += "/post"
+	var grip := Grip.model_for(id,size)
+	var reverse := Grip.reversed_hand(id,grip)
+	if not grip.is_empty():key+="/"+grip+str(reverse)
 	var davit := id.begins_with("rope_davit_") or id.begins_with("rope_boom_") or "_davit_pier_" in id
 	var pulley := "reverse" if "rear" in id or "_front_r_" in id else "davit"
 	var support := id.begins_with("wing_support_") or id.begins_with("rope_exit_lift_") \
@@ -184,7 +188,8 @@ func _replace(visual: MeshInstance3D, id: String, role: String, solid_size: Vect
 	if seat:key += "/seat"
 	if davit:key += "/"+pulley+str(solid_size)
 	if not meshes.has(key):
-		if column:meshes[key]=preload("res://scripts/gantry_mast.gd").new().build()
+		if not grip.is_empty():meshes[key]=Grip.member(grip,reverse,size)
+		elif column:meshes[key]=preload("res://scripts/gantry_mast.gd").new().build()
 		elif support:meshes[key]=preload("res://scripts/gantry_mast.gd").new().support(id,size)
 		elif knee:meshes[key]=_knee(size)
 		elif seat:meshes[key]=_seat(size)
@@ -192,13 +197,16 @@ func _replace(visual: MeshInstance3D, id: String, role: String, solid_size: Vect
 		elif role=="deck":meshes[key]=Geometry.deck(size,drive)
 		elif span or folding:meshes[key]=Geometry.guard(size,floor_y,stations,Platform.TUBE,Platform.RAIL_MID,Platform.TOE,setback)
 		elif post:meshes[key]=Geometry.upright(size,Platform.TUBE)
-		elif not recesses.is_empty() or id.begins_with("gantry_jaw_"):meshes[key]=Geometry.box(size,bevel,recesses)
+		elif not recesses.is_empty():meshes[key]=Geometry.box(size,bevel,recesses)
 		else:meshes[key]=Geometry.section(size,bevel)
 	records.append({"id":id,"visual":visual,"original_bounds":original.get_aabb(),
 		"transform":visual.transform,"parent":visual.get_parent(),"visible":visual.visible,
 		"role":role,"recesses":recesses})
 	if span or folding:records.back().guard_floor = floor_y
 	visual.mesh=meshes[key];visual.material_override=null if davit or knee or seat or column or support else materials[role]
+	if not grip.is_empty():
+		visual.material_override=preload("res://scripts/rig_kit.gd").material()
+		records.back().grip=grip
 	if foot:_anchors(visual)
 	if column:_cover_screws(visual)
 

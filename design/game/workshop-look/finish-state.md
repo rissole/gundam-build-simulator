@@ -8,8 +8,8 @@ Resume with [brief](finish-look.md) and [kit](kit.md). Keep the teleporter and s
    Keep the approved teleporter, platform controls, lift caps and all aim points.
 6. Player fixes merged with main at ccabbba3. Lead reports tests and every-stage green and accepts slate,
    one roller shutter and both rolled rear knees. Measured lit wall S .35, V .32, maximum S .41.
-   Lifts and column inserts merged at b02950b4. Hoists and wing hardware in hand. No new player text.
-7. Shaped low stands and V4g finish. Known store jaw overlaps are separate. Do not relocate the stands.
+   Lifts and column inserts merged at b02950b4. Hoists, bolted struts and wing hardware merged at 49c536cf.
+7a. Head, pauldron and hip stores in hand. Keep positions from W7. Known store jaw overlaps are separate.
 8. Door brought forward. Finish cables and truss joints, inspect hall and ceiling, reconcile every kit line.
 B612 at 12, 15, 20 and 26. Saira Condensed on plates and cards, Saira Stencil One on steel. Whole aisle numbers.
 Keep 8.4 m HIP and 20.6 m ROPE ACCESS. Repeated heading → compact title beside STEP n OF m and goal once.
@@ -19,42 +19,42 @@ author_lettering.py after import makes 445 cards on 12 sheets, names at 20 mm, s
 Keep 25 mm drawer proxies for glow, outline and aim. Hide only enclosed stock with all rays through a real back.
 Keep all 167 bay addresses. Move ≤200 mm via author_workshop_blockout.py. Preserve first-rail notches and
 the PV stock offsets. S1/S2 by section. Check all aisles against main at both near and distant detail.
-## Slice 6 handoff
-Keep the lift controls, 13 GLBs, moving carriages and doors from b02950b4. Lead reports seven cases green.
-Keep the shelf cargo body fix in wide_elevators_test. Await pictures and full test results.
-The 12 supplied hoist GLBs are copied into rig-kit with imports. Each boom uses its drawing size,
-including the shared front forks. Return brackets reach the right and rear arms. The clip, hanger
-and recall key follow the gate frame. Keep gate, hook, line, controls and prompts game-owned.
-Rebuild hoist.py for the turned pivot and tapered arm, refresh hoist_*.glb in rig-kit, import and retest.
-Build hip_grip.py and inspect hip_grip.jpg. Fourteen GLBs cover 39 solids at their existing centres.
-Use members() for the mapping and local 180° Y turn. Sheet shows locked left and parked right.
-Hip is source only. Keep the current drawings until the exports are checked. On integration sweep the
-independent pin, lever and finger poses. Verify part, pin, glow and ghost rays on both legs and hip.
-Wing shafts, hinge bearings, corner tower, ties, lift header, exit supports, slides and bridge pivots
-use the existing drawing envelopes. Check the hip link and apron joints and tower connections next.
-Floor stands and store jaws belong to slice 7. No checklist or text changes this turn.
+## Gantry and stores
+Lead accepts the rebuilt hoist pivot and hip grip sheet. Seven tests passed on round 14, GitHub and pictures pending.
+Keep the 13 lift and 12 hoist GLBs, moving carriage, chain, gates, game-owned hook and line, and shelf cargo fix.
+Keep the column drives, wing shafts, hinges, exit supports, slides, header and bridge pivots inside the existing solids.
+All 39 hip grip members now use the 14 exports from hip_grip.py. Inspect both hands at gantry-jaw and gantry-deck.
+The four ribbed grips under the arms are manual levers for the locking pins. Cheeks seat their pivots.
+Silver locating dowels on the bearing noses are separate. Right bosses, fingers and closed keepers turn 180°.
+Keep the 32 mm keeper bore on the pin axis. Check the hip link, apron and tower joints in pictures.
+The 18 low posts use S2 feet, sockets, welded knees and rubber pads. The baseplate bears flat.
+The remaining ball seats are level under the current horizontal stock faces. Seven recessed skids tie the feet.
+Use store ids and post sizes and spacing only. Keep stowage on EmptyStands, including the 4 mm floor ties.
+Keep the existing welded HipRigLook rack, its rail pads and gusseted cradle. No new route or collision shape.
+Neutral primer on stand-ins only. Follow the chest and arm designs for final models. No player text changes.
+7b next. Check the thigh and LG-512 supports and pad finishes on the remaining crane stores. No new robot shapes.
+## Slice 8 estimate
+Keep the shutter and 22 ribbed bays. Finish returns at windows and door guides in the existing sheet batch.
+Give the six trusses shaped gussets and fasteners at upper and lower joints. Reuse the frame and bolt batches.
+Connect trays to the boxes with bundled cable, drops, bends and clips. Split by wall for culling.
+Allow 2–4 extra calls at hall-front, 6–10 across the hall, mostly cables. Check hall-nw and hall-ceiling.
 ## Cost and verification
-Lift and reel detail switches at 12 m with 25 cm hysteresis. Flat diamond strips keep the openings.
-Three lengths replace the links at distance and follow the same motor stroke. Profile tests compare
-paint, outside bounds and coverage. Keep the two-slot limit across worktrees.
-Seven local cases green on supplied exports. gantry_grip, gantry_dressing, access_lift, workshop_surfaces,
-rope_access, gantry_layout and wide_elevators. Both Python scripts passed syntax and dry recipe checks only.
-Foot stage headless frustum counts with the supplied exports. Remeasure after Blender and check the 760k limit.
-Reels, boom steel and brackets cost most on the bridge and jaw cameras. Hangers add one call per visible reel
-to keep them out of the aim and glow mesh. All eight usual views unchanged or cheaper in triangles except crane-bay.
-View | b02950b4 calls / triangles | Current
+Keep the 12 m detail switch for stands, lifts and reels. At 16 m the workbenches retain all 175 holes,
+their steel backing and the original surfaces. Skip only bore walls and chamfers, saving 12,600 triangles each.
+Two Godots at most across all worktrees. Use pgrep -x Godot before launch.
+Final gantry_grip, gantry_dressing, gantry_layout and workshop_surfaces passed in 21.5 s.
+The 101 poses include the manual glow on all four handles. Launch foot because orientation hides the hall.
+hip_rig_look and empty_stands passed before the floor ties. Stage setup exceeded the 60 s warning.
+gantry_dressing checks each finished skid up, half down and stowed. Pictures and independent review still due.
+Foot frustum estimates. Extra calls come from one skid per visible store. The full grip adds 15,060 triangles.
+View | 49c536cf calls / triangles | Current
 ---|---:|---:
-hall-front | 1174 / 788821 | 1186 / 755493
-gantry | 418 / 140240 | 425 / 126080
-gantry-deck | 286 / 109963 | 286 / 81611
-gantry-floor | 612 / 196776 | 624 / 185568
-gantry-joint | 124 / 26034 | 124 / 26126
-gantry-jaw | 179 / 40454 | 184 / 50682
-gantry-back | 2760 / 1983333 | 2761 / 1960593
-rope-station | 338 / 118140 | 341 / 116520
-crane-bridge | 331 / 69820 | 343 / 94164
-crane-bay | 313 / 276833 | 313 / 276925
-lift-call-right | 276 / 267740 | 276 / 242584
-lift-call-left | 897 / 798978 | 897 / 798978
-lift-call-close | 345 / 259666 | 345 / 259666
-lift-panel | 2390 / 1838355 | 2390 / 1838355
+hall-front | 1190 / 757293 | 1195 / 756429
+gantry | 429 / 127296 | 429 / 142356
+gantry-deck | 288 / 81659 | 288 / 96719
+gantry-floor | 628 / 187368 | 628 / 202428
+gantry-jaw | 184 / 51266 | 184 / 64498
+stands-head | 425 / 283104 | 430 / 297680
+stands-pauldron | 339 / 168488 | 342 / 174268
+rack-waist-bearing | 828 / 594360 | 828 / 594360
+hall-corner | 1686 / 1082319 | 1693 / 1100103
