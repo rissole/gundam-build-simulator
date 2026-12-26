@@ -243,8 +243,7 @@ func complete(stage: String) -> String:
 		"left_leg_dock":return _leg_dock("left")
 		"right_leg_dock":return _leg_dock("right")
 		"chest":return _chest()
-		# The robot still gets its prepared chest, so later stages go on without the base.
-		"chest_base":return ""
+		"chest_base":return _pass_base_over()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
@@ -265,7 +264,7 @@ func run_to(stage: String, progress: Callable = Callable()) -> String:
 		if progress.is_valid():progress.call(TITLES[s])
 		var errors=stage_errors(s)
 		if not errors.is_empty():return s+": "+"; ".join(errors)
-		if s==stage:return _stand_beams() if s=="chest_base" else ""
+		if s==stage:return ""
 		var error=complete(s)
 		if not error.is_empty():return error
 		await game.get_tree().process_frame
@@ -573,14 +572,12 @@ func _hip_cylinders(side: String) -> String:
 		if not error.is_empty():return error
 	return ""
 
-## The chest's side beams in their rack. They have no place there in a new game yet.
-func _stand_beams() -> String:
+## The robot still gets its prepared chest, so later stages go on without the base:
+## its beams leave their rack, and the manual and the crane pass them over.
+func _pass_base_over() -> String:
 	var model=game.model
-	var error: String=model.transfer_supported_assembly("chest_base","chest_yard","chest_beam_rack_1")
-	if not error.is_empty():return error
-	model.items["CH-101__002"].location="support:chest_beam_rack_2"
-	model.changed.emit()
-	return ""
+	model.set_item_location("CH-101__002","bin")
+	return model.transfer_supported_assembly("chest_base",str(model.assemblies.chest_base.location).trim_prefix("support:"),"chest_passed")
 
 ## The core's shell, as far as it is built by hand, on the heavy module rig.
 func _core_shell() -> String:

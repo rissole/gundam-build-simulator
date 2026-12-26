@@ -2158,10 +2158,11 @@ def chest_base_tasks(layout, data, park):
         layout["crane"]["tasks"][key] = dict(title=spec["title"],payload="assembly" if assembly else "part",load_uid=spec["load_uid"],owner=spec["owner"],slot=spec["slot"],
             source_support=spec["support"],support="crane_rigging",receiver_equipment="chest_lift",**(dict(receiver_support="chest_lift_bed") if assembly else {}),
             secured=dict(milestone=""),endpoint_ids=["magnet_a","magnet_b"],magnetic_points=spec["points"],rack_contacts=[],sign=False,
-            console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=.5,up_y=6.9,
+            console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=1.5,up_y=6.9,
             source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=.5),
             **plan(source,seat,lift=[up(r(5.0-source[1]))],approach=[[0,r(5.0-seat[1]),0],[0,.5,0],[0,0,0]]))
-        layout["crane"]["ride"]["routes"][key] = dict(side=[0,0,1],offset=2.6,deck_y=-1.72,boarding_offset=[1.0,.035,2.72],
+        # The rider hangs over the free floor north-east of the rack, and before the lift's corner.
+        layout["crane"]["ride"]["routes"][key] = dict(side=[.707107,0,-.707107],offset=3.0,deck_y=-1.72,boarding_offset=[.02,.035,2.1],
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=.85),lamp_offsets=[[-.3,.1,.9],[.3,.1,.9]])
         if key in order:order.remove(key)
         order.insert(order.index("core_store"),key)

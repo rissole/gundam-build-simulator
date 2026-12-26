@@ -23,6 +23,7 @@ ROUTINE = (
     'crane_ride_arm_store_test',  # The right arm fetched from its store, ridden end to end (the deck hung outside the east wall).
     'crane_ride_pauldrons_test',  # Both pauldrons ridden from behind the gantry to the shoulders (crane ride clearance).
     'crane_ride_head_test',  # The head's five pieces ridden from behind the gantry to the Heavy Module Bay (crane ride clearance).
+    'chest_base_input_test',  # Both of the chest's side beams flown onto its lift by real input; saves, undo and the lift's refusals on the way.
     'chest_lift_ground_test',  # Nothing stands in the chest lift's ground in any stage of the picker.
     'chest_lift_guard_input_test',  # What stops the chest lift and the open pit's edge; a save on its moving plate.
     'chest_lift_input_test',  # The chest lift by real input: Down held onto the plate, the ride, the ladder out, Up, the cable's end.
@@ -300,6 +301,7 @@ STAGED = {
     'crane_ride_release_test': 'pelvis_seated',
     'crane_ride_routes_test': 'left_leg_build',
     'crane_ride_clearance_test': 'foot',
+    'chest_base_input_test': 'chest_base',
     'chest_lift_ground_test': 'foot',
     'chest_lift_guard_input_test': 'foot',
     'chest_lift_input_test': 'foot',
@@ -459,6 +461,7 @@ CUE_WALKS = {
     'cue_right_leg_dock_1': 'right_leg_dock:1:10',
     'cue_right_leg_dock_2': 'right_leg_dock:11:9999',
     'cue_chest': 'chest',
+    'cue_chest_base': 'chest_base',
     'cue_core_shell': 'core_shell',
     'cue_core_coils': 'core_coils',
     'cue_core': 'core',

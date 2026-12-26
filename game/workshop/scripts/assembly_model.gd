@@ -505,6 +505,11 @@ func unload_trolley(uid: String) -> String:
 	changed.emit()
 	return ""
 
+## A build kept out of the workshop: not there yet, or passed over by a later stage.
+func unseen(id: String) -> bool:
+	var at: String = str(assemblies.get(id,{}).get("location",""))
+	return at.begins_with("support:") and bool(support_definitions.get(at.trim_prefix("support:"),{}).get("unseen",false))
+
 func transfer_supported_assembly(id: String, from_support: String, to_support: String) -> String:
 	if not assemblies.has(id):return "Unknown build."
 	if not assemblies[id].parent.is_empty() or assemblies[id].location != "support:"+from_support:return "Put the %s on %s first." % [Names.inline(Names.assembly(self,id)),_support_name(from_support)]

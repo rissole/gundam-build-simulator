@@ -147,7 +147,7 @@ static func ride_shape_error(data: Variant) -> String:
 static func inactive_errors(crane, model: AssemblyModel, active_uid: String) -> Array[String]:
 	for key in crane.tasks:
 		var spec: Dictionary = crane.tasks[key]
-		if spec.load_uid == active_uid:
+		if spec.load_uid == active_uid or model.unseen(spec.owner):
 			continue
 		var other: Dictionary = crane._record(model,spec.load_uid)
 		if spec.get("payload","")=="assembly":

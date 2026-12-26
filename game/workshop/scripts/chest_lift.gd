@@ -126,9 +126,16 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	_knock = _sound(head)
 	_pose()
 	game.model.changed.connect(_sync_base)
+	game.model.changed.connect(_deliver_base,CONNECT_DEFERRED)
 	_sync_base.call_deferred()
 
 func _base_at() -> String:return str(game.model.assemblies.get(BASE,{}).get("location","")).trim_prefix("support:")
+
+## Once the chest hangs, the base's beams come to their rack.
+func _deliver_base() -> void:
+	if _base_at() != YARD or not game.model.milestone("pelvis","chest_connected"):return
+	game.model.set_item_location("CH-101__002","support:chest_beam_rack_2")
+	game.model.transfer_supported_assembly(BASE,YARD,RACK)
 
 ## The base lies where the crane's trips say, and goes with the frame. On the magnets
 ## the crane moves it.
