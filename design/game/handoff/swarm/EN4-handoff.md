@@ -1,6 +1,6 @@
 # EN4 • Left calf installation
 
-After any restart or compaction read [Current shift](board.md#current-shift) in the main checkout at `design/game/handoff/swarm/board.md` and [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery) in `design/game/christmas-swarm-plan.md`. Keep the weekly 15-minute guard in force. At PAUSE or 50% remaining, checkpoint and stop until explicitly resumed.
+After any restart or compaction read [Current shift](board.md#current-shift) in the main checkout at `design/game/handoff/swarm/board.md` and [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery) in `design/game/christmas-swarm-plan.md`. Keep the weekly 15-minute guard in force. At PAUSE or 35% remaining, checkpoint and stop until explicitly resumed.
 
 The [calf engine decisions](calf-engine-checkpoint.md) apply to items 1 and 2. This branch builds on EN3 and batch 32 at `a0f93ea5`. Batch 33 at `c165d250` was merged in `63ce0c9f` for the core pickup and return rules. The build and both rides first worked together in `22001c1a`. Use the branch tip for the flange adapters and final checks.
 
