@@ -96,7 +96,7 @@ def weld(P, N, T):
 
 
 def build(turn=TURNED, taken=TAKEN, finish={}, sides={}, generator="author_core_hardware.py"):
-    """The GLB of plain hardware; author_chest_hardware.py turns the chest's with its own tables."""
+    """The GLB of plain hardware."""
     doc = dict(asset=dict(version="2.0", generator=generator), scene=0, scenes=[dict(nodes=[])],
                nodes=[], meshes=[], materials=[], accessors=[], bufferViews=[], buffers=[{}])
     blob = bytearray()

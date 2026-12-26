@@ -1,7 +1,8 @@
-"""The chest's generated parts data against the design: every piece of the stage is in it or
-named as waiting for its model, in an order that can be followed, and the files are current."""
+"""The chest's generated parts data against the design: every piece of the whole chest is either in the
+game's file or in the rest's, in an order that can be followed, on a model of the right size; and the files are current."""
 import csv
 import json
+import re
 import subprocess
 import sys
 import unittest
@@ -13,54 +14,81 @@ DESIGN = GAME.parents[1] / "design" / "torso" / "chest" / "parts"
 sys.path.insert(0, str(GAME / "tools"))
 from glb_io import read  # noqa: E402
 
-UNITS = {"mounts": 4}            # mounts.csv lists one of the four
+# Split in the game: the design has one number for the right one and the left one, and neither fits the other's place.
+HANDED = {"CH-337-B", "CH-571", "CH-937-A", "CH-957"}
+# parts.csv counts a cable for each of the four side screens; only the two lower ones have one (screens.py).
+HALF = {"CH-675"}
+# Modelled another size than the design's plain solids, as reviewed: pressed ribs, a domed guard, cut-back
+# hubs and brackets, the ring's gap, the spring's real wire.
+OTHER_SIZE = {"CH-605", "CH-879-B", "CH-171", "CH-340", "CH-862-R", "CH-862-L", "R-120", "CH-957-R", "CH-957-L"}
+
+
+def plain(number): return re.sub("-[RL]$", "", number) if re.sub("-[RL]$", "", number) in HANDED else number
 
 
 class ChestParts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = json.loads((GAME / "assets/chest/chest-parts.json").read_text())
+        cls.rest = json.loads((GAME / "assets/chest/rest/chest-rest.json").read_text())
+        cls.kinds = {**cls.rest["parts"], **cls.data["parts"]}
+        with open(DESIGN.parents[3] / "models/chest/parts.csv", encoding="utf-8") as rows: cls.list = {r["part_id"]: r for r in csv.DictReader(rows)}
 
     def test_files_are_current(self):
         done = subprocess.run([sys.executable, str(GAME / "tools/author_chest_parts.py"), "--check"], capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
-    def test_every_piece_is_there_or_named_as_waiting(self):
-        pages = {(o["sub"], o["page"]) for o in self.data["order"]}
-        want = Counter()
-        for sub in {o["sub"] for o in self.data["order"]}:
-            with open(DESIGN / f"{sub}.csv", encoding="utf-8") as rows:
-                for row in csv.DictReader(rows):
-                    if row["part_no"] and (sub, row["page"]) in pages: want[row["part_no"].split("@")[0]] += int(row["count"]) * UNITS.get(sub, 1)
-        have = Counter(i["part_id"] for i in self.data["items"])
-        self.assertEqual({k: (want[k], have[k]) for k in want.keys() | have.keys() if want[k] != have[k]}, {})
-        plain = Counter(s["family"] for s in self.data["sources"].values() if s["model"] == "standins")
-        self.assertEqual(plain, {w["number"]: w["count"] for w in self.data["waiting"]}, "a stand-in for each number without a model, and for no other")
+    def test_every_piece_of_the_chest_is_in_one_of_the_two_files(self):
+        have = Counter(plain(s["family"]) for data in (self.data, self.rest) for s in data["sources"].values())
+        want = {k: int(r["qty"]) // (2 if k in HALF else 1) for k, r in self.list.items()}
+        self.assertEqual({k: (want.get(k), have[k]) for k in want.keys() | have.keys() if want.get(k) != have[k]}, {})
+        self.assertFalse(set(self.data["sources"]) & set(self.rest["sources"]), "no piece in both")
+        self.assertFalse(set(self.data["parts"]) & set(self.rest["parts"]), "no kind in both")
+        for number in HANDED:
+            for side in "RL": self.assertEqual(have[number] // 2, sum(s["family"] == f"{number}-{side}" for s in self.rest["sources"].values()), number)
 
-    def test_every_item_has_a_kind_a_model_and_one_seat(self):
-        data = self.data
-        nodes = {name: {n["name"] for n in read(GAME / path.removeprefix("res://"))[0]["nodes"]} for name, path in data["models"].items()}
-        seated = [uid for page in data["order"] for uid in page["slots"]]
-        self.assertEqual(sorted(seated), sorted(data["sources"]))
-        self.assertEqual(sorted(i["instance_id"] for i in data["items"]), sorted(seated))
-        for item in data["items"]:
-            source = data["sources"][item["source_id"]]
-            self.assertIn(source["node"], nodes[source["model"]])
-            self.assertTrue(item["kind"] in data["parts"] or data["shared_kinds"].get(item["part_id"]) == item["kind"], item)
-        # Only models the stage uses are in the game's files: the rest of the chest isn't loaded for nothing.
-        used = {s["model"] for s in data["sources"].values()}
-        self.assertEqual(used, set(data["models"]))
-        self.assertEqual({p.name for p in (GAME / "assets/chest").glob("*.glb")}, {Path(p).name for p in data["models"].values()})
+    def test_every_piece_has_a_kind_a_model_and_one_seat(self):
+        for data in (self.data, self.rest):
+            nodes = {name: {n["name"] for n in read(GAME / path.removeprefix("res://"))[0]["nodes"]} for name, path in data["models"].items()}
+            seated = [uid for page in data["order"] for uid in page["slots"]]
+            self.assertEqual(sorted(seated), sorted(data["sources"]))
+            for uid, source in data["sources"].items():
+                self.assertIn(source["node"], nodes[source["model"]], uid)
+                self.assertTrue(source["family"].lower() in self.kinds or source["family"] in data["shared_kinds"], uid)
+            for eye in data.get("gear", {}).values(): self.assertIn(eye["node"], nodes[eye["model"]])
+            self.assertEqual({s["model"] for s in data["sources"].values()} | {g["model"] for g in data.get("gear", {}).values()}, set(data["models"]))
+        self.assertEqual(sorted(i["instance_id"] for i in self.data["items"]), sorted(self.data["sources"]))
+        for item in self.data["items"]: self.assertTrue(item["kind"] in self.data["parts"] or self.data["shared_kinds"].get(item["part_id"]) == item["kind"], item)
+
+    def test_the_game_loads_only_what_stands_in_it(self):
+        self.assertFalse([p for p in self.data["models"].values() if "/rest/" in p])
+        paths = {p for data in (self.data, self.rest) for p in data["models"].values()}
+        self.assertEqual({"res://" + str(p.relative_to(GAME)) for p in (GAME / "assets/chest").rglob("*.glb")}, paths)
+        self.assertIn("assets/chest/rest/*", re.search('exclude_filter="(.*)"', (GAME / "export_presets.cfg").read_text())[1])
+
+    def test_kinds_agree_with_the_parts_list(self):
+        off = {}
+        for name, kind in self.kinds.items():
+            row = self.list[plain(kind["family"])]; box = kind["collision_shapes"][0]
+            self.assertEqual((name, kind["short_title"].replace("\u00d7", "x"), kind["finish"], kind["carry"]), (kind["family"].lower(), row["name"].replace("\u00d7", "x"), row["finish"], row["carry"]))
+            low = 1000 * (box["position"][1] - box["size"][1] / 2); high = 1000 * box["size"][1] + low; spec = kind.get("standard_hardware", {})
+            if spec.get("form") == "socket_cap_screw": wrong = abs(low + spec["length"]) > .1 or abs(high - spec["head_height"]) > .1      # the origin lies under its head
+            elif "length" in spec: wrong = abs(high - low - spec["length"]) > .1
+            else:
+                have, want = sorted(1000 * v for v in box["size"]), sorted(float(v) for v in row["size_mm"].split("x"))
+                wrong = kind["family"] not in OTHER_SIZE and any(abs(a - b) > max(13, .09 * b) for a, b in zip(have, want))
+            if wrong: off[name] = (box, row["size_mm"])
+        self.assertEqual(off, {})
 
     def test_the_order_obeys_what_each_page_waits_for(self):
-        done = set()
-        for page in self.data["order"]:
-            for unit in page.get("unit", [0]):
-                for wait in page["waits"]: self.assertTrue((page["sub"], wait, unit) in done, (page["sub"], page["page"], unit, wait))
+        done, last = set(), {(page["sub"], page["page"]): max(page.get("unit", [0])) for data in (self.data, self.rest) for page in data["order"]}
+        for page in self.data["order"] + self.rest["order"]:
+            for unit in page.get("unit", [0]):         # a set's ones may wait for a page done fewer times
+                for wait in page["waits"]: self.assertTrue((page["sub"], wait, min(unit, last[page["sub"], wait])) in done, (page["sub"], page["page"], unit, wait))
             done |= {(page["sub"], page["page"], unit) for unit in page.get("unit", [0])}
 
     def test_what_nobody_lifts_is_marked_for_a_machine(self):
-        for name, part in self.data["parts"].items():
+        for name, part in self.kinds.items():
             self.assertEqual(part["carry_class"] == "equipment", part["carry"] in ("trolley", "hoist", "crane"), name)
             self.assertTrue(part["kg"] > 0, name)
             if part["carry_class"] != "equipment": self.assertLessEqual(part["kg"], 60, name)
