@@ -23,7 +23,7 @@ func run() -> void:
 	finish()
 
 func closed_pit() -> void:
-	expect(lift.height == 1.0 and lift.plate.position.y == 0.0 and not lift.moving(),"it parks raised, its plate flush")
+	expect(lift.height == 1.0 and lift.plate.position.y == 0.0 and not lift.moving,"it parks raised, its plate flush")
 	expect(lamps_lit(),"its lamps are lit")
 	driver.stage_pose("beside the lift",at(-2.3,-1.05))
 	await driver.frames(5)
@@ -43,7 +43,7 @@ func to_pendant(button: String) -> void:
 func button_point(button: String) -> Vector3:
 	return lift.pendant.global_transform*lift.RigKit.at("lift_pendant",button).origin
 
-func shown() -> String:return game.hud.target_label.text if game.hud.target_panel.visible else ""
+func shown() -> String:return game.hud.target_label.text+" / "+game.hud.target_action_label.text if game.hud.target_panel.visible else ""
 
 func lamps_lit() -> bool:return lift._lamps.all(func(lamp):return lamp.material_override == lift._lit)
 

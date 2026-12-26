@@ -39,6 +39,8 @@ var ladder: Node3D
 ## The frame's height, and its speed as a share of the full speed, up positive.
 var height := 0.0
 var rate := 0.0
+var moving: bool:
+	get:return rate != 0.0
 ## The way its held button runs it: 1 up, -1 down, 0 let go.
 var way := 0
 ## Its cable ran out in this hold: a fresh press takes it again.
@@ -208,8 +210,6 @@ func _pose() -> void:
 	_pose_pendant(0.0)
 	if game.get("equipment") != null:game.equipment.carrier_moved(equipment_id)
 
-func moving() -> bool:return rate != 0.0
-
 ## In the hand while a button is held, else back on its hook under the boom.
 func _pose_pendant(delta: float) -> void:
 	var goal := _rest
@@ -217,9 +217,9 @@ func _pose_pendant(delta: float) -> void:
 	pendant.transform = pendant.transform.interpolate_with(goal,1-exp(-FOLLOW*delta))
 	for run in _buttons:
 		_buttons[run].position.z = -BUTTON_SINK if way == (1 if run == "Up" else -1) else 0.0
-	for lamp in _lamps:lamp.material_override = _dark if moving() else _lit
-	if moving() != _hum.playing:
-		if moving():_hum.play()
+	for lamp in _lamps:lamp.material_override = _dark if moving else _lit
+	if moving != _hum.playing:
+		if moving:_hum.play()
 		else:_hum.stop()
 	var from := _cable_out;var to := pendant.transform*RigKit.at("lift_pendant","Cable").origin
 	var sag := .06*Vector2(to.x-from.x,to.z-from.z).length()
