@@ -16,6 +16,8 @@ func run() -> void:
 	var supplied: Array = []
 	for page in down-1:supplied.append_array(manual[page].slots)
 	Staging.fill(game,BASE,supplied);await frames(6)
+	var ground: Array = preload("res://tests/kit/lift_ground.gd").standing(game)
+	expect(ground.is_empty(),"the raised base belongs on its lift: "+", ".join(ground))
 	expect(chest_lift.action_error("down") == "Finish the chest base before you lower the lift.","without its last screws it stays up: "+chest_lift.action_error("down"))
 	Staging.fill(game,BASE,manual[down-1].slots);await frames(6)
 	expect(game.equipment.slot_state_error(BASE,manual[down+1].slots[0])=="Lower the chest lift first.","the dowels need the lowered floor")
