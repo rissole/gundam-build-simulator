@@ -1,6 +1,6 @@
 # I1 handoff: aisle 6 stands in the game and is stocked
 
-Branch `swarm/I1`, on W7 at 956bcb55. Pushed for GitHub's tests; nobody has read their result yet. swarm/W7 has since taken main in: merge it when it is green, then author the generated files again.
+Branch `swarm/I1`: swarm/W7 at 4b9963d0 (with main) is merged in and the generated files are current.
 
 ## Proven
 - Chest data: 695 pieces, 169 numbers, 107 pages; 656 pieces of 142 numbers are stocked, 39 of 27 are not (below).
@@ -11,7 +11,9 @@ Branch `swarm/I1`, on W7 at 956bcb55. Pushed for GitHub's tests; nobody has read
 ## How the shelves work
 - `tools/chest_storage.py` reads `workshop-upper-body/aisle-6.json`; only numbers with pieces are stocked. Kinds `h k w f g l R` are in `core_storage.KINDS`, `between()` stands a plate in an upright slot. `part_storage.gd` builds them from the existing kit; `front_h` is the bank's small front drawn taller, `cabinet_h` a plain closed box. Nobody has looked at either.
 - `core_parts.gd` reads both parts files (`FILES`); `_apply_core_stock` stocks both.
-- What only a machine lifts (a kind with `carry`) stands on a shelf; its prompt says "Lift the … with the floor hoist." (new text; also parts trolley, crane), and the model lets it wait there (`assembly_model.gd`, "Equipment component"). The hoist and trolley aren't in the game, and no step asks for these parts yet.
+- What only a machine lifts (a kind with `carry`) stands on a shelf; the model lets it wait there (`assembly_model.gd`, "Equipment component"). Its prompt is just its name and offers no E until a machine's `parts` (`support_definitions`) lists the kind (`machine_takes`); then it says "Lift the … with the …." by itself. No machine takes these 31 numbers yet, and no step asks for them.
+- Screw drawers read from the top left by kind, diameter and length; left and right parts stand side by side. `plan.py` does both. It runs only on a layout from before aisle 6 was built (10305da5), so move a number with that rule in mind, or run it in a copy of that commit.
+- In a bay you see through (open arms, framed dividers) the stock or card straight ahead is the one offered (`targeting.gd`, `_straight_ahead`; `part_storage.see_through`). `chest_storage_test` looks at every part 0.75 m or longer there and on the hip panels' rack, from 1.2 to 2 m. Upright slots have their cards on the bar across them, 1.1 m up.
 - **Departures from the plan, for the Workshop lead:** CH-139 (780 long) stands in the empty tall bay, a shelf opens 750; N-36 has a drawer in aisle 6, aisle 1 has none yet; only two of the four CH-111 and CH-201 fit their place (`FEW`), the shelf shows one either way.
 
 ## Models
