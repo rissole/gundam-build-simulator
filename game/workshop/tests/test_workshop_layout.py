@@ -95,7 +95,8 @@ class DeepAisles(unittest.TestCase):
         want = {f: (side, b["z"], b["kind"], i) for side, bays in plan.items() for b in bays for i, f in enumerate(b["families"]) if f in at}
         # chest_storage.py's own three: two the plan has elsewhere, and a low screw that came after it, beside its like.
         self.assertEqual({f: (at[f], want.get(f)) for f in at if at[f] != want.get(f) and f not in ("N-36", "CH-139", "L-12016")}, {})
-        self.assertEqual((*at["L-12016"][:3], at["L-12016"][3] + 1), at["L-06012"])
+        side, z, _, drawer = at["L-12016"]
+        self.assertEqual(next(b for b in plan[side] if b["z"] == z)["families"][drawer:drawer + 2], [None, "L-06012"])
         self.assertEqual(set(at), set(chest_storage.stocked()))
 
 
