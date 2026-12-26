@@ -439,10 +439,27 @@ func _ground(at: Vector3, far: float) -> float:
 	var hit := _ray(at+Vector3.UP*.05,at+Vector3.DOWN*far)
 	return far if hit.is_empty() else at.y-hit.position.y
 
+## Where a hanging part comes down: the hit under each of its corners, {} where there is nothing.
+func _tops(far: float) -> Array:
+	return _corners(_box(load_uid),.03).map(func(corner):return _ray(_hang()*corner+Vector3.UP*.05,_hang()*corner+Vector3.DOWN*far))
+
+## The first of `tops` that could roll or turn away with a part on it: any machine, or a loose thing. The chest lift's plate is floor.
+func _rolls(tops: Array) -> Object:
+	for top in tops:
+		if top.is_empty() or top.collider == game.equipment.get_equipment("chest_lift").plate:continue
+		var node: Node = top.collider
+		if node is AnimatableBody3D or node is RigidBody3D:return node
+		while node != null and not node.get("equipment_id") is String:node = node.get_parent()
+		if node != null:return top.collider
+	return null
+
 func _ground_error() -> String:
-	for corner in _corners(_box(load_uid),.03):
-		if _ground(_hang()*corner,.2) > .03:return "Roll the %s over flat floor."%_named(load_uid)
-	return ""
+	var tops := _tops(.2);var rolls := _rolls(tops)
+	var named := Names.inline(Names.obstacle(game.model,rolls)) if rolls != null else ""
+	if not named.is_empty():return _ask(["push"],"Roll the %s off the %s."%[_named(load_uid),named])
+	var level := _hang().origin.y+_box(load_uid).position.y
+	if rolls == null and tops.all(func(top):return not top.is_empty() and level-top.position.y <= .03):return ""
+	return _ask(["push"],"Roll the %s over flat floor."%_named(load_uid))
 
 func _seat() -> void:
 	seated = true;_bob = Vector3(_bob.x,_bob.y-_gap(),_bob.z);_drift = Vector2.ZERO;_yaw_speed = 0.0
@@ -566,7 +583,7 @@ func _in_the_way(pose: Transform3D, rise: float) -> String:
 func _clear_of(against: Object) -> String:
 	if against == game.player or against == carried_body():return "Step clear of the hoist's arm."
 	var named: String = Names.obstacle(game.model,against)
-	return "Roll the floor hoist clear of the %s."%(Names.inline(named) if not named.is_empty() else "shelf")
+	return _ask(["push"],"Roll the floor hoist clear of the %s."%(Names.inline(named) if not named.is_empty() else "shelf"))
 
 func _drive(delta: float) -> void:
 	var heavy := _heavy()
@@ -854,7 +871,8 @@ static func _hanging(from: Vector3, to: Vector3, length: float) -> PackedVector3
 func _pose_mark(uid: String) -> void:
 	var box := _box(uid);var gap := _ground(_hang()*Vector3(box.get_center().x,box.position.y,box.get_center().z),3.0)
 	_mark.visible = gap < 2.9
-	var flat := _corners(box,.03).all(func(corner):return absf(_ground(_hang()*corner,3.0)-gap) < .03)
+	var tops := _tops(3.0);var level := _hang().origin.y+box.position.y-gap
+	var flat: bool = _rolls(tops) == null and tops.all(func(top):return not top.is_empty() and absf(top.position.y-level) < .03)
 	_mark.global_transform = Transform3D(Basis(Vector3.UP,_yaw),_hang()*Vector3(0,box.position.y,0)+Vector3.DOWN*(gap-.004))
 	for i in 4:
 		var strip: MeshInstance3D = _mark.get_child(i);var side := -1.0 if i%2 == 0 else 1.0;var middle := box.get_center()

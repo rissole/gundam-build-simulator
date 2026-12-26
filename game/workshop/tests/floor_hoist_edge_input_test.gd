@@ -75,19 +75,17 @@ func on_wheels() -> void:
 	var platform: Node3D=game.equipment.get_equipment("mobile_platform")
 	platform.apply(platform.capture().merged({"position":[-4.2,0,EDGE-1.1],"yaw":0.0},true));await frames(3)
 	await over("mobile platform",platform.height)
-	await not_on("mobile platform",Vector3(-4.2,0,EDGE-.4),platform.height)
+	# Pumped up from the edge it hangs over the deck, as far in as the wheels let it.
+	await not_on("mobile platform",platform.height)
 	platform.apply(platform.capture().merged({"position":[-4.2,0,EDGE-6]},true))
 	var trolley: Node3D=game.equipment.get_equipment("parts_trolley");var home: Transform3D=trolley.global_transform
-	trolley._stand(Transform3D(Basis(Vector3.UP,PI/2),Vector3(-4.2,0,EDGE-.4)));await frames(3)
-	var hit: Dictionary=hoist._ray(Vector3(-4.2,2,EDGE-.4),Vector3(-4.2,0,EDGE-.4))
-	await not_on("parts trolley",Vector3(-4.2,0,EDGE-.4),hit.position.y)
+	trolley._stand(Transform3D(Basis(Vector3.UP,PI),Vector3(-4.2,0,EDGE-.45)));await frames(3)
+	top=hoist._ray(Vector3(-4.2,2,EDGE-.4),Vector3(-4.2,0,EDGE-.4)).position.y
+	await swung(-.12,-.40);await not_on("parts trolley",top)
 	trolley._stand(home)
 
-func not_on(what: String, at: Vector3, high: float) -> void:
-	hoist.load_uid="";game.model.set_item_location(uid,"floor");top=high;sunk=0.0
-	hang(at);hoist._stand(Transform3D(Basis.IDENTITY,at+Vector3(0,0,1.55)));hoist._swung_at=hoist.global_transform
-	hoist.height=high+.12-hoist._box(uid).position.y+hoist._reach(uid);hoist._pose();hoist._bob=hoist.hook()+Vector3.DOWN*hoist._reach(uid)
-	await frames(3);said.clear()
+func not_on(what: String, high: float) -> void:
+	sunk=0.0;said.clear()
 	expect(hoist._mark.visible and hoist._mark.get_child(0).material_override==hoist._glow.far,"the mark on the %s is amber"%what)
 	await let_down(func():return hoist.seated or not said.is_empty(),400)
 	expect(not hoist.seated and absf(bottom()-high)<.006,"let down on the %s, it hangs %.1f mm over it"%[what,(bottom()-high)*1000])
@@ -96,7 +94,7 @@ func not_on(what: String, at: Vector3, high: float) -> void:
 	expect(lit.size()==1 and lit[0].action=="push" and lit[0].controller==hoist,"the push bar glows: "+str(lit.map(func(entry):return entry.action)))
 	said.clear();var from: Vector3=hoist.global_position
 	await push(KEY_S,func():return hoist.global_position.distance_to(from)>1.2,400);await ticks(150)
-	expect(sunk<.0015 and hoist._bob.z>at.z+1.0,"rolled off, it touched nothing: %.1f mm"%(sunk*1000))
+	expect(sunk<.0015 and hoist._bob.z+hoist._box(uid).position.z>EDGE+.2,"rolled off, it touched nothing: %.1f mm"%(sunk*1000))
 	expect(hoist._mark.get_child(0).material_override==hoist._glow.ready,"over the floor the mark is green")
 	await let_down(func():return hoist.seated)
 	expect(hoist.seated and absf(bottom())<.003,"and there it stands")
