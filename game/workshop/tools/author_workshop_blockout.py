@@ -2164,7 +2164,7 @@ def chest_base_tasks(layout, data, park):
         # The rider hangs over the free floor north-east of the rack, a low step up, and
         # before the lift's corner, the open side clear of the pendant's post.
         layout["crane"]["ride"]["routes"][key] = dict(side=[.5,0,-.866025],offset=2.6,deck_y=r(.07-source[1]-.05-1.5),boarding_offset=[.02,.035,2.1],
-            pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=.85),lamp_offsets=[[-.3,.1,.9],[.3,.1,.9]])
+            pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=.85),lamp_offsets=[[r(x-seat[0]),-.09,.58] for x in (-7.7,-7.1)])  # On the lift frame's front bar, between the beams.
         if key in order:order.remove(key)
         order.insert(order.index("core_store"),key)
     layout["crane"]["places"]["chest_beam_rack"] = dict(title="Chest beam rack",supports=[spec["support"] for spec in build["cranes"]])

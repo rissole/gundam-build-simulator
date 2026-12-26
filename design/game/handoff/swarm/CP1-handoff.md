@@ -6,6 +6,8 @@ Branch `swarm/CP1`. **State (CP3): both side beams fly from their rack onto the 
 1. **`keys`:** add it to `PAGES` in `tools/author_chest_build.py` (one manual page, four CH-103, by hand). The mallet only as a last slice.
 2. The next crane pages take their magnets from the table below.
 
+3. **Two pictures are missing**, `chest-beam-first` and `chest-beams-both`: after a place in mid-flight the walk can't get back aboard ("the platform's controls do not open"). Photograph each in its own run: `look_shots.py photograph --alone --only chest-beams-both`. Seen: the beams in the rack, and the first in the air over the lift.
+
 ## For the merge
 - **swarm/W8, racks:** the beams' place is one row, `RACK` in `tools/author_chest_build.py`; take W8's `chest_racks` for it. The trips, the platform's height at the rack and the test follow. Then drop `_beam_rack` and `_sync_rack` from `scripts/chest_lift.gd`: four plain bearers that stand in for the rack.
 - **swarm/W8, `chest_storage_test`:** W8 replaces the same lines. Here a piece from the open floor is in the game only if `chest-build.json` lists it, and each listed one exactly once.
