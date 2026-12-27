@@ -385,6 +385,34 @@ Departments work on different sections at once: while Modelling finishes the che
 builds the rough backpack, and Build Sequence and Look prepare the arm's direction. A section
 stops at a checkpoint until the user answers it.
 
+### Booster integration (user clarification, 27 December)
+
+Publish finished booster assets **and playable construction** to main. Keep
+the raw M7 and M3 branches and their history private. An older kit file
+in that ancestry contains a personal path. Never merge those branches into
+a public branch, even temporarily. Start from main, copy only the reviewed
+booster files, and squash the clean snapshot into one new commit. Inspect
+the unpacked Blender contents as well as models, images, scripts and data
+for private paths before committing. Keep main’s newer common tooling.
+Verify every outgoing commit and its ancestry before pushing.
+
+1. Register each finished drawing and all its copies in the workshop, with
+   its own mesh, placement and assembly frame. Keep unfinished drawings
+   explicit. Only load stock needed in play at startup.
+2. Make the [clamp band](../torso/backpack/parts/band.md) the first playable
+   bench build. Use the authored pieces, the real pivot, spring link, safety
+   pin and shared fasteners. Check the full collection and assembly sequence,
+   saved progress, movement and manual cues. Provide a supported place for
+   the completed band until the engine can take it.
+3. Bring the other finished groups into play in the [design order](../torso/backpack/parts/README.md)
+   as their mounts and equipment are available. Fit both bands to their
+   engines. Reconcile shelf and rig space with the [workshop plan](workshop-upper-body/plan.md).
+   Keep the existing delivery playable until the new frame, both booster
+   builds, the core access path and the closing sequence work together.
+   The existing compact hinged pack has different dimensions and joints.
+   Check the four mounting pads, crane routes, swinging arms, beam and
+   service connections before retiring that delivery.
+
 ### 4. Set pieces, after the basic build and look
 
 The user decided on 2026-12-24 that these three wait until the whole robot has a basic build
