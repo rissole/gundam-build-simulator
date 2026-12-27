@@ -2,7 +2,7 @@
 
 Read [Current shift](board.md#current-shift) and [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery) in main at recovery. Check PAUSE and status before transitions and within 15 minutes. Hold on stale data or checkpoint_now. Stop at 35% or a pause.
 
-`swarm/L6f` in `.claude/worktrees/L6d` from 1b133103. Unstaged. [V14, E03 and E06](../../../legs/build-steps.csv) add both hose pairs and both igniter plugs on the left leg. LG-506-B stays fitted between its first placement and the push home. LG-506-A follows the three-part approach from the side. Each ring needs all six bolts before its connections. The crane still takes the player's engine from Workbench 2 and the prepared second unit from the stand. Both hanger rails wait for the lower grip and igniter.
+`swarm/L6f` in `.claude/worktrees/L6d` from 1b133103. Implementation 7c769c7a. [V14, E03 and E06](../../../legs/build-steps.csv) add both hose pairs and both igniter plugs on the left leg. LG-506-B stays fitted between its first placement and the push home. LG-506-A follows the three-part approach from the side. Each ring needs all six bolts before its connections. The crane still takes the player's engine from Workbench 2 and the prepared second unit from the stand. Both hanger rails wait for the lower grip and igniter.
 
 ## Player checks
 
@@ -64,4 +64,10 @@ In `game/workshop/verification/regressions-20261227T013421.265844Z` all five cas
 | cue_left_calf_2 | 64 | 13 |
 | cue_left_calf_3 | 74 | 5 |
 
-At 12:37 AEDT on 27 December the guard read 67%. Both runs exceeded the 60-second routine warning at 255 s and 194 s total. The slowest case took 56.9 s. No rendered review or player feedback. No running jobs, staging or publication. All 31 changed paths including this handoff are in the L6d tree. Regenerate shared layout and lettering after combining the stock sources. The coordinator owns reconciliation with BPI1, review, CI, publication, checklist and retirement of the [shin wiring handoff](../../../legs/SHIN-WIRING-HANDOFF.md).
+At 12:37 AEDT on 27 December the guard read 67%. Both runs exceeded the 60-second routine warning at 255 s and 194 s total. The slowest case took 56.9 s. No rendered review or player feedback. The coordinator committed the 31 implementation paths. Regenerate shared layout and lettering after combining the stock sources. The coordinator owns reconciliation with BPI1, review, CI, publication, checklist and retirement of the [shin wiring handoff](../../../legs/SHIN-WIRING-HANDOFF.md).
+
+## CI follow-up on 7c769c7a
+
+Routine run 52039284166, shard 2, failed the authored manual check. Local reproduction in `game/workshop/verification/regressions-20261227T015349.732597Z` reported the three new commands as unknown. The test read only the armour file. It now gets the combined leg and engine controls from the workshop fixture. An added check requires the validator to reject a missing coupling command. Game behavior and wording are unchanged.
+
+In `game/workshop/verification/regressions-20261227T015411.028961Z` the manual objectives passed 585 checks and the manual walk passed 504. The runner took 6.6 s with unchanged inputs. At 12:54 AEDT on 27 December the guard read 64%. Godot 1 returned to Aisle. The test and handoff are ready for the coordinator to commit and rerun CI.
