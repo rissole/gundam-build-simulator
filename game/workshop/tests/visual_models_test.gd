@@ -55,7 +55,15 @@ func run() -> void:
 	for model in ["knee-cylinder","calf-engine"]:
 		for node in Models.source_nodes(data,model):built[node] = model
 	var shown_nodes := func(entry: Dictionary) -> Array:
-		var names: Array = entry.get("nodes",Models.source_nodes(data,entry.source).keys()).duplicate();names.sort();return names
+		# The whole channel is now mirrored. Match each split hose and
+		# harness to the single item that owns its pieces on the left.
+		if entry.has("nodes"):return entry.nodes.duplicate()
+		var names := {}
+		var records := Models.source_nodes(data,entry.source)
+		for node in records:
+			var id: String=node.get_basename() if records[node].extras.has("piece") and entry.source=="thigh-channel" else node
+			names[id]=true
+		return names.keys()
 	# By model: the right leg shows all that the left shows or has as built parts.
 	var by_source := func(entries: Array) -> Dictionary:
 		var out: Dictionary = {}
@@ -472,7 +480,7 @@ func loose_ends_clear(data: Dictionary, ends: Dictionary) -> void:
 		if own.is_empty():continue
 		var axis := Vector3(spec.axis[0],spec.axis[1],spec.axis[2])
 		var hose: PackedVector3Array = others[own[0]]
-		if spec.group=="feed_nuts":hose = through_bore(home,axis,hose)
+		if spec.group in ["feed_nuts","crossover_collars"]:hose = through_bore(home,axis,hose)
 		var out := [beyond(home,Vector3.ZERO,axis,hose),beyond(home,back,axis,hose)]
 		expect(out[1]<=maxf(out[0],0.0)+.0005,"%s undone is still round its own hose: %.1f mm out through its side, %.1f mm when home"%[id,out[1]*1000,out[0]*1000])
 

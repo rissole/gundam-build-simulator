@@ -9762,14 +9762,27 @@
     {
      "type": "box",
      "position": [
-      -0.3179,
-      -0.8817,
-      0.3104
+      -0.3323,
+      -0.8826,
+      0.3093
      ],
      "size": [
-      0.0934,
-      0.0708,
-      0.0297
+      0.0646,
+      0.069,
+      0.0275
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.2856,
+      -0.8619,
+      0.3138
+     ],
+     "size": [
+      0.0288,
+      0.0313,
+      0.0228
      ]
     },
     {
@@ -9788,14 +9801,27 @@
     {
      "type": "box",
      "position": [
-      0.248,
-      -0.8744,
-      0.3102
+      0.2305,
+      -0.8564,
+      0.3145
      ],
      "size": [
-      0.0539,
+      0.0189,
+      0.0201,
+      0.0211
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2575,
+      -0.8744,
+      0.3099
+     ],
+     "size": [
+      0.035,
       0.0563,
-      0.0296
+      0.0288
      ]
     },
     {
@@ -9814,27 +9840,261 @@
     {
      "type": "box",
      "position": [
-      -0.2617,
-      -0.7801,
-      0.3241
+      -0.2842,
+      -0.8283,
+      0.318
      ],
      "size": [
-      0.0733,
-      0.1325,
-      0.0389
+      0.0283,
+      0.036,
+      0.0262
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.26,
+      -0.8257,
+      0.3199
+     ],
+     "size": [
+      0.02,
+      0.0387,
+      0.0306
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.245,
+      -0.818,
+      0.3208
+     ],
+     "size": [
+      0.01,
+      0.0233,
+      0.0272
      ]
     },
     {
      "type": "box",
      "position": [
       -0.175,
-      -0.7563,
-      0.2987
+      -0.8263,
+      0.3384
+     ],
+     "size": [
+      0.0199,
+      0.04,
+      0.0199
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2024,
+      -0.8231,
+      0.3201
+     ],
+     "size": [
+      0.0252,
+      0.0335,
+      0.0299
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2275,
+      -0.8263,
+      0.3185
+     ],
+     "size": [
+      0.025,
+      0.04,
+      0.0274
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2442,
+      -0.8418,
+      0.3145
+     ],
+     "size": [
+      0.0084,
+      0.009,
+      0.0181
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.2581,
+      -0.803,
+      0.3208
+     ],
+     "size": [
+      0.0163,
+      0.0067,
+      0.024
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.2389,
+      -0.7938,
+      0.3248
+     ],
+     "size": [
+      0.0222,
+      0.025,
+      0.0176
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.175,
+      -0.7938,
+      0.3384
+     ],
+     "size": [
+      0.0218,
+      0.025,
+      0.0218
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1802,
+      -0.7904,
+      0.3174
+     ],
+     "size": [
+      0.0097,
+      0.0182,
+      0.0159
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2,
+      -0.7938,
+      0.3205
+     ],
+     "size": [
+      0.03,
+      0.025,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.2325,
+      -0.7688,
+      0.3305
+     ],
+     "size": [
+      0.015,
+      0.025,
+      0.0182
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.195,
+      -0.7688,
+      0.3375
+     ],
+     "size": [
+      0.0599,
+      0.025,
+      0.0217
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1756,
+      -0.7688,
+      0.3078
+     ],
+     "size": [
+      0.0187,
+      0.025,
+      0.0297
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.2301,
+      -0.7413,
+      0.3353
+     ],
+     "size": [
+      0.0102,
+      0.03,
+      0.0162
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.195,
+      -0.7413,
+      0.3384
+     ],
+     "size": [
+      0.0599,
+      0.03,
+      0.0199
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1675,
+      -0.7413,
+      0.2866
+     ],
+     "size": [
+      0.0249,
+      0.03,
+      0.0453
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.2273,
+      -0.7201,
+      0.3377
+     ],
+     "size": [
+      0.0046,
+      0.0125,
+      0.0115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.175,
+      -0.7113,
+      0.2982
      ],
      "size": [
       0.1,
-      0.18,
-      0.1012
+      0.03,
+      0.1002
      ]
     },
     {
@@ -9854,26 +10114,39 @@
      "type": "box",
      "position": [
       0.065,
-      -0.7137,
+      -0.7128,
       0.2585
      ],
      "size": [
       0.18,
-      0.0288,
+      0.0271,
       0.0324
      ]
     },
     {
      "type": "box",
      "position": [
-      0.2017,
-      -0.7784,
-      0.2954
+      0.1612,
+      -0.7184,
+      0.2686
      ],
      "size": [
-      0.0934,
-      0.1357,
-      0.0793
+      0.0124,
+      0.0157,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1908,
+      -0.6813,
+      0.3384
+     ],
+     "size": [
+      0.0515,
+      0.03,
+      0.0199
      ]
     },
     {
@@ -9944,14 +10217,53 @@
     {
      "type": "box",
      "position": [
-      0.215,
-      0.266,
+      0.17,
+      0.2637,
       0.1744
      ],
      "size": [
-      0.12,
-      0.0265,
+      0.03,
+      0.0218,
       0.0218
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2,
+      0.2637,
+      0.1744
+     ],
+     "size": [
+      0.03,
+      0.02,
+      0.02
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2275,
+      0.2637,
+      0.1744
+     ],
+     "size": [
+      0.025,
+      0.02,
+      0.02
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2575,
+      0.2665,
+      0.1744
+     ],
+     "size": [
+      0.035,
+      0.0255,
+      0.02
      ]
     },
     {
@@ -10008,6 +10320,1529 @@
     }
    ],
    "catalogue_image": "res://assets/part-images/lg-510.svg"
+  },
+  "lg-511": {
+   "family": "LG-511",
+   "variant": "armour",
+   "title": "LG-511 · Knee crossover harness",
+   "short_title": "Knee crossover harness",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      0.0011,
+      -0.7255,
+      0.1265
+     ],
+     "size": [
+      0.0974,
+      0.031,
+      0.027
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0746,
+      -0.73,
+      0.129
+     ],
+     "size": [
+      0.0496,
+      0.0328,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0689,
+      -0.6891,
+      0.1206
+     ],
+     "size": [
+      0.0373,
+      0.0381,
+      0.0264
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0255,
+      -0.6948,
+      0.1248
+     ],
+     "size": [
+      0.0494,
+      0.0304,
+      0.0264
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0853,
+      -0.645,
+      0.114
+     ],
+     "size": [
+      0.0514,
+      0.05,
+      0.0308
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1024,
+      -0.57,
+      0.1007
+     ],
+     "size": [
+      0.0305,
+      0.1,
+      0.0397
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0887,
+      -0.47,
+      0.0831
+     ],
+     "size": [
+      0.0408,
+      0.1,
+      0.0397
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0703,
+      -0.37,
+      0.0654
+     ],
+     "size": [
+      0.0401,
+      0.1,
+      0.0397
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0608,
+      -0.27,
+      0.0498
+     ],
+     "size": [
+      0.0213,
+      0.1,
+      0.0355
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0404,
+      -0.27,
+      0.0456
+     ],
+     "size": [
+      0.0196,
+      0.1,
+      0.0354
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.031,
+      -0.17,
+      0.03
+     ],
+     "size": [
+      0.0384,
+      0.1,
+      0.0397
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0134,
+      -0.07,
+      0.0124
+     ],
+     "size": [
+      0.0408,
+      0.1,
+      0.0397
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0055,
+      0.03,
+      -0.0053
+     ],
+     "size": [
+      0.0408,
+      0.1,
+      0.0397
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0168,
+      0.09,
+      -0.0159
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0205,
+      0.11,
+      -0.0194
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0247,
+      0.13,
+      -0.0234
+     ],
+     "size": [
+      0.0266,
+      0.02,
+      0.0264
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0275,
+      0.15,
+      -0.026
+     ],
+     "size": [
+      0.0269,
+      0.02,
+      0.0266
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0318,
+      0.17,
+      -0.03
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0356,
+      0.19,
+      -0.0336
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0381,
+      0.21,
+      -0.0371
+     ],
+     "size": [
+      0.0233,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.04,
+      0.23,
+      -0.0406
+     ],
+     "size": [
+      0.0196,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0529,
+      0.23,
+      -0.0422
+     ],
+     "size": [
+      0.0062,
+      0.02,
+      0.0204
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0419,
+      0.25,
+      -0.0442
+     ],
+     "size": [
+      0.0158,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0548,
+      0.25,
+      -0.0448
+     ],
+     "size": [
+      0.01,
+      0.02,
+      0.0243
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0438,
+      0.27,
+      -0.0482
+     ],
+     "size": [
+      0.012,
+      0.02,
+      0.0266
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0572,
+      0.27,
+      -0.0483
+     ],
+     "size": [
+      0.0149,
+      0.02,
+      0.0266
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0451,
+      0.29,
+      -0.0497
+     ],
+     "size": [
+      0.0094,
+      0.02,
+      0.0246
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0586,
+      0.29,
+      -0.0507
+     ],
+     "size": [
+      0.0175,
+      0.02,
+      0.0266
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0476,
+      0.31,
+      -0.0528
+     ],
+     "size": [
+      0.0045,
+      0.02,
+      0.018
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0604,
+      0.31,
+      -0.0548
+     ],
+     "size": [
+      0.0213,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0623,
+      0.33,
+      -0.0583
+     ],
+     "size": [
+      0.025,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0657,
+      0.35,
+      -0.0618
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0695,
+      0.37,
+      -0.0654
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0733,
+      0.39,
+      -0.0689
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0776,
+      0.41,
+      -0.073
+     ],
+     "size": [
+      0.0269,
+      0.02,
+      0.0266
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0805,
+      0.43,
+      -0.0757
+     ],
+     "size": [
+      0.0263,
+      0.02,
+      0.0261
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0846,
+      0.45,
+      -0.0795
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0883,
+      0.47,
+      -0.0831
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0921,
+      0.49,
+      -0.0866
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0959,
+      0.51,
+      -0.0901
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0996,
+      0.53,
+      -0.0937
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1031,
+      0.55,
+      -0.0972
+     ],
+     "size": [
+      0.0251,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1056,
+      0.57,
+      -0.1008
+     ],
+     "size": [
+      0.0241,
+      0.02,
+      0.0256
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1046,
+      0.59,
+      -0.1043
+     ],
+     "size": [
+      0.0236,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1013,
+      0.61,
+      -0.1078
+     ],
+     "size": [
+      0.027,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0951,
+      0.63,
+      -0.1113
+     ],
+     "size": [
+      0.0311,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0854,
+      0.65,
+      -0.1149
+     ],
+     "size": [
+      0.0364,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0717,
+      0.67,
+      -0.1184
+     ],
+     "size": [
+      0.0437,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0251,
+      0.695,
+      -0.1237
+     ],
+     "size": [
+      0.0494,
+      0.03,
+      0.0255
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0646,
+      0.6948,
+      -0.1219
+     ],
+     "size": [
+      0.0297,
+      0.0296,
+      0.0254
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.075,
+      0.73,
+      -0.129
+     ],
+     "size": [
+      0.0496,
+      0.0328,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0005,
+      0.7255,
+      -0.1272
+     ],
+     "size": [
+      0.0994,
+      0.031,
+      0.0255
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-511.svg"
+  },
+  "lg-230": {
+   "family": "LG-230",
+   "variant": "armour",
+   "title": "LG-230 · Cable guard",
+   "short_title": "Cable guard",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      -0.1685,
+      -0.4885,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.061,
+      0.011
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.142,
+      -0.4885,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.061,
+      0.005
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1055,
+      -0.4885,
+      0.0937
+     ],
+     "size": [
+      0.053,
+      0.061,
+      0.02
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.06,
+      -0.4885,
+      0.0937
+     ],
+     "size": [
+      0.038,
+      0.061,
+      0.02
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      -0.4885,
+      0.0937
+     ],
+     "size": [
+      0.082,
+      0.061,
+      0.02
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.06,
+      -0.4885,
+      0.0937
+     ],
+     "size": [
+      0.038,
+      0.061,
+      0.02
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1055,
+      -0.4885,
+      0.0937
+     ],
+     "size": [
+      0.053,
+      0.061,
+      0.02
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.142,
+      -0.4885,
+      0.0902
+     ],
+     "size": [
+      0.02,
+      0.061,
+      0.013
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1685,
+      -0.4885,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.061,
+      0.011
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1685,
+      -0.4385,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.039,
+      0.011
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.142,
+      -0.4385,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.039,
+      0.005
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1055,
+      -0.4385,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.039,
+      0.0115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.06,
+      -0.4385,
+      0.0
+     ],
+     "size": [
+      0.038,
+      0.039,
+      0.2075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      -0.4385,
+      0.1
+     ],
+     "size": [
+      0.082,
+      0.039,
+      0.0075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.06,
+      -0.4385,
+      0.0
+     ],
+     "size": [
+      0.038,
+      0.039,
+      0.2075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1055,
+      -0.4385,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.039,
+      0.0115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.142,
+      -0.4385,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.039,
+      0.005
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1685,
+      -0.4385,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.039,
+      0.011
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1685,
+      -0.304,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.23,
+      0.011
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.142,
+      -0.304,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.23,
+      0.005
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1055,
+      -0.304,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.23,
+      0.0115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.06,
+      -0.304,
+      0.1
+     ],
+     "size": [
+      0.038,
+      0.23,
+      0.0075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      -0.304,
+      0.1
+     ],
+     "size": [
+      0.082,
+      0.23,
+      0.0075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.06,
+      -0.304,
+      0.1
+     ],
+     "size": [
+      0.038,
+      0.23,
+      0.0075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1055,
+      -0.304,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.23,
+      0.0115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.142,
+      -0.304,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.23,
+      0.005
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1685,
+      -0.304,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.23,
+      0.011
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1685,
+      -0.0835,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.211,
+      0.011
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.142,
+      -0.0835,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.211,
+      0.005
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1055,
+      -0.0835,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.211,
+      0.0115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.06,
+      -0.0835,
+      0.1
+     ],
+     "size": [
+      0.038,
+      0.211,
+      0.0075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      -0.0835,
+      0.1
+     ],
+     "size": [
+      0.082,
+      0.211,
+      0.0075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.06,
+      -0.0835,
+      0.1
+     ],
+     "size": [
+      0.038,
+      0.211,
+      0.0075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1055,
+      -0.0835,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.211,
+      0.0115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.142,
+      -0.0835,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.211,
+      0.005
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1685,
+      -0.0835,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.211,
+      0.011
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1685,
+      0.041,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.038,
+      0.011
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.142,
+      0.041,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.038,
+      0.005
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1055,
+      0.041,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.038,
+      0.0115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.06,
+      0.041,
+      -0.0002
+     ],
+     "size": [
+      0.038,
+      0.038,
+      0.2073
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      0.041,
+      0.1
+     ],
+     "size": [
+      0.082,
+      0.038,
+      0.0075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.06,
+      0.041,
+      -0.0002
+     ],
+     "size": [
+      0.038,
+      0.038,
+      0.2073
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1055,
+      0.041,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.038,
+      0.0115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.142,
+      0.041,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.038,
+      0.005
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1685,
+      0.041,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.038,
+      0.011
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1685,
+      0.271,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.422,
+      0.011
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.142,
+      0.271,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.422,
+      0.005
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1055,
+      0.271,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.422,
+      0.0115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.06,
+      0.271,
+      0.1
+     ],
+     "size": [
+      0.038,
+      0.422,
+      0.0075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      0.271,
+      0.1
+     ],
+     "size": [
+      0.082,
+      0.422,
+      0.0075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.06,
+      0.271,
+      0.1
+     ],
+     "size": [
+      0.038,
+      0.422,
+      0.0075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1055,
+      0.271,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.422,
+      0.0115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.142,
+      0.271,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.422,
+      0.005
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1685,
+      0.271,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.422,
+      0.011
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1685,
+      0.4915,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.019,
+      0.011
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.142,
+      0.4915,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.019,
+      0.005
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1055,
+      0.4915,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.019,
+      0.0115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.06,
+      0.5005,
+      -0.0002
+     ],
+     "size": [
+      0.038,
+      0.037,
+      0.2073
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      0.4915,
+      0.1
+     ],
+     "size": [
+      0.082,
+      0.019,
+      0.0075
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.06,
+      0.5005,
+      -0.0002
+     ],
+     "size": [
+      0.038,
+      0.037,
+      0.2073
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1055,
+      0.4915,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.019,
+      0.0115
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.142,
+      0.4915,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.019,
+      0.005
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1685,
+      0.4915,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.019,
+      0.011
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-230.svg"
+  },
+  "lg-h12230": {
+   "family": "LG-H12230",
+   "variant": "armour",
+   "title": "LG-H12230 · M12 × 230 bolt",
+   "short_title": "M12 × 230 bolt",
+   "carry_class": "pocket",
+   "catalogue_image": "res://assets/part-images/lg-h12230.svg"
   },
   "lg-520-a": {
    "family": "LG-520-A",
@@ -10443,6 +12278,20 @@
       "lower_pipe_clamp/washer_2",
       "lower_pipe_clamp/bolt_2",
       "crossover_feed",
+      "crossover_harness",
+      "cable_guard",
+      "cable_guard/washer_1",
+      "cable_guard/bolt_1",
+      "cable_guard/washer_2",
+      "cable_guard/bolt_2",
+      "cable_guard/washer_3",
+      "cable_guard/bolt_3",
+      "cable_guard/washer_4",
+      "cable_guard/bolt_4",
+      "cable_guard/washer_5",
+      "cable_guard/bolt_5",
+      "cable_guard/washer_6",
+      "cable_guard/bolt_6",
       "outer_front_stay",
       "inner_front_stay",
       "outer_front_stay/washer_1",
@@ -10718,6 +12567,21 @@
       "rear_outer_plate/bolt_3",
       "rear_outer_plate/washer_4",
       "rear_outer_plate/bolt_4"
+     ],
+     "cable_guard_secured": [
+      "cable_guard",
+      "cable_guard/washer_1",
+      "cable_guard/bolt_1",
+      "cable_guard/washer_2",
+      "cable_guard/bolt_2",
+      "cable_guard/washer_3",
+      "cable_guard/bolt_3",
+      "cable_guard/washer_4",
+      "cable_guard/bolt_4",
+      "cable_guard/washer_5",
+      "cable_guard/bolt_5",
+      "cable_guard/washer_6",
+      "cable_guard/bolt_6"
      ]
     },
     "render_groups": true
@@ -10874,7 +12738,13 @@
       "outer_upper_bracket/bolt_1",
       "outer_upper_bracket/bolt_2",
       "outer_upper_bracket/bolt_3",
-      "outer_upper_bracket/bolt_4"
+      "outer_upper_bracket/bolt_4",
+      "cable_guard/bolt_1",
+      "cable_guard/bolt_2",
+      "cable_guard/bolt_3",
+      "cable_guard/bolt_4",
+      "cable_guard/bolt_5",
+      "cable_guard/bolt_6"
      ],
      "label": "LG-270-L · Outer rear thigh stay",
      "merge_group": "thigh_armour_brackets_docked",
@@ -11582,7 +13452,13 @@
       "propellant_pipes",
       "thigh_harness",
       "outer_hoses",
-      "inner_hoses"
+      "inner_hoses",
+      "cable_guard/bolt_1",
+      "cable_guard/bolt_2",
+      "cable_guard/bolt_3",
+      "cable_guard/bolt_4",
+      "cable_guard/bolt_5",
+      "cable_guard/bolt_6"
      ],
      "label": "LG-271-L · Inner rear thigh stay",
      "merge_group": "thigh_armour_brackets_docked",
@@ -12313,7 +14189,8 @@
        "inner_nuts": 2,
        "hose_ends": 4,
        "sensor_leads": 2,
-       "feed_nuts": 4
+       "feed_nuts": 4,
+       "crossover_collars": 2
       }
      },
      "state_refusal": "Push the hose ends on first."
@@ -21067,6 +22944,361 @@
       0.0,
       0.006
      ]
+    },
+    "crossover_harness": {
+     "accepts": "lg-511",
+     "pose_source": "LG-511__001",
+     "requires": [
+      "thigh_harness",
+      "harness",
+      "crossover_feed"
+     ],
+     "label": "LG-511 · Knee crossover harness",
+     "target_offset": [
+      -0.0002,
+      0.0,
+      0.013
+     ],
+     "requires_state": {
+      "all": [
+       {
+        "machine": "line_couplings",
+        "state": {
+         "feed_nuts": 4
+        }
+       },
+       {
+        "machine": "leg_rail",
+        "state": {
+         "lifted": true,
+         "roll": 180
+        }
+       }
+      ]
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true
+    },
+    "cable_guard": {
+     "accepts": "lg-230",
+     "pose_source": "LG-230__001",
+     "requires": [
+      "upper_pipe_clamp/bolt_1",
+      "upper_pipe_clamp/bolt_2",
+      "lower_pipe_clamp/bolt_1",
+      "lower_pipe_clamp/bolt_2",
+      "rear_pipe_clamp/bolt_1",
+      "rear_pipe_clamp/bolt_2",
+      "crossover_harness",
+      "inner_hoses"
+     ],
+     "label": "LG-230 · Cable guard",
+     "merge_group": "thigh_services",
+     "target_offset": [
+      0.0,
+      0.041,
+      0.1027
+     ],
+     "requires_state": {
+      "all": [
+       {
+        "machine": "line_couplings",
+        "state": {
+         "pipe_nuts": 2,
+         "harness_ring": 1,
+         "outer_nuts": 2,
+         "inner_nuts": 2,
+         "feed_nuts": 4,
+         "crossover_collars": 2
+        }
+       },
+       {
+        "machine": "leg_rail",
+        "state": {
+         "lifted": true,
+         "roll": 180
+        }
+       }
+      ]
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true
+    },
+    "cable_guard/washer_1": {
+     "accepts": "w-12",
+     "pose_source": "W-12__A029",
+     "requires": [
+      "cable_guard"
+     ],
+     "merge_group": "thigh_services",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M12 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.0015
+     ]
+    },
+    "cable_guard/bolt_1": {
+     "accepts": "lg-h12230",
+     "pose_source": "LG-H12230__A001",
+     "requires": [
+      "cable_guard/washer_1"
+     ],
+     "merge_group": "thigh_services",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "LG-H12230 · M12 × 230 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.006
+     ]
+    },
+    "cable_guard/washer_2": {
+     "accepts": "w-12",
+     "pose_source": "W-12__A030",
+     "requires": [
+      "cable_guard"
+     ],
+     "merge_group": "thigh_services",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M12 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.0015
+     ]
+    },
+    "cable_guard/bolt_2": {
+     "accepts": "lg-h12230",
+     "pose_source": "LG-H12230__A002",
+     "requires": [
+      "cable_guard/washer_2"
+     ],
+     "merge_group": "thigh_services",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "LG-H12230 · M12 × 230 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.006
+     ]
+    },
+    "cable_guard/washer_3": {
+     "accepts": "w-12",
+     "pose_source": "W-12__A031",
+     "requires": [
+      "cable_guard"
+     ],
+     "merge_group": "thigh_services",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M12 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.0015
+     ]
+    },
+    "cable_guard/bolt_3": {
+     "accepts": "lg-h12230",
+     "pose_source": "LG-H12230__A003",
+     "requires": [
+      "cable_guard/washer_3"
+     ],
+     "merge_group": "thigh_services",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "LG-H12230 · M12 × 230 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.006
+     ]
+    },
+    "cable_guard/washer_4": {
+     "accepts": "w-12",
+     "pose_source": "W-12__A032",
+     "requires": [
+      "cable_guard"
+     ],
+     "merge_group": "thigh_services",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M12 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.0015
+     ]
+    },
+    "cable_guard/bolt_4": {
+     "accepts": "lg-h12230",
+     "pose_source": "LG-H12230__A004",
+     "requires": [
+      "cable_guard/washer_4"
+     ],
+     "merge_group": "thigh_services",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "LG-H12230 · M12 × 230 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.006
+     ]
+    },
+    "cable_guard/washer_5": {
+     "accepts": "w-12",
+     "pose_source": "W-12__A033",
+     "requires": [
+      "cable_guard"
+     ],
+     "merge_group": "thigh_services",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M12 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.0015
+     ]
+    },
+    "cable_guard/bolt_5": {
+     "accepts": "lg-h12230",
+     "pose_source": "LG-H12230__A005",
+     "requires": [
+      "cable_guard/washer_5"
+     ],
+     "merge_group": "thigh_services",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "LG-H12230 · M12 × 230 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.006
+     ]
+    },
+    "cable_guard/washer_6": {
+     "accepts": "w-12",
+     "pose_source": "W-12__A034",
+     "requires": [
+      "cable_guard"
+     ],
+     "merge_group": "thigh_services",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "M12 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.0015
+     ]
+    },
+    "cable_guard/bolt_6": {
+     "accepts": "lg-h12230",
+     "pose_source": "LG-H12230__A006",
+     "requires": [
+      "cable_guard/washer_6"
+     ],
+     "merge_group": "thigh_services",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "label": "LG-H12230 · M12 × 230 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.006
+     ]
     }
    },
    "manual_replace": {
@@ -24323,7 +26555,7 @@
          },
          {
           "owner": "left_leg",
-          "slot": "upper_engine"
+          "slot": "crossover_feed"
          }
         ]
        }
@@ -24933,7 +27165,7 @@
          },
          {
           "owner": "left_leg",
-          "slot": "upper_engine"
+          "slot": "crossover_harness"
          }
         ]
        }
@@ -24967,6 +27199,654 @@
       }
      ],
      "step_id": "V10"
+    },
+    {
+     "title": "Knee crossover harness",
+     "goal": "Fit the harness across the knee and turn the collars at both ends.",
+     "slots": [
+      "crossover_harness"
+     ],
+     "objectives": [
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "headstock:grip",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "crossover_harness"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "crossover_collars": 2
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "clamps:release",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "crossover_harness"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "crossover_collars": 2
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "lift:up",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "crossover_harness"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "crossover_collars": 2
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "roll:180",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "crossover_harness"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "crossover_collars": 2
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_l:high",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "crossover_harness"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "crossover_collars": 2
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "crossover_harness"
+       ]
+      },
+      {
+       "op": "operate",
+       "machine": "line_couplings",
+       "command": "crossover_collars"
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_l:low",
+       "requires_state": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "crossover_harness"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "crossover_collars": 2
+          }
+         }
+        ]
+       },
+       "completed_by": {
+        "any": [
+         {
+          "owner": "pelvis",
+          "slot": "left_leg"
+         },
+         {
+          "machine": "leg_rail",
+          "state": {
+           "roll": 0
+          }
+         },
+         {
+          "owner": "left_leg",
+          "slot": "upper_engine"
+         }
+        ]
+       }
+      }
+     ],
+     "view": "components",
+     "context_sources": [
+      "LG-504__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Knee crossover harness",
+       "sources": [
+        "LG-511__001"
+       ],
+       "context": [
+        "LG-504__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "step_id": "V12"
+    },
+    {
+     "title": "Cable guard",
+     "goal": "Bolt the cable guard over the pipes and harness.",
+     "slots": [
+      "cable_guard",
+      "cable_guard/washer_1",
+      "cable_guard/bolt_1",
+      "cable_guard/washer_2",
+      "cable_guard/bolt_2",
+      "cable_guard/washer_3",
+      "cable_guard/bolt_3",
+      "cable_guard/washer_4",
+      "cable_guard/bolt_4",
+      "cable_guard/washer_5",
+      "cable_guard/bolt_5",
+      "cable_guard/washer_6",
+      "cable_guard/bolt_6"
+     ],
+     "objectives": [
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "headstock:grip",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_5"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_5"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_6"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_6"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "clamps:release",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_5"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_5"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_6"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_6"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "lift:up",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_5"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_5"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_6"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_6"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "roll:180",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_5"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_5"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_6"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_6"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_r:high",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_5"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_5"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_6"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_6"
+         }
+        ]
+       }
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "cable_guard"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "cable_guard/washer_1",
+        "cable_guard/bolt_1",
+        "cable_guard/washer_2",
+        "cable_guard/bolt_2",
+        "cable_guard/washer_3",
+        "cable_guard/bolt_3",
+        "cable_guard/washer_4",
+        "cable_guard/bolt_4",
+        "cable_guard/washer_5",
+        "cable_guard/bolt_5",
+        "cable_guard/washer_6",
+        "cable_guard/bolt_6"
+       ]
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_r:low",
+       "requires_state": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_5"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_5"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/washer_6"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "cable_guard/bolt_6"
+         }
+        ]
+       },
+       "completed_by": {
+        "any": [
+         {
+          "owner": "pelvis",
+          "slot": "left_leg"
+         },
+         {
+          "machine": "leg_rail",
+          "state": {
+           "roll": 0
+          }
+         },
+         {
+          "owner": "left_leg",
+          "slot": "upper_engine"
+         }
+        ]
+       }
+      }
+     ],
+     "view": "components",
+     "context_sources": [
+      "LG-510__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Cable guard",
+       "sources": [
+        "LG-230__001",
+        "W-12__A029",
+        "LG-H12230__A001",
+        "W-12__A030",
+        "LG-H12230__A002",
+        "W-12__A031",
+        "LG-H12230__A003",
+        "W-12__A032",
+        "LG-H12230__A004",
+        "W-12__A033",
+        "LG-H12230__A005",
+        "W-12__A034",
+        "LG-H12230__A006"
+       ],
+       "context": [
+        "LG-510__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "step_id": "V09"
     },
     {
      "title": "Front calf stays",
@@ -29303,6 +32183,104 @@
    "source_id": "H-12030__A012",
    "part_id": "H-12030",
    "kind": "h-12030",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-511__001",
+   "source_id": "LG-511__001",
+   "part_id": "LG-511",
+   "kind": "lg-511",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-230__001",
+   "source_id": "LG-230__001",
+   "part_id": "LG-230",
+   "kind": "lg-230",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-12__A029",
+   "source_id": "W-12__A029",
+   "part_id": "W-12",
+   "kind": "w-12",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-H12230__A001",
+   "source_id": "LG-H12230__A001",
+   "part_id": "LG-H12230",
+   "kind": "lg-h12230",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-12__A030",
+   "source_id": "W-12__A030",
+   "part_id": "W-12",
+   "kind": "w-12",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-H12230__A002",
+   "source_id": "LG-H12230__A002",
+   "part_id": "LG-H12230",
+   "kind": "lg-h12230",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-12__A031",
+   "source_id": "W-12__A031",
+   "part_id": "W-12",
+   "kind": "w-12",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-H12230__A003",
+   "source_id": "LG-H12230__A003",
+   "part_id": "LG-H12230",
+   "kind": "lg-h12230",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-12__A032",
+   "source_id": "W-12__A032",
+   "part_id": "W-12",
+   "kind": "w-12",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-H12230__A004",
+   "source_id": "LG-H12230__A004",
+   "part_id": "LG-H12230",
+   "kind": "lg-h12230",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-12__A033",
+   "source_id": "W-12__A033",
+   "part_id": "W-12",
+   "kind": "w-12",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-H12230__A005",
+   "source_id": "LG-H12230__A005",
+   "part_id": "LG-H12230",
+   "kind": "lg-h12230",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-12__A034",
+   "source_id": "W-12__A034",
+   "part_id": "W-12",
+   "kind": "w-12",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-H12230__A006",
+   "source_id": "LG-H12230__A006",
+   "part_id": "LG-H12230",
+   "kind": "lg-h12230",
    "location": "bin"
   }
  ],
@@ -46508,14 +49486,27 @@
     {
      "shape": "box",
      "center": [
-      -0.3179,
-      -0.8817,
-      0.3104
+      -0.3323,
+      -0.8826,
+      0.3093
      ],
      "size": [
-      0.0934,
-      0.0708,
-      0.0297
+      0.0646,
+      0.069,
+      0.0275
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.2856,
+      -0.8619,
+      0.3138
+     ],
+     "size": [
+      0.0288,
+      0.0313,
+      0.0228
      ]
     },
     {
@@ -46534,14 +49525,27 @@
     {
      "shape": "box",
      "center": [
-      0.248,
-      -0.8744,
-      0.3102
+      0.2305,
+      -0.8564,
+      0.3145
      ],
      "size": [
-      0.0539,
+      0.0189,
+      0.0201,
+      0.0211
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2575,
+      -0.8744,
+      0.3099
+     ],
+     "size": [
+      0.035,
       0.0563,
-      0.0296
+      0.0288
      ]
     },
     {
@@ -46560,27 +49564,261 @@
     {
      "shape": "box",
      "center": [
-      -0.2617,
-      -0.7801,
-      0.3241
+      -0.2842,
+      -0.8283,
+      0.318
      ],
      "size": [
-      0.0733,
-      0.1325,
-      0.0389
+      0.0283,
+      0.036,
+      0.0262
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.26,
+      -0.8257,
+      0.3199
+     ],
+     "size": [
+      0.02,
+      0.0387,
+      0.0306
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.245,
+      -0.818,
+      0.3208
+     ],
+     "size": [
+      0.01,
+      0.0233,
+      0.0272
      ]
     },
     {
      "shape": "box",
      "center": [
       -0.175,
-      -0.7563,
-      0.2987
+      -0.8263,
+      0.3384
+     ],
+     "size": [
+      0.0199,
+      0.04,
+      0.0199
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2024,
+      -0.8231,
+      0.3201
+     ],
+     "size": [
+      0.0252,
+      0.0335,
+      0.0299
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2275,
+      -0.8263,
+      0.3185
+     ],
+     "size": [
+      0.025,
+      0.04,
+      0.0274
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2442,
+      -0.8418,
+      0.3145
+     ],
+     "size": [
+      0.0084,
+      0.009,
+      0.0181
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.2581,
+      -0.803,
+      0.3208
+     ],
+     "size": [
+      0.0163,
+      0.0067,
+      0.024
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.2389,
+      -0.7938,
+      0.3248
+     ],
+     "size": [
+      0.0222,
+      0.025,
+      0.0176
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.175,
+      -0.7938,
+      0.3384
+     ],
+     "size": [
+      0.0218,
+      0.025,
+      0.0218
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1802,
+      -0.7904,
+      0.3174
+     ],
+     "size": [
+      0.0097,
+      0.0182,
+      0.0159
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2,
+      -0.7938,
+      0.3205
+     ],
+     "size": [
+      0.03,
+      0.025,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.2325,
+      -0.7688,
+      0.3305
+     ],
+     "size": [
+      0.015,
+      0.025,
+      0.0182
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.195,
+      -0.7688,
+      0.3375
+     ],
+     "size": [
+      0.0599,
+      0.025,
+      0.0217
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1756,
+      -0.7688,
+      0.3078
+     ],
+     "size": [
+      0.0187,
+      0.025,
+      0.0297
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.2301,
+      -0.7413,
+      0.3353
+     ],
+     "size": [
+      0.0102,
+      0.03,
+      0.0162
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.195,
+      -0.7413,
+      0.3384
+     ],
+     "size": [
+      0.0599,
+      0.03,
+      0.0199
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1675,
+      -0.7413,
+      0.2866
+     ],
+     "size": [
+      0.0249,
+      0.03,
+      0.0453
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.2273,
+      -0.7201,
+      0.3377
+     ],
+     "size": [
+      0.0046,
+      0.0125,
+      0.0115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.175,
+      -0.7113,
+      0.2982
      ],
      "size": [
       0.1,
-      0.18,
-      0.1012
+      0.03,
+      0.1002
      ]
     },
     {
@@ -46600,26 +49838,39 @@
      "shape": "box",
      "center": [
       0.065,
-      -0.7137,
+      -0.7128,
       0.2585
      ],
      "size": [
       0.18,
-      0.0288,
+      0.0271,
       0.0324
      ]
     },
     {
      "shape": "box",
      "center": [
-      0.2017,
-      -0.7784,
-      0.2954
+      0.1612,
+      -0.7184,
+      0.2686
      ],
      "size": [
-      0.0934,
-      0.1357,
-      0.0793
+      0.0124,
+      0.0157,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1908,
+      -0.6813,
+      0.3384
+     ],
+     "size": [
+      0.0515,
+      0.03,
+      0.0199
      ]
     },
     {
@@ -46690,14 +49941,53 @@
     {
      "shape": "box",
      "center": [
-      0.215,
-      0.266,
+      0.17,
+      0.2637,
       0.1744
      ],
      "size": [
-      0.12,
-      0.0265,
+      0.03,
+      0.0218,
       0.0218
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2,
+      0.2637,
+      0.1744
+     ],
+     "size": [
+      0.03,
+      0.02,
+      0.02
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2275,
+      0.2637,
+      0.1744
+     ],
+     "size": [
+      0.025,
+      0.02,
+      0.02
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2575,
+      0.2665,
+      0.1744
+     ],
+     "size": [
+      0.035,
+      0.0255,
+      0.02
      ]
     },
     {
@@ -48149,6 +51439,1927 @@
      "axis": "z"
     }
    ]
+  },
+  "LG-511__001": {
+   "family": "LG-511",
+   "position": [
+    0.0002,
+    5.33,
+    0.673
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      0.0011,
+      -0.7255,
+      0.1265
+     ],
+     "size": [
+      0.0974,
+      0.031,
+      0.027
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0746,
+      -0.73,
+      0.129
+     ],
+     "size": [
+      0.0496,
+      0.0328,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0689,
+      -0.6891,
+      0.1206
+     ],
+     "size": [
+      0.0373,
+      0.0381,
+      0.0264
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0255,
+      -0.6948,
+      0.1248
+     ],
+     "size": [
+      0.0494,
+      0.0304,
+      0.0264
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0853,
+      -0.645,
+      0.114
+     ],
+     "size": [
+      0.0514,
+      0.05,
+      0.0308
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1024,
+      -0.57,
+      0.1007
+     ],
+     "size": [
+      0.0305,
+      0.1,
+      0.0397
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0887,
+      -0.47,
+      0.0831
+     ],
+     "size": [
+      0.0408,
+      0.1,
+      0.0397
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0703,
+      -0.37,
+      0.0654
+     ],
+     "size": [
+      0.0401,
+      0.1,
+      0.0397
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0608,
+      -0.27,
+      0.0498
+     ],
+     "size": [
+      0.0213,
+      0.1,
+      0.0355
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0404,
+      -0.27,
+      0.0456
+     ],
+     "size": [
+      0.0196,
+      0.1,
+      0.0354
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.031,
+      -0.17,
+      0.03
+     ],
+     "size": [
+      0.0384,
+      0.1,
+      0.0397
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0134,
+      -0.07,
+      0.0124
+     ],
+     "size": [
+      0.0408,
+      0.1,
+      0.0397
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0055,
+      0.03,
+      -0.0053
+     ],
+     "size": [
+      0.0408,
+      0.1,
+      0.0397
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0168,
+      0.09,
+      -0.0159
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0205,
+      0.11,
+      -0.0194
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0247,
+      0.13,
+      -0.0234
+     ],
+     "size": [
+      0.0266,
+      0.02,
+      0.0264
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0275,
+      0.15,
+      -0.026
+     ],
+     "size": [
+      0.0269,
+      0.02,
+      0.0266
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0318,
+      0.17,
+      -0.03
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0356,
+      0.19,
+      -0.0336
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0381,
+      0.21,
+      -0.0371
+     ],
+     "size": [
+      0.0233,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.04,
+      0.23,
+      -0.0406
+     ],
+     "size": [
+      0.0196,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0529,
+      0.23,
+      -0.0422
+     ],
+     "size": [
+      0.0062,
+      0.02,
+      0.0204
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0419,
+      0.25,
+      -0.0442
+     ],
+     "size": [
+      0.0158,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0548,
+      0.25,
+      -0.0448
+     ],
+     "size": [
+      0.01,
+      0.02,
+      0.0243
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0438,
+      0.27,
+      -0.0482
+     ],
+     "size": [
+      0.012,
+      0.02,
+      0.0266
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0572,
+      0.27,
+      -0.0483
+     ],
+     "size": [
+      0.0149,
+      0.02,
+      0.0266
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0451,
+      0.29,
+      -0.0497
+     ],
+     "size": [
+      0.0094,
+      0.02,
+      0.0246
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0586,
+      0.29,
+      -0.0507
+     ],
+     "size": [
+      0.0175,
+      0.02,
+      0.0266
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0476,
+      0.31,
+      -0.0528
+     ],
+     "size": [
+      0.0045,
+      0.02,
+      0.018
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0604,
+      0.31,
+      -0.0548
+     ],
+     "size": [
+      0.0213,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0623,
+      0.33,
+      -0.0583
+     ],
+     "size": [
+      0.025,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0657,
+      0.35,
+      -0.0618
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0695,
+      0.37,
+      -0.0654
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0733,
+      0.39,
+      -0.0689
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0776,
+      0.41,
+      -0.073
+     ],
+     "size": [
+      0.0269,
+      0.02,
+      0.0266
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0805,
+      0.43,
+      -0.0757
+     ],
+     "size": [
+      0.0263,
+      0.02,
+      0.0261
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0846,
+      0.45,
+      -0.0795
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0883,
+      0.47,
+      -0.0831
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0921,
+      0.49,
+      -0.0866
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0959,
+      0.51,
+      -0.0901
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0996,
+      0.53,
+      -0.0937
+     ],
+     "size": [
+      0.0258,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1031,
+      0.55,
+      -0.0972
+     ],
+     "size": [
+      0.0251,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1056,
+      0.57,
+      -0.1008
+     ],
+     "size": [
+      0.0241,
+      0.02,
+      0.0256
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1046,
+      0.59,
+      -0.1043
+     ],
+     "size": [
+      0.0236,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1013,
+      0.61,
+      -0.1078
+     ],
+     "size": [
+      0.027,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0951,
+      0.63,
+      -0.1113
+     ],
+     "size": [
+      0.0311,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0854,
+      0.65,
+      -0.1149
+     ],
+     "size": [
+      0.0364,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0717,
+      0.67,
+      -0.1184
+     ],
+     "size": [
+      0.0437,
+      0.02,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0251,
+      0.695,
+      -0.1237
+     ],
+     "size": [
+      0.0494,
+      0.03,
+      0.0255
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0646,
+      0.6948,
+      -0.1219
+     ],
+     "size": [
+      0.0297,
+      0.0296,
+      0.0254
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.075,
+      0.73,
+      -0.129
+     ],
+     "size": [
+      0.0496,
+      0.0328,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0005,
+      0.7255,
+      -0.1272
+     ],
+     "size": [
+      0.0994,
+      0.031,
+      0.0255
+     ]
+    }
+   ]
+  },
+  "LG-230__001": {
+   "family": "LG-230",
+   "position": [
+    0.0,
+    6.619,
+    0.4643
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      -0.1685,
+      -0.4885,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.061,
+      0.011
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.142,
+      -0.4885,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.061,
+      0.005
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1055,
+      -0.4885,
+      0.0937
+     ],
+     "size": [
+      0.053,
+      0.061,
+      0.02
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.06,
+      -0.4885,
+      0.0937
+     ],
+     "size": [
+      0.038,
+      0.061,
+      0.02
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      -0.4885,
+      0.0937
+     ],
+     "size": [
+      0.082,
+      0.061,
+      0.02
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.06,
+      -0.4885,
+      0.0937
+     ],
+     "size": [
+      0.038,
+      0.061,
+      0.02
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1055,
+      -0.4885,
+      0.0937
+     ],
+     "size": [
+      0.053,
+      0.061,
+      0.02
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.142,
+      -0.4885,
+      0.0902
+     ],
+     "size": [
+      0.02,
+      0.061,
+      0.013
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1685,
+      -0.4885,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.061,
+      0.011
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1685,
+      -0.4385,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.039,
+      0.011
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.142,
+      -0.4385,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.039,
+      0.005
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1055,
+      -0.4385,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.039,
+      0.0115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.06,
+      -0.4385,
+      0.0
+     ],
+     "size": [
+      0.038,
+      0.039,
+      0.2075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      -0.4385,
+      0.1
+     ],
+     "size": [
+      0.082,
+      0.039,
+      0.0075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.06,
+      -0.4385,
+      0.0
+     ],
+     "size": [
+      0.038,
+      0.039,
+      0.2075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1055,
+      -0.4385,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.039,
+      0.0115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.142,
+      -0.4385,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.039,
+      0.005
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1685,
+      -0.4385,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.039,
+      0.011
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1685,
+      -0.304,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.23,
+      0.011
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.142,
+      -0.304,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.23,
+      0.005
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1055,
+      -0.304,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.23,
+      0.0115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.06,
+      -0.304,
+      0.1
+     ],
+     "size": [
+      0.038,
+      0.23,
+      0.0075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      -0.304,
+      0.1
+     ],
+     "size": [
+      0.082,
+      0.23,
+      0.0075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.06,
+      -0.304,
+      0.1
+     ],
+     "size": [
+      0.038,
+      0.23,
+      0.0075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1055,
+      -0.304,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.23,
+      0.0115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.142,
+      -0.304,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.23,
+      0.005
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1685,
+      -0.304,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.23,
+      0.011
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1685,
+      -0.0835,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.211,
+      0.011
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.142,
+      -0.0835,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.211,
+      0.005
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1055,
+      -0.0835,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.211,
+      0.0115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.06,
+      -0.0835,
+      0.1
+     ],
+     "size": [
+      0.038,
+      0.211,
+      0.0075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      -0.0835,
+      0.1
+     ],
+     "size": [
+      0.082,
+      0.211,
+      0.0075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.06,
+      -0.0835,
+      0.1
+     ],
+     "size": [
+      0.038,
+      0.211,
+      0.0075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1055,
+      -0.0835,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.211,
+      0.0115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.142,
+      -0.0835,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.211,
+      0.005
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1685,
+      -0.0835,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.211,
+      0.011
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1685,
+      0.041,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.038,
+      0.011
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.142,
+      0.041,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.038,
+      0.005
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1055,
+      0.041,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.038,
+      0.0115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.06,
+      0.041,
+      -0.0002
+     ],
+     "size": [
+      0.038,
+      0.038,
+      0.2073
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      0.041,
+      0.1
+     ],
+     "size": [
+      0.082,
+      0.038,
+      0.0075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.06,
+      0.041,
+      -0.0002
+     ],
+     "size": [
+      0.038,
+      0.038,
+      0.2073
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1055,
+      0.041,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.038,
+      0.0115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.142,
+      0.041,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.038,
+      0.005
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1685,
+      0.041,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.038,
+      0.011
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1685,
+      0.271,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.422,
+      0.011
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.142,
+      0.271,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.422,
+      0.005
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1055,
+      0.271,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.422,
+      0.0115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.06,
+      0.271,
+      0.1
+     ],
+     "size": [
+      0.038,
+      0.422,
+      0.0075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      0.271,
+      0.1
+     ],
+     "size": [
+      0.082,
+      0.422,
+      0.0075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.06,
+      0.271,
+      0.1
+     ],
+     "size": [
+      0.038,
+      0.422,
+      0.0075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1055,
+      0.271,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.422,
+      0.0115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.142,
+      0.271,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.422,
+      0.005
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1685,
+      0.271,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.422,
+      0.011
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1685,
+      0.4915,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.019,
+      0.011
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.142,
+      0.4915,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.019,
+      0.005
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1055,
+      0.4915,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.019,
+      0.0115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.06,
+      0.5005,
+      -0.0002
+     ],
+     "size": [
+      0.038,
+      0.037,
+      0.2073
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      0.4915,
+      0.1
+     ],
+     "size": [
+      0.082,
+      0.019,
+      0.0075
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.06,
+      0.5005,
+      -0.0002
+     ],
+     "size": [
+      0.038,
+      0.037,
+      0.2073
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1055,
+      0.4915,
+      0.098
+     ],
+     "size": [
+      0.053,
+      0.019,
+      0.0115
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.142,
+      0.4915,
+      0.0942
+     ],
+     "size": [
+      0.02,
+      0.019,
+      0.005
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1685,
+      0.4915,
+      0.0892
+     ],
+     "size": [
+      0.033,
+      0.019,
+      0.011
+     ]
+    }
+   ]
+  },
+  "W-12__A029": {
+   "family": "W-12",
+   "position": [
+    -0.06,
+    6.18,
+    0.5675
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.012,
+     "inner": 0.0065,
+     "length": 0.003,
+     "axis": "z"
+    }
+   ]
+  },
+  "LG-H12230__A001": {
+   "family": "LG-H12230",
+   "position": [
+    -0.06,
+    6.18,
+    0.569
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.115
+     ],
+     "outer": 0.006,
+     "inner": 0,
+     "length": 0.23,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.006
+     ],
+     "outer": 0.009000000000000001,
+     "inner": 0,
+     "length": 0.012,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-12__A030": {
+   "family": "W-12",
+   "position": [
+    -0.06,
+    6.66,
+    0.5675
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.012,
+     "inner": 0.0065,
+     "length": 0.003,
+     "axis": "z"
+    }
+   ]
+  },
+  "LG-H12230__A002": {
+   "family": "LG-H12230",
+   "position": [
+    -0.06,
+    6.66,
+    0.569
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.115
+     ],
+     "outer": 0.006,
+     "inner": 0,
+     "length": 0.23,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.006
+     ],
+     "outer": 0.009000000000000001,
+     "inner": 0,
+     "length": 0.012,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-12__A031": {
+   "family": "W-12",
+   "position": [
+    -0.06,
+    7.12,
+    0.5675
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.012,
+     "inner": 0.0065,
+     "length": 0.003,
+     "axis": "z"
+    }
+   ]
+  },
+  "LG-H12230__A003": {
+   "family": "LG-H12230",
+   "position": [
+    -0.06,
+    7.12,
+    0.569
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.115
+     ],
+     "outer": 0.006,
+     "inner": 0,
+     "length": 0.23,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.006
+     ],
+     "outer": 0.009000000000000001,
+     "inner": 0,
+     "length": 0.012,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-12__A032": {
+   "family": "W-12",
+   "position": [
+    0.06,
+    6.18,
+    0.5675
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.012,
+     "inner": 0.0065,
+     "length": 0.003,
+     "axis": "z"
+    }
+   ]
+  },
+  "LG-H12230__A004": {
+   "family": "LG-H12230",
+   "position": [
+    0.06,
+    6.18,
+    0.569
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.115
+     ],
+     "outer": 0.006,
+     "inner": 0,
+     "length": 0.23,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.006
+     ],
+     "outer": 0.009000000000000001,
+     "inner": 0,
+     "length": 0.012,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-12__A033": {
+   "family": "W-12",
+   "position": [
+    0.06,
+    6.66,
+    0.5675
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.012,
+     "inner": 0.0065,
+     "length": 0.003,
+     "axis": "z"
+    }
+   ]
+  },
+  "LG-H12230__A005": {
+   "family": "LG-H12230",
+   "position": [
+    0.06,
+    6.66,
+    0.569
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.115
+     ],
+     "outer": 0.006,
+     "inner": 0,
+     "length": 0.23,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.006
+     ],
+     "outer": 0.009000000000000001,
+     "inner": 0,
+     "length": 0.012,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-12__A034": {
+   "family": "W-12",
+   "position": [
+    0.06,
+    7.12,
+    0.5675
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.012,
+     "inner": 0.0065,
+     "length": 0.003,
+     "axis": "z"
+    }
+   ]
+  },
+  "LG-H12230__A006": {
+   "family": "LG-H12230",
+   "position": [
+    0.06,
+    7.12,
+    0.569
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.115
+     ],
+     "outer": 0.006,
+     "inner": 0,
+     "length": 0.23,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.006
+     ],
+     "outer": 0.009000000000000001,
+     "inner": 0,
+     "length": 0.012,
+     "axis": "z"
+    }
+   ]
   }
  },
  "drawn_with": {
@@ -49026,6 +54237,16 @@
    0,
    0,
    90
+  ],
+  "LG-511": [
+   0,
+   0,
+   90
+  ],
+  "LG-230": [
+   0,
+   0,
+   90
   ]
  },
  "end_bays": {
@@ -49059,7 +54280,10 @@
   "LG-520-A",
   "LG-520-B",
   "LG-520-C",
-  "LG-504"
+  "LG-504",
+  "LG-511",
+  "LG-230",
+  "LG-H12230"
  ],
  "docked_pages": 7,
  "couplings": {
@@ -49109,7 +54333,8 @@
    "walkway": [
     "gallery_l",
     2
-   ]
+   ],
+   "covered_by": "cable_guard"
   },
   "pipe_nut_2": {
    "owner": "left_leg",
@@ -49157,7 +54382,8 @@
    "walkway": [
     "gallery_l",
     2
-   ]
+   ],
+   "covered_by": "cable_guard"
   },
   "harness_ring": {
    "owner": "left_leg",
@@ -49205,7 +54431,8 @@
    "walkway": [
     "gallery_l",
     1
-   ]
+   ],
+   "covered_by": "cable_guard"
   },
   "outer_nut_1": {
    "owner": "left_leg",
@@ -49253,7 +54480,8 @@
    "walkway": [
     "gallery_r",
     2
-   ]
+   ],
+   "covered_by": "cable_guard"
   },
   "outer_nut_2": {
    "owner": "left_leg",
@@ -49301,7 +54529,8 @@
    "walkway": [
     "gallery_r",
     2
-   ]
+   ],
+   "covered_by": "cable_guard"
   },
   "inner_nut_1": {
    "owner": "left_leg",
@@ -49349,7 +54578,8 @@
    "walkway": [
     "gallery_l",
     2
-   ]
+   ],
+   "covered_by": "cable_guard"
   },
   "inner_nut_2": {
    "owner": "left_leg",
@@ -49397,7 +54627,8 @@
    "walkway": [
     "gallery_l",
     2
-   ]
+   ],
+   "covered_by": "cable_guard"
   },
   "outer_end_1": {
    "owner": "left_leg",
@@ -49709,7 +54940,8 @@
    "walkway": [
     "gallery_r",
     2
-   ]
+   ],
+   "covered_by": "crossover_harness"
   },
   "thigh_feed_nut_2": {
    "owner": "left_leg",
@@ -49757,7 +54989,57 @@
    "walkway": [
     "gallery_r",
     2
-   ]
+   ],
+   "covered_by": "crossover_harness"
+  },
+  "thigh_collar": {
+   "owner": "left_leg",
+   "slot": "crossover_harness",
+   "model": "knee-crossover",
+   "part": "LG-511__001",
+   "node": "LG-511__001.thigh_collar",
+   "group": "crossover_collars",
+   "kind": "ring",
+   "label": "Thigh harness collar",
+   "row": "Turn the crossover collars",
+   "box": [
+    [
+     -0.1,
+     6.042999999999999,
+     0.527
+    ],
+    [
+     -0.049,
+     6.077,
+     0.561
+    ]
+   ],
+   "middle": [
+    -0.0745,
+    6.06,
+    0.544
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "back": [
+    0.005,
+    0.0,
+    0.0
+   ],
+   "aim": [
+    -0.084,
+    6.06,
+    0.56
+   ],
+   "turn": 0.25,
+   "walkway": [
+    "gallery_l",
+    2
+   ],
+   "covered_by": "cable_guard"
   },
   "shin_feed_nut_1": {
    "owner": "left_leg",
@@ -49805,7 +55087,8 @@
    "walkway": [
     "gallery_r",
     2
-   ]
+   ],
+   "covered_by": "crossover_harness"
   },
   "shin_feed_nut_2": {
    "owner": "left_leg",
@@ -49853,18 +55136,64 @@
    "walkway": [
     "gallery_r",
     2
-   ]
+   ],
+   "covered_by": "crossover_harness"
+  },
+  "shin_collar": {
+   "owner": "left_leg",
+   "slot": "crossover_harness",
+   "model": "knee-crossover",
+   "part": "LG-511__001",
+   "node": "LG-511__001.shin_collar",
+   "group": "crossover_collars",
+   "kind": "ring",
+   "label": "Shin harness collar",
+   "row": "Turn the crossover collars",
+   "box": [
+    [
+     0.049,
+     4.582999999999999,
+     0.785
+    ],
+    [
+     0.1,
+     4.617,
+     0.8190000000000001
+    ]
+   ],
+   "middle": [
+    0.0745,
+    4.6,
+    0.802
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "back": [
+    -0.005,
+    0.0,
+    0.0
+   ],
+   "aim": [
+    0.084,
+    4.6,
+    0.8180000000000001
+   ],
+   "turn": 0.25,
+   "walkway": [
+    "gallery_l",
+    2
+   ],
+   "covered_by": "cable_guard"
   }
  },
  "waits_on": {
   "outer_stay": [],
   "inner_stay": [],
-  "rear_outer_stay": [
-   "V09"
-  ],
-  "rear_inner_stay": [
-   "V09"
-  ],
+  "rear_outer_stay": [],
+  "rear_inner_stay": [],
   "inner_cheek": [
    "A00"
   ],
@@ -49872,12 +55201,9 @@
    "A00"
   ],
   "rear_inner_plate": [
-   "V09",
    "H08"
   ],
-  "rear_outer_plate": [
-   "V09"
-  ],
+  "rear_outer_plate": [],
   "outer_cover": [],
   "inner_cover": [],
   "outer_guard": [
@@ -49928,6 +55254,8 @@
   "crossover_feed": [],
   "upper_pipe_clamp": [],
   "lower_pipe_clamp": [],
-  "rear_pipe_clamp": []
+  "rear_pipe_clamp": [],
+  "crossover_harness": [],
+  "cable_guard": []
  }
 }

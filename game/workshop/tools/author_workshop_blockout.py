@@ -211,7 +211,7 @@ DEEP_AISLES = {
  "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1], east=[]),
  "limbs_torso": dict(id="legs", title="Legs", codes="LG", colour=LEGS_COLOUR,
      west=[("L",["LG-444","LG-460-A"]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B","LG-480"]),*leg_engine_storage.LEGS],
-     east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L",None]),("c",["LG-502-A","LG-502-B","LG-506-A","LG-520-A","LG-520-B","LG-520-C"]),("X",["LG-504",None])]),
+     east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L","LG-230"]),("c",["LG-502-A","LG-502-B","LG-506-A","LG-520-A","LG-520-B","LG-520-C"]),("X",["LG-504","LG-511"]),("d",["LG-H12230",None,None])]),
  # The chest's screws and frame (chest_storage.py), its end wall too.
  "head": chest_storage.deep(),
 }
