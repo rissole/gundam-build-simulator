@@ -84,7 +84,7 @@ class LegEngineParts(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         engine = json.loads((GAME / "assets/leg-engine/engine-build.json").read_text())
         stock = json.loads((GAME / "assets/leg-engine/engine-fit.json").read_text())
-        self.assertEqual(Counter(i["part_id"] for i in stock["items"]), Counter({"LG-444": 2, "W-24": 16, "LG-H24100": 12, "H-24090": 4}))
+        self.assertEqual(Counter(i["part_id"] for i in stock["items"]), Counter({"LG-444": 2, "LG-506-A": 1, "LG-506-B": 1, "W-24": 16, "LG-H24100": 12, "H-24090": 4}))
         prepared = []
         for build in engine["builds"]:
             if build["id"].endswith("_1"):
@@ -108,7 +108,19 @@ class LegEngineParts(unittest.TestCase):
         self.assertEqual(chapters["left_calf"]["after"], ["leg_engine"])
         added = stock["assembly_patches"]["left_leg"]
         self.assertEqual(sorted(added["add_slots"]), sorted(s for p in added["manual_append"] for s in p["slots"]))
-        self.assertEqual(len(added["add_slots"]), 36)
+        self.assertEqual(len(added["add_slots"]), 38)
+        slots = added["add_slots"]
+        self.assertIn("lower_feeds", slots["upper_engine"]["requires"])
+        self.assertIn("upper_feeds", slots["lower_engine"]["requires"])
+        self.assertEqual(slots["lower_engine"]["requires_state"]["all"][0]["state"], {"upper_igniter": 1})
+        for i in range(1, 7):
+            self.assertIn(f"upper_engine/bolt_{i}", slots["upper_feeds"]["requires"])
+            self.assertIn(f"lower_engine/bolt_{i}", added["set"]["milestones"]["lower_engine_secured"])
+        for i in (1, 2):
+            self.assertEqual(slots[f"hanger_rail_{i}"]["requires_state"]["all"][0]["state"], {"lower_block": 1, "lower_igniter": 1})
+        self.assertEqual([page["step_id"] for page in added["manual_append"]], ["V14", "E01", "E02", "E03", "E04", "E05", "E06", "C05a", "C05b"])
+        lo = chapters["left_leg_build"]["steps"][-1][1]
+        self.assertEqual(chapters["left_calf"]["steps"][:8], [["left_leg", i] for i in range(lo + 1, lo + 9)])
         models = json.loads((GAME / "assets/robot-look/visual-models.json").read_text())["attachments"]
         self.assertEqual([m["assembly"] for m in models if m["source"] == "calf-engine"], ["right_leg"])
         for body in (m for m in models if m["source"] == "cradle-left"):

@@ -1,12 +1,12 @@
-"""Author leg-engine/engine-fit.json: both calf engines into the left leg (design/legs/build-steps.csv E01,
-E02, E04, E05 and C05), the finished engine's model (finished_engine.py), and the leg's build in two
+"""Author leg-engine/engine-fit.json: both calf engines into the left leg (design/legs/build-steps.csv V14,
+E01–06 and C05), the finished engine's model (finished_engine.py), and the leg's build in two
 chapters with the engine's own between them.
 
 The engine the player builds (author_engine_build.py) goes in the upper seat. The second one stands
 finished on its own stand (scripts/engine_stand.gd) and goes in the lower seat, turned half round. Six bolts
-through each engine's own ring, then both shroud hanger rails.
+through each engine's own ring, then its feeds and igniter, before both shroud hanger rails.
 
-The leg's chapter ends after SPLIT_AFTER; these pages and the leg's pages after it are the chapter `left_calf`.
+The lower hoses follow SPLIT_AFTER. The other pages and the rest of the leg follow in `left_calf`.
 The generators that place the leg's other pages work on one chapter: `one_chapter` first, `two_chapters` last.
 
 Run after author_leg_armour.py, author_knee_cylinders.py and author_engine_build.py:
@@ -31,9 +31,10 @@ RIM = .75               # underside of the chamber shoulder
 SPLIT_AFTER = "Cable guard"
 CALF = "left_calf"
 CALF_TITLE = "Left calf"
-KINDS = {"LG-444": ("Shroud hanger rail", "two_hand")}
-HALL_BAYS = ["LG-444"]
-KIT_ROTATIONS = {"LG-444": [0, 0, 90]}
+KINDS = {"LG-444": ("Shroud hanger rail", "two_hand"), "LG-506-A": ("Upper engine feed hoses", "pocket"),
+         "LG-506-B": ("Lower engine feed hoses", "two_hand")}
+HALL_BAYS = list(KINDS)
+KIT_ROTATIONS = {"LG-444": [0, 0, 90], "LG-506-B": [0, 0, 90]}
 # Where an engine's frame goes in the leg's: its axis leans 12 degrees to the foot, and the lower one is turned
 # half round its axis, so its ports face the foot.
 LEAN = math.radians(102)
@@ -107,16 +108,56 @@ def document():
                 slots[name] = dict(accepts=key_of(kind), pose_source=uid, requires=needs, label=title, target_offset=[r(v) for v in along(aim)], **drawn, **rear_up)
         return [s for s in slots if s.startswith(sid + "/")]
 
+    def hoses(sid, family, model, node, cells, aim, requires):
+        uid = uids[sid] = family + "__001"
+        triangles, extras = armour.model(ASSETS / "robot-look" / (model + ".glb"))[node]
+        assert extras["part_id"] == family and extras["merge_group"] == "flex"
+        origin = [r((max(d) + min(d)) / 2) for d in zip(*(p for t in triangles for p in t))]
+        solids = armour.boxes(triangles, cells, origin, 0)
+        parts[key_of(family)]["collision_shapes"] = [dict(type="box", position=c, size=s) for c, s in solids]
+        sources[uid] = dict(family=family, position=origin, rotation_degrees=[0, 0, 0],
+                            primitives=[dict(shape="box", center=c, size=s) for c, s in solids])
+        stock(uid, family)
+        slots[sid] = dict(accepts=key_of(family), pose_source=uid, requires=requires, label=parts[key_of(family)]["title"],
+                          target_offset=[r(v - o) for v, o in zip(aim, origin)], render="separate", **rear_up)
+        if sid=="lower_feeds":slots[sid]["replaced_at"]="lower_engine_secured"
+
+    # Feed down the narrow channel behind the shin before the engines close it.
+    # The grip stays parked 80 mm short of the lower valve block until E06.
+    hoses("lower_feeds", "LG-506-B", "shin-services-parked", "LG-506-B__001_parked",
+          ([2.37, 2.47, 2.55, 2.7, 3.8, 4.12, 4.26, 4.34, 4.42, 4.50, 4.58], [-.09, 0, .09]),
+          [.029, 4.33, .458], armour.FASTENED("feed_manifold"))
+
+    def after_ends(*commands):
+        return dict(rear_up, requires_state=dict(all=[dict(machine="line_couplings", state={c: 1 for c in commands}), REAR_UP[0]]))
+
     # Once nothing else goes on under them: the cradle down, both cylinders and every run in.
-    before = [*armour.CRADLE_SECURED, "crossover_feed", "crossover_harness", *armour.GUARD_SECURED, "inner_hoses", "outer_hoses", *armour.PINNED("outer", "upper", "lower"), *armour.PINNED("inner", "upper", "lower")]
+    before = [*armour.CRADLE_SECURED, "lower_feeds", "crossover_feed", "crossover_harness", *armour.GUARD_SECURED, "inner_hoses", "outer_hoses", *armour.PINNED("outer", "upper", "lower"), *armour.PINNED("inner", "upper", "lower")]
     for side in SEATS:
         origin = root
         m, at = frame(side)
         slots[f"{side}_engine"] = dict(assembly=ENGINE, milestone="ready", label=f"{side.capitalize()} calf engine",
-                                       requires=before if side == "upper" else [f"upper_engine/bolt_{n}" for n in range(1, 7)],
-                                       support_required=True, source_supports=["crane_rigging"], **rear_up,
+                                       requires=before if side == "upper" else ["upper_feeds"],
+                                       support_required=True, source_supports=["crane_rigging"], **(rear_up if side == "upper" else after_ends("upper_igniter")),
                                        snap_position=[r(turn(m, origin)[k] + at[k]) for k in range(3)], snap_rotation_degrees=euler(m), target_position=[r(v) for v in at])
     upper, lower = bolted("upper_engine", "LG-441__001", "LG-H24100", ["upper_engine"]), bolted("lower_engine", "LG-441__002", "LG-H24100", ["lower_engine"])
+    hoses("upper_feeds", "LG-506-A", "shin-services", "LG-506-A__001",
+          ([4.33, 4.355, 4.38, 4.41, 4.45, 4.46, 4.47, 4.48, 4.49, 4.52], [-.27, -.20, -.15, -.056, -.018, .018, .056, .15, .20, .27]),
+          [.22, 4.47, .78], ["crossover_harness", *[sid for sid in upper if "/bolt_" in sid]])
+    # Separate E actions on the exposed grip and the two igniter plugs.
+    # Like the thigh's fittings, each carries its own saved state and cue.
+    def end(key, slot, label, row, aim, cover, **details):
+        return dict(owner=OWNER, slot=slot, group=key, label=label, row=row, aim=aim, covered_by=cover,
+                    engine_service=True, walkway=["gallery_l", 2], **details)
+    connections = {
+        "upper_igniter": end("upper_igniter", "upper_feeds", "Upper igniter plug", "Plug in the upper igniter",
+                             [.10, 3.56, .426], "lower_engine", seated_aim=[.014, 4.44, .743], kind="plug", piece="ign_u", back=[0, .0245, .0052]),
+        "lower_block": end("lower_block", "lower_feeds", "Lower coupling block", "Push the lower coupling block home",
+                           [.08, 2.424, .53], ["hanger_rail_1", "hanger_rail_2"], kind="push", milestone="lower_engine_secured"),
+        "lower_igniter": end("lower_igniter", "lower_feeds", "Lower igniter plug", "Plug in the lower igniter",
+                             [.134, 2.50, .555], ["hanger_rail_1", "hanger_rail_2"], kind="plug", milestone="lower_engine_secured",
+                             piece="ign_l", back=[.025, 0, 0], after="lower_block"),
+    }
     # The rails go on over the lower engine's ring bolts.
     rails, screws = [], []
     for n, uid in enumerate(("LG-444__001", "LG-444__002"), 1):
@@ -127,7 +168,7 @@ def document():
         sources[uid] = dict(family="LG-444", position=[r((a + b) / 2) for a, b in zip(lo, hi)], rotation_degrees=[0, 0, 0],
                             primitives=[dict(shape="box", center=[0, 0, 0], size=[r(b - a) for a, b in zip(lo, hi)])])
         stock(uid, "LG-444")
-        slots[sid] = dict(accepts="lg-444", pose_source=uid, label="Shroud hanger rail", requires=[s for s in (*upper, *lower) if "/bolt_" in s], **drawn, **rear_up)
+        slots[sid] = dict(accepts="lg-444", pose_source=uid, label="Shroud hanger rail", requires=[s for s in (*upper, *lower) if "/bolt_" in s], **drawn, **after_ends("lower_block", "lower_igniter"))
         rails.append(sid)
         screws += bolted(sid, uid, "H-24090", [sid])
 
@@ -153,11 +194,31 @@ def document():
                                          requires_state=phase(task, "arrived"), completed_by=released), ride("ride_release", task)])
         return work
 
+    def services(title, goal, step, sid, commands=()):
+        ids = [sid] if sid else []
+        done = dict(all=[dict(owner=OWNER, slot=s) for s in ids] +
+                        [dict(machine="line_couplings", state={c: 1}) for c in commands])
+        work = [operate(c, completed_by=done) for c in (*up, "gallery_l:high")]
+        if ids:
+            work.append(dict(op="fit", slots=ids))
+        work += [dict(op="operate", machine="line_couplings", command=c) for c in commands]
+        if step == "V14":
+            work.append(operate("gallery_l:low", requires_state=done, completed_by=dict(any=[
+                dict(owner=OWNER, slot="upper_engine"), dict(machine="leg_rail", state=dict(roll=0))])))
+        context = ["LG-505__001" if step=="V14" else "LG-440__001"]
+        view = dict(title=title, sources=[uids[sid or "lower_feeds"]], context=context, offsets={},
+                    direction=[1, -.3, 1], up=[0, 1, 0], context_padding=.08)
+        return dict(title=title, goal=goal, step_id=step, view="components", slots=ids, context_sources=context,
+                    objectives=work, diagram_views=[view])
+
     pages = [
+        services("Lower engine feed hoses", "Feed the lower hoses behind the shin and seat the pair on the feed manifold.", "V14", "lower_feeds"),
         page("Upper calf engine", "Crane the engine from Workbench 2 into the seat nearest the knee.", ["upper_engine"], "E01"),
         page("Upper engine bolts", "Fit a W-24 washer and an LG-H24100 bolt in each hole in the upper ring.", upper, "E02", upper),
+        services("Upper engine connections", "Fit the upper feed hoses from the side, then plug in the upper igniter.", "E03", "upper_feeds", ["upper_igniter"]),
         page("Lower calf engine", "Crane the second engine from the stand into the seat nearest the foot.", ["lower_engine"], "E04"),
         page("Lower engine bolts", "Fit a W-24 washer and an LG-H24100 bolt in each hole in the lower ring.", lower, "E05", lower),
+        services("Lower engine connections", "Push the coupling block onto the lower engine, then plug in the lower igniter.", "E06", "", ["lower_block", "lower_igniter"]),
         page("Outer hanger rail", "Bolt the outer hanger rail to the engine cradle.", [rails[0], *screws[:4]], "C05a", rails[:1], screws[:4], galleries="r"),
         page("Inner hanger rail", "Bolt the inner hanger rail to the engine cradle.", [rails[1], *screws[4:]], "C05b", rails[1:], screws[4:], galleries="l"),
     ]
@@ -168,7 +229,7 @@ def document():
     for name, hardware in (("upper_engine", upper), ("lower_engine", lower)):
         milestones[name + "_secured"] = [name, *hardware]
     engine_patch = {ENGINE: dict(set=dict(mounted_shapes=solids(root[1])))}
-    return dict(version=1, about="Generated by tools/author_engine_fit.py", parts=parts, assemblies={},
+    return dict(version=1, about="Generated by tools/author_engine_fit.py", parts=parts, assemblies={}, connections=connections,
                 assembly_patches={OWNER: dict(set=dict(milestones=milestones), add_slots=slots, manual_append=pages), **engine_patch}, items=items, sources=sources, builds=[],
                 crane_rigging=dict(assemblies=[ENGINE], assembly_ids=["leg_engine_1", SECOND]),
                 homes={SECOND: dict(position=[STAND[0], r(RIM - shoulder + root[1]), STAND[1]], rotation_degrees=[0, 0, 0])},
@@ -240,7 +301,8 @@ def one_chapter(text):
     rest = _steps(lines, at)
     del lines[at:at + 2]
     build = _find(lines, CHAPTER)
-    _set(lines, build, _steps(lines, build) + [s for s in rest if s[1] < _pages()[0]])
+    first = _pages()[0]
+    _set(lines, build, [s for s in _steps(lines, build) + rest if s[1] < first])
     return "\n".join(lines)
 
 
@@ -252,7 +314,7 @@ def _pages():
     return len(titles), titles.index(SPLIT_AFTER)
 
 
-def two_chapters(text, count=6):
+def two_chapters(text, count=9):
     """manual-chapters.json with this file's pages and the leg's pages after SPLIT_AFTER in a chapter of their own,
     after the engine's (author_engine_build.py puts that one in)."""
     lines = text.split("\n")
@@ -260,9 +322,9 @@ def two_chapters(text, count=6):
     steps = _steps(lines, build)
     first, last = _pages()
     at = steps.index([OWNER, last]) + 1
-    _set(lines, build, steps[:at])
+    _set(lines, build, steps[:at] + [[OWNER, first]])
     engine = _find(lines, ENGINE)
-    chapters = [f'    {{"id": "{CALF}", "title": "{CALF_TITLE}", "after": {json.dumps([ENGINE])},', "     " + '"steps": ' + json.dumps([[OWNER, first + n] for n in range(count)] + steps[at:]) + "},"]
+    chapters = [f'    {{"id": "{CALF}", "title": "{CALF_TITLE}", "after": {json.dumps([ENGINE])},', "     " + '"steps": ' + json.dumps([[OWNER, first + n] for n in range(1, count)] + steps[at:]) + "},"]
     if engine is not None:
         chapters = lines[engine:engine + 2] + chapters
         chapters[1] = chapters[1].rstrip(",") + ","

@@ -183,6 +183,7 @@ static func _apply_engine_fit(data: Dictionary, content: Dictionary) -> void:
 	var fit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ENGINE_FIT))
 	apply_definitions(data,fit)
 	content.sources.merge(fit.sources,true)
+	content.equipment.line_couplings.merge(fit.connections)
 	content.parts.append_array(fit.items)
 	for field in fit.crane_rigging:content.supports.crane_rigging[field].append_array(fit.crane_rigging[field])
 	for build in content.builds:

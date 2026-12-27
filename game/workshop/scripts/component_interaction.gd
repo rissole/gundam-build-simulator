@@ -311,6 +311,8 @@ func attach() -> void:
 	if not result.ok:game.hud.toast(result.error);return
 	if is_instance_valid(held_body):held_body.queue_free();held_body = null
 	sync(t.owner)
+	if t.owner=="left_leg" and t.sid=="upper_feeds":
+		game.equipment.get_equipment("line_couplings").engine.guide_upper(game)
 	# The fitted part is its own confirmation: no success toast.
 	game.hud.refresh()
 
@@ -510,6 +512,8 @@ func update_service_view() -> void:
 			var slot: Dictionary = d.slots[mesh.get_meta("slot_id")]
 			# A part-wound layer shows its turns instead (coil_winder.gd).
 			mesh.visible = not (closed and slot.get("enclosed",false)) and not mesh.get_meta("wound_hidden",false)
+			# The same lower hoses now move with their end block (line_couplings.gd).
+			if slot.has("replaced_at") and game.model.milestone(id,slot.replaced_at):mesh.visible=false
 		if body.has_meta("assembly_render_group"):
 			body.get_meta("assembly_render_group").refresh()
 

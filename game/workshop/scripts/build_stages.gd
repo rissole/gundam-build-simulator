@@ -142,6 +142,7 @@ func stage_errors(stage: String) -> Array[String]:
 		"leg_engine","left_calf":
 			_need(errors,rail.active_assembly=="left_leg" and rail._rear_up_next().is_empty(),"Roll the left leg rear up.")
 			_need(errors,model.milestone("left_leg","engine_cradle_secured") and model.milestone("left_leg","cable_guard_secured") and THIGH_RUNS.all(func(sid):return not model.assemblies.left_leg.slots[sid].is_empty()),"Fit the engine cradle and thigh lines.")
+			_need(errors,not model.assemblies.left_leg.slots.lower_feeds.is_empty(),"Fit the lower engine feed hoses.")
 			_location(errors,"leg_engine_2","support:engine_stand")
 			_need(errors,model.milestone("leg_engine_2","ready"),"Finish the lower engine.")
 			if stage=="leg_engine":
@@ -763,7 +764,7 @@ const THIGH_RUNS := ["outer_hoses","propellant_pipes","hydraulic_pipes","thigh_h
 const PIPE_CLAMPS := ["upper_pipe_clamp","lower_pipe_clamp","rear_pipe_clamp"]
 ## The left thigh's pipes, hoses and harness, the leg rear up and both knee cylinders in, and
 ## what is joined at their ends up there, each from the walkway it shows from.
-func _thigh_runs(from_walkways: bool = true) -> String:
+func _thigh_runs(from_walkways: bool = true, include_feeds: bool = true) -> String:
 	_fill("left_leg",THIGH_RUNS+_slots("left_leg",PIPE_CLAMPS))
 	var error:=_join_couplings("left_leg",from_walkways)
 	if not error.is_empty():return error
@@ -771,7 +772,9 @@ func _thigh_runs(from_walkways: bool = true) -> String:
 	error=_join_couplings("left_leg",from_walkways)
 	if not error.is_empty():return error
 	_fill("left_leg",_slots("left_leg",["cable_guard"]))
-	return "" if game.model.milestone("left_leg","cable_guard_secured") else "Bolt the cable guard over the pipes and harness."
+	if not game.model.milestone("left_leg","cable_guard_secured"):return "Bolt the cable guard over the pipes and harness."
+	if include_feeds:_fill("left_leg",["lower_feeds"])
+	return ""
 
 ## Every end of `owner`'s fitted pipes, hoses and leads that can be joined as the leg lies.
 func _join_couplings(owner: String, from_walkways: bool = false) -> String:
@@ -803,8 +806,12 @@ func _fit_engines() -> String:
 		var error := _transfer(task)
 		if not error.is_empty():return error
 		supply_rig(crane,false)
-		_fill("left_leg",hand_slots("left_leg").filter(func(sid):return sid.begins_with(task+"/") or sid.begins_with("hanger_rail_")))
+		_fill("left_leg",hand_slots("left_leg").filter(func(sid):return sid.begins_with(task+"/")))
 		if not crane.secured():return "Secure the "+task+" on the left leg."
+		if task=="upper_engine":_fill("left_leg",["upper_feeds"])
+		error=_join_couplings("left_leg")
+		if not error.is_empty():return error
+		if task=="lower_engine":_fill("left_leg",_slots("left_leg",["hanger_rail_1","hanger_rail_2"]))
 		error=_park()
 		if not error.is_empty():return error
 	return ""
@@ -851,7 +858,7 @@ func _leg_build(side: String, calf := false) -> String:
 		# there goes on, never before; the rest once the leg is front up again.
 		var rear_up: bool=crane.tasks[trip].get("leg_pose","")=="rear_up"
 		if rear_up:supply_rig(crane,false)
-		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up and not sid in THIGH_RUNS and not later.has(sid)))
+		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up and not sid in THIGH_RUNS and sid!="lower_feeds" and not later.has(sid)))
 		error=_shut_latches(owner)
 		if error.is_empty() and rear_up:error=_knee_cylinders()
 		if not error.is_empty():return error

@@ -142,7 +142,10 @@ HOSE = ([6.231, 6.32, 6.62, 6.76, 6.875], [-.295, -.235, -.175, -.145])
 CALF_STAY = ([2.367, 2.487, 3.16, 3.24, 3.34, 3.66, 4.01, 4.226], [-.339, -.095, .13, .205, .30, .87])
 # Keep the raised outer bosses outside both r445 engine recesses.
 # A wider cell falsely reaches into the flange adapters on the lower stroke.
-CRADLE = ([2.212, 2.30, 2.70, 3.06, 3.20, 3.54, 3.85, 4.21, 4.46], [-.654, -.447, -.17, .17, .447, .654])
+# The end ribs rise above both plugs. Separate the feet, rib ends
+# and web so an eye on HIGH can see below the ribs to the two grips.
+CRADLE = ([2.212, 2.30, 2.45, 2.70, 2.82, 3.06, 3.20, 3.54, 3.66, 3.73, 3.82, 3.85, 4.21, 4.28, 4.40, 4.42, 4.46],
+          [-.654, -.58, -.447, -.4, -.17, .17, .4, .447, .58, .654])
 CRADLE_SECURED = ["engine_cradle"] + [f"engine_cradle/bolt_{n}" for n in range(1, 5)]
 FRONT_STAY = ([2.185, 2.305, 2.65, 3.0, 3.105, 3.345, 3.45, 3.80, 4.145, 4.265], [.262, .476])
 # Each covers these bolts, crosses the bracket on its way in, or closes the space its cylinder and pins
@@ -811,7 +814,7 @@ def document():
         ridden_up("Knee feed hoses", "Fit the feed hoses across the knee and tighten both nuts at each end.",
                   "r", "crossover_feed", [], "V10", "feed_manifold", ["crossover_harness"], runs=([], ["feed_nuts"], [])),
         ridden_up("Knee crossover harness", "Fit the harness across the knee and turn the collars at both ends.",
-                  "l", "crossover_harness", [], "V12", "crossover_feed", ["upper_engine"], runs=([], ["crossover_collars"], [])),
+                  "l", "crossover_harness", [], "V12", "crossover_feed", ["cable_guard"], runs=([], ["crossover_collars"], [])),
         ridden_up("Cable guard", "Bolt the cable guard over the pipes and harness.",
                   "r", "cable_guard", fasteners("cable_guard"), "V09", "thigh_harness", ["upper_engine"]),
         front_stays,

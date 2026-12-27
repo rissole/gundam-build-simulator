@@ -20,6 +20,7 @@ var specs: Dictionary = {}
 var made: Dictionary = {}
 var nodes: Dictionary = {}
 var branches: Dictionary = {}
+var engine:=preload("res://scripts/engine_service_ends.gd").new()
 ## 0 undone to 1 home, as drawn. A nut is made only when it is home.
 var drawn: Dictionary = {}
 var held := ""
@@ -45,11 +46,12 @@ func setup(workshop: Node3D, definitions: Dictionary) -> void:
 		var root:=Node3D.new();root.name="Coupling_"+id
 		game.runtime.node(spec.owner).add_child(root)
 		var visual:=MeshInstance3D.new();visual.name="End"
-		var model: Dictionary=VisualModels.model_node(data,spec.model,spec.node)
+		var model: Dictionary=engine.model(data,spec) if spec.get("engine_service",false) else VisualModels.model_node(data,spec.model,spec.node)
 		visual.mesh=VisualModels.finished_mesh(model.mesh)
 		root.add_child(visual)
 		var source: Dictionary=game.source[game.model.slot_definition(spec.owner,spec.slot).pose_source]
 		nodes[id]={"root":root,"end":visual,"home":source.transform.affine_inverse()*model.transform,"into":source.transform.affine_inverse()}
+		if spec.get("engine_service",false):nodes[id].model=model
 		var voice:=AudioStreamPlayer3D.new();voice.unit_size=4;voice.max_distance=30;visual.add_child(voice)
 		nodes[id].voice=voice
 		if spec.kind=="nut":EquipmentButton.set_hold_handler(visual,_hold.bind(id))
@@ -69,12 +71,14 @@ func setup(workshop: Node3D, definitions: Dictionary) -> void:
 
 func fitted(id: String, model: AssemblyModel = null) -> bool:
 	var m: AssemblyModel=game.model if model==null else model
-	return not str(m.assemblies[specs[id].owner].slots[specs[id].slot]).is_empty()
+	var spec: Dictionary=specs[id]
+	return not str(m.assemblies[spec.owner].slots[spec.slot]).is_empty() and (not spec.has("milestone") or m.milestone(spec.owner,spec.milestone))
 
 func sync() -> void:
 	for piece in branches:
 		branches[piece].transform=game.runtime.local_slot_pose("left_leg","harness")
 		branches[piece].visible=not game.model.assemblies.left_leg.slots.harness.is_empty() and (piece=="hank")!=fitted("shin_collar")
+		if piece=="ign_u_wait" and fitted("upper_igniter"):branches[piece].visible=false
 	for id in specs:
 		if not fitted(id) and (made[id] or drawn[id]>0):made[id]=false;drawn[id]=0.0
 		nodes[id].root.visible=fitted(id)
@@ -82,6 +86,13 @@ func sync() -> void:
 		_draw_end(id)
 
 func _draw_end(id: String) -> void:
+	if specs[id].get("engine_service",false):
+		var node: Dictionary=nodes[id]
+		node.root.visible=fitted(id) and (not specs[id].has("after") or made[specs[id].after])
+		if not node.root.visible:return
+		node.end.mesh=engine.stroke(id,specs[id],node.model,drawn[id])
+		node.end.transform=node.home
+		return
 	var spec: Dictionary=specs[id];var axis:=AssemblyRuntime.vec(spec.axis);var left: float=1.0-drawn[id]
 	var middle: Vector3=nodes[id].into*AssemblyRuntime.vec(spec.middle)
 	var turn:=Basis(axis,left*float(spec.get("turn",0.0))*TAU)
@@ -96,16 +107,23 @@ func physics(delta: float) -> void:
 		_draw_end(id)
 
 func point(id: String) -> Vector3:
-	return nodes[id].root.global_transform*(nodes[id].into*AssemblyRuntime.vec(specs[id].aim))
+	var aim:=AssemblyRuntime.vec(specs[id].aim)
+	if made[id] and specs[id].has("seated_aim"):aim=AssemblyRuntime.vec(specs[id].seated_aim)
+	if id=="lower_block":aim-=engine.PARKED*float(drawn[id])
+	return nodes[id].root.global_transform*(nodes[id].into*aim)
 
 func _covered(id: String, model: AssemblyModel) -> bool:
 	var spec: Dictionary=specs[id]
-	return spec.has("covered_by") and not model.assemblies[spec.owner].slots[spec.covered_by].is_empty()
+	if not spec.has("covered_by"):return false
+	var covers: Array=spec.covered_by if spec.covered_by is Array else [spec.covered_by]
+	return covers.any(func(sid):return not model.assemblies[spec.owner].slots[sid].is_empty())
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	for id in specs:
 		var spec: Dictionary=specs[id];var on: bool=was_made if id==held else made[id]
+		if spec.has("after") and not made[spec.after]:continue
+		if id=="lower_block" and made.lower_igniter:continue
 		if not fitted(id) or _covered(id,game.model) or not str(game.model.assemblies[spec.owner].parent).is_empty():continue
 		var extra:={"point":point(id),"on_work":true,"verb":VERBS[spec.kind][int(on)],"allowed":([spec.owner]+game.runtime.descendants(spec.owner)).map(func(at):return game.runtime.node(at)).filter(func(node):return node!=null)}
 		if spec.kind=="nut":extra.merge({"input":"spin","drag_target":self})
@@ -114,6 +132,11 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if not specs.has(action):return "Unknown coupling."
+	if action=="upper_igniter" and engine.guiding():return "Wait for the upper feed hoses to seat."
+	if specs[action].get("engine_service",false) and not fitted(action):
+		return "Fit the upper engine feed hoses first." if action=="upper_igniter" else "Bolt down the lower engine first."
+	if action=="lower_block" and made.lower_igniter:return "Unplug the lower igniter first."
+	if action=="lower_igniter" and not made.lower_block:return "Push the lower coupling block home first."
 	if _covered(action,game.model):return "Leave the %s connected."%str(specs[action].label).to_lower()
 	if game.paused:return "Resume before working the pipes."
 	var gate:=_pose_error(action)
@@ -137,6 +160,7 @@ func request(action: String) -> String:
 	var error:=action_error(action)
 	if not error.is_empty():return error
 	made[action]=not made[action]
+	if action=="lower_block":_draw_end("lower_igniter")
 	if specs[action].kind=="nut":drawn[action]=1.0 if made[action] else 0.0;_draw_end(action)
 	_play(action,"clunk" if made[action] else "clack")
 	return ""
@@ -243,6 +267,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	if not Codec.same_keys(data,["version","made"]) or data.version!=1 or not Codec.same_keys(data.made,specs.keys()):return ["Invalid pipe coupling snapshot."]
 	for id in specs:
 		if not data.made[id] is bool:return ["Invalid pipe coupling state."]
+		if specs[id].has("after") and data.made[id] and not data.made[specs[id].after]:return ["Seat the lower coupling block before connecting the igniter."]
 		if not data.made[id] and _covered(id,game.model if candidate==null else candidate):return ["A covered coupling is loose."]
 		if data.made[id] and not fitted(id,game.model if candidate==null else candidate):return ["A made coupling has no pipe."]
 	return []
