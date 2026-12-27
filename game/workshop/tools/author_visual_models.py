@@ -67,8 +67,8 @@ SOURCES = {
     "calf-armour-left": ("models/leg-3d02/output/leg-3d02-calf-armour.glb", "leg", {"space": LEG_SPACE, "status": "accepted (r3)"}),
     "shin-left": ("models/leg-3d03/output/shin-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 round 3; the calf stays wait for the calf plates' build"}),
     "shin-socket": ("models/leg-3d03/output/shin-socket.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b"}),
-    "shin-services-parked": ("models/leg-3d03/output/shin-services-parked.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b; the harness as first fitted, its branches in a hank"}),
-    "shin-services": ("models/leg-3d03/output/shin-services.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b, clamps and deployed crossover with the upper igniter waiting"}),
+    "shin-services-parked": ("models/leg-3d03/output/shin-services-parked.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b, harness and lower feed block as first fitted"}),
+    "shin-services": ("models/leg-3d03/output/shin-services.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b, clamps, both engine feeds and the deployed harness branches"}),
     "spar-left": ("models/leg-3d03/output/spar-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 3; the third hip lug is drawn on it until its own step, and on the right leg every lug and the neck collar"}),
     "service-block": ("models/leg-3d03/output/service-block.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; the loop parked in its clips"}),
     "thigh-channel": ("models/leg-3d03/output/thigh-channel.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a, guarded thigh channel"}),
@@ -93,7 +93,7 @@ ORDER = ["hip-cylinder", "hip-armour-front",
          "hip-armour-rear", "hip-frame", "shin-socket", "shin-services-parked", "shin-services", "shin-left", "spar-left", "knee-left", "thigh-armour-left", "calf-armour-left", "cradle-left", "knee-drive-left", "knee-cylinder", "service-block", "thigh-channel", "knee-crossover", "calf-engine"]
 # Game part numbers that differ from a model's instance id, mapped by hand:
 # model instance -> game source.
-SAME_PART = {"LG-100-L__001": "LG-100__001", "LG-110-L__001": "LG-110__001", "LG-120-L__001": "LG-120__001", "LG-512__001_parked": "LG-512__001"}
+SAME_PART = {"LG-100-L__001": "LG-100__001", "LG-110-L__001": "LG-110__001", "LG-120-L__001": "LG-120__001", "LG-512__001_parked": "LG-512__001", "LG-506-B__001_parked": "LG-506-B__001"}
 # Model instances drawn as one with a mapped part until the game has them as
 # parts of their own (then the pairing takes them and these entries go).
 DRAWN_WITH = {"LG-100-L__001": ["LG-513__001"],

@@ -264,6 +264,8 @@ ROUTINE = (
     'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
     'manifold_input_test',  # The feed manifold, the outer hoses and the inner lower knee bracket ridden up to HIGH and fitted by hand, the leg rear up.
     'thigh_lines_input_test',  # The thigh pipes and harness carried up to LOW and pushed in by hand, the harness off and on again.
+    'lower_feeds_input_test',  # V14 from the parts hall to the parked position behind the shin.
+    'engine_feeds_input_test',  # E03 and E06 on the bolted engines.
     'knee_harness_input_test',  # V12, V09 both harness collars and all six cable guard bolts from the walkways.
     'knee_feed_input_test',  # V10 both pairs of feed nuts from the outer walkway.
     'thigh_clamps_input_test',  # V08 from the two side clamp drawers through the last clamp bolt.
@@ -413,11 +415,13 @@ STAGED = {
     'manifold_input_test': 'left_leg_build',
     'thigh_lines_input_test': 'left_leg_build',
     'knee_feed_input_test': 'left_leg_build',
+    'lower_feeds_input_test': 'left_leg_build',
+    'engine_feeds_input_test': 'left_calf',
     'knee_harness_input_test': 'left_leg_build',
     'thigh_clamps_input_test': 'left_leg_build',
     'line_couplings_input_test': 'left_leg_build',
     'coupling_return_input_test': 'left_leg_build',
-    'hose_ends_input_test': 'left_leg_build',
+    'hose_ends_input_test': 'left_calf',
     'hip_build_drive_test': 'hip_frame',
     'leg_rig_input_test': 'left_leg_build',
     'leg_rig_dock_input_test': 'left_leg_dock',
@@ -509,14 +513,14 @@ CUE_WALKS = {
     'cue_left_leg_build_6': 'left_leg_build:49:50',
     'cue_left_leg_build_7': 'left_leg_build:51:54',
     'cue_left_leg_build_8': 'left_leg_build:55:9999',
-    'cue_left_calf_1': 'left_calf:1:2',
-    'cue_left_calf_2': 'left_calf:3:6',
-    'cue_left_calf_3': 'left_calf:7:8',
-    'cue_left_calf_4': 'left_calf:9:10',
-    'cue_left_calf_5': 'left_calf:11:13',
-    'cue_left_calf_6': 'left_calf:14:16',
-    'cue_left_calf_7': 'left_calf:17:18',
-    'cue_left_calf_8': 'left_calf:19:9999',
+    'cue_left_calf_1': 'left_calf:1:3',
+    'cue_left_calf_2': 'left_calf:4:8',
+    'cue_left_calf_3': 'left_calf:9:10',
+    'cue_left_calf_4': 'left_calf:11:12',
+    'cue_left_calf_5': 'left_calf:13:15',
+    'cue_left_calf_6': 'left_calf:16:18',
+    'cue_left_calf_7': 'left_calf:19:20',
+    'cue_left_calf_8': 'left_calf:21:9999',
     'cue_hip_cylinders_a': 'hip_cylinders_a',
     'cue_left_leg_dock_1': 'left_leg_dock:1:10',
     'cue_left_leg_dock_2': 'left_leg_dock:11:9999',

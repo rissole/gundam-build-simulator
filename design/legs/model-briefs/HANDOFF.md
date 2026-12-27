@@ -1,7 +1,7 @@
 # Leg models: notes for building them into the game
 
 All briefs (1–6b) are modelled and accepted, in `models/leg-3d03/`. The shin, spar, knee brackets, knee
-cylinders, service block, service loop, both manifolds and the thigh's pipes, hoses and harness (LG-501-L, 502-A/-B, 503-L, 510) are in the game, and the left shin's socket, parked harness and clamps (`../SHIN-WIRING-HANDOFF.md`). Delete a note once its part is in the game, and this file when none are left.
+cylinders, service block, service loop, both manifolds and the thigh's pipes, hoses and harness (LG-501-L, 502-A/-B, 503-L, 510) are in the game, and the left shin's socket, clamps, [harness and engine connections](../../game/handoff/swarm/L6f-handoff.md). Delete a note once its part is in the game, and this file when none are left.
 
 - **Pickup points:** engine and knee cylinder pieces have their origins on the assembly's axis, up to
   0.7 m outside the piece. Hold and turn each piece about its bounds' centre.
@@ -10,9 +10,6 @@ cylinders, service block, service loop, both manifolds and the thigh's pipes, ho
 - **Bending pieces:** LG-502-A/-B, LG-510's branches, LG-504 and LG-511 are split in the GLBs. Their shape
   over the knee's bend comes from `follow()` in `src/services_geometry.py` and `s_loop()` in
   `src/service_routes.py`; port them or bake shapes.
-- **LG-512:** the parked twin shows all three branches in a hank until V12. The lower igniter branch
-  has no waiting shape: hide it from V12 until E06.
-- **LG-506-A (E03)** needs three moves, one guided motion for the player.
 - **Script still to run on its own model:** `src/raise_ring_bolts.py` on `cradle.blend`.
 - **Knee cylinders:** `knee-cylinder.glb` holds both, exported with `src/export_cylinders.py` before
   `blender_export.py --collection cylinder_1`.

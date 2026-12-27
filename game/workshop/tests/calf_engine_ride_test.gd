@@ -63,6 +63,10 @@ func exercise() -> void:
 				driver.select_kind(kind);await frames(2)
 				if not await fit(sid,3):return
 		expect(crane.secured() and game.model.integrity_errors().is_empty(),key+" secured by six washers and six bolts")
+		# The connections themselves are worked by hand in engine_feeds_input_test.
+		if key=="upper_engine":stages._fill(LEG,["upper_feeds"])
+		var joined: String=stages._join_couplings(LEG)
+		expect(joined.is_empty(),key+" supplied feed and igniter: "+joined)
 	for sid in ["hanger_rail_1","hanger_rail_2"]:
 		game.components.collect("lg-444");await frames(4)
 		if not await fit(sid,30):return

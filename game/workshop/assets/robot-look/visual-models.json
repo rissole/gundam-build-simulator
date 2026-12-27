@@ -44,12 +44,12 @@
   "shin-services-parked": {
    "path": "res://assets/robot-look/shin-services-parked.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
-   "status": "3D-03 brief 6b; the harness as first fitted, its branches in a hank"
+   "status": "3D-03 brief 6b, harness and lower feed block as first fitted"
   },
   "shin-services": {
    "path": "res://assets/robot-look/shin-services.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
-   "status": "3D-03 brief 6b, clamps and deployed crossover with the upper igniter waiting"
+   "status": "3D-03 brief 6b, clamps, both engine feeds and the deployed harness branches"
   },
   "spar-left": {
    "path": "res://assets/robot-look/spar-left.glb",
@@ -1375,6 +1375,16 @@
   "LG-505__001": {
    "source": "knee-crossover",
    "node": "LG-505__001",
+   "frame": "source"
+  },
+  "LG-506-A__001": {
+   "source": "shin-services",
+   "node": "LG-506-A__001",
+   "frame": "source"
+  },
+  "LG-506-B__001": {
+   "source": "shin-services-parked",
+   "node": "LG-506-B__001_parked",
    "frame": "source"
   },
   "LG-510__001": {
@@ -4246,11 +4256,7 @@
    "W-36__015": "game hole layout differs: nearest game item W-36__H016 is 0.11 m away",
    "W-36__016": "game hole layout differs: nearest game item W-36__H016 is 0.11 m away"
   },
-  "shin-services-parked": {
-   "LG-506-B__001_parked": "new part"
-  },
   "shin-services": {
-   "LG-506-A__001": "new part",
    "LG-506-B__001": "new part",
    "LG-512__001": "new part"
   },

@@ -9,9 +9,842 @@
    "short_title": "Shroud hanger rail",
    "carry_class": "two_hand",
    "catalogue_image": "res://assets/part-images/lg-444.svg"
+  },
+  "lg-506-a": {
+   "family": "LG-506-A",
+   "variant": "calf",
+   "title": "LG-506-A · Upper engine feed hoses",
+   "short_title": "Upper engine feed hoses",
+   "carry_class": "pocket",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      -0.0325,
+      -0.0812,
+      -0.059
+     ],
+     "size": [
+      0.029,
+      0.0193,
+      0.0357
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      -0.0801,
+      -0.0604
+     ],
+     "size": [
+      0.036,
+      0.0172,
+      0.0135
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0325,
+      -0.0812,
+      -0.059
+     ],
+     "size": [
+      0.029,
+      0.0193,
+      0.0357
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.035,
+      -0.059,
+      -0.0269
+     ],
+     "size": [
+      0.034,
+      0.025,
+      0.1003
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      -0.059,
+      -0.024
+     ],
+     "size": [
+      0.036,
+      0.025,
+      0.0947
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.035,
+      -0.059,
+      -0.0269
+     ],
+     "size": [
+      0.034,
+      0.025,
+      0.1003
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1558,
+      -0.0186,
+      -0.038
+     ],
+     "size": [
+      0.0116,
+      0.0042,
+      0.0163
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.103,
+      -0.024,
+      -0.0435
+     ],
+     "size": [
+      0.094,
+      0.0149,
+      0.0337
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.037,
+      -0.0315,
+      -0.0222
+     ],
+     "size": [
+      0.038,
+      0.03,
+      0.1138
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      -0.0315,
+      -0.0171
+     ],
+     "size": [
+      0.036,
+      0.03,
+      0.0975
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.037,
+      -0.0315,
+      -0.0222
+     ],
+     "size": [
+      0.038,
+      0.03,
+      0.1138
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.103,
+      -0.024,
+      -0.0435
+     ],
+     "size": [
+      0.094,
+      0.0149,
+      0.0337
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1558,
+      -0.0186,
+      -0.038
+     ],
+     "size": [
+      0.0116,
+      0.0042,
+      0.0162
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.219,
+      0.0136,
+      -0.0212
+     ],
+     "size": [
+      0.038,
+      0.0199,
+      0.0264
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.175,
+      0.0035,
+      -0.0308
+     ],
+     "size": [
+      0.05,
+      0.04,
+      0.0343
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.103,
+      -0.0063,
+      -0.0427
+     ],
+     "size": [
+      0.094,
+      0.0203,
+      0.0358
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.037,
+      -0.0045,
+      -0.0215
+     ],
+     "size": [
+      0.038,
+      0.0241,
+      0.1125
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0,
+      -0.0118,
+      0.0301
+     ],
+     "size": [
+      0.036,
+      0.0095,
+      0.0051
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.037,
+      -0.0045,
+      -0.0215
+     ],
+     "size": [
+      0.038,
+      0.0241,
+      0.1125
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.103,
+      -0.0063,
+      -0.0427
+     ],
+     "size": [
+      0.094,
+      0.0203,
+      0.0358
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.175,
+      0.0035,
+      -0.0308
+     ],
+     "size": [
+      0.05,
+      0.04,
+      0.0343
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.219,
+      0.0135,
+      -0.0212
+     ],
+     "size": [
+      0.038,
+      0.0199,
+      0.0264
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.2269,
+      0.0285,
+      -0.0155
+     ],
+     "size": [
+      0.0538,
+      0.01,
+      0.0301
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2269,
+      0.0285,
+      -0.0154
+     ],
+     "size": [
+      0.0537,
+      0.01,
+      0.0301
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.2402,
+      0.0385,
+      -0.0002
+     ],
+     "size": [
+      0.0509,
+      0.01,
+      0.0497
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2402,
+      0.0385,
+      -0.0002
+     ],
+     "size": [
+      0.0509,
+      0.01,
+      0.0497
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.2508,
+      0.0485,
+      0.0107
+     ],
+     "size": [
+      0.0344,
+      0.01,
+      0.0588
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2508,
+      0.0485,
+      0.0107
+     ],
+     "size": [
+      0.0343,
+      0.01,
+      0.0588
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.2462,
+      0.0585,
+      0.0286
+     ],
+     "size": [
+      0.0435,
+      0.01,
+      0.0698
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.1715,
+      0.0598,
+      0.0617
+     ],
+     "size": [
+      0.043,
+      0.0074,
+      0.0268
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1715,
+      0.0598,
+      0.0617
+     ],
+     "size": [
+      0.043,
+      0.0074,
+      0.0268
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2465,
+      0.0585,
+      0.0285
+     ],
+     "size": [
+      0.0431,
+      0.01,
+      0.0697
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.2326,
+      0.0734,
+      0.0385
+     ],
+     "size": [
+      0.0651,
+      0.0199,
+      0.0662
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.175,
+      0.0772,
+      0.0617
+     ],
+     "size": [
+      0.05,
+      0.0274,
+      0.0348
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.175,
+      0.0772,
+      0.0617
+     ],
+     "size": [
+      0.05,
+      0.0274,
+      0.0348
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.2325,
+      0.0734,
+      0.0385
+     ],
+     "size": [
+      0.065,
+      0.0198,
+      0.0661
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-506-a.svg"
+  },
+  "lg-506-b": {
+   "family": "LG-506-B",
+   "variant": "calf",
+   "title": "LG-506-B · Lower engine feed hoses",
+   "short_title": "Lower engine feed hoses",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      -0.04,
+      -1.0537,
+      -0.0305
+     ],
+     "size": [
+      0.055,
+      0.0927,
+      0.1185
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0275,
+      -1.0537,
+      -0.0305
+     ],
+     "size": [
+      0.08,
+      0.0927,
+      0.1185
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0395,
+      -0.9673,
+      -0.0448
+     ],
+     "size": [
+      0.054,
+      0.08,
+      0.1652
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0147,
+      -0.9673,
+      -0.0448
+     ],
+     "size": [
+      0.0544,
+      0.08,
+      0.1652
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.039,
+      -0.8523,
+      -0.0481
+     ],
+     "size": [
+      0.053,
+      0.15,
+      0.1838
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.014,
+      -0.8523,
+      -0.0481
+     ],
+     "size": [
+      0.053,
+      0.15,
+      0.1838
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0413,
+      -0.2273,
+      -0.1251
+     ],
+     "size": [
+      0.026,
+      1.1,
+      0.0297
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0163,
+      -0.2273,
+      -0.1251
+     ],
+     "size": [
+      0.026,
+      1.1,
+      0.0297
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0413,
+      0.4827,
+      -0.1186
+     ],
+     "size": [
+      0.026,
+      0.32,
+      0.0261
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0163,
+      0.4827,
+      -0.1186
+     ],
+     "size": [
+      0.026,
+      0.32,
+      0.0261
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0413,
+      0.7127,
+      -0.1169
+     ],
+     "size": [
+      0.02,
+      0.14,
+      0.0212
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0163,
+      0.7127,
+      -0.1169
+     ],
+     "size": [
+      0.02,
+      0.14,
+      0.0212
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0413,
+      0.8227,
+      -0.1159
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.0207
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0163,
+      0.8227,
+      -0.1159
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.0207
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0413,
+      0.9027,
+      -0.1115
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.028
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0163,
+      0.9027,
+      -0.1115
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.028
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0413,
+      0.9827,
+      -0.0944
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.0486
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0163,
+      0.9827,
+      -0.0944
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.0486
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0413,
+      1.0614,
+      0.0244
+     ],
+     "size": [
+      0.0348,
+      0.0774,
+      0.2312
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0163,
+      1.0614,
+      0.0244
+     ],
+     "size": [
+      0.0348,
+      0.0774,
+      0.2312
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-506-b.svg"
   }
  },
  "assemblies": {},
+ "connections": {
+  "upper_igniter": {
+   "owner": "left_leg",
+   "slot": "upper_feeds",
+   "group": "upper_igniter",
+   "label": "Upper igniter plug",
+   "row": "Plug in the upper igniter",
+   "aim": [
+    0.1,
+    3.56,
+    0.426
+   ],
+   "covered_by": "lower_engine",
+   "engine_service": true,
+   "walkway": [
+    "gallery_l",
+    2
+   ],
+   "seated_aim": [
+    0.014,
+    4.44,
+    0.743
+   ],
+   "kind": "plug",
+   "piece": "ign_u",
+   "back": [
+    0,
+    0.0245,
+    0.0052
+   ]
+  },
+  "lower_block": {
+   "owner": "left_leg",
+   "slot": "lower_feeds",
+   "group": "lower_block",
+   "label": "Lower coupling block",
+   "row": "Push the lower coupling block home",
+   "aim": [
+    0.08,
+    2.424,
+    0.53
+   ],
+   "covered_by": [
+    "hanger_rail_1",
+    "hanger_rail_2"
+   ],
+   "engine_service": true,
+   "walkway": [
+    "gallery_l",
+    2
+   ],
+   "kind": "push",
+   "milestone": "lower_engine_secured"
+  },
+  "lower_igniter": {
+   "owner": "left_leg",
+   "slot": "lower_feeds",
+   "group": "lower_igniter",
+   "label": "Lower igniter plug",
+   "row": "Plug in the lower igniter",
+   "aim": [
+    0.134,
+    2.5,
+    0.555
+   ],
+   "covered_by": [
+    "hanger_rail_1",
+    "hanger_rail_2"
+   ],
+   "engine_service": true,
+   "walkway": [
+    "gallery_l",
+    2
+   ],
+   "kind": "plug",
+   "milestone": "lower_engine_secured",
+   "piece": "ign_l",
+   "back": [
+    0.025,
+    0,
+    0
+   ],
+   "after": "lower_block"
+  }
+ },
  "assembly_patches": {
   "left_leg": {
    "set": {
@@ -236,6 +1069,7 @@
       "inner_cylinder/lower_keeper",
       "inner_cylinder/lower_washer",
       "inner_cylinder/lower_bolt",
+      "lower_feeds",
       "upper_engine",
       "lower_engine",
       "upper_engine/washer_1",
@@ -262,6 +1096,7 @@
       "lower_engine/bolt_5",
       "lower_engine/washer_6",
       "lower_engine/bolt_6",
+      "upper_feeds",
       "hanger_rail_1",
       "hanger_rail_1/washer_1",
       "hanger_rail_1/bolt_1",
@@ -596,6 +1431,33 @@
     }
    },
    "add_slots": {
+    "lower_feeds": {
+     "accepts": "lg-506-b",
+     "pose_source": "LG-506-B__001",
+     "requires": [
+      "feed_manifold/bolt_1",
+      "feed_manifold/bolt_2",
+      "feed_manifold/bolt_3",
+      "feed_manifold/bolt_4"
+     ],
+     "label": "LG-506-B · Lower engine feed hoses",
+     "target_offset": [
+      0.0165,
+      0.8527,
+      -0.102
+     ],
+     "render": "separate",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true,
+     "replaced_at": "lower_engine_secured"
+    },
     "upper_engine": {
      "assembly": "leg_engine",
      "milestone": "ready",
@@ -606,6 +1468,7 @@
       "engine_cradle/bolt_2",
       "engine_cradle/bolt_3",
       "engine_cradle/bolt_4",
+      "lower_feeds",
       "crossover_feed",
       "crossover_harness",
       "cable_guard/bolt_1",
@@ -655,23 +1518,28 @@
      "milestone": "ready",
      "label": "Lower calf engine",
      "requires": [
-      "upper_engine/bolt_1",
-      "upper_engine/bolt_2",
-      "upper_engine/bolt_3",
-      "upper_engine/bolt_4",
-      "upper_engine/bolt_5",
-      "upper_engine/bolt_6"
+      "upper_feeds"
      ],
      "support_required": true,
      "source_supports": [
       "crane_rigging"
      ],
      "requires_state": {
-      "machine": "leg_rail",
-      "state": {
-       "lifted": true,
-       "roll": 180
-      }
+      "all": [
+       {
+        "machine": "line_couplings",
+        "state": {
+         "upper_igniter": 1
+        }
+       },
+       {
+        "machine": "leg_rail",
+        "state": {
+         "lifted": true,
+         "roll": 180
+        }
+       }
+      ]
      },
      "state_refusal": "Roll the leg rear up first.",
      "fitting_only": true,
@@ -1243,6 +2111,35 @@
      "state_refusal": "Roll the leg rear up first.",
      "fitting_only": true
     },
+    "upper_feeds": {
+     "accepts": "lg-506-a",
+     "pose_source": "LG-506-A__001",
+     "requires": [
+      "crossover_harness",
+      "upper_engine/bolt_1",
+      "upper_engine/bolt_2",
+      "upper_engine/bolt_3",
+      "upper_engine/bolt_4",
+      "upper_engine/bolt_5",
+      "upper_engine/bolt_6"
+     ],
+     "label": "LG-506-A · Upper engine feed hoses",
+     "target_offset": [
+      0.22,
+      0.0435,
+      0.0517
+     ],
+     "render": "separate",
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true
+    },
     "hanger_rail_1": {
      "accepts": "lg-444",
      "pose_source": "LG-444__001",
@@ -1263,11 +2160,22 @@
      ],
      "merge_group": "calf_internal",
      "requires_state": {
-      "machine": "leg_rail",
-      "state": {
-       "lifted": true,
-       "roll": 180
-      }
+      "all": [
+       {
+        "machine": "line_couplings",
+        "state": {
+         "lower_block": 1,
+         "lower_igniter": 1
+        }
+       },
+       {
+        "machine": "leg_rail",
+        "state": {
+         "lifted": true,
+         "roll": 180
+        }
+       }
+      ]
      },
      "state_refusal": "Roll the leg rear up first.",
      "fitting_only": true
@@ -1384,11 +2292,22 @@
      ],
      "merge_group": "calf_internal",
      "requires_state": {
-      "machine": "leg_rail",
-      "state": {
-       "lifted": true,
-       "roll": 180
-      }
+      "all": [
+       {
+        "machine": "line_couplings",
+        "state": {
+         "lower_block": 1,
+         "lower_igniter": 1
+        }
+       },
+       {
+        "machine": "leg_rail",
+        "state": {
+         "lifted": true,
+         "roll": 180
+        }
+       }
+      ]
      },
      "state_refusal": "Roll the leg rear up first.",
      "fitting_only": true
@@ -1487,6 +2406,141 @@
     }
    },
    "manual_append": [
+    {
+     "title": "Lower engine feed hoses",
+     "goal": "Feed the lower hoses behind the shin and seat the pair on the feed manifold.",
+     "step_id": "V14",
+     "view": "components",
+     "slots": [
+      "lower_feeds"
+     ],
+     "context_sources": [
+      "LG-505__001"
+     ],
+     "objectives": [
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "headstock:grip",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "lower_feeds"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "clamps:release",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "lower_feeds"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "lift:up",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "lower_feeds"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "roll:180",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "lower_feeds"
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_l:high",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "lower_feeds"
+         }
+        ]
+       }
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "lower_feeds"
+       ]
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_l:low",
+       "requires_state": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "lower_feeds"
+         }
+        ]
+       },
+       "completed_by": {
+        "any": [
+         {
+          "owner": "left_leg",
+          "slot": "upper_engine"
+         },
+         {
+          "machine": "leg_rail",
+          "state": {
+           "roll": 0
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "diagram_views": [
+      {
+       "title": "Lower engine feed hoses",
+       "sources": [
+        "LG-506-B__001"
+       ],
+       "context": [
+        "LG-505__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        -0.3,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ]
+    },
     {
      "title": "Upper calf engine",
      "goal": "Crane the engine from Workbench 2 into the seat nearest the knee.",
@@ -2071,6 +3125,149 @@
         "upper_engine/washer_6",
         "upper_engine/bolt_6"
        ]
+      }
+     ]
+    },
+    {
+     "title": "Upper engine connections",
+     "goal": "Fit the upper feed hoses from the side, then plug in the upper igniter.",
+     "step_id": "E03",
+     "view": "components",
+     "slots": [
+      "upper_feeds"
+     ],
+     "context_sources": [
+      "LG-440__001"
+     ],
+     "objectives": [
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "headstock:grip",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "upper_feeds"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "upper_igniter": 1
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "clamps:release",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "upper_feeds"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "upper_igniter": 1
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "lift:up",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "upper_feeds"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "upper_igniter": 1
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "roll:180",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "upper_feeds"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "upper_igniter": 1
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_l:high",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "upper_feeds"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "upper_igniter": 1
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "upper_feeds"
+       ]
+      },
+      {
+       "op": "operate",
+       "machine": "line_couplings",
+       "command": "upper_igniter"
+      }
+     ],
+     "diagram_views": [
+      {
+       "title": "Upper engine connections",
+       "sources": [
+        "LG-506-A__001"
+       ],
+       "context": [
+        "LG-440__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        -0.3,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
       }
      ]
     },
@@ -2662,6 +3859,156 @@
      ]
     },
     {
+     "title": "Lower engine connections",
+     "goal": "Push the coupling block onto the lower engine, then plug in the lower igniter.",
+     "step_id": "E06",
+     "view": "components",
+     "slots": [],
+     "context_sources": [
+      "LG-440__001"
+     ],
+     "objectives": [
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "headstock:grip",
+       "completed_by": {
+        "all": [
+         {
+          "machine": "line_couplings",
+          "state": {
+           "lower_block": 1
+          }
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "lower_igniter": 1
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "clamps:release",
+       "completed_by": {
+        "all": [
+         {
+          "machine": "line_couplings",
+          "state": {
+           "lower_block": 1
+          }
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "lower_igniter": 1
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "lift:up",
+       "completed_by": {
+        "all": [
+         {
+          "machine": "line_couplings",
+          "state": {
+           "lower_block": 1
+          }
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "lower_igniter": 1
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "roll:180",
+       "completed_by": {
+        "all": [
+         {
+          "machine": "line_couplings",
+          "state": {
+           "lower_block": 1
+          }
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "lower_igniter": 1
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_l:high",
+       "completed_by": {
+        "all": [
+         {
+          "machine": "line_couplings",
+          "state": {
+           "lower_block": 1
+          }
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "lower_igniter": 1
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "line_couplings",
+       "command": "lower_block"
+      },
+      {
+       "op": "operate",
+       "machine": "line_couplings",
+       "command": "lower_igniter"
+      }
+     ],
+     "diagram_views": [
+      {
+       "title": "Lower engine connections",
+       "sources": [
+        "LG-506-B__001"
+       ],
+       "context": [
+        "LG-440__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        -0.3,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ]
+    },
+    {
      "title": "Outer hanger rail",
      "goal": "Bolt the outer hanger rail to the engine cradle.",
      "slots": [
@@ -3236,6 +4583,13 @@
  },
  "items": [
   {
+   "instance_id": "LG-506-B__001",
+   "source_id": "LG-506-B__001",
+   "part_id": "LG-506-B",
+   "kind": "lg-506-b",
+   "location": "bin"
+  },
+  {
    "instance_id": "W-24__T001",
    "source_id": "W-24__T001",
    "part_id": "W-24",
@@ -3404,6 +4758,13 @@
    "location": "bin"
   },
   {
+   "instance_id": "LG-506-A__001",
+   "source_id": "LG-506-A__001",
+   "part_id": "LG-506-A",
+   "kind": "lg-506-a",
+   "location": "bin"
+  },
+  {
    "instance_id": "LG-444__001",
    "source_id": "LG-444__001",
    "part_id": "LG-444",
@@ -3475,6 +4836,281 @@
   }
  ],
  "sources": {
+  "LG-506-B__001": {
+   "family": "LG-506-B",
+   "position": [
+    0.0125,
+    3.4773,
+    0.56
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      -0.04,
+      -1.0537,
+      -0.0305
+     ],
+     "size": [
+      0.055,
+      0.0927,
+      0.1185
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0275,
+      -1.0537,
+      -0.0305
+     ],
+     "size": [
+      0.08,
+      0.0927,
+      0.1185
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0395,
+      -0.9673,
+      -0.0448
+     ],
+     "size": [
+      0.054,
+      0.08,
+      0.1652
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0147,
+      -0.9673,
+      -0.0448
+     ],
+     "size": [
+      0.0544,
+      0.08,
+      0.1652
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.039,
+      -0.8523,
+      -0.0481
+     ],
+     "size": [
+      0.053,
+      0.15,
+      0.1838
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.014,
+      -0.8523,
+      -0.0481
+     ],
+     "size": [
+      0.053,
+      0.15,
+      0.1838
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0413,
+      -0.2273,
+      -0.1251
+     ],
+     "size": [
+      0.026,
+      1.1,
+      0.0297
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0163,
+      -0.2273,
+      -0.1251
+     ],
+     "size": [
+      0.026,
+      1.1,
+      0.0297
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0413,
+      0.4827,
+      -0.1186
+     ],
+     "size": [
+      0.026,
+      0.32,
+      0.0261
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0163,
+      0.4827,
+      -0.1186
+     ],
+     "size": [
+      0.026,
+      0.32,
+      0.0261
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0413,
+      0.7127,
+      -0.1169
+     ],
+     "size": [
+      0.02,
+      0.14,
+      0.0212
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0163,
+      0.7127,
+      -0.1169
+     ],
+     "size": [
+      0.02,
+      0.14,
+      0.0212
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0413,
+      0.8227,
+      -0.1159
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.0207
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0163,
+      0.8227,
+      -0.1159
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.0207
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0413,
+      0.9027,
+      -0.1115
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.028
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0163,
+      0.9027,
+      -0.1115
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.028
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0413,
+      0.9827,
+      -0.0944
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.0486
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0163,
+      0.9827,
+      -0.0944
+     ],
+     "size": [
+      0.02,
+      0.08,
+      0.0486
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0413,
+      1.0614,
+      0.0244
+     ],
+     "size": [
+      0.0348,
+      0.0774,
+      0.2312
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0163,
+      1.0614,
+      0.0244
+     ],
+     "size": [
+      0.0348,
+      0.0774,
+      0.2312
+     ]
+    }
+   ]
+  },
   "W-24__T001": {
    "family": "W-24",
    "position": [
@@ -4411,6 +6047,489 @@
     }
    ]
   },
+  "LG-506-A__001": {
+   "family": "LG-506-A",
+   "position": [
+    0.0,
+    4.4265,
+    0.7283
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      -0.0325,
+      -0.0812,
+      -0.059
+     ],
+     "size": [
+      0.029,
+      0.0193,
+      0.0357
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      -0.0801,
+      -0.0604
+     ],
+     "size": [
+      0.036,
+      0.0172,
+      0.0135
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0325,
+      -0.0812,
+      -0.059
+     ],
+     "size": [
+      0.029,
+      0.0193,
+      0.0357
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.035,
+      -0.059,
+      -0.0269
+     ],
+     "size": [
+      0.034,
+      0.025,
+      0.1003
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      -0.059,
+      -0.024
+     ],
+     "size": [
+      0.036,
+      0.025,
+      0.0947
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.035,
+      -0.059,
+      -0.0269
+     ],
+     "size": [
+      0.034,
+      0.025,
+      0.1003
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1558,
+      -0.0186,
+      -0.038
+     ],
+     "size": [
+      0.0116,
+      0.0042,
+      0.0163
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.103,
+      -0.024,
+      -0.0435
+     ],
+     "size": [
+      0.094,
+      0.0149,
+      0.0337
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.037,
+      -0.0315,
+      -0.0222
+     ],
+     "size": [
+      0.038,
+      0.03,
+      0.1138
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      -0.0315,
+      -0.0171
+     ],
+     "size": [
+      0.036,
+      0.03,
+      0.0975
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.037,
+      -0.0315,
+      -0.0222
+     ],
+     "size": [
+      0.038,
+      0.03,
+      0.1138
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.103,
+      -0.024,
+      -0.0435
+     ],
+     "size": [
+      0.094,
+      0.0149,
+      0.0337
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1558,
+      -0.0186,
+      -0.038
+     ],
+     "size": [
+      0.0116,
+      0.0042,
+      0.0162
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.219,
+      0.0136,
+      -0.0212
+     ],
+     "size": [
+      0.038,
+      0.0199,
+      0.0264
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.175,
+      0.0035,
+      -0.0308
+     ],
+     "size": [
+      0.05,
+      0.04,
+      0.0343
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.103,
+      -0.0063,
+      -0.0427
+     ],
+     "size": [
+      0.094,
+      0.0203,
+      0.0358
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.037,
+      -0.0045,
+      -0.0215
+     ],
+     "size": [
+      0.038,
+      0.0241,
+      0.1125
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0,
+      -0.0118,
+      0.0301
+     ],
+     "size": [
+      0.036,
+      0.0095,
+      0.0051
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.037,
+      -0.0045,
+      -0.0215
+     ],
+     "size": [
+      0.038,
+      0.0241,
+      0.1125
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.103,
+      -0.0063,
+      -0.0427
+     ],
+     "size": [
+      0.094,
+      0.0203,
+      0.0358
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.175,
+      0.0035,
+      -0.0308
+     ],
+     "size": [
+      0.05,
+      0.04,
+      0.0343
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.219,
+      0.0135,
+      -0.0212
+     ],
+     "size": [
+      0.038,
+      0.0199,
+      0.0264
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.2269,
+      0.0285,
+      -0.0155
+     ],
+     "size": [
+      0.0538,
+      0.01,
+      0.0301
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2269,
+      0.0285,
+      -0.0154
+     ],
+     "size": [
+      0.0537,
+      0.01,
+      0.0301
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.2402,
+      0.0385,
+      -0.0002
+     ],
+     "size": [
+      0.0509,
+      0.01,
+      0.0497
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2402,
+      0.0385,
+      -0.0002
+     ],
+     "size": [
+      0.0509,
+      0.01,
+      0.0497
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.2508,
+      0.0485,
+      0.0107
+     ],
+     "size": [
+      0.0344,
+      0.01,
+      0.0588
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2508,
+      0.0485,
+      0.0107
+     ],
+     "size": [
+      0.0343,
+      0.01,
+      0.0588
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.2462,
+      0.0585,
+      0.0286
+     ],
+     "size": [
+      0.0435,
+      0.01,
+      0.0698
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.1715,
+      0.0598,
+      0.0617
+     ],
+     "size": [
+      0.043,
+      0.0074,
+      0.0268
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1715,
+      0.0598,
+      0.0617
+     ],
+     "size": [
+      0.043,
+      0.0074,
+      0.0268
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2465,
+      0.0585,
+      0.0285
+     ],
+     "size": [
+      0.0431,
+      0.01,
+      0.0697
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.2326,
+      0.0734,
+      0.0385
+     ],
+     "size": [
+      0.0651,
+      0.0199,
+      0.0662
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.175,
+      0.0772,
+      0.0617
+     ],
+     "size": [
+      0.05,
+      0.0274,
+      0.0348
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.175,
+      0.0772,
+      0.0617
+     ],
+     "size": [
+      0.05,
+      0.0274,
+      0.0348
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.2325,
+      0.0734,
+      0.0385
+     ],
+     "size": [
+      0.065,
+      0.0198,
+      0.0661
+     ]
+    }
+   ]
+  },
   "LG-444__001": {
    "family": "LG-444",
    "position": [
@@ -4805,10 +6924,17 @@
   }
  },
  "hall_bays": [
-  "LG-444"
+  "LG-444",
+  "LG-506-A",
+  "LG-506-B"
  ],
  "kit_rotations": {
   "LG-444": [
+   0,
+   0,
+   90
+  ],
+  "LG-506-B": [
    0,
    0,
    90

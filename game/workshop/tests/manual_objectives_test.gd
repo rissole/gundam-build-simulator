@@ -140,7 +140,8 @@ func run() -> void:
 	commands["band_handle"] = preload("res://scripts/band_handle.gd").LABELS.keys()
 	commands["engine_crank"] = preload("res://scripts/engine_crank.gd").LABELS.keys()
 	commands["knee_ram"] = preload("res://scripts/knee_ram.gd").command_ids()
-	var couplings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json")).couplings
+	# The workshop combines the leg and engine fittings before registering their controls.
+	var couplings: Dictionary = game.leg_content.equipment.line_couplings
 	commands["line_couplings"] = couplings.values().map(func(spec):return spec.group)
 	var shoulder_commands = preload("res://scripts/shoulder_support.gd").MANUAL_COMMANDS
 	commands["left_shoulder"] = shoulder_commands
@@ -162,6 +163,8 @@ func run() -> void:
 	expect(not Objectives.errors(manual_of(mismatch),commands).is_empty(),"slot mismatch is rejected")
 	var unknown = {"title":"Move","goal":"g","view":"components","slots":[],"objectives":[{"op":"operate","machine":"service_crane","command":"fly"}]}
 	expect(not Objectives.errors(manual_of(unknown),commands).is_empty(),"unknown command is rejected")
+	var unknown_end = {"title":"Connect","goal":"g","view":"components","slots":[],"objectives":[{"op":"operate","machine":"line_couplings","command":"missing_end"}]}
+	expect(joined(Objectives.errors(manual_of(unknown_end),commands)).contains("unknown command missing_end on line_couplings"),"an unknown coupling is rejected")
 	var untasked = {"title":"Deliver","goal":"g","view":"components","slots":[],"objectives":[{"op":"operate","machine":"service_crane","command":"go:receiver"}]}
 	var untasked_errors = Objectives.errors(manual_of(untasked),commands)
 	expect(not untasked_errors.is_empty() and joined(untasked_errors).contains("go:receiver needs a task"),"go:receiver without a task is rejected: "+joined(untasked_errors))
