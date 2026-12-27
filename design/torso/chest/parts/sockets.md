@@ -1,11 +1,13 @@
 # Shoulder sockets
 
-**One socket: 140 pieces, 56 part numbers, 41 pages, about 35 minutes** by the kit's count, on top of its [turning joint](turn.md) and [hub motor](hubmotor.md). There are two, and the left is the mirror image of the right. One piece comes right and left, so both sockets together take 57 part numbers.
+**One socket: 140 pieces, 56 part numbers, 41 pages, about 36 minutes** by the kit's count, on top of its [turning joint](turn.md) and [hub motor](hubmotor.md). There are two, and the left is the mirror image of the right. One piece comes right and left, so both sockets together take 57 part numbers.
 Pieces and checks: [sockets.py](sockets.py) (add `more` for turning, the ring's trial and the arm's way in); list: [sockets.csv](sockets.csv). Shape and sizes: [the shoulder](../../../arms/shoulder-and-upper-arm.md).
 
 ![Pulled apart, in three parts](sockets-apart.jpg)
 
-![Together, as it flies in; the dust cap is hidden inside the rim](sockets-together.jpg)
+![Socket reference with the ring halves in their hanging check poses and the dust cap inside the rim](sockets-together.jpg)
+
+The drawings and source models preserve the temporary peg poses for page 26. The socket flies with that peg **empty**. The [transfer below](#from-the-socket-peg-to-the-travelling-rack) keeps both halves on the travelling rack until the arm arrives.
 
 ## How it works
 
@@ -50,7 +52,7 @@ The **cup** is built mouth down on the neck's two trestles, 1 to 4. Once it has 
 | 23 | Ring and ball off | | Unbolt, then hoist | – | The floor hoist | Both halves back on their timbers, the ball out, the bolts back in their own holes |
 | 24 | Dust cap | | Press | 1 | Its rubber edge | The mouth is shut |
 | 25 | Ring peg | as on the robot | Wheel, then wrench | Peg, 2 M12 | First screw | A long yellow peg stands out in front |
-| 26 | Ring on its peg | | Hoist, then snap | Both halves, a spring ring | The floor hoist, then the peg | One half hangs behind the other |
+| 26 | Ring on its peg | | Hoist, then snap | Check both halves and the spring ring on the socket peg, then move all three to the rack | Floor hoist, socket peg, hoist again, locked saddles and rack peg | The two halves change places. The yellow peg on the socket is empty |
 | 27 | Spine shoe | | Wrench | Shoe, 4 M16 | First screw | It leans as the arm will |
 | 28 | Spine | | Mallet | Tube, pin | The stub | |
 | 29 | Spine foot | | Slide | Foot, pin | The tube | It points at the cup |
@@ -69,16 +71,29 @@ The **cup** is built mouth down on the neck's two trestles, 1 to 4. Once it has 
 
 **The ring halves** lie flat on their big end, back to back, open sides out, at the height of your hands. The timbers lie 0.54 apart, middle to middle; a half's own middle is 99 mm inside what they carry, a liner's 71. A half goes on trial the way it lies, so nothing is tipped over for page 22. For page 26 the hoist does it: its rope sits in one bolt hole, and the half comes up on edge as it lifts.
 
-**Free order:** the cup can be started at any time, the ring halves once it has left the trestles. The box waits for the turning joint with its motor. The peg waits until the ring is proven and the mouth is shut, and spine, bridge and both plugs wait for the peg with its halves: from page 25 on the socket hangs as on the robot and isn't turned again.
+**Free order.** Start the cup at any time and the ring halves once the cup leaves the trestles. The box waits for the turning joint with its motor. Fit the peg after the trial and dust cap. From page 25 on the socket hangs as on the robot. The spine shoe, bridge, plugs and flight wait for the rack transfer. The rib CH-206 blocks a straight pull once the chest is together.
 
-**The crane** carries the finished socket, 2.6 t with joint and motor, by three M20 eyes: one in the crown, two in the top lid, 0.44 m apart. **The front one in the lid is a swivel eye rated 2.5 t:** it carries 1.3 t, and a plain M20 eye bolt is only good for 1.2. The socket's middle lies 62 mm inside the eyes' triangle, so it hangs level.
+**The crane** takes the socket, turning joint and motor by the three existing M20 eyes, one in the crown and two in the top lid 0.44 m apart. With the rings on the rack the design estimate is 1.95 t. The centre of mass projects 55 mm inside the support triangle. The front swivel eye takes about 243 kg, the rear eye 788 kg and the crown eye 921 kg.
+
+## From the socket peg to the travelling rack
+
+Finish this transfer on page 26, before the spine shoe goes on. Each CH-841 travels with its CH-842 liner, CH-843 lip, CH-844 key, two H-08020 screws and one H-08030 screw. The peg CH-845 and both C-12030 screws stay on the socket.
+
+1. Use the floor hoist to hang the two halves on CH-845. Snap R-40 into the end groove. Check both hang free. Clamp the low rack at the socket stand.
+2. Engage the captive stop behind the outer half. Pass the 8 mm sling through the outer half's M24 hole nearest the peg. Have the hoist take the weight on its rigid bridle before removing R-40. Retain the ring in the tool tray. The inner half stays on CH-845 behind the stop.
+3. Draw the outer half straight forward. Keep the half upright and level as the rack slides into line. Hang it deepest on the parallel rack peg and close its saddle before releasing the sling. Clear the slide. Pick up the inner half, take its weight, retract the stop, then repeat to the outer saddle. Fit the same R-40 to the rack peg. Each socket has its own loaded rack.
+4. Light the next hoist control and the selected half. Show the receiving peg and saddle in amber until the hoist is aligned and the support can close, then green. Complete the page only with both saddles locked, R-40 on the rack and CH-845 clear. Allow 45 seconds per transfer beyond the hanging check.
+
+On each side, 15 of the 140 pieces wait on the rack. Of the remaining 125, ten locating and fastening pieces go on at the chest. The crane carries 115 socket pieces, plus the turning joint and hub motor. The [arm carrier sequence](../../../game/rig-redesign/mast_retention.md) takes the outer rack half first to the rear seat.
+
+**Rim hardware.** Use the same four W-24 washers and H-24200 screws for the trial, parking and final fit. OR-754 stays in the rim. Along the arm from the ball centre, the parked washer starts at 222 mm and the screw bearing face at 226 mm. Both faces move **6 mm farther down the arm** when seated in the ring, to 228 and 232 mm. At final fit the carrier starts the screw face at 300 mm. Each driver advances 68 mm. Keep both tongs locked until all four pairs are seated and tight.
 
 ## What stays loose, and who fits it
 
 | Piece | Where it waits | Who uses it |
 | --- | --- | --- |
-| Two ring halves, spring ring | On the peg in front of the root | The arm's chapter: once the ball is up in the cup. The peg stays or comes off then |
-| Four M24 × 200, washers | Hand-tight in their own holes in the rim | The same page |
+| Two assembled halves and R-40 | On the travelling rack from the end of page 26 | The arm chapter. Lock both saddles before moving R-40 to the tray. The carriers take the halves after the ball seats |
+| Four M24 × 200 and four washers | Hand-tight in their rim holes after page 23 | Before the arm trip load the four pairs into the two carriers on the lowered yoke. Drive them separately after both halves seat |
 | Three motor pins, six spring rings | In their forks | The arm's chapter, one with each motor |
 | Dust cap | In the mouth | Pulled off just before the arm comes |
 
@@ -118,8 +133,9 @@ Cup, rim and liner; two-piece ring, four bolts, four washers; root; bridge with 
 ## Not proven
 
 - Strength of anything, above all the C-bridge beside the inner fork.
-- By hand estimate only: the stresses. About 53 MPa in the thread under the front eye, which carries 1.3 t; 233 MPa in the peg against about 750 (42CrMo4, quenched and tempered); 7 MPa in the test ball's rod at 500 kg. The test ball weighs about 20 kg.
-- The slings on a ring half: three eyes in its own holes lift it flat, an 8 mm rope through the bolt hole beside the peg's hole hangs it upright. Neither is drawn. The floor hoist's reach to the peg isn't tried. The arm's build takes both halves off the peg again, by crane or hoist too.
+- The old thread estimate assumed both ring halves travelled on the socket. Recheck all three eyes with the revised load distribution. Earlier hand estimates gave 233 MPa in the loaded socket peg and 7 MPa in the test ball's rod at 500 kg. The test ball weighs about 20 kg.
+- Three eyes lift a half flat. For the upright pull, `sockets.py more` checks an 8 mm sling envelope in the adjacent bolt hole and 400 mm up each face. The strands have only 1 mm nominal clearance in the 10 mm gap. Check threading, bend radius, actual bridle, hoist load and sling release before making the equipment.
+- In play try removing R-40 without the stop or sling, picking the inner half first, opening a loaded saddle and starting the bridge early. Require a short refusal in each case. Reload during each handoff and verify the original 15 identities on their last proven support. Check both handings, the other rack and all four rim pairs through the arm fit.
 - The big spring ring is checked in its groove, not while it is squeezed past the rim's edge.
 - The flexible cables' way in; only their final place is checked.
 - Whether you can look up into the bowl on page 12, 0.7 m above the floor. The stand's hand wheel, worm and clamps are words so far.
