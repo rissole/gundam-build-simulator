@@ -151,7 +151,7 @@ def at_track(k, solids):
 
 def track_hardware():
     page('ways','Take-up tracks','bond','Bond both tracks to the eye.',
-         'Pads sit flat and both arrows point outwards')
+         'Both mast shoes pinned and loaded at 0°, both track feet flat')
     # One machined T groove and anchor stud on each cantilever. The flat
     # root touches AR-331 behind the rail bolts. The open end faces centre.
     for k in range(2):
@@ -179,12 +179,12 @@ def track_hardware():
              'Carry the three shoes on a square shaft','T foot in track',
              'Slide from the inner end',at=[(x,0,-LEVEL[k])],
              way=[(-x,0,0)],mat='steel',carry='pocket',apart=(SIDE[k]*.08,-.13,0))
-    page('takeup','Return springs','wind','Wind the two springs onto their studs.',
-         'Hook both ends onto the sliding pins')
+    page('takeup','Return springs','wind','Wind each spring and bond the folded tab to the sliding T head.',
+         'Both folded tabs bonded to the outer faces of the sliding T heads')
     for k in range(2):
         strip=item('363@'+str(k),'Take-up spring','takeup',spring(k,0),
              'Pull the pin away from centre as the arm straightens',
-             'Rolled constant-force strip on the stud','Winding key at the outer end',
+             'Folded tab bonded to the sliding T head','Winding key at the outer end',
              mat='steel',made='spring steel',carry='pocket',tool='winding key',
              apart=(SIDE[k]*.23,-.18,.055))
         # One stock size. Only the installed payout differs.
@@ -375,8 +375,8 @@ def connections():
         part.size=coil_box(i)
     page('swage','Seal the tails','crimp','Crimp both cuffs on each oil line.',
          'Four locked jaws',kind='test',extra=24)
-    page('first','Line travel','swing test','Run the supported elbow on mast oil.',
-         'Both slides travel through the first stroke and return',kind='test',extra=38)
+    page('first','Line travel','swing test','Load the rams before releasing the mast shoes.',
+         'Elbow at 90° after the 100° trial. Both mast shoes pinned, deck locked and heel loaded.',kind='test',extra=38)
 
 
 def run(i,bend):
