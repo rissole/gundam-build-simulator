@@ -304,6 +304,9 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"shin_latches":return stages._shut_latches(owner)
 		"captive_controls":return m.request(arg)
 		"knee_ram":m.rams[arg].driven=m.PROUD;return ""
+		"band_handle":
+			m.turn(owner,1.0 if command=="open" else 0.0)
+			return ""
 		"engine_crank":
 			if command=="index":return stages.index_engine()
 			m._turn_to(owner,TAU if m.MOVES[command].to>0 else 0.0)

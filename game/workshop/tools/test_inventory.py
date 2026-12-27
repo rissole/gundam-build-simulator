@@ -200,6 +200,7 @@ ROUTINE = (
     'wrong_part_refusal_test',  # Every page's pocket parts clicked with each lookalike: the refusal names the right part (playtest 2026-12-24).
     'wrong_part_input_test',  # The wrong screw at a highlighted hole on the live game: prompt, click, card mark, lit control.
     'test_chest_parts',
+    'test_band_parts',
     'test_leg_engine_parts',
     'test_core_parts',
     'test_foot_sources',  # FA-02 identity contract, part frames and placeholders (fa02-identity-switch-plan.md §8).
@@ -231,6 +232,12 @@ ROUTINE = (
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
+    'band_carry_test',
+    'band_shoes_test',
+    'band_link_test',
+    'band_guide_test',
+    'band_grip_test',
+    'band_swap_test',
     'leg_engine_bench_test',  # A calf engine from its bare bulkhead to the crank's first turn by real input: every place seen from the bench's front, turned only where the page says so; saved and lifted.
     'leg_engine_throttle_test',  # The same engine from its metering valves to the carbon lining; the plug's rings go on at the next bench and it is carried over.
     'leg_engine_interlock_test',  # Free spring return before the chamber is pinned, proof with it secured and retest.
@@ -529,6 +536,7 @@ CUE_WALKS = {
     'cue_core_coils_3': 'core_coils:24:32',
     'cue_core_coils_4': 'core_coils:33:9999',
     'cue_core': 'core',
+    'cue_booster_bands': 'booster_bands',
     'cue_backpack': 'backpack',
     'cue_left_arm': 'left_arm',
     'cue_right_arm': 'right_arm',

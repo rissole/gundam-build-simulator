@@ -215,6 +215,9 @@ func run() -> void:
 		winder._read_definition(str(owner),game.runtime.definition(owner).get("slots",{}))
 		for sid in game.model.assemblies[owner].slots:winder.supplied(str(owner),str(sid))
 	# The completed bench engine has passed the throttle check and indexed for lifting.
+	var handle=machine(preload("res://scripts/band_handle.gd"),"band_handle")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("band"):handle.bands[owner]={"made":{"open":true,"shut":true}}
 	var crank=machine(preload("res://scripts/engine_crank.gd"),"engine_crank")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("crank"):

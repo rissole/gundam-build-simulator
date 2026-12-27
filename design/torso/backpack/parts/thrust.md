@@ -1,7 +1,7 @@
 # The thrust frame, and the engine made one (`thrust`)
 
 What holds a booster engine together: two axles, a box of beams, a barrel, and the pages where pump and chamber meet inside it.
-**186 pieces, 58 part numbers (39 our own, 19 shared), 18 pages, about 29 minutes, 522 kg.** The finished engine with pump and chamber: **453 pieces, about 1,020 kg.**
+**186 pieces, 58 part numbers (39 our own, 19 shared), 18 pages, about 29 minutes, 591 kg.** The finished engine with pump and chamber: **453 pieces, about 1,090 kg.**
 ![The finished engine](engine-together.jpg) ![Pulled apart](thrust-apart.jpg) ![On the cart, and finished](thrust-together.jpg)
 Pieces, fits and checks: [thrust.py](thrust.py). List: [thrust.csv](thrust.csv).
 
@@ -10,7 +10,7 @@ The fire pushes up on the chamber's ring. The **barrel** carries that push round
 Air from the fan comes down the round **air way**, fuel down a pipe in the front beam, and every wire meets at the big **rear socket**. Real engines have the same part: a thrust structure between the turning axles and the chamber.
 
 ## Pages
-Built upside down, joint flange on the **engine cart**: 0.45 m high, on wheels, four padded arms under the flange's corners. It must carry 1.1 t, clamp the flange so the engine can't tip when the chamber lands off-centre, leave the air way and both plugs free, and let the axles stick out.
+Built upside down, joint flange on the **engine cart**: 0.45 m high, on wheels, four padded arms under the flange's corners. It must carry 1.2 t, clamp the flange so the engine can't tip when the chamber lands off-centre, leave the air way and both plugs free, and let the axles stick out.
 
 | Page | Control | Joint | What you see |
 | --- | --- | --- | --- |
@@ -40,6 +40,7 @@ Fuel valve, 2 mm against its spring. The pump's rotor, checked clear of every pi
 ## The second engine
 The same pieces and pages. Only the chamber's wedge ring differs, already set there. Its tray lies ready in order and page 1 offers the choice: build it, or take the finished one. If built, each star of screws goes in as one sweep.
 **What stops a mistake:** axle and plate only go together with the key in its slot; the two joint plugs have different sizes and places; each beam's screw holes line up only on its own side; barrel halves, arcs, brackets and both axles can't be mixed up, because each is the same part everywhere.
+**The box is forged, not sheet** (user, 2026-12-25, picture B): outside, an edge frame 30 to 32 deep, ribs 26 to 30, a solid post at each bend, a ring 34 deep round each axle, a knee from each slanting end up to the flange. It all lies below A +0.10, clear of the clamp band shut and standing open, and inside the arms' cups at every tilt. Two bosses in each side plate keep the dowels' holes open.
 ## Strength, by hand, for 60 kN with no weight taken off
 - **Axles:** 30 kN each, 0.195 m out from the cone: 5.9 kNm on a 0.30/0.24 tube is **4 MPa**. **Beams:** 30 kN in the middle of 1.2 m: **21 MPa**, aluminium.
 - **Side plates:** half of that 5.9 kNm bends the 20 mm web 0.5 m wide: **about 90 MPa**, titanium stands 800. This is the most loaded piece.

@@ -11,6 +11,7 @@ narratives: [2026-12-18](history/workshop-state-20261218.md),
 
 ## Where things stand
 
+- **Booster clamp bands (2026-12-27).** [Stage 25 of 32](robot-workshop-playtest-checklist.md#booster-clamp-bands-2026-12-27) follows core delivery. Two 53-piece bands stay on the benches. The second has a Swap option. Keepers wait for the engines. Compact backpack delivery remains playable. Earlier incompatible saves are discarded on load.
 - **Knee services (2026-12-27).** [Feed hoses](handoff/swarm/L6d-handoff.md), [crossover and cable guard](handoff/swarm/L6e-handoff.md) complete pages 54–56. Input and reload checks passed. [Player checks](robot-workshop-playtest-checklist.md#knee-crossover-and-cable-guard-2026-12-27) include the far guard hole and both plugs.
 - **Arm design (2026-12-27).** [Lower arm](handoff/swarm/A3c-handoff.md) isolates both forearm taps before the first powered bend. [Mast flights](rig-redesign/mast_flight.md) clear both sides through withdrawal. Check retention, tool access and the actual booster envelope before replacing the arm trips.
 

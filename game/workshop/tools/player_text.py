@@ -211,5 +211,6 @@ def file_texts(rel: str, content: str):
 def player_texts(project: Path = PROJECT):
     """Every player string in the content assets and the game scripts."""
     paths = sorted((project / "assets").glob("*.json")) + sorted((project / "scripts").glob("*.gd"))
+    paths.extend(sorted((project / "assets/boosters").glob("*.json")))
     for path in paths:
         yield from file_texts(str(path.relative_to(project)), path.read_text(encoding="utf-8"))

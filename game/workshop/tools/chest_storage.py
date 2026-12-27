@@ -43,6 +43,9 @@ def bays():
     low = next(fams for _, fams in out["west"] if "L-06012" in fams); at = low.index("L-06012") - 1
     assert low[at] is None
     low[at] = "L-12016"
+    # N-24 shares the band drawer in aisle 2. Leave the planned duplicate front free.
+    nut = next(fs for side in out.values() for _,fs in side if "N-24" in fs)
+    nut[nut.index("N-24")] = None
     # The gap strips are 780 long and a shelf is open for 750: they stand in the empty tall bay instead.
     shelf, tall = out["back"][2][1], next(fams for kind, fams in out["east"] if fams == [None])
     shelf[shelf.index("CH-139")], tall[0] = None, "CH-139"

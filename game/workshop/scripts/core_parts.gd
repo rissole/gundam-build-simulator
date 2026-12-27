@@ -10,7 +10,8 @@ extends RefCounted
 const PARTS = "res://assets/power-core/core-parts.json"
 const CHEST = "res://assets/chest/chest-parts.json"
 const ENGINE = "res://assets/leg-engine/engine-parts.json"
-const FILES = [PARTS,CHEST,ENGINE]
+const BAND = "res://assets/boosters/band.json"
+const FILES = [PARTS,CHEST,ENGINE,BAND]
 ## The chest's pieces the game doesn't have yet. Nothing loads it at the start, and it isn't in the
 ## web build: a stage's pieces belong in CHEST (author_chest_parts.py, STOCK).
 const REST = "res://assets/chest/rest/chest-rest.json"

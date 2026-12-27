@@ -107,6 +107,7 @@ static func load_workshop() -> Dictionary:
 	_apply_core(data,leg_content,ENGINE_BUILD)
 	_apply_engine_fit(data,leg_content)
 	_apply_chest(data,leg_content)
+	_apply_core(data,leg_content,CoreParts.BAND)
 	config.parts.append_array(leg_content.parts)
 	config.builds.append_array(leg_content.get("builds",[]))
 	config.builds.append_array(room.builds)

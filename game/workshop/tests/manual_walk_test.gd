@@ -60,6 +60,7 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	var walker: WalkMachine = game.equipment.get_equipment(machine_id)
 	walker.state.merge(walker.manual_effect(effect_objective),true)
 	if machine_id == "coil_winder":work_winder(walker,owner,effect_objective)
+	if machine_id == "band_handle":walker.real.bands[owner].made[str(effect_objective.command)] = true
 	if machine_id == "engine_crank":walker.real.engines[owner].made[str(effect_objective.command)] = true
 	if walker != crane:return
 	sync_crane(crane)
@@ -98,6 +99,9 @@ func run() -> void:
 	for side in ["left","right"]:machine(preload("res://scripts/shoulder_support.gd"),side+"_shoulder")
 	var winder := machine(preload("res://scripts/coil_winder.gd"),"coil_winder")
 	for build in game.model.assemblies:winder.real._read_definition(build,game.runtime.definition(build).get("slots",{}))
+	var handle := machine(preload("res://scripts/band_handle.gd"),"band_handle")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("band"):handle.real.bands[owner]={"made":{}}
 	var crank := machine(preload("res://scripts/engine_crank.gd"),"engine_crank")
 	for build in game.model.assemblies:
 		if game.runtime.definition(build).has("crank"):crank.real.engines[build] = {"made":{}}

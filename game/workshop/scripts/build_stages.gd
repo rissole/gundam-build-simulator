@@ -205,7 +205,12 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
 			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
-		"backpack":
+		"booster_bands","backpack":
+			for id in ["booster_band_1","booster_band_2"]:
+				if stage=="backpack":
+					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
+					_need(errors,model.milestone(id,"ready"),"Pin the clamp band on the workbench.")
+				else:_location(errors,id,"loose")
 			var guide=_equipment("core_guide")
 			_need(errors,guide.active and guide.secured() and is_equal_approx(guide.travel,guide.spec.travel) and model.assemblies.core.parent=="chest" and not guide.moving,"Retain and connect the seated core before releasing its crane.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
@@ -269,6 +274,7 @@ func complete(stage: String) -> String:
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
+		"booster_bands":return _booster_bands()
 		"backpack":return _backpack()
 		"left_arm":return _arm("left")
 		"right_arm":return _arm("right")
@@ -666,6 +672,12 @@ func _bench_build(build: String, named: String) -> String:
 	var error: String=fill_whole(build)
 	if not error.is_empty():return error
 	return "" if game.model.milestone(build,"ready") else build+": the supplied build is not ready."
+
+func _booster_bands() -> String:
+	for id in ["booster_band_1","booster_band_2"]:
+		var error := _bench_build(id,"the clamp band")
+		if not error.is_empty():return error
+	return ""
 
 ## A build's pieces, `permitted` ones or all, and its sub-assemblies, each filled and set in as soon
 ## as what it needs is on.

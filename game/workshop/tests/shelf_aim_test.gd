@@ -5,9 +5,9 @@ extends "res://tests/parts_hall_test.gd"
 
 ## Section -> [the right kind offered, a wrong one, looks]. Foot stage on main (4da5fc16), same 28
 ## looks per stocked shelf; the core shell's without the narrow keel rail's, a build since then
-## (core_shell_input_test aims at it).
+## (core_shell_input_test aims at it). Include 54 of 56 looks at the two clamp band shelves.
 const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
-	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[380,21,448],
+	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[434,21,504],
 	"core_shell":[343,18,364],
 	# The crossover harness and cable guard fill the two spare leg shelves.
 	"legs":[292,0,308],
@@ -23,7 +23,7 @@ func run() -> void:
 	var totals := shelf_aim(MAIN.keys().filter(func(section):return section not in DEEP))
 	var right: int = totals.foot_2[0]+totals.core_works[0]
 	var wrong: int = totals.foot_2[1]+totals.core_works[1]
-	expect(right>=919 and wrong<=13,"Aisle 2 shelf centres: %d/980 right, %d wrong"%[right,wrong])
+	expect(right>=973 and wrong<=13,"Aisle 2 shelf centres: %d/1036 right, %d wrong"%[right,wrong])
 	finish_as("SHELF_AIM_TEST")
 
 func finish_as(title: String) -> void:
@@ -53,7 +53,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83,"core_works":54,"core_shell":47,"legs":18,"chest":128,"fasteners":33}
+		"leg_drives":83,"core_works":70,"core_shell":47,"legs":18,"chest":128,"fasteners":33}
 	expect(totals==stocked and missed.is_empty(),"First aim at each stocked card: %s missed %s"%[totals,missed.slice(0,10)])
 
 func shelf_aim(sections: Array) -> Dictionary:

@@ -120,10 +120,10 @@ Drop beam,lid,Close the box,press on,bench,7,52,1
 Drop beam,necks,Necks,bolts,bench,10,78,1
 Drop beam,hang,Hang the beam,crane,rig,4,81,1
 Drop beam,test,First drop,heave,rig,0,46,1
-Power lines,blocks,Pin blocks,press and snap,bench,24,158,1
-Power lines,carrier,Plug carriers,fit and twist,bench,20,154,1
-Power lines,wings,Side sockets,clip on,bench,6,36,1
-Power lines,loom,Wiring in the spine,press into clips,rig,6,56,1
+Power lines,blocks,Pin blocks,press and snap,bench,18,120,1
+Power lines,carrier,Plug carriers,fit and twist,bench,22,172,1
+Power lines,wings,Side cans,clip on,bench,8,54,1
+Power lines,loom,Wiring in the spine,press into clips,rig,8,58,1
 Power lines,wind,Wind the lines,wind,bench,2,88,1
 Power lines,ends,Plug ends,screw on,bench,10,56,1
 Power lines,lead,Swivel leads,stick on,rig,16,110,1

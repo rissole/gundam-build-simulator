@@ -1,0 +1,666 @@
+part_id,name,subassembly,qty,drawn,finish,material,made_of,run,carry,size_mm
+BP-101,Turbine disc,pump,2,1,bright steel,K.Chrome,nickel alloy steel,group 05,two-hand,210x210x27
+BP-102,Turbine blade,pump,40,20,bright steel,K.Chrome,nickel alloy steel,group 05,pocket,46x21x18
+BP-103,Blade ring,pump,2,1,bright steel,K.Chrome,spring steel,group 05,hand,200x200x3
+BP-104,Shaft,pump,2,1,bright steel,K.Chrome,hardened steel,group 05,two-hand,329x84x84
+D-08020,Dowel 8×20,pump,22,11,bright steel,K.Chrome,hardened steel,Plain hardware,pocket,20x8x8
+H-06016,Screw M6×16,pump,282,141,machined steel,K.Steel,steel,Plain hardware,pocket,22x10x10
+BP-106,Exhaust ring,pump,2,1,machined steel,K.Steel,stainless steel,group 05,two-hand,344x344x74
+BP-107,Heat shield,pump,2,1,machined steel,K.Steel,stainless sheet steel,group 05,hand,284x284x4
+BP-105,Hot seal sleeve,pump,2,1,machined steel,K.Steel,stainless steel,group 05,pocket,47x47x16
+BP-108,Middle frame,pump,2,1,dark steel,K.Frame,cast titanium,group 05,two-hand,681x590x171
+H-08025,Screw M8×25,pump,154,77,machined steel,K.Steel,steel,Plain hardware,pocket,33x13x13
+BP-109,Hot seal ring,pump,2,1,dark steel,K.Frame,carbon plastic,group 05,pocket,60x60x20
+B-30062,Bearing 30×62,pump,8,4,machined steel,K.Steel,bearing steel,Plain hardware,pocket,62x62x16
+BP-110,Inner spacer,pump,2,1,bronze,K.Bronze,brass,group 05,pocket,38x38x30
+BP-111,Outer spacer,pump,2,1,dark steel,K.Frame,aluminium,group 05,pocket,61x61x24
+BP-112,Wave spring,pump,2,1,bright steel,K.Chrome,spring steel,group 05,pocket,58x58x6
+R-62,Spring ring Ø62,pump,4,2,bright steel,K.Chrome,spring steel,Plain hardware,pocket,68x68x1
+BP-113,Speed sensor,pump,2,1,motor green,K.MotorGreen,steel and plastic,group 05,pocket,59x44x37
+BP-114,Seal collar,pump,2,1,bright steel,K.Chrome,hardened steel,group 05,pocket,56x56x30
+BP-115,Carbon ring,pump,2,1,black rubber,K.Rubber,carbon plastic,group 05,pocket,58x58x8
+BP-132,Seal spring,pump,2,1,bright steel,K.Chrome,spring steel,group 05,pocket,57x57x6
+OR-072,Round seal Ø72,pump,4,2,black rubber,K.Rubber,rubber,Plain hardware,pocket,72x72x3
+BP-116,Seal cover,pump,2,1,machined steel,K.Steel,stainless steel,group 05,hand,112x112x21
+BP-117,Impeller,pump,4,2,machined steel,K.Steel,titanium,group 05,hand,190x190x34
+BP-118,Impeller spacer,pump,2,1,bronze,K.Bronze,bronze,group 05,pocket,44x44x28
+BP-119,Inducer key,pump,2,1,bronze,K.Bronze,steel,group 05,pocket,22x5x4
+BP-120,Inducer,pump,2,1,machined steel,K.Steel,titanium,group 05,hand,83x83x44
+BP-121,Tab washer,pump,2,1,machined steel,K.Steel,soft steel,group 05,pocket,34x33x9
+BP-122,Locknut,pump,2,1,ochre,K.Ochre,steel,group 05,pocket,32x28x14
+OR-218,Round seal Ø218,pump,6,3,black rubber,K.Rubber,rubber,Plain hardware,hand,219x219x2
+BP-123,Volute,pump,2,1,cockpit grey,K.Grey,cast aluminium,group 06,two-hand,418x413x113
+BP-124,Return ring half,pump,4,2,bronze,K.Bronze,cast bronze,group 06,hand,230x230x25
+BP-125,Upper housing,pump,2,1,cockpit grey,K.Grey,cast aluminium,group 06,two-hand,270x270x66
+H-08100,Screw M8×100,pump,16,8,machined steel,K.Steel,steel,Plain hardware,pocket,108x13x13
+OR-098,Round seal Ø98,pump,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,98x98x2
+BP-126,Inlet elbow,pump,2,1,cockpit grey,K.Grey,cast aluminium,group 06,two-hand,276x160x108
+BP-127,Nozzle ring,pump,2,1,bright steel,K.Chrome,nickel alloy steel,group 06,hand,294x294x15
+BP-128,Copper ring,pump,2,1,copper,K.Copper,soft copper,group 06,hand,293x293x2
+BP-129,Hot scroll,pump,2,1,bright steel,K.Chrome,nickel alloy steel,group 06,two-hand,413x400x98
+BP-130,Outlet pipe,pump,2,1,machined steel,K.Steel,stainless steel,group 06,two-hand,165x108x108
+BP-131,Pipe clamp half,pump,4,2,machined steel,K.Steel,stainless steel,group 06,hand,98x98x18
+BP-151,Screw ring,chamber,2,1,machined steel,K.Steel,titanium,group 03,two-hand,995x984x329
+BP-152,Catch pin,chamber,2,1,bright steel,K.Chrome,hardened steel,group 03,pocket,58x45x28
+BP-153,Catch spring,chamber,2,1,bright steel,K.Chrome,spring steel,group 03,pocket,34x33x27
+BP-154,Catch cap,chamber,2,1,dark steel,K.Frame,steel,group 03,pocket,53x40x36
+BP-155,Pull knob,chamber,2,1,red,K.Red,steel,group 03,pocket,20x20x16
+D-10030,Dowel 10×30,chamber,2,1,bright steel,K.Chrome,hardened steel,Plain hardware,pocket,31x14x11
+BP-156,Wedge ring,chamber,2,1,cockpit grey,K.Grey,aluminium,group 03,crane,1008x999x183
+H-12035,Screw M12×35,chamber,108,54,machined steel,K.Steel,steel,Plain hardware,pocket,49x22x19
+BP-157,Flare,chamber,2,1,dark steel,K.Frame,titanium,group 03,two-hand,956x956x590
+BP-158,Throat ring,chamber,2,1,copper,K.Copper,copper,group 03,hand,331x331x2
+BP-159,Lower fuel ring,chamber,2,1,dark steel,K.Frame,steel,group 03,two-hand,570x570x107
+H-10035,Screw M10×35,chamber,56,28,machined steel,K.Steel,steel,Plain hardware,pocket,45x16x16
+BP-160,Spoke,chamber,16,8,machined steel,K.Steel,steel,group 03,pocket,124x51x32
+BP-161,Armour ring,chamber,2,1,dark steel,K.Frame,steel,group 03,two-hand,1000x1000x30
+BP-162,Cooling jacket,chamber,2,1,dark steel,K.Frame,titanium,group 03,two-hand,620x620x265
+OR-410,Round seal Ø410,chamber,4,2,black rubber,K.Rubber,rubber,Plain hardware,pocket,412x412x4
+BP-163,Copper liner,chamber,2,1,copper,K.Copper,copper,group 03,two-hand,543x543x265
+OR-327,Round seal Ø327,chamber,4,2,black rubber,K.Rubber,rubber,Plain hardware,pocket,331x331x4
+BP-164,Swirler outer ring,chamber,2,1,machined steel,K.Steel,steel,group 03,hand,590x590x25
+BP-165,Swirler inner ring,chamber,2,1,machined steel,K.Steel,steel,group 03,hand,370x370x35
+BP-166,Swirler vane,chamber,24,12,bronze,K.Bronze,bronze,group 03,pocket,87x43x19
+BP-167,Injector plate,chamber,2,1,copper,K.Copper,copper,group 04,hand,339x339x16
+BP-168,Injector,chamber,36,18,bronze,K.Bronze,brass,group 04,pocket,46x25x22
+BP-169,Injector cover,chamber,2,1,cockpit grey,K.Grey,steel,group 04,hand,370x370x70
+BP-170,Igniter,chamber,4,2,off-white,K.Ivory,steel and ceramic,group 04,pocket,115x28x24
+BP-171,Air casing,chamber,2,1,ochre,K.Ochre,aluminium,group 04,two-hand,690x690x120
+BP-172,Clamp band half,chamber,4,2,machined steel,K.Steel,steel,group 04,hand,692x315x32
+BP-173,Crossover pipe,chamber,4,2,machined steel,K.Steel,steel,group 04,hand,167x167x134
+OR-037,Round seal Ø37,chamber,8,4,black rubber,K.Rubber,rubber,Plain hardware,pocket,38x30x30
+BP-174,Fuel elbow,chamber,2,1,motor green,K.MotorGreen,steel,group 04,hand,98x98x84
+BP-175,Hot-gas elbow,chamber,2,1,copper,K.Copper,steel,group 04,hand,154x145x145
+BP-176,Igniter lead,chamber,4,2,black rubber,K.Rubber,rubber and copper,group 04,pocket,248x70x22
+BP-177,Mounting ring,chamber,2,1,dark steel,K.Frame,titanium,group 04,two-hand,840x840x30
+BP-178,Guide vane,chamber,12,6,cockpit grey,K.Grey,steel,group 04,pocket,50x46x39
+BP-179,Hot-gas tap,chamber,2,1,copper,K.Copper,steel,group 04,pocket,92x83x68
+BP-182,Copper ring,chamber,8,4,copper,K.Copper,copper,group 04,pocket,67x67x8
+BP-183,Union nut,chamber,8,4,ochre,K.Ochre,steel,group 04,pocket,83x72x24
+BP-180,Fuel pipe,chamber,2,1,motor green,K.MotorGreen,steel,group 04,hand,318x98x98
+BP-181,Hot-gas pipe,chamber,2,1,copper,K.Copper,steel,group 04,hand,220x149x110
+BP-184,Pressure sensor,chamber,2,1,blue glass,K.BlueGlass,steel,group 04,pocket,98x74x40
+OR-068,Round seal Ø68,chamber,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,70x70x4
+BP-185,Valve body,chamber,2,1,motor green,K.MotorGreen,cast steel,group 04,hand,126x126x88
+BP-186,Staple,chamber,2,1,bright steel,K.Chrome,spring steel,group 04,pocket,130x130x5
+BP-187,Valve disc,chamber,2,1,bronze,K.Bronze,bronze,group 04,pocket,59x59x14
+BP-188,Valve spindle,chamber,2,1,bright steel,K.Chrome,hardened steel,group 04,pocket,85x85x10
+BP-189,Valve actuator,chamber,2,1,dark steel,K.Frame,steel and copper,group 04,hand,123x123x56
+BP-203,Stub axle,thrust,4,2,machined steel,K.Steel,forged titanium,boosters_thrust_frame,crane,415x300x300
+BP-204,Axle key,thrust,4,2,bright steel,K.Chrome,hardened steel,boosters_thrust_simple,pocket,59x32x24
+BP-202,Side plate,thrust,4,2,dark steel,K.Frame,forged titanium,boosters_thrust_forged,two-hand,505x500x169
+BP-205,Thrust ring,thrust,4,2,bright steel,K.Chrome,hardened steel,boosters_thrust_simple,hand,296x296x8
+BP-206,Axle nut,thrust,4,2,dark steel,K.Frame,steel,boosters_thrust_frame,two-hand,296x296x41
+H-10040,Screw M10×40,thrust,32,18,machined steel,K.Steel,steel,Plain hardware,pocket,50x16x16
+BP-207,Lock plate,thrust,4,2,ochre,K.Ochre,steel,boosters_thrust_frame,pocket,51x36x25
+H-08040,Screw M8×40,thrust,24,14,machined steel,K.Steel,steel,Plain hardware,pocket,48x12x12
+BP-215,Fuel plug body,thrust,2,1,machined steel,K.Steel,stainless steel,boosters_thrust_frame,pocket,93x80x80
+BP-217,Valve spring,thrust,2,1,bright steel,K.Chrome,spring steel,boosters_thrust_simple,pocket,29x27x27
+BP-216,Fuel valve,thrust,2,1,bronze,K.Bronze,bronze,boosters_thrust_frame,pocket,38x38x37
+OR-038,Round seal Ø38,thrust,4,2,black rubber,K.Rubber,rubber,Plain hardware,pocket,38x38x4
+BP-218,Seat ring,thrust,2,1,machined steel,K.Steel,steel,boosters_thrust_simple,pocket,51x51x6
+BP-201,Joint flange,thrust,2,1,dark steel,K.Frame,forged aluminium,boosters_thrust_frame,crane,1380x940x25
+R-80,Spring ring Ø80,thrust,4,2,bright steel,K.Chrome,spring steel,Plain hardware,pocket,84x84x2
+BP-222,Power plug,thrust,2,1,dark steel,K.Frame,steel and plastic,boosters_thrust_frame,pocket,90x75x60
+OR-552,Round seal Ø552,thrust,4,2,black rubber,K.Rubber,rubber,Plain hardware,hand,552x552x3
+BP-210,Air way,thrust,2,1,machined steel,K.Steel,aluminium,boosters_thrust_frame,two-hand,552x552x519
+H-12040,Screw M12×40,thrust,178,91,machined steel,K.Steel,steel,Plain hardware,pocket,52x19x19
+BP-208,Fore beam,thrust,2,1,dark steel,K.Frame,forged aluminium,boosters_thrust_forged,two-hand,1271x505x172
+BP-209,Aft beam,thrust,2,1,dark steel,K.Frame,forged aluminium,boosters_thrust_forged,two-hand,1285x505x292
+D-12040,Dowel 12×40,thrust,8,4,bright steel,K.Chrome,hardened steel,Plain hardware,pocket,40x12x12
+OR-028,Round seal Ø28,thrust,4,2,black rubber,K.Rubber,rubber,Plain hardware,pocket,28x28x3
+BP-219,Fuel pipe,thrust,2,1,machined steel,K.Steel,stainless steel,boosters_thrust_frame,hand,502x38x38
+BP-223,Socket housing,thrust,2,1,dark steel,K.Frame,aluminium,boosters_thrust_frame,hand,140x140x76
+BP-225,Upper loom,thrust,2,1,black rubber,K.Rubber,rubber and copper,boosters_thrust_simple,pocket,554x115x60
+BP-224,Rear socket,thrust,2,1,ochre,K.Ochre,steel and plastic,boosters_thrust_frame,pocket,118x116x116
+BP-212,Base plate,thrust,2,1,dark steel,K.Frame,forged aluminium,boosters_barrel_a,crane,1280x905x76
+BP-220,Fuel elbow,thrust,2,1,machined steel,K.Steel,stainless steel,boosters_barrel_a,hand,214x118x89
+OR-066,Round seal Ø66,thrust,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,67x67x4
+BP-214,Pump bracket,thrust,6,3,dark steel,K.Frame,titanium,boosters_barrel_a,hand,215x210x70
+W-12,Washer M12,thrust,26,15,machined steel,K.Steel,steel,Plain hardware,pocket,24x24x3
+BP-226,Wire clip,thrust,10,5,bright steel,K.Chrome,spring steel,boosters_barrel_b,pocket,35x23x14
+BP-227,Lower loom,thrust,2,1,black rubber,K.Rubber,rubber and copper,boosters_thrust_simple,hand,792x787x497
+BP-221,Speed lead,thrust,2,1,black rubber,K.Rubber,rubber and copper,boosters_thrust_simple,pocket,277x169x89
+BP-228,Flange screw,thrust,12,6,ochre,K.Ochre,steel,boosters_barrel_b,pocket,34x15x13
+BP-241,Clip nut,thrust,2,1,ochre,K.Ochre,spring steel,boosters_barrel_b,pocket,32x31x19
+BP-229,Actuator lead,thrust,2,1,black rubber,K.Rubber,rubber and copper,boosters_thrust_simple,pocket,369x150x83
+OR-080,Round seal Ø80,thrust,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,80x80x3
+BP-230,Gas seal,thrust,2,1,copper,K.Copper,soft copper,boosters_thrust_simple,pocket,80x80x3
+H-08035,Screw M8×35,thrust,2,1,machined steel,K.Steel,steel,Plain hardware,pocket,43x12x12
+BP-231,Barrel half,thrust,4,2,dark steel,K.Frame,forged aluminium,boosters_barrel_b,two-hand,857x693x570
+BP-232,Seam pin,thrust,4,2,bright steel,K.Chrome,hardened steel,boosters_thrust_simple,hand,515x45x31
+W-16,Washer M16,thrust,24,12,machined steel,K.Steel,steel,Plain hardware,pocket,30x30x3
+H-16055,Screw M16×55,thrust,24,12,machined steel,K.Steel,steel,Plain hardware,pocket,71x25x25
+BP-233,Socket block,thrust,4,2,ochre,K.Ochre,steel and plastic,boosters_barrel_a,pocket,68x64x48
+BP-234,Igniter lead,thrust,4,2,black rubber,K.Rubber,rubber and copper,boosters_thrust_simple,pocket,130x96x32
+BP-235,Sensor lead,thrust,2,1,black rubber,K.Rubber,rubber and copper,boosters_thrust_simple,pocket,302x299x287
+BP-236,Armour post,thrust,8,4,machined steel,K.Steel,steel,boosters_barrel_b,pocket,57x57x26
+BP-237,Armour arc,thrust,8,4,dark steel,K.Frame,steel,boosters_barrel_a,hand,519x518x30
+D-08030,Dowel 8×30,thrust,8,4,bright steel,K.Chrome,hardened steel,Plain hardware,pocket,30x8x8
+BP-239,Window seal,thrust,4,2,black rubber,K.Rubber,rubber,boosters_thrust_simple,pocket,327x229x190
+BP-238,Window cover,thrust,4,2,ochre,K.Ochre,titanium,boosters_barrel_a,hand,333x229x196
+BP-240,Quarter-turn stud,thrust,16,8,ochre,K.Ochre,steel,boosters_barrel_b,pocket,28x18x16
+BP-321,Lower bottom plate,spine,1,1,dark steel,K.Frame,"steel, 690 MPa grade",boosters_cross_a,crane,4680x190x15
+BP-322,Lower front plate,spine,1,1,dark steel,K.Frame,"steel, 690 MPa grade",boosters_cross_a,crane,4680x290x44
+BP-323,Lower diaphragm,spine,6,6,dark steel,K.Frame,cast steel,boosters_cross_b,hand,260x178x44
+BP-324-R,Lower eye,spine,1,1,dark steel,K.Frame,cast steel,boosters_cross_b,crane,455x300x210
+BP-324-L,Lower eye,spine,1,1,dark steel,K.Frame,cast steel,boosters_cross_b,crane,455x300x210
+BP-326,Lower rear plate,spine,1,1,dark steel,K.Frame,"steel, 690 MPa grade",boosters_cross_a,crane,4680x290x42
+BP-327,Lower top plate,spine,1,1,dark steel,K.Frame,"steel, 690 MPa grade",boosters_cross_a,crane,4280x190x35
+H-12290,Screw M12×290,spine,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,299x18x18
+D-20190,Dowel 20×190,spine,10,10,ochre,K.Ochre,steel,Plain hardware,hand,190x20x20
+BP-328,Floor plate,spine,1,1,dark steel,K.Frame,steel,boosters_cross_b,two-hand,872x383x12
+BP-329-R,Web,spine,1,1,dark steel,K.Frame,steel,boosters_spine_a,crane,2140x800x56
+BP-329-L,Web,spine,1,1,dark steel,K.Frame,steel,boosters_spine_a,crane,2140x800x56
+BP-330,Cleat,spine,4,4,dark steel,K.Frame,steel,boosters_cross_b,hand,140x90x80
+H-10025,Screw M10×25,spine,82,82,machined steel,K.Steel,steel,Plain hardware,pocket,32x15x15
+BP-331,Power tube,spine,2,2,machined steel,K.Steel,steel,boosters_cross_b,two-hand,575x211x190
+BP-332,Shaft seat,spine,2,2,machined steel,K.Steel,steel,boosters_cross_b,hand,136x136x44
+R-110,Spring ring Ø110,spine,2,2,ochre,K.Ochre,steel,Plain hardware,pocket,120x120x4
+BP-336-R,Spring shelf,spine,1,1,dark steel,K.Frame,steel,boosters_spine_b,two-hand,520x358x38
+BP-336-L,Spring shelf,spine,1,1,dark steel,K.Frame,steel,boosters_spine_b,two-hand,520x358x38
+BP-337,Rod cup,spine,2,2,ochre,K.Ochre,steel,boosters_spine_b,hand,90x90x60
+BP-338,Rib,spine,4,4,dark steel,K.Frame,steel,boosters_spine_b,hand,363x358x39
+BP-335-R,Corner plate,spine,1,1,dark steel,K.Frame,steel,boosters_spine_b,crane,1020x193x190
+BP-335-L,Corner plate,spine,1,1,dark steel,K.Frame,steel,boosters_spine_b,crane,1020x193x190
+BP-333,Spine front plate,spine,1,1,dark steel,K.Frame,steel,boosters_spine_a,crane,1045x860x39
+BP-334,Wheel shaft seat,spine,1,1,machined steel,K.Steel,steel,boosters_spine_b,hand,156x156x28
+H-08020,Screw M8×20,spine,23,23,machined steel,K.Steel,steel,Plain hardware,pocket,26x12x12
+BP-339-R,Side plate,spine,1,1,dark steel,K.Frame,steel,boosters_spine_a,crane,1700x527x39
+BP-339-L,Side plate,spine,1,1,dark steel,K.Frame,steel,boosters_spine_a,crane,1700x527x39
+BP-340-R,Rear corner plate,spine,1,1,dark steel,K.Frame,steel,boosters_spine_b,crane,1700x159x92
+BP-340-L,Rear corner plate,spine,1,1,dark steel,K.Frame,steel,boosters_spine_b,crane,1700x159x92
+BP-341,Upper rear plate,spine,1,1,dark steel,K.Frame,steel,boosters_upper_a,crane,4680x371x32
+BP-342,Middle flange,spine,2,2,dark steel,K.Frame,steel,boosters_upper_a,two-hand,2100x190x12
+BP-343,Outer flange,spine,4,4,dark steel,K.Frame,steel,boosters_upper_a,two-hand,1038x190x148
+BP-346-R,Upper eye,spine,1,1,dark steel,K.Frame,cast steel,boosters_upper_b,crane,455x252x210
+BP-346-L,Upper eye,spine,1,1,dark steel,K.Frame,cast steel,boosters_upper_b,crane,455x252x210
+BP-345,Tie rod,spine,4,4,ochre,K.Ochre,steel,boosters_frame_simple,pocket,190x12x12
+BP-344,Upper diaphragm,spine,4,4,dark steel,K.Frame,steel,boosters_upper_a,hand,158x150x40
+BP-347,Upper front plate,spine,1,1,dark steel,K.Frame,steel,boosters_upper_a,crane,4680x371x44
+N-12,Nut M12,spine,24,15,machined steel,K.Steel,steel,Plain hardware,pocket,21x18x10
+BP-325,Hinge bush,spine,8,8,copper,K.Copper,bronze,boosters_upper_b,hand,174x174x90
+G-01,Grease nipple,spine,6,6,bronze,K.Bronze,brass,Plain hardware,pocket,20x10x10
+BP-348,Lower hook,spine,2,2,machined steel,K.Steel,forged steel,boosters_upper_b,two-hand,300x240x234
+BP-349,Upper hook,spine,2,2,machined steel,K.Steel,forged steel,boosters_upper_b,two-hand,600x240x234
+BP-350,Wedge,spine,4,4,ochre,K.Ochre,steel,boosters_frame_simple,hand,165x30x20
+BP-351,Hook gusset,spine,2,2,dark steel,K.Frame,cast steel,boosters_upper_b,hand,360x150x96
+H-12070,Screw M12×70,spine,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,79x18x18
+BP-352-R,Back plate,spine,1,1,off-white,K.Ivory,steel,boosters_upper_b,two-hand,1027x420x35
+BP-352-L,Back plate,spine,1,1,off-white,K.Ivory,steel,boosters_upper_b,two-hand,1027x420x35
+BP-353,Shoulder screw,spine,4,4,ochre,K.Ochre,steel,boosters_frame_simple,pocket,44x23x23
+BP-354,Corner filler,spine,2,2,off-white,K.Ivory,steel,boosters_upper_b,hand,380x120x35
+BP-355-R,"Chin half, right",spine,1,1,dark steel,K.Frame,steel,boosters_upper_c,two-hand,690x632x575
+BP-355-L,"Chin half, left",spine,1,1,dark steel,K.Frame,steel,boosters_upper_c,two-hand,690x632x575
+H-06020,Screw M6×20,spine,37,37,machined steel,K.Steel,steel,Plain hardware,pocket,25x9x9
+BP-356,Top front plate,spine,1,1,dark steel,K.Frame,steel,boosters_upper_c,crane,1106x560x229
+BP-357,Roof,spine,1,1,dark steel,K.Frame,steel,boosters_upper_c,crane,1132x613x72
+BP-358,Service lid,spine,1,1,off-white,K.Ivory,aluminium,boosters_upper_c,hand,820x430x12
+BP-359,Lid pivot,spine,1,1,ochre,K.Ochre,steel,boosters_frame_simple,pocket,32x24x24
+BP-360,Quarter-turn stud,spine,2,2,ochre,K.Ochre,steel,boosters_frame_simple,pocket,37x26x26
+BP-361,Rear cover,spine,1,1,off-white,K.Ivory,aluminium,boosters_upper_c,two-hand,1748x916x17
+BP-362,Wheel plate,spine,1,1,dark steel,K.Frame,steel,boosters_upper_c,hand,460x200x10
+H-08016,Screw M8×16,spine,100,52,machined steel,K.Steel,steel,Plain hardware,pocket,22x12x12
+BP-380,Beam flange,arms,4,4,dark steel,K.Frame,steel,group 13,two-hand,1400x86x16
+BP-381,Beam diaphragm,arms,4,4,dark steel,K.Frame,steel,group 13,hand,287x57x30
+BP-379,Beam web,arms,4,4,dark steel,K.Frame,steel,group 13,crane,1400x320x16
+H-12025,Screw M12×25,arms,16,16,machined steel,K.Steel,steel,Plain hardware,pocket,37x18x18
+BP-371-R,Shoulder block,arms,1,1,machined steel,K.Steel,"forged steel, 600 MPa grade",group 13,crane,800x330x240
+BP-371-L,Shoulder block,arms,1,1,machined steel,K.Steel,"forged steel, 600 MPa grade",group 13,crane,800x330x240
+BP-382-R,Inner corner,arms,1,1,machined steel,K.Steel,steel,group 13,two-hand,320x320x120
+BP-382-L,Inner corner,arms,1,1,machined steel,K.Steel,steel,group 13,two-hand,320x320x120
+D-24090,Dowel 24×90,arms,16,16,bright steel,K.Chrome,hardened steel,Plain hardware,pocket,90x24x23
+BP-383-R,Outer cheek,arms,1,1,dark steel,K.Frame,steel,group 13,crane,870x470x40
+BP-383-L,Outer cheek,arms,1,1,dark steel,K.Frame,steel,group 13,crane,870x470x40
+BP-384-R,Inner cheek,arms,1,1,dark steel,K.Frame,steel,group 13,crane,1030x360x40
+BP-384-L,Inner cheek,arms,1,1,dark steel,K.Frame,steel,group 13,crane,1030x360x40
+H-20060,Screw M20×60,arms,16,16,machined steel,K.Steel,steel,Plain hardware,pocket,80x30x29
+BP-375-R,Hinge block,arms,1,1,machined steel,K.Steel,steel,group 13,crane,560x275x250
+BP-375-L,Hinge block,arms,1,1,machined steel,K.Steel,steel,group 13,crane,560x275x250
+BP-376,Sleeve bush,arms,4,4,copper,K.Copper,bronze,group 13,hand,180x180x150
+BP-385,Engine cup,arms,4,4,machined steel,K.Steel,steel,group 13,crane,400x320x100
+H-16060,Screw M16×60,arms,26,24,machined steel,K.Steel,steel,Plain hardware,pocket,76x24x23
+BP-372,Upright plate,arms,4,4,dark steel,K.Frame,steel,group 14,two-hand,660x250x16
+H-24170,Screw M24×170,arms,12,12,machined steel,K.Steel,"steel, 900 MPa grade",Plain hardware,hand,194x36x35
+BP-394-R,Hook arm,arms,1,1,dark steel,K.Frame,steel,group 14,crane,495x125x60
+BP-394-L,Hook arm,arms,1,1,dark steel,K.Frame,steel,group 14,crane,495x125x60
+BP-395-R,Beam hook,arms,1,1,machined steel,K.Steel,steel,group 14,crane,470x290x155
+BP-395-L,Beam hook,arms,1,1,machined steel,K.Steel,steel,group 14,crane,470x290x155
+H-20120,Screw M20×120,arms,4,4,machined steel,K.Steel,steel,Plain hardware,hand,140x30x29
+N-20,Nut M20,arms,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,35x30x16
+BP-396,Hook seat,arms,2,2,bright steel,K.Chrome,hardened steel,group 14,hand,369x96x14
+BP-387,Engine cap,arms,4,4,machined steel,K.Steel,steel,group 14,two-hand,400x210x100
+BP-388,Swing bolt,arms,4,4,ochre,K.Ochre,steel,group 14,hand,247x38x23
+D-16100,Dowel 16×100,arms,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,100x16x16
+BP-386,Bearing shell,arms,8,8,copper,K.Copper,steel with a bronze face,group 14,pocket,310x154x95
+W-20,Washer M20,arms,4,4,dark steel,K.Frame,steel,Plain hardware,pocket,40x40x3
+BP-377,Thrust ring,arms,2,2,copper,K.Copper,bronze,group 14,hand,216x216x40
+BP-397,Shut stop,arms,2,2,black rubber,K.Rubber,rubber on a steel stud,group 14,pocket,46x40x40
+BP-398-R,Open stop,arms,1,1,bright steel,K.Chrome,hardened steel,group 14,hand,400x115x45
+BP-398-L,Open stop,arms,1,1,bright steel,K.Chrome,hardened steel,group 14,hand,400x115x45
+BP-400,Hinge post,arms,2,2,machined steel,K.Steel,steel,group 14,crane,1420x160x160
+BP-401,Post cap,arms,2,2,dark steel,K.Frame,steel,group 14,hand,200x177x43
+H-24100,Screw M24×100,arms,2,2,machined steel,K.Steel,steel,Plain hardware,hand,124x36x35
+BP-411,Back plate,swivel,2,1,dark steel,K.Frame,steel,group 15,two-hand,980x980x14
+BP-415,Hub ring,swivel,2,1,copper,K.Copper,bronze,group 15,hand,370x370x20
+BP-419,Stop block,swivel,4,2,machined steel,K.Steel,steel,group 15,pocket,54x52x30
+H-10020,Screw M10×20,swivel,16,8,machined steel,K.Steel,steel,Plain hardware,pocket,30x15x15
+BP-414,Worm,swivel,2,1,bright steel,K.Chrome,hardened steel,group 15,two-hand,264x64x64
+B-25047,Bearing 25×47,swivel,4,2,machined steel,K.Steel,steel,Plain hardware,pocket,47x47x14
+BP-413,Worm bush,swivel,4,2,copper,K.Copper,bronze,group 15,pocket,30x30x28
+BP-412-R,Worm block,swivel,2,1,dark steel,K.Frame,steel,group 15,hand,75x62x61
+BP-412-L,Worm block,swivel,2,1,dark steel,K.Frame,steel,group 15,hand,75x62x61
+BP-416,Hub,swivel,2,1,bright steel,K.Chrome,hardened steel,group 15,two-hand,370x370x86
+BP-418,Toothed sector,swivel,2,1,bright steel,K.Chrome,hardened steel,group 15,two-hand,614x372x36
+BP-429,Keeper plate,swivel,2,1,machined steel,K.Steel,steel,group 15,hand,239x239x16
+BP-417,Face ring,swivel,2,1,copper,K.Copper,bronze,group 15,hand,370x370x6
+N-16,Nut M16,swivel,6,3,machined steel,K.Steel,steel,Plain hardware,pocket,28x24x13
+BP-420,Bevel wheel,swivel,2,1,ochre,K.Ochre,steel,group 15,pocket,54x54x14
+BP-423,Motor clamp,swivel,4,2,dark steel,K.Frame,steel,group 15,pocket,85x40x33
+BP-425,Pinion,swivel,2,1,ochre,K.Ochre,steel,group 15,pocket,25x22x22
+BP-422,Drive motor,swivel,2,1,motor green,K.MotorGreen,steel,group 15,hand,125x58x58
+H-06060,Screw M6×60,swivel,20,10,machined steel,K.Steel,steel,Plain hardware,pocket,66x9x9
+BP-436,Lead clip,swivel,4,2,ochre,K.Ochre,plastic,group 15,pocket,45x22x21
+BP-432,Motor lead,swivel,2,1,black rubber,K.Rubber,"copper wire in rubber, three plugs",group 15,hand,832x643x52
+BP-426,Rim ring,swivel,2,1,dark steel,K.Frame,steel,group 15,two-hand,980x980x46
+BP-427,Pillar,swivel,12,6,machined steel,K.Steel,steel,group 15,pocket,71x26x26
+BP-428,Round cover,swivel,2,1,dark steel,K.Frame,aluminium,group 15,two-hand,1000x1000x38
+H-12130,Screw M12×130,swivel,12,6,machined steel,K.Steel,steel,Plain hardware,hand,142x18x18
+BP-431,Angle sensor,swivel,2,1,motor green,K.MotorGreen,steel,group 15,pocket,86x70x52
+BP-433,Sensor lead,swivel,2,1,black rubber,K.Rubber,"copper wire in rubber, two plugs",group 15,pocket,187x70x16
+BP-434,Boss spring,swivel,2,1,bright steel,K.Chrome,spring steel,group 15,hand,499x499x3
+BP-435,Ochre boss,swivel,2,1,ochre,K.Ochre,aluminium,group 15,hand,520x520x47
+BP-441,Worm wheel hub,gears,1,1,machined steel,K.Steel,steel,group 16,hand,108x108x78
+BP-442,Worm wheel rim,gears,1,1,bronze,K.Bronze,bronze,group 16,hand,124x124x68
+BP-443,Nose bush,gears,1,1,bronze,K.Bronze,bronze,group 16,pocket,70x70x26
+BP-444,Gear case,gears,1,1,motor green,K.MotorGreen,steel,group 16,two-hand,420x356x250
+H-12060,Screw M12×60,gears,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,69x18x18
+BP-445,Middle shaft,gears,1,1,machined steel,K.Steel,steel,group 16,two-hand,1286x50x50
+D-108040,Key 10×8×40,gears,9,9,ochre,K.Ochre,steel,Plain hardware,pocket,40x10x8
+BP-446,Clamp ring,gears,2,2,dark steel,K.Frame,steel,group 16,hand,88x88x16
+BP-447,Shaft seal,gears,2,2,black rubber,K.Rubber,rubber on a steel ring,group 16,pocket,72x72x8
+B-50090,Bearing 50×90,gears,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,90x90x20
+R-50,Spring ring Ø50,gears,2,2,ochre,K.Ochre,steel,Plain hardware,pocket,58x58x3
+BP-448,Worm shaft,gears,1,1,machined steel,K.Steel,steel,group 16,two-hand,1215x62x62
+BP-449,Worm,gears,1,1,machined steel,K.Steel,steel,group 16,two-hand,292x292x77
+R-44,Spring ring Ø44,gears,1,1,ochre,K.Ochre,steel,Plain hardware,pocket,54x54x3
+BP-450,Bearing bridge,gears,1,1,motor green,K.MotorGreen,steel,group 16,two-hand,510x420x50
+B-40080,Bearing 40×80,gears,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,80x80x18
+N-36,Nut M36,gears,1,1,machined steel,K.Steel,steel,Plain hardware,hand,64x55x21
+BP-451,Bearing cap,gears,1,1,dark steel,K.Frame,steel,group 16,hand,116x116x8
+BP-453,Arm gear shoe,gears,2,2,dark steel,K.Frame,steel,group 17,hand,239x82x12
+BP-454,Arm gear quarter,gears,2,2,machined steel,K.Steel,steel,group 17,hand,152x81x46
+BP-458-R,Coupling half,gears,2,2,dark steel,K.Frame,steel,group 17,hand,91x90x78
+BP-458-L,Coupling half,gears,2,2,dark steel,K.Frame,steel,group 17,hand,91x90x78
+BP-459,Coupling star,gears,2,2,black rubber,K.Rubber,rubber,group 17,hand,91x86x14
+BP-455,Side shaft,gears,2,2,machined steel,K.Steel,steel,group 17,two-hand,1681x50x50
+B-35062,Bearing 35×62,gears,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,62x62x14
+BP-456,Pinion,gears,2,2,machined steel,K.Steel,steel,group 17,hand,108x105x105
+N-24,Nut M24,gears,7,5,machined steel,K.Steel,steel,Plain hardware,hand,42x36x19
+BP-457,Bracket cap,gears,2,2,motor green,K.MotorGreen,steel,group 17,hand,124x86x30
+BP-460,Dial,gears,1,1,off-white,K.Ivory,aluminium,group 17,hand,265x108x6
+BP-461,Pointer,gears,1,1,ochre,K.Ochre,steel,group 17,hand,119x76x18
+BP-462,Case gasket,gears,1,1,black rubber,K.Rubber,rubber,group 16,pocket,390x165x2
+BP-463,Case hood,gears,1,1,motor green,K.MotorGreen,steel,group 16,two-hand,420x250x175
+BP-464,Shaft felt,gears,1,1,cockpit grey,K.Grey,felt,group 16,pocket,72x72x8
+OR-016,Round seal Ø16,gears,1,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,24x24x3
+BP-465,Oil plug,gears,1,1,ochre,K.Ochre,steel,group 16,pocket,37x28x24
+BP-466,Wheel hub,gears,1,1,dark steel,K.Frame,steel,group 17,hand,100x100x52
+BP-467,Spoke,gears,4,4,machined steel,K.Steel,steel,group 17,hand,294x60x28
+BP-468,Rim quarter,gears,4,4,ochre,K.Ochre,steel,group 17,hand,322x322x36
+BP-469,Grip,gears,1,1,ochre,K.Ochre,hard plastic,group 17,pocket,50x34x34
+BP-470,Grip pin,gears,1,1,ochre,K.Ochre,steel,group 17,pocket,86x24x24
+W-24,Washer M24,gears,3,2,machined steel,K.Steel,steel,Plain hardware,pocket,44x44x4
+BP-452,End bracket,gears,2,2,motor green,K.MotorGreen,steel,group 17,hand,463x160x80
+H-12030,Screw M12×30,gears,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,39x18x18
+BP-481,Guide foot,beam,2,2,dark steel,K.Frame,steel,group 19,pocket,110x110x18
+BP-482,Guide stop tube,beam,2,2,machined steel,K.Steel,steel,group 19,hand,774x64x64
+BP-483,Guide buffer,beam,2,2,black rubber,K.Rubber,rubber,group 19,pocket,66x66x66
+BP-484,Lift spring,beam,2,2,bright steel,K.Chrome,spring steel,group 19,two-hand,814x97x97
+BP-485-R,Carriage,beam,1,1,motor green,K.MotorGreen,steel,group 19,two-hand,275x180x150
+BP-485-L,Carriage,beam,1,1,motor green,K.MotorGreen,steel,group 19,two-hand,275x180x150
+BP-486,Carriage bush,beam,4,4,bronze,K.Bronze,bronze,group 19,pocket,50x50x50
+BP-487,Guide rod,beam,2,2,machined steel,K.Steel,steel,group 19,two-hand,1722x40x40
+BP-488,Strut guide bracket,beam,2,2,motor green,K.MotorGreen,steel,group 19,hand,145x120x32
+BP-489,Strut guide clamp,beam,2,2,dark steel,K.Frame,steel,group 19,pocket,145x120x12
+BP-490,Strut cup,beam,2,2,dark steel,K.Frame,steel,group 19,hand,198x178x42
+BP-491,Strut rod,beam,2,2,machined steel,K.Steel,steel,group 19,hand,198x176x42
+BP-492,Strut spring,beam,2,2,bright steel,K.Chrome,spring steel,group 19,pocket,296x265x41
+D-12045,Pin 12×45,beam,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,57x12x12
+BP-493,Front plate,beam,1,1,dark steel,K.Frame,steel,group 18,two-hand,1560x448x8
+BP-494,Diaphragm,beam,4,4,dark steel,K.Frame,steel,group 18,hand,448x384x8
+BP-495-B,Bottom plate,beam,1,1,dark steel,K.Frame,steel,group 18,two-hand,1560x400x6
+BP-496,Rear plate,beam,1,1,dark steel,K.Frame,steel,group 18,two-hand,1560x448x8
+BP-502-R,Lift slide,beam,1,1,machined steel,K.Steel,steel,group 18,hand,268x53x50
+BP-502-L,Lift slide,beam,1,1,machined steel,K.Steel,steel,group 18,hand,268x53x50
+BP-504,Slide sleeve,beam,4,4,bronze,K.Bronze,bronze,group 18,pocket,59x28x28
+BP-503,Grab bar,beam,2,2,black rubber,K.Rubber,"steel, ochre rubber skin",group 18,hand,280x60x60
+H-10100,Screw M10×100,beam,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,107x15x15
+BP-501,Crank pin,beam,2,2,ochre,K.Ochre,steel,group 18,pocket,55x24x24
+BP-500,Bell crank,beam,2,2,machined steel,K.Steel,steel,group 18,hand,83x71x13
+BP-497-R,End tongue,beam,1,1,machined steel,K.Steel,steel,group 18,two-hand,390x320x270
+BP-497-L,End tongue,beam,1,1,machined steel,K.Steel,steel,group 18,two-hand,390x320x270
+BP-498,Tongue pad,beam,4,4,bronze,K.Bronze,bronze,group 18,pocket,120x76x15
+BP-499,Catch,beam,2,2,ochre,K.Ochre,steel,group 18,hand,256x98x32
+D-12150,Pin 12×150,beam,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,150x12x12
+BP-506,Rod yoke,beam,2,2,motor green,K.MotorGreen,steel,group 19,hand,194x124x22
+BP-505,Pull rod,beam,2,2,machined steel,K.Steel,steel,group 19,hand,441x22x19
+BP-507,Spring collar,beam,2,2,dark steel,K.Frame,steel,group 19,pocket,30x30x10
+D-04028,Pin 4×28,beam,2,2,ochre,K.Ochre,steel,Plain hardware,pocket,28x4x4
+BP-508,Return spring,beam,2,2,bright steel,K.Chrome,spring steel,group 19,pocket,88x24x24
+D-10032,Pin 10×32,beam,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,32x10x10
+D-08025,Dowel 8×25,beam,14,8,machined steel,K.Steel,steel,Plain hardware,pocket,25x8x8
+BP-495-T,Top plate,beam,1,1,dark steel,K.Frame,steel,group 18,two-hand,1560x400x6
+H-08090,Screw M8×90,beam,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,96x12x12
+BP-509-R,Neck,beam,1,1,motor green,K.MotorGreen,steel,group 18,two-hand,428x320x205
+BP-509-L,Neck,beam,1,1,motor green,K.MotorGreen,steel,group 18,two-hand,428x320x205
+BP-721,Nose shell,lines,2,2,machined steel,K.Steel,steel,group 20,hand,120x120x115
+BP-722,Side can,lines,2,2,machined steel,K.Steel,steel,group 20,hand,152x152x101
+BP-723-R,Plug shell,lines,2,2,ochre,K.Ochre,aluminium,group 20,hand,146x136x105
+BP-723-L,Plug shell,lines,2,2,ochre,K.Ochre,aluminium,group 20,hand,146x136x105
+BP-724,Pin block,lines,6,6,copper,K.Copper,plastic and brass,group 20,pocket,99x99x58
+BP-744,Socket disc,lines,2,2,ochre,K.Ochre,plastic and brass,group 21,pocket,99x99x51
+R-100,Spring ring Ø100,lines,8,8,ochre,K.Ochre,steel,Plain hardware,pocket,102x102x2
+BP-725,Carrier tube,lines,2,2,dark steel,K.Frame,steel,group 20,two-hand,500x144x144
+BP-726,Slide ring,lines,4,4,off-white,K.Ivory,plastic,group 20,pocket,159x159x20
+BP-727,Cam bearing,lines,4,4,bronze,K.Bronze,bronze,group 20,pocket,119x119x14
+BP-729,Lock shoe,lines,4,4,copper,K.Copper,bronze,group 20,pocket,45x43x40
+BP-728,Cam shaft,lines,2,2,machined steel,K.Steel,steel,group 20,hand,270x71x58
+BP-730,Twist grip,lines,2,2,ochre,K.Ochre,steel,group 20,hand,128x100x30
+H-06025,Screw M6×25,lines,18,10,machined steel,K.Steel,steel,Plain hardware,pocket,30x9x9
+OR-120,Round seal Ø120,lines,2,2,black rubber,K.Rubber,rubber,Plain hardware,pocket,149x149x2
+BP-731,Spring wing,lines,4,4,bright steel,K.Chrome,spring steel,group 20,pocket,63x22x20
+BP-732-R,Inner cable,lines,1,1,black rubber,K.Rubber,copper wire in rubber,group 20,hand,949x551x189
+BP-732-L,Inner cable,lines,1,1,black rubber,K.Rubber,copper wire in rubber,group 20,hand,949x551x189
+BP-733,Shelf clip,lines,2,2,ochre,K.Ochre,plastic,group 21,pocket,90x43x29
+BP-734,Tube clip,lines,2,2,bright steel,K.Chrome,spring steel,group 21,pocket,167x113x20
+BP-735-R,Port cap,lines,1,1,dark steel,K.Frame,aluminium,group 20,hand,260x190x190
+BP-735-L,Port cap,lines,1,1,dark steel,K.Frame,aluminium,group 20,hand,260x190x190
+BP-746,Grip bar,lines,2,2,dark steel,K.Frame,steel,group 20,hand,187x14x14
+BP-747,Grip strip,lines,2,2,black rubber,K.Rubber,rubber,group 20,pocket,185x185x6
+BP-736-R,Coiled line,lines,1,1,black rubber,K.Rubber,copper wire in rubber,group 21,two-hand,1230x1033x897
+BP-736-L,Coiled line,lines,1,1,black rubber,K.Rubber,copper wire in rubber,group 21,two-hand,1230x1033x897
+BP-737,Strain relief,lines,4,4,black rubber,K.Rubber,rubber,group 20,pocket,95x68x68
+BP-738,Locking ring,lines,4,4,ochre,K.Ochre,aluminium,group 20,pocket,138x138x35
+BP-739,Blind cap,lines,2,2,ochre,K.Ochre,steel,group 20,pocket,30x30x26
+BP-740-R,Swivel lead,lines,1,1,black rubber,K.Rubber,copper wire in rubber,group 21,hand,2136x1010x499
+BP-740-L,Swivel lead,lines,1,1,black rubber,K.Rubber,copper wire in rubber,group 21,hand,2136x1010x499
+BP-741,Magnet clip,lines,8,8,ochre,K.Ochre,magnet in plastic,group 21,pocket,30x30x26
+BP-742,Lead plug,lines,2,2,ochre,K.Ochre,plastic and brass,group 21,pocket,111x31x31
+BP-745,Dust plug,lines,2,2,black rubber,K.Rubber,rubber,group 21,pocket,31x31x21
+BP-743-R,Line ring,lines,1,1,ochre,K.Ochre,magnet in a steel foot,group 21,hand,275x224x162
+BP-743-L,Line ring,lines,1,1,ochre,K.Ochre,magnet in a steel foot,group 21,hand,275x224x162
+BP-251,Neck ring,bell,2,1,machined steel,K.Steel,forged titanium,group 07,crane,910x910x380
+BP-252,Catch eye,bell,8,4,bright steel,K.Chrome,hardened steel,group 07,pocket,35x35x34
+BP-253,Roller pin,bell,8,4,bright steel,K.Chrome,hardened steel,group 07,pocket,55x28x28
+BP-254,Roller,bell,8,4,copper,K.Copper,bronze,group 07,pocket,36x36x20
+R-16,Spring ring Ø16,bell,8,4,bright steel,K.Chrome,spring steel,Plain hardware,pocket,23x23x2
+BP-255,Neck sleeve,bell,2,1,copper,K.Copper,"titanium sheet, copper-plated",group 07,hand,836x836x414
+OR-898,Round seal Ø898,bell,2,1,black rubber,K.Rubber,graphite,Plain hardware,hand,898x898x4
+BP-256,Upper ring,bell,2,1,dark steel,K.Frame,cast titanium,group 07,crane,1112x1112x107
+OR-884,Round seal Ø884,bell,2,1,black rubber,K.Rubber,rubber,Plain hardware,hand,888x888x4
+OR-1050,Round seal Ø1050,bell,2,1,black rubber,K.Rubber,rubber,Plain hardware,hand,1053x1053x4
+BP-257,Tube plate,bell,2,1,cockpit grey,K.Grey,titanium,group 07,two-hand,1089x1089x18
+BP-258,Plate ring,bell,2,1,bright steel,K.Chrome,spring steel,group 07,hand,1099x1099x4
+BP-261,Upper tube seal,bell,2,1,black rubber,K.Rubber,graphite sheet,group 07,hand,948x948x1
+BP-259,Wall panel,bell,24,12,dark steel,K.Frame,titanium sheet,group 07,two-hand,1261x411x393
+BP-260,Seam strip,bell,24,12,bright steel,K.Chrome,spring steel,group 07,hand,1080x345x26
+BP-262,Tube bank,bell,24,12,dark steel,K.Frame,titanium tube,group 07,two-hand,1149x397x356
+BP-263,Small hoop,bell,4,2,machined steel,K.Steel,steel,group 07,two-hand,1252x787x36
+BP-264,Middle hoop,bell,4,2,machined steel,K.Steel,steel,group 07,two-hand,1392x882x48
+BP-265,Large hoop,bell,4,2,machined steel,K.Steel,steel,group 07,two-hand,1300x1300x52
+H-10050,Screw M10×50,bell,12,6,machined steel,K.Steel,steel,Plain hardware,pocket,60x16x16
+W-10,Washer M10,bell,12,6,machined steel,K.Steel,steel,Plain hardware,pocket,21x21x2
+N-10,Nut M10,bell,12,6,machined steel,K.Steel,steel,Plain hardware,pocket,20x17x8
+BP-266,Lower tube seal,bell,2,1,black rubber,K.Rubber,graphite sheet,group 07,hand,1592x1592x2
+BP-267,Lower ring,bell,2,1,dark steel,K.Frame,"titanium, rolled and welded",group 07,crane,1644x1644x98
+BP-268,Wedge,bell,24,12,bright steel,K.Chrome,hardened steel,group 07,pocket,51x35x17
+BP-269,Filler plug,bell,4,2,ochre,K.Ochre,brass,group 07,pocket,26x25x22
+BP-270,Relief valve,bell,2,1,red,K.Red,brass,group 07,pocket,60x25x22
+BP-271,Outer petal,bell,12,6,copper,K.Copper,"titanium sheet, copper-plated",group 07,hand,1278x384x366
+BP-272,Inner petal,bell,12,6,copper,K.Copper,"titanium sheet, copper-plated",group 07,hand,1278x461x461
+BP-273,Quarter-turn stud,bell,24,12,ochre,K.Ochre,steel,group 07,pocket,32x26x22
+BP-274,Rib,bell,24,12,ochre,K.Ochre,titanium,group 07,hand,434x91x10
+BP-275,Lip segment,bell,12,6,ochre,K.Ochre,titanium,group 07,two-hand,791x408x84
+BP-276,Neck seal,bell,2,1,bright steel,K.Chrome,carbon composite round a wire spring,group 07,hand,874x874x25
+BP-301,Strap half,band,4,2,bright steel,K.Chrome,"spring steel, two leaves",group 10,two-hand,1038x729x48
+BP-302,Shoe,band,16,8,dark steel,K.Frame,bronze-faced steel,group 10,hand,109x77x72
+D-08060,Dowel 8×60,band,16,8,bright steel,K.Chrome,hardened steel,Plain hardware,pocket,60x8x8
+BP-306,Pull rod,band,2,1,bright steel,K.Chrome,hardened steel,group 10,hand,235x39x26
+BP-307,Spring cup,band,2,1,ochre,K.Ochre,steel,group 10,hand,89x78x67
+BP-308,Cup spring,band,20,10,bright steel,K.Chrome,spring steel,group 10,pocket,56x56x5
+BP-303,Handle cradle,band,2,1,dark steel,K.Frame,forged steel,group 10,hand,466x87x79
+BP-304,Claw,band,2,1,dark steel,K.Frame,forged steel,group 10,hand,165x79x64
+BP-305,Hinge pin,band,6,3,bright steel,K.Chrome,hardened steel,group 10,pocket,76x25x25
+P-03025,Split pin 3×25,band,6,3,machined steel,K.Steel,soft steel,Plain hardware,pocket,25x3x3
+BP-309,Handle rail,band,4,2,dark steel,K.Frame,steel,group 10,hand,643x75x12
+D-20055,Dowel 20×55,band,2,1,bright steel,K.Chrome,hardened steel,Plain hardware,pocket,55x20x20
+BP-310,Pivot screw,band,4,2,bright steel,K.Chrome,hardened steel,group 10,pocket,24x24x24
+BP-311,Grip,band,4,2,black rubber,K.Rubber,rubber on steel,group 10,pocket,112x60x48
+BP-312,Safety pin,band,2,1,red,K.Red,steel,group 10,pocket,66x42x40
+BP-313,Keeper arm,band,8,4,dark steel,K.Frame,steel,group 10,pocket,57x49x30
+BP-314,Keeper spring,band,8,4,bright steel,K.Chrome,spring steel,group 10,pocket,55x27x27
+BP-315,Keeper pad,band,8,4,ochre,K.Ochre,steel,group 10,pocket,135x68x29
+BP-551,Rail,topframe,16,8,dark steel,K.Frame,steel,group 08,two-hand,827x60x50
+BP-552,Splice plate,topframe,16,8,dark steel,K.Frame,steel,group 08,hand,155x74x35
+H-12080,Screw M12×80,topframe,60,30,machined steel,K.Steel,steel,Plain hardware,pocket,92x18x18
+BP-553,Rail foot,topframe,16,8,dark steel,K.Frame,cast steel,group 08,hand,130x115x100
+D-12050,Dowel 12×50,topframe,16,8,ochre,K.Ochre,steel,Plain hardware,pocket,50x12x12
+BP-554,Base plate,topframe,2,1,dark steel,K.Frame,forged aluminium,group 08,crane,1280x925x15
+BP-555,Side tie,topframe,8,4,dark steel,K.Frame,forged aluminium,group 08,two-hand,690x60x25
+BP-556,Tank plug body,topframe,2,1,machined steel,K.Steel,stainless steel,group 08,pocket,80x80x74
+BP-557,Valve spring,topframe,2,1,bright steel,K.Chrome,spring steel,group 08,pocket,29x27x27
+BP-558,Tank plug valve,topframe,2,1,bronze,K.Bronze,bronze,group 08,pocket,47x38x38
+BP-559,Nose ring,topframe,2,1,machined steel,K.Steel,steel,group 08,pocket,48x48x18
+BP-562,Spacer,topframe,12,6,machined steel,K.Steel,steel,group 08,pocket,45x40x40
+BP-560,Joint flange,topframe,2,1,dark steel,K.Frame,steel,group 08,crane,1380x940x25
+BP-561,Top power plug,topframe,2,1,red,K.Red,steel and plastic,group 08,pocket,90x60x60
+D-24040,Dowel 24×40,topframe,4,2,ochre,K.Ochre,steel,Plain hardware,pocket,40x24x24
+BP-563,Fuel pipe,topframe,2,1,machined steel,K.Steel,stainless steel,group 08,pocket,80x74x37
+BP-564,Lower lead,topframe,2,1,black rubber,K.Rubber,copper and rubber,group 08,hand,533x157x55
+BP-565,Tank floor ring,topframe,2,1,ochre,K.Ochre,cast aluminium,group 08,two-hand,959x959x38
+OR-672,Round seal Ø672,topframe,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,673x673x4
+OR-956,Round seal Ø956,topframe,4,2,black rubber,K.Rubber,rubber,Plain hardware,pocket,960x960x4
+BP-566,Tank inner wall,topframe,2,1,cockpit grey,K.Grey,spun aluminium,group 08,two-hand,893x893x356
+BP-567,Baffle,topframe,16,8,machined steel,K.Steel,aluminium,group 08,hand,360x134x30
+BP-568,Tank outer wall,topframe,2,1,cockpit grey,K.Grey,cast aluminium,group 09,two-hand,978x960x356
+OR-890,Round seal Ø890,topframe,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,894x894x4
+BP-569,Tank head ring,topframe,2,1,ochre,K.Ochre,cast aluminium,group 09,two-hand,960x960x14
+W-08,Washer M8,topframe,16,8,bronze,K.Bronze,brass,Plain hardware,pocket,17x17x2
+H-08380,Screw M8×380,topframe,16,8,machined steel,K.Steel,steel,Plain hardware,pocket,388x12x12
+BP-570,Tank foot,topframe,8,4,black rubber,K.Rubber,rubber on a steel tube,group 09,pocket,48x48x45
+BP-571,Level sensor,topframe,2,1,motor green,K.MotorGreen,steel and plastic,group 09,pocket,105x87x42
+BP-572,Sensor lead,topframe,2,1,black rubber,K.Rubber,copper and rubber,group 09,pocket,310x127x26
+BP-573,Filler cap,topframe,2,1,ochre,K.Ochre,aluminium,group 09,pocket,80x80x48
+BP-574,Duct panel,topframe,8,4,machined steel,K.Steel,aluminium,group 09,two-hand,651x569x260
+BP-575,Drive cleat,topframe,8,4,bright steel,K.Chrome,spring steel,group 09,hand,537x135x135
+BP-576,Fan seat ring,topframe,2,1,ochre,K.Ochre,steel,group 09,crane,1200x1080x58
+BP-577,Rim post,topframe,16,8,machined steel,K.Steel,steel,group 09,hand,187x36x36
+BP-578,Lower side bar,topframe,4,2,dark steel,K.Frame,forged aluminium,group 09,hand,508x30x30
+BP-579,Upper side bar,topframe,4,2,dark steel,K.Frame,forged aluminium,group 09,hand,668x30x30
+BP-582,Brace rod,topframe,16,8,bright steel,K.Chrome,spring steel,group 09,hand,683x287x47
+BP-581,Brace ring,topframe,4,2,ochre,K.Ochre,steel,group 09,pocket,124x124x26
+BP-580,Bow,topframe,8,4,dark steel,K.Frame,forged aluminium,group 09,two-hand,1640x370x30
+BP-583,Neck plate,topframe,4,2,dark steel,K.Frame,forged aluminium,group 09,two-hand,1295x282x25
+BP-584,Tenon,topframe,8,4,ochre,K.Ochre,forged steel,group 09,hand,295x80x80
+D-20300,Dowel 20×300,topframe,2,1,ochre,K.Ochre,steel,Plain hardware,pocket,300x20x20
+BP-585,Neck end skin,topframe,4,2,dark steel,K.Frame,aluminium,group 09,two-hand,1500x302x265
+BP-586,Neck side skin,topframe,4,2,dark steel,K.Frame,aluminium,group 09,hand,740x265x5
+BP-588,Upper lead,topframe,2,1,black rubber,K.Rubber,copper and rubber,group 09,hand,1470x119x56
+BP-587,Intake sleeve,topframe,2,1,cockpit grey,K.Grey,aluminium,group 09,two-hand,1200x1060x660
+BP-511,Tail cone,fan,2,1,dark steel,K.Frame,cast aluminium,group 29,two-hand,310x310x93
+BP-512,Motor drum,fan,2,1,machined steel,K.Steel,aluminium,group 29,two-hand,314x314x238
+D-06040,Dowel 6×40,fan,8,4,bright steel,K.Chrome,hardened steel,Plain hardware,pocket,40x6x6
+BP-513,Core ring,fan,8,4,dark steel,K.Frame,silicon steel sheet,group 29,hand,281x281x20
+R-282,Spring ring Ø282,fan,2,1,bright steel,K.Chrome,spring steel,Plain hardware,hand,285x285x3
+BP-515,Coil,fan,24,12,copper,K.Copper,copper,group 29,pocket,110x34x33
+BP-516,Slot wedge,fan,24,12,off-white,K.Ivory,glass plastic,group 29,pocket,83x25x9
+BP-517,Coil ring,fan,2,1,motor green,K.MotorGreen,plastic with copper bars,group 29,hand,260x242x28
+BP-518,Seat ring,fan,2,1,dark steel,K.Frame,cast aluminium,group 29,crane,1080x1080x360
+BP-519,Guide vane,fan,20,10,bronze,K.Bronze,aluminium,group 29,hand,281x205x199
+BP-520,Hollow vane,fan,2,1,ochre,K.Ochre,aluminium,group 29,hand,313x205x69
+BP-521,Fan shaft,fan,2,1,bright steel,K.Chrome,hardened steel,group 29,hand,448x52x52
+BP-522,Magnet wheel,fan,2,1,dark steel,K.Frame,steel,group 29,hand,145x145x88
+BP-523,Magnet,fan,20,10,blue glass,K.BlueGlass,magnet steel,group 29,pocket,80x30x10
+BP-524,Magnet band,fan,2,1,cockpit grey,K.Grey,carbon composite,group 29,pocket,148x148x85
+BP-525,Spacer tube,fan,2,1,bronze,K.Bronze,aluminium,group 29,pocket,129x40x40
+OR-288,Round seal Ø288,fan,2,1,black rubber,K.Rubber,rubber,Plain hardware,hand,289x289x4
+BP-526,Motor cover,fan,2,1,dark steel,K.Frame,cast aluminium,group 29,hand,310x310x36
+BP-527,Fan disc,fan,2,1,dark steel,K.Frame,forged titanium,group 30,two-hand,301x299x153
+BP-528,Tab washer,fan,2,1,bronze,K.Bronze,soft steel,group 30,pocket,43x43x12
+BP-529,Fan nut,fan,2,1,ochre,K.Ochre,steel,group 30,pocket,42x36x18
+BP-530,Fan blade,fan,36,18,machined steel,K.Steel,carbon composite on a metal root,group 30,hand,367x149x101
+BP-531,Blade ring,fan,2,1,ochre,K.Ochre,titanium,group 30,hand,300x299x10
+BP-532,Spinner,fan,2,1,dark steel,K.Frame,glass composite,group 30,hand,310x310x168
+H-12160,Screw M12×160,fan,2,1,machined steel,K.Steel,steel,Plain hardware,pocket,172x19x19
+BP-533,Swirl mark,fan,2,1,off-white,K.Ivory,plastic film,group 30,pocket,215x191x110
+BP-534,Fan casing,fan,2,1,dark steel,K.Frame,aluminium,group 30,crane,1000x1000x230
+BP-535,Rub strip,fan,12,6,ochre,K.Ochre,soft plastic foam,group 30,hand,415x244x117
+BP-536,Intake lip,fan,2,1,cockpit grey,K.Grey,carbon composite,group 30,two-hand,1000x1000x174
+BP-537,Power cable,fan,2,1,black rubber,K.Rubber,copper and rubber,group 30,pocket,360x14x14
+BP-538,Power socket,fan,2,1,motor green,K.MotorGreen,aluminium and plastic,group 30,pocket,80x80x21
+BP-539,Tip sensor,fan,2,1,motor green,K.MotorGreen,steel and plastic,group 30,pocket,110x20x11
+BP-540,Sensor lead,fan,2,1,black rubber,K.Rubber,copper and rubber,group 30,pocket,176x12x5
+BP-541,Lifting eye,fan,4,2,ochre,K.Ochre,forged steel,group 30,pocket,82x60x34
+BP-631,Rail plate,shells,16,8,dark steel,K.Frame,aluminium,group 22,hand,952x121x6
+D-10024,Dowel 10×24,shells,32,16,bright steel,K.Chrome,hardened steel,Plain hardware,pocket,24x10x10
+BP-632,Hook,shells,24,12,ochre,K.Ochre,forged steel,group 22,pocket,117x84x10
+BP-633,Last hook,shells,8,4,ochre,K.Ochre,forged steel,group 22,pocket,129x84x10
+BP-635,Lock bar,shells,8,4,machined steel,K.Steel,steel,group 22,hand,764x115x10
+BP-634,Hairpin spring,shells,32,16,bright steel,K.Chrome,spring steel,group 22,pocket,43x27x22
+BP-636,Pillar,shells,24,12,machined steel,K.Steel,steel,group 22,pocket,14x14x12
+BP-668,Flat screw M6×12,shells,92,46,ochre,K.Ochre,steel,group 22,pocket,13x13x12
+BP-652-G,Groove strip,shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_e,hand,1850x178x42
+BP-652-S,Soft strip,shells,2,1,black rubber,K.Rubber,rubber,group 23,hand,1795x167x27
+BP-652-T,Tongue strip,shells,2,1,machined steel,K.Steel,aluminium,boosters_shells_e,hand,1850x178x70
+BP-641-F-R,"Quarter rib, upper",shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_e,two-hand,836x670x116
+BP-641-F-L,"Quarter rib, upper",shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_e,two-hand,836x670x116
+BP-642-F-R,"Quarter rib, lower",shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_e,two-hand,712x563x75
+BP-642-F-L,"Quarter rib, lower",shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_e,two-hand,712x563x75
+BP-637-F,Small claw,shells,8,4,machined steel,K.Steel,bronze,group 23,hand,54x44x42
+BP-638,Long tube,shells,16,8,machined steel,K.Steel,aluminium,group 23,hand,1609x28x28
+BP-639,Seam foot,shells,16,8,machined steel,K.Steel,aluminium,group 23,hand,480x94x20
+BP-647-F-R,Quarter bottom lip,shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_b,two-hand,622x517x188
+BP-647-F-L,Quarter bottom lip,shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_b,two-hand,622x517x188
+BP-654-R,Lower side panel,shells,4,2,off-white,K.Ivory,composite,boosters_shells_b,hand,733x231x189
+BP-654-L,Lower side panel,shells,4,2,off-white,K.Ivory,composite,boosters_shells_b,hand,733x231x189
+BP-655-R,Lower corner panel,shells,4,2,off-white,K.Ivory,composite,boosters_shells_b,hand,733x463x356
+BP-655-L,Lower corner panel,shells,4,2,off-white,K.Ivory,composite,boosters_shells_b,hand,733x463x356
+BP-656-F-R,Quarter end panel,shells,2,1,off-white,K.Ivory,composite,boosters_shells_b,hand,732x442x73
+BP-656-F-L,Quarter end panel,shells,2,1,off-white,K.Ivory,composite,boosters_shells_b,hand,732x442x73
+BP-648-F-R,Quarter bend strip,shells,2,1,dark steel,K.Frame,aluminium,group 23,hand,808x582x28
+BP-648-F-L,Quarter bend strip,shells,2,1,dark steel,K.Frame,aluminium,group 23,hand,808x582x28
+BP-650-F-R,Scooped side panel,shells,2,1,off-white,K.Ivory,composite,boosters_shells_a,hand,1123x316x90
+BP-650-F-L,Scooped side panel,shells,2,1,off-white,K.Ivory,composite,boosters_shells_a,hand,1123x316x90
+BP-651-R,Corner panel,shells,4,2,off-white,K.Ivory,composite,boosters_shells_a,hand,1160x456x436
+BP-651-L,Corner panel,shells,4,2,off-white,K.Ivory,composite,boosters_shells_a,hand,1160x456x436
+BP-652-R,Front panel,shells,2,1,off-white,K.Ivory,composite,boosters_shells_a,hand,1161x522x109
+BP-652-L,Front panel,shells,2,1,off-white,K.Ivory,composite,boosters_shells_a,hand,1161x522x109
+BP-640,Striker bar,shells,8,4,machined steel,K.Steel,aluminium,group 24,hand,952x103x24
+D-12024,Dowel 12×24,shells,32,16,bright steel,K.Chrome,hardened steel,Plain hardware,pocket,24x12x12
+BP-641,Lower shell's upper rib,shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_e,two-hand,1745x670x109
+BP-642,Lower shell's lower rib,shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_e,two-hand,1496x561x61
+BP-637,Claw,shells,24,12,machined steel,K.Steel,bronze,group 24,hand,60x54x52
+BP-647,Bottom lip,shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_b,two-hand,1249x517x188
+BP-656,Lower end panel,shells,2,1,off-white,K.Ivory,composite,boosters_shells_b,hand,889x732x73
+BP-648,Bend strip,shells,2,1,dark steel,K.Frame,aluminium,group 24,hand,1621x582x28
+BP-650-R,Side panel,shells,2,1,off-white,K.Ivory,composite,boosters_shells_a,hand,1160x316x91
+BP-650-L,Side panel,shells,2,1,off-white,K.Ivory,composite,boosters_shells_a,hand,1160x316x91
+BP-653,Slotted back panel,shells,2,1,off-white,K.Ivory,composite,boosters_shells_a,hand,1161x1051x109
+BP-664,Slot tray,shells,4,2,dark steel,K.Frame,composite,boosters_shells_a,hand,922x182x25
+BP-643,"Front rib, bottom",shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_d,two-hand,1786x570x60
+BP-644,"Front rib, top",shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_d,two-hand,1819x780x112
+BP-649,Top bend strip,shells,2,1,dark steel,K.Frame,aluminium,group 25,hand,1815x212x29
+BP-657-R,Top side panel,shells,4,2,off-white,K.Ivory,composite,boosters_shells_c,hand,1785x436x63
+BP-657-L,Top side panel,shells,4,2,off-white,K.Ivory,composite,boosters_shells_c,hand,1785x436x63
+BP-658-R,Top foot corner,shells,2,1,off-white,K.Ivory,composite,boosters_shells_c,hand,680x390x248
+BP-658-L,Top foot corner,shells,2,1,off-white,K.Ivory,composite,boosters_shells_c,hand,680x390x248
+BP-659,Top foot panel,shells,2,1,off-white,K.Ivory,composite,boosters_shells_c,hand,1086x678x57
+BP-660-R,"Creased corner, right",shells,2,1,off-white,K.Ivory,composite,boosters_shells_c,hand,1096x409x386
+BP-660-L,"Creased corner, left",shells,2,1,off-white,K.Ivory,composite,boosters_shells_c,hand,1096x409x386
+BP-661,Top front panel,shells,2,1,off-white,K.Ivory,composite,boosters_shells_c,hand,1111x1096x212
+BP-669,Quarter-turn stud,shells,64,32,ochre,K.Ochre,steel,group 25,pocket,18x18x16
+BP-645,"Back rib, bottom",shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_d,two-hand,1786x729x60
+BP-646,"Back rib, top",shells,2,1,dark steel,K.Frame,aluminium,boosters_shells_d,two-hand,1819x795x109
+BP-662-R,Top back corner,shells,2,1,off-white,K.Ivory,composite,boosters_shells_d,hand,1785x458x404
+BP-662-L,Top back corner,shells,2,1,off-white,K.Ivory,composite,boosters_shells_d,hand,1785x458x404
+BP-663,Slotted top panel,shells,2,1,off-white,K.Ivory,composite,boosters_shells_d,hand,1786x1111x118
+BP-665-F-R,Quarter top seal,shells,2,1,black rubber,K.Rubber,rubber,group 26,hand,845x356x16
+BP-665-F-L,Quarter top seal,shells,2,1,black rubber,K.Rubber,rubber,group 26,hand,845x356x16
+BP-665-FB-R,Quarter bottom seal,shells,2,1,black rubber,K.Rubber,rubber,group 26,hand,618x516x9
+BP-665-FB-L,Quarter bottom seal,shells,2,1,black rubber,K.Rubber,rubber,group 26,hand,618x516x9
+BP-665,Lower back top seal,shells,2,1,black rubber,K.Rubber,rubber,group 26,hand,1695x651x16
+BP-665-B,Lower back bottom seal,shells,2,1,black rubber,K.Rubber,rubber,group 26,hand,1242x516x9
+BP-665-T,Neck seal,shells,4,2,black rubber,K.Rubber,rubber,group 26,hand,1755x765x16
+BP-665-TF,Top front lower seal,shells,2,1,black rubber,K.Rubber,rubber,group 26,hand,1715x536x17
+BP-665-TB,Top back lower seal,shells,2,1,black rubber,K.Rubber,rubber,group 26,hand,1715x684x16
+BP-666,Grip cup,shells,16,8,black rubber,K.Rubber,rubber,group 26,hand,132x46x40
+BP-667,Fin stud,shells,8,4,ochre,K.Ochre,steel,group 26,hand,60x30x30
+BP-591,Floor plate,nose,2,1,dark steel,K.Frame,aluminium,boosters_nose_a,crane,1690x1490x15
+BP-592,Sleeve,nose,8,4,ochre,K.Ochre,cast steel,group 27,hand,190x150x104
+BP-595,Post,nose,8,4,machined steel,K.Steel,aluminium,group 27,two-hand,1155x40x40
+BP-593,Anti-rattle bush,nose,8,4,off-white,K.Ivory,plastic,group 27,pocket,146x87x87
+BP-594,Collar,nose,2,1,cockpit grey,K.Grey,aluminium,group 27,two-hand,1120x1120x142
+OR-1008,Round seal Ø1008,nose,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,1012x1012x19
+BP-599,Side rib,nose,16,8,cockpit grey,K.Grey,aluminium,boosters_nose_a,hand,1570x372x25
+BP-600,Stringer,nose,16,8,machined steel,K.Steel,aluminium,group 27,hand,1135x22x22
+BP-601,Throat hoop,nose,2,1,cockpit grey,K.Grey,aluminium,boosters_nose_a,two-hand,1120x1120x639
+BP-602,Middle hoop,nose,2,1,cockpit grey,K.Grey,aluminium,boosters_nose_a,two-hand,1068x956x922
+BP-603,Mouth hoop,nose,2,1,cockpit grey,K.Grey,aluminium,boosters_nose_a,two-hand,1088x945x612
+BP-604,Seam clip,nose,24,12,bright steel,K.Chrome,spring steel,group 27,pocket,44x19x16
+BP-596,Arch,nose,4,2,dark steel,K.Frame,forged aluminium,boosters_nose_a,crane,1810x1075x12
+BP-597,Arch tie,nose,4,2,machined steel,K.Steel,steel,group 27,hand,640x60x50
+BP-598,Lifting eye,nose,4,2,ochre,K.Ochre,forged steel,group 27,hand,250x135x30
+BP-608,Bird screen,nose,2,1,machined steel,K.Steel,stainless wire,group 27,hand,1054x874x10
+BP-605,Grille side,nose,4,2,ochre,K.Ochre,aluminium,boosters_nose_b,hand,1160x140x89
+BP-606,Grille rail,nose,4,2,ochre,K.Ochre,aluminium,boosters_nose_b,hand,1120x139x89
+BP-607,Intake vane,nose,6,3,dark steel,K.Frame,cast aluminium,boosters_nose_b,hand,920x130x100
+BP-610,Vent rail,nose,4,2,dark steel,K.Frame,aluminium,group 28,hand,909x95x35
+BP-611,Louvre,nose,10,5,dark steel,K.Frame,aluminium,boosters_nose_b,hand,950x157x74
+BP-609,Vent jamb,nose,4,2,dark steel,K.Frame,aluminium,group 28,hand,840x109x95
+BP-612,Link bar,nose,2,1,ochre,K.Ochre,aluminium,group 28,hand,650x48x10
+BP-613,Vent motor,nose,2,1,motor green,K.MotorGreen,steel and plastic,group 28,pocket,116x46x37
+BP-614,Motor bracket,nose,2,1,dark steel,K.Frame,steel,group 28,pocket,184x82x76
+BP-615,Air sensor,nose,2,1,motor green,K.MotorGreen,steel and plastic,group 28,pocket,64x58x28
+BP-616,Nose lead,nose,2,1,black rubber,K.Rubber,copper and rubber,group 28,hand,954x542x429
+BP-617,Outer side skin,nose,2,1,off-white,K.Ivory,aluminium,boosters_nose_c,crane,1583x1557x360
+BP-618,Inner side skin,nose,2,1,off-white,K.Ivory,aluminium,boosters_nose_c,crane,1583x1222x360
+BP-619,End strip,nose,6,3,off-white,K.Ivory,aluminium,group 28,hand,1124x150x6
+BP-620,Outer crown skin,nose,2,1,off-white,K.Ivory,aluminium,boosters_nose_c,two-hand,1582x591x527
+BP-621,Inner crown skin,nose,2,1,off-white,K.Ivory,aluminium,boosters_nose_c,two-hand,1582x529x496
+BP-622-R,End crown skin,nose,2,1,off-white,K.Ivory,aluminium,boosters_nose_c,two-hand,1129x780x204
+BP-622-L,End crown skin,nose,2,1,off-white,K.Ivory,aluminium,boosters_nose_c,two-hand,1129x780x204
+BP-623,Lid,nose,2,1,off-white,K.Ivory,aluminium,boosters_nose_c,two-hand,1480x1179x559
+BP-624-R,Cheek rib,nose,2,1,dark steel,K.Frame,aluminium,boosters_nose_b,hand,1480x520x35
+BP-624-L,Cheek rib,nose,2,1,dark steel,K.Frame,aluminium,boosters_nose_b,hand,1480x520x35
+BP-625,Cheek panel,nose,2,1,ochre,K.Ochre,aluminium,boosters_nose_b,two-hand,1025x1000x30
+BP-626,Cheek cap,nose,2,1,ochre,K.Ochre,aluminium,boosters_nose_b,two-hand,1000x655x482
+BP-671,Root spar,fins,2,1,dark steel,K.Frame,aluminium,group 31,two-hand,1230x220x181
+BP-672,Keyhole plate,fins,4,2,machined steel,K.Steel,steel,group 31,hand,216x105x58
+BP-679,Guide bush,fins,2,1,bronze,K.Bronze,bronze,group 31,pocket,30x24x24
+BP-681,Catch spring,fins,2,1,bright steel,K.Chrome,spring steel,group 31,pocket,32x21x21
+BP-680,Catch bolt,fins,2,1,bright steel,K.Chrome,hardened steel,group 31,pocket,129x31x31
+BP-682,Release bar,fins,2,1,ochre,K.Ochre,steel,group 31,pocket,242x32x20
+BP-673,Short rib,fins,2,1,dark steel,K.Frame,aluminium,group 31,hand,305x240x54
+BP-674,Middle rib,fins,2,1,dark steel,K.Frame,aluminium,group 31,hand,499x240x54
+BP-675,Long rib,fins,2,1,dark steel,K.Frame,aluminium,group 31,hand,660x240x54
+BP-676,Edge bar,fins,2,1,off-white,K.Ivory,composite with threaded inserts,group 31,two-hand,2043x561x152
+BP-677,Lower edge bar,fins,2,1,off-white,K.Ivory,composite,group 31,hand,561x486x152
+BP-678-F,"Skin, front",fins,2,1,off-white,K.Ivory,composite,group 31,two-hand,2106x774x49
+BP-678-B,"Skin, rear",fins,2,1,off-white,K.Ivory,composite,group 31,two-hand,2106x774x49
+BP-683,Drive rivet,fins,24,12,ochre,K.Ochre,aluminium,group 31,pocket,17x16x16
+BP-684,Tip,fins,2,1,ochre,K.Ochre,composite,group 31,hand,542x272x234
+BP-707,Neck upright,neck,4,4,dark steel,K.Frame,aluminium,group 32,hand,520x341x10
+BP-708,Neck rail,neck,2,2,dark steel,K.Frame,aluminium,group 32,two-hand,2020x38x10
+BP-709,Shelf,neck,1,1,dark steel,K.Frame,aluminium,group 32,two-hand,1120x582x85
+BP-710,Neck back skin,neck,1,1,off-white,K.Ivory,aluminium,group 32,two-hand,2040x560x328
+H-06012,Screw M6×12,neck,22,22,machined steel,K.Steel,steel,Plain hardware,pocket,16x9x9
+BP-711,Neck front skin,neck,1,1,off-white,K.Ivory,aluminium,group 32,two-hand,2040x530x311
+H-06050,Screw M6×50,neck,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,54x9x9
+BP-712,Roof clamp,neck,2,2,dark steel,K.Frame,steel,group 32,hand,160x125x70
+BP-713,Shelf stud,neck,4,4,ochre,K.Ochre,steel,group 32,pocket,54x28x28
+BP-691,Brow skin,brow,1,1,off-white,K.Ivory,aluminium,group 32,two-hand,2040x270x85
+BP-692,Hat bar,brow,4,4,dark steel,K.Frame,aluminium,group 32,hand,246x72x60
+BP-693,Catch spring,brow,1,1,bright steel,K.Chrome,spring steel,group 32,pocket,154x44x2
+BP-694,Catch pin,brow,1,1,machined steel,K.Steel,steel,group 32,pocket,87x12x12
+BP-695,Hanger stud,brow,4,4,ochre,K.Ochre,steel,group 32,pocket,24x22x22

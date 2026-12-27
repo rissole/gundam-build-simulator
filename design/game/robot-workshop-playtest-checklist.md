@@ -3,6 +3,33 @@
 Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 
+## Booster clamp bands, 2026-12-27
+
+Load **Booster clamp bands** (`./play.command -- --stage=booster_bands`). The page opens on STEP 1 OF 10. Chapter **Booster clamp bands**. Stage text “Build and pin the two clamp bands on the workbenches.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 10 · Eight shoes | Hang the strap on Workbench 2 and fit the other half. Tilt the band to pin four shoes to each half. | Can you tell which half to collect after hanging the first? |
+| ☐ STEP 2 OF 10 · Spring link | Slide the cup and ten springs onto the pull rod, then lock the nuts against the washer. | Can you find the first spring seat on the rod? |
+| ☐ STEP 3 OF 10 · Three hinges | Join the straps and fit the cradle and claw. Secure each hinge pin with a split pin. | Can you reach each split pin from the bench front? |
+| ☐ STEP 4 OF 10 · Handle | Fit the rails around the pull rod. Tilt the band to drive the crank pin, fit both pivots and screw on the grips. | Can you tell which side to tilt up for the crank pin? |
+| ☐ STEP 5 OF 10 · Snap it shut | Swing the handle open and shut, then push in the safety pin. | Does the handle make the pin position clear? |
+| ☐ STEP 6 OF 10 · Eight shoes | Hang the strap on Workbench 1. Swap for a finished band or fit the other half and pin on the shoes. | Is the choice to build or swap clear before fitting the second half? |
+| ☐ STEP 7 OF 10 · Spring link | Slide the cup and ten springs onto the pull rod, then lock the nuts against the washer. | Does stacking the springs on the second band still feel worthwhile? |
+| ☐ STEP 8 OF 10 · Three hinges | Join the straps and fit the cradle and claw. Secure each hinge pin with a split pin. | Are both rear hinge locations clear? |
+| ☐ STEP 9 OF 10 · Handle | Fit the rails around the pull rod. Tilt the band to drive the crank pin, fit both pivots and screw on the grips. | Can you reach both grips on Workbench 1? |
+| ☐ STEP 10 OF 10 · Snap it shut | Swing the handle open and shut, then push in the safety pin. | Does the second band stay where you expect after saving and loading? |
+
+New stock names “BP-301 · Strap half”, “BP-302 · Shoe”, “D-08060 · Dowel 8×60”, “BP-306 · Pull rod”, “BP-307 · Spring cup”, “BP-308 · Cup spring”, “N-24 · Nut M24”, “BP-303 · Handle cradle”, “BP-304 · Claw”, “BP-305 · Hinge pin”, “P-03025 · Split pin 3×25”, “BP-309 · Handle rail”, “D-20055 · Dowel 20×55”, “BP-310 · Pivot screw”, “BP-311 · Grip”, “BP-312 · Safety pin”.
+
+New names and actions “Booster clamp band”, “Finished band”, “Swap”, “Clamp handle”, “clamp handle”, “Swing the clamp handle open”, “Snap the clamp handle shut”.
+
+New refusals “Swing the clamp handle open and shut first.” “Close the clamp handle before fitting the pin.” “Leave the clamp band on the workbench.” “Finish the first clamp band.” “Finish fitting the clamp handle.” “Leave the pinned clamp band on the workbench.”
+
+New stage checks “Pin the clamp band on the workbench.” “Clear a workbench for the clamp band.” The save validator reports “Invalid clamp handle state.” Existing Swap errors “Return the %s to stock first.” and “Empty a pocket for the %s first.” also cover the second band.
+
+The spring link is a separate step for each workbench. The 16 keeper parts per band wait for engine installation. The existing compact backpack still follows both bands. As usual for incompatible changes, loading an older workshop save discards it without a backup. No player save was opened by the tests. Appearance and player experience are unreviewed.
+
 ## Knee crossover and cable guard, 2026-12-27
 
 Load **Left-leg construction** (`./play.command -- --stage=left_leg_build`). In the **Left-leg construction** chapter, check these in order.
@@ -79,6 +106,9 @@ From the review of aisles 1, 3 and 4 (batch 22), small, not fixed:
 
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
+
+- [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
+- [Booster clamp bands](#booster-clamp-bands-2026-12-27) has ten open bench checks.
 
 - [Power core on its rig — 2026-12-25](#power-core-on-its-rig--2026-12-25): 4 open (lid clamps with a grip and two buttons, the crane's yoke, INSERT now glows; new text)
 - [Crane teleporter — 2026-12-26](#crane-teleporter--2026-12-26): 4 open (the pad, rail and large button in place of the crane console; 2 questions; "console" is "teleporter" in 6 lines)

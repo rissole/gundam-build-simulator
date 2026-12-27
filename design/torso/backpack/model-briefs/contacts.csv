@@ -33,11 +33,11 @@ group,part_no,other_group,other_part_no,kind,where_and_size_mm,axes,count
 01,BP-203,15,BP-416,flat,"faces +X at X 870.0, Y 51..150, Z -141..141 (about 72% of that rectangle); the same again at Y -100.5 Z 0",Booster,2
 01,BP-203,15,BP-416,flat,"faces +Y at Y 50.0, X 870..900, Z -141..141",Booster,1
 01,BP-203,15,BP-416,flat,"faces -Y at Y -50.0, X 870..900, Z -141..141",Booster,1
-01,BP-208,02,BP-212,flat,"faces -Z at Z -340.0, X -628..628, Y 222..360 (about 10% of that rectangle)",Booster,1
+01,BP-208,02,BP-212,flat,"faces -Z at Z -340.0, X -628..628, Y 222..360 (about 9% of that rectangle)",Booster,1
 01,BP-208,10,BP-313,flat,"faces +Y at Y 360.0, X -344..-287, Z 105..135 (about 89% of that rectangle); the same again at X 315.5 Z 120",Booster,2
 01,BP-208,hardware,R-80,flat,"faces +Z at Z 165.0, X -24.6..24.6, Y 298..306 (about 68% of that rectangle)",Booster,1
 01,BP-208,hardware,R-80,flat,"faces +Z at Z 165.0, X 30..42, Y 310.6..360 (about 76% of that rectangle); the same again at X -36 Y 335.3",Booster,2
-01,BP-209,02,BP-212,flat,"faces -Z at Z -340.0, X -628..628, Y -480..-222 (about 7% of that rectangle)",Booster,1
+01,BP-209,02,BP-212,flat,"faces -Z at Z -340.0, X -628..628, Y -480..-222 (about 6% of that rectangle)",Booster,1
 01,BP-209,10,BP-313,flat,"faces -Y at Y -480.0, X -313..-256, Z 105..135 (about 89% of that rectangle); the same again at X 284.5 Z 120",Booster,2
 01,BP-209,10,BP-315,flat,"faces -Y at Y -480.0, disc Ø14.0, centre X -270, Z 120; the same again at X 270 Z 120",Booster,2
 01,BP-210,02,BP-212,round,"Ø552.0 in Ø553.6, axis along Z through X 0.0, Y 0.0, Z -351..-340",Booster,1
@@ -93,10 +93,10 @@ group,part_no,other_group,other_part_no,kind,where_and_size_mm,axes,count
 02,BP-234,04,BP-176,round,"Ø22.2 round Ø21.6, axis along Y through X 0.0, Z -1000.0, Y -330..-306; the same again at X 0 Z -1000 Y 306..330",Booster,2
 02,BP-235,04,BP-184,flat,"faces (-0.866, -0.500, 0.000) at -318.5 along it, disc Ø24.0, centre X 275.8, Y 159.2, Z -1190",Booster,1
 02,BP-235,04,BP-184,round,"Ø25.0 round Ø24.0, axis (0.866, 0.500, 0.000) from (X 261.5, Y 151, Z -1190) to (X 275.4, Y 159, Z -1190)",Booster,1
-02,BP-237,23,BP-637-F,flat,"faces +Z at Z -535.0, X -367.8..-328.8, Y 328.8..367.8 (about 31% of that rectangle); the same again at X 348.3 Y 348.3",Booster,2
-02,BP-237,23,BP-637-F,flat,"faces -Z at Z -565.0, X -367.8..-328.8, Y 328.8..367.8 (about 31% of that rectangle); the same again at X 348.3 Y 348.3",Booster,2
-02,BP-237,24,BP-637,flat,"faces +Z at Z -535.0, X -373.9..-316.8, Y -373.9..-316.8 (about 32% of that rectangle); the same again at X 345.3 Y -345.3",Booster,2
-02,BP-237,24,BP-637,flat,"faces -Z at Z -565.0, X -373.9..-316.8, Y -373.9..-316.8 (about 32% of that rectangle); the same again at X 345.3 Y -345.3",Booster,2
+02,BP-237,23,BP-637-F,flat,"faces +Z at Z -535.0, X -368.1..-328.8, Y 328.8..368.1 (about 37% of that rectangle); the same again at X 348.4 Y 348.4",Booster,2
+02,BP-237,23,BP-637-F,flat,"faces -Z at Z -565.0, X -368.1..-328.8, Y 328.8..368.1 (about 37% of that rectangle); the same again at X 348.4 Y 348.4",Booster,2
+02,BP-237,24,BP-637,flat,"faces +Z at Z -535.0, X -373.9..-316.8, Y -373.9..-316.8 (about 28% of that rectangle); the same again at X 345.4 Y -345.4",Booster,2
+02,BP-237,24,BP-637,flat,"faces -Z at Z -565.0, X -373.9..-316.8, Y -373.9..-316.8 (about 28% of that rectangle); the same again at X 345.4 Y -345.4",Booster,2
 02,BP-241,04,BP-185,flat,"faces +Z at Z -914.2, ring Ø15.0 with Ø11.0 inside, centre X 141.1, Y 141.1",Booster,1
 03,BP-156,07,BP-276,flat,"faces (0.151, -0.030, -0.988) at 2012.9 along it, 874x874, X -470.2..397.7, Y -429.7..444, Z -2121.7..-1964",Booster,1
 03,BP-159,04,BP-180,flat,"faces (0.707, 0.707, 0.000) at 272.0 along it, ring Ø50.0 with Ø44.0 inside, centre X 192.3, Y 192.3, Z -1288",Booster,1
@@ -332,25 +332,27 @@ group,part_no,other_group,other_part_no,kind,where_and_size_mm,axes,count
 10,BP-306,hardware,W-24,round,"Ø23.6 in Ø24.4, axis (0.999, -0.041, 0.000) from (X 176, Y -574.6, Z 190) to (X 180, Y -574.8, Z 190)",Booster,1
 10,BP-308,hardware,W-24,flat,"faces (0.999, -0.041, 0.000) at 199.4 along it, ring Ø41.0 with Ø28.6 inside, centre X 176, Y -574.6, Z 190",Booster,1
 10,BP-309,hardware,D-20055,round,"Ø20.0 round Ø20.0, axis along Z through X 3.4, Y -567.5, Z 163..175; the same again at X 3.4 Y -567.5 Z 205..217",Booster,2
-11,BP-321,32,BP-691,flat,"faces -Z at Z 12700.0, X 1016..1020, Y -1700..-1510; the same again at X -1018 Y -1605",Robot,2
+11,BP-321,32,BP-691,flat,"faces -Z at Z 12700.0, X 1016..1020, Y -1688..-1530 (about 87% of that rectangle); the same again at X -1018 Y -1609",Robot,2
 11,BP-321,32,BP-692,flat,"faces -Z at Z 12700.0, X 280..320, Y -1700..-1510; the same again at X 880 Y -1605",Robot,2
 11,BP-321,32,BP-694,flat,"faces -Z at Z 12712.5, disc Ø12.0, centre X 0, Y -1560",Robot,1
 11,BP-321,32,BP-694,round,"Ø13.6 round Ø12.0, axis along Z through X 0.0, Y -1560.0, Z 12700..12712.5",Robot,1
 11,BP-321,32,BP-695,flat,"faces -Z at Z 12712.5, disc Ø10.0, centre X 300, Y -1605; the same again at X 880 Y -1605",Robot,2
 11,BP-321,32,BP-695,round,"Ø10.0 round Ø10.0, axis along Z through X 300.0, Y -1605.0, Z 12700..12712; the same again at X 880 Y -1605 Z 12700..12712",Robot,2
 11,BP-322,12,BP-348,flat,"faces +X at X 855.0, Y -1530..-1510, Z 12860..12910",Robot,1
-11,BP-322,12,BP-348,flat,"faces +Y at Y -1510.0, X 760..1000, Z 12720..12975",Robot,1
+11,BP-322,12,BP-348,flat,"faces +Y at Y -1510.0, X 760..1000, Z 12720..12990",Robot,1
 11,BP-322,12,BP-348,flat,"faces +Z at Z 12860.0, X 855..905, Y -1530..-1510 (about 83% of that rectangle)",Robot,1
 11,BP-322,12,BP-348,flat,"faces -X at X 905.0, Y -1530..-1510, Z 12860..12910",Robot,1
 11,BP-322,12,BP-348,flat,"faces -Z at Z 12910.0, X 855..905, Y -1530..-1510 (about 83% of that rectangle)",Robot,1
 11,BP-322,12,BP-350,flat,"faces -Y at Y -1530.0, X 870..890, Z 12830..12975 (about 70% of that rectangle)",Robot,1
+11,BP-322,32,BP-691,flat,"faces -Z at Z 12700.0, X 1016..1020, Y -1530..-1510; the same again at X -1018 Y -1520",Robot,2
 11,BP-322,hardware,D-20190,round,"Ø20.0 round Ø20.0, axis along Y through X 2170.0, Z 12780.0, Y -1530..-1510; the same again at X 2270 Z 12900 Y -1530..-1510",Robot,2
 11,BP-324-R,12,BP-325,round,"Ø174.0 round Ø174.0, axis along Z through X 2450.0, Y -1620.0, Z 12700..12790; the same again at X 2450 Y -1620 Z 12910..13000",Robot,2
 11,BP-324-R,14,BP-377,flat,"faces +Z at Z 13000.0, ring Ø210.0 with Ø174.0 inside, centre X 2450, Y -1620",Robot,1
 11,BP-324-R,17,BP-452,flat,"faces +Z at Z 13000.0, X 2180..2260, Y -1688..-1540",Robot,1
 11,BP-324-R,hardware,D-20190,round,"Ø20.0 round Ø20.0, axis along Y through X 2170.0, Z 12780.0, Y -1688..-1530; the same again at X 2270 Z 12900 Y -1688..-1530",Robot,2
+11,BP-326,32,BP-691,flat,"faces -Z at Z 12700.0, X 1016..1020, Y -1700..-1688; the same again at X -1018 Y -1694",Robot,2
 11,BP-326,hardware,D-20190,round,"Ø20.0 round Ø20.0, axis along Y through X 2170.0, Z 12780.0, Y -1700..-1688; the same again at X 2270 Z 12900 Y -1700..-1688",Robot,2
-11,BP-327,12,BP-348,flat,"faces +Y at Y -1510.0, X 760..1000, Z 12975..12990",Robot,1
+11,BP-327,12,BP-348,flat,"faces +Y at Y -1510.0, X 760..960, Z 12975..12990",Robot,1
 11,BP-327,12,BP-350,flat,"faces +X at X 869.0, Y -1559.7..-1530, Z 12975..12990 (about 80% of that rectangle)",Robot,1
 11,BP-327,12,BP-350,flat,"faces -X at X 891.0, Y -1559.7..-1530, Z 12975..12990 (about 80% of that rectangle)",Robot,1
 11,BP-327,12,BP-350,flat,"faces -Y at Y -1530.0, X 870..890, Z 12975..12990 (about 81% of that rectangle)",Robot,1
@@ -368,7 +370,7 @@ group,part_no,other_group,other_part_no,kind,where_and_size_mm,axes,count
 11,BP-329-R,12,BP-355-R,flat,"faces (0.000, -0.836, -0.549) at -5254.4 along it, 20x440.4, X 210..230, Y -2326..-2084, Z 12732..13100",Robot,1
 11,BP-329-R,12,BP-356,flat,"faces +Y at Y -1550.0, X 210..230, Z 14240..14800",Robot,1
 11,BP-329-R,12,BP-357,flat,"faces +Z at Z 14860.0, X 210..230, Y -2158..-1560",Robot,1
-11,BP-329-R,12,BP-361,flat,"faces -Y at Y -2350.0, X 210..230, Z 13107..14800",Robot,1
+11,BP-329-R,12,BP-361,flat,"faces -Y at Y -2350.0, X 210..230, Z 13107..14800 (about 82% of that rectangle)",Robot,1
 11,BP-329-R,16,BP-444,flat,"faces -X at X 210.0, Y -1800..-1711, Z 13262..13298",Robot,1
 11,BP-329-R,16,BP-450,flat,"faces -X at X 210.0, Y -2292..-2248, Z 13255..13765",Robot,1
 11,BP-329-R,16,BP-463,flat,"faces -X at X 210.0, Y -1800..-1711, Z 13722..13758",Robot,1
@@ -556,15 +558,24 @@ group,part_no,other_group,other_part_no,kind,where_and_size_mm,axes,count
 18,BP-500,19,BP-505,flat,"faces +Y at Y -2923.5, ring Ø22.0 with Ø8.0 inside, centre X 330, Z 14237.5",Robot,1
 18,BP-509-R,19,BP-485-R,flat,"faces +Y at Y -2170.0, X 305..440, Z 14050..14180 (about 88% of that rectangle)",Robot,1
 19,BP-505,hardware,N-12,round,"Ø12.0 in Ø12.0, axis along X through Y -2930.0, Z 14237.5, X 708..718",Robot,1
+20,BP-722,21,BP-744,flat,"faces +X at X 542.5, ring Ø99.0 with Ø88.0 inside, centre Y -2100, Z 13350",Robot,1
+20,BP-722,21,BP-744,round,"Ø99.6 round Ø99.0, axis along X through Y -2100.0, Z 13350.0, X 543.5..569.5",Robot,1
 20,BP-722,hardware,OR-120,flat,"faces -X at X 568.0, ring Ø149.0 with Ø133.0 inside, centre Y -2100, Z 13350",Robot,1
 20,BP-723-R,21,BP-736-R,round,"Ø22.4 round Ø21.0, axis (0.000, 0.995, -0.100) from (X 645, Y -2185.6, Z 13358.6) to (X 645, Y -2169.7, Z 13357)",Robot,1
 20,BP-723-R,21,BP-736-R,round,"Ø22.4 round Ø21.0, axis (0.987, -0.012, -0.160) from (X 1797.4, Y -2966.8, Z 14135.9) to (X 1813.2, Y -2967, Z 14133.3)",Robot,1
+20,BP-724,21,BP-744,flat,"faces +Y at Y -2093.0, X 573..578, Z 13360..13365 (about 85% of that rectangle)",Robot,1
+20,BP-724,21,BP-744,flat,"faces +Z at Z 13365.0, X 573..578, Y -2107..-2093 (about 85% of that rectangle)",Robot,1
+20,BP-724,21,BP-744,flat,"faces -Y at Y -2107.0, X 573..578, Z 13360..13365 (about 85% of that rectangle)",Robot,1
+20,BP-724,21,BP-744,flat,"faces -Z at Z 13360.0, X 573..578, Y -2107..-2093 (about 85% of that rectangle)",Robot,1
+20,BP-724,21,BP-744,round,"Ø12.0 in Ø13.0, axis along X through Y -2100.0, Z 13380.0, X 573..578; the same again at Y -2128.5 Z 13359.3 X 573..578 / Y -2117.6 Z 13325.7 X 573..578 / Y -2082.4 Z 13325.7 X 573..578 / Y -2071.5 Z 13359.3 X 573..578",Robot,5
 20,BP-724,hardware,R-100,flat,"faces (0.000, 0.997, -0.075) at -3959.8 along it, ring Ø99.0 with Ø86.0 inside, centre X 1882.3, Y -2912, Z 14117.9",Robot,1
 20,BP-724,hardware,R-100,flat,"faces +Y at Y -1129.0, ring Ø99.0 with Ø86.0 inside, centre X 350, Z 12820",Robot,1
 20,BP-724,hardware,R-100,flat,"faces -X at X 589.0, ring Ø99.0 with Ø86.0 inside, centre Y -2100, Z 13350",Robot,1
+20,BP-732-R,21,BP-744,flat,"faces +X at X 528.0, disc Ø21.0, centre Y -2100, Z 13350",Robot,1
 20,BP-735-R,21,BP-734,round,"Ø180.6 round Ø179.0 (flat strips), axis along Y through X 350.0, Z 12820.0, Y -2050..-2030, over 145° of the circle",Robot,1
-20,BP-744,21,BP-732-R,flat,"faces -X at X 527.0, disc Ø21.0, centre Y -2100, Z 13350",Robot,1
-20,BP-744,hardware,R-100,flat,"faces +X at X 569.5, ring Ø99.0 with Ø86.0 inside, centre Y -2100, Z 13350",Robot,1
+20,BP-737,21,BP-736-R,round,"Ø22.0 round Ø21.0, axis (0.000, 0.995, -0.100) from (X 645, Y -2263.2, Z 13366.3) to (X 645, Y -2195.5, Z 13359.6)",Robot,1
+20,BP-737,21,BP-736-R,round,"Ø22.0 round Ø21.0, axis (0.987, -0.012, -0.160) from (X 1727.2, Y -2966, Z 14147.2) to (X 1787.5, Y -2966.7, Z 14137.5)",Robot,1
+21,BP-744,hardware,R-100,flat,"faces +X at X 569.5, ring Ø99.0 with Ø86.0 inside, centre Y -2100, Z 13350",Robot,1
 22,BP-631,23,BP-641-F-L,flat,"faces (0.998, 0.000, 0.071) at -883.4 along it, 68x67, X -845.1..-840.4, Y 12..80, Z -639.8..-573",Booster,1
 22,BP-631,23,BP-641-F-R,flat,"faces (-0.998, 0.000, 0.071) at -883.4 along it, 68x67, X 840.4..845.1, Y 12..80, Z -639.8..-573",Booster,1
 22,BP-631,23,BP-650-F-L,flat,"faces (-0.998, 0.000, -0.071) at 907.4 along it, 121x952, X -869..-801.8, Y 9..130, Z -1524.3..-574.7",Booster,1
@@ -599,9 +610,11 @@ group,part_no,other_group,other_part_no,kind,where_and_size_mm,axes,count
 22,BP-668,23,BP-641-F-R,round,"Ø6.0 in Ø6.4, axis (0.000, 0.996, -0.088) from (X 75, Y 662.1, Z -548.5) to (X 75, Y 669, Z -549.2); the same again at (X 375, Y 662.1, Z -548.5)",Booster,2
 22,BP-668,23,BP-641-F-R,round,"Ø6.0 in Ø6.4, axis (0.703, 0.703, -0.112) from (X 566.8, Y 609.3, Z -548.2) to (X 571.7, Y 614.2, Z -548.9); the same again at (X 811.6, Y 364.5, Z -548.2)",Booster,2
 22,BP-668,23,BP-641-F-R,round,"Ø6.0 in Ø6.4, axis (0.998, 0.000, -0.071) from (X 864.3, Y 178.4, Z -548.8) to (X 871.3, Y 178.4, Z -549.3); the same again at (X 864.3, Y 273.9, Z -548.8)",Booster,2
-22,BP-668,23,BP-650-F-L,flat,"faces (-0.998, 0.000, -0.071) at 907.4 along it, 12.3x12.3, X -853.5..-852.6, Y 105.8..118.2, Z -806.2..-794; the same again at middle X -835.4 Y 112 Z -1049.5 / middle X -817.8 Y 112 Z -1298.9",Booster,3
+22,BP-668,23,BP-650-F-L,flat,"faces (-0.998, 0.000, -0.071) at 907.4 along it, 12.3x12.3, X -853.5..-852.6, Y 105.8..118.2, Z -806.2..-794; the same again at middle X -817.8 Y 112 Z -1298.9",Booster,2
+22,BP-668,23,BP-650-F-L,flat,"faces (-0.998, 0.000, -0.071) at 907.4 along it, 12.8x11.4, X -835.8..-835, Y 105.6..118.4, Z -1055.6..-1044.3",Booster,1
 22,BP-668,23,BP-650-F-L,flat,"faces (-0.998, 0.000, -0.071) at 907.4 along it, disc Ø6.0, centre X -853.1, Y 112, Z -800.1; the same again at X -835.4 Y 112 Z -1049.5 / X -817.8 Y 112 Z -1298.9",Booster,3
-22,BP-668,23,BP-650-F-R,flat,"faces (0.998, 0.000, -0.071) at 907.4 along it, 12.3x12.3, X 817.3..818.2, Y 105.8..118.2, Z -1305..-1292.7; the same again at middle X 835.4 Y 112 Z -1049.5 / middle X 853.1 Y 112 Z -800.1",Booster,3
+22,BP-668,23,BP-650-F-R,flat,"faces (0.998, 0.000, -0.071) at 907.4 along it, 12.3x12.3, X 817.3..818.2, Y 105.8..118.2, Z -1305..-1292.7; the same again at middle X 853.1 Y 112 Z -800.1",Booster,2
+22,BP-668,23,BP-650-F-R,flat,"faces (0.998, 0.000, -0.071) at 907.4 along it, 12.8x11.4, X 835..835.8, Y 105.6..118.4, Z -1055.6..-1044.3",Booster,1
 22,BP-668,23,BP-650-F-R,flat,"faces (0.998, 0.000, -0.071) at 907.4 along it, disc Ø6.0, centre X 817.8, Y 112, Z -1298.9; the same again at X 835.4 Y 112 Z -1049.5 / X 853.1 Y 112 Z -800.1",Booster,3
 22,BP-668,24,BP-641,round,"Ø6.0 in Ø6.4, axis (0.000, 0.996, 0.088) from (X -375, Y -669, Z -549.2) to (X -375, Y -662.1, Z -548.5); the same again at (X 375, Y -669, Z -549.2)",Booster,2
 22,BP-668,24,BP-641,round,"Ø6.0 in Ø6.4, axis (0.703, -0.703, -0.112) from (X 566.8, Y -609.3, Z -548.2) to (X 571.7, Y -614.2, Z -548.9); the same again at (X 811.6, Y -364.5, Z -548.2)",Booster,2
@@ -675,16 +688,16 @@ group,part_no,other_group,other_part_no,kind,where_and_size_mm,axes,count
 23,BP-654-R,24,BP-648,flat,"faces (-0.969, 0.000, -0.246) at 1161.3 along it, 216.8x8.4, X -804.1..-802.1, Y -225.8..-9, Z -1562.9..-1554.8",Booster,1
 23,BP-654-R,24,BP-648,flat,"faces (0.969, 0.000, 0.246) at -1157.3 along it, 85.8x7.3, X -800.3..-798.5, Y -225.8..-140, Z -1560.9..-1553.8",Booster,1
 23,BP-654-R,26,BP-667,round,"Ø19.0 round Ø18.0, axis along X through Y 70.0, Z -1850.0, X 722.8..731.7",Booster,1
-23,BP-655-L,24,BP-647,flat,"faces (-0.115, 0.115, -0.987) at 2157.6 along it, 275.8x276.7, X 339..616.6, Y -519.7..-244.8, Z -2318.9..-2255.3",Booster,1
-23,BP-655-L,24,BP-647,flat,"faces (-0.698, 0.698, 0.163) at -969.4 along it, 390.3x8.2, X 339..615.9, Y -517.9..-241, Z -2286.7..-2278.6",Booster,1
-23,BP-655-L,24,BP-647,flat,"faces (0.698, -0.698, -0.163) at 973.4 along it, 390.3x8.2, X 341.8..618.7, Y -520.7..-243.8, Z -2287.3..-2279.3",Booster,1
-23,BP-655-L,24,BP-648,flat,"faces (-0.698, 0.698, 0.163) at -969.4 along it, 499.4x7.1, X 445.3..799.3, Y -580.6..-226.6, Z -1561.6..-1554.6",Booster,1
-23,BP-655-L,24,BP-648,flat,"faces (0.698, -0.698, -0.163) at 973.4 along it, 499.5x8.2, X 448..802.1, Y -583.4..-229.3, Z -1563.3..-1555.2",Booster,1
-23,BP-655-R,24,BP-647,flat,"faces (-0.698, -0.698, -0.163) at 973.4 along it, 390.3x8.2, X -618.7..-341.8, Y -520.7..-243.8, Z -2287.3..-2279.3",Booster,1
-23,BP-655-R,24,BP-647,flat,"faces (0.115, 0.115, -0.987) at 2157.6 along it, 275.8x276.7, X -616.6..-339, Y -519.7..-244.8, Z -2318.9..-2255.3",Booster,1
-23,BP-655-R,24,BP-647,flat,"faces (0.698, 0.698, 0.163) at -969.4 along it, 390.3x8.2, X -615.9..-339, Y -517.9..-241, Z -2286.7..-2278.6",Booster,1
-23,BP-655-R,24,BP-648,flat,"faces (-0.698, -0.698, -0.163) at 973.4 along it, 499.5x8.2, X -802.1..-448, Y -583.4..-229.3, Z -1563.3..-1555.2",Booster,1
-23,BP-655-R,24,BP-648,flat,"faces (0.698, 0.698, 0.163) at -969.4 along it, 499.4x7.1, X -799.3..-445.3, Y -580.6..-226.6, Z -1561.6..-1554.6",Booster,1
+23,BP-655-L,24,BP-647,flat,"faces (-0.115, 0.115, -0.987) at 2157.6 along it, 275.9x276.7, X 339..616.7, Y -519.7..-244.8, Z -2319..-2255.3",Booster,1
+23,BP-655-L,24,BP-647,flat,"faces (-0.698, 0.698, 0.163) at -969.4 along it, 390.3x8.2, X 339..616, Y -517.9..-240.9, Z -2286.7..-2278.6",Booster,1
+23,BP-655-L,24,BP-647,flat,"faces (0.698, -0.698, -0.163) at 973.4 along it, 390.3x8.2, X 341.8..618.7, Y -520.7..-243.7, Z -2287.3..-2279.3",Booster,1
+23,BP-655-L,24,BP-648,flat,"faces (-0.698, 0.698, 0.163) at -969.4 along it, 499.5x7.1, X 445.3..799.4, Y -580.6..-226.5, Z -1561.6..-1554.6",Booster,1
+23,BP-655-L,24,BP-648,flat,"faces (0.698, -0.698, -0.163) at 973.4 along it, 499.6x8.2, X 448..802.2, Y -583.4..-229.2, Z -1563.3..-1555.2",Booster,1
+23,BP-655-R,24,BP-647,flat,"faces (-0.698, -0.698, -0.163) at 973.4 along it, 390.3x8.2, X -618.7..-341.8, Y -520.7..-243.7, Z -2287.3..-2279.3",Booster,1
+23,BP-655-R,24,BP-647,flat,"faces (0.115, 0.115, -0.987) at 2157.6 along it, 275.9x276.7, X -616.7..-339, Y -519.7..-244.8, Z -2319..-2255.3",Booster,1
+23,BP-655-R,24,BP-647,flat,"faces (0.698, 0.698, 0.163) at -969.4 along it, 390.3x8.2, X -616..-339, Y -517.9..-240.9, Z -2286.7..-2278.6",Booster,1
+23,BP-655-R,24,BP-648,flat,"faces (-0.698, -0.698, -0.163) at 973.4 along it, 499.6x8.2, X -802.2..-448, Y -583.4..-229.2, Z -1563.3..-1555.2",Booster,1
+23,BP-655-R,24,BP-648,flat,"faces (0.698, 0.698, 0.163) at -969.4 along it, 499.5x7.1, X -799.4..-445.3, Y -580.6..-226.5, Z -1561.6..-1554.6",Booster,1
 24,BP-637,25,BP-643,flat,"faces +Z at Z 495.7, X -697.4..-634.8, Y 334.8..397.4 (about 44% of that rectangle); the same again at X 666.1 Y 366.1",Booster,2
 24,BP-637,25,BP-643,flat,"faces -Z at Z 504.3, X -697.4..-634.8, Y 334.8..397.4 (about 44% of that rectangle); the same again at X 666.1 Y 366.1",Booster,2
 24,BP-637,25,BP-644,flat,"faces +Z at Z 1895.7, X -697.4..-634.8, Y 454.8..517.4 (about 44% of that rectangle); the same again at X 666.1 Y 486.1",Booster,2
@@ -703,21 +716,27 @@ group,part_no,other_group,other_part_no,kind,where_and_size_mm,axes,count
 24,BP-647,26,BP-665-B,flat,"faces (0.115, 0.115, -0.987) at 2163.2 along it, 281.9x284.9, X -621.1..-337.2, Y -525..-242, Z -2325.7..-2260.4",Booster,1
 24,BP-647,26,BP-665-B,flat,"faces (0.246, 0.000, -0.969) at 2070.6 along it, 11.2x235.9, X -620.9..-610, Y -244.9..-9, Z -2293.3..-2290.6",Booster,1
 24,BP-650-L,26,BP-667,round,"Ø19.0 round Ø18.0, axis along X through Y -70.0, Z -1050.0, X 836.2..841.6",Booster,1
-24,BP-664,26,BP-663,flat,"faces (0.000, -0.047, 0.999) at 1643.9 along it, 158x3.5, X -79..79, Y -785.6..-782.1, Z 1608.7..1608.9",Booster,1
+24,BP-664,26,BP-663,flat,"faces (-0.707, -0.033, 0.706) at 1193.2 along it, 6.8x50.2, X -79.2..-43.4, Y -787.3..-778.8, Z 1573.4..1608.9",Booster,1
+24,BP-664,26,BP-663,flat,"faces (-0.707, 0.033, -0.706) at -496.6 along it, 6.8x50.2, X -79.2..-43.4, Y -746.7..-738.2, Z 711.7..747.3",Booster,1
+24,BP-664,26,BP-663,flat,"faces (0.000, -0.047, 0.999) at 1643.9 along it, 87.2x3.5, X -43.6..43.6, Y -785.6..-782.1, Z 1608.7..1608.9",Booster,1
 24,BP-664,26,BP-663,flat,"faces (0.000, -0.999, -0.047) at 704.5 along it, 182x922, X -91..91, Y -781.6..-738.2, Z 700..1620.9",Booster,1
-24,BP-664,26,BP-663,flat,"faces (0.000, 0.047, -0.999) at -745.9 along it, 158x3.5, X -79..79, Y -743.4..-739.9, Z 711.7..711.9",Booster,1
-24,BP-664,26,BP-663,flat,"faces +X at X 79.0, Y -785.6..-739.9, Z 711.7..1608.9 (about 8% of that rectangle)",Booster,1
-24,BP-664,26,BP-663,flat,"faces -X at X -79.0, Y -785.6..-739.9, Z 711.7..1608.9 (about 8% of that rectangle)",Booster,1
+24,BP-664,26,BP-663,flat,"faces (0.000, 0.047, -0.999) at -745.9 along it, 87.2x3.5, X -43.6..43.6, Y -743.4..-739.9, Z 711.7..711.9",Booster,1
+24,BP-664,26,BP-663,flat,"faces (0.707, -0.033, 0.706) at 1193.2 along it, 6.8x50.2, X 43.4..79.2, Y -787.3..-778.8, Z 1573.4..1608.9",Booster,1
+24,BP-664,26,BP-663,flat,"faces (0.707, 0.033, -0.706) at -496.6 along it, 6.8x50.2, X 43.4..79.2, Y -746.7..-738.2, Z 711.7..747.3",Booster,1
+24,BP-664,26,BP-663,flat,"faces +X at X 79.0, Y -784..-741.6, Z 747.1..1573.5 (about 8% of that rectangle)",Booster,1
+24,BP-664,26,BP-663,flat,"faces -X at X -79.0, Y -784..-741.6, Z 747.1..1573.5 (about 8% of that rectangle)",Booster,1
 25,BP-643,26,BP-645,flat,"faces -Y at Y 0.6, X 823.3..862.3, Z 496..504; the same again at X -842.8 Z 500",Booster,2
 25,BP-644,26,BP-646,flat,"faces -Y at Y 0.6, X 828.6..878.6, Z 1896..1904; the same again at X -853.6 Z 1900",Booster,2
 25,BP-657-L,26,BP-645,flat,"faces (-1.000, 0.000, 0.012) at -888.0 along it, 34x34, X 893.6..894, Y -281.9..-247.9, Z 483.1..517.1",Booster,1
 25,BP-657-L,26,BP-646,flat,"faces (-1.000, 0.000, 0.012) at -888.0 along it, 34x34, X 909.9..910.3, Y -328..-294, Z 1883.1..1917.1",Booster,1
 25,BP-657-R,26,BP-645,flat,"faces (1.000, 0.000, 0.012) at -888.0 along it, 34x34, X -894..-893.6, Y -281.9..-247.9, Z 483.1..517.1",Booster,1
 25,BP-657-R,26,BP-646,flat,"faces (1.000, 0.000, 0.012) at -888.0 along it, 34x34, X -910.3..-909.9, Y -328..-294, Z 1883.1..1917.1",Booster,1
+25,BP-658-L,26,BP-665-TF,flat,"faces (0.349, -0.606, -0.715) at -697.5 along it, 391.8x4.9, X -853.1..-511.7, Y 343.9..542.3, Z 265.2..268.6",Booster,1
 25,BP-658-L,26,BP-666,flat,"faces (-0.023, 0.041, 0.999) at 751.7 along it, 117.3x67.7, X -780.1..-662.8, Y 449.4..517.1, Z 713.6..719",Booster,1
 25,BP-658-L,26,BP-666,flat,"faces (-0.874, -0.486, 0.000) at 328.3 along it, 6.1x46.1, X -664.9..-661.9, Y 514.1..519.5, Z 717.2..763.4",Booster,1
 25,BP-658-L,26,BP-666,flat,"faces (0.023, -0.041, -0.999) at -799.7 along it, 117.3x67.7, X -781.1..-663.9, Y 451.4..519.1, Z 761.6..767",Booster,1
 25,BP-658-L,26,BP-666,flat,"faces (0.874, 0.486, 0.000) at -462.3 along it, 6.1x46.1, X -782..-779, Y 449..454.3, Z 717.2..763.4",Booster,1
+25,BP-658-R,26,BP-665-TF,flat,"faces (-0.349, -0.606, -0.715) at -697.5 along it, 391.8x4.9, X 511.7..853.1, Y 343.9..542.3, Z 265.2..268.6",Booster,1
 25,BP-658-R,26,BP-666,flat,"faces (-0.023, -0.041, -0.999) at -799.7 along it, 117.3x67.7, X 663.9..781.1, Y 451.4..519.1, Z 761.6..767",Booster,1
 25,BP-658-R,26,BP-666,flat,"faces (-0.874, 0.486, 0.000) at -462.3 along it, 6.1x46.1, X 779..782, Y 449..454.3, Z 717.2..763.4",Booster,1
 25,BP-658-R,26,BP-666,flat,"faces (0.023, 0.041, 0.999) at 751.7 along it, 117.3x67.7, X 662.8..780.1, Y 449.4..517.1, Z 713.6..719",Booster,1

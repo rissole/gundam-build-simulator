@@ -67,7 +67,7 @@ DEMO_FIRST, DEMO_END = "foot", "chest"
 MACHINE_STAGES = {"joint_restraints": ("left_leg_dock", "right_leg_dock")}
 CANARY = "foot"
 DEFINITIONS = {"assembly-definitions.json", "pitch-actuator-definitions.json", "leg-prototype-definitions.json",
-               "robot-definitions.json", "foot-build-definitions.json", "leg-armour.json", "leg-wiring.json", "knee-cylinders.json", "core-build.json", "chest-build.json", "engine-build.json", "engine-fit.json"}
+               "robot-definitions.json", "foot-build-definitions.json", "leg-armour.json", "leg-wiring.json", "knee-cylinders.json", "core-build.json", "chest-build.json", "engine-build.json", "engine-fit.json", "band.json"}
 
 
 def git(*args: str) -> str:
@@ -405,7 +405,7 @@ def walk_result(name: str, tier: dict) -> str:
 
 GENERATORS = ("author_foot_sources", "author_workshop_blockout", "author_pitch_actuator", "author_leg_prototype",
               "author_foot_build", "author_hip_build", "author_orientation", "author_visual_models",
-              "author_core_build", "author_chest_build", "author_engine_build")
+              "author_core_build", "author_chest_build", "author_engine_build", "author_booster_parts", "author_band")
 
 
 def code_strings(path: Path) -> str:
@@ -635,6 +635,11 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
     commands = {str(o.get("command", "")) for o in objectives if not machine or o.get("machine") == machine}
     fits = not machine and any(o.get("op") in ("fit", "seat") for o in objectives)
     stage = stages[0] if stages else ""
+    if aid in ("booster_band_1", "booster_band_2"):
+        if aid == "booster_band_2" and index == 0:
+            return ROUTINE + "band_carry_test band_swap_test"
+        check = ("band_shoes_test", "band_link_test", "band_link_test", "band_grip_test", "band_grip_test")[index]
+        return ROUTINE + check + "  (same parts on the first band)"
     if machines & RIG_MACHINES and stage == "left_leg_build":
         return ROUTINE + "leg_rig_input_test leg_rig_dock_input_test  (every leg and foot rig control by desktop input)"
     if machines & RIG_MACHINES and stage == "right_leg_build":

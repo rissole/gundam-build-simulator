@@ -59,8 +59,10 @@ def ball(c, r, r0=0, half=None, n=12):
     if h: fs += [("soft", [pt(0, b0), pt(0, b1), pt(0, b1, r0), pt(0, b0, r0)]) for b0, b1 in zip(B, B[1:])]
     return Shape([a-r for a in c], [a+r for a in c], depth, fs)
 def prism(pts, axis, lo, hi):
-    """Plate with a convex outline. pts are (y,z) for axis 'x', (x,z) for 'y', (x,y) for 'z'. Use several for an outline that isn't convex."""
+    """Plate with a convex outline. pts are (y,z) for axis 'x', (x,z) for 'y', (x,y) for 'z'. Use several for an outline that isn't convex: the checks wouldn't see it, so it is refused."""
     k = "xyz".index(axis); at = lambda q, t: tuple([*q[:k], t, *q[k:]]); area = sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(pts, pts[1:]+pts[:1]))
+    for a, b in zip(pts, pts[1:]+pts[:1]):
+        if min(((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]))*(1 if area > 0 else -1) for q in pts) < -3e-4*math.dist(a, b): raise ValueError(f"prism outline isn't convex at {a} to {b}")
     E = []
     for a, b in zip(pts, pts[1:]+pts[:1]):
         m = math.dist(a, b); s = 1 if area > 0 else -1; E.append((-(b[1]-a[1])/m*s, (b[0]-a[0])/m*s, a))
@@ -68,6 +70,42 @@ def prism(pts, axis, lo, hi):
     def depth(p): return min(p[k]-lo, hi-p[k], min(u*(p[i]-a[0])+v*(p[j]-a[1]) for u, v, a in E))
     r = [[at(q, t) for q in pts] for t in (lo, hi)]; n = len(pts)
     return _hull(r[0]+r[1], depth, r+[[r[0][m], r[0][(m+1) % n], r[1][(m+1) % n], r[1][m]] for m in range(n)])
+def loft(*rings):
+    """A convex solid through rings of equally many points: what is forged with draft. Each side has to be flat."""
+    n = len(rings[0]); fs = [list(rings[0]), list(rings[-1])]+[[a[i], a[(i+1) % n], b[(i+1) % n], b[i]] for a, b in zip(rings, rings[1:]) for i in range(n)]; pts = [p for r in rings for p in r]; c = [sum(p[i] for p in pts)/len(pts) for i in range(3)]; H = []
+    for f in fs:
+        m = _unit(_cross([q-p for p, q in zip(f[0], f[1])], [q-p for p, q in zip(f[0], f[2])])); d = _dot(m, f[0]); H.append((m, d) if _dot(m, c) > d else (tuple(-v for v in m), -d))
+    def depth(p): return min(_dot(m, p)-d for m, d in H)
+    return _hull(pts, depth, fs)
+# Forged relief on a flat face (build-detail.md, "Structural metal"). at(u, v, h) gives the point h out of the face at u, v; everything starts 3 mm inside the face.
+DRAFT, SINK = .12, .003
+def rib(at, a, b, w, h, h2=None, swell=.008):
+    """A rib from a to b, w wide at its foot, h proud (h2 at b), its sides and ends drafted 7 degrees. swell: how far its foot spreads into the plate; 0 for a rail along an edge."""
+    n = math.dist(a, b); d = [(q-p)/n for p, q in zip(a, b)]; h2 = h if h2 is None else h2
+    def ring(e, ha, hb): return [at(p[0]+d[0]*(l*(e-DRAFT*z))-d[1]*k*(w/2+e-DRAFT*z), p[1]+d[1]*(l*(e-DRAFT*z))+d[0]*k*(w/2+e-DRAFT*z), z) for p, l, k, z in ((a, -1, -1, ha), (a, -1, 1, ha), (b, 1, 1, hb), (b, 1, -1, hb))]
+    return [loft(ring(0, -SINK, -SINK), ring(0, h, h2))]+([loft(ring(swell+SINK, -SINK, -SINK), ring(0, swell, swell))] if swell else [])
+def web(at, tri, h):
+    """A flat gusset in a corner of the frame, h proud."""
+    c = [sum(p[i] for p in tri)/3 for i in range(2)]; return loft([at(*p, -SINK) for p in tri], [at(*[m+(q-m)*.93 for q, m in zip(p, c)], h) for p in tri])
+
+def chunk(pts):
+    """The convex solid round a few points, 12 at most: for a rib that slants across a round wall, whose sides are never quite flat."""
+    fs = {}; c = [sum(p[i] for p in pts)/len(pts) for i in range(3)]
+    for t in itertools.combinations(range(len(pts)), 3):
+        a, b, q = (pts[i] for i in t); m = _cross([v-u for u, v in zip(a, b)], [v-u for u, v in zip(a, q)])
+        if _dot(m, m) < 1e-18: continue
+        m = _unit(m); d = _dot(m, a); m, d = (m, d) if _dot(m, c) > d else (tuple(-v for v in m), -d)
+        if all(_dot(m, p) > d-1e-7 for p in pts): fs[tuple(i for i, p in enumerate(pts) if _dot(m, p) < d+1e-7)] = (m, d)
+    def ring(on, m): _, u, v = _basis(m); mid = [sum(pts[i][j] for i in on)/len(on) for j in range(3)]; return [pts[i] for i in sorted(on, key=lambda i: math.atan2(_dot([x-y for x, y in zip(pts[i], mid)], v), _dot([x-y for x, y in zip(pts[i], mid)], u)))]
+    H = list(fs.values())
+    def depth(p): return min(_dot(m, p)-d for m, d in H)
+    return _hull(pts, depth, [ring(on, m) for on, (m, d) in fs.items()])
+
+def chain(rings):
+    """One solid through flat outlines of the same corners, one after the other, convex from each to the next: a rib that bends round a wall. As single lengths their shared faces leave slivers in a boolean."""
+    lengths = [chunk([*a, *b]) for a, b in zip(rings, rings[1:])]; deep = [c.depth for c in lengths]; inner = [set(r) for r in rings[1:-1]]
+    def depth(p): return max(d(p) for d in deep)
+    return _hull([p for r in rings for p in r], depth, [f for c in lengths for f in c.faces if not any(set(f) <= r for r in inner)])
 
 I3 = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
 def _mv(R, v): return (R[0][0]*v[0]+R[0][1]*v[1]+R[0][2]*v[2], R[1][0]*v[0]+R[1][1]*v[1]+R[1][2]*v[2], R[2][0]*v[0]+R[2][1]*v[1]+R[2][2]*v[2])
@@ -163,8 +201,9 @@ class Page:
 class Sub:
     """fits: pairs of part numbers meant to overlap, with why (a press fit, a squeezed seal). fixed: neighbours as Shapes. mount: the way the finished thing goes in, checked against fixed.
     moves: (name, part numbers that move, function of 0..1 giving an offset or a `turned`) checked against everything else in the sub-assembly, unless its fourth item names part numbers to leave out.
+    loads: (name, page, its pieces as Placed, way): what was built on the bench and goes in as one thing on that page. A bench page's own ways happen on the bench, never at the place they are drawn.
     borne: part numbers whose rest the check can't see, with the reason beside it in the module. down: which way is down where the work doesn't stand upright, e.g. {"rig": (0, -1, 0)} for one lying on its back."""
-    def __init__(s, name, title, numbers, room, pages, pieces, fits=(), fixed=(), mount=(), moves=(), view=(35, 20), units=1, borne=(), down=None): s.down = down or {}; s.borne, s.name, s.title, s.numbers, s.room, s.pages, s.pieces, s.fits, s.fixed, s.mount, s.moves, s.view, s.units = set(borne), name, title, numbers, room, pages, pieces, fits, fixed, mount, moves, view, units
+    def __init__(s, name, title, numbers, room, pages, pieces, fits=(), fixed=(), mount=(), moves=(), view=(35, 20), units=1, borne=(), down=None, loads=()): s.down = down or {}; s.loads = list(loads); s.borne, s.name, s.title, s.numbers, s.room, s.pages, s.pieces, s.fits, s.fixed, s.mount, s.moves, s.view, s.units = set(borne), name, title, numbers, room, pages, pieces, fits, fixed, mount, moves, view, units
     def waits(s, i): p = s.pages[i]; return list(p.waits) if p.waits is not None else ([s.pages[i-1].id] if i else [])
     def on(s, page): return [p for p in s.pieces if p.page == page.id]
 
@@ -250,13 +289,14 @@ def check(sub, quiet=False):
     every = [q for p in sub.pieces for q in p.placed]
     for q in every:
         if any(q.lo[i] < sub.room[2*i]-TOL or q.hi[i] > sub.room[2*i+1]+TOL for i in range(3)): bad.append(f"{q.key} {q.piece.name} leaves its room: {[round(v, 3) for v in q.lo+q.hi]}")
-    down, walls = [], [_Wall(w, f"neighbour {i+1}") for i, w in enumerate(sub.fixed)]; clash = set()
+    down, walls = [], [_Wall(w, f"neighbour {i+1}") for i, w in enumerate(sub.fixed)]; clash = set(); load = {id(getattr(q, "stands_for", q)): i for i, l in enumerate(sub.loads) for q in l[2]}
     for page in sub.pages:                                       # build it in order: each piece along its way in, then at rest
         for q in [q for p in sub.on(page) for q in p.placed]:
             way = [q.turn(o) for o in q.piece.way]
             for o in [*_steps(way), (0, 0, 0)]:
                 for b in down+(walls if page.where != "bench" else []):
                     if frozenset((q.key, b.key)) in fits or (q.key, b.key) in clash: continue
+                    if page.where == "bench" and any(o) and load.get(id(q), 0) != load.get(id(b), 0) and id(q) in load and id(b) in load: continue        # two things on the bench, drawn mated
                     v = meet(q, b, o, 250 if any(o) else 700)
                     if v: clash.add((q.key, b.key)); bad.append(f"{q.key} {q.piece.name} {'on its way in' if any(o) else 'in place'} cuts {v*1000:.0f} mm or more into {b.key}{' '+b.piece.name if hasattr(b, 'piece') else ''} at {[round(x, 3) for x in o]}")
             down.append(q)

@@ -77,13 +77,16 @@ def bake(kind,gltf,binary,meshes):
     im=Image.new('RGBA',(size,size));draw=ImageDraw.Draw(im)
     for _,face,color in sorted(triangles,key=lambda t:t[0]):draw.polygon([(256+(p[0]-cx)*scale,256-(p[1]-cy)*scale) for p in face],fill=color)
     im.resize((192,192),Image.Resampling.LANCZOS).save(output/(kind+'.png'))
+bands_only = "--bands-only" in sys.argv
 for kind,uid in source.items():
+    if bands_only:break
     name,node=nodes[uid];gltf,binary=glbs[name]
     offset=fs.record(uid)['node_offset']
     bake(kind,gltf,binary,[(node['mesh'],lambda p:tuple(a+b for a,b in zip(fs.rotate(offset['quaternion'],p),offset['position'])))])
 # The power core's, the chest's and the calf engine's kinds (author_core_parts.py, author_chest_parts.py, author_leg_engine.py), each from its own model node and, for a winding, its turns.
-count=len(source)
-for path in ('power-core/core-parts.json','chest/chest-parts.json','leg-engine/engine-parts.json'):
+count=0 if bands_only else len(source)
+for path in ('power-core/core-parts.json','chest/chest-parts.json','leg-engine/engine-parts.json','boosters/band.json'):
+    if bands_only and not path.startswith('boosters/'):continue
     core=json.loads((ASSETS/path).read_text());count+=len(core['parts'])
     files={name:read(ASSETS/path.removeprefix('res://assets/')) for name,path in core['models'].items()}
     first={}

@@ -29,17 +29,17 @@ For both arms 186 pieces, 44 part numbers, 13 pages, about 42 minutes by the kit
 Right arm, with the README's shapes for spine, engine and armour, and the real swivel drive: hanging it from 0.5 m outside; the post dropped 1.5 m; swing 0 to 48° past both beams, eyes, spine and chest; each cap opening to 92° and its bolt falling away; 14° of swivel with band and armour; the beam's tongue lifted 0.62. Also against the real pieces of `spine` and `gears` (swing), `beam` (shut, and lifted) and `thrust` (in the cups, turned 14°). The left arm is its mirror image. **The engine's way in, with all 453 real pieces** (pump, chamber, thrust): 1.2 m down along −A in steps of 20 mm, past arm, swivel, spine and gears, with the arm at 0° and at 48°. Nothing touches. The tightest place is 10 mm, between the thrust frame's armour ring and the front beam's back plate; spine and gears stay more than 80 mm away. Then both caps and both swing bolts shut over the axles. The left engine is the same parts and not a mirror image, so it is checked too.
 
 ## Strength (`arms.py strength`)
-Engine 1.02 + swivel 0.22 + bell 0.62 + band 0.04 + lower shells 0.11 + fin 0.05 + top 1.5 = 3.56 t, taken as 3.6 t, its middle 0.9 m from the post. Each arm weighs 1.2 t itself, without its post, and adds 21% to the hinge side; that is counted in.
+Engine 1.15 + swivel 0.21 + bell 0.62 + band 0.04 + lower shells 0.11 + fin 0.05 + top 1.5 = 3.68 t, taken as 3.7 t, its middle 0.9 m from the post. Each arm weighs 1.0 t itself, without its post, and adds 19% to the hinge side; that is counted in.
 
 | MPa | At rest | Three times | May be |
 | --- | --- | --- | --- |
-| Front beam: closed box, and its back and front plates alone at the dowels | 39, 57 | 117, 172 | 350 |
-| Its tabs, pressed against their slots; its dowels Ø24, bending and twist | 117; 114 | 350; 341 | 525; 700 |
+| Front beam: closed box, and its back and front plates alone at the dowels | 40, 59 | 120, 177 | 350 |
+| Its tabs, pressed against their slots; its dowels Ø24, bending and twist | 120; 117 | 360; 351 | 525; 700 |
 | Shoulder block's stem, the busiest solid part | 138 | 415 | 600 |
-| Cheek screws, four M20; long screws, six M24, if the joint slipped | 85; 188 | 255; 563 | 380; 900 |
-| Cup screws, four M16; swing bolt M20; hinge post | 43; 36; 33 | 130; 108; 98 | 380; 640; 350 |
+| Cheek screws, four M20; long screws, six M24, if the joint slipped | 87; 190 | 262; 569 | 380; 900 |
+| Cup screws, four M16; swing bolt M20; hinge post | 45; 37; 33 | 134; 111; 99 | 380; 640; 350 |
 
-**What had to change:** cheek screws M16 → **M20** (M16 would reach 397 of 380); long screws M20 → **M24**, still 900 MPa grade (M20 would reach 812 of 900); the **shoulder block** in 600 MPa steel, not 350; the beam's **dowels hardened**; six tabs a side → **twelve**. **No plate is thicker:** the thinner beam still does with 16 mm in good ordinary steel (350 MPa).
+**What had to change:** cheek screws M16 → **M20** (M16 would reach 408 of 380); long screws M20 → **M24**, still 900 MPa grade (M20 would reach 821 of 900); the **shoulder block** in 600 MPa steel, not 350; the beam's **dowels hardened**; six tabs a side → **twelve**. **No plate is thicker:** the thinner beam still does with 16 mm in good ordinary steel (350 MPa).
 
 ## The left one, and what is ready-made
 Both are built page by page together; the left is the mirror image. Seven pieces come as a right one and a left one with their own numbers (-R and -L): shoulder block, outer cheek, inner cheek, hinge block, hook arm, beam hook and open stop. All other pieces fit both sides; the cup's threads run right through for that. **Ready-made:** only the grease nipple, a sealed valve with a ball and spring, 20 mm long.

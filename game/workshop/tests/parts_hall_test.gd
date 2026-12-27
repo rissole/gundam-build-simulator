@@ -102,6 +102,7 @@ func sections_of(family: String) -> Array:
 	if family in SHARED:return ["fasteners"]
 	# The chest's own screws, pins and seals stand with it, whatever their number starts with.
 	if column_of(family).get("section","")=="chest":return ["chest"]
+	if Core.data(Core.BAND).parts.has(family.to_lower()):return ["core_works"]
 	# So do the calf engine's, in aisle 1.
 	if Core.data(Core.ENGINE).parts.has(family.to_lower()) and not family.begins_with("LG-"):return ["leg_drives"]
 	if family in ["H-24060","H-24120","S-12050"]:return PREFIX.FA
@@ -296,8 +297,8 @@ func fitted_bays() -> void:
 	var panel: Mesh = game.storage.get_node("foot_2_end_panel_120").multimesh.mesh
 	var end: AABB = game.storage.fittings.foot_2.end_panel_120.front()*panel.get_aabb()
 	expect(end.get_center().is_equal_approx(Vector3(8.15,1.0675,-1.037)) and is_equal_approx(end.size.x,1.185),"One framed pressing spans the full paired end at the right of aisle 2")
-	expect(counts.front_m==84 and counts.front_m2==8 and counts.front_c==60 and counts.front_d==24,"All four sizes of slate front, including spares")
-	expect(counts.divider_166==2 and counts.bar_80==2 and counts.strip==48,"Tall bays divided and retained, upper shelves lit")
+	expect(counts.front_m==105 and counts.front_m2==10 and counts.front_c==60 and counts.front_d==24,"All four sizes of slate front, including spares")
+	expect(counts.divider_166==2 and counts.bar_80==2 and counts.strip==46,"Tall bays divided and retained, upper shelves lit")
 	var missing := []
 	for column in hall.columns:
 		expect(column.section in hall.furniture.sections,"Every bay fitted in "+column.section)

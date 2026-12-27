@@ -8,7 +8,7 @@ the cart, so "from above" is along +A and every `way` starts at a lower A. Pump 
 import copy, math, os, sys, tempfile
 import chamber as CH, kit, pump as PU
 from chamber import lathe, plus, pol, ring_of, spin
-from kit import Page, Piece, Placed, Shape, ball, bar, box, meet, pipe, prism, rod, turned
+from kit import Page, Piece, Placed, Shape, ball, bar, box, chain, chunk, loft, meet, pipe, prism, rib, rod, turned, web
 
 O, UP, DN, R3 = (0, 0, 0), (0, 0, 1), (0, 0, -1), (1, 0, 0)
 FEET = (90, 210, 330)
@@ -79,19 +79,58 @@ pages = [
 # --- side plate, beams, flange, base plate -------------------------------------------------------------------------------
 side = [box(.62, .64, -.25, .25, -.34, .125), box(.62, .64, -.136, .136, .125, FL0), box(.60, .64, -.21, .21, -.34, -.30), rod((.545, 0, 0), R3, .095, .163, m=48), box(.545, .62, -.030, .030, -.205, -.14), box(.60, .62, -.21, .21, .085, .105)]
 for t in (1, -1): side += [box(.58, .64, *sorted((t*.21, t*.25)), -.34, .125), box(.545, .60, *sorted((t*.145, t*.172)), .085, FL0), box(.505, .545, *sorted((t*.145, t*.222)), .143, FL0)]
+# The frame the user chose, B: forged relief on every outside, 26 to 34 deep. Below A +0.10, clear of the band's keepers.
+LOW, TOP = -.318, .076                                                 # middle lines of the lower and upper rail
+def outside(k):
+    """A beam's outside: edge frame, a post at each bend, uprights, two slanting ribs a bay that carry the push up to the flange, gussets. k as in beam()."""
+    y, x1, T, x0 = (.360, .480, .262, .068) if k > 0 else (-.480, .460, .285, .104); H, m = .032, (x0+x1)/2; out = []
+    A, B = (x1, abs(y)), (.628, T); L = math.dist(A, B); d = [(q-p)/L for p, q in zip(A, B)]; n = (-d[1], d[0]); mit = math.tan(math.acos(n[1])/2)
+    for s in (1, -1):
+        wall = lambda u, v, h: (s*u, y+k*h, v); end = lambda u, v, h: (s*(A[0]+d[0]*u+n[0]*h), k*(A[1]+d[1]*u+n[1]*h), v)
+        if k > 0: out += [g for v, w in ((LOW, .044), (TOP, .040)) for g in rib(wall, (x0, v), (x1-.010, v), w, H, swell=0)]
+        out += rib(wall, (x0, LOW-.022+.004), (x0, TOP+.020-.004), .036, H, swell=0)
+        out += [g for v, w in ((LOW, .044), (TOP, .040)) for g in rib(end, (.010, v), (L-.006, v), w, H, H-.006, swell=0)]+rib(end, (L-.022, LOW-.018), (L-.022, TOP+.016), .034, H-.006, swell=0)
+        post_ = [wall(x1-.026, 0, -SINK)[:2], wall(x1-.022, 0, H)[:2], wall(x1+(H+.002)*mit-.005, 0, H+.002)[:2], end(-(H+.002)*mit+.005, 0, H+.002)[:2], end(.022, 0, H)[:2], end(.026, 0, -SINK)[:2]]
+        out.append(prism(post_, "z", LOW-.022, TOP+.020))
+        out += [g for x in ((x0+m)/2+.002, (m+x1)/2-.002) for g in rib(wall, (x, LOW+.010), (x, TOP-.010), .022, .026)]+[g for x in (x0+.008, x1-.008) for g in rib(wall, (x, LOW+.012), (m, TOP-.014), .024, .028)]
+        out += [web(wall, [(x, LOW+.016), (x+q*.086, LOW+.016), (x, LOW+.102)], .016) for x, q in ((x1-.014, -1), (x0+.014, 1))]+[web(end, [(.014, LOW+.016), (L-.034, LOW+.016), (.014, LOW+.110)], .016), web(end, [(.014, TOP-.016), (L-.034, TOP-.016), (.014, TOP-.110)], .016)]
+        lean = .066 if k > 0 else .038; out.append(loft(*[[end(u+q*j, z, h) for q, h in ((-1, i), (1, i), (1, i-.020), (-1, i-.020))] for z, i, u, j in ((.100, -.001, .088, .042), (FL0, .010-lean, .088, .026))]))      # a knee from the slanting end in to the flange, behind the band's lip
+    if k < 0: out += [g for v, w in ((LOW, .044), (TOP, .040)) for g in rib(lambda u, v, h: (u, y-h, v), (-x1+.010, v), (x1-.010, v), w, H, swell=0)]
+    return out
+SINK = kit.SINK
+def flank(u, v, h): return (.64+h, u, v)
+DOWEL = [(t*.229, -.12) for t in (1, -1)]
+side += [g for t in (1, -1) for g in rib(flank, (t*.231, LOW-.004), (t*.231, .096), .036, .030, swell=0)]+rib(flank, (-.230, LOW-.001), (.230, LOW-.001), .040, .030, swell=0)
+side += [kit._put(lathe([(.637, .156, .204, .666, .156, .204), (.666, .156, .204, .674, .156, .197)], 40, sec=(0, 116)), turned(O, (0, 1, 0), 90))]      # open at the top, where the band's keepers reach in
+side += [rod((.637, *p), R3, .031, .0210, m=20) for p in DOWEL]
+for a_ in (-90, -118, -62, -146, -34):
+    c_, q_ = math.cos(math.radians(a_)), math.sin(math.radians(a_)); far = min(.300/abs(q_), .214/max(1e-6, abs(c_))); side += rib(flank, (.194*c_, .194*q_), (far*c_, far*q_), .024, .030, .026)
+side += [g for t in (1, -1) for g in rib(flank, (t*.150, .070), (t*.216, .078), .026, .026)]
+sidecut = [rod((.640, *p), R3, .06, .0130, m=16) for p in DOWEL]      # a way in for the dowel and its punch
 def tenon(y, k): return [x for a in ((.602, .618, *sorted((y, y-k*.0145))), (.592, .628, *sorted((y-k*.0145, y-k*.0285)))) for x in bbox(*a, -.34, .12)]
 def beam(y, k):
     """A cross beam: wall 12 mm thick with a thick edge under the base plate, ribs, feet on the flange, slanting ends, a T to slide in each side plate. y: its outer face, k: 1 in front, -1 behind."""
     q = lambda a, b: sorted((y-k*a, y-k*b)); x1 = .48 if k > 0 else .46; T = .2505
     end = [(x1, y-k*.018), (.598, k*T), (.628, k*T), (.628, k*(.262 if k > 0 else .285)), (x1, y)]
     return [*bbox(.05, x1, *q(0, .012), -.31, .125), *bbox(.05, .41, *q(0, .012), .125, FL0), *bbox(.05, x1, *q(0, .025), -.34, -.31), *bbox(.05, .29, *q(.012, .055), .150, FL0), *[g for x in (.17, .285) for g in bbox(x, x+.012, *q(.012, .055), -.31, .150)],
-            *bbox(.30, .36, *q(0, .065), .143, FL0), *bbox(.285, .315, *q(0, .025), .105, .135), *bbox(.41, x1, *q(0, .025), .105, .125), *quad(end, -.34, .125), *tenon(k*T, k)]
+            *bbox(.30, .36, *q(0, .065), .143, FL0), *bbox(.285, .315, *q(0, .025), .105, .135), *bbox(.41, x1, *q(0, .025), .105, .125), *quad(end, -.34, .125), *tenon(k*T, k), *outside(k)]
 fore = beam(.36, 1)+[*bbox(.03, .05, .285, .36, -.34, FL0), box(-.05, .05, .285, .306, -.34, FL0)]
 aft = beam(-.48, -1)+[box(-.05, .05, -.48, -.468, -.31, .08), box(-.05, .05, -.48, -.469, -.34, -.31)]+[box(s*.056-.014, s*.056+.014, -.470, -.455, SOCK-.075, SOCK+.075) for s in (1, -1)]
 slot = [b for t in (1, -1) for b in (box(.6015, .6185, *sorted((t*.234, t*.26)), -.35, .125), box(.5915, .6285, *sorted((t*.2215, t*.2365)), -.35, .125))]
 def tap(pts, a0, a1, r=.0062): return [post(x, y, a0, a1, r, m=10) for x, y in pts]
 OCT = [(.69, .15), (.43, .41), (-.43, .41), (-.69, .15), (-.69, -.27), (-.43, -.53), (.43, -.53), (.69, -.27)]
 FRAME = [(.64, .25), (.48, .36), (-.48, .36), (-.64, .25), (-.64, -.275), (-.465, -.48), (.465, -.48), (.64, -.275)]
+
+# Under the base plate, B again: an inner rail 50 in from the edge, clear of the sunk screws, and ribs from the rim out to it. Only on two of the four wings:
+# the barrel's halves close along bearings 60 and 240 and pass right under the other two, whose ribs stand on the upper side instead, inside the box.
+def under(u, v, h): return (u, v, BASE[0]-h)
+def above(u, v, h): return (u, v, BASE[1]+h)
+def runs(at, pts, w, h, swell=0): return [g for a, b in zip(pts, pts[1:]) for g in rib(at, a, b, w, h, swell=swell)]+[prism([at(x+w*.62*math.cos(i*math.pi/4), y+w*.62*math.sin(i*math.pi/4), 0)[:2] for i in range(8)], "z", *sorted((at(0, 0, -SINK)[2], at(0, 0, h)[2]))) for x, y in pts[1:-1]]
+RAILS = ([(.590, .085), (.590, -.257), (.442, -.430), (.310, -.430)], [(-.590, -.085), (-.590, .224), (-.464, .310), (-.375, .310)])
+base = [g for r in RAILS for g in runs(under, r, .032, .030)]
+base += [g for a, b in (((.462, -.120), (.580, .010)), ((.412, -.226), (.580, -.110)), ((.408, -.236), (.512, -.342)), ((.338, -.340), (.440, -.424)),
+                        ((-.462, .120), (-.580, -.010)), ((-.412, .226), (-.580, .110)), ((-.402, .245), (-.528, .260)), ((-.365, .285), (-.455, .304))) for g in rib(under, a, b, .024, .026)]
+base += [g for a, b in (((.300, .020), (.570, .020)), ((.265, .150), (.560, .235)), ((.215, .215), (.420, .295)), ((.170, -.255), (.225, -.405)), ((.270, -.150), (.560, -.235))) for s in (1, -1) for g in rib(above, (s*a[0], a[1]), (s*b[0], b[1]), .022, .026)]
 
 # --- one barrel half, about bearing MID ----------------------------------------------------------------------------------
 def wallpart(segs, a0, a1, m=None): return lathe(segs, m or max(2, round(abs(a1-a0)/5)), sec=(MID+(a0+a1)/2, (a1-a0)/2))       # bearings from the middle of the half
@@ -107,12 +146,27 @@ half += [wallpart([(z0, .420, .430, z1, .420, .430)], -WA, WA) for z0, z1 in ((W
 half += [wallpart([(z0, .420, .433, z1, .420, .433)], -WA-1.6, WA+1.6) for z0, z1 in ((W0-.012, W0), (W1, W1+.012))]+[wallpart([(W0, .420, .433, W1, .420, .433)], *sorted((s*WA, s*(WA+1.6))), 1) for s in (1, -1)]
 half += [wallpart([(z0, .422, .440, z1, .422, .440)], *sorted((s*88.3, s*91.4)), 1) for s, ks in ((1, KN[::2]), (-1, KN[1::2])) for z0, z1 in [(a+.0006, b-.0006) for a, b in ks]]
 half += [spin([rod((.404, 0, -.55), R3, .032, .022, m=20)], a) for a in (45, 135)] and [g for a in (45, 135) for g in spin([rod((.404, 0, -.55), R3, .032, .022, m=20)], a)]
+# Outside, B: two bands, a deep frame round the window that runs up to the upper band, a post beside each seam, an A of slanting ribs in each bay. All stay 6 inside the armour arcs, 52 clear of the armour posts.
+def onwall(b, r, z): return pol(MID+b, r, z)
+def band(z0, z1, a0, a1, r, d=.0028): return wallpart([(z0, .434, .4370, z0+d, .434, r), (z0+d, .434, r, z1-d, .434, r), (z1-d, .434, r, z1, .434, .4370)], a0, a1)
+def upright(b, z0, z1, w, r): e = math.degrees(w/2/.44); f = e-math.degrees((r-.44)*kit.DRAFT/.44); return chunk([onwall(b+s*q, *p) for s in (1, -1) for q, g in ((e, .435), (f, r)) for p in ((g, z0), (g, z1))])
+def slant(a, b, w, r, n=3):
+    """A rib across the round wall from (bearing, height) a to b, in n flat lengths, one solid."""
+    up = w/2*math.hypot(1, (b[1]-a[1])/(math.radians(b[0]-a[0])*.44)); cut = [(a[0]+(b[0]-a[0])*i/n, a[1]+(b[1]-a[1])*i/n) for i in range(n+1)]; thin = (r-.44)*kit.DRAFT*up/w*2
+    return [chain([[onwall(c, g, z+s*q) for s in (1, -1) for g, q in ((.435, up), (r, up-thin))] for c, z in cut])]
+BAND, RIB, UPTO, DOWNTO = .464, .462, (-.4500, -.4140), (-.9030, -.8640)
+half += [band(*UPTO, -88, 88, BAND), band(*DOWNTO, -88, BLK-6.5, BAND), band(*DOWNTO, BLK+6.5, 88, BAND), band(-.8785, DOWNTO[1], BLK-7, BLK+7, BAND), band(W1+.0035, W1+.0300, -30, 30, RIB)]
+half += [upright(b, DOWNTO[1]-.006, UPTO[0]+.006, w, RIB) for b, w in ((-84.6, .026), (-29.2, .024), (29.2, .024), (84.6, .026))]
+half += [g for m_, f_ in ((-57, -26), (-57, 23), (57, 26), (57, -19.5)) for g in slant((m_+.12*f_, UPTO[0]+.004), (m_+f_, DOWNTO[1]-.004), .022, RIB-.002)]+slant((26, W1+.024), (3, UPTO[0]+.004), .022, RIB-.002)
 STUDS = [(a, z) for a in (-24.4, 24.4) for z in (W0+.0115, W1-.0115)]
 def studslot(r0, r1): return [g for a, z in STUDS for g in spin([box(r0, r1, -.0044, .0044, z-.0095, z+.0095)], MID+a)]
 halfcut = [post(*pol(a, .39)[:2], -.94, -.90, .0081, m=12) for a in M16]+[post(*pol(a, .431)[:2], -.94, -.41, .0053, m=12) for a in (SEAM, SEAM+180)]+[g for a in (45, 135) for g in spin([rod((.40, 0, -.55), R3, .05, .0081, m=12)], a)]+studslot(.41, .431)
 halfcut += [rod((s*.027, .40, -.917), (0, 1, 0), .03, .0031, m=8) for s in (1, -1)]+[post(*pol(SEAM, .431, 0)[:2], -.94, -.90, .001)]
 PINEND = plus(pol(150, .431), pol(240, .034))[:2]; halfcut.append(post(*PINEND, -.94, -.90, .0031, m=8)); halfcut.append(post(*kit._mv(turned(O, UP, 180)[0], (*PINEND, 0))[:2], -.94, -.90, .0031, m=8))
 
+# An armour arc, bearing 2 to 88: a channel open to the barrel, two flanges and a web, solid at its post and at both joints, a stiffener between.
+def ring_(z0, z1, r0, a0, a1): return lathe([(z0, r0, .500, z1, r0, .500)], max(1, round((a1-a0)/5)), sec=((a0+a1)/2, (a1-a0)/2))
+ARC = [ring_(-.565, -.535, .4855, 2.1, 87.9), ring_(-.565, -.5575, .470, 2.1, 87.9), ring_(-.5425, -.535, .470, 2.1, 87.9), ring_(-.565, -.535, .470, 39.5, 50.5), ring_(-.565, -.535, .470, 2.1, 6.5), ring_(-.565, -.535, .470, 83.5, 87.9)]+[ring_(-.560, -.540, .474, a-.8, a+.8) for a in (17.5, 28.5, 61.5, 72.5)]
 LOOM = [pipe(arc(ARM, 270, 90, WIRE), .006, m=8), pipe(arc(ARM, 270, 360, WIRE), .006, m=8), pipe([(0, -.372, -.425), (0, -ARM, -.450), (0, -ARM, -.866)], .006, m=8), pipe([(0, ARM, WIRE), (0, ARM, -.866)], .006, m=8), pipe([(ARM, 0, WIRE), (ARM, 0, -.795)], .006, m=8),
         spin([rod((ARM, 0, -.625), UP, .125, .006, m=8), rod((ARM, 0, -.640), UP, .024, .009, m=12)], 150), [post(0, -.372, -.430, -.3865, .0245, .0200)], [post(0, s*ARM, -.8835, -.860, .009, m=12) for s in (1, -1)], [post(ARM, 0, -.812, -.780, .009, m=12)]]
 SPEED = spin([rod((.0815, 0, -.7205), R3, .020, .0095, m=12)]+pipe([(.10, 0, -.7205), (ARM, 0, -.7205), (ARM, 0, -.655)], .004, m=8)+[rod((ARM, 0, -.6640), UP, .0235, .009, m=12)], 150)
@@ -126,7 +180,7 @@ pieces = [
           cut=[rod((.48, 0, 0), R3, .17, .070), rod((.64, 0, 0), R3, .22, .120), box(.57, .63, -.0121, .0121, .118, .16)], way=[(-.45, 0, 0)], carry="crane", mat="steel", made="forged titanium", apart=(.34, 0, 0), **half_turn),
     Piece("BP-204", "Axle key", "t1", [box(.5705, .6295, -.012, .012, .118, .150)], "Keeps the tongue upright: axle and plate can only go together one way", "Trapped in its slot in axle and plate", "Lies in its slot", way=[(0, 0, .10)], mat="brass", made="hardened steel", carry="pocket", apart=(.20, 0, .10), **half_turn),
     Piece("BP-202", "Side plate", "t1", side, "Carries an axle and ties flange, beams and base plate together", "The cone of its axle; screws and slots to the rest", "Sits on the cone",
-          cut=[rod((.545, 0, 0), R3, .090, .120, r2=.150, m=48), rod((.52, 0, 0), R3, .03, .12), rod((.634, 0, 0), R3, .02, .1502), box(.565, .66, -.0122, .0122, .05, .1505), *slot, rod((.54, 0, -.176), R3, .04, .0041), *tap(FOOT[:4], .13, .17, .0063), *tap(TOPS[:4], -.35, -.312, .0062)]+[rod((.58, t*.229, -.12), R3, .08, .0060, m=10) for t in (1, -1)],
+          cut=[rod((.545, 0, 0), R3, .090, .120, r2=.150, m=48), rod((.52, 0, 0), R3, .03, .12), rod((.634, 0, 0), R3, .02, .1502), box(.565, .66, -.0122, .0122, .05, .1505), *slot, rod((.54, 0, -.176), R3, .04, .0041), *tap(FOOT[:4], .13, .17, .0063), *tap(TOPS[:4], -.35, -.312, .0062)]+[rod((.58, t*.229, -.12), R3, .08, .0060, m=10) for t in (1, -1)]+sidecut,
           way=[(-.40, 0, 0)], carry="two-hand", mat="dark", made="forged titanium", apart=(.10, 0, 0), **half_turn),
     # t2
     Piece("BP-205", "Thrust ring", "t2", [rod((.537, 0, 0), R3, .008, .148, .1012, m=40)], "A hard face for the small screws to push on", "Trapped under the axle nut", "Lies on the side plate", way=[(-.25, 0, 0)], mat="brass", made="hardened steel", apart=(-.02, 0, 0), **half_turn),
@@ -166,7 +220,7 @@ pieces = [
     Piece("BP-224", "Rear socket", "t7", [rod((0, -.570, SOCK), (0, 1, 0), .118, .050, m=32), rod((0, -.570, SOCK), (0, 1, 0), .0135, .058, m=32)], "The spine's coiled power line plugs in here", "Thread in the housing", "Its thread", way=[(0, -.2, 0)], cut=kit.contacts((0, -.571, SOCK), (0, 1, 0), .001+kit.CONTACT[3], play=kit.CONTACT[4]), mat="ochre", made="steel and plastic", carry="pocket", ready="Sealed connector, 118 mm", apart=(0, -.86, 0)),
     # t8
     Piece("OR-552@base", "Round seal Ø552", "t8", [rod((0, 0, -.3540), UP, .003, .2762, .2702, m=48)], "Keeps the air way tight against the base plate", "Squeezed by the base plate", "Lies on the air way's edge", way=[down(.4)], mat="rubber", made="rubber", apart=(0, 0, -.13)),
-    Piece("BP-212", "Base plate", "t8", [plate(FRAME, .270, *BASE), lathe([(RIM[0], .285, .405, -.372, .285, .405), (-.372, .285, .405, RIM[1], .285, .405)], 64), lathe([(RIM[0], .404, .425, -.372, .404, .425)], 64)], "Closes the box; its round rim takes the barrel's push", "Sixteen screws to side plates and beams", "Its weight, on the frame",
+    Piece("BP-212", "Base plate", "t8", [plate(FRAME, .270, *BASE), lathe([(RIM[0], .285, .405, -.372, .285, .405), (-.372, .285, .405, RIM[1], .285, .405)], 64), lathe([(RIM[0], .404, .425, -.372, .404, .425)], 64)]+base, "Closes the box; its round rim takes the barrel's push", "Sixteen screws to side plates and beams", "Its weight, on the frame",
           cut=[rod((0, 0, -.3540), UP, .02, .2768, m=48), post(*PLUG, -.39, -.33, .0194), post(0, -.372, -.39, -.33, .0205), *tap(TOPS, -.37, -.33, .0064), *tap(TOPS, -.37, -.348, .0102), *tap([(s*.033, .34) for s in (1, -1)], -.39, -.362, .0041)]+[post(*plus(pol(b, .335), pol(b+90, s*.084))[:2], -.39, -.359, .0062, m=10) for b in FEET for s in (1, -1)],
           way=[down(.40)], carry="crane", mat="frame", made="forged aluminium", apart=(0, 0, -.22)),
     Piece("H-12035@base", "Screw M12×35", "t8", screw((*TOPS[0], -.348), UP, .035, .012), "Holds the base plate; its head is sunk so the barrel slides over", "Threads in side plates and beams", "Its thread", at=[(x-TOPS[0][0], y-TOPS[0][1], 0) for x, y in TOPS], way=[down(.2)], tool="torque wrench", mat="yellow", carry="pocket", apart=(0, 0, -.33)),
@@ -209,7 +263,7 @@ pieces = [
     Piece("BP-235", "Sensor lead", "t16", SENSOR, "Tells the pilot's screen that the fire burns", "Plugs at both ends", "Its plugs", way=[(.05, .13, -.03), (0, 0, -.03)], mat="glass", made="rubber and copper", carry="pocket", apart=(.26, .33, -1.28)),
     # t17
     Piece("BP-236", "Armour post", "t17", spin([rod((.412, 0, -.55), R3, .029, .0080, m=12), rod((.4403, 0, -.55), R3, .0295, .0150, m=6)], 45), "Holds the armour ring clear of the barrel", "Thread M16 in the barrel's rib", "Its thread", cut=spin([rod((.43, 0, -.55), R3, .05, .0051, m=10)], 45), around=(4, O, UP), way=[pol(45, .12)], tool="torque wrench", mat="steel", made="steel", carry="pocket", apart=pol(45, .46, -1.10)),
-    Piece("BP-237", "Armour arc", "t17", [lathe([(-.565, .470, .500, -.535, .470, .500)], 18, sec=(45, 42.9)), lathe([(-.5545, .470, .500, -.5455, .470, .500)], 2, sec=(90, 2.2))]+[lathe([(z, .470, .500, z+.0100, .470, .500)], 2, sec=(0, 2.05)) for z in (-.565, -.545)], "The lower armour's ribs grip over the ring it makes", "One sunk screw to its post, a pin through each joint", "Its tongue in the next one's fork", cut=spin([rod((.46, 0, -.55), R3, .05, .0052, m=10), rod((.4899, 0, -.55), R3, .03, .0085, m=12)], 45)+[post(*pol(a, .485)[:2], -.57, -.53, .0041, m=10) for a in (0, 90)],
+    Piece("BP-237", "Armour arc", "t17", ARC+[lathe([(-.5545, .470, .500, -.5455, .470, .500)], 2, sec=(90, 2.2))]+[lathe([(z, .470, .500, z+.0100, .470, .500)], 2, sec=(.15, 2.2)) for z in (-.565, -.545)], "The lower armour's ribs grip over the ring it makes", "One sunk screw to its post, a pin through each joint", "Its tongue in the next one's fork", cut=spin([rod((.46, 0, -.55), R3, .05, .0052, m=10), rod((.4899, 0, -.55), R3, .03, .0085, m=12)], 45)+[post(*pol(a, .485)[:2], -.57, -.53, .0041, m=10) for a in (0, 90)],
           around=(4, O, UP), way=[pol(45, .15)], mat="frame", made="steel", apart=pol(45, .60, -1.10)),
     Piece("H-10035@arc", "Screw M10×35", "t17", spin(screw((.4899, 0, -.55), (-1, 0, 0), .035, .010), 45), "Holds an armour arc; its head is sunk so the armour slides over", "Threads in the post", "Its thread", around=(4, O, UP), way=[pol(45, .12)], tool="torque wrench", mat="yellow", carry="pocket", apart=pol(45, .74, -1.10)),
     Piece("D-08030", "Dowel 8×30", "t17", [post(*pol(90, .485)[:2], -.565, -.535, .004, m=10)], "Joins two arcs", "Driven through fork and tongue", "Tight in its hole", around=(4, O, UP), way=[down(.12)], tool="mallet", mat="brass", made="hardened steel", carry="pocket", apart=pol(90, .20, -1.20)),
@@ -335,6 +389,9 @@ def outline():
                         x, y, z = q.put(v); d = 0; r = math.hypot(x, y)
                         if p.pn == "BP-203": d = max(abs(x)-.90, math.hypot(y, z)-.15)
                         elif p.page == "t17": d = max(r-.50, 0 if r < .44 else abs(z+.55)-.015)
+                        elif p.pn in ("BP-202", "BP-208", "BP-209") and z < .0985: d = max(abs(x)-.676, y-.394, -y-.514, abs(x)+y-.93, abs(x)-y-1.02)
+                        elif p.pn == "BP-212" and z >= -.392: d = max(abs(x)-.64, y-(.44 if r < .4402 else .36), -y-(.44 if r < .4402 else .48), abs(x)+y-.90, abs(x)-y-1.02)
+                        elif p.pn == "BP-231" and -.905 < z < -.41: d = r-.465
                         elif z >= -.38: d = max(abs(x)-(.69 if p.pn == "BP-201" else .64), y-(.41 if p.pn == "BP-201" else .44 if r < .4402 else .36), -y-(.53 if p.pn == "BP-201" else .57 if p.pn in ("BP-223", "BP-224", "H-08025@housing") else .44 if r < .4402 else .48), abs(x)+y-.90, abs(x)-y-1.02, z-.19)
                         else: d = r-next((r0+(r1-r0)*(z-z0)/(z1-z0) for (z0, r0), (z1, r1) in zip(low, low[1:]) if z1 <= z <= z0), .44)
                         if .1415 < z < .165 and p.pn != "BP-201" and p.page != "t17" and p.pn != "BP-203": d = max(d, .045-min((.69-abs(x)), .41-y, y+.53, (.84-abs(x)-y)/math.sqrt(2), (.96-abs(x)+y)/math.sqrt(2)))   # room for the band's lip

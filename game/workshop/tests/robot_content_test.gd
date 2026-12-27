@@ -136,7 +136,7 @@ func prepared_foot(t: Dictionary) -> void:
 	# The orientation room's hub and the hip's frame-up roots (crossbeam,
 	# sockets, keel, yoke, cradle, six barrels) are their builds' roots, owned from the start.
 	var installed = owned(model)
-	expect(installed == 871+199+core_builds().builds.size()+chest_build().parents.size(), "Prepared boundary installs the left foot's 736 identities, the right foot's 135, the prepared engine beyond its four roots and the core builds' and the chest base's first pieces: "+str(installed))
+	expect(installed == 871+199+core_builds().builds.size()+chest_build().parents.size(), "Prepared boundary installs the left foot's 736 identities, the right foot's 135, the prepared engine beyond its four roots and the first pieces of the core, chest base and clamp bands: "+str(installed))
 	expect(model.assemblies.foot.location == "support:foot_jig" and model.assemblies.right_foot.location == "support:right_foot_store", "Prepared feet remain on their separate source supports")
 	for owner in ["left_leg", "right_leg", "pelvis", "chest"]:
 		var root: String = model.definitions.assemblies[model.assemblies[owner].definition].get("root_slot","")
@@ -257,7 +257,7 @@ func complete_retention(t: Dictionary) -> void:
 	expect(fill(model,"pelvis",t.data.assemblies.pelvis.milestones.left_leg_secured), "Remaining left hip cage and pinned cylinders fit")
 	expect(model.milestone("pelvis", "left_leg_secured"), "Complete left hip retention establishes structural security")
 	# The three hip cylinders are now cartridges built on the workbenches: 27 parts in place of three PV-200s.
-	expect(owned(model)==954+added().size()-2+398+core_builds().builds.size()+chest_build().parents.size(), "Both prepared feet (871) and completed left leg/hip own 954 physical identities and the left leg's armour, wiring, both engines (four roots apiece counted separately), knee cylinders (their rods aside) and the core builds' and the chest base's first pieces; wider stock remains available: "+str(owned(model)))
+	expect(owned(model)==954+added().size()-2+398+core_builds().builds.size()+chest_build().parents.size(), "Both prepared feet (871) and completed left leg/hip own 954 physical identities and the left leg's armour, wiring, both engines (four roots apiece counted separately), knee cylinders (their rods aside) and the first pieces of the core, chest base and clamp bands; wider stock remains available: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(), "Complete mounted child graph preserves physical ownership")
 	expect(not model.undo_supported("pelvis","leg_holder","left_leg").ok,"The retained leg stays seated")
 
@@ -278,7 +278,7 @@ func knee() -> Dictionary:
 func knee_slots() -> Array:
 	return knee().assembly_patches.left_leg.add_slots.keys()
 
-## The power core's, the chest's and the calf engine's loose parts, on the hall's shelves.
+## The power core's, the chest's and the calf engine's and clamp bands' loose parts, on the hall's shelves.
 func core_stock() -> Array:
 	const Core = preload("res://scripts/core_parts.gd")
 	var items: Array = []
@@ -289,10 +289,10 @@ func core_stock() -> Array:
 func chest_build() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/chest/chest-build.json"))
 
-## The core's coils, leads and earth cap, and the calf engines: their own stock, and a first piece in each build.
+## The core's coils, leads and earth cap, and the calf engines and clamp bands: their own stock, and a first piece in each build.
 func core_builds() -> Dictionary:
 	var made := {"items":[],"builds":[]}
-	for path in ["power-core/core-build.json","leg-engine/engine-build.json"]:
+	for path in ["power-core/core-build.json","leg-engine/engine-build.json","boosters/band.json"]:
 		var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/"+path))
 		made.items.append_array(file.items);made.builds.append_array(file.builds)
 	return made
@@ -310,7 +310,7 @@ func run() -> void:
 	for harness_first in [false, true]:
 		var t = robot_content()
 		# Plus the orientation room's five: hub, gear ring, power cell and two screws.
-		expect(t.model.items.size() == 1639+added().size()+core_stock().size() and t.content.parts.size() == 903+added().size()+core_builds().items.size()+chest_build().items.size(), "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 374 robot identities, the hip build's 524, 5 orientation identities, the left leg's armour and wiring and the power core's, the chest's and the calf engine's parts")
+		expect(t.model.items.size() == 1639+added().size()+core_stock().size() and t.content.parts.size() == 903+added().size()+core_builds().items.size()+chest_build().items.size(), "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 374 robot identities, the hip build's 524, 5 orientation identities, the left leg's armour and wiring and the power core's, the chest's, the calf engine's and the clamp bands' parts")
 		expect(t.model.items.values().filter(func(record): return record.kind == "washer").size() == 244+washers()+core_stock().filter(func(item): return item.kind == "washer").size(), "The M24 washers share one stock type across feet, legs and hips")
 		if not harness_first:
 			coverage(t)
