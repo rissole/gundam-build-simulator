@@ -286,5 +286,44 @@ SUB = Sub("frame", "Forearm frame", (331, 379), (-.435, .640, -.435, .435, -4.25
           view=(45, 16), down={"cart": neg(Y)})
 
 
+# Assembly interlocks, shared by the future mast and tray controls.
+# A step changes the command only if every named confirmation is present.
+# Both seat confirmations refer to *actual* positions, not coil commands.
+RAMS = {"two barrel pins", "two rod pins", "four ram hoses", "head hose",
+        "rod hose", "isolator leads"}
+SUPPORTED = {"load supported"}
+SHUT = {"head isolator shut", "rod isolator shut"}
+MAST = {"head breakaway mated", "rod breakaway mated"}
+OFF = {"head breakaway shut", "rod breakaway shut"}
+ARM = {"tray A", "tray B", "tray P", "tray T",
+       "cooler P", "cooler T", "wrist A", "wrist B", "wrist rams sealed",
+       "tray locked", "cooler fastened", "circuit filled"}
+OPEN = {"head isolator open", "rod isolator open"}
+# No connection to an incompletely assembled branch is needed on mast oil.
+CHANGEOVER = {
+    "dry": ("mast", SUPPORTED | RAMS | MAST | SHUT),
+    "mast": ("vent", SUPPORTED | MAST | SHUT),
+    "vent": ("release", SUPPORTED | MAST | SHUT | {"mast off", "both lines vented"}),
+    "release": ("isolated", SUPPORTED | OFF | SHUT),
+    "isolated": ("open", SUPPORTED | OFF | SHUT | ARM | RAMS | {"pump off"}),
+    "open": ("pump", SUPPORTED | OFF | OPEN | ARM | RAMS),
+}
+
+
+def changeover(state, command, proved):
+    """Ordered handover on support. Only mast and pump are powered states."""
+    target, required = CHANGEOVER.get(state, (None, set()))
+    if target is None or command != target or not required <= proved or (MAST & proved and OFF & proved):
+        return state
+    if SHUT & proved and OPEN & proved:
+        return state
+    return target
+
+
+def oil_outputs(state):
+    """Mast drive, arm valve coils, arm pump. Both drives stop in neutral."""
+    return state == "mast", state in {"open", "pump"}, state == "pump"
+
+
 if __name__ == "__main__":
     kit.main(SUB)

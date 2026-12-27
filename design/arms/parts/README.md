@@ -23,7 +23,7 @@
 | `motor` | Shoulder motor, three of the same | AR-101..149 | 112 each, built |
 | `bone` | Arm bone, ball, three lugs, junction box, bracket and cap | AR-151..199 | 177, built |
 | `ring` | Roll ring and its drive | AR-201..249 | 106, built |
-| `elbow` | Lower bone, two geared axles, link plates | AR-251..299 | 94, built |
+| `elbow` | Lower bone, two geared axles, link plates | AR-251..299 | 100, built |
 | `ram` | Elbow ram, two of the same | AR-301..329 | 48 each, built |
 | `frame` | Forearm frame, pipes, docks for tray and cooler | AR-331..379 | 85, built |
 | `tray` | Valve tray | AR-381..429 | 90 |
@@ -86,7 +86,7 @@ Use the seats in [frame.py](frame.py) and the tray and cooler gauges in [frame_f
 | Cooler | At e 0.640, two Ø22 spigots with Ø14 bores enter 25 mm along −e. Both at f 0.165, t 3.965 and 4.050. Fit four M12 from outside into the pads at f −0.151 and +0.025, t 3.835 and 4.144. Thread depth 26 mm. |
 | Wrist | Two Ø22 tails into Ø22.4 sockets at radius 0.16, 210 and 240°, engagement 18 mm. Twelve H-16045 at radius 0.40 from 0° every 30°, engagement 25 mm. Keep the Ø160 passage clear. Size the [two wrist rams](wrist.md#mates-and-limits) for 1.01–1.52, with a ball socket at each lower end. |
 
-**Across the elbow.** Run pressure from the heel at e +0.125 and return at +0.065, both at t 3.875 on f −0.30, to the lower bone at e +0.05 and −0.05 respectively, t 1.83 on f −0.40. Both ends take M24 tails 24 mm deep. Feed a Ø40 cable from e 0, f −0.36, t 2.30 to the rear of AR-331 at e 0, f −0.30, t 3.705. Pass the lines through AR-263 near f −0.515 in link coordinates. [Sampled paths](frame_fit.py) leave 10 mm or more between lines and 11 mm to other solids away from the port faces. Allow up to 1.50 m of length change before bend radii. Design and test the take-up, strain relief, flexible ends and internal cable branches with the whole arm. Keep the sliding lines clear before closing the guard.
+**Across the elbow.** Run pressure from the heel at e +0.125 and return at +0.065, both at t 3.875 on f −0.30, to the two AR-264 valves on the lower bone at e +0.05 and −0.05 respectively, t 1.83 on f −0.476. Both ends take M24 tails 24 mm deep. Feed a Ø40 cable from e 0, f −0.36, t 2.30 to the rear of AR-331 at e 0, f −0.30, t 3.705. Pass the lines through AR-263 near f −0.515 in link coordinates. [Sampled paths](frame_fit.py) leave 10 mm or more between lines and 11 mm to other solids away from the port faces. Allow up to 1.50 m of length change before bend radii. Design and test the take-up, strain relief, flexible ends and internal cable branches with the whole arm. Keep the sliding lines clear before closing the guard.
 
 **Cuff.** A rigid cuff at the neutral location hits the palm. Keep the neutral holes for the tie bar. After removing the bar, withdraw the cuff and adjoining skirt sectors 580 mm towards the elbow before allowing full combined bend. Keep a clear bore of 1.16 m from t 4.72 to 4.92 when retracted. See the [annulus and tilt checks](wrist.md). Test the guides, nearby shell edges, folding boot, curled fingers and return interlock with actual parts.
 
@@ -106,7 +106,8 @@ Agreed with A4; its side is `design/game/rig-redesign/mast.md`.
 - **Thumb transfer under study.** At ball height 4.50 with elbow at 90° and wrist straight, bring the thumb on a stripped arm cart and lower its flange from 2.026 to 1.676 m. A side lift reaching in from e below −0.8 leaves the open back accessible at e +1.05. Use two diagonal mandrels from above. Check stability, clearance, tools and withdrawal on actual cart and palm geometry before adopting the lift.
 - **Tie bar:** Ø0.16 along f at (t 6.86, e −0.24). Its two holders, at f +0.95 and −0.80, are pinned through the forearm's cuff rings at t 5.40, two holes Ø0.04 in line along f with something solid behind them. So **the forearm shells go on before the fist closes.**
 - **Upper arm shells** go on right after the elbow's first movement, before the tray. So nothing under them (t 1.78..2.50) is fitted or reached once the oil is on, and they block neither tray, cooler, forearm shells nor guard.
-- **Oil:** two breakaway couplings on the lower bone's rear face at t 2.0.
+- **Oil.** At t 2.0 the mast mates with two AR-253 breakaways. At t 1.83 two normally closed AR-264 seats shut off both forearm lines at the bone, upstream of every open dock. Fit these valves, their electrical contacts, both frame hoses, all ram hoses and the mast couplings before the first bend. Preserve a straight withdrawal lane behind both breakaways for the mast coupling head.
+- **Changeover.** Keep both AR-264 coils off through mast operation. Stop under support, vent both sides, then withdraw the coupling head remotely. Verify both dry-break seats shut. Only open the arm valves once all branches are sealed and filled. Start the arm pump after both open confirmations. See [the supported handover](frame.md#oil-changeover). No hand reaches behind the upper shells.
 - **Bend on the mast:** 0 to 100°; the rest needs the robot's shoulder.
 - **Forearm shells:** the row of latches is on the front outer corner's slanted face, four, 0.30 apart: bent on the mast, the front edge faces the ceiling.
 - **Lower bone.** At ball height 4.50, fit its top plate first at t 1.74..1.76. Use eight Ø17.6 bores and H-16045 screws from below into the ring, 25 mm engaged. Preserve the Ø160 passage. Support the plate until the heads seat at h 2.74. Fit the blade afterwards. Four sockets would foul its sides by 13 mm if it arrived first.

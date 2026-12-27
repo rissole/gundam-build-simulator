@@ -57,7 +57,8 @@ bone_shapes = [
     box(-.110,.110,-.36,.30,-2.74,-2.06),
     axial(A,-.11,.11,.19)]
 # Core the cable elbow and cast two separate oil galleries, each fed
-# from the forearm pump or from a plugged-in mast coupling.
+# from the forearm pump or from a plugged-in mast coupling. The
+# two arm feeds close at the casting before the mast can apply oil.
 cuts = [axial(A,-.112,.112,.080),rod((0,0,-1.75),neg(Z),.55,.080),
         rod((0,-.37,-2.30),Y,.37,.080), kit.ball((0,0,-2.30),.080)]
 cuts += [rod(pol(.3,a,-1.759),neg(Z),.020,.015) for a in BOLTS]
@@ -72,10 +73,13 @@ for s in (-1,1):
     cuts += [rod(pt,(-s,0,0),.036,.0088) for pt in stations(A,s*.111,.128)]
     for t in (1.83,2.00):
         cuts.append(rod((s*.05,-.401,-t),Y,.025,.012))
-    # Upper ports are pressure, lower ports return. Blind circular drillings
+    # Positive e feeds both head ends, negative e both rod ends. Drillings
     # terminate in a cast gallery inside the central cheek.
     cuts += kit.pipe([(s*.05,-.382,-1.83),(s*.05,-.34,-1.83),
                       (s*.05,-.34,-2),(s*.05,-.382,-2)],.009)
+    # Dry insulated feed-throughs for the two spring-return cartridges.
+    # Both pairs reach the main cable bore above the oil drillings.
+    cuts += [rod((s*x,-.401,-1.800),Y,.365,.0022) for x in (.044,.056)]
     for t in (1.89,1.97):
         cuts += [rod((s*.145,-.401,-t),Y,.025,.012)]
         cuts += [rod((s*.145,-.382,-t),Y,.083,.009)]
@@ -90,11 +94,49 @@ bone = add("AR-252","Forked lower bone","bone",bone_shapes,
 ties = [(s*.153, f,-2.06) for s in (-1,1) for f in (-.235,-.10,.055,.220)]
 screws("block","ties",ties,Z,16,.315,"Pull the bone against the plate",[plate,bone],
        way=[(0,0,-.34)],apart=(.44,0,-.20))
-add("AR-253","Breakaway socket","oil",
-    [rod((.05,-.485,-2),Y,.085,.024,.008), rod((.05,-.4,-2),Y,.023,.012,.008)],
+# Body and seat volumes of four sealed purchases, shown de-energised
+# and disconnected. Opening a cartridge withdraws its closure from the
+# throat inside the same envelope. The section is used by frame_fit.
+def barrier(t, y):
+    return rod((.05,y,-t),Y,.004,.008)
+
+
+ARM_FACE = -.476
+MAST_FACE = -.485
+mast_socket = add("AR-253","Breakaway socket","oil",
+    [rod((.05,MAST_FACE,-2),Y,.085,.024,.008), rod((.05,-.4,-2),Y,.023,.012,.008),
+     barrier(2,-.462)],
     "Joins the mast oil lines and closes on release", "M24 shoulder against the manifold",
     "Starts in the rear thread", way=[(0,-.16,0)], mirror="x", tool="spanner",
     mat="ochre", made="steel", ready="Sealed dry-break valve", apart=(.05,-.36,0))
+# Two identical 24 V normally closed, pressure-balanced seats. These
+# isolate in *either* direction. No arm-side hose needs to hold mast oil.
+arm_socket = add("AR-264","Arm isolation valve","oil",
+    [rod((.05,ARM_FACE,-1.83),Y,.076,.024,.008),
+     rod((.05,-.400,-1.83),Y,.023,.012,.008),
+     box(.005,.095,-.415,-.400,-1.860,-1.793),
+     rod((.044,-.400,-1.800),Y,.007,.002),
+     rod((.056,-.400,-1.800),Y,.007,.002),
+     barrier(1.83,-.440)],
+    "Shuts the forearm branch during mast operation", "Two M8 screws and a sealed nose",
+    "Pilot enters the block before the two power pins", way=[(0,-.16,0)], mirror="x",
+    cut=[rod((.05,ARM_FACE-.001,-1.83),Y,.025,.012),
+         rod((.05,-.416,-1.83),Y,.017,.008)]+
+        [rod((x,-.416,-1.83),Y,.017,.0044) for x in (.016,.084)],
+    mat="dark", made="steel", ready="Sealed spring seat, balanced poppet and potted coil",
+    apart=(.097,-.260,.105))
+screws("isolate","oil",[(x,-.415,-1.83) for x in (-.084,-.016,.016,.084)],Y,8,.035,
+       "Retain the isolation valves against the block",[bone],apart=(.08,-.36,.105))
+
+
+def section(p, opened):
+    """Placed hydraulic section of either sealed stock item with its seat open or shut."""
+    assert p is mast_socket or p is arm_socket
+    if not opened:
+        return p.placed
+    return kit.Piece(p.pn, p.name, p.page, p.add[:-1], p.job, p.joint, p.holds,
+                     cut=p.cut, mirror="x").placed
+
 
 # The same 36-tooth involute blank indexed one bolt round for the second
 # station. Gear coordinates (radial, radial, axial) map to (f, -t, e).
@@ -205,7 +247,7 @@ pages = [
     page("plate","Roll plate","bolt","Bolt the plate to the spokes.","Eight heads under the plate"),
     page("bone","Lower bone","jack","Raise the lower bone.","Heads vanish into the pockets"),
     page("ties","Tie screws","torque","Tighten the tie screws.","The cart pad drops clear"),
-    page("oil","Mast sockets","thread","Screw in the oil sockets.","Two dry sockets at the rear"),
+    page("oil","Oil changeover","thread","Fit both mast sockets and both isolation valves.","Two dark valves above the brass sockets"),
     page("fixed","Fixed gears","seat","Seat the fixed gears.","Opposing teeth point down"),
     page("rolling","Rolling gears","index","Index the gears on the forearm eye.","A tooth enters each gap"),
     page("bush","Link bushes","slide","Slide on the bronze bushes.","Four flanges face the gears"),

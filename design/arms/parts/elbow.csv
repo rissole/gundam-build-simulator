@@ -3,7 +3,9 @@ plate,Roll plate,bolt,rig,AR-251,Roll plate,1,720x700x20,steel,Bridges the eight
 plate,Roll plate,bolt,rig,H-16045,Screw M16×45,8,61x24x24,steel,Hang the plate from the eight spokes,M16 thread,"its thread, turned in by hand",torque wrench,pocket,
 bone,Lower bone,jack,rig,AR-252,Forked lower bone,1,1180x895x790,cast titanium,Carries the upper axle and feeds the rams,Eight tie screws into the roll plate,Cart jack under the blade with a sling on the forks,cart jack,crane,
 ties,Tie screws,torque,rig,H-16315,Screw M16×315,8,331x24x24,steel,Pull the bone against the plate,M16 thread,"its thread, turned in by hand",torque wrench,pocket,
-oil,Mast sockets,thread,rig,AR-253,Breakaway socket,2,108x48x48,steel,Joins the mast oil lines and closes on release,M24 shoulder against the manifold,Starts in the rear thread,spanner,hand,Sealed dry-break valve
+oil,Oil changeover,thread,rig,AR-253,Breakaway socket,2,108x48x48,steel,Joins the mast oil lines and closes on release,M24 shoulder against the manifold,Starts in the rear thread,spanner,hand,Sealed dry-break valve
+oil,Oil changeover,thread,rig,AR-264,Arm isolation valve,2,99x90x67,steel,Shuts the forearm branch during mast operation,Two M8 screws and a sealed nose,Pilot enters the block before the two power pins,hand,hand,"Sealed spring seat, balanced poppet and potted coil"
+oil,Oil changeover,thread,rig,H-08035,Screw M8×35,4,43x12x12,steel,Retain the isolation valves against the block,M8 thread,"its thread, turned in by hand",torque wrench,pocket,
 fixed,Fixed gears,seat,rig,AR-254,Elbow gear,2,526x526x60,case hardened steel,Divides the bend equally between the two axles,Eight M16 against the eye,Hoist and centre pilot,hoist,crane,
 fixed,Fixed gears,seat,rig,H-16070,Screw M16×70,16,86x24x24,steel,Clamp each gear to its eye,M16 thread,"its thread, turned in by hand",torque wrench,pocket,
 rolling,Rolling gears,index,rig,AR-254,Elbow gear,2,526x526x60,case hardened steel,Divides the bend equally between the two axles,Eight M16 against the eye,Hoist and centre pilot,hoist,crane,

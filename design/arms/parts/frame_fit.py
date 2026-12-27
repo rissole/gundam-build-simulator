@@ -62,7 +62,7 @@ def lines(a):
     for i, (x, radius, at) in enumerate(((-.050, .012, .065), (.050, .012, .125),
                                          (0, .020, 0))):
         tag = ("return", "pressure", "cable")[i]
-        top = (x, -.360, -2.30) if i == 2 else (x, -.400, -1.830)
+        top = (x, -.360, -2.30) if i == 2 else (x, elbow.ARM_FACE, -1.830)
         start = [top, (x, -.565, top[2]), (x, -.550, -2.64)]
         guide = [put(elbow.carrier(a), (x, -.515, -t)) for t in (2.88, 3.03, 3.14)]
         t = 3.705 if i == 2 else 3.875
@@ -147,6 +147,98 @@ def oil():
         e,f = frame.polar(.081,a)
         assert frame.FLANGE.placed[0].depth((e,f,-4.23)) > .0005
     print("Six oil paths sampled every 5 mm, intact wall around the 160 mm cable bore.")
+
+
+def valve_open(part, s, t, face, centre, opened):
+    """Probe both ports on the actual axis and the entire nominal seat disk."""
+    cartridge = elbow.section(part, opened)[0 if s == 1 else 1]
+    x = s*.050
+    # Sample all the way to the casting. A disconnected seat must block
+    # every tested ray, including the rim, not just the centre.
+    clear = []
+    for angle in range(0,360,30):
+        for radius in (0, .004, .00795):
+            u,v = frame.polar(radius,angle)
+            through = all(cartridge.depth((x+u,face+i*.001,-t+v)) < .00001
+                          for i in range(round(1000*(-.377-face))+1))
+            clear.append(through)
+            assert (cartridge.depth((x+u,centre,-t+v)) < 0) == opened
+        u,v = frame.polar(.009,angle)
+        assert cartridge.depth((x+u,centre,-t+v)) > 0
+    assert all(clear) if opened else not any(clear)
+    return all(clear)
+
+
+def isolation():
+    """The gallery on each side can supply either sense of flow. Test both."""
+    block = elbow.bone.placed[0]
+    seats = {}
+    for s, t in ((1,1.89), (-1,1.97)):
+        x = s*.05
+        for name, item, level, face, disk in (
+                ("mast", elbow.mast_socket, 2.0, elbow.MAST_FACE, -.460),
+                ("arm", elbow.arm_socket, 1.83, elbow.ARM_FACE, -.438)):
+            for opened in (False, True):
+                seats[s,name,opened] = valve_open(item, s, level, face, disk, opened)
+            for exit_x in (-.145,.145):
+                route = [(x,-.377,-level), (x,-.34,-level), (x,-.34,-t),
+                         (x,-.30,-t), (exit_x,-.30,-t), (exit_x,-.40,-t)]
+                assert all(block.depth(p) <= .00001 for p in segments(route,.002))
+        # The two branches do not meet at the opposite cross drilling.
+        other = 1.97 if t == 1.89 else 1.89
+        assert block.depth((x,-.320,-other)) > .010
+
+    f = frame
+    confirmations = {
+        "mast": f.RAMS | f.MAST | f.SHUT | f.SUPPORTED,
+        "vent": f.MAST | f.SHUT | f.SUPPORTED,
+        "release": f.MAST | f.SHUT | f.SUPPORTED | {"mast off","both lines vented"},
+        "isolated": f.OFF | f.SHUT | f.SUPPORTED,
+        "open": f.OFF | f.SHUT | f.SUPPORTED | f.RAMS | f.ARM | {"pump off"},
+        "pump": f.OFF | f.OPEN | f.SUPPORTED | f.RAMS | f.ARM,
+    }
+    old = "dry"
+    denied = 0
+    for action, signals in confirmations.items():
+        assert f.changeover(old,action,signals) == action
+        for missing in signals:
+            assert f.changeover(old,action,signals-{missing}) == old
+            denied += 1
+        for wrong in confirmations.keys()-{action}:
+            assert f.changeover(old,wrong,signals) == old
+            denied += 1
+        old = action
+    # The measured through-bores above supply the graph edges. In each
+    # stroke, trace both the drive and exhaust gallery to every accessible
+    # endpoint. Test a missing line as well as a hose ending at a bare tee.
+    for pressure in (-1,1):
+        for state in confirmations:
+            drive, coils, pump = f.oil_outputs(state)
+            if state not in {"mast","pump"}:
+                assert not drive and not pump
+                continue
+            assert drive != pump
+            for s in (pressure,-pressure):
+                for hose in ((True,False) if drive else (True,)):
+                    edges = []
+                    if seats[s,"mast",state=="mast"]:
+                        edges.append(("ram","mast"))
+                    if seats[s,"arm",coils]:
+                        edges.append(("ram","arm tap"))
+                    if hose:
+                        edges += [("arm tap","heel"), ("heel","cooler"), ("heel","tray")]
+                    wet = {"ram"}
+                    while True:
+                        more = {v for edge in edges if wet.intersection(edge) for v in edge}-wet
+                        if not more:
+                            break
+                        wet.update(more)
+                    if drive:
+                        assert wet == {"ram","mast"}, (s,hose,wet)
+                    else:
+                        assert wet == {"ram","arm tap","heel","tray","cooler"}, (s,wet)
+    print(f"Two galleries, four seats. Both strokes isolated at the unused source, "
+          f"{denied} incomplete or out-of-order changes blocked.")
 
 
 def fixtures():
@@ -264,6 +356,7 @@ if __name__ == "__main__":
         sweep(stations)
     else:
         oil()
+        isolation()
         docks(tray, cooler)
         cart()
         links()

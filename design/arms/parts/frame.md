@@ -24,7 +24,21 @@ Build the second arm in full. Once the first rail shows the bolt pattern, either
 
 ## First movement
 
-Index the two rolling gears on the cart. At ball height 4.50 m the forearm arrives level, elbow at 90°. Support the flat heel at f −0.30, t 3.90–4.20, e ±0.14. Roll the last 600 mm in horizontally with the pad at 0.854 m. Jack up and back 42.43 mm each way along the 45° line between centres. The pad ends at 0.896 m. Keep both axes piloted while fitting links, guide hooks and axles. Follow elbow pages 7–17 for the supported hand turn, return to straight and ram pins. Charge the mast only after both [rams](ram.md) are connected. Bend back to 90° to lower the tray, push in the cooler and start the [wrist](wrist.md).
+Index the two rolling gears on the cart. At ball height 4.50 m the forearm arrives level, elbow at 90°. Support the flat heel at f −0.30, t 3.90–4.20, e ±0.14. Roll the last 600 mm in horizontally with the pad at 0.854 m. Jack up and back 42.43 mm each way along the 45° line between centres. The pad ends at 0.896 m. Keep both axes piloted while fitting links, guide hooks and axles. Follow elbow pages 7–17 for the supported hand turn, return to straight and ram pins. Fit both [rams](ram.md) and follow the oil checks below before charging the mast. Bend back to 90° to lower the tray, push in the cooler and start the [wrist](wrist.md).
+
+## Oil changeover
+
+The two lines to the cooler and tray are open until their machines arrive. **Isolate at the lower bone.** Each AR-264 spring seat blocks flow in both directions. The mast uses AR-253 below the seats and reaches both ram galleries directly. The same line can carry pressure on one stroke and return on the other.
+
+| Phase | Support and control |
+| --- | --- |
+| Before first oil | Support the forearm and lock all four ram pins. Fit both arm lines, all four ram hoses and both mast couplings. Test that both AR-264 seats are shut with their coils off. Leave the tray and cooler docks empty. |
+| Mast | Charge only the mast circuit. Keep the arm coils and pump off through both strokes. Close the upper shells after the first bend. The mating head stays connected through the rear opening. |
+| Build out | Lock the horizontal arm on its cart. Latch the tray, bolt up the cooler and complete the wrist and ram circuits. Fill and bleed the arm loop with the arm pump off and both isolators shut. Retain mast oil for any remaining powered descent. |
+| Vent and release | Take the load on the locked cart or the straight travel pin and mast. Stop the mast drive. Vent both galleries with the breakaways still mated. Confirm both lines depressurised before the mast head withdraws. Confirm both AR-253 seats close. No access behind the shells is needed. |
+| Arm pump | Keep the support locked. Verify all hose ends, four tray seats, cooler pair, wrist pair and wrist rams sealed. Power both AR-264 coils. Wait for both seats to open before starting the arm pump. Let the arm circuit take the load before releasing support. |
+
+[The sequence check](frame_fit.py) exercises both directions through the physical seat sections, including a missing arm hose and a connected hose with bare docks. It also refuses unconfirmed and out-of-order handovers. It assumes seat feedback and pressure indications. Prove the mating head, wiring, sensors, pressure relief and loss-of-power behaviour in the equipment and control builds.
 
 ## Checks and next joints
 
