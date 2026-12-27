@@ -178,6 +178,13 @@
       "you_do": "Crane in the core from the rear, bolt and connect it."
     },
     {
+      "id": "booster_bands",
+      "title": "Booster clamp bands",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Build and pin the two clamp bands on the workbenches."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

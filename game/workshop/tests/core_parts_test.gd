@@ -23,6 +23,10 @@ func models() -> void:
 	var bare: Array = []
 	var off: Array = []
 	var odd: Array = []
+	var hardware := band_hardware()
+	var seated := 0
+	var fitted_hardware := 0
+	var rebased := []
 	# The rest of the chest: ready for a shelf or a step, but nothing of it is among what the game loads.
 	var rest: Dictionary = Core.data(Core.REST).sources
 	expect(rest.size() == 3776 and rest.keys().all(func(uid):return not sources.has(uid)) and not Core._models.keys().any(func(glb):return glb.contains("/rest/")),"the rest of the chest isn't loaded with the game's pieces")
@@ -42,6 +46,18 @@ func models() -> void:
 				var size: Array = kinds[record.family.to_lower()].collision_shapes[0].size
 				var gap: Vector3 = (mesh.get_aabb().size-Vector3(size[0],size[1],size[2])).abs()
 				if maxf(gap.x,maxf(gap.y,gap.z)) > .002:odd.append(uid)
+			if path == Core.BAND:
+				# The importer keeps the parent pose as a reference. Mesh extraction
+				# must not bake that pose in and then apply it again at installation.
+				var piece: Dictionary = Core.model(record.model,path)[record.node]
+				if piece.pieces.size()!=1 or not piece.pieces[0].offset.is_equal_approx(Transform3D.IDENTITY) or not piece.pieces[0].mesh.get_aabb().is_equal_approx(mesh.get_aabb()):rebased.append(uid)
+				# Stock hardware has a single mesh at the origin for many different seats.
+				if hardware.has(uid):
+					var seat: Transform3D = hardware[uid]
+					if sources[uid].transform.origin.distance_to(seat.origin)>SEAT or not sources[uid].transform.basis.is_equal_approx(seat.basis):off.append(uid)
+					fitted_hardware += 1
+					continue
+				seated += 1
 			# A copy the chest's file doesn't draw has its first one's node; its seat is the design's.
 			# The engine's are matched to its models' own copies, but for the hardware and the halves turned round.
 			if record.model in ["hardware","rest_hardware","turned","chest_hardware","thruster-unit"] or (path in [Core.CHEST,Core.REST] and record.node != uid):continue
@@ -52,7 +68,9 @@ func models() -> void:
 			var gap: Vector3 = sources[uid].transform.origin-pose.origin
 			if record.model == "coil":gap.z -= .32*roundf(gap.z/.32)
 			if gap.length() > SEAT or not sources[uid].transform.basis.is_equal_approx(pose.basis):off.append(uid)
-	expect(sources.size() == 770+699+3776+406 and bare.is_empty(),"every piece of the core, the chest and the calf engine draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
+	# Two kits of 53 pieces plus a fitted view for each of six split pins.
+	expect(seated==68 and fitted_hardware==44 and hardware.size()==44 and rebased.is_empty(),"the band loads 68 seated models and 44 hardware views in their own frames: "+str(rebased))
+	expect(sources.size() == 770+699+3776+406+2*(53+3) and bare.is_empty(),"every piece of the core, chest, calf engines and clamp bands draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
 	expect(odd.is_empty(),"every chest piece's mesh has its kind's size: %d %s"%[odd.size(),str(odd.slice(0,12))])
 	expect(off.is_empty(),"every seat lies on its model within 0.5 mm: %d %s"%[off.size(),str(off.slice(0,12))])
 	var seen := {}
@@ -64,6 +82,45 @@ func models() -> void:
 		seen[key] = sources[uid].mesh
 	expect(split.is_empty() and seen.size() < sources.size(),"copies share one mesh")
 	expect(Core.pieces("PC-307__001").size() == 12 and Core.pieces("PC-309__004").size() == 12,"each winding also comes as its twelve turns")
+
+## Hardware seats from the actual mating pieces and the dimensions of the
+## clamp (design/torso/backpack/parts/band.py). Axes here are P, A, -Q.
+func band_hardware() -> Dictionary:
+	var seats := {}
+	var doc := Core.data(Core.BAND)
+	var along := Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT)
+	var crank := Vector3(.100-.097*cos(deg_to_rad(5)),.190,.576-.097*sin(deg_to_rad(5)))
+	var hook := Vector3(.210,.190,.576)
+	var axis := crank.direction_to(hook)
+	var washer := Basis(Vector3.UP,axis,Vector3.UP.cross(axis))
+	var nut := washer*Basis(Vector3.UP,PI/2)
+	for assembly in doc.assemblies.values():
+		var groups: Dictionary = assembly.band.groups
+		for i in 8:
+			var shoe := band_piece(doc,groups["BP-302"][i])
+			# Dowel starts at the outer ear, 26.7 mm behind the shoe centre.
+			seats[groups["D-08060"][i]] = Transform3D(along,shoe*Vector3(.0267,-.0305,0))
+		# Washer and locknuts bear against the end of the ten springs.
+		seats[groups["W-24"][0]] = Transform3D(washer,hook-.034*axis)
+		for i in 2:seats[groups["N-24"][i]] = Transform3D(nut,hook-(.030-.019*i)*axis)
+		for i in 3:
+			var hinge := band_piece(doc,groups["BP-305"][i])
+			var split: String = groups["P-03025"][i]
+			var eye := Basis(Vector3.UP,PI) if hinge.origin.x<0 else Basis.IDENTITY
+			seats[split] = Transform3D(eye,hinge*Vector3(0,-.034,0))
+			seats[split+"__bent"] = seats[split]
+		seats[groups["D-20055"][0]] = Transform3D(along,crank+Vector3.DOWN*.0274)
+		for i in 2:
+			var grip := band_piece(doc,groups["BP-311"][i])
+			for side in 2:
+				var normal := Vector3.UP if side==0 else Vector3.DOWN
+				var head := grip*Vector3(0,normal.y*.027,-.0118)
+				seats[groups["H-08025"][2*i+side]] = Transform3D(Basis(Vector3.BACK,normal,Vector3.BACK.cross(normal)),head)
+	return seats
+
+func band_piece(doc: Dictionary, uid: String) -> Transform3D:
+	var source: Dictionary = doc.sources[uid]
+	return Core.model(source.model,Core.BAND)[source.node].pose
 
 func finishes() -> void:
 	var glass: ShaderMaterial = Finish.material("K.CoreGlass")

@@ -57,8 +57,11 @@ func what_stands_on_it() -> void:
 func loose_part() -> void:
 	var kind:="";var bins: Array=game.bins.keys();bins.sort()
 	for id in bins:
+		if game.model.definitions.parts[id].carry_class!="hand" or game.model.count_at(id,"bin")==0:continue
 		var bin: Node3D=game.bins[id];var aims: Vector3=game.storage.aim_point(bin)
 		await driver.stage_aim("at the shelf of "+id,aims,aims*Vector3(1,0,1)+bin.global_basis.z+Vector3.UP*.02)
+		# A shared shelf can offer a bare assembly before its loose stock.
+		if game.target.get("type")!="bin" or game.target.get("kind")!=id:continue
 		driver.tap(KEY_E);await frames(3)
 		if is_instance_valid(game.components.held_body):kind=id;break
 	var body: RigidBody3D=game.components.held_body

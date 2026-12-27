@@ -656,6 +656,7 @@ func _wanted_solids(root: String) -> Array[Dictionary]:
 		if model.items.has(uid):profile = model.definitions.parts[model.items[uid].kind].get("collision_shapes",[])
 		var sid: String = visual.get_meta("slot_id","")
 		if not sid.is_empty():profile = model.slot_definition(piece.owner,sid).get("collision_shapes",profile)
+		if visual.has_meta("moving_solids"):profile = visual.get_meta("moving_solids")
 		# Pocket hardware remains visible and owned, with carrying collision only
 		# when its part or receiving slot authors a deliberate proxy.
 		if model.items.has(uid) and model.definitions.parts[model.items[uid].kind].carry_class == "pocket" and profile.is_empty():continue

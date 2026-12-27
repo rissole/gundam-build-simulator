@@ -5,6 +5,7 @@
     python3 design/torso/backpack/parts/whole.py fit      also checks every piece against every other sub-assembly's pieces, shut, on the right booster's side (a few minutes)
     python3 design/torso/backpack/parts/whole.py wires    every end of every wire in its plug, right and left, and the frame onto the chest's pads (a minute; `fit` does it too)
     python3 design/torso/backpack/parts/whole.py ways     every real piece of an engine down into the cups and of a top down onto it (a few minutes)
+    python3 design/torso/backpack/parts/whole.py past     every other piece on its way in past the thrust frame's forged box, at 0, 7 and 14 degrees (`ways` does it too)
     python3 design/torso/backpack/parts/whole.py draw     also draws ../boosters-parts.jpg
     python3 design/torso/backpack/parts/whole.py fit 48   the same with the boosters swung that far apart and the beam up
 """
@@ -144,6 +145,28 @@ def ways(S, out=print):
                     if v: hit[(q.key, b.key)] = f"{name}, {mm} mm off its seat: {n} {q.piece.name} meets {m} {b.piece.name}"
         out(f"{name}: {len(load)} pieces past {len(there)}, {len(hit)} meet"); bad += list(hit.values())
     return bad
+FORGED = ("BP-202", "BP-208", "BP-209", "BP-212", "BP-231", "BP-237")          # the box of the thrust frame, whose ribs stand 26 to 34 out of its old outline, and what closes it below: barrel, base plate, armour ring
+def past(S, out=print):
+    """Every other piece at rest, and on its own way in if it goes in on the engine or the robot (what is built on a bench or rig meets the engine as a load: ways()), past the thrust frame's forged box, upright and turned 7 and 14 degrees both ways in its cups, right and left. Pieces that swing with the booster only see it upright; pump and chamber are thrust.py's own business."""
+    back = {s: (tuple(zip(*kit.BOOSTER[s][0])), tuple(-c for c in kit._mv(tuple(zip(*kit.BOOSTER[s][0])), kit.BOOSTER[s][1]))) for s in (1, -1)}; frame = [q for p in S["thrust"].pieces if p.pn in (kit.ONLY or FORGED) for q in p.placed]; lo, hi = ([f(getattr(b, e)[i] for b in frame) for i in range(3)] for f, e in ((min, 'lo'), (max, 'hi'))); hit = {}; near = set(); way = set()
+    for side in (1, -1):
+        for n, s in S.items():
+            if n in ("thrust", "pump", "chamber"): continue
+            where = {g.id: g.where for g in s.pages}
+            for p in s.pieces:
+                for q in p.placed:
+                    for o in [*(kit._steps([q.turn(w) for w in p.way]) if where[p.page] in ("engine", "robot") else ()), (0, 0, 0)]:
+                        way.add((n, q.key)) if any(o) else None; g = in_place(n, q.moved(tuple(o)), side).moved(back[side])
+                        if any(g.hi[i] < lo[i]-.10 or g.lo[i] > hi[i]+.10 for i in range(3)): continue
+                        plug = n == "lines" and all(abs((a+b)/2-c) < .3 for a, b, c in zip(g.lo, g.hi, (0, -.63, -.18)))                 # the plug in the engine's own rear socket swings with it
+                        for t in (0,) if n in AXES and n != "swivel" or plug else (0, 7, -7, 14, -14):
+                            z = g.moved(kit.turned((0, 0, 0), (1, 0, 0), t)) if t else g; near.add((n, q.key))
+                            for b in frame if t >= 0 else [b for b in frame if b.piece.pn not in FORGED[3:]]:          # the bells only swing back; a piece turned -14 is the engine turned forward
+                                k = (n, q.key, b.key, t)
+                                if k in hit or any({kit.short(q.key), kit.short(b.key)} == set(j) for j in JOINS): continue
+                                v = kit.meet(z, b, budget=200)
+                                if v: hit[k] = f"{n} {q.key} {p.name} meets {b.key} {b.piece.name} by {v*1000:.0f} mm, {[round(1000*c) for c in o]} mm from its place, turned {t}, {'right' if side > 0 else 'left'}"
+    out(f"past the forged frame: {len(near)} part numbers come near it, {len(near & way)} of them on their way in, {len(hit)} meet"); return list(hit.values())
 def storage(S):
     """storage.csv: one row a part number for the whole backpack, for the workshop's drawers, shelves and stands."""
     rows = {}
@@ -213,7 +236,8 @@ def main():
     print("\nWhere they are kept (storage.csv)"); storage(S)
     if "draw" in sys.argv: draw(S)
     if "wires" in sys.argv: import lines; bad += lines.plugs()+wires(S)+chest(S)
-    if "ways" in sys.argv: print(); bad += ways(S)
+    if "past" in sys.argv: print(); bad += past(S)
+    if "ways" in sys.argv: print(); bad += ways(S)+past(S)
     if "fit" in sys.argv:
         deg = next((float(a) for a in sys.argv[1:] if a.replace(".", "").isdigit()), 0); done = set()
         for name, side in (("right", 1), ("left", -1)):

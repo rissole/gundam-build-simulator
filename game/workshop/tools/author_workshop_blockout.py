@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import author_band  # noqa: E402  clamp bands on the end wall of aisle 2
 import chest_storage  # noqa: E402  aisle 6's new half
 import chest_racks  # noqa: E402  the chest's largest pieces, on the open floor
 import leg_engine_storage  # noqa: E402  the calf engines, in aisles 1 and 5
@@ -207,7 +208,7 @@ DEEP_AISLES = {
           *leg_engine_storage.WEST_BACK],
     east=leg_engine_storage.EAST, back=leg_engine_storage.BACK),
  # The power core's bench parts, then its shell (core_storage.py).
- "foot_2": dict(id="core_works", title="Power core", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["2W"][1], east=[]),
+ "foot_2": dict(id="core_works", title="Power core", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["2W"][1], east=[], back=author_band.BAYS),
  "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1], east=[]),
  "limbs_torso": dict(id="legs", title="Legs", codes="LG", colour=LEGS_COLOUR,
      west=[("L",["LG-444","LG-460-A"]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B","LG-480"]),*leg_engine_storage.LEGS],
@@ -518,7 +519,7 @@ def parts_hall():
     out["deep"] = []
     knee = json.loads((ASSETS / "knee-cylinders.json").read_text())
     engines = json.loads((ASSETS / "leg-engine" / "engine-fit.json").read_text())
-    stocked = armour.get("hall_bays", [])+wiring.get("hall_bays", [])+knee["hall_bays"]+engines["hall_bays"]
+    stocked = armour.get("hall_bays", [])+wiring.get("hall_bays", [])+knee["hall_bays"]+engines["hall_bays"]+author_band.STOCK
     planned = [f for deep in DEEP_AISLES.values() for side in ("west","east","back") for _, families in deep.get(side, []) for f in families]
     assert set(stocked) <= set(planned), ("no place kept in a deep aisle", set(stocked)-set(planned))
     for aisle, deep in DEEP_AISLES.items():
@@ -553,6 +554,7 @@ def parts_hall():
             # Panel fronts face source -Z. Turn them toward the aisle and lean back.
             out["rotations"][column["families"][0]] = wiring.get("rack_rotations", {}).get(column["families"][0], [out["panel_lean_degrees"],180,0])
     shelved = core_storage.shelved() | chest_storage.shelved() | leg_engine_storage.shelved()
+    shelved.update(core_storage.shelved(json.loads((ASSETS / "boosters/band.json").read_text()),author_band.BAYS))
     assert all(shelved.values()), ("no way to stand on its shelf", [f for f, stands in shelved.items() if not stands])
     out["rotations"].update({f: stands["rotation"] for f, stands in shelved.items()})
     # The rail a leaning part rests on: how high, and how far back of its middle.

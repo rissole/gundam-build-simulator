@@ -47,6 +47,7 @@ func update_target() -> void:
 	pickup_bodies.clear()
 	var best: float = INF
 	var candidates: Array[Dictionary] = []
+	var stacks := {}
 	var held = game.held_build()
 	var fitting_part = held.is_empty() and not game.components.selected_uid(game.selected_kind).is_empty()
 	for id in game.builds:
@@ -60,6 +61,12 @@ func update_target() -> void:
 			# In its own place in the parts hall it is aimed at like the stock beside it.
 			var shelf: Node3D = game.components.shelf_of(id)
 			if shelf != null:
+				# When matching halves share a shelf, take them in stack order.
+				# The card and the shelf opening both pick the front piece.
+				if game.builds[id].has("home_forward"):
+					var earlier: String = game.builds[id].get("behind","")
+					if earlier.is_empty() or not game.model.bare_piece(earlier):stacks[shelf] = id
+					continue
 				candidates.append({"type":"assembly","build":id,"shelf":shelf,"point":_bin_point(shelf)+game.components.shelf_aside(id),"radius":0.35});continue
 			candidates.append({"type":"assembly","build":id,"point":point,"radius":0.40})
 	if not held.is_empty():
@@ -87,6 +94,9 @@ func update_target() -> void:
 		if stands.basis.z.dot(eye-stands.origin)<=0:continue
 		var point: Vector3 = straight_ahead.point if straight_ahead.get("bin")==bin else _bin_point(bin)
 		if eye.distance_squared_to(point) <= game.SNAP_DISCOVERY_RANGE*game.SNAP_DISCOVERY_RANGE:
+			if stacks.has(bin):
+				candidates.append({"type":"assembly","build":stacks[bin],"kind":kind,"shelf":bin,"point":point,"radius":0.35})
+				continue
 			candidates.append({"type":"bin","kind":kind,"point":point,"radius":0.35})
 		# What a rack keeps for the crane is aimed at by its card or itself, whichever of them.
 		var loads: Array = game.storage.racks.loads(kind)

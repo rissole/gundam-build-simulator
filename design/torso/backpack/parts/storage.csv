@@ -220,10 +220,10 @@ BP-713,Shelf stud,4,54x28x28,0.07,pocket,drawer,own part,neck
 BP-726,Slide ring,4,159x159x20,0.13,pocket,drawer,own part,lines
 BP-727,Cam bearing,4,119x119x14,1.21,pocket,drawer,own part,lines
 BP-729,Lock shoe,4,45x43x40,0.66,pocket,drawer,own part,lines
-BP-731,Spring wing,4,64x22x20,0.01,pocket,drawer,own part,lines
+BP-731,Spring wing,4,63x22x20,0.02,pocket,drawer,own part,lines
 BP-733,Shelf clip,2,90x43x29,0.06,pocket,drawer,own part,lines
 BP-734,Tube clip,2,167x113x20,0.14,pocket,drawer,own part,lines
-BP-737,Strain relief,4,95x68x68,0.04,pocket,drawer,own part,lines
+BP-737,Strain relief,4,95x68x68,0.19,pocket,drawer,own part,lines
 BP-738,Locking ring,4,138x138x35,0.31,pocket,drawer,own part,lines
 BP-739,Blind cap,2,30x30x26,0.08,pocket,drawer,own part,lines
 BP-745,Dust plug,2,31x31x21,0.01,pocket,drawer,own part,lines
@@ -277,7 +277,7 @@ BP-176,Igniter lead,4,248x70x22,0.04,pocket,shelf,own part,chamber
 BP-180,Fuel pipe,2,318x98x98,5.26,hand,shelf,own part,chamber
 BP-181,Hot-gas pipe,2,220x149x110,4.61,hand,shelf,own part,chamber
 BP-185,Valve body,2,126x126x88,3.27,hand,shelf,own part,chamber
-BP-202,Side plate,4,505x500x135,32.98,two-hand,shelf,own part,thrust
+BP-202,Side plate,4,505x500x169,44.49,two-hand,shelf,own part,thrust
 BP-205,Thrust ring,4,296x296x8,2.24,hand,shelf,own part,thrust
 BP-206,Axle nut,4,296x296x41,11.63,two-hand,shelf,own part,thrust
 BP-210,Air way,2,552x552x519,14.23,two-hand,shelf,own part,thrust
@@ -290,7 +290,7 @@ BP-225,Upper loom,2,554x115x60,0.41,pocket,shelf,own part,thrust
 BP-229,Actuator lead,2,369x150x83,0.01,pocket,shelf,own part,thrust
 BP-232,Seam pin,4,515x45x31,0.24,hand,shelf,own part,thrust
 BP-235,Sensor lead,2,302x299x287,0.05,pocket,shelf,own part,thrust
-BP-237,Armour arc,8,519x518x30,3.98,hand,shelf,own part,thrust
+BP-237,Armour arc,8,519x518x30,3.36,hand,shelf,own part,thrust
 BP-238,Window cover,4,333x229x196,2.47,hand,shelf,own part,thrust
 BP-239,Window seal,4,327x229x190,0.03,pocket,shelf,own part,thrust
 BP-274,Rib,24,434x91x10,0.46,hand,shelf,own part,bell
@@ -305,10 +305,10 @@ BP-330,Cleat,4,140x90x80,2.08,hand,shelf,own part,spine
 BP-331,Power tube,2,575x211x190,13.49,two-hand,shelf,own part,spine
 BP-332,Shaft seat,2,136x136x44,1.62,hand,shelf,own part,spine
 BP-334,Wheel shaft seat,1,156x156x28,2.29,hand,shelf,own part,spine
-BP-336-L,Spring shelf,1,520x358x20,21.68,two-hand,shelf,own part,spine
-BP-336-R,Spring shelf,1,520x358x20,21.68,two-hand,shelf,own part,spine
+BP-336-L,Spring shelf,1,520x358x38,24.74,two-hand,shelf,own part,spine
+BP-336-R,Spring shelf,1,520x358x38,24.74,two-hand,shelf,own part,spine
 BP-337,Rod cup,2,90x90x60,1.4,hand,shelf,own part,spine
-BP-338,Rib,4,360x358x15,10.88,hand,shelf,own part,spine
+BP-338,Rib,4,363x358x39,14.69,hand,shelf,own part,spine
 BP-344,Upper diaphragm,4,158x150x40,3.92,hand,shelf,own part,spine
 BP-348,Lower hook,2,300x240x234,39.42,two-hand,shelf,own part,spine
 BP-349,Upper hook,2,600x240x234,63.08,two-hand,shelf,own part,spine
@@ -445,10 +445,10 @@ BP-162,Cooling jacket,2,620x620x265,33.62,two-hand,rack,own part,chamber
 BP-171,Air casing,2,690x690x120,7.71,two-hand,rack,own part,chamber
 BP-172,Clamp band half,4,692x315x32,2.18,hand,rack,own part,chamber
 BP-177,Mounting ring,2,840x840x30,34.45,two-hand,rack,own part,chamber
-BP-208,Fore beam,2,1256x505x138,29.15,two-hand,rack,own part,thrust
-BP-209,Aft beam,2,1256x505x258,41.97,two-hand,rack,own part,thrust
+BP-208,Fore beam,2,1271x505x172,55.19,two-hand,rack,own part,thrust
+BP-209,Aft beam,2,1285x505x292,62.28,two-hand,rack,own part,thrust
 BP-227,Lower loom,2,792x787x497,0.0,hand,rack,own part,thrust
-BP-231,Barrel half,4,826x669x570,32.6,two-hand,rack,own part,thrust
+BP-231,Barrel half,4,857x693x570,35.01,two-hand,rack,own part,thrust
 BP-255,Neck sleeve,2,836x836x414,19.55,hand,rack,own part,bell
 BP-257,Tube plate,2,1089x1089x18,22.09,two-hand,rack,own part,bell
 BP-258,Plate ring,2,1099x1099x4,2.68,hand,rack,own part,bell
@@ -471,8 +471,8 @@ BP-342,Middle flange,2,2100x190x12,31.56,two-hand,rack,own part,spine
 BP-343,Outer flange,4,1038x190x148,16.65,two-hand,rack,own part,spine
 BP-352-L,Back plate,1,1027x420x35,32.97,two-hand,rack,own part,spine
 BP-352-R,Back plate,1,1027x420x35,32.97,two-hand,rack,own part,spine
-BP-355-L,"Chin half, left",1,690x632x569,22.58,two-hand,rack,own part,spine
-BP-355-R,"Chin half, right",1,690x632x569,29.03,two-hand,rack,own part,spine
+BP-355-L,"Chin half, left",1,690x632x575,29.32,two-hand,rack,own part,spine
+BP-355-R,"Chin half, right",1,690x632x575,29.32,two-hand,rack,own part,spine
 BP-358,Service lid,1,820x430x12,11.29,hand,rack,own part,spine
 BP-361,Rear cover,1,1748x916x17,30.38,two-hand,rack,own part,spine
 BP-372,Upright plate,4,660x250x16,20.15,two-hand,rack,own part,arms
@@ -556,46 +556,46 @@ BP-648,Bend strip,2,1621x582x28,0.96,hand,rack,own part,shells
 BP-648-F-L,Quarter bend strip,2,808x582x28,0.78,hand,rack,own part,shells
 BP-648-F-R,Quarter bend strip,2,808x582x28,0.78,hand,rack,own part,shells
 BP-649,Top bend strip,2,1815x212x29,0.76,hand,rack,own part,shells
-BP-650-F-L,Scooped side panel,2,1123x316x83,2.1,hand,rack,own part,shells
-BP-650-F-R,Scooped side panel,2,1123x316x83,2.1,hand,rack,own part,shells
-BP-650-L,Side panel,2,1123x316x83,2.02,hand,rack,own part,shells
-BP-650-R,Side panel,2,1123x316x83,2.02,hand,rack,own part,shells
-BP-651-L,Corner panel,4,1123x456x436,3.16,hand,rack,own part,shells
-BP-651-R,Corner panel,4,1123x456x436,3.16,hand,rack,own part,shells
+BP-650-F-L,Scooped side panel,2,1123x316x90,2.55,hand,rack,own part,shells
+BP-650-F-R,Scooped side panel,2,1123x316x90,2.55,hand,rack,own part,shells
+BP-650-L,Side panel,2,1160x316x91,2.26,hand,rack,own part,shells
+BP-650-R,Side panel,2,1160x316x91,2.26,hand,rack,own part,shells
+BP-651-L,Corner panel,4,1160x456x436,3.92,hand,rack,own part,shells
+BP-651-R,Corner panel,4,1160x456x436,3.92,hand,rack,own part,shells
 BP-652-G,Groove strip,2,1850x178x42,1.51,hand,rack,own part,shells
-BP-652-L,Front panel,2,1123x522x103,3.44,hand,rack,own part,shells
-BP-652-R,Front panel,2,1123x522x103,3.44,hand,rack,own part,shells
+BP-652-L,Front panel,2,1161x522x109,4.5,hand,rack,own part,shells
+BP-652-R,Front panel,2,1161x522x109,4.5,hand,rack,own part,shells
 BP-652-S,Soft strip,2,1795x167x27,0.21,hand,rack,own part,shells
 BP-652-T,Tongue strip,2,1850x178x70,3.86,hand,rack,own part,shells
-BP-653,Slotted back panel,2,1123x1050x103,4.49,hand,rack,own part,shells
-BP-654-L,Lower side panel,4,733x231x189,1.0,hand,rack,own part,shells
-BP-654-R,Lower side panel,4,733x231x189,1.0,hand,rack,own part,shells
-BP-655-L,Lower corner panel,4,733x463x356,2.39,hand,rack,own part,shells
-BP-655-R,Lower corner panel,4,733x463x356,2.39,hand,rack,own part,shells
-BP-656,Lower end panel,2,889x732x67,4.98,hand,rack,own part,shells
-BP-656-F-L,Quarter end panel,2,732x442x67,2.41,hand,rack,own part,shells
-BP-656-F-R,Quarter end panel,2,732x442x67,2.41,hand,rack,own part,shells
-BP-657-L,Top side panel,4,1710x436x24,5.45,hand,rack,own part,shells
-BP-657-R,Top side panel,4,1710x436x24,5.45,hand,rack,own part,shells
-BP-658-L,Top foot corner,2,639x362x230,1.5,hand,rack,own part,shells
-BP-658-R,Top foot corner,2,639x362x230,1.5,hand,rack,own part,shells
-BP-659,Top foot panel,2,1086x639x34,4.56,hand,rack,own part,shells
-BP-660-L,"Creased corner, left",2,1060x408x371,2.73,hand,rack,own part,shells
-BP-660-R,"Creased corner, right",2,1060x408x371,2.73,hand,rack,own part,shells
-BP-661,Top front panel,2,1111x1060x212,6.36,hand,rack,own part,shells
-BP-662-L,Top back corner,2,1710x437x376,4.78,hand,rack,own part,shells
-BP-662-R,Top back corner,2,1710x437x376,4.78,hand,rack,own part,shells
-BP-663,Slotted top panel,2,1710x1111x85,9.55,hand,rack,own part,shells
-BP-664,Slot tray,4,922x182x25,1.66,hand,rack,own part,shells
-BP-665,Lower back top seal,2,1769x677x28,0.26,hand,rack,own part,shells
+BP-653,Slotted back panel,2,1161x1051x109,8.68,hand,rack,own part,shells
+BP-654-L,Lower side panel,4,733x231x189,1.18,hand,rack,own part,shells
+BP-654-R,Lower side panel,4,733x231x189,1.18,hand,rack,own part,shells
+BP-655-L,Lower corner panel,4,733x463x356,2.74,hand,rack,own part,shells
+BP-655-R,Lower corner panel,4,733x463x356,2.74,hand,rack,own part,shells
+BP-656,Lower end panel,2,889x732x73,3.09,hand,rack,own part,shells
+BP-656-F-L,Quarter end panel,2,732x442x73,2.47,hand,rack,own part,shells
+BP-656-F-R,Quarter end panel,2,732x442x73,2.47,hand,rack,own part,shells
+BP-657-L,Top side panel,4,1785x436x63,3.89,hand,rack,own part,shells
+BP-657-R,Top side panel,4,1785x436x63,3.89,hand,rack,own part,shells
+BP-658-L,Top foot corner,2,680x390x248,1.68,hand,rack,own part,shells
+BP-658-R,Top foot corner,2,680x390x248,1.68,hand,rack,own part,shells
+BP-659,Top foot panel,2,1086x678x57,5.43,hand,rack,own part,shells
+BP-660-L,"Creased corner, left",2,1096x409x386,2.45,hand,rack,own part,shells
+BP-660-R,"Creased corner, right",2,1096x409x386,2.45,hand,rack,own part,shells
+BP-661,Top front panel,2,1111x1096x212,7.32,hand,rack,own part,shells
+BP-662-L,Top back corner,2,1785x458x404,5.62,hand,rack,own part,shells
+BP-662-R,Top back corner,2,1785x458x404,5.62,hand,rack,own part,shells
+BP-663,Slotted top panel,2,1786x1111x118,11.93,hand,rack,own part,shells
+BP-664,Slot tray,4,922x182x25,1.71,hand,rack,own part,shells
+BP-665,Lower back top seal,2,1695x651x16,0.14,hand,rack,own part,shells
 BP-665-B,Lower back bottom seal,2,1242x516x9,0.11,hand,rack,own part,shells
-BP-665-F-L,Quarter top seal,2,881x373x28,0.31,hand,rack,own part,shells
-BP-665-F-R,Quarter top seal,2,881x373x28,0.31,hand,rack,own part,shells
+BP-665-F-L,Quarter top seal,2,845x356x16,0.08,hand,rack,own part,shells
+BP-665-F-R,Quarter top seal,2,845x356x16,0.08,hand,rack,own part,shells
 BP-665-FB-L,Quarter bottom seal,2,618x516x9,0.14,hand,rack,own part,shells
 BP-665-FB-R,Quarter bottom seal,2,618x516x9,0.14,hand,rack,own part,shells
-BP-665-T,Neck seal,4,1829x796x30,0.95,hand,rack,own part,shells
-BP-665-TB,Top back lower seal,2,1789x715x30,0.84,hand,rack,own part,shells
-BP-665-TF,Top front lower seal,2,1788x557x31,0.75,hand,rack,own part,shells
+BP-665-T,Neck seal,4,1755x765x16,0.17,hand,rack,own part,shells
+BP-665-TB,Top back lower seal,2,1715x684x16,0.34,hand,rack,own part,shells
+BP-665-TF,Top front lower seal,2,1715x536x17,0.37,hand,rack,own part,shells
 BP-671,Root spar,2,1230x220x181,9.48,two-hand,rack,own part,fins
 BP-675,Long rib,2,660x240x54,4.08,hand,rack,own part,fins
 BP-676,Edge bar,2,2043x561x152,7.4,two-hand,rack,own part,fins
@@ -615,31 +615,31 @@ BP-740-R,Swivel lead,1,2136x1010x499,0.0,hand,rack,own part,lines
 BP-156,Wedge ring,2,1008x999x183,78.9,crane,crane stand,own part,chamber
 BP-201,Joint flange,2,1380x940x25,62.02,crane,crane stand,own part,thrust
 BP-203,Stub axle,4,415x300x300,51.26,crane,crane stand,own part,thrust
-BP-212,Base plate,2,1280x905x45,64.74,crane,crane stand,own part,thrust
+BP-212,Base plate,2,1280x905x76,69.33,crane,crane stand,own part,thrust
 BP-251,Neck ring,2,910x910x380,73.16,crane,crane stand,own part,bell
 BP-256,Upper ring,2,1112x1112x107,60.81,crane,crane stand,own part,bell
 BP-267,Lower ring,2,1644x1644x98,69.17,crane,crane stand,own part,bell
-BP-321,Lower bottom plate,1,4680x190x15,102.13,crane,crane stand,own part,spine
-BP-322,Lower front plate,1,4680x290x20,181.73,crane,crane stand,own part,spine
+BP-321,Lower bottom plate,1,4680x190x15,100.74,crane,crane stand,own part,spine
+BP-322,Lower front plate,1,4680x290x44,231.34,crane,crane stand,own part,spine
 BP-324-L,Lower eye,1,455x300x210,80.12,crane,crane stand,own part,spine
 BP-324-R,Lower eye,1,455x300x210,80.12,crane,crane stand,own part,spine
-BP-326,Lower rear plate,1,4680x290x12,108.19,crane,crane stand,own part,spine
-BP-327,Lower top plate,1,4280x190x15,92.92,crane,crane stand,own part,spine
-BP-329-L,Web,1,2140x800x20,221.22,crane,crane stand,own part,spine
-BP-329-R,Web,1,2140x800x20,221.22,crane,crane stand,own part,spine
-BP-333,Spine front plate,1,1045x860x15,101.64,crane,crane stand,own part,spine
-BP-335-L,Corner plate,1,1020x193x190,29.17,crane,crane stand,own part,spine
-BP-335-R,Corner plate,1,1020x193x190,29.17,crane,crane stand,own part,spine
-BP-339-L,Side plate,1,1700x527x15,101.85,crane,crane stand,own part,spine
-BP-339-R,Side plate,1,1700x527x15,101.85,crane,crane stand,own part,spine
-BP-340-L,Rear corner plate,1,1700x156x90,28.86,crane,crane stand,own part,spine
-BP-340-R,Rear corner plate,1,1700x156x90,28.86,crane,crane stand,own part,spine
-BP-341,Upper rear plate,1,4680x371x12,94.05,crane,crane stand,own part,spine
+BP-326,Lower rear plate,1,4680x290x42,180.81,crane,crane stand,own part,spine
+BP-327,Lower top plate,1,4280x190x35,119.14,crane,crane stand,own part,spine
+BP-329-L,Web,1,2140x800x56,259.35,crane,crane stand,own part,spine
+BP-329-R,Web,1,2140x800x56,259.35,crane,crane stand,own part,spine
+BP-333,Spine front plate,1,1045x860x39,127.12,crane,crane stand,own part,spine
+BP-335-L,Corner plate,1,1020x193x190,30.63,crane,crane stand,own part,spine
+BP-335-R,Corner plate,1,1020x193x190,30.63,crane,crane stand,own part,spine
+BP-339-L,Side plate,1,1700x527x39,122.64,crane,crane stand,own part,spine
+BP-339-R,Side plate,1,1700x527x39,122.64,crane,crane stand,own part,spine
+BP-340-L,Rear corner plate,1,1700x159x92,38.98,crane,crane stand,own part,spine
+BP-340-R,Rear corner plate,1,1700x159x92,38.98,crane,crane stand,own part,spine
+BP-341,Upper rear plate,1,4680x371x32,141.66,crane,crane stand,own part,spine
 BP-346-L,Upper eye,1,455x252x210,56.44,crane,crane stand,own part,spine
 BP-346-R,Upper eye,1,455x252x210,56.44,crane,crane stand,own part,spine
-BP-347,Upper front plate,1,4680x371x20,163.07,crane,crane stand,own part,spine
-BP-356,Top front plate,1,1106x560x205,79.23,crane,crane stand,own part,spine
-BP-357,Roof,1,1132x613x72,57.81,crane,crane stand,own part,spine
+BP-347,Upper front plate,1,4680x371x44,207.7,crane,crane stand,own part,spine
+BP-356,Top front plate,1,1106x560x229,108.79,crane,crane stand,own part,spine
+BP-357,Roof,1,1132x613x72,60.4,crane,crane stand,own part,spine
 BP-371-L,Shoulder block,1,800x330x240,201.95,crane,crane stand,own part,arms
 BP-371-R,Shoulder block,1,800x330x240,201.95,crane,crane stand,own part,arms
 BP-375-L,Hinge block,1,560x275x250,81.08,crane,crane stand,own part,arms

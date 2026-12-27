@@ -503,11 +503,16 @@ func update_service_view() -> void:
 		var body: Node3D = game.assembly_node(id)
 		var d = definition(id)
 		var closed: bool = game.model.milestone(id,"enclosed")
+		# Some assemblies move until the last pin goes in. Batch their rigid
+		# pieces only at that milestone, including across a saved game load.
+		var movable: bool = d.has("merge_after") and not game.model.milestone(id,d.merge_after)
 		# Assisted connection access does not change the fitted shell's appearance.
 		# Open ends and exterior lands remain usable while the housing is opaque.
 		for mesh in body.get_children():
 			if not mesh is MeshInstance3D or not mesh.has_meta("slot_id"):continue
 			var slot: Dictionary = d.slots[mesh.get_meta("slot_id")]
+			if d.has("merge_after") and not slot.has("render"):
+				mesh.set_meta(RenderGroup.SEPARATE_META,true if movable else null)
 			# A part-wound layer shows its turns instead (coil_winder.gd).
 			mesh.visible = not (closed and slot.get("enclosed",false)) and not mesh.get_meta("wound_hidden",false)
 		if body.has_meta("assembly_render_group"):
@@ -565,7 +570,9 @@ func home_pose(owner: String) -> Transform3D:
 ## Two builds' first pieces on one shelf stand side by side: how far off its middle.
 func shelf_aside(owner: String) -> Vector3:
 	var shown := _on_shelf(owner)
-	return shown.get_parent().global_basis.x*float(game.builds[owner].get("home_aside",0)) if shown != null else Vector3.ZERO
+	if shown == null:return Vector3.ZERO
+	var home: Dictionary = game.builds[owner]
+	return shown.get_parent().global_basis*Vector3(home.get("home_aside",0),0,home.get("home_forward",0))
 
 ## The shelf's own display of a build's bare first piece, or null: it has no place among
 ## the parts, or the shelves don't stand yet.

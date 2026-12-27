@@ -189,7 +189,7 @@ SPINE = {"lower cross beam": [box(-2.34, 2.34, -1.70, -1.51, 12.70, 13.00), box(
          "upper cross beam": [prism([(-1.05, 14.02), (1.05, 14.02), (1.05, 14.24), (-1.05, 14.24)], "y", -1.70, -1.51), prism([(1.05, 14.02), (2.367, 13.868), (2.367, 14.068), (1.05, 14.24)], "y", -1.70, -1.53)], "spine": [box(-.58, .58, -2.35, -1.52, 12.72, 14.90)], "chest": [box(-2.24, 2.24, -1.50, 0, 12.60, 14.80), box(-1.60, 1.60, -1.15, 0, 11.4, 12.6)]}
 octo = lambda p, q0, q1, c: [(-p, q0+c), (-p+c, q0), (p-c, q0), (p, q0+c), (p, q1-c), (p-c, q1), (-p+c, q1), (-p, q1-c)]
 AXLE = {"axle": [rod((s*.50, 0, 0), (s, 0, 0), .37, .15, m=36) for s in (1, -1)], "tongue": [prism([(-.05, -.141), (.05, -.141), (.05, .141), (-.05, .141)], "x", *sorted((s*.87, s*.90))) for s in (1, -1)]}
-BODY = {"thrust frame": [box(-.64, .64, -.48, .36, -.36, .165), prism(octo(.69, -.53, .41, .26), "z", .165, .19)], "barrel": [rod((0, 0, -.93), Z, .57, .44, m=24)]}
+BODY = {"thrust frame": [box(-.64, .64, -.48, .36, -.36, .165), prism([(.676, .254), (.536, .394), (-.536, .394), (-.676, .254), (-.676, -.344), (-.506, -.514), (.506, -.514), (.676, -.344)], "z", -.342, .098), prism(octo(.69, -.53, .41, .26), "z", .165, .19)], "barrel": [rod((0, 0, -.93), Z, .57, .44, m=24), rod((0, 0, -.904), Z, .491, .465, m=24)], "rails under the base plate": [box(.27, .61, -.45, .10, -.391, -.359), box(-.61, -.36, -.10, .33, -.391, -.359)]}
 SKIN = {"band": [prism(octo(.73, -.57, .45, .28), "z", .15, .23)], "lower armour": [prism(octo(.82, -.64, .64, .34), "z", -.42, -.36), prism(octo(.89, -.69, .69, .36), "z", -.9, -.42)], "top armour": [prism(octo(.83, -.67, .56, .30), "z", .24, .30), prism(octo(.90, -.73, .60, .30), "z", .30, .6)]}
 def engine(*sets):
     """The engine and its neighbours from the README, as things that can be moved."""
@@ -317,7 +317,7 @@ def own():
     try: import thrust; E = [q.moved(kit.BOOSTER[1]) for p in thrust.SUB.pieces for q in p.placed]; sweep("real thrust frame: in its cups, and turned 14", E, every, [turn[0], turned(MID, bv(X), -7), turned(MID, bv(X), -14)])
     except ImportError: print("  thrust.py isn't there yet")
     return bad+engine_down(open_, sx)
-LOAD = {"engine": 1.02, "swivel": .22, "bell": .62, "band": .04, "lower shells": .11, "fin": .05, "top": 1.5}      # tonnes: a finished booster, whole.py's weights
+LOAD = {"engine": 1.15, "swivel": .21, "bell": .62, "band": .04, "lower shells": .11, "fin": .05, "top": 1.5}      # tonnes: a finished booster, whole.py's weights
 def strength():
     """Hand calculation, MPa. Everything between post and stem carries booster and arm; the fork carries half the booster on its inner cheek."""
     g = 9.81; kg_ = round(sum(LOAD.values()), 1)*1000; arm = [(kit.weight(p), [(a+b)/2 for a, b in zip(q.lo, q.hi)]) for p in P if p.pn not in FIXED for q in right(p)]; kg = sum(w for w, _ in arm); c = [sum(w*m[i] for w, m in arm)/kg for i in (0, 1)]; lever = math.dist(c, (HX, HY))

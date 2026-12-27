@@ -60,6 +60,74 @@ def skin(k, fac, a0, a1, hole=None):
     z0, z1 = loc[0][2]+e[0], loc[2][2]-.0035; side = lambda i, j, z: loc[i][1]+(loc[j][1]-loc[i][1])*(z-loc[i][2])/(loc[j][2]-loc[i][2])
     lo, hi = (lambda z: side(0, 3, z)+GAP), (lambda z: side(1, 2, z)-GAP); X = (-SK[1], -SK[0]); strip = lambda f, g, a, b: prism([(f(a), a), (g(a), a), (g(b), b), (f(b), b)], "x", *X)
     return kit._put([strip(lo, hi, z0, -h), strip(lo, hi, h, z1), strip(lo, lambda z: -w, -h, h), strip(lambda z: w, hi, -h, h)], (R, o))
+DEEP, RUN = .012, .014                                                                              # a pressed bay: how far its floor lies further in, and how far its slanting wall runs
+FOLD = {-.42: -.384, .30: .264, 2.02: 2.056}                                                       # where an open end folds in over the outline's chamfer, and where that return stops
+RIM = .014                                                                                         # the raised rim round a slot
+def grown(c, d):
+    """A convex outline drawn in by d."""
+    s = 1 if sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(c, c[1:]+c[:1])) > 0 else -1; L = []
+    for a, b in zip(c, c[1:]+c[:1]): g = math.dist(a, b); e = (-(b[1]-a[1])/g*s, (b[0]-a[0])/g*s); L.append((*e, e[0]*a[0]+e[1]*a[1]+d))
+    out = []
+    for i in range(len(c)): (a, b, k), (d_, e, l) = L[i-1], L[i]; z = a*e-b*d_; out.append(((k*e-b*l)/z, (a*l-k*d_)/z))
+    return out
+def cutcorners(q, c):
+    out = []
+    for i, p in enumerate(q):
+        for o in (q[i-1], q[(i+1) % len(q)]): g = math.dist(p, o); out.append(lerp(p, o, c/g))
+    return out
+def ring(c, d, x0, x1):
+    """A band d wide inside a convex outline, one plate an edge."""
+    i = grown(c, d); return [prism([c[k], c[(k+1) % len(c)], i[(k+1) % len(c)], i[k]], "x", x0, x1) for k in range(len(c))]
+def turnin(k, a, b):
+    """Half the bend at a fold, as the length each plate stops short of it per metre of depth: the return from a to b against the flat on the other side of a."""
+    return lambda fac: math.tan(math.acos(min(1, kit._dot([r[0] for r in spot(k, fac, a-.01*(1 if b > a else -1), .5)[0]], [r[0] for r in spot(k, fac, (a+b)/2, .5)[0]])))/2)
+def formed(k, fac, a0, a1, cols, v0=0, edge=(), scoop=False):
+    """One armour panel, pressed: a 4 mm plate whose bays lie DEEP further in behind slanting walls, a rib behind its free edges, an open end folded in over the outline's chamfer.
+    cols: columns from edge to edge, each (left line, right line, bays). A line: ('lo' or 'hi', distance from that edge) or ('mid', place). A bay: (kind, height from, height to, margin left, margin right, corner cut); kind 'bay', or 'slot' and 'cup' for windows.
+    edge: the ribs behind the edges, each (line, height from, height to). v0 .5: a quarter's half of the flat."""
+    end = {a: FOLD[a] for a in (a0, a1) if a in FOLD}; m = {a: SK[0]*turnin(k, a, b)(fac) for a, b in end.items()}
+    e = [m.get(a0, low_edge(a0)), GAP, m.get(a1, .0035), 0 if fac == "S" else MID if v0 else GAP]; q = facet(k, fac, a0, a1, v0)
+    if fac == "S": q = [(p[0], max(p[1], SEAM), p[2]) for p in q]
+    R, o = spot(k, fac, (a0+a1)/2, .5); T = tuple(zip(*R)); mine = lambda p: kit._mv(T, [a-b for a, b in zip(p, o)]); loc = [mine(p) for p in q]; s = 1
+    if loc[0][1] > loc[1][1]: s = -1; loc = [(x, -y, z) for x, y, z in loc]; R = tuple((r[0], -r[1], r[2]) for r in R)
+    Z = lambda a: (a-o[2])/R[2][2]; z0, z1 = loc[0][2]+e[0], loc[2][2]-e[2]; side = lambda i, j, z: loc[i][1]+(loc[j][1]-loc[i][1])*(z-loc[i][2])/(loc[j][2]-loc[i][2])
+    line = lambda w: {"lo": lambda z: side(0, 3, z)+e[3]+w[1], "hi": lambda z: side(1, 2, z)-GAP-w[1], "mid": lambda z: w[1]}[w[0]]
+    X = (-SK[1], -SK[0]); flat = lambda f, g, a, b, x=X: prism([(f(a), a), (g(a), a), (g(b), b), (f(b), b)], "x", *x); L = []
+    for l, r, bays in cols:
+        l, r = line(l), line(r); z = z0
+        for kind, a, b, ml, mr, c in bays:
+            y = s*mine(spot(k, fac, (a+b)/2, .5)[1])[1]
+            if kind in ("slot", "cup"):
+                centre, half = Z((a+b)/2), (b-a)/2
+                a, b = centre-half, centre+half
+            else:
+                a, b = Z(a), Z(b)
+            L.append(flat(l, r, z, a)); z = b
+            p, g = ((lambda t, y=y: y-GRIP[1]), (lambda t, y=y: y+GRIP[1])) if kind == "cup" else ((lambda t, l=l, ml=ml: l(t)+ml), (lambda t, r=r, mr=mr: r(t)-mr))
+            L += [flat(u, v, a, b) for u, v in ((l, p), (g, r)) if v(a)-u(a) > 1e-6]; q4 = [(p(a), a), (g(a), a), (g(b), b), (p(b), b)]
+            if kind == "cup": continue
+            q8 = cutcorners(q4, c); L += [prism([q4[i], q8[2*i+1], q8[2*i]], "x", *X) for i in range(4)]
+            if kind == "slot":
+                # Leave the bottom end of the lower slot clear of the 14 mm bend strip.
+                outer = [(u, max(z0+.013, v)) for u, v in grown(q8, -RIM)]
+                L += [prism([outer[i-1], outer[i], q8[i], q8[i-1]], "x", -SK[0], -.0005) for i in range(8)]
+                continue
+            i8 = grown(q8, RUN); L += [kit.chunk([(x-d, *c_) for x in X for d, c_ in ((0, q8[i]), (0, q8[(i+1) % 8]), (DEEP, i8[i]), (DEEP, i8[(i+1) % 8]))]) for i in range(8)]+[prism(i8, "x", X[0]-DEEP, X[1]-DEEP)]
+        if scoop:
+            # One continuous top edge in this panel's own plane up to the axle.
+            # The seam edge is the centreline of the circle plus SEAM.
+            y0 = o[1]
+            radius = lambda y: Z(-math.sqrt(SCOOP**2-(y+y0)**2))
+            ye = math.sqrt(SCOOP**2-(o[2]+z1*R[2][2])**2)-y0
+            ys = [l(z)+(ye-l(z))*i/8 for i in range(9)]
+            L += [prism([(a, z), (b, z), (b, radius(b)), (a, radius(a))], "x", *X) for a, b in zip(ys, ys[1:])]
+            L.append(flat(lambda _: ye, r, z, z1))
+        else:
+            L.append(flat(l, r, z, z1))
+    for w, za, zb in edge: f, g = sorted((line(w), line((w[0], w[1]+.005))), key=lambda h: h(0)); L.append(flat(f, g, Z(za), Z(zb), (-SK[1]-.0095, -SK[1])))
+    return kit._put(L, (R, o))+[returned(k, fac, a, b, m[a], v0) for a, b in end.items()]
+def returned(k, fac, a, b, m, v0=0):
+    q = facet(k, fac, a, b, v0); q = [(p[0], max(p[1], SEAM), p[2]) for p in q] if fac == "S" else q; return poly(q, *SK, [m, GAP, 0, 0 if fac == "S" else MID if v0 else GAP])
 
 # --- the latch, in the rail's own axes: x outward (0 at the armour's face), y forward from the seam, z up from the rail's foot ------
 RL, HK, PIL = .952, [.101+.25*i for i in range(4)], [.226, .476, .726]
@@ -247,15 +315,13 @@ def bend(k, a, half=False): return [g for a0, a1, n0, n1, s in ((-.014, 0, .0005
 SCOOP = .52                                                                                         # the lower front's side panel is cut to this radius round the axle, so it can go in under the round waist disc, which hides it
 def scooped(a0, a1):
     """The upper side panel of a front quarter, its top edge an arc round the axle."""
-    q = facet("low", "S", a0, a1); R, o = spot("low", "S", a0, 0); T = tuple(zip(*R)); loc = [kit._mv(T, [a-b for a, b in zip(p, o)]) for p in q]; c = R[2][2]; hi = lambda z: loc[1][1]+(loc[2][1]-loc[1][1])*(z-loc[1][2])/(loc[2][2]-loc[1][2])-GAP
-    z0, z1, zm = low_edge(a0), loc[2][2]-.0035, (-SCOOP-.004-a0)/c; arc = lambda y: (-math.sqrt(SCOOP**2-y*y)-a0)/c; ye = math.sqrt(SCOOP**2-(a0+z1*c)**2); ys = [SEAM]+[SEAM+(ye-SEAM)*i/6 for i in range(1, 7)]
-    P_ = [[(SEAM, z0), (hi(z0), z0), (hi(zm), zm), (SEAM, zm)]]+[[(a, zm), (b, zm), (b, arc(b)), (a, arc(a))] for a, b in zip(ys, ys[1:])]+[[(ye, zm), (hi(zm), zm), (hi(z1), z1), (ye, z1)]]
-    return kit._put([prism(p, "x", -SK[1], -SK[0]) for p in P_], (R, o))
+    return formed("low", "S", a0, a1, WHOLE(rows(*HIGH, l=SM, c=.018)),
+                  edge=FR(-1.49, -.612, "hi"), scoop=True)
 PG = {}
 def panel(n, nm, k, fac, a0, a1, h, hole=None, Ts=None, shapes=None, **kw):
     """h: the halves that use it."""
     for i, g in enumerate(h):
-        if g == "a" and fac == "F": Ts, shapes = SIDES, [poly(facet(k, fac, a0, a1, .5), *SK, [low_edge(a0), GAP, .0035, MID])]
+        if g == "a" and fac == "F": Ts = SIDES
         q = HALF[g][1]; t = Ts or ([(diag(p, q), O) for p in ((1,) if fac == "F" else (1, -1))]); page = SKINS[g]; o = [sum(c)/4 for c in zip(*facet(k, fac, a0, a1))]; nrm = tuple(r[0] for r in spot(k, fac, (a0+a1)/2, .5)[0])
         up = tuple(r[2] for r in spot(k, fac, (a0+a1)/2, .5)[0]); l = -.016 if (n in ("658", "659")) else .016 if g in "ab" or n in ("660-R", "660-L", "661") else 0; slide = [tuple(.16*c+l*u for c, u in zip(nrm, up))]+([tuple(l*u for u in up)] if l else [])
         cut = []
@@ -265,7 +331,7 @@ def panel(n, nm, k, fac, a0, a1, h, hole=None, Ts=None, shapes=None, **kw):
         low = g in "ab"; upper = low and a0 > -1.6
         joint = "Its lower edge in the bend strip's groove, two flat screws into the upper rib" if upper else "Trapped between the bottom lip's groove and the bend strip's" if low else "Quarter-turn studs into the ribs"
         page = "a4" if page == "a3" and upper else page
-        p = add("BP-"+n+("@"+g if i else ""), nm, page, shapes or skin(k, fac, a0, a1, hole), "Armour", joint, ("Its lower edge in the groove, a hand against it" if upper else "Stands in the groove; it leans out, and the two lips, 8 mm deep, keep it from falling") if low else "Held on by hand", cut=cut, way=slide, mat="ivory", made="composite", Ts=t, apart=tuple(c*d for c, d in zip(nrm, (.45,)*3)), **kw); PG[n] = p; p.plain = skin(k, fac, a0, a1) if hole else None
+        p = add("BP-"+n+("@"+g if i else ""), nm, page, shapes or FORMS[n](), "Armour", joint, ("Its lower edge in the groove, a hand against it" if upper else "Stands in the groove; it leans out, and the two lips, 8 mm deep, keep it from falling") if low else "Held on by hand", cut=cut, way=slide, mat="ivory", made="composite", Ts=t, apart=tuple(c*d for c, d in zip(nrm, (.45,)*3)), **kw); PG[n] = p; p.plain = skin(k, fac, a0, a1) if hole else None
 SKINS = {"a": "a3", "b": "b2", "c": "c2", "d": "d2"}
 GRIP = (.024, .067); SLOT = (.45, .080)
 def fasten(h):
@@ -276,10 +342,10 @@ def fasten(h):
     if h in "ab": add("BP-668@"+h, "Flat screw M6×12", "a4" if h == "a" else SKINS[h], cone(-.0045, -1, 0, 0), "Holds an armour panel; its head lies flush", "M6 thread in a lug of the rib", "Its thread", way=[XO(.10)], mat="yellow", tool="torque wrench", carry="pocket", Ts=Ts, apart=XO(.62))
     else: add("BP-669"+("@d" if h == "d" else ""), "Quarter-turn stud", SKINS[h], [rod((-.0045, 0, 0), (-1, 0, 0), .004, .009, m=16), rod((-.0085, 0, 0), (-1, 0, 0), .0125, .004, m=12), box(-.0209, -.0179, -.0075, .0075, -.0025, .0025)], "Holds an armour panel, and lets it off in a second", "Its cross bar goes through a slot in the rib's lug; a push and a quarter turn, and it lies behind the lug", "Its spring", way=[XO(.10)], mat="yellow", carry="pocket", Ts=Ts, apart=XO(.62))
 def insert(h, a):
-    R, o = spot("low" if h == "b" else "back", "F", a, .5); H, W = SLOT[0]-.001, SLOT[1]-.001; n = "BP-664"+("@d" if h == "d" else "")
-    s = [box(-.030, -.026, -W, W, -H, H)]+[box(-.030, -.005, *b) for b in ((-W, -W+.005, -H, H), (W-.005, W, -H, H), (-W, W, -H, -H+.005), (-W, W, H-.005, H))]+[box(-.013, -.0096, *b) for b in ((-W-.012, -W+.001, -H-.012, H+.012), (W-.001, W+.012, -H-.012, H+.012), (-W, W, -H-.012, -H), (-W, W, H, H+.012))]
-    s += [box(-.027, -.012, -W, W, z-.004, z+.004) for z in (-.30, -.15, 0, .15, .30)]
-    add(n, "Slot tray", SKINS[h], s, "The dark slot in the back; heat from inside leaves round its bars", "Snaps through the panel's window, its rim behind", "Its own snap edges", way=[XO(-.10)], mat="dark", made="composite", Ts=[cat((diag(1, -1), O), (R, o))], apart=XO(.80))
+    R, o = spot("low" if h == "b" else "back", "F", a, .5); H, W = SLOT; n = "BP-664"+("@d" if h == "d" else ""); t = grown(cutcorners([(-W, -H), (W, -H), (W, H), (-W, H)], .036), .001)
+    s = [prism(grown(t, .004), "x", -.030, -.026)]+ring(t, .005, -.030, -.005)+ring(grown(t, -.012), .013, -.013, -.0096)          # a tray with cut corners, its rim behind the panel
+    s += [prism([(-.027, z+.011), (-.027, z+.017), (-.009, z-.009), (-.009, z-.015)], "y", -W+.005, W-.005) for z in (.075*i for i in range(-5, 6))]      # eleven louvres that shed water
+    add(n, "Slot tray", SKINS[h], s, "The dark slot in the back; heat from inside leaves between its louvres", "Snaps through the panel's window, its rim behind", "Its own snap edges", way=[XO(-.10)], mat="dark", made="composite", Ts=[cat((diag(1, -1), O), (R, o))], apart=XO(.80))
 def build():
     rail(*RAILS[0])
     middle("am"); quarter("a1")
@@ -308,7 +374,7 @@ def build():
     add("BP-649", "Top bend strip", "c1", topbend(), "Joins two rows of skins where the top's front leans out", "Trapped between the two rows of skins", "Its two clips snap round the tubes", cut=clipcut(), way=[(0, .30, 0)], mat="dark", made="aluminium", Ts=[(diag(1, 1), O)], apart=(0, .62, 0))
     f = lambda n, nm, k, fac, a0, a1, h, hole=None, **kw: panel_one(h, n, nm, k, fac, a0, a1, hole, **kw)
     f("657", "Top side panel", "back", "S", .3015, 2.0185, "c"); f("658", "Top foot corner", "front", "C", .3015, .9475, "c", (.74, *GRIP)); f("659", "Top foot panel", "front", "F", .3015, .9475, "c")
-    B1, B2, T1, T2 = (at("front", "C", a, v) for a, v in ((.9525, 0), (.9525, 1), (2.0185, 0), (2.0185, 1))); cr = [poly([B1, B2, T1], *SK, [.0035, 0, GAP]), poly([B2, T2, T1], *SK, [GAP, .0035, 0])]
+    B1, B2, T1, T2 = (at("front", "C", a, v) for a, v in ((.9525, 0), (.9525, 1), (2.02, 0), (2.02, 1))); cr = [poly([B1, B2, T1], *SK, [.0035, 0, GAP]), poly([B2, T2, T1], *SK, [GAP, SK[0]*turnin("front", 2.02, FOLD[2.02])("C"), 0]), returned("front", "C", 2.02, FOLD[2.02], SK[0]*turnin("front", 2.02, FOLD[2.02])("C"))]
     for s, l in ((1, "R"), (-1, "L")): panel_one("c", "660-"+l, "Creased corner, "+("right" if s > 0 else "left"), "front", "C", .9525, 2.0185, None, shapes=cr, Ts=[(diag(s, 1), O)])
     f("661", "Top front panel", "front", "F", .9525, 2.0185, "c"); fasten("c")
     strikers("d", "d1"); frame_of("d", "d1", ("645", "646"), ("Back rib, bottom", "Back rib, top")); feet("d", "d1"); seamscrews("d", "d1")
@@ -322,13 +388,35 @@ def topbend():
     x, y, _ = CLIP; return out+both([box(x-.0135, x+.0125, y-.008, at("front", "F", .95, .5)[1]-.0105, .940, .960)])
 CLIP = (lambda a, d: tuple(p+(.95-a[2])/d[2]*q for p, q in zip(a, d)))(*tube("front"))                 # where the top bend strip's clip snaps round a tube
 def clipcut(): x, y, z = CLIP; d = tube("front")[1]; return both([rod(tuple(p-.03*q for p, q in zip(CLIP, d)), d, .06, .0102, m=16), box(x-.0088, x+.0088, y-.02, y, .93, .97)])
+M, SM = .042, .132                                                                                 # a bay's distance from a panel line, and from the seam, where the latch rail lies behind the side panels
+def rows(*zs, l=M, r=M, c=.030): return [("bay", a, b, l, r, c) for a, b in zs]
+WHOLE = lambda b: [(("lo", 0), ("hi", 0), b)]
+def slotted(a, zs): w = SLOT[1]; return [(("lo", 0), ("mid", -w-RIM-.026), rows(*zs, r=0)), (("mid", -w-RIM-.026), ("mid", w+RIM+.026), [("slot", a-SLOT[0], a+SLOT[0], RIM+.026, RIM+.026, .036)]), (("mid", w+RIM+.026), ("hi", 0), rows(*zs, l=0))]
+LOW, HIGH = [(-2.225, -1.80)], [(-1.490, -1.045), (-.955, -.612)]
+TOPS = [(.560, 1.155), (1.245, 1.840)]
+def cupped(a, zs): b, t = rows(*zs); return [b, ("cup", a-GRIP[0], a+GRIP[0], 0, 0, 0), t]
+FR = lambda a, b, *w: [((s, .0145), a, b) for s in w]
+FORMS = {"654": lambda: formed("low", "S", -2.2915, -1.5525, WHOLE(rows(*LOW, l=.104, c=.018)), edge=FR(-2.225, -1.80, "hi")),
+         "655": lambda: formed("low", "C", -2.2915, -1.5525, WHOLE(rows(*LOW)), edge=FR(-2.225, -1.80, "lo", "hi")),
+         "656": lambda: formed("low", "F", -2.2915, -1.5525, WHOLE(rows(*LOW)), edge=FR(-2.075, -1.80, "lo", "hi")),
+         "656-F": lambda: formed("low", "F", -2.2915, -1.5525, WHOLE(rows(*LOW, l=.054)), .5, FR(-2.075, -1.80, "hi")),
+         "650": lambda: formed("low", "S", -1.5475, -.42, WHOLE(rows(*HIGH, l=SM, c=.018)), edge=FR(-1.49, -.612, "hi")),
+         "651": lambda: formed("low", "C", -1.5475, -.42, WHOLE(cupped(-1.0, HIGH)), edge=FR(-1.49, -.612, "lo", "hi")),
+         "652": lambda: formed("low", "F", -1.5475, -.42, WHOLE(rows(*HIGH, l=.054)), .5, FR(-1.49, -.612, "hi")),
+         "653": lambda: formed("low", "F", -1.5475, -.42, slotted(-1.08, HIGH), edge=FR(-1.49, -.612, "lo", "hi")),
+         "657": lambda: formed("back", "S", .30, 2.02, WHOLE(rows(*TOPS, l=SM, c=.018)), edge=FR(.56, 1.84, "hi")),
+         "662": lambda: formed("back", "C", .30, 2.02, WHOLE(cupped(1.20, TOPS)), edge=FR(.56, 1.84, "lo", "hi")),
+         "663": lambda: formed("back", "F", .30, 2.02, slotted(1.16, TOPS), edge=FR(.56, 1.84, "lo", "hi")),
+         "658": lambda: formed("front", "C", .30, .9475, WHOLE(cupped(.74, [(.555, .690), (.790, .905)])), edge=FR(.555, .905, "lo", "hi")),
+         "659": lambda: formed("front", "F", .30, .9475, WHOLE(rows((.555, .905))), edge=FR(.555, .905, "lo", "hi")),
+         "661": lambda: formed("front", "F", .9525, 2.02, WHOLE(rows((1.005, 1.840), c=.060)), edge=FR(1.005, 1.84, "lo", "hi"))}
 def panel_one(h, n, nm, k, fac, a0, a1, hole=None, Ts=None, shapes=None):
     had = any(p.pn == "BP-"+n for p in P); panel(n, nm, k, fac, a0, a1, h, hole, Ts, shapes)
     if had: P[-1].pn += "@"+h; [setattr(z, "key", P[-1].pn) for z in P[-1].placed]
 def order_b():
     strikers("b", "b1"); frame_of("b", "b1", ("641", "642"), ("Lower shell's upper rib", "Lower shell's lower rib")); feet("b", "b1"); seamscrews("b", "b1")
 def edges():
-    LT, LB, TT, TB = (-.4155, -.392), (-2.2998, -2.2940), (2.0245, 2.050), (.270, .2955)
+    LT, LB, TT, TB = (FOLD[-.42], FOLD[-.42]+.012), (-2.2998, -2.2940), (FOLD[2.02], FOLD[2.02]+.012), (FOLD[.30]-.012, FOLD[.30])
     for n, nm, k, (a0, a1), on, Ts in (("-F", "Quarter top seal", "low", LT, "CF", SIDES), ("-FB", "Quarter bottom seal", "low", LB, "SCF", SIDES), ("", "Lower back top seal", "low", LT, "SCF", [(diag(1, -1), O)]), ("-B", "Lower back bottom seal", "low", LB, "SCF", [(diag(1, -1), O)]),
                                        ("-T", "Neck seal", "back", TT, "SCF", [(diag(1, 1), O), (diag(1, -1), O)]), ("-TF", "Top front lower seal", "front", TB, "SCF", [(diag(1, 1), O)]), ("-TB", "Top back lower seal", "back", TB, "SCF", [(diag(1, -1), O)])):
         up = 1 if a0 in (LT[0], TT[0]) else -1; add("BP-665"+n, nm, "e", strip(k, a0, a1, .0008, .012 if a0 < -2 else .006, half=n[:2] == "-F", on=on), "Soft edge against the next part; cut to length from one roll", "Its groove pushed over the skins' ends", "Grips by itself", way=[(0, 0, .06*up)], mat="rubber", made="rubber", Ts=Ts, apart=(0, 0, .30 if up > 0 else -.55))

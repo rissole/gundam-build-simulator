@@ -41,7 +41,7 @@ The blocks show a finished robot. While you build, its arms and head aren't on y
 | --- | --- | --- | --- | --- |
 | – | *Before: the core's four bolts, then its power* | Robot | Bolts, then one press | |
 | 1 | Bells to the robot, both in one load, standing in two cradles that land on the gantry's hip arms. They wait 0.1 m under their places | Crane | The crane, as today | Core |
-| 2 | Lay two engines in the frame's open cups. An engine weighs 1 t: a hoist carries it, both hands guide it | Heavy module rig | Guide, both hands | Core shell |
+| 2 | Lay two engines in the frame's open cups. An engine weighs 1.15 t: a hoist carries it, both hands guide it | Heavy module rig | Guide, both hands | Core shell |
 | 3 | Swing the frame's caps over the axles and nut them down, 4 nuts. Then hang a clamp band round each engine's waist | Rig | Nuts, 4; carry | Core dock |
 | 4 | Lift the beam and wheel the engines apart on the rig: their first swing. Slide the lower armour's two front quarters in, each from its own side, then the back half, and **run the latches up each side**. Wheel shut, beam down | Rig | Hand wheel; carry; **latch runner** (first use) | Never |
 | 5 | Frame and engines to the robot. The engines' mouths come down over the bells' necks | Crane | The crane | Step 1 |
@@ -155,8 +155,8 @@ One of each: 2,509 pieces, 207 pages, 6.3 hours. A left and a right part that ar
 **Still ready-made, all sealed and none over 125 mm:** ball bearings and grease nipples; the hand wheel shaft's lip seals; igniters; the fuel valve's actuator, the swivel motor and the nose vent's motor; pressure, speed, level, angle, tip and air sensors; the bell's relief valve; sockets, plugs and pin blocks; the magnet clips that hold the wiring. **Nothing else.**
 Everything in the old list (frame, engines, bells, noses, fans, bands, shells, fins) is now built.
 
-**Weight.** The frame with engines and lower armour is a 9.2 t ride, a full top 1.5 t. A finished booster is about 3.6 t on its hinge (engine 1.0, swivel 0.2, bell 0.6, armour and fin 0.2, top 1.5), more than the 2.5 t the sums began with, and its arm another 1.2 t.
-At rest and at three times that: hinge post 96 and 289 MPa, lower cross piece 138 and 415, upper one 98 and 294, the arms' shoulder block 138 and 415. **So the lower cross piece must be 690 MPa steel and the shoulder block 600;** ordinary 355 MPa does for the other plates. The four hooks alone, before the bolts are in, see 107.
+**Weight.** The frame with engines and lower armour is a 9.6 t ride, its middle at (0, −2.04, 13.69), a full top 1.5 t. A finished booster is about 3.7 t on its hinge (engine 1.15, swivel 0.2, bell 0.6, armour and fin 0.2, top 1.5), more than the 2.5 t the sums began with, and its arm another 1.0 t.
+At rest and at three times that: hinge post 95 and 286 MPa, lower cross piece 205 and 616 where the power tubes go through, upper one 98 and 294, the arms' shoulder block 138 and 415. **So the lower cross piece must be 690 MPa steel and the shoulder block 600;** ordinary 355 MPa does for the other plates. The four hooks alone, before the bolts are in, see 85.
 The swivel motor needs up to about 17 Nm, so make it 20, not 15.
 
 ## The core in sight
@@ -175,7 +175,7 @@ The user chose B, the core in sight, over two covers on the swing arms (2026-12-
 ## Limits for others
 
 **Workshop**
-- **Floor stands for BP3's work:** a low wheeled engine cart for an engine upside down (1.1 t, joint ring at 0.45 m), a low turntable for a bell, a low stand with four stub posts for a nose, one pair of trestles for the armour, a mobile platform. Hoist needed for: chamber onto engine, fans, top armour (60 kg each).
+- **Floor stands for BP3's work:** a low wheeled engine cart for an engine upside down (1.2 t, joint ring at 0.45 m), a low turntable for a bell, a low stand with four stub posts for a nose, one pair of trestles for the armour, a mobile platform. Hoist needed for: chamber onto engine, fans, top armour (60 kg each).
 - **Drawers:** [every part number with its count, size, weight and drawer, shelf, rack or stand](parts/storage.csv); 106 kinds are shared hardware. **Merging:** each finished sub-assembly becomes one object once it is closed; the most loose pieces on one bench are a set of shells, 303.
 - **Rig:** the heavy module rig needs an insert for the frame standing up (5.98 × 1.71 × 3.04 m) and four padded props that hold the lower front armour quarters until they are latched, and one for two tops lying side by side (each 4.3 × 1.9 × 1.8), with a pivoting foot so the crane can stand them up.
 - **Two bell cradles**, one per hip arm: |X| 0.62 to 2.20, Y−3.53 to −2.00, standing on the arm's top at Z 9.57, three rollers each. They arrive under the bells and stay. The hip and leg work is over by then.
