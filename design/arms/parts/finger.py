@@ -88,7 +88,7 @@ def works(P, i, o, F0=.14, x0=.06, z=6.60, pg=("plates", "motors", "worms")):
     add("AR-541", "Drive plate", 2, flip(plate), "The same plate below, turned over", "its tongues stand in the cheeks, two screws", "the worm stands in its bush", b="b", w=(-.25, 0, 0), cut=flip(holes), mat="dark", made="aluminium", app=(-.16, 0, 0), **small)
     add("AR-546", "Motor gear", 2, [spur(MS, NP, .079, .090, (0, MOT), 0)], "The motor's small gear", "pressed on the motor's shaft", "its tight fit", w=(.1, 0, 0), cut=[rod((.07, 0, MOT), H, .04, .0050)], tool="mallet", app=(.13, 0, .06), **small)
     add("AR-547", "Worm gear", 2, [spur(MS, NG, .079, .090, (0, WS), math.pi/NG)], "Turns the worm; six holes for the sensor", "sits on the worm's hexagon", "the hexagon", w=(.1, 0, 0), cut=[hexa((.07, 0, WS), H, .04, .0163)]+[rod((.07, .032*math.sin(j*math.pi/3-math.pi/2), WS+.032*math.cos(j*math.pi/3-math.pi/2)), H, .04, .006) for j in range(6)], mat="brass", made="brass", app=(.12, 0, 0), **small)
-    add("R-16", "Spring ring Ø16", 2, [rod((.0910, 0, WS), H, .0012, .0130, .0079)], "Keeps the gear on", "snaps in its groove", "its groove", w=(.08, 0, 0), made="spring steel", app=(.15, 0, 0), **small)
+    add("AR-567", "Spring ring Ø16", 2, [rod((.0910, 0, WS), H, .0012, .0130, .0079)], "Keeps the gear on", "snaps in its groove", "its groove", w=(.08, 0, 0), made="spring steel", app=(.15, 0, 0), **small)
 def quad(P, i, pg, o, F0=.14, x0=.06, z=6.60, w=(0, 0, .15), app=(0, 0, -.02)):
     at = lambda sh: lay(sh, (x0, F0, o), z)
     a = [quadrant(), disc(0, .030, -.014, .014), box(-.028, .028, -.014, .014, -.107, 0), box(-.055, .055, -.030, .030, -.1195, -.1060)]

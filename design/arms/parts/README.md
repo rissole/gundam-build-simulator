@@ -22,7 +22,7 @@
 | --- | --- | --- | --- |
 | `motor` | Shoulder motor, three of the same | AR-101..149 | 112 each, built |
 | `bone` | Arm bone, ball, three lugs, junction box, bracket and cap | AR-151..199 | 177, built |
-| `ring` | Roll ring and its drive | AR-201..249 | 110 |
+| `ring` | Roll ring and its drive | AR-201..249 | 106, built |
 | `elbow` | Lower bone, two geared axles, link plates | AR-251..299 | 120 |
 | `ram` | Elbow ram, two of the same | AR-301..329 | 45 each |
 | `frame` | Forearm frame, pipes, docks for tray and cooler | AR-331..379 | 90 |
@@ -31,8 +31,8 @@
 | `wrist` | Twist cage, ball in a split collar, boot | AR-461..509 | 90 |
 | `wram` | Wrist ram, two of the same | AR-511..539 | 40 each |
 | `finger` | Finger, four of the same but for one length | AR-541..589 | 107 each, built |
-| `thumb` | Thumb on its base | AR-591..619 | 75 |
-| `palm` | Palm frame, wiring, back plate | AR-621..669 | 120 |
+| `thumb` | Thumb on its base | AR-591..619 | 98, built |
+| `palm` | Palm frame, wiring, back plate | AR-621..669 | 99, built |
 | `pauldron` | Frame, round neck, panels | AR-671..719 | 170 |
 | `shells` | Upper arm shells, forearm shells, guard, latches | AR-721..819 | 260 |
 
@@ -40,15 +40,15 @@ The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `h
 
 ## Interfaces
 
-**Chest to motors.** Upper pins t 0.64, 0.46 from the arm's line at 100, 180 and 260°, drawn at 15° out; the chest's forks, pins and bushes are [settled](../../torso/chest/parts/sockets.md#what-others-need): an eye Ø90 × 16 round a ball Ø78, 62 wide, bore Ø40; neck at most Ø28 to 0.14 from the pin. Lower pins t 1.50, 0.34 out at 145, 225 and 305°, Ø40, along the bone's skin. Pin to pin **0.82 to 1.11**, over the ball's range: from 15° up to 15° further out, 10° forward or back, twisted 5°, never closer to the chest. Body Ø100 to 0.30 from the upper pin, Ø150 at most below. A lead with a plug from each motor to the chest's motor plug (CH-839).
+**Chest to motors.** Upper pins t 0.64, 0.46 from the arm's line at 100, 180 and 260°, drawn at 15° out; the chest's forks, pins and bushes are [settled](../../torso/chest/parts/sockets.md#what-others-need): an eye Ø90 × 16 round a ball Ø78, 62 wide, bore Ø40; neck at most Ø28 to 0.14 from the pin. Lower pins t 1.50, 0.34 out at 145, 225 and 305°, Ø40, along the bone's skin. Pin to pin **0.82 to 1.11 nominal**, with switch settings 0.8175 and 1.1105. The [seated motor](motor.md) splits the projected angle between pins to clear both forks. The ball moves from 15° up to 15° further out, 10° forward or back, twisted 5°, never closer to the chest. Body Ø100 to 0.30 from the upper pin, Ø150 at most below. A lead with a plug from each motor to the chest's motor plug (CH-839).
 
-**Chest to bone.** Ball radius 0.338. Neck round, radius 0.11, t 0.30..0.45; then the bone's box, corners 0.216 from the arm's line. The arm has to go up through the ring and past the C-bridge: nothing of it stands further out than 0.33 above t 0.72, but the parts fitted afterwards. The arm's cable ends in a plug for CH-849, at (2.25, 0.44, 14.46) from in front.
+**Chest to bone.** Ball radius 0.338. Neck round, radius 0.11, t 0.30..0.45; then the bone's box, corners 0.216 from the arm's line. The ball, parked lead and capped drive rise 1.13 m together past the C-bridge, with the socket ring halves hanging on their peg and the dust cap removed. Pull the three CH-837 pins and their clips before the arm arrives. Park each [upper eye](motor.md#delivery) at t 0.660, 20 mm below its pin. Fit the socket rings, connect the leads, then extend each motor to t 0.640 and refit its pin and clips. The arm's cable ends in a plug for CH-849, at (2.25, 0.44, 14.46) from in front.
 
 **Bone.** Box 0.30 × 0.30 from t 0.45 to its foot at **t 1.58** (thicker, it meets the motors): a flange 0.50 × 0.50 × 0.03 with eight M16 on radius 0.21. Bracket on its outer face: a ring about (t 1.07, f 0), radius 0.26 at e 0.15..0.20 and 0.30 beyond; the cap closes it to e 0.56. The junction box is behind the cap.
 
 **Bone to pauldron.** Four M24 threads in the bracket's two ears, facing out in the plane e 0.30, at t 0.80 and 1.16, f ±0.36. The pauldron comes down from above, 0.30 clear of the plane, moves in and is bolted from outside, between its legs.
 
-**Bone to ring.** The ring is t 1.58..1.74, radius at most 0.58; upper half on the bone's flange. Its drive stands along t behind the cap, at e 0.33, f 0; pinion at t 1.60..1.66 in the ring's inner or outer teeth. Turns **60° in, 20° out**, with hard stops. Its lower half carries the lower bone on eight M16, radius 0.30, t 1.74. A round hole Ø0.16 on the middle line, right through, takes the arm's cable, which only twists. **No oil passes the ring:** the arm makes its own, with a pump beside the cooler in the forearm; on the mast the rig feeds the same lines through the lower bone's two couplings.
+**Bone to ring.** The [ring](ring.md) is t 1.58..1.74, radius at most 0.58; upper half on the bone's flange. Its drive bolts to the fixed post, along t behind the cap at e 0.33, f 0. The pinion engages the ring teeth at t 1.60..1.66. Turns **60° in, 20° out**, with hard stops. Its lower half carries the lower bone on eight M16, radius 0.30, from 22.5° every 45°, tapped 28 mm up from t 1.74. A round hole Ø0.16 on the middle line, right through, takes the arm's cable, which only twists. **No oil passes the ring:** the arm makes its own, with a pump beside the cooler in the forearm; on the mast the rig feeds the same lines through the lower bone's two couplings.
 
 **Lower bone and elbow.** Block e ±0.36, f −0.40..+0.30, t 1.74..2.06; blade e ±0.11, f −0.36..+0.30, to t 2.74. Axles along e at (t 2.75, f +0.20) and (t 3.25, f +0.20); drums radius 0.25, ends at e ±0.66 with dark caps. A gear on each axle, the same size, meshing half way: the first is fixed to the lower bone, the second to the forearm, so the link turns half the bend. 0..140°, 125° when rolled out.
 
@@ -62,7 +62,9 @@ The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `h
 
 **Wrist.** Twist cage from the frame's flange, within radius 0.60, t 4.25..5.30, turns 45° each way. It carries both rams: upper pins t 4.35, 0.44 out, one at 270° (behind), one at 0° (outside), Ø0.24; lower pins on the palm at t 5.60, 0.36 out; pin to pin **1.01 to 1.52**. Neck Ø0.36 down to the collar; ball at t 5.60, 45° each way. Cuff rings on the shells t 5.30..5.50, radius 0.61; boot radius 0.43 to t 5.80. One cable and no oil goes into the hand.
 
-**Palm.** Stem on the ball, flange t 5.80; frame t 5.80..6.50, e −0.42..+0.44, f ±0.56. Finger roots along f at (t 6.60, e +0.06), f −0.42, −0.14, +0.14, +0.42; each on four M12 at t 6.50. Thumb base at (t 6.00, e −0.04, f +0.48), four M12; the thumb **never reaches past f +0.90** in any pose, since the tie bar's front holder starts at +0.92. Back plate e 0.44..0.60, f ±0.62, t 5.80..6.44, ochre bar to t 6.62.
+**Palm.** Build the [palm](palm.md) on the mast, crown plate first. The wrist supplies the ball, stem, lower ram pins and Ø440 flange ending at t 5.80. Seat the crown plate t 5.80..5.824 with eight M16 screws from 22.5° every 45° on radius 0.18, tapped 30 mm up to t 5.77. Preserve Ø60 through the centre for the cable. Frame t 5.80..6.50, e −0.42..+0.44, f ±0.56. Finger roots along f at (t 6.60, e +0.06), f −0.42, −0.14, +0.14, +0.42; each on four M12 at t 6.50. Cut the [finger seats and curl relief](finger.md#what-the-hand-needs-to-know) at the rim. Back plate e 0.44..0.60, f ±0.62, t 5.80..6.44, ochre bar to t 6.62.
+
+**Thumb.** Base at t 6.00, e −0.04, f +0.48. The [thumb seat](thumb.md#palm-and-mast) supersedes the palm box at t 5.80..6.44. Keep f +0.48 with a bevel from (e −0.235, f +0.48) to (−0.42, +0.265). Keep the finger rim at +0.56. Cut the pocket to f +0.285 at e −0.100..+0.161, t 5.883..6.100 and the Ø34 lead bore at e −0.040, t 6.000. Tap four M12 holes 30 mm deep at e −0.205, +0.175 and t 5.895, 6.105. Leave the back open until the plug is seated. The thumb stays within f +0.895, 25 mm before the tie bar's front holder.
 
 **Fingers.** 0.27 wide, 0.44 thick, segments 0.52, 0.40, 0.28; the two outer fingers' first segment 0.94 as long. 90° at each joint; the fist is 66, 84, 84. Each has one plug into the palm. Plates on the first two segments, as painted.
 
@@ -77,18 +79,20 @@ The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `h
 Agreed with A4; its side is `design/game/rig-redesign/mast.md`.
 
 - **Ball and neck:** the head cups the ball from above, two half jaws close under it at t 0.15..0.20 and squeeze the round neck in rubber at t 0.32..0.42.
-- **The crane's hold:** two lugs on the bone, front and rear, e +0.08..+0.20, out to f ±0.33, t 0.78..0.86, undersides flat. The tongs' toes come in under them at t 0.87..0.95.
-- **Heights of the ball's centre:** 0.99 lying, 3.00 for motors, ring and lower bone, 4.50 from the forearm to its shells, 7.80 at the top. Bent 90°, the forearm needs 3.6 m in front of the bone.
-- **Cart:** carries the forearm by the flat of its spine, t 3.90..4.20, and before that the bone, on its rear face at t 0.55..0.70 (0.12 × 0.15 stays flat) and its foot flange. The flange's rear edge is a solid bar that rolls on the cart; no screw head stands past it.
-- **Walking the ring in:** two sockets for a bar Ø0.06, 0.20 deep, in the ring's turning half at 70 and 250° when the ring is in its middle. The ring arrives at its 20° outward stop, is walked to the 60° inward one and back to the middle, where a spring pin clicks. The roll drive goes in after that.
+- **The crane's hold:** two lugs on the bone, front and rear, e +0.08..+0.20, out to f ±0.33, t 0.78..0.86, undersides flat. The C-yoke's toes enter at t 0.87..0.93 from f ±0.62 to ±0.24 and lift 10 mm onto the seats.
+- **Heights of the ball's centre:** 0.99 lying, 3.00 for motors, ring, drive and cap, 4.50 from the lower bone to the forearm shells, 7.80 at the top. Bent 90°, the forearm needs 3.6 m in front of the bone.
+- **Cart:** carries the forearm by the flat of its spine, t 3.90..4.20, and before that the bone, on its rear face at t 0.55..0.70 (0.12 × 0.15 stays flat) and its foot flange. Provide geared trunnions with quarter-turn locks for the plate screws. The flange's rear edge is a solid bar that rolls on the cart; no screw head stands past it.
+- **Ring support under study.** Return the cart with a split pad at ball height 3.00. Support post and thrust rings until the collar is tight. Remove the cart before using the bar. Prove clear space for the collar and wrench.
+- **Walking the ring in:** two sockets for a bar Ø0.06, 0.20 deep with 0.18 engaged, in the ring's turning half at 70 and 250° when the ring is in its middle. The ring arrives at its 20° outward stop, is walked to the 60° inward one and back to the middle, where a spring pin clicks. The roll drive goes in after that.
 - **Axles** have a clear bore of at least Ø0.06 for the press's screw.
 - **Tray:** the elbow is bent, so it comes down from above. A level grab bar on its outer and its inner side, f 0.25..0.35.
+- **Thumb transfer under study.** At ball height 4.50 with elbow at 90° and wrist straight, bring the thumb on a stripped arm cart and lower its flange from 2.026 to 1.676 m. A side lift reaching in from e below −0.8 leaves the open back accessible at e +1.05. Use two diagonal mandrels from above. Check stability, clearance, tools and withdrawal on actual cart and palm geometry before adopting the lift.
 - **Tie bar:** Ø0.16 along f at (t 6.86, e −0.24). Its two holders, at f +0.95 and −0.80, are pinned through the forearm's cuff rings at t 5.40, two holes Ø0.04 in line along f with something solid behind them. So **the forearm shells go on before the fist closes.**
 - **Upper arm shells** go on right after the elbow's first movement, before the tray. So nothing under them (t 1.78..2.50) is fitted or reached once the oil is on, and they block neither tray, cooler, forearm shells nor guard.
 - **Oil:** two breakaway couplings on the lower bone's rear face at t 2.0.
 - **Bend on the mast:** 0 to 100°; the rest needs the robot's shoulder.
 - **Forearm shells:** the row of latches is on the front outer corner's slanted face, four, 0.30 apart: bent on the mast, the front edge faces the ceiling.
-- **Lower bone:** goes on at ball height 4.50, its eight screws from below, heads down.
+- **Lower bone.** At ball height 4.50, fit its top plate first at t 1.74..1.76. Use eight Ø17.6 bores and H-16045 screws from below into the ring, 25 mm engaged. Preserve the Ø160 passage. Support the plate until the heads seat at h 2.74. Fit the blade afterwards. Four sockets would foul its sides by 13 mm if it arrived first.
 
 ## The files
 

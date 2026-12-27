@@ -1,6 +1,6 @@
 # Shoulder, upper arm, and elbow
 
-Last updated: 2026-12-24
+Last updated 2026-12-27
 
 [Design index](../../ROBOT_DESIGN.md) · [Shared design rules](../global.md)
 
@@ -10,7 +10,7 @@ Connected assemblies and clearance checks: [chest and cockpit](../torso/chest-an
 
 Dimensions and reference pose: [shared proportion layout](../proportions.md#arms-and-hands).
 
-> **[Arm direction](direction.md), 2026-12-25, waits for the user's yes.** It proposes new sizes, a turning shoulder, a two-axle elbow and a build without today's arm rig.
+> **[Arm direction](direction.md) approved 2026-12-25.** C+B, 1A and 2A select the open shoulder, gauntlet, turning socket, two-axle elbow and hanging mast. The [part interfaces](parts/README.md) govern the new build. The legacy arm rig remains in play until its replacement works.
 
 Positions at the approved silhouette: **[upper-body interfaces](../torso/upper-body-interfaces.md)**, which governs shared numbers. Sections headed
 “Robot workshop …” describe the game as built, still at the earlier envelopes.
@@ -296,10 +296,9 @@ walls clear the root by 0.12 m, the bracket spine by 0.09 m and the drives by
 0.20 m ([script](../torso/upper_body_clearances.py)). The arm's part packet settles how
 those faces split into panels.
 
-Four M20 carrier bolts enter from front/rear along∓Y into arm-owned mounting
-bosses. Working head positions are `C+t u+0.38e±0.11f`, t0.60/0.75. These outboard bosses use
-the open side of the fixed receiver and stay inside the outer wall including recessed
-heads; the former wide front/rear boss locations are superseded. Fit the
+The mast build uses four M24 bolts. Lower the carrier with 0.30 m of room outside the ear faces, bring it inward and drive the bolts from outside into the four [AR-173 sleeves](parts/bone.md) at e 0.30, f ±0.36, t 0.80 and 1.16. Leave an approach between the carrier legs.
+
+The following approach dimensions describe the October workshop carrier. Fit the
 carrier after the shoulder is secured/connected and all arm rigging is stowed.
 The main carrier lowers 1.60 m from above with its bottom open and its inboard
 cutouts aligned. At the start of this final approach its top is robot Z17.10/world Y18.50.
@@ -499,7 +498,7 @@ supported child-manual boundaries; a full robot teardown is not required here.
 
 ### Interface allocation, evidence and next review
 
-The defined external allocations are: torso socket roots with 8 M24 root bolts
+The October workshop build allocates torso socket roots with 8 M24 root bolts
 and 4 fixed locating dowels across both sides; per shoulder 2 ring halves,
 4 M24 bolts/4 washers,3 drive cartridges/6 pin-keeper pairs,1 service brace with
 2 pin-keeper pairs,1 protected harness; per pauldron 1 carrier/4 M20 mounts,

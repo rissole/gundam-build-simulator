@@ -38,15 +38,23 @@ Screw, front and rear **bearings** (ground and sealed), **end switches** and **l
 
 ## Fit (`motor.py more`)
 
-Tried over the shoulder ball's whole range: from the delivered 15° up to 15° further out, 10° forward or back, twisted 5° each way; the arm never leans closer to the chest than it is delivered. At one corner of that range (5° out, 10° forward, twisted 5°) a motor would have to be 2 mm shorter than it goes. The first try with thicker shapes set three sizes of the bone: 0.30 × 0.30 right down to the flange, the cap's bracket radius 0.26 to e 0.20, the lifting lugs where the mast wants them.
+The 48 shoulder poses span up to 15° farther outward, 10° forward or back and 5° of twist. Four extra poses sample the edge of the cone, including the shortest and longest spans found between the original grid points. The required pin centres measure 817.651 to 1110.364 mm. Set the end switches to 817.5 and 1110.5 mm, within the original sensor windows. The 820 to 1110 mm travel remains nominal. The kit checks the internal slide over the full setting range.
 
-Clear in every lean: each other, the chest's C-bridge and ring.
+Project both pin axes onto the plane across the motor shaft. Turn the body from the upper pin projection through 53% of the short angle to the lower one. The lower fork needs this extra share. At an equal split the rear rod eye clips its outer lug when the arm leans 10° out and 10° forward with 5° twist. Both ball bores follow the Ø40 pins independently of the housings. Check the through clearance at both faces of each eye.
+
+## Delivery
+
+At ball height 3.00 m, pin each completed motor to its lower lug with AR-163. Hold the body on the arm for the flight, with the upper eye at t 0.660, radius 0.46, directly below the fork centre at t 0.640. Keep each ball turned toward its pin. Set the brake at a pin spacing of 900.898 mm. Take out CH-837 and its two spring rings at each fork before docking.
+
+The approach check takes all three motors through 96 stations over the 1.13 m entry. It includes the lifting toes, drive, lead, bracket, cap and the other motors. Hold the eyes still until the retaining halves have been bolted in. Connect the leads. Support one motor at a time, release its restraint and hold the button to extend the shaft by 18.676 mm. The eye rises 20 mm. Push in CH-837 when the bores line up and refit both rings before moving on. The check samples the extension every 2 mm of rise and measures the seated CH-837 and AR-163 pins inside the six ball bores.
+
+The brake holds length only. The temporary restraints must hold direction and body angle until the forks can guide the eyes. Design and check their load path, release and operator access with the mast.
 
 ## What others need
 
-- **Bone:** forks 62 wide inside, pins Ø40. The ball leans up to 28° on the bone's pin and 39° on the chest's.
-- **Lead:** leaves the block beside the guide tube, bends freely, plugs into the chest's motor plug. It is drawn hanging beside the motor tube and isn't in the clearance check.
+- **Bone.** Forks 62 mm wide at the bushes, 80 mm behind the cheeks. The motor shaft tilts up to 27.6° from square on the lower pin and 32.0° on the chest pin.
+- **Lead.** The checks include the parked lead and plug beside each tube, as well as the rotating tube, strip, nose and rod. Check the route to CH-839 after connecting the leads.
 
 ## Not proven
 
-Strength, heat, efficiency. The bone isn't built: items 2 to 4 are against plain blocks from the README. Turned poses are tried every 30° at 7.5 and 15°. The balls are drawn going straight in sideways; the two notches aren't drawn. Threads and springs are plain rods and tubes; gear teeth are real shapes, but only their overlap at rest is checked.
+Strength, heat, efficiency, switch calibration under load or continuous clearance between samples. The balls are drawn going straight in sideways. The two notches are omitted. Threads and springs are plain rods and tubes. Only the overlap at rest is checked for gear teeth.

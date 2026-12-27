@@ -1,6 +1,6 @@
 # Left arm: how it is built (checkpoint 1)
 
-**Status:** approved. **User, 2026-12-25: "Arm C+B, 1A, 2A / mast is great design!"** So: the great gauntlet's forearm and hand under the open shoulder ([sheets](../visual-design/arm-sheets.md)), the shoulder turns (1A), and the arm is built hanging from the mast (2A). Where a table below still compares options, the chosen one rules. Not detailed, modelled or playable yet. The right arm mirrors the left.
+**Status:** approved. **User, 2026-12-25: "Arm C+B, 1A, 2A / mast is great design!"** So: the great gauntlet's forearm and hand under the open shoulder ([sheets](../visual-design/arm-sheets.md)), the shoulder turns (1A), and the arm is built hanging from the mast (2A). Where a table below still compares options, the chosen one rules. The [part packets](parts/README.md) record design progress. The mast build has yet to reach play. The right arm mirrors the left.
 
 **In short:** you hang a bare arm bone from a mast and build downwards. The arm stays bent at the elbow, so the forearm, wrist and hand are built standing on the floor. You plug in the oil and watch the elbow move for the first time, put your hand in a glove and the robot's fist closes with yours. Then the crane carries the arm up into the chest.
 
@@ -32,7 +32,7 @@ The robot fits its own head in a later set piece. With the shoulder as designed,
 | Reach | From all sides. Most jobs are between knee and head height; the elbow rams' upper ends and the upper arm shells, up to 2.5 m, need a low step | The far side and underside need a way to roll it over |
 | Trying it out | Elbow, wrist and fingers all move on the rig | The elbow has no room to bend |
 | To the robot | Already upright | The crane has to stand 7.4 m of arm on end |
-| Floor | 3.55 × 7.25 m with the arm bent, 8.9 m tall | 2 × 9 m, and a second stand for the right arm: [25 m²](../game/handoff/swarm/F3-space.md) and [nine shelf places](../game/workshop-reorganise-plan.md) that the workshop needs |
+| Floor | 3.65 × 7.25 m with the arm bent, 8.86 m tall (revised from 3.55 m wide at concept) | 2 × 9 m, and a second stand for the right arm: [25 m²](../game/handoff/swarm/F3-space.md) and [nine shelf places](../game/workshop-reorganise-plan.md) that the workshop needs |
 | Work to make | New mast; today's rig, its rails and the right arm's stand go | New supports for the thicker arm, and a roll ring |
 
 **Chosen: 2A.**
@@ -115,21 +115,21 @@ No two neighbours share a control, and there are no levers. **New** controls joi
 | 3 | Pull the bone up until it hangs | Mast, set low | Hand chain | Leg turnover |
 | 4 | Pin the motors, fit the roll ring | Mast | By hand, bolts | 1 |
 | 5 | **Walk the arm round** to run the ring in | Mast | **Capstan bar (new):** hold it and walk | Never |
-| 6 | Chain the bone up to 4.5 m, then roll the forearm frame in, bent, under the elbow | Mast, cart | Hand chain, then grab and push | 3 |
+| 6 | Stow the bar, fit the drive and close the cap. Chain the bone up to 4.50 m, bolt on the lower bone from below, then roll the bent forearm frame under the elbow | Mast, cart | Hand chain, then grab and push | 3 |
 | 7 | Press both elbow axles home | Elbow | Hand wheel on a screw press | Backpack |
 | 8 | Fit both rams and plug in the oil. **Hold the button and the elbow lifts the forearm,** its first movement | Mast | Oil up, oil down: a pair of buttons | Core |
 | 9 | Upper arm shells, while the forearm is still a bare spine and there is room to stand in front | Mast | Bolts | 4 |
 | 10 | Pull the valve tray down into its place; push the oil cooler in from outside | Forearm | Your weight on a grab bar | Core |
 | 11 | Wrist and palm, then four fingers and the thumb | Forearm | Bolts, plugs | 9 |
-| 12 | Swing the forearm shells shut and run the latches down | Mast | Latch runner | Backpack |
+| 12 | Swing the forearm shells shut and run the latches along the bent forearm | Mast | Latch runner | Backpack |
 | 13 | **Close the fist round the tie bar.** Your hand goes in a glove and the robot's copies it. The fist then holds the bar that keeps the arm still in flight; the bar hangs from the forearm's cuff, so the shells go first | Mast | **Glove (new):** the mouse closes it | Never |
 | 14 | Pull the arm up to full height. Let the oil down: the forearm sinks straight, and a pin clicks in the elbow | Mast | Hand chain, then oil down | 6, 8 |
-| 15 | Fly it to the robot | Crane | Crane ride, as today | Backpack |
-| 16 | **Send the ball into the socket** and watch it go in, 1.1 m at 15° | Robot | Dock button, held | Hip |
+| 15 | Remove the dust cap and three upper pins. Fly the arm to the robot | Crane | Crane ride, as today | Backpack |
+| 16 | **Send the ball into the socket** and watch it go in, 1.13 m at 15° | Robot | Dock button, held | Hip |
 | 17 | Slide the two half rings in under the ball; four bolts | Robot | Bolts | 13 |
-| 18 | Run each motor out until its eye meets the pin, then push the pin in | Robot | Pair of buttons, then a push | 14 |
+| 18 | Raise each motor eye 20 mm to meet its fork bore. Push the pin in and refit the rings | Robot | Pair of buttons, then a push | 14 |
 | 19 | Lower the pauldron over the shoulder | Crane | The crane | 15 |
-| 20 | Four big bolts, then its end panels | Robot | Bolts | 17 |
+| 20 | Four M24 bolts into the ears from outside, then the end panels | Robot | Bolts | 17 |
 
 ![Onto the robot](arm-fit.jpg)
 
@@ -139,7 +139,7 @@ No two neighbours share a control, and there are no levers. **New** controls joi
 
 ## What others need to know
 
-- **Workshop:** a place for the mast (3.55 × 7.25 m with the arm bent, 8.9 m clear, a crane way out at the top); drawers for about 400 part numbers; a pauldron of 2.25 × 1.90 × 2.40.
+- **Workshop:** a place for the mast (3.65 × 7.25 m with the arm bent, 8.86 m clear, a crane way out at the top); drawers for about 400 part numbers; a pauldron of 2.25 × 1.90 × 2.40.
 - **Look:** the forearm's front edge starts about 0.7 below the elbow's middle; the upper arm's round seam sits 1.58 to 1.74 below the ball, under the motors' lower ends, and its armour starts at 1.78; in look B the bare wrist is 0.48 thick, with ram ears 0.50 from its middle; in A and C the ears are at 0.36, under a soft boot 0.86 across.
 - **Integration:** both arms now come from one loop as 22 supplied pieces each. The arm rig finds its balance from supplied pieces alone.
 - **Chest:** the socket changes as listed under the turning joint.

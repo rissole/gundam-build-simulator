@@ -1,12 +1,12 @@
 # Arm bone
 
-[bone.py](bone.py), [bone.csv](bone.csv). Pictures: [apart](bone-apart.jpg), [together](bone-together.jpg). One. 177 pieces, 53 part numbers, 14 pages, about 27 minutes of handling, about 800 kg.
+[bone.py](bone.py), [bone.csv](bone.csv). Pictures: [apart](bone-apart.jpg), [together](bone-together.jpg). One. 177 pieces, 53 part numbers, 16 pages, about 28 minutes of handling, about 804 kg.
 
 **How it works.** A crane jib or an excavator arm is a box like this: thin plates kept square by ribs. The ribs' **tabs** stand in slots of all four plates; pins and screws keep the plates from moving off them. The **neck** pulls from inside, its square foot under the thick **neck plate**. The **ball** is one half shell used twice, clamped between the neck's shoulder and a nut, with one long key against turning. The **foot rib** is thick because the motor lugs and the foot flange are screwed into it.
 
 ## Pages
 
-All on two trestles, the bone lying on its rear plate.
+Build through the cable on two cart trestles, with the bone resting on its rear plate. Leave the cap off until the drive is seated on the mast. Raise AR-152 and both AR-164 halves by crane. The plate edges need a geared hand wheel and a positive lock at each quarter turn on the trestles. Lock the box rear down again before installing the foot. Verify this attachment with Workshop before implementation.
 
 | Page | Pieces | Control | Joint | Held until then by | What you see |
 | --- | --- | --- | --- | --- | --- |
@@ -14,18 +14,22 @@ All on two trestles, the bone lying on its rear plate.
 | 2 Rear plate and ribs | 5 | Slot in | Tabs in slots | The slots | Walls stand up like the ribs of a boat |
 | 3 Side plates | 10 | Mallet | Cross pins through the tabs | The ribs' tabs | Pins end level with the plate |
 | 4 Front plate | 13 | Bolts | Tabs, M10 into the plates' edges | It lies on its tabs | The box closes |
-| 5 Foot flange | 19 | Roll over | M10 all round, M12 from below, two pins | The two pins | The bone rolls on its trestles and gets a square foot |
-| 6 Motor lugs | 15 | Hook on | Saddles over three corners, M12 | Your hand | Two of the three are the same part turned over |
-| 7 Bushes and motor pins | 15 | Press | Pressed bronze, spring rings | The press fit | Yellow pins turn with a finger |
-| 8 Ball | 10 | Wind on | Key, three pins, nut with a lock screw, screwed cap | The neck | Two bowls become a ball 0.676 across |
-| 9 Lifting lugs | 10 | Torque | M12 | Your hand | Two ochre lugs |
-| 10 Pauldron bracket | 19 | Hold and bolt | M12 into the outer plate, then into the ring | Your hand | A ring with an ear in front and one behind |
-| 11 Cap blocks and thread sleeves | 14 | Drive in | Long M8, press fit from behind | Their screws | Four yellow threads look outwards |
-| 12 Junction box | 17 | Click in | Snap on a rail, glands with nuts | The rail | Five clamps side by side |
-| 13 Arm cable | 15 | Thread through | Grommets, clips, screw collar, squeezed seal | Its own stiffness | The yellow plug is parked on the bone |
-| 14 Cap | 7 | Quarter turn | Five quarter-turn screws | It sits on the blocks | Drive and box disappear |
+| 5 Plate edges | 8 | Wind the cradle | M10 side and rear screws | Locked cart trunnions | The bone rolls to expose each edge |
+| 6 Foot flange | 11 | Pin and torque | Two pins and eight M12 | Its two pins | A square foot with recessed screws |
+| 7 Motor lugs | 15 | Hook on | Saddles over three corners, M12 | Your hand | Two of the three are the same part turned over |
+| 8 Bushes and motor pins | 15 | Press | Pressed bronze, spring rings | The press fit | Yellow pins turn with a finger |
+| 9 Ball | 10 | Wind on | Key, three pins, nut with a lock screw, screwed cap | The neck | Two bowls become a ball 0.676 across |
+| 10 Lifting lugs | 10 | Torque | M12 | Your hand | Two ochre lugs |
+| 11 Bracket ring | 9 | Hold and bolt | Eight M12 into the outer plate | Your hand | A ring outside the bone |
+| 12 Pauldron ears | 10 | Hook on | Four M12 per ear | Your hand | One ear in front and one behind |
+| 13 Cap blocks and thread sleeves | 14 | Drive in | Long M8, press fit from behind | Their screws | Four yellow threads look outwards |
+| 14 Junction box | 17 | Click in | Snap on a rail, glands with nuts | The rail | Five clamps side by side |
+| 15 Arm cable | 15 | Thread through | Grommets, clips, screw collar, squeezed seal | Its own stiffness | The yellow plug is parked on the bone |
+| 16 Cap | 7 | Quarter turn | Five quarter-turn screws | It sits on the blocks | Drive and box disappear |
 
-Pages 10 to 13 come after the arm has gone up through the shoulder, or at least after the crane's test; page 14 comes after the roll drive.
+At ball height 3.00 m, mount the roll ring, walk it in, return the bar, bolt on the drive and connect its lead. Close the cap before lifting the ball to 4.50 m for the lower bone. Keep the arm plug clipped through the flight to the chest.
+
+**Lower bone.** Install its top plate before the blade. At ball height 4.50, the 20 mm plate seats at h 2.76 m and the screw heads bear at h 2.74 m. Slide it up the last 350 mm, then drive eight H-16045 screws from below. The check uses the plate envelope and Ø36 tool clearance at the ring’s eight tapped holes. Build the lower bone around this joint and repeat with actual plate holes, fixture, driver and blade.
 
 ## What moves
 
@@ -33,22 +37,21 @@ Nothing inside. The motor pins turn in their bushes. The ball turns in the chest
 
 ## Ready-made
 
-**Wire clamps** (sprung contacts in plastic) and the **arm plug** (sealed contacts). Both smaller than a fist.
+**Wire clamps** (sprung contacts in plastic) and the **arm plug** (sealed contacts). Both smaller than a fist. The two thin M20 gland nuts are AR-187. The thicker N-20 nuts used elsewhere would foul the clamps. The motor pins share the chest’s Ø52 × 1.6 mm R-40 spring rings.
 
 ## Fit (`bone.py more`)
 
-- Ball, neck, box, foot flange, motor lugs and lifting lugs come up 1.13 m along the arm's line through the shoulder as sockets.py had it on the day: clear.
-- The box's corners are 0.209 from the arm's line, the screw heads 0.216, where the README allows 0.19 down to t 1.04. A box 0.30 × 0.30 can't be inside 0.19. The real path is clear, so the box stays.
-- **Motors:** the lower pins stand 35, 45 and 55° round from the chest's pins, so a motor can't sit square on both. Turned on its own axis by up to 36°, every motor finds a place where both eyes are free, in all 48 leans. For that the forks are 62 wide only at the pin; behind it the cheeks stand 80 apart.
-- `motor.py more` still **fails** against the lugs, because `seat` keeps each motor square on the chest's pin. Its own numbers for the bone's plain box pass. `seat` needs the same turn; the search is in `more` here.
+- Check the complete bone with both ears, installed junction box, parked cable, cap and roll ring against the socket and C-bridge at 96 stations up the 1.13 m entry path. Include both hands’ parked retaining halves and remove the dust cap and upper pins. The box and screw heads reach 0.216 m from the arm axis between t 0.45 and 1.04, excluding the lifting lugs and bracket fixtures.
+- Probe all four M24 sleeve bores and outside driver paths. Check the assembled drive as it moves inward and down, then the lead, cap and each fastener on its way in. The drive foot must clear the flange edge, and the lead must pass through the bore of the rear gland.
+- [Shoulder motors](motor.md) turn together with their eyes while each inner ball stays on its pin. Run `motor.py more` against the actual lugs, bracket, laid cable and cap in the 52 sampled shoulder poses.
 
 ## What others need
 
 - **Roll ring:** the flange's underside is t 1.58, flat inside radius 0.17 too. Eight M16 threads, 30 deep, on radius 0.21, first at 22.5°, **from below only**: from above the box and the lugs are in the way. Four M10 threads, 25 deep, on radius 0.322 in two flange corners: 131.5 and 138.5° for the fixed stop, 311.5 and 318.5° for the click pin. Hole Ø0.16 through flange and all ribs.
-- **Roll drive:** its place is e 0.15 up, f 0, t 1.07 to 1.28 under the cap; the cap's opening is f ±0.12, e up to 0.46. Four M12 heads of the bracket ring stand at (t 1.26, f ±0.10) and (t 1.29, f ±0.045), 12 high from e 0.172. No holes for the drive are in the outer plate yet. Its lead goes through a gland on the junction box's lower side, f ±0.045.
+- **Roll drive.** The fixed post carries the motor on four M8 screws. Leave the outer plate intact. The drive axis is e 0.33, f 0 and the cap opens to f ±0.12, e 0.46. Route the drive lead through the rear gland at f −0.045. Leave the forward gland for the forearm.
 - **Pauldron:** four M24 thread sleeves as in the README. Ears f 0.31..0.41, t 0.745..1.215.
 - **Chest:** the cable is 1.6 long from the junction box; 1.0 of it is parked on the front plate, against 0.8 straight from its hole to CH-849. The slack over the ball's whole range is not checked.
 
 ## Not proven
 
-Strength, and the weight, which is a sampled figure. Threads are plain rods. The hoses' way from the chest into the box isn't drawn: the neck has a bore of Ø0.08, less than the Ø0.16 below it. The cable is soft and drawn at rest only; its way through grommets and ribs is a planned pass in `fits`. The motors' tubes and strips were tried unturned only.
+Strength, and the weight, which is a sampled figure. Threads are plain rods. The hoses' way from the chest into the box isn't drawn: the neck has a bore of Ø0.08, less than the Ø0.16 below it. The cable is soft and drawn at rest only; its way through grommets and ribs is a planned pass in `fits`. Check terminal access, player reach, real load support and the final cable path in the mounted build.
