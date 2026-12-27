@@ -206,9 +206,14 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
 			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
-		"booster_bands","booster_pumps","backpack":
-			for id in ["booster_pump_1","booster_pump_2"]:
+		"booster_bands","booster_pumps","booster_rings","backpack":
+			for id in ["booster_ring_1","booster_ring_2"]:
 				if stage=="backpack":
+					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
+					_need(errors,model.milestone(id,"ready"),"Bolt the wedge ring to the screw ring.")
+				else:_location(errors,id,"loose")
+			for id in ["booster_pump_1","booster_pump_2"]:
+				if stage in ["booster_rings","backpack"]:
 					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 					_need(errors,model.milestone(id,"ready"),"Finish the pump on Workbench 3.")
 				else:_location(errors,id,"loose")
@@ -282,6 +287,7 @@ func complete(stage: String) -> String:
 		"core":return _core()
 		"booster_bands":return _booster_bands()
 		"booster_pumps":return _booster_pumps()
+		"booster_rings":return _booster_rings()
 		"backpack":return _backpack()
 		"left_arm":return _arm("left")
 		"right_arm":return _arm("right")
@@ -679,6 +685,23 @@ func _bench_build(build: String, named: String) -> String:
 	var error: String=fill_whole(build)
 	if not error.is_empty():return error
 	return "" if game.model.milestone(build,"ready") else build+": the supplied build is not ready."
+
+func _booster_rings() -> String:
+	for id in ["booster_ring_1","booster_ring_2"]:
+		var definition: Dictionary = game.runtime.definition(id)
+		var error: String = game.automation.suspend_at_station(id,definition.only_station)
+		if not error.is_empty():return "Clear Workbench 4 for the screw ring."
+		for sid in definition.manual[0].slots:_fill(id,[sid])
+		var latch: Node = _equipment("ring_catch")
+		if observer!=null:observer.before_control(latch,"pull:"+id)
+		latch.pull(id,1.0)
+		latch.physics(.2)
+		error = _transfer(definition.ring_catch.task)
+		if error.is_empty():error = _park()
+		if not error.is_empty():return error
+		_fill(id,definition.ring_catch.groups["H-12035@track"])
+		if not game.model.milestone(id,"ready"):return "Bolt the wedge ring to the screw ring."
+	return ""
 
 func _booster_pumps() -> String:
 	for id in ["booster_pump_1","booster_pump_2"]:

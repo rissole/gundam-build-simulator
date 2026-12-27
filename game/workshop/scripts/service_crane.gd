@@ -19,6 +19,29 @@ const TOE_DROP := .045+FLANGE_BAR.y-FLANGE_TOE.y/2
 const TOE_REACH := (FLANGE_BAR.x+FLANGE_TOE.x)/2
 var shoes := {}
 var tongues := {}
+# The wedge ring is aluminium. Three magnetic shoes carry steel stems
+# through the bore. At pickup each foot reaches out from radius .327 to
+# .452 under the lip, then rises .004 to bear. The end's centre is W=.570.
+const WEDGE_STEM := Vector3(.046,.285,.018)
+const WEDGE_FOOT := Vector3(.148,.012,.018)
+const STEM_AT := Vector3(0,-.1875,0)
+const FOOT_AT := Vector3(.051,-.336,0)
+var stems := {}
+var feet := {}
+var pilots := {}
+# At the two unused upper threads (90 and 270 degrees), measured from
+# the centres of the first two shoes. A leans relative to the level bore.
+const PILOT_FACE := [Vector3(.05118873,-.2156363,-.12757975),Vector3(.37081922,-.2425777,.21221358)]
+const PIN_UP := Vector3(.153841,.9880956,0)
+
+func _pilot_lines(origin: Vector3, index: int, engaged: bool) -> Array:
+	if index>=PILOT_FACE.size():return []
+	var face: Vector3 = origin+PILOT_FACE[index]
+	var top := face+PIN_UP*.15
+	var slide := PIN_UP*(0.0 if engaged else .024)
+	return [[origin,top,.018],[top,face+PIN_UP*.03,.016],
+		[face+PIN_UP*.04+slide,face-PIN_UP*.011+slide,.006]]
+
 const UPPER_WAIT = "Open the upper gantry (UPPER GANTRY panel at 20.6 m beside the left lift)."
 var END_IDS: Array = []
 var POINT_IDS: Array = []
@@ -127,6 +150,11 @@ func _configure_task(contract: Dictionary) -> void:
 	load_owner = spec.owner;slot = spec.slot;secured_milestone = spec.secured.milestone
 	assembly_payload=spec.get("payload","")=="assembly";receiver_support=spec.get("receiver_support","")
 	fastener_slots = [] if secured_milestone.is_empty() else game.runtime.definition(load_owner).milestones[secured_milestone].filter(func(sid):return sid != slot)
+	# A receiver may already carry its own pilot and fastening hardware.
+	# Only the screws added to the landed part count towards retention.
+	if spec.secured.has("after"):
+		var fitted: Array = game.runtime.definition(load_owner).milestones[spec.secured.after]
+		fastener_slots = fastener_slots.filter(func(sid):return sid not in fitted)
 	END_IDS = spec.endpoint_ids.duplicate();POINT_IDS = spec.magnetic_points.keys();points.clear();endpoints.clear()
 	for id in END_IDS:endpoints[id] = {"state":"stowed","point":""}
 	for id in POINT_IDS:points.append(AssemblyRuntime.vec(spec.magnetic_points[id]))
@@ -190,6 +218,24 @@ func _make_rig() -> void:
 	for id in all_points:
 		var marker = game.box(self,Vector3.ZERO,Vector3(.17,.012,.17),green);marker.name = id;markers[id] = marker
 	mast_cable = _member(self,"mast")
+
+func _wedge_end(id: String, index: int, deployed: bool) -> void:
+	if not stems.has(id):
+		var end: Node3D = end_nodes[id]
+		pilots[id] = []
+		stems[id] = game.box(end,STEM_AT,WEDGE_STEM,game.material(Color("7b8286"),.8))
+		feet[id] = game.box(end,FOOT_AT,WEDGE_FOOT,game.material(Color("caa761"),.6))
+	var lines := _pilot_lines(end_nodes[id].global_position,index,deployed)
+	while pilots[id].size()<lines.size():
+		pilots[id].append(game.box(end_nodes[id],Vector3.ZERO,Vector3.ONE,game.material(Color("7b8286"),.8)))
+	for i in pilots[id].size():
+		pilots[id][i].visible = i<lines.size()
+		if i<lines.size():_line(pilots[id][i],lines[i][0],lines[i][1],lines[i][2])
+	stems[id].visible = true
+	feet[id].visible = true
+	# With the magnets open the telescoping foot fits inside the stem width.
+	feet[id].scale.x = 1.0 if deployed else WEDGE_STEM.x/WEDGE_FOOT.x
+	feet[id].position = FOOT_AT if deployed else Vector3(0,FOOT_AT.y,0)
 
 func _make_console(at: Vector3, yaw: float) -> void:
 	teleporter = preload("res://scripts/crane_teleporter.gd").new();add_child(teleporter);teleporter.setup(at,yaw)
@@ -802,6 +848,9 @@ func point_position(id: String) -> Vector3:
 	return load_pose()*points[POINT_IDS.find(id)]
 
 func _end_transform(frame: Transform3D,index: int) -> Transform3D:
+	if config.spec.has("wedge_feet"):
+		var yaw := deg_to_rad(float(config.spec.wedge_feet[index]))
+		return Transform3D(Basis(Vector3.UP,yaw),frame*points[index]+Vector3.UP*.045)
 	var participant := _rig_participant()
 	return participant.end_transform(frame,index) if participant!=null else default_end_transform(frame,index)
 
@@ -938,6 +987,10 @@ func _route_error(from_path: float, destination: float) -> String:
 		cursor = next
 	return ""
 
+func _over_wedge_seat(frame: Transform3D, seat: Transform3D, height: float) -> bool:
+	var delta := frame.origin-seat.origin
+	return delta.y>=-.001 and delta.y<=height and Vector2(delta.x,delta.z).length()<.001 and frame.basis.is_equal_approx(seat.basis)
+
 func _sweep(from: Transform3D, to: Transform3D) -> String:
 	var ignored: Array[RID] = excluded.duplicate();ignored.append(load_body.get_rid())
 	# The rider platform, its rider and their hand load travel with the hook.
@@ -954,6 +1007,9 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 	if receiver_support.is_empty():
 		if assembly_payload:
 			if not config.spec.get("exact_receiver",false):mating_body = receiver_mating_body()
+		elif config.spec.has("wedge_feet"):
+			# Only a level final descent over the dowel can touch the ring.
+			mating_body = receiver_mating_body()
 		else:
 			Sweep.collect_rids(game.runtime.node(load_owner),ignored)
 			# Opt-in for parts into a nested owner: contact only near the receiver.
@@ -986,7 +1042,12 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 		if mating_body != null:
 			var offset := frame.origin-receiver_pose.origin
 			var mate := offset.length()<.30
-			if config.spec.get("flange_shoes",false):
+			if config.spec.has("wedge_feet"):
+				mate = _over_wedge_seat(frame,receiver_pose,.30)
+				if _over_wedge_seat(frame,source_pose,.05):
+					for pad in config.spec.wedge_pads:
+						result.append(game.leg_layout.blockout.pieces[pad].body.get_rid())
+			elif config.spec.get("flange_shoes",false):
 				# The engine enters the cradle's coarse solid before its shoulder
 				# seats. Allow only the aligned final slide down the bore.
 				var axis := approach_offset.normalized()
@@ -1038,6 +1099,14 @@ func rig_solids(frame: Transform3D,head_offset: Vector3=Vector3.ZERO) -> Array[D
 		var end=BoxShape3D.new();end.size=Vector3(.12,.09,.12)
 		var magnet := _end_transform(frame,i)
 		result.append({"shape":end,"world":magnet,"rig_kind":"contact"})
+		if config.spec.has("wedge_feet"):
+			pairs.append_array(_pilot_lines(magnet.origin,i,true))
+			var stem := BoxShape3D.new()
+			stem.size = WEDGE_STEM
+			result.append({"shape":stem,"world":magnet.translated_local(STEM_AT),"rig_kind":"contact"})
+			var foot := BoxShape3D.new()
+			foot.size = WEDGE_FOOT
+			result.append({"shape":foot,"world":magnet.translated_local(FOOT_AT),"rig_kind":"contact"})
 		if config.spec.get("flange_shoes",false):
 			var arm := BoxShape3D.new()
 			arm.size = FLANGE_BAR
@@ -1113,6 +1182,20 @@ func _refresh() -> void:
 		if end.state == "held":point = game.camera.global_transform*Vector3(0,0,-.65)
 		elif end.state == "attached":point = _cable_position(load_pose(),POINT_IDS.find(end.point))
 		end_nodes[id].global_transform = _end_transform(load_pose(),POINT_IDS.find(end.point)) if end.state=="attached" and config.spec.has("magnetic_normal") else Transform3D(Basis.IDENTITY,handle_position(end.point) if end.state=="attached" else point)
+		if config.spec.has("wedge_feet"):
+			var clamped: bool = end.state=="attached"
+			var shoe := Transform3D(Basis(Vector3.UP,deg_to_rad(float(config.spec.wedge_feet[anchor_index]))),point)
+			if clamped:
+				shoe = _end_transform(load_pose(),anchor_index)
+			elif not raised and motion.is_empty() and station in ["source","receiver"]:
+				shoe = _end_transform(load_pose(),anchor_index).translated(Vector3.DOWN*.004)
+			end_nodes[id].global_transform = shoe
+			_wedge_end(id,anchor_index,clamped)
+			point = shoe.origin+Vector3.UP*.045
+		elif stems.has(id):
+			stems[id].visible = false
+			feet[id].visible = false
+			for guide in pilots[id]:guide.visible = false
 		# Terminate inside the upper face of an attached magnet, above its lifting point.
 		if end.state == "attached" and not config.spec.has("magnetic_normal"):
 			point = point.move_toward(anchor,.04)

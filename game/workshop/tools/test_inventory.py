@@ -202,6 +202,7 @@ ROUTINE = (
     'test_chest_parts',
     'test_band_parts',
     'test_pump_parts',
+    'test_chamber_parts',
     'test_leg_engine_parts',
     'test_core_parts',
     'test_foot_sources',  # FA-02 identity contract, part frames and placeholders (fa02-identity-switch-plan.md §8).
@@ -233,6 +234,10 @@ ROUTINE = (
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
+    'chamber_ride_test',
+    'chamber_wedge_test',
+    'chamber_carry_test',
+    'chamber_catch_test',
     'pump_carry_test',
     'pump_wheel_test',
     'pump_bearings_test',
@@ -328,6 +333,8 @@ DIAGNOSTIC = (
 # it (tests/kit/stage_fixtures.gd, made once per run) instead of each staging
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
+    'chamber_ride_test': 'booster_rings',
+    'chamber_wedge_test': 'booster_rings',
     'core_pages_lit_test': 'core_shell',
     'core_crane_ends_test': 'core',
     'core_clamps_input_test': 'core_shell',
@@ -550,6 +557,7 @@ CUE_WALKS = {
     'cue_core_coils_3': 'core_coils:24:32',
     'cue_core_coils_4': 'core_coils:33:9999',
     'cue_core': 'core',
+    'cue_booster_rings': 'booster_rings',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',

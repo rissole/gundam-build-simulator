@@ -52,6 +52,10 @@ func run() -> void:
 	for chapter in progress.chapters():
 		var out: Array=strays.get(chapter.id,[])
 		expect(out.is_empty(),"%s: the manual opens its %d pages in order: %s"%[chapter.title,chapter.steps.size(),"; ".join(out)])
+	var catches: WalkMachine = game.equipment.get_equipment("ring_catch")
+	for id in ["booster_ring_1","booster_ring_2"]:
+		for stop in ["pull","level"]:
+			expect(catches.manual_proves({"owner":id,"turned":stop}),id+" walked its own "+stop+" stop")
 	expect(progress.complete(),"followed row by row, the manual ends with every page done")
 	var passed=checks.all(func(check):return check.passed)
 	print("MANUAL_ORDER ","PASS " if passed else "FAIL ",checks.size()," checks, ",rows," rows in ",Time.get_ticks_msec()-started," ms")

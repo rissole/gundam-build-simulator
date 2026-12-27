@@ -749,6 +749,9 @@ func way_to_see(point: Vector3, owner: String, depth: float) -> Dictionary:
 	query.exclude = _own_bodies()
 	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty() or hit.collider != body or hit.position.distance_to(point) < depth:return {}
+	# A load loose on its pilot cannot be tilted to reach the far fixings.
+	if game.runtime.definition(root).has("ring_catch") and not stands.action_error("tilt:"+station).is_empty():
+		return {"by":"walk"}
 	var axis: Vector3 = stands.turn_axis(station)
 	var turn := ways_round(body,axis,point,depth,eye)
 	var least: float = minf(turn.x,turn.y)
@@ -805,6 +808,7 @@ func rolls_only(build: String) -> bool:
 func stand_request(point: Vector3, owner: String, depth: float) -> String:
 	var way := way_to_see(point,owner,depth)
 	if way.is_empty():return ""
+	if way.by == "walk":return "Walk around the workbench to reach the screw."
 	if way.by == "turn":return turn_request(owner)
 	game.equipment.get_equipment("work_stands").tilt_asked = work_station(owner)
 	return "Tilt the stand"
@@ -819,7 +823,8 @@ func turn_request(owner: String) -> String:
 func turn_needed(owner: String, sid: String, point: Vector3) -> Dictionary:
 	var depth: float = game.components.sight_depth(owner,sid)
 	if can_see(point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),depth):return {}
-	return way_to_see(point,owner,depth)
+	var way := way_to_see(point,owner,depth)
+	return {} if way.get("by")=="walk" else way
 
 ## The workbench stand holding `owner`'s top-level build, or "".
 func work_station(owner: String) -> String:

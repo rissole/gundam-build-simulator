@@ -285,7 +285,7 @@ def generate():
         if line.startswith(prefix):
             del lines[i:i+2]
             break
-    i = next(i for i,l in enumerate(lines) if l.startswith('    {"id": "backpack"'))
+    i = next(i for i,l in enumerate(lines) if l.startswith(('    {"id": "booster_rings"','    {"id": "backpack"')))
     lines[i] = lines[i].replace('["booster_bands"]','["booster_pumps"]')
     lines[i:i] = [prefix+', "title": "'+TITLE+'", "after": ["booster_bands"],','     "steps": '+json.dumps(steps)+'},']
     files[path] = ("\n".join(lines)+"\n").encode()

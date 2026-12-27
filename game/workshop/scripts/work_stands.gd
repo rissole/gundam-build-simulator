@@ -62,6 +62,10 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if not stands.has(action.get_slice(":",1)) or action.get_slice(":",0) not in ["turn","tilt"]:return "Unknown stand control."
+	var rings: Node = game.equipment.get_equipment("ring_catch")
+	if rings != null:
+		var error: String = rings.stand_error(driven(action.get_slice(":",1)))
+		if not error.is_empty():return error
 	var long := rolling(driven(action.get_slice(":",1)))
 	return "" if long.is_empty() or action.begins_with("tilt:") else "Tilt the %s instead."%Names.inline(Names.assembly(game.model,long))
 
@@ -95,6 +99,8 @@ func driven(id: String) -> String:
 func drag(action: String, motion: Vector2, reset := false) -> void:
 	var id := driven(action.get_slice(":",1))
 	var axis := action.get_slice(":",0)
+	var rings: Node = game.equipment.get_equipment("ring_catch")
+	if rings!=null and not rings.stand_error(id).is_empty():return
 	var winder: Node = game.equipment.get_equipment("coil_winder")
 	if winder != null and axis != "tilt" and winder.holds(id):return
 	var stand: Dictionary = spans[id] if spans.has(id) else stands[id]
@@ -106,6 +112,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	if crank != null and spans.has(id):crank.index_bell(id,stand)
 	var pump: Node = game.equipment.get_equipment("pump_drive")
 	if pump != null and axis in ["tilt","both"]:pump.index_pump(id,stand)
+	if rings!=null:rings.index_stand(id,stand)
 	_pose(id)
 
 ## Poses the table, dial and wheel.

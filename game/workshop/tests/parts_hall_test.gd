@@ -103,7 +103,7 @@ func sections_of(family: String) -> Array:
 	# The chest's own screws, pins and seals stand with it, whatever their number starts with.
 	if column_of(family).get("section","")=="chest":return ["chest"]
 	if Core.data(Core.BAND).parts.has(family.to_lower()):return ["core_works"]
-	if Core.data(Core.PUMP).parts.has(family.to_lower()):return ["booster_engines"]
+	if Core.data(Core.PUMP).parts.has(family.to_lower()) or Core.data(Core.CHAMBER).parts.has(family.to_lower()):return ["booster_engines"]
 	# So do the calf engine's, in aisle 1.
 	if Core.data(Core.ENGINE).parts.has(family.to_lower()) and not family.begins_with("LG-"):return ["leg_drives"]
 	if family in ["H-24060","H-24120","S-12050"]:return PREFIX.FA
@@ -219,6 +219,12 @@ func stock() -> void:
 	hall_kinds = hall_kinds.filter(func(k):return not hall.same_stock.has(game.model.definitions.parts[k].family))
 	# The chest's largest pieces stand on the open floor in the plan, with no place there yet.
 	hall_kinds = hall_kinds.filter(func(k):return game.model.definitions.parts[k].family not in Core.data(Core.CHEST).floor)
+	# The two crane-only wedges each start on three pads at the low bench.
+	for i in [1,2]:
+		var uid := "BP-156__%03d"%i
+		expect(game.model.items[uid].location=="support:wedge_stand_%d"%i and not game.bins.has("bp-156"),
+			uid+" occupies its own floor stand")
+	hall_kinds.erase("bp-156")
 	expect(bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location: missing "+str(hall_kinds.filter(func(k):return not bins.has(k))))
 	var racked: Array = ["or-110","or-120","h-12025"].filter(func(k):return game.bins.has(k) and game.bins[k].global_position.x<room.annex.x1 and game.bins[k].get_parent().get_parent().name=="OrientationRack")
 	expect(racked.size()==3 and room_kinds.all(func(k):return k in racked or k=="or-100"),"The orientation room's three stocked parts are in its own rack: "+str(racked))
@@ -480,7 +486,7 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	for screw in ["h-06016","h-08025"]:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==(48 if screw=="h-06016" else 45),"%s includes both pumps in the shared drawer: %d"%[screw,total])
+		expect(total==(52 if screw=="h-06016" else 45),"%s includes both pumps and screw rings in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))
@@ -602,7 +608,7 @@ func rails() -> void:
 			if gap<-.0026 or gap>(.13 if kind in HOLLOW else .005) or bin.to_local(face.origin).y<half.y:wrong.append("%s %s: %.1f mm off, %.0f mm up"%[kind,rail.name,gap*1000,bin.to_local(face.origin).y*1000])
 	expect(seen>40 and wrong.is_empty(),"All %d rails parts lean on are over their decks, touching the part and not in it: %s"%[seen,str(wrong)])
 	var cut := []
-	for family in ["PD-100-A","HD-110","HD-100","PV-520","LG-441","LG-455-B","LG-642"]:
+	for family in ["PD-100-A","HD-110","HD-100","PV-520","LG-441","LG-455-B","LG-642","BP-151"]:
 		var prop: MeshInstance3D = game.bins[game.storage.by_family[family]].get_node("ShelfPart")
 		var around: AABB = prop.global_transform*prop.mesh.get_aabb()
 		for batch in game.storage.fitting_batches:
@@ -613,6 +619,20 @@ func rails() -> void:
 	expect(cut.is_empty(),"The panel racks' bars pass clear of what stands in them: "+str(cut))
 
 func panel_racks() -> void:
+	# Two identical levelled rings on a single low deck. Only the rear
+	# copy touches the leaning rail, with the front one clear of the lip.
+	var rings: Node3D = game.bins["bp-151"]
+	var back: MeshInstance3D = rings.get_node("ShelfPart")
+	var rbox := drawn_box(back,back.transform)
+	var spacing: float = Core.data(Core.CHAMBER).builds[0].home_forward
+	var depth := 0.0
+	var normal := Basis(Vector3.RIGHT,deg_to_rad(-96))*Vector3.UP
+	for v in back.mesh.get_faces():
+		var p: Vector3 = back.basis*v
+		depth = maxf(depth,absf(p.dot(normal)))
+	expect(absf(rbox.position.y)<.0001 and rbox.position.z>-.288 and rbox.end.z+spacing<.25 and
+		2*depth<spacing*absf(normal.z) and rings.has_node("LeanRail"),
+		"Both BP-151 rings clear each other and the front lip at 6 degrees: %s front %.5f + %.5f, thickness %.5f, rail %s"%[rbox,rbox.end.z,spacing,2*depth,rings.has_node("LeanRail")])
 	# Each on its column's low deck, at the column's centre.
 	var locations := {}
 	for family in ["PD-100-A","PD-100-B","HD-110","HD-100","HD-120","PV-520"]:
