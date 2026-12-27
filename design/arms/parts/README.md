@@ -26,10 +26,10 @@
 | `elbow` | Lower bone, two geared axles, link plates | AR-251..299 | 100, built |
 | `ram` | Elbow ram, two of the same | AR-301..329 | 48 each, built |
 | `frame` | Forearm frame, pipes, docks for tray and cooler | AR-331..379 | 85, built |
-| `tray` | Valve tray | AR-381..429 | 90 |
-| `cooler` | Oil cooler with its fan and the arm's oil pump | AR-431..459 | 90 |
+| `tray` | Valve tray | AR-381..429 | 97, built |
+| `cooler` | Oil cooler with its fan and the arm's oil pump | AR-431..459 | 93, built |
 | `wrist` | Twist cage, ball in a split collar, boot | AR-461..509 | 91, built |
-| `wram` | Wrist ram, two of the same | AR-511..539 | 40 each |
+| `wram` | Wrist ram, two of the same | AR-511..539 | 52 each, built |
 | `finger` | Finger, four of the same but for one length | AR-541..589 | 107 each, built |
 | `thumb` | Thumb on its base | AR-591..619 | 98, built |
 | `palm` | Palm frame, wiring, back plate | AR-621..669 | 99, built |
@@ -56,9 +56,9 @@ The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `h
 
 **[Forearm frame](frame.md).** Holds the second axle at (3.25, 0.20). Above t 3.75 it stays within |e| 0.17 or beyond 0.47, so the rams pass. Spine |e| ≤ 0.30, |f| ≤ 0.30 to a flange at **t 4.25**: twelve M16 on radius 0.40.
 
-**Tray.** e ±0.45, f +0.25..+0.82, t 3.78..4.22. Slides in from the front along −f, 0.60. Four oil couplings and one electric plug on its rear face, f +0.25, find theirs in the last 0.05.
+**[Tray](tray.md).** e ±0.45, f +0.25..+0.82, t 3.78..4.22. Slides in from the front along −f, 0.60. Four oil couplings and one electric plug on its rear face, f +0.25, find theirs in the last 0.05.
 
-**Cooler.** e 0.64..0.95, f ±0.42, t 3.72..4.68. Hangs from the frame by two brackets; pushed in from outside, before the shells. Intake window in the shell: f ±0.42, t 3.78..4.64, frame out to e 1.10.
+**[Cooler](cooler.md).** e 0.64..0.95, f ±0.42, t 3.72..4.68. Hangs from the frame by two brackets; pushed in from outside, before the shells. Intake window in the shell: f ±0.42, t 3.78..4.64, frame out to e 1.10.
 
 **[Wrist](wrist.md).** Twist cage from the frame's flange, within radius 0.60, t 4.25..5.30, turns 45° each way. It carries both rams: upper pins t 4.35, 0.44 out, one at 270° (behind), one at 0° (outside), Ø0.24; lower pins on the palm at t 5.60, 0.36 out; pin to pin **1.01 to 1.52**. Neck Ø0.36 down to the collar; ball at t 5.60, 45° each way. Cuff rings on the shells t 5.30..5.50, radius 0.61; boot radius 0.43 to t 5.80. One cable and no oil goes into the hand.
 
@@ -76,7 +76,7 @@ The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `h
 
 ## Forearm connections
 
-Use the seats in [frame.py](frame.py) and the tray and cooler gauges in [frame_fit.py](frame_fit.py). The two ends of the forearm are the lower eye at 3.25 and the Ø870 wrist flange at 4.25. Keep the following locations on both arms, reflecting the complete installation for the other side.
+Use the seats in [frame.py](frame.py) and the assembled [services](services.md). [Combined checks](services_fit.py) exercise the actual tray, cooler and both wrist rams. The earlier [frame study](frame_fit.py) uses gauges. The two ends of the forearm are the lower eye at 3.25 and the Ø870 wrist flange at 4.25. Keep the following locations on both arms, reflecting the complete installation for the other side.
 
 | Joint | What the next machine supplies |
 | --- | --- |
@@ -84,7 +84,9 @@ Use the seats in [frame.py](frame.py) and the tray and cooler gauges in [frame_f
 | Tray oil | Four Ø22 spigots with Ø14 bores. Engage 46 mm into the f 0.25 face. At t 3.965 use e −0.138564 and +0.125. At t 4.050 use −0.080 and +0.065. Negative e serves the wrist. Positive e carries pump pressure at the higher pair and return at the lower. |
 | Tray plug | At (0, 0.250, −4.143) in (e, f, −t), extend the five pins and key 7 mm along −f. Use `kit.contacts` with its first pin towards the shoulder. |
 | Cooler | At e 0.640, two Ø22 spigots with Ø14 bores enter 25 mm along −e. Both at f 0.165, t 3.965 and 4.050. Fit four M12 from outside into the pads at f −0.151 and +0.025, t 3.835 and 4.144. Thread depth 26 mm. |
-| Wrist | Two Ø22 tails into Ø22.4 sockets at radius 0.16, 210 and 240°, engagement 18 mm. Twelve H-16045 at radius 0.40 from 0° every 30°, engagement 25 mm. Keep the Ø160 passage clear. Size the [two wrist rams](wrist.md#mates-and-limits) for 1.01–1.52, with a ball socket at each lower end. |
+| Wrist | Two Ø22 tails into Ø22.4 sockets at radius 0.16, 210 and 240°, engagement 18 mm. Twelve H-16045 at radius 0.40 from 0° every 30°, engagement 25 mm. Keep the Ø160 passage clear. The [two wrist rams](wram.md) cover 1.01–1.52, with split ball sockets at each lower end. |
+
+**Tray to wrist.** Use the middle spool for the vane. The other two spools feed four Ø16 lines. At f 0.540 use t 3.870 for the rear ram and 4.130 for the outer. Connect e −0.028 to the pivot head side and +0.028 to the far side. Fit short swivels in the ram heads and long ones in the tray. Preserve the [rolling hose space](services.md#access-and-movement) around the flange, including the four planes between t 4.314 and 4.389.
 
 **Across the elbow.** Run pressure from the heel at e +0.125 and return at +0.065, both at t 3.875 on f −0.30, to the two AR-264 valves on the lower bone at e +0.05 and −0.05 respectively, t 1.83 on f −0.476. Both ends take M24 tails 24 mm deep. Feed a Ø40 cable from e 0, f −0.36, t 2.30 to the rear of AR-331 at e 0, f −0.30, t 3.705. Pass the lines through AR-263 near f −0.515 in link coordinates. [Sampled paths](frame_fit.py) leave 10 mm or more between lines and 11 mm to other solids away from the port faces. Allow up to 1.50 m of length change before bend radii. Design and test the take-up, strain relief, flexible ends and internal cable branches with the whole arm. Keep the sliding lines clear before closing the guard.
 
@@ -107,6 +109,7 @@ Agreed with A4; its side is `design/game/rig-redesign/mast.md`.
 - **Tie bar:** Ø0.16 along f at (t 6.86, e −0.24). Its two holders, at f +0.95 and −0.80, are pinned through the forearm's cuff rings at t 5.40, two holes Ø0.04 in line along f with something solid behind them. So **the forearm shells go on before the fist closes.**
 - **Upper arm shells** go on right after the elbow's first movement, before the tray. So nothing under them (t 1.78..2.50) is fitted or reached once the oil is on, and they block neither tray, cooler, forearm shells nor guard.
 - **Oil.** At t 2.0 the mast mates with two AR-253 breakaways. At t 1.83 two normally closed AR-264 seats shut off both forearm lines at the bone, upstream of every open dock. Fit these valves, their electrical contacts, both frame hoses, all ram hoses and the mast couplings before the first bend. Preserve a straight withdrawal lane behind both breakaways for the mast coupling head.
+- **Wrist test on the mast.** After both cooler feet are tight, bring the outer ram down 800 mm at an 83 mm offset to clear the cooler. Keep the elbow supported, AR-264 shut and the cooler unplugged. Engage the removable shaft lock and both AR-434 test connections. Test the wrist on cart oil. Vent and unplug the yoke, remove the lock and connect the cooler lead. Keep the pump off through descent. See [services](services.md).
 - **Changeover.** Keep both AR-264 coils off through mast operation. Stop under support, vent both sides, then withdraw the coupling head remotely. Verify both dry-break seats shut. Only open the arm valves once all branches are sealed and filled. Start the arm pump after both open confirmations. See [the supported handover](frame.md#oil-changeover). No hand reaches behind the upper shells.
 - **Bend on the mast:** 0 to 100°; the rest needs the robot's shoulder.
 - **Forearm shells:** the row of latches is on the front outer corner's slanted face, four, 0.30 apart: bent on the mast, the front edge faces the ceiling.
