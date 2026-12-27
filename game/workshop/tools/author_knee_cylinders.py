@@ -241,8 +241,15 @@ def document():
     pieces = list(slots)
     assert len(pieces) == 49 and len({s for _, _, ids in PAGES for s in ids}) == 48, len(pieces)
     # Solid where something may meet it: what is pocketed has no box of its own unless it stands out.
-    for family in ("LG-341", "LG-344", "LG-349", "LG-350", "LG-353"):
+    for family in ("LG-344", "LG-349", "LG-350", "LG-353"):
         parts[key_of(family)]["collision_shapes"] = primitive_collision(sources[f"{family}__001"]["primitives"])
+    # The barrel has 84 mm bands, with a 100 mm valve land and
+    # a 115 mm guide boss. A 95 mm tube hides the feed nuts behind it.
+    eye_shape, barrel = sources["LG-341__001"]["primitives"]
+    parts["lg-341"]["collision_shapes"] = primitive_collision([
+        eye_shape, dict(barrel, outer=.084),
+        box([-.089, -.12, 0], [.022, .21, .12]),
+        box([.096, .415, 0], [.038, .05, .046])])
     # A square one, so the loose rod can't roll off its shelf.
     parts["lg-343"]["collision_shapes"] = [dict(type="box", position=[0, 0, 0], size=[.123, .885, .123])]
     first = list(sources)

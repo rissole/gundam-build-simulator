@@ -8,7 +8,9 @@ extends "res://tests/parts_hall_test.gd"
 ## (core_shell_input_test aims at it).
 const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
 	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[380,21,448],
-	"core_shell":[343,18,364],"legs":[212,0,224],
+	"core_shell":[343,18,364],
+	# V10 adds the knee feed hoses in aisle 5.
+	"legs":[236,0,252],
 	# As stocked (EN3), without what begins a build; the wrong ones are looks from aside across its narrow ring slots.
 	"leg_engine":[551,35,644]}
 const DEEP = ["hip_1","hip_2","limbs_torso","core_shell","legs"]
@@ -51,7 +53,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83,"core_works":54,"core_shell":47,"legs":11,"chest":128,"fasteners":33}
+		"leg_drives":83,"core_works":54,"core_shell":47,"legs":15,"chest":128,"fasteners":33}
 	expect(totals==stocked and missed.is_empty(),"First aim at each stocked card: %s missed %s"%[totals,missed.slice(0,10)])
 
 func shelf_aim(sections: Array) -> Dictionary:

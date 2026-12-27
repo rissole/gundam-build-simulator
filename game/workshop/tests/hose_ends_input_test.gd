@@ -11,7 +11,7 @@ func ends() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game);pace=4
 	if not dock(carrier) or not await supplied(["shin","fork","spar"]) or not knee_done():return
-	stages._fill(LEG,["propellant_pipes","hydraulic_pipes","thigh_harness"]);stages._fill(LEG,stages._slots(LEG,["outer_front_stay","inner_front_stay"]));stages._fill(LEG,["inner_hoses"]+stages._slots(LEG,stages.PIPE_CLAMPS))
+	stages._fill(LEG,["propellant_pipes","hydraulic_pipes","thigh_harness"]);stages._fill(LEG,stages._slots(LEG,["outer_front_stay","inner_front_stay"]));stages._fill(LEG,["inner_hoses","crossover_feed"]+stages._slots(LEG,stages.PIPE_CLAMPS))
 	var error: String=stages._join_couplings(LEG)
 	var lines:=couplings()
 	expect(error.is_empty() and lines.open_error(LEG)=="Push on the outer hose end first.","supplied rear up: every nut and the collar, no end or lead: %s, %s"%[error,lines.open_error(LEG)])

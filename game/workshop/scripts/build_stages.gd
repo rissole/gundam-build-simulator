@@ -759,7 +759,7 @@ func _shut_latches(owner: String) -> String:
 		if not error.is_empty():return id+": "+error
 	return _join_couplings(owner)
 
-const THIGH_RUNS := ["outer_hoses","propellant_pipes","hydraulic_pipes","thigh_harness","inner_hoses"]
+const THIGH_RUNS := ["outer_hoses","propellant_pipes","hydraulic_pipes","thigh_harness","inner_hoses","crossover_feed"]
 const PIPE_CLAMPS := ["upper_pipe_clamp","lower_pipe_clamp","rear_pipe_clamp"]
 ## The left thigh's pipes, hoses and harness, the leg rear up and both knee cylinders in, and
 ## what is joined at their ends up there, each from the walkway it shows from.

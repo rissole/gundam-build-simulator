@@ -28,7 +28,7 @@ ENGINE = "leg_engine"
 SECOND = "leg_engine_2"
 STAND = [23.64, 4.4]   # up against the east end of Workbench 1
 RIM = .75               # underside of the chamber shoulder
-SPLIT_AFTER = "Thigh pipe clamps"
+SPLIT_AFTER = "Knee feed hoses"
 CALF = "left_calf"
 CALF_TITLE = "Left calf"
 KINDS = {"LG-444": ("Shroud hanger rail", "two_hand")}
@@ -108,7 +108,7 @@ def document():
         return [s for s in slots if s.startswith(sid + "/")]
 
     # Once nothing else goes on under them: the cradle down, both cylinders and every run in.
-    before = [*armour.CRADLE_SECURED, "inner_hoses", "outer_hoses", *armour.PINNED("outer", "upper", "lower"), *armour.PINNED("inner", "upper", "lower")]
+    before = [*armour.CRADLE_SECURED, "crossover_feed", "inner_hoses", "outer_hoses", *armour.PINNED("outer", "upper", "lower"), *armour.PINNED("inner", "upper", "lower")]
     for side in SEATS:
         origin = root
         m, at = frame(side)

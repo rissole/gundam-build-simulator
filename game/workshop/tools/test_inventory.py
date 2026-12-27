@@ -257,6 +257,7 @@ ROUTINE = (
     'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
     'manifold_input_test',  # The feed manifold, the outer hoses and the inner lower knee bracket ridden up to HIGH and fitted by hand, the leg rear up.
     'thigh_lines_input_test',  # The thigh pipes and harness carried up to LOW and pushed in by hand, the harness off and on again.
+    'knee_feed_input_test',  # V10 both pairs of feed nuts from the outer walkway.
     'thigh_clamps_input_test',  # V08 from the two side clamp drawers through the last clamp bolt.
     'line_couplings_input_test',  # The inner hoses' ride: their drawer lit before the lever up the stair, pipe and hose nuts wound on with the mouse.
     'coupling_return_input_test',  # A hose nut half wound saved and reloaded; one loosened and tightened again.
@@ -403,6 +404,7 @@ STAGED = {
     'keel_manifold_input_test': 'hip_frame',
     'manifold_input_test': 'left_leg_build',
     'thigh_lines_input_test': 'left_leg_build',
+    'knee_feed_input_test': 'left_leg_build',
     'thigh_clamps_input_test': 'left_leg_build',
     'line_couplings_input_test': 'left_leg_build',
     'coupling_return_input_test': 'left_leg_build',

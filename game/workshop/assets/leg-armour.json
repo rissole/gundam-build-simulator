@@ -9209,6 +9209,549 @@
    ],
    "catalogue_image": "res://assets/part-images/lg-503-l.svg"
   },
+  "lg-504": {
+   "family": "LG-504",
+   "variant": "armour",
+   "title": "LG-504 · Knee feed hoses",
+   "short_title": "Knee feed hoses",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      -0.0841,
+      -0.54,
+      0.0939
+     ],
+     "size": [
+      0.0682,
+      0.28,
+      0.1126
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0689,
+      -0.3004,
+      0.0555
+     ],
+     "size": [
+      0.0377,
+      0.1993,
+      0.0913
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.019,
+      -0.1641,
+      0.0248
+     ],
+     "size": [
+      0.062,
+      0.3283,
+      0.1136
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0312,
+      -0.7322,
+      0.107
+     ],
+     "size": [
+      0.1368,
+      0.0284,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0312,
+      -0.7322,
+      0.147
+     ],
+     "size": [
+      0.1368,
+      0.0284,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0219,
+      -0.7115,
+      0.104
+     ],
+     "size": [
+      0.1555,
+      0.013,
+      0.0266
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0219,
+      -0.7115,
+      0.144
+     ],
+     "size": [
+      0.1554,
+      0.013,
+      0.0267
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0457,
+      -0.6925,
+      0.1005
+     ],
+     "size": [
+      0.0708,
+      0.025,
+      0.0283
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0457,
+      -0.6925,
+      0.1404
+     ],
+     "size": [
+      0.0708,
+      0.025,
+      0.0284
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0047,
+      0.025,
+      -0.0243
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0047,
+      0.025,
+      0.0146
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0142,
+      0.075,
+      -0.033
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0142,
+      0.075,
+      0.0058
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0237,
+      0.125,
+      -0.0417
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0236,
+      0.125,
+      -0.0029
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0331,
+      0.175,
+      -0.0504
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.033,
+      0.175,
+      -0.0117
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0426,
+      0.225,
+      -0.0591
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0425,
+      0.225,
+      -0.0205
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0521,
+      0.275,
+      -0.0678
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0519,
+      0.275,
+      -0.0292
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0615,
+      0.325,
+      -0.0765
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0614,
+      0.325,
+      -0.038
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.071,
+      0.375,
+      -0.0852
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0708,
+      0.375,
+      -0.0468
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0805,
+      0.425,
+      -0.0939
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0803,
+      0.425,
+      -0.0555
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0899,
+      0.475,
+      -0.1026
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0897,
+      0.475,
+      -0.0643
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0993,
+      0.525,
+      -0.1113
+     ],
+     "size": [
+      0.0333,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0991,
+      0.525,
+      -0.0731
+     ],
+     "size": [
+      0.0333,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1052,
+      0.575,
+      -0.12
+     ],
+     "size": [
+      0.026,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.1049,
+      0.575,
+      -0.0818
+     ],
+     "size": [
+      0.0261,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0948,
+      0.625,
+      -0.1287
+     ],
+     "size": [
+      0.0432,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0947,
+      0.625,
+      -0.0906
+     ],
+     "size": [
+      0.0431,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0794,
+      0.66,
+      -0.1348
+     ],
+     "size": [
+      0.0423,
+      0.02,
+      0.0275
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0793,
+      0.66,
+      -0.0967
+     ],
+     "size": [
+      0.0423,
+      0.02,
+      0.0275
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0146,
+      0.6966,
+      -0.1235
+     ],
+     "size": [
+      0.0708,
+      0.0367,
+      0.0658
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0694,
+      0.6897,
+      -0.1197
+     ],
+     "size": [
+      0.0387,
+      0.0395,
+      0.0664
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0748,
+      0.7307,
+      -0.128
+     ],
+     "size": [
+      0.0496,
+      0.0314,
+      0.0708
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.004,
+      0.7285,
+      -0.1267
+     ],
+     "size": [
+      0.0919,
+      0.027,
+      0.0646
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-504.svg"
+  },
   "lg-510": {
    "family": "LG-510",
    "variant": "armour",
@@ -9899,6 +10442,7 @@
       "lower_pipe_clamp/bolt_1",
       "lower_pipe_clamp/washer_2",
       "lower_pipe_clamp/bolt_2",
+      "crossover_feed",
       "outer_front_stay",
       "inner_front_stay",
       "outer_front_stay/washer_1",
@@ -11768,7 +12312,8 @@
        "outer_nuts": 2,
        "inner_nuts": 2,
        "hose_ends": 4,
-       "sensor_leads": 2
+       "sensor_leads": 2,
+       "feed_nuts": 4
       }
      },
      "state_refusal": "Push the hose ends on first."
@@ -20167,6 +20712,32 @@
      "state_refusal": "Roll the leg rear up first.",
      "fitting_only": true
     },
+    "crossover_feed": {
+     "accepts": "lg-504",
+     "pose_source": "LG-504__001",
+     "requires": [
+      "propellant_pipes",
+      "feed_manifold/bolt_1",
+      "feed_manifold/bolt_2",
+      "feed_manifold/bolt_3",
+      "feed_manifold/bolt_4"
+     ],
+     "label": "LG-504 · Knee feed hoses",
+     "target_offset": [
+      0.0,
+      0.0,
+      0.031
+     ],
+     "requires_state": {
+      "machine": "leg_rail",
+      "state": {
+       "lifted": true,
+       "roll": 180
+      }
+     },
+     "state_refusal": "Roll the leg rear up first.",
+     "fitting_only": true
+    },
     "upper_pipe_clamp": {
      "accepts": "lg-520-a",
      "pose_source": "LG-520-A__001",
@@ -22643,7 +23214,7 @@
          },
          {
           "owner": "left_leg",
-          "slot": "upper_engine"
+          "slot": "propellant_pipes"
          }
         ]
        }
@@ -24216,6 +24787,186 @@
       }
      ],
      "step_id": "V08"
+    },
+    {
+     "title": "Knee feed hoses",
+     "goal": "Fit the feed hoses across the knee and tighten both nuts at each end.",
+     "slots": [
+      "crossover_feed"
+     ],
+     "objectives": [
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "headstock:grip",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "crossover_feed"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "feed_nuts": 4
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "clamps:release",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "crossover_feed"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "feed_nuts": 4
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "lift:up",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "crossover_feed"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "feed_nuts": 4
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "roll:180",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "crossover_feed"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "feed_nuts": 4
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_r:high",
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "crossover_feed"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "feed_nuts": 4
+          }
+         }
+        ]
+       }
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "crossover_feed"
+       ]
+      },
+      {
+       "op": "operate",
+       "machine": "line_couplings",
+       "command": "feed_nuts"
+      },
+      {
+       "op": "operate",
+       "machine": "leg_rail",
+       "command": "gallery_r:low",
+       "requires_state": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "crossover_feed"
+         },
+         {
+          "machine": "line_couplings",
+          "state": {
+           "feed_nuts": 4
+          }
+         }
+        ]
+       },
+       "completed_by": {
+        "any": [
+         {
+          "owner": "pelvis",
+          "slot": "left_leg"
+         },
+         {
+          "machine": "leg_rail",
+          "state": {
+           "roll": 0
+          }
+         },
+         {
+          "owner": "left_leg",
+          "slot": "upper_engine"
+         }
+        ]
+       }
+      }
+     ],
+     "view": "components",
+     "context_sources": [
+      "LG-505__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Knee feed hoses",
+       "sources": [
+        "LG-504__001"
+       ],
+       "context": [
+        "LG-505__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "step_id": "V10"
     },
     {
      "title": "Front calf stays",
@@ -28440,6 +29191,13 @@
    "source_id": "LG-502-B__001",
    "part_id": "LG-502-B",
    "kind": "lg-502-b",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-504__001",
+   "source_id": "LG-504__001",
+   "part_id": "LG-504",
+   "kind": "lg-504",
    "location": "bin"
   },
   {
@@ -46208,6 +46966,554 @@
     }
    ]
   },
+  "LG-504__001": {
+   "family": "LG-504",
+   "position": [
+    0.0,
+    5.33,
+    0.615
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      -0.0841,
+      -0.54,
+      0.0939
+     ],
+     "size": [
+      0.0682,
+      0.28,
+      0.1126
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0689,
+      -0.3004,
+      0.0555
+     ],
+     "size": [
+      0.0377,
+      0.1993,
+      0.0913
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.019,
+      -0.1641,
+      0.0248
+     ],
+     "size": [
+      0.062,
+      0.3283,
+      0.1136
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0312,
+      -0.7322,
+      0.107
+     ],
+     "size": [
+      0.1368,
+      0.0284,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0312,
+      -0.7322,
+      0.147
+     ],
+     "size": [
+      0.1368,
+      0.0284,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0219,
+      -0.7115,
+      0.104
+     ],
+     "size": [
+      0.1555,
+      0.013,
+      0.0266
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0219,
+      -0.7115,
+      0.144
+     ],
+     "size": [
+      0.1554,
+      0.013,
+      0.0267
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0457,
+      -0.6925,
+      0.1005
+     ],
+     "size": [
+      0.0708,
+      0.025,
+      0.0283
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0457,
+      -0.6925,
+      0.1404
+     ],
+     "size": [
+      0.0708,
+      0.025,
+      0.0284
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0047,
+      0.025,
+      -0.0243
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0047,
+      0.025,
+      0.0146
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0142,
+      0.075,
+      -0.033
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0142,
+      0.075,
+      0.0058
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0237,
+      0.125,
+      -0.0417
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0236,
+      0.125,
+      -0.0029
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0331,
+      0.175,
+      -0.0504
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.033,
+      0.175,
+      -0.0117
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0426,
+      0.225,
+      -0.0591
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0425,
+      0.225,
+      -0.0205
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0521,
+      0.275,
+      -0.0678
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0519,
+      0.275,
+      -0.0292
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0615,
+      0.325,
+      -0.0765
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0614,
+      0.325,
+      -0.038
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.071,
+      0.375,
+      -0.0852
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0708,
+      0.375,
+      -0.0468
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0805,
+      0.425,
+      -0.0939
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0803,
+      0.425,
+      -0.0555
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0899,
+      0.475,
+      -0.1026
+     ],
+     "size": [
+      0.0335,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0897,
+      0.475,
+      -0.0643
+     ],
+     "size": [
+      0.0334,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0993,
+      0.525,
+      -0.1113
+     ],
+     "size": [
+      0.0333,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0991,
+      0.525,
+      -0.0731
+     ],
+     "size": [
+      0.0333,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1052,
+      0.575,
+      -0.12
+     ],
+     "size": [
+      0.026,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.1049,
+      0.575,
+      -0.0818
+     ],
+     "size": [
+      0.0261,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0948,
+      0.625,
+      -0.1287
+     ],
+     "size": [
+      0.0432,
+      0.05,
+      0.0327
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0947,
+      0.625,
+      -0.0906
+     ],
+     "size": [
+      0.0431,
+      0.05,
+      0.0328
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0794,
+      0.66,
+      -0.1348
+     ],
+     "size": [
+      0.0423,
+      0.02,
+      0.0275
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0793,
+      0.66,
+      -0.0967
+     ],
+     "size": [
+      0.0423,
+      0.02,
+      0.0275
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0146,
+      0.6966,
+      -0.1235
+     ],
+     "size": [
+      0.0708,
+      0.0367,
+      0.0658
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0694,
+      0.6897,
+      -0.1197
+     ],
+     "size": [
+      0.0387,
+      0.0395,
+      0.0664
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0748,
+      0.7307,
+      -0.128
+     ],
+     "size": [
+      0.0496,
+      0.0314,
+      0.0708
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.004,
+      0.7285,
+      -0.1267
+     ],
+     "size": [
+      0.0919,
+      0.027,
+      0.0646
+     ]
+    }
+   ]
+  },
   "LG-520-A__001": {
    "family": "LG-520-A",
    "position": [
@@ -47715,6 +49021,11 @@
    45,
    0,
    90
+  ],
+  "LG-504": [
+   0,
+   0,
+   90
   ]
  },
  "end_bays": {
@@ -47747,7 +49058,8 @@
   "LG-510",
   "LG-520-A",
   "LG-520-B",
-  "LG-520-C"
+  "LG-520-C",
+  "LG-504"
  ],
  "docked_pages": 7,
  "couplings": {
@@ -48301,9 +49613,9 @@
     0.0
    ],
    "aim": [
-    -0.312,
-    6.065,
-    0.521
+    -0.295,
+    6.058,
+    0.5295
    ],
    "front_up": true
   },
@@ -48345,11 +49657,203 @@
     0.0
    ],
    "aim": [
-    0.312,
-    6.065,
-    0.521
+    0.295,
+    6.058,
+    0.5295
    ],
    "front_up": true
+  },
+  "thigh_feed_nut_1": {
+   "owner": "left_leg",
+   "slot": "crossover_feed",
+   "model": "knee-crossover",
+   "part": "LG-504__001",
+   "node": "LG-504__001.thigh_feed_nut_1",
+   "group": "feed_nuts",
+   "kind": "nut",
+   "label": "Thigh feed nut",
+   "row": "Tighten the feed nuts",
+   "box": [
+    [
+     -0.1,
+     6.042999999999999,
+     0.451
+    ],
+    [
+     -0.049,
+     6.077,
+     0.48500000000000004
+    ]
+   ],
+   "middle": [
+    -0.0745,
+    6.06,
+    0.468
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "back": [
+    0.005,
+    0.0,
+    0.0
+   ],
+   "aim": [
+    -0.094,
+    6.0515,
+    0.4827
+   ],
+   "turn": 2,
+   "walkway": [
+    "gallery_r",
+    2
+   ]
+  },
+  "thigh_feed_nut_2": {
+   "owner": "left_leg",
+   "slot": "crossover_feed",
+   "model": "knee-crossover",
+   "part": "LG-504__001",
+   "node": "LG-504__001.thigh_feed_nut_2",
+   "group": "feed_nuts",
+   "kind": "nut",
+   "label": "Thigh feed nut",
+   "row": "Tighten the feed nuts",
+   "box": [
+    [
+     -0.1,
+     6.042999999999999,
+     0.489
+    ],
+    [
+     -0.049,
+     6.077,
+     0.523
+    ]
+   ],
+   "middle": [
+    -0.0745,
+    6.06,
+    0.506
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "back": [
+    0.005,
+    0.0,
+    0.0
+   ],
+   "aim": [
+    -0.094,
+    6.049,
+    0.519
+   ],
+   "turn": 2,
+   "walkway": [
+    "gallery_r",
+    2
+   ]
+  },
+  "shin_feed_nut_1": {
+   "owner": "left_leg",
+   "slot": "crossover_feed",
+   "model": "knee-crossover",
+   "part": "LG-504__001",
+   "node": "LG-504__001.shin_feed_nut_1",
+   "group": "feed_nuts",
+   "kind": "nut",
+   "label": "Shin feed nut",
+   "row": "Tighten the feed nuts",
+   "box": [
+    [
+     0.049,
+     4.582999999999999,
+     0.705
+    ],
+    [
+     0.1,
+     4.617,
+     0.739
+    ]
+   ],
+   "middle": [
+    0.0745,
+    4.6,
+    0.722
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "back": [
+    -0.005,
+    0.0,
+    0.0
+   ],
+   "aim": [
+    0.053,
+    4.619,
+    0.722
+   ],
+   "turn": 2,
+   "walkway": [
+    "gallery_r",
+    2
+   ]
+  },
+  "shin_feed_nut_2": {
+   "owner": "left_leg",
+   "slot": "crossover_feed",
+   "model": "knee-crossover",
+   "part": "LG-504__001",
+   "node": "LG-504__001.shin_feed_nut_2",
+   "group": "feed_nuts",
+   "kind": "nut",
+   "label": "Shin feed nut",
+   "row": "Tighten the feed nuts",
+   "box": [
+    [
+     0.049,
+     4.582999999999999,
+     0.745
+    ],
+    [
+     0.1,
+     4.617,
+     0.779
+    ]
+   ],
+   "middle": [
+    0.0745,
+    4.6,
+    0.762
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "back": [
+    -0.005,
+    0.0,
+    0.0
+   ],
+   "aim": [
+    0.049,
+    4.618,
+    0.7685
+   ],
+   "turn": 2,
+   "walkway": [
+    "gallery_r",
+    2
+   ]
   }
  },
  "waits_on": {
@@ -48421,6 +49925,7 @@
   "thigh_harness": [],
   "outer_hoses": [],
   "inner_hoses": [],
+  "crossover_feed": [],
   "upper_pipe_clamp": [],
   "lower_pipe_clamp": [],
   "rear_pipe_clamp": []
