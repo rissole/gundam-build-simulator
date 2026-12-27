@@ -1,0 +1,30 @@
+page,title,control,where,part_no,name,count,size_mm,material,job,joint,held_until_then_by,tool,carry,ready_made_because
+rod,Piston and rod,wind on,bench,AR-301,Piston rod,1,880x66x66,chrome plated steel,carries thrust out past the gland,M36 ends,bench V blocks,hand,two-hand,
+rod,Piston and rod,wind on,bench,AR-302,Piston,1,148x148x32,steel,divides the two oil chambers,M36 locking thread against rod shoulder,first turns of thread,torque wrench,hand,
+bands,Wear bands,wrap,bench,AR-303,Wear band,1,150x150x6,plastic composite,keeps piston metal off the bore,split band around outer groove,spring tension,hand,hand,
+bands,Wear bands,wrap,bench,AR-304,Piston seal,1,150x150x10,oil resistant rubber,stops transfer between chambers,centre groove,elastic grip,hand,hand,
+bands,Wear bands,wrap,bench,AR-303,Wear band,1,150x150x6,plastic composite,keeps piston metal off the bore,split band around outer groove,spring tension,hand,hand,
+tube,Cylinder barrel,slide,bench,AR-305,Honed barrel,1,780x233x206,steel,guides the piston and takes oil to both ends,trapped by eight tie rods,bench hoist in two slings,hoist,crane,
+glide,Open bore,pull,bench,,,,,,,,,,,
+head,Cylinder head,clamp,bench,AR-306,Face gasket,1,206x206x2,rubber coated steel,keeps the end gallery sealed,compressed between barrel and end plate,oil tack on the ground face,hand,hand,
+head,Cylinder head,clamp,bench,AR-307,Cylinder head,1,262x260x260,steel,anchors the cylinder to the upper pin,eight M16 sockets for tie rods,bench clamp under eye,hand,two-hand,
+pivot,Fixed eye,press,bench,AR-308,Pin bush,1,92x92x80,sintered bronze,lets the head turn on the fixed pin,press fit in eye,interference fit,mallet,hand,
+nose,Gland,slide,bench,AR-306,Face gasket,1,206x206x2,rubber coated steel,keeps the end gallery sealed,compressed between barrel and end plate,oil tack on the ground face,hand,hand,
+nose,Gland,slide,bench,AR-309,Gland,1,260x260x28,steel,supports the sliding rod,clamped by eight nuts,bench V blocks,hand,two-hand,
+packing,Rod seal,press,bench,AR-311,Rod seal,1,84x84x8,oil resistant rubber,holds return pressure,pressed into gland counterbore,snug rim,hand,hand,
+packing,Rod seal,press,bench,AR-310,Rod bush,1,84x84x9,sintered bronze,centres the shaft,pressed into gland counterbore,snug rim,mallet,hand,
+retainer,Packing nut,thread,bench,AR-315,Packing nut,1,96x96x12,steel,backs the gland pack,threaded gland bore,first turns,torque wrench,hand,
+lip,Dust lip,push,bench,AR-312,Dust lip,1,80x80x6,oil resistant rubber,scrapes the rod clean,pressed into packing nut,snug rim,hand,hand,
+studs,Tie rods,screw in,bench,AR-313,Tie rod,8,855x16x16,steel,joins the head to the gland,M16 both ends,first thread in head,hand,hand,
+washers,Nut seats,drop on,bench,W-16,M16 washer,8,30x30x3,steel,spreads nut load over gland,under M16 nut,stud through centre,hand,pocket,
+nuts,End clamp,torque,bench,N-16,M16 nut,8,27x23x13,steel,pulls both end faces tight,M16 thread,started by hand,torque wrench,pocket,
+eye,Rod eye,wind on,bench,AR-314,Rod eye,1,212x148x80,steel,pushes and pulls the elbow link,M36 socket and cross pin,first threads,hand,hand,
+lock,Eye lock,tap,bench,D-10076,Lock pin,1,76x10x10,steel,stops the eye unscrewing,press fit across stem,first tap,mallet,pocket,
+lock,Eye lock,tap,bench,AR-308,Pin bush,1,92x92x80,sintered bronze,turns on link pin,press fit in eye,first tap,mallet,hand,
+ports,Oil ports,thread,mast,AR-316,Quick coupling,1,64x42x42,steel,connects one oil hose,M24 port and spring latch,first turns,torque wrench,hand,sealed ball lock and check valve
+ports,Oil ports,thread,mast,AR-316,Quick coupling,1,64x42x42,steel,connects one oil hose,M24 port and spring latch,first turns,torque wrench,hand,sealed ball lock and check valve
+ports,Oil ports,thread,mast,AR-316,Quick coupling,1,64x42x42,steel,connects one oil hose,M24 port and spring latch,first turns,torque wrench,hand,sealed ball lock and check valve
+ports,Oil ports,thread,mast,AR-316,Quick coupling,1,64x42x42,steel,connects one oil hose,M24 port and spring latch,first turns,torque wrench,hand,sealed ball lock and check valve
+lift,Ram sling,hoist,mast,,,,,,,,,,,
+hoses,Oil loops,plug,mast,AR-317,Head hose,1,273x205x85,braided rubber,feeds the head chamber,push both moulded ends into spring sockets,one hand then first socket,hand,hand,
+hoses,Oil loops,plug,mast,AR-318,Gland hose,1,262x206x40,braided rubber,feeds the gland chamber,push both moulded ends into spring sockets,one hand then first socket,hand,hand,

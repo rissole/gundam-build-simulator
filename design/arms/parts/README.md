@@ -23,12 +23,12 @@
 | `motor` | Shoulder motor, three of the same | AR-101..149 | 112 each, built |
 | `bone` | Arm bone, ball, three lugs, junction box, bracket and cap | AR-151..199 | 177, built |
 | `ring` | Roll ring and its drive | AR-201..249 | 106, built |
-| `elbow` | Lower bone, two geared axles, link plates | AR-251..299 | 120 |
-| `ram` | Elbow ram, two of the same | AR-301..329 | 45 each |
-| `frame` | Forearm frame, pipes, docks for tray and cooler | AR-331..379 | 90 |
+| `elbow` | Lower bone, two geared axles, link plates | AR-251..299 | 100, built |
+| `ram` | Elbow ram, two of the same | AR-301..329 | 48 each, built |
+| `frame` | Forearm frame, pipes, docks for tray and cooler | AR-331..379 | 85, built |
 | `tray` | Valve tray | AR-381..429 | 90 |
 | `cooler` | Oil cooler with its fan and the arm's oil pump | AR-431..459 | 90 |
-| `wrist` | Twist cage, ball in a split collar, boot | AR-461..509 | 90 |
+| `wrist` | Twist cage, ball in a split collar, boot | AR-461..509 | 91, built |
 | `wram` | Wrist ram, two of the same | AR-511..539 | 40 each |
 | `finger` | Finger, four of the same but for one length | AR-541..589 | 107 each, built |
 | `thumb` | Thumb on its base | AR-591..619 | 98, built |
@@ -50,17 +50,17 @@ The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `h
 
 **Bone to ring.** The [ring](ring.md) is t 1.58..1.74, radius at most 0.58; upper half on the bone's flange. Its drive bolts to the fixed post, along t behind the cap at e 0.33, f 0. The pinion engages the ring teeth at t 1.60..1.66. Turns **60° in, 20° out**, with hard stops. Its lower half carries the lower bone on eight M16, radius 0.30, from 22.5° every 45°, tapped 28 mm up from t 1.74. A round hole Ø0.16 on the middle line, right through, takes the arm's cable, which only twists. **No oil passes the ring:** the arm makes its own, with a pump beside the cooler in the forearm; on the mast the rig feeds the same lines through the lower bone's two couplings.
 
-**Lower bone and elbow.** Block e ±0.36, f −0.40..+0.30, t 1.74..2.06; blade e ±0.11, f −0.36..+0.30, to t 2.74. Axles along e at (t 2.75, f +0.20) and (t 3.25, f +0.20); drums radius 0.25, ends at e ±0.66 with dark caps. A gear on each axle, the same size, meshing half way: the first is fixed to the lower bone, the second to the forearm, so the link turns half the bend. 0..140°, 125° when rolled out.
+**[Lower bone and elbow](elbow.md).** Block e ±0.36, f −0.40..+0.30, t 1.74..2.06; blade e ±0.11, f −0.36..+0.30, to t 2.74. Axles along e at (t 2.75, f +0.20) and (t 3.25, f +0.20); drum rims radius 0.25, ends at e ±0.66 with dark caps. Turn down both drums to radius 0.158 from |e| 0.235 to 0.475 for the passing glands. A gear on each axle, the same size, meshing half way: the first is fixed to the lower bone, the second to the forearm, so the link turns half the bend. 0..140°, 125° when rolled out.
 
-**Elbow rams.** e ±0.32, Ø0.26. Upper pins (t 1.86, f −0.44) on the lower bone's block; ears on the link at (t 3.02, f −0.68). Pin to pin **1.18 to 1.90**. Oil by hose from the lower bone. The ports face inwards.
+**[Elbow rams](ram.md).** e ±0.32, Ø0.26. Upper pins (t 1.86, f −0.44) on the lower bone's block; ears on the link at (t 3.02, f −0.68). Pin to pin **1.18 to 1.90 nominal**. Use limits 1.180 and 1.904 for the measured 1.184567–1.903895 stroke. Oil by hose from the lower bone. The ports face inwards.
 
-**Forearm frame.** Holds the second axle at (3.25, 0.20). Above t 3.75 it stays within |e| 0.17 or beyond 0.47, so the rams pass. Spine |e| ≤ 0.30, |f| ≤ 0.30 to a flange at **t 4.25**: twelve M16 on radius 0.40.
+**[Forearm frame](frame.md).** Holds the second axle at (3.25, 0.20). Above t 3.75 it stays within |e| 0.17 or beyond 0.47, so the rams pass. Spine |e| ≤ 0.30, |f| ≤ 0.30 to a flange at **t 4.25**: twelve M16 on radius 0.40.
 
 **Tray.** e ±0.45, f +0.25..+0.82, t 3.78..4.22. Slides in from the front along −f, 0.60. Four oil couplings and one electric plug on its rear face, f +0.25, find theirs in the last 0.05.
 
 **Cooler.** e 0.64..0.95, f ±0.42, t 3.72..4.68. Hangs from the frame by two brackets; pushed in from outside, before the shells. Intake window in the shell: f ±0.42, t 3.78..4.64, frame out to e 1.10.
 
-**Wrist.** Twist cage from the frame's flange, within radius 0.60, t 4.25..5.30, turns 45° each way. It carries both rams: upper pins t 4.35, 0.44 out, one at 270° (behind), one at 0° (outside), Ø0.24; lower pins on the palm at t 5.60, 0.36 out; pin to pin **1.01 to 1.52**. Neck Ø0.36 down to the collar; ball at t 5.60, 45° each way. Cuff rings on the shells t 5.30..5.50, radius 0.61; boot radius 0.43 to t 5.80. One cable and no oil goes into the hand.
+**[Wrist](wrist.md).** Twist cage from the frame's flange, within radius 0.60, t 4.25..5.30, turns 45° each way. It carries both rams: upper pins t 4.35, 0.44 out, one at 270° (behind), one at 0° (outside), Ø0.24; lower pins on the palm at t 5.60, 0.36 out; pin to pin **1.01 to 1.52**. Neck Ø0.36 down to the collar; ball at t 5.60, 45° each way. Cuff rings on the shells t 5.30..5.50, radius 0.61; boot radius 0.43 to t 5.80. One cable and no oil goes into the hand.
 
 **Palm.** Build the [palm](palm.md) on the mast, crown plate first. The wrist supplies the ball, stem, lower ram pins and Ø440 flange ending at t 5.80. Seat the crown plate t 5.80..5.824 with eight M16 screws from 22.5° every 45° on radius 0.18, tapped 30 mm up to t 5.77. Preserve Ø60 through the centre for the cable. Frame t 5.80..6.50, e −0.42..+0.44, f ±0.56. Finger roots along f at (t 6.60, e +0.06), f −0.42, −0.14, +0.14, +0.42; each on four M12 at t 6.50. Cut the [finger seats and curl relief](finger.md#what-the-hand-needs-to-know) at the rim. Back plate e 0.44..0.60, f ±0.62, t 5.80..6.44, ochre bar to t 6.62.
 
@@ -74,6 +74,22 @@ The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `h
 
 **Shells.** Upper: t 1.78..2.50, `rams()` in [ar1_guides.py](../images/ar1_guides.py), open behind for the rams. Forearm and guard: `FORE`, `GUARD` in arm_fit.py, plates 0.05 thick. The forearm shells hinge at the rear edge and latch in front.
 
+## Forearm connections
+
+Use the seats in [frame.py](frame.py) and the tray and cooler gauges in [frame_fit.py](frame_fit.py). The two ends of the forearm are the lower eye at 3.25 and the Ø870 wrist flange at 4.25. Keep the following locations on both arms, reflecting the complete installation for the other side.
+
+| Joint | What the next machine supplies |
+| --- | --- |
+| Tray pilots | Four Ø31 bores 55 mm deep at e ±0.202, t 3.916 and 4.122, from f 0.25. Feed over the Ø30 posts before the oil seals touch. Leave a route for an M12 into each tapped pilot end at f 0.30, thread depth 39 mm. Step the floor up to t 4.205 from f 0.25 to 0.45 to clear the wrist seat. |
+| Tray oil | Four Ø22 spigots with Ø14 bores. Engage 46 mm into the f 0.25 face. At t 3.965 use e −0.138564 and +0.125. At t 4.050 use −0.080 and +0.065. Negative e serves the wrist. Positive e carries pump pressure at the higher pair and return at the lower. |
+| Tray plug | At (0, 0.250, −4.143) in (e, f, −t), extend the five pins and key 7 mm along −f. Use `kit.contacts` with its first pin towards the shoulder. |
+| Cooler | At e 0.640, two Ø22 spigots with Ø14 bores enter 25 mm along −e. Both at f 0.165, t 3.965 and 4.050. Fit four M12 from outside into the pads at f −0.151 and +0.025, t 3.835 and 4.144. Thread depth 26 mm. |
+| Wrist | Two Ø22 tails into Ø22.4 sockets at radius 0.16, 210 and 240°, engagement 18 mm. Twelve H-16045 at radius 0.40 from 0° every 30°, engagement 25 mm. Keep the Ø160 passage clear. Size the [two wrist rams](wrist.md#mates-and-limits) for 1.01–1.52, with a ball socket at each lower end. |
+
+**Across the elbow.** Run pressure from the heel at e +0.125 and return at +0.065, both at t 3.875 on f −0.30, to the two AR-264 valves on the lower bone at e +0.05 and −0.05 respectively, t 1.83 on f −0.476. Both ends take M24 tails 24 mm deep. Feed a Ø40 cable from e 0, f −0.36, t 2.30 to the rear of AR-331 at e 0, f −0.30, t 3.705. Pass the lines through AR-263 near f −0.515 in link coordinates. [Sampled paths](frame_fit.py) leave 10 mm or more between lines and 11 mm to other solids away from the port faces. Allow up to 1.50 m of length change before bend radii. Design and test the take-up, strain relief, flexible ends and internal cable branches with the whole arm. Keep the sliding lines clear before closing the guard.
+
+**Cuff.** A rigid cuff at the neutral location hits the palm. Keep the neutral holes for the tie bar. After removing the bar, withdraw the cuff and adjoining skirt sectors 580 mm towards the elbow before allowing full combined bend. Keep a clear bore of 1.16 m from t 4.72 to 4.92 when retracted. See the [annulus and tilt checks](wrist.md). Test the guides, nearby shell edges, folding boot, curled fingers and return interlock with actual parts.
+
 ## For the mast (packet A4)
 
 Agreed with A4; its side is `design/game/rig-redesign/mast.md`.
@@ -84,12 +100,14 @@ Agreed with A4; its side is `design/game/rig-redesign/mast.md`.
 - **Cart:** carries the forearm by the flat of its spine, t 3.90..4.20, and before that the bone, on its rear face at t 0.55..0.70 (0.12 × 0.15 stays flat) and its foot flange. Provide geared trunnions with quarter-turn locks for the plate screws. The flange's rear edge is a solid bar that rolls on the cart; no screw head stands past it.
 - **Ring support under study.** Return the cart with a split pad at ball height 3.00. Support post and thrust rings until the collar is tight. Remove the cart before using the bar. Prove clear space for the collar and wrench.
 - **Walking the ring in:** two sockets for a bar Ø0.06, 0.20 deep with 0.18 engaged, in the ring's turning half at 70 and 250° when the ring is in its middle. The ring arrives at its 20° outward stop, is walked to the 60° inward one and back to the middle, where a spring pin clicks. The roll drive goes in after that.
+- **Forearm entry.** At ball height 4.50 and bend 90°, carry the lower eye with its two gears. Roll the last 0.60 m to the upper blade, then raise and advance 42.43 mm each along the 45° link. Support the frame until the ram pins are locked. See [frame.md](frame.md#first-movement).
 - **Axles** have a clear bore of at least Ø0.06 for the press's screw.
 - **Tray:** the elbow is bent, so it comes down from above. A level grab bar on its outer and its inner side, f 0.25..0.35.
 - **Thumb transfer under study.** At ball height 4.50 with elbow at 90° and wrist straight, bring the thumb on a stripped arm cart and lower its flange from 2.026 to 1.676 m. A side lift reaching in from e below −0.8 leaves the open back accessible at e +1.05. Use two diagonal mandrels from above. Check stability, clearance, tools and withdrawal on actual cart and palm geometry before adopting the lift.
 - **Tie bar:** Ø0.16 along f at (t 6.86, e −0.24). Its two holders, at f +0.95 and −0.80, are pinned through the forearm's cuff rings at t 5.40, two holes Ø0.04 in line along f with something solid behind them. So **the forearm shells go on before the fist closes.**
 - **Upper arm shells** go on right after the elbow's first movement, before the tray. So nothing under them (t 1.78..2.50) is fitted or reached once the oil is on, and they block neither tray, cooler, forearm shells nor guard.
-- **Oil:** two breakaway couplings on the lower bone's rear face at t 2.0.
+- **Oil.** At t 2.0 the mast mates with two AR-253 breakaways. At t 1.83 two normally closed AR-264 seats shut off both forearm lines at the bone, upstream of every open dock. Fit these valves, their electrical contacts, both frame hoses, all ram hoses and the mast couplings before the first bend. Preserve a straight withdrawal lane behind both breakaways for the mast coupling head.
+- **Changeover.** Keep both AR-264 coils off through mast operation. Stop under support, vent both sides, then withdraw the coupling head remotely. Verify both dry-break seats shut. Only open the arm valves once all branches are sealed and filled. Start the arm pump after both open confirmations. See [the supported handover](frame.md#oil-changeover). No hand reaches behind the upper shells.
 - **Bend on the mast:** 0 to 100°; the rest needs the robot's shoulder.
 - **Forearm shells:** the row of latches is on the front outer corner's slanted face, four, 0.30 apart: bent on the mast, the front edge faces the ceiling.
 - **Lower bone.** At ball height 4.50, fit its top plate first at t 1.74..1.76. Use eight Ø17.6 bores and H-16045 screws from below into the ring, 25 mm engaged. Preserve the Ø160 passage. Support the plate until the heads seat at h 2.74. Fit the blade afterwards. Four sockets would foul its sides by 13 mm if it arrived first.
