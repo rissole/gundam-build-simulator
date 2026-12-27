@@ -1,19 +1,21 @@
 # The left arm from single pieces: the split and its interfaces
 
-**Direction frozen 2026-12-25. Armour interfaces checked 2026-12-27.** The look is C+B ([sheets](../../visual-design/arm-sheets.md)), the plan is [the arm's direction](../direction.md), the standard is [build detail](../../game/build-detail.md).
+**Direction frozen 2026-12-25. Whole left arm checked in design 2026-12-27.** The look is C+B ([sheets](../../visual-design/arm-sheets.md)), the plan is [the arm's direction](../direction.md), the standard is [build detail](../../game/build-detail.md).
 **Numbers here win** over a machine's own page; nobody changes one alone. The arm is drawn as the robot's **left** one's mirror image, on +X, like the chest's socket; the game mirrors it.
 
 **Arm axes, metres:** t down the arm from the shoulder ball's centre, e outwards, f forward. Elbow t 3.00, wrist t 5.60. Angles about the arm: 0 along e, 90 along f. Finished, the arm hangs 18.5° out from (2.45, 0, 14.40); delivered at 15°.
 
+[Whole build and load transfers](whole.md) · [573 operations](whole.csv) · [2,406 pieces in 506 bins](whole-stock.csv) · [Motion and blocked combinations](whole_fit.md)
+
 ## What the open points came to
 
-[arm_fit.py](../arm_fit.py) prints these outline results. For the cut parts and motion limits use [the combined armour checks](armour.md#clearance-checks).
+[arm_fit.py](../arm_fit.py) prints these outline results. For the cut parts use [the combined armour checks](armour.md#clearance-checks). The [whole-arm checks](whole_fit.md) govern simultaneous motion. At rest, raising directly through 114° puts the motor guide into the chest trim. Splay the straight arm to 20° first. Keep the deep fold separate from the basic raise.
 
 | Question | Answer |
 | --- | --- |
 | Does the forearm clear the pauldron at 140°? | **Yes, with the front leg changed:** its face at Y+0.84, its ochre tip at +0.88, its foot 0.11 higher than the rear one. Those are C's own numbers. Room 0.07 when not rolled, 0.60 rolled in 42°. Rolled **out**, the bend stops at 125° (0.06) |
 | Do 0.26 rams fit inside the guard? | **Yes.** 0.06 to a 0.05 plate with the arm straight, more as it bends |
-| The fist 0.3 wider from the front | Palm 0.88 thick, plate on its back to e+0.60, fingers 0.44 thick, thumb 0.34 wide: closed, e −0.70..+0.60, **1.30** against the picture's 1.27. The robot still reaches its head |
+| The fist 0.3 wider from the front | Palm 0.88 thick, plate on its back to e+0.60, fingers 0.44 thick, thumb 0.34 wide: closed, e −0.70..+0.60, **1.30** against the picture's 1.27. The outline reaches the head. The combined path needs revision |
 | The plain cap under the pauldron | Built: a dished cover Ø0.60 on the arm bone, over the **roll drive** and the arm's junction box. Nothing new hangs in the open |
 
 ## The split
@@ -25,8 +27,8 @@
 | `ring` | Roll ring and its drive | AR-201..249 | 106, built |
 | `elbow` | Lower bone, two geared axles, link plates | AR-251..299 | 100, built |
 | `ram` | Elbow ram, two of the same | AR-301..329 | 48 each, built |
-| `frame` | Forearm frame, pipes, docks for tray and cooler | AR-331..379 | 85, built through AR-349 |
-| [lines](lines.md) | Elbow lines, terminals, guides, supports and wrist restraints | AR-351..379 | 79, within frame |
+| `frame` | Forearm frame, pipes, docks for tray and cooler | AR-331..349 | 85, built |
+| [lines](lines.md) | Elbow lines, terminals, guides, supports and wrist restraints | AR-351..379 | 79, counted separately |
 | `tray` | Valve tray | AR-381..429 | 97, built |
 | `cooler` | Oil cooler with its fan and the arm's oil pump | AR-431..459 | 93, built |
 | `wrist` | Twist cage, ball in a split collar, boot | AR-461..509 | 91, built |
@@ -43,7 +45,7 @@ The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `h
 
 **Chest to motors.** Upper pins t 0.64, 0.46 from the arm's line at 100, 180 and 260°, drawn at 15° out; the chest's forks, pins and bushes are [settled](../../torso/chest/parts/sockets.md#what-others-need): an eye Ø90 × 16 round a ball Ø78, 62 wide, bore Ø40; neck at most Ø28 to 0.14 from the pin. Lower pins t 1.50, 0.34 out at 145, 225 and 305°, Ø40, along the bone's skin. Pin to pin **0.82 to 1.11 nominal**, with switch settings 0.8175 and 1.1105. The [seated motor](motor.md) splits the projected angle between pins to clear both forks. The ball moves from 15° up to 15° further out, 10° forward or back, twisted 5°, never closer to the chest. Body Ø100 to 0.30 from the upper pin, Ø150 at most below. A lead with a plug from each motor to the chest's motor plug (CH-839).
 
-**Chest to bone.** Ball radius 0.338. Neck round, radius 0.11, t 0.30..0.45; then the bone's box, corners 0.216 from the arm's line. The ball, parked lead and capped drive rise 1.13 m together past the C-bridge, with both socket ring halves on their travelling rack and the dust cap removed. Transfer the halves to the rack after socket page 26, before closing the bridge. Pull the three CH-837 pins and their clips before the arm arrives. Park each [upper eye](motor.md#delivery) at t 0.660, 20 mm below its pin. Fit the socket rings, connect the leads, then extend each motor to t 0.640 and refit its pin and clips. The arm's cable ends in a plug for CH-849, at (2.25, 0.44, 14.46) from in front.
+**Chest to bone.** Ball radius 0.338. Neck round, radius 0.11, t 0.30..0.45; then the bone's box, corners 0.216 from the arm's line. The ball, parked lead and capped drive rise 1.13 m together past the C-bridge, with both socket ring halves on their travelling rack and the dust cap removed. Transfer the halves to the rack after socket page 26, before closing the bridge. Pull the three CH-837 pins and their clips before the arm arrives. Park each [upper eye](motor.md#delivery) at t 0.660, 20 mm below its pin. Use the [travelling rack](../../game/rig-redesign/mast_rack.md) to present both halves after the ball seats. Seat both halves together, fit all four washer and screw pairs, connect the leads, then extend each motor to t 0.640 and refit its pin and clips. The arm's cable ends in a plug for CH-849, at (2.25, 0.44, 14.46) from in front.
 
 **Bone.** Box 0.30 × 0.30 from t 0.45 to its foot at **t 1.58** (thicker, it meets the motors): a flange 0.50 × 0.50 × 0.03 with eight M16 on radius 0.21. Bracket on its outer face: a ring about (t 1.07, f 0), radius 0.26 at e 0.15..0.20 and 0.30 beyond; the cap closes it to e 0.56. The junction box is behind the cap.
 
@@ -95,7 +97,7 @@ Use the seats in [frame.py](frame.py) and the assembled [services](services.md).
 
 ## For the mast (packet A4)
 
-Agreed with A4; its side is `design/game/rig-redesign/mast.md`.
+Read the [mast design](../../game/rig-redesign/mast.md) with the [whole route](whole.md#on-the-mast). The two drum supports and two forearm cart trips replace the earlier first-bend arrangement.
 
 - **Ball and neck:** the head cups the ball from above, two half jaws close under it at t 0.15..0.20 and squeeze the round neck in rubber at t 0.32..0.42.
 - **The crane's hold:** two lugs on the bone, front and rear, e +0.08..+0.20, out to f ±0.33, t 0.78..0.86, undersides flat. The C-yoke's toes enter at t 0.87..0.93 from f ±0.62 to ±0.24 and lift 10 mm onto the seats.
@@ -103,7 +105,7 @@ Agreed with A4; its side is `design/game/rig-redesign/mast.md`.
 - **Cart:** carries the forearm by the flat of its spine, t 3.90..4.20, and before that the bone, on its rear face at t 0.55..0.70 (0.12 × 0.15 stays flat) and its foot flange. Provide geared trunnions with quarter-turn locks for the plate screws. The flange's rear edge is a solid bar that rolls on the cart; no screw head stands past it.
 - **Ring support under study.** Return the cart with a split pad at ball height 3.00. Support post and thrust rings until the collar is tight. Remove the cart before using the bar. Prove clear space for the collar and wrench.
 - **Walking the ring in:** two sockets for a bar Ø0.06, 0.20 deep with 0.18 engaged, in the ring's turning half at 70 and 250° when the ring is in its middle. The ring arrives at its 20° outward stop, is walked to the 60° inward one and back to the middle, where a spring pin clicks. The roll drive goes in after that.
-- **Forearm entry.** At ball height 4.50 and bend 90°, carry the lower eye with its two gears. Roll the last 0.60 m to the upper blade, then raise and advance 42.43 mm each along the 45° link. Support the frame until the ram pins are locked. See [frame.md](frame.md#first-movement).
+- **Forearm entry.** At ball height 4.50 and bend 90°, carry the lower eye with its two gears. Roll the last 0.60 m to the upper blade, then raise and advance 42.43 mm each along the 45° link. Keep both tables loaded through the axle nuts. Fold the handle, load both shoes at 90° before the hand trial and withdraw the cart after the caps. Lower on the mast screw, pin both shoes straight and keep them loaded through the ram pins and all three rolling lines. See [frame.md](frame.md#first-movement).
 - **Axles** have a clear bore of at least Ø0.06 for the press's screw.
 - **Tray:** the elbow is bent, so it comes down from above. A level grab bar on its outer and its inner side, f 0.25..0.35.
 - **Thumb transfer under study.** At ball height 4.50 with elbow at 90° and wrist straight, bring the thumb on a stripped arm cart and lower its flange from 2.026 to 1.676 m. A side lift reaching in from e below −0.8 leaves the open back accessible at e +1.05. Use two diagonal mandrels from above. Check stability, clearance, tools and withdrawal on actual cart and palm geometry before adopting the lift.
@@ -113,10 +115,12 @@ Agreed with A4; its side is `design/game/rig-redesign/mast.md`.
 - **Wrist test on the mast.** After both cooler feet are tight, bring the outer ram down 800 mm at an 83 mm offset to clear the cooler. Keep the elbow supported, AR-264 shut and the cooler unplugged. Engage the removable shaft lock and both AR-434 test connections. Test the wrist on cart oil. Vent and unplug the yoke, remove the lock and connect the cooler lead. Keep the pump off through descent. See [services](services.md).
 - **Changeover.** Keep both AR-264 coils off through mast operation. Stop under support, vent both sides, then withdraw the coupling head remotely. Verify both dry-break seats shut. Only open the arm valves once all branches are sealed and filled. Start the arm pump after both open confirmations. See [the supported handover](frame.md#oil-changeover). No hand reaches behind the upper shells.
 - **Bend on the mast:** 0 to 100°; the rest needs the robot's shoulder.
-- **Forearm shells.** Take the load on a locked support at 90° and clear the cart before fitting the rear spine. The doors open to 16° on the mast. Once shut, run the four latches towards the wrist along the slanted front outer corner. They sit 0.30 apart.
+- **Forearm shells.** Pin both drum shoes at 90° after the powered trial and return the folded cart. Keep the heel under load through shell page 12, then return its load to the shoes and withdraw before the palm. Keep the shoes pinned through the tie. The doors open to 16° on the mast. Once shut, run the four latches towards the wrist along the slanted front outer corner. They sit 0.30 apart.
 - **Lower bone.** At ball height 4.50, fit its top plate first at t 1.74..1.76. Use eight Ø17.6 bores and H-16045 screws from below into the ring, 25 mm engaged. Preserve the Ø160 passage. Support the plate until the heads seat at h 2.74. Fit the blade afterwards. Four sockets would foul its sides by 13 mm if it arrived first.
 
 ## The files
+
+Run `python3 -B design/arms/parts/whole.py` to check the page and stock ledgers. Run `python3 -B design/arms/parts/whole_fit.py` separately for movement.
 
 [kit.py](kit.py) is the booster's kit with AR- numbers. In the files the arm hangs straight down with its elbow straight: **x = e, y = f, z = −t**. `python3 design/arms/parts/NAME.py draw` checks one machine, writes its list and draws it.
 
