@@ -185,6 +185,13 @@
       "you_do": "Build and pin the two clamp bands on the workbenches."
     },
     {
+      "id": "booster_pumps",
+      "title": "Booster pumps",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Build and test both pumps on Workbench 3."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

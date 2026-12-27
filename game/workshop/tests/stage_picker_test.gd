@@ -46,7 +46,7 @@ func run() -> void:
 	expect(picker.preview_title.text==chest.title and picker.do_text.text==chest.you_do,"the preview shows the shared stage text")
 	var listed: Array=JSON.parse_string(FileAccess.get_file_as_string("res://assets/build-stages.json")).stages
 	expect(listed[17].id=="chest" and picker.preview_meta.text=="STAGE 18 OF %d · TORSO"%listed.size(),"the preview places Chest delivery 18th in the full build")
-	expect(listed[24].id=="booster_bands" and listed[25].id=="backpack","Booster clamp bands precedes Backpack delivery")
+	expect(listed[24].id=="booster_bands" and listed[25].id=="booster_pumps" and listed[26].id=="backpack","Booster bands and pumps precede Backpack delivery")
 	picker.handle_key(KEY_DOWN);picker.handle_key(KEY_ENTER)
 	expect(game.chosen=="chest_base" and not picker.visible,"arrows move the selection and Enter starts the stage")
 	game.chosen=null;game.save.changed=true;picker.open_picker(false)

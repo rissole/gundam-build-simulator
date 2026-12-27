@@ -201,6 +201,7 @@ ROUTINE = (
     'wrong_part_input_test',  # The wrong screw at a highlighted hole on the live game: prompt, click, card mark, lit control.
     'test_chest_parts',
     'test_band_parts',
+    'test_pump_parts',
     'test_leg_engine_parts',
     'test_core_parts',
     'test_foot_sources',  # FA-02 identity contract, part frames and placeholders (fa02-identity-switch-plan.md §8).
@@ -232,6 +233,15 @@ ROUTINE = (
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
+    'pump_carry_test',
+    'pump_wheel_test',
+    'pump_bearings_test',
+    'pump_spin_test',
+    'pump_volute_test',
+    'pump_elbow_test',
+    'pump_hot_test',
+    'pump_swap_test',
+    'pump_sweep_test',
     'band_carry_test',
     'band_shoes_test',
     'band_link_test',
@@ -537,6 +547,10 @@ CUE_WALKS = {
     'cue_core_coils_4': 'core_coils:33:9999',
     'cue_core': 'core',
     'cue_booster_bands': 'booster_bands',
+    'cue_booster_pumps_1': 'booster_pumps:1:7',
+    'cue_booster_pumps_2': 'booster_pumps:8:14',
+    'cue_booster_pumps_3': 'booster_pumps:15:21',
+    'cue_booster_pumps_4': 'booster_pumps:22:9999',
     'cue_backpack': 'backpack',
     'cue_left_arm': 'left_arm',
     'cue_right_arm': 'right_arm',

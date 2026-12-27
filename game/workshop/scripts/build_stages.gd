@@ -205,9 +205,14 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
 			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
-		"booster_bands","backpack":
-			for id in ["booster_band_1","booster_band_2"]:
+		"booster_bands","booster_pumps","backpack":
+			for id in ["booster_pump_1","booster_pump_2"]:
 				if stage=="backpack":
+					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
+					_need(errors,model.milestone(id,"ready"),"Finish the pump on Workbench 3.")
+				else:_location(errors,id,"loose")
+			for id in ["booster_band_1","booster_band_2"]:
+				if stage!="booster_bands":
 					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 					_need(errors,model.milestone(id,"ready"),"Pin the clamp band on the workbench.")
 				else:_location(errors,id,"loose")
@@ -275,6 +280,7 @@ func complete(stage: String) -> String:
 		"core_coils":return _core_coils()
 		"core":return _core()
 		"booster_bands":return _booster_bands()
+		"booster_pumps":return _booster_pumps()
 		"backpack":return _backpack()
 		"left_arm":return _arm("left")
 		"right_arm":return _arm("right")
@@ -672,6 +678,17 @@ func _bench_build(build: String, named: String) -> String:
 	var error: String=fill_whole(build)
 	if not error.is_empty():return error
 	return "" if game.model.milestone(build,"ready") else build+": the supplied build is not ready."
+
+func _booster_pumps() -> String:
+	for id in ["booster_pump_1","booster_pump_2"]:
+		var station: String = game.runtime.definition(id).only_station
+		if game.model.assemblies[id].location!="station:"+station:
+			var error: String = game.automation.suspend_at_station(id,station)
+			if not error.is_empty():return "Clear Workbench 3 for the pump."
+		var error: String = fill_whole(id)
+		if not error.is_empty():return error
+		if not game.model.milestone(id,"ready"):return "Finish the pump on Workbench 3."
+	return ""
 
 func _booster_bands() -> String:
 	for id in ["booster_band_1","booster_band_2"]:

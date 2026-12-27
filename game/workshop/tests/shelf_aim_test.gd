@@ -8,12 +8,12 @@ extends "res://tests/parts_hall_test.gd"
 ## (core_shell_input_test aims at it). Include 54 of 56 looks at the two clamp band shelves.
 const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
 	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[434,21,504],
-	"core_shell":[343,18,364],
+	"core_shell":[343,18,364],"booster_engines":[346,24,392],
 	# The crossover harness and cable guard fill the two spare leg shelves.
 	"legs":[292,0,308],
 	# As stocked (EN3), without what begins a build; the wrong ones are looks from aside across its narrow ring slots.
 	"leg_engine":[551,35,644]}
-const DEEP = ["hip_1","hip_2","limbs_torso","core_shell","legs"]
+const DEEP = ["hip_1","hip_2","limbs_torso","core_shell","legs","booster_engines"]
 ## Nothing to compare with: chest_storage_test and chest_racks_test take every piece there.
 const NO_BASELINE = ["orientation","chest","chest_racks"]
 
@@ -53,7 +53,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83,"core_works":70,"core_shell":47,"legs":18,"chest":128,"fasteners":33}
+		"leg_drives":83,"core_works":70,"core_shell":47,"legs":18,"chest":128,"fasteners":33,"booster_engines":38}
 	expect(totals==stocked and missed.is_empty(),"First aim at each stocked card: %s missed %s"%[totals,missed.slice(0,10)])
 
 func shelf_aim(sections: Array) -> Dictionary:

@@ -311,6 +311,8 @@ func attach() -> void:
 	if not result.ok:game.hud.toast(result.error);return
 	if is_instance_valid(held_body):held_body.queue_free();held_body = null
 	sync(t.owner)
+	if definition(t.owner).has("pump"):
+		game.equipment.get_equipment("pump_drive").fitted(t.owner,t.sid)
 	# The fitted part is its own confirmation: no success toast.
 	game.hud.refresh()
 

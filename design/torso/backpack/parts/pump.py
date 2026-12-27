@@ -47,6 +47,10 @@ def snail(c, r0, r1, a0, a1, z, n, less=0):
     return s
 # hot scroll: the same the other way: the gas comes from (-.18, -.18) and its pipe shrinks as it goes round
 CS, ZS = .118, -.873; LS = math.sqrt(FL*FL-CS*CS); AS = 225+math.degrees(math.acos(CS/FL)); HOT = at(CS, AS, ZS)
+# Drill the tangent between the vertical gas inlet and the scroll. The
+# round end overlaps the first bend so no partition remains on the seam.
+INLET = [b-a for a,b in zip(HOT,(-.18,-.18,-.869))]
+HOT_BORE = [ball(HOT,.0211,n=8), rod(HOT,INLET,math.hypot(LS,.004),.021,r2=.023,m=24)]
 
 SPLINE = lambda e=0, z0=-.655, z1=-.560: [T(z0, z1, .0125+e, m=20)]+[bar(at(.0125, 60*i, z0), at(.0125, 60*i, z1), .005+2*e, .0045+2*e, up=at(1, 60*i, 0)) for i in range(6)]
 def vane(z0, z1, pts, w):                                       # an upright curved wall through (radius, angle) points
@@ -101,7 +105,9 @@ pieces = [
     # p4: bearings
     Piece("BP-109", "Hot seal ring", "p4", [T(-.768, B1, .030, .0242)], "The sleeve's fins run almost touching inside it", "Pressed in the bottom of the bore", "Tight in its bore", way=[ups(.40)], mat="dark", made="carbon plastic", carry="pocket"),
     Piece("B-30062", "Bearing 30×62", "p4", [T(B1, B1+.016, R, .015)], "Lets the shaft turn", "Pressed on the shaft and in the frame", "Tight in its bore", way=[ups(.40)], mat="steel", made="bearing steel", ready="Sealed ball bearing, 62 mm", carry="pocket"),
-    Piece("BP-110", "Inner spacer", "p4", [T(B1+.016, B2, .019, .015)], "Keeps the bearings apart; its notches tell the sensor how fast the shaft turns", "Clamped between the bearings' inner rings", "Sits on the lower bearing", way=[ups(.40)], cut=[bar(at(.0175, a, -.728), at(.0175, a, -.712), .006, .005, up=at(1, a, 0)) for a in (0, 180)], mat="brass", made="brass", carry="pocket"),
+    # Leave a 2 mm web under both speed marks. A notch tangent to the
+    # shaft bore pinches the wall to zero along the middle of the cut.
+    Piece("BP-110", "Inner spacer", "p4", [T(B1+.016, B2, .019, .015)], "Keeps the bearings apart; its notches tell the sensor how fast the shaft turns", "Clamped between the bearings' inner rings", "Sits on the lower bearing", way=[ups(.40)], cut=[bar(at(.0185, a, -.728), at(.0185, a, -.712), .006, .003, up=at(1, a, 0)) for a in (0, 180)], mat="brass", made="brass", carry="pocket"),
     Piece("BP-111", "Outer spacer", "p4", [T(B1+.016, -.708, R-.0004, .026)], "Keeps the outer rings apart, with a window for the sensor", "Trapped in the bore", "Sits on the lower bearing", cut=[rod(at(.02, a, -.720), at(1, a, 0), .02, .0085) for a in (150, 330)], way=[ups(.40)], mat="frame", made="aluminium", carry="pocket"),
     Piece("BP-112", "Wave spring", "p4", [T(-.708, B2, .029, .0265)], "Keeps the bearings lightly loaded so they never rattle", "Trapped under the upper bearing", "Lies on the spacer", way=[ups(.40)], mat="yellow", made="spring steel", carry="pocket"),
     Piece("B-30062@upper", "Bearing 30×62", "p4", [T(B2, B2+.016, R, .015)], "Lets the shaft turn", "Pressed on the shaft and in the frame", "Tight in its bore", way=[ups(.40)], mat="steel", made="bearing steel", ready="Sealed ball bearing, 62 mm", carry="pocket"),
@@ -120,7 +126,9 @@ pieces = [
     Piece("BP-117", "Impeller", "p6", [T(IMP, IMP+.006, .095, .013, 40), T(IMP+.006, IMP+.018, .034, .013, r2=.026), T(IMP+.018, IMP+.034, .024, .013)]+
           [s for i in range(NI) for s in vane(IMP+.005, IMP+.028, [(.024, 360/NI*i), (.045, 360/NI*i-14), (.069, 360/NI*i-34), (.094, 360/NI*i-60)], .004)], "Throws the fuel outward and so pumps it", "Slides on the shaft's splines, clamped by the locknut", "Its splines",
           cut=SPLINE(.0004, -.70, -.50), way=[ups(.30)], at=(O, ups(STEP)), mat="steel", made="titanium"),
-    Piece("BP-118", "Impeller spacer", "p6", [T(IMP+.034, IMP+STEP, .022, .0148)], "Sets the gap between the two impellers", "Clamped between them", "Sits on the lower impeller", way=[ups(.30)], mat="brass", made="bronze", carry="pocket"),
+    # The six spline corners reach 14.96 mm. A 15.2 mm bore stays clear
+    # even at the 15.07 mm flats of the 24-sided game mesh.
+    Piece("BP-118", "Impeller spacer", "p6", [T(IMP+.034, IMP+STEP, .022, .0152)], "Sets the gap between the two impellers", "Clamped between them", "Sits on the lower impeller", way=[ups(.30)], mat="brass", made="bronze", carry="pocket"),
     Piece("BP-119", "Inducer key", "p6", [box(.0082, .0132, -.0019, .0019, -.551, -.529)], "Makes inducer and shaft turn as one", "Pressed in the shaft's slot", "Tight in its slot", way=[(.02, 0, .10), (.02, 0, 0)], mat="brass", made="steel", carry="pocket"),
     Piece("BP-120", "Inducer", "p6", [T(-.560, -.516, .020, .011, r2=.0145)]+soft([bar(at(.0135, a, z), at(.0415, a, z), .0085, .003, up=(.45*cs(a)[1], -.45*cs(a)[0], 1)) for k in range(3) for i in range(15) for a, z in [(120*k+10*i, -.5555+.0025*i)]]),
           "Screws itself into the fuel and pushes it into the first impeller, so no bubbles form", "Key on the shaft, clamped by the locknut", "Its key", cut=[box(0, .0136, -.0021, .0021, -.57, -.50)], way=[ups(.20)], mat="steel", made="titanium"),
@@ -157,7 +165,7 @@ pieces = [
     # p13: hot scroll
     Piece("BP-129", "Hot scroll", "p13", [T(-.857, -.845, .172, .138, 48), T(-.861, -.853, .100, m=40), *soft(snail(CS, .010, .025, AS+330, AS, ZS, 20)), rod(HOT, [b-a for a, b in zip(HOT, (-.18, -.18, -.869))], LS, .025, r2=.031, m=20), rod((-.18, -.18, -.900), UP, .040, .036, .030, m=24), rod((-.18, -.18, -.868), UP, .030, .036, m=24), ball((-.18, -.18, -.838), .036, half=UP),
           rod((-.18, -.18, -.900), UP, .014, .048, .030, m=24)]+[rod((-.18+.055*cs(a)[0], -.18+.055*cs(a)[1], -.900), UP, .014, .013, m=14) for a in (90, 210, 330)], "Spreads the hot gas evenly round the nozzles", "Eight screws to the exhaust ring", "Its rim over the nozzle ring",
-          cut=[T(-.854, -.84, .1485), T(-.845, -.835, .1735, .148), T(-.873, -.84, .137, .1072), *snail(CS, .010, .025, AS+330, AS, ZS, 20, .004), rod((-.18, -.18, -.91), UP, .06, .030)]+[rod((-.18+.055*cs(a)[0], -.18+.055*cs(a)[1], -.910), UP, .03, .0053, m=10) for a in (90, 210, 330)]+[V(.160, 45*i, -.86, -.84, .0045) for i in range(8)]+[V(.1475, 10, -.86, -.84, .0045)],
+          cut=[T(-.854, -.84, .1485), T(-.845, -.835, .1735, .148), T(-.873, -.84, .137, .1072), *snail(CS, .010, .025, AS+330, AS, ZS, 20, .004), *HOT_BORE, rod((-.18, -.18, -.91), UP, .06, .030)]+[rod((-.18+.055*cs(a)[0], -.18+.055*cs(a)[1], -.910), UP, .03, .0053, m=10) for a in (90, 210, 330)]+[V(.160, 45*i, -.86, -.84, .0045) for i in range(8)]+[V(.1475, 10, -.86, -.84, .0045)],
           way=[ups(-.30)], carry="two-hand", mat="copper", made="nickel alloy steel"),
     Piece("H-08025@scroll", "Screw M8×25", "p13", screw(at(.160, 0, -.857), .025, .008, UP), "Holds the hot scroll and crushes the copper ring", "Threads in the exhaust ring", "Its thread", way=[ups(-.15)], around=(8, O, UP), mat="yellow", carry="pocket", tool="torque wrench"),
     # p14: outlet pipe (its centre line is P .18, Q .18)

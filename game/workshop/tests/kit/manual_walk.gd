@@ -304,6 +304,13 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"shin_latches":return stages._shut_latches(owner)
 		"captive_controls":return m.request(arg)
 		"knee_ram":m.rams[arg].driven=m.PROUD;return ""
+		"pump_drive":
+			if command=="invert":
+				var stands: Node=stages._equipment("work_stands")
+				var stand: String=m.pumps[owner].stand
+				stands.drag("tilt:"+stand,Vector2(0,(PI-stands.stands[stand].tilt)/stands.SENSITIVITY))
+			else:m.turn(owner,command,1.0)
+			return ""
 		"band_handle":
 			m.turn(owner,1.0 if command=="open" else 0.0)
 			return ""

@@ -12091,6 +12091,20 @@
           "z1": -8.25,
           "cx": -10.075,
           "sign_z": -8.63
+        },
+        {
+          "id": "booster_engines",
+          "n": 8,
+          "title": "Boosters",
+          "codes": "BP",
+          "colour": "#cf7f7a",
+          "width": 2.85,
+          "x0": 16.85,
+          "x1": 19.7,
+          "z0": -21.05,
+          "z1": -9.05,
+          "cx": 18.275,
+          "sign_z": -8.63
         }
       ],
       "units": [
@@ -12279,6 +12293,30 @@
           "id": "chest_back",
           "x0": -11.5,
           "x1": -8.65,
+          "z0": -21.65,
+          "z1": -21.05,
+          "spine": "z0"
+        },
+        {
+          "id": "booster_engines_west",
+          "x0": 16.25,
+          "x1": 16.85,
+          "z0": -21.05,
+          "z1": -9.05,
+          "spine": "x0"
+        },
+        {
+          "id": "booster_engines_east",
+          "x0": 19.7,
+          "x1": 20.3,
+          "z0": -21.05,
+          "z1": -9.05,
+          "spine": "x1"
+        },
+        {
+          "id": "booster_engines_back",
+          "x0": 16.85,
+          "x1": 19.7,
           "z0": -21.65,
           "z1": -21.05,
           "spine": "z0"
@@ -16134,6 +16172,404 @@
           "return_right": 0.225
         },
         {
+          "section": "booster_engines",
+          "face": "west",
+          "type": "k",
+          "label": null,
+          "families": [
+            "BP-101",
+            "BP-103",
+            "BP-104",
+            "BP-107",
+            "BP-117",
+            "BP-124"
+          ],
+          "x0": 16.25,
+          "x1": 16.85,
+          "z0": -9.85,
+          "z1": -9.05,
+          "facing": "east",
+          "left_end": true,
+          "covered_end": true
+        },
+        {
+          "section": "booster_engines",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            "BP-106",
+            "BP-123",
+            "BP-129"
+          ],
+          "x0": 16.25,
+          "x1": 16.85,
+          "z0": -10.65,
+          "z1": -9.85,
+          "facing": "east"
+        },
+        {
+          "section": "booster_engines",
+          "face": "west",
+          "type": "T",
+          "label": null,
+          "families": [
+            "BP-108"
+          ],
+          "x0": 16.25,
+          "x1": 16.85,
+          "z0": -11.45,
+          "z1": -10.65,
+          "facing": "east"
+        },
+        {
+          "section": "booster_engines",
+          "face": "west",
+          "type": "m",
+          "label": null,
+          "families": [
+            "BP-102",
+            "BP-105",
+            "BP-109",
+            "BP-110",
+            "BP-111",
+            "BP-112",
+            "BP-113",
+            "BP-114",
+            "BP-132",
+            "BP-115",
+            "BP-116",
+            "BP-118",
+            "BP-119",
+            "BP-120",
+            "BP-121",
+            "BP-122",
+            "BP-131",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": 16.25,
+          "x1": 16.85,
+          "z0": -12.25,
+          "z1": -11.45,
+          "facing": "east"
+        },
+        {
+          "section": "booster_engines",
+          "face": "west",
+          "type": "k",
+          "label": null,
+          "families": [
+            "BP-125",
+            "BP-126",
+            "BP-127",
+            "BP-128",
+            "BP-130",
+            null
+          ],
+          "x0": 16.25,
+          "x1": 16.85,
+          "z0": -13.05,
+          "z1": -12.25,
+          "facing": "east"
+        },
+        {
+          "section": "booster_engines",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 16.25,
+          "x1": 16.85,
+          "z0": -14.65,
+          "z1": -13.05,
+          "facing": "east"
+        },
+        {
+          "section": "booster_engines",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 16.25,
+          "x1": 16.85,
+          "z0": -16.25,
+          "z1": -14.65,
+          "facing": "east"
+        },
+        {
+          "section": "booster_engines",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 16.25,
+          "x1": 16.85,
+          "z0": -17.85,
+          "z1": -16.25,
+          "facing": "east"
+        },
+        {
+          "section": "booster_engines",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 16.25,
+          "x1": 16.85,
+          "z0": -19.45,
+          "z1": -17.85,
+          "facing": "east"
+        },
+        {
+          "section": "booster_engines",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 16.25,
+          "x1": 16.85,
+          "z0": -21.05,
+          "z1": -19.45,
+          "facing": "east",
+          "right_end": true
+        },
+        {
+          "section": "booster_engines",
+          "face": "east",
+          "type": "m",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": 19.7,
+          "x1": 20.3,
+          "z0": -9.85,
+          "z1": -9.05,
+          "facing": "west",
+          "right_end": true,
+          "paired_end": true
+        },
+        {
+          "section": "booster_engines",
+          "face": "east",
+          "type": "m",
+          "label": null,
+          "families": [
+            "D-08020",
+            "B-30062",
+            "R-62",
+            "OR-072",
+            "H-08100",
+            "OR-098",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "OR-218",
+            null
+          ],
+          "x0": 19.7,
+          "x1": 20.3,
+          "z0": -10.65,
+          "z1": -9.85,
+          "facing": "west"
+        },
+        {
+          "section": "booster_engines",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 19.7,
+          "x1": 20.3,
+          "z0": -12.25,
+          "z1": -10.65,
+          "facing": "west"
+        },
+        {
+          "section": "booster_engines",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 19.7,
+          "x1": 20.3,
+          "z0": -13.85,
+          "z1": -12.25,
+          "facing": "west"
+        },
+        {
+          "section": "booster_engines",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 19.7,
+          "x1": 20.3,
+          "z0": -15.45,
+          "z1": -13.85,
+          "facing": "west"
+        },
+        {
+          "section": "booster_engines",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 19.7,
+          "x1": 20.3,
+          "z0": -17.05,
+          "z1": -15.45,
+          "facing": "west"
+        },
+        {
+          "section": "booster_engines",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 19.7,
+          "x1": 20.3,
+          "z0": -18.65,
+          "z1": -17.05,
+          "facing": "west"
+        },
+        {
+          "section": "booster_engines",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 19.7,
+          "x1": 20.3,
+          "z0": -20.25,
+          "z1": -18.65,
+          "facing": "west"
+        },
+        {
+          "section": "booster_engines",
+          "face": "east",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": 19.7,
+          "x1": 20.3,
+          "z0": -21.05,
+          "z1": -20.25,
+          "facing": "west",
+          "left_end": true
+        },
+        {
+          "section": "booster_engines",
+          "face": "back",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 17.075,
+          "x1": 18.675,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south",
+          "left_end": true,
+          "return_left": 0.225
+        },
+        {
+          "section": "booster_engines",
+          "face": "back",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": 18.675,
+          "x1": 19.475,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south",
+          "right_end": true,
+          "return_right": 0.225
+        },
+        {
           "section": "foot_1",
           "face": "east",
           "type": "s",
@@ -17242,6 +17678,81 @@
           -84.0,
           180.0,
           180.0
+        ],
+        "BP-101": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-103": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-104": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "BP-107": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-117": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-124": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-106": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-123": [
+          0.0,
+          -90.0,
+          -84.0
+        ],
+        "BP-129": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-108": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-125": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-126": [
+          0,
+          -90,
+          -90
+        ],
+        "BP-127": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-128": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-130": [
+          0,
+          0,
+          -90
         ]
       },
       "hall": {
@@ -17581,6 +18092,19 @@
           "walls": [
             "west"
           ]
+        },
+        {
+          "aisle": "booster_engines",
+          "x0": 16.25,
+          "x1": 20.3,
+          "z0": -21.65,
+          "z1": -8.85,
+          "roof": 3.4,
+          "corner_posts": 0.6,
+          "walls": [
+            "west",
+            "east"
+          ]
         }
       ],
       "end_bays": [
@@ -17778,6 +18302,58 @@
           0.05,
           -0.0073
         ],
+        "BP-101": [
+          0.1392,
+          -0.0186
+        ],
+        "BP-103": [
+          0.1312,
+          -0.0063
+        ],
+        "BP-104": [
+          0.2179,
+          -0.0359
+        ],
+        "BP-107": [
+          0.1866,
+          -0.0083
+        ],
+        "BP-117": [
+          0.1266,
+          -0.0227
+        ],
+        "BP-124": [
+          0.1528,
+          -0.0179
+        ],
+        "BP-106": [
+          0.2283,
+          -0.045
+        ],
+        "BP-123": [
+          0.2767,
+          -0.0335
+        ],
+        "BP-129": [
+          0.2663,
+          -0.0097
+        ],
+        "BP-108": [
+          0.3884,
+          -0.0257
+        ],
+        "BP-125": [
+          0.1787,
+          -0.0432
+        ],
+        "BP-127": [
+          0.1938,
+          -0.0136
+        ],
+        "BP-128": [
+          0.1924,
+          -0.0075
+        ],
         "PV-207": [
           0.7645,
           -0.0567
@@ -17802,7 +18378,8 @@
           "core_works",
           "core_shell",
           "legs",
-          "chest"
+          "chest",
+          "booster_engines"
         ],
         "drawers": {
           "m": [
@@ -23682,12 +24259,28 @@
         "id": "wall_z-9_5",
         "parent": "",
         "position": [
-          19.025,
+          14.225,
           12.5,
           -9.0
         ],
         "size": [
-          13.650000000000002,
+          4.050000000000001,
+          25,
+          0.3000000000000007
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_z-9_6",
+        "parent": "",
+        "position": [
+          23.075000000000003,
+          12.5,
+          -9.0
+        ],
+        "size": [
+          5.550000000000001,
           25,
           0.3000000000000007
         ],
@@ -24072,6 +24665,102 @@
         ],
         "size": [
           4.048999999999998,
+          0.20000000000000018,
+          12.499999999999998
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "wall_z-9_over_booster_engines",
+        "parent": "",
+        "position": [
+          18.275,
+          14.2,
+          -9.0
+        ],
+        "size": [
+          4.049000000000003,
+          21.6,
+          0.29799999999999827
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "floor_booster_engines",
+        "parent": "",
+        "position": [
+          18.275,
+          -0.15,
+          -15.475
+        ],
+        "size": [
+          4.650000000000002,
+          0.3,
+          12.95
+        ],
+        "material": "floor",
+        "solid": true
+      },
+      {
+        "id": "wall_booster_engines_west",
+        "parent": "",
+        "position": [
+          16.1,
+          1.8,
+          -15.55
+        ],
+        "size": [
+          0.3000000000000007,
+          3.6,
+          12.799999999999999
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_booster_engines_east",
+        "parent": "",
+        "position": [
+          20.450000000000003,
+          1.8,
+          -15.55
+        ],
+        "size": [
+          0.3000000000000007,
+          3.6,
+          12.799999999999999
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_booster_engines_back",
+        "parent": "",
+        "position": [
+          18.275,
+          1.8,
+          -21.799999999999997
+        ],
+        "size": [
+          4.049000000000003,
+          3.6,
+          0.3000000000000007
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "roof_booster_engines",
+        "parent": "",
+        "position": [
+          18.275,
+          3.5,
+          -15.399999999999999
+        ],
+        "size": [
+          4.049000000000003,
           0.20000000000000018,
           12.499999999999998
         ],

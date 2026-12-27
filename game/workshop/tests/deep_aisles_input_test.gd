@@ -7,7 +7,7 @@ extends "res://tests/kit/stage_section.gd"
 ## The part must stay in the hands the whole way: one that catches on a header
 ## falls behind its carry target, then jumps back to it. LG-512 is the longest
 ## hand part, carried upright: deep_aisles_longest_input_test takes it.
-const TRIPS := {"foot_1":"FA-105","foot_2":"PC-406","hip_1":"PV-102-R","limbs_torso":"LG-512","head":"CH-130"}
+const TRIPS := {"foot_1":"FA-105","foot_2":"PC-406","hip_1":"PV-102-R","limbs_torso":"LG-512","head":"CH-130","booster_engines":"BP-108"}
 const LONGEST := "LG-512"
 ## Eyes on the sign over the way out, radians up.
 const UP := .4
@@ -87,8 +87,11 @@ func carry(family: String, way: String, point: Vector3, up: float) -> void:
 	var facing:=func() -> Vector3:return (point-game.player.global_position)*Vector3(1,0,1)
 	var to: Vector3=facing.call();driver.look_angles(atan2(-to.x,-to.z),up);await frames(60)
 	var worst:=slip();var where: Vector3=game.player.global_position;var ticks:=0
+	# Hold W through the turn corrections. Repeated key-downs re-run
+	# targeting on every physics tick, unlike a continuous press.
+	driver.key(KEY_W)
 	while to.length()>.09 and ticks<900:
-		driver.look_angles(atan2(-to.x,-to.z),up);driver.key(KEY_W);await frames(1)
+		driver.look_angles(atan2(-to.x,-to.z),up);await frames(1)
 		if slip()>worst:worst=slip();where=game.player.global_position
 		to=facing.call();ticks+=1
 	driver.key(KEY_W,false);await frames(4)
