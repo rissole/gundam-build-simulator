@@ -114,7 +114,7 @@ def stands(U, at):
     out = []; obs = [q for k, u in U.items() if not k.startswith("mast") for q in u.rects]
     for arm in (1, -1):
         for name, _, (x, f), floor, *_ in M.steps(arm):
-            if floor < 1: px, pz = at[0]-x, at[1]+f; out.append((min([WALL-px]+[math.hypot(max(q[0]-px, px-q[1], 0), max(q[2]-pz, pz-q[3], 0)) for q in obs])-M.BODY, name+(" (right arm)" if arm < 0 else "")))
+            if floor < 1: px, pz = at[0]-x, at[1]+f; out.append((min([WALL-px]+[math.hypot(max(q[0]-px, px-q[1], 0), max(q[2]-pz, pz-q[3], 0)) for q in obs])-M.BODY, name+f" ({M.arm_name(arm)} arm)"))
     return sorted(out)
 def crane_way(U, at):
     """Check both arm loads through the old upend point, upright throughout."""

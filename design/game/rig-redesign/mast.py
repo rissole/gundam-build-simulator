@@ -223,8 +223,11 @@ CLAD = ELBOW+["rams", "upper"]; LIMB = CLAD+["tray", "cooler", "wrist"]; ALL = L
 LATCH = [(.905, .755, -t) for t in (3.78, 4.08, 4.38, 4.68)]                # on the forearm's front outer corner
 r_ = lambda n, g, B, t: (n*math.cos(math.radians(g)), n*math.sin(math.radians(g)), B-t)
 def tip(i): q = min((p for f in hand(HALF) for p in f[0] if abs(p[1]-(-.42+.28*i)) < .14 and p[2] < -6.6), key=lambda p: p[0]); return (q[0], -.42+.28*i, q[2])
+def arm_name(side):
+    return "Right" if side>0 else "Left"
+
 def steps(s=1):
-    """s 1: the left arm, its outside on the chain's side; -1: the right arm, the other way about. The mast itself stays.
+    """s 1: the right arm, its outside on the chain's side; -1: the left arm, the other way about. The mast itself stays.
     Each: name, scene, stand (x, f), floor under the feet, points to be seen and reached, points only to be seen."""
     m = lambda fs: fs if s > 0 else P.mp(fs, lambda p: (-p[0], p[1], p[2])); A = lambda *a: m(arm(*a)); o = lambda p: (s*p[0], p[1], p[2]); O = lambda *ps: [o(p) for p in ps]; r = lambda *a: o(r_(*a)); L = lambda x, f: (s*x, f)
     lean = raising(2.35)[0]; foot = (.56 if s > 0 else .15, 1.07*math.sin(math.radians(lean)), 2.35-1.07*math.cos(math.radians(lean)))
@@ -380,7 +383,7 @@ def contact_checks(gap):
             ledge = [q for q in faces if max(abs(p[1]) for p in q[0])>.17]
             lug = bound(ledge)
             seat = bound(tie["seat "+end])
-            name = ("Left " if side>0 else "Right ")+end
+            name = arm_name(side)+" "+end
             # Check that each load path reaches the hook on both arms.
             residual = 0.
             for i in range(21):
@@ -455,14 +458,14 @@ def departure_checks(gap):
                     obstacles = fixed+opened
                 clearances.append((min(separation(swept,q) for q in obstacles),name))
             distance, closest = min(clearances)
-            gap(f"{'Left' if side>0 else 'Right'} {phase} ({closest})",distance)
+            gap(f"{arm_name(side)} {phase} ({closest})",distance)
 
 STEPS = steps()
 # ---- checks --------------------------------------------------------------------------------------
 def checks():
     bad = 0
     print("Stands: reach from the eye (at most %.2f), look up or down, sight, room round the body" % REACH)
-    for name, scene, (x, y), fl, need, see in STEPS+[(n+" (right arm)", *q) for n, *q in steps(-1)]:
+    for name, scene, (x, y), fl, need, see in [(n+f" ({arm_name(side)} arm)", *q) for side in (1,-1) for n, *q in steps(side)]:
         S = scene(); T = tris(S); e = (x, y, fl+EYE)
         # Only faces inside the stand envelope can disqualify this pose.
         solid = pts([q for q in S if min(p[0] for p in q[0]) <= x+.60 and max(p[0] for p in q[0]) >= x-.60
