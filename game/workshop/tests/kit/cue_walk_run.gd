@@ -18,4 +18,11 @@ func walk(part: PackedStringArray) -> void:
 	for line in walk_.table():print(line)
 	for line in walk_.faults:expect(false,line)
 	expect(walk_.rows.size()>0 and walk_.saves>0,"%s: %d pages, %d objectives looked at, %d saves loaded, %d parts taken first in %d ms"%[part[0],walk_._steps().size(),walk_.rows.size(),walk_.saves,walk_.others,Time.get_ticks_msec()-began])
+	# The last click can still be playing when its scene exits. Only wait for
+	# active one-shots and bound the wait even if the audio driver stalls.
+	var playing: Array=game.find_children("*","AudioStreamPlayer3D",true,false).filter(func(sound):
+		return sound.playing and sound.stream is AudioStreamWAV and sound.stream.loop_mode==AudioStreamWAV.LOOP_DISABLED)
+	var by:=Time.get_ticks_msec()+600
+	while Time.get_ticks_msec()<by and playing.any(func(sound):return is_instance_valid(sound) and sound.playing):
+		await process_frame
 	walk_.close();game.free();game=null

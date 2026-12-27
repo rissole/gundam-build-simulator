@@ -11,13 +11,15 @@ narratives: [2026-12-18](history/workshop-state-20261218.md),
 
 ## Where things stand
 
+- **Left leg closures (2026-12-27).** [Rear lug, shroud, bridge and grab rails](handoff/swarm/L7-handoff.md) add a second turnover. HIGH rises to 4.35 m once both side shells are on. [Player checks](robot-workshop-playtest-checklist.md#left-leg-closures-2026-12-27) remain open.
+
 - **Booster pumps (2026-12-27).** [Stage 26 of 33](robot-workshop-playtest-checklist.md#booster-pumps-2026-12-27) follows the bands. Build and spin two 108-piece pumps on Workbench 3. The second offers Swap. Both stay supported until the engine carts arrive. Compact backpack delivery follows.
 - **Arm supports (2026-12-27).** [Cart withdrawal and mast loading](rig-redesign/mast_cart.md) have been checked with [three flexible lines](handoff/swarm/A3f-handoff.md). Runtime controls and player reach remain open.
 
 - **Calf engine connections (2026-12-27).** [The lower hoses](handoff/swarm/L6f-handoff.md) go on before either crane ride. Each engine takes its connections after bolting. The [player checklist](robot-workshop-playtest-checklist.md#calf-engine-connections-2026-12-27) covers the feed pair, upper plug, lower grip and floor access.
 - **Shoulder transfer and armour (2026-12-27).** [Socket page 26](handoff/swarm/A7-handoff.md) moves the ring halves before the bridge. [Armour](handoff/swarm/A3e-handoff.md) requires an independent elbow support and 16° door stop. Both are design studies.
 - **Booster clamp bands (2026-12-27).** [Stage 25 of 33](robot-workshop-playtest-checklist.md#booster-clamp-bands-2026-12-27) follows core delivery. Two 53-piece bands stay on the benches. The second has a Swap option. Keepers wait for the engines. Compact backpack delivery remains playable. Earlier incompatible saves are discarded on load.
-- **Knee services (2026-12-27).** [Feed hoses](handoff/swarm/L6d-handoff.md), [crossover and cable guard](handoff/swarm/L6e-handoff.md) complete pages 54–56. Input and reload checks passed. [Player checks](robot-workshop-playtest-checklist.md#knee-crossover-and-cable-guard-2026-12-27) include the far guard hole and both plugs.
+- **Knee services (2026-12-27).** [Feed hoses](handoff/swarm/L6d-handoff.md), [crossover and cable guard](handoff/swarm/L6e-handoff.md) complete pages 55–57. Input and reload checks passed. [Player checks](robot-workshop-playtest-checklist.md#knee-crossover-and-cable-guard-2026-12-27) include the far guard hole and both plugs.
 - **Arm design (2026-12-27).** [Lower arm](handoff/swarm/A3c-handoff.md) isolates both forearm taps before the first powered bend. [Mast flights](rig-redesign/mast_flight.md) clear both sides through withdrawal. Check retention, tool access and the actual booster envelope before replacing the arm trips.
 
 **Playtest 2026-12-19:** the user played the Next 1 list and said "all of 1 feels good". That covers the orientation room, manual drawings, cue system, destination marker, text cuts, parts hall and workbenches, and the stage picker. The crane hook ride "feels good". Treat these as **accepted** overall; their per-item checklist boxes were not ticked one by one. The stage picker covers playtest checkpoints, so that deferred item is closed. Hook-ride rollout beyond the hip is unblocked.

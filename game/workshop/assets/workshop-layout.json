@@ -32,6 +32,7 @@
         "inner_cheek",
         "inner_shell",
         "outer_shell",
+        "shroud",
         "outer_cheek",
         "rear_inner_plate",
         "rear_outer_plate"
@@ -2032,6 +2033,40 @@
               0
             ]
           ]
+        },
+        "shroud": {
+          "side": [
+            1,
+            0,
+            0
+          ],
+          "offset": 4.15,
+          "deck_y": -1.72,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.75,
+              0.1,
+              -0.9
+            ],
+            [
+              -0.75,
+              0.1,
+              0.9
+            ]
+          ]
         }
       }
     },
@@ -2281,6 +2316,12 @@
         "title": "Engine stand",
         "supports": [
           "engine_stand"
+        ]
+      },
+      "shroud_stand": {
+        "title": "Calf shroud stand",
+        "supports": [
+          "shroud_stand"
         ]
       }
     },
@@ -10181,6 +10222,131 @@
             0
           ]
         ]
+      },
+      "shroud": {
+        "support": "crane_rigging",
+        "source_support": "shroud_stand",
+        "load_uid": "LG-420__001",
+        "owner": "left_leg",
+        "slot": "shroud",
+        "title": "Calf shroud",
+        "secured": {
+          "milestone": "shroud_secured"
+        },
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "shroud_outer": [
+            -0.59,
+            0.0745,
+            0.3032
+          ],
+          "shroud_inner": [
+            0.59,
+            0.0745,
+            0.3032
+          ]
+        },
+        "rack_contacts": [
+          [
+            -0.5,
+            -0.4555,
+            0.1932
+          ],
+          [
+            -0.5,
+            0.8645,
+            0.1932
+          ],
+          [
+            0.5,
+            -0.4555,
+            0.1932
+          ],
+          [
+            0.5,
+            0.8645,
+            0.1932
+          ]
+        ],
+        "receiver_equipment": "leg_rail",
+        "up_y": 6.88,
+        "source_pose": {
+          "position": [
+            -4.0,
+            3.08,
+            -6.0
+          ],
+          "rotation_degrees": [
+            -90,
+            180,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            14.1,
+            4.5468,
+            12.5055
+          ],
+          "rotation_degrees": [
+            -90,
+            180,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "leg_pose": "rear_up",
+        "sign": false,
+        "rig_clearance": 1.4,
+        "rack_base": 2.1,
+        "route_positions": [
+          [
+            -4.0,
+            3.08,
+            -6.0
+          ],
+          [
+            -4.0,
+            7.7,
+            -6.0
+          ],
+          [
+            14.1,
+            7.7,
+            12.5055
+          ],
+          [
+            14.1,
+            5.0468,
+            12.5055
+          ],
+          [
+            14.1,
+            4.5468,
+            12.5055
+          ]
+        ]
       }
     },
     "aside": [
@@ -15293,8 +15459,8 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
-            null
+            "LG-244-L",
+            "LG-430"
           ],
           "x0": -4.6,
           "x1": -4.0,
@@ -15308,7 +15474,7 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
+            "LG-470",
             null
           ],
           "x0": -4.6,
@@ -16968,6 +17134,21 @@
           0,
           0,
           0
+        ],
+        "LG-244-L": [
+          0,
+          0,
+          0
+        ],
+        "LG-430": [
+          0,
+          0,
+          0
+        ],
+        "LG-470": [
+          0,
+          0,
+          90
         ],
         "LG-460-B": [
           -90,

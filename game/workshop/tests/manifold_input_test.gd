@@ -126,6 +126,7 @@ func knee_done() -> bool:
 	stages._fill(LEG,stages._slots(LEG,SERVICES))
 	var error: String=stages._transfer(CRADLE)
 	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with(CRADLE+"/") or sid.contains("er_bracket") or sid.contains("_manifold")))
+	expect(filled("rear_lug/bolt_1") and filled("rear_lug/bolt_2"),"the supplied cradle trip includes both rear hip lug bolts")
 	if error.is_empty():error=stages._knee_cylinders()
 	stages._fill(LEG,["outer_hoses"])
 	if error.is_empty():error=stages._park()

@@ -54,6 +54,30 @@ New stage checks “Clear Workbench 3 for the pump.” “Finish the pump on Wor
 
 The existing compact backpack delivery follows both pumps. Normal loading discards incompatible older saves without a backup. All checks used isolated saves. Appearance and player experience remain unreviewed.
 
+## Left leg closures, 2026-12-27
+
+Load **Left-leg construction** (`./play.command -- --stage=left_leg_build`). Go to **Left-leg construction**.
+
+- [ ] STEP 21 OF 58, “Inner rear hip lug”. Can you spot both washer seats from the left walkway past the lug? New part and page “Inner rear hip lug”, card “LG-244-L”, part “LG-244-L · Inner rear hip lug”, goal “Bolt the inner rear hip lug to the back of the upper-leg beam.”
+- [ ] STEP 22 OF 58, “Deliver the Engine cradle”. “Raise the leg, roll it rear up, then crane LG-440 from the top of the shelves down onto the shin.” → “Crane LG-440 from the top of the shelves down onto the shin.” Can you line up the cradle after fitting the lug?
+- [ ] Left-leg construction, STEP 22 OF 58 “Deliver the Engine cradle” into STEP 23 OF 58 “Cradle and knee manifold, inner side”. “Secure the Engine cradle before moving the rig.” Can you tell when to lift the hook and when to go up the walkway?
+
+Load **Left calf** (`./play.command -- --stage=left_calf`). Go to **Left calf**.
+
+- [ ] STEP 22 OF 30, “Outer calf hatch”. “Hang the hatch and pin its hinge, then give the leg back to its clamps.” → “Hang the hatch on the outer shell and pin its hinge.” Is it clear why the hip and foot clamps stay on?
+- [ ] STEP 24 OF 30, new “Deliver the Calf shroud”. “Turn the leg rear up and crane LG-420 onto both hanger rails.” Can you follow the shroud past the foot portal to both hanger rails?
+- [ ] Left calf, STEP 24 OF 30 “Deliver the Calf shroud” into STEP 25 OF 30 “Inner shroud screws”. “Secure the Calf shroud before moving the rig.” Does the refusal direct you to the next action before and after lifting the hook?
+- [ ] STEP 25 OF 30, new “Inner shroud screws”. “Fasten the inner side of the shroud to the hanger rail.” Can you see the foot-end recess from the walkway?
+- [ ] STEP 26 OF 30, new “Outer shroud screws”. “Fasten the outer side of the shroud to the hanger rail.” Can you tell which pair of screws remains after changing sides?
+- [ ] STEP 27 OF 30, new “Bridge panel”. “Fit the panel between the nozzle openings and fasten its inner end.” Can you line up the panel between the nozzle rims from HIGH?
+- [ ] STEP 28 OF 30, new “Outer bridge screws”. “Fasten the outer end of the bridge panel.” Can you distinguish the two close screw holes?
+- [ ] STEP 29 OF 30, new “Outer grab rail”. “Bolt a grab rail to the outer calf shell.” Can you find the rail seat near the hatch from LOW?
+- [ ] STEP 30 OF 30, new “Inner grab rail”. “Bolt the inner grab rail on, turn the leg front up and return the leg to its clamps.” Can you follow the return to the clamps before docking?
+
+While the detached hook is down, “Roll the leg front up first.” and “Secure the Engine cradle before moving the rig.” or “Secure the Calf shroud before moving the rig.” → “Raise the crane first.” After the hook lifts, the rig and delivery both direct you to secure the named part before rolling.
+
+New part names “LG-420 · Calf shroud”, “LG-430 · Bridge panel”, “LG-470 · Calf grab rail”. New stand “Calf shroud stand”. The moving rig refusal reads “Secure the Calf shroud before moving the rig.”
+
 ## Booster clamp bands, 2026-12-27
 
 Load **Booster clamp bands** (`./play.command -- --stage=booster_bands`). The page opens on STEP 1 OF 10. Chapter **Booster clamp bands**. Stage text “Build and pin the two clamp bands on the workbenches.”
@@ -85,13 +109,13 @@ The spring link is a separate step for each workbench. The 16 keeper parts per b
 
 Load **Left-leg construction** (`./play.command -- --stage=left_leg_build`).
 
-- [ ] In **Left-leg construction**, **STEP 57 OF 57** “Lower engine feed hoses”, can you see where to seat the long pair from the inner walkway?
+- [ ] In **Left-leg construction**, **STEP 58 OF 58** “Lower engine feed hoses”, can you see where to seat the long pair from the inner walkway?
 
 Load **Left calf** (`./play.command -- --stage=left_calf`). In **Left calf** follow these pages in order.
 
-- [ ] **STEP 3 OF 23** “Upper engine connections”. Can you tell where to plug in the upper igniter once the hoses settle?
-- [ ] **STEP 6 OF 23** “Lower engine connections”. Can you reach the grip near the foot from the inner walkway?
-- [ ] **STEP 10 OF 23** “Hose ends and sensor leads”. Are both sensor plugs still easy to find from the floor?
+- [ ] **STEP 3 OF 30** “Upper engine connections”. Can you tell where to plug in the upper igniter once the hoses settle?
+- [ ] **STEP 6 OF 30** “Lower engine connections”. Can you reach the grip near the foot from the inner walkway?
+- [ ] **STEP 10 OF 30** “Hose ends and sensor leads”. Are both sensor plugs still easy to find from the floor?
 
 New page and diagram titles are “Lower engine feed hoses”, “Upper engine connections” and “Lower engine connections”. New goals are “Feed the lower hoses behind the shin and seat the pair on the feed manifold.”, “Fit the upper feed hoses from the side, then plug in the upper igniter.” and “Push the coupling block onto the lower engine, then plug in the lower igniter.”
 
@@ -105,12 +129,12 @@ New refusals are “Wait for the upper feed hoses to seat.”, “Fit the upper 
 
 Load **Left-leg construction** (`./play.command -- --stage=left_leg_build`). In the **Left-leg construction** chapter, check these in order.
 
-- [ ] Go to **STEP 55 OF 57**, “Knee crossover harness”. Can you pick out both collars from the inner walkway?
-- [ ] Go to **STEP 56 OF 57**, “Cable guard”. Can you reach the far bolt hole nearest the knee from the outer walkway?
+- [ ] Go to **STEP 56 OF 58**, “Knee crossover harness”. Can you pick out both collars from the inner walkway?
+- [ ] Go to **STEP 57 OF 58**, “Cable guard”. Can you reach the far bolt hole nearest the knee from the outer walkway?
 
 Load **Left calf** (`./play.command -- --stage=left_calf`).
 
-- [ ] Go to **Left calf**, **STEP 10 OF 23**, “Hose ends and sensor leads”. Can you find both plugs from the floor with the guard fitted?
+- [ ] Go to **Left calf**, **STEP 10 OF 30**, “Hose ends and sensor leads”. Can you find both plugs from the floor with the guard fitted?
 
 [Input checks](handoff/swarm/L6e-handoff.md) reached the fourth hole from seven positions. Player feedback remains open.
 
@@ -120,9 +144,9 @@ New titles, diagrams and card names “Knee crossover harness” and “Cable gu
 
 Load **Left-leg construction** (`./play.command -- --stage=left_leg_build`). All three pages are in the **Left-leg construction** chapter.
 
-- [ ] Go to **STEP 52 OF 57**, “Inner hoses and rear clamp”. Can you see both rear clamp bolt holes from the raised walkway?
-- [ ] Go to **STEP 53 OF 57**, “Thigh pipe clamps”. Can you tell which clamp goes where from the lower walkway position?
-- [ ] Go to **STEP 54 OF 57**, “Knee feed hoses”. Can you get a clear grip on both shin nuts from the raised walkway?
+- [ ] Go to **STEP 53 OF 58**, “Inner hoses and rear clamp”. Can you see both rear clamp bolt holes from the raised walkway?
+- [ ] Go to **STEP 54 OF 58**, “Thigh pipe clamps”. Can you tell which clamp goes where from the lower walkway position?
+- [ ] Go to **STEP 55 OF 58**, “Knee feed hoses”. Can you get a clear grip on both shin nuts from the raised walkway?
 
 [Clamp changes](handoff/swarm/L6c-handoff.md) awaiting player feedback.
 
@@ -181,6 +205,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
 - [Booster pumps](#booster-pumps-2026-12-27) has 28 open bench checks.
+- [Left leg closures](#left-leg-closures-2026-12-27) covers the rear lug and the second turnover.
 - [Booster clamp bands](#booster-clamp-bands-2026-12-27) has ten open bench checks.
 
 - [Power core on its rig — 2026-12-25](#power-core-on-its-rig--2026-12-25): 4 open (lid clamps with a grip and two buttons, the crane's yoke, INSERT now glows; new text)
@@ -525,7 +550,7 @@ Fixed by moving the platform, the way in or the landing lamps; please look:
 
 - [ ] Calf shells and knee fork. The shells came down through the ankle braces' handles (50 mm) and, like the fork and the inner thigh
   plate, through their own landing lamps (75 to 200 mm). The shells now come down 0.1 m farther out and the lamps stand clear. Load
-  "Left-leg construction" (`./play.command -- --stage=left_leg_build`) for "Deliver the knee fork" and "Left calf" (`./play.command -- --stage=left_calf`) for LEFT CALF · STEP 20 OF 23, "Deliver the Outer calf shell": do the lamps still show you where the part goes?
+  "Left-leg construction" (`./play.command -- --stage=left_leg_build`) for "Deliver the knee fork" and "Left calf" (`./play.command -- --stage=left_calf`) for LEFT CALF · STEP 20 OF 30, "Deliver the Outer calf shell": do the lamps still show you where the part goes?
 - [ ] Thigh spar. The platform's overhead arm passed through the raised knee ram (150 to 200 mm, a metre from the rider); the hook block
   now hangs 0.47 m higher. Same stage, page "Join the thigh spar": does the hook look right that high over the spar? On the head top's
   trip to the robot the platform hangs 0.3 m nearer, because the rider's head came up through the rope exit's floor.
@@ -710,9 +735,9 @@ Review changes
 
 **Load** "Left calf" (`./play.command -- --stage=left_calf`). The manual opens to LEFT CALF.
 
-- [ ] **Go to** LEFT CALF · STEP 1 OF 23, "Upper calf engine", shown on load. **Judge** Can you see the landing point from the crane as the engine approaches the knee end?
-- [ ] **Go to** LEFT CALF · STEP 4 OF 23, "Lower calf engine". **Judge** Is the second engine easy to find on its stand?
-- [ ] **Go to** LEFT CALF · STEP 7 OF 23, "Outer hanger rail". **Judge** Is it clear which walkway reaches the outer rail?
+- [ ] **Go to** LEFT CALF · STEP 1 OF 30, "Upper calf engine", shown on load. **Judge** Can you see the landing point from the crane as the engine approaches the knee end?
+- [ ] **Go to** LEFT CALF · STEP 4 OF 30, "Lower calf engine". **Judge** Is the second engine easy to find on its stand?
+- [ ] **Go to** LEFT CALF · STEP 7 OF 30, "Outer hanger rail". **Judge** Is it clear which walkway reaches the outer rail?
 
 Player text changes
 
@@ -886,7 +911,7 @@ sink into the floor once it has left, its title board too. The STRUCTURAL STOCK 
 - [ ] **Load** "Hip cylinders, left" (`./play.command -- --stage=hip_cylinders_a`). **Go to** STEP 1 OF 27, "Rod" (shows as soon as the stage loads).
   **Judge:** do you walk straight to the right shelf?
 - [ ] **Load** the same. **Go to** STEP 3 OF 27, "Rod eye". **Judge:** is the walk from bench to shelf fine, with the trolley or without?
-- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 9 OF 23, "Front calf stays". **Judge:** are the two
+- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 9 OF 30, "Front calf stays". **Judge:** are the two
   stays easy to find in aisle 5?
 - [ ] **Load** "Robot structure complete" (`./play.command -- --stage=complete`). **Go to** nothing: it shows as soon as the stage loads.
   **Judge:** does the floor look clear of leftovers?
@@ -934,12 +959,12 @@ the nut by itself until you move the mouse, to show the way. Letting go leaves t
 
 Start in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 35 steps come before the first.
 
-- [ ] **Load** the stage above. **Go to** STEP 36 OF 57, "Feed manifold and outer hoses". **Judge:** taking a hose nut in hand, is it clear at once that you circle the mouse?
-- [ ] **Load** the same. **Go to** STEP 50 OF 57, "Thigh pipes". **Judge:** do the long pipes read as pushed into the service block, or just laid on?
-- [ ] **Load** the same. **Go to** STEP 51 OF 57, "Thigh harness". **Judge:** is it clear that the collar has to be turned once the harness is plugged in?
-- [ ] **Load** the same. **Go to** STEP 52 OF 57, "Inner hoses and rear clamp". **Judge:** does tightening the four nuts feel satisfying or repetitive?
-- [ ] **Load** the same. **Go to** STEP 52 OF 57, "Inner hoses and rear clamp", let go of a nut half way. **Judge:** can you tell a half-wound nut from a loose one, or does the glow hide it?
-- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 10 OF 23, "Hose ends and sensor leads". **Judge:** from the floor under the knee, can you find all six ends without hunting?
+- [ ] **Load** the stage above. **Go to** STEP 37 OF 58, "Feed manifold and outer hoses". **Judge:** taking a hose nut in hand, is it clear at once that you circle the mouse?
+- [ ] **Load** the same. **Go to** STEP 51 OF 58, "Thigh pipes". **Judge:** do the long pipes read as pushed into the service block, or just laid on?
+- [ ] **Load** the same. **Go to** STEP 52 OF 58, "Thigh harness". **Judge:** is it clear that the collar has to be turned once the harness is plugged in?
+- [ ] **Load** the same. **Go to** STEP 53 OF 58, "Inner hoses and rear clamp". **Judge:** does tightening the four nuts feel satisfying or repetitive?
+- [ ] **Load** the same. **Go to** STEP 53 OF 58, "Inner hoses and rear clamp", let go of a nut half way. **Judge:** can you tell a half-wound nut from a loose one, or does the glow hide it?
+- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 10 OF 30, "Hose ends and sensor leads". **Judge:** from the floor under the knee, can you find all six ends without hunting?
 - [ ] **Load** the same. **Go to** the same step, one hose end pushed on. **Judge:** a loose end stands only 6 mm back; can you see at a glance which are still off?
 
 Seen in pictures of the running game (2026-12-26, not play): bends, clamps and nuts read well and the targets show in the dark underside. The harness looks
@@ -975,10 +1000,10 @@ bracket moved to a second pair of walkway rides, between the two knee cylinders.
 
 Start in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 18 steps come first.
 
-- [ ] **Load** the stage above. **Go to** STEP 19 OF 57, "Service block". **Judge:** is it clear that its bolts need both walkways, two from each side?
-- [ ] **Load** the same. **Go to** STEP 20 OF 57, "Service loop". **Judge:** does the loop look plugged in and clipped, or just laid on?
-- [ ] **Load** the same. **Go to** STEP 22 OF 57, "Cradle and knee manifold, inner side". **Judge:** can you tell from the page which bolts belong to this ride?
-- [ ] **Load** the same. **Go to** STEP 36 OF 57, "Feed manifold and outer hoses". **Judge:** four walkway rides in one build, two before the first knee cylinder and
+- [ ] **Load** the stage above. **Go to** STEP 19 OF 58, "Service block". **Judge:** is it clear that its bolts need both walkways, two from each side?
+- [ ] **Load** the same. **Go to** STEP 20 OF 58, "Service loop". **Judge:** does the loop look plugged in and clipped, or just laid on?
+- [ ] **Load** the same. **Go to** STEP 23 OF 58, "Cradle and knee manifold, inner side". **Judge:** can you tell from the page which bolts belong to this ride?
+- [ ] **Load** the same. **Go to** STEP 37 OF 58, "Feed manifold and outer hoses". **Judge:** four walkway rides in one build, two before the first knee cylinder and
   two after it: good rhythm, or one too many?
 
 New text:
@@ -999,12 +1024,12 @@ second 38 to 49. The thigh stays, knee guards and calf shells wait for the pins.
 Start in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 23 steps come first. The rods lie in aisle 1's back half from
 the start, so a cylinder can be built before any of them.
 
-- [ ] **Load** the stage above. **Go to** STEP 24 OF 57, "Rod seal and gland" (before it, the cue asks for the bare rod on a workbench).
+- [ ] **Load** the stage above. **Go to** STEP 25 OF 58, "Rod seal and gland" (before it, the cue asks for the bare rod on a workbench).
   **Judge:** is it clear that the works go together on the rod, and that the barrel comes later?
-- [ ] **Load** the same. **Go to** STEP 29 OF 57, "Check valve". **Judge:** do the poppet, spring and plug read as a valve going together?
-- [ ] **Load** the same. **Go to** STEP 31 OF 57, "Eye bearings". **Judge:** is it clear that the cylinder has to be tilted half a turn first?
-- [ ] **Load** the same. **Go to** STEP 35 OF 57, "Outer knee cylinder". **Judge:** does carrying it up the walkway's stair and dropping it into the brackets feel good?
-- [ ] **Load** the same. **Go to** STEP 38 OF 57, "Rod seal and gland" of the second cylinder. **Judge:** is building the second one the same way still fun, or too much of the same?
+- [ ] **Load** the same. **Go to** STEP 30 OF 58, "Check valve". **Judge:** do the poppet, spring and plug read as a valve going together?
+- [ ] **Load** the same. **Go to** STEP 32 OF 58, "Eye bearings". **Judge:** is it clear that the cylinder has to be tilted half a turn first?
+- [ ] **Load** the same. **Go to** STEP 36 OF 58, "Outer knee cylinder". **Judge:** does carrying it up the walkway's stair and dropping it into the brackets feel good?
+- [ ] **Load** the same. **Go to** STEP 39 OF 58, "Rod seal and gland" of the second cylinder. **Judge:** is building the second one the same way still fun, or too much of the same?
 
 - [x] **Fixed (review):** with the leg still held by its hip and foot clamps, the manual jumped from STEP 52 to 56, past the inner calf shell; and
   a player who began with the other rod, or hung both and built the second, was sent back to the first page. `manual_order_test` follows
@@ -1027,8 +1052,8 @@ Nothing hangs from them yet.
 
 Start in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 17 steps come first.
 
-- [ ] **Load** the stage above. **Go to** STEP 18 OF 57, "Upper knee brackets". **Judge:** is bolting both brackets on from the floor comfortable?
-- [ ] **Load** the same. **Go to** STEP 23 OF 57, "Cradle and knee bracket, outer side". **Judge:** is carrying the bracket up on the walkway and
+- [ ] **Load** the stage above. **Go to** STEP 18 OF 58, "Upper knee brackets". **Judge:** is bolting both brackets on from the floor comfortable?
+- [ ] **Load** the same. **Go to** STEP 24 OF 58, "Cradle and knee bracket, outer side". **Judge:** is carrying the bracket up on the walkway and
   fitting it there clear without help?
 
 New text:
@@ -1042,12 +1067,12 @@ go on from the floor under the leg. The leg is turned rear up for this and back 
 
 Start in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 20 steps come first.
 
-- [ ] **Load** the stage above. **Go to** STEP 21 OF 57, "Deliver the Engine cradle". **Judge:** is turning the leg over a good moment now that it has a purpose?
-- [ ] **Load** the same. **Go to** STEP 22 OF 57, "Cradle and knee manifold, inner side". **Judge:** is it clear that the walkway carries you up to the bolts?
+- [ ] **Load** the stage above. **Go to** STEP 22 OF 58, "Deliver the Engine cradle". **Judge:** is turning the leg over a good moment now that it has a purpose?
+- [ ] **Load** the same. **Go to** STEP 23 OF 58, "Cradle and knee manifold, inner side". **Judge:** is it clear that the walkway carries you up to the bolts?
 - [ ] **Load** the same. **Go to** the same step. **Judge:** can you find the two bolts at the foot end? The cradle hides them from most places,
   though the click works from anywhere in reach.
 - [ ] **Load** the same. **Go to** the same step, one walkway at HIGH. **Judge:** can you crawl off its stair end when crouched? By sum the gap is 1 cm too tall.
-- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 9 OF 23, "Front calf stays". **Judge:** is bolting from under the leg comfortable?
+- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 9 OF 30, "Front calf stays". **Judge:** is bolting from under the leg comfortable?
 - [ ] **Load** "Left-leg docking" (`./play.command -- --stage=left_leg_dock`). **Go to** the leg as it docks. **Judge:** do the engine rings and hanger rails
   installed at the leg rig still look right? on the right leg the whole cradle appears.
 
@@ -1067,10 +1092,10 @@ Load "Left calf" (`./play.command -- --stage=left_calf`). The side stays appear 
 
 - [ ] **Load** the stage above. **Go to** the parts hall as soon as it loads, by the legs aisle. **Judge:** do the two calf shells
   look right lying on top of the shelves? The floor has room for only one of them clear of the head parts.
-- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 16 OF 23, "Calf stays". **Judge:** is carrying the tall stays from the shelf ends comfortable?
-- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 20 OF 23, "Deliver the Outer calf shell". **Judge:** is it clear from the page how to hand the leg
+- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 16 OF 30, "Calf stays". **Judge:** is carrying the tall stays from the shelf ends comfortable?
+- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 20 OF 30, "Deliver the Outer calf shell". **Judge:** is it clear from the page how to hand the leg
   from its leg clamps to the hip and foot clamps?
-- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 22 OF 23, "Outer calf hatch". **Judge:** is it clear how to give the leg back to its clamps?
+- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 22 OF 30, "Outer calf hatch". **Judge:** is it clear how to give the leg back to its clamps?
 
 New text:
 - Parts and places: "Outer calf stay", "Inner calf stay", "Inner calf shell", "Inner calf hatch", "Outer calf shell", "Outer calf hatch",
@@ -1130,7 +1155,7 @@ Swarm packet L1. The foot clamp, table lever and leg clamps used to refuse an un
 
 - Old → new: "Finish the leg first." → "Fit the ‹part› first." or "Seat the ‹part› with the crane.", for
   example "Fit the neck collar half first." and "Seat the detachable knee fork with the crane."
-- [ ] **Load** "Left-leg construction" (`./play.command -- --stage=left_leg_build`). **Go to** STEP 8 OF 57,
+- [ ] **Load** "Left-leg construction" (`./play.command -- --stage=left_leg_build`). **Go to** STEP 8 OF 58,
   "Deliver the knee fork", and aim at the foot clamp. **Judge:** does the refusal tell you what to do next?
 
 Known: between the last harness clamp bolt and its latches, the rig already names the hip lug. With a beam brace

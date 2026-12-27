@@ -44,6 +44,9 @@ const WORK=["Pin both ankle drives first.","Fit all six sole pads first.","Finis
 ## The crane's lines about the foot rig, and the cradle's: judged only where they name a control.
 const CRANE=["pallet off","right foot on","left leg part on","right leg part on","outer calf shell on","inner calf shell on","engine cradle on"]
 const CRADLE="cradle "
+const REAR_LOADS={"engine_cradle":"Engine cradle","shroud":"Calf shroud"}
+var lifted: Dictionary={}
+var fasten: Dictionary={}
 var seen: Dictionary={}
 ## What each fault says -> where it was first heard.
 var bad: Dictionary={}
@@ -120,6 +123,7 @@ func _heard(said: Dictionary, at: String) -> void:
 		var heard: Array=[who,reason,carrier.path,carrier.park,carrier.withdrawal]
 		if not seen.has(heard):print("SAYS %-14s %-58s path %.2f park %.2f off %.2f  %s"%[who,reason,carrier.path,carrier.park,carrier.withdrawal,at])
 		seen[heard]=true
+		if _rear_work(reason,at):continue
 		var named: Array=_named(reason)
 		if named.is_empty():
 			# The leg rig names the part an unfinished leg waits for.
@@ -127,6 +131,25 @@ func _heard(said: Dictionary, at: String) -> void:
 			if reason not in WORK and who not in CRANE and not who.begins_with(CRADLE):_fault("%s says \"%s\", which this test does not know"%[who,reason],at)
 			continue
 		for control in named:_goes(who,reason,control,at)
+
+## After magnet release, first the empty hook must lift, then the walkway must
+## reach the loose load's open holes. The stage runner performs that lift.
+func _rear_work(reason: String, at: String) -> bool:
+	var crane=game.equipment.get_equipment("service_crane")
+	if not REAR_LOADS.has(crane.task):return false
+	if reason=="Raise the crane first.":
+		var error: String=crane.action_error("up")
+		if crane.attached_count()!=0 or not crane._installed() or not error.is_empty():_fault(reason+" but "+error,at)
+		lifted[crane.task]=true
+		return true
+	if reason!="Secure the "+REAR_LOADS[crane.task]+" before moving the rig.":return false
+	if not crane.raised or not crane._installed() or crane.secured():_fault(reason+" without an unbolted load and a raised hook",at)
+	var hole: String=crane.task+"/washer_3"
+	var error: String=game.equipment.slot_state_error(crane.load_owner,hole)
+	if not error.is_empty() or game.model.next_connection(crane.load_owner,hole)!=hole:_fault(reason+" but "+hole+" is blocked: "+error,at)
+	_goes("fastening",reason,[rail,"walkway_l",3],at)
+	fasten[crane.task]=true
+	return true
 
 ## The controls a refusal sends the player to, as [machine, control, way].
 func _named(reason: String) -> Array:
@@ -281,6 +304,8 @@ func _fault(text: String, at: String) -> void:
 func run() -> void:
 	if not await start("foot_drives"):finish("FOOT_RIG_REFUSALS");return
 	walk("foot_drives","hip_cylinders_a")
+	for load in REAR_LOADS:
+		expect(lifted.has(load) and fasten.has(load),load+" names the empty hook and then the fasteners")
 	turnover("left")
 	verdict("FOOT_RIG_REFUSALS")
 

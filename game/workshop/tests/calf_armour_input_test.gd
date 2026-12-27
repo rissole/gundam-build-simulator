@@ -107,14 +107,14 @@ func outer() -> bool:
 	scene=await looked(NEAR)
 	expect(side_way("outer_hatch",.3).is_empty(),"the hatch comes in from its side past the rig as drawn: "+str(side_way("outer_hatch",.3)))
 	if not in_sight("outer_hatch_pin",scene) or not await bolt("outer_hatch_pin",scene):return false
-	expect(asks("outer_hatch")=="clamps:grab" and rail.kit_error("hip",-1)=="Close the leg clamps first.","then the leg goes back to its clamps: "+asks("outer_hatch")+rail.kit_error("hip",-1))
+	expect(asks("outer_hatch")=="done" and rail.kit_error("hip",-1)=="Close the leg clamps first.","the leg stays on the heads for the shroud: "+asks("outer_hatch")+rail.kit_error("hip",-1))
 	error=stages.command(rail,"clamps")
-	expect(error.is_empty() and asks("outer_hatch")=="headstock:park","and the hip clamp opens last: "+error+asks("outer_hatch"))
+	expect(error.is_empty() and asks("outer_hatch")=="done","the player can return to clamps early: "+error+asks("outer_hatch"))
 	# The noses stand in the shell's window; closed before the hatch, they leave its way in clear too.
 	await looked(NEAR)
 	expect(side_way("outer_shell",.01).is_empty() and side_way("outer_hatch",.3).is_empty(),"the closed clamps clear the shell and the hatch's way in: %s %s"%[str(side_way("outer_shell",.01)),str(side_way("outer_hatch",.3))])
 	error=stages.head_stroke(rail,"park")
-	expect(error.is_empty() and asks("outer_hatch")=="done" and rail.can_construct() and rail_refuses("Fit the kneecap bracket first."),"the page is done; only the kneecap bracket is missing: "+error)
+	expect(error.is_empty() and asks("outer_hatch")=="done" and rail.can_construct() and rail_refuses("Fit the kneecap bracket first."),"the page is done; kneecap bracket and rear closures remain: "+error)
 	expect(crouched.is_empty(),"everything on the outer side goes on standing: "+str(crouched))
 	return true
 

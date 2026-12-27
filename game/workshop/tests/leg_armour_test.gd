@@ -19,7 +19,8 @@ const PATHS={"outer_stay":[Vector3(-.6,0,0)],"inner_stay":[Vector3(.6,0,0)],"inn
 	# The rear stays pass over the upper knee bracket's ears.
 	"rear_outer_stay":[Vector3(0,.12,.12),Vector3(0,0,.5)],"rear_inner_stay":[Vector3(0,.12,.12),Vector3(0,0,.5)],
 	"outer_cover":[Vector3(-.5,0,0)],"inner_cover":[Vector3(.5,0,0)],"outer_guard":[Vector3(-.5,0,0)],"inner_guard":[Vector3(.5,0,0)],"kneecap_bracket":[Vector3(0,0,-.6)],
-	"collar_1":[Vector3(.5,0,0)],"collar_2":[Vector3(-.5,0,0)],"outer_lug":[Vector3(-.5,0,0)],"inner_lug":[Vector3(.5,0,0)],
+	"collar_1":[Vector3(.5,0,0)],"collar_2":[Vector3(-.5,0,0)],"outer_lug":[Vector3(-.5,0,0)],"inner_lug":[Vector3(.5,0,0)],"rear_lug":[Vector3(0,0,.8)],
+	"shroud":[Vector3(0,0,1.5)],"bridge":[Vector3(0,0,.5)],"outer_grab":[Vector3(-.5,0,0)],"inner_grab":[Vector3(.5,0,0)],
 	"outer_stop":[Vector3(-.5,0,0)],"inner_stop":[Vector3(.5,0,0)],
 	# The shell comes down beside the leg like the thigh plate; the hinge pin slides in along the leg from the knee.
 	# Straight down onto the leg's rear, turned up; the front stays straight up from under it.
@@ -112,6 +113,12 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 	expect(needs("inner_shell").has("inner_calf_stay/bolt_1") and needs("inner_shell").has("inner_calf_stay/bolt_2") and added.inner_shell.requires_state=={"machine":"shin_latches","state":{"shut":4.0}},"the inner calf shell waits for its stay's bolts and the latches behind it")
 	expect(needs("outer_shell").has("outer_calf_stay/bolt_1") and needs("outer_shell").has("outer_calf_stay/bolt_2") and not needs("outer_shell").has("inner_shell"),"the outer calf shell waits for its own stay's bolts, not for the inner side")
 	for shell in ["inner_shell","outer_shell"]:expect(range(1,5).all(func(n):return needs(shell).has("engine_cradle/bolt_%d"%n)),"the %s covers the engine cradle's bolts, so it waits for them"%shell)
+	for shell in ["inner_shell","outer_shell"]:
+		expect(range(1,5).all(func(n):return needs("shroud").has(shell+"/bolt_%d"%n)),"shroud waits for "+shell+" screws")
+	for hanger in ["hanger_rail_1","hanger_rail_2"]:
+		expect(range(1,3).all(func(n):return needs("shroud").has(hanger+"/bolt_%d"%n)),"shroud waits for "+hanger+" bolts")
+	for sid in ["bridge","outer_grab","inner_grab"]:
+		expect(range(1,5).all(func(n):return needs(sid).has("shroud/bolt_%d"%n)),sid+" waits for all four shroud screws")
 	var rear: Array=added.keys().filter(func(sid):return added[sid].get("fitting_only",false))
 	for prefix in ["upper_pipe_clamp", "lower_pipe_clamp", "rear_pipe_clamp"]:
 		for n in [1,2]:
@@ -119,13 +126,14 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 			expect(needs("inner_cheek").has(bolt) and (prefix!="upper_pipe_clamp" or needs("inner_stay").has(bolt)),bolt+" before the inner armour")
 	const RUNS:=["hydraulic_pipes","propellant_pipes","thigh_harness","outer_hoses","inner_hoses","crossover_feed","crossover_harness"]
 	const REAR_UP:={"machine":"leg_rail","state":{"lifted":true,"roll":180.0}}
-	expect(rear.size()==89 and rear.all(func(sid):
+	expect(rear.size()==121 and rear.all(func(sid):
 		var gate: Dictionary=added[sid].requires_state
-		return (sid.begins_with("engine_cradle/") or sid.contains("_front_stay") or sid.contains("_lower_bracket") or sid.contains("_manifold") or sid.contains("_pipe_clamp") or sid.begins_with("cable_guard") or sid in RUNS) and (gate==REAR_UP or REAR_UP in gate.get("all",[]))),"rear up for the cradle hardware, lower brackets, manifolds, lines, clamps, guard and front stays: "+str(rear))
+		return (sid.get_slice("/",0) in ["shroud","bridge","outer_grab","inner_grab"] or sid.begins_with("rear_lug") or sid.begins_with("engine_cradle/") or sid.contains("_front_stay") or sid.contains("_lower_bracket") or sid.contains("_manifold") or sid.contains("_pipe_clamp") or sid.begins_with("cable_guard") or sid in RUNS) and (gate==REAR_UP or REAR_UP in gate.get("all",[]))),"rear up for the cradle hardware, lower brackets, manifolds, lines, clamps, guard and front stays: "+str(rear))
 	expect(range(1,5).all(func(n):return needs("outer_hatch").has("outer_shell/bolt_%d"%n)) and needs("outer_hatch_pin").has("outer_hatch"),"and its hatch for its screws")
 	expect(range(1,5).all(func(n):return needs("inner_hatch").has("inner_shell/bolt_%d"%n)) and needs("inner_hatch_pin").has("inner_hatch"),"the hatch hangs on the fastened shell, then takes its pin")
 	for n in [1,2]:
 		expect(needs("collar_%d/washer_1"%n).has("collar_1") and needs("collar_%d/washer_1"%n).has("collar_2"),"the collar's bolts wait for both halves")
+		expect(needs("rear_inner_plate").has("rear_lug/bolt_%d"%n),"the rear plate waits for the lug bolts it covers")
 		expect(needs("outer_stay").has("outer_lug/bolt_%d"%n) and needs("inner_stay").has("inner_lug/bolt_%d"%n),"a stay waits for the lug bolts it covers")
 	var docked: Array=added.keys().filter(func(sid):return added[sid].get("access_policy","")=="mounted")
 	expect(added.keys().all(func(sid):return sid in definition.milestones.structural_ready or sid in docked),"the leg isn't ready to dock without its armour")
@@ -144,7 +152,7 @@ func models(added: Dictionary) -> void:
 		if entry.assembly==OWNER:left+=names
 		else:right+=names
 	# The right beam still draws its own hip end (DRAWN_WITH, author_visual_models.py).
-	right+=registry.instances["R-LG-120__001"].with;left+=registry.instances["LG-120__001"].with
+	right+=registry.instances["R-LG-120__001"].with;left+=registry.instances["LG-120__001"].get("with",[])
 	for sid in added:
 		var shown: Dictionary=registry.instances.get(added[sid].pose_source,{})
 		expect(shown.get("source","") in SOURCES and not shown.get("node","") in left,sid+" is drawn by its own part, not the left leg's attachment")
