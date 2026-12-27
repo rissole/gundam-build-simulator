@@ -473,6 +473,8 @@ func _transfer(task: String) -> String:
 	if error.is_empty() and crane.tasks[task].get("leg_clamps","")=="open":error=hold_by_ends(_equipment("leg_rail"))
 	if error.is_empty() and crane.tasks[task].get("leg_pose","")=="rear_up":error=turn_rear_up(_equipment("leg_rail"))
 	if not error.is_empty():return error
+	# Every supplied cradle trip starts just after H08, including the input fixtures.
+	if task=="engine_cradle":_fill("left_leg",_slots("left_leg",["rear_lug"]))
 	for front in crane.tasks[task].get("needs_front",[]):
 		error=gantry_front(front,true)
 		if not error.is_empty():return error
@@ -864,16 +866,14 @@ func _leg_build(side: String, calf := false) -> String:
 	if not error.is_empty():return error
 	for task in trips:
 		var trip: String=task if side=="left" else "right_"+task
-		if task=="engine_cradle":
-			error=turn_rear_up(rail)
-			if not error.is_empty():return error
-			_fill(owner,_slots(owner,["rear_lug"]))
 		error=_transfer(trip)
 		if not error.is_empty():return error
-		# On a leg rear up the crane lets the load go before its bolts, and only what is fitted
-		# there goes on, never before; the rest once the leg is front up again.
 		var rear_up: bool=crane.tasks[trip].get("leg_pose","")=="rear_up"
-		if rear_up:supply_rig(crane,false)
+		# On a gravity seat the rider releases and lifts the empty hook. Move it
+		# clear before the first walkway rises past the shroud to its screws.
+		if rear_up:
+			error=_park()
+			if not error.is_empty():return error
 		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up and not sid in THIGH_RUNS and sid!="lower_feeds" and not later.has(sid)))
 		error=_shut_latches(owner)
 		if error.is_empty() and task=="engine_cradle":error=_knee_cylinders()
@@ -884,7 +884,7 @@ func _leg_build(side: String, calf := false) -> String:
 			if fixture.owner!=owner or fixture.spec.milestone!=task+"_secured":continue
 			error=command(braces,"engage:"+fixture.id)
 			if not error.is_empty():return error
-		error=_park()
+		if not rear_up:error=_park()
 		if error.is_empty() and task=="engine_cradle":
 			error=_thigh_runs()
 			for gallery in ["gallery_l","gallery_r"]:
