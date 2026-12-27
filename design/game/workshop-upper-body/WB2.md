@@ -8,9 +8,9 @@ Open the [planned aisle 8](plan.md#the-hall-grows-in-slices) behind staging. Lea
 
 | Before | Placement for Integration |
 | --- | --- |
-| Closed wall behind the foot store | Open x 16.25–20.30 at z −8.85, roof 3.40. Back wall at −21.65. Use the existing deep aisle kit, both side walls and an unobstructed 2.85 m walk between x 16.85 and 19.70. |
+| Closed wall behind the foot store | Open x 16.25–20.30 at z −8.85, roof 3.40. Start the south wind post at x 17.60 above the entrance at 3.90 m. Back wall at −21.65. Use the existing deep aisle kit, both side walls and an unobstructed 2.85 m walk between x 16.85 and 19.70. |
 | No pump bins | Start both runs at z −9.05, 0.20 m inside the opening. Use [WEST and EAST](WB2.py) in order, 0.80 m per column. The west side takes 32 BP numbers in k, s, T, m, k. The east side’s second m takes seven hardware numbers. Keep its mouth cabinet free for pocket parts so the Ø218 seal can turn clear of the parked pallet. |
-| Shared bank at aisle 3 | H-06016 adds 22 to 4, H-08025 adds 32 to 18. Keep both medium drawers, one kind and one card per number. Existing totals count the one playable calf engine and two bands, excluding future reserves. |
+| Shared bank at aisle 3 | H-06016 adds 22 to 26 for 48. H-08025 adds 32 to 13 for 45. Keep both medium drawers, one kind and one card per number. Count the loose chest stock, the first calf engine and both bands. The second calf engine arrives assembled. |
 | Two free stands on bench 3 | First pump on E (`prep7`, x 18.65), second on F (`prep8`, x 19.95). Both at y 1.45, z 1.75. Keep them on separate holds after closing the hot sides. Leave bench 4 free. |
 
 Use `deep_half` with a standalone side start of 0.80 m from its normal datum. The script passes the offset through two temporary measurements, never stored columns. Stop the units and floor stripe at −9.05, omit their shallow joins, append the room, section, units and bins before fitting furniture. Register the 39 numbers once, and regenerate rails, rotations and lettering. This placement supersedes the pump entries in [homes.csv](homes.csv). Set the BP-101 pair on the first low half shelf with the front disc first in pickup order. Use the band stack logic and the 6° rail. BP-126 and BP-130 stand unassisted. The remaining open stock uses 6° rails. Recompute from exported boxes.

@@ -92,11 +92,16 @@ def stock(hall, columns):
     bins.update(d['family'] for d in bank['drawers'])
     assert all(bins[pn] == 1 for pn in counts)
     assert {d['family'] for d in bank['drawers']} & counts.keys() == SHARED
-    # Live item lists, excluding reserve models. Only one calf engine is built.
-    existing = Counter()
-    for filename in ['chest/chest-build.json', 'leg-engine/engine-build.json', 'boosters/band.json']:
+    # Count each loose identity once. Chest stock also includes the items
+    # outside the build overlay. The supplied calf engine keeps its screws.
+    chest = json.loads((ASSETS/'chest/chest-parts.json').read_text())
+    stock = {i['instance_id']: i['part_id'] for i in chest['items']}
+    for filename in ['leg-engine/engine-build.json', 'boosters/band.json']:
         doc = json.loads((ASSETS/filename).read_text())
-        existing.update(i['part_id'] for i in doc['items'] if i.get('location') == 'bin')
+        prepared = {uid for build in doc['builds'] for uid in build.get('prepared', {}).values()}
+        stock.update((i['instance_id'], i['part_id']) for i in doc['items']
+                     if i.get('location') == 'bin' and i['instance_id'] not in prepared)
+    existing = Counter(stock.values())
     for d in bank['drawers']:
         pn = d['family']
         if pn in SHARED:
