@@ -11,6 +11,8 @@ narratives: [2026-12-18](history/workshop-state-20261218.md),
 
 ## Where things stand
 
+- **Equipment studies (2026-12-27).** [Hand cart](rig-redesign/hand_cart.md), [chamber turnover](workshop-upper-body/WB4.md) and [engine cart](rig-redesign/engine_cart.md) cover supported transfers. Check real controls, loads and player access in game.
+
 - **Left leg closures (2026-12-27).** [Rear lug, shroud, bridge and grab rails](handoff/swarm/L7-handoff.md) add a second turnover. HIGH rises to 4.35 m once both side shells are on. [Player checks](robot-workshop-playtest-checklist.md#left-leg-closures-2026-12-27) remain open.
 
 - **Booster pumps (2026-12-27).** [Stage 26 of 33](robot-workshop-playtest-checklist.md#booster-pumps-2026-12-27) follows the bands. Build and spin two 108-piece pumps on Workbench 3. The second offers Swap. Both stay supported until the engine carts arrive. Compact backpack delivery follows.
