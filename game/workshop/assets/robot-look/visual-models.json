@@ -49,7 +49,7 @@
   "shin-services": {
    "path": "res://assets/robot-look/shin-services.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
-   "status": "3D-03 brief 6b; only the clamps are used until the branches connect"
+   "status": "3D-03 brief 6b, clamps and deployed crossover with the upper igniter waiting"
   },
   "spar-left": {
    "path": "res://assets/robot-look/spar-left.glb",
@@ -64,7 +64,7 @@
   "thigh-channel": {
    "path": "res://assets/robot-look/thigh-channel.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
-   "status": "3D-03 brief 6a; the cable guard waits for its build",
+   "status": "3D-03 brief 6a, guarded thigh channel",
    "cuts": {
     "LG-501-L__001": {
      "pipe_nut_1": [
@@ -240,7 +240,7 @@
   "knee-crossover": {
    "path": "res://assets/robot-look/knee-crossover.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
-   "status": "3D-03 brief 6a. The feed manifold and feed hoses are in play. The crossover harness follows.",
+   "status": "3D-03 brief 6a, feed manifold, feed hoses and crossover harness",
    "cuts": {
     "LG-504__001": {
      "thigh_feed_nut_1": [
@@ -289,6 +289,32 @@
        0.1,
        4.617,
        0.779
+      ]
+     ]
+    },
+    "LG-511__001": {
+     "thigh_collar": [
+      [
+       -0.1,
+       6.042999999999999,
+       0.527
+      ],
+      [
+       -0.049,
+       6.077,
+       0.561
+      ]
+     ],
+     "shin_collar": [
+      [
+       0.049,
+       4.582999999999999,
+       0.785
+      ],
+      [
+       0.1,
+       4.617,
+       0.8190000000000001
       ]
      ]
     }
@@ -987,6 +1013,11 @@
    "node": "LG-225-L__001",
    "frame": "source"
   },
+  "LG-230__001": {
+   "source": "thigh-channel",
+   "node": "LG-230__001",
+   "frame": "source"
+  },
   "LG-240-L__001": {
    "source": "spar-left",
    "node": "LG-240-L__001",
@@ -1353,10 +1384,19 @@
    "fitted_node": "LG-510__001.body",
    "fitted_in": "left_leg"
   },
+  "LG-511__001": {
+   "source": "knee-crossover",
+   "node": "LG-511__001",
+   "frame": "source",
+   "fitted_node": "LG-511__001.body",
+   "fitted_in": "left_leg"
+  },
   "LG-512__001": {
    "source": "shin-services-parked",
    "node": "LG-512__001_parked",
-   "frame": "source"
+   "frame": "source",
+   "fitted_node": "LG-512__001_parked.trunk",
+   "fitted_in": "left_leg"
   },
   "LG-513__001": {
    "source": "shin-socket",
@@ -1414,6 +1454,36 @@
   "LG-H12050__002": {
    "source": "knee-left",
    "node": "H-12050__002",
+   "frame": "source"
+  },
+  "LG-H12230__A001": {
+   "source": "thigh-channel",
+   "node": "LG-H12230__001",
+   "frame": "source"
+  },
+  "LG-H12230__A002": {
+   "source": "thigh-channel",
+   "node": "LG-H12230__002",
+   "frame": "source"
+  },
+  "LG-H12230__A003": {
+   "source": "thigh-channel",
+   "node": "LG-H12230__003",
+   "frame": "source"
+  },
+  "LG-H12230__A004": {
+   "source": "thigh-channel",
+   "node": "LG-H12230__004",
+   "frame": "source"
+  },
+  "LG-H12230__A005": {
+   "source": "thigh-channel",
+   "node": "LG-H12230__005",
+   "frame": "source"
+  },
+  "LG-H12230__A006": {
+   "source": "thigh-channel",
+   "node": "LG-H12230__006",
    "frame": "source"
   },
   "LG-H24100__001": {
@@ -2623,6 +2693,36 @@
    "node": "W-12__078",
    "frame": "source"
   },
+  "W-12__A029": {
+   "source": "thigh-channel",
+   "node": "W-12__079",
+   "frame": "source"
+  },
+  "W-12__A030": {
+   "source": "thigh-channel",
+   "node": "W-12__080",
+   "frame": "source"
+  },
+  "W-12__A031": {
+   "source": "thigh-channel",
+   "node": "W-12__081",
+   "frame": "source"
+  },
+  "W-12__A032": {
+   "source": "thigh-channel",
+   "node": "W-12__082",
+   "frame": "source"
+  },
+  "W-12__A033": {
+   "source": "thigh-channel",
+   "node": "W-12__083",
+   "frame": "source"
+  },
+  "W-12__A034": {
+   "source": "thigh-channel",
+   "node": "W-12__084",
+   "frame": "source"
+  },
   "W-12__K001": {
    "source": "knee-cylinder",
    "node": "W-12__021",
@@ -3753,19 +3853,7 @@
    "parent_assembly": "pelvis",
    "frame": "source",
    "slot": "shin",
-   "mirror": true,
-   "nodes": [
-    "H-12040__041",
-    "H-12040__042",
-    "H-12040__043",
-    "H-12040__044",
-    "LG-504__001",
-    "LG-505__001",
-    "W-12__069",
-    "W-12__070",
-    "W-12__071",
-    "W-12__072"
-   ]
+   "mirror": true
   },
   {
    "id": "knee-cylinder-right",
@@ -4013,38 +4101,7 @@
    "parent_assembly": "pelvis",
    "frame": "source",
    "slot": "spar",
-   "mirror": true,
-   "nodes": [
-    "H-12030__027",
-    "H-12030__028",
-    "H-12030__029",
-    "H-12030__030",
-    "H-12030__031",
-    "H-12030__032",
-    "H-12040__037",
-    "H-12040__038",
-    "H-12040__039",
-    "H-12040__040",
-    "LG-500__001",
-    "LG-501-L__001",
-    "LG-502-A__001",
-    "LG-502-B__001",
-    "LG-503-L__001",
-    "LG-510__001",
-    "LG-520-A__001",
-    "LG-520-B__001",
-    "LG-520-C__001",
-    "W-12__065",
-    "W-12__066",
-    "W-12__067",
-    "W-12__068",
-    "W-12__073",
-    "W-12__074",
-    "W-12__075",
-    "W-12__076",
-    "W-12__077",
-    "W-12__078"
-   ]
+   "mirror": true
   }
  ],
  "unmapped": {
@@ -4200,24 +4257,6 @@
   "cradle-left": {
    "LG-441__001": "replaced by the engine's own retaining ring",
    "LG-441__002": "replaced by the engine's own retaining ring"
-  },
-  "thigh-channel": {
-   "LG-230__001": "new part",
-   "LG-H12230__001": "hardware of unmapped LG-230__001",
-   "LG-H12230__002": "hardware of unmapped LG-230__001",
-   "LG-H12230__003": "hardware of unmapped LG-230__001",
-   "LG-H12230__004": "hardware of unmapped LG-230__001",
-   "LG-H12230__005": "hardware of unmapped LG-230__001",
-   "LG-H12230__006": "hardware of unmapped LG-230__001",
-   "W-12__079": "hardware of unmapped LG-230__001",
-   "W-12__080": "hardware of unmapped LG-230__001",
-   "W-12__081": "hardware of unmapped LG-230__001",
-   "W-12__082": "hardware of unmapped LG-230__001",
-   "W-12__083": "hardware of unmapped LG-230__001",
-   "W-12__084": "hardware of unmapped LG-230__001"
-  },
-  "knee-crossover": {
-   "LG-511__001": "new part"
   }
  }
 }

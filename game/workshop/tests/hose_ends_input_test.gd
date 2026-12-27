@@ -11,8 +11,9 @@ func ends() -> void:
 	if not await start("left_leg_build"):return
 	bind();driver=PlayerDriver.new(game);pace=4
 	if not dock(carrier) or not await supplied(["shin","fork","spar"]) or not knee_done():return
-	stages._fill(LEG,["propellant_pipes","hydraulic_pipes","thigh_harness"]);stages._fill(LEG,stages._slots(LEG,["outer_front_stay","inner_front_stay"]));stages._fill(LEG,["inner_hoses","crossover_feed"]+stages._slots(LEG,stages.PIPE_CLAMPS))
-	var error: String=stages._join_couplings(LEG)
+	stages._fill(LEG,stages._slots(LEG,["outer_front_stay","inner_front_stay"]))
+	var error: String=stages._thigh_runs(false)
+	expect(game.model.milestone(LEG,"cable_guard_secured"),"all six bolts in the cable guard before the floor checks")
 	var lines:=couplings()
 	expect(error.is_empty() and lines.open_error(LEG)=="Push on the outer hose end first.","supplied rear up: every nut and the collar, no end or lead: %s, %s"%[error,lines.open_error(LEG)])
 	lines.made.inner_end_1=true
@@ -32,7 +33,7 @@ func ends() -> void:
 	if not await worked("outer_lead") or not await worked("inner_lead"):return
 	expect(page_asks("Hose ends and sensor leads")=="done" and game.equipment.slot_state_error(LEG,"inner_cheek").is_empty(),"all on, the page is done and the plate no longer waits for them: "+game.equipment.slot_state_error(LEG,"inner_cheek"))
 	if not await worked("inner_end_2",false) or not await worked("inner_end_2"):return
-	expect(lines.action_error("inner_nut_1")=="Close the hip clamp first.","the nuts wait for the leg rear up, from the first thing that takes: "+lines.action_error("inner_nut_1"))
+	expect(not lines.action_error("inner_nut_1").is_empty(),"the guard keeps the hose nuts secured")
 	lines.made.inner_nut_1=false
 	expect(game.equipment.slot_state_error(LEG,"inner_cheek")=="Close the hip clamp first.","front up with a nut loose, the inner plate asks for the way back to it: "+game.equipment.slot_state_error(LEG,"inner_cheek"))
 	lines.made.inner_nut_1=true

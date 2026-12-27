@@ -257,6 +257,7 @@ ROUTINE = (
     'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
     'manifold_input_test',  # The feed manifold, the outer hoses and the inner lower knee bracket ridden up to HIGH and fitted by hand, the leg rear up.
     'thigh_lines_input_test',  # The thigh pipes and harness carried up to LOW and pushed in by hand, the harness off and on again.
+    'knee_harness_input_test',  # V12, V09 both harness collars and all six cable guard bolts from the walkways.
     'knee_feed_input_test',  # V10 both pairs of feed nuts from the outer walkway.
     'thigh_clamps_input_test',  # V08 from the two side clamp drawers through the last clamp bolt.
     'line_couplings_input_test',  # The inner hoses' ride: their drawer lit before the lever up the stair, pipe and hose nuts wound on with the mouse.
@@ -405,6 +406,7 @@ STAGED = {
     'manifold_input_test': 'left_leg_build',
     'thigh_lines_input_test': 'left_leg_build',
     'knee_feed_input_test': 'left_leg_build',
+    'knee_harness_input_test': 'left_leg_build',
     'thigh_clamps_input_test': 'left_leg_build',
     'line_couplings_input_test': 'left_leg_build',
     'coupling_return_input_test': 'left_leg_build',
@@ -498,7 +500,8 @@ CUE_WALKS = {
     'cue_left_leg_build_4': 'left_leg_build:35:44',
     'cue_left_leg_build_5': 'left_leg_build:45:48',
     'cue_left_leg_build_6': 'left_leg_build:49:50',
-    'cue_left_leg_build_7': 'left_leg_build:51:9999',
+    'cue_left_leg_build_7': 'left_leg_build:51:54',
+    'cue_left_leg_build_8': 'left_leg_build:55:9999',
     'cue_left_calf_1': 'left_calf:1:2',
     'cue_left_calf_2': 'left_calf:3:6',
     'cue_left_calf_3': 'left_calf:7:8',

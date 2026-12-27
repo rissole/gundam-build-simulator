@@ -50,13 +50,13 @@ func manifolds() -> void:
 func couplings() -> Node:return game.equipment.get_equipment("line_couplings")
 
 ## A pocket part from its drawer.
-func pocketed(kind: String) -> bool:
+func pocketed(kind: String, count: int = 1) -> bool:
 	var bin: Node3D=game.bins[kind];var point: Vector3=game.storage.aim_point(bin)
 	driver.stage_pose(kind,Vector3(point.x,.01,point.z)+bin.global_basis.z*1.25);await frames(2)
 	driver.look(point);await frames(3)
 	driver.tap(KEY_E);await frames(4)
-	expect(game.model.count_at(kind,"pocket")==1,"E takes %s from its drawer into the pocket: %s"%[kind,game.hud.target_label.text])
-	return game.model.count_at(kind,"pocket")==1
+	expect(game.model.count_at(kind,"pocket")==count,"E takes %s from its drawer into the pocket: %s"%[kind,game.hud.target_label.text])
+	return game.model.count_at(kind,"pocket")==count
 
 ## An end of a pipe, hose or lead joined by hand (or taken off again), from the nearest places on
 ## this floor that really see it. A nut: half a turn, looked at, then the rest.

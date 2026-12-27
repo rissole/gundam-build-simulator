@@ -68,12 +68,12 @@ SOURCES = {
     "shin-left": ("models/leg-3d03/output/shin-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 round 3; the calf stays wait for the calf plates' build"}),
     "shin-socket": ("models/leg-3d03/output/shin-socket.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b"}),
     "shin-services-parked": ("models/leg-3d03/output/shin-services-parked.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b; the harness as first fitted, its branches in a hank"}),
-    "shin-services": ("models/leg-3d03/output/shin-services.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b; only the clamps are used until the branches connect"}),
+    "shin-services": ("models/leg-3d03/output/shin-services.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6b, clamps and deployed crossover with the upper igniter waiting"}),
     "spar-left": ("models/leg-3d03/output/spar-left.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 3; the third hip lug is drawn on it until its own step, and on the right leg every lug and the neck collar"}),
     "service-block": ("models/leg-3d03/output/service-block.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; the loop parked in its clips"}),
-    "thigh-channel": ("models/leg-3d03/output/thigh-channel.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; the cable guard waits for its build"}),
+    "thigh-channel": ("models/leg-3d03/output/thigh-channel.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a, guarded thigh channel"}),
     "calf-engine": ("game/workshop/assets/robot-look/calf-engine.glb", "leg", {"space": LEG_SPACE, "status": "the engine's own models as one (finished_engine.py), at both seats"}),
-    "knee-crossover": ("models/leg-3d03/output/knee-crossover.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a. The feed manifold and feed hoses are in play. The crossover harness follows."}),
+    "knee-crossover": ("models/leg-3d03/output/knee-crossover.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a, feed manifold, feed hoses and crossover harness"}),
     "hip-cylinder": ("models/hip-pv01/output/hip-pv01-cylinder.glb", "hip", {"space": "PV-200 cartridge-local metres (the hip_cylinder source space)", "status": "accepted",
                                                                             "installed": {"source": "hip-cylinder-lod1", "in": "pelvis"}}),
     "hip-cylinder-lod1": ("models/hip-pv01/output/hip-pv01-cylinder-lod1.glb", "hip", {"space": "as hip-cylinder (authored LOD1)", "status": "accepted"}),
@@ -511,6 +511,9 @@ def build(bounds):
     for latch in wired["latches"].values():
         uid = latch["node"].split(".")[0]
         instances[uid].update(fitted_node=uid + ".body", fitted_in=OWNER_OF_WIRING)
+    # Keep the trunk fitted throughout. The hank and unstrapped branches
+    # swap at the knee crossover (line_couplings.gd).
+    instances["LG-512__001"].update(fitted_node="LG-512__001_parked.trunk", fitted_in=OWNER_OF_WIRING)
     # A fitted run shows without its loose ends: line_couplings.gd draws those.
     cuts = collections.defaultdict(dict)
     for key, end in json.loads((PROJECT / "assets" / "leg-armour.json").read_text())["couplings"].items():

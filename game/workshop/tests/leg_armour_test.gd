@@ -34,7 +34,7 @@ const PATHS={"outer_stay":[Vector3(-.6,0,0)],"inner_stay":[Vector3(.6,0,0)],"inn
 	"feed_manifold":[Vector3(0,.12,0),Vector3(0,0,.8)],"knee_manifold":[Vector3(0,0,.8)],
 	# The runs, off the way their models come off (design/legs/model-briefs/06a-thigh-services.md, check 2).
 	"hydraulic_pipes":[Vector3(.566,0,.566)],"propellant_pipes":[Vector3(0,0,.8)],"thigh_harness":[Vector3(0,0,.8)],"outer_hoses":[Vector3(0,0,.3)],"inner_hoses":[Vector3(0,0,.3)],
-	"crossover_feed":[Vector3(0,0,.8)],
+	"crossover_feed":[Vector3(0,0,.8)],"crossover_harness":[Vector3(0,0,.8)],"cable_guard":[Vector3(0,0,.8)],
 	"upper_pipe_clamp":[Vector3(.5,0,0)],"lower_pipe_clamp":[Vector3(.5,0,0)],"rear_pipe_clamp":[Vector3(0,0,.5)],
 	"outer_front_stay":[Vector3(0,0,-1.0)],"inner_front_stay":[Vector3(0,0,-1.0)],
 	"outer_calf_stay":[Vector3(-.5,0,0)],"inner_calf_stay":[Vector3(.5,0,0)],"inner_shell":[Vector3(.6,0,0),Vector3(0,0,-2.0)],
@@ -103,6 +103,10 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 	expect(range(1,5).all(func(n):return needs("feed_manifold").has("engine_cradle/bolt_%d"%n)),"the feed manifold waits for the bolted engine cradle")
 	expect(needs("crossover_feed").has("propellant_pipes") and range(1,5).all(func(n):return needs("crossover_feed").has("feed_manifold/bolt_%d"%n)),"both feed connections before the crossover")
 	expect(needs("upper_engine").has("crossover_feed") and needs("lower_engine").has("crossover_feed"),"neither engine precedes the feed hoses")
+	expect(needs("crossover_harness").has("harness") and needs("crossover_harness").has("thigh_harness") and needs("crossover_harness").has("crossover_feed") and added.crossover_harness.requires_state.all[0].state.feed_nuts==4,"both harnesses and all feed nuts before the crossover harness")
+	for sid in ["rear_inner_stay","rear_outer_stay","rear_inner_plate","rear_outer_plate","upper_engine","lower_engine"]:
+		expect(range(1,7).all(func(n):return needs(sid).has("cable_guard/bolt_%d"%n)) and needs(sid).has("crossover_harness"),sid+" waits for both crossovers and the bolted guard")
+	expect(added.cable_guard.requires_state.all[0].state.crossover_collars==2 and added.inner_cheek.requires_state.state.crossover_collars==2,"the guard and inner plate wait for both collars")
 	expect(added.inner_cheek.requires_state.state.feed_nuts==4,"the inner plate waits for both nuts at each end")
 	expect(range(1,5).all(func(n):return needs("inner_calf_stay").has("clamp_%d/bolt_1"%n)),"the inner calf stay waits for the harness clamps it covers")
 	expect(needs("inner_shell").has("inner_calf_stay/bolt_1") and needs("inner_shell").has("inner_calf_stay/bolt_2") and added.inner_shell.requires_state=={"machine":"shin_latches","state":{"shut":4.0}},"the inner calf shell waits for its stay's bolts and the latches behind it")
@@ -113,8 +117,11 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 		for n in [1,2]:
 			var bolt: String=prefix+"/bolt_"+str(n)
 			expect(needs("inner_cheek").has(bolt) and (prefix!="upper_pipe_clamp" or needs("inner_stay").has(bolt)),bolt+" before the inner armour")
-	const RUNS:=["hydraulic_pipes","propellant_pipes","thigh_harness","outer_hoses","inner_hoses","crossover_feed"]
-	expect(rear.size()==75 and rear.all(func(sid):return (sid.begins_with("engine_cradle/") or sid.contains("_front_stay") or sid.contains("_lower_bracket") or sid.contains("_manifold") or sid.contains("_pipe_clamp") or sid in RUNS) and added[sid].requires_state=={"machine":"leg_rail","state":{"lifted":true,"roll":180.0}}),"only the cradle's bolts and washers, the lower knee brackets, both manifolds, the thigh lines and clamps and the front stays are fitted rear up: "+str(rear))
+	const RUNS:=["hydraulic_pipes","propellant_pipes","thigh_harness","outer_hoses","inner_hoses","crossover_feed","crossover_harness"]
+	const REAR_UP:={"machine":"leg_rail","state":{"lifted":true,"roll":180.0}}
+	expect(rear.size()==89 and rear.all(func(sid):
+		var gate: Dictionary=added[sid].requires_state
+		return (sid.begins_with("engine_cradle/") or sid.contains("_front_stay") or sid.contains("_lower_bracket") or sid.contains("_manifold") or sid.contains("_pipe_clamp") or sid.begins_with("cable_guard") or sid in RUNS) and (gate==REAR_UP or REAR_UP in gate.get("all",[]))),"rear up for the cradle hardware, lower brackets, manifolds, lines, clamps, guard and front stays: "+str(rear))
 	expect(range(1,5).all(func(n):return needs("outer_hatch").has("outer_shell/bolt_%d"%n)) and needs("outer_hatch_pin").has("outer_hatch"),"and its hatch for its screws")
 	expect(range(1,5).all(func(n):return needs("inner_hatch").has("inner_shell/bolt_%d"%n)) and needs("inner_hatch_pin").has("inner_hatch"),"the hatch hangs on the fastened shell, then takes its pin")
 	for n in [1,2]:

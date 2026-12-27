@@ -141,7 +141,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,rail.active_assembly=="left_leg" and rail.can_construct(),"Select the left leg at the construction station.")
 		"leg_engine","left_calf":
 			_need(errors,rail.active_assembly=="left_leg" and rail._rear_up_next().is_empty(),"Roll the left leg rear up.")
-			_need(errors,model.milestone("left_leg","engine_cradle_secured") and THIGH_RUNS.all(func(sid):return not model.assemblies.left_leg.slots[sid].is_empty()),"Fit the engine cradle and thigh lines.")
+			_need(errors,model.milestone("left_leg","engine_cradle_secured") and model.milestone("left_leg","cable_guard_secured") and THIGH_RUNS.all(func(sid):return not model.assemblies.left_leg.slots[sid].is_empty()),"Fit the engine cradle and thigh lines.")
 			_location(errors,"leg_engine_2","support:engine_stand")
 			_need(errors,model.milestone("leg_engine_2","ready"),"Finish the lower engine.")
 			if stage=="leg_engine":
@@ -763,9 +763,15 @@ const THIGH_RUNS := ["outer_hoses","propellant_pipes","hydraulic_pipes","thigh_h
 const PIPE_CLAMPS := ["upper_pipe_clamp","lower_pipe_clamp","rear_pipe_clamp"]
 ## The left thigh's pipes, hoses and harness, the leg rear up and both knee cylinders in, and
 ## what is joined at their ends up there, each from the walkway it shows from.
-func _thigh_runs() -> String:
+func _thigh_runs(from_walkways: bool = true) -> String:
 	_fill("left_leg",THIGH_RUNS+_slots("left_leg",PIPE_CLAMPS))
-	return _join_couplings("left_leg",true)
+	var error:=_join_couplings("left_leg",from_walkways)
+	if not error.is_empty():return error
+	_fill("left_leg",["crossover_harness"])
+	error=_join_couplings("left_leg",from_walkways)
+	if not error.is_empty():return error
+	_fill("left_leg",_slots("left_leg",["cable_guard"]))
+	return "" if game.model.milestone("left_leg","cable_guard_secured") else "Bolt the cable guard over the pipes and harness."
 
 ## Every end of `owner`'s fitted pipes, hoses and leads that can be joined as the leg lies.
 func _join_couplings(owner: String, from_walkways: bool = false) -> String:

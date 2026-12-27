@@ -19,6 +19,7 @@ const PART := {"nut":"Loosen","push":"Pull off","plug":"Unplug","ring":"Turn bac
 var specs: Dictionary = {}
 var made: Dictionary = {}
 var nodes: Dictionary = {}
+var branches: Dictionary = {}
 ## 0 undone to 1 home, as drawn. A nut is made only when it is home.
 var drawn: Dictionary = {}
 var held := ""
@@ -52,6 +53,17 @@ func setup(workshop: Node3D, definitions: Dictionary) -> void:
 		var voice:=AudioStreamPlayer3D.new();voice.unit_size=4;voice.max_distance=30;visual.add_child(voice)
 		nodes[id].voice=voice
 		if spec.kind=="nut":EquipmentButton.set_hold_handler(visual,_hold.bind(id))
+	# The trunk stays on its clamps. Seating the knee crossover routes
+	# the shin branch into the turret and frees the upper igniter lead.
+	if specs.has("shin_collar"):
+		var source: Dictionary=game.source["LG-512__001"]
+		for piece in ["hank","x","ign_u_wait"]:
+			var parked: bool=piece=="hank"
+			var model:=VisualModels.model_node(data,"shin-services-parked" if parked else "shin-services",("LG-512__001_parked." if parked else "LG-512__001.")+piece)
+			var visual:=MeshInstance3D.new();visual.name="Shin_"+piece
+			visual.mesh=VisualModels.finished_mesh(model.mesh,source.transform.affine_inverse()*model.transform)
+			game.runtime.node("left_leg").add_child(visual)
+			branches[piece]=visual
 	game.model.changed.connect(sync)
 	sync()
 
@@ -60,6 +72,9 @@ func fitted(id: String, model: AssemblyModel = null) -> bool:
 	return not str(m.assemblies[specs[id].owner].slots[specs[id].slot]).is_empty()
 
 func sync() -> void:
+	for piece in branches:
+		branches[piece].transform=game.runtime.local_slot_pose("left_leg","harness")
+		branches[piece].visible=not game.model.assemblies.left_leg.slots.harness.is_empty() and (piece=="hank")!=fitted("shin_collar")
 	for id in specs:
 		if not fitted(id) and (made[id] or drawn[id]>0):made[id]=false;drawn[id]=0.0
 		nodes[id].root.visible=fitted(id)
@@ -83,11 +98,15 @@ func physics(delta: float) -> void:
 func point(id: String) -> Vector3:
 	return nodes[id].root.global_transform*(nodes[id].into*AssemblyRuntime.vec(specs[id].aim))
 
+func _covered(id: String, model: AssemblyModel) -> bool:
+	var spec: Dictionary=specs[id]
+	return spec.has("covered_by") and not model.assemblies[spec.owner].slots[spec.covered_by].is_empty()
+
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	for id in specs:
 		var spec: Dictionary=specs[id];var on: bool=was_made if id==held else made[id]
-		if not fitted(id) or not str(game.model.assemblies[spec.owner].parent).is_empty():continue
+		if not fitted(id) or _covered(id,game.model) or not str(game.model.assemblies[spec.owner].parent).is_empty():continue
 		var extra:={"point":point(id),"on_work":true,"verb":VERBS[spec.kind][int(on)],"allowed":([spec.owner]+game.runtime.descendants(spec.owner)).map(func(at):return game.runtime.node(at)).filter(func(node):return node!=null)}
 		if spec.kind=="nut":extra.merge({"input":"spin","drag_target":self})
 		result.append(control_entry(nodes[id].end,id,str(spec.label),.03,extra))
@@ -95,6 +114,7 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if not specs.has(action):return "Unknown coupling."
+	if _covered(action,game.model):return "Leave the %s connected."%str(specs[action].label).to_lower()
 	if game.paused:return "Resume before working the pipes."
 	var gate:=_pose_error(action)
 	return gate if not gate.is_empty() else game.hands.error(equipment_id)
@@ -173,6 +193,15 @@ func _show_hand(id: String) -> void:
 ## Names the end still to join, for a part that waits for them all.
 func gate_refusal(reason: String) -> String:
 	var open: Array=specs.keys().filter(func(id):return fitted(id) and not made[id])
+	# The two rear-up covers wait only for the connections worked up
+	# there. Keep the rig's own refusal until the leg is in position.
+	if reason=="Roll the leg rear up first.":
+		var rail=game.equipment.get_equipment("leg_rail")
+		if not rail.gate_refusal(reason).is_empty():return reason
+		open=open.filter(func(id):return not specs[id].get("front_up",false))
+		if open.is_empty():return reason
+		var spec: Dictionary=specs[open[0]]
+		return "%s the %s first."%[JOIN[spec.kind],str(spec.label).to_lower()]
 	return reason if open.is_empty() else _name_next(open,JOIN)
 
 func open_error(owner: String) -> String:
@@ -214,6 +243,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	if not Codec.same_keys(data,["version","made"]) or data.version!=1 or not Codec.same_keys(data.made,specs.keys()):return ["Invalid pipe coupling snapshot."]
 	for id in specs:
 		if not data.made[id] is bool:return ["Invalid pipe coupling state."]
+		if not data.made[id] and _covered(id,game.model if candidate==null else candidate):return ["A covered coupling is loose."]
 		if data.made[id] and not fitted(id,game.model if candidate==null else candidate):return ["A made coupling has no pipe."]
 	return []
 
