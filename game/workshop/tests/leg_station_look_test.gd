@@ -296,6 +296,10 @@ func handles(when: String, values: Dictionary) -> void:
 			held[arm]=arm.basis
 			var reach: float=float(spec.throw) if spec.type=="jog" else float(spec.notches[-1].angle)
 			if thrown!=0:arm.basis=Basis(Vector3.BACK,-deg_to_rad(thrown*reach))
+			if rail.kit.parts[id].has("lower"):
+				var linked: Node3D=rail.kit.parts[id].lower.arm
+				held[linked]=linked.basis
+				linked.basis=arm.basis
 		var mine: Array=_live(groups)+_live(others)
 		for id in rail.kit.parts:
 			for mesh in _handle_meshes(rail.kit.parts[id]):
@@ -343,7 +347,7 @@ func ghosts() -> void:
 	var spec: Dictionary=rail.spec
 	for cue in [["carriage:raise",station.carriage,Vector3(0,float(spec.tailstock.parked_axis)-float(spec.lying_y),0)],
 			["support:open",station.slides,Vector3(0,0,float(spec.tailstock.quill.open)-rail.tail_quill)],
-			["gallery_l:high",station.walkways[-1].deck,Vector3(0,float(spec.galleries.heights[2])-station.walkways[-1].deck.global_position.y,0)]]:
+			["gallery_l:high",station.walkways[-1].deck,Vector3(0,rail.gallery_high()-station.walkways[-1].deck.global_position.y,0)]]:
 		guide.machine=rail;guide.objective={"command":cue[0]};rail._refresh()
 		var moved: Vector3=rail.ghost.global_position-cue[1].global_position
 		expect(rail.ghost.visible and rail.ghost.get_child_count()>0 and moved.distance_to(cue[2])<.002,"%s: the ghost copies the drawn part at its stop, %s away"%[cue[0],str(moved)])

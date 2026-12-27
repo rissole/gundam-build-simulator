@@ -755,7 +755,7 @@ func _pelvis() -> String:
 ## A leg's crane trips after its foot, in order; the right leg's armour is not
 ## built yet.
 static func leg_trips(side: String) -> Array:
-	return ["shin","fork","spar","engine_cradle","inner_cheek","inner_shell","outer_shell"] if side=="left" else ["shin","fork","spar"]
+	return ["shin","fork","spar","engine_cradle","inner_cheek","inner_shell","outer_shell","shroud"] if side=="left" else ["shin","fork","spar"]
 
 ## Connections the player fills by hand: no crane or machine brings the part.
 ## `docked`: those fitted on the hanging leg (author_leg_armour.py `docked`).
@@ -864,6 +864,10 @@ func _leg_build(side: String, calf := false) -> String:
 	if not error.is_empty():return error
 	for task in trips:
 		var trip: String=task if side=="left" else "right_"+task
+		if task=="engine_cradle":
+			error=turn_rear_up(rail)
+			if not error.is_empty():return error
+			_fill(owner,_slots(owner,["rear_lug"]))
 		error=_transfer(trip)
 		if not error.is_empty():return error
 		# On a leg rear up the crane lets the load go before its bolts, and only what is fitted
@@ -872,7 +876,7 @@ func _leg_build(side: String, calf := false) -> String:
 		if rear_up:supply_rig(crane,false)
 		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up and not sid in THIGH_RUNS and sid!="lower_feeds" and not later.has(sid)))
 		error=_shut_latches(owner)
-		if error.is_empty() and rear_up:error=_knee_cylinders()
+		if error.is_empty() and task=="engine_cradle":error=_knee_cylinders()
 		if not error.is_empty():return error
 		if not crane.secured():return owner+" "+task+": Supplied structural fastening did not secure the load."
 		var braces=_equipment("joint_restraints")
@@ -881,7 +885,7 @@ func _leg_build(side: String, calf := false) -> String:
 			error=command(braces,"engage:"+fixture.id)
 			if not error.is_empty():return error
 		error=_park()
-		if error.is_empty() and rear_up and side=="left":
+		if error.is_empty() and task=="engine_cradle":
 			error=_thigh_runs()
 			for gallery in ["gallery_l","gallery_r"]:
 				if error.is_empty():error=gallery_to(rail,gallery,1)

@@ -196,6 +196,15 @@ func throw_lever(x: float) -> String:
 	_sync_moving();_refresh()
 	return ""
 
+## The rear closures sit higher than the engine cradle. Both side shells
+## arrive front up with the walkways down. They stay fitted from then on,
+## so the stroke cannot change in mid-ride or when the shroud lands.
+func gallery_high() -> float:
+	if active_assembly=="left_leg" and game!=null and game.model!=null:
+		var slots: Dictionary=game.model.assemblies.left_leg.slots
+		if not str(slots.get("outer_shell","")).is_empty() and not str(slots.get("inner_shell","")).is_empty():return 4.35
+	return float(spec.galleries.heights[2])
+
 ## Moves one gallery to STOW (0), LOW (1) or HIGH (2).
 func throw_gallery(side: String, stop: int) -> String:
 	var error: String=action_error(side)
@@ -1003,7 +1012,7 @@ func snapshot_pose(state: Dictionary) -> Dictionary:
 		var carrier=_carrier()
 		if carrier!=null and carrier.has_method("pallet_frame") and (not carrier.has_method("holds_pallet") or carrier.holds_pallet()):pallet=carrier.pallet_frame()
 	return {"frame":frame,"holder":holder,"hand":-1 if state.lane=="left" else 1,"release":state.release,"bogie_x":state.index_x,"bogie_z":state.travel_z,
-		"table_x":state.index_x if absf(float(state.travel_z)-float(spec.home_z))<=EPS else _table_x(state),"galleries":[state.gallery_l,state.gallery_r],
+		"table_x":state.index_x if absf(float(state.travel_z)-float(spec.home_z))<=EPS else _table_x(state),"galleries":[state.gallery_l,state.gallery_r],"gallery_high":gallery_high(),
 		"tail":{"axis":tail_axis,"quill":state.tail_quill,"roll":state.roll_deg},"head":{"travel":state.headstock,"axis":axis,"roll":state.roll_deg},
 		"towers":towers,"pallet":pallet,"rams":_rams_out()}
 
@@ -1146,7 +1155,7 @@ func _travel_scale(field: String) -> float:
 		"release":return 1.0
 		"headstock":return 4.0
 		"tail_carriage":return float(spec.tailstock.parked_axis)-float(spec.lying_y)
-		"gallery_l","gallery_r":return 1.7
+		"gallery_l","gallery_r":return gallery_high()-float(spec.galleries.heights[1])
 	return 1.0
 
 ## Holder members each joint moves (by id prefix); a sweep checks only those.

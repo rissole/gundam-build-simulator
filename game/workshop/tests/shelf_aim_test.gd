@@ -10,7 +10,7 @@ const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hi
 	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[434,21,504],
 	"core_shell":[343,18,364],
 	# The long engine feed pair takes the next leg shelf.
-	"legs":[316,0,336],
+	"legs":[392,0,420],
 	# As stocked (EN3), without what begins a build; the wrong ones are looks from aside across its narrow ring slots.
 	"leg_engine":[551,35,644]}
 const DEEP = ["hip_1","hip_2","limbs_torso","core_shell","legs"]

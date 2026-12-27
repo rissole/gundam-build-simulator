@@ -136,6 +136,7 @@ func run() -> void:
 	for task in ["fork","spar","engine_cradle","inner_cheek","inner_shell"]:
 		if not await supply_member("left_leg",task):finish("LEG_RIG_INPUT");return
 	if not await outer_shell():finish("LEG_RIG_INPUT");return
+	if not await supply_member("left_leg","shroud"):finish("LEG_RIG_INPUT");return
 	var cylinders: String=stages.complete("hip_cylinders_a")
 	expect(cylinders.is_empty() and game.model.milestone("left_leg","structural_ready"),"supplied: the leg is built and the left cylinders made: "+cylinders)
 	finish("LEG_RIG_INPUT")

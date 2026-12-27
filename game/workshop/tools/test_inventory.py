@@ -262,6 +262,10 @@ ROUTINE = (
     'foot_rig_crane_input_test',  # The foot rig stopped by the crane on the right leg's dock: its refusal lights the crane teleporter, whose E clears it (2026-12-26).
     'coil_strap_tilt_input_test',  # A coil strap's seat under the winding from every place along the bench: it asks for the tilt, lights the wheel and then fits (2026-12-26).
     'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
+    'bridge_input_test',  # A bridge across the shroud, a rail each flank, final turnover and transfer to the clamps.
+    'shroud_input_test',  # Second turnover, shroud flown and released, both pairs through the recessed holes at HIGH.
+    'walkway_recovery_input_test',  # Bring the taller rear-closure walkways down again from the stair head.
+    'rear_lug_input_test',  # Turn rear up, ride the rear hip lug up, fit both bolts and return to LOW before the cradle.
     'manifold_input_test',  # The feed manifold, the outer hoses and the inner lower knee bracket ridden up to HIGH and fitted by hand, the leg rear up.
     'thigh_lines_input_test',  # The thigh pipes and harness carried up to LOW and pushed in by hand, the harness off and on again.
     'lower_feeds_input_test',  # V14 from the parts hall to the parked position behind the shin.
@@ -412,6 +416,10 @@ STAGED = {
     'coil_strap_tilt_input_test': 'core_coils',
     'adapter_stand_input_test': 'actuator',
     'keel_manifold_input_test': 'hip_frame',
+    'bridge_input_test': 'left_calf',
+    'shroud_input_test': 'left_calf',
+    'walkway_recovery_input_test': 'left_leg_dock',
+    'rear_lug_input_test': 'left_leg_build',
     'manifold_input_test': 'left_leg_build',
     'thigh_lines_input_test': 'left_leg_build',
     'knee_feed_input_test': 'left_leg_build',
@@ -506,13 +514,13 @@ CUE_WALKS = {
     'cue_hip_armour': 'hip_armour',
     'cue_pelvis': 'pelvis',
     'cue_left_leg_build_1': 'left_leg_build:1:12',
-    'cue_left_leg_build_2': 'left_leg_build:13:24',
-    'cue_left_leg_build_3': 'left_leg_build:25:34',
-    'cue_left_leg_build_4': 'left_leg_build:35:44',
-    'cue_left_leg_build_5': 'left_leg_build:45:48',
-    'cue_left_leg_build_6': 'left_leg_build:49:50',
-    'cue_left_leg_build_7': 'left_leg_build:51:54',
-    'cue_left_leg_build_8': 'left_leg_build:55:9999',
+    'cue_left_leg_build_2': 'left_leg_build:13:25',
+    'cue_left_leg_build_3': 'left_leg_build:26:35',
+    'cue_left_leg_build_4': 'left_leg_build:36:45',
+    'cue_left_leg_build_5': 'left_leg_build:46:49',
+    'cue_left_leg_build_6': 'left_leg_build:50:51',
+    'cue_left_leg_build_7': 'left_leg_build:52:55',
+    'cue_left_leg_build_8': 'left_leg_build:56:9999',
     'cue_left_calf_1': 'left_calf:1:3',
     'cue_left_calf_2': 'left_calf:4:8',
     'cue_left_calf_3': 'left_calf:9:10',
@@ -520,7 +528,9 @@ CUE_WALKS = {
     'cue_left_calf_5': 'left_calf:13:15',
     'cue_left_calf_6': 'left_calf:16:18',
     'cue_left_calf_7': 'left_calf:19:20',
-    'cue_left_calf_8': 'left_calf:21:9999',
+    'cue_left_calf_8': 'left_calf:21:23',
+    'cue_left_calf_9': 'left_calf:24:26',
+    'cue_left_calf_10': 'left_calf:27:9999',
     'cue_hip_cylinders_a': 'hip_cylinders_a',
     'cue_left_leg_dock_1': 'left_leg_dock:1:10',
     'cue_left_leg_dock_2': 'left_leg_dock:11:9999',

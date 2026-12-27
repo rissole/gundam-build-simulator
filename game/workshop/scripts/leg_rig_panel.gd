@@ -100,12 +100,15 @@ static func build(rail) -> void:
 	# ④ A selector on a block bolted to each deck just past the stair head; you
 	# stand on the deck beside it, between the block and the outer rail (0.85 m
 	# of deck: the stand clears both). Back STOW, upright LOW, forward HIGH.
+	# Above the cradle stop the stair no longer sees the lever over the lip.
+	# The same selector has a linked grip under the inner beam for the descent.
 	for side in ["walkway_l","walkway_r"]:
 		var s: float=-1.0 if side=="walkway_l" else 1.0
 		var deck_mount=_mount(rail,"WalkwayLeverMount_"+side.right(1))
 		rail.set_meta(side,deck_mount)
 		var root=Vector3(0,.55,0)
 		kit.add({"id":side,"type":"selector","label":"Walkway lever","mount":deck_mount,"at":root,"basis":Basis(Vector3(0,0,1),Vector3.UP,Vector3(-1,0,0)),
+			"under_grip":Vector3(0,-.82,-s*.17),"under_above":float(spec.galleries.heights[2]),
 			"notches":[{"angle":-25.0},{"angle":0.0},{"angle":25.0}],"stand_offset":Vector3(s*.35,0,0),"stand_on_mount":true,
 			"lamp":true})
 	# ⑤ The leg cart's drive bar over its step: you ride facing the bay, so the
@@ -208,7 +211,7 @@ static func sync(rail) -> void:
 	for side in ["walkway_l","walkway_r"]:
 		if not rail.has_meta(side):continue
 		var value: float=rail.gallery_l if side=="walkway_l" else rail.gallery_r
-		var deck: float=lerpf(g.heights[1],g.heights[2],clampf(value-1,0,1))
+		var deck: float=lerpf(g.heights[1],rail.gallery_high(),clampf(value-1,0,1))
 		var s: float=-1.0 if side=="walkway_l" else 1.0
 		(rail.get_meta(side) as Node3D).global_position=Vector3(rail.index_x+s*WALKWAY_LEVER.x,deck,WALKWAY_LEVER.z)
 	for lane in ["left","right"]:

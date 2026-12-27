@@ -19,6 +19,7 @@ const FRONT_HOLES:=3
 ## What stands round the cradle and the knee manifold.
 const REAR:=AABB(Vector3(-2.6,.8,-2.6),Vector3(5.2,6.6,5.2))
 var flown_saves:=0
+var check_fit_cues:=false
 var scene: Array
 
 func run() -> void:
@@ -145,14 +146,15 @@ func on_deck(side: String, height: float) -> bool:
 	return absf(at.y-height)<.05 and (at.x<rail.index_x)==(side=="l") and game.player.is_on_floor()
 
 ## The walkway's lever, from where the player stands: aimed at, held, moved to its notch, let go.
-func throw_walkway(side: String, notch: int, label: String) -> bool:
+func throw_walkway(side: String, notch: int, label: String, from_below := false) -> bool:
 	var id: String="walkway_"+side
 	driver.look(control(rail,"kit:"+id).point);await frames(1)
 	var p: Dictionary=prompt()
 	expect(game.target.get("action","")=="kit:"+id and p.key=="Hold E" and p.verb=="Move","%s: the lever is at hand where the player stands, got %s"%[label,_said(p)])
 	driver.key(KEY_E);await frames(1)
 	var spec: Dictionary=rail.kit.specs[id]
-	await look_to(handle_frame(rail,id)*(Basis(Vector3.BACK,-deg_to_rad(float(spec.notches[notch].angle)))*Vector3(0,float(spec.length),0)),24)
+	var pivot: Transform3D=rail.kit.parts[id].lower.root.global_transform if from_below else handle_frame(rail,id)
+	await look_to(pivot*(Basis(Vector3.BACK,-deg_to_rad(float(spec.notches[notch].angle)))*Vector3(0,float(spec.length),0)),24)
 	await frames(24);await let_go()
 	await travel(700,at_rest)
 	expect(rail.get("gallery_"+side)==float(notch),"%s: the walkway gets there (%.2f) %s"%[label,rail.get("gallery_"+side),rail.blocked_reason])
@@ -171,6 +173,12 @@ func bracket_bolts(bracket: String) -> bool:
 ## held up in front of the player, which hides its own seat).
 func walked_fit(sid: String, enough: int = 10, settle_ticks: int = 3) -> bool:
 	var here: Vector3=game.player.global_position
+	if check_fit_cues:
+		driver.look(here+Vector3(0,1.63,-3));await frames(3)
+		var guide=game.manual_placement_guidance
+		var glow: Color=guide.material.get_shader_parameter("glow_color")
+		var targets: Array=guide.placements().map(func(goal):return goal.get("sid",""))
+		expect(sid in targets and glow.is_equal_approx(Color(game.SNAP_DISTANT_COLOR,1.0)) and guide.component_ghosts.any(func(ghost):return ghost.visible),sid+" shows in amber before aiming: "+str(targets))
 	var within:=floor_places(sid);var stands: Array=within.filter(func(feet):return enough==0 or open_view(feet,sid,scene))
 	print("REAR_UP_SIGHT %s %d of %d places"%[sid,stands.size(),within.size()])
 	expect(not stands.is_empty() and stands.size()>=enough,"%s shows from this floor: %d of %d places in reach, standing"%[sid,stands.size(),within.size()])
@@ -179,6 +187,7 @@ func walked_fit(sid: String, enough: int = 10, settle_ticks: int = 3) -> bool:
 		game.set_process(false);await driver.walk(feet,240,.05,2);game.set_process(true)
 		driver.look(game.components.slot_point(LEG,sid));await frames(settle_ticks)
 		if game.target.get("sid","")!=sid:continue
+		if check_fit_cues:expect(game.ghost.visible and game.ghost_material.albedo_color.is_equal_approx(game.SNAP_READY_COLOR),sid+" turns green before the click")
 		driver.click();await frames(2)
 		if filled(sid):return true
 	expect(false,"%s goes in from where the player walked to: %s %s"%[sid,game.player.global_position,str(game.hud.target_label.text)])

@@ -183,7 +183,7 @@ def document():
         if groups:
             work["objectives"] = [operate(c, completed_by=done) for c in up] + [operate(f"gallery_{side}:high", hide_when_met=True, completed_by=done) for side in galleries] + [dict(op="fit", slots=list(g)) for g in groups]
             if step.startswith("C05"):
-                work["objectives"] += [operate(f"gallery_{side}:low", requires_state=done, completed_by=dict(any=[dict(machine="leg_rail", state=dict(roll=0)), dict(owner="pelvis", slot=OWNER)])) for side in galleries]
+                work["objectives"] += [operate(f"gallery_{side}:low", requires_state=done, completed_by=dict(any=[dict(machine="leg_rail", state=dict(roll=0)), dict(owner="pelvis", slot=OWNER), dict(owner=OWNER, slot="outer_shell")])) for side in galleries]
         else:
             from author_crane_ride import ride_pickup, ride, phase
             task = ids[0]
