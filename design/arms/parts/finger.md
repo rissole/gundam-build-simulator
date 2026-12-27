@@ -1,6 +1,6 @@
 # Finger, four of the same but for one part
 
-**107 pieces, 31 part numbers, 12 pages, 12 minutes, about 150 kg each.** Files: [finger.py](finger.py), [parts list](finger.csv), [apart](finger-apart.jpg), [together](finger-together.jpg). AR-541..566. Drawn straight, in the place of the third finger (f +0.14).
+**107 pieces, 31 part numbers, 12 pages, 12 minutes, about 152 kg each.** Files: [finger.py](finger.py), [parts list](finger.csv), [apart](finger-apart.jpg), [together](finger-together.jpg). AR-541..567. The Ø16 shaft takes the wider AR-567 ring, Ø26 × 1.2 mm. The chest’s R-16 has a smaller outside diameter. Drawn straight, in the place of the third finger (f +0.14).
 
 **How it works.** Every knuckle has the same small drive, inside the segment that moves. A **motor** the size of a fist turns a **small gear**, that turns a brass **worm gear**, and the **worm** under it climbs round a toothed bronze **quadrant** on the segment behind. The worm can turn the quadrant's segment, but the segment can't turn the worm, so a finger holds without power. Knuckles run on pins in **bronze bushes**; a **sensor** counts the holes in the gear.
 
@@ -47,4 +47,4 @@ The first finger teaches the drive three times over. After it, pages 1 to 4 can 
 - The worm climbs 4.8°, so it holds only while friction stays above 0.083. Greased steel on bronze has about 0.1: little to spare.
 - No stop of its own at 0°; at 90° the motor stops by the sensor's count. Slack of the lead is not modelled.
 - The side cheeks' windows are in the solids but the drawings don't show holes.
-- The palm's side of page 12 isn't checked: there is no palm yet.
+- The [palm checks](palm.md) sample page 12 on all four real seats, with the root curled 90° and the other joints straight. Confirm support on the cart, tool reach and final cable flex on the mast.

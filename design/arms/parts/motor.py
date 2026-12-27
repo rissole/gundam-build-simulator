@@ -143,36 +143,166 @@ PAGES = [G("block", "Bearing block", "press", "", "Two bearings go into a steel 
   G("nose", "Nose and seals", "seal", "Fit the cover strip first.", "The rod comes out through a black nose"),
   G("eye", "Rod eye, and a first run", "run", "Fit the nose first.", "On the bench plug the rod runs out 0.29 and back; pull the plug half way and it stands still", extra=30)]
 FITS = [("AR-101", "R-52", "the ring stands in its groove"), ("AR-108", "AR-105", "teeth"), ("AR-108", "AR-115", "teeth"), ("OR-115", "AR-142", "squeezed"), ("OR-115", "AR-135", "squeezed"), ("AR-114", "AR-140", "contacts"), ("AR-138", "AR-140", "contacts"), ("AR-138", "AR-114", "contacts"), ("AR-138", "AR-137", "contacts"), ("AR-134", "AR-144", "lip"), ("AR-134", "AR-145", "lip")]
-SUB = Sub("motor", "Shoulder motor", (101, 149), (-.075, .075, -.075, .12, -.046, .867), PAGES, P, fits=FITS, moves=[("runs out 0.29", ROD, lambda t: (0, 0, .29*t))], view=(28, 8), units=3, down={"bench": (0, 0, 1)})
+# The nominal 290 mm stroke has setting travel inside each 24 mm switch
+# window. Check those two physical extremes as well as the working stroke.
+IN_STOP, OUT_STOP = -.0025, .2905
+SUB = Sub("motor", "Shoulder motor", (101, 149), (-.075, .075, -.075, .12, -.046, .867), PAGES, P, fits=FITS, moves=[("switch to switch", ROD, lambda t: (0, 0, IN_STOP+(OUT_STOP-IN_STOP)*t))], view=(28, 8), units=3, down={"bench": (0, 0, 1)})
 
 def tilt(d, w, tw, p):
     """A point of the arm (its own axes, ball's centre at 0) after leaning d degrees toward w and twisting tw."""
     q = kit._mv(turned(O, Z, -tw)[0], p); a = math.radians(w); return kit._mv(turned(O, (math.sin(a), -math.cos(a), 0), d)[0], q)
-def seat(g, d=0, w=0, tw=0):
+def seat(g, d=0, w=0, tw=0, drop=0):
     """Where motor g (0..2) stands, in the chest's axes: turn, shift, run-out; and how far its two balls lean from square on their pins, in degrees."""
-    ga = 100+80*g; A = pol(.46, ga, -.64); B = tilt(d, w, tw, pol(.34, ga+45, -1.50)); n = math.dist(A, B); v = tuple((b-a)/n for a, b in zip(A, B))
-    x = kit._unit(tuple(a-kit._dot(Y, v)*b for a, b in zip(Y, v))); R = tuple(zip(x, kit._cross(v, x), v))
-    pin = tilt(d, w, tw, pol(1, ga+45+90)); return R, A, n-.82, math.degrees(math.asin(abs(kit._dot(Y, v)))), math.degrees(math.asin(abs(kit._dot(pin, v))))
+    ga = 100+80*g; A = pol(.46, ga, -.64-drop); B = tilt(d, w, tw, pol(.34, ga+45, -1.50)); n = math.dist(A, B); v = tuple((b-a)/n for a, b in zip(A, B))
+    # Both eyes rotate together. Project both pin axes across the shaft,
+    # choosing the nearer of the two equivalent directions of the rod pin.
+    # The rod fork has less room than the chest fork. Splitting the angle
+    # exactly in half clips AR-160 at the forward limit of the rear motor.
+    pin = tilt(d, w, tw, pol(1, ga+45+90))
+    x = kit._unit(tuple(a-kit._dot(Y, v)*b for a, b in zip(Y, v)))
+    y = kit._cross(v, x)
+    if kit._dot(pin, x) < 0:
+        pin = neg(pin)
+    angle = math.degrees(math.atan2(kit._dot(pin, y), kit._dot(pin, x)))
+    R = kit._mm(tuple(zip(x, y, v)), turned(O, Z, .53*angle)[0])
+    return R, A, n-.82, math.degrees(math.asin(abs(kit._dot(Y, v)))), math.degrees(math.asin(abs(kit._dot(pin, v))))
 def placed(keys, R, A, out): return [kit.Placed(q.piece, tuple(a+b for a, b in zip(kit._mv(R, tuple(q.off[i]+(out if i == 2 and q.key in ROD else 0) for i in range(3))), A)), kit._mm(R, q.rot), q.key) for p in P if p.pn in keys for q in p.placed]
-OUTSIDE = {"AR-126", "AR-127", "AR-128", "AR-101", "AR-135", "AR-139", "AR-142", "AR-134", "AR-146", "H-08025@guide", "H-08025@nose"}
+OUTSIDE = {"AR-126", "AR-127", "AR-128", "AR-101", "AR-135", "AR-139", "AR-140", "AR-141", "AR-142", "AR-134", "AR-146", "H-08025@guide", "H-08025@nose"}
 # the shoulder ball's range (direction.md): from the delivered 15 degrees up to 15 further out, 10 forward or back, never toward the chest, 15 in all, twisted 5
 POSES = [(math.hypot(o, f), math.degrees(math.atan2(f, o)), t) for o in (0, 5, 10, 15) for f in (-10, -5, 0, 5, 10) for t in (-5, 0, 5) if math.hypot(o, f) <= 15]
+# Additional extrema missed by the 5-degree grid. On the forward edge the
+# forward component is 10 degrees. On the outward arc the full lean is 15.
+POSES += [(10/math.sin(math.radians(71.7)), 71.7, 5), (15, -14.8, -5),
+          (15, -41.8, -5), (15, 41.8, -5)]
+def ball_seats(g, pose, R, A, out):
+    """Two centres and bore axes. The swivel balls stay coaxial with the
+    pins while the two eye housings follow the actuator body's rotation."""
+    shaft = kit._mv(R, Z)
+    rod = tuple(a+(.82+out)*d for a, d in zip(A, shaft))
+    return ((A, Y), (rod, tilt(*pose, pol(1, 235+80*g))))
+
+
+def pin_clearance(g, pose):
+    """Minimum radial room for either 40 mm pin through its tilted eye.
+    The projected cylinder has a major radius of 20/cos mm and its centre
+    walks 8*tan mm at either face of the 16 mm thick eye."""
+    R, A, out, *_ = seat(g, *pose)
+    axis = kit._mv(R, X)
+    room = []
+    for _, pin in ball_seats(g, pose, R, A, out):
+        cosine = abs(kit._dot(axis, pin))
+        sine = math.sqrt(max(0, 1-cosine**2))
+        room.append(.039-(.020+.008*sine)/cosine)
+    return min(room)
+
+
+DELIVERY_DROP = .020
+
+
+def delivery(g, drop=DELIVERY_DROP):
+    """Park the eye directly below its fork during the 1.13 m socket entry.
+    The upper ball faces the pin. The lower ball stays on its own pin."""
+    R, A, out, *_ = seat(g, drop=drop)
+    assert IN_STOP <= out <= OUT_STOP
+    pieces = placed(OUTSIDE, R, A, out)
+    ball = next(p for p in P if p.pn == "AR-129")
+    for position, axis in ball_seats(g, (0, 0, 0), R, A, out):
+        axes = tuple(zip(axis, kit._cross(Z, axis), Z))
+        pieces.append(kit.Placed(ball, position, axes))
+    return pieces
+
+
+def mounts(so, W, origin, bone):
+    """Measure the actual pins through both swivel balls, not a proxy fork."""
+    top = [q for p in so.P if p.pn.startswith("CH-837@") for q in p.placed]
+    bottom = [q for p in bone.P if p.pn == "AR-163" for q in p.placed]
+    assert len(top) == len(bottom) == 3
+    hits = set()
+    for g in range(3):
+        balls = delivery(g, drop=0)[-2:]
+        for index, (ball, pins) in enumerate(zip(balls, (top, bottom))):
+            for depth in (-.030, 0., .030):
+                for angle in range(0, 360, 45):
+                    def probe(r):
+                        y, z, _ = pol(r, angle)
+                        pt = ball.put((depth, y, z))
+                        at = pt if index else tuple(a+b for a,b in zip(kit._mv(W, pt), origin))
+                        return max(pin.depth(at) for pin in pins), ball.depth(pt)
+                    inside, bore = probe(.0199)
+                    outside, metal = probe(.0201)
+                    if min(inside, -bore, -outside, metal) <= 0:
+                        hits.add((g, "upper" if index == 0 else "lower"))
+    print("FAIL" if hits else "ok  ", "six 40 mm pin seats in both sets of swivel balls", sorted(hits))
+    return sorted(hits)
+
+
+def approach():
+    """Check the three actuator assemblies in transit, then lift all three
+    eyes through the final 20 mm on the rod ends. No chest pins until seated."""
+    import bone, ring
+    so, W, origin = bone.chest()
+    present = [q for part in bone.receivers(so) if part.page != "pins" and part.pn != "CH-825"
+               for q in part.placed]
+    frame = [q for part in [*bone.P, *ring.P] if part.pn not in bone.PINS
+             for q in part.placed]
+    # The A5 toes take up 10 mm below the lugs. Their raised stops bear
+    # against the outer ends of the lugs and must clear the bone on entry.
+    hits = set()
+    for sign in (-1, 1):
+        lo, hi = sorted((sign*.24, sign*.72))
+        frame.append(kit._Wall(box(.115, .150, lo, hi, -.93, -.835), "crane toe sweep"))
+        inner, outer = sorted((sign*.33, sign*.72))
+        stop = kit._Wall(box(.115, .150, inner, outer, -.87, -.835), "toe stop")
+        for part in bone.P:
+            for q in part.placed:
+                if kit.meet(q, stop, budget=1500):
+                    hits.add((sign, q.key, stop.key, 0))
+    for index in range(10, -1, -1):
+        drop = DELIVERY_DROP*index/10
+        others = []
+        for g in range(3):
+            group = delivery(g, drop)
+            for q in group:
+                for b in frame+others:
+                    if kit.meet(q, b, budget=500):
+                        hits.add((g, q.key, b.key, round(drop, 4)))
+                m = q.moved((W, origin))
+                stations = range(96) if index == 10 else [0]
+                for i in stations:
+                    offset = so.D(1.13*i/95)
+                    for b in present:
+                        if kit.meet(m, b, offset, 500):
+                            hits.add((g, q.key, b.key, round(drop, 4)))
+            others.extend(group)
+    print("FAIL" if hits else "ok  ", "motor entry, crane toes, drive and final eye extension", sorted(hits)[:12])
+    return sorted(hits)+mounts(so, W, origin, bone)
+
+
 def more():
-    import importlib.util; bad = []
+    import bone, ring
+    bad = approach()
     def say(name, hits): print(f"{'FAIL' if hits else 'ok  '} {name}"+(f" ({len(hits)}): "+", ".join(sorted(hits)[:10]) if hits else "")); bad.extend(hits)
-    ok = [p for p in POSES if all(-.0025 <= seat(g, *p)[2] <= .2905 for g in range(3))]; print(f"{len(ok)} of {len(POSES)} leans keep all three within 0.82..1.11; shortest needed {.82+min(seat(g, *p)[2] for p in POSES for g in range(3)):.3f}; not reached (lean, toward, twist; toward 180 is the chest):", [p for p in POSES if p not in ok])
-    runs = [seat(g, *p) for p in ok for g in range(3)]; print(f"run-out {min(r[2] for r in runs):+.3f} to {max(r[2] for r in runs):+.3f}; ball leans on the chest's pin up to {max(r[3] for r in runs):.0f} deg, on the bone's up to {max(r[4] for r in runs):.0f}")
-    say("every lean outwards, forwards and backwards is reached", {str(p) for p in POSES if p not in ok and math.cos(math.radians(p[1])) > -.01})
+    ok = [p for p in POSES if all(IN_STOP <= seat(g, *p)[2] <= OUT_STOP for g in range(3))]
+    say(f"{len(ok)} of {len(POSES)} leans within switch travel", {str(p) for p in POSES if p not in ok})
+    runs = [seat(g, *p) for p in POSES for g in range(3)]
+    print(f"pin centres {.82+min(r[2] for r in runs):.6f} to {.82+max(r[2] for r in runs):.6f} m")
+    print(f"shaft to square on the chest pin up to {max(r[3] for r in runs):.1f} deg, on the bone pin up to {max(r[4] for r in runs):.1f}")
+    clear = {(g, pose): pin_clearance(g, pose) for g in range(3) for pose in POSES}
+    say(f"both pins clear the tilted eyes by at least {min(clear.values())*1000:.2f} mm",
+        {str(key) for key, room in clear.items() if room <= 0})
+    # The centre of the travelling magnet must still cross each active window.
+    switches = next(p for p in P if p.pn == "AR-137").placed
+    magnet = next(p for p in P if p.pn == "AR-133").placed[0]
+    mid = (magnet.lo[2]+magnet.hi[2])/2
+    say("magnet reaches both switches", {f"{mid+stop:.5f} m" for switch, stop in zip(switches, (IN_STOP, OUT_STOP), strict=True)
+                                         if not switch.lo[2] < mid+stop < switch.hi[2]})
     hit = set()
     for p in ok:
         S = [placed(OUTSIDE, *seat(g, *p)[:3]) for g in range(3)]
         for i, j in ((0, 1), (1, 2), (0, 2)): hit |= {f"{a.key}/{i} into {b.key}/{j}" for a in S[i] for b in S[j] if kit.meet(a, b, budget=150)}
     say("motors clear each other", hit)
-    if os.path.exists(os.path.join(kit.HERE, "bone.py")): import bone; B = [q for p in bone.P for q in p.placed if q.lo[2] < -.45 and p.pn not in bone.PINS]; what = "bone.py"
-    else:                                                  # the bone as the README's plain blocks, until bone.py is there
-        block_ = lambda n, *q: kit._Wall(box(*q), n); what = "the README's plain blocks for the bone (bone.py isn't there yet)"
-        B = [kit._Wall(cyl(-.46, -.30, .11), "neck"), block_("upper box", -.15, .15, -.15, .15, -1.04, -.46), block_("lower box", -.15, .15, -.15, .15, -1.58, -1.04), block_("foot flange", -.25, .25, -.25, .25, -1.58, -1.55),
-             kit._Wall(rod((.15, 0, -1.07), X, .05, .26, m=30), "bracket"), kit._Wall(rod((.20, 0, -1.07), X, .36, .30, m=30), "cap"), *[block_(f"lifting lug {n}", .08, .20, *sorted((s*.15, s*.33)), -.86, -.78) for n, s in (("front", 1), ("rear", -1))]]
+    B = [q for part in [*bone.P, *ring.P] if part.pn not in bone.PINS
+         for q in part.placed if q.lo[2] < -.45]
     hit = {}
     for p in ok:
         BK = tuple(tilt(*p, e) for e in (X, Y, Z))         # from the chest's axes back to the arm's
@@ -180,17 +310,14 @@ def more():
             R, A, out, *_ = seat(g, *p)
             for m in placed(OUTSIDE, kit._mm(BK, R), kit._mv(BK, A), out):
                 for b in B:
-                    if kit.meet(m, b, budget=150): hit.setdefault(f"{m.key}/{g} into {b.key}", []).append(p)
-    say(f"motors clear {what}", {f"{k} in {len(v)} leans, first {v[0]}" for k, v in hit.items()})
-    f = os.path.join(kit.HERE, "..", "..", "torso", "chest", "parts", "sockets.py"); mine = sys.modules.pop("kit"); path = sys.path[:]; sys.path.insert(0, os.path.dirname(f))
-    try: sp = importlib.util.spec_from_file_location("sockets", f); so = importlib.util.module_from_spec(sp); sp.loader.exec_module(so)
-    finally: sys.path[:] = path; sys.modules["kit"] = mine
+                    if kit.meet(m, b, budget=1200 if m.key == "AR-146" else 150): hit.setdefault(f"{m.key}/{g} into {b.key}", []).append(p)
+    say("motors clear the bone, roll ring and drive", {f"{k} in {len(v)} leans, first {v[0]}" for k, v in hit.items()})
+    so, W, o = bone.chest()
     skip = set().union(so.of("pins"), so.of("ringhalf", "ringkeys", "ringlip"), so.of("hang"), {"CH-825"})-{"OR-754"}; C = [q for p in so.P for q in p.placed if q.key not in skip]; hit = set()
-    o = so.L(0, 0, 0); W = tuple(zip(*[tuple(a-b for a, b in zip(so.L(*e), o)) for e in ((0, 1, 0), (0, 0, 1), (-1, 0, 0))]))
     for p in ok:
         for g in range(3):
             R, A, out, *_ = seat(g, *p)
-            for m in placed(OUTSIDE, kit._mm(W, R), tuple(a+b for a, b in zip(kit._mv(W, A), o)), out): hit |= {f"{m.key}/{g} into {c.key} at {p}" for c in C if kit.meet(m, c, budget=150)}
+            for m in placed(OUTSIDE, kit._mm(W, R), tuple(a+b for a, b in zip(kit._mv(W, A), o)), out): hit |= {f"{m.key}/{g} into {c.key} at {p}" for c in C if kit.meet(m, c, budget=1200 if m.key == "AR-128" else 150)}
     say("motors clear the chest's C-bridge and ring", hit); return bad
 def numbers():
     lead, ratio = .010, 7; kw, rpm = 1.2, 3000; T = kw*1000/(rpm*2*math.pi/60)*ratio; eff = .35; F = T*2*math.pi*eff/lead

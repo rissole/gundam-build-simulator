@@ -1,6 +1,6 @@
 # Upper-body interfaces
 
-Last updated: 2026-12-25
+Last updated 2026-12-27
 
 The settled joints between chest, core, backpack, shoulders, neck and head at the
 [approved silhouette](../../models/silhouette-mannequin/README.md), with the chest 3.80 m deep as in the
@@ -82,7 +82,7 @@ close the 0.30 m gap at its sides with its own cheeks (|X| 0.76..1.20).
 | Back plates | Chest | Two plain plates, \|X\| 1.04..2.40, Z12.60..15.14, 0.10 thick, rear face on the outline above | One each side of the backpack (user, 2026-12-25) | 0.04 to the pads and to the chest's top | The middle stays open for the core; its cover comes with the backpack |
 | Front rail and ties | Chest | Rail \|X\| to 1.58, Y+0.96..+1.12, Z14.96..15.12. Ties Y+1.05..+1.12, ending at (±1.15, 12.60) and (±0.64, 15.04) | Flush with the frame front | 0.11 over the cockpit's way in, 0.12 from ties to hatch opening | Settled in the [chest build](chest/direction.md#settled-here) |
 | **5. Core dock** | — | [Above](#core-dock-settled-first-the-core-is-the-pilot) | — | — | No |
-| **6. Pauldron mount** | Arm | **No hinge: bolted to the arm, turning about the ball centre** | Four M20 at `C + t·u + 0.38e ± 0.11f`, t 0.60 and 0.75 | — | The user chose a rigid pauldron and rejected a hinged one (2026-10-20) |
+| **6. Pauldron mount** | Arm | **No hinge: bolted to the arm, turning about the ball centre** | Four M24 into [AR-173](../arms/parts/bone.md), along −e at `C + t·u + 0.30e ± 0.36f`, t 0.80 and 1.16 | — | The user chose a rigid pauldron and rejected a hinged one (2026-10-20) |
 | Pauldron shell | Arm | \|X\| 1.95..3.62, Y±0.95, Z13.30..15.50 | Half depth 0.82 at the inner rim, 0.95 at \|X\| 3.10; open inboard and below; wall 0.06 | 0.95 to the helmet | Front and rear faces can now be whole: the straight root needs no cut-outs |
 | Arm travel | Arm, chest stops | Splay 15..30°, forward and back ±10°, twist ±5°, all within 15° of rest | Pauldron reaches in to \|X\| 1.63, Y±1.03, up to Z15.62 | 0.05 to the chest deck, side frame and both wings; 0.65 to the helmet | Was 15..35°, ±15°, ±15°, 20°. The full range would cut the chest's back plates away |
 
