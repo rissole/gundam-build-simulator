@@ -137,6 +137,7 @@ func run() -> void:
 	commands["core_clamps"] = preload("res://scripts/core_clamps.gd").MANUAL_COMMANDS
 	commands["core_saddles"] = preload("res://scripts/core_saddles.gd").MANUAL_COMMANDS
 	commands["coil_winder"] = preload("res://scripts/coil_winder.gd").MANUAL_COMMANDS
+	commands["pump_drive"] = preload("res://scripts/pump_drive.gd").LABELS.keys()
 	commands["band_handle"] = preload("res://scripts/band_handle.gd").LABELS.keys()
 	commands["engine_crank"] = preload("res://scripts/engine_crank.gd").LABELS.keys()
 	commands["knee_ram"] = preload("res://scripts/knee_ram.gd").command_ids()

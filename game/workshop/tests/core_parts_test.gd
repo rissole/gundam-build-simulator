@@ -25,6 +25,8 @@ func models() -> void:
 	var odd: Array = []
 	var hardware := band_hardware()
 	var seated := 0
+	var pump_seats := 0
+	var pump_hardware := 0
 	var fitted_hardware := 0
 	var rebased := []
 	# The rest of the chest: ready for a shelf or a step, but nothing of it is among what the game loads.
@@ -46,18 +48,23 @@ func models() -> void:
 				var size: Array = kinds[record.family.to_lower()].collision_shapes[0].size
 				var gap: Vector3 = (mesh.get_aabb().size-Vector3(size[0],size[1],size[2])).abs()
 				if maxf(gap.x,maxf(gap.y,gap.z)) > .002:odd.append(uid)
-			if path == Core.BAND:
+			if path in [Core.BAND,Core.PUMP]:
 				# The importer keeps the parent pose as a reference. Mesh extraction
 				# must not bake that pose in and then apply it again at installation.
 				var piece: Dictionary = Core.model(record.model,path)[record.node]
 				if piece.pieces.size()!=1 or not piece.pieces[0].offset.is_equal_approx(Transform3D.IDENTITY) or not piece.pieces[0].mesh.get_aabb().is_equal_approx(mesh.get_aabb()):rebased.append(uid)
 				# Stock hardware has a single mesh at the origin for many different seats.
-				if hardware.has(uid):
+				if path==Core.PUMP:
+					if record.model not in ["boosters_pump","boosters_small_pump"]:
+						pump_hardware += 1
+						continue
+					pump_seats += 1
+				elif hardware.has(uid):
 					var seat: Transform3D = hardware[uid]
 					if sources[uid].transform.origin.distance_to(seat.origin)>SEAT or not sources[uid].transform.basis.is_equal_approx(seat.basis):off.append(uid)
 					fitted_hardware += 1
 					continue
-				seated += 1
+				else:seated += 1
 			# A copy the chest's file doesn't draw has its first one's node; its seat is the design's.
 			# The engine's are matched to its models' own copies, but for the hardware and the halves turned round.
 			if record.model in ["hardware","rest_hardware","turned","chest_hardware","thruster-unit"] or (path in [Core.CHEST,Core.REST] and record.node != uid):continue
@@ -70,7 +77,8 @@ func models() -> void:
 			if gap.length() > SEAT or not sources[uid].transform.basis.is_equal_approx(pose.basis):off.append(uid)
 	# Two kits of 53 pieces plus a fitted view for each of six split pins.
 	expect(seated==68 and fitted_hardware==44 and hardware.size()==44 and rebased.is_empty(),"the band loads 68 seated models and 44 hardware views in their own frames: "+str(rebased))
-	expect(sources.size() == 770+699+3776+406+2*(53+3) and bare.is_empty(),"every piece of the core, chest, calf engines and clamp bands draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
+	expect(pump_seats==108 and pump_hardware==114 and rebased.is_empty(),"both pumps load all pieces and six alternate views: "+str(rebased))
+	expect(sources.size() == 770+699+3776+406+2*(53+3+108+3) and bare.is_empty(),"every piece of the core, chest, calf engines, clamp bands and pumps draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
 	expect(odd.is_empty(),"every chest piece's mesh has its kind's size: %d %s"%[odd.size(),str(odd.slice(0,12))])
 	expect(off.is_empty(),"every seat lies on its model within 0.5 mm: %d %s"%[off.size(),str(off.slice(0,12))])
 	var seen := {}
@@ -205,6 +213,8 @@ func mounted_seats(core: Dictionary, model: AssemblyModel, order: Array) -> void
 		if build.has("parent"):runtime.mount(build.parent,build.slot,build.id)
 	var off: Array = []
 	var seated := 0
+	var pump_seats := 0
+	var pump_hardware := 0
 	for build in outside:
 		for slot in build.seats:
 			var uid: String = build.seats[slot]

@@ -3,6 +3,57 @@
 Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 
+## Booster pumps, 2026-12-27
+
+Load **Booster pumps** (`./play.command -- --stage=booster_pumps`). The chapter **Booster pumps** opens at STEP 1 OF 28. Stage text “Build and test both pumps on Workbench 3.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| STEP 1 OF 28 · Turbine wheel | Hang the turbine disc on stand E. Slide in twenty blades and snap on the blade ring. | Can you find the disc on the low shelf? |
+| STEP 2 OF 28 · Shaft | Pin the shaft to the turbine disc and drive the six screws. | Can you tell where the shaft pins enter? |
+| STEP 3 OF 28 · Middle frame | Fit the exhaust ring, shield and sleeve. Lower the frame over the shaft and fasten the feet. | Can you bring the frame to the stand without catching on the aisle? |
+| STEP 4 OF 28 · Bearings | Press the spacers and spring between the bearings. Fit the spring ring and speed sensor. | Can you see the ring open in the groove? |
+| STEP 5 OF 28 · Cold seal | Stack the cold seal and screw down the cover against the spring. | Does the spring compress visibly under the cover? |
+| STEP 6 OF 28 · Impellers | Slide the spacer between the impellers. Key the inducer to the shaft and tighten the locknut over the tab washer. | Can you see the turbine lift? |
+| STEP 7 OF 28 · Spin it | Spin the inducer one full turn. | Can you see the sensor blink while the rotor turns? |
+| STEP 8 OF 28 · Volute | Seat the seal and the dowels, then lower the volute around the impellers. | Is the seal visible below the impellers? |
+| STEP 9 OF 28 · Return ring | Fit the seal and pin the return ring halves between the impellers. | Can you tell which side receives each half? |
+| STEP 10 OF 28 · Upper housing | Fit the seal and bolt the upper housing through the volute. | Can you reach all eight screws with the stand controls? |
+| STEP 11 OF 28 · Inlet elbow | Seat the seal and inlet elbow. Swing the pipe over the front foot and fit the lock screw. | Can you see where to grip the pipe? |
+| STEP 12 OF 28 · Nozzle ring | Tilt the pump until the turbine faces up. Pin the nozzle ring and fit the copper ring. | Does the tilt wheel stop at the right orientation? |
+| STEP 13 OF 28 · Hot scroll | Bolt the hot scroll to the exhaust ring. | Is it clear where the scroll sits? |
+| STEP 14 OF 28 · Outlet pipe | Fit the outlet seal and pipe. Screw the clamp halves together. | Can you reach both screws on the pipe clamp? |
+| STEP 15 OF 28 · Turbine wheel | Hang the disc on stand F. Swap for a finished pump or sweep in the blades and snap on the ring. | Is the choice between Swap and the blade sweep clear? |
+| STEP 16 OF 28 · Shaft | Pin the shaft to the turbine disc and drive the six screws. | Does the second stand give enough room for the shaft? |
+| STEP 17 OF 28 · Middle frame | Fit the exhaust ring, shield and sleeve. Lower the frame over the shaft and fasten the feet. | Can you still see the frame seats with the first pump parked? |
+| STEP 18 OF 28 · Bearings | Press the spacers and spring between the bearings. Fit the spring ring and speed sensor. | Can you find the sensor seat in the frame? |
+| STEP 19 OF 28 · Cold seal | Stack the cold seal and screw down the cover against the spring. | Can you distinguish the carbon ring from the round seal? |
+| STEP 20 OF 28 · Impellers | Slide the spacer between the impellers. Key the inducer to the shaft and tighten the locknut over the tab washer. | Is the order of the two impellers and spacer clear? |
+| STEP 21 OF 28 · Spin it | Spin the inducer one full turn. | Does a partial spin resume as expected after loading? |
+| STEP 22 OF 28 · Volute | Seat the seal and the dowels, then lower the volute around the impellers. | Can you see the locating dowels? |
+| STEP 23 OF 28 · Return ring | Fit the seal and pin the return ring halves between the impellers. | Do the ring halves close between the impellers as expected? |
+| STEP 24 OF 28 · Upper housing | Fit the seal and bolt the upper housing through the volute. | Do the eight long screws have clear targets? |
+| STEP 25 OF 28 · Inlet elbow | Seat the seal and inlet elbow. Swing the pipe over the front foot and fit the lock screw. | Is the elbow stop clear before trying the lock screw? |
+| STEP 26 OF 28 · Nozzle ring | Tilt the pump until the turbine faces up. Pin the nozzle ring and fit the copper ring. | Can you see which end should face up? |
+| STEP 27 OF 28 · Hot scroll | Bolt the hot scroll to the exhaust ring. | Do the two pumps have enough clearance when you turn the stand? |
+| STEP 28 OF 28 · Outlet pipe | Fit the outlet seal and pipe. Screw the clamp halves together. | Do both pumps stay on their stands after loading? |
+
+New aisle name “Boosters” (aisle 8, BP).
+
+New stock labels “BP-101 · Turbine disc”, “BP-102 · Turbine blade”, “BP-103 · Blade ring”, “BP-104 · Shaft”, “D-08020 · Dowel 8×20”, “BP-106 · Exhaust ring”, “BP-107 · Heat shield”, “BP-105 · Hot seal sleeve”, “BP-108 · Middle frame”, “BP-109 · Hot seal ring”, “B-30062 · Bearing 30×62”, “BP-110 · Inner spacer”, “BP-111 · Outer spacer”, “BP-112 · Wave spring”, “R-62 · Spring ring Ø62”, “BP-113 · Speed sensor”, “BP-114 · Seal collar”, “BP-115 · Carbon ring”, “BP-132 · Seal spring”, “OR-072 · Round seal Ø72”, “BP-116 · Seal cover”, “BP-117 · Impeller”, “BP-118 · Impeller spacer”, “BP-119 · Inducer key”, “BP-120 · Inducer”, “BP-121 · Tab washer”, “BP-122 · Locknut”, “OR-218 · Round seal Ø218”, “BP-123 · Volute”, “BP-124 · Return ring half”, “BP-125 · Upper housing”, “H-08100 · Screw M8×100”, “OR-098 · Round seal Ø98”, “BP-126 · Inlet elbow”, “BP-127 · Nozzle ring”, “BP-128 · Copper ring”, “BP-129 · Hot scroll”, “BP-130 · Outlet pipe”, “BP-131 · Pipe clamp half”.
+
+Shared hardware labels “H-06016 · M6 × 16 screw” and “H-08025 · M8 × 25 screw”.
+
+New assembly and control names “Booster pump”, “booster pump”, “Finished pump”, “Inducer”, “Inlet elbow”. The second disc offers the existing “Swap” action.
+
+New control objectives “Spin the inducer”, “Turn the inlet elbow”, “Tilt the pump turbine up”.
+
+New refusals “Spin the inducer first.” “Turn the inlet elbow over the front foot.” “Tilt the pump turbine up.” “Leave the pump on the workbench.” “Finish the first pump.” “Fit the inlet elbow first.” “Fit the speed sensor and tighten the locknut.” The existing Swap errors “Return the %s to stock first.” and “Empty a pocket for the %s first.” also cover pump two.
+
+New stage checks “Clear Workbench 3 for the pump.” “Finish the pump on Workbench 3.” The save validator reports “Invalid pump position.”
+
+The existing compact backpack delivery follows both pumps. Normal loading discards incompatible older saves without a backup. All checks used isolated saves. Appearance and player experience remain unreviewed.
+
 ## Booster clamp bands, 2026-12-27
 
 Load **Booster clamp bands** (`./play.command -- --stage=booster_bands`). The page opens on STEP 1 OF 10. Chapter **Booster clamp bands**. Stage text “Build and pin the two clamp bands on the workbenches.”
@@ -129,6 +180,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
+- [Booster pumps](#booster-pumps-2026-12-27) has 28 open bench checks.
 - [Booster clamp bands](#booster-clamp-bands-2026-12-27) has ten open bench checks.
 
 - [Power core on its rig — 2026-12-25](#power-core-on-its-rig--2026-12-25): 4 open (lid clamps with a grip and two buttons, the crane's yoke, INSERT now glows; new text)

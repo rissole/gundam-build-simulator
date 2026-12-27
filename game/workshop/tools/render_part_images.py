@@ -7,7 +7,7 @@ node_offset re-bases the GLB mesh (fa02-identity-switch-plan.md §3.9). Kit
 materials (K.*) take the kit's base colours (robot_kit_finish.gd); the FA-01
 placeholders keep their own. A kind whose instance is still a placeholder draws
 a modelled FA-02 instance of the same kind when there is one.
-The power core's, the chest's and the calf engine's kinds bake from their models the same way.
+Core, chest, engine and booster parts bake from their models the same way.
 """
 import json, math, struct, sys
 from pathlib import Path
@@ -77,16 +77,17 @@ def bake(kind,gltf,binary,meshes):
     im=Image.new('RGBA',(size,size));draw=ImageDraw.Draw(im)
     for _,face,color in sorted(triangles,key=lambda t:t[0]):draw.polygon([(256+(p[0]-cx)*scale,256-(p[1]-cy)*scale) for p in face],fill=color)
     im.resize((192,192),Image.Resampling.LANCZOS).save(output/(kind+'.png'))
-bands_only = "--bands-only" in sys.argv
+only = {"--bands-only":"boosters/band.json", "--pumps-only":"boosters/pump.json"}
+selected = {path for flag,path in only.items() if flag in sys.argv}
 for kind,uid in source.items():
-    if bands_only:break
+    if selected:break
     name,node=nodes[uid];gltf,binary=glbs[name]
     offset=fs.record(uid)['node_offset']
     bake(kind,gltf,binary,[(node['mesh'],lambda p:tuple(a+b for a,b in zip(fs.rotate(offset['quaternion'],p),offset['position'])))])
 # The power core's, the chest's and the calf engine's kinds (author_core_parts.py, author_chest_parts.py, author_leg_engine.py), each from its own model node and, for a winding, its turns.
-count=0 if bands_only else len(source)
-for path in ('power-core/core-parts.json','chest/chest-parts.json','leg-engine/engine-parts.json','boosters/band.json'):
-    if bands_only and not path.startswith('boosters/'):continue
+count=0 if selected else len(source)
+for path in ('power-core/core-parts.json','chest/chest-parts.json','leg-engine/engine-parts.json','boosters/band.json','boosters/pump.json'):
+    if selected and path not in selected:continue
     core=json.loads((ASSETS/path).read_text());count+=len(core['parts'])
     files={name:read(ASSETS/path.removeprefix('res://assets/')) for name,path in core['models'].items()}
     first={}

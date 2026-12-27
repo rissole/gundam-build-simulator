@@ -433,9 +433,18 @@ func _on_plate() -> String:
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = BoxShape3D.new();query.shape.size = Vector3(area.size.x,STANDING,area.size.z)
 	query.transform = plate.global_transform*Transform3D(Basis.IDENTITY,Vector3(area.get_center().x,.02+STANDING/2,area.get_center().z))
-	query.exclude = _own();query.collision_mask = PhysicsLayers.WORLD | PhysicsLayers.LOOSE_PARTS | PhysicsLayers.ASSEMBLIES
+	query.exclude = _own();query.collision_mask = PhysicsLayers.WORLD | PhysicsLayers.ASSEMBLIES
+	var space := get_world_3d().direct_space_state
+	var hits := space.intersect_shape(query,32)
+	# Keep the floor out of the machinery check. Thin loose parts such as
+	# the 2.8 mm blade ring can lie entirely below its 20 mm clearance.
+	query.collision_mask = PhysicsLayers.LOOSE_PARTS
+	var extra := .02 - area.position.y
+	query.shape.size.y += extra
+	query.transform.origin.y -= extra/2
+	hits.append_array(space.intersect_shape(query,32))
 	var loose := "";var machine := ""
-	for hit in get_world_3d().direct_space_state.intersect_shape(query,32):
+	for hit in hits:
 		var body: CollisionObject3D = hit.collider
 		if body == carried_body() or _lies_on_plate(body):continue
 		var error := _refusal(body,-1,"")

@@ -65,9 +65,25 @@ class DeepAisles(unittest.TestCase):
         # Each deep aisle is shelved along both sides and across its end.
         for room in hall["deep"]:
             front = next(s for s in hall["sections"] if s["id"] == room["aisle"])
+            # Aisle 8 has no shallow half. One pitch clears the opening.
+            offset = blockout.COL if room["aisle"] == "booster_engines" else 0
+            start = round(blockout.WALL_Z + blockout.UNIT - offset, 3)
+            if offset:
+                # The two blind corners of the freestanding aisle are
+                # structural posts. Its three cabinet runs end flush.
+                width = room["corner_posts"]
+                runs = {u["id"]:u for u in hall["units"]}
+                back = runs[room["aisle"]+"_back"]
+                self.assertAlmostEqual(room["z0"]+width, back["z1"])
+                self.assertAlmostEqual(room["x0"]+width, back["x0"])
+                self.assertAlmostEqual(room["x1"]-width, back["x1"])
+                for side in ["west","east"]:
+                    run = runs[room["aisle"]+"_"+side]
+                    self.assertAlmostEqual(run["z0"], back["z1"])
+                    self.assertAlmostEqual(run["x1"]-run["x0"], width)
             for x0 in (room["x0"], front["x1"]):
-                run = sum(c["z1"] - c["z0"] for c in hall["columns"] if c["x0"] == x0 and c["z1"] <= front["z0"] and c["face"] != "back")
-                self.assertAlmostEqual(run, blockout.DEEP_LENGTH, 3, (room["aisle"], x0))
+                run = sum(c["z1"] - c["z0"] for c in hall["columns"] if c["x0"] == x0 and c["z1"] <= start and c["face"] != "back")
+                self.assertAlmostEqual(run, blockout.DEEP_LENGTH - offset, 3, (room["aisle"], x0))
             end = [c for c in hall["columns"] if c["z0"] == room["z0"] and front["x0"] < c["x0"] < front["x1"]]
             self.assertAlmostEqual(sum(c["x1"] - c["x0"] for c in end), 2.4, 3, room["aisle"])
 
@@ -78,7 +94,7 @@ class DeepAisles(unittest.TestCase):
         data = self.build(self.every_aisle())
         self.check(data)
         rooms = sorted(data["parts_hall"]["deep"], key=lambda r: r["x0"])
-        self.assertEqual([r["walls"] for r in rooms], [["west"], [], [], [], [], ["east"]])
+        self.assertEqual([r["walls"] for r in rooms], [["west"], [], [], [], [], ["east"], ["west", "east"]])
         stocked = lambda d: {f: (c["x0"], c["z0"]) for c in d["parts_hall"]["columns"] for f in c["families"] if f}
         today, then = stocked(self.build(blockout.DEEP_AISLES)), stocked(data)
         self.assertEqual(set(today), set(then))

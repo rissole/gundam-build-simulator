@@ -313,6 +313,8 @@ func attach() -> void:
 	sync(t.owner)
 	if t.owner=="left_leg" and t.sid=="upper_feeds":
 		game.equipment.get_equipment("line_couplings").engine.guide_upper(game)
+	if definition(t.owner).has("pump"):
+		game.equipment.get_equipment("pump_drive").fitted(t.owner,t.sid)
 	# The fitted part is its own confirmation: no success toast.
 	game.hud.refresh()
 

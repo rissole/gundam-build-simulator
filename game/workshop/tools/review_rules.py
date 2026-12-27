@@ -181,8 +181,10 @@ def compose(source: Source) -> Content:
     apply_definitions(data, chest, problems)
     bands = source.json("assets/boosters/band.json") or {}
     apply_definitions(data, bands, problems)
+    pumps = source.json("assets/boosters/pump.json") or {}
+    apply_definitions(data, pumps, problems)
     foot = source.json("assets/foot-build-content.json")
-    builds = config["builds"] + extension.get("builds", []) + hip.get("builds", []) + knee.get("builds", []) + room.get("builds", []) + core.get("builds", []) + engine.get("builds", []) + fit.get("builds", []) + bands.get("builds", [])
+    builds = config["builds"] + extension.get("builds", []) + hip.get("builds", []) + knee.get("builds", []) + room.get("builds", []) + core.get("builds", []) + engine.get("builds", []) + fit.get("builds", []) + bands.get("builds", []) + pumps.get("builds", [])
     builds = [b for b in builds if b["id"] not in foot.get("remove_builds", [])] + foot.get("builds", [])
     parents = [config["parent"]] + extension["parents"] + room.get("parents", []) + hip.get("parents", []) + chest.get("parents", [])
     instances = {record["id"]: record["definition"] for record in parents + builds}

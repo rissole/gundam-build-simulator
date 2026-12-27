@@ -67,7 +67,7 @@ DEMO_FIRST, DEMO_END = "foot", "chest"
 MACHINE_STAGES = {"joint_restraints": ("left_leg_dock", "right_leg_dock")}
 CANARY = "foot"
 DEFINITIONS = {"assembly-definitions.json", "pitch-actuator-definitions.json", "leg-prototype-definitions.json",
-               "robot-definitions.json", "foot-build-definitions.json", "leg-armour.json", "leg-wiring.json", "knee-cylinders.json", "core-build.json", "chest-build.json", "engine-build.json", "engine-fit.json", "band.json"}
+               "robot-definitions.json", "foot-build-definitions.json", "leg-armour.json", "leg-wiring.json", "knee-cylinders.json", "core-build.json", "chest-build.json", "engine-build.json", "engine-fit.json", "band.json", "pump.json"}
 
 
 def git(*args: str) -> str:
@@ -405,7 +405,7 @@ def walk_result(name: str, tier: dict) -> str:
 
 GENERATORS = ("author_foot_sources", "author_workshop_blockout", "author_pitch_actuator", "author_leg_prototype",
               "author_foot_build", "author_hip_build", "author_orientation", "author_visual_models",
-              "author_core_build", "author_chest_build", "author_engine_build", "author_booster_parts", "author_band")
+              "author_core_build", "author_chest_build", "author_engine_build", "author_booster_parts", "author_band", "author_pump")
 
 
 def code_strings(path: Path) -> str:
@@ -635,6 +635,12 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
     commands = {str(o.get("command", "")) for o in objectives if not machine or o.get("machine") == machine}
     fits = not machine and any(o.get("op") in ("fit", "seat") for o in objectives)
     stage = stages[0] if stages else ""
+    if aid in ("booster_pump_1", "booster_pump_2"):
+        if aid == "booster_pump_2" and index == 0:
+            return ROUTINE + "pump_carry_test pump_swap_test pump_sweep_test"
+        check = ("pump_wheel_test", "pump_bearings_test", "pump_spin_test", "pump_volute_test",
+                 "pump_elbow_test", "pump_hot_test")
+        return ROUTINE + check[sum(index >= first for first in (2, 4, 7, 10, 11))]
     if aid in ("booster_band_1", "booster_band_2"):
         if aid == "booster_band_2" and index == 0:
             return ROUTINE + "band_carry_test band_swap_test"

@@ -3,7 +3,7 @@ extends "res://tests/kit/harness.gd"
 const Layout = preload("res://scripts/hangar_layout.gd")
 const Lights = preload("res://scripts/pick_lights.gd")
 const Mirror = preload("res://scripts/mirrored_sources.gd")
-## One parts hall (reorganise 2026-12-22): six aisles in build order from the
+## One parts hall with six original aisles in build order from the
 ## Foot Bay end, each at least this wide; a family's aisles by its prefix. The
 ## legs' parts are also in the new halves of the deep aisles (F6b).
 const WIDTH = 2.85
@@ -103,6 +103,7 @@ func sections_of(family: String) -> Array:
 	# The chest's own screws, pins and seals stand with it, whatever their number starts with.
 	if column_of(family).get("section","")=="chest":return ["chest"]
 	if Core.data(Core.BAND).parts.has(family.to_lower()):return ["core_works"]
+	if Core.data(Core.PUMP).parts.has(family.to_lower()):return ["booster_engines"]
 	# So do the calf engine's, in aisle 1.
 	if Core.data(Core.ENGINE).parts.has(family.to_lower()) and not family.begins_with("LG-"):return ["leg_drives"]
 	if family in ["H-24060","H-24120","S-12050"]:return PREFIX.FA
@@ -171,7 +172,7 @@ func stock() -> void:
 		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m"] or part.family in SHARED
 		# The chest's long pocket strips stand on a shelf; its small drawers have a cabinet of their own.
 		# So do the calf engine's thin seals.
-		if section=="chest" or Core.data(Core.ENGINE).parts.has(kind) and section!="fasteners":drawer = column.type in ["c","m","h"]
+		if section in ["chest","booster_engines"] or Core.data(Core.ENGINE).parts.has(kind) and section!="fasteners":drawer = column.type in ["c","m","h"]
 		if bins.has(kind) or game.bins.get(kind)!=node or section not in allowed:errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind+" drawer")
 		var light := Lights._lamp_at(node)
@@ -252,19 +253,39 @@ func hip_cylinder_kit() -> void:
 ## shelved end to end on both sides and across the end wall, its own name over
 ## it, and its empty bays drawn as shelving with their decks or drawers.
 func deep_aisles() -> void:
-	expect(hall.deep.map(func(room):return room.aisle)==["foot_1","foot_2","hip_1","limbs_torso","head"],"Aisles 1, 2, 3, 5 and 6 are deep")
+	expect(hall.deep.map(func(room):return room.aisle)==["foot_1","foot_2","hip_1","limbs_torso","head","booster_engines"],"Aisles 1, 2, 3, 5, 6 and 8 are deep")
 	for room in hall.deep:
 		var front: Dictionary = hall.sections.filter(func(a):return a.id==room.aisle).front()
-		var half: Dictionary = hall.sections.filter(func(a):return a.id!=room.aisle and is_equal_approx(a.x0,front.x0)).front()
-		expect(half.n==front.n and half.title!=front.title and is_equal_approx(half.z1,front.z0) and is_equal_approx(half.z1-half.z0,12.8) and is_equal_approx(room.roof,3.4),half.id+" goes on from aisle %d"%front.n)
-		for side in [room.x0+.3,room.x1-.3]:
-			var solid: Array = hall.units.filter(func(u):return u.x0<side and u.x1>side and u.z0<=room.z0+.001 and u.z1>=room.z1-.001)
-			expect(solid.size()==1,half.id+" has shelving along each side")
+		var standalone: bool = room.aisle=="booster_engines"
+		var half := front
+		var start: float = front.z0
+		if standalone:
+			start = -9.05
+			expect(front.n==8 and is_equal_approx(front.z1,start) and is_equal_approx(front.cx,18.275) and is_equal_approx(front.z1-front.z0,12.0) and room.walls==["west","east"],"Aisle 8 starts behind staging with a wall on each side")
+		else:
+			half = hall.sections.filter(func(a):return a.id!=room.aisle and is_equal_approx(a.x0,front.x0)).front()
+			expect(half.n==front.n and half.title!=front.title and is_equal_approx(half.z1,front.z0) and is_equal_approx(half.z1-half.z0,12.8),half.id+" goes on from aisle %d"%front.n)
+		expect(is_equal_approx(room.z1-room.z0,12.8) and is_equal_approx(room.roof,3.4),half.id+" fills the low room")
+		# The standalone racks end at the faces of the two rear roof posts.
+		var rear: float = room.z0
+		if standalone:
+			expect(is_equal_approx(room.corner_posts,.6),"Aisle 8 has 600 mm corner posts")
+			rear += room.corner_posts
+			expect(is_equal_approx(half.z0,rear),"Aisle 8's bays reach the posts")
+		for face in ["west","east"]:
+			var side: float = room.x0+.3 if face=="west" else room.x1-.3
+			var solid: Array = hall.units.filter(func(u):return u.x0<side and u.x1>side and u.z0<=rear+.001 and u.z1>=minf(room.z1,start)-.001)
+			expect(solid.size()==1,half.id+" has shelving along the "+face+" side")
+			if standalone and solid.size()==1:
+				var unit: Dictionary = solid.front()
+				var body := game.storage.get_node_or_null(unit.id) as StaticBody3D
+				expect(is_equal_approx(unit.x0,side-.3) and is_equal_approx(unit.x1,side+.3) and is_equal_approx(unit.z0,rear) and is_equal_approx(unit.z1,start) and body!=null and body.get_child_count()>0,
+					"Aisle 8's "+face+" rack runs from the mouth flush to the post")
 		# No stretch of blank wall between or after the bays.
 		for side in [["x0",room.x0],["x1",room.x1]]:
-			var run: Array = hall.columns.filter(func(c):return is_equal_approx(c[side[0]],side[1]) and c.z0<front.z0-.01)
+			var run: Array = hall.columns.filter(func(c):return is_equal_approx(c[side[0]],side[1]) and c.z0<start-.01)
 			run.sort_custom(func(a,b):return a.z1>b.z1)
-			var at: float = front.z0
+			var at: float = start
 			for column in run:
 				if not is_equal_approx(column.z1,at):break
 				at = column.z0
@@ -279,7 +300,7 @@ func deep_aisles() -> void:
 ## divided deck. Count all fronts, including blank holders, at their pitch.
 func fitted_bays() -> void:
 	var counts := {}
-	expect(hall.furniture.sections.size()==11 and hall.sections.all(func(a):return a.id in hall.furniture.sections),"All eleven sections fitted")
+	expect(hall.furniture.sections.size()==12 and hall.sections.all(func(a):return a.id in hall.furniture.sections),"All twelve sections fitted")
 	for section in hall.furniture.sections+["fasteners","orientation"]:
 		var group: Dictionary = game.storage.fittings[section]
 		for model in group:
@@ -457,6 +478,9 @@ func hardware_stock() -> void:
 		clear.sort()
 		var sides := [piece.x,piece.y,piece.z];sides.sort()
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
+	for screw in ["h-06016","h-08025"]:
+		var total: int = game.model.count_at(screw,"bin")
+		expect(total==(48 if screw=="h-06016" else 45),"%s includes both pumps in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

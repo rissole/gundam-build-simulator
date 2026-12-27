@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pump_storage  # noqa: E402  aisle 8 behind staging
 import author_band  # noqa: E402  clamp bands on the end wall of aisle 2
 import chest_storage  # noqa: E402  aisle 6's new half
 import chest_racks  # noqa: E402  the chest's largest pieces, on the open floor
@@ -264,7 +265,7 @@ def _empty_bays(count):
     return [("L", [None, None])]*(count//2)+[("s", [None]*3)]*(count % 2)
 
 
-def deep_half(a, deep, columns, stocked):
+def deep_half(a, deep, columns, stocked, *, standalone=False):
     """A deep aisle's new half: its room, section, shelving units and bins."""
     z1, z0 = round(WALL_Z+UNIT,3), round(WALL_Z+UNIT-DEEP_LENGTH,3)
     x0, x1 = round(a["x0"]-UNIT,3), round(a["x1"]+UNIT,3)
@@ -276,6 +277,18 @@ def deep_half(a, deep, columns, stocked):
     units = [dict(id=deep["id"]+"_west", x0=x0, x1=a["x0"], z0=back, z1=WALL_Z, spine="x0", joins="z1"),
              dict(id=deep["id"]+"_east", x0=a["x1"], x1=x1, z0=back, z1=WALL_Z, spine="x1", joins="z1"),
              dict(id=deep["id"]+"_back", x0=a["x0"], x1=a["x1"], z0=back, z1=z0, spine="z0")]
+    # A standalone aisle has no shallow runs at the opening. Its shelving
+    # starts at the next full pitch, 200 mm inside the door.
+    if standalone:
+        section["z1"] = round(z1-COL, 3)
+        # The isolated room has its own steel roof posts in the blind
+        # rear corners. Side runs end at their last cabinet, flush against
+        # the posts, instead of filling that whole corner with a solid.
+        room["corner_posts"] = UNIT
+        for unit in units[:2]:
+            unit["z0"] = z0
+            del unit["joins"]
+            unit["z1"] = section["z1"]
     bins = []
     def lay(face, place, pos, modules, length):
         for module, families in modules:
@@ -289,7 +302,7 @@ def deep_half(a, deep, columns, stocked):
         place = _deep_place(a, side)
         # The east side goes on from the old end wall's bins (z1 - z0 of each).
         moved = [c for c in columns if c["x0"] == place(0, COL)["x0"] and c["z1"] <= z1]
-        pos = lay(side, place, max([z1-c["z0"] for c in moved], default=0.0), deep[side], DEEP_LENGTH)
+        pos = lay(side, place, max([z1-c["z0"] for c in moved], default=COL if standalone else 0.0), deep[side], DEEP_LENGTH)
         lay(side, place, pos, _empty_bays(round((DEEP_LENGTH-pos)/COL)), DEEP_LENGTH)
     # The end wall, centred, facing the opening.
     count = int(a["width"]/COL)
@@ -528,6 +541,11 @@ def parts_hall():
         # Whole builds lying on a deck kept for them, not stock in a bin (part_storage.gd).
         for column, planned_here in zip([c for c in bins if c["face"] == "west"], deep["west"]):
             for family in set(planned_here[1]) & set(knee["rests"]):column.setdefault("rests", {})[str(planned_here[1].index(family))] = family
+    room, section, units, bins = deep_half(pump_storage.AISLE, pump_storage.RUN, [], pump_storage.STOCK, standalone=True)
+    out["deep"].append(room)
+    out["sections"].append(section)
+    out["units"].extend(units)
+    out["columns"].extend(bins)
     for room in out["deep"]:
         # Its own side walls: none where the next aisle is deep too.
         beside = dict(west=[o["x1"] for o in out["deep"]], east=[o["x0"] for o in out["deep"]])
@@ -555,6 +573,12 @@ def parts_hall():
             out["rotations"][column["families"][0]] = wiring.get("rack_rotations", {}).get(column["families"][0], [out["panel_lean_degrees"],180,0])
     shelved = core_storage.shelved() | chest_storage.shelved() | leg_engine_storage.shelved()
     shelved.update(core_storage.shelved(json.loads((ASSETS / "boosters/band.json").read_text()),author_band.BAYS))
+    pumps = json.loads((ASSETS / "boosters/pump.json").read_text())
+    assert {p["family"] for p in pumps["parts"].values()} == set(pump_storage.STOCK)
+    for family, stands in core_storage.shelved(pumps, pump_storage.BAYS).items():
+        if stands and stands.get("lean"):
+            stands["rail"] = leg_engine_storage.bearing(family, stands, pumps)
+        shelved[family] = stands
     assert all(shelved.values()), ("no way to stand on its shelf", [f for f, stands in shelved.items() if not stands])
     out["rotations"].update({f: stands["rotation"] for f, stands in shelved.items()})
     # The rail a leaning part rests on: how high, and how far back of its middle.
