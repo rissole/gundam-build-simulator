@@ -36,12 +36,12 @@ The shaft lock is a Ø26 sleeve with a 12 mm hex bore. Approach the exposed gear
 
 | Run | Plane t, mm | Trial length including both collets, mm |
 | --- | ---: | ---: |
-| Outer A | 4,339 | 2,402 |
-| Outer B | 4,314 | 2,550 |
-| Rear A | 4,364 | 3,761 |
-| Rear B | 4,389 | 3,641 |
+| Outer A | 4,339 | 2,360 |
+| Outer B | 4,314 | 2,505 |
+| Rear A | 4,364 | 3,731 |
+| Rear B | 4,389 | 3,605 |
 
-These lengths use straight segments and sampled arcs. Before freezing cuts, design the moving clips and smooth every turn against the actual minimum hose radius. Keep this space free of shell guides and cuff stops. Verify compression, slack, loads on the collets and a full sweep with the clips and real flexible lines.
+These lengths include tangent bends at both ends and 12 mm in each collet. Fit the [six clips, four rolling guides and six gates](lines.md#wrist-restraints) during step 4. Before freezing cuts, confirm the 23 mm head and 35 mm tray bends against the hose rating under pressure. Keep this space free of shell guides and cuff stops. Verify compression, slack, loads on the collets and a full sweep with the clips and real flexible lines.
 
 ## Verification plan
 
