@@ -746,7 +746,10 @@ func busy_reason(subject: String) -> String:
 			var spec: Dictionary = tasks[key]
 			if not spec.get("receiver_support","").is_empty():continue
 			var seated: bool = game.model.assemblies[spec.owner].slots[spec.slot] == spec.load_uid if spec.get("flange_shoes",false) else _record(game.model,spec.load_uid).location=="installed"
-			if seated and not game.model.milestone(spec.owner,spec.secured.milestone):return "Secure the "+spec.title+" before moving the rig."
+			if seated and not game.model.milestone(spec.owner,spec.secured.milestone):
+				# On the rear of the leg the rider lifts the empty hook clear before fastening.
+				if key==task and spec.get("leg_pose","")=="rear_up" and station=="receiver" and not raised and motion.is_empty() and hand_payload().is_empty():return "Raise the crane first."
+				return "Secure the "+spec.title+" before moving the rig."
 		return ""
 	if subject != "rail":return ""
 	if attached_count()>0:return "Detach and stow the crane cables before moving the leg rail."

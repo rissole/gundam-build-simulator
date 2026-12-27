@@ -1429,6 +1429,10 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 	if not on_table() or moving or (not engaged and active_assembly==leg):return "Bring the leg rig home first."
 	if not at_station():return _station_first()
 	if _load_task(uid).get("leg_pose","")=="rear_up":return _rear_up_receiving(leg)
+	# A loose rear load holds the roll, even after the magnets let go.
+	if roll_deg!=0:
+		var held: String=_ready_error("roll-")
+		if not held.is_empty():return held
 	if not lower_next().is_empty():return lower_next()
 	if active_assembly!=leg:return _first("Close the "+leg.replace("_"," ")+" clamps first.","clamps_"+leg.trim_suffix("_leg"),1)
 	# The outer calf shell goes on where a leg clamp's nose stands: the hip and foot
