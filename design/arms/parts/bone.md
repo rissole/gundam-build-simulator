@@ -1,8 +1,8 @@
 # Arm bone
 
-[bone.py](bone.py), [bone.csv](bone.csv). Pictures: [apart](bone-apart.jpg), [together](bone-together.jpg). One. 177 pieces, 53 part numbers, 16 pages, about 28 minutes of handling, about 804 kg.
+[bone.py](bone.py), [bone.csv](bone.csv). Pictures: [apart](bone-apart.jpg), [together](bone-together.jpg). One. 177 pieces, 53 part numbers, 16 pages, about 28 minutes of handling, about 758 kg by the kit’s weight sample.
 
-**How it works.** A crane jib or an excavator arm is a box like this: thin plates kept square by ribs. The ribs' **tabs** stand in slots of all four plates; pins and screws keep the plates from moving off them. The **neck** pulls from inside, its square foot under the thick **neck plate**. The **ball** is one half shell used twice, clamped between the neck's shoulder and a nut, with one long key against turning. The **foot rib** is thick because the motor lugs and the foot flange are screwed into it.
+**How it works.** A crane jib or an excavator arm is a box like this: thin plates kept square by ribs. The ribs' **tabs** stand in slots of all four plates; pins and screws keep the plates from moving off them. The **neck** pulls from inside, its square foot under the thick **neck plate**. The **ball** uses two identical AR-164 half shells, each 676 × 676 × 338 mm, clamped between the neck's shoulder and a nut, with one long key against turning. The **foot rib** is thick because the motor lugs and the foot flange are screwed into it.
 
 ## Pages
 

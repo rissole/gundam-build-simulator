@@ -76,12 +76,18 @@ for s, k in ((1, ""), (-1, "@far")): add("R-40"+k, "Spring ring 40", "pins", [ro
 PINS = {"AR-163", "R-40", "R-40@far"}
 # 9 ball: one half shell used twice, on the neck, under a nut
 D3 = [pol(.330, a) for a in (0, 120, 240)]
-HA = [ball(O, .338, .322, half=(0, 0, -1)), cyl(-.235, 0, .100, .0702, m=30)]+[bar((*pol(.095, a)[:2], -.10), (*pol(.312, a)[:2], -.10), .014, .05) for a in range(30, 360, 60)]
+# ball() keeps the enclosing sphere's box even for a hemisphere. Derive
+# the stock size from the half-shell faces before turning the second copy.
+shell = kit._put(ball(O, .338, .322, half=(0, 0, -1)), (kit.I3, O))
+HA = [shell, cyl(-.235, 0, .100, .0702, m=30)]+[bar((*pol(.095, a)[:2], -.10), (*pol(.312, a)[:2], -.10), .014, .05) for a in range(30, 360, 60)]
 HC = [cyl(-.4, -.236, .1103), bx(.06, .0825, -.0101, .0101, -.17, .17)]+[rod((*p[:2], -.0155), Z, .031, .004) for p in D3]
 add("AR-164", "Ball half", "ball", HA, "half of the ball the arm hangs by; hollow, with six webs", "shoulder below, nut above, a key against turning", "slides on to the neck up to the shoulder", way=[(0, 0, .75)], cut=HC, mat="steel", made="steel, cast and ground", carry="crane", apart=(0, 0, .42))
 add("AR-165", "Ball key", "ball", [bx(.062, .082, -.010, .010, -.168, .168)], "one key for both halves: the ball can't turn on the neck", "sits in neck and halves", "a snug fit in the neck", way=[(0, 0, .6)], mat="yellow", apart=(.16, 0, .62))
 add("D-08030", "Pin 8×30", "ball", [rod((*D3[0][:2], -.015), Z, .030, .004, m=10)], "line the two halves up, so no edge is left on the ball", "push fit in both halves", "the push fit", around=(3, O, Z), way=[(0, 0, .4)], mat="steel", carry="pocket", apart=(.02, 0, .62))
 add("AR-164@top", "Ball half", "ball", over(HA), "the same half turned over", "nut above, key and three pins", "slides on to the neck and over the pins", way=[(0, 0, .7)], cut=over(HC), mat="steel", made="steel, cast and ground", carry="crane", apart=(0, 0, .80))
+halves = [p for p in P if p.pn.split("@")[0] == "AR-164"]
+assert len(halves) == 2 and all(tuple(round(n*1000) for n in p.size) == (676, 676, 338)
+                                for p in halves), "AR-164 must use the same half-shell stock twice"
 add("AR-166", "Ball washer", "ball", [cyl(.235, .243, .098, .0605, m=28)], "spreads the nut's pull over the ball's hub", "under the nut", "lies on the thread's shoulder", way=[(0, 0, .3)], mat="steel", apart=(0, 0, 1.0))
 nut = add("AR-167", "Ball nut", "ball", [hexa((0, 0, .243), Z, .040, .150)], "holds the ball, and with it the arm", "M120 fine thread, locked by a screw", "its thread, turned in by hand", way=[(0, 0, .3)], cut=[cyl(.2, .3, .0598)], mat="yellow", tool="torque wrench", carry="two-hand", apart=(0, 0, 1.12))
 screws("nutlock", "ball", [(-.060, 0, .2841)], neg(Z), 8, .020, "sits half in the nut, half in the neck, so the nut can't work loose", [nut, neck], apart=(-.12, 0, 1.20))

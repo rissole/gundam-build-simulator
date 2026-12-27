@@ -245,11 +245,18 @@ def approach():
                for q in part.placed]
     frame = [q for part in [*bone.P, *ring.P] if part.pn not in bone.PINS
              for q in part.placed]
-    # A4 toe path, including the 10 mm take-up under the lugs.
+    # The A5 toes take up 10 mm below the lugs. Their raised stops bear
+    # against the outer ends of the lugs and must clear the bone on entry.
+    hits = set()
     for sign in (-1, 1):
         lo, hi = sorted((sign*.24, sign*.72))
-        frame.append(kit._Wall(box(.115, .150, lo, hi, -.93, -.86), "crane toe sweep"))
-    hits = set()
+        frame.append(kit._Wall(box(.115, .150, lo, hi, -.93, -.835), "crane toe sweep"))
+        inner, outer = sorted((sign*.33, sign*.72))
+        stop = kit._Wall(box(.115, .150, inner, outer, -.87, -.835), "toe stop")
+        for part in bone.P:
+            for q in part.placed:
+                if kit.meet(q, stop, budget=1500):
+                    hits.add((sign, q.key, stop.key, 0))
     for index in range(10, -1, -1):
         drop = DELIVERY_DROP*index/10
         others = []
