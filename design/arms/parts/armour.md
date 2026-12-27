@@ -2,7 +2,7 @@
 
 [Arm datums](README.md#interfaces) · [Approved C+B, 1A and 2A](../direction.md) · [Shell pages](shells.md) · [Shoulder pages](pauldron.md) · [Combined checks](armour_fit.py)
 
-One arm takes **417 pieces on 100 pages** for the shells and shoulder. Allow about 3,139 kg and 93 minutes. Pool C-12050 and H-12065 across the [shell bins](shells.csv) and [shoulder bins](pauldron.csv) for 92 distinct stock numbers. The stand, pins used for alignment, slings, mandrels and runners are reusable workshop equipment. No sealed assemblies arrive with this stock.
+One arm takes **417 pieces on 100 pages** for the shells and shoulder. Allow about 3,155 kg and 93 minutes. Pool C-12050 and H-12065 across the [shell bins](shells.csv) and [shoulder bins](pauldron.csv) for 92 distinct stock numbers. The stand, pins used for alignment, slings, mandrels and runners are reusable workshop equipment. No sealed assemblies arrive with this stock.
 
 Keep 300 pocket pieces, 59 hand pieces and nine two-hand pieces by their place of use. Reserve the larger racks for the 49 hoist pickups. Keep the long outrigger screws straight in a drawer at least 525 mm long. Store the membrane flat on its split form. Stand the hoops upright with the open sector down. Each pickup, including every screw, has its own destination. The two sides draw from the same bin only where the number matches. Offer the repeated bench build after the first full machine, retaining the physical inventory and all mounting steps.
 

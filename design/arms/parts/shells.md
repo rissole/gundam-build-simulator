@@ -2,7 +2,9 @@
 
 [Inventory](shells.csv) · [Solids and order](shells.py) · [Exploded drawing](shells-apart.jpg) · [Assembled drawing](shells-together.jpg) · [Arm interfaces](README.md)
 
-**One arm takes 241 pieces, 56 stock numbers and 58 pages.** About 45 minutes of handling and 1,667 kg. The inventory gives sizes in mm, quantity, material, purpose, joint, temporary support and tool for every number. No sealed purchases. Pool identical pins, shoes and hardware. Opposite saddle jaws, cheeks, outriggers and skirt sectors have distinct fits. Preserve each copy through fitting and closure. The drawing uses the arm on the positive side. In metres, e points out, f forward and t down from the shoulder ball.
+**One arm takes 241 pieces, 56 stock numbers and 58 pages.** About 45 minutes of handling and 1,683 kg. The inventory gives sizes in mm, quantity, material, purpose, joint, temporary support and tool for every number. No sealed purchases. Pool identical pins, shoes and hardware. Opposite saddle jaws, cheeks, outriggers and skirt sectors have distinct fits. Preserve each copy through fitting and closure. The drawing uses the arm on the positive side. In metres, e points out, f forward and t down from the shoulder ball.
+
+AR-732 and AR-733 are each one pressed guard cheek. Two convex prisms meet at the inward corner of each outline. The earlier single-prism check missed some material there. Counting the whole profile raises the sampled mass estimate by 16 kg across the pair. Both outlines and all six fastener positions stay the same.
 
 The upper cheeks leave the cylinders open at the back. Two doors hinge on the rear spine and four bolts slide across their forward seam. At the wrist, the ivory skirt slides inside the doors. Two short overlapping plates nest behind the intake so its three vanes stay fixed. A rolling rubber gaiter pays out between the cuff and the boot as the hand bends.
 

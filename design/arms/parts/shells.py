@@ -204,9 +204,13 @@ pg("guards","Guard cheeks","guide","Hang both cheeks on the shield.","Drum caps 
 cheeks=[]
 for s,no,name in [(-1,732,"Inner"),(1,733,"Outer")]:
     e=.810 if s<0 else .935
+    # Split the pressing at the re-entrant corner to keep both prisms convex.
+    span=sorted((s*e,s*(e+.05)))
+    crease=(-.40,-3.30)
+    heel=(-.875,-3.70)
     cheek=add(no,name+" guard cheek",[
-        prism([(-.90,-2.985),(-.64,-2.99),(-.40,-3.30),(.06,-3.60),(.14,-3.70),(-.875,-3.70)],
-              "x",*sorted((s*e,s*(e+.05)))),
+        prism([(-.90,-2.985),(-.64,-2.99),crease,heel],"x",*span),
+        prism([crease,(.06,-3.60),(.14,-3.70),heel],"x",*span),
         ox(s,e-.09,e,-.875,-.82,3.149,3.65)],
         "Shield the rear drum links","Three recessed M12 screws","Side clamp",
         (s*.10,0,0),**CRANE,
