@@ -11,8 +11,8 @@ narratives: [2026-12-18](history/workshop-state-20261218.md),
 
 ## Where things stand
 
-- **Knee feed hoses (2026-12-27).** [V10](handoff/swarm/L6d-handoff.md) adds LG-504 and four nuts on page 54. The earlier manifold page stays complete when the walkway rises again. Real-input and reload checks passed, with [player feedback open](robot-workshop-playtest-checklist.md#left-thigh-pipe-clamps-and-knee-feed-hoses-2026-12-27).
-- **Arm mast design (2026-12-27).** [A4](rig-redesign/mast.md) checks both hands through the crane upend point. Verify the deck change and gantry approach before replacing the existing arm trips.
+- **Knee services (2026-12-27).** [Feed hoses](handoff/swarm/L6d-handoff.md), [crossover and cable guard](handoff/swarm/L6e-handoff.md) complete pages 54–56. Input and reload checks passed. [Player checks](robot-workshop-playtest-checklist.md#knee-crossover-and-cable-guard-2026-12-27) include the far guard hole and both plugs.
+- **Arm design (2026-12-27).** [Lower arm](handoff/swarm/A3c-handoff.md) isolates both forearm taps before the first powered bend. [Mast flights](rig-redesign/mast_flight.md) clear both sides through withdrawal. Check retention, tool access and the actual booster envelope before replacing the arm trips.
 
 **Playtest 2026-12-19:** the user played the Next 1 list and said "all of 1 feels good". That covers the orientation room, manual drawings, cue system, destination marker, text cuts, parts hall and workbenches, and the stage picker. The crane hook ride "feels good". Treat these as **accepted** overall; their per-item checklist boxes were not ticked one by one. The stage picker covers playtest checkpoints, so that deferred item is closed. Hook-ride rollout beyond the hip is unblocked.
 
