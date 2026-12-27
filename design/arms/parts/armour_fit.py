@@ -138,8 +138,8 @@ def approach(upper, guard, static):
     for index in range(3):
         tag,r,line = feed(index,90)
         reserved += [kit._Wall(s,tag) for s in kit.pipe(line,r)]
-    mast_floor(reserved)
     near = static + reserved
+    mast_floor(near)
     for q in guard:
         for d in kit._steps([q.turn(s) for s in q.piece.way]):
             clash([q],reserved if q in hooks else near,"guard entry",d)
@@ -152,25 +152,101 @@ def approach(upper, guard, static):
     print(f"Upper shell and {len(guard)} guard placements at 90 degrees, four rear drivers.",flush=True)
 
 
+MAST_STOP = 16
+
+
+def open_work(near):
+    """Check pages 42–52 in order, with both leaves at their mast stops."""
+    import finger
+    import palm
+    import shells as g
+    import thumb
+    level = elbow.pose(90)
+    poses = {name:kit.turned((s*g.HINGE,g.F,0),Z,-s*MAST_STOP)
+             for name,s in (("outer",1),("inner",-1),("latch",-1))}
+    # Installations through page 41. The latches belong to the inner leaf.
+    built = near + parts(palm.SUB) + parts(thumb.SUB)
+    for page in g.pages[:41]:
+        for p in g.SUB.on(page):
+            if p.group=="upper":
+                continue
+            for q in p.placed:
+                built.append(q.moved(poses[p.group]) if p.group in poses else q)
+
+    limits = {"pickup":[],"driver":[],"trial":[]}
+    reaches = []
+
+    def check(q, path, kind):
+        # Translation between endpoints cannot increase a coordinate extremum.
+        for shift in path:
+            vertices = finger.corners(q.moved(shift).moved(level))
+            limits[kind].append((max(abs(x) for x,_,_ in vertices),q.key))
+            reaches.extend(math.dist(v,(1.40,.60,1.63-4.50)) for v in vertices)
+            assert min(z for _,_,z in vertices)+4.50>.08, q.key
+            assert min(y for _,y,_ in vertices)-.60>.26+.10, q.key
+        for shift in [*kit._steps(path),path[-1]]:
+            clash([q],built,"open leaf "+kind,shift)
+
+    assert g.pages[41].id=="rim" and g.pages[51].id=="trial"
+    latches = []
+    pieces = drivers = 0
+    for page in g.pages[41:51]:
+        for p in g.SUB.on(page):
+            for original in p.placed:
+                q = original.moved(poses[p.group])
+                path = [q.turn(s) for s in p.way]
+                check(q,path,"pickup")
+                pieces += 1
+                if p.pn.startswith(("H-","C-")):
+                    # Carry the 135 mm bit with the screw from its initial offset.
+                    head = p.add[0]
+                    centre = q.put(tuple((a+b)/2 for a,b in zip(head.lo,head.hi)))
+                    axis = kit._unit(path[0])
+                    size = int(p.pn[2:4])*.001
+                    start = add(centre,scale(axis,size/2))
+                    bit = gauge(q.key+" bit",[kit.rod(start,axis,.135,size*.6)])
+                    check(bit,path,"driver")
+                    drivers += 1
+                built.append(q)
+                if p.group=="latch":
+                    latches.append(q)
+    # Crossheads and bolts move as four pairs, each in its own slot.
+    built = [q for q in built if q not in latches]
+    for q in latches:
+        check(q,[O,q.turn(scale(g.U,-.076))],"trial")
+    assert (pieces,drivers,len(latches))==(80,54,8)
+    assert max(reaches)<2.35,max(reaches)
+    for family in limits.values():
+        assert max(family)[0]<1.70,max(family)
+    print(f"At {MAST_STOP} degrees, {pieces} pickups and {drivers} drivers, reach {max(reaches):.3f}."
+          f" Max |x| in m: {[(k,round(max(v)[0],5)) for k,v in limits.items()]}.",
+          flush=True)
+
+
 def mast_floor(reserved):
     """Corner extrema bound each straight entry. Sweep the doors in mast axes."""
     import finger
     import shells as g
     level = elbow.pose(90)
+    open_work(reserved)
     floor = []
+    open_pages = {p.id for p in g.pages[41:52]}
     for q in parts(g.SUB):
-        # The top plates enter above the axles, others on a level forearm.
-        if q.piece.group == "upper":
+        if q.piece.page in open_pages:
             continue
         for travel in q.piece.way:
-            landed = q.moved(q.turn(travel)).moved(level)
-            floor.append((4.50+min(pt[2] for pt in finger.corners(landed)),q.key))
+            landed = q.moved(q.turn(travel))
+            if q.piece.group!="upper":
+                landed = landed.moved(level)
+            vertices = finger.corners(landed)
+            assert max(abs(x) for x,_,_ in vertices)<1.70,q.key
+            floor.append((4.50+min(pt[2] for pt in vertices),q.key))
     margin, part = min(floor)
     assert margin>.08,(margin,part)
     # The arm itself mirrors. The narrow side of the mast allows 1.70 m.
     # Hold the doors on side slings with all the latch tongues withdrawn.
     points = []
-    for a in range(23):
+    for a in range(MAST_STOP+1):
         T = kit.turned((-g.HINGE,g.F,0),Z,a)
         slides = [q.moved(scale(g.U,-.076)).moved(T) for q in g.parts(["latch"])]
         sides = g.door(1,a) + g.door(-1,a) + slides
@@ -181,7 +257,7 @@ def mast_floor(reserved):
     # The operator (body radius .26) works from the elbow end on either side.
     assert min(depth)-.60 > .26+.10
     reach = []
-    for a in (0,22):
+    for a in (0,MAST_STOP):
         for side in (-1,1):
             T = kit.turned((side*g.HINGE,g.F,0),Z,-side*a)
             grip = put(level,put(T,(side*(1.075 if side==1 else .925),.46,-4.4)))
