@@ -142,7 +142,7 @@ def hung(shapes, k):
     o = (PEG[0]-(c20*M[1][0]+s20*M[2][0]), .352-.08+.19*k, PEG[1]-(c20*M[1][2]+s20*M[2][2])); return [turned(s, M, o) for s in shapes]
 for k in (0, 1):
     out = (-.55, .55+.55*k, -.25); up = lambda q: tuple(M[2][i]*-q for i in range(3)); ap = lambda q: tuple(a+b for a, b in zip(out, up(q))); go = [(0, .75, 0)] if k == 0 else [(0, .55, 0)]; aw = lambda d: [tuple(M[2][i]*-d for i in range(3))]
-    add(f"CH-841@{k}", "Ring half", "ringhalf", hung(HB, k), "half the ring that keeps the arm's ball in its socket", "a tongue-and-key joint to the other half; two M24 with washers into the rim", "two timbers, flat, small end up; later the peg", way=go, cut=hung(HC, k), carry="crane", made="forged steel", apart=out)
+    add(f"CH-841@{k}", "Ring half", "ringhalf", hung(HB, k), "half the ring that keeps the arm's ball in its socket", "a tongue-and-key joint to the other half; two M24 with washers into the rim", "timbers, then the socket peg, then the travelling rack", way=go, cut=hung(HC, k), carry="crane", made="forged steel", apart=out)
     add(f"CH-842@{k}", "Ring liner", "ringhalf", hung(HL, k), "bronze under the ball", "two screws in the joint face, half their heads over the liner's edge", "its own shape", way=aw(.10), cut=hung(HLC, k), mat="copper", made="bronze", apart=ap(.18))
     add(f"CH-843@{k}", "Dust lip", "ringlip", hung(HS, k), "wipes the ball, keeps the grease in and grit out", "pressed into the end of the ring", "its own spring", way=aw(.10), mat="rubber", made="rubber", carry="pocket", apart=ap(.30))
     add(f"CH-844@{k}", "Joint key", "ringkeys", hung(HK, k), "lets the halves meet in one place only; each half brings one key and one slot", "let into the half, one screw", "a snug slot", way=aw(.05), cut=hung(HKC, k), mat="yellow", carry="pocket", apart=tuple(a+b for a, b in zip(out, tuple(M[2][i]*-.12+M[1][i]*.10 for i in range(3)))))
@@ -151,11 +151,14 @@ for k in (0, 1):
 for p in P:                                                     # the left socket has the very same halves: key and peg hole then lie the other way about, and they hang on the peg turned that way
     if p.pn[:6] in ("CH-841", "CH-842", "CH-843", "CH-844") or p.page == "ringkeys": p.alike = PEG[0]
 add("OR-754", "Ring seal", "trial", [cyl(.0762, .0815, .382, .372)], "seals the ring against the rim", "squeezed when the ring goes on", "a groove in the rim, with grease", way=[D(.20)], mat="rubber", made="rubber", carry="pocket", apart=D(.50))
+# Drawing and exported poses park the hardware in the bare rim after the trial.
+# Translate the same pieces along U for the trial and the final drive.
+SEAT_SHIFT = .006
 RP = [L(.222, BOLT*cs(g)[0], BOLT*cs(g)[1]) for g in RB]
 add("W-24@ring", "M24 washer", "trial", [rod(RP[0], U, .004, .022, .0123)], "spreads the bolt's load", "clamped under the bolt", "the bolt, threaded through it", way=[D(.03)], at=[tuple(a-b for a, b in zip(q, RP[0])) for q in RP], mat="steel", carry="pocket", apart=D(.56))
 screw("ring", "trial", [L(.226, BOLT*cs(g)[0], BOLT*cs(g)[1]) for g in RB], neg(U), 24, 200, "holds the ring; after the trial it waits in its own hole in the rim", apart=.62, way=.10)
-add("CH-845", "Ring peg", "peg", [box(PEG[0]-.065, PEG[0]+.065, .30, .315, PEG[1]-.035, PEG[1]+.035), rod((PEG[0], .315, PEG[1]), Y, .427, .02)], "both ring halves hang on it until the arm is in", "two screws into the front end plate", "its first screw", made="steel 42CrMo4, forged in one, quenched and tempered", way=[(0, .15, 0)], cut=[*[bore((PEG[0]+k, .30, PEG[1]), Y, .02, 12) for k in (-.045, .045)], rod((PEG[0], .7325, PEG[1]), Y, .0025, .03, .0185)], mat="yellow", apart=(-.02, .30, 0))
-add("R-40@peg", "Spring ring Ø40", "hang", [rod((PEG[0], .7328, PEG[1]), Y, .0016, .026, .0186)], "keeps the ring halves on the peg", "springs into the peg's groove", "its own spring", way=[(0, .04, 0)], mat="steel", made="spring steel", carry="pocket", apart=(-.55, 1.35, 0))
+add("CH-845", "Ring peg", "peg", [box(PEG[0]-.065, PEG[0]+.065, .30, .315, PEG[1]-.035, PEG[1]+.035), rod((PEG[0], .315, PEG[1]), Y, .427, .02)], "holds both halves for the hanging check, then stays empty on the socket", "two screws into the front end plate", "its first screw", made="steel 42CrMo4, forged in one, quenched and tempered", way=[(0, .15, 0)], cut=[*[bore((PEG[0]+k, .30, PEG[1]), Y, .02, 12) for k in (-.045, .045)], rod((PEG[0], .7325, PEG[1]), Y, .0025, .03, .0185)], mat="yellow", apart=(-.02, .30, 0))
+add("R-40@peg", "Spring ring Ø40", "hang", [rod((PEG[0], .7328, PEG[1]), Y, .0016, .026, .0186)], "retains the halves on the socket peg, then on the rack peg", "springs into the peg's groove", "its own spring", way=[(0, .04, 0)], mat="steel", made="spring steel", carry="pocket", apart=(-.55, 1.35, 0))
 screw("peg", "peg", [(PEG[0]+k, .315, PEG[1]) for k in (-.045, .045)], neg(Y), 12, 30, "holds the ring peg", apart=.62)
 
 # ==== THE BRIDGE FOR THE DRIVES: shoe, spine, foot, C, clevises, pins ====
@@ -249,7 +252,7 @@ PAGES = [
  Page("ringoff", "Ring and ball off", "unbolt, then hoist", ST, "Take the ring and the test ball off again first.", "Bolts out; the floor hoist sets one half, then the other on their timbers, the ball comes out, and the bolts go back in their own holes. The ring is proven.", waits=["trial"], kind="move", extra=130, up=U),
  Page("dustcap", "Dust cap", "press", ST, "Press the dust cap into the cup first.", "The mouth is shut.", waits=["ringoff"], up=U),
  Page("peg", "Ring peg", "hand wheel, then wrench", ST, "Screw the ring peg on first.", "The wheel turns the cup's mouth down, as on the robot. A long yellow peg stands out in front: something heavy will hang here.", waits=["dustcap"], extra=20, up=Z),
- Page("hang", "Ring on its peg", "hoist, then snap", ST, "Hang both ring halves on the peg first.", "The floor hoist hangs one half behind the other on the peg; a spring ring snaps on the end.", waits=["ringoff", "peg"], extra=70, up=Z),
+ Page("hang", "Ring on its peg", "hoist, then snap", ST, "Secure both ring halves on the travelling rack first.", "Check both halves on the socket peg with the spring ring fitted. Trap the inner half and take the outer half on the hoist. Remove the spring ring. Hoist each half to the rack, outer first. Clamp each saddle and fit the same spring ring to the rack peg.", waits=["ringoff", "peg"], extra=160, up=Z),
  Page("shoe", "Spine shoe", BOLTS, ST, "Screw the spine shoe to the root first.", "A block with a stub, leaning like the arm will.", waits=["hang"], up=Z),
  Page("spine", "Spine", "mallet", ST, "Pin the spine to its shoe first.", "A tube goes up over the stub; one pin.", up=Z),
  Page("foot", "Spine foot", "slide", ST, "Push the spine foot in and pin it first.", "The post gets a foot that points at the cup.", up=Z),
@@ -270,11 +273,15 @@ import skeleton                                              # the real pieces t
 FIXED = [q for p in skeleton.P for q in p.placed if q.hi[0] > 1.05 and q.hi[2] > 13.2]
 of = lambda *pages: {p.pn for p in P if p.page in pages}; CUP, ROOT = of("rim", "petals", "crown", "rimscrews"), of("box", "boxbolts", "lid", "saddle", "cable", "hublead")
 LATE_ = ("locate", "bolt"); LATE = of(*LATE_)
+# The drawing retains the intermediate peg poses for the hanging check.
+# During the socket flight all 15 pieces have a separate support.
+RACK = of("ringhalf", "ringkeys", "ringlip", "hang")
+FLIGHT_SKIP = LATE | RACK
 kit.ways(P, {'N-10': 'spun on along its screw'})
 SUB = Sub("sockets", "Shoulder socket", ((804, 806), (811, 814), (821, 826), (829, 849)), (1.39, 2.99, -1.135, .75, 13.40, 14.865), PAGES, P, view=(35, 14), units=2, second="mirror", fixed=FIXED,
     fits=[("CH-824", "CH-823", "the lead's plug, 3 mm into the sensor's socket"), ("CH-825", "CH-811", "a rubber edge squeezed into the rim"), ("R-732", "CH-811", "a split spring ring: squeezed small to pass the rim's edge, then it springs out into the groove; `more` checks that it sits free there")],
     # the way in from the side, 0.8 m in two halves so the steps are 20 mm; the pins and bolts from behind aren't in yet
-    moves=[*[(f"Into the shoulder, {n} half", {p.pn for p in P}-LATE, (lambda t, a=a: (a+.4*(1-t), 0, 0)), LATE) for n, a in (("first", .4), ("second", 0))], ("Cup onto the root", CUP, lambda t: tuple(.3*(1-t)*v for v in E), {p.pn for p in P}-CUP-ROOT)])
+    moves=[*[(f"Into the shoulder, {n} half", {p.pn for p in P}-FLIGHT_SKIP, (lambda t, a=a: (a+.4*(1-t), 0, 0)), FLIGHT_SKIP) for n, a in (("first", .4), ("second", 0))], ("Cup onto the root", CUP, lambda t: tuple(.3*(1-t)*v for v in E), {p.pn for p in P}-CUP-ROOT)])
 
 def mass(ps):
     """Weight in kg and mass centre of these placed pieces, from 2,000 points in each."""
@@ -296,10 +303,56 @@ def on_stand(joint):
                     r, t = math.hypot(v[0]-AXIS[0], v[2]-AXIS[1]), math.degrees(math.atan2(v[2]-AXIS[1], v[0]-AXIS[0])); low = min(low, *(r*math.sin(math.radians(t+a+(b-a)*k/16)) for k in range(17)))
         print(f"     {g.id}: {w:.0f} kg, {far*1000:.0f} mm off the stand's turning line, {w*9.81*far/1000:.1f} kNm; from {a:.0f} to {b:.0f} degrees its lowest point stays {STAND_UP+low:.2f} m above the floor"); was = g.up
         if STAND_UP+low < .10: bad.add(f"{g.id} swings into the floor")
-    w, c = mass(joint+[q for p in P if p.page not in LATE_ for q in p.placed]); (x0, y0, _), (_, y1, _), (x2, _, _) = EYES; t = (c[0]-x0)/(x2-x0); room = min((1-t)*y1-c[1], c[1]-(1-t)*y0, c[0]-x0, x2-c[0]); a = w*(1-t); f = a*(c[1]-y0*(1-t)-0)/((y1-y0)*(1-t))
+    w, c = mass(joint+[q for p in P if p.pn not in FLIGHT_SKIP for q in p.placed]); (x0, y0, _), (_, y1, _), (x2, _, _) = EYES; t = (c[0]-x0)/(x2-x0); room = min((1-t)*y1-c[1], c[1]-(1-t)*y0, c[0]-x0, x2-c[0]); a = w*(1-t); f = a*(c[1]-y0*(1-t)-0)/((y1-y0)*(1-t))
     print(f"     finished: {w:.0f} kg, centre at {tuple(round(v, 3) for v in c)}, {room*1000:.0f} mm inside the triangle of its three eyes; they carry {f:.0f} in front, {a-f:.0f} behind, {w*t:.0f} kg at the crown")
     if room < .03 or c[2] > min(e[2] for e in EYES): bad.add("the finished socket tips in the crane")
     return bad
+def rack_pickup(sub):
+    """The controlled pull to the floor hoist. The rack study continues at Y = 1.
+
+    Use the second socket as seen in a mirror, so only the 'alike' parts
+    change sides. The sling is an 8 mm clearance envelope, held plumb by
+    the rigid bridle. Bend and load limits belong to the hoist.
+    """
+    bad = set()
+    ids = [g.id for g in sub.pages]
+    ready = {p.pn for p in sub.pieces if ids.index(p.page) <= ids.index("hang")}
+    waiting = [q for p in sub.pieces if p.pn in ready-RACK for q in p.placed]
+    halves = [[q for p in sub.pieces if p.pn in RACK and p.pn.split("@")[1][0] == str(k)
+               for q in p.placed] for k in (0, 1)]
+    stop = kit._Wall(rod((PEG[0], .5345, PEG[1]), Y, .005, .030, .0205), "split stop")
+    if any(kit.meet(stop, q) for q in waiting+halves[0]+halves[1]):
+        bad.add("inner stop cannot close")
+    # Hang both halves first. R-40 comes off once the outer sling is taut
+    # and the stop traps the inner half. Only then can the outer half leave.
+    for k in (1, 0):
+        pack = halves[k]
+        if len(pack) != 7:
+            bad.add(f"incomplete half {k}")
+        body = next(q for q in pack if q.key == f"CH-841@{k}")
+        # Centreline of the 45 degree M24 through-hole adjacent to the peg.
+        r = BOLT / math.sqrt(2)
+        dx, dz = [M[1][i]*(r-c20)+M[2][i]*(r-s20) for i in (0, 2)]
+        x, z = PEG[0]+body.flip[0]*dx, PEG[1]+dz
+        back = .352 + k*.19
+        tip, tail = back-.005, back+.185
+        sling = [kit._Wall(rod((x, tip, z), Y, tail-tip, .004), "sling in bore")]
+        sling.extend(kit._Wall(rod((x, y, z), Z, .4, .004), "sling leg") for y in (tip, tail))
+        fixed = waiting + (halves[0]+[stop] if k else [])
+        for a in sling:
+            for b in pack+fixed:
+                if kit.meet(a, b):
+                    bad.add(f"{a.key} into {b.key}")
+        # Keep the 1.5 mm radial play on CH-845 until the bore clears the
+        # nose. The second handoff waits for the first saddle to be locked.
+        for j in range(101):
+            offset = (0, (1-back)*j/100, 0)
+            for a in pack+sling:
+                for b in fixed:
+                    if kit.meet(a, b, offset, 200):
+                        bad.add(f"{a.key} into {b.key}")
+    return bad
+
 def more():
     """What the kit can't see: turning, the ring's trial, the arm's way in, the motors' room."""
     bad = []; say = lambda name, hits: (print(f"{'FAIL' if hits else 'ok  '} {name}"+(": "+", ".join(sorted(hits)) if hits else "")), bad.extend(hits))
@@ -319,7 +372,7 @@ def more():
     inside("bridge", of("spine", "foot", "bridge", "clevis", "bushes", "pins", "plugs"), (1.81, 2.67, -.53, .51, 13.50, 14.46)); inside("spine shoe", of("shoe"), (1.53, 2.10, -.52, .30, 14.10, 14.72))
     ring, rim = [next(q for q in every if q.key == k) for k in ("R-732", "CH-811")]; say("the big spring ring sits free in its groove", {"R-732 into CH-811"} if kit.meet(ring, rim, ZERO, 6000) else set())
     say("test ball drops in 0.5 m and sits", travel([ball_], [D(.5), ZERO], stay(no, RINGS, of("hang"))))
-    say("the arm comes up 1.13 m along its own line, ring on its peg, bolts parked", travel([ball_, neck], [D(1.13), ZERO], stay(no)))
+    say("the arm comes up 1.13 m along its own line, rings on rack and bolts in tools", travel([ball_, neck], [D(1.13), ZERO], stay(no, RACK, bolts)))
     tilt = lambda d, g: (lambda r, a: (math.cos(r), math.sin(r)*cs(a)[0], math.sin(r)*cs(a)[1]))(math.radians(d), g)
     flip = ((U), neg(E), neg(F)); halves = []
     for k, s in enumerate((1, -1)):
@@ -329,8 +382,20 @@ def more():
     for h, s in zip(halves, (1, -1)): say(f"ring half slides in {'from the front' if s > 0 else 'from behind'} round the ball, 12 mm low, then up", travel(h, [D(.012, 0, s*.55), D(.012), ZERO], rest+arm, 2))
     say("the two halves, the same part twice, meet key in slot", {f"{a.key} into {b.key}" for a in halves[0] for b in halves[1] if kit.meet(a, b)})
     both = halves[0]+halves[1]
-    for g in RB:
-        b = thing("ring bolt", [lrod(.232, BOLT*cs(g)[0], BOLT*cs(g)[1], (1, 0, 0), .024, .018), lrod(.032, BOLT*cs(g)[0], BOLT*cs(g)[1], (1, 0, 0), .20, .012), lrod(.228, BOLT*cs(g)[0], BOLT*cs(g)[1], (1, 0, 0), .004, .022)]); say(f"  its bolt at {g} deg", travel([b], [D(.3), ZERO], both+rest+arm))
+    # Use the four actual pairs twice, in the trial and after the arm ride.
+    washers, screws = [next(p.placed for p in P if p.pn == key) for key in ("W-24@ring", "H-24200@ring")]
+    assert len(washers) == len(screws) == len(RB) == 4
+    for g, washer, screw in zip(RB, washers, screws):
+        seat = []
+        for q, face in ((washer, .228), (screw, .232)):
+            z = kit.Placed(q.piece, tuple(x+y for x, y in zip(q.off, D(SEAT_SHIFT))))
+            expected = L(face, BOLT*cs(g)[0], BOLT*cs(g)[1])
+            origin = tuple(x+y for x, y in zip(z.off, z.piece.add[0].rod[0]))
+            assert math.dist(origin, expected) < 1e-8
+            seat.append(z)
+        # A parked washer left in its drawing pose would cut the forging.
+        assert any(kit.meet(washer, b) for b in both)
+        say(f"  washer and bolt at {g} deg, 6 mm from park", travel(seat, [D(.3), D(.068), ZERO], both+rest+arm))
     lean = [thing("neck", [rod(L(*(.30*v for v in tilt(20, g))), D(*tilt(20, g)), .5, .11)]) for g in range(0, 360, 20)]; say("neck leans 20 deg any way in the ring", {f"{n.key} into {b.key}" for n in lean for b in both+rest if kit.meet(n, b)})
     hit = set(); skip = of("pins")                                # the motors: a ball of 78, 62 wide, in an eye 90 across and 16 wide, a neck of 28 for the first 140 mm, then a body of 100
     for i, g in enumerate((100, 180, 260)):
@@ -350,6 +415,8 @@ def more():
             r = (Y, *[(math.cos(math.radians(g))*u[0]-math.sin(math.radians(g))*u[2], 0, math.sin(math.radians(g))*u[0]+math.cos(math.radians(g))*u[2]) for u in (X, Z)]); turnit = lambda v: tuple(sum(v[i]*(r[1], Y, r[2])[i][j] for i in range(3)) for j in range(3)); M2 = tuple(turnit(m) for m in M)
             o = (PEG[0]-(c20*M2[1][0]+s20*M2[2][0]), .352-.08+.19*k, PEG[1]-(c20*M2[1][2]+s20*M2[2][2])); h = thing(f"half {k}, {g} degrees", [turned(s, M2, o) for s in HB], [turned(s, M2, o) for s in HC]); hit |= {f"{h.key} into {b.key}" for b in wait+front if kit.meet(h, b, ZERO, 400)}
     say("the ring halves go on their peg from the front, before the bridge is there, and swing to rest", hit)
+    for side, sub in (("right", SUB), ("left", kit.other(SUB))):
+        say(f"{side} socket: both seven-piece halves and sling clear the peg, outer first", rack_pickup(sub))
     say("on the socket stand and in the crane", on_stand([q for p in turn.P for q in p.placed]+turn.motor()[0]))
     # with the turning joint and the hub motor, which are other sub-assemblies
     joint = [q for p in turn.P for q in p.placed]; hub, what = turn.motor(); B = ("box", "boxbolts", "cable", "hublead", "lid", "saddle"); hit = set()
@@ -359,7 +426,7 @@ def more():
     say("with joint and motor it slides 0.80 m into the shoulder", travel(joint+hub, [(.8, 0, 0), ZERO], FIXED))
     return bad
 def pictures():
-    """Apart in three stages, so every name can be read; together as it flies in."""
+    """Apart in three stages. The assembled drawing keeps the peg check poses."""
     from PIL import Image
     A, B = {"rim", "petals", "crown", "rimscrews", "inside", "liners", "snap", "ports", "bleed", "dustcap", "trial"}, {"ringhalf", "ringkeys", "peg", "hang", "box", "boxbolts", "lid", "saddle", "locate", "bolt"}; ims = []
     DISH = [([(2.101+.36, .25*math.cos(math.radians(g)), 14.40+.25*math.sin(math.radians(g))) for g in range(0, 360, 10)], (38, 40, 42))]      # the hollow, which the kit can't draw

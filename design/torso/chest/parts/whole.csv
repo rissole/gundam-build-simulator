@@ -241,7 +241,7 @@ Shoulder socket,trial,Ring on trial,"crane, then bolts",socket stand,9,141
 Shoulder socket,ringoff,Ring and ball off,"unbolt, then hoist",socket stand,0,136
 Shoulder socket,dustcap,Dust cap,press,socket stand,1,22
 Shoulder socket,peg,Ring peg,"hand wheel, then wrench",socket stand,3,45
-Shoulder socket,hang,Ring on its peg,"hoist, then snap",socket stand,1,81
+Shoulder socket,hang,Ring on its peg,"hoist, then snap",socket stand,1,171
 Shoulder socket,shoe,Spine shoe,torque wrench,socket stand,5,42
 Shoulder socket,spine,Spine,mallet,socket stand,2,27
 Shoulder socket,foot,Spine foot,slide,socket stand,2,27
@@ -334,7 +334,7 @@ Shoulder socket,trial,Ring on trial,"crane, then bolts",socket stand,9,141
 Shoulder socket,ringoff,Ring and ball off,"unbolt, then hoist",socket stand,0,136
 Shoulder socket,dustcap,Dust cap,press,socket stand,1,22
 Shoulder socket,peg,Ring peg,"hand wheel, then wrench",socket stand,3,45
-Shoulder socket,hang,Ring on its peg,"hoist, then snap",socket stand,1,81
+Shoulder socket,hang,Ring on its peg,"hoist, then snap",socket stand,1,171
 Shoulder socket,shoe,Spine shoe,torque wrench,socket stand,5,42
 Shoulder socket,spine,Spine,mallet,socket stand,2,27
 Shoulder socket,foot,Spine foot,slide,socket stand,2,27
