@@ -168,7 +168,7 @@ def validate(order):
         raise ValueError("Duplicate step or missing equipment control")
     for route in (
         "bone.3 lines.1 bone.4 bone.15a dockBone jaws liftBone parkCart",
-        "pad ring.1 ring.9 clearPad ring.13 stowBar ring.20 ring.21 lines.2 bone.15b bone.16 raise jack elbow.1",
+        "pad ring.1 ring.9 clearPad ring.10 ring.13 stowBar ring.20 ring.21 lines.2 bone.15b bone.16 raise jack elbow.1",
         "elbow.3 lines.3 lines.4 elbow.4 elbow.5 inserts frame.1 frame.12 lines.5 lines.7 frame.13 lines.8 lines.9 frame.20 elbow.6",
         "elbow.13 bear elbow.14 elbow.15 withdraw lower elbow.16 elbow.17 lines.10 lines.27 charge clearShoes lines.28 recapture redock",
         "redock shells.1 shells.11 tray.20 tray.21 cooler.40 cooler.41 wrist.1 wrist.18 splice wrist.19 wrist.26 wrist.27 wrist.28 lines.29",
