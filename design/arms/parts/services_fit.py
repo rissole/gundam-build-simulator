@@ -151,11 +151,31 @@ def docks(tray, cooler):
     return static
 
 
+def round_line(points, bends):
+    """Trim both legs to a common tangent. Return sampled circular bends."""
+    path = [points[0]]
+    for i, b in enumerate(points[1:-1],1):
+        u = kit._unit(wrist.sub(b, points[i-1]))
+        v = kit._unit(wrist.sub(points[i+1], b))
+        angle = math.acos(kit._dot(u,v))
+        r = bends[i-1]
+        d = r*math.tan(angle/2)
+        a = add(b, scale(u,-d))
+        assert kit._dot(u,wrist.sub(a,path[-1])) > 0, (i, points, d)
+        normal = kit._unit(kit._cross(kit._cross(u,v),u))
+        n = math.ceil(math.degrees(angle)/12)
+        for j in range(n+1):
+            t = angle*j/n
+            path.append(add(add(a,scale(u,r*math.sin(t))),scale(normal,r*(1-math.cos(t)))))
+    assert kit._dot(v,wrist.sub(points[-1],path[-1])) > 0, (i, points, d)
+    return path+[points[-1]]
+
+
 def hose_route(tray, wram, i, pose, turn):
     """One line in the flat space between the frame and first cylinder heads.
 
     Feed from each collet, loop round the flange on two radii. The bight
-    rolls as the ring turns. Corner points reserve space for later clips.
+    rolls as the ring turns. Fixed clips retain the outer leg only.
     """
     rear = i >= 2
     spin = 1 if rear else -1
@@ -174,12 +194,12 @@ def hose_route(tray, wram, i, pose, turn):
         n = math.ceil(abs(b-a)/6)
         return [wrist.radial(abs(radius),a+(b-a)*j/n,level) for j in range(n+1)]
 
-    path += arc(outer, start, turn)
+    outer_run = arc(outer, start, turn)
+    path = round_line(path+outer_run[:2], (.035,.035,.035)) + outer_run[2:]
     centre = wrist.radial((outer+inner)/2,turn,level)
     path += [add(centre,wrist.radial((outer-inner)/2,turn+spin*a,0)) for a in range(10,180,10)]
     path += arc(-inner, turn, end)
-    path += [wrist.radial(.481,end,level), add(tail,scale(axis,.018)), tail]
-    return path
+    return path[:-2] + round_line(path[-2:] + [add(tail,scale(axis,.045)),tail], (.023,.023))
 
 
 def length(path):
@@ -187,15 +207,21 @@ def length(path):
     return .024 + sum(math.dist(a,b) for a,b in zip(path,path[1:]))
 
 
-def lines(tray, wram, pose, cuts):
+def loops(tray, wram, pose, cuts):
     for i in range(4):
         turn = (-52 if i<2 else 322) + .46*pose[0]
         target = cuts[i]
         # The derivative of the two arcs is the sum of their radii.
         for _ in range(4):
-            path = hose_route(tray,wram,i,pose,turn)
+            angle = turn
+            path = hose_route(tray,wram,i,pose,angle)
             turn += math.degrees((target-length(path))/1.132) * (-1 if i<2 else 1)
         assert abs(length(path)-target)<.0001, (pose,i,length(path),target)
+        yield angle, path
+
+
+def lines(tray, wram, pose, cuts):
+    for _, path in loops(tray, wram, pose, cuts):
         yield path
 
 
@@ -225,7 +251,7 @@ def routes(tray, wram, static, poses):
             tubes = [kit._Wall(g,"hose "+str(i)) for g in kit.pipe(path,.008,m=8)]
             fit.clash(tubes,nearby,f"line {i} at {pose}", budget=75)
             nearby += tubes
-    print(f"Four constant lengths, {len(poses)} poses. Check bend radii and real clips with the shells.")
+    print(f"Four constant lengths, {len(poses)} poses. See lines_wrist.py for restraints and mirrored returns.")
 
 
 def travel(tray,wram,static,poses):

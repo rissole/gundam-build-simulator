@@ -48,7 +48,7 @@ Nothing inside. The motor pins turn in their bushes. The ball turns in the chest
 ## What others need
 
 - **Roll ring:** the flange's underside is t 1.58, flat inside radius 0.17 too. Eight M16 threads, 30 deep, on radius 0.21, first at 22.5°, **from below only**: from above the box and the lugs are in the way. Four M10 threads, 25 deep, on radius 0.322 in two flange corners: 131.5 and 138.5° for the fixed stop, 311.5 and 318.5° for the click pin. Hole Ø0.16 through flange and all ribs.
-- **Roll drive.** The fixed post carries the motor on four M8 screws. Leave the outer plate intact. The drive axis is e 0.33, f 0 and the cap opens to f ±0.12, e 0.46. Route the drive lead through the rear gland at f −0.045. Leave the forward gland for the forearm.
+- **Roll drive.** The fixed post carries the motor on four M8 screws. The drive axis is e 0.33, f 0 and the cap opens to f ±0.12, e 0.46. Route the drive lead through the rear gland at f −0.045. Route the [forearm lead](lines.md) from the forward gland back through the separate Ø14 bore at f +80 mm, t 1125 mm in AR-157, before closing the cap. Fit the grommet while the plate is accessible.
 - **Pauldron:** four M24 thread sleeves as in the README. Ears f 0.31..0.41, t 0.745..1.215.
 - **Chest:** the cable is 1.6 long from the junction box; 1.0 of it is parked on the front plate, against 0.8 straight from its hole to CH-849. The slack over the ball's whole range is not checked.
 
