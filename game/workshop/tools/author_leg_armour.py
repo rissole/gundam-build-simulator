@@ -74,6 +74,7 @@ KINDS = {
     "LG-502-A": ("Outer knee hose pair", "pocket"),
     "LG-502-B": ("Inner knee hose pair", "pocket"),
     "LG-503-L": ("Propellant pipe pair", "two_hand"),
+    "LG-504": ("Knee feed hoses", "two_hand"),
     "LG-510": ("Thigh harness", "two_hand"),
     "LG-520-A": ("Upper pipe clamp", "pocket"),
     "LG-520-B": ("Lower pipe clamp", "pocket"),
@@ -151,7 +152,7 @@ def _couplings():
     there: `front_up`, they are joined from the floor under the knee."""
     out = {}
     def add(key, slot, part, group, kind, label, row, lo, hi, axis, back, aim, turn=0, front_up=False, walkway=None):
-        out[key] = dict(owner=OWNER, slot=slot, model="thigh-channel", part=part, node=f"{part}.{key}", group=group, kind=kind, label=label, row=row,
+        out[key] = dict(owner=OWNER, slot=slot, model="knee-crossover" if slot=="crossover_feed" else "thigh-channel", part=part, node=f"{part}.{key}", group=group, kind=kind, label=label, row=row,
                         box=[lo, hi], middle=[round((a + b) / 2, 4) for a, b in zip(lo, hi)], axis=axis,
                         back=back if isinstance(back, list) else [round(a * back, 4) for a in axis], aim=aim, **(dict(turn=turn) if turn else {}), **(dict(front_up=True) if front_up else dict(walkway=walkway)))
     for n, y in ((1, 7.044), (2, 7.076)):
@@ -167,6 +168,8 @@ def _couplings():
         for n, y in ((1, 6.86), (2, 6.80)):
             add(f"{side}_nut_{n}", slot, part, f"{side}_nuts", "nut", f"{side.capitalize()} hose nut", "Tighten the hose nuts",
                 [x[0], y - .0155, .379], [x[1], y + .0155, .411], [s, 0, 0], .006 if n == 1 else [s * .006, -.0048, .0024], [s * .16, y, .411], 2, walkway=["gallery_l" if s > 0 else "gallery_r", 2])
+    # Aim just above the loose connector as seen from the floor.
+    # Its nose sits 25 mm short of the sensor until pushed on.
     for side, s, slot, part in sides:
         x = span(s, .209, .2955)
         for n, y in ((1, 6.3), (2, 6.245)):
@@ -175,7 +178,19 @@ def _couplings():
     for side, s, slot, part in sides:
         x = span(s, .3015, .3405)
         add(f"{side}_lead", "thigh_harness", "LG-510__001", "sensor_leads", "plug", f"{side.capitalize()} sensor lead", "Plug in the sensor leads",
-            [x[0], 6.048, .5], [x[1], 6.0755, .5215], [-s, 0, 0], .025, [s * .312, 6.065, .521], front_up=True)
+            [x[0], 6.048, .5], [x[1], 6.0755, .5215], [-s, 0, 0], .025, [s * .295, 6.058, .5295], front_up=True)
+    # Across the open knee the fittings face opposite ways. V10 before
+    # V12 keeps the two depths of feed nuts clear of the harness.
+    # All four grips show from the outer walkway. The two nearest the
+    # spar hide behind their own hoses from the other side.
+    for side, sign, y, heights, grips in (
+            ("thigh", 1, 6.06, (.468, .506), [[-.094, 6.0515, .4827], [-.094, 6.049, .519]]),
+            ("shin", -1, 4.6, (.722, .762), [[.053, 4.619, .722], [.049, 4.618, .7685]])):
+        x = span(-sign, .049, .1)
+        for n, z in enumerate(heights, 1):
+            add(f"{side}_feed_nut_{n}", "crossover_feed", "LG-504__001", "feed_nuts", "nut", f"{side.capitalize()} feed nut",
+                "Tighten the feed nuts", [x[0], y - .017, z - .017], [x[1], y + .017, z + .017],
+                [sign, 0, 0], .005, grips[n - 1], 2, walkway=["gallery_r", 2])
     return out
 
 
@@ -284,6 +299,9 @@ PLATES = {
                           aim=[.345, 7.876, -.14]),
     "outer_hoses": dict(part="LG-502-A", bolts=[], requires=[*FASTENED("knee_manifold"), *PINNED("outer", "upper", "lower")], group="flex", across=True, cells=HOSE, step="V03", waits_on=[], rear_up=True, aim=[-.2, 6.65, .46]),
     "inner_hoses": dict(part="LG-502-B", bolts=[], requires=[*FASTENED("knee_manifold"), *PINNED("inner", "upper", "lower"), "thigh_harness"], group="flex", across=True, cells=mirrored(HOSE), step="V04", waits_on=[], rear_up=True, aim=[.2, 6.65, .46]),
+    "crossover_feed": dict(part="LG-504", bolts=[], requires=["propellant_pipes", *FASTENED("feed_manifold")],
+                           group="flex", across=True, cells=([4.65, 4.93, 5.33], [-.12, -.05, .05, .12]),
+                           step="V10", waits_on=[], rear_up=True, aim=[0, 5.33, .646]),
     # V08, brief 06a. Two blocks close over the propellant lines and harness,
     # the lower side block over the hydraulic pair. The rear block seats from above.
     "upper_pipe_clamp": dict(part="LG-520-A", bolts=["H-12030"], requires=["thigh_harness"], group="thigh_services",
@@ -356,10 +374,10 @@ KIT_ROTATIONS = {"LG-265-L": [0, 0, 90], "LG-266-L": [-90, 180, 90], "LG-270-L":
                  "LG-460-B": [-90, -90, 0], "LG-460-A": [-90, 90, 0], "LG-461": [0, 0, 90], "LG-482-L": [0, 90, 0], "LG-483-L": [0, -90, 0], "LG-480": [0, 0, 90],
                  "LG-345-A": [0, 0, 0], "LG-345-B": [0, 0, 0], "LG-346-A": [0, 0, 0], "LG-346-B": [0, 0, 0],
                  "LG-250-L": [0, 180, 90], "LG-255": [0, 90, 0], "LG-505": [-90, 0, 0], "LG-500": [0, 0, 90],
-                 "LG-501-L": [0, 90, 0], "LG-503-L": [84, 0, 90], "LG-510": [45, 0, 90]}
+                 "LG-501-L": [0, 90, 0], "LG-503-L": [84, 0, 90], "LG-510": [45, 0, 90], "LG-504": [0, 0, 90]}
 # Stocked now, in the places aisles 1 and 5 keep for them (author_workshop_blockout.py DEEP_AISLES).
 HALL_BAYS = ["LG-345-A", "LG-345-B", "LG-346-A", "LG-346-B", "LG-250-L", "LG-255", "LG-460-A", "LG-480",
-             "LG-501-L", "LG-502-A", "LG-502-B", "LG-503-L", "LG-510", "LG-520-A", "LG-520-B", "LG-520-C"]
+             "LG-501-L", "LG-502-A", "LG-502-B", "LG-503-L", "LG-510", "LG-520-A", "LG-520-B", "LG-520-C", "LG-504"]
 
 
 def r(v):
@@ -536,6 +554,18 @@ def document():
             origin = [r(now[0] + c * x - e * y), r(now[1] + e * x + c * y), origin[2]]
         firsts.setdefault(part, (node, origin))
         solids = boxes(triangles, plate["cells"], origin, 0 if plate.get("across") else 2) if "turned" not in plate else twins[part]
+        if part == "LG-504":
+            # The short ends at the shin bend across the leg. Slice along
+            # their heights, keeping the gap between the two hoses open.
+            solids += boxes(triangles, ([4.58, 4.612, 4.625, 4.65], [.695, .74, .79]), origin)
+            # On the upper bend a box around both hoses fills the gap
+            # that shows the two sensor leads from the floor (V07).
+            # Follow the slope of the gap on the model, 175 mm per metre.
+            for mm in range(5330, 6000, 50):
+                start, end = mm / 1000, min(mm + 50, 6000) / 1000
+                between = .487 + .175 * (6.06 - (start + end) / 2)
+                solids += boxes(triangles, ([start, end], [.43, between, .66]), origin)
+            solids += boxes(triangles, ([6.0, 6.045, 6.08], [-.12, -.05, .05, .12]), origin, 0)
         twins[part] = solids
         parts[key_of(part)]["collision_shapes"] = [dict(type="box", position=c, size=s) for c, s in solids]
         sources[node] = dict(family=part, position=origin, rotation_degrees=turned,
@@ -678,8 +708,10 @@ def document():
                   "l", "knee_manifold", [*half("knee_manifold", "l"), *half("engine_cradle", "l")], "C02", "engine_cradle", again),
         ridden_up("Cradle and knee bracket, outer side", "Carry the outer lower knee bracket up on the walkway and fit it, then bolt down the bracket and the outer side of the cradle and the knee manifold.",
                   "r", "outer_lower_bracket", [*fasteners("outer_lower_bracket"), *half("engine_cradle", "r"), *half("knee_manifold", "r")], "C02", "engine_cradle", again),
+        # V10 needs these pipes and takes the outer walkway up again.
+        # After the pipes go on, C04 must no longer call it back down.
         ridden_up("Feed manifold and outer hoses", "Carry the feed manifold and the outer hoses up on the walkway and fit both. To tighten a hose nut, hold E, then circle the mouse clockwise.",
-                  "r", "feed_manifold", half("feed_manifold", "r"), "C04", "engine_cradle", ["upper_engine"], runs=(["outer_hoses"], ["outer_nuts"], ())),
+                  "r", "feed_manifold", half("feed_manifold", "r"), "C04", "engine_cradle", ["propellant_pipes"], runs=(["outer_hoses"], ["outer_nuts"], ())),
         ridden_up("Inner lower knee bracket", "Carry the bracket up on the walkway and fit it, then bolt down the bracket and the inner side of the feed manifold.",
                   "l", "inner_lower_bracket", [*fasteners("inner_lower_bracket"), *half("feed_manifold", "l")], "K02", "engine_cradle", ["hydraulic_pipes"]),
     ]
@@ -745,6 +777,8 @@ def document():
         *runs,
         hoses_page,
         clamp_page,
+        ridden_up("Knee feed hoses", "Fit the feed hoses across the knee and tighten both nuts at each end.",
+                  "r", "crossover_feed", [], "V10", "feed_manifold", ["upper_engine"], runs=([], ["feed_nuts"], [])),
         front_stays,
         ends,
         page("Thigh stays", "Bolt a stay to each side of the upper-leg beam.", stays + bolts, [dict(op="fit", slots=stays), dict(op="fit", slots=bolts)], beam, step_id="A03"),

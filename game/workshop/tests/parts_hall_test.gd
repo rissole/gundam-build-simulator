@@ -272,7 +272,7 @@ func deep_aisles() -> void:
 		expect(is_equal_approx(end.reduce(func(sum,c):return sum+c.x1-c.x0,0.0),2.4),half.id+"'s end wall is shelved")
 	fitted_bays()
 	var long: Array = hall.columns.filter(func(c):return c.type=="X")
-	expect(long.size()==4 and long.all(func(c):return is_equal_approx(c.z1-c.z0,2.4)),"Four bays take parts up to 2.4 m")
+	expect(long.size()==5 and long.all(func(c):return is_equal_approx(c.z1-c.z0,2.4)),"Five bays take parts up to 2.4 m")
 
 ## Check the authored opening itself, including the other half of a
 ## divided deck. Count all fronts, including blank holders, at their pitch.

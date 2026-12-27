@@ -470,7 +470,10 @@ func loose_ends_clear(data: Dictionary, ends: Dictionary) -> void:
 		if not spec.kind in ["nut","ring"]:continue
 		expect(own.size()==1,"%s has one hose or cable of its own: %s"%[id,str(own)])
 		if own.is_empty():continue
-		var axis := Vector3(spec.axis[0],spec.axis[1],spec.axis[2]);var out: Array = [Vector3.ZERO,back].map(func(by):return own.map(func(name):return beyond(home,by,axis,others[name])).max())
+		var axis := Vector3(spec.axis[0],spec.axis[1],spec.axis[2])
+		var hose: PackedVector3Array = others[own[0]]
+		if spec.group=="feed_nuts":hose = through_bore(home,axis,hose)
+		var out := [beyond(home,Vector3.ZERO,axis,hose),beyond(home,back,axis,hose)]
 		expect(out[1]<=maxf(out[0],0.0)+.0005,"%s undone is still round its own hose: %.1f mm out through its side, %.1f mm when home"%[id,out[1]*1000,out[0]*1000])
 
 func box_round(points: PackedVector3Array) -> AABB:
@@ -511,6 +514,23 @@ func crossed(end: PackedVector3Array, by: Vector3, other: PackedVector3Array) ->
 			for k in 3:
 				if Geometry3D.segment_intersects_triangle(mine[m+k],mine[m+(k+1)%3],theirs[n],theirs[n+1],theirs[n+2])!=null or Geometry3D.segment_intersects_triangle(theirs[n+k],theirs[n+(k+1)%3],mine[m],mine[m+1],mine[m+2])!=null:return true
 	return false
+
+## A crossover doubles back through the nut's axial planes over a metre
+## away. Measure the connected run through this bore, excluding the return.
+func through_bore(end: PackedVector3Array, axis: Vector3, hose: PackedVector3Array) -> PackedVector3Array:
+	var box := box_round(end)
+	var middle := box.get_center()
+	var reach := box.size.dot(axis.abs())/2+.01
+	var slab := PackedVector3Array()
+	for n in range(0,hose.size(),3):
+		var a := (hose[n]-middle).dot(axis)
+		var b := (hose[n+1]-middle).dot(axis)
+		var c := (hose[n+2]-middle).dot(axis)
+		if maxf(a,maxf(b,c))>=-reach and minf(a,minf(b,c))<=reach:
+			slab.append_array(hose.slice(n,n+3))
+	var runs := closed_shells(slab).filter(func(shell):return crossed(end,Vector3.ZERO,shell))
+	expect(runs.size()==1,"one hose run crosses this bore")
+	return runs[0] if runs.size()==1 else hose
 
 ## How far `hose` stands out of a round `end` moved `by`, past its rim, between its two faces.
 func beyond(end: PackedVector3Array, by: Vector3, axis: Vector3, hose: PackedVector3Array) -> float:

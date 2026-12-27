@@ -73,7 +73,7 @@ SOURCES = {
     "service-block": ("models/leg-3d03/output/service-block.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; the loop parked in its clips"}),
     "thigh-channel": ("models/leg-3d03/output/thigh-channel.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; the cable guard waits for its build"}),
     "calf-engine": ("game/workshop/assets/robot-look/calf-engine.glb", "leg", {"space": LEG_SPACE, "status": "the engine's own models as one (finished_engine.py), at both seats"}),
-    "knee-crossover": ("models/leg-3d03/output/knee-crossover.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a; only the feed manifold is used until the crossovers are built"}),
+    "knee-crossover": ("models/leg-3d03/output/knee-crossover.glb", "leg", {"space": LEG_SPACE, "status": "3D-03 brief 6a. The feed manifold and feed hoses are in play. The crossover harness follows."}),
     "hip-cylinder": ("models/hip-pv01/output/hip-pv01-cylinder.glb", "hip", {"space": "PV-200 cartridge-local metres (the hip_cylinder source space)", "status": "accepted",
                                                                             "installed": {"source": "hip-cylinder-lod1", "in": "pelvis"}}),
     "hip-cylinder-lod1": ("models/hip-pv01/output/hip-pv01-cylinder-lod1.glb", "hip", {"space": "as hip-cylinder (authored LOD1)", "status": "accepted"}),

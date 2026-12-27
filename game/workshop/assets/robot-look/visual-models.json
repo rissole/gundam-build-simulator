@@ -240,7 +240,59 @@
   "knee-crossover": {
    "path": "res://assets/robot-look/knee-crossover.glb",
    "space": "left leg-local metres, Godot X robot right, Y up, -Z forward (the leg-prototype-content source space)",
-   "status": "3D-03 brief 6a; only the feed manifold is used until the crossovers are built"
+   "status": "3D-03 brief 6a. The feed manifold and feed hoses are in play. The crossover harness follows.",
+   "cuts": {
+    "LG-504__001": {
+     "thigh_feed_nut_1": [
+      [
+       -0.1,
+       6.042999999999999,
+       0.451
+      ],
+      [
+       -0.049,
+       6.077,
+       0.48500000000000004
+      ]
+     ],
+     "thigh_feed_nut_2": [
+      [
+       -0.1,
+       6.042999999999999,
+       0.489
+      ],
+      [
+       -0.049,
+       6.077,
+       0.523
+      ]
+     ],
+     "shin_feed_nut_1": [
+      [
+       0.049,
+       4.582999999999999,
+       0.705
+      ],
+      [
+       0.1,
+       4.617,
+       0.739
+      ]
+     ],
+     "shin_feed_nut_2": [
+      [
+       0.049,
+       4.582999999999999,
+       0.745
+      ],
+      [
+       0.1,
+       4.617,
+       0.779
+      ]
+     ]
+    }
+   }
   },
   "hip-cylinder": {
    "path": "res://assets/robot-look/hip-cylinder.glb",
@@ -1281,6 +1333,13 @@
    "source": "thigh-channel",
    "node": "LG-503-L__001",
    "frame": "source"
+  },
+  "LG-504__001": {
+   "source": "knee-crossover",
+   "node": "LG-504__001",
+   "frame": "source",
+   "fitted_node": "LG-504__001.body",
+   "fitted_in": "left_leg"
   },
   "LG-505__001": {
    "source": "knee-crossover",
@@ -3700,6 +3759,7 @@
     "H-12040__042",
     "H-12040__043",
     "H-12040__044",
+    "LG-504__001",
     "LG-505__001",
     "W-12__069",
     "W-12__070",
@@ -4157,7 +4217,6 @@
    "W-12__084": "hardware of unmapped LG-230__001"
   },
   "knee-crossover": {
-   "LG-504__001": "new part",
    "LG-511__001": "new part"
   }
  }
