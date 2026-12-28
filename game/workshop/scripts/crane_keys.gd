@@ -43,7 +43,7 @@ func setup(owner_hud: CanvasLayer, keep: String) -> void:
 		var row := HBoxContainer.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE;row.alignment = BoxContainer.ALIGNMENT_END
 		row.add_theme_constant_override("separation",6)
-		row.add_child(_cap(code));row.add_child(hud.Icons.make("up" if code == KEY_SPACE else "down",INK,20))
+		row.add_child(_cap(code));row.add_child(hud.Icons.make("up" if code == KEY_SPACE else "down",INK,30))
 		caps[code] = row
 		lift.add_child(row)
 	hide()
