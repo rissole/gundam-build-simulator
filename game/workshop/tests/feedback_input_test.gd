@@ -1,6 +1,7 @@
 extends "res://tests/wrong_part_input_test.gd"
 ## What the game says back to the player, by real input (second playtest,
-## 2026-12-29): a refused click raises the red tag and shakes it again (PT8).
+## 2026-12-29): a refused click raises the red tag and shakes it again (PT8), and
+## each fitted bolt moves the chapter's bar until its segment flashes (PT5).
 const Tag = preload("res://scripts/refusal_tag.gd")
 const HOLES = ["H-24060__3001","H-24060__3002"]
 
@@ -25,6 +26,7 @@ func run() -> void:
 	await frames(40)
 	expect(game.manual_progress.tracked().title=="Forefoot axle","the manual is on Forefoot axle")
 	await refusals()
+	await progress()
 	finish("FEEDBACK_INPUT")
 
 func refusals() -> void:
@@ -66,3 +68,39 @@ func refusals() -> void:
 	game.hud.tell(long);await frames(1,false)
 	expect(tag().size.x<=Tag.WIDEST+1 and tag().label.get_line_count()>1 and tag().label.get_minimum_size().y<=tag().size.y,"a long reason wraps inside the tag: %s, %d lines"%[tag().size,tag().label.get_line_count()])
 	game.hud.toast_time=0.0
+
+func progress() -> void:
+	var strip: Control=game.hud.step_panel.strip
+	await frames(4)
+	var steps: int=game.manual_progress.tracked().count
+	var at: int=game.manual_progress.tracked().index-1
+	expect(strip.visible and strip.shown.done.size()==steps and strip.shown.index==at,"one segment for each of the chapter's %d steps, the bar at step %d"%[steps,at+1])
+	expect(strip.shown.done.slice(0,at).all(func(done):return done) and not strip.shown.done[at],"the steps behind are filled")
+	var left: Array=HOLES.filter(func(sid):return str(game.model.assemblies.foot.slots[sid]).is_empty())
+	driver.select_kind("h-24060")
+	for sid in left:
+		var before: float=strip.shown.fill
+		expect(await aim_at(sid),sid+" is aimed at");await frames(2)
+		var drawn: float=strip.fill
+		driver.click();await frames(2,false)
+		expect(not str(game.model.assemblies.foot.slots[sid]).is_empty(),"the click fits "+sid)
+		if sid==left[-1]:break
+		expect(strip.shown.fill>before and strip.shown.index==at,"one bolt fills the segment further: %.2f to %.2f"%[before,strip.shown.fill])
+		expect(strip.pop>0.0 and strip.fill<strip.shown.fill,"it eases there with a pop")
+		await frames(40)
+		expect(is_equal_approx(strip.fill,strip.shown.fill) and strip.fill>drawn and strip.pop==0.0 and not strip.is_processing(),"and rests")
+	expect(game.manual_progress.tracked().title!="Forefoot axle","the last bolt finishes the step")
+	expect(strip.flash>0.0 and strip.shown.index==at and strip.shown.fill==1.0,"its whole segment fills and flashes before the bar goes on")
+	await frames(75)
+	expect(strip.shown.index==game.manual_progress.tracked().index-1 and strip.shown.done[at] and not strip.is_processing(),"then the next step is the current one, at %d"%strip.shown.index)
+	# The chapters with the most steps: every segment can be seen, or the bar is joined.
+	for chapter in game.manual_progress.chapters():
+		var count: int=chapter.steps.size()
+		for index in [0,count/2,count-1]:
+			strip._snap({"chapter":chapter.id,"index":index,"done":range(count).map(func(i):return i<index),"fill":.5})
+			var row: Array=strip.segments()
+			var joined: bool=count>1 and absf(row[(index+2)%count][0]-row[(index+1)%count][0])<Tag.GAP and count>45
+			var narrow: float=row.map(func(entry):return entry[1]).min()
+			if row[-1][0]+row[-1][1]>strip.size.x+.5 or row[index][1]<strip.CURRENT_WIDTH-.5 or (narrow<strip.THINNEST and not joined):
+				expect(false,"%s's %d segments fit the panel at %d: %s"%[chapter.id,count,index,row])
+	expect(true,"every chapter's bar fits")

@@ -2336,6 +2336,27 @@
    "first": [{"feet": [10.3, 0, -1.74], "look": [11.9, 0.5, -1.74], "press": "E"}],
    "holding": "FA-100",
    "click": true
+  },
+  {
+   "id": "bar-half",
+   "title": "The chapter's bar with the current step part done",
+   "stage": "actuator",
+   "page": "Close the housing",
+   "row": 3,
+   "by": "pitch",
+   "feet": [0.2, 0, 1.2],
+   "look": [0, -0.03, 0],
+   "hud": "play"
+  },
+  {
+   "id": "bar-long",
+   "title": "The bar of the longest chapter, 58 steps",
+   "stage": "left_leg_build",
+   "page": "Feed manifold and outer hoses",
+   "row": 7,
+   "feet": [16.2, 3.25, 16.0],
+   "look": [14.28, 4.05, 16.05],
+   "hud": "play"
   }
  ]
 }

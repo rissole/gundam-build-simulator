@@ -5,6 +5,7 @@ extends RefCounted
 ## manual_id, page, open_manual, manual_title and diagram_entries here.
 const Diagram = preload("res://scripts/manual_diagram.gd")
 const ManualObjectives = preload("res://scripts/manual_objectives.gd")
+const ProgressStrip = preload("res://scripts/progress_strip.gd")
 var hud: CanvasLayer
 var game: Node:
 	get:
@@ -14,6 +15,11 @@ var page_title: Label
 var page_body: Label
 var body_scroll: ScrollContainer
 var step_number: Label
+## One segment for each step of the chapter (progress_strip.gd).
+var strip: ProgressStrip
+## The step the strip shows, and its rows that were already right when it opened.
+var _strip_step: Array = []
+var _given: Array = []
 var goal_count: Label
 var goal_label: Label
 var goal_rule: ColorRect
@@ -53,6 +59,8 @@ func build(root: Control) -> void:
 	step_number.add_theme_font_override("font",hud.BOLD)
 	step_number.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	header.add_child(step_number)
+	strip = ProgressStrip.new()
+	column.add_child(strip)
 	var goal_row := HBoxContainer.new()
 	column.add_child(goal_row)
 	goal_label = hud.label("",20)
@@ -288,9 +296,34 @@ func refresh_step_panel() -> void:
 	_panel_signature = signature
 	_fill_step_panel(step)
 
+## The chapter's steps on the strip, the tracked one as far on as its rows say.
+func _show_progress(step: Dictionary) -> void:
+	strip.visible = not step.is_empty()
+	if step.is_empty():
+		_strip_step = []
+		return
+	var progress: RefCounted = game.manual_progress
+	var chapter: Dictionary = step.get("chapter",{})
+	var at: Array = [str(step.owner),int(step.page)]
+	var state: Dictionary = progress.evaluation(at[0],at[1])
+	var finished: bool = not _strip_step.is_empty() and progress.status(_strip_step[0],_strip_step[1]) == "done"
+	if at != _strip_step:
+		_strip_step = at
+		_given = ManualObjectives.already_right(step.definition,state)
+	var done: Array = []
+	for other in chapter.get("steps",[]):
+		# Ahead of the player, a machine that happens to stand right is no work done.
+		var counts: bool = done.size() < int(step.get("index",1)) or ManualObjectives.takes_parts(other.definition)
+		done.append(counts and progress.status(str(other.owner),int(other.page)) == "done")
+	if done.is_empty():
+		for i in int(step.get("count",1)):done.append(i+1 < int(step.get("index",1)))
+	strip.show_step({"chapter":str(chapter.get("id","")),"index":int(step.get("index",1))-1,"done":done,
+		"fill":ManualObjectives.fraction(game,at[0],step.definition,state,_given)},finished)
+
 func _fill_step_panel(step: Dictionary) -> void:
 	_free_children(objective_rows)
 	goal_count.hide()
+	_show_progress(step)
 	if step.is_empty():
 		step_number.hide()
 		step_number.text = ""
