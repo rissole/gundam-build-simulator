@@ -11,7 +11,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- | --- | --- |
 | BPI3 merge with main, then chamber pages c3 and c4 | Integration | `BPI1`, one Godot | The seven files shared with L8 |
 | L8 bracket webs, model only | Modelling, then Astra | `L6d`, Blender, one Godot | `models/leg-3d02/`, the thigh armour GLB |
-| AM1 left arm models: Astra briefs first, then runs | Modelling, then Astra | `AM1`, `swarm/AM1`; Blender after L8 | `models/arms/` |
+| AM1 left arm models: recheck the two briefs, then Astra runs 1 bone box and 2 elbow | Modelling, then Astra | `AM1`, `swarm/AM1` from `c52d0528`; Blender after L8 | `models/arms/`, `design/arms/model-briefs/` |
+| A10 arm questions: roll ring motor wiring, wrist boot AR-480, wrist ram jaw lip, shoulder motor eye notches, shell lip AR-747, hose bends, hand cart features | Build Sequence | `A10`, `swarm/A10` | `design/arms/parts/`, `hand_cart.py` |
 
 **Astra for modelling** (user, 29 Dec): the Modelling lead is authorised to launch Astra and "must use astra for any detailed modelling work". One Astra job at a time, L8 before AM1, through `astra.lock` then `blender.lock` in this lead's scratch folder, after the quota check below. Sandbox-off runs are authorised for the leads (user, 29 Dec: "sandbox bypass astra AUTHORISED").
 
