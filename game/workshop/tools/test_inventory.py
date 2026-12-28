@@ -45,6 +45,7 @@ ROUTINE = (
     'leg_aim_visibility_test',  # Left leg's ankle and plug aims clear of the foot (FA-02 Phase 2 review); its ankle braces clear the foot (phase 3 review).
     'leg_armour_test',  # Left leg armour: order, coverage, each plate's path and its model (playtest 2026-12-24: it popped on).
     'leg_armour_gantry_test',  # The plates fitted on the hanging leg: way in, and real aim and clicks from the deck.
+    'gantry_bracket_input_test',  # Hip pins in, both front outriggers fastened at the lower gantry.
     'leg_armour_ride_test',  # The outer thigh plate ridden in to the hanging leg and screwed on from the decks.
     'leg_save_test',  # The left leg part-built, finished on the rig and docked through the game's own save and load.
     'leg_save_docked_test',  # leg_save_test's finished leg goes on to its dock, saved and loaded at both ends.
@@ -404,6 +405,7 @@ STAGED = {
     'leg_save_docked_test': 'hip_cylinders_a',
     'leg_armour_gantry_test': 'left_leg_hung',
     'leg_armour_ride_test': 'left_leg_hung',
+    'gantry_bracket_input_test': 'left_leg_hung',
     'hip_cylinder_aim_visibility_test': 'hip_cylinders_a',
     'knee_cylinder_bench_test': 'left_leg_build',
     'knee_cylinder_fit_test': 'left_leg_build',

@@ -901,6 +901,46 @@
    "node": "H-24090__024",
    "frame": "source"
   },
+  "H-24090__A021": {
+   "source": "thigh-armour-left",
+   "node": "H-24090__005",
+   "frame": "source"
+  },
+  "H-24090__A022": {
+   "source": "thigh-armour-left",
+   "node": "H-24090__006",
+   "frame": "source"
+  },
+  "H-24090__A023": {
+   "source": "thigh-armour-left",
+   "node": "H-24090__007",
+   "frame": "source"
+  },
+  "H-24090__A024": {
+   "source": "thigh-armour-left",
+   "node": "H-24090__008",
+   "frame": "source"
+  },
+  "H-24090__A025": {
+   "source": "thigh-armour-left",
+   "node": "H-24090__001",
+   "frame": "source"
+  },
+  "H-24090__A026": {
+   "source": "thigh-armour-left",
+   "node": "H-24090__002",
+   "frame": "source"
+  },
+  "H-24090__A027": {
+   "source": "thigh-armour-left",
+   "node": "H-24090__003",
+   "frame": "source"
+  },
+  "H-24090__A028": {
+   "source": "thigh-armour-left",
+   "node": "H-24090__004",
+   "frame": "source"
+  },
   "H-24090__T001": {
    "source": "cradle-left",
    "node": "H-24090__030",
@@ -1064,6 +1104,16 @@
   "LG-256__002": {
    "source": "service-block",
    "node": "LG-256__002",
+   "frame": "source"
+  },
+  "LG-260-A__001": {
+   "source": "thigh-armour-left",
+   "node": "LG-260-A__001",
+   "frame": "source"
+  },
+  "LG-260-B__001": {
+   "source": "thigh-armour-left",
+   "node": "LG-260-B__001",
    "frame": "source"
   },
   "LG-265-L__001": {
@@ -3281,6 +3331,46 @@
    "node": "W-24__048",
    "frame": "source"
   },
+  "W-24__A071": {
+   "source": "thigh-armour-left",
+   "node": "W-24__007",
+   "frame": "source"
+  },
+  "W-24__A072": {
+   "source": "thigh-armour-left",
+   "node": "W-24__008",
+   "frame": "source"
+  },
+  "W-24__A073": {
+   "source": "thigh-armour-left",
+   "node": "W-24__009",
+   "frame": "source"
+  },
+  "W-24__A074": {
+   "source": "thigh-armour-left",
+   "node": "W-24__010",
+   "frame": "source"
+  },
+  "W-24__A075": {
+   "source": "thigh-armour-left",
+   "node": "W-24__001",
+   "frame": "source"
+  },
+  "W-24__A076": {
+   "source": "thigh-armour-left",
+   "node": "W-24__002",
+   "frame": "source"
+  },
+  "W-24__A077": {
+   "source": "thigh-armour-left",
+   "node": "W-24__003",
+   "frame": "source"
+  },
+  "W-24__A078": {
+   "source": "thigh-armour-left",
+   "node": "W-24__004",
+   "frame": "source"
+  },
   "W-24__H097": {
    "source": "hip-armour-front",
    "node": "W-24__6301",
@@ -3807,22 +3897,12 @@
    "id": "thigh-armour-left",
    "source": "thigh-armour-left",
    "assembly": "left_leg",
-   "milestone": "structural_ready",
+   "milestone": "gantry_armour",
    "parent_assembly": "pelvis",
    "frame": "source",
    "slot": "spar",
    "nodes": [
-    "H-24090__001",
-    "H-24090__002",
-    "H-24090__003",
-    "H-24090__004",
-    "H-24090__005",
-    "H-24090__006",
-    "H-24090__007",
-    "H-24090__008",
     "LG-200__001",
-    "LG-260-A__001",
-    "LG-260-B__001",
     "S-24090__001",
     "S-24090__002",
     "S-24090__003",
@@ -3831,16 +3911,8 @@
     "S-36140__002",
     "S-36140__003",
     "S-36140__004",
-    "W-24__001",
-    "W-24__002",
-    "W-24__003",
-    "W-24__004",
     "W-24__005",
     "W-24__006",
-    "W-24__007",
-    "W-24__008",
-    "W-24__009",
-    "W-24__010",
     "W-24__011",
     "W-24__012",
     "W-36__001",

@@ -527,6 +527,11 @@ def build(bounds):
                 if mirror_nodes[entry["id"]] is not None:
                     twin["nodes"] = mirror_nodes[entry["id"]]
             attachments.append(twin)
+    # The remaining LG-200 cover hides the front bracket holes. On the left
+    # it can only appear once all of the hanging leg's fasteners are in.
+    for entry in attachments:
+        if entry["id"] == "thigh-armour-left":
+            entry["milestone"] = "gantry_armour"
     sources = {}
     for sid, (_, _, fields) in SOURCES.items():
         sources[sid] = {"path": "res://assets/robot-look/%s.glb" % sid, **fields, **({"cuts": cuts[sid]} if sid in cuts else {})}

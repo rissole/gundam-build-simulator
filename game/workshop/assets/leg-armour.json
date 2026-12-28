@@ -16063,6 +16063,988 @@
    "short_title": "M36 × 140 captive screw",
    "carry_class": "pocket",
    "catalogue_image": "res://assets/part-images/s-36140.svg"
+  },
+  "lg-260-a": {
+   "family": "LG-260-A",
+   "variant": "armour",
+   "title": "LG-260-A · Outer front thigh bracket",
+   "short_title": "Outer front thigh bracket",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      0.059,
+      -0.917,
+      -0.077
+     ],
+     "size": [
+      0.1079,
+      0.0439,
+      0.0333
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.059,
+      -0.9212,
+      -0.0403
+     ],
+     "size": [
+      0.123,
+      0.0525,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.059,
+      -0.9212,
+      0.006
+     ],
+     "size": [
+      0.123,
+      0.0525,
+      0.0527
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.059,
+      -0.88,
+      -0.077
+     ],
+     "size": [
+      0.1079,
+      0.03,
+      0.0333
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.059,
+      -0.88,
+      -0.0403
+     ],
+     "size": [
+      0.123,
+      0.03,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.059,
+      -0.88,
+      0.0074
+     ],
+     "size": [
+      0.123,
+      0.03,
+      0.0553
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.047,
+      -0.868,
+      0.2417
+     ],
+     "size": [
+      0.07,
+      0.006,
+      0.046
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0521,
+      -0.815,
+      -0.085
+     ],
+     "size": [
+      0.1141,
+      0.1,
+      0.0494
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0578,
+      -0.815,
+      -0.0403
+     ],
+     "size": [
+      0.1255,
+      0.1,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0485,
+      -0.815,
+      0.0397
+     ],
+     "size": [
+      0.1439,
+      0.1,
+      0.12
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0204,
+      -0.7733,
+      0.1497
+     ],
+     "size": [
+      0.0867,
+      0.0166,
+      0.1
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.047,
+      -0.815,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.1,
+      0.065
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.041,
+      -0.721,
+      -0.085
+     ],
+     "size": [
+      0.104,
+      0.088,
+      0.0494
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.041,
+      -0.685,
+      -0.0403
+     ],
+     "size": [
+      0.104,
+      0.16,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0292,
+      -0.685,
+      0.0397
+     ],
+     "size": [
+      0.1276,
+      0.16,
+      0.12
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0198,
+      -0.7305,
+      0.1497
+     ],
+     "size": [
+      0.1065,
+      0.069,
+      0.1
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.047,
+      -0.692,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.146,
+      0.065
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0006,
+      -0.4466,
+      -0.0702
+     ],
+     "size": [
+      0.0821,
+      0.1632,
+      0.0199
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0095,
+      -0.485,
+      -0.0403
+     ],
+     "size": [
+      0.1021,
+      0.24,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.017,
+      -0.485,
+      -0.008
+     ],
+     "size": [
+      0.0871,
+      0.24,
+      0.0246
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0181,
+      -0.275,
+      -0.0812
+     ],
+     "size": [
+      0.0942,
+      0.18,
+      0.0418
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0181,
+      -0.275,
+      -0.0403
+     ],
+     "size": [
+      0.0942,
+      0.18,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0153,
+      -0.2948,
+      0.0397
+     ],
+     "size": [
+      0.0706,
+      0.1404,
+      0.12
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0387,
+      -0.2335,
+      0.1497
+     ],
+     "size": [
+      0.071,
+      0.0971,
+      0.1
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.047,
+      -0.238,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.106,
+      0.065
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0426,
+      -0.1,
+      -0.0927
+     ],
+     "size": [
+      0.0959,
+      0.17,
+      0.0647
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0385,
+      -0.1094,
+      -0.0403
+     ],
+     "size": [
+      0.0877,
+      0.1511,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.047,
+      -0.101,
+      0.0397
+     ],
+     "size": [
+      0.07,
+      0.0997,
+      0.12
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.047,
+      -0.1393,
+      0.1497
+     ],
+     "size": [
+      0.07,
+      0.0914,
+      0.1
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.047,
+      -0.112,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.146,
+      0.065
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0507,
+      0.1767,
+      -0.1398
+     ],
+     "size": [
+      0.0859,
+      0.1165,
+      0.009
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0491,
+      0.11,
+      -0.0985
+     ],
+     "size": [
+      0.0892,
+      0.25,
+      0.0735
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0529,
+      0.41,
+      -0.1533
+     ],
+     "size": [
+      0.0905,
+      0.35,
+      0.036
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0529,
+      0.41,
+      -0.1082
+     ],
+     "size": [
+      0.0905,
+      0.35,
+      0.0543
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.059,
+      0.885,
+      -0.2325
+     ],
+     "size": [
+      0.1079,
+      0.1079,
+      0.0645
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.059,
+      0.7663,
+      -0.1678
+     ],
+     "size": [
+      0.123,
+      0.3625,
+      0.065
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0567,
+      0.7372,
+      -0.1217
+     ],
+     "size": [
+      0.089,
+      0.3044,
+      0.0273
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-260-a.svg"
+  },
+  "lg-260-b": {
+   "family": "LG-260-B",
+   "variant": "armour",
+   "title": "LG-260-B · Inner front thigh bracket",
+   "short_title": "Inner front thigh bracket",
+   "carry_class": "two_hand",
+   "collision_shapes": [
+    {
+     "type": "box",
+     "position": [
+      -0.059,
+      -0.917,
+      -0.077
+     ],
+     "size": [
+      0.1079,
+      0.0439,
+      0.0334
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.059,
+      -0.9212,
+      -0.0403
+     ],
+     "size": [
+      0.123,
+      0.0525,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.059,
+      -0.9212,
+      0.006
+     ],
+     "size": [
+      0.123,
+      0.0525,
+      0.0526
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.059,
+      -0.88,
+      -0.077
+     ],
+     "size": [
+      0.1079,
+      0.03,
+      0.0334
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.059,
+      -0.88,
+      -0.0403
+     ],
+     "size": [
+      0.123,
+      0.03,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.059,
+      -0.88,
+      0.0073
+     ],
+     "size": [
+      0.123,
+      0.03,
+      0.0553
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.047,
+      -0.868,
+      0.2417
+     ],
+     "size": [
+      0.07,
+      0.006,
+      0.046
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0521,
+      -0.815,
+      -0.085
+     ],
+     "size": [
+      0.1141,
+      0.1,
+      0.0494
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0578,
+      -0.815,
+      -0.0403
+     ],
+     "size": [
+      0.1255,
+      0.1,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0485,
+      -0.815,
+      0.0397
+     ],
+     "size": [
+      0.1439,
+      0.1,
+      0.12
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0204,
+      -0.7733,
+      0.1497
+     ],
+     "size": [
+      0.0867,
+      0.0166,
+      0.1
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.047,
+      -0.815,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.1,
+      0.065
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.041,
+      -0.721,
+      -0.085
+     ],
+     "size": [
+      0.104,
+      0.088,
+      0.0494
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.041,
+      -0.685,
+      -0.0403
+     ],
+     "size": [
+      0.104,
+      0.16,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0292,
+      -0.685,
+      0.0397
+     ],
+     "size": [
+      0.1276,
+      0.16,
+      0.12
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0198,
+      -0.7305,
+      0.1497
+     ],
+     "size": [
+      0.1065,
+      0.069,
+      0.1
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.047,
+      -0.692,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.146,
+      0.065
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0005,
+      -0.4466,
+      -0.0702
+     ],
+     "size": [
+      0.0821,
+      0.1632,
+      0.0199
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.0095,
+      -0.485,
+      -0.0403
+     ],
+     "size": [
+      0.1021,
+      0.24,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      -0.017,
+      -0.485,
+      -0.008
+     ],
+     "size": [
+      0.0871,
+      0.24,
+      0.0246
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0181,
+      -0.275,
+      -0.0812
+     ],
+     "size": [
+      0.0942,
+      0.18,
+      0.0418
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0181,
+      -0.275,
+      -0.0403
+     ],
+     "size": [
+      0.0942,
+      0.18,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0153,
+      -0.2948,
+      0.0397
+     ],
+     "size": [
+      0.0706,
+      0.1404,
+      0.12
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0387,
+      -0.2335,
+      0.1497
+     ],
+     "size": [
+      0.071,
+      0.0971,
+      0.1
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.047,
+      -0.238,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.106,
+      0.065
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0426,
+      -0.1,
+      -0.0927
+     ],
+     "size": [
+      0.0959,
+      0.17,
+      0.0647
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0385,
+      -0.1094,
+      -0.0403
+     ],
+     "size": [
+      0.0877,
+      0.1511,
+      0.04
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.047,
+      -0.101,
+      0.0397
+     ],
+     "size": [
+      0.07,
+      0.0997,
+      0.12
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.047,
+      -0.1393,
+      0.1497
+     ],
+     "size": [
+      0.07,
+      0.0914,
+      0.1
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.047,
+      -0.112,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.146,
+      0.065
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0507,
+      0.1768,
+      -0.1398
+     ],
+     "size": [
+      0.0858,
+      0.1165,
+      0.009
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0491,
+      0.11,
+      -0.0985
+     ],
+     "size": [
+      0.0892,
+      0.25,
+      0.0735
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0529,
+      0.41,
+      -0.1533
+     ],
+     "size": [
+      0.0905,
+      0.35,
+      0.0359
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0529,
+      0.41,
+      -0.1082
+     ],
+     "size": [
+      0.0905,
+      0.35,
+      0.0543
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.059,
+      0.885,
+      -0.2325
+     ],
+     "size": [
+      0.1079,
+      0.1079,
+      0.0644
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.059,
+      0.7663,
+      -0.1678
+     ],
+     "size": [
+      0.123,
+      0.3625,
+      0.065
+     ]
+    },
+    {
+     "type": "box",
+     "position": [
+      0.0567,
+      0.7372,
+      -0.1216
+     ],
+     "size": [
+      0.089,
+      0.3044,
+      0.0273
+     ]
+    }
+   ],
+   "catalogue_image": "res://assets/part-images/lg-260-b.svg"
   }
  },
  "assembly_patches": {
@@ -16493,7 +17475,25 @@
       "rear_outer_plate/washer_3",
       "rear_outer_plate/bolt_3",
       "rear_outer_plate/washer_4",
-      "rear_outer_plate/bolt_4"
+      "rear_outer_plate/bolt_4",
+      "outer_front_bracket",
+      "outer_front_bracket/washer_1",
+      "outer_front_bracket/bolt_1",
+      "outer_front_bracket/washer_2",
+      "outer_front_bracket/bolt_2",
+      "outer_front_bracket/washer_3",
+      "outer_front_bracket/bolt_3",
+      "outer_front_bracket/washer_4",
+      "outer_front_bracket/bolt_4",
+      "inner_front_bracket",
+      "inner_front_bracket/washer_1",
+      "inner_front_bracket/bolt_1",
+      "inner_front_bracket/washer_2",
+      "inner_front_bracket/bolt_2",
+      "inner_front_bracket/washer_3",
+      "inner_front_bracket/bolt_3",
+      "inner_front_bracket/washer_4",
+      "inner_front_bracket/bolt_4"
      ],
      "engine_cradle_secured": [
       "engine_cradle",
@@ -28087,6 +29087,2522 @@
       0.0,
       0.0
      ]
+    },
+    "outer_front_bracket": {
+     "accepts": "lg-260-a",
+     "pose_source": "LG-260-A__001",
+     "requires": [
+      "outer_lug/bolt_1",
+      "outer_lug/bolt_2"
+     ],
+     "label": "LG-260-A · Outer front thigh bracket",
+     "merge_group": "thigh_armour_brackets_docked",
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "outer_front_bracket/washer_1": {
+     "accepts": "washer",
+     "pose_source": "W-24__A071",
+     "requires": [
+      "outer_front_bracket"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "M24 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.002
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "outer_front_bracket/bolt_1": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A021",
+     "requires": [
+      "outer_front_bracket/washer_1"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "outer_front_bracket/washer_2": {
+     "accepts": "washer",
+     "pose_source": "W-24__A072",
+     "requires": [
+      "outer_front_bracket"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "M24 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.002
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "outer_front_bracket/bolt_2": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A022",
+     "requires": [
+      "outer_front_bracket/washer_2"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "outer_front_bracket/washer_3": {
+     "accepts": "washer",
+     "pose_source": "W-24__A073",
+     "requires": [
+      "outer_front_bracket"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "M24 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.002
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "outer_front_bracket/bolt_3": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A023",
+     "requires": [
+      "outer_front_bracket/washer_3"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "outer_front_bracket/washer_4": {
+     "accepts": "washer",
+     "pose_source": "W-24__A074",
+     "requires": [
+      "outer_front_bracket"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "M24 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.002
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "outer_front_bracket/bolt_4": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A024",
+     "requires": [
+      "outer_front_bracket/washer_4"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "inner_front_bracket": {
+     "accepts": "lg-260-b",
+     "pose_source": "LG-260-B__001",
+     "requires": [
+      "inner_lug/bolt_1",
+      "inner_lug/bolt_2",
+      "service_block/bolt_1",
+      "service_block/bolt_2",
+      "service_block/bolt_3",
+      "service_block/bolt_4"
+     ],
+     "label": "LG-260-B · Inner front thigh bracket",
+     "merge_group": "thigh_armour_brackets_docked",
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "inner_front_bracket/washer_1": {
+     "accepts": "washer",
+     "pose_source": "W-24__A075",
+     "requires": [
+      "inner_front_bracket"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "M24 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.002
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "inner_front_bracket/bolt_1": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A025",
+     "requires": [
+      "inner_front_bracket/washer_1"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "inner_front_bracket/washer_2": {
+     "accepts": "washer",
+     "pose_source": "W-24__A076",
+     "requires": [
+      "inner_front_bracket"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "M24 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.002
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "inner_front_bracket/bolt_2": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A026",
+     "requires": [
+      "inner_front_bracket/washer_2"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "inner_front_bracket/washer_3": {
+     "accepts": "washer",
+     "pose_source": "W-24__A077",
+     "requires": [
+      "inner_front_bracket"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "M24 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.002
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "inner_front_bracket/bolt_3": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A027",
+     "requires": [
+      "inner_front_bracket/washer_3"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "inner_front_bracket/washer_4": {
+     "accepts": "washer",
+     "pose_source": "W-24__A078",
+     "requires": [
+      "inner_front_bracket"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "M24 washer",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.002
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
+    },
+    "inner_front_bracket/bolt_4": {
+     "accepts": "h-24090",
+     "pose_source": "H-24090__A028",
+     "requires": [
+      "inner_front_bracket/washer_4"
+     ],
+     "merge_group": "thigh_armour_brackets_docked",
+     "label": "H-24090 · M24 × 90 bolt",
+     "target_offset": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "access_policy": "mounted",
+     "requires_state": {
+      "all": [
+       {
+        "owner": "pelvis",
+        "slot": "left_leg"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "ring/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop_half_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/washer_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "stop/bolt_4"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_1/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_2/lower_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/upper_pin"
+       },
+       {
+        "owner": "pelvis",
+        "slot": "cylinder_3/lower_pin"
+       }
+      ]
+     },
+     "state_refusal": "Finish docking the left leg first."
     }
    },
    "manual_replace": {
@@ -36202,6 +39718,154 @@
      "step_id": "A29b"
     },
     {
+     "title": "Outer front thigh bracket",
+     "goal": "Bolt the outer bracket to the front of the upper-leg beam.",
+     "slots": [
+      "outer_front_bracket",
+      "outer_front_bracket/washer_1",
+      "outer_front_bracket/bolt_1",
+      "outer_front_bracket/washer_2",
+      "outer_front_bracket/bolt_2",
+      "outer_front_bracket/washer_3",
+      "outer_front_bracket/bolt_3",
+      "outer_front_bracket/washer_4",
+      "outer_front_bracket/bolt_4"
+     ],
+     "objectives": [
+      {
+       "op": "fit",
+       "slots": [
+        "outer_front_bracket"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "outer_front_bracket/washer_1",
+        "outer_front_bracket/bolt_1",
+        "outer_front_bracket/washer_2",
+        "outer_front_bracket/bolt_2",
+        "outer_front_bracket/washer_3",
+        "outer_front_bracket/bolt_3",
+        "outer_front_bracket/washer_4",
+        "outer_front_bracket/bolt_4"
+       ]
+      }
+     ],
+     "view": "components",
+     "context_sources": [
+      "LG-120__001",
+      "LG-240-L__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Outer front thigh bracket",
+       "sources": [
+        "LG-260-A__001",
+        "W-24__A071",
+        "H-24090__A021",
+        "W-24__A072",
+        "H-24090__A022",
+        "W-24__A073",
+        "H-24090__A023",
+        "W-24__A074",
+        "H-24090__A024"
+       ],
+       "context": [
+        "LG-120__001",
+        "LG-240-L__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "step_id": "H06"
+    },
+    {
+     "title": "Inner front thigh bracket",
+     "goal": "Bolt the inner bracket to the front of the upper-leg beam.",
+     "slots": [
+      "inner_front_bracket",
+      "inner_front_bracket/washer_1",
+      "inner_front_bracket/bolt_1",
+      "inner_front_bracket/washer_2",
+      "inner_front_bracket/bolt_2",
+      "inner_front_bracket/washer_3",
+      "inner_front_bracket/bolt_3",
+      "inner_front_bracket/washer_4",
+      "inner_front_bracket/bolt_4"
+     ],
+     "objectives": [
+      {
+       "op": "fit",
+       "slots": [
+        "inner_front_bracket"
+       ]
+      },
+      {
+       "op": "fit",
+       "slots": [
+        "inner_front_bracket/washer_1",
+        "inner_front_bracket/bolt_1",
+        "inner_front_bracket/washer_2",
+        "inner_front_bracket/bolt_2",
+        "inner_front_bracket/washer_3",
+        "inner_front_bracket/bolt_3",
+        "inner_front_bracket/washer_4",
+        "inner_front_bracket/bolt_4"
+       ]
+      }
+     ],
+     "view": "components",
+     "context_sources": [
+      "LG-120__001",
+      "LG-242-L__001"
+     ],
+     "diagram_views": [
+      {
+       "title": "Inner front thigh bracket",
+       "sources": [
+        "LG-260-B__001",
+        "W-24__A075",
+        "H-24090__A025",
+        "W-24__A076",
+        "H-24090__A026",
+        "W-24__A077",
+        "H-24090__A027",
+        "W-24__A078",
+        "H-24090__A028"
+       ],
+       "context": [
+        "LG-120__001",
+        "LG-242-L__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      }
+     ],
+     "step_id": "H07"
+    },
+    {
      "title": "Rear thigh stays",
      "goal": "Bolt a stay to each side of the beam's back.",
      "slots": [
@@ -39207,6 +42871,132 @@
    "source_id": "H-24070__A032",
    "part_id": "H-24070",
    "kind": "h-24070",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-260-A__001",
+   "source_id": "LG-260-A__001",
+   "part_id": "LG-260-A",
+   "kind": "lg-260-a",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A071",
+   "source_id": "W-24__A071",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A021",
+   "source_id": "H-24090__A021",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A072",
+   "source_id": "W-24__A072",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A022",
+   "source_id": "H-24090__A022",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A073",
+   "source_id": "W-24__A073",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A023",
+   "source_id": "H-24090__A023",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A074",
+   "source_id": "W-24__A074",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A024",
+   "source_id": "H-24090__A024",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "LG-260-B__001",
+   "source_id": "LG-260-B__001",
+   "part_id": "LG-260-B",
+   "kind": "lg-260-b",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A075",
+   "source_id": "W-24__A075",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A025",
+   "source_id": "H-24090__A025",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A076",
+   "source_id": "W-24__A076",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A026",
+   "source_id": "H-24090__A026",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A077",
+   "source_id": "W-24__A077",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A027",
+   "source_id": "H-24090__A027",
+   "part_id": "H-24090",
+   "kind": "h-24090",
+   "location": "bin"
+  },
+  {
+   "instance_id": "W-24__A078",
+   "source_id": "W-24__A078",
+   "part_id": "W-24",
+   "kind": "washer",
+   "location": "bin"
+  },
+  {
+   "instance_id": "H-24090__A028",
+   "source_id": "H-24090__A028",
+   "part_id": "H-24090",
+   "kind": "h-24090",
    "location": "bin"
   }
  ],
@@ -65419,6 +69209,1526 @@
      "axis": "x"
     }
    ]
+  },
+  "LG-260-A__001": {
+   "family": "LG-260-A",
+   "position": [
+    -0.323,
+    7.065,
+    -0.5797
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      0.059,
+      -0.917,
+      -0.077
+     ],
+     "size": [
+      0.1079,
+      0.0439,
+      0.0333
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.059,
+      -0.9212,
+      -0.0403
+     ],
+     "size": [
+      0.123,
+      0.0525,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.059,
+      -0.9212,
+      0.006
+     ],
+     "size": [
+      0.123,
+      0.0525,
+      0.0527
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.059,
+      -0.88,
+      -0.077
+     ],
+     "size": [
+      0.1079,
+      0.03,
+      0.0333
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.059,
+      -0.88,
+      -0.0403
+     ],
+     "size": [
+      0.123,
+      0.03,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.059,
+      -0.88,
+      0.0074
+     ],
+     "size": [
+      0.123,
+      0.03,
+      0.0553
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.047,
+      -0.868,
+      0.2417
+     ],
+     "size": [
+      0.07,
+      0.006,
+      0.046
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0521,
+      -0.815,
+      -0.085
+     ],
+     "size": [
+      0.1141,
+      0.1,
+      0.0494
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0578,
+      -0.815,
+      -0.0403
+     ],
+     "size": [
+      0.1255,
+      0.1,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0485,
+      -0.815,
+      0.0397
+     ],
+     "size": [
+      0.1439,
+      0.1,
+      0.12
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0204,
+      -0.7733,
+      0.1497
+     ],
+     "size": [
+      0.0867,
+      0.0166,
+      0.1
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.047,
+      -0.815,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.1,
+      0.065
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.041,
+      -0.721,
+      -0.085
+     ],
+     "size": [
+      0.104,
+      0.088,
+      0.0494
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.041,
+      -0.685,
+      -0.0403
+     ],
+     "size": [
+      0.104,
+      0.16,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0292,
+      -0.685,
+      0.0397
+     ],
+     "size": [
+      0.1276,
+      0.16,
+      0.12
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0198,
+      -0.7305,
+      0.1497
+     ],
+     "size": [
+      0.1065,
+      0.069,
+      0.1
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.047,
+      -0.692,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.146,
+      0.065
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0006,
+      -0.4466,
+      -0.0702
+     ],
+     "size": [
+      0.0821,
+      0.1632,
+      0.0199
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0095,
+      -0.485,
+      -0.0403
+     ],
+     "size": [
+      0.1021,
+      0.24,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.017,
+      -0.485,
+      -0.008
+     ],
+     "size": [
+      0.0871,
+      0.24,
+      0.0246
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0181,
+      -0.275,
+      -0.0812
+     ],
+     "size": [
+      0.0942,
+      0.18,
+      0.0418
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0181,
+      -0.275,
+      -0.0403
+     ],
+     "size": [
+      0.0942,
+      0.18,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0153,
+      -0.2948,
+      0.0397
+     ],
+     "size": [
+      0.0706,
+      0.1404,
+      0.12
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0387,
+      -0.2335,
+      0.1497
+     ],
+     "size": [
+      0.071,
+      0.0971,
+      0.1
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.047,
+      -0.238,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.106,
+      0.065
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0426,
+      -0.1,
+      -0.0927
+     ],
+     "size": [
+      0.0959,
+      0.17,
+      0.0647
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0385,
+      -0.1094,
+      -0.0403
+     ],
+     "size": [
+      0.0877,
+      0.1511,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.047,
+      -0.101,
+      0.0397
+     ],
+     "size": [
+      0.07,
+      0.0997,
+      0.12
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.047,
+      -0.1393,
+      0.1497
+     ],
+     "size": [
+      0.07,
+      0.0914,
+      0.1
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.047,
+      -0.112,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.146,
+      0.065
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0507,
+      0.1767,
+      -0.1398
+     ],
+     "size": [
+      0.0859,
+      0.1165,
+      0.009
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0491,
+      0.11,
+      -0.0985
+     ],
+     "size": [
+      0.0892,
+      0.25,
+      0.0735
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0529,
+      0.41,
+      -0.1533
+     ],
+     "size": [
+      0.0905,
+      0.35,
+      0.036
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0529,
+      0.41,
+      -0.1082
+     ],
+     "size": [
+      0.0905,
+      0.35,
+      0.0543
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.059,
+      0.885,
+      -0.2325
+     ],
+     "size": [
+      0.1079,
+      0.1079,
+      0.0645
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.059,
+      0.7663,
+      -0.1678
+     ],
+     "size": [
+      0.123,
+      0.3625,
+      0.065
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0567,
+      0.7372,
+      -0.1217
+     ],
+     "size": [
+      0.089,
+      0.3044,
+      0.0273
+     ]
+    }
+   ]
+  },
+  "W-24__A071": {
+   "family": "W-24",
+   "position": [
+    -0.37,
+    6.233,
+    -0.363
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-24090__A021": {
+   "family": "H-24090",
+   "position": [
+    -0.37,
+    6.233,
+    -0.365
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.045
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__A072": {
+   "family": "W-24",
+   "position": [
+    -0.37,
+    6.407,
+    -0.363
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-24090__A022": {
+   "family": "H-24090",
+   "position": [
+    -0.37,
+    6.407,
+    -0.365
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.045
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__A073": {
+   "family": "W-24",
+   "position": [
+    -0.37,
+    6.813,
+    -0.363
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-24090__A023": {
+   "family": "H-24090",
+   "position": [
+    -0.37,
+    6.813,
+    -0.365
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.045
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__A074": {
+   "family": "W-24",
+   "position": [
+    -0.37,
+    6.987,
+    -0.363
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-24090__A024": {
+   "family": "H-24090",
+   "position": [
+    -0.37,
+    6.987,
+    -0.365
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.045
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "LG-260-B__001": {
+   "family": "LG-260-B",
+   "position": [
+    0.323,
+    7.065,
+    -0.5797
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "box",
+     "center": [
+      -0.059,
+      -0.917,
+      -0.077
+     ],
+     "size": [
+      0.1079,
+      0.0439,
+      0.0334
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.059,
+      -0.9212,
+      -0.0403
+     ],
+     "size": [
+      0.123,
+      0.0525,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.059,
+      -0.9212,
+      0.006
+     ],
+     "size": [
+      0.123,
+      0.0525,
+      0.0526
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.059,
+      -0.88,
+      -0.077
+     ],
+     "size": [
+      0.1079,
+      0.03,
+      0.0334
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.059,
+      -0.88,
+      -0.0403
+     ],
+     "size": [
+      0.123,
+      0.03,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.059,
+      -0.88,
+      0.0073
+     ],
+     "size": [
+      0.123,
+      0.03,
+      0.0553
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.047,
+      -0.868,
+      0.2417
+     ],
+     "size": [
+      0.07,
+      0.006,
+      0.046
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0521,
+      -0.815,
+      -0.085
+     ],
+     "size": [
+      0.1141,
+      0.1,
+      0.0494
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0578,
+      -0.815,
+      -0.0403
+     ],
+     "size": [
+      0.1255,
+      0.1,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0485,
+      -0.815,
+      0.0397
+     ],
+     "size": [
+      0.1439,
+      0.1,
+      0.12
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0204,
+      -0.7733,
+      0.1497
+     ],
+     "size": [
+      0.0867,
+      0.0166,
+      0.1
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.047,
+      -0.815,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.1,
+      0.065
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.041,
+      -0.721,
+      -0.085
+     ],
+     "size": [
+      0.104,
+      0.088,
+      0.0494
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.041,
+      -0.685,
+      -0.0403
+     ],
+     "size": [
+      0.104,
+      0.16,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0292,
+      -0.685,
+      0.0397
+     ],
+     "size": [
+      0.1276,
+      0.16,
+      0.12
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0198,
+      -0.7305,
+      0.1497
+     ],
+     "size": [
+      0.1065,
+      0.069,
+      0.1
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.047,
+      -0.692,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.146,
+      0.065
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0005,
+      -0.4466,
+      -0.0702
+     ],
+     "size": [
+      0.0821,
+      0.1632,
+      0.0199
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.0095,
+      -0.485,
+      -0.0403
+     ],
+     "size": [
+      0.1021,
+      0.24,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      -0.017,
+      -0.485,
+      -0.008
+     ],
+     "size": [
+      0.0871,
+      0.24,
+      0.0246
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0181,
+      -0.275,
+      -0.0812
+     ],
+     "size": [
+      0.0942,
+      0.18,
+      0.0418
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0181,
+      -0.275,
+      -0.0403
+     ],
+     "size": [
+      0.0942,
+      0.18,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0153,
+      -0.2948,
+      0.0397
+     ],
+     "size": [
+      0.0706,
+      0.1404,
+      0.12
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0387,
+      -0.2335,
+      0.1497
+     ],
+     "size": [
+      0.071,
+      0.0971,
+      0.1
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.047,
+      -0.238,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.106,
+      0.065
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0426,
+      -0.1,
+      -0.0927
+     ],
+     "size": [
+      0.0959,
+      0.17,
+      0.0647
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0385,
+      -0.1094,
+      -0.0403
+     ],
+     "size": [
+      0.0877,
+      0.1511,
+      0.04
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.047,
+      -0.101,
+      0.0397
+     ],
+     "size": [
+      0.07,
+      0.0997,
+      0.12
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.047,
+      -0.1393,
+      0.1497
+     ],
+     "size": [
+      0.07,
+      0.0914,
+      0.1
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.047,
+      -0.112,
+      0.2322
+     ],
+     "size": [
+      0.094,
+      0.146,
+      0.065
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0507,
+      0.1768,
+      -0.1398
+     ],
+     "size": [
+      0.0858,
+      0.1165,
+      0.009
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0491,
+      0.11,
+      -0.0985
+     ],
+     "size": [
+      0.0892,
+      0.25,
+      0.0735
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0529,
+      0.41,
+      -0.1533
+     ],
+     "size": [
+      0.0905,
+      0.35,
+      0.0359
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0529,
+      0.41,
+      -0.1082
+     ],
+     "size": [
+      0.0905,
+      0.35,
+      0.0543
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.059,
+      0.885,
+      -0.2325
+     ],
+     "size": [
+      0.1079,
+      0.1079,
+      0.0644
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.059,
+      0.7663,
+      -0.1678
+     ],
+     "size": [
+      0.123,
+      0.3625,
+      0.065
+     ]
+    },
+    {
+     "shape": "box",
+     "center": [
+      0.0567,
+      0.7372,
+      -0.1216
+     ],
+     "size": [
+      0.089,
+      0.3044,
+      0.0273
+     ]
+    }
+   ]
+  },
+  "W-24__A075": {
+   "family": "W-24",
+   "position": [
+    0.37,
+    6.233,
+    -0.363
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-24090__A025": {
+   "family": "H-24090",
+   "position": [
+    0.37,
+    6.233,
+    -0.365
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.045
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__A076": {
+   "family": "W-24",
+   "position": [
+    0.37,
+    6.407,
+    -0.363
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-24090__A026": {
+   "family": "H-24090",
+   "position": [
+    0.37,
+    6.407,
+    -0.365
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.045
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__A077": {
+   "family": "W-24",
+   "position": [
+    0.37,
+    6.813,
+    -0.363
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-24090__A027": {
+   "family": "H-24090",
+   "position": [
+    0.37,
+    6.813,
+    -0.365
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.045
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
+  },
+  "W-24__A078": {
+   "family": "W-24",
+   "position": [
+    0.37,
+    6.987,
+    -0.363
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "outer": 0.022,
+     "inner": 0.013,
+     "length": 0.004,
+     "axis": "z"
+    }
+   ]
+  },
+  "H-24090__A028": {
+   "family": "H-24090",
+   "position": [
+    0.37,
+    6.987,
+    -0.365
+   ],
+   "rotation_degrees": [
+    0,
+    0,
+    0
+   ],
+   "primitives": [
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      0.045
+     ],
+     "outer": 0.012,
+     "inner": 0,
+     "length": 0.09,
+     "axis": "z"
+    },
+    {
+     "shape": "tube",
+     "center": [
+      0.0,
+      0.0,
+      -0.012
+     ],
+     "outer": 0.018000000000000002,
+     "inner": 0,
+     "length": 0.024,
+     "axis": "z"
+    }
+   ]
   }
  },
  "drawn_with": {
@@ -66232,6 +71542,16 @@
   ]
  ],
  "kit_rotations": {
+  "LG-260-A": [
+   0,
+   0,
+   90
+  ],
+  "LG-260-B": [
+   0,
+   0,
+   90
+  ],
   "LG-265-L": [
    0,
    0,
@@ -66445,9 +71765,11 @@
   "LG-H12230",
   "LG-244-L",
   "LG-430",
-  "LG-470"
+  "LG-470",
+  "LG-260-A",
+  "LG-260-B"
  ],
- "docked_pages": 7,
+ "docked_pages": 9,
  "couplings": {
   "pipe_nut_1": {
    "owner": "left_leg",
@@ -67421,6 +72743,8 @@
   "shroud": [],
   "bridge": [],
   "outer_grab": [],
-  "inner_grab": []
+  "inner_grab": [],
+  "outer_front_bracket": [],
+  "inner_front_bracket": []
  }
 }

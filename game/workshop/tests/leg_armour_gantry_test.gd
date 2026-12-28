@@ -7,7 +7,8 @@ extends "res://tests/kit/gantry_plates.gd"
 ## rides one. While any is on, the hip keeps its pins.
 ## Plate -> its way back out from the seat, in the leg's frame (the crane
 ## plates': author_leg_armour.py STANDS `out`).
-const PATHS={"rear_outer_stay":[Vector3(0,.12,.12),Vector3(0,0,.4),Vector3(0,1.0,0)],"rear_inner_stay":[Vector3(0,.12,.12),Vector3(0,0,.4),Vector3(0,1.0,0)],
+const PATHS={"outer_front_bracket":[Vector3(0,0,-.57)],"inner_front_bracket":[Vector3(0,0,-.57)],
+	"rear_outer_stay":[Vector3(0,.12,.12),Vector3(0,0,.4),Vector3(0,1.0,0)],"rear_inner_stay":[Vector3(0,.12,.12),Vector3(0,0,.4),Vector3(0,1.0,0)],
 	"outer_cheek":[Vector3(-.5,0,0),Vector3(0,8.7,0)],"rear_inner_plate":[Vector3(0,0,.5),Vector3(0,8.7,0)],"rear_outer_plate":[Vector3(0,0,.5),Vector3(.5,0,0),Vector3(0,8.7,0)]}
 ## A plate rests on what it bolts to.
 const REST=.012

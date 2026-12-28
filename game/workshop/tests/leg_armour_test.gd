@@ -16,6 +16,7 @@ const SOURCES=["thigh-armour-left","knee-left","spar-left","shin-left","calf-arm
 ## inner_cheek's approach) after coming down from above. The rear stays go on
 ## from behind the hanging leg (leg_armour_gantry_test has their surroundings).
 const PATHS={"outer_stay":[Vector3(-.6,0,0)],"inner_stay":[Vector3(.6,0,0)],"inner_cheek":[Vector3(.35,0,0),Vector3(0,0,-2.0)],
+	"outer_front_bracket":[Vector3(0,0,-.57)],"inner_front_bracket":[Vector3(0,0,-.57)],
 	# The rear stays pass over the upper knee bracket's ears.
 	"rear_outer_stay":[Vector3(0,.12,.12),Vector3(0,0,.5)],"rear_inner_stay":[Vector3(0,.12,.12),Vector3(0,0,.5)],
 	"outer_cover":[Vector3(-.5,0,0)],"inner_cover":[Vector3(.5,0,0)],"outer_guard":[Vector3(-.5,0,0)],"inner_guard":[Vector3(.5,0,0)],"kneecap_bracket":[Vector3(0,0,-.6)],
@@ -135,6 +136,13 @@ func order(loaded: Dictionary, definition: Dictionary, added: Dictionary) -> voi
 		expect(needs("collar_%d/washer_1"%n).has("collar_1") and needs("collar_%d/washer_1"%n).has("collar_2"),"the collar's bolts wait for both halves")
 		expect(needs("rear_inner_plate").has("rear_lug/bolt_%d"%n),"the rear plate waits for the lug bolts it covers")
 		expect(needs("outer_stay").has("outer_lug/bolt_%d"%n) and needs("inner_stay").has("inner_lug/bolt_%d"%n),"a stay waits for the lug bolts it covers")
+	for side in ["outer","inner"]:
+		var bracket: String=side+"_front_bracket"
+		var gate: Array=added[bracket].requires_state.all
+		for pin in ["cylinder_1/lower_pin","cylinder_2/lower_pin","cylinder_3/lower_pin"]:
+			expect({"owner":"pelvis","slot":pin} in gate,bracket+" waits for "+pin)
+		expect([1,2].all(func(n):return needs(bracket).has(side+"_lug/bolt_"+str(n))),bracket+" waits for the lug it covers")
+	expect(range(1,5).all(func(n):return needs("inner_front_bracket").has("service_block/bolt_"+str(n))),"the inner bracket waits for the service block")
 	var docked: Array=added.keys().filter(func(sid):return added[sid].get("access_policy","")=="mounted")
 	expect(added.keys().all(func(sid):return sid in definition.milestones.structural_ready or sid in docked),"the leg isn't ready to dock without its armour")
 	expect(docked.size()==definition.milestones.gantry_armour.size() and docked.all(func(sid):return sid in definition.milestones.gantry_armour and not sid in definition.milestones.structural_ready and added[sid].has("requires_state")),"and docks without the plates that wait for the gantry: "+str(docked))

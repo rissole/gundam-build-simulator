@@ -88,6 +88,8 @@ KINDS = {
     "LG-520-C": ("Rear pipe clamp", "pocket"),
     "H-24090": ("M24 × 90 bolt", "pocket"),
     "S-36140": ("M36 × 140 captive screw", "pocket"),
+    "LG-260-A": ("Outer front thigh bracket", "two_hand"),
+    "LG-260-B": ("Inner front thigh bracket", "two_hand"),
 }
 # Already in the game: the washers, the actuators' M12 screw, and the hip's captive screw, which gets its
 # first bin here (the hip's own come on their panels).
@@ -362,6 +364,15 @@ PLATES = {
                        cells=([3.013, 3.084, 3.15, 3.82, 3.87, 3.962], [-.344, -.32, -.265, -.242])),
     "inner_grab": dict(part="LG-470", node="LG-470__002", turned=[0, 180, 0], bolts=["H-24070"], requires=[f"shroud/bolt_{i}" for i in range(1, 5)],
                        group="calf_armour_shell", step="A29", waits_on=[], rear_up=True),
+    # The outer hip pin needs 218 mm against 205 behind LG-260-A. Both brackets
+    # therefore wait for the hanging leg, with both front pins fully home.
+    # The inner bracket crosses the service block's way in.
+    **{f"{side}_front_bracket": dict(part=f"LG-260-{hand}", bolts=["H-24090"],
+                                     requires=[f"{side}_lug/bolt_{i}" for i in (1, 2)] + ([f"service_block/bolt_{i}" for i in range(1, 5)] if side == "inner" else []),
+                                     group="thigh_armour_brackets", docked=True, step=step, waits_on=[],
+                                     cells=([6.117, 6.17, 6.20, 6.30, 6.46, 6.70, 6.88, 7.05, 7.30, 7.65, 8.013],
+                                            [-.845, -.78, -.715, -.64, -.60, -.48, -.38, -.314]))
+       for side, hand, step in [("outer", "A", "H06"), ("inner", "B", "H07")]},
 }
 # The crane plates' stands in the module stores, one island north of the chest lift's ground
 # (KEEP_CLEAR in workshop_zones.py) and west of the way out of the outer calf stay's end bay, each plate turned as it hangs or lies on the
@@ -423,7 +434,7 @@ HALL = [("d", ["H-24090", "S-36140", "S-24090"]), ("L", ["LG-265-L", "LG-266-L"]
 # legs aisle, on the hall's front (shelving unit: [part, bay width], west to east).
 END_BAYS = {"divider_1": [["LG-482-L", 1.22]], "divider_2": [["LG-483-L", 1.22]]}
 # Length along the shelf, the thin way out into the aisle.
-KIT_ROTATIONS = {"LG-265-L": [0, 0, 90], "LG-266-L": [-90, 180, 90], "LG-270-L": [0, 0, 90], "LG-271-L": [0, 0, 90],
+KIT_ROTATIONS = {"LG-260-A": [0, 0, 90], "LG-260-B": [0, 0, 90], "LG-265-L": [0, 0, 90], "LG-266-L": [-90, 180, 90], "LG-270-L": [0, 0, 90], "LG-271-L": [0, 0, 90],
                  "LG-330": [0, 90, -35], "LG-320-L": [0, 90, 0], "LG-325-L": [0, -90, 0], "LG-310": [90, 0, 90], "LG-155": [0, 0, 0],
                  "LG-125": [0, 90, 0], "LG-240-L": [0, 90, 0], "LG-242-L": [0, 0, 0], "LG-244-L": [0, 0, 0], "LG-430": [0, 0, 0], "LG-470": [0, 0, 90],
                  "LG-460-B": [-90, -90, 0], "LG-460-A": [-90, 90, 0], "LG-461": [0, 0, 90], "LG-482-L": [0, 90, 0], "LG-483-L": [0, -90, 0], "LG-480": [0, 0, 90],
@@ -432,7 +443,7 @@ KIT_ROTATIONS = {"LG-265-L": [0, 0, 90], "LG-266-L": [-90, 180, 90], "LG-270-L":
                  "LG-501-L": [0, 90, 0], "LG-503-L": [84, 0, 90], "LG-510": [45, 0, 90], "LG-504": [0, 0, 90], "LG-511": [0, 0, 90], "LG-230": [0, 0, 90]}
 # Stocked now, in the places aisles 1 and 5 keep for them (author_workshop_blockout.py DEEP_AISLES).
 HALL_BAYS = ["LG-345-A", "LG-345-B", "LG-346-A", "LG-346-B", "LG-250-L", "LG-255", "LG-460-A", "LG-480",
-             "LG-501-L", "LG-502-A", "LG-502-B", "LG-503-L", "LG-510", "LG-520-A", "LG-520-B", "LG-520-C", "LG-504", "LG-511", "LG-230", "LG-H12230", "LG-244-L", "LG-430", "LG-470"]
+             "LG-501-L", "LG-502-A", "LG-502-B", "LG-503-L", "LG-510", "LG-520-A", "LG-520-B", "LG-520-C", "LG-504", "LG-511", "LG-230", "LG-H12230", "LG-244-L", "LG-430", "LG-470", "LG-260-A", "LG-260-B"]
 
 
 def r(v):
@@ -893,6 +904,8 @@ def document():
         closure("Inner grab rail", "Bolt the inner grab rail on, turn the leg front up and return the leg to its clamps.", "l", "inner_grab", "A29b", last=True),
     ]
     docked_pages = [
+        by_hand("Outer front thigh bracket", "Bolt the outer bracket to the front of the upper-leg beam.", ["outer_front_bracket"], "H06", ["LG-120__001", "outer_lug"]),
+        by_hand("Inner front thigh bracket", "Bolt the inner bracket to the front of the upper-leg beam.", ["inner_front_bracket"], "H07", ["LG-120__001", "inner_lug"]),
         page("Rear thigh stays", "Bolt a stay to each side of the beam's back.", rear + rear_bolts, [dict(op="fit", slots=rear), dict(op="fit", slots=rear_bolts)], beam, step_id="A01"),
         *delivery("outer_cheek", "Crane LG-210-L from its stand onto the outer stay.", "A05", ["outer_stay"]),
         *delivery("rear_inner_plate", "Crane LG-225-L from its stand onto the inner rear stay.", "A32", ["rear_inner_stay"]),
