@@ -17,7 +17,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | AM3 pauldron, then elbow rams | Modelling, then Astra | `AM3`, `swarm/AM3` | Its own files in `models/arms/` |
 | RM1 arm mast rig models | Rig designer, then Astra | `RM1`, `swarm/RM1` | `models/rigs/arm-mast/` |
 | HD1 head: look options for the user | Look, then Astra | `HD1`, `swarm/HD1` | `design/head/` |
-| A10 arm questions 1 to 5 settled at `f8bf2889`: review | Reviewer | `RV2`, no slot | Changes nothing |
+| A12 roll motor fixes after review of `f8bf2889`: tooth and coil sides, shoe order, checks | Build Sequence | `RV2`, `swarm/A12` | `ring`, `motor`, `wram`, `wrist` design files |
+| AM4 shells, wrist, wrist rams, shoulder motors | Modelling, then Astra | `AM4`, `swarm/AM4` | Its own files in `models/arms/` |
 | A11 arm questions 6 (hand cart features) and 7 (hose bends and lengths) | Build Sequence | `A10`, `swarm/A11` | `design/arms/parts/`, `hand_cart.py` |
 
 **Astra, used hard** (user, 29 Dec): "swarm harder and leverage Astra, and remember any complex/detailed modelling work must be done by astra". Leads launch their own runs; "sandbox bypass astra AUTHORISED". Three Astra slots and two Blender slots, through `bin/astra-run.sh` and `bin/blender-slot` in this lead's scratch folder `/private/tmp/claude-501/s/345820669209/scratchpad/` (rewrite them after a restart). Three runs used under 1% of the week, so keep briefs ready ahead of the slots.
