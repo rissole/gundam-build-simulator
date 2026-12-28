@@ -160,6 +160,7 @@ func stands_up_by_the_arrow() -> void:
 		await aim("close by "+str(bench.title)+", at the finished engine",mid,Vector3(mid.x,.025,float(bench.z1)+.55))
 		await turning.look_at_work(station)
 		await frames(12)
+		expect(crane_marks()==0,"lying down, none of the crane's pickup marks light up over it")
 		expect(cue.arc.visible and not cue.marker.visible and not cue.edge_arrow.visible,"lying at %s, the turn arrow shows how to stand the engine up"%pose.get_euler().snappedf(.1))
 	work.set_pose(station,was)
 	await frames(2)
@@ -329,3 +330,8 @@ func lifted() -> void:
 	click()
 	await frames(3)
 	expect(at(build) == "station:"+station,"a click hangs it back: "+at(build))
+
+## How many of the crane's pickup marks light up.
+func crane_marks() -> int:
+	var crane=game.equipment.get_equipment("service_crane")
+	return crane.markers.values().filter(func(mark):return mark.visible and mark.material_override==crane.ride.glow).size()
