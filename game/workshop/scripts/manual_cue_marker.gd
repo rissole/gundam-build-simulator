@@ -55,6 +55,8 @@ const ARC_SPAN = deg_to_rad(100.0)
 const ARC_LEAD = 0.8
 const ARC_LENGTH = 2.6
 const ARC_POINTS = 24
+## A spot to step to is to the side when it is this much of its way ahead or more.
+const STEP_ASIDE = 0.4
 ## Seen edge on it would look straight: it is drawn leaning at least this far open.
 const ARC_LEAN = deg_to_rad(28.0)
 ## A test holds the arrow still at its closest to the place with 0.
@@ -196,9 +198,9 @@ func point_at(bounds: AABB, by: String = "") -> void:
 ## Neither shows before hint_ready(). `by` names the cue. `whole` is all of the thing
 ## in the world, for one marked at a single point (a chain, a long lever): the arrow
 ## stands where it covers none of it, if it can. `ready`: a click fits the part now.
-## The turn cue is left as it is.
+## Never beside the turn cue.
 func mark(point: Vector3, box: AABB = AABB(), frame: Transform3D = Transform3D.IDENTITY, by: String = "", whole: AABB = AABB(), ready: bool = false) -> void:
-	_clear_pointer()
+	clear()
 	if not hint_ready():return
 	pointed = point
 	var last: Dictionary = _last.get_or_add(by,{"off":false,"way":0})
@@ -291,6 +293,24 @@ func _lead_off_screen(point: Vector3, ahead: float, rect: Rect2, last: Dictionar
 		if not last.has("right") or absf(aside) > -ahead*BEHIND_HOLD:last["right"] = aside >= 0
 		at = Vector2(inset.end.x if last.right else inset.position.x,rect.get_center().y)
 		if not last.right:heading = Vector2.LEFT
+	_at_edge(at,heading,inset,margin,nudge)
+
+## The arrow to `spot` on the floor, where the player is to step: on it while it is in view, else
+## at the edge, to the side they go. At their feet it is off the bottom, which would say "down".
+func step_to(spot: Vector3) -> void:
+	mark(spot,AABB(),Transform3D.IDENTITY,"step")
+	if not edge_arrow.visible:return
+	var basis: Basis = game.camera.global_basis
+	var way: Vector3 = spot-game.camera.global_position
+	var aside := way.dot(basis.x)
+	if absf(aside) < absf(way.dot(basis.x.cross(Vector3.UP)))*STEP_ASIDE:return
+	var rect: Rect2 = game.camera.get_viewport().get_visible_rect()
+	var nudge := rect.size.y*EDGE_NUDGE_SHARE
+	var margin := edge_arrow.reach()+nudge
+	var inset := Rect2(rect.position+Vector2.ONE*margin,rect.size-Vector2(2.0*margin,2.0*margin+rect.size.y*EDGE_BOTTOM_SHARE))
+	_at_edge(Vector2(inset.end.x if aside > 0 else inset.position.x,rect.get_center().y),Vector2.RIGHT*signf(aside),inset,margin,nudge)
+
+func _at_edge(at: Vector2, heading: Vector2, inset: Rect2, margin: float, nudge: float) -> void:
 	# Keep the bearing, but slide the arrow along the edge clear of the HUD.
 	var panel := _hud_box("manual")
 	if panel.has_area():at = clear_panel(at,inset,panel,margin)
@@ -335,7 +355,7 @@ static func take(place: Dictionary, last: Dictionary, eye: Vector3) -> Dictionar
 
 ## The turn cue: `radius` metres round the axis `end`, on the player's side of the work, out from
 ## its middle to `center`. `way` 1 leads the right-handed way about `end`, -1 the other, and
-## it nudges that way as the edge arrow does.
+## it nudges that way as the edge arrow does. While it is on screen it stands alone: no arrow.
 func turn_around(end: Vector3, center: Vector3, radius: float, way: float) -> void:
 	var camera: Camera3D = game.camera
 	var toward := center.direction_to(camera.global_position)
@@ -364,8 +384,10 @@ func turn_around(end: Vector3, center: Vector3, radius: float, way: float) -> vo
 		var at := center+frame*Vector3(cos(phi),0,-sin(phi))*radius
 		arc_line.append(at)
 		if -(camera.global_transform.affine_inverse()*at).z > 0.05:line.append(camera.unproject_position(at))
-	arc.visible = line.size() > ARC_POINTS*0.5
-	if arc.visible:arc.bend(line,long)
+	arc.visible = line.size() == ARC_POINTS+1 and camera.get_viewport().get_visible_rect().has_point(line[roundi(ARC_POINTS*ARC_LEAD)])
+	if not arc.visible:return
+	arc.bend(line,long)
+	_clear_pointer()
 
 ## Bounds of the visible meshes under `node` (and its own), or null: in the world,
 ## or in `node`'s own axes, where a leaning thing's box stays tight.

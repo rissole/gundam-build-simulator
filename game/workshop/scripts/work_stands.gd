@@ -37,6 +37,7 @@ const OFF_AIM = 2.0
 const TIPPED = .4
 const CHANGE = .35
 const LOOK_SECONDS = .1
+const AWAY_SECONDS = .2
 ## How far along the bench a place that no turn shows from here is looked for, and how closely.
 const STEP_ALONG = "Step along the bench"
 const STEP_REACH = 1.8
@@ -61,6 +62,8 @@ var _ways_age := INF
 ## The last answer of turns_to(): {"key","at","shown"}, and of _spot_for(): {"key","at","spot","away"}.
 var _turnable := {}
 var _stepped := {}
+## And of _faces_away(): {"key","at","since","away"}.
+var _away := {}
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -560,6 +563,35 @@ func _prompt(id: String, held: bool) -> void:
 ## Whether the player has the work on `id` under the crosshair or in hand. What it hides glows
 ## through it then, and a click brings that round: no arrow has to show the way.
 func attended(id: String) -> bool:return aimed() == id or game.desktop_input.turning() == id
+
+## What the manual's arrow may stand on for the place `sid` on `owner`, at `point`: "place" itself
+## in sight, or while a click brings it round; the "work" that hides it, from further off; at that
+## work "" (its glow, and where to step or the refusal, say the rest).
+func arrow_on(owner: String, sid: String, point: Vector3, depth := .065) -> String:
+	var id := hold_of(owner)
+	if id.is_empty() or not _faces_away(id,owner+"/"+sid,point,depth):return "place"
+	var way := offer()
+	if way.get("owner","") == owner and way.get("sid","") == sid:return "place"
+	return "" if attended(id) else "work"
+
+## Whether the work on `id` hides `point`. A change has to hold for AWAY_SECONDS, so that a look
+## along an edge doesn't flicker.
+func _faces_away(id: String, key: String, point: Vector3, depth: float) -> bool:
+	var now := Time.get_ticks_msec()
+	if _away.get("key","") == key and now-int(_away.at) < LOOK_SECONDS*1000:return _away.away
+	var body: Variant = game.bodies.get(work_on(id))
+	var away: bool = body != null and covers(body,game.camera.global_position,point,depth)
+	if _away.get("key","") != key:_away = {"key":key,"away":away,"since":now}
+	elif away == _away.away:_away.since = now
+	elif now-int(_away.since) >= AWAY_SECONDS*1000:_away.merge({"away":away,"since":now},true)
+	_away.at = now
+	return _away.away
+
+## The arrow on the whole of the work that `owner` is on.
+func mark_work(marker: Node3D, owner: String, by: String) -> void:
+	var body: CollisionObject3D = game.bodies[work_on(hold_of(owner))]
+	var box := SolidHandling.bounds(body)
+	marker.mark(body.global_transform*box.get_center(),box,body.global_transform,by)
 
 ## The arrow round work that a machine move wants turned, or before the player aims at it one
 ## whose control faces away. For a part in hand it is the manual's (manual_placement_guidance.gd).

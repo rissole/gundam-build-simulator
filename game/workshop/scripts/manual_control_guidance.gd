@@ -182,7 +182,7 @@ func update() -> void:
 		# The marker points at one cued control, on screen or not: the aimed one,
 		# else the nearest.
 		if _same(entry,held):in_hand = true
-		places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit")})
+		places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action})
 		if _same(entry,game.target):aimed = places[-1]
 		# Offscreen controls would only take a slot from visible ones.
 		if not game.camera.is_position_in_frustum(entry.get("point",node.global_position)):continue
@@ -202,7 +202,11 @@ func update() -> void:
 	else:
 		marked = place.node
 		var spot := marker_spot(place.node,place.point,place.kit)
-		cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
+		# One the work on a workbench hides (work_stands.gd arrow_on()).
+		var stands = game.equipment.get_equipment("work_stands") if not place.on_build.is_empty() else null
+		match stands.arrow_on(place.on_build,place.action,place.point) if stands != null else "place":
+			"place":cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
+			"work":stands.mark_work(cue_marker,place.on_build,"control")
 	for i in outlines.size():
 		if i<eligible.size():outlines[i].focus(eligible[i])
 		else:outlines[i].clear()

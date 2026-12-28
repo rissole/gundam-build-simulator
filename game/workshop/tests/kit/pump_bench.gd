@@ -152,7 +152,8 @@ func turned_over() -> bool:
 	await aim("workbench, at the pump",middle(build),front(station,0.0))
 	await turning.look_at_work(station)
 	await frames(4)
-	expect(guide_at("invert",false) and game.manual_cue_marker.arc.visible,"the pump's next place shows, and the arc the way there")
+	var cue: Node = game.manual_cue_marker
+	expect(guide_at("invert",false) and cue.arc.visible and not cue.marker.visible and not cue.edge_arrow.visible,"the pump's next place shows, and the arc alone the way there")
 	await turning.held(Vector2(0,60))
 	expect(not state.made.has("invert"),"part way it is not turned over")
 	await turning.held(Vector2(0,(PI-.2)/work.SPEED-60))

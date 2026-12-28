@@ -12,7 +12,8 @@ Branch `swarm/PT7`. Not merged. Delete this page with the merge.
 
 ## Known
 
-- A click brings round only what a turn can show from where the player stands. Some rings on the knee cylinder's piston need a step along the bench first: "Step along the bench", with the arrow on the floor where one does (`step_along()`).
+- A click brings round only what a turn can show from where the player stands. Some rings on the knee cylinder's piston need a step along the bench first: "Step along the bench", with the arrow on the floor where one does, or to that side while the spot is off screen (`step_along()`, the marker's `step_to()`).
+- The manual's arrow stands on a hidden place only while a click brings that place round; otherwise on the work as a whole, or not at all beside the turn arc (`work_stands.gd` `arrow_on()`).
 - A hole that waits on the part in hand gives way to that part's own place (`targeting.gd` `_part_first()`), so no prompt asks for what the player holds.
 - In every rotation the drawn work clears its pad: 51 mm at the tightest (pitch actuator), so nothing is lifted.
 - `pitch_desktop_test` (named diagnostic): its counts were stale on main since 2026-12-22 (five rod clevis pieces were added) and are corrected. It still fails for its own reasons before the turning part: "Manual page fits viewport: pitch 1", "Collect and attach FA-514__001".
@@ -20,5 +21,5 @@ Branch `swarm/PT7`. Not merged. Delete this page with the merge.
 
 ## Next
 
-1. `swarm/PT1` (e3d4a8ab, with main up to c8b4c7eb: PT5, PT6, PT9) is merged in. Cases for this branch: `work_turn_input_test`, `forgiving_aim_test`, `forgiving_aim_input_test`, `manual_placement_guidance_test`, `manual_control_guidance_test`, `leg_engine_arc_test`, `leg_engine_chamber_test`, `coil_winder_input_test`, `connection_discovery_test`, `targeting_candidates_test`, `orientation_test`, `knee_cylinder_bench_test`, `pump_hot_test`, `cue_arrow_input_test`, `cue_arrow_control_input_test`.
+1. `swarm/PT1` (e3d4a8ab, with main up to c8b4c7eb: PT5, PT6, PT9) is merged in. Cases for this branch: `work_turn_input_test`, `forgiving_aim_test`, `forgiving_aim_input_test`, `manual_placement_guidance_test`, `manual_control_guidance_test`, `leg_engine_arc_test`, `leg_engine_chamber_test`, `coil_winder_input_test`, `connection_discovery_test`, `targeting_candidates_test`, `orientation_test`, `knee_cylinder_bench_test`, `pump_hot_test`, `pump_volute_test`, `cue_arrow_input_test`, `cue_arrow_control_input_test`.
 2. Branch review. Pictures: `look_shots.py photograph --only crank-2m crank-close turn-hover turn-held turn-bring turn-arrow turn-step turn-pump turn-engine`.

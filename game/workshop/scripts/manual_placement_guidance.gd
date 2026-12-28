@@ -7,7 +7,8 @@ extends Node3D
 ## The manual's shared marker (manual_cue_marker.gd) points at one of them, at the
 ## very point the player aims at: the aimed one, else the nearest in sight. It stays
 ## on it up close and until another is clearly nearer (playtest 2026-12-29: it stood
-## over the middle of the group, and went out within reach).
+## over the middle of the group, and went out within reach). One that work on a workbench hides
+## has it only while a click brings it round; from further off it is on the work as a whole.
 ## When every destination faces away from the player on a workbench's work, near enough to
 ## reach, their glows shine through that work more strongly, and so does any other place a
 ## click on the work would bring round (work_stands.gd offer()) or a step along the bench would
@@ -671,14 +672,26 @@ func update() -> void:
 	var eye: Vector3 = game.camera.global_position
 	var place: Dictionary = Marker.pick(_in_sight(places),_marked,eye) if aimed.is_empty() else Marker.take(aimed,_marked,eye)
 	if not sources.is_empty():source = place.get("for",{})
-	if not place.is_empty():
+	# Of hidden ones, the one a click brings round.
+	var offered: Dictionary = _stands().offer() if _stands() != null else {}
+	for each in places:
+		if not offered.is_empty() and each["for"].get("owner","") == offered.get("owner") and each["for"].get("sid","") == offered.get("sid"):place = Marker.take(each,_marked,eye)
+	var on := _arrow_on(place)
+	if on == "work":_stands().mark_work(cue_marker,place["for"].owner,"part")
+	elif on == "place":
 		if not place.has("box"):
 			var box: Variant = Marker.bounds_of(place["for"].node,true)
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
 		var ready: bool = place.key == aimed.get("key") and sources.is_empty() and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
 		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),ready)
-	if brought.has("spot"):cue_marker.mark(brought.spot,AABB(),Transform3D.IDENTITY,"step")
+	if brought.has("spot"):cue_marker.step_to(brought.spot)
 	if turning and not _stands().attended(turn_way.station):_stands().point_way(cue_marker,turn_way)
+
+## What the arrow stands on for `place`: "place", "work" or "" (work_stands.gd arrow_on()).
+func _arrow_on(place: Dictionary) -> String:
+	if place.is_empty():return ""
+	var found: Dictionary = place["for"]
+	return _stands().arrow_on(found.owner,found.sid,place.point,game.components.sight_depth(found.owner,found.sid)) if _stands() != null and found.has("sid") and not found.has("build") else "place"
 
 ## The point the player aims at to put or take the build of `placement`, and its
 ## ghost's box in the ghost's own axes.

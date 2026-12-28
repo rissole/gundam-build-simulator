@@ -23,6 +23,7 @@ var turning: RefCounted
 var rolls: Array=[]
 var views: Dictionary={}
 var ends:=0
+var sideways:=0
 
 func _initialize() -> void:call_deferred("run")
 
@@ -43,6 +44,7 @@ func run() -> void:
 			expect(game.model.milestone(BUILD,"ready"),"every page done by input leaves the cylinder ready")
 			expect(not rolls.is_empty() and rolls[0]==TURNED,"nothing has to come round before the page that says so: "+str(rolls))
 			expect(ends>0,"from past the bench's ends the player is told to step along it, %d times"%ends)
+			expect(sideways>0,"and the arrow at the edge shows to which side, %d times"%sideways)
 			await lifted()
 	var failed=checks.filter(func(check):return not check.passed).size()
 	print("places seen from: ",views)
@@ -192,6 +194,10 @@ func from_the_end(sid: String) -> void:
 			var marker: Node=game.manual_cue_marker
 			expect(spot is Vector3 and marker.pointed==spot and (marker.marker.visible or marker.edge_arrow.visible),from+": the arrow is on the floor where to step: %s, %s"%[spot,marker.pointed])
 			if not spot is Vector3:continue
+			var aside: float=(spot-game.camera.global_position).dot(game.camera.global_basis.x)
+			if marker.edge_arrow.visible and absf(aside)>.15:
+				expect(Vector2.from_angle(marker.edge_arrow.rotation).x*signf(aside)>.99,from+": off screen, the arrow points to the side they step")
+				sideways+=1
 			expect(absf(spot.z-z)<.1,from+": on their side of the bench")
 			await driver.stage_aim("a step along "+str(bench.title),hidden,Vector3(spot.x,0,spot.z))
 			await driver.frames(8)

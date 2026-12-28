@@ -9,11 +9,15 @@ const COIL = "core_coil_1"
 const OTHER = "core_coil_2"
 const LONG = "booster_band_2"
 const WOUND = "core_coil_3"
+## Frames with the turn arrow on screen, and those of them with the manual's arrow too.
+var arcs := 0
+var both := 0
 
 func _init() -> void:run()
 
 func run() -> void:
 	await begin()
+	process_frame.connect(watch_arrows)
 	await supply(LEAD,"prep3",1)
 	await held_and_let_go()
 	await tapped()
@@ -26,6 +30,7 @@ func run() -> void:
 	await rough_aim()
 	await long_work_rolls()
 	await saved()
+	expect(arcs > 0 and both == 0,"the turn arrow is never beside the manual's arrow: %d of %d frames"%[both,arcs])
 	finish("WORK_TURN_INPUT")
 
 func pose(station := "prep3") -> Basis:return work.stands[station].pose
@@ -131,6 +136,7 @@ func lets_go() -> void:
 func brought_round() -> void:
 	await wrong_place()
 	var count := 0
+	var far_off := 0
 	for sid in page_slots(COIL,6)+page_slots(COIL,7):
 		if filled(COIL,sid):continue
 		game.manual_progress.pin(COIL,6 if sid in page_slots(COIL,6) else 7)
@@ -152,6 +158,7 @@ func brought_round() -> void:
 		var shown_way: Dictionary = game.manual_placement_guidance.turn_way
 		# With more of the page still to fetch, the manual's cue is at its drawer and the arc its own.
 		if not shown_way.is_empty():expect((shown_way.axis as Vector3).dot(way.axis) > .99 and absf(float(shown_way.angle)-float(way.angle)) < .1,sid+": and is the way a click takes")
+		if not shown_way.is_empty():expect(marked_at(game.components.slot_point(COIL,way.sid)),sid+": the manual's arrow is on the place a click brings round")
 		if not shown_way.is_empty():
 			# Looked away from, before they aim at the work.
 			await at_work("prep7",Vector3(0,0,1.1))
@@ -160,8 +167,15 @@ func brought_round() -> void:
 			await frames(20)
 			var cue: Node = game.manual_cue_marker
 			expect(work.aimed().is_empty() and cue.arc.visible and turning.glows_through(COIL,way.sid),sid+": not aimed at yet, the arrow round it shows the way, and the place glows")
+			expect(not pointing(),sid+": and stands alone, with no arrow on the hidden place")
 			var ahead: Vector3 = (game.manual_placement_guidance.turn_way.axis as Vector3).cross(cue.arc_line[-1]-game.stations.prep7.global_position)
 			expect(ahead.dot(cue.arc_line[-1]-cue.arc_line[-2]) > 0,sid+": and its head goes the way the near side does")
+			# From across the way no click reaches it: the arrow is on the coil, not on its far side.
+			await at_work("prep7",Vector3(0,0,3.2))
+			await frames(30)
+			if not work.seen(work.place(COIL,way.sid)):
+				far_off += 1
+				expect(pointing() and not cue.arc.visible and not marked_at(game.components.slot_point(COIL,way.sid)),sid+": from 3 m off the arrow is on the coil as a whole")
 			await at_work("prep7",Vector3(0,0,1.1))
 			await frames(16)
 			way = work.offer()
@@ -186,6 +200,19 @@ func brought_round() -> void:
 		await frames(3)
 		expect(filled(COIL,way.sid),sid+": the next click fits it "+toast())
 	expect(count >= 3,"places brought round: %d"%count)
+	expect(far_off >= 1,"hidden places looked at from across the way: %d"%far_off)
+
+func pointing() -> bool:return game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible
+
+func marked_at(point: Vector3) -> bool:
+	var at: Variant = game.manual_cue_marker.pointed
+	return pointing() and at is Vector3 and at.distance_to(point) < .002
+
+## Every frame of the run: the turn arrow and the manual's arrow are never on screen together.
+func watch_arrows() -> void:
+	if game != null and is_instance_valid(game.manual_cue_marker) and game.manual_cue_marker.arc.visible:
+		arcs += 1
+		if pointing():both += 1
 
 ## Half way round after the click, and then with the work in hand by a tap of R: E takes it off the
 ## bench, Esc pauses and it is saved, the winding crank on another bench is wound and the crane's

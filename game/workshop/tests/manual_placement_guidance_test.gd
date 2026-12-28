@@ -63,6 +63,10 @@ class Stands extends Node:
 	func way_round(at: String,_found: Array) -> Dictionary:return {"station":at,"axis":Vector3.UP*signf(angle),"angle":absf(angle)}
 	var at_work=false
 	func attended(id: String) -> bool:return at_work and id==station
+	func arrow_on(owner: String,sid: String,_point: Vector3,_depth := .065) -> String:
+		if hold_of(owner).is_empty() or not hidden.get(sid,false) or offered.get("sid","")==sid:return "place"
+		return "" if attended(station) else "work"
+	func mark_work(marker: Node3D,_owner: String,by: String) -> void:marker.mark(Vector3(0,0,-2),AABB(),Transform3D.IDENTITY,by)
 	func point_way(marker: Node3D,way: Dictionary) -> void:marker.turn_around(Vector3.DOWN,Vector3(0,0,-2),.5,-way.axis.y)
 class Registry extends RefCounted:
 	var stands: Node
@@ -280,7 +284,9 @@ func turn_cue(cue) -> void:
 	game.paused=false
 	cue.cue_marker.turn_around(Vector3.UP,Vector3(0,0,-2),.2,1.0)
 	cue.cue_marker.point_at(AABB(Vector3(0,0,-5),Vector3.ONE))
-	expect(cue.cue_marker.arc.visible,"Pointing the cone leaves the turn arc alone")
+	expect(not cue.cue_marker.arc.visible and cue.cue_marker.marker.visible,"The arrow never stands beside the turn arc")
+	cue.cue_marker.turn_around(Vector3.UP,Vector3(0,0,-2),.2,1.0)
+	expect(cue.cue_marker.arc.visible and not cue.cue_marker.marker.visible and not cue.cue_marker.edge_arrow.visible,"Nor the turn arc beside the arrow")
 	cue.cue_marker.clear()
 	expect(not cue.cue_marker.arc.visible,"Clearing the marker hides the arc too")
 
