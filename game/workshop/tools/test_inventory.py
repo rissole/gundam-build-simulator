@@ -197,6 +197,8 @@ ROUTINE = (
     'stage_picker_test',
     'staging_policy_test',
     'targeting_candidates_test',
+    'forgiving_aim_input_test',  # The same on the left foot's first steps from the floor, by mouse and keys, with the foot rig's controls beside the work.
+    'forgiving_aim_test',  # Rough aim with the right part in hand, by exact angles: near misses, neighbours, wrong hole, control, dropped part (playtest 2026-12-29).
     'wrong_part_refusal_test',  # Every page's pocket parts clicked with each lookalike: the refusal names the right part (playtest 2026-12-24).
     'wrong_part_input_test',  # The wrong screw at a highlighted hole on the live game: prompt, click, card mark, lit control.
     'test_chest_parts',
@@ -487,6 +489,7 @@ STAGED = {
     'manual_load_cue_ring_test': 'actuator',
     'manual_pickup_cue_test': 'foot',
     'placement_approach_test': 'foot',
+    'forgiving_aim_input_test': 'foot',
     'sole_placement_test': 'foot_sole',
     'clamp_beams_test': 'foot_sole',
     'clamp_beams_return_test': 'right_leg_build',

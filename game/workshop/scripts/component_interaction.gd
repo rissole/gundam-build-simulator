@@ -55,6 +55,8 @@ func candidate_geometry(owner: String) -> Dictionary:
 	if _candidate_geometry.has(owner):return _candidate_geometry[owner]
 	var records: Array[Dictionary] = []
 	var dynamic: Array[Dictionary] = []
+	var takes: Dictionary = {}
+	var brought: Array[Dictionary] = []
 	var bounds = AABB()
 	var first = true
 	var cells: Dictionary = {}
@@ -78,8 +80,12 @@ func candidate_geometry(owner: String) -> Dictionary:
 			cell.bounds = cell.bounds.expand(record.point)
 			cell.reach = maxf(cell.reach,float(record.radius))
 			record.cell = cell.index
+		# By the part that goes in, for places(): what a machine brings apart.
+		if not mover_id(spec).is_empty():brought.append(record)
+		else:
+			takes.get_or_add(spec.get("accepts",""),[]).append(record)
 		records.append(record)
-	var result = {"records":records,"dynamic":dynamic,"bounds":bounds,"has_static":not first,"cells":cells.values()}
+	var result = {"records":records,"dynamic":dynamic,"takes":takes,"brought":brought,"bounds":bounds,"has_static":not first,"cells":cells.values()}
 	_candidate_geometry[owner] = result
 	return result
 
@@ -198,6 +204,47 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 			# Preserve feedback for a wrong variant; selection only affects ranking.
 			result.append({"type":"component","owner":owner,"sid":sid,"point":point,"radius":record.radius,"compatible":d.accepts == selected or (not mover_id(d).is_empty() and not part_for(owner,sid).is_empty())})
 	return result
+
+## Open connections that take what the hands, the pocket or the machine that brings it hold,
+## where the aim might mean them (Targeting.nearest_place()): inside a connection's own radius, or
+## within reach and `slack` (the tangent of an angle) of the part's shape there, `span` across.
+func places(view: Object, slack: float) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var uid: String = selected_uid(game.selected_kind)
+	var kind: String = game.model.items[uid].kind if not uid.is_empty() else ""
+	var eye: Vector3 = game.camera.global_position
+	var forward: Vector3 = -game.camera.global_basis.z
+	for owner in game.model.assemblies:
+		var geometry := candidate_geometry(owner)
+		if geometry.brought.is_empty() and not geometry.takes.has(kind):continue
+		if not game.interactable_assembly(owner) or not view.component_owner(owner):continue
+		var slots: Dictionary = game.model.assemblies[owner].slots
+		var pose: Transform3D = game.assembly_node(owner).global_transform
+		for record in geometry.takes.get(kind,[])+geometry.brought:
+			var sid: String = record.sid
+			if not slots[sid].is_empty():continue
+			if record.dynamic and not record.child_target.is_empty() and slots.get(record.child_target,"").is_empty():continue
+			var point: Vector3 = slot_point(owner,sid) if record.dynamic else pose*record.point
+			var ahead := (point-eye).dot(forward)
+			var distance := eye.distance_to(point)
+			if ahead < 0.05 or distance > game.SNAP_DISCOVERY_RANGE:continue
+			var aside := (point-eye-forward*ahead).length()
+			var near: bool = aside <= record.radius+minf(0.02,record.radius*0.25)
+			if not near and (distance > game.REACH or aside > ahead*slack+_span(record)):continue
+			if not mover_id(record.spec).is_empty() and part_for(owner,sid).is_empty():continue
+			result.append({"type":"component","owner":owner,"sid":sid,"point":point,"radius":record.radius,"compatible":true,"near":near,"span":_span(record)})
+	return result
+
+## Half the length of the part a connection takes, corner to corner.
+func _span(record: Dictionary) -> float:
+	if not record.has("span"):
+		var uid: String = record.spec.get("pose_source","")
+		record.span = 0.0 if uid.is_empty() else game.source[game.source_uid(uid)].mesh.get_aabb().size.length()*0.5
+	return record.span
+
+## The box the part fills once fitted: [its pose, its bounds there].
+func seat_box(owner: String, sid: String) -> Array:
+	return [slot_pose(owner,sid),game.source[game.model.slot_definition(owner,sid).pose_source].mesh.get_aabb()]
 
 ## How far in front of a logical point the receiver surface may sit. The default
 ## matches a fastener head. A hollow seat with a solid collision proxy is larger.
