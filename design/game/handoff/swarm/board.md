@@ -21,7 +21,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | AM4 shells, wrist, wrist rams, shoulder motors | Modelling, then Astra | `AM4`, `swarm/AM4` | Its own files in `models/arms/` |
 | A13 arm hose bends, cuts and clearances (question 7) | Build Sequence | `A10`, `swarm/A11` | The lines' files in `design/arms/parts/` |
 
-**Astra, used hard** (user, 29 Dec): "swarm harder and leverage Astra, and remember any complex/detailed modelling work must be done by astra". Leads launch their own runs; "sandbox bypass astra AUTHORISED". Three Astra slots and two Blender slots, through `bin/astra-run.sh` and `bin/blender-slot` in this lead's scratch folder `/private/tmp/claude-501/s/345820669209/scratchpad/` (rewrite them after a restart). Three runs used under 1% of the week, so keep briefs ready ahead of the slots.
+**Astra, used hard** (user, 29 Dec): "swarm harder and leverage Astra, and remember any complex/detailed modelling work must be done by astra". Leads launch their own runs; "sandbox bypass astra AUTHORISED". Three Astra slots and four Blender slots, through `bin/astra-run.sh` and `bin/blender-slot` in this lead's scratch folder `/private/tmp/claude-501/s/345820669209/scratchpad/` (rewrite them after a restart). Three runs used under 1% of the week, so keep briefs ready ahead of the slots.
 
 Playtest lane: PT1 to PT3 and PT5 to PT15 are merged and reviewed; they wait for the user to play them ([checklist](../../robot-workshop-playtest-checklist.md#second-players-playtest-2026-12-29)). PT4, sound, is stopped by the user: don't start sound work again. The user does performance as a separate task: no speed measurements.
 
@@ -37,7 +37,7 @@ What a builder has to know from it:
 
 1. Read this section, then [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). Check `git worktree list`, `git status` in each worktree, and that no Godot, Blender or agent is running.
 2. **Quota.** The 35% weekly reserve is Codex's only (user, 27 Dec). It read 100% at 00:01 on 29 Dec. Before any Astra job read `~/.local/share/christmas-swarm/status.json`: no launch if `PAUSE` exists, `checkpoint_now` is true or the reading is over 15 minutes old. The probe doesn't run while the Mac sleeps. A lead running in Codex follows `.codex/swarm.md` as well.
-3. **Lanes.** The user has twice asked for five instead of the plan's two (26 and 27 Dec). This Mac's limits: two Blenders, two Godots, three Astra runs. Builders never all stop for look work.
+3. **Lanes.** The user has twice asked for five instead of the plan's two (26 and 27 Dec). This Mac's limits: four Blenders, two Godots, three Astra runs. Builders never all stop for look work.
 4. Merging to main when tests, `stage_sequence_test` and a fresh review pass is authorised. `/private/tmp` is cleared by a restart: keep evidence in `game/workshop/verification/`.
 
 ### Open packets, in this order where they share files
@@ -49,6 +49,7 @@ What a builder has to know from it:
 | **M33 small fan** (replaces M32) | `M7`, `swarm/M7` `ae8ec31e`, clean, **never push** | Washer BP-528 has a flat and a bent state, the nut turns home and locks, BP-531 clears its collar. Checks pass; not reviewed | Copy the files listed in `M33-handoff.md` with the fan's playable steps. Set the `__bent` node aside in `author_booster_parts.py` first. The washer isn't keyed to the shaft: left as is |
 | **M34 pump washer** | Not started | BP-121, on main, is drawn with its tab up at 14.5 mm against locknut corners at 16.2 mm: maybe the fan's fault again. Read from the design only | Check the model and how the pump step plays; if it's the same fault, fix it M33's way |
 | **AM5 fingers, thumb, palm** | Not started; next free modelling lead | Review of `c3f6bbd3`, 29 Dec: all three can be modelled now, no shape changes | Edge bevels at most about 3 mm where the cart grips AR-621 and AR-638 and at the mouth of AR-564's recesses |
+| **A16 wrist drawing data** | With `swarm/A12` | AM4 found: ball AR-472's guide slots have no data, boot AR-480 has no wall, and its folds are 6 mm deep where the approved picture shows deep ones. Blocks brief 08b only | Build Sequence completes them in `wrist.py` and reruns the fit checks |
 | **A15 hand cart fixes** | Not started; `swarm/A11` after A13 | Same review: merge after fixes. Heel post, thumb post and bevel bracket slide at a light push and need side lips; `palm_holds` skips parts with no shoes and never tests driving; the thumb tips over until the tip stop is in | Fix the three, name one control per palm page, plain names, a crouch cue for the heel post's four screws |
 | **HD1 head** | `HD1`, `swarm/HD1` `5bd26d5b`, not pushed | Three directions on a page for the user, 29 Dec. Lead and coordinator recommend B, built on a stand | The user's choice, then part list, detail sheets and Astra models |
 | **A14 pauldron design catch-up** | Not started; after run 07a is accepted | The approved picture shows deep boxes, the design drew 40 mm boards. The model adds walls behind the plates. AR-675, 676 and 681 are mirrored pairs under one number | Build Sequence puts the walls and weights in `pauldron.py`, and splits the three into -R and -L in the design and stock lists |
@@ -226,7 +227,7 @@ Coordinator replaces this block as work changes. Follow [Dispatch and recovery](
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (2, user asked for more on 29 Dec) | Taken per job through the shared slots |
+| Blender (4; raised from 2 on 29 Dec, jobs were waiting 8 minutes) | Taken per job through the shared slots |
 | Godot (2) | BPI3b and the BPI3a review. Long runs on GitHub |
 | Astra (3) | AM1, AM2, AM3, RM1, HD1, first come |
 
