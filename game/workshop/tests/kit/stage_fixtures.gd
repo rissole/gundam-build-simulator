@@ -60,8 +60,9 @@ func run() -> void:
 			game = await boot_save(folder.path_join(Recipes.base(recipe)+".json"),Recipes.base(recipe))
 			expect(game != null,"the "+Recipes.base(recipe)+" save restores for "+recipe)
 			if game == null:continue
-			var error: String = Recipes.make(game,recipe)
-			var problems: Array[String] = Recipes.errors(game,recipe) if error.is_empty() else []
+			var error: String = await Recipes.make(game,recipe)
+			var problems: Array[String] = []
+			if error.is_empty():problems = Recipes.errors(game,recipe)
 			expect(error.is_empty() and problems.is_empty(),recipe+" is reached: "+error+"; ".join(problems))
 			if error.is_empty() and problems.is_empty():
 				error = Save.new(game,folder.path_join(recipe+".json")).write(game.save.snapshot())

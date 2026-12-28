@@ -534,7 +534,9 @@ FULL_MESHES = (
 
 
 # Every manual page shows the player where to go (tests/kit/manual_walk.gd): one
-# routine case a stage, from its staged save, long stages in page ranges. A page
+# routine case a stage, from its staged save, long stages in page ranges (`stage:from:to`).
+# The work before `from` is done first, so a long stage's later ranges start from a save
+# partway (`stage:from:to:state`, tests/kit/stage_recipes.gd). A page
 # or objective never reached fails. Stages new to build-stages.json go here too.
 CUE_WALKS = {
     'cue_foot': 'foot',
@@ -546,14 +548,13 @@ CUE_WALKS = {
     'cue_hip_waist': 'hip_waist',
     'cue_hip_armour': 'hip_armour',
     'cue_pelvis': 'pelvis',
-    'cue_left_leg_build_1': 'left_leg_build:1:12',
-    'cue_left_leg_build_2': 'left_leg_build:13:25',
-    'cue_left_leg_build_3': 'left_leg_build:26:35',
-    'cue_left_leg_build_4': 'left_leg_build:36:45',
-    'cue_left_leg_build_5': 'left_leg_build:46:49',
-    'cue_left_leg_build_6': 'left_leg_build:50:51',
-    'cue_left_leg_build_7': 'left_leg_build:52:55',
-    'cue_left_leg_build_8': 'left_leg_build:56:9999',
+    'cue_left_leg_build_1': 'left_leg_build:1:9',
+    'cue_left_leg_build_2': 'left_leg_build:10:17',
+    'cue_left_leg_build_3': 'left_leg_build:18:21',
+    'cue_left_leg_build_4': 'left_leg_build:22:35:left_leg_lugged',
+    'cue_left_leg_build_5': 'left_leg_build:36:45:left_leg_lugged',
+    'cue_left_leg_build_6': 'left_leg_build:46:53:left_leg_lugged',
+    'cue_left_leg_build_7': 'left_leg_build:54:9999:left_leg_lugged',
     'cue_left_calf_1': 'left_calf:1:3',
     'cue_left_calf_2': 'left_calf:4:8',
     'cue_left_calf_3': 'left_calf:9:10',
@@ -600,4 +601,4 @@ CUE_WALKS = {
     'cue_leg_engine_3': 'leg_engine:18:9999',
 }
 ROUTINE += tuple(CUE_WALKS)
-STAGED |= {name: walk.split(':')[0] for name, walk in CUE_WALKS.items()}
+STAGED |= {name: (walk.split(':')[3:] or walk.split(':'))[0] for name, walk in CUE_WALKS.items()}

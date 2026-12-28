@@ -1,7 +1,8 @@
 extends "res://tests/kit/stage_section.gd"
-## A routine case a stage (CUE_WALKS in tools/test_inventory.py): `--walk=stage[:from:to]`
-## walks the stage's manual pages from its staged save (manual_walk.gd). Prints a line an
-## objective (CUE); every fault fails the case.
+## A routine case a stage (CUE_WALKS in tools/test_inventory.py): `--walk=stage[:from:to[:state]]`
+## walks the stage's manual pages (manual_walk.gd) from its staged save, or from the save of
+## `state`, partway through it (stage_recipes.gd). Prints a line an objective (CUE); every
+## fault fails the case.
 const Walk=preload("res://tests/kit/manual_walk.gd")
 func run() -> void:
 	for argument in OS.get_cmdline_user_args():
@@ -11,7 +12,7 @@ func run() -> void:
 	quit(0 if failed==0 and checks.size()>1 else 1)
 
 func walk(part: PackedStringArray) -> void:
-	if not await start(part[0]):return
+	if not await start(part[3] if part.size()>3 else part[0]):return
 	var began:=Time.get_ticks_msec()
 	var walk_=Walk.new(game)
 	await walk_.walk(part[0],int(part[1]) if part.size()>1 else 1,int(part[2]) if part.size()>2 else 9999)

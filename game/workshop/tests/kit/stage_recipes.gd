@@ -10,13 +10,13 @@ const Codec = preload("res://scripts/pose_codec.gd")
 ## Recipe -> the stage boundary it starts from.
 const BASES = {"pelvis_flight": "pelvis", "pelvis_seated": "pelvis",
 	"left_knee_axle": "left_leg_build", "right_knee_axle": "right_leg_build",
-	"left_leg_hung": "left_leg_dock"}
+	"left_leg_hung": "left_leg_dock", "left_leg_lugged": "left_leg_build"}
 
 static func is_recipe(name: String) -> bool:return BASES.has(name)
 static func base(name: String) -> String:return BASES.get(name,name)
 static func known(name: String) -> bool:return is_recipe(name) or name in Stages.ALL
 
-## Applies a recipe's moves to a workshop at its base boundary. Returns why not.
+## Applies a recipe's moves to a workshop at its base boundary. Returns why not. Await it.
 static func make(game: Node, name: String) -> String:
 	match name:
 		"pelvis_flight":return _pelvis_flight(game)
@@ -24,6 +24,7 @@ static func make(game: Node, name: String) -> String:
 		"left_knee_axle":return _knee_axle(game,"left")
 		"right_knee_axle":return _knee_axle(game,"right")
 		"left_leg_hung":return _left_leg_hung(game)
+		"left_leg_lugged":return await _walked(game,"left_leg_build",22)
 	return ""
 
 ## Why a restored workshop is not in the named state (empty when it is).
@@ -48,11 +49,25 @@ static func errors(game: Node, name: String) -> Array[String]:
 		"left_leg_hung":
 			if game.model.assemblies.left_leg.parent!="pelvis" or not game.equipment.get_equipment("leg_rail").at_home() or not game.model.milestone("pelvis","left_leg_secured"):
 				problems.append("The left leg should hang from the hip with the leg rig home.")
+		"left_leg_lugged":
+			var slots: Dictionary=game.model.assemblies.left_leg.slots
+			if slots["rear_lug/bolt_2"].is_empty() or not slots.engine_cradle.is_empty():
+				problems.append("The inner rear hip lug should be bolted on, the engine cradle still to come.")
 	return problems
 
 ## The left leg pinned in the hip with the empty leg rig home, and none of the
 ## armour that goes on at the gantry.
 static func _left_leg_hung(game: Node) -> String:return Stages.new(game)._leg_dock("left",false)
+
+## The manual followed up to its stage's page `page`, as a cue walk does, but with no looks: the
+## walks of a long stage's later pages start there (CUE_WALKS in tools/test_inventory.py).
+static func _walked(game: Node, stage: String, page: int) -> String:
+	var walk = load("res://tests/kit/manual_walk.gd").new(game)
+	await walk.walk(stage,page+1,page,0)
+	var at: Dictionary = walk.current()
+	walk.close()
+	if not walk.faults.is_empty():return "; ".join(walk.faults)
+	return "" if not at.is_empty() and walk._number(at)==page else stage+": the manual is not at page "+str(page)
 
 ## The hip lifted off the heavy module rig on its four magnets, hanging in free
 ## flight as a ride's held Space leaves it; the upper gantry is still closed and
