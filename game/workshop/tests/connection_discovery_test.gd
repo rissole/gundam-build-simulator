@@ -2,6 +2,7 @@ extends "res://tests/pickup_surfaces_test.gd"
 ## Isolated actual aim/prompt/click cases. No player walking or access sweep.
 class ConnectionEquipment extends Equipment:
 	func placement_error(_owner,_sid):return ""
+	func get_equipment(_id):return null
 class ConnectionFixture extends Fixture:
 	var foot: Node3D
 	var prepared_flags = {}

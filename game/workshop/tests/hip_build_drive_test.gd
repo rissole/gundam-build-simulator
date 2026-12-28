@@ -111,8 +111,7 @@ func waist_built() -> void:
 	expect(game.model.milestone("yaw","rig_ready") and not game.equipment.hold_error(fixture,"lock:yaw").is_empty(),"the fitted yoke holds the yaw lock in")
 
 ## A cartridge hangs between a bench's two stands, centred on the bench and
-## lying along it; the stands and the long hold exclude each other; the pods
-## turn the long work; the index pin needs only its rail; nothing holds the
+## lying along it; the stands and the long hold exclude each other; the index pin needs only its rail; nothing holds the
 ## finished cartridge on the bench.
 func bench_batch() -> void:
 	expect(not game.station_accepts("prep","cyl_1") and game.station_accepts("bench_1_span","cyl_1") and not game.station_accepts("bench_1_span","roll_drive"),"only the long hold takes a cartridge, and it takes nothing else")
@@ -127,10 +126,7 @@ func bench_batch() -> void:
 	expect(game.station_error("bench_2_span","cyl_2")=="Move the hip cylinder off stand C first.","bench 2's long hold waits for stand C and names its work: "+game.station_error("bench_2_span","cyl_2"))
 	expect(game.model.move_assembly("cyl_3","loose").is_empty(),"(model) cyl_3 back on its deck")
 	var stands=game.equipment.get_equipment("work_stands")
-	expect(stands.driven("prep2")=="bench_1_span" and stands.driven("prep3")=="prep3","bench 1's pods turn the cartridge; bench 2's turn their own stands")
-	stands.drag("tilt:prep2",Vector2(0,120))
-	expect((span.global_transform.basis*Vector3.UP).distance_to(game.PREP_BASIS*Vector3.UP)>.1 and (body.global_transform.basis*Vector3.DOWN).normalized().distance_to(axis)<.001,"tilting rolls the cartridge about its own axis")
-	stands.drag("tilt:prep2",Vector2.ZERO,true)
+	expect(stands.work_on("bench_1_span")=="cyl_1" and stands.hold_of("cyl_1")=="bench_1_span" and stands.freedom("bench_1_span")==Vector3.ZERO,"the cartridge turns any way on bench 1's long hold")
 	stages._fill("cyl_1",game.runtime.definition("cyl_1").slots.keys().filter(func(sid):return sid not in ["root","index_pin","hoses"]))
 	expect(game.model.assemblies.cyl_1.slots.index_pin.is_empty() and game.equipment.slot_state_error("cyl_1","index_pin").is_empty(),"no machine gates the index pin: "+game.equipment.slot_state_error("cyl_1","index_pin"))
 	stages._fill("cyl_1",["index_pin"])
@@ -145,29 +141,22 @@ func roll_only() -> void:
 	var hold: Dictionary=game.runtime.definition("cyl_1").station_hold
 	var stands=game.equipment.get_equipment("work_stands")
 	var span: Node3D=game.stations.bench_1_span;var body: Node3D=game.bodies.cyl_1
-	stands.drag("turn:prep",Vector2(100,0))
-	expect(absf(stands.spans.bench_1_span.turn)>.1 and stands.action_error("turn:prep").is_empty() and stands.turn_control("bench_1_span").action=="turn:prep","work that turns has its TURN dial, and the cue shows it")
+	stands.set_pose("bench_1_span",Basis(Vector3.UP,.6))
 	hold.turns=false
+	game.bodies.cyl_1.reparent(game)
 	game.suspend_build("cyl_1","bench_1_span")
 	var along: Vector3=(body.global_transform.basis*Vector3.DOWN).normalized()
-	expect(stands.spans.bench_1_span.turn==0.0 and absf(along.x)>.999,"a long hold left turned swings back in line before long work hangs there: "+str(along))
-	expect(stands.action_error("turn:prep2")=="Tilt the hip cylinder instead." and stands.action_error("tilt:prep2").is_empty(),"TURN refuses and says what to do: "+stands.action_error("turn:prep2"))
-	stands.drag("both:bench_1_span",Vector2(120,120))
-	expect(stands.spans.bench_1_span.turn==0.0 and stands.spans.bench_1_span.tilt>.1 and absf((body.global_transform.basis*Vector3.DOWN).normalized().x)>.999,"a drag on the work itself only rolls it")
-	expect(stands.turn_control("bench_1_span").action=="tilt:prep" and stands.turn_axis("bench_1_span").distance_to(Vector3.RIGHT)<.001 and game.targeting.turn_request("cyl_1")=="Tilt the stand","the cue shows the TILT wheel and its axis")
-	stands.tilt_asked="prep3"
-	game.targeting.turn_request("cyl_1")
-	var asked: Array=stands.refusal_controls("Tilt the stand").map(func(entry):return entry.action)
-	expect(asked==["tilt:prep"],"that refusal lights this bench's wheel, not the one asked for before: "+str(asked))
-	stands.tilt_asked="prep3"
-	expect(stands.refusal_controls("Tilt the stand").is_empty(),"a stand its work has left lights nothing")
+	expect(stands.stands.bench_1_span.pose==Basis.IDENTITY and absf(along.x)>.999,"a long hold left turned swings back in line before long work hangs there: "+str(along))
+	expect(stands.freedom("bench_1_span")==Vector3.RIGHT and stands.rolling("bench_1_span")=="cyl_1","it is free about the bench's length alone")
+	stands.turn("bench_1_span",Vector2(120,120))
+	expect(not stands.stands.bench_1_span.pose.is_equal_approx(Basis.IDENTITY) and absf((body.global_transform.basis*Vector3.DOWN).normalized().x)>.999,"by hand it only rolls")
 	expect(SolidHandling.fits_station(body,span,game.station_hold("cyl_1"),false),"it fits within the bench's length")
 	var length: float=span.get_meta("work_length")
 	span.set_meta("work_length",1.0)
 	expect(not SolidHandling.fits_station(body,span,game.station_hold("cyl_1"),false),"work past the bench's ends does not fit")
 	span.set_meta("work_length",length)
 	hold.erase("turns")
-	stands.drag("both:bench_1_span",Vector2.ZERO,true)
+	stands.set_pose("bench_1_span",Basis.IDENTITY)
 
 func finish() -> void:
 	var passed=checks.all(func(check):return check.passed)

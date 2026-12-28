@@ -63,7 +63,7 @@ func round_trip(resume_page := -1) -> void:
 		var b: Dictionary = loaded.model.assemblies[id]
 		expect(a.location==b.location and a.slots==b.slots,id+" same supported pieces after reload")
 		expect(before[id].made==after[id].made,id+" same completed moves")
-		for key in ["spin","lock","turn","tilt"]:
+		for key in ["spin","lock"]:
 			expect(is_equal_approx(before[id].get(key,0.0),after[id].get(key,0.0)),id+" restores "+key)
 	if resume_page>=0:
 		game.free()
@@ -129,17 +129,14 @@ func prove(command: String, page: int) -> bool:
 	var tag: String = drive.pumps[build].spec.groups[key][0]
 	var reason: String = drive.placement_error(build,tag)
 	expect(not reason.is_empty() and not drive.refusal_controls(reason).is_empty(),"guard the unfinished "+command)
-	if command!="invert":
-		if not await taken(tag):return false
-		var point: Vector3 = game.components.slot_point(build,tag)
-		await aim("blocked fitting",point,Vector3(point.x,.025,float(bench.z1)+.6))
-		expect(target().get("sid","")==tag and shown().contains(reason),"refuse "+tag+" early: "+told()+" "+shown())
-		click()
-		await frames(2)
-		expect(not filled(build,tag),"refused "+tag+" stays in hand")
-	if command=="invert":
-		var tilt: float = work.stands[station].tilt
-		if absf(tilt)>.001:await turn(Vector2(-tilt,0))
+	if command=="invert":return await turned_over()
+	if not await taken(tag):return false
+	var point: Vector3 = game.components.slot_point(build,tag)
+	await aim("blocked fitting",point,Vector3(point.x,.025,float(bench.z1)+.6))
+	expect(target().get("sid","")==tag and shown().contains(reason),"refuse "+tag+" early: "+told()+" "+shown())
+	click()
+	await frames(2)
+	expect(not filled(build,tag),"refused "+tag+" stays in hand")
 	if not await stroke(command,true):return false
 	if command=="spin":
 		var bad: Dictionary = drive.capture()
@@ -148,9 +145,27 @@ func prove(command: String, page: int) -> bool:
 		await round_trip(page)
 	return await stroke(command,false)
 
+## The hot end up: from how it was hung, turned by hand until it catches.
+func turned_over() -> bool:
+	var state: Dictionary = drive.pumps[build]
+	await pose_to(station,Basis.IDENTITY)
+	await aim("workbench, at the pump",middle(build),front(station,0.0))
+	await turning.look_at_work(station)
+	await frames(4)
+	expect(guide_at("invert",false) and game.manual_cue_marker.arc.visible,"the pump's next place shows, and the arc the way there")
+	await turning.held(Vector2(0,60))
+	expect(not state.made.has("invert"),"part way it is not turned over")
+	await turning.held(Vector2(0,(PI-.2)/work.SPEED-60))
+	expect(state.made.has("invert") and (work.stands[station].pose*Vector3.DOWN).angle_to(Vector3.UP)<.001,"near enough it catches with the turbine straight up")
+	await frames(4)
+	expect(not game.manual_cue_marker.arc.visible,"and the arc is gone")
+	await turning.held(Vector2(50,80))
+	expect((work.stands[station].pose*Vector3.DOWN).angle_to(Vector3.UP)<.001,"caught, it only spins")
+	return state.made.has("invert")
+
 func stroke(command: String, partial: bool) -> bool:
 	var state: Dictionary = drive.pumps[build]
-	var action: String = "tilt:"+station if command=="invert" else command+":"+build
+	var action: String = command+":"+build
 	expect(guide_at(command,false),command+" shows the next stop")
 	var selected := false
 	for x in [0.0,-.35,.35,-.7,.7]:
@@ -166,17 +181,13 @@ func stroke(command: String, partial: bool) -> bool:
 	await frames(1)
 	for tick in (4 if partial else 72):
 		var event := InputEventMouseMotion.new()
-		if command=="invert":
-			if drive._inverted(build):break
-			event.relative = Vector2(0,18)
-		else:
-			if state[command]==1.0:break
-			var frame: Transform3D = game.runtime.node(build).global_transform
-			var near: Vector3 = (game.camera.global_position-frame.origin).slide(frame.basis.y)
-			if command=="lock":near = frame.basis*Basis(Vector3.UP,(state.lock-1.0)*PI/2)*Vector3.FORWARD
-			var tangent := frame.basis.y.cross(near.normalized())
-			var view: Basis = game.camera.global_basis
-			event.relative = (Vector2.RIGHT if absf(tangent.dot(view.z))>.9 else Vector2(tangent.dot(view.x),-tangent.dot(view.y)).normalized())*20
+		if state[command]==1.0:break
+		var frame: Transform3D = game.runtime.node(build).global_transform
+		var near: Vector3 = (game.camera.global_position-frame.origin).slide(frame.basis.y)
+		if command=="lock":near = frame.basis*Basis(Vector3.UP,(state.lock-1.0)*PI/2)*Vector3.FORWARD
+		var tangent := frame.basis.y.cross(near.normalized())
+		var view: Basis = game.camera.global_basis
+		event.relative = (Vector2.RIGHT if absf(tangent.dot(view.z))>.9 else Vector2(tangent.dot(view.x),-tangent.dot(view.y)).normalized())*20
 		game.automation.send(event)
 		await frames(1)
 	expect(guide_at(command,not partial),command+" green only at the stop")

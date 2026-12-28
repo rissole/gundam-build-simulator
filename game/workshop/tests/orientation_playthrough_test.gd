@@ -224,7 +224,7 @@ func cue() -> String:
 		elif placement.has("station"):parts.append("stand "+str(placement.station))
 		elif placement.has("build"):parts.append("mount %s.%s" % [placement.owner,placement.sid])
 		else:parts.append("slot "+str(placement.sid))
-	if not game.manual_placement_guidance.turn_station.is_empty():parts.append("TURN dial of "+game.manual_placement_guidance.turn_station)
+	if not game.manual_placement_guidance.turn_way.is_empty():parts.append("the way round on "+game.manual_placement_guidance.turn_way.station)
 	var marker = game.manual_cue_marker
 	var shown: Array[String] = []
 	if is_instance_valid(marker.marker) and marker.marker.visible:shown.append("cone")
@@ -466,20 +466,17 @@ func play() -> void:
 	if not game.model.assemblies.drive_cog.slots["OR-110__001"].is_empty():passed("the ring is on the hub")
 	else:stuck("the ring did not fit",true);return
 
-	beat("Screws need the stand turned")
+	beat("A click brings the screw seats round")
 	await select("h-12025")
 	await aim(game.components.slot_point("drive_cog","H-12025__001"),"screw seat from the front")
 	await shot("screw seat hidden from the front")
 	await click()
 	observe("after clicking the hidden screw seat")
 	var fitted_early: bool = not game.model.assemblies.drive_cog.slots["H-12025__001"].is_empty()
-	var dial: Variant = control_point(game.equipment.get_equipment("work_stands"),"turn:prep5")
-	await aim(dial,"stand E turn dial")
-	await shot("stand before the turn")
-	await drag(Vector2(PI/game.equipment.get_equipment("work_stands").SENSITIVITY,0))
-	say("    stand E turn: %.2f rad" % game.equipment.get_equipment("work_stands").stands.prep5.turn)
+	await tick(40)
+	say("    the cog is turned: %s" % game.equipment.get_equipment("work_stands").stands.prep5.pose.get_euler())
 	await look(game.bodies.drive_cog.global_position)
-	await shot("stand after the turn")
+	await shot("cog brought round")
 	for sid in ["H-12025__001","H-12025__002"]:
 		if not game.model.assemblies.drive_cog.slots[sid].is_empty():continue
 		await select("h-12025")
@@ -494,12 +491,14 @@ func play() -> void:
 	else:stuck("screws not fitted after turning",true);return
 
 	beat("Fit the cell")
-	await aim(dial,"stand E turn dial")
-	await drag(Vector2(-PI/game.equipment.get_equipment("work_stands").SENSITIVITY,0))
-	say("    MARK after turning back")
 	await select("or-120")
 	await tick(3)
 	say("    MARK after selecting the cell")
+	await aim(game.components.slot_point("drive_cog","OR-120__001"),"the cell bore's place")
+	if game.model.assemblies.drive_cog.slots["OR-120__001"].is_empty() and not game.equipment.get_equipment("work_stands").offer().is_empty():
+		await click()
+		await tick(40)
+		say("    MARK after bringing the bore round")
 	await aim(game.components.slot_point("drive_cog","OR-120__001"),"cell bore")
 	await click()
 	await tick(6)

@@ -438,7 +438,10 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 		if not aimed.call(game.target):why="aims at "+str(game.target.get("type","nothing"))+" "+str(game.target.get("sid",game.target.get("action","")))
 		else:
 			why=game.components.access() if game.target.type=="component" else game.targeting.access(game.targeting.target_receivers())
-			if why.begins_with("Turn the stand") or why.begins_with("Tilt the stand"):why=""
+			# Hidden by its own work on a workbench, a click has to bring it round.
+			if why=="Wrong side":
+				var stands: Node=game.equipment.get_equipment("work_stands")
+				if not stands.way_round(stands.hold_of(game.target.owner),[stands.place(game.target.owner,game.target.sid)]).is_empty():why=""
 			# In line on the floor hoist's hook, the place is green and says how it goes on in.
 			var brings: Node=game.components.mover(game.target.owner,game.target.sid) if game.target.type=="component" else null
 			if brings!=null and brings.lets_in(game.target.owner,game.target.sid) and why==brings.away_error(game.target.owner,game.target.sid):why=""

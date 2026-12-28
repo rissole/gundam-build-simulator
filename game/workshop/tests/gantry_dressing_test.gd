@@ -183,13 +183,11 @@ func _check_fittings(world, lifts: Array) -> void:
 		var part := Controls.mesh(kind)
 		for mesh in [part,part.get_meta("far_profile",part)]:
 			if not _within(mesh,AABB(-limits[kind]/2,limits[kind])):failures.append(kind)
-	for kind in ["turn","tilt"]:
-		var part := Controls.mesh(kind)
-		for mesh in [part,part.get_meta("far_profile")]:
-			for point in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-				if Vector2(point.x,point.z).length()>.04601 or absf(point.y)>(.01851 if kind=="tilt" else .01451):
-					failures.append(kind)
-					break
+	for mesh in [Controls.mesh("crank"),Controls.mesh("crank").get_meta("far_profile")]:
+		for point in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if Vector2(point.x,point.z).length()>.04601 or point.y<-.0101 or point.y>.0421:
+				failures.append("crank")
+				break
 	var gear := {"magnet":Vector3(.12,.09,.12),"shoulder":Vector3(.08,.10,.10),
 		"mast":Vector3(.035,1,.035),"cable":Vector3(.025,1,.025),"long":Vector3.ONE,"across":Vector3.ONE}
 	for kind in gear:

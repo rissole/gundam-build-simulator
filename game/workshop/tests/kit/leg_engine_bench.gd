@@ -3,8 +3,8 @@ extends "res://tests/kit/core_bench_input.gd"
 ## its pages at a time (tests/leg_engine_*_test.gd): E at each part's drawer or shelf,
 ## a click on its place from the floor in front of the bench, the crank by its knob, and
 ## what is put together first on a stand of the next bench, carried over and set in. The
-## pages must work as written: the bell's end faces the player, and TURN swings the
-## engine round only on the pages that say so. Half built, it is there again after a load.
+## pages must work as written: the bell's end faces the player, and the engine is turned by
+## hand only on the pages that say so. Half built, it is there again after a load.
 const Roundtrip = preload("res://tests/kit/save_roundtrip.gd")
 const Stages = preload("res://scripts/build_stages.gd")
 const BUILD = "leg_engine_1"
@@ -143,7 +143,7 @@ func page_built(step: Dictionary) -> bool:
 			"operate":
 				if objective.command == "index":
 					await turn(Vector2(PI/2,0))
-					expect(crank().engines[BUILD].made.has("index"),"TILT holds the finished engine upright")
+					expect(crank().engines[BUILD].made.has("index"),"turned up, the finished engine catches upright")
 				elif not await knob_turned(str(objective.command),title):return false
 	if title == saved_after:await saved()
 	return true
@@ -232,13 +232,8 @@ func saved() -> void:
 	var loaded: Node = await Roundtrip.boot_isolated(self,path)
 	var differences: Array = Roundtrip.differences(before,Roundtrip.state(loaded))
 	var there: Dictionary = loaded.model.assemblies[BUILD]
-	# Only an indexed engine locks the dials. Earlier work faces forward again.
-	var indexed: bool = crank().engines[BUILD].made.has("index")
-	var hung_on: Array = game.builds.keys().filter(func(id):return id == BUILD or game.model.assemblies[id].parent == BUILD)
-	if not indexed:differences = differences.filter(func(line):return not hung_on.any(func(id):return str(line).begins_with(id+" body moved")))
-	var axis: Vector3 = (loaded.bodies[BUILD].global_basis*Vector3.UP).normalized()
-	expect(error.is_empty() and loaded.restored_save and differences.is_empty() and there.location == "station:"+SPAN and (axis.y > .999 if indexed else axis.z > .999)
-		and there.slots.values().filter(func(uid):return not str(uid).is_empty()).size() == on(),"saved at %d pieces, it hangs there again after a load: %s %s"%[on(),error,"; ".join(differences)])
+	expect(error.is_empty() and loaded.restored_save and differences.is_empty() and there.location == "station:"+SPAN
+		and there.slots.values().filter(func(uid):return not str(uid).is_empty()).size() == on(),"saved at %d pieces, it hangs there again as it was turned after a load: %s %s"%[on(),error,"; ".join(differences)])
 	loaded.get_parent().free()
 	preload("res://scripts/workshop_save.gd").delete(path)
 	await frames(2)
@@ -269,12 +264,10 @@ func taken(sid: String) -> bool:
 	if game.model.pocket_for(kind) >= 0:driver.select_kind(kind);await frames(2)
 	return held
 
+## The work rolled by `by.x` along the bench and spun by `by.y` on itself, with R held.
 func turn(by: Vector2) -> void:
-	for move in [[work.turn_control(station),Vector2(by.y,0)],[work.tilt_control(station),Vector2(0,by.x)]]:
-		if move[1].length() < .1:continue
-		var dial: Node3D = move[0].node
-		await aim("in front of "+str(bench.title)+", at its TURN and TILT",dial.global_position,Vector3(dial.global_position.x,.025,float(bench.z1)+.45))
-		await driver.drag(move[1]/Stands.SENSITIVITY,12)
+	if by.length() < .1:return
+	await pose_to(station,Basis(Vector3.RIGHT,by.x)*work.stands[station].pose*Basis(Vector3.UP,by.y))
 
 ## A click on the first of `open` in view from somewhere in front of the bench, once turned as the
 ## page says if need be: which one, or "".

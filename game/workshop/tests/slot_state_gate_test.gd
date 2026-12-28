@@ -183,7 +183,7 @@ func run() -> void:
 	# A save that contradicts a gate loads anyway (warning only).
 	var path := "user://slot-gate-test-%d.json"%OS.get_process_id()
 	var save := Save.new(game,path)
-	var data := {"format":Save.FORMAT,"model":save.normalised_model(),"equipment":game.equipment.save_capture(["work_stands"]),"player":[]}
+	var data := {"format":Save.FORMAT,"model":save.normalised_model(),"equipment":game.equipment.save_capture(),"player":[]}
 	data.equipment.test_lock.locked = false
 	expect(save.write(data).is_empty(),"a contradicting save writes")
 	expect(game.model.restore(before_mount).is_empty(),"Start from before the gated placements")

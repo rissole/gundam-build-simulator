@@ -39,24 +39,18 @@ class Components extends RefCounted:
 	func selected_uid(_kind: String) -> String:return uid
 	func placement_error(owner: String,sid: String,item: String) -> String:return model.placement_error(owner,sid,item)
 	func slot_point(_owner: String,sid: String) -> Vector3:return Vector3(1 if sid=="bolt_a" else 2,0,0)
-## The sightline verdicts behind "Turn the stand", set by hand.
-class Turns extends RefCounted:
+## The work's sightlines and the way round (work_stands.gd), set by hand.
+class Stands extends Node:
 	var station="near"
 	var hidden={}
-	var by="turn"
-	var ways=Vector2(1,2)
-	var overrides={}
-	func work_station(_owner: String) -> String:return station
-	func turn_needed(_owner: String,sid: String,_point: Vector3) -> Dictionary:
-		if overrides.has(sid):return overrides[sid]
-		return {"by":by,"ways":ways} if hidden.get(sid,false) else {}
-class Stands extends Node:
-	var dial={"action":"turn:near"}
-	var wheel={"action":"tilt:near"}
-	func turn_control(id: String) -> Dictionary:return dial if id=="near" else {}
-	func tilt_control(id: String) -> Dictionary:return wheel if id=="near" else {}
-	func turn_axis(_id: String) -> Vector3:return Vector3.UP
-	func tilt_axis(_id: String) -> Vector3:return Vector3.RIGHT
+	var angle=1.0
+	var offered={}
+	func hold_of(owner: String) -> String:return station if owner=="frame" else ""
+	func places(list: Array) -> Array:return list.map(func(p):return {"sid":p.sid,"point":Vector3.ZERO})
+	func seen(found: Dictionary) -> bool:return not hidden.get(found.sid,false)
+	func offer() -> Dictionary:return offered
+	func way_round(at: String,_found: Array) -> Dictionary:return {"station":at,"axis":Vector3.UP*signf(angle),"angle":absf(angle)}
+	func point_way(marker: Node3D,way: Dictionary) -> void:marker.turn_around(Vector3.UP,Vector3(0,0,-2),AABB(Vector3(-.5,-.5,-2.5),Vector3.ONE),way.axis.y)
 class Registry extends RefCounted:
 	var stands: Node
 	func get_equipment(id: String) -> Node:return stands if id=="work_stands" else null
@@ -184,40 +178,33 @@ func run() -> void:
 ## Destinations that all face away on a stand's work turn the cue to the stand.
 func turn_cue(cue) -> void:
 	game.builds={};game.model.assemblies.frame.slots.bolt_a="";game.components.uid="b1";game.camera.position=Vector3.ZERO
-	var turns=Turns.new();var stands=Stands.new();game.add_child(stands)
+	var stands=Stands.new();game.add_child(stands)
 	var registry=Registry.new();registry.stands=stands
-	game.targeting=turns;game.equipment=registry;cue.turn_settle_seconds=0.0;cue.turn_look_seconds=0.0
+	game.equipment=registry;cue.turn_settle_seconds=0.0;cue.turn_look_seconds=0.0
 	cue.update()
-	expect(cue.turn_station.is_empty() and not cue.cue_marker.arc.visible and cue.component_ghosts[0].material_override==cue.material and cue.turn_controls().is_empty(),"Destinations in view keep their pulse, with no turn cue")
-	turns.hidden={"bolt_a":true,"bolt_b":true};cue.update()
-	expect(cue.turn_station=="near" and cue.cue_marker.arc.visible and shown(cue)==2 and cue.component_ghosts.slice(0,2).all(func(g):return g.material_override==cue.faint_material),"When every destination faces away on its stand, the arc shows and their glows go faint")
+	expect(cue.turn_way.is_empty() and not cue.cue_marker.arc.visible and cue.component_ghosts[0].material_override==cue.material,"Destinations in view keep their pulse, with no turn cue")
+	stands.hidden={"bolt_a":true,"bolt_b":true};cue.update()
+	expect(cue.turn_way.get("station","")=="near" and cue.cue_marker.arc.visible and shown(cue)==2 and cue.component_ghosts.slice(0,2).all(func(g):return g.material_override==cue.faint_material),"When every destination faces away on its bench, the arc shows and their glows go faint")
 	expect(cue.faint_material.shader==cue.material.shader and cue.faint_material.get_shader_parameter("dim_alpha")==cue.faint_material.get_shader_parameter("bright_alpha"),"The faint glow is the same shader, held steady")
 	expect(cue.cue_marker.arc_head.material_override==cue.cue_marker.material and cue.cue_marker.arc_dashes.all(func(d):return d.material_override==cue.cue_marker.material),"The arc is drawn in the marker's own glow")
-	expect(cue.turn_controls()==[stands.dial],"The stand's TURN dial is offered to the control cue")
 	expect(cue.cue_marker.arc_head.global_position.y<game.stations.near.global_position.y-0.15,"The arc sits under the work")
-	expect(cue.turn_sign==1.0 and lead(cue)>0,"The arrowhead leads the positive way when that way round is shorter")
-	turns.ways=Vector2(2,1);cue.update()
-	expect(cue.turn_sign==-1.0 and lead(cue)<0,"and the other way when that is shorter")
-	turns.ways=Vector2(1.5,1.6);cue.update()
-	expect(cue.turn_sign==-1.0,"Straight behind, the arc keeps the way it showed")
-	turns.by="tilt";turns.ways=Vector2(.5,INF);cue.update()
-	expect(cue.turn_controls()==[stands.wheel] and cue.turn_sign==1.0 and cue.cue_marker.arc.visible,"What only TILT brings round, or sooner, shows the arc the TILT way and offers its wheel")
-	turns.by="turn";cue.update()
-	turns.overrides={"bolt_b":{"by":"tilt","ways":Vector2(INF,2.0)}}
-	game.target={"type":"component","owner":"frame","sid":"bolt_b"};cue.update()
-	expect(cue.turn_controls()==[stands.wheel] and cue.turn_sign==-1.0,"The aimed seat's TILT refusal takes priority over a quicker TURN to another")
-	turns.overrides={};game.target={};cue.update()
-	cue.turn_settle_seconds=100000.0;turns.hidden={"bolt_a":false,"bolt_b":true};cue.update()
-	expect(cue.turn_station=="near" and cue.cue_marker.arc.visible,"A destination coming into view must stay in view a moment before the turn cue goes")
+	expect(lead(cue)>0,"The arrowhead leads the way round")
+	stands.angle=-1.0;cue.update()
+	expect(lead(cue)<0,"and the other way when that is shorter")
+	stands.offered={"station":"near","axis":Vector3.UP,"angle":2.0};cue.update()
+	expect(is_same(cue.turn_way,stands.offered) and lead(cue)>0,"What a click on the aimed work would do is the way the arc shows")
+	stands.offered={}
+	cue.turn_settle_seconds=100000.0;stands.hidden={"bolt_a":false,"bolt_b":true};cue.update()
+	expect(not cue.turn_way.is_empty() and cue.cue_marker.arc.visible,"A destination coming into view must stay in view a moment before the turn cue goes")
 	cue.turn_settle_seconds=0.0;cue.update()
-	expect(cue.turn_station.is_empty() and not cue.cue_marker.arc.visible and cue.component_ghosts[0].material_override==cue.material,"Once any destination is in view the arc goes and the pulse returns")
-	turns.hidden={"bolt_a":true,"bolt_b":true};cue.update()
+	expect(cue.turn_way.is_empty() and not cue.cue_marker.arc.visible and cue.component_ghosts[0].material_override==cue.material,"Once any destination is in view the arc goes and the pulse returns")
+	stands.hidden={"bolt_a":true,"bolt_b":true};cue.update()
 	cue.turn_settle_seconds=100000.0;game.camera.position=Vector3(1.5,0,10);cue.update()
-	expect(cue.turn_station.is_empty() and not cue.cue_marker.arc.visible,"Out of range the turn cue goes at once")
-	game.camera.position=Vector3.ZERO;cue.turn_settle_seconds=0.0;turns.station="";cue.update()
-	expect(cue.turn_station.is_empty() and not cue.cue_marker.arc.visible,"Work not on a stand never shows the turn cue")
-	turns.station="near";cue.update();game.paused=true;cue.update()
-	expect(cue.turn_station.is_empty() and not cue.cue_marker.arc.visible,"Pause clears the turn cue")
+	expect(cue.turn_way.is_empty() and not cue.cue_marker.arc.visible,"Out of range the turn cue goes at once")
+	game.camera.position=Vector3.ZERO;cue.turn_settle_seconds=0.0;stands.station="";cue.update()
+	expect(cue.turn_way.is_empty() and not cue.cue_marker.arc.visible,"Work not on a bench never shows the turn cue")
+	stands.station="near";cue.update();game.paused=true;cue.update()
+	expect(cue.turn_way.is_empty() and not cue.cue_marker.arc.visible,"Pause clears the turn cue")
 	game.paused=false
 	cue.cue_marker.turn_around(Vector3.UP,Vector3.ZERO,AABB(Vector3(-.1,-.1,-.1),Vector3(.2,.2,.2)),1.0)
 	cue.cue_marker.point_at(AABB(Vector3(0,0,-5),Vector3.ONE))

@@ -54,18 +54,6 @@ func matches_source_geometry(visual: MeshInstance3D, expected: Transform3D, sour
 		if (visual.global_transform*actual_vertices[i]).distance_to(expected*source_vertices[i]) > 0.00001:return false
 	return true
 
-func start_axis(axis: String, reset := false) -> void:
-	var controls: Array = game.equipment.get_equipment("work_stands").controls()
-	var entry: Dictionary = controls.filter(func(c):return c.action==axis+":prep3").front()
-	await aim(entry.point,1.1)
-	expect(game.target.get("action")==entry.action,"Aim at "+entry.label)
-	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = true
-	event.double_click = reset
-	game.handle_desktop_input(event)
-	if reset:click(MOUSE_BUTTON_LEFT,false,false)
-
 func collect_kind(kind: String) -> void:
 	var bin: Node3D = game.bins[kind]
 	var point: Vector3 = game.storage.aim_point(bin)
@@ -237,14 +225,16 @@ func run(workshop: Node) -> void:
 			expect(housing_is_opaque(),"Housing retains its opaque material after actuator page %d"%(page_index+1))
 		if page_index == 0:
 			expect(game.model.assemblies.pitch.slots["FA-510__001"].is_empty(),"First manual page completes with no casing in the fixture")
-			await start_axis("turn")
+			await aim(game.stations.prep3.global_position,1.1)
+			player_driver().key(KEY_R)
+			await frames(20)
 			var motion := InputEventMouseMotion.new()
 			motion.relative = Vector2(65,40)
 			game.handle_desktop_input(motion)
-			click(MOUSE_BUTTON_LEFT,false,false)
+			player_driver().key(KEY_R,false)
 			await frames(15)
-			expect(game.bodies.pitch.global_transform.is_equal_approx(game.stations.prep3.global_transform),"Actuator follows stand rotation after physics settles")
-			await start_axis("turn",true)
+			expect(not game.stations.prep3.basis.is_equal_approx(game.PREP_BASIS) and game.bodies.pitch.global_transform.is_equal_approx(game.stations.prep3.global_transform),"Actuator turned by hand stays with its stand after physics settles")
+			game.equipment.get_equipment("work_stands").set_pose("prep3",Basis.IDENTITY)
 			await frames(15)
 	expect(game.model.milestone("pitch","prepared") and installed_count==90,"Complete 91-piece actuator includes its starting motor and later housing")
 	var total_triangles = 0

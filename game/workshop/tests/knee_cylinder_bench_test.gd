@@ -4,14 +4,14 @@ extends "res://tests/kit/harness.gd"
 ## aisle 1 and hangs it on a bench's long hold, then works the eleven pages: E at
 ## each part's drawer or shelf, a click on its place from the floor around the
 ## bench. The manual's order must work as written: the valve side faces the
-## player for the first seven pages and every page after the half turn is worked
-## from the rail side, so TILT is turned once. Half built, it is there again
-## after a load. Then it is lifted off, ready.
+## player for the first seven pages; what is out of sight after them comes round by the click that is
+## offered for it, and only rolls. Half built, it is there again after a load, as it was turned. Then
+## it is lifted off, ready.
 const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
-const WorkStands=preload("res://scripts/work_stands.gd")
+const Turning=preload("res://tests/kit/work_turning.gd")
 const BUILD="knee_1"
 const SPAN="bench_1_span"
-## The first page worked with the cylinder rolled half a turn, as its text says.
+## The first page with a place on the far side, as its text says.
 const TURNED="Eye bearings"
 const SAVED_AFTER="Check valve"
 const PATH="user://knee-cylinder-bench.json"
@@ -19,7 +19,8 @@ var game: Node
 var driver: PlayerDriver
 var bench: Dictionary
 var stands: Node
-var tilts: Array=[]
+var turning: RefCounted
+var rolls: Array=[]
 var views: Dictionary={}
 
 func _initialize() -> void:call_deferred("run")
@@ -29,16 +30,17 @@ func run() -> void:
 	game=await boot_workshop("left_leg_build")
 	driver=PlayerDriver.new(game)
 	stands=game.equipment.get_equipment("work_stands")
+	turning=Turning.new(game,driver)
 	bench=preload("res://scripts/workshop_world.gd").benches().filter(func(b):return b.get("span",{}).get("id","")==SPAN)[0]
 	await driver.frames(30)
 	for build in ["knee_1","knee_2"]:
 		expect(game.bodies[build].global_position.distance_to(game.home_position(build))<.02,build+": its rod lies still on the shelf, %.3f m from home"%game.bodies[build].global_position.distance_to(game.home_position(build)))
-	# As the cylinder before it left the bench: half a turn over.
-	stands.drag("both:"+SPAN,Vector2(0,PI/WorkStands.SENSITIVITY))
+	# Turned over with nothing on it, as it might be left.
+	stands.set_pose(SPAN,Basis(Vector3.RIGHT,PI))
 	if await hung():
 		if await pages():
 			expect(game.model.milestone(BUILD,"ready"),"every page done by input leaves the cylinder ready")
-			expect(tilts==[TURNED],"TILT turns it once, on the page that says so: "+str(tilts))
+			expect(not rolls.is_empty() and rolls[0]==TURNED,"nothing has to come round before the page that says so: "+str(rolls))
 			await lifted()
 	var failed=checks.filter(func(check):return not check.passed).size()
 	print("places seen from: ",views)
@@ -74,7 +76,7 @@ func hung() -> bool:
 	await driver.frames(3)
 	expect(game.model.assemblies[BUILD].location=="station:"+SPAN,"a click hangs it there: "+game.model.assemblies[BUILD].location)
 	var along: Vector3=(body.global_transform.basis*Vector3.UP).normalized()
-	expect(along.x>.999,"it lies along the bench, its rod-eye end at the player's right: "+str(along))
+	expect(along.x>.999 and stands.stands[SPAN].pose.is_equal_approx(Basis.IDENTITY),"it lies along the bench, its rod-eye end at the player's right: "+str(along))
 	return game.model.assemblies[BUILD].location=="station:"+SPAN
 
 func pages() -> bool:
@@ -89,7 +91,6 @@ func on() -> Array:
 	return game.model.assemblies[BUILD].slots.values().filter(func(uid):return not str(uid).is_empty())
 
 func saved() -> void:
-	expect(stands.action_error("turn:"+str(stands.spans[SPAN].stands[0]))=="Tilt the knee cylinder instead.","its TURN dial says what to do: "+stands.action_error("turn:"+str(stands.spans[SPAN].stands[0])))
 	await driver.frames(4)
 	game.save.path=PATH
 	var error: String=game.save.save_now()
@@ -132,10 +133,17 @@ func fitted(sid: String, title: String) -> bool:
 	var tried: Array=[]
 	for turned in 2:
 		if turned==1:
-			var wheel: Node3D=game.find_child(str(stands.turn_control(SPAN).node.name),true,false)
-			await driver.stage_aim("in front of "+str(bench.title)+", at its TILT wheel",wheel.global_position,Vector3(mid.x,0,float(bench.z1)+.45))
-			await driver.drag(Vector2(0,PI/WorkStands.SENSITIVITY),12)
-			tilts.append(title)
+			var before: Vector3=stands.stands[SPAN].pose*Vector3.RIGHT
+			var hidden: Vector3=game.components.slot_point(BUILD,sid)
+			for x in [mid.x,hidden.x]:
+				await driver.stage_aim("by "+str(bench.title)+", at the hidden "+sid,hidden,Vector3(x,0,float(bench.z1)+.45))
+				await driver.frames(2)
+				# A wrong hole in front of it answers for itself: the look moves along the work.
+				if stands.offer().is_empty():await turning.look_at_work(SPAN);await driver.frames(2)
+				if not stands.offer().is_empty():break
+			var offered: bool=game.hud.target_panel.visible and game.hud.target_action_label.text=="Bring round"
+			expect(offered and await turning.brought(SPAN) and before.distance_to(stands.stands[SPAN].pose*Vector3.RIGHT)<.001,title+", "+sid+": the click offered rolls its place round: "+told())
+			rolls.append(title)
 		var point: Vector3=game.components.slot_point(BUILD,sid)
 		for x in [point.x,mid.x,point.x-.5,point.x+.5,mid.x-.9,mid.x+.9]:
 			await driver.stage_aim("by "+str(bench.title)+", at "+sid,point,Vector3(x,0,float(bench.z1)+.45))
