@@ -27,7 +27,7 @@ func bridge_and_rails() -> void:
 	if not await whole_roll(-1,"return the armoured leg"):return
 	expect(asks("inner_grab")=="lift:down","the chain next")
 	if not await whole_chain(-1,"lower the armoured leg"):return
-	expect(asks("inner_grab")=="clamps:grab" and rail.kit_error("hip",-1)=="Close the leg clamps first.","the leg stays supported when the hip clamp is tried first")
+	expect(asks("inner_grab")=="clamps:grab" and rail.kit_error("hip",-1)=="Close the leg clamps","the leg stays supported when the hip clamp is tried first")
 	if not await clamps("clamps_left","leg back on the clamps","Close"):return
 	expect(asks("inner_grab")=="headstock:park","let go at the hip")
 	if not await whole_wheel(-1,"park the hip clamp"):return

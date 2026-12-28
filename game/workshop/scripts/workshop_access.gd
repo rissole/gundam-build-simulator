@@ -9,6 +9,7 @@ extends "res://scripts/equipment.gd"
 ## A front counts as open from the moment its leaves start to open, and as closed
 ## from the moment they start to close (user decision, 2026-12-19): the manual
 ## ticks, and machines may cross the swinging leaves, as the motion starts.
+const Names = preload("res://scripts/player_names.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 ## One control station per level (models/gantry-button): a mushroom button and a
 ## mimic display whose leaves show the front in plan view, across when closed
@@ -24,7 +25,6 @@ var channels: Dictionary = {}
 const FRONTS = {"upper":["20.6"],"lower":["8.4","rear"]}
 const MANUAL_COMMANDS = ["upper_open","upper_close","lower_open","lower_close"]
 var moving = false
-var blocked_reason = ""
 ## Per front: button, rest, head, lamp, leaves, press, sound, shown (the
 ## phase the leaves last drew).
 var stations: Dictionary = {}
@@ -207,12 +207,12 @@ func opening_rids() -> Array[RID]:
 func _occupant_error(front: String) -> String:
 	for equipment in game.equipment.all():
 		var occupant: String=equipment.gantry_occupant(front)
-		if not occupant.is_empty():return "Move the %s out of the gantry before closing the %s." % [occupant,manual_subject({"command":front+"_close"}).to_lower()]
+		if not occupant.is_empty():return Refusal.move(Names.brief(occupant))
 	return ""
 
 func action_error(action: String) -> String:
 	if action not in MANUAL_COMMANDS:return "Unknown access control."
-	if game.paused:return "Resume the workshop before moving access platforms."
+	if game.paused:return Refusal.PAUSED
 	return _occupant_error(action.get_slice("_",0)) if action.ends_with("_close") else ""
 
 func request(action: String) -> String:
@@ -285,23 +285,23 @@ func rope_motion_error() -> String:
 		var occupied = _occupant_error("upper")
 		if not occupied.is_empty():return occupied
 	var rope = game.equipment.get_equipment("rope_access")
-	if rope!=null and not rope.front_ropes_clear():return rope.LEAF_REASON
+	if rope!=null and not rope.front_ropes_clear():return rope.leaf_refusal()
 	var crane=game.equipment.get_equipment("service_crane")
 	if channel.goal<channel.value and crane!=null and crane.has_method("upper_crossing_occupied") and crane.upper_crossing_occupied():
-		return "Wait for the crane cables to clear the upper gantry."
+		return Refusal.move("crane")
 	var floor=EquipmentRegistry.rider_floor(game)
 	if floor!=null:
 		for side in ["left","right"]:
 			var leaf: Node=blockout.groups.get("wing_"+side+"_20.6")
 			if leaf!=null and (floor==leaf or leaf.is_ancestor_of(floor)):
-				return "Step off the upper gantry before it moves."
+				return "Step off the gantry"
 	return ""
 
 func _pose() -> void:
 	blockout.apply_frames(frames_at(values()))
 
 func busy_reason(subject: String) -> String:
-	return "Wait for the shared work platforms to lock." if moving and subject in ["rail","crane","workshop_access"] else ""
+	return "Wait for the gantry" if moving and subject in ["rail","crane","workshop_access"] else ""
 
 func status_text() -> String:
 	if not blocked_reason.is_empty():return blocked_reason

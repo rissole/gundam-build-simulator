@@ -488,21 +488,21 @@ func _place(kind: String, deck: String, point: Vector3) -> Dictionary:
 	return result
 
 func action_error(action: String) -> String:
-	if game.paused:return "Resume the workshop first."
+	if game.paused:return Refusal.PAUSED
 	match action.get_slice(":",0):
 		"push":
-			if grip == 0 and game.model.hands_occupied():return game.model.set_down_first()
+			if grip == 0 and game.model.hands_occupied():return Refusal.HANDS_FULL
 			var hoist: Node = game.equipment.get_equipment("floor_hoist")
 			return hoist.holds_cart() if hoist != null else ""
-		"take":return "" if not game.model.hands_occupied() else game.model.set_down_first()
+		"take":return "" if not game.model.hands_occupied() else Refusal.HANDS_FULL
 		"store":return _store_error(action)
 		"load","back","fit":return _slide_error(action)
 	return "Unknown parts trolley control."
 
 func _store_error(action: String) -> String:
-	if action=="store:build":return "Carry the %s by hand."%Names.inline(Names.assembly(game.model,game.held_build()))
+	if action=="store:build":return Refusal.BY_HAND
 	var uid: String = game.model.held_item()
-	if uid.is_empty():return "Pick up a part first."
+	if uid.is_empty():return Refusal.EMPTY_HANDED
 	var frame := Engine.get_physics_frames()
 	var key := "%s/%s/%d/%s"%[uid,action,revision,global_position]
 	if _errors_at==frame and _errors.get("key","")==key:return _errors.error
@@ -512,17 +512,16 @@ func _store_error(action: String) -> String:
 
 func _why_not(uid: String, at: String, cell: Array) -> String:
 	var kind: String = game.model.items[uid].kind
-	var name: String = Names.inline(Names.part(game.model,kind))
 	var lies := attitude(kind,at)
 	var there: bool = not lies.is_empty() and cell[0] >= 0
 	if there and at != "rack":
 		var pile := _entry_at(at,cell)
 		there = not pile.is_empty() and pile.kind==kind and pile.uids.size() < stack_limit(kind,at) or _open(at,Vector2i(cell[0],cell[1]),lies.cells)
 	if not there:
-		if ["top","low","rack"].all(func(place):return attitude(kind,place).is_empty()):return "Carry the %s by hand."%name
+		if ["top","low","rack"].all(func(place):return attitude(kind,place).is_empty()):return Refusal.BY_HAND
 		var room := room_for(kind)
-		if room.is_empty():return "Take a %spart off the parts trolley first."%("long " if is_long(kind) else "")
-		return "Put the %s on the %s."%[name,{"top":"top deck","low":"lower deck","rack":"side rack"}[room[0]]]
+		if room.is_empty():return Refusal.NO_ROOM
+		return "Use the %s"%{"top":"top deck","low":"lower deck","rack":"side rack"}[room[0]]
 	if at=="low":return ""
 	# What it adds to the solid load must not land in a shelf, a machine or a player.
 	var grown: AABB = _load_box(at,_box_of({"at":at,"cell":cell,"kind":kind,"uids":[uid]}))
@@ -530,9 +529,9 @@ func _why_not(uid: String, at: String, cell: Array) -> String:
 	if is_instance_valid(game.components.held_body):ignored.append(game.components.held_body.get_rid())
 	var hit := _overlap(_shrunk(grown,.01),global_transform,PhysicsLayers.ALL,ignored)
 	if hit==null:return ""
-	if hit==game.player:return "Step back from the parts trolley."
+	if hit==game.player:return Refusal.STEP_BACK
 	var against: String = Names.obstacle(game.model,hit)
-	return "Pull the parts trolley clear of the %s first."%(Names.inline(against) if not against.is_empty() else "shelf")
+	return "Blocked by the %s"%(Names.brief(against) if not against.is_empty() else "shelf")
 
 func request(action: String) -> String:
 	var error := action_error(action)
@@ -549,7 +548,7 @@ func request(action: String) -> String:
 		_reconcile();_say("thud",-14)
 	elif what=="take":
 		var uid := action.trim_prefix("take:")
-		if not holders.has(uid):return "Look for the part on its shelf."
+		if not holders.has(uid):return "Shelf is empty"
 		var from: Transform3D = holders[uid].global_transform
 		error = game.model.unload_trolley(uid)
 		if not error.is_empty():return error
@@ -584,7 +583,7 @@ func heavy_piece(kind: String) -> String:
 func piece_for(owner: String, sid: String) -> String:return heavy_piece(game.model.slot_definition(owner,sid).accepts)
 
 func fetch_error(owner: String, sid: String) -> String:
-	return "Load the %s on the parts trolley."%Names.inline(Names.part(game.model,game.model.slot_definition(owner,sid).accepts))
+	return Refusal.use(Names.EQUIPMENT.parts_trolley)
 
 func _on_shelf(kind: String) -> Node3D:
 	var bin: Variant = game.bins.get(kind)
@@ -604,12 +603,12 @@ func _off_shelf(kind: String) -> float:
 func away_error(owner: String, sid: String) -> String:
 	var kind: String = game.model.slot_definition(owner,sid).accepts
 	var box: AABB = game.components.slot_pose(owner,sid)*(_drawn(game.type_sources[kind]).box as AABB)
-	return "" if _off(box) <= BESIDE else _roll_up(owner)
+	return "" if _off(box) <= BESIDE else _roll_up()
 
 ## For the glow at a connection: green waits for the aim here (targeting.gd's own ghost).
 func lets_in(_owner: String, _sid: String) -> bool:return false
 
-func _roll_up(owner: String) -> String:return "Roll the parts trolley up to the %s."%Names.inline(Names.assembly(game.model,owner))
+func _roll_up() -> String:return ask("push","Bring the parts trolley")
 
 ## The heavy part on its shelf the player aims at.
 func _shelf_entry() -> Dictionary:
@@ -657,14 +656,14 @@ func _places(kind: String) -> Array:
 	return result+gated
 
 func _slide_error(action: String) -> String:
-	if game.model.hands_occupied():return game.model.set_down_first()
-	if not _slides.is_empty():return "Wait for the %s to lie still."%Names.inline(Names.part(game.model,game.model.items[_slides.keys()[0]].kind))
+	if game.model.hands_occupied():return Refusal.HANDS_FULL
+	if not _slides.is_empty():return "Wait for the part"
 	match action.get_slice(":",0):
 		"load":
 			var kind := action.trim_prefix("load:")
-			if _on_shelf(kind) == null:return "Look for the part on its shelf."
+			if _on_shelf(kind) == null:return "Shelf is empty"
 			var room := room_for(kind)
-			if room.is_empty():return "Clear the parts trolley's top deck first."
+			if room.is_empty():return Refusal.NO_ROOM
 			if _off_shelf(kind) > BESIDE:return game.model._machine_move("Lift",kind)
 			return _why_not(game.model.find_item(kind,"bin"),room[0],room[1])
 		"fit":
@@ -679,7 +678,7 @@ func _slide_error(action: String) -> String:
 ## A heavy part goes off the deck into its place; the model has it there at once.
 func slide_in(owner: String, sid: String, uid: String) -> String:
 	if not _slides.is_empty():return _slide_error("back:")
-	if not holders.has(uid):return "Load the part on the parts trolley."
+	if not holders.has(uid):return "Use the parts trolley"
 	var from: Transform3D = holders[uid].global_transform
 	var result: Dictionary = game.model.install_supported(owner,sid,uid,SUPPORT)
 	if not result.ok:return result.error
@@ -952,11 +951,11 @@ func _move(from: Transform3D, to: Transform3D, yaw: float) -> void:
 	game.player.rotate_y(yaw)
 	_place_player()
 
-## The bars glow while a refusal asks for the trolley (manual_control_guidance.gd).
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	if reason.begins_with("Roll the parts trolley") and grip==0:result.assign([_bar(1),_bar(-1)])
-	return result
+## Asked to be rolled, both its bars glow (refusal.gd), from anywhere.
+func way_controls(_way: Array) -> Array[Dictionary]:
+	var bars_to_push: Array[Dictionary] = []
+	if grip==0:bars_to_push.assign([_bar(1),_bar(-1)])
+	return bars_to_push
 
 func _stand(at: Transform3D) -> void:
 	global_transform = at

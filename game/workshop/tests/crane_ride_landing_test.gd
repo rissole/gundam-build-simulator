@@ -6,6 +6,8 @@ extends "res://tests/kit/crane_ride_section.gd"
 ## continues from the released hip. Mechanical: held keys are scripted and the
 ## rider is placed on the deck. Walking, visibility and feel are the user's playtest.
 
+const Refusal=preload("res://scripts/refusal.gd")
+
 func run() -> void:
 	summary_label="CRANE_RIDE_LANDING"
 	evidence="res://verification/crane-ride-landing.json"
@@ -22,6 +24,11 @@ func run() -> void:
 	if not ride.controls_ui.is_open:finish();return
 	await carry_and_land()
 	finish()
+
+## The crane controls the last refusal shown still lights.
+func refusal_lights() -> Array:
+	var guide: Node=game.manual_control_guidance
+	return game.equipment.refusal_controls(guide.lit_reason).map(func(entry):return entry.action) if guide.lit_left>0.0 else []
 
 func carry_and_land() -> bool:
 	var route: Array=crane.route
@@ -87,7 +94,13 @@ func carry_and_land() -> bool:
 	driver.look(ride.operate_cap.global_position);await frames(3)
 	expect(ride.controls_ui.is_open and drawn_cue(ride.magnets_cap),"the magnet switch glows while the hook controls are open")
 	game.scripted_controls[KEY_SPACE]=true;await frames(20)
-	expect(ride.phase!="fly" and ride.blocked_reason=="Release the magnets first.","Space before the release says to release the magnets: "+ride.blocked_reason)
+	expect(ride.phase!="fly" and ride.blocked_reason=="Release the magnets","Space before the release says to release the magnets: "+ride.blocked_reason)
+	expect(refusal_lights()==["ride:magnets"],"which lights the magnet switch up here: "+str(refusal_lights()))
+	# The same words from a machine on the floor lead to the crane teleporter, and back.
+	game.hud.toast(Refusal.crane(Refusal.MAGNETS_OFF))
+	expect(refusal_lights()==["ride:teleport"],"a floor machine's own light the teleporter: "+str(refusal_lights()))
+	await frames(2)
+	expect(refusal_lights()==["ride:magnets"],"the rider's own words again, the switch: "+str(refusal_lights()))
 	release_keys();await frames(2)
 	driver.look(ride.magnets_cap.global_position)
 	expect(game.target.get("action")=="ride:magnets" and game.targeting.offered_key=="E","while driving, aiming at the magnet switch offers E")

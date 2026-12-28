@@ -21,7 +21,6 @@ var destination = 0.15
 var moving = false
 ## Only landing calls use a timed ease-out. Obstruction/pause time is excluded.
 var _call_remaining = 0.0
-var blocked_reason = ""
 var _buttons: Array[Dictionary] = []
 var _gate_mesh: MeshInstance3D
 var _hardware: Array[RID] = []
@@ -305,9 +304,9 @@ func _is_call(action: String) -> bool:
 ## Landing calls interrupt any trip at its current height. Onboard controls can
 ## retarget a held trip, so a rider is never trapped by an obstruction.
 func action_error(action: String) -> String:
-	if game.paused:return "Resume the workshop before operating the lift."
-	if moving:return "Wait for the lift to stop." if blocked_reason.is_empty() and not _is_call(action) else ""
-	if is_equal_approx(_target(action),height):return "Step into the lift." if _is_call(action) else "Choose another level."
+	if game.paused:return Refusal.PAUSED
+	if moving:return Refusal.MOVING if blocked_reason.is_empty() and not _is_call(action) else ""
+	if is_equal_approx(_target(action),height):return "Lift is here" if _is_call(action) else "Already here"
 	return ""
 
 ## Obstructions never refuse a request: the trip waits until they clear, and
@@ -365,7 +364,7 @@ func hardware() -> Array[RID]:
 	return excluded
 
 func busy_reason(subject: String) -> String:
-	return "Wait for the lift to stop." if subject == equipment_id and moving else ""
+	return "Wait for the lift" if subject == equipment_id and moving else ""
 
 func _sweep_error(from: float, to: float) -> String:
 	# Reserve this short stretch continuously; thin obstacles cannot fall between samples.
@@ -390,7 +389,7 @@ func _sweep_error(from: float, to: float) -> String:
 		others.append(player.get_rid())
 		var inset = BoxShape3D.new()
 		inset.size = box.size-Vector3(2*PLAYER_TOLERANCE,0,2*PLAYER_TOLERANCE)
-		if not EquipmentRegistry.Motion.overlap(self,inset,route,excluded,0.002,EquipmentRegistry.Motion.PLAYER).is_empty():return "Step back out of the lift doorway."
+		if not EquipmentRegistry.Motion.overlap(self,inset,route,excluded,0.002,EquipmentRegistry.Motion.PLAYER).is_empty():return Refusal.STEP_BACK
 	var hit = EquipmentRegistry.Motion.overlap(self,box,route,others,0.002)
 	if not hit.is_empty():return hit.error
 	# Every payload reserves its actual solid, including overhang outside the deck.

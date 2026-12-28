@@ -1,7 +1,7 @@
 extends "res://tests/kit/rig_input_section.gd"
 ## The wrong screw at the hole the manual highlights, on the live game (user,
 ## playtest 2026-12-24): on "Forefoot axle", with the last step's H-24070 bolts
-## still selected, the H-24060 holes said "Roll the foot onto its side." Aim and
+## still selected, the H-24060 holes said "Roll the foot sideways" Aim and
 ## click say which part to pick, its card is marked, and the cradle's refusals
 ## name what can be done now and light the control they name.
 const Marker = preload("res://scripts/manual_cue_marker.gd")
@@ -63,7 +63,7 @@ func run() -> void:
 	jig=game.equipment.get_equipment("foot_jig")
 	# The roll ring waits on the core prop, which waits on the ankle pins.
 	await aim_ring()
-	expect(shown().ends_with("\nPin both ankle drives first."),"the roll ring names what can be done now, not the core prop ("+shown()+")")
+	expect(shown().ends_with("\nPin both ankle drives"),"the roll ring names what can be done now, not the core prop ("+shown()+")")
 	for step in [func():return stages._foot_fill("forefoot",["H01","H02"]),func():return stages.jog(jig,"carriage-"),func():return stages._foot_fill("foot",["H04"])]:
 		var error: String=step.call();expect(error.is_empty(),"supplied: "+error)
 	stages._fill("foot",["FA-210__001","FA-213__001"])
@@ -73,7 +73,7 @@ func run() -> void:
 
 	driver.select_kind("h-24070");await frames(4)
 	var said: Array=await aim_all("foot","W-24__3001")
-	expect(said==["Select the W-24 washer."],"with H-24070 selected, the highlighted hole asks for its washer first, from every side ("+str(said)+")")
+	expect(said==["Wrong part"],"with H-24070 selected, the highlighted hole refuses it, from every side ("+str(said)+")")
 	expect(marked("washer") and not marked("h-24060") and not marked("h-24070"),"the washer's card is marked: it goes in before the bolt")
 	for sid in ["W-24__3001","W-24__3002"]:expect(game.model.install("foot",sid,game.model.find_item("washer","pocket")).ok,"supplied "+sid)
 	game.components.sync("foot");await frames(4)
@@ -86,20 +86,20 @@ func run() -> void:
 		said=await aim_all("foot",sid)
 		if said.is_empty():continue
 		seen+=1
-		expect(said==["Select the H-24060 bolt."],sid+" with H-24070 selected names the right bolt from every side ("+str(said)+")")
+		expect(said==["Wrong part"],sid+" with H-24070 selected refuses it from every side ("+str(said)+")")
 	expect(seen>0,"an H-24060 hole can be aimed at")
 	# Off the hole the sole's own holes answer; their carrier isn't fitted, so
 	# rolling the foot would not help (review 2026-12-24: 559 of 1,573 looks).
 	for selected in ["h-24070","h-24060"]:
 		driver.select_kind(selected);await frames(2)
 		var around: Dictionary=await look_around("foot","H-24060__3002")
-		var machine: Array=around.said.keys().filter(func(text):return ["Roll the foot","Pin both","Retract the core"].any(func(reason):return text.contains(reason)))
+		var machine: Array=around.said.keys().filter(func(text):return ["Roll the foot","Pin both","Lower the core"].any(func(reason):return text.contains(reason)))
 		expect(around.looks>100 and around.said.size()>1 and machine.is_empty(),"%s selected, %d looks up to half a metre off the hole name parts, not the cradle (%s)"%[selected,around.looks,str(around.said)])
 	driver.select_kind("h-24070");await frames(2)
 	said=await aim_all("foot","H-24060__3002")
 	game.hud.toast_time=0
 	driver.click()
-	expect(toast()=="Select the H-24060 bolt." and str(game.model.assemblies.foot.slots["H-24060__3002"]).is_empty(),"the click says the same and fits nothing ("+toast()+")")
+	expect(toast()=="Wrong part" and str(game.model.assemblies.foot.slots["H-24060__3002"]).is_empty(),"the click says the same and fits nothing ("+toast()+")")
 	var lit: Color=card("h-24060").bg_color
 	expect(lit.r>.9 and lit.a>.5,"the click pulses the H-24060 card")
 	await frames(60)
@@ -125,8 +125,8 @@ func run() -> void:
 		var error: String=step.call();expect(error.is_empty(),"supplied: "+error)
 	await frames(4)
 	await aim_ring()
-	expect(shown().ends_with("\nRetract the core prop first."),"with the drives pinned the roll ring asks for the core prop ("+shown()+")")
-	expect(game.equipment.refusal_controls("Retract the core prop first.").map(func(entry):return entry.kit_id)==["prop"],"and that refusal names the prop's chain")
+	expect(shown().ends_with("\nLower the core prop"),"with the drives pinned the roll ring asks for the core prop ("+shown()+")")
+	expect(game.equipment.refusal_controls("Lower the core prop").map(func(entry):return entry.kit_id)==["prop"],"and that refusal names the prop's chain")
 	await lit_control()
 	finish("WRONG_PART_INPUT")
 
@@ -136,7 +136,7 @@ func heel_cover() -> void:
 	game.components.collect("fa-402");await frames(4)
 	driver.stage_pose("heel cover",stands("foot","FA-402__001")[0]);await frames(2)
 	driver.look(game.components.slot_point("foot","FA-402__001"));await frames(4)
-	expect(shown().ends_with("\nPin both ankle drives first."),"the heel cover names what can be done now, not the rear clamps ("+shown()+")")
+	expect(shown().ends_with("\nPin both ankle drives"),"the heel cover names what can be done now, not the rear clamps ("+shown()+")")
 	game.components.drop(true);await frames(2)
 
 ## The prop down, a sole carrier in hand waits on the roll ring, which this page
@@ -150,7 +150,7 @@ func lit_control() -> void:
 		driver.stage_pose("sole carrier",feet);await frames(1)
 		driver.look(game.components.slot_point("foot","FA-300__001"));await frames(2)
 		if shown().contains("Roll the foot"):break
-	expect(shown().ends_with("\nRoll the foot onto its side.") and guidance.lit_left<=0,"the sole carrier waits on the roll ring; a glance lights nothing ("+shown()+")")
+	expect(shown().ends_with("\nRoll the foot sideways") and guidance.lit_left<=0,"the sole carrier waits on the roll ring; a glance lights nothing ("+shown()+")")
 	await frames(40)
 	expect(guidance.lit_left>0,"once read, it lights a control")
 	# Turned toward the ring but not onto it: it glows, then stops by itself.

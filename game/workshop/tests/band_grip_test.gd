@@ -42,4 +42,4 @@ func early_pin(pin: String, reason: String) -> void:
 	expect(aimed("component","sid",pin) and shown().contains(reason),"explain the early pin: "+told()+" "+shown())
 	click()
 	await frames(2)
-	expect(not filled(BAND,pin) and not handle.refusal_controls(reason).is_empty(),"leave the pin free and show the grip: "+toast())
+	expect(not filled(BAND,pin) and not game.equipment.refusal_controls(reason).is_empty(),"leave the pin free and show the grip: "+toast())

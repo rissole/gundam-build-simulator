@@ -90,13 +90,13 @@ func run():
 	game.targeting.offered_key = "Hold E"
 	controller.refusal = "";game.target = target.duplicate();game.target.point = Vector3(0,0,-3)
 	key(input,true);input.physics(.01);key(input,false)
-	expect(controller.events.size()==count and game.hud.messages.back().begins_with("Out of reach"),"initial reach check prevents remote latch")
+	expect(controller.events.size()==count and game.hud.messages.back().begins_with("Get closer"),"initial reach check prevents remote latch")
 	game.target = target
 	var wall = StaticBody3D.new();game.add_child(wall);wall.position = Vector3(0,0,-.5)
 	var shape = CollisionShape3D.new();shape.shape = BoxShape3D.new();shape.shape.size = Vector3(.4,.4,.1);wall.add_child(shape)
 	await frames(2)
 	key(input,true);input.physics(.01);key(input,false)
-	expect(controller.events.size()==count and game.hud.messages.back().begins_with("Step to one side"),"real physics sightline prevents latch through a wall")
+	expect(controller.events.size()==count and game.hud.messages.back().begins_with("Can't see from here"),"real physics sightline prevents latch through a wall")
 	wall.free()
 	game.target = target.duplicate();game.target.erase("node")
 	key(input,true,false,true);key(input,true,true);input.physics(.01);key(input,false)

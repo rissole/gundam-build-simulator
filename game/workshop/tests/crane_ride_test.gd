@@ -81,7 +81,7 @@ func pick_up() -> bool:
 	if not await fly_to(target.origin+Vector3(0,.7,0),false):return false
 	expect(ride.ghost_material.get_shader_parameter("glow_color")==ride.GHOST_READY,"the ghost turns green inside the pickup zone")
 	expect(ride.in_pickup_zone() and crane.markers.values().any(func(marker):return marker.visible and marker.material_override==ride.glow),"lifting points glow inside the pickup zone")
-	expect(current_step()==PICKUP_STEP and ride.action_error("magnets")=="Lower onto the lifting points first.","above the hip, the manual is on the pickup and the magnet switch refuses to engage: "+ride.action_error("magnets"))
+	expect(current_step()==PICKUP_STEP and ride.action_error("magnets")=="Lower the crane","above the hip, the manual is on the pickup and the magnet switch refuses to engage: "+ride.action_error("magnets"))
 	game.scripted_controls[KEY_C]=true
 	for tick in 300:
 		if ride.phase=="":break
@@ -93,8 +93,8 @@ func pick_up() -> bool:
 	expect(current_step()==ENGAGE_STEP and cued(ride.magnets_cap),"the manual moves on to engaging the magnets and cues the magnet switch: step "+str(current_step()))
 	expect(crane.validate(crane.capture()).is_empty(),"a save with the spreader seated, magnets off, validates: "+str(crane.validate(crane.capture())))
 	game.scripted_controls[KEY_SPACE]=true;await frames(20)
-	expect(crane.attached_count()==0 and crane.station=="source" and not crane.raised and crane.motion.is_empty() and ride.blocked_reason=="Engage the magnets first.","Space before the magnets engage lifts nothing and says why: "+ride.blocked_reason)
-	expect(ride.controls_ui.panel.visible and ride.controls_ui.reason.text=="Engage the magnets first.","the drive panel shows the refusal")
+	expect(crane.attached_count()==0 and crane.station=="source" and not crane.raised and crane.motion.is_empty() and ride.blocked_reason=="Engage the magnets","Space before the magnets engage lifts nothing and says why: "+ride.blocked_reason)
+	expect(ride.controls_ui.panel.visible and ride.controls_ui.reason.text=="Engage the magnets","the drive panel shows the refusal")
 	release_keys();await frames(2)
 	driver.look(ride.magnets_cap.global_position)
 	expect(game.target.get("action")=="ride:magnets" and game.target.get("label")=="Magnets · Engage" and game.targeting.offered_key=="E","while driving, the magnet switch offers to engage: "+str(game.target.get("label")))

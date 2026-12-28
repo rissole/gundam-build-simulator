@@ -1,6 +1,6 @@
 extends "res://tests/kit/harness.gd"
 ## Sole parts go in level (tier-2 geometry review, 2026-12-23: P03, P04, P06
-## and P08 were refused from every stand, "Heel pad hits the rear clamp."). With
+## and P08 were refused from every stand, blocked by the rear clamp). With
 ## the foot rolled on its side, a sole seat faces sideways under the rear clamp:
 ## nothing can come down onto it from above, so the only approach the rule
 ## knew (lowered in) never existed. Placement now also lines the part up beside

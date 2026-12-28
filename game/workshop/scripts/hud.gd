@@ -5,6 +5,7 @@ extends CanvasLayer
 ## their nodes, state and methods stay reachable here under their original names.
 const SLATE = Color("202d35")
 const Icons = preload("res://scripts/screen_icons.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 const BOLD = preload("res://assets/fonts/B612-Bold.ttf")
 ## The "no" icon in the aimed prompt: the tag's red, light enough for slate.
 const REFUSED = Color("f07a6e")
@@ -469,13 +470,14 @@ func toast(text: String, success: bool = false) -> void:
 	if not success:
 		if quiet_errors:return
 		var prompted: bool = game.desktop_input.clicking and target_panel.visible and target_refusal.visible
-		var reason: String = target_refusal_label.text if prompted else text
+		var reason: String = target_refusal_label.text if prompted else _led(text)
+		var sent: Dictionary = game.targeting.refusal_way if prompted else Refusal.way(reason)
 		var up := RefusalTag.seconds(reason,false)
 		if _told.get("text","") == reason:
 			_told.left = maxf(_told.left,up)
 			_pressed = {}
 		else:_pressed = {"text":reason,"left":up}
-		_refuse(reason,true)
+		_refuse(reason,true,sent)
 		return
 	refused = false
 	_pressed = {}
@@ -488,17 +490,25 @@ func toast(text: String, success: bool = false) -> void:
 ## `holds` says that the reason is gone. A machine clears its reason as soon as its control is
 ## let go, with the obstacle still there, so that is no sign of it.
 func tell(reason: String, holds: Callable = Callable()) -> void:
+	reason = _led(reason)
 	_told = {"text":reason,"left":RefusalTag.seconds(reason,true),"holds":holds}
 	_pressed = {}
-	_refuse(reason,false)
+	_refuse(reason,false,Refusal.way(reason))
 
-func _refuse(reason: String, shake: bool) -> void:
+## The reason as the player should read it: one that names a control names one that goes now.
+func _led(reason: String) -> String:
+	return game.equipment.lead(reason) if game.get("equipment") is EquipmentRegistry else reason
+
+## `sent` is the control that this very answer sends the player to, {} for none (refusal.gd).
+func _refuse(reason: String, shake: bool, sent: Dictionary) -> void:
 	refused = true
 	_quiet_left = 0.0
 	quiet_panel.hide()
 	_show_said(shake)
 	var guidance = game.get("manual_control_guidance")
-	if is_instance_valid(guidance):guidance.heed(reason)
+	if not is_instance_valid(guidance):return
+	Refusal.show(reason,sent)
+	guidance.heed(reason)
 
 ## What the tag says now, {} for nothing.
 func _said() -> Dictionary:return _told if _pressed.is_empty() else _pressed

@@ -25,7 +25,7 @@ func run() -> void:
 	var t0:=Time.get_ticks_msec()
 	expect(jig.beams_stop()=="up" and not jig.moving and game.model.assemblies.foot.parent=="left_leg" and game.model.assemblies.right_foot.parent!="right_leg",
 		"right_leg_build: the left foot is on its leg and the right foot is to come: the beams stand up")
-	expect(jig.beams_error(false)=="Fit both feet to their legs first.","until then they stay up: "+jig.beams_error(false))
+	expect(jig.beams_error(false)=="Fit both feet","until then they stay up: "+jig.beams_error(false))
 	expect(not game.runtime.definition("right_leg").manual.any(func(p):return p.get("objectives",[]).any(func(o):return str(o.get("command","")).begins_with("beams"))),"the right leg's pages have no row for the beams")
 	keep("the beams up, the right foot to come",{"beams":"up"})
 
@@ -36,7 +36,7 @@ func run() -> void:
 	var error: String=str(stages._park())
 	if error.is_empty():error=str(stages._transfer("right_foot"))
 	if error.is_empty():error=str(stages._park())
-	expect(error.is_empty() and carrier.carrying() and jig.beams_stop()=="up" and jig.beams_error(false)=="Take the foot to the leg rig first.","supplied: the right foot stands on the foot rig between the raised beams: "+error+jig.beams_error(false))
+	expect(error.is_empty() and carrier.carrying() and jig.beams_stop()=="up" and jig.beams_error(false)=="Finish moving the foot","supplied: the right foot stands on the foot rig between the raised beams: "+error+jig.beams_error(false))
 	risen("right_foot")
 
 	# 3. The foot rig seats the right foot on its leg (supplied); the player
@@ -50,7 +50,7 @@ func run() -> void:
 	var stood: Vector3=game.player.global_position
 	var held: Dictionary=await watch("down",400)
 	await frames(2)
-	expect(held.held=="Step away from the clamp beams." and held.beat>.3 and jig.beams_deg>5.0 and jig.beams_deg<85.0 and stood.distance_to(under_beam(-1.0,4.4))<.1 and game.player.global_position.distance_to(stood)<.01,
+	expect(held.held=="Step back" and held.beat>.3 and jig.beams_deg>5.0 and jig.beams_deg<85.0 and stood.distance_to(under_beam(-1.0,4.4))<.1 and game.player.global_position.distance_to(stood)<.01,
 		"after a beat the beams come down by themselves; a player where one lands holds them over their head (%.1f°) with one reason and is not pushed: '%s'"%[jig.beams_deg,held.held])
 	expect(toast()==held.held and lamp()==-1 and jig.beams_error(false)==held.held,"the hold shows once as a toast, the Rear clamps lamp is red, and what waits for them down hears the same (toast '%s', lamp %d)"%[toast(),lamp()])
 	keep("the beams held over the player on their way down",{"beams":"down","moved":true})
@@ -70,7 +70,7 @@ func run() -> void:
 	beams_at(25.0)
 	held=await watch("down",200)
 	await frames(2)
-	expect(held.held=="Move the %s away from the clamp beams."%named and jig.beams_deg>1.0 and jig.beams_deg<30.0 and toast()==held.held and game.equipment.obstruction_target()==part,
+	expect(held.held=="Move the %s"%named and jig.beams_deg>1.0 and jig.beams_deg<30.0 and toast()==held.held and game.equipment.obstruction_target()==part,
 		"a loose part where a beam lands holds them short of it (%.1f°), named and outlined: '%s'"%[jig.beams_deg,held.held])
 	# Taken away (it stays in the workshop: the outline still knows it).
 	part.global_position=Vector3(8,.3,4)
@@ -107,7 +107,7 @@ func crane_at_foot_rig(crane: Node) -> void:
 	var error: String=stages.gantry_front("upper",true)
 	if error.is_empty():error=stages._commands(crane,["pickup","down"])
 	await frames(30)
-	expect(error.is_empty() and not crane.raised and jig._crane_error()=="Raise the crane first." and jig.beams_stop()=="up" and not jig.moving and jig.blocked_reason.is_empty(),
+	expect(error.is_empty() and not crane.raised and jig._crane_error()=="Raise the crane" and jig.beams_stop()=="up" and not jig.moving and jig.blocked_reason.is_empty(),
 		"the crane comes down over the foot rig between the raised beams; they stand still and hold nothing: "+error+jig.blocked_reason)
 	stages.supply_rig(crane,true)
 	error=stages._commands(crane,["up","go:receiver","down"])

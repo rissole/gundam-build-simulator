@@ -48,14 +48,14 @@ func turned_down(button: String, why: String, what: String) -> void:
 func what_stands_on_it() -> void:
 	var trolley: Node=game.equipment.get_equipment("parts_trolley");var home: Transform3D=trolley.global_transform
 	trolley._stand(Transform3D(Basis.IDENTITY,at(0,1.1)));await frames(4)
-	await turned_down("Down","Roll the parts trolley off the lift.","the trolley on the plate")
+	await turned_down("Down","Move the parts trolley","the trolley on the plate")
 	trolley._stand(home)
 	var platform: Node=game.equipment.get_equipment("mobile_platform");var parked: Transform3D=platform.global_transform
 	platform.global_transform=Transform3D(Basis.IDENTITY,at(-2.1,0));await frames(4)
-	await turned_down("Down","Move the mobile platform off the lift.","the mobile platform on the plate's edge")
+	await turned_down("Down","Move the mobile platform","the mobile platform on the plate's edge")
 	platform.global_transform=parked;await frames(4)
 	expect(hoist.action_error("down").is_empty(),"with both gone it may go down: "+hoist.action_error("down"))
-	expect(hoist._refusal(game.player,-1,"")=="Step out from under the lift frame.","the player's own refusal")
+	expect(hoist._refusal(game.player,-1,"")=="Step back","the player's own refusal")
 
 func loose_part(kind: String) -> void:
 	var bin: Node3D=game.bins[kind];var aims: Vector3=game.storage.aim_point(bin)
@@ -78,7 +78,7 @@ func loose_part(kind: String) -> void:
 	expect(hoist.action_error("down").is_empty(),kind+" clear of the plate by 10 mm")
 	stand.call(edge+.005)
 	await frames(40)
-	await turned_down("Down","Move the loose ","the "+kind+" lying half on the floor")
+	await turned_down("Down","Move the ","the "+kind+" lying half on the floor")
 	stand.call(1.2)
 	await frames(40)
 	expect(hoist.action_error("down").is_empty(),kind+" clear to ride on the plate")
@@ -151,7 +151,7 @@ func open_pit() -> void:
 		platform.drive(Vector2(0,-1),1.0/60);await frames(1)
 		if not platform.blocked_reason.is_empty():why=platform.blocked_reason
 	var front: float=platform.global_position.z-hoist.global_position.z+platform.spec.size[1]/2
-	expect(front>-1.6 and front<-1.39 and why=="Raise the chest lift first.","the mobile platform stops at its edge: %.2f %s"%[front,why])
+	expect(front>-1.6 and front<-1.39 and why=="Raise the chest lift","the mobile platform stops at its edge: %.2f %s"%[front,why])
 	platform.drive(Vector2(0,1),1.0/60);await frames(1)
 	expect(platform.blocked_reason.is_empty(),"and may back away: "+platform.blocked_reason)
 	platform.halt();platform.global_transform=parked;await frames(4)
@@ -166,9 +166,9 @@ func under_the_crane() -> void:
 		await frames(1)
 		if not hoist.blocked_reason.is_empty():break
 	var top: float=hoist.height
-	expect(hoist.blocked_reason=="Move the crane clear." and top<=.85 and top>.75,"the frame stops under the crane's load: %.3f %s"%[top,hoist.blocked_reason])
+	expect(hoist.blocked_reason=="Move the crane" and top<=.85 and top>.75,"the frame stops under the crane's load: %.3f %s"%[top,hoist.blocked_reason])
 	await frames(5)
-	expect(lamps(hoist._held) and hoist.rate==0.0 and game.hud.toast_label.text.contains("Move the crane clear."),"its lamps red, the reason told: "+game.hud.toast_label.text)
+	expect(lamps(hoist._held) and hoist.rate==0.0 and game.hud.toast_label.text.contains("Move the crane"),"its lamps red, the reason told: "+game.hud.toast_label.text)
 	body.free();await frames(6)
 	expect(hoist.moving and lamps(hoist._dark),"the load gone, it goes on, the button still held")
 	for tick in 600:

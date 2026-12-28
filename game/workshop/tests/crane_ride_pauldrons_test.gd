@@ -5,7 +5,7 @@ extends "res://tests/kit/crane_ride_check.gd"
 const LANE := 13.0
 const HIGH := 18.7
 ## What stops a pauldron taken low and straight, behind the gantry.
-const ROPES := "The crane hits the rope rig. Send it back."
+const ROPES := "Blocked by the rope rig"
 
 ## The load as the crane's own sweep sees it, in the world.
 func load_bounds() -> AABB:
@@ -44,7 +44,7 @@ func run() -> void:
 	if not await start("pauldrons"):finish_as("CRANE_RIDE_PAULDRONS");return
 	bind()
 	ends_clear(["left_pauldron","right_pauldron"],"pauldrons",{})
-	for side in [["left",-1.9,["Raise the crane over the head baseplate.",ROPES]],["right",-4.6,[ROPES]]]:
+	for side in [["left",-1.9,["Go over the head baseplate",ROPES]],["right",-4.6,[ROPES]]]:
 		if not gantry_front("upper",true):break
 		var stand: Vector3=AssemblyRuntime.vec(crane.tasks[side[0]+"_pauldron"].source_pose.position)
 		var by: Array[Vector2]=[Vector2(side[1],stand.z),Vector2(side[1],LANE)]

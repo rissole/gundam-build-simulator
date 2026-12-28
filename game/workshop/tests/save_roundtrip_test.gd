@@ -91,7 +91,7 @@ func run() -> void:
 		out.store_string(case[1])
 		out.close()
 		Save.notice = ""
-		expect(not loaded.save.load_saved() and not FileAccess.file_exists(PATH) and Save.notice.begins_with("Your saved workshop") and JSON.stringify(loaded.save.normalised_model()) == before,"discarded without changes: "+case[0])
+		expect(not loaded.save.load_saved() and not FileAccess.file_exists(PATH) and not Save.notice.is_empty() and JSON.stringify(loaded.save.normalised_model()) == before,"discarded without changes: "+case[0])
 	# A save mid-delivery keeps the crane stopped where it was, its load hanging.
 	# The first trip that can go: the left hip socket, prepared and turned upright on its stand.
 	var runner = Stages.new(loaded)

@@ -209,11 +209,11 @@ func heard(keys: Array, ticks: int) -> Array:
 ## On the floor, held C with a push at `obstacle` tells the floor's reason, then
 ## the obstacle's, and stays with that: they took turns (2026-12-26).
 func steady_on_floor(key: int, obstacle: String, floor_told: String, label: String) -> void:
-	var plain: String="The crane hits the %s. Send it back."%obstacle
+	var plain: String="Blocked by the %s"%obstacle
 	var said: Array=await heard([KEY_C,key],240)
 	var told: Array=said.filter(func(text):return text!="")
 	if told.front()==floor_told:told.pop_front()
-	expect(told in [[plain],[plain,"Raise the crane over the %s."%obstacle]] and said.back()!="",label+"on the floor and pushed at the "+obstacle+", it is told once: "+str(said))
+	expect(told in [[plain],[plain,"Go over the %s"%obstacle]] and said.back()!="",label+"on the floor and pushed at the "+obstacle+", it is told once: "+str(said))
 
 func keep_aboard() -> void:
 	game.player.global_position=ride._deck_world()+Vector3(0,.05,0);game.player.velocity=Vector3.ZERO
@@ -333,7 +333,7 @@ func straight_and_low(label: String, told: Array[String]) -> bool:
 			error=ride._move(step)
 			if i%STEPS_PER_FRAME==STEPS_PER_FRAME-1:await frames(1)
 		if heard.is_empty() or heard.back()!=error:heard.append(error)
-		if not error.begins_with("Raise the crane") or not ride._move(Vector3.UP*STEP).is_empty():break
+		if not error.begins_with("Go over") or not ride._move(Vector3.UP*STEP).is_empty():break
 		keep_aboard();await frames(1)
 	expect(heard==told,label+"low and straight, the ride stops it with "+str(told)+", got "+str(heard)+" at "+str(ride.load_frame.origin))
 	return await fly_to(Vector3(from.x,ride.load_frame.origin.y,from.z),label+"the way back") and await fly_to(from,label+"the way down over its stand")

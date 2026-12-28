@@ -42,15 +42,15 @@ func size_of(uid: String, model: AssemblyModel = null) -> int:
 	return 2 if m.definitions.parts[m.items[uid].kind].carry_class == "two_hand" else 1
 
 func capacity_error(uid: String) -> String:
-	if not game.model.items.has(uid) or game.model.items[uid].location != "held":return "Pick up a component before storing it on the shelf."
-	if game.model.definitions.parts[game.model.items[uid].kind].carry_class not in ["hand","two_hand"]:return "Keep small hardware in your pockets."
+	if not game.model.items.has(uid) or game.model.items[uid].location != "held":return Refusal.EMPTY_HANDED
+	if game.model.definitions.parts[game.model.items[uid].kind].carry_class not in ["hand","two_hand"]:return Refusal.POCKETS_IT
 	var used = 0
 	for occupant in occupants():
 		if not occupant.is_empty():used += size_of(occupant)
-	if used+size_of(uid)>2:return "Take a part off the lift shelf first."
+	if used+size_of(uid)>2:return Refusal.NO_ROOM
 	var bound = stow_bounds(uid)
 	var limit = AssemblyRuntime.vec(shelf.get("two_hand_capacity",[shelf.size[0],shelf.size[2],1.2]))
-	if size_of(uid)==2 and (bound.size.x>limit.x+.00001 or bound.size.z>limit.y+.00001 or bound.size.y>limit.z+.00001):return "Carry the %s by hand instead." % preload("res://scripts/player_names.gd").inline(preload("res://scripts/player_names.gd").part(game.model,game.model.items[uid].kind))
+	if size_of(uid)==2 and (bound.size.x>limit.x+.00001 or bound.size.z>limit.y+.00001 or bound.size.y>limit.z+.00001):return Refusal.BY_HAND
 	return ""
 
 func stow_basis(uid: String) -> Basis:
@@ -118,13 +118,13 @@ func controls() -> Array[Dictionary]:
 	return result
 
 func action_error(action: String) -> String:
-	if game.paused:return "Resume the workshop first."
-	if not game.equipment.busy_reason(lift.equipment_id).is_empty():return "Wait for the lift to stop before moving shelf components."
+	if game.paused:return Refusal.PAUSED
+	if not game.equipment.busy_reason(lift.equipment_id).is_empty():return Refusal.MOVING
 	if action == "store":return capacity_error(game.model.held_item())
 	if action not in ["take:0","take:1"]:return "Unknown shelf position."
 	var hand_error: String = game.hands.error(equipment_id)
 	if not hand_error.is_empty():return hand_error
-	return "" if not occupants()[int(action.get_slice(":",1))].is_empty() else "Store a part on that shelf spot first."
+	return "" if not occupants()[int(action.get_slice(":",1))].is_empty() else "Shelf is empty"
 
 func request(action: String) -> String:
 	var error = action_error(action)
@@ -138,7 +138,7 @@ func request(action: String) -> String:
 		Sweep.collect_rids(self,excluded)
 		# The shelf position is fixed, so the next action moves the part, not the player.
 		var Names = preload("res://scripts/player_names.gd")
-		error = Names.blocked(game.model,body,SolidHandling.sweep_contact(body,body.global_transform,destination,excluded,game.WORLD_MASK),"Hold the %s clear and store again." % Names.inline(Names.body(game.model,body)))
+		error = Names.blocked(game.model,body,SolidHandling.sweep_contact(body,body.global_transform,destination,excluded,game.WORLD_MASK),false)
 		if not error.is_empty():return error
 		error = game.model.store_carried_item(uid,support_ids[index])
 		if not error.is_empty():return error
@@ -180,7 +180,7 @@ func carrier_moved(carrier_id: String) -> void:
 	if carrier_id == lift.equipment_id:sync()
 
 func access_error(owner: String) -> String:
-	if owner == "pelvis" and not game.equipment.busy_reason(lift.equipment_id).is_empty():return "Wait for the lift to stop."
+	if owner == "pelvis" and not game.equipment.busy_reason(lift.equipment_id).is_empty():return "Wait for the lift"
 	return ""
 
 func status_text() -> String:

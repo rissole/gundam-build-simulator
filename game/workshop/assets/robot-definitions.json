@@ -29340,7 +29340,7 @@
               "right_leg": "home"
             }
           },
-          "state_refusal": "Drive the knee axle home first."
+          "state_refusal": "Drive the knee axle in"
         },
         "cap/washer_1": {
           "accepts": "w-12",
@@ -37066,7 +37066,7 @@
                 "left_leg": "home"
               }
             },
-            "state_refusal": "Drive the knee axle home first."
+            "state_refusal": "Drive the knee axle in"
           }
         }
       }
