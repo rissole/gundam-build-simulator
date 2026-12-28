@@ -10,7 +10,7 @@ extends SceneTree
 ## objective "row" (from 0; what is already done is passed), as the cue walk does it. "by" a build: feet and look are measured from the stand it hangs on, "turned" there by TURN and TILT. "wound" sets how far a pipe or hose end is on, 0 to 1.
 ## "trolley" stands the parts trolley at x, z and turn ("at") with heavy kinds on its deck ("load").
 ## "lift" is how high the chest lift's frame stands (1.0, parked, without it).
-## "ride" stands the player on the crane with its controls taken, the hook that many metres over the next load's lifting points; 0 leaves it where it waits. Without a look, aimed at Operate. "landing" has that load on the hook over where it comes down.
+## "ride" stands the player on the crane with its controls taken, the hook that many metres over the next load's lifting points; 0 leaves it where it waits. Without a look, aimed at Operate. "landing" has that load on the hook over where it comes down; feet then stand elsewhere than on the platform.
 ## "blocked" is a point where something solid, unseen, stands in the way, for a control that shows what it refuses.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
@@ -201,7 +201,7 @@ func take(place: Dictionary, stage: String) -> void:
 	if place.has("ride"):
 		var problem: String = (await carry()) if place.ride is String else (await ride(float(place.ride)))
 		if not problem.is_empty():skip(place,problem);return
-		feet = player.global_position
+		if not place.has("feet"):feet = player.global_position
 	var lift: Node = game.equipment.get_equipment("chest_lift")
 	if lift != null:lift.apply({"version":1,"height":float(place.get("lift",1.0)),"boom":0.0})
 	set_hoist(place.get("hoist",{}))

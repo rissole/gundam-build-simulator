@@ -2343,10 +2343,11 @@
   },
   {
    "id": "crane-landing-lamps",
-   "title": "The hip on the hook over the gantry, its two landing lamps on the bearing heads",
-   "stage": "pelvis",
+   "title": "The right arm on the hook over the Limb Bay, its two landing lamps on the floor beside the rig",
+   "stage": "right_arm",
    "ride": "landing",
-   "look": [11.12, 11.0, 27.175]
+   "feet": [10.9, 0, 15.6],
+   "look": [13.2, 0.6, 13.6]
   },
   {
    "id": "orientation-movement",
