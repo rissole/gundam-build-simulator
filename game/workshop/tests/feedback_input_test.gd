@@ -131,7 +131,9 @@ func same_words() -> void:
 		met+=1;await one_reason("hands full at "+kind)
 	expect(met==3,"three shelves refuse full hands")
 	await caught()
-	game.model.release_item();await frames(4)
+	driver.tap(KEY_Q);await frames(4)
+	expect(game.model.held_item().is_empty(),"Q puts it down: "+tag().label.text)
+	game.hud.toast_time=0.0
 
 func one_reason(when: String) -> void:
 	game.hud.toast_time=0.0;await frames(2)
@@ -143,10 +145,14 @@ func one_reason(when: String) -> void:
 
 ## The carried part catches (supplied: a wall where it is held), and comes free.
 func caught() -> void:
-	var body: WorkshopPart=game.components.held_body
+	var build: String=game.held_build()
+	var body: WorkshopPart=game.components.held_body if build.is_empty() else game.bodies[build]
+	driver.stage_pose("on the open floor",Vector3(8,.05,4));driver.look_angles(0.0);await frames(30)
+	expect(not body.recovery_waiting and not tag().visible,"carried over open floor")
 	var wall:=StaticBody3D.new();wall.collision_layer=PhysicsLayers.WORLD
 	var shape:=CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=Vector3(4,4,4);wall.add_child(shape)
-	game.add_child(wall);wall.global_position=body.global_position
+	wall.add_collision_exception_with(game.player)
+	game.add_child(wall);wall.global_position=body.global_position;await frames(3)
 	body.global_position+=Vector3(0,30,0);await frames(6)
 	expect(body.recovery_waiting and tag().visible and not tag().shaking() and tag().label.text.ends_with("is caught. Step back into clear space."),"a caught part says so without a shake: "+tag().label.text)
 	wall.free();await frames(30)
@@ -166,7 +172,7 @@ func progress() -> void:
 		expect(await aim_at(sid),sid+" is aimed at");await frames(2)
 		var drawn: float=strip.fill
 		driver.click();await frames(2,false)
-		expect(not str(game.model.assemblies.foot.slots[sid]).is_empty(),"the click fits "+sid)
+		expect(not str(game.model.assemblies.foot.slots[sid]).is_empty(),"the click fits %s: %s"%[sid,game.hud.toast_label.text])
 		if sid==left[-1]:break
 		expect(strip.shown.fill>before and strip.shown.index==at,"one bolt fills the segment further: %.2f to %.2f"%[before,strip.shown.fill])
 		expect(strip.pop>0.0 and strip.fill<strip.shown.fill,"it eases there with a pop")

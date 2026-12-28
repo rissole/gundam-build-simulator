@@ -11,6 +11,8 @@ const EquipmentButton = preload("res://scripts/equipment_button.gd")
 var _held_control: Dictionary = {}
 var _interact_held = false
 var _drag := {}
+## While a click acts on the thing aimed at: a refusal gives the reason on its prompt (hud.gd toast()).
+var clicking := false
 ## After a spin that ended in hand: seconds its leftover pull is kept from the
 ## view, and its way (1 down the screen, -1 up).
 const PULL_SETTLE = .2
@@ -223,10 +225,10 @@ func handle(event: InputEvent) -> void:
 		var control_click = (OS.has_feature("macos") or OS.has_feature("web_macos")) and event.button_index == MOUSE_BUTTON_RIGHT and event.ctrl_pressed
 		if event.button_index == MOUSE_BUTTON_LEFT or control_click:
 			if event.double_click:game._update_target()
-			game.hud.answers_aim = true
+			clicking = true
 			if game.target.get("input","")=="drag":_begin_drag(event)
 			else:game.attach()
-			game.hud.answers_aim = false
+			clicking = false
 		elif event.button_index == MOUSE_BUTTON_RIGHT:_grab_work()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP: game.camera.fov = maxf(42,game.camera.fov-5)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN: game.camera.fov = minf(85,game.camera.fov+5)

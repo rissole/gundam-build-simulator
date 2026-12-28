@@ -184,9 +184,10 @@ func side_way(sid: String, reach: float) -> Array:
 ## The walkway just set stays on the chapter's bar through a save (playtest review,
 ## 2026-12-29); a save without the bar's rows, or with odd ones, still loads.
 func bar_saved() -> void:
-	await frames(8)
 	var strip: Control=game.hud.step_panel.strip
-	expect(strip.shown.fill>0.0,"the walkway counts on the bar: %.2f"%strip.shown.fill)
+	# Past the flash of the step before.
+	await frames(100)
+	expect(strip.shown.fill>0.0 and strip.shown.fill<1.0,"the walkway counts on the bar: %.2f"%strip.shown.fill)
 	for kept in [true,false]:
 		var data: Dictionary=game.save.snapshot()
 		if not kept:data.given={"left_leg#x":7,"left_leg#0":["one"]}

@@ -730,7 +730,7 @@ The room and new structural parts are functional blockouts. Layout, lighting, ca
 - [loose_part.gd](scripts/loose_part.gd): solid carried and dropped objects.
 - [manual_browser.gd](scripts/manual_browser.gd): expandable manual hierarchy, breadcrumbs and the large paused reader.
 - [hud.gd](scripts/hud.gd) and [manual_diagram.gd](scripts/manual_diagram.gd): instructions, inventory, tooltips, help, and live illustrations.
-- Feedback to the player, each look in one script with its constants on top: [refusal_tag.gd](scripts/refusal_tag.gd) (a refused press; `hud.toast(reason)` shakes it, `hud.tell(reason)` keeps up one nobody pressed for), [progress_strip.gd](scripts/progress_strip.gd) (the chapter's bar in the step panel) and [payoff.gd](scripts/payoff.gd) (the dimmed hall and the light along a finished build or section).
+- Feedback to the player, each look in one script with its constants on top: [refusal_tag.gd](scripts/refusal_tag.gd) (a refused press; `hud.toast(reason)` shakes it, `hud.tell(reason, holds)` keeps up one nobody pressed for, still, while `holds()` says it stands), [progress_strip.gd](scripts/progress_strip.gd) (the chapter's bar in the step panel) and [payoff.gd](scripts/payoff.gd) (the dimmed hall and the light along a finished build or section).
 - [interaction_outline.gd](scripts/interaction_outline.gd): depth-tested focus contours without changing source materials or assembly ownership.
 - [assembly-definitions.json](assets/assembly-definitions.json): part types, child and parent slots, prerequisites, milestone sets, work locations, geometry references, and manual steps.
 - [heel-pads.json](assets/heel-pads.json): 26 source identities, physical build instances, starting positions, and parent destinations.

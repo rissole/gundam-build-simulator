@@ -19,9 +19,6 @@ const RefusalTag = preload("res://scripts/refusal_tag.gd")
 var game: Node
 ## Set while E acts on a target whose prompt offered no E: refusals stay silent.
 var quiet_errors := false
-## Set while a click acts on the thing aimed at: a refusal gives the reason its prompt
-## already shows, if any. A press for something else, Q's drop, gives its own.
-var answers_aim := false
 var root: Control
 var pocket_bar: ActionBar
 var step_panel: ManualPanel
@@ -67,16 +64,18 @@ var fps_label: Label
 var fps_estimate: float = 0.0
 var fps_refresh: float = 0.0
 var browser: Control
-## Seconds the last thing said has left; 0 takes it away.
+## Seconds the last thing said has left; 0 takes everything said away.
 var toast_time: float:
 	get:
 		return float(_said().get("left",0.0)) if refused else _quiet_left
 	set(value):
-		if not refused:_quiet_left = value
-		elif value > 0.0 and not _said().is_empty():_said().left = value
-		else:
+		if value <= 0.0:
+			_quiet_left = 0.0
 			_pressed = {}
 			_told = {}
+			_show_said()
+		elif not refused:_quiet_left = value
+		elif not _said().is_empty():_said().left = value
 var tone = Color("ffba32")
 var muted = Color("b1bcc0")
 
@@ -462,13 +461,15 @@ func handle_manual_browser_input(event: InputEvent) -> bool:
 			return true
 	return browser.visible
 
-## A refused press shows its reason on the red tag, and shakes it; a success stands in the
-## quiet panel, and leaves a reason nobody pressed for where it is.
+## A refused press shows its reason on the red tag, and shakes it. A click acts on the thing
+## aimed at, so its reason is the one the prompt already shows, if any; a press for something
+## else, Q's drop, gives its own. A success stands in the quiet panel, and leaves a reason
+## nobody pressed for where it is.
 func toast(text: String, success: bool = false) -> void:
 	if not success:
 		if quiet_errors:return
-		var shown_reason: String = target_refusal_label.text if answers_aim and target_panel.visible and target_refusal.visible else ""
-		var reason := text if shown_reason.is_empty() else shown_reason
+		var prompted: bool = game.desktop_input.clicking and target_panel.visible and target_refusal.visible
+		var reason: String = target_refusal_label.text if prompted else text
 		var up := RefusalTag.seconds(reason,false)
 		if _told.get("text","") == reason:
 			_told.merge({"left":maxf(_told.left,up),"sure":up},true)
