@@ -12,8 +12,8 @@ func setup() -> void:
 	game = ConnectionFixture.new();root.add_child(game);game.equipment = ConnectionEquipment.new()
 	var parts := {"bar":{"family":"bar","title":"Bar","carry_class":"hand"},"cube":{"family":"cube","title":"Cube","carry_class":"hand"}}
 	for kind in ["bolt","nut"]:parts[kind] = {"family":kind,"title":kind.capitalize(),"carry_class":"pocket"}
-	var slots := {"bar":{"accepts":"bar","pose_source":"bar","target":[0,.4,0],"snap_position":[0,.4,0]},"back":{"accepts":"cube","pose_source":"cube","target":[.9,0,-.3],"snap_position":[.9,0,-.3]}}
-	var shown := {"bar":{"target_radius":.04}}
+	var slots := {"bar":{"accepts":"bar","pose_source":"bar","target":[0,.4,0],"snap_position":[0,.4,0]},"back":{"accepts":"cube","pose_source":"cube","target":[.9,0,-.3],"snap_position":[.9,0,-.3]},"rim":{"accepts":"bolt","pose_source":"bolt","target":[-.9,.16,0],"snap_position":[-.9,.16,0]}}
+	var shown := {"bar":{"target_radius":.04},"rim":{"target_radius":.04}}
 	for sid in HOLES:
 		slots[sid] = {"accepts":HOLES[sid][0],"pose_source":HOLES[sid][0],"target":[HOLES[sid][1],0,.05],"snap_position":[HOLES[sid][1],0,.05]}
 		shown[sid] = {"target_radius":.04}
@@ -66,7 +66,7 @@ func run() -> void:
 	near_miss()
 	neighbours()
 	wrong_hole()
-	under_the_crosshair()
+	await under_the_crosshair()
 	await hidden_hole()
 	await long_part()
 	finish()
@@ -108,6 +108,12 @@ func wrong_hole() -> void:
 	miss("nut",3,1.2)
 	expect(shown() == "nut","nearer its own hole the nut shows there (%s)"%shown())
 	clicked("the nut's own hole",["nut"])
+	# At the 24 cm most of the game's connections have, the part's own hole is still meant from the next one.
+	game.components.presentation.frame.slots.nut.target_radius = .24;game.components.invalidate_candidate_geometry()
+	miss("left",0,1.2)
+	expect(shown() == "nut","inside its own hole's radius the nut shows there, not a refusal (%s, %s)"%[shown(),game.hud.caption])
+	clicked("15 cm beside the nut's own hole",["nut"])
+	game.components.presentation.frame.slots.nut.target_radius = .04;game.components.invalidate_candidate_geometry()
 
 func under_the_crosshair() -> void:
 	choose("bolt")
@@ -122,6 +128,14 @@ func under_the_crosshair() -> void:
 	game.model.set_item_location("cube","loose");game.components.invalidate_candidate_geometry()
 	aim(game,Vector3(.75,0,1.4),Vector3(.75,0,.2))
 	expect(shown() == "cube","a dropped part under the crosshair keeps the aim, a ready hole 9 degrees off (%s)"%shown())
+	# One that only shows past a place looked straight at doesn't.
+	cube.position = Vector3(-.9,.16,-.55)
+	await frames(2)
+	aim(game,Vector3(-.9,.16,1.2),Vector3(-.9,.16,0))
+	expect(shown() == "rim","a dropped part half a metre behind a hole leaves the aim to the hole (%s)"%shown())
+	cube.position = Vector3(.75,0,.2)
+	await frames(2)
+	aim(game,Vector3(.75,0,1.4),Vector3(.75,0,.2))
 	press_e(game)
 	expect(game.model.held_item() == "cube","and E picks it up")
 	game.components.held_body = null;cube.free();game.loose.clear()

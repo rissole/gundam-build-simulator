@@ -48,6 +48,7 @@ func off(sid: String) -> float:return game.targeting.off_aim(game.components.slo
 
 func run() -> void:
 	if not await begin("foot"):finish("FORGIVING_AIM_INPUT");return
+	await rail_before_the_trolley()
 	await rail_by_its_end()
 	var jig: Node=game.equipment.get_equipment("foot_jig")
 	for step in [func():return stages._foot_fill("foot",["F01","F02"]),func():return game.automation.suspend_at_station("forefoot","foot_carriage"),func():return stages._foot_fill("forefoot",["F04"]),func():return stages.command(jig,"clamps"),func():return stages.command(jig,"toe"),func():return stages.jog(jig,"roll+")]:
@@ -62,10 +63,37 @@ func run() -> void:
 	await neighbours("w-12")
 	finish("FORGIVING_AIM_INPUT")
 
-## The first rail, looked at 60 cm from its middle, where its place glows.
-func rail_by_its_end() -> void:
+## The parts trolley parked past the first rail's place, where its own point is under every look: with
+## the rail in hand, a look a little off the place's middle fits it as one at its middle does.
+func rail_before_the_trolley() -> void:
 	var sid: String=stages._step_slots("foot",["F01"])[0]
 	game.components.collect(game.model.slot_definition("foot",sid).accepts);await frames(20)
+	var trolley: Node=game.equipment.get_equipment("parts_trolley")
+	var home: Transform3D=trolley.global_transform
+	var point: Vector3=game.components.slot_point("foot",sid)
+	var tried:=0;var showed:=0
+	for i in 12:
+		for turn in [0.0,PI/2]:
+			var park:=Transform3D(Basis(Vector3.UP,turn),Vector3(point.x+cos(TAU*i/12)*.8,0,point.z+sin(TAU*i/12)*.8))
+			if trolley._depth(park,trolley._ignored())>0:continue
+			trolley._stand(park);await frames(2)
+			for feet in stands("foot",sid):
+				driver.stage_pose("rail before the trolley",feet);await frames(1)
+				driver.look(point)
+				if shown()!=sid:continue
+				var away: Vector3=(point-game.camera.global_position).normalized()
+				for miss in [.5,4.0]:
+					for side in 4:
+						driver.look(game.camera.global_position+away.rotated(away.cross(Vector3.UP).normalized().rotated(away,TAU*side/4),deg_to_rad(miss)))
+						if trolley._aim_entry().is_empty():continue
+						tried+=1
+						if shown()==sid:showed+=1
+	expect(tried>=16 and showed==tried,"with the parts trolley behind its place, the rail in hand still goes to the foot (%d of %d looks)"%[showed,tried])
+	trolley._stand(home);await frames(2)
+
+## The first rail, in hand, looked at 60 cm from its middle, where its place glows.
+func rail_by_its_end() -> void:
+	var sid: String=stages._step_slots("foot",["F01"])[0]
 	var box: AABB=game.source[game.model.slot_definition("foot",sid).pose_source].mesh.get_aabb()
 	var long: int=box.size.max_axis_index()
 	var end:=box.get_center();end[long]+=box.size[long]*.38
