@@ -49,11 +49,11 @@ func retention(game: Node, crane: Node) -> void:
 	var lift: String=crane.action_error("up")
 	expect(not crane.secured() and crane.hardware_count()==1,"one fitted fastener is still incomplete retention")
 	expect(detach=="Fasten the structural shin","early release names the connection and the manual")
-	expect(lift=="Release the magnets","early lift keeps the shin seated")
+	expect(lift=="Load is bolted","early lift keeps the shin seated: "+lift)
 	for sid in game.runtime.definition("left_leg").milestones.shin_secured:
 		if str(game.model.assemblies.left_leg.slots[sid]).is_empty():game.model.assemblies.left_leg.slots[sid]="fitted"
 	expect(crane.secured() and crane.action_error("detach:"+crane.END_IDS[0]).is_empty(),"finished retention allows the existing release")
-	expect(crane.action_error("up")==lift,"fitted retention still refuses the lift")
+	expect(crane.action_error("up")=="Release the magnets","fitted retention still refuses the lift, until they let go: "+crane.action_error("up"))
 	for sid in crane.fastener_slots:game.model.assemblies.left_leg.slots[sid]=""
 	expect(crane.hardware_count()==0 and not crane.secured() and crane.action_error("up").is_empty(),"clearing the retaining hardware allows the existing lift")
 	expect(not crane.status_text().contains("Connection retention"),"the crane sign shows no retention count")
