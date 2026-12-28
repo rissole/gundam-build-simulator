@@ -5,7 +5,8 @@ extends SceneTree
 ## The launch, stage preparation, camera, light and quality settings are the player's own.
 ## A place is where a player's feet stand, so every picture is a view the game can give.
 ## A place with an eye and a fov instead matches a painted view exactly.
-## "first" lists what the player does before the picture (stand, look, press E); "holding" is the part it must give.
+## "first" lists what the player does before the picture (stand, look, press E, or "take" a kind from its drawer or shelf); "holding" is the part it must give.
+## "turning" is how far the mouse moves with R held, in pixels: the picture is taken with R down.
 ## "page" is a manual page's title: the stage's work is done as the manual tracks it up to that page, or to its
 ## objective "row" (from 0; what is already done is passed), as the cue walk does it. "by" a build: feet and look are measured from the stand it hangs on, "turned" there by degrees round itself, then rolled along the bench. "wound" sets how far a pipe or hose end is on, 0 to 1.
 ## "trolley" stands the parts trolley at x, z and turn ("at") with heavy kinds on its deck ("load").
@@ -211,7 +212,8 @@ func take(place: Dictionary, stage: String) -> void:
 	# Walking sets the eye's height every tick; a painted view has its own.
 	if place.has("eye"):game.set_physics_process(false)
 	aim(place)
-	var row := {"stage":stage,"standing":standing(place),"meets":meets(),"held":game.hands.occupant()}
+	if place.has("turning"):await turn_work(place.turning)
+	var row := {"stage":stage,"standing":standing(place),"meets":meets(),"held":game.hands.occupant(),"prompt":prompt()}
 	game.hud.visible = place.has("hud")
 	match str(place.get("hud","")):
 		"manual":game.hud.browser.open_browser()
@@ -220,7 +222,8 @@ func take(place: Dictionary, stage: String) -> void:
 	if check:
 		if block != null:block.free()
 		taken += 1
-		print("CHECK\t",place.id,"\t",row.standing,"\t",row.meets,"\t",row.held)
+		print("CHECK\t",place.id,"\t",row.standing,"\t",row.meets,"\t",row.held,"\t",row.prompt)
+		let_go()
 		close_panels(place)
 		return
 	var compiled := -1
@@ -262,6 +265,7 @@ func take(place: Dictionary, stage: String) -> void:
 	if file == null:fail("Cannot write in "+out);return
 	file.store_string(JSON.stringify(row,"\t"));file.close()
 	taken += 1
+	let_go()
 	print("SHOT\t",place.id,"\t",row.seconds," s\t",frames," frames\t",row.view.draws," draws\t",row.view.triangles," tris\t",row.standing)
 	close_panels(place)
 
@@ -277,6 +281,37 @@ func close_panels(place: Dictionary) -> void:
 		"manual":game.hud.browser.close_browser()
 		"paused":game.set_paused(false)
 		"stages":game.hud.stage_picker.close_picker();game.set_paused(false)
+
+## R held at the crosshair and the mouse moved, through the events a player sends.
+func turn_work(motion: Array) -> void:
+	game.automation.refresh_target()
+	await process_frame
+	press(KEY_R,true)
+	_swung = game.desktop_input.turning()
+	for step in 10:
+		var event := InputEventMouseMotion.new()
+		event.relative = Vector2(motion[0],motion[1])/10
+		game.automation.send(event)
+		await process_frame
+
+func let_go() -> void:
+	press(KEY_R,false)
+	# So short a press counts as a tap, which keeps hold of the work.
+	if not game.desktop_input.turning().is_empty():press(KEY_R,true);press(KEY_R,false)
+
+func press(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code;event.pressed = down
+	game.automation.send(event)
+
+## What the prompt at the crosshair says.
+func prompt() -> String:
+	var hud = game.hud
+	if not hud.target_panel.visible:return ""
+	var said := [hud.target_label.text.replace("\n"," ")] if hud.target_label.visible else []
+	for keys in [hud.target_action]+hud.work_rows:
+		if keys.visible:said.append(" ".join(keys.find_children("","Label",true,false).map(func(each):return each.text)))
+	return " | ".join(said)
 
 ## Does a place's "first" acts once, and says why its picture can't be taken.
 func prepare(place: Dictionary) -> String:
@@ -298,6 +333,7 @@ func skip(place: Dictionary, reason: String) -> void:
 
 ## One of a place's "first" acts, through the aim and E the player uses.
 func perform(act: Dictionary) -> bool:
+	if act.has("take"):return await take_part(act.take)
 	game.automation.place_player(point(act.feet)+Vector3.UP*.03)
 	aim({})
 	for tick in 4:await physics_frame
@@ -307,6 +343,19 @@ func perform(act: Dictionary) -> bool:
 	game.interact()
 	for tick in 40:await physics_frame
 	return true
+
+## A kind out of its drawer or off its shelf, from in front.
+func take_part(kind: String) -> bool:
+	var slot: int = game.model.pocket_for(kind)
+	if slot >= 0:
+		press([KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_0][slot],true)
+		return true
+	var bin: Node3D = game.bins[kind]
+	var at: Vector3 = game.storage.aim_point(bin)
+	for away in [1.2,.8,1.6]:
+		var feet: Vector3 = at+bin.global_basis.z*away
+		if await perform({"feet":[feet.x,0,feet.z],"look":[at.x,at.y,at.z]}) and game.hands.occupied():return true
+	return false
 
 ## Where the player stands for this place: without feet or an eye, where the stage started them.
 func feet_of(place: Dictionary) -> Vector3:
