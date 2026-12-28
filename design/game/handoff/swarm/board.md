@@ -11,10 +11,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- | --- | --- |
 | BPI3 merge with main, then chamber pages c3 and c4 | Integration | `BPI1`, one Godot | The seven files shared with L8 |
 | L8 bracket webs, model only | Modelling, then Astra | `L6d`, Blender, one Godot | `models/leg-3d02/`, the thigh armour GLB |
-| M32 fan review | Reviewer | `M7`, Blender in turn | Changes nothing |
 | AM1 left arm models: Astra briefs first, then runs | Modelling, then Astra | `AM1`, `swarm/AM1`; Blender after L8 | `models/arms/` |
 
-**Astra for modelling** (user, 29 Dec): the Modelling lead is authorised to launch Astra and "must use astra for any detailed modelling work". One Astra job at a time, L8 before AM1, through `astra.lock` then `blender.lock` in this lead's scratch folder, after the quota check below. **On hold:** auto mode blocked passing the leads the command that runs Astra with its sandbox off (29 Dec). No sandbox-off launch until the user answers. Briefs and check scripts carry on; L8 may use Astra with its sandbox on, with the lead running Blender.
+**Astra for modelling** (user, 29 Dec): the Modelling lead is authorised to launch Astra and "must use astra for any detailed modelling work". One Astra job at a time, L8 before AM1, through `astra.lock` then `blender.lock` in this lead's scratch folder, after the quota check below. Sandbox-off runs are authorised for the leads (user, 29 Dec: "sandbox bypass astra AUTHORISED").
 
 Playtest lane: PT1 to PT3 and PT5 to PT15 are merged and reviewed; they wait for the user to play them ([checklist](../../robot-workshop-playtest-checklist.md#second-players-playtest-2026-12-29)). PT4, sound, is stopped by the user: don't start sound work again. The user does performance as a separate task: no speed measurements.
 
@@ -39,7 +38,7 @@ What a builder has to know from it:
 | --- | --- | --- | --- |
 | **BPI3 booster chambers** | `BPI1`, `swarm/BPI3a` `9f372307`, clean, pushed | Built, run 52055139672 green. **Not reviewed.** Conflicts with main in `regions.json`, `workshop-layout.json` and `shelf_aim_test.gd` | Merge main in, keep the hand-kept `restraints`, regenerate layout and lettering, fix the test by hand. Push, green run, fresh review of the whole branch, merge. Then chamber pages c3 and c4, the low bed |
 | **L8 front thigh** | `L6d`, `swarm/L8` `91bf7a19`, clean, local only | Checkpoint, not for merge. H06 and H07 work, but `leg_armour_test` fails: webs of LG-260-A and B block the driver at the upper two seats of each bracket. `L8-handoff.md` is on the branch | Open the webs in `models/leg-3d02/leg-3d02.blend`, `detail_export.py` and `leg-3d02-thigh-armour.glb`, run `author_visual_models.py`, rerun the driver and gantry checks. Then D04 and D05. **Shares seven files with BPI3: merge BPI3 first**, then main into L8 |
-| **M32 fan fixes** | `M7`, `swarm/M7` `fd21d7ec`, clean, **never push** | Source and model checks pass; review stopped without a verdict | Fresh review of `812beb91..fd21d7ec` with `verification/review-20261227T152628/fan.log`. Six files go to main only with the fan's playable steps (`M32-handoff.md`, then `M31`, on the branch) |
+| **M32 fan fixes** | `M7`, `swarm/M7` `fd21d7ec`, clean, **never push** | Reviewed 29 Dec: **merge after fixes**. Both fits are right. Must-fix, older than M32: washer BP-528 is modelled with its tab already bent up, so nut BP-529 can't be turned home (`fan.py:171`) | Model a flat-tab washer and its bent state, and turn the nut against it in `fan_check.py`. Check BP-527 in BP-531's bore (up to 0.245 mm overlap). With the steps: give the core dowels, coils, rotor bench place, tab bend, two threaded ring holes, spin and lip turn an obvious target. M29's fan files must go across too |
 
 Free worktree: `A4` (merged; keep the two untracked mast pictures). Private, never push: `swarm/M2`, `M3`, `M3-tree`, `M7`, `BP1`, `CH1`, `R1` (the branch, not the worktree). Copy finished files by path to a branch from main, clean and scan them (`swarm-check-private.py` in `BPI1/game/workshop/verification/paused-bpi1/`), one squashed commit.
 
@@ -214,7 +213,7 @@ Coordinator replaces this block as work changes. Follow [Dispatch and recovery](
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (1) | L8 and the M32 review, in turn |
+| Blender (1) | L8, then AM1 |
 | Godot (2) | BPI3 and L8. Long runs on GitHub |
 | Astra (1) | L8 bracket webs, then AM1. Check the quota status first |
 
