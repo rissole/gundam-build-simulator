@@ -173,12 +173,8 @@ free stand.
    - Remove the frames, pad table and tray.
    - Set station positions and `work_volume` from the stand spheres; add station `prep4`.
    - Move the build homes (`pitch-workshop.json`, `PAD_HOME`) onto the bench tops.
-4. **Stand controls.** Give each station turn/tilt state and a pod with TURN and TILT
-   controls, registered as equipment controls.
-   - Left-drag drives a single control. Right-drag on the work drives both axes.
-     Double-click resets an axis. The puck follows the turn.
-   - Remove the R + mouse tumble (`rotate_station`, `rotation_key`, `reset_station`) and its
-     HUD hint.
+4. **Stand controls.** Replaced 2026-12-29 (PT7): no dials. Work turns in the hand with R
+   and the mouse, and a click brings a hidden place round (`scripts/work_stands.gd`).
 5. **Pauldron stands.** In `tools/author_pauldrons.py`, move the solids, the crane
    `source_pose` and the first two route points of both tasks to the new positions, then
    regenerate.

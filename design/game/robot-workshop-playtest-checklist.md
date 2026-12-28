@@ -17,13 +17,28 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - [ ] **PT4 A sound on every completed action** ("boop"). **Lower priority (user, 2026-12-29).** No more generated sounds: the user finds ours bad. Either find real recordings with a licence we can ship, through an agent that only does sound, or add none. The same pass replaces today's generated rig sounds (`rig_sounds.gd`, the finish chime).
 - [ ] **PT5 Progress bar that fills per action.** The panel has only "STEP n OF m". No added text. Look goes on a visual page.
 - [ ] **PT6 More forgiving placement** with the right part in hand. Must still tell neighbouring holes apart and refuse the wrong part at the hole aimed at.
-- [ ] **PT7 Turning work at the workbench: own design dive (user, 2026-12-29).** As intuitive as Garry's Mod or Blender. Ease of use now outranks the tactile dials on workbenches; the rigs' hand controls are not part of this. Today's faults (code, `work_stands.gd`): the tilt axis is fixed to the bench, so from the side or back the work moves the wrong way; once tilted, turning spins it round a leaning axis; the one gesture that does both is hidden on right-drag. Many laptops ignore the trackpad while a letter key is held, so turning needs a tap as well as a hold.
+- [ ] **PT7 Turning work at the workbench by hand (user, 2026-12-29: "I love the hold R and roll - with the subtle highlight on mouseover").** Built. The dials and their pods are gone from every workbench.
+  - Aim at the work: a quiet outline, and `R` "Turn" in its prompt. Hold R and move the mouse, or tap R to keep hold; R, a click or Esc lets go. The near side follows the hand from wherever you stand. Shift goes in eighths. Right-drag does the same.
+  - A click at a place the work hides brings it round in 0.4 s; the next click fits. Empty-handed, the same goes for a knob the step asks for.
+  - Knee cylinders and clamp bands only roll. A coil with its strip out rolls and spins on itself, and only rolls while a layer waits for the crank.
+  - The coil winder has a hand crank of its own on the bench's front edge while its reel is out.
+  - Turned work is saved as it stands. An empty stand goes back as it was.
+  - Text, old → new: "Turn the stand" / "Tilt the stand" → the prompt "Click Bring round", or "Wrong side" when no turn shows the place. "Tilt the ‹part› instead." → gone. "Stand A turn" / "Drag Turn" → gone; winding is "Winding crank" / "Hold E Wind". "Hold TURN to wind the inner layer first." → "Wind the inner layer first.", the same for the outer. "Tilt the pump turbine up." → "Turn the pump turbine up." "Turn and tilt the bell upright on Workbench 2." → "Turn the bell upright on Workbench 2."
+  - Manual, old → new: drive cog note "Turn the stand to reach the back." → "Hold or tap R, then move the mouse to turn the cog."; coils "hold TURN" → "hold the winding crank"; "Tilt" → "Turn" or "Roll" on the coil, clamp band, pump, calf engine and knee cylinder pages.
+  - Pause menu: "Drag LMB: Stand controls" and "Double-click LMB: Reset one stand axis" → "R + mouse: Turn work on a workbench" and "Hold Shift: Turn in eighths".
+
+  Playtest:
+  1. **Orientation** (`./play.command -- --stage=orientation`), chapter Orientation, STEP 2 OF 3, "Build the drive cog". With the hub on its stand, turn the cog with R. Does it go the way your hand does?
+  2. **Left-leg construction** (`./play.command -- --stage=left_leg_build`), STEP 32 OF 58, "Eye bearings". Is rolling the long cylinder with R clear?
+  3. **Power core coils** (`./play.command -- --stage=core_coils`), STEP 3 OF 41, "Inner layer". Does the winding crank feel as good as the dial did?
 - [ ] **PT8 Error messages of two or three words, impossible to miss.** Decided (user, 2026-12-29): two words are fine when clear, in human language. An agent audits and rewrites them all. Also a stronger look and a small shake on a refused click; its look goes on a visual page. Rule updated in `AGENTS.md`.
 
 ### Next: first-time teaching and payoff
 
 - [ ] **PT9 First crane ride teaches W A S D, Space and C** until each is used. C is also crouch.
-- [ ] **PT10 Ghost at the workbench shows which way to turn.** A marching arc exists but only when every place faces away; the ghost shows only the end pose.
+- [ ] **PT10 The marching arc shows which way to turn work at the workbench.** Built. With a part in hand whose places all face away, the arc runs the way a click would take the work, about any axis, and goes when a place is in sight. It also shows the way for the pump turned over and the calf engine stood upright.
+
+  Playtest: **Orientation** (`./play.command -- --stage=orientation`), chapter Orientation, STEP 2 OF 3, "Build the drive cog". After the ring, take a screw in hand and look at the cog. Does the arc show you the way to turn it?
 - [ ] **PT11 Payoff when a sub-assembly is finished,** bigger than PT4's sound. Today a chime and a glow.
 - [ ] **PT12 Zoom in the orientation room,** beside walk, jump and crouch. Listed only in the pause menu.
 - [ ] **PT13 Picking up with full hands gives confusing prompts.** Today "Set down the ‹part› first." Do with PT8.
@@ -2716,7 +2731,7 @@ User decision: "there should be no cylinder bench. sub-components should be buil
 workbench." The cylinder jig is gone from the Heavy Module Bay (bed, neutral wheel, clamp
 bar, three stations). Each PV-200 cartridge (1.49 m, too long for one 0.55 m stand) hangs
 **between a bench's two stands**, centred on the bench at 1.65 m and lying along it, rail
-up and valve toward you; either stand's TURN and TILT pods turn it, and a stand refuses
+up and valve toward you; it turns there in the hand (PT7, 2026-12-29), and a stand refuses
 work while a cartridge spans its bench. One cartridge per bench, three per batch; each
 cartridge's nine pages now run in a row (they alternated between three jig stations). The
 index pin needs only its rail (the rail is the neutral gauge), so the "Set the jig to
@@ -2740,7 +2755,7 @@ discarded. Not reviewed by eye: nobody has looked at a cartridge hanging over a 
 - [ ] Hang a barrel on a bench: does aiming between the two stands read as the place for it, and does the cartridge look held, 0.8 m over the pads?
 - [ ] Build a cartridge's nine pages on the bench. The parts now come from aisle 3's mouth (19 to 25 m away), one trolley trip for three cylinders.
 - [ ] Carry the finished cartridges to the hip at each dock. From the benches to a lift is about 26 m, against 5.5 m from the jig: about 90 s more walking over the six (56 s sprinting). Accepted for now (coordinator, 2026-12-23); judge it in play.
-- [ ] TURN and TILT on either stand's pod turn the cartridge. Both pods' dials follow it.
+- TURN and TILT pods on the stands: gone since 2026-12-29, the cartridge turns in the hand (PT7 above).
 - [x] **Approved (user, 2026-12-23):** index pin page goal "Set the jig to neutral, then drop the index pin into the rail." → "Drop the index pin into the rail."
 - [x] **Approved (user, 2026-12-23):** stage picker "Build three hip cylinders on the cylinder jig." → "Build three hip cylinders on the workbenches."; "Build three more hip cylinders on the jig." → "Build three more hip cylinders on the workbenches."
 - [x] **Approved (user, 2026-12-23):** stage-start refusal "Build cyl_1 on the cylinder jig." → "Build the first hip cylinder on a workbench." (no build id in player text; the second to sixth say "second" … "sixth").
