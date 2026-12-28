@@ -31,20 +31,29 @@ func run() -> void:
 	if seats.size()!=4:return finish("CUE_ARROW_INPUT")
 	var middle:=Vector3.ZERO
 	for sid in seats:middle+=seats[sid]/4.0
-	# Walked up to from across the bay, round the end of the cradle's bed: on one of the places at every step.
-	driver.stage_pose("across from the cradle",Vector3(middle.x-5.0,.05,middle.z+1.7));driver.look(middle);await frames(3)
-	var out:=0;var astray:=0;var marks: Array=[]
-	driver.key(KEY_W)
-	for tick in 600:
-		await frames(1)
-		driver.look(middle)
-		if not marker.marker.visible:out+=1
-		if not marker.pointed in seats.values():astray+=1
-		elif marks.is_empty() or marks[-1]!=marker.pointed:marks.append(marker.pointed)
-		if Vector2(game.player.global_position.x-middle.x,game.player.global_position.z-middle.z).length()<1.35:break
-	driver.key(KEY_W,false);await frames(12)
-	expect(out==0 and astray==0,"walking up, the arrow never goes out (%d frames) nor off the places (%d frames)"%[out,astray])
-	expect(marks.size()<=2,"and changes place at most once: "+str(marks))
+	# Walked up to from across the bay, round the end of the cradle's bed: on one of the places at
+	# every step. Followed, the arrow stays put. Looking between the places, it goes only where a
+	# click now goes, and never back.
+	for follow in [false,true]:
+		driver.stage_pose("across from the cradle",Vector3(middle.x-5.0,.05,middle.z+1.7));driver.look(middle);await frames(3)
+		var out:=0;var astray:=0;var apart:=0;var longest:=0;var marks: Array=[]
+		driver.key(KEY_W)
+		for tick in 600:
+			await frames(1)
+			driver.look(marker.pointed if follow and marker.pointed!=null else middle)
+			if not marker.marker.visible:out+=1
+			if not marker.pointed in seats.values():astray+=1
+			elif marks.is_empty() or marks[-1]!=marker.pointed:marks.append(marker.pointed)
+			var fits: bool=game.ghost.visible and game.target.get("type","")=="component" and seats.has(game.target.get("sid",""))
+			apart=apart+1 if fits and marker.pointed!=seats[game.target.sid] else 0
+			longest=maxi(longest,apart)
+			if Vector2(game.player.global_position.x-middle.x,game.player.global_position.z-middle.z).length()<1.35:break
+		driver.key(KEY_W,false);await frames(12)
+		var gaze: String="following it" if follow else "looking between the places"
+		expect(out==0 and astray==0,"walking up %s, the arrow never goes out (%d frames) nor off the places (%d frames)"%[gaze,out,astray])
+		expect(longest<=1,"nor stays apart from the place a click fits (%d frames)"%longest)
+		if follow:expect(marks.size()==1,"and it keeps to one place: "+str(marks))
+		else:expect(marks.all(func(at):return marks.count(at)==1),"and goes back to none it left: "+str(marks))
 	expect(game.camera.global_position.distance_to(marker.pointed)<game.REACH,"it is within reach now, %.2f m"%game.camera.global_position.distance_to(marker.pointed))
 	expect(is_nearest(seats),"the arrow is on the nearest place")
 	# Shifting weight, a step to each side and back.
