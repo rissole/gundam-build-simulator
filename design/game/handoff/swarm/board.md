@@ -13,7 +13,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | PT6 placement | merged 29 Dec | |
 | PT5, PT8 look, PT11 feedback on screen | merged 29 Dec | |
 | PT7, PT10 workbench turning | `PT7`, `swarm/PT7` | `work_stands.gd`, `desktop_input.gd`, `coil_winder.gd`, `engine_crank.gd` |
-| PT8 wording, PT13 full hands | `PT8`, `swarm/PT8` | Refusals everywhere else first; the files above last, after their merges |
+| PT8 wording, PT13 full hands | merged 29 Dec; the words in `coil_winder.gd`, `engine_crank.gd` and `work_stands.gd` come with PT7 | |
 | PT9, PT12, PT14, PT15 crane keys, zoom, silence, floating lamps | merged 29 Dec | |
 
 PT7 and PT10, workbench turning: decided 29 Dec, building in `PT7`, `swarm/PT7`; merges after PT1 and PT6, whose files it touches. The user is asleep and said not to block on them: the error, progress and payoff looks go in as recommended, with the page left for their verdict.
