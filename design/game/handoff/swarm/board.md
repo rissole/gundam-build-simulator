@@ -10,11 +10,11 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | Running | Agent | Worktree, slot | Owns |
 | --- | --- | --- | --- |
 | BPI3 merge with main, then chamber pages c3 and c4 | Integration | `BPI1`, one Godot | The seven files shared with L8 |
-| L8 bracket webs, model only | Modelling | `L6d`, Blender, one Godot | `models/leg-3d02/`, the thigh armour GLB |
+| L8 bracket webs, model only | Modelling, then Astra | `L6d`, Blender, one Godot | `models/leg-3d02/`, the thigh armour GLB |
 | M32 fan review | Reviewer | `M7`, Blender in turn | Changes nothing |
 | AM1 left arm models: Astra briefs first, then runs | Modelling, then Astra | `AM1`, `swarm/AM1`; Blender after L8 | `models/arms/` |
 
-**Astra for modelling** (user, 29 Dec): the lead is authorised to create Astra agents for modelling work. The coordinator launches, one job at a time, after the quota check below.
+**Astra for modelling** (user, 29 Dec): the Modelling lead is authorised to launch Astra and "must use astra for any detailed modelling work". One Astra job at a time, L8 before AM1, through `astra.lock` then `blender.lock` in this lead's scratch folder, after the quota check below.
 
 Playtest lane: PT1 to PT3 and PT5 to PT15 are merged and reviewed; they wait for the user to play them ([checklist](../../robot-workshop-playtest-checklist.md#second-players-playtest-2026-12-29)). PT4, sound, is stopped by the user: don't start sound work again. The user does performance as a separate task: no speed measurements.
 
@@ -216,7 +216,7 @@ Coordinator replaces this block as work changes. Follow [Dispatch and recovery](
 | --- | --- |
 | Blender (1) | L8 and the M32 review, in turn |
 | Godot (2) | BPI3 and L8. Long runs on GitHub |
-| Astra (1) | AM1 next, when Blender is free. Check the quota status first |
+| Astra (1) | L8 bracket webs, then AM1. Check the quota status first |
 
 ## Rulings
 

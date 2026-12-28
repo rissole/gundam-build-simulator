@@ -20,10 +20,10 @@ hands-on build and a tidy workshop.
 
 | Role | Model | Owns (only writer) | Delivers |
 | --- | --- | --- | --- |
-| **Coordinator** | Opus, xhigh | `workshop-state.md`, the playtest checklist, the board, merges to main, launching Astra | Priorities, Astra queue order, conflict rulings, questions to the user |
+| **Coordinator** | Opus, xhigh | `workshop-state.md`, the playtest checklist, the board, merges to main, launching Astra except the Modelling lead's runs | Priorities, Astra queue order, conflict rulings, questions to the user |
 | **Look** lead | Opus, xhigh | `design/visual-design/`, component concept sheets | Sheets the user has approved, and a look check on every finished model |
 | **Build Sequence** lead, also the **rig designer** | Opus, xhigh | The component documents and CSVs, `rig-redesign/`, rig models (`models/rig-kit/`, `models/rigs/`) and their Astra briefs | Build order, part interfaces, and each rig's whole design: what it holds, how it moves, its look, its models and the control for each step |
-| **Modelling** lead | Opus, xhigh | The robot's models in `models/` and their Astra briefs | Accepted `.blend` and GLB files that match the sheet and the interfaces |
+| **Modelling** lead | Opus, xhigh | The robot's models in `models/`, their Astra briefs and runs. All detailed modelling goes to Astra (user, 2026-12-29) | Accepted `.blend` and GLB files that match the sheet and the interfaces |
 | **Workshop** lead | Opus, xhigh | `author_workshop_blockout.py`, `workshop-layout.json`, `workshop_zones.py`, layout documents, shelf and equipment models (`models/workshop/`) and their Astra briefs | Placement, walkways, crane routes, storage. [Decides the layout](#the-workshop-lead-decides-the-layout) |
 | **Game Integration** lead | Opus, xhigh | The rest of `game/workshop/` | Playable steps, working rigs, manuals, tests |
 | **Reviewers** | Opus | Nothing | A verdict on one branch or packet |
