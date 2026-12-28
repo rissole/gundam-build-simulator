@@ -456,7 +456,9 @@ func hides(owner: String, point: Vector3, depth: float) -> bool:
 # ------------------------------------------------------------------ what it looks like
 func _process(_delta: float) -> void:
 	var input = game.get("desktop_input")
-	if input == null or not game.get("started") or input.world_blocked():
+	# The world runs a few ticks before it has its HUD.
+	if input == null or game.get("hud") == null:return
+	if not game.started or input.world_blocked():
 		outline.clear()
 		game.hud.offer_work(false,false)
 		return
