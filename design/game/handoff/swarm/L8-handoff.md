@@ -24,4 +24,14 @@ Runner `game/workshop/verification/regressions-20261227T041124.939765Z`. Both br
 
 The first run caught an obsolete shelf count, and service block insertion through the inner bracket. The test now checks all six wide bays including the end wall along X. The inner bracket now explicitly waits for the four service block bolts. Prior 328 slots and every previous page still match. `tests/leg_armour_gantry_test.gd` now sweeps both brackets past the live rig. `tests/parts_hall_test.gd` checks the shared end bay.
 
-**Blocking until corrected.** At the upper two seats of each bracket the `leg_armour_test` 0.5 m driver line meets the bracket itself. At the third seat, x ±0.37 y 6.813, z −0.361 in leg coordinates, the first web is at z −0.4544. Axial room 93.4 mm before the rib against a 105.3 mm bolt including head. Requested a model correction. Keep the tool access checks. No changes to the approved robot asset by Integration.
+## Bracket access corrected, 29 Dec
+
+The upper two bolts of LG-260-A and B were behind the bracket's own bars (93.4 mm of room at the third seat, 163.0 at the fourth, for a 105.3 mm bolt). Astra reshaped that joint from [the brief](L8-astra-brief.md). The chords now meet in a forged knuckle with a round access bore in front of each upper bolt. The strut runs level between the bolts, and a windowed web on the inner side replaces the diagonal. Both foot plates, both pads, the lower joint, all seats, holes, bounds and extras are unchanged. The other 97 nodes of the GLB are byte-identical. Triangles 1,684 → 2,520 per bracket.
+
+Free radius around each bolt from the seat to 0.5 m past its head, A and B alike: 45.5, 43.5, 29.7 and 29.7 mm. The head needs 20.2 and a 58 mm socket 29. `models/leg-3d02/src/bracket_access_check.py` measures this and everything else in the brief against an older `.blend`, or compares two GLBs.
+
+`leg_armour_test` (20,751 checks), `leg_armour_gantry_test` (18) and `gantry_bracket_input_test` (94) pass, unedited, with the new model and the old collision boxes.
+
+**Next, for Integration, before anything else on this branch.** `author_leg_armour.py --check` fails until you regenerate: the brackets' collision boxes and part pictures still come from the old shape. That file was outside the model packet. Rerun `tools/author_leg_armour.py`. In a scratch copy it changed only `assets/leg-armour.json` (LG-260-A and B, 37 → 38 boxes each) and `assets/part-images/lg-260-{a,b}.svg`, not the manual. With those files both gantry tests also pass (18 and 94 checks), and the third bolt shows from more of the deck crouched: 148 of 283 spots, before 112. The boxes take the whole width of each cell, so the two bores are solid in them. If the bolts ever read as hidden, change the brackets' `cells`, never the sight check.
+
+**D04 and D05 still need:** the LG-200 plate as a part of its own on the left leg (it is visual-only until D04), its path past the new knuckle, and its sight, driver and clearance checks with both brackets on. The knuckle stands at most 1.3 mm further forward than the old chords, and no part in the leg's `.blend`, LG-200 included, came closer. Both wait for BPI3 on main.
