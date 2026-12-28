@@ -72,7 +72,7 @@ func run():
 	expect(game.targeting.access(game.targeting.target_receivers()).is_empty(),"A 15 mm shallow proxy excess is accepted only after checking actual receiver material")
 	# Move the same fixture beyond reach; the normal point remains discoverable.
 	aim(game,Vector3(-.25,0,2.5),Vector3(-.25,0,0))
-	expect(game.target.get("sid","") == "first" and game.hud.caption.contains("Move closer"),"Out-of-reach exposed connection gives a useful approach instruction")
+	expect(game.target.get("sid","") == "first" and game.hud.caption.contains("Get closer"),"Out-of-reach exposed connection gives a useful approach instruction")
 	click(game)
 	expect(game.model.assemblies.frame.slots.first.is_empty(),"Out-of-reach click cannot fit the component")
 	# Proxy leniency cannot look through actual thick receiver material.

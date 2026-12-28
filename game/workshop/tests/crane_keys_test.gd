@@ -26,7 +26,7 @@ func run() -> void:
 	await until(KEY_C,func():return ride.docked())
 	expect(ride.docked() and shown()=="W A S D Space","C lowered the hook onto the hip, so its cap is gone: "+shown())
 	await hold_key(KEY_SPACE,20,false)
-	expect(ride.blocked_reason=="Engage the magnets first." and ride.controls_ui.panel.visible and shown()=="W A S D Space","a refused Space stays: "+ride.blocked_reason+" "+shown())
+	expect(ride.blocked_reason=="Engage the magnets" and ride.controls_ui.panel.visible and shown()=="W A S D Space","a refused Space stays: "+ride.blocked_reason+" "+shown())
 	screen("with a refusal up")
 	driver.key(KEY_SPACE,false)
 	# Let go halfway: the rest is there on the next ride.
