@@ -11,7 +11,8 @@ extends SceneTree
 ## "trolley" stands the parts trolley at x, z and turn ("at") with heavy kinds on its deck ("load").
 ## "lift" is how high the chest lift's frame stands (1.0, parked, without it).
 ## "blocked" is a point where something solid, unseen, stands in the way, for a control that shows what it refuses.
-## "click" presses the left button as the picture is taken and holds what the press shows.
+## "click" presses the left button as the picture is taken and holds what the press shows. "payoff" runs the light of a
+## finished build ("owner", "section") to so many seconds in ("at"); with "timed" it prints what that cost as drawn here.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
 const SIZE = Vector2i(1600,900)
@@ -246,6 +247,7 @@ func take(place: Dictionary, stage: String) -> void:
 		game.automation.send(press)
 		game.hud.toast_time = 60.0
 		for tick in 6:await RenderingServer.frame_post_draw
+	if place.has("payoff") and game.get("payoff") != null:await light_up(place)
 	if block != null:block.free()
 	var picture := root.get_texture().get_image()
 	if picture == null or picture.is_empty():fail("No picture for "+place.id);return
@@ -269,9 +271,34 @@ func take(place: Dictionary, stage: String) -> void:
 	var file := FileAccess.open(out.path_join(place.id+".json"),FileAccess.WRITE)
 	if file == null:fail("Cannot write in "+out);return
 	file.store_string(JSON.stringify(row,"\t"));file.close()
+	if game.get("payoff") != null:game.payoff.cancel()
 	taken += 1
 	print("SHOT\t",place.id,"\t",row.seconds," s\t",frames," frames\t",row.view.draws," draws\t",row.view.triangles," tris\t",row.standing)
 	close_panels(place)
+
+## Holds a payoff where the place wants it. "timed" runs it twice first: a shader compiled at its start would make
+## the first run's slowest frame stand out from the second's.
+func light_up(place: Dictionary) -> void:
+	var payoff: Node = game.payoff
+	var wanted: Dictionary = place.payoff
+	var said := []
+	for run in ["rest","first","second"] if wanted.get("timed",false) else []:
+		if run != "rest":payoff.celebrate(wanted.owner,wanted.get("section",false))
+		var spent: Array = [];var draws := 0;var compiled := pipelines()
+		var last := Time.get_ticks_usec()
+		for tick in 8:
+			await RenderingServer.frame_post_draw
+			var now := Time.get_ticks_usec()
+			spent.append((now-last)/1000.0);last = now
+			draws = maxi(draws,RenderingServer.viewport_get_render_info(root.get_viewport_rid(),RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME))
+		var slowest: float = spent.max();spent.sort()
+		said.append("%s: %.0f ms, slowest %.0f, %d draws, %d compiled" % [run,spent[spent.size()/2],slowest,draws,pipelines()-compiled])
+		payoff.cancel()
+	if not said.is_empty():print("PAYOFF\t",place.id,"\t","; ".join(said))
+	payoff.celebrate(wanted.owner,wanted.get("section",false))
+	payoff.set_process(false)
+	for tick in int(float(wanted.at)*20):payoff.step(.05)
+	for tick in 4:await RenderingServer.frame_post_draw
 
 func blocking(place: Dictionary) -> StaticBody3D:
 	if not place.has("blocked"):return null

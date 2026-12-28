@@ -29,6 +29,8 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - [ ] **PT9 First crane ride teaches W A S D, Space and C** until each is used. C is also crouch.
 - [ ] **PT10 Ghost at the workbench shows which way to turn.** A marching arc exists but only when every place faces away; the ghost shows only the end pose.
 - [ ] **PT11 Payoff when a sub-assembly is finished,** bigger than PT4's sound. Today a chime and a glow.
+  - **Built (29 December), awaiting playtest.** The hall dims for about 1.5 s, a band of light runs along the finished piece from end to end, and it glows green as the hall comes back. A finished foot, hip, leg, chest base or robot, and the core in the chest, get about 4 s. Cylinders, engines, pumps, bands, coils and the core shell, which had nothing before, get the light too, without a sound. The menu ends it at once.
+  - **Load:** Left-foot ankle and pitch drive (`./play.command -- --stage=actuator`). **Go to:** Left-foot ankle and pitch drive, STEP 3 OF 28 “Pitch bushings”: fit both. **Judge:** does finishing the ring feel like a reward, or does the dark get in your way?
 - [ ] **PT12 Zoom in the orientation room,** beside walk, jump and crouch. Listed only in the pause menu.
 - [ ] **PT13 Picking up with full hands gives confusing prompts.** Today "Set down the ‹part› first." Do with PT8.
 
