@@ -8,6 +8,8 @@ Branch `swarm/PT7`. Not merged. Delete this page with the merge.
 - Other lanes' files are in one commit, "Point the manual's arc...": `targeting.gd`, `component_interaction.gd`, `manual_placement_guidance.gd`, `manual_control_guidance.gd`, `manual_cue_marker.gd`.
 - Tests: `tests/work_turn_input_test.gd`, `tests/kit/work_turning.gd`; the bench builds' own cases turn by hand now.
 
+- Look, from pictures of the running game: work that turns has one quiet contour round the whole instead of the pickup's white one (`interaction_outline.gdshader` `behind`), green in the hand; the turn arc is shorter and its head points across the view; the click spins work in preference to tipping it; the winding crank is the rig kit's hand wheel.
+
 ## Known
 
 - A click brings round only what a turn can show from where the player stands. Some rings on the knee cylinder's piston need a step along the bench first: "Wrong side".
@@ -17,5 +19,5 @@ Branch `swarm/PT7`. Not merged. Delete this page with the merge.
 
 ## Next
 
-1. `swarm/PT6` (adb5923e) is merged in. When the coordinator says so, take `swarm/PT1` in and rerun `work_turn_input_test`, `forgiving_aim_test`, `forgiving_aim_input_test`, `manual_placement_guidance_test`, `manual_control_guidance_test`, `leg_engine_arc_test`, `leg_engine_chamber_test`, `coil_winder_input_test`, `connection_discovery_test`, `targeting_candidates_test`, `orientation_test`.
+1. `swarm/PT6` (c1d9938d) is merged in. When the coordinator says so, take `swarm/PT1` in and rerun `work_turn_input_test`, `forgiving_aim_test`, `forgiving_aim_input_test`, `manual_placement_guidance_test`, `manual_control_guidance_test`, `leg_engine_arc_test`, `leg_engine_chamber_test`, `coil_winder_input_test`, `connection_discovery_test`, `targeting_candidates_test`, `orientation_test`.
 2. Branch review. Pictures: `look_shots.py photograph --only crank-2m crank-close turn-hover turn-held turn-bring turn-engine`.
