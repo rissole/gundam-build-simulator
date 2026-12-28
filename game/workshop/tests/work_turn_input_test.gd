@@ -1,9 +1,11 @@
 extends "res://tests/kit/core_bench_input.gd"
 ## Work on a workbench turned by hand (PT7, 2026-12-29): R held or tapped, from the front, the
 ## end and across the bench, what lets go of it, Shift, a click that brings a hidden place round
-## and the next that fits, long work that only rolls, and the pose saved.
+## and the next that fits, what keeps the click from that (a place in sight, a dropped part), long
+## work that only rolls, and the pose saved.
 const LEAD = "core_lead_1"
 const COIL = "core_coil_1"
+const OTHER = "core_coil_2"
 const LONG = "booster_band_2"
 
 func _init() -> void:run()
@@ -17,6 +19,7 @@ func run() -> void:
 	await snaps()
 	await lets_go()
 	await brought_round()
+	await rough_aim()
 	await long_work_rolls()
 	await saved()
 	finish("WORK_TURN_INPUT")
@@ -184,6 +187,84 @@ func wrong_place() -> void:
 			expect(not filled(COIL,sid) and pose("prep7").is_equal_approx(before),"%s in hand, %s in sight is refused and the work stays: %s"%[kind,sid,toast()])
 			return
 	expect(false,"a wrong place in sight was tried: "+str(tried))
+
+## Where the rough aim (forgiving_aim_input_test) and the click that brings a place round meet: a
+## dropped part before a hidden place keeps the click, and so does a place in sight within the
+## rough aim. Straight at the hidden one with none so near, the click brings it round.
+func rough_aim() -> void:
+	await supply(OTHER,"prep8",5)
+	Staging.fill(game,OTHER,page_slots(OTHER,5).slice(0,2))
+	game.refresh_assembly_collision(OTHER)
+	var screws: Array = page_slots(OTHER,5).slice(2)
+	game.manual_progress.pin(OTHER,5)
+	if not await fetch(game.model.slot_definition(OTHER,screws[0]).accepts):return
+	expect(await posed(func():return screws.all(func(sid):return not in_sight(sid)) and not work.way_round("prep8",[work.place(OTHER,screws[0])]).is_empty()),"setup: both screw holes face away")
+	var hidden: Vector3 = game.components.slot_point(OTHER,screws[0])
+	driver.look(hidden)
+	await frames(12)
+	expect(not work.offer().is_empty(),"a click there brings a hole round")
+	var uid: String = game.model.find_item("pc-312","bin")
+	game.model.set_item_location(uid,"loose")
+	game._spawn_loose(uid)
+	var lying: WorkshopPart = game.loose[uid]
+	lying.freeze = true
+	lying.global_position += game.camera.global_position.lerp(hidden,.45)-(lying.global_transform*SolidHandling.bounds(lying)).get_center()
+	lying.force_update_transform()
+	await frames(12)
+	var before := pose("prep8")
+	expect(target().get("uid","") == uid and work.offer().is_empty(),"a dropped part before it takes the crosshair: "+shown().replace("\n"," | "))
+	click()
+	await frames(6)
+	expect(pose("prep8").is_equal_approx(before) and screws.all(func(sid):return not filled(OTHER,sid)),"a click at the dropped part turns nothing")
+	driver.tap(KEY_E)
+	await frames(4)
+	expect(game.model.held_item() == uid,"and E picks it up")
+	game.components.held_body.queue_free();game.components.held_body = null
+	game.model.set_item_location(uid,"bin")
+	Staging.fill(game,OTHER,page_slots(OTHER,5)+page_slots(OTHER,6))
+	game.refresh_assembly_collision(OTHER)
+	await frames(4)
+	var straps := page_slots(OTHER,7)
+	game.manual_progress.pin(OTHER,7)
+	if not await fetch(game.model.slot_definition(OTHER,straps[0]).accepts):return
+	# A hidden strap place, and the nearest of the others in sight: under 11 degrees off it, over 14.
+	for near in [false,true]:
+		var pair := []
+		expect(await posed(func():
+			for sid in straps.filter(func(at):return not filled(OTHER,at) and not in_sight(at)):
+				var others: Array = straps.filter(func(at):return not filled(OTHER,at) and in_sight(at))
+				if others.is_empty() or work.way_round("prep8",[work.place(OTHER,sid)]).is_empty():continue
+				driver.look(game.components.slot_point(OTHER,sid))
+				others.sort_custom(func(a,b):return off_aim(a) < off_aim(b))
+				if (off_aim(others[0]) < 11.0) if near else (off_aim(others[0]) > 14.0):
+					pair.assign([sid,others[0]])
+					return true
+			return false),"setup: a strap place in sight %s a hidden one"%("beside" if near else "well away from"))
+		if pair.is_empty():return
+		await frames(12)
+		before = pose("prep8")
+		if near:
+			expect(target().get("sid","") == pair[1] and work.offer().is_empty() and key_line() != "Click Bring round","%s, %d degrees off, beats the hidden %s under the crosshair: %s"%[pair[1],roundi(off_aim(pair[1])),pair[0],told()])
+			click()
+			await frames(6)
+			expect(filled(OTHER,pair[1]) and pose("prep8").is_equal_approx(before),"and the click fits it and turns nothing")
+		else:
+			expect(work.offer().get("sid","") == pair[0] and key_line() == "Click Bring round","%s is hidden and %s %d degrees off: the click is for the hidden one: %s"%[pair[0],pair[1],roundi(off_aim(pair[1])),told()])
+			expect(await turning.brought("prep8") and in_sight(pair[0]),"and brings it round")
+
+func told() -> String:return "%s %s %s"%[target().get("type",""),target().get("sid",""),shown().replace("\n"," | ")]
+func in_sight(sid: String) -> bool:return work.seen(work.place(OTHER,sid))
+func off_aim(sid: String) -> float:return rad_to_deg(game.targeting.off_aim(game.components.slot_point(OTHER,sid)))
+
+## Turns the work on stand F until `wanted`, seen from the bench's front: the setup of a case.
+func posed(wanted: Callable) -> bool:
+	var at: Vector3 = game.stations.prep8.global_position
+	await aim("beside the bench, at "+OTHER,middle(OTHER),Vector3(at.x,.025,at.z+1.1))
+	for roll in 12:
+		for spin in 12:
+			work.set_pose("prep8",Basis(Vector3.RIGHT,roll*TAU/12)*Basis(Vector3.UP,spin*TAU/12))
+			if wanted.call():return true
+	return false
 
 func long_work_rolls() -> void:
 	var error: String = game.automation.suspend_at_station(LONG,"bench_1_span")

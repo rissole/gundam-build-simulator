@@ -247,22 +247,29 @@ func _look(id: String) -> Dictionary:
 	return {}
 
 ## The places on `id`'s work a click there is for, what it means most first: the hidden one
-## aimed at, those the manual shows for the part in hand, the one the aim settled on; with
-## empty hands the step's own controls on the work. [] when the click has its own answer.
+## aimed at, those the manual shows for the part in hand, or the one the aim settled on; with none
+## for the part, the step's own controls on the work. [] when the click has its own answer: a
+## place in sight that takes the part (targeting.gd nearest_place()), a control, a dropped part.
 func _meant(id: String) -> Array:
 	var target: Dictionary = game.target
-	if not _in_hand():return [] if target.get("type","") == "equipment" else [controls_on(id)]
-	if not target.get("type","") in ["component","mount"]:return []
-	var owner: String = target.owner
-	if hold_of(owner) != id or not game.targeting.snap_candidate_valid(target):return []
+	var on: String = target.get("owner",target.get("build",""))
+	if not target.is_empty() and (not target.type in ["component","mount","assembly"] or hold_of(on) != id):return []
+	if target.get("type","") in ["component","mount"]:
+		# A whole module's place is aimed at through the work.
+		if not target.get("discovery_only",false) and (target.type == "component" or game.targeting.access(game.targeting.target_receivers(),false).is_empty()):return []
+		if _in_hand() and game.targeting.snap_candidate_valid(target):return _hidden(id,target)
+	return [controls_on(id)]
+
+func _hidden(id: String, target: Dictionary) -> Array:
 	var child: String = target.get("build","")
-	var own := place(owner,target.get("sid",target.get("mount","")),child)
-	# A whole module's place is aimed at through the work.
-	if not target.get("discovery_only",false) and (child.is_empty() or seen(own)):return []
+	var own := place(target.owner,target.get("sid",target.get("mount","")),child)
+	if seen(own):return []
 	var guidance = game.get("manual_placement_guidance")
 	var shown: Array = places(guidance.placements()) if is_instance_valid(guidance) else []
 	shown = shown.filter(func(found):return hold_of(found.owner) == id and found.child == child and game.targeting.snap_candidate_valid({"type":target.type,"owner":found.owner,"build":child,"sid":found.sid,"mount":found.sid}))
-	return [[own],shown] if game.targeting.aim_score(own.point,target.radius) != INF or shown.is_empty() else [shown,[own]]
+	if shown.is_empty():return [[own]]
+	# With one of them in sight a click elsewhere on the work turns nothing.
+	return [[own],shown] if game.targeting.aim_score(own.point,target.radius) != INF else [shown]
 
 func _in_hand() -> bool:
 	return not game.held_build().is_empty() or not game.components.selected_uid(game.selected_kind).is_empty()
@@ -470,20 +477,23 @@ func _outline(id: String, held: bool) -> void:
 func _prompt(id: String, held: bool) -> void:
 	if held:game.hud.present_target("")
 	var brings: bool = not held and not id.is_empty() and not offer().is_empty()
-	if brings and _in_hand():game.hud.present_target("","Click","Bring round",game.get_viewport().get_visible_rect().size/2,true)
+	var fits: bool = brings and _in_hand() and game.target.get("type","") in ["component","mount"]
+	if fits:game.hud.present_target("","Click","Bring round",game.get_viewport().get_visible_rect().size/2,true)
 	var turns: bool = not held and not id.is_empty() and (game.hud.target_action.visible if game.hud.target_panel.visible else not game.ghost.visible)
-	game.hud.offer_work(brings and not _in_hand(),turns)
+	game.hud.offer_work(brings and not fits,turns)
 
 ## The arc for work that a machine move wants turned, or whose control faces away. For a part
 ## in hand it is the manual's (manual_placement_guidance.gd); while that still points at
-## parts to fetch, the aimed work shows its own.
+## parts to fetch, or the part is for no place of the step, the aimed work shows its own.
 func _point_way() -> void:
 	var marker = game.get("manual_cue_marker")
 	if not is_instance_valid(marker):return
-	if _in_hand():
-		var guidance = game.manual_placement_guidance
-		if not guidance.sources.is_empty() and not offer().is_empty() and not places(guidance.placements()).any(seen):point_way(marker,offer())
-		return
+	var guidance = game.manual_placement_guidance
+	if _in_hand() and guidance.turn_way.is_empty() and not offer().is_empty():
+		var shown := places(guidance.placements())
+		if (shown.is_empty() or not guidance.sources.is_empty()) and not shown.any(seen):
+			point_way(marker,offer())
+			return
 	for id in hung():
 		if game.camera.global_position.distance_to(game.stations[id].global_position) > game.manual_placement_guidance.TURN_RANGE:continue
 		var way := {}

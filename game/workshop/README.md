@@ -944,6 +944,16 @@ connections are evaluated live, as are prerequisites, ownership, variant feedbac
 reach and obstruction. `targeting_candidates_test` compares discovery with an
 exhaustive reference, including motion, mounting, installation and equipment returns.
 
+With the right part in hand the aim only has to be rough (`targeting.gd` `nearest_place`).
+The ready place nearest to the crosshair takes it, up to 12 degrees off in the usual view
+(a share of the screen, so the same near and far, and finer when zoomed in) or anywhere
+along the part's own shape there. It must be in reach and in sight. A control or a dropped
+part under the crosshair keeps the aim (`_place_rival`), and beyond a connection's own
+radius so do a pickup, a hole that wants another part and the place the manual shows. A
+dropped part is picked up to 4 degrees past its edge when nothing else is aimed at.
+`forgiving_aim_test` checks the angles, `forgiving_aim_input_test` the left foot's first
+steps by mouse and keys.
+
 One connection answers for each aim (`targeting.gd` `connection_rank`): one aimed
 at and ready for the selected part, then one aimed at that the manual highlights,
 then, out of view, where the step's own part or a carried one goes, then anything

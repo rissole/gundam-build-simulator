@@ -9,6 +9,7 @@ func run() -> void:
 	finish("LEG_ENGINE_CHAMBER")
 
 func fitted(open: Array, title: String) -> String:
+	if open.size() == 12:await knob_keeps_its_press()
 	if open != ["chamber"]:return await super.fitted(open,title)
 	var was: Basis = work.stands[SPAN].pose
 	await pose_to(SPAN,Basis(Vector3.UP,PI)*was)
@@ -35,6 +36,33 @@ func knob_turned(move: String, title: String) -> bool:
 	var done := await super.knob_turned(move,title)
 	await pose_to(SPAN,was)
 	return done
+
+## With pins in hand whose holes the engine hides, a press on the knob in sight takes the knob.
+func knob_keeps_its_press() -> void:
+	var was: Basis = work.stands[SPAN].pose
+	var entry := func():return crank().controls().filter(func(each):return each.action == "crank:"+BUILD)[0]
+	var pins: Array = game.model.assemblies[BUILD].slots.keys().filter(func(sid):return str(sid).begins_with("D-12025") and not filled(BUILD,sid))
+	await in_front(game.stations[SPAN].global_position,.6)
+	var found := false
+	for step in 24:
+		work.set_pose(SPAN,Basis(Vector3.RIGHT,(step%12)*TAU/12)*Basis(Vector3.UP,PI*(step/12))*was)
+		var knob: Dictionary = entry.call()
+		if game.camera.global_position.distance_to(knob.point) < game.REACH-.1 and game.targeting.can_see(knob.point,knob.allowed) and pins.all(func(sid):return not work.seen(work.place(BUILD,sid))):
+			found = true
+			break
+	expect(found,"setup: the knob is in sight and no pin hole is")
+	driver.look(entry.call().point)
+	await frames(12)
+	expect(aimed("equipment","action","crank:"+BUILD) and work.offer().is_empty(),"the knob has the crosshair, pins in hand: "+told())
+	var before: Basis = work.stands[SPAN].pose
+	driver.click(MOUSE_BUTTON_LEFT)
+	await frames(2)
+	expect(game.desktop_input.dragged().get("action","") == "crank:"+BUILD,"a press takes the knob")
+	driver.click(MOUSE_BUTTON_LEFT,false,false)
+	await frames(2)
+	expect(work.stands[SPAN].pose.is_equal_approx(before),"and the engine stays as it was")
+	work.set_pose(SPAN,was)
+	await frames(2)
 
 func in_front(point: Vector3, back: float) -> void:
 	var mid: Vector3 = game.stations[SPAN].global_position

@@ -5,6 +5,17 @@ const Names = preload("res://scripts/player_names.gd")
 ## How far up or down a rope a clear view is looked for, and in what steps (metres).
 const ROPE_LOOK_STEP := .2
 const ROPE_LOOKS := 10
+## How far off the aim may be for what is in hand, as a share of half the view's height, so a place
+## far off is no harder to hit than one close up: 12 degrees each way in the usual view.
+const PLACE_SLACK := .28
+## The same for a dropped part, past its edge: 4 degrees.
+const PICKUP_SLACK := .09
+## A hole aimed at this straight is meant, whatever else is near (radians).
+const STRAIGHT := .035
+## A control beside a place is under the crosshair within this of its middle (metres).
+const CONTROL_REACH := .06
+## The place already chosen keeps the aim until another is this much nearer to it (radians).
+const PLACE_KEEP := .0035
 var pickup_surfaces = preload("res://scripts/pickup_surfaces.gd").new()
 var pickup_bodies: Dictionary = {}
 ## The interact key the visible prompt offers ("E", "Hold E" or ""). E explains a
@@ -15,6 +26,9 @@ var offered_key := ""
 var _discovery_hits: Dictionary = {}
 var _valid_memo: Dictionary = {}
 var _fitting_part := false
+## Connections seen or not in this pass, and the last place chosen.
+var _seen_memo: Dictionary = {}
+var _kept_place := ""
 
 func _init(workshop: Node) -> void:
 	game = workshop
@@ -111,10 +125,13 @@ func update_target() -> void:
 		if candidate.has("pickup_body"):pickup_bodies[candidate.pickup_body] = true
 	_discovery_hits = {}
 	_valid_memo = {}
+	_seen_memo = {}
 	_fitting_part = fitting_part
+	var place := nearest_place(candidates)
 	# Connections the loop below would drop (outside the aim cone on a workpiece
-	# the aim ray misses) are never built; see component_in_view.
-	if held.is_empty():candidates.append_array(game.components.candidates(self))
+	# the aim ray misses) are never built; see component_in_view. With a place that
+	# takes the part right at the aim, no other connection has anything to say.
+	if held.is_empty() and not place.get("near",false):candidates.append_array(game.components.candidates(self))
 	var scored: Array[Dictionary] = []
 	var focused_connections: Dictionary = {}
 	var discovery_hits: Dictionary = _discovery_hits
@@ -144,7 +161,7 @@ func update_target() -> void:
 		var connection = candidate.type in ["component","mount"]
 		var connection_visible = true
 		if candidate.type == "component" and score != INF:
-			connection_visible = can_see(candidate.point,game.components.receiving_bodies(candidate.owner,candidate.sid),game.components.service_access(candidate.owner,candidate.sid),game.components.sight_depth(candidate.owner,candidate.sid))
+			connection_visible = _connection_seen(candidate)
 		if score == INF or not connection_visible:
 			if not connection:continue
 			var owner: String = game.model.top_level(candidate.get("owner",candidate.get("build","")))
@@ -204,12 +221,143 @@ func update_target() -> void:
 		if score < best:
 			best = score
 			game.target = candidate
+	if not place.is_empty():
+		var rival := _place_rival(place,scored)
+		game.target = place.candidate if rival.is_empty() else rival
+	elif game.target.is_empty() and not game.model.hands_occupied():game.target = _near_pickup(candidates)
+	_kept_place = _place_key(game.target)
 	# Share one current access result between prompt and preview. Actual clicks
 	# always recheck access, and incompatible parts never run a placement sweep.
 	var access_error = access(target_receivers(),game.target.type == "prep" or snap_candidate_valid(game.target,_valid_memo)) if not game.target.is_empty() else ""
 	_valid_memo = {}
 	present_target(access_error)
 	update_ghost(access_error)
+
+## The ready place nearest to the aim for what is in hand, as {candidate, off, point_off, near}, or
+## {}. `off` is the angle to the part's shape there: a rail is aimed at anywhere along it. `near`:
+## within the connection's own radius. Further out it has to be in reach and free to take the part.
+func nearest_place(candidates: Array[Dictionary]) -> Dictionary:
+	var held: String = game.held_build()
+	var slack := _slack(PLACE_SLACK)
+	var found: Array[Dictionary] = []
+	if held.is_empty():
+		for candidate in game.components.places(self,tan(slack)):
+			var seat: Array = game.components.seat_box(candidate.owner,candidate.sid) if candidate.span > candidate.radius*0.5 else []
+			_add_place(found,candidate,candidate.near,seat,slack)
+	else:
+		var bounds: AABB = SolidHandling.bounds(game.bodies[held])
+		for candidate in candidates:
+			if candidate.type not in ["mount","prep"] or game.camera.global_position.distance_to(candidate.point) > game.SNAP_DISCOVERY_RANGE:continue
+			var pose: Transform3D = game.mount_transform(candidate.mount,candidate.owner,held) if candidate.type == "mount" else game.stations[candidate.station].global_transform*game.station_hold(held)
+			_add_place(found,candidate,aim_score(candidate.point,candidate.radius) != INF,[pose,bounds],slack)
+	found.sort_custom(func(a,b):return a.rank < b.rank)
+	for place in found:
+		if _takes_part(place):return place
+	return {}
+
+func _add_place(found: Array[Dictionary], candidate: Dictionary, near: bool, seat: Array, slack: float) -> void:
+	var point_off := off_aim(candidate.point)
+	var off := point_off if seat.is_empty() else minf(point_off,_off_box(seat[0],seat[1]))
+	if not near and off > slack:return
+	# Of places the aim meets alike, the one it meets nearer its middle, then the nearer one.
+	var rank: float = off+point_off*.05+game.camera.global_position.distance_to(candidate.point)*.0013
+	if _place_key(candidate) == _kept_place:rank -= PLACE_KEEP
+	# Its own copy: scoring marks the shared one as out of the aim.
+	found.append({"candidate":candidate.duplicate(),"off":off,"point_off":point_off,"near":near,"rank":rank})
+
+func _place_key(candidate: Dictionary) -> String:
+	match candidate.get("type",""):
+		"component":return str(candidate.owner)+"/"+str(candidate.sid)
+		"mount":return str(candidate.owner)+"/"+str(candidate.mount)
+		"prep":return str(candidate.station)
+	return ""
+
+func _takes_part(place: Dictionary) -> bool:
+	var candidate: Dictionary = place.candidate
+	if candidate.type != "prep" and not snap_candidate_valid(candidate,_valid_memo):return false
+	if candidate.type == "component" and not _connection_seen(candidate):return false
+	if place.near and candidate.type == "component":return true
+	var aimed: Dictionary = game.target
+	game.target = candidate
+	var refusal := access(target_receivers(),false)
+	game.target = aimed
+	return refusal.is_empty()
+
+func _connection_seen(candidate: Dictionary) -> bool:
+	var key := _place_key(candidate)
+	if not _seen_memo.has(key):_seen_memo[key] = can_see(candidate.point,game.components.receiving_bodies(candidate.owner,candidate.sid),game.components.service_access(candidate.owner,candidate.sid),game.components.sight_depth(candidate.owner,candidate.sid))
+	return _seen_memo[key]
+
+## What the aim means before `place`, or {}: a control or a dropped part under the crosshair keeps
+## the click. Outside a connection's own radius so do a pickup, a hole that wants another part and
+## the place the manual shows, each with its own reason.
+func _place_rival(place: Dictionary, scored: Array[Dictionary]) -> Dictionary:
+	var placed := _place_key(place.candidate)
+	var hands_full: bool = game.model.hands_occupied()
+	var wanted: Dictionary = {}
+	if place.candidate.type == "component" and not place.near:
+		var guidance = game.get("manual_placement_guidance")
+		if is_instance_valid(guidance):wanted = guidance.open_connections()
+	var best := {}
+	var least := INF
+	for entry in scored:
+		var rival: Dictionary = entry.candidate
+		var off := off_aim(rival.point)
+		var nearer: bool = off < place.off
+		var distance: float = game.camera.global_position.distance_to(rival.point)
+		var meant := false
+		if off >= least:continue
+		match rival.type:
+			"component":
+				if place.near or snap_candidate_valid(rival,_valid_memo):continue
+				var cued: bool = wanted.has(_place_key(rival))
+				# One out of sight never beats a place in sight that takes the part.
+				if rival.compatible:meant = cued and not wanted.has(placed) and _connection_seen(rival)
+				elif nearer and not rival.get("discovery_only",false):meant = cued or (off < STRAIGHT and game.model.next_connection(rival.owner,rival.sid) == rival.sid)
+			"mount","prep":meant = nearer and not rival.get("discovery_only",false) and _place_key(rival) != placed
+			"equipment","loose":
+				if rival.has("pickup_body"):
+					meant = entry.score < pickup_surfaces.EDGE_SCORE and not hands_full and distance <= game.REACH
+					if meant:off = 0.0
+				elif (nearer and not place.near) or (off < place.point_off and sin(off)*distance < CONTROL_REACH):meant = can_see(rival.point,rival.get("allowed",[]),rival.get("allow_body_hit",false))
+			"bin":
+				var takes: bool = not hands_full or game.model.definitions.parts[rival.kind].carry_class == "pocket"
+				meant = takes and nearer and not place.near and distance <= game.REACH and can_see(rival.point,[game.bins[rival.kind]]+game.storage.racks.loads(rival.kind))
+			"assembly":
+				if hands_full or place.near or place.off == 0.0 or distance > game.REACH or rival.build == game.model.top_level(place.candidate.owner):continue
+				meant = nearer and can_see(rival.point,[game.bodies[rival.build],rival.shelf]) if rival.has("shelf") else assembly_discovery_hit(rival.build) != null
+		if not meant:continue
+		best = rival
+		least = off
+	return best
+
+## The dropped or supported part the aim just misses, when it is on nothing else.
+func _near_pickup(candidates: Array[Dictionary]) -> Dictionary:
+	var best := {}
+	var least := INF
+	for candidate in candidates:
+		if not candidate.has("pickup_body"):continue
+		var hit: Dictionary = pickup_surfaces.near_hit(candidate.pickup_body,game.camera,game.REACH,_slack(PICKUP_SLACK))
+		if hit.is_empty() or hit.off >= least or not can_see(hit.point,[candidate.pickup_body]):continue
+		least = hit.off
+		best = candidate
+		best.point = hit.point
+	return best
+
+## A share of half the view's height as an angle (radians).
+func _slack(share: float) -> float:
+	return atan(share*tan(deg_to_rad(game.camera.fov)*0.5))
+
+## How far the aim passes off a box at `pose`, as an angle: 0 where it meets it.
+func _off_box(pose: Transform3D, box: AABB) -> float:
+	var to_box := pose.affine_inverse()
+	var eye: Vector3 = to_box*game.camera.global_position
+	var way: Vector3 = (to_box.basis*-game.camera.global_basis.z).normalized()
+	if box.has_point(eye) or box.intersects_ray(eye,way) != null:return 0.0
+	# The nearest pair of points on the look and the box, each found from the other.
+	var at := box.get_center()
+	for step in 6:at = (eye+way*maxf(0.0,(at-eye).dot(way))).clamp(box.position,box.end)
+	return way.angle_to(at-eye)
 
 ## A control the player can see and work now.
 func _control_ready(control: Dictionary) -> bool:
@@ -451,6 +599,8 @@ func snap_candidate_valid(candidate: Dictionary, memo: Variant = null) -> bool:
 	# querying every equipment interlock for these non-connection candidates.
 	var type: String = candidate.get("type","")
 	if type not in ["component","mount"]:return false
+	# Another part never goes in, so its connection's machines and rules aren't asked.
+	if not candidate.get("compatible",true):return false
 	var owner: String = candidate.get("owner",candidate.get("build",""))
 	var sid := str(candidate.get("sid",candidate.get("mount","")))
 	if memo == null:return _snap_valid(candidate,type,owner,sid,{})
