@@ -16,6 +16,8 @@ var _drag := {}
 var _turn := {}
 ## R let go sooner than this was a tap. Some laptops ignore the trackpad while a letter is down.
 const TAP = .26
+## While a click acts on the thing aimed at: a refusal gives the reason on its prompt (hud.gd toast()).
+var clicking := false
 ## After a spin that ended in hand: seconds its leftover pull is kept from the
 ## view, and its way (1 down the screen, -1 up).
 const PULL_SETTLE = .2
@@ -259,8 +261,10 @@ func handle(event: InputEvent) -> void:
 		var control_click = (OS.has_feature("macos") or OS.has_feature("web_macos")) and event.button_index == MOUSE_BUTTON_RIGHT and event.ctrl_pressed
 		if event.button_index == MOUSE_BUTTON_LEFT or control_click:
 			if event.double_click:game._update_target()
+			clicking = true
 			if game.target.get("input","")=="drag":_begin_drag(event)
 			elif not _bring_round():game.attach()
+			clicking = false
 		elif event.button_index == MOUSE_BUTTON_RIGHT:_grab_work(MOUSE_BUTTON_RIGHT)
 	if not dragging():zoom_with(event)
 

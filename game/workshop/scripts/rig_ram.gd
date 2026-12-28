@@ -171,7 +171,7 @@ func _go(to: float) -> void:
 	stopped = true
 	kit._play(id,"thud",-6)
 	if held:kit._refuse(id,1,reason)
-	elif kit.game.get("hud") != null:kit.game.hud.toast(reason)
+	elif kit.game.get("hud") != null:kit.game.hud.tell(reason)
 
 ## The bar's frame under the pins, `at` along its arc.
 func frame(at: float) -> Transform3D:

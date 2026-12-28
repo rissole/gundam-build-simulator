@@ -162,6 +162,8 @@ ROUTINE = (
     'cue_arrow_control_input_test',  # Core STEP 1 by real input: the arrow on the hand chain until it is in hand, then the ghost; the edge arrow clear of the HUD (playtest 2026-12-29).
     'manual_objectives_test',
     'manual_panel_test',
+    'feedback_input_test',  # A refused click's red tag and shake, the quiet prompt, and the chapter's bar at each bolt, by real input (second playtest, PT5 and PT8).
+    'payoff_input_test',  # The hall dims and the light runs along the last bench part and the finished foot by real input, and every light comes back exactly (second playtest, PT11).
     'manual_progress_test',
     'manual_walk_test',
     'mobile_platform_test',

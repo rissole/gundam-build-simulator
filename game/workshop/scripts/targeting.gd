@@ -23,6 +23,8 @@ var pickup_bodies: Dictionary = {}
 ## The interact key the visible prompt offers ("E", "Hold E" or ""). E explains a
 ## failure only for an action its prompt offered.
 var offered_key := ""
+## Why the visible prompt's action would be refused, or "" (hud.gd draws it).
+var refusal := ""
 # One update_target pass: model and equipment state stay unchanged while it
 # scores, so discovery hits and connection checks are shared across candidates.
 var _discovery_hits: Dictionary = {}
@@ -657,7 +659,7 @@ func _present_outline(pickup: Node3D = null) -> void:
 	else:game.interaction_outline.clear()
 
 func present_target(access_error: String) -> void:
-	offered_key = ""
+	offered_key = "";refusal = ""
 	if game.target.is_empty() or game.paused:
 		game.hud.present_target("")
 		_present_outline()
@@ -757,6 +759,7 @@ func present_target(access_error: String) -> void:
 	if not usable and not detail.is_empty():_heed(detail)
 	if not detail.is_empty():caption += ("\n" if not caption.is_empty() else "")+detail
 	offered_key = action_key if action_key.ends_with("E") else ""
+	refusal = "" if usable else detail
 	game.hud.present_target(caption,action_key,action_label,game.camera.unproject_position(presentation_point),usable)
 
 ## A refusal on the prompt that names a control lights it (manual_control_guidance.gd).
