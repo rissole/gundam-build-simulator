@@ -13,10 +13,14 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | BPI3b chamber pages c3 and c4, the low bed | Integration | `BPI1`, `swarm/BPI3b`, one Godot | The seven files shared with L8 |
 | M33 fan washer BP-528 flat then bent, collar BP-527 in ring BP-531 | Modelling | `M7`, `swarm/M7`, Blender in turn | The fan files only |
 | AM1 left arm models: bone box built (11 pieces, 872 KB), square outer edges to chamfer (brief 01c), then the elbow | Modelling, then Astra | `AM1`, `swarm/AM1` from `66a29769`; Blender | `models/arms/`, `design/arms/model-briefs/` |
+| AM2 forearm frame, tray, cooler | Modelling, then Astra | `AM2`, `swarm/AM2` | Its own files in `models/arms/` |
+| AM3 pauldron, then elbow rams | Modelling, then Astra | `AM3`, `swarm/AM3` | Its own files in `models/arms/` |
+| RM1 arm mast rig models | Rig designer, then Astra | `RM1`, `swarm/RM1` | `models/rigs/arm-mast/` |
+| HD1 head: look options for the user | Look, then Astra | `HD1`, `swarm/HD1` | `design/head/` |
 | A10 arm questions 1 to 5 settled at `f8bf2889`: review | Reviewer | `RV2`, no slot | Changes nothing |
 | A11 arm questions 6 (hand cart features) and 7 (hose bends and lengths) | Build Sequence | `A10`, `swarm/A11` | `design/arms/parts/`, `hand_cart.py` |
 
-**Astra for modelling** (user, 29 Dec): the Modelling lead is authorised to launch Astra and "must use astra for any detailed modelling work". One Astra job at a time, through `astra.lock` then `blender.lock` in this lead's scratch folder, after the quota check below. Sandbox-off runs are authorised for the leads (user, 29 Dec: "sandbox bypass astra AUTHORISED").
+**Astra, used hard** (user, 29 Dec): "swarm harder and leverage Astra, and remember any complex/detailed modelling work must be done by astra". Leads launch their own runs; "sandbox bypass astra AUTHORISED". Three Astra slots and two Blender slots, through `bin/astra-run.sh` and `bin/blender-slot` in this lead's scratch folder `/private/tmp/claude-501/s/345820669209/scratchpad/` (rewrite them after a restart). Three runs used under 1% of the week, so keep briefs ready ahead of the slots.
 
 Playtest lane: PT1 to PT3 and PT5 to PT15 are merged and reviewed; they wait for the user to play them ([checklist](../../robot-workshop-playtest-checklist.md#second-players-playtest-2026-12-29)). PT4, sound, is stopped by the user: don't start sound work again. The user does performance as a separate task: no speed measurements.
 
@@ -32,7 +36,7 @@ What a builder has to know from it:
 
 1. Read this section, then [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). Check `git worktree list`, `git status` in each worktree, and that no Godot, Blender or agent is running.
 2. **Quota.** The 35% weekly reserve is Codex's only (user, 27 Dec). It read 100% at 00:01 on 29 Dec. Before any Astra job read `~/.local/share/christmas-swarm/status.json`: no launch if `PAUSE` exists, `checkpoint_now` is true or the reading is over 15 minutes old. The probe doesn't run while the Mac sleeps. A lead running in Codex follows `.codex/swarm.md` as well.
-3. **Lanes.** The user has twice asked for five instead of the plan's two (26 and 27 Dec). This Mac's limits stand: one Blender, two Godots. Builders never all stop for look work.
+3. **Lanes.** The user has twice asked for five instead of the plan's two (26 and 27 Dec). This Mac's limits: two Blenders, two Godots, three Astra runs. Builders never all stop for look work.
 4. Merging to main when tests, `stage_sequence_test` and a fresh review pass is authorised. `/private/tmp` is cleared by a restart: keep evidence in `game/workshop/verification/`.
 
 ### Open packets, in this order where they share files
@@ -216,9 +220,9 @@ Coordinator replaces this block as work changes. Follow [Dispatch and recovery](
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (1) | AM1 and M33, in turn |
+| Blender (2, user asked for more on 29 Dec) | Taken per job through the shared slots |
 | Godot (2) | BPI3b and the BPI3a review. Long runs on GitHub |
-| Astra (1) | AM1. Check the quota status first |
+| Astra (3) | AM1, AM2, AM3, RM1, HD1, first come |
 
 ## Rulings
 

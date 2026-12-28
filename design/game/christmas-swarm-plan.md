@@ -211,6 +211,9 @@ geometry review ([how it works](../../game/workshop/tests/TESTING.md#on-github))
   briefs and accept the results. They need no yes from the user, the Modelling lead or the coordinator for a run. The
   coordinator only starts it when its turn comes, on the same terms: one job at a time, own
   worktree, writing only to that lead's models folder, reviewed before main.
+- **Raised on 29 December 2026** (user: "swarm harder and leverage Astra"): three Astra runs and
+  two Blender jobs at a time, each run in its own worktree and `.blend`. This replaces the lower
+  figures above and below. Drop back if the Mac starts to swap.
 - **This Mac.** It has 16 GB of memory and 8 cores, so with more Astra it is likely the next
   limit. Full test runs go [to GitHub](#tests-on-github). Here, start with one Blender job and two
   short Godot runs at a time across the whole swarm, booked on the board; the user playing the
