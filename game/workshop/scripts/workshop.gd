@@ -117,6 +117,8 @@ var chime: AudioStreamPlayer
 var started: bool = false
 ## The loading bar while startup or stage preparation runs; null otherwise.
 var loading: LoadingScreen
+## No sound until the player is in (_hush); null when nothing was hushed.
+var silence: Node
 ## First-run step times (ms; native desktop, warm-up from Chrome on an M2, 2026-12-19)
 ## until a run stores its own.
 const STARTUP_MS = {"content":50,"world":125,"foot":220,"leg sources":440,"mirrored sources":305,
@@ -157,6 +159,7 @@ func _ready() -> void:
 	steps.append_array([["equipment",_build_equipment_and_builds],["save",_open_save],
 		["stock",_place_player_and_stock],["interface",func():_make_ghost();_make_guidance();_make_hud()]])
 	if not automated_test:
+		_hush()
 		var names: Array = steps.map(func(entry):return entry[0])
 		names.append("state")
 		if ShaderWarmup.needed(self):names.append("warmup")
@@ -308,6 +311,7 @@ func _start(flag: String) -> void:
 	if loading != null:
 		loading.finish()
 		loading = null
+	if silence != null:silence.finish()
 	set_paused(false)
 	started = true
 	if automated_test:
@@ -408,6 +412,12 @@ func set_paused(value: bool) -> void:
 		hud.crosshair.visible = not value
 		if value: hud.target_panel.visible = false
 		hud.show_pause(value)
+
+func _hush() -> void:
+	if silence == null:
+		silence = preload("res://scripts/build_silence.gd").new()
+		add_child(silence)
+	silence.begin()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if loading != null and not started:return
@@ -840,6 +850,7 @@ func run_stage(stage: String) -> String:
 		return unknown
 	var title: String = Stages.TITLES[stage]
 	staging = true
+	_hush()
 	# Asked before automated_test is raised below, which would always say no.
 	var warm: bool = ShaderWarmup.needed(self)
 	# Block live input before the loading bar's first frame, not after it appears.
@@ -865,6 +876,7 @@ func run_stage(stage: String) -> String:
 	automated_test = was_automated
 	if warm:await ShaderWarmup.run(self,stage_loading)
 	if stage_loading != null:stage_loading.finish()
+	silence.finish()
 	stage_notice=("Started at "+title+" · earlier steps supplied") if error.is_empty() else ("Stage preparation stopped: "+error)
 	# The prepared stage is the baseline: only the player's own progress is unsaved.
 	save.settle()

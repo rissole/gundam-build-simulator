@@ -195,6 +195,7 @@ ROUTINE = (
     'source_assets',
     'stage_contract_test',
     'stage_picker_test',
+    'stage_sound_test',  # A player's launch into a stage: no machine or chime is heard while it builds, the first press after it is (playtest 2026-12-29).
     'staging_policy_test',
     'targeting_candidates_test',
     'wrong_part_refusal_test',  # Every page's pocket parts clicked with each lookalike: the refusal names the right part (playtest 2026-12-24).

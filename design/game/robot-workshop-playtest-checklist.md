@@ -31,7 +31,8 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 ### Then: small bugs
 
 - [ ] **PT14 Loose pieces float on the full rig model.** Stage and part not recorded; needs a picture.
-- [ ] **PT15 Rig sounds play while the stage picker builds a stage.** Likely cause: the stage runner works the real machines. Mute until the player is in.
+- [ ] **PT15 Rig sounds play while the stage picker builds a stage.** Built, for you to judge. Cause reproduced: the stage runner works the real machines, and their sounds played on the open master bus. Now that bus is muted from launch, and again while a stage builds; what still rings at the end, finish chime included, is cut off. Then the bus goes back to how it was, muted or not. No text, no new sounds.
+  - Load: **Left-foot sole and armour** (`./play.command -- --stage=foot_sole`). Go to: the loading bar, then the first machine you work. Judge: is it silent until you are in, with sound afterwards?
 
 ### Direction, not tasks yet
 
