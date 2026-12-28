@@ -67,12 +67,11 @@ func manual_commands() -> Array:
 	return result
 func command_label(action: String, _task: String="") -> String:
 	if action=="fasten" or action.begins_with("fasten:"):return "Fasten captive bolts"
-	var verb := "Re-engage " if action.begins_with("engage:") else "Release " if action.begins_with("release:") else ""
-	if verb.is_empty():return ""
+	if not action.begins_with("release:"):return ""
 	var id := action.get_slice(":",1)
 	for operation in spec.get("operations",[]):
-		if str(operation.id)==id:return verb+str(operation.label)
-	return verb+"restraint"
+		if str(operation.id)==id:return "Release "+str(operation.label)
+	return "Release restraint"
 func manual_subject(_objective: Dictionary) -> String:
 	if str(equipment_id).ends_with("_pauldron_receiver"):return "Left pauldron" if str(equipment_id).begins_with("left") else "Right pauldron"
 	return _title()
@@ -106,8 +105,8 @@ func action_error(action: String) -> String:
 		var error=placement_error(spec.owner,sid)
 		return game.hands.error(equipment_id) if error.is_empty() else error
 	var operation=action.get_slice(":",1)
-	if action.get_slice(":",0) not in ["release","engage"] or not released_operations.has(operation):return "Unknown receiver operation."
-	if action.begins_with("release:") and (not retained() or not _has(spec.closure_slots) or _attached()):return "Retain "+_title()+", release its rig and fit all closures before releasing "+spec.operations.filter(func(op):return op.id==operation)[0].label+"."
+	if not action.begins_with("release:") or not released_operations.has(operation):return "Unknown receiver operation."
+	if (not retained() or not _has(spec.closure_slots) or _attached()):return "Retain "+_title()+", release its rig and fit all closures before releasing "+spec.operations.filter(func(op):return op.id==operation)[0].label+"."
 	return game.hands.error(equipment_id)
 
 func request(action: String) -> String:
@@ -118,8 +117,7 @@ func request(action: String) -> String:
 		var result: Dictionary=game.model.install_supported(spec.owner,sid,slot.pose_source,slot.source_supports[0])
 		if result.ok:game.components.sync(spec.owner);game.hud.refresh()
 		return "" if result.ok else result.error
-	var operation=action.get_slice(":",1);var released=action.begins_with("release:")
-	_set_released(operation,released)
+	_set_released(action.get_slice(":",1),true)
 	return ""
 
 ## A restraint taken off goes with its handle, which would hang loose beside the arm.

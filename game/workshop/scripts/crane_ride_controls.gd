@@ -92,7 +92,9 @@ func _refresh() -> void:
 func handle_modal_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		ride.game.player_controller.look(event.relative)
-	if not event is InputEventKey:return
+	if not event is InputEventKey:
+		ride.game.desktop_input.zoom_with(event)
+		return
 	if ride.game.automated_test:ride.game.scripted_controls[event.physical_keycode] = event.pressed
 	if not event.pressed or event.echo:return
 	if event.physical_keycode in [KEY_E,KEY_Q,KEY_ESCAPE]:

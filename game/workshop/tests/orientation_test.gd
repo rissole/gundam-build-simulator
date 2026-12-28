@@ -67,6 +67,11 @@ func zoom(game: Node, room: Node) -> void:
 	expect(before-camera.fov>6.0 and before-camera.fov<13.0,"on the Mac desktop the same swipe zooms in as much: "+str(before-camera.fov))
 	before=camera.fov;driver.pan(0.0,.5)
 	expect(camera.fov==before,"a swipe sideways does not zoom")
+	before=camera.fov
+	for i in 5:driver.pinch(1.03)
+	expect(before-camera.fov>6.0 and before-camera.fov<13.0,"and two fingers moving apart zoom in: "+str(before-camera.fov))
+	for i in 5:driver.pinch(1/1.03)
+	expect(is_equal_approx(camera.fov,before),"and back again when they close: "+str(camera.fov))
 	before=camera.fov;driver.wheel(true,.03)
 	expect(is_equal_approx(camera.fov-before,5.0),"a mouse notch on the desktop zooms one step, as before: "+str(camera.fov-before))
 	# As the engine delivers it: through the viewport, past the HUD.

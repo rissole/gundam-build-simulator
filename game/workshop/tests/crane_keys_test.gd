@@ -47,6 +47,10 @@ func run() -> void:
 	driver.tap(KEY_Q);await frames(2)
 	await take_controls()
 	expect(ride.controls_ui.is_open and not ride.controls_ui.keys.visible,"with every key used, the next ride shows none")
+	var view: float=game.camera.fov
+	for i in 3:driver.wheel(false)
+	expect(game.camera.fov<view-4.0 and ride.controls_ui.is_open,"the wheel zooms while driving the crane: "+str(view-game.camera.fov))
+	for i in 3:driver.wheel(true)
 	driver.tap(KEY_Q);await frames(2)
 	# Another launch reads the same file. A new player starts without it (orientation_test).
 	var again := Keys.new();root.add_child(again);again.setup(game.hud,KEPT);again.begin()

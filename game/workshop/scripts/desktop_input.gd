@@ -237,10 +237,18 @@ func handle(event: InputEvent) -> void:
 			if game.target.get("input","")=="drag":_begin_drag(event)
 			else:game.attach()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:_grab_work()
-		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:_zoom(-_notches(event))
+	if not dragging():zoom_with(event)
+
+## Zooms if `event` is a wheel, or two fingers scrolling or pinching on a Mac's trackpad, on the
+## desktop: a browser sends both as a wheel, whose unit the scroll shares. Also for a modal handler
+## that leaves the player the view (the crane).
+func zoom_with(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:_zoom(-_notches(event))
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:_zoom(_notches(event))
-	# Two fingers on a Mac's trackpad, on the desktop. Its unit is the browser wheel's.
-	if event is InputEventPanGesture and not dragging():_zoom(event.delta.y)
+	elif event is InputEventPanGesture:_zoom(event.delta.y)
+	elif event is InputEventMagnifyGesture and event.factor > 0.0:
+		game.camera.fov = clampf(game.camera.fov/event.factor,ZOOM_RANGE[0],ZOOM_RANGE[1])
 
 func _zoom(notches: float) -> void:
 	game.camera.fov = clampf(game.camera.fov+clampf(notches,-1.0,1.0)*ZOOM_STEP,ZOOM_RANGE[0],ZOOM_RANGE[1])

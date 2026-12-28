@@ -39,6 +39,12 @@ func pan(down: float, across: float = 0.0) -> void:
 	event.delta = Vector2(across,down)
 	game.automation.send(event)
 
+## One pinch event of a Mac's trackpad on the desktop: above 1, the fingers move apart.
+func pinch(factor: float) -> void:
+	var event = InputEventMagnifyGesture.new()
+	event.factor = factor
+	game.automation.send(event)
+
 ## Press a mouse button, move the mouse by `motion` in `steps` frames, release:
 ## a drag on an aimed drag control (left) or the aimed workpiece (right).
 func drag(motion: Vector2, steps: int = 12, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
