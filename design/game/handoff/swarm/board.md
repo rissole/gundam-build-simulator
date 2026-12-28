@@ -23,7 +23,7 @@ What a builder has to know from it:
 - **Workbench turning** is shared code (`work_stands.gd`): a new build gets R, "Bring round" and the arrows by itself. No tilt dials and nothing written for one part. A long piece that only rolls sets `turns` false on its `station_hold`.
 - **Refusals** stand on a red banner above the pockets: keep that strip of the screen free.
 
-**Main:** batch 41 plus the playtest lane; full stage run 52382799588 and routine run 52386235984 green. **The web build is still `471837d8`** (28 Dec 13:00): pushing main doesn't update it, and a new one drops old saves, so the user decides. Batches 32 to 41 were led by Astra in Codex.
+**Main:** batch 41 plus the playtest lane; full stage run 52382799588 and routine run 52386235984 green. Main's run 52389491784 is green on the second try: `cue_left_leg_build_2` first hit its 180 s limit on a slow machine; BPI3 is splitting it. **The web build is still `471837d8`** (28 Dec 13:00): pushing main doesn't update it, and a new one drops old saves, so the user decides. Batches 32 to 41 were led by Astra in Codex.
 
 ### Start here
 
