@@ -5,20 +5,15 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**29 Dec 2026: the playtest lane is running; the packets below still HOLD until the user says so.** The user authorised agents for the playtest tasks. Running, one worktree each, local branches from `2f7f5756`:
+**29 Dec 2026: the playtest lane is finished and on main. The packets below still HOLD until the user says so.** PT1 to PT3 and PT5 to PT15 are merged and reviewed; they wait for the user to play them ([checklist](../../robot-workshop-playtest-checklist.md#second-players-playtest-2026-12-29)). PT4, sound, is stopped by the user: don't start sound work again. The user does performance as a separate task: no speed measurements.
 
-| Tasks | Worktree, branch | Owns |
-| --- | --- | --- |
-| PT1 to PT3 arrows | merged 29 Dec | |
-| PT6 placement | merged 29 Dec | |
-| PT5, PT8 look, PT11 feedback on screen | merged 29 Dec | |
-| PT7, PT10 workbench turning | `PT7`, `swarm/PT7` | `work_stands.gd`, `desktop_input.gd`, `coil_winder.gd`, `engine_crank.gd` |
-| PT8 wording, PT13 full hands | merged 29 Dec; the words in `coil_winder.gd`, `engine_crank.gd` and `work_stands.gd` come with PT7 | |
-| PT9, PT12, PT14, PT15 crane keys, zoom, silence, floating lamps | merged 29 Dec | |
+What a builder has to know from it:
 
-PT7 and PT10, workbench turning: decided 29 Dec, building in `PT7`, `swarm/PT7`; merges after PT1 and PT6, whose files it touches. The user is asleep and said not to block on them: the error, progress and payoff looks go in as recommended, with the page left for their verdict.
+- **Errors:** two or three words from [error-words.md](../../error-words.md), and `ask(control, words)` lights the control. Nothing finds a control by its words any more, so `BPI3a` and `L8` must change theirs when they merge main.
+- **Workbench turning** is shared code (`work_stands.gd`): a new build gets R, "Bring round" and the arrows by itself. No tilt dials and nothing written for one part. A long piece that only rolls sets `turns` false on its `station_hold`.
+- **Refusals** stand on a red banner above the pockets: keep that strip of the screen free.
 
-**Main:** game code is batch 41, `471837d8`, all runs green, web build deployed 28 Dec 13:00. Later commits are documents and Codex setup only. Batches 32 to 41 were led by Astra in Codex.
+**Main:** batch 41 plus the playtest lane; full stage run 52382799588 and routine run 52386235984 green. **The web build is still `471837d8`** (28 Dec 13:00): pushing main doesn't update it, and a new one drops old saves, so the user decides. Batches 32 to 41 were led by Astra in Codex.
 
 ### Start here
 
@@ -26,10 +21,6 @@ PT7 and PT10, workbench turning: decided 29 Dec, building in `PT7`, `swarm/PT7`;
 2. **Quota.** The 35% weekly reserve is Codex's only (user, 27 Dec). It read 100% at 00:01 on 29 Dec. Before any Astra job read `~/.local/share/christmas-swarm/status.json`: no launch if `PAUSE` exists, `checkpoint_now` is true or the reading is over 15 minutes old. The probe doesn't run while the Mac sleeps. A lead running in Codex follows `.codex/swarm.md` as well.
 3. **Lanes.** The user has twice asked for five instead of the plan's two (26 and 27 Dec). This Mac's limits stand: one Blender, two Godots. Builders never all stop for look work.
 4. Merging to main when tests, `stage_sequence_test` and a fresh review pass is authorised. `/private/tmp` is cleared by a restart: keep evidence in `game/workshop/verification/`.
-
-### First lane: the playtest
-
-[PT1 to PT15](../../robot-workshop-playtest-checklist.md#second-players-playtest-2026-12-29), in that order, because every step in the game feels them. Mostly guidance, input and HUD scripts, so it runs beside the packets below. Start with arrows (PT1 to PT3) and placement (PT6). PT7 has its own design first. PT8 with PT13: the wording audit is in `game/workshop/verification/error-audit/`, then the error look. Sound (PT4) is low priority and never generated. No limit on detail: carry on with full parts.
 
 ### Open packets, in this order where they share files
 
@@ -39,7 +30,7 @@ PT7 and PT10, workbench turning: decided 29 Dec, building in `PT7`, `swarm/PT7`;
 | **L8 front thigh** | `L6d`, `swarm/L8` `91bf7a19`, clean, local only | Checkpoint, not for merge. H06 and H07 work, but `leg_armour_test` fails: webs of LG-260-A and B block the driver at the upper two seats of each bracket. `L8-handoff.md` is on the branch | Open the webs in `models/leg-3d02/leg-3d02.blend`, `detail_export.py` and `leg-3d02-thigh-armour.glb`, run `author_visual_models.py`, rerun the driver and gantry checks. Then D04 and D05. **Shares seven files with BPI3: merge BPI3 first**, then main into L8 |
 | **M32 fan fixes** | `M7`, `swarm/M7` `fd21d7ec`, clean, **never push** | Source and model checks pass; review stopped without a verdict | Fresh review of `812beb91..fd21d7ec` with `verification/review-20261227T152628/fan.log`. Six files go to main only with the fan's playable steps (`M32-handoff.md`, then `M31`, on the branch) |
 
-Free worktrees: `A4` (`swarm/WB4`, merged; keep the two untracked mast pictures) and `R1` (`swarm/BT1`, merged). Private, never push: `swarm/M2`, `M3`, `M3-tree`, `M7`, `BP1`, `CH1`, `R1` (the branch, not the worktree). Copy finished files by path to a branch from main, clean and scan them (`swarm-check-private.py` in `BPI1/game/workshop/verification/paused-bpi1/`), one squashed commit.
+Free worktree: `A4` (merged; keep the two untracked mast pictures). Private, never push: `swarm/M2`, `M3`, `M3-tree`, `M7`, `BP1`, `CH1`, `R1` (the branch, not the worktree). Copy finished files by path to a branch from main, clean and scan them (`swarm-check-private.py` in `BPI1/game/workshop/verification/paused-bpi1/`), one squashed commit.
 
 ### Where the robot stands
 
@@ -57,7 +48,7 @@ Free worktrees: `A4` (`swarm/WB4`, merged; keep the two untracked mast pictures)
 ### With the user
 
 - **Left calf walkway.** L7 made HIGH rise to 4.35 m instead of 3.20 m once both calf shells are on. The leg rig is accepted equipment and no yes is recorded. Judge at `--stage=left_calf`, Left calf, STEP 27 OF 30, "Bridge panel". Until answered, don't extend it to the right leg.
-- No player verdict is recorded for anything added in batches 32 to 41: [playtest checklist](../../robot-workshop-playtest-checklist.md).
+- No player verdict is recorded for the playtest lane or for batches 32 to 41: [playtest checklist](../../robot-workshop-playtest-checklist.md).
 - Decided 26 and 27 Dec: no player undo; engine look A, brighter metal only; finished booster models go to main with their playable steps.
 
 ## Earlier shifts
